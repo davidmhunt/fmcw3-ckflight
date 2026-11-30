@@ -39,8 +39,9 @@ quote page with every line in stock (rx1-04).
    (added 2026-11-22)
 11. par-11: Load budget for the three buck rails and the APS0650M330A inductor check (added
    2026-11-23 at the user's request)
-12. par-13: Final parts report for both boards: original vs chosen, and why; earlier parts decks
-   to `reports/archive/` (added 2026-11-24 at the user's request)
+12. par-13: Final parts report and deck for both boards, one section per decision; earlier parts
+   decks to `reports/archive/` (added 2026-11-24 at the user's request; revised 2026-11-30 to the
+   Rev A layout)
 13. par-14: Repeatable parts-availability check and shortage report, both boards (added
    2026-11-24 at the user's request)
 14. rx1-05: 1-RX power-up and power-down order for the ADC and the FPGA, guaranteed by design where

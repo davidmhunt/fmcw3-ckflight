@@ -1,4 +1,4 @@
-# par-13: Final parts report for both boards: original vs chosen, and why
+# par-13: Final parts report and deck for both boards: one section per decision, the record of every parts choice
 Status: awaiting review
 Goal: parts
 Node: any
@@ -8,86 +8,121 @@ Verify: ./run uv run pytest tests/test_final_parts.py -q && ./run parts/final_pa
 Hardware: none
 
 ## Goal
-One polished report and deck for a design review: the parts on both boards, what each
-substitution replaced, why, what analysis or check backs it, its fallback, how it is bought and
-which directive applies it. It holds when `reports/13_parts_final.pdf` and its deck build from a
-single committed parts record, every substitution in the par-03 accept note, the rx1-02 and par-09
-decisions and `docs/board-changes.md` appears with its reason and evidence, and the earlier parts
-decks build into `reports/archive/`. (Added 2026-11-24 at the user's request: condense the
-par-03, par-07, par-09, par-11 and rx1-02 decks into one.)
+One deck and one PDF report that are the record of every parts decision on both boards, easy to
+skim in a design review: for each decision, what changed, why, where the part is on the board and
+in the schematic, the options and analysis behind it, how it is bought, and every follow-up still
+open, each on its own slide so it can be worked from directly. With the availability report
+(par-14) they replace the earlier parts reports, which move to `reports/archive/`. It holds when
+`reports/13_parts_final_ppt.pdf` and `reports/13_parts_final.pdf` build from the committed records
+in the Rev A layout the user agreed (`docs/references/par-13-revA/`), and every decision, changed
+part and follow-up in the records appears in both. (Added 2026-11-24 at the user's request:
+condense the par-03, par-07, par-09, par-11 and rx1-02 decks into one. Revised 2026-11-30 at the
+user's request: the 2026-11-25 deck had too many words per slide and no diagrams; the user and
+the agent built the Rev A mockup slide by slide on the CPSL@Duke template, one section per
+decision with no slide cap, and the user asked for it to become par-13 and for the PDF to follow
+it.)
 
 ## Steps
-1. Preconditions. Stop with `blocked` if par-03 is not accepted. Read the par-03 accept note,
-   `docs/par-03-choices.md`, `parts/decisions.csv`, `parts/rx1_changes.csv`,
-   `docs/board-changes.md` and the Logs of par-07, par-09, par-11 and rx1-02. Where rx1-02 or
-   par-09 is still awaiting review, their choices go in as `pending review`, and the report says
-   so on its title slide.
-2. `parts/final_parts.csv`, the one committed record both reports read. One row per placed ref
-   group and board (`2rx`, `1rx`), columns: `board`, `refs`, `role`, `original_mpn`,
-   `chosen_mpn`, `manufacturer`, `lcsc`, `digikey_pn`, `change` (`none`, `fields`, `footprint`,
-   `design`), `route` (`jlc-stock`, `jlc-library` (bought by the user into the JLC parts
-   library), `jlc-sourcing`, `hand-solder`), `reason`, `evidence` (manifest ids with pages),
-   `analysis` (directive or analysis folder, e.g. par-11, sim-01 planned), `fallback`,
-   `applied_by` (par-04, par-12, rx1-03), `status` (`decided`, `pending review`, `applied`),
-   `fitted` (no for DNP parts). Passives that did not change may be one row per value class with
-   their refs, as `parts/decisions.csv` groups them.
-3. `parts/inventory.csv`: parts the user has bought, one row each: `mpn`, `lcsc`, `qty`, `date`,
-   `held` (`jlc-library`, `digikey`, `on-hand`), `for` (board and refs). Today: ADL5802ACPZ-R7 x 3
-   (1-RX U29), YAT-3A+ x 10 (U12, both), QPA9501TR13 x 8 (U14, both). The user adds rows as they
-   buy; par-14 reads it.
-4. `parts/final_parts.py [--check]`: loads both files and checks them: every `evidence` id exists
-   in `datasheets/manifest.yaml`; every `lcsc` exists in the local JLC database; every ref placed
-   on either board (headless netlist of `kicad/` and `kicad-1rx/`) is in exactly one row for that
-   board, DNP parts with `fitted` no; every row with `change` other than `none` has a `reason`
-   and `evidence`; every `jlc-library` row has an inventory row. Exit 1 on any failure. It also
-   writes `analysis/13_parts_final/build/` tables (CSV) for the report.
-5. `analysis/13_parts_final/` (`writeup.md`, `deck.yaml`, `figures.py`), built with
-   `./run tools/build_report.py analysis/13_parts_final`. Sections:
-   - summary: both boards side by side, counts by route and by change class, what is bought,
-     sourced or hand-soldered, and the open checks;
-   - one entry per substitution, grouped (FPGA, ADC and clock; power: inductors, bucks, LDO, FB4;
-     RF: PA, mixer, baluns, attenuators, SMA; IF op-amp; connectors and LEDs; 1-RX only: AD9237,
-     receive chain 2 not fitted, straps), each with original and chosen part, board(s), reason,
-     the analysis or datasheet check behind it, the alternatives considered and why they lost,
-     the fallback, and the directive that applies it;
-   - sourcing: the 2-RX JLC sourcing order, the DigiKey hand-solder order, the inventory;
-   - open items: U21 fit (par-12 step 5), FB4 in sim-01, LT6232CGN pre-order, anything else in
-     the records still open.
-   The deck has no more than 20 slides; the full per-substitution table is in the PDF.
-6. Archive: `deck.yaml` gets an optional `archive: true` key; `tools/build_all.py` and
-   `tools/build_report.py` write an archived analysis to `reports/archive/` instead of `reports/`.
-   Set it on `00_baseline`, `01_parts`, `02_pa`, `03_sourcing`, `11_board_1rx` and
-   `12_rail_loads`. Their sources stay in place, so every directive's Verify still passes.
-   `reports/README.md` lists the two current parts reports (13 and 14) first, then the archive.
-   Update `MANUAL.md` (the `archive` key) and the report tests.
-7. `tests/test_final_parts.py`: on a fixture, the `--check` failures of step 4 (unknown manifest
-   id, ref in no row or two rows, change without reason, library row without inventory); on the
-   real files, `--check` passes; the archive key routes output to `reports/archive/`.
+1. Preconditions and inputs. Stop with `blocked` if par-03 is not accepted. Read the records:
+   the par-03 accept note, `docs/par-03-choices.md`, `parts/decisions.csv`,
+   `parts/rx1_changes.csv`, `parts/choices.json`, `docs/board-changes.md`, `parts/inventory.csv`,
+   the par-14 snapshot under `parts/out/availability/`, and the Logs of par-07, par-09, par-11,
+   rx1-02, par-14 and rx1-05. A directive still awaiting review (rx1-05 today) goes in with its
+   status, and its open choices go in as follow-ups. Read the agreed layout:
+   `docs/references/par-13-revA/` (`README.md`, `build_revA.py`, `revA_figs.py`) and the template
+   `reports/templates/CPSL@Duke_Template.pptx`; render the mockup once with the README commands
+   to see it. Its structure, wording style and figures are the target; its literal text and
+   numbers are a starting point only, each re-checked against the records.
+2. Records (built 2026-11-25 in commits 6e35ecb, 896add6, 6631d06): keep `parts/final_parts.csv`,
+   `parts/inventory.csv` and `parts/final_parts.py --check`, and bring them up to date with the
+   records: the 2-RX U45 route is `jlc-library` with its inventory row (LT6232CGN#PBF x 3,
+   2026-11-30), and any other row the records changed since.
+3. `analysis/13_parts_final/decisions.yaml`, the decision register the deck and the report are
+   built from: the numbered items in the mockup's outline order (1 FPGA to 18 FB4), each with its
+   title, one-line reason, boards, board change and buying route (per board where they differ),
+   refs per board, summary rows, figures, slide bullets, sources, and its follow-ups (issue, why
+   it matters, what is known, ways to close it, where it closes, decision needed). Every number
+   names its source (manifest id and page, a record file, or an analysis folder).
+   `parts/final_parts.py --check` also fails when a changed row of `parts/final_parts.csv` is in
+   no item or in two, or an item names a ref that has no row.
+4. Template decks in `tools/deck_template.py` and `tools/build_report.py`: an optional `template:`
+   key in `deck.yaml` (a path) builds on that file's title slide and its "Body slide Type 1"
+   layout, drops the template's sample slides and the theme's shape shadows. Layouts the Rev A
+   mockup uses: `outline` (numbered rows with Boards, Board change and How it is bought chips),
+   `summary` (labelled rows with a figure and caption), `figure` (with a caption or bullets),
+   `figure_pair`, `figure_bullets`, `table` (split across slides when long, cell colours by rule),
+   `followup` (the "Open follow-up" tag and its labelled fields). A deck without the key builds as
+   today. The `--check` overflow estimate covers the new layouts (a title on one line, text inside
+   its box). Update `MANUAL.md` and the report tests.
+5. [heavy] Figures in `analysis/13_parts_final/figures.py`, ported from `revA_figs.py`: board maps
+   (whole board and close-up, on `kicad/` and on `kicad-1rx/` where the 1-RX differs), close-ups
+   with part previews drawn from datasheet dimensions (U12, L5-L7, U21), schematic crops (headless
+   `kicad-cli sch export pdf`, symbol boxes from the sheet files, rotated and multi-unit symbols,
+   hierarchical sheet instances), options matrices and charts. Data comes from the records
+   (`parts/final_parts.csv`, `decisions.yaml`, the analysis `build/` CSVs of par-03, par-07,
+   par-11, rx1-02 and rx1-05, the par-14 snapshot, the target set); figures reused from another
+   analysis are read from its `build/` folder after `tools/build_all.py` builds it. Dense tables
+   from other analyses are drawn as slide tables, not pasted as images. Heavy because: the board
+   and schematic geometry has to stay right as the boards change, and pcbnew is only on the
+   native path, so the build has to work through `./run tools/build_report.py`.
+6. The deck: title; design targets in plain words (label, value, parameter name); the three-page
+   outline (same on both boards; differs by board; other changes and the follow-up table, which
+   names each follow-up's item and where it closes); then items 1-18 in order, each with a
+   summary slide and board map, its schematic, its options and analysis slides, and one follow-up
+   slide per open follow-up at the end of its section. No slide cap. Design-review wording:
+   "bought", "hand-soldered", never "you"; plain and short.
+7. The report `writeup.md`: the same items in the same order with the same figures, with the full
+   reasoning where the deck abbreviates, then appendices: `parts/final_parts.csv` per board, the
+   2-RX JLC sourcing order, the DigiKey hand-solder order, the inventory, a dated list of every
+   decision, and every follow-up.
+8. Archive (step 6 of 2026-11-25, commit 9d0cc63) stays: 00, 01, 02, 03, 11 and 12 build into
+   `reports/archive/`. 14 (availability) and 15 (rx1-05, awaiting review) stay current.
+   `reports/README.md` names 13 as the record of the parts decisions.
+9. `tests/test_final_parts.py`, extended: every changed row of `parts/final_parts.csv` is in
+   exactly one item; every follow-up has a slide in its item's section and a row in the outline
+   table; every item has a summary, a schematic (or a stated reason why none) and an options or
+   analysis slide; every source names a manifest id with a page or a file in the repo; the
+   template deck builds and passes the overflow check; a deck without `template:` is unchanged.
 
 ## Acceptance
-- Every substitution named in the par-03 accept note, the rx1-02 and par-09 decisions and
-  `docs/board-changes.md` has a row in `parts/final_parts.csv` and an entry in the report with its
-  reason, evidence (manifest id and page) and fallback.
-- Both boards are covered side by side; 1-RX-only changes and DNP parts are marked.
-- The report states which choices are pending review, if any.
-- The deck has no more than 20 slides; earlier parts decks build into `reports/archive/`.
+- The deck follows the Rev A layout on the CPSL@Duke template: title, design targets in plain
+  words, the three-page outline, then items 1-18 in outline order, each with a summary slide and
+  board map, its schematic (or the reason there is none), its options or analysis slides, and one
+  slide per open follow-up at the end of its section.
+- Every substitution in the par-03 accept note, the rx1-02 and par-09 decisions and
+  `docs/board-changes.md`, and every changed row of `parts/final_parts.csv`, is in exactly one
+  item with its reason, evidence (manifest id and page) and fallback (or the follow-up that sends
+  a missing one to the user).
+- Every follow-up in the records is in the outline table and has its own slide with the issue,
+  what is known, where it closes and the decision needed.
+- Every number on a slide or in the report names its source; dense tables are slide tables, not
+  images.
+- The PDF report covers the same items with the same figures plus the appendices of step 7.
+- Directives awaiting review are marked as such where their content appears.
+- The earlier parts reports build into `reports/archive/`; 13 and 14 are the current parts
+  reports.
 
 ## Review
-- Open `reports/13_parts_final_ppt.pdf` and `reports/13_parts_final.pdf`: check that each
-  substitution reads correctly (original, chosen, why, fallback) and that nothing you decided is
-  missing.
-- Open `parts/final_parts.csv` and `parts/inventory.csv`: the record the reports are built from.
+- Open `reports/13_parts_final_ppt.pdf` next to the mockup (`reports/temp/parts_final_ppt_revA.pdf`,
+  or render it from `docs/references/par-13-revA/`): the same structure and look, and every
+  decision you made reads correctly.
+- Open `reports/13_parts_final.pdf`: the same items with the full reasoning and the appendices.
+- Open `parts/final_parts.csv`, `parts/inventory.csv` and
+  `analysis/13_parts_final/decisions.yaml`: the records both are built from.
 
 ## Out of scope
 - Schematic or board edits (par-04, par-12, rx1-03).
-- New part decisions: anything missing from the records goes back to the user.
+- New part decisions, and closing any follow-up: anything missing or open goes back to the user.
 - Live stock checks (par-14).
+- The template for other decks.
 
 ## Rules
 - Never write `kicad/` or `kicad-1rx/`; read them headless only.
 - Every number in the report comes from a file on record (manifest id and page, or an analysis
   folder); nothing from memory.
 - Never commit `reports/*.pdf` or `*.pptx`, in `reports/archive/` too.
+- The layout is the user's (Rev A, 2026-11-30): a change beyond the mockup's structure and look
+  goes back to the user.
 
 ## Allowed commands
 - `./run *`
