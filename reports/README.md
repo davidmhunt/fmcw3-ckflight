@@ -7,8 +7,11 @@ headless, in the `fmcw3-tools` image).
 
 ## Current parts reports
 
-- `13_parts_final`: the final parts record for both boards (`parts/final_parts.csv`).
-- `14_*`: the par-14 parts report (not built until par-14 lands).
+- `13_parts_final`: the record of the parts decisions on both boards, one section per decision
+  (deck `13_parts_final_ppt.pdf`, report `13_parts_final.pdf`), built from
+  `parts/final_parts.csv` and `analysis/13_parts_final/decisions.yaml`.
+- `14_parts_availability`: the par-14 availability report (stock and price snapshot).
+- `15_rx1_powerup`: the rx1-05 power-up analysis (awaiting review); it stays current.
 
 ## Archive
 
