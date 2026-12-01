@@ -62,6 +62,14 @@ Firmware lives in a separate repo (`davidmhunt/fmcw3-ckflight-fw`). Licence: GPL
   `MANUAL.md` in the same directive. The reviewer treats a stale manual as a gap.
   `tests/test_manual.py` enforces the coverage.
 
+## Keep STATUS.md and PLAN.md current
+- `STATUS.md` is the cross-goal overview (where we are, waiting on the user, next, open decisions).
+  Update it, including its "As of" date, when a directive is accepted, blocked or landed, a goal
+  is approved, a listed decision is made, or an order is placed.
+- `PLAN.md` is the plan of record. Update it when scope, phases, order gates or board strategy
+  change (a new goal or board, a decision that moves a gate), and tick its boxes as directives
+  are accepted.
+
 ## Division of labour
 - The agent: run ERC/DRC, exports, BOM/availability checks, apply written-down part changes. When
   the project is open in KiCad, the agent may make written-down board edits live through IPC
@@ -75,9 +83,9 @@ Firmware lives in a separate repo (`davidmhunt/fmcw3-ckflight-fw`). Licence: GPL
 - `kicad/`: the KiCad project. `kicad-1rx/`: the 1-RX variant, under the same rules as `kicad/`
   (`--project kicad-1rx` on the checks and parts tools). `legacy/`: unused upstream exports (see its README).
 - `checks/`: ERC/DRC gate, baseline and recorded reports.
-- `docs/references/pcb-review-plan.md` (and the PDF): the user's 7-phase review plan (parts,
-  RF chain, impedance, testability, ERC/DRC, SPICE, spurs) and its open questions. The source
-  for `/friday:plan`.
+- `PLAN.md`: the current plan of record (phases, goals, order gates for both boards, open
+  questions). The source for `/friday:plan`. Supersedes `docs/references/pcb-review-plan.md`
+  (and the PDF), the user's original 7-phase review plan, kept unchanged as history.
 - `docs/goals/`, `docs/directives/`: friday plan files (written by `/friday:plan`).
   `docs/surveys/`: upstream survey. `docs/upstream-readme.md`: upstream's README.
 - `parts/`: BOM groups (`parts.csv`), DigiKey availability check and its outputs.

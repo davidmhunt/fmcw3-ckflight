@@ -1,0 +1,234 @@
+# fmcw3-ckflight plan
+
+**As of 2026-11-30.** The current plan of record. It replaces `docs/references/pcb-review-plan.md`
+(the original 7-phase plan of 2026-11-18). That file stays unchanged as the historical starting
+point. This page records what the plan is now, after the decisions made since then.
+
+- **PLAN.md** (this page): what we're doing and why, phase by phase, and the gates before each order.
+- **STATUS.md**: where we are today, what's waiting on whom, what's next.
+- **`docs/goals/`, `docs/directives/`**: the executable detail (friday).
+- **`docs/board-changes.md`**: every board change and its evidence. **`docs/par-03-choices.md`**:
+  the part choices.
+
+## Summary
+
+Review and rebuild the upstream FMCW3 board (`ckflight/FMCW3-Kicad`, tested on hardware with the
+XC7A100T) for our use. The open work is parts bookkeeping, a careful RF review and a few targeted
+changes. It is not a redesign.
+
+The plan changed on 2026-11-22 from one board to **two boards**, each its own KiCad project:
+
+| Board | Project | Purpose | Parts rule | Qty | Order gate |
+|---|---|---|---|---|---|
+| **1-RX** | `kicad-1rx/` | Get hardware early: one receive chain, AD9237BCPZ-40 ADC, RX chain 2 not fitted | JLC stock only, no consignment or sourcing service | 3 | Parts goal done (rx1-04). Ordered **before** the RF, sim and layout reviews; their findings feed its bring-up |
+| **2-RX** | `kicad/` | The full design: two receive chains, LTC2292IUP#PBF | JLC first; a short list of parts bought through JLC's sourcing service | 3 | Parts goal done **and** the RF, sim and layout reviews decided and applied, a 2-RX fab package, sourced parts in hand (late Dec / early Jan) |
+
+Both boards use KiCad 10, JLC fabrication and assembly, and SMAs hand-soldered by the user.
+
+## Order of work
+
+```
+foundation ─► parts ─┬─► 1-RX order ─────────────────────────► 1-RX bring-up (lay-03)
+  (done)   (running) │                                               ▲
+                     └─► rf-review ─► sim-spurs ─► layout-review ────┤
+                                                       │             │
+                                            design-change goal ─► 2-RX fab package ─► 2-RX order
+                                              (not planned yet)      (not planned yet)
+```
+
+The review-plan logic still holds: confirm parts first, then levels, then impedance, then
+testability and layout, then simulation and spurs. The 1-RX goes to order on the reviewed parts
+list and the upstream layout. The 2-RX waits for the full review.
+
+| Phase | Goal | Directives | State |
+|---|---|---|---|
+| 0. Repo, tools, report pipeline | `foundation` | fnd-01 .. fnd-09 | done |
+| 1. Parts and availability (both boards) | `parts` | par-01 .. par-14, rx1-01 .. rx1-05 | running |
+| 2. RF chain level plan | `rf-review` | rf-01 | proposed |
+| 3. Impedance and 50 Ω | `rf-review` | rf-02 | proposed |
+| 4. Testability and bring-up | `layout-review` | lay-03 | proposed |
+| 5. ERC/DRC and layout checks | `layout-review` | lay-01, lay-02 | proposed |
+| 6. Circuit simulation | `sim-spurs` | sim-05, sim-01, sim-02 | proposed |
+| 7. Spurs and frequency plan | `sim-spurs` | sim-03, sim-04 | proposed |
+| 8. Apply review findings (2-RX) | *not planned* | — | gap |
+| 9. 2-RX fab and order package | *not planned* | — | gap |
+| 10. 1-RX firmware | firmware repo, later goal | — | out of this repo |
+
+Suggested goal order after `parts`: rf-review (rf-01 feeds sim-01 and the TX-power finding), then
+sim-spurs, then layout-review. layout-review's findings are collected for the design-change goal
+(Phase 8), not applied in place.
+
+## Phase 0: Foundation (done)
+
+Repo restructured into `kicad/`, Docker and native `./run` wrapper, report and deck pipeline with
+target sets, simulation tools chosen (LTspice under Wine, PSpice for TI pending), KiCad IPC client,
+`MANUAL.md`. Goal `foundation`, PR #1 merged.
+
+## Phase 1: Parts and availability (goal `parts`, running)
+
+Goal: every placed part has an orderable MPN stored in the schematic, known DigiKey and JLC status
+for 3 boards, and a fetchable datasheet, on both boards.
+
+**Decided** (detail in `docs/par-03-choices.md` and `docs/board-changes.md`):
+- [x] FPGA U30: XC7A100T-1FTG256I (JLC C1521781), both boards.
+- [x] ADC U8: 2-RX LTC2292IUP#PBF (I grade, sourced); 1-RX AD9237BCPZ-40 with new straps, VCMB
+      bias, reference decoupling and a PDWN series resistor (rx1-02).
+- [x] PA U14: TQP5525 is discontinued, replaced by QPA9501TR13 (pin-compatible, 8 bought).
+- [x] Mixer U29: ADL5802 on both boards (ADL5801 declined).
+- [x] Buck inductors L5-L7: APS0650M330A, load check passed on every rail (par-11).
+- [x] Bucks U17-U19: LMR51420YFDDCR, 1.1 MHz fixed frequency (FPWM).
+- [x] TCXO Y2: Epson TG2520SMN 40 MHz clipped sine; R19 becomes a 10 nF DC-cut cap.
+- [x] U21 10 V LDO: TPS7A4901DGNR (fallback recorded if it doesn't fit).
+- [x] U12 3 dB pad: YAT-3A+ (both boards); U3: PAT1220-C-6DB-T5.
+- [x] Baluns: 2-RX Johanson 5400BL15 (sourced); 1-RX TDK HHM1907B1 (footprint change, no S-params).
+- [x] Op-amp U45: 2-RX LT6232CGN; 1-RX LT6231CS8 dual.
+- [x] USB-C USB4105-GF-A, FB4 BLM18KG221SN1D, LEDs KT-0603R, J2 and CON2 parts.
+- [x] SMAs: CONSMA003.062 from DigiKey, hand-soldered.
+- [x] Datasheets and simulation models fetched (par-02, par-06, par-08); stock watch (par-10).
+- [x] 1-RX power-up / power-down analysed and simulated (rx1-05, awaiting review).
+
+**Remaining**, in goal order:
+- [ ] Accept par-13 (final parts report), par-14 (shortage report), rx1-05 (and pick its fixes).
+- [ ] par-04: MPN / DigiKey / LCSC fields into both schematics.
+- [ ] par-12: apply the 2-RX part changes (L5-L7, Y2, R19, U21, U12, package scan).
+- [ ] rx1-03: apply the 1-RX schematic changes; then the user's 1-RX layout.
+- [ ] par-05: ordering BOMs DigiKey and JLC ingest directly.
+- [ ] rx1-04: 1-RX fab package, stock check `jlc_short == 0` on order day, user places the order.
+- [ ] User: 2-RX JLC sourcing order (LTC2292, PL133-37TI-R, Johanson baluns x9, ADL5802 x3,
+      LT6232CGN if JLC doesn't restock); DigiKey SMA order (15 + spares).
+
+## Phase 2: RF chain level plan (rf-01)
+
+Goal: the power, noise figure and compression margin at every RF node, from datasheet numbers at
+5.8 GHz, for the target set in `analysis/targets/` (5.60-5.90 GHz, 25 dBm).
+
+Known already:
+- HMC431 VCO about +2 dBm; about -4 dBm at U12 after the 6 dB resistive splitter (R9/R11/R12).
+- PA drive about -7.2 dBm, so 25 dBm needs 32.7 dB of gain. The QPA9501 measures about 31 dB:
+  **about 1.7 dB short** (par-07). A smaller pad before the PA could close it; that's a user choice.
+- LO comes off the PA through the 15 dB coupler Z1 and the 6 dB pad U3, so TX power sets the mixer
+  LO drive.
+
+To do:
+- [ ] Level plan for TX, LO and both RX chains: gain, NF, P1dB per stage, running power total.
+- [ ] Key check: PA out − 15 dB − 6 dB − balun loss lands in the ADL5802 LO drive range, at the
+      power actually run, PA enabled and not.
+- [ ] ADF4158 RFIN level in range on the PLL branch.
+- [ ] RX cascade NF (Friis); strongest return plus TX→RX leakage below TRF37A73 and mixer P1dB.
+- [ ] DC-block caps (18 pF) and bias chokes (L1/L3) at 5.8 GHz from vendor S-parameters.
+- [ ] 1-RX: TDK balun amplitude balance (2.5 dB against 2 dB), with no S-parameter file.
+- [ ] Carry-overs: ADF4158 PFD 40 MHz against the firmware's 32 MHz comment; IF and ADC numbers
+      from the firmware as design intent.
+
+## Phase 3: Impedance and 50 Ω (rf-02)
+
+Goal: every RF trace's impedance from the real layout geometry and a real fab stackup (JLC 6-layer,
+one design).
+
+First-pass numbers (2026-11-18): the 0.23 mm traces are about 50 Ω only as grounded coplanar
+waveguide with a 0.2 mm gap. As microstrip they are 43-45 Ω.
+
+| Trace width | Microstrip, εr 4.5 | Microstrip, εr 4.1 | CPWG 0.2 mm gap, εr 4.5 | CPWG 0.2 mm gap, εr 4.1 |
+| --- | --- | --- | --- | --- |
+| 0.17 mm | 50.3 Ω | 52.4 Ω | 56.8 Ω | 59.2 Ω |
+| 0.20 mm | 46.3 Ω | 48.2 Ω | 51.7 Ω | 53.9 Ω |
+| 0.23 mm | 43.0 Ω | 44.7 Ω | 47.5 Ω | 49.6 Ω |
+
+To do:
+- [ ] Measure the real gap to the top pour along each RF trace; where it widens, that stretch is
+      microstrip.
+- [ ] Recompute with JLC's stackup εr and prepreg thickness (the board file uses KiCad's
+      defaults, εr 4.5 and tan δ 0.02); set them in Board Setup → Physical Stackup.
+- [ ] Stitching vias along RF pours (every 1-2 mm); LO layer change at F1/F2; bottom-layer LO run
+      (57-59 Ω computed).
+- [ ] Balun-to-mixer 0.4 mm traces (about 32 Ω); 1-RX TDK balun pair rerouted at 0402 pitch.
+- [ ] Pad necks and the SMA launch (CONSMA003.062).
+- [ ] Decide controlled impedance for the 2-RX order. The 1-RX is ordered on upstream's JLC
+      stackup before rf-02 runs (decided 2026-11-22).
+- [ ] Optional: openEMS on the SMA launch and LO via.
+
+## Phase 4: Testability and bring-up (lay-03)
+
+What exists: IF jumpers JP9-JP12 and JP5-JP8, JTAG jumpers JP1-JP4, the J2 GPIO header, the SMAs,
+LEDs, buttons and SD card. There are no rail test points and no RF taps between stages.
+
+To do:
+- [ ] Decide the test points, **before the 2-RX order**: a pad or 0 Ω link per regulator output;
+      a u.FL tap on `/LO` and at the PA output; probe pads on ADF4158 MUXOUT and VTUNE.
+- [ ] Bring-up procedure, each step passing before the next: rail shorts; current-limited 12 V
+      and rail voltages; FT2232 → JTAG → bitstream (100T); ADF4158 lock and VTUNE ramp; TX on a
+      spectrum analyser; TX → attenuator → RX loop, IF tone at the jumpers, then ADC samples;
+      antennas and a corner reflector.
+- [ ] 1-RX: scope capture of the power-up and power-down order against the rx1-05 simulation.
+- [ ] Equipment list: bench supply, scope, meter, 6 GHz spectrum analyser, 20-30 dB SMA pads,
+      ideally a VNA.
+
+## Phase 5: ERC/DRC and layout checks (lay-01, lay-02)
+
+ERC/DRC gate and baseline: `checks/` (2-RX ERC 1 error, DRC 4 clearance errors, 0 unconnected, 0
+parity; warnings mostly library and cosmetic). The 1-RX has its own baseline.
+
+To do:
+- [ ] lay-01: a disposition for every violation type (GND PWR_FLAG; Z1 coupler clearance to
+      exclude; isolated copper islands to remove; mask bridges against JLC's minimum web).
+- [ ] lay-02: decoupling against each datasheet; exposed-pad via counts (QPA9501 most);
+      buck switch nodes away from RF; continuous ground under RF traces on L2/L5; SMA spacing and
+      isolation; overstress protection on FPGA pin M2 (ADF_DATA) and the mixer enable.
+
+## Phase 6: Circuit simulation (sim-05, sim-01, sim-02)
+
+Power tree: 12 V → three LMR51420 bucks (1.1 MHz) → LDOs. 3V8 → LP5907 → 3V0 → beads → VCO,
+LNAs, gain blocks; 3V8 → LD39200 → 3V3A → PLL, IF amp; 5V6 → LD39200 → 5V → beads → mixer, PA.
+
+Done so far: rail loads and inductor margin (par-11); 1-RX ADC input, IF response and power
+sequencing (rx1-02, rx1-05).
+
+To do, each with its pass limit written before the run:
+- [ ] sim-05: PSpice for TI under Wine (for the encrypted LMR51420 model).
+- [ ] sim-01: buck ripple → LP5907 → bead and caps → VCO supply, and its spur level; 5 V branch
+      with the BLM18KG221 model (FB4 falls back if a new resonance appears); 10 V rail noise
+      into U7 (TPS7A4901); 12 V rail 10 µF caps at their derated value (about 2 µF).
+- [ ] sim-02: buck with the APS0650M330A (ripple, loop stability); IF filter against the
+      firmware's 2 MSPS per channel and 400 kHz HPF.
+
+## Phase 7: Spurs and frequency plan (sim-03, sim-04)
+
+Clocks now known: buck 1.1 MHz FPWM (above the 1 MHz decimated band but inside the 1.26 MHz analog
+IF response), TCXO 40 MHz (shared by PLL, ADC and FPGA), PFD 40 MHz (to confirm), 1-RX ADC 40 MSPS,
+USB 12 MHz and 60 MHz.
+
+To do:
+- [ ] sim-03: PLL loop filter, chirp linearity, reference and fractional spurs (ADIsimPLL).
+- [ ] sim-04: every clock harmonic against the IF band (max beat = 2 × range × slope / c) and the
+      carrier offsets; VCO supply ripple → FM sideband level; phase noise at the leakage offset;
+      TCXO jitter against ADC SNR.
+- [ ] Decide on a TX harmonic filter footprint before the TX SMA (11.6 GHz), **before the 2-RX
+      order**.
+
+## Phases 8-10: not yet planned
+
+- **Design-change goal (2-RX)**: apply the accepted findings of rf-review, sim-spurs and
+  layout-review (test points, filter footprint, impedance fixes) to `kicad/`. Plan it with
+  `/friday:plan` once the reviews report.
+- **2-RX fab package**: the 2-RX counterpart of rx1-04, at a new path (never `production/`).
+- **1-RX firmware**: AD9237 and single-channel support, in `davidmhunt/fmcw3-ckflight-fw`.
+
+## Open questions
+
+- [ ] rx1-05 fixes for the 1-RX: F1b / F1c (rail order), F3a (CLK), F4a / F4b (VIN at removal).
+- [ ] TX power: accept about 1.7 dB short, or change a pad before the PA (rf-01)?
+- [ ] Band 5.60-5.90 GHz at 25 dBm extends past the 5.725-5.875 GHz ISM band (regulatory).
+- [ ] Test points and RF taps on the 2-RX (Phase 4).
+- [ ] Controlled impedance for the 2-RX order (Phase 3).
+- [ ] Antennas: which ones, their match and TX/RX isolation.
+- [ ] Licence: upstream is GPLv3. Is that fine for how this board is used and shared?
+
+Resolved since the original plan: FPGA (100T-I), KiCad version (10), assembly route (JLC plus
+hand-soldered SMAs), target power and band (`analysis/targets/default.yaml`), LTC2292 grade (I).
+
+## Changing this plan
+
+Edit this page when scope, phases, gates or board strategy change: a new goal, a new board, a
+decision that moves an order gate. Check a box when its directive is accepted, and change the
+**As of** date. Day-to-day progress belongs in `STATUS.md`. Directive detail belongs in
+`docs/directives/`.

@@ -27,16 +27,17 @@ working record. "Both" means the 2-RX board (`kicad/`) and the 1-RX board (`kica
 | assembly: route | JLC places everything except the hand-solder parts (P1, P2, U15) and, if JLC's through-hole service is not taken, CON2 and J2 | both | par-05 / rx1-04 | The user prefers JLC assembly; whether JLC places CON2 and J2 is confirmed in the JLC order tool |
 
 2-RX JLC sourcing order so far (the user places it): LTC2292IUP#PBF (U8), PL133-37TI-R (U6),
-5400BL15B0050001E (U26-U28), ADL5802ACPZ-R7 (U29), 3 boards each; plus LT6232CGN#PBF (U45) x 3 if JLC has
-not restocked.
+5400BL15B0050001E (U26-U28), ADL5802ACPZ-R7 (U29), 3 boards each. LT6232CGN#PBF (U45) is off this
+list: the user bought 3 on 2026-11-30 (below).
 
 Bought into the JLC parts library: ADL5802ACPZ-R7 x 3 (C657785, 2026-11-22, for 1-RX U29), YAT-3A+
 x 10 (C5205332, 2026-11-24: 6 needed, 4 for assembly attrition and rework), QPA9501TR13 PA x 8 (U14,
-C2911573, 2026-11-24; 6 needed, 2 spares).
+C2911573, 2026-11-24; 6 needed, 2 spares), LT6232CGN#PBF x 3 (C673022, 2026-11-30, for 2-RX U45; JLC
+quoted a lead under one week; no spare).
 
-Watching (2026-11-24): LT6232CGN#PBF (C673022) shows 2 but pre-order only. Plan if it does not come
-back: all three 2-RX U45 go on the JLC sourcing order (LT6232CGN#PBF, DigiKey 611, 12.63 USD; or
-the IGN, 63), same footprint, no design change.
+LT6232CGN#PBF (2026-11-24 watch, closed 2026-11-30): JLC showed 2, pre-order only, so the plan was to
+put all three 2-RX U45 on the JLC sourcing order (DigiKey 611, 12.63 USD). On 2026-11-30 the user's
+JLC quote came back with a lead under one week and the user bought 3, as the tighter line.
 
 Mixer U29, decided 2026-11-24: ADL5802ACPZ-R7 on both boards. The 1-RX uses the 3 the user bought;
 the 2-RX needs 3 more on the JLC sourcing order (DigiKey 1,470 cut tape, 24.93 USD; JLC now 0).
