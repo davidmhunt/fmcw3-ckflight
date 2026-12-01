@@ -1,5 +1,5 @@
 # par-14: Repeatable parts-availability check and report, both boards, in the Rev A layout
-Status: blocked: revised to the Rev A layout
+Status: approved
 Goal: parts
 Node: any
 Deliverable: slides
@@ -140,3 +140,6 @@ Verify: Verify passed: ./run uv run pytest tests/test_availability_report.py -q 
 Independent review: gaps fixed in second review: 1. parts/availability_report.py:362-394 (main), together with the Verify line in docs/directives/par-14.md:7: '--check' only adds an exit-1 condition. On good input it still writes a full dated snapshot. So every run of this directive's Verify ('./run parts/availability_report.py --offline --check') adds another snapshot folder made from cached DigiKey data only, and that folder becomes the 'latest snapshot' the report is built from and diffed against. The PDF/PPTX the user is told to open under ## Review now come from that Verify run, not from the recorded '--refresh' snapshot. The tracked, generated deck.yaml is also left modified after every Verify. (evidence: Untracked parts/out/availability/2026-11-25-2/provenance.md reads 'command: parts/availability_report.py --offline --check', 'DigiKey: cache only', 'previous snapshot: 2026-11-25'. git status shows 'M analysis/14_parts_availability/deck.yaml', whose title is now 'Parts availability 2026-11-25-2' with note 'DigiKey: cache only'. The committed version (1def7ed) says 2026-11-25 with live DigiKey. results/par-14.json records the 2026-11-25 snapshot.)
 
 Rejected by user: 2026-12-01 revised to the Rev A layout
+
+### 2026-12-01
+Unblocked: was blocked: revised to the Rev A layout
