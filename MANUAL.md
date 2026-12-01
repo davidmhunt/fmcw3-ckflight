@@ -98,6 +98,13 @@ Convention: [`analysis/README.md`](analysis/README.md).
   before. The deck PDF needs the Arial metric fonts (Liberation Sans): with `./run` in a container
   that lacks them LibreOffice substitutes a wider font and the titles wrap, so export a template
   deck's `.pptx` with the host LibreOffice when the container shows wrapped titles.
+- Figures drawn from the boards and sheets (`analysis/13_parts_final/figures.py`: board maps,
+  part previews, schematic crops) read `kicad/` and `kicad-1rx/` headless and work through `./run`
+  in either mode: board geometry comes from `board_geom.py` under the system Python that has
+  `pcbnew` (the KiCad 10 install on the host, `/usr/bin/python3` in the image), and the schematic
+  pages from `kicad-cli sch export pdf` rendered and searched with Ghostscript (`gs`, in both).
+  What each figure shows, and the record each number is read from, is in
+  `analysis/13_parts_final/figures.yaml`.
 - Built files are gitignored and never committed (`reports/archive/` too): rebuild them locally.
 - Target sets live in `analysis/targets/*.yaml` and load through `tools/targets.py`:
   - a `design` group (required, printed first): frequency range, chirp bandwidth, sample

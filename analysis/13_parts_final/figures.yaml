@@ -1,0 +1,322 @@
+# Figure specifications for the final parts deck and report (par-13 step 5), drawn by figures.py.
+#
+# Every figure that decisions.yaml names (a bare name, build/<name>.png) has a spec here, and figures.py
+# stops when one is missing. Text in a spec may hold record tokens, filled in from the files on record
+# at build time (an unknown token or a missing row stops the build):
+#
+#   {choice:KEY:OPT:COL[:IDX]}   analysis/01_parts/build/choice_KEY.csv (par-03): the row whose Option starts
+#                                with "OPT.", column COL (0-based), comma-split item IDX
+#   {pa:N:COL}                   analysis/02_pa/build/comparison.csv (par-07): row "N.", column COL
+#   {snap:BOARD:REF:FIELD}       the par-14 snapshot lines.csv (dated folder below): the row of REF on BOARD
+#   {part:BOARD:REF:FIELD}       parts/final_parts.csv
+#   {inv:MPN:FIELD}              parts/inventory.csv
+#   {fact:ANALYSIS:KEY}          analysis/ANALYSIS/build/facts.json
+#   {target:NAME}                the target set (FMCW_TARGETS)
+#   {value:REF}                  the Value field of REF on the schematic (the board's own project)
+#
+# Literal values carry their source in `sources` (manifest id and page, or a record file). Matrix cells are
+# [rating, text]: y (good), p (partly), n (no), ? (not evaluated). A row name with "(chosen)" is boxed.
+
+snapshot: parts/out/availability/2026-11-25
+
+# ------------------------------------------------------------------------------------- board maps
+# refs: drawn red and boxed. extra: neighbours drawn amber (decisions.yaml board_map.highlight adds to it).
+# board: 2rx (kicad/) or 1rx (kicad-1rx/). A 2-RX map whose refs differ on the 1-RX board (footprint, place
+# or rotation) is drawn again from kicad-1rx/ as <name>_1rx.png and listed in build/figures.json.
+landmarks: {U30: FPGA, U8: ADC, U14: PA, U29: Mixer, U33: USB (FT2232), CON2: DC in, U10: VCO, P1: SMA,
+            P2: SMA, U15: SMA, U17: Bucks}
+
+board_maps:
+  board_U30: {refs: [U30], label: FPGA}
+  board_U14: {refs: [U14], label: Power amplifier, zoom: 10}
+  board_U12: {refs: [U12], label: 3 dB attenuator, zoom: 6}
+  board_Y2: {refs: [Y2, R19], label: 40 MHz oscillator, zoom: 7}
+  board_L5: {refs: [L5, L6, L7], label: Buck inductors, zoom: 12, callout: [10, 12]}
+  board_U21: {refs: [U21], label: 10 V LDO, zoom: 7}
+  board_SMA: {refs: [P1, P2, U15], label: SMA connectors, zoom: 14, callout: [-60, -12]}
+  board_U29: {refs: [U29], label: Mixer, zoom: 9}
+  board_U6: {refs: [U6], label: Clock generator, zoom: 7}
+  board_U45: {refs: [U45], label: IF op-amp, zoom: 9}
+  board_U26: {refs: [U26, U27, U28], label: Mixer input baluns, zoom: 10}
+  board_U8: {refs: [U8], label: ADC, zoom: 10}
+  board_seq: {refs: [U39, U24, U23], label: ADC supply and the LDOs it enables, zoom: 30, callout: [-40, -8],
+              board: 1rx}
+  board_FB4: {refs: [FB4], label: PA supply bead, zoom: 6}
+
+# whole board, one label per ref (item 9)
+board_groups:
+  board_place:
+    title: "Item 9 parts on the 2-RX board (same places on the 1-RX)"
+    groups:
+      - [U17-U19 bucks, [U17, U18, U19]]
+      - [U22-U24 LDOs, [U22, U23, U24]]
+      - [U25 3.3 V LDO, [U25]]
+      - [U10 VCO, [U10]]
+      - [U3 6 dB attenuator, [U3]]
+      - [D1-D7 LEDs, [D1, D2, D3, D5, D6, D7]]
+      - [CON2 DC jack, [CON2]]
+      - [J2 2x8 header, [J2]]
+      - [J1 USB-C, [J1]]
+
+# 1-RX board, refs from parts/final_parts.csv (1rx rows): not fitted (red) and removed (amber)
+board_dnp:
+  board_rx2:
+    board: 1rx
+    title: "1-RX board: parts left off for receive chain 2 and the unused op-amp halves"
+    red: {change: design, chosen_mpn_prefix: "(not fitted)"}
+    amber: {chosen_mpn_prefix: "(removed)"}
+    amber_label: "removed with /ADC_VCMA"
+
+# ------------------------------------------------------------------------------------- close-ups with previews
+# Part outlines from datasheet dimensions, drawn over the board as it is today (board mm).
+previews:
+  fu_U12:
+    refs: [U12]
+    extra: [R11, C300]
+    half: 4.0
+    title: "U12 today (red), R11 and C300 (amber), YAT-3A+ pads from the MC1630 drawing (blue, preview)"
+    # centre: between pads 1 and 2 in x, pads 1 and 3 in y, as the land sits on the existing U12 pads
+    centre: {ref: U12, x_pads: ["1", "2"], y_pads: ["1", "3"]}
+    # MC1630 land pattern as docs/par-03-choices.md (atten) states it: two rows of three 0.80 x 0.30 mm pads
+    # at 0.65 mm pitch, row centres 1.90 mm apart (2.70 mm overall), centre pad 0.65 x 1.25 mm
+    pads:
+      rows_x: [-0.95, 0.95]
+      pitch_y: 0.65
+      count: 3
+      size: [0.80, 0.30]
+      centre_pad: [0.65, 1.25]
+      outline: [2.70, 2.0]
+      label: "YAT-3A+ pads, 2.70 mm"
+    sources: ["docs/par-03-choices.md (atten; land pattern from minicircuits-mc1630-case)", "minicircuits-yat-3a-datasheet p.3"]
+  fu_L5:
+    refs: [L5, L6, L7]
+    half: 22.0
+    size: [11.5, 5.0]
+    title: "L5-L7 today (red) with the APS0650 body, 6.6 x 7.7 mm max (blue dashed, preview) and a 0.25 mm courtyard (dotted)"
+    body: {w: 6.6, h: 7.7, courtyard: 0.25, label: APS0650 body}
+    sources: ["coilank-aps1040m330a-datasheet p.1", "decisions.yaml (item 5, follow-up fu-5-fit)"]
+  fu_U21:
+    refs: [U21]
+    extra: [C85, C102, C88, C89, C95, C98]
+    half: 6.0
+    title: "U21 today (red), neighbours par-12 checks (amber), TPS7A4901 outline both ways (preview)"
+    # about 3.1 x 5.8 mm with pads (docs/par-03-choices.md, ldo), drawn with the leads along X and along Y
+    outline: {w: 5.8, h: 3.1, labels: [leads along X, leads along Y]}
+    sources: ["docs/par-03-choices.md (ldo)", "ti-tps7a49-datasheet p.34"]
+
+# ------------------------------------------------------------------------------------- schematic crops
+# Crops of the headless PDF export (kicad-cli sch export pdf). refs: boxed red, found on the sheet instance
+# that holds all of them (a sheet used twice, like rx, is found by its references). whole: the full page.
+schematics:
+  sch_U30: {refs: [U30], whole: true, title: "Sheet 'fpga': U30 is drawn as {units:U30} symbol units (red boxes)"}
+  sch_U14: {refs: [U14], margin: 45, title: "Sheet 'tx' around U14, as drawn today (value: {value:U14})"}
+  sch_U12: {refs: [U12], margin: 30, title: "Sheet 'tx' around U12, as drawn today (value: {value:U12})"}
+  sch_Y2: {refs: [Y2, R19], margin: 25,
+           title: "Sheet 'clock' around Y2 and R19, as drawn today (Y2 {value:Y2}, R19 {value:R19})"}
+  sch_L5: {refs: [U17, U18, U19, L5, L6, L7], margin: 8,
+           title: "Sheet 'power': the three bucks and L5-L7, as drawn today ({value:L5})"}
+  sch_U21: {refs: [U21], margin: 25, title: "Sheet 'power' around U21, as drawn today (value: {value:U21})"}
+  sch_P1: {refs: [P1], margin: 30, title: "Sheet 'rx' (receive chain 1) around P1"}
+  sch_U15: {refs: [U15], margin: 30, title: "Sheet 'tx' around U15 (TX output)"}
+  sch_U29: {refs: [U29], margin: 15, title: "Sheet 'mixer' around U29"}
+  sch_U6: {refs: [U6], margin: 25, title: "Sheet 'clock' around U6 (value: {value:U6})"}
+  sch_U45: {refs: [U45], margin: 12, title: "Sheet 'opamp_amp': the {units:U45} amplifiers of U45 (red boxes)"}
+  sch_U26: {refs: [U26, U27, U28], margin: 12, title: "Sheet 'mixer': baluns U26-U28 feeding the mixer"}
+  sch_U8: {refs: [U8], margin: 12, title: "Sheet 'adc' around U8, as drawn today (value: {value:U8}, the 2-RX part)"}
+  sch_seq: {refs: [U24, U23], margin: 12,
+            title: "Sheet 'power': U24 (3V3A) and U23 (1V8), whose enables move from 3V8 to 3V0 on the 1-RX"}
+  sch_FB4: {refs: [FB4], margin: 40, title: "Sheet 'tx' around FB4, the 5 V feed to the PA (value: {value:FB4})"}
+
+# ------------------------------------------------------------------------------------- options matrices
+matrices:
+  atten_matrix:
+    cols: ["Rated frequency", "Power rating\n(drive about -4 dBm)", "Board change", "JLC stock\n(need 6, both boards)",
+           "Loss at 5.8 GHz"]
+    rows:
+      - ["YAT-3A+ (chosen)", [[y, "DC to 18 GHz"], [y, "2 W"], [p, "new 2 x 2 mm\nland pattern"],
+                              [y, "95 at the choice;\n{inv:YAT-3A+:qty} bought"], [y, "2.92 dB typ\n(2.5-3.5 dB spec)"]]]
+      - ["PAT1220-C-3DB-T5\n(original)", [[n, "DC to 3 GHz only"], [y, "100 mW"], [y, "none"],
+                                          [n, "out of stock\n2026-11-24"], ["?", "not specified\nabove 3 GHz"]]]
+      - ["PAT0816-C-3DB-T5", [[y, "DC to 10 GHz"], [y, "64 mW"], [p, "0603 footprint"], [n, "pre-order only\n2026-11-24"],
+                              ["?", "not compared"]]]
+      - ["T pad of three 0402s\n(10 / 120 / 10 ohm)", [["?", "not evaluated"], ["?", "not evaluated"], [p, "three resistors"],
+                                                      [y, "Basic parts"], ["?", "not evaluated"]]]
+    sources: ["docs/par-03-choices.md (atten)", "analysis/01_parts (choice atten)", "pat1220-attenuator-datasheet p.1",
+              "minicircuits-yat-3a-datasheet p.2", "minicircuits-yat-3a-datasheet p.4", "parts/inventory.csv"]
+  y2_matrix:
+    H: 0.95
+    cols: ["Package against the\n2.5 x 2.0 mm footprint", "Frequency\nand stability", "Supply", "JLC stock", "Extra part needed"]
+    rows:
+      - ["X1G0054210307\nEpson TG2520SMN (chosen)", [[y, "2.5 x 2.0 mm: fits"], [y, "40 MHz, +/-0.5 ppm\n-40 to 85 C"],
+                                                    [y, "2.66-3.465 V\n(board: 3.3 V)"], [y, "{snap:2rx:Y2:jlc_stock} (2026-11-25)"],
+                                                    [p, "10 nF DC block\n(R19 becomes it)"]]]
+      - ["ECS-TXO-32CSMV-400\n(on the schematic)", [[n, "3.2 x 2.5 mm:\ndoes not fit"], [y, "40 MHz, 1.0 ppm"],
+                                                     ["?", "not compared"], [n, "{choice:y2:A:1:1} (2026-11-21)"], [y, "none"]]]
+    sources: ["analysis/01_parts (choice y2)", "epson-tg2520smn-datasheet p.1", "ecs-txo-32csmv-datasheet p.1",
+              "parts/out/availability/2026-11-25 (lines.csv)"]
+  ldo_matrix:
+    W: 2.5
+    cols: ["In JLC stock\n(need 6, both boards)", "Board change", "Output noise", "Other"]
+    rows:
+      - ["TPS7A4901DGNR (chosen)", [[y, "11192 at the choice"], [p, "new 8-pin footprint\n+ feedback divider"],
+                                    [y, "21 uVrms\n(datasheet p.6)"], [p, "tight fit at U21"]]]
+      - ["LP2985A-10DBVR\n(on the schematic)", [[n, "not in the JLC\ndatabase"], [y, "none"], [y, "30 uVrms"],
+                                                 [n, "DigiKey {choice:ldo:A:2:0},\n{choice:ldo:A:2:2} lead"]]]
+      - ["LP2985-10DBVR\n(non-A)", [[n, "{choice:ldo:B:1:1}"], [y, "none"], ["?", "not compared"], [p, "1.5 % instead of 1 %"]]]
+      - ["TPS7A2401DBVR", [[y, "{choice:ldo:C:1:1}"], [p, "same 5-pin footprint\n+ feedback divider"], ["?", "not compared"],
+                           [y, "the 1-RX fallback if\nU21 does not fit"]]]
+      - ["MIC5205YM5-TR", [[y, "{choice:ldo:D:1:1}"], [p, "feedback divider"], ["?", "not compared"],
+                           [n, "16 V max input\non the 12 V rail"]]]
+    sources: ["analysis/01_parts (choice ldo)", "docs/par-03-choices.md (ldo)", "ti-tps7a49-datasheet p.6", "ti-lp2985-datasheet p.4"]
+  sma_matrix:
+    cols: ["Type", "Rated to", "Board change", "Stock", "Assembly"]
+    rows:
+      - ["CONSMA003.062\nTE/Linx (chosen)", [[y, "edge launch"], [y, "on the schematic"], [y, "none"],
+                                             [y, "DigiKey {choice:sma:A:2:0}, ${choice:sma:A:2:1}"],
+                                             [p, "hand-soldered\nafter JLC assembly"]]]
+      - ["BWSMA-KE-P001\nBat Wireless", [[n, "vertical\nthrough-hole jack"], [p, "6 GHz"], [n, "new footprint"],
+                                         [y, "JLC {choice:sma:B:1:1}, ${choice:sma:B:1:2}"], [y, "JLC places it"]]]
+      - ["Amphenol 132134\n(C3174425)", [[y, "edge launch"], ["?", "not checked"], ["?", "fit not checked"], [y, "JLC stock"],
+                                         [y, "JLC places it"]]]
+      - ["Cinch 142-0701-201\n(C3176078)", [[y, "edge launch"], ["?", "not checked"], ["?", "fit not checked"], [y, "JLC stock"],
+                                            [y, "JLC places it"]]]
+    sources: ["docs/par-03-choices.md (sma)", "analysis/01_parts (choice sma)", "batwireless-bwsma-ke-p001-datasheet p.4",
+              "batwireless-bwsma-ke-p001-datasheet p.5", "batwireless-bwsma-ke-p001-datasheet p.6"]
+  mixer_matrix:
+    H: 0.95
+    cols: ["Channels", "Noise figure\nat 5500 MHz", "Conversion gain", "Board change", "Stock"]
+    rows:
+      - ["ADL5802ACPZ-R7\n(kept, chosen)", [[y, "2 (one per RX chain)"], [y, "14 dB"], [y, "higher"], [y, "none"],
+                                            [p, "JLC 0; {inv:ADL5802ACPZ-R7:qty} bought;\n3 through sourcing"]]]
+      - ["ADL5801\n(1-RX only option)", [[y, "1 (enough for 1-RX)"], [n, "16.2 dB"], [n, "lower (p.4)"],
+                                         [n, "every signal pin moves:\nreroute + new IF sims"], ["?", "not compared"]]]
+    sources: ["docs/par-03-choices.md (mixer U29)", "adi-adl5801-datasheet p.4", "adi-adl5802-datasheet p.4",
+              "adi-adl5802-datasheet p.6", "parts/inventory.csv"]
+  lmr_matrix:
+    W: 2.6
+    cols: ["Switching", "Light-load mode", "JLC stock\n(need 9)", "Effect on the IF"]
+    rows:
+      - ["LMR51420YFDDCR\n(chosen)", [[y, "1.1 MHz"], [y, "fixed frequency\n(FPWM)"], [y, "{choice:lmr:A:2:0}"],
+                                      [p, "one tone at 1.1 MHz,\nabove the 1 MHz band"]]]
+      - ["LMR51420Y", [[y, "1.1 MHz"], [n, "pulse skipping\n(PFM)"], [y, "{choice:lmr:B:2}"], [n, "burst tones that\nmove with load"]]]
+      - ["LMR51420X", [[y, "500 kHz"], [n, "PFM"], [n, "{choice:lmr:C:2}"], [n, "500 kHz: inside\nthe 1 MHz band"]]]
+      - ["LMR51420XF", [[y, "500 kHz"], [y, "FPWM"], [n, "{choice:lmr:D:2}"], [n, "500 kHz: inside\nthe 1 MHz band"]]]
+    sources: ["analysis/01_parts (choice lmr)", "ti-lmr51420-datasheet p.3", "ti-lmr51420-datasheet p.26",
+              "docs/par-03-choices.md (lmr)"]
+  tgrade_matrix:
+    W: 2.7
+    H: 0.95
+    cols: ["Temperature range", "Package", "Stock", "Used on"]
+    rows:
+      - ["PL133-37TC-R", [[p, "0 to 70 C"], [y, "SOT23-6, same footprint"], [y, "JLC {choice:tgrade:A:1:1}, ${choice:tgrade:A:1:2}"],
+                          [y, "1-RX (JLC stock only)"]]]
+      - ["PL133-37TI-R", [[y, "-40 to 85 C"], [y, "SOT23-6, same footprint"], [p, "not at JLC;\nDigiKey 2245"],
+                          [y, "2-RX (sourcing order)"]]]
+    sources: ["analysis/01_parts (choice tgrade)", "docs/par-03-choices.md (tgrade)", "microchip-pl133-37-datasheet p.5"]
+  opamp_matrix:
+    W: 2.6
+    cols: ["Temperature", "Footprint", "JLC stock", "Board"]
+    rows:
+      - ["LT6232CGN#PBF quad\n(chosen, 2-RX)", [[p, "spec 0 to 70 C,\nworks -40 to 85 C"], [y, "SSOP-16, as today"],
+                                                [p, "{choice:opamp:B:1:1} for 3 boards; {inv:LT6232CGN#PBF:qty} bought\n{inv:LT6232CGN#PBF:date}, no spare"],
+                                                [y, "2-RX"]]]
+      - ["LT6231CS8 dual\n(chosen, 1-RX)", [[p, "C grade"], [p, "SO-8: reroute amp B,\nV+ and V-"], [y, "{choice:opamp:C:1:1}"],
+                                            [y, "1-RX (amps A, B only)"]]]
+      - ["LT6232IGN#PBF quad\n(on the schematic)", [[y, "-40 to 85 C"], [y, "SSOP-16, as today"],
+                                                    [n, "not stocked;\nDigiKey {choice:opamp:A:2:0}, {choice:opamp:A:2:2}"],
+                                                    ["?", "not chosen"]]]
+      - ["2 x LT6231CS8 per board", [[p, "C grade"], [n, "two SO-8 in place\nof one SSOP-16"], [y, "{choice:opamp:C:1:1}"],
+                                     ["?", "not chosen for 2-RX"]]]
+    sources: ["analysis/01_parts (choice opamp)", "docs/par-03-choices.md (opamp)", "adi-lt6232-datasheet p.2",
+              "adi-lt6232-datasheet p.9", "adi-lt6232-datasheet p.22", "parts/inventory.csv"]
+  balun_matrix:
+    W: 2.3
+    L: 3.2
+    H: 0.95
+    cols: ["Passband", "Amplitude balance", "Insertion loss", "Footprint", "Stock"]
+    rows:
+      - ["Johanson 5400BL15B0050001E\n(2-RX, as schematic)", [[p, "4900-5875 MHz"], [y, "2 dB max"], [y, "1.0 dB max"],
+                                                             [y, "0805, 5 pads, as today"],
+                                                             [p, "not at JLC;\nDigiKey {choice:balun:A:2:0}"]]]
+      - ["TDK HHM1907B1\n(1-RX)", [[y, "4900-5950 MHz"], [p, "2.5 dB max"], [y, "0.8 dB max"], [p, "0402, 4 pads:\nnew footprint"],
+                                   [y, "JLC {choice:balun:B:1:1}, ${choice:balun:B:1:2}"]]]
+    sources: ["johanson-5400bl15b0050001e-datasheet p.1", "tdk-hhm1907b1-datasheet p.2", "tdk-hhm1907b1-datasheet p.3",
+              "docs/par-03-choices.md (balun)", "analysis/01_parts (choice balun)"]
+  adc_matrix:
+    W: 2.7
+    H: 0.78
+    cols: ["Board change", "JLC stock", "DigiKey", "Temperature"]
+    rows:
+      - ["LTC2292IUP#PBF\n(chosen, 2-RX)", [[y, "none"], [n, "0"], [y, "{choice:adc:B:2:1}, ${choice:adc:B:2:2},\n{choice:adc:B:2:3}"],
+                                            [y, "{choice:adc:B:3}"]]]
+      - ["LTC2292CUP#PBF", [[y, "none"], [n, "0"], [n, "{choice:adc:A:2:0}, ${choice:adc:A:2:1},\n{choice:adc:A:2:2}"],
+                            [p, "{choice:adc:A:3}"]]]
+      - ["LTC2298IUP\n(14-bit, same pins)", [[y, "none (FPGA reads\nthe top 12 bits)"], [n, "0"],
+                                             [p, "{choice:adc:C:2:0}, ${choice:adc:C:2:1},\n{choice:adc:C:2:2}"], [y, "{choice:adc:C:3}"]]]
+      - ["ADS7863ARGET", [[n, "redesign: SAR,\nserial, firmware"], [y, "{choice:adc:D:1:1}"],
+                          [y, "{choice:adc:D:2:0}, ${choice:adc:D:2:1}"], ["?", "not compared"]]]
+      - ["AD7356BRUZ", [[n, "redesign: 2.5 V,\nserial, firmware"], [y, "{choice:adc:E:1:1}"], [n, "{choice:adc:E:2}"],
+                        ["?", "not compared"]]]
+      - ["ADS4229IRGCT", [[n, "redesign: 1.8 V,\n250 MSPS"], [n, "{choice:adc:F:1:1}"],
+                          [y, "{choice:adc:F:2:0}, ${choice:adc:F:2:1}"], ["?", "not compared"]]]
+    sources: ["analysis/01_parts (choice adc)", "analysis/03_sourcing", "docs/directives/par-09.md (U8 options)"]
+  fb4_matrix:
+    W: 2.4
+    L: 3.0
+    H: 0.95
+    cols: ["Rated current\n85 / 125 C", "DC resistance", "Impedance\nat 100 MHz", "Footprint", "JLC stock\n(2026-11-25)"]
+    rows:
+      - ["BLM18KG221SN1D\n(chosen)", [[y, "2.2 / 1.5 A"], [y, "0.05 ohm typ"], [p, "220 ohm (new curve:\nsim-01 must check)"],
+                                      [y, "0603, same"], [y, "{snap:2rx:FB4:jlc_stock}"]]]
+      - ["BLM18PG181SN1D\n(original, fallback)", [[p, "1.5 / 1.0 A"], [p, "0.09 ohm typ"], [y, "180 ohm"], [y, "0603"],
+                                                  [y, "{choice:fb4:A:1:2} (2026-11-21)"]]]
+    sources: ["analysis/01_parts (choice fb4)", "murata-blm18pg181sn1d-datasheet p.4", "parts/out/availability/2026-11-25 (lines.csv)"]
+  pa_matrix:
+    cols: ["Covers\n5.60-5.90 GHz", "Gain / P1dB\n(typ)", "Fits today's U14\nfootprint and supply", "Stock\n(need 3)", "Still made"]
+    rows:
+      - ["QPA9501TR13 (chosen)", [[y, "4.9-5.9 GHz"], [y, "32 dB / 33 dBm"], [y, "same pins and enable"], [y, "{pa:1:5:0}"],
+                                  [y, "active"]]]
+      - ["TQP5525 (original)", [[y, "4.9-5.925 GHz"], [y, "32 dB / 32 dBm"], [y, "no change"], [y, "{pa:2:5:0} left"],
+                                [n, "discontinued"]]]
+      - ["SE5004L-R", [[p, "to 5.85 GHz only"], [y, "32 dB / 34 dBm"], [p, "enable pin needs\na schematic change"],
+                       [y, "{pa:3:5:1}"], ["?", "not checked"]]]
+      - ["SE5023L-R", [[p, "to 5.85 GHz only"], [y, "32 dB / 34 dBm"], [p, "layout and\nschematic change"],
+                       [n, "{pa:4:5:1}\n({pa:4:5:0})"], ["?", "not checked"]]]
+      - ["AWL9924", [[n, "gap 5.85-5.90 GHz"], [n, "29 dB / 27 dBm"], [n, "3.3 V part,\nnew footprint"], [n, "{pa:5:5:1}"],
+                     [n, "broker stock only"]]]
+    sources: ["analysis/02_pa (comparison.csv)", "docs/directives/par-07.md (comparison, JLC and DigiKey 2026-11-21)"]
+
+# ------------------------------------------------------------------------------------- charts
+charts:
+  fpga_options:
+    need: "{target:board_quantity}"
+    # label, choice option, cells k, block RAM Kb, Tj min, Tj max (amd-ds180-7series-overview p.3 Table 4, p.15 Table 12)
+    rows:
+      - ["XC7A100T-1FTG256C\n(on the schematic)", A, 101440, 4860, 0, 85, false]
+      - ["XC7A100T-1FTG256I\n(chosen)", B, 101440, 4860, -40, 100, true]
+      - ["XC7A35T-1FTG256C\n(upstream as-ordered)", C, 33280, 1800, 0, 85, false]
+      - ["XC7A35T-1FTG256I", D, 33280, 1800, -40, 100, false]
+    sources: ["analysis/01_parts (choice fpga)", "amd-ds180-7series-overview p.3", "amd-ds180-7series-overview p.15"]
+  pa_budget:
+    sources: ["analysis/02_pa (requirements.csv, comparison.csv)", "adi-hmc431lp4-datasheet p.1", "qorvo-qpa9501-datasheet p.2",
+              "analysis/targets/default.yaml (tx_power_dbm)"]
+  inductor_peaks:
+    sources: ["analysis/12_rail_loads (summary.csv, facts.json)", "coilank-aps1040m330a-datasheet p.6",
+              "analysis/01_parts (choice inductor)"]
+  inductor_options:
+    # name, rated A (first), second rating or null, body size, stock text
+    rows:
+      - ["SRR6040A-330M (original)", 1.0, null, "existing footprint", "JLC {choice:inductor:A:2:1} (need 9)"]
+      - ["CDRH6D28NP-330NC", 0.97, null, "6.7 mm class", "JLC {choice:inductor:F:2:0}"]
+      - ["SRR6038-330Y", 1.20, null, "6.8 mm class", "JLC {choice:inductor:E:2:0}"]
+      - ["SMS0650-330MT", 2.8, 3.3, "7 x 6.6 mm", "JLC {choice:inductor:C:2:0}"]
+      - ["APS0650M330A (chosen)", "{fact:12_rail_loads:isat}", null, "7.7 x 6.6 mm", "JLC {snap:2rx:L5:jlc_stock}"]
+      - ["APS1040M330A", 4.4, 5.0, "11 x 10 mm", "JLC {choice:inductor:B:2:0}"]
+    sources: ["analysis/01_parts (choice inductor)", "analysis/12_rail_loads (facts.json)", "ti-lmr51420-datasheet p.5",
+              "ti-lmr51420-datasheet p.18", "parts/out/availability/2026-11-25 (lines.csv)"]
+  ldo_fit:
+    free: [3.6, 5.7]
+    part: [3.1, 5.8]
+    sources: ["docs/par-03-choices.md (ldo)"]
+  y2_path:
+    sources: ["epson-tg2520smn-datasheet p.1", "docs/par-03-choices.md (y2)"]
