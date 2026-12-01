@@ -882,6 +882,9 @@ def main():
             manifest["tables"][f"tables/{fname}"] = {"item": it["id"], "title": s.get("title"),
                                                      "rows": len(rows), "from": (s.get("data") or {}).get("csv", "inline")}
     (BUILD / "figures.json").write_text(json.dumps(manifest, indent=1))
+    import deck_gen  # the slide list (deck.yaml) from the register, the target set and these figures
+    n_slides = deck_gen.write(dec, ts, manifest)
+    print(f"par-13 deck.yaml: {n_slides} slides from decisions.yaml")
     print(f"par-13 figures: {len(manifest['figures'])} drawn, {len(manifest['variants_1rx'])} 1-RX variants, "
           f"{len(manifest['external'])} reused, {len(manifest['tables'])} tables")
 

@@ -105,6 +105,15 @@ Convention: [`analysis/README.md`](analysis/README.md).
   pages from `kicad-cli sch export pdf` rendered and searched with Ghostscript (`gs`, in both).
   What each figure shows, and the record each number is read from, is in
   `analysis/13_parts_final/figures.yaml`.
+- The slides of the final parts deck (`analysis/13_parts_final/deck.yaml`) are written by
+  `deck_gen.py`, which `figures.py` calls on every build, from `decisions.yaml`, the target set
+  (`--targets`) and the figure manifest: title, design targets in plain words, the three-page
+  outline with the follow-up table, then items 1 to 18, each with its summary and board map,
+  schematic (or the reason there is none), options and analysis slides, and one slide per open
+  follow-up. Edit `decisions.yaml` (or `figures.yaml`), never `deck.yaml`;
+  `python3 analysis/13_parts_final/deck_gen.py` rewrites it alone. `tests/test_par13_deck.py`
+  checks the structure. The template file `reports/templates/CPSL@Duke_Template.pptx` is not
+  committed (built `.pptx` files never are): keep a copy at that path to build or check the deck.
 - Built files are gitignored and never committed (`reports/archive/` too): rebuild them locally.
 - Target sets live in `analysis/targets/*.yaml` and load through `tools/targets.py`:
   - a `design` group (required, printed first): frequency range, chirp bandwidth, sample

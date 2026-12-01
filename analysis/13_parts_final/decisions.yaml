@@ -104,6 +104,7 @@ items:
   - id: 2
     key: pa
     title: "Power amplifier (U14): QPA9501 replaces the TQP5525"
+    slide_title: "Power amplifier (U14): QPA9501 replaces TQP5525"
     reason: "The TQP5525 is discontinued; the QPA9501 has the same pinout. 8 bought ahead of the order"
     page: 1
     boards: Both
@@ -283,6 +284,7 @@ items:
   - id: 4
     key: y2
     title: "40 MHz oscillator (Y2): Epson part, R19 becomes a capacitor"
+    slide_title: "40 MHz oscillator (Y2): Epson TG2520SMN"
     reason: "Original did not fit its footprint (JLC had 24); the Epson part fits and needs a 10 nF DC block"
     page: 1
     boards: Both
@@ -726,7 +728,7 @@ items:
         sources:
           - "docs/par-03-choices.md (assembly: route, CON2, J2)"
       - id: fu-9-x5r
-        slide_title: "Placeholder values: follow-up, 10 uF capacitors on 12 V"
+        slide_title: "Placeholders: follow-up, 10 uF capacitors on 12 V"
         outline: "10 uF X5R 0805 capacitors on the 12 V rail lose about 80 % of their capacitance"
         closes_short: "sim-01, sim-02"
         issue: "The 10 uF 25 V X5R 0805 capacitors (CL21A106KAYNNNE; C60-C62, C64, C70 and C71 are on the 12 V rail) lose about 80 % of their capacitance at 12 V DC bias, so each acts like about 2 uF there."
@@ -795,7 +797,7 @@ items:
   - id: 11
     key: opamp
     title: "IF op-amp (U45): only 2 quads in stock"
-    reason: "2-RX: keep the LT6232 quad (3 bought 2026-11-30). 1-RX: LT6231 dual, since only amps A and B are used"
+    reason: "2-RX: LT6232 quad (3 bought 2026-11-30). 1-RX: LT6231 dual, amps A and B only"
     page: 2
     boards: Both
     board_change: {2rx: Part number only, 1rx: New footprint}
@@ -1032,7 +1034,7 @@ items:
   - id: 14
     key: board1rx
     title: "Build the 1-RX board"
-    reason: "The LTC2292 takes weeks to arrive; a one-receiver board from JLC stock can be ordered by 2026-11-27"
+    reason: "The LTC2292 takes weeks; a JLC-stock-only board can be ordered by 2026-11-27"
     page: 2
     section: "1-RX only: a second board that can be ordered now from JLC stock"
     boards: 1-RX
@@ -1119,7 +1121,7 @@ items:
   - id: 15
     key: ad9237
     title: "ADC (U8): AD9237 replaces the LTC2292"
-    reason: "Single channel, in JLC stock: new footprint, straps, reference caps, bias, PDWN resistor"
+    reason: "In JLC stock: new footprint, straps, reference caps, bias network, PDWN resistor"
     page: 2
     boards: 1-RX
     board_change: Footprint + circuit
@@ -1215,7 +1217,7 @@ items:
   - id: 16
     key: rx2off
     title: "Receive chain 2 not fitted"
-    reason: "48 parts left off: the second RF front end, IF filter and ADC input, and unused op-amp parts"
+    reason: "48 parts left off: second RF chain, IF filter, ADC input and unused op-amp parts"
     page: 2
     boards: 1-RX
     board_change: Not fitted
@@ -1428,7 +1430,7 @@ items:
         sources:
           - "analysis/15_rx1_powerup (steady.csv)"
       - id: fu-17-pg
-        slide_title: "Power-up order: follow-up, power-good below 1.25 V"
+        slide_title: "Power-up order: follow-up, power-good level"
         outline: "13 mV power-up margin assumes the LD39200 power-good level below 1.25 V"
         closes_short: "lay-03 bring-up"
         issue: "The LD39200 sheet states no power-good behaviour below VIN 1.25 V. The base case pulls PG low from VIN 1.25 V; the 13 mV power-up margin on CLK and PDWN depends on this assumption."
@@ -1447,7 +1449,7 @@ items:
   - id: 18
     key: fb4
     title: "PA supply bead (FB4): BLM18KG221SN1D"
-    reason: "Higher current rating (2.2 A against 1.5 A) for the QPA9501 at full power; same 0603 footprint"
+    reason: "2.2 A rating against 1.5 A, for the QPA9501 at full power; same 0603 footprint"
     page: 3
     section: "Changed for margin, not availability"
     boards: Both

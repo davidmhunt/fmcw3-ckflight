@@ -490,6 +490,13 @@ class TemplateDeck:
     def caption(self, slide, x, y, w, content, size=11.5):
         self.text(slide, x, y, w, max(T_BODY_BOTTOM - y, 0.3), content, size, False, T_GREY)
 
+    @staticmethod
+    def bullets_height(items, w, size=13) -> float:
+        """Height in inches that `items` need as bullets in a box `w` wide (0 for none)."""
+        if not items:
+            return 0.0
+        return 0.04 + sum(text_lines("•  " + str(t), w, size) for t in items) * size * T_LINE_EM / 72
+
     def bullets(self, slide, x, y, w, h, items, size=13):
         self.text(slide, x, y, w, h, [[("•  ", True, T_NAVY, size), (str(t), False, T_INK, size)] for t in items])
 
@@ -608,15 +615,19 @@ class TemplateDeck:
             self.rect(s, 0.85, y, 12.35, 0.015, T_NAVY)
             y += 0.04
             rows = fu.get("rows", [])
-            frh = min(0.33, (7.1 - y) / max(len(rows), 1))
-            if frh < 0.25:
+            # the outline slide has no sources line, so the table may use the slide down to 7.3 in;
+            # a long table steps its text down from 10.5 to 9 pt before it is called too tight
+            frh = min(0.33, (7.3 - y) / max(len(rows), 1))
+            pt = 10.5 if frh >= 0.26 else 9.0
+            bd = 0.25 if frh >= 0.26 else 0.2
+            if frh < 0.2:
                 self.problem(f"{len(rows)} follow-up rows do not fit under the outline (row {frh:.2f} in)")
             for i, r in enumerate(rows):
                 if i % 2 == 0:
                     self.rect(s, 0.85, y, 12.35, frh, T_LIGHT)
-                self.text(s, 0.9, y, 7.9, frh, str(r["what"]), 10.5, anchor=MSO_ANCHOR.MIDDLE, one_line=True)
-                self.badge(s, 9.08, y + (frh - 0.25) / 2, 0.25, str(r["frm"]), fill=T_GREY, size=8.5)
-                self.text(s, 10.0, y, 3.2, frh, str(r["where"]), 10.5, False, T_GREY,
+                self.text(s, 0.9, y, 7.9, frh, str(r["what"]), pt, anchor=MSO_ANCHOR.MIDDLE, one_line=True)
+                self.badge(s, 9.08, y + (frh - bd) / 2, bd, str(r["frm"]), fill=T_GREY, size=pt - 2)
+                self.text(s, 10.0, y, 3.2, frh, str(r["where"]), pt, False, T_GREY,
                           anchor=MSO_ANCHOR.MIDDLE, one_line=True)
                 y += frh
         self.sources(s, slide.get("sources"))
@@ -648,7 +659,13 @@ class TemplateDeck:
         w = float(slide.get("width", 12.3))
         x = float(slide.get("x", 0.5 if "width" not in slide else (T_RIGHT_EDGE - w) / 2))
         y = float(slide.get("y", 1.25))
-        pic = self.picture(s, slide.get("figure", ""), x, y, w=w, max_h=5.2, centre=True)
+        # leave room under the figure for its bullets (13 pt, 12.1 in wide)
+        need = self.bullets_height(slide.get("bullets"), 12.1, 13)
+        cap = slide.get("caption") or slide.get("note")
+        if cap and not slide.get("bullets"):
+            need = text_height_in(str(cap), 12.1, 11.5) + 0.04
+        pic = self.picture(s, slide.get("figure", ""), x, y, w=w, max_h=max(2.0, min(5.2, T_BODY_BOTTOM - y - 0.1 - need)),
+                           centre=True)
         if pic:
             lx, ly, pw, ph = pic
             ny = float(slide["note_y"]) if "note_y" in slide else ly + ph + 0.1
@@ -665,8 +682,10 @@ class TemplateDeck:
         if len(figs) != 2:
             self.problem("figure_pair needs 'figures' with two entries")
             return s
-        a = self.picture(s, figs[0], 0.4, 1.3, w=6.15, max_h=5.0)
-        b = self.picture(s, figs[1], 6.75, 1.3, w=6.15, max_h=5.0)
+        need = self.bullets_height(slide.get("bullets"), 12.1, 13)
+        mh = max(2.0, min(5.0, T_BODY_BOTTOM - 1.4 - 0.1 - need))
+        a = self.picture(s, figs[0], 0.4, 1.3, w=6.15, max_h=mh)
+        b = self.picture(s, figs[1], 6.75, 1.3, w=6.15, max_h=mh)
         if a and b:
             ny = 1.4 + max(a[3], b[3])
             if slide.get("bullets"):
@@ -719,7 +738,7 @@ class TemplateDeck:
 
         def height(row):
             row = row + [""] * (ncols - len(row))
-            n = max(text_lines(c, w, size, 0.06) for c, w in zip(row, widths))
+            n = max(text_lines(c, w - 0.12, size) for c, w in zip(row, widths))  # as the cell box is drawn
             return 0.1 + n * size / 72 * 1.25
 
         hs = [height(r) for r in rows]
