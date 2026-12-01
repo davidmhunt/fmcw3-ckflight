@@ -17,24 +17,38 @@ refs per board x boards (`board_quantity` of the target set, or --boards) plus s
                              --offline uses only the cache
   (no route)                 mechanical or not purchasable: status "no part"
 
-Status: short (stock below the need), thin (covers it, but stock - need is below 3 x need, that
-is stock under 4 x need), ok, unknown (no data: not in the database, or no DigiKey answer in the
-cache). --refresh downloads a fresh copy of the JLC database first.
+Status, worst first (build need = refs per board x boards, need = build need + spares):
+  cannot-build  stock below the build need
+  no-spare      stock covers the build need, not the spares
+  low-margin    stock covers the need, but stock - need is below 3 x need (stock under 4 x need)
+  unknown       no data: not in the database, or no DigiKey answer in the cache
+  ok
+  no part       mechanical or not purchasable
+--refresh downloads a fresh copy of the JLC database first.
 
-The JLC database is a daily snapshot that can lag the live site, so short and thin JLC lines are
-to be checked on the JLC page (pre-order status is not in the database). Every short or thin
-line prints its fallback from final_parts.csv.
+The JLC database is a daily snapshot that can lag the live site, so every flagged JLC line is
+to be checked on the JLC page (pre-order status is not in the database). Every flagged line
+prints its fallback from final_parts.csv.
+
+shared.csv: every part (by MPN) on both boards whose route is jlc-stock or jlc-library, with the
+need of each board, the combined need (the two boards' needs added: both orders draw on the same
+JLC stock), the stock (JLC stock plus the inventory, counted once) and a combined status by the
+same rules.
 
 Output goes to a new folder parts/out/availability/<YYYY-MM-DD>/ (a second run the same day gets
--2, then -3): lines.csv, summary.json, changes.csv (against the latest earlier snapshot) and
-provenance.md. An earlier snapshot is never touched.
+-2, then -3): lines.csv, shared.csv, summary.json, changes.csv (against the latest earlier
+snapshot: every status change and every stock move of 20 % or more, with a column saying whether
+the line is under 100 x need; statuses of older snapshots are read with short and thin mapped)
+and provenance.md. An earlier snapshot is never touched.
 
 --check exits 1 on a malformed input row or a line with no data source (a purchasable line with
 no LCSC number for a JLC route, or no MPN and no DigiKey number for a DigiKey route). A planned
 part that is not named yet (a `decided` change with no part number, e.g. R19 named by par-12)
 is reported as unknown but is not a failure.
 
-API: need_qty(per_board, boards, spares); classify(stock, need); evaluate(row, ctx, ...) -> dict;
+API: need_qty(per_board, boards, spares); classify(stock, need, build_need=None);
+     evaluate(row, boards, spares, jlc, dk, inv_left) -> dict; shared_lines(lines, inventory);
+     map_old_status(rec) -> str;
      check_inputs(rows, inventory) -> [str]; snapshot_dir(base, date) -> Path;
      previous_snapshot(base, new) -> Path|None; diff_lines(old, new) -> [dict].
 Nothing here writes under kicad/ and nothing logs in, quotes or orders: it reads stock data only.
@@ -58,13 +72,22 @@ sys.path.insert(0, str(ROOT / "tools"))
 import final_parts as fp  # noqa: E402
 
 OUT = HERE / "out" / "availability"
-LAG_NOTE = ("The JLC database is a daily snapshot that can lag the live site: check every short "
-            "and thin JLC line on the JLC page (pre-order status is not in the database).")
+LAG_NOTE = ("The JLC database is a daily snapshot that can lag the live site: check every flagged "
+            "JLC line on the JLC page (pre-order status is not in the database).")
 THIN_FACTOR = 3
 LINE_COLS = ["board", "refs", "role", "chosen_mpn", "lcsc", "route", "per_board", "boards",
-             "spares", "need", "source", "library", "jlc_stock", "inventory", "inventory_used",
+             "spares", "build_need", "need", "source", "library", "jlc_stock", "inventory", "inventory_used",
              "dk_stock", "dk_status", "stock", "status", "fallback", "note"]
-STATUS_ORDER = {"short": 0, "thin": 1, "unknown": 2, "ok": 3, "no part": 4}
+STATUS_ORDER = {"cannot-build": 0, "no-spare": 1, "low-margin": 2, "unknown": 3, "ok": 4,
+                "no part": 5}
+FLAGGED = ("cannot-build", "no-spare", "low-margin")
+OLD_STATUS = {"short": "cannot-build", "thin": "low-margin"}
+STOCK_MOVE = 0.20       # a stock move of this fraction or more is a change
+BULK_FACTOR = 100       # "under 100 x need" column of changes.csv
+BOARD_ORDER = ("2rx", "1rx")
+SHARED_COLS = ["mpn", "lcsc", "route", "refs_2rx", "refs_1rx", "need_2rx", "need_1rx",
+               "combined_need", "build_need_2rx", "build_need_1rx", "combined_build_need",
+               "jlc_stock", "inventory", "stock", "status", "fallback"]
 JLC_ROUTES = ("jlc-stock", "jlc-library")
 DK_ROUTES = ("jlc-sourcing", "hand-solder")
 
@@ -75,15 +98,34 @@ def need_qty(per_board: int, boards: int, spares: int) -> int:
     return per_board * boards + spares
 
 
-def classify(stock, need: int) -> str:
-    """short: stock < need; thin: covers it with less than 3 x need left; ok; unknown: no data."""
+def classify(stock, need: int, build_need: int | None = None) -> str:
+    """cannot-build: stock < build need (refs x boards); no-spare: covers the build need but not
+    need (build need + spares); low-margin: covers need with less than 3 x need left; ok;
+    unknown: no data. `build_need` defaults to `need` (a line with no spares)."""
     if stock is None:
         return "unknown"
+    build = need if build_need is None else build_need
+    if stock < build:
+        return "cannot-build"
     if stock < need:
-        return "short"
+        return "no-spare"
     if stock - need < THIN_FACTOR * need:
-        return "thin"
+        return "low-margin"
     return "ok"
+
+
+def map_old_status(rec: dict) -> str:
+    """Status of a record from an older snapshot in today's words: `short` becomes cannot-build
+    if the stock is below refs x boards (when the line says so), else no-spare; `thin` becomes
+    low-margin."""
+    st = rec["status"]
+    if st == "short":
+        try:
+            if int(rec["stock"]) >= int(rec["per_board"]) * int(rec["boards"]):
+                return "no-spare"
+        except (KeyError, TypeError, ValueError):
+            pass
+    return OLD_STATUS.get(st, st)
 
 
 # ---------------------------------------------------------------- input checks
@@ -140,12 +182,13 @@ def evaluate(row: dict, boards: int, spares: int, jlc, dk, inv_left: dict) -> di
     need = need_qty(len(refs), boards, extra)
     out = {"board": row["board"], "refs": row["refs"], "role": row["role"],
            "chosen_mpn": row["chosen_mpn"], "lcsc": lcsc, "route": route, "per_board": len(refs),
-           "boards": boards, "spares": extra, "need": need, "source": "", "library": library,
+           "boards": boards, "spares": extra, "build_need": need - extra, "need": need,
+           "source": "", "library": library,
            "jlc_stock": "" if not j else j["stock"], "inventory": "", "inventory_used": 0,
            "dk_stock": "", "dk_status": "", "stock": "", "status": "", "fallback": row["fallback"],
            "note": ""}
     if not route:
-        out.update(status="no part", source="none", need=0, spares=0, note="not a purchasable part")
+        out.update(status="no part", source="none", need=0, build_need=0, spares=0, note="not a purchasable part")
         return out
     stock = None
     if route in JLC_ROUTES:
@@ -172,7 +215,7 @@ def evaluate(row: dict, boards: int, spares: int, jlc, dk, inv_left: dict) -> di
         if stock is None:
             out["note"] = f"no DigiKey data ({dstatus})"
     out["stock"] = "" if stock is None else stock
-    out["status"] = classify(stock, need)
+    out["status"] = classify(stock, need, out["build_need"])
     return out
 
 
@@ -215,27 +258,84 @@ def read_lines(path: Path) -> list[dict]:
         return list(csv.DictReader(fh))
 
 
+def _num(v):
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
 def diff_lines(old: list[dict], new: list[dict]) -> list[dict]:
-    """Lines whose status or stock changed, plus lines that appeared or disappeared."""
+    """Lines whose status changed (older statuses mapped), whose stock moved by 20 % or more, and
+    lines that appeared or disappeared. `under_100x` says whether the new stock (the old one for a
+    removed line) is under 100 x need; blank when there is no stock figure."""
     key = lambda r: (r["board"], r["refs"])  # noqa: E731
     o, n = {key(r): r for r in old}, {key(r): r for r in new}
     out = []
     for k in sorted(set(o) | set(n)):
         a, b = o.get(k), n.get(k)
+        sa = map_old_status(a) if a else ""
+        sb = map_old_status(b) if b else ""
+        xa = _num(a["stock"]) if a else None
+        xb = _num(b["stock"]) if b else None
         if a and b:
-            if (a["status"], str(a["stock"])) == (b["status"], str(b["stock"])):
+            moved = (xa is not None and xb is not None and xa != xb
+                     and abs(xb - xa) >= STOCK_MOVE * xa)
+            if sa == sb and not moved:
                 continue
             what = "changed"
         else:
             what = "new line" if b else "removed line"
+        last = b or a
+        stock, need = _num(last["stock"]), _num(last["need"])
+        pct = f"{(xb - xa) / xa * 100:+.0f}" if xa and xb is not None else ""
+        under = "" if stock is None or need is None else ("yes" if stock < BULK_FACTOR * need else "no")
         out.append({"board": k[0], "refs": k[1], "change": what,
-                    "old_status": a["status"] if a else "", "new_status": b["status"] if b else "",
+                    "old_status": sa, "new_status": sb,
                     "old_stock": a["stock"] if a else "", "new_stock": b["stock"] if b else "",
-                    "need": (b or a)["need"]})
+                    "stock_change_pct": pct, "need": last["need"], "under_100x": under})
     return out
 
 
-CHANGE_COLS = ["board", "refs", "change", "old_status", "new_status", "old_stock", "new_stock", "need"]
+def shared_lines(lines: list[dict], inventory: dict | None = None) -> list[dict]:
+    """The check across boards: every MPN with a JLC-route line on both boards. Needs of the same
+    MPN on one board are added; the combined need is the two boards' needs added (spares per line,
+    as each order buys its own). Stock is the JLC stock plus the inventory (`inventory` {lcsc: qty},
+    all of it, counted once) when a line is jlc-library."""
+    inventory = inventory or {}
+    groups: dict[str, list[dict]] = {}
+    for r in lines:
+        if r["route"] in JLC_ROUTES and r["chosen_mpn"].strip():
+            groups.setdefault(r["chosen_mpn"].strip(), []).append(r)
+    out = []
+    for mpn, rs in groups.items():
+        if {r["board"] for r in rs} < set(BOARD_ORDER):
+            continue
+        by = {b: [r for r in rs if r["board"] == b] for b in BOARD_ORDER}
+        need = {b: sum(int(r["need"]) for r in by[b]) for b in BOARD_ORDER}
+        build = {b: sum(int(r["build_need"]) for r in by[b]) for b in BOARD_ORDER}
+        lcsc = next((r["lcsc"] for r in rs if r["lcsc"]), "")
+        jstock = next((int(r["jlc_stock"]) for r in rs if r["jlc_stock"] != ""), None)
+        inv = inventory.get(lcsc, 0) if any(r["route"] == "jlc-library" for r in rs) else 0
+        stock = None if jstock is None else jstock + inv
+        c_need, c_build = need["2rx"] + need["1rx"], build["2rx"] + build["1rx"]
+        out.append({"mpn": mpn, "lcsc": lcsc,
+                    "route": "jlc-library" if inv else rs[0]["route"],
+                    "refs_2rx": ";".join(r["refs"] for r in by["2rx"]),
+                    "refs_1rx": ";".join(r["refs"] for r in by["1rx"]),
+                    "need_2rx": need["2rx"], "need_1rx": need["1rx"], "combined_need": c_need,
+                    "build_need_2rx": build["2rx"], "build_need_1rx": build["1rx"],
+                    "combined_build_need": c_build,
+                    "jlc_stock": "" if jstock is None else jstock, "inventory": inv,
+                    "stock": "" if stock is None else stock,
+                    "status": classify(stock, c_need, c_build),
+                    "fallback": next((r["fallback"] for r in rs if r["fallback"]), "")})
+    out.sort(key=lambda r: (STATUS_ORDER.get(r["status"], 9), r["mpn"]))
+    return out
+
+
+CHANGE_COLS = ["board", "refs", "change", "old_status", "new_status", "old_stock", "new_stock",
+               "stock_change_pct", "need", "under_100x"]
 
 
 def write_csv(path: Path, cols: list[str], rows: list[dict]) -> None:
@@ -246,16 +346,20 @@ def write_csv(path: Path, cols: list[str], rows: list[dict]) -> None:
 
 
 def summarize(lines: list[dict], jlc_db_date: str, dk_mode: str, boards: int, spares: int,
-              previous: str, changes: int) -> dict:
+              previous: str, changes: int, shared: list[dict] | None = None) -> dict:
     by_board: dict[str, dict[str, int]] = {}
     for r in lines:
         by_board.setdefault(r["board"], Counter())[r["status"]] += 1
     total = Counter(r["status"] for r in lines)
+    shared = shared or []
+    shared_counts = Counter(r["status"] for r in shared)
     return {"jlc_database_date": jlc_db_date, "digikey": dk_mode, "boards": boards,
             "spares": spares, "lines": len(lines), "counts": dict(total),
             "counts_by_board": {b: dict(c) for b, c in sorted(by_board.items())},
-            "short": total["short"], "thin": total["thin"], "unknown": total["unknown"],
-            "ok": total["ok"], "previous_snapshot": previous, "changes_since_previous": changes,
+            "cannot_build": total["cannot-build"], "no_spare": total["no-spare"],
+            "low_margin": total["low-margin"], "unknown": total["unknown"], "ok": total["ok"],
+            "shared_parts": len(shared), "shared_counts": dict(shared_counts),
+            "shared_low": sum(shared_counts[s] for s in FLAGGED), "previous_snapshot": previous, "changes_since_previous": changes,
             "lag_note": LAG_NOTE}
 
 
@@ -265,11 +369,13 @@ def write_snapshot(base: Path, date: dt.date, lines: list[dict], summary_extra: 
     path.mkdir(parents=True)          # raises if it exists: never overwrite
     prev = previous_snapshot(base, path)
     changes = diff_lines(read_lines(prev), lines) if prev else []
+    shared = shared_lines(lines, summary_extra.get("inventory"))
     summary = summarize(lines, summary_extra["jlc_db_date"], summary_extra["dk_mode"],
                         summary_extra["boards"], summary_extra["spares"],
-                        prev.name if prev else "", len(changes))
+                        prev.name if prev else "", len(changes), shared)
     summary["snapshot"] = path.name
     write_csv(path / "lines.csv", LINE_COLS, lines)
+    write_csv(path / "shared.csv", SHARED_COLS, shared)
     write_csv(path / "changes.csv", CHANGE_COLS, changes)
     (path / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     (path / "provenance.md").write_text(
@@ -321,23 +427,26 @@ def jlc_lookup(db):
     return look
 
 
-def print_report(lines: list[dict], summary: dict, path: Path) -> None:
+def print_report(lines: list[dict], summary: dict, path: Path, inventory: dict | None = None) -> None:
     print(f"snapshot {path.name}: {summary['lines']} lines, {summary['boards']} boards, "
           f"JLC database {summary['jlc_database_date']}, DigiKey {summary['digikey']}")
     for b, c in summary["counts_by_board"].items():
         print(f"  {b}: " + ", ".join(f"{s} {c.get(s, 0)}" for s in STATUS_ORDER))
-    flagged = [r for r in lines if r["status"] in ("short", "thin")]
+    flagged = [r for r in lines if r["status"] in FLAGGED]
     for r in flagged:
-        print(f"{r['status'].upper():6} {r['board']} {r['refs'][:24]:24} {r['chosen_mpn'][:24]:24} "
+        print(f"{r['status'].upper():12} {r['board']} {r['refs'][:24]:24} {r['chosen_mpn'][:24]:24} "
               f"{r['route']:12} need {r['need']} stock {r['stock']} inventory {r['inventory'] or 0}")
         print(f"       fallback: {r['fallback']}")
     if not flagged:
-        print("no short or thin lines")
+        print("no cannot-build, no-spare or low-margin lines")
     unknown = [r for r in lines if r["status"] == "unknown"]
     if unknown:
         print(f"{len(unknown)} unknown line(s) (no data): " +
               "; ".join(f"{r['board']} {r['refs'][:14]}" for r in unknown[:8]) +
               (" ..." if len(unknown) > 8 else ""))
+    for r in (x for x in shared_lines(lines, inventory) if x["status"] in FLAGGED):
+        print(f"SHARED {r['status']:12} {r['mpn'][:24]:24} combined need {r['combined_need']} "
+              f"stock {r['stock']} (2rx {r['need_2rx']}, 1rx {r['need_1rx']})")
     print(LAG_NOTE)
     print(f"wrote {path}")
 
@@ -388,6 +497,7 @@ def main(argv=None) -> int:
     for r in inventory:
         if r.get("lcsc", "").strip():
             inv_left[r["lcsc"].strip()] = inv_left.get(r["lcsc"].strip(), 0) + int(r["qty"])
+    inv_total = dict(inv_left)
     lines = [evaluate(r, boards, a.spares, jlc, dk, inv_left)
              for r in rows if r["fitted"] == "yes"]
     lines.sort(key=sort_key)
@@ -395,9 +505,9 @@ def main(argv=None) -> int:
     command = "parts/availability_report.py " + " ".join(argv if argv is not None else sys.argv[1:])
     path = write_snapshot(a.out, dt.date.today(), lines,
                           {"jlc_db_date": db_date, "dk_mode": dk_mode, "boards": boards,
-                           "spares": a.spares}, command.strip())
+                           "spares": a.spares, "inventory": inv_total}, command.strip())
     summary = json.loads((path / "summary.json").read_text())
-    print_report(lines, summary, path)
+    print_report(lines, summary, path, inv_total)
     if summary["previous_snapshot"]:
         print(f"{summary['changes_since_previous']} line(s) changed since {summary['previous_snapshot']}"
               f" (see {path / 'changes.csv'})")

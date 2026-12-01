@@ -82,7 +82,7 @@ def test_inventory_ignored_for_jlc_stock_route():
 
 
 def test_inventory_rescues_a_short_line():
-    assert ev(row(lcsc="C3", route="jlc-stock"))["status"] == "short"
+    assert ev(row(lcsc="C3", route="jlc-stock"))["status"] == "cannot-build"
     assert ev(row(lcsc="C3", route="jlc-library"), inv={"C3": 100})["status"] == "ok"
 
 
@@ -90,15 +90,47 @@ def test_inventory_rescues_a_short_line():
 
 @pytest.mark.parametrize("stock,need,status", [
     (None, 10, "unknown"),
-    (0, 10, "short"),
-    (9, 10, "short"),
-    (10, 10, "thin"),       # covers it, nothing left
-    (39, 10, "thin"),       # 29 left < 30
-    (40, 10, "ok"),         # 30 left = 3 x need
+    (0, 10, "cannot-build"),
+    (9, 10, "cannot-build"),
+    (10, 10, "low-margin"),       # covers it, nothing left
+    (39, 10, "low-margin"),       # 29 left < 30
+    (40, 10, "ok"),               # 30 left = 3 x need
     (41, 10, "ok"),
 ])
 def test_classify_boundaries(stock, need, status):
     assert ar.classify(stock, need) == status
+
+
+@pytest.mark.parametrize("stock,status", [
+    (None, "unknown"),
+    (0, "cannot-build"),
+    (19, "cannot-build"),     # below refs x boards (20)
+    (20, "no-spare"),         # covers the boards, not the spares
+    (21, "no-spare"),
+    (22, "low-margin"),       # need 22 covered, 0 left
+    (87, "low-margin"),       # 65 left < 66
+    (88, "ok"),               # 66 left = 3 x need
+])
+def test_classify_build_need_boundaries(stock, status):
+    assert ar.classify(stock, 22, 20) == status     # 2 refs x 10 boards + 2 spares
+
+
+def test_evaluate_fills_build_need_and_no_spare():
+    rec = ev(row(lcsc="C3", refs="U1"), boards=2, spares=2)      # build 2, need 4, stock 5
+    assert (rec["build_need"], rec["need"], rec["status"]) == (2, 4, "low-margin")
+    rec = ev(row(lcsc="C3", refs="U1"), boards=4, spares=2)      # build 4, need 6, stock 5
+    assert (rec["build_need"], rec["need"], rec["status"]) == (4, 6, "no-spare")
+    assert ev(row(lcsc="C3", refs="U1"), boards=6, spares=2)["status"] == "cannot-build"
+
+
+def test_basic_part_is_never_no_spare():
+    rec = ev(row(lcsc="C1", refs="R1"), boards=1000)        # build need = need = 1000
+    assert rec["build_need"] == rec["need"] == 1000 and rec["status"] == "low-margin"
+    assert ev(row(lcsc="C1", refs="R1"), boards=1001)["status"] == "cannot-build"
+
+
+def test_no_part_has_no_build_need():
+    assert ev(row(route="", lcsc=""))["build_need"] == 0
 
 
 def test_unknown_lcsc_and_no_route():
@@ -116,7 +148,7 @@ def test_digikey_routes_use_digikey_stock():
         return 25, "in stock"
     for route in ("jlc-sourcing", "hand-solder"):
         rec = ev(row(route=route, lcsc="", refs="U1;U2"), dk=dk)    # need 22
-        assert rec["source"] == "digikey" and rec["stock"] == 25 and rec["status"] == "thin"
+        assert rec["source"] == "digikey" and rec["stock"] == 25 and rec["status"] == "low-margin"
     assert seen == [22, 22]
 
 
@@ -162,26 +194,145 @@ def test_second_snapshot_records_diff(tmp_path):
     import json
     s = json.loads((p2 / "summary.json").read_text())
     assert s["previous_snapshot"] == p1.name and s["changes_since_previous"] == 1
-    assert s["short"] == 1 and s["counts_by_board"] == {"2rx": {"short": 1}}
+    assert s["cannot_build"] == 1 and s["counts_by_board"] == {"2rx": {"cannot-build": 1}}
+    assert (s["no_spare"], s["low_margin"], s["shared_low"]) == (0, 0, 0)
     with (p2 / "changes.csv").open(newline="") as fh:
         ch = list(csv.DictReader(fh))
-    assert ch[0]["old_status"] == "ok" and ch[0]["new_status"] == "short"
+    assert ch[0]["old_status"] == "ok" and ch[0]["new_status"] == "cannot-build"
+    assert ch[0]["under_100x"] == "yes" and ch[0]["stock_change_pct"] == "-100"
 
 
 # ---------------------------------------------------------------- diff
 
-def rec(refs, status, stock, board="2rx", need=12):
-    return {"board": board, "refs": refs, "status": status, "stock": stock, "need": need}
+def rec(refs, status, stock, board="2rx", need=12, per_board=1, boards=10):
+    return {"board": board, "refs": refs, "status": status, "stock": stock, "need": need,
+            "per_board": per_board, "boards": boards}
 
 
 def test_diff_lines():
-    old = [rec("U1", "ok", 100), rec("U2", "thin", 15), rec("U3", "ok", 50), rec("U9", "ok", 1)]
-    new = [rec("U1", "ok", 100), rec("U2", "short", 5), rec("U3", "ok", 60), rec("U4", "ok", 7)]
+    old = [rec("U1", "ok", 100), rec("U2", "low-margin", 15), rec("U3", "ok", 50), rec("U9", "ok", 1)]
+    new = [rec("U1", "ok", 100), rec("U2", "cannot-build", 5), rec("U3", "ok", 60), rec("U4", "ok", 7)]
     d = {r["refs"]: r for r in ar.diff_lines(old, new)}
     assert set(d) == {"U2", "U3", "U4", "U9"}
-    assert (d["U2"]["change"], d["U2"]["old_status"], d["U2"]["new_status"]) == ("changed", "thin", "short")
-    assert (d["U3"]["old_stock"], d["U3"]["new_stock"]) == (50, 60)    # same status, stock moved
+    assert (d["U2"]["change"], d["U2"]["old_status"], d["U2"]["new_status"]) == (
+        "changed", "low-margin", "cannot-build")
+    assert (d["U3"]["old_stock"], d["U3"]["new_stock"]) == (50, 60)    # same status, 20 % move
     assert d["U4"]["change"] == "new line" and d["U9"]["change"] == "removed line"
+
+
+def test_diff_stock_move_threshold_and_under_100x_column():
+    old = [rec("U1", "ok", 1000), rec("U2", "ok", 1000), rec("U3", "ok", 100), rec("U4", "ok", 5000)]
+    new = [rec("U1", "ok", 801), rec("U2", "ok", 800), rec("U3", "ok", 100), rec("U4", "ok", 1000)]
+    d = {r["refs"]: r for r in ar.diff_lines(old, new)}
+    assert set(d) == {"U2", "U4"}                 # 19.9 % is not a change, 20 % is
+    assert d["U2"]["stock_change_pct"] == "-20" and d["U2"]["under_100x"] == "yes"    # 800 < 1200
+    assert d["U4"]["stock_change_pct"] == "-80" and d["U4"]["under_100x"] == "yes"
+    d = ar.diff_lines([rec("U5", "ok", 5000)], [rec("U5", "ok", 2000)])
+    assert d[0]["under_100x"] == "no" and d[0]["need"] == 12      # 2000 >= 1200
+    d = ar.diff_lines([rec("U5", "ok", 5000)], [rec("U5", "ok", 1000, need=5)])
+    assert d[0]["under_100x"] == "no"
+    assert set(d[0]) >= {"stock_change_pct", "under_100x"}
+
+
+def test_diff_status_change_without_stock_move_and_no_data():
+    d = ar.diff_lines([rec("U1", "ok", 100)], [rec("U1", "unknown", "")])
+    assert d[0]["under_100x"] == "" and d[0]["stock_change_pct"] == ""
+    d = ar.diff_lines([rec("U1", "ok", "")], [rec("U1", "ok", "")])
+    assert d == []
+
+
+def test_old_statuses_are_mapped():
+    assert ar.map_old_status(rec("U1", "thin", 20)) == "low-margin"
+    assert ar.map_old_status(rec("U1", "short", 5)) == "cannot-build"       # 5 < 1 x 10
+    assert ar.map_old_status(rec("U1", "short", 11)) == "no-spare"          # covers 10, not 12
+    assert ar.map_old_status({"status": "short", "stock": 1}) == "cannot-build"   # no line data
+    for st in ("ok", "unknown", "no part", "cannot-build", "no-spare", "low-margin"):
+        assert ar.map_old_status(rec("U1", st, 1)) == st
+
+
+def test_diff_reads_old_short_and_thin_as_new_names():
+    old = [rec("U1", "short", 5), rec("U2", "thin", 20), rec("U3", "short", 11)]
+    new = [rec("U1", "cannot-build", 5), rec("U2", "low-margin", 20), rec("U3", "no-spare", 11)]
+    assert ar.diff_lines(old, new) == []            # no change, only the names moved
+    d = ar.diff_lines(old, [rec("U1", "ok", 5), rec("U2", "low-margin", 20), rec("U3", "ok", 11)])
+    assert {(r["refs"], r["old_status"], r["new_status"]) for r in d} == {
+        ("U1", "cannot-build", "ok"), ("U3", "no-spare", "ok")}
+
+
+# ---------------------------------------------------------------- shared.csv
+
+def line(board, mpn, refs, route="jlc-stock", lcsc="C2", **kw):
+    r = ev(row(board=board, chosen_mpn=mpn, refs=refs, route=route, lcsc=lcsc), **kw)
+    return r
+
+
+def test_shared_lists_parts_on_both_boards_only():
+    lines = [line("2rx", "A", "U1"), line("1rx", "A", "U1"), line("2rx", "B", "U2"),
+             line("1rx", "C", "U3"), line("2rx", "D", "U4", route="hand-solder", lcsc=""),
+             line("1rx", "D", "U4", route="hand-solder", lcsc="")]
+    sh = ar.shared_lines(lines)
+    assert [r["mpn"] for r in sh] == ["A"]          # B and C on one board, D not a JLC route
+
+
+def test_shared_combined_need_and_status():
+    # C3: JLC stock 5. Each board needs 1 x 2 boards + 2 spares = 4 (build 2): alone low-margin
+    # or no-spare is not enough; both together need 8 (build 4) against 5: no-spare.
+    a, b = line("2rx", "A", "U1", lcsc="C3", boards=2), line("1rx", "A", "U1", lcsc="C3", boards=2)
+    assert a["status"] == b["status"] == "low-margin"
+    (s,) = ar.shared_lines([a, b])
+    assert (s["need_2rx"], s["need_1rx"], s["combined_need"]) == (4, 4, 8)
+    assert (s["combined_build_need"], s["stock"], s["status"]) == (4, 5, "no-spare")
+    # three boards each: build 6, need 10 per board; combined build 6 > ... 12 > 5
+    a, b = line("2rx", "A", "U1", lcsc="C3", boards=3), line("1rx", "A", "U1", lcsc="C3", boards=3)
+    assert ar.shared_lines([a, b])[0]["status"] == "cannot-build"
+
+
+def test_shared_fine_alone_cannot_build_together():
+    lines = [line("2rx", "V", "U10;U11;U12;U13;U14", lcsc="C3", boards=1, spares=0),
+             line("1rx", "V", "U10;U11;U12;U13;U14", lcsc="C3", boards=1, spares=0)]
+    assert [r["status"] for r in lines] == ["low-margin", "low-margin"]    # 5 stock, need 5
+    (s,) = ar.shared_lines(lines)
+    assert (s["combined_need"], s["stock"], s["status"]) == (10, 5, "cannot-build")
+
+
+def test_shared_adds_needs_of_the_same_mpn_on_one_board_and_counts_inventory_once():
+    lines = [line("2rx", "A", "U1", route="jlc-library", boards=1, spares=0),
+             line("2rx", "A", "U2", route="jlc-library", boards=1, spares=0),
+             line("1rx", "A", "U1", route="jlc-library", boards=1, spares=0)]
+    (s,) = ar.shared_lines(lines, {"C2": 7})
+    assert (s["need_2rx"], s["need_1rx"], s["combined_need"]) == (2, 1, 3)
+    assert (s["jlc_stock"], s["inventory"], s["stock"]) == (1000, 7, 1007)
+    assert s["refs_2rx"] == "U1;U2" and s["route"] == "jlc-library"
+    (s,) = ar.shared_lines([line("2rx", "A", "U1", boards=1), line("1rx", "A", "U1", boards=1)],
+                           {"C2": 7})                      # jlc-stock route: inventory not used
+    assert (s["inventory"], s["stock"]) == (0, 1000)
+
+
+def test_shared_unknown_stock_and_order():
+    lines = [line("2rx", "A", "U1", lcsc="C999"), line("1rx", "A", "U1", lcsc="C999"),
+             line("2rx", "B", "U2", lcsc="C3"), line("1rx", "B", "U2", lcsc="C3"),
+             line("2rx", "Z", "U3"), line("1rx", "Z", "U3")]
+    sh = ar.shared_lines(lines)
+    assert [(r["mpn"], r["status"]) for r in sh] == [
+        ("B", "cannot-build"), ("A", "unknown"), ("Z", "ok")]
+    assert sh[1]["stock"] == ""
+
+
+def test_snapshot_writes_shared_csv_and_counts(tmp_path):
+    lines = [line("2rx", "V", "U10", lcsc="C3", boards=3), line("1rx", "V", "U10", lcsc="C3", boards=3),
+             line("2rx", "A", "U1"), line("1rx", "A", "U1")]
+    extra = {"jlc_db_date": "d", "dk_mode": "cache only", "boards": 3, "spares": 2,
+             "inventory": {}}
+    p = ar.write_snapshot(tmp_path, dt.date(2026, 12, 1), lines, extra, "c")
+    with (p / "shared.csv").open(newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert list(rows[0]) == ar.SHARED_COLS
+    assert [(r["mpn"], r["status"]) for r in rows] == [("V", "cannot-build"), ("A", "ok")]
+    import json
+    s = json.loads((p / "summary.json").read_text())
+    assert s["shared_parts"] == 2 and s["shared_low"] == 1
+    assert s["shared_counts"] == {"cannot-build": 1, "ok": 1}
+    assert s["counts_by_board"]["1rx"] == {"low-margin": 1, "ok": 1}   # fine alone
 
 
 def test_diff_compares_stock_as_text_and_keys_by_board():
