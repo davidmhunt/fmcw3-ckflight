@@ -1,5 +1,5 @@
 # parts: BOM from the schematic with DigiKey and JLCPCB availability, and datasheets
-Status: blocked: par-14
+Status: blocked: par-13
 Base: falcon_development
 Land: pr
 
