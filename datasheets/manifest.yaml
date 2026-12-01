@@ -1698,3 +1698,24 @@ entries:
   sha256: 9e8605025b6d3662b289c0123d81ac936af24f219515ec03042cad0f9d13c41f
   licence: vendor copyright; not redistributed here
   commit: 'no'
+- id: ti-tps3808-datasheet
+  kind: datasheet
+  title: TI TPS3808 low quiescent current programmable-delay supervisor, SBVS050N (SUP1 TPS3808G09DBVR,
+    F1c on 1V0)
+  url: https://www.ti.com/lit/ds/symlink/tps3808.pdf
+  access: direct
+  file: datasheets/files/ti/tps3808.pdf
+  sha256: b25476cfb25be6ec75733b5a468123cc01a57996e4d75981cef11523876b0c83
+  licence: TI copyright; not redistributed here
+  commit: 'no'
+- id: nexperia-bat54-datasheet
+  kind: datasheet
+  title: Nexperia BAT54C Schottky barrier diode, product data sheet 1 July 2022 (common-cathode
+    SOT23, LCSC C37704; F4e clamps to 3V0 on 1-RX). Direct fetch refused (HTTP 403); saved by the
+    user through the browser on 2026-12-01
+  url: https://assets.nexperia.com/documents/data-sheet/BAT54C.pdf
+  access: form
+  file: datasheets/files/nexperia/bat54c.pdf
+  sha256: 38d4cf5982dcaaa3dadba4eac506917de6798ef565062ef2abbecbb6023071ce
+  licence: Nexperia copyright; not redistributed here
+  commit: 'no'
