@@ -8,7 +8,8 @@ A deck.yaml with `template: <path>` (a pptx) is drawn on that file's title slide
 "Body slide Type 1" layout, with the layouts of tools/deck_template.py (outline, summary,
 figure, figure_pair, figure_bullets, table, followup; glance, method, outline_status and steps for
 the parts-availability deck); without the key the deck is as before.
-A slide with `targets: true` stands in for the standard design-targets slide.
+A slide with `targets: true` stands in for the standard design-targets slide; a top-level
+`targets: false` in deck.yaml leaves the target slides out (the deck's own order is kept).
 
 Runs <dir>/figures.py (cwd = the analysis dir, env FMCW_TARGETS = target set name), then
 --check: validates deck.yaml and writeup.md references and text fit, builds nothing;
@@ -199,10 +200,21 @@ TARGETS_CSV = "targets_design.csv"
 PERF_CSV = "targets_performance.csv"
 
 
-def with_targets_slide(slides: list[dict], build: Path, ts: dict) -> list[dict]:
+def wants_targets(adir: Path) -> bool:
+    """False when deck.yaml has a top-level `targets: false` (a deck whose layout is fixed and
+    has no target slides, such as the parts-availability deck)."""
+    p = adir / "deck.yaml"
+    data = yaml.safe_load(p.read_text()) if p.is_file() else None
+    return not (isinstance(data, dict) and data.get("targets") is False)
+
+
+def with_targets_slide(slides: list[dict], build: Path, ts: dict, enabled: bool = True) -> list[dict]:
     """Write the target tables into build/ and put a design-targets slide (with the derived
     range resolution), then a performance-targets slide if the set has any, right after the
-    title slide, so the design targets are printed first in every deck."""
+    title slide, so the design targets are printed first in every deck. With enabled=False
+    the slides are returned as they are."""
+    if not enabled:
+        return slides
     build.mkdir(exist_ok=True)
     for name, groups in ((TARGETS_CSV, ("design", "derived")), (PERF_CSV, ("performance",))):
         with open(build / name, "w", newline="") as f:
@@ -258,7 +270,7 @@ def main(argv: list[str] | None = None) -> int:
     print(tg.format_table(ts))
     run_figures(adir, a.targets)
     build = adir / "build"
-    slides = with_targets_slide(load_deck(adir), build, ts)
+    slides = with_targets_slide(load_deck(adir), build, ts, wants_targets(adir))
     template = load_template(adir)
     errs = check_deck(slides, build, template) + check_report(adir, ts)
     if a.check and not soffice_bin():

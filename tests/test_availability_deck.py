@@ -73,6 +73,13 @@ def test_sections_follow_the_outline_order_and_the_mockup_order(built):
     assert [t for t in tail[5:]] == ["Appendix: every line on the 2-RX", "Appendix: every line on the 1-RX"]
 
 
+def test_built_deck_adds_no_target_slides_between_title_and_glance(built, tmp_path):
+    data, items, slides = built
+    assert yaml.safe_load(dg.render(data, items))["targets"] is False
+    assert br.with_targets_slide(slides, tmp_path, {"name": "x"}, enabled=False) == slides
+    assert br.wants_targets(ADIR) is False
+
+
 def test_appendix_lists_every_line_of_each_board(built):
     data, _, slides = built
     for s in (x for x in slides if x["title"].startswith("Appendix")):

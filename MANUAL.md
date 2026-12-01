@@ -114,6 +114,8 @@ Convention: [`analysis/README.md`](analysis/README.md).
   `python3 analysis/13_parts_final/deck_gen.py` rewrites it alone. `tests/test_par13_deck.py`
   checks the structure. The template file `reports/templates/CPSL@Duke_Template.pptx` is not
   committed (built `.pptx` files never are): keep a copy at that path to build or check the deck.
+- A deck whose slide order is fixed (the parts-availability deck) sets `targets: false` at the top
+  of `deck.yaml`, so `build_report.py` adds no design- or performance-targets slides to it.
 - Built files are gitignored and never committed (`reports/archive/` too): rebuild them locally.
 - Target sets live in `analysis/targets/*.yaml` and load through `tools/targets.py`:
   - a `design` group (required, printed first): frequency range, chirp bandwidth, sample

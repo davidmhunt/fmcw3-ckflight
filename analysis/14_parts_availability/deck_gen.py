@@ -433,7 +433,7 @@ def slides(data: ad.Data, items: list[ad.Item]) -> list[dict]:
 def render(data: ad.Data, items: list[ad.Item]) -> str:
     head = ("# Written by deck_gen.py (called from figures.py) from the latest parts-availability snapshot and "
             "actions.yaml; edit those, not this file.\n")
-    body = yaml.safe_dump({"template": TEMPLATE, "slides": slides(data, items)}, sort_keys=False,
+    body = yaml.safe_dump({"template": TEMPLATE, "targets": False, "slides": slides(data, items)}, sort_keys=False,
                           allow_unicode=True, width=10_000)
     return head + body
 

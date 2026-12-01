@@ -1,5 +1,6 @@
 # Written by deck_gen.py (called from figures.py) from the latest parts-availability snapshot and actions.yaml; edit those, not this file.
 template: reports/templates/CPSL@Duke_Template.pptx
+targets: false
 slides:
 - layout: title
   title: Parts availability for the FMCW3 radar boards (Rev A)
