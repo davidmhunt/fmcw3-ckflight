@@ -3,6 +3,7 @@
 
 usage: parts/final_parts.py [--check] [--parts parts/final_parts.csv]
                             [--inventory parts/inventory.csv] [--manifest datasheets/manifest.yaml]
+                            [--decisions analysis/13_parts_final/decisions.yaml]
                             [--build analysis/13_parts_final/build] [--offline]
 
 Loads parts/final_parts.csv (one row per ref group and board, `2rx` = kicad/, `1rx` = kicad-1rx/)
@@ -24,6 +25,11 @@ and parts/inventory.csv, and checks:
   library        a `jlc-library` row has an inventory row for its `lcsc`
   columns        the required columns exist and `board`, `change`, `route`, `status`, `fitted`
                  hold only the allowed values
+  decisions      analysis/13_parts_final/decisions.yaml (the register the deck and report are built
+                 from): every changed row (`change` not none) is in exactly one item, every ref an
+                 item names has a row on that board, each item has a summary, a schematic (or the
+                 reason for none) and an options or analysis slide, each follow-up its fields, and
+                 every source is a manifest id with a page (data files have none) or a repo path
 
 Exit 1 on any failure. Without --check the problems are still printed but the exit is 0.
 Either way it writes CSV tables for analysis/13_parts_final/ into --build: by_route.csv,
@@ -32,6 +38,7 @@ role with both boards' chosen part), inventory.csv. Nothing under kicad/ or kica
 
 API: load_parts(path) -> [dict]; load_inventory(path) -> [dict]; manifest_ids(path) -> set;
      evidence_ids(text) -> [id]; check(rows, inventory, manifest, lcsc_exists, placed) -> [str];
+     load_decisions(path) -> dict; check_items(data, rows, manifest, pdf_ids) -> [str];
      placed_refs(project) -> {ref: dnp bool}; write_tables(rows, inventory, build).
 """
 from __future__ import annotations
@@ -51,6 +58,7 @@ PARTS = ROOT / "parts" / "final_parts.csv"
 INVENTORY = ROOT / "parts" / "inventory.csv"
 MANIFEST = ROOT / "datasheets" / "manifest.yaml"
 BUILD = ROOT / "analysis" / "13_parts_final" / "build"
+DECISIONS = ROOT / "analysis" / "13_parts_final" / "decisions.yaml"
 BOARDS = {"2rx": "kicad", "1rx": "kicad-1rx"}
 
 COLUMNS = ["board", "refs", "role", "original_mpn", "chosen_mpn", "manufacturer", "lcsc",
@@ -174,6 +182,132 @@ def check(rows: list[dict], inventory: list[dict], manifest: set[str], lcsc_exis
     return problems
 
 
+# ---------------------------------------------------------------- decision register
+
+SOURCE_RE = re.compile(r"^(?P<base>\S+?)(?P<page>\s+p\.\d+(?:[-,]\d+)*)?(?:\s+\((?P<note>.*)\))?$")
+ITEM_KEYS = ["id", "key", "title", "reason", "page", "boards", "board_change", "route", "refs", "status",
+             "decided", "summary", "slides", "followups", "sources"]
+FOLLOWUP_KEYS = ["id", "slide_title", "outline", "closes_short", "issue", "known", "closes", "decision",
+                 "sources"]
+SLIDE_ROLES = {"options", "analysis"}
+BOARD_KEYS = ("2rx", "1rx")
+
+
+def load_decisions(path: Path = DECISIONS) -> dict:
+    import yaml
+    return yaml.safe_load(Path(path).read_text())
+
+
+def source_problem(src: str, manifest: set[str], pdf_ids: set[str] | None, root: Path = ROOT) -> str:
+    """'' when `src` is a manifest id with a page (PDFs; data files have none) or a file or folder of
+    the repo, each with an optional trailing '(note)'; else the reason it is not."""
+    m = SOURCE_RE.match(str(src).strip())
+    if not m:
+        return f"source {src!r} is not 'id p.N' or a repo path"
+    base = m["base"]
+    if base in manifest:
+        if pdf_ids is not None and base in pdf_ids and not m["page"]:
+            return f"source {src!r}: manifest id {base} is a PDF and needs a page ('{base} p.N')"
+        return ""
+    if m["page"]:
+        return f"source {src!r}: {base} is not a manifest id, so it takes no page"
+    if (root / base).exists():
+        return ""
+    return f"source {src!r} is neither a manifest id nor a file or folder in the repo"
+
+
+def _walk_sources(node, where: str):
+    """(where, source) for every `sources` list in the register, at any depth."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k == "sources" and isinstance(v, list):
+                for s in v:
+                    yield where, s
+            else:
+                yield from _walk_sources(v, f"{where}.{k}")
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from _walk_sources(v, f"{where}[{i}]")
+
+
+def _as_per_board(value) -> dict:
+    return value if isinstance(value, dict) else {b: value for b in BOARD_KEYS}
+
+
+def check_items(data: dict, rows: list[dict], manifest: set[str], pdf_ids: set[str] | None = None,
+                root: Path = ROOT) -> list[str]:
+    """Problems of the decision register `data` against the parts record `rows`, one string each:
+    a changed row (change not none) in no item, in two, or only partly named; a ref an item names that
+    has no row on that board; a missing key; a chip label not in `chips`; a follow-up without its
+    fields; an item without a summary, a schematic (or the reason for none) or an options/analysis
+    slide; a source that is neither a manifest id with a page nor a file in the repo."""
+    problems: list[str] = []
+    items = data.get("items") or []
+    chips = data.get("chips") or {}
+    if [it.get("id") for it in items] != list(range(1, len(items) + 1)):
+        problems.append("decisions.yaml: item ids are not 1, 2, 3, ... in order")
+    follow_ids: set[str] = set()
+    covered: dict[str, dict[str, set[str]]] = {}
+    for it in items:
+        n = it.get("id")
+        where = f"decisions.yaml item {n} ({it.get('key', '?')})"
+        for k in ITEM_KEYS:
+            if k not in it:
+                problems.append(f"{where}: missing key {k!r}")
+        if "schematic" not in it and not str(it.get("no_schematic", "")).strip():
+            problems.append(f"{where}: no schematic, and no_schematic gives no reason")
+        slides = it.get("slides") or []
+        if not any(s.get("role") in SLIDE_ROLES for s in slides):
+            problems.append(f"{where}: no options or analysis slide")
+        summary = it.get("summary") or {}
+        if not (summary.get("rows") or summary.get("bullets")):
+            problems.append(f"{where}: summary has no rows or bullets")
+        if it.get("boards") not in chips.get("boards", []):
+            problems.append(f"{where}: boards {it.get('boards')!r} is not a chip in `chips`")
+        for field in ("board_change", "route"):
+            for board, val in _as_per_board(it.get(field)).items():
+                if val not in chips.get(field, []):
+                    problems.append(f"{where}: {field} {val!r} is not a chip in `chips`")
+        refs = it.get("refs") or {}
+        for board in refs:
+            if board not in BOARD_KEYS:
+                problems.append(f"{where}: refs board {board!r} is not 2rx or 1rx")
+        for board in BOARD_KEYS:
+            names = [str(r) for r in (refs.get(board) or [])]
+            if len(set(names)) != len(names):
+                problems.append(f"{where}: refs {board} lists a ref twice")
+            have = {ref for r in rows if r["board"] == board for ref in split_refs(r["refs"])}
+            for ref in names:
+                if ref not in have:
+                    problems.append(f"{where}: names {board} {ref}, which has no row in final_parts.csv")
+            covered.setdefault(str(n), {})[board] = set(names)
+        for fu in it.get("followups") or []:
+            fwhere = f"{where} follow-up {fu.get('id', '?')}"
+            for k in FOLLOWUP_KEYS:
+                if not fu.get(k):
+                    problems.append(f"{fwhere}: missing {k!r}")
+            if fu.get("id") in follow_ids:
+                problems.append(f"{fwhere}: id used twice")
+            follow_ids.add(fu.get("id"))
+    for i, r in enumerate(rows, start=2):
+        if r["change"] == "none":
+            continue
+        want = set(split_refs(r["refs"]))
+        hits = [n for n, per in covered.items() if want & per.get(r["board"], set())]
+        where = f"final_parts.csv line {i} ({r['board']} {r['refs'][:30]})"
+        if not hits:
+            problems.append(f"{where}: changed row is in no item of decisions.yaml")
+        elif len(hits) > 1:
+            problems.append(f"{where}: changed row is in {len(hits)} items ({', '.join(hits)})")
+        elif not want <= covered[hits[0]][r["board"]]:
+            missing = sorted(want - covered[hits[0]][r["board"]])
+            problems.append(f"{where}: item {hits[0]} names only part of the row (not {', '.join(missing)})")
+    for where, src in _walk_sources(data, "decisions.yaml"):
+        if p := source_problem(src, manifest, pdf_ids, root):
+            problems.append(f"{where}: {p}")
+    return problems
+
+
 # ---------------------------------------------------------------- report tables
 
 def _write(path: Path, header: list[str], lines: list[list]) -> None:
@@ -238,6 +372,7 @@ def main(argv=None) -> int:
     ap.add_argument("--parts", type=Path, default=PARTS)
     ap.add_argument("--inventory", type=Path, default=INVENTORY)
     ap.add_argument("--manifest", type=Path, default=MANIFEST)
+    ap.add_argument("--decisions", type=Path, default=DECISIONS)
     ap.add_argument("--build", type=Path, default=BUILD)
     ap.add_argument("--offline", action="store_true",
                     help="never download the JLC database (it is only used when cached anyway)")
@@ -253,6 +388,11 @@ def main(argv=None) -> int:
     placed = {b: placed_refs(d) for b, d in BOARDS.items()}
     problems = check(rows, inventory, manifest_ids(a.manifest), lambda c: bool(db.by_lcsc(c)), placed,
                      manifest_pdf_ids(a.manifest))
+    if a.decisions.exists():
+        problems += check_items(load_decisions(a.decisions), rows, manifest_ids(a.manifest),
+                                manifest_pdf_ids(a.manifest))
+    else:
+        problems.append(f"{a.decisions} does not exist")
     for p in problems:
         print(p)
     tables = write_tables(rows, inventory, a.build)

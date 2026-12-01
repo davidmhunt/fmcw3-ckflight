@@ -231,7 +231,12 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   (`parts/final_parts.csv`, with `parts/inventory.csv`) and writes the tables for
   `analysis/13_parts_final`. `--check` exits 1 when a check fails, among them a changed row whose
   evidence cites datasheet PDFs without a page (`id p.N`). Status `applied` means nothing is left to
-  write; a part whose MPN is not in the schematic yet is `decided`, applied by par-04.
+  write; a part whose MPN is not in the schematic yet is `decided`, applied by par-04. It also
+  checks the decision register `analysis/13_parts_final/decisions.yaml`, which the final parts deck
+  and report are built from: every changed row of the CSV is in exactly one item, every ref an item
+  names has a row, every item has a summary, a schematic (or the reason for none) and an options or
+  analysis slide, every follow-up has its fields, and every source is a manifest id with a page
+  (data files have none) or a file in the repo. `--decisions PATH` checks another register.
 - `./run parts/availability_report.py [--refresh] [--offline] [--boards N] [--spares N] [--check]`:
   the repeatable availability check for both boards. It reads the fitted rows of
   `parts/final_parts.csv` and `parts/inventory.csv`, works out the need per line (refs per board x
