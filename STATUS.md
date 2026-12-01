@@ -19,7 +19,7 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 | Phase | Goal | State | Directives |
 |---|---|---|---|
 | 0. Repo, tools, report pipeline | `foundation` | **done** (PR #1 merged) | 9/9 |
-| 1. Parts and availability | `parts` | **running** | 12/19 done (par-13 accepted 2026-12-01), par-14 being redone in the Rev A layout, rx1-05 awaiting your review, 5 approved and queued |
+| 1. Parts and availability | `parts` | **running** | 14/19 done (par-13, par-14 accepted 2026-12-01), rx1-05 being redone with the chosen fixes, 4 approved and queued |
 | 2. RF chain level plan<br>3. Impedance and 50 Ω | `rf-review` | proposed (plan not approved) | rf-01, rf-02 |
 | 4. Testability, bring-up<br>5. ERC/DRC and layout checks | `layout-review` | proposed (plan not approved) | lay-01, lay-02, lay-03 |
 | 6. SPICE<br>7. Spurs | `sim-spurs` | proposed (plan not approved) | sim-05, sim-01 .. sim-04 |
@@ -27,9 +27,9 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 ## Waiting on you (the user)
 
 1. **Review and accept** (`friday accept <id>`). The rest of `parts` runs in goal order behind them:
-   - **par-14**: availability check and report, revised 2026-12-01 to the Rev A layout; running
-     now, then your review.
-   - **rx1-05**: 1-RX power sequencing. **Choices needed:** see "Decisions open" below.
+   - **rx1-05**: 1-RX power sequencing, revised 2026-12-01 with your fixes (F1c, F3a, F4e); running
+     now, then your review (pick the supervisor placement).
+   - par-14 (availability check and report, Rev A) accepted 2026-12-01.
    - par-13 (final parts deck and report, Rev A) accepted 2026-12-01: `reports/13_parts_final_ppt.pdf`
      is the record of every parts decision; its follow-up slides are the open items per part.
 2. **1-RX layout** after rx1-03 applies the schematic changes: footprint changes (L5-L7, U45,
@@ -45,10 +45,6 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 
 | Decision | Board | Options | Where |
 |---|---|---|---|
-| FPGA rail order at power-up (1V0 before 1V8) | 1-RX | F1b 4.7u delay cap (timing) / F1c 1V0 supervisor (design) / none | rx1-05, `reports/15_rx1_powerup_ppt.pdf` |
-| AD9237 CLK pin over AVDD + 0.3 V in steady state | 1-RX | F3a R15 68 Ω + 680 Ω shunt / none | rx1-05 |
-| AD9237 VIN clamp current at 12 V removal (fails 16/16) | 1-RX | F4a series R (costs gain and settling) / F4b Schottky clamps to 3V0 / none | rx1-05 |
-| Power-off order (F2a/F2b) | 1-RX | No circuit forces it; accept as timing or not | rx1-05 |
 | VCO HMC431LP4E stock: JLC had 22 on 2026-12-01, both boards need 10 (5 each) | both | Buy 5 for the 2-RX into the JLC library with the 1-RX order / watch | par-14 mockup, item 4 |
 | 1-RX mixer spares (3 bought for 3 boards) | 1-RX | Add 2 to the 2-RX JLC sourcing order / accept none | par-13 item 8, par-14 |
 | R19 part (10 nF 0402 DC cut) | both | Reuse CL05B103KB5NNNC (already on the board) / another 10 nF | par-12, rx1-03 |
@@ -60,14 +56,17 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 
 Decided so far, for reference: XC7A100T-1FTG256I on both boards, KiCad 10, JLC assembly with the SMAs
 hand-soldered, ADL5802 on both boards, APS0650M330A for L5-L7, TPS7A4901 for U21 (fallback recorded),
-YAT-3A+ for U12. Full list: `docs/par-03-choices.md`.
+YAT-3A+ for U12. Power sequencing (2026-12-01, rx1-05): F1c TPS3808G09 supervisor on 1V0 (both
+boards; 2-RX via par-12), F3a CLK divider and F4e two BAT54C clamps to 3V0 (1-RX); FPGA power-off
+order accepted as is; F1b, F2a/F2b, F2d, F5a, capacitor changes and a 3.3 V AVDD declined. Full
+list: `docs/par-03-choices.md`.
 
 ## What comes next
 
 Queued in `parts`, in goal order (all approved, all `Accept: user`):
 
 1. **par-04**: write MPN / DigiKey / LCSC fields into both schematics (KiCad closed).
-2. **par-12**: apply the 2-RX part changes (L5-L7, Y2, R19, U21, U12).
+2. **par-12**: apply the 2-RX part changes (L5-L7, Y2, R19, U21, U12, F1c supervisor).
 3. **rx1-03**: apply the 1-RX schematic changes in `kicad-1rx/`, then **your 1-RX layout**.
 4. **par-05**: ordering BOMs that DigiKey and JLCPCB ingest directly.
 5. **rx1-04**: 1-RX fab and JLC order package. **You place the order.**
@@ -87,10 +86,11 @@ on hardware).
 ## Risks and open findings
 
 - **TX power** is 0.7-1.7 dB short of 25 dBm with the QPA9501 (par-07). rf-01 checks the drive.
-- **AD9237 at 12 V removal**: CLK, VIN and PDWN go over the limit in every corner. The datasheet
-  gives no tolerated clamp current. rx1-05 fixes are partial (above).
-- **1-RX power-up margin**: CLK and PDWN are 13 mV inside the limit, and that margin rests on an
-  assumed LD39200 PG behaviour at low VIN.
+- **AD9237 at 12 V removal**: with F3a and F4e (BAT54C clamps) the exploration showed no current
+  into the AD9237 clamps (assumed diode model); rx1-05 reruns it with the Nexperia data. Bring-up
+  (lay-03) measures the real waveforms.
+- **1-RX power-up margin**: was 13 mV at CLK and PDWN, resting on the LD39200 PG behaviour at low
+  VIN; F1c delays 3V3D by about 20 ms and F4e covers the PG case. rx1-05 confirms.
 - **12 V rail 10 µF caps** derate about 80 % at 12 V. sim-01/sim-02 must use the derated value.
 - **FB4 (BLM18KG221)**: sim-01 must confirm no new resonance. If one appears, fall back to the
   original part.

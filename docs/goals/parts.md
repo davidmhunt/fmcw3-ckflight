@@ -45,11 +45,13 @@ quote page with every line in stock (rx1-04).
 13. par-14: Repeatable parts-availability check and report, both boards (added 2026-11-24 at the
    user's request; revised 2026-12-01 to the Rev A layout)
 14. rx1-05: 1-RX power-up and power-down order for the ADC and the FPGA, guaranteed by design where
-   possible, simulated (added 2026-11-24 at the user's request; rescoped 2026-11-25)
+   possible, simulated (added 2026-11-24 at the user's request; rescoped 2026-11-25; revised
+   2026-12-01 with the user's fixes F1c, F3a, F4e)
 15. par-04: Write MPN, DigiKey and LCSC fields into the schematic symbols (both projects,
    amended 2026-11-22)
 16. par-12: Apply the par-03 part changes to the 2-RX schematic: L5-L7, Y2 and R19, and a package
-   scan of every placed part (added 2026-11-23 at the user's request)
+   scan of every placed part (added 2026-11-23 at the user's request; F1c supervisor on 1V0
+   added 2026-12-01)
 17. rx1-03: Apply the 1-RX schematic changes in kicad-1rx/ (added 2026-11-22; L5-L7, Y2 and R19
    amended 2026-11-23)
 18. par-05: Ordering BOMs from the schematic that DigiKey and JLCPCB ingest directly (added

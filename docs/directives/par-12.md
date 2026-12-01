@@ -24,9 +24,15 @@ user on 2026-11-23 for both boards:
   back to the user if step 5 shows it cannot fit).
 - U12: the Mini-Circuits YAT-3A+ 3 dB attenuator (JLC C5205332, MCLP 2 x 2 mm) in place of the
   PAT1220-C-3DB-T5, which went out of stock (chosen 2026-11-24, both boards).
+- F1c (rx1-05, chosen 2026-12-01 for both boards, so the power trees stay the same): a TI
+  TPS3808G09DBVR supervisor (SOT-23-6, JLC C24584) makes U23 (1V8) wait for 1V0. On the 2-RX,
+  U23 EN is tied to its IN (/3V8) today: EN is split from IN and pulled up to /3V8 through a new
+  10k 0402 (JLC Basic, as R996 on the 1-RX), and the supervisor's open-drain RESET joins the EN
+  node; SENSE on /1V0, VDD on /3V8, MR and CT unconnected (20 ms delay). U25 still follows on the
+  U23 PG. The 2-RX keeps U23 and U24 EN on 3V8 otherwise (the 3V0 enables are 1-RX only).
 It holds when every netlist difference from the par-04 state is a row of `parts/par03_changes.csv`,
 the new footprint matches the datasheet land pattern, and ERC has no error type above the baseline.
-(Y2 and R19 amended 2026-11-23; U21 amended 2026-11-24.)
+(Y2 and R19 amended 2026-11-23; U21 amended 2026-11-24; F1c amended 2026-12-01.)
 
 ## Steps
 1. Preconditions. Stop with `blocked` if par-03 is not accepted, par-04 is not done, or par-11 does
@@ -60,6 +66,11 @@ the new footprint matches the datasheet land pattern, and ERC has no error type 
      courtyard 0.25 mm. Orient it so RF-IN faces R11 and RF-OUT faces C300, as the PAT1220 pads do.
      Ground vias in and around the centre pad as minicircuits-yat-3a-datasheet p.3 shows (0.2 mm,
      in-pad vias filled and capped); placing them is the user's.
+   - F1c: the supervisor (symbol with the SOT-23-6 pinout of ti-tps3808-datasheet p.4: 1 RESET,
+     2 GND, 3 MR, 4 CT, 5 SENSE, 6 VDD; footprint `Package_TO_SOT_SMD:SOT-23-6`), the next free U
+     reference, nets as in the Goal, MR and CT with no-connect flags; the new 10k pull-up from
+     /3V8 to the U23 EN node; U23 EN off /3V8 onto that node. Same part, fields and pinout as the
+     rx1-05 rows of `parts/rx1_changes.csv` (rx1-05 adds `ti-tps3808-datasheet` to the manifest).
    Add any others the accept note names.
 3. Package scan, report only: for every placed part on both boards, compare the package size in
    the JLC database row of its LCSC number (or the datasheet when there is no JLC row) with its
@@ -87,6 +98,9 @@ the new footprint matches the datasheet land pattern, and ERC has no error type 
      stop with `blocked` and put the fallback in `docs/par-03-choices.md` to the user.
    - U12: place the MC1630 footprint at U12 and report the clearance to R11, C300 and the other
      neighbours, and how far R11 or C300 must move (about 0.2 mm expected).
+   - F1c: a room and route search for the supervisor and the 10k on the 2-RX board, as rx1-05
+     step 3 does on the 1-RX (`fix_space.py`, `route_space.py`, courtyards; bottom-side spot near
+     U23 and a top-side search up to 30 mm), with route length, vias and layers.
    Report any overlap or shortfall; do not move parts (placement is the user's).
 6. Apply in `kicad/` only: the rows of step 2, with fields `MPN`, `Manufacturer`, `LCSC` and
    `DigiKey` (DigiKey: say if none). `kicad-1rx/` gets the same changes in rx1-03.
@@ -96,7 +110,9 @@ the new footprint matches the datasheet land pattern, and ERC has no error type 
    APS0650 footprint's pads match the datasheet numbers of step 4, U21's pins sit on the nets of
    step 2 (pin 7 on no net), and the R1/R2 values give 10 V within 1 % at VFB 1.185 V, and U12's
    RF pins sit on the two old PAT1220 signal nets with every other pad on GND and the MC1630 pads
-   match the drawing numbers.
+   match the drawing numbers, and the supervisor's pins sit on /1V0 (SENSE), /3V8 (VDD), GND and
+   the U23 EN node (RESET) with MR and CT on no net, U23 EN no longer on /3V8 directly and the
+   10k between /3V8 and the EN node.
 8. ERC on `kicad/`; explain or fix any new error type. Add or update the `docs/board-changes.md`
    rows for every row of step 2 (status `applied (<commit>)`, the evidence, the par-11 load result
    for L5-L7, the fit check, and that the Y2 and R19 change has no simulation: the 10 nF
@@ -107,7 +123,8 @@ the new footprint matches the datasheet land pattern, and ERC has no error type 
 
 ## Review
 - Open `kicad/` sheet `power`: L5-L7 footprint and fields; U21 (TPS7A4901), its divider, CFF,
-  C95 on NR/SS and the no-connect on pin 7.
+  C95 on NR/SS and the no-connect on pin 7; the F1c supervisor on 1V0 and the 10k pull-up on the
+  U23 EN node.
 - Open `kicad/` sheet `tx`: U12 (YAT-3A+) and its pins; open the footprint `MC1630` and compare it
   with the MC1630 drawing.
 - Open `kicad/` sheet `clock`: Y2 value and fields, and R19's replacement capacitor between Y2 OUT

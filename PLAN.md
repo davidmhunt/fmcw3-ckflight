@@ -89,8 +89,9 @@ for 3 boards, and a fetchable datasheet, on both boards.
 
 **Remaining**, in goal order:
 - [x] Accept par-13 (final parts report; Rev A layout, accepted 2026-12-01).
-- [ ] Accept par-14 (availability report; revised to the Rev A layout 2026-12-01), rx1-05 (and pick
-  its fixes).
+- [x] Accept par-14 (availability report; Rev A layout, accepted 2026-12-01).
+- [ ] Accept rx1-05 (revised 2026-12-01 with the chosen fixes F1c, F3a, F4e; rerun with real part
+  models).
 - [ ] par-04: MPN / DigiKey / LCSC fields into both schematics.
 - [ ] par-12: apply the 2-RX part changes (L5-L7, Y2, R19, U21, U12, package scan).
 - [ ] rx1-03: apply the 1-RX schematic changes; then the user's 1-RX layout.
@@ -217,7 +218,9 @@ To do:
 
 ## Open questions
 
-- [ ] rx1-05 fixes for the 1-RX: F1b / F1c (rail order), F3a (CLK), F4a / F4b (VIN at removal).
+- [x] rx1-05 fixes (decided 2026-12-01): F1c TPS3808G09 supervisor on 1V0 on both boards (2-RX via
+  par-12), F3a CLK divider and F4e two BAT54C clamps to 3V0 on the 1-RX; FPGA power-off order
+  accepted as is.
 - [ ] TX power: accept about 1.7 dB short, or change a pad before the PA (rf-01)?
 - [ ] Band 5.60-5.90 GHz at 25 dBm extends past the 5.725-5.875 GHz ISM band (regulatory).
 - [ ] Test points and RF taps on the 2-RX (Phase 4).
