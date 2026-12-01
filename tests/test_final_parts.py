@@ -168,7 +168,7 @@ def test_real_register_covers_every_changed_row():
     data = fp.load_decisions()
     rows = fp.load_parts()
     assert fp.check_items(data, rows, fp.manifest_ids(), fp.manifest_pdf_ids()) == []
-    assert [it["id"] for it in data["items"]] == list(range(1, 19))
+    assert [it["id"] for it in data["items"]] == list(range(1, 20))
     assert sum(len(it["followups"]) for it in data["items"]) >= 15
     # dropping an item leaves its changed rows in no item
     data["items"] = [it for it in data["items"] if it["key"] != "fb4"]

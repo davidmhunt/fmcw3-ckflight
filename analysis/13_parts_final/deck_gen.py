@@ -5,7 +5,7 @@ decisions.yaml; do not edit it by hand. Run `python deck_gen.py` to write it alo
 
 Order, as in the Rev A mockup (docs/references/par-13-revA/):
   title; design targets in plain words; the three-page outline (same on both boards, differs by
-  board, other changes and the follow-up table); then items 1-18 in order, each with
+  board, other changes and the follow-up table); then items 1-19 in order, each with
     summary and board map, schematic (or the reason there is none), options and analysis slides,
     and one follow-up slide per open follow-up.
 Every number on a slide is typed in decisions.yaml next to its source; the target values and the
@@ -32,7 +32,7 @@ PAGES = {
     2: "Outline (2 of 3): decisions that differ by board",
     3: "Outline (3 of 3): other changes, and follow-ups",
 }
-ROW_H = {1: 0.6, 2: 0.55, 3: 0.5}
+ROW_H = {1: 0.6, 2: 0.5, 3: 0.5}
 
 # design targets in plain words: key -> (label, value text)
 LABELS = {

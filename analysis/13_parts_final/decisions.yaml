@@ -124,7 +124,7 @@ items:
         - [Board impact, "None. Same footprint, pinout and 1.8 V enable; pin 1 is unused on the QPA9501."]
         - [Performance, "4.9 to 5.9 GHz; 32 dB gain and 33 dBm P1dB typical at 5.8 GHz."]
         - [Stock and cost, "JLC had 20. 8 bought into the JLC parts library on 2026-11-24 (6 needed, 2 spare)."]
-        - [Watch, "TX about 0.7 dB under 25 dBm. Current at full power is not in the datasheet, so FB4 is upgraded (item 18)."]
+        - [Watch, "TX about 0.7 dB under 25 dBm. Current at full power is not in the datasheet, so FB4 is upgraded (item 19)."]
         - [Status, "Decided (par-07, par-03). par-04 writes the part number."]
       board_map:
         figure: board_U14
@@ -138,7 +138,7 @@ items:
     schematic:
       figure: sch_U14
       sheet: kicad/tx.kicad_sch
-      note: "The schematic still shows the TQP5525 and the PAT1220 attenuator (U12); par-04 and par-12 write the new parts. FB4 (top left) is the supply bead of item 18."
+      note: "The schematic still shows the TQP5525 and the PAT1220 attenuator (U12); par-04 and par-12 write the new parts. FB4 (top left) is the supply bead of item 19."
       sources: ["kicad/tx.kicad_sch (read headless)"]
     slides:
       - type: figure
@@ -1470,8 +1470,59 @@ items:
       - "analysis/11_board_1rx"
       - "amd-ds181-artix7-datasheet p.8"
 
-  # ------------------------------------------------------------------------------------ 18 FB4
+  # ------------------------------------------------------------------------------------ 18 rx1-05 chosen fixes
   - id: 18
+    key: rx1fixes
+    title: "Power-order fixes (U50, R15, R997, D8, D9)"
+    reason: "Chosen 2026-12-01: 1V0 supervisor, CLK divider, pin clamps"
+    page: 2
+    boards: 1-RX
+    board_change: Circuit change
+    route: JLC stock
+    refs: {1rx: [U50, R15, R997, D8, D9]}
+    status: decided
+    awaiting_review: [rx1-05]
+    decided: ["2026-12-01 rx1-05 (F1c, F3a, F4e chosen by the user; F1b, F2a, F2b, F2d, F5a, F4a and a 3.3 V AVDD declined)"]
+    summary:
+      bullets:
+        - "F1c: U50 TPS3808G09DBVR (C24584, SOT-23-6) on 1V0: SENSE on 1V0 (0.84 V), RESET on the U23 enable node, VDD on 3V8, MR and CT open (20 ms). U23 starts only after 1V0; U25 follows on the U23 PG. The 2-RX row comes with par-12."
+        - "F3a: R15 33 ohm becomes 68 ohm (C25131); new R997 680 ohm 0402 (C25130) from the CLK node to ground."
+        - "F4e: D8 and D9, two BAT54C,215 (C37704, SOT-23, common cathode): anodes on VIN+ and VIN-, and on CLK and PDWN; both cathodes on 3V0 at the AD9237 AVDD decoupling."
+        - "Evidence so far: exploration with the user (2026-12-01, assumed diode model) gives no current into the AD9237 clamps on any pin at 12 V removal with F1c and F3a. rx1-05 step 4 reruns it with a diode model fitted to the Nexperia curves."
+        - "Chosen 2026-12-01; rx1-03 applies the 1-RX rows."
+      sources:
+        - "analysis/15_rx1_powerup"
+        - "docs/references/rx1-05-revA"
+        - "ti-tps3808-datasheet p.3"
+        - "nexperia-bat54-datasheet p.1"
+    no_schematic: "The rows are netlist additions written by rx1-03 from parts/rx1_changes.csv; no schematic of them is drawn before then."
+    slides:
+      - type: table
+        role: analysis
+        title: "Power order fixes: parts and nets"
+        head: [Ref, Part, Nets]
+        widths: [1.2, 4.0, 6.9]
+        size: 10.5
+        rows:
+          - ["U50", "TPS3808G09DBVR C24584", "pin 5 SENSE 1V0; pin 1 RESET U23 EN node; pin 6 VDD 3V8; pin 2 GND; pin 3 MR and pin 4 CT open"]
+          - ["R15", "0402WGF680JTCE 68 ohm C25131", "U6 CLK2 to the CLK node"]
+          - ["R997", "0402WGF6800TCE 680 ohm C25130", "CLK node to GND"]
+          - ["D8", "BAT54C,215 C37704", "pin 1 VIN+, pin 2 VIN-, pin 3 3V0"]
+          - ["D9", "BAT54C,215 C37704", "pin 1 CLK, pin 2 PDWN, pin 3 3V0"]
+        note: "Placement and routing are the user's; step 3 of rx1-05 reports the room on the real footprints."
+        sources:
+          - "parts/rx1_changes.csv"
+          - "ti-tps3808-datasheet p.4"
+          - "nexperia-bat54-datasheet p.1"
+    followups: []
+    sources:
+      - "parts/rx1_changes.csv"
+      - "docs/board-changes.md"
+      - "ti-tps3808-datasheet p.3"
+      - "nexperia-bat54-datasheet p.1"
+
+  # ------------------------------------------------------------------------------------ 19 FB4
+  - id: 19
     key: fb4
     title: "PA supply bead (FB4): BLM18KG221SN1D"
     reason: "2.2 A rating against 1.5 A, for the QPA9501 at full power; same 0603 footprint"

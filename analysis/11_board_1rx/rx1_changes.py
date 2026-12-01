@@ -54,8 +54,11 @@ R_LED = "D1-D3, D5-D7 (LEDs), 1-RX"
 R_CON = "CON2, J2 (barrel jack, header), 1-RX"
 R_USB = "U33 (USB bridge), 1-RX"
 R_SEQ = "U24, U23 enables from 3V0 (rail order), 1-RX"
+R_F1C = "U50 (1V0 supervisor, F1c), both"
+R_F3A = "R15, R997 (CLK divider, F3a), 1-RX"
+R_F4E = "D8, D9 (BAT54C clamps to 3V0, F4e), 1-RX"
 BOARD_ROWS = [R_U8, R_STRAP, R_REF, R_DNP, R_VCM, R_FPGA, R_BALUN, R_OPAMP, R_LDO, R_SMA, R_IND,
-              R_ATT, R_LED, R_CON, R_USB]
+              R_ATT, R_LED, R_CON, R_USB, R_F1C, R_F3A, R_F4E]
 
 AD = "adi-ad9237-datasheet"
 SIM = "adc_input_sim.py (sim/adc_input.json)"
@@ -323,6 +326,68 @@ def changes() -> list[dict]:
             evidence="st-ld39200-datasheet p.7 (EN 10 nA: 0.1 mV across 10k; EN high 1.2 V)",
             check="place_space.py: R993 fits on the top side and R996 on the bottom side, 3.8 mm from U39.5; "
                   "chosen by the user 2026-11-25", board_row=R_SEQ)
+    # Power-up and power-down fixes chosen by the user 2026-12-01 (rx1-05), last so the earlier ids keep
+    # their numbers. New refs are the next free ones on both boards (final_parts.csv: R996, U49, D7 are
+    # the highest; R994 and R995 stay reserved for the rx1-ldo option B rows above).
+    sim = ("rx1-05: docs/references/rx1-05-revA/f4e_explore.py (LTspice on powerup_sim.py, 2026-12-01, assumed "
+           "BAT54-class model); step 4 reruns the full set in analysis/15_rx1_powerup with a model fitted to "
+           "the Nexperia curves")
+    add(kind="new", refs="U50", group="power", **{"from": ""},
+        to="TPS3808G09DBVR C24584 (SOT-23-6) supervisor on 1V0, new ref U50 (also on the 2-RX board, par-12): "
+           "pin 5 SENSE on /1V0 (threshold 0.84 V), pin 1 RESET (open drain) on the U23 EN node (the node "
+           "between R996 and U23 EN, R996 10k to 3V0 is the pull-up), pin 6 VDD on /3V8, pin 2 GND, pin 3 MR "
+           "and pin 4 CT not connected (MR has an internal 90 kohm pull-up, CT open gives a 20 ms delay): U23 "
+           "starts only after 1V0 is above its threshold, and U25 follows on the U23 PG",
+        status="decided", cls="design change",
+        evidence="ti-tps3808-datasheet p.3 (Table 4-1, G09 VIT 0.84 V); ti-tps3808-datasheet p.4 (Figure 5-1 "
+                 "SOT-23-6 pinout; Table 5-1 MR, CT); ti-tps3808-datasheet p.6 (VPOR 0.8 V, VDD 1.7 to 6.5 V, "
+                 "VIT accuracy, hysteresis); ti-tps3808-datasheet p.7 (Table 6.6, CT open 12 / 20 / 28 ms); "
+                 "amd-ds181-artix7-datasheet p.8 (VCCINT before VCCAUX and VCCO); st-ld39200-datasheet p.7 "
+                 "(EN 1.2 V high, 0.5 V low)",
+        check=sim + "; room: place_fix.csv SUP1 (SOT-23-5 spot, 7.7 mm from U23.6, bottom side), redone for the "
+              "SOT-23-6 in step 3; chosen by the user 2026-12-01; placement and routing are the user's",
+        board_row=R_F1C)
+    add(kind="value", refs="R15", group="adc", **{"from": "33 ohm 0402, U6 CLK2 to the CLK node"},
+        to="68 ohm 0402 (0402WGF680JTCE, C25131) with a new 680 ohm from the CLK node to GND (R997): CLK high "
+           "level 2.98 V at 3V3D +2 % and 3V0 -2 % (0.26 V under AVDD + 0.3 V), U6 load 4.3 mA",
+        status="decided", cls="value only",
+        evidence="adi-ad9237-datasheet p.7 (CLK abs max AVDD + 0.3 V); adi-ad9237-datasheet p.10 (Figure 7, CLK "
+                 "diodes at the pin); microchip-pl133-37-datasheet p.3 (IOSD 12 mA)",
+        check=sim + "; steady state with F3a 2.98 V (3.07 V at +/-5 %), rise 0.85 ns, duty 50.1 % at 40 MHz "
+              "(2026-11-25 run); chosen by the user 2026-12-01",
+        board_row=R_F3A)
+    add(kind="new", refs="R997", group="adc", **{"from": ""},
+        to="680 ohm 0402 (0402WGF6800TCE, C25130; JLC library type Preferred in the local database read "
+           "2026-12-01), from the CLK node (AD9237 pin 2, at R15 pad 1) to GND: with R15 68 ohm it divides "
+           "the U6 swing",
+        status="decided", cls="netlist only",
+        evidence="adi-ad9237-datasheet p.7; adi-ad9237-datasheet p.10; microchip-pl133-37-datasheet p.3",
+        check=sim + "; room: place_fix.csv R_CLK, 1.0 mm from R15 pad 1 on the top side; chosen by the user "
+              "2026-12-01; placement is the user's",
+        board_row=R_F3A)
+    add(kind="new", refs="D8", group="adc", **{"from": ""},
+        to="BAT54C,215 C37704 (SOT-23, common cathode): pin 1 anode on VIN+ (U8 pin 29 net), pin 2 anode on "
+           "VIN- (pin 30 net), pin 3 cathodes on /fpga/adc/3V0 at the AD9237 AVDD decoupling (pins 27, 32)",
+        status="decided", cls="netlist only",
+        evidence="nexperia-bat54-datasheet p.1 (Table 1 VF, IR; Table 2 pinning: 1 A1, 2 A2, 3 K1 K2); "
+                 "nexperia-bat54-datasheet p.3 (Table 7, Fig. 1 to 2); nexperia-bat54-datasheet p.4 (Fig. 3, Cd); "
+                 "adi-ad9237-datasheet p.7; adi-ad9237-datasheet p.10 (Figure 4: VIN diodes to AVDD and ground)",
+        check=sim + ": 0.00 mA into the AD9237 clamps on VIN at 12 V removal, VIN at most +0.12 V over "
+              "(TI U39 model); room: step 3 on the real footprint; chosen by the user 2026-12-01; "
+              "placement is the user's",
+        board_row=R_F4E)
+    add(kind="new", refs="D9", group="adc", **{"from": ""},
+        to="BAT54C,215 C37704 (SOT-23, common cathode): pin 1 anode on CLK (U8 pin 2 net, the node of R15 "
+           "and R997), pin 2 anode on PDWN (U8 pin 4 net, after R992), pin 3 cathodes on /fpga/adc/3V0 at "
+           "the AD9237 AVDD decoupling",
+        status="decided", cls="netlist only",
+        evidence="nexperia-bat54-datasheet p.1 (Table 1; Table 2 pinning); nexperia-bat54-datasheet p.3 "
+                 "(Table 7, Fig. 1 to 2); nexperia-bat54-datasheet p.4 (Fig. 3, Cd); adi-ad9237-datasheet p.7; "
+                 "adi-ad9237-datasheet p.10 (Figure 7: CLK and PDWN diodes at the pin)",
+        check=sim + ": 0.00 mA into the AD9237 clamps on CLK and PDWN at 12 V removal with F1c and F3a; CLK "
+              "at 40 MHz 50.9 % duty, 1.87 / 1.60 ns rise / fall with the diode; room: step 3; chosen by the "
+              "user 2026-12-01; placement is the user's",
+        board_row=R_F4E)
     for i, r in enumerate(rows, 1):
         r["id"] = f"rx1-{i:03d}"
     return rows

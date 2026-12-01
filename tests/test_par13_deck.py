@@ -50,7 +50,7 @@ def test_targets_in_plain_words_with_parameter_names():
 
 def test_outline_lists_every_item_once_in_order():
     rows = [r for s in SLIDES[2:5] for r in s["rows"] if "n" in r]
-    assert [r["n"] for r in rows] == list(range(1, 19))
+    assert [r["n"] for r in rows] == list(range(1, 20))
     for r in rows:
         assert r["boards"] in ("Both", "2-RX", "1-RX")
     split = {r["n"]: r for r in rows}
@@ -76,8 +76,8 @@ def test_every_followup_has_an_outline_row_and_a_slide_in_its_section():
 
 def test_sections_run_item_by_item_with_followups_last():
     order = [item_of(s["title"]) for s in SLIDES[5:]]
-    assert order == sorted(order) and set(order) == set(range(1, 19))
-    for i in range(1, 19):
+    assert order == sorted(order) and set(order) == set(range(1, 20))
+    for i in range(1, 20):
         mine = [s for s in SLIDES[5:] if item_of(s["title"]) == i]
         kinds = [s["layout"] for s in mine]
         assert kinds[0] in ("summary", "figure", "bullet"), i          # the summary slide first
