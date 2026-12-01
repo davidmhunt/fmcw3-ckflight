@@ -1,5 +1,5 @@
 # par-13: Final parts report and deck for both boards: one section per decision, the record of every parts choice
-Status: awaiting review
+Status: done
 Goal: parts
 Node: any
 Deliverable: slides
@@ -230,3 +230,5 @@ Notes:
 - Things the later steps must handle: reports/temp, reports/templates, docs/agent-trial-brief.md, results/par-11.json, results/par-14.json and parts/out/* are untracked in the tree: the template must be tracked (or the build must say where it comes from) for `template:` in deck.yaml to build from a clean clone; ask the user whether reports/templates/ is committed.
 Verify: Verify passed after the title fix: ./run uv run pytest tests/test_final_parts.py -q && ./run parts/final_parts.py --check && ./run tools/build_report.py analysis/13_parts_final --check && ./run tools/build_all.py --check (9 analyses)
 Independent review: Second review: 3 gaps. (1) Title slide fell back to a wider font and wrapped onto two lines; fixed in 024d6a9 (title run sized at 32 pt), rendered page 1 checked: one line. (2) 203be6f and (3) 9457bba listed as untracked by friday commits: both are plan commits made on the user's instruction (the Rev A revision of par-13 and the user's own record edits, LT6232CGN x3 bought), not directive work; no change.
+
+Accepted by user: 2026-12-01
