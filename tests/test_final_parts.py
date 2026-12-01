@@ -184,6 +184,80 @@ def test_real_files_pass(tmp_path, capsys):
     assert "final parts record is consistent" in out
 
 
+ADIR = ROOT / "analysis/13_parts_final"
+TEMPLATE = ROOT / "reports/templates/CPSL@Duke_Template.pptx"
+
+
+def committed_deck():
+    yaml = pytest.importorskip("yaml")
+    return yaml.safe_load((ADIR / "deck.yaml").read_text()), fp.load_decisions()
+
+
+def item_no(slide):
+    head = slide.get("title", "").split(". ", 1)[0]
+    return int(head) if head.isdigit() else None
+
+
+def test_deck_every_followup_has_a_slide_in_its_section_and_an_outline_row():
+    data, dec = committed_deck()
+    slides = data["slides"]
+    table = [r for s in slides if s["layout"] == "outline" for r in (s.get("followups") or {}).get("rows", [])]
+    for it in dec["items"]:
+        mine = [s for s in slides if item_no(s) == it["id"]]
+        fslides = [s for s in mine if s["layout"] == "followup"]
+        assert len(fslides) == len(it["followups"]), it["id"]
+        if fslides:
+            assert mine[-len(fslides):] == fslides, f"item {it['id']}: follow-ups not at the end"
+        for fu in it["followups"]:
+            assert any(s["title"] == f"{it['id']}. {fu['slide_title']}" for s in fslides), fu["id"]
+            assert any(r["what"] == fu["outline"] and str(r["frm"]) == str(it["id"]) for r in table), fu["id"]
+    assert len(table) == sum(len(it["followups"]) for it in dec["items"])
+
+
+def test_deck_every_item_has_summary_schematic_and_analysis_slide():
+    data, dec = committed_deck()
+    for it in dec["items"]:
+        mine = [s for s in data["slides"] if item_no(s) == it["id"]]
+        assert mine and mine[0]["layout"] in ("summary", "figure", "bullet"), f"item {it['id']}: no summary slide first"
+        assert it.get("summary"), it["id"]
+        if it.get("schematic"):
+            assert any(s["title"].endswith(": schematic") for s in mine), it["id"]
+        else:
+            assert it.get("no_schematic"), it["id"]
+        assert any(s["layout"] in ("figure", "table", "figure_bullets", "figure_pair")
+                   and not s["title"].endswith(": schematic") for s in mine[1:]), it["id"]
+        assert it.get("sources"), f"item {it['id']}: no sources"
+
+
+def test_committed_deck_builds_on_the_template_and_passes_the_overflow_check(tmp_path):
+    pytest.importorskip("pptx")
+    data, _ = committed_deck()
+    build = ADIR / "build"
+    if not TEMPLATE.is_file() or not (build / "figures.json").is_file():
+        pytest.skip("needs the template file and a build of figures.py")
+    assert data["template"]
+    assert br.check_deck(data["slides"], build, TEMPLATE) == []
+    from pptx import Presentation
+    out = tmp_path / "t.pptx"
+    br.build_pptx(data["slides"], build, out, TEMPLATE)
+    prs = Presentation(str(out))
+    assert len(prs.slides) >= len(data["slides"])
+    assert {s.slide_layout.name for s in list(prs.slides)[1:]} == {"Body slide Type 1"}
+
+
+def test_other_decks_carry_no_template_key():
+    """A deck without `template:` takes the old path; the pptx output of that path is pinned in test_build_report."""
+    yaml = pytest.importorskip("yaml")
+    n = 0
+    for d in sorted((ROOT / "analysis").glob("[0-9][0-9]_*")):
+        f = d / "deck.yaml"
+        if f.is_file() and d.name != "13_parts_final":
+            assert "template" not in (yaml.safe_load(f.read_text()) or {}), d.name
+            assert br.load_template(d) is None
+            n += 1
+    assert n
+
+
 def test_archive_key_routes_output(tmp_path):
     a = tmp_path / "01_old"
     a.mkdir()
