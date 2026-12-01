@@ -1,5 +1,5 @@
 # par-14: Repeatable parts-availability check and report, both boards, in the Rev A layout
-Status: approved
+Status: awaiting review
 Goal: parts
 Node: any
 Deliverable: slides
@@ -168,3 +168,20 @@ Blocked: review gaps remain: commit 9457bbae52b905d53ecf653795b353f343959d01 (CL
 
 ### 2026-12-01
 Unblocked: was blocked: review gaps remain: commit 9457bbae52b905d53ecf653795b353f343959d01 (CLAUDE.md, parts/inventory.csv, parts/watch.csv, docs/par-03-choices.md, PLAN.md, STATUS.md): 'friday commits par-14' still lists this commit as 'untracked'. It has no 'Directive: par-14' line and touches more than plan docs. parts/inventory.csv is an input to the 2026-12-01 snapshot: it adds 3 LT6232CGN for U45, counted in jlc-library stock. The commit message says these are the user's own edits, committed at the user's request, so the content is probably benign. Under the review rule, though, it is still an untracked change inside the directive's range. Only a user acknowledgement can clear it. Rewriting history would not be appropriate. The other two untracked commits, 203be6f (par-13 plan plus its reference scripts) and fbc0e3f (the par-14 Rev A plan revision plus its mockup scripts, made before the unblock), are plan and reference material that set up the directive. They change nothing after it started.
+
+### 2026-12-01
+Commits:
+- 5a070b6 par-14: unblock
+- 866054c par-14: blocked
+- 26cdc44 par-14: no default target slides in the availability deck (deck.yaml targets: false)
+- 1743afe par-14 step 4: MANUAL and parts/README for the new statuses, shared.csv and actions.yaml; snapshot 2026-12-01
+- 2e66286 par-14 step 3: analysis/14_parts_availability in the Rev A layout on the CPSL@Duke template
+- 943a736 par-14 step 2: availability statuses (cannot-build, no-spare, low-margin), shared.csv across boards, diff with 20 % stock moves
+Notes:
+- step 1: preconditions met. tools/deck_template.py and analysis/13_parts_final/figures.py exist; parts/final_parts.csv has 2-RX U45 as jlc-library (1-RX U45 is jlc-stock).
+- Mockup rendered with the README commands on the only snapshot, parts/out/availability/2026-11-25: avail_figs.py gave 169 lines (0 cannot build, 1 no spare, 3 low margin, 2 no stock data, 163 in stock); build_avail_revA.py wrote 33 slides to reports/temp/parts_availability_ppt_revA.pptx. No tracked files changed.
+- For steps 2 and 3: only one snapshot exists, so the mockup diff compares it with itself (0 changes) and a second snapshot is needed to see the changes slide.
+- The mockup takes its slide helpers by exec of a slice of docs/references/par-13-revA/build_revA.py, not from tools/deck_template.py; step 3 must use the real template layouts.
+- The mockup still applies a 2-RX U45 override that final_parts.csv now makes unnecessary; its item texts are literal to the 2026-12-01 snapshot, to be moved into actions.yaml.
+Verify: Verify passed: ./run uv run pytest tests/test_availability_report.py tests/test_availability_deck.py tests/test_manual.py -q (71 passed) && ./run parts/availability_report.py --offline --check && ./run tools/build_report.py analysis/14_parts_availability --check
+Independent review: Review: one gap, no change. friday commits lists 9457bba (CLAUDE.md, PLAN.md, STATUS.md, parts/inventory.csv, parts/watch.csv, docs/par-03-choices.md) as untracked. These are the user's own edits, committed on the user's instruction in chat on 2026-12-01 ('those are ones that I made intentionally and I'd like you to go ahead and commit them'); the inventory row (3 LT6232CGN bought 2026-11-30) is the user's record. 203be6f and fbc0e3f are plan commits that set up par-13 and par-14.
