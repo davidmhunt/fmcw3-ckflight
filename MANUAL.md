@@ -269,18 +269,46 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   `parts/final_parts.csv` and `parts/inventory.csv`, works out the need per line (refs per board x
   `board_quantity`, or `--boards`, plus `--spares`, default 2, for parts not in the JLC Basic
   library) and compares it with JLC stock (`jlc-stock`, and `jlc-library` after inventory) or
-  DigiKey stock (`jlc-sourcing`, `hand-solder`). Status is `short`, `thin` (stock under 4 x need),
-  `ok` or `unknown`; every short or thin line prints its fallback. `--refresh` downloads a fresh
+  DigiKey stock (`jlc-sourcing`, `hand-solder`). Status, worst first (the deck says it in words):
+  - `cannot-build` (cannot build): stock is below the refs per board x boards, so the boards
+    cannot all be built;
+  - `no-spare` (no spare): stock covers the boards but not the spares;
+  - `low-margin` (low margin): stock covers the need with less than 3 x need left (was `thin`);
+  - `unknown` (no stock data): no data source answered;
+  - `ok` (in stock); `no part` for vias, pads and holes.
+
+  Every flagged line prints its fallback. Older snapshots are read with `short` mapped to
+  `cannot-build` and `thin` to `low-margin` for the diff. `--refresh` downloads a fresh
   JLC database first, `--offline` uses the caches only, `--check` only validates the inputs (exit 1 on a
   malformed input row or a line with no data source, else 0) and writes no snapshot.
   - Snapshot: a new folder `parts/out/availability/<YYYY-MM-DD>/` per run (`-2` for a second run
-    the same day), holding `lines.csv`, `summary.json`, `changes.csv` (what changed since the
-    previous snapshot) and `provenance.md`. An earlier snapshot is never overwritten.
+    the same day), holding `lines.csv`, `shared.csv`, `summary.json` (counts by status and board),
+    `changes.csv` (every status change and every stock move of 20 % or more since the previous
+    snapshot, with a column for lines under 100 x need) and `provenance.md`. An earlier snapshot is
+    never overwritten.
+  - `shared.csv`: every part (by MPN) on both boards whose route is `jlc-stock` or `jlc-library`,
+    with the need of each board, the combined need, the stock (JLC stock plus inventory not yet
+    counted) and a combined status by the same rules. Both orders draw on the same JLC stock, so a
+    part fine for each board alone can be low margin or worse together (the VCO U10).
   - Rerun the report: after a new snapshot, `./run tools/build_report.py
     analysis/14_parts_availability` builds `reports/14_parts_availability.pdf`, `.pptx` and
-    `_ppt.pdf` from the latest snapshot (short lines first, then thin, changes, sourced lines).
-  - Lag: the JLC database is a daily snapshot that can lag the live site. Check every `short` and
-    `thin` JLC line on the JLC page before acting; pre-order status is not in the database.
+    `_ppt.pdf` from the latest snapshot, on the CPSL@Duke template: the lines needing a decision
+    first, each with its follow-up, then the closest calls, shared stock, lines bought outside JLC
+    stock, changes since the previous snapshot, how to rerun, and the appendix of every line.
+    `analysis/14_parts_availability/deck_gen.py` and `writeup_gen.py` write `deck.yaml` and
+    `writeup.md`; edit `actions.yaml`, never `deck.yaml`.
+  - `analysis/14_parts_availability/actions.yaml`: one entry per flagged line (any status but `ok`,
+    or `low-margin` or worse in `shared.csv`) holding the words the snapshot cannot give: `title`,
+    `why`, `ways`, `closes`, `decision`, `followup_title`, and `fallback` when
+    `parts/final_parts.csv` has none. The build fails with the line named when a flagged line has no
+    entry, and warns on an entry whose line is no longer flagged (keep it for a later snapshot or
+    drop it). To add one, copy an entry of the file, set `key`, `boards` (`[2rx]`, `[1rx]` or both)
+    and `refs` as in `lines.csv`, and fill the fields; the header of the file lists every field and
+    the `{tokens}` (`{stock}`, `{need}`, `{combined_need}` ...) filled from the snapshot. Write for a
+    design review: "bought", "hand-soldered", no second person. `tests/test_availability_deck.py`
+    checks that every flagged line has an outline row, a section and a follow-up slide.
+  - Lag: the JLC database is a daily snapshot that can lag the live site. Check every flagged JLC
+    line on the JLC page before acting; pre-order status is not in the database.
   - It reads stock data only: it never logs in, quotes or orders.
 - `./run uv run python parts/check_decisions.py [--bom FILE] [--decisions FILE]`: exits 0 only
   when every placed line of `parts/out/bom.csv` (not DNP, not a pad or via) has a row in

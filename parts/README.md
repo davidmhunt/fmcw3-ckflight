@@ -71,11 +71,18 @@ What `JLC can place now` means for the par-09 route of that part:
   `jlc-library` line takes inventory first, then JLC stock.
 - `out/availability/<YYYY-MM-DD>/`: one folder per run of `./run parts/availability_report.py`
   (`-2` if run again the same day; never overwritten). It holds `lines.csv` (every fitted line
-  with need, stock, inventory, route, status, fallback), `summary.json` (counts by status and
-  board, the JLC database date), `changes.csv` (status or stock changes against the latest
-  earlier snapshot) and `provenance.md` (command, database date, DigiKey cache or live).
-  The JLC database is a daily snapshot that can lag the live site: check short and thin JLC
-  lines on the JLC page. `analysis/14_parts_availability` builds the deck from the latest folder.
+  with need, stock, inventory, route, status, fallback), `shared.csv` (parts on both boards
+  drawn from the same JLC stock: need per board, combined need, stock, combined status),
+  `summary.json` (counts by status and board, the JLC database date), `changes.csv` (every status
+  change and every stock move of 20 % or more against the latest earlier snapshot, with a column
+  for lines under 100 x need) and `provenance.md` (command, database date, DigiKey cache or live).
+  Statuses, worst first: `cannot-build` (stock below the boards' need), `no-spare` (covers the
+  boards, not the spares), `low-margin` (less than 3 x need left), `unknown` (no data), `ok`.
+  Older snapshots' `short` and `thin` read as `cannot-build` and `low-margin` in the diff.
+  The JLC database is a daily snapshot that can lag the live site: check every flagged JLC
+  line on the JLC page. `analysis/14_parts_availability` builds the deck and PDF from the latest
+  folder; its `actions.yaml` holds one follow-up entry per flagged line and the build fails when
+  one is missing (how to add one: `MANUAL.md`, section 9).
 
 ## Files
 

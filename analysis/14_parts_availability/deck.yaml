@@ -3,17 +3,17 @@ template: reports/templates/CPSL@Duke_Template.pptx
 slides:
 - layout: title
   title: Parts availability for the FMCW3 radar boards (Rev A)
-  subtitle: 'Snapshot 2026-11-25: stock against what 3 boards of each type need, both boards'
+  subtitle: 'Snapshot 2026-12-01: stock against what 3 boards of each type need, both boards'
   subtitle_pt: 22
 - layout: glance
-  title: 'At a glance: snapshot 2026-11-25'
+  title: 'At a glance: snapshot 2026-12-01'
   facts:
   - - Snapshot
-    - '2026-11-25'
+    - '2026-12-01'
   - - JLC stock
-    - database of 2026-11-25 (same day as the snapshot; daily, can lag the JLC site)
+    - database of 2026-12-01 (same day as the snapshot; daily, can lag the JLC site)
   - - DigiKey stock
-    - live on 2026-11-25
+    - live on 2026-12-01
   - - Boards
     - 3 of each type
   - - Spares
@@ -25,11 +25,11 @@ slides:
   - name: 2-RX board
     counts:
     - - Cannot build 3
-      - 1
+      - 0
     - - No spare
       - 0
     - - Low margin
-      - 0
+      - 1
     - - No stock data
       - 1
     - - In stock
@@ -41,13 +41,13 @@ slides:
     - - No spare
       - 1
     - - Low margin
-      - 1
+      - 0
     - - No stock data
       - 1
     - - In stock
-      - 86
-  caption: '1 line stops a 3-board build: 2-RX U45. 5 items need a decision.'
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25
+      - 87
+  caption: Nothing stops a 3-board build of either board today. 4 items need a decision.
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01
 - layout: method
   title: How each line is checked
   steps:
@@ -84,7 +84,7 @@ slides:
     - Nothing
   sources: parts/availability_report.py (par-14); need and status rules as in the par-14 directive
 - layout: outline_status
-  title: 'Outline: lines that need a decision (1 of 2)'
+  title: 'Outline: lines that need a decision'
   rows:
   - n: 1
     title: Mixer (U29) on the 1-RX
@@ -95,10 +95,10 @@ slides:
     action: Accept no spare, or buy 2
   - n: 2
     title: IF op-amp (U45) on the 2-RX
-    why: '0 bought, 2 at JLC: 2 for a need of 5'
+    why: '3 bought, 2 at JLC: 5 for a need of 5'
     boards: 2-RX
-    bought: JLC stock
-    status: Cannot build 3
+    bought: JLC stock (pre-bought)
+    status: Low margin
     action: Take the JLC parts as spares, or accept none
   - n: 3
     title: Clock coupling capacitor (R19)
@@ -109,22 +109,11 @@ slides:
     action: Name the part (par-12, rx1-03)
   - n: 4
     title: VCO (U10), both boards together
-    why: JLC has 25; the two boards need 10 between them
+    why: JLC has 22; the two boards need 10 between them
     boards: Both
     bought: JLC stock
     status: Low margin
     action: Check the JLC page; consider buying ahead
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25
-- layout: outline_status
-  title: 'Outline: lines that need a decision (2 of 2)'
-  rows:
-  - n: 5
-    title: PA (U14), both boards together
-    why: 8 bought + 12 at JLC; the two boards need 10
-    boards: Both
-    bought: JLC stock (pre-bought)
-    status: Low margin
-    action: Check the JLC page; accept, or buy ahead
   also:
     heading: Also in this report
     rows:
@@ -132,17 +121,17 @@ slides:
     - 'Closest calls: in stock, but with the least to spare'
     - Both boards drawing on the same JLC stock
     - 'Parts bought outside JLC stock: pre-bought, JLC global sourcing, hand-solder'
-    - 'What changed: first snapshot, nothing to compare yet'
+    - What changed since the previous snapshot (2026-11-25)
     - How to rerun the check
     - 'Appendix: every line on each board'
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01
 - layout: figure
   title: Stock margin of every line
   figure: margin_all.png
   bullets:
   - 'Each bar is one line: what can be had divided by what 3 boards and spares need. Above the dashed line is 4 × need.'
-  - 164 of the 167 lines with stock data are in stock; the bars at the left are the lines in this report.
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25
+  - 165 of the 167 lines with stock data are in stock; the bars at the left are the lines in this report.
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01
 - layout: summary
   title: '1. Mixer (U29) on the 1-RX: no spare'
   rows:
@@ -160,7 +149,7 @@ slides:
     - None. The single-channel ADL5801 was declined (par-03); spares come only from another ADL5802 buy.
   figure: board_u29_1rx.png
   caption: 1-RX board (kicad-1rx/); the 2-RX has it in the same place.
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25; parts/inventory.csv; parts/final_parts.csv; docs/par-03-choices.md (mixer)
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01; parts/inventory.csv; parts/final_parts.csv; docs/par-03-choices.md (mixer)
 - layout: figure_bullets
   title: '1. Mixer: need against stock'
   figure: stock_u29_1rx.png
@@ -170,7 +159,7 @@ slides:
   - 'No spare: the 3 placed on 3 boards are covered; the 2 spares are not.'
   - JLC has 0 to add. The 2-RX order buys the ADL5802 through JLC global sourcing.
   fig_w: 7.2
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25; parts/inventory.csv; parts/final_parts.csv; docs/par-03-choices.md (mixer)
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01; parts/inventory.csv; parts/final_parts.csv; docs/par-03-choices.md (mixer)
 - layout: followup
   title: '1. Mixer: follow-up, no 1-RX spare'
   fields:
@@ -179,57 +168,57 @@ slides:
   - - Why it matters
     - A mixer lost at assembly or bring-up leaves a board without a receiver until more are bought.
   - - What is known
-    - '1-RX U29: JLC stock (pre-bought): need 5, have 3 (no spare). 2-RX U29: JLC global sourcing: need 5, have 1,470 (in stock). JLC database 2026-11-25; DigiKey live. The 2-RX buys the same part through JLC global sourcing (DigiKey 1,470).'
+    - '1-RX U29: JLC stock (pre-bought): need 5, have 3 (no spare). 2-RX U29: JLC global sourcing: need 5, have 1,470 (in stock). JLC database 2026-12-01; DigiKey live. The 2-RX buys the same part through JLC global sourcing (DigiKey 1,470).'
   - - Ways to close it
     - Add 2 to the 2-RX JLC global sourcing order and move them to the JLC library for the 1-RX, or accept no spare.
   - - Where it closes
     - The 2-RX sourcing order (par-09 plan), before the 1-RX order.
   - - Decision needed
     - Buy 2 spares, or accept none.
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25; parts/inventory.csv; parts/final_parts.csv; docs/par-03-choices.md (mixer)
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01; parts/inventory.csv; parts/final_parts.csv; docs/par-03-choices.md (mixer)
 - layout: summary
-  title: '2. IF op-amp (U45) on the 2-RX: cannot build 3'
+  title: '2. IF op-amp (U45) on the 2-RX: low margin'
   rows:
   - - Part
     - LT6232CGN#PBF (LCSC C673022), IF quad op-amp
   - - Need
     - 3 for 3 boards + 2 spares = 5
   - - Have
-    - JLC stock 2 on 2026-11-25
+    - 3 bought into the JLC library + JLC stock 2 = 5
   - - Status
-    - 'Cannot build 3: 2 against the 3 placed on 3 boards.'
+    - 'Low margin: 5 covers the need of 5 with 0 left, under 4 × need.'
   - - 1-RX
     - 'LT6231CS8#TRPBF, JLC stock: need 5, have 54 (in stock).'
   - - Fallback
-    - 'all three on the JLC sourcing order: LT6232CGN#PBF (DigiKey 611, 12.63 USD) or LT6232IGN#PBF (DigiKey 63), same footprint, no design change'
+    - LT6232IGN#PBF (DigiKey 63) on the JLC sourcing order, same footprint, no design change; or LT6232CGN#PBF (DigiKey 611, 12.63 USD)
   figure: board_u45_2rx.png
   caption: 2-RX board. The 1-RX uses the LT6231 dual in the same place.
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25; parts/inventory.csv (2026-11-30); parts/final_parts.csv; docs/par-03-choices.md (opamp)
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01; parts/inventory.csv (2026-11-30); parts/final_parts.csv; docs/par-03-choices.md (opamp)
 - layout: figure_bullets
   title: '2. IF op-amp: need against stock'
   figure: stock_u45_2rx.png
   bullets:
   - 'Need 5: 3 placed on 3 boards plus 2 spares.'
-  - 'Have: JLC stock 2 on 2026-11-25.'
-  - 'Cannot build 3: 2 against the 3 placed on 3 boards.'
+  - 'Have: 3 bought into the JLC library + JLC stock 2 = 5.'
+  - 'Low margin: 5 covers the need of 5 with 0 left, under 4 × need.'
   fig_w: 7.2
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25; parts/inventory.csv (2026-11-30); parts/final_parts.csv; docs/par-03-choices.md (opamp)
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01; parts/inventory.csv (2026-11-30); parts/final_parts.csv; docs/par-03-choices.md (opamp)
 - layout: followup
   title: '2. IF op-amp: follow-up, spares for the 2-RX'
   fields:
   - - Issue
-    - 'Cannot build 3: 2 against the 3 placed on 3 boards.'
+    - 'Low margin: 5 covers the need of 5 with 0 left, under 4 × need.'
   - - Why it matters
-    - 0 are bought into the JLC library; the rest of the need of 5 rests on the 2 JLC holds. If those sell before the 2-RX order, the 2-RX builds short of them.
+    - 3 are bought into the JLC library; the rest of the need of 5 rests on the 2 JLC holds. If those sell before the 2-RX order, the 2-RX builds short of them.
   - - What is known
-    - '2-RX U45: JLC stock: need 5, have 2 (cannot build 3). 1-RX U45: JLC stock: need 5, have 54 (in stock). JLC database 2026-11-25; DigiKey live.'
+    - '2-RX U45: JLC stock (pre-bought): need 5, have 5 (low margin). 1-RX U45: JLC stock: need 5, have 54 (in stock). JLC database 2026-12-01; DigiKey live.'
   - - Ways to close it
     - Buy the parts JLC holds into the JLC library with the 2-RX order as spares, or put the fallback on the JLC global sourcing order, or accept no spare.
   - - Where it closes
     - The 2-RX order (par-09 plan).
   - - Decision needed
     - Buy the spares now, or accept none.
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25; parts/inventory.csv (2026-11-30); parts/final_parts.csv; docs/par-03-choices.md (opamp)
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01; parts/inventory.csv (2026-11-30); parts/final_parts.csv; docs/par-03-choices.md (opamp)
 - layout: summary
   title: '3. Clock coupling capacitor (R19): no stock data'
   rows:
@@ -245,12 +234,12 @@ slides:
     - None recorded; the part is not named yet.
   figure: board_r19_both.png
   caption: 2-RX board; the 1-RX has it in the same place. R19 sits at the Y2 oscillator output.
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25; parts/final_parts.csv (R19); epson-tg2520smn-datasheet p.1; docs/par-03-choices.md (y2)
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01; parts/final_parts.csv (R19); epson-tg2520smn-datasheet p.1; docs/par-03-choices.md (y2)
 - layout: figure
   title: '3. Clock coupling capacitor: schematic'
   figure: sch_r19_both.png
   caption: R19 is drawn as a 0 ohm link today. The Epson oscillator's clipped-sine output needs a DC-cut capacitor there.
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25; parts/final_parts.csv (R19); epson-tg2520smn-datasheet p.1; docs/par-03-choices.md (y2)
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01; parts/final_parts.csv (R19); epson-tg2520smn-datasheet p.1; docs/par-03-choices.md (y2)
 - layout: followup
   title: '3. Clock coupling capacitor: follow-up, name the part'
   fields:
@@ -259,14 +248,14 @@ slides:
   - - Why it matters
     - Every placed line needs an LCSC number for the JLC order; without one the line can be neither ordered nor checked.
   - - What is known
-    - '2-RX R19: JLC stock: need 5, have no data (no stock data). 1-RX R19: JLC stock: need 5, have no data (no stock data). JLC database 2026-11-25; DigiKey live. 10 nF, 0402, DC cut for the 40 MHz clipped-sine output of Y2. The board already uses CL05B103KB5NNNC, 10 nF 0402 X7R 50 V, a JLC Basic part.'
+    - '2-RX R19: JLC stock: need 5, have no data (no stock data). 1-RX R19: JLC stock: need 5, have no data (no stock data). JLC database 2026-12-01; DigiKey live. 10 nF, 0402, DC cut for the 40 MHz clipped-sine output of Y2. The board already uses CL05B103KB5NNNC, 10 nF 0402 X7R 50 V, a JLC Basic part.'
   - - Ways to close it
     - Use the same CL05B103KB5NNNC (no new line, no spares), or name another 10 nF 0402.
   - - Where it closes
     - par-12 (2-RX) and rx1-03 (1-RX), with the schematic change.
   - - Decision needed
     - Which 10 nF part R19 uses.
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25; parts/final_parts.csv (R19); epson-tg2520smn-datasheet p.1; docs/par-03-choices.md (y2)
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01; parts/final_parts.csv (R19); epson-tg2520smn-datasheet p.1; docs/par-03-choices.md (y2)
 - layout: summary
   title: '4. VCO (U10), both boards together: low margin'
   rows:
@@ -275,80 +264,39 @@ slides:
   - - Need
     - 5 on the 2-RX + 5 on the 1-RX = 10
   - - Have
-    - JLC stock 25 on 2026-11-25
+    - JLC stock 22 on 2026-12-01
   - - Status
-    - 'In stock for each board alone (2-RX 5.0 ×, 1-RX 5.0 ×). Low margin for both boards: 25 against a combined need of 10 (2.5 ×).'
+    - 'In stock for each board alone (2-RX 4.4 ×, 1-RX 4.4 ×). Low margin for both boards: 22 against a combined need of 10 (2.2 ×).'
   - - Fallback
     - None recorded in parts/final_parts.csv.
   figure: board_u10_both.png
   caption: 2-RX board; the 1-RX has it in the same place.
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25; parts/final_parts.csv; parts/watch.csv
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01; parts/final_parts.csv; parts/watch.csv
 - layout: figure_bullets
   title: '4. VCO: both boards against one stock'
   figure: stock_shared_u10_both.png
   bullets:
   - 'The 2-RX needs 5 and the 1-RX 5: 10 from the one JLC stock.'
   - Each order buys its own spares, so the combined need counts them twice.
-  - 'Low margin for both boards: 25 against a combined need of 10 (2.5 ×).'
+  - 'Low margin for both boards: 22 against a combined need of 10 (2.2 ×).'
   fig_w: 7.2
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25; parts/final_parts.csv; parts/watch.csv
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01; parts/final_parts.csv; parts/watch.csv
 - layout: followup
   title: '4. VCO: follow-up, stock for both boards'
   fields:
   - - Issue
-    - JLC has 25 HMC431LP4E; each board's order takes 5 of them (3 placed, the rest spares).
+    - JLC has 22 HMC431LP4E; each board's order takes 5 of them (3 placed, the rest spares).
   - - Why it matters
     - The VCO is the TX and LO source and has no recorded alternative. If the JLC stock falls under 5 after the first order, the second board waits.
   - - What is known
-    - '2-RX U10: JLC stock: need 5, have 25 (in stock). 1-RX U10: JLC stock: need 5, have 25 (in stock). Both boards: 25 against 10. JLC database 2026-11-25; DigiKey live.'
+    - '2-RX U10: JLC stock: need 5, have 22 (in stock). 1-RX U10: JLC stock: need 5, have 22 (in stock). Both boards: 22 against 10. JLC database 2026-12-01; DigiKey live.'
   - - Ways to close it
     - Buy the second board's VCOs into the JLC library with the first order (pre-bought, like the PA), or add the part to the stock watch (parts/watch.csv) and buy later.
   - - Where it closes
     - With the 1-RX order (rx1-04), or the par-10 stock watch.
   - - Decision needed
     - Buy the second board's VCOs now, or watch.
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25; parts/final_parts.csv; parts/watch.csv
-- layout: summary
-  title: '5. PA (U14), both boards together: low margin'
-  rows:
-  - - Part
-    - QPA9501TR13 (LCSC C2911573), power amplifier (PA)
-  - - 2-RX
-    - 'JLC stock (pre-bought): need 5, have 20 (in stock).'
-  - - 1-RX
-    - 'JLC stock (pre-bought): need 5, have 15 (low margin).'
-  - - Both boards
-    - 'Low margin for both boards: 20 against a combined need of 10 (2.0 ×).'
-  - - Fallback
-    - remaining TQP5525 stock (JLC C471153, stock 100)
-  figure: board_u14_both.png
-  caption: 2-RX board; the 1-RX has it in the same place.
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25; parts/inventory.csv; parts/final_parts.csv
-- layout: figure_bullets
-  title: '5. PA: need against stock'
-  figure: stock_u14_both.png
-  bullets:
-  - 'Need 5: 3 placed on 3 boards plus 2 spares.'
-  - 'Have: 3 bought into the JLC library + JLC stock 12 = 15.'
-  - 'Low margin: 15 covers the need of 5 with 10 left, under 4 × need.'
-  fig_w: 7.2
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25; parts/inventory.csv; parts/final_parts.csv
-- layout: followup
-  title: '5. PA: follow-up, stock for both boards'
-  fields:
-  - - Issue
-    - 8 QPA9501 are bought into the JLC library and JLC holds 12 more; the two boards need 10 with spares.
-  - - Why it matters
-    - The PA sets the transmit power. The bought parts cover the 6 placed on both boards; the spares rest on JLC stock, which can sell before the second order.
-  - - What is known
-    - '2-RX U14: JLC stock (pre-bought): need 5, have 20 (in stock). 1-RX U14: JLC stock (pre-bought): need 5, have 15 (low margin). Both boards: 20 against 10. JLC database 2026-11-25; DigiKey live.'
-  - - Ways to close it
-    - Check the JLC page before each order; buy 2 more into the JLC library, or accept fewer spares.
-  - - Where it closes
-    - Before the 1-RX order (rx1-04), and again before the 2-RX order.
-  - - Decision needed
-    - Accept the margin, or buy 2 more ahead.
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25; parts/inventory.csv; parts/final_parts.csv
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01; parts/final_parts.csv; parts/watch.csv
 - layout: table
   title: 'Closest calls: in stock, with the least to spare'
   head:
@@ -360,27 +308,20 @@ slides:
   - Stock
   - Stock / need
   rows:
-  - - 2-RX
-    - U14
-    - QPA9501TR13
-    - JLC stock (pre-bought)
-    - '5'
-    - '20'
-    - 4 ×
   - - 1-RX
     - U10
     - HMC431LP4E
     - JLC stock
     - '5'
-    - '25'
-    - 5 ×
+    - '22'
+    - 4 ×
   - - 2-RX
     - U10
     - HMC431LP4E
     - JLC stock
     - '5'
-    - '25'
-    - 5 ×
+    - '22'
+    - 4 ×
   - - 1-RX
     - U1
     - ADF4158CCPZ-RL7
@@ -417,20 +358,6 @@ slides:
     - '59'
     - 12 ×
   - - 1-RX
-    - U12
-    - YAT-3A+
-    - JLC stock (pre-bought)
-    - '5'
-    - '80'
-    - 16 ×
-  - - 2-RX
-    - U12
-    - YAT-3A+
-    - JLC stock (pre-bought)
-    - '5'
-    - '85'
-    - 17 ×
-  - - 1-RX
     - U6
     - PL133-37TC-R
     - JLC stock
@@ -438,12 +365,33 @@ slides:
     - '99'
     - 20 ×
   - - 1-RX
+    - U14
+    - QPA9501TR13
+    - JLC stock (pre-bought)
+    - '5'
+    - '195'
+    - 39 ×
+  - - 1-RX
     - U8
     - AD9237BCPZ-40
     - JLC stock
     - '5'
     - '200'
     - 40 ×
+  - - 2-RX
+    - U14
+    - QPA9501TR13
+    - JLC stock (pre-bought)
+    - '5'
+    - '200'
+    - 40 ×
+  - - 1-RX
+    - U7
+    - TLV172IDCKT
+    - JLC stock
+    - '5'
+    - '207'
+    - 41 ×
   widths:
   - 0.8
   - 1.8
@@ -454,7 +402,7 @@ slides:
   - 1.5
   size: 11
   note: The 12 lowest stock-to-need ratios among lines that are in stock. All have at least 4 × need; these are the ones to look at first on the JLC page before ordering.
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01
 - layout: table
   title: Both boards draw on the same JLC stock
   head:
@@ -465,17 +413,11 @@ slides:
   - Stock / need
   - Status, both boards
   rows:
-  - - QPA9501TR13
-    - 2-RX U14 / 1-RX U14
-    - 5 + 5 = 10
-    - '20'
-    - 2.0 ×
-    - Low margin
   - - HMC431LP4E
     - 2-RX U10 / 1-RX U10
     - 5 + 5 = 10
-    - '25'
-    - 2.5 ×
+    - '22'
+    - 2.2 ×
     - Low margin
   - - ADF4158CCPZ-RL7
     - 2-RX U1 / 1-RX U1
@@ -488,12 +430,6 @@ slides:
     - 5 + 5 = 10
     - '59'
     - 5.9 ×
-    - In stock
-  - - YAT-3A+
-    - 2-RX U12 / 1-RX U12
-    - 5 + 5 = 10
-    - '85'
-    - 8.5 ×
     - In stock
   widths:
   - 2.6
@@ -511,7 +447,7 @@ slides:
       no stock: lavender
       in stock: good
   note: 'The check per board looks at each board alone. Parts on both boards that come from JLC stock share it (73 parts): listed are those under 10 × the combined need, or low margin or worse. Both orders draw on the same stock; every part is in the PDF appendix.'
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25; check across boards made from lines.csv and parts/inventory.csv (the snapshot has no shared.csv)
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01; check across boards parts/out/availability/2026-12-01/shared.csv
 - layout: table
   title: Parts bought outside JLC stock
   head:
@@ -529,7 +465,7 @@ slides:
     - YAT-3A+
     - JLC stock (pre-bought)
     - '5'
-    - '85'
+    - '270'
     - bought + JLC
     - In stock
   - - 2-RX
@@ -537,15 +473,23 @@ slides:
     - QPA9501TR13
     - JLC stock (pre-bought)
     - '5'
-    - '20'
+    - '200'
     - bought + JLC
     - In stock
+  - - 2-RX
+    - U45
+    - LT6232CGN#PBF
+    - JLC stock (pre-bought)
+    - '5'
+    - '5'
+    - bought + JLC
+    - Low margin
   - - 1-RX
     - U12
     - YAT-3A+
     - JLC stock (pre-bought)
     - '5'
-    - '80'
+    - '265'
     - bought + JLC
     - In stock
   - - 1-RX
@@ -553,9 +497,9 @@ slides:
     - QPA9501TR13
     - JLC stock (pre-bought)
     - '5'
-    - '15'
+    - '195'
     - bought + JLC
-    - Low margin
+    - In stock
   - - 1-RX
     - U29
     - ADL5802ACPZ-R7
@@ -629,13 +573,74 @@ slides:
       digikey: lilac
     7: *id001
   note: 'Pre-bought: parts bought ahead into the JLC library. JLC global sourcing and hand-solder lines are checked against DigiKey stock.'
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25; parts/inventory.csv
-- layout: bullet
-  title: What changed since the previous snapshot
-  bullets:
-  - 'First snapshot: nothing to compare yet.'
-  - The next run of parts/availability_report.py compares its snapshot with this one.
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01; parts/inventory.csv
+- layout: table
+  title: What changed since 2026-11-25
+  head:
+  - Board
+  - Refs
+  - Part
+  - Stock 2026-11-25
+  - Stock 2026-12-01
+  - Need
+  - Status 2026-11-25
+  - Status 2026-12-01
+  rows:
+  - - 1-RX
+    - U12
+    - YAT-3A+
+    - '80'
+    - '265'
+    - '5'
+    - In stock
+    - In stock
+  - - 1-RX
+    - U14
+    - QPA9501TR13
+    - '15'
+    - '195'
+    - '5'
+    - Low margin
+    - In stock
+  - - 2-RX
+    - U12
+    - YAT-3A+
+    - '85'
+    - '270'
+    - '5'
+    - In stock
+    - In stock
+  - - 2-RX
+    - U14
+    - QPA9501TR13
+    - '20'
+    - '200'
+    - '5'
+    - In stock
+    - In stock
+  - - 2-RX
+    - U45
+    - LT6232CGN#PBF
+    - '2'
+    - '5'
+    - '5'
+    - Cannot build 3
+    - Low margin
+  widths:
+  - 0.8
+  - 1.3
+  - 2.6
+  - 1.5
+  - 1.5
+  - 0.8
+  - 2.0
+  - 2.0
+  size: 12
+  fill:
+    6: *id001
+    7: *id001
+  note: Lines whose status changed, new or removed lines, and lines whose stock moved by 20 % or more while under 100 × need. 25 more lines moved by 20 % or more, all with over 100 × need; every change is in the PDF appendix.
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01; previous snapshot parts/out/availability/2026-11-25/lines.csv; parts/out/availability/2026-12-01/changes.csv
 - layout: steps
   title: How to rerun the check
   steps:
@@ -664,10 +669,10 @@ slides:
   rows:
   - - U45
     - LT6232CGN#PBF
-    - JLC stock
+    - JLC stock (pre-bought)
     - '5'
-    - '2'
-    - Cannot build 3
+    - '5'
+    - Low margin
   - - R19
     - 10 nF 0402 DC-cut capacitor (part named by par-12)
     - JLC stock
@@ -678,169 +683,169 @@ slides:
     - GRM1555C1H222GA01D
     - JLC stock
     - '11'
-    - 9,902
+    - 8,258
     - In stock
   - - C117, C118, C119, C163, C164, C165, C166, C167, C168, C180, C213
     - 0402CG101J500NT
     - JLC stock
     - '33'
-    - 2,643,477
+    - 2,370,060
     - In stock
   - - C12, C89, C222, C249
     - CL10A105KB8NNNC
     - JLC stock
     - '12'
-    - 11,583,812
+    - 16,197,966
     - In stock
   - - C14, C304, C305, C307
     - GRM1555C1H221JA01D
     - JLC stock
     - '14'
-    - 1,218,428
+    - 1,238,051
     - In stock
   - - C155, C156, C157, C183, C185, C186, C188, C194, C195
     - CL10A475KO8NNNC
     - JLC stock
     - '27'
-    - 2,979,658
+    - 2,941,760
     - In stock
   - - C181
     - CL32A107MPVNNNE
     - JLC stock
     - '5'
-    - 20,741
+    - 89,571
     - In stock
   - - C182, C184, C196
     - CL31A476MPHNNNE
     - JLC stock
     - '9'
-    - 560,401
+    - 503,206
     - In stock
   - - C19, C20, C217, C218
     - CL10B105KA8NNNC
     - JLC stock
     - '14'
-    - 3,349,675
+    - 2,798,916
     - In stock
   - - C1, C2, C4, C6, C15, C17, C18, C21, C23, C24, C25, C27, C30, C41, C43, C49, C58, C63, C73, C74, C75, C108, C115, C116, C120, C121, C122, C123, C152, C153, C154, C158, C159, C160, C161, C207, C210, C211, C212, C219, C221, C223, C224, C225, C252, C301, C302
     - CL05B104KO5NNNC
     - JLC stock
     - '141'
-    - 31,127,043
+    - 26,445,099
     - In stock
   - - C208, C209
     - 0402CG150J500NT
     - JLC stock
     - '6'
-    - 1,285,605
+    - 1,254,072
     - In stock
   - - C22, C31, C216, C220
     - CL10B225KP8NNNC
     - JLC stock
     - '14'
-    - 114,167
+    - 107,433
     - In stock
   - - C26, C60, C61, C62, C64, C70, C71, C76, C77, C78, C79, C80, C81, C82, C83, C84, C85, C86, C87, C88, C93, C94, C98, C100, C101, C102, C106, C162, C248, C303, C306
     - CL21A106KAYNNNE
     - JLC stock
     - '93'
-    - 9,156,086
+    - 9,613,813
     - In stock
   - - C28, C95, C179, C206
     - CL05B103KB5NNNC
     - JLC stock
     - '12'
-    - 5,858,052
+    - 3,596,104
     - In stock
   - - C33, C34, C39, C40
     - 0402CG5R0C500NT
     - JLC stock
     - '14'
-    - 143,515
+    - 142,985
     - In stock
   - - C3, C5, C7, C8, C11, C44, C53, C109, C110, C111, C112, C113, C114, C300
     - CL05C100JB5NNNC
     - JLC stock
     - '42'
-    - 1,783,881
+    - 1,405,179
     - In stock
   - - C42, C46, C52, C55
     - 0402CG180J500NT
     - JLC stock
     - '12'
-    - 964,896
+    - 882,632
     - In stock
   - - C48, C57
     - GJM1555C1HR50WB01D
     - JLC stock
     - '8'
-    - 120,850
+    - 109,036
     - In stock
   - - C96, C97, C99, C170, C171, C187, C189, C190, C191, C192, C193, C197, C198, C199, C200, C201, C202, C203, C204, C205, C250, C251
     - CL05A474KP5NNNC
     - JLC stock
     - '68'
-    - 493,753
+    - 472,370
     - In stock
   - - C9, C16, C37, C38
     - GRM1555C1H103JE01D
     - JLC stock
     - '14'
-    - 34,757
+    - 32,637
     - In stock
   - - CON1
     - DM3BT-DSF-PEJS
     - JLC stock
     - '5'
-    - '301'
+    - 3,896
     - In stock
   - - CON2
     - PJ-102AH
     - JLC stock
     - '5'
-    - 1,430
+    - 1,273
     - In stock
   - - D1, D2, D3, D5, D6, D7
     - KT-0603R
     - JLC stock
     - '18'
-    - 8,662,235
+    - 8,243,861
     - In stock
   - - FB11
     - MPZ2012S101AT000
     - JLC stock
     - '5'
-    - 31,519
+    - 26,980
     - In stock
   - - FB1, FB2, FB3, FB5, FB6, FB7, FB8, FB12, FB13, FB14
     - BLM18PG181SN1D
     - JLC stock
     - '32'
-    - 211,546
+    - 198,256
     - In stock
   - - FB4
     - BLM18KG221SN1D
     - JLC stock
     - '5'
-    - 45,326
+    - 23,654
     - In stock
   - - J1
     - USB4105-GF-A
     - JLC stock
     - '5'
-    - 3,736
+    - 2,847
     - In stock
   - - J2
     - 2.54-2*8PPin
     - JLC stock
     - '5'
-    - 15,892
+    - 15,261
     - In stock
   - - L12, L13, L14, L15
     - CMI201209U2R2KT
     - JLC stock
     - '14'
-    - 96,136
+    - 87,578
     - In stock
   - - L1, L3
     - LQW15AN9N9J80D
@@ -852,13 +857,13 @@ slides:
     - MLG1005S0N6BT000
     - JLC stock
     - '8'
-    - 7,315
+    - 7,265
     - In stock
   - - L5, L6, L7
     - APS0650M330A
     - JLC stock
     - '11'
-    - 16,114
+    - 16,236
     - In stock
   - - P1, P2, U15
     - CONSMA003.062
@@ -870,127 +875,127 @@ slides:
     - 0402WGF5491TCE
     - JLC stock
     - '5'
-    - 38,000
+    - 35,952
     - In stock
   - - R13, R15, R16, R21, R84, R85, R88, R130
     - 0402WGF330JTCE
     - JLC stock
     - '24'
-    - 4,267,063
+    - 3,665,999
     - In stock
   - - R17, R51, R52, R53, R54, R97, R98, R99, R100
     - 0402WGF499JTCE
     - JLC stock
     - '27'
-    - 1,076,682
+    - 999,561
     - In stock
   - - R22, R23
     - 0402WGF1000TCE
     - JLC stock
     - '6'
-    - 9,505,019
+    - 8,786,003
     - In stock
   - - R29, R30, R39, R40, R73, R83, R92, R104
     - 0402WGF1002TCE
     - JLC stock
     - '24'
-    - 33,019,167
+    - 29,920,817
     - In stock
   - - R2, R48
     - 0402WGF3301TCE
     - JLC stock
     - '6'
-    - 1,395,118
+    - 1,267,087
     - In stock
   - - R302
     - 0402WGF270JTCE
     - JLC stock
     - '5'
-    - 563,669
+    - 548,911
     - In stock
   - - R303, R305
     - 0603WAF200KT5E
     - JLC stock
     - '6'
-    - 593,383
+    - 658,031
     - In stock
   - - R304
     - 0402WGF2742TCE
     - JLC stock
     - '5'
-    - 24,344
+    - 23,512
     - In stock
   - - R32
     - 0402WGF6802TCE
     - JLC stock
     - '5'
-    - 1,016,470
+    - 969,729
     - In stock
   - - R33, R34, R36
     - 0402WGF1003TCE
     - JLC stock
     - '9'
-    - 11,948,893
+    - 10,567,186
     - In stock
   - - R35, R46, R47
     - 0402WGF1872TCE
     - JLC stock
     - '11'
-    - 27,652
+    - 26,265
     - In stock
   - - R37, R71
     - 0402WGF1202TCE
     - JLC stock
     - '6'
-    - 653,139
+    - 822,124
     - In stock
   - - R3, R8
     - 0402WGF5101TCE
     - JLC stock
     - '6'
-    - 5,363,225
+    - 4,846,130
     - In stock
   - - R43
     - 0402WGF1802TCE
     - JLC stock
     - '5'
-    - 389,906
+    - 517,910
     - In stock
   - - R44, R49
     - 0402WGF2001TCE
     - JLC stock
     - '6'
-    - 9,469,087
+    - 9,343,463
     - In stock
   - - R45
     - 0402WGF4992TCE
     - JLC stock
     - '5'
-    - 757,344
+    - 710,010
     - In stock
   - - R4, R24, R25, R26, R27, R28, R31, R38, R72, R109, R111, R300, R301
     - 0402WGF1001TCE
     - JLC stock
     - '39'
-    - 28,190,414
+    - 24,621,620
     - In stock
   - - R5, R6, R14, R82, R91, R112, R117, R118
     - 0402WGF4701TCE
     - JLC stock
     - '24'
-    - 12,365,342
+    - 11,488,957
     - In stock
   - - R79
     - 0402WGF2201TCE
     - JLC stock
     - '3'
-    - 2,578,196
+    - 3,836,505
     - In stock
   - - R7, R18, R20, R41, R42, R55, R56, R57, R58, R63, R64, R70, R80, R81, R93, R110, R114, R115
     - 0402WGF0000TCE
     - JLC stock
     - '54'
-    - 13,143,303
+    - 11,417,297
     - In stock
   - - R9, R11, R12
     - 0402WGF169JTCE
@@ -1002,7 +1007,7 @@ slides:
     - B3U-1000P
     - JLC stock
     - '8'
-    - 55,507
+    - 31,764
     - In stock
   - - U1
     - ADF4158CCPZ-RL7
@@ -1014,7 +1019,7 @@ slides:
     - HMC431LP4E
     - JLC stock
     - '5'
-    - '25'
+    - '22'
     - In stock
   - - U11, U16
     - SKY65404-31
@@ -1026,43 +1031,43 @@ slides:
     - YAT-3A+
     - JLC stock (pre-bought)
     - '5'
-    - '85'
+    - '270'
     - In stock
   - - U14
     - QPA9501TR13
     - JLC stock (pre-bought)
     - '5'
-    - '20'
+    - '200'
     - In stock
   - - U17, U18, U19
     - LMR51420YFDDCR
     - JLC stock
     - '11'
-    - 8,823
+    - 8,441
     - In stock
   - - U20, U39
     - LP5907MFX-3.0/NOPB
     - JLC stock
     - '8'
-    - 24,759
+    - 23,946
     - In stock
   - - U21
     - TPS7A4901DGNR
     - JLC stock
     - '5'
-    - 8,877
+    - 7,752
     - In stock
   - - U22, U23, U24
     - LD39200DPUR
     - JLC stock
     - '11'
-    - 2,020
+    - 1,910
     - In stock
   - - U25
     - LD39200PU33R
     - JLC stock
     - '5'
-    - 2,257
+    - 2,084
     - In stock
   - - U26, U27, U28
     - 5400BL15B0050001E
@@ -1080,7 +1085,7 @@ slides:
     - PAT1220-C-6DB-T5
     - JLC stock
     - '5'
-    - '363'
+    - '340'
     - In stock
   - - U30
     - XC7A100T-1FTG256I
@@ -1092,19 +1097,19 @@ slides:
     - 93LC46BT-I/OT
     - JLC stock
     - '5'
-    - '622'
+    - '612'
     - In stock
   - - U33
     - FT2232HL-REEL
     - JLC stock
     - '5'
-    - 5,086
+    - 4,824
     - In stock
   - - U40
     - W25Q128JVPIQ
     - JLC stock
     - '5'
-    - 14,957
+    - 9,351
     - In stock
   - - U6
     - PL133-37TI-R
@@ -1128,19 +1133,19 @@ slides:
     - TRF37A73IDSGR
     - JLC stock
     - '8'
-    - 3,903
+    - 3,812
     - In stock
   - - Y1
     - ABM10-167-12.000MHZ-T3
     - JLC stock
     - '5'
-    - 3,726
+    - 3,721
     - In stock
   - - Y2
     - X1G0054210307
     - JLC stock
     - '5'
-    - 4,775
+    - 4,773
     - In stock
   - - F1, F2
     - (no part)
@@ -1183,7 +1188,7 @@ slides:
   max_h: 5.1
   fill:
     5: *id001
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01
 - layout: table
   title: 'Appendix: every line on the 1-RX'
   head:
@@ -1200,12 +1205,6 @@ slides:
     - '5'
     - '3'
     - No spare
-  - - U14
-    - QPA9501TR13
-    - JLC stock (pre-bought)
-    - '5'
-    - '15'
-    - Low margin
   - - R19
     - 10 nF 0402 DC-cut capacitor (part named by par-12)
     - JLC stock
@@ -1216,181 +1215,181 @@ slides:
     - GRM1555C1H222GA01D
     - JLC stock
     - '8'
-    - 9,902
+    - 8,258
     - In stock
   - - C117, C118, C119, C163, C164, C165, C180
     - 0402CG101J500NT
     - JLC stock
     - '21'
-    - 2,643,477
+    - 2,370,060
     - In stock
   - - C12, C89, C222, C249
     - CL10A105KB8NNNC
     - JLC stock
     - '12'
-    - 11,583,812
+    - 16,197,966
     - In stock
   - - C14, C304, C305, C307
     - GRM1555C1H221JA01D
     - JLC stock
     - '14'
-    - 1,218,428
+    - 1,238,051
     - In stock
   - - C155, C156, C157, C183, C185, C186, C188, C194, C195
     - CL10A475KO8NNNC
     - JLC stock
     - '27'
-    - 2,979,658
+    - 2,941,760
     - In stock
   - - C181
     - CL32A107MPVNNNE
     - JLC stock
     - '5'
-    - 20,741
+    - 89,571
     - In stock
   - - C182, C184, C196
     - CL31A476MPHNNNE
     - JLC stock
     - '9'
-    - 560,401
+    - 503,206
     - In stock
   - - C1, C2, C4, C6, C15, C17, C18, C21, C24, C25, C27, C30, C41, C43, C49, C73, C74, C75, C108, C115, C116, C120, C121, C122, C123, C152, C153, C154, C158, C159, C160, C161, C207, C210, C211, C212, C221, C223, C224, C225, C252, C301, C302
     - CL05B104KO5NNNC
     - JLC stock
     - '129'
-    - 31,127,043
+    - 26,445,099
     - In stock
   - - C208, C209
     - 0402CG150J500NT
     - JLC stock
     - '6'
-    - 1,285,605
+    - 1,254,072
     - In stock
   - - C217, C218
     - CL05B104KO5NNNC (100n)
     - JLC stock
     - '6'
-    - 31,127,043
+    - 26,445,099
     - In stock
   - - C220
     - CL21A106KAYNNNE (10u)
     - JLC stock
     - '3'
-    - 9,156,086
+    - 9,613,813
     - In stock
   - - C26, C60, C61, C62, C64, C70, C71, C76, C77, C78, C79, C80, C81, C82, C83, C84, C85, C86, C87, C88, C93, C94, C98, C100, C101, C102, C106, C162, C248, C303, C306
     - CL21A106KAYNNNE
     - JLC stock
     - '93'
-    - 9,156,086
+    - 9,613,813
     - In stock
   - - C28, C95, C179
     - CL05B103KB5NNNC
     - JLC stock
     - '9'
-    - 5,858,052
+    - 3,596,104
     - In stock
   - - C31
     - CL10B225KP8NNNC
     - JLC stock
     - '5'
-    - 114,167
+    - 107,433
     - In stock
   - - C33, C34
     - 0402CG5R0C500NT
     - JLC stock
     - '8'
-    - 143,515
+    - 142,985
     - In stock
   - - C3, C5, C7, C8, C11, C44, C109, C110, C111, C112, C300
     - CL05C100JB5NNNC
     - JLC stock
     - '33'
-    - 1,783,881
+    - 1,405,179
     - In stock
   - - C42, C46
     - 0402CG180J500NT
     - JLC stock
     - '6'
-    - 964,896
+    - 882,632
     - In stock
   - - C48
     - GJM1555C1HR50WB01D
     - JLC stock
     - '5'
-    - 120,850
+    - 109,036
     - In stock
   - - C96, C97, C99, C170, C171, C187, C189, C190, C191, C192, C193, C197, C198, C199, C200, C201, C202, C203, C204, C205, C250, C251
     - CL05A474KP5NNNC
     - JLC stock
     - '68'
-    - 493,753
+    - 472,370
     - In stock
   - - C992
     - CL05B104KO5NNNC (100n)
     - JLC stock
     - '3'
-    - 31,127,043
+    - 26,445,099
     - In stock
   - - C993, C994, C995
     - CL21A106KAYNNNE (10u 0805)
     - JLC stock
     - '9'
-    - 9,156,086
+    - 9,613,813
     - In stock
   - - C9, C16
     - GRM1555C1H103JE01D
     - JLC stock
     - '8'
-    - 34,757
+    - 32,637
     - In stock
   - - CON1
     - DM3BT-DSF-PEJS
     - JLC stock
     - '5'
-    - '301'
+    - 3,896
     - In stock
   - - CON2
     - PJ-102AH
     - JLC stock
     - '5'
-    - 1,430
+    - 1,273
     - In stock
   - - D1, D2, D3, D5, D6, D7
     - KT-0603R
     - JLC stock
     - '18'
-    - 8,662,235
+    - 8,243,861
     - In stock
   - - FB11
     - MPZ2012S101AT000
     - JLC stock
     - '5'
-    - 31,519
+    - 26,980
     - In stock
   - - FB1, FB2, FB3, FB5, FB6, FB12, FB13, FB14
     - BLM18PG181SN1D
     - JLC stock
     - '26'
-    - 211,546
+    - 198,256
     - In stock
   - - FB4
     - BLM18KG221SN1D
     - JLC stock
     - '5'
-    - 45,326
+    - 23,654
     - In stock
   - - J1
     - USB4105-GF-A
     - JLC stock
     - '5'
-    - 3,736
+    - 2,847
     - In stock
   - - J2
     - 2.54-2*8PPin
     - JLC stock
     - '5'
-    - 15,892
+    - 15,261
     - In stock
   - - L1
     - LQW15AN9N9J80D
@@ -1402,19 +1401,19 @@ slides:
     - CMI201209U2R2KT
     - JLC stock
     - '8'
-    - 96,136
+    - 87,578
     - In stock
   - - L2
     - MLG1005S0N6BT000
     - JLC stock
     - '5'
-    - 7,315
+    - 7,265
     - In stock
   - - L5, L6, L7
     - APS0650M330A
     - JLC stock
     - '11'
-    - 16,114
+    - 16,236
     - In stock
   - - P1, U15
     - CONSMA003.062
@@ -1426,163 +1425,163 @@ slides:
     - 0402WGF5491TCE
     - JLC stock
     - '5'
-    - 38,000
+    - 35,952
     - In stock
   - - R13, R15, R16, R84, R85, R88, R130
     - 0402WGF330JTCE
     - JLC stock
     - '21'
-    - 4,267,063
+    - 3,665,999
     - In stock
   - - R17, R51, R52, R53, R54, R97, R99
     - 0402WGF499JTCE
     - JLC stock
     - '21'
-    - 1,076,682
+    - 999,561
     - In stock
   - - R22
     - 0402WGF1000TCE
     - JLC stock
     - '3'
-    - 9,505,019
+    - 8,786,003
     - In stock
   - - R29, R30, R73, R83, R104
     - 0402WGF1002TCE
     - JLC stock
     - '15'
-    - 33,019,167
+    - 29,920,817
     - In stock
   - - R2, R48
     - 0402WGF3301TCE
     - JLC stock
     - '6'
-    - 1,395,118
+    - 1,267,087
     - In stock
   - - R302
     - 0402WGF270JTCE
     - JLC stock
     - '5'
-    - 563,669
+    - 548,911
     - In stock
   - - R303, R305
     - 0603WAF200KT5E
     - JLC stock
     - '6'
-    - 593,383
+    - 658,031
     - In stock
   - - R304
     - 0402WGF2742TCE
     - JLC stock
     - '5'
-    - 24,344
+    - 23,512
     - In stock
   - - R32
     - 0402WGF6802TCE
     - JLC stock
     - '5'
-    - 1,016,470
+    - 969,729
     - In stock
   - - R33, R34, R36
     - 0402WGF1003TCE
     - JLC stock
     - '9'
-    - 11,948,893
+    - 10,567,186
     - In stock
   - - R35, R46, R47
     - 0402WGF1872TCE
     - JLC stock
     - '11'
-    - 27,652
+    - 26,265
     - In stock
   - - R37, R71
     - 0402WGF1202TCE
     - JLC stock
     - '6'
-    - 653,139
+    - 822,124
     - In stock
   - - R3, R8
     - 0402WGF5101TCE
     - JLC stock
     - '6'
-    - 5,363,225
+    - 4,846,130
     - In stock
   - - R43
     - 0402WGF1802TCE
     - JLC stock
     - '5'
-    - 389,906
+    - 517,910
     - In stock
   - - R44, R49
     - 0402WGF2001TCE
     - JLC stock
     - '6'
-    - 9,469,087
+    - 9,343,463
     - In stock
   - - R45
     - 0402WGF4992TCE
     - JLC stock
     - '5'
-    - 757,344
+    - 710,010
     - In stock
   - - R4, R24, R25, R26, R27, R28, R72, R109, R111, R300, R301
     - 0402WGF1001TCE
     - JLC stock
     - '33'
-    - 28,190,414
+    - 24,621,620
     - In stock
   - - R5, R6, R14, R82, R112, R117, R118
     - 0402WGF4701TCE
     - JLC stock
     - '21'
-    - 12,365,342
+    - 11,488,957
     - In stock
   - - R79
     - 0402WGF2201TCE
     - JLC stock
     - '3'
-    - 2,578,196
+    - 3,836,505
     - In stock
   - - R7, R18, R41, R42, R57, R58, R70, R80, R81, R110, R114, R115
     - 0402WGF0000TCE
     - JLC stock
     - '36'
-    - 13,143,303
+    - 11,417,297
     - In stock
   - - R91
     - 0402WGF5101TCE (5.1k)
     - JLC stock
     - '3'
-    - 5,363,225
+    - 4,846,130
     - In stock
   - - R92
     - 0402WGF1202TCE (12k)
     - JLC stock
     - '3'
-    - 653,139
+    - 822,124
     - In stock
   - - R93
     - 0402WGF0000TCE (0 ohm)
     - JLC stock
     - '3'
-    - 13,143,303
+    - 11,417,297
     - In stock
   - - R990, R991
     - 0402WGF1001TCE (1k)
     - JLC stock
     - '6'
-    - 28,190,414
+    - 24,621,620
     - In stock
   - - R992
     - 0402WGF1002TCE (10k)
     - JLC stock
     - '3'
-    - 33,019,167
+    - 29,920,817
     - In stock
   - - R993, R996
     - 0402WGF1002TCE (10k)
     - JLC stock
     - '6'
-    - 33,019,167
+    - 29,920,817
     - In stock
   - - R9, R11, R12
     - 0402WGF169JTCE
@@ -1594,7 +1593,7 @@ slides:
     - B3U-1000P
     - JLC stock
     - '8'
-    - 55,507
+    - 31,764
     - In stock
   - - U1
     - ADF4158CCPZ-RL7
@@ -1606,7 +1605,7 @@ slides:
     - HMC431LP4E
     - JLC stock
     - '5'
-    - '25'
+    - '22'
     - In stock
   - - U11
     - SKY65404-31
@@ -1618,37 +1617,43 @@ slides:
     - YAT-3A+
     - JLC stock (pre-bought)
     - '5'
-    - '80'
+    - '265'
+    - In stock
+  - - U14
+    - QPA9501TR13
+    - JLC stock (pre-bought)
+    - '5'
+    - '195'
     - In stock
   - - U17, U18, U19
     - LMR51420YFDDCR
     - JLC stock
     - '11'
-    - 8,823
+    - 8,441
     - In stock
   - - U20, U39
     - LP5907MFX-3.0/NOPB
     - JLC stock
     - '8'
-    - 24,759
+    - 23,946
     - In stock
   - - U21
     - TPS7A4901DGNR
     - JLC stock
     - '5'
-    - 8,877
+    - 7,752
     - In stock
   - - U22, U23, U24
     - LD39200DPUR
     - JLC stock
     - '11'
-    - 2,020
+    - 1,910
     - In stock
   - - U25
     - LD39200PU33R
     - JLC stock
     - '5'
-    - 2,257
+    - 2,084
     - In stock
   - - U26, U27
     - HHM1907B1
@@ -1660,7 +1665,7 @@ slides:
     - PAT1220-C-6DB-T5
     - JLC stock
     - '5'
-    - '363'
+    - '340'
     - In stock
   - - U30
     - XC7A100T-1FTG256I
@@ -1672,19 +1677,19 @@ slides:
     - 93LC46BT-I/OT
     - JLC stock
     - '5'
-    - '622'
+    - '612'
     - In stock
   - - U33
     - FT2232HL-REEL
     - JLC stock
     - '5'
-    - 5,086
+    - 4,824
     - In stock
   - - U40
     - W25Q128JVPIQ
     - JLC stock
     - '5'
-    - 14,957
+    - 9,351
     - In stock
   - - U45
     - LT6231CS8#TRPBF
@@ -1714,19 +1719,19 @@ slides:
     - TRF37A73IDSGR
     - JLC stock
     - '5'
-    - 3,903
+    - 3,812
     - In stock
   - - Y1
     - ABM10-167-12.000MHZ-T3
     - JLC stock
     - '5'
-    - 3,726
+    - 3,721
     - In stock
   - - Y2
     - X1G0054210307
     - JLC stock
     - '5'
-    - 4,775
+    - 4,773
     - In stock
   - - F1, F2
     - (no part)
@@ -1769,4 +1774,4 @@ slides:
   max_h: 5.1
   fill:
     5: *id001
-  sources: parts/availability_report.py snapshot 2026-11-25 (lines.csv, summary.json); JLC database 2026-11-25; DigiKey live 2026-11-25
+  sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01
