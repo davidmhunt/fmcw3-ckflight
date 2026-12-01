@@ -1,6 +1,6 @@
 # Project status
 
-**As of 2026-11-30.** A hand-kept overview across every goal and directive: where we are, what is
+**As of 2026-12-01.** A hand-kept overview across every goal and directive: where we are, what is
 waiting on whom, and what comes next. Live directive states come from `friday status`; the change
 record is `docs/board-changes.md`; part choices are `docs/par-03-choices.md`. The plan itself
 (phases, gates, scope) is `PLAN.md`. This page links to those and does not repeat them.
@@ -19,18 +19,19 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 | Phase | Goal | State | Directives |
 |---|---|---|---|
 | 0. Repo, tools, report pipeline | `foundation` | **done** (PR #1 merged) | 9/9 |
-| 1. Parts and availability | `parts` | **running** | 11/19 done, 3 awaiting your review, 5 approved and queued |
+| 1. Parts and availability | `parts` | **running** | 12/19 done (par-13 accepted 2026-12-01), par-14 being redone in the Rev A layout, rx1-05 awaiting your review, 5 approved and queued |
 | 2. RF chain level plan<br>3. Impedance and 50 Ω | `rf-review` | proposed (plan not approved) | rf-01, rf-02 |
 | 4. Testability, bring-up<br>5. ERC/DRC and layout checks | `layout-review` | proposed (plan not approved) | lay-01, lay-02, lay-03 |
 | 6. SPICE<br>7. Spurs | `sim-spurs` | proposed (plan not approved) | sim-05, sim-01 .. sim-04 |
 
 ## Waiting on you (the user)
 
-1. **Review and accept three directives** (`friday accept <id>`). The rest of `parts` runs in goal
-   order behind them:
-   - **par-13**: final parts report for both boards (original vs chosen, and why).
-   - **par-14**: repeatable availability check and shortage report.
+1. **Review and accept** (`friday accept <id>`). The rest of `parts` runs in goal order behind them:
+   - **par-14**: availability check and report, revised 2026-12-01 to the Rev A layout; running
+     now, then your review.
    - **rx1-05**: 1-RX power sequencing. **Choices needed:** see "Decisions open" below.
+   - par-13 (final parts deck and report, Rev A) accepted 2026-12-01: `reports/13_parts_final_ppt.pdf`
+     is the record of every parts decision; its follow-up slides are the open items per part.
 2. **1-RX layout** after rx1-03 applies the schematic changes: footprint changes (L5-L7, U45,
    U26/U27, U21), the EN reroutes for U24/U23, the new caps and resistors, and any rx1-05 fixes you
    pick. rx1-04 blocks until you say the layout is done and saved.
@@ -48,6 +49,9 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 | AD9237 CLK pin over AVDD + 0.3 V in steady state | 1-RX | F3a R15 68 Ω + 680 Ω shunt / none | rx1-05 |
 | AD9237 VIN clamp current at 12 V removal (fails 16/16) | 1-RX | F4a series R (costs gain and settling) / F4b Schottky clamps to 3V0 / none | rx1-05 |
 | Power-off order (F2a/F2b) | 1-RX | No circuit forces it; accept as timing or not | rx1-05 |
+| VCO HMC431LP4E stock: JLC had 22 on 2026-12-01, both boards need 10 (5 each) | both | Buy 5 for the 2-RX into the JLC library with the 1-RX order / watch | par-14 mockup, item 4 |
+| 1-RX mixer spares (3 bought for 3 boards) | 1-RX | Add 2 to the 2-RX JLC sourcing order / accept none | par-13 item 8, par-14 |
+| R19 part (10 nF 0402 DC cut) | both | Reuse CL05B103KB5NNNC (already on the board) / another 10 nF | par-12, rx1-03 |
 | Controlled-impedance stackup for the 2-RX order | 2-RX | Decide after rf-02. The 1-RX orders on upstream's JLC stackup before rf-02 runs (decided 2026-11-22, goal notes) | rf-02 |
 | Test pads / RF taps before the 2-RX order | 2-RX | Add (rework is the only later fix) or build as-is | PLAN.md Phase 4, lay-03 |
 | TX harmonic filter footprint before the TX SMA | both | Add a footprint or not | PLAN.md Phase 7, sim-04 |

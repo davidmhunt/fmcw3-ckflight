@@ -88,7 +88,9 @@ for 3 boards, and a fetchable datasheet, on both boards.
 - [x] 1-RX power-up / power-down analysed and simulated (rx1-05, awaiting review).
 
 **Remaining**, in goal order:
-- [ ] Accept par-13 (final parts report), par-14 (shortage report), rx1-05 (and pick its fixes).
+- [x] Accept par-13 (final parts report; Rev A layout, accepted 2026-12-01).
+- [ ] Accept par-14 (availability report; revised to the Rev A layout 2026-12-01), rx1-05 (and pick
+  its fixes).
 - [ ] par-04: MPN / DigiKey / LCSC fields into both schematics.
 - [ ] par-12: apply the 2-RX part changes (L5-L7, Y2, R19, U21, U12, package scan).
 - [ ] rx1-03: apply the 1-RX schematic changes; then the user's 1-RX layout.

@@ -1,77 +1,124 @@
-# par-14: Repeatable parts-availability check and shortage report, both boards
+# par-14: Repeatable parts-availability check and report, both boards, in the Rev A layout
 Status: blocked: revised to the Rev A layout
 Goal: parts
 Node: any
 Deliverable: slides
 Accept: user
-Verify: ./run uv run pytest tests/test_availability_report.py -q && ./run parts/availability_report.py --offline --check && ./run tools/build_report.py analysis/14_parts_availability --check && ./run uv run pytest tests/test_manual.py -q
+Verify: ./run uv run pytest tests/test_availability_report.py tests/test_availability_deck.py tests/test_manual.py -q && ./run parts/availability_report.py --offline --check && ./run tools/build_report.py analysis/14_parts_availability --check
 Hardware: none
 
 ## Goal
 One command, runnable any day, that checks the stock of every part on both boards against what
-the build needs and flags shortages, and a short report of the result. It holds when
+the build needs, and a report of the result in the Rev A layout the user agreed for the parts
+decks (`docs/references/par-14-revA/`, 2026-12-01). It holds when
 `./run parts/availability_report.py --refresh` followed by the report build gives a dated
-snapshot and a deck that lists every short or thin line first, with the action for each, and
-what changed since the previous snapshot. (Added 2026-11-24 at the user's request.)
+snapshot, and a deck and PDF that open with the lines needing a decision, each with its follow-up,
+and show what changed since the previous snapshot. (Added 2026-11-24 at the user's request;
+revised 2026-12-01 to the Rev A layout: the 2026-11-25 version passed review, the user rejected it
+for the layout.)
+
+## Background
+The first version (Log, 2026-11-25) built `parts/availability_report.py`, its dated snapshots,
+tests and a 7-slide deck. It stays; this revision changes its statuses, adds a check across the
+two boards, and rebuilds the report on par-13's template tools. In the Rev A mockup the user saw:
+- "short" split in two: the 1-RX mixer (3 bought for 3 boards) was "short" only of its spares;
+- a line can be fine for each board alone and short for both: the VCO (U10), 22 at JLC, needs
+  5 per board type, 10 for both, and both orders draw on the same JLC stock;
+- the slide look, helpers and wording of the par-13 deck (`analysis/13_parts_final/`,
+  `tools/deck_template.py`).
 
 ## Steps
-1. Preconditions: par-13 done (it creates `parts/final_parts.csv` and `parts/inventory.csv`).
-2. `parts/availability_report.py [--refresh] [--offline] [--boards N] [--spares N] [--check]`.
-   Reads `parts/final_parts.csv` (fitted rows only) and `parts/inventory.csv`; reuses
-   `parts/check_jlc.py` (the JLC database; `--refresh` downloads a fresh copy) and
-   `parts/check_digikey.py` (DigiKey; `--offline` uses the cache). Need per line = refs per board x
-   `board_quantity` of the target set (or `--boards`), plus spares (default: 2 for parts not in the
-   JLC Basic library). For each line, by route:
-   - `jlc-stock`: JLC stock against need; `jlc-library`: inventory first, then JLC stock;
-   - `jlc-sourcing` and `hand-solder`: DigiKey stock against need (the JLC sourcing service buys
-     from distributors);
-   and a status: `short` (cannot cover the need), `thin` (covers it with less than 3 times the
-   need left), `ok`, or `unknown` (no data). It always notes that the JLC database is a daily
-   snapshot that can lag the live site, so `short` and `thin` JLC lines are to be checked on the
-   JLC page (pre-order status is not in the database).
-   For every `short` or `thin` line it prints the fallback from `parts/final_parts.csv`.
-3. Output, never overwriting a previous run: `parts/out/availability/<YYYY-MM-DD>/` with
-   `lines.csv`, `summary.json` (counts by status and board, the JLC database date) and a
-   provenance note (command, database date, DigiKey cache or live). A second run the same day
-   gets a `-2` suffix. `--check` exits 1 on a malformed input row or a line with no data source.
-   Diff against the latest earlier snapshot: lines whose status or stock changed.
-4. `analysis/14_parts_availability/` (`writeup.md`, `deck.yaml`, `figures.py`) builds from the
-   latest snapshot: title with the snapshot date and database date; status counts per board;
-   short lines, then thin lines, each with need, stock, inventory, route and fallback; changes
-   since the last snapshot; the sourced and hand-solder lines with DigiKey stock. No more than
-   10 slides. Running it again after a new snapshot gives the new report.
-5. `tests/test_availability_report.py`: on fixture JLC, DigiKey and inventory data, the need
-   arithmetic, inventory taken first for `jlc-library`, each status boundary, the snapshot
-   naming (no overwrite, `-2` suffix), the diff, and the `--check` failures.
-6. `MANUAL.md`: the command, the snapshot path, how to rerun the report, and the lag note.
-   `parts/README.md`: `final_parts.csv`, `inventory.csv` and the snapshot folders.
-7. Run it once with `--refresh` for the first snapshot, build the report, and record
-   `friday result write par-14 --metric short=<n> --metric thin=<n> --file
-   parts/out/availability/<date>/summary.json`.
+1. Preconditions: par-13 done (template layouts in `tools/deck_template.py`, figures in
+   `analysis/13_parts_final/figures.py`, 2-RX U45 recorded as `jlc-library`). Read
+   `docs/references/par-14-revA/` (README and both scripts) and render the mockup once with its
+   README commands on the latest snapshot.
+2. `parts/availability_report.py`, statuses and the check across boards, with its tests in
+   `tests/test_availability_report.py` in the same step:
+   - Status per line, worst first: `cannot-build` (stock below refs per board x boards),
+     `no-spare` (covers the boards, not the spares), `low-margin` (covers the need with less than
+     3 x need left; was `thin`), `unknown` (no data), `ok`; `no part` as now. `summary.json` counts
+     the new statuses per board. Older snapshots are read with `short` and `thin` mapped for the
+     diff.
+   - `shared.csv` in each snapshot: every part (by MPN) on both boards whose route is
+     `jlc-stock` or `jlc-library`, with the need of each board, the combined need, the stock
+     (JLC stock plus the inventory not yet counted) and a combined status by the same rules.
+   - The diff (`changes.csv`) keeps every status change and every stock move of 20 % or more,
+     with a column saying whether the line is under 100 x need.
+   - Tests: each status boundary, the combined need and status, the mapping of old statuses,
+     the diff columns; the existing tests updated, none dropped.
+3. [heavy] `analysis/14_parts_availability/` rebuilt in the Rev A layout on
+   `reports/templates/CPSL@Duke_Template.pptx` (`template:` in `deck.yaml`), generated from the
+   latest snapshot by `deck_gen.py` and `writeup_gen.py`, as par-13 does:
+   - `actions.yaml`: one entry per line that needs a decision (board(s), refs), holding the
+     plain-language text the snapshot cannot give: title, why it matters, ways to close it, where
+     it closes, decision needed, and the fallback if `final_parts.csv` has none. The build fails
+     when a flagged line (any status but `ok`, or `low-margin` or worse in `shared.csv`) has no
+     entry, and warns on an entry whose line is no longer flagged. Seed it from the four items of
+     the mockup (U29 1-RX, U45 2-RX, R19 both, U10 both) as far as the new snapshot still flags
+     them.
+   - `figures.py`: the stock-margin chart, the how-it-is-bought bars and the need-against-stock
+     bars of the mockup; board maps by calling the par-13 figure code (`board_locator` and the
+     board geometry in `analysis/13_parts_final/`), not a copy of it.
+   - Deck, in the mockup's order: title; at a glance; how each line is checked; outline of the
+     lines needing a decision (Boards, How it is bought, Status, Action); stock margin of every
+     line; one section per flagged line or shared part (summary with board map,
+     need-against-stock chart or schematic, follow-up slide); closest calls (lowest 12 stock /
+     need among `ok` lines); both boards on the same JLC stock; parts bought outside JLC stock;
+     changes since the previous snapshot; how to rerun; appendix of every line per board.
+     New layouts go into `tools/deck_template.py` only if no par-13 layout fits; a deck without
+     `template:` is unchanged.
+   - `writeup.md` (the PDF): the same sections and figures in prose, plus appendices: every line
+     per board with need, stock, inventory, route, status and fallback; `shared.csv`; the full
+     changes list; the snapshot provenance.
+   - Tests (new `tests/test_availability_deck.py`, in Verify): every flagged line has an
+     outline row, a section and a follow-up slide; the committed `deck.yaml` is the generated one;
+     no second person in slide text; the template deck passes the overflow check.
+     Heavy because: three generators and a record file that must agree with each other and with a
+     snapshot that changes every run.
+4. `MANUAL.md` (the new statuses, `shared.csv`, `actions.yaml` and how to add an entry when the
+   build asks for one) and `parts/README.md`. Run `./run parts/availability_report.py --refresh`
+   for a new snapshot, rebuild the report, open the title, outline, one item section, one table
+   and one appendix page of the built PDF deck, and record `friday result write par-14
+   --metric cannot_build=<n> --metric no_spare=<n> --metric low_margin=<n> --metric shared_low=<n>
+   --file parts/out/availability/<date>/summary.json`.
 
 ## Acceptance
-- One command produces a dated snapshot without overwriting an earlier one, and the report
-  rebuilds from it.
-- Every fitted line on both boards appears with need, stock, inventory, route and status; short
-  and thin lines come first with their fallback.
-- The report shows what changed since the previous snapshot and states the JLC database date and
-  its lag.
-- The deck has no more than 10 slides.
+- One command produces a dated snapshot without overwriting an earlier one, and the deck and PDF
+  rebuild from it; a second snapshot gives a new report with its changes.
+- Statuses read cannot build / no spare / low margin / no stock data / in stock; the check across
+  both boards lists every JLC part on both boards with the combined need.
+- The deck follows the Rev A mockup on the CPSL@Duke template: at a glance, how a line is checked,
+  the outline of lines needing a decision, one section per flagged line with a summary, board map
+  and follow-up slide, then closest calls, shared stock, bought outside JLC stock, changes, rerun,
+  and the appendix of every line. No slide cap.
+- Every follow-up comes from `actions.yaml`; the build fails on a flagged line without one.
+- The report states the JLC database date and its lag, and the DigiKey source (live or cache).
+- Design-review wording: "bought", "hand-soldered", never "you".
 
 ## Review
-- Open `reports/14_parts_availability_ppt.pdf`: the short and thin lines, and whether the
-  actions make sense against what you see on the JLC and DigiKey pages.
-- Run `./run parts/availability_report.py --refresh` yourself once and rebuild the report.
+- Open `reports/14_parts_availability_ppt.pdf` next to the mockup
+  (`reports/temp/parts_availability_ppt_revA.pdf`): the same structure and look, and whether each
+  follow-up reads right against the JLC and DigiKey pages.
+- Open `reports/14_parts_availability.pdf`: the same sections and the appendices.
+- Open `analysis/14_parts_availability/actions.yaml`: the follow-up texts the report uses.
 
 ## Out of scope
 - Buying, quoting or uploading anything (the user).
-- Changing part choices: a short line goes back to the user with its fallback.
+- Changing part choices: a flagged line goes back to the user through its follow-up.
+- Restyling par-13's deck or the template.
 
 ## Rules
 - The agent never logs in, uploads, quotes or orders on DigiKey or JLCPCB.
 - Never read `.env` into output.
 - Snapshots are new folders, never edits of an earlier one.
 - Never commit `reports/*.pdf` or `*.pptx`.
+- The layout is the user's (Rev A, 2026-12-01): a change beyond the mockup's structure and look
+  goes back to the user.
+- Reuse par-13's template layouts and figure code; do not copy them into `analysis/14_*`.
+- Check rendered slides on a sample (title, outline, one item section, one table, one appendix
+  page), not every page; the overflow check covers the rest.
+- A cosmetic difference from the mockup (spacing, a wrapped line) is fixed in the same fix round
+  and is not on its own a reason to block.
 
 ## Allowed commands
 - `./run *`
