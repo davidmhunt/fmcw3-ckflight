@@ -269,7 +269,27 @@ def _plain(para) -> str:
 def text_lines(s: str, width_in: float, pt: float, pad: float = 0.02, em: float = T_CHAR_EM) -> int:
     """Wrapped line count of a string (newlines start a new line) in a box `width_in` wide."""
     cpl = max(int((max(width_in - 2 * pad, 0.1)) * 72 / (pt * em)), 1)
-    return sum(max(1, math.ceil(len(p) / cpl)) for p in s.split("\n"))
+    return sum(_wrapped(p, cpl) for p in s.split("\n"))
+
+
+def _wrapped(par: str, cpl: int) -> int:
+    """Lines of one paragraph wrapped greedily at word boundaries, `cpl` characters to a line (a word
+    longer than a line is broken). A renderer wraps at spaces, so this counts more lines than
+    len / cpl does when a long word is pushed to the next line."""
+    lines, cur = 1, 0
+    for w in par.split(" "):
+        n = len(w)
+        if cur == 0:
+            cur = n
+        elif cur + 1 + n <= cpl:
+            cur += 1 + n
+        else:
+            lines += 1
+            cur = n
+        while cur > cpl:  # a word wider than the box breaks across lines
+            lines += 1
+            cur -= cpl
+    return lines
 
 
 def text_height_in(s: str, width_in: float, pt: float, pad: float = 0.02, em: float = T_CHAR_EM) -> float:
@@ -370,6 +390,13 @@ class TemplateDeck:
     def new_slide(self, title: str):
         s = self.prs.slides.add_slide(self.prs.slide_layouts[1])  # Body slide Type 1
         s.shapes.title.text = title
+        # Name the layout's font on the run: where the renderer has no Arial it then substitutes a
+        # metric-compatible face (Liberation, Nimbus) as it does for every other text on the slide,
+        # and not the much wider DejaVu Sans that the placeholder's inherited font fell back to.
+        for r in s.shapes.title.text_frame.paragraphs[0].runs:
+            r.font.name = FONT
+            r.font.bold = True
+            r.font.size = Pt(T_TITLE_PT)
         lines = text_lines(title, T_TITLE_BOX.width, T_TITLE_PT, 0.1, T_TITLE_EM)
         if lines > 1:
             self.problem("title wraps to a second line; shorten it to fit on one line")

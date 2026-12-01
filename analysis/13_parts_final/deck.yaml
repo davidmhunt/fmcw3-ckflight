@@ -3,7 +3,7 @@ template: reports/templates/CPSL@Duke_Template.pptx
 slides:
 - layout: title
   title: Final parts for the FMCW3 radar boards (Rev A)
-  subtitle: '2-RX board (LTC2292 ADC) and 1-RX board (AD9237 ADC): parts changed for availability, and why. Records as of 2026-12-01. Awaiting review: par-14, rx1-05; marked where their content appears. Pending review: item 17.'
+  subtitle: '2-RX board (LTC2292 ADC) and 1-RX board (AD9237 ADC): parts changed for availability, and why. Records as of 2026-12-01. Not accepted yet: par-14 (blocked), rx1-05 (awaiting review), marked where used. Pending review: item 17.'
   subtitle_pt: 20
 - layout: table
   targets: true
@@ -239,6 +239,9 @@ slides:
     - what: 10 uF X5R 0805 capacitors on the 12 V rail lose about 80 % of their capacitance
       frm: '9'
       where: sim-01, sim-02
+    - what: No fallback named for 23 lines (items 4, 9, 10, 12, 15, 17)
+      frm: '9'
+      where: user, before the order
     - what: '2-RX op-amp: 3 bought for 3 boards, no spare'
       frm: '11'
       where: par-14 stock check
@@ -487,6 +490,8 @@ slides:
     - JLC 4775 (par-14 snapshot, 2026-11-25).
   - - Status
     - Decided 2026-11-23 (par-03). par-12 checks the Epson pads against the footprint and applies it.
+  - - Review
+    - 'Not accepted yet: par-14 (blocked).'
   figure: board_Y2.png
   caption: Y2 and R19 sit next to U6, the clock generator they feed. Same position on the 1-RX board.
   sources:
@@ -551,13 +556,15 @@ slides:
   - - Board impact
     - 'New footprint: 7.7 x 6.6 mm body. par-12 checks the fit at each position.'
   - - Analysis
-    - 'par-11 load check passes on every rail of both boards: worst-case peak 1.28 A against a 3.53 A saturation current (36 %).'
+    - 'par-11 passes on every rail of both boards: worst-case peak 1.28 A against 3.53 A saturation (36 %).'
   - - Residual risk
-    - In a short circuit the regulator limit (up to 5.1 A) can exceed the saturation current.
+    - In a short circuit the 5.1 A regulator limit can exceed the saturation current.
   - - Stock
     - JLC 16114 (par-14 snapshot, 2026-11-25).
   - - Status
     - Decided 2026-11-23 (par-03). par-12 and rx1-03 apply it.
+  - - Review
+    - 'Not accepted yet: par-14 (blocked).'
   figure: board_L5.png
   caption: L5 (1V0), L6 (3V8) and L7 (5V6) sit beside their regulators U17-U19. Same positions on the 1-RX board.
   sources:
@@ -703,6 +710,8 @@ slides:
     - '15 for both boards (2-RX: 3 per board; 1-RX: P1 and U15), plus spares. DigiKey 5353, $4.35 each.'
   - - Status
     - Decided 2026-11-24 (par-03). The 1-RX six must arrive with the 1-RX boards.
+  - - Review
+    - 'Not accepted yet: par-14 (blocked).'
   figure: board_SMA.png
   caption: P1 and P2 are the two receive inputs, U15 the TX output. On the 1-RX, P2 is not fitted.
   sources:
@@ -745,7 +754,7 @@ slides:
   - - Status
     - Decided 2026-11-24.
   - - Review
-    - 'Awaiting review: par-14. What it adds on these slides is not accepted yet.'
+    - 'Not accepted yet: par-14 (blocked).'
   figure: board_U29.png
   caption: Same position on the 1-RX board, where only one of its two channels is used.
   sources:
@@ -796,7 +805,7 @@ slides:
   bullets:
   - These parts had a generic value or a code that cannot be ordered. Each now has an exact part number.
   - Nothing on the board changes. par-04 writes the part numbers into both schematics.
-  - 'Awaiting review: par-14. What it adds on these slides is not accepted yet.'
+  - 'Not accepted yet: par-14 (blocked).'
   - 'No schematic slide. Nothing is rewired: each part keeps its symbol and nets, and only the part number field changes (par-04), so there is no schematic to show.'
   sources:
   - docs/par-03-choices.md
@@ -877,6 +886,22 @@ slides:
     - Whether to change the part on the 12 V rail.
   sources:
   - docs/board-changes.md (open design findings; DC bias curve in samsung-cl21a106kaynnne-sheet)
+- layout: followup
+  title: 9. Fallbacks not named for 23 lines
+  fields:
+  - - Issue
+    - The record names no fallback for 23 changed lines of parts/final_parts.csv. The list is built into report section 1.5 (build/no_fallback.csv).
+  - - What is known
+    - 'Item 4: R19 (10 nF 0402), both boards. Item 9: J2, U3, U10, U22-U24 and U25, both boards. Item 10: U6 (PL133-37TC-R), 1-RX. Item 12: U26 and U27 (HHM1907B1), 1-RX. Item 15: U8 (AD9237BCPZ-40), C217, C218, C220, C992-C995, R93, R990-R992, 1-RX. Item 17: R993 and R996, 1-RX. The L5-L7 lines now carry the alternatives on record (item 5).'
+  - - Ways to close it
+    - Name a fallback for each line, or accept that it has none. For the 1-RX it must be in JLC stock (no consignment).
+  - - Where it closes
+    - The user names a fallback in the fallback column of parts/final_parts.csv, or accepts none; no directive closes it.
+  - - Decision needed
+    - A fallback for each of these lines, or none.
+  sources:
+  - parts/final_parts.csv (the lines named above)
+  - docs/par-03-choices.md
 - layout: summary
   title: '10. Clock generator (U6): grade differs by board'
   rows:
@@ -929,7 +954,7 @@ slides:
   - - Status
     - Decided 2026-11-23 (par-03) and 2026-11-25 (rx1-02).
   - - Review
-    - 'Awaiting review: par-14. What it adds on these slides is not accepted yet.'
+    - 'Not accepted yet: par-14 (blocked).'
   figure: board_U45.png
   caption: Same position on the 1-RX board, where a dual SO-8 replaces the quad SSOP-16.
   sources:
@@ -1010,6 +1035,8 @@ slides:
     - '2-RX: 9 on the JLC sourcing order (DigiKey 6860, $1.09). 1-RX: JLC stock 7754, $0.10.'
   - - Status
     - Decided 2026-11-24 (par-03, rx1-02).
+  - - Review
+    - 'Not accepted yet: par-14 (blocked).'
   figure: board_U26.png
   caption: U26 feeds the LO, U27 and U28 the two RF inputs of the mixer.
   sources:
@@ -1128,7 +1155,7 @@ slides:
   - 'What changes: the AD9237 ADC (item 15), receive chain 2 left off (item 16), JLC-stocked substitutes (items 10-12) and the power-up order (item 17). Everything else is the same as the 2-RX.'
   - 'Record: 97 rows in parts/rx1_changes.csv. rx1-03 applies them to kicad-1rx/; rx1-04 builds the JLC order.'
   - 'Quantity: 3 boards. Decided 2026-11-22.'
-  - 'Awaiting review: par-14. What it adds on these slides is not accepted yet.'
+  - 'Not accepted yet: par-14 (blocked).'
   - 'No schematic slide. A board-level decision: the schematic changes are shown in items 10 to 12 and 15 to 17, each on its own sheet.'
   sources:
   - docs/goals/parts.md (amended 2026-11-22)
@@ -1303,7 +1330,7 @@ slides:
   - - Status
     - Rail order decided 2026-11-25 (rx1-seq A); rx1-05 awaits review.
   - - Review
-    - 'Awaiting review: rx1-05. What it adds on these slides is not accepted yet.'
+    - 'Not accepted yet: rx1-05 (awaiting review).'
   figure: board_seq.png
   caption: U39 makes 3V0. U24 and U23 start from it through R993 and R996, placed near U39.
   sources:
@@ -1525,6 +1552,8 @@ slides:
     - JLC 45326 (par-14 snapshot, 2026-11-25).
   - - Status
     - 'Decided 2026-11-24 (par-03); final after sim-01. Fallback: the original part.'
+  - - Review
+    - 'Not accepted yet: par-14 (blocked).'
   figure: board_FB4.png
   caption: FB4 sits between the 5 V rail and the PA (U14). Same position on the 1-RX board.
   sources:

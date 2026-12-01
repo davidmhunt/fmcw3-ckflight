@@ -103,7 +103,23 @@ def test_awaiting_review_is_marked_where_it_appears():
         for r in it.get("awaiting_review") or []:
             assert r in sub
             first = next(s for s in SLIDES[5:] if item_of(s["title"]) == it["id"])
-            assert f"Awaiting review: {r}" in json.dumps(first), (it["id"], r)
+            assert f"Not accepted yet: " in json.dumps(first) and r in json.dumps(first), (it["id"], r)
+
+
+def test_items_citing_a_directive_not_accepted_are_marked_with_its_status():
+    """An item that prints the par-14 stock snapshot is marked, and each mark gives the Status line."""
+    for it in DEC["items"]:
+        text = yaml.safe_dump({k: v for k, v in it.items() if k != "awaiting_review"})
+        if "par-14 snapshot" in text or "availability/2026-11-25" in text:
+            assert "par-14" in (it.get("awaiting_review") or []), it["id"]
+    for it in DEC["items"]:
+        for r in it.get("awaiting_review") or []:
+            assert r in DEC["review_status"], r
+            first = next(s for s in SLIDES[5:] if item_of(s["title"]) == it["id"])
+            assert f"{r} ({DEC['review_status'][r].split(':')[0]})" in json.dumps(first)
+    for r, status in DEC["review_status"].items():
+        directive = (ROOT / f"docs/directives/{r}.md").read_text().splitlines()[1]
+        assert directive == f"Status: {status}", (r, directive)
 
 
 def test_no_second_person_in_slide_text():

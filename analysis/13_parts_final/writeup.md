@@ -14,11 +14,14 @@ parts bought ahead into the JLC parts library). `parts/final_parts.py --check` v
 both schematics, the datasheet manifest and the JLC database. Records as of {{fact:as_of}}. Nothing
 under `kicad/` or `kicad-1rx/` was changed; the changes are applied by par-04, par-12 and rx1-03.
 
-**Review status.** Rows pending review: **{{fact:pending_n}}**. par-03 (accepted 2026-11-24, choices in
-`docs/par-03-choices.md`), par-09 (2026-11-24) and rx1-02 (2026-11-25) are accepted, so every choice
-below is `decided` or `applied`. A directive still awaiting review is named in the section of each item
-that uses its content, and its open choices are follow-ups. If a later directive reopens a row, it
-becomes `pending review` and the title slide of the deck must say so (the build stops until it does).
+**Review status.** Rows of `parts/final_parts.csv` pending review: **{{fact:pending_n}}**. Items pending
+review: **{{fact:pending_items_n}}** ({{fact:pending_items}}). par-03 (accepted 2026-11-24, choices in
+`docs/par-03-choices.md`), par-09 (2026-11-24) and rx1-02 (2026-11-25) are accepted, so every row is
+`decided` or `applied`; an item is pending review only where it adds a choice no directive has settled.
+Directives not accepted yet whose content appears here: {{fact:not_accepted}}. Each is named in the
+section of every item that uses its content (stock numbers from the par-14 snapshot, simulation results
+from rx1-05), and its open choices are follow-ups. If a later directive reopens a row, it becomes
+`pending review` and the title slide of the deck must say so (the build stops until it does).
 
 The record holds {{fact:rows}} rows: {{fact:rows_2rx}} for the 2-RX (`kicad/`) and {{fact:rows_1rx}}
 for the 1-RX (`kicad-1rx/`). The 2-RX has {{fact:refs_2rx}} placed refs, {{fact:fitted_2rx}} fitted
@@ -66,7 +69,8 @@ all with where each closes and the decision needed. None was decided or closed b
 ## 1.5 Substitutions with no fallback on record
 
 The records name no fallback for these {{fact:no_fallback_n}} lines. Anything missing goes back to the
-user; the agent did not pick one. For the 1-RX a fallback must be in JLC stock (no consignment).
+user; the agent did not pick one. One follow-up (in item 9, listed in appendix F) names them all, with the
+item of each (4, 9, 10, 12, 15 and 17). For the 1-RX a fallback must be in JLC stock (no consignment).
 
 {{fact:t_no_fallback}}
 

@@ -29,6 +29,10 @@
 
 version: 1
 as_of: 2026-12-01
+# Status of each directive named in awaiting_review, as written in its Status line (read 2026-12-01).
+review_status:
+  par-14: "blocked: revised to the Rev A layout"
+  rx1-05: "awaiting review"
 records:
   - parts/final_parts.csv
   - parts/inventory.csv
@@ -292,6 +296,7 @@ items:
     route: JLC stock
     refs: {2rx: [Y2, R19], 1rx: [Y2, R19]}
     status: decided
+    awaiting_review: [par-14]
     decided: ["2026-11-23 par-03 (choice y2 B)"]
     summary:
       rows:
@@ -371,14 +376,15 @@ items:
     route: JLC stock
     refs: {2rx: [L5, L6, L7], 1rx: [L5, L6, L7]}
     status: decided
+    awaiting_review: [par-14]
     decided: ["2026-11-23 par-03 (inductor); par-11 load check passed (aps0650_ok = 1)"]
     summary:
       rows:
         - [Change, "SRR6040A-330M  →  Coilank APS0650M330A (33 uH, LCSC C47327223), on all three bucks"]
         - [Why, "JLC had 3 of the 9 needed, and its rating (about 1.0 A) is below the peak current the rails draw."]
         - [Board impact, "New footprint: 7.7 x 6.6 mm body. par-12 checks the fit at each position."]
-        - [Analysis, "par-11 load check passes on every rail of both boards: worst-case peak 1.28 A against a 3.53 A saturation current (36 %)."]
-        - [Residual risk, "In a short circuit the regulator limit (up to 5.1 A) can exceed the saturation current."]
+        - [Analysis, "par-11 passes on every rail of both boards: worst-case peak 1.28 A against 3.53 A saturation (36 %)."]
+        - [Residual risk, "In a short circuit the 5.1 A regulator limit can exceed the saturation current."]
         - [Stock, "JLC 16114 (par-14 snapshot, 2026-11-25)."]
         - [Status, "Decided 2026-11-23 (par-03). par-12 and rx1-03 apply it."]
       board_map:
@@ -537,6 +543,7 @@ items:
     route: "DigiKey, hand-solder"
     refs: {2rx: [P1, P2, U15], 1rx: [P1, U15]}
     status: decided
+    awaiting_review: [par-14]
     decided: ["2026-11-24 par-03 (choice sma A)"]
     summary:
       rows:
@@ -739,6 +746,18 @@ items:
         decision: "Whether to change the part on the 12 V rail."
         sources:
           - "docs/board-changes.md (open design findings; DC bias curve in samsung-cl21a106kaynnne-sheet)"
+      - id: fu-9-fallback
+        slide_title: "Fallbacks not named for 23 lines"
+        outline: "No fallback named for 23 lines (items 4, 9, 10, 12, 15, 17)"
+        closes_short: "user, before the order"
+        issue: "The record names no fallback for 23 changed lines of parts/final_parts.csv. The list is built into report section 1.5 (build/no_fallback.csv)."
+        known: "Item 4: R19 (10 nF 0402), both boards. Item 9: J2, U3, U10, U22-U24 and U25, both boards. Item 10: U6 (PL133-37TC-R), 1-RX. Item 12: U26 and U27 (HHM1907B1), 1-RX. Item 15: U8 (AD9237BCPZ-40), C217, C218, C220, C992-C995, R93, R990-R992, 1-RX. Item 17: R993 and R996, 1-RX. The L5-L7 lines now carry the alternatives on record (item 5)."
+        ways: "Name a fallback for each line, or accept that it has none. For the 1-RX it must be in JLC stock (no consignment)."
+        closes: "The user names a fallback in the fallback column of parts/final_parts.csv, or accepts none; no directive closes it."
+        decision: "A fallback for each of these lines, or none."
+        sources:
+          - "parts/final_parts.csv (the lines named above)"
+          - "docs/par-03-choices.md"
     sources:
       - "docs/par-03-choices.md"
       - "parts/final_parts.csv"
@@ -895,6 +914,7 @@ items:
     route: {2rx: JLC global sourcing, 1rx: JLC stock}
     refs: {2rx: [U26, U27, U28], 1rx: [U26, U27]}
     status: decided
+    awaiting_review: [par-14]
     decided: ["2026-11-24 par-03 (choice balun, per board)", "rx1-02 (rx1-balun A)"]
     summary:
       rows:
@@ -1162,7 +1182,12 @@ items:
         data:
           csv: analysis/11_board_1rx/build/pin_map.csv
           columns: [U8 net (LTC2292 pins), AD9237 pin, Strap or action, Source]
-          replace: {"adi-ad9237-datasheet ": "AD9237 "}
+          # The MODE row of analysis/11 still shows the strap kept at 4.7k / 10k; the user chose 5.1k / 12k
+          # (rx1-mode C, 2026-11-25, docs/board-changes.md): the row is rewritten here, analysis/11 is not touched.
+          replace:
+            "adi-ad9237-datasheet ": "AD9237 "
+            "MODE (60), R91 4.7k / R92 10k": "MODE (60), R91 5.1k / R92 12k"
+            "kept: 1.95 V with the 70 kohm pull-down = 0.65 AVDD against the 2/3 AVDD row (twos complement, DCS on); R92 = 11k gives 0.669": "rx1-mode C: 0.668 AVDD with the 70 kohm pull-down against the 2/3 AVDD row (twos complement, DCS on); 4.7k / 10k gave 0.651"
         note: "RX1 (P1) ends on AINA. SENSE to ground keeps the 2 V p-p span; MODE sets twos complement with the duty-cycle stabiliser on (R91 and R92 now 5.1k and 12k)."
         sources:
           - "analysis/11_board_1rx (pin map)"
@@ -1457,6 +1482,7 @@ items:
     route: JLC stock
     refs: {2rx: [FB4], 1rx: [FB4]}
     status: decided
+    awaiting_review: [par-14]
     decided: ["2026-11-24 par-03 (choice fb4 B; final after sim-01)"]
     summary:
       rows:

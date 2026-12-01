@@ -154,7 +154,7 @@ def board_figures(name: str, variants: dict, caption: str, pct: int = 90) -> str
     return image(name, caption, pct)
 
 
-def item_md(it: dict, variants: dict, rows: list[dict]) -> str:
+def item_md(it: dict, variants: dict, rows: list[dict], rstatus: dict | None = None) -> str:
     n = it["id"]
     out = [f"## {n}. {esc(it['title'])}\n"]
     out.append(f"**Why.** {esc(it['reason'])}.\n")
@@ -164,8 +164,10 @@ def item_md(it: dict, variants: dict, rows: list[dict]) -> str:
     out.append(f"**Boards:** {esc(it['boards'])}. **Board change:** {esc(chip(it['board_change']))}. "
                f"**How it is bought:** {esc(chip(it['route']))}. **Status:** {esc(status)}.\n")
     if it.get("awaiting_review"):
-        out.append(f"**Awaiting review:** {esc(', '.join(it['awaiting_review']))}. What it adds in this "
-                   "section is not accepted yet.\n")
+        rs = rstatus or {}
+        names = ", ".join(f"{n} ({rs[n]})" if n in rs else n for n in it["awaiting_review"])
+        out.append(f"**Not accepted yet:** {esc(names)}. What it adds in this section (its stock numbers "
+                   "and results) is not accepted yet.\n")
     sm = it["summary"]
     out.append("### Summary and where it is on the board\n")
     if "rows" in sm:
@@ -264,7 +266,11 @@ def facts_for(dec: dict, manifest: dict) -> dict:
         "t_outline": tb.md_table(["No", "Decision", "Boards", "Board change", "How it is bought", "Why"],
                                  [[it["id"], it["title"], it["boards"], chip(it["board_change"]),
                                    chip(it["route"]), it["reason"]] for it in items]),
-        "items_md": "\n".join(item_md(it, variants, rows) for it in items),
+        "items_md": "\n".join(item_md(it, variants, rows, dec.get("review_status")) for it in items),
+        "pending_items": ", ".join(f"item {it['id']} ({it['title'].split(' (')[0].split(':')[0]})"
+                                   for it in items if it.get("status") == "pending review") or "none",
+        "pending_items_n": sum(it.get("status") == "pending review" for it in items),
+        "not_accepted": ", ".join(f"{n} ({s})" for n, s in (dec.get("review_status") or {}).items()),
         "t_final_2rx": final_table(rows, "2rx"), "t_final_1rx": final_table(rows, "1rx"),
         "t_decisions": dtab, "t_followups": ftab,
     }

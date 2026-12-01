@@ -125,13 +125,20 @@ def fig(name: str) -> str:
     return name if "/" in name else f"{name}.png"
 
 
-def item_slides(it: dict, variants: dict) -> list[dict]:
+def review_text(names: list[str], status: dict) -> str:
+    """'par-14 (blocked), rx1-05 (awaiting review)': each directive with the first words of its Status line
+    (the whole line, with its reason, is in decisions.yaml and in the report)."""
+    return ", ".join(f"{n} ({status[n].split(':')[0]})" if n in status else n for n in names)
+
+
+def item_slides(it: dict, variants: dict, status: dict | None = None) -> list[dict]:
+    status = status or {}
     n = it["id"]
     stitle = it.get("slide_title") or it["title"]
     out: list[dict] = []
     sm = it["summary"]
     review = it.get("awaiting_review") or []
-    mark = (f"Awaiting review: {', '.join(review)}. What it adds on these slides is not accepted yet.") if review else ""
+    mark = f"Not accepted yet: {review_text(review, status)}." if review else ""
     no_sch = it.get("no_schematic")
     if "rows" in sm:
         bm = sm["board_map"]
@@ -207,7 +214,8 @@ def title_slide(dec: dict) -> dict:
     sub = ("2-RX board (LTC2292 ADC) and 1-RX board (AD9237 ADC): parts changed for availability, and why. "
            f"Records as of {dec['as_of']}.")
     if review:
-        sub += f" Awaiting review: {', '.join(review)}; marked where their content appears."
+        sub += (f" Not accepted yet: {review_text(review, dec.get('review_status') or {})}, "
+                "marked where used.")
     if pending:
         sub += f" Pending review: item {', '.join(pending)}."
     return {"layout": "title", "title": "Final parts for the FMCW3 radar boards (Rev A)", "subtitle": sub,
@@ -219,7 +227,7 @@ def slides(dec: dict, ts: dict, manifest: dict) -> list[dict]:
     items = dec["items"]
     out = [title_slide(dec), targets_slide(ts)] + outline_slides(items)
     for it in items:
-        out += item_slides(it, variants)
+        out += item_slides(it, variants, dec.get("review_status"))
     return out
 
 
