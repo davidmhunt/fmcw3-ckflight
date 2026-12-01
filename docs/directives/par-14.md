@@ -1,5 +1,5 @@
 # par-14: Repeatable parts-availability check and report, both boards, in the Rev A layout
-Status: awaiting review
+Status: done
 Goal: parts
 Node: any
 Deliverable: slides
@@ -185,3 +185,5 @@ Notes:
 - The mockup still applies a 2-RX U45 override that final_parts.csv now makes unnecessary; its item texts are literal to the 2026-12-01 snapshot, to be moved into actions.yaml.
 Verify: Verify passed: ./run uv run pytest tests/test_availability_report.py tests/test_availability_deck.py tests/test_manual.py -q (71 passed) && ./run parts/availability_report.py --offline --check && ./run tools/build_report.py analysis/14_parts_availability --check
 Independent review: Review: one gap, no change. friday commits lists 9457bba (CLAUDE.md, PLAN.md, STATUS.md, parts/inventory.csv, parts/watch.csv, docs/par-03-choices.md) as untracked. These are the user's own edits, committed on the user's instruction in chat on 2026-12-01 ('those are ones that I made intentionally and I'd like you to go ahead and commit them'); the inventory row (3 LT6232CGN bought 2026-11-30) is the user's record. 203be6f and fbc0e3f are plan commits that set up par-13 and par-14.
+
+Accepted by user: 2026-12-01
