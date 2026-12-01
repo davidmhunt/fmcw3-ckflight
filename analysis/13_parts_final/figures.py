@@ -16,6 +16,7 @@ Inputs
 Outputs in build/
     <name>.png             every figure decisions.yaml names; <name>_1rx.png where the 1-RX board or
                            schematic differs from the 2-RX for the refs of a map or crop
+    (writeup_gen.py adds the report text to facts.json: items_md, the outline and the appendix tables)
     tables/<key>_<n>.csv   the table slides of decisions.yaml (inline rows or rows from other analyses)
     figures.json           the manifest: figure -> file, kind, board, sources; 1-RX variants; tables;
                            figures reused from other analyses
@@ -885,6 +886,9 @@ def main():
     import deck_gen  # the slide list (deck.yaml) from the register, the target set and these figures
     n_slides = deck_gen.write(dec, ts, manifest)
     print(f"par-13 deck.yaml: {n_slides} slides from decisions.yaml")
+    import writeup_gen  # the report text (facts.json keys of writeup.md) from the same register and figures
+    n_lines = writeup_gen.write(dec, manifest)
+    print(f"par-13 report text: {n_lines} lines for items 1-{len(dec['items'])}")
     print(f"par-13 figures: {len(manifest['figures'])} drawn, {len(manifest['variants_1rx'])} 1-RX variants, "
           f"{len(manifest['external'])} reused, {len(manifest['tables'])} tables")
 
