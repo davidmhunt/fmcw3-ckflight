@@ -561,7 +561,8 @@ class TemplateDeck:
             for extra in shape.text_frame.paragraphs[1:]:
                 extra._p.getparent().remove(extra._p)
 
-        set_text(boxes[0], str(slide.get("title", "")))
+        # Name the size: the template's run inherits it, and LibreOffice renders that wider than the mockup did.
+        set_text(boxes[0], str(slide.get("title", "")), size=T_TITLE_SLIDE_TITLE_PT)
         t = str(slide.get("title", ""))
         b = T_TITLE_SLIDE_TITLE
         if text_height_in(t, b.width, T_TITLE_SLIDE_TITLE_PT, 0.1, T_TITLE_EM) + 0.2 > b.height + T_SLACK_IN:
