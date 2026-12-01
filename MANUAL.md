@@ -87,6 +87,17 @@ Convention: [`analysis/README.md`](analysis/README.md).
   analysis to `reports/archive/` instead of `reports/`. The sources stay in place. Archived:
   `00_baseline`, `01_parts`, `02_pa`, `03_sourcing`, `11_board_1rx`, `12_rail_loads`.
   [`reports/README.md`](reports/README.md) lists the current reports first, then the archive.
+- `template: <path>` as a top-level key in `deck.yaml` (a pptx such as
+  `reports/templates/CPSL@Duke_Template.pptx`) draws the deck on that file's title slide and its
+  "Body slide Type 1" layout (`tools/deck_template.py`), drops the template's sample slides and the
+  theme's shape shadows, and adds the layouts `outline`, `summary`, `figure`, `figure_pair`,
+  `figure_bullets`, `table` (split across slides when long, cell colours by rule) and `followup`.
+  The keys of each are in [`analysis/README.md`](analysis/README.md). `--check` draws the deck in
+  memory and fails on a title that wraps to a second line, a missing figure or table, an unknown
+  chip or colour, and text the estimate says does not fit its box. A deck without the key builds as
+  before. The deck PDF needs the Arial metric fonts (Liberation Sans): with `./run` in a container
+  that lacks them LibreOffice substitutes a wider font and the titles wrap, so export a template
+  deck's `.pptx` with the host LibreOffice when the container shows wrapped titles.
 - Built files are gitignored and never committed (`reports/archive/` too): rebuild them locally.
 - Target sets live in `analysis/targets/*.yaml` and load through `tools/targets.py`:
   - a `design` group (required, printed first): frequency range, chirp bandwidth, sample

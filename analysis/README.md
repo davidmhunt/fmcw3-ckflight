@@ -45,6 +45,30 @@ A list of slides under `slides:`. Each slide has:
 - `figure` or `table`: file name in `build/` (figure and table layouts).
 - `note`: speaker note.
 
+An optional top-level `template: <path>` (a pptx, relative to the analysis folder or the repo
+root) draws the deck on that file's title slide and "Body slide Type 1" layout, drops the
+template's sample slides and the theme's shape shadows, and adds these layouts (slide keys in
+brackets; a figure is a file in `build/` or a path from the repo root; `sources` is a string or a
+list, printed as the Sources line):
+
+- `title`: `title`, `subtitle`; the first slide only.
+- `outline`: `rows` (`{section: text}` or `{n, title, why, boards, change, bought}`; a chip value
+  is one label, or a list for one chip per board), optional `followups` (`heading`, `note`,
+  `rows` of `{what, frm, where}`).
+- `summary`: `rows` (`[label, text]`), `figure`, `caption`.
+- `figure`: `figure`, `bullets` or `caption`, optional `width`.
+- `figure_pair`: `figures` (two), `bullets` or `caption`.
+- `figure_bullets`: `figure`, `bullets`, optional `fig_w`.
+- `table`: `head`, `rows` (or `table: file.csv` in `build/`, first row the head), `widths`, `size`,
+  `max_h`, `note`; split across slides when long ("(1 of 2)"). Cell colours by rule: `fill:
+  {col: {leading word: good|warn|bad|neutral}}` and `fill_sign: [cols]` (over 0 red, else green).
+- `followup`: `fields` (`[label, text]`), optional `figure`, `fig_w`; carries the "Open follow-up" tag.
+- `bullet`, `decisions`: `bullets`.
+
+`targets: true` on a slide stands in for the standard design-targets slide. The check draws the
+deck in memory and fails on a title that wraps to a second line and on text the estimate says does
+not fit its box. Without `template:` the layouts above are not available and nothing changes.
+
 Every referenced file must exist after `figures.py` runs; the `--check` flag of the build tool
 fails on a missing figure, an unresolved reference, or text that overflows its text box.
 

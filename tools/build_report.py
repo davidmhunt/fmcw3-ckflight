@@ -4,6 +4,10 @@
 usage: build_report.py <analysis dir> [--targets NAME] [--check] [--out DIR]
 
 An analysis whose deck.yaml has `archive: true` is written to <out>/archive/ (reports/archive/).
+A deck.yaml with `template: <path>` (a pptx) is drawn on that file's title slide and its
+"Body slide Type 1" layout, with the layouts of tools/deck_template.py (outline, summary,
+figure, figure_pair, figure_bullets, table, followup); without the key the deck is as before.
+A slide with `targets: true` stands in for the standard design-targets slide.
 
 Runs <dir>/figures.py (cwd = the analysis dir, env FMCW_TARGETS = target set name), then
 --check: validates deck.yaml and writeup.md references and text fit, builds nothing;
@@ -67,8 +71,25 @@ def output_dir(adir: Path, out: Path) -> Path:
     return out / "archive" if is_archived(adir) else out
 
 
-def check_deck(slides: list[dict], build: Path) -> list[str]:
-    """Problems with a slide list: bad layout, missing figure/table, text overflow."""
+def load_template(adir: Path) -> Path | None:
+    """The pptx named by `template:` in deck.yaml (relative to the analysis folder, then to the
+    repo root), or None for a deck drawn on the default template."""
+    p = adir / "deck.yaml"
+    data = yaml.safe_load(p.read_text()) if p.is_file() else None
+    ref = data.get("template") if isinstance(data, dict) else None
+    if not ref:
+        return None
+    for cand in (adir / str(ref), REPO / str(ref)):
+        if cand.is_file():
+            return cand.resolve()
+    raise SystemExit(f"error: template {ref} (deck.yaml) not found")
+
+
+def check_deck(slides: list[dict], build: Path, template: Path | None = None) -> list[str]:
+    """Problems with a slide list: bad layout, missing figure/table, text overflow. With a
+    template the deck is drawn in memory on it and the problems of that drawing are returned."""
+    if template is not None:
+        return dt.template_problems(template, slides, build)
     errs: list[str] = []
     for i, s in enumerate(slides, 1):
         where = f"slide {i} ({s.get('title', '?')!r})"
@@ -163,7 +184,10 @@ def build_pdf(adir: Path, out: Path, ts: dict) -> None:
         cwd=adir, check=True)
 
 
-def build_pptx(slides: list[dict], build: Path, out: Path) -> None:
+def build_pptx(slides: list[dict], build: Path, out: Path, template: Path | None = None) -> None:
+    if template is not None:
+        dt.draw_template_deck(template, slides, build).prs.save(str(out))
+        return
     prs = dt.new_presentation()
     for s in slides:
         dt.add_slide(prs, s, build)
@@ -182,7 +206,7 @@ def with_targets_slide(slides: list[dict], build: Path, ts: dict) -> list[dict]:
     for name, groups in ((TARGETS_CSV, ("design", "derived")), (PERF_CSV, ("performance",))):
         with open(build / name, "w", newline="") as f:
             csv.writer(f).writerows(tg.rows(ts, groups))
-    if any(s.get("table") == TARGETS_CSV for s in slides):
+    if any(s.get("table") == TARGETS_CSV or s.get("targets") for s in slides):
         return slides
     new = [{"layout": "table", "title": f"Design targets: {ts['name']}", "table": TARGETS_CSV,
             "note": f"{tg.describe(ts)}. Range resolution is derived from the bandwidth, not set."}]
@@ -234,7 +258,8 @@ def main(argv: list[str] | None = None) -> int:
     run_figures(adir, a.targets)
     build = adir / "build"
     slides = with_targets_slide(load_deck(adir), build, ts)
-    errs = check_deck(slides, build) + check_report(adir, ts)
+    template = load_template(adir)
+    errs = check_deck(slides, build, template) + check_report(adir, ts)
     if a.check and not soffice_bin():
         errs.append("soffice not found: the deck PDF export needs LibreOffice Impress (run through ./run)")
     if errs:
@@ -248,7 +273,7 @@ def main(argv: list[str] | None = None) -> int:
     out = output_dir(adir, Path(a.out))
     out.mkdir(parents=True, exist_ok=True)
     build_pdf(adir, out / f"{adir.name}.pdf", ts)
-    build_pptx(slides, build, out / f"{adir.name}.pptx")
+    build_pptx(slides, build, out / f"{adir.name}.pptx", template)
     build_deck_pdf(out / f"{adir.name}.pptx", out / f"{adir.name}_ppt.pdf")
     print(f"built {out / (adir.name + '.pdf')}, {out / (adir.name + '.pptx')} "
           f"and {out / (adir.name + '_ppt.pdf')}")
