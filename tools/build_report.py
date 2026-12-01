@@ -6,7 +6,8 @@ usage: build_report.py <analysis dir> [--targets NAME] [--check] [--out DIR]
 An analysis whose deck.yaml has `archive: true` is written to <out>/archive/ (reports/archive/).
 A deck.yaml with `template: <path>` (a pptx) is drawn on that file's title slide and its
 "Body slide Type 1" layout, with the layouts of tools/deck_template.py (outline, summary,
-figure, figure_pair, figure_bullets, table, followup); without the key the deck is as before.
+figure, figure_pair, figure_bullets, table, followup; glance, method, outline_status and steps for
+the parts-availability deck); without the key the deck is as before.
 A slide with `targets: true` stands in for the standard design-targets slide.
 
 Runs <dir>/figures.py (cwd = the analysis dir, env FMCW_TARGETS = target set name), then

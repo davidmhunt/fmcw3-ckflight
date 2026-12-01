@@ -6,7 +6,8 @@ the single source of truth for both rendering and the overflow estimate.
 
 A deck whose deck.yaml has `template: <path>` is drawn on that pptx instead (see
 `TemplateDeck` below), with the extra layouts outline, summary, figure_pair, figure_bullets
-and followup.
+and followup, and for the parts-availability deck (par-14) glance, method, outline_status and
+steps.
 """
 from __future__ import annotations
 
@@ -210,7 +211,7 @@ def add_slide(prs, slide: dict, build_dir: Path) -> None:
 # that the estimate says does not fit its box.
 # ---------------------------------------------------------------------------------------------
 TEMPLATE_LAYOUTS = ("title", "bullet", "decisions", "outline", "summary", "figure", "figure_pair",
-                    "figure_bullets", "table", "followup")
+                    "figure_bullets", "table", "followup", "glance", "method", "outline_status", "steps")
 
 FONT = "Arial"
 T_NAVY = RGBColor(0x01, 0x21, 0x69)
@@ -237,13 +238,33 @@ CHIPS: dict[str, tuple[RGBColor, RGBColor]] = {  # label: (fill, text)
     "JLC stock": _GREENCHIP, "JLC stock (pre-bought)": _GREENCHIP,
     "JLC stock (pre-order)": _ORANGECHIP, "JLC global sourcing": _ORANGECHIP,
     "DigiKey, hand-solder": (RGBColor(0xEE, 0xDD, 0xF3), T_INK),
+    # stock status of the parts-availability deck (par-14), worst first; "Cannot build 3" is drawn
+    # as the "Cannot build" chip (a trailing board count is dropped for the lookup)
+    "Cannot build": (RGBColor(0xC6, 0x28, 0x28), T_WHITE),
+    "No spare": (RGBColor(0xEF, 0x6C, 0x00), T_WHITE),
+    "Low margin": (RGBColor(0xF9, 0xA8, 0x25), T_INK),
+    "No stock data": (RGBColor(0x7E, 0x57, 0xC2), T_WHITE),
+    "In stock": (RGBColor(0x2E, 0x7D, 0x32), T_WHITE),
 }
 
 # Table cell colours, named in deck.yaml (`fill`, `fill_sign`).
 CELL_COLOURS = {
     "good": RGBColor(0xD8, 0xEE, 0xD8), "warn": RGBColor(0xFF, 0xF0, 0xC7),
     "bad": RGBColor(0xF6, 0xD0, 0xD0), "neutral": RGBColor(0xEE, 0xEE, 0xEE),
+    "orange": RGBColor(0xFC, 0xE1, 0xC8), "lavender": RGBColor(0xE6, 0xDD, 0xF5),
+    "lilac": RGBColor(0xEE, 0xDD, 0xF3),
 }
+
+
+def chip_key(label: str) -> str:
+    """The CHIPS entry a chip label is drawn with: "1-RX: JLC stock" is the JLC stock chip and
+    "Cannot build 3" the Cannot build chip."""
+    key = label.split(": ", 1)[-1]
+    if key not in CHIPS:
+        head, _, tail = key.rpartition(" ")
+        if head in CHIPS and tail.isdigit():
+            return head
+    return key
 
 # Text estimate on the template: Arial measured on the Rev A render (a 53-character 28 pt bold
 # title takes 9.9 in; 89 characters at 11 pt take 6.5 in).
@@ -446,7 +467,7 @@ class TemplateDeck:
         return s
 
     def chip(self, slide, x, y, w, label, h=0.27, size=10.5):
-        key = label.split(": ", 1)[-1]  # "1-RX: JLC stock" is drawn as the JLC stock chip
+        key = chip_key(label)  # "1-RX: JLC stock" is drawn as the JLC stock chip
         if key not in CHIPS:
             self.problem(f"unknown chip {label!r}")
             return
@@ -836,6 +857,146 @@ class TemplateDeck:
             self.problem(f"fields run past the slide ({y - 0.12:.2f} in, limit {T_BODY_BOTTOM:.2f} in)")
         if has_fig:
             self.picture(s, slide["figure"], 13.0 - fig_w, 1.3, w=fig_w, max_h=5.6, right=13.0)
+        self.sources(s, slide.get("sources"))
+        return s
+
+    # ------------------------------------------------------------------ parts-availability layouts
+    def _labelled_rows(self, s, rows, x, y, lab_w, val_w, size=12.5):
+        """Labelled rows with a rule under each (as on the summary slide); returns the next y."""
+        for lab, val in rows:
+            paras = [str(p) for p in (val if isinstance(val, list) else [val])]
+            lines = sum(text_lines(p, val_w, size) for p in paras)
+            self.text(s, x, y, lab_w, 0.3, str(lab), 11, True, T_NAVY, one_line=True)
+            self.text(s, x + lab_w, y - 0.02, val_w, lines * 0.21 + 0.06, paras, size)
+            y += 0.22 * lines + 0.28
+            self.rect(s, x, y - 0.12, lab_w + val_w, 0.01, T_RULE)
+        return y
+
+    # ---- glance: facts and a figure on the left, a count tile per status and board on the right
+    def _glance(self, slide):
+        s = self.new_slide(str(slide.get("title", "")))
+        y = self._labelled_rows(s, slide.get("facts", []), 0.4, 1.3, 1.6, 3.6)
+        if slide.get("figure"):
+            self.picture(s, slide["figure"], 0.3, y + 0.02, w=5.4, max_h=max(1.0, T_BODY_BOTTOM - y - 0.1))
+        boards = slide.get("boards") or []
+        tile_h = float(slide.get("tile_h", 0.88))
+        for bi, b in enumerate(boards[:2]):
+            x = 6.1 + bi * 3.55
+            self.text(s, x, 1.25, 3.3, 0.35, str(b.get("name", "")), 15, True, T_NAVY, PP_ALIGN.CENTER, one_line=True)
+            yy = 1.7
+            for label, n in b.get("counts", []):
+                label, n = str(label), int(n)
+                key = chip_key(label)
+                if key not in CHIPS:
+                    self.problem(f"unknown status tile {label!r}")
+                    continue
+                fill, fg = CHIPS[key] if n else (RGBColor(0xEE, 0xEE, 0xEE), T_GREY)
+                box = self.rect(s, x, yy, 3.3, tile_h, fill, MSO_SHAPE.ROUNDED_RECTANGLE)
+                box.adjustments[0] = 0.15
+                self.text(s, x + 0.15, yy, 1.0, tile_h, str(n), 28, True, fg, anchor=MSO_ANCHOR.MIDDLE, one_line=True)
+                self.text(s, x + 1.1, yy, 2.1, tile_h, label, 13, True, fg, anchor=MSO_ANCHOR.MIDDLE, one_line=True)
+                yy += tile_h + 0.1
+            if yy > T_BODY_BOTTOM + T_SLACK_IN:
+                self.problem(f"status tiles run past the slide ({yy:.2f} in)")
+        if slide.get("caption"):
+            self.caption(s, 6.1, 1.7 + 5 * (tile_h + 0.1) - 0.05, 6.9, str(slide["caption"]))
+        self.sources(s, slide.get("sources"))
+        return s
+
+    # ---- method: three boxes joined by arrows, then a status rule table with chips
+    def _method(self, slide):
+        s = self.new_slide(str(slide.get("title", "")))
+        steps = slide.get("steps") or []
+        n = max(len(steps), 1)
+        gap = 0.35
+        bw = (12.6 - gap * (n - 1)) / n
+        for i, st in enumerate(steps):
+            x = 0.4 + i * (bw + gap)
+            box = self.rect(s, x, 1.3, bw, 2.6, T_LIGHT, MSO_SHAPE.ROUNDED_RECTANGLE)
+            box.adjustments[0] = 0.08
+            self.text(s, x + 0.2, 1.4, bw - 0.4, 0.4, str(st.get("head", "")), 16, True, T_NAVY, one_line=True)
+            self.bullets(s, x + 0.2, 1.9, bw - 0.4, 1.95, st.get("lines", []), 13)
+            if i < n - 1:
+                self.rect(s, x + bw + 0.05, 2.4, gap - 0.1, 0.4, T_NAVY, MSO_SHAPE.RIGHT_ARROW)
+        y = 4.2
+        cx, cw = [0.4, 2.9, 7.8], [2.4, 4.8, 5.2]
+        for i, h in enumerate(slide.get("rule_head") or ["Status", "Means", "Action"]):
+            self.text(s, cx[i], y, cw[i], 0.3, str(h), 11, True, T_GREY)
+        y += 0.32
+        self.rect(s, 0.4, y, 12.6, 0.02, T_NAVY)
+        y += 0.06
+        for st, means, act in slide.get("rules") or []:
+            self.chip(s, 0.45, y + 0.04, 2.2, str(st), h=0.3, size=11)
+            self.text(s, cx[1], y, cw[1], 0.38, str(means), 12.5, anchor=MSO_ANCHOR.MIDDLE)
+            self.text(s, cx[2], y, cw[2], 0.38, str(act), 12.5, False, T_GREY, anchor=MSO_ANCHOR.MIDDLE)
+            y += 0.44
+        if y > T_BODY_BOTTOM + T_SLACK_IN:
+            self.problem(f"rule rows run past the slide ({y:.2f} in)")
+        self.sources(s, slide.get("sources"))
+        return s
+
+    # ---- outline_status: numbered lines with board, route and status chips, an action, then a list
+    OS_X = [0.3, 0.85, 6.25, 7.5, 9.5, 11.2]
+    OS_W = [0.45, 5.3, 1.2, 1.95, 1.65, 2.0]
+
+    def _outline_status(self, slide):
+        s = self.new_slide(str(slide.get("title", "")))
+        heads = slide.get("heads") or ["#", "Line", "Boards", "How it is bought", "Status", "Action"]
+        for i, h in enumerate(heads):
+            self.text(s, self.OS_X[i], 1.2, self.OS_W[i], 0.28, str(h), 11.5, True, T_GREY,
+                      PP_ALIGN.LEFT if i in (1, 5) else PP_ALIGN.CENTER)
+        self.rect(s, 0.3, 1.5, 12.9, 0.02, T_NAVY)
+        y = 1.56
+        rh = float(slide.get("row_h", 0.66))
+        for it in slide.get("rows", []):
+            n = int(it["n"])
+            if n % 2:
+                self.rect(s, 0.3, y, 12.9, rh, T_LIGHT)
+            self.badge(s, self.OS_X[0] + 0.06, y + (rh - 0.36) / 2, 0.36, str(n))
+            self.text(s, self.OS_X[1], y + 0.04, self.OS_W[1], rh - 0.04,
+                      [[(str(it["title"]), True, T_INK, 14)], [(str(it.get("why", "")), False, T_GREY, 11)]])
+            if text_lines(str(it["title"]), self.OS_W[1], 14) > 1:
+                self.problem(f"line {n}: the title must stay on one line")
+            for col, key in ((2, "boards"), (3, "bought"), (4, "status")):
+                vals = _chips_of(it.get(key, ""))
+                if len(vals) == 1:
+                    self.chip(s, self.OS_X[col] + 0.05, y + (rh - 0.27) / 2, self.OS_W[col] - 0.1, vals[0])
+                else:
+                    top = y + (rh - 0.26 * len(vals) - 0.02 * (len(vals) - 1)) / 2
+                    for k, v in enumerate(vals):
+                        self.chip(s, self.OS_X[col] + 0.05, top + k * 0.28, self.OS_W[col] - 0.1, v, h=0.24, size=9.5)
+            self.text(s, self.OS_X[5], y, self.OS_W[5], rh, str(it.get("action", "")), 11.5, anchor=MSO_ANCHOR.MIDDLE)
+            y += rh
+        also = slide.get("also") or {}
+        rows = also.get("rows") or []
+        if rows:
+            y += 0.25
+            self.text(s, 0.85, y, 12, 0.3, [[(str(also.get("heading", "Also in this report")), True, T_NAVY, 12.5)]])
+            y += 0.34
+            for i, t in enumerate(rows):
+                if i % 2 == 0:
+                    self.rect(s, 0.85, y, 12.35, 0.31, T_LIGHT)
+                self.text(s, 0.95, y, 11, 0.31, str(t), 12, anchor=MSO_ANCHOR.MIDDLE, one_line=True)
+                y += 0.31
+        if y > T_BODY_BOTTOM + T_SLACK_IN:
+            self.problem(f"rows run past the slide ({y:.2f} in, limit {T_BODY_BOTTOM:.2f} in)")
+        self.sources(s, slide.get("sources"))
+        return s
+
+    # ---- steps: numbered steps, each a heading, a command box and a line of explanation
+    def _steps(self, slide):
+        s = self.new_slide(str(slide.get("title", "")))
+        y = 1.4
+        for st in slide.get("steps") or []:
+            self.badge(s, 0.5, y + 0.05, 0.5, str(st.get("n", "")), size=16)
+            self.text(s, 1.2, y, 11.5, 0.4, str(st.get("head", "")), 16, True, T_NAVY, one_line=True)
+            self.rect(s, 1.2, y + 0.45, 11.5, 0.42, T_LIGHT)
+            self.text(s, 1.35, y + 0.45, 11.3, 0.42, str(st.get("cmd", "")), 13, False, T_INK,
+                      anchor=MSO_ANCHOR.MIDDLE, one_line=True)
+            self.text(s, 1.2, y + 0.95, 11.5, 0.5, str(st.get("why", "")), 12.5, False, T_GREY)
+            y += 1.75
+        if y - 0.3 > T_BODY_BOTTOM + T_SLACK_IN:
+            self.problem(f"steps run past the slide ({y - 0.3:.2f} in)")
         self.sources(s, slide.get("sources"))
         return s
 
