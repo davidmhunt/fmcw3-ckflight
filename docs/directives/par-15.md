@@ -63,7 +63,17 @@ the repo, and states the user's decisions it leaves open (A1 or A2; U39 kept or 
      `docker/Dockerfile.sim` installs LTspice; a test checks that the Dockerfile's URL and sha256 equal
      the manifest entry. Rebuild the image and run the router with `./run --docker`; nothing is
      installed on the host. The DSN export and SES import may run natively. Update `MANUAL.md` and
-     `docker/README.md` (repo rule). KiCad's own `ExportSpecctraDSN`
+     `docker/README.md` (repo rule).
+     Amended a third time 2026-12-02: the v2.5.0 native CLI build crashes on this board (GraalVM
+     "SerializationConstructorAccessor class not found" in BoardSnapshotManager; keep that log as the
+     reason). Use `freerouting-2.5.0.jar` instead, pinned in `software/manifest.yaml` (URL and sha256)
+     and checked at image build like the CLI entry, on OpenJDK 25 installed in `docker/Dockerfile`
+     (apt, or the pinned Temurin 25 archive if the image's apt has none); still `./run --docker`,
+     nothing on the host. Runtime (the user offered the machine's 20 cores): run A1, A2 and A2m at the
+     same time, each with a Java heap of about 4 GB and the router's multi-thread setting (find the
+     exact option with `--help`; about 4-6 threads per run); routing completion is what this study
+     needs, so turn the post-route optimizer off or keep it to a few passes and say which. If a run
+     has not finished after about 60 minutes, stop it and report the nets routed so far. KiCad's own `ExportSpecctraDSN`
      and `ImportSpecctraSES` (pcbnew Python) move the board in and out. If Freerouting cannot run,
      say so and fall back to the escape planner of `reports/temp/adc_alt/routing.py` (moved into
      the analysis), extended to whole nets.
