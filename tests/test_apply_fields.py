@@ -90,9 +90,22 @@ def test_field_set_per_board():
 
 @pytest.fixture
 def project_copy(tmp_path):
+    """The project as of 81bf54b (before step 3 filled the fields): the live tree for everything
+    but the schematics, and every .kicad_sch taken from that commit."""
     d = tmp_path / "kicad"
     shutil.copytree(ROOT / "kicad", d, ignore=shutil.ignore_patterns("*.kicad_pcb", "*-backups",
                                                                       "fp-info-cache", "*.lck"))
+    git = ["git", "-C", str(ROOT)]
+    r = subprocess.run(git + ["ls-tree", "--name-only", "81bf54b", "kicad/"],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        pytest.skip("commit 81bf54b not available")
+    for p in d.glob("*.kicad_sch"):
+        p.unlink()
+    for name in r.stdout.split():
+        if name.endswith(".kicad_sch"):
+            blob = subprocess.run(git + ["show", f"81bf54b:{name}"], capture_output=True, check=True)
+            (d / Path(name).name).write_bytes(blob.stdout)
     return d
 
 
@@ -141,6 +154,10 @@ def test_apply_on_copy_keeps_the_netlist(project_copy, tmp_path):
     before = netlist(project_copy, tmp_path / "before.net")
     assert af.main(["--project", str(project_copy), "--apply"], status_fn=lambda d: "closed") == 0
     after = netlist(project_copy, tmp_path / "after.net")
-    assert before != after
+    # the apply really wrote fields: compare without the export date line
+    import re
+    nodate = lambda t: re.sub(r"\(date [^\n]*\n", "", t)  # noqa: E731
+    assert nodate(before) != nodate(after)
+    assert after.count('(name "MPN")') > before.count('(name "MPN")')
     assert strip(before) == strip(after)
     assert f"BLM18KG221SN1D" in after
