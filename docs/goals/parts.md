@@ -66,7 +66,11 @@ quote page with every line in stock (rx1-04).
    par-15 (added 2026-12-02 at the user's request)
 21. par-05: Ordering BOMs from the schematic that DigiKey and JLCPCB ingest directly (added
    2026-11-21 at the user's request; `--project`, amended 2026-11-22)
-22. rx1-04: 1-RX fabrication and JLCPCB order package (added 2026-11-22)
+22. rx1-06: 1-RX Update PCB and layout, worked through interactively with the user (added
+   2026-12-02 at the user's request)
+23. rx1-04: 1-RX fabrication and JLCPCB order package (added 2026-11-22)
+24. par-18: 2-RX Update PCB and layout with the AD9238 A2 flexible re-layout, interactive with the
+   user (added 2026-12-02 at the user's request)
 
 ## Notes
 - Written 2026-11-19 with goal `foundation`; re-check against `docs/surveys/upstream-survey.md`

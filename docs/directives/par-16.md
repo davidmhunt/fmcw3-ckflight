@@ -24,6 +24,10 @@ Amended 2026-12-02 (the user's decisions):
   and capacitors (1 uF in and out minimum, p.2-3).
 - The user's A1/A2 and VCM-bias choices are recorded here, as a dated line below, when made
   (par-15's accept note does not carry them).
+- 2026-12-02, the user: **A2 flexible** (both output ports on separate buses, par-15's flexible
+  placement as the starting proposal). par-16 changes the schematic only; the re-layout around U8
+  is a later interactive directive with the user. VCM bias: one 1.5 V divider per channel
+  (/ADC_VCMA and /ADC_VCMB), as par-15 designed and checked.
 
 ## Steps
 1. Preconditions. Stop with `blocked` if par-15 or par-17 is not done, or if neither par-15's

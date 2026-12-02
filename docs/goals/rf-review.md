@@ -1,6 +1,6 @@
 # rf-review: RF level plan and 50 ohm impedance review
 Status: proposed
-Base: falcon_development
+Base: friday/parts
 Land: pr
 
 ## Goal
@@ -15,6 +15,11 @@ with one command and list their findings and open decisions.
 
 ## Notes
 - 2026-11-22: the 1-RX board is ordered (rx1-04, about 2026-11-27) before this goal runs, so its findings feed the 1-RX bring-up and gate the 2-RX order (late December).
+- Amended 2026-12-02 (the user: run it overnight, before the layouts): the 1-RX order slipped, so
+  this review now runs before both layouts and its widths and findings feed them. Base is
+  `friday/parts` (a stacked PR) so the analyses see the parts goal's schematic changes; retarget to
+  `falcon_development` when parts lands. Report folders are `17_rf_chain` and `18_impedance` (02
+  and 03 are taken). Target set: `analysis/targets/default.yaml`.
 - Written 2026-11-19; re-check against `docs/analysis-tools.md` (fnd-05) and the datasheet
   manifest (par-02) before approval. Needs the user's target set in `analysis/targets/`.
 - Carry-overs from fnd-01 (`docs/surveys/upstream-survey.md`), to be decided later by the user
@@ -31,6 +36,6 @@ with one command and list their findings and open decisions.
   that the two describe the same circuit. (User decision 2026-11-20.)
 - Every writeup shows the KiCad schematic sheet or board area it analyses, exported with
   `kicad-cli sch export svg` or `kicad-cli pcb export svg`, naming the refdes and nets involved.
-- Two boards (2026-11-22): `kicad/` is the 2-RX board (LTC2292, two receive chains) and `kicad-1rx/` the 1-RX board (AD9237, receive chain 2 not fitted, JLC-stock-only substitutes; its changes are in `parts/rx1_changes.csv`). Analyse a circuit once on `kicad/` and state that it covers both when `parts/rx1_changes.csv` does not touch it; otherwise analyse it per board (`--project kicad-1rx`) and report the two side by side. Findings say which board they apply to.
+- Two boards (2026-11-22): `kicad/` is the 2-RX board (AD9238 per par-15/par-16, two receive chains) and `kicad-1rx/` the 1-RX board (AD9237, receive chain 2 not fitted, JLC-stock-only substitutes; its changes are in `parts/rx1_changes.csv`). Analyse a circuit once on `kicad/` and state that it covers both when `parts/rx1_changes.csv` does not touch it; otherwise analyse it per board (`--project kicad-1rx`) and report the two side by side. Findings say which board they apply to.
 
 ## Log
