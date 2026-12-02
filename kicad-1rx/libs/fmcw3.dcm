@@ -1,5 +1,11 @@
 EESchema-DOCLIB  Version 2.0
 #
+$CMP AD9237
+D 12-bit 65 MSPS pipeline ADC, 32-lead LFCSP 5x5 mm (CP-32-7)
+K ADC
+F https://www.analog.com/media/en/technical-documentation/data-sheets/AD9237.pdf
+$ENDCMP
+#
 $CMP SD_Card_DM3BT
 D SD Card Reader
 K CONN SD
