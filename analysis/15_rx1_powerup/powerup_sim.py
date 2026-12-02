@@ -318,6 +318,9 @@ def netlist_transient(p: dict, loads: dict, fit: dict) -> tuple[str, list[str]]:
           TPS3808,
           "XU50 v3v8 v1v0 en23 TPS3808 PARAMS: vit=%g hys=%g td=%gm vpor=%g" % (
               p["tps"]["vit"], p["tps"]["hys"], p["tps"]["td_ms"], TPS_VPOR)] if p["tps"] else []) + \
+        (["* F1d U51 TPS3808G18: VDD 3V8, SENSE 1V8, RESET (open drain) on the U23 PG / U25 EN node (wired-OR with the PG); MR, CT open",
+          "XU51 v3v8 v1v8 pg23 TPS3808 PARAMS: vit=%g hys=%g td=%gm vpor=%g" % (
+              p["tps2"]["vit"], p["tps2"]["hys"], p["tps2"]["td_ms"], TPS_VPOR)] if p.get("tps2") else []) + \
         ["* AVDD (3V0) loads: AD9237 AVDD, MODE divider R91/R92, bias divider R990/R991",
          "Ravdd v3v0 0 %g" % p["avdd_r"],
          "R91 v3v0 mode 5.1k", "R92 mode 0 12k",
@@ -573,17 +576,25 @@ def case_result(name, p, loads, fit, save_traces):
         res["t_1v0_vit_ms"] = _ms(first_cross(t, w["v1v0"], p["tps"]["vit"] * (1 + p["tps"]["hys"])))
         res["t_u23_en_off_ms"] = _ms(first_cross(t, w["en23"], EN_VIL, False, t_off))
         res["t_1v0_below_vit_ms"] = _ms(first_cross(t, w["v1v0"], p["tps"]["vit"], False, t_off))
+    if p.get("tps2"):
+        # F1d: U25 EN is the U23 PG node (pg23); 1V8 against U51's VIT
+        res["t_u25_en_ms"] = _ms(first_cross(t, w["pg23"], EN_VIH))
+        res["t_1v8_vit_ms"] = _ms(first_cross(t, w["v1v8"], p["tps2"]["vit"] * (1 + p["tps2"]["hys"])))
+        res["t_u25_en_off_ms"] = _ms(first_cross(t, w["pg23"], EN_VIL, False, t_off))
+        res["t_1v8_below_vit_ms"] = _ms(first_cross(t, w["v1v8"], p["tps2"]["vit"], False, t_off))
     if save_traces:
+        tn = p.get("trace_n", 500)
+        dp = p.get("trace_dec", 4)
         res["traces"] = {
-            "up_ms": np.linspace(0, p["t_off"] - 1, 500).round(4).tolist(),
-            "down_ms": np.linspace(p["t_off"] - 0.5, p["tstop"], 500).round(4).tolist()}
+            "up_ms": np.linspace(0, p["t_off"] - 1, tn).round(4).tolist(),
+            "down_ms": np.linspace(p["t_off"] - 0.5, p["tstop"], tn).round(4).tolist()}
         for ph, (t0, t1) in (("up", (0, p["t_off"] - 1)), ("down", (p["t_off"] - 0.5, p["tstop"]))):
-            res["traces"][ph] = {n: window(t * 1e3, y, t0, t1).round(4).tolist() for n, y in w.items()
+            res["traces"][ph] = {n: window(t * 1e3, y, t0, t1, tn).round(dp).tolist() for n, y in w.items()
                                  if n in ("v12", "v3v8", "v5v6", "v1v0", "v3v0", "v3v3a", "v1v8", "v3v3d", "pinp", "pinn",
                                           "clk", "pdwn", "pg23") or (n == "en23" and p.get("tps"))}
             for n in PINS:
-                res["traces"][ph]["i_" + n] = window(t * 1e3, np.maximum(cur[n][0], cur[n][1]) * 1e3, t0, t1).round(5).tolist()
-            if p.get("bat"):
+                res["traces"][ph]["i_" + n] = window(t * 1e3, np.maximum(cur[n][0], cur[n][1]) * 1e3, t0, t1, tn).round(5).tolist()
+            if p.get("bat") and p.get("trace_bat", True):
                 for ref in BAT_PINS:
                     res["traces"][ph]["i_" + ref] = window(t * 1e3, ib[ref] * 1e3, t0, t1).round(5).tolist()
     return res

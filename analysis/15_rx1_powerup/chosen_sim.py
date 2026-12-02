@@ -25,6 +25,11 @@ Cases (IF zero and full scale as in the 2026-11-25 run; 12 V removed at T_OFF_MS
             u17s_u18s_ldos, IF full scale, U39 "ti", BAT54C typ, weak, and weak with the clamp strong
   pdwn_low  steady state: PDWN driven low by the FPGA through R992 10k with D9B (typ, weak, 85 C, 125 C models) to
             3V0 = 3.0 V: the low level the BAT54C reverse current makes, against VIL 0.8 V (adi-ad9237-datasheet p.4)
+rx1-05 step 10 (F1d, `--f1d`; writes sim/chosen_f1d.json, sim/chosen.json stays as "before F1d"): U51 TPS3808G18
+(VIT 1.67 V, ti-tps3808-datasheet p.3 Table 4-1; SENSE on 1V8, VDD 3V8, RESET on the U23 PG / U25 EN node) added to the
+chosen set, modelled as U50 is. Sets: main (8 corners x IF 0 / full scale x U39 modes), ends_u50<a>_u51<b> (each
+supervisor at its early or late end, all four combinations, 8 corners, IF full scale, both U39 modes), vpgmin (A6, as
+above). 12 V is removed at 80 ms (two 28 ms delays in series), the run stops at 115 ms.
 The pass mark per pin: no current into the AD9237 clamps (peak below the 10 uA input current of
 adi-ad9237-datasheet p.4); the voltage over AVDD + 0.3 V (p.7) is reported with it.
 """
@@ -100,7 +105,148 @@ def pdwn_low(model: str) -> dict:
             "ok": bool(v[-1] < 0.8)}
 
 
+# ---- rx1-05 step 10: F1d, U51 TPS3808G18 on 1V8 added to U25 EN --------------------------------------------------
+OUT_F1D = HERE / "sim" / "chosen_f1d.json"
+T_OFF_F1D, T_STOP_F1D = 80.0, 115.0     # U50 td 28 ms + U51 td 28 ms in series: 3V3D can come up near 65 ms
+G18_VIT = 1.67                          # TPS3808G18 VIT (ti-tps3808-datasheet p.3 Table 4-1), accuracy +/-1.5 % (p.6)
+TPS18 = {"typ": dict(vit=G18_VIT, hys=P.TPS_HYS[1], td_ms=P.TPS_TD_MS[1]),
+         "early": dict(vit=G18_VIT * (1 - 0.015), hys=P.TPS_HYS[0], td_ms=P.TPS_TD_MS[0]),
+         "late": dict(vit=G18_VIT * (1 + 0.015), hys=P.TPS_HYS[2], td_ms=P.TPS_TD_MS[2])}
+
+
+def f1d_summary(c) -> dict:
+    s = summary(c)
+    for k in ("t_u25_en_ms", "t_1v8_vit_ms", "t_u25_en_off_ms", "t_1v8_below_vit_ms"):
+        s[k] = c.get(k)
+    s["vcco_minus_vccaux_up_v"] = c["vcco_minus_vccaux"]["max_v_up"]
+    s["vcco_minus_vccaux_down_v"] = c["vcco_minus_vccaux"]["max_v_down"]
+    s["t_over_vcco_up_ms"] = c["vcco_minus_vccaux"]["t_over_up_ms"]
+    return s
+
+
+def main_f1d() -> int:
+    jobs = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 8
+    quick = "--quick" in sys.argv
+    P.setup_wine()
+    P.WORK.mkdir(parents=True, exist_ok=True)
+    before = json.loads(BEFORE.read_text())
+    step4 = json.loads(OUT.read_text())             # sim/chosen.json: the step-4 result, "before F1d", never overwritten
+    fit, loads, amp_fs = before["fit"], before["loads_a"], before["if_amp_fs_v"]
+    corners = P.power_cases()
+    if quick:
+        corners = [c for c in corners if c[0] in ("u17f_u18f_ldof", "u17s_u18s_ldos")]
+    cd = dict(corners)
+    base = dict(tps2=TPS18["typ"], t_off=T_OFF_F1D, tstop=T_STOP_F1D, trace_n=400, trace_dec=3, trace_bat=False)
+    jobs_list = []
+    for nm, kw in corners:
+        for ifn, amp in (("if0", 0.0), ("iffs", amp_fs)):
+            for mode in ("ti", "nosink"):
+                jobs_list.append(("main", "%s_%s_%s" % (nm, ifn, mode), params(kw, amp, mode, **base), True))
+    if not quick:
+        # ends of both supervisors: U50 and U51 each at the early end (VIT -1.5 %, no hysteresis, td 12 ms) or the
+        # late end (VIT +1.5 %, hysteresis 2.5 %, td 28 ms), all four combinations, 8 corners, IF full scale, both U39 modes
+        for a in ("early", "late"):
+            for b in ("early", "late"):
+                for nm, kw in corners:
+                    for mode in ("ti", "nosink"):
+                        jobs_list.append(("ends_u50%s_u51%s" % (a, b), "%s_iffs_%s" % (nm, mode),
+                                          params(kw, amp_fs, mode, **dict(base, tps=TPS[a], tps2=TPS18[b])), False))
+        for vp in (1.25, 2.0, 2.8):
+            for nm in ("u17s_u18f_ldof", "u17s_u18s_ldos"):
+                for bn, extra in (("typ", dict()), ("weak", dict(bat="weak")),
+                                  ("weakclampstrong", dict(bat="weak", diode="strong"))):
+                    jobs_list.append(("vpgmin", "%s_iffs_ti_vpg%s_bat%s" % (nm, str(vp).replace(".", "p"), bn),
+                                      params(cd[nm], amp_fs, "ti", vpgmin=vp, **dict(base, **extra)), False))
+
+    def one(job):
+        sname, tag, p, tr = job
+        c = P.case_result("f_%s_%s" % (sname, tag), p, loads, fit, save_traces=tr)
+        s = f1d_summary(c)
+        low = min(s[ph][n]["under_v"] for ph in ("up", "down") for n in P.PINS)
+        if low < 0.25:       # the same stall guard as the step-4 run: redo once with a smaller step
+            p2 = dict(p, maxstep_us=p["maxstep_us"] * 0.75)
+            c2 = P.case_result("f_%s_%s_redo" % (sname, tag), p2, loads, fit, save_traces=tr)
+            s2 = f1d_summary(c2)
+            print("%-22s %-34s pin dip to %.3f V below ground; redone: %.3f V" % (
+                sname, tag, low - 0.3, min(s2[ph][n]["under_v"] for ph in ("up", "down") for n in P.PINS) - 0.3), flush=True)
+            c, s = c2, s2
+            s["redone_first_dip_v"] = low - 0.3
+        up = s["up"]
+        print("%-22s %-34s ADC uA up %s | VCCO-AUX %.2f | 1V0 vit %.2f U23 EN %.2f 1V8 vit %.2f U25 EN %.2f 3V3D90 %.2f %s"
+              % (sname, tag, " ".join("%s %.3g" % (k, up[k]["i_adc_ma"] * 1e3) for k in P.PINS),
+                 s["vcco_minus_vccaux_max_v"], s["t_1v0_vit_ms"] or float("nan"), s["t_u23_en_ms"] or float("nan"),
+                 s["t_1v8_vit_ms"] or float("nan"), s["t_u25_en_ms"] or float("nan"),
+                 s["t_up90_ms"]["3V3D"] or float("nan"), "OK" if s["adc_clamp_ok"] else "CLAMP CURRENT"), flush=True)
+        return sname, tag, c, s
+
+    with ThreadPoolExecutor(max_workers=jobs) as ex:
+        done = list(ex.map(one, jobs_list))
+
+    res = {"source": "analysis/15_rx1_powerup/chosen_sim.py --f1d", "fit": fit, "loads_a": loads, "if_amp_fs_v": amp_fs,
+           "t_off_ms": T_OFF_F1D, "tstop_ms": T_STOP_F1D, "f3a": F3A, "tps3808_g09": TPS, "tps3808_g18": TPS18,
+           "tps3808_fixed": {"vpor_v": P.TPS_VPOR, "ron_ohm": 750, "sense_to_reset_us": 20},
+           "bat54c": P.bat_models(), "sets": {}, "cases": {}, "order": {}, "checks": []}
+    full = {}
+    for sname, tag, c, s in done:
+        res["sets"].setdefault(sname, {})[tag] = s
+        full.setdefault(sname, {})[tag] = c
+        if sname == "main":
+            res["cases"][tag] = {k: c[k] for k in ("params", "traces", "t_u23_en_ms", "t_1v0_vit_ms", "t_u25_en_ms",
+                                                    "t_1v8_vit_ms")}
+    for sname, cs in full.items():
+        groups = {}
+        for tag, c in cs.items():
+            g = "_".join(tag.split("_")[-2:]) if sname == "main" else (
+                tag.split("_")[-2] if sname == "vpgmin" else tag.split("_")[-1])
+            groups.setdefault(g, {})[tag] = c
+        for g, sub in groups.items():
+            oc = P.order_checks(sub)
+            for row in oc["rows"].values():
+                row.pop("per_case_ms", None)
+            res["order"]["%s %s" % (sname, g)] = oc
+    # step 4 ("before F1d") headline numbers for the comparison
+    s4 = {}
+    for sname in ("main", "vpgmin"):
+        for tag, s in step4["sets"].get(sname, {}).items():
+            s4.setdefault(sname, {})[tag] = {k: s[k] for k in ("t_start_ms", "t_up90_ms", "t_fall90_ms", "t_fall10_ms",
+                                                              "vcco_minus_vccaux_max_v", "adc_clamp_ok", "up")}
+    res["before_f1d"] = {"source": "analysis/15_rx1_powerup/sim/chosen.json (step 4)", "sets": s4,
+                         "order": {k: v for k, v in step4["order"].items() if k.startswith(("main", "vpgmin"))}}
+    chk = []
+    for sname, tag, c, s in done:
+        tps, tps2 = c["params"]["tps"], c["params"]["tps2"]
+        if c["params"]["vpgmin"] == 1.25 and s["t_u23_en_ms"] is not None and s["t_1v0_vit_ms"] is not None:
+            d = s["t_u23_en_ms"] - s["t_1v0_vit_ms"]
+            chk.append(("%s %s: U23 EN released %.2f ms after 1V0 passes VIT + VHYS (td %g ms)" % (sname, tag, d, tps["td_ms"]),
+                        abs(d - tps["td_ms"]) < 0.5))
+        if s["t_u25_en_ms"] is not None and s["t_1v8_vit_ms"] is not None:
+            d = s["t_u25_en_ms"] - s["t_1v8_vit_ms"]
+            chk.append(("%s %s: U25 EN released %.2f ms after 1V8 passes VIT + VHYS (td %g ms), not earlier"
+                        % (sname, tag, d, tps2["td_ms"]), d > tps2["td_ms"] - 0.5))
+        else:
+            chk.append(("%s %s: U25 EN released and 1V8 passed VIT" % (sname, tag), False))
+        chk.append(("%s %s: 3V0 within LP5907 +/-3 %% (%.3f V)" % (sname, tag, c["rails"]["3V0"]["peak_v"]),
+                    abs(c["rails"]["3V0"]["peak_v"] - 3.0) < 0.2))
+        chk.append(("%s %s: 3V3D comes up before the removal (%s ms)" % (sname, tag, s["t_up90_ms"]["3V3D"]),
+                    s["t_up90_ms"]["3V3D"] is not None and s["t_up90_ms"]["3V3D"] < T_OFF_F1D))
+        chk.append(("%s %s: no simulator timestep or matrix warning" % (sname, tag), not s["log_warn"]))
+        low = min(s[ph][n]["under_v"] for ph in ("up", "down") for n in P.PINS) - 0.3
+        chk.append(("%s %s: no pin dips below ground by more than 50 mV (%.3f V)" % (sname, tag, low), low > -0.05))
+    res["checks"] = [{"what": w, "ok": bool(ok)} for w, ok in chk]
+    OUT_F1D.parent.mkdir(parents=True, exist_ok=True)
+    OUT_F1D.write_text(json.dumps(res, separators=(",", ":"), default=float))
+    bad = [w for w, ok in chk if not ok]
+    for w in bad:
+        print("CHECK FAIL", w)
+    print("checks: %d pass, %d fail" % (len(chk) - len(bad), len(bad)))
+    print("wrote %s (%d LTspice runs, %d reruns), %.2f MB" % (OUT_F1D.relative_to(ROOT), P._RUN["n"],
+                                                             P._RUN.get("retries", 0), OUT_F1D.stat().st_size / 1e6))
+    return 1 if bad else 0
+
+
 def main() -> int:
+    if "--f1d" in sys.argv:
+        return main_f1d()
     quick = "--quick" in sys.argv
     jobs = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 6
     P.setup_wine()
