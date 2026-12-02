@@ -209,13 +209,18 @@ def test_scratch_boards_cleaned_of_dangling_copper(facts):
         assert facts[f"r_{k}_drc_types"] == ", ".join(
             f"{v} {t.split(':', 1)[1]}" for t, v in sorted(r["drc"]["new_by_type"].items(), key=lambda kv: kv[0].split(':', 1)[1])
             if t.startswith("error:"))
-        assert facts[f"r_{k}_mask"] == str(r["drc"]["new_by_type"].get("warning:solder_mask_bridge", 0))
+        mb = r["drc"]["mask_bridge"]
+        assert facts[f"r_{k}_mask_total"] == str(mb["total"]) and mb["net_change"] == mb["total"] - mb["baseline_total"]
+        assert "warning:solder_mask_bridge" not in r["drc"]["new_by_type"]
+        assert "warning:lib_footprint_issues" not in r["drc"]["new_by_type"]
+        assert r["drc"]["lib_footprint"]["total"] == r["drc"]["lib_footprint"]["baseline_total"]
+        assert len(r["new_copper"]["signal_vias_without_gnd_via_1mm"]) == int(facts[f"r_{k}_nogndvia"])
         assert facts[f"r_{k}_open_other"].split(", ") == (
             [n for n in r["unrouted"] if n not in ("GND", "/3V3D", "/fpga/adc/3V0")] or ["none"])
     assert facts["shorts_total"] == "0"
     text = (AN / "writeup.md").read_text()
     for stale in ("one analog input or reference line", "only run that routed", "OEB_A (B2 to pin 59", "no other part moved",
-                  "met by chance", "65 to 72 new solder-mask"):
+                  "met by chance", "65 to 72 new solder-mask", "jitters by one", "from the new footprints"):
         assert stale not in text, stale
     # the text names the analog/reference lines that stay open in the first sample
     for n in ("REFHB", "REFLB", "/ADC2-"):
@@ -231,7 +236,7 @@ def test_rules_row_ranges_cover_every_run_named(facts):
     ma = [R["runs"][k]["termination"]["max_adc_side_mm"] for k in ("a2", "a2m", "a2f", "a2mf")]
     assert facts["a2_maxadc_min"] == f"{min(ma):.1f}" and facts["a2_maxadc_max"] == f"{max(ma):.1f}"
     a1 = R["runs"]["a1"]["clock"]
-    assert ("meets" in facts["a1_skew_verdict"]) == a1["meets"] == (a1["skew_ps"] <= 100.0)
+    assert ("meets" in facts["a1_skew_verdict"]) == a1["meets"] == (a1["skew_ps"] < 100.0)     # strict, as the datasheet rule "< 100 ps"
 
 
 def test_repeat_samples_recorded():

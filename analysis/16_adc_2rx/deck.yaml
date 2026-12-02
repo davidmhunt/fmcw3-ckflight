@@ -88,21 +88,22 @@ slides:
   - 0.95
   size: 9
   max_h: 3.6
-  note: 'Freerouting 2.5.0, optimizer off, existing copper locked. The GND open item is a setup artifact (two pours of the scratch copy). DRC: new items against the 2-RX baseline.'
+  note: 'Freerouting 2.5.0, optimizer off, existing copper locked. Signal vias (no GND): new signal vias, and in brackets those with no GND via within 1 mm. The GND open item is a setup artifact (two pours of the scratch copy). DRC: new items against the 2-RX baseline.'
   sources: analysis/16_adc_2rx/sim/route.json
 - layout: table
   title: 'Routing: new DRC violations per run'
   table: route_drc.csv
   widths:
-  - 1.38
-  - 2.17
-  - 4.92
-  - 1.57
-  - 1.57
-  - 0.79
-  size: 10
+  - 1.29
+  - 1.98
+  - 4.17
+  - 1.49
+  - 1.29
+  - 1.49
+  - 0.69
+  size: 9
   max_h: 3.4
-  note: 'New = not in the DRC of kicad/ (2-RX baseline). Shorts: 0 over the five runs. Before routing, 24 dangling tracks and 3 vias left by the LTC2292 removal (/ADC1+ (1), /ADC1- (2), /ADC2+ (9), /ADC2- (1), /ADC_CLK (3), /ADC_VCMA (5), /ADC_VCMB (6)) were removed from every scratch board.'
+  note: 'New = not in the DRC of kicad/ (2-RX baseline); mask bridges and library warnings are compared as totals (baseline 200 bridges). Shorts: 0 over the five runs. Before routing, 24 dangling tracks and 3 vias left by the LTC2292 removal (/ADC1+ (1), /ADC1- (2), /ADC2+ (9), /ADC2- (1), /ADC_CLK (3), /ADC_VCMA (5), /ADC_VCMB (6)) were removed from every scratch board.'
   sources: analysis/16_adc_2rx/sim/route.json drc.new_by_type, plan.dangling_removed
 - layout: table
   title: 'Flexible placement: parts moved (proposal)'

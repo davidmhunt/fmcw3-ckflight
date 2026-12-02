@@ -174,20 +174,25 @@ def reasons(run, net):
 
 
 rows = [["Run", "Nets routed / wanted", "Open (besides the GND artifact)", "Longest (mm)", "Spread A / B (mm)",
-         "Signal vias", "Copper L1 / L4 / L6 (mm)", "New DRC errors", "Unconnected"]]
+         "Signal vias (no GND)", "Copper L1 / L4 / L6 (mm)", "New DRC errors", "Unconnected"]]
 for k in RUNS:
     r = R["runs"][k]
     b = r["buses"]
     sp = " / ".join(f"{b[p]['spread_mm']:.1f}" if p in b else "-" for p in ("port_A", "port_B"))
     nc = r["new_copper"]["layers_mm"]
     rows.append([LABEL[k], f"{r['nets_routed']} / {r['nets_wanted']}", ", ".join(open_nets(k)) or "none",
-                 f"{r['longest']['mm']:.1f} ({r['longest']['output']})", sp, str(r["new_copper"]["signal_vias"]),
+                 f"{r['longest']['mm']:.1f} ({r['longest']['output']})", sp,
+                 f"{r['new_copper']['signal_vias']} ({len(r['new_copper']['signal_vias_without_gnd_via_1mm'])})",
                  f"{nc['L1_SIG']:.0f} / {nc['L4_PWR_SIG']:.0f} / {nc['L6_SIG']:.0f}",
                  f"{r['drc']['new_errors']} ({drc_types(r)})", str(r["drc"]["unconnected"])])
     facts[f"r_{k}_routed"] = str(r["nets_routed"])
     facts[f"r_{k}_open_other"] = ", ".join(open_other(k)) or "none"
     facts[f"r_{k}_drc_types"] = drc_types(r)
-    facts[f"r_{k}_mask"] = str(r["drc"]["new_by_type"].get("warning:solder_mask_bridge", 0))
+    mbk = r["drc"]["mask_bridge"]
+    facts[f"r_{k}_mask"] = f"{mbk['total']} against {mbk['baseline_total']} in the baseline ({mbk['net_change']:+d})"
+    facts[f"r_{k}_mask_total"] = str(mbk["total"])
+    facts[f"r_{k}_mask_study"] = str(mbk["touching_study"])
+    facts[f"r_{k}_lib"] = f"{r['drc']['lib_footprint']['total']} against {r['drc']['lib_footprint']['baseline_total']}"
     facts[f"r_{k}_shorts"] = str(r["drc"]["new_by_type"].get("error:shorting_items", 0))
     facts[f"r_{k}_wanted"] = str(r["nets_wanted"])
     facts[f"r_{k}_longest"] = f1(r["longest"]["mm"])
@@ -209,18 +214,23 @@ for k in RUNS:
         facts[f"r_{k}_{p}_spread_ps"] = f"{bb['spread_ps']:.0f}"
 write_csv("route_runs.csv", rows)
 ne = [R["runs"][k]["drc"]["new_errors"] for k in RUNS]
-mb = [int(facts[f"r_{k}_mask"]) for k in RUNS]
+mb = [int(facts[f"r_{k}_mask_total"]) for k in RUNS]
 facts["drc_err_min"], facts["drc_err_max"] = str(min(ne)), str(max(ne))
 facts["mask_min"], facts["mask_max"] = str(min(mb)), str(max(mb))
+facts["mask_base"] = str(R["runs"]["a1"]["drc"]["mask_bridge"]["baseline_total"])
+facts["mask_study_total"] = str(sum(int(facts[f"r_{k}_mask_study"]) for k in RUNS))
+facts["lib_total"] = ", ".join(sorted({facts[f"r_{k}_lib"] for k in RUNS}))
+facts["nogndvia_all"] = "; ".join(f"{LABEL[k]} {facts[f'r_{k}_nogndvia']} of {facts[f'r_{k}_vias']}" for k in RUNS)
 facts["shorts_total"] = str(sum(int(facts[f"r_{k}_shorts"]) for k in RUNS))
-rows = [["Run", "New errors (type)", "New error items", "Mask bridges", "Library footprint",
-         "Shorts"]]
+rows = [["Run", "New errors (type)", "New error items", "Mask bridges, total (net change)", "Mask bridges on study items",
+         "Library footprint warnings", "Shorts"]]
 for k in RUNS:
-    nb = R["runs"][k]["drc"]["new_by_type"]
+    mbk = R["runs"][k]["drc"]["mask_bridge"]
     items = "; ".join(f"{v['type']}: " + " / ".join(v["items"]) for v in R["runs"][k]["drc"]["new_list"]
                       if v["severity"] == "error")
-    rows.append([LABEL[k], f"{R['runs'][k]['drc']['new_errors']}: {drc_types(R['runs'][k])}", items, facts[f"r_{k}_mask"],
-                 str(nb.get("warning:lib_footprint_issues", 0)), facts[f"r_{k}_shorts"]])
+    rows.append([LABEL[k], f"{R['runs'][k]['drc']['new_errors']}: {drc_types(R['runs'][k])}", items,
+                 f"{mbk['total']} against {mbk['baseline_total']} ({mbk['net_change']:+d})", str(mbk["touching_study"]),
+                 facts[f"r_{k}_lib"], facts[f"r_{k}_shorts"]])
 write_csv("route_drc.csv", rows)
 # the dangling copper removed from the scratch boards before routing (route.py prune_dangling)
 dg = {k: R["runs"][k]["plan"]["dangling_removed"] for k in RUNS}
@@ -289,7 +299,7 @@ facts["rep_a1"] = f"{RC['a1']['first']['routed']} and {RC['a1']['repeat']['route
 facts["rep_a2"] = f"{_n(RC['a2']['first']['routed'])} and {_n(RC['a2']['repeat']['routed'])} of {RC['a2']['first']['routed'].split('/')[1]}"
 facts["rep_max_diff"] = str(max(abs(_n(RC[k]["first"]["routed"]) - _n(RC[k]["repeat"]["routed"])) for k in RUNS))
 facts["rep_a1_skew"] = f"{RC['a1']['first']['clock_skew_ps']:.1f} and {RC['a1']['repeat']['clock_skew_ps']:.1f}"
-facts["rep_a1_skew_meets"] = ", ".join("met" if RC["a1"][s]["clock_skew_ps"] <= 100.0 else "not met" for s in ("first", "repeat"))
+facts["rep_a1_skew_meets"] = ", ".join("met" if RC["a1"][s]["clock_skew_ps"] < 100.0 else "not met" for s in ("first", "repeat"))
 
 rows = [["Run", "Open net", "Why (the study's classification)"]]
 for k in RUNS:
@@ -508,12 +518,12 @@ slides = [
         f"{fx['r_a2mf_routed']} of {fx['r_a2mf_wanted']}; open: {fx['r_a2mf_open']}.",
         "analysis/16_adc_2rx/sim/route.json run a2mf"),
     tbl("Routing: every run", "route_runs.csv", [1.5, 1.4, 3.0, 1.5, 1.2, 0.9, 1.7, 0.9, 1.0],
-        "Freerouting 2.5.0, optimizer off, existing copper locked. The GND open item is a setup artifact (two pours of the scratch copy). DRC: new items against the 2-RX baseline.",
+        "Freerouting 2.5.0, optimizer off, existing copper locked. Signal vias (no GND): new signal vias, and in brackets those with no GND via within 1 mm. The GND open item is a setup artifact (two pours of the scratch copy). DRC: new items against the 2-RX baseline.",
         "analysis/16_adc_2rx/sim/route.json", size=9, max_h=3.6),
-    tbl("Routing: new DRC violations per run", "route_drc.csv", [1.4, 2.2, 5.0, 1.6, 1.6, 0.8],
-        f"New = not in the DRC of kicad/ (2-RX baseline). Shorts: {fx['shorts_total']} over the five runs. Before routing, {fx['dang_tracks']} "
+    tbl("Routing: new DRC violations per run", "route_drc.csv", [1.3, 2.0, 4.2, 1.5, 1.3, 1.5, 0.7],
+        f"New = not in the DRC of kicad/ (2-RX baseline); mask bridges and library warnings are compared as totals (baseline {fx['mask_base']} bridges). Shorts: {fx['shorts_total']} over the five runs. Before routing, {fx['dang_tracks']} "
         f"dangling tracks and {fx['dang_vias']} vias left by the LTC2292 removal ({fx['dang_nets']}) were removed from every scratch board.",
-        "analysis/16_adc_2rx/sim/route.json drc.new_by_type, plan.dangling_removed", size=10, max_h=3.4),
+        "analysis/16_adc_2rx/sim/route.json drc.new_by_type, plan.dangling_removed", size=9, max_h=3.4),
     tbl("Flexible placement: parts moved (proposal)", "flex_moves.csv", [1.0, 1.0, 3.6, 3.6, 3.0],
         "A proposal for A2 and A2m; the input-network resistors move toward the U45 jumpers, the DRVDD caps under U8.",
         "analysis/16_adc_2rx/route.py FLEX_V3; sim/route.json plan.flex_changes", size=9, max_h=4.0),

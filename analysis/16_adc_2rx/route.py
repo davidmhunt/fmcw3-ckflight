@@ -1058,6 +1058,13 @@ def line_models(widths):
     return out
 
 
+def scratch_libs(d):
+    """The scratch project needs the board's project footprint library, or DRC raises 'configuration does not include
+    the footprint library fmcw3' on every existing part (a setup artifact). Same table as kicad/, absolute path."""
+    src = (ROOT / "kicad" / "fp-lib-table").read_text().replace("${KIPRJMOD}", str(ROOT / "kicad"))
+    (d / "fp-lib-table").write_text(src)
+
+
 def drc(pcb, out):
     if not out.exists() or out.stat().st_mtime < pcb.stat().st_mtime:
         subprocess.run(["kicad-cli", "pcb", "drc", "--format", "json", "--severity-all", "--refill-zones",
@@ -1351,7 +1358,37 @@ def analyse(run, plan, routed_pcb, base_drc, models):
                 open_nets.add(m.group(1))
     routed = [n for n in wanted if n not in open_nets]
     base_sigs = {drc_sig(v) for v in base_drc["violations"]}
-    new_v = [v for v in rep["violations"] if drc_sig(v) not in base_sigs]
+    # solder-mask bridges: the description-signature match below cannot tell a new bridge from an old one that DRC
+    # words differently (up to ~20 apart between DRC runs of one board, all RF-chain items), so they are counted as
+    # totals against the baseline plus the ones whose items touch a study net or a study/moved part
+    study_nets = set(plan["routed_nets"]) - set(PWR_NETS)
+    study_refs = set(plan["study_refs"])
+
+    def touches_study(v):
+        for it in v["items"]:
+            d = it["description"]
+            m = re.search(r"\[([^\]]+)\]", d)
+            if m and m.group(1) in study_nets:
+                return True
+            m = re.search(r" of (\S+) on ", d)
+            if m and m.group(1) in study_refs:
+                return True
+        return False
+
+    mb = [v for v in rep["violations"] if v["type"] == "solder_mask_bridge"]
+    mb0 = [v for v in base_drc["violations"] if v["type"] == "solder_mask_bridge"]
+    mask = dict(total=len(mb), baseline_total=len(mb0), net_change=len(mb) - len(mb0),
+                touching_study=sum(touches_study(v) for v in mb),
+                baseline_touching_study=sum(touches_study(v) for v in mb0),
+                touching_study_items=[[it["description"] for it in v["items"]] for v in mb if touches_study(v)],
+                note="totals on the routed board against kicad/'s DRC; 'touching study' = an item on a study signal net "
+                     "or on a study or moved part (classified by item, not by signature)")
+    # lib_footprint_issues are 'library not in the configuration' on existing parts (the scratch project gets the
+    # fmcw3 table, scratch_libs(), and the old non-project libraries stay unresolved as in kicad/): compared as totals
+    lib = dict(total=sum(v["type"] == "lib_footprint_issues" for v in rep["violations"]),
+               baseline_total=sum(v["type"] == "lib_footprint_issues" for v in base_drc["violations"]))
+    new_v = [v for v in rep["violations"] if v["type"] not in ("solder_mask_bridge", "lib_footprint_issues")
+             and drc_sig(v) not in base_sigs]
     by_type = {}
     for v in rep["violations"]:
         k = f'{v["severity"]}:{v["type"]}'
@@ -1477,7 +1514,7 @@ def analyse(run, plan, routed_pcb, base_drc, models):
         wanted=wanted, supply_fanout=plan.get("fanout"), moved_parts=plan.get("moved_parts", []),
         paths=paths, buses=bus_stats, longest=dict(mm=longest[0], output=longest[1]),
         clock=dict(paths=clk, skew_ps=clk_skew, limit_ps=clk_limit * 1000,
-                   meets=(clk_skew is not None and clk_skew <= clk_limit * 1000),
+                   meets=(clk_skew is not None and clk_skew < clk_limit * 1000),
                    source="R15 pad 1 (ADC end of the clock series resistor)",
                    rule=("CLK_A, CLK_B, MUX_SELECT skew < 100 ps (adi-ad9238-datasheet p.19)" if run == "a1"
                          else "channel clock skew typically +-1 ns without degradation (adi-ad9238-datasheet p.17)")),
@@ -1490,9 +1527,10 @@ def analyse(run, plan, routed_pcb, base_drc, models):
                  new_errors=sum(1 for v in new_v if v["severity"] == "error"),
                  new_list=[dict(type=v["type"], severity=v["severity"],
                                 items=[it["description"] for it in v["items"]]) for v in new_v][:200],
-                 unconnected=len(rep["unconnected_items"]),
-                 note="new = violation (type and items) not in the DRC of kicad/fmcw3.kicad_pcb with zones refilled; "
-                      "solder_mask_bridge jitters +-1 run to run"),
+                 unconnected=len(rep["unconnected_items"]), mask_bridge=mask, lib_footprint=lib,
+                 note="new = violation (type and items) not in the DRC of kicad/fmcw3.kicad_pcb with zones refilled, "
+                      "solder_mask_bridge and lib_footprint_issues excluded (see mask_bridge and lib_footprint: totals "
+                      "against the baseline)"),
         termination=dict(ohm=22, range_ohm=list(R_TERM), all_outputs=term_ok,
                          max_adc_side_mm=max(adc_side) if adc_side else None,
                          source="adi-ad9238-datasheet p.23 and p.34 (evaluation boards: 22 ohm); no output resistor"),
@@ -1772,8 +1810,17 @@ def main():
             print(run, "routed board", out.relative_to(ROOT))
         if not out.exists():
             continue
+        scratch_libs(d)
+        if a.analyse_only:       # DRC again with the library table; keep what the routing step recorded
+            (d / f"{run}_drc.json").unlink(missing_ok=True)
+            old = json.loads(OUT.read_text())["runs"][run]
+            status[run] = old["router"]["status"]
+            for key in ("crop", "import_cleanup"):
+                if key in old["plan"]:
+                    plans[run][key] = old["plan"][key]
         r = analyse(run, plans[run], out, base_drc, models)
-        r["router"] = router_record(d / f"{run}_freerouting.log", status.get(run), a)
+        r["router"] = (old["router"] if a.analyse_only
+                       else router_record(d / f"{run}_freerouting.log", status.get(run), a))
         r["plan"] = {k: v for k, v in plans[run].items() if k not in ("routed_nets",)}
         results[run] = r
         geom["runs"][run] = geometry(pcbnew.LoadBoard(str(out)), plans[run])
