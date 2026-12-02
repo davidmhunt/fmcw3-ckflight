@@ -230,7 +230,14 @@ def test_schottky_clamps_f4e(net):
         assert comps[r]["value"] == "BAT54C,215" and comps[r]["fp"] == "SOT-23"
         assert by[r]["3"] == G3V0                           # the common cathode
     assert by["D8"]["1"] == by["U8"]["29"] and by["D8"]["2"] == by["U8"]["30"]     # VIN+, VIN-
-    assert by["D9"]["2"] == by["U8"]["2"] and by["D9"]["1"] == by["U8"]["4"]       # CLK, PDWN
+    # D9 anodes as the rx1-102 row gives them: "pin 1 anode on CLK ..., pin 2 anode on PDWN"
+    with open(ROOT / "parts" / "rx1_changes.csv", newline="") as fh:
+        row = next(r for r in csv.DictReader(fh) if r["id"] == "rx1-102")
+    want = dict(re.findall(r"pin ([12]) anode on (CLK|PDWN)", row["to"]))
+    assert want == {"1": "CLK", "2": "PDWN"}, want
+    u8pin = {"CLK": "2", "PDWN": "4"}                      # U8 pins of the CLK and PDWN nets
+    for p, name in want.items():
+        assert by["D9"][p] == by["U8"][u8pin[name]], (p, name)
     assert by["R992"]["1"] == by["U8"]["4"]                                         # after R992
 
 
