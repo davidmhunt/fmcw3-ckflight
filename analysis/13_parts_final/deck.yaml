@@ -443,12 +443,10 @@ slides:
   - minicircuits-yat-3a-datasheet p.2
   - minicircuits-yat-3a-datasheet p.4
   - pat1220-attenuator-datasheet p.1
-- layout: figure_pair
+- layout: figure
   title: '3. TX 3 dB attenuator: schematic'
-  figures:
-  - sch_U12.png
-  - sch_U12_1rx.png
-  caption: 'U12 sits between the resistive splitter (R9, R11, R12) and the PA input (C300). Pin 2 is RF in, pin 5 RF out, and the other pins and the centre pad go to ground on the YAT-3A+. Left: 2-RX. Right: 1-RX.'
+  figure: sch_U12.png
+  caption: U12 sits between the resistive splitter (R9, R11, R12) and the PA input (C300). Pin 2 is RF in, pin 5 RF out, and the other pins and the centre pad go to ground on the YAT-3A+.
   sources:
   - kicad/tx.kicad_sch (read headless)
   - minicircuits-yat-3a-datasheet p.2
@@ -505,12 +503,10 @@ slides:
   - epson-tg2520smn-datasheet p.1
   - ecs-txo-32csmv-datasheet p.1
   - parts/out/availability/2026-11-25 (lines.csv)
-- layout: figure_pair
+- layout: figure
   title: '4. 40 MHz oscillator: schematic'
-  figures:
-  - sch_Y2.png
-  - sch_Y2_1rx.png
-  caption: 'The upstream note on the sheet already says a DC-removing capacitor may be needed for a clipped-sine part. R19 is that spot. Left: 2-RX. Right: 1-RX.'
+  figure: sch_Y2.png
+  caption: The upstream note on the sheet already says a DC-removing capacitor may be needed for a clipped-sine part. R19 is that spot.
   sources:
   - kicad/clock.kicad_sch (read headless)
 - layout: figure
@@ -580,12 +576,10 @@ slides:
   - ti-lmr51420-datasheet p.18
   - coilank-aps1040m330a-datasheet p.6
   - parts/out/availability/2026-11-25 (lines.csv)
-- layout: figure_pair
+- layout: figure
   title: '5. Buck inductors: schematic'
-  figures:
-  - sch_L5.png
-  - sch_L5_1rx.png
-  caption: 'Only the inductor part changes; the regulators, feedback dividers and capacitors stay as they are. Left: 2-RX. Right: 1-RX.'
+  figure: sch_L5.png
+  caption: Only the inductor part changes; the regulators, feedback dividers and capacitors stay as they are.
   sources:
   - kicad/power.kicad_sch (read headless)
 - layout: figure
@@ -653,12 +647,10 @@ slides:
   - ti-tps7a49-datasheet p.5
   - ti-tps7a49-datasheet p.6
   - ti-lp2985-datasheet p.4
-- layout: figure_pair
+- layout: figure
   title: '6. 10 V LDO for the IF op-amp: schematic'
-  figures:
-  - sch_U21.png
-  - sch_U21_1rx.png
-  caption: 'Today: a fixed 10 V part with a bypass capacitor (C95). With the TPS7A4901, C95 becomes the noise-reduction capacitor, EN ties to 12 V and a feedback divider sets 10 V. Left: 2-RX. Right: 1-RX.'
+  figure: sch_U21.png
+  caption: 'Today: a fixed 10 V part with a bypass capacitor (C95). With the TPS7A4901, C95 becomes the noise-reduction capacitor, EN ties to 12 V and a feedback divider sets 10 V.'
   sources:
   - kicad/power.kicad_sch (read headless)
   - ti-tps7a49-datasheet p.4
@@ -967,10 +959,12 @@ slides:
   - adi-lt6232-datasheet p.22
   - analysis/11_board_1rx (input simulation)
   - parts/inventory.csv
-- layout: figure
+- layout: figure_pair
   title: '11. IF op-amp: schematic'
-  figure: sch_U45.png
-  caption: Amps A and B serve receive chain 1, C and D receive chain 2. The 1-RX keeps A and B only.
+  figures:
+  - sch_U45.png
+  - sch_U45_1rx.png
+  caption: 'Amps A and B serve receive chain 1, C and D receive chain 2. The 1-RX keeps A and B only. Left: 2-RX. Right: 1-RX.'
   sources:
   - kicad/opamp_amp.kicad_sch (read headless)
 - layout: figure
@@ -1046,10 +1040,12 @@ slides:
   - tdk-hhm1907b1-datasheet p.3
   - johanson-5400bl15b0050001e-datasheet p.1
   - parts/out/availability/2026-11-25 (lines.csv)
-- layout: figure
+- layout: figure_pair
   title: '12. Mixer input baluns: schematic'
-  figure: sch_U26.png
-  caption: 'The TDK part needs no DC feed: the ADL5802 inputs are internally matched and AC-coupled.'
+  figures:
+  - sch_U26.png
+  - sch_U26_1rx.png
+  caption: 'The TDK part needs no DC feed: the ADL5802 inputs are internally matched and AC-coupled. Left: 2-RX. Right: 1-RX.'
   sources:
   - kicad/mixer.kicad_sch (read headless)
   - docs/par-03-choices.md (balun)
@@ -1104,10 +1100,12 @@ slides:
   - 'docs/directives/par-03.md (choice adc: DigiKey C 43.73, I 51.64)'
   - analysis/03_sourcing
   - adi-ltc2292-datasheet p.2
-- layout: figure
+- layout: figure_pair
   title: '13. ADC: schematic'
-  figure: sch_U8.png
-  caption: 'No change on the 2-RX: only the grade goes into the value field (par-04).'
+  figures:
+  - sch_U8.png
+  - sch_U8_1rx.png
+  caption: 'No change on the 2-RX: only the grade goes into the value field (par-04). Left: 2-RX. Right: 1-RX.'
   sources:
   - kicad/adc.kicad_sch (read headless)
 - layout: figure
@@ -1241,10 +1239,12 @@ slides:
   - adi-ad9237-datasheet p.8
   - adi-ad9237-datasheet p.18
   - parts/rx1_changes.csv
-- layout: figure
+- layout: figure_pair
   title: '15. ADC: schematic'
-  figure: sch_U8.png
-  caption: Drawn today with the LTC2292 (the 2-RX part); rx1-03 redraws U8 as the AD9237 in kicad-1rx/. The pin map on the next slides is what it will connect.
+  figures:
+  - sch_U8.png
+  - sch_U8_1rx.png
+  caption: 'Drawn today with the LTC2292 (the 2-RX part); rx1-03 redraws U8 as the AD9237 in kicad-1rx/. The pin map on the next slides is what it will connect. Left: 2-RX. Right: 1-RX.'
   sources:
   - kicad/adc.kicad_sch (read headless)
 - layout: table
