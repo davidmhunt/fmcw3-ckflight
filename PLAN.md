@@ -102,7 +102,7 @@ for 3 boards, and a fetchable datasheet, on both boards.
   through `kicad_ipc.py`).
 - [x] rx1-03: apply the 1-RX schematic changes (accepted 2026-12-02); then the user's 1-RX layout.
 - [ ] par-15: 2-RX ADC change study, AD9238BSTZ-65 in place of the hard-to-source LTC2292
-  (power, A1/A2 routing, input check); blocked 2026-12-02 on report gaps, being fixed.
+  (power, A1/A2 routing, input check); awaiting review 2026-12-02.
 - [ ] par-17 (to draft): remove the `--defer` exemption everywhere; U21 divider 150k/20k
   (C25755/C25765) and SW1/SW2 B3U-1000P footprint on both boards.
 - [ ] par-16: apply the chosen ADC option in `kicad/` (AVDD 3.0 V, U39 RT9013-30GB(Z00) C130823,

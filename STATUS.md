@@ -19,14 +19,15 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 | Phase | Goal | State | Directives |
 |---|---|---|---|
 | 0. Repo, tools, report pipeline | `foundation` | **done** (PR #1 merged) | 9/9 |
-| 1. Parts and availability | `parts` | **running** | 17/21 done (rx1-05, par-04, par-12, rx1-03 accepted 2026-12-02); par-15 blocked on report gaps (being fixed); par-16, par-05, rx1-04 queued; par-17 to draft |
+| 1. Parts and availability | `parts` | **running** | 17/21 done (rx1-05, par-04, par-12, rx1-03 accepted 2026-12-02); par-15 awaiting review (2026-12-02); par-16, par-05, rx1-04 queued; par-17 to draft |
 | 2. RF chain level plan<br>3. Impedance and 50 Ω | `rf-review` | proposed (plan not approved) | rf-01, rf-02 |
 | 4. Testability, bring-up<br>5. ERC/DRC and layout checks | `layout-review` | proposed (plan not approved) | lay-01, lay-02, lay-03 |
 | 6. SPICE<br>7. Spurs | `sim-spurs` | proposed (plan not approved) | sim-05, sim-01 .. sim-04 |
 
 ## Waiting on you (the user)
 
-1. **2-RX ADC choice** after par-15 (being fixed): AD9238BSTZ-65 option A1 (one muxed bus,
+1. **Review par-15** (`reports/16_adc_2rx_ppt.pdf`, awaiting review 2026-12-02) and make the
+   **2-RX ADC choice**: AD9238BSTZ-65 option A1 (one muxed bus,
    routes nearly as is, thin skew and timing margins) or A2 (two buses, wide margins, needs hand
    layout around U8; a candidate for an interactive re-layout directive). par-16 then applies it.
 2. **Accepted 2026-12-02**: rx1-05, par-04, par-12, rx1-03 (notes in each Log). Your layout steps
@@ -79,8 +80,7 @@ B3U-1000P footprint on both boards (par-17); par-04 accepted with `--defer` to b
 
 Queued in `parts`, in goal order (all approved, all `Accept: user`):
 
-1. **par-15** (blocked 2026-12-02, being fixed): clean the LTC2292 stubs off the scratch boards
-   and rerun the flexible A2 routes, correct the report text, rebuild the PDFs.
+1. **par-15**: done, awaiting your review (2026-12-02).
 2. **par-17** (to draft for your approval): `--defer` removed everywhere, U21 150k/20k, SW1/SW2
    B3U-1000P footprint, both boards.
 3. **par-16**: apply your ADC choice in `kicad/` (amendment pending: RT9013, thermal, PSRR).
