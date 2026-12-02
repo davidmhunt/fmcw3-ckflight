@@ -347,9 +347,11 @@ def changes() -> list[dict]:
                  "(EN 1.2 V high, 0.5 V low)",
         check=sim + "; room: place_fix.csv SUP1 (SOT-23-5 spot, 7.7 mm from U23.6, bottom side), redone for the "
               "SOT-23-6 in step 3; top-edge search (rx1-05 step 9, chosen_space.py, place_edge.csv, pads and "
-              "courtyard 0.3 mm inside Edge.Cuts): at the edge as it is only a far top-side spot (97.9, 69.0), "
-              "25.6 mm from U23 pin 6, and with the top edge moved up 1 mm a near spot (120.2, 68.6) rot 90, "
-              "10.3 mm from U23 pin 6, longest route 11.2 mm, 1 via (the same spot at 2 and 3 mm); chosen by the "
+              "courtyard 0.3 mm inside Edge.Cuts, one board-fixed 0.05 mm grid): at the edge as it is only a far "
+              "top-side spot (98.0, 69.0) rot 0, 25.5 mm from U23 pin 6, longest route 31.1 mm, 3 vias, and with the "
+              "top edge moved up 1 mm a near spot (120.25, 68.6) rot 90, 10.3 mm from U23 pin 6, longest route "
+              "11.2 mm, 1 via (the same spot at 2 and 3 mm; U51 has the same far and near spots, so both cannot "
+              "take one: the part placed second goes further); chosen by the "
               "user 2026-12-01; placement and routing are the user's",
         board_row=R_F1C)
     add(kind="value", refs="R15", group="adc", **{"from": "33 ohm 0402, U6 CLK2 to the CLK node"},
@@ -412,11 +414,13 @@ def changes() -> list[dict]:
               "starts at 45.1 to 45.5 ms after 1V0 and 1V8 (1.44 to 2.27 ms without U51) and VCCO - VCCAUX stays "
               "at 1.498 V (2.604 V without U51); no power-up AD9237 clamp current above 0.78 nA; room near U25 "
               "(step 9, chosen_space.py, place_chosen.csv, route_chosen.csv): bottom side 5.5 mm from U25 pin 5, "
-              "every pad routes (longest 6.6 mm, 2 vias, 16.90 mm from the board edge); top side: no spot with "
+              "every pad routes (longest 6.5 mm, 2 vias, 16.95 mm from the board edge); top side: no spot with "
               "pads 1.0 mm from the edge; top-edge search (place_edge.csv, pads and courtyard 0.3 mm inside "
-              "Edge.Cuts): none at the edge as it is, and with the top edge moved up 1 mm a spot (120.2, 68.5) rot "
-              "90, 21.0 mm from U25 pin 5, longest route 16.4 mm, 2 vias (pad copper about 0.04 mm above today's "
-              "edge; the same spot at 2 and 3 mm; it is also U50's best top spot, so both cannot take it); the "
+              "Edge.Cuts, one board-fixed 0.05 mm grid): at the edge as it is only a far top-side spot (98.0, 69.0) "
+              "rot 0, 28.4 mm from U25 pin 5, longest route 31.9 mm, 4 vias (pads 0.89 mm from the edge; the same "
+              "place as U50's far spot), and with the top edge moved up 1 mm a near spot (120.1, 68.6) rot 90, "
+              "21.0 mm from U25 pin 5, longest route 16.4 mm, 2 vias (the same spot at 2 and 3 mm; it is also U50's "
+              "near spot, so both cannot take it); the "
               "user chose it 2026-12-01 after the step 4 A6 result; placement and routing are the user's",
         board_row=R_F1D)
     for i, r in enumerate(rows, 1):

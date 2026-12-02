@@ -44,8 +44,8 @@ The chosen fixes:
   **A6 is covered**: if the LD39200 power-good pulls low only from VIN 2.0 or 2.8 V (the sheet states nothing below 1.25 V), 3V3D (VCCO) with F1c only started at {{fact:a6_vcco_start}} ms, before 1V0 and 1V8, and VCCO - VCCAUX reached {{fact:a6_vm_28}} V ({{fact:a6_vm_margin}} V under the limit); with F1d it
   starts at {{fact:f1d_a6_vcco_start}} ms, after 1V0 ({{fact:f1d_a6_vccint_vit}} ms) and 1V8 ({{fact:f1d_a6_vccaux_start}} ms), and VCCO - VCCAUX stays at {{fact:f1d_a6_vm}} V. Power-up pins with F1d: the same as step 4 to {{fact:f1d_up_same_mv}} mV, CLK peak {{fact:f1d_up_clk_peak}} V, PDWN {{fact:f1d_up_pdwn_peak}} V, no AD9237 clamp current above {{fact:f1d_up_clamp_all_na}} nA in any F1d run.
   Power-off: {{fact:n_off_hold}} of {{fact:n_off}} rows hold; the DS181 recommendation fails for 1V8 and 3V3D against 1V0 and is accepted by you.
-- **Supervisor spots (pick one per supervisor, section 6b and 14)**: bottom side with no change of the board (U50 {{fact:SUP1_bottom_dist}} mm from U23 pin 6, U51 {{fact:U51_bottom_dist}} mm from U25 pin 5), or the top side. The top side needs the top edge moved up: **{{fact:sw_U50_min_ext_best}} mm** (the smallest tested) gives U50
-  a spot {{fact:sw_U50_1_dist}} mm from U23 pin 6; with no move U50 has only a far spot ({{fact:sw_U50_0_dist}} mm). U51 has no top-side spot at 0 mm and **{{fact:sw_U51_min_ext_best}} mm** gives it a spot {{fact:sw_U51_1_dist}} mm from U25 pin 5. {{fact:pair_short}}
+- **Supervisor spots (pick one per supervisor, section 6b and 14)**: bottom side with no change of the board (U50 {{fact:SUP1_bottom_dist}} mm from U23 pin 6, U51 {{fact:U51_bottom_dist}} mm from U25 pin 5), or the top side. On the top side a near spot needs the top edge moved up: **{{fact:sw_U50_min_ext_best}} mm** (the smallest tested) gives U50
+  a spot {{fact:sw_U50_1_dist}} mm from U23 pin 6; with no move U50 has only a far spot ({{fact:sw_U50_0_dist}} mm). U51 likewise has only a far spot at 0 mm ({{fact:sw_U51_0_dist}} mm, the same place) and **{{fact:sw_U51_min_ext_best}} mm** gives it a near spot {{fact:sw_U51_1_dist}} mm from U25 pin 5. {{fact:pair_short}}
 - **Open**: the weak-diode and strong-clamp combination above; the PDWN low level at a 125 C diode ({{fact:pdwn_low_125}} V against 0.8 V; {{fact:pdwn_low_85}} V at 85 C); the supervisor spots (your pick);
   the fast-corner 1V8 and 3V3D ramps are under the 0.2 ms of DS181 Table 7; the U25 EN node reaches {{fact:f1d_en_peak_hi}} V for under 1 ms while 3V8 rises, between the LD39200 EN levels 0.5 V and 1.2 V (A16).
 
@@ -181,7 +181,7 @@ router of `analysis/11_board_1rx/route_space.py`; placement and routing stay you
 
 The search keeps every pad inside the board outline (read headless) by a set clearance. Option 1 (bottom side, 7.7 mm from U23 pin 6): room found and every pad routes, longest route {{fact:SUP1_bottom_len}} mm, {{fact:SUP1_bottom_vias}} vias in total, pads {{fact:edge_SUP1_bottom}} mm from the board edge.
 Top side, up to 30 mm from U23 pin 6: **no spot with the pads 1.0 mm from the board edge** ({{fact:edge_SUP1_top}}). The first search did not check the outline and returned a spot 0.01 mm from the edge; that spot is dropped. With the clearance
-relaxed to 0.5 mm the top side has one spot (option 2): 25.6 mm from U23 pin 6, pads {{fact:edge_SUP1_top_edge05}} mm from the edge, every pad routes, longest route {{fact:SUP1_top_edge05_len}} mm, {{fact:SUP1_top_edge05_vias}} vias in total. The EN and SENSE lines are DC, so route length does not matter electrically.
+relaxed to 0.5 mm the top side has one spot (option 2): {{fact:SUP1_top_edge05_dist}} mm from U23 pin 6, pads {{fact:edge_SUP1_top_edge05}} mm from the edge, every pad routes, longest route {{fact:SUP1_top_edge05_len}} mm, {{fact:SUP1_top_edge05_vias}} vias in total. The EN and SENSE lines are DC, so route length does not matter electrically.
 
 Supervisor options in JLC stock (database read 2026-12-01, as recorded in the Rev A mockup):
 
@@ -222,7 +222,7 @@ Every F1d main case, release times and order:
 {{fact:md_cases_f1d}}
 
 **Where U51 can go** (`chosen_space.py`, as for U50; placement and routing stay yours). Bottom side, within 12 mm of U25 pin 5: room found at ({{fact:U51_bottom_dist}} mm from the anchor), every pad routes, longest route {{fact:U51_bottom_len}} mm, {{fact:U51_bottom_vias}} vias in all, pads {{fact:edge_U51_bottom}} mm from the board edge.
-Top side, within 30 mm, pads 1.0 mm from the edge: {{fact:edge_U51_top}}. With the pads 0.5 mm inside, one spot {{fact:U51_top_edge05_dist}} mm from U25 pin 5, longest route {{fact:U51_top_edge05_len}} mm, {{fact:U51_top_edge05_vias}} vias.
+Top side, within 30 mm, pads 1.0 mm from the edge: {{fact:edge_U51_top}}. With the pads 0.5 mm inside, one spot {{fact:U51_top_edge05_dist}} mm from U25 pin 5, longest route {{fact:U51_top_edge05_len}} mm, {{fact:U51_top_edge05_vias}} vias (the far spot of the top-edge search below, with pads and courtyard 0.3 mm inside: {{fact:sw_U51_0_dist}} mm).
 
 ![U51, bottom side](build/u51_place_bottom.png)
 
@@ -233,8 +233,9 @@ Top side, within 30 mm, pads 1.0 mm from the edge: {{fact:edge_U51_top}}. With t
 {{fact:md_place_edge}}
 
 - **U50** (F1c): at 0 mm only the far spot ({{fact:sw_U50_0_dist}} mm from U23 pin 6, route {{fact:sw_U50_0_len}} mm, {{fact:sw_U50_0_vias}} vias). The smallest tested extension that gives a near spot is **{{fact:sw_U50_min_ext_best}} mm**: ({{fact:sw_U50_1_x}}, {{fact:sw_U50_1_y}}) rot {{fact:sw_U50_1_rot}}, {{fact:sw_U50_1_dist}} mm from U23 pin 6, longest route {{fact:sw_U50_1_len}} mm, {{fact:sw_U50_1_vias}} via; its pads sit within today's outline and its courtyard needs the 0.3 mm. The same spot at 2 and 3 mm (pad clearance {{fact:sw_U50_2_edge}} and {{fact:sw_U50_3_edge}} mm).
-- **U51** (F1d): none at 0 mm. The smallest tested extension that gives a spot is **{{fact:sw_U51_min_ext_best}} mm**: ({{fact:sw_U51_1_x}}, {{fact:sw_U51_1_y}}) rot {{fact:sw_U51_1_rot}}, {{fact:sw_U51_1_dist}} mm from U25 pin 5, longest route {{fact:sw_U51_1_len}} mm, {{fact:sw_U51_1_vias}} vias; its pad copper extends about 0.04 mm above today's edge. The same spot at 2 and 3 mm.
-- **Both at once**: the best top-side spots of U50 and U51 at 1 to 3 mm are the same place (the two parts cannot both take it). {{fact:pair_how_text}}
+- **U51** (F1d): at 0 mm only the far spot ({{fact:sw_U51_0_dist}} mm from U25 pin 5, route {{fact:sw_U51_0_len}} mm, {{fact:sw_U51_0_vias}} vias), the same place as the far spot of U50. The smallest tested extension that gives a near spot is **{{fact:sw_U51_min_ext_best}} mm**: ({{fact:sw_U51_1_x}}, {{fact:sw_U51_1_y}}) rot {{fact:sw_U51_1_rot}}, {{fact:sw_U51_1_dist}} mm from U25 pin 5, longest route {{fact:sw_U51_1_len}} mm, {{fact:sw_U51_1_vias}} vias. The same spot at 2 and 3 mm.
+- **Search grid**: both supervisors are searched on one board-fixed 0.05 mm grid. The first run used a 0.1 mm grid anchored at each part's own pad; U51's grid stepped over the far spot, whose window at the edge is about 0.05 mm wide, and reported none at 0 mm (corrected after the review).
+- **Both at once**: the far spots at 0 mm are one place and so are the near spots at 1 to 3 mm (the two parts cannot both take the same one). {{fact:pair_how_text}}
 
 ![U50 near spot with the top edge moved up 1 mm (dashed)](build/u50_place_ext1.png)
 
@@ -375,7 +376,7 @@ Probe 12 V removal with a trigger on 12 V and 3V0, CLK, VIN+, PDWN, 1V8, 3V3D an
 # 14. Result and what you decide
 
 1. **Supervisor spots, one per supervisor (section 6b).** U50 (F1c): A bottom side, {{fact:SUP1_bottom_dist}} mm from U23 pin 6, {{fact:SUP1_bottom_len}} mm route, no change of the board; B top side, far spot ({{fact:sw_U50_0_dist}} mm, route {{fact:sw_U50_0_len}} mm) with no change; C top side, near spot ({{fact:sw_U50_1_dist}} mm, route {{fact:sw_U50_1_len}} mm) with the top edge moved up
-   {{fact:sw_U50_min_ext_best}} mm. U51 (F1d): A bottom side, {{fact:U51_bottom_dist}} mm from U25 pin 5, {{fact:U51_bottom_len}} mm route, no change; B top side, none at 0 mm with the 0.3 mm rule (one spot with the pads 0.5 mm inside); C top side, ({{fact:sw_U51_1_dist}} mm, route {{fact:sw_U51_1_len}} mm) with the top edge moved up {{fact:sw_U51_min_ext_best}} mm. {{fact:pair_short}} You pick the spots and route them.
+   {{fact:sw_U50_min_ext_best}} mm. U51 (F1d): A bottom side, {{fact:U51_bottom_dist}} mm from U25 pin 5, {{fact:U51_bottom_len}} mm route, no change; B top side, far spot ({{fact:sw_U51_0_dist}} mm, route {{fact:sw_U51_0_len}} mm, the same place as the far spot of U50) with no change; C top side, near spot ({{fact:sw_U51_1_dist}} mm, route {{fact:sw_U51_1_len}} mm) with the top edge moved up {{fact:sw_U51_min_ext_best}} mm. {{fact:pair_short}} You pick the spots and route them.
 2. **FPGA power-up order in the A6 case.** Covered by F1d: 3V3D starts at {{fact:f1d_a6_vcco_start}} ms, after 1V0 and 1V8, in every A6 run; VCCO - VCCAUX {{fact:f1d_a6_vm}} V. Measure the PG level and the U25 EN node at bring-up (lay-03) to confirm it; nothing is left to decide.
 3. **PDWN low level with D9B** on R992 10k: {{fact:pdwn_low_85}} V at 85 C, {{fact:pdwn_low_125}} V at 125 C against 0.8 V: keep D9B, lower R992, or take 85 C as the limit.
 4. **Weak BAT54C with a strong AD9237 clamp** lets {{fact:wcs_clk_ua}} uA into CLK at removal; both ends are assumptions (A1, A9). Accept, or measure at lay-03.

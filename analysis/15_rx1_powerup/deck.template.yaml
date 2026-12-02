@@ -20,7 +20,7 @@ slides:
     title: "Result at a glance (2 of 2)"
     bullets:
       - "FPGA power-up: 1V0, then 1V8, then 3V3D, held by design with F1c and F1d in every main and A6 case ({{n_runs_f1d}} runs): 1V8 follows 1V0 by {{m_on-VCCINT-VCCAUX}} ms (was {{mb_on-VCCINT-VCCAUX}} ms), 3V3D follows 1V8 by {{m_on-VCCAUX-VCCO}} ms; VCCO - VCCAUX at most {{f1d_vm_all}} V. A6 is covered: without F1d 3V3D started at {{a6_vcco_start}} ms, before 1V0 and 1V8 (VCCO - VCCAUX {{a6_vm_28}} V); with F1d at {{f1d_a6_vcco_start}} ms. Power-off order: as is, accepted by you on 2026-12-01."
-      - "Supervisor spots (your pick, last slides): bottom side needs no change of the board (U50 {{SUP1_bottom_dist}} mm, U51 {{U51_bottom_dist}} mm from its anchor). On the top side U50 needs the top edge moved up {{sw_U50_min_ext_best}} mm for a near spot, U51 {{sw_U51_min_ext_best}} mm; with no move U50 has only a far spot and U51 none."
+      - "Supervisor spots (your pick, last slides): bottom side needs no change of the board (U50 {{SUP1_bottom_dist}} mm, U51 {{U51_bottom_dist}} mm from its anchor). On the top side U50 needs the top edge moved up {{sw_U50_min_ext_best}} mm for a near spot, U51 {{sw_U51_min_ext_best}} mm; with no move each has only a far spot, the same place (U50 {{sw_U50_0_dist}} mm, U51 {{sw_U51_0_dist}} mm from its anchor)."
       - "Open: weak BAT54C with a strong AD9237 clamp lets {{wcs_clk_ua}} uA into CLK at removal; the PDWN low level at 125 C; the supervisor spots; the U25 EN node reaches {{f1d_en_peak_hi}} V for under 1 ms (A16). Nothing under kicad/ or kicad-1rx/ was changed."
     note: "Every number comes from a datasheet on file (manifest id and page) or from the LTspice runs of this analysis (analysis/15_rx1_powerup/sim). The choices F1c, F1d, F3a and F4e are yours (2026-12-01); no other fix is proposed."
 
@@ -133,7 +133,7 @@ slides:
     figures: [sup_place_bottom.png, sup_place_top.png]
     bullets:
       - "Option 1, bottom side, {{SUP1_bottom_len}} mm longest route, {{SUP1_bottom_vias}} vias over the four pads, pads {{edge_SUP1_bottom}} mm from the board edge: room found, every pad routes."
-      - "Top side, within 30 mm: no spot with the pads 1.0 mm from the board edge ({{edge_SUP1_top}}); the first search ignored the edge and returned one 0.01 mm from it. With 0.5 mm one spot, option 2: 25.6 mm from U23 pin 6, pads {{edge_SUP1_top_edge05}} mm from the edge, {{SUP1_top_edge05_len}} mm longest route, {{SUP1_top_edge05_vias}} vias."
+      - "Top side, within 30 mm: no spot with the pads 1.0 mm from the board edge ({{edge_SUP1_top}}); the first search ignored the edge and returned one 0.01 mm from it. With 0.5 mm one spot, option 2: {{SUP1_top_edge05_dist}} mm from U23 pin 6, pads {{edge_SUP1_top_edge05}} mm from the edge, {{SUP1_top_edge05_len}} mm longest route, {{SUP1_top_edge05_vias}} vias."
       - "The EN and SENSE lines are DC, so route length does not matter electrically. Placement and routing are yours."
     sources: "analysis/15_rx1_powerup/chosen_space.py, place_chosen.csv, route_chosen.csv; kicad-1rx/fmcw3_1rx.kicad_pcb (read headless)"
 
@@ -203,7 +203,7 @@ slides:
     figures: [u51_place_bottom.png, u51_place_top.png]
     bullets:
       - "Bottom side, within 12 mm of U25 pin 5: {{U51_bottom_dist}} mm from the anchor, {{U51_bottom_len}} mm longest route, {{U51_bottom_vias}} vias over the four pads, pads {{edge_U51_bottom}} mm from the board edge: room found, every pad routes."
-      - "Top side, within 30 mm, pads 1.0 mm from the edge: {{edge_U51_top}}. With 0.5 mm one spot, {{U51_top_edge05_dist}} mm from U25 pin 5, pads {{edge_U51_top_edge05}} mm from the edge, {{U51_top_edge05_len}} mm longest route, {{U51_top_edge05_vias}} vias."
+      - "Top side, within 30 mm, pads 1.0 mm from the edge: {{edge_U51_top}}. With 0.5 mm one spot, {{U51_top_edge05_dist}} mm from U25 pin 5, pads {{edge_U51_top_edge05}} mm from the edge, {{U51_top_edge05_len}} mm longest route, {{U51_top_edge05_vias}} vias (the far spot of the top-edge search at 0 mm, pads and courtyard 0.3 mm inside: {{sw_U51_0_dist}} mm)."
       - "The EN and SENSE lines are DC, so route length does not matter electrically. Placement and routing are yours."
     sources: "analysis/15_rx1_powerup/chosen_space.py, place_chosen.csv, route_chosen.csv; kicad-1rx/fmcw3_1rx.kicad_pcb (read headless)"
 
@@ -220,8 +220,8 @@ slides:
     title: "Top edge up 1 mm: near spots of U50 and U51"
     figures: [u50_place_ext1.png, u51_place_ext1.png]
     bullets:
-      - "U50: the smallest tested extension that gives a near spot is {{sw_U50_min_ext_best}} mm ({{sw_U50_1_dist}} mm from U23 pin 6, route {{sw_U50_1_len}} mm). At 0 mm only the far spot ({{sw_U50_0_dist}} mm, route {{sw_U50_0_len}} mm). U51: none at 0 mm, {{sw_U51_min_ext_best}} mm gives a spot ({{sw_U51_1_dist}} mm from U25 pin 5, route {{sw_U51_1_len}} mm), its pad copper about 0.04 mm above today's edge."
-      - "The best top-side spots of U50 and U51 at 1 to 3 mm are the same place, so both cannot take it. {{pair_short}}"
+      - "U50: the smallest tested extension that gives a near spot is {{sw_U50_min_ext_best}} mm ({{sw_U50_1_dist}} mm from U23 pin 6, route {{sw_U50_1_len}} mm). At 0 mm only the far spot ({{sw_U50_0_dist}} mm, route {{sw_U50_0_len}} mm). U51: at 0 mm only the far spot ({{sw_U51_0_dist}} mm from U25 pin 5, route {{sw_U51_0_len}} mm); {{sw_U51_min_ext_best}} mm gives the near spot ({{sw_U51_1_dist}} mm, route {{sw_U51_1_len}} mm)."
+      - "The far spots at 0 mm are the same place and so are the near spots at 1 to 3 mm, so both cannot take the same one. {{pair_short}}"
     sources: "analysis/15_rx1_powerup/chosen_space.py, place_edge.csv, place_edge_pair.csv"
 
   - layout: table
@@ -236,7 +236,7 @@ slides:
   - layout: followup
     title: "F1d: what stays open"
     fields:
-      - ["Supervisor spots", "Your pick per supervisor (the pick-one slide). The top side needs the top edge moved up {{sw_U50_min_ext_best}} mm for U50 and {{sw_U51_min_ext_best}} mm for U51; both cannot take the same spot. {{pair_short}}"]
+      - ["Supervisor spots", "Your pick per supervisor (the pick-one slide). On the top side a near spot needs the top edge moved up {{sw_U50_min_ext_best}} mm for U50 and {{sw_U51_min_ext_best}} mm for U51; with no move each has a far spot ({{sw_U50_0_dist}} and {{sw_U51_0_dist}} mm, the same place); both cannot take the same spot. {{pair_short}}"]
       - ["U25 EN node", "The node follows 3V8 until U51's VDD passes VPOR 0.8 V: {{f1d_en_peak_lo}} to {{f1d_en_peak_hi}} V for under 1 ms (F1c only: {{s4_en_peak_lo}} to {{s4_en_peak_hi}} V), between the LD39200 EN levels 0.5 V and 1.2 V. U25 starts in no run; the sheet states no response between the levels (A16). The bench should look at U25 EN and 3V3D in the first millisecond."]
       - ["A6", "Covered: 3V3D starts at {{f1d_a6_vcco_start}} ms after 1V0 and 1V8 in all {{f1d_a6_n}} runs. The PG level at low VIN is still worth one measurement (lay-03)."]
       - ["2-RX", "The 2-RX supervisors go in through par-12; the runs here are the 1-RX board."]
@@ -355,7 +355,7 @@ slides:
     sources: "analysis/15_rx1_powerup/sim/chosen.json (main and before); sim/powerup.json; adi-ad9237-datasheet p.4, p.7"
 
   - layout: table
-    title: "Power-up, every case: pins, clamps (1 of 3)"
+    title: "Power-up, every case: pins, clamps"
     table: cases_up_chosen.csv
     widths: [3.4, 2.3, 2.3, 2.3, 2.3]
     size: 9
@@ -364,7 +364,7 @@ slides:
     sources: "analysis/15_rx1_powerup/sim/chosen.json (main)"
 
   - layout: table
-    title: "Removal, every case: pins, clamps (2 of 3)"
+    title: "Removal, every case: pins, clamps"
     table: cases_down_chosen.csv
     widths: [3.2, 2.1, 2.1, 2.1, 2.1, 1.0]
     size: 9
@@ -375,7 +375,7 @@ slides:
     sources: "analysis/15_rx1_powerup/sim/chosen.json (main)"
 
   - layout: table
-    title: "Every case: BAT54C currents (3 of 3)"
+    title: "Every case: BAT54C currents"
     table: cases_diodes_chosen.csv
     widths: [3.3, 1.15, 1.15, 1.15, 1.15, 1.15, 1.15, 1.15, 1.15]
     size: 9
@@ -395,7 +395,7 @@ slides:
     sources: "analysis/15_rx1_powerup/sim/chosen.json (chosen_sim.py, {{n_runs}} runs, {{n_checks_ch_ok}} of {{n_checks_ch}} sanity checks); sim/chosen_f1d.json ({{n_runs_f1d}} runs, {{n_checks_f1d_ok}} of {{n_checks_f1d}})"
 
   - layout: table
-    title: "Sets pin by pin, diode by diode (1 of 2)"
+    title: "Sets pin by pin, diode by diode (1 of 3)"
     table: sets_pins_a_chosen.csv
     widths: [1.9, 0.8, 1.2, 1.2, 1.3, 1.2, 1.2, 1.4, 2.3]
     size: 8.5
@@ -404,7 +404,7 @@ slides:
     sources: "analysis/15_rx1_powerup/sim/chosen.json (sets)"
 
   - layout: table
-    title: "Sets pin by pin, diode by diode (2 of 2)"
+    title: "Sets pin by pin, diode by diode (2 of 3)"
     table: sets_pins_b_chosen.csv
     widths: [1.9, 0.8, 1.2, 1.2, 1.3, 1.2, 1.2, 1.4, 2.3]
     size: 8.5
@@ -478,7 +478,7 @@ slides:
   - layout: decisions
     title: "For your review"
     bullets:
-      - "Pick the spot for each supervisor (the pick-one slide): A bottom side, no change of the board (U50 {{SUP1_bottom_dist}} mm, U51 {{U51_bottom_dist}} mm from the anchor); B top side with no change (U50 far spot only, U51 none at the 0.3 mm rule); C top side with the top edge moved up {{sw_U50_min_ext_best}} mm (U50) or {{sw_U51_min_ext_best}} mm (U51). They cannot both take the same top spot."
+      - "Pick the spot for each supervisor (the pick-one slide): A bottom side, no change of the board (U50 {{SUP1_bottom_dist}} mm, U51 {{U51_bottom_dist}} mm from the anchor); B top side with no change (the far spot, {{sw_U50_0_dist}} mm for U50, {{sw_U51_0_dist}} mm for U51, the same place for both); C top side with the top edge moved up {{sw_U50_min_ext_best}} mm (U50) or {{sw_U51_min_ext_best}} mm (U51). They cannot both take the same top spot."
       - "FPGA order in the A6 case: covered by F1d, nothing to decide. 3V3D starts at {{f1d_a6_vcco_start}} ms after 1V0 and 1V8; measure the PG level and the U25 EN node at bring-up to confirm."
       - "PDWN low level with D9B on R992 10k: {{pdwn_low_85}} V at 85 C, {{pdwn_low_125}} V at 125 C against 0.8 V. Keep D9B, lower R992, or take 85 C as the limit."
       - "Weak BAT54C with a strong AD9237 clamp lets {{wcs_clk_ua}} uA into CLK at removal (both assumed). Accept, or measure at lay-03."

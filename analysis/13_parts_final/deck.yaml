@@ -191,7 +191,7 @@ slides:
     bought: JLC stock
   - n: 18
     title: Power-order fixes (U50, U51, R15, R997, D8, D9)
-    why: 'Chosen 2026-12-01: 1V0 supervisor, CLK divider, pin clamps'
+    why: 'Chosen 2026-12-01: 1V0 and 1V8 supervisors, CLK divider, pin clamps'
     boards: 1-RX
     change: Circuit change
     bought: JLC stock
@@ -1567,7 +1567,7 @@ slides:
   - 4.0
   - 6.9
   size: 10.5
-  note: 'Placement and routing are the user''s. rx1-05 reports the room on the real footprints: U50 on the bottom side 7.7 mm from U23 pin 6, U51 on the bottom side 5.5 mm from U25 pin 5; the top side has no spot with pads 1.0 mm from the board edge. With the top edge moved up 1 mm (computed, not applied) both have a near top-side spot, the same one: U50 10.3 mm from U23 pin 6, U51 21.0 mm from U25 pin 5; at the edge as it is U50 has only a far spot (25.6 mm) and U51 none.'
+  note: 'Placement and routing are the user''s. rx1-05 reports the room on the real footprints: U50 on the bottom side 7.7 mm from U23 pin 6, U51 on the bottom side 5.5 mm from U25 pin 5; the top side has no spot with pads 1.0 mm from the board edge. At the edge as it is (pads and courtyard 0.3 mm inside) each has only a far top-side spot, the same one: U50 25.5 mm from U23 pin 6, U51 28.4 mm from U25 pin 5, so both cannot take it. With the top edge moved up 1 mm (computed, not applied) both have a near top-side spot, again the same one: U50 10.3 mm from U23 pin 6, U51 21.0 mm from U25 pin 5; the part placed second goes to a further spot.'
   sources:
   - parts/rx1_changes.csv
   - ti-tps3808-datasheet p.4

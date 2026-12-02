@@ -1435,21 +1435,36 @@ def build(facts: dict) -> dict:
         F["pair_how_text"] = F["pair_short"] = "Whether both fit on the top side together was not run."
     else:
         bits = []
+        fits = {}                                   # ext -> the rows of the first order that places both
         for ext in (0, 1, 2, 3):
-            pr_ = [r for r in pair if r["ext_mm"] == str(ext)]
-            fit = [r for r in pr_ if r["found"] == "True"]
-            both = len(fit) == 2 and len({r["order"] for r in fit}) == 1
-            F[f"pair_{ext}_fit"] = "yes" if both else "no"
-            if both:
-                F[f"pair_{ext}_how"] = "; ".join(pair_part(r) for r in fit)
-                bits.append(f"{ext} mm: yes ({F[f'pair_{ext}_how']})")
-            else:
-                bits.append(f"{ext} mm: no (" + ("U50 takes its far spot and U51 has none, in either order" if ext == 0 else "neither order fits both") + ")")
-        F["pair_how_text"] = ("Both on the top side at once (place_edge_pair.csv: U50 placed first, U51 in the room left; the other order is tried only when this one fails and was not run for 1 to 3 mm): "
-                               + "; ".join(bits) + ". With both on the top side one is near and the other far.")
-        r1 = [r for r in pair if r["ext_mm"] == "1" and r["part"] == "U51" and r["found"] == "True"]
-        F["pair_short"] = ("Both on the top side together: not at 0 mm; from 1 mm yes, but only one takes the near spot (with U50 there, U51 goes to (%s, %s), %s mm from U25 pin 5, longest route %.1f mm, %s vias)."
-                           % (r1[0]["part_x"], r1[0]["part_y"], r1[0]["dist_from_anchor_mm"], max(float(x.split()[-1]) for x in r1[0]["length_mm"].split(";")), r1[0]["vias"])) if r1 else F["pair_how_text"]
+            descr = []
+            for order in ("U50 then U51", "U51 then U50"):
+                rr = sorted((r for r in pair if r["ext_mm"] == str(ext) and r["order"] == order), key=lambda r: int(r["position"]))
+                if not rr:
+                    continue
+                if len(rr) == 2 and all(r["found"] == "True" for r in rr):
+                    descr.append(f"{order}: both fit, " + "; ".join(pair_part(r) for r in rr))
+                    fits.setdefault(ext, []).append(rr)
+                elif rr[0]["found"] != "True":
+                    descr.append(f"{order}: no, {rr[0]['part']} has no spot")
+                else:
+                    descr.append(f"{order}: no, {rr[0]['part']} takes ({rr[0]['part_x']}, {rr[0]['part_y']}), "
+                                 f"{rr[0]['dist_from_anchor_mm']} mm from its anchor, and {rr[1]['part']} has no spot left")
+            F[f"pair_{ext}_fit"] = "yes" if ext in fits else "no"
+            bits.append(f"{ext} mm: " + "; ".join(descr))
+        F["pair_how_text"] = ("Both on the top side at once (place_edge_pair.csv: the first part takes its first routable spot and its body and courtyard "
+                              "block the search for the second; both orders at every extension; pads and courtyard 0.3 mm inside): "
+                              + " / ".join(bits) + ".")
+        ext_fit = min(fits) if fits else None
+        if ext_fit is None:
+            F["pair_short"] = "Both on the top side together: not in the tested range (0 to 3 mm)."
+        else:
+            def _near(r):
+                return f"{r['part']} ({r['part_x']}, {r['part_y']}), {r['dist_from_anchor_mm']} mm from its anchor"
+            F["pair_short"] = (f"Both on the top side together: {'at 0 mm' if ext_fit == 0 else 'not at 0 mm; from ' + str(ext_fit) + ' mm'}, "
+                               "but the near spot of each part is the same place, so the part placed second goes to a further one ("
+                               + "; ".join(f"{rr[0]['order']}: {_near(rr[0])}, then {_near(rr[1])}" for rr in fits[ext_fit]) + ").")
+        F["pair_ext_fit"] = "none" if ext_fit is None else str(ext_fit)
     pick_h = ["Option", "Supervisor", "Side and spot", "From its anchor", "Longest route mm, vias", "Top edge needed", "Pad to the board edge mm"]
     u50s, u51s = [sweep("U50", e) for e in range(4)], [sweep("U51", e) for e in range(4)]
     pick = [
@@ -1461,12 +1476,11 @@ def build(facts: dict) -> dict:
          f"{u50s[1]['len']}, {u50s[1]['vias']}", "up 1 mm (the same spot at 2 and 3 mm)", u50s[1]["edge"] + " (against the moved edge)"],
         ["U51-A", "U51 (F1d)", f"bottom side at ({place_xy(place, 'U51_bottom')})", f"{F['U51_bottom_dist']} mm from U25 pin 5",
          f"{F['U51_bottom_len']}, {F['U51_bottom_vias']}", "no change", F["edge_U51_bottom"]],
-        ["U51-B", "U51 (F1d)", "top side at 0 mm: none with pads and courtyard 0.3 mm inside; with only the pads 0.5 mm inside "
-         f"({place_xy(place, 'U51_top_edge05')})", f"{F['U51_top_edge05_dist']} mm from U25 pin 5",
-         f"{F['U51_top_edge05_len']}, {F['U51_top_edge05_vias']}", "no change (0 mm)", F["edge_U51_top_edge05"]],
+        ["U51-B", "U51 (F1d)", f"top side, far spot ({u51s[0]['x']}, {u51s[0]['y']}) rot {u51s[0]['rot']}", f"{u51s[0]['dist']} mm from U25 pin 5",
+         f"{u51s[0]['len']}, {u51s[0]['vias']}", "no change (0 mm)", u51s[0]["edge"]],
         ["U51-C", "U51 (F1d)", f"top side, near spot ({u51s[1]['x']}, {u51s[1]['y']}) rot {u51s[1]['rot']}", f"{u51s[1]['dist']} mm from U25 pin 5",
          f"{u51s[1]['len']}, {u51s[1]['vias']}", "up 1 mm (the same spot at 2 and 3 mm)",
-         u51s[1]["edge"] + (" (pad copper about 0.04 mm above today's edge)" if u51s[1]["beyond"] else "") + " against the moved edge"],
+         u51s[1]["edge"] + (" (pad copper above today's edge)" if u51s[1]["beyond"] else "") + " against the moved edge"],
     ]
     write_csv("sup_pick.csv", pick_h, pick)
     F["md_sup_pick"] = md_table(pick_h, pick, [0.06, 0.09, 0.25, 0.14, 0.12, 0.17, 0.17])

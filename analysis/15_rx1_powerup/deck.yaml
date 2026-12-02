@@ -17,7 +17,7 @@ slides:
   title: Result at a glance (2 of 2)
   bullets:
   - 'FPGA power-up: 1V0, then 1V8, then 3V3D, held by design with F1c and F1d in every main and A6 case (114 runs): 1V8 follows 1V0 by +19.81 to +20.15 ms (was -2.94 to +0.55 ms), 3V3D follows 1V8 by +20.15 to +20.39 ms; VCCO - VCCAUX at most 1.498 V. A6 is covered: without F1d 3V3D started at 1.44 to 2.27 ms, before 1V0 and 1V8 (VCCO - VCCAUX 2.604 V); with F1d at 45.1 to 45.5 ms. Power-off order: as is, accepted by you on 2026-12-01.'
-  - 'Supervisor spots (your pick, last slides): bottom side needs no change of the board (U50 7.7 mm, U51 5.5 mm from its anchor). On the top side U50 needs the top edge moved up 1 mm for a near spot, U51 1 mm; with no move U50 has only a far spot and U51 none.'
+  - 'Supervisor spots (your pick, last slides): bottom side needs no change of the board (U50 7.7 mm, U51 5.5 mm from its anchor). On the top side U50 needs the top edge moved up 1 mm for a near spot, U51 1 mm; with no move each has only a far spot, the same place (U50 25.5 mm, U51 28.4 mm from its anchor).'
   - 'Open: weak BAT54C with a strong AD9237 clamp lets 27.1 uA into CLK at removal; the PDWN low level at 125 C; the supervisor spots; the U25 EN node reaches 0.78 V for under 1 ms (A16). Nothing under kicad/ or kicad-1rx/ was changed.'
   note: Every number comes from a datasheet on file (manifest id and page) or from the LTspice runs of this analysis (analysis/15_rx1_powerup/sim). The choices F1c, F1d, F3a and F4e are yours (2026-12-01); no other fix is proposed.
 - layout: table
@@ -174,8 +174,8 @@ slides:
   - sup_place_bottom.png
   - sup_place_top.png
   bullets:
-  - 'Option 1, bottom side, 7.8 mm longest route, 4 vias over the four pads, pads 14.51 mm from the board edge: room found, every pad routes.'
-  - 'Top side, within 30 mm: no spot with the pads 1.0 mm from the board edge (none); the first search ignored the edge and returned one 0.01 mm from it. With 0.5 mm one spot, option 2: 25.6 mm from U23 pin 6, pads 0.88 mm from the edge, 31.0 mm longest route, 3 vias.'
+  - 'Option 1, bottom side, 7.8 mm longest route, 4 vias over the four pads, pads 14.50 mm from the board edge: room found, every pad routes.'
+  - 'Top side, within 30 mm: no spot with the pads 1.0 mm from the board edge (none); the first search ignored the edge and returned one 0.01 mm from it. With 0.5 mm one spot, option 2: 25.5 mm from U23 pin 6, pads 0.89 mm from the edge, 31.1 mm longest route, 3 vias.'
   - The EN and SENSE lines are DC, so route length does not matter electrically. Placement and routing are yours.
   sources: analysis/15_rx1_powerup/chosen_space.py, place_chosen.csv, route_chosen.csv; kicad-1rx/fmcw3_1rx.kicad_pcb (read headless)
 - layout: table
@@ -202,7 +202,7 @@ slides:
   title: 'F1c: what stays open'
   fields:
   - - Supervisor spot
-    - Option 1 (bottom side) fits with room to spare. The top side has no spot with pads 1.0 mm from the edge; option 2 has pads 0.5 mm from it and a 31.0 mm route; with the top edge moved up 1 mm a near spot opens (10.3 mm from U23 pin 6). You pick the spot (pick-one slide at the end) and route it, rx1-03 applies the nets.
+    - Option 1 (bottom side) fits with room to spare. The top side has no spot with pads 1.0 mm from the edge; option 2 has pads 0.5 mm from it and a 31.1 mm route; with the top edge moved up 1 mm a near spot opens (10.3 mm from U23 pin 6). You pick the spot (pick-one slide at the end) and route it, rx1-03 applies the nets.
   - - A6 case
     - 'Covered by F1d (next section): without it 3V3D started at 1.44 to 2.27 ms, before 1V0 (4.92 to 4.97 ms) and 1V8, with VCCO - VCCAUX 2.604 V; with F1d it starts at 45.1 to 45.5 ms. Bring-up still measures the PG level.'
   - - FPGA ramps
@@ -273,8 +273,8 @@ slides:
   - u51_place_bottom.png
   - u51_place_top.png
   bullets:
-  - 'Bottom side, within 12 mm of U25 pin 5: 5.5 mm from the anchor, 6.6 mm longest route, 2 vias over the four pads, pads 16.90 mm from the board edge: room found, every pad routes.'
-  - 'Top side, within 30 mm, pads 1.0 mm from the edge: none. With 0.5 mm one spot, 28.5 mm from U25 pin 5, pads 0.83 mm from the edge, 31.9 mm longest route, 4 vias.'
+  - 'Bottom side, within 12 mm of U25 pin 5: 5.5 mm from the anchor, 6.5 mm longest route, 2 vias over the four pads, pads 16.95 mm from the board edge: room found, every pad routes.'
+  - 'Top side, within 30 mm, pads 1.0 mm from the edge: none. With 0.5 mm one spot, 28.4 mm from U25 pin 5, pads 0.89 mm from the edge, 31.9 mm longest route, 4 vias (the far spot of the top-edge search at 0 mm, pads and courtyard 0.3 mm inside: 28.4 mm).'
   - The EN and SENSE lines are DC, so route length does not matter electrically. Placement and routing are yours.
   sources: analysis/15_rx1_powerup/chosen_space.py, place_chosen.csv, route_chosen.csv; kicad-1rx/fmcw3_1rx.kicad_pcb (read headless)
 - layout: table
@@ -299,8 +299,8 @@ slides:
   - u50_place_ext1.png
   - u51_place_ext1.png
   bullets:
-  - 'U50: the smallest tested extension that gives a near spot is 1 mm (10.3 mm from U23 pin 6, route 11.2 mm). At 0 mm only the far spot (25.6 mm, route 31.0 mm). U51: none at 0 mm, 1 mm gives a spot (21.0 mm from U25 pin 5, route 16.4 mm), its pad copper about 0.04 mm above today''s edge.'
-  - 'The best top-side spots of U50 and U51 at 1 to 3 mm are the same place, so both cannot take it. Both on the top side together: not at 0 mm; from 1 mm yes, but only one takes the near spot (with U50 there, U51 goes to (98.6, 68.5), 28.4 mm from U25 pin 5, longest route 30.8 mm, 2 vias).'
+  - 'U50: the smallest tested extension that gives a near spot is 1 mm (10.3 mm from U23 pin 6, route 11.2 mm). At 0 mm only the far spot (25.5 mm, route 31.1 mm). U51: at 0 mm only the far spot (28.4 mm from U25 pin 5, route 31.9 mm); 1 mm gives the near spot (21.0 mm, route 16.4 mm).'
+  - 'The far spots at 0 mm are the same place and so are the near spots at 1 to 3 mm, so both cannot take the same one. Both on the top side together: not at 0 mm; from 1 mm, but the near spot of each part is the same place, so the part placed second goes to a further one (U50 then U51: U50 (120.25, 68.6), 10.3 mm from its anchor, then U51 (98.55, 68.6), 28.4 mm from its anchor; U51 then U50: U51 (120.1, 68.6), 21.0 mm from its anchor, then U50 (98.55, 68.6), 25.2 mm from its anchor).'
   sources: analysis/15_rx1_powerup/chosen_space.py, place_edge.csv, place_edge_pair.csv
 - layout: table
   title: Pick one per supervisor
@@ -321,7 +321,7 @@ slides:
   title: 'F1d: what stays open'
   fields:
   - - Supervisor spots
-    - 'Your pick per supervisor (the pick-one slide). The top side needs the top edge moved up 1 mm for U50 and 1 mm for U51; both cannot take the same spot. Both on the top side together: not at 0 mm; from 1 mm yes, but only one takes the near spot (with U50 there, U51 goes to (98.6, 68.5), 28.4 mm from U25 pin 5, longest route 30.8 mm, 2 vias).'
+    - 'Your pick per supervisor (the pick-one slide). On the top side a near spot needs the top edge moved up 1 mm for U50 and 1 mm for U51; with no move each has a far spot (25.5 and 28.4 mm, the same place); both cannot take the same spot. Both on the top side together: not at 0 mm; from 1 mm, but the near spot of each part is the same place, so the part placed second goes to a further one (U50 then U51: U50 (120.25, 68.6), 10.3 mm from its anchor, then U51 (98.55, 68.6), 28.4 mm from its anchor; U51 then U50: U51 (120.1, 68.6), 21.0 mm from its anchor, then U50 (98.55, 68.6), 25.2 mm from its anchor).'
   - - U25 EN node
     - 'The node follows 3V8 until U51''s VDD passes VPOR 0.8 V: 0.71 to 0.78 V for under 1 ms (F1c only: 1.17 to 1.25 V), between the LD39200 EN levels 0.5 V and 1.2 V. U25 starts in no run; the sheet states no response between the levels (A16). The bench should look at U25 EN and 3V3D in the first millisecond.'
   - - A6
@@ -482,7 +482,7 @@ slides:
   note: 'Over = pin voltage minus (its AVDD at that instant + 0.3 V), worst over the cases; negative is inside. Clamp = peak current into the AD9237 diodes (before in mA, after in nA); the pass mark is 10 uA. Before: 2026-11-25 run, TI U39 (one-way U39 after the semicolon). After: the 32 main cases; the TI U39 and one-way columns split by U39 model.'
   sources: analysis/15_rx1_powerup/sim/chosen.json (main and before); sim/powerup.json; adi-ad9237-datasheet p.4, p.7
 - layout: table
-  title: 'Power-up, every case: pins, clamps (1 of 3)'
+  title: 'Power-up, every case: pins, clamps'
   table: cases_up_chosen.csv
   widths:
   - 3.4
@@ -495,7 +495,7 @@ slides:
   note: 'Per pin: peak voltage V / over AVDD + 0.3 V in volts (negative is inside) / peak current into the AD9237 clamps in nA. Soft start of U17 and U18 in ms, LDO start-up 0.1 or 0.3 ms, IF at zero or full scale (FS), U39 as the TI model or one-way.'
   sources: analysis/15_rx1_powerup/sim/chosen.json (main)
 - layout: table
-  title: 'Removal, every case: pins, clamps (2 of 3)'
+  title: 'Removal, every case: pins, clamps'
   table: cases_down_chosen.csv
   widths:
   - 3.2
@@ -513,7 +513,7 @@ slides:
   note: 'Per pin: peak voltage V / over AVDD + 0.3 V in volts / peak current into the AD9237 clamps in nA; the pass mark is 10 uA. The last column is yes when every pin is under it.'
   sources: analysis/15_rx1_powerup/sim/chosen.json (main)
 - layout: table
-  title: 'Every case: BAT54C currents (3 of 3)'
+  title: 'Every case: BAT54C currents'
   table: cases_diodes_chosen.csv
   widths:
   - 3.3
@@ -551,7 +551,7 @@ slides:
   note: 'Worst over the runs of each set. The runs above 10 uA are those of the weak BAT54C with the strong AD9237 clamp (A1; the bat_weak_clamp_strong set and the vpgmin runs that use it): see the F4e follow-up. The TPS3808 ends do not change any pin result. The f1d sets are the step 10 runs.'
   sources: analysis/15_rx1_powerup/sim/chosen.json (chosen_sim.py, 130 runs, 642 of 642 sanity checks); sim/chosen_f1d.json (114 runs, 672 of 672)
 - layout: table
-  title: Sets pin by pin, diode by diode (1 of 2)
+  title: Sets pin by pin, diode by diode (1 of 3)
   table: sets_pins_a_chosen.csv
   widths:
   - 1.9
@@ -568,7 +568,7 @@ slides:
   note: 'Worst over the runs of each set: main, TPS3808 early and late ends, weak BAT54C. Peak and over (against AVDD + 0.3 V) in volts, clamp = peak current into the AD9237 diodes in nA (pass mark 10 uA = 10000 nA), BAT54C peak mA at power-up / removal for the diode on that pin.'
   sources: analysis/15_rx1_powerup/sim/chosen.json (sets)
 - layout: table
-  title: Sets pin by pin, diode by diode (2 of 2)
+  title: Sets pin by pin, diode by diode (2 of 3)
   table: sets_pins_b_chosen.csv
   widths:
   - 1.9
@@ -683,7 +683,7 @@ slides:
 - layout: decisions
   title: For your review
   bullets:
-  - 'Pick the spot for each supervisor (the pick-one slide): A bottom side, no change of the board (U50 7.7 mm, U51 5.5 mm from the anchor); B top side with no change (U50 far spot only, U51 none at the 0.3 mm rule); C top side with the top edge moved up 1 mm (U50) or 1 mm (U51). They cannot both take the same top spot.'
+  - 'Pick the spot for each supervisor (the pick-one slide): A bottom side, no change of the board (U50 7.7 mm, U51 5.5 mm from the anchor); B top side with no change (the far spot, 25.5 mm for U50, 28.4 mm for U51, the same place for both); C top side with the top edge moved up 1 mm (U50) or 1 mm (U51). They cannot both take the same top spot.'
   - 'FPGA order in the A6 case: covered by F1d, nothing to decide. 3V3D starts at 45.1 to 45.5 ms after 1V0 and 1V8; measure the PG level and the U25 EN node at bring-up to confirm.'
   - 'PDWN low level with D9B on R992 10k: 0.192 V at 85 C, 2.312 V at 125 C against 0.8 V. Keep D9B, lower R992, or take 85 C as the limit.'
   - Weak BAT54C with a strong AD9237 clamp lets 27.1 uA into CLK at removal (both assumed). Accept, or measure at lay-03.

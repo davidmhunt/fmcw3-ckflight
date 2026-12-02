@@ -17,7 +17,14 @@ LTC2292 pads and the nets of the same signals: VIN+ and VIN- at R97 / R99 pad 1 
 at R15 pad 1 (net /ADC_CLK), PDWN at U8 pad 59, the 3V0 decoupling at C24, C27, C223, C224, C222,
 C249. The real pins sit within a few mm of those (the AD9237 is a 5 x 5 mm LFCSP-32 at the same centre).
 
-A part is placed on the 0.1 mm grid nearest its anchor, four orientations, every pad at least 1.0 mm inside
+Grid (rx1-05 review fix): the supervisors U50 and U51 (SUP1_*, U51_*, both sweeps) are searched on one
+board-fixed 0.05 mm grid (x and y multiples of 0.05 mm from the board origin, SUP_GRID), the same points for
+both parts; the grid anchored at each part's own pad (0.1 mm) stepped over spots whose window at the edge is
+about 0.05 mm wide (U51 at 97.95, 69.009). The other parts (R_CLK, D_CLK, D_VIN) keep the 0.1 mm grid
+anchored at their pad, so their rows do not move.
+Sweeps: --edge-only (place_edge.csv), --pair-only (place_edge_pair.csv, both orders at every ext), --exts and
+--out-dir split a sweep over processes.
+A part is placed on the grid point nearest its anchor, four orientations, every pad at least 1.0 mm inside
 the board outline (EDGE_CL), pads plus 0.15 mm clear of
 every pad, track, via and keepout, courtyard clear of every courtyard on its side (fix_space.py and
 place_space.py); each pad is then routed with the grid router of analysis/11_board_1rx/route_space.py
@@ -50,6 +57,7 @@ SPACING = 2.0
 EDGE_CL = 1.0  # mm, pad to board outline (the grid router keeps 0.5 mm from the outline; this is the part's own)
 DECOUPLING = ['C24', 'C27', 'C223', 'C224', 'C222', 'C249']
 SOT = 'Package_TO_SOT_SMD'
+SUP_GRID = 0.05  # mm, board-fixed grid of the supervisor searches (U50, U51)
 
 
 def sot6(first='OUT'):
@@ -129,14 +137,27 @@ def candidates(b, g, obs, zones, courts, limit, spacing=SPACING):
     segs, outline = outline_segments(b, g.get('ext', 0.0))
     edge_cl = g.get('edge_cl', EDGE_CL)
     ax, ay = pad_xy(b, *g['anchor'])
-    n = int(g['radius'] * 10)
-    grid = sorted(((math.hypot(ix, iy) * 0.1, ix, iy) for ix in range(-n, n + 1) for iy in range(-n, n + 1)
-                   if math.hypot(ix, iy) * 0.1 <= g['radius']))
+    if g.get('grid'):
+        # board-fixed grid (rx1-05 review fix): x and y are multiples of g['grid'] mm from the board origin, the
+        # same points for every part, so two supervisors with different anchors see the same spots. The grid
+        # anchored at each part's own pad stepped over windows only ~0.05 mm wide at the board edge.
+        st, r = g['grid'], g['radius']
+        k0x, k1x = math.ceil((ax - r) / st), math.floor((ax + r) / st)
+        k0y, k1y = math.ceil((ay - r) / st), math.floor((ay + r) / st)
+        grid = sorted((math.hypot(kx * st - ax, ky * st - ay), kx * st - ax, ky * st - ay)
+                      for kx in range(k0x, k1x + 1) for ky in range(k0y, k1y + 1)
+                      if math.hypot(kx * st - ax, ky * st - ay) <= r)
+        nd = 2
+    else:
+        n = int(g['radius'] * 10)
+        grid = sorted(((math.hypot(ix, iy) * 0.1, ix * 0.1, iy * 0.1) for ix in range(-n, n + 1)
+                       for iy in range(-n, n + 1) if math.hypot(ix, iy) * 0.1 <= g['radius']))
+        nd = 1
     out = []
     for side in g['sides']:
         got = []
         for d, ix, iy in grid:
-            x, y = ax + ix * 0.1, ay + iy * 0.1
+            x, y = ax + ix, ay + iy
             if any(math.hypot(x - c[2], y - c[3]) < spacing for c in got):
                 continue
             for rot in (0, 90, 180, 270):
@@ -153,7 +174,7 @@ def candidates(b, g, obs, zones, courts, limit, spacing=SPACING):
                 if 'court_cl' in g and not court_clear(segs, outline, cy, g['court_cl']):
                     continue
                 if ps.free(body, side, obs, zones) and all(ps.free(r, side, obs, zones) for r in rects):
-                    got.append((d, side, round(x, 1), round(y, 1), rot, body, pp, cy))
+                    got.append((d, side, round(x, nd), round(y, nd), rot, body, pp, cy))
                     break
             if len(got) >= limit:
                 break
@@ -190,8 +211,12 @@ def main():
     ap.add_argument('--sweep-only', action='store_true', help='only the top-edge sweep (place_edge.csv); leaves the other CSVs')
     ap.add_argument('--no-sweep', action='store_true', help='skip the top-edge sweep')
     ap.add_argument('--pair-only', action='store_true', help='only the U50 + U51 together sweep (place_edge_pair.csv)')
+    ap.add_argument('--edge-only', action='store_true', help='only the one-supervisor top-edge sweep (place_edge.csv)')
+    ap.add_argument('--exts', default='0,1,2,3', help='top-edge extensions (mm) of the sweeps, to split a run over processes')
+    ap.add_argument('--out-dir', default=HERE, help='where the sweep CSVs are written (default: next to this file)')
     a = ap.parse_args()
-    a.sweep_only = a.sweep_only or a.pair_only
+    a.sweep_only = a.sweep_only or a.pair_only or a.edge_only
+    exts = tuple(int(e) for e in a.exts.split(','))
     b = pcbnew.LoadBoard(a.board)
     obs, zones = ps.obstacles(b)
     courts = fs.courtyards(b)
@@ -237,19 +262,21 @@ def main():
              conn={'VINP': dict(new='Net-(U8-AINA+)', reach=10.0), 'VINN': dict(new='Net-(U8-AINA-)', reach=10.0),
                    '3V0': v3v0}, block=True),
         dict(part='SUP1_bottom', what='TPS3808G09 SOT-23-6, bottom side within 12 mm of U23.6', anchor=('U23', '6'),
-             radius=12.0, sides='B', pads=pads6, court=court6, conn=sup_conn, block=False),
+             radius=12.0, sides='B', pads=pads6, court=court6, conn=sup_conn, block=False, grid=SUP_GRID),
         dict(part='SUP1_top', what='TPS3808G09 SOT-23-6, top side within 30 mm of U23.6', anchor=('U23', '6'),
-             radius=30.0, sides='F', pads=pads6, court=court6, conn=sup_conn, block=False),
+             radius=30.0, sides='F', pads=pads6, court=court6, conn=sup_conn, block=False, grid=SUP_GRID),
         dict(part='SUP1_top_edge05', what='TPS3808G09 SOT-23-6, top side within 30 mm of U23.6, pads 0.5 mm from the edge',
              anchor=('U23', '6'), radius=30.0, sides='F', pads=pads6, court=court6, conn=sup_conn, block=False,
-             edge_cl=0.5),
+             edge_cl=0.5, grid=SUP_GRID),
         dict(part='U51_bottom', what='F1d TPS3808G18 SOT-23-6, bottom side within 12 mm of U25.5', anchor=('U25', '5'),
-             radius=12.0, sides='B', pads=pads51, court=court51, conn=u51_conn, block=False),
+             radius=12.0, sides='B', pads=pads51, court=court51, conn=u51_conn, block=False,
+             grid=SUP_GRID),
         dict(part='U51_top', what='F1d TPS3808G18 SOT-23-6, top side within 30 mm of U25.5', anchor=('U25', '5'),
-             radius=30.0, sides='F', pads=pads51, court=court51, conn=u51_conn, block=False),
+             radius=30.0, sides='F', pads=pads51, court=court51, conn=u51_conn, block=False,
+             grid=SUP_GRID),
         dict(part='U51_top_edge05', what='F1d TPS3808G18 SOT-23-6, top side within 30 mm of U25.5, pads 0.5 mm from the edge',
              anchor=('U25', '5'), radius=30.0, sides='F', pads=pads51, court=court51, conn=u51_conn, block=False,
-             edge_cl=0.5),
+             edge_cl=0.5, grid=SUP_GRID),
     ]
     prow, rrow = [], []
     for g in parts:
@@ -321,27 +348,30 @@ def main():
     sups = [('U50', 'TPS3808G09 on 1V0, RESET on the U23 EN node', ('U23', '6'), pads6, court6, sup_conn),
             ('U51', 'TPS3808G18 on 1V8, RESET on the U25 EN node', ('U25', '5'), pads51, court51, u51_conn)]
     if a.pair_only:
-        pair_sweep(b, obs, zones, courts, sups)
+        pair_sweep(b, obs, zones, courts, sups, exts, a.out_dir)
+    elif a.edge_only:
+        sweep(b, obs, zones, courts, sups, exts, a.out_dir)
     elif not a.no_sweep:
-        sweep(b, obs, zones, courts, sups)
-        pair_sweep(b, obs, zones, courts, sups)
+        sweep(b, obs, zones, courts, sups, exts, a.out_dir)
+        pair_sweep(b, obs, zones, courts, sups, exts, a.out_dir)
 
 
 OUT_PAIR = os.path.join(HERE, 'place_edge_pair.csv')
 
 
-def pair_sweep(b, obs, zones, courts, sups):
+def pair_sweep(b, obs, zones, courts, sups, exts=(0, 1, 2, 3), out_dir=HERE):
     """Both top-side supervisors at once: U50 takes its first routable spot, its body and courtyard then block
-    the search for U51 (and the reverse order when that fails), at top edge +0, 1, 2 and 3 mm. Writes
+    the search for U51, and the reverse order too (both orders at every ext), at top edge +0, 1, 2 and 3 mm. Writes
     place_edge_pair.csv, one row per placed part and order tried."""
     old_top = min(y for _, y in outline_segments(b)[1])
     rows = []
-    for ext in (0, 1, 2, 3):
+    for ext in exts:
         eb = ExtBoard(b, ext)
         gs = []
         for ref, what, anchor, pads, court, conn in sups:
             gs.append(dict(part=ref, what=what, anchor=anchor, radius=30.0, sides='F', pads=pads, court=court,
-                           conn=conn, block=False, edge_cl=SWEEP_EDGE, court_cl=SWEEP_EDGE, ext=float(ext)))
+                           conn=conn, block=False, edge_cl=SWEEP_EDGE, court_cl=SWEEP_EDGE, ext=float(ext),
+                           grid=SUP_GRID))
         for order in ((0, 1), (1, 0)):
             ob = {s: list(v) for s, v in obs.items()}
             co = {s: list(v) for s, v in courts.items()}
@@ -373,11 +403,9 @@ def pair_sweep(b, obs, zones, courts, sups):
                 rows.append(dict(base, found=True, part_x=x, part_y=y, rot=rot, dist_from_anchor_mm=round(d, 1),
                                  length_mm='; '.join('%s %s' % (q['role'], q['length_mm']) for q in r),
                                  vias=sum(int(q['vias'] or 0) for q in r)))
-            if all(c is not None for _, c, _ in placed) and len(placed) == 2:
-                break  # the first order that fits both is enough
     keys = ['ext_mm', 'top_edge_y', 'order', 'part', 'position', 'found', 'part_x', 'part_y', 'rot',
             'dist_from_anchor_mm', 'length_mm', 'vias']
-    with open(OUT_PAIR, 'w', newline='') as fh:
+    with open(os.path.join(out_dir, os.path.basename(OUT_PAIR)), 'w', newline='') as fh:
         w = csv.DictWriter(fh, fieldnames=keys)
         w.writeheader()
         w.writerows(rows)
@@ -403,17 +431,17 @@ SWEEP_EDGE = 0.3  # mm, pads and courtyard inside Edge.Cuts
 OUT_EDGE = os.path.join(HERE, 'place_edge.csv')
 
 
-def sweep(b, obs, zones, courts, sups):
+def sweep(b, obs, zones, courts, sups, exts=(0, 1, 2, 3), out_dir=HERE):
     """Top-side supervisor spots (30 mm from the anchor) with pads and courtyard at least SWEEP_EDGE mm inside
     Edge.Cuts, on today's outline and with the top edge (minimum y) moved up 1, 2 and 3 mm. U50 and U51 are
     searched on their own (alternatives, not blocking each other). Writes place_edge.csv, one row per pad."""
     old_top = min(y for _, y in outline_segments(b)[1])
     rows = []
-    for ext in (0, 1, 2, 3):
+    for ext in exts:
         eb = ExtBoard(b, ext)
         for ref, what, anchor, pads, court, conn in sups:
             g = dict(part=ref, what=what, anchor=anchor, radius=30.0, sides='F', pads=pads, court=court, conn=conn,
-                     block=False, edge_cl=SWEEP_EDGE, court_cl=SWEEP_EDGE, ext=float(ext))
+                     block=False, edge_cl=SWEEP_EDGE, court_cl=SWEEP_EDGE, ext=float(ext), grid=SUP_GRID)
             cands = candidates(b, g, obs, zones, courts, SWEEP_TRY)
             base = dict(part=ref, what=what, ext_mm=ext, anchor='.'.join(anchor), top_edge_y=round(old_top - ext, 2))
             if not cands:
@@ -443,7 +471,7 @@ def sweep(b, obs, zones, courts, sups):
     keys = ['part', 'what', 'ext_mm', 'top_edge_y', 'found', 'result', 'anchor', 'all_pads_route', 'spots_tried',
             'part_x', 'part_y', 'rot', 'dist_from_anchor_mm', 'in_extension', 'pad_edge_min_mm', 'pad', 'role', 'side',
             'x', 'y', 'target', 'length_mm', 'straight_mm', 'vias', 'layers', 'note']
-    with open(OUT_EDGE, 'w', newline='') as fh:
+    with open(os.path.join(out_dir, os.path.basename(OUT_EDGE)), 'w', newline='') as fh:
         w = csv.DictWriter(fh, fieldnames=keys)
         w.writeheader()
         w.writerows(rows)

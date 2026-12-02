@@ -859,8 +859,15 @@ def test_top_edge_search_gives_the_minimum_extension_for_each_supervisor():
     far, near = first("U50", 0), first("U50", 1)
     assert far["found"] == "True" and float(far["dist_from_anchor_mm"]) > 20
     assert near["found"] == "True" and float(near["dist_from_anchor_mm"]) < 12
-    # U51: none at 0 mm, a spot from 1 mm
-    assert first("U51", 0)["found"] == "False" and first("U51", 1)["found"] == "True"
+    # U51: only a far spot at 0 mm (the same place as U50's far spot: review fix, the first search stepped over it on a
+    # 0.1 mm grid anchored at U25 pin 5), a near spot from 1 mm
+    far51, near51 = first("U51", 0), first("U51", 1)
+    assert far51["found"] == "True" and float(far51["dist_from_anchor_mm"]) > 25, far51
+    assert near51["found"] == "True" and float(near51["dist_from_anchor_mm"]) < 25
+    assert (far51["part_x"], far51["part_y"], far51["rot"]) == (far["part_x"], far["part_y"], far["rot"])
+    assert float(far51["pad_edge_min_mm"]) >= 0.3
+    # both supervisors are searched on the same board-fixed grid
+    assert "SUP_GRID = 0.05" in (HERE / "chosen_space.py").read_text()
     # the near spot is the same place at 1, 2 and 3 mm, for both supervisors, and the pads stay 0.3 mm inside the outline
     for ref in ("U50", "U51"):
         spots = {(first(ref, e)["part_x"], first(ref, e)["part_y"], first(ref, e)["rot"]) for e in (1, 2, 3)}
@@ -872,6 +879,8 @@ def test_top_edge_search_gives_the_minimum_extension_for_each_supervisor():
     # the best top spots of U50 and U51 at 1 mm are the same place (within 0.2 mm): they cannot both take it
     a, b = first("U50", 1), first("U51", 1)
     assert abs(float(a["part_x"]) - float(b["part_x"])) < 0.2 and abs(float(a["part_y"]) - float(b["part_y"])) < 0.2
+    # U51 near spot routes: RESET, SENSE and VDD each reach their nets
+    assert {r["role"] for r in rows if r["part"] == "U51" and r["ext_mm"] == "1"} == {"RESET", "GND", "SENSE", "VDD"}
 
 
 def test_f1d_part_is_in_the_chosen_space_search():
@@ -898,18 +907,27 @@ def test_deck_has_the_f1d_section_and_the_pick_one_options(deck, deck_template):
 
 
 def test_both_supervisors_fit_the_top_side_together_only_with_the_edge_moved():
-    """place_edge_pair.csv: U50 first, U51 in the room left. At 0 mm no (U51 has no spot at all); from 1 mm both fit, but one
-    of them far: with U50 on the shared near spot U51 sits more than 25 mm from U25 pin 5."""
+    """place_edge_pair.csv, both orders at every extension. At 0 mm neither order fits both (U50 and U51 have only the one far
+    spot, the same place); from 1 mm both fit in both orders, but the part placed second sits far: with U50 first U51 is more
+    than 25 mm from U25 pin 5, with U51 first U50 is more than 15 mm from U23 pin 6 (25.2 mm at 1 and 2 mm, 17.7 mm at 3 mm)."""
     pair = list(csv.DictReader(open(HERE / "place_edge_pair.csv")))
+    orders = ("U50 then U51", "U51 then U50")
+    for ext in (0, 1, 2, 3):
+        assert {r["order"] for r in pair if r["ext_mm"] == str(ext)} == set(orders), ext      # both orders at every extension
     for ext in (1, 2, 3):
-        rows = [r for r in pair if r["ext_mm"] == str(ext)]
-        u50, u51 = (next(r for r in rows if r["part"] == p) for p in ("U50", "U51"))
-        assert u50["found"] == u51["found"] == "True", ext
-        assert float(u50["dist_from_anchor_mm"]) < 12 and float(u51["dist_from_anchor_mm"]) > 25, ext
-        assert math.hypot(float(u50["part_x"]) - float(u51["part_x"]), float(u50["part_y"]) - float(u51["part_y"])) >= 2.0, ext
-    rows0 = [r for r in pair if r["ext_mm"] == "0"]
-    assert not all(r["found"] == "True" for r in rows0 if r["order"] == "U50 then U51")
-    assert any(r["part"] == "U51" and r["found"] == "False" for r in rows0)
+        for order in orders:
+            rows = sorted((r for r in pair if r["ext_mm"] == str(ext) and r["order"] == order), key=lambda r: int(r["position"]))
+            assert len(rows) == 2 and all(r["found"] == "True" for r in rows), (ext, order)
+            first, second = rows
+            near = {"U50": 12, "U51": 22}          # the near spots of the one-at-a-time search: 10.3 and 21.0 mm
+            assert float(first["dist_from_anchor_mm"]) < near[first["part"]], (ext, order)
+            # the part placed second is further than its own near spot: U51 above 25 mm, U50 above 15 mm (17.7 mm at 3 mm)
+            assert float(second["dist_from_anchor_mm"]) > {"U50": 15, "U51": 25}[second["part"]], (ext, order)
+            assert math.hypot(float(first["part_x"]) - float(second["part_x"]), float(first["part_y"]) - float(second["part_y"])) >= 2.0, ext
+    for order in orders:
+        rows0 = [r for r in pair if r["ext_mm"] == "0" and r["order"] == order]
+        assert not all(r["found"] == "True" for r in rows0) and rows0[0]["found"] == "True", order
+        assert len(rows0) == 2 and rows0[1]["found"] == "False", order     # the far spot of the first part blocks the second
 
 
 def test_writeup_has_the_f1d_section():
