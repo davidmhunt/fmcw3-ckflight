@@ -1169,12 +1169,6 @@
 		(uuid "2c0a2497-7e69-42f8-9ccc-fe15a16c0450")
 	)
 	(junction
-		(at 132.08 143.51)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "34b6865b-2a3c-4fc7-a926-e8c880d4d188")
-	)
-	(junction
 		(at 156.21 149.86)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2257,16 +2251,6 @@
 			(type default)
 		)
 		(uuid "bdafb080-25a9-41ed-be4e-3da9b046438b")
-	)
-	(wire
-		(pts
-			(xy 123.19 143.51) (xy 124.46 143.51)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "be26fb28-7bc0-46c2-81a4-f28e66de5040")
 	)
 	(wire
 		(pts
@@ -3438,73 +3422,6 @@
 			(project "fmcw3_1rx"
 				(path "/25ababa6-1178-4b22-9ad6-058222120a27/00000000-0000-0000-0000-000059665702"
 					(reference "#PWR013")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "fmcw3-rescue:C")
-		(at 128.27 143.51 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "3e46b583-1c0e-423f-a4bf-079232e15695")
-		(property "Reference" "C63"
-			(at 130.302 143.764 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "100n"
-			(at 126.238 143.51 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Footprints:SMD_0402"
-			(at 124.46 144.4752 0)
-			(effects
-				(font
-					(size 0.762 0.762)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 128.27 143.51 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 128.27 143.51 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "f0e878f9-c1ba-45fb-8e31-a5e3ff2cd272")
-		)
-		(pin "2"
-			(uuid "e72084ec-abaf-4d7a-afaa-47caac9d5f76")
-		)
-		(instances
-			(project "fmcw3_1rx"
-				(path "/25ababa6-1178-4b22-9ad6-058222120a27/00000000-0000-0000-0000-000059665702"
-					(reference "C63")
 					(unit 1)
 				)
 			)
@@ -5894,72 +5811,6 @@
 				(path "/25ababa6-1178-4b22-9ad6-058222120a27/00000000-0000-0000-0000-000059665702"
 					(reference "U45")
 					(unit 3)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "GND:GND")
-		(at 123.19 143.51 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "b8888e08-1c80-40cf-bf85-1aa94ac29c76")
-		(property "Reference" "#PWR030"
-			(at 116.84 143.51 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 120.396 143.51 90)
-			(effects
-				(font
-					(size 0.7112 0.7112)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" ""
-			(at 123.19 143.51 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 123.19 143.51 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 123.19 143.51 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "b50cc696-93a7-4e5d-8c59-9818d1a11e84")
-		)
-		(instances
-			(project "fmcw3_1rx"
-				(path "/25ababa6-1178-4b22-9ad6-058222120a27/00000000-0000-0000-0000-000059665702"
-					(reference "#PWR030")
-					(unit 1)
 				)
 			)
 		)
