@@ -60,11 +60,13 @@ quote page with every line in stock (rx1-04).
    amended 2026-11-23; the rx1-05 fixes added 2026-12-01)
 18. par-15: 2-RX ADC change to the AD9238: power budget, A1/A2 routing study and input check, as a
    report (added 2026-12-02 at the user's request: the LTC2292 is hard to source)
-19. par-16: 2-RX ADC change: the AD9238 in place of the LTC2292 in kicad/, as the user chose after
+19. par-17: Strict BOM check (no --defer), U21 divider 150k/20k and the SW1/SW2 B3U-1000P
+   footprint, both boards (added 2026-12-02: the user's overnight-review decisions)
+20. par-16: 2-RX ADC change: the AD9238 in place of the LTC2292 in kicad/, as the user chose after
    par-15 (added 2026-12-02 at the user's request)
-20. par-05: Ordering BOMs from the schematic that DigiKey and JLCPCB ingest directly (added
+21. par-05: Ordering BOMs from the schematic that DigiKey and JLCPCB ingest directly (added
    2026-11-21 at the user's request; `--project`, amended 2026-11-22)
-21. rx1-04: 1-RX fabrication and JLCPCB order package (added 2026-11-22)
+22. rx1-04: 1-RX fabrication and JLCPCB order package (added 2026-11-22)
 
 ## Notes
 - Written 2026-11-19 with goal `foundation`; re-check against `docs/surveys/upstream-survey.md`
