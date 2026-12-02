@@ -1,109 +1,123 @@
 ---
-title: "1-RX power-up and power-down: AD9237 pins and FPGA rail order"
+title: "1-RX power-up and power-down order for the ADC and the FPGA, with the chosen fixes F1c, F3a and F4e"
 ---
 
-# 1. Question
+# 1. Question and result
 
-On the 1-RX board (`kicad-1rx/` with the rx1-02 changes) do the AD9237 pins with an AVDD + 0.3 V limit
-(VIN+, VIN-, CLK, PDWN; `adi-ad9237-datasheet` p.7) stay inside it, and pass no current into their clamp
-diodes, while the rails come up and go down, with the rail order set by the circuit? The sequenced design
-is `rx1-seq` A (the user, 2026-11-25): U24 EN (3V3A) and U23 EN (1V8, whose PG enables U25 for 3V3D) are
-on 3V0 from U39. The CLK pin is also checked in steady state, where the U6 clock on 3V3D swings to 3.3 V
-against AVDD 3.0 V. The FPGA rails are checked against the DS181 power order. Nothing under `kicad/` or
-`kicad-1rx/` was written; the board is read headless.
+On the 1-RX board (`kicad-1rx/` with the rx1-02 changes) do the AD9237 pins with an AVDD + 0.3 V limit (VIN+, VIN-, CLK,
+PDWN; `adi-ad9237-datasheet` p.7) pass current into their clamp diodes while the rails come up and go down? Does CLK stay
+inside its limit in steady state at 20, 30 and 40 MSPS? Does the FPGA come up in the DS181 order by design? This is
+asked with the three fixes you chose on 2026-12-01 and part models fitted to their datasheets. Nothing under `kicad/` or
+`kicad-1rx/` was written; the board is read headless. The 2026-11-25 run (no fix) stays in `sim/powerup.json` as the
+"before".
+
+The chosen fixes:
+
+- **F1c**: TI TPS3808G09DBVR (SOT-23-6, LCSC C24584) on 1V0: SENSE on 1V0 (threshold 0.84 V), open-drain RESET on the U23
+  EN node (R996 10k to 3V0 is the pull-up), VDD from 3V8, MR and CT open (20 ms delay). U23 starts only after 1V0,
+  U25 follows on the U23 power-good. Both boards (the 2-RX through par-12).
+- **F3a**: R15 33 ohm becomes 68 ohm and a new 680 ohm 0402 (R997) goes from the CLK node to GND.
+- **F4e**: two Nexperia BAT54C,215 (common cathode SOT-23, LCSC C37704): D8 with its anodes on VIN+ and VIN-, D9 on CLK
+  and PDWN, both cathodes on 3V0 at the AD9237 AVDD decoupling.
+- FPGA power-off order: accepted as is (DS181 p.8 gives it for minimum current and 3-stated I/O, not as a damage limit).
 
 **Result.**
 
-- **Power-up passes.** In all {{fact:n_cases}} cases (8 power corners, mixer IF at zero and at full scale) no pin goes
-  above AVDD + 0.3 V and the clamp current is under 0.01 uA ({{fact:up_clamp_ua}} uA to two places). 3V3A, 1V8 and 3V3D start after 3V0 passes the
-  EN threshold in all of them (the 3V0 EN fires at {{fact:t_en_min}} to {{fact:t_en_max}} ms). The tightest pins are CLK and PDWN, {{fact:up_clk_margin}} V
-  inside the limit, and that margin depends on an assumption about the PG output (section 5, sweep VPGMIN).
-- **Sudden 12 V removal fails** in all {{fact:n_cases}} cases. CLK reaches {{fact:dn_clk_over}} V over the limit and pushes
-  {{fact:dn_clk_ma}} mA into its clamp for {{fact:dn_clk_us}} ms above 10 uA, VIN {{fact:dn_vin_over}} V over with {{fact:dn_vin_ma}} mA, PDWN {{fact:dn_pdwn_over}} V over with
-  {{fact:dn_pdwn_ma}} mA. The AD9237 sheet gives no clamp current it tolerates, so none of these can be called safe; the LTC2292 on
-  the 2-RX board tolerates over 100 mA (`adi-ltc2293-2292-2291-datasheet` p.5 note 3). With a one-way U39 output the
-  CLK current is {{fact:ns_clk_ma}} mA and VIN has none; the truth lies between the two (section 6).
-- **CLK steady state fails at the tolerance limits.** Nominal 3V3D 3.3 V against AVDD 3.0 V sits exactly on the
-  limit (over by {{fact:st_nom_over}} V); at the sheets' 3V3D +2 % and 3V0 -2 % (LD39200 p.7, LP5907 p.5) CLK is {{fact:st2_over}} V over, at an assumed +/-5 % {{fact:st5_over}} V over. A larger R15 does not
-  lower the pin voltage; a divider does (F3a).
-- **The FPGA order is timing, not design, for {{fact:n_timing_on}} of {{fact:n_on}} power-up rows and {{fact:n_timing_off}} of {{fact:n_off}} power-off rows.** 1V0 (U17)
-  before 1V8 and 3V3D is not forced: U17 and U18 both start from 12 V. Fixes F1c (design) and F1b (timing) are
-  below. VCCO - VCCAUX peaks at {{fact:vcco_vccaux_max}} V against 2.625 V, with {{fact:vcco_vccaux_over_ms}} ms over the limit, in every case.
-- No fix is applied here. The choices are the user's (section 9).
+- **Power-up passes** in all {{fact:n_main}} main cases (8 power corners, mixer IF at zero and full scale, two U39 models). No pin is over
+  AVDD + 0.3 V; the closest is {{fact:up_worst_pin}} at {{fact:up_over_worst}} V (before: CLK and PDWN at {{fact:b_up_over_clk}} V, resting on an assumption about the LD39200
+  power-good). The AD9237 clamp current at power-up is at most {{fact:up_clamp_na_pdwn}} nA.
+- **12 V removal passes the clamp-current mark** in every run except those of the weak BAT54C with the strong AD9237 clamp (next item): at most {{fact:adc_clamp_max_na_all}} nA into the AD9237 clamps of the main set
+  against the 10 uA input current of `adi-ad9237-datasheet` p.4 (before: {{fact:b_dn_ma_vinp}} mA on VIN, {{fact:b_dn_ma_clk}} mA on CLK, {{fact:b_dn_ma_pdwn}} mA on PDWN). The BAT54C take up to
+  {{fact:bat_ti_D9A}} mA (D9A) and {{fact:bat_ti_D8A}} mA (D8A) for up to {{fact:dn_over_ms}} ms, under a tenth of their 200 mA rating. With the TI U39 model the pins still sit up to {{fact:dn_over_worst_ti}} V
+  over AVDD + 0.3 V for that time (the diode drop); with a one-way U39 output none is over ({{fact:dn_over_worst_ns}} V).
+- **The one set that does not pass** is the weak BAT54C (Table 7 VF maximum) with the AD9237 clamp at its strong end: {{fact:wcs_vin_ua}} uA into VIN and {{fact:wcs_clk_ua}} uA
+  into CLK with the TI U39 ({{fact:wcs_ns_vin_ua}} and {{fact:wcs_ns_clk_ua}} uA with a one-way U39). It rests on two assumptions at once (A1, A9); the sheet gives no AD9237 clamp.
+- **CLK in steady state passes** at 20, 30 and 40 MSPS: {{fact:clk_nom_hi}} V nominal, {{fact:clk_hi2_hi}} V at the sheets' +/-2 % and {{fact:clk_hi5_hi}} V at an assumed +/-5 %, all under
+  3V0 + 0.3 V ({{fact:clk_max_over_all}} V at most). The shortest pulse is {{fact:clk_min_pw_40}} ns at 40 MSPS against 8.8 ns.
+- **The clock path does not matter for IF up to 1 MHz** at any clock-net noise up to 10 mV rms. It starts to matter above about {{fact:f01_10mv}} MHz with 10 mV rms on the clock
+  net, {{fact:f01_5mv}} MHz with 5 mV and {{fact:f01_1mv}} MHz with 1 mV (0.1 dB lost); the oscillator and buffer alone matter only above {{fact:f01_src}} MHz.
+- **FPGA power-up order is held by design** with F1c: 1V8 follows 1V0 by {{fact:m_on-VCCINT-VCCAUX}} ms and 3V3D by {{fact:m_on-VCCINT-VCCO}} ms over every corner and both TPS3808 ends (before: {{fact:mb_on-VCCINT-VCCAUX}} and
+  {{fact:mb_on-VCCINT-VCCO}} ms, timing only). VCCO - VCCAUX peaks at {{fact:vcco_vccaux_max}} V against 2.625 V. Power-off: {{fact:n_off_hold}} of {{fact:n_off}} rows hold; the DS181 recommendation fails for
+  1V8 and 3V3D against 1V0 and is accepted by you.
+- **Open**: the weak-diode and strong-clamp combination above; the PDWN low level at a 125 C diode ({{fact:pdwn_low_125}} V against 0.8 V; {{fact:pdwn_low_85}} V at 85 C); the top supervisor spot sits on the board edge;
+  the fast-corner 1V8 and 3V3D ramps are under the 0.2 ms of DS181 Table 7.
 
 # 2. Facts from the datasheets
 
-Every number below has its manifest id and PDF page; the simulation uses nothing else except the assumptions
-of section 3.
+Every number has its manifest id and PDF page; the simulation uses nothing else except the assumptions of section 5.
 
-- **AD9237** (`adi-ad9237-datasheet`): VIN+, VIN-, CLK and PDWN are AGND - 0.3 V to AVDD + 0.3 V absolute
-  maximum (p.7; AVDD is 3V0, so the ceiling is 3.3 V when AVDD is 3.0 V). Figures 4 and 7 (p.10): the VIN
-  diodes to AVDD and ground sit at the pin; the CLK and PDWN diode pair sits at the pin ahead of a 375 ohm
-  resistor. The sheet states no clamp current or latch-up rating (text search of the whole sheet). Input
-  capacitance 7 pF per VIN pin (p.3 Table 1); logic inputs 2 pF, input current +/-10 uA (p.4 Table 2).
-- **LTC2292** (`adi-ltc2293-2292-2291-datasheet` p.5 note 3): inputs are clamped by internal diodes and take more
-  than 100 mA without latch-up, which is why the 2-RX board is the reference and out of scope.
-- **LP5907** (`ti-lp5907-datasheet`), U39 3V0: output voltage tolerance -2 to +2 % (p.5; the -3 to +3 % line is for
-  outputs under 1.8 V), the other source of the +/-2 % corner of section 7; turn-on time 80 typ / 150 max us, EN high 1.2 V min, low
-  0.4 V max (p.6). Its IN and EN are on 3V8.
-- **LD39200** (`st-ld39200-datasheet`), U23, U24, U25: output accuracy -2 to +2 % over -40 to 125 C (+/-1 % at 25 C; p.7 Table 6), the
-  source of the +/-2 % corner of section 7; EN high 1.2 V min, low 0.5 V max (p.7, p.8); PG rising
-  threshold 0.92 x VOUT, falling 0.8 x VOUT, open drain, 0.4 V at 6 mA (p.7, p.8); start-up plots p.13 Figures 21 to 24
-  (Figure 23: EN start-up, no bypass capacitor, VIN 3.7 V). ST publishes no model (`parts/models_needed.csv`).
-- **LMR51420** (`ti-lmr51420-datasheet`), U17 (1V0), U18 (3V8), U19 (5V6): EN rising 1.1 / 1.227 / 1.36 V, falling
-  0.95 to 1.22 V, VIN UVLO rising 3.89 typ / 4.5 max, falling 3.58 typ / 3.35 min, soft start 3.2 / 4.0 / 5.4 ms
-  (p.5), 3.5 A typical current limit (p.5); six pins and no power-good (p.3). All three have EN and VIN on 12 V.
-- **XC7A100T** (`amd-ds181-artix7-datasheet`): recommended power-on order VCCINT, VCCBRAM, VCCAUX, VCCO, power-off in
-  reverse (p.8); VCCO - VCCAUX not above 2.625 V for longer than TVCCO2VCCAUX per cycle (p.8), 300 ms at 125 C
-  (p.9); ramp GND to 90 % 0.2 to 50 ms (p.9 Table 7); pad pull-up 90 to 330 uA at VCCO 3.3 V (p.3).
-  `amd-ug470-7series-config` p.22: with PUDC_B low the pull-ups are on during configuration. On this board
+- **AD9237** (`adi-ad9237-datasheet`): VIN+, VIN-, CLK and PDWN are AGND - 0.3 V to AVDD + 0.3 V absolute maximum (p.7; AVDD is
+  3V0, so the ceiling is 3.3 V at 3.0 V). Figures 4 and 7 (p.10): the VIN diodes to AVDD and ground sit at the pin; the CLK and PDWN
+  diode pair sits at the pin ahead of a 375 ohm resistor. The sheet states no clamp current or latch-up rating (text search of
+  the whole sheet), so the pass mark is the 10 uA logic input current (p.4 Table 2). Input capacitance 7 pF per VIN pin (p.3
+  Table 1), 2 pF on logic inputs; VIL 0.8 V max, VIH 2.0 V min (p.4). Table 4 (p.5), AD9237BCP-40: clock period 25 ns min, pulse width high
+  and low 8.8 ns min with DCS enabled, aperture jitter 0.5 ps rms. SNR 66.6 dBc typ at 19.6 MHz (p.4 Table 3). DCS: duty cycle retiming (p.19, Figure 17
+  p.12); MODE at 2/3 AVDD enables DCS, twos complement (p.21 Table 10); jitter limit SNR = 20 log10(1 / (2 pi f tj)) (p.19).
+- **LTC2292** (`adi-ltc2293-2292-2291-datasheet` p.5 note 3): inputs take more than 100 mA without latch-up; this is why the 2-RX board is
+  the reference and the AD9237 is the case.
+- **TPS3808G09** (`ti-tps3808-datasheet`): G09 threshold VIT 0.84 V (p.3 Table 4-1); accuracy -1.5 / +1.5 % over -40 to 125 C so 0.8274 to 0.8526 V, hysteresis 1 to 2.5 %
+  of VIT, VPOR 0.8 V max, VDD 1.7 to 6.5 V (p.6); CT open gives 12 / 20 / 28 ms, SENSE to RESET 20 us (p.7 Table 6.6); SOT-23-6 pinout 1 RESET, 2 GND, 3 MR, 4 CT,
+  5 SENSE, 6 VDD, MR has an internal 90 kohm pull-up, RESET pull-up 10 kohm to 1 Mohm (p.4 Figure 5-1, Table 5-1); RESET current 0.0003 to 5 mA (p.5).
+- **BAT54C** (`nexperia-bat54-datasheet`): VF max 240 mV at 0.1 mA, 320 mV at 1 mA, 400 mV at 10 mA, 500 mV at 30 mA, 800 mV at 100 mA, IR max 2 uA at 25 V, Cd max 10 pF at 1 V
+  (p.1 Table 1, p.3 Table 7); IF 200 mA, IFRM 300 mA (p.2 Table 5); typical curves of IF against VF at 25, 85 and 125 C (p.3 Figure 1), IR against VR (p.3 Figure 2) and Cd
+  against VR (p.4 Figure 3), read from the plots; common cathode pinout 1 A1, 2 A2, 3 K1 K2 (p.1 Table 2). The sheet gives no SPICE model.
+- **LP5907** (`ti-lp5907-datasheet`), U39 3V0: output tolerance -2 to +2 % (p.5), turn-on time 80 typ / 150 max us, EN high 1.2 V min, low 0.4 V max (p.6); an internal 230 ohm
+  output pull-down acts only while EN is low (p.3). U39 IN and EN are both on 3V8, so the pull-down switches on only after 3V8 is under about 0.4 V: it does not help in the first
+  millisecond, where the clamp currents occur. This is why both U39 modes are cases (A9).
+- **LD39200** (`st-ld39200-datasheet`), U23, U24, U25: accuracy -2 to +2 % over -40 to 125 C (p.7), EN high 1.2 V min, low 0.5 V max (p.7, p.8), PG rising 0.92 x VOUT, falling
+  0.8 x VOUT, open drain (p.7, p.8), start-up plots p.13 Figures 21 to 24. ST publishes no model.
+- **LMR51420** (`ti-lmr51420-datasheet`), U17 (1V0), U18 (3V8), U19 (5V6): EN rising 1.1 / 1.227 / 1.36 V, VIN UVLO rising 3.89 typ / 4.5 max, soft start 3.2 / 4.0 / 5.4 ms (p.5); no
+  power-good (p.3). All three have EN and VIN on 12 V.
+- **XC7A100T** (`amd-ds181-artix7-datasheet`): power-on order VCCINT, VCCBRAM, VCCAUX, VCCO and power-off in reverse, for minimum current and 3-stated I/O (p.8); VCCO - VCCAUX not above 2.625 V
+  for longer than TVCCO2VCCAUX, 300 ms at 125 C (p.8, p.9); ramp GND to 90 % in 0.2 to 50 ms (p.9 Table 7); pad pull-up 90 to 330 uA at VCCO 3.3 V (p.3).
   VCCINT and VCCBRAM are 1V0 (U17), VCCAUX and VCCADC 1V8 (U23), VCCO 3V3D (U25).
-- **PL133-37** (`microchip-pl133-37-datasheet`) U6: VOH 2.4 V min at -12 mA and 3.3 V; typical CMOS output
-  impedance 20 ohm (p.2, p.3); the sheet gives no rail-to-rail figure.
-- Bypass capacitors (`kicad-1rx/` netlist with the rx1-02 changes): 3V0 12.4 uF with C994, 3V3A 10.87 uF, 1V8 68.75 uF,
-  3V3D 82.57 uF with C995, 1V0 178.28 uF, 3V8 80 uF, 5V6 50 uF, 12 V 51 uF. R97 and R99 49.9 ohm, C163 to C165 100 pF,
-  R992 10k in PDWN.
+- **PL133-37** (`microchip-pl133-37-datasheet`) U6: VOH 2.4 V min at -12 mA, IOSD 12 mA, rise and fall 2 ns typ and 3 ns max at 15 pF, duty 45 / 50 / 55 % (p.3); output impedance 20 ohm
+  typical (p.2); additive phase jitter 70 fs at 26 MHz, 80 fs at 100 MHz (p.4).
+- **Y2 Epson TG2520SMN** (`epson-tg2520smn-datasheet`): 40 MHz (p.1), symmetry 40 / 50 / 60 % (p.5), phase noise chart at 40 MHz (p.11); the sheet states no rms jitter.
+- Bypass capacitors (`kicad-1rx/` netlist with the rx1-02 changes): 3V0 12.4 uF with C994, 3V3A 10.87 uF, 1V8 68.75 uF, 3V3D 82.57 uF with C995, 1V0 178.28 uF, 3V8 80 uF, 5V6 50 uF, 12 V 51 uF.
+  R97 and R99 49.9 ohm, C163 to C165 100 pF, R992 10k in PDWN, R991/R990 and MODE divider R91 5.1k / R92 12k from 3V0.
 
-# 3. Simulation and assumptions
+# 3. What the ADC and the FPGA need
 
-LTspice transient through `./run --sim` (`powerup_sim.py`, results in `sim/powerup.json`; the report
-rebuilds from the JSON without the simulator): bucks U17, U18, U19 behavioural (the TI model is encrypted)
-starting at the 12 V UVLO with their soft start; U39 the TI LP5907-3.0 model on file (`ti-lp5907-3p0-pspice`); U23, U24, U25 LD39200
-behavioural with the EN threshold, the start-up fitted to Figure 23 ({{fact:ld_td}} us delay, {{fact:ld_tau}} us time constant,
-90 % at {{fact:ld_t90}} us, rms error {{fact:ld_rms}} V) scaled to 0.1 and 0.3 ms for the fast and slow corners, and the PG at its thresholds; U45 the
-LT6231 subcircuit; U6 a 3.3 V CMOS source on 3V3D through R15; each AD9237 pin as its capacitance with clamp
-diodes to AVDD and AGND. Eight power corners (U17 and U18 soft start 3.2 or 5.4 ms, LDO start-up 0.1 or 0.3 ms)
-times IF at zero and at full scale, each with the 12 V removal at 14 ms; the {{fact:n_checks}} sanity checks (rail settles at its set
-voltage, no timestep or matrix warning, fit error) all pass ({{fact:n_runs_checks}} of {{fact:n_checks}}).
+Each requirement, where it comes from, whether it is a damage limit or a recommendation, what holds it, and the result with the chosen set.
 
-Assumptions, each stated and swept (table in section 6):
+**ADC (AD9237):**
 
-1. **Clamp diode model.** The sheet gives no diode voltage. Weak (Is 1e-15 A, Rs 10 ohm), typical (1e-14 A, 5 ohm),
-   strong (1e-12 A, 2 ohm). CLK clamp current {{fact:diode_clk_range}} mA over the three.
-2. **LD39200 behavioural model.** One exponential after a delay fitted to Figure 23; the sheet gives no min or max start-up
-   time, so the corners are scaled. The fit is tested against the plot points in `tests/test_rx1_powerup.py`.
-3. **U6 output resistance and swing.** 20 ohm typical (p.2); 10 and 40 ohm give CLK clamp current {{fact:ro_clk_range}} mA. The rail-to-rail
-   swing is an assumption (the sheet gives none). The clock is held high during the slow transients, the worst case for the pin voltage.
-4. **Y2 start-up.** The output is high from the first volt U6 can run on, or after the 2 ms start-up of `ecs-txo-32csmv-datasheet` p.1; no change in the result.
-5. **PG behaviour at low VIN (VPGMIN).** The LD39200 sheet states no PG behaviour below VIN 1.25 V. The base case pulls PG low from VIN 1.25 V. If PG
-   only pulls low from 2.0 or 2.8 V, U25 follows its EN pulled up to 3V8 by R104, 3V3D starts before 3V0 and CLK is {{fact:vpgmin_2_up_over}} to {{fact:vpgmin_28_up_over}} V over at power-up. **The board is sensitive to
-   this assumption**; the bench (lay-03) should confirm it.
-6. **Loads** are constant resistances at nominal voltage from `analysis/12_rail_loads/sim/currents.json`; 12 V rises in 1 ms (0.1 to 5 ms: no change) and is
-   disconnected at once at removal. With no load left the 12 V node stays at the buck UVLO (3.58 V) in the simulation, which does not change the pin results.
-7. **U39 at removal.** The TI model sinks current once its VIN is below 2.2 V, so 3V0 collapses faster than a real LDO. Run as supplied (`ti`) and with a one-way
-   output and the pass-device body diode (`nosink`, assumed Is 1e-11 A, Rs 0.3 ohm). The truth lies between.
-8. **Tolerance corners of the CLK steady state.** +/-2 % is on file: the output accuracy of the LD39200 (`st-ld39200-datasheet` p.7) and of the LP5907
-   (`ti-lp5907-datasheet` p.5), both over temperature. +/-5 % is **not on any sheet**; it is an assumed wider spread (initial accuracy, load, ageing and
-   a measurement error are not in the +/-2 %), run only to show how the CLK margin scales. The result and the fixes are judged on the +/-2 % corner.
-9. **Schottky clamp (F4b).** BAT54-class: Is 2e-8 A, N 1.05, Rs 3 ohm, 10 pF (about 0.3 V at 1 mA, 0.4 V at 10 mA). No part is chosen and no sheet for one is on file.
+{{fact:md_adc_needs}}
 
-# 4. The order map
+**FPGA (XC7A100T):**
 
-Each row is one ordering the ADC or the FPGA needs, read from the `kicad-1rx/` netlist with the rx1-02 changes
-(`sequence.py`, `sequence.csv`). **Design** means an EN or PG chain forces it; **timing** means it holds only because one regulator
-is faster. The margin is the later rail's 90 % time minus the earlier rail's, over the 8 power corners, from the simulation (the IF level changes it by
-at most {{fact:if_spread_ms}} ms). A chain from 3V0 forces the *start* of 3V3A, 1V8 and 3V3D (EN 1.2 V) but not the 90 % time: 1V8 starts after 3V0
-passes its EN but reaches 90 % first, and no ADC pin is on 1V8, so that row is design with a negative margin.
+{{fact:md_fpga_needs}}
+
+# 4. Power tree and rail order
+
+![Power tree](build/power_tree.png)
+
+The 12 V regulators U17 (1V0), U18 (3V8), U19 (5V6) and U21 start together. Three links set an order: 3V0 from U39 enables U24 (3V3A) and U23 (1V8) through R993 and R996; the U23
+power-good enables U25 (3V3D); and with F1c the supervisor U50 holds the U23 EN node low until 1V0 is above 0.84 V. Nothing orders the rails at power-off.
+
+**Power-up, step by step** (times from the {{fact:n_main}} main cases):
+
+1. 12 V rises. U17, U18 and U19 start together at {{fact:1V0_start}} ms and reach 90 % at {{fact:1V0_up90}} ms. U50 has VDD from 3V8 and holds the U23 EN node low (RESET is low from VDD 0.8 V).
+2. U39 follows 3V8: 3V0 reaches 90 % at {{fact:3V0_up90}} ms and passes the EN level at {{fact:t_en_min}} to {{fact:t_en_max}} ms. U24 (3V3A) starts {{fact:start_3v3a_after_3v0}} ms after 3V0 starts and reaches 90 % at {{fact:3V3A_up90}} ms.
+3. 1V0 passes 0.84 V at {{fact:t_1v0vit_min}} to {{fact:t_1v0vit_max}} ms; U50 releases the U23 EN node {{fact:tps_td_min}} to {{fact:tps_td_max}} ms later: U23 starts at {{fact:t_u23_min}} to {{fact:t_u23_max}} ms and reaches 90 % at {{fact:1V8_up90}} ms.
+4. The U23 power-good enables U25: 3V3D reaches 90 % at {{fact:3V3D_up90}} ms, {{fact:m_on-VCCAUX-VCCO}} ms after 1V8.
+
+![Power-up timeline](build/timeline_up.png)
+
+**Power-down at 12 V removal, step by step** (removal at {{fact:t_off}} ms):
+
+1. 12 V falls at once and the bucks stop at their input UVLO; every LDO loses its input. No enable or power-good can set an off order, because it acts after its source rail has fallen.
+2. Each rail falls through its own stored charge into its load. Time to 10 % after removal: 3V0 {{fact:fall10_ti_3V0}} ms with the TI U39 model or {{fact:fall10_ns_3V0}} ms with a one-way U39, 3V3A {{fact:3V3A_fall10}} ms (over all cases), 1V0 {{fact:1V0_fall10}} ms,
+   1V8 {{fact:1V8_fall10}} ms, 3V3D {{fact:3V3D_fall10}} ms.
+3. U50 pulls the U23 EN node low {{fact:t_u23off_min}} ms after removal, when 1V0 is under 0.84 V.
+4. VIN, CLK and PDWN follow 3V0 down; the pins sit above AVDD + 0.3 V for up to {{fact:dn_over_ms}} ms and the BAT54C take the current.
+
+![Power-down timeline](build/timeline_down.png)
+
+**Order tables.** Margin is the later rail's 90 % time minus the earlier rail's over the 8 power corners x 2 IF levels x 2 U39 modes; "TPS3808 ends" are the
+early (VIT -1.5 %, td 12 ms) and late (VIT +1.5 %, hysteresis 2.5 %, td 28 ms) ends. Before is the 2026-11-25 run. Design means an enable or power-good chain forces it; a
+chain from 3V0 forces the start of 3V3A, 1V8 and 3V3D but not the 90 % time.
 
 Power-up:
 
@@ -113,83 +127,182 @@ Power-off (sudden 12 V removal):
 
 {{fact:md_order_off}}
 
-An EN or PG chain acts only after its source rail has fallen below its low threshold, so it cannot make the dependent rail fall first. Only a feed
-(an input from the earlier rail) forces a power-off order, and every LDO here runs from 3V8 (fix F2c: no circuit exists). The off orders are set by each rail's
-stored charge against its load, and the simulation shows 1V8 falling after 3V0, 1V8 after 1V0 and 3V3D after 1V0 at removal: the wrong order for AVDD and for DS181 p.8.
+An enable or power-good chain acts only after its source has fallen below its low threshold, so it cannot make the dependent rail fall first, and every LDO runs from 3V8. The off orders are
+set by each rail's stored charge against its load. The ADC rows hold by {{fact:adc_off_min}} to {{fact:adc_off_max}} ms, but the ADC pins are protected by the clamps (F4e), not by the order. The two FPGA rows that fail are the
+DS181 recommendation for minimum current and 3-stated I/O; you accepted the power-off order as it is (2026-12-01).
 
-# 5. Power-up, per case
+FPGA ramps against DS181 Table 7:
 
-Waveforms of the fast and the slow corner, the worst pin case against AVDD + 0.3 V, and the FPGA rails:
+{{fact:md_ramps}}
 
-![Power-up: rails in order, pins against the limit, FPGA rails](build/powerup.png)
+# 5. Simulation and assumptions
 
-The table gives, per case, the pin voltage minus the limit (negative is inside), at power-up and at 12 V removal (section 6):
+LTspice transient through `./run --sim` (`powerup_sim.py`; the chosen set by `chosen_sim.py`, results in `sim/chosen.json`; the report rebuilds from the JSON without the
+simulator): bucks U17, U18, U19 behavioural (the TI model is encrypted) with their UVLO and soft start; U39 the TI LP5907-3.0 model on file; U23, U24, U25 LD39200
+behavioural (start-up fitted to Figure 23, scaled to 0.1 and 0.3 ms); U45 the LT6231 subcircuit; U6 a 3.3 V CMOS source on 3V3D through R15; each AD9237 pin as its
+capacitance with clamp diodes to AVDD and AGND. With the chosen set: **U50** a TPS3808 subcircuit (RESET falls when SENSE is under VIT, released td after SENSE passes VIT + VHYS,
+SENSE to RESET 20 us, driven only while VDD is at least VPOR 0.8 V, 750 ohm low-side), **R15 68 ohm and R997 680 ohm**, and **D8, D9** BAT54C models fitted to the Nexperia curves
+(`bat54c.py`): typical {{fact:bat_fit_typ}} mV rms against Figure 1 at 25 C, weak {{fact:bat_fit_weak}} mV rms against Table 7, strong (125 C) {{fact:bat_fit_strong}} mV rms; capacitance from Figure 3 within {{fact:bat_cap_max}} pF up to 5 V.
+{{fact:n_runs}} LTspice runs; {{fact:n_checks_ch_ok}} of {{fact:n_checks_ch}} sanity checks pass (rails settle at their set voltage, the U23 release is td after 1V0 passes VIT, no simulator warning, no pin dips below ground by more than 50 mV).
+The clock runs (`clock_sim.py`, {{fact:clk_n_runs}} runs, {{fact:clk_n_checks}} sanity checks) toggle CLK at 20, 30 and 40 MSPS.
 
-{{fact:md_pins}}
+The sets: the main set (8 power corners x IF zero and full scale x U39 TI model and one-way), the TPS3808 at its early and late ends, the BAT54C weak, weak with the strong AD9237 clamp, and
+strong, and the VPGMIN sweep (A6).
 
-At power-up the worst pin is CLK and PDWN at {{fact:up_clk_peak}} V against AVDD {{fact:up_clk_avdd}} V at that instant ({{fact:up_clk_margin}} V inside the limit, case {{fact:up_worst_case}}); VIN peaks at {{fact:vin_up_peak}} V,
-{{fact:up_vin_margin}} V inside. 3V3D starts after 3V0 because U25's EN follows the U23 PG, which follows 1V8, which starts when the 3V0 EN fires.
+Assumptions, each stated and swept or a datasheet corner:
 
-# 6. 12 V removal and the clamp currents
+{{fact:md_assumptions}}
 
-![12 V removal at 14 ms: rails, pins against AVDD + 0.3 V, clamp current, VCCO - VCCAUX](build/removal.png)
+# 6. F1c: the supervisor on 1V0
 
-The worst case is {{fact:worst_dn_case}} (clamp currents and the sweeps of each assumption):
+TPS3808G09DBVR, SOT-23-6, LCSC C24584 (JLC library type Extended, 558 in stock in the database read on 2026-12-01). SENSE on 1V0, VDD from 3V8, open-drain RESET on the U23 EN node (R996 10k to 3V0
+is the pull-up, the sheet allows 10 kohm to 1 Mohm), MR and CT open. The simulated U23 EN release is td + 0.02 ms after 1V0 passes VIT + VHYS in every run.
 
-{{fact:md_clamp}}
+![F1c: power-up and removal, fast and slow corner](build/f1c_result.png)
 
-The cause is the order of falling rails: AVDD (3V0) falls from 90 % to 10 % in about 0.5 ms in this case (and the 5V6 IF pull-up rail
-collapsing in 0.7 ms couples through C37 and C38 into the U45 stages that drive VIN), while 3V3D, which feeds CLK and PDWN through U6 and the FPGA, is held up by 82.57 uF. The
-peak charge through the CLK clamp is {{fact:dn_clk_nc}} nC and through the VIN clamp {{fact:dn_vin_nc}} nC. The AD9237 sheet states no clamp current it tolerates, so
-the result is a fail by the stated limit (the voltage) and the current is reported for the user to judge. With a one-way U39 output: CLK {{fact:ns_clk_over}} V over, {{fact:ns_clk_ma}} mA;
-VIN no clamp current; PDWN {{fact:ns_pdwn_ma}} mA.
+**Result.** With F1c the FPGA power-up order is held by design: the 1V8 90 % point follows 1V0's by {{fact:m_on-VCCINT-VCCAUX}} ms (TPS3808 ends {{fact:mt_on-VCCINT-VCCAUX}} ms) and 3V3D's by {{fact:m_on-VCCINT-VCCO}} ms ({{fact:mt_on-VCCINT-VCCO}} ms); 3V0 stays ahead of 1V8 and 3V3D
+by {{fact:m_on-3V0-1V8}} and {{fact:m_on-3V0-3V3D}} ms. VCCO - VCCAUX peaks at {{fact:vcco_vccaux_max}} V. No pin result depends on the TPS3808 end: the pins are within 1 mV across `main`, `tps_early` and `tps_late`.
 
-# 7. CLK and PDWN in steady state
+**Placement options** (`chosen_space.py`; the part's courtyard clear of every courtyard on its side, pads clear of every pad, track, via and non-GND pour; each pad routed with the grid
+router of `analysis/11_board_1rx/route_space.py`; placement and routing stay yours):
 
-{{fact:md_steady}}
+![Option 1, bottom side](build/sup_place_bottom.png)
 
-At nominal the CLK high level equals the limit (3V3D 3.3 V, AVDD 3.0 V + 0.3 V): the margin is {{fact:st_nom_over}} V. At 3V3D +2 % and 3V0 -2 % the peak is {{fact:st2_peak}} V against {{fact:st2_lim}} V ({{fact:st2_over}} V over; mean clamp
-current {{fact:st2_mean}} uA); at the assumed +/-5 % (assumption 8, on no sheet) it is {{fact:st5_peak}} V against {{fact:st5_lim}} V ({{fact:st5_over}} V over, {{fact:st5_ma}} mA peak, {{fact:st5_mean}} uA mean). PDWN held high by the FPGA is the same ({{fact:st2_pdwn_over}} V over at +2 %).
-Raising R15 to 100 ohm does not change the pin voltage (over {{fact:f3b_over}} V): it limits only the clamp current. A divider does: F3a (R15 68 ohm and 680 ohm to GND at the pin)
-gives {{fact:f3a_peak}} V ({{fact:f3a_over}} V) at +2 % and {{fact:f3a5_peak}} V ({{fact:f3a5_over}} V) at +5 %, rise {{fact:f3a_rise}} ns and duty {{fact:f3a_duty}} % at 40 MHz.
+![Option 2, top side](build/sup_place_top.png)
 
-# 8. FPGA order
+Option 1 (bottom side, 7.7 mm from U23 pin 6): room found and every pad routes, longest route {{fact:SUP1_bottom_len}} mm, {{fact:SUP1_bottom_vias}} vias in total, pads {{fact:edge_SUP1_bottom}} mm from the board edge. Option 2 (top side, 10.3 mm): room and a route
+({{fact:SUP1_top_len}} mm) were found, but its pads sit **{{fact:edge_SUP1_top}} mm from the board edge** (y 66.8 mm; the outline is read headless): the search did not check the edge, so option 2 is not usable as found and would need a new search with
+an edge clearance. The EN and SENSE lines are DC, so route length does not matter electrically.
 
-DS181 recommends VCCINT, VCCBRAM, VCCAUX, VCCO and the reverse to power off (p.8); that is 1V0, 1V8, 3V3D. 3V3D follows 1V8 by the U23 PG to U25 EN chain (design), and VCCO - VCCAUX
-never exceeds {{fact:vcco_vccaux_max}} V in any case ({{fact:vcco_vccaux_over_ms}} ms over 2.625 V, on the ramp or at removal), so the stated limit holds. 1V0 before 1V8 and 3V3D is timing: U17 and U18 both start from 12 V, and the margin (1V8 90 % time minus 1V0 90 % time) runs from negative
-(1V8 reaches 90 % before 1V0, the wrong order) to positive over the corners, see the order map. DS181 gives the order for minimum current and 3-stated I/O; it is not a damage limit. At removal 1V8 and 3V3D both fall after 1V0 (the wrong order), and 3V3D falls just before 3V0.
-The fast LD39200 corner reads 0.10 ms from GND to 90 %, below the 0.2 ms minimum ramp of DS181 p.9 Table 7 (the fit to Figure 23 gives {{fact:ld_t90}} us).
+Supervisor options in JLC stock (database read 2026-12-01, as recorded in the Rev A mockup):
 
-# 9. Fixes, with their cost and the room on today's board
+{{fact:md_sup_options}}
 
-{{fact:md_fixes}}
+**Open.** (a) The supervisor spot (above). (b) 1V8 and 3V3D ramp GND to 90 % in {{fact:ramp_1v8}} and {{fact:ramp_3v3d}} ms at the fast LDO corner, under the 0.2 ms minimum of DS181 Table 7; 1V8 was so before and 3V3D is new
+with F1c ({{fact:ramp_3v3d_before}} ms before: it now starts on a settled 3V8). The fast reading of Figure 23 is 0.10 ms, the fit gives 0.18 ms. No fix is proposed; the bench should read the ramps. (c) The 2-RX
+supervisor comes with par-12.
 
-Room: `analysis/11_board_1rx/route_space.py` routes each new connection on the board as it is today (grid router, trace 0.15 mm, clearance 0.15 mm, via 0.46 / 0.254 mm,
-route and via counts in the table) and `analysis/15_rx1_powerup/fix_space.py` searches the placement of each new part within 12 mm of its anchor (`place_fix.csv`): its pads plus 0.15 mm clear of every pad, track, via and non-GND pour, and its courtyard (KiCad's library courtyard for the SOT-23-5 and SOD-323, the pads plus 0.25 mm for a chip part) clear of every other part's courtyard on that side, each placed part blocking the next.
-Every fix that adds a part found room. The F1b capacitor is placed as an 0805, the largest footprint of the 4.7u class, so an 0603 fits where it does. F3a and F4b are anchored at existing parts (R15 pad 1 for the CLK
-shunt; R97 and R99 pad 1, the nets of the VIN pins, for the two Schottky diodes) because U8 on `kicad-1rx/` is still the LTC2292 and the AD9237 pins do not exist yet; the real pad positions come with rx1-03. Layout and part choices are the user's.
+# 7. F3a: the CLK divider
 
-F4a rerun (`f4a_vin_rerun.py`, the rx1-02 chain with the AD9237 load): R97/R99 at 200 ohm costs {{fact:f4a_gain1m_200}} dB at 1 MHz and at 499 ohm {{fact:f4a_gain1m_499}} dB
-(the gain at 200 kHz, the top of the beat band, moves by less than 0.2 dB); the pessimistic settling error (sample capacitor discharged) of a 1 MHz tone grows from {{fact:f4a_reset_today}} LSB today to {{fact:f4a_reset_200}} LSB (200 ohm) and {{fact:f4a_reset_499}} LSB (499 ohm),
-so a larger R97/R99 trades signal-path accuracy for a lower clamp current and still does not bring VIN inside the limit.
-F4b (simulated with an assumed BAT54-class diode, assumption 9): the clamp current into the AD9237 falls from 11.8 mA to {{fact:f4b_ad_ma_ti}} mA, the Schottky takes {{fact:f4b_ma_ti}} mA (TI U39 model) or {{fact:f4b_ma_ns}} mA (one-way U39),
-and VIN ends {{fact:f4b_vin_ti}} V against AVDD + 0.3 V ({{fact:f4b_vin_ns}} V one-way), where it is {{fact:vin_today_over}} V today. Its Vf is similar to the 0.3 V margin, so it moves the clamp current out of the AD9237 but does not guarantee the voltage limit.
+R15 33 ohm becomes 68 ohm 0402 (C25131) and a new R997 680 ohm 0402 (C25130) goes from the CLK node to GND at the pin; 3.3 V over R15, R997 and the 20 ohm U6 output is 4.3 mA against IOSD 12 mA.
 
-# 10. The waveforms lay-03 should match at bring-up
+![F3a: R997 at R15 pad 1](build/f3a_place.png)
 
-Capture 12 V, 3V8, 3V0, 3V3A, 1V8, 3V3D, CLK and PDWN; times are from the simulation (12 V rise 1 ms assumed, not on file), so compare the order and the differences more than the absolute times.
+R997 sits 1.0 mm from R15 pad 1 on the top side with a 1.0 mm route on L1, {{fact:edge_R_CLK}} mm from the board edge. The AD9237 CLK pin is not on `kicad-1rx/` until rx1-03, so the spot is taken at R15 pad 1 (the net `/ADC_CLK`).
+
+![CLK high level and pulse width](build/clk_ss.png)
+
+CLK high level, 40 MSPS, 2 ns U6 edge: today (R15 33 ohm) {{fact:clk_before_nom_over}} V nominal (on the limit), {{fact:clk_before_hi2_over}} V over at 3V3D +2 % and 3V0 -2 %, {{fact:clk_before_hi5_over}} V over at +/-5 % ({{fact:clk_before_hi5_ua}} uA peak and {{fact:clk_before_hi5_mean}} uA mean into the AD9237
+clamp, a hundred times its 10 uA). With F3a: {{fact:clk_nom_hi}} V nominal ({{fact:clk_nom_margin}} V), {{fact:clk_f3a_hi2_hi}} V at 2 % ({{fact:clk_f3a_hi2_over}} V), {{fact:clk_f3a_hi5_hi}} V at 5 % ({{fact:clk_f3a_hi5_over}} V); with the BAT54C {{fact:clk_hi5_hi}} V at 5 % ({{fact:clk_hi5_margin}} V). Rise {{fact:clk_nom_rise}} ns, duty {{fact:clk_nom_duty}} % at 40 MSPS nominal.
+R15 at 100 ohm alone did not lower the pin voltage in the 2026-11-25 run (it only limits the clamp current).
+
+CLK at 20, 30 and 40 MSPS, F3a and the BAT54C D9A (typical), duty 50 %, 2 ns edge:
+
+{{fact:md_clk_ss}}
+
+The worst of every run of the chosen fix (supply nominal, +/-2 %, +/-5 %; U6 duty 45 / 50 / 55 %; U6 edge 1 / 2 / 3 ns; BAT54C typical, weak, strong):
+
+{{fact:md_clk_ends}}
+
+Pulse width against the AD9237 minimum (p.5 Table 4): at least {{fact:clk_min_pw_40}} ns at 40 MSPS ({{fact:clk_pw_45_40}} ns at U6 duty 45 %), {{fact:clk_min_pw_30}} ns at 30 and {{fact:clk_min_pw_20}} ns at 20 MSPS, against 8.8 ns; period 25 ns min is met at 40 MSPS.
+The duty at the pin ranges {{fact:clk_duty_lo}} to {{fact:clk_duty_hi}} %. MODE sits at {{fact:mode_frac}} AVDD ({{fact:mode_lo}} to {{fact:mode_hi}} with 1 % resistors), the 2/3 AVDD level of Table 10: the DCS is on, so the duty cycle is covered by Figure 17 (nearly flat over 30 % of duty). The 8.8 ns holds down to a duty of
+{{fact:pw_duty_window_40}} % at 40 MSPS, {{fact:pw_duty_window_30}} % at 30 and {{fact:pw_duty_window_20}} % at 20 MSPS at the pin; Y2's own symmetry is 40 / 50 / 60 % (`epson-tg2520smn-datasheet` p.5).
+
+**Open.** The AD9237 sheet gives no CLK threshold: the runs use 1.4 V, the middle of VIL max 0.8 V and VIH min 2.0 V (A13); a 0.1 V shift moves an edge by {{fact:thr_shift_ns}} ns at the slowest slew ({{fact:slew_worst}} V/ns). The real U6 edge into the board trace is not on file (the runs cover 1 to 3 ns).
+
+# 8. F4e: two BAT54C clamp VIN, CLK and PDWN to 3V0
+
+D8 (anodes VIN+ and VIN-) and D9 (anodes CLK and PDWN), common-cathode SOT-23, cathodes on 3V0 at the AVDD decoupling. JLC library type Preferred, 396,613 in stock (database read 2026-12-01).
+
+![F4e: D8 and D9 under U8](build/f4e_place.png)
+
+D8 sits {{fact:edge_D_VIN}} mm and D9 {{fact:edge_D_CLK}} mm from the board edge on the bottom side under U8, the cathodes {{fact:cath_D_VIN}} mm ({{fact:cap_D_VIN}}) and {{fact:cath_D_CLK}} mm ({{fact:cap_D_CLK}}) from the 3V0 decoupling caps; all pads route. The AD9237 is not on `kicad-1rx/`
+yet, so the pins are taken at the LTC2292 pads (A14).
+
+![12 V removal with the chosen set, worst case](build/removal_chosen.png)
+
+Worst case: {{fact:worst_dn_case}}. The AD9237 clamp current stays at nanoamps; the BAT54C carry up to {{fact:bat_ti_D8A}} mA (D8A, VIN+) and {{fact:bat_ti_D9A}} mA (D9A, CLK) with the TI U39 model ({{fact:bat_ns_D8A}} and {{fact:bat_ns_D9A}} mA with a one-way U39). The cause of the
+VIN current before F4e was the 5V6 IF pull-up rail collapsing in 0.7 ms through C37 and C38 into the U45 inverting stages; that part is unchanged, the diodes now take it.
+
+**Open.**
+
+- Weak diode with a strong clamp: the BAT54C at its Table 7 VF maximum together with the AD9237 clamp at the strong end (A1) lets {{fact:wcs_vin_ua}} uA into VIN ({{fact:wcs_vin_us}} us above 10 uA) and {{fact:wcs_clk_ua}} uA into CLK ({{fact:wcs_clk_us}} us) at removal with the TI U39; with a one-way U39 {{fact:wcs_ns_vin_ua}} and {{fact:wcs_ns_clk_ua}} uA.
+  Against {{fact:b_dn_ma_vinp}} and {{fact:b_dn_ma_clk}} mA before this is a factor of {{fact:wcs_ratio_vin}} (VIN) and {{fact:wcs_ratio_clk}} (CLK) less, but not zero. The weak diode alone (AD9237 clamp typical) gives {{fact:bw_dn_clk_na}} nA on CLK.
+- PDWN low level: D9B's reverse current through R992 10k raises the low level the FPGA output can hold: {{fact:pdwn_low_25}} V at 25 C, {{fact:pdwn_low_85}} V at 85 C ({{fact:pdwn_low_85_ua}} uA), {{fact:pdwn_low_125}} V at 125 C ({{fact:pdwn_low_125_ua}} uA) against VIL 0.8 V max (`adi-ad9237-datasheet` p.4). The reverse
+  currents are the typical curves of Figure 2 (the sheet gives only 2 uA at 25 V, 25 C maximum). For you: keep D9B on PDWN, lower R992, or take 85 C as the stated limit. Not a fix proposed here.
+- IF path: each VIN pin gains the BAT54C capacitance (8 pF at 0 V, 10 pF max at 1 V) next to the 7 pF of the AD9237. The runs include it at 200 kHz full scale; no IF gain or settling figure was taken.
+- Clock at +5 %: D9A conducts at the top of each pulse, {{fact:clk_diode_hi5_mean}} uA mean and {{fact:clk_diode_hi5_peak}} mA peak at 3V3D +5 % and 3V0 -5 %; at the weak end {{fact:clk_weak_mean_ua}} uA mean, {{fact:clk_weak_peak_ma}} mA peak; at the 125 C end {{fact:clk_strong_mean_ua}} uA of
+  reverse and mean current, {{fact:clk_strong_peak_ma}} mA peak; all far under IF 200 mA.
+
+# 9. Pins and clamp currents, before and after
+
+Over = pin voltage minus (its AVDD at that instant + 0.3 V), worst over the cases; negative is inside the limit. Clamp = peak current into the AD9237 diodes; before in mA, after in nA; the pass mark is 10 uA.
+
+{{fact:md_pins_after}}
+
+Every case of the main set:
+
+{{fact:md_cases}}
+
+The sets, at the weak and strong ends of each model and the sweeps:
+
+{{fact:md_sets}}
+
+A6: the PG behaviour of the LD39200 below VIN 1.25 V is not on its sheet. If PG pulls low only from VPGMIN 2.0 or 2.8 V, U25 follows its EN (R104 10k to 3V8) and 3V3D starts before 3V0. With F1c and F4e:
+
+{{fact:md_vpgmin}}
+
+At VPGMIN 2.0 V CLK is {{fact:vpg20_clk_over}} V over at power-up with the typical BAT54C but no clamp current; VCCO - VCCAUX during that pulse peaks at {{fact:vpg_vm_max}} V, under 2.625 V. Before the fixes the same case was {{fact:vpgmin_2_up_over}} to {{fact:vpgmin_28_up_over}} V over. With F1c the 3V3D pulse is no
+longer followed by 3V3D staying up: once 3V8 passes VPGMIN the U23 PG pulls low (U50 holds U23 off) and U25 stops until U50 releases U23. The bench should measure the PG level at low VIN.
+
+# 10. Clock analysis: jitter
+
+![Clock jitter against input frequency](build/jitter_snr.png)
+
+SNR_jitter = -20 log10(2 pi f tj) (`adi-ad9237-datasheet` p.19). The AD9237 aperture jitter of 0.5 ps (p.5) alone allows {{fact:snr_ap_0p2}} dB at 0.2 MHz, {{fact:snr_ap_1}} dB at 1 MHz, {{fact:snr_ap_5}} dB at 5 MHz and {{fact:snr_ap_20}} dB at 20 MHz; it equals
+the ADC's own 66.6 dBc typ only at {{fact:f_aperture_equals_adc}} MHz. The clock source: Y2 {{fact:y2_12k_fs}} fs integrated from its phase-noise chart over 12 kHz to 5 MHz ({{fact:y2_1k_fs}} fs from 1 kHz, {{fact:y2_100_fs}} fs from 100 Hz, the chart is flat above 1 MHz by assumption), the PL133-37 adding {{fact:pl133_fs}} fs, in
+all {{fact:tj_src_fs}} fs ({{fact:tj_src_100hz_fs}} fs from 100 Hz).
+
+{{fact:md_jitter}}
+
+Added jitter from the edge slew (noise / slew at 1.4 V): nominal slew {{fact:slew_after}} V/ns with the BAT54C ({{fact:slew_f3a}} without it, {{fact:slew_before}} today with R15 33 ohm), {{fact:slew_worst}} V/ns at the slowest edge, {{fact:slew_best}} V/ns at the fastest. For 1, 5 and 10 mV rms on the clock net: {{fact:addj_1mv}}, {{fact:addj_5mv}}
+and {{fact:addj_10mv}} ps with the diode ({{fact:addj_1mv_f3a}}, {{fact:addj_5mv_f3a}}, {{fact:addj_10mv_f3a}} ps without; {{fact:addj_1mv_worst}}, {{fact:addj_5mv_worst}}, {{fact:addj_10mv_worst}} ps at the slowest slew). The diode costs 8 % of slew, so 8 % of the slew-noise jitter. This is a straight noise-over-slew
+conversion with no model; the real noise on the clock net is not measured (A13).
+
+Where the clock path starts to matter (loss of the ADC's 66.6 dBc typ when the clock path adds its jitter to the source's, BAT54C fitted, nominal slew):
+
+{{fact:md_matter}}
+
+**Plain answer.** For IF at or below 1 MHz the clock path does not matter at any noise level up to 10 mV rms (0.2 MHz, the top of the IF band here: at most {{fact:loss_10mv_0p2}} dB). It starts to matter above about {{fact:f01_10mv}} MHz when the clock net carries 10 mV rms, above about {{fact:f01_5mv}} MHz at 5 mV and above
+about {{fact:f01_1mv}} MHz at 1 mV (0.1 dB); the oscillator and the buffer alone matter only above {{fact:f01_src}} MHz, far above the 20 MHz Nyquist of 40 MSPS. The noise on the clock net that costs 0.1 dB is {{fact:noise_01db_02mhz}} mV at 0.2 MHz, {{fact:noise_01db_1mhz}} mV at 1 MHz, {{fact:noise_01db_5mhz}} mV at 5 MHz and {{fact:noise_01db_20mhz}} mV at 20 MHz.
+
+# 11. The chosen fixes in the records
+
+{{fact:md_records}}
+
+Placement and routing of every part (`chosen_space.py`, read only; the AD9237 is not on `kicad-1rx/` yet, so its pins are taken at the LTC2292 pads and the nets of the same signals):
+
+{{fact:md_placement}}
+
+# 12. Declined or replaced fixes
+
+Declined by you on 2026-12-01 with their reasons (F1b, F2a, F2b, F2d, F5a, F4a, AVDD 3.3 V); the others were rejected in the 2026-11-25 run. Evidence is that run (before F1c, F3a and F4e).
+
+{{fact:md_declined}}
+
+# 13. The waveforms lay-03 should match at bring-up
+
+Probe 12 V removal with a trigger on 12 V and 3V0, CLK, VIN+, PDWN, 1V8, 3V3D and 1V0 together. Times are from the simulation (12 V rise 1 ms assumed, not on file): compare the order and the differences more than the absolute times.
 
 {{fact:md_lay03}}
 
-# 11. Result and what the user decides
+# 14. Result and what you decide
 
-1. **Order, FPGA:** choose F1c (a supervisor on 1V0, design) or F1b (RC on the U23 EN, timing), or accept 1V0 before 1V8 as timing. Power-off orders have no design fix (F2c).
-2. **12 V removal, AD9237 pins:** choose one or accept it. F2a and F2b do not fix it with the TI U39 model; F4a lowers the VIN clamp current but not the voltage, at a cost in gain and settling (section 9); F4b takes the VIN clamp current out of the AD9237 and leaves VIN {{fact:f4b_vin_ti}} V
-   over (TI U39 model); neither touches CLK and PDWN. No fix is simulated that passes every case. The alternative is to judge the {{fact:ns_clk_ma}} to {{fact:dn_clk_ma}} mA CLK clamp current acceptable against a sheet that gives none; a fix that stops the case is not yet simulated.
-3. **CLK steady state:** F3a (divider) is the one that works; the choice of values stays open.
-4. **Assumption 5 (PG at low VIN)** decides whether power-up passes with {{fact:up_clk_margin}} V of margin or fails by {{fact:vpgmin_2_up_over}} V; lay-03 should measure it.
+1. **Supervisor spot.** Option 1 (bottom side) is the one that fits; option 2 (top side) sits on the board edge and needs a new search with an edge clearance. You pick the spot and route it.
+2. **PDWN low level with D9B** on R992 10k: {{fact:pdwn_low_85}} V at 85 C, {{fact:pdwn_low_125}} V at 125 C against 0.8 V: keep D9B, lower R992, or take 85 C as the limit.
+3. **Weak BAT54C with a strong AD9237 clamp** lets {{fact:wcs_clk_ua}} uA into CLK at removal; both ends are assumptions (A1, A9). Accept, or measure at lay-03.
+4. **1V8 and 3V3D ramps** under DS181's 0.2 ms at the fast corner, and the power-off order as is (accepted): read the ramps at bring-up.
 
-Changes record: `docs/board-changes.md` rows `U24, U23 enables from 3V0`, `U8 (ADC), 1-RX` and `FPGA rail order` carry the result. A chosen fix becomes a row of `parts/rx1_changes.csv` for rx1-03; none is
-chosen yet, so none is added.
+Records: `parts/rx1_changes.csv` rows rx1-098 to rx1-102 (what rx1-03 applies), `parts/final_parts.csv` and `docs/board-changes.md`. No fix beyond F1c, F3a and F4e is proposed.
 
-Limitation of the saved data: `powerup_sim.py` saves 400 points per trace but 500 points in `up_ms` and `down_ms`; this report rebuilds the time axis from the 400 points and the window (0 to t_off - 1 ms, t_off - 0.5 ms to the stop).
+Limitation of the saved data: `powerup_sim.py` saves 400 points per trace; the time axes of the figures are rebuilt from those points and the window (0 to t_off - 1 ms, t_off - 0.5 ms to the stop).

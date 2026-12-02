@@ -592,3 +592,77 @@ def test_clock_before_f3a_is_over_the_limit_at_the_supply_ends(clock):
     assert rows and max(r["over_v"] for r in rows) > 0.0
     rows_f = [r for r in clock["rows"] if r["fix"] == "f3a_bat"]
     assert max(r["over_v"] for r in rows_f) < 0.0
+
+
+# ---- step 7: the report on the CPSL@Duke template -------------------------------------------------
+import re        # noqa: E402
+
+import yaml      # noqa: E402
+
+sys.path.insert(0, str(ROOT / "tools"))
+import deck_template as DT   # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def deck():
+    return yaml.safe_load((HERE / "deck.yaml").read_text())
+
+
+@pytest.fixture(scope="module")
+def deck_template():
+    return yaml.safe_load((HERE / "deck.template.yaml").read_text())
+
+
+def test_deck_is_on_the_template_with_known_layouts(deck):
+    assert deck["template"] == "reports/templates/CPSL@Duke_Template.pptx"
+    slides = deck["slides"]
+    assert slides[0]["layout"] == "title"
+    assert all(s["layout"] in DT.TEMPLATE_LAYOUTS for s in slides)
+    assert all(s.get("title") for s in slides)
+    assert "{{" not in json.dumps(slides), "an unfilled placeholder is left in deck.yaml"
+
+
+def test_deck_covers_the_sections_the_directive_asks_for(deck):
+    titles = " | ".join(s["title"] for s in deck["slides"])
+    for needle in ("What the ADC needs", "What the FPGA needs", "Power tree", "Power-up, step by step",
+                   "Power-down at 12 V removal, step by step", "Power-up orders", "Power-down orders", "F1c:", "F3a:", "F4e:",
+                   "where the supervisor can go", "Pins and clamp currents before and after", "CLK at 20, 30 and 40 MSPS",
+                   "Clock jitter", "Where the clock path starts to matter", "Declined", "Remaining assumptions",
+                   "Bring-up measurements"):
+        assert needle in titles, needle
+    # a follow-up slide for each chosen fix with something open
+    follow = [s["title"] for s in deck["slides"] if s["layout"] == "followup"]
+    assert any(t.startswith("F1c") for t in follow) and any(t.startswith("F3a") for t in follow) \
+        and any(t.startswith("F4e") for t in follow)
+
+
+def test_deck_template_placeholders_are_facts_of_the_report(deck_template):
+    """Every {{key}} of the deck template and of writeup.md is a fact the last figures.py run wrote (build/facts.json,
+    untracked: skipped on a checkout that has not built the report yet)."""
+    facts_file = HERE / "build" / "facts.json"
+    if not facts_file.is_file():
+        pytest.skip("build/facts.json not built")
+    facts = json.loads(facts_file.read_text())
+    pat = re.compile(r"\{\{(?:fact:)?([A-Za-z0-9_\-]+)\}\}")
+    keys = set(pat.findall(yaml.safe_dump(deck_template))) | set(pat.findall((HERE / "writeup.md").read_text()))
+    assert len(keys) > 50
+    missing = sorted(k for k in keys if k not in facts and k not in ("targets",))
+    assert not missing, missing
+
+
+def test_deck_numbers_come_from_the_facts_not_the_text(deck_template):
+    """The result numbers of the deck are placeholders: no bare '-0.013' style number is typed where a fact exists."""
+    text = yaml.safe_dump(deck_template)
+    for typed in ("2.922", "10.94", "27.1 uA", "18.6 mA", "4.97 nA", "0.204"):
+        assert typed not in text, typed
+
+
+def test_writeup_follows_the_deck_sections():
+    w = (HERE / "writeup.md").read_text()
+    for head in ("# 3. What the ADC and the FPGA need", "# 4. Power tree and rail order", "# 6. F1c", "# 7. F3a", "# 8. F4e",
+                 "# 9. Pins and clamp currents, before and after", "# 10. Clock analysis: jitter", "# 12. Declined or replaced fixes",
+                 "# 13. The waveforms lay-03 should match at bring-up"):
+        assert head in w, head
+    for table in ("md_order_on", "md_order_off", "md_pins_after", "md_cases", "md_sets", "md_clk_ss", "md_jitter", "md_matter",
+                  "md_declined", "md_assumptions", "md_lay03", "md_placement", "md_records"):
+        assert "{{fact:" + table + "}}" in w, table

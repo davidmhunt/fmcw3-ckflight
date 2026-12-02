@@ -1,9 +1,15 @@
-"""Figures, tables and facts for the 1-RX power-up report (rx1-05 step 6).
+"""Figures, tables and facts for the 1-RX power-up report (rx1-05).
 
 Run by tools/build_report.py with this folder as the working directory. Writes into build/. Nothing is
 typed into writeup.md by hand: every number is read from sim/powerup.json (powerup_sim.py), sequence.csv
 (sequence.py), fixes.csv, place_fix.csv and analysis/11_board_1rx/route_space.csv, so the report cannot
-drift from them. Outputs:
+drift from them.
+
+Step 7 (the report of the chosen set F1c, F3a, F4e on the CPSL@Duke template): this script keeps the
+2026-11-25 "before" tables and figures below (other analyses read them) and then calls figures_chosen.py,
+which reads sim/chosen.json, clock.json and clock_jitter.json, writes the figures and tables of the
+chosen-set report, adds their facts to facts.json and writes deck.yaml from deck.template.yaml. The
+2026-11-25 outputs are:
 
     order_on.csv, order_off.csv   the order map (design or timing, the simulated margin, the fix)
     pins.csv                      per case: pin peak minus (AVDD + 0.3 V) at power-up and at 12 V removal
@@ -665,7 +671,11 @@ def main():
     facts["ld_rms"] = num(d["fit"]["rms_v"], 3)
     facts["n_runs_checks"] = sum(1 for c in d["checks"] if c["ok"])
     facts["n_checks"] = len(d["checks"])
+    # rx1-05 step 7: the report of the chosen set (F1c, F3a, F4e); the tables above stay as the 2026-11-25 "before"
+    import figures_chosen
+    facts.update(figures_chosen.build(facts))
     (BUILD / "facts.json").write_text(json.dumps(facts, indent=1) + "\n")
+    figures_chosen.write_deck(facts)
     print(f"figures.py: {len(facts)} facts, {len(keys)} cases, {len(on_rows)} on rows, {len(off_rows)} off rows")
 
 
