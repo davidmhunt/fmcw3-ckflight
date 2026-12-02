@@ -54,8 +54,12 @@ the repo, and states the user's decisions it leaves open (A1 or A2; U39 kept or 
    builds a placement and pin map, runs a router and judges the result against DRC and timing.
    - Router: Freerouting (open source, GPLv3), its latest release that is at least two weeks old,
      recorded in `software/manifest.yaml` with its sha256 through `tools/fetch_sources.py --add
-     --manifest software/manifest.yaml`, run headless with the system Java (OpenJDK 21 is installed)
-     through `./run --native`. Add it to `MANUAL.md` (repo rule). KiCad's own `ExportSpecctraDSN`
+     --manifest software/manifest.yaml`. Amended 2026-12-02 (the user chose option (a) of the step 3
+     block): use v2.5.0's standalone Linux command-line build (bundled runtime, no system Java), kept
+     in a gitignored cache folder in the repo, pinned by hash before it runs, and run inside the
+     `fmcw3-tools` container (`./run --docker`) so the binary sees only the repo mount; nothing is
+     installed on the host. The DSN export and SES import may run natively. Run it natively only if
+     the container cannot, and say so in the Log. Add it to `MANUAL.md` (repo rule). KiCad's own `ExportSpecctraDSN`
      and `ImportSpecctraSES` (pcbnew Python) move the board in and out. If Freerouting cannot run,
      say so and fall back to the escape planner of `reports/temp/adc_alt/routing.py` (moved into
      the analysis), extended to whole nets.
