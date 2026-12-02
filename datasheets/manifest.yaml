@@ -1758,7 +1758,7 @@ entries:
   url: https://www.richtek.com/Products/Linear%20Regulators/Single%20Output%20Linear%20Regulator/RT9013?sc_lang=en
   access: form
   file: datasheets/files/richtek/rt9013.pdf
-  sha256: ''
+  sha256: 779688f55e44aca57c9d9032fdb396be04d07edb6f96c0867d3cb9599b4b88a3
   licence: Richtek copyright; not redistributed here
   commit: 'no'
 - id: microne-me6211-datasheet
