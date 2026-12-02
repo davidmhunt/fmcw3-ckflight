@@ -1,0 +1,17 @@
+part,pad,role,side,x,y,target,found,length_mm,straight_mm,vias,layers,note,part_x,part_y,rot,dist_from_anchor_mm,all_pads_route,spots_tried
+R_CLK,1,CLK,F,145.45,83.59,/ADC_CLK,True,1.0,1.0,0,L1_SIG,,145.9,83.6,0,1.0,True,1
+R_CLK,2,GND,F,146.35,83.59,GND,True,0.0,0.1,0,L1_SIG,,145.9,83.6,0,1.0,True,1
+D_CLK,1,CLK,B,152.04,97.79,/ADC_CLK,True,2.8,2.7,0,L6_SIG,,151.1,98.7,0,2.8,True,1
+D_CLK,2,PDWN,B,152.04,99.69,/fpga/ADC_SHDN1,True,7.6,7.3,0,L6_SIG,,151.1,98.7,0,2.8,True,1
+D_CLK,3,3V0,B,150.17,98.74,/fpga/adc/3V0,True,1.4,1.3,0,L6_SIG,,151.1,98.7,0,2.8,True,1
+D_VIN,1,VINP,B,149.26,92.9,Net-(U8-AINA+),True,6.5,6.1,1,L1_SIG;L6_SIG,,148.3,93.9,0,7.6,True,1
+D_VIN,2,VINN,B,149.26,94.8,Net-(U8-AINA-),True,5.4,5.1,1,L1_SIG;L6_SIG,,148.3,93.9,0,7.6,True,1
+D_VIN,3,3V0,B,147.38,93.85,/fpga/adc/3V0,True,3.4,3.3,0,L6_SIG,,148.3,93.9,0,7.6,True,1
+SUP1_bottom,1,OUT,B,116.1,84.25,U23.6,True,7.8,7.4,2,L1_SIG;L4_PWR_SIG;L6_SIG,,115.1,83.1,90,7.7,True,1
+SUP1_bottom,2,GND,B,115.15,84.25,GND,True,0.0,0.1,0,L6_SIG,,115.1,83.1,90,7.7,True,1
+SUP1_bottom,5,SENSE,B,115.15,81.97,/1V0,True,1.4,1.3,1,L1_SIG;L6_SIG,,115.1,83.1,90,7.7,True,1
+SUP1_bottom,6,VDD,B,116.1,81.97,/3V8,True,0.6,0.6,1,L3_PWR;L6_SIG,,115.1,83.1,90,7.7,True,1
+SUP1_top,1,OUT,F,121.2,67.47,U23.6,True,11.2,10.9,0,L1_SIG,,120.2,68.6,90,10.3,True,1
+SUP1_top,2,GND,F,120.25,67.47,GND,True,0.0,0.0,0,L1_SIG,,120.2,68.6,90,10.3,True,1
+SUP1_top,5,SENSE,F,120.25,69.75,/1V0,True,4.8,4.6,0,L1_SIG,,120.2,68.6,90,10.3,True,1
+SUP1_top,6,VDD,F,121.2,69.75,/3V8,True,0.3,0.4,1,L1_SIG;L3_PWR,,120.2,68.6,90,10.3,True,1

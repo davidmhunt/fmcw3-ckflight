@@ -1,0 +1,17 @@
+part,what,role,pad,found,anchor,side,x,y,part_x,part_y,rot,dist_from_anchor_mm,spot,spots_tried,nearest_routes,cathode_to_decoupling_mm,decoupling_cap
+R_CLK,"680 ohm 0402, CLK node to GND (F3a)",CLK,1,True,R15.1,F,145.45,83.59,145.9,83.6,0,1.0,first routable,1,True,,
+R_CLK,"680 ohm 0402, CLK node to GND (F3a)",GND,2,True,R15.1,F,146.35,83.59,145.9,83.6,0,1.0,first routable,1,True,,
+D_CLK,"BAT54C: anodes CLK, PDWN; cathode 3V0 (F4e)",CLK,1,True,U8.8,B,152.04,97.79,151.1,98.7,0,2.8,first routable,1,True,,
+D_CLK,"BAT54C: anodes CLK, PDWN; cathode 3V0 (F4e)",PDWN,2,True,U8.8,B,152.04,99.69,151.1,98.7,0,2.8,first routable,1,True,,
+D_CLK,"BAT54C: anodes CLK, PDWN; cathode 3V0 (F4e)",3V0,3,True,U8.8,B,150.17,98.74,151.1,98.7,0,2.8,first routable,1,True,2.6,C223
+D_VIN,"BAT54C: anodes VIN+, VIN-; cathode 3V0 (F4e)",VINP,1,True,R97.1,B,149.26,92.9,148.3,93.9,0,7.6,first routable,1,True,,
+D_VIN,"BAT54C: anodes VIN+, VIN-; cathode 3V0 (F4e)",VINN,2,True,R97.1,B,149.26,94.8,148.3,93.9,0,7.6,first routable,1,True,,
+D_VIN,"BAT54C: anodes VIN+, VIN-; cathode 3V0 (F4e)",3V0,3,True,R97.1,B,147.38,93.85,148.3,93.9,0,7.6,first routable,1,True,3.6,C222
+SUP1_bottom,"TPS3808G09 SOT-23-6, bottom side within 12 mm of U23.6",OUT,1,True,U23.6,B,116.1,84.25,115.1,83.1,90,7.7,first routable,1,True,,
+SUP1_bottom,"TPS3808G09 SOT-23-6, bottom side within 12 mm of U23.6",GND,2,True,U23.6,B,115.15,84.25,115.1,83.1,90,7.7,first routable,1,True,,
+SUP1_bottom,"TPS3808G09 SOT-23-6, bottom side within 12 mm of U23.6",SENSE,5,True,U23.6,B,115.15,81.97,115.1,83.1,90,7.7,first routable,1,True,,
+SUP1_bottom,"TPS3808G09 SOT-23-6, bottom side within 12 mm of U23.6",VDD,6,True,U23.6,B,116.1,81.97,115.1,83.1,90,7.7,first routable,1,True,,
+SUP1_top,"TPS3808G09 SOT-23-6, top side within 30 mm of U23.6",OUT,1,True,U23.6,F,121.2,67.47,120.2,68.6,90,10.3,first routable,1,True,,
+SUP1_top,"TPS3808G09 SOT-23-6, top side within 30 mm of U23.6",GND,2,True,U23.6,F,120.25,67.47,120.2,68.6,90,10.3,first routable,1,True,,
+SUP1_top,"TPS3808G09 SOT-23-6, top side within 30 mm of U23.6",SENSE,5,True,U23.6,F,120.25,69.75,120.2,68.6,90,10.3,first routable,1,True,,
+SUP1_top,"TPS3808G09 SOT-23-6, top side within 30 mm of U23.6",VDD,6,True,U23.6,F,121.2,69.75,120.2,68.6,90,10.3,first routable,1,True,,
