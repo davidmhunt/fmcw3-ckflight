@@ -1,5 +1,5 @@
 # par-15: 2-RX ADC change to the AD9238: power budget, A1/A2 routing study and input check, as a report
-Status: approved
+Status: blocked: step 3: Which router should the par-15 routing study use? Freerouting v2.5.0, the latest release at least two weeks old, needs Java 25, and the system has OpenJDK 21. (a) Use v2.5.0's standalone Linux command-line program, which needs no Java. It would be pinned by sha256 in software/manifest.yaml and run through './run --native'. You would need to allow running it, since the permission check refused it before it was pinned. (b) Install OpenJDK 25 (a system change you make) and run freerouting-2.5.0.jar as the directive describes. (c) Use Freerouting v2.1.0 (2025-04-12), the last release that runs on the installed Java 21. It is older, against the 'latest release' rule. (d) Use the directive's fallback: the escape planner from reports/temp/adc_alt/routing.py, extended to whole nets. That is not a real router and gives weaker evidence for A2. My recommendation is (a). It keeps the release the directive asks for, is pinned by hash and changes nothing on the system. The only departure is 'system Java', which the directive gave as a convenience rather than a requirement. (b) is the choice that follows the directive to the letter, if you'd rather install Java 25.
 Goal: parts
 Node: any
 Deliverable: doc
@@ -149,3 +149,29 @@ the repo, and states the user's decisions it leaves open (A1 or A2; U39 kept or 
 - `./run *`
 
 ## Log
+
+### 2026-12-02
+Commits:
+- 943e5fb par-15 step 1: AD9238 datasheet (Rev. D) pinned, AD9238BSTZ-65 watch row (JLC 57, DigiKey 40), IBIS model to user-fetch
+- daa1e5f par-15 step 2: 2-RX power budget with the AD9238-65 at 40 MSPS (analysis/16_adc_2rx/power.py)
+Notes:
+Step 2 (power budget, analysis/16_adc_2rx/power.py, sim/power.json):
+- AD9238-65 AVDD at 40 MSPS: 575 mW read from p.13 Fig. 26 (graph read, 600 dpi) = 191.7 mA; bound 698 mW / 3.0 V = 232.7 mA (p.4). The -65 grade keeps its 65 MSPS bias, so it draws far more than the LTC2292 (78 / 95 mA).
+- U39 3V0 load: today 78.2 / 95.2 mA, AD9238 193.2 / 235.7 mA (typ / bound) against 250 mA (LP5907 p.4; ISC 250 mA min p.5): 94 % at the bound.
+- U25 3V3D: 104.5 / 538.9 today, 106.8 / 524.4 with the AD9238 (DRVDD bound at 5 pF; 34.3 mA at 10 pF) against 2 A.
+- U18 3V8: 483.9 / 1184.0 today, 601.2 / 1310.0 mA with the AD9238 against the 1.547 A DC mark; peak 1408 mA against 2118 mA.
+- 12 V input (bucks with LMR51420 p.7 graph-read efficiency plus U21 /10V and R25/D3, which analysis 12 left out): 636 / 1075 mA today, 676 / 1122 mA with the AD9238, against FB11 4 A.
+- Thermal: U39 Tj at 85 C ambient 100 C today, 122 C with the AD9238 at the bound (125 C limit). U8 AD9238 Tj 118 / 126 C at 85 C (54 C/W, 150 C limit); LTC2292 today 93 C.
+- Input limit: the AD9238 logic inputs (CLK, OEB, PDWN, MUX_SELECT) are rated to AVDD + 0.3 V; the 3.3 V clock (U6) and FPGA lines exceed it by up to 0.126 V at AVDD 3.0 V (same as today's LTC2292, p.2); at AVDD 3.3 V the margin is +0.168 V.
+- U39 options (all JLC Extended; no Basic or Preferred LDO fits): LP5907-3.0 keep, TLV75530 (Tj 129 C at 85 C, fails), RT9013-30, ME6211C30, LP5907-3.3 (104 % at the bound), TLV75533, RT9013-33. Recommendation in power.json: AVDD at 3.3 V from a 500 mA SOT-23-5 LDO (RT9013-33GB once its datasheet is on file, else TLV75533PDBVR); the choice is the user's.
+- RT9013 and ME6211 datasheets could not be fetched (LCSC returns HTML, richtek.com 404): manifest entries are user-fetch (docs/user-fetch.md); their noise, PSRR and pinout are quoted from the JLC listing until then, and their theta-JA is unknown.
+- For step 3: power.py reads sim/route.json key "cload_pf_per_output" (pF per data output) when it exists and recomputes the DRVDD bound; re-run power.py after step 3 writes it.
+- For step 4: the VCM divider is budgeted as 1 k + 1 k from 3V0 (1.5 mA shared typ, 3.0 mA for one per channel bound); if step 4 picks other values or AVDD 3.3 V, re-run power.py.
+Step 3 (routing study): stopped before routing, router choice left to the user.
+- Freerouting's latest release at least two weeks old on 2026-12-02 is v2.5.0 (2026-10-05); v2.6.0 (2026-11-25) is too new. freerouting-2.5.0.jar sha256 f6f51bb02245e8e717f9359bd260cc9c5c0b1bc0acc8b7cb2cd5b8ffeb5de3c7, equal to GitHub's asset digest.
+- It does not run on the system Java: UnsupportedClassVersionError, class file 69 (Java 25); OpenJDK 21.0.13 reads up to 65. v2.2.4, v2.3.0 and v2.4.1 are also class 69; the last release that runs on Java 21 is v2.1.0 (2025-04-12, class 65).
+- v2.5.0 also ships freerouting-cli-2.5.0-linux-x64.tar.gz, a native x86-64 ELF that needs no Java; running it was refused by the permission check, so it is untested.
+- The software/manifest.yaml entry was added and then reverted (nothing committed); add it again with fetch_sources.py --add once the user picks the router.
+Verify: not run
+Independent review: not recorded
+Blocked: step 3: Which router should the par-15 routing study use? Freerouting v2.5.0, the latest release at least two weeks old, needs Java 25, and the system has OpenJDK 21. (a) Use v2.5.0's standalone Linux command-line program, which needs no Java. It would be pinned by sha256 in software/manifest.yaml and run through './run --native'. You would need to allow running it, since the permission check refused it before it was pinned. (b) Install OpenJDK 25 (a system change you make) and run freerouting-2.5.0.jar as the directive describes. (c) Use Freerouting v2.1.0 (2025-04-12), the last release that runs on the installed Java 21. It is older, against the 'latest release' rule. (d) Use the directive's fallback: the escape planner from reports/temp/adc_alt/routing.py, extended to whole nets. That is not a real router and gives weaker evidence for A2. My recommendation is (a). It keeps the release the directive asks for, is pinned by hash and changes nothing on the system. The only departure is 'system Java', which the directive gave as a convenience rather than a requirement. (b) is the choice that follows the directive to the letter, if you'd rather install Java 25.
