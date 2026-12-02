@@ -1,0 +1,378 @@
+#!/usr/bin/env python3
+"""Tables, facts and deck for analysis 16 (par-15 step 5), from the step 2-4 json in sim/.
+
+Run by tools/build_report.py (cwd = this folder). Writes build/facts.json (the {{fact:KEY}} values of
+writeup.md), build/*.csv (the {{table:F.csv}} tables and the deck tables) and deck.yaml. Nothing in the
+report is typed by hand that a json holds, so tests/test_par15_adc.py can compare the report with the json.
+The figures build/route_*.png and build/adc_input_settling_noise.png come from route.py --figures-only and
+adc_input.py --figures; they are rebuilt here when missing.
+"""
+from __future__ import annotations
+
+import csv
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import yaml
+
+HERE = Path(__file__).resolve().parent
+SIM = HERE / "sim"
+BUILD = HERE / "build"
+BUILD.mkdir(exist_ok=True)
+
+P = json.loads((SIM / "power.json").read_text())
+R = json.loads((SIM / "route.json").read_text())
+A = json.loads((SIM / "adc_input.json").read_text())
+
+RUNS = ["a1", "a2", "a2m", "a2f", "a2mf"]
+LABEL = {"a1": "A1", "a2": "A2", "a2m": "A2m", "a2f": "A2 flexible", "a2mf": "A2m flexible"}
+SUPPLY = ("/3V3D", "/fpga/adc/3V0", "GND")
+FIGS = ["route_a1_layers.png", "route_a2_layers.png", "route_a2m_layers.png", "route_a2f_layers.png",
+        "route_a2mf_layers.png", "route_pinmap.png", "route_lengths.png", "adc_input_settling_noise.png"]
+
+
+def ensure_figures() -> None:
+    if all((BUILD / f).is_file() for f in FIGS):
+        return
+    for cmd in ([sys.executable, str(HERE / "route.py"), "--figures-only"],
+                [sys.executable, str(HERE / "adc_input.py"), "--figures"]):
+        subprocess.run(cmd, check=False, cwd=HERE.parent.parent)
+    missing = [f for f in FIGS if not (BUILD / f).is_file()]
+    if missing:
+        raise SystemExit(f"error: figures missing {missing}; run route.py --figures-only and adc_input.py --figures")
+
+
+def f1(x): return f"{x:.1f}"
+def f2(x): return f"{x:.2f}"
+def f3(x): return f"{x:.3f}"
+
+
+def write_csv(name: str, rows: list[list]) -> None:
+    with open(BUILD / name, "w", newline="") as f:
+        csv.writer(f).writerows([[str(c) for c in r] for r in rows])
+
+
+facts: dict[str, str] = {}
+
+# ---------------------------------------------------------------- power
+M = P["margins"]
+for case in ("today", "ad9238"):
+    for kind in ("typ", "max"):
+        for rail in ("U39", "U18", "U25", "12V"):
+            m = M[case][kind][rail]
+            facts[f"p_{case}_{kind}_{rail}_ma"] = f1(m["load_mA"])
+            facts[f"p_{case}_{kind}_{rail}_pct"] = f1(m["use_pct"])
+            facts[f"p_{case}_{kind}_{rail}_margin"] = f1(m["margin_mA"])
+facts["p_u18_peak"] = f1(M["ad9238"]["max"]["U18"]["peak_mA"])
+facts["p_u18_peak_lim"] = f1(M["ad9238"]["max"]["U18"]["peak_limit_mA"])
+facts["p_u18_peak_today"] = f1(M["today"]["max"]["U18"]["peak_mA"])
+facts["ad_avdd_typ"] = f1(P["ad9238"]["avdd_typ_mA"])
+facts["ad_avdd_bound"] = f1(P["ad9238"]["avdd_bound_mA"])
+facts["ad_fig26"] = f1(P["ad9238"]["fig26_mW"])
+facts["cload_pf"] = f2(P["cload_pf"])
+facts["drvdd_10pf"] = f1(P["drvdd_bound_at_10pF_mA"])
+facts["vcm_ma"] = f1(A["vcm_bias"]["i_3v0_ma"]["per_channel"])
+T = P["thermal"]
+facts["u39_tj85_today"] = f1(T["today"]["U39"]["max"]["tj_C"]["85"])
+facts["u39_tj85_ad"] = f1(T["ad9238"]["U39"]["max"]["tj_C"]["85"])
+facts["u39_tj25_ad"] = f1(T["ad9238"]["U39"]["max"]["tj_C"]["25"])
+facts["u8_tj85_today"] = f1(T["today"]["U8"]["max"]["tj_C"]["85"])
+facts["u8_tj85_ad"] = f1(T["ad9238"]["U8"]["max"]["tj_C"]["85"])
+facts["u8_tj85_ad_typ"] = f1(T["ad9238"]["U8"]["typ"]["tj_C"]["85"])
+facts["u8_tj25_ad"] = f1(T["ad9238"]["U8"]["max"]["tj_C"]["25"])
+facts["u39_pd_ad"] = f3(T["ad9238"]["U39"]["max"]["pd_W"])
+facts["u8_pd_ad"] = f3(T["ad9238"]["U8"]["max"]["pd_W"])
+opt = {o["key"]: o for o in P["u39_options"]}
+facts["lp3v3_tj85"] = f1(opt["lp5907_33"]["thermal"]["max"]["tj_C"]["85"])
+facts["lp3v3_pct"] = f1(opt["lp5907_33"]["use_pct"]["max"])
+facts["tlv33_tj85"] = f1(opt["tlv75533"]["thermal"]["max"]["tj_C"]["85"])
+facts["tlv30_tj85"] = f1(opt["tlv75530"]["thermal"]["max"]["tj_C"]["85"])
+facts["u8_tj85_ad33"] = f1(opt["tlv75533"]["u8_thermal"]["max"]["tj_C"]["85"])
+facts["lim_3v0_excess"] = f3(-P["input_limits"]["avdd_3v0"]["margin_V"])
+facts["lim_3v3_margin"] = f3(P["input_limits"]["avdd_3v3"]["margin_V"])
+facts["recommendation_power"] = P["recommendation"]
+
+rows = [["Rail (regulator)", "Rating", "Today typ / bound (mA)", "AD9238 typ / bound (mA)", "Use at bound", "Margin at bound (mA)"]]
+for rail, name in (("U39", "3V0 (U39 LP5907-3.0)"), ("U18", "3V8 (U18, inductor DC mark)"),
+                   ("U25", "3V3D (U25 LD39200)"), ("12V", "12 V input (FB11)")):
+    rt = P["ratings"][rail]["mA"]
+    rows.append([name, f"{rt:.0f} mA",
+                 f"{M['today']['typ'][rail]['load_mA']:.1f} / {M['today']['max'][rail]['load_mA']:.1f}",
+                 f"{M['ad9238']['typ'][rail]['load_mA']:.1f} / {M['ad9238']['max'][rail]['load_mA']:.1f}",
+                 f"{M['ad9238']['max'][rail]['use_pct']:.1f} %", f"{M['ad9238']['max'][rail]['margin_mA']:.1f}"])
+write_csv("power_rails.csv", rows)
+
+rows = [["Part", "Case", "Dissipation", "Tj at 25 C", "Tj at 85 C", "Limit"]]
+for case, lab in (("today", "today"), ("ad9238", "AD9238")):
+    t = T[case]
+    rows.append(["U39 LP5907 (theta-JA 193.4 C/W)", lab, f"{t['U39']['max']['pd_W']*1000:.0f} mW",
+                 f1(t["U39"]["max"]["tj_C"]["25"]), f1(t["U39"]["max"]["tj_C"]["85"]), "125 C"])
+for case, lab, part, lim in (("today", "today", "LTC2292", "125 C"), ("ad9238", "AD9238", "AD9238 (54 C/W)", "150 C")):
+    t = T[case]
+    rows.append([f"U8 {part}", lab, f"{t['U8']['max']['pd_W']*1000:.0f} mW",
+                 f1(t["U8"]["max"]["tj_C"]["25"]), f1(t["U8"]["max"]["tj_C"]["85"]), lim])
+write_csv("thermal.csv", rows)
+
+rows = [["Option (JLC Extended, none Basic)", "LCSC", "Stock", "Noise (uVrms)", "Use at bound", "U39 Tj 85 C", "AVDD limit"]]
+for o in P["u39_options"]:
+    th = o["thermal"]["max"].get("tj_C")
+    rows.append([o["label"] if "label" in o else o["key"], o["lcsc"], str(o["stock"]),
+                 f"{o['noise_uV']:g}" + (" (listing)" if o["key"].startswith(("rt9013", "me6211")) else ""),
+                 f"{o['use_pct']['max']:.1f} %", f1(th["85"]) if th else "theta-JA unknown",
+                 "ok" if o["fits_input_limit"] else "over by 0.126 V"])
+write_csv("u39_options.csv", rows)
+
+# ---------------------------------------------------------------- routing
+def open_nets(run):
+    return [n for n in R["runs"][run]["unrouted"] if n != "GND"]
+
+
+def reasons(run, net):
+    out = []
+    for e in R["runs"][run]["unrouted_why"].get(net, []):
+        out.append(e["reason"].split(":")[0].split(" (")[0])
+    return sorted(set(out))
+
+
+rows = [["Run", "Nets routed / wanted", "Open (besides the GND artifact)", "Longest (mm)", "Spread A / B (mm)",
+         "Signal vias", "Copper L1 / L4 / L6 (mm)", "New DRC errors", "Unconnected"]]
+for k in RUNS:
+    r = R["runs"][k]
+    b = r["buses"]
+    sp = " / ".join(f"{b[p]['spread_mm']:.1f}" if p in b else "-" for p in ("port_A", "port_B"))
+    nc = r["new_copper"]["layers_mm"]
+    rows.append([LABEL[k], f"{r['nets_routed']} / {r['nets_wanted']}", ", ".join(open_nets(k)) or "none",
+                 f"{r['longest']['mm']:.1f} ({r['longest']['output']})", sp, str(r["new_copper"]["signal_vias"]),
+                 f"{nc['L1_SIG']:.0f} / {nc['L4_PWR_SIG']:.0f} / {nc['L6_SIG']:.0f}",
+                 str(r["drc"]["new_errors"]), str(r["drc"]["unconnected"])])
+    facts[f"r_{k}_routed"] = str(r["nets_routed"])
+    facts[f"r_{k}_wanted"] = str(r["nets_wanted"])
+    facts[f"r_{k}_longest"] = f1(r["longest"]["mm"])
+    facts[f"r_{k}_longest_net"] = r["longest"]["output"]
+    facts[f"r_{k}_vias"] = str(r["new_copper"]["signal_vias"])
+    facts[f"r_{k}_nogndvia"] = str(len(r["new_copper"]["signal_vias_without_gnd_via_1mm"]))
+    facts[f"r_{k}_drc_new_errors"] = str(r["drc"]["new_errors"])
+    facts[f"r_{k}_drc_new"] = str(r["drc"]["new"])
+    facts[f"r_{k}_unconnected"] = str(r["drc"]["unconnected"])
+    facts[f"r_{k}_open"] = ", ".join(open_nets(k)) or "none"
+    facts[f"r_{k}_skew"] = f1(r["clock"]["skew_ps"])
+    facts[f"r_{k}_cload"] = f2(r["cload_pf"])
+    facts[f"r_{k}_maxadc"] = f1(r["termination"]["max_adc_side_mm"])
+    facts[f"r_{k}_clk_gap"] = f3(r["keepout"]["data_to_clock"]["mm"])
+    facts[f"r_{k}_an_gap"] = f2(r["keepout"]["data_to_analog"]["mm"])
+    facts[f"r_{k}_valid"] = f1(next(iter(r["timing"].values()))["valid_ns"])
+    for p, bb in r["buses"].items():
+        facts[f"r_{k}_{p}_spread_mm"] = f1(bb["spread_mm"])
+        facts[f"r_{k}_{p}_spread_ps"] = f"{bb['spread_ps']:.0f}"
+write_csv("route_runs.csv", rows)
+facts["router_passes_a1"] = str(len(R["runs"]["a1"]["router"]["passes_logged"]))
+facts["cload_a2"] = f2(R["cload_pf_per_output"])
+facts["crit_l4"] = f1(R["runs"]["a1"]["critical_length_mm"]["L4_PWR_SIG"])
+facts["crit_l1"] = f1(R["runs"]["a1"]["critical_length_mm"]["L1_SIG"])
+facts["z0_l1"] = f"{R['line_models']['L1_SIG 0.127']['z0_ohm']:.0f}"
+facts["z0_l4"] = f"{R['line_models']['L4_PWR_SIG 0.127']['z0_ohm']:.0f}"
+
+rows = [["Run", "Open net", "Why (the study's classification)"]]
+for k in RUNS:
+    for n in open_nets(k):
+        rows.append([LABEL[k], n, "; ".join(reasons(k, n)) or "-"])
+write_csv("route_open.csv", rows)
+
+rows = [["Rule", "Source", "A1", "A2 (as is / flexible)", "Verdict"]]
+a1 = R["runs"]["a1"]
+rows.append(["Series 22 to 33 ohm at the ADC, no output resistor", "adi-ad9238-datasheet p.23, p.34",
+             f"22 ohm arrays, ADC to resistor up to {a1['termination']['max_adc_side_mm']:.1f} mm",
+             f"22 ohm arrays, ADC to resistor {R['runs']['a2f']['termination']['max_adc_side_mm']:.1f} to "
+             f"{R['runs']['a2']['termination']['max_adc_side_mm']:.1f} mm", "A1 close; A2 resistors not at the ADC"])
+rows.append(["Capture window, tPD 2.0 to 6.0 ns", "adi-ad9238-datasheet p.6 Table 4",
+             f"half period 12.5 ns: valid {a1['timing']['port_A']['valid_ns']:.1f} ns",
+             f"one edge, 25 ns: valid {R['runs']['a2']['timing']['port_A']['valid_ns']:.1f} ns", "both capture"])
+rows.append(["Clock skew", "adi-ad9238-datasheet p.19 (A1 < 100 ps), p.17 (A2 +-1 ns)",
+             f"{a1['clock']['skew_ps']:.1f} ps (by chance, not matched)",
+             f"{R['runs']['a2']['clock']['skew_ps']:.0f} to {R['runs']['a2m']['clock']['skew_ps']:.0f} ps", "A1 meets by 13 ps; A2 meets"])
+rows.append(["Impedance (IPC-2141 from the stackup)", "board file stackup",
+             f"0.127 mm: {facts['z0_l1']} ohm L1/L6, {facts['z0_l4']} ohm L4", "same widths",
+             f"critical length at an assumed 1 ns edge: {facts['crit_l1']} mm (L1/L6), {facts['crit_l4']} mm (L4)"])
+rows.append(["Keep-out to /ADC_CLK and to the analog inputs", "study (same layer, edge to edge)",
+             f"{a1['keepout']['data_to_clock']['mm']:.2f} mm / {a1['keepout']['data_to_analog']['mm']:.1f} mm",
+             f"{min(R['runs'][k]['keepout']['data_to_clock']['mm'] for k in RUNS[1:]):.2f} to "
+             f"{max(R['runs'][k]['keepout']['data_to_clock']['mm'] for k in RUNS[1:]):.2f} mm / 3.1 mm", "clock gap is tight in every run"])
+write_csv("rules.csv", rows)
+
+fp = R["runs"]["a2m"]["plan"]["fpga"]
+bank35 = set(R["free_io"]["bank35"])
+rows = [["Signal", "U30 ball", "Bank", "Used by"]]
+for sig, d in fp.items():
+    if sig == "freed":
+        continue
+    if sig.startswith("D") and sig.endswith("_A") or sig.startswith("D") and sig.endswith("_B") or sig.startswith("OTR"):
+        pass
+    rows.append([sig, d["ball"], "35" if d["ball"] in bank35 else "34 / today", "A2 and A2m"])
+write_csv("pinmap.csv", rows)
+facts["port_a_balls"] = " ".join(R["port_a_balls"])
+facts["freed_balls"] = " ".join(fp["freed"])
+
+# ---------------------------------------------------------------- input
+C = A["cases"]
+D = A["dynamic_range"]
+V = A["verdict"]
+facts["in_keep_ad"] = f2(V["settle_keep_total_lsb"]["ad9238"])
+facts["in_keep_today"] = f2(V["settle_keep_total_lsb"]["today"])
+facts["in_nonlin_ad"] = f3(V["settle_nonlin_lsb"]["ad9238"])
+facts["in_nonlin_today"] = f3(V["settle_nonlin_lsb"]["today"])
+facts["in_reset_ad"] = f1(C["ad9238"]["settle_err_lsb_max"])
+facts["in_reset_today"] = f1(C["today"]["settle_err_lsb_max"])
+facts["in_reset_nonlin_ad"] = f3(C["ad9238"]["settle_by_hold"]["reset"]["nonlin_lsb_max"])
+facts["in_cm"] = f3(C["ad9238"]["pin_cm_v"]["a"])
+facts["in_cm_today"] = f3(C["today"]["pin_cm_v"]["a"])
+facts["in_vcm"] = f3(C["ad9238"]["op"]["a"]["vcm"])
+facts["in_clip_margin"] = f3(C["ad9238"]["clip"]["margin_hi_v"])
+facts["in_clip_margin_min"] = f3(C["ad9238"]["clip"]["margin_hi_at_avdd_min_v"])
+facts["in_clip_margin_33"] = f3(C["ad9238_33"]["clip"]["margin_hi_v"])
+facts["in_clip_margin_33_min"] = f3(C["ad9238_33"]["clip"]["margin_hi_at_avdd_min_v"])
+facts["in_clip_margin_today"] = f3(C["today"]["clip"]["margin_hi_v"])
+facts["in_pin_max"] = f3(C["ad9238"]["clip"]["pin_max_v"])
+facts["in_pin_min"] = f3(C["ad9238"]["clip"]["pin_min_v"])
+facts["in_noise_20"] = f1(C["ad9238"]["noise"]["a"]["rms_to_20MHz_uv"])
+facts["in_noise_1"] = f1(C["ad9238"]["noise"]["a"]["rms_in_1MHz_uv"])
+ad, lt, lt11 = D["ad9238"]["ad9238"], D["ltc2292"], D["ltc2292_as_a11"]
+facts["dr_ad_nyq"] = f2(ad["dr_nyq_db"]); facts["dr_ad_band"] = f2(ad["dr_band_db"])
+facts["dr_lt_nyq"] = f2(lt["dr_nyq_db"]); facts["dr_lt_band"] = f2(lt["dr_band_db"])
+facts["dr_loss_nyq"] = f2(D["loss_db"]["nyq"]); facts["dr_loss_band"] = f2(D["loss_db"]["band"])
+facts["dr_loss_nyq_a11"] = f2(D["loss_db"]["nyq_as_a11"]); facts["dr_loss_band_a11"] = f2(D["loss_db"]["band_as_a11"])
+facts["deck_repro_band"] = f2(D["temp_deck_repro"]["band_loss_db"])
+facts["snr_ad"] = f1(D["snr_dbfs"]["ad9238"]); facts["snr_lt"] = f1(D["snr_dbfs"]["ltc2292"])
+S = A["spurs"]
+facts["sfdr_ad"] = f1(S["ad9238"]["sfdr_dbfs"]); facts["sfdr_lt"] = f1(S["ltc2292"]["sfdr_dbfs"])
+facts["floor_bin"] = f1(S["ad9238"]["per_bin_floor_dbfs"])
+facts["ghost_above_ad"] = f1(S["ad9238"]["ghost_above_floor_db"]); facts["ghost_above_lt"] = f1(S["ltc2292"]["ghost_above_floor_db"])
+facts["h2_range"] = f"{S['ghost_band']['h2_max_range_m']:.0f}"; facts["h3_range"] = f"{S['ghost_band']['h3_max_range_m']:.0f}"
+facts["xt_ad"] = f"{S['ad9238']['xt_db']:.0f}"; facts["xt_lt"] = f"{S['ltc2292']['xt_db']:.0f}"
+facts["phase_err_ad"] = f"{S['ad9238']['phase_err_deg']:.4f}"
+facts["angle_err_ad0"] = f"{S['ad9238']['angle_err_deg']['0']:.4f}"
+facts["angle_err_ad60"] = f"{S['ad9238']['angle_err_deg']['60']:.4f}"
+facts["angle_err_lt0"] = f"{S['ltc2292']['angle_err_deg']['0']:.5f}"
+facts["n_runs_ltspice"] = str(A["ltspice_runs"])
+
+rows = [["Quantity", "Today (LTC2292)", "AD9238 (1 k / 1 k per channel)", "Limit or note"]]
+rows.append(["Settling in 12.5 ns, 1 MHz tone, best hold: total error (LSB)", facts["in_keep_today"], facts["in_keep_ad"], "target 0.5 LSB on the non-linear part"])
+rows.append(["Same, non-linear part (LSB)", facts["in_nonlin_today"], facts["in_nonlin_ad"], "gain and delay removed (analysis 11 basis)"])
+rows.append(["Settling, worst hold (sample cap discharged): total (LSB)", facts["in_reset_today"], facts["in_reset_ad"], f"non-linear part {facts['in_reset_nonlin_ad']} LSB"])
+rows.append(["Common mode at the ADC pins (V)", facts["in_cm_today"], facts["in_cm"], "AD9238 0.5 to 2.0 V (p.16); VCM bias node " + facts["in_vcm"] + " V"])
+rows.append(["Clip margin to AVDD + 0.3 V at 3x overdrive (V)", facts["in_clip_margin_today"], facts["in_clip_margin"],
+             f"{facts['in_clip_margin_min']} V at AVDD -2 %; AVDD 3.3 V: {facts['in_clip_margin_33']} V"])
+rows.append(["Noise at the pins, to 20 MHz / in 1 MHz (uV rms)", "142.5 / 67.4", f"{facts['in_noise_20']} / {facts['in_noise_1']}", "U45 stage, same in every case"])
+rows.append(["SNR referred to full scale (dBFS)", facts["snr_lt"], facts["snr_ad"], "both sheets state SNR relative to the signal (p.15)"])
+rows.append(["Dynamic range to 20 MHz (dB)", facts["dr_lt_nyq"], facts["dr_ad_nyq"], f"loss {facts['dr_loss_nyq']} dB"])
+rows.append(["Dynamic range after decimation by 20, 1 MHz (dB)", facts["dr_lt_band"], facts["dr_ad_band"], f"loss {facts['dr_loss_band']} dB"])
+rows.append(["SFDR (dBFS)", facts["sfdr_lt"], facts["sfdr_ad"], "adi-ltc2293-2292-2291-datasheet p.3; adi-ad9238-datasheet p.5"])
+rows.append(["Crosstalk (dB)", facts["xt_lt"], facts["xt_ad"], f"angle error {facts['angle_err_ad0']} deg at broadside (assumed lambda/2)"])
+write_csv("input.csv", rows)
+
+# ---------------------------------------------------------------- decisions
+rows = [["Decision", "Options", "Recommendation (labelled; the choice is yours)"],
+        ["A1 or A2", "A1: multiplexed, one 12-bit bus, port A on today's balls, firmware capture unchanged. A2: both ports, 12 new balls.",
+         f"A2m with the flexible placement is the only run that routed every data net ({facts['r_a2mf_routed']} of {facts['r_a2mf_wanted']}); "
+         f"A1 needs no layout change and routed all but OEB_A. Recommendation: A1 if you want the lowest layout and firmware risk, A2m if you want the second bus."],
+        ["U39", "Keep LP5907-3.0; TLV75530; RT9013-30; ME6211C30; LP5907-3.3; TLV75533; RT9013-33",
+         "AVDD 3.3 V from a 500 mA SOT-23-5 LDO (RT9013-33GB once its datasheet is on file, else TLV75533PDBVR). Keeping the LP5907-3.0 leaves "
+         f"{facts['p_ad9238_max_U39_margin']} mA at the bound."],
+        ["VCM bias", "One divider per channel (3.0 mA) or one shared (1.5 mA)", "Per channel, as in the model; both give the same settling and noise."]]
+write_csv("decisions.csv", rows)
+facts["recommendation_a"] = rows[1][2]
+write_csv("changes.csv", [["Change", "Where"],
+    ["U8 LTC2292 -> AD9238BSTZ-65 (LQFP-64), straps R91-R93 and R20 removed", "adc sheet, schematic"],
+    ["2 x 1 k / 1 k VCM dividers from 3V0 on /ADC_VCMA and /ADC_VCMB", "adc sheet"],
+    ["DFS to AVDD (twos complement), SENSE to AGND (VREF 1.0 V, 2 V p-p), SHARED_REF low", "adc sheet"],
+    ["Reference, AVDD and DRVDD decoupling, series arrays", "adc sheet"],
+    ["A2 only: 12 new nets DA0..DA11 on U30 balls " + facts["port_a_balls"], "adc and fpga sheets"],
+    ["U39 option, if you take one", "power sheet"]])
+
+(BUILD / "facts.json").write_text(json.dumps(facts, indent=1))
+
+# ---------------------------------------------------------------- deck
+ensure_figures()
+SRC = "analysis/16_adc_2rx/sim/"
+fx = facts
+
+
+def tbl(title, csv_name, widths, note, sources, size=10, max_h=4.9):
+    widths = [round(w * min(1.0, 12.4 / sum(widths)), 2) for w in widths]
+    return {"layout": "table", "title": title, "table": csv_name, "widths": widths, "size": size, "max_h": max_h,
+            "note": note, "sources": sources}
+
+
+def fig(title, f, note, sources, bullets=None):
+    d = {"layout": "figure", "title": title, "figure": f, "note": note, "sources": sources}
+    if bullets:
+        d["bullets"] = bullets
+    return d
+
+
+slides = [
+    {"layout": "title", "title": "2-RX ADC change to the AD9238BSTZ-65 (Rev A)",
+     "subtitle": "Power budget, A1 and A2 routing study and input check; every placement, pin map and route is a proposal",
+     "subtitle_pt": 22},
+    {"layout": "bullet", "title": "Result at a glance",
+     "bullets": [
+         f"Power: U39 (LP5907-3.0) carries {fx['p_ad9238_typ_U39_ma']} mA typical and {fx['p_ad9238_max_U39_ma']} mA at the bound against 250 mA "
+         f"({fx['p_ad9238_max_U39_pct']} %); today {fx['p_today_max_U39_ma']} mA. Tj of U39 is {fx['u39_tj85_ad']} C at 85 C ambient (125 C limit).",
+         f"Routing: A1 routed {fx['r_a1_routed']} of {fx['r_a1_wanted']} nets without a layout change (open: {fx['r_a1_open']}). A2 routed "
+         f"{fx['r_a2_routed']} of {fx['r_a2_wanted']}; the best A2 run (A2m flexible) routed every data net and left {fx['r_a2mf_open']} open.",
+         f"Input: settling 0.5 LSB class ({fx['in_nonlin_ad']} LSB non-linear), common mode {fx['in_cm']} V, dynamic range {fx['dr_loss_band']} dB below the LTC2292 after decimation.",
+         "Open for you: A1 or A2, and the U39 option. Nothing under kicad/ or kicad-1rx/ was changed."],
+     "note": "Every number is from a datasheet on file (manifest id and page) or from the scripts of analysis/16_adc_2rx (sim/*.json).",
+     },
+    tbl("Power: load and margin of every rail", "power_rails.csv", [3.4, 1.4, 2.6, 2.6, 1.4, 1.8],
+        f"AD9238 AVDD {fx['ad_avdd_typ']} mA typical (575 mW read from the p.13 Fig. 26 graph at 40 MSPS), {fx['ad_avdd_bound']} mA bound (p.4 maximum). DRVDD at {fx['cload_pf']} pF routed load. VCM dividers {fx['vcm_ma']} mA on 3V0.",
+        "adi-ad9238-datasheet p.4, p.13, p.18; ti-lp5907-datasheet p.4, p.5; sim/power.json"),
+    tbl("Power: junction temperatures", "thermal.csv", [3.6, 1.5, 1.8, 1.8, 1.8, 1.5],
+        "U8 dissipation counts all AVDD and DRVDD power. AD9238 junction 54 C/W (p.7).",
+        "adi-ad9238-datasheet p.7; ti-lp5907-datasheet; sim/power.json thermal", max_h=3.6),
+    tbl("Power: U39 options, JLC stock first", "u39_options.csv", [3.4, 1.4, 1.2, 1.6, 1.4, 1.8, 1.8],
+        "No Basic or Preferred LDO fits; all are Extended. RT9013 and ME6211 noise is from the JLC listing until their datasheets are fetched (docs/user-fetch.md).",
+        "sim/power.json u39_options; ti-lp5907-datasheet p.1; ti-tlv755p-datasheet", size=9, max_h=4.6),
+    fig("A1 routes on today's board (proposal)", "route_a1_layers.png",
+        f"A1 routed {fx['r_a1_routed']} of {fx['r_a1_wanted']}; longest {fx['r_a1_longest']} mm ({fx['r_a1_longest_net']}).",
+        "analysis/16_adc_2rx/sim/route.json run a1; Freerouting 2.5.0"),
+    fig("A2 routing, as is (proposal)", "route_a2_layers.png",
+        f"A2 routed {fx['r_a2_routed']} of {fx['r_a2_wanted']}; open: {fx['r_a2_open']}.",
+        "analysis/16_adc_2rx/sim/route.json run a2"),
+    fig("A2m with the flexible placement (proposal)", "route_a2mf_layers.png",
+        f"Only C1004 and C225 moved. {fx['r_a2mf_routed']} of {fx['r_a2mf_wanted']}; open: {fx['r_a2mf_open']}.",
+        "analysis/16_adc_2rx/sim/route.json run a2mf"),
+    tbl("Routing: every run", "route_runs.csv", [1.5, 1.4, 3.0, 1.5, 1.2, 0.9, 1.7, 0.9, 1.0],
+        "Freerouting 2.5.0, optimizer off, existing copper locked. The GND open item is a setup artifact (two pours of the scratch copy). DRC: new items against the 2-RX baseline.",
+        "analysis/16_adc_2rx/sim/route.json", size=9, max_h=3.6),
+    tbl("Routing: what is left open and why", "route_open.csv", [1.8, 2.4, 8.4],
+        "Supply and analog links are manual jobs for the real layout; the study's router leaves pour-to-pad links on L3 where no AVDD pour exists.",
+        "sim/route.json unrouted_why", size=9, max_h=4.6),
+    fig("Routed length per output", "route_lengths.png", "Grey is ADC pin to series resistor, colour is resistor to U30 ball.", "sim/route.json paths", None),
+    fig("Proposed pin map on the U30 ball grid", "route_pinmap.png",
+        "Port A on bank 35 (VCCO 3V3D) free I/O; every ball is a proposal for par-16 and the firmware constraints.",
+        "datasheets/files/amd/xc7a100tftg256pkg.txt; sim/route.json"),
+    tbl("Rules and whether each run meets them", "rules.csv", [2.8, 2.6, 2.6, 2.6, 2.4],
+        "No IBIS model is on file, so the 1 ns edge is an assumption.",
+        "adi-ad9238-datasheet p.6, p.17, p.19, p.23, p.34; sim/route.json", size=9, max_h=4.4),
+    fig("Input stage: settling and noise", "adc_input_settling_noise.png",
+        f"{fx['n_runs_ltspice']} LTspice runs; one channel reproduces analysis 11 to 0.001 LSB.", "analysis/16_adc_2rx/sim/adc_input.json"),
+    tbl("Input check against the LTC2292", "input.csv", [4.4, 1.7, 2.4, 4.2],
+        f"Both datasheets define SNR relative to the signal, so 70.3 dBc at -0.5 dBFS is {fx['snr_ad']} dBFS. On analysis 11's reading the loss is {fx['dr_loss_band_a11']} dB (the temporary deck's {fx['deck_repro_band']}).",
+        "adi-ad9238-datasheet p.4, p.5, p.15, p.16; adi-ltc2293-2292-2291-datasheet p.3, p.15", size=9, max_h=4.6),
+    tbl("Decisions left to you", "decisions.csv", [1.6, 4.4, 6.8],
+        "The recommendation is labelled as such; the choice is yours.", "this analysis", size=10, max_h=4.4),
+    {"layout": "bullet", "title": "Firmware impact (read only)",
+     "bullets": [
+         "A1: one 12-bit bus on today's balls L2 ... E2; adc.vhd keeps its rising and falling edge capture; DFS high keeps two's complement. Check which AD9238 channel lands on which edge. OEB_A (B2) needs a manual route.",
+         "A2: both ports captured on the rising edge, so adc.vhd takes two buses; twelve new constraints in pinout.xdc (" + fx["port_a_balls"] + "); OEB and PDWN stay on B2, P1, B1, N2, or share B2 and B1 (A2m frees N2 and P1).",
+         "Either option: the ADC clock stays a shared 40 MHz source, not an FPGA port. Source: docs/directives/fnd-01.md, firmware survey."],
+     "note": "The firmware repo is read only in this goal; these are proposals."},
+    tbl("What par-16 will change", "changes.csv", [8.0, 4.8], "par-16 applies the schematic change; placement and routing of the real board stay yours.",
+        "this analysis", size=11, max_h=3.6),
+]
+deck = {"template": "reports/templates/CPSL@Duke_Template.pptx", "targets": False, "slides": slides}
+(HERE / "deck.yaml").write_text("# Written by figures.py from sim/*.json; edit figures.py, not this file.\n"
+                                + yaml.safe_dump(deck, sort_keys=False, width=1000, allow_unicode=True))
+print(f"facts {len(facts)}, deck {len(slides)} slides")

@@ -1,0 +1,170 @@
+# Written by figures.py from sim/*.json; edit figures.py, not this file.
+template: reports/templates/CPSL@Duke_Template.pptx
+targets: false
+slides:
+- layout: title
+  title: 2-RX ADC change to the AD9238BSTZ-65 (Rev A)
+  subtitle: Power budget, A1 and A2 routing study and input check; every placement, pin map and route is a proposal
+  subtitle_pt: 22
+- layout: bullet
+  title: Result at a glance
+  bullets:
+  - 'Power: U39 (LP5907-3.0) carries 194.7 mA typical and 235.7 mA at the bound against 250 mA (94.3 %); today 95.2 mA. Tj of U39 is 122.1 C at 85 C ambient (125 C limit).'
+  - 'Routing: A1 routed 48 of 50 nets without a layout change (open: /fpga/ADC_OE1). A2 routed 68 of 73; the best A2 run (A2m flexible) routed every data net and left /3V3D, /ADC1-, /ADC2+, /fpga/adc/3V0 open.'
+  - 'Input: settling 0.5 LSB class (0.127 LSB non-linear), common mode 1.545 V, dynamic range 0.44 dB below the LTC2292 after decimation.'
+  - 'Open for you: A1 or A2, and the U39 option. Nothing under kicad/ or kicad-1rx/ was changed.'
+  note: Every number is from a datasheet on file (manifest id and page) or from the scripts of analysis/16_adc_2rx (sim/*.json).
+- layout: table
+  title: 'Power: load and margin of every rail'
+  table: power_rails.csv
+  widths:
+  - 3.19
+  - 1.32
+  - 2.44
+  - 2.44
+  - 1.32
+  - 1.69
+  size: 10
+  max_h: 4.9
+  note: AD9238 AVDD 191.7 mA typical (575 mW read from the p.13 Fig. 26 graph at 40 MSPS), 232.7 mA bound (p.4 maximum). DRVDD at 14.08 pF routed load. VCM dividers 3.0 mA on 3V0.
+  sources: adi-ad9238-datasheet p.4, p.13, p.18; ti-lp5907-datasheet p.4, p.5; sim/power.json
+- layout: table
+  title: 'Power: junction temperatures'
+  table: thermal.csv
+  widths:
+  - 3.6
+  - 1.5
+  - 1.8
+  - 1.8
+  - 1.8
+  - 1.5
+  size: 10
+  max_h: 3.6
+  note: U8 dissipation counts all AVDD and DRVDD power. AD9238 junction 54 C/W (p.7).
+  sources: adi-ad9238-datasheet p.7; ti-lp5907-datasheet; sim/power.json thermal
+- layout: table
+  title: 'Power: U39 options, JLC stock first'
+  table: u39_options.csv
+  widths:
+  - 3.35
+  - 1.38
+  - 1.18
+  - 1.57
+  - 1.38
+  - 1.77
+  - 1.77
+  size: 9
+  max_h: 4.6
+  note: No Basic or Preferred LDO fits; all are Extended. RT9013 and ME6211 noise is from the JLC listing until their datasheets are fetched (docs/user-fetch.md).
+  sources: sim/power.json u39_options; ti-lp5907-datasheet p.1; ti-tlv755p-datasheet
+- layout: figure
+  title: A1 routes on today's board (proposal)
+  figure: route_a1_layers.png
+  note: A1 routed 48 of 50; longest 28.3 mm (D11_A).
+  sources: analysis/16_adc_2rx/sim/route.json run a1; Freerouting 2.5.0
+- layout: figure
+  title: A2 routing, as is (proposal)
+  figure: route_a2_layers.png
+  note: 'A2 routed 68 of 73; open: /3V3D, /ADC1-, /fpga/D7, /fpga/adc/3V0.'
+  sources: analysis/16_adc_2rx/sim/route.json run a2
+- layout: figure
+  title: A2m with the flexible placement (proposal)
+  figure: route_a2mf_layers.png
+  note: 'Only C1004 and C225 moved. 66 of 71; open: /3V3D, /ADC1-, /ADC2+, /fpga/adc/3V0.'
+  sources: analysis/16_adc_2rx/sim/route.json run a2mf
+- layout: table
+  title: 'Routing: every run'
+  table: route_runs.csv
+  widths:
+  - 1.42
+  - 1.33
+  - 2.84
+  - 1.42
+  - 1.14
+  - 0.85
+  - 1.61
+  - 0.85
+  - 0.95
+  size: 9
+  max_h: 3.6
+  note: 'Freerouting 2.5.0, optimizer off, existing copper locked. The GND open item is a setup artifact (two pours of the scratch copy). DRC: new items against the 2-RX baseline.'
+  sources: analysis/16_adc_2rx/sim/route.json
+- layout: table
+  title: 'Routing: what is left open and why'
+  table: route_open.csv
+  widths:
+  - 1.77
+  - 2.36
+  - 8.27
+  size: 9
+  max_h: 4.6
+  note: Supply and analog links are manual jobs for the real layout; the study's router leaves pour-to-pad links on L3 where no AVDD pour exists.
+  sources: sim/route.json unrouted_why
+- layout: figure
+  title: Routed length per output
+  figure: route_lengths.png
+  note: Grey is ADC pin to series resistor, colour is resistor to U30 ball.
+  sources: sim/route.json paths
+- layout: figure
+  title: Proposed pin map on the U30 ball grid
+  figure: route_pinmap.png
+  note: Port A on bank 35 (VCCO 3V3D) free I/O; every ball is a proposal for par-16 and the firmware constraints.
+  sources: datasheets/files/amd/xc7a100tftg256pkg.txt; sim/route.json
+- layout: table
+  title: Rules and whether each run meets them
+  table: rules.csv
+  widths:
+  - 2.67
+  - 2.48
+  - 2.48
+  - 2.48
+  - 2.29
+  size: 9
+  max_h: 4.4
+  note: No IBIS model is on file, so the 1 ns edge is an assumption.
+  sources: adi-ad9238-datasheet p.6, p.17, p.19, p.23, p.34; sim/route.json
+- layout: figure
+  title: 'Input stage: settling and noise'
+  figure: adc_input_settling_noise.png
+  note: 44 LTspice runs; one channel reproduces analysis 11 to 0.001 LSB.
+  sources: analysis/16_adc_2rx/sim/adc_input.json
+- layout: table
+  title: Input check against the LTC2292
+  table: input.csv
+  widths:
+  - 4.3
+  - 1.66
+  - 2.34
+  - 4.1
+  size: 9
+  max_h: 4.6
+  note: Both datasheets define SNR relative to the signal, so 70.3 dBc at -0.5 dBFS is 70.8 dBFS. On analysis 11's reading the loss is 0.18 dB (the temporary deck's 0.18).
+  sources: adi-ad9238-datasheet p.4, p.5, p.15, p.16; adi-ltc2293-2292-2291-datasheet p.3, p.15
+- layout: table
+  title: Decisions left to you
+  table: decisions.csv
+  widths:
+  - 1.55
+  - 4.26
+  - 6.59
+  size: 10
+  max_h: 4.4
+  note: The recommendation is labelled as such; the choice is yours.
+  sources: this analysis
+- layout: bullet
+  title: Firmware impact (read only)
+  bullets:
+  - 'A1: one 12-bit bus on today''s balls L2 ... E2; adc.vhd keeps its rising and falling edge capture; DFS high keeps two''s complement. Check which AD9238 channel lands on which edge. OEB_A (B2) needs a manual route.'
+  - 'A2: both ports captured on the rising edge, so adc.vhd takes two buses; twelve new constraints in pinout.xdc (F3 F4 E3 E5 D1 D3 D4 D5 C1 C3 C4 A2); OEB and PDWN stay on B2, P1, B1, N2, or share B2 and B1 (A2m frees N2 and P1).'
+  - 'Either option: the ADC clock stays a shared 40 MHz source, not an FPGA port. Source: docs/directives/fnd-01.md, firmware survey.'
+  note: The firmware repo is read only in this goal; these are proposals.
+- layout: table
+  title: What par-16 will change
+  table: changes.csv
+  widths:
+  - 7.75
+  - 4.65
+  size: 11
+  max_h: 3.6
+  note: par-16 applies the schematic change; placement and routing of the real board stay yours.
+  sources: this analysis
