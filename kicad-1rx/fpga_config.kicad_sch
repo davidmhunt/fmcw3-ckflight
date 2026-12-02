@@ -4822,7 +4822,7 @@
 				)
 			)
 		)
-		(property "Footprint" "fmcw3:EVP-AWBA2A"
+		(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P"
 			(at 344.17 105.41 0)
 			(effects
 				(font
@@ -9772,7 +9772,7 @@
 				)
 			)
 		)
-		(property "Footprint" "fmcw3:EVP-AWBA2A"
+		(property "Footprint" "Button_Switch_SMD:SW_SPST_B3U-1000P"
 			(at 283.21 100.33 0)
 			(effects
 				(font

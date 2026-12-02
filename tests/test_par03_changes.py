@@ -124,6 +124,11 @@ def replacement_ref(row):
     return m.group(1) if m else None
 
 
+def par17_refs():
+    with open(ROOT / "parts" / "par17_changes.csv", newline="") as f:
+        return {r["refs"] for r in csv.DictReader(f)}
+
+
 def test_every_difference_is_a_row_and_every_row_is_present(old, new, rows):
     by_ref = refs_of(rows)
     assert len(by_ref) == len(rows), "one row per ref"
@@ -135,7 +140,10 @@ def test_every_difference_is_a_row_and_every_row_is_present(old, new, rows):
     assert set(old.comps) - set(new.comps) == expected_gone
     changed = {r for r in set(old.comps) & set(new.comps) if old.comps[r] != new.comps[r]}
     # net-only rows (C95, U23) leave the component itself alone
-    assert changed == {r["refs"] for r in rows if r["kind"] in ("swap", "value")} - expected_gone
+    # par-17 (parts/par17_changes.csv) changed R306, R307, SW1, SW2 after par-12; its own test
+    # (tests/test_par17_changes.py) pins those differences
+    later = par17_refs()
+    assert changed - later == {r["refs"] for r in rows if r["kind"] in ("swap", "value")} - expected_gone
     # every row's ref exists on the new side (or is replaced by its capacitor)
     for r in rows:
         assert r["refs"] in new.comps or replacement_ref(r) in new.comps, r["id"]
@@ -144,6 +152,8 @@ def test_every_difference_is_a_row_and_every_row_is_present(old, new, rows):
         if r["kind"] == "net":
             continue  # net-only rows keep the part and its par-04 fields
         ref = replacement_ref(r) or r["refs"]
+        if ref in later:
+            continue  # re-chosen by par-17
         f = new.comps[ref]["fields"]
         for key in ("MPN", "LCSC"):
             if key in f:
@@ -158,7 +168,7 @@ def test_every_difference_is_a_row_and_every_row_is_present(old, new, rows):
     assert {k[0] for k in diff} <= allowed, sorted(k for k in diff if k[0] not in allowed)
     # nothing else in the part lists moved: every other component is identical
     assert all(old.comps[r] == new.comps[r] for r in set(old.comps) & set(new.comps)
-               if r not in allowed)
+               if r not in allowed | later)
 
 
 def test_other_connections_are_unchanged(old, new, rows):

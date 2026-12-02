@@ -131,9 +131,9 @@ def test_u21_tps7a4901_with_divider(net):
     assert by["R306"]["2"] == by["C309"]["2"] == "/10V" and by["R307"]["1"] == "GND"
     assert u["6"] == by["C95"]["1"] and by["C95"]["2"] == "GND"
     assert members(nets, u["7"]) == ["U21.7"]
-    assert (comps["R306"]["value"], comps["R307"]["value"], comps["C309"]["value"]) == ("15k", "2k", "10n")
-    # VOUT = 1.185 V x (1 + 15k / 2k) within 1 % of 10 V
-    assert abs(1.185 * (1 + 15000 / 2000) / 10 - 1) < 0.01
+    assert (comps["R306"]["value"], comps["R307"]["value"], comps["C309"]["value"]) == ("150k", "20k", "10n")
+    # par-17: VOUT = 1.185 V x (1 + 150k / 20k) within 1 % of 10 V
+    assert abs(1.185 * (1 + 150000 / 20000) / 10 - 1) < 0.01
 
 
 def test_u12_yat3a(net):
@@ -264,8 +264,9 @@ def test_fields_of_changed_and_added_parts():
         assert got[ref].get("MPN") == re.sub(r"\s*\(.*\)$", "", want["chosen_mpn"]), ref
         assert got[ref].get("LCSC") == want["lcsc"], ref
         assert got[ref].get("Manufacturer") == want["manufacturer"], ref
-    # the par-12 rows for the 2-RX are the same parts (parts/par03_changes.csv): R306, R307, C308, C309
-    expect = {"R306": ("0402WGF1502TCE", "C25756"), "R307": ("0402WGF2001TCE", "C4109"),
+    # the par-12 rows for the 2-RX are the same parts (parts/par03_changes.csv): R306, R307, C308, C309;
+    # par-17 (parts/par17_changes.csv) re-chose the U21 divider as 150k / 20k
+    expect = {"R306": ("0402WGF1503TCE", "C25755"), "R307": ("0402WGF2002TCE", "C25765"),
               "C308": ("CL05B103KB5NNNC", "C15195"), "C309": ("CL05B103KB5NNNC", "C15195")}
     for ref, (mpn, lcsc) in expect.items():
         assert got[ref]["MPN"] == mpn and got[ref]["LCSC"] == lcsc, ref

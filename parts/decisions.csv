@@ -45,8 +45,8 @@ J2,,,,,,,,,for-user,,,footprint PinHeader_2x8_P2.5mm: a 2.5 mm pitch is not the 
 P1,CONSMA003.062,Linx Technologies,,,,,,,for-user,,,code taken from the footprint name; no datasheet on file; not in the JLC database
 P2,CONSMA003.062,Linx Technologies,,,,,,,for-user,,,code taken from the footprint name; no datasheet on file; not in the JLC database
 U15,CONSMA003.062,Linx Technologies,,,,,,,for-user,,,code taken from the footprint name; no datasheet on file; not in the JLC database
-SW1,B3U-1000P,Omron,C231329,,,,,,for-user,,,"value is a full code, JLC lists it (stock 60670); no datasheet on file, and the footprint name EVP-AWBA2A is a Panasonic switch outline, so the footprint match is unverified"
-SW2,B3U-1000P,Omron,C231329,,,,,,for-user,,,"value is a full code, JLC lists it (stock 60670); no datasheet on file, and the footprint name EVP-AWBA2A is a Panasonic switch outline, so the footprint match is unverified"
+SW1,B3U-1000P,Omron,C231329,,,,,,for-user,,,"value is a full code, JLC lists it (stock 60670); par-17 resolved the footprint mismatch: footprint changed to Button_Switch_SMD:SW_SPST_B3U-1000P, checked against dk-b3u-1000p p.2"
+SW2,B3U-1000P,Omron,C231329,,,,,,for-user,,,"value is a full code, JLC lists it (stock 60670); par-17 resolved the footprint mismatch: footprint changed to Button_Switch_SMD:SW_SPST_B3U-1000P, checked against dk-b3u-1000p p.2"
 L1,LQW15AN9N9J80D,Murata,C1330803,,,,,,for-user,,,"value is a full code, JLC lists it (stock 9603, Extended); no Murata datasheet on file to read the tolerance suffix (the JLC database also lists LQW15AN9N9G80D C2044471)"
 L3,LQW15AN9N9J80D,Murata,C1330803,,,,,,for-user,,,"value is a full code, JLC lists it (stock 9603, Extended); no Murata datasheet on file to read the tolerance suffix (the JLC database also lists LQW15AN9N9G80D C2044471)"
 L5,SRR6040A-330M,Bourns,C2042352,,,,,,user-choice,,,value is a full code but JLC stock is 3 against a need of 9 (3 boards); no Bourns datasheet on file; the replacement with saturation current against the LMR51420 peak limit is par-03 step 2

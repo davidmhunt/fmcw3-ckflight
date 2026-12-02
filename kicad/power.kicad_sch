@@ -16101,7 +16101,7 @@
 				)
 			)
 		)
-		(property "Value" "15k"
+		(property "Value" "150k"
 			(at 156.21 166.37 90)
 			(effects
 				(font
@@ -16136,7 +16136,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0402WGF1502TCE"
+		(property "MPN" "0402WGF1503TCE"
 			(at 156.21 166.37 0)
 			(effects
 				(font
@@ -16154,7 +16154,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C25756"
+		(property "LCSC" "C25755"
 			(at 156.21 166.37 0)
 			(effects
 				(font
@@ -16195,7 +16195,7 @@
 				)
 			)
 		)
-		(property "Value" "2k"
+		(property "Value" "20k"
 			(at 153.67 158.75 90)
 			(effects
 				(font
@@ -16230,7 +16230,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0402WGF2001TCE"
+		(property "MPN" "0402WGF2002TCE"
 			(at 153.67 158.75 0)
 			(effects
 				(font
@@ -16248,7 +16248,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C4109"
+		(property "LCSC" "C25765"
 			(at 153.67 158.75 0)
 			(effects
 				(font
