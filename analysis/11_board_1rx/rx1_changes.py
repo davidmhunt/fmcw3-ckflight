@@ -59,8 +59,9 @@ R_F1D = "U51 (1V8 supervisor, F1d), both"
 R_F3A = "R15, R997 (CLK divider, F3a), 1-RX"
 R_F4E = "D8, D9 (BAT54C clamps to 3V0, F4e), 1-RX"
 R_Y2 = "Y2 and R19 (40 MHz clock output), 1-RX"
+R_U6 = "U6 (clock buffer grade), 1-RX"
 BOARD_ROWS = [R_U8, R_STRAP, R_REF, R_DNP, R_VCM, R_FPGA, R_BALUN, R_OPAMP, R_LDO, R_SMA, R_IND,
-              R_ATT, R_LED, R_CON, R_USB, R_F1C, R_F1D, R_F3A, R_F4E, R_Y2]
+              R_ATT, R_LED, R_CON, R_USB, R_F1C, R_F1D, R_F3A, R_F4E, R_Y2, R_U6]
 
 AD = "adi-ad9237-datasheet"
 SIM = "adc_input_sim.py (sim/adc_input.json)"
@@ -517,6 +518,24 @@ def changes() -> list[dict]:
         check="no simulation: 10 nF is about 0.4 ohm at 40 MHz and its high-pass corner with the 10 kohm load is about "
               "1.6 kHz; tests/test_par03_changes.py (a capacitor on the same two nets); tests/test_rx1_other_sheets.py",
         board_row=R_Y2)
+    # Two differences between kicad/ and kicad-1rx/ that tests/test_rx1_netlist.py found with no row (rx1-03
+    # step 5): both are decided and already applied in kicad-1rx/, last so the earlier ids keep their numbers
+    add(kind="net", refs="R308", group="power", **{"from": "R308 10k from /3V8 to the U23 EN node (2-RX, pull-up of the U50 RESET; par-12)"},
+        to="not on the 1-RX: R996 (10k from /fpga/adc/3V0 to the U23 EN node) is the pull-up of the U50 RESET, so a "
+           "second pull-up to /3V8 would hold the U23 EN node up against the 3V0 sequencing (rx1-seq A)",
+        status="decided", cls="netlist only",
+        evidence="ti-tps3808-datasheet p.4 (Table 5-1, RESET pull-up 10k to 1M); st-ld39200-datasheet p.7 (EN 1.2 V high)",
+        check="tests/test_rx1_other_sheets.py (R996 pin 1 on U50 pin 1 and U23 EN); tests/test_rx1_netlist.py "
+              "(R308 is the only part of kicad/ missing from kicad-1rx/); rx1-05 analysis/15_rx1_powerup (R996 as the "
+              "pull-up)", board_row=R_SEQ)
+    add(kind="fields", refs="U6", group="clock", **{"from": "PL133-37TI-R (industrial, -40 to 85 C), the 2-RX grade"},
+        to="PL133-37TC-R (Microchip, commercial 0 to 70 C) C626278, DigiKey PL133-37TC-RCT-ND, fields only, SOT23_6 "
+           "footprint unchanged: JLC stocks the C grade (stock 99); per-board choice tgrade A, the user 2026-11-24 "
+           "(par-03; parts/decisions.csv U6)",
+        status="decided", cls="drop-in",
+        evidence="microchip-pl133-37-datasheet p.5 (ordering information)",
+        check="par-03 choice tgrade (parts/final_parts.csv U6, 1rx row); no simulation (same die and pinout, "
+              "temperature range only)", board_row=R_U6)
     for i, r in enumerate(rows, 1):
         r["id"] = f"rx1-{i:03d}"
     return rows
