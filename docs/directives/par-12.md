@@ -30,13 +30,20 @@ user on 2026-11-23 for both boards:
   10k 0402 (JLC Basic, as R996 on the 1-RX), and the supervisor's open-drain RESET joins the EN
   node; SENSE on /1V0, VDD on /3V8, MR and CT unconnected (20 ms delay). U25 still follows on the
   U23 PG. The 2-RX keeps U23 and U24 EN on 3V8 otherwise (the 3V0 enables are 1-RX only).
+- F1d (rx1-05, chosen 2026-12-01 for both boards): a second TPS3808, TPS3808G18DBVR (SOT-23-6,
+  JLC C129330), SENSE on /1V8, VDD on /3V8, open-drain RESET on the U25 EN node (with the U23 PG
+  and its existing pull-up), MR and CT unconnected, so 3V3D waits for 1V8. Same fields and
+  pinout as the rx1-05 rows of `parts/rx1_changes.csv`.
+- R19's capacitor is the Samsung CL05B103KB5NNNC (10 nF 0402 X7R 50 V, LCSC C15195, DigiKey
+  1276-1028-1-ND), already on the BOM (the user, 2026-12-01).
 It holds when every netlist difference from the par-04 state is a row of `parts/par03_changes.csv`,
 the new footprint matches the datasheet land pattern, and ERC has no error type above the baseline.
-(Y2 and R19 amended 2026-11-23; U21 amended 2026-11-24; F1c amended 2026-12-01.)
+(Y2 and R19 amended 2026-11-23; U21 amended 2026-11-24; F1c, F1d and the R19 part amended
+2026-12-01.)
 
 ## Steps
-1. Preconditions. Stop with `blocked` if par-03 is not accepted, par-04 is not done, or par-11 does
-   not have `aps0650_ok == 1`. Run `./run --native tools/kicad_ipc.py status` and
+1. Preconditions. Stop with `blocked` if par-03 is not accepted, par-04 is neither done nor
+   awaiting review (the user, 2026-12-01), or par-11 does not have `aps0650_ok == 1`. Run `./run --native tools/kicad_ipc.py status` and
    `status --project kicad-1rx`; if either does not print `closed`, stop and ask the user to close
    KiCad.
 2. `parts/par03_changes.csv`: one row per ref for every par-03 choice the user accepted that changes
@@ -46,7 +53,7 @@ the new footprint matches the datasheet land pattern, and ERC has no error type 
    - Y2: value, `Datasheet` (the Epson sheet), `Description` (clipped-sine TCXO) and part fields;
      footprint unchanged;
    - R19: the resistor symbol becomes a capacitor (`Device:C`), value 10n, X7R, 0402 footprint
-     unchanged, a JLC Basic 10 nF 0402 part (`LCSC`, `MPN`). Keep the symbol's UUID so Update PCB
+     unchanged, the CL05B103KB5NNNC (LCSC C15195, DigiKey 1276-1028-1-ND; `LCSC`, `MPN`). Keep the symbol's UUID so Update PCB
      keeps the footprint where it is. The reference becomes the next free C number; record the
      new reference in the row and in `docs/board-changes.md`.
    - U21: symbol for the TPS7A4901 (pins per ti-tps7a49-datasheet p.4: 1 OUT, 2 FB, 3 NC, 4 GND,
@@ -71,6 +78,9 @@ the new footprint matches the datasheet land pattern, and ERC has no error type 
      reference, nets as in the Goal, MR and CT with no-connect flags; the new 10k pull-up from
      /3V8 to the U23 EN node; U23 EN off /3V8 onto that node. Same part, fields and pinout as the
      rx1-05 rows of `parts/rx1_changes.csv` (rx1-05 adds `ti-tps3808-datasheet` to the manifest).
+   - F1d: the second supervisor (TPS3808G18DBVR, same symbol pinout and footprint as F1c), the
+     next free U reference, SENSE /1V8, VDD /3V8, RESET on the U25 EN node, MR and CT with
+     no-connect flags.
    Add any others the accept note names.
 3. Package scan, report only: for every placed part on both boards, compare the package size in
    the JLC database row of its LCSC number (or the datasheet when there is no JLC row) with its
@@ -100,8 +110,13 @@ the new footprint matches the datasheet land pattern, and ERC has no error type 
      neighbours, and how far R11 or C300 must move (about 0.2 mm expected).
    - F1c: a room and route search for the supervisor and the 10k on the 2-RX board, as rx1-05
      step 3 does on the 1-RX (`fix_space.py`, `route_space.py`, courtyards; bottom-side spot near
-     U23 and a top-side search up to 30 mm), with route length, vias and layers.
-   Report any overlap or shortfall; do not move parts (placement is the user's).
+     U23 and a top-side search up to 30 mm, pads and courtyards at least 0.3 mm inside
+     Edge.Cuts), with route length, vias and layers; the same for F1d near U25.
+   Report any overlap or shortfall; do not move parts (placement is the user's). If a part does
+   not fit, apply it anyway and report which neighbours must move and by how much; stop with
+   `blocked` only for a major placement, layout or routing problem (an IC, connector or RF part
+   must move, or an RF, clock or ADC route must be redone) (the user, 2026-12-01). The U21
+   fallback above applies only in that case.
 6. Apply in `kicad/` only: the rows of step 2, with fields `MPN`, `Manufacturer`, `LCSC` and
    `DigiKey` (DigiKey: say if none). `kicad-1rx/` gets the same changes in rx1-03.
 7. `tests/test_par03_changes.py`: export the netlist headless and check that every difference from
@@ -112,7 +127,8 @@ the new footprint matches the datasheet land pattern, and ERC has no error type 
    RF pins sit on the two old PAT1220 signal nets with every other pad on GND and the MC1630 pads
    match the drawing numbers, and the supervisor's pins sit on /1V0 (SENSE), /3V8 (VDD), GND and
    the U23 EN node (RESET) with MR and CT on no net, U23 EN no longer on /3V8 directly and the
-   10k between /3V8 and the EN node.
+   10k between /3V8 and the EN node, and the F1d supervisor's pins on /1V8 (SENSE), /3V8 (VDD),
+   GND and the U25 EN node (RESET) with MR and CT on no net.
 8. ERC on `kicad/`; explain or fix any new error type. Add or update the `docs/board-changes.md`
    rows for every row of step 2 (status `applied (<commit>)`, the evidence, the par-11 load result
    for L5-L7, the fit check, and that the Y2 and R19 change has no simulation: the 10 nF
@@ -124,7 +140,7 @@ the new footprint matches the datasheet land pattern, and ERC has no error type 
 ## Review
 - Open `kicad/` sheet `power`: L5-L7 footprint and fields; U21 (TPS7A4901), its divider, CFF,
   C95 on NR/SS and the no-connect on pin 7; the F1c supervisor on 1V0 and the 10k pull-up on the
-  U23 EN node.
+  U23 EN node; the F1d supervisor on 1V8 with its RESET on the U25 EN node.
 - Open `kicad/` sheet `tx`: U12 (YAT-3A+) and its pins; open the footprint `MC1630` and compare it
   with the MC1630 drawing.
 - Open `kicad/` sheet `clock`: Y2 value and fields, and R19's replacement capacitor between Y2 OUT
