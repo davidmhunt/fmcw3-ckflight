@@ -95,7 +95,8 @@ for 3 boards, and a fetchable datasheet, on both boards.
 - [ ] par-04: MPN / DigiKey / LCSC fields into both schematics (awaiting review 2026-12-02).
 - [ ] par-12: apply the 2-RX part changes (L5-L7, Y2, R19, U21, U12, F1c and F1d supervisors,
   package scan) (awaiting review 2026-12-02; then the user's Update PCB in `kicad/`).
-- [ ] rx1-03: apply the 1-RX schematic changes; then the user's 1-RX layout.
+- [ ] rx1-03: apply the 1-RX schematic changes (awaiting review 2026-12-02); then the user's 1-RX
+  layout.
 - [ ] par-05: ordering BOMs DigiKey and JLC ingest directly.
 - [ ] rx1-04: 1-RX fab package, stock check `jlc_short == 0` on order day, user places the order.
 - [ ] User: 2-RX JLC sourcing order (LTC2292, PL133-37TI-R, Johanson baluns x9, ADL5802 x3,
