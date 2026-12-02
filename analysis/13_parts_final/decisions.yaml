@@ -293,7 +293,7 @@ items:
     boards: Both
     board_change: Circuit change
     route: JLC stock
-    refs: {2rx: [Y2, R19], 1rx: [Y2, R19]}
+    refs: {2rx: [Y2, R19, C308], 1rx: [Y2, R19]}
     status: decided
     decided: ["2026-11-23 par-03 (choice y2 B)"]
     summary:
@@ -453,7 +453,7 @@ items:
     boards: Both
     board_change: Circuit change
     route: JLC stock
-    refs: {2rx: [U21], 1rx: [U21]}
+    refs: {2rx: [U21, R306, R307, C309], 1rx: [U21]}
     status: decided
     decided: ["2026-11-24 par-03 (choice ldo)"]
     summary:
@@ -1470,7 +1470,7 @@ items:
     boards: 1-RX
     board_change: Circuit change
     route: JLC stock
-    refs: {1rx: [U50, U51, R15, R997, D8, D9]}
+    refs: {2rx: [U50, U51, R308], 1rx: [U50, U51, R15, R997, D8, D9]}
     status: decided
     awaiting_review: [rx1-05]
     decided: ["2026-12-01 rx1-05 (F1c, F1d, F3a, F4e chosen by the user; F1b, F2a, F2b, F2d, F5a, F4a and a 3.3 V AVDD declined)"]

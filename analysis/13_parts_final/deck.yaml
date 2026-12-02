@@ -443,10 +443,12 @@ slides:
   - minicircuits-yat-3a-datasheet p.2
   - minicircuits-yat-3a-datasheet p.4
   - pat1220-attenuator-datasheet p.1
-- layout: figure
+- layout: figure_pair
   title: '3. TX 3 dB attenuator: schematic'
-  figure: sch_U12.png
-  caption: U12 sits between the resistive splitter (R9, R11, R12) and the PA input (C300). Pin 2 is RF in, pin 5 RF out, and the other pins and the centre pad go to ground on the YAT-3A+.
+  figures:
+  - sch_U12.png
+  - sch_U12_1rx.png
+  caption: 'U12 sits between the resistive splitter (R9, R11, R12) and the PA input (C300). Pin 2 is RF in, pin 5 RF out, and the other pins and the centre pad go to ground on the YAT-3A+. Left: 2-RX. Right: 1-RX.'
   sources:
   - kicad/tx.kicad_sch (read headless)
   - minicircuits-yat-3a-datasheet p.2
@@ -503,10 +505,12 @@ slides:
   - epson-tg2520smn-datasheet p.1
   - ecs-txo-32csmv-datasheet p.1
   - parts/out/availability/2026-11-25 (lines.csv)
-- layout: figure
+- layout: figure_pair
   title: '4. 40 MHz oscillator: schematic'
-  figure: sch_Y2.png
-  caption: The upstream note on the sheet already says a DC-removing capacitor may be needed for a clipped-sine part. R19 is that spot.
+  figures:
+  - sch_Y2.png
+  - sch_Y2_1rx.png
+  caption: 'The upstream note on the sheet already says a DC-removing capacitor may be needed for a clipped-sine part. R19 is that spot. Left: 2-RX. Right: 1-RX.'
   sources:
   - kicad/clock.kicad_sch (read headless)
 - layout: figure
@@ -576,10 +580,12 @@ slides:
   - ti-lmr51420-datasheet p.18
   - coilank-aps1040m330a-datasheet p.6
   - parts/out/availability/2026-11-25 (lines.csv)
-- layout: figure
+- layout: figure_pair
   title: '5. Buck inductors: schematic'
-  figure: sch_L5.png
-  caption: Only the inductor part changes; the regulators, feedback dividers and capacitors stay as they are.
+  figures:
+  - sch_L5.png
+  - sch_L5_1rx.png
+  caption: 'Only the inductor part changes; the regulators, feedback dividers and capacitors stay as they are. Left: 2-RX. Right: 1-RX.'
   sources:
   - kicad/power.kicad_sch (read headless)
 - layout: figure
@@ -647,10 +653,12 @@ slides:
   - ti-tps7a49-datasheet p.5
   - ti-tps7a49-datasheet p.6
   - ti-lp2985-datasheet p.4
-- layout: figure
+- layout: figure_pair
   title: '6. 10 V LDO for the IF op-amp: schematic'
-  figure: sch_U21.png
-  caption: 'Today: a fixed 10 V part with a bypass capacitor (C95). With the TPS7A4901, C95 becomes the noise-reduction capacitor, EN ties to 12 V and a feedback divider sets 10 V.'
+  figures:
+  - sch_U21.png
+  - sch_U21_1rx.png
+  caption: 'Today: a fixed 10 V part with a bypass capacitor (C95). With the TPS7A4901, C95 becomes the noise-reduction capacitor, EN ties to 12 V and a feedback divider sets 10 V. Left: 2-RX. Right: 1-RX.'
   sources:
   - kicad/power.kicad_sch (read headless)
   - ti-tps7a49-datasheet p.4

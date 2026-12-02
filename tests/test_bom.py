@@ -203,17 +203,25 @@ def test_matches_production_bom():
     """Group and ref counts equal the as-ordered production/bom.csv (84 groups, 370 refs)."""
     # The schematic now carries part-number fields (par-04), which split groups; production/bom.csv
     # groups by value and footprint alone, so blank the part fields before grouping.
-    rows = bom.export_rows()
+    # par-12 (parts/par03_changes.csv) changed or added these refs on purpose: L5-L7, Y2, U12, U21 and
+    # R19 (now the capacitor C308) changed symbol, value or footprint, and C309, R306, R307, R308, U50
+    # and U51 are new. The comparison with the as-ordered BOM leaves them out on both sides; the
+    # unchanged refs still have to match exactly.
+    par12 = {"L5", "L6", "L7", "Y2", "U12", "U21", "R19", "C308", "C309", "R306", "R307", "R308",
+             "U50", "U51"}
+    rows = [r for r in bom.export_rows() if r["ref"] not in par12]
     for row in rows:
         row.update({f: "" for f in bom.PART_FIELDS + bom.SPEC_FIELDS})
     gs = bom.group_rows(rows)
     prod = list(csv.DictReader((ROOT / "production" / "bom.csv").open(encoding="utf-8-sig")))
     assert len(prod) == 84
-    assert sum(g["qty"] for g in gs) == sum(int(p["Quantity"]) for p in prod) == 370
+    prod_groups = [frozenset(p["Designator"].split(", ")) - par12 for p in prod]
+    prod_groups = [g for g in prod_groups if g]
+    assert sum(g["qty"] for g in gs) == sum(len(g) for g in prod_groups) == 370 - 7   # R19 + the six others
     # One known difference: R26, R28, R31, R38 were 500 ohm when ordered and are 1k in the
-    # current schematic, so the 500 group is gone and they join the 1k group (84 -> 83 groups).
-    assert len(gs) == 83
-    prod_refs = {frozenset(p["Designator"].split(", ")) for p in prod}
+    # current schematic, so the 500 group is gone and they join the 1k group (one group fewer).
+    assert len(gs) == len(prod_groups) - 1
+    prod_refs = set(prod_groups)
     ours = {frozenset(g["refs"]) for g in gs}
     changed = {"R26", "R28", "R31", "R38"}
     # every production group is reproduced exactly, except the 500 group and the 1k group that
@@ -276,8 +284,10 @@ def test_no_defer_unchanged(tmp_path):
 
 @pytest.mark.skipif(not shutil.which("kicad-cli"), reason="kicad-cli not available")
 def test_real_schematic_defer_par12():
+    # par-12 step 6 wrote the MPN fields of L5-L7, Y2, U12, U21 (and the new parts) into the 2-RX
+    # schematic, so nothing is left to defer: the real schematic passes the check on its own, and
+    # --defer par-12 has nothing to report.
     bad = bom.missing_mpn(bom.build())
-    assert bad, "without --defer the real schematic fails the check"
+    assert bad == []
     left, done = bom.split_deferred(bad, bom.deferred_refs("2rx", ["par-12"]))
-    assert left == []
-    assert done == {"par-12": ["L5", "L6", "L7", "R19", "U12", "U21", "Y2"]}
+    assert left == [] and done == {}
