@@ -97,4 +97,7 @@ recorded.
 - The 2-RX ADC change (par-16).
 - Any other part or value change.
 
+## Allowed commands
+- `./run *`
+
 ## Log

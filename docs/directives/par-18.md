@@ -51,4 +51,7 @@ A2 flexible as a later interactive re-layout.)
   user's request in the session, never saving.
 - Run `./run --native tools/kicad_ipc.py status` before any board access.
 
+## Allowed commands
+- `./run *`
+
 ## Log
