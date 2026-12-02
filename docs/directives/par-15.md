@@ -93,6 +93,26 @@ the repo, and states the user's decisions it leaves open (A1 or A2; U39 kept or 
      PDWN, clocks, MUX_SELECT high) and A1 (port A only, MUX_SELECT on the clock net) as separate
      runs. Board rules as they are (0.1016 mm clearance, the 0.46/0.2 mm via); escape traces
      0.127-0.2 mm.
+   - Amended 2026-12-02 (the user: moving nearby parts, top or bottom side, is fine to make A2
+     route): A1 keeps the placement above (today's board apart from U8 and its own parts; the user
+     expects it to route without a layout change; say so if it does not). A2 and A2m are routed twice:
+     (i) with the placement above, and (ii) with a flexible placement designed for routability. In
+     (ii), inside the area from U30's east ball column to U45 (about x 143-172 mm, y 86-108 mm on
+     the 2-RX), passives and other two- or three-pin parts may be moved, rotated or put on the bottom
+     side, and their own tracks unlocked and re-routed. Fixed in (ii): every IC other than U8, the RF
+     chain parts and nets (the mixer, LO and TX/RX RF paths), the U30 decoupling, the board outline
+     and the planes. Each moved decoupling capacitor stays within 2 mm of the pin it serves; the
+     input networks stay on U8's analog side and symmetric between channels. Design it for the
+     routes: resistor-array order matching the bus and ball order to avoid crossings, arrays and
+     decoupling on the bottom under or beside the LQFP where that frees escape room. Iterate (place,
+     route, read the failures, adjust), time-boxed to about two hours for (ii). List every moved part
+     (ref, from, to, side, rotation) as a proposal. Start from the calibration runs already on disk
+     in `analysis/16_adc_2rx/build/route/try/` (v1-v5 logs): the autorouter pass is single-threaded,
+     so speed comes from running the boards in parallel, not from threads; about 2,700 pre-existing
+     violations (cramped scratch caps, zones exported as obstacle areas, upstream DRC) must be cleaned
+     out of the scratch boards first where they are artifacts of this study.
+   - For every net left unrouted, say why: blocked by real copper that stays, by the proposed
+     placement, or by an export or setup artifact (zones as obstacles, pre-existing violations).
    - Report per run: nets routed of nets wanted; length per net, the longest, and the spread per
      bus; vias per net; layers used; `kicad-cli pcb drc` on the scratch board against the 2-RX DRC
      baseline (new violations only); the closest approach of any data net to `/ADC_CLK` and to the
