@@ -1,6 +1,6 @@
 # Project status
 
-**As of 2026-12-01.** A hand-kept overview across every goal and directive: where we are, what is
+**As of 2026-12-02.** A hand-kept overview across every goal and directive: where we are, what is
 waiting on whom, and what comes next. Live directive states come from `friday status`; the change
 record is `docs/board-changes.md`; part choices are `docs/par-03-choices.md`. The plan itself
 (phases, gates, scope) is `PLAN.md`. This page links to those and does not repeat them.
@@ -19,7 +19,7 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 | Phase | Goal | State | Directives |
 |---|---|---|---|
 | 0. Repo, tools, report pipeline | `foundation` | **done** (PR #1 merged) | 9/9 |
-| 1. Parts and availability | `parts` | **running** | 13/19 done (par-13, par-14 accepted 2026-12-01), rx1-05 being redone with the chosen fixes, 5 approved and queued |
+| 1. Parts and availability | `parts` | **running** | 13/19 done (par-13, par-14 accepted 2026-12-01), rx1-05 awaiting review (2026-12-02), 5 approved and queued (par-04 running overnight) |
 | 2. RF chain level plan<br>3. Impedance and 50 Ω | `rf-review` | proposed (plan not approved) | rf-01, rf-02 |
 | 4. Testability, bring-up<br>5. ERC/DRC and layout checks | `layout-review` | proposed (plan not approved) | lay-01, lay-02, lay-03 |
 | 6. SPICE<br>7. Spurs | `sim-spurs` | proposed (plan not approved) | sim-05, sim-01 .. sim-04 |
@@ -27,8 +27,11 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 ## Waiting on you (the user)
 
 1. **Review and accept** (`friday accept <id>`). The rest of `parts` runs in goal order behind them:
-   - **rx1-05**: 1-RX power sequencing, revised 2026-12-01 with your fixes (F1c, F3a, F4e); running
-     now, then your review (pick the supervisor placement).
+   - **rx1-05**: 1-RX power sequencing with your fixes F1c, F1d, F3a, F4e, **awaiting review**
+     (2026-12-02). `reports/15_rx1_powerup_ppt.pdf`: pick one spot per supervisor (U50, U51:
+     bottom, far top spot at today's edge, or near top spot with the top edge up 1 mm; both cannot
+     take the same top spot). New assumption A16 (U25 EN at 0.7-0.8 V for under 1 ms at start-up)
+     is a lay-03 probe.
    - par-14 (availability check and report, Rev A) accepted 2026-12-01.
    - par-13 (final parts deck and report, Rev A) accepted 2026-12-01: `reports/13_parts_final_ppt.pdf`
      is the record of every parts decision; its follow-up slides are the open items per part.
@@ -47,7 +50,7 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 |---|---|---|---|
 | VCO HMC431LP4E stock: JLC had 22 on 2026-12-01, both boards need 10 (5 each) | both | Buy 5 for the 2-RX into the JLC library with the 1-RX order / watch | par-14 mockup, item 4 |
 | 1-RX mixer spares (3 bought for 3 boards) | 1-RX | Add 2 to the 2-RX JLC sourcing order / accept none | par-13 item 8, par-14 |
-| R19 part (10 nF 0402 DC cut) | both | Reuse CL05B103KB5NNNC (already on the board) / another 10 nF | par-12, rx1-03 |
+| Supervisor spots U50 (F1c) and U51 (F1d), and whether the top edge moves up 1 mm | 1-RX | Bottom / far top / near top (+1 mm) per part | rx1-05 review |
 | Controlled-impedance stackup for the 2-RX order | 2-RX | Decide after rf-02. The 1-RX orders on upstream's JLC stackup before rf-02 runs (decided 2026-11-22, goal notes) | rf-02 |
 | Test pads / RF taps before the 2-RX order | 2-RX | Add (rework is the only later fix) or build as-is | PLAN.md Phase 4, lay-03 |
 | TX harmonic filter footprint before the TX SMA | both | Add a footprint or not | PLAN.md Phase 7, sim-04 |
@@ -56,7 +59,8 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 
 Decided so far, for reference: XC7A100T-1FTG256I on both boards, KiCad 10, JLC assembly with the SMAs
 hand-soldered, ADL5802 on both boards, APS0650M330A for L5-L7, TPS7A4901 for U21 (fallback recorded),
-YAT-3A+ for U12. Power sequencing (2026-12-01, rx1-05): F1c TPS3808G09 supervisor on 1V0 (both
+YAT-3A+ for U12, R19 = CL05B103KB5NNNC on both boards (2026-12-01). Power sequencing (2026-12-01,
+rx1-05): F1c TPS3808G09 supervisor on 1V0 and F1d TPS3808G18 supervisor on 1V8 to the U25 EN (both
 boards; 2-RX via par-12), F3a CLK divider and F4e two BAT54C clamps to 3V0 (1-RX); FPGA power-off
 order accepted as is; F1b, F2a/F2b, F2d, F5a, capacitor changes and a 3.3 V AVDD declined. Full
 list: `docs/par-03-choices.md`.
@@ -66,8 +70,12 @@ list: `docs/par-03-choices.md`.
 Queued in `parts`, in goal order (all approved, all `Accept: user`):
 
 1. **par-04**: write MPN / DigiKey / LCSC fields into both schematics (KiCad closed).
-2. **par-12**: apply the 2-RX part changes (L5-L7, Y2, R19, U21, U12, F1c supervisor).
-3. **rx1-03**: apply the 1-RX schematic changes in `kicad-1rx/`, then **your 1-RX layout**.
+2. **par-12**: apply the 2-RX part changes (L5-L7, Y2, R19, U21, U12, F1c and F1d supervisors).
+3. **rx1-03**: apply the 1-RX schematic changes in `kicad-1rx/` (with the rx1-05 fixes), then
+   **your 1-RX layout**.
+
+par-04 → par-12 → rx1-03 run back to back overnight 2026-12-01/02 (the user's go-ahead); each ends
+awaiting review, and a fit problem is applied anyway and reported unless it is major.
 4. **par-05**: ordering BOMs that DigiKey and JLCPCB ingest directly.
 5. **rx1-04**: 1-RX fab and JLC order package. **You place the order.**
 
@@ -86,11 +94,12 @@ on hardware).
 ## Risks and open findings
 
 - **TX power** is 0.7-1.7 dB short of 25 dBm with the QPA9501 (par-07). rf-01 checks the drive.
-- **AD9237 at 12 V removal**: with F3a and F4e (BAT54C clamps) the exploration showed no current
-  into the AD9237 clamps (assumed diode model); rx1-05 reruns it with the Nexperia data. Bring-up
-  (lay-03) measures the real waveforms.
-- **1-RX power-up margin**: was 13 mV at CLK and PDWN, resting on the LD39200 PG behaviour at low
-  VIN; F1c delays 3V3D by about 20 ms and F4e covers the PG case. rx1-05 confirms.
+- **AD9237 at 12 V removal**: with F3a and F4e (BAT54C, model fitted to the Nexperia curves)
+  rx1-05 shows no clamp current into the AD9237 except the stacked weak-diode plus strong-clamp
+  corner (about 25 uA, accepted). Bring-up (lay-03) measures the real waveforms.
+- **1-RX power-up**: with F1c and F1d the FPGA order holds in all 114 simulated runs, including
+  the LD39200 PG-at-low-VIN case (A6); VCCO - VCCAUX at most 1.50 V. Open: A16, the U25 EN at
+  0.7-0.8 V for under 1 ms (a lay-03 probe).
 - **12 V rail 10 µF caps** derate about 80 % at 12 V. sim-01/sim-02 must use the derated value.
 - **FB4 (BLM18KG221)**: sim-01 must confirm no new resonance. If one appears, fall back to the
   original part.
