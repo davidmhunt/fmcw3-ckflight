@@ -55,10 +55,11 @@ R_CON = "CON2, J2 (barrel jack, header), 1-RX"
 R_USB = "U33 (USB bridge), 1-RX"
 R_SEQ = "U24, U23 enables from 3V0 (rail order), 1-RX"
 R_F1C = "U50 (1V0 supervisor, F1c), both"
+R_F1D = "U51 (1V8 supervisor, F1d), both"
 R_F3A = "R15, R997 (CLK divider, F3a), 1-RX"
 R_F4E = "D8, D9 (BAT54C clamps to 3V0, F4e), 1-RX"
 BOARD_ROWS = [R_U8, R_STRAP, R_REF, R_DNP, R_VCM, R_FPGA, R_BALUN, R_OPAMP, R_LDO, R_SMA, R_IND,
-              R_ATT, R_LED, R_CON, R_USB, R_F1C, R_F3A, R_F4E]
+              R_ATT, R_LED, R_CON, R_USB, R_F1C, R_F1D, R_F3A, R_F4E]
 
 AD = "adi-ad9237-datasheet"
 SIM = "adc_input_sim.py (sim/adc_input.json)"
@@ -388,6 +389,22 @@ def changes() -> list[dict]:
               "at 40 MHz 50.9 % duty, 1.87 / 1.60 ns rise / fall with the diode; room: step 3; chosen by the "
               "user 2026-12-01; placement is the user's",
         board_row=R_F4E)
+    add(kind="new", refs="U51", group="power", **{"from": ""},
+        to="TPS3808G18DBVR C129330 (SOT-23-6) supervisor on 1V8, new ref U51 (also on the 2-RX board, par-12): "
+           "pin 5 SENSE on /1V8 (threshold 1.67 V), pin 1 RESET (open drain) on the U25 EN node (net "
+           "Net-(U23-PG), shared with U23 PG; R104 10k to /3V8 is the pull-up), pin 6 VDD on /3V8, pin 2 GND, "
+           "pin 3 MR and pin 4 CT not connected (MR has an internal 90 kohm pull-up, CT open gives a 20 ms "
+           "delay): U25 (3V3D, VCCO) is held off from VDD 0.8 V until 1V8 (VCCAUX) is above its threshold, "
+           "also when the U23 PG cannot pull low at low VIN (assumption A6)",
+        status="decided", cls="design change",
+        evidence="ti-tps3808-datasheet p.3 (Table 4-1, G18 VIT 1.67 V); ti-tps3808-datasheet p.4 (Figure 5-1 "
+                 "SOT-23-6 pinout; Table 5-1 MR, CT, RESET pull-up 10k to 1M); ti-tps3808-datasheet p.6 (VPOR "
+                 "0.8 V, VDD 1.7 to 6.5 V, VIT accuracy -1.5 / +1.5 %, hysteresis); ti-tps3808-datasheet p.7 "
+                 "(Table 6.6, CT open 12 / 20 / 28 ms); amd-ds181-artix7-datasheet p.8 (VCCAUX before VCCO); "
+                 "st-ld39200-datasheet p.7 (EN 1.2 V high, 0.5 V low)",
+        check="rx1-05: step 10 simulates it (chosen_sim.py, pending); room near U25: step 9 (pending); the user "
+              "chose it 2026-12-01 after the step 4 A6 result; placement and routing are the user's",
+        board_row=R_F1D)
     for i, r in enumerate(rows, 1):
         r["id"] = f"rx1-{i:03d}"
     return rows

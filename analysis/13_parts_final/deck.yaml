@@ -190,7 +190,7 @@ slides:
     change: Circuit change
     bought: JLC stock
   - n: 18
-    title: Power-order fixes (U50, R15, R997, D8, D9)
+    title: Power-order fixes (U50, U51, R15, R997, D8, D9)
     why: 'Chosen 2026-12-01: 1V0 supervisor, CLK divider, pin clamps'
     boards: 1-RX
     change: Circuit change
@@ -1544,9 +1544,10 @@ slides:
   - analysis/15_rx1_powerup (writeup.md, assumption 5)
   - st-ld39200-datasheet p.7
 - layout: bullet
-  title: 18. Power-order fixes (U50, R15, R997, D8, D9)
+  title: 18. Power-order fixes (U50, U51, R15, R997, D8, D9)
   bullets:
-  - 'F1c: U50 TPS3808G09DBVR (C24584, SOT-23-6) on 1V0: SENSE on 1V0 (0.84 V), RESET on the U23 enable node, VDD on 3V8, MR and CT open (20 ms). U23 starts only after 1V0; U25 follows on the U23 PG. The 2-RX row comes with par-12.'
+  - 'F1c: U50 TPS3808G09DBVR (C24584, SOT-23-6): SENSE on 1V0 (0.84 V), RESET on the U23 enable node, VDD on 3V8, MR and CT open (20 ms). U23 starts only after 1V0.'
+  - 'F1d: U51 TPS3808G18DBVR (C129330, SOT-23-6): SENSE on 1V8 (1.67 V), RESET on the U25 enable node (with the U23 PG), VDD on 3V8, MR and CT open. U25 starts only after 1V8. The 2-RX rows of F1c and F1d come with par-12.'
   - 'F3a: R15 33 ohm becomes 68 ohm (C25131); new R997 680 ohm 0402 (C25130) from the CLK node to ground.'
   - 'F4e: D8 and D9, two BAT54C,215 (C37704, SOT-23, common cathode): anodes on VIN+ and VIN-, and on CLK and PDWN; both cathodes on 3V0 at the AD9237 AVDD decoupling.'
   - 'Evidence (rx1-05, analysis/15_rx1_powerup, LTspice with the diode model fitted to the Nexperia curves): in the 32 main cases no pin is over AVDD + 0.3 V at power-up and at most 4.97 nA goes into the AD9237 clamps at 12 V removal (the BAT54C carry up to 18.6 mA); the weak BAT54C with a strong AD9237 clamp gives 27.1 uA on CLK. With F1c 1V8 follows 1V0 by +19.81 to +20.15 ms; if the LD39200 PG pulls low only from VIN 2.0 V or more (A6), 3V3D starts before 1V0 and VCCO - VCCAUX reaches 2.604 V against 2.625 V.'
