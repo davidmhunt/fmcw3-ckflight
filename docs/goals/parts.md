@@ -17,6 +17,10 @@ project.
 - **2-RX** (`kicad/`): the full design with the LTC2292IUP#PBF bought through JLC's
   parts-sourcing service by the user, on hand late December or early January.
 
+Amended 2026-12-02 (the user's request): the LTC2292 is hard to source, so the 2-RX U8 may become
+the JLC-stocked AD9238BSTZ-65; par-15 analyses it (power, routing A1/A2, input) and par-16 applies
+the user's choice.
+
 Both are 3 boards. The goal also holds when the 1-RX order package has been taken by JLCPCB's
 quote page with every line in stock (rx1-04).
 
@@ -54,9 +58,13 @@ quote page with every line in stock (rx1-04).
    added 2026-12-01)
 17. rx1-03: Apply the 1-RX schematic changes in kicad-1rx/ (added 2026-11-22; L5-L7, Y2 and R19
    amended 2026-11-23; the rx1-05 fixes added 2026-12-01)
-18. par-05: Ordering BOMs from the schematic that DigiKey and JLCPCB ingest directly (added
+18. par-15: 2-RX ADC change to the AD9238: power budget, A1/A2 routing study and input check, as a
+   report (added 2026-12-02 at the user's request: the LTC2292 is hard to source)
+19. par-16: 2-RX ADC change: the AD9238 in place of the LTC2292 in kicad/, as the user chose after
+   par-15 (added 2026-12-02 at the user's request)
+20. par-05: Ordering BOMs from the schematic that DigiKey and JLCPCB ingest directly (added
    2026-11-21 at the user's request; `--project`, amended 2026-11-22)
-19. rx1-04: 1-RX fabrication and JLCPCB order package (added 2026-11-22)
+21. rx1-04: 1-RX fabrication and JLCPCB order package (added 2026-11-22)
 
 ## Notes
 - Written 2026-11-19 with goal `foundation`; re-check against `docs/surveys/upstream-survey.md`
