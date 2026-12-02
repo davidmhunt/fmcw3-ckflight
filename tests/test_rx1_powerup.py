@@ -278,3 +278,317 @@ def test_ld39200_fit_recovers_a_known_ramp():
 
 def test_ld39200_fit_default_reads_the_csv():
     assert SIM.fit_ld39200()["rms_v"] < 0.15
+
+
+# ---- step 6: the chosen set (F1c, F3a, F4e), its models and its results ------------------------
+import csv       # noqa: E402
+import json      # noqa: E402
+import math      # noqa: E402
+
+ROOT = HERE.parents[1]
+BAT = _load("bat54c")
+JIT = _load("clock_jitter")
+
+
+@pytest.fixture(scope="module")
+def changes():
+    return {r["id"]: r for r in csv.DictReader(open(ROOT / "parts" / "rx1_changes.csv"))}
+
+
+@pytest.fixture(scope="module")
+def chosen():
+    return json.loads((HERE / "sim" / "chosen.json").read_text())
+
+
+@pytest.fixture(scope="module")
+def clock():
+    return json.loads((HERE / "sim" / "clock.json").read_text())
+
+
+@pytest.fixture(scope="module")
+def jitter():
+    return json.loads((HERE / "sim" / "clock_jitter.json").read_text())
+
+
+def by_refs(changes, ref):
+    rows = [r for r in changes.values() if ref in r["refs"].split(";")]
+    assert len(rows) == 1, ref
+    return rows[0]
+
+
+# the chosen fixes are rows of rx1_changes.csv with the nets of step 2
+def test_f1c_row_is_the_tps3808_with_its_nets(changes):
+    r = by_refs(changes, "U50")
+    assert r["status"] == "decided" and r["kind"] == "new"
+    t = r["to"]
+    assert "TPS3808G09DBVR" in t and "C24584" in t and "SOT-23-6" in t
+    for net in ("pin 5 SENSE on /1V0", "pin 1 RESET", "U23 EN node", "R996 10k to 3V0", "pin 6 VDD on /3V8",
+                "pin 2 GND", "pin 3 MR and pin 4 CT not connected"):
+        assert net in t, net
+    assert "ti-tps3808-datasheet" in r["evidence"]
+
+
+def test_f3a_rows_are_r15_68_and_r997_680_to_gnd(changes):
+    r15, r997 = by_refs(changes, "R15"), by_refs(changes, "R997")
+    assert r15["status"] == r997["status"] == "decided"
+    assert r15["kind"] == "value" and r15["from"].startswith("33 ohm") and r15["to"].startswith("68 ohm 0402")
+    assert r997["kind"] == "new" and r997["to"].startswith("680 ohm 0402")
+    assert "C25130" in r997["to"] and "AD9237 pin 2" in r997["to"] and "to GND" in r997["to"]
+    assert "C25131" in r15["to"]
+
+
+def test_f4e_rows_are_two_bat54c_on_the_pin_nets_with_cathodes_on_3v0(changes):
+    d8, d9 = by_refs(changes, "D8"), by_refs(changes, "D9")
+    for r in (d8, d9):
+        assert r["status"] == "decided" and r["kind"] == "new"
+        assert "BAT54C,215" in r["to"] and "C37704" in r["to"] and "common cathode" in r["to"]
+        assert "pin 3 cathodes on /fpga/adc/3V0" in r["to"] and "AD9237 AVDD decoupling" in r["to"]
+    assert "pins 27, 32" in d8["to"]
+    assert "anode on VIN+ (U8 pin 29" in d8["to"] and "pin 2 anode on VIN- (pin 30" in d8["to"]
+    assert "anode on CLK (U8 pin 2" in d9["to"] and "pin 2 anode on PDWN (U8 pin 4" in d9["to"]
+
+
+def test_chosen_rows_match_the_simulation_inputs(chosen):
+    assert (chosen["f3a"]["r15"], chosen["f3a"]["rsh"]) == (68.0, 680.0)
+    assert set(chosen["tps3808"]) == {"typ", "early", "late"}
+    assert set(chosen["bat54c"]) >= {"typ", "weak", "strong"}
+    for c in chosen["cases"].values():
+        assert c["params"]["r15"] == 68.0 and c["params"]["rsh"] == 680.0 and c["params"]["tps"]["vit"] == 0.84
+
+
+# the BAT54C model reproduces the datasheet points within its stated error
+@pytest.mark.parametrize("name, fset", [("typ", "fwd_typ_25c"), ("weak", "fwd_max_25c"), ("strong", "fwd_typ_125c"),
+                                        ("t85", "fwd_typ_85c")])
+def test_bat54c_forward_fit_reproduces_the_sheet_points(name, fset):
+    m, d = BAT.models()[name], BAT.read_curves()
+    v, i = d[fset]
+    err = (BAT.vf_model(i * 1e-3, m["Is"], m["N"], m["Rs"]) - v) * 1e3        # mV
+    assert float(np.sqrt(np.mean(err ** 2))) == pytest.approx(m["rms_mv"], abs=1e-6)
+    assert float(np.max(np.abs(err))) == pytest.approx(m["max_mv"], abs=1e-6)
+    # the stated error: typ 1 mV rms (2.3 max), strong 2.9 (6.4), weak (the Table 7 limit curve) 6.2 (11.3)
+    assert m["rms_mv"] <= {"typ": 1.1, "weak": 6.5, "strong": 3.0, "t85": 0.4}[name]
+    assert m["max_mv"] <= {"typ": 2.5, "weak": 12.0, "strong": 6.5, "t85": 0.5}[name]
+
+
+def test_bat54c_table7_points():
+    """Table 7: VF max 0.24 V at 0.1 mA, 0.32 V at 1 mA, 0.40 V at 10 mA, 0.50 V at 30 mA, 0.80 V at 100 mA, so the
+    weak model (fitted to them) lies within its stated 12 mV of them, and the typical model lies below them."""
+    d = BAT.read_curves()
+    v, i = d["fwd_max_25c"]
+    assert list(i) == [0.1, 1, 10, 30, 100] and list(v) == [0.24, 0.32, 0.40, 0.50, 0.80]
+    mods = BAT.models()
+    w = BAT.vf_model(i * 1e-3, mods["weak"]["Is"], mods["weak"]["N"], mods["weak"]["Rs"])
+    assert np.max(np.abs(w - v)) < 0.012
+    t = BAT.vf_model(i * 1e-3, mods["typ"]["Is"], mods["typ"]["N"], mods["typ"]["Rs"])
+    assert np.all(t[:-1] < v[:-1])           # typical below the maximum over the points it was read at (0.1 to 30 mA)
+
+
+def test_bat54c_capacitance_and_reverse_current_against_the_sheet():
+    d = BAT.read_curves()
+    m = BAT.models()
+    vr, c = d["cap_typ_25c"]
+    ok = vr <= BAT.CAP_FIT_VMAX
+    cj = BAT.cj_model(vr[ok], m["typ"]["Cjo_pf"], m["typ"]["Vj"], m["typ"]["M"])
+    assert np.max(np.abs(cj - c[ok])) == pytest.approx(m["typ"]["cap_max_pf"], abs=1e-9) and m["typ"]["cap_max_pf"] < 0.35
+    # Table 7: Cd max 10 pF at VR 1 V (weak model sits on it)
+    assert BAT.cj_model(1.0, m["weak"]["Cjo_pf"], m["weak"]["Vj"], m["weak"]["M"]) == pytest.approx(10.0, abs=1e-6)
+    assert BAT.cj_model(1.0, m["typ"]["Cjo_pf"], m["typ"]["Vj"], m["typ"]["M"]) < 10.0
+    # Figure 2, 25 C typical: 0.245 uA at 1 V; the model's reverse current (about Is) is within 5 %
+    assert m["typ"]["reverse_check"]["ir_model_ua"] == pytest.approx(0.245, rel=0.05)
+    assert m["weak"]["reverse_check"]["ir_model_ua"] < 2.0           # Table 7 IR max 2 uA at 25 V
+    assert "Is=" in BAT.spice_model("DX", m["typ"]) and "Cjo=" in BAT.spice_model("DX", m["typ"])
+
+
+def test_chosen_json_carries_the_same_bat54c_fit(chosen):
+    for k, m in BAT.models().items():
+        assert chosen["bat54c"][k]["Is"] == pytest.approx(m["Is"], rel=1e-9)
+        assert chosen["bat54c"][k]["rms_mv"] == pytest.approx(m["rms_mv"], rel=1e-9)
+
+
+# the TPS3808 parameters match step 1 (ti-tps3808-datasheet p.3, p.6, p.7)
+def test_tps3808_parameters_match_the_sheet():
+    assert SIM.TPS_VIT == pytest.approx((0.84 * 0.985, 0.84, 0.84 * 1.015))      # G09 VIT 0.84 V +/-1.5 %
+    assert SIM.TPS_HYS == (0.0, 0.01, 0.025)                                      # 1 % typ, 2.5 % max
+    assert SIM.TPS_TD_MS == (12.0, 20.0, 28.0)                                    # CT open
+    assert SIM.TPS_VPOR == 0.8
+    assert "vpor=0.8" in SIM.TPS3808 and "vit=0.84" in SIM.TPS3808 and "td=20m" in SIM.TPS3808
+
+
+def test_tps3808_ends_in_the_result(chosen):
+    t = chosen["tps3808"]
+    assert t["typ"] == {"vit": 0.84, "hys": 0.01, "td_ms": 20.0}
+    assert t["early"]["td_ms"] == 12.0 and t["late"]["td_ms"] == 28.0
+    assert t["early"]["vit"] < 0.84 < t["late"]["vit"] and t["late"]["hys"] == 0.025
+    assert chosen["tps3808_fixed"]["vpor_v"] == 0.8
+
+
+def test_u23_en_is_released_td_after_1v0_passes_vit(chosen):
+    """RESET held low until td after SENSE passes VIT + VHYS: U23 EN follows at the CT-open delay of the end modelled."""
+    for sname, td in (("tps_early", 12.0), ("tps_late", 28.0)):
+        for tag, s in chosen["sets"][sname].items():
+            assert s["t_u23_en_ms"] - s["t_1v0_vit_ms"] == pytest.approx(td, abs=0.5), (sname, tag)
+    for tag, s in chosen["sets"]["main"].items():
+        assert s["t_u23_en_ms"] - s["t_1v0_vit_ms"] == pytest.approx(20.0, abs=0.5), tag
+
+
+def test_f1c_holds_the_fpga_power_up_order_by_design(chosen):
+    """1V0 reaches its threshold before U23 (1V8) starts in every case, and 1V8 starts after it."""
+    for sname in ("main", "tps_early", "tps_late"):
+        for tag, s in chosen["sets"][sname].items():
+            assert s["t_u23_en_ms"] > s["t_1v0_vit_ms"], (sname, tag)
+            assert s["t_up90_ms"]["1V0"] < s["t_up90_ms"]["1V8"] < s["t_up90_ms"]["3V3D"], (sname, tag)
+
+
+# the pass check holds on the chosen-set result
+I_LIMIT_MA = 10e-3          # 10 uA logic input current (adi-ad9237-datasheet p.4); the pass mark of chosen_sim.py
+
+
+def test_pass_check_holds_on_the_chosen_set(chosen):
+    """No current into the AD9237 clamps (peak under 10 uA) on any pin, power-up and 12 V removal, over the 8 power
+    corners x IF zero / full scale x both U39 modes, and at the weak and strong ends of the BAT54C and the TPS3808."""
+    assert len(chosen["sets"]["main"]) == 32
+    for sname in ("main", "tps_early", "tps_late", "bat_weak", "bat_strong"):
+        for tag, s in chosen["sets"][sname].items():
+            assert s["adc_clamp_ok"], (sname, tag)
+            for ph in ("up", "down"):
+                for pin in ("vinp", "vinn", "clk", "pdwn"):
+                    assert s[ph][pin]["i_adc_ma"] < I_LIMIT_MA, (sname, tag, ph, pin)
+                    assert s[ph][pin]["under_v"] >= 0.25, (sname, tag, ph, pin)    # no dip below AGND - 0.3 V + 50 mV
+            assert s["vcco_minus_vccaux_max_v"] <= PC.VCCO_VCCAUX_MAX_V
+
+
+def test_pass_check_agrees_with_passcheck_on_the_saved_traces(chosen):
+    """The recorded per-pin over_v of the case is the one in the set summary the pass check reads."""
+    tag, c = next((t, c) for t, c in chosen["cases"].items() if "iffs_ti" in t)
+    for pin in ("clk", "pdwn"):
+        for ph in ("up", "down"):
+            s = c["pins"][pin][ph]
+            assert s["over_max_v"] == pytest.approx(chosen["sets"]["main"][tag][ph][pin]["over_v"])
+    assert not c["log_warn"]
+
+
+def test_power_up_never_over_avdd_plus_0p3_with_the_chosen_set(chosen):
+    for tag, s in chosen["sets"]["main"].items():
+        for pin in ("vinp", "vinn", "clk", "pdwn"):
+            assert s["up"][pin]["over_v"] <= 0.0, (tag, pin)
+
+
+def test_the_extreme_combinations_that_do_not_pass_are_the_documented_ones(chosen):
+    """The weak BAT54C (Table 7 VF max) together with the strong AD9237 clamp lets the AD9237 clamp share the removal
+    current: those cases are not hidden, they are the only ones that fail, and only on the removal."""
+    bad = {sn: sorted(t for t, s in tags.items() if not s["adc_clamp_ok"]) for sn, tags in chosen["sets"].items()}
+    for sn, tags in bad.items():
+        if sn not in ("bat_weak_clamp_strong", "vpgmin"):
+            assert not tags, sn
+    assert all("batweakclampstrong" in t for t in bad["vpgmin"])
+    assert all(s["up"][p]["i_adc_ma"] < I_LIMIT_MA for s in chosen["sets"]["bat_weak_clamp_strong"].values()
+               for p in ("vinp", "vinn", "clk", "pdwn"))
+
+
+def test_pdwn_low_level_against_vil(chosen):
+    """PDWN driven low through R992 with D9B: the BAT54C reverse current raises it; typ, weak and 85 C stay under VIL max
+    0.8 V (adi-ad9237-datasheet p.4); the 125 C typical curve does not (recorded, not hidden)."""
+    p = chosen["pdwn_low"]
+    for m in ("typ", "weak", "t85"):
+        assert p[m]["ok"] and p[m]["v_pdwn"] < 0.8
+    assert not p["strong"]["ok"] and p["strong"]["v_pdwn"] > 0.8
+    # V = R992 x I: 10 kohm times the diode reverse current
+    for m in p.values():
+        assert m["v_pdwn"] == pytest.approx(10e3 * m["i_d9b_ua"] * 1e-6, rel=0.02, abs=1e-5)
+
+
+# the clock analysis numbers follow the formula
+@pytest.mark.parametrize("f_mhz, ps, db", [(0.2, 0.5, 124.04), (1.0, 0.5, 110.0), (5.0, 0.5, 96.1), (20.0, 0.5, 84.0)])
+def test_snr_jitter_formula(f_mhz, ps, db):
+    assert JIT.snr_jitter_db(f_mhz * 1e6, ps * 1e-12) == pytest.approx(-20 * math.log10(2 * math.pi * f_mhz * 1e6 * ps * 1e-12))
+    assert JIT.snr_jitter_db(f_mhz * 1e6, ps * 1e-12) == pytest.approx(db, abs=0.1)
+
+
+def test_jitter_inverse_functions_round_trip():
+    f, tj = 5e6, 0.3e-12
+    assert JIT.allowed_tj_s(f, JIT.snr_jitter_db(f, tj)) == pytest.approx(tj)
+    assert JIT.f_at_snr_hz(tj, JIT.snr_jitter_db(f, tj)) == pytest.approx(f)
+    assert JIT.degradation_db(f, 0.0, 66.6) == 0.0
+    loss = JIT.degradation_db(f, 1e-12, 66.6)
+    assert JIT.f_at_degradation_hz(1e-12, 66.6, loss) == pytest.approx(f)
+    assert JIT.tj_for_loss_s(f, 66.6, loss) == pytest.approx(1e-12)
+
+
+def test_clock_jitter_table_follows_the_formula(jitter):
+    assert jitter["formula"] == "SNR_jitter = -20 log10(2 pi f tj)" and jitter["tj_adc_ps"] == 0.5
+    assert [r["fin_mhz"] for r in jitter["table"]] == [0.2, 1.0, 5.0, 20.0]
+    src = jitter["source_jitter_fs_12k"]
+    assert src == pytest.approx(math.hypot(jitter["y2_jitter_fs"]["12 kHz"], jitter["pl133_add_fs"]))
+    for r in jitter["table"]:
+        f = r["fin_mhz"] * 1e6
+        assert r["snr_aperture_0p5ps_db"] == pytest.approx(-20 * math.log10(2 * math.pi * f * 0.5e-12))
+        assert r["snr_source_only_db"] == pytest.approx(-20 * math.log10(2 * math.pi * f * src * 1e-15))
+        assert r["allowed_tj_ps_for_snr_typ"] == pytest.approx(10 ** (-66.6 / 20) / (2 * math.pi * f) * 1e12)
+        assert r["allowed_tj_ps_for_snr_min"] == pytest.approx(10 ** (-65.3 / 20) / (2 * math.pi * f) * 1e12)
+        for n in (1.0, 5.0, 10.0):
+            for kind in ("nominal", "worst"):
+                add = jitter["added_jitter_fs"]["f3a_bat"][str(n)][kind + "_fs"]
+                cp = r["clock_path"]["f3a_bat"][str(n)][kind]
+                assert cp["tj_fs"] == pytest.approx(math.hypot(src, add))
+                assert cp["snr_db"] == pytest.approx(-20 * math.log10(2 * math.pi * f * cp["tj_fs"] * 1e-15))
+                assert cp["total_rss_snr_db"] == pytest.approx(
+                    -20 * math.log10(2 * math.pi * f * math.hypot(0.5e-12, cp["tj_fs"] * 1e-15)))
+                assert cp["loss_db_typ"] >= 0.0
+
+
+def test_added_jitter_is_noise_over_slew(jitter):
+    for fix, sl in jitter["slew"].items():
+        for n in (1.0, 5.0, 10.0):
+            a = jitter["added_jitter_fs"][fix][str(n)]
+            assert a["nominal_fs"] == pytest.approx(n * 1e-3 / (sl["nominal_v_per_ns"] * 1e9) * 1e15)
+            assert a["worst_fs"] == pytest.approx(n * 1e-3 / (sl["worst_v_per_ns"] * 1e9) * 1e15)
+            assert a["worst_fs"] >= a["nominal_fs"]
+    # the diode slows the edge a little: more added jitter with it than without, less than 2 x
+    s, w = jitter["slew"]["f3a_bat"]["nominal_v_per_ns"], jitter["slew"]["f3a"]["nominal_v_per_ns"]
+    assert s < w < 2 * s
+
+
+def test_clock_starts_to_matter_frequencies_follow_from_the_jitter(jitter):
+    fm = jitter["f_matter_mhz"]
+    assert fm["aperture_alone_equals_adc_snr_typ_mhz"] == pytest.approx(
+        10 ** (-66.6 / 20) / (2 * math.pi * 0.5e-12) / 1e6)
+    for k, v in fm["per_noise"].items():
+        tj = v["tj_fs"] * 1e-15
+        for key, loss in (("f_0p1db_typ_mhz", 0.1), ("f_1db_typ_mhz", 1.0), ("f_3db_typ_mhz", 3.0)):
+            assert JIT.degradation_db(v[key] * 1e6, tj, 66.6) == pytest.approx(loss, abs=1e-6), (k, key)
+    # nothing above Nyquist at 40 MSPS (20 MHz) is needed for the source alone: it costs under 0.1 dB at 20 MHz
+    assert fm["nyquist_mhz_at_40_msps"] == 20.0 and fm["source_only_0p1db_typ_mhz"] > 20.0
+    assert jitter["table"][-1]["loss_db_source_only_typ"] < 0.1
+
+
+def test_mode_level_is_two_thirds_avdd(jitter):
+    assert jitter["mode"]["fraction_of_avdd"]["nominal"] == pytest.approx(2 / 3, abs=0.005)
+    assert JIT.mode_level()["fraction_of_avdd"]["nominal"] == pytest.approx(
+        jitter["mode"]["fraction_of_avdd"]["nominal"])
+
+
+def test_clock_steady_state_rows_follow_their_definitions(clock):
+    rows = [r for r in clock["rows"] if r["fix"] == "f3a_bat" and r["set"] == "main"]
+    assert sorted({r["rate_msps"] for r in rows}) == [20, 30, 40]
+    assert sorted({r["supply"] for r in rows}) == ["hi2", "hi5", "lo2", "lo5", "nom"]
+    assert len(rows) == 15
+    for r in rows:
+        assert r["limit_v"] == pytest.approx(r["v3v0"] + 0.3)
+        assert r["over_v"] == pytest.approx(r["hi_v"] - r["limit_v"], abs=1e-6)
+        assert r["duty"] == pytest.approx(r["pw_high_ns"] / r["period_ns"], abs=2e-3)
+        assert r["period_ns"] == pytest.approx(1000.0 / r["rate_msps"])
+        assert r["pw_min_ns"] == pytest.approx(min(r["pw_high_ns"], r["pw_low_ns"]))
+        assert r["pw_ok"] == (r["pw_min_ns"] >= clock["pw_min_ns"])
+        assert r["pw_high_ns"] + r["pw_low_ns"] == pytest.approx(r["period_ns"], rel=0.02)
+        assert r["vih_ok"] and r["vil_ok"]
+        assert r["hi_v"] > clock["vih_min"] and r["lo_v"] < clock["vil_max"]
+        assert r["over_v"] < 0.0                       # F3a: the CLK high level stays under AVDD + 0.3 V at every supply end
+    assert clock["pw_min_ns"] == 8.8                   # adi-ad9237-datasheet p.5
+
+
+def test_clock_before_f3a_is_over_the_limit_at_the_supply_ends(clock):
+    """The 'before' rows (R15 33 ohm, no divider, no diode) are the case F3a answers: over at +/-5 %."""
+    rows = [r for r in clock["rows"] if r["fix"] == "before"]
+    assert rows and max(r["over_v"] for r in rows) > 0.0
+    rows_f = [r for r in clock["rows"] if r["fix"] == "f3a_bat"]
+    assert max(r["over_v"] for r in rows_f) < 0.0
