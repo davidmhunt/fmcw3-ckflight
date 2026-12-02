@@ -1,5 +1,5 @@
 # par-04: Write MPN, DigiKey and LCSC fields into the schematic symbols
-Status: blocked: How should par-04's Verify handle the 7 refs that par-12 will fix (L5, L6, L7, R19, U12, U21, Y2)? (a) My recommendation: keep the check honest and change the Verify. Either 'bom.py --check' takes an explicit deferred-refs allowance read from final_parts.csv rows with 'applied_by' = par-12 or rx1-03, printed in its output, or par-04's Verify drops 'bom.py --check' and relies on the apply_fields tests. par-12 then runs the full '--check' once its changes land. This is your call because it edits the directive's Verify or the check's semantics. (b) Accept par-04 with this one known failure and let par-12 clear it. (c) Write the par-12 MPNs into these 7 symbols now. I advise against this: it mixes fields with the pending value and footprint changes, which the par-04 rules forbid.
+Status: approved
 Goal: parts
 Node: any
 Deliverable: code
@@ -71,3 +71,6 @@ Notes:
 Verify: not run
 Independent review: not recorded
 Blocked: How should par-04's Verify handle the 7 refs that par-12 will fix (L5, L6, L7, R19, U12, U21, Y2)? (a) My recommendation: keep the check honest and change the Verify. Either 'bom.py --check' takes an explicit deferred-refs allowance read from final_parts.csv rows with 'applied_by' = par-12 or rx1-03, printed in its output, or par-04's Verify drops 'bom.py --check' and relies on the apply_fields tests. par-12 then runs the full '--check' once its changes land. This is your call because it edits the directive's Verify or the check's semantics. (b) Accept par-04 with this one known failure and let par-12 clear it. (c) Write the par-12 MPNs into these 7 symbols now. I advise against this: it mixes fields with the pending value and footprint changes, which the par-04 rules forbid.
+
+### 2026-12-02
+Unblocked: was blocked: How should par-04's Verify handle the 7 refs that par-12 will fix (L5, L6, L7, R19, U12, U21, Y2)? (a) My recommendation: keep the check honest and change the Verify. Either 'bom.py --check' takes an explicit deferred-refs allowance read from final_parts.csv rows with 'applied_by' = par-12 or rx1-03, printed in its output, or par-04's Verify drops 'bom.py --check' and relies on the apply_fields tests. par-12 then runs the full '--check' once its changes land. This is your call because it edits the directive's Verify or the check's semantics. (b) Accept par-04 with this one known failure and let par-12 clear it. (c) Write the par-12 MPNs into these 7 symbols now. I advise against this: it mixes fields with the pending value and footprint changes, which the par-04 rules forbid.
