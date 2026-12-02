@@ -1,5 +1,5 @@
 # par-04: Write MPN, DigiKey and LCSC fields into the schematic symbols
-Status: awaiting review
+Status: done
 Goal: parts
 Node: any
 Deliverable: code
@@ -107,3 +107,5 @@ Notes:
 - U45 in kicad-1rx/ takes the 2-RX fields (LT6232CGN#PBF, C673022) via BORROW in apply_fields.py; decisions.csv still names LT6232IGN#PBF.
 Verify: Verify passed: run_checks kicad/ PASS (ERC 1/1, DRC 4/4); bom.py --offline --check --defer par-12 ok (deferred to par-12: L5, L6, L7, R19, U12, U21, Y2); run_checks --project kicad-1rx PASS; pytest test_apply_fields + test_bom 31 passed; full suite 469 passed, 10 skipped
 Independent review: Independent review (friday:verifier): netlists of both projects equal apart from the new fields (independent parse), 20 sheet diffs byte-equal to pre-apply once field nodes are removed, field values match final_parts.csv, step 5 keeps the check honest; one minor test gap (netlist test ran on already-applied sheets) fixed in 571fa0b. Step 5 and the Verify change were added overnight by the agent for the user's review (see notes).
+
+Accepted by user: 2026-12-02 2026-12-02: strict Verify passes; removing --defer from bom.py, tests, MANUAL, README and the Verify is a follow-on directive (par-17)
