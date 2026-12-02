@@ -392,7 +392,7 @@ entries:
   licence: Qorvo terms; not redistributed here
   commit: 'no'
   digikey: TQP5525
-  fetch_error: DigiKey API has no exact match for TQP5525 (2026-11-21)
+  fetch_error: DigiKey API has no exact match for TQP5525 (2026-12-02)
 - id: skyworks-sky65404-sparams
   kind: vendor-model
   title: Skyworks SKY65404-31 S-parameters (U11, U16; the product page shows no S-parameter link to a
@@ -404,7 +404,7 @@ entries:
   licence: Skyworks terms; not redistributed here
   commit: 'no'
   digikey: SKY65404-31
-  fetch_error: DigiKey hosts the datasheet, not this model (2026-11-21)
+  fetch_error: DigiKey hosts the datasheet, not this model (2026-12-02)
   digikey_url: https://www.digikey.com/en/products/detail/skyworks-solutions-inc/SKY65404-31/2764790
 - id: adi-adl5802-sparams
   kind: vendor-model
@@ -417,7 +417,7 @@ entries:
   licence: ADI terms; not redistributed here
   commit: 'no'
   digikey: ADL5802ACPZ-R7
-  fetch_error: DigiKey hosts the datasheet, not this model (2026-11-21)
+  fetch_error: DigiKey hosts the datasheet, not this model (2026-12-02)
   digikey_url: https://www.digikey.com/en/products/detail/analog-devices-inc/ADL5802ACPZ-R7/2606734
 - id: ti-tlv172-datasheet
   kind: datasheet
@@ -1087,7 +1087,7 @@ entries:
   licence: Bourns terms; not redistributed here
   commit: 'no'
   digikey: SRR6040A-330M
-  fetch_error: DigiKey hosts the datasheet, not this model (2026-11-21)
+  fetch_error: DigiKey hosts the datasheet, not this model (2026-12-02)
   digikey_url: https://www.digikey.com/en/products/detail/bourns-inc/SRR6040A-330M/5031023
 - id: aps1040m330a-model
   kind: vendor-model
@@ -1143,7 +1143,7 @@ entries:
   licence: Linx terms; not redistributed here
   commit: 'no'
   digikey: CONSMA003.062
-  fetch_error: DigiKey hosts the datasheet, not this model (2026-11-21)
+  fetch_error: DigiKey hosts the datasheet, not this model (2026-12-02)
   digikey_url: https://www.digikey.com/en/products/detail/te-connectivity-linx/CONSMA003-062/1577208
 - id: murata-lqw15an9n9j80d-model
   kind: vendor-model
@@ -1182,7 +1182,7 @@ entries:
   licence: FH terms; not redistributed here
   commit: 'no'
   digikey: 0402CG180J500NT
-  fetch_error: DigiKey API has no exact match for 0402CG180J500NT (2026-11-21)
+  fetch_error: DigiKey API has no exact match for 0402CG180J500NT (2026-12-02)
 - id: murata-gjm1555c1hr50wb01d-model
   kind: vendor-model
   title: 'Murata GJM1555C1HR50WB01D S-parameters, Touchstone (user-fetch from the part page''s S-Parameter
@@ -1208,7 +1208,7 @@ entries:
   licence: Samsung Electro-Mechanics terms; not redistributed here
   commit: 'no'
   digikey: CL21A106KAYNNNE
-  fetch_error: DigiKey hosts the datasheet, not this model (2026-11-21)
+  fetch_error: DigiKey hosts the datasheet, not this model (2026-12-02)
   digikey_url: https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL21A106KAYNNNE/3888549
 - id: samsung-cl21a106kaynnne-sheet
   kind: datasheet
@@ -1235,7 +1235,7 @@ entries:
   licence: Samsung Electro-Mechanics terms; not redistributed here
   commit: 'no'
   digikey: CL05B104KO5NNNC
-  fetch_error: DigiKey hosts the datasheet, not this model (2026-11-21)
+  fetch_error: DigiKey hosts the datasheet, not this model (2026-12-02)
   digikey_url: https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05B104KO5NNNC/3886659
 - id: mlcc-cl05a474kp5nnnc-model
   kind: vendor-model
@@ -1250,7 +1250,7 @@ entries:
   licence: Samsung Electro-Mechanics terms; not redistributed here
   commit: 'no'
   digikey: CL05A474KP5NNNC
-  fetch_error: DigiKey hosts the datasheet, not this model (2026-11-21)
+  fetch_error: DigiKey hosts the datasheet, not this model (2026-12-02)
   digikey_url: https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05A474KP5NNNC/3886831
 - id: mlcc-cl10a475ko8nnnc-model
   kind: vendor-model
@@ -1265,7 +1265,7 @@ entries:
   licence: Samsung Electro-Mechanics terms; not redistributed here
   commit: 'no'
   digikey: CL10A475KO8NNNC
-  fetch_error: DigiKey hosts the datasheet, not this model (2026-11-21)
+  fetch_error: DigiKey hosts the datasheet, not this model (2026-12-02)
   digikey_url: https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL10A475KO8NNNC/3887442
 - id: mlcc-cl10b225kp8nnnc-model
   kind: vendor-model
@@ -1280,7 +1280,7 @@ entries:
   licence: Samsung Electro-Mechanics terms; not redistributed here
   commit: 'no'
   digikey: CL10B225KP8NNNC
-  fetch_error: DigiKey hosts the datasheet, not this model (2026-11-21)
+  fetch_error: DigiKey hosts the datasheet, not this model (2026-12-02)
   digikey_url: https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL10B225KP8NNNC/3886792
 - id: mlcc-cl10a105kb8nnnc-model
   kind: vendor-model
@@ -1295,7 +1295,7 @@ entries:
   licence: Samsung Electro-Mechanics terms; not redistributed here
   commit: 'no'
   digikey: CL10A105KB8NNNC
-  fetch_error: DigiKey hosts the datasheet, not this model (2026-11-21)
+  fetch_error: DigiKey hosts the datasheet, not this model (2026-12-02)
   digikey_url: https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL10A105KB8NNNC/3887518
 - id: mlcc-cl10b105ka8nnnc-model
   kind: vendor-model
@@ -1310,7 +1310,7 @@ entries:
   licence: Samsung Electro-Mechanics terms; not redistributed here
   commit: 'no'
   digikey: CL10B105KA8NNNC
-  fetch_error: DigiKey hosts the datasheet, not this model (2026-11-21)
+  fetch_error: DigiKey hosts the datasheet, not this model (2026-12-02)
   digikey_url: https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL10B105KA8NNNC/3886842
 - id: mlcc-cl32a107mpvnnne-model
   kind: vendor-model
@@ -1325,7 +1325,7 @@ entries:
   licence: Samsung Electro-Mechanics terms; not redistributed here
   commit: 'no'
   digikey: CL32A107MPVNNNE
-  fetch_error: DigiKey hosts the datasheet, not this model (2026-11-21)
+  fetch_error: DigiKey hosts the datasheet, not this model (2026-12-02)
   digikey_url: https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL32A107MPVNNNE/3889022
 - id: mlcc-cl31a476mphnnne-model
   kind: vendor-model
@@ -1340,7 +1340,7 @@ entries:
   licence: Samsung Electro-Mechanics terms; not redistributed here
   commit: 'no'
   digikey: CL31A476MPHNNNE
-  fetch_error: DigiKey hosts the datasheet, not this model (2026-11-21)
+  fetch_error: DigiKey hosts the datasheet, not this model (2026-12-02)
   digikey_url: https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL31A476MPHNNNE/3888721
 - id: mlcc-cl05b103kb5nnnc-model
   kind: vendor-model
@@ -1355,7 +1355,7 @@ entries:
   licence: Samsung Electro-Mechanics terms; not redistributed here
   commit: 'no'
   digikey: CL05B103KB5NNNC
-  fetch_error: DigiKey hosts the datasheet, not this model (2026-11-21)
+  fetch_error: DigiKey hosts the datasheet, not this model (2026-12-02)
   digikey_url: https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05B103KB5NNNC/3886686
 - id: mlcc-grm1555c1h103je01d-model
   kind: vendor-model
@@ -1560,7 +1560,7 @@ entries:
   commit: 'no'
   digikey: 132134-15
   fetch_error: 'DigiKey datasheet https://www.amphenolrf.com/en-us/assets/file/4065789554/: HTTP Error 403:
-    Forbidden (2026-11-21)'
+    Forbidden (2026-12-02)'
   digikey_url: https://www.digikey.com/en/products/detail/amphenol-rf/132134-15/3088347
 - id: batwireless-bwsma-ke-p001-datasheet
   kind: datasheet
@@ -1718,4 +1718,26 @@ entries:
   file: datasheets/files/nexperia/bat54c.pdf
   sha256: 38d4cf5982dcaaa3dadba4eac506917de6798ef565062ef2abbecbb6023071ce
   licence: Nexperia copyright; not redistributed here
+  commit: 'no'
+- id: adi-ad9238-datasheet
+  kind: datasheet
+  title: ADI AD9238 dual 12-bit 20/40/65 MSPS 3 V A/D converter, Rev. D (2-RX U8 alternative to the LTC2292,
+    JLC-stocked AD9238BSTZ-65; web.archive.org capture 2024-07-15 of the analog.com URL, which did not
+    answer unattended 2026-12-02)
+  url: https://web.archive.org/web/20240715183818id_/https://www.analog.com/media/en/technical-documentation/data-sheets/AD9238.pdf
+  access: direct
+  file: datasheets/files/adi/ad9238.pdf
+  sha256: 8741329eaefd414346e89369aae1143afd35e2acc6eaafc940b4610e55b5be4e
+  licence: ADI copyright; not redistributed here
+  commit: 'no'
+- id: adi-ad9238-ibis
+  kind: vendor-model
+  title: ADI AD9238 IBIS model (par-15 output-driver edge-rate check of the routed data nets; the analog.com
+    link /media/en/simulation-models/ibis-models/ad9238.ibs answers a licence-agreement page, so the user
+    accepts it and saves the file, 2026-12-02; stand-in is the edge-rate assumption stated in the report)
+  url: https://www.analog.com/en/products/ad9238.html
+  access: form
+  file: datasheets/files/adi/ad9238.ibs
+  sha256: ''
+  licence: ADI copyright; not redistributed here
   commit: 'no'
