@@ -657,12 +657,45 @@ def test_deck_numbers_come_from_the_facts_not_the_text(deck_template):
         assert typed not in text, typed
 
 
+def test_every_case_is_shown_pin_by_pin_and_diode_by_diode(deck):
+    """Acceptance 2 of rx1-05: each pin's peak voltage and clamp current, and each diode's current, in every case."""
+    titles = [s["title"] for s in deck["slides"]]
+    for needle in ("Power-up, every case", "Removal, every case", "Every case: BAT54C currents", "Sets pin by pin"):
+        assert any(needle in t for t in titles), needle
+    build = HERE / "build"
+    if not (build / "cases_down_chosen.csv").is_file():
+        pytest.skip("build/ not built")
+    import csv as _csv
+    for name in ("cases_up_chosen.csv", "cases_down_chosen.csv"):
+        rows = list(_csv.reader((build / name).open()))
+        assert len(rows) == 33                                   # header and the 32 main cases
+        assert all(p in " ".join(rows[0]) for p in ("VIN+", "VIN-", "CLK", "PDWN"))
+    rows = list(_csv.reader((build / "cases_diodes_chosen.csv").open()))
+    assert len(rows) == 33 and all(k in " ".join(rows[0]) for k in ("D8A", "D8B", "D9A", "D9B"))
+
+
+def test_a6_case_is_in_the_fpga_needs_and_the_order_table(deck):
+    text = json.dumps(deck["slides"])
+    assert "A6" in text and "before 1V0" in text
+
+
+def test_top_side_search_keeps_the_pads_off_the_board_edge():
+    """The first search ignored the board outline (a spot 0.01 mm from the edge). chosen_space.py now keeps every
+    pad EDGE_CL mm inside it; no reported spot is nearer."""
+    import csv as _csv
+    place = list(_csv.DictReader((HERE / "place_chosen.csv").open()))
+    assert any(r["part"] == "SUP1_top" and r["found"] == "False" for r in place)   # none at 1.0 mm
+    src = (HERE / "chosen_space.py").read_text()
+    assert "EDGE_CL" in src and "edge_clear" in src
+
+
 def test_writeup_follows_the_deck_sections():
     w = (HERE / "writeup.md").read_text()
     for head in ("# 3. What the ADC and the FPGA need", "# 4. Power tree and rail order", "# 6. F1c", "# 7. F3a", "# 8. F4e",
                  "# 9. Pins and clamp currents, before and after", "# 10. Clock analysis: jitter", "# 12. Declined or replaced fixes",
                  "# 13. The waveforms lay-03 should match at bring-up"):
         assert head in w, head
-    for table in ("md_order_on", "md_order_off", "md_pins_after", "md_cases", "md_sets", "md_clk_ss", "md_jitter", "md_matter",
+    for table in ("md_order_on", "md_order_off", "md_pins_after", "md_cases_up", "md_cases_down", "md_cases_diodes",
+                  "md_sets", "md_sets_pins", "md_clk_ss", "md_jitter", "md_matter",
                   "md_declined", "md_assumptions", "md_lay03", "md_placement", "md_records"):
         assert "{{fact:" + table + "}}" in w, table

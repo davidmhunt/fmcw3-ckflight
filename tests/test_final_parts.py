@@ -247,12 +247,12 @@ def test_committed_deck_builds_on_the_template_and_passes_the_overflow_check(tmp
 
 def test_other_decks_carry_no_template_key():
     """A deck without `template:` takes the old path; the pptx output of that path is pinned in test_build_report.
-    The par-13 and par-14 (Rev A) parts decks are drawn on the template."""
+    The par-13 and par-14 (Rev A) parts decks and the rx1-05 power-up deck are drawn on the template."""
     yaml = pytest.importorskip("yaml")
     n = 0
     for d in sorted((ROOT / "analysis").glob("[0-9][0-9]_*")):
         f = d / "deck.yaml"
-        if f.is_file() and d.name not in ("13_parts_final", "14_parts_availability"):
+        if f.is_file() and d.name not in ("13_parts_final", "14_parts_availability", "15_rx1_powerup"):
             assert "template" not in (yaml.safe_load(f.read_text()) or {}), d.name
             assert br.load_template(d) is None
             n += 1

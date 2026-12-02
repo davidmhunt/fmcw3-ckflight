@@ -16,7 +16,8 @@ LTC2292 pads and the nets of the same signals: VIN+ and VIN- at R97 / R99 pad 1 
 at R15 pad 1 (net /ADC_CLK), PDWN at U8 pad 59, the 3V0 decoupling at C24, C27, C223, C224, C222,
 C249. The real pins sit within a few mm of those (the AD9237 is a 5 x 5 mm LFCSP-32 at the same centre).
 
-A part is placed on the 0.1 mm grid nearest its anchor, four orientations, pads plus 0.15 mm clear of
+A part is placed on the 0.1 mm grid nearest its anchor, four orientations, every pad at least 1.0 mm inside
+the board outline (EDGE_CL), pads plus 0.15 mm clear of
 every pad, track, via and keepout, courtyard clear of every courtyard on its side (fix_space.py and
 place_space.py); each pad is then routed with the grid router of analysis/11_board_1rx/route_space.py
 (trace 0.15 mm, clearance 0.15 mm, cost length + 2 mm per via; each pad routed on its own, the
@@ -45,6 +46,7 @@ OUT_ROUTE = os.path.join(HERE, 'route_chosen.csv')
 PNG_DIR = os.path.join(HERE, 'build')
 MAX_TRY = 8
 SPACING = 2.0
+EDGE_CL = 1.0  # mm, pad to board outline (the grid router keeps 0.5 mm from the outline; this is the part's own)
 DECOUPLING = ['C24', 'C27', 'C223', 'C224', 'C222', 'C249']
 SOT = 'Package_TO_SOT_SMD'
 
@@ -64,8 +66,51 @@ def pad_xy(b, ref, num):
     return mm(p.GetPosition().x), mm(p.GetPosition().y)
 
 
+def outline_segments(b):
+    """Segments (mm) of the board outline, the largest one, as board_geom.py reads it."""
+    poly = pcbnew.SHAPE_POLY_SET()
+    b.GetBoardPolygonOutlines(poly, True)
+    best = []
+    for i in range(poly.OutlineCount()):
+        o = poly.Outline(i)
+        pts = [(mm(o.CPoint(j).x), mm(o.CPoint(j).y)) for j in range(o.PointCount())]
+        if len(pts) > len(best):
+            best = pts
+    return list(zip(best, best[1:] + best[:1])), best
+
+
+def _seg_dist(px, py, a, b_):
+    dx, dy = b_[0] - a[0], b_[1] - a[1]
+    t = 0.0 if dx == dy == 0 else max(0.0, min(1.0, ((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy))
+
+
+def edge_clear(segs, outline, pp, edge_cl=None):
+    """True when every pad (corners and edge midpoints) is inside the outline and at least edge_cl mm from it."""
+    edge_cl = EDGE_CL if edge_cl is None else edge_cl
+    for _, _, px, py, w, h in pp:
+        for sx in (-1, 0, 1):
+            for sy in (-1, 0, 1):
+                x, y = px + sx * w / 2, py + sy * h / 2
+                if min(_seg_dist(x, y, a, c) for a, c in segs) < edge_cl or not _inside(x, y, outline):
+                    return False
+    return True
+
+
+def _inside(x, y, poly):
+    n, c = len(poly), False
+    for i in range(n):
+        (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % n]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            c = not c
+    return c
+
+
 def candidates(b, g, obs, zones, courts, limit, spacing=SPACING):
-    """Free placements of part g in order of distance from its anchor, thinned to `spacing` mm."""
+    """Free placements of part g in order of distance from its anchor, thinned to `spacing` mm.
+    Every pad stays EDGE_CL mm inside the board outline (rx1-05 review: the first search ignored it)."""
+    segs, outline = outline_segments(b)
+    edge_cl = g.get('edge_cl', EDGE_CL)
     ax, ay = pad_xy(b, *g['anchor'])
     n = int(g['radius'] * 10)
     grid = sorted(((math.hypot(ix, iy) * 0.1, ix, iy) for ix in range(-n, n + 1) for iy in range(-n, n + 1)
@@ -85,6 +130,8 @@ def candidates(b, g, obs, zones, courts, limit, spacing=SPACING):
                         max(r[2] for r in rects), max(r[3] for r in rects))
                 cy = fs.place_court(g['court'], x, y, rot, side)
                 if any(ps.hit(cy, c) for c in courts[side]):
+                    continue
+                if not edge_clear(segs, outline, pp, edge_cl):
                     continue
                 if ps.free(body, side, obs, zones) and all(ps.free(r, side, obs, zones) for r in rects):
                     got.append((d, side, round(x, 1), round(y, 1), rot, body, pp, cy))
@@ -163,6 +210,9 @@ def main():
              radius=12.0, sides='B', pads=pads6, court=court6, conn=sup_conn, block=False),
         dict(part='SUP1_top', what='TPS3808G09 SOT-23-6, top side within 30 mm of U23.6', anchor=('U23', '6'),
              radius=30.0, sides='F', pads=pads6, court=court6, conn=sup_conn, block=False),
+        dict(part='SUP1_top_edge05', what='TPS3808G09 SOT-23-6, top side within 30 mm of U23.6, pads 0.5 mm from the edge',
+             anchor=('U23', '6'), radius=30.0, sides='F', pads=pads6, court=court6, conn=sup_conn, block=False,
+             edge_cl=0.5),
     ]
     prow, rrow = [], []
     for g in parts:

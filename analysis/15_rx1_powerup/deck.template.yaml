@@ -14,8 +14,8 @@ slides:
       - "12 V removal: no pin passes clamp current into the AD9237. At most {{adc_clamp_max_na_all}} nA against the 10 uA input current (before: {{b_dn_ma_vinp}} mA on VIN, {{b_dn_ma_clk}} mA on CLK). The two BAT54C take up to {{bat_ti_D9A}} mA while the pins are over, up to {{dn_over_ms}} ms."
       - "With the TI U39 model the pins still sit {{dn_over_worst_ti}} V over AVDD + 0.3 V for that time (the diode drop); with a one-way U39 output none is over ({{dn_over_worst_ns}} V)."
       - "CLK in steady state: {{clk_nom_hi}} V nominal, {{clk_hi5_hi}} V at 3V3D +5 % and 3V0 -5 % (limit 3V0 + 0.3 V); shortest pulse {{clk_min_pw_40}} ns at 40 MSPS against 8.8 ns. The clock path does not matter for IF up to 1 MHz."
-      - "FPGA power-up: 1V0, then 1V8, then 3V3D, held by design with F1c: 1V8 follows 1V0 by {{m_on-VCCINT-VCCAUX}} ms (was {{mb_on-VCCINT-VCCAUX}} ms). Power-off order: as is, accepted by you on 2026-12-01."
-      - "Open: weak BAT54C with a strong AD9237 clamp lets {{wcs_clk_ua}} uA into CLK at removal; the PDWN low level at 125 C; the top supervisor spot sits on the board edge. Nothing under kicad/ or kicad-1rx/ was changed."
+      - "FPGA power-up: 1V0, then 1V8, then 3V3D, held by design with F1c in the main set: 1V8 follows 1V0 by {{m_on-VCCINT-VCCAUX}} ms (was {{mb_on-VCCINT-VCCAUX}} ms). Exception, A6: if the LD39200 PG pulls low only from VIN 2.0 or 2.8 V, 3V3D starts at {{a6_vcco_start}} ms, before 1V0 ({{a6_vccint_vit}} ms) and 1V8, and VCCO - VCCAUX reaches {{a6_vm_28}} V ({{a6_vm_margin}} V under 2.625 V). Power-off order: as is, accepted by you on 2026-12-01."
+      - "Open: weak BAT54C with a strong AD9237 clamp lets {{wcs_clk_ua}} uA into CLK at removal; the PDWN low level at 125 C; the A6 case; the supervisor spot (no top-side spot with pads 1 mm from the board edge). Nothing under kicad/ or kicad-1rx/ was changed."
     note: "Every number comes from a datasheet on file (manifest id and page) or from the LTspice runs of this analysis (analysis/15_rx1_powerup/sim). The choices F1c, F3a and F4e are yours (2026-12-01); no other fix is proposed."
 
   - layout: table
@@ -67,7 +67,7 @@ slides:
     sources: "analysis/15_rx1_powerup/sim/chosen.json; U39 modes: ti-lp5907-datasheet p.3, p.6; A9"
 
   - layout: table
-    title: "Power-up orders: who needs them, what holds them"
+    title: "Power-up orders: who needs, what holds"
     table: order_on_chosen.csv
     widths: [1.6, 1.1, 1.85, 1.35, 2.1, 1.35, 2.2, 0.55]
     size: 9.5
@@ -127,7 +127,7 @@ slides:
     figures: [sup_place_bottom.png, sup_place_top.png]
     bullets:
       - "Option 1, bottom side, {{SUP1_bottom_len}} mm longest route, {{SUP1_bottom_vias}} vias over the four pads, pads {{edge_SUP1_bottom}} mm from the board edge: room found, every pad routes."
-      - "Option 2, top side, {{SUP1_top_len}} mm route: the search found room and a route, but its pads sit {{edge_SUP1_top}} mm from the board edge (y 66.8 mm). The search did not check the edge, so option 2 is not usable as found."
+      - "Top side, within 30 mm: no spot with the pads 1.0 mm from the board edge ({{edge_SUP1_top}}); the first search ignored the edge and returned one 0.01 mm from it. With 0.5 mm one spot, option 2: 25.6 mm from U23 pin 6, pads {{edge_SUP1_top_edge05}} mm from the edge, {{SUP1_top_edge05_len}} mm longest route, {{SUP1_top_edge05_vias}} vias."
       - "The EN and SENSE lines are DC, so route length does not matter electrically. Placement and routing are yours."
     sources: "analysis/15_rx1_powerup/chosen_space.py, place_chosen.csv, route_chosen.csv; kicad-1rx/fmcw3_1rx.kicad_pcb (read headless)"
 
@@ -145,7 +145,8 @@ slides:
   - layout: followup
     title: "F1c: what stays open"
     fields:
-      - ["Supervisor spot", "Only option 1 (bottom side) is usable. Option 2 needs a new search with an edge clearance; you pick the spot and route it, rx1-03 applies the nets."]
+      - ["Supervisor spot", "Option 1 (bottom side) fits with room to spare. The top side has no spot with pads 1.0 mm from the edge; option 2 has pads 0.5 mm from it and a {{SUP1_top_edge05_len}} mm route. You pick the spot and route it, rx1-03 applies the nets."]
+      - ["A6 case", "If the LD39200 PG pulls low only from VIN 2.0 or 2.8 V, 3V3D starts at {{a6_vcco_start}} ms, before 1V0 ({{a6_vccint_vit}} ms) and 1V8; VCCO - VCCAUX reaches {{a6_vm_28}} V, {{a6_vm_margin}} V under 2.625 V. Bring-up measures the PG level."]
       - ["FPGA ramps", "1V8 and 3V3D ramp GND to 90 % in {{ramp_1v8}} and {{ramp_3v3d}} ms at the fast LDO corner, under the 0.2 ms minimum of DS181 Table 7 (3V3D was {{ramp_3v3d_before}} ms before F1c). The fast reading of Figure 23 is 0.10 ms; the fit gives 0.18 ms."]
       - ["Why it is open", "DS181 states 0.2 to 50 ms as a specification. The bench (lay-03) should read the 1V8 and 3V3D ramps; no fix is proposed."]
       - ["2-RX", "The 2-RX supervisor goes in through par-12; the power-up runs here are the 1-RX board."]
@@ -264,15 +265,33 @@ slides:
     sources: "analysis/15_rx1_powerup/sim/chosen.json (main and before); sim/powerup.json; adi-ad9237-datasheet p.4, p.7"
 
   - layout: table
-    title: "Every case: pins and clamp currents"
-    table: cases_chosen.csv
-    widths: [3.5, 0.75, 0.75, 0.75, 1.55, 1.55, 1.55, 1.3, 0.85]
+    title: "Power-up, every case: pins, clamps (1 of 3)"
+    table: cases_up_chosen.csv
+    widths: [3.4, 2.3, 2.3, 2.3, 2.3]
+    size: 9
+    max_h: 4.7
+    note: "Per pin: peak voltage V / over AVDD + 0.3 V in volts (negative is inside) / peak current into the AD9237 clamps in nA. Soft start of U17 and U18 in ms, LDO start-up 0.1 or 0.3 ms, IF at zero or full scale (FS), U39 as the TI model or one-way."
+    sources: "analysis/15_rx1_powerup/sim/chosen.json (main)"
+
+  - layout: table
+    title: "Removal, every case: pins, clamps (2 of 3)"
+    table: cases_down_chosen.csv
+    widths: [3.2, 2.1, 2.1, 2.1, 2.1, 1.0]
     size: 9
     max_h: 4.7
     fill:
-      8: {yes: good, no: bad}
-    note: "Over AVDD + 0.3 V in volts, AD9237 clamp current in nA in brackets, BAT54C peak mA. Soft start of U17 and U18 in ms, LDO start-up 0.1 or 0.3 ms, IF at zero or full scale (FS), U39 as the TI model or one-way."
+      5: {yes: good, no: bad}
+    note: "Per pin: peak voltage V / over AVDD + 0.3 V in volts / peak current into the AD9237 clamps in nA; the pass mark is 10 uA. The last column is yes when every pin is under it."
     sources: "analysis/15_rx1_powerup/sim/chosen.json (main)"
+
+  - layout: table
+    title: "Every case: BAT54C currents (3 of 3)"
+    table: cases_diodes_chosen.csv
+    widths: [3.3, 1.15, 1.15, 1.15, 1.15, 1.15, 1.15, 1.15, 1.15]
+    size: 9
+    max_h: 4.7
+    note: "Peak current in mA at power-up and at 12 V removal in each case. D8A is the diode on VIN+, D8B on VIN-, D9A on CLK, D9B on PDWN; each is 200 mA rated."
+    sources: "analysis/15_rx1_powerup/sim/chosen.json (main); nexperia-bat54-datasheet p.2 Table 5"
 
   - layout: table
     title: "The ends of every model, and the sweeps"
@@ -286,12 +305,30 @@ slides:
     sources: "analysis/15_rx1_powerup/sim/chosen.json (chosen_sim.py, {{n_runs}} runs, {{n_checks_ch_ok}} of {{n_checks_ch}} sanity checks)"
 
   - layout: table
+    title: "Sets pin by pin, diode by diode (1 of 2)"
+    table: sets_pins_a_chosen.csv
+    widths: [1.9, 0.8, 1.2, 1.2, 1.3, 1.2, 1.2, 1.4, 2.3]
+    size: 8.5
+    max_h: 4.8
+    note: "Worst over the runs of each set: main, TPS3808 early and late ends, weak BAT54C. Peak and over (against AVDD + 0.3 V) in volts, clamp = peak current into the AD9237 diodes in nA (pass mark 10 uA = 10000 nA), BAT54C peak mA at power-up / removal for the diode on that pin."
+    sources: "analysis/15_rx1_powerup/sim/chosen.json (sets)"
+
+  - layout: table
+    title: "Sets pin by pin, diode by diode (2 of 2)"
+    table: sets_pins_b_chosen.csv
+    widths: [1.9, 0.8, 1.2, 1.2, 1.3, 1.2, 1.2, 1.4, 2.3]
+    size: 8.5
+    max_h: 4.8
+    note: "Worst over the runs of each set: weak BAT54C with the strong AD9237 clamp, strong BAT54C, the VPGMIN sweep (A6). The weak BAT54C with a strong clamp is the only set with a clamp current above the 10 uA mark (10000 nA)."
+    sources: "analysis/15_rx1_powerup/sim/chosen.json (sets)"
+
+  - layout: table
     title: "A6: PG behaviour below VIN 1.25 V, with F1c and F4e"
     table: vpgmin.csv
     widths: [1.0, 1.7, 2.6, 1.5, 1.9, 1.6, 2.3]
     size: 11
     max_h: 3.8
-    note: "The LD39200 sheet states no PG behaviour below VIN 1.25 V (st-ld39200-datasheet p.7). If PG pulls low only from VPGMIN 2.0 or 2.8 V, 3V3D starts before 3V0 (about 1.4 to 2.3 ms): CLK is {{vpg20_clk_over}} V over at power-up but with no clamp current; VCCO - VCCAUX peaks at {{vpg_vm_max}} V, under 2.625 V. Before the fixes this case was {{vpgmin_2_up_over}} to {{vpgmin_28_up_over}} V over. Bring-up measures it."
+    note: "The LD39200 sheet states no PG behaviour below VIN 1.25 V (st-ld39200-datasheet p.7). If PG pulls low only from VPGMIN 2.0 or 2.8 V, 3V3D starts before 3V0 (about 1.4 to 2.3 ms): CLK is {{vpg20_clk_over}} V over at power-up but with no clamp current; VCCO - VCCAUX peaks at {{vpg_vm_max}} V, under 2.625 V (a thin margin at VPGMIN 2.8 V: {{a6_vm_margin}} V). In this case the FPGA order also fails: 3V3D (VCCO) starts at {{a6_vcco_start}} ms, before 1V0 passes 0.84 V ({{a6_vccint_vit}} ms) and before 1V8 starts ({{a6_vccaux_start}} ms). Before the fixes this case was {{vpgmin_2_up_over}} to {{vpgmin_28_up_over}} V over. Bring-up measures it."
     sources: "analysis/15_rx1_powerup/sim/chosen.json (vpgmin, 18 runs); amd-ds181-artix7-datasheet p.8"
 
   - layout: table
@@ -333,7 +370,8 @@ slides:
   - layout: decisions
     title: "For your review"
     bullets:
-      - "Pick the supervisor spot. Option 1 (bottom side, {{edge_SUP1_bottom}} mm from the board edge, {{SUP1_bottom_len}} mm route) is the one that fits; option 2 (top side) sits on the board edge and needs a new search with an edge clearance."
+      - "Pick the supervisor spot. Option 1 (bottom side, {{edge_SUP1_bottom}} mm from the board edge, {{SUP1_bottom_len}} mm route) is the one that fits; the top side has no spot with pads 1.0 mm from the edge (option 2 has them 0.5 mm from it, {{SUP1_top_edge05_len}} mm route)."
+      - "FPGA order in the A6 case: if the LD39200 PG pulls low only from VIN 2.0 or 2.8 V, 3V3D starts before 1V0 and 1V8 and VCCO - VCCAUX reaches {{a6_vm_28}} V ({{a6_vm_margin}} V under the limit). Accept, or measure the PG level at bring-up."
       - "PDWN low level with D9B on R992 10k: {{pdwn_low_85}} V at 85 C, {{pdwn_low_125}} V at 125 C against 0.8 V. Keep D9B, lower R992, or take 85 C as the limit."
       - "Weak BAT54C with a strong AD9237 clamp lets {{wcs_clk_ua}} uA into CLK at removal (both assumed). Accept, or measure at lay-03."
       - "1V8 and 3V3D ramp in {{ramp_1v8}} ms at the fast corner, under DS181's 0.2 ms; power-off order as is (accepted). Read parts/rx1_changes.csv rx1-098 to rx1-102: rx1-03 applies them."

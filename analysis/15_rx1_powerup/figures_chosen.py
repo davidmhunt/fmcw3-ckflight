@@ -652,6 +652,15 @@ def build(facts: dict) -> dict:
         "off-VCCO-VCCINT": ("3V3D off before 1V0 (VCCO, VCCINT)", "FPGA", FPGA_SRC, "Recommendation"),
         "off-VCCO-minus-VCCAUX": ("3V3D - 1V8 <= 2.625 V", "FPGA I/O reliability", "amd-ds181-artix7-datasheet p.8, p.9", "Reliability limit"),
     }
+    # A6 (PG pulls low only from VPGMIN 2.0 / 2.8 V): 3V3D starts before 1V0 and 1V8; typical BAT54C and clamp runs
+    a6 = [sets["vpgmin"][t] for t in sets["vpgmin"] if ("_vpg2p0_" in t or "_vpg2p8_" in t) and t.endswith("_battyp")]
+    F["a6_vcco_start"] = f"{min(s['t_start_ms']['3V3D'] for s in a6):.2f} to {max(s['t_start_ms']['3V3D'] for s in a6):.2f}"
+    F["a6_vccint_vit"] = f"{min(s['t_1v0_vit_ms'] for s in a6):.2f} to {max(s['t_1v0_vit_ms'] for s in a6):.2f}"
+    F["a6_vccint_up90"] = f"{min(s['t_up90_ms']['1V0'] for s in a6):.2f} to {max(s['t_up90_ms']['1V0'] for s in a6):.2f}"
+    F["a6_vccaux_start"] = f"{min(s['t_start_ms']['1V8'] for s in a6):.2f} to {max(s['t_start_ms']['1V8'] for s in a6):.2f}"
+    F["a6_vm_20"] = f"{max(s['vcco_minus_vccaux_max_v'] for t, s in sets['vpgmin'].items() if '_vpg2p0_' in t):.3f}"
+    F["a6_vm_28"] = f"{max(s['vcco_minus_vccaux_max_v'] for t, s in sets['vpgmin'].items() if '_vpg2p8_' in t):.3f}"
+    F["a6_vm_margin"] = f"{2.625 - float(F['a6_vm_28']):.3f}"
     vm_b = max(c["vcco_minus_vccaux"]["max_v"] for c in B["cases"].values())
     vm_a = float(F["vcco_vccaux_max"])
     on_rows, off_rows = [], []
@@ -674,6 +683,11 @@ def build(facts: dict) -> dict:
             hold = "yes" if a[2] and at[2] else "no"
         on_rows.append([plain, who, src, kind, by + (" (design)" if s["class_rx1"] == "design" and rid != "on-VCCINT-VCCBRAM" else ""),
                         bef, aft, hold])
+    on_rows.append(["A6 case: 1V0 and 1V8 before 3V3D, if the LD39200 PG pulls low only from VIN 2.0 or 2.8 V", "FPGA", FPGA_SRC,
+                    "Recommendation", "nothing: U25 follows its EN (R104 to 3V8) before U23 is released",
+                    "see the A6 table (before the fixes: 3V3D also early)",
+                    f"3V3D starts at {F['a6_vcco_start']} ms; 1V0 passes 0.84 V at {F['a6_vccint_vit']} ms and 1V8 starts at {F['a6_vccaux_start']} ms: VCCO first",
+                    "no"])
     for rid, (plain, who, src, kind) in OFFT.items():
         s = seq[rid]
         if rid.endswith("minus-VCCAUX"):
@@ -743,21 +757,28 @@ def build(facts: dict) -> dict:
     F["md_pins_after"] = md_table(phdr, prow, [0.08, 0.1, 0.22, 0.14, 0.16, 0.16, 0.14])
 
     # per case
-    chdr = ["Case (soft start U17, U18, LDO, IF, U39)", "Up: CLK", "Up: PDWN", "Up: VIN", "Off: CLK V (nA)", "Off: PDWN V (nA)",
-            "Off: VIN V (nA)", "BAT54C mA D8A / D9A", "Clamp under 10 uA"]
-    crow = []
+    pdh = [f"{PIN_NAME[p]}: peak V / over V / AD9237 clamp nA" for p in PINS]
+
+    def pin_cell(s, ph, p):
+        r = s[ph][p]
+        return f"{r['peak_v']:.3f} / {sv(r['over_v'])} / {small(r['i_adc_ma'] * 1e6, 0.01)}"
+    chdr_up = ["Case (soft start U17, U18, LDO, IF, U39)"] + pdh
+    chdr_dn = ["Case (soft start U17, U18, LDO, IF, U39)"] + pdh + ["Under 10 uA"]
+    dh_ = [f"{k} mA" for k in ("D8A (VIN+)", "D8B (VIN-)", "D9A (CLK)", "D9B (PDWN)")]
+    chdr_d = ["Case (soft start U17, U18, LDO, IF, U39)"] + [f"Power-up {h}" for h in dh_] + [f"Removal {h}" for h in dh_]
+    crow_up, crow_dn, crow_d = [], [], []
     for t in tags:
         s = main[t]
-        up, dn = s["up"], s["down"]
-        vin_u = max(up["vinp"]["over_v"], up["vinn"]["over_v"])
-        vin_d = max(dn["vinp"]["over_v"], dn["vinn"]["over_v"])
-        vin_c = max(dn["vinp"]["i_adc_ma"], dn["vinn"]["i_adc_ma"]) * 1e6
-        crow.append([case_label(t), sv(up["clk"]["over_v"]), sv(up["pdwn"]["over_v"]), sv(vin_u),
-                     f"{sv(dn['clk']['over_v'])} ({g3(dn['clk']['i_adc_ma'] * 1e6)})", f"{sv(dn['pdwn']['over_v'])} ({g3(dn['pdwn']['i_adc_ma'] * 1e6)})",
-                     f"{sv(vin_d)} ({g3(vin_c)})", f"{dn['bat_ma']['D8A']:.1f} / {dn['bat_ma']['D9A']:.1f}",
-                     "yes" if s["adc_clamp_ok"] else "NO"])
-    write_csv("cases_chosen.csv", chdr, crow)
-    F["md_cases"] = md_table(chdr, crow, [0.28, 0.07, 0.07, 0.07, 0.12, 0.12, 0.12, 0.09, 0.06])
+        crow_up.append([case_label(t)] + [pin_cell(s, "up", p) for p in PINS])
+        crow_dn.append([case_label(t)] + [pin_cell(s, "down", p) for p in PINS] + ["yes" if s["adc_clamp_ok"] else "NO"])
+        crow_d.append([case_label(t)] + [small(s["up"]["bat_ma"][k], 0.001) for k in ("D8A", "D8B", "D9A", "D9B")]
+                      + [f"{s['down']['bat_ma'][k]:.2f}" for k in ("D8A", "D8B", "D9A", "D9B")])
+    write_csv("cases_up_chosen.csv", chdr_up, crow_up)
+    write_csv("cases_down_chosen.csv", chdr_dn, crow_dn)
+    write_csv("cases_diodes_chosen.csv", chdr_d, crow_d)
+    F["md_cases_up"] = md_table(chdr_up, crow_up, [0.28, 0.18, 0.18, 0.18, 0.18])
+    F["md_cases_down"] = md_table(chdr_dn, crow_dn, [0.24, 0.16, 0.16, 0.16, 0.16, 0.07])
+    F["md_cases_diodes"] = md_table(chdr_d, crow_d, [0.28] + [0.09] * 8)
 
     # per set
     DESC = {"main": "8 power corners x IF 0 / full scale x U39 TI / one-way; typical TPS3808, BAT54C and AD9237 clamp",
@@ -784,6 +805,23 @@ def build(facts: dict) -> dict:
         set_facts[name] = dict(dn=worst_dn, up=worst_up, clamp_ua=max(mx_clamp, mx_clamp_up), bat=mx_bat, n_bad=n_bad, n=len(dd))
     write_csv("sets_chosen.csv", shdr, srow)
     F["md_sets"] = md_table(shdr, srow, [0.12, 0.3, 0.05, 0.13, 0.1, 0.12, 0.08, 0.1])
+    # every pin and every diode of every set (worst over the runs of the set)
+    sph = ["Set", "Pin", "Power-up: peak V", "Power-up: over V", "Power-up: clamp nA", "Removal: peak V", "Removal: over V",
+           "Removal: clamp nA", "BAT54C mA, power-up / removal"]
+    sprow = []
+    for name, dd in sets.items():
+        for p in PINS:
+            def mx(ph, key, p=p, dd=dd):
+                return max(dd[t][ph][p][key] for t in dd)
+            dk = PIN_DIODE[p]
+            sprow.append([name, PIN_NAME[p], f"{mx('up', 'peak_v'):.3f}", sv(mx("up", "over_v")),
+                          small(mx("up", "i_adc_ma") * 1e6, 0.01), f"{mx('down', 'peak_v'):.3f}", sv(mx("down", "over_v")),
+                          g3(mx("down", "i_adc_ma") * 1e6),
+                          f"{small(max(dd[t]['up']['bat_ma'][dk] for t in dd), 0.001)} / {max(dd[t]['down']['bat_ma'][dk] for t in dd):.2f} ({dk})"])
+    write_csv("sets_pins_chosen.csv", sph, sprow)
+    write_csv("sets_pins_a_chosen.csv", sph, sprow[:16])
+    write_csv("sets_pins_b_chosen.csv", sph, sprow[16:])
+    F["md_sets_pins"] = md_table(sph, sprow, [0.14, 0.07, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.19])
     for name, v in set_facts.items():
         F[f"set_{name}_dn"] = f"{sv(v['dn'][0])} V ({PIN_NAME[v['dn'][1]]})"
         F[f"set_{name}_clamp_ua"] = g3(v["clamp_ua"])
@@ -1012,20 +1050,28 @@ def build(facts: dict) -> dict:
     g = board_geometry()
     place_figure(g, place, route, "SUP1_bottom", "U23", "6", "SUP1 (TPS3808G09, SOT-23-6), bottom side, 7.7 mm from U23 pin 6 (EN)",
                  BUILD / "sup_place_bottom.png", half=9.0, hot=("U23",))
-    place_figure(g, place, route, "SUP1_top", "U23", "6", "SUP1 (TPS3808G09, SOT-23-6), top side, 10.3 mm from U23 pin 6 (EN)",
-                 BUILD / "sup_place_top.png", half=9.0, hot=("U23",))
+    top05 = [r for r in place if r["part"] == "SUP1_top_edge05"]
+    if top05 and all(r["found"] == "True" for r in top05):
+        place_figure(g, place, route, "SUP1_top_edge05", "U23", "6",
+                     f"SUP1 (TPS3808G09, SOT-23-6), top side, {top05[0]['dist_from_anchor_mm']} mm from U23 pin 6 (EN), pads 0.5 mm from the edge",
+                     BUILD / "sup_place_top.png", half=12.0, hot=("U23",))
     place_figure(g, place, route, "R_CLK", "R15", "1", "R997 (680 ohm 0402) at R15 pad 1, the CLK node; R15 becomes 68 ohm",
                  BUILD / "f3a_place.png", half=6.0, hot=("R15",))
     f4e_figure(g, place, BUILD / "f4e_place.png")
     ph = ["Part", "Spot", "From anchor", "Pad routes (role: mm, vias, layers)", "Pad to board edge mm"]
     prow2 = []
     spots = {"SUP1_bottom": ("U50 TPS3808G09 SOT-23-6 (F1c), option 1", "U23 pin 6"),
-             "SUP1_top": ("U50 TPS3808G09 SOT-23-6 (F1c), option 2", "U23 pin 6"),
+             "SUP1_top": ("U50 TPS3808G09 SOT-23-6 (F1c), top side, pads 1.0 mm from the edge", "U23 pin 6"),
+             "SUP1_top_edge05": ("U50 TPS3808G09 SOT-23-6 (F1c), option 2: top side, pads 0.5 mm from the edge", "U23 pin 6"),
              "R_CLK": ("R997 680 ohm 0402 (F3a)", "R15 pad 1"), "D_CLK": ("D9 BAT54C CLK, PDWN (F4e)", "U8 pin 8 (LTC2292 today)"),
              "D_VIN": ("D8 BAT54C VIN+, VIN- (F4e)", "R97 pad 1")}
     for part, (lab, anchor) in spots.items():
         pr = [r for r in place if r["part"] == part]
         rt = [r for r in route if r["part"] == part]
+        if not all(r["found"] == "True" for r in pr):
+            prow2.append([lab, "no room: no spot within 30 mm of the anchor", "-", "-", "-"])
+            F[f"edge_{part}"] = "none"
+            continue
         side = "top" if pr[0]["side"] == "F" else "bottom"
         routes = "; ".join(f"{r['role']}: {r['length_mm']} mm, {r['vias']} via, {r['layers'].replace('_SIG', '').replace('_PWR', '').replace(';', '+')}" for r in rt)
         extra = f"; cathode {pr[2]['cathode_to_decoupling_mm']} mm from {pr[2]['decoupling_cap']}" if part.startswith("D_") else ""
@@ -1038,8 +1084,10 @@ def build(facts: dict) -> dict:
     F["md_placement"] = md_table(ph, prow2, [0.18, 0.22, 0.13, 0.37, 0.1])
     F["n_spots_found"] = sum(1 for p in spots if all(r["found"] == "True" for r in place if r["part"] == p))
     F["n_spots"] = len(spots)
-    for part in ("SUP1_bottom", "SUP1_top"):
+    for part in ("SUP1_bottom", "SUP1_top_edge05"):
         rt = [r for r in route if r["part"] == part]
+        if not rt:
+            continue
         F[f"{part}_len"] = f"{max(float(r['length_mm']) for r in rt):.1f}"
         F[f"{part}_vias"] = str(sum(int(r["vias"]) for r in rt))
     oh = ["Part", "LCSC", "Threshold", "Package", "JLC stock", "Why"]
@@ -1188,7 +1236,9 @@ def build(facts: dict) -> dict:
          "F1c: U50 holds U23 EN low until 1V0 > 0.84 V", f"1V8 90 % point {F['m_on-VCCINT-VCCAUX']} ms after 1V0 (was {F['mb_on-VCCINT-VCCAUX']} ms)"],
         ["VCCINT (1V0) before VCCO (3V3D)", "amd-ds181-artix7-datasheet p.8", "Recommendation", "F1c, then the U23 PG enables U25", f"{F['m_on-VCCINT-VCCO']} ms (was {F['mb_on-VCCINT-VCCO']} ms)"],
         ["VCCAUX (1V8) before VCCO (3V3D)", "amd-ds181-artix7-datasheet p.8", "Recommendation", "U23 PG to U25 EN", f"{F['m_on-VCCAUX-VCCO']} ms"],
-        ["VCCO - VCCAUX at most 2.625 V for at most 300 ms per cycle (125 C)", "amd-ds181-artix7-datasheet p.8, p.9", "Reliability limit", "U25 starts only with 1V8 above 1.656 V", f"max {F['vcco_vccaux_max']} V, {F['vcco_vccaux_over_ms']} ms over"],
+        ["VCCINT (1V0) and VCCAUX (1V8) before VCCO (3V3D) if the LD39200 PG pulls low only from VIN 2.0 or 2.8 V (A6)", "amd-ds181-artix7-datasheet p.8; the PG level below VIN 1.25 V is not on the sheet (st-ld39200-datasheet p.7)", "Recommendation",
+         "Not held: U25 follows its EN (R104 to 3V8) before 3V0 and U23 start", f"A6 case only: 3V3D starts at {F['a6_vcco_start']} ms, before 1V0 passes 0.84 V ({F['a6_vccint_vit']} ms) and before 1V8 starts ({F['a6_vccaux_start']} ms); with PG as assumed in the main set the order holds"],
+        ["VCCO - VCCAUX at most 2.625 V for at most 300 ms per cycle (125 C)", "amd-ds181-artix7-datasheet p.8, p.9", "Reliability limit", "U25 starts only with 1V8 above 1.656 V", f"max {F['vcco_vccaux_max']} V, {F['vcco_vccaux_over_ms']} ms over in the main set; A6 case up to {F['a6_vm_28']} V, only {F['a6_vm_margin']} V under the limit and 0 ms over (thin margin)"],
         ["Each rail ramps GND to 90 % in 0.2 to 50 ms", "amd-ds181-artix7-datasheet p.9 Table 7", "Specification", "LD39200 start-up (1V8, 3V3D) is its own", f"1V0 {F['ramp_1v0']} ms; 1V8 {F['ramp_1v8']} ms and 3V3D {F['ramp_3v3d']} ms: fast corner under 0.2 ms (open item)"],
         ["Power-off in the reverse order (VCCO, VCCAUX, VCCINT)", "amd-ds181-artix7-datasheet p.8: for minimum current and 3-stated I/O", "Recommendation, not a damage limit", "nothing can force it", f"3V3D before 1V8 holds; 1V8 and 3V3D after 1V0 do not ({F['m_off-VCCAUX-VCCINT']} and {F['m_off-VCCO-VCCINT']} ms): accepted by the user, 2026-12-01"],
     ]

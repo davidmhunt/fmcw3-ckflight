@@ -36,10 +36,11 @@ The chosen fixes:
   3V0 + 0.3 V ({{fact:clk_max_over_all}} V at most). The shortest pulse is {{fact:clk_min_pw_40}} ns at 40 MSPS against 8.8 ns.
 - **The clock path does not matter for IF up to 1 MHz** at any clock-net noise up to 10 mV rms. It starts to matter above about {{fact:f01_10mv}} MHz with 10 mV rms on the clock
   net, {{fact:f01_5mv}} MHz with 5 mV and {{fact:f01_1mv}} MHz with 1 mV (0.1 dB lost); the oscillator and buffer alone matter only above {{fact:f01_src}} MHz.
-- **FPGA power-up order is held by design** with F1c: 1V8 follows 1V0 by {{fact:m_on-VCCINT-VCCAUX}} ms and 3V3D by {{fact:m_on-VCCINT-VCCO}} ms over every corner and both TPS3808 ends (before: {{fact:mb_on-VCCINT-VCCAUX}} and
-  {{fact:mb_on-VCCINT-VCCO}} ms, timing only). VCCO - VCCAUX peaks at {{fact:vcco_vccaux_max}} V against 2.625 V. Power-off: {{fact:n_off_hold}} of {{fact:n_off}} rows hold; the DS181 recommendation fails for
+- **FPGA power-up order is held by design** with F1c for the main set (the LD39200 power-good as assumed): 1V8 follows 1V0 by {{fact:m_on-VCCINT-VCCAUX}} ms and 3V3D by {{fact:m_on-VCCINT-VCCO}} ms over every corner and both TPS3808 ends (before: {{fact:mb_on-VCCINT-VCCAUX}} and
+  {{fact:mb_on-VCCINT-VCCO}} ms, timing only). VCCO - VCCAUX peaks at {{fact:vcco_vccaux_max}} V against 2.625 V. **Exception, the A6 case**: if the LD39200 power-good pulls low only from VIN 2.0 or 2.8 V (the sheet states nothing below 1.25 V), 3V3D (VCCO) starts at
+  {{fact:a6_vcco_start}} ms, before 1V0 passes 0.84 V ({{fact:a6_vccint_vit}} ms) and before 1V8 starts ({{fact:a6_vccaux_start}} ms), so the DS181 order fails for VCCO, and VCCO - VCCAUX reaches {{fact:a6_vm_28}} V, only {{fact:a6_vm_margin}} V under the 2.625 V limit (0 ms over). Power-off: {{fact:n_off_hold}} of {{fact:n_off}} rows hold; the DS181 recommendation fails for
   1V8 and 3V3D against 1V0 and is accepted by you.
-- **Open**: the weak-diode and strong-clamp combination above; the PDWN low level at a 125 C diode ({{fact:pdwn_low_125}} V against 0.8 V; {{fact:pdwn_low_85}} V at 85 C); the top supervisor spot sits on the board edge;
+- **Open**: the weak-diode and strong-clamp combination above; the PDWN low level at a 125 C diode ({{fact:pdwn_low_125}} V against 0.8 V; {{fact:pdwn_low_85}} V at 85 C); the A6 case above; the supervisor spot (the top side has no spot with pads 1.0 mm from the board edge);
   the fast-corner 1V8 and 3V3D ramps are under the 0.2 ms of DS181 Table 7.
 
 # 2. Facts from the datasheets
@@ -160,7 +161,7 @@ is the pull-up, the sheet allows 10 kohm to 1 Mohm), MR and CT open. The simulat
 
 ![F1c: power-up and removal, fast and slow corner](build/f1c_result.png)
 
-**Result.** With F1c the FPGA power-up order is held by design: the 1V8 90 % point follows 1V0's by {{fact:m_on-VCCINT-VCCAUX}} ms (TPS3808 ends {{fact:mt_on-VCCINT-VCCAUX}} ms) and 3V3D's by {{fact:m_on-VCCINT-VCCO}} ms ({{fact:mt_on-VCCINT-VCCO}} ms); 3V0 stays ahead of 1V8 and 3V3D
+**Result.** With F1c the FPGA power-up order is held by design in the main set (the LD39200 power-good as assumed; the A6 case, section 9, is the exception): the 1V8 90 % point follows 1V0's by {{fact:m_on-VCCINT-VCCAUX}} ms (TPS3808 ends {{fact:mt_on-VCCINT-VCCAUX}} ms) and 3V3D's by {{fact:m_on-VCCINT-VCCO}} ms ({{fact:mt_on-VCCINT-VCCO}} ms); 3V0 stays ahead of 1V8 and 3V3D
 by {{fact:m_on-3V0-1V8}} and {{fact:m_on-3V0-3V3D}} ms. VCCO - VCCAUX peaks at {{fact:vcco_vccaux_max}} V. No pin result depends on the TPS3808 end: the pins are within 1 mV across `main`, `tps_early` and `tps_late`.
 
 **Placement options** (`chosen_space.py`; the part's courtyard clear of every courtyard on its side, pads clear of every pad, track, via and non-GND pour; each pad routed with the grid
@@ -170,9 +171,9 @@ router of `analysis/11_board_1rx/route_space.py`; placement and routing stay you
 
 ![Option 2, top side](build/sup_place_top.png)
 
-Option 1 (bottom side, 7.7 mm from U23 pin 6): room found and every pad routes, longest route {{fact:SUP1_bottom_len}} mm, {{fact:SUP1_bottom_vias}} vias in total, pads {{fact:edge_SUP1_bottom}} mm from the board edge. Option 2 (top side, 10.3 mm): room and a route
-({{fact:SUP1_top_len}} mm) were found, but its pads sit **{{fact:edge_SUP1_top}} mm from the board edge** (y 66.8 mm; the outline is read headless): the search did not check the edge, so option 2 is not usable as found and would need a new search with
-an edge clearance. The EN and SENSE lines are DC, so route length does not matter electrically.
+The search keeps every pad inside the board outline (read headless) by a set clearance. Option 1 (bottom side, 7.7 mm from U23 pin 6): room found and every pad routes, longest route {{fact:SUP1_bottom_len}} mm, {{fact:SUP1_bottom_vias}} vias in total, pads {{fact:edge_SUP1_bottom}} mm from the board edge.
+Top side, up to 30 mm from U23 pin 6: **no spot with the pads 1.0 mm from the board edge** ({{fact:edge_SUP1_top}}). The first search did not check the outline and returned a spot 0.01 mm from the edge; that spot is dropped. With the clearance
+relaxed to 0.5 mm the top side has one spot (option 2): 25.6 mm from U23 pin 6, pads {{fact:edge_SUP1_top_edge05}} mm from the edge, every pad routes, longest route {{fact:SUP1_top_edge05_len}} mm, {{fact:SUP1_top_edge05_vias}} vias in total. The EN and SENSE lines are DC, so route length does not matter electrically.
 
 Supervisor options in JLC stock (database read 2026-12-01, as recorded in the Rev A mockup):
 
@@ -240,19 +241,31 @@ Over = pin voltage minus (its AVDD at that instant + 0.3 V), worst over the case
 
 {{fact:md_pins_after}}
 
-Every case of the main set:
+Every case of the main set, each pin's peak voltage, its voltage over AVDD + 0.3 V and the current into its AD9237 clamps. Power-up:
 
-{{fact:md_cases}}
+{{fact:md_cases_up}}
 
-The sets, at the weak and strong ends of each model and the sweeps:
+12 V removal:
+
+{{fact:md_cases_down}}
+
+The current into each BAT54C diode in every case (the anode of D8A is VIN+, D8B VIN-, D9A CLK, D9B PDWN):
+
+{{fact:md_cases_diodes}}
+
+The sets, at the weak and strong ends of each model and the sweeps (worst over the runs of the set):
 
 {{fact:md_sets}}
+
+The same sets, pin by pin and diode by diode (worst over the runs of each set):
+
+{{fact:md_sets_pins}}
 
 A6: the PG behaviour of the LD39200 below VIN 1.25 V is not on its sheet. If PG pulls low only from VPGMIN 2.0 or 2.8 V, U25 follows its EN (R104 10k to 3V8) and 3V3D starts before 3V0. With F1c and F4e:
 
 {{fact:md_vpgmin}}
 
-At VPGMIN 2.0 V CLK is {{fact:vpg20_clk_over}} V over at power-up with the typical BAT54C but no clamp current; VCCO - VCCAUX during that pulse peaks at {{fact:vpg_vm_max}} V, under 2.625 V. Before the fixes the same case was {{fact:vpgmin_2_up_over}} to {{fact:vpgmin_28_up_over}} V over. With F1c the 3V3D pulse is no
+At VPGMIN 2.0 V CLK is {{fact:vpg20_clk_over}} V over at power-up with the typical BAT54C but no clamp current; VCCO - VCCAUX during that pulse peaks at {{fact:vpg_vm_max}} V, under 2.625 V (at VPGMIN 2.8 V it reaches {{fact:a6_vm_28}} V, {{fact:a6_vm_margin}} V under the limit: a thin margin). In this case the FPGA order also fails: 3V3D (VCCO) starts at {{fact:a6_vcco_start}} ms, before 1V0 passes 0.84 V ({{fact:a6_vccint_vit}} ms; 90 % at {{fact:a6_vccint_up90}} ms) and before 1V8 starts ({{fact:a6_vccaux_start}} ms). DS181 p.8 gives the order as a recommendation for minimum current and 3-stated I/O, not as a damage limit, and VCCO - VCCAUX stays under its limit, but it is not held by the circuit. Before the fixes the same case was {{fact:vpgmin_2_up_over}} to {{fact:vpgmin_28_up_over}} V over. With F1c the 3V3D pulse is no
 longer followed by 3V3D staying up: once 3V8 passes VPGMIN the U23 PG pulls low (U50 holds U23 off) and U25 stops until U50 releases U23. The bench should measure the PG level at low VIN.
 
 # 10. Clock analysis: jitter
@@ -298,10 +311,11 @@ Probe 12 V removal with a trigger on 12 V and 3V0, CLK, VIN+, PDWN, 1V8, 3V3D an
 
 # 14. Result and what you decide
 
-1. **Supervisor spot.** Option 1 (bottom side) is the one that fits; option 2 (top side) sits on the board edge and needs a new search with an edge clearance. You pick the spot and route it.
-2. **PDWN low level with D9B** on R992 10k: {{fact:pdwn_low_85}} V at 85 C, {{fact:pdwn_low_125}} V at 125 C against 0.8 V: keep D9B, lower R992, or take 85 C as the limit.
-3. **Weak BAT54C with a strong AD9237 clamp** lets {{fact:wcs_clk_ua}} uA into CLK at removal; both ends are assumptions (A1, A9). Accept, or measure at lay-03.
-4. **1V8 and 3V3D ramps** under DS181's 0.2 ms at the fast corner, and the power-off order as is (accepted): read the ramps at bring-up.
+1. **Supervisor spot.** Option 1 (bottom side, {{fact:SUP1_bottom_len}} mm route, {{fact:edge_SUP1_bottom}} mm from the edge) fits with room to spare. The top side has no spot with pads 1.0 mm from the edge; option 2 is the one spot with pads 0.5 mm from the edge, 25.6 mm from U23 and a {{fact:SUP1_top_edge05_len}} mm route. You pick the spot and route it.
+2. **FPGA power-up order in the A6 case.** If the LD39200 PG pulls low only from VIN 2.0 or 2.8 V, 3V3D starts before 1V0 and 1V8 and VCCO - VCCAUX reaches {{fact:a6_vm_28}} V ({{fact:a6_vm_margin}} V under the limit). Accept, or measure the PG level at bring-up (lay-03).
+3. **PDWN low level with D9B** on R992 10k: {{fact:pdwn_low_85}} V at 85 C, {{fact:pdwn_low_125}} V at 125 C against 0.8 V: keep D9B, lower R992, or take 85 C as the limit.
+4. **Weak BAT54C with a strong AD9237 clamp** lets {{fact:wcs_clk_ua}} uA into CLK at removal; both ends are assumptions (A1, A9). Accept, or measure at lay-03.
+5. **1V8 and 3V3D ramps** under DS181's 0.2 ms at the fast corner, and the power-off order as is (accepted): read the ramps at bring-up.
 
 Records: `parts/rx1_changes.csv` rows rx1-098 to rx1-102 (what rx1-03 applies), `parts/final_parts.csv` and `docs/board-changes.md`. No fix beyond F1c, F3a and F4e is proposed.
 
