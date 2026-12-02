@@ -1,5 +1,5 @@
 # par-12: Apply the par-03 part changes to the 2-RX schematic (L5-L7, Y2 and R19 first)
-Status: approved
+Status: awaiting review
 Goal: parts
 Node: any
 Deliverable: code
@@ -205,3 +205,27 @@ Blocked: step 9: Please open 'kicad/fmcw3.kicad_pcb' in KiCad 10 and do the foll
 
 ### 2026-12-02
 Unblocked: was blocked: step 9: Please open 'kicad/fmcw3.kicad_pcb' in KiCad 10 and do the following. (1) Run Tools > Update PCB from Schematic. This brings in L5-L7 with the APS0650 footprint, Y2 and R19 (now a capacitor), U21 (TPS7A4901) with its R1, R2 and CFF, U12 (MC1630) and the two TPS3808 supervisors with the new 10k. (2) Check the step 5 fit that is in the par-12 Log. Look at L5-L7 against the board edge and neighbouring courtyards, U21 and its input and output capacitors, U12 against R11 and C300, and the F1c and F1d placement near U23 and U25. (3) Reconnect the L5-L7 pads and refill the zones. (4) Place and route the new parts yourself, then save. After that, tell me if the par-12 Accept (the user review) passes. My recommendation is to do this now, since step 8 left the schematic at a clean baseline. If the U21 or MC1630 fit needs a major move (an IC, connector or RF part), tell me. That case goes back as a blocked choice with the par-03 fallback.
+
+### 2026-12-02
+Commits:
+- 5a3acaa plan: U21 to the TPS7A4901DGNR on both boards (par-12, rx1-03); TPS7A49 datasheet
+- 6ad3e02 plan: U12 to the Mini-Circuits YAT-3A+ on both boards (par-12, rx1-03, rf-02, lay-02)
+- a97de04 plan: CON2 to the CUI PJ-102AH (5 A, 2.0 mm pin); par-12 checks its footprint fit
+- 9b1f84d plan: CON2 PJ-102AH fits the existing BarrelJack footprint (fields only); CUI datasheet
+- 7f1b25b par-12 step 2: parts/par03_changes.csv (15 rows: L5-L7, Y2, R19 to C308, U21 with R306/R307/C309 and C95, U12, F1c U50 with R308 and U23 EN, F1d U51); board-changes row for Y2 and R19
+- 90484fc par-12 step 4: footprint APS0650 (pads 3.5 x 2.4 at y +-3.0 from Coilank F 8.4, G 3.5, H 3.6; body 6.6 x 7.7; courtyard 0.25) in kicad/ and kicad-1rx/
+- ab42a86 par-12 step 6: apply par03_changes.csv to the kicad/ schematic (L5-L7, Y2, R19 to C308, U21 with R306/R307/C309, U12 YAT-3A+, F1c U50 with R308, F1d U51), MC1630 footprint, symbols in fmcw3.lib, MPN/Manufacturer/LCSC fields; 2rx rows in final_parts.csv; tests follow
+- 56171d5 par-12 step 7: tests/test_par03_changes.py checks the headless netlist against the par-04 state (every difference is a row of par03_changes.csv, R19 to C308, U21 pins and divider, U12 pins, APS0650 and MC1630 pads, U50/U51 supervisors)
+- 2fbb248 par-12 step 8: ERC on kicad/ passes (errors 1, baseline 1); board-changes rows for L5-L7, Y2 and R19, U21, U12, U50, U51 applied with the fit check and the no-simulation note for Y2 and R19
+- ebf6bef par-12 review fix: MC1630 footprint rotated 90 degrees so RF-IN faces R11 and RF-OUT faces C300 at U12's board rotation (step 2); test checks the orientation; board-changes U12 row names the 0.75 mm move
+Notes:
+- Review fix (2026-12-02): the MC1630 footprint (kicad/ and kicad-1rx/, byte-identical) is rotated 90 degrees so the rows run along X: RF-IN pin 2 at local (+0.95, 0), RF-OUT pin 5 at (-0.95, 0), as the PAT1220 pads. At U12's board rotation 180 (origin 176.11, 74.2) pin 2 faces R11 (x 173.17) and pin 5 faces C300 (x 177.45). Origin stays at the body centre. Commit: see git log, subject "par-12 review fix: MC1630 footprint rotated 90 degrees ...".
+- Step 9 hand-off for the user (placement and routing are yours):
+- In kicad/ run Update PCB from Schematic.
+- Move U12 0.75 mm west (otherwise RF-OUT lands on C300 pad 1), then nudge R11 about 0.04 mm west and C300 about 0.01 mm east for 0.10 mm pad gaps (about 0.34 mm in total for clear courtyards).
+- Move C98 2.02 mm east and C89 0.26 mm west for U21 (leads along Y, rotation 180 recommended).
+- Reconnect the L5-L7 track ends and refill the zones.
+- Place U50 and U51: one can go top at (98.0, 69.0), or both bottom at (115.15, 83.10) and (114.60, 85.00).
+- After Update PCB removes R19, the par-13 board_Y2 figure refs need R19 changed to C308.
+Verify: Verify passed: run_checks kicad/ PASS (ERC 1/1, DRC 4/4); run_checks --project kicad-1rx PASS; bom.py --offline --check exit 0 (no placed part without MPN, nothing deferred); test_par03_changes 10 passed; full suite 479 passed, 10 skipped
+Independent review: Independent review (friday:verifier): own netlist exports at 5ee958d and HEAD differ only by par03_changes.csv rows; no other schematic edit; kicad-1rx only the two shared footprints; R19->C308 same UUID and nets; U21 pins, divider R306 15k/R307 2k (10.07 V, JLC Basic), CFF; U12, U50, U51 pins; APS0650 and MC1630 dimensions; fields; board-changes rows. One gap (MC1630 rotated 90 degrees from step 2, RF pads would face N/S) fixed in ebf6bef and re-reviewed: rigid rotation, pin 2 faces R11 and pin 5 C300 at rotation 180, test added. Step 9 (Update PCB, placement and routing) is the user's: carried in the notes and Review.
