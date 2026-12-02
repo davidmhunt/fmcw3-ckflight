@@ -263,7 +263,8 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   consign from DigiKey, hand-solder, unresolved) and a JLCPCB BOM and CPL under
   `parts/out/jlc/`. Boards default to `board_quantity` of the target set. `--offline` uses the
   caches only; `--check` exits 1 on a placed part without an MPN. Part numbers come from the
-  schematic fields only; `parts/decisions.csv` is no longer merged in (it records why).- `./run parts/check_digikey.py [--boards N] [--spares N] [--limit K]`: the DigiKey lookup alone.
+  schematic fields only; `parts/decisions.csv` is no longer merged in (it records why).
+- `./run parts/check_digikey.py [--boards N] [--spares N] [--limit K]`: the DigiKey lookup alone.
   Needs `DIGIKEY_CLIENT_ID` and `DIGIKEY_CLIENT_SECRET` in `.env` (never commit it).
 - `./run parts/check_jlc.py [--boards N] [--spares N] [--limit K] [--refresh | --offline]`: the
   JLCPCB lookup alone. The first run downloads the parts database (about 190 MB, 830 MB

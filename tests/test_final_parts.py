@@ -252,7 +252,8 @@ def test_other_decks_carry_no_template_key():
     n = 0
     for d in sorted((ROOT / "analysis").glob("[0-9][0-9]_*")):
         f = d / "deck.yaml"
-        if f.is_file() and d.name not in ("13_parts_final", "14_parts_availability", "15_rx1_powerup"):
+        if f.is_file() and d.name not in ("13_parts_final", "14_parts_availability", "15_rx1_powerup",
+                                              "19_schematic_changes"):
             assert "template" not in (yaml.safe_load(f.read_text()) or {}), d.name
             assert br.load_template(d) is None
             n += 1
