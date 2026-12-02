@@ -11,56 +11,44 @@ Two boards come out of this work (see `docs/goals/parts.md`):
 
 | Board | Project | What it is | Order state |
 |---|---|---|---|
-| **1-RX** | `kicad-1rx/` | One receive chain, AD9237 ADC, JLC-stocked parts only, 3 boards | Schematic changes applied (rx1-03, awaiting review); the PCB is not updated yet (your Update PCB and layout). The 2026-11-27 order target **has slipped** |
-| **2-RX** | `kicad/` | Full upstream design, LTC2292 ADC and a few sourced parts, 3 boards | Schematic fielded (par-04) and changed (par-12), both awaiting review; the PCB is not updated yet (your Update PCB). Sourced parts expected late Dec / early Jan |
+| **1-RX** | `kicad-1rx/` | One receive chain, AD9237 ADC, JLC-stocked parts only, 3 boards | Schematic changes applied (rx1-03, accepted 2026-12-02); the PCB is not updated yet (your Update PCB and layout). The 2026-11-27 order target **has slipped** |
+| **2-RX** | `kicad/` | Full upstream design, a few sourced parts, 3 boards. The LTC2292 ADC is hard to source: the AD9238BSTZ-65 (JLC stock) is under study (par-15) | Schematic fielded (par-04) and changed (par-12), both accepted 2026-12-02; the PCB is not updated yet (your Update PCB). Sourced parts expected late Dec / early Jan |
 
 Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 
 | Phase | Goal | State | Directives |
 |---|---|---|---|
 | 0. Repo, tools, report pipeline | `foundation` | **done** (PR #1 merged) | 9/9 |
-| 1. Parts and availability | `parts` | **running** | 13/19 done (par-13, par-14 accepted 2026-12-01); rx1-05, par-04, par-12, rx1-03 awaiting review (2026-12-02); par-05, rx1-04 queued |
+| 1. Parts and availability | `parts` | **running** | 17/21 done (rx1-05, par-04, par-12, rx1-03 accepted 2026-12-02); par-15 blocked on report gaps (being fixed); par-16, par-05, rx1-04 queued; par-17 to draft |
 | 2. RF chain level plan<br>3. Impedance and 50 Ω | `rf-review` | proposed (plan not approved) | rf-01, rf-02 |
 | 4. Testability, bring-up<br>5. ERC/DRC and layout checks | `layout-review` | proposed (plan not approved) | lay-01, lay-02, lay-03 |
 | 6. SPICE<br>7. Spurs | `sim-spurs` | proposed (plan not approved) | sim-05, sim-01 .. sim-04 |
 
 ## Waiting on you (the user)
 
-1. **Review and accept** (`friday accept <id>`). The rest of `parts` runs in goal order behind them:
-   - **rx1-05**: 1-RX power sequencing with your fixes F1c, F1d, F3a, F4e, **awaiting review**
-     (2026-12-02). `reports/15_rx1_powerup_ppt.pdf`: pick one spot per supervisor (U50, U51:
-     bottom, far top spot at today's edge, or near top spot with the top edge up 1 mm; both cannot
-     take the same top spot). New assumption A16 (U25 EN at 0.7-0.8 V for under 1 ms at start-up)
-     is a lay-03 probe.
-   - **par-04**: MPN / Manufacturer / DigiKey / LCSC / Assembly fields in both schematics,
-     **awaiting review** (2026-12-02). Netlists equal apart from the new fields. **Note:** the agent
-     added step 5 overnight and changed par-04's Verify to `bom.py --check --defer par-12` (the 7
-     refs par-12 changes had no MPN yet; plan commit 76df4ae). Reject par-04 if you want another
-     approach. On the 1-RX, 49 refs are deferred to rx1-03 the same way.
-   - **par-12**: 2-RX schematic changes (L5-L7 APS0650, Y2, R19 to C308, U21 TPS7A4901 with
-     R306 15k / R307 2k / C309, U12 YAT-3A+ on a new MC1630 footprint, U50 and U51 supervisors with
-     R308), **awaiting review** (2026-12-02). Then **your step 9 in `kicad/`**: Update PCB from
-     Schematic; move U12 0.75 mm west (otherwise RF-OUT lands on C300 pad 1) and nudge R11/C300;
-     C98 2.02 mm east and C89 0.26 mm west for U21 (leads along Y, rot 180); reconnect the L5-L7
-     track ends and refill; place U50/U51 (bottom spots near U23/U25, or one at the far top spot).
-     New package mismatch found: SW1/SW2 B3U-1000P on the EVP-AWBA2A land pattern (keep, or new
-     footprint: your choice). Details in the par-12 Log and `runs/par-12/notes.md`.
-   - **rx1-03**: 1-RX schematic changes in `kicad-1rx/` (AD9237 on `adc`, receive chain 2 DNP on
-     its own `rx2` sheet, the par-12 parts, U26/U27, U45, the U24/U23 EN from 3V0, and the rx1-05
-     fixes U50, U51, R15 68, R997 680, D8/D9), **awaiting review** (2026-12-02). Then **your step
-     7 in `kicad-1rx/`**: in the PCB Editor rename footprint R19 to C308 first, then Update PCB
-     from Schematic with "Re-link footprints ... by reference designators" ticked (rx2 got fresh
-     UUIDs). Fit notes and the parts to place are in `runs/rx1-03/notes.md` and the Log.
-   - par-14 (availability check and report, Rev A) accepted 2026-12-01.
-   - par-13 (final parts deck and report, Rev A) accepted 2026-12-01: `reports/13_parts_final_ppt.pdf`
-     is the record of every parts decision; its follow-up slides are the open items per part.
-2. **1-RX layout** after rx1-03 applies the schematic changes: footprint changes (L5-L7, U45,
+1. **2-RX ADC choice** after par-15 (being fixed): AD9238BSTZ-65 option A1 (one muxed bus,
+   routes nearly as is, thin skew and timing margins) or A2 (two buses, wide margins, needs hand
+   layout around U8; a candidate for an interactive re-layout directive). par-16 then applies it.
+2. **Accepted 2026-12-02**: rx1-05, par-04, par-12, rx1-03 (notes in each Log). Your layout steps
+   that follow:
+   - **2-RX (`kicad/`, par-12 step 9)**: Update PCB from Schematic; move U12 by hand with
+     `kicad_ipc.py` together (otherwise RF-OUT lands on C300 pad 1) and nudge R11/C300; C98
+     2.02 mm east and C89 0.26 mm west for U21; reconnect the L5-L7 track ends and refill; place
+     U50/U51. Details in the par-12 Log and `runs/par-12/notes.md`.
+   - **1-RX (`kicad-1rx/`, rx1-03 step 7)**: rename footprint R19 to C308 first, then Update PCB
+     with "Re-link footprints ... by reference designators" ticked. U50/U51 on the bottom: U51 on
+     L6; U50 SENSE/EN on L4 clear of the L6 12 V pour (y < 80.5), with stitching vias; R996
+     pull-up from 3V0 (about 40 mm). A16 (U25 EN) is a lay-03 probe. Fit notes in
+     `runs/rx1-03/notes.md`.
+   - Wait for par-17 (U21 divider, SW1/SW2 footprint) before Update PCB if you want those in the
+     same pass.
+3. **1-RX layout** after rx1-03 applies the schematic changes: footprint changes (L5-L7, U45,
    U26/U27, U21), the EN reroutes for U24/U23, the new caps and resistors, and any rx1-05 fixes you
    pick. rx1-04 blocks until you say the layout is done and saved.
-3. **Purchases**: the 2-RX JLC sourcing order (LTC2292IUP#PBF, PL133-37TI-R, 5400BL15B0050001E x9,
+4. **Purchases**: the 2-RX JLC sourcing order (LTC2292IUP#PBF only if the ADC stays, PL133-37TI-R, 5400BL15B0050001E x9,
    ADL5802ACPZ-R7 x3; LT6232CGN x3 bought 2026-11-30, due within a week) and the DigiKey CONSMA003.062 order (15 + spares;
    the 1-RX six must arrive with the 1-RX boards). Details: `docs/par-03-choices.md`, bottom.
-4. **Approve the next goal plans** (`friday approve --goal <g>`) when you want them to start:
+5. **Approve the next goal plans** (`friday approve --goal <g>`) when you want them to start:
    `rf-review`, `sim-spurs`, `layout-review`.
 
 ## Decisions open
@@ -69,8 +57,7 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 |---|---|---|---|
 | VCO HMC431LP4E stock: JLC had 22 on 2026-12-01, both boards need 10 (5 each) | both | Buy 5 for the 2-RX into the JLC library with the 1-RX order / watch | par-14 mockup, item 4 |
 | 1-RX mixer spares (3 bought for 3 boards) | 1-RX | Add 2 to the 2-RX JLC sourcing order / accept none | par-13 item 8, par-14 |
-| SW1/SW2 Omron B3U-1000P sit on the Panasonic EVP-AWBA2A land pattern (0.4 mm span difference; par-12 scan) | both | Keep / footprint to the B3U pattern | par-12 Log, step 3 |
-| Supervisor spots U50 (F1c) and U51 (F1d), and whether the top edge moves up 1 mm | 1-RX | Bottom / far top / near top (+1 mm) per part | rx1-05 review |
+| 2-RX ADC: AD9238BSTZ-65 A1 (muxed) or A2 (two buses), or keep the LTC2292 | 2-RX | After par-15's report | par-15, par-16 |
 | Controlled-impedance stackup for the 2-RX order | 2-RX | Decide after rf-02. The 1-RX orders on upstream's JLC stackup before rf-02 runs (decided 2026-11-22, goal notes) | rf-02 |
 | Test pads / RF taps before the 2-RX order | 2-RX | Add (rework is the only later fix) or build as-is | PLAN.md Phase 4, lay-03 |
 | TX harmonic filter footprint before the TX SMA | both | Add a footprint or not | PLAN.md Phase 7, sim-04 |
@@ -82,20 +69,25 @@ hand-soldered, ADL5802 on both boards, APS0650M330A for L5-L7, TPS7A4901 for U21
 YAT-3A+ for U12, R19 = CL05B103KB5NNNC on both boards (2026-12-01). Power sequencing (2026-12-01,
 rx1-05): F1c TPS3808G09 supervisor on 1V0 and F1d TPS3808G18 supervisor on 1V8 to the U25 EN (both
 boards; 2-RX via par-12), F3a CLK divider and F4e two BAT54C clamps to 3V0 (1-RX); FPGA power-off
-order accepted as is; F1b, F2a/F2b, F2d, F5a, capacitor changes and a 3.3 V AVDD declined. Full
-list: `docs/par-03-choices.md`.
+order accepted as is; F1b, F2a/F2b, F2d, F5a, capacitor changes and a 3.3 V AVDD declined.
+2026-12-02: U50/U51 on the bottom (1-RX); U21 divider 150k/20k (C25755/C25765) and SW1/SW2 to the
+B3U-1000P footprint on both boards (par-17); par-04 accepted with `--defer` to be removed (par-17);
+2-RX AVDD stays 3.0 V with U39 RT9013-30GB(Z00) C130823 if the AD9238 is chosen. Full list:
+`docs/par-03-choices.md`.
 
 ## What comes next
 
 Queued in `parts`, in goal order (all approved, all `Accept: user`):
 
-1. par-04, par-12 and rx1-03: done overnight 2026-12-02, awaiting your review (above); then
-   **your Update PCB and layout** on both boards.
-2. **par-05**: ordering BOMs that DigiKey and JLCPCB ingest directly.
-3. **rx1-04**: 1-RX fab and JLC order package. **You place the order.**
+1. **par-15** (blocked 2026-12-02, being fixed): clean the LTC2292 stubs off the scratch boards
+   and rerun the flexible A2 routes, correct the report text, rebuild the PDFs.
+2. **par-17** (to draft for your approval): `--defer` removed everywhere, U21 150k/20k, SW1/SW2
+   B3U-1000P footprint, both boards.
+3. **par-16**: apply your ADC choice in `kicad/` (amendment pending: RT9013, thermal, PSRR).
+4. **par-05**: ordering BOMs that DigiKey and JLCPCB ingest directly.
+5. **rx1-04**: 1-RX fab and JLC order package. **You place the order.**
 
-1-RX critical path: accept rx1-05, par-04, par-12, rx1-03 → your Update PCB and layout → par-05 → rx1-04 →
-order.
+1-RX critical path: par-17 → your Update PCB and layout → par-05 → rx1-04 → order.
 
 2-RX after `parts`: your layout for the par-12 changes; the sourced parts arrive; the reviews
 (`rf-review`, `sim-spurs`, `layout-review`) should settle before you order (PLAN.md: Phases 4

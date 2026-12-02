@@ -21,7 +21,7 @@ The plan changed on 2026-11-22 from one board to **two boards**, each its own Ki
 | Board | Project | Purpose | Parts rule | Qty | Order gate |
 |---|---|---|---|---|---|
 | **1-RX** | `kicad-1rx/` | Get hardware early: one receive chain, AD9237BCPZ-40 ADC, RX chain 2 not fitted | JLC stock only, no consignment or sourcing service | 3 | Parts goal done (rx1-04). Ordered **before** the RF, sim and layout reviews; their findings feed its bring-up |
-| **2-RX** | `kicad/` | The full design: two receive chains, LTC2292IUP#PBF | JLC first; a short list of parts bought through JLC's sourcing service | 3 | Parts goal done **and** the RF, sim and layout reviews decided and applied, a 2-RX fab package, sourced parts in hand (late Dec / early Jan) |
+| **2-RX** | `kicad/` | The full design: two receive chains, LTC2292IUP#PBF (may become the JLC-stocked AD9238BSTZ-65, par-15/par-16) | JLC first; a short list of parts bought through JLC's sourcing service | 3 | Parts goal done **and** the RF, sim and layout reviews decided and applied, a 2-RX fab package, sourced parts in hand (late Dec / early Jan) |
 
 Both boards use KiCad 10, JLC fabrication and assembly, and SMAs hand-soldered by the user.
 
@@ -43,7 +43,7 @@ list and the upstream layout. The 2-RX waits for the full review.
 | Phase | Goal | Directives | State |
 |---|---|---|---|
 | 0. Repo, tools, report pipeline | `foundation` | fnd-01 .. fnd-09 | done |
-| 1. Parts and availability (both boards) | `parts` | par-01 .. par-14, rx1-01 .. rx1-05 | running |
+| 1. Parts and availability (both boards) | `parts` | par-01 .. par-17, rx1-01 .. rx1-05 | running |
 | 2. RF chain level plan | `rf-review` | rf-01 | proposed |
 | 3. Impedance and 50 Ω | `rf-review` | rf-02 | proposed |
 | 4. Testability and bring-up | `layout-review` | lay-03 | proposed |
@@ -85,18 +85,28 @@ for 3 boards, and a fetchable datasheet, on both boards.
 - [x] USB-C USB4105-GF-A, FB4 BLM18KG221SN1D, LEDs KT-0603R, J2 and CON2 parts.
 - [x] SMAs: CONSMA003.062 from DigiKey, hand-soldered.
 - [x] Datasheets and simulation models fetched (par-02, par-06, par-08); stock watch (par-10).
-- [x] 1-RX power-up / power-down analysed and simulated (rx1-05, awaiting review).
+- [x] 1-RX power-up / power-down analysed and simulated (rx1-05, accepted 2026-12-02).
+- [x] Decided 2026-12-02: U21 divider 150k/20k on both boards; SW1/SW2 to the B3U-1000P footprint;
+      U50/U51 on the bottom (1-RX); 2-RX AVDD stays 3.0 V with U39 RT9013-30GB(Z00).
+- [ ] 2-RX ADC: AD9238BSTZ-65 option A1 (one muxed bus) or A2 (two buses), the user's choice
+      after par-15.
 
 **Remaining**, in goal order:
 - [x] Accept par-13 (final parts report; Rev A layout, accepted 2026-12-01).
 - [x] Accept par-14 (availability report; Rev A layout, accepted 2026-12-01).
-- [ ] Accept rx1-05 (revised 2026-12-01 with the chosen fixes F1c, F1d, F3a, F4e; rerun with real
-  part models; awaiting review 2026-12-02).
-- [ ] par-04: MPN / DigiKey / LCSC fields into both schematics (awaiting review 2026-12-02).
-- [ ] par-12: apply the 2-RX part changes (L5-L7, Y2, R19, U21, U12, F1c and F1d supervisors,
-  package scan) (awaiting review 2026-12-02; then the user's Update PCB in `kicad/`).
-- [ ] rx1-03: apply the 1-RX schematic changes (awaiting review 2026-12-02); then the user's 1-RX
-  layout.
+- [x] Accept rx1-05 (F1c, F1d, F3a, F4e; supervisors U50/U51 both on the bottom; accepted
+  2026-12-02).
+- [x] par-04: MPN / DigiKey / LCSC fields into both schematics (accepted 2026-12-02).
+- [x] par-12: apply the 2-RX part changes (L5-L7, Y2, R19, U21, U12, F1c and F1d supervisors,
+  package scan) (accepted 2026-12-02; then the user's Update PCB in `kicad/`, U12 moved by hand
+  through `kicad_ipc.py`).
+- [x] rx1-03: apply the 1-RX schematic changes (accepted 2026-12-02); then the user's 1-RX layout.
+- [ ] par-15: 2-RX ADC change study, AD9238BSTZ-65 in place of the hard-to-source LTC2292
+  (power, A1/A2 routing, input check); blocked 2026-12-02 on report gaps, being fixed.
+- [ ] par-17 (to draft): remove the `--defer` exemption everywhere; U21 divider 150k/20k
+  (C25755/C25765) and SW1/SW2 B3U-1000P footprint on both boards.
+- [ ] par-16: apply the chosen ADC option in `kicad/` (AVDD 3.0 V, U39 RT9013-30GB(Z00) C130823,
+  thermal and PSRR checks; amendment pending).
 - [ ] par-05: ordering BOMs DigiKey and JLC ingest directly.
 - [ ] rx1-04: 1-RX fab package, stock check `jlc_short == 0` on order day, user places the order.
 - [ ] User: 2-RX JLC sourcing order (LTC2292, PL133-37TI-R, Johanson baluns x9, ADL5802 x3,
