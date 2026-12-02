@@ -6,9 +6,10 @@ AD9238 variant changes only the rows below; every other consumer row is the same
 
   removed  U8 LTC2292 VDD on 3V0 (78 / 95 mA) and OVDD on 3V3D (8.98 / 31.68 mA); R91 + R92 MODE divider on
            3V0 (0.20 mA). R20 and R93 (0 ohm SENSE straps) and the VCM capacitors carry no DC current.
-  added    U8 AD9238 AVDD on 3V0, DRVDD on 3V3D; the new VCM bias divider on 3V0 (step 4 sizes it; here it is
-           1 k + 1 k as the 1-RX R990/R991: 1.5 mA for one shared divider (typ), 3.0 mA for one per channel
-           (bound)). The AD9238 logic inputs leak +-10 uA (adi-ad9238-datasheet p.6) and are not added.
+  added    U8 AD9238 AVDD on 3V0, DRVDD on 3V3D; the new VCM bias divider on 3V0, read from step 4
+           (sim/adc_input.json "vcm_bias": its proposal is one 1 k / 1 k divider per channel, as the 1-RX R990/R991,
+           3.0 mA typ and bound); without that file, the step 2 stand-in (1.5 mA shared typ, 3.0 mA bound).
+           The AD9238 logic inputs leak +-10 uA (adi-ad9238-datasheet p.6) and are not added.
 
 AD9238 numbers (adi-ad9238-datasheet; PDF page = the printed "Page N of 46"):
   AVDD typ   p.13 Fig. 26, AVDD power vs sample rate, AD9238-65 curve at 40 MSPS: 575 mW, READ FROM THE GRAPH
@@ -52,6 +53,7 @@ import loads  # noqa: E402     (analysis 12 buck limits and ripple)
 
 OUT = HERE / "sim" / "power.json"
 ROUTE = HERE / "sim" / "route.json"
+ADC_INPUT = HERE / "sim" / "adc_input.json"   # step 4: the VCM bias divider (vcm_bias)
 DS = "adi-ad9238-datasheet"
 LTC = "adi-ltc2293-2292-2291-datasheet"
 LP = "ti-lp5907-datasheet"
@@ -213,6 +215,19 @@ def cload():
     return C_DEFAULT_PF, "5 pF per output, the directive's stand-in until step 3 gives the routed load"
 
 
+def vcm_bias():
+    """The VCM bias divider from step 4 (sim/adc_input.json "vcm_bias"), else the step 2 stand-in.
+
+    Returns (count, total kohm per divider, source text)."""
+    if ADC_INPUT.is_file():
+        b = json.loads(ADC_INPUT.read_text()).get("vcm_bias")
+        if b:
+            return (int(b["count"]), (b["r_top_ohm"] + b["r_bot_ohm"]) / 1000.0,
+                    f"step 4 proposal (sim/adc_input.json vcm_bias): {b['scheme']}, {b['count']} x "
+                    f"{b['r_top_ohm'] / 1000:g} k / {b['r_bot_ohm'] / 1000:g} k from 3V0")
+    return None, VCM_R_K, "step 2 stand-in: 1 k + 1 k, one shared (typ) or one per channel (bound)"
+
+
 def drvdd_bound(c_pf):
     return round(V_DRVDD * c_pf * 1e-12 * F_S * 1e6 * N_OUT * 1e3, 2)
 
@@ -236,12 +251,28 @@ def ad9238_rows(c_pf, c_src):
              why=f"typ 14 mA x 40/65 x 3.3/2.5; bound 3.3 V x {c_pf:g} pF x 40 MHz x {N_OUT} ({c_src}). "
                  f"A1: 13 outputs at 80 MHz, the same product",
              note=f"at {C_SENS_PF:g} pF the bound is {drvdd_bound(C_SENS_PF)} mA"),
-        dict(rail="3V8", ref="RVCM", path=["3V8", "U39"], role="divider", how="computed",
-             typ=round(V_AVDD / VCM_R_K, 3), max=round(2 * V_AVDD / VCM_R_K, 3),
-             part="new VCM bias divider 1 k + 1 k from 3V0 (step 4 sizes it)",
-             src=[], why="3.0 V / 2 k = 1.5 mA for one shared divider (typ); two dividers, one per channel, "
-                         "3.0 mA (bound); refdes and values are step 4's", note="proposal"),
+        vcm_row(),
     ]
+
+
+def vcm_row():
+    n, rk, why = vcm_bias()
+    if n is None:
+        return dict(rail="3V8", ref="RVCM", path=["3V8", "U39"], role="divider", how="computed",
+                    typ=round(V_AVDD / rk, 3), max=round(2 * V_AVDD / rk, 3),
+                    part="new VCM bias divider 1 k + 1 k from 3V0 (step 4 sizes it)",
+                    src=[], why="3.0 V / 2 k = 1.5 mA for one shared divider (typ); two dividers, one per channel, "
+                                "3.0 mA (bound); refdes and values are step 4's", note="proposal")
+    i = round(n * V_AVDD / rk, 3)
+    return dict(rail="3V8", ref="RVCM", path=["3V8", "U39"], role="divider", how="computed", typ=i, max=i,
+                part="new VCM bias divider(s) from 3V0 (step 4 proposal, analysis/16_adc_2rx/adc_input.py)",
+                src=[[DS, 16, "VCMMIN = VREF/2, VCMMAX = (AVDD + VREF)/2; midsupply recommended"]],
+                why=f"{n} x 3.0 V / {rk:g} k; {why}", note="proposal")
+
+
+def vcm_count_k():
+    n, rk, _ = vcm_bias()
+    return (n, rk) if n is not None else (None, rk)
 
 
 def boards(cons, c_pf, c_src):
@@ -360,8 +391,9 @@ def options(b_ad, rows_ad):
     for o in OPTIONS:
         k = o["vout"] / 3.0
         # AVDD at 3.3 V: typ keeps the current (bias currents), the bound scales it as a resistive load
-        load = {"typ": av["typ"] + other["typ"] + o["vout"] / VCM_R_K,
-                "max": av["max"] * k + other["max"] + 2 * o["vout"] / VCM_R_K}
+        n_div, rk = vcm_count_k()
+        load = {"typ": av["typ"] + other["typ"] + (n_div or 1) * o["vout"] / rk,
+                "max": av["max"] * k + other["max"] + (n_div or 2) * o["vout"] / rk}
         th = {w: ldo_thermal(load[w], o["vout"], o["family"], 0.35) for w in ("typ", "max")}
         lim = input_limits(o["vout"])
         p_avdd = {w: round(o["vout"] * load[w] / 1000, 3) for w in ("typ", "max")}
@@ -422,6 +454,7 @@ def build():
     d = dict(
         source="analysis/16_adc_2rx/power.py; analysis 12 consumers.json, currents.py, loads.py, vccint.json; mA",
         board="2rx", f_s_MHz=F_S, v_3v8=round(V_3V8, 4), cload_pf=c_pf, cload_source=c_src,
+        vcm_bias_source=vcm_bias()[2],
         drvdd_bound_at_10pF_mA=drvdd_bound(C_SENS_PF),
         ad9238=dict(fig26_mW=FIG26_MW, fig26_read="read from the graph (p.13 Fig. 26), +-5 mW",
                     avdd_typ_mA=round(FIG26_MW / V_AVDD, 1), avdd_bound_mA=round(SINE_MAX_MW / V_AVDD, 1),

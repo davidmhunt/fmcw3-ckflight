@@ -42,20 +42,20 @@
     },
     "buck_pin_W": {
      "1V0": 0.1544,
-     "3V8": 2.4561,
+     "3V8": 2.4623,
      "5V6": 5.3575
     },
     "direct_12v_mA": 12.14,
-    "i12_mA": 676.1,
-    "p12_W": 8.114,
+    "i12_mA": 676.7,
+    "p12_W": 8.12,
     "rails_mA": {
      "1V0": 96.01,
-     "3V8": 601.25,
+     "3V8": 602.75,
      "5V6": 889.1
     },
     "u25_out_mA": 106.84,
-    "u39_in_mA": 193.25,
-    "u39_out_mA": 193.2
+    "u39_in_mA": 194.75,
+    "u39_out_mA": 194.7
    }
   },
   "today": {
@@ -174,7 +174,7 @@
     "how": "computed",
     "max": 3.0,
     "note": "proposal",
-    "part": "new VCM bias divider 1 k + 1 k from 3V0 (step 4 sizes it)",
+    "part": "new VCM bias divider(s) from 3V0 (step 4 proposal, analysis/16_adc_2rx/adc_input.py)",
     "path": [
      "3V8",
      "U39"
@@ -182,9 +182,15 @@
     "rail": "3V8",
     "ref": "RVCM",
     "role": "divider",
-    "src": [],
-    "typ": 1.5,
-    "why": "3.0 V / 2 k = 1.5 mA for one shared divider (typ); two dividers, one per channel, 3.0 mA (bound); refdes and values are step 4's"
+    "src": [
+     [
+      "adi-ad9238-datasheet",
+      16,
+      "VCMMIN = VREF/2, VCMMAX = (AVDD + VREF)/2; midsupply recommended"
+     ]
+    ],
+    "typ": 3.0,
+    "why": "2 x 3.0 V / 2 k; step 4 proposal (sim/adc_input.json vcm_bias): per_channel, 2 x 1 k / 1 k from 3V0"
    }
   ],
   "today": [
@@ -273,10 +279,10 @@
    "U39": 140.5
   },
   "typ": {
-   "12V": 40.2,
-   "3V8": 117.4,
+   "12V": 40.8,
+   "3V8": 118.9,
    "U25": 2.4,
-   "U39": 115.0
+   "U39": 116.5
   }
  },
  "direct_12v": [
@@ -530,16 +536,16 @@
    },
    "typ": {
     "12V": {
-     "load_mA": 676.1,
-     "margin_mA": 3323.9,
+     "load_mA": 676.7,
+     "margin_mA": 3323.3,
      "rating_mA": 4000.0,
      "use_pct": 16.9
     },
     "U18": {
-     "load_mA": 601.25,
-     "margin_mA": 945.4,
+     "load_mA": 602.75,
+     "margin_mA": 943.9,
      "rating_mA": 1546.7,
-     "use_pct": 38.9
+     "use_pct": 39.0
     },
     "U25": {
      "load_mA": 106.84,
@@ -548,10 +554,10 @@
      "use_pct": 5.3
     },
     "U39": {
-     "load_mA": 193.2,
-     "margin_mA": 56.8,
+     "load_mA": 194.7,
+     "margin_mA": 55.3,
      "rating_mA": 250.0,
-     "use_pct": 77.3
+     "use_pct": 77.9
     }
    }
   },
@@ -683,11 +689,11 @@
     },
     "typ": {
      "ok_85C": true,
-     "pd_W": 0.1564,
+     "pd_W": 0.1576,
      "theta_C_W": 193.4,
      "tj_C": {
-      "25": 55.2,
-      "85": 115.2
+      "25": 55.5,
+      "85": 115.5
      },
      "tj_limit_C": 125.0
     }
@@ -831,11 +837,11 @@
    "library": "Extended",
    "load_mA": {
     "max": 235.7,
-    "typ": 193.2
+    "typ": 194.7
    },
    "margin_mA": {
     "max": 14.3,
-    "typ": 56.8
+    "typ": 55.3
    },
    "mpn": "LP5907MFX-3.0/NOPB",
    "noise_note": "IOUT 250 mA, 10 Hz to 100 kHz",
@@ -882,18 +888,18 @@
     },
     "typ": {
      "ok_85C": true,
-     "pd_W": 0.1575,
+     "pd_W": 0.1588,
      "theta_C_W": 193.4,
      "tj_C": {
-      "25": 55.5,
-      "85": 115.5
+      "25": 55.7,
+      "85": 115.7
      },
      "tj_limit_C": 125.0
     }
    },
    "u39_out_power_W": {
     "max": 0.707,
-    "typ": 0.58
+    "typ": 0.584
    },
    "u8_thermal": {
     "max": {
@@ -919,7 +925,7 @@
    },
    "use_pct": {
     "max": 94.3,
-    "typ": 77.3
+    "typ": 77.9
    },
    "vout": 3.0
   },
@@ -945,11 +951,11 @@
    "library": "Extended",
    "load_mA": {
     "max": 235.7,
-    "typ": 193.2
+    "typ": 194.7
    },
    "margin_mA": {
     "max": 264.3,
-    "typ": 306.8
+    "typ": 305.3
    },
    "mpn": "TLV75530PDBVR",
    "noise_note": "at VOUT 1.2 V, 50 mA, 10 Hz to 100 kHz (no 3.0 V figure; an LDO without a noise-reduction pin is noisier at a higher VOUT)",
@@ -1000,18 +1006,18 @@
     },
     "typ": {
      "ok_85C": true,
-     "pd_W": 0.1575,
+     "pd_W": 0.1588,
      "theta_C_W": 231.1,
      "tj_C": {
-      "25": 61.4,
-      "85": 121.4
+      "25": 61.7,
+      "85": 121.7
      },
      "tj_limit_C": 125.0
     }
    },
    "u39_out_power_W": {
     "max": 0.707,
-    "typ": 0.58
+    "typ": 0.584
    },
    "u8_thermal": {
     "max": {
@@ -1037,7 +1043,7 @@
    },
    "use_pct": {
     "max": 47.1,
-    "typ": 38.6
+    "typ": 38.9
    },
    "vout": 3.0
   },
@@ -1063,11 +1069,11 @@
    "library": "Extended",
    "load_mA": {
     "max": 235.7,
-    "typ": 193.2
+    "typ": 194.7
    },
    "margin_mA": {
     "max": 264.3,
-    "typ": 306.8
+    "typ": 305.3
    },
    "mpn": "RT9013-30GB(Z00)",
    "noise_note": "JLC listing (datasheet pending)",
@@ -1094,12 +1100,12 @@
      "pd_W": 0.1919
     },
     "typ": {
-     "pd_W": 0.1575
+     "pd_W": 0.1588
     }
    },
    "u39_out_power_W": {
     "max": 0.707,
-    "typ": 0.58
+    "typ": 0.584
    },
    "u8_thermal": {
     "max": {
@@ -1125,7 +1131,7 @@
    },
    "use_pct": {
     "max": 47.1,
-    "typ": 38.6
+    "typ": 38.9
    },
    "vout": 3.0
   },
@@ -1151,11 +1157,11 @@
    "library": "Extended",
    "load_mA": {
     "max": 235.7,
-    "typ": 193.2
+    "typ": 194.7
    },
    "margin_mA": {
     "max": 264.3,
-    "typ": 306.8
+    "typ": 305.3
    },
    "mpn": "ME6211C30M5G-N",
    "noise_note": "JLC listing (datasheet pending)",
@@ -1182,12 +1188,12 @@
      "pd_W": 0.1919
     },
     "typ": {
-     "pd_W": 0.1575
+     "pd_W": 0.1588
     }
    },
    "u39_out_power_W": {
     "max": 0.707,
-    "typ": 0.58
+    "typ": 0.584
    },
    "u8_thermal": {
     "max": {
@@ -1213,7 +1219,7 @@
    },
    "use_pct": {
     "max": 47.1,
-    "typ": 38.6
+    "typ": 38.9
    },
    "vout": 3.0
   },
@@ -1239,11 +1245,11 @@
    "library": "Extended",
    "load_mA": {
     "max": 259.3,
-    "typ": 193.3
+    "typ": 195.0
    },
    "margin_mA": {
     "max": -9.3,
-    "typ": 56.7
+    "typ": 55.0
    },
    "mpn": "LP5907MFX-3.3/NOPB",
    "noise_note": "IOUT 250 mA (same sheet; the -3.3 option)",
@@ -1285,18 +1291,18 @@
     },
     "typ": {
      "ok_85C": true,
-     "pd_W": 0.0997,
+     "pd_W": 0.1005,
      "theta_C_W": 193.4,
      "tj_C": {
-      "25": 44.3,
-      "85": 104.3
+      "25": 44.4,
+      "85": 104.4
      },
      "tj_limit_C": 125.0
     }
    },
    "u39_out_power_W": {
     "max": 0.856,
-    "typ": 0.638
+    "typ": 0.643
    },
    "u8_thermal": {
     "max": {
@@ -1322,7 +1328,7 @@
    },
    "use_pct": {
     "max": 103.7,
-    "typ": 77.3
+    "typ": 78.0
    },
    "vout": 3.3
   },
@@ -1348,11 +1354,11 @@
    "library": "Extended",
    "load_mA": {
     "max": 259.3,
-    "typ": 193.3
+    "typ": 195.0
    },
    "margin_mA": {
     "max": 240.7,
-    "typ": 306.6
+    "typ": 305.0
    },
    "mpn": "TLV75533PDBVR",
    "noise_note": "at VOUT 1.2 V (no 3.3 V figure)",
@@ -1393,18 +1399,18 @@
     },
     "typ": {
      "ok_85C": true,
-     "pd_W": 0.0997,
+     "pd_W": 0.1005,
      "theta_C_W": 231.1,
      "tj_C": {
-      "25": 48.0,
-      "85": 108.0
+      "25": 48.2,
+      "85": 108.2
      },
      "tj_limit_C": 125.0
     }
    },
    "u39_out_power_W": {
     "max": 0.856,
-    "typ": 0.638
+    "typ": 0.643
    },
    "u8_thermal": {
     "max": {
@@ -1430,7 +1436,7 @@
    },
    "use_pct": {
     "max": 51.9,
-    "typ": 38.7
+    "typ": 39.0
    },
    "vout": 3.3
   },
@@ -1456,11 +1462,11 @@
    "library": "Extended",
    "load_mA": {
     "max": 259.3,
-    "typ": 193.3
+    "typ": 195.0
    },
    "margin_mA": {
     "max": 240.7,
-    "typ": 306.6
+    "typ": 305.0
    },
    "mpn": "RT9013-33GB",
    "noise_note": "JLC listing (datasheet pending)",
@@ -1487,12 +1493,12 @@
      "pd_W": 0.1332
     },
     "typ": {
-     "pd_W": 0.0997
+     "pd_W": 0.1005
     }
    },
    "u39_out_power_W": {
     "max": 0.856,
-    "typ": 0.638
+    "typ": 0.643
    },
    "u8_thermal": {
     "max": {
@@ -1518,7 +1524,7 @@
    },
    "use_pct": {
     "max": 51.9,
-    "typ": 38.7
+    "typ": 39.0
    },
    "vout": 3.3
   }
@@ -1527,5 +1533,6 @@
  "vccint_mA": {
   "max": 475,
   "typ": 96
- }
+ },
+ "vcm_bias_source": "step 4 proposal (sim/adc_input.json vcm_bias): per_channel, 2 x 1 k / 1 k from 3V0"
 }

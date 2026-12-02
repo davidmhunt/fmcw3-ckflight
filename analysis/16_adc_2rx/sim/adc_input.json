@@ -1,0 +1,1194 @@
+{
+ "assumptions": {
+  "f_swing_hz": 200000.0,
+  "f_tone_hz": 1000000.0,
+  "hold": "keep (best) and reset (worst)",
+  "mixer_source_ohm": 35.244261330194234,
+  "not_modelled": "mixer and RF-chain noise (rf-01); charge injection; U45 die and package coupling",
+  "ron_ohm": 10.0,
+  "ron_sweep_ohm": [
+   50.0,
+   200.0
+  ]
+ },
+ "cases": {
+  "ad9238": {
+   "at_200k": [
+    {
+     "ch": "a",
+     "err_lsb_max": 0.10677248740378786,
+     "resid_diff_lsb_max": 0.10643592458005458
+    },
+    {
+     "ch": "b",
+     "err_lsb_max": 0.10677248740378786,
+     "resid_diff_lsb_max": 0.10643592458005458
+    }
+   ],
+   "clip": {
+    "diff_peak_v": 3.0075719356536865,
+    "fs_out_max_v": 2.0465152263641357,
+    "fs_out_min_v": 1.0433576107025146,
+    "fs_pin_max_v": 2.0464224815368652,
+    "fs_pin_min_v": 1.0434503555297852,
+    "margin_hi_at_avdd_min_v": 0.19079016685485817,
+    "margin_hi_v": 0.2507901668548582,
+    "margin_lo_v": 0.3413638204336166,
+    "over_fs_db": 9.564320473413561,
+    "pin_max_v": 3.0492098331451416,
+    "pin_min_v": 0.04136382043361664,
+    "within_absmax": true
+   },
+   "cm_in_range": true,
+   "cm_mean_v": {
+    "a_keep": 1.544937014579773,
+    "a_reset": 1.5297648906707764,
+    "b_keep": 1.544937014579773,
+    "b_reset": 1.5297648906707764
+   },
+   "gain_db_at": {
+    "a": {
+     "10000": 14.4321,
+     "1000000": 18.0352,
+     "200000": 19.62515168047526,
+     "20000000": -48.67533589495078
+    },
+    "b": {
+     "10000": 14.4321,
+     "1000000": 18.0352,
+     "200000": 19.62515168047526,
+     "20000000": -48.67533589495078
+    }
+   },
+   "kick_cm_mv_max": 65.35255908966064,
+   "kick_diff_mv_max": 17.04557057821532,
+   "label": "AD9238, one 1 k / 1 k divider per channel (proposal)",
+   "noise": {
+    "a": {
+     "rms_in_1MHz_uv": 67.37299553549893,
+     "rms_to_100MHz_uv": 144.06183785331226,
+     "rms_to_20MHz_uv": 142.3539774588581
+    },
+    "b": {
+     "rms_in_1MHz_uv": 67.37299553549893,
+     "rms_to_100MHz_uv": 144.06183785331226,
+     "rms_to_20MHz_uv": 142.3539774588581
+    }
+   },
+   "op": {
+    "a": {
+     "outn": 1.5449364185333252,
+     "outp": 1.5449364185333252,
+     "pin_cm": 1.5449364185333252,
+     "pin_diff_mv": 0.0,
+     "pinn": 1.5449364185333252,
+     "pinp": 1.5449364185333252,
+     "vcm": 1.4950069189071655
+    },
+    "b": {
+     "outn": 1.5449364185333252,
+     "outp": 1.5449364185333252,
+     "pin_cm": 1.5449364185333252,
+     "pin_diff_mv": 0.0,
+     "pinn": 1.5449364185333252,
+     "pinp": 1.5449364185333252,
+     "vcm": 1.4950069189071655
+    },
+    "i_3v0_ma": 3.0099861323833466
+   },
+   "pin_cm_v": {
+    "a": 1.5449364185333252,
+    "b": 1.5449364185333252
+   },
+   "resid_cm_mv_max": 7.102967851053114,
+   "ron_sweep": [
+    {
+     "ch": "a",
+     "err_lsb_max": 18.079990173909664,
+     "resid_diff_lsb_max": 17.86188136477099,
+     "ron_ohm": 50.0
+    },
+    {
+     "ch": "b",
+     "err_lsb_max": 18.079990173909664,
+     "resid_diff_lsb_max": 17.86188136477099,
+     "ron_ohm": 50.0
+    },
+    {
+     "ch": "a",
+     "err_lsb_max": 21.936920162262595,
+     "resid_diff_lsb_max": 18.824877083613025,
+     "ron_ohm": 200.0
+    },
+    {
+     "ch": "b",
+     "err_lsb_max": 21.936920162262595,
+     "resid_diff_lsb_max": 18.824877083613025,
+     "ron_ohm": 200.0
+    }
+   ],
+   "settle_by_hold": {
+    "keep": {
+     "lin_delay_ps": 45.83543454443333,
+     "lin_gain_err_db": -0.0003635888058975937,
+     "nonlin_lsb_max": 0.041078932562106873,
+     "resid_diff_lsb_max": 0.5295752366457076
+    },
+    "reset": {
+     "lin_delay_ps": -149.0035820395268,
+     "lin_gain_err_db": -0.08321353174909277,
+     "nonlin_lsb_max": 0.12697927271619847,
+     "resid_diff_lsb_max": 17.624081557820237
+    }
+   },
+   "settle_err_lsb_max": 17.68772349361234,
+   "settle_nonlin_lsb_max": 0.12697927271619847,
+   "settle_resid_diff_lsb_max": 17.624081557820237,
+   "settled_half_lsb": true,
+   "swing": {
+    "a": {
+     "clip_diff_peak_v": 3.0075719356536865,
+     "clip_pin_max_v": 3.0492098331451416,
+     "clip_pin_min_v": 0.04136382043361664,
+     "fs_diff_peak_v": 1.00297212600708,
+     "fs_out_max_v": 2.0465152263641357,
+     "fs_out_min_v": 1.0433576107025146,
+     "fs_pin_max_v": 2.0464224815368652,
+     "fs_pin_min_v": 1.0434503555297852
+    },
+    "b": {
+     "clip_diff_peak_v": 3.0075719356536865,
+     "clip_pin_max_v": 3.0492098331451416,
+     "clip_pin_min_v": 0.04136382043361664,
+     "fs_diff_peak_v": 1.00297212600708,
+     "fs_out_max_v": 2.0465152263641357,
+     "fs_out_min_v": 1.0433576107025146,
+     "fs_pin_max_v": 2.0464224815368652,
+     "fs_pin_min_v": 1.0434503555297852
+    }
+   },
+   "xt_model_db_max_to_1MHz": -300.0
+  },
+  "ad9238_33": {
+   "at_200k": [],
+   "clip": {
+    "diff_peak_v": 3.0082943439483643,
+    "fs_out_max_v": 2.196582794189453,
+    "fs_out_min_v": 1.1934250593185425,
+    "fs_pin_max_v": 2.1964900493621826,
+    "fs_pin_min_v": 1.1935179233551025,
+    "margin_hi_at_avdd_min_v": 0.33495553398132305,
+    "margin_hi_v": 0.4009555339813229,
+    "margin_lo_v": 0.4907110512256622,
+    "over_fs_db": 9.566406543302659,
+    "pin_max_v": 3.1990444660186768,
+    "pin_min_v": 0.19071105122566223,
+    "within_absmax": true
+   },
+   "cm_in_range": true,
+   "cm_mean_v": {
+    "a_keep": 1.6950045824050903,
+    "a_reset": 1.6783336400985718,
+    "b_keep": 1.6950045824050903,
+    "b_reset": 1.6783336400985718
+   },
+   "gain_db_at": {
+    "a": {
+     "10000": 14.4321,
+     "1000000": 18.0352,
+     "200000": 19.62515168047526,
+     "20000000": -48.67533589495078
+    },
+    "b": {
+     "10000": 14.4321,
+     "1000000": 18.0352,
+     "200000": 19.62515168047526,
+     "20000000": -48.67533589495078
+    }
+   },
+   "kick_cm_mv_max": 71.70062192561821,
+   "kick_diff_mv_max": 17.04811586790578,
+   "label": "AD9238, AVDD 3.3 V, divider per channel",
+   "noise": {
+    "a": {
+     "rms_in_1MHz_uv": 67.37299553549893,
+     "rms_to_100MHz_uv": 144.06183785331226,
+     "rms_to_20MHz_uv": 142.3539774588581
+    },
+    "b": {
+     "rms_in_1MHz_uv": 67.37299553549893,
+     "rms_to_100MHz_uv": 144.06183785331226,
+     "rms_to_20MHz_uv": 142.3539774588581
+    }
+   },
+   "op": {
+    "a": {
+     "outn": 1.6950039863586426,
+     "outp": 1.6950039863586426,
+     "pin_cm": 1.6950039863586426,
+     "pin_diff_mv": 0.0,
+     "pinn": 1.6950039863586426,
+     "pinp": 1.6950039863586426,
+     "vcm": 1.6449995040893555
+    },
+    "b": {
+     "outn": 1.6950039863586426,
+     "outp": 1.6950039863586426,
+     "pin_cm": 1.6950039863586426,
+     "pin_diff_mv": 0.0,
+     "pinn": 1.6950039863586426,
+     "pinp": 1.6950039863586426,
+     "vcm": 1.6449995040893555
+    },
+    "i_3v0_ma": 3.310000989586115
+   },
+   "pin_cm_v": {
+    "a": 1.6950039863586426,
+    "b": 1.6950039863586426
+   },
+   "resid_cm_mv_max": 7.800647446016983,
+   "ron_sweep": [],
+   "settle_by_hold": {
+    "keep": {
+     "lin_delay_ps": 45.842776411474546,
+     "lin_gain_err_db": -0.0003635330410529347,
+     "nonlin_lsb_max": 0.04129973966221122,
+     "resid_diff_lsb_max": 0.5294993772377602
+    },
+    "reset": {
+     "lin_delay_ps": -144.32128886193078,
+     "lin_gain_err_db": -0.0832801615774302,
+     "nonlin_lsb_max": 0.12259498160955928,
+     "resid_diff_lsb_max": 17.635164577098507
+    }
+   },
+   "settle_err_lsb_max": 17.698739241973726,
+   "settle_nonlin_lsb_max": 0.12259498160955928,
+   "settle_resid_diff_lsb_max": 17.635164577098507,
+   "settled_half_lsb": true,
+   "swing": {
+    "a": {
+     "clip_diff_peak_v": 3.0082943439483643,
+     "clip_pin_max_v": 3.1990444660186768,
+     "clip_pin_min_v": 0.19071105122566223,
+     "fs_diff_peak_v": 1.00297212600708,
+     "fs_out_max_v": 2.196582794189453,
+     "fs_out_min_v": 1.1934250593185425,
+     "fs_pin_max_v": 2.1964900493621826,
+     "fs_pin_min_v": 1.1935179233551025
+    },
+    "b": {
+     "clip_diff_peak_v": 3.0082943439483643,
+     "clip_pin_max_v": 3.1990444660186768,
+     "clip_pin_min_v": 0.19071105122566223,
+     "fs_diff_peak_v": 1.00297212600708,
+     "fs_out_max_v": 2.196582794189453,
+     "fs_out_min_v": 1.1934250593185425,
+     "fs_pin_max_v": 2.1964900493621826,
+     "fs_pin_min_v": 1.1935179233551025
+    }
+   },
+   "xt_model_db_max_to_1MHz": -300.0
+  },
+  "shared": {
+   "at_200k": [],
+   "cm_in_range": true,
+   "cm_mean_v": {
+    "a_keep": 1.5399420261383057,
+    "a_reset": 1.5248216390609741,
+    "b_keep": 1.5399420261383057,
+    "b_reset": 1.5248216390609741
+   },
+   "gain_db_at": {
+    "a": {
+     "10000": 14.4321,
+     "1000000": 18.0352,
+     "200000": 19.62515168047526,
+     "20000000": -48.67533589495078
+    },
+    "b": {
+     "10000": 14.4321,
+     "1000000": 18.0352,
+     "200000": 19.62515168047526,
+     "20000000": -48.67533589495078
+    }
+   },
+   "kick_cm_mv_max": 65.14132022857666,
+   "kick_diff_mv_max": 17.047303512080614,
+   "label": "AD9238, one shared 1 k / 1 k divider",
+   "noise": {
+    "a": {
+     "rms_in_1MHz_uv": 67.37299553549893,
+     "rms_to_100MHz_uv": 144.06183785331226,
+     "rms_to_20MHz_uv": 142.3539774588581
+    },
+    "b": {
+     "rms_in_1MHz_uv": 67.37299553549893,
+     "rms_to_100MHz_uv": 144.06183785331226,
+     "rms_to_20MHz_uv": 142.3539774588581
+    }
+   },
+   "op": {
+    "a": {
+     "outn": 1.539941430091858,
+     "outp": 1.539941430091858,
+     "pin_cm": 1.539941430091858,
+     "pin_diff_mv": 0.0,
+     "pinn": 1.539941430091858,
+     "pinp": 1.539941430091858,
+     "vcm": 1.4900144338607788
+    },
+    "b": {
+     "outn": 1.539941430091858,
+     "outp": 1.539941430091858,
+     "pin_cm": 1.539941430091858,
+     "pin_diff_mv": 0.0,
+     "pinn": 1.539941430091858,
+     "pinp": 1.539941430091858,
+     "vcm": 1.4900144338607788
+    },
+    "i_3v0_ma": 1.5099855372682214
+   },
+   "pin_cm_v": {
+    "a": 1.539941430091858,
+    "b": 1.539941430091858
+   },
+   "resid_cm_mv_max": 7.076484513939776,
+   "ron_sweep": [],
+   "settle_by_hold": {
+    "keep": {
+     "lin_delay_ps": 45.83995196969822,
+     "lin_gain_err_db": -0.0003636029617488868,
+     "nonlin_lsb_max": 0.04127427920581224,
+     "resid_diff_lsb_max": 0.5295752366457076
+    },
+    "reset": {
+     "lin_delay_ps": -149.14324260043085,
+     "lin_gain_err_db": -0.08321100459268169,
+     "nonlin_lsb_max": 0.12846373029762503,
+     "resid_diff_lsb_max": 17.6252205567276
+    }
+   },
+   "settle_err_lsb_max": 17.688854884071816,
+   "settle_nonlin_lsb_max": 0.12846373029762503,
+   "settle_resid_diff_lsb_max": 17.6252205567276,
+   "settled_half_lsb": true,
+   "xt_model_db_max_to_1MHz": -300.0
+  },
+  "today": {
+   "at_200k": [
+    {
+     "ch": "a",
+     "err_lsb_max": 0.08675295615378786,
+     "resid_diff_lsb_max": 0.08626467490382898
+    },
+    {
+     "ch": "b",
+     "err_lsb_max": 0.08675295615378786,
+     "resid_diff_lsb_max": 0.08626467490382898
+    }
+   ],
+   "clip": {
+    "diff_peak_v": 3.007671356201172,
+    "fs_out_max_v": 2.0514702796936035,
+    "fs_out_min_v": 1.0483137369155884,
+    "fs_pin_max_v": 2.0513787269592285,
+    "fs_pin_min_v": 1.0484052896499634,
+    "margin_hi_at_avdd_min_v": 0.18582438468933082,
+    "margin_hi_v": 0.24582438468933088,
+    "margin_lo_v": 0.3462655238807201,
+    "over_fs_db": 9.5646075959326,
+    "pin_max_v": 3.054175615310669,
+    "pin_min_v": 0.04626552388072014,
+    "within_absmax": true
+   },
+   "cm_in_range": true,
+   "cm_mean_v": {
+    "a_keep": 1.5498926639556885,
+    "a_reset": 1.537899374961853,
+    "b_keep": 1.5498926639556885,
+    "b_reset": 1.537899374961853
+   },
+   "gain_db_at": {
+    "a": {
+     "10000": 14.4321,
+     "1000000": 18.0355,
+     "200000": 19.62515168047526,
+     "20000000": -48.61920293508973
+    },
+    "b": {
+     "10000": 14.4321,
+     "1000000": 18.0355,
+     "200000": 19.62515168047526,
+     "20000000": -48.61920293508973
+    }
+   },
+   "kick_cm_mv_max": 52.120208740234375,
+   "kick_diff_mv_max": 13.531176360273566,
+   "label": "today: LTC2292, VCMA/VCMB outputs",
+   "noise": {
+    "a": {
+     "rms_in_1MHz_uv": 67.37360707619156,
+     "rms_to_100MHz_uv": 144.2101884828495,
+     "rms_to_20MHz_uv": 142.48099519391013
+    },
+    "b": {
+     "rms_in_1MHz_uv": 67.37360707619156,
+     "rms_to_100MHz_uv": 144.2101884828495,
+     "rms_to_20MHz_uv": 142.48099519391013
+    }
+   },
+   "op": {
+    "a": {
+     "outn": 1.5498920679092407,
+     "outp": 1.5498920679092407,
+     "pin_cm": 1.5498920679092407,
+     "pin_diff_mv": 0.0,
+     "pinn": 1.5498920679092407,
+     "pinp": 1.5498920679092407,
+     "vcm": 1.4999600648880005
+    },
+    "b": {
+     "outn": 1.5498920679092407,
+     "outp": 1.5498920679092407,
+     "pin_cm": 1.5498920679092407,
+     "pin_diff_mv": 0.0,
+     "pinn": 1.5498920679092407,
+     "pinp": 1.5498920679092407,
+     "vcm": 1.4999600648880005
+    }
+   },
+   "pin_cm_v": {
+    "a": 1.5498920679092407,
+    "b": 1.5498920679092407
+   },
+   "resid_cm_mv_max": 5.557471921880924,
+   "ron_sweep": [],
+   "settle_by_hold": {
+    "keep": {
+     "lin_delay_ps": 37.24827058839903,
+     "lin_gain_err_db": -0.00029428842512320565,
+     "nonlin_lsb_max": 0.033417096995540616,
+     "resid_diff_lsb_max": 0.4286308730657176
+    },
+    "reset": {
+     "lin_delay_ps": -123.76197955490686,
+     "lin_gain_err_db": -0.06711523785667817,
+     "nonlin_lsb_max": 0.10871543396304517,
+     "resid_diff_lsb_max": 14.162758978915017
+    }
+   },
+   "settle_err_lsb_max": 14.281158243102482,
+   "settle_nonlin_lsb_max": 0.10871543396304517,
+   "settle_resid_diff_lsb_max": 14.162758978915017,
+   "settled_half_lsb": true,
+   "swing": {
+    "a": {
+     "clip_diff_peak_v": 3.007671356201172,
+     "clip_pin_max_v": 3.054175615310669,
+     "clip_pin_min_v": 0.04626552388072014,
+     "fs_diff_peak_v": 1.0029734373092651,
+     "fs_out_max_v": 2.0514702796936035,
+     "fs_out_min_v": 1.0483137369155884,
+     "fs_pin_max_v": 2.0513787269592285,
+     "fs_pin_min_v": 1.0484052896499634
+    },
+    "b": {
+     "clip_diff_peak_v": 3.007671356201172,
+     "clip_pin_max_v": 3.054175615310669,
+     "clip_pin_min_v": 0.04626552388072014,
+     "fs_diff_peak_v": 1.0029734373092651,
+     "fs_out_max_v": 2.0514702796936035,
+     "fs_out_min_v": 1.0483137369155884,
+     "fs_pin_max_v": 2.0513787269592285,
+     "fs_pin_min_v": 1.0484052896499634
+    }
+   },
+   "xt_model_db_max_to_1MHz": -300.0
+  }
+ },
+ "checks": [
+  {
+   "ok": true,
+   "what": "today ch a midband gain 19.63 dB vs hand 19.70 dB"
+  },
+  {
+   "ok": true,
+   "what": "today ch a low -3 dB 15849 Hz vs R-C corner 15374 Hz"
+  },
+  {
+   "ok": true,
+   "what": "today ch a DC pin CM 1.5499 V vs hand 1.5500 V (bias + IB x 10 k)"
+  },
+  {
+   "ok": true,
+   "what": "today ch a bias node 1.5000 V vs hand 1.5000 V"
+  },
+  {
+   "ok": true,
+   "what": "today ch b midband gain 19.63 dB vs hand 19.70 dB"
+  },
+  {
+   "ok": true,
+   "what": "today ch b low -3 dB 15849 Hz vs R-C corner 15374 Hz"
+  },
+  {
+   "ok": true,
+   "what": "today ch b DC pin CM 1.5499 V vs hand 1.5500 V (bias + IB x 10 k)"
+  },
+  {
+   "ok": true,
+   "what": "today ch b bias node 1.5000 V vs hand 1.5000 V"
+  },
+  {
+   "ok": true,
+   "what": "today keep channels a/b settle alike (0.429 / 0.429 LSB)"
+  },
+  {
+   "ok": true,
+   "what": "today reset channels a/b settle alike (14.163 / 14.163 LSB)"
+  },
+  {
+   "ok": true,
+   "what": "ad9238 ch a midband gain 19.63 dB vs hand 19.70 dB"
+  },
+  {
+   "ok": true,
+   "what": "ad9238 ch a low -3 dB 15849 Hz vs R-C corner 15374 Hz"
+  },
+  {
+   "ok": true,
+   "what": "ad9238 ch a DC pin CM 1.5449 V vs hand 1.5450 V (bias + IB x 10 k)"
+  },
+  {
+   "ok": true,
+   "what": "ad9238 ch a bias node 1.4950 V vs hand 1.4950 V"
+  },
+  {
+   "ok": true,
+   "what": "ad9238 ch b midband gain 19.63 dB vs hand 19.70 dB"
+  },
+  {
+   "ok": true,
+   "what": "ad9238 ch b low -3 dB 15849 Hz vs R-C corner 15374 Hz"
+  },
+  {
+   "ok": true,
+   "what": "ad9238 ch b DC pin CM 1.5449 V vs hand 1.5450 V (bias + IB x 10 k)"
+  },
+  {
+   "ok": true,
+   "what": "ad9238 ch b bias node 1.4950 V vs hand 1.4950 V"
+  },
+  {
+   "ok": true,
+   "what": "ad9238 divider current 3.010 mA vs hand 3.000 mA"
+  },
+  {
+   "ok": true,
+   "what": "ad9238 keep channels a/b settle alike (0.530 / 0.530 LSB)"
+  },
+  {
+   "ok": true,
+   "what": "ad9238 reset channels a/b settle alike (17.624 / 17.624 LSB)"
+  },
+  {
+   "ok": true,
+   "what": "shared ch a midband gain 19.63 dB vs hand 19.70 dB"
+  },
+  {
+   "ok": true,
+   "what": "shared ch a low -3 dB 15849 Hz vs R-C corner 15374 Hz"
+  },
+  {
+   "ok": true,
+   "what": "shared ch a DC pin CM 1.5399 V vs hand 1.5400 V (bias + IB x 10 k)"
+  },
+  {
+   "ok": true,
+   "what": "shared ch a bias node 1.4900 V vs hand 1.4900 V"
+  },
+  {
+   "ok": true,
+   "what": "shared ch b midband gain 19.63 dB vs hand 19.70 dB"
+  },
+  {
+   "ok": true,
+   "what": "shared ch b low -3 dB 15849 Hz vs R-C corner 15374 Hz"
+  },
+  {
+   "ok": true,
+   "what": "shared ch b DC pin CM 1.5399 V vs hand 1.5400 V (bias + IB x 10 k)"
+  },
+  {
+   "ok": true,
+   "what": "shared ch b bias node 1.4900 V vs hand 1.4900 V"
+  },
+  {
+   "ok": true,
+   "what": "shared divider current 1.510 mA vs hand 1.500 mA"
+  },
+  {
+   "ok": true,
+   "what": "shared keep channels a/b settle alike (0.530 / 0.530 LSB)"
+  },
+  {
+   "ok": true,
+   "what": "shared reset channels a/b settle alike (17.625 / 17.625 LSB)"
+  },
+  {
+   "ok": true,
+   "what": "ad9238_33 ch a midband gain 19.63 dB vs hand 19.70 dB"
+  },
+  {
+   "ok": true,
+   "what": "ad9238_33 ch a low -3 dB 15849 Hz vs R-C corner 15374 Hz"
+  },
+  {
+   "ok": true,
+   "what": "ad9238_33 ch a DC pin CM 1.6950 V vs hand 1.6950 V (bias + IB x 10 k)"
+  },
+  {
+   "ok": true,
+   "what": "ad9238_33 ch a bias node 1.6450 V vs hand 1.6450 V"
+  },
+  {
+   "ok": true,
+   "what": "ad9238_33 ch b midband gain 19.63 dB vs hand 19.70 dB"
+  },
+  {
+   "ok": true,
+   "what": "ad9238_33 ch b low -3 dB 15849 Hz vs R-C corner 15374 Hz"
+  },
+  {
+   "ok": true,
+   "what": "ad9238_33 ch b DC pin CM 1.6950 V vs hand 1.6950 V (bias + IB x 10 k)"
+  },
+  {
+   "ok": true,
+   "what": "ad9238_33 ch b bias node 1.6450 V vs hand 1.6450 V"
+  },
+  {
+   "ok": true,
+   "what": "ad9238_33 divider current 3.310 mA vs hand 3.300 mA"
+  },
+  {
+   "ok": true,
+   "what": "ad9238_33 keep channels a/b settle alike (0.529 / 0.529 LSB)"
+  },
+  {
+   "ok": true,
+   "what": "ad9238_33 reset channels a/b settle alike (17.635 / 17.635 LSB)"
+  },
+  {
+   "ok": true,
+   "what": "today keep residual 0.429 LSB vs analysis 11 today 0.429 LSB"
+  },
+  {
+   "ok": true,
+   "what": "today reset residual 14.163 LSB vs analysis 11 today 14.164 LSB"
+  },
+  {
+   "ok": true,
+   "what": "today noise 142.48 uV vs analysis 11 today 142.48 uV"
+  },
+  {
+   "ok": true,
+   "what": "ad9238 keep residual 0.530 LSB vs analysis 11 rx1 0.530 LSB"
+  },
+  {
+   "ok": true,
+   "what": "ad9238 reset residual 17.624 LSB vs analysis 11 rx1 17.623 LSB"
+  },
+  {
+   "ok": true,
+   "what": "ad9238 noise 142.35 uV vs analysis 11 rx1 142.35 uV"
+  }
+ ],
+ "datasheet": {
+  "ad9238": {
+   "ain_dbfs": [
+    -0.5,
+    "adi-ad9238-datasheet",
+    5,
+    "Table 2 conditions, AIN = -0.5 dBFS; p.15: SNR is relative to the input signal"
+   ],
+   "avdd_v": [
+    3.0,
+    "adi-ad9238-datasheet",
+    4,
+    "Table 1 AVDD 2.7 / 3.0 / 3.6 V"
+   ],
+   "cin_pf": [
+    7.0,
+    "adi-ad9238-datasheet",
+    4,
+    "Table 1 input capacitance 7 pF, one differential input pin to AVSS (note 3, Fig. 29)"
+   ],
+   "crosstalk_db": [
+    -85.0,
+    "adi-ad9238-datasheet",
+    5,
+    "Table 2 crosstalk, full temperature (p.15: onto a -0.5 dBFS channel from a full-scale one, all spurs from coupling and mixing)"
+   ],
+   "csample_pf": [
+    5.0,
+    "adi-ad9238-datasheet",
+    16,
+    "Fig. 32 switched-capacitor input, 5 pF per side; settle within one-half clock"
+   ],
+   "fs_hz": [
+    40000000.0,
+    "board",
+    0,
+    "Y2 40.000 MHz, the 2-RX ADC clock (analysis/16_adc_2rx/power.py F_S)"
+   ],
+   "gain_match_pct": [
+    0.05,
+    "adi-ad9238-datasheet",
+    4,
+    "Table 1 matching gain error +-0.05 % FSR, 25 C"
+   ],
+   "noise_lsb_rms": [
+    0.27,
+    "adi-ad9238-datasheet",
+    4,
+    "Table 1 input referred noise, 2.0 V span, 25 C"
+   ],
+   "sfdr_dbc": [
+    86.0,
+    "adi-ad9238-datasheet",
+    5,
+    "Table 2 SFDR -65 grade typ, fIN 2.4 MHz (p.15: input signal to peak spur)"
+   ],
+   "sfdr_min_dbc": [
+    72.5,
+    "adi-ad9238-datasheet",
+    5,
+    "Table 2 SFDR -65 grade min, fIN 32.5 MHz, 25 C"
+   ],
+   "snr_dbc": [
+    70.3,
+    "adi-ad9238-datasheet",
+    5,
+    "Table 2 SNR -65 grade typ, fIN 2.4 MHz, 25 C, AIN -0.5 dBFS, 65 MSPS"
+   ],
+   "snr_min_dbc": [
+    68.7,
+    "adi-ad9238-datasheet",
+    5,
+    "Table 2 SNR -65 grade min, fIN 32.5 MHz, 25 C"
+   ],
+   "span_vpp": [
+    2.0,
+    "adi-ad9238-datasheet",
+    4,
+    "Table 1 analog input span 2 V p-p (VREF 1.0 V: SENSE to AGND, p.19 Table 7)"
+   ],
+   "vin_absmax_over_avdd_v": [
+    0.3,
+    "adi-ad9238-datasheet",
+    7,
+    "Table 5 VINA, VINB to AGND -0.3 V to AVDD + 0.3 V"
+   ],
+   "vref_v": [
+    1.0,
+    "adi-ad9238-datasheet",
+    19,
+    "Table 7 SENSE to AGND: VREF 1.0 V, span 2.0 V p-p"
+   ]
+  },
+  "fig33": [
+   "adi-ad9238-datasheet",
+   17,
+   "Fig. 33 differential transformer coupling: the input common mode from a 1 k / 1 k divider from AVDD with 0.1 uF"
+  ],
+  "fig8": [
+   "adi-ad9238-datasheet",
+   10,
+   "Fig. 8 AD9238-65 SNR/SFDR vs FS at fIN 32.5 MHz: SNR about 70 dBc flat 40-65 MSPS, SFDR 88-89 dBc at 40 MSPS; read from the graph"
+  ],
+  "ib": [
+   5e-06,
+   "adi-lt6232-datasheet",
+   3,
+   "LT6232 input bias current 5 uA typ (analysis 11 hand check)"
+  ],
+  "ltc2292": {
+   "ain_dbfs": [
+    -1.0,
+    "adi-ltc2293-2292-2291-datasheet",
+    3,
+    "dynamic accuracy conditions AIN = -1 dBFS; p.15: SNR is relative to the fundamental"
+   ],
+   "crosstalk_db": [
+    -110.0,
+    "adi-ltc2293-2292-2291-datasheet",
+    3,
+    "crosstalk, fIN = Nyquist (p.15: onto a -1 dBFS channel from a full-scale one)"
+   ],
+   "sfdr_dbfs": [
+    90.0,
+    "adi-ltc2293-2292-2291-datasheet",
+    3,
+    "SFDR 2nd or 3rd harmonic typ, 5 MHz (p.15: relative to a full-scale signal)"
+   ],
+   "sfdr_min_dbfs": [
+    74.0,
+    "adi-ltc2293-2292-2291-datasheet",
+    3,
+    "SFDR 2nd or 3rd harmonic min, 20 MHz input"
+   ],
+   "snr_dbc": [
+    71.4,
+    "adi-ltc2293-2292-2291-datasheet",
+    3,
+    "SNR LTC2292 typ, 5 MHz input, AIN = -1 dBFS"
+   ],
+   "snr_min_dbc": [
+    69.6,
+    "adi-ltc2293-2292-2291-datasheet",
+    3,
+    "SNR LTC2292 min, 20 MHz input, full temperature"
+   ],
+   "span_vpp": [
+    2.0,
+    "adi-ltc2293-2292-2291-datasheet",
+    3,
+    "analog input range +-1 V (2 V p-p, SENSE = VDD)"
+   ],
+   "vcm_in_max_v": [
+    1.9,
+    "adi-ltc2293-2292-2291-datasheet",
+    3,
+    "VIN,CM differential input 1 / 1.5 / 1.9 V"
+   ],
+   "vcm_in_min_v": [
+    1.0,
+    "adi-ltc2293-2292-2291-datasheet",
+    3,
+    "VIN,CM differential input 1 / 1.5 / 1.9 V"
+   ],
+   "vdd_v": [
+    3.0,
+    "adi-ltc2293-2292-2291-datasheet",
+    5,
+    "VDD typ"
+   ],
+   "vin_absmax_over_vdd_v": [
+    0.3,
+    "adi-ltc2293-2292-2291-datasheet",
+    2,
+    "analog input voltage -0.3 V to VDD + 0.3 V"
+   ]
+  },
+  "shared_ref": [
+   "adi-ad9238-datasheet",
+   19,
+   "SHARED_REF low: the references decoupled independently 'can provide superior isolation between the dual channels'; SHARED_REF high with REFT_A-REFT_B and REFB_A-REFB_B shorted gives superior gain and offset matching"
+  ],
+  "vcm_range": [
+   "adi-ad9238-datasheet",
+   16,
+   "VCMMIN = VREF/2, VCMMAX = (AVDD + VREF)/2; common mode of midsupply recommended"
+  ]
+ },
+ "dynamic_range": {
+  "ad9238": {
+   "ad9238": {
+    "dr_band_db": 78.78208465538036,
+    "dr_nyq_db": 69.07610334845006,
+    "fe_band_uv": 67.37299553549893,
+    "fe_nyq_uv": 142.3539774588581,
+    "total_band_uv": 81.35434810250177,
+    "total_nyq_uv": 248.70231895479102
+   },
+   "ad9238_33": {
+    "dr_band_db": 78.78208465538036,
+    "dr_nyq_db": 69.07610334845006,
+    "fe_band_uv": 67.37299553549893,
+    "fe_nyq_uv": 142.3539774588581,
+    "total_band_uv": 81.35434810250177,
+    "total_nyq_uv": 248.70231895479102
+   },
+   "shared": {
+    "dr_band_db": 78.78208465538036,
+    "dr_nyq_db": 69.07610334845006,
+    "fe_band_uv": 67.37299553549893,
+    "fe_nyq_uv": 142.3539774588581,
+    "total_band_uv": 81.35434810250177,
+    "total_nyq_uv": 248.70231895479102
+   }
+  },
+  "adc": {
+   "ad9238": {
+    "band_uv": 45.60054196779547,
+    "density_nv_rthz": 45.60054196779547,
+    "noise_rms_uv": 203.9318233016454,
+    "snr_dbfs": 70.8,
+    "vfs_rms_v": 0.7071067811865475
+   },
+   "ltc2292": {
+    "band_uv": 37.92887875145917,
+    "density_nv_rthz": 37.92887875145917,
+    "noise_rms_uv": 169.62310239722012,
+    "snr_dbfs": 72.4,
+    "vfs_rms_v": 0.7071067811865475
+   },
+   "ltc2292_as_a11": {
+    "band_uv": 42.55690191011879,
+    "density_nv_rthz": 42.55690191011879,
+    "noise_rms_uv": 190.32025116563253,
+    "snr_dbfs": 71.4,
+    "vfs_rms_v": 0.7071067811865475
+   }
+  },
+  "band_hz": 1000000.0,
+  "decim_gain_db": 13.010299956639813,
+  "decimation": 20,
+  "front_end_uv": {
+   "ad9238": {
+    "band": 67.37299553549893,
+    "nyq": 142.3539774588581
+   },
+   "ad9238_33": {
+    "band": 67.37299553549893,
+    "nyq": 142.3539774588581
+   },
+   "shared": {
+    "band": 67.37299553549893,
+    "nyq": 142.3539774588581
+   },
+   "today": {
+    "band": 67.37360707619156,
+    "nyq": 142.48099519391013
+   }
+  },
+  "loss_db": {
+   "band": 0.4421995657638007,
+   "band_as_a11": 0.17967786450762446,
+   "nyq": 1.0051855769556113,
+   "nyq_as_a11": 0.39137292776339905
+  },
+  "ltc2292": {
+   "dr_band_db": 79.22428422114416,
+   "dr_nyq_db": 70.08128892540567,
+   "fe_band_uv": 67.37360707619156,
+   "fe_nyq_uv": 142.48099519391013,
+   "total_band_uv": 77.31625167970795,
+   "total_nyq_uv": 221.52388326838457
+  },
+  "ltc2292_as_a11": {
+   "dr_band_db": 78.96176251988798,
+   "dr_nyq_db": 69.46747627621346,
+   "fe_band_uv": 67.37360707619156,
+   "fe_nyq_uv": 142.48099519391013,
+   "total_band_uv": 79.68872461424215,
+   "total_nyq_uv": 237.74488847333078
+  },
+  "snr_dbfs": {
+   "ad9238": 70.8,
+   "ltc2292": 72.4,
+   "ltc2292_as_a11": 71.4
+  },
+  "snr_note": "both datasheets give SNR relative to the signal (adi-ad9238-datasheet p.15; adi-ltc2293-2292-2291-datasheet p.15) at -0.5 and -1 dBFS, so referred to full scale they are 70.8 and 72.4 dBFS. Analysis 11 and the temporary deck took the LTC2292's 71.4 dB as dBFS, which understates it by 1 dB; both readings are shown.",
+  "temp_deck_repro": {
+   "band_loss_db": 0.1797342200406149,
+   "inputs": "analysis/11_board_1rx/sim/adc_input.json rx1 front end, LTC2292 71.4 dBFS",
+   "nyq_loss_db": 0.3941536565942414
+  }
+ },
+ "half_lsb_uv": 244.140625,
+ "half_period_ns": 12.5,
+ "limits": {
+  "ad9238": {
+   "avdd_v": 3.0,
+   "pin_absmax_at_avdd_min_v": 3.2399999999999998,
+   "pin_absmax_v": 3.3,
+   "pin_absmin_v": -0.3,
+   "vcm_max_v": 2.0,
+   "vcm_min_v": 0.5
+  },
+  "ad9238_33": {
+   "avdd_v": 3.3,
+   "pin_absmax_at_avdd_min_v": 3.534,
+   "pin_absmax_v": 3.5999999999999996,
+   "pin_absmin_v": -0.3,
+   "vcm_max_v": 2.15,
+   "vcm_min_v": 0.5
+  },
+  "shared": {
+   "avdd_v": 3.0,
+   "pin_absmax_at_avdd_min_v": 3.2399999999999998,
+   "pin_absmax_v": 3.3,
+   "pin_absmin_v": -0.3,
+   "vcm_max_v": 2.0,
+   "vcm_min_v": 0.5
+  },
+  "today": {
+   "avdd_v": 3.0,
+   "pin_absmax_at_avdd_min_v": 3.2399999999999998,
+   "pin_absmax_v": 3.3,
+   "pin_absmin_v": -0.3,
+   "vcm_max_v": 1.9,
+   "vcm_min_v": 1.0
+  }
+ },
+ "ltspice_runs": 44,
+ "raw": "adc_input_sim.json",
+ "source": "analysis/16_adc_2rx/adc_input.py (LTspice stage: sim/adc_input_sim.json)",
+ "spurs": {
+  "ad9238": {
+   "angle_err_deg": {
+    "0": 0.0010255875951461007,
+    "60": 0.002051175190292201
+   },
+   "ghost_above_floor_db": 22.28208465538036,
+   "ghost_dbfs": -86.5,
+   "per_bin_floor_dbfs": -108.78208465538036,
+   "phase_err_deg": 0.003221978454523813,
+   "sfdr_dbfs": 86.5,
+   "xt_db": -85.0
+  },
+  "assumptions": "FFT of one chirp after decimation (N = sample_rate x chirp_duration, both target values), no window loss; ghost = the 2nd or 3rd harmonic of a near-full-scale beat tone at 2x or 3x its range, at the datasheet SFDR; angle error for two RX antennas lambda/2 apart (an assumption: the spacing is not set) and equal channel amplitudes, worst-case coupling phase: phase error atan(10^(xt/20)), angle error = phase error / (pi cos theta)",
+  "beat_hz_per_m": 2001.3845711889123,
+  "fft_gain_db": 30.0,
+  "ghost_band": {
+   "h2_max_range_m": 249.82704833333332,
+   "h3_max_range_m": 166.55136555555555
+  },
+  "ghost_delta_db": 3.5,
+  "lambda_m": 0.052137818782608696,
+  "ltc2292": {
+   "angle_err_deg": {
+    "0": 5.767302879592462e-05,
+    "60": 0.00011534605759184921
+   },
+   "ghost_above_floor_db": 19.22428422114416,
+   "ghost_dbfs": -90.0,
+   "per_bin_floor_dbfs": -109.22428422114416,
+   "phase_err_deg": 0.00018118516357554937,
+   "sfdr_dbfs": 90.0,
+   "xt_db": -110.0
+  },
+  "n_fft": 2000,
+  "shared_ref": [
+   "adi-ad9238-datasheet",
+   19,
+   "SHARED_REF low: the references decoupled independently 'can provide superior isolation between the dual channels'; SHARED_REF high with REFT_A-REFT_B and REFB_A-REFB_B shorted gives superior gain and offset matching"
+  ],
+  "shared_ref_low": "SHARED_REF to AGND (independent references, each channel's REFT/REFB decoupled on its own, as step 3's scratch placement does) for the isolation p.19 names; gain mismatch (+-0.05 % FSR matched, p.4) is a fixed amplitude error the angle calibration removes, crosstalk is not. Datasheet crosstalk -85 dB is not stated per SHARED_REF setting.",
+  "src": {
+   "fig8": [
+    "adi-ad9238-datasheet",
+    10,
+    "Fig. 8 AD9238-65 SNR/SFDR vs FS at fIN 32.5 MHz: SNR about 70 dBc flat 40-65 MSPS, SFDR 88-89 dBc at 40 MSPS; read from the graph"
+   ],
+   "sfdr_ad9238": [
+    "adi-ad9238-datasheet",
+    5,
+    "Table 2 SFDR -65 grade typ, fIN 2.4 MHz (p.15: input signal to peak spur)"
+   ],
+   "sfdr_ltc2292": [
+    "adi-ltc2293-2292-2291-datasheet",
+    3,
+    "SFDR 2nd or 3rd harmonic typ, 5 MHz (p.15: relative to a full-scale signal)"
+   ],
+   "xt_ad9238": [
+    "adi-ad9238-datasheet",
+    5,
+    "Table 2 crosstalk, full temperature (p.15: onto a -0.5 dBFS channel from a full-scale one, all spurs from coupling and mixing)"
+   ],
+   "xt_ltc2292": [
+    "adi-ltc2293-2292-2291-datasheet",
+    3,
+    "crosstalk, fIN = Nyquist (p.15: onto a -1 dBFS channel from a full-scale one)"
+   ]
+  },
+  "target_status": {
+   "chirp_bandwidth_hz": "set",
+   "chirp_duration_s": "assumed",
+   "freq_max_ghz": "set",
+   "freq_min_ghz": "set",
+   "sample_rate_hz": "assumed"
+  },
+  "targets": {
+   "chirp_bandwidth_hz": 300000000,
+   "chirp_duration_s": 0.001,
+   "freq_max_ghz": 5.9,
+   "freq_min_ghz": 5.6,
+   "sample_rate_hz": 2000000
+  }
+ },
+ "vcm_bias": {
+  "corner_hz": {
+   "per_channel": 132.62911924324612,
+   "shared": 66.31455962162306
+  },
+  "count": 2,
+  "decoupling": {
+   "/ADC_VCMA": [
+    "C216 2.2u",
+    "C219 100n",
+    "C63 100n"
+   ],
+   "/ADC_VCMB": [
+    "C31 2.2u",
+    "C30 100n",
+    "C41 100n"
+   ]
+  },
+  "i_3v0_ma": {
+   "per_channel": 3.0,
+   "per_channel_avdd_3v3": 3.3,
+   "shared": 1.5
+  },
+  "i_3v0_sim_ma": {
+   "ad9238": 3.0099861323833466,
+   "ad9238_33": 3.310000989586115,
+   "shared": 1.5099855372682214
+  },
+  "proposal": "one 1 k / 1 k divider from 3V0 per channel, on /ADC_VCMA and /ADC_VCMB, each node keeping today's decoupling (C216 2.2 uF, C219 100 nF, C63 100 nF on /ADC_VCMA; C31 2.2 uF, C30 100 nF, C41 100 nF on /ADC_VCMB), as the 1-RX R990/R991 with C30, C31, C41. A proposal: values and refdes are par-16's, the choice is the user's.",
+  "r_bot_ohm": 1000.0,
+  "r_top_ohm": 1000.0,
+  "scheme": "per_channel",
+  "src": [
+   [
+    "adi-ad9238-datasheet",
+    16,
+    "VCMMIN = VREF/2, VCMMAX = (AVDD + VREF)/2; common mode of midsupply recommended"
+   ],
+   [
+    "adi-ad9238-datasheet",
+    17,
+    "Fig. 33 differential transformer coupling: the input common mode from a 1 k / 1 k divider from AVDD with 0.1 uF"
+   ]
+  ],
+  "why": "per channel: the two inputs keep separate bias nodes as today (VCMA, VCMB), so nothing couples the channels through the bias; the shared divider saves one divider and 1.5 mA but joins the nodes. In the model both give the same settling, common mode and noise (see cases), so the choice rests on isolation against 1.5 mA and two 0402s."
+ },
+ "verdict": {
+  "clip_within_absmax": {
+   "ad9238": true,
+   "ad9238_33": true,
+   "today": true
+  },
+  "cm_ok": true,
+  "dr_loss_db": {
+   "band": 0.4421995657638007,
+   "band_as_a11": 0.17967786450762446,
+   "nyq": 1.0051855769556113,
+   "nyq_as_a11": 0.39137292776339905
+  },
+  "settle_basis": "after the linear (gain and delay) fit, worst of keep and reset, against 1/2 LSB (analysis 11)",
+  "settle_keep_total_lsb": {
+   "ad9238": 0.5295752366457076,
+   "today": 0.4286308730657176
+  },
+  "settle_nonlin_lsb": {
+   "ad9238": 0.12697927271619847,
+   "today": 0.10871543396304517
+  },
+  "settles_half_period": true,
+  "temp_deck_band_loss_db": 0.1797342200406149
+ }
+}
