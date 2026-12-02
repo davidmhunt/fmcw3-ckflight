@@ -10,6 +10,12 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "parts"))
 import apply_fields as af  # noqa: E402
 
+# Sheets as committed at 81bf54b, before par-04 step 3 applied the fields to the live ones
+# (git show 81bf54b:kicad/<sheet>.kicad_sch); the tests need a pre-apply state.
+FIXTURES = ROOT / "tests" / "fixtures"
+MIXER_PRE = FIXTURES / "mixer_pre_apply.kicad_sch"
+RX_PRE = FIXTURES / "rx_pre_apply.kicad_sch"
+
 FIELDS = {
     "U26": {"MPN": "5400BL15B0050001E", "Manufacturer": "Johanson", "LCSC": "C1"},
     "R22": {"MPN": "not in this sheet"},
@@ -17,7 +23,7 @@ FIELDS = {
 
 
 def test_fields_added_and_nothing_else_changes(tmp_path):
-    src = (ROOT / "kicad" / "mixer.kicad_sch").read_text()
+    src = MIXER_PRE.read_text()
     sheet = tmp_path / "mixer.kicad_sch"
     sheet.write_text(src)
     old = sheet.read_text()
@@ -35,10 +41,13 @@ def test_fields_added_and_nothing_else_changes(tmp_path):
     # the same field set again is a no-op (idempotent)
     again, ch2 = af.edit_text(new, FIELDS)
     assert ch2 == [] and again == new
+    # step 3 applied the real field set to the live sheet, so applying it again changes nothing
+    live = (ROOT / "kicad" / "mixer.kicad_sch").read_text()
+    assert af.edit_text(live, af.load_fields()["2rx"])[1] == []
 
 
 def test_existing_field_only_has_its_value_replaced():
-    src = (ROOT / "kicad" / "mixer.kicad_sch").read_text()
+    src = MIXER_PRE.read_text()
     once, _ = af.edit_text(src, {"U26": {"MPN": "AAA"}})
     twice, ch = af.edit_text(once, {"U26": {"MPN": "BBB"}})
     assert ch == [("U26", "MPN", "AAA", "BBB")]
@@ -46,14 +55,14 @@ def test_existing_field_only_has_its_value_replaced():
 
 
 def test_quotes_are_escaped():
-    src = (ROOT / "kicad" / "rx.kicad_sch").read_text()
+    src = RX_PRE.read_text()
     new, ch = af.edit_text(src, {"R22": {"MPN": 'A"B'}})
     assert ch and '(property "MPN" "A\\"B"' in new
     assert af.edit_text(new, {"R22": {"MPN": 'A"B'}})[1] == []
 
 
 def test_shared_symbol_of_a_twice_used_sheet():
-    src = (ROOT / "kicad" / "rx.kicad_sch").read_text()
+    src = RX_PRE.read_text()
     refs = [r for r, _, _ in af.symbols(src)]
     assert any(set(r) >= {"C42", "C52"} for r in refs)
     _, ch = af.edit_text(src, {"C52": {"MPN": "X"}})
