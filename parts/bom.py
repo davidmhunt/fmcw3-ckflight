@@ -2,7 +2,6 @@
 """Grouped BOM from the schematic, headless (kicad-cli), with a class per group.
 
 usage: parts/bom.py [--targets NAME] [--boards N] [--spares N] [--offline] [--check]
-                    [--defer ID ...]
                     [--out parts/out/bom.csv]
                     [--schematic kicad/fmcw3.kicad_sch] [--pcb kicad/fmcw3.kicad_pcb]
                     [--project kicad]
@@ -15,9 +14,7 @@ Writes parts/out/bom.csv, availability.csv (JLC and DigiKey side by side with a 
 line: JLC assemble, consign from DigiKey, hand-solder, unresolved; also not fitted, no part)
 and parts/out/jlc/bom.csv + cpl.csv in JLCPCB's formats. Boards default to board_quantity in
 the target set (tools/targets.py); --boards overrides. --offline uses the caches only;
---check exits 1 when a placed part has no MPN. --defer ID (repeatable) lets a missing MPN pass
-when its row in parts/final_parts.csv for this board (2rx for kicad, 1rx for kicad-1rx) has
-applied_by ID; the deferred refs are printed with their directive.
+--check exits 1 when a placed part has no MPN.
 
 Exports every symbol with `kicad-cli sch export bom`, then groups by value, footprint and the
 part-number fields (MPN, Manufacturer, LCSC, DigiKey PN). Each group gets a class:
@@ -384,43 +381,6 @@ def missing_mpn(groups: list[dict]) -> list[dict]:
             or (g["class"] == "nopart" and not is_mechanical(g))]
 
 
-FINAL_PARTS = ROOT / "parts" / "final_parts.csv"
-
-
-def board_name(tag: str) -> str:
-    """final_parts.csv board column: 1rx for kicad-1rx, 2rx for kicad."""
-    return tag or "2rx"
-
-
-def deferred_refs(board: str, ids, path: Path = FINAL_PARTS) -> dict[str, str]:
-    """ref -> directive id for the rows of `board` whose applied_by is one of `ids`."""
-    ids = set(ids)
-    out: dict[str, str] = {}
-    if not ids or not path.is_file():
-        return out
-    with path.open(newline="") as fh:
-        for rec in csv.DictReader(fh):
-            if rec["board"].strip() == board and rec["applied_by"].strip() in ids:
-                for ref in rec["refs"].split(";"):
-                    out[ref.strip()] = rec["applied_by"].strip()
-    return out
-
-
-def split_deferred(bad: list[dict], deferred: dict[str, str]):
-    """(still missing groups, {directive: [deferred refs]}). A deferred ref leaves its group."""
-    left, done = [], {}
-    for g in bad:
-        keep = [r for r in g["refs"] if r not in deferred]
-        for r in g["refs"]:
-            if r in deferred:
-                done.setdefault(deferred[r], []).append(r)
-        if keep:
-            left.append({**g, "refs": keep, "qty": len(keep)})
-    for refs in done.values():
-        refs.sort(key=ref_key)
-    return left, done
-
-
 def compare_legacy(groups: list[dict], path: Path = LEGACY_PARTS) -> str:
     """One line comparing the ref set with the upstream parts.csv kept in parts/legacy/."""
     if not path.is_file():
@@ -452,9 +412,6 @@ def main(argv=None) -> int:
                     help="use the caches only (JLC database, DigiKey answers); never touch the network")
     ap.add_argument("--check", action="store_true",
                     help="exit 1 when a placed part has no MPN")
-    ap.add_argument("--defer", action="append", default=[], metavar="ID",
-                    help="with --check: a placed part without an MPN passes when its row in "
-                         "parts/final_parts.csv (this board) has applied_by ID; repeatable")
     a = ap.parse_args(argv)
     proj = project_from(a)
     a.schematic = a.schematic or proj.sch
@@ -493,10 +450,6 @@ def main(argv=None) -> int:
     print(f"wrote {out_dir / 'availability.csv'}, {out_dir / 'jlc' / 'bom.csv'}, "
           f"{out_dir / 'jlc' / 'cpl.csv'}")
     bad = missing_mpn(groups)
-    if a.defer:
-        bad, done = split_deferred(bad, deferred_refs(board_name(proj.tag), a.defer))
-        for did in sorted(done):
-            print(f"deferred to {did}: {', '.join(done[did])}")
     if bad:
         refs = sum(g["qty"] for g in bad)
         print(f"{len(bad)} lines ({refs} refs) are placed parts without an MPN")

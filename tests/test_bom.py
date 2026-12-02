@@ -232,62 +232,26 @@ def test_matches_production_bom():
     assert next(g for g in gs if "R26" in g["refs"])["Value"] == "1k"
 
 
-# ---------------------------------------------------------------- --defer (par-04 step 5)
+# ---------------------------------------------------------------- strict --check (par-17)
 
 HDR = ('"Reference","Value","Footprint","DNP","EXCLUDE_FROM_BOM","MPN","Manufacturer","LCSC",'
        '"DigiKey PN"\n')
-FINAL = ("board,refs,applied_by\n"
-         "2rx,L5;L6,par-12\n"
-         "2rx,U9,par-99\n"
-         "1rx,U8,rx1-03\n"
-         "1rx,L5,\n")
 
 
-def final_csv(tmp_path):
-    p = tmp_path / "final_parts.csv"
-    p.write_text(FINAL)
-    return p
+def test_defer_option_is_rejected():
+    with pytest.raises(SystemExit) as e:
+        bom.main(["--defer", "par-12", "--check"])
+    assert e.value.code == 2
 
 
-def test_deferred_refs_by_board_and_id(tmp_path):
-    p = final_csv(tmp_path)
-    assert bom.deferred_refs("2rx", ["par-12"], p) == {"L5": "par-12", "L6": "par-12"}
-    assert bom.deferred_refs("1rx", ["par-12"], p) == {}
-    assert bom.deferred_refs("1rx", ["rx1-03"], p) == {"U8": "rx1-03"}
-    assert bom.deferred_refs("2rx", [], p) == {}
-    assert bom.board_name("") == "2rx" and bom.board_name("1rx") == "1rx"
-
-
-def test_deferred_ref_passes_and_is_listed(tmp_path):
-    rows = bom.parse_export(HDR + '"L5","1u","F:L","","","","","",""\n'
-                                  '"L6","1u","F:L","","","","","",""\n')
-    bad = bom.missing_mpn(bom.group_rows(rows))
-    left, done = bom.split_deferred(bad, bom.deferred_refs("2rx", ["par-12"], final_csv(tmp_path)))
-    assert left == [] and done == {"par-12": ["L5", "L6"]}
-
-
-def test_undeferred_missing_mpn_still_fails(tmp_path):
+def test_missing_mpn_is_listed():
     rows = bom.parse_export(HDR + '"L5","1u","F:L","","","","","",""\n'
                                   '"U9","X","F:U","","","","","",""\n'
-                                  '"U8","Y","F:U","","","","","",""\n')
+                                  '"U8","Y","F:U","","","U8X","TI","",""\n')
     bad = bom.missing_mpn(bom.group_rows(rows))
-    left, done = bom.split_deferred(bad, bom.deferred_refs("2rx", ["par-12"], final_csv(tmp_path)))
-    assert done == {"par-12": ["L5"]}
-    assert sorted(r for g in left for r in g["refs"]) == ["U8", "U9"]   # par-99 not deferred
-
-
-def test_no_defer_unchanged(tmp_path):
-    bad = bom.missing_mpn(bom.group_rows(bom.parse_export(RAW)))
-    left, done = bom.split_deferred(bad, bom.deferred_refs("2rx", [], final_csv(tmp_path)))
-    assert done == {} and [g["refs"] for g in left] == [g["refs"] for g in bad]
+    assert sorted(r for g in bad for r in g["refs"]) == ["L5", "U9"]
 
 
 @pytest.mark.skipif(not shutil.which("kicad-cli"), reason="kicad-cli not available")
-def test_real_schematic_defer_par12():
-    # par-12 step 6 wrote the MPN fields of L5-L7, Y2, U12, U21 (and the new parts) into the 2-RX
-    # schematic, so nothing is left to defer: the real schematic passes the check on its own, and
-    # --defer par-12 has nothing to report.
-    bad = bom.missing_mpn(bom.build())
-    assert bad == []
-    left, done = bom.split_deferred(bad, bom.deferred_refs("2rx", ["par-12"]))
-    assert left == [] and done == {}
+def test_real_schematic_has_no_missing_mpn():
+    assert bom.missing_mpn(bom.build()) == []

@@ -22,11 +22,7 @@ boards. A read, not a fix: nothing is ordered and no substitute is chosen (par-0
 Options: `--targets NAME` (target set giving `board_quantity`, default `default`), `--boards N`
 (overrides it), `--spares N` (extra parts per line), `--offline` (caches only, no network),
 `--check` (exit 1 when a placed part has no MPN, generic passives included; only vias, pads,
-mounting holes, the printed coupler and not-fitted lines do not count), `--defer ID`
-(repeatable; with `--check`, a missing MPN passes when its row in `final_parts.csv` for the board
-checked, `2rx` for `kicad/` and `1rx` for `kicad-1rx/`, has `applied_by` equal to ID, e.g.
-`--defer par-12`; the deferred refs are printed as `deferred to par-12: L5, L6, ...`, and any
-other missing MPN still fails).
+mounting holes, the printed coupler and not-fitted lines do not count).
 
 ## Two projects: `--project`
 
