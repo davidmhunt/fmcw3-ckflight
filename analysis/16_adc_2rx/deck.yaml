@@ -10,7 +10,7 @@ slides:
   title: Result at a glance
   bullets:
   - 'Power: U39 (LP5907-3.0) carries 194.7 mA typical and 235.7 mA at the bound against 250 mA (94.3 %); today 95.2 mA. Tj of U39 is 122.1 C at 85 C ambient (125 C limit).'
-  - 'Routing: A1 routed 48 of 50 nets without a layout change (open: /fpga/ADC_OE1). A2 routed 68 of 73; the best A2 run (A2m flexible) routed every data net and left /3V3D, /ADC1-, /ADC2+, /fpga/adc/3V0 open.'
+  - 'Routing: A1 routed 48 of 50 nets without a layout change (open: /fpga/ADC_OE1). A2 routed 68 of 73; every data net routed in: A1, A2m, A2 flexible, A2m flexible; A2m flexible (67 of 71) leaves /3V3D, /ADC2+, /fpga/adc/3V0 open.'
   - 'Input: settling 0.5 LSB class (0.127 LSB non-linear), common mode 1.545 V, dynamic range 0.44 dB below the LTC2292 after decimation.'
   - 'Open for you: A1 or A2, and the U39 option. Nothing under kicad/ or kicad-1rx/ was changed.'
   note: Every number is from a datasheet on file (manifest id and page) or from the scripts of analysis/16_adc_2rx (sim/*.json).
@@ -46,17 +46,18 @@ slides:
   title: 'Power: U39 options, JLC stock first'
   table: u39_options.csv
   widths:
-  - 3.35
-  - 1.38
-  - 1.18
-  - 1.57
-  - 1.38
-  - 1.77
-  - 1.77
-  size: 9
-  max_h: 4.6
-  note: No Basic or Preferred LDO fits; all are Extended. RT9013 and ME6211 noise is from the JLC listing until their datasheets are fetched (docs/user-fetch.md).
-  sources: sim/power.json u39_options; ti-lp5907-datasheet p.1; ti-tlv755p-datasheet
+  - 2.16
+  - 0.83
+  - 0.75
+  - 2.5
+  - 2.5
+  - 0.83
+  - 1.83
+  - 1.0
+  size: 8
+  max_h: 4.8
+  note: No Basic or Preferred LDO fits; all are Extended. RT9013 from its datasheet on file; ME6211 noise and PSRR are from the JLC listing until its datasheet is saved (docs/user-fetch.md).
+  sources: sim/power.json u39_options; ti-lp5907-datasheet p.5; ti-tlv755p-datasheet p.5, p.6; richtek-rt9013-datasheet p.2, p.3, p.4, p.7
 - layout: figure
   title: A1 routes on today's board (proposal)
   figure: route_a1_layers.png
@@ -70,7 +71,7 @@ slides:
 - layout: figure
   title: A2m with the flexible placement (proposal)
   figure: route_a2mf_layers.png
-  note: 'Only C1004 and C225 moved. 66 of 71; open: /3V3D, /ADC1-, /ADC2+, /fpga/adc/3V0.'
+  note: '6 parts moved (5 existing board parts), listed in the report. 67 of 71; open: /3V3D, /ADC2+, /fpga/adc/3V0.'
   sources: analysis/16_adc_2rx/sim/route.json run a2mf
 - layout: table
   title: 'Routing: every run'
@@ -89,6 +90,32 @@ slides:
   max_h: 3.6
   note: 'Freerouting 2.5.0, optimizer off, existing copper locked. The GND open item is a setup artifact (two pours of the scratch copy). DRC: new items against the 2-RX baseline.'
   sources: analysis/16_adc_2rx/sim/route.json
+- layout: table
+  title: 'Flexible placement: parts moved (proposal)'
+  table: flex_moves.csv
+  widths:
+  - 1.0
+  - 1.0
+  - 3.6
+  - 3.6
+  - 3.0
+  size: 9
+  max_h: 4.0
+  note: A proposal for A2 and A2m; the input-network resistors move toward the U45 jumpers, the DRVDD caps under U8.
+  sources: analysis/16_adc_2rx/route.py FLEX_V3; sim/route.json plan.flex_changes
+- layout: table
+  title: 'Flexible placement: the iterations'
+  table: flex_iterations.csv
+  widths:
+  - 0.87
+  - 4.84
+  - 1.07
+  - 1.16
+  - 4.46
+  size: 8
+  max_h: 4.4
+  note: Iteration 3 is the one in use; the others are kept for the record.
+  sources: analysis/16_adc_2rx/sim/route_iterations.json
 - layout: table
   title: 'Routing: what is left open and why'
   table: route_open.csv
@@ -123,6 +150,20 @@ slides:
   max_h: 4.4
   note: No IBIS model is on file, so the 1 ns edge is an assumption.
   sources: adi-ad9238-datasheet p.6, p.17, p.19, p.23, p.34; sim/route.json
+- layout: table
+  title: 'Keep-out: data nets to the clock and analog inputs'
+  table: keepout.csv
+  widths:
+  - 1.6
+  - 2.4
+  - 3.0
+  - 1.6
+  - 2.4
+  - 1.0
+  size: 10
+  max_h: 3.4
+  note: Criterion 0.254 mm edge to edge (2 x 0.127 mm, the 3W rule of thumb; a study criterion, not a datasheet number).
+  sources: sim/route.json keepout; adi-ad9238-datasheet p.17 (qualitative only)
 - layout: figure
   title: 'Input stage: settling and noise'
   figure: adc_input_settling_noise.png

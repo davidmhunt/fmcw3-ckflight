@@ -58,6 +58,7 @@ DS = "adi-ad9238-datasheet"
 LTC = "adi-ltc2293-2292-2291-datasheet"
 LP = "ti-lp5907-datasheet"
 TLV = "ti-tlv755p-datasheet"
+RT = "richtek-rt9013-datasheet"      # user-saved 2026-12-02, sha256 pinned (commit 3ab2991); PDF page = printed page
 LMR = "ti-lmr51420-datasheet"
 
 F_S = 40.0                       # MHz, Y2 40.000 MHz (currents.F_ADC)
@@ -75,10 +76,12 @@ TA = (25.0, 85.0)
 
 THETA = {"LP5907": (193.4, LP, 5, "RthetaJA DBV (SOT-23) 193.4 C/W"),
          "TLV755P": (231.1, TLV, 5, "RthetaJA DBV (SOT-23-5) 231.1 C/W, JEDEC board (100.8 C/W on the TI EVM)"),
+         "RT9013": (250.0, RT, 3, "SOT-23-5 thetaJA 250 C/W, JEDEC 51-3 low-conductivity board (Note 2)"),
          "AD9238": (54.0, DS, 7, "64-lead LQFP thetaJA 54 C/W, 4-layer board, still air"),
          "LTC2292": (20.0, LTC, 2, "TJMAX 125 C, thetaJA 20 C/W (QFN-64, exposed pad)")}
 TJ_LIMIT = {"LP5907": (125.0, LP, 4, "operating junction temperature -40 to 125 C"),
             "TLV755P": (125.0, TLV, 5, "operating range TJ -40 to 125 C"),
+            "RT9013": (125.0, RT, 3, "recommended operating junction temperature -40 to 125 C (150 C absolute maximum)"),
             "AD9238": (150.0, DS, 7, "junction temperature 150 C (absolute maximum); ambient -40 to 85 C"),
             "LTC2292": (125.0, LTC, 2, "TJMAX 125 C")}
 
@@ -128,6 +131,21 @@ RATING = {
 # 1.1 V dropout against 0.81 V of headroom from 3V8, HT75xx 100 mA, 78xx; none is a 3.0 or 3.3 V, 500 mA,
 # low-noise SOT-23-5). Need for 3 boards: 3 (one U39 per board).
 NEED = 3
+# RT9013 from the user-saved datasheet (richtek-rt9013-datasheet, DS9013-10 April 2011; 13 pages, PDF page = printed
+# page). Read 2026-12-02: pinout p.2, ratings and thetaJA p.3, noise p.3, PSRR p.4 and the graph on p.7, dropout and
+# current limit p.3, thermal formulas p.9.
+RT_NOISE = ("p.3: 30 uVrms at VOUT 1.5 V, COUT 1 uF, IOUT 0 mA; bandwidth not stated; no 3.0 V or 3.3 V figure "
+            "(not comparable to the LP5907's 6.5 uVrms in 10 Hz to 100 kHz)")
+RT_PSRR = {"100 Hz": 50, "1 kHz": 52, "10 kHz": 50, "100 kHz": 38}
+RT_PSRR_NOTE = ("p.4: -50 dB at 10 kHz, IOUT 100 mA (table); 100 Hz, 1 kHz and 100 kHz READ FROM THE p.7 GRAPH "
+                "(VIN 2.5 to 2.6 V, 1.5 V out, 100 mA curve, +-3 dB)")
+RT_SRC = [[RT, 2, "SOT-23-5 pinout VIN 1, GND 2, EN 3, NC 4, VOUT 5 (the LP5907 SOT-23 pinout; pin 4 is NC, not BP)"],
+          [RT, 3, "500 mA; ILIM 0.5 min / 0.6 typ A; dropout 250 mV typ, 400 mV max at 500 mA; noise 30 uVrms "
+                  "(VOUT 1.5 V, 0 mA); thetaJA SOT-23-5 250 C/W; Tj 125 C recommended, 150 C absolute"],
+          [RT, 4, "PSRR -50 dB at 100 mA, 10 kHz"], [RT, 7, "PSRR graph (read from a graph)"],
+          ["jlc", "C130823 / C47773", "JLC listing: stock and package only"]]
+RT_PIN = ("confirmed on the datasheet (p.2): SOT-23-5 VIN 1, GND 2, EN 3, NC 4, VOUT 5 equals the LP5907 pinout "
+          "(IN 1, GND 2, EN 3, NC 4, OUT 5); EN is CMOS and must not float, as U39 pin 3 is tied to 3V8")
 OPTIONS = [
     dict(key="keep", label="keep the LP5907-3.0", mpn="LP5907MFX-3.0/NOPB", lcsc="C475492", library="Extended",
          stock=23808, vout=3.0, rating_mA=250.0, family="LP5907", pin_compatible=True, datasheet=LP,
@@ -147,12 +165,9 @@ OPTIONS = [
               [TLV, 6, "VDO 325 mV max at 500 mA (2.5 V <= VOUT < 3.3 V); PSRR 52/46/52 dB at 1 kHz/100 kHz/1 MHz; "
                        "noise 71.5 uVrms at 1.2 V"]]),
     dict(key="rt9013_30", label="RT9013-30GB, 3.0 V 500 mA", mpn="RT9013-30GB(Z00)", lcsc="C130823",
-         library="Extended", stock=9250, vout=3.0, rating_mA=500.0, family="RT9013", pin_compatible=None,
-         datasheet="richtek-rt9013-datasheet", noise_uV=30.0, noise_note="JLC listing (datasheet pending)",
-         psrr_db={"10 kHz": 50}, psrr_note="JLC listing (datasheet pending)",
-         src=[["jlc", "C130823", "JLC listing: 500 mA, 250 mV at 500 mA, 30 uVrms, 50 dB at 10 kHz, SOT-23-5"]],
-         pin_note="pin 4 of the RT9013 SOT-23-5 is BP (noise bypass) where the LP5907 has NC: to confirm on the "
-                  "datasheet (richtek-rt9013-datasheet, user-fetch) that BP may be left open on the existing pad"),
+         library="Extended", stock=9250, vout=3.0, rating_mA=500.0, family="RT9013", pin_compatible=True,
+         datasheet=RT, noise_uV=30.0, noise_note=RT_NOISE, psrr_db=RT_PSRR, psrr_note=RT_PSRR_NOTE,
+         src=RT_SRC, pin_note=RT_PIN),
     dict(key="me6211_30", label="ME6211C30M5G-N, 3.0 V 500 mA", mpn="ME6211C30M5G-N", lcsc="C403651",
          library="Extended", stock=13743, vout=3.0, rating_mA=500.0, family="ME6211", pin_compatible=None,
          datasheet="microne-me6211-datasheet", noise_uV=50.0, noise_note="JLC listing (datasheet pending)",
@@ -170,11 +185,9 @@ OPTIONS = [
          psrr_db={"1 kHz": 52, "100 kHz": 46, "1 MHz": 52}, psrr_note="IOUT 50 mA",
          src=[[TLV, 3, "pinout as the LP5907"], [TLV, 6, "VDO 238 mV max at 500 mA (3.3 V <= VOUT < 5 V)"]]),
     dict(key="rt9013_33", label="AVDD at 3.3 V: RT9013-33GB", mpn="RT9013-33GB", lcsc="C47773",
-         library="Extended", stock=291613, vout=3.3, rating_mA=500.0, family="RT9013", pin_compatible=None,
-         datasheet="richtek-rt9013-datasheet", noise_uV=30.0, noise_note="JLC listing (datasheet pending)",
-         psrr_db={"10 kHz": 50}, psrr_note="JLC listing (datasheet pending)",
-         src=[["jlc", "C47773", "JLC listing: 500 mA, 400 mV at 500 mA, 30 uVrms, 50 dB at 10 kHz, SOT-23-5"]],
-         pin_note="pin 4 BP against the LP5907 NC: to confirm on the datasheet"),
+         library="Extended", stock=291613, vout=3.3, rating_mA=500.0, family="RT9013", pin_compatible=True,
+         datasheet=RT, noise_uV=30.0, noise_note=RT_NOISE, psrr_db=RT_PSRR, psrr_note=RT_PSRR_NOTE,
+         src=RT_SRC, pin_note=RT_PIN),
 ]
 
 # Logic-level limits of the AD9238 inputs (OEB, DFS, CLK, DCS, MUX_SELECT, SHARED_REF, PDWN): -0.3 V to
@@ -417,15 +430,23 @@ def options(b_ad, rows_ad):
 RECOMMENDATION = (
     "Recommendation (the choice is the user's): AVDD at 3.3 V from a 500 mA SOT-23-5 LDO on the existing U39 pads. "
     "That class of option clears the three limits this budget finds: the U39 load at the bound (the LP5907 runs "
-    "at {keep_use}% of its 250 mA there, and its current limit is 250 mA minimum), the U39 junction at 85 C ambient "
-    "({keep_tj} C against 125 C for the LP5907-3.0, {tlv30_tj} C for the TLV75530 in its JEDEC package, "
+    "at {keep_use}% of its 250 mA there, and its current limit is 250 mA minimum, ti-lp5907-datasheet p.4 and p.5), "
+    "the U39 junction at 85 C ambient "
+    "({keep_tj} C against 125 C for the LP5907-3.0 at 193.4 C/W, ti-lp5907-datasheet p.5, {tlv30_tj} C for the TLV75530 in its JEDEC package, "
     "{tlv33_tj} C for the TLV75533), and the AD9238 logic-input limit AVDD + 0.3 V, which the 3.3 V clock and "
-    "FPGA lines exceed by up to {lim30} V at AVDD 3.0 V (as they do today on the LTC2292, p.2) and clear by "
+    "FPGA lines exceed by up to {lim30} V at AVDD 3.0 V (as they do today on the LTC2292, adi-ltc2293-2292-2291-datasheet p.2) and clear by "
     "{lim33} V at AVDD 3.3 V. U8 then reaches {u8_33} C at 85 C ambient at the bound (150 C limit). "
-    "Part: RT9013-33GB (JLC C47773, Extended, {rt_stock} in stock, 30 uVrms per the JLC listing) once its "
-    "datasheet (user-fetch) confirms the listing, its theta-JA, and that pin 4 (BP) may sit on the LP5907's NC "
-    "pad; else TLV75533PDBVR (C404027, datasheet on file, pin-compatible), about 10x noisier than the LP5907 "
-    "(71.5 uVrms at 1.2 V out, no 3.3 V figure). Keeping the LP5907-3.0 holds at 25 C typical but leaves "
+    "Part: RT9013-33GB (JLC C47773, Extended, {rt_stock} in stock). Checked against its datasheet on file "
+    "(richtek-rt9013-datasheet): pin-compatible with the LP5907 (SOT-23-5 pin 4 is NC, p.2), 500 mA and 250 mV "
+    "dropout against 0.5 V of headroom (p.3), thetaJA 250 C/W (p.3) giving {rt_tj} C at 85 C ambient at the "
+    "bound (125 C limit). The price is noise and rejection: 30 uVrms at 1.5 V out (p.3, no 3.3 V figure, "
+    "bandwidth not stated) against the LP5907's 6.5 uVrms (ti-lp5907-datasheet p.5), and PSRR 50 dB at 10 kHz (p.4) "
+    "against 65 dB (ti-lp5907-datasheet p.5); the "
+    "ADC supply is a noise path, and the lowest-noise 3.3 V option is the LP5907-3.3 ({lp33_use}% of its rating "
+    "at the bound, {lp33_typ}% typical). The alternative is TLV75533PDBVR (C404027, pin-compatible; 71.5 uVrms "
+    "at 1.2 V out, ti-tlv755p-datasheet p.6, theta-JA 231.1 C/W p.5). What the RT9013's extra supply noise does to the AD9238 is not simulated (no supply "
+    "noise model of the ADC is on file), so it is an open point for you. Keeping the LP5907-3.0 holds at 25 C "
+    "typical but leaves "
     "{keep_margin} mA at the bound and {keep_th} C of junction margin at 85 C, and keeps the input-limit "
     "excess; the LP5907-3.3 fixes the input limit but runs at {lp33_use}% of its rating at the bound.")
 
@@ -449,7 +470,8 @@ def build():
         u8_33=ob["rt9013_33"]["u8_thermal"]["max"]["tj_C"]["85"], rt_stock=ob["rt9013_33"]["stock"],
         keep_margin=ob["keep"]["margin_mA"]["max"],
         keep_th=round(125.0 - ob["keep"]["thermal"]["max"]["tj_C"]["85"], 1),
-        lp33_use=ob["lp5907_33"]["use_pct"]["max"])
+        lp33_use=ob["lp5907_33"]["use_pct"]["max"], lp33_typ=ob["lp5907_33"]["use_pct"]["typ"],
+        rt_tj=ob["rt9013_33"]["thermal"]["max"]["tj_C"]["85"])
     changed = {k: [r for r in rows[k] if r["ref"] in ("U8", "R91", "RVCM")] for k in rows}
     d = dict(
         source="analysis/16_adc_2rx/power.py; analysis 12 consumers.json, currents.py, loads.py, vccint.json; mA",
@@ -522,6 +544,7 @@ def check(d):
     assert ob["keep"]["use_pct"]["max"] > 90 and ob["lp5907_33"]["use_pct"]["max"] > 100
     assert ob["tlv75530"]["fits_thermal"] is False and ob["tlv75533"]["fits_thermal"] is True
     assert ob["tlv75533"]["fits_current"] and ob["rt9013_33"]["fits_current"]
+    assert ob["rt9013_33"]["fits_thermal"] is True and ob["rt9013_33"]["pin_compatible"] is True   # datasheet p.2, p.3
     assert ob["rt9013_33"]["u8_thermal"]["max"]["ok_85C"]
     # margins are rating - load
     for case in m.values():

@@ -233,14 +233,41 @@ FLEX_ITER1 = dict(
 # decoupling moved: the 10 uF DRVDD C1004 out of the port B/port A corridor (it sat at x 147.6 on the bottom, with
 # its fan-out vias in the path of the bus) to the bottom under the body next to pin 41; C225 (pin 29) on the
 # bottom right under the north pour strip so its via drops into the L6 3V3D pour.
-FLEX_PLACE = {           # study parts: ref -> (dx, dy, rot, side), overrides PLACE_COMMON
-    "C1004": (-2.60, 0.60, 90, "B"),    # DRVDD 10 uF, under the body, 1.6 mm from pin 41
-    "C225": (-1.80, -4.20, 0, "B"),     # DRVDD pin 29 (north): pads at y 90.4, over the L6 pour strip
-}
-FLEX_ARR_A = None        # ref -> (dx, dy, rot, pins, side); None = as ARR_A
-FLEX_ARR_B = None
-FLEX_DISC = None
-FLEX_MOVE = {}           # other parts in FLEX_AREA: ref -> (x, y, rot, side) absolute (mm)
+FLEX_V2 = dict(place={"C1004": (-2.60, 0.60, 90, "B"),    # DRVDD 10 uF, under the body, 1.6 mm from pin 41
+                      "C225": (-1.80, -4.20, 0, "B")},     # DRVDD pin 29 (north): pads at y 90.4, over the pour strip
+               arr_a=None, arr_b=None, disc=None, move={})
+# Iteration 3 (the user's offer to move existing passives): the existing input-network parts of channel B (R98, R100,
+# C166, C167, C168) and channel A (R97, R99, C163, C164, C165) move toward the U45 jumper pads, so /ADC1- and /ADC2+,
+# the two analog lines that stayed open in iterations 1-2 (13 mm down the east strip), get a short run from the
+# series resistors to the jumpers; the 100 pF capacitors stay at the pins' side. Mirrored between channels.
+FLEX_V3 = dict(place={**FLEX_V2["place"],
+                      "R100": (9.60, 8.20, 0, "F"), "R98": (9.60, 9.60, 0, "F"),
+                      "R99": (9.60, 11.40, 0, "F"), "R97": (9.60, 13.00, 0, "F")},
+               arr_a=None, arr_b=None, disc=None, move={})
+# Iteration 4: iteration 3 plus the port A arrays RN2 and RN3 on the bottom under the south face (fan-in vias), to
+# free the L1 escape room south of U8 for DA3 and the other port A lines.
+FLEX_V4 = dict(place=FLEX_V3["place"],
+               arr_a={"RN1": (-6.30, 2.60, 0, [44, 45, 46, 47], "F"), "RN2": (-3.25, 6.30, 90, [48, 49, 50, 51], "B"),
+                      "RN3": (-0.60, 6.30, 90, [54, 55, 56, 57], "B")},
+               arr_b=None, disc=None, move={})
+# Iteration 3 result: A2 68/73 and A2m 67/71 with every data net and /ADC1- routed, the clock gap 0.37 / 0.33 mm;
+# /ADC2+ stayed open (R97 at y 107.6 could not reach the existing /ADC2+ copper that ends at 164.87, 110.45).
+# Iteration 4 (arrays on the bottom) was worse: 65/73 and 55/71.
+# Iteration 5: iteration 3 with R97 on the end of the existing /ADC2+ track (pad 2 at 164.88, 110.45).
+FLEX_V5 = dict(place={**FLEX_V3["place"], "R97": (10.25, 15.86, 0, "F")}, arr_a=None, arr_b=None, disc=None, move={})
+# Iteration 6: iteration 3 with R97 and R99 swapped in order and R97 level with the JP5 pads (y 108.85).
+FLEX_V6 = dict(place={**FLEX_V3["place"], "R99": (9.60, 12.40, 0, "F"), "R97": (9.60, 14.25, 0, "F")},
+               arr_a=None, arr_b=None, disc=None, move={})
+FLEX_VARIANTS = {2: FLEX_V2, 3: FLEX_V3, 4: FLEX_V4, 5: FLEX_V5, 6: FLEX_V6}
+# Iteration 5 result: 66/73 and 67/71 (/ADC_CLK open: the long R97 stub crowded the clock); iteration 6: 65/73 and
+# 61/71 (the /ADC2 lines open). Iteration 3 is the best of the six (1, 2 and 4 to 6) and is the one in use.
+FLEX_VARIANT = 3
+
+
+def _flex(key):
+    return FLEX_VARIANTS[FLEX_VARIANT][key]
+
+
 
 
 def placement(flex, opt="a2"):
@@ -249,23 +276,33 @@ def placement(flex, opt="a2"):
         return PLACE_COMMON, ARR_A1, {}, DISC_A1
     if not flex:
         return PLACE_COMMON, ARR_A, ARR_B, DISC
-    return ({**PLACE_COMMON, **FLEX_PLACE}, FLEX_ARR_A or ARR_A, FLEX_ARR_B or ARR_B, FLEX_DISC or DISC)
+    return ({**PLACE_COMMON, **_flex("place")}, _flex("arr_a") or ARR_A, _flex("arr_b") or ARR_B,
+            _flex("disc") or DISC)
 
 
 def flex_changes():
     """Study parts placed differently in the flexible placement than in the placement as is (a proposal)."""
     out = []
     pc, aa, ab, dc = placement(True)
+    orig = pcbnew.LoadBoard(str(SRC))
     for new, old in ((pc, PLACE_COMMON), (aa, ARR_A), (ab, ARR_B), (dc, DISC)):
         for ref, v in new.items():
             o = old.get(ref)
             side = v[4] if len(v) > 4 and isinstance(v[4], str) else (v[3] if isinstance(v[3], str) else "F")
             oside = (o[4] if len(o) > 4 and isinstance(o[4], str) else (o[3] if isinstance(o[3], str) else "F")) \
                 if o else None
-            if o is None or (tuple(o[:3]), oside) != (tuple(v[:3]), side):
-                out.append(dict(ref=ref, from_mm=[round(at(*o[:2])[0], 3), round(at(*o[:2])[1], 3)] if o else None,
-                                from_rot=o[2] if o else None, from_side=oside,
-                                to_mm=[round(at(*v[:2])[0], 3), round(at(*v[:2])[1], 3)], to_rot=v[2], to_side=side))
+            if o is not None and (tuple(o[:3]), oside) == (tuple(v[:3]), side):
+                continue
+            row = dict(ref=ref, from_mm=[round(at(*o[:2])[0], 3), round(at(*o[:2])[1], 3)] if o else None,
+                       from_rot=o[2] if o else None, from_side=oside,
+                       to_mm=[round(at(*v[:2])[0], 3), round(at(*v[:2])[1], 3)], to_rot=v[2], to_side=side,
+                       vs="placement as is")
+            fp = orig.FindFootprintByReference(ref)
+            if fp is not None:       # an existing board part: its real position is the "from"
+                q = fp.GetPosition()
+                row.update(from_mm=[round(q.x / MM, 3), round(q.y / MM, 3)], from_rot=fp.GetOrientationDegrees(),
+                           from_side="B" if fp.GetLayer() == pcbnew.B_Cu else "F", vs="board", value=fp.GetValue())
+            out.append(row)
     return out
 
 
@@ -276,7 +313,7 @@ def move_others(b, plan):
     x0, y0, x1, y1 = FLEX_AREA
     moved = []
     plan["moved_parts"] = []
-    for ref, (x, y, rot, side) in FLEX_MOVE.items():
+    for ref, (x, y, rot, side) in _flex("move").items():
         fp = b.FindFootprintByReference(ref)
         q = fp.GetPosition()
         old = dict(ref=ref, value=fp.GetValue(), from_mm=[round(q.x / MM, 3), round(q.y / MM, 3)],
@@ -1566,6 +1603,7 @@ def figures(geom, results, outdir):
 
 
 def main():
+    global FLEX_VARIANT, BUILD, OUT, GEOM, FIG
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", default="a1,a2,a2m,a2f,a2mf")
     ap.add_argument("--passes", type=int, default=100, help="autorouter passes (the optimizer is off)")
@@ -1577,7 +1615,17 @@ def main():
     ap.add_argument("--analyse-only", action="store_true",
                     help="no new scratch boards, no routing: analyse the routed boards already in build/route")
     ap.add_argument("--figures-only", action="store_true", help="figures from sim/route.json and sim/route_geom.json")
+    ap.add_argument("--flex-variant", type=int, default=FLEX_VARIANT, help="flexible placement iteration (2, 3, 4)")
+    ap.add_argument("--explore", action="store_true",
+                    help="exploration: boards under build/route/v<N>/, results in sim/route_v<N>.json, nothing merged")
+    ap.add_argument("--merge", action="store_true", help="update only the runs given in the existing sim/route.json")
     a = ap.parse_args()
+    FLEX_VARIANT = a.flex_variant
+    if a.explore:
+        BUILD = BUILD / f"v{a.flex_variant}"
+        OUT = HERE / "sim" / f"route_v{a.flex_variant}.json"
+        GEOM = HERE / "sim" / f"route_geom_v{a.flex_variant}.json"
+        FIG = BUILD
     if a.figures_only:
         res = json.loads(OUT.read_text())
         for p in figures(json.loads(GEOM.read_text()), res["runs"], FIG):
@@ -1669,6 +1717,18 @@ def main():
                             "critical_length": "one-way delay > edge / 6"}),
         cload_pf_per_output=max(cl) if cl else None,
         runs=results)
+    if a.merge and OUT.exists():
+        old, oldg = json.loads(OUT.read_text()), json.loads(GEOM.read_text())
+        old["runs"].update(doc["runs"])
+        oldg["runs"].update(geom["runs"])
+        cl2 = [v for v in (old.get("cload_pf_per_output"), doc["cload_pf_per_output"]) if v]
+        doc = {**doc, "cload_pf_per_output": max(cl2) if cl2 else None,
+               "runs": {k: old["runs"][k] for k in RUNS if k in old["runs"]}}
+        u30 = oldg["u30"]
+        u30["use"].update(geom["u30"]["use"])
+        u30["freed"].update(geom["u30"]["freed"])
+        geom = {**geom, "u30": u30, "runs": {k: oldg["runs"][k] for k in RUNS if k in oldg["runs"]}}
+        results = doc["runs"]
     OUT.write_text(json.dumps(doc, indent=1, sort_keys=False) + "\n")
     GEOM.write_text(json.dumps(geom, separators=(",", ":")) + "\n")
     print("wrote", OUT.relative_to(ROOT), GEOM.relative_to(ROOT))

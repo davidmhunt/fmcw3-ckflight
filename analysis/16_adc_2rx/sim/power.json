@@ -672,7 +672,7 @@
    ]
   }
  },
- "recommendation": "Recommendation (the choice is the user's): AVDD at 3.3 V from a 500 mA SOT-23-5 LDO on the existing U39 pads. That class of option clears the three limits this budget finds: the U39 load at the bound (the LP5907 runs at 94.3% of its 250 mA there, and its current limit is 250 mA minimum), the U39 junction at 85 C ambient (122.1 C against 125 C for the LP5907-3.0, 129.4 C for the TLV75530 in its JEDEC package, 115.8 C for the TLV75533), and the AD9238 logic-input limit AVDD + 0.3 V, which the 3.3 V clock and FPGA lines exceed by up to 0.126 V at AVDD 3.0 V (as they do today on the LTC2292, p.2) and clear by 0.168 V at AVDD 3.3 V. U8 then reaches 139.2 C at 85 C ambient at the bound (150 C limit). Part: RT9013-33GB (JLC C47773, Extended, 291613 in stock, 30 uVrms per the JLC listing) once its datasheet (user-fetch) confirms the listing, its theta-JA, and that pin 4 (BP) may sit on the LP5907's NC pad; else TLV75533PDBVR (C404027, datasheet on file, pin-compatible), about 10x noisier than the LP5907 (71.5 uVrms at 1.2 V out, no 3.3 V figure). Keeping the LP5907-3.0 holds at 25 C typical but leaves 14.3 mA at the bound and 2.9 C of junction margin at 85 C, and keeps the input-limit excess; the LP5907-3.3 fixes the input limit but runs at 103.7% of its rating at the bound.",
+ "recommendation": "Recommendation (the choice is the user's): AVDD at 3.3 V from a 500 mA SOT-23-5 LDO on the existing U39 pads. That class of option clears the three limits this budget finds: the U39 load at the bound (the LP5907 runs at 94.3% of its 250 mA there, and its current limit is 250 mA minimum, ti-lp5907-datasheet p.4 and p.5), the U39 junction at 85 C ambient (122.1 C against 125 C for the LP5907-3.0 at 193.4 C/W, ti-lp5907-datasheet p.5, 129.4 C for the TLV75530 in its JEDEC package, 115.8 C for the TLV75533), and the AD9238 logic-input limit AVDD + 0.3 V, which the 3.3 V clock and FPGA lines exceed by up to 0.126 V at AVDD 3.0 V (as they do today on the LTC2292, adi-ltc2293-2292-2291-datasheet p.2) and clear by 0.168 V at AVDD 3.3 V. U8 then reaches 139.2 C at 85 C ambient at the bound (150 C limit). Part: RT9013-33GB (JLC C47773, Extended, 291613 in stock). Checked against its datasheet on file (richtek-rt9013-datasheet): pin-compatible with the LP5907 (SOT-23-5 pin 4 is NC, p.2), 500 mA and 250 mV dropout against 0.5 V of headroom (p.3), thetaJA 250 C/W (p.3) giving 118.3 C at 85 C ambient at the bound (125 C limit). The price is noise and rejection: 30 uVrms at 1.5 V out (p.3, no 3.3 V figure, bandwidth not stated) against the LP5907's 6.5 uVrms (ti-lp5907-datasheet p.5), and PSRR 50 dB at 10 kHz (p.4) against 65 dB (ti-lp5907-datasheet p.5); the ADC supply is a noise path, and the lowest-noise 3.3 V option is the LP5907-3.3 (103.7% of its rating at the bound, 78.0% typical). The alternative is TLV75533PDBVR (C404027, pin-compatible; 71.5 uVrms at 1.2 V out, ti-tlv755p-datasheet p.6, theta-JA 231.1 C/W p.5). What the RT9013's extra supply noise does to the AD9238 is not simulated (no supply noise model of the ADC is on file), so it is an open point for you. Keeping the LP5907-3.0 holds at 25 C typical but leaves 14.3 mA at the bound and 2.9 C of junction margin at 85 C, and keeps the input-limit excess; the LP5907-3.3 fixes the input limit but runs at 103.7% of its rating at the bound.",
  "source": "analysis/16_adc_2rx/power.py; analysis 12 consumers.json, currents.py, loads.py, vccint.json; mA",
  "thermal": {
   "ad9238": {
@@ -753,6 +753,16 @@
     "adi-ltc2293-2292-2291-datasheet",
     2,
     "TJMAX 125 C"
+   ],
+   "RT9013": [
+    "richtek-rt9013-datasheet",
+    3,
+    "SOT-23-5 thetaJA 250 C/W, JEDEC 51-3 low-conductivity board (Note 2)"
+   ],
+   "RT9013 limit": [
+    "richtek-rt9013-datasheet",
+    3,
+    "recommended operating junction temperature -40 to 125 C (150 C absolute maximum)"
    ],
    "TLV755P": [
     "ti-tlv755p-datasheet",
@@ -1052,7 +1062,7 @@
    "family": "RT9013",
    "fits_current": true,
    "fits_input_limit": false,
-   "fits_thermal": null,
+   "fits_thermal": false,
    "input_limits": {
     "avdd_V": 3.0,
     "avdd_min_V": 2.94,
@@ -1076,31 +1086,68 @@
     "typ": 305.3
    },
    "mpn": "RT9013-30GB(Z00)",
-   "noise_note": "JLC listing (datasheet pending)",
+   "noise_note": "p.3: 30 uVrms at VOUT 1.5 V, COUT 1 uF, IOUT 0 mA; bandwidth not stated; no 3.0 V or 3.3 V figure (not comparable to the LP5907's 6.5 uVrms in 10 Hz to 100 kHz)",
    "noise_uV": 30.0,
    "noise_vs_lp5907_x": 4.6,
-   "pin_compatible": null,
-   "pin_note": "pin 4 of the RT9013 SOT-23-5 is BP (noise bypass) where the LP5907 has NC: to confirm on the datasheet (richtek-rt9013-datasheet, user-fetch) that BP may be left open on the existing pad",
+   "pin_compatible": true,
+   "pin_note": "confirmed on the datasheet (p.2): SOT-23-5 VIN 1, GND 2, EN 3, NC 4, VOUT 5 equals the LP5907 pinout (IN 1, GND 2, EN 3, NC 4, OUT 5); EN is CMOS and must not float, as U39 pin 3 is tied to 3V8",
    "psrr_db": {
-    "10 kHz": 50
+    "1 kHz": 52,
+    "10 kHz": 50,
+    "100 Hz": 50,
+    "100 kHz": 38
    },
-   "psrr_note": "JLC listing (datasheet pending)",
+   "psrr_note": "p.4: -50 dB at 10 kHz, IOUT 100 mA (table); 100 Hz, 1 kHz and 100 kHz READ FROM THE p.7 GRAPH (VIN 2.5 to 2.6 V, 1.5 V out, 100 mA curve, +-3 dB)",
    "rating_mA": 500.0,
    "src": [
     [
+     "richtek-rt9013-datasheet",
+     2,
+     "SOT-23-5 pinout VIN 1, GND 2, EN 3, NC 4, VOUT 5 (the LP5907 SOT-23 pinout; pin 4 is NC, not BP)"
+    ],
+    [
+     "richtek-rt9013-datasheet",
+     3,
+     "500 mA; ILIM 0.5 min / 0.6 typ A; dropout 250 mV typ, 400 mV max at 500 mA; noise 30 uVrms (VOUT 1.5 V, 0 mA); thetaJA SOT-23-5 250 C/W; Tj 125 C recommended, 150 C absolute"
+    ],
+    [
+     "richtek-rt9013-datasheet",
+     4,
+     "PSRR -50 dB at 100 mA, 10 kHz"
+    ],
+    [
+     "richtek-rt9013-datasheet",
+     7,
+     "PSRR graph (read from a graph)"
+    ],
+    [
      "jlc",
-     "C130823",
-     "JLC listing: 500 mA, 250 mV at 500 mA, 30 uVrms, 50 dB at 10 kHz, SOT-23-5"
+     "C130823 / C47773",
+     "JLC listing: stock and package only"
     ]
    ],
    "stock": 9250,
    "stock_ok": true,
    "thermal": {
     "max": {
-     "pd_W": 0.1919
+     "ok_85C": false,
+     "pd_W": 0.1919,
+     "theta_C_W": 250.0,
+     "tj_C": {
+      "25": 73.0,
+      "85": 133.0
+     },
+     "tj_limit_C": 125.0
     },
     "typ": {
-     "pd_W": 0.1588
+     "ok_85C": true,
+     "pd_W": 0.1588,
+     "theta_C_W": 250.0,
+     "tj_C": {
+      "25": 64.7,
+      "85": 124.7
+     },
+     "tj_limit_C": 125.0
     }
    },
    "u39_out_power_W": {
@@ -1445,7 +1492,7 @@
    "family": "RT9013",
    "fits_current": true,
    "fits_input_limit": true,
-   "fits_thermal": null,
+   "fits_thermal": true,
    "input_limits": {
     "avdd_V": 3.3,
     "avdd_min_V": 3.234,
@@ -1469,31 +1516,68 @@
     "typ": 305.0
    },
    "mpn": "RT9013-33GB",
-   "noise_note": "JLC listing (datasheet pending)",
+   "noise_note": "p.3: 30 uVrms at VOUT 1.5 V, COUT 1 uF, IOUT 0 mA; bandwidth not stated; no 3.0 V or 3.3 V figure (not comparable to the LP5907's 6.5 uVrms in 10 Hz to 100 kHz)",
    "noise_uV": 30.0,
    "noise_vs_lp5907_x": 4.6,
-   "pin_compatible": null,
-   "pin_note": "pin 4 BP against the LP5907 NC: to confirm on the datasheet",
+   "pin_compatible": true,
+   "pin_note": "confirmed on the datasheet (p.2): SOT-23-5 VIN 1, GND 2, EN 3, NC 4, VOUT 5 equals the LP5907 pinout (IN 1, GND 2, EN 3, NC 4, OUT 5); EN is CMOS and must not float, as U39 pin 3 is tied to 3V8",
    "psrr_db": {
-    "10 kHz": 50
+    "1 kHz": 52,
+    "10 kHz": 50,
+    "100 Hz": 50,
+    "100 kHz": 38
    },
-   "psrr_note": "JLC listing (datasheet pending)",
+   "psrr_note": "p.4: -50 dB at 10 kHz, IOUT 100 mA (table); 100 Hz, 1 kHz and 100 kHz READ FROM THE p.7 GRAPH (VIN 2.5 to 2.6 V, 1.5 V out, 100 mA curve, +-3 dB)",
    "rating_mA": 500.0,
    "src": [
     [
+     "richtek-rt9013-datasheet",
+     2,
+     "SOT-23-5 pinout VIN 1, GND 2, EN 3, NC 4, VOUT 5 (the LP5907 SOT-23 pinout; pin 4 is NC, not BP)"
+    ],
+    [
+     "richtek-rt9013-datasheet",
+     3,
+     "500 mA; ILIM 0.5 min / 0.6 typ A; dropout 250 mV typ, 400 mV max at 500 mA; noise 30 uVrms (VOUT 1.5 V, 0 mA); thetaJA SOT-23-5 250 C/W; Tj 125 C recommended, 150 C absolute"
+    ],
+    [
+     "richtek-rt9013-datasheet",
+     4,
+     "PSRR -50 dB at 100 mA, 10 kHz"
+    ],
+    [
+     "richtek-rt9013-datasheet",
+     7,
+     "PSRR graph (read from a graph)"
+    ],
+    [
      "jlc",
-     "C47773",
-     "JLC listing: 500 mA, 400 mV at 500 mA, 30 uVrms, 50 dB at 10 kHz, SOT-23-5"
+     "C130823 / C47773",
+     "JLC listing: stock and package only"
     ]
    ],
    "stock": 291613,
    "stock_ok": true,
    "thermal": {
     "max": {
-     "pd_W": 0.1332
+     "ok_85C": true,
+     "pd_W": 0.1332,
+     "theta_C_W": 250.0,
+     "tj_C": {
+      "25": 58.3,
+      "85": 118.3
+     },
+     "tj_limit_C": 125.0
     },
     "typ": {
-     "pd_W": 0.1005
+     "ok_85C": true,
+     "pd_W": 0.1005,
+     "theta_C_W": 250.0,
+     "tj_C": {
+      "25": 50.1,
+      "85": 110.1
+     },
+     "tj_limit_C": 125.0
     }
    },
    "u39_out_power_W": {

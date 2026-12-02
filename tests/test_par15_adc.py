@@ -149,6 +149,53 @@ def test_run_lists_requested_nets(run):
         assert n == "GND" or n in r["unrouted_why"], (run, n)
 
 
+# ---------------------------------------------------------------- review fixes
+def test_flexible_runs_list_every_moved_part(facts):
+    """Each moved part has ref, from, to, side and rotation; existing board parts moved (iteration 3) are listed."""
+    for k in ("a2f", "a2mf"):
+        fc = R["runs"][k]["plan"]["flex_changes"]
+        assert fc and any(c["vs"] == "board" for c in fc), k
+        for c in fc:
+            assert {"ref", "to_mm", "to_rot", "to_side", "from_side"} <= set(c), c
+            assert c["to_side"] in ("F", "B")
+    assert R["runs"]["a2f"]["plan"]["flex_changes"] == R["runs"]["a2mf"]["plan"]["flex_changes"]
+    assert int(facts["flex_n_moved"]) == len(R["runs"]["a2f"]["plan"]["flex_changes"])
+    rows = (BUILD / "flex_moves.csv").read_text().splitlines()
+    assert len(rows) == 1 + int(facts["flex_n_moved"])
+    it = json.loads((SIM / "route_iterations.json").read_text())
+    assert len(it["iterations"]) >= 5
+
+
+def test_decision_text_matches_the_data_nets(facts):
+    """The A1/A2 recommendation names the runs that really routed every data net."""
+    def data_open(k):
+        return [n for n in R["runs"][k]["unrouted"] if re.search(r"/fpga/D(A)?\d+$|OTR|/fpga/OF[AB]$", n)]
+    full = [k for k in RUNS if not data_open(k)]
+    names = {"a1": "A1", "a2": "A2", "a2m": "A2m", "a2f": "A2 flexible", "a2mf": "A2m flexible"}
+    assert facts["runs_all_data"] == ", ".join(names[k] for k in full)
+    text = (BUILD / "decisions.csv").read_text()
+    assert "only run that routed every data net" not in text
+
+
+def test_rt9013_datasheet_is_used():
+    ob = {o["key"]: o for o in P["u39_options"]}
+    for k in ("rt9013_30", "rt9013_33"):
+        o = ob[k]
+        assert o["pin_compatible"] is True and o["fits_thermal"] is not None
+        assert all(s[0] != "jlc" or s[1] for s in o["src"]) and any(s[0] == "richtek-rt9013-datasheet" for s in o["src"])
+    assert "once its datasheet" not in P["recommendation"]
+    text = (AN / "writeup.md").read_text()
+    assert "could not be fetched" not in text.replace("ME6211", "")
+
+
+def test_u39_table_has_psrr_and_keepout_has_every_run(facts):
+    head = (BUILD / "u39_options.csv").read_text().splitlines()[0]
+    assert "PSRR" in head and "Noise" in head
+    ko = (BUILD / "keepout.csv").read_text().splitlines()
+    assert len(ko) == 1 + len(RUNS)
+    assert float(facts["keep_mm"]) > float(facts["drc_clearance"])
+
+
 # ---------------------------------------------------------------- manifest
 def test_manifest_pins_ad9238_datasheet():
     entries = {e["id"]: e for e in yaml.safe_load((ROOT / "datasheets/manifest.yaml").read_text())["entries"]}

@@ -1,0 +1,171 @@
+{
+ "note": "Flexible-placement iterations of route.py (FLEX_VARIANTS); 1 and 2 from the first session, 3 to 6 on 2026-12-02. Iteration 3 is the one in sim/route.json. Placements are proposals. Freerouting is not deterministic: iteration 3 was run twice on identical input; sim/route.json holds the first run (the better completion), the second is recorded here and in each run's repeat_of_same_input.",
+ "iterations": [
+  {
+   "n": 1,
+   "what": "port B arrays in one column west of U8 in bus order; port A arrays below; OTR_B resistor and the four DRVDD caps on the bottom under the body",
+   "a2f": "63/73",
+   "a2mf": "66/71",
+   "note": "north-face port B lines could not come round the corner (D0_B, D1_B, D7_B, D10_B open); DRVDD caps under the body had no 3V3D pour to drop into; recorded in route.py FLEX_ITER1 (result from the earlier session, not re-run)"
+  },
+  {
+   "n": 2,
+   "what": "C1004 (10 uF DRVDD) under the body next to pin 41; C225 (pin 29) over the north L6 pour strip",
+   "a2f": "68/73",
+   "a2mf": "66/71",
+   "note": "same completion as the placement as is; D7 open in A2 as is, DA3 in A2 flexible"
+  },
+  {
+   "n": 3,
+   "what": "iteration 2 plus the existing input-network resistors R100, R98, R99, R97 (ADC1+, ADC1-, ADC2-, ADC2+) moved from U8's east face to x 163.76, y 102.8, 104.2, 106.0 and 107.6, next to the U45 jumper pads",
+   "a2f": "68/73",
+   "a2mf": "67/71",
+   "a2f_open": [
+    "/3V3D",
+    "/ADC2+",
+    "/fpga/adc/3V0",
+    "/fpga/adc/REFLB"
+   ],
+   "a2mf_open": [
+    "/3V3D",
+    "/ADC2+",
+    "/fpga/adc/3V0"
+   ],
+   "a2f_clk_gap_mm": 0.369,
+   "a2mf_clk_gap_mm": 0.334,
+   "note": ""
+  },
+  {
+   "n": 4,
+   "what": "iteration 3 plus the port A arrays RN2 and RN3 on the bottom under the south face",
+   "a2f": "65/73",
+   "a2mf": "55/71",
+   "a2f_open": [
+    "/3V3D",
+    "/AD9238/D10_A_R",
+    "/AD9238/D11_A_R",
+    "/AD9238/D8_A_R",
+    "/AD9238/D9_A_R",
+    "/ADC2+",
+    "/fpga/adc/3V0"
+   ],
+   "a2mf_open": [
+    "/3V3D",
+    "/AD9238/D11_A_R",
+    "/AD9238/D2_B_R",
+    "/AD9238/D3_B_R",
+    "/AD9238/D6_A_R",
+    "/AD9238/D8_A_R",
+    "/AD9238/D9_A_R",
+    "/AD9238/OTR_A_R",
+    "/ADC2+",
+    "/fpga/ADC_SHDN1",
+    "/fpga/D5",
+    "/fpga/D9",
+    "/fpga/DA10",
+    "/fpga/DA11",
+    "/fpga/adc/3V0"
+   ],
+   "a2f_clk_gap_mm": 0.222,
+   "a2mf_clk_gap_mm": 0.103,
+   "note": ""
+  },
+  {
+   "n": 5,
+   "what": "iteration 3 with R97 at 164.4, 110.45, on the end of the existing /ADC2+ track",
+   "a2f": "66/73",
+   "a2mf": "67/71",
+   "a2f_open": [
+    "/3V3D",
+    "/ADC_CLK",
+    "/fpga/D1",
+    "/fpga/D7",
+    "/fpga/adc/3V0",
+    "/fpga/adc/REFHB"
+   ],
+   "a2mf_open": [
+    "/3V3D",
+    "/ADC_CLK",
+    "/fpga/adc/3V0"
+   ],
+   "a2f_clk_gap_mm": 0.285,
+   "a2mf_clk_gap_mm": 0.466,
+   "note": ""
+  },
+  {
+   "n": 6,
+   "what": "iteration 3 with R99 at y 107.0 and R97 at y 108.85, level with the JP5 pads",
+   "a2f": "65/73",
+   "a2mf": "61/71",
+   "a2f_open": [
+    "/3V3D",
+    "/ADC2+",
+    "/ADC2-",
+    "/fpga/adc/3V0",
+    "/fpga/adc/REFLB",
+    "Net-(U8-AINA+)",
+    "Net-(U8-AINA-)"
+   ],
+   "a2mf_open": [
+    "/3V3D",
+    "/ADC2+",
+    "/ADC2-",
+    "/fpga/DA5",
+    "/fpga/OFA",
+    "/fpga/adc/3V0",
+    "/fpga/adc/REFLB",
+    "Net-(U8-AINA+)",
+    "Net-(U8-AINA-)"
+   ],
+   "a2f_clk_gap_mm": 0.369,
+   "a2mf_clk_gap_mm": 0.134,
+   "note": ""
+  }
+ ],
+ "repeat_of_iteration_3": {
+  "a2f": {
+   "first": {
+    "routed": "68/73",
+    "open": [
+     "/3V3D",
+     "/ADC2+",
+     "/fpga/adc/3V0",
+     "/fpga/adc/REFLB"
+    ],
+    "clk_gap_mm": 0.369
+   },
+   "repeat": {
+    "routed": "66/73",
+    "open": [
+     "/3V3D",
+     "/ADC2+",
+     "/fpga/D4",
+     "/fpga/DA6",
+     "/fpga/adc/3V0",
+     "/fpga/adc/REFHB"
+    ],
+    "clk_gap_mm": 0.37
+   }
+  },
+  "a2mf": {
+   "first": {
+    "routed": "67/71",
+    "open": [
+     "/3V3D",
+     "/ADC2+",
+     "/fpga/adc/3V0"
+    ],
+    "clk_gap_mm": 0.334
+   },
+   "repeat": {
+    "routed": "67/71",
+    "open": [
+     "/3V3D",
+     "/ADC2+",
+     "/fpga/adc/3V0"
+    ],
+    "clk_gap_mm": 0.123
+   }
+  }
+ }
+}

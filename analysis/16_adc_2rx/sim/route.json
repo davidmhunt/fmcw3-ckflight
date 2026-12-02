@@ -10063,13 +10063,36 @@
    "nets_routed": 68,
    "unrouted": [
     "/3V3D",
-    "/ADC1-",
-    "/fpga/DA3",
+    "/ADC2+",
     "/fpga/adc/3V0",
+    "/fpga/adc/REFLB",
     "GND"
    ],
    "unrouted_why": {
     "GND": [
+     {
+      "between": [
+       "Zone [GND] on L6_SIG, priority 1",
+       "Zone [GND] on L1_SIG, priority 1"
+      ],
+      "at": [
+       [
+        225.0,
+        36.0
+       ],
+       [
+        84.0,
+        56.0
+       ]
+      ],
+      "gap_mm": 142.41,
+      "blockers": {
+       "L1_SIG": {},
+       "L4_PWR_SIG": {},
+       "L6_SIG": {}
+      },
+      "reason": "setup artifact (not a route of the study): two pours of the net reported apart, zone to zone (positions are outline corners); kicad/ has no unconnected items, so most likely a pour piece lost its stitching when the LTC2292's copper on this net was cleared; not traced further"
+     },
      {
       "between": [
        "Zone [GND] on L4_PWR_SIG, priority 1",
@@ -10092,32 +10115,40 @@
        "L6_SIG": {}
       },
       "reason": "setup artifact (not a route of the study): two pours of the net reported apart, zone to zone (positions are outline corners); kicad/ has no unconnected items, so most likely a pour piece lost its stitching when the LTC2292's copper on this net was cleared; not traced further"
-     },
-     {
-      "between": [
-       "Zone [GND] on L1_SIG, priority 1",
-       "Zone [GND] on L6_SIG, priority 1"
-      ],
-      "at": [
-       [
-        84.0,
-        56.0
-       ],
-       [
-        225.0,
-        36.0
-       ]
-      ],
-      "gap_mm": 142.41,
-      "blockers": {
-       "L1_SIG": {},
-       "L4_PWR_SIG": {},
-       "L6_SIG": {}
-      },
-      "reason": "setup artifact (not a route of the study): two pours of the net reported apart, zone to zone (positions are outline corners); kicad/ has no unconnected items, so most likely a pour piece lost its stitching when the LTC2292's copper on this net was cleared; not traced further"
      }
     ],
     "/3V3D": [
+     {
+      "between": [
+       "Pad 1 [/3V3D] of C251 on L6_SIG",
+       "Track [/3V3D] on L1_SIG, length 0.5199 mm"
+      ],
+      "at": [
+       [
+        139.68,
+        100.36
+       ],
+       [
+        139.37,
+        97.87
+       ]
+      ],
+      "gap_mm": 2.51,
+      "blockers": {
+       "L1_SIG": {
+        "proposed placement": 3,
+        "existing copper": 1
+       },
+       "L4_PWR_SIG": {
+        "proposed placement": 1,
+        "existing copper": 1
+       },
+       "L6_SIG": {
+        "proposed placement": 6
+       }
+      },
+      "reason": "proposed placement"
+     },
      {
       "between": [
        "Zone [/3V3D] on L6_SIG, priority 2",
@@ -10136,63 +10167,169 @@
       "gap_mm": 0.0,
       "blockers": {
        "L1_SIG": {
-        "proposed placement": 1
+        "proposed placement": 2
        },
        "L4_PWR_SIG": {
         "proposed placement": 1
        },
-       "L6_SIG": {}
+       "L6_SIG": {
+        "proposed placement": 1
+       }
       },
       "reason": "setup artifact (not a route of the study): two pours of the net reported apart, zone to zone (positions are outline corners); kicad/ has no unconnected items, so most likely a pour piece lost its stitching when the LTC2292's copper on this net was cleared; not traced further"
      },
      {
       "between": [
-       "Track [/3V3D] on L6_SIG, length 0.5617 mm",
-       "Track [/3V3D] on L1_SIG, length 0.9876 mm"
+       "Pad 8 [/3V3D] of U40 on L1_SIG",
+       "Track [/3V3D] on L6_SIG, length 2.0812 mm"
       ],
       "at": [
        [
-        151.56,
-        95.96
+        152.42,
+        104.6
        ],
        [
-        152.36,
-        98.76
+        151.48,
+        98.5
        ]
       ],
-      "gap_mm": 2.91,
+      "gap_mm": 6.17,
       "blockers": {
        "L1_SIG": {
-        "proposed placement": 1
+        "proposed placement": 9
        },
        "L4_PWR_SIG": {
-        "proposed placement": 2
+        "proposed placement": 9
        },
-       "L6_SIG": {}
+       "L6_SIG": {
+        "proposed placement": 3
+       }
       },
-      "reason": "router: the straight line is free on L6_SIG"
+      "reason": "proposed placement"
      }
     ],
     "/fpga/adc/3V0": [
      {
       "between": [
-       "Pad 64 [/fpga/adc/3V0] of U8 on L1_SIG",
-       "Track [/fpga/adc/3V0] on L1_SIG, length 0.8355 mm"
+       "Pad 1 [/fpga/adc/3V0] of C222 on L6_SIG",
+       "Track [/fpga/adc/3V0] on L1_SIG, length 0.8000 mm"
       ],
       "at": [
        [
-        157.16,
-        98.76
+        155.01,
+        100.89
        ],
        [
-        155.96,
-        99.6
+        157.16,
+        100.04
        ]
       ],
-      "gap_mm": 1.46,
+      "gap_mm": 2.31,
       "blockers": {
        "L1_SIG": {
         "proposed placement": 3
+       },
+       "L4_PWR_SIG": {
+        "proposed placement": 1
+       },
+       "L6_SIG": {
+        "proposed placement": 1
+       }
+      },
+      "reason": "proposed placement"
+     },
+     {
+      "between": [
+       "Pad 61 [/fpga/adc/3V0] of U8 on L1_SIG",
+       "Pad 64 [/fpga/adc/3V0] of U8 on L1_SIG"
+      ],
+      "at": [
+       [
+        155.96,
+        98.76
+       ],
+       [
+        157.16,
+        98.76
+       ]
+      ],
+      "gap_mm": 1.2,
+      "blockers": {
+       "L1_SIG": {
+        "proposed placement": 5
+       },
+       "L4_PWR_SIG": {},
+       "L6_SIG": {}
+      },
+      "reason": "router: the straight line is free on L4_PWR_SIG, L6_SIG"
+     },
+     {
+      "between": [
+       "Pad 19 [/fpga/adc/3V0] of U8 on L1_SIG",
+       "Pad 20 [/fpga/adc/3V0] of U8 on L1_SIG"
+      ],
+      "at": [
+       [
+        156.36,
+        90.41
+       ],
+       [
+        155.96,
+        90.41
+       ]
+      ],
+      "gap_mm": 0.4,
+      "blockers": {
+       "L1_SIG": {},
+       "L4_PWR_SIG": {},
+       "L6_SIG": {}
+      },
+      "reason": "router: the straight line is free on L1_SIG, L4_PWR_SIG, L6_SIG"
+     },
+     {
+      "between": [
+       "Pad 19 [/fpga/adc/3V0] of U8 on L1_SIG",
+       "Pad 17 [/fpga/adc/3V0] of U8 on L1_SIG"
+      ],
+      "at": [
+       [
+        156.36,
+        90.41
+       ],
+       [
+        157.16,
+        90.41
+       ]
+      ],
+      "gap_mm": 0.8,
+      "blockers": {
+       "L1_SIG": {
+        "proposed placement": 2
+       },
+       "L4_PWR_SIG": {},
+       "L6_SIG": {}
+      },
+      "reason": "router: the straight line is free on L4_PWR_SIG, L6_SIG"
+     },
+     {
+      "between": [
+       "Pad 1 [/fpga/adc/3V0] of C24 on L6_SIG",
+       "Pad 19 [/fpga/adc/3V0] of U8 on L1_SIG"
+      ],
+      "at": [
+       [
+        156.46,
+        93.09
+       ],
+       [
+        156.36,
+        90.41
+       ]
+      ],
+      "gap_mm": 2.68,
+      "blockers": {
+       "L1_SIG": {
+        "proposed placement": 1
        },
        "L4_PWR_SIG": {},
        "L6_SIG": {
@@ -10200,72 +10337,218 @@
        }
       },
       "reason": "router: the straight line is free on L4_PWR_SIG"
-     }
-    ],
-    "/fpga/DA3": [
+     },
      {
       "between": [
-       "Pad E5 [/fpga/DA3] of U30 on L1_SIG",
-       "Pad 4 [/fpga/DA3] of RN1 on L1_SIG"
+       "Pad 1 [/fpga/adc/3V0] of C27 on L6_SIG",
+       "Pad 5 [/fpga/adc/3V0] of U8 on L1_SIG"
       ],
       "at": [
        [
-        138.0,
-        98.24
+        156.46,
+        96.09
        ],
        [
-        147.36,
-        97.94
+        158.33,
+        95.99
        ]
       ],
-      "gap_mm": 9.36,
+      "gap_mm": 1.88,
       "blockers": {
        "L1_SIG": {
-        "proposed placement": 7,
-        "existing copper": 4
+        "proposed placement": 2
        },
        "L4_PWR_SIG": {
-        "proposed placement": 10,
-        "existing copper": 1
+        "proposed placement": 1
+       },
+       "L6_SIG": {
+        "proposed placement": 2
+       }
+      },
+      "reason": "proposed placement"
+     },
+     {
+      "between": [
+       "Pad 1 [/fpga/adc/3V0] of C27 on L6_SIG",
+       "Pad 61 [/fpga/adc/3V0] of U8 on L1_SIG"
+      ],
+      "at": [
+       [
+        156.46,
+        96.09
+       ],
+       [
+        155.96,
+        98.76
+       ]
+      ],
+      "gap_mm": 2.72,
+      "blockers": {
+       "L1_SIG": {
+        "proposed placement": 4
+       },
+       "L4_PWR_SIG": {
+        "proposed placement": 1
        },
        "L6_SIG": {
         "proposed placement": 1
        }
       },
       "reason": "proposed placement"
-     }
-    ],
-    "/ADC1-": [
+     },
      {
       "between": [
-       "Pad 2 [/ADC1-] of R98 on L1_SIG",
-       "Track [/ADC1-] on L1_SIG, length 3.6279 mm"
+       "Track [/fpga/adc/3V0] on L1_SIG, length 0.8000 mm",
+       "Pad 1 [/fpga/adc/3V0] of C224 on L6_SIG"
       ],
       "at": [
        [
-        161.61,
-        92.19
+        157.16,
+        100.04
        ],
        [
-        166.38,
-        104.5
+        157.16,
+        100.04
        ]
       ],
-      "gap_mm": 13.21,
+      "gap_mm": 0.0,
+      "blockers": {
+       "L1_SIG": {},
+       "L4_PWR_SIG": {},
+       "L6_SIG": {}
+      },
+      "reason": "router: the straight line is free on L1_SIG, L4_PWR_SIG, L6_SIG"
+     },
+     {
+      "between": [
+       "Pad 64 [/fpga/adc/3V0] of U8 on L1_SIG",
+       "Via [/fpga/adc/3V0] on L1_SIG - L6_SIG"
+      ],
+      "at": [
+       [
+        157.16,
+        98.76
+       ],
+       [
+        157.89,
+        99.73
+       ]
+      ],
+      "gap_mm": 1.22,
+      "blockers": {
+       "L1_SIG": {},
+       "L4_PWR_SIG": {},
+       "L6_SIG": {
+        "proposed placement": 1
+       }
+      },
+      "reason": "router: the straight line is free on L1_SIG, L4_PWR_SIG"
+     },
+     {
+      "between": [
+       "Track [/fpga/adc/3V0] on L1_SIG, length 0.6500 mm",
+       "Pad 17 [/fpga/adc/3V0] of U8 on L1_SIG"
+      ],
+      "at": [
+       [
+        157.51,
+        89.19
+       ],
+       [
+        157.16,
+        90.41
+       ]
+      ],
+      "gap_mm": 1.27,
+      "blockers": {
+       "L1_SIG": {},
+       "L4_PWR_SIG": {},
+       "L6_SIG": {}
+      },
+      "reason": "router: the straight line is free on L1_SIG, L4_PWR_SIG, L6_SIG"
+     },
+     {
+      "between": [
+       "Pad 12 [/fpga/adc/3V0] of U8 on L1_SIG",
+       "Pad 1 [/fpga/adc/3V0] of C24 on L6_SIG"
+      ],
+      "at": [
+       [
+        158.33,
+        93.19
+       ],
+       [
+        156.46,
+        93.09
+       ]
+      ],
+      "gap_mm": 1.88,
       "blockers": {
        "L1_SIG": {
-        "proposed placement": 3,
-        "existing copper": 2
+        "proposed placement": 2
        },
        "L4_PWR_SIG": {
         "proposed placement": 1
        },
        "L6_SIG": {
-        "proposed placement": 5,
-        "existing copper": 1
+        "proposed placement": 3
        }
       },
       "reason": "proposed placement"
+     }
+    ],
+    "/fpga/adc/REFLB": [
+     {
+      "between": [
+       "Pad 10 [/fpga/adc/REFLB] of U8 on L1_SIG",
+       "Pad 2 [/fpga/adc/REFLB] of C23 on L1_SIG"
+      ],
+      "at": [
+       [
+        158.33,
+        93.99
+       ],
+       [
+        159.86,
+        93.14
+       ]
+      ],
+      "gap_mm": 1.75,
+      "blockers": {
+       "L1_SIG": {
+        "proposed placement": 2
+       },
+       "L4_PWR_SIG": {},
+       "L6_SIG": {}
+      },
+      "reason": "router: the straight line is free on L4_PWR_SIG, L6_SIG"
+     }
+    ],
+    "/ADC2+": [
+     {
+      "between": [
+       "Pad 2 [/ADC2+] of R97 on L1_SIG",
+       "Track [/ADC2+] on L1_SIG, length 1.4802 mm"
+      ],
+      "at": [
+       [
+        164.21,
+        107.59
+       ],
+       [
+        164.87,
+        110.45
+       ]
+      ],
+      "gap_mm": 2.94,
+      "blockers": {
+       "L1_SIG": {
+        "existing copper": 1
+       },
+       "L4_PWR_SIG": {},
+       "L6_SIG": {}
+      },
+      "reason": "router: the straight line is free on L4_PWR_SIG, L6_SIG"
      }
     ]
    },
@@ -10446,8 +10729,8 @@
       "pad": "C166.1",
       "net": "GND",
       "at": [
-       162.756,
-       89.738
+       161.704,
+       90.338
       ]
      },
      {
@@ -10559,13 +10842,15 @@
      "adc_net": "/AD9238/D0_B_R",
      "fpga_net": "/fpga/D0",
      "resistor": "RN4",
-     "adc_side_mm": 8.9,
-     "fpga_side_mm": 5.74,
-     "length_mm": 14.64,
-     "delay_ps": 82.1,
-     "vias": 0,
+     "adc_side_mm": 9.83,
+     "fpga_side_mm": 6.23,
+     "length_mm": 16.06,
+     "delay_ps": 101.0,
+     "vias": 4,
      "layers": [
-      "L1_SIG"
+      "L1_SIG",
+      "L4_PWR_SIG",
+      "L6_SIG"
      ],
      "routed": true
     },
@@ -10575,14 +10860,13 @@
      "adc_net": "/AD9238/D1_B_R",
      "fpga_net": "/fpga/D1",
      "resistor": "RN4",
-     "adc_side_mm": 8.6,
-     "fpga_side_mm": 6.67,
-     "length_mm": 15.28,
-     "delay_ps": 89.5,
-     "vias": 2,
+     "adc_side_mm": 9.76,
+     "fpga_side_mm": 5.8,
+     "length_mm": 15.56,
+     "delay_ps": 87.2,
+     "vias": 0,
      "layers": [
-      "L1_SIG",
-      "L4_PWR_SIG"
+      "L1_SIG"
      ],
      "routed": true
     },
@@ -10592,11 +10876,11 @@
      "adc_net": "/AD9238/D2_B_R",
      "fpga_net": "/fpga/D2",
      "resistor": "RN4",
-     "adc_side_mm": 10.36,
-     "fpga_side_mm": 5.22,
-     "length_mm": 15.58,
-     "delay_ps": 97.3,
-     "vias": 4,
+     "adc_side_mm": 8.51,
+     "fpga_side_mm": 4.21,
+     "length_mm": 12.72,
+     "delay_ps": 73.8,
+     "vias": 2,
      "layers": [
       "L1_SIG",
       "L4_PWR_SIG"
@@ -10609,13 +10893,14 @@
      "adc_net": "/AD9238/D3_B_R",
      "fpga_net": "/fpga/D3",
      "resistor": "RN4",
-     "adc_side_mm": 11.23,
-     "fpga_side_mm": 7.22,
-     "length_mm": 18.46,
-     "delay_ps": 103.5,
+     "adc_side_mm": 9.47,
+     "fpga_side_mm": 6.45,
+     "length_mm": 15.92,
+     "delay_ps": 92.5,
      "vias": 4,
      "layers": [
       "L1_SIG",
+      "L4_PWR_SIG",
       "L6_SIG"
      ],
      "routed": true
@@ -10626,14 +10911,14 @@
      "adc_net": "/AD9238/D4_B_R",
      "fpga_net": "/fpga/D4",
      "resistor": "RN5",
-     "adc_side_mm": 3.98,
-     "fpga_side_mm": 8.96,
-     "length_mm": 12.94,
-     "delay_ps": 85.5,
-     "vias": 4,
+     "adc_side_mm": 3.75,
+     "fpga_side_mm": 13.26,
+     "length_mm": 17.01,
+     "delay_ps": 95.4,
+     "vias": 2,
      "layers": [
       "L1_SIG",
-      "L4_PWR_SIG"
+      "L6_SIG"
      ],
      "routed": true
     },
@@ -10644,12 +10929,13 @@
      "fpga_net": "/fpga/D5",
      "resistor": "RN5",
      "adc_side_mm": 2.85,
-     "fpga_side_mm": 9.03,
-     "length_mm": 11.88,
-     "delay_ps": 66.6,
-     "vias": 0,
+     "fpga_side_mm": 10.75,
+     "length_mm": 13.6,
+     "delay_ps": 83.1,
+     "vias": 2,
      "layers": [
-      "L1_SIG"
+      "L1_SIG",
+      "L4_PWR_SIG"
      ],
      "routed": true
     },
@@ -10659,14 +10945,14 @@
      "adc_net": "/AD9238/D6_B_R",
      "fpga_net": "/fpga/D6",
      "resistor": "RN5",
-     "adc_side_mm": 1.85,
-     "fpga_side_mm": 13.67,
-     "length_mm": 15.53,
-     "delay_ps": 87.1,
+     "adc_side_mm": 1.19,
+     "fpga_side_mm": 10.35,
+     "length_mm": 11.55,
+     "delay_ps": 72.9,
      "vias": 2,
      "layers": [
       "L1_SIG",
-      "L6_SIG"
+      "L4_PWR_SIG"
      ],
      "routed": true
     },
@@ -10677,9 +10963,9 @@
      "fpga_net": "/fpga/D7",
      "resistor": "RN5",
      "adc_side_mm": 2.03,
-     "fpga_side_mm": 8.87,
-     "length_mm": 10.9,
-     "delay_ps": 65.3,
+     "fpga_side_mm": 8.92,
+     "length_mm": 10.95,
+     "delay_ps": 68.2,
      "vias": 2,
      "layers": [
       "L1_SIG",
@@ -10694,14 +10980,13 @@
      "fpga_net": "/fpga/D8",
      "resistor": "RN6",
      "adc_side_mm": 1.77,
-     "fpga_side_mm": 7.14,
-     "length_mm": 8.91,
-     "delay_ps": 55.2,
-     "vias": 3,
+     "fpga_side_mm": 7.52,
+     "length_mm": 9.29,
+     "delay_ps": 55.1,
+     "vias": 2,
      "layers": [
       "L1_SIG",
-      "L4_PWR_SIG",
-      "L6_SIG"
+      "L4_PWR_SIG"
      ],
      "routed": true
     },
@@ -10712,9 +10997,9 @@
      "fpga_net": "/fpga/D9",
      "resistor": "RN6",
      "adc_side_mm": 1.62,
-     "fpga_side_mm": 11.96,
-     "length_mm": 13.59,
-     "delay_ps": 86.0,
+     "fpga_side_mm": 9.64,
+     "length_mm": 11.26,
+     "delay_ps": 72.8,
      "vias": 2,
      "layers": [
       "L1_SIG",
@@ -10729,9 +11014,9 @@
      "fpga_net": "/fpga/D10",
      "resistor": "RN6",
      "adc_side_mm": 1.71,
-     "fpga_side_mm": 8.76,
-     "length_mm": 10.48,
-     "delay_ps": 68.2,
+     "fpga_side_mm": 8.25,
+     "length_mm": 9.96,
+     "delay_ps": 64.6,
      "vias": 2,
      "layers": [
       "L1_SIG",
@@ -10745,10 +11030,10 @@
      "adc_net": "/AD9238/D11_B_R",
      "fpga_net": "/fpga/D11",
      "resistor": "RN6",
-     "adc_side_mm": 1.76,
-     "fpga_side_mm": 8.92,
-     "length_mm": 10.68,
-     "delay_ps": 69.8,
+     "adc_side_mm": 1.69,
+     "fpga_side_mm": 8.16,
+     "length_mm": 9.86,
+     "delay_ps": 63.0,
      "vias": 2,
      "layers": [
       "L1_SIG",
@@ -10762,15 +11047,14 @@
      "adc_net": "/AD9238/OTR_B_R",
      "fpga_net": "/fpga/OFB",
      "resistor": "R1002",
-     "adc_side_mm": 1.73,
-     "fpga_side_mm": 14.15,
-     "length_mm": 15.89,
-     "delay_ps": 96.9,
-     "vias": 3,
+     "adc_side_mm": 1.72,
+     "fpga_side_mm": 11.21,
+     "length_mm": 12.93,
+     "delay_ps": 85.8,
+     "vias": 2,
      "layers": [
       "L1_SIG",
-      "L4_PWR_SIG",
-      "L6_SIG"
+      "L4_PWR_SIG"
      ],
      "routed": true
     },
@@ -10781,12 +11065,14 @@
      "fpga_net": "/fpga/DA0",
      "resistor": "RN1",
      "adc_side_mm": 2.03,
-     "fpga_side_mm": 8.0,
-     "length_mm": 10.03,
-     "delay_ps": 56.2,
-     "vias": 0,
+     "fpga_side_mm": 9.14,
+     "length_mm": 11.17,
+     "delay_ps": 66.5,
+     "vias": 3,
      "layers": [
-      "L1_SIG"
+      "L1_SIG",
+      "L4_PWR_SIG",
+      "L6_SIG"
      ],
      "routed": true
     },
@@ -10797,9 +11083,9 @@
      "fpga_net": "/fpga/DA1",
      "resistor": "RN1",
      "adc_side_mm": 1.67,
-     "fpga_side_mm": 10.89,
-     "length_mm": 12.56,
-     "delay_ps": 83.4,
+     "fpga_side_mm": 10.0,
+     "length_mm": 11.66,
+     "delay_ps": 78.4,
      "vias": 2,
      "layers": [
       "L1_SIG",
@@ -10813,13 +11099,14 @@
      "adc_net": "/AD9238/D2_A_R",
      "fpga_net": "/fpga/DA2",
      "resistor": "RN1",
-     "adc_side_mm": 1.74,
-     "fpga_side_mm": 7.68,
-     "length_mm": 9.42,
-     "delay_ps": 52.8,
-     "vias": 0,
+     "adc_side_mm": 1.76,
+     "fpga_side_mm": 7.96,
+     "length_mm": 9.71,
+     "delay_ps": 54.5,
+     "vias": 2,
      "layers": [
-      "L1_SIG"
+      "L1_SIG",
+      "L6_SIG"
      ],
      "routed": true
     },
@@ -10829,15 +11116,16 @@
      "adc_net": "/AD9238/D3_A_R",
      "fpga_net": "/fpga/DA3",
      "resistor": "RN1",
-     "adc_side_mm": 1.39,
-     "fpga_side_mm": null,
-     "length_mm": null,
-     "delay_ps": null,
-     "vias": 0,
+     "adc_side_mm": 1.06,
+     "fpga_side_mm": 10.99,
+     "length_mm": 12.05,
+     "delay_ps": 67.6,
+     "vias": 2,
      "layers": [
-      "L1_SIG"
+      "L1_SIG",
+      "L6_SIG"
      ],
-     "routed": false
+     "routed": true
     },
     "D4_A": {
      "pin": 48,
@@ -10845,13 +11133,14 @@
      "adc_net": "/AD9238/D4_A_R",
      "fpga_net": "/fpga/DA4",
      "resistor": "RN2",
-     "adc_side_mm": 2.87,
-     "fpga_side_mm": 9.1,
-     "length_mm": 11.98,
-     "delay_ps": 67.1,
-     "vias": 0,
+     "adc_side_mm": 3.46,
+     "fpga_side_mm": 9.05,
+     "length_mm": 12.51,
+     "delay_ps": 73.2,
+     "vias": 2,
      "layers": [
-      "L1_SIG"
+      "L1_SIG",
+      "L4_PWR_SIG"
      ],
      "routed": true
     },
@@ -10862,14 +11151,12 @@
      "fpga_net": "/fpga/DA5",
      "resistor": "RN2",
      "adc_side_mm": 1.83,
-     "fpga_side_mm": 11.92,
-     "length_mm": 13.75,
-     "delay_ps": 82.7,
-     "vias": 3,
+     "fpga_side_mm": 12.14,
+     "length_mm": 13.97,
+     "delay_ps": 78.3,
+     "vias": 0,
      "layers": [
-      "L1_SIG",
-      "L4_PWR_SIG",
-      "L6_SIG"
+      "L1_SIG"
      ],
      "routed": true
     },
@@ -10880,13 +11167,13 @@
      "fpga_net": "/fpga/DA6",
      "resistor": "RN2",
      "adc_side_mm": 1.11,
-     "fpga_side_mm": 14.26,
-     "length_mm": 15.36,
-     "delay_ps": 104.8,
+     "fpga_side_mm": 14.59,
+     "length_mm": 15.7,
+     "delay_ps": 88.0,
      "vias": 2,
      "layers": [
       "L1_SIG",
-      "L4_PWR_SIG"
+      "L6_SIG"
      ],
      "routed": true
     },
@@ -10896,14 +11183,15 @@
      "adc_net": "/AD9238/D7_A_R",
      "fpga_net": "/fpga/DA7",
      "resistor": "RN2",
-     "adc_side_mm": 1.0,
-     "fpga_side_mm": 18.77,
-     "length_mm": 19.77,
-     "delay_ps": 134.3,
-     "vias": 4,
+     "adc_side_mm": 1.75,
+     "fpga_side_mm": 17.5,
+     "length_mm": 19.25,
+     "delay_ps": 114.8,
+     "vias": 3,
      "layers": [
       "L1_SIG",
-      "L4_PWR_SIG"
+      "L4_PWR_SIG",
+      "L6_SIG"
      ],
      "routed": true
     },
@@ -10914,9 +11202,9 @@
      "fpga_net": "/fpga/DA8",
      "resistor": "RN3",
      "adc_side_mm": 1.03,
-     "fpga_side_mm": 12.07,
-     "length_mm": 13.09,
-     "delay_ps": 79.2,
+     "fpga_side_mm": 11.9,
+     "length_mm": 12.92,
+     "delay_ps": 77.0,
      "vias": 2,
      "layers": [
       "L1_SIG",
@@ -10931,13 +11219,13 @@
      "fpga_net": "/fpga/DA9",
      "resistor": "RN3",
      "adc_side_mm": 1.73,
-     "fpga_side_mm": 17.29,
-     "length_mm": 19.02,
-     "delay_ps": 122.8,
+     "fpga_side_mm": 15.87,
+     "length_mm": 17.6,
+     "delay_ps": 98.7,
      "vias": 2,
      "layers": [
       "L1_SIG",
-      "L4_PWR_SIG"
+      "L6_SIG"
      ],
      "routed": true
     },
@@ -10948,12 +11236,13 @@
      "fpga_net": "/fpga/DA10",
      "resistor": "RN3",
      "adc_side_mm": 1.69,
-     "fpga_side_mm": 22.05,
-     "length_mm": 23.74,
-     "delay_ps": 133.1,
-     "vias": 2,
+     "fpga_side_mm": 17.09,
+     "length_mm": 18.78,
+     "delay_ps": 116.4,
+     "vias": 3,
      "layers": [
       "L1_SIG",
+      "L4_PWR_SIG",
       "L6_SIG"
      ],
      "routed": true
@@ -10965,13 +11254,12 @@
      "fpga_net": "/fpga/DA11",
      "resistor": "RN3",
      "adc_side_mm": 1.64,
-     "fpga_side_mm": 14.26,
-     "length_mm": 15.9,
-     "delay_ps": 103.3,
-     "vias": 2,
+     "fpga_side_mm": 14.4,
+     "length_mm": 16.05,
+     "delay_ps": 90.0,
+     "vias": 0,
      "layers": [
-      "L1_SIG",
-      "L4_PWR_SIG"
+      "L1_SIG"
      ],
      "routed": true
     },
@@ -10982,56 +11270,55 @@
      "fpga_net": "/fpga/OFA",
      "resistor": "R1001",
      "adc_side_mm": 1.06,
-     "fpga_side_mm": 16.49,
-     "length_mm": 17.55,
-     "delay_ps": 108.6,
-     "vias": 3,
+     "fpga_side_mm": 15.87,
+     "length_mm": 16.93,
+     "delay_ps": 116.8,
+     "vias": 2,
      "layers": [
       "L1_SIG",
-      "L4_PWR_SIG",
-      "L6_SIG"
+      "L4_PWR_SIG"
      ],
      "routed": true
     }
    },
    "buses": {
     "port_A": {
-     "routed": 11,
+     "routed": 12,
      "of": 12,
-     "longest_mm": 23.74,
-     "shortest_mm": 9.42,
-     "spread_mm": 14.32,
-     "spread_ps": 81.5,
-     "max_delay_ps": 134.3,
-     "min_delay_ps": 52.8
+     "longest_mm": 19.25,
+     "shortest_mm": 9.71,
+     "spread_mm": 9.54,
+     "spread_ps": 61.9,
+     "max_delay_ps": 116.4,
+     "min_delay_ps": 54.5
     },
     "port_B": {
      "routed": 12,
      "of": 12,
-     "longest_mm": 18.46,
-     "shortest_mm": 8.91,
-     "spread_mm": 9.55,
-     "spread_ps": 48.3,
-     "max_delay_ps": 103.5,
-     "min_delay_ps": 55.2
+     "longest_mm": 17.01,
+     "shortest_mm": 9.29,
+     "spread_mm": 7.72,
+     "spread_ps": 45.9,
+     "max_delay_ps": 101.0,
+     "min_delay_ps": 55.1
     }
    },
    "longest": {
-    "mm": 23.74,
-    "output": "D10_A"
+    "mm": 19.25,
+    "output": "D7_A"
    },
    "clock": {
     "paths": {
      "CLK_A": {
-      "length_mm": 36.74,
-      "delay_ps": 219.0
+      "length_mm": 39.17,
+      "delay_ps": 232.6
      },
      "CLK_B": {
-      "length_mm": 16.33,
-      "delay_ps": 110.7
+      "length_mm": 13.96,
+      "delay_ps": 91.3
      }
     },
-    "skew_ps": 108.3,
+    "skew_ps": 141.3,
     "limit_ps": 1000.0,
     "meets": true,
     "source": "R15 pad 1 (ADC end of the clock series resistor)",
@@ -11040,133 +11327,109 @@
    "timing": {
     "port_A": {
      "window_ns": 25.0,
-     "data_change_from_ns": 2.053,
-     "data_settled_by_ns": 6.134,
-     "valid_ns": 20.919,
+     "data_change_from_ns": 2.054,
+     "data_settled_by_ns": 6.116,
+     "valid_ns": 20.938,
      "note": "one edge per sample (p.6 Fig. 2)"
     },
     "port_B": {
      "window_ns": 25.0,
      "data_change_from_ns": 2.055,
-     "data_settled_by_ns": 6.104,
-     "valid_ns": 20.952,
+     "data_settled_by_ns": 6.101,
+     "valid_ns": 20.954,
      "note": "one edge per sample (p.6 Fig. 2)"
     }
    },
    "keepout": {
     "data_to_clock": {
-     "mm": 0.216,
-     "layer": "L1_SIG",
+     "mm": 0.369,
+     "layer": "L6_SIG",
      "net_a": "/AD9238/D0_B_R",
      "net_b": "/ADC_CLK",
      "at": [
-      153.44,
-      89.21
+      154.26,
+      89.16
      ]
     },
     "data_to_analog": {
-     "mm": 3.156,
+     "mm": 2.357,
      "layer": "L1_SIG",
-     "net_a": "/AD9238/OTR_A_R",
+     "net_a": "/fpga/OFA",
      "net_b": "Net-(U8-AINA+)",
      "at": [
-      154.76,
-      99.12
+      155.38,
+      101.93
      ]
     },
     "note": "same-layer copper edge to edge; data nets = ADC-side and FPGA-side nets of every output"
    },
    "new_copper": {
     "layers_mm": {
-     "L1_SIG": 306.6,
-     "L6_SIG": 104.2,
-     "L4_PWR_SIG": 192.3
+     "L1_SIG": 318.6,
+     "L6_SIG": 99.8,
+     "L4_PWR_SIG": 175.1
     },
     "widths_mm": [
      0.127
     ],
-    "vias": 78,
+    "vias": 77,
     "signal_vias": 70,
     "signal_vias_without_gnd_via_1mm": [
      {
-      "net": "/ADC_CLK",
+      "net": "/fpga/ADC_SHDN1",
       "at": [
-       158.83,
-       100.21
+       142.98,
+       101.21
       ],
-      "nearest_gnd_via_mm": 1.67
-     },
-     {
-      "net": "/ADC_CLK",
-      "at": [
-       154.76,
-       91.59
-      ],
-      "nearest_gnd_via_mm": 2.0
-     },
-     {
-      "net": "/fpga/DA11",
-      "at": [
-       152.21,
-       100.75
-      ],
-      "nearest_gnd_via_mm": 3.28
+      "nearest_gnd_via_mm": 1.11
      },
      {
       "net": "/fpga/ADC_SHDN1",
       "at": [
-       154.76,
-       97.34
+       156.46,
+       99.86
       ],
-      "nearest_gnd_via_mm": 1.33
-     },
-     {
-      "net": "/fpga/ADC_SHDN1",
-      "at": [
-       143.81,
-       100.94
-      ],
-      "nearest_gnd_via_mm": 1.79
+      "nearest_gnd_via_mm": 1.24
      },
      {
       "net": "/fpga/ADC_OE1",
       "at": [
-       142.99,
-       100.69
+       143.78,
+       100.61
       ],
-      "nearest_gnd_via_mm": 1.61
+      "nearest_gnd_via_mm": 2.03
+     },
+     {
+      "net": "/fpga/ADC_OE1",
+      "at": [
+       151.56,
+       97.18
+      ],
+      "nearest_gnd_via_mm": 1.24
      },
      {
       "net": "/fpga/DA8",
       "at": [
-       149.0,
-       101.67
+       149.47,
+       101.39
       ],
-      "nearest_gnd_via_mm": 3.29
+      "nearest_gnd_via_mm": 3.61
      },
      {
       "net": "/fpga/DA8",
       "at": [
-       152.78,
-       101.98
+       152.3,
+       101.93
       ],
-      "nearest_gnd_via_mm": 3.93
+      "nearest_gnd_via_mm": 3.68
      },
      {
       "net": "/fpga/OFA",
       "at": [
-       147.44,
-       99.61
+       141.49,
+       100.72
       ],
-      "nearest_gnd_via_mm": 4.82
-     },
-     {
-      "net": "/fpga/OFA",
-      "at": [
-       149.68,
-       99.18
-      ],
-      "nearest_gnd_via_mm": 3.5
+      "nearest_gnd_via_mm": 1.37
      },
      {
       "net": "/fpga/OFA",
@@ -11179,383 +11442,415 @@
      {
       "net": "/fpga/DA9",
       "at": [
-       153.68,
-       102.08
+       153.06,
+       101.98
       ],
-      "nearest_gnd_via_mm": 3.67
+      "nearest_gnd_via_mm": 4.12
      },
      {
       "net": "/fpga/DA9",
       "at": [
-       145.13,
-       99.97
+       140.53,
+       101.76
       ],
-      "nearest_gnd_via_mm": 3.41
+      "nearest_gnd_via_mm": 2.07
      },
      {
       "net": "/fpga/DA10",
       "at": [
-       154.74,
-       102.1
+       139.56,
+       98.83
       ],
-      "nearest_gnd_via_mm": 2.7
+      "nearest_gnd_via_mm": 1.33
      },
      {
-      "net": "/fpga/DA5",
+      "net": "/fpga/DA10",
       "at": [
-       146.23,
-       100.15
+       152.23,
+       100.4
       ],
-      "nearest_gnd_via_mm": 4.21
+      "nearest_gnd_via_mm": 2.93
      },
      {
-      "net": "/fpga/DA5",
+      "net": "/fpga/DA10",
       "at": [
-       149.7,
-       100.9
+       145.16,
+       99.44
       ],
-      "nearest_gnd_via_mm": 4.1
-     },
-     {
-      "net": "/fpga/DA6",
-      "at": [
-       150.6,
-       102.13
-      ],
-      "nearest_gnd_via_mm": 2.86
+      "nearest_gnd_via_mm": 3.59
      },
      {
       "net": "/fpga/DA6",
       "at": [
-       139.5,
-       98.97
-      ],
-      "nearest_gnd_via_mm": 1.3
-     },
-     {
-      "net": "/fpga/DA7",
-      "at": [
-       141.85,
-       102.98
-      ],
-      "nearest_gnd_via_mm": 1.04
-     },
-     {
-      "net": "/fpga/DA7",
-      "at": [
-       143.51,
-       102.92
-      ],
-      "nearest_gnd_via_mm": 1.15
-     },
-     {
-      "net": "/fpga/DA7",
-      "at": [
-       137.4,
-       98.85
-      ],
-      "nearest_gnd_via_mm": 1.37
-     },
-     {
-      "net": "/fpga/DA7",
-      "at": [
-       151.97,
-       102.13
-      ],
-      "nearest_gnd_via_mm": 3.33
-     },
-     {
-      "net": "/fpga/D10",
-      "at": [
-       146.54,
-       93.72
-      ],
-      "nearest_gnd_via_mm": 3.16
-     },
-     {
-      "net": "/fpga/D10",
-      "at": [
-       143.39,
-       98.77
-      ],
-      "nearest_gnd_via_mm": 2.95
-     },
-     {
-      "net": "/fpga/D11",
-      "at": [
-       141.55,
-       98.75
-      ],
-      "nearest_gnd_via_mm": 1.35
-     },
-     {
-      "net": "/fpga/D11",
-      "at": [
-       145.91,
-       94.44
-      ],
-      "nearest_gnd_via_mm": 2.2
-     },
-     {
-      "net": "/fpga/D9",
-      "at": [
-       144.43,
-       92.98
-      ],
-      "nearest_gnd_via_mm": 2.08
-     },
-     {
-      "net": "/fpga/DA1",
-      "at": [
-       145.94,
-       96.94
-      ],
-      "nearest_gnd_via_mm": 1.9
-     },
-     {
-      "net": "/fpga/D8",
-      "at": [
-       146.63,
-       92.88
-      ],
-      "nearest_gnd_via_mm": 3.85
-     },
-     {
-      "net": "/fpga/D8",
-      "at": [
-       144.57,
-       93.56
-      ],
-      "nearest_gnd_via_mm": 2.41
-     },
-     {
-      "net": "/fpga/D8",
-      "at": [
-       142.75,
-       96.31
-      ],
-      "nearest_gnd_via_mm": 1.61
-     },
-     {
-      "net": "/fpga/D7",
-      "at": [
-       145.29,
-       92.79
-      ],
-      "nearest_gnd_via_mm": 2.86
-     },
-     {
-      "net": "/fpga/D7",
-      "at": [
-       143.73,
-       94.97
-      ],
-      "nearest_gnd_via_mm": 1.14
-     },
-     {
-      "net": "/fpga/D4",
-      "at": [
-       143.68,
-       93.43
-      ],
-      "nearest_gnd_via_mm": 1.68
-     },
-     {
-      "net": "/fpga/D4",
-      "at": [
-       147.81,
-       89.56
-      ],
-      "nearest_gnd_via_mm": 5.38
-     },
-     {
-      "net": "/fpga/D6",
-      "at": [
-       139.53,
-       94.79
-      ],
-      "nearest_gnd_via_mm": 1.92
-     },
-     {
-      "net": "/fpga/D6",
-      "at": [
-       147.86,
-       94.75
-      ],
-      "nearest_gnd_via_mm": 3.39
-     },
-     {
-      "net": "/fpga/D3",
-      "at": [
-       144.62,
-       91.38
-      ],
-      "nearest_gnd_via_mm": 2.29
-     },
-     {
-      "net": "/fpga/D3",
-      "at": [
-       141.47,
-       93.7
-      ],
-      "nearest_gnd_via_mm": 1.79
-     },
-     {
-      "net": "/fpga/D2",
-      "at": [
-       144.03,
-       90.51
-      ],
-      "nearest_gnd_via_mm": 2.32
-     },
-     {
-      "net": "/fpga/D1",
-      "at": [
-       144.44,
-       90.03
-      ],
-      "nearest_gnd_via_mm": 2.95
-     },
-     {
-      "net": "/fpga/D1",
-      "at": [
-       143.62,
-       92.25
-      ],
-      "nearest_gnd_via_mm": 1.13
-     },
-     {
-      "net": "/fpga/OFB",
-      "at": [
-       140.56,
-       91.89
-      ],
-      "nearest_gnd_via_mm": 1.56
-     },
-     {
-      "net": "/fpga/OFB",
-      "at": [
-       145.1,
-       94.86
-      ],
-      "nearest_gnd_via_mm": 1.35
-     },
-     {
-      "net": "/fpga/OFB",
-      "at": [
-       140.53,
-       93.93
-      ],
-      "nearest_gnd_via_mm": 1.58
-     },
-     {
-      "net": "/fpga/ADC_SHDN2",
-      "at": [
-       155.76,
-       89.16
-      ],
-      "nearest_gnd_via_mm": 1.43
-     },
-     {
-      "net": "/fpga/ADC_SHDN2",
-      "at": [
-       140.67,
-       89.76
+       138.44,
+       99.64
       ],
       "nearest_gnd_via_mm": 1.06
      },
      {
-      "net": "/fpga/ADC_OE2",
+      "net": "/fpga/DA6",
       "at": [
-       154.11,
-       89.18
+       146.94,
+       101.53
+      ],
+      "nearest_gnd_via_mm": 4.01
+     },
+     {
+      "net": "/fpga/DA7",
+      "at": [
+       148.3,
+       102.06
+      ],
+      "nearest_gnd_via_mm": 2.99
+     },
+     {
+      "net": "/fpga/DA7",
+      "at": [
+       143.93,
+       102.67
       ],
       "nearest_gnd_via_mm": 1.42
      },
      {
+      "net": "/fpga/D10",
+      "at": [
+       143.67,
+       98.25
+      ],
+      "nearest_gnd_via_mm": 2.39
+     },
+     {
+      "net": "/fpga/D10",
+      "at": [
+       146.77,
+       93.98
+      ],
+      "nearest_gnd_via_mm": 3.15
+     },
+     {
+      "net": "/fpga/D11",
+      "at": [
+       146.55,
+       94.87
+      ],
+      "nearest_gnd_via_mm": 2.49
+     },
+     {
+      "net": "/fpga/D11",
+      "at": [
+       142.56,
+       97.82
+      ],
+      "nearest_gnd_via_mm": 2.56
+     },
+     {
+      "net": "/fpga/DA2",
+      "at": [
+       140.46,
+       97.84
+      ],
+      "nearest_gnd_via_mm": 1.27
+     },
+     {
+      "net": "/fpga/DA2",
+      "at": [
+       144.64,
+       97.61
+      ],
+      "nearest_gnd_via_mm": 1.69
+     },
+     {
+      "net": "/fpga/DA3",
+      "at": [
+       146.48,
+       98.2
+      ],
+      "nearest_gnd_via_mm": 3.13
+     },
+     {
+      "net": "/fpga/DA3",
+      "at": [
+       137.65,
+       98.8
+      ],
+      "nearest_gnd_via_mm": 1.36
+     },
+     {
+      "net": "/fpga/D9",
+      "at": [
+       144.9,
+       93.78
+      ],
+      "nearest_gnd_via_mm": 2.25
+     },
+     {
+      "net": "/fpga/D9",
+      "at": [
+       141.42,
+       97.6
+      ],
+      "nearest_gnd_via_mm": 1.58
+     },
+     {
+      "net": "/fpga/DA0",
+      "at": [
+       141.42,
+       95.62
+      ],
+      "nearest_gnd_via_mm": 1.56
+     },
+     {
+      "net": "/fpga/DA0",
+      "at": [
+       142.99,
+       95.61
+      ],
+      "nearest_gnd_via_mm": 1.37
+     },
+     {
+      "net": "/fpga/DA1",
+      "at": [
+       146.72,
+       97.01
+      ],
+      "nearest_gnd_via_mm": 2.63
+     },
+     {
+      "net": "/fpga/D8",
+      "at": [
+       144.21,
+       93.99
+      ],
+      "nearest_gnd_via_mm": 1.96
+     },
+     {
+      "net": "/fpga/D7",
+      "at": [
+       146.85,
+       92.25
+      ],
+      "nearest_gnd_via_mm": 4.36
+     },
+     {
+      "net": "/fpga/D4",
+      "at": [
+       147.92,
+       89.55
+      ],
+      "nearest_gnd_via_mm": 5.28
+     },
+     {
+      "net": "/fpga/D4",
+      "at": [
+       142.65,
+       94.8
+      ],
+      "nearest_gnd_via_mm": 2.02
+     },
+     {
+      "net": "/fpga/D5",
+      "at": [
+       147.89,
+       92.06
+      ],
+      "nearest_gnd_via_mm": 4.07
+     },
+     {
+      "net": "/fpga/D5",
+      "at": [
+       145.05,
+       94.41
+      ],
+      "nearest_gnd_via_mm": 1.71
+     },
+     {
+      "net": "/fpga/D6",
+      "at": [
+       139.52,
+       94.79
+      ],
+      "nearest_gnd_via_mm": 1.93
+     },
+     {
+      "net": "/fpga/D6",
+      "at": [
+       144.14,
+       92.73
+      ],
+      "nearest_gnd_via_mm": 1.72
+     },
+     {
+      "net": "/fpga/D3",
+      "at": [
+       141.56,
+       93.79
+      ],
+      "nearest_gnd_via_mm": 1.81
+     },
+     {
+      "net": "/fpga/D2",
+      "at": [
+       144.33,
+       91.67
+      ],
+      "nearest_gnd_via_mm": 1.93
+     },
+     {
+      "net": "/fpga/D0",
+      "at": [
+       144.57,
+       89.93
+      ],
+      "nearest_gnd_via_mm": 3.11
+     },
+     {
+      "net": "/fpga/D0",
+      "at": [
+       140.62,
+       90.86
+      ],
+      "nearest_gnd_via_mm": 2.06
+     },
+     {
+      "net": "/fpga/OFB",
+      "at": [
+       147.86,
+       95.95
+      ],
+      "nearest_gnd_via_mm": 3.55
+     },
+     {
+      "net": "/fpga/OFB",
+      "at": [
+       143.73,
+       91.09
+      ],
+      "nearest_gnd_via_mm": 1.69
+     },
+     {
+      "net": "/fpga/ADC_SHDN2",
+      "at": [
+       144.25,
+       90.7
+      ],
+      "nearest_gnd_via_mm": 2.34
+     },
+     {
+      "net": "/fpga/ADC_SHDN2",
+      "at": [
+       155.7,
+       89.3
+      ],
+      "nearest_gnd_via_mm": 1.57
+     },
+     {
+      "net": "/fpga/ADC_OE2",
+      "at": [
+       154.91,
+       89.18
+      ],
+      "nearest_gnd_via_mm": 1.69
+     },
+     {
       "net": "/fpga/adc/REFHA",
       "at": [
-       152.89,
-       96.43
+       153.4,
+       96.63
       ],
-      "nearest_gnd_via_mm": 1.09
+      "nearest_gnd_via_mm": 1.1
      },
      {
       "net": "/fpga/adc/REFHB",
       "at": [
-       152.47,
-       92.62
+       154.66,
+       91.7
       ],
-      "nearest_gnd_via_mm": 1.0
+      "nearest_gnd_via_mm": 1.91
      },
      {
-      "net": "/ADC2+",
+      "net": "Net-(U8-AINB+)",
       "at": [
-       160.37,
-       101.3
+       160.55,
+       91.32
       ],
-      "nearest_gnd_via_mm": 1.68
+      "nearest_gnd_via_mm": 1.51
      },
      {
-      "net": "/AD9238/VREF",
+      "net": "Net-(U8-AINB+)",
       "at": [
-       159.73,
-       94.59
+       163.09,
+       99.62
       ],
-      "nearest_gnd_via_mm": 1.18
+      "nearest_gnd_via_mm": 2.23
+     },
+     {
+      "net": "/ADC2-",
+      "at": [
+       163.29,
+       105.21
+      ],
+      "nearest_gnd_via_mm": 3.9
+     },
+     {
+      "net": "/AD9238/D0_B_R",
+      "at": [
+       154.26,
+       89.16
+      ],
+      "nearest_gnd_via_mm": 1.42
+     },
+     {
+      "net": "/AD9238/D0_B_R",
+      "at": [
+       146.82,
+       89.24
+      ],
+      "nearest_gnd_via_mm": 5.27
      },
      {
       "net": "/AD9238/D3_B_R",
       "at": [
-       144.36,
-       91.98
+       149.53,
+       90.9
       ],
-      "nearest_gnd_via_mm": 1.89
+      "nearest_gnd_via_mm": 3.32
      },
      {
-      "net": "/AD9238/D2_B_R",
+      "net": "/AD9238/D3_B_R",
       "at": [
-       145.76,
-       89.56
+       144.99,
+       92.24
       ],
-      "nearest_gnd_via_mm": 4.22
+      "nearest_gnd_via_mm": 2.5
      },
      {
-      "net": "/AD9238/D2_B_R",
+      "net": "/AD9238/D4_A_R",
       "at": [
-       148.99,
-       89.32
+       149.92,
+       99.7
       ],
-      "nearest_gnd_via_mm": 4.43
+      "nearest_gnd_via_mm": 3.58
      },
      {
-      "net": "/AD9238/D4_B_R",
+      "net": "/AD9238/D4_A_R",
       "at": [
-       151.08,
-       91.58
+       149.02,
+       98.04
       ],
-      "nearest_gnd_via_mm": 1.67
-     },
-     {
-      "net": "/AD9238/D4_B_R",
-      "at": [
-       148.97,
-       89.95
-      ],
-      "nearest_gnd_via_mm": 4.15
+      "nearest_gnd_via_mm": 3.77
      }
     ]
    },
    "drc": {
     "by_type": {
+     "error:shorting_items": 7,
      "error:clearance": 5,
      "error:track_dangling": 9,
      "error:via_dangling": 1,
      "warning:nonmirrored_text_on_back_layer": 1,
-     "warning:solder_mask_bridge": 201,
+     "warning:solder_mask_bridge": 199,
      "warning:lib_footprint_issues": 199,
-     "warning:isolated_copper": 5,
-     "error:shorting_items": 4
+     "warning:isolated_copper": 6
     },
     "baseline_by_type": {
      "error:clearance": 4,
@@ -11567,21 +11862,46 @@
      "error:track_dangling": 1
     },
     "new_by_type": {
+     "error:shorting_items": 3,
      "error:clearance": 1,
      "error:track_dangling": 8,
      "error:via_dangling": 1,
-     "warning:solder_mask_bridge": 65,
+     "warning:solder_mask_bridge": 83,
      "warning:lib_footprint_issues": 29
     },
-    "new": 104,
-    "new_errors": 10,
+    "new": 125,
+    "new_errors": 13,
     "new_list": [
+     {
+      "type": "shorting_items",
+      "severity": "error",
+      "items": [
+       "Track [/ADC_VCMA] on L1_SIG, length 3.3941 mm",
+       "Pad 2 [/ADC2+] of R97 on L1_SIG"
+      ]
+     },
+     {
+      "type": "shorting_items",
+      "severity": "error",
+      "items": [
+       "Pad 2 [/ADC2+] of R97 on L1_SIG",
+       "Track [/ADC_VCMA] on L1_SIG, length 3.6500 mm"
+      ]
+     },
+     {
+      "type": "shorting_items",
+      "severity": "error",
+      "items": [
+       "Track [/ADC1-] on L1_SIG, length 3.6279 mm",
+       "Pad 1 [Net-(U8-AINB-)] of R98 on L1_SIG"
+      ]
+     },
      {
       "type": "clearance",
       "severity": "error",
       "items": [
-       "Via [GND] on L1_SIG - L6_SIG",
-       "Pad 2 [/fpga/adc/REFLA] of C220 on L6_SIG"
+       "Pad 2 [/fpga/adc/REFLA] of C220 on L6_SIG",
+       "Via [GND] on L1_SIG - L6_SIG"
       ]
      },
      {
@@ -11651,6 +11971,38 @@
       "type": "solder_mask_bridge",
       "severity": "warning",
       "items": [
+       "Track [/ADC_VCMA] on L1_SIG, length 3.3941 mm",
+       "Pad 1 [Net-(U8-AINA-)] of R99 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Track [/ADC_VCMA] on L1_SIG, length 3.3941 mm",
+       "Pad 2 [/ADC2+] of R97 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Track [/ADC_VCMA] on L1_SIG, length 3.6500 mm",
+       "Pad 2 [/ADC2+] of R97 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Track [/ADC1-] on L1_SIG, length 3.6279 mm",
+       "Pad 1 [Net-(U8-AINB-)] of R98 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
        "Segment on F.Mask",
        "Pad 3 [Net-(U26-OUTP)] of U26 on L1_SIG"
       ]
@@ -11708,14 +12060,6 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
-       "Track [Net-(U29-RF2+)] on L1_SIG, length 0.0045 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
        "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
       ]
      },
@@ -11725,6 +12069,14 @@
       "items": [
        "Segment on F.Mask",
        "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 3 [Net-(U28-OUTP)] of U28 on L1_SIG"
       ]
      },
      {
@@ -11733,6 +12085,22 @@
       "items": [
        "Segment on F.Mask",
        "Pad 4 [Net-(U27-OUTN)] of U27 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 3 [Net-(U28-OUTP)] of U28 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 4 [Net-(U28-OUTN)] of U28 on L1_SIG"
       ]
      },
      {
@@ -11756,7 +12124,39 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
-       "Pad 1 [Net-(U16-RF_IN)] of P2 on L1_SIG"
+       "Track [/RF1] on L1_SIG, length 0.7276 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment of F1 on F.Mask",
+       "Track [/LO] on L1_SIG, length 0.9750 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U9-RFOUT)] on L1_SIG, length 1.3234 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U9-RFOUT)] on L1_SIG, length 1.3234 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U13-RFOUT)] on L1_SIG, length 1.2726 mm"
       ]
      },
      {
@@ -11789,22 +12189,6 @@
       "items": [
        "Segment on B.Mask",
        "Track [/LO] on L6_SIG, length 0.3372 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U14-RFOUT)] on L1_SIG, length 0.4448 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Pad 13 [Net-(U14-RFOUT)] of U14 on L1_SIG"
       ]
      },
      {
@@ -11875,72 +12259,32 @@
       "type": "solder_mask_bridge",
       "severity": "warning",
       "items": [
-       "Segment on F.Mask",
-       "Track [GND] on L1_SIG, length 0.3116 mm"
+       "Segment of F1 on F.Mask",
+       "Track [/LO] on L1_SIG, length 0.9750 mm"
       ]
      },
      {
       "type": "solder_mask_bridge",
       "severity": "warning",
       "items": [
-       "Segment on F.Mask",
-       "Track [GND] on L1_SIG, length 0.3116 mm"
+       "Segment of F1 on F.Mask",
+       "PTH pad 1 [/LO] of F1"
       ]
      },
      {
       "type": "solder_mask_bridge",
       "severity": "warning",
       "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U29-LOIN)] on L1_SIG, length 1.7896 mm"
+       "Segment of F1 on F.Mask",
+       "Track [/LO] on L1_SIG, length 0.9750 mm"
       ]
      },
      {
       "type": "solder_mask_bridge",
       "severity": "warning",
       "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U28-OUTN)] on L1_SIG, length 0.4600 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U28-OUTN)] on L1_SIG, length 0.1314 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Pad 2 [Net-(U28-OUTN)] of C113 on L1_SIG"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U28-OUTN)] on L1_SIG, length 0.4600 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U28-OUTN)] on L1_SIG, length 0.1314 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Pad 2 [Net-(U28-OUTN)] of C113 on L1_SIG"
+       "Segment of F1 on F.Mask",
+       "PTH pad 1 [/LO] of F1"
       ]
      },
      {
@@ -11956,15 +12300,7 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
-       "Track [Net-(U28-OUTN)] on L1_SIG, length 0.1314 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Pad 2 [Net-(U28-OUTN)] of C113 on L1_SIG"
+       "Track [Net-(U29-LOIN)] on L1_SIG, length 1.7896 mm"
       ]
      },
      {
@@ -11988,6 +12324,110 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
+       "Track [GND] on L1_SIG, length 0.3116 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [GND] on L1_SIG, length 0.3116 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 4 [Net-(U28-OUTN)] of U28 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 4 [Net-(U28-OUTN)] of U28 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U28-OUTN)] on L1_SIG, length 0.1314 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 2 [Net-(U28-OUTN)] of C113 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 4 [Net-(U28-OUTN)] of U28 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 4 [Net-(U28-OUTN)] of U28 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U28-OUTN)] on L1_SIG, length 0.1314 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 2 [Net-(U28-OUTN)] of C113 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 4 [Net-(U28-OUTN)] of U28 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U28-OUTN)] on L1_SIG, length 0.1314 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 2 [Net-(U28-OUTN)] of C113 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
        "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
       ]
      },
@@ -12036,38 +12476,6 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
-       "Pad 1 [Net-(U29-RF1+)] of C114 on L1_SIG"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
        "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
       ]
      },
@@ -12084,6 +12492,54 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
+       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 1 [Net-(U29-RF1+)] of C114 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 3 [Net-(U28-OUTP)] of U28 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
        "Track [Net-(U28-OUTP)] on L1_SIG, length 0.4807 mm"
       ]
      },
@@ -12100,7 +12556,23 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
+       "Pad 3 [Net-(U28-OUTP)] of U28 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
        "Track [Net-(U28-OUTP)] on L1_SIG, length 0.4807 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 3 [Net-(U28-OUTP)] of U28 on L1_SIG"
       ]
      },
      {
@@ -12124,6 +12596,14 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
+       "Pad 3 [Net-(U28-OUTP)] of U28 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
        "Track [Net-(U28-OUTP)] on L1_SIG, length 0.4807 mm"
       ]
      },
@@ -12140,31 +12620,15 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
+       "Pad 3 [Net-(U28-OUTP)] of U28 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
        "Track [Net-(U28-OUTP)] on L1_SIG, length 0.4807 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Pad 4 [Net-(U27-OUTN)] of U27 on L1_SIG"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Pad 4 [Net-(U27-OUTN)] of U27 on L1_SIG"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Pad 4 [Net-(U27-OUTN)] of U27 on L1_SIG"
       ]
      },
      {
@@ -12371,7 +12835,7 @@
       ]
      }
     ],
-    "unconnected": 8,
+    "unconnected": 19,
     "note": "new = violation (type and items) not in the DRC of kicad/fmcw3.kicad_pcb with zones refilled; solder_mask_bridge jitters +-1 run to run"
    },
    "termination": {
@@ -12381,137 +12845,116 @@
      33.0
     ],
     "all_outputs": true,
-    "max_adc_side_mm": 11.23,
+    "max_adc_side_mm": 9.83,
     "source": "adi-ad9238-datasheet p.23 and p.34 (evaluation boards: 22 ohm); no output resistor"
    },
-   "cload_pf": 11.64,
+   "cload_pf": 10.95,
    "critical_length_mm": {
     "L1_SIG": 29.7,
     "L4_PWR_SIG": 23.5,
     "L6_SIG": 29.7
    },
    "router": {
-    "status": null,
+    "status": {
+     "returncode": 0,
+     "ses": true,
+     "log": "analysis/16_adc_2rx/build/route/v3/a2f/a2f_freerouting.log"
+    },
     "passes_max": 100,
     "threads": 6,
     "heap": "4g",
     "timeout_min": 60,
     "optimizer": "off (--router.optimizer.enabled=false)",
     "fanout": "off (--router.fanout.enabled=false)",
-    "log": "analysis/16_adc_2rx/build/route/a2f/a2f_freerouting.log",
+    "log": "analysis/16_adc_2rx/build/route/v3/a2f/a2f_freerouting.log",
     "passes_logged": [
      {
       "n": 1,
-      "s": 62.39,
-      "unrouted": 260
+      "s": 83.1,
+      "unrouted": 261
      },
      {
       "n": 2,
-      "s": 21.05,
-      "unrouted": 252
+      "s": 27.37,
+      "unrouted": 271
      },
      {
       "n": 3,
-      "s": 14.02,
-      "unrouted": 248
+      "s": 27.01,
+      "unrouted": 260
      },
      {
       "n": 4,
-      "s": 15.54,
-      "unrouted": 247
+      "s": 27.2,
+      "unrouted": 258
      },
      {
       "n": 5,
-      "s": 13.1,
-      "unrouted": 245
+      "s": 22.97,
+      "unrouted": 253
      },
      {
       "n": 6,
-      "s": 13.01,
-      "unrouted": 242
+      "s": 18.01,
+      "unrouted": 253
      },
      {
       "n": 7,
-      "s": 10.65,
-      "unrouted": 241
+      "s": 16.33,
+      "unrouted": 251
      },
      {
       "n": 8,
-      "s": 13.04,
-      "unrouted": 241
+      "s": 17.02,
+      "unrouted": 251
      },
      {
       "n": 9,
-      "s": 11.24,
-      "unrouted": 242
+      "s": 13.68,
+      "unrouted": 252
      },
      {
       "n": 10,
-      "s": 10.48,
-      "unrouted": 241
+      "s": 14.88,
+      "unrouted": 251
      },
      {
       "n": 11,
-      "s": 11.37,
-      "unrouted": 241
+      "s": 15.24,
+      "unrouted": 252
      },
      {
       "n": 12,
-      "s": 10.67,
-      "unrouted": 240
+      "s": 16.05,
+      "unrouted": 251
      },
      {
       "n": 13,
-      "s": 9.79,
-      "unrouted": 240
+      "s": 16.06,
+      "unrouted": 252
      },
      {
       "n": 14,
-      "s": 11.0,
-      "unrouted": 240
+      "s": 17.99,
+      "unrouted": 251
      },
      {
       "n": 15,
-      "s": 9.85,
-      "unrouted": 240
+      "s": 17.52,
+      "unrouted": 252
      },
      {
       "n": 16,
-      "s": 6.98,
-      "unrouted": 240
+      "s": 17.92,
+      "unrouted": 251
      },
      {
       "n": 17,
-      "s": 6.65,
-      "unrouted": 240
-     },
-     {
-      "n": 18,
-      "s": 11.83,
-      "unrouted": 240
-     },
-     {
-      "n": 19,
-      "s": 6.47,
-      "unrouted": 240
-     },
-     {
-      "n": 20,
-      "s": 7.21,
-      "unrouted": 240
-     },
-     {
-      "n": 21,
-      "s": 6.64,
-      "unrouted": 240
-     },
-     {
-      "n": 22,
-      "s": 12.1,
-      "unrouted": 240
+      "s": 18.77,
+      "unrouted": 252
      }
     ],
-    "pre_existing_warnings": 735,
+    "pre_existing_warnings": 739,
     "pre_existing_note": "fixed-to-fixed items only, which the router cannot change: the supply nets it routes keep only the study pins, so vias and tracks of those nets on the dropped pins read as clearance conflicts, plus upstream copper (e.g. the /ADC2+ and /ADC2- vias). Cleaned out before routing: the 41 pour-only rule areas KiCad exports as full keepouts (245 warnings) and the one-pin trimming of every other net (about 860). The board DRC with zones refilled is the judge.",
     "note_unrouted_count": "the router's unrouted count includes the ignored fixed_nets class",
     "timeout_hit": false,
@@ -12522,8 +12965,8 @@
      "  Net '/ADC_VCMA' (2 unrouted connections):",
      "  Net 'Net-(U45D--)' (3 unrouted connections):",
      "  Net 'Net-(C40-Pad1)' (2 unrouted connections):",
-     "2026-12-02 20:11:20.807 INFO   [3D59E9\\29307E] Auto-routing stage completed: started with 344 unrouted nets, completed in 328.89 seconds, final score: 279.81 (240 unrouted and 735 violations), using 327.50 total CPU seconds, 153.30 GB total allocated, and 394.0 MB peak heap usage.",
-     "2026-12-02 20:11:20.876 INFO   [3D59E9\\29307E] Job '3D59E9\\29307E' finished with state: COMPLETED (elapsed: 5 minutes 31.71 seconds, finished at UTC: 2026-12-02T20:11:20.875878950Z)."
+     "2026-12-02 20:48:16.148 INFO   [DE2563\\D98108] Auto-routing stage completed: started with 344 unrouted nets, completed in 426.76 seconds, final score: 262.56 (251 unrouted and 739 violations), using 426.78 total CPU seconds, 143.87 GB total allocated, and 378.6 MB peak heap usage.",
+     "2026-12-02 20:48:16.224 INFO   [DE2563\\D98108] Job 'DE2563\\D98108' finished with state: COMPLETED (elapsed: 7 minutes 10.37 seconds, finished at UTC: 2026-12-02T20:48:16.223570777Z)."
     ]
    },
    "plan": {
@@ -13143,19 +13586,89 @@
     "moved_parts": [],
     "flex_changes": [
      {
+      "ref": "R97",
+      "from_mm": [
+       148.32,
+       101.9
+      ],
+      "from_rot": -90.0,
+      "from_side": "F",
+      "to_mm": [
+       163.756,
+       107.588
+      ],
+      "to_rot": 0,
+      "to_side": "F",
+      "vs": "board",
+      "value": "49.9"
+     },
+     {
+      "ref": "R99",
+      "from_mm": [
+       149.376,
+       101.898
+      ],
+      "from_rot": -90.0,
+      "from_side": "F",
+      "to_mm": [
+       163.756,
+       105.988
+      ],
+      "to_rot": 0,
+      "to_side": "F",
+      "vs": "board",
+      "value": "49.9"
+     },
+     {
+      "ref": "R100",
+      "from_mm": [
+       160.6,
+       102.3
+      ],
+      "from_rot": -90.0,
+      "from_side": "F",
+      "to_mm": [
+       163.756,
+       102.788
+      ],
+      "to_rot": 0,
+      "to_side": "F",
+      "vs": "board",
+      "value": "49.9"
+     },
+     {
+      "ref": "R98",
+      "from_mm": [
+       159.55,
+       102.3
+      ],
+      "from_rot": -90.0,
+      "from_side": "F",
+      "to_mm": [
+       163.756,
+       104.188
+      ],
+      "to_rot": 0,
+      "to_side": "F",
+      "vs": "board",
+      "value": "49.9"
+     },
+     {
       "ref": "C225",
       "from_mm": [
-       152.356,
-       89.688
+       159.87,
+       91.642
       ],
-      "from_rot": 90,
-      "from_side": "B",
+      "from_rot": -90.0,
+      "from_side": "F",
       "to_mm": [
        152.356,
        90.388
       ],
       "to_rot": 0,
-      "to_side": "B"
+      "to_side": "B",
+      "vs": "board",
+      "value": "100n"
      },
      {
       "ref": "C1004",
@@ -13170,7 +13683,8 @@
        95.188
       ],
       "to_rot": 90,
-      "to_side": "B"
+      "to_side": "B",
+      "vs": "placement as is"
      }
     ],
     "study_refs": [
@@ -13315,8 +13829,8 @@
        "pad": "C166.1",
        "net": "GND",
        "at": [
-        162.756,
-        89.738
+        161.704,
+        90.338
        ]
       },
       {
@@ -13419,6 +13933,40 @@
       "C1003.2 GND",
       "C1004.1 /3V3D"
      ]
+    },
+    "crop": {
+     "footprints": 150,
+     "tracks": 1799,
+     "zones": 82,
+     "pour_only_rule_areas": 36
+    },
+    "import_cleanup": {
+     "other_net": 0,
+     "zero_length": 0
+    }
+   },
+   "repeat_of_same_input": {
+    "first": {
+     "routed": "68/73",
+     "open": [
+      "/3V3D",
+      "/ADC2+",
+      "/fpga/adc/3V0",
+      "/fpga/adc/REFLB"
+     ],
+     "clk_gap_mm": 0.369
+    },
+    "repeat": {
+     "routed": "66/73",
+     "open": [
+      "/3V3D",
+      "/ADC2+",
+      "/fpga/D4",
+      "/fpga/DA6",
+      "/fpga/adc/3V0",
+      "/fpga/adc/REFHB"
+     ],
+     "clk_gap_mm": 0.37
     }
    }
   },
@@ -13427,10 +13975,9 @@
    "title": "A2 variant (shared OEB, shared PDWN), flexible placement",
    "proposal": true,
    "nets_wanted": 71,
-   "nets_routed": 66,
+   "nets_routed": 67,
    "unrouted": [
     "/3V3D",
-    "/ADC1-",
     "/ADC2+",
     "/fpga/adc/3V0",
     "GND"
@@ -13459,29 +14006,6 @@
        "L6_SIG": {}
       },
       "reason": "setup artifact (not a route of the study): two pours of the net reported apart, zone to zone (positions are outline corners); kicad/ has no unconnected items, so most likely a pour piece lost its stitching when the LTC2292's copper on this net was cleared; not traced further"
-     },
-     {
-      "between": [
-       "Zone [GND] on L5_GND, priority 1",
-       "Zone [GND] on L6_SIG, priority 1"
-      ],
-      "at": [
-       [
-        221.0,
-        40.0
-       ],
-       [
-        225.0,
-        36.0
-       ]
-      ],
-      "gap_mm": 5.66,
-      "blockers": {
-       "L1_SIG": {},
-       "L4_PWR_SIG": {},
-       "L6_SIG": {}
-      },
-      "reason": "setup artifact (not a route of the study): two pours of the net reported apart, zone to zone (positions are outline corners); kicad/ has no unconnected items, so most likely a pour piece lost its stitching when the LTC2292's copper on this net was cleared; not traced further"
      }
     ],
     "/3V3D": [
@@ -13503,45 +14027,13 @@
       "gap_mm": 2.51,
       "blockers": {
        "L1_SIG": {
-        "proposed placement": 3,
         "existing copper": 1
        },
        "L4_PWR_SIG": {
-        "proposed placement": 2,
         "existing copper": 1
        },
        "L6_SIG": {
-        "proposed placement": 2
-       }
-      },
-      "reason": "proposed placement"
-     },
-     {
-      "between": [
-       "Track [/3V3D] on L1_SIG, length 0.4398 mm",
-       "Pad J2 [/3V3D] of U30 on L1_SIG"
-      ],
-      "at": [
-       [
-        139.69,
-        91.55
-       ],
-       [
-        141.0,
-        94.24
-       ]
-      ],
-      "gap_mm": 2.99,
-      "blockers": {
-       "L1_SIG": {
-        "existing copper": 4,
         "proposed placement": 1
-       },
-       "L4_PWR_SIG": {
-        "existing copper": 3
-       },
-       "L6_SIG": {
-        "existing copper": 1
        }
       },
       "reason": "existing copper"
@@ -13550,180 +14042,24 @@
     "/fpga/adc/3V0": [
      {
       "between": [
-       "Pad 1 [/fpga/adc/3V0] of C222 on L6_SIG",
-       "Track [/fpga/adc/3V0] on L1_SIG, length 0.8000 mm"
-      ],
-      "at": [
-       [
-        155.01,
-        100.89
-       ],
-       [
-        157.16,
-        100.04
-       ]
-      ],
-      "gap_mm": 2.31,
-      "blockers": {
-       "L1_SIG": {
-        "proposed placement": 3
-       },
-       "L4_PWR_SIG": {},
-       "L6_SIG": {
-        "proposed placement": 1
-       }
-      },
-      "reason": "router: the straight line is free on L4_PWR_SIG"
-     },
-     {
-      "between": [
-       "Pad 61 [/fpga/adc/3V0] of U8 on L1_SIG",
+       "Track [/fpga/adc/3V0] on L1_SIG, length 0.8355 mm",
        "Pad 64 [/fpga/adc/3V0] of U8 on L1_SIG"
       ],
       "at": [
        [
         155.96,
-        98.76
+        99.6
        ],
        [
         157.16,
         98.76
        ]
       ],
-      "gap_mm": 1.2,
+      "gap_mm": 1.46,
       "blockers": {
        "L1_SIG": {
-        "proposed placement": 4
-       },
-       "L4_PWR_SIG": {},
-       "L6_SIG": {}
-      },
-      "reason": "router: the straight line is free on L4_PWR_SIG, L6_SIG"
-     },
-     {
-      "between": [
-       "Pad 19 [/fpga/adc/3V0] of U8 on L1_SIG",
-       "Pad 20 [/fpga/adc/3V0] of U8 on L1_SIG"
-      ],
-      "at": [
-       [
-        156.36,
-        90.41
-       ],
-       [
-        155.96,
-        90.41
-       ]
-      ],
-      "gap_mm": 0.4,
-      "blockers": {
-       "L1_SIG": {},
-       "L4_PWR_SIG": {},
-       "L6_SIG": {}
-      },
-      "reason": "router: the straight line is free on L1_SIG, L4_PWR_SIG, L6_SIG"
-     },
-     {
-      "between": [
-       "Pad 19 [/fpga/adc/3V0] of U8 on L1_SIG",
-       "Pad 17 [/fpga/adc/3V0] of U8 on L1_SIG"
-      ],
-      "at": [
-       [
-        156.36,
-        90.41
-       ],
-       [
-        157.16,
-        90.41
-       ]
-      ],
-      "gap_mm": 0.8,
-      "blockers": {
-       "L1_SIG": {
-        "proposed placement": 2
-       },
-       "L4_PWR_SIG": {},
-       "L6_SIG": {}
-      },
-      "reason": "router: the straight line is free on L4_PWR_SIG, L6_SIG"
-     },
-     {
-      "between": [
-       "Pad 1 [/fpga/adc/3V0] of C24 on L6_SIG",
-       "Pad 19 [/fpga/adc/3V0] of U8 on L1_SIG"
-      ],
-      "at": [
-       [
-        156.46,
-        93.09
-       ],
-       [
-        156.36,
-        90.41
-       ]
-      ],
-      "gap_mm": 2.68,
-      "blockers": {
-       "L1_SIG": {
-        "proposed placement": 2
-       },
-       "L4_PWR_SIG": {},
-       "L6_SIG": {
-        "proposed placement": 1
-       }
-      },
-      "reason": "router: the straight line is free on L4_PWR_SIG"
-     },
-     {
-      "between": [
-       "Pad 1 [/fpga/adc/3V0] of C27 on L6_SIG",
-       "Pad 5 [/fpga/adc/3V0] of U8 on L1_SIG"
-      ],
-      "at": [
-       [
-        156.46,
-        96.09
-       ],
-       [
-        158.33,
-        95.99
-       ]
-      ],
-      "gap_mm": 1.88,
-      "blockers": {
-       "L1_SIG": {
-        "proposed placement": 2
-       },
-       "L4_PWR_SIG": {
         "proposed placement": 3
        },
-       "L6_SIG": {
-        "proposed placement": 2
-       }
-      },
-      "reason": "proposed placement"
-     },
-     {
-      "between": [
-       "Pad 1 [/fpga/adc/3V0] of C27 on L6_SIG",
-       "Pad 61 [/fpga/adc/3V0] of U8 on L1_SIG"
-      ],
-      "at": [
-       [
-        156.46,
-        96.09
-       ],
-       [
-        155.96,
-        98.76
-       ]
-      ],
-      "gap_mm": 2.72,
-      "blockers": {
-       "L1_SIG": {
-        "proposed placement": 4
-       },
        "L4_PWR_SIG": {
         "proposed placement": 1
        },
@@ -13735,133 +14071,29 @@
      },
      {
       "between": [
-       "Track [/fpga/adc/3V0] on L1_SIG, length 0.8000 mm",
-       "Pad 1 [/fpga/adc/3V0] of C224 on L6_SIG"
+       "Track [/fpga/adc/3V0] on L6_SIG, length 0.8212 mm",
+       "Pad 12 [/fpga/adc/3V0] of U8 on L1_SIG"
       ],
       "at": [
        [
-        157.16,
-        100.04
+        156.46,
+        92.27
        ],
-       [
-        157.16,
-        100.04
-       ]
-      ],
-      "gap_mm": 0.0,
-      "blockers": {
-       "L1_SIG": {},
-       "L4_PWR_SIG": {},
-       "L6_SIG": {}
-      },
-      "reason": "router: the straight line is free on L1_SIG, L4_PWR_SIG, L6_SIG"
-     },
-     {
-      "between": [
-       "Pad 64 [/fpga/adc/3V0] of U8 on L1_SIG",
-       "Via [/fpga/adc/3V0] on L1_SIG - L6_SIG"
-      ],
-      "at": [
-       [
-        157.16,
-        98.76
-       ],
-       [
-        157.89,
-        99.73
-       ]
-      ],
-      "gap_mm": 1.22,
-      "blockers": {
-       "L1_SIG": {},
-       "L4_PWR_SIG": {},
-       "L6_SIG": {
-        "proposed placement": 1
-       }
-      },
-      "reason": "router: the straight line is free on L1_SIG, L4_PWR_SIG"
-     },
-     {
-      "between": [
-       "Track [/fpga/adc/3V0] on L1_SIG, length 0.6500 mm",
-       "Pad 17 [/fpga/adc/3V0] of U8 on L1_SIG"
-      ],
-      "at": [
-       [
-        157.51,
-        89.19
-       ],
-       [
-        157.16,
-        90.41
-       ]
-      ],
-      "gap_mm": 1.27,
-      "blockers": {
-       "L1_SIG": {},
-       "L4_PWR_SIG": {},
-       "L6_SIG": {}
-      },
-      "reason": "router: the straight line is free on L1_SIG, L4_PWR_SIG, L6_SIG"
-     },
-     {
-      "between": [
-       "Pad 12 [/fpga/adc/3V0] of U8 on L1_SIG",
-       "Pad 1 [/fpga/adc/3V0] of C24 on L6_SIG"
-      ],
-      "at": [
        [
         158.33,
         93.19
-       ],
-       [
-        156.46,
-        93.09
        ]
       ],
-      "gap_mm": 1.88,
+      "gap_mm": 2.09,
       "blockers": {
        "L1_SIG": {
-        "proposed placement": 2
+        "proposed placement": 3
        },
        "L4_PWR_SIG": {
-        "proposed placement": 1
+        "proposed placement": 2
        },
        "L6_SIG": {
         "proposed placement": 2
-       }
-      },
-      "reason": "proposed placement"
-     }
-    ],
-    "/ADC1-": [
-     {
-      "between": [
-       "Pad 2 [/ADC1-] of R98 on L1_SIG",
-       "Track [/ADC1-] on L1_SIG, length 3.6279 mm"
-      ],
-      "at": [
-       [
-        161.61,
-        92.19
-       ],
-       [
-        166.38,
-        104.5
-       ]
-      ],
-      "gap_mm": 13.21,
-      "blockers": {
-       "L1_SIG": {
-        "proposed placement": 3,
-        "existing copper": 2
-       },
-       "L4_PWR_SIG": {
-        "proposed placement": 1
-       },
-       "L6_SIG": {
-        "proposed placement": 5,
-        "existing copper": 1
        }
       },
       "reason": "proposed placement"
@@ -13870,33 +14102,28 @@
     "/ADC2+": [
      {
       "between": [
-       "Track [/ADC2+] on L1_SIG, length 0.8522 mm",
-       "Pad 2 [/ADC2+] of R97 on L1_SIG"
+       "Pad 2 [/ADC2+] of R97 on L1_SIG",
+       "Track [/ADC2+] on L1_SIG, length 1.4802 mm"
       ],
       "at": [
        [
-        160.62,
-        106.2
+        164.21,
+        107.59
        ],
        [
-        161.36,
-        98.49
+        164.87,
+        110.45
        ]
       ],
-      "gap_mm": 7.74,
+      "gap_mm": 2.94,
       "blockers": {
        "L1_SIG": {
-        "proposed placement": 4,
         "existing copper": 1
        },
-       "L4_PWR_SIG": {
-        "proposed placement": 1
-       },
-       "L6_SIG": {
-        "proposed placement": 2
-       }
+       "L4_PWR_SIG": {},
+       "L6_SIG": {}
       },
-      "reason": "proposed placement"
+      "reason": "router: the straight line is free on L4_PWR_SIG, L6_SIG"
      }
     ]
    },
@@ -14075,8 +14302,8 @@
       "pad": "C166.1",
       "net": "GND",
       "at": [
-       162.756,
-       89.738
+       161.704,
+       90.338
       ]
      },
      {
@@ -14188,15 +14415,14 @@
      "adc_net": "/AD9238/D0_B_R",
      "fpga_net": "/fpga/D0",
      "resistor": "RN4",
-     "adc_side_mm": 11.46,
-     "fpga_side_mm": 6.33,
-     "length_mm": 17.79,
-     "delay_ps": 107.6,
-     "vias": 4,
+     "adc_side_mm": 9.45,
+     "fpga_side_mm": 7.74,
+     "length_mm": 17.19,
+     "delay_ps": 107.2,
+     "vias": 2,
      "layers": [
       "L1_SIG",
-      "L4_PWR_SIG",
-      "L6_SIG"
+      "L4_PWR_SIG"
      ],
      "routed": true
     },
@@ -14206,14 +14432,14 @@
      "adc_net": "/AD9238/D1_B_R",
      "fpga_net": "/fpga/D1",
      "resistor": "RN4",
-     "adc_side_mm": 9.9,
-     "fpga_side_mm": 5.49,
-     "length_mm": 15.39,
-     "delay_ps": 96.9,
+     "adc_side_mm": 9.72,
+     "fpga_side_mm": 5.83,
+     "length_mm": 15.54,
+     "delay_ps": 87.2,
      "vias": 2,
      "layers": [
       "L1_SIG",
-      "L4_PWR_SIG"
+      "L6_SIG"
      ],
      "routed": true
     },
@@ -14223,15 +14449,14 @@
      "adc_net": "/AD9238/D2_B_R",
      "fpga_net": "/fpga/D2",
      "resistor": "RN4",
-     "adc_side_mm": 11.68,
-     "fpga_side_mm": 4.3,
-     "length_mm": 15.98,
-     "delay_ps": 98.1,
-     "vias": 5,
+     "adc_side_mm": 8.55,
+     "fpga_side_mm": 4.37,
+     "length_mm": 12.92,
+     "delay_ps": 75.4,
+     "vias": 2,
      "layers": [
       "L1_SIG",
-      "L4_PWR_SIG",
-      "L6_SIG"
+      "L4_PWR_SIG"
      ],
      "routed": true
     },
@@ -14241,11 +14466,11 @@
      "adc_net": "/AD9238/D3_B_R",
      "fpga_net": "/fpga/D3",
      "resistor": "RN4",
-     "adc_side_mm": 10.05,
-     "fpga_side_mm": 7.06,
-     "length_mm": 17.11,
-     "delay_ps": 100.8,
-     "vias": 4,
+     "adc_side_mm": 9.2,
+     "fpga_side_mm": 7.16,
+     "length_mm": 16.37,
+     "delay_ps": 96.2,
+     "vias": 5,
      "layers": [
       "L1_SIG",
       "L4_PWR_SIG",
@@ -14259,11 +14484,11 @@
      "adc_net": "/AD9238/D4_B_R",
      "fpga_net": "/fpga/D4",
      "resistor": "RN5",
-     "adc_side_mm": 3.71,
-     "fpga_side_mm": 9.79,
-     "length_mm": 13.5,
-     "delay_ps": 87.9,
-     "vias": 2,
+     "adc_side_mm": 3.76,
+     "fpga_side_mm": 12.52,
+     "length_mm": 16.28,
+     "delay_ps": 105.1,
+     "vias": 4,
      "layers": [
       "L1_SIG",
       "L4_PWR_SIG"
@@ -14276,14 +14501,14 @@
      "adc_net": "/AD9238/D5_B_R",
      "fpga_net": "/fpga/D5",
      "resistor": "RN5",
-     "adc_side_mm": 2.8,
-     "fpga_side_mm": 12.07,
-     "length_mm": 14.88,
-     "delay_ps": 94.2,
+     "adc_side_mm": 2.67,
+     "fpga_side_mm": 13.09,
+     "length_mm": 15.76,
+     "delay_ps": 88.4,
      "vias": 2,
      "layers": [
       "L1_SIG",
-      "L4_PWR_SIG"
+      "L6_SIG"
      ],
      "routed": true
     },
@@ -14293,11 +14518,11 @@
      "adc_net": "/AD9238/D6_B_R",
      "fpga_net": "/fpga/D6",
      "resistor": "RN5",
-     "adc_side_mm": 1.19,
-     "fpga_side_mm": 9.66,
-     "length_mm": 10.86,
-     "delay_ps": 65.5,
-     "vias": 2,
+     "adc_side_mm": 1.85,
+     "fpga_side_mm": 11.14,
+     "length_mm": 12.99,
+     "delay_ps": 80.1,
+     "vias": 4,
      "layers": [
       "L1_SIG",
       "L4_PWR_SIG"
@@ -14310,10 +14535,10 @@
      "adc_net": "/AD9238/D7_B_R",
      "fpga_net": "/fpga/D7",
      "resistor": "RN5",
-     "adc_side_mm": 2.03,
-     "fpga_side_mm": 10.01,
-     "length_mm": 12.03,
-     "delay_ps": 77.0,
+     "adc_side_mm": 1.91,
+     "fpga_side_mm": 11.35,
+     "length_mm": 13.26,
+     "delay_ps": 81.6,
      "vias": 2,
      "layers": [
       "L1_SIG",
@@ -14328,9 +14553,9 @@
      "fpga_net": "/fpga/D8",
      "resistor": "RN6",
      "adc_side_mm": 1.77,
-     "fpga_side_mm": 6.97,
-     "length_mm": 8.74,
-     "delay_ps": 56.0,
+     "fpga_side_mm": 7.38,
+     "length_mm": 9.15,
+     "delay_ps": 58.9,
      "vias": 2,
      "layers": [
       "L1_SIG",
@@ -14344,10 +14569,10 @@
      "adc_net": "/AD9238/D9_B_R",
      "fpga_net": "/fpga/D9",
      "resistor": "RN6",
-     "adc_side_mm": 1.62,
-     "fpga_side_mm": 10.52,
-     "length_mm": 12.14,
-     "delay_ps": 76.9,
+     "adc_side_mm": 1.81,
+     "fpga_side_mm": 9.27,
+     "length_mm": 11.08,
+     "delay_ps": 70.8,
      "vias": 2,
      "layers": [
       "L1_SIG",
@@ -14361,10 +14586,10 @@
      "adc_net": "/AD9238/D10_B_R",
      "fpga_net": "/fpga/D10",
      "resistor": "RN6",
-     "adc_side_mm": 1.71,
-     "fpga_side_mm": 9.09,
-     "length_mm": 10.8,
-     "delay_ps": 70.1,
+     "adc_side_mm": 1.19,
+     "fpga_side_mm": 9.56,
+     "length_mm": 10.74,
+     "delay_ps": 70.2,
      "vias": 2,
      "layers": [
       "L1_SIG",
@@ -14378,13 +14603,14 @@
      "adc_net": "/AD9238/D11_B_R",
      "fpga_net": "/fpga/D11",
      "resistor": "RN6",
-     "adc_side_mm": 1.71,
-     "fpga_side_mm": 8.22,
-     "length_mm": 9.94,
-     "delay_ps": 55.7,
-     "vias": 0,
+     "adc_side_mm": 1.29,
+     "fpga_side_mm": 8.72,
+     "length_mm": 10.01,
+     "delay_ps": 63.4,
+     "vias": 2,
      "layers": [
-      "L1_SIG"
+      "L1_SIG",
+      "L4_PWR_SIG"
      ],
      "routed": true
     },
@@ -14394,14 +14620,13 @@
      "adc_net": "/AD9238/OTR_B_R",
      "fpga_net": "/fpga/OFB",
      "resistor": "R1002",
-     "adc_side_mm": 1.72,
-     "fpga_side_mm": 16.3,
-     "length_mm": 18.02,
-     "delay_ps": 112.1,
-     "vias": 2,
+     "adc_side_mm": 1.73,
+     "fpga_side_mm": 6.93,
+     "length_mm": 8.66,
+     "delay_ps": 48.6,
+     "vias": 0,
      "layers": [
-      "L1_SIG",
-      "L4_PWR_SIG"
+      "L1_SIG"
      ],
      "routed": true
     },
@@ -14411,10 +14636,10 @@
      "adc_net": "/AD9238/D0_A_R",
      "fpga_net": "/fpga/DA0",
      "resistor": "RN1",
-     "adc_side_mm": 2.03,
-     "fpga_side_mm": 9.02,
-     "length_mm": 11.05,
-     "delay_ps": 70.1,
+     "adc_side_mm": 1.91,
+     "fpga_side_mm": 8.65,
+     "length_mm": 10.56,
+     "delay_ps": 69.1,
      "vias": 2,
      "layers": [
       "L1_SIG",
@@ -14428,10 +14653,10 @@
      "adc_net": "/AD9238/D1_A_R",
      "fpga_net": "/fpga/DA1",
      "resistor": "RN1",
-     "adc_side_mm": 1.67,
-     "fpga_side_mm": 8.69,
-     "length_mm": 10.35,
-     "delay_ps": 66.9,
+     "adc_side_mm": 1.91,
+     "fpga_side_mm": 9.05,
+     "length_mm": 10.96,
+     "delay_ps": 69.4,
      "vias": 2,
      "layers": [
       "L1_SIG",
@@ -14445,14 +14670,13 @@
      "adc_net": "/AD9238/D2_A_R",
      "fpga_net": "/fpga/DA2",
      "resistor": "RN1",
-     "adc_side_mm": 1.74,
-     "fpga_side_mm": 8.03,
-     "length_mm": 9.77,
-     "delay_ps": 64.1,
-     "vias": 2,
+     "adc_side_mm": 1.27,
+     "fpga_side_mm": 10.06,
+     "length_mm": 11.33,
+     "delay_ps": 63.5,
+     "vias": 0,
      "layers": [
-      "L1_SIG",
-      "L4_PWR_SIG"
+      "L1_SIG"
      ],
      "routed": true
     },
@@ -14462,13 +14686,14 @@
      "adc_net": "/AD9238/D3_A_R",
      "fpga_net": "/fpga/DA3",
      "resistor": "RN1",
-     "adc_side_mm": 1.39,
-     "fpga_side_mm": 11.2,
-     "length_mm": 12.59,
-     "delay_ps": 70.6,
-     "vias": 2,
+     "adc_side_mm": 5.28,
+     "fpga_side_mm": 13.92,
+     "length_mm": 19.2,
+     "delay_ps": 117.2,
+     "vias": 5,
      "layers": [
       "L1_SIG",
+      "L4_PWR_SIG",
       "L6_SIG"
      ],
      "routed": true
@@ -14479,10 +14704,10 @@
      "adc_net": "/AD9238/D4_A_R",
      "fpga_net": "/fpga/DA4",
      "resistor": "RN2",
-     "adc_side_mm": 2.8,
-     "fpga_side_mm": 9.18,
-     "length_mm": 11.97,
-     "delay_ps": 69.1,
+     "adc_side_mm": 3.36,
+     "fpga_side_mm": 9.04,
+     "length_mm": 12.4,
+     "delay_ps": 72.4,
      "vias": 2,
      "layers": [
       "L1_SIG",
@@ -14497,13 +14722,14 @@
      "fpga_net": "/fpga/DA5",
      "resistor": "RN2",
      "adc_side_mm": 1.83,
-     "fpga_side_mm": 13.65,
-     "length_mm": 15.48,
-     "delay_ps": 101.0,
-     "vias": 2,
+     "fpga_side_mm": 16.53,
+     "length_mm": 18.36,
+     "delay_ps": 112.0,
+     "vias": 3,
      "layers": [
       "L1_SIG",
-      "L4_PWR_SIG"
+      "L4_PWR_SIG",
+      "L6_SIG"
      ],
      "routed": true
     },
@@ -14514,13 +14740,14 @@
      "fpga_net": "/fpga/DA6",
      "resistor": "RN2",
      "adc_side_mm": 1.11,
-     "fpga_side_mm": 19.96,
-     "length_mm": 21.07,
-     "delay_ps": 135.6,
-     "vias": 2,
+     "fpga_side_mm": 16.89,
+     "length_mm": 17.99,
+     "delay_ps": 106.0,
+     "vias": 3,
      "layers": [
       "L1_SIG",
-      "L4_PWR_SIG"
+      "L4_PWR_SIG",
+      "L6_SIG"
      ],
      "routed": true
     },
@@ -14530,14 +14757,15 @@
      "adc_net": "/AD9238/D7_A_R",
      "fpga_net": "/fpga/DA7",
      "resistor": "RN2",
-     "adc_side_mm": 1.75,
-     "fpga_side_mm": 16.41,
-     "length_mm": 18.16,
-     "delay_ps": 122.0,
-     "vias": 2,
+     "adc_side_mm": 1.0,
+     "fpga_side_mm": 25.47,
+     "length_mm": 26.47,
+     "delay_ps": 156.1,
+     "vias": 3,
      "layers": [
       "L1_SIG",
-      "L4_PWR_SIG"
+      "L4_PWR_SIG",
+      "L6_SIG"
      ],
      "routed": true
     },
@@ -14548,13 +14776,13 @@
      "fpga_net": "/fpga/DA8",
      "resistor": "RN3",
      "adc_side_mm": 1.03,
-     "fpga_side_mm": 12.45,
-     "length_mm": 13.47,
-     "delay_ps": 89.3,
+     "fpga_side_mm": 11.69,
+     "length_mm": 12.71,
+     "delay_ps": 71.3,
      "vias": 2,
      "layers": [
       "L1_SIG",
-      "L4_PWR_SIG"
+      "L6_SIG"
      ],
      "routed": true
     },
@@ -14565,9 +14793,9 @@
      "fpga_net": "/fpga/DA9",
      "resistor": "RN3",
      "adc_side_mm": 1.73,
-     "fpga_side_mm": 15.12,
-     "length_mm": 16.85,
-     "delay_ps": 94.5,
+     "fpga_side_mm": 16.16,
+     "length_mm": 17.89,
+     "delay_ps": 100.3,
      "vias": 2,
      "layers": [
       "L1_SIG",
@@ -14582,13 +14810,13 @@
      "fpga_net": "/fpga/DA10",
      "resistor": "RN3",
      "adc_side_mm": 1.69,
-     "fpga_side_mm": 20.65,
-     "length_mm": 22.33,
-     "delay_ps": 125.2,
-     "vias": 2,
+     "fpga_side_mm": 17.92,
+     "length_mm": 19.6,
+     "delay_ps": 131.6,
+     "vias": 4,
      "layers": [
       "L1_SIG",
-      "L6_SIG"
+      "L4_PWR_SIG"
      ],
      "routed": true
     },
@@ -14599,12 +14827,13 @@
      "fpga_net": "/fpga/DA11",
      "resistor": "RN3",
      "adc_side_mm": 1.64,
-     "fpga_side_mm": 14.58,
-     "length_mm": 16.22,
-     "delay_ps": 91.0,
-     "vias": 0,
+     "fpga_side_mm": 15.04,
+     "length_mm": 16.68,
+     "delay_ps": 110.4,
+     "vias": 2,
      "layers": [
-      "L1_SIG"
+      "L1_SIG",
+      "L4_PWR_SIG"
      ],
      "routed": true
     },
@@ -14615,9 +14844,9 @@
      "fpga_net": "/fpga/OFA",
      "resistor": "R1001",
      "adc_side_mm": 1.06,
-     "fpga_side_mm": 15.79,
-     "length_mm": 16.85,
-     "delay_ps": 113.9,
+     "fpga_side_mm": 16.07,
+     "length_mm": 17.13,
+     "delay_ps": 118.1,
      "vias": 2,
      "layers": [
       "L1_SIG",
@@ -14630,40 +14859,40 @@
     "port_A": {
      "routed": 12,
      "of": 12,
-     "longest_mm": 22.33,
-     "shortest_mm": 9.77,
-     "spread_mm": 12.56,
-     "spread_ps": 71.5,
-     "max_delay_ps": 135.6,
-     "min_delay_ps": 64.1
+     "longest_mm": 26.47,
+     "shortest_mm": 10.56,
+     "spread_mm": 15.91,
+     "spread_ps": 92.6,
+     "max_delay_ps": 156.1,
+     "min_delay_ps": 63.5
     },
     "port_B": {
      "routed": 12,
      "of": 12,
-     "longest_mm": 17.79,
-     "shortest_mm": 8.74,
-     "spread_mm": 9.05,
-     "spread_ps": 51.9,
-     "max_delay_ps": 107.6,
-     "min_delay_ps": 55.7
+     "longest_mm": 17.19,
+     "shortest_mm": 9.15,
+     "spread_mm": 8.04,
+     "spread_ps": 48.3,
+     "max_delay_ps": 107.2,
+     "min_delay_ps": 58.9
     }
    },
    "longest": {
-    "mm": 22.33,
-    "output": "D10_A"
+    "mm": 26.47,
+    "output": "D7_A"
    },
    "clock": {
     "paths": {
      "CLK_A": {
-      "length_mm": 37.68,
-      "delay_ps": 224.2
+      "length_mm": 39.23,
+      "delay_ps": 232.9
      },
      "CLK_B": {
-      "length_mm": 17.15,
-      "delay_ps": 116.5
+      "length_mm": 13.98,
+      "delay_ps": 91.3
      }
     },
-    "skew_ps": 107.7,
+    "skew_ps": 141.6,
     "limit_ps": 1000.0,
     "meets": true,
     "source": "R15 pad 1 (ADC end of the clock series resistor)",
@@ -14672,125 +14901,125 @@
    "timing": {
     "port_A": {
      "window_ns": 25.0,
-     "data_change_from_ns": 2.064,
-     "data_settled_by_ns": 6.136,
-     "valid_ns": 20.928,
+     "data_change_from_ns": 2.063,
+     "data_settled_by_ns": 6.156,
+     "valid_ns": 20.907,
      "note": "one edge per sample (p.6 Fig. 2)"
     },
     "port_B": {
      "window_ns": 25.0,
-     "data_change_from_ns": 2.056,
-     "data_settled_by_ns": 6.108,
-     "valid_ns": 20.948,
+     "data_change_from_ns": 2.059,
+     "data_settled_by_ns": 6.107,
+     "valid_ns": 20.952,
      "note": "one edge per sample (p.6 Fig. 2)"
     }
    },
    "keepout": {
     "data_to_clock": {
-     "mm": 0.143,
-     "layer": "L1_SIG",
+     "mm": 0.334,
+     "layer": "L6_SIG",
      "net_a": "/AD9238/D0_B_R",
      "net_b": "/ADC_CLK",
      "at": [
-      153.18,
-      88.81
+      153.73,
+      89.12
      ]
     },
     "data_to_analog": {
-     "mm": 3.156,
+     "mm": 2.357,
      "layer": "L1_SIG",
-     "net_a": "/AD9238/OTR_A_R",
+     "net_a": "/fpga/OFA",
      "net_b": "Net-(U8-AINA+)",
      "at": [
-      154.76,
-      99.12
+      155.38,
+      101.93
      ]
     },
     "note": "same-layer copper edge to edge; data nets = ADC-side and FPGA-side nets of every output"
    },
    "new_copper": {
     "layers_mm": {
-     "L1_SIG": 291.8,
-     "L6_SIG": 76.1,
-     "L4_PWR_SIG": 206.5
+     "L1_SIG": 340.9,
+     "L6_SIG": 102.9,
+     "L4_PWR_SIG": 202.6
     },
     "widths_mm": [
      0.127
     ],
-    "vias": 78,
-    "signal_vias": 71,
+    "vias": 90,
+    "signal_vias": 81,
     "signal_vias_without_gnd_via_1mm": [
      {
-      "net": "/ADC_CLK",
+      "net": "/fpga/DA11",
       "at": [
-       154.73,
-       91.7
+       143.51,
+       102.92
       ],
-      "nearest_gnd_via_mm": 1.98
+      "nearest_gnd_via_mm": 1.15
      },
      {
-      "net": "/ADC_CLK",
+      "net": "/fpga/DA11",
       "at": [
-       158.86,
-       101.35
+       154.54,
+       102.23
       ],
-      "nearest_gnd_via_mm": 1.77
-     },
-     {
-      "net": "/fpga/ADC_SHDN1",
-      "at": [
-       148.68,
-       100.61
-      ],
-      "nearest_gnd_via_mm": 4.37
+      "nearest_gnd_via_mm": 2.94
      },
      {
       "net": "/fpga/ADC_SHDN1",
       "at": [
-       155.75,
-       89.16
-      ],
-      "nearest_gnd_via_mm": 1.43
-     },
-     {
-      "net": "/fpga/ADC_SHDN1",
-      "at": [
-       154.72,
+       154.76,
        97.34
       ],
-      "nearest_gnd_via_mm": 1.34
+      "nearest_gnd_via_mm": 1.33
+     },
+     {
+      "net": "/fpga/ADC_SHDN1",
+      "at": [
+       155.35,
+       89.16
+      ],
+      "nearest_gnd_via_mm": 1.49
+     },
+     {
+      "net": "/fpga/ADC_SHDN1",
+      "at": [
+       152.64,
+       103.73
+      ],
+      "nearest_gnd_via_mm": 2.72
      },
      {
       "net": "/fpga/ADC_OE1",
       "at": [
-       147.55,
-       100.98
+       145.55,
+       100.27
       ],
-      "nearest_gnd_via_mm": 4.24
+      "nearest_gnd_via_mm": 3.56
      },
      {
       "net": "/fpga/ADC_OE1",
       "at": [
-       154.66,
-       89.05
+       154.63,
+       91.91
       ],
-      "nearest_gnd_via_mm": 1.45
+      "nearest_gnd_via_mm": 1.89
      },
      {
       "net": "/fpga/DA8",
       "at": [
-       143.72,
-       100.46
+       143.27,
+       100.34
       ],
-      "nearest_gnd_via_mm": 2.12
+      "nearest_gnd_via_mm": 2.02
      },
      {
       "net": "/fpga/DA8",
       "at": [
-       152.23,
-       100.59
+       145.13,
+       101.54
       ],
-      "nearest_gnd_via_mm": 3.13
+      "nearest_gnd_via_mm": 2.64
      },
      {
       "net": "/fpga/OFA",
@@ -14801,111 +15030,63 @@
       "nearest_gnd_via_mm": 2.06
      },
      {
-      "net": "/fpga/OFA",
+      "net": "/fpga/DA9",
       "at": [
-       142.97,
-       100.43
+       144.32,
+       100.49
       ],
-      "nearest_gnd_via_mm": 1.85
+      "nearest_gnd_via_mm": 2.47
      },
      {
       "net": "/fpga/DA9",
       "at": [
-       152.67,
-       102.09
+       151.28,
+       103.72
       ],
-      "nearest_gnd_via_mm": 3.78
+      "nearest_gnd_via_mm": 1.63
      },
      {
-      "net": "/fpga/DA9",
+      "net": "/fpga/DA10",
       "at": [
-       140.52,
+       153.67,
+       102.2
+      ],
+      "nearest_gnd_via_mm": 3.73
+     },
+     {
+      "net": "/fpga/DA10",
+      "at": [
+       140.53,
        101.76
       ],
       "nearest_gnd_via_mm": 2.07
      },
      {
-      "net": "/fpga/DA10",
+      "net": "/fpga/DA5",
       "at": [
-       153.62,
-       102.07
+       149.32,
+       100.33
       ],
-      "nearest_gnd_via_mm": 3.73
+      "nearest_gnd_via_mm": 4.44
      },
      {
       "net": "/fpga/DA5",
       "at": [
-       150.42,
-       102.08
+       144.37,
+       98.61
       ],
-      "nearest_gnd_via_mm": 2.89
-     },
-     {
-      "net": "/fpga/DA5",
-      "at": [
-       142.8,
-       99.64
-      ],
-      "nearest_gnd_via_mm": 2.22
+      "nearest_gnd_via_mm": 2.66
      },
      {
       "net": "/fpga/DA6",
       "at": [
-       148.8,
-       99.03
+       148.05,
+       101.15
       ],
-      "nearest_gnd_via_mm": 4.24
+      "nearest_gnd_via_mm": 3.93
      },
      {
-      "net": "/fpga/DA7",
-      "at": [
-       139.5,
-       98.97
-      ],
-      "nearest_gnd_via_mm": 1.3
-     },
-     {
-      "net": "/fpga/DA7",
-      "at": [
-       151.39,
-       102.1
-      ],
-      "nearest_gnd_via_mm": 3.1
-     },
-     {
-      "net": "/fpga/D10",
-      "at": [
-       146.64,
-       93.82
-      ],
-      "nearest_gnd_via_mm": 3.16
-     },
-     {
-      "net": "/fpga/D10",
-      "at": [
-       144.36,
-       98.21
-      ],
-      "nearest_gnd_via_mm": 2.25
-     },
-     {
-      "net": "/fpga/DA2",
-      "at": [
-       146.34,
-       97.23
-      ],
-      "nearest_gnd_via_mm": 2.4
-     },
-     {
-      "net": "/fpga/DA3",
-      "at": [
-       143.65,
-       98.55
-      ],
-      "nearest_gnd_via_mm": 2.68
-     },
-     {
-      "net": "/fpga/DA3",
+      "net": "/fpga/DA6",
       "at": [
        137.55,
        98.83
@@ -14913,204 +15094,324 @@
       "nearest_gnd_via_mm": 1.36
      },
      {
-      "net": "/fpga/D9",
+      "net": "/fpga/DA6",
       "at": [
-       142.99,
-       97.43
+       144.98,
+       100.28
       ],
-      "nearest_gnd_via_mm": 1.99
+      "nearest_gnd_via_mm": 3.11
      },
      {
-      "net": "/fpga/D9",
+      "net": "/fpga/DA7",
       "at": [
-       146.12,
-       94.69
+       154.88,
+       102.7
+      ],
+      "nearest_gnd_via_mm": 2.91
+     },
+     {
+      "net": "/fpga/DA7",
+      "at": [
+       150.12,
+       103.59
+      ],
+      "nearest_gnd_via_mm": 1.38
+     },
+     {
+      "net": "/fpga/D10",
+      "at": [
+       146.53,
+       93.71
+      ],
+      "nearest_gnd_via_mm": 3.15
+     },
+     {
+      "net": "/fpga/D10",
+      "at": [
+       143.65,
+       98.99
+      ],
+      "nearest_gnd_via_mm": 3.11
+     },
+     {
+      "net": "/fpga/D11",
+      "at": [
+       143.11,
+       97.52
+      ],
+      "nearest_gnd_via_mm": 1.98
+     },
+     {
+      "net": "/fpga/D11",
+      "at": [
+       146.04,
+       94.57
       ],
       "nearest_gnd_via_mm": 2.21
      },
      {
-      "net": "/fpga/DA0",
+      "net": "/fpga/DA3",
       "at": [
-       146.16,
-       96.22
+       142.64,
+       98.41
       ],
-      "nearest_gnd_via_mm": 1.87
+      "nearest_gnd_via_mm": 2.43
      },
      {
-      "net": "/fpga/DA0",
+      "net": "/fpga/DA3",
       "at": [
-       141.36,
-       95.66
+       145.4,
+       98.04
       ],
-      "nearest_gnd_via_mm": 1.5
+      "nearest_gnd_via_mm": 2.35
      },
      {
-      "net": "/fpga/DA1",
+      "net": "/fpga/D9",
       "at": [
-       145.22,
-       96.97
+       146.63,
+       93.06
       ],
-      "nearest_gnd_via_mm": 1.37
+      "nearest_gnd_via_mm": 3.7
      },
      {
-      "net": "/fpga/D8",
+      "net": "/fpga/D9",
       "at": [
-       146.36,
-       92.92
-      ],
-      "nearest_gnd_via_mm": 3.66
-     },
-     {
-      "net": "/fpga/D8",
-      "at": [
-       143.34,
-       96.34
-      ],
-      "nearest_gnd_via_mm": 1.05
-     },
-     {
-      "net": "/fpga/D7",
-      "at": [
-       148.03,
-       92.19
-      ],
-      "nearest_gnd_via_mm": 3.88
-     },
-     {
-      "net": "/fpga/D7",
-      "at": [
-       143.25,
-       95.69
-      ],
-      "nearest_gnd_via_mm": 1.09
-     },
-     {
-      "net": "/fpga/D4",
-      "at": [
-       147.46,
-       89.07
-      ],
-      "nearest_gnd_via_mm": 5.84
-     },
-     {
-      "net": "/fpga/D4",
-      "at": [
-       142.8,
-       95.19
-      ],
-      "nearest_gnd_via_mm": 1.69
-     },
-     {
-      "net": "/fpga/D5",
-      "at": [
-       148.18,
-       89.14
-      ],
-      "nearest_gnd_via_mm": 5.22
-     },
-     {
-      "net": "/fpga/D5",
-      "at": [
-       143.58,
-       94.5
-      ],
-      "nearest_gnd_via_mm": 1.62
-     },
-     {
-      "net": "/fpga/D6",
-      "at": [
-       140.58,
-       95.57
-      ],
-      "nearest_gnd_via_mm": 1.1
-     },
-     {
-      "net": "/fpga/D6",
-      "at": [
-       142.87,
-       93.58
-      ],
-      "nearest_gnd_via_mm": 1.4
-     },
-     {
-      "net": "/fpga/D3",
-      "at": [
-       143.33,
-       91.26
+       143.29,
+       96.73
       ],
       "nearest_gnd_via_mm": 1.28
      },
      {
-      "net": "/fpga/D3",
+      "net": "/fpga/DA0",
       "at": [
-       141.56,
-       93.79
+       140.69,
+       97.73
       ],
-      "nearest_gnd_via_mm": 1.81
+      "nearest_gnd_via_mm": 1.23
      },
      {
-      "net": "/fpga/D2",
+      "net": "/fpga/DA0",
       "at": [
-       144.2,
-       91.16
+       146.35,
+       95.8
+      ],
+      "nearest_gnd_via_mm": 2.04
+     },
+     {
+      "net": "/fpga/D8",
+      "at": [
+       142.78,
+       96.32
+      ],
+      "nearest_gnd_via_mm": 1.57
+     },
+     {
+      "net": "/fpga/D8",
+      "at": [
+       145.9,
+       92.95
+      ],
+      "nearest_gnd_via_mm": 3.4
+     },
+     {
+      "net": "/fpga/D7",
+      "at": [
+       147.4,
+       92.16
+      ],
+      "nearest_gnd_via_mm": 4.43
+     },
+     {
+      "net": "/fpga/D7",
+      "at": [
+       146.44,
+       96.63
+      ],
+      "nearest_gnd_via_mm": 2.24
+     },
+     {
+      "net": "/fpga/D4",
+      "at": [
+       147.88,
+       89.56
+      ],
+      "nearest_gnd_via_mm": 5.31
+     },
+     {
+      "net": "/fpga/D4",
+      "at": [
+       143.05,
+       91.39
+      ],
+      "nearest_gnd_via_mm": 1.01
+     },
+     {
+      "net": "/fpga/D4",
+      "at": [
+       144.25,
+       92.45
+      ],
+      "nearest_gnd_via_mm": 1.77
+     },
+     {
+      "net": "/fpga/D4",
+      "at": [
+       141.56,
+       94.71
+      ],
+      "nearest_gnd_via_mm": 2.33
+     },
+     {
+      "net": "/fpga/D5",
+      "at": [
+       145.68,
+       95.42
+      ],
+      "nearest_gnd_via_mm": 1.47
+     },
+     {
+      "net": "/fpga/D5",
+      "at": [
+       147.83,
+       95.94
+      ],
+      "nearest_gnd_via_mm": 3.52
+     },
+     {
+      "net": "/fpga/D6",
+      "at": [
+       142.8,
+       94.61
       ],
       "nearest_gnd_via_mm": 2.02
      },
      {
-      "net": "/fpga/D0",
+      "net": "/fpga/D6",
       "at": [
-       144.52,
-       90.33
+       144.86,
+       94.55
       ],
-      "nearest_gnd_via_mm": 2.78
+      "nearest_gnd_via_mm": 1.51
      },
      {
-      "net": "/fpga/D0",
+      "net": "/fpga/D6",
       "at": [
-       140.33,
-       91.74
+       145.44,
+       93.61
       ],
-      "nearest_gnd_via_mm": 1.5
+      "nearest_gnd_via_mm": 2.6
      },
      {
-      "net": "/fpga/OFB",
+      "net": "/fpga/D6",
       "at": [
-       147.86,
-       95.95
+       139.5,
+       94.78
       ],
-      "nearest_gnd_via_mm": 3.55
+      "nearest_gnd_via_mm": 1.91
      },
      {
-      "net": "/fpga/OFB",
+      "net": "/fpga/D3",
       "at": [
-       148.92,
-       88.99
+       143.4,
+       94.22
       ],
-      "nearest_gnd_via_mm": 4.67
+      "nearest_gnd_via_mm": 1.96
+     },
+     {
+      "net": "/fpga/D3",
+      "at": [
+       140.57,
+       93.88
+      ],
+      "nearest_gnd_via_mm": 1.58
+     },
+     {
+      "net": "/fpga/D3",
+      "at": [
+       144.63,
+       91.77
+      ],
+      "nearest_gnd_via_mm": 2.19
+     },
+     {
+      "net": "/fpga/D2",
+      "at": [
+       144.36,
+       91.21
+      ],
+      "nearest_gnd_via_mm": 2.13
+     },
+     {
+      "net": "/fpga/D1",
+      "at": [
+       143.68,
+       91.85
+      ],
+      "nearest_gnd_via_mm": 1.25
      },
      {
       "net": "/fpga/adc/REFHA",
       "at": [
-       153.41,
-       96.63
+       153.37,
+       96.54
       ],
-      "nearest_gnd_via_mm": 1.1
+      "nearest_gnd_via_mm": 1.15
      },
      {
-      "net": "/fpga/adc/REFLA",
+      "net": "/fpga/adc/REFHB",
       "at": [
-       154.64,
-       95.06
+       160.53,
+       96.04
       ],
-      "nearest_gnd_via_mm": 1.07
+      "nearest_gnd_via_mm": 2.39
+     },
+     {
+      "net": "/fpga/adc/REFHB",
+      "at": [
+       158.22,
+       90.46
+      ],
+      "nearest_gnd_via_mm": 1.6
+     },
+     {
+      "net": "/fpga/adc/REFLB",
+      "at": [
+       160.63,
+       92.44
+      ],
+      "nearest_gnd_via_mm": 1.22
+     },
+     {
+      "net": "/fpga/adc/REFLB",
+      "at": [
+       154.76,
+       93.64
+      ],
+      "nearest_gnd_via_mm": 1.21
+     },
+     {
+      "net": "Net-(U8-AINB+)",
+      "at": [
+       163.36,
+       102.03
+      ],
+      "nearest_gnd_via_mm": 3.43
+     },
+     {
+      "net": "Net-(U8-AINB+)",
+      "at": [
+       158.89,
+       91.03
+      ],
+      "nearest_gnd_via_mm": 1.89
      },
      {
       "net": "/ADC2-",
       "at": [
-       161.16,
-       96.26
+       163.29,
+       105.21
       ],
-      "nearest_gnd_via_mm": 2.71
+      "nearest_gnd_via_mm": 3.9
      },
      {
       "net": "/AD9238/D4_A_R",
@@ -15123,18 +15424,34 @@
      {
       "net": "/AD9238/D4_A_R",
       "at": [
-       150.13,
-       98.49
+       149.28,
+       98.07
       ],
-      "nearest_gnd_via_mm": 2.81
+      "nearest_gnd_via_mm": 3.52
      },
      {
-      "net": "/AD9238/D3_B_R",
+      "net": "/AD9238/VREF",
       "at": [
-       145.22,
-       92.44
+       160.67,
+       96.76
       ],
-      "nearest_gnd_via_mm": 2.73
+      "nearest_gnd_via_mm": 2.7
+     },
+     {
+      "net": "/AD9238/D0_B_R",
+      "at": [
+       146.56,
+       89.37
+      ],
+      "nearest_gnd_via_mm": 4.98
+     },
+     {
+      "net": "/AD9238/D0_B_R",
+      "at": [
+       153.73,
+       89.12
+      ],
+      "nearest_gnd_via_mm": 1.38
      },
      {
       "net": "/AD9238/D3_B_R",
@@ -15145,81 +15462,41 @@
       "nearest_gnd_via_mm": 1.59
      },
      {
-      "net": "/AD9238/D2_B_R",
+      "net": "/AD9238/D3_B_R",
       "at": [
-       149.53,
-       90.73
+       145.16,
+       92.27
       ],
-      "nearest_gnd_via_mm": 3.36
+      "nearest_gnd_via_mm": 2.67
      },
      {
-      "net": "/AD9238/D2_B_R",
+      "net": "/AD9238/D3_A_R",
       "at": [
-       152.55,
-       89.32
+       148.11,
+       99.06
       ],
-      "nearest_gnd_via_mm": 2.1
+      "nearest_gnd_via_mm": 4.9
      },
      {
-      "net": "/AD9238/D2_B_R",
+      "net": "/AD9238/D3_A_R",
       "at": [
-       144.79,
-       92.01
+       147.07,
+       99.19
       ],
-      "nearest_gnd_via_mm": 2.31
-     },
-     {
-      "net": "/AD9238/D1_B_R",
-      "at": [
-       153.42,
-       89.27
-      ],
-      "nearest_gnd_via_mm": 1.6
-     },
-     {
-      "net": "/AD9238/D1_B_R",
-      "at": [
-       146.82,
-       89.24
-      ],
-      "nearest_gnd_via_mm": 5.27
-     },
-     {
-      "net": "/AD9238/D0_B_R",
-      "at": [
-       145.73,
-       89.24
-      ],
-      "nearest_gnd_via_mm": 4.41
-     },
-     {
-      "net": "/AD9238/D0_B_R",
-      "at": [
-       150.46,
-       88.04
-      ],
-      "nearest_gnd_via_mm": 3.52
-     },
-     {
-      "net": "/AD9238/VREF",
-      "at": [
-       160.53,
-       95.93
-      ],
-      "nearest_gnd_via_mm": 2.28
+      "nearest_gnd_via_mm": 4.25
      }
     ]
    },
    "drc": {
     "by_type": {
+     "error:shorting_items": 7,
      "error:clearance": 5,
      "error:track_dangling": 9,
      "error:via_dangling": 1,
      "warning:nonmirrored_text_on_back_layer": 1,
      "warning:solder_mask_bridge": 199,
      "warning:lib_footprint_issues": 199,
-     "warning:isolated_copper": 5,
-     "error:shorting_items": 4
+     "warning:isolated_copper": 6
     },
     "baseline_by_type": {
      "error:clearance": 4,
@@ -15231,15 +15508,40 @@
      "error:track_dangling": 1
     },
     "new_by_type": {
+     "error:shorting_items": 3,
      "error:clearance": 1,
      "error:track_dangling": 8,
      "error:via_dangling": 1,
-     "warning:solder_mask_bridge": 69,
+     "warning:solder_mask_bridge": 79,
      "warning:lib_footprint_issues": 29
     },
-    "new": 108,
-    "new_errors": 10,
+    "new": 121,
+    "new_errors": 13,
     "new_list": [
+     {
+      "type": "shorting_items",
+      "severity": "error",
+      "items": [
+       "Track [/ADC_VCMA] on L1_SIG, length 3.3941 mm",
+       "Pad 2 [/ADC2+] of R97 on L1_SIG"
+      ]
+     },
+     {
+      "type": "shorting_items",
+      "severity": "error",
+      "items": [
+       "Pad 2 [/ADC2+] of R97 on L1_SIG",
+       "Track [/ADC_VCMA] on L1_SIG, length 3.6500 mm"
+      ]
+     },
+     {
+      "type": "shorting_items",
+      "severity": "error",
+      "items": [
+       "Track [/ADC1-] on L1_SIG, length 3.6279 mm",
+       "Pad 1 [Net-(U8-AINB-)] of R98 on L1_SIG"
+      ]
+     },
      {
       "type": "clearance",
       "severity": "error",
@@ -15315,6 +15617,38 @@
       "type": "solder_mask_bridge",
       "severity": "warning",
       "items": [
+       "Track [/ADC1-] on L1_SIG, length 3.6279 mm",
+       "Pad 1 [Net-(U8-AINB-)] of R98 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Track [/ADC_VCMA] on L1_SIG, length 3.3941 mm",
+       "Pad 1 [Net-(U8-AINA-)] of R99 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Track [/ADC_VCMA] on L1_SIG, length 3.3941 mm",
+       "Pad 2 [/ADC2+] of R97 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Track [/ADC_VCMA] on L1_SIG, length 3.6500 mm",
+       "Pad 2 [/ADC2+] of R97 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
        "Segment on F.Mask",
        "Pad 3 [Net-(U26-OUTP)] of U26 on L1_SIG"
       ]
@@ -15324,7 +15658,7 @@
       "severity": "warning",
       "items": [
        "Arc on F.Mask",
-       "Track [Net-(C11-Pad1)] on L1_SIG, length 0.5065 mm"
+       "Track [Net-(C11-Pad1)] on L1_SIG, length 0.2385 mm"
       ]
      },
      {
@@ -15332,15 +15666,7 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
-       "Track [Net-(R11-Pad2)] on L1_SIG, length 0.6950 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Track [Net-(C11-Pad1)] on L1_SIG, length 0.5065 mm"
+       "Track [Net-(C11-Pad1)] on L1_SIG, length 0.2385 mm"
       ]
      },
      {
@@ -15348,15 +15674,7 @@
       "severity": "warning",
       "items": [
        "Arc on F.Mask",
-       "Track [Net-(C11-Pad1)] on L1_SIG, length 0.5065 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Track [Net-(R11-Pad2)] on L1_SIG, length 0.6950 mm"
+       "Track (arc) [Net-(C11-Pad1)] on L1_SIG, length 0.4523 mm"
       ]
      },
      {
@@ -15396,7 +15714,31 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
+       "Pad 3 [Net-(U28-OUTP)] of U28 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
        "Pad 4 [Net-(U27-OUTN)] of U27 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 3 [Net-(U28-OUTP)] of U28 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 4 [Net-(U28-OUTN)] of U28 on L1_SIG"
       ]
      },
      {
@@ -15428,7 +15770,7 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
-       "Pad 1 [Net-(U16-RF_IN)] of P2 on L1_SIG"
+       "Track [Net-(U9-RFOUT)] on L1_SIG, length 1.3234 mm"
       ]
      },
      {
@@ -15468,15 +15810,7 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
-       "Track [Net-(U14-RFOUT)] on L1_SIG, length 0.4448 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Pad 13 [Net-(U14-RFOUT)] of U14 on L1_SIG"
+       "Track [Net-(U14-RFOUT)] on L1_SIG, length 0.5342 mm"
       ]
      },
      {
@@ -15525,6 +15859,22 @@
       "items": [
        "Segment on F.Mask",
        "Track [Net-(U14-RFOUT)] on L1_SIG, length 0.5342 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment of F1 on F.Mask",
+       "Track [/LO] on L1_SIG, length 0.9750 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment of F1 on F.Mask",
+       "PTH pad 1 [/LO] of F1"
       ]
      },
      {
@@ -15539,30 +15889,6 @@
       "type": "solder_mask_bridge",
       "severity": "warning",
       "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U14-RFOUT)] on L1_SIG, length 0.5342 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment of F1 on F.Mask",
-       "Track [/LO] on L1_SIG, length 0.9750 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment of F1 on F.Mask",
-       "PTH pad 1 [/LO] of F1"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
        "Segment of F1 on F.Mask",
        "Track [/LO] on L1_SIG, length 0.9750 mm"
       ]
@@ -15596,7 +15922,7 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
-       "Track [Net-(U28-OUTN)] on L1_SIG, length 0.4600 mm"
+       "Track [Net-(U29-LOIN)] on L1_SIG, length 1.7896 mm"
       ]
      },
      {
@@ -15604,55 +15930,7 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
-       "Track [Net-(U28-OUTN)] on L1_SIG, length 0.1314 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Pad 2 [Net-(U28-OUTN)] of C113 on L1_SIG"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U28-OUTN)] on L1_SIG, length 0.4600 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U28-OUTN)] on L1_SIG, length 0.1314 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Pad 2 [Net-(U28-OUTN)] of C113 on L1_SIG"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U28-OUTN)] on L1_SIG, length 0.1314 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Pad 2 [Net-(U28-OUTN)] of C113 on L1_SIG"
+       "Pad 4 [Net-(U28-OUTN)] of U28 on L1_SIG"
       ]
      },
      {
@@ -15668,7 +15946,7 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
-       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
+       "Pad 4 [Net-(U28-OUTN)] of U28 on L1_SIG"
       ]
      },
      {
@@ -15676,7 +15954,7 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
-       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
+       "Track [Net-(U28-OUTN)] on L1_SIG, length 0.1314 mm"
       ]
      },
      {
@@ -15684,7 +15962,7 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
-       "Pad 1 [Net-(U29-RF1+)] of C114 on L1_SIG"
+       "Pad 2 [Net-(U28-OUTN)] of C113 on L1_SIG"
       ]
      },
      {
@@ -15692,79 +15970,7 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
-       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Pad 1 [Net-(U29-RF1+)] of C114 on L1_SIG"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U29-LOIN)] on L1_SIG, length 1.7896 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
-      ]
-     },
-     {
-      "type": "solder_mask_bridge",
-      "severity": "warning",
-      "items": [
-       "Segment on F.Mask",
-       "Pad 1 [Net-(U29-RF1+)] of C114 on L1_SIG"
+       "Pad 4 [Net-(U28-OUTN)] of U28 on L1_SIG"
       ]
      },
      {
@@ -15788,6 +15994,158 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
+       "Pad 4 [Net-(U28-OUTN)] of U28 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U28-OUTN)] on L1_SIG, length 0.1314 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 2 [Net-(U28-OUTN)] of C113 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 4 [Net-(U28-OUTN)] of U28 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U28-OUTN)] on L1_SIG, length 0.1314 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 2 [Net-(U28-OUTN)] of C113 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 1 [Net-(U29-RF1+)] of C114 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 1 [Net-(U29-RF1+)] of C114 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Track [Net-(U29-RF1+)] on L1_SIG, length 1.0270 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 1 [Net-(U29-RF1+)] of C114 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 3 [Net-(U28-OUTP)] of U28 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
        "Track [Net-(U28-OUTP)] on L1_SIG, length 0.4807 mm"
       ]
      },
@@ -15804,7 +16162,23 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
+       "Pad 3 [Net-(U28-OUTP)] of U28 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
        "Track [Net-(U28-OUTP)] on L1_SIG, length 0.4807 mm"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
+       "Pad 3 [Net-(U28-OUTP)] of U28 on L1_SIG"
       ]
      },
      {
@@ -15828,6 +16202,14 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
+       "Pad 3 [Net-(U28-OUTP)] of U28 on L1_SIG"
+      ]
+     },
+     {
+      "type": "solder_mask_bridge",
+      "severity": "warning",
+      "items": [
+       "Segment on F.Mask",
        "Track [Net-(U28-OUTP)] on L1_SIG, length 0.4807 mm"
       ]
      },
@@ -15844,7 +16226,7 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
-       "Track [Net-(U28-OUTP)] on L1_SIG, length 0.4807 mm"
+       "Pad 3 [Net-(U28-OUTP)] of U28 on L1_SIG"
       ]
      },
      {
@@ -15852,7 +16234,7 @@
       "severity": "warning",
       "items": [
        "Segment on F.Mask",
-       "Pad 4 [Net-(U27-OUTN)] of U27 on L1_SIG"
+       "Track [Net-(U28-OUTP)] on L1_SIG, length 0.4807 mm"
       ]
      },
      {
@@ -16067,7 +16449,7 @@
       ]
      }
     ],
-    "unconnected": 18,
+    "unconnected": 6,
     "note": "new = violation (type and items) not in the DRC of kicad/fmcw3.kicad_pcb with zones refilled; solder_mask_bridge jitters +-1 run to run"
    },
    "termination": {
@@ -16077,127 +16459,146 @@
      33.0
     ],
     "all_outputs": true,
-    "max_adc_side_mm": 11.68,
+    "max_adc_side_mm": 9.72,
     "source": "adi-ad9238-datasheet p.23 and p.34 (evaluation boards: 22 ohm); no output resistor"
    },
-   "cload_pf": 11.42,
+   "cload_pf": 12.06,
    "critical_length_mm": {
     "L1_SIG": 29.7,
     "L4_PWR_SIG": 23.5,
     "L6_SIG": 29.7
    },
    "router": {
-    "status": null,
+    "status": {
+     "returncode": 0,
+     "ses": true,
+     "log": "analysis/16_adc_2rx/build/route/v3/a2mf/a2mf_freerouting.log"
+    },
     "passes_max": 100,
     "threads": 6,
     "heap": "4g",
     "timeout_min": 60,
     "optimizer": "off (--router.optimizer.enabled=false)",
     "fanout": "off (--router.fanout.enabled=false)",
-    "log": "analysis/16_adc_2rx/build/route/a2mf/a2mf_freerouting.log",
+    "log": "analysis/16_adc_2rx/build/route/v3/a2mf/a2mf_freerouting.log",
     "passes_logged": [
      {
       "n": 1,
-      "s": 69.09,
-      "unrouted": 262
+      "s": 82.25,
+      "unrouted": 266
      },
      {
       "n": 2,
-      "s": 21.62,
-      "unrouted": 256
+      "s": 39.26,
+      "unrouted": 255
      },
      {
       "n": 3,
-      "s": 16.33,
-      "unrouted": 258
+      "s": 19.22,
+      "unrouted": 250
      },
      {
       "n": 4,
-      "s": 60.41,
-      "unrouted": 254
+      "s": 18.09,
+      "unrouted": 250
      },
      {
       "n": 5,
-      "s": 14.65,
-      "unrouted": 251
+      "s": 25.87,
+      "unrouted": 249
      },
      {
       "n": 6,
-      "s": 10.4,
-      "unrouted": 252
+      "s": 21.24,
+      "unrouted": 246
      },
      {
       "n": 7,
-      "s": 11.27,
-      "unrouted": 251
+      "s": 21.15,
+      "unrouted": 246
      },
      {
       "n": 8,
-      "s": 10.54,
-      "unrouted": 251
+      "s": 15.7,
+      "unrouted": 244
      },
      {
       "n": 9,
-      "s": 10.67,
-      "unrouted": 253
+      "s": 11.64,
+      "unrouted": 244
      },
      {
       "n": 10,
-      "s": 11.3,
-      "unrouted": 250
+      "s": 12.42,
+      "unrouted": 242
      },
      {
       "n": 11,
-      "s": 10.26,
-      "unrouted": 252
+      "s": 11.51,
+      "unrouted": 244
      },
      {
       "n": 12,
-      "s": 10.82,
-      "unrouted": 250
+      "s": 19.64,
+      "unrouted": 242
      },
      {
       "n": 13,
-      "s": 10.51,
-      "unrouted": 252
+      "s": 11.46,
+      "unrouted": 241
      },
      {
       "n": 14,
-      "s": 10.6,
-      "unrouted": 250
+      "s": 10.5,
+      "unrouted": 241
      },
      {
       "n": 15,
-      "s": 10.61,
-      "unrouted": 252
+      "s": 10.0,
+      "unrouted": 251
      },
      {
       "n": 16,
-      "s": 10.95,
-      "unrouted": 250
+      "s": 0.0,
+      "unrouted": 241
      },
      {
       "n": 17,
-      "s": 10.1,
-      "unrouted": 252
+      "s": 8.83,
+      "unrouted": 241
      },
      {
       "n": 18,
-      "s": 10.05,
-      "unrouted": 250
+      "s": 9.25,
+      "unrouted": 251
      },
      {
       "n": 19,
-      "s": 10.04,
-      "unrouted": 252
+      "s": 13.63,
+      "unrouted": 250
      },
      {
       "n": 20,
-      "s": 10.63,
+      "s": 0.0,
+      "unrouted": 241
+     },
+     {
+      "n": 21,
+      "s": 7.65,
+      "unrouted": 241
+     },
+     {
+      "n": 22,
+      "s": 8.27,
+      "unrouted": 251
+     },
+     {
+      "n": 23,
+      "s": 11.17,
       "unrouted": 250
      }
     ],
-    "pre_existing_warnings": 735,
+    "pre_existing_warnings": 739,
     "pre_existing_note": "fixed-to-fixed items only, which the router cannot change: the supply nets it routes keep only the study pins, so vias and tracks of those nets on the dropped pins read as clearance conflicts, plus upstream copper (e.g. the /ADC2+ and /ADC2- vias). Cleaned out before routing: the 41 pour-only rule areas KiCad exports as full keepouts (245 warnings) and the one-pin trimming of every other net (about 860). The board DRC with zones refilled is the judge.",
     "note_unrouted_count": "the router's unrouted count includes the ignored fixed_nets class",
     "timeout_hit": false,
@@ -16208,8 +16609,8 @@
      "  Net '/ADC_VCMA' (2 unrouted connections):",
      "  Net 'Net-(U45D--)' (3 unrouted connections):",
      "  Net 'Net-(C40-Pad1)' (2 unrouted connections):",
-     "2026-12-02 20:12:06.260 INFO   [74D00E\\97F107] Auto-routing stage completed: started with 344 unrouted nets, completed in 374.38 seconds, final score: 264.19 (250 unrouted and 735 violations), using 373.65 total CPU seconds, 163.70 GB total allocated, and 364.7 MB peak heap usage.",
-     "2026-12-02 20:12:06.323 INFO   [74D00E\\97F107] Job '74D00E\\97F107' finished with state: COMPLETED (elapsed: 6 minutes 17.06 seconds, finished at UTC: 2026-12-02T20:12:06.322417658Z)."
+     "2026-12-02 20:48:53.585 INFO   [508917\\89DB1C] Auto-routing stage completed: started with 344 unrouted nets, completed in 464.43 seconds, final score: 278.17 (241 unrouted and 739 violations), using 463.61 total CPU seconds, 155.50 GB total allocated, and 404.8 MB peak heap usage.",
+     "2026-12-02 20:48:53.650 INFO   [508917\\89DB1C] Job '508917\\89DB1C' finished with state: COMPLETED (elapsed: 7 minutes 47.75 seconds, finished at UTC: 2026-12-02T20:48:53.649931225Z)."
     ]
    },
    "plan": {
@@ -16833,19 +17234,89 @@
     "moved_parts": [],
     "flex_changes": [
      {
+      "ref": "R97",
+      "from_mm": [
+       148.32,
+       101.9
+      ],
+      "from_rot": -90.0,
+      "from_side": "F",
+      "to_mm": [
+       163.756,
+       107.588
+      ],
+      "to_rot": 0,
+      "to_side": "F",
+      "vs": "board",
+      "value": "49.9"
+     },
+     {
+      "ref": "R99",
+      "from_mm": [
+       149.376,
+       101.898
+      ],
+      "from_rot": -90.0,
+      "from_side": "F",
+      "to_mm": [
+       163.756,
+       105.988
+      ],
+      "to_rot": 0,
+      "to_side": "F",
+      "vs": "board",
+      "value": "49.9"
+     },
+     {
+      "ref": "R100",
+      "from_mm": [
+       160.6,
+       102.3
+      ],
+      "from_rot": -90.0,
+      "from_side": "F",
+      "to_mm": [
+       163.756,
+       102.788
+      ],
+      "to_rot": 0,
+      "to_side": "F",
+      "vs": "board",
+      "value": "49.9"
+     },
+     {
+      "ref": "R98",
+      "from_mm": [
+       159.55,
+       102.3
+      ],
+      "from_rot": -90.0,
+      "from_side": "F",
+      "to_mm": [
+       163.756,
+       104.188
+      ],
+      "to_rot": 0,
+      "to_side": "F",
+      "vs": "board",
+      "value": "49.9"
+     },
+     {
       "ref": "C225",
       "from_mm": [
-       152.356,
-       89.688
+       159.87,
+       91.642
       ],
-      "from_rot": 90,
-      "from_side": "B",
+      "from_rot": -90.0,
+      "from_side": "F",
       "to_mm": [
        152.356,
        90.388
       ],
       "to_rot": 0,
-      "to_side": "B"
+      "to_side": "B",
+      "vs": "board",
+      "value": "100n"
      },
      {
       "ref": "C1004",
@@ -16860,7 +17331,8 @@
        95.188
       ],
       "to_rot": 90,
-      "to_side": "B"
+      "to_side": "B",
+      "vs": "placement as is"
      }
     ],
     "study_refs": [
@@ -17005,8 +17477,8 @@
        "pad": "C166.1",
        "net": "GND",
        "at": [
-        162.756,
-        89.738
+        161.704,
+        90.338
        ]
       },
       {
@@ -17109,6 +17581,36 @@
       "C1003.2 GND",
       "C1004.1 /3V3D"
      ]
+    },
+    "crop": {
+     "footprints": 150,
+     "tracks": 1799,
+     "zones": 82,
+     "pour_only_rule_areas": 36
+    },
+    "import_cleanup": {
+     "other_net": 0,
+     "zero_length": 0
+    }
+   },
+   "repeat_of_same_input": {
+    "first": {
+     "routed": "67/71",
+     "open": [
+      "/3V3D",
+      "/ADC2+",
+      "/fpga/adc/3V0"
+     ],
+     "clk_gap_mm": 0.334
+    },
+    "repeat": {
+     "routed": "67/71",
+     "open": [
+      "/3V3D",
+      "/ADC2+",
+      "/fpga/adc/3V0"
+     ],
+     "clk_gap_mm": 0.123
     }
    }
   }

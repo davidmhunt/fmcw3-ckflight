@@ -1753,8 +1753,8 @@ entries:
 - id: richtek-rt9013-datasheet
   kind: datasheet
   title: 'Richtek RT9013 500 mA low-noise LDO (par-15 U39 option: RT9013-30GB, SOT-23-5, JLC C130823;
-    RT9013-33GB C47773; the LCSC copy and the richtek.com DS9013 links returned an HTML page or 404 on
-    2026-12-02, so the user saves the PDF; until then the report quotes the JLC library listing)'
+    RT9013-33GB C47773; DS9013-10 April 2011, saved by the user on 2026-12-02 because the LCSC copy and
+    the richtek.com DS9013 links returned an HTML page or 404)'
   url: https://www.richtek.com/Products/Linear%20Regulators/Single%20Output%20Linear%20Regulator/RT9013?sc_lang=en
   access: form
   file: datasheets/files/richtek/rt9013.pdf

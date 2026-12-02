@@ -164,7 +164,11 @@ autorouter pass is single-threaded (the thread settings only speed the optimizer
 turns off) and nothing uses a GPU; more cores help by routing several runs at once, which
 `route.py` does (A1, A2, A2m and the flexible-placement A2f and A2mf in parallel, about 10 minutes
 each). Run it with `./run --native python3 -I analysis/16_adc_2rx/route.py` (`--runs`, `--prep-only`,
-`--analyse-only`, `--figures-only`). Two router settings matter: nets outside the study go into a
+`--analyse-only`, `--figures-only`; `--flex-variant N` picks the flexible-placement iteration,
+`--explore` writes a variant under `build/route/vN/` and `sim/route_vN.json` without touching
+`sim/route.json`, `--merge` updates only the runs named in `sim/route.json`). Freerouting is not
+deterministic: the same input can complete differently, so repeat a run before drawing a
+conclusion from one. Two router settings matter: nets outside the study go into a
 class passed to `--router.autorouter.ignore_net_classes` (the option does nothing for the class
 named `kicad_default`), and the router's log counts those ignored nets in its "unrouted" figure,
 so completion is read from `kicad-cli pcb drc` on the imported board, not from the log.
