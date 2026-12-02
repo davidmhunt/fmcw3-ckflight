@@ -1,0 +1,623 @@
+# The change register of analysis/19_schematic_changes (par-17 step 8): one item per applied
+# schematic change, by board, in the order of the deck and the report.
+#
+# Every item names the csv rows it covers (parts/par03_changes.csv, parts/rx1_changes.csv,
+# parts/par17_changes.csv) and its row of docs/board-changes.md (`bc`, the exact Ref cell).
+# figures.py checks that every applied csv row is covered by exactly one item, that every `bc`
+# row exists and is `applied` with a commit that exists, and reads the status from it.
+# The text is taken from the records named in `sources`; numbers come from those records, and
+# the ones figures.py can recompute (netlist differences, divider, footprint pads, Update PCB
+# list, strict BOM) are recomputed and printed beside them.
+#
+# Keys of an item:
+#   n, key, board (2-RX, 1-RX, both), directive, title (one deck line)
+#   rows: csv row ids;  bc: board-changes Ref cells;  refs: the refs it touches
+#   change, why, decision, action: short (deck summary rows, about 110 characters)
+#   evidence, analysis, fit: full text (deck bullets and the report)
+#   crop: schematic figure {board, sheet (instance name), refs, before (state) or none}
+#   map: board figure {board, refs (on the PCB today), extra (neighbours, amber)}
+#   sources: the records the text is taken from
+
+states:
+  # git states of kicad/ and kicad-1rx/ (git archive, read only); "work" is the working tree
+  S0: {rev: "e6463a6^", label: "upstream (before par-04)"}
+  S1: {rev: "e6463a6", label: "after par-04 (fields)"}
+  S2: {rev: "8496947", label: "after par-12 / rx1-03 (before par-17)"}
+  S3: {rev: work, label: "today"}
+
+steps:
+  # which state change each directive made on each board
+  - {directive: par-04, board: 2-RX, before: S0, after: S1, csv: none}
+  - {directive: par-04, board: 1-RX, before: S0, after: S1, csv: none}
+  # extra_refs: C308 is R19's new reference, named in the `to` cell of row par03-005
+  - {directive: par-12, board: 2-RX, before: S1, after: S2, csv: parts/par03_changes.csv, extra_refs: [C308]}
+  - {directive: rx1-03, board: 1-RX, before: S1, after: S2, csv: parts/rx1_changes.csv}
+  - {directive: par-17, board: 2-RX, before: S2, after: S3, csv: parts/par17_changes.csv}
+  - {directive: par-17, board: 1-RX, before: S2, after: S3, csv: parts/par17_changes.csv}
+
+par04:
+  fields: [MPN, Manufacturer, DigiKey PN, LCSC, Assembly]
+  log_counts: {2-RX: "319 refs, 1172 field edits", 1-RX: "277 refs, 1033 field edits"}
+  # rx1_changes.csv rows whose change par-04 wrote (fields only), so they are covered by item 1
+  rx1_rows: [rx1-084, rx1-085, rx1-109]
+
+items:
+  - n: 1
+    key: par04
+    board: both
+    directive: par-04
+    title: Part-number fields in both schematics
+    rows: [rx1-084, rx1-085, rx1-109]
+    bc: ["U6 (clock buffer grade), 1-RX", "CON2, J2 (barrel jack, header), 1-RX"]
+    refs: []
+    change: MPN, Manufacturer, DigiKey PN, LCSC and Assembly fields on every placed part; no value, footprint or wire
+    why: The schematic is the single source of part numbers, so the BOM comes from the schematic alone
+    decision: par-03 choices (the user, accepted 2026-11-24); U6 and U45 per board (2026-11-23); SMA hand-solder (2026-11-24)
+    action: None. Update PCB copies the fields onto the footprints; nothing moves
+    evidence: >-
+      parts/decisions.csv with the par-03 choices (docs/par-03-choices.md), written by parts/apply_fields.py
+      (dry run by default, direct edit only when kicad_ipc.py status prints closed). Per board: U6 is
+      PL133-37TI-R on the 2-RX and PL133-37TC-R (C626278) on the 1-RX; U45 is LT6232CGN#PBF (C673022) on
+      the 2-RX; P1, P2 and U15 (CONSMA003.062) carry Assembly = hand-solder.
+    analysis: >-
+      par-04 step 3: the netlist after the edit equals the one before apart from the new fields (both
+      boards); run_checks PASS (ERC errors 1 of 1, DRC errors 4 of 4) on both. This report recomputes the
+      netlist difference from git (states S0 and S1) and counts the fields by name.
+    fit: Fields only, so nothing on the board changes.
+    sources: ["docs/directives/par-04.md (Log)", "parts/apply_fields.py", "parts/decisions.csv"]
+
+  - n: 2
+    key: l5l7
+    board: 2-RX
+    directive: par-12
+    title: "Buck inductors L5-L7: APS0650M330A"
+    rows: [par03-001, par03-002, par03-003]
+    bc: ["L5-L7 (inductor)"]
+    refs: [L5, L6, L7]
+    change: SRR6040A-330M on fmcw3:SRR6040A to Coilank APS0650M330A (33 uH, C47327223) on fmcw3:APS0650
+    why: JLC had 3 of the 9 needed, and the SRR6040A rating (about 1.0 A) is below the 3V8 and 5V6 peaks
+    decision: The user, 2026-11-23 (par-03, both boards), subject to the par-11 load check, which passed
+    action: Reconnect the track ends at L5-L7 (L5 4 SW and 2 rail, L6 2 rail, L7 3 rail) and refill the zones
+    evidence: >-
+      coilank-aps1040m330a-datasheet p.1 (APS series land pattern, APS0650 row: F 8.4, G 3.5, H 3.6 mm)
+      and p.6 (Isat 3.53 A, Irms 2.32 A); ti-lmr51420-datasheet p.5 (current limit), p.18 (inductor
+      selection).
+    analysis: >-
+      par-11 (analysis/12_rail_loads): passes on every rail (aps0650_ok = 1), worst-case peak 1.282 A
+      (3V8) against the 2.1 A mark (60 % of Isat); in a fault the 5.1 A regulator limit can exceed Isat
+      (stated, not scored). tests/test_par03_changes.py checks the APS0650 pads against p.1.
+    fit: >-
+      par-12 step 5: no courtyard overlap at any position, nothing moves; L6 is 0.136 mm from the C77 and
+      C80 pad envelopes; courtyard 1.29 to 1.36 mm from the board edge; each pad sits on its own pour.
+    crop: {board: 2-RX, sheet: power, refs: [L5, L6, L7], before: S1}
+    map: {board: 2-RX, refs: [L5, L6, L7], extra: [C77, C80]}
+    sources: ["parts/par03_changes.csv (par03-001 to 003)", "docs/board-changes.md (L5-L7)", "docs/directives/par-12.md (step 5)"]
+
+  - n: 3
+    key: y2
+    board: 2-RX
+    directive: par-12
+    title: "Y2 Epson TCXO; R19 becomes C308 10 nF"
+    rows: [par03-004, par03-005]
+    bc: ["Y2 and R19 (40 MHz clock output)"]
+    refs: [Y2, R19, C308]
+    change: Y2 to Epson X1G0054210307 (C3007519), same footprint; R19 0 ohm to C308 10 nF X7R (C15195), same UUID and nets
+    why: The ECS part is 3.2 x 2.5 mm on a 2.5 x 2.0 mm footprint; the clipped-sine output needs a DC-cut capacitor
+    decision: The user, 2026-11-23 (par-03 choice y2, accepted 2026-11-24); the C308 part 2026-12-01
+    action: Update PCB renames R19 to C308 in place (same UUID); decide whether to keep the Y2 footprint
+    evidence: >-
+      epson-tg2520smn-datasheet p.1 (external DC-cut capacitor, 0.01 uF minimum) and p.14 (land pattern
+      0.8 x 1.0 mm pads); ecs-txo-32csmv-datasheet p.1 (3.2 x 2.5 mm body); the upstream note on the clock
+      sheet ("Place 10nF cap or 0 ohm resistor").
+    analysis: >-
+      No simulation covers this change: 10 nF is about 0.4 ohm at 40 MHz and its high-pass corner with the
+      10 kohm load is about 1.6 kHz; the clock path is planned in sim-spurs / sim-01.
+      tests/test_par03_changes.py checks that C308 is a capacitor on Net-(Y2-OUT) and Net-(U6-FIN).
+    fit: >-
+      par-12 step 5: the ECS 2520MV pads are not the Epson land pattern (pitch 1.45 x 1.85 against
+      1.4 x 2.1 mm); every terminal sits 0.075 mm over the inner pad edge and the rest lands on the pad.
+    crop: {board: 2-RX, sheet: clock, refs: [Y2, C308, R19], before: S1}
+    map: {board: 2-RX, refs: [Y2, R19], extra: [U6]}
+    sources: ["parts/par03_changes.csv (par03-004, 005)", "docs/board-changes.md (Y2 and R19)", "docs/directives/par-12.md (step 5)"]
+
+  - n: 4
+    key: u21
+    board: 2-RX
+    directive: par-12
+    title: "10 V LDO U21: TPS7A4901 with a divider"
+    rows: [par03-006, par03-007, par03-008, par03-009, par03-010]
+    bc: ["U21 (LDO)"]
+    refs: [U21, R306, R307, C309, C95]
+    change: LP2985A-10 (SOT-23-5) to TPS7A4901DGNR (C16430, HVSSOP-8); new R306, R307 divider and C309 CFF; C95 on NR/SS
+    why: JLC does not carry the LP2985A-10; DigiKey quoted a 26-week lead time
+    decision: The user, 2026-11-23 (par-03, both boards, "if possible"); par-12 step 5 found it fits
+    action: Place U21 leads along Y (rotation 180), move C98 2.02 mm east and C89 0.26 mm west, place R306, R307, C309
+    evidence: >-
+      ti-tps7a49-datasheet p.4 (pinout), p.5 (R2 at most 237 k), p.6 (VFB 1.185 V), p.14 (divider current
+      at least 5 uA, CFF), p.19 (capacitors on the regulator side, no vias), p.34 and p.37 (HVSSOP land
+      pattern). par-12 set R306 15k / R307 2k (10.07 V); par-17 changed them to 150k / 20k (item 20).
+    analysis: >-
+      Datasheet noise 21.15 uVrms with CNR = CFF = 10 nF against 30 uVrms for the LP2985, so no new noise
+      simulation (sim-01 10 V branch planned). tests/test_par03_changes.py checks every pin's net, pin 7
+      on no net and the divider within 1 % of 10 V.
+    fit: >-
+      par-12 step 5: with the leads along Y the HVSSOP-8 overlaps only C98 (2.02 mm) and C89 (0.26 mm);
+      leads along X would move U24 (an IC), not usable. R306, R307 and C309 have free top-side spots; the
+      old 12 V and 10 V stubs are redone and two slow-signal vias (PA_EN, DET_OUT) move a few tenths of a mm.
+    crop: {board: 2-RX, sheet: power, refs: [U21, R306, R307, C309, C95], before: S1}
+    map: {board: 2-RX, refs: [U21], extra: [C98, C89, C95, C102]}
+    sources: ["parts/par03_changes.csv (par03-006 to 010)", "docs/board-changes.md (U21)", "docs/directives/par-12.md (step 5)"]
+
+  - n: 5
+    key: u12
+    board: 2-RX
+    directive: par-12
+    title: "TX attenuator U12: YAT-3A+ on MC1630"
+    rows: [par03-011]
+    bc: ["U12 (attenuator)"]
+    refs: [U12]
+    change: PAT1220-3dB on fmcw3:PAT1220 to Mini-Circuits YAT-3A+ (C5205332) on fmcw3:MC1630; RF-IN to R11, RF-OUT to C300
+    why: Both PAT1220 3 dB options went out of JLC stock on 2026-11-24; the YAT-3A+ is rated to 18 GHz
+    decision: The user, 2026-11-24 (both boards); 10 bought into the JLC parts library
+    action: Move U12 0.75 mm west, then R11 about 0.04 mm west and C300 0.01 mm east; place the ground vias (p.3)
+    evidence: >-
+      minicircuits-yat-3a-datasheet p.2 (pinout), p.3 (ground vias); minicircuits-mc1630-case p.1 (pads
+      0.30 x 0.80 mm at 0.65 mm pitch, centre pad 1.25 x 0.65 mm).
+    analysis: >-
+      No simulation: the rf-01 level plan (about -4 dBm at U12, 2.92 dB typical at 5.8 GHz) is not run.
+      tests/test_par03_changes.py checks the RF pins on the two old signal nets, every other pad on GND,
+      the pads against the drawing and the orientation (RF-IN toward R11 at rotation 180).
+    fit: >-
+      par-12 step 5 and the review fix: the MC1630 origin is the body centre, so at the old origin RF-OUT
+      lands on C300 pad 1; centred on the old pads, R11 and C300 courtyards overlap by 0.185 and 0.160 mm.
+      The user accepted par-12 noting U12 is moved by hand with kicad_ipc.py after Update PCB.
+    crop: {board: 2-RX, sheet: tx, refs: [U12], before: S1}
+    map: {board: 2-RX, refs: [U12], extra: [R11, C300]}
+    sources: ["parts/par03_changes.csv (par03-011)", "docs/board-changes.md (U12)", "docs/directives/par-12.md (step 5, review fix, accept note)"]
+
+  - n: 6
+    key: u50
+    board: 2-RX
+    directive: par-12
+    title: "1V0 supervisor U50 (F1c) and R308"
+    rows: [par03-012, par03-013, par03-014]
+    bc: ["U50 (1V0 supervisor, F1c), both"]
+    refs: [U50, R308, U23]
+    change: New TPS3808G09DBVR U50 (C24584) on /1V0, RESET on the U23 EN node; new R308 10k to /3V8; U23 EN off /3V8
+    why: 1V0 before 1V8 (VCCINT before VCCAUX, DS181 p.8) held only by timing, -2.94 to +0.55 ms over 8 corners
+    decision: The user, 2026-12-01 (rx1-05 fix F1c), for both boards so the power trees stay the same
+    action: Place U50 bottom (115.15, 83.10) rot 90 and R308 top (120.80, 77.30), then route
+    evidence: >-
+      ti-tps3808-datasheet p.3 (G09 threshold 0.84 V), p.4 (SOT-23-6 pinout, RESET pull-up 10k to 1M),
+      p.6, p.7 (CT open 12 to 28 ms); amd-ds181-artix7-datasheet p.8; st-ld39200-datasheet p.7 (EN 1.2 V
+      high, 0.5 V low).
+    analysis: >-
+      rx1-05 (analysis/15_rx1_powerup, chosen_sim.py): with F1c 1V8 follows 1V0 by +19.81 to +20.15 ms
+      over the 8 corners. Simulated on the 1-RX circuit (pull-up R996 from 3V0); the 2-RX pull-up R308
+      from /3V8 is not simulated separately. tests/test_par03_changes.py checks the pins.
+    fit: >-
+      par-12 step 5 (fit_sup.py, rx1-05's search on the 2-RX board): U50 bottom side 7.7 mm from U23 pin 6,
+      RESET 7.8 mm with 2 vias; R308 top side 1.7 mm from pin 6 with 0 vias; no overlap, nothing moves.
+    crop: {board: 2-RX, sheet: power, refs: [U50, R308, U23], before: S1}
+    map: {board: 2-RX, refs: [U23], extra: [U17, U18]}
+    sources: ["parts/par03_changes.csv (par03-012 to 014)", "docs/board-changes.md (U50)", "docs/directives/par-12.md (step 5)"]
+
+  - n: 7
+    key: u51
+    board: 2-RX
+    directive: par-12
+    title: "1V8 supervisor U51 (F1d)"
+    rows: [par03-015]
+    bc: ["U51 (1V8 supervisor, F1d), both"]
+    refs: [U51, U25]
+    change: New TPS3808G18DBVR U51 (C129330) on /1V8, open-drain RESET on the U25 EN node; R104 stays the pull-up
+    why: If the LD39200 PG pulls low only from VIN 2.0 V (A6, not in its sheet), 3V3D starts before 1V0 and 1V8
+    decision: The user, 2026-12-01, after the rx1-05 step 4 A6 result (fix F1d), both boards
+    action: Place U51 bottom (114.60, 85.00) rot 0, then route (U50 and U51 cannot both take the far top spot)
+    evidence: >-
+      ti-tps3808-datasheet p.3 (G18 threshold 1.67 V), p.4, p.6 (VPOR 0.8 V), p.7;
+      amd-ds181-artix7-datasheet p.8 (VCCAUX before VCCO); st-ld39200-datasheet p.7.
+    analysis: >-
+      rx1-05 step 10 (sim/chosen_f1d.json, 114 LTspice runs): the FPGA power-up order holds in every main,
+      supervisor-end and A6 run; 3V3D follows 1V8 by +20.15 to +20.39 ms. tests/test_par03_changes.py
+      checks the pins.
+    fit: >-
+      par-12 step 5: bottom side 5.5 mm from U25 pin 5, RESET 5.7 mm with 1 via, no overlap, nothing moves.
+    crop: {board: 2-RX, sheet: power, refs: [U51, U25], before: S1}
+    map: {board: 2-RX, refs: [U25], extra: [U23]}
+    sources: ["parts/par03_changes.csv (par03-015)", "docs/board-changes.md (U51)", "docs/directives/par-12.md (step 5)"]
+
+  - n: 8
+    key: u8
+    board: 1-RX
+    directive: rx1-03
+    title: "ADC U8: AD9237 replaces the LTC2292"
+    rows: [rx1-001, rx1-021]
+    bc: ["U8 (ADC), 1-RX"]
+    refs: [U8, R21]
+    change: LTC2292 (QFN-64) to AD9237BCPZ-40 (C514275, LFCSP-32 5 x 5 mm), new symbol and footprint; R21 stays not fitted
+    why: The 1-RX needs one channel and an ADC in JLC stock (200 for 3 boards); JLC has no LTC229x
+    decision: The user, rx1-02 directive (2026-11-22); pin map of analysis/11_board_1rx
+    action: Place the LFCSP-32 at U8 and route it; C220 and C993-C995 (0805) need room behind U8
+    evidence: >-
+      adi-ad9237-datasheet p.8 (Table 6, pin map), p.3 (Table 1); the CP-32-7 package drawing checked
+      against the footprint (rx1-03 step 2, tests/test_rx1_ad9237.py).
+    analysis: >-
+      analysis/11_board_1rx: adc_input_sim.py (swing, common mode, settling, IF response) and
+      adc_numbers.py (3V0 load, SNR, dynamic range); rx1-05 (analysis/15_rx1_powerup) for the pins with
+      an AVDD + 0.3 V limit (fixes F1c, F1d, F3a, F4e, items 16 to 18).
+    fit: >-
+      rx1-03: a new footprint at U8; the reference and supply capacitors fit on the bottom side behind
+      their pins (cap_space.py, 2026-11-25). Placement is the user's.
+    crop: {board: 1-RX, sheet: adc, refs: [U8], before: S1}
+    map: {board: 1-RX, refs: [U8], extra: []}
+    sources: ["parts/rx1_changes.csv (rx1-001, 021)", "docs/board-changes.md (U8, 1-RX)", "docs/directives/rx1-03.md"]
+
+  - n: 9
+    key: straps
+    board: 1-RX
+    directive: rx1-03
+    title: "U8 straps, PDWN resistor, VCMB divider"
+    rows: [rx1-002, rx1-003, rx1-004, rx1-005, rx1-006, rx1-007, rx1-092]
+    bc: ["U8 straps and the VCMB bias divider, 1-RX (R91, R92, R93, R990, R991, R992)"]
+    refs: [R91, R92, R93, R990, R991, R992]
+    change: SENSE, MODE2, GC to AGND; MODE R91 5.1k / R92 12k; R992 10k in PDWN; R990 / R991 1k bias divider on /ADC_VCMB
+    why: The AD9237 has no VCM pin and other strap pins; PDWN must stay within AVDD + 0.3 V
+    decision: rx1-02 (2026-11-22); the user chose rx1-mode C and rx1-pdwn B on 2026-11-25
+    action: Place R990, R991 and R992 (0402, R992 next to U8) and route them
+    evidence: >-
+      adi-ad9237-datasheet p.18 (Table 7, SENSE), p.20 (Table 8, MODE2; Table 9 PDWN), p.21 (Table 10,
+      MODE), p.17 (VCM range), p.10 (Figure 5, 70 kohm pull-down), p.7 (PDWN AVDD + 0.3 V);
+      adi-lt6232-datasheet p.3, p.5; amd-ug470-7series-config p.22.
+    analysis: >-
+      adc_input_sim.py: bias node 1.495 V, pin common mode 1.545 V (0.5 to 2.0 V allowed). MODE at 0.668
+      AVDD with the 70 kohm pull-down (hand calculation). rx1-05: PDWN 13 mV inside AVDD + 0.3 V at
+      power-up through R992.
+    fit: "rx1-03 and cap_space.py: R992 fits on the bottom side behind pin 4 or on the top 1.7 mm from it."
+    crop: {board: 1-RX, sheet: adc, refs: [R91, R92, R93, R992, R990, R991], before: S1}
+    map: {board: 1-RX, refs: [U8, R91, R92, R93], extra: []}
+    sources: ["parts/rx1_changes.csv (rx1-002 to 006, 092)", "docs/board-changes.md (U8 straps)"]
+
+  - n: 10
+    key: refcaps
+    board: 1-RX
+    directive: rx1-03
+    title: "U8 reference and supply capacitors"
+    rows: [rx1-008, rx1-009, rx1-010, rx1-011, rx1-012, rx1-013, rx1-014, rx1-015, rx1-016, rx1-017]
+    bc: ["U8 reference, VREF and supply caps, 1-RX (C217, C218, C220, C992, C993, C994, C995)"]
+    refs: [C217, C218, C220, C992, C993, C994, C995]
+    change: REFT, REFB 100n and 10u between them; VREF 100n + 10u; 10u on AVDD (C994) and DRVDD (C995); C993-C995 0805
+    why: The AD9237 reference decoupling of Figure 39, and 0.1 uF with 10 uF per supply group
+    decision: rx1-02 (proposed); the 10u 0805 part (C15850) chosen by the user on 2026-11-25
+    action: Place C992 to C995 (bottom side behind their pins, cap_space.py) and route
+    evidence: adi-ad9237-datasheet p.18 (Figure 39), p.8 (Table 6), p.19 (2 mA reference load).
+    analysis: "None needed: datasheet values (no simulation)."
+    fit: "cap_space.py (2026-11-25): C993, C994 and C995 fit on the bottom side behind their pins, outside the exposed-pad via field."
+    crop: {board: 1-RX, sheet: adc, refs: [C217, C218, C220, C992, C993, C994, C995], before: S1}
+    map: {board: 1-RX, refs: [U8, C217, C218, C220], extra: []}
+    sources: ["parts/rx1_changes.csv (rx1-007 to 017)", "docs/board-changes.md (U8 reference caps)"]
+
+  - n: 11
+    key: rx2dnp
+    board: 1-RX
+    directive: rx1-03
+    title: "Receive chain 2 not fitted"
+    rows: [rx1-018, rx1-019, rx1-020, rx1-022, rx1-023, rx1-024, rx1-025, rx1-026, rx1-027, rx1-028,
+           rx1-029, rx1-030, rx1-031, rx1-032, rx1-033, rx1-034, rx1-035, rx1-036, rx1-037, rx1-038,
+           rx1-039, rx1-040, rx1-041, rx1-042, rx1-043, rx1-044, rx1-045, rx1-046, rx1-047, rx1-048,
+           rx1-049, rx1-050, rx1-051, rx1-052, rx1-053, rx1-054, rx1-055, rx1-056, rx1-057, rx1-058,
+           rx1-059, rx1-060, rx1-061, rx1-062, rx1-063, rx1-064]
+    bc: ["Receive chain 2 not fitted, 1-RX"]
+    refs: []
+    change: The P2 chain, its IF channel and the U8 channel-B parts marked not fitted; three FPGA pins freed (M1, P1, N2)
+    why: The 1-RX board has one receive chain; the shared mixer, op-amp and LO split stay
+    decision: The user, rx1-02 directive (2026-11-22)
+    action: None to place (the footprints stay, not fitted); Update PCB must re-link by reference (rx2 has new UUIDs)
+    evidence: >-
+      analysis/11_board_1rx/sim/rx2_dnp.json (netlist walk); adi-adl5802-datasheet p.6 (Table 3, channel
+      pairing); the firmware pinout.xdc at cb7f097 (read only) for the freed pins.
+    analysis: >-
+      rx2_dnp.py and tests/test_rx1_rx2_dnp.py: no shared part removed, no U30 pin on a removed part. The
+      second instance of rx.kicad_sch became its own file rx2.kicad_sch (fresh UUIDs, tests/test_rx1_uuids.py),
+      with two PWR_FLAGs for the undriven VCC of U13 and U16.
+    fit: Nothing moves.
+    crop: {board: 1-RX, sheet: rx2, refs: [P2, U16, U13], before: S1, whole: true}
+    map: {board: 1-RX, dnp: true}
+    sources: ["parts/rx1_changes.csv (rx1-018 to 064)", "docs/board-changes.md (Receive chain 2 not fitted)"]
+
+  - n: 12
+    key: u45
+    board: 1-RX
+    directive: rx1-03
+    title: "IF op-amp U45: LT6231 dual"
+    rows: [rx1-069, rx1-086, rx1-087, rx1-088, rx1-089]
+    bc: ["U45 (op-amp), 1-RX"]
+    refs: [U45, R39, R40, C39, C40]
+    change: LT6232 quad (SSOP-16) to LT6231CS8#TRPBF dual (SO-8, C4369556); R39, R40, C39, C40 not fitted
+    why: Only amps A and B are used on the 1-RX; JLC stocks the dual, and had 2 of the LT6232C
+    decision: The user, rx1-02 review 2026-11-25 (rx1-opamp B, stock check accepted)
+    action: Place the SO-8 at U45 and reroute its eight pads (1.27 mm pitch now)
+    evidence: adi-lt6232-datasheet p.2 (pinout), p.3 (C grade 0 to 70 C), p.4.
+    analysis: >-
+      adc_input_sim.py already runs the LT6231 subcircuit (adi-lt6231-ltspice-bundled), so its swing,
+      common mode, settling and IF numbers apply unchanged.
+    fit: >-
+      rx1-03 fit_swap.py: the SOIC-8 courtyard (5.40 x 7.40 mm) overlaps nothing; tightest 0.26 mm to C37,
+      0.31 mm to C16, R26 and R28.
+    crop: {board: 1-RX, sheet: opamp_amp, refs: [U45], before: S1}
+    map: {board: 1-RX, refs: [U45], extra: [C37, C16, R26, R28]}
+    sources: ["parts/rx1_changes.csv (rx1-069, 086 to 089)", "docs/board-changes.md (U45, 1-RX)"]
+
+  - n: 13
+    key: vcma
+    board: 1-RX
+    directive: rx1-03
+    title: "/ADC_VCMA removed with C63, C216, C219"
+    rows: [rx1-093]
+    bc: ["U45 unused pair and /ADC_VCMA, 1-RX"]
+    refs: [C63, C216, C219]
+    change: C63, C216, C219 and the /ADC_VCMA net removed from the 1-RX schematic and its sheet pins
+    why: No source or load is left once U8 is the AD9237 (no VCM pin) and U45 the LT6231 (no pins 12, 14)
+    decision: The user, rx1-02 review 2026-11-25 (rx1-vcma C)
+    action: Update PCB deletes C63, C216 and C219; remove their leftover tracks
+    evidence: adi-ad9237-datasheet p.8 (Table 6, no VCM pin); adi-lt6232-datasheet p.2 (LT6231 SO-8 pinout).
+    analysis: rx2_dnp.py vcm section; the kicad-1rx board pads on /ADC_VCMA (only C63, C216, C219 besides U8.61 and U45.12/14).
+    fit: Three parts leave the board; nothing else moves.
+    crop: {board: 1-RX, sheet: adc, refs: [C216, C219], before: S1}
+    map: {board: 1-RX, refs: [C63, C216, C219], extra: [U8]}
+    sources: ["parts/rx1_changes.csv (rx1-093)", "docs/board-changes.md (U45 unused pair)"]
+
+  - n: 14
+    key: baluns
+    board: 1-RX
+    directive: rx1-03
+    title: "Mixer baluns U26, U27: TDK HHM1907B1"
+    rows: [rx1-067, rx1-068]
+    bc: ["U26, U27 (baluns), 1-RX"]
+    refs: [U26, U27]
+    change: Johanson 5400BL15B0050001E (0805, 5 pads) to TDK HHM1907B1 (C531388, 0402, 4 pads); U28 is receive chain 2
+    why: The Johanson part is not in JLC stock; the 1-RX takes JLC stock only
+    decision: The user, rx1-02 review 2026-11-25 (rx1-balun A, stock check accepted)
+    action: Route the four pads of U26 and U27; nothing moves
+    evidence: tdk-hhm1907b1-datasheet p.2, p.3 (pads 0.30 x 0.35 mm, land pattern, terminal functions).
+    analysis: >-
+      None: rf-01 would cover the amplitude balance (2.5 dB against 2 dB), but no TDK S-parameters are on
+      file, so no simulation covers it. tests/test_rx1_other_sheets.py checks the pads against the datasheet.
+    fit: >-
+      rx1-03 fit_swap.py: the 1.30 x 1.40 mm courtyard overlaps nothing and every gap grows (U26 to F1
+      0.90 mm, U27 to C111 0.74 mm). The datasheet does not say which balanced pin is positive: pin 2
+      took the old OUTN net and pin 3 OUTP; a swap only inverts the IF sign.
+    crop: {board: 1-RX, sheet: mixer, refs: [U26, U27], before: S1}
+    map: {board: 1-RX, refs: [U26, U27], extra: [F1, C111]}
+    sources: ["parts/rx1_changes.csv (rx1-067, 068)", "docs/board-changes.md (U26, U27)"]
+
+  - n: 15
+    key: seq
+    board: 1-RX
+    directive: rx1-03
+    title: "U24, U23 enables from 3V0 (R993, R996)"
+    rows: [rx1-094, rx1-095, rx1-096, rx1-097, rx1-108]
+    bc: ["U24, U23 enables from 3V0 (rail order), 1-RX"]
+    refs: [U24, U23, R993, R996]
+    change: U24 EN and U23 EN moved from /3V8 to /fpga/adc/3V0, each through a 10k (R993, R996) next to U39; no R308
+    why: 3V3A, 1V8 and 3V3D must start after the ADC supply so no AD9237 pin goes above AVDD + 0.3 V
+    decision: The user, rx1-02 review 2026-11-25 (rx1-seq A)
+    action: Place R993 (top) and R996 (bottom) 3.8 mm from U39.5; route both EN traces from the U39 output
+    evidence: >-
+      st-ld39200-datasheet p.7 (EN 1.2 V high, 0.5 V low, 10 nA); ti-lp5907-datasheet p.6;
+      amd-ds181-artix7-datasheet p.8; adi-ad9237-datasheet p.7, p.10.
+    analysis: >-
+      rx1-05 (analysis/15_rx1_powerup, LTspice, 8 power corners x 2 IF): power-up passes in 16 of 16 cases;
+      the 12 V removal case is covered by the F4e diodes (item 18). R996 is also the U50 RESET pull-up, so
+      the 2-RX R308 is not on the 1-RX (row rx1-108).
+    fit: >-
+      route_space.py: a route exists for each EN on today's board (U24 29.8 mm, U23 42.3 mm, 1 via each,
+      L1 and L6); place_space.py places R993 on the top and R996 on the bottom side.
+    crop: {board: 1-RX, sheet: power, refs: [U24, U23, R993, R996], before: S1}
+    map: {board: 1-RX, refs: [U24, U23, U39], extra: []}
+    sources: ["parts/rx1_changes.csv (rx1-094 to 097, 108)", "docs/board-changes.md (U24, U23 enables)"]
+
+  - n: 16
+    key: sup1rx
+    board: 1-RX
+    directive: rx1-03
+    title: "Supervisors U50, U51 on the 1-RX"
+    rows: [rx1-098, rx1-103]
+    bc: ["U50 (1V0 supervisor, F1c), both", "U51 (1V8 supervisor, F1d), both"]
+    refs: [U50, U51]
+    change: "The parts of items 6 and 7: U50 RESET on the U23 EN node (pull-up R996 from 3V0), U51 RESET on the U25 EN node"
+    why: The FPGA power-up order (DS181 p.8) held by the circuit, also in the A6 case
+    decision: The user, 2026-12-01 (rx1-05 F1c and F1d)
+    action: Place U50 and U51 (bottom spots of rx1-05, or one at the far top spot (98.0, 69.0)) and route
+    evidence: ti-tps3808-datasheet p.3, p.4, p.6, p.7; amd-ds181-artix7-datasheet p.8; st-ld39200-datasheet p.7.
+    analysis: >-
+      rx1-05 chosen_sim.py (sim/chosen.json, 130 runs) and step 10 (sim/chosen_f1d.json, 114 runs): the
+      FPGA order holds in every case; A16 (U25 EN node at 0.71 to 0.78 V for under 1 ms) is kept as a
+      lay-03 bring-up probe (rx1-03 accept note).
+    fit: >-
+      rx1-05 steps 3 and 9: U50 bottom 7.7 mm from U23 pin 6, U51 bottom 5.5 mm from U25 pin 5; no top
+      spot with pads 1.0 mm from the edge; only one of them can take the far top spot.
+    crop: {board: 1-RX, sheet: power, refs: [U50, U51], before: S1}
+    map: {board: 1-RX, refs: [U23, U25], extra: []}
+    sources: ["parts/rx1_changes.csv (rx1-098, 103)", "docs/board-changes.md (U50, U51)"]
+
+  - n: 17
+    key: f3a
+    board: 1-RX
+    directive: rx1-03
+    title: "CLK divider: R15 68 ohm, R997 680 ohm"
+    rows: [rx1-099, rx1-100]
+    bc: ["R15, R997 (CLK divider, F3a), 1-RX"]
+    refs: [R15, R997]
+    change: R15 33 to 68 ohm (C25131); new R997 680 ohm (C25130) from the CLK node to GND at the AD9237 pin
+    why: The 3.3 V clock high level sat at AVDD + 0.3 V in steady state and 0.126 V over it at the tolerance limits
+    decision: The user, 2026-12-01 (rx1-05 fix F3a)
+    action: Place R997 on the top side 1.0 mm from R15 pad 1 and route it (1.0 mm on L1)
+    evidence: adi-ad9237-datasheet p.7 (CLK AVDD + 0.3 V), p.10 (Figure 7); microchip-pl133-37-datasheet p.2, p.3 (IOSD 12 mA).
+    analysis: >-
+      rx1-05 clock_sim.py (sim/clock.json): CLK high 2.922 V nominal, 2.980 V at 3V3D +2 % and 3V0 -2 %,
+      3.040 V at +/-5 %, all under 3V0 + 0.3 V; shortest pulse 10.94 ns at 40 MSPS; U6 load 4.3 mA.
+    fit: "place_chosen.csv: R997 1.0 mm from R15 pad 1, top side."
+    crop: {board: 1-RX, sheet: clock, refs: [R15], before: S1}
+    map: {board: 1-RX, refs: [R15], extra: [U6]}
+    sources: ["parts/rx1_changes.csv (rx1-099, 100)", "docs/board-changes.md (R15, R997)"]
+
+  - n: 18
+    key: f4e
+    board: 1-RX
+    directive: rx1-03
+    title: "BAT54C clamps D8, D9 to 3V0 (F4e)"
+    rows: [rx1-101, rx1-102]
+    bc: ["D8, D9 (BAT54C clamps to 3V0, F4e), 1-RX"]
+    refs: [D8, D9]
+    change: "Two BAT54C,215 (C37704): D8 anodes on VIN+ and VIN-, D9 on CLK and PDWN, cathodes on /fpga/adc/3V0"
+    why: At 12 V removal 3V0 falls first and about 12 mA would flow into the AD9237 clamps on VIN and CLK
+    decision: The user, 2026-12-01 (rx1-05 fix F4e, over series resistance F4a)
+    action: Place D8 and D9 on the bottom side under U8 (cathodes near C222 and C223) and route
+    evidence: >-
+      nexperia-bat54-datasheet p.1 (VF, IR, pinning), p.3 (Table 7, Fig. 1 to 2), p.4 (Cd);
+      adi-ad9237-datasheet p.7, p.10 (Figures 4 and 7).
+    analysis: >-
+      rx1-05 step 4 (chosen_sim.py, a model fitted to the Nexperia curves): at most 4.97 nA into the AD9237
+      clamps at 12 V removal in the 32 main cases. Open: the weak-diode, strong-clamp corner (24.9 uA into
+      VIN) and D9B's reverse current raising the PDWN low level to 2.312 V at 125 C against 0.8 V.
+    fit: "rx1-05 step 3: D8 and D9 on the bottom side under U8, cathodes 3.6 mm (C222) and 2.6 mm (C223) from the 3V0 decoupling; every pad routes."
+    crop: {board: 1-RX, sheet: adc, refs: [D8, D9, R997], before: S1}
+    map: {board: 1-RX, refs: [U8, C222, C223], extra: []}
+    sources: ["parts/rx1_changes.csv (rx1-101, 102)", "docs/board-changes.md (D8, D9)"]
+
+  - n: 19
+    key: shared
+    board: 1-RX
+    directive: rx1-03
+    title: "Same as the 2-RX: L5-L7, Y2, U21, U12"
+    rows: [rx1-070, rx1-073, rx1-074, rx1-075, rx1-077, rx1-090, rx1-091, rx1-104, rx1-105, rx1-106, rx1-107]
+    bc: ["U21 (LDO), 1-RX", "L5-L7 (inductor), 1-RX", "U3, U12 (attenuators), 1-RX", "Y2 and R19 (40 MHz clock output), 1-RX"]
+    refs: [L5, L6, L7, Y2, C308, U21, R306, R307, C309, C95, U12]
+    change: Items 2 to 5 exactly as on the 2-RX (same parts, footprints, nets and fields); U3 keeps the PAT1220-C-6DB-T5
+    why: The power, clock and TX sections are the same on both boards
+    decision: The same decisions as items 2 to 5 (2026-11-23 and 2026-11-24, both boards)
+    action: As items 2 to 5 (positions are identical); rename R19 to C308 on the PCB before Update PCB
+    evidence: As items 2 to 5.
+    analysis: >-
+      tests/test_rx1_netlist.py: the shared rows are in both netlists, identical, on the same nets;
+      tests/test_rx1_other_sheets.py checks the pins on this board.
+    fit: >-
+      Fit checks of par-12 (runs/par-12/fit_check.py, fit_u12.py, fit_y2.py) on the kicad-1rx board:
+      identical results, because the parts sit at the same positions.
+    crop: {board: 1-RX, sheet: power, refs: [U21, R306, R307, C309, C95], before: S1}
+    map: {board: 1-RX, groups: [[L5, L6, L7], [Y2, R19], [U21], [U12]]}
+    sources: ["parts/rx1_changes.csv (rx1-070, 073 to 075, 077, 090, 091, 104 to 107)", "docs/board-changes.md (1-RX rows)"]
+
+  - n: 20
+    key: div
+    board: both
+    directive: par-17
+    title: "U21 divider 150k / 20k (both boards)"
+    rows: [par17-001, par17-002, par17-005, par17-006]
+    bc: ["U21 feedback divider R306, R307 (150k / 20k), 2-RX", "U21 feedback divider R306, R307 (150k / 20k), 1-RX"]
+    refs: [R306, R307]
+    change: R306 15k to 150k (C25755, JLC Preferred), R307 2k to 20k (C25765, JLC Basic); footprints unchanged; C309 stays
+    why: The same 10.07 V with a divider current of about 59 uA instead of about 0.6 mA
+    decision: The user, 2026-12-02 (overnight review); the CFF zero move checked with the user
+    action: None. Update PCB refreshes the two values; the resistors keep their footprints and places
+    evidence: >-
+      ti-tps7a49-datasheet p.6 (VOUT = 1.185 V x (1 + R1/R2)), p.5 (R2 at most 237 k), p.14 (divider
+      current at least 5 uA).
+    analysis: >-
+      tests/test_par17_changes.py (netlist difference equals the csv rows, no net change; 10.07 V, 0.7 %
+      from 10 V; about 59 uA). No noise or loop simulation covers the CFF zero moving from about 1.06 kHz
+      to about 106 Hz; the 10 V rail feeds only U7 (TLV172) driving the HMC431 VTUNE (0 to 10 V, absolute
+      maximum 11 V).
+    fit: Values only; nothing on the board moves.
+    crop: {board: 2-RX, sheet: power, refs: [R306, R307, C309, U21], before: S2}
+    map: {board: 2-RX, refs: [U21], extra: [C98, C89]}
+    sources: ["parts/par17_changes.csv (par17-001, 002, 005, 006)", "docs/board-changes.md (U21 feedback divider)", "docs/directives/par-17.md"]
+
+  - n: 21
+    key: sw
+    board: both
+    directive: par-17
+    title: "SW1, SW2: B3U-1000P land pattern"
+    rows: [par17-003, par17-004, par17-007, par17-008]
+    bc: ["SW1, SW2 footprint (B3U-1000P land pattern), 2-RX", "SW1, SW2 footprint (B3U-1000P land pattern), 1-RX"]
+    refs: [SW1, SW2]
+    change: Footprint fmcw3:EVP-AWBA2A to Button_Switch_SMD:SW_SPST_B3U-1000P; value, fields, pins and nets unchanged
+    why: The par-12 package scan found the B3U-1000P on the Panasonic EVP-AWBA2A pattern (0.4 mm span difference)
+    decision: The user, 2026-12-02 (overnight review), the KiCad library footprint checked against dk-b3u-1000p
+    action: After Update PCB shift SW1 and SW2 +1.625 mm in x (origin moves to the body centre), then DRC
+    evidence: >-
+      dk-b3u-1000p (Omron Cat. No. A162-E1-07) p.2: PCB pad layout (top view), terminal arrangement and body
+      outline of the B3U-1000P(M), no ground terminal, no boss. par-12 Log, package scan MISMATCH 2.
+    analysis: >-
+      par-17 step 4 footprint check (runs/par-17/notes.md): the library pads match the drawing within its
+      tolerances; pad 1 left and pad 2 right on both footprints, so the nets stay (SW1 /fpga/RESET and GND,
+      SW2 /fpga/PROG_B and GND). This report recomputes the pads, the overlap at the Update PCB position and
+      the clearances after the shift from the board file and the library footprint.
+    fit: >-
+      At the Update PCB position pad 1 overlaps R14 (SW1) or R112 (SW2) and touches /3V3D copper. Shifted
+      +1.625 mm in x nothing overlaps and no part has to move; the positions and neighbours are identical on
+      both boards.
+    map: {board: 2-RX, sw: true}
+    sources: ["parts/par17_changes.csv (par17-003, 004, 007, 008)", "docs/board-changes.md (SW1, SW2 footprint)", "runs/par-17/notes.md (step 4)"]
+
+# SW1/SW2 footprint check (par-17 step 4): the B3U-1000P drawing, dk-b3u-1000p p.2 ("Top-actuated
+# Models, Without Ground Terminal, without Boss, B3U-1000P(M)": PCB Pad (Top View), body outline).
+# The library footprint is read from the KiCad library by figures.py and compared with these.
+sw_check:
+  datasheet: dk-b3u-1000p p.2
+  library: Button_Switch_SMD:SW_SPST_B3U-1000P
+  outer_span: [4.2, 0.1]     # mm, tolerance
+  inner_gap: [2.6, 0.1]
+  pad_length: [1.7, 0.1]     # along Y
+  body: [3.0, 2.5]
+  plunger: 1.5
+  neighbours: [R14, R112, U40, U42, U43, J2]
+
+# rx1_changes.csv rows that the 1-RX schematic does not apply (same list as NOT_APPLIED in
+# tests/test_rx1_netlist.py; figures.py checks the two agree), with why
+not_applied:
+  rx1-065: "/ADC_VCMA merged into /ADC_VCMB applies only when rx1-opamp is not B; U45 is the LT6231 (B)"
+  rx1-066: "U30 XC7A100T-1FTG256I: rx1-fpga is an option row; the 1-RX schematic keeps the value of the 2-RX"
+  rx1-071: "P1 SMA: rx1-sma undecided"
+  rx1-072: "U15 SMA: rx1-sma undecided"
+  rx1-076: "U3 PAT1220-C-6DB-T5: fields only, not applied by rx1-03"
+  rx1-078: "LED D1: fields only, not applied by rx1-03"
+  rx1-079: "LED D2: fields only, not applied by rx1-03"
+  rx1-080: "LED D3: fields only, not applied by rx1-03"
+  rx1-081: "LED D5: fields only, not applied by rx1-03"
+  rx1-082: "LED D6: fields only, not applied by rx1-03"
+  rx1-083: "LED D7: fields only, not applied by rx1-03"
+
+# Update PCB actions by board, in order (the hand-offs of par-12 step 9, rx1-03 step 7 and par-17
+# step 7). `refs` are checked against the computed Update PCB list.
+update_pcb:
+  2-RX:
+    - {step: Update PCB, refs: [], what: "Tools > Update PCB from Schematic (link by UUID, the default). R19 becomes C308 in place because the symbol kept its UUID.", from: "par-12 step 9"}
+    - {step: Footprints swap, refs: [L5, L6, L7, U21, U12, SW1, SW2], what: "Check the change list: these footprints are replaced; the new parts are added (list below).", from: "this report (computed)"}
+    - {step: Move, refs: [U12, R11, C300], what: "U12 0.75 mm west (otherwise RF-OUT lands on C300 pad 1), then R11 about 0.04 mm west and C300 about 0.01 mm east; ground vias per minicircuits-yat-3a-datasheet p.3.", from: "par-12 step 5, accept note"}
+    - {step: Move, refs: [U21, C98, C89], what: "U21 with its leads along Y (rotation 180 recommended); C98 2.02 mm east, C89 0.26 mm west; redo the 12 V and 10 V stubs and nudge the PA_EN and DET_OUT vias.", from: "par-12 step 5"}
+    - {step: Move, refs: [SW1, SW2], what: "SW1 to origin (156.000, 112.100) and SW2 to (149.125, 112.082): +1.625 mm in x each, so pad 1 clears R14 / R112 and the /3V3D copper; tidy the track ends under the new pads.", from: "par-17 step 4"}
+    - {step: Place, refs: [R306, R307, C309], what: "Close to U21 on its side with no vias (ti-tps7a49-datasheet p.19); free top-side spots in the par-12 step 5 search.", from: "par-12 step 5"}
+    - {step: Place, refs: [U50, R308, U51], what: "U50 bottom (115.15, 83.10) rot 90, R308 top (120.80, 77.30), U51 bottom (114.60, 85.00) rot 0; or one supervisor at the far top spot (98.0, 69.0).", from: "par-12 step 5"}
+    - {step: Reconnect, refs: [L5, L6, L7], what: "Reconnect the track ends that end off the new APS0650 pads and refill the zones.", from: "par-12 step 5"}
+    - {step: Check, refs: [], what: "Run DRC (courtyards and clearance) and save; Y2's footprint stays unless you decide otherwise (open decision).", from: "par-12, par-17"}
+  1-RX:
+    - {step: Rename first, refs: [R19, C308], what: "In the PCB Editor rename the footprint R19 to C308 (same pads, same place) before Update PCB.", from: "rx1-03 step 7"}
+    - {step: Update PCB, refs: [], what: "Update PCB from Schematic with 'Re-link footprints to schematic symbols based on their reference designators' ticked: receive chain 2 has fresh UUIDs (rx2.kicad_sch).", from: "rx1-03 step 7"}
+    - {step: Footprints swap, refs: [L5, L6, L7, U8, U12, U21, U26, U27, U45, SW1, SW2], what: "Check the change list: these footprints are replaced, C63, C216 and C219 are deleted, the new parts are added (list below).", from: "this report (computed)"}
+    - {step: Move, refs: [U12, R11, C300], what: "As on the 2-RX: U12 0.75 mm west, R11 about 0.04 mm west, C300 about 0.01 mm east; ground vias.", from: "rx1-03 (par-12 fit holds)"}
+    - {step: Move, refs: [U21, C98, C89], what: "As on the 2-RX: U21 leads along Y, C98 2.02 mm east, C89 0.26 mm west.", from: "rx1-03 (par-12 fit holds)"}
+    - {step: Move, refs: [SW1, SW2], what: "As on the 2-RX: SW1 to (156.000, 112.100), SW2 to (149.125, 112.082).", from: "par-17 step 4"}
+    - {step: Place, refs: [U8, C220, C992, C993, C994, C995, R990, R991, R992, D8, D9, R997], what: "The AD9237 and its new parts: capacitors and D8, D9 on the bottom side behind U8 (cap_space.py, rx1-05 step 3), R997 1.0 mm from R15 pad 1.", from: "rx1-03, rx1-05"}
+    - {step: Place, refs: [U45, U26, U27], what: "Route the new SO-8 at U45 (eight pads, 1.27 mm pitch) and the four pads of each balun.", from: "rx1-03 fit_swap.py"}
+    - {step: Place, refs: [R993, R996, U50, U51, R306, R307, C309], what: "R993 top and R996 bottom 3.8 mm from U39.5 with the two EN traces; U50 and U51 at the rx1-05 bottom spots (or one at the far top spot); the U21 divider as on the 2-RX.", from: "rx1-03 step 7, rx1-05"}
+    - {step: Reconnect, refs: [L5, L6, L7], what: "Reconnect the L5-L7 track ends and refill the zones; remove the tracks left by C63, C216 and C219.", from: "rx1-03, par-12 step 5"}
+    - {step: Check, refs: [], what: "Run DRC and save. Every placed part must stay in JLC stock (1-RX rule).", from: "rx1-03, par-17"}
+
+decisions:
+  - {what: "Keep the Y2 footprint (ECS 2520MV pads; each Epson terminal 0.075 mm over the inner pad edge) or draw the Epson land pattern", boards: both, from: "par-12 step 5", rec: "Keep it, unless you want every terminal fully on its pad; a new footprint is a layout task."}
+  - {what: "HHM1907B1 balanced pins: the datasheet gives no polarity (pin 2 took OUTN, pin 3 OUTP)", boards: 1-RX, from: "rx1-03", rec: "Your call; rx1-03 notes that a swap only inverts the IF sign."}
+  - {what: "D9B reverse current raises the PDWN low level (0.192 V at 85 C, 2.312 V at 125 C, against 0.8 V)", boards: 1-RX, from: "rx1-05", rec: "Your call: inside the 0.8 V limit at 85 C, outside it at 125 C."}
+  - {what: "No simulation covers: Y2/C308, the U21 CFF zero at 106 Hz, U12 (rf-01 not run), the TDK balun", boards: both, from: "board-changes.md", rec: "Accept for Rev A, or run rf-01 and sim-01 before the order."}
+  - {what: "A16: the U25 EN node at 0.71 to 0.78 V for under 1 ms before U51 is valid", boards: both, from: "rx1-05, rx1-03 accept note", rec: "Kept as a lay-03 bring-up probe (U25 EN, 3V3D), as you decided."}
