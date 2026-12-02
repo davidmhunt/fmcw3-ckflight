@@ -220,23 +220,34 @@ def test_aps0650_pads_match_the_datasheet():
     assert a == (ROOT / "kicad-1rx" / "fmcw3.pretty" / "APS0650.kicad_mod").read_bytes()
 
 
+def board_at(ref):
+    # (x, y, rotation) of a footprint on kicad/fmcw3.kicad_pcb, read headless
+    text = (ROOT / "kicad" / "fmcw3.kicad_pcb").read_text()
+    m = re.search(r'\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)\s*\(property "Reference" "%s"' % ref, text)
+    assert m, ref
+    return float(m.group(1)), float(m.group(2)), float(m.group(3) or 0)
+
+
 def test_mc1630_pads_match_the_drawing():
     # minicircuits-mc1630-case sheet 1: L 2.70 overall, pads Q 0.30 x P 0.80 at H 0.65,
-    # centre pad M 1.25 x N 0.65, body 2.00 x 2.00, courtyard 0.25
+    # centre pad M 1.25 x N 0.65, body 2.00 x 2.00, courtyard 0.25. The footprint is the drawing
+    # rotated 90 degrees: rows along X, pin 2 (RF-IN) at +X, pin 5 (RF-OUT) at -X, like the PAT1220.
     path = ROOT / "kicad" / "fmcw3.pretty" / "MC1630.kicad_mod"
     fp, p = pads(path)
     assert set(p) == {str(i) for i in range(1, 8)}
     for n in "123456":
-        assert p[n][2:] == (0.3, 0.8)
-    xs = {"1": -0.65, "2": 0.0, "3": 0.65, "4": 0.65, "5": 0.0, "6": -0.65}
-    for n, x in xs.items():
-        assert p[n][0] == pytest.approx(x)
-    assert {p[n][1] for n in "123"} == {0.95} and {p[n][1] for n in "456"} == {-0.95}
-    assert max(abs(p[n][1]) + p[n][3] / 2 for n in "123456") * 2 == pytest.approx(2.70)
-    assert p["7"][:2] == (0, 0) and p["7"][2:] == (1.25, 0.65)
-    # pin 1 chamfer on the centre pad; body 2.00 x 2.00; courtyard 0.25 around body and pads
+        assert p[n][2:] == (0.8, 0.3)
+    ys = {"1": 0.65, "2": 0.0, "3": -0.65, "4": -0.65, "5": 0.0, "6": 0.65}
+    for n, y in ys.items():
+        assert p[n][1] == pytest.approx(y)
+    assert {p[n][0] for n in "123"} == {0.95} and {p[n][0] for n in "456"} == {-0.95}
+    assert max(abs(p[n][0]) + p[n][2] / 2 for n in "123456") * 2 == pytest.approx(2.70)
+    assert p["7"][:2] == (0, 0) and p["7"][2:] == (0.65, 1.25)
+    # pin 1 chamfer on the centre pad, on the pin 1 corner (+X, +Y); body 2.00 x 2.00;
+    # courtyard 0.25 around body and pads
     pad7 = [x for x in sub(fp, "pad") if x[1] == "7"][0]
-    assert sub(pad7, "chamfer")[0][1] == "bottom_left"
+    assert sub(pad7, "chamfer")[0][1] == "bottom_right"
+    assert p["1"][0] > 0 and p["1"][1] > 0
     fab = [r for r in sub(fp, "fp_rect") if sub(r, "layer")[0][1] == "F.Fab"][0]
     s, e = sub(fab, "start")[0], sub(fab, "end")[0]
     assert (float(e[1]) - float(s[1]), float(e[2]) - float(s[2])) == (2.0, 2.0)
@@ -246,6 +257,19 @@ def test_mc1630_pads_match_the_drawing():
     hy = max(1.0, max(abs(v[1]) + v[3] / 2 for v in p.values())) + 0.25
     assert (float(s[1]), float(s[2]), float(e[1]), float(e[2])) == pytest.approx((-hx, -hy, hx, hy))
     assert path.read_bytes() == (ROOT / "kicad-1rx" / "fmcw3.pretty" / "MC1630.kicad_mod").read_bytes()
+
+
+def test_mc1630_rf_pads_face_r11_and_c300_at_the_board_rotation():
+    import math
+
+    _, p = pads(ROOT / "kicad" / "fmcw3.pretty" / "MC1630.kicad_mod")
+    assert p["2"][0] > 0 > p["5"][0]
+    ux, uy, rot = board_at("U12")
+    c, s_ = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    gx = {n: ux + p[n][0] * c - p[n][1] * s_ for n in ("2", "5")}
+    r11, c300 = board_at("R11")[0], board_at("C300")[0]
+    assert abs(gx["2"] - r11) < abs(gx["5"] - r11)  # RF-IN nearer R11
+    assert abs(gx["5"] - c300) < abs(gx["2"] - c300)  # RF-OUT nearer C300
 
 
 # --- U21 -----------------------------------------------------------------------------------------
