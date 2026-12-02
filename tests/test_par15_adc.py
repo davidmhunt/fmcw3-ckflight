@@ -1,0 +1,157 @@
+"""par-15 step 6: the 2-RX AD9238 report agrees with the step outputs (sim/power.json, route.json,
+adc_input.json), the proposed pin map is legal, every routed run lists the nets it was asked to route,
+and the manifest pins the AD9238 datasheet."""
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+AN = ROOT / "analysis" / "16_adc_2rx"
+SIM = AN / "sim"
+BUILD = AN / "build"
+RUNS = ["a1", "a2", "a2m", "a2f", "a2mf"]
+
+P = json.loads((SIM / "power.json").read_text())
+R = json.loads((SIM / "route.json").read_text())
+A = json.loads((SIM / "adc_input.json").read_text())
+
+
+@pytest.fixture(scope="module")
+def facts():
+    """The {{fact:KEY}} values the report uses, rebuilt by figures.py from the json."""
+    subprocess.run([sys.executable, str(AN / "figures.py")], check=True, cwd=AN, capture_output=True)
+    return json.loads((BUILD / "facts.json").read_text())
+
+
+# ---------------------------------------------------------------- report facts equal the step outputs
+def test_writeup_facts_all_defined(facts):
+    text = (AN / "writeup.md").read_text()
+    keys = set(re.findall(r"\{\{fact:(\w+)\}\}", text))
+    assert keys, "writeup.md uses no facts"
+    assert keys <= set(facts), sorted(keys - set(facts))
+    for t in re.findall(r"\{\{table:([\w.]+)\}\}", text):
+        assert (BUILD / t).is_file(), t
+
+
+def test_power_facts_equal_power_json(facts):
+    for case in ("today", "ad9238"):
+        for kind in ("typ", "max"):
+            for rail in ("U39", "U18", "U25", "12V"):
+                m = P["margins"][case][kind][rail]
+                assert float(facts[f"p_{case}_{kind}_{rail}_ma"]) == pytest.approx(m["load_mA"], abs=0.051)
+                assert float(facts[f"p_{case}_{kind}_{rail}_pct"]) == pytest.approx(m["use_pct"], abs=0.051)
+                assert float(facts[f"p_{case}_{kind}_{rail}_margin"]) == pytest.approx(m["margin_mA"], abs=0.051)
+    assert float(facts["ad_avdd_typ"]) == pytest.approx(P["ad9238"]["avdd_typ_mA"], abs=0.051)
+    assert float(facts["ad_avdd_bound"]) == pytest.approx(P["ad9238"]["avdd_bound_mA"], abs=0.051)
+    t = P["thermal"]
+    assert float(facts["u39_tj85_ad"]) == pytest.approx(t["ad9238"]["U39"]["max"]["tj_C"]["85"], abs=0.051)
+    assert float(facts["u8_tj85_ad"]) == pytest.approx(t["ad9238"]["U8"]["max"]["tj_C"]["85"], abs=0.051)
+    assert facts["recommendation_power"] == P["recommendation"]
+
+
+def test_power_uses_the_routed_load():
+    """power.py reads the routed load per output from route.json (step 3 -> step 2)."""
+    assert P["cload_pf"] == pytest.approx(R["cload_pf_per_output"], abs=0.5) or "route" in P["cload_source"]
+
+
+def test_route_facts_equal_route_json(facts):
+    for k in RUNS:
+        r = R["runs"][k]
+        assert facts[f"r_{k}_routed"] == str(r["nets_routed"])
+        assert facts[f"r_{k}_wanted"] == str(r["nets_wanted"])
+        assert float(facts[f"r_{k}_longest"]) == pytest.approx(r["longest"]["mm"], abs=0.051)
+        assert facts[f"r_{k}_longest_net"] == r["longest"]["output"]
+        assert facts[f"r_{k}_vias"] == str(r["new_copper"]["signal_vias"])
+        assert facts[f"r_{k}_drc_new_errors"] == str(r["drc"]["new_errors"])
+        assert float(facts[f"r_{k}_skew"]) == pytest.approx(r["clock"]["skew_ps"], abs=0.051)
+    assert facts["port_a_balls"].split() == R["port_a_balls"]
+
+
+def test_input_facts_equal_input_json(facts):
+    C = A["cases"]["ad9238"]
+    D = A["dynamic_range"]
+    assert float(facts["in_cm"]) == pytest.approx(C["pin_cm_v"]["a"], abs=0.0006)
+    assert float(facts["dr_loss_nyq"]) == pytest.approx(D["loss_db"]["nyq"], abs=0.006)
+    assert float(facts["dr_loss_band"]) == pytest.approx(D["loss_db"]["band"], abs=0.006)
+    assert float(facts["in_nonlin_ad"]) == pytest.approx(A["verdict"]["settle_nonlin_lsb"]["ad9238"], abs=0.0006)
+
+
+def test_deck_carries_the_run_counts(facts):
+    deck = (AN / "deck.yaml").read_text()
+    for k in ("a1", "a2", "a2mf"):
+        assert f"routed {facts[f'r_{k}_routed']} of {facts[f'r_{k}_wanted']}" in deck or \
+               f"{facts[f'r_{k}_routed']} of {facts[f'r_{k}_wanted']}" in deck
+
+
+# ---------------------------------------------------------------- pin map
+def _pkg_balls():
+    out = {}
+    for line in (ROOT / "datasheets/files/amd/xc7a100tftg256pkg.txt").read_text().splitlines()[3:]:
+        f = line.split()
+        if len(f) >= 4:
+            out[f[0]] = (f[1], f[3])  # ball -> (pin name, bank)
+    return out
+
+
+def test_pinmap_uses_free_io_of_3v3d_banks_no_ball_twice():
+    pkg = _pkg_balls()
+    vcco = R["free_io"]["vcco"]
+    ok_banks = {b for b, nets in vcco.items() if nets == ["/3V3D"]}
+    free = set(R["free_io"]["bank35"]) | set(R["free_io"]["bank34"])
+    today = {d["ball"] for d in R["runs"]["a1"]["plan"]["fpga"].values()}
+    for k in RUNS:
+        fp = {s: d for s, d in R["runs"][k]["plan"]["fpga"].items() if s != "freed"}
+        by_ball = {}
+        for sig, d in fp.items():
+            by_ball.setdefault(d["ball"], set()).add(d["net"])
+            name, bank = pkg[d["ball"]]
+            assert name.startswith("IO_"), (k, sig, d["ball"], name)
+            assert bank in ok_banks, (k, sig, d["ball"], bank)
+            if d["ball"] not in today:  # a ball the board does not use today must be free I/O
+                assert d["ball"] in free, (k, sig, d["ball"])
+        # no ball carries two different nets (shared OEB/PDWN in A2m is one net on one ball)
+        assert all(len(n) == 1 for n in by_ball.values()), (k, by_ball)
+        # and no net sits on two balls
+        by_net = {}
+        for d in fp.values():
+            by_net.setdefault(d["net"], set()).add(d["ball"])
+        assert all(len(b) == 1 for b in by_net.values()), (k, by_net)
+        # a freed ball is no longer used
+        for b in R["runs"][k]["plan"]["fpga"].get("freed", []):
+            assert b not in by_ball, (k, b)
+    # port A balls (A2) are all new and distinct
+    assert len(set(R["port_a_balls"])) == len(R["port_a_balls"]) == 12
+    assert set(R["port_a_balls"]) <= free
+    assert not set(R["port_a_balls"]) & today
+
+
+# ---------------------------------------------------------------- every run lists what it was asked to route
+@pytest.mark.parametrize("run", RUNS)
+def test_run_lists_requested_nets(run):
+    r = R["runs"][run]
+    wanted = r["wanted"]
+    assert wanted and len(wanted) == len(set(wanted)) == r["nets_wanted"]
+    assert set(r["unrouted"]) <= set(wanted)
+    assert r["nets_routed"] == r["nets_wanted"] - len(r["unrouted"])
+    fp = {s: d for s, d in r["plan"]["fpga"].items() if s != "freed"}
+    for sig, d in fp.items():
+        assert d["net"] in wanted, (run, sig)
+        if sig.startswith(("D", "OTR")):
+            assert f"/AD9238/{sig}_R" in wanted, (run, sig)
+    for n in ("/ADC_CLK", "/ADC1+", "/ADC1-", "/ADC2+", "/ADC2-"):
+        assert n in wanted, (run, n)
+    for n in r["unrouted"]:
+        assert n == "GND" or n in r["unrouted_why"], (run, n)
+
+
+# ---------------------------------------------------------------- manifest
+def test_manifest_pins_ad9238_datasheet():
+    entries = {e["id"]: e for e in yaml.safe_load((ROOT / "datasheets/manifest.yaml").read_text())["entries"]}
+    e = entries["adi-ad9238-datasheet"]
+    assert re.fullmatch(r"[0-9a-f]{64}", e["sha256"])
+    assert e["file"] == "datasheets/files/adi/ad9238.pdf"
