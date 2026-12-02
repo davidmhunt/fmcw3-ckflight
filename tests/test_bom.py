@@ -1,4 +1,4 @@
-"""parts/bom.py: grouping, classification, decisions merge (no kicad-cli needed except one)."""
+"""parts/bom.py: grouping, classification (no kicad-cli needed except one)."""
 import csv
 import shutil
 import sys
@@ -22,8 +22,11 @@ RAW = '''"Reference","Value","Footprint","DNP","EXCLUDE_FROM_BOM","MPN","Manufac
 '''
 
 
-def groups(dec=None):
-    return bom.group_rows(bom.merge_decisions(bom.parse_export(RAW), dec or {}))
+def groups(extra=None):
+    rows = bom.parse_export(RAW)
+    for row in rows:
+        row.update((extra or {}).get(row["ref"], {}))
+    return bom.group_rows(rows)
 
 
 def by_ref(gs, ref):
@@ -48,13 +51,9 @@ def test_classes():
     assert by_ref(gs, "U2")["class"] == "mpn"
 
 
-def test_decisions_fill_but_do_not_override():
-    dec = {"U1": {"MPN": "ADF4159CCPZ"}, "U2": {"MPN": "OTHER"}, "C1": {"DNP": "yes"}}
-    gs = groups(dec)
-    assert by_ref(gs, "U1")["class"] == "mpn"
-    assert by_ref(gs, "U2")["MPN"] == "LM1"
-    assert by_ref(gs, "C1")["class"] == "dnp"
-    assert by_ref(gs, "C2")["class"] == "generic"
+def test_bom_has_no_decisions_merge_path():
+    assert not hasattr(bom, "merge_decisions") and not hasattr(bom, "load_decisions")
+    assert not hasattr(bom, "DECISIONS")
 
 
 def test_spec_fields_reach_groups_and_parametric_query():
@@ -66,10 +65,6 @@ def test_spec_fields_reach_groups_and_parametric_query():
     q, spec = dk.parametric_query(g)
     assert spec["dielectric"] == "X7R" and "16V" in q and "10%" in q
     assert by_ref(groups(), "C1")["Tolerance"] == ""
-
-
-def test_load_decisions_missing_file(tmp_path):
-    assert bom.load_decisions(tmp_path / "none.csv") == {}
 
 
 def test_write_csv(tmp_path):
@@ -206,7 +201,12 @@ def test_cached_digikey_offline_miss_and_hit(tmp_path):
 @pytest.mark.skipif(not shutil.which("kicad-cli"), reason="kicad-cli not available")
 def test_matches_production_bom():
     """Group and ref counts equal the as-ordered production/bom.csv (84 groups, 370 refs)."""
-    gs = bom.build(decisions=Path("/nonexistent"))
+    # The schematic now carries part-number fields (par-04), which split groups; production/bom.csv
+    # groups by value and footprint alone, so blank the part fields before grouping.
+    rows = bom.export_rows()
+    for row in rows:
+        row.update({f: "" for f in bom.PART_FIELDS + bom.SPEC_FIELDS})
+    gs = bom.group_rows(rows)
     prod = list(csv.DictReader((ROOT / "production" / "bom.csv").open(encoding="utf-8-sig")))
     assert len(prod) == 84
     assert sum(g["qty"] for g in gs) == sum(int(p["Quantity"]) for p in prod) == 370

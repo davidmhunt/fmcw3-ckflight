@@ -2,7 +2,7 @@
 """Grouped BOM from the schematic, headless (kicad-cli), with a class per group.
 
 usage: parts/bom.py [--targets NAME] [--boards N] [--spares N] [--offline] [--check]
-                    [--out parts/out/bom.csv] [--decisions parts/decisions.csv]
+                    [--out parts/out/bom.csv]
                     [--schematic kicad/fmcw3.kicad_sch] [--pcb kicad/fmcw3.kicad_pcb]
                     [--project kicad]
 
@@ -19,20 +19,18 @@ the target set (tools/targets.py); --boards overrides. --offline uses the caches
 Exports every symbol with `kicad-cli sch export bom`, then groups by value, footprint and the
 part-number fields (MPN, Manufacturer, LCSC, DigiKey PN). Each group gets a class:
 
-  mpn      every ref carries an MPN (or an LCSC number) in the schematic or in decisions.csv
+  mpn      every ref carries an MPN (or an LCSC number) in the schematic
            (Tolerance, Voltage, Dielectric are read the same way and feed the DigiKey search)
   generic  no MPN, a passive (C, R, L, FB) whose value and package define it (still a placed
            part without an MPN: --check counts it)
   dnp      not fitted (value "DNP", or the DNP / exclude-from-BOM attribute)
   nopart   no MPN and not a generic passive (ICs, connectors, crystals): needs a part
 
-`parts/decisions.csv` (written by par-03) holds per-ref part-number fields until they are in
-the schematic: columns `ref` plus any of MPN, Manufacturer, LCSC, DigiKey PN, DNP. A schematic
-field wins over a decision. A missing decisions file is fine.
+The schematic is the only source of part numbers (par-04). `parts/decisions.csv` stays as the
+record of why a part was chosen; this tool no longer reads it.
 
-API: export_rows(sch) -> [dict]; load_decisions(path) -> {ref: {field: value}};
-     merge_decisions(rows, decisions) -> rows; group_rows(rows) -> [group dict];
-     classify(group) -> str; build(sch, decisions) -> [group dict]; write_csv(groups, path).
+API: export_rows(sch) -> [dict]; group_rows(rows) -> [group dict];
+     classify(group) -> str; build(sch) -> [group dict]; write_csv(groups, path).
 Nothing under kicad/ is written.
 """
 from __future__ import annotations
@@ -47,11 +45,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCH = ROOT / "kicad" / "fmcw3.kicad_sch"
-DECISIONS = ROOT / "parts" / "decisions.csv"
 OUT = ROOT / "parts" / "out" / "bom.csv"
 
 PART_FIELDS = ["MPN", "Manufacturer", "LCSC", "DigiKey PN"]
-# spec fields a generic passive can carry (schematic field or decisions.csv); the DigiKey
+# spec fields a generic passive can carry (schematic field); the DigiKey
 # parametric search uses them. Empty means unspecified.
 SPEC_FIELDS = ["Tolerance", "Voltage", "Dielectric"]
 GROUP_KEYS = ["Value", "Footprint"] + PART_FIELDS + SPEC_FIELDS
@@ -121,33 +118,6 @@ def parse_export(text: str) -> list[dict]:
     return rows
 
 
-def load_decisions(path: Path = DECISIONS) -> dict[str, dict]:
-    if not path.is_file():
-        return {}
-    out = {}
-    with path.open(newline="") as fh:
-        for rec in csv.DictReader(fh):
-            ref = (rec.get("ref") or "").strip()
-            if ref:
-                out[ref] = {k: (v or "").strip() for k, v in rec.items() if k != "ref"}
-    return out
-
-
-def merge_decisions(rows: list[dict], decisions: dict[str, dict]) -> list[dict]:
-    """Fill empty part fields from decisions.csv; a schematic value is never overwritten."""
-    merged = []
-    for row in rows:
-        row = dict(row)
-        dec = decisions.get(row["ref"], {})
-        for f in PART_FIELDS + SPEC_FIELDS:
-            if not row.get(f) and dec.get(f):
-                row[f] = dec[f]
-        if dec.get("DNP", "").lower() in ("1", "yes", "true", "dnp"):
-            row["DNP"] = True
-        merged.append(row)
-    return merged
-
-
 def group_rows(rows: list[dict]) -> list[dict]:
     """Group by value, footprint and part-number fields; refs naturally sorted."""
     groups: dict[tuple, dict] = {}
@@ -176,8 +146,8 @@ def classify(g: dict) -> str:
     return "nopart"
 
 
-def build(sch: Path = SCH, decisions: Path = DECISIONS) -> list[dict]:
-    return group_rows(merge_decisions(export_rows(sch), load_decisions(decisions)))
+def build(sch: Path = SCH) -> list[dict]:
+    return group_rows(export_rows(sch))
 
 
 def write_csv(groups: list[dict], path: Path) -> None:
@@ -254,7 +224,7 @@ def verdict(g: dict, jlc: dict, dk: dict, need: int) -> tuple[str, str]:
     if is_mechanical(g):
         return "no part", "not a purchasable part"
     if g["class"] == "nopart":
-        return "unresolved", "no MPN in the schematic or decisions.csv"
+        return "unresolved", "no MPN in the schematic"
     jlc_ok = (jlc.get("jlc_status") == "Available" and jlc.get("jlc_match") in ("exact", "package"))
     if jlc_ok:
         return "JLC assemble", f"{jlc['jlc_library']} {jlc['jlc_lcsc']} ({jlc['jlc_match']})"
@@ -432,7 +402,6 @@ def main(argv=None) -> int:
     add_project_arg(ap)
     ap.add_argument("--schematic", type=Path, default=None, help="default: the project's")
     ap.add_argument("--pcb", type=Path, default=None, help="default: the project's")
-    ap.add_argument("--decisions", type=Path, default=DECISIONS)
     ap.add_argument("--out", type=Path, default=None,
                     help="bom.csv; the other files go beside it (default: the project's "
                          "parts/out/ or parts/out/<tag>/)")
@@ -449,7 +418,7 @@ def main(argv=None) -> int:
     a.pcb = a.pcb or proj.pcb
     a.out = a.out or proj.parts_out / "bom.csv"
     boards = board_count(a.targets, a.boards)
-    groups = build(a.schematic, a.decisions)
+    groups = build(a.schematic)
     write_csv(groups, a.out)
     print(summary(groups))
     print(f"wrote {a.out}")

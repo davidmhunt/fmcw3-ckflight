@@ -106,7 +106,7 @@ def placed_refs(project: str) -> dict[str, bool]:
     import bom
     import project as pj
     proj = pj.resolve_or_exit(project)
-    rows = bom.merge_decisions(bom.export_rows(proj.sch), bom.load_decisions(bom.DECISIONS))
+    rows = bom.export_rows(proj.sch)
     return {r["ref"]: bool(r["DNP"]) for r in rows}
 
 

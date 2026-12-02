@@ -240,7 +240,8 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   writes `parts/out/bom.csv`, `parts/out/availability.csv` (one verdict per line: JLC assemble,
   consign from DigiKey, hand-solder, unresolved) and a JLCPCB BOM and CPL under
   `parts/out/jlc/`. Boards default to `board_quantity` of the target set. `--offline` uses the
-  caches only; `--check` exits 1 on a placed part without an MPN.
+  caches only; `--check` exits 1 on a placed part without an MPN. Part numbers come from the
+  schematic fields only; `parts/decisions.csv` is no longer merged in (it records why).
 - `./run parts/check_digikey.py [--boards N] [--spares N] [--limit K]`: the DigiKey lookup alone.
   Needs `DIGIKEY_CLIENT_ID` and `DIGIKEY_CLIENT_SECRET` in `.env` (never commit it).
 - `./run parts/check_jlc.py [--boards N] [--spares N] [--limit K] [--refresh | --offline]`: the

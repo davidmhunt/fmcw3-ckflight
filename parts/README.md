@@ -8,10 +8,10 @@ boards. A read, not a fix: nothing is ordered and no substitute is chosen (par-0
 `./run parts/bom.py --boards 5` does the whole job:
 
 1. Exports every symbol headless with `kicad-cli sch export bom` (nothing under `kicad/` is
-   written) and merges `parts/decisions.csv` (columns `ref` plus any of `MPN`, `Manufacturer`,
-   `LCSC`, `DigiKey PN`, `DNP`, and the spec fields `Tolerance`, `Voltage`, `Dielectric`) into
-   empty fields. A schematic field always wins. The spec fields split groups and narrow the
-   DigiKey parametric search for generic passives; unset, only value and package are searched.
+   written). The schematic is the only source of part numbers (par-04): `parts/decisions.csv` is
+   no longer read, it stays as the record of why. The spec fields `Tolerance`, `Voltage` and
+   `Dielectric`, when a symbol carries them, split groups and narrow the DigiKey parametric
+   search for generic passives; unset, only value and package are searched.
 2. Groups by value, footprint and the part-number fields, and gives each group a class:
    `mpn` (an MPN, LCSC or DigiKey number is known), `generic` (a C, R, L or FB defined by value
    and package), `dnp` (not fitted), `nopart` (no part number and not a generic passive).
@@ -30,7 +30,7 @@ mounting holes, the printed coupler and not-fitted lines do not count).
 `kicad`, the 2-RX design). `--project kicad-1rx` reads the 1-RX project (`fmcw3_1rx.kicad_sch`)
 and writes everything that goes to `out/` under `out/1rx/` (`out/1rx/bom.csv`,
 `out/1rx/availability.csv`, `out/1rx/jlc/`, `out/1rx/watch.csv`). Outputs for `kicad` stay where
-they are. The caches (`cache/`) and `decisions.csv` are shared. An unknown directory fails with
+they are. The caches (`cache/`) are shared. An unknown directory fails with
 `unknown project directory` and lists the projects that exist.
 
 ## Stock watch before ordering
@@ -53,7 +53,7 @@ lifecycle per row, and writes `parts/out/watch.csv` (adds `need = qty_per_board 
 What `JLC can place now` means for the par-09 route of that part:
 - `self` row: the exact MPN the board is designed around has JLC stock of at least `need`. The
   line can move from consignment (or hand sourcing) to JLC placement with no redesign: update
-  `parts/decisions.csv`/the route, then rerun `parts/bom.py`.
+  the schematic fields (`parts/apply_fields.py`)/the route, then rerun `parts/bom.py`.
 - `substitute` row: only that the substitute is in stock. It is not a recommendation. Read
   `drop_in` (`yes` same pinout and fitting rating, `pins-only` same pins but a grade or tolerance
   differs, `no` footprint or rating differs, `unverified` datasheet not read) and `note`; choosing
@@ -163,4 +163,5 @@ the database (about 190 MB) into `parts/cache/jlcpcb/`, `--refresh` on `check_jl
 it again.
 
 To give a line a part number, add the `MPN`, `Manufacturer`, `LCSC` or `DigiKey PN` field to
-the symbol (par-04), or a row in `parts/decisions.csv` until then.
+the symbol (`parts/apply_fields.py`, par-04). A row in `parts/decisions.csv` only records why;
+`bom.py` does not read it.

@@ -48,7 +48,7 @@ def one_k_fields(rows):
 
 def line_rows():
     """Row-level BOM of the 1-RX board with the changes applied. Returns (rows, removed refs)."""
-    rows = bom.merge_decisions(bom.export_rows(SCH), bom.load_decisions())
+    rows = bom.export_rows(SCH)
     rx2 = json.loads(RX2.read_text())
     gone = (set(rx2["only_rx2"]) - KEEP_FITTED) | CH_B_WITH_U8 | {"U8"}
     kept = [dict(r) for r in rows if r["ref"] not in gone]
