@@ -266,6 +266,16 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   names has a row, every item has a summary, a schematic (or the reason for none) and an options or
   analysis slide, every follow-up has its fields, and every source is a manifest id with a page
   (data files have none) or a file in the repo. `--decisions PATH` checks another register.
+- `./run --native parts/apply_fields.py [--project DIR ...] [--apply]`: writes the part-number
+  fields `MPN`, `Manufacturer`, `DigiKey PN`, `LCSC` (and `Assembly` = `hand-solder` for the parts
+  you solder) into the schematic symbols, from the rows of `parts/final_parts.csv` that par-04
+  applies, per board (`kicad/` 2-RX, `kicad-1rx/` 1-RX; both by default). Field edits only: a new
+  hidden property node is inserted after the symbol's last property and every other byte stays.
+  The default is a dry run that prints the diff per ref and writes nothing. `--apply` edits the
+  `.kicad_sch` files directly and only when `tools/kicad_ipc.py status` prints `closed` for that
+  project (close KiCad first); otherwise it refuses with exit 3. KiCad 10 has no schematic API,
+  so there is no IPC path until KiCad 11. Run it with `--native` so the status check reaches the
+  host's KiCad.
 - `./run parts/availability_report.py [--refresh] [--offline] [--boards N] [--spares N] [--check]`:
   the repeatable availability check for both boards. It reads the fitted rows of
   `parts/final_parts.csv` and `parts/inventory.csv`, works out the need per line (refs per board x
