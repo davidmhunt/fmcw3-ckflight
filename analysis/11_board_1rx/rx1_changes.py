@@ -58,8 +58,9 @@ R_F1C = "U50 (1V0 supervisor, F1c), both"
 R_F1D = "U51 (1V8 supervisor, F1d), both"
 R_F3A = "R15, R997 (CLK divider, F3a), 1-RX"
 R_F4E = "D8, D9 (BAT54C clamps to 3V0, F4e), 1-RX"
+R_Y2 = "Y2 and R19 (40 MHz clock output), 1-RX"
 BOARD_ROWS = [R_U8, R_STRAP, R_REF, R_DNP, R_VCM, R_FPGA, R_BALUN, R_OPAMP, R_LDO, R_SMA, R_IND,
-              R_ATT, R_LED, R_CON, R_USB, R_F1C, R_F1D, R_F3A, R_F4E]
+              R_ATT, R_LED, R_CON, R_USB, R_F1C, R_F1D, R_F3A, R_F4E, R_Y2]
 
 AD = "adi-ad9237-datasheet"
 SIM = "adc_input_sim.py (sim/adc_input.json)"
@@ -106,6 +107,57 @@ LINES = {
                frm="Connector_02x08 (no MPN)", note="2.54 mm part on 2.5 mm pads"),
     "U29": dict(choice="rx1-mixer", rec="A", row="", refs=["U29"], title="Mixer U29",
                 frm="ADL5802ACPZ-R7", note="no change; JLC stock equals the need"),
+}
+
+
+# Lines the user decided differently from the rx1-02 recommendation (rx1-03 step 4, applied as par-12
+# applies them to kicad/): the row replaces the generated one, in place, so the ids stay.
+_IND = dict(
+    kind="swap", status="decided", cls="footprint change",
+    to="Coilank APS0650M330A C47327223 (JLC stock), value 33u (APS0650M330A), footprint fmcw3:APS0650 "
+       "(7.7 x 6.6 mm, par-12 step 4); fields MPN, Manufacturer, LCSC. The user chose it for both boards on "
+       "2026-11-23, subject to par-11, in place of option A (APS1040M330A C47327250, 11.5 x 10 mm)",
+    evidence="coilank-aps1040m330a-datasheet p.1 (APS series land pattern, APS0650 row); "
+             "ti-lmr51420-datasheet p.18",
+    check="par-11 analysis/12_rail_loads (aps0650_ok = 1, passes on every rail of both boards); "
+          "tests/test_par03_changes.py (APS0650 pads match p.1); tests/test_rx1_other_sheets.py")
+OVERRIDE = {
+    "L5": _IND,
+    "U12": dict(
+        kind="swap", status="decided", cls="footprint change",
+        to="YAT-3A+ (Mini-Circuits) C5205332, footprint fmcw3:MC1630 (pads from the case drawing, rotated so RF-IN "
+           "faces R11 and RF-OUT faces C300); pin 2 RF-IN on the R11 net, pin 5 RF-OUT on the C300 net, pins 1, 3, 4, 6 "
+           "and the centre pad 7 on GND; fields MPN YAT-3A+, Manufacturer Mini-Circuits, LCSC C5205332. As par-12 "
+           "applies it to kicad/; replaces rx1-atten option A (PAT1220-C-3DB-T5, out of stock 2026-11-24). U3 keeps "
+           "the PAT1220-C-6DB-T5",
+        evidence="minicircuits-yat-3a-datasheet p.2 (pinout); minicircuits-yat-3a-datasheet p.3 (ground vias); "
+                 "minicircuits-mc1630-case p.1 (case style drawing)",
+        check="rf-01 level plan (about -4 dBm at U12; 2.92 dB typ at 5.8 GHz), not run; tests/test_par03_changes.py "
+              "(RF pins on the two old signal nets, every other pad on GND, pads match the drawing); "
+              "tests/test_rx1_other_sheets.py"),
+    "U21": dict(
+        kind="swap", status="decided", cls="design change",
+        to="TPS7A4901DGNR (TI) C16430, adjustable, footprint HVSSOP-8-1EP_3x3mm_P0.65mm_EP1.57x1.89mm_ThermalVias: "
+           "pin 1 OUT on /10V, 2 FB on the divider R306 / R307 and CFF C309, 3 NC to GND, 4 GND, 5 EN and 8 IN on "
+           "/power/12V, 6 NR/SS on C95, 7 DNC on no net, 9 PowerPAD on GND; fields MPN, Manufacturer, LCSC. As par-12 "
+           "applies it to kicad/ (par03-006); replaces rx1-ldo option B (TPS7A2401DBVR) and the MIC5205 option",
+        evidence="ti-tps7a49-datasheet p.4 (pinout); ti-tps7a49-datasheet p.34; ti-tps7a49-datasheet p.37 "
+                 "(HVSSOP land pattern); ti-tps7a49-datasheet p.19 (capacitors on the regulator side, no vias)",
+        check="datasheet noise 21.15 uVrms at 5 V with CNR = CFF = 10 nF, so no new noise simulation (sim-01 10 V "
+              "branch planned); tests/test_par03_changes.py; tests/test_rx1_other_sheets.py; fit check par-12 step 5"),
+    "CON2": dict(
+        kind="fields", status="decided", cls="drop-in",
+        to="PJ-102AH (CUI Devices) C3096093, fields only, footprint unchanged: the DC-005-A200 was dropped, its two "
+           "datasheet copies disagree on the rating (final_parts.csv, the user 2026-11-24)",
+        evidence="cui-pj-102ah-datasheet p.2",
+        check="par-11 (rail loads: about 0.65 A typical, 1.1 A worst case at 12 V); JLC placement of through-hole parts "
+              "to be confirmed in the order tool"),
+    "J2": dict(
+        kind="fields", status="decided", cls="drop-in",
+        to="2.54-2*8PPin (Boomele) C68234, fields only, footprint unchanged: the footprint's pads are at 2.54 mm in "
+           "both directions (par-04), so the rx1-02 0.28 mm mismatch note was wrong",
+        evidence="boomele-2-54-2x8-header-datasheet p.1",
+        check="par-04 (final_parts.csv); JLC placement of through-hole parts to be confirmed in the order tool"),
 }
 
 
@@ -245,6 +297,11 @@ def changes() -> list[dict]:
         rec = opts.get(meta["rec"])
         if key == "U29":
             continue
+        if key in OVERRIDE:
+            for ref in meta["refs"]:
+                add(refs=ref, group=meta["title"], **{"from": meta["frm"]}, board_row=meta["row"],
+                    **OVERRIDE[key])
+            continue
         for ref in meta["refs"]:
             if rec is None:
                 add(kind="swap", refs=ref, group=meta["title"], **{"from": meta["frm"]},
@@ -265,18 +322,20 @@ def changes() -> list[dict]:
             choice="rx1-opamp", option="B", applies_when="rx1-opamp == B", cls="netlist only",
             evidence="adi-lt6232-datasheet p.2 (pinout)", check="stock_lines.py option B; SIM covers amps A and B",
             board_row=R_OPAMP)
-    # LDO divider resistors (design change B)
-    tps = st["ldo_check"]["tps7a2401"]["best"][0]
-    add(kind="new", refs="R994", group="LDO U21 (10 V)", **{"from": ""},
-        to=f"FB divider top, {tps['r_top'] / 1e6:g} M {tps['top_lcsc']} (10 V from VFB 1.24 V)",
-        status="option", choice="rx1-ldo", option="B", cls="design change",
-        evidence="ti-tps7a24-datasheet p.14 (Eq. 2, Eq. 3); ti-tps7a24-datasheet p.6 (VFB 1.24 V)",
-        check="ldo_check in sim/stock_lines.json: 10.04 V nominal, 9.71 to 10.39 V worst case; "
-              "noise is not simulated (sim-01 / sim-spurs)", board_row=R_LDO)
-    add(kind="new", refs="R995", group="LDO U21 (10 V)", **{"from": ""},
-        to=f"FB divider bottom, {tps['r_bottom'] / 1e3:g} k {tps['bottom_lcsc']}",
-        status="option", choice="rx1-ldo", option="B", cls="design change",
-        evidence="ti-tps7a24-datasheet p.14 (Eq. 2); ti-tps7a24-datasheet p.6", check="as R994",
+    # LDO divider resistors of the TPS7A4901 the user chose (par03-007, par03-008; replace the R994 / R995
+    # rows of the rx1-ldo option B, so the ids stay)
+    add(kind="new", refs="R306", group="LDO U21 (10 V)", **{"from": ""},
+        to="15k 0402 (0402WGF1502TCE, C25756, Basic), /10V (OUT, pin 1) to FB (pin 2): the divider top R1; with R307 "
+           "2k VOUT = 1.185 V x (1 + 15k / 2k) = 10.07 V (+0.7 %), divider current 0.59 mA",
+        status="decided", cls="design change",
+        evidence="ti-tps7a49-datasheet p.5 (R2 at most 237 k); ti-tps7a49-datasheet p.6 (VFB 1.185 V); "
+                 "ti-tps7a49-datasheet p.14 (divider current at least 5 uA; output voltage equation)",
+        check="arithmetic in tests/test_par03_changes.py (R306 and R307 give 10 V within 1 % at VFB 1.185 V); "
+              "tests/test_rx1_other_sheets.py", board_row=R_LDO)
+    add(kind="new", refs="R307", group="LDO U21 (10 V)", **{"from": ""},
+        to="2k 0402 (0402WGF2001TCE, C4109, Basic), FB (pin 2) to GND: the divider bottom R2",
+        status="decided", cls="design change",
+        evidence="ti-tps7a49-datasheet p.5; ti-tps7a49-datasheet p.6; ti-tps7a49-datasheet p.14", check="as R306",
         board_row=R_LDO)
     # PDWN series resistor (rx1-pdwn B, the user 2026-11-25), last so the earlier ids keep their numbers
     add(kind="new", refs="R992", group="adc", **{"from": "/fpga/ADC_SHDN1 straight from U30.B1 to the PDWN pin"},
@@ -423,6 +482,41 @@ def changes() -> list[dict]:
               "near spot, so both cannot take it); the "
               "user chose it 2026-12-01 after the step 4 A6 result; placement and routing are the user's",
         board_row=R_F1D)
+    # U21 CFF and its NR/SS capacitor, Y2 and R19: as par-12 applies them to kicad/ (rows par03-004, -005, -009,
+    # -010 of parts/par03_changes.csv), last so the earlier ids keep their numbers (rx1-03 step 4)
+    add(kind="new", refs="C309", group="LDO U21 (10 V)", **{"from": ""},
+        to="10n 0402 X7R (CL05B103KB5NNNC, C15195, Basic), CFF from /10V (OUT, pin 1) to FB (pin 2); next free C "
+           "after C308 (R19's capacitor)",
+        status="decided", cls="design change",
+        evidence="ti-tps7a49-datasheet p.14 (CFF); ti-tps7a49-datasheet p.15",
+        check="datasheet noise with CNR = CFF = 10 nF (see U21); tests/test_par03_changes.py (C309 between the OUT "
+              "and FB nets); tests/test_rx1_other_sheets.py", board_row=R_LDO)
+    add(kind="net", refs="C95", group="LDO U21 (10 V)", **{"from": "10n on U21 BYPASS (pin 4) to GND"},
+        to="10n kept, now CNR/SS: pad 1 on U21 pin 6 (NR/SS, net Net-(U21-NR/SS)), pad 2 on GND; same part and "
+           "footprint, only the net name changes",
+        status="decided", cls="netlist only",
+        evidence="ti-tps7a49-datasheet p.4 (pin 6 NR/SS); ti-tps7a49-datasheet p.14 (CNR/SS)",
+        check="tests/test_par03_changes.py (U21 pin 6 and C95 pad 1 on one net); tests/test_rx1_other_sheets.py",
+        board_row=R_LDO)
+    add(kind="value", refs="Y2", group="clock", **{"from": "ECS ECS-TXO-32CSMV-400 (3.2 x 2.5 mm part on the 2.5 x 2.0 mm "
+                                                           "footprint; the rx1-02 stock list marked it ok)"},
+        to="Epson X1G0054210307 (TG2520SMN 40MHz) C3007519: 40 MHz clipped sine, 2.5 x 2.0 mm, in the existing "
+           "footprint (pads 1 to 4 and nets unchanged); fields MPN, Manufacturer Seiko Epson, LCSC. As par-12 applies "
+           "it to kicad/ (par03-004)",
+        status="decided", cls="value only",
+        evidence="epson-tg2520smn-datasheet p.1; ecs-txo-32csmv-datasheet p.1",
+        check="no simulation (clock path: sim-spurs / sim-01 planned); tests/test_par03_changes.py; "
+              "tests/test_rx1_other_sheets.py; the land pattern of the Epson part against the footprint is the "
+              "user's (par-12 step 5: 0.075 mm over the inner pad edge)", board_row=R_Y2)
+    add(kind="swap", refs="R19;C308", group="clock", **{"from": "R19 0 ohm between Net-(Y2-OUT) and Net-(U6-FIN)"},
+        to="10 nF 0402 X7R DC-cut capacitor CL05B103KB5NNNC (C15195, DigiKey 1276-1028-1-ND, Samsung Electro-Mechanics) "
+           "with the reference C308 (next free C), the symbol keeps R19's UUID so Update PCB keeps the footprint; pad 1 "
+           "on Net-(Y2-OUT), pad 2 on Net-(U6-FIN) as before. As on the 2-RX (par03-005; the user, 2026-12-01)",
+        status="decided", cls="design change",
+        evidence="epson-tg2520smn-datasheet p.1 (external DC-cut capacitor, 0.01 uF min)",
+        check="no simulation: 10 nF is about 0.4 ohm at 40 MHz and its high-pass corner with the 10 kohm load is about "
+              "1.6 kHz; tests/test_par03_changes.py (a capacitor on the same two nets); tests/test_rx1_other_sheets.py",
+        board_row=R_Y2)
     for i, r in enumerate(rows, 1):
         r["id"] = f"rx1-{i:03d}"
     return rows

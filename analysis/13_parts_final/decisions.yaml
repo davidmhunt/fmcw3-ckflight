@@ -293,7 +293,7 @@ items:
     boards: Both
     board_change: Circuit change
     route: JLC stock
-    refs: {2rx: [Y2, R19, C308], 1rx: [Y2, R19]}
+    refs: {2rx: [Y2, R19, C308], 1rx: [Y2, R19, C308]}
     status: decided
     decided: ["2026-11-23 par-03 (choice y2 B)"]
     summary:
@@ -453,7 +453,7 @@ items:
     boards: Both
     board_change: Circuit change
     route: JLC stock
-    refs: {2rx: [U21, R306, R307, C309], 1rx: [U21]}
+    refs: {2rx: [U21, R306, R307, C309], 1rx: [U21, R306, R307, C309]}
     status: decided
     decided: ["2026-11-24 par-03 (choice ldo)"]
     summary:

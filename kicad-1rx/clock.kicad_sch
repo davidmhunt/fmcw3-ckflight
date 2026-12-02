@@ -1036,6 +1036,134 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:C"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C"
+				(at 0.635 -2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "C? C_????_* C_???? SMD*_c Capacitor*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "C_0_1"
+				(polyline
+					(pts
+						(xy -2.032 0.762) (xy 2.032 0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.032 -0.762) (xy 2.032 -0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "C_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name "~"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name "~"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.016 1.016)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(text "DC removing cap might be needed.\nPlace 10nF cap or 0 ohm resistor.\nTXO is clipped sine this time."
 		(exclude_from_sim no)
@@ -1303,7 +1431,7 @@
 	)
 	(wire
 		(pts
-			(xy 130.81 114.3) (xy 138.43 114.3)
+			(xy 130.81 114.3) (xy 137.16 114.3)
 		)
 		(stroke
 			(width 0)
@@ -1343,7 +1471,7 @@
 	)
 	(wire
 		(pts
-			(xy 143.51 114.3) (xy 156.21 114.3)
+			(xy 144.78 114.3) (xy 156.21 114.3)
 		)
 		(stroke
 			(width 0)
@@ -2485,7 +2613,7 @@
 				)
 			)
 		)
-		(property "Value" "33"
+		(property "Value" "68"
 			(at 201.93 110.49 90)
 			(effects
 				(font
@@ -2516,6 +2644,33 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "MPN" "0402WGF680JTCE"
+			(at 201.93 110.49 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL(Uniroyal Elec)"
+			(at 201.93 110.49 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C25131"
+			(at 201.93 110.49 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -2616,7 +2771,7 @@
 				)
 			)
 		)
-		(property "Value" "ECS ECS-TXO-32CSMV-400"
+		(property "Value" "TG2520SMN 40MHz"
 			(at 120.65 103.124 0)
 			(effects
 				(font
@@ -2633,7 +2788,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.ecsxtal.com/store/pdf/ECS-2520MV.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C3007519"
 			(at 116.205 111.125 0)
 			(effects
 				(font
@@ -2642,7 +2797,34 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "HCMOS Crystal Clock Oscillator, 2.5x2.0 mm SMD"
+		(property "Description" "40 MHz clipped-sine TCXO, 2.5x2.0 mm SMD"
+			(at 120.65 114.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "X1G0054210307"
+			(at 120.65 114.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Seiko Epson"
+			(at 120.65 114.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C3007519"
 			(at 120.65 114.3 0)
 			(effects
 				(font
@@ -3189,34 +3371,32 @@
 		)
 	)
 	(symbol
-		(lib_id "Resistor:Resistor")
-		(at 140.97 114.3 0)
+		(lib_id "Device:C")
+		(at 140.97 114.3 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(uuid "e0a676eb-b22c-450b-ab23-42b74b6a5b7d")
-		(property "Reference" "R19"
-			(at 140.97 112.522 0)
+		(property "Reference" "C308"
+			(at 140.97 110.49 0)
 			(effects
 				(font
-					(size 0.508 0.508)
-					(bold yes)
+					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "0"
-			(at 140.97 114.3 0)
+		(property "Value" "10n"
+			(at 140.97 118.11 0)
 			(effects
 				(font
-					(size 0.508 0.508)
-					(bold yes)
+					(size 1.27 1.27)
 				)
 			)
 		)
 		(property "Footprint" "Footprints:SMD_0402"
-			(at 140.97 114.3 90)
+			(at 140.97 114.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3225,7 +3405,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 140.97 114.3 90)
+			(at 140.97 114.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3233,7 +3413,43 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "DC-cut capacitor, Y2 output to U6 FIN"
+			(at 140.97 114.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "CL05B103KB5NNNC"
+			(at 140.97 114.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 140.97 114.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "DigiKey PN" "1276-1028-1-ND"
+			(at 140.97 114.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C15195"
 			(at 140.97 114.3 0)
 			(effects
 				(font
@@ -3251,7 +3467,7 @@
 		(instances
 			(project "fmcw3_1rx"
 				(path "/25ababa6-1178-4b22-9ad6-058222120a27/ef082ebf-8892-49e8-840e-f48822009840"
-					(reference "R19")
+					(reference "C308")
 					(unit 1)
 				)
 			)

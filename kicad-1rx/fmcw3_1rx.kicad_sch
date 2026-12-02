@@ -11,16 +11,6 @@
 	(lib_symbols)
 	(wire
 		(pts
-			(xy 190.5 109.22) (xy 193.04 109.22)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0465770f-f83a-47ef-967a-bd87b08d471a")
-	)
-	(wire
-		(pts
 			(xy 121.92 96.52) (xy 119.38 96.52)
 		)
 		(stroke
@@ -511,16 +501,6 @@
 	)
 	(wire
 		(pts
-			(xy 83.82 41.91) (xy 88.9 41.91)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bb6675be-e2ee-4426-af82-01f2f0b6c5d1")
-	)
-	(wire
-		(pts
 			(xy 193.04 96.52) (xy 190.5 96.52)
 		)
 		(stroke
@@ -999,16 +979,6 @@
 		)
 		(uuid "8319be71-7c4d-4aff-a993-fe50896ecd80")
 	)
-	(label "ADC_VCMA"
-		(at 193.04 109.22 0)
-		(effects
-			(font
-				(size 1.524 1.524)
-			)
-			(justify left bottom)
-		)
-		(uuid "88224de3-2288-40b5-833d-e9b50cc403e2")
-	)
 	(label "1V8"
 		(at 82.55 133.35 0)
 		(effects
@@ -1158,16 +1128,6 @@
 			(justify left bottom)
 		)
 		(uuid "c8ccea8d-ae20-4b1c-918e-9da58a2b908c")
-	)
-	(label "ADC_VCMA"
-		(at 83.82 41.91 180)
-		(effects
-			(font
-				(size 1.524 1.524)
-			)
-			(justify right bottom)
-		)
-		(uuid "ca4ce64b-37f5-439d-81d0-8d8f465ef784")
 	)
 	(label "ADF_CLK"
 		(at 133.35 44.45 0)
@@ -1473,16 +1433,6 @@
 				(justify left)
 			)
 		)
-		(pin "ADC_VCMA" output
-			(at 88.9 41.91 180)
-			(uuid "a1aab9b3-2b3d-4c33-b782-1f4a2bfb605d")
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify left)
-			)
-		)
 		(pin "ADC_VCMB" output
 			(at 88.9 50.8 180)
 			(uuid "508ecd04-857d-4011-aa8b-ccf944f070b3")
@@ -1551,6 +1501,16 @@
 					(size 1.524 1.524)
 				)
 				(justify left)
+			)
+		)
+		(pin "ADC_3V0" output
+			(at 106.68 76.2 270)
+			(uuid "db3a0df3-64db-4d4f-91b9-813d57103067")
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
 			)
 		)
 		(instances
@@ -1830,7 +1790,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Sheetfile" "rx.kicad_sch"
+		(property "Sheetfile" "rx2.kicad_sch"
 			(at 219.71 148.0062 0)
 			(effects
 				(font
@@ -1974,6 +1934,16 @@
 		(pin "10V" output
 			(at 80.01 143.51 0)
 			(uuid "c8812e60-04ec-43e6-b41e-6a22f3378a31")
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+			)
+		)
+		(pin "ADC_3V0" input
+			(at 80.01 153.67 0)
+			(uuid "36e8398d-cd6c-46b6-9056-2ec0d4737c6b")
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -2245,16 +2215,6 @@
 				(justify right)
 			)
 		)
-		(pin "VCMA" input
-			(at 190.5 109.22 0)
-			(uuid "dec30134-76c7-4ace-9397-d9f858852da0")
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify right)
-			)
-		)
 		(pin "VCMB" input
 			(at 190.5 111.76 0)
 			(uuid "28eb2125-4bc7-4b00-b239-a42333922ea9")
@@ -2361,4 +2321,24 @@
 		)
 	)
 	(embedded_fonts no)
+	(wire
+		(pts
+			(xy 106.68 76.2) (xy 106.68 153.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e5d8e78e-2b33-4f01-89ef-164a4bb78b15")
+	)
+	(wire
+		(pts
+			(xy 106.68 153.67) (xy 80.01 153.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4db43d7c-bc0b-4af4-9c1b-959a4f0edb0e")
+	)
 )

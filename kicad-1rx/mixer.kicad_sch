@@ -1294,6 +1294,154 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "fmcw3:HHM1907B1"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "U"
+				(at 6.35 6.35 0)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Value" "HHM1907B1"
+				(at 2.54 17.78 0)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Multilayer balun 4900-5950 MHz, 1.0 x 0.5 mm (TDK HHM1907B1): 1 unbalanced, 2 and 3 balanced, 4 GND"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "HHM1907B1*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "HHM1907B1_0_1"
+				(rectangle
+					(start -6.35 7.62)
+					(end 8.89 16.51)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "HHM1907B1_1_1"
+				(pin passive line
+					(at -11.43 12.7 0)
+					(length 5.08)
+					(name "IN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -1.27 2.54 90)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 13.97 13.97 180)
+					(length 5.08)
+					(name "OUTN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 13.97 11.43 180)
+					(length 5.08)
+					(name "OUTP"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(text "300 mA"
 		(exclude_from_sim no)
@@ -1968,16 +2116,6 @@
 	)
 	(wire
 		(pts
-			(xy 86.36 123.19) (xy 83.82 123.19)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "76f689ff-056a-45cb-895c-a2378f238c1e")
-	)
-	(wire
-		(pts
 			(xy 101.6 134.62) (xy 101.6 135.89)
 		)
 		(stroke
@@ -2058,16 +2196,6 @@
 	)
 	(wire
 		(pts
-			(xy 86.36 99.06) (xy 83.82 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "873c1de0-db48-462a-b303-a806fa30851f")
-	)
-	(wire
-		(pts
 			(xy 231.14 97.79) (xy 231.14 102.87)
 		)
 		(stroke
@@ -2105,16 +2233,6 @@
 			(type default)
 		)
 		(uuid "8d00681a-95ef-47d7-ba7a-df1c5e44e0a0")
-	)
-	(wire
-		(pts
-			(xy 86.36 121.92) (xy 86.36 123.19)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8d4064eb-b1c0-47a1-b586-5114d807b3d2")
 	)
 	(wire
 		(pts
@@ -2225,16 +2343,6 @@
 			(type default)
 		)
 		(uuid "9b593d10-3e62-4baa-9dca-4d7965c7e32d")
-	)
-	(wire
-		(pts
-			(xy 86.36 97.79) (xy 86.36 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9bf721b7-c853-4485-9cbe-672a985ad899")
 	)
 	(wire
 		(pts
@@ -2898,7 +3006,7 @@
 		)
 	)
 	(symbol
-		(lib_id "fmcw3:5400BL15B050E")
+		(lib_id "fmcw3:HHM1907B1")
 		(at 85.09 100.33 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -2914,7 +3022,7 @@
 				)
 			)
 		)
-		(property "Value" "5400BL15B0050001E"
+		(property "Value" "HHM1907B1"
 			(at 87.63 82.55 0)
 			(effects
 				(font
@@ -2922,7 +3030,7 @@
 				)
 			)
 		)
-		(property "Footprint" "fmcw3:5400BL15B050E"
+		(property "Footprint" "fmcw3:HHM1907B1"
 			(at 85.09 100.33 0)
 			(effects
 				(font
@@ -2947,6 +3055,33 @@
 				)
 			)
 		)
+		(property "MPN" "HHM1907B1"
+			(at 85.09 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "TDK"
+			(at 85.09 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C531388"
+			(at 85.09 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "87cb82b4-992d-41f8-bf9b-ba1da23d5138")
 		)
@@ -2958,9 +3093,6 @@
 		)
 		(pin "4"
 			(uuid "02e1aa3f-c2a1-48e9-b453-9cb30c2c3ea3")
-		)
-		(pin "5"
-			(uuid "e8dde12f-f37b-4ef2-bde0-0237574bbf2c")
 		)
 		(instances
 			(project "fmcw3_1rx"
@@ -4246,7 +4378,7 @@
 		)
 	)
 	(symbol
-		(lib_id "fmcw3:5400BL15B050E")
+		(lib_id "fmcw3:HHM1907B1")
 		(at 85.09 124.46 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -4262,7 +4394,7 @@
 				)
 			)
 		)
-		(property "Value" "5400BL15B0050001E"
+		(property "Value" "HHM1907B1"
 			(at 87.63 106.68 0)
 			(effects
 				(font
@@ -4270,7 +4402,7 @@
 				)
 			)
 		)
-		(property "Footprint" "fmcw3:5400BL15B050E"
+		(property "Footprint" "fmcw3:HHM1907B1"
 			(at 85.09 124.46 0)
 			(effects
 				(font
@@ -4295,6 +4427,33 @@
 				)
 			)
 		)
+		(property "MPN" "HHM1907B1"
+			(at 85.09 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "TDK"
+			(at 85.09 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C531388"
+			(at 85.09 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "18c85122-b171-460c-a9c6-1d4ebd502169")
 		)
@@ -4306,9 +4465,6 @@
 		)
 		(pin "4"
 			(uuid "8b1b4524-419e-40a1-9a7e-8aeb323fb87b")
-		)
-		(pin "5"
-			(uuid "a668012f-5a8f-4dd3-9c3f-0a66abc96d07")
 		)
 		(instances
 			(project "fmcw3_1rx"
@@ -4594,7 +4750,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "00000000-0000-0000-0000-000059430048")
 		(property "Reference" "U28"
 			(at 91.44 143.51 0)
@@ -4668,7 +4824,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "00000000-0000-0000-0000-00005943004e")
 		(property "Reference" "C113"
 			(at 110.49 135.255 0)
@@ -4735,7 +4891,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "00000000-0000-0000-0000-000059430054")
 		(property "Reference" "C114"
 			(at 110.49 140.335 0)

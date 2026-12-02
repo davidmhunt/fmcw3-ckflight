@@ -68,8 +68,9 @@ def test_u8_pin_map(net):
     # DNC left open
     assert members(nets, u8["6"]) == ["U8.6"]
     # analog input: R97/R99 chain kept on VIN+/VIN-
-    assert members(nets, u8["29"]) == ["C163.2", "C164.1", "R97.1", "U8.29"]
-    assert members(nets, u8["30"]) == ["C164.2", "C165.1", "R99.1", "U8.30"]
+    # (plus the F4e clamp diode D8 anodes, step 4)
+    assert members(nets, u8["29"]) == ["C163.2", "C164.1", "D8.1", "R97.1", "U8.29"]
+    assert members(nets, u8["30"]) == ["C164.2", "C165.1", "D8.2", "R99.1", "U8.30"]
 
 
 def test_straps_and_reference_decoupling(net):
@@ -111,8 +112,8 @@ def test_vcma_parts_removed(net):
     comps, nets, by = net
     for r in ("C63", "C216", "C219"):
         assert r not in comps, r
-    # no U8 pin on /ADC_VCMA; what is left is U45 pins 12 and 14 until the U45 swap (step 4)
-    assert members(nets, "/ADC_VCMA") == ["U45.12", "U45.14"]
+    # no U8 pin on /ADC_VCMA, and since the U45 swap (step 4) no U45 pin 12 or 14 either: the net is gone
+    assert "/ADC_VCMA" not in nets
 
 
 def test_channel_b_nets_end_at_the_fpga(net):

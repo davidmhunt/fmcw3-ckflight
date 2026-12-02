@@ -6658,16 +6658,6 @@
 	)
 	(wire
 		(pts
-			(xy 132.08 200.66) (xy 138.43 200.66)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1308edda-c3c3-42d1-a51d-46bf6996c5ef")
-	)
-	(wire
-		(pts
 			(xy 167.64 255.27) (xy 171.45 255.27)
 		)
 		(stroke
@@ -11326,17 +11316,6 @@
 			(justify left)
 		)
 		(uuid "8aedd2ff-2caf-40a0-af82-5dd72c8c76a7")
-	)
-	(hierarchical_label "ADC_VCMA"
-		(shape output)
-		(at 132.08 200.66 180)
-		(effects
-			(font
-				(size 1.524 1.524)
-			)
-			(justify right)
-		)
-		(uuid "933419e5-9644-4c00-9ffc-aed0abb77c3b")
 	)
 	(hierarchical_label "3V8"
 		(shape input)
@@ -19499,16 +19478,6 @@
 				(justify left)
 			)
 		)
-		(pin "VCMA" output
-			(at 138.43 200.66 180)
-			(uuid "3806c461-e602-4a73-a73f-514d73452757")
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify left)
-			)
-		)
 		(pin "SHDNA" input
 			(at 138.43 208.28 180)
 			(uuid "e0ff18d6-eb4c-4083-bcbc-e740eda8dff2")
@@ -19617,6 +19586,16 @@
 					(size 1.524 1.524)
 				)
 				(justify left)
+			)
+		)
+		(pin "ADC_3V0" output
+			(at 171.45 215.9 0)
+			(uuid "1dec4dff-9d03-40ec-a10b-93a05e63782c")
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
 			)
 		)
 		(instances
@@ -19998,5 +19977,26 @@
 				)
 			)
 		)
+	)
+	(wire
+		(pts
+			(xy 171.45 215.9) (xy 181.61 215.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e072015a-aef3-44bb-b706-d0c94a1f39a6")
+	)
+	(hierarchical_label "ADC_3V0"
+		(shape output)
+		(at 181.61 215.9 0)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left)
+		)
+		(uuid "4d223ecb-0ad8-435d-8a42-50896e64bcff")
 	)
 )
