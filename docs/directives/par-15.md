@@ -1,5 +1,5 @@
 # par-15: 2-RX ADC change to the AD9238: power budget, A1/A2 routing study and input check, as a report
-Status: proposed
+Status: approved
 Goal: parts
 Node: any
 Deliverable: doc

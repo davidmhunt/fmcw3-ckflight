@@ -1,5 +1,5 @@
 # par-16: 2-RX ADC change: the AD9238 in place of the LTC2292 in kicad/, as the user chose after par-15
-Status: proposed
+Status: approved
 Goal: parts
 Node: any
 Deliverable: code
