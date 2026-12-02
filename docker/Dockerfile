@@ -13,6 +13,34 @@ RUN apt-get update \
 # uv, installed from PyPI into a system location.
 RUN python3 -m pip install --no-cache-dir --break-system-packages uv
 
+# Freerouting (GPLv3) v2.5.0, the par-15 routing study router. Each file is downloaded at build
+# from the URL of its software/manifest.yaml entry and checked against its sha256: the build fails
+# on a mismatch. tests/test_docker_freerouting.py keeps these values equal to the manifest. Never
+# committed or redistributed.
+# - freerouting-2.5.0-jar: the router in use, run on OpenJDK 25 (Debian trixie apt) as
+#   /opt/freerouting/freerouting (a wrapper: java $FREEROUTING_JAVA_OPTS -jar ... "$@").
+# - freerouting-cli-2.5.0-linux-x64: the native build (no Java). Kept for reference; it crashes on
+#   this board (GraalVM "SerializationConstructorAccessor class not found" in BoardSnapshotManager).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends openjdk-25-jre-headless \
+ && rm -rf /var/lib/apt/lists/*
+ARG FREEROUTING_JAR_URL=https://github.com/freerouting/freerouting/releases/download/v2.5.0/freerouting-2.5.0.jar
+ARG FREEROUTING_JAR_SHA256=f6f51bb02245e8e717f9359bd260cc9c5c0b1bc0acc8b7cb2cd5b8ffeb5de3c7
+ARG FREEROUTING_URL=https://github.com/freerouting/freerouting/releases/download/v2.5.0/freerouting-cli-2.5.0-linux-x64.tar.gz
+ARG FREEROUTING_SHA256=64a957a9ef2a2fbde6ab2001bb32800f5ba34f9fd15575e363512934b870d63a
+RUN mkdir -p /opt/freerouting \
+ && curl -fsSL -o /opt/freerouting/freerouting-2.5.0.jar "$FREEROUTING_JAR_URL" \
+ && echo "$FREEROUTING_JAR_SHA256  /opt/freerouting/freerouting-2.5.0.jar" | sha256sum -c - \
+ && printf '#!/bin/sh\nexec java $FREEROUTING_JAVA_OPTS -jar /opt/freerouting/freerouting-2.5.0.jar "$@"\n' \
+      > /opt/freerouting/freerouting \
+ && chmod a+rx /opt/freerouting/freerouting \
+ && curl -fsSL -o /tmp/freerouting-cli.tar.gz "$FREEROUTING_URL" \
+ && echo "$FREEROUTING_SHA256  /tmp/freerouting-cli.tar.gz" | sha256sum -c - \
+ && tar -xzf /tmp/freerouting-cli.tar.gz -C /opt/freerouting \
+ && chmod a+rx /opt/freerouting/freerouting-cli \
+ && rm /tmp/freerouting-cli.tar.gz
+ENV PATH=/opt/freerouting:$PATH
+
 # ./run starts the container with the caller's uid, which has no passwd entry.
 ENV HOME=/tmp \
     UV_CACHE_DIR=/tmp/uv-cache \

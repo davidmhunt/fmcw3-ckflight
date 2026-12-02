@@ -13,6 +13,20 @@ matching the native KiCad is used. It is pinned by index digest as well:
 `sha256:182c8005cb775a2c448a4c18681d489f1ff472a761885eba3e08b07e3c0564de`
 
 Added on top: Python 3.13, `uv`, `pandoc`, TeX Live (pdflatex, the PDF engine), `git`, `git-lfs`.
+
+Freerouting v2.5.0 (GPLv3, the par-15 routing study router), under `/opt/freerouting` and on
+PATH:
+- `freerouting-2.5.0.jar` (manifest id `freerouting-2.5.0-jar`) on OpenJDK 25
+  (`openjdk-25-jre-headless` from Debian trixie apt), started by the wrapper `freerouting`
+  (`java $FREEROUTING_JAVA_OPTS -jar /opt/freerouting/freerouting-2.5.0.jar "$@"`). This is the
+  router in use.
+- `freerouting-cli` (manifest id `freerouting-cli-2.5.0-linux-x64`), the native build with its
+  runtime bundled. Kept for reference, not used: on this board it crashes with GraalVM
+  "SerializationConstructorAccessor class not found" in `BoardSnapshotManager`.
+
+Both are downloaded at build from the URL in `software/manifest.yaml` and checked against its
+sha256 (`sha256sum -c`; the build fails on a mismatch). `tests/test_docker_freerouting.py` keeps
+the Dockerfile's `ARG` values equal to the manifest. Nothing is installed on the host.
 The image runs as root by default; `./run` passes the caller's uid. `HOME`, the uv cache and the
 uv venv point at `/tmp` so an arbitrary uid works.
 
@@ -23,3 +37,5 @@ uv venv point at `/tmp` so an arbitrary uid works.
 - `pandoc --version`: `pandoc 3.1.11.1`
 - `git lfs version`: `git-lfs/3.6.1`
 - `pdflatex --version`: `pdfTeX 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian)`
+- `java -version`: `openjdk version "25.0.5.1" 2026-11-17`
+- `freerouting --help`: `Freerouting v2.5.0 (build-date: 2026-10-05)`

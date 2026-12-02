@@ -27,7 +27,7 @@ Every command goes through `./run`, so it runs the same way on any machine.
 | Mode | Runs in | Use it for | Example |
 |---|---|---|---|
 | `./run <cmd>` | `fmcw3-tools` image if Docker works, else the host | everyday commands | `./run checks/run_checks.sh` |
-| `./run --docker <cmd>` | `fmcw3-tools` (KiCad 10.0.5, Python, uv, pandoc, LibreOffice) | forcing the container | `./run --docker kicad-cli version` |
+| `./run --docker <cmd>` | `fmcw3-tools` (KiCad 10.0.5, Python, uv, pandoc, LibreOffice, OpenJDK 25, Freerouting 2.5.0) | forcing the container; the autorouter | `./run --docker kicad-cli version` |
 | `./run --native <cmd>` | the host | native KiCad, the KiCad IPC client | `./run --native tools/kicad_ipc.py status` |
 | `./run --sim <cmd>` | `fmcw3-sim` (ngspice, LTspice under Wine with spicelib, openEMS, scikit-rf) | simulations and their tests | `./run --sim python3 -m pytest tests/test_sim_smoke.py -q` |
 | `./run --sim-gui <cmd>` | `fmcw3-sim`, shown on your X11 desktop | GUI tools in the container | `./run --sim-gui ltspice tests/sim/rc_lowpass_ltspice.net` |
@@ -151,6 +151,24 @@ run `./run tools/fetch_sources.py --record` to pin its hash, and `--check` to ve
 |---|---|---|---|---|
 | `adi-ltspice-installer` | LTspice 64-bit Windows installer; the sim image downloads it at build | https://ltspice.analog.com/software/LTspice64.msi | no | `software/files/adi/LTspice64.msi` |
 | `ti-pspice-for-ti-installer` | PSpice for TI (Windows), for TI-encrypted models | https://www.ti.com/tool/PSPICE-FOR-TI | TI account | `software/files/ti/pspice-for-ti-installer.zip` |
+| `freerouting-2.5.0-jar` | Freerouting v2.5.0 autorouter (GPLv3, Java 25); the tools image downloads it at build and checks its sha256 | https://github.com/freerouting/freerouting/releases/download/v2.5.0/freerouting-2.5.0.jar | no | `software/files/freerouting/freerouting-2.5.0.jar` |
+| `freerouting-cli-2.5.0-linux-x64` | Freerouting v2.5.0 native Linux build; in the image but not used (it crashes on this board) | https://github.com/freerouting/freerouting/releases/download/v2.5.0/freerouting-cli-2.5.0-linux-x64.tar.gz | no | `software/files/freerouting/freerouting-cli-2.5.0-linux-x64.tar.gz` |
+
+**Freerouting** (the par-15 routing study, `analysis/16_adc_2rx/route.py`): the `fmcw3-tools`
+image has OpenJDK 25 and the jar at `/opt/freerouting/freerouting-2.5.0.jar`, with a wrapper
+`freerouting` on PATH (`FREEROUTING_JAVA_OPTS` passes JVM options). Example:
+`./run --docker freerouting -de board.dsn -do board.ses --gui.enabled=false`. The analysis exports
+the DSN and imports the SES natively with KiCad's `pcbnew` and runs the router through
+`./run --docker java -Xmx4g -jar /opt/freerouting/freerouting-2.5.0.jar ...`. In v2.5.0 the
+autorouter pass is single-threaded (the thread settings only speed the optimizer, which the study
+turns off) and nothing uses a GPU; more cores help by routing several runs at once, which
+`route.py` does (A1, A2, A2m and the flexible-placement A2f and A2mf in parallel, about 10 minutes
+each). Run it with `./run --native python3 -I analysis/16_adc_2rx/route.py` (`--runs`, `--prep-only`,
+`--analyse-only`, `--figures-only`). Two router settings matter: nets outside the study go into a
+class passed to `--router.autorouter.ignore_net_classes` (the option does nothing for the class
+named `kicad_default`), and the router's log counts those ignored nets in its "unrouted" figure,
+so completion is read from `kicad-cli pcb drc` on the imported board, not from the log.
+`tests/test_docker_freerouting.py` keeps the Dockerfile's URLs and hashes equal to the manifest.
 
 ## 7. Tools you run elsewhere
 
