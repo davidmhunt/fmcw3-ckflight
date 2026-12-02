@@ -29,6 +29,7 @@ A = json.loads((SIM / "adc_input.json").read_text())
 RUNS = ["a1", "a2", "a2m", "a2f", "a2mf"]
 LABEL = {"a1": "A1", "a2": "A2", "a2m": "A2m", "a2f": "A2 flexible", "a2mf": "A2m flexible"}
 SUPPLY = ("/3V3D", "/fpga/adc/3V0", "GND")
+A2RUNS = ["a2", "a2m", "a2f", "a2mf"]
 FIGS = ["route_a1_layers.png", "route_a2_layers.png", "route_a2m_layers.png", "route_a2f_layers.png",
         "route_a2mf_layers.png", "route_pinmap.png", "route_lengths.png", "adc_input_settling_noise.png"]
 
@@ -154,6 +155,17 @@ def open_nets(run):
     return [n for n in R["runs"][run]["unrouted"] if n != "GND"]
 
 
+def open_other(run):
+    """Open nets that are neither supply links nor the GND artifact: the signal, analog and reference lines."""
+    return [n for n in open_nets(run) if n not in SUPPLY]
+
+
+def drc_types(r, sev="error"):
+    """New DRC violations of one severity by type, e.g. '1 clearance, 1 track_dangling' (data, not typed)."""
+    t = {k.split(":", 1)[1]: v for k, v in r["drc"]["new_by_type"].items() if k.startswith(sev + ":")}
+    return ", ".join(f"{v} {k}" for k, v in sorted(t.items())) or "none"
+
+
 def reasons(run, net):
     out = []
     for e in R["runs"][run]["unrouted_why"].get(net, []):
@@ -171,8 +183,12 @@ for k in RUNS:
     rows.append([LABEL[k], f"{r['nets_routed']} / {r['nets_wanted']}", ", ".join(open_nets(k)) or "none",
                  f"{r['longest']['mm']:.1f} ({r['longest']['output']})", sp, str(r["new_copper"]["signal_vias"]),
                  f"{nc['L1_SIG']:.0f} / {nc['L4_PWR_SIG']:.0f} / {nc['L6_SIG']:.0f}",
-                 str(r["drc"]["new_errors"]), str(r["drc"]["unconnected"])])
+                 f"{r['drc']['new_errors']} ({drc_types(r)})", str(r["drc"]["unconnected"])])
     facts[f"r_{k}_routed"] = str(r["nets_routed"])
+    facts[f"r_{k}_open_other"] = ", ".join(open_other(k)) or "none"
+    facts[f"r_{k}_drc_types"] = drc_types(r)
+    facts[f"r_{k}_mask"] = str(r["drc"]["new_by_type"].get("warning:solder_mask_bridge", 0))
+    facts[f"r_{k}_shorts"] = str(r["drc"]["new_by_type"].get("error:shorting_items", 0))
     facts[f"r_{k}_wanted"] = str(r["nets_wanted"])
     facts[f"r_{k}_longest"] = f1(r["longest"]["mm"])
     facts[f"r_{k}_longest_net"] = r["longest"]["output"]
@@ -192,10 +208,45 @@ for k in RUNS:
         facts[f"r_{k}_{p}_spread_mm"] = f1(bb["spread_mm"])
         facts[f"r_{k}_{p}_spread_ps"] = f"{bb['spread_ps']:.0f}"
 write_csv("route_runs.csv", rows)
+ne = [R["runs"][k]["drc"]["new_errors"] for k in RUNS]
+mb = [int(facts[f"r_{k}_mask"]) for k in RUNS]
+facts["drc_err_min"], facts["drc_err_max"] = str(min(ne)), str(max(ne))
+facts["mask_min"], facts["mask_max"] = str(min(mb)), str(max(mb))
+facts["shorts_total"] = str(sum(int(facts[f"r_{k}_shorts"]) for k in RUNS))
+rows = [["Run", "New errors (type)", "New error items", "Mask bridges", "Library footprint",
+         "Shorts"]]
+for k in RUNS:
+    nb = R["runs"][k]["drc"]["new_by_type"]
+    items = "; ".join(f"{v['type']}: " + " / ".join(v["items"]) for v in R["runs"][k]["drc"]["new_list"]
+                      if v["severity"] == "error")
+    rows.append([LABEL[k], f"{R['runs'][k]['drc']['new_errors']}: {drc_types(R['runs'][k])}", items, facts[f"r_{k}_mask"],
+                 str(nb.get("warning:lib_footprint_issues", 0)), facts[f"r_{k}_shorts"]])
+write_csv("route_drc.csv", rows)
+# the dangling copper removed from the scratch boards before routing (route.py prune_dangling)
+dg = {k: R["runs"][k]["plan"]["dangling_removed"] for k in RUNS}
+assert all(dg[k]["tracks"] == dg["a1"]["tracks"] and dg[k]["vias"] == dg["a1"]["vias"] and dg[k]["by_net"] == dg["a1"]["by_net"]
+           for k in RUNS), "the dangling copper removed differs between runs: say so in the writeup"
+facts["dang_tracks"], facts["dang_vias"] = str(dg["a1"]["tracks"]), str(dg["a1"]["vias"])
+facts["dang_nets"] = ", ".join(f"{n} ({c})" for n, c in sorted(dg["a1"]["by_net"].items()))
+facts["dang_mm"] = f1(sum(i["length_mm"] for i in dg["a1"]["items"] if i["length_mm"]))
+_ma = [R["runs"][k]["termination"]["max_adc_side_mm"] for k in A2RUNS]
+facts["a2_maxadc_min"], facts["a2_maxadc_max"] = f1(min(_ma)), f1(max(_ma))
+_cl = max(RUNS, key=lambda k: R["runs"][k]["cload_pf"] or 0)
+facts["cload_run"] = f"{LABEL[_cl]} ({R['runs'][_cl]['longest']['output']}, {R['runs'][_cl]['longest']['mm']:.1f} mm)"
+for k in RUNS:       # the clearance error is the same item in every run (the writeup says so)
+    ce = [v for v in R["runs"][k]["drc"]["new_list"] if v["type"] == "clearance"]
+    assert len(ce) == 1 and any("C220" in i for i in ce[0]["items"]), (k, ce)
+facts["router_max_min"] = f1(max(sum(p["s"] for p in R["runs"][k]["router"]["passes_logged"]) / 60 for k in RUNS))
+facts["router_passes_min"] = str(min(len(R["runs"][k]["router"]["passes_logged"]) for k in RUNS))
+facts["router_passes_max"] = str(max(len(R["runs"][k]["router"]["passes_logged"]) for k in RUNS))
 facts["router_passes_a1"] = str(len(R["runs"]["a1"]["router"]["passes_logged"]))
 facts["cload_a2"] = f2(R["cload_pf_per_output"])
 facts["crit_l4"] = f1(R["runs"]["a1"]["critical_length_mm"]["L4_PWR_SIG"])
 facts["crit_l1"] = f1(R["runs"]["a1"]["critical_length_mm"]["L1_SIG"])
+_c4, _c1 = R["runs"]["a1"]["critical_length_mm"]["L4_PWR_SIG"], R["runs"]["a1"]["critical_length_mm"]["L1_SIG"]
+facts["crit_over_l4"] = ", ".join(LABEL[k] for k in RUNS if R["runs"][k]["longest"]["mm"] > _c4) or "none"
+facts["crit_over_l1"] = ", ".join(LABEL[k] for k in RUNS if R["runs"][k]["longest"]["mm"] > _c1) or "none"
+facts["crit_under_l4"] = ", ".join(LABEL[k] for k in RUNS if R["runs"][k]["longest"]["mm"] <= _c4) or "none"
 facts["z0_l1"] = f"{R['line_models']['L1_SIG 0.127']['z0_ohm']:.0f}"
 facts["z0_l4"] = f"{R['line_models']['L4_PWR_SIG 0.127']['z0_ohm']:.0f}"
 
@@ -211,13 +262,34 @@ for c in fc:
 write_csv("flex_moves.csv", rows)
 facts["flex_n_moved"] = str(len(fc))
 facts["flex_n_existing"] = str(sum(1 for c in fc if c["vs"] == "board"))
-IT = json.loads((SIM / "route_iterations.json").read_text())["iterations"]
-rows = [["Iteration", "What changed", "A2 flexible", "A2m flexible", "Result"]]
+ITJ = json.loads((SIM / "route_iterations.json").read_text())
+IT = ITJ["iterations"]
+rows = [["Iteration", "What changed", "Boards", "A2 flexible", "A2m flexible", "Result"]]
 for it in IT:
-    res = it["note"] or ("open A2f: " + ", ".join(it["a2f_open"]) + "; A2mf: " + ", ".join(it["a2mf_open"])
-                         + f"; data-to-clock gap {it['a2f_clk_gap_mm']} / {it['a2mf_clk_gap_mm']} mm")
-    rows.append([str(it["n"]), it["what"], it["a2f"], it["a2mf"], res])
+    res = (("open A2f: " + ", ".join(it["a2f_open"]) + "; A2mf: " + ", ".join(it["a2mf_open"])
+            + f"; data-to-clock gap {it['a2f_clk_gap_mm']} / {it['a2mf_clk_gap_mm']} mm") if "a2f_open" in it else "")
+    res = "; ".join(x for x in (res, it["note"]) if x)
+    rows.append([str(it["n"]), it["what"], it["basis"], it["a2f"], it["a2mf"], res])
 write_csv("flex_iterations.csv", rows)
+# every run twice on the same cleaned input: Freerouting is not deterministic
+RC = ITJ["repeat_cleaned"]
+assert all(RC[k]["first"]["routed"] == f"{R['runs'][k]['nets_routed']}/{R['runs'][k]['nets_wanted']}" for k in RUNS), \
+    "route_iterations.json repeat_cleaned.first is not sim/route.json: rebuild it"
+rows = [["Run", "First sample (sim/route.json): routed, open besides GND", "Second sample on identical input",
+         "Clock skew (ps) 1st / 2nd", "Longest net (mm) 1st / 2nd", "Gap to /ADC_CLK (mm) 1st / 2nd"]]
+for k in RUNS:
+    a, b = RC[k]["first"], RC[k]["repeat"]
+    rows.append([LABEL[k], f"{a['routed']}: " + (", ".join(n for n in a["open"] if n != "GND") or "none"),
+                 f"{b['routed']}: " + (", ".join(n for n in b["open"] if n != "GND") or "none"),
+                 f"{a['clock_skew_ps']:.1f} / {b['clock_skew_ps']:.1f}", f"{a['longest_mm']:.1f} / {b['longest_mm']:.1f}",
+                 f"{a['clk_gap_mm']:.3f} / {b['clk_gap_mm']:.3f}"])
+write_csv("route_repeat.csv", rows)
+_n = lambda s: int(s.split("/")[0])
+facts["rep_a1"] = f"{RC['a1']['first']['routed']} and {RC['a1']['repeat']['routed']}"
+facts["rep_a2"] = f"{_n(RC['a2']['first']['routed'])} and {_n(RC['a2']['repeat']['routed'])} of {RC['a2']['first']['routed'].split('/')[1]}"
+facts["rep_max_diff"] = str(max(abs(_n(RC[k]["first"]["routed"]) - _n(RC[k]["repeat"]["routed"])) for k in RUNS))
+facts["rep_a1_skew"] = f"{RC['a1']['first']['clock_skew_ps']:.1f} and {RC['a1']['repeat']['clock_skew_ps']:.1f}"
+facts["rep_a1_skew_meets"] = ", ".join("met" if RC["a1"][s]["clock_skew_ps"] <= 100.0 else "not met" for s in ("first", "repeat"))
 
 rows = [["Run", "Open net", "Why (the study's classification)"]]
 for k in RUNS:
@@ -229,14 +301,25 @@ rows = [["Rule", "Source", "A1", "A2 (as is / flexible)", "Verdict"]]
 a1 = R["runs"]["a1"]
 rows.append(["Series 22 to 33 ohm at the ADC, no output resistor", "adi-ad9238-datasheet p.23, p.34",
              f"22 ohm arrays, ADC to resistor up to {a1['termination']['max_adc_side_mm']:.1f} mm",
-             f"22 ohm arrays, ADC to resistor {R['runs']['a2f']['termination']['max_adc_side_mm']:.1f} to "
-             f"{R['runs']['a2']['termination']['max_adc_side_mm']:.1f} mm", "A1 close; A2 resistors not at the ADC"])
+             f"22 ohm arrays, ADC to resistor {min(R['runs'][k]['termination']['max_adc_side_mm'] for k in A2RUNS):.1f} to "
+             f"{max(R['runs'][k]['termination']['max_adc_side_mm'] for k in A2RUNS):.1f} mm (longest per run, all four A2 runs)",
+             "A1 close; A2 resistors not at the ADC"])
 rows.append(["Capture window, tPD 2.0 to 6.0 ns", "adi-ad9238-datasheet p.6 Table 4",
              f"half period 12.5 ns: valid {a1['timing']['port_A']['valid_ns']:.1f} ns",
-             f"one edge, 25 ns: valid {R['runs']['a2']['timing']['port_A']['valid_ns']:.1f} ns", "both capture"])
+             f"one edge, 25 ns: valid {min(t['valid_ns'] for k in A2RUNS for t in R['runs'][k]['timing'].values()):.1f} to "
+             f"{max(t['valid_ns'] for k in A2RUNS for t in R['runs'][k]['timing'].values()):.1f} ns (all A2 runs, both ports)",
+             "both capture"])
+sk2 = [R["runs"][k]["clock"]["skew_ps"] for k in A2RUNS]            # every run the A2 column names
+a1_skew, a1_lim = a1["clock"]["skew_ps"], a1["clock"]["limit_ps"]
+a2_meets = all(R["runs"][k]["clock"]["meets"] for k in A2RUNS)
+facts["a2_skew_min"], facts["a2_skew_max"] = f"{min(sk2):.0f}", f"{max(sk2):.0f}"
+facts["a1_skew_verdict"] = (f"meets the {a1_lim:.0f} ps limit by {a1_lim - a1_skew:.0f} ps" if a1["clock"]["meets"]
+                            else f"exceeds the {a1_lim:.0f} ps limit by {a1_skew - a1_lim:.0f} ps")
+facts["a2_skew_verdict"] = "meet the +-1 ns limit" if a2_meets else "do not all meet +-1 ns"
 rows.append(["Clock skew", "adi-ad9238-datasheet p.19 (A1 < 100 ps), p.17 (A2 +-1 ns)",
-             f"{a1['clock']['skew_ps']:.1f} ps (by chance, not matched)",
-             f"{R['runs']['a2']['clock']['skew_ps']:.0f} to {R['runs']['a2m']['clock']['skew_ps']:.0f} ps", "A1 meets by 13 ps; A2 meets"])
+             f"{a1_skew:.1f} ps (unmatched route)",
+             f"{min(sk2):.0f} to {max(sk2):.0f} ps (A2, A2m, A2 flexible, A2m flexible)",
+             f"A1 {facts['a1_skew_verdict']}; A2 runs {facts['a2_skew_verdict']}"])
 rows.append(["Impedance (IPC-2141 from the stackup)", "board file stackup",
              f"0.127 mm: {facts['z0_l1']} ohm L1/L6, {facts['z0_l4']} ohm L4", "same widths",
              f"critical length at an assumed 1 ns edge: {facts['crit_l1']} mm (L1/L6), {facts['crit_l4']} mm (L4)"])
@@ -250,6 +333,8 @@ facts["keep_mm"] = f3(KEEP_MM)
 facts["keep_meets"] = ", ".join(meets) or "none"
 facts["keep_fails"] = ", ".join(fails) or "none"
 facts["drc_clearance"] = "0.102"
+facts["keep_min_mm"] = f3(min(kp[k]["data_to_clock"]["mm"] for k in RUNS))
+assert min(kp[k]["data_to_clock"]["mm"] for k in RUNS) > 0.1016, "a run is at or under the DRC minimum: reword the keep-out text"
 rows.append(["Keep-out of data nets to /ADC_CLK and to the analog inputs (same layer, edge to edge): at least "
              f"{KEEP_MM:.3f} mm (2 x 0.127 mm, the 3W pitch rule)",
              "study criterion (a layout rule of thumb, not a datasheet number): adi-ad9238-datasheet p.17 only says "
@@ -346,7 +431,10 @@ rows = [["Decision", "Options", "Recommendation (labelled; the choice is yours)"
         ["A1 or A2", "A1: multiplexed, one 12-bit bus, port A on today's balls, firmware capture unchanged. A2: both ports, 12 new balls.",
          f"Runs that routed every data net: {', '.join(LABEL[k] for k in RUNS if k in all_data) or 'none'}; "
          f"runs with a data net open: {', '.join(f'{LABEL[k]} ({chr(32).join(data_open[k])})' for k in RUNS if data_open[k]) or 'none'}. "
-         f"A1 needs no layout change and routed all but OEB_A. Recommendation: A1 if you want the lowest layout and firmware risk, A2m if you want the second bus."],
+         f"A1 needs no layout change: {facts['r_a1_routed']} of {facts['r_a1_wanted']} nets (open besides the GND artifact: {facts['r_a1_open']}), "
+         f"but its clock skew was {facts['rep_a1_skew']} ps in two samples against the 100 ps limit (first sample {facts['a1_skew_verdict']}), "
+         "so the three clock branches need length matching. "
+         "Recommendation: A1 if you want the lowest layout and firmware risk (with that matching job), A2m if you want the second bus."],
         ["U39", "Keep LP5907-3.0; TLV75530; RT9013-30; ME6211C30; LP5907-3.3; TLV75533; RT9013-33",
          "AVDD 3.3 V from a 500 mA SOT-23-5 LDO: RT9013-33GB (datasheet on file and checked: pin-compatible, theta-JA 250 C/W, "
          f"U39 Tj {facts['rt_tj85']} C at 85 C ambient at the bound), at the cost of more supply noise than the LP5907 "
@@ -422,12 +510,20 @@ slides = [
     tbl("Routing: every run", "route_runs.csv", [1.5, 1.4, 3.0, 1.5, 1.2, 0.9, 1.7, 0.9, 1.0],
         "Freerouting 2.5.0, optimizer off, existing copper locked. The GND open item is a setup artifact (two pours of the scratch copy). DRC: new items against the 2-RX baseline.",
         "analysis/16_adc_2rx/sim/route.json", size=9, max_h=3.6),
+    tbl("Routing: new DRC violations per run", "route_drc.csv", [1.4, 2.2, 5.0, 1.6, 1.6, 0.8],
+        f"New = not in the DRC of kicad/ (2-RX baseline). Shorts: {fx['shorts_total']} over the five runs. Before routing, {fx['dang_tracks']} "
+        f"dangling tracks and {fx['dang_vias']} vias left by the LTC2292 removal ({fx['dang_nets']}) were removed from every scratch board.",
+        "analysis/16_adc_2rx/sim/route.json drc.new_by_type, plan.dangling_removed", size=10, max_h=3.4),
     tbl("Flexible placement: parts moved (proposal)", "flex_moves.csv", [1.0, 1.0, 3.6, 3.6, 3.0],
         "A proposal for A2 and A2m; the input-network resistors move toward the U45 jumpers, the DRVDD caps under U8.",
         "analysis/16_adc_2rx/route.py FLEX_V3; sim/route.json plan.flex_changes", size=9, max_h=4.0),
-    tbl("Flexible placement: the iterations", "flex_iterations.csv", [0.9, 5.0, 1.1, 1.2, 4.6],
-        "Iteration 3 is the one in use; the others are kept for the record.",
+    tbl("Flexible placement: the iterations", "flex_iterations.csv", [0.9, 4.0, 1.7, 1.0, 1.0, 4.2],
+        "Iteration 3 is the one in use (rerun on the cleaned boards); the others were routed before the cleanup and are kept for the record.",
         "analysis/16_adc_2rx/sim/route_iterations.json", size=8, max_h=4.4),
+    tbl("Run-to-run spread (identical input, two samples)", "route_repeat.csv", [1.3, 3.4, 3.4, 1.3, 1.3, 1.5],
+        f"Freerouting is not deterministic: completion differs by up to {fx['rep_max_diff']} nets between samples (A2: {fx['rep_a2']}); "
+        f"A1 clock skew {fx['rep_a1_skew']} ps.",
+        "analysis/16_adc_2rx/sim/route_iterations.json repeat_cleaned", size=9, max_h=3.6),
     tbl("Routing: what is left open and why", "route_open.csv", [1.8, 2.4, 8.4],
         "Supply and analog links are manual jobs for the real layout; the study's router leaves pour-to-pad links on L3 where no AVDD pour exists.",
         "sim/route.json unrouted_why", size=9, max_h=4.6),
@@ -450,7 +546,7 @@ slides = [
         "The recommendation is labelled as such; the choice is yours.", "this analysis", size=10, max_h=4.4),
     {"layout": "bullet", "title": "Firmware impact (read only)",
      "bullets": [
-         "A1: one 12-bit bus on today's balls L2 ... E2; adc.vhd keeps its rising and falling edge capture; DFS high keeps two's complement. Check which AD9238 channel lands on which edge. OEB_A (B2) needs a manual route.",
+         "A1: one 12-bit bus on today's balls L2 ... E2; adc.vhd keeps its rising and falling edge capture; DFS high keeps two's complement. Check which AD9238 channel lands on which edge. CLK_A, CLK_B and MUX_SELECT need length matching (100 ps).",
          "A2: both ports captured on the rising edge, so adc.vhd takes two buses; twelve new constraints in pinout.xdc (" + fx["port_a_balls"] + "); OEB and PDWN stay on B2, P1, B1, N2, or share B2 and B1 (A2m frees N2 and P1).",
          "Either option: the ADC clock stays a shared 40 MHz source, not an FPGA port. Source: docs/directives/fnd-01.md, firmware survey."],
      "note": "The firmware repo is read only in this goal; these are proposals."},

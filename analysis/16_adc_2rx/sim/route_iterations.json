@@ -1,19 +1,21 @@
 {
- "note": "Flexible-placement iterations of route.py (FLEX_VARIANTS); 1 and 2 from the first session, 3 to 6 on 2026-12-02. Iteration 3 is the one in sim/route.json. Placements are proposals. Freerouting is not deterministic: iteration 3 was run twice on identical input; sim/route.json holds the first run (the better completion), the second is recorded here and in each run's repeat_of_same_input.",
+ "note": "Flexible-placement iterations of route.py (FLEX_VARIANTS); 1 and 2 from the first session, 3 to 6 on 2026-12-02. Iteration 3 is the one in sim/route.json. Placements are proposals. Freerouting is not deterministic. Iterations 1, 2 and 4 to 6 were routed on the boards before the dangling LTC2292 copper was removed (route.py prune_dangling) and were not re-run; iteration 3 and the five runs of sim/route.json were rerun on the cleaned boards. repeat_cleaned: every run twice on identical cleaned input (first = sim/route.json, repeat = second sample); repeat_of_iteration_3_before_cleanup: the earlier pair of flexible runs.",
  "iterations": [
   {
    "n": 1,
    "what": "port B arrays in one column west of U8 in bus order; port A arrays below; OTR_B resistor and the four DRVDD caps on the bottom under the body",
    "a2f": "63/73",
    "a2mf": "66/71",
-   "note": "north-face port B lines could not come round the corner (D0_B, D1_B, D7_B, D10_B open); DRVDD caps under the body had no 3V3D pour to drop into; recorded in route.py FLEX_ITER1 (result from the earlier session, not re-run)"
+   "note": "north-face port B lines could not come round the corner (D0_B, D1_B, D7_B, D10_B open); DRVDD caps under the body had no 3V3D pour to drop into; recorded in route.py FLEX_ITER1 (result from the earlier session, not re-run)",
+   "basis": "before the dangling-copper cleanup"
   },
   {
    "n": 2,
    "what": "C1004 (10 uF DRVDD) under the body next to pin 41; C225 (pin 29) over the north L6 pour strip",
    "a2f": "68/73",
    "a2mf": "66/71",
-   "note": "same completion as the placement as is; D7 open in A2 as is, DA3 in A2 flexible"
+   "note": "same completion as the placement as is on the pre-cleanup boards (there D7 was open in A2 as is and DA3 in A2 flexible)",
+   "basis": "before the dangling-copper cleanup"
   },
   {
    "n": 3,
@@ -22,18 +24,21 @@
    "a2mf": "67/71",
    "a2f_open": [
     "/3V3D",
-    "/ADC2+",
+    "/AD9238/D1_B_R",
+    "/fpga/D5",
     "/fpga/adc/3V0",
-    "/fpga/adc/REFLB"
+    "GND"
    ],
    "a2mf_open": [
     "/3V3D",
-    "/ADC2+",
-    "/fpga/adc/3V0"
+    "/ADC2-",
+    "/fpga/adc/3V0",
+    "GND"
    ],
-   "a2f_clk_gap_mm": 0.369,
-   "a2mf_clk_gap_mm": 0.334,
-   "note": ""
+   "a2f_clk_gap_mm": 0.725,
+   "a2mf_clk_gap_mm": 0.332,
+   "note": "existing /ADC2+ and /ADC1- leftovers removed first (prune_dangling): /ADC2+ and /ADC1- both routed; the iteration-3 shorts (R97 pad 2 on /ADC_VCMA, R98 pad 1 on the /ADC1- stub) are gone",
+   "basis": "after the dangling-copper cleanup (first sample, as in sim/route.json)"
   },
   {
    "n": 4,
@@ -68,7 +73,8 @@
    ],
    "a2f_clk_gap_mm": 0.222,
    "a2mf_clk_gap_mm": 0.103,
-   "note": ""
+   "note": "",
+   "basis": "before the dangling-copper cleanup"
   },
   {
    "n": 5,
@@ -90,7 +96,8 @@
    ],
    "a2f_clk_gap_mm": 0.285,
    "a2mf_clk_gap_mm": 0.466,
-   "note": ""
+   "note": "",
+   "basis": "before the dangling-copper cleanup"
   },
   {
    "n": 6,
@@ -119,10 +126,11 @@
    ],
    "a2f_clk_gap_mm": 0.369,
    "a2mf_clk_gap_mm": 0.134,
-   "note": ""
+   "note": "",
+   "basis": "before the dangling-copper cleanup"
   }
  ],
- "repeat_of_iteration_3": {
+ "repeat_of_iteration_3_before_cleanup": {
   "a2f": {
    "first": {
     "routed": "68/73",
@@ -165,6 +173,194 @@
      "/fpga/adc/3V0"
     ],
     "clk_gap_mm": 0.123
+   }
+  }
+ },
+ "repeat_cleaned": {
+  "a1": {
+   "first": {
+    "routed": "48/50",
+    "open": [
+     "/3V3D",
+     "GND"
+    ],
+    "clk_gap_mm": 0.6,
+    "clock_skew_ps": 130.8,
+    "longest_mm": 18.45,
+    "new_errors": 4,
+    "new_errors_by_type": {
+     "error:clearance": 1,
+     "error:track_dangling": 3
+    }
+   },
+   "repeat": {
+    "routed": "48/50",
+    "open": [
+     "/fpga/adc/3V0",
+     "GND"
+    ],
+    "clk_gap_mm": 0.724,
+    "clock_skew_ps": 100.0,
+    "longest_mm": 29.08,
+    "new_errors": 3,
+    "new_errors_by_type": {
+     "error:clearance": 1,
+     "error:track_dangling": 2
+    }
+   }
+  },
+  "a2": {
+   "first": {
+    "routed": "61/73",
+    "open": [
+     "/fpga/ADC_OE1",
+     "/fpga/ADC_OE2",
+     "/fpga/ADC_SHDN1",
+     "/fpga/ADC_SHDN2",
+     "/fpga/D3",
+     "/fpga/D6",
+     "/fpga/DA5",
+     "/fpga/DA6",
+     "/fpga/DA7",
+     "/fpga/adc/3V0",
+     "/fpga/adc/REFLB",
+     "GND"
+    ],
+    "clk_gap_mm": 0.103,
+    "clock_skew_ps": 77.2,
+    "longest_mm": 20.84,
+    "new_errors": 2,
+    "new_errors_by_type": {
+     "error:clearance": 1,
+     "error:track_dangling": 1
+    }
+   },
+   "repeat": {
+    "routed": "70/73",
+    "open": [
+     "/3V3D",
+     "/fpga/adc/3V0",
+     "GND"
+    ],
+    "clk_gap_mm": 0.125,
+    "clock_skew_ps": 121.7,
+    "longest_mm": 27.41,
+    "new_errors": 2,
+    "new_errors_by_type": {
+     "error:clearance": 1,
+     "error:track_dangling": 1
+    }
+   }
+  },
+  "a2m": {
+   "first": {
+    "routed": "67/71",
+    "open": [
+     "/3V3D",
+     "/fpga/adc/3V0",
+     "/fpga/adc/REFHB",
+     "GND"
+    ],
+    "clk_gap_mm": 0.321,
+    "clock_skew_ps": 120.2,
+    "longest_mm": 25.34,
+    "new_errors": 2,
+    "new_errors_by_type": {
+     "error:clearance": 1,
+     "error:track_dangling": 1
+    }
+   },
+   "repeat": {
+    "routed": "66/71",
+    "open": [
+     "/3V3D",
+     "/fpga/DA6",
+     "/fpga/adc/3V0",
+     "/fpga/adc/REFHB",
+     "GND"
+    ],
+    "clk_gap_mm": 0.116,
+    "clock_skew_ps": 120.4,
+    "longest_mm": 28.76,
+    "new_errors": 2,
+    "new_errors_by_type": {
+     "error:clearance": 1,
+     "error:track_dangling": 1
+    }
+   }
+  },
+  "a2f": {
+   "first": {
+    "routed": "68/73",
+    "open": [
+     "/3V3D",
+     "/AD9238/D1_B_R",
+     "/fpga/D5",
+     "/fpga/adc/3V0",
+     "GND"
+    ],
+    "clk_gap_mm": 0.725,
+    "clock_skew_ps": 119.2,
+    "longest_mm": 21.68,
+    "new_errors": 2,
+    "new_errors_by_type": {
+     "error:clearance": 1,
+     "error:track_dangling": 1
+    }
+   },
+   "repeat": {
+    "routed": "69/73",
+    "open": [
+     "/3V3D",
+     "/fpga/DA10",
+     "/fpga/adc/3V0",
+     "GND"
+    ],
+    "clk_gap_mm": 0.103,
+    "clock_skew_ps": 72.7,
+    "longest_mm": 23.1,
+    "new_errors": 2,
+    "new_errors_by_type": {
+     "error:clearance": 1,
+     "error:track_dangling": 1
+    }
+   }
+  },
+  "a2mf": {
+   "first": {
+    "routed": "67/71",
+    "open": [
+     "/3V3D",
+     "/ADC2-",
+     "/fpga/adc/3V0",
+     "GND"
+    ],
+    "clk_gap_mm": 0.332,
+    "clock_skew_ps": 91.7,
+    "longest_mm": 32.16,
+    "new_errors": 2,
+    "new_errors_by_type": {
+     "error:clearance": 1,
+     "error:track_dangling": 1
+    }
+   },
+   "repeat": {
+    "routed": "66/71",
+    "open": [
+     "/3V3D",
+     "/fpga/DA6",
+     "/fpga/adc/3V0",
+     "/fpga/adc/REFLB",
+     "GND"
+    ],
+    "clk_gap_mm": 0.365,
+    "clock_skew_ps": 116.5,
+    "longest_mm": 22.74,
+    "new_errors": 2,
+    "new_errors_by_type": {
+     "error:clearance": 1,
+     "error:track_dangling": 1
+    }
    }
   }
  }

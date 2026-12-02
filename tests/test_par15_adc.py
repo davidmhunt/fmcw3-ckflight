@@ -196,6 +196,52 @@ def test_u39_table_has_psrr_and_keepout_has_every_run(facts):
     assert float(facts["keep_mm"]) > float(facts["drc_clearance"])
 
 
+def test_scratch_boards_cleaned_of_dangling_copper(facts):
+    """Independent-review fix: the leftovers of the LTC2292 removal are pruned from every run's scratch board, no
+    run has a short, and the report states the per-run DRC and open nets from the data."""
+    first = R["runs"]["a1"]["plan"]["dangling_removed"]
+    assert first["tracks"] > 0 and first["vias"] > 0
+    for k in RUNS:
+        r = R["runs"][k]
+        assert r["plan"]["dangling_removed"]["by_net"] == first["by_net"], k
+        assert "error:shorting_items" not in r["drc"]["new_by_type"], k
+        assert facts[f"r_{k}_shorts"] == "0"
+        assert facts[f"r_{k}_drc_types"] == ", ".join(
+            f"{v} {t.split(':', 1)[1]}" for t, v in sorted(r["drc"]["new_by_type"].items(), key=lambda kv: kv[0].split(':', 1)[1])
+            if t.startswith("error:"))
+        assert facts[f"r_{k}_mask"] == str(r["drc"]["new_by_type"].get("warning:solder_mask_bridge", 0))
+        assert facts[f"r_{k}_open_other"].split(", ") == (
+            [n for n in r["unrouted"] if n not in ("GND", "/3V3D", "/fpga/adc/3V0")] or ["none"])
+    assert facts["shorts_total"] == "0"
+    text = (AN / "writeup.md").read_text()
+    for stale in ("one analog input or reference line", "only run that routed", "OEB_A (B2 to pin 59", "no other part moved",
+                  "met by chance", "65 to 72 new solder-mask"):
+        assert stale not in text, stale
+    # the text names the analog/reference lines that stay open in the first sample
+    for n in ("REFHB", "REFLB", "/ADC2-"):
+        assert n in text and any(u.endswith(n) for k in RUNS for u in R["runs"][k]["unrouted"]), n
+
+
+def test_rules_row_ranges_cover_every_run_named(facts):
+    """The A2 column of the rules table spans all four A2 runs (skew, resistor stub, capture window)."""
+    sk = [R["runs"][k]["clock"]["skew_ps"] for k in ("a2", "a2m", "a2f", "a2mf")]
+    row = next(r for r in (BUILD / "rules.csv").read_text().splitlines() if r.startswith("Clock skew"))
+    assert f"{min(sk):.0f} to {max(sk):.0f} ps" in row
+    assert facts["a2_skew_min"] == f"{min(sk):.0f}" and facts["a2_skew_max"] == f"{max(sk):.0f}"
+    ma = [R["runs"][k]["termination"]["max_adc_side_mm"] for k in ("a2", "a2m", "a2f", "a2mf")]
+    assert facts["a2_maxadc_min"] == f"{min(ma):.1f}" and facts["a2_maxadc_max"] == f"{max(ma):.1f}"
+    a1 = R["runs"]["a1"]["clock"]
+    assert ("meets" in facts["a1_skew_verdict"]) == a1["meets"] == (a1["skew_ps"] <= 100.0)
+
+
+def test_repeat_samples_recorded():
+    it = json.loads((SIM / "route_iterations.json").read_text())
+    for k in RUNS:
+        rc = it["repeat_cleaned"][k]
+        assert rc["first"]["routed"] == f'{R["runs"][k]["nets_routed"]}/{R["runs"][k]["nets_wanted"]}'
+        assert rc["repeat"]["routed"].endswith(f'/{R["runs"][k]["nets_wanted"]}')
+
+
 # ---------------------------------------------------------------- manifest
 def test_manifest_pins_ad9238_datasheet():
     entries = {e["id"]: e for e in yaml.safe_load((ROOT / "datasheets/manifest.yaml").read_text())["entries"]}
