@@ -1,5 +1,5 @@
 ---
-title: "1-RX power-up and power-down order for the ADC and the FPGA, with the chosen fixes F1c, F3a and F4e"
+title: "1-RX power-up and power-down order for the ADC and the FPGA, with the chosen fixes F1c, F1d, F3a and F4e"
 ---
 
 # 1. Question and result
@@ -7,15 +7,18 @@ title: "1-RX power-up and power-down order for the ADC and the FPGA, with the ch
 On the 1-RX board (`kicad-1rx/` with the rx1-02 changes) do the AD9237 pins with an AVDD + 0.3 V limit (VIN+, VIN-, CLK,
 PDWN; `adi-ad9237-datasheet` p.7) pass current into their clamp diodes while the rails come up and go down? Does CLK stay
 inside its limit in steady state at 20, 30 and 40 MSPS? Does the FPGA come up in the DS181 order by design? This is
-asked with the three fixes you chose on 2026-12-01 and part models fitted to their datasheets. Nothing under `kicad/` or
+asked with the four fixes you chose on 2026-12-01 and part models fitted to their datasheets. Nothing under `kicad/` or
 `kicad-1rx/` was written; the board is read headless. The 2026-11-25 run (no fix) stays in `sim/powerup.json` as the
-"before".
+"before"; the step 4 run with F1c, F3a and F4e stays in `sim/chosen.json` as "F1c only"; the run with F1d is `sim/chosen_f1d.json`.
 
 The chosen fixes:
 
 - **F1c**: TI TPS3808G09DBVR (SOT-23-6, LCSC C24584) on 1V0: SENSE on 1V0 (threshold 0.84 V), open-drain RESET on the U23
   EN node (R996 10k to 3V0 is the pull-up), VDD from 3V8, MR and CT open (20 ms delay). U23 starts only after 1V0,
   U25 follows on the U23 power-good. Both boards (the 2-RX through par-12).
+- **F1d** (added after the step 4 A6 result): TI TPS3808G18DBVR (SOT-23-6, LCSC C129330, U51) on 1V8: SENSE on 1V8 (threshold {{fact:g18_vit}} V,
+  {{fact:g18_vit_lo}} to {{fact:g18_vit_hi}} V over the sheet's accuracy), open-drain RESET on the U25 EN node (the U23 power-good node; R104 10k to 3V8 is the pull-up), VDD from 3V8, MR and CT open
+  (20 ms delay). It holds U25 off from VDD 0.8 V until 1V8 is up, so 3V3D (VCCO) follows 1V8 (VCCAUX) even when the LD39200 power-good cannot pull low at low VIN (A6). Both boards (the 2-RX through par-12).
 - **F3a**: R15 33 ohm becomes 68 ohm and a new 680 ohm 0402 (R997) goes from the CLK node to GND.
 - **F4e**: two Nexperia BAT54C,215 (common cathode SOT-23, LCSC C37704): D8 with its anodes on VIN+ and VIN-, D9 on CLK
   and PDWN, both cathodes on 3V0 at the AD9237 AVDD decoupling.
@@ -36,12 +39,15 @@ The chosen fixes:
   3V0 + 0.3 V ({{fact:clk_max_over_all}} V at most). The shortest pulse is {{fact:clk_min_pw_40}} ns at 40 MSPS against 8.8 ns.
 - **The clock path does not matter for IF up to 1 MHz** at any clock-net noise up to 10 mV rms. It starts to matter above about {{fact:f01_10mv}} MHz with 10 mV rms on the clock
   net, {{fact:f01_5mv}} MHz with 5 mV and {{fact:f01_1mv}} MHz with 1 mV (0.1 dB lost); the oscillator and buffer alone matter only above {{fact:f01_src}} MHz.
-- **FPGA power-up order is held by design** with F1c for the main set (the LD39200 power-good as assumed): 1V8 follows 1V0 by {{fact:m_on-VCCINT-VCCAUX}} ms and 3V3D by {{fact:m_on-VCCINT-VCCO}} ms over every corner and both TPS3808 ends (before: {{fact:mb_on-VCCINT-VCCAUX}} and
-  {{fact:mb_on-VCCINT-VCCO}} ms, timing only). VCCO - VCCAUX peaks at {{fact:vcco_vccaux_max}} V against 2.625 V. **Exception, the A6 case**: if the LD39200 power-good pulls low only from VIN 2.0 or 2.8 V (the sheet states nothing below 1.25 V), 3V3D (VCCO) starts at
-  {{fact:a6_vcco_start}} ms, before 1V0 passes 0.84 V ({{fact:a6_vccint_vit}} ms) and before 1V8 starts ({{fact:a6_vccaux_start}} ms), so the DS181 order fails for VCCO, and VCCO - VCCAUX reaches {{fact:a6_vm_28}} V, only {{fact:a6_vm_margin}} V under the 2.625 V limit (0 ms over). Power-off: {{fact:n_off_hold}} of {{fact:n_off}} rows hold; the DS181 recommendation fails for
-  1V8 and 3V3D against 1V0 and is accepted by you.
-- **Open**: the weak-diode and strong-clamp combination above; the PDWN low level at a 125 C diode ({{fact:pdwn_low_125}} V against 0.8 V; {{fact:pdwn_low_85}} V at 85 C); the A6 case above; the supervisor spot (the top side has no spot with pads 1.0 mm from the board edge);
-  the fast-corner 1V8 and 3V3D ramps are under the 0.2 ms of DS181 Table 7.
+- **FPGA power-up order is held by design** with F1c and F1d in every main case and every A6 case (the {{fact:n_runs_f1d}} runs of `sim/chosen_f1d.json`): 1V8 follows 1V0 by {{fact:m_on-VCCINT-VCCAUX}} ms, 3V3D follows 1V8 by {{fact:m_on-VCCAUX-VCCO}} ms (F1c only: {{fact:m4_on-VCCAUX-VCCO}} ms) and 1V0 by {{fact:m_on-VCCINT-VCCO}} ms
+  (before the fixes: {{fact:mb_on-VCCINT-VCCAUX}} and {{fact:mb_on-VCCINT-VCCO}} ms, timing only), also with both supervisors at either end of their sheet spread. VCCO - VCCAUX peaks at {{fact:f1d_vm_all}} V in every F1d run against 2.625 V.
+  **A6 is covered**: if the LD39200 power-good pulls low only from VIN 2.0 or 2.8 V (the sheet states nothing below 1.25 V), 3V3D (VCCO) with F1c only started at {{fact:a6_vcco_start}} ms, before 1V0 and 1V8, and VCCO - VCCAUX reached {{fact:a6_vm_28}} V ({{fact:a6_vm_margin}} V under the limit); with F1d it
+  starts at {{fact:f1d_a6_vcco_start}} ms, after 1V0 ({{fact:f1d_a6_vccint_vit}} ms) and 1V8 ({{fact:f1d_a6_vccaux_start}} ms), and VCCO - VCCAUX stays at {{fact:f1d_a6_vm}} V. Power-up pins with F1d: the same as step 4 to {{fact:f1d_up_same_mv}} mV, CLK peak {{fact:f1d_up_clk_peak}} V, PDWN {{fact:f1d_up_pdwn_peak}} V, no AD9237 clamp current above {{fact:f1d_up_clamp_all_na}} nA in any F1d run.
+  Power-off: {{fact:n_off_hold}} of {{fact:n_off}} rows hold; the DS181 recommendation fails for 1V8 and 3V3D against 1V0 and is accepted by you.
+- **Supervisor spots (pick one per supervisor, section 6b and 14)**: bottom side with no change of the board (U50 {{fact:SUP1_bottom_dist}} mm from U23 pin 6, U51 {{fact:U51_bottom_dist}} mm from U25 pin 5), or the top side. The top side needs the top edge moved up: **{{fact:sw_U50_min_ext_best}} mm** (the smallest tested) gives U50
+  a spot {{fact:sw_U50_1_dist}} mm from U23 pin 6; with no move U50 has only a far spot ({{fact:sw_U50_0_dist}} mm). U51 has no top-side spot at 0 mm and **{{fact:sw_U51_min_ext_best}} mm** gives it a spot {{fact:sw_U51_1_dist}} mm from U25 pin 5. {{fact:pair_short}}
+- **Open**: the weak-diode and strong-clamp combination above; the PDWN low level at a 125 C diode ({{fact:pdwn_low_125}} V against 0.8 V; {{fact:pdwn_low_85}} V at 85 C); the supervisor spots (your pick);
+  the fast-corner 1V8 and 3V3D ramps are under the 0.2 ms of DS181 Table 7; the U25 EN node reaches {{fact:f1d_en_peak_hi}} V for under 1 ms while 3V8 rises, between the LD39200 EN levels 0.5 V and 1.2 V (A16).
 
 # 2. Facts from the datasheets
 
@@ -94,15 +100,16 @@ Each requirement, where it comes from, whether it is a damage limit or a recomme
 
 ![Power tree](build/power_tree.png)
 
-The 12 V regulators U17 (1V0), U18 (3V8), U19 (5V6) and U21 start together. Three links set an order: 3V0 from U39 enables U24 (3V3A) and U23 (1V8) through R993 and R996; the U23
-power-good enables U25 (3V3D); and with F1c the supervisor U50 holds the U23 EN node low until 1V0 is above 0.84 V. Nothing orders the rails at power-off.
+The 12 V regulators U17 (1V0), U18 (3V8), U19 (5V6) and U21 start together. Four links set an order: 3V0 from U39 enables U24 (3V3A) and U23 (1V8) through R993 and R996; the U23
+power-good enables U25 (3V3D); with F1c the supervisor U50 holds the U23 EN node low until 1V0 is above 0.84 V; and with F1d the supervisor U51 holds the U25 EN node (the U23 power-good node) low until 1V8 is above {{fact:g18_vit}} V. Nothing orders the rails at power-off.
 
-**Power-up, step by step** (times from the {{fact:n_main}} main cases):
+**Power-up, step by step** (times from the {{fact:n_main}} main cases of `sim/chosen_f1d.json`):
 
-1. 12 V rises. U17, U18 and U19 start together at {{fact:1V0_start}} ms and reach 90 % at {{fact:1V0_up90}} ms. U50 has VDD from 3V8 and holds the U23 EN node low (RESET is low from VDD 0.8 V).
+1. 12 V rises. U17, U18 and U19 start together at {{fact:1V0_start}} ms and reach 90 % at {{fact:1V0_up90}} ms. U50 and U51 have VDD from 3V8 and hold the U23 and U25 EN nodes low (RESET is low from VDD 0.8 V).
 2. U39 follows 3V8: 3V0 reaches 90 % at {{fact:3V0_up90}} ms and passes the EN level at {{fact:t_en_min}} to {{fact:t_en_max}} ms. U24 (3V3A) starts {{fact:start_3v3a_after_3v0}} ms after 3V0 starts and reaches 90 % at {{fact:3V3A_up90}} ms.
 3. 1V0 passes 0.84 V at {{fact:t_1v0vit_min}} to {{fact:t_1v0vit_max}} ms; U50 releases the U23 EN node {{fact:tps_td_min}} to {{fact:tps_td_max}} ms later: U23 starts at {{fact:t_u23_min}} to {{fact:t_u23_max}} ms and reaches 90 % at {{fact:1V8_up90}} ms.
-4. The U23 power-good enables U25: 3V3D reaches 90 % at {{fact:3V3D_up90}} ms, {{fact:m_on-VCCAUX-VCCO}} ms after 1V8.
+4. 1V8 passes {{fact:g18_vit}} V (plus hysteresis) at {{fact:t_1v8vit_min}} to {{fact:t_1v8vit_max}} ms; U51 releases the U25 EN node ({{fact:t_u25_rel}} ms later, CT open) at {{fact:t_u25_min}} to {{fact:t_u25_max}} ms. U25 starts and 3V3D reaches 90 % at {{fact:3V3D_up90}} ms,
+   {{fact:m_on-VCCAUX-VCCO}} ms after 1V8 (F1c only: 3V3D at {{fact:s4_3V3D_up90}} ms, {{fact:m4_on-VCCAUX-VCCO}} ms after 1V8).
 
 ![Power-up timeline](build/timeline_up.png)
 
@@ -111,13 +118,13 @@ power-good enables U25 (3V3D); and with F1c the supervisor U50 holds the U23 EN 
 1. 12 V falls at once and the bucks stop at their input UVLO; every LDO loses its input. No enable or power-good can set an off order, because it acts after its source rail has fallen.
 2. Each rail falls through its own stored charge into its load. Time to 10 % after removal: 3V0 {{fact:fall10_ti_3V0}} ms with the TI U39 model or {{fact:fall10_ns_3V0}} ms with a one-way U39, 3V3A {{fact:3V3A_fall10}} ms (over all cases), 1V0 {{fact:1V0_fall10}} ms,
    1V8 {{fact:1V8_fall10}} ms, 3V3D {{fact:3V3D_fall10}} ms.
-3. U50 pulls the U23 EN node low {{fact:t_u23off_min}} ms after removal, when 1V0 is under 0.84 V.
+3. U50 pulls the U23 EN node low {{fact:t_u23off_min}} ms after removal, when 1V0 is under 0.84 V; U51 pulls the U25 EN node low {{fact:t_u25off}} ms after removal, when 1V8 is under its threshold (the F1d run, removal at {{fact:t_off_f1d}} ms).
 4. VIN, CLK and PDWN follow 3V0 down; the pins sit above AVDD + 0.3 V for up to {{fact:dn_over_ms}} ms and the BAT54C take the current.
 
 ![Power-down timeline](build/timeline_down.png)
 
-**Order tables.** Margin is the later rail's 90 % time minus the earlier rail's over the 8 power corners x 2 IF levels x 2 U39 modes; "TPS3808 ends" are the
-early (VIT -1.5 %, td 12 ms) and late (VIT +1.5 %, hysteresis 2.5 %, td 28 ms) ends. Before is the 2026-11-25 run. Design means an enable or power-good chain forces it; a
+**Order tables.** Margin is the later rail's 90 % time minus the earlier rail's over the 8 power corners x 2 IF levels x 2 U39 modes; "ends" are the four combinations of U50 and U51 each at its
+early (VIT -1.5 %, td 12 ms) or late (VIT +1.5 %, hysteresis 2.5 %, td 28 ms) end. Before is the 2026-11-25 run; "F1c only" is the step 4 run. Design means an enable or power-good chain forces it; a
 chain from 3V0 forces the start of 3V3A, 1V8 and 3V3D but not the 90 % time.
 
 Power-up:
@@ -138,7 +145,7 @@ FPGA ramps against DS181 Table 7:
 
 # 5. Simulation and assumptions
 
-LTspice transient through `./run --sim` (`powerup_sim.py`; the chosen set by `chosen_sim.py`, results in `sim/chosen.json`; the report rebuilds from the JSON without the
+LTspice transient through `./run --sim` (`powerup_sim.py`; the chosen set by `chosen_sim.py`, results in `sim/chosen.json`, and with F1d by `chosen_sim.py --f1d`, `sim/chosen_f1d.json`, {{fact:n_runs_f1d}} runs and {{fact:n_checks_f1d_ok}} of {{fact:n_checks_f1d}} sanity checks; the report rebuilds from the JSON without the
 simulator): bucks U17, U18, U19 behavioural (the TI model is encrypted) with their UVLO and soft start; U39 the TI LP5907-3.0 model on file; U23, U24, U25 LD39200
 behavioural (start-up fitted to Figure 23, scaled to 0.1 and 0.3 ms); U45 the LT6231 subcircuit; U6 a 3.3 V CMOS source on 3V3D through R15; each AD9237 pin as its
 capacitance with clamp diodes to AVDD and AGND. With the chosen set: **U50** a TPS3808 subcircuit (RESET falls when SENSE is under VIT, released td after SENSE passes VIT + VHYS,
@@ -148,7 +155,8 @@ SENSE to RESET 20 us, driven only while VDD is at least VPOR 0.8 V, 750 ohm low-
 The clock runs (`clock_sim.py`, {{fact:clk_n_runs}} runs, {{fact:clk_n_checks}} sanity checks) toggle CLK at 20, 30 and 40 MSPS.
 
 The sets: the main set (8 power corners x IF zero and full scale x U39 TI model and one-way), the TPS3808 at its early and late ends, the BAT54C weak, weak with the strong AD9237 clamp, and
-strong, and the VPGMIN sweep (A6).
+strong, and the VPGMIN sweep (A6). With F1d (**U51**, a second TPS3808 subcircuit as U50: G18 VIT {{fact:g18_vit}} V +/-1.5 %, hysteresis 1 to 2.5 %, RESET low from VPOR 0.8 V, CT-open delay 12 / 20 / 28 ms, SENSE on 1V8, RESET on the U25 EN node with R104 10k to 3V8): the main set again, the four combinations of U50 and U51
+at their early and late ends (8 corners, IF full scale, both U39 modes), and the VPGMIN sweep (1.25, 2.0, 2.8 V, BAT54C typical, weak, weak with a strong clamp). The BAT54C, removal-diode and clock results of steps 4 and 5 are not rerun; the F1d run removes 12 V at {{fact:t_off_f1d}} ms and puts at most {{fact:f1d_dn_clamp_na}} nA into the AD9237 clamps at removal (step 4: {{fact:adc_clamp_max_na_all}} nA over the main set).
 
 Assumptions, each stated and swept or a datasheet corner:
 
@@ -161,8 +169,8 @@ is the pull-up, the sheet allows 10 kohm to 1 Mohm), MR and CT open. The simulat
 
 ![F1c: power-up and removal, fast and slow corner](build/f1c_result.png)
 
-**Result.** With F1c the FPGA power-up order is held by design in the main set (the LD39200 power-good as assumed; the A6 case, section 9, is the exception): the 1V8 90 % point follows 1V0's by {{fact:m_on-VCCINT-VCCAUX}} ms (TPS3808 ends {{fact:mt_on-VCCINT-VCCAUX}} ms) and 3V3D's by {{fact:m_on-VCCINT-VCCO}} ms ({{fact:mt_on-VCCINT-VCCO}} ms); 3V0 stays ahead of 1V8 and 3V3D
-by {{fact:m_on-3V0-1V8}} and {{fact:m_on-3V0-3V3D}} ms. VCCO - VCCAUX peaks at {{fact:vcco_vccaux_max}} V. No pin result depends on the TPS3808 end: the pins are within 1 mV across `main`, `tps_early` and `tps_late`.
+**Result.** With F1c (the step 4 run, `sim/chosen.json`) the FPGA power-up order is held by design in the main set (the LD39200 power-good as assumed; the A6 case was the exception, now covered by F1d, section 6b): the 1V8 90 % point follows 1V0's by {{fact:m4_on-VCCINT-VCCAUX}} ms and 3V3D's by {{fact:m4_on-VCCINT-VCCO}} ms; 3V0 stays ahead of 1V8 and 3V3D
+by {{fact:m4_on-3V0-1V8}} and {{fact:m4_on-3V0-3V3D}} ms. With F1d added the 1V8 margin is the same ({{fact:m_on-VCCINT-VCCAUX}} ms; with both supervisors at their ends {{fact:mt_on-VCCINT-VCCAUX}} ms). VCCO - VCCAUX peaks at {{fact:vcco_vccaux_max}} V. No pin result depends on the TPS3808 end: the pins are within 1 mV across `main`, `tps_early` and `tps_late`.
 
 **Placement options** (`chosen_space.py`; the part's courtyard clear of every courtyard on its side, pads clear of every pad, track, via and non-GND pour; each pad routed with the grid
 router of `analysis/11_board_1rx/route_space.py`; placement and routing stay yours):
@@ -179,9 +187,64 @@ Supervisor options in JLC stock (database read 2026-12-01, as recorded in the Re
 
 {{fact:md_sup_options}}
 
-**Open.** (a) The supervisor spot (above). (b) 1V8 and 3V3D ramp GND to 90 % in {{fact:ramp_1v8}} and {{fact:ramp_3v3d}} ms at the fast LDO corner, under the 0.2 ms minimum of DS181 Table 7; 1V8 was so before and 3V3D is new
+The top-edge search and the pick-one options for U50 and U51 are in section 6b. **Open.** (a) The supervisor spot (section 6b). (b) 1V8 and 3V3D ramp GND to 90 % in {{fact:ramp_1v8}} and {{fact:ramp_3v3d}} ms at the fast LDO corner, under the 0.2 ms minimum of DS181 Table 7; 1V8 was so before and 3V3D is new
 with F1c ({{fact:ramp_3v3d_before}} ms before: it now starts on a settled 3V8). The fast reading of Figure 23 is 0.10 ms, the fit gives 0.18 ms. No fix is proposed; the bench should read the ramps. (c) The 2-RX
 supervisor comes with par-12.
+
+# 6b. F1d: the supervisor on 1V8
+
+**Part and why.** U51 is a TPS3808G18DBVR, SOT-23-6, LCSC C129330 (JLC library type Extended, 7,723 in stock in the database read on 2026-12-01). SENSE on 1V8 (G18 threshold {{fact:g18_vit}} V, {{fact:g18_vit_lo}} to {{fact:g18_vit_hi}} V at the -1.5 / +1.5 % accuracy, `ti-tps3808-datasheet` p.3 Table 4-1 and p.6),
+VDD from 3V8, open-drain RESET on the U25 EN node (the net `Net-(U23-PG)`: R104 10k to 3V8 is the pull-up, shared with the U23 power-good; the sheet allows 10 kohm to 1 Mohm), MR and CT open (CT open gives 20 ms, 12 to 28 ms, p.7 Table 6.6). RESET is low from VDD 0.8 V (VPOR, p.6),
+so U25 is held off until 1V8 is above the threshold, whatever the LD39200 power-good does. **Why**: the step 4 A6 case. The LD39200 sheet states nothing about PG below VIN 1.25 V; if PG pulls low only from VIN 2.0 or 2.8 V, U25 followed its EN (R104 to 3V8) and 3V3D (VCCO) started at {{fact:a6_vcco_start}} ms, before 1V0 passes 0.84 V and before 1V8 starts,
+with VCCO - VCCAUX up to {{fact:a6_vm_28}} V ({{fact:a6_vm_margin}} V under the 2.625 V limit). Records: `parts/rx1_changes.csv` rx1-103, `parts/final_parts.csv` U51, `docs/board-changes.md`. Both boards (the 2-RX through par-12).
+
+![F1d: power-up, fast and slow corner, and the A6 sweep against step 4](build/f1d_result.png)
+
+**Result against step 4** ({{fact:n_runs_f1d}} LTspice runs, {{fact:n_checks_f1d_ok}} of {{fact:n_checks_f1d}} sanity checks; `chosen_sim.py --f1d`):
+
+{{fact:md_f1d_vs_step4}}
+
+- U51 releases the U25 EN node {{fact:t_u25_rel}} ms after 1V8 passes its threshold plus hysteresis (CT open, td 20 ms); with both supervisors at their ends ({{fact:f1d_n_ends}} runs) the release spans {{fact:f1d_ends_u25_min}} to {{fact:f1d_ends_u25_max}} ms and 3V3D reaches 90 % by {{fact:f1d_ends_3v3d_up90_max}} ms at the latest. Every power-up order holds in all of them (1V8 before 3V3D {{fact:f1d_ends_m_vccaux_vcco}} ms).
+- Pins at power-up: unchanged from step 4 to {{fact:f1d_up_same_mv}} mV (CLK peak {{fact:f1d_up_clk_peak}} V, PDWN {{fact:f1d_up_pdwn_peak}} V, VIN {{fact:f1d_up_vin_peak}} V); the AD9237 clamp current is at most {{fact:f1d_up_clamp_all_na}} nA at power-up in every F1d run, ends and A6 sweep included, against the 10 uA mark. With F1c only the A6 runs that pair the weak BAT54C with a strong clamp let up to {{fact:s4_a6_up_clamp_ua}} uA into the AD9237 at power-up (sets: {{fact:s4_a6_up_clamp_set}}); F1d takes that away with the early 3V3D.
+- Power-down: the rows are those of step 4. U50 late with U51 gives a worst margin of {{fact:f1d_off_vccovccaux_worst_us}} us on 3V3D off before 1V8 (step 4, U50 late: {{fact:s4_off_vccovccaux_worst_us}} us): a tie, not a new order.
+- Ramps (DS181 Table 7): the 1V8 and 3V3D ramps are those of the LD39200 start-up, 0.10 to 0.30 ms, as before (the fast corner under 0.2 ms, section 6).
+
+**A6 with F1d**, the same sweep as step 4 (VPGMIN 1.25, 2.0 and 2.8 V on two corners, three diode and clamp sets; {{fact:f1d_a6_n}} runs):
+
+{{fact:md_vpgmin_f1d}}
+
+In all {{fact:f1d_a6_n}} runs 3V3D starts after 1V0 and 1V8 and the DS181 order holds ({{fact:f1d_a6_n_up_ok}} of {{fact:f1d_a6_n}} runs have no clamp current above 10 uA at power-up; the {{fact:f1d_a6_n_ok}} that pass in all phases are all but the weak-diode, strong-clamp runs at removal, the case of section 8). CLK is {{fact:f1d_a6_clk_over}} V and PDWN {{fact:f1d_a6_pdwn_over}} V
+against AVDD + 0.3 V at power-up (CLK was {{fact:vpg20_clk_over}} V over at VPGMIN 2.0 V with F1c only). A6 moves from open to covered. The U25 EN node still follows 3V8 until U51's VDD passes VPOR 0.8 V: it peaks at {{fact:f1d_en_peak_lo}} to {{fact:f1d_en_peak_hi}} V for under 1 ms (F1c only: {{fact:s4_en_peak_lo}} to {{fact:s4_en_peak_hi}} V),
+between the LD39200 EN low maximum 0.5 V and high minimum 1.2 V (`st-ld39200-datasheet` p.7); the model switches at 1.2 V and U25 starts in no run, but the sheet states no response between the levels (A16).
+
+Every F1d main case, release times and order:
+
+{{fact:md_cases_f1d}}
+
+**Where U51 can go** (`chosen_space.py`, as for U50; placement and routing stay yours). Bottom side, within 12 mm of U25 pin 5: room found at ({{fact:U51_bottom_dist}} mm from the anchor), every pad routes, longest route {{fact:U51_bottom_len}} mm, {{fact:U51_bottom_vias}} vias in all, pads {{fact:edge_U51_bottom}} mm from the board edge.
+Top side, within 30 mm, pads 1.0 mm from the edge: {{fact:edge_U51_top}}. With the pads 0.5 mm inside, one spot {{fact:U51_top_edge05_dist}} mm from U25 pin 5, longest route {{fact:U51_top_edge05_len}} mm, {{fact:U51_top_edge05_vias}} vias.
+
+![U51, bottom side](build/u51_place_bottom.png)
+
+![U51, top side, pads 0.5 mm from the edge](build/u51_place_top.png)
+
+**Top-edge search for U50 and U51** (the top edge, today the line y = 66.8 mm, moved up 0, 1, 2 and 3 mm in the computed outline only; pads and courtyard at least 0.3 mm inside Edge.Cuts; the board file is not changed):
+
+{{fact:md_place_edge}}
+
+- **U50** (F1c): at 0 mm only the far spot ({{fact:sw_U50_0_dist}} mm from U23 pin 6, route {{fact:sw_U50_0_len}} mm, {{fact:sw_U50_0_vias}} vias). The smallest tested extension that gives a near spot is **{{fact:sw_U50_min_ext_best}} mm**: ({{fact:sw_U50_1_x}}, {{fact:sw_U50_1_y}}) rot {{fact:sw_U50_1_rot}}, {{fact:sw_U50_1_dist}} mm from U23 pin 6, longest route {{fact:sw_U50_1_len}} mm, {{fact:sw_U50_1_vias}} via; its pads sit within today's outline and its courtyard needs the 0.3 mm. The same spot at 2 and 3 mm (pad clearance {{fact:sw_U50_2_edge}} and {{fact:sw_U50_3_edge}} mm).
+- **U51** (F1d): none at 0 mm. The smallest tested extension that gives a spot is **{{fact:sw_U51_min_ext_best}} mm**: ({{fact:sw_U51_1_x}}, {{fact:sw_U51_1_y}}) rot {{fact:sw_U51_1_rot}}, {{fact:sw_U51_1_dist}} mm from U25 pin 5, longest route {{fact:sw_U51_1_len}} mm, {{fact:sw_U51_1_vias}} vias; its pad copper extends about 0.04 mm above today's edge. The same spot at 2 and 3 mm.
+- **Both at once**: the best top-side spots of U50 and U51 at 1 to 3 mm are the same place (the two parts cannot both take it). {{fact:pair_how_text}}
+
+![U50 near spot with the top edge moved up 1 mm (dashed)](build/u50_place_ext1.png)
+
+![U51 near spot with the top edge moved up 1 mm (dashed)](build/u51_place_ext1.png)
+
+**Pick one per supervisor** (the options in one table; the extension is the move of the top edge, today's outline otherwise):
+
+{{fact:md_sup_pick}}
+
+**Open.** (a) The supervisor spots: your pick of A, B or C for each. (b) The U25 EN node peaks at {{fact:f1d_en_peak_hi}} V for under 1 ms while 3V8 rises (A16); the bench should look at U25 EN and 3V3D in the first millisecond. (c) The 2-RX supervisors come with par-12.
 
 # 7. F3a: the CLK divider
 
@@ -261,12 +324,12 @@ The same sets, pin by pin and diode by diode (worst over the runs of each set):
 
 {{fact:md_sets_pins}}
 
-A6: the PG behaviour of the LD39200 below VIN 1.25 V is not on its sheet. If PG pulls low only from VPGMIN 2.0 or 2.8 V, U25 follows its EN (R104 10k to 3V8) and 3V3D starts before 3V0. With F1c and F4e:
+A6: the PG behaviour of the LD39200 below VIN 1.25 V is not on its sheet. If PG pulls low only from VPGMIN 2.0 or 2.8 V, U25 follows its EN (R104 10k to 3V8) and, without F1d, 3V3D starts before 3V0. With F1c and F4e only (the step 4 run, `sim/chosen.json`); the same sweep with F1d is in section 6b:
 
 {{fact:md_vpgmin}}
 
-At VPGMIN 2.0 V CLK is {{fact:vpg20_clk_over}} V over at power-up with the typical BAT54C but no clamp current; VCCO - VCCAUX during that pulse peaks at {{fact:vpg_vm_max}} V, under 2.625 V (at VPGMIN 2.8 V it reaches {{fact:a6_vm_28}} V, {{fact:a6_vm_margin}} V under the limit: a thin margin). In this case the FPGA order also fails: 3V3D (VCCO) starts at {{fact:a6_vcco_start}} ms, before 1V0 passes 0.84 V ({{fact:a6_vccint_vit}} ms; 90 % at {{fact:a6_vccint_up90}} ms) and before 1V8 starts ({{fact:a6_vccaux_start}} ms). DS181 p.8 gives the order as a recommendation for minimum current and 3-stated I/O, not as a damage limit, and VCCO - VCCAUX stays under its limit, but it is not held by the circuit. Before the fixes the same case was {{fact:vpgmin_2_up_over}} to {{fact:vpgmin_28_up_over}} V over. With F1c the 3V3D pulse is no
-longer followed by 3V3D staying up: once 3V8 passes VPGMIN the U23 PG pulls low (U50 holds U23 off) and U25 stops until U50 releases U23. The bench should measure the PG level at low VIN.
+With F1c only, at VPGMIN 2.0 V CLK is {{fact:vpg20_clk_over}} V over at power-up with the typical BAT54C but no clamp current; VCCO - VCCAUX during that pulse peaks at {{fact:vpg_vm_max}} V, under 2.625 V (at VPGMIN 2.8 V it reaches {{fact:a6_vm_28}} V, {{fact:a6_vm_margin}} V under the limit: a thin margin). In that case the FPGA order also failed: 3V3D (VCCO) started at {{fact:a6_vcco_start}} ms, before 1V0 passes 0.84 V ({{fact:a6_vccint_vit}} ms; 90 % at {{fact:a6_vccint_up90}} ms) and before 1V8 starts ({{fact:a6_vccaux_start}} ms). DS181 p.8 gives the order as a recommendation for minimum current and 3-stated I/O, not as a damage limit. Before the fixes the same case was {{fact:vpgmin_2_up_over}} to {{fact:vpgmin_28_up_over}} V over. With F1c the 3V3D pulse is no
+longer followed by 3V3D staying up: once 3V8 passes VPGMIN the U23 PG pulls low (U50 holds U23 off) and U25 stops until U50 releases U23. **With F1d this is closed**: U51 holds U25 off until 1V8 is up, 3V3D starts at {{fact:f1d_a6_vcco_start}} ms in every A6 run and VCCO - VCCAUX stays at {{fact:f1d_a6_vm}} V. The bench should still measure the PG level at low VIN.
 
 # 10. Clock analysis: jitter
 
@@ -299,7 +362,7 @@ Placement and routing of every part (`chosen_space.py`, read only; the AD9237 is
 
 # 12. Declined or replaced fixes
 
-Declined by you on 2026-12-01 with their reasons (F1b, F2a, F2b, F2d, F5a, F4a, AVDD 3.3 V); the others were rejected in the 2026-11-25 run. Evidence is that run (before F1c, F3a and F4e).
+Declined by you on 2026-12-01 with their reasons (F1b, F2a, F2b, F2d, F5a, F4a, AVDD 3.3 V); the others were rejected in the 2026-11-25 run. Evidence is that run (before F1c, F1d, F3a and F4e). The 2026-11-25 label F1d (an EN divider on U18) is not the chosen F1d (the U51 supervisor).
 
 {{fact:md_declined}}
 
@@ -311,12 +374,13 @@ Probe 12 V removal with a trigger on 12 V and 3V0, CLK, VIN+, PDWN, 1V8, 3V3D an
 
 # 14. Result and what you decide
 
-1. **Supervisor spot.** Option 1 (bottom side, {{fact:SUP1_bottom_len}} mm route, {{fact:edge_SUP1_bottom}} mm from the edge) fits with room to spare. The top side has no spot with pads 1.0 mm from the edge; option 2 is the one spot with pads 0.5 mm from the edge, 25.6 mm from U23 and a {{fact:SUP1_top_edge05_len}} mm route. You pick the spot and route it.
-2. **FPGA power-up order in the A6 case.** If the LD39200 PG pulls low only from VIN 2.0 or 2.8 V, 3V3D starts before 1V0 and 1V8 and VCCO - VCCAUX reaches {{fact:a6_vm_28}} V ({{fact:a6_vm_margin}} V under the limit). Accept, or measure the PG level at bring-up (lay-03).
+1. **Supervisor spots, one per supervisor (section 6b).** U50 (F1c): A bottom side, {{fact:SUP1_bottom_dist}} mm from U23 pin 6, {{fact:SUP1_bottom_len}} mm route, no change of the board; B top side, far spot ({{fact:sw_U50_0_dist}} mm, route {{fact:sw_U50_0_len}} mm) with no change; C top side, near spot ({{fact:sw_U50_1_dist}} mm, route {{fact:sw_U50_1_len}} mm) with the top edge moved up
+   {{fact:sw_U50_min_ext_best}} mm. U51 (F1d): A bottom side, {{fact:U51_bottom_dist}} mm from U25 pin 5, {{fact:U51_bottom_len}} mm route, no change; B top side, none at 0 mm with the 0.3 mm rule (one spot with the pads 0.5 mm inside); C top side, ({{fact:sw_U51_1_dist}} mm, route {{fact:sw_U51_1_len}} mm) with the top edge moved up {{fact:sw_U51_min_ext_best}} mm. {{fact:pair_short}} You pick the spots and route them.
+2. **FPGA power-up order in the A6 case.** Covered by F1d: 3V3D starts at {{fact:f1d_a6_vcco_start}} ms, after 1V0 and 1V8, in every A6 run; VCCO - VCCAUX {{fact:f1d_a6_vm}} V. Measure the PG level and the U25 EN node at bring-up (lay-03) to confirm it; nothing is left to decide.
 3. **PDWN low level with D9B** on R992 10k: {{fact:pdwn_low_85}} V at 85 C, {{fact:pdwn_low_125}} V at 125 C against 0.8 V: keep D9B, lower R992, or take 85 C as the limit.
 4. **Weak BAT54C with a strong AD9237 clamp** lets {{fact:wcs_clk_ua}} uA into CLK at removal; both ends are assumptions (A1, A9). Accept, or measure at lay-03.
 5. **1V8 and 3V3D ramps** under DS181's 0.2 ms at the fast corner, and the power-off order as is (accepted): read the ramps at bring-up.
 
-Records: `parts/rx1_changes.csv` rows rx1-098 to rx1-102 (what rx1-03 applies), `parts/final_parts.csv` and `docs/board-changes.md`. No fix beyond F1c, F3a and F4e is proposed.
+Records: `parts/rx1_changes.csv` rows rx1-098 to rx1-103 (what rx1-03 applies), `parts/final_parts.csv` and `docs/board-changes.md`. No fix beyond F1c, F1d, F3a and F4e is proposed.
 
 Limitation of the saved data: `powerup_sim.py` saves 400 points per trace; the time axes of the figures are rebuilt from those points and the window (0 to t_off - 1 ms, t_off - 0.5 ms to the stop).

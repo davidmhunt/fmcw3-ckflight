@@ -1,6 +1,7 @@
 """Room and routes for the chosen set of rx1-05 (the user, 2026-12-01), on the real footprints. Read only.
 
-Run: ./run --native python3 analysis/15_rx1_powerup/chosen_space.py [--board PCB]
+Run: ./run --native python3 analysis/15_rx1_powerup/chosen_space.py [--board PCB] [--pair-only]
+(--pair-only: only the U50 + U51 at once sweep, place_edge_pair.csv; the full run also does it after the sweep)
 
 Parts (KiCad library footprints and courtyards, as fix_space.py after 2ad356d):
 - SUP1  TPS3808G09DBVR, SOT-23-6 (ti-tps3808-datasheet p.4 Fig 5-1: 1 RESET, 2 GND, 3 MR, 4 CT, 5 SENSE,
@@ -188,7 +189,9 @@ def main():
     ap.add_argument('--skip', default='', help='part names to skip (quick iteration; the CSVs then lack them)')
     ap.add_argument('--sweep-only', action='store_true', help='only the top-edge sweep (place_edge.csv); leaves the other CSVs')
     ap.add_argument('--no-sweep', action='store_true', help='skip the top-edge sweep')
+    ap.add_argument('--pair-only', action='store_true', help='only the U50 + U51 together sweep (place_edge_pair.csv)')
     a = ap.parse_args()
+    a.sweep_only = a.sweep_only or a.pair_only
     b = pcbnew.LoadBoard(a.board)
     obs, zones = ps.obstacles(b)
     courts = fs.courtyards(b)
@@ -315,10 +318,69 @@ def main():
             w = csv.DictWriter(fh, fieldnames=rkeys)
             w.writeheader()
             w.writerows(rrow)
-    if not a.no_sweep:
-        sweep(b, obs, zones, courts, [
-            ('U50', 'TPS3808G09 on 1V0, RESET on the U23 EN node', ('U23', '6'), pads6, court6, sup_conn),
-            ('U51', 'TPS3808G18 on 1V8, RESET on the U25 EN node', ('U25', '5'), pads51, court51, u51_conn)])
+    sups = [('U50', 'TPS3808G09 on 1V0, RESET on the U23 EN node', ('U23', '6'), pads6, court6, sup_conn),
+            ('U51', 'TPS3808G18 on 1V8, RESET on the U25 EN node', ('U25', '5'), pads51, court51, u51_conn)]
+    if a.pair_only:
+        pair_sweep(b, obs, zones, courts, sups)
+    elif not a.no_sweep:
+        sweep(b, obs, zones, courts, sups)
+        pair_sweep(b, obs, zones, courts, sups)
+
+
+OUT_PAIR = os.path.join(HERE, 'place_edge_pair.csv')
+
+
+def pair_sweep(b, obs, zones, courts, sups):
+    """Both top-side supervisors at once: U50 takes its first routable spot, its body and courtyard then block
+    the search for U51 (and the reverse order when that fails), at top edge +0, 1, 2 and 3 mm. Writes
+    place_edge_pair.csv, one row per placed part and order tried."""
+    old_top = min(y for _, y in outline_segments(b)[1])
+    rows = []
+    for ext in (0, 1, 2, 3):
+        eb = ExtBoard(b, ext)
+        gs = []
+        for ref, what, anchor, pads, court, conn in sups:
+            gs.append(dict(part=ref, what=what, anchor=anchor, radius=30.0, sides='F', pads=pads, court=court,
+                           conn=conn, block=False, edge_cl=SWEEP_EDGE, court_cl=SWEEP_EDGE, ext=float(ext)))
+        for order in ((0, 1), (1, 0)):
+            ob = {s: list(v) for s, v in obs.items()}
+            co = {s: list(v) for s, v in courts.items()}
+            placed = []
+            for k in order:
+                g = gs[k]
+                first = None
+                for c in candidates(b, g, ob, zones, co, SWEEP_TRY):
+                    r, ok = route_pads(eb, g, c)
+                    if ok:
+                        first = (c, r)
+                        break
+                if first is None:
+                    placed.append((g['part'], None, None))
+                    break
+                c, r = first
+                ob[c[1]].append(c[5])
+                co[c[1]].append(c[7])
+                placed.append((g['part'], c, r))
+            print('pair ext', ext, 'order', [g['part'] for g in (gs[order[0]], gs[order[1]])],
+                  [(p, None if c is None else (c[2], c[3], c[4], round(c[0], 1))) for p, c, _ in placed])
+            for pos, (ref, c, r) in enumerate(placed):
+                base = dict(ext_mm=ext, top_edge_y=round(old_top - ext, 2), order='%s then %s' % tuple(
+                    gs[k]['part'] for k in order), part=ref, position=pos + 1)
+                if c is None:
+                    rows.append(dict(base, found=False))
+                    continue
+                d, side, x, y, rot, body, pp, cy = c
+                rows.append(dict(base, found=True, part_x=x, part_y=y, rot=rot, dist_from_anchor_mm=round(d, 1),
+                                 length_mm='; '.join('%s %s' % (q['role'], q['length_mm']) for q in r),
+                                 vias=sum(int(q['vias'] or 0) for q in r)))
+            if all(c is not None for _, c, _ in placed) and len(placed) == 2:
+                break  # the first order that fits both is enough
+    keys = ['ext_mm', 'top_edge_y', 'order', 'part', 'position', 'found', 'part_x', 'part_y', 'rot',
+            'dist_from_anchor_mm', 'length_mm', 'vias']
+    with open(OUT_PAIR, 'w', newline='') as fh:
+        w = csv.DictWriter(fh, fieldnames=keys)
+        w.writeheader()
+        w.writerows(rows)
 
 
 class ExtBoard:

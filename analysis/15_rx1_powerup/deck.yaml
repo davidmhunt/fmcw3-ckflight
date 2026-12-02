@@ -3,18 +3,23 @@ template: reports/templates/CPSL@Duke_Template.pptx
 slides:
 - layout: title
   title: 1-RX power-up and power-down order
-  subtitle: 'ADC and FPGA with the chosen fixes F1c, F3a and F4e: no clamp current into the AD9237, CLK inside its limit at 20, 30 and 40 MSPS, FPGA power-up order held by design'
+  subtitle: 'ADC and FPGA with the chosen fixes F1c, F1d, F3a and F4e: no clamp current into the AD9237, CLK inside its limit at 20, 30 and 40 MSPS, FPGA power-up order held by design'
   subtitle_pt: 20
 - layout: bullet
-  title: Result at a glance
+  title: Result at a glance (1 of 2)
   bullets:
   - 'Power-up passes in all 32 cases. The closest pin is PDWN at -0.204 V against AVDD + 0.3 V (before: CLK and PDWN at -0.013 V).'
   - '12 V removal: no pin passes clamp current into the AD9237. At most 4.97 nA against the 10 uA input current (before: 11.8 mA on VIN, 27.4 mA on CLK). The two BAT54C take up to 18.6 mA while the pins are over, up to 0.7 ms.'
   - With the TI U39 model the pins still sit +0.039 V over AVDD + 0.3 V for that time (the diode drop); with a one-way U39 output none is over (-0.040 V).
   - 'CLK in steady state: 2.922 V nominal, 3.040 V at 3V3D +5 % and 3V0 -5 % (limit 3V0 + 0.3 V); shortest pulse 10.94 ns at 40 MSPS against 8.8 ns. The clock path does not matter for IF up to 1 MHz.'
-  - 'FPGA power-up: 1V0, then 1V8, then 3V3D, held by design with F1c in the main set: 1V8 follows 1V0 by +19.81 to +20.15 ms (was -2.94 to +0.55 ms). Exception, A6: if the LD39200 PG pulls low only from VIN 2.0 or 2.8 V, 3V3D starts at 1.44 to 2.27 ms, before 1V0 (4.92 to 4.97 ms) and 1V8, and VCCO - VCCAUX reaches 2.604 V (0.021 V under 2.625 V). Power-off order: as is, accepted by you on 2026-12-01.'
-  - 'Open: weak BAT54C with a strong AD9237 clamp lets 27.1 uA into CLK at removal; the PDWN low level at 125 C; the A6 case; the supervisor spot (no top-side spot with pads 1 mm from the board edge). Nothing under kicad/ or kicad-1rx/ was changed.'
-  note: Every number comes from a datasheet on file (manifest id and page) or from the LTspice runs of this analysis (analysis/15_rx1_powerup/sim). The choices F1c, F3a and F4e are yours (2026-12-01); no other fix is proposed.
+  note: Every number comes from a datasheet on file (manifest id and page) or from the LTspice runs of this analysis (analysis/15_rx1_powerup/sim). The choices F1c, F1d, F3a and F4e are yours (2026-12-01); no other fix is proposed.
+- layout: bullet
+  title: Result at a glance (2 of 2)
+  bullets:
+  - 'FPGA power-up: 1V0, then 1V8, then 3V3D, held by design with F1c and F1d in every main and A6 case (114 runs): 1V8 follows 1V0 by +19.81 to +20.15 ms (was -2.94 to +0.55 ms), 3V3D follows 1V8 by +20.15 to +20.39 ms; VCCO - VCCAUX at most 1.498 V. A6 is covered: without F1d 3V3D started at 1.44 to 2.27 ms, before 1V0 and 1V8 (VCCO - VCCAUX 2.604 V); with F1d at 45.1 to 45.5 ms. Power-off order: as is, accepted by you on 2026-12-01.'
+  - 'Supervisor spots (your pick, last slides): bottom side needs no change of the board (U50 7.7 mm, U51 5.5 mm from its anchor). On the top side U50 needs the top edge moved up 1 mm for a near spot, U51 1 mm; with no move U50 has only a far spot and U51 none.'
+  - 'Open: weak BAT54C with a strong AD9237 clamp lets 27.1 uA into CLK at removal; the PDWN low level at 125 C; the supervisor spots; the U25 EN node reaches 0.78 V for under 1 ms (A16). Nothing under kicad/ or kicad-1rx/ was changed.'
+  note: Every number comes from a datasheet on file (manifest id and page) or from the LTspice runs of this analysis (analysis/15_rx1_powerup/sim). The choices F1c, F1d, F3a and F4e are yours (2026-12-01); no other fix is proposed.
 - layout: table
   title: What the ADC needs (AD9237)
   table: adc_needs.csv
@@ -53,40 +58,40 @@ slides:
 - layout: figure
   title: 'Power tree: what feeds and what enables each rail'
   figure: power_tree.png
-  note: 'The 12 V regulators start together. Three links set an order: 3V0 (ADC) enables U24 and U23, the U23 power-good enables U25, and with F1c the supervisor U50 holds U23 off until 1V0 is up. U17 itself has no input from any other rail.'
-  sources: kicad-1rx netlist with the rx1-02 changes (sequence.py); parts/rx1_changes.csv rx1-098
+  note: 'The 12 V regulators start together. Four links set an order: 3V0 (ADC) enables U24 and U23, the U23 power-good enables U25, with F1c the supervisor U50 holds U23 off until 1V0 is up, and with F1d the supervisor U51 holds U25 off until 1V8 is up. U17 itself has no input from any other rail.'
+  sources: kicad-1rx netlist with the rx1-02 changes (sequence.py); parts/rx1_changes.csv rx1-098, rx1-103
 - layout: figure
   title: Power-up, step by step
   figure: timeline_up.png
   bullets:
-  - 12 V rises. U17, U18 and U19 start together (0.7 to 0.9 ms) and reach 90 % at 3.2 to 5.3 ms. U50 has its supply from 3V8 and holds the U23 EN node low (RESET is low from VDD 0.8 V).
+  - 12 V rises. U17, U18 and U19 start together (0.7 to 0.9 ms) and reach 90 % at 3.2 to 5.3 ms. U50 and U51 have their supply from 3V8 and hold the U23 and U25 EN nodes low (RESET is low from VDD 0.8 V).
   - U39 follows 3V8. 3V0 reaches the EN level at 2.19 to 3.52 ms and U24 (3V3A) starts 0.03 to 0.09 ms after 3V0 starts. U23 and U25 do not start.
   - '1V0 passes 0.84 V at 3.05 to 4.97 ms. U50 releases the U23 EN node 12 to 28 ms later (CT open): U23 starts at 23.1 to 25.0 ms.'
-  - 'U23 reaches 90 % first, its power-good starts U25: the 3V3D 90 % point follows the 1V8 one by +0.12 to +0.34 ms.'
-  sources: analysis/15_rx1_powerup/sim/chosen.json, 32 main cases (8 power corners x IF 0 / full scale x two U39 models)
+  - '1V8 passes 1.670 V at 23.2 to 25.4 ms. U51 releases the U25 EN node 20.02 ms later (43.2 to 45.4 ms): U25 starts and the 3V3D 90 % point follows the 1V8 one by +20.15 to +20.39 ms (F1c only: +0.12 to +0.34 ms).'
+  sources: analysis/15_rx1_powerup/sim/chosen_f1d.json, 32 main cases (8 power corners x IF 0 / full scale x two U39 models)
 - layout: figure
   title: Power-down at 12 V removal, step by step
   figure: timeline_down.png
   bullets:
   - 12 V is removed at 40 ms. The bucks stop at their input UVLO and every LDO loses its input; no enable or power-good can set an off order, because it acts after its source rail has fallen.
   - 'Each rail falls through its own stored charge into its load. Time to 10 % after removal: 3V0 1.73 to 1.76 ms (TI U39) or 3.55 to 3.57 ms (one-way U39), 1V0 3.06, 1V8 3.61 to 3.65, 3V3D 6.69 ms.'
-  - U50 pulls the U23 EN node low 0.66 ms after removal, when 1V0 is under 0.84 V, so U23 cannot restart on a partial recovery.
+  - U50 pulls the U23 EN node low 0.66 ms after removal, when 1V0 is under 0.84 V, so U23 cannot restart on a partial recovery; U51 does the same for the U25 EN node when 1V8 is under its threshold (0.77 to 0.81 ms).
   - '3V0 falls first, so VIN, CLK and PDWN sit above AVDD + 0.3 V for up to 0.7 ms (before F4e: 11.8 and 27.4 mA into the AD9237). The BAT54C now carry it.'
   sources: 'analysis/15_rx1_powerup/sim/chosen.json; U39 modes: ti-lp5907-datasheet p.3, p.6; A9'
 - layout: table
   title: 'Power-up orders: who needs, what holds'
   table: order_on_chosen.csv
   widths:
+  - 1.5
+  - 1.0
+  - 1.7
+  - 1.2
+  - 2.0
   - 1.6
-  - 1.1
-  - 1.85
-  - 1.35
-  - 2.1
-  - 1.35
-  - 2.2
-  - 0.55
-  size: 9.5
-  max_h: 4.5
+  - 2.7
+  - 0.5
+  size: 9
+  max_h: 4.6
   fill:
     3:
       damage: bad
@@ -95,8 +100,8 @@ slides:
     7:
       true: good
       false: bad
-  note: 'Margin: later rail 90 % time minus earlier rail 90 % time over the 8 power corners x 2 IF levels x 2 U39 modes; TPS3808 ends: its early and late ends (VIT -1.5 % with td 12 ms, VIT +1.5 % with td 28 ms). Before: the 2026-11-25 run, no fix.'
-  sources: analysis/15_rx1_powerup/sequence.csv; sim/chosen.json (main, tps_early, tps_late); sim/powerup.json (before)
+  note: 'Margin: later rail 90 % time minus earlier rail 90 % time over the 8 power corners x 2 IF levels x 2 U39 modes; ends: the four combinations of U50 and U51 each at its early (VIT -1.5 %, td 12 ms) or late end (VIT +1.5 %, td 28 ms). Before: the 2026-11-25 run, no fix; F1c only: the step 4 run.'
+  sources: analysis/15_rx1_powerup/sequence.csv; sim/chosen_f1d.json (main, ends, vpgmin); sim/chosen.json (F1c only); sim/powerup.json (before)
 - layout: table
   title: Power-down orders at 12 V removal
   table: order_off_chosen.csv
@@ -197,9 +202,9 @@ slides:
   title: 'F1c: what stays open'
   fields:
   - - Supervisor spot
-    - Option 1 (bottom side) fits with room to spare. The top side has no spot with pads 1.0 mm from the edge; option 2 has pads 0.5 mm from it and a 31.0 mm route. You pick the spot and route it, rx1-03 applies the nets.
+    - Option 1 (bottom side) fits with room to spare. The top side has no spot with pads 1.0 mm from the edge; option 2 has pads 0.5 mm from it and a 31.0 mm route; with the top edge moved up 1 mm a near spot opens (10.3 mm from U23 pin 6). You pick the spot (pick-one slide at the end) and route it, rx1-03 applies the nets.
   - - A6 case
-    - If the LD39200 PG pulls low only from VIN 2.0 or 2.8 V, 3V3D starts at 1.44 to 2.27 ms, before 1V0 (4.92 to 4.97 ms) and 1V8; VCCO - VCCAUX reaches 2.604 V, 0.021 V under 2.625 V. Bring-up measures the PG level.
+    - 'Covered by F1d (next section): without it 3V3D started at 1.44 to 2.27 ms, before 1V0 (4.92 to 4.97 ms) and 1V8, with VCCO - VCCAUX 2.604 V; with F1d it starts at 45.1 to 45.5 ms. Bring-up still measures the PG level.'
   - - FPGA ramps
     - 1V8 and 3V3D ramp GND to 90 % in 0.10 to 0.30 and 0.10 to 0.29 ms at the fast LDO corner, under the 0.2 ms minimum of DS181 Table 7 (3V3D was 0.56 to 1.68 ms before F1c). The fast reading of Figure 23 is 0.10 ms; the fit gives 0.18 ms.
   - - Why it is open
@@ -208,6 +213,123 @@ slides:
     - The 2-RX supervisor goes in through par-12; the power-up runs here are the 1-RX board.
   fig_w: 5.6
   sources: amd-ds181-artix7-datasheet p.9 Table 7; st-ld39200-datasheet p.13; sim/chosen.json
+- layout: summary
+  title: 'F1d: supervisor U51 holds U25 off until 1V8 is up'
+  rows:
+  - - Part
+    - TI TPS3808G18DBVR, SOT-23-6, LCSC C129330 (JLC Extended, 7,723 in stock), reference U51
+  - - Watches
+    - '1V8 on SENSE: threshold 1.670 V (1.645 to 1.695 V over the sheet''s accuracy)'
+  - - Does
+    - Open-drain RESET holds the U25 EN node (the U23 PG node) low until 1V8 is above its threshold
+  - - Delay
+    - 'CT open: 20 ms typical, 12 to 28 ms'
+  - - Wiring
+    - VDD 3V8, GND, MR and CT open; R104 10k to 3V8 is the pull-up, shared with the U23 PG
+  - - Why
+    - 'A6: if the LD39200 PG cannot pull low at low VIN, U25 started with 3V8 and 3V3D (VCCO) came before 1V0 and 1V8'
+  - - Both boards
+    - Same part and wiring on the 2-RX (par-12)
+  figure: f1d_result.png
+  fig_w: 7.4
+  caption: 'Simulated. U51 releases the U25 EN node 20.02 ms after 1V8 passes 1.670 V (at 43.2 to 45.4 ms); 3V3D follows 1V8 by +20.15 to +20.39 ms. In the A6 runs 3V3D starts at 45.1 to 45.5 ms (before F1d: 1.44 to 2.27 ms).'
+  sources: ti-tps3808-datasheet p.3 Table 4-1, p.4 Figure 5-1 and Table 5-1, p.6, p.7 Table 6.6; parts/final_parts.csv U51; sim/chosen_f1d.json
+- layout: figure
+  title: 'F1d: simulated power-up and the A6 sweep'
+  figure: f1d_result.png
+  note: 'Top: fast and slow corner, IF at zero, TI U39. U23 EN is released 20 ms after 1V0 passes 0.84 V, U25 EN 20 ms after 1V8 passes 1.670 V; 3V3D follows. The U25 EN node (dashed green) rises with 3V8 to 0.78 V at about 1 ms, until U51''s VDD passes VPOR. Bottom: the A6 sweep, 3V3D start (left) and VCCO - VCCAUX (right) with F1c only and with F1d.'
+  sources: analysis/15_rx1_powerup/sim/chosen_f1d.json; ti-tps3808-datasheet p.6, p.7 Table 6.6; amd-ds181-artix7-datasheet p.8
+- layout: table
+  title: F1d against step 4 (F1c only)
+  table: f1d_vs_step4.csv
+  widths:
+  - 5.0
+  - 3.6
+  - 3.6
+  size: 11
+  max_h: 4.5
+  note: 'Main set: 8 power corners x IF zero and full scale x two U39 models. A6: PG pulls low only from VIN 1.25, 2.0 or 2.8 V. 114 runs, 672 of 672 sanity checks. The power-up pins do not move; the order and A6 rows do. With both supervisors at their ends (64 runs) every order holds and 3V3D reaches 90 % by 61.9 ms at the latest.'
+  sources: analysis/15_rx1_powerup/sim/chosen_f1d.json, sim/chosen.json (step 4)
+- layout: table
+  title: 'A6 with F1d: the VPGMIN sweep'
+  table: vpgmin_f1d.csv
+  widths:
+  - 0.7
+  - 1.2
+  - 1.2
+  - 2.0
+  - 1.2
+  - 1.6
+  - 1.2
+  - 1.9
+  - 1.2
+  size: 10
+  max_h: 4.3
+  note: Same 18 runs as step 4 (two corners, three diode and clamp sets). 3V3D starts after 1V0 passes 0.84 V and after 1V8 starts in every run; the orders hold (+19.81 to +20.02, +20.15 to +20.39 ms for 1V0 before 1V8 and 1V8 before 3V3D). Power-up clamp current at most 0.777 nA (PDWN). The removal clamp column is above 10 uA only for the weak-diode, strong-clamp runs (F4e follow-up).
+  sources: analysis/15_rx1_powerup/sim/chosen_f1d.json (vpgmin, 18 runs), sim/chosen.json; amd-ds181-artix7-datasheet p.8
+- layout: figure_pair
+  title: 'F1d: where U51 can go (1-RX)'
+  figures:
+  - u51_place_bottom.png
+  - u51_place_top.png
+  bullets:
+  - 'Bottom side, within 12 mm of U25 pin 5: 5.5 mm from the anchor, 6.6 mm longest route, 2 vias over the four pads, pads 16.90 mm from the board edge: room found, every pad routes.'
+  - 'Top side, within 30 mm, pads 1.0 mm from the edge: none. With 0.5 mm one spot, 28.5 mm from U25 pin 5, pads 0.83 mm from the edge, 31.9 mm longest route, 4 vias.'
+  - The EN and SENSE lines are DC, so route length does not matter electrically. Placement and routing are yours.
+  sources: analysis/15_rx1_powerup/chosen_space.py, place_chosen.csv, route_chosen.csv; kicad-1rx/fmcw3_1rx.kicad_pcb (read headless)
+- layout: table
+  title: 'Top-edge search: U50 and U51, edge up 0 to 3 mm'
+  table: place_edge_table.csv
+  widths:
+  - 0.8
+  - 1.1
+  - 1.3
+  - 1.3
+  - 3.9
+  - 1.1
+  - 0.9
+  - 1.2
+  size: 8.5
+  max_h: 4.7
+  note: 'Computed outline only (the board file is not changed): the top edge is the line y = 66.8 mm today. Pads and courtyard at least 0.3 mm inside Edge.Cuts; each pad routed as in the room search. U50 and U51 are searched on their own.'
+  sources: analysis/15_rx1_powerup/chosen_space.py, place_edge.csv; kicad-1rx/fmcw3_1rx.kicad_pcb (read headless)
+- layout: figure_pair
+  title: 'Top edge up 1 mm: near spots of U50 and U51'
+  figures:
+  - u50_place_ext1.png
+  - u51_place_ext1.png
+  bullets:
+  - 'U50: the smallest tested extension that gives a near spot is 1 mm (10.3 mm from U23 pin 6, route 11.2 mm). At 0 mm only the far spot (25.6 mm, route 31.0 mm). U51: none at 0 mm, 1 mm gives a spot (21.0 mm from U25 pin 5, route 16.4 mm), its pad copper about 0.04 mm above today''s edge.'
+  - 'The best top-side spots of U50 and U51 at 1 to 3 mm are the same place, so both cannot take it. Both on the top side together: not at 0 mm; from 1 mm yes, but only one takes the near spot (with U50 there, U51 goes to (98.6, 68.5), 28.4 mm from U25 pin 5, longest route 30.8 mm, 2 vias).'
+  sources: analysis/15_rx1_powerup/chosen_space.py, place_edge.csv, place_edge_pair.csv
+- layout: table
+  title: Pick one per supervisor
+  table: sup_pick.csv
+  widths:
+  - 0.7
+  - 1.0
+  - 3.4
+  - 1.7
+  - 1.4
+  - 2.2
+  - 2.0
+  size: 9.5
+  max_h: 4.6
+  note: A needs no change of the board. B and C are top-side spots; C needs the top edge moved up. The extension is the smallest tested (0, 1, 2, 3 mm); the same spot holds at 2 and 3 mm. Placement and routing stay yours; rx1-03 applies the nets of rx1-098 and rx1-103.
+  sources: analysis/15_rx1_powerup/place_chosen.csv, route_chosen.csv, place_edge.csv
+- layout: followup
+  title: 'F1d: what stays open'
+  fields:
+  - - Supervisor spots
+    - 'Your pick per supervisor (the pick-one slide). The top side needs the top edge moved up 1 mm for U50 and 1 mm for U51; both cannot take the same spot. Both on the top side together: not at 0 mm; from 1 mm yes, but only one takes the near spot (with U50 there, U51 goes to (98.6, 68.5), 28.4 mm from U25 pin 5, longest route 30.8 mm, 2 vias).'
+  - - U25 EN node
+    - 'The node follows 3V8 until U51''s VDD passes VPOR 0.8 V: 0.71 to 0.78 V for under 1 ms (F1c only: 1.17 to 1.25 V), between the LD39200 EN levels 0.5 V and 1.2 V. U25 starts in no run; the sheet states no response between the levels (A16). The bench should look at U25 EN and 3V3D in the first millisecond.'
+  - - A6
+    - 'Covered: 3V3D starts at 45.1 to 45.5 ms after 1V0 and 1V8 in all 18 runs. The PG level at low VIN is still worth one measurement (lay-03).'
+  - - 2-RX
+    - The 2-RX supervisors go in through par-12; the runs here are the 1-RX board.
+  fig_w: 5.6
+  sources: ti-tps3808-datasheet p.6, p.7; st-ld39200-datasheet p.7; sim/chosen_f1d.json
 - layout: figure_bullets
   title: 'F3a: R15 68 ohm and 680 ohm to GND at the CLK pin'
   figure: f3a_place.png
@@ -419,15 +541,15 @@ slides:
   - 1.5
   - 1.0
   - 1.1
-  size: 10
-  max_h: 4.5
+  size: 9
+  max_h: 4.7
   fill:
     7:
       0 of: good
       6 of: bad
       8 of: bad
-  note: 'Worst over the runs of each set. The runs above 10 uA are those of the weak BAT54C with the strong AD9237 clamp (A1; the bat_weak_clamp_strong set and the vpgmin runs that use it): see the F4e follow-up. The TPS3808 ends do not change any pin result.'
-  sources: analysis/15_rx1_powerup/sim/chosen.json (chosen_sim.py, 130 runs, 642 of 642 sanity checks)
+  note: 'Worst over the runs of each set. The runs above 10 uA are those of the weak BAT54C with the strong AD9237 clamp (A1; the bat_weak_clamp_strong set and the vpgmin runs that use it): see the F4e follow-up. The TPS3808 ends do not change any pin result. The f1d sets are the step 10 runs.'
+  sources: analysis/15_rx1_powerup/sim/chosen.json (chosen_sim.py, 130 runs, 642 of 642 sanity checks); sim/chosen_f1d.json (114 runs, 672 of 672)
 - layout: table
   title: Sets pin by pin, diode by diode (1 of 2)
   table: sets_pins_a_chosen.csv
@@ -463,7 +585,40 @@ slides:
   note: 'Worst over the runs of each set: weak BAT54C with the strong AD9237 clamp, strong BAT54C, the VPGMIN sweep (A6). The weak BAT54C with a strong clamp is the only set with a clamp current above the 10 uA mark (10000 nA).'
   sources: analysis/15_rx1_powerup/sim/chosen.json (sets)
 - layout: table
-  title: 'A6: PG behaviour below VIN 1.25 V, with F1c and F4e'
+  title: Sets pin by pin, diode by diode (3 of 3, with F1d)
+  table: sets_pins_c_chosen.csv
+  widths:
+  - 1.9
+  - 0.8
+  - 1.2
+  - 1.2
+  - 1.3
+  - 1.2
+  - 1.2
+  - 1.4
+  - 2.3
+  size: 8.5
+  max_h: 4.8
+  note: 'Worst over the runs of the step 10 sets with F1d: main (32 cases), the four combinations of the two supervisors'' ends, and the A6 sweep. Peak and over (against AVDD + 0.3 V) in volts, clamp = peak current into the AD9237 diodes in nA (pass mark 10 uA = 10000 nA), BAT54C peak mA for the diode on that pin.'
+  sources: analysis/15_rx1_powerup/sim/chosen_f1d.json (sets)
+- layout: table
+  title: 'F1d main cases: releases, order, pins'
+  table: cases_f1d.csv
+  widths:
+  - 3.4
+  - 1.2
+  - 1.2
+  - 1.2
+  - 1.5
+  - 1.3
+  - 1.6
+  - 1.2
+  size: 9
+  max_h: 4.7
+  note: U23 EN and U25 EN release times from the start of 12 V rise; 1V8 passes VIT plus hysteresis. Over = pin voltage minus (AVDD + 0.3 V); negative is inside. VCCO - VCCAUX against the 2.625 V limit.
+  sources: analysis/15_rx1_powerup/sim/chosen_f1d.json (main)
+- layout: table
+  title: A6 with F1c and F4e only (before F1d)
   table: vpgmin.csv
   widths:
   - 1.0
@@ -475,8 +630,8 @@ slides:
   - 2.3
   size: 11
   max_h: 3.8
-  note: 'The LD39200 sheet states no PG behaviour below VIN 1.25 V (st-ld39200-datasheet p.7). If PG pulls low only from VPGMIN 2.0 or 2.8 V, 3V3D starts before 3V0 (about 1.4 to 2.3 ms): CLK is +0.031 V over at power-up but with no clamp current; VCCO - VCCAUX peaks at 2.604 V, under 2.625 V (a thin margin at VPGMIN 2.8 V: 0.021 V). In this case the FPGA order also fails: 3V3D (VCCO) starts at 1.44 to 2.27 ms, before 1V0 passes 0.84 V (4.92 to 4.97 ms) and before 1V8 starts (24.96 to 25.06 ms). Before the fixes this case was 0.522 to 0.536 V over. Bring-up measures it.'
-  sources: analysis/15_rx1_powerup/sim/chosen.json (vpgmin, 18 runs); amd-ds181-artix7-datasheet p.8
+  note: 'The step 4 result, kept as the before of F1d. The LD39200 sheet states no PG behaviour below VIN 1.25 V (st-ld39200-datasheet p.7). If PG pulls low only from VPGMIN 2.0 or 2.8 V, 3V3D started before 3V0 (about 1.4 to 2.3 ms): CLK is +0.031 V over at power-up but with no clamp current; VCCO - VCCAUX peaks at 2.604 V (a thin margin at VPGMIN 2.8 V: 0.021 V). The FPGA order failed: 3V3D (VCCO) started at 1.44 to 2.27 ms, before 1V0 passes 0.84 V (4.92 to 4.97 ms) and before 1V8 starts (24.96 to 25.06 ms). Before the fixes this case was 0.522 to 0.536 V over. F1d closes it (previous slides).'
+  sources: analysis/15_rx1_powerup/sim/chosen.json (vpgmin, 18 runs, F1c only); amd-ds181-artix7-datasheet p.8
 - layout: table
   title: The chosen fixes are in the records
   table: records.csv
@@ -488,7 +643,7 @@ slides:
   - 1.9
   size: 11.5
   max_h: 4.4
-  note: rx1-03 applies the 1-RX rows; par-12 applies the 2-RX supervisor. The simulation covering each is analysis/15_rx1_powerup (this report).
+  note: rx1-03 applies the 1-RX rows; par-12 applies the 2-RX supervisors (U50 and U51). The simulation covering each is analysis/15_rx1_powerup (this report).
   sources: parts/rx1_changes.csv; parts/final_parts.csv; docs/board-changes.md
 - layout: table
   title: Declined or replaced fixes, and why
@@ -500,7 +655,7 @@ slides:
   - 5.6
   size: 10
   max_h: 4.5
-  note: Declined by you on 2026-12-01 (F1b, F2a, F2b, F2d, F5a, F4a, AVDD 3.3 V); the 2026-11-25 rows for the others. Evidence is the 2026-11-25 run, before F1c, F3a and F4e.
+  note: Declined by you on 2026-12-01 (F1b, F2a, F2b, F2d, F5a, F4a, AVDD 3.3 V); the 2026-11-25 rows for the others. Evidence is the 2026-11-25 run, before F1c, F1d, F3a and F4e. The 2026-11-25 label F1d (an EN divider on U18) is not the chosen F1d (the U51 supervisor).
   sources: docs/board-changes.md; analysis/15_rx1_powerup/sim/powerup.json, fixes.csv
 - layout: table
   title: Remaining assumptions
@@ -512,7 +667,7 @@ slides:
   - 4.55
   size: 10
   max_h: 4.5
-  note: 'Each is stated and swept or is a datasheet corner. The ones the result is sensitive to: A1 and A9 (the AD9237 clamp and U39 at removal, only the weak BAT54C with a strong clamp passes current), A6 (PG at low VIN), A11 (BAT54C reverse current at 125 C).'
+  note: 'Each is stated and swept or is a datasheet corner. The ones the result is sensitive to: A1 and A9 (the AD9237 clamp and U39 at removal, only the weak BAT54C with a strong clamp passes current), A11 (BAT54C reverse current at 125 C), A16 (LD39200 EN between its levels). A6 (PG at low VIN) is covered by F1d: the order holds whatever the PG does.'
   sources: analysis/15_rx1_powerup/powerup_sim.py docstring; chosen_sim.py; clock_sim.py
 - layout: table
   title: Bring-up measurements for lay-03
@@ -528,9 +683,9 @@ slides:
 - layout: decisions
   title: For your review
   bullets:
-  - Pick the supervisor spot. Option 1 (bottom side, 14.51 mm from the board edge, 7.8 mm route) is the one that fits; the top side has no spot with pads 1.0 mm from the edge (option 2 has them 0.5 mm from it, 31.0 mm route).
-  - 'FPGA order in the A6 case: if the LD39200 PG pulls low only from VIN 2.0 or 2.8 V, 3V3D starts before 1V0 and 1V8 and VCCO - VCCAUX reaches 2.604 V (0.021 V under the limit). Accept, or measure the PG level at bring-up.'
+  - 'Pick the spot for each supervisor (the pick-one slide): A bottom side, no change of the board (U50 7.7 mm, U51 5.5 mm from the anchor); B top side with no change (U50 far spot only, U51 none at the 0.3 mm rule); C top side with the top edge moved up 1 mm (U50) or 1 mm (U51). They cannot both take the same top spot.'
+  - 'FPGA order in the A6 case: covered by F1d, nothing to decide. 3V3D starts at 45.1 to 45.5 ms after 1V0 and 1V8; measure the PG level and the U25 EN node at bring-up to confirm.'
   - 'PDWN low level with D9B on R992 10k: 0.192 V at 85 C, 2.312 V at 125 C against 0.8 V. Keep D9B, lower R992, or take 85 C as the limit.'
   - Weak BAT54C with a strong AD9237 clamp lets 27.1 uA into CLK at removal (both assumed). Accept, or measure at lay-03.
-  - '1V8 and 3V3D ramp in 0.10 to 0.30 ms at the fast corner, under DS181''s 0.2 ms; power-off order as is (accepted). Read parts/rx1_changes.csv rx1-098 to rx1-102: rx1-03 applies them.'
-  note: A chosen fix is a row of parts/rx1_changes.csv, parts/final_parts.csv and docs/board-changes.md. No fix beyond F1c, F3a and F4e is proposed.
+  - '1V8 and 3V3D ramp in 0.10 to 0.30 ms at the fast corner, under DS181''s 0.2 ms; power-off order as is (accepted). Read parts/rx1_changes.csv rx1-098 to rx1-103: rx1-03 applies them.'
+  note: A chosen fix is a row of parts/rx1_changes.csv, parts/final_parts.csv and docs/board-changes.md. No fix beyond F1c, F1d, F3a and F4e is proposed.

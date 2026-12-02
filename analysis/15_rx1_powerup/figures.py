@@ -7,7 +7,8 @@ drift from them.
 
 Step 7 (the report of the chosen set F1c, F3a, F4e on the CPSL@Duke template): this script keeps the
 2026-11-25 "before" tables and figures below (other analyses read them) and then calls figures_chosen.py,
-which reads sim/chosen.json, clock.json and clock_jitter.json, writes the figures and tables of the
+which reads sim/chosen.json, sim/chosen_f1d.json (F1d, step 11), clock.json and clock_jitter.json,
+place_edge.csv and place_edge_pair.csv, writes the figures and tables of the
 chosen-set report, adds their facts to facts.json and writes deck.yaml from deck.template.yaml. The
 2026-11-25 outputs are:
 

@@ -1489,7 +1489,7 @@ items:
         - "F1d: U51 TPS3808G18DBVR (C129330, SOT-23-6): SENSE on 1V8 (1.67 V), RESET on the U25 enable node (with the U23 PG), VDD on 3V8, MR and CT open. U25 starts only after 1V8. The 2-RX rows of F1c and F1d come with par-12."
         - "F3a: R15 33 ohm becomes 68 ohm (C25131); new R997 680 ohm 0402 (C25130) from the CLK node to ground."
         - "F4e: D8 and D9, two BAT54C,215 (C37704, SOT-23, common cathode): anodes on VIN+ and VIN-, and on CLK and PDWN; both cathodes on 3V0 at the AD9237 AVDD decoupling."
-        - "Evidence (rx1-05, analysis/15_rx1_powerup, LTspice with the diode model fitted to the Nexperia curves): in the 32 main cases no pin is over AVDD + 0.3 V at power-up and at most 4.97 nA goes into the AD9237 clamps at 12 V removal (the BAT54C carry up to 18.6 mA); the weak BAT54C with a strong AD9237 clamp gives 27.1 uA on CLK. With F1c 1V8 follows 1V0 by +19.81 to +20.15 ms; if the LD39200 PG pulls low only from VIN 2.0 V or more (A6), 3V3D starts before 1V0 and VCCO - VCCAUX reaches 2.604 V against 2.625 V."
+        - "Evidence (rx1-05, analysis/15_rx1_powerup, LTspice with the diode model fitted to the Nexperia curves): in the 32 main cases no pin is over AVDD + 0.3 V at power-up and at most 4.97 nA goes into the AD9237 clamps at 12 V removal (the BAT54C carry up to 18.6 mA); the weak BAT54C with a strong AD9237 clamp gives 27.1 uA on CLK. With F1c and F1d the FPGA power-up order (1V0, 1V8, 3V3D) holds in every main, supervisor-end and A6 case; with F1c only, A6 (PG pulling low only from VIN 2.0 V or more) started 3V3D before 1V0 (VCCO - VCCAUX 2.604 V)."
         - "Chosen 2026-12-01; rx1-03 applies the 1-RX rows."
       sources:
         - "analysis/15_rx1_powerup"
@@ -1511,7 +1511,7 @@ items:
           - ["R997", "0402WGF6800TCE 680 ohm C25130", "CLK node to GND"]
           - ["D8", "BAT54C,215 C37704", "pin 1 VIN+, pin 2 VIN-, pin 3 3V0"]
           - ["D9", "BAT54C,215 C37704", "pin 1 CLK, pin 2 PDWN, pin 3 3V0"]
-        note: "Placement and routing are the user's. rx1-05 step 3 reports the room on the real footprints: U50 on the bottom side 7.7 mm from U23 pin 6; the top side has no spot with pads 1.0 mm from the board edge."
+        note: "Placement and routing are the user's. rx1-05 reports the room on the real footprints: U50 on the bottom side 7.7 mm from U23 pin 6, U51 on the bottom side 5.5 mm from U25 pin 5; the top side has no spot with pads 1.0 mm from the board edge. With the top edge moved up 1 mm (computed, not applied) both have a near top-side spot, the same one: U50 10.3 mm from U23 pin 6, U51 21.0 mm from U25 pin 5; at the edge as it is U50 has only a far spot (25.6 mm) and U51 none."
         sources:
           - "parts/rx1_changes.csv"
           - "ti-tps3808-datasheet p.4"

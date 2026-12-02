@@ -699,3 +699,222 @@ def test_writeup_follows_the_deck_sections():
                   "md_sets", "md_sets_pins", "md_clk_ss", "md_jitter", "md_matter",
                   "md_declined", "md_assumptions", "md_lay03", "md_placement", "md_records"):
         assert "{{fact:" + table + "}}" in w, table
+
+
+# ---- step 11: F1d (U51, TPS3808G18 on 1V8) -- records, parameters, the order on the step 10 result ---------------
+CS = _load("chosen_sim")
+
+
+@pytest.fixture(scope="module")
+def f1d():
+    return json.loads((HERE / "sim" / "chosen_f1d.json").read_text())
+
+
+F1D_ORDER_ON = ("on-3V0-3V3A", "on-3V0-1V8", "on-3V0-3V3D", "on-VCCINT-VCCAUX", "on-VCCINT-VCCO", "on-VCCAUX-VCCO")
+
+
+def test_f1d_row_is_the_tps3808g18_with_its_nets(changes):
+    r = by_refs(changes, "U51")
+    assert r["status"] == "decided" and r["kind"] == "new" and r["id"] == "rx1-103"
+    t = r["to"]
+    assert "TPS3808G18DBVR" in t and "C129330" in t and "SOT-23-6" in t
+    for net in ("pin 5 SENSE on /1V8", "threshold 1.67 V", "pin 1 RESET", "U25 EN node", "Net-(U23-PG)",
+                "R104 10k to /3V8", "pin 6 VDD on /3V8", "pin 2 GND", "pin 3 MR and pin 4 CT not connected"):
+        assert net in t, net
+    assert "ti-tps3808-datasheet" in r["evidence"] and "G18 VIT 1.67 V" in r["evidence"]
+    assert "pending" not in r["check"] and "chosen_f1d.json" in r["check"]          # step 9 and 10 results are in the record
+    # the F1c row has the same sources and its top-edge result
+    u50 = by_refs(changes, "U50")
+    assert "pending" not in u50["check"] and "moved up 1 mm" in u50["check"]
+
+
+def test_f1d_row_sits_on_the_same_nets_as_the_pg_node(changes):
+    """The RESET node is the net the LD39200 U23 PG and the U25 EN share (pull-up R104 to 3V8), not the U23 EN node."""
+    u50, u51 = by_refs(changes, "U50"), by_refs(changes, "U51")
+    assert "U23 EN node" in u50["to"] and "U25 EN node" in u51["to"]
+    assert "pin 5 SENSE on /1V0" in u50["to"] and "pin 5 SENSE on /1V8" in u51["to"]
+
+
+def test_tps3808g18_parameters_match_the_sheet():
+    """ti-tps3808-datasheet p.3 Table 4-1: G18 VIT 1.67 V; p.6: accuracy +/-1.5 %, VPOR 0.8 V; p.7: CT open 12 / 20 / 28 ms."""
+    assert CS.G18_VIT == 1.67
+    assert CS.TPS18["typ"] == {"vit": 1.67, "hys": 0.01, "td_ms": 20.0}
+    assert CS.TPS18["early"]["vit"] == pytest.approx(1.67 * 0.985) and CS.TPS18["late"]["vit"] == pytest.approx(1.67 * 1.015)
+    assert (CS.TPS18["early"]["hys"], CS.TPS18["late"]["hys"]) == (SIM.TPS_HYS[0], SIM.TPS_HYS[2]) == (0.0, 0.025)
+    assert (CS.TPS18["early"]["td_ms"], CS.TPS18["late"]["td_ms"]) == (12.0, 28.0)
+    assert SIM.TPS_VPOR == 0.8 and CS.G18_VIT / 0.84 == pytest.approx(1.67 / 0.84)
+
+
+def test_f1d_json_carries_the_g18_ends_and_the_supervisor_wiring(f1d):
+    g = f1d["tps3808_g18"]
+    assert g["typ"] == {"vit": 1.67, "hys": 0.01, "td_ms": 20.0}
+    assert g["early"]["td_ms"] == 12.0 and g["late"]["td_ms"] == 28.0
+    assert g["early"]["vit"] < 1.67 < g["late"]["vit"] and g["late"]["hys"] == 0.025
+    assert f1d["tps3808_g09"]["typ"]["vit"] == 0.84 and f1d["tps3808_fixed"]["vpor_v"] == 0.8
+    assert (f1d["f3a"]["r15"], f1d["f3a"]["rsh"]) == (68.0, 680.0)
+    assert len(f1d["sets"]["main"]) == 32 and len(f1d["sets"]["vpgmin"]) == 18
+    assert sum(len(v) for k, v in f1d["sets"].items() if k.startswith("ends_")) == 64
+    for c in f1d["cases"].values():
+        assert c["params"]["tps2"]["vit"] == 1.67 and c["params"]["tps"]["vit"] == 0.84 and c["params"]["r15"] == 68.0
+
+
+def test_u25_en_is_released_td_after_1v8_passes_vit(f1d):
+    """RESET of U51 is held until td after SENSE passes VIT + VHYS: U25 EN follows at the CT-open delay of the end modelled."""
+    for sname, s_ in f1d["sets"].items():
+        if sname == "vpgmin":
+            continue
+        td = {"main": 20.0}.get(sname)
+        for tag, s in s_.items():
+            want = td if td else {"early": 12.0, "late": 28.0}[sname.split("_u51")[1]]
+            assert s["t_u25_en_ms"] - s["t_1v8_vit_ms"] == pytest.approx(want, abs=0.5), (sname, tag)
+            want50 = td if td else {"early": 12.0, "late": 28.0}[sname.split("_u51")[0].split("u50")[1]]
+            assert s["t_u23_en_ms"] - s["t_1v0_vit_ms"] == pytest.approx(want50, abs=0.5), (sname, tag)
+
+
+def test_f1d_holds_the_fpga_power_up_order_in_every_case(f1d):
+    """Main, supervisor-end and A6 runs: 1V0 before 1V8 before 3V3D (90 % points), U25 starts after 1V8 passed U51's VIT,
+    3V3D starts after 1V0 passed 0.84 V and after 1V8 started, and VCCO - VCCAUX stays under 2.625 V."""
+    n = 0
+    for sname, s_ in f1d["sets"].items():
+        for tag, s in s_.items():
+            n += 1
+            assert s["t_up90_ms"]["1V0"] < s["t_up90_ms"]["1V8"] < s["t_up90_ms"]["3V3D"], (sname, tag)
+            assert s["t_u25_en_ms"] > s["t_1v8_vit_ms"], (sname, tag)
+            assert s["t_start_ms"]["3V3D"] > max(s["t_1v0_vit_ms"], s["t_start_ms"]["1V8"]), (sname, tag)
+            assert s["vcco_minus_vccaux_max_v"] <= PC.VCCO_VCCAUX_MAX_V, (sname, tag)
+    assert n == 114
+    for g, o in f1d["order"].items():
+        for rid in F1D_ORDER_ON:
+            assert o["rows"][rid]["holds_all_corners"], (g, rid)
+            assert o["rows"][rid]["worst_ms"] > 0.0, (g, rid)
+
+
+def test_f1d_closes_a6_that_f1c_alone_left_open(chosen, f1d):
+    """The step 4 A6 runs (F1c only) start 3V3D before 1V0 passes 0.84 V; the same runs with F1d start it after 1V8."""
+    for tag, s4 in chosen["sets"]["vpgmin"].items():
+        s1 = f1d["sets"]["vpgmin"][tag]
+        if "_vpg2p0_" in tag or "_vpg2p8_" in tag:
+            assert s4["t_start_ms"]["3V3D"] < s4["t_1v0_vit_ms"], tag            # the open case of step 4
+            assert s4["vcco_minus_vccaux_max_v"] > 1.7, tag
+        assert s1["t_start_ms"]["3V3D"] > s1["t_start_ms"]["1V8"] > s1["t_1v0_vit_ms"], tag
+        assert s1["vcco_minus_vccaux_max_v"] == pytest.approx(1.498, abs=0.005), tag
+    # DS181 p.8: 2.625 V is the limit; the A6 case of step 4 was within 0.03 V of it, with F1d it is 1.1 V away
+    assert max(s["vcco_minus_vccaux_max_v"] for s in chosen["sets"]["vpgmin"].values()) > 2.6
+    assert max(s["vcco_minus_vccaux_max_v"] for s in f1d["sets"]["vpgmin"].values()) < 1.6
+
+
+def test_f1d_pass_check_holds_at_power_up_and_in_the_documented_removal_cases(f1d):
+    """No pin over AVDD + 0.3 V and no AD9237 clamp current at power-up in any run; at removal only the weak BAT54C with
+    a strong clamp (A1, A11) passes current, as in step 4."""
+    for sname, s_ in f1d["sets"].items():
+        for tag, s in s_.items():
+            for pin in ("vinp", "vinn", "clk", "pdwn"):
+                assert s["up"][pin]["i_adc_ma"] < I_LIMIT_MA, (sname, tag, pin)
+                assert s["up"][pin]["over_v"] <= 0.0, (sname, tag, pin)
+                assert s["up"][pin]["under_v"] >= 0.25 and s["down"][pin]["under_v"] >= 0.25, (sname, tag, pin)
+            if not s["adc_clamp_ok"]:
+                assert sname == "vpgmin" and "batweakclampstrong" in tag, (sname, tag)
+    assert all(c["ok"] for c in f1d["checks"]) and len(f1d["checks"]) == 672
+    assert max(s["up"][p]["i_adc_ma"] for s_ in f1d["sets"].values() for s in s_.values()
+               for p in ("vinp", "vinn", "clk", "pdwn")) * 1e6 < 1.0              # nA: worst PDWN 0.78 nA
+
+
+def test_f1d_power_up_pins_are_those_of_step_4(chosen, f1d):
+    for tag, s in f1d["sets"]["main"].items():
+        for pin in ("vinp", "vinn", "clk", "pdwn"):
+            assert s["up"][pin]["peak_v"] == pytest.approx(chosen["sets"]["main"][tag]["up"][pin]["peak_v"], abs=0.005), (tag, pin)
+
+
+def test_pass_check_on_the_saved_f1d_traces(f1d):
+    """passcheck.py on the 400-point traces of the 32 main cases: FPGA order, start after 3V0, CLK and PDWN inside the limit,
+    VCCO - VCCAUX inside 2.625 V."""
+    names = {"1V0": "v1v0", "3V0": "v3v0", "3V3A": "v3v3a", "1V8": "v1v8", "3V3D": "v3v3d"}
+    for tag, c in f1d["cases"].items():
+        tr, p = c["traces"]["up"], c["params"]
+        n = len(tr["v3v0"])
+        t = np.linspace(0.0, (p["t_off"] - 1) * 1e-3, n)
+        rails = {k: np.array(tr[v]) for k, v in names.items()}
+        assert PC.order_check(t, rails, NOMINAL, ["1V0", "1V8", "3V3D"])["ok"], tag
+        # the traces are 0.2 ms apart: the 3V0-first order is checked on the 90 % points (the start check of the run
+        # itself is the 672 sanity checks, on the full waveforms)
+        assert PC.order_check(t, rails, NOMINAL, ["3V0", "3V3A"])["ok"], tag
+        assert PC.order_check(t, rails, NOMINAL, ["3V0", "1V8", "3V3D"])["ok"], tag
+        assert PC.vcco_vccaux_check(t, rails["3V3D"], rails["1V8"])["ok"], tag
+        for pin in ("clk", "pdwn"):
+            assert PC.pin_check(t, np.array(tr[pin]), rails["3V0"])["ok"], (tag, pin)
+
+
+# the top-edge search of step 9 and the pick-one options
+def _edge_rows():
+    return list(csv.DictReader(open(HERE / "place_edge.csv")))
+
+
+def test_top_edge_search_gives_the_minimum_extension_for_each_supervisor():
+    rows = _edge_rows()
+
+    def first(ref, ext):
+        r = [x for x in rows if x["part"] == ref and x["ext_mm"] == str(ext)]
+        return r[0] if r else None
+    # U50: only a far spot at the edge as it is, a near one from 1 mm
+    far, near = first("U50", 0), first("U50", 1)
+    assert far["found"] == "True" and float(far["dist_from_anchor_mm"]) > 20
+    assert near["found"] == "True" and float(near["dist_from_anchor_mm"]) < 12
+    # U51: none at 0 mm, a spot from 1 mm
+    assert first("U51", 0)["found"] == "False" and first("U51", 1)["found"] == "True"
+    # the near spot is the same place at 1, 2 and 3 mm, for both supervisors, and the pads stay 0.3 mm inside the outline
+    for ref in ("U50", "U51"):
+        spots = {(first(ref, e)["part_x"], first(ref, e)["part_y"], first(ref, e)["rot"]) for e in (1, 2, 3)}
+        assert len(spots) == 1, ref
+    for r in rows:
+        if r["found"] == "True":
+            assert float(r["pad_edge_min_mm"]) >= 0.3 or r["in_extension"] == "True", r
+            assert r["all_pads_route"] == "True"
+    # the best top spots of U50 and U51 at 1 mm are the same place (within 0.2 mm): they cannot both take it
+    a, b = first("U50", 1), first("U51", 1)
+    assert abs(float(a["part_x"]) - float(b["part_x"])) < 0.2 and abs(float(a["part_y"]) - float(b["part_y"])) < 0.2
+
+
+def test_f1d_part_is_in_the_chosen_space_search():
+    place = list(csv.DictReader(open(HERE / "place_chosen.csv")))
+    assert any(r["part"] == "U51_bottom" and r["found"] == "True" for r in place)
+    assert any(r["part"] == "U51_top" and r["found"] == "False" for r in place)       # none with pads 1.0 mm from the edge
+    src = (HERE / "chosen_space.py").read_text()
+    assert "SWEEP_EDGE = 0.3" in src and "pair_sweep" in src
+
+
+def test_deck_has_the_f1d_section_and_the_pick_one_options(deck, deck_template):
+    titles = [s["title"] for s in deck["slides"]]
+    for needle in ("F1d: supervisor U51", "F1d: simulated power-up and the A6 sweep", "F1d against step 4", "A6 with F1d",
+                   "F1d: where U51 can go", "Top-edge search", "Top edge up 1 mm", "Pick one per supervisor"):
+        assert any(needle in t for t in titles), needle
+    follow = [s["title"] for s in deck["slides"] if s["layout"] == "followup"]
+    assert any(t.startswith("F1d") for t in follow)
+    text = json.dumps(deck["slides"])
+    assert "A6 is covered" in text and "before 1V0" in text            # A6 moves from open to covered; step 4 case kept as the before
+    assert "TPS3808G18DBVR" in text and "C129330" in text
+    # every table file of the deck is one figures.py writes
+    names = {s["table"] for s in deck["slides"] if s.get("table")}
+    assert {"f1d_vs_step4.csv", "vpgmin_f1d.csv", "place_edge_table.csv", "sup_pick.csv", "cases_f1d.csv"} <= names
+
+
+def test_both_supervisors_fit_the_top_side_together_only_with_the_edge_moved():
+    """place_edge_pair.csv: U50 first, U51 in the room left. At 0 mm no (U51 has no spot at all); from 1 mm both fit, but one
+    of them far: with U50 on the shared near spot U51 sits more than 25 mm from U25 pin 5."""
+    pair = list(csv.DictReader(open(HERE / "place_edge_pair.csv")))
+    for ext in (1, 2, 3):
+        rows = [r for r in pair if r["ext_mm"] == str(ext)]
+        u50, u51 = (next(r for r in rows if r["part"] == p) for p in ("U50", "U51"))
+        assert u50["found"] == u51["found"] == "True", ext
+        assert float(u50["dist_from_anchor_mm"]) < 12 and float(u51["dist_from_anchor_mm"]) > 25, ext
+        assert math.hypot(float(u50["part_x"]) - float(u51["part_x"]), float(u50["part_y"]) - float(u51["part_y"])) >= 2.0, ext
+    rows0 = [r for r in pair if r["ext_mm"] == "0"]
+    assert not all(r["found"] == "True" for r in rows0 if r["order"] == "U50 then U51")
+    assert any(r["part"] == "U51" and r["found"] == "False" for r in rows0)
+
+
+def test_writeup_has_the_f1d_section():
+    w = (HERE / "writeup.md").read_text()
+    assert "# 6b. F1d" in w
+    for table in ("md_f1d_vs_step4", "md_vpgmin_f1d", "md_place_edge", "md_sup_pick", "md_cases_f1d"):
+        assert "{{fact:" + table + "}}" in w, table
+    assert "A6 is covered" in w and "Pick one per supervisor" in w
