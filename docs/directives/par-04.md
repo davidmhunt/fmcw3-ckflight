@@ -1,5 +1,5 @@
 # par-04: Write MPN, DigiKey and LCSC fields into the schematic symbols
-Status: approved
+Status: blocked: How should par-04's Verify handle the 7 refs that par-12 will fix (L5, L6, L7, R19, U12, U21, Y2)? (a) My recommendation: keep the check honest and change the Verify. Either 'bom.py --check' takes an explicit deferred-refs allowance read from final_parts.csv rows with 'applied_by' = par-12 or rx1-03, printed in its output, or par-04's Verify drops 'bom.py --check' and relies on the apply_fields tests. par-12 then runs the full '--check' once its changes land. This is your call because it edits the directive's Verify or the check's semantics. (b) Accept par-04 with this one known failure and let par-12 clear it. (c) Write the par-12 MPNs into these 7 symbols now. I advise against this: it mixes fields with the pending value and footprint changes, which the par-04 rules forbid.
 Goal: parts
 Node: any
 Deliverable: code
@@ -55,3 +55,19 @@ schematic alone has an MPN on every placed part and the netlist is unchanged.
 - `./run *`
 
 ## Log
+
+### 2026-12-02
+Commits:
+- d9b3780 plan: op-amp choice per board; par-04 writes U45 LT6232CGN on 2-RX
+- de6b99f plan: SMA connectors stay CONSMA003.062, bought from DigiKey and hand-soldered
+- 6390117 par-04 step 2: parts/apply_fields.py writes MPN, Manufacturer, DigiKey PN, LCSC, Assembly into the schematic symbols (dry run by default, direct edit only when KiCad status is closed); tested on copies
+- e6463a6 par-04 step 3: apply MPN, Manufacturer, DigiKey PN, LCSC, Assembly fields to the kicad/ and kicad-1rx/ schematic sheets (field edits only; netlist equal apart from the new fields)
+- f40bb7b par-04 step 4: parts/bom.py reads part numbers from the schematic only (decisions.csv merge removed, kept as the record of why); BOM re-run for kicad/ and kicad-1rx/
+Notes:
+- Step 1 (2026-12-02): par-03 is accepted (2026-11-24), so not blocked.
+- Netlists before the edit, exported with kicad-cli (kicadsexpr): runs/par-04/before/fmcw3.net (kicad/, 567302 bytes) and runs/par-04/before/fmcw3_1rx.net (kicad-1rx/fmcw3_1rx.kicad_sch, 567322 bytes). Nothing under kicad/ or kicad-1rx/ was written.
+- Step 3 (2026-12-02): status was closed for both projects; applied with parts/apply_fields.py --apply (319 refs/1172 field edits in kicad/, 277 refs/1033 in kicad-1rx/). Netlists re-exported to runs/par-04/after/; diff vs before: the only removed line is the export date, everything else added is new field nodes. run_checks: ERC errors 1 (baseline 1), DRC errors 4 (baseline 4), PASS, for both projects.
+- U45 in kicad-1rx/ takes the 2-RX fields (LT6232CGN#PBF, C673022) via BORROW in apply_fields.py; decisions.csv still names LT6232IGN#PBF.
+Verify: not run
+Independent review: not recorded
+Blocked: How should par-04's Verify handle the 7 refs that par-12 will fix (L5, L6, L7, R19, U12, U21, Y2)? (a) My recommendation: keep the check honest and change the Verify. Either 'bom.py --check' takes an explicit deferred-refs allowance read from final_parts.csv rows with 'applied_by' = par-12 or rx1-03, printed in its output, or par-04's Verify drops 'bom.py --check' and relies on the apply_fields tests. par-12 then runs the full '--check' once its changes land. This is your call because it edits the directive's Verify or the check's semantics. (b) Accept par-04 with this one known failure and let par-12 clear it. (c) Write the par-12 MPNs into these 7 symbols now. I advise against this: it mixes fields with the pending value and footprint changes, which the par-04 rules forbid.
