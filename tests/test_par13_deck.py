@@ -107,11 +107,13 @@ def test_awaiting_review_is_marked_where_it_appears():
 
 
 def test_items_citing_a_directive_not_accepted_are_marked_with_its_status():
-    """An item that prints the par-14 stock snapshot is marked, and each mark gives the Status line."""
+    """While par-14 is not done, an item that prints its stock snapshot is marked; each mark gives the Status line."""
+    par14 = (ROOT / "docs/directives/par-14.md").read_text().splitlines()[1]
     for it in DEC["items"]:
         text = yaml.safe_dump({k: v for k, v in it.items() if k != "awaiting_review"})
         if "par-14 snapshot" in text or "availability/2026-11-25" in text:
-            assert "par-14" in (it.get("awaiting_review") or []), it["id"]
+            marked = "par-14" in (it.get("awaiting_review") or [])
+            assert marked == (par14 != "Status: done"), (it["id"], par14)
     for it in DEC["items"]:
         for r in it.get("awaiting_review") or []:
             assert r in DEC["review_status"], r

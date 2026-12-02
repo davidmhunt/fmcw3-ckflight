@@ -29,9 +29,8 @@
 
 version: 1
 as_of: 2026-12-01
-# Status of each directive named in awaiting_review, as written in its Status line (read 2026-12-01).
+# Status of each directive named in awaiting_review, as written in its Status line (read 2026-12-02; par-14 accepted 2026-12-01, so its marks are gone).
 review_status:
-  par-14: "blocked: revised to the Rev A layout"
   rx1-05: "awaiting review"
 records:
   - parts/final_parts.csv
@@ -296,7 +295,6 @@ items:
     route: JLC stock
     refs: {2rx: [Y2, R19], 1rx: [Y2, R19]}
     status: decided
-    awaiting_review: [par-14]
     decided: ["2026-11-23 par-03 (choice y2 B)"]
     summary:
       rows:
@@ -376,7 +374,6 @@ items:
     route: JLC stock
     refs: {2rx: [L5, L6, L7], 1rx: [L5, L6, L7]}
     status: decided
-    awaiting_review: [par-14]
     decided: ["2026-11-23 par-03 (inductor); par-11 load check passed (aps0650_ok = 1)"]
     summary:
       rows:
@@ -543,7 +540,6 @@ items:
     route: "DigiKey, hand-solder"
     refs: {2rx: [P1, P2, U15], 1rx: [P1, U15]}
     status: decided
-    awaiting_review: [par-14]
     decided: ["2026-11-24 par-03 (choice sma A)"]
     summary:
       rows:
@@ -595,7 +591,6 @@ items:
     refs: {2rx: [U29], 1rx: [U29]}
     status: decided
     decided: ["2026-11-24 par-03 (mixer U29 decided)", "2026-11-22 1-RX: 3 bought into the JLC parts library"]
-    awaiting_review: [par-14]
     summary:
       rows:
         - [Change, "No part change: ADL5802ACPZ-R7 on both boards"]
@@ -664,7 +659,6 @@ items:
       1rx: [U17, U18, U19, U22, U23, U24, U25, U10, U3, D1, D2, D3, D5, D6, D7, CON2, J2, J1]
     status: decided
     decided: ["2026-11-24 par-03 (choices usbc, lmr, assembly: LEDs, J2, CON2; step 2 JLC database)"]
-    awaiting_review: [par-14]
     summary:
       figure: board_place
       width: 10.0
@@ -825,7 +819,6 @@ items:
     status: decided
     decided: ["2026-11-23 par-03 (choice opamp, per board)", "2026-11-25 rx1-02 (1-RX LT6231 input simulation)",
               "2026-11-30 3 x LT6232CGN#PBF bought into the JLC parts library"]
-    awaiting_review: [par-14]
     summary:
       rows:
         - [Change, "2-RX: LT6232IGN  →  LT6232CGN#PBF (C673022), the same quad. 1-RX: LT6231CS8#TRPBF dual (C4369556)."]
@@ -914,7 +907,6 @@ items:
     route: {2rx: JLC global sourcing, 1rx: JLC stock}
     refs: {2rx: [U26, U27, U28], 1rx: [U26, U27]}
     status: decided
-    awaiting_review: [par-14]
     decided: ["2026-11-24 par-03 (choice balun, per board)", "rx1-02 (rx1-balun A)"]
     summary:
       rows:
@@ -1063,7 +1055,6 @@ items:
     refs: {}
     status: decided
     decided: ["2026-11-22 goal parts amended (1-RX board, quantity 3)", "2026-11-25 rx1-02 accepted"]
-    awaiting_review: [par-14]
     summary:
       bullets:
         - "Why: the 2-RX ADC is not at JLC and arrives late December or early January. A one-receiver board built only from JLC stock can be ordered by 2026-11-27."
@@ -1535,7 +1526,6 @@ items:
     route: JLC stock
     refs: {2rx: [FB4], 1rx: [FB4]}
     status: decided
-    awaiting_review: [par-14]
     decided: ["2026-11-24 par-03 (choice fb4 B; final after sim-01)"]
     summary:
       rows:
