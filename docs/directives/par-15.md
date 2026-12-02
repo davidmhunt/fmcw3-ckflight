@@ -1,5 +1,5 @@
 # par-15: 2-RX ADC change to the AD9238: power budget, A1/A2 routing study and input check, as a report
-Status: awaiting review
+Status: done
 Goal: parts
 Node: any
 Deliverable: doc
@@ -347,3 +347,5 @@ Step 4 (input check, analysis/16_adc_2rx/adc_input.py; sim/adc_input_sim.json ra
 - Sim stage note: starting several LTspice runs at once on a cold wine prefix fails ("no raw file", wineserver race); the script runs the first job alone, then the rest in parallel (PAR15_SIM_JOBS, default 6).
 Verify: pass: build_report --check ok (23 slides); pytest test_par15_adc + test_manual 26 passed; fetch_sources --check ok
 Independent review: PASS (independent re-review after e4d6bf8): DRC errors, shorts (0 new), open nets, ranges, strict 100 ps rule and the rebuilt report all checked against the data; earlier gaps closed
+
+Accepted by user: 2026-12-02
