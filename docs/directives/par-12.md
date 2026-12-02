@@ -1,5 +1,5 @@
 # par-12: Apply the par-03 part changes to the 2-RX schematic (L5-L7, Y2 and R19 first)
-Status: awaiting review
+Status: done
 Goal: parts
 Node: any
 Deliverable: code
@@ -229,3 +229,5 @@ Notes:
 - After Update PCB removes R19, the par-13 board_Y2 figure refs need R19 changed to C308.
 Verify: Verify passed: run_checks kicad/ PASS (ERC 1/1, DRC 4/4); run_checks --project kicad-1rx PASS; bom.py --offline --check exit 0 (no placed part without MPN, nothing deferred); test_par03_changes 10 passed; full suite 479 passed, 10 skipped
 Independent review: Independent review (friday:verifier): own netlist exports at 5ee958d and HEAD differ only by par03_changes.csv rows; no other schematic edit; kicad-1rx only the two shared footprints; R19->C308 same UUID and nets; U21 pins, divider R306 15k/R307 2k (10.07 V, JLC Basic), CFF; U12, U50, U51 pins; APS0650 and MC1630 dimensions; fields; board-changes rows. One gap (MC1630 rotated 90 degrees from step 2, RF pads would face N/S) fixed in ebf6bef and re-reviewed: rigid rotation, pin 2 faces R11 and pin 5 C300 at rotation 180, test added. Step 9 (Update PCB, placement and routing) is the user's: carried in the notes and Review.
+
+Accepted by user: 2026-12-02 2026-12-02: accepted; U12 moved by hand via kicad_ipc after Update PCB, footprint unchanged; U21 150k/20k (C25755/C25765) and SW1/SW2 B3U-1000P follow in par-17
