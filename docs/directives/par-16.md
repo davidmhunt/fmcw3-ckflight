@@ -30,7 +30,8 @@ Amended 2026-12-02 (the user's decisions):
   (/ADC_VCMA and /ADC_VCMB), as par-15 designed and checked.
 
 ## Steps
-1. Preconditions. Stop with `blocked` if par-15 or par-17 is not done, or if neither par-15's
+1. Preconditions. Stop with `blocked` if par-15 is not done, if par-17 is neither done nor
+   awaiting review (its schematic changes are committed either way), or if neither par-15's
    accept note nor a dated amendment line in this Goal records the user's choices: A1 or A2 (and
    which A2 variant and placement), and the VCM bias (one divider or two). Run
    `./run --native tools/kicad_ipc.py status`; if it does not print `closed`, stop and ask the user
