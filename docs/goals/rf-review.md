@@ -1,5 +1,5 @@
 # rf-review: RF level plan and 50 ohm impedance review
-Status: proposed
+Status: approved
 Base: friday/parts
 Land: pr
 

@@ -1,5 +1,5 @@
 # par-17: Strict BOM check (no --defer), U21 divider 150k/20k and the SW1/SW2 B3U-1000P footprint, both boards
-Status: proposed
+Status: approved
 Goal: parts
 Node: any
 Deliverable: code
