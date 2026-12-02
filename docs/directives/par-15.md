@@ -55,11 +55,15 @@ the repo, and states the user's decisions it leaves open (A1 or A2; U39 kept or 
    - Router: Freerouting (open source, GPLv3), its latest release that is at least two weeks old,
      recorded in `software/manifest.yaml` with its sha256 through `tools/fetch_sources.py --add
      --manifest software/manifest.yaml`. Amended 2026-12-02 (the user chose option (a) of the step 3
-     block): use v2.5.0's standalone Linux command-line build (bundled runtime, no system Java), kept
-     in a gitignored cache folder in the repo, pinned by hash before it runs, and run inside the
-     `fmcw3-tools` container (`./run --docker`) so the binary sees only the repo mount; nothing is
-     installed on the host. The DSN export and SES import may run natively. Run it natively only if
-     the container cannot, and say so in the Log. Add it to `MANUAL.md` (repo rule). KiCad's own `ExportSpecctraDSN`
+     block): use v2.5.0's standalone Linux command-line build (bundled runtime, no system Java),
+     pinned in `software/manifest.yaml` (`freerouting-cli-2.5.0-linux-x64`). Amended again
+     2026-12-02 (the user: repeatable on any machine): install it in the `fmcw3-tools` image
+     (`docker/Dockerfile`), downloaded at build from the manifest URL, checked against the manifest
+     sha256 (the build fails on a mismatch), unpacked under `/opt/freerouting` and on PATH, as
+     `docker/Dockerfile.sim` installs LTspice; a test checks that the Dockerfile's URL and sha256 equal
+     the manifest entry. Rebuild the image and run the router with `./run --docker`; nothing is
+     installed on the host. The DSN export and SES import may run natively. Update `MANUAL.md` and
+     `docker/README.md` (repo rule). KiCad's own `ExportSpecctraDSN`
      and `ImportSpecctraSES` (pcbnew Python) move the board in and out. If Freerouting cannot run,
      say so and fall back to the escape planner of `reports/temp/adc_alt/routing.py` (moved into
      the analysis), extended to whole nets.
