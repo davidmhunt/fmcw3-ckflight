@@ -30,6 +30,12 @@ with one command and list their findings and open decisions.
   - Overstress on ADF_DATA and the mixer enable is checked in lay-02.
 
 ## Rules
+- Reports (the user, 2026-12-02): each report and deck is review-ready in the style of
+  `reports/13_parts_final_ppt.pdf` and `reports/14_parts_availability_ppt.pdf` (sources
+  `analysis/13_parts_final/`, `analysis/14_parts_availability/`): the answer first on a summary
+  slide; findings by board with refdes and board or sheet images; tables whose numbers cite their
+  source; checks and results; open decisions and the user's next actions; usable in a design
+  review without the Log.
 - Every circuit-level simulation (for example the passive checks in rf-01) is committed both as a
   netlist and as an LTspice schematic (`.asc`) that the user can open with `./run --sim-gui
   ltspice <file>.asc`. The agent draws the first version; the user may modify it. A test checks

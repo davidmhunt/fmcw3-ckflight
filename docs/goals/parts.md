@@ -108,5 +108,15 @@ quote page with every line in stock (rx1-04).
   no consignment and no sourcing service. (The user, 2026-11-22.)
 - The firmware repo `davidmhunt/fmcw3-ckflight-fw` is read only in this goal; the 1-RX firmware
   is a later goal there.
+- Reports (the user, 2026-12-02): from par-17 on, every directive's work and analysis ends in a
+  review-ready report and deck built by `tools/build_report.py` (`writeup.md` and `deck.yaml` under
+  `analysis/NN_name/`), in the style of `reports/13_parts_final_ppt.pdf` and
+  `reports/14_parts_availability_ppt.pdf` (sources: `analysis/13_parts_final/`,
+  `analysis/14_parts_availability/`; reuse their generators and figure helpers where they fit):
+  the answer first on a summary slide; what changed or was found and why, by board, with refdes,
+  sheet or board images (`kicad-cli ... export svg`) and the decision it came from; tables whose
+  numbers cite their source (datasheet id and page, data file); the checks run and their results;
+  open decisions and the user's next actions. A reader must be able to use the deck in a design
+  review without the directive's Log.
 
 ## Log

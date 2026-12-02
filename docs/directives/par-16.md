@@ -4,7 +4,7 @@ Goal: parts
 Node: any
 Deliverable: code
 Accept: user
-Verify: ./run checks/run_checks.sh && ./run parts/bom.py --offline --check && ./run uv run pytest tests/test_par16_adc.py -q
+Verify: ./run checks/run_checks.sh && ./run parts/bom.py --offline --check && ./run uv run pytest tests/test_par16_adc.py -q && ./run tools/build_report.py analysis/20_adc_2rx_apply --check
 Hardware: none
 
 ## Goal
@@ -104,6 +104,11 @@ Amended 2026-12-02 (the user's decisions):
 9. Hand-off for the user's Update PCB (2-RX), in `runs/par-16/notes.md` and the Log: which
    footprints change (U8), the parts added, the parts removed, the U39 copper and thermal-via note
    from step 2, and par-15's placement and routing proposal to start from. Update PCB, placement and routing are the user's.
+10. Report and deck `analysis/20_adc_2rx_apply` (goal rule "Reports"): the AD9238 A2 change as
+   applied (sheet images of `adc`, `fpga`, `power`; the changes table from
+   `parts/adc2rx_changes.csv`; the U30 pin map), the thermal (step 2), supply-rejection (step 3) and
+   power-up (step 4) results with sources, the ERC/BOM checks, the firmware summary, and the
+   hand-off for par-18. (Added 2026-12-02 at the user's request.)
 
 ## Review
 - Open `kicad/` sheet `adc`: U8 (AD9238), its straps, clocks, series resistors, reference and supply

@@ -9,6 +9,28 @@ JLC changes its stackups before the order.
 - Stackup parameters: https://jlcpcb.com/impedance ("Controlled Impedance PCB Parameters and
   Stackup").
 
+## How these values were generated, and how they were checked against JLC's stackup
+1. The calculator was opened in a normal browser session (no login, no order) and set to Rigid,
+   6 layers, 1.6 mm, outer 1 oz, inner 0.5 oz (JLC's defaults for a 6-layer 1.6 mm board and the
+   copper the board uses), unit mm.
+2. One impedance row at a time was entered (type, target, signal layer L1, bottom reference L2,
+   gap), Calculate pressed, and the result read from the tab for **JLC06161H-3313 (Standard)**,
+   the stackup the calculator marks as recommended (lowest cost, quickest turn). The other tabs
+   (3313A-F, 7628, 2116, 1080 variants) are special-order stackups and were not used.
+3. The stackup the calculator printed under that tab was compared, layer by layer, with JLC's
+   published 6-layer table on https://jlcpcb.com/impedance (6-layer, 1.6 mm, outer 1 oz, inner
+   0.5 oz, "2) JLC06161H-3313 Stackup"), read the same day. They are identical: copper 0.035 mm,
+   prepreg 3313x1 0.0994 mm, L2/L3 core 0.55 mm with 0.0152 mm copper, centre prepreg 2116x1
+   0.1088 mm, L4/L5 core 0.55 mm, prepreg 3313x1 0.0994 mm, copper 0.035 mm. JLC's "no
+   requirement" (non-impedance) 6-layer stackup on the same page differs only in the centre
+   prepreg (2116 0.1164 mm), so the L1-L2 and L6-L5 geometry, which sets the outer-layer RF
+   impedance, is the same either way.
+4. The dielectric constants (3313 4.1, 2116 4.16, core 4.6) and the solder-mask parameters come
+   from the same JLC page, since the calculator does not print them.
+5. What this does not show: JLC's calculator model is not published, so the cross-check in rf-02
+   compares an independent formula against it rather than proving either; the controlled-impedance
+   order itself (JLC's TDR coupon) is the final check.
+
 ## Calculator inputs
 Rigid, 6 layers, 1.6 mm, outer copper 1 oz, inner copper 0.5 oz, unit mm. Signal layer L1, top
 reference none, bottom reference L2. Results read from the stackup tab JLC to flag as recommended:

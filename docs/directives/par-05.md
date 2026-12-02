@@ -4,7 +4,7 @@ Goal: parts
 Node: any
 Deliverable: code
 Accept: user
-Verify: ./run uv run pytest tests/test_order_bom.py -q && ./run parts/order_bom.py --check && friday result check par-05 --require 'digikey_ingested == 1' --require 'jlc_ingested == 1' --files
+Verify: ./run uv run pytest tests/test_order_bom.py -q && ./run parts/order_bom.py --check && ./run tools/build_report.py analysis/21_order_boms --check && friday result check par-05 --require 'digikey_ingested == 1' --require 'jlc_ingested == 1' --files
 Hardware: none
 
 ## Goal
@@ -45,9 +45,15 @@ recorded that each service matched every line. (Added 2026-11-21 at the user's r
    - report for each: did it ingest without edits, how many lines matched, which lines did not
      and why, plus screenshots if useful.
 
-   This is the 2-RX board. U8 (LTC2292IUP#PBF) is expected to be unmatched until the user's JLC
-   sourcing order reaches the parts library. Note it in the result rather than counting it as a
-   format failure. The 1-RX upload is rx1-04.
+   This is the 2-RX board. Parts on the 2-RX JLC sourcing list (`docs/par-03-choices.md`; U8 is
+   the JLC-stocked AD9238BSTZ-65 once par-16 has run) are expected to be unmatched until that
+   order reaches the parts library. Note them in the result rather than counting them as format
+   failures. The 1-RX upload is rx1-04. The board positions come from today's PCB files; the
+   user's Update PCB (rx1-06, par-18) changes them, so the files are regenerated then.
+
+   When this step is reached without the user's upload results, stop with `blocked: waiting for
+   the user's DigiKey and JLC uploads (step 4)` after steps 5 and 6 are done (amended 2026-12-02 so
+   the unattended run finishes the rest first).
 
    Fix any format issue the services raise and repeat. Then record
    `friday result write par-05 --metric digikey_ingested=<0|1> --metric jlc_ingested=<0|1>
@@ -55,6 +61,10 @@ recorded that each service matched every line. (Added 2026-11-21 at the user's r
    --file parts/out/order/jlc_bom.csv --file parts/out/order/jlc_cpl.csv`.
 5. Add `parts/order_bom.py` to `MANUAL.md` (parts section) and `parts/README.md`: how to export
    and upload each file, and what to check on each service's page.
+6. Report and deck `analysis/21_order_boms` (goal rule "Reports"): the two services' formats with
+   their sources, what the exporter writes per board, the checks, the line counts, the
+   hand-solder and DNP lines, the rotation corrections with reasons, and the user's upload steps;
+   the upload results go in when step 4 is done. (Added 2026-12-02 at the user's request.)
 
 ## Rules
 - The agent never logs in, uploads, quotes or orders on DigiKey or JLCPCB; the user does.

@@ -4,7 +4,7 @@ Goal: parts
 Node: any
 Deliverable: code
 Accept: user
-Verify: ./run checks/run_checks.sh && ./run checks/run_checks.sh --project kicad-1rx && ./run parts/bom.py --offline --check && ./run parts/bom.py --project kicad-1rx --offline --check && ./run uv run pytest tests/test_bom.py tests/test_manual.py tests/test_par17_changes.py -q
+Verify: ./run checks/run_checks.sh && ./run checks/run_checks.sh --project kicad-1rx && ./run parts/bom.py --offline --check && ./run parts/bom.py --project kicad-1rx --offline --check && ./run uv run pytest tests/test_bom.py tests/test_manual.py tests/test_par17_changes.py -q && ./run tools/build_report.py analysis/19_schematic_changes --check
 Hardware: none
 
 ## Goal
@@ -74,6 +74,16 @@ recorded.
    boards; the evidence, the analysis named above, status `applied`). Hand-off in the Log and in
    `runs/par-17/notes.md`: what the user does in Update PCB on each board (SW1/SW2 footprint swap,
    any part to nudge from step 4), and that U21's resistors keep their footprints.
+8. [heavy] Report and deck `analysis/19_schematic_changes` (goal rule "Reports"). Heavy because:
+   it consolidates every applied schematic change on both boards from several directives' records
+   into one review-ready document. Cover, per board and per change, what changed, why, the
+   user's decision it came from, the evidence and covering analysis, the sheet image (before and
+   after where it helps), status, and the user's layout action: par-04 (fields, summarised by
+   count and by field), par-12 (2-RX), rx1-03 (1-RX), and par-17 (this directive, with the step 4
+   footprint check and the strict BOM result). Sources: `parts/par03_changes.csv`,
+   `parts/rx1_changes.csv`, `parts/par17_changes.csv`, `docs/board-changes.md` and those
+   directives' Logs and notes. End with the Update PCB checklist for each board.
+   (Added 2026-12-02 at the user's request.)
 
 ## Acceptance
 - Both schematics carry R306 150k (C25755), R307 20k (C25765) and SW1/SW2 on
@@ -81,6 +91,9 @@ recorded.
 - `bom.py` has no `--defer` option, both strict BOM checks pass, and MANUAL.md, parts/README.md and
   par-04's Verify no longer name it.
 - The SW1/SW2 footprint check quotes the datasheet page and lists any part the user must move.
+- `reports/19_schematic_changes_ppt.pdf` covers every applied schematic change on both boards
+  (par-04, par-12, rx1-03, par-17) with sheet images and sources, ending in each board's Update
+  PCB checklist.
 
 ## Review
 - Open `kicad/power.kicad_sch` and `kicad-1rx/power.kicad_sch`: R306 150k and R307 20k at U21,
