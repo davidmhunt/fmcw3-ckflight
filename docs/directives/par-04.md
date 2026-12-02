@@ -4,7 +4,7 @@ Goal: parts
 Node: any
 Deliverable: code
 Accept: user
-Verify: ./run checks/run_checks.sh && ./run parts/bom.py --offline --check --defer par-12 && ./run checks/run_checks.sh --project kicad-1rx && ./run uv run pytest tests/test_apply_fields.py tests/test_bom.py -q
+Verify: ./run checks/run_checks.sh && ./run parts/bom.py --offline --check && ./run checks/run_checks.sh --project kicad-1rx && ./run uv run pytest tests/test_apply_fields.py tests/test_bom.py -q
 Hardware: none
 
 ## Goal
