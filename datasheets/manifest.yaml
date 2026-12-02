@@ -1741,3 +1741,34 @@ entries:
   sha256: ''
   licence: ADI copyright; not redistributed here
   commit: 'no'
+- id: ti-tlv755p-datasheet
+  kind: datasheet
+  title: 'TI TLV755P 500 mA low-IQ LDO (par-15 U39 option: TLV75530PDBVR, SOT-23-5, JLC C507268)'
+  url: https://www.ti.com/lit/ds/symlink/tlv755p.pdf
+  access: direct
+  file: datasheets/files/ti/tlv755p.pdf
+  sha256: f9e676918d1af7144e55835616108def097b48fb5784bd0084ae77a418c64fbf
+  licence: TI copyright; not redistributed here
+  commit: 'no'
+- id: richtek-rt9013-datasheet
+  kind: datasheet
+  title: 'Richtek RT9013 500 mA low-noise LDO (par-15 U39 option: RT9013-30GB, SOT-23-5, JLC C130823;
+    RT9013-33GB C47773; the LCSC copy and the richtek.com DS9013 links returned an HTML page or 404 on
+    2026-12-02, so the user saves the PDF; until then the report quotes the JLC library listing)'
+  url: https://www.richtek.com/Products/Linear%20Regulators/Single%20Output%20Linear%20Regulator/RT9013?sc_lang=en
+  access: form
+  file: datasheets/files/richtek/rt9013.pdf
+  sha256: ''
+  licence: Richtek copyright; not redistributed here
+  commit: 'no'
+- id: microne-me6211-datasheet
+  kind: datasheet
+  title: 'Microne ME6211 500 mA high-PSRR LDO (par-15 U39 option: ME6211C30M5G-N, SOT-23-5, JLC C403651;
+    the LCSC copy returned an HTML page on 2026-12-02, so the user saves the PDF from the JLC or LCSC part
+    page; until then the report quotes the JLC library listing)'
+  url: https://jlcpcb.com/partdetail/C403651
+  access: form
+  file: datasheets/files/microne/me6211.pdf
+  sha256: ''
+  licence: Microne copyright; not redistributed here
+  commit: 'no'

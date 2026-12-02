@@ -1,0 +1,1531 @@
+{
+ "ad9238": {
+  "avdd_bound_mA": 232.7,
+  "avdd_typ_mA": 191.7,
+  "fig26_mW": 575.0,
+  "fig26_read": "read from the graph (p.13 Fig. 26), +-5 mW",
+  "n_outputs": 26
+ },
+ "board": "2rx",
+ "budget": {
+  "ad9238": {
+   "max": {
+    "buck_eff": {
+     "1V0": 0.7499,
+     "3V8": 0.8914,
+     "5V6": 0.9231
+    },
+    "buck_pin_W": {
+     "1V0": 0.6385,
+     "3V8": 5.5971,
+     "5V6": 7.0653
+    },
+    "direct_12v_mA": 13.89,
+    "i12_mA": 1122.3,
+    "p12_W": 13.468,
+    "rails_mA": {
+     "1V0": 475.01,
+     "3V8": 1309.97,
+     "5V6": 1164.6
+    },
+    "u18_peak_mA": 1408.4,
+    "u25_out_mA": 524.38,
+    "u39_in_mA": 236.05,
+    "u39_out_mA": 235.7
+   },
+   "ripple_3v8_pp_mA": 197.0,
+   "typ": {
+    "buck_eff": {
+     "1V0": 0.6266,
+     "3V8": 0.9323,
+     "5V6": 0.9293
+    },
+    "buck_pin_W": {
+     "1V0": 0.1544,
+     "3V8": 2.4561,
+     "5V6": 5.3575
+    },
+    "direct_12v_mA": 12.14,
+    "i12_mA": 676.1,
+    "p12_W": 8.114,
+    "rails_mA": {
+     "1V0": 96.01,
+     "3V8": 601.25,
+     "5V6": 889.1
+    },
+    "u25_out_mA": 106.84,
+    "u39_in_mA": 193.25,
+    "u39_out_mA": 193.2
+   }
+  },
+  "today": {
+   "max": {
+    "buck_eff": {
+     "1V0": 0.7499,
+     "3V8": 0.8965,
+     "5V6": 0.9231
+    },
+    "buck_pin_W": {
+     "1V0": 0.6385,
+     "3V8": 5.0301,
+     "5V6": 7.0653
+    },
+    "direct_12v_mA": 13.89,
+    "i12_mA": 1075.1,
+    "p12_W": 12.901,
+    "rails_mA": {
+     "1V0": 475.01,
+     "3V8": 1183.99,
+     "5V6": 1164.6
+    },
+    "u18_peak_mA": 1282.5,
+    "u25_out_mA": 538.9,
+    "u39_in_mA": 95.55,
+    "u39_out_mA": 95.2
+   },
+   "ripple_3v8_pp_mA": 197.0,
+   "typ": {
+    "buck_eff": {
+     "1V0": 0.6266,
+     "3V8": 0.9339,
+     "5V6": 0.9293
+    },
+    "buck_pin_W": {
+     "1V0": 0.1544,
+     "3V8": 1.9733,
+     "5V6": 5.3575
+    },
+    "direct_12v_mA": 12.14,
+    "i12_mA": 635.9,
+    "p12_W": 7.631,
+    "rails_mA": {
+     "1V0": 96.01,
+     "3V8": 483.87,
+     "5V6": 889.1
+    },
+    "u25_out_mA": 104.45,
+    "u39_in_mA": 78.25,
+    "u39_out_mA": 78.2
+   }
+  }
+ },
+ "changed_rows": {
+  "ad9238": [
+   {
+    "how": "graph",
+    "max": 232.7,
+    "note": "read from a graph",
+    "part": "AD9238BSTZ-65 AVDD at 40 MSPS (both channels)",
+    "path": [
+     "3V8",
+     "U39"
+    ],
+    "rail": "3V8",
+    "ref": "U8",
+    "role": "ic",
+    "src": [
+     [
+      "adi-ad9238-datasheet",
+      13,
+      "Fig. 26 AVDD power vs FS, -65 curve at 40 MSPS: 575 mW, read from the graph"
+     ],
+     [
+      "adi-ad9238-datasheet",
+      4,
+      "sine-wave input power 640 typ / 698 max mW (-65, 65 MSPS, AVDD 3 V, DRVDD 2.5 V); IAVDD 200 mA typ"
+     ]
+    ],
+    "typ": 191.7,
+    "why": "typ 575 mW / 3.0 V (graph read); bound 698 mW / 3.0 V (includes the DRVDD share)"
+   },
+   {
+    "how": "computed",
+    "max": 17.16,
+    "note": "at 10 pF the bound is 34.32 mA",
+    "part": "AD9238 DRVDD on 3V3D, 26 outputs x 40 MHz",
+    "path": [
+     "3V8",
+     "U25"
+    ],
+    "rail": "3V8",
+    "ref": "U8",
+    "role": "ic",
+    "src": [
+     [
+      "adi-ad9238-datasheet",
+      4,
+      "IDRVDD 14 mA typ (-65, 65 MSPS, DRVDD 2.5 V, ~5 pF per output)"
+     ],
+     [
+      "adi-ad9238-datasheet",
+      18,
+      "IDRVDD = VDRVDD x CLOAD x fCLOCK x N"
+     ],
+     [
+      "adi-ad9238-datasheet",
+      19,
+      "multiplexed data rate is two times the sample rate (A1)"
+     ]
+    ],
+    "typ": 11.37,
+    "why": "typ 14 mA x 40/65 x 3.3/2.5; bound 3.3 V x 5 pF x 40 MHz x 26 (5 pF per output, the directive's stand-in until step 3 gives the routed load). A1: 13 outputs at 80 MHz, the same product"
+   },
+   {
+    "how": "computed",
+    "max": 3.0,
+    "note": "proposal",
+    "part": "new VCM bias divider 1 k + 1 k from 3V0 (step 4 sizes it)",
+    "path": [
+     "3V8",
+     "U39"
+    ],
+    "rail": "3V8",
+    "ref": "RVCM",
+    "role": "divider",
+    "src": [],
+    "typ": 1.5,
+    "why": "3.0 V / 2 k = 1.5 mA for one shared divider (typ); two dividers, one per channel, 3.0 mA (bound); refdes and values are step 4's"
+   }
+  ],
+  "today": [
+   {
+    "children": false,
+    "how": "datasheet",
+    "max": 31.68,
+    "note": "typ is the plot value scaled by 3.3/1.8; max is 24 pins x 10 pF x 3.3 V x 40 MHz (every pin toggling every cycle); the LTC2292 sheet gives no maximum for IOVDD",
+    "part": "LTC2292 OVDD (pins 32, 49), 24 outputs",
+    "path": [
+     "3V8",
+     "U25"
+    ],
+    "rail": "3V8",
+    "ref": "U8",
+    "role": "ic",
+    "src": [
+     [
+      "adi-ltc2293-2292-2291-datasheet",
+      9,
+      "LTC2292 IOVDD vs sample rate: 4.9 mA at 40 Msps, OVDD 1.8 V (plot read)"
+     ],
+     [
+      "adi-ad9237-datasheet",
+      19,
+      "IDRVDD = V x CLOAD x fCLK x N (the CV f bound used for the max)"
+     ]
+    ],
+    "typ": 8.98,
+    "why": ""
+   },
+   {
+    "children": false,
+    "how": "computed",
+    "max": 0.2041,
+    "note": "",
+    "part": "R91 4.7k + R92 10k MODE divider",
+    "path": [
+     "3V8",
+     "U39"
+    ],
+    "rail": "3V8",
+    "ref": "R91",
+    "role": "pullup",
+    "src": [],
+    "typ": 0.2041,
+    "why": "V/(R91+R92) = 3.0 V / 14.7 k, a standing divider (sets MODE to 2/3 VDD)"
+   },
+   {
+    "children": false,
+    "how": "datasheet",
+    "max": 95,
+    "note": "pin leakage is microamps and not added",
+    "part": "LTC2292 VDD (pins 7, 10, 18, 63) + SENSE/MODE leakage",
+    "path": [
+     "3V8",
+     "U39"
+    ],
+    "rail": "3V8",
+    "ref": "U8",
+    "role": "ic",
+    "src": [
+     [
+      "adi-ltc2293-2292-2291-datasheet",
+      5,
+      "IVDD supply current, both ADCs at fS(MAX) 40 MHz: 78 typ / 95 max mA"
+     ],
+     [
+      "adi-ltc2293-2292-2291-datasheet",
+      3,
+      "input leakage 1 to 3 uA (MODE, analog inputs)"
+     ]
+    ],
+    "typ": 78,
+    "why": ""
+   }
+  ]
+ },
+ "cload_pf": 5.0,
+ "cload_source": "5 pF per output, the directive's stand-in until step 3 gives the routed load",
+ "delta_mA": {
+  "max": {
+   "12V": 47.2,
+   "3V8": 126.0,
+   "U25": -14.5,
+   "U39": 140.5
+  },
+  "typ": {
+   "12V": 40.2,
+   "3V8": 117.4,
+   "U25": 2.4,
+   "U39": 115.0
+  }
+ },
+ "direct_12v": [
+  {
+   "how": "computed",
+   "max": 10.2,
+   "part": "R25 1k + LED D3 on /power/12V",
+   "ref": "R25",
+   "src": [
+    [
+     "kento-kt-0603-led-datasheet",
+     3,
+     "red VF 1.8 min, 2.4 max at 20 mA"
+    ],
+    [
+     "kento-kt-0603w-led-datasheet",
+     3,
+     "white VF 2.6 to 3.1 at 5 mA"
+    ]
+   ],
+   "typ": 9.9,
+   "why": "(12 V - Vf) / 1 k, Vf 2.1 V typ, 1.8 V for the max"
+  },
+  {
+   "how": "datasheet",
+   "max": 2.3,
+   "part": "U7 TLV172 on /10V (through U21)",
+   "ref": "U7",
+   "src": [
+    [
+     "ti-tlv172-datasheet",
+     9,
+     "IQ 1.6 typ / 2.3 max mA per amplifier, -40 to 125 C"
+    ]
+   ],
+   "typ": 1.6,
+   "why": "U21 passes its load to 12 V one for one"
+  },
+  {
+   "how": "computed",
+   "max": 0.593,
+   "part": "R306 15k + R307 2k, U21 feedback divider",
+   "ref": "R306",
+   "src": [
+    [
+     "ti-tps7a49-datasheet",
+     6,
+     "VFB 1.185 V"
+    ]
+   ],
+   "typ": 0.593,
+   "why": "10.07 V / 17 k"
+  },
+  {
+   "how": "datasheet",
+   "max": 0.8,
+   "part": "U21 TPS7A4901 ground current",
+   "ref": "U21",
+   "src": [
+    [
+     "ti-tps7a49-datasheet",
+     6,
+     "IGND 49 uA typ at 0 mA, 800 uA at 100 mA (the max used here)"
+    ]
+   ],
+   "typ": 0.049,
+   "why": "its load is about 3 mA; the 100 mA row bounds it"
+  }
+ ],
+ "drvdd_bound_at_10pF_mA": 34.32,
+ "efficiency": {
+  "points": {
+   "fig7-1": [
+    [
+     0.1,
+     0.846
+    ],
+    [
+     0.2,
+     0.904
+    ],
+    [
+     0.5,
+     0.935
+    ],
+    [
+     1.0,
+     0.925
+    ],
+    [
+     2.0,
+     0.895
+    ]
+   ],
+   "fig7-2": [
+    [
+     0.1,
+     0.838
+    ],
+    [
+     0.2,
+     0.9
+    ],
+    [
+     0.5,
+     0.931
+    ],
+    [
+     1.0,
+     0.929
+    ],
+    [
+     2.0,
+     0.902
+    ]
+   ],
+   "fig7-3": [
+    [
+     0.1,
+     0.783
+    ],
+    [
+     0.2,
+     0.866
+    ],
+    [
+     0.5,
+     0.91
+    ],
+    [
+     1.0,
+     0.905
+    ],
+    [
+     2.0,
+     0.87
+    ]
+   ]
+  },
+  "source": {
+   "fig7-1": [
+    "ti-lmr51420-datasheet",
+    7,
+    "Fig. 7-1, 3.3 V out, 500 kHz, FPWM, VIN 12 V, read from the graph"
+   ],
+   "fig7-2": [
+    "ti-lmr51420-datasheet",
+    7,
+    "Fig. 7-2, 5 V out, 1.1 MHz, FPWM, VIN 12 V, read from the graph"
+   ],
+   "fig7-3": [
+    "ti-lmr51420-datasheet",
+    7,
+    "Fig. 7-3, 3.3 V out, 1.1 MHz, FPWM, VIN 12 V, read from the graph"
+   ]
+  },
+  "use": {
+   "1V0": {
+    "max": "fig7-3",
+    "typ": "fig7-1"
+   },
+   "3V8": {
+    "max": "fig7-3",
+    "typ": "fig7-1"
+   },
+   "5V6": {
+    "max": "fig7-2",
+    "typ": "fig7-2"
+   }
+  }
+ },
+ "f_s_MHz": 40.0,
+ "input_limits": {
+  "avdd_3v0": {
+   "avdd_V": 3.0,
+   "avdd_min_V": 2.94,
+   "drive_high_max_V": 3.366,
+   "limit_V": 3.24,
+   "margin_V": -0.126,
+   "nominal_margin_V": 0.0,
+   "ok": false
+  },
+  "avdd_3v3": {
+   "avdd_V": 3.3,
+   "avdd_min_V": 3.234,
+   "drive_high_max_V": 3.366,
+   "limit_V": 3.534,
+   "margin_V": 0.168,
+   "nominal_margin_V": 0.3,
+   "ok": true
+  },
+  "src": [
+   [
+    "adi-ad9238-datasheet",
+    7,
+    "OEB, DFS, CLK, DCS, MUX_SELECT, SHARED_REF, PDWN to AGND: -0.3 V to AVDD + 0.3 V"
+   ],
+   [
+    "adi-ltc2293-2292-2291-datasheet",
+    2,
+    "LTC2292 digital input voltage -0.3 V to VDD + 0.3 V (the same limit today)"
+   ],
+   [
+    "ti-lp5907-datasheet",
+    5,
+    "output tolerance +-2 %"
+   ],
+   [
+    "st-ld39200-datasheet",
+    1,
+    "2 % over temperature (3V3D)"
+   ],
+   [
+    "adi-ad9238-datasheet",
+    4,
+    "AVDD 2.7 to 3.6 V"
+   ]
+  ]
+ },
+ "jlc_note": "JLC stock from the cached kicad-jlcpcb-tools database read 2026-12-02; no Basic or Preferred LDO fits; every option is Extended",
+ "margins": {
+  "ad9238": {
+   "max": {
+    "12V": {
+     "load_mA": 1122.3,
+     "margin_mA": 2877.7,
+     "rating_mA": 4000.0,
+     "use_pct": 28.1
+    },
+    "U18": {
+     "load_mA": 1309.97,
+     "margin_mA": 236.7,
+     "peak_limit_mA": 2118.0,
+     "peak_mA": 1408.4,
+     "peak_margin_mA": 709.6,
+     "rating_mA": 1546.7,
+     "use_pct": 84.7
+    },
+    "U25": {
+     "load_mA": 524.38,
+     "margin_mA": 1475.6,
+     "rating_mA": 2000.0,
+     "use_pct": 26.2
+    },
+    "U39": {
+     "load_mA": 235.7,
+     "margin_mA": 14.3,
+     "rating_mA": 250.0,
+     "use_pct": 94.3
+    }
+   },
+   "typ": {
+    "12V": {
+     "load_mA": 676.1,
+     "margin_mA": 3323.9,
+     "rating_mA": 4000.0,
+     "use_pct": 16.9
+    },
+    "U18": {
+     "load_mA": 601.25,
+     "margin_mA": 945.4,
+     "rating_mA": 1546.7,
+     "use_pct": 38.9
+    },
+    "U25": {
+     "load_mA": 106.84,
+     "margin_mA": 1893.2,
+     "rating_mA": 2000.0,
+     "use_pct": 5.3
+    },
+    "U39": {
+     "load_mA": 193.2,
+     "margin_mA": 56.8,
+     "rating_mA": 250.0,
+     "use_pct": 77.3
+    }
+   }
+  },
+  "today": {
+   "max": {
+    "12V": {
+     "load_mA": 1075.1,
+     "margin_mA": 2924.9,
+     "rating_mA": 4000.0,
+     "use_pct": 26.9
+    },
+    "U18": {
+     "load_mA": 1183.99,
+     "margin_mA": 362.7,
+     "peak_limit_mA": 2118.0,
+     "peak_mA": 1282.5,
+     "peak_margin_mA": 835.5,
+     "rating_mA": 1546.7,
+     "use_pct": 76.6
+    },
+    "U25": {
+     "load_mA": 538.9,
+     "margin_mA": 1461.1,
+     "rating_mA": 2000.0,
+     "use_pct": 26.9
+    },
+    "U39": {
+     "load_mA": 95.2,
+     "margin_mA": 154.8,
+     "rating_mA": 250.0,
+     "use_pct": 38.1
+    }
+   },
+   "typ": {
+    "12V": {
+     "load_mA": 635.9,
+     "margin_mA": 3364.1,
+     "rating_mA": 4000.0,
+     "use_pct": 15.9
+    },
+    "U18": {
+     "load_mA": 483.87,
+     "margin_mA": 1062.8,
+     "rating_mA": 1546.7,
+     "use_pct": 31.3
+    },
+    "U25": {
+     "load_mA": 104.45,
+     "margin_mA": 1895.5,
+     "rating_mA": 2000.0,
+     "use_pct": 5.2
+    },
+    "U39": {
+     "load_mA": 78.2,
+     "margin_mA": 171.8,
+     "rating_mA": 250.0,
+     "use_pct": 31.3
+    }
+   }
+  }
+ },
+ "ratings": {
+  "12V": {
+   "mA": 4000.0,
+   "src": [
+    [
+     "tdk-mpz2012s101a-datasheet",
+     1,
+     "FB11 MPZ2012S101AT000 rated current 4 A (the bead every 12 V load passes, CON2 to /power/12V)"
+    ]
+   ]
+  },
+  "U18": {
+   "mA": 1546.6666666666665,
+   "peak_mA": 2118.0,
+   "src": [
+    [
+     "coilank-aps1040m330a-datasheet",
+     6,
+     "APS0650M330A Irms 2.32 A, Isat 3.53 A: DC <= 2/3 Irms = 1.547 A, peak <= 0.6 Isat = 2.118 A (analysis 12 loads.py pass marks)"
+    ],
+    [
+     "ti-lmr51420-datasheet",
+     1,
+     "LMR51420 2 A converter"
+    ]
+   ]
+  },
+  "U25": {
+   "mA": 2000.0,
+   "src": [
+    [
+     "st-ld39200-datasheet",
+     1,
+     "2 A guaranteed output current"
+    ]
+   ]
+  },
+  "U39": {
+   "mA": 250.0,
+   "src": [
+    [
+     "ti-lp5907-datasheet",
+     4,
+     "IOUT 0 to 250 mA (recommended operating)"
+    ],
+    [
+     "ti-lp5907-datasheet",
+     5,
+     "ISC short-circuit current limit 250 mA min, 500 typ, TA 25 C"
+    ]
+   ]
+  }
+ },
+ "recommendation": "Recommendation (the choice is the user's): AVDD at 3.3 V from a 500 mA SOT-23-5 LDO on the existing U39 pads. That class of option clears the three limits this budget finds: the U39 load at the bound (the LP5907 runs at 94.3% of its 250 mA there, and its current limit is 250 mA minimum), the U39 junction at 85 C ambient (122.1 C against 125 C for the LP5907-3.0, 129.4 C for the TLV75530 in its JEDEC package, 115.8 C for the TLV75533), and the AD9238 logic-input limit AVDD + 0.3 V, which the 3.3 V clock and FPGA lines exceed by up to 0.126 V at AVDD 3.0 V (as they do today on the LTC2292, p.2) and clear by 0.168 V at AVDD 3.3 V. U8 then reaches 133.7 C at 85 C ambient at the bound (150 C limit). Part: RT9013-33GB (JLC C47773, Extended, 291613 in stock, 30 uVrms per the JLC listing) once its datasheet (user-fetch) confirms the listing, its theta-JA, and that pin 4 (BP) may sit on the LP5907's NC pad; else TLV75533PDBVR (C404027, datasheet on file, pin-compatible), about 10x noisier than the LP5907 (71.5 uVrms at 1.2 V out, no 3.3 V figure). Keeping the LP5907-3.0 holds at 25 C typical but leaves 14.3 mA at the bound and 2.9 C of junction margin at 85 C, and keeps the input-limit excess; the LP5907-3.3 fixes the input limit but runs at 103.7% of its rating at the bound.",
+ "source": "analysis/16_adc_2rx/power.py; analysis 12 consumers.json, currents.py, loads.py, vccint.json; mA",
+ "thermal": {
+  "ad9238": {
+   "U39": {
+    "max": {
+     "ok_85C": true,
+     "pd_W": 0.1919,
+     "theta_C_W": 193.4,
+     "tj_C": {
+      "25": 62.1,
+      "85": 122.1
+     },
+     "tj_limit_C": 125.0
+    },
+    "typ": {
+     "ok_85C": true,
+     "pd_W": 0.1564,
+     "theta_C_W": 193.4,
+     "tj_C": {
+      "25": 55.2,
+      "85": 115.2
+     },
+     "tj_limit_C": 125.0
+    }
+   },
+   "U8": {
+    "max": {
+     "ok_85C": true,
+     "pd_W": 0.7547,
+     "theta_C_W": 54.0,
+     "tj_C": {
+      "25": 65.8,
+      "85": 125.8
+     },
+     "tj_limit_C": 150.0
+    },
+    "typ": {
+     "ok_85C": true,
+     "pd_W": 0.6126,
+     "theta_C_W": 54.0,
+     "tj_C": {
+      "25": 58.1,
+      "85": 118.1
+     },
+     "tj_limit_C": 150.0
+    }
+   },
+   "u8_part": "AD9238"
+  },
+  "note": "U8 dissipation counts all of AVDD and DRVDD power (the CV^2 f of the output loads is dissipated in the drivers); U39 dissipation is (3V8 - 3.0 V) x Iout + 3V8 x IGND, 3V8 = 3.809 V",
+  "sources": {
+   "AD9238": [
+    "adi-ad9238-datasheet",
+    7,
+    "64-lead LQFP thetaJA 54 C/W, 4-layer board, still air"
+   ],
+   "AD9238 limit": [
+    "adi-ad9238-datasheet",
+    7,
+    "junction temperature 150 C (absolute maximum); ambient -40 to 85 C"
+   ],
+   "LP5907": [
+    "ti-lp5907-datasheet",
+    5,
+    "RthetaJA DBV (SOT-23) 193.4 C/W"
+   ],
+   "LP5907 limit": [
+    "ti-lp5907-datasheet",
+    4,
+    "operating junction temperature -40 to 125 C"
+   ],
+   "LTC2292": [
+    "adi-ltc2293-2292-2291-datasheet",
+    2,
+    "TJMAX 125 C, thetaJA 20 C/W (QFN-64, exposed pad)"
+   ],
+   "LTC2292 limit": [
+    "adi-ltc2293-2292-2291-datasheet",
+    2,
+    "TJMAX 125 C"
+   ],
+   "TLV755P": [
+    "ti-tlv755p-datasheet",
+    5,
+    "RthetaJA DBV (SOT-23-5) 231.1 C/W, JEDEC board (100.8 C/W on the TI EVM)"
+   ],
+   "TLV755P limit": [
+    "ti-tlv755p-datasheet",
+    5,
+    "operating range TJ -40 to 125 C"
+   ]
+  },
+  "today": {
+   "U39": {
+    "max": {
+     "ok_85C": true,
+     "pd_W": 0.0783,
+     "theta_C_W": 193.4,
+     "tj_C": {
+      "25": 40.1,
+      "85": 100.1
+     },
+     "tj_limit_C": 125.0
+    },
+    "typ": {
+     "ok_85C": true,
+     "pd_W": 0.0634,
+     "theta_C_W": 193.4,
+     "tj_C": {
+      "25": 37.3,
+      "85": 97.3
+     },
+     "tj_limit_C": 125.0
+    }
+   },
+   "U8": {
+    "max": {
+     "ok_85C": true,
+     "pd_W": 0.3895,
+     "theta_C_W": 20.0,
+     "tj_C": {
+      "25": 32.8,
+      "85": 92.8
+     },
+     "tj_limit_C": 125.0
+    },
+    "typ": {
+     "ok_85C": true,
+     "pd_W": 0.2636,
+     "theta_C_W": 20.0,
+     "tj_C": {
+      "25": 30.3,
+      "85": 90.3
+     },
+     "tj_limit_C": 125.0
+    }
+   },
+   "u8_part": "LTC2292"
+  }
+ },
+ "u39_need": 3,
+ "u39_options": [
+  {
+   "datasheet": "ti-lp5907-datasheet",
+   "family": "LP5907",
+   "fits_current": true,
+   "fits_input_limit": false,
+   "fits_thermal": true,
+   "input_limits": {
+    "avdd_V": 3.0,
+    "avdd_min_V": 2.94,
+    "drive_high_max_V": 3.366,
+    "limit_V": 3.24,
+    "margin_V": -0.126,
+    "nominal_margin_V": 0.0,
+    "ok": false
+   },
+   "jlc_basic": false,
+   "key": "keep",
+   "label": "keep the LP5907-3.0",
+   "lcsc": "C475492",
+   "library": "Extended",
+   "load_mA": {
+    "max": 235.7,
+    "typ": 193.2
+   },
+   "margin_mA": {
+    "max": 14.3,
+    "typ": 56.8
+   },
+   "mpn": "LP5907MFX-3.0/NOPB",
+   "noise_note": "IOUT 250 mA, 10 Hz to 100 kHz",
+   "noise_uV": 6.5,
+   "noise_vs_lp5907_x": 1.0,
+   "pin_compatible": true,
+   "psrr_db": {
+    "1 kHz": 82,
+    "10 kHz": 65,
+    "100 Hz": 90,
+    "100 kHz": 60
+   },
+   "psrr_note": "IOUT 20 mA",
+   "rating_mA": 250.0,
+   "src": [
+    [
+     "ti-lp5907-datasheet",
+     3,
+     "SOT-23 pinout IN 1, GND 2, EN 3, NC 4, OUT 5"
+    ],
+    [
+     "ti-lp5907-datasheet",
+     4,
+     "IOUT 250 mA max"
+    ],
+    [
+     "ti-lp5907-datasheet",
+     5,
+     "noise 6.5 uVrms at 250 mA; PSRR 90/82/65/60 dB at 100 Hz/1/10/100 kHz; VDO 250 mV max at 250 mA (SOT-23); ISC 250 mA min; RthetaJA 193.4 C/W"
+    ]
+   ],
+   "stock": 23808,
+   "stock_ok": true,
+   "thermal": {
+    "max": {
+     "ok_85C": true,
+     "pd_W": 0.1919,
+     "theta_C_W": 193.4,
+     "tj_C": {
+      "25": 62.1,
+      "85": 122.1
+     },
+     "tj_limit_C": 125.0
+    },
+    "typ": {
+     "ok_85C": true,
+     "pd_W": 0.1575,
+     "theta_C_W": 193.4,
+     "tj_C": {
+      "25": 55.5,
+      "85": 115.5
+     },
+     "tj_limit_C": 125.0
+    }
+   },
+   "u39_out_power_W": {
+    "max": 0.707,
+    "typ": 0.58
+   },
+   "u8_thermal": {
+    "max": {
+     "ok_85C": true,
+     "pd_W": 0.7547,
+     "theta_C_W": 54.0,
+     "tj_C": {
+      "25": 65.8,
+      "85": 125.8
+     },
+     "tj_limit_C": 150.0
+    },
+    "typ": {
+     "ok_85C": true,
+     "pd_W": 0.6126,
+     "theta_C_W": 54.0,
+     "tj_C": {
+      "25": 58.1,
+      "85": 118.1
+     },
+     "tj_limit_C": 150.0
+    }
+   },
+   "use_pct": {
+    "max": 94.3,
+    "typ": 77.3
+   },
+   "vout": 3.0
+  },
+  {
+   "datasheet": "ti-tlv755p-datasheet",
+   "family": "TLV755P",
+   "fits_current": true,
+   "fits_input_limit": false,
+   "fits_thermal": false,
+   "input_limits": {
+    "avdd_V": 3.0,
+    "avdd_min_V": 2.94,
+    "drive_high_max_V": 3.366,
+    "limit_V": 3.24,
+    "margin_V": -0.126,
+    "nominal_margin_V": 0.0,
+    "ok": false
+   },
+   "jlc_basic": false,
+   "key": "tlv75530",
+   "label": "TLV75530PDBVR, 3.0 V 500 mA",
+   "lcsc": "C507268",
+   "library": "Extended",
+   "load_mA": {
+    "max": 235.7,
+    "typ": 193.2
+   },
+   "margin_mA": {
+    "max": 264.3,
+    "typ": 306.8
+   },
+   "mpn": "TLV75530PDBVR",
+   "noise_note": "at VOUT 1.2 V, 50 mA, 10 Hz to 100 kHz (no 3.0 V figure; an LDO without a noise-reduction pin is noisier at a higher VOUT)",
+   "noise_uV": 71.5,
+   "noise_vs_lp5907_x": 11.0,
+   "pin_compatible": true,
+   "psrr_db": {
+    "1 MHz": 52,
+    "1 kHz": 52,
+    "100 kHz": 46
+   },
+   "psrr_note": "VIN = VOUT + 1 V, IOUT 50 mA",
+   "rating_mA": 500.0,
+   "src": [
+    [
+     "ti-tlv755p-datasheet",
+     3,
+     "DBV pinout IN 1, GND 2, EN 3, NC 4, OUT 5 (the LP5907 SOT-23 pinout)"
+    ],
+    [
+     "ti-tlv755p-datasheet",
+     4,
+     "IOUT 500 mA max"
+    ],
+    [
+     "ti-tlv755p-datasheet",
+     5,
+     "ICL 560 min / 720 typ mA; RthetaJA DBV 231.1 C/W (JEDEC)"
+    ],
+    [
+     "ti-tlv755p-datasheet",
+     6,
+     "VDO 325 mV max at 500 mA (2.5 V <= VOUT < 3.3 V); PSRR 52/46/52 dB at 1 kHz/100 kHz/1 MHz; noise 71.5 uVrms at 1.2 V"
+    ]
+   ],
+   "stock": 6262,
+   "stock_ok": true,
+   "thermal": {
+    "max": {
+     "ok_85C": false,
+     "pd_W": 0.1919,
+     "theta_C_W": 231.1,
+     "tj_C": {
+      "25": 69.4,
+      "85": 129.4
+     },
+     "tj_limit_C": 125.0
+    },
+    "typ": {
+     "ok_85C": true,
+     "pd_W": 0.1575,
+     "theta_C_W": 231.1,
+     "tj_C": {
+      "25": 61.4,
+      "85": 121.4
+     },
+     "tj_limit_C": 125.0
+    }
+   },
+   "u39_out_power_W": {
+    "max": 0.707,
+    "typ": 0.58
+   },
+   "u8_thermal": {
+    "max": {
+     "ok_85C": true,
+     "pd_W": 0.7547,
+     "theta_C_W": 54.0,
+     "tj_C": {
+      "25": 65.8,
+      "85": 125.8
+     },
+     "tj_limit_C": 150.0
+    },
+    "typ": {
+     "ok_85C": true,
+     "pd_W": 0.6126,
+     "theta_C_W": 54.0,
+     "tj_C": {
+      "25": 58.1,
+      "85": 118.1
+     },
+     "tj_limit_C": 150.0
+    }
+   },
+   "use_pct": {
+    "max": 47.1,
+    "typ": 38.6
+   },
+   "vout": 3.0
+  },
+  {
+   "datasheet": "richtek-rt9013-datasheet",
+   "family": "RT9013",
+   "fits_current": true,
+   "fits_input_limit": false,
+   "fits_thermal": null,
+   "input_limits": {
+    "avdd_V": 3.0,
+    "avdd_min_V": 2.94,
+    "drive_high_max_V": 3.366,
+    "limit_V": 3.24,
+    "margin_V": -0.126,
+    "nominal_margin_V": 0.0,
+    "ok": false
+   },
+   "jlc_basic": false,
+   "key": "rt9013_30",
+   "label": "RT9013-30GB, 3.0 V 500 mA",
+   "lcsc": "C130823",
+   "library": "Extended",
+   "load_mA": {
+    "max": 235.7,
+    "typ": 193.2
+   },
+   "margin_mA": {
+    "max": 264.3,
+    "typ": 306.8
+   },
+   "mpn": "RT9013-30GB(Z00)",
+   "noise_note": "JLC listing (datasheet pending)",
+   "noise_uV": 30.0,
+   "noise_vs_lp5907_x": 4.6,
+   "pin_compatible": null,
+   "pin_note": "pin 4 of the RT9013 SOT-23-5 is BP (noise bypass) where the LP5907 has NC: to confirm on the datasheet (richtek-rt9013-datasheet, user-fetch) that BP may be left open on the existing pad",
+   "psrr_db": {
+    "10 kHz": 50
+   },
+   "psrr_note": "JLC listing (datasheet pending)",
+   "rating_mA": 500.0,
+   "src": [
+    [
+     "jlc",
+     "C130823",
+     "JLC listing: 500 mA, 250 mV at 500 mA, 30 uVrms, 50 dB at 10 kHz, SOT-23-5"
+    ]
+   ],
+   "stock": 9250,
+   "stock_ok": true,
+   "thermal": {
+    "max": {
+     "pd_W": 0.1919
+    },
+    "typ": {
+     "pd_W": 0.1575
+    }
+   },
+   "u39_out_power_W": {
+    "max": 0.707,
+    "typ": 0.58
+   },
+   "u8_thermal": {
+    "max": {
+     "ok_85C": true,
+     "pd_W": 0.7547,
+     "theta_C_W": 54.0,
+     "tj_C": {
+      "25": 65.8,
+      "85": 125.8
+     },
+     "tj_limit_C": 150.0
+    },
+    "typ": {
+     "ok_85C": true,
+     "pd_W": 0.6126,
+     "theta_C_W": 54.0,
+     "tj_C": {
+      "25": 58.1,
+      "85": 118.1
+     },
+     "tj_limit_C": 150.0
+    }
+   },
+   "use_pct": {
+    "max": 47.1,
+    "typ": 38.6
+   },
+   "vout": 3.0
+  },
+  {
+   "datasheet": "microne-me6211-datasheet",
+   "family": "ME6211",
+   "fits_current": true,
+   "fits_input_limit": false,
+   "fits_thermal": null,
+   "input_limits": {
+    "avdd_V": 3.0,
+    "avdd_min_V": 2.94,
+    "drive_high_max_V": 3.366,
+    "limit_V": 3.24,
+    "margin_V": -0.126,
+    "nominal_margin_V": 0.0,
+    "ok": false
+   },
+   "jlc_basic": false,
+   "key": "me6211_30",
+   "label": "ME6211C30M5G-N, 3.0 V 500 mA",
+   "lcsc": "C403651",
+   "library": "Extended",
+   "load_mA": {
+    "max": 235.7,
+    "typ": 193.2
+   },
+   "margin_mA": {
+    "max": 264.3,
+    "typ": 306.8
+   },
+   "mpn": "ME6211C30M5G-N",
+   "noise_note": "JLC listing (datasheet pending)",
+   "noise_uV": 50.0,
+   "noise_vs_lp5907_x": 7.7,
+   "pin_compatible": null,
+   "pin_note": "pinout to confirm on the datasheet (microne-me6211-datasheet, user-fetch)",
+   "psrr_db": {
+    "1 kHz": 70
+   },
+   "psrr_note": "JLC listing (datasheet pending)",
+   "rating_mA": 500.0,
+   "src": [
+    [
+     "jlc",
+     "C403651",
+     "JLC listing: 500 mA, 100 mV at 100 mA, 50 uVrms, 70 dB at 1 kHz, SOT-23-5"
+    ]
+   ],
+   "stock": 13743,
+   "stock_ok": true,
+   "thermal": {
+    "max": {
+     "pd_W": 0.1919
+    },
+    "typ": {
+     "pd_W": 0.1575
+    }
+   },
+   "u39_out_power_W": {
+    "max": 0.707,
+    "typ": 0.58
+   },
+   "u8_thermal": {
+    "max": {
+     "ok_85C": true,
+     "pd_W": 0.7547,
+     "theta_C_W": 54.0,
+     "tj_C": {
+      "25": 65.8,
+      "85": 125.8
+     },
+     "tj_limit_C": 150.0
+    },
+    "typ": {
+     "ok_85C": true,
+     "pd_W": 0.6126,
+     "theta_C_W": 54.0,
+     "tj_C": {
+      "25": 58.1,
+      "85": 118.1
+     },
+     "tj_limit_C": 150.0
+    }
+   },
+   "use_pct": {
+    "max": 47.1,
+    "typ": 38.6
+   },
+   "vout": 3.0
+  },
+  {
+   "datasheet": "ti-lp5907-datasheet",
+   "family": "LP5907",
+   "fits_current": false,
+   "fits_input_limit": true,
+   "fits_thermal": true,
+   "input_limits": {
+    "avdd_V": 3.3,
+    "avdd_min_V": 3.234,
+    "drive_high_max_V": 3.366,
+    "limit_V": 3.534,
+    "margin_V": 0.168,
+    "nominal_margin_V": 0.3,
+    "ok": true
+   },
+   "jlc_basic": false,
+   "key": "lp5907_33",
+   "label": "AVDD at 3.3 V: LP5907MFX-3.3",
+   "lcsc": "C80670",
+   "library": "Extended",
+   "load_mA": {
+    "max": 259.3,
+    "typ": 193.3
+   },
+   "margin_mA": {
+    "max": -9.3,
+    "typ": 56.7
+   },
+   "mpn": "LP5907MFX-3.3/NOPB",
+   "noise_note": "IOUT 250 mA (same sheet; the -3.3 option)",
+   "noise_uV": 6.5,
+   "noise_vs_lp5907_x": 1.0,
+   "pin_compatible": true,
+   "psrr_db": {
+    "1 kHz": 82,
+    "10 kHz": 65,
+    "100 Hz": 90,
+    "100 kHz": 60
+   },
+   "psrr_note": "IOUT 20 mA",
+   "rating_mA": 250.0,
+   "src": [
+    [
+     "ti-lp5907-datasheet",
+     4,
+     "IOUT 250 mA max"
+    ],
+    [
+     "ti-lp5907-datasheet",
+     5,
+     "as the -3.0"
+    ]
+   ],
+   "stock": 1984,
+   "stock_ok": true,
+   "thermal": {
+    "max": {
+     "ok_85C": true,
+     "pd_W": 0.1332,
+     "theta_C_W": 193.4,
+     "tj_C": {
+      "25": 50.8,
+      "85": 110.8
+     },
+     "tj_limit_C": 125.0
+    },
+    "typ": {
+     "ok_85C": true,
+     "pd_W": 0.0997,
+     "theta_C_W": 193.4,
+     "tj_C": {
+      "25": 44.3,
+      "85": 104.3
+     },
+     "tj_limit_C": 125.0
+    }
+   },
+   "u39_out_power_W": {
+    "max": 0.856,
+    "typ": 0.638
+   },
+   "u8_thermal": {
+    "max": {
+     "ok_85C": true,
+     "pd_W": 0.9013,
+     "theta_C_W": 54.0,
+     "tj_C": {
+      "25": 73.7,
+      "85": 133.7
+     },
+     "tj_limit_C": 150.0
+    },
+    "typ": {
+     "ok_85C": true,
+     "pd_W": 0.6701,
+     "theta_C_W": 54.0,
+     "tj_C": {
+      "25": 61.2,
+      "85": 121.2
+     },
+     "tj_limit_C": 150.0
+    }
+   },
+   "use_pct": {
+    "max": 103.7,
+    "typ": 77.3
+   },
+   "vout": 3.3
+  },
+  {
+   "datasheet": "ti-tlv755p-datasheet",
+   "family": "TLV755P",
+   "fits_current": true,
+   "fits_input_limit": true,
+   "fits_thermal": true,
+   "input_limits": {
+    "avdd_V": 3.3,
+    "avdd_min_V": 3.234,
+    "drive_high_max_V": 3.366,
+    "limit_V": 3.534,
+    "margin_V": 0.168,
+    "nominal_margin_V": 0.3,
+    "ok": true
+   },
+   "jlc_basic": false,
+   "key": "tlv75533",
+   "label": "AVDD at 3.3 V: TLV75533PDBVR",
+   "lcsc": "C404027",
+   "library": "Extended",
+   "load_mA": {
+    "max": 259.3,
+    "typ": 193.3
+   },
+   "margin_mA": {
+    "max": 240.7,
+    "typ": 306.6
+   },
+   "mpn": "TLV75533PDBVR",
+   "noise_note": "at VOUT 1.2 V (no 3.3 V figure)",
+   "noise_uV": 71.5,
+   "noise_vs_lp5907_x": 11.0,
+   "pin_compatible": true,
+   "psrr_db": {
+    "1 MHz": 52,
+    "1 kHz": 52,
+    "100 kHz": 46
+   },
+   "psrr_note": "IOUT 50 mA",
+   "rating_mA": 500.0,
+   "src": [
+    [
+     "ti-tlv755p-datasheet",
+     3,
+     "pinout as the LP5907"
+    ],
+    [
+     "ti-tlv755p-datasheet",
+     6,
+     "VDO 238 mV max at 500 mA (3.3 V <= VOUT < 5 V)"
+    ]
+   ],
+   "stock": 60707,
+   "stock_ok": true,
+   "thermal": {
+    "max": {
+     "ok_85C": true,
+     "pd_W": 0.1332,
+     "theta_C_W": 231.1,
+     "tj_C": {
+      "25": 55.8,
+      "85": 115.8
+     },
+     "tj_limit_C": 125.0
+    },
+    "typ": {
+     "ok_85C": true,
+     "pd_W": 0.0997,
+     "theta_C_W": 231.1,
+     "tj_C": {
+      "25": 48.0,
+      "85": 108.0
+     },
+     "tj_limit_C": 125.0
+    }
+   },
+   "u39_out_power_W": {
+    "max": 0.856,
+    "typ": 0.638
+   },
+   "u8_thermal": {
+    "max": {
+     "ok_85C": true,
+     "pd_W": 0.9013,
+     "theta_C_W": 54.0,
+     "tj_C": {
+      "25": 73.7,
+      "85": 133.7
+     },
+     "tj_limit_C": 150.0
+    },
+    "typ": {
+     "ok_85C": true,
+     "pd_W": 0.6701,
+     "theta_C_W": 54.0,
+     "tj_C": {
+      "25": 61.2,
+      "85": 121.2
+     },
+     "tj_limit_C": 150.0
+    }
+   },
+   "use_pct": {
+    "max": 51.9,
+    "typ": 38.7
+   },
+   "vout": 3.3
+  },
+  {
+   "datasheet": "richtek-rt9013-datasheet",
+   "family": "RT9013",
+   "fits_current": true,
+   "fits_input_limit": true,
+   "fits_thermal": null,
+   "input_limits": {
+    "avdd_V": 3.3,
+    "avdd_min_V": 3.234,
+    "drive_high_max_V": 3.366,
+    "limit_V": 3.534,
+    "margin_V": 0.168,
+    "nominal_margin_V": 0.3,
+    "ok": true
+   },
+   "jlc_basic": false,
+   "key": "rt9013_33",
+   "label": "AVDD at 3.3 V: RT9013-33GB",
+   "lcsc": "C47773",
+   "library": "Extended",
+   "load_mA": {
+    "max": 259.3,
+    "typ": 193.3
+   },
+   "margin_mA": {
+    "max": 240.7,
+    "typ": 306.6
+   },
+   "mpn": "RT9013-33GB",
+   "noise_note": "JLC listing (datasheet pending)",
+   "noise_uV": 30.0,
+   "noise_vs_lp5907_x": 4.6,
+   "pin_compatible": null,
+   "pin_note": "pin 4 BP against the LP5907 NC: to confirm on the datasheet",
+   "psrr_db": {
+    "10 kHz": 50
+   },
+   "psrr_note": "JLC listing (datasheet pending)",
+   "rating_mA": 500.0,
+   "src": [
+    [
+     "jlc",
+     "C47773",
+     "JLC listing: 500 mA, 400 mV at 500 mA, 30 uVrms, 50 dB at 10 kHz, SOT-23-5"
+    ]
+   ],
+   "stock": 291613,
+   "stock_ok": true,
+   "thermal": {
+    "max": {
+     "pd_W": 0.1332
+    },
+    "typ": {
+     "pd_W": 0.0997
+    }
+   },
+   "u39_out_power_W": {
+    "max": 0.856,
+    "typ": 0.638
+   },
+   "u8_thermal": {
+    "max": {
+     "ok_85C": true,
+     "pd_W": 0.9013,
+     "theta_C_W": 54.0,
+     "tj_C": {
+      "25": 73.7,
+      "85": 133.7
+     },
+     "tj_limit_C": 150.0
+    },
+    "typ": {
+     "ok_85C": true,
+     "pd_W": 0.6701,
+     "theta_C_W": 54.0,
+     "tj_C": {
+      "25": 61.2,
+      "85": 121.2
+     },
+     "tj_limit_C": 150.0
+    }
+   },
+   "use_pct": {
+    "max": 51.9,
+    "typ": 38.7
+   },
+   "vout": 3.3
+  }
+ ],
+ "v_3v8": 3.8086,
+ "vccint_mA": {
+  "max": 475,
+  "typ": 96
+ }
+}
