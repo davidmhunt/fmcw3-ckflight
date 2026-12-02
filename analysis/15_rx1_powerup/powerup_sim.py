@@ -48,6 +48,16 @@ Assumptions (stated again in the writeup; each is swept below or is a datasheet 
      diode (Is 1e-11, Rs 0.3 ohm, assumed) from OUT to IN. Both are run; the truth lies between.
   A10 F4b Schottky clamp: BAT54-class, Is 2e-8 A, N 1.05, Rs 3 ohm, Cjo 10 pF (Vf about 0.3 V at 1 mA, 0.4 V
      at 10 mA); assumed, no part is chosen and no sheet for one is on file.
+The chosen set (rx1-05 step 4, chosen_sim.py drives it; the 2026-11-25 results above stay in sim/powerup.json):
+  F1c U50 TPS3808G09 (TPS3808 subcircuit, p["tps"]): SENSE on 1V0, VDD on 3V8, open-drain RESET on the U23 EN node
+     (R996 10k to 3V0 is the pull-up), MR and CT open. RESET falls when SENSE goes under VIT (0.84 V, +/-1.5 %),
+     released td (CT open 12 / 20 / 28 ms) after SENSE passes VIT + VHYS (1 % typ, 2.5 % max of VIT); SENSE to
+     RESET 20 us; RESET is driven low only while VDD >= VPOR 0.8 V (below it the state is undefined: modelled
+     open, the early-release side); low-side resistance 750 ohm (VOL 0.3 V at 0.4 mA, VDD 1.3 to 1.8 V).
+     ti-tps3808-datasheet p.3 Table 4-1, p.6 Table 6.5, p.7 Table 6.6 and Figure 6-1.
+  F3a R15 68 ohm and R997 680 ohm from CLK to GND (r15, rsh).
+  F4e D8 and D9 BAT54C (p["bat"]: typ / weak / strong): D8 anodes on VIN+ and VIN-, D9 on CLK and PDWN, both
+     cathodes on 3V0; Is, N, Rs, Cjo, Vj, M fitted to nexperia-bat54-datasheet p.3 and p.4 by bat54c.py.
 Loads and caps are lumped per rail (CAP_UF, load_table()); the LD39200 and the bucks are one-way
 current sources (no sinking), as their sheets state for reverse current (st-ld39200-datasheet p.9).
 Each LTspice run is rerun when it stalls or diverges (run()), and uses method=gear.
@@ -199,6 +209,37 @@ Spg2 x 0 in 0 SWV
 .ends
 """ % PG_RON
 
+# F1c: TI TPS3808 (fixed-threshold versions), behavioural from its sheet (ti-tps3808-datasheet p.6, p.7)
+TPS3808 = """.subckt TPS3808 vdd sense rst params: vit=0.84 hys=0.01 td=20m vpor=0.8 ron=750 tsr=20u
+Vone one 0 1
+Ss one sok sense 0 SWS
+Rso sok 0 1k
+.model SWS SW(Ron=1 Roff=1G Vt={vit*(1+hys/2)} Vh={max(vit*hys/2,1u)})
+Bok ok 0 V=if(V(sok)>0.5,1,0)*if(V(vdd)>{vpor},1,0)
+Bokd okd 0 V=min(V(ok),delay(V(ok),{tsr}))
+Ct tm 0 1u
+Btm 0 tm I=if(V(okd)>0.5,if(V(tm)<1.02,1u/{td},0),-V(tm))
+Bas as 0 V=if(V(tm)<1,1,0)*if(V(vdd)>{vpor},1,0)
+Srst rst 0 as 0 SWR
+.model SWR SW(Ron={ron} Roff=1G Vt=0.5 Vh=0.1)
+.ends
+"""
+TPS_VIT = (0.84 * (1 - 0.015), 0.84, 0.84 * (1 + 0.015))   # G09 VIT 0.84 V (p.3), accuracy +/-1.5 % (p.6)
+TPS_HYS = (0.0, 0.01, 0.025)                               # VHYS fixed versions: 1 % typ, 2.5 % max (p.6)
+TPS_TD_MS = (12.0, 20.0, 28.0)                             # CT open (p.7 Table 6.6)
+TPS_VPOR = 0.8                                             # p.6
+BAT_PINS = {"D8A": "pinp", "D8B": "pinn", "D9A": "clk", "D9B": "pdwn"}   # rx1_changes.csv rx1-101, rx1-102
+_BAT: dict = {}
+
+
+def bat_models() -> dict:
+    """The BAT54C models fitted by bat54c.py (typ, weak, strong), cached."""
+    if not _BAT:
+        sys.path.insert(0, str(HERE))
+        import bat54c
+        _BAT.update(bat54c.models())
+    return _BAT
+
 
 def lp5907_text(ton_us: float) -> str:
     """The TI model with its turn-on time parameter set (ttrn 80 us as shipped)."""
@@ -216,6 +257,7 @@ def base_params(**kw) -> dict:
              ipu=IRPU[1], avdd_r=AVDD_NOM / IAVDD_RUN, ty2=0.0, y2_vstart=U6_VDD_MIN, load3d=1.0,
              t_off=T_OFF_MS, tstop=T_STOP_MS, maxstep_us=5.0, r15=33.0, rsh=0.0,
              c3v0_extra_uf=0.0, rbleed=0.0, c_en23_uf=0.0, sup1v0=False, rvin=49.9, u39="ti", sch=False,
+             tps=None, bat=None, timeout_s=150,
              opts="method=gear")      # gear: the default trapezoidal rule stalls on some corners (switch events)
     p.update(kw)
     return p
@@ -272,6 +314,10 @@ def netlist_transient(p: dict, loads: dict, fit: dict) -> tuple[str, list[str]]:
           "Ssup en23 sx 0 v1v0 SWSUP", "Ssup2 sx 0 v3v8 0 SWSV",
           ".model SWSUP SW(Ron=100 Roff=1G Vt=%g Vh=0.01)" % (-0.9 * NOM["1V0"]),
           ".model SWSV SW(Ron=0.1 Roff=1G Vt=1.0 Vh=0.01)"] if p["sup1v0"] else []) + \
+        (["* F1c U50 TPS3808G09: VDD 3V8, SENSE 1V0, RESET (open drain) on the U23 EN node; MR, CT open",
+          TPS3808,
+          "XU50 v3v8 v1v0 en23 TPS3808 PARAMS: vit=%g hys=%g td=%gm vpor=%g" % (
+              p["tps"]["vit"], p["tps"]["hys"], p["tps"]["td_ms"], TPS_VPOR)] if p["tps"] else []) + \
         ["* AVDD (3V0) loads: AD9237 AVDD, MODE divider R91/R92, bias divider R990/R991",
          "Ravdd v3v0 0 %g" % p["avdd_r"],
          "R91 v3v0 mode 5.1k", "R92 mode 0 12k",
@@ -297,6 +343,12 @@ def netlist_transient(p: dict, loads: dict, fit: dict) -> tuple[str, list[str]]:
               "* (no sheet on file for a chosen part): Vf about 0.3 V at 1 mA and 0.4 V at 10 mA",
               "Dskp pinp v3v0 DSK", "Dskn pinn v3v0 DSK",
               ".model DSK D(Is=%g N=%g Rs=%g Cjo=%gp)" % SCHOTTKY]
+    if p["bat"]:
+        bm = bat_models()[p["bat"]]
+        import bat54c
+        L += ["* F4e D8, D9 BAT54C (%s model fitted to nexperia-bat54-datasheet p.3, p.4): anodes on the pins, cathodes on 3V0"
+              % p["bat"], bat54c.spice_model("DBAT", bm)]
+        L += ["D%s %s v3v0 DBAT" % (ref, node) for ref, node in BAT_PINS.items()]
     L += ["* CLK: U6 on 3V3D (held high while Y2 runs: A8), RO, R15 (+ optional shunt)",
           "Bf3d f3d 0 V=limit((V(v3v3d)-%g)*50,0,1)" % p["y2_vstart"],
           "Bosc osc 0 V=delay(V(f3d),%gm)*limit((V(v3v3d)-%g)*50,0,1)" % (p["ty2"], U6_VDD_MIN),
@@ -309,7 +361,8 @@ def netlist_transient(p: dict, loads: dict, fit: dict) -> tuple[str, list[str]]:
     save = (".save V(v12) V(v3v8) V(v5v6) V(v1v0) V(v3v0) V(v3v3a) V(v1v8) V(v3v3d) V(pg23) V(pinp) V(pinn) "
             "V(clk) V(pdwn) V(outc) V(outd) V(vcm) V(en23) V(en24) "
             + " ".join("I(D%s%s)" % (n, s) for n in PINS for s in ("u", "d"))
-            + (" I(Dskp) I(Dskn)" if p["sch"] else ""))
+            + (" I(Dskp) I(Dskn)" if p["sch"] else "")
+            + ("".join(" I(D%s)" % ref for ref in BAT_PINS) if p["bat"] else ""))
     L += [".options plotwinsize=0 gmin=1e-12 abstol=1e-10 " + p["opts"], save,
           ".tran 0 %gm 0 %gus" % (p["tstop"], p["maxstep_us"]), ".end", ""]
     return "\n".join(L), []
@@ -352,15 +405,17 @@ def setup_wine():
 _RUN = {"n": 0}
 
 
-def run(text: str, tag: str, ton_us: float = 80.0):
+def run(text: str, tag: str, ton_us: float = 80.0, timeout: float = 150):
     from spicelib import RawRead, SimRunner
     from spicelib.simulators.ltspice_simulator import LTspice
     _RUN["n"] += 1
     d = WORK / tag
     d.mkdir(parents=True, exist_ok=True)
     (WORK / "src").mkdir(exist_ok=True)
-    (d / "lp5907.lib").write_text(lp5907_text(ton_us))
-    (WORK / "src" / "lp5907.lib").write_text(lp5907_text(ton_us))
+    for f in (d / "lp5907.lib", WORK / "src" / "lp5907.lib"):    # atomic: chosen_sim.py runs cases in parallel
+        tmp = f.with_name("%s.%d.%d.tmp" % (f.name, os.getpid(), id(text)))
+        tmp.write_text(lp5907_text(ton_us))
+        os.replace(tmp, f)
     net = WORK / "src" / (tag + ".net")
     net.write_text(text)
     runner = SimRunner(output_folder=str(d), simulator=LTspice)
@@ -374,7 +429,7 @@ def run(text: str, tag: str, ton_us: float = 80.0):
         main = d / (tag + ".raw")
         if main.exists():
             main.unlink()
-        rawf, logf = runner.run_now(str(net), run_filename=tag + ".net", timeout=150)   # a finished run takes 1 to 40 s
+        rawf, logf = runner.run_now(str(net), run_filename=tag + ".net", timeout=timeout)   # a finished run takes 1 to 40 s
         log = Path(logf).read_text(errors="replace") if logf and Path(logf).exists() else ""
         if main.exists() and "Total elapsed time" in log:
             try:
@@ -476,7 +531,7 @@ def window(t, y, t0, t1, n=400):
 
 def case_result(name, p, loads, fit, save_traces):
     text, _ = netlist_transient(p, loads, fit)
-    raw, log = run(text, name, ton_us=p["ton"])
+    raw, log = run(text, name, ton_us=p["ton"], timeout=p.get("timeout_s", 150))
     t = time_axis(raw)
     w = {n: wave(raw, "V(%s)" % n) for n in ("v12", "v3v8", "v5v6", "v1v0", "v3v0", "v3v3a", "v1v8", "v3v3d",
                                            "pg23", "pinp", "pinn", "clk", "pdwn", "outc", "outd", "vcm", "en23", "en24")}
@@ -500,6 +555,24 @@ def case_result(name, p, loads, fit, save_traces):
            "log_warn": bool(re.search(r"timestep too small|singular matrix", log, re.I))}
     if sch_ma:
         res["schottky_ma"] = sch_ma
+    if p.get("bat"):
+        # current into each BAT54C anode (forward positive) per phase, and per package (D8 = VIN+ + VIN-, D9 = CLK + PDWN)
+        dt = np.diff(t, prepend=t[0])
+        ib = {ref: wave(raw, "I(D%s)" % ref) for ref in BAT_PINS}
+        out_b = {}
+        for ph, m in (("up", t < t_off), ("down", t >= t_off), ("all", np.ones_like(t, bool))):
+            out_b[ph] = {ref: {"peak_ma": float(i[m].max() * 1e3), "min_ma": float(i[m].min() * 1e3),
+                               "t_above_1ma_us": float(dt[m][i[m] > 1e-3].sum() * 1e6),
+                               "q_uc": float((np.maximum(i[m], 0) * dt[m]).sum() * 1e6)} for ref, i in ib.items()}
+            for pk, (a, b) in {"D8": ("D8A", "D8B"), "D9": ("D9A", "D9B")}.items():
+                out_b[ph][pk] = {"peak_ma": float((ib[a][m] + ib[b][m]).max() * 1e3)}
+        res["bat_ma"] = out_b
+        res["bat_model"] = p["bat"]
+    if p.get("tps"):
+        res["t_u23_en_ms"] = _ms(first_cross(t, w["en23"], EN_VIH))
+        res["t_1v0_vit_ms"] = _ms(first_cross(t, w["v1v0"], p["tps"]["vit"] * (1 + p["tps"]["hys"])))
+        res["t_u23_en_off_ms"] = _ms(first_cross(t, w["en23"], EN_VIL, False, t_off))
+        res["t_1v0_below_vit_ms"] = _ms(first_cross(t, w["v1v0"], p["tps"]["vit"], False, t_off))
     if save_traces:
         res["traces"] = {
             "up_ms": np.linspace(0, p["t_off"] - 1, 500).round(4).tolist(),
@@ -507,9 +580,12 @@ def case_result(name, p, loads, fit, save_traces):
         for ph, (t0, t1) in (("up", (0, p["t_off"] - 1)), ("down", (p["t_off"] - 0.5, p["tstop"]))):
             res["traces"][ph] = {n: window(t * 1e3, y, t0, t1).round(4).tolist() for n, y in w.items()
                                  if n in ("v12", "v3v8", "v5v6", "v1v0", "v3v0", "v3v3a", "v1v8", "v3v3d", "pinp", "pinn",
-                                          "clk", "pdwn", "pg23")}
+                                          "clk", "pdwn", "pg23") or (n == "en23" and p.get("tps"))}
             for n in PINS:
                 res["traces"][ph]["i_" + n] = window(t * 1e3, np.maximum(cur[n][0], cur[n][1]) * 1e3, t0, t1).round(5).tolist()
+            if p.get("bat"):
+                for ref in BAT_PINS:
+                    res["traces"][ph]["i_" + ref] = window(t * 1e3, ib[ref] * 1e3, t0, t1).round(5).tolist()
     return res
 
 
