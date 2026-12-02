@@ -51,8 +51,8 @@ DECOUPLING = ['C24', 'C27', 'C223', 'C224', 'C222', 'C249']
 SOT = 'Package_TO_SOT_SMD'
 
 
-def sot6():
-    return fs.sot23_5({'1': 'OUT', '2': 'GND', '5': 'SENSE', '6': 'VDD'}, SOT, 'SOT-23-6'), \
+def sot6(first='OUT'):
+    return fs.sot23_5({'1': first, '2': 'GND', '5': 'SENSE', '6': 'VDD'}, SOT, 'SOT-23-6'), \
         fs.lib_court(SOT, 'SOT-23-6')
 
 
@@ -66,8 +66,13 @@ def pad_xy(b, ref, num):
     return mm(p.GetPosition().x), mm(p.GetPosition().y)
 
 
-def outline_segments(b):
-    """Segments (mm) of the board outline, the largest one, as board_geom.py reads it."""
+TOP_BAND = 75.0  # mm: outline points with y below this are the top edge and its two corner arcs
+
+
+def outline_segments(b, ext=0.0):
+    """Segments (mm) of the board outline, the largest one, as board_geom.py reads it. With ext > 0 the top
+    edge (KiCad y grows downward, so the top edge is the minimum y, today the line y = 66.8 mm) and its two
+    corner arcs are moved up by ext mm in the computed outline only; the board file is not changed."""
     poly = pcbnew.SHAPE_POLY_SET()
     b.GetBoardPolygonOutlines(poly, True)
     best = []
@@ -76,6 +81,7 @@ def outline_segments(b):
         pts = [(mm(o.CPoint(j).x), mm(o.CPoint(j).y)) for j in range(o.PointCount())]
         if len(pts) > len(best):
             best = pts
+    best = [(x, y - ext) if y < TOP_BAND else (x, y) for x, y in best]
     return list(zip(best, best[1:] + best[:1])), best
 
 
@@ -106,10 +112,20 @@ def _inside(x, y, poly):
     return c
 
 
+def court_clear(segs, outline, cy, edge_cl):
+    """True when the courtyard rectangle cy is inside the outline and at least edge_cl mm from it."""
+    x0, y0, x1, y1 = cy
+    for x in (x0, (x0 + x1) / 2, x1):
+        for y in (y0, (y0 + y1) / 2, y1):
+            if min(_seg_dist(x, y, a, c) for a, c in segs) < edge_cl or not _inside(x, y, outline):
+                return False
+    return True
+
+
 def candidates(b, g, obs, zones, courts, limit, spacing=SPACING):
     """Free placements of part g in order of distance from its anchor, thinned to `spacing` mm.
     Every pad stays EDGE_CL mm inside the board outline (rx1-05 review: the first search ignored it)."""
-    segs, outline = outline_segments(b)
+    segs, outline = outline_segments(b, g.get('ext', 0.0))
     edge_cl = g.get('edge_cl', EDGE_CL)
     ax, ay = pad_xy(b, *g['anchor'])
     n = int(g['radius'] * 10)
@@ -132,6 +148,8 @@ def candidates(b, g, obs, zones, courts, limit, spacing=SPACING):
                 if any(ps.hit(cy, c) for c in courts[side]):
                     continue
                 if not edge_clear(segs, outline, pp, edge_cl):
+                    continue
+                if 'court_cl' in g and not court_clear(segs, outline, cy, g['court_cl']):
                     continue
                 if ps.free(body, side, obs, zones) and all(ps.free(r, side, obs, zones) for r in rects):
                     got.append((d, side, round(x, 1), round(y, 1), rot, body, pp, cy))
@@ -168,6 +186,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--board', default='kicad-1rx/fmcw3_1rx.kicad_pcb')
     ap.add_argument('--skip', default='', help='part names to skip (quick iteration; the CSVs then lack them)')
+    ap.add_argument('--sweep-only', action='store_true', help='only the top-edge sweep (place_edge.csv); leaves the other CSVs')
+    ap.add_argument('--no-sweep', action='store_true', help='skip the top-edge sweep')
     a = ap.parse_args()
     b = pcbnew.LoadBoard(a.board)
     obs, zones = ps.obstacles(b)
@@ -193,6 +213,13 @@ def main():
                 'SENSE': dict(new='/1V0', reach=45.0),
                 'VDD': dict(new='/3V8', reach=45.0),
                 'GND': dict(new='GND', reach=15.0)}
+    # F1d, U51 TPS3808G18DBVR (same SOT-23-6 pinout): RESET on the U25 EN node (Net-(U23-PG): R104.2, U23.5, U25.5),
+    # SENSE on 1V8, VDD on 3V8, GND; MR and CT open
+    pads51, court51 = sot6('RESET')
+    u51_conn = {'RESET': dict(new='Net-(U23-PG)', reach=45.0),
+                'SENSE': dict(new='/1V8', reach=45.0),
+                'VDD': dict(new='/3V8', reach=45.0),
+                'GND': dict(new='GND', reach=15.0)}
     # placed one after another, each blocking the next (SUP1 spots are alternatives: not blocking)
     parts = [
         dict(part='R_CLK', what='680 ohm 0402, CLK node to GND (F3a)', anchor=('R15', '1'), radius=8.0,
@@ -213,10 +240,17 @@ def main():
         dict(part='SUP1_top_edge05', what='TPS3808G09 SOT-23-6, top side within 30 mm of U23.6, pads 0.5 mm from the edge',
              anchor=('U23', '6'), radius=30.0, sides='F', pads=pads6, court=court6, conn=sup_conn, block=False,
              edge_cl=0.5),
+        dict(part='U51_bottom', what='F1d TPS3808G18 SOT-23-6, bottom side within 12 mm of U25.5', anchor=('U25', '5'),
+             radius=12.0, sides='B', pads=pads51, court=court51, conn=u51_conn, block=False),
+        dict(part='U51_top', what='F1d TPS3808G18 SOT-23-6, top side within 30 mm of U25.5', anchor=('U25', '5'),
+             radius=30.0, sides='F', pads=pads51, court=court51, conn=u51_conn, block=False),
+        dict(part='U51_top_edge05', what='F1d TPS3808G18 SOT-23-6, top side within 30 mm of U25.5, pads 0.5 mm from the edge',
+             anchor=('U25', '5'), radius=30.0, sides='F', pads=pads51, court=court51, conn=u51_conn, block=False,
+             edge_cl=0.5),
     ]
     prow, rrow = [], []
     for g in parts:
-        if g['part'] in a.skip.split(','):
+        if g['part'] in a.skip.split(',') or (a.sweep_only and not g['block']):
             continue
         cands = candidates(b, g, obs, zones, courts, MAX_TRY)
         if not cands:
@@ -270,16 +304,87 @@ def main():
     keys = ['part', 'what', 'role', 'pad', 'found', 'anchor', 'side', 'x', 'y', 'part_x', 'part_y', 'rot',
             'dist_from_anchor_mm', 'spot', 'spots_tried', 'nearest_routes', 'cathode_to_decoupling_mm',
             'decoupling_cap']
-    with open(OUT_PLACE, 'w', newline='') as fh:
+    if not a.sweep_only:
+        with open(OUT_PLACE, 'w', newline='') as fh:
+            w = csv.DictWriter(fh, fieldnames=keys)
+            w.writeheader()
+            w.writerows(prow)
+        rkeys = ['part', 'pad', 'role', 'side', 'x', 'y', 'target', 'found', 'length_mm', 'straight_mm', 'vias',
+                 'layers', 'note', 'part_x', 'part_y', 'rot', 'dist_from_anchor_mm', 'all_pads_route', 'spots_tried']
+        with open(OUT_ROUTE, 'w', newline='') as fh:
+            w = csv.DictWriter(fh, fieldnames=rkeys)
+            w.writeheader()
+            w.writerows(rrow)
+    if not a.no_sweep:
+        sweep(b, obs, zones, courts, [
+            ('U50', 'TPS3808G09 on 1V0, RESET on the U23 EN node', ('U23', '6'), pads6, court6, sup_conn),
+            ('U51', 'TPS3808G18 on 1V8, RESET on the U25 EN node', ('U25', '5'), pads51, court51, u51_conn)])
+
+
+class ExtBoard:
+    """Read-only view of a board whose top edge is ext mm higher (router window only; the file is not touched)."""
+
+    def __init__(self, b, ext):
+        self._b, self._ext = b, ext
+
+    def __getattr__(self, k):
+        return getattr(self._b, k)
+
+    def GetBoardEdgesBoundingBox(self):
+        k = self._b.GetBoardEdgesBoundingBox()
+        d = pcbnew.FromMM(self._ext)
+        return pcbnew.BOX2I(pcbnew.VECTOR2I(k.GetLeft(), k.GetTop() - d), pcbnew.VECTOR2I(k.GetWidth(), k.GetHeight() + d))
+
+
+SWEEP_TRY = 12
+SWEEP_EDGE = 0.3  # mm, pads and courtyard inside Edge.Cuts
+OUT_EDGE = os.path.join(HERE, 'place_edge.csv')
+
+
+def sweep(b, obs, zones, courts, sups):
+    """Top-side supervisor spots (30 mm from the anchor) with pads and courtyard at least SWEEP_EDGE mm inside
+    Edge.Cuts, on today's outline and with the top edge (minimum y) moved up 1, 2 and 3 mm. U50 and U51 are
+    searched on their own (alternatives, not blocking each other). Writes place_edge.csv, one row per pad."""
+    old_top = min(y for _, y in outline_segments(b)[1])
+    rows = []
+    for ext in (0, 1, 2, 3):
+        eb = ExtBoard(b, ext)
+        for ref, what, anchor, pads, court, conn in sups:
+            g = dict(part=ref, what=what, anchor=anchor, radius=30.0, sides='F', pads=pads, court=court, conn=conn,
+                     block=False, edge_cl=SWEEP_EDGE, court_cl=SWEEP_EDGE, ext=float(ext))
+            cands = candidates(b, g, obs, zones, courts, SWEEP_TRY)
+            base = dict(part=ref, what=what, ext_mm=ext, anchor='.'.join(anchor), top_edge_y=round(old_top - ext, 2))
+            if not cands:
+                print('sweep', ref, 'ext', ext, 'no room')
+                rows.append(dict(base, found=False, result='no free spot'))
+                continue
+            tried, first = [], None
+            for i, c in enumerate(cands):
+                r, ok = route_pads(eb, g, c)
+                tried.append((c, r, ok))
+                print('sweep', ref, 'ext', ext, 'spot', i, c[2], c[3], 'rot', c[4], 'at %.1f mm' % c[0],
+                      'routes ok' if ok else 'a pad fails')
+                if ok:
+                    first = tried[-1]
+                    break
+            c, r, ok = first or tried[0]
+            d, side, x, y, rot, body, pp, cy = c
+            for rr in r:
+                rows.append(dict(base, found=True, result='first routable spot' if first else 'nearest spot, a pad fails',
+                                 all_pads_route=ok, spots_tried=len(tried), part_x=x, part_y=y, rot=rot,
+                                 dist_from_anchor_mm=round(d, 1), in_extension=min(p[3] - p[5] / 2 for p in pp) < old_top,
+                                 pad_edge_min_mm=round(min(min(_seg_dist(p[2] + sx * p[4] / 2, p[3] + sy * p[5] / 2, s0, s1)
+                                                               for s0, s1 in outline_segments(b, ext)[0])
+                                                           for p in pp for sx in (-1, 1) for sy in (-1, 1)), 2),
+                                 **{k: rr[k] for k in ('pad', 'role', 'side', 'x', 'y', 'target', 'length_mm', 'straight_mm',
+                                                       'vias', 'layers', 'note')}))
+    keys = ['part', 'what', 'ext_mm', 'top_edge_y', 'found', 'result', 'anchor', 'all_pads_route', 'spots_tried',
+            'part_x', 'part_y', 'rot', 'dist_from_anchor_mm', 'in_extension', 'pad_edge_min_mm', 'pad', 'role', 'side',
+            'x', 'y', 'target', 'length_mm', 'straight_mm', 'vias', 'layers', 'note']
+    with open(OUT_EDGE, 'w', newline='') as fh:
         w = csv.DictWriter(fh, fieldnames=keys)
         w.writeheader()
-        w.writerows(prow)
-    rkeys = ['part', 'pad', 'role', 'side', 'x', 'y', 'target', 'found', 'length_mm', 'straight_mm', 'vias', 'layers',
-             'note', 'part_x', 'part_y', 'rot', 'dist_from_anchor_mm', 'all_pads_route', 'spots_tried']
-    with open(OUT_ROUTE, 'w', newline='') as fh:
-        w = csv.DictWriter(fh, fieldnames=rkeys)
-        w.writeheader()
-        w.writerows(rrow)
+        w.writerows(rows)
 
 
 if __name__ == '__main__':
