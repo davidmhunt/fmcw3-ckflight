@@ -455,6 +455,90 @@ def clear_copper(b, changed, dead, box_of):
     return rm
 
 
+PRUNE_REGION = (140.0, 84.0, 175.0, 114.0)    # supply nets are pruned only here (upstream has dangling copper elsewhere)
+
+
+def prune_dangling(b, nets):
+    """Remove the dangling copper the LTC2292 removal and the part moves left behind: tracks with an end that touches
+    no pad, track, via or pour of their net, and vias that connect fewer than two layers, on the given nets; repeated
+    until nothing changes (a stub that ended on a dangling via goes with it). Run on the final placement, before the
+    study copper is locked, so a stub that ended on a removed or moved part's pad is judged against the new pads.
+    Signal nets are pruned wherever the leftover is; supply nets (plane-connected) only inside PRUNE_REGION. Without
+    this the proposed placement sits on the leftovers (iteration 3: R97 pad 2 on /ADC_VCMA, R98 pad 1 on /ADC1-)."""
+    import numpy as np
+    stack = [l for l in b.GetEnabledLayers().CuStack()]
+    zones = [z for z in (b.GetArea(i) for i in range(b.GetAreaCount())) if not z.GetIsRuleArea()]
+    pads = {}
+    for fp in b.GetFootprints():
+        for p in fp.Pads():
+            if p.GetNetname() in nets:
+                pads.setdefault(p.GetNetname(), []).append(p)
+    x0, y0, x1, y1 = PRUNE_REGION
+    removed = dict(tracks=0, vias=0, by_net={}, items=[])
+
+    def in_region(net, *pts):
+        return net not in PWR_NETS or any(x0 <= p.x / MM <= x1 and y0 <= p.y / MM <= y1 for p in pts)
+
+    def seg_d(p, s, e):
+        dx, dy = e.x - s.x, e.y - s.y
+        L = dx * dx + dy * dy
+        t = 0.0 if L == 0 else max(0.0, min(1.0, ((p.x - s.x) * dx + (p.y - s.y) * dy) / L))
+        return math.hypot(s.x + t * dx - p.x, s.y + t * dy - p.y)
+
+    def touches(item, pt, lay, net, tracks):
+        """Something of `net` other than `item` conducts to point pt on layer lay."""
+        for p in pads.get(net, []):
+            if p.IsOnLayer(lay) and p.HitTest(pt):
+                return True
+        for z in zones:
+            if z.GetNetname() == net and z.GetLayer() == lay and z.Outline().Contains(pt):
+                return True
+        for t in tracks:
+            if t is item or t.GetNetname() != net:
+                continue
+            if t.GetClass() == "PCB_VIA":
+                if t.IsOnLayer(lay) and math.hypot(t.GetPosition().x - pt.x, t.GetPosition().y - pt.y) <= \
+                        t.GetWidth(pcbnew.F_Cu) / 2 + 1:
+                    return True
+            elif t.GetLayer() == lay and seg_d(pt, t.GetStart(), t.GetEnd()) <= t.GetWidth() / 2 + 1:
+                return True
+        return False
+
+    while True:
+        tracks = [t for t in b.GetTracks() if t.GetNetname() in nets]
+        drop = []
+        for t in tracks:
+            net = t.GetNetname()
+            if t.GetClass() == "PCB_VIA":
+                q = t.GetPosition()
+                if not in_region(net, q):
+                    continue
+                span = stack[stack.index(t.TopLayer()):stack.index(t.BottomLayer()) + 1]
+                if sum(1 for lay in span if touches(t, q, lay, net, tracks)) < 2:
+                    drop.append(t)
+            else:
+                s, e = t.GetStart(), t.GetEnd()
+                if not in_region(net, s, e):
+                    continue
+                lay = t.GetLayer()
+                if not (touches(t, s, lay, net, tracks) and touches(t, e, lay, net, tracks)):
+                    drop.append(t)
+        if not drop:
+            break
+        for t in drop:
+            net = t.GetNetname()
+            via = t.GetClass() == "PCB_VIA"
+            q = t.GetPosition() if via else t.GetStart()
+            removed["vias" if via else "tracks"] += 1
+            removed["by_net"][net] = removed["by_net"].get(net, 0) + 1
+            removed["items"].append(dict(net=net, kind="via" if via else "track",
+                                         layer=None if via else b.GetLayerName(t.GetLayer()),
+                                         at=[round(q.x / MM, 2), round(q.y / MM, 2)],
+                                         length_mm=None if via else round(t.GetLength() / MM, 2)))
+            remove(b, t)
+    return removed
+
+
 def prepare(run, port_a_balls):
     """Build the scratch board for one run; returns (board, plan dict)."""
     b = pcbnew.LoadBoard(str(SRC))
@@ -591,6 +675,8 @@ def prepare(run, port_a_balls):
         study += move_others(b, plan)
         plan["flex_changes"] = flex_changes()
     plan["study_refs"] = study
+    plan["dangling_removed"] = prune_dangling(b, changed)
+    print(run, "dangling copper removed:", {k: v for k, v in plan["dangling_removed"].items() if k != "items"})
     plan["fanout"] = fanout(b, study)
     plan["routed_nets"] = sorted({p.GetNetname() for fp in b.GetFootprints()
                                   if fp.GetReference() in study

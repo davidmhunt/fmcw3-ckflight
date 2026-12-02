@@ -12,24 +12,24 @@
    "max": {
     "buck_eff": {
      "1V0": 0.7499,
-     "3V8": 0.8902,
+     "3V8": 0.8903,
      "5V6": 0.9231
     },
     "buck_pin_W": {
      "1V0": 0.6385,
-     "3V8": 5.7379,
+     "3V8": 5.7201,
      "5V6": 7.0653
     },
     "direct_12v_mA": 13.89,
-    "i12_mA": 1134.0,
-    "p12_W": 13.608,
+    "i12_mA": 1132.6,
+    "p12_W": 13.591,
     "rails_mA": {
      "1V0": 475.01,
-     "3V8": 1341.13,
+     "3V8": 1337.19,
      "5V6": 1164.6
     },
-    "u18_peak_mA": 1439.6,
-    "u25_out_mA": 555.54,
+    "u18_peak_mA": 1435.7,
+    "u25_out_mA": 551.6,
     "u39_in_mA": 236.05,
     "u39_out_mA": 235.7
    },
@@ -140,7 +140,7 @@
    },
    {
     "how": "computed",
-    "max": 48.32,
+    "max": 44.38,
     "note": "at 10 pF the bound is 34.32 mA",
     "part": "AD9238 DRVDD on 3V3D, 26 outputs x 40 MHz",
     "path": [
@@ -168,7 +168,7 @@
      ]
     ],
     "typ": 11.37,
-    "why": "typ 14 mA x 40/65 x 3.3/2.5; bound 3.3 V x 14.08 pF x 40 MHz x 26 (step 3 routed load (sim/route.json cload_pf_per_output)). A1: 13 outputs at 80 MHz, the same product"
+    "why": "typ 14 mA x 40/65 x 3.3/2.5; bound 3.3 V x 12.93 pF x 40 MHz x 26 (step 3 routed load (sim/route.json cload_pf_per_output)). A1: 13 outputs at 80 MHz, the same product"
    },
    {
     "how": "computed",
@@ -269,13 +269,13 @@
    }
   ]
  },
- "cload_pf": 14.08,
+ "cload_pf": 12.93,
  "cload_source": "step 3 routed load (sim/route.json cload_pf_per_output)",
  "delta_mA": {
   "max": {
-   "12V": 58.9,
-   "3V8": 157.1,
-   "U25": 16.6,
+   "12V": 57.5,
+   "3V8": 153.2,
+   "U25": 12.7,
    "U39": 140.5
   },
   "typ": {
@@ -507,25 +507,25 @@
   "ad9238": {
    "max": {
     "12V": {
-     "load_mA": 1134.0,
-     "margin_mA": 2866.0,
+     "load_mA": 1132.6,
+     "margin_mA": 2867.4,
      "rating_mA": 4000.0,
-     "use_pct": 28.4
+     "use_pct": 28.3
     },
     "U18": {
-     "load_mA": 1341.13,
-     "margin_mA": 205.5,
+     "load_mA": 1337.19,
+     "margin_mA": 209.5,
      "peak_limit_mA": 2118.0,
-     "peak_mA": 1439.6,
-     "peak_margin_mA": 678.4,
+     "peak_mA": 1435.7,
+     "peak_margin_mA": 682.3,
      "rating_mA": 1546.7,
-     "use_pct": 86.7
+     "use_pct": 86.5
     },
     "U25": {
-     "load_mA": 555.54,
-     "margin_mA": 1444.5,
+     "load_mA": 551.6,
+     "margin_mA": 1448.4,
      "rating_mA": 2000.0,
-     "use_pct": 27.8
+     "use_pct": 27.6
     },
     "U39": {
      "load_mA": 235.7,
@@ -672,7 +672,7 @@
    ]
   }
  },
- "recommendation": "Recommendation (the choice is the user's): AVDD at 3.3 V from a 500 mA SOT-23-5 LDO on the existing U39 pads. That class of option clears the three limits this budget finds: the U39 load at the bound (the LP5907 runs at 94.3% of its 250 mA there, and its current limit is 250 mA minimum, ti-lp5907-datasheet p.4 and p.5), the U39 junction at 85 C ambient (122.1 C against 125 C for the LP5907-3.0 at 193.4 C/W, ti-lp5907-datasheet p.5, 129.4 C for the TLV75530 in its JEDEC package, 115.8 C for the TLV75533), and the AD9238 logic-input limit AVDD + 0.3 V, which the 3.3 V clock and FPGA lines exceed by up to 0.126 V at AVDD 3.0 V (as they do today on the LTC2292, adi-ltc2293-2292-2291-datasheet p.2) and clear by 0.168 V at AVDD 3.3 V. U8 then reaches 139.2 C at 85 C ambient at the bound (150 C limit). Part: RT9013-33GB (JLC C47773, Extended, 291613 in stock). Checked against its datasheet on file (richtek-rt9013-datasheet): pin-compatible with the LP5907 (SOT-23-5 pin 4 is NC, p.2), 500 mA and 250 mV dropout against 0.5 V of headroom (p.3), thetaJA 250 C/W (p.3) giving 118.3 C at 85 C ambient at the bound (125 C limit). The price is noise and rejection: 30 uVrms at 1.5 V out (p.3, no 3.3 V figure, bandwidth not stated) against the LP5907's 6.5 uVrms (ti-lp5907-datasheet p.5), and PSRR 50 dB at 10 kHz (p.4) against 65 dB (ti-lp5907-datasheet p.5); the ADC supply is a noise path, and the lowest-noise 3.3 V option is the LP5907-3.3 (103.7% of its rating at the bound, 78.0% typical). The alternative is TLV75533PDBVR (C404027, pin-compatible; 71.5 uVrms at 1.2 V out, ti-tlv755p-datasheet p.6, theta-JA 231.1 C/W p.5). What the RT9013's extra supply noise does to the AD9238 is not simulated (no supply noise model of the ADC is on file), so it is an open point for you. Keeping the LP5907-3.0 holds at 25 C typical but leaves 14.3 mA at the bound and 2.9 C of junction margin at 85 C, and keeps the input-limit excess; the LP5907-3.3 fixes the input limit but runs at 103.7% of its rating at the bound.",
+ "recommendation": "Recommendation (the choice is the user's): AVDD at 3.3 V from a 500 mA SOT-23-5 LDO on the existing U39 pads. That class of option clears the three limits this budget finds: the U39 load at the bound (the LP5907 runs at 94.3% of its 250 mA there, and its current limit is 250 mA minimum, ti-lp5907-datasheet p.4 and p.5), the U39 junction at 85 C ambient (122.1 C against 125 C for the LP5907-3.0 at 193.4 C/W, ti-lp5907-datasheet p.5, 129.4 C for the TLV75530 in its JEDEC package, 115.8 C for the TLV75533), and the AD9238 logic-input limit AVDD + 0.3 V, which the 3.3 V clock and FPGA lines exceed by up to 0.126 V at AVDD 3.0 V (as they do today on the LTC2292, adi-ltc2293-2292-2291-datasheet p.2) and clear by 0.168 V at AVDD 3.3 V. U8 then reaches 138.5 C at 85 C ambient at the bound (150 C limit). Part: RT9013-33GB (JLC C47773, Extended, 291613 in stock). Checked against its datasheet on file (richtek-rt9013-datasheet): pin-compatible with the LP5907 (SOT-23-5 pin 4 is NC, p.2), 500 mA and 250 mV dropout against 0.5 V of headroom (p.3), thetaJA 250 C/W (p.3) giving 118.3 C at 85 C ambient at the bound (125 C limit). The price is noise and rejection: 30 uVrms at 1.5 V out (p.3, no 3.3 V figure, bandwidth not stated) against the LP5907's 6.5 uVrms (ti-lp5907-datasheet p.5), and PSRR 50 dB at 10 kHz (p.4) against 65 dB (ti-lp5907-datasheet p.5); the ADC supply is a noise path, and the lowest-noise 3.3 V option is the LP5907-3.3 (103.7% of its rating at the bound, 78.0% typical). The alternative is TLV75533PDBVR (C404027, pin-compatible; 71.5 uVrms at 1.2 V out, ti-tlv755p-datasheet p.6, theta-JA 231.1 C/W p.5). What the RT9013's extra supply noise does to the AD9238 is not simulated (no supply noise model of the ADC is on file), so it is an open point for you. Keeping the LP5907-3.0 holds at 25 C typical but leaves 14.3 mA at the bound and 2.9 C of junction margin at 85 C, and keeps the input-limit excess; the LP5907-3.3 fixes the input limit but runs at 103.7% of its rating at the bound.",
  "source": "analysis/16_adc_2rx/power.py; analysis 12 consumers.json, currents.py, loads.py, vccint.json; mA",
  "thermal": {
   "ad9238": {
@@ -701,11 +701,11 @@
    "U8": {
     "max": {
      "ok_85C": true,
-     "pd_W": 0.8576,
+     "pd_W": 0.8446,
      "theta_C_W": 54.0,
      "tj_C": {
-      "25": 71.3,
-      "85": 131.3
+      "25": 70.6,
+      "85": 130.6
      },
      "tj_limit_C": 150.0
     },
@@ -914,11 +914,11 @@
    "u8_thermal": {
     "max": {
      "ok_85C": true,
-     "pd_W": 0.8576,
+     "pd_W": 0.8446,
      "theta_C_W": 54.0,
      "tj_C": {
-      "25": 71.3,
-      "85": 131.3
+      "25": 70.6,
+      "85": 130.6
      },
      "tj_limit_C": 150.0
     },
@@ -1032,11 +1032,11 @@
    "u8_thermal": {
     "max": {
      "ok_85C": true,
-     "pd_W": 0.8576,
+     "pd_W": 0.8446,
      "theta_C_W": 54.0,
      "tj_C": {
-      "25": 71.3,
-      "85": 131.3
+      "25": 70.6,
+      "85": 130.6
      },
      "tj_limit_C": 150.0
     },
@@ -1157,11 +1157,11 @@
    "u8_thermal": {
     "max": {
      "ok_85C": true,
-     "pd_W": 0.8576,
+     "pd_W": 0.8446,
      "theta_C_W": 54.0,
      "tj_C": {
-      "25": 71.3,
-      "85": 131.3
+      "25": 70.6,
+      "85": 130.6
      },
      "tj_limit_C": 150.0
     },
@@ -1245,11 +1245,11 @@
    "u8_thermal": {
     "max": {
      "ok_85C": true,
-     "pd_W": 0.8576,
+     "pd_W": 0.8446,
      "theta_C_W": 54.0,
      "tj_C": {
-      "25": 71.3,
-      "85": 131.3
+      "25": 70.6,
+      "85": 130.6
      },
      "tj_limit_C": 150.0
     },
@@ -1354,11 +1354,11 @@
    "u8_thermal": {
     "max": {
      "ok_85C": true,
-     "pd_W": 1.0042,
+     "pd_W": 0.9912,
      "theta_C_W": 54.0,
      "tj_C": {
-      "25": 79.2,
-      "85": 139.2
+      "25": 78.5,
+      "85": 138.5
      },
      "tj_limit_C": 150.0
     },
@@ -1462,11 +1462,11 @@
    "u8_thermal": {
     "max": {
      "ok_85C": true,
-     "pd_W": 1.0042,
+     "pd_W": 0.9912,
      "theta_C_W": 54.0,
      "tj_C": {
-      "25": 79.2,
-      "85": 139.2
+      "25": 78.5,
+      "85": 138.5
      },
      "tj_limit_C": 150.0
     },
@@ -1587,11 +1587,11 @@
    "u8_thermal": {
     "max": {
      "ok_85C": true,
-     "pd_W": 1.0042,
+     "pd_W": 0.9912,
      "theta_C_W": 54.0,
      "tj_C": {
-      "25": 79.2,
-      "85": 139.2
+      "25": 78.5,
+      "85": 138.5
      },
      "tj_limit_C": 150.0
     },
