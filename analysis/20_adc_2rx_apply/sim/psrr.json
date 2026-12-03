@@ -1,5 +1,5 @@
 {
- "source": "analysis/20_adc_2rx_apply/psrr.py (par-16 step 3)",
+ "source": "analysis/20_adc_2rx_apply/psrr.py (par-16 step 3, corrected to the fitted 1.1 MHz buck)",
  "ad9238": {
   "psrr_table1": "+-0.01 % FSR, full-scale change over AVDD 2.7 to 3.6 V (adi-ad9238-datasheet p.4, def. p.15)",
   "ac_psrr_given": false,
@@ -9,109 +9,400 @@
   "spur_limit_dBFS": -86.5,
   "spur_limit_uV_peak": 47.31512589614803
  },
+ "buck": {
+  "part": "LMR51420YFDDCR",
+  "refdes": "U18 (/3V8)",
+  "fsw_MHz": {
+   "min": 0.95,
+   "typ": 1.1,
+   "max": 1.25
+  },
+  "fsw_src": "ti-lmr51420-datasheet p.5 fSW2(CCM), 1.1-MHz trim option",
+  "fitted_src": "kicad/power.kicad_sch, kicad-1rx/power.kicad_sch, docs/par-03-choices.md (lmr A)",
+  "vout_V": 3.8085561497326204,
+  "L_uH": 26.400000000000006,
+  "C_uF": 80.0,
+  "loads_json_dIL_1p1MHz_A": 0.0895247183514844
+ },
+ "decimation": {
+  "fs_adc_MSPS": 40.0,
+  "factor": 20,
+  "band_MHz": 1.0,
+  "fir_rejection_credited_dB": 0.0,
+  "src": "analysis/11_board_1rx/data_path.py (fir_compiler_0 Decimation_Rate 20, 21 taps)"
+ },
  "u39_load_mA": {
   "typ": 194.7,
   "max": 235.7
  },
  "ripple_3v8": {
-  "500 kHz": {
-   "dIL_pp_A": 0.19695438037326568,
-   "dV_pp_mV": 0.6154824386664552,
-   "dV_pp_mV_at_25pct_C": 2.461929754665821,
-   "fundamental_bound_mV_peak": 0.39182829000008257
+  "min": {
+   "fsw_MHz": 0.95,
+   "duty": 0.31737967914438503,
+   "dIL_pp_A": 0.10366020019645561,
+   "dV_pp_mV": 0.17049375032311778,
+   "dV_pp_mV_at_25pct_C": 0.6819750012924711,
+   "fundamental_bound_mV_peak": 0.10853969252079851,
+   "alias_MHz_after_decimation": 0.95,
+   "in_decimated_band": true,
+   "harmonics": {
+    "1": {
+     "f_MHz": 0.95,
+     "I_pk_A": 0.04071698183250712,
+     "V_ideal_C_uV_pk": 85.26722271613693,
+     "alias_MHz_after_decimation": 0.95
+    },
+    "2": {
+     "f_MHz": 1.9,
+     "I_pk_A": 0.011049755240512495,
+     "V_ideal_C_uV_pk": 11.56988925317854,
+     "alias_MHz_after_decimation": 0.1
+    },
+    "3": {
+     "f_MHz": 2.85,
+     "I_pk_A": 0.0008068728496825767,
+     "V_ideal_C_uV_pk": 0.5632359757615172,
+     "alias_MHz_after_decimation": 0.85
+    },
+    "4": {
+     "f_MHz": 3.8,
+     "I_pk_A": 0.00226975907380246,
+     "V_ideal_C_uV_pk": 1.188300579682051,
+     "alias_MHz_after_decimation": 0.2
+    }
+   }
   },
-  "1.1 MHz": {
-   "dIL_pp_A": 0.0895247183514844,
-   "dV_pp_mV": 0.12716579311290396,
-   "dV_pp_mV_at_25pct_C": 0.5086631724516159,
-   "fundamental_bound_mV_peak": 0.08095625826447987
+  "typ": {
+   "fsw_MHz": 1.1,
+   "duty": 0.31737967914438503,
+   "dIL_pp_A": 0.08952471835148439,
+   "dV_pp_mV": 0.12716579311290394,
+   "dV_pp_mV_at_25pct_C": 0.5086631724516157,
+   "fundamental_bound_mV_peak": 0.08095625826447984,
+   "alias_MHz_after_decimation": 0.9,
+   "in_decimated_band": false,
+   "harmonics": {
+    "1": {
+     "f_MHz": 1.1,
+     "I_pk_A": 0.035164666128074326,
+     "V_ideal_C_uV_pk": 63.598073141581466,
+     "alias_MHz_after_decimation": 0.9
+    },
+    "2": {
+     "f_MHz": 2.2,
+     "I_pk_A": 0.009542970434988063,
+     "V_ideal_C_uV_pk": 8.629607480160027,
+     "alias_MHz_after_decimation": 0.2
+    },
+    "3": {
+     "f_MHz": 3.3,
+     "I_pk_A": 0.0006968447338167708,
+     "V_ideal_C_uV_pk": 0.4200995604336935,
+     "alias_MHz_after_decimation": 0.7
+    },
+    "4": {
+     "f_MHz": 4.4,
+     "I_pk_A": 0.001960246472829397,
+     "V_ideal_C_uV_pk": 0.8863151017876455,
+     "alias_MHz_after_decimation": 0.4
+    }
+   }
+  },
+  "max": {
+   "fsw_MHz": 1.25,
+   "duty": 0.31737967914438503,
+   "dIL_pp_A": 0.07878175214930626,
+   "dV_pp_mV": 0.09847719018663281,
+   "dV_pp_mV_at_25pct_C": 0.39390876074653125,
+   "fundamental_bound_mV_peak": 0.06269252640001319,
+   "alias_MHz_after_decimation": 0.75,
+   "in_decimated_band": false,
+   "harmonics": {
+    "1": {
+     "f_MHz": 1.25,
+     "I_pk_A": 0.0309449061927054,
+     "V_ideal_C_uV_pk": 49.25034784084067,
+     "alias_MHz_after_decimation": 0.75
+    },
+    "2": {
+     "f_MHz": 2.5,
+     "I_pk_A": 0.008397813982789494,
+     "V_ideal_C_uV_pk": 6.682768032635924,
+     "alias_MHz_after_decimation": 0.5
+    },
+    "3": {
+     "f_MHz": 3.75,
+     "I_pk_A": 0.0006132233657587582,
+     "V_ideal_C_uV_pk": 0.32532509959985223,
+     "alias_MHz_after_decimation": 0.25
+    },
+    "4": {
+     "f_MHz": 5.0,
+     "I_pk_A": 0.0017250168960898694,
+     "V_ideal_C_uV_pk": 0.6863624148243526,
+     "alias_MHz_after_decimation": 1.0
+    }
+   }
   }
  },
  "ldo": {
   "RT9013-30": {
    "noise_uVrms": 30.0,
    "noise_src": "richtek-rt9013-datasheet p.3: VOUT 1.5 V, COUT 1 uF, IOUT 0 mA, bandwidth not stated",
-   "psrr_src": "richtek-rt9013-datasheet p.7 PSRR graph (VIN 2.5 to 2.6 V, RT9013-15), read; p.4 -50 dB at 10 kHz",
-   "psrr_note": "the 100 mA curve peaks at -5.3 dB near 600 kHz, next to the 500 kHz buck frequency",
-   "psrr_curves": {
-    "500 kHz": {
-     "100 mA": -15.8,
-     "300 mA": -25.3,
-     "10 mA": -32.8
+   "psrr_src": "richtek-rt9013-datasheet p.7 PSRR graph (VIN 2.5 to 2.6 V, RT9013-15, 10 Hz to 1 MHz), read; p.4 -50 dB at 10 kHz, 100 mA",
+   "psrr_note": "the resonance peak moves up with load (244 kHz at 10 mA, 614 kHz at 100 mA, beyond 1 MHz at 300 mA); at U39's 195 to 236 mA it can sit on the 0.95 to 1.25 MHz buck band; the graph ends at 1 MHz, nothing is given above it",
+   "psrr_readings_dB": {
+    "300 mA": {
+     "0.95 MHz": -9.8,
+     "1 MHz": -9.5
     },
-    "1.1 MHz": {
-     "note": "graph ends at 1 MHz; 1 MHz values used",
-     "100 mA": -23.6,
-     "300 mA": -9.9,
-     "10 mA": -40.2
+    "100 mA": {
+     "0.95 MHz": -21.6,
+     "1 MHz": -22.2,
+     "peak 614 kHz": -2.9
+    },
+    "10 mA": {
+     "0.95 MHz": -39.3,
+     "1 MHz": -39.1,
+     "peak 244 kHz": -19.5
     }
    },
+   "harmonic_src": "above 1 MHz not given (graph ends at 1 MHz): 0 dB credited",
    "noise_vs_adc_dB_no_rejection": -12.858251142710637,
    "noise_pass_no_rejection": false,
    "adc_rejection_needed_noise_dB": 7.141748857289363,
-   "noise_gain_path_dBFS_at_fullscale": -169.54242509439325,
-   "spur": {
-    "500 kHz": {
-     "ldo_psrr_dB": -15.8,
-     "avdd_uV_peak": 63.54710771530169,
-     "dBFS_no_rejection": -83.93808422300806,
-     "pass_no_rejection": false,
-     "adc_rejection_needed_dB": 2.5619157769919383,
-     "dBFS_no_rejection_at_25pct_C": -71.8968843964488,
-     "gain_path_dBc": -169.04353432507418
+   "noise_gain_path_dBc": -169.54242509439325,
+   "noise_verdict": "unresolved from the datasheet (no AD9238 AC PSRR); fails if the ADC rejects nothing",
+   "spur_fundamental": {
+    "curve": {
+     "min": {
+      "ldo_psrr_dB": -9.8,
+      "avdd_uV_peak": 35.12275602482261,
+      "dBFS_no_adc_rejection": -89.08822826112122,
+      "pass": true,
+      "margin_dB": 2.588228261121216,
+      "dBFS_at_25pct_C": -77.04702843456195,
+      "gain_path_dBc": -174.19367836318736
+     },
+     "typ": {
+      "ldo_psrr_dB": -9.5,
+      "avdd_uV_peak": 27.117548602136008,
+      "dBFS_no_adc_rejection": -91.3349914558963,
+      "pass": true,
+      "margin_dB": 4.834991455896301,
+      "dBFS_at_25pct_C": -79.29379162933705,
+      "gain_path_dBc": -176.4404415579624
+     },
+     "max": {
+      "ldo_psrr_dB": -9.5,
+      "avdd_uV_peak": 20.999829637494123,
+      "dBFS_no_adc_rejection": -93.55568456988955,
+      "pass": true,
+      "margin_dB": 7.05568456988955,
+      "dBFS_at_25pct_C": -81.5144847433303,
+      "gain_path_dBc": -178.66113467195566
+     }
     },
-    "1.1 MHz": {
-     "ldo_psrr_dB": -9.9,
-     "avdd_uV_peak": 25.89705786611585,
-     "dBFS_no_rejection": -91.7349914558963,
-     "pass_no_rejection": true,
-     "adc_rejection_needed_dB": 0.0,
-     "dBFS_no_rejection_at_25pct_C": -79.69379162933704,
-     "gain_path_dBc": -176.84044155796244
+    "peak": {
+     "min": {
+      "ldo_psrr_dB": -2.9,
+      "avdd_uV_peak": 77.72998554530446,
+      "dBFS_no_adc_rejection": -82.1882282611212,
+      "pass": false,
+      "margin_dB": -4.311771738878804,
+      "dBFS_at_25pct_C": -70.14702843456196,
+      "gain_path_dBc": -167.29367836318733
+     },
+     "typ": {
+      "ldo_psrr_dB": -2.9,
+      "avdd_uV_peak": 57.97629087160103,
+      "dBFS_no_adc_rejection": -84.73499145589629,
+      "pass": false,
+      "margin_dB": -1.7650085441037078,
+      "dBFS_at_25pct_C": -72.69379162933706,
+      "gain_path_dBc": -169.8404415579624
+     },
+     "max": {
+      "ldo_psrr_dB": -2.9,
+      "avdd_uV_peak": 44.89683965096784,
+      "dBFS_no_adc_rejection": -86.95568456988954,
+      "pass": true,
+      "margin_dB": 0.45568456988954154,
+      "dBFS_at_25pct_C": -74.9144847433303,
+      "gain_path_dBc": -172.06113467195567
+     }
+    },
+    "none": {
+     "min": {
+      "ldo_psrr_dB": 0.0,
+      "avdd_uV_peak": 108.53969252079851,
+      "dBFS_no_adc_rejection": -79.2882282611212,
+      "pass": false,
+      "margin_dB": -7.211771738878795,
+      "dBFS_at_25pct_C": -67.24702843456197,
+      "gain_path_dBc": -164.39367836318735
+     },
+     "typ": {
+      "ldo_psrr_dB": 0.0,
+      "avdd_uV_peak": 80.95625826447984,
+      "dBFS_no_adc_rejection": -81.8349914558963,
+      "pass": false,
+      "margin_dB": -4.665008544103699,
+      "dBFS_at_25pct_C": -69.79379162933705,
+      "gain_path_dBc": -166.9404415579624
+     },
+     "max": {
+      "ldo_psrr_dB": 0.0,
+      "avdd_uV_peak": 62.69252640001319,
+      "dBFS_no_adc_rejection": -84.05568456988956,
+      "pass": false,
+      "margin_dB": -2.4443154301104357,
+      "dBFS_at_25pct_C": -72.01448474333031,
+      "gain_path_dBc": -169.1611346719557
+     }
+    }
+   },
+   "spur_harmonics_typ": {
+    "2": {
+     "ldo_psrr_dB": 0.0,
+     "avdd_uV_peak": 8.629607480160027,
+     "dBFS_no_adc_rejection": -101.28017915655883,
+     "pass": true,
+     "margin_dB": 14.78017915655883,
+     "f_MHz": 2.2,
+     "alias_MHz": 0.2
+    },
+    "3": {
+     "ldo_psrr_dB": 0.0,
+     "avdd_uV_peak": 0.42009956043369345,
+     "dBFS_no_adc_rejection": -127.53295545761537,
+     "pass": true,
+     "margin_dB": 41.03295545761537,
+     "f_MHz": 3.3,
+     "alias_MHz": 0.7
+    },
+    "4": {
+     "ldo_psrr_dB": 0.0,
+     "avdd_uV_peak": 0.8863151017876455,
+     "dBFS_no_adc_rejection": -121.04823701510581,
+     "pass": true,
+     "margin_dB": 34.54823701510581,
+     "f_MHz": 4.4,
+     "alias_MHz": 0.4
     }
    }
   },
   "LP5907-3.0": {
    "noise_uVrms": 6.5,
    "noise_src": "ti-lp5907-datasheet p.5: 10 Hz to 100 kHz, 250 mA",
-   "psrr_src": "ti-lp5907-datasheet p.10 Fig. 5-20 (VIN 3.7 V, VOUT 2.8 V, 20 to 250 mA), read",
-   "psrr_note": "the curves overlap within 2 dB at these frequencies; hidden curves lie under the drawn ones",
-   "psrr_curves": {
-    "500 kHz": {
-     "20 mA": -45.2,
-     "50 mA": -44.4,
-     "150 mA": -46.4,
-     "200 mA": -46.0
-    },
-    "1.1 MHz": {
-     "20 mA": -38.0,
-     "50 mA": -36.4
-    }
+   "psrr_src": "ti-lp5907-datasheet p.10 Fig. 5-20 (VIN 3.7 V, VOUT 2.8 V, 20 to 250 mA, 10 Hz to 10 MHz), least rejection over the drawn curves, read",
+   "psrr_note": "the curves overlap within 2 dB near 1 MHz; the least rejection over all of them is used",
+   "psrr_readings_dB": {
+    "0.95 MHz": -37.0,
+    "1.1 MHz": -35.6,
+    "1.25 MHz": -34.1,
+    "2.2 MHz": -24.9,
+    "3.3 MHz": -7.8,
+    "4.4 MHz": -11.7
    },
+   "harmonic_src": "Fig. 5-20 at 2.2 / 3.3 / 4.4 MHz (harmonics of 1.1 MHz), read",
    "noise_vs_adc_dB_no_rejection": -26.14240910424677,
    "noise_pass_no_rejection": true,
    "adc_rejection_needed_noise_dB": 0.0,
-   "noise_gain_path_dBFS_at_fullscale": -182.8265830559294,
-   "spur": {
-    "500 kHz": {
-     "ldo_psrr_dB": -44.4,
-     "avdd_uV_peak": 2.360998922346733,
-     "dBFS_no_rejection": -112.53808422300806,
-     "pass_no_rejection": true,
-     "adc_rejection_needed_dB": 0.0,
-     "dBFS_no_rejection_at_25pct_C": -100.4968843964488,
-     "gain_path_dBc": -197.64353432507417
+   "noise_gain_path_dBc": -182.8265830559294,
+   "noise_verdict": "unresolved from the datasheet (no AD9238 AC PSRR); passes even with no ADC rejection",
+   "spur_fundamental": {
+    "curve": {
+     "min": {
+      "ldo_psrr_dB": -37.0,
+      "avdd_uV_peak": 1.5331639076743742,
+      "dBFS_no_adc_rejection": -116.2882282611212,
+      "pass": true,
+      "margin_dB": 29.788228261121205,
+      "dBFS_at_25pct_C": -104.24702843456195,
+      "gain_path_dBc": -201.39367836318735
+     },
+     "typ": {
+      "ldo_psrr_dB": -35.6,
+      "avdd_uV_peak": 1.3435394629086457,
+      "dBFS_no_adc_rejection": -117.43499145589631,
+      "pass": true,
+      "margin_dB": 30.93499145589631,
+      "dBFS_at_25pct_C": -105.39379162933706,
+      "gain_path_dBc": -202.54044155796242
+     },
+     "max": {
+      "ldo_psrr_dB": -34.1,
+      "avdd_uV_peak": 1.2365616445586671,
+      "dBFS_no_adc_rejection": -118.15568456988956,
+      "pass": true,
+      "margin_dB": 31.65568456988956,
+      "dBFS_at_25pct_C": -106.11448474333031,
+      "gain_path_dBc": -203.2611346719557
+     }
+    }
+   },
+   "spur_harmonics_typ": {
+    "2": {
+     "ldo_psrr_dB": -24.9,
+     "avdd_uV_peak": 0.490897750712097,
+     "dBFS_no_adc_rejection": -126.18017915655884,
+     "pass": true,
+     "margin_dB": 39.680179156558836,
+     "f_MHz": 2.2,
+     "alias_MHz": 0.2
     },
-    "1.1 MHz": {
-     "ldo_psrr_dB": -36.4,
-     "avdd_uV_peak": 1.2253225532751029,
-     "dBFS_no_rejection": -118.23499145589629,
-     "pass_no_rejection": true,
-     "adc_rejection_needed_dB": 0.0,
-     "dBFS_no_rejection_at_25pct_C": -106.19379162933704,
-     "gain_path_dBc": -203.34044155796244
+    "3": {
+     "ldo_psrr_dB": -7.8,
+     "avdd_uV_peak": 0.1711402756348637,
+     "dBFS_no_adc_rejection": -135.33295545761536,
+     "pass": true,
+     "margin_dB": 48.832955457615355,
+     "f_MHz": 3.3,
+     "alias_MHz": 0.7
+    },
+    "4": {
+     "ldo_psrr_dB": -11.7,
+     "avdd_uV_peak": 0.23045606878909478,
+     "dBFS_no_adc_rejection": -132.74823701510581,
+     "pass": true,
+     "margin_dB": 46.248237015105815,
+     "f_MHz": 4.4,
+     "alias_MHz": 0.4
     }
    }
   }
- }
+ },
+ "esr_limit_mohm_no_ldo_rejection": {
+  "2": 4.874950793716748,
+  "3": 67.89641735404227,
+  "4": 24.133099852394942
+ },
+ "verdict": {
+  "noise": "unresolved from the datasheet: the AD9238 gives only a DC full-scale PSRR. With no ADC rejection the RT9013 noise is 12.9 dB below the ADC noise against the 20 dB criterion (fails by 7.1 dB); the LP5907 is 26.1 dB below (passes) but is thermally marginal (par-16 step 2, par-15).",
+  "spur_rt9013": {
+   "curve": {
+    "min": true,
+    "typ": true,
+    "max": true
+   },
+   "peak": {
+    "min": false,
+    "typ": false,
+    "max": true
+   },
+   "none": {
+    "min": false,
+    "typ": false,
+    "max": false
+   }
+  },
+  "spur_lp5907": {
+   "min": true,
+   "typ": true,
+   "max": true
+  },
+  "decision": "the user, 2026-12-02: keep U39 = RT9013-30GB(Z00); settle on the bring-up board (lay-03)"
+ },
+ "bringup_measurement": "lay-03 bring-up measurement (2-RX, U39 = RT9013-30): with the ADC inputs terminated (U45 outputs at VCM, no IF signal), (1) the AVDD tone at the buck frequency (about 1.1 MHz, 0.95 to 1.25 MHz) and its harmonics on /fpga/adc/3V0 at U8, with a short ground spring on the probe; (2) the ADC output spectrum and noise floor, raw at 40 MSPS and after the decimation by 20 (the 1.1 MHz tone folds to 0.9 MHz, 2.2 MHz to 0.2 MHz). Pass: no supply tone above -86.5 dBFS, and a noise floor no higher than in the LP5907 case (supply noise 20 dB below the ADC noise adds 0.04 dB; the RT9013's 30 uVrms with no ADC rejection would add 0.2 dB, so compare spectra, not a single rms figure). The LP5907 case is the same measurement with an LP5907-3.0 on U39. ADI can be asked for the AD9238 AVDD PSRR (AC, additive) before bring-up."
 }

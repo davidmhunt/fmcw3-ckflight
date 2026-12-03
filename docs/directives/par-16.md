@@ -28,6 +28,13 @@ Amended 2026-12-02 (the user's decisions):
   placement as the starting proposal). par-16 changes the schematic only; the re-layout around U8
   is a later interactive directive with the user. VCM bias: one 1.5 V divider per channel
   (/ADC_VCMA and /ADC_VCMB), as par-15 designed and checked.
+- 2026-12-02, the user (after step 3's first run stopped for it): U17-U19 are LMR51420YFDDCR (1.1 MHz
+  FPWM) on both boards, so step 3 uses 1.1 MHz (0.95 to 1.25 MHz) and its harmonics, not 500 kHz.
+  U39 stays RT9013-30GB(Z00). The AD9238 gives only a DC full-scale PSRR, so the broadband-noise
+  criterion is recorded as unresolved from the datasheet (no ADC rejection: RT9013 12.9 dB below the
+  ADC noise against 20 dB; LP5907 passes but is thermally marginal per step 2), not as a stop. Steps
+  9 and 10 carry a lay-03 bring-up measurement: the AVDD tone at the buck frequency and the ADC noise
+  floor with the input terminated, against the LP5907 case; ADI can be asked for the AVDD PSRR.
 
 ## Steps
 1. Preconditions. Stop with `blocked` if par-15 is not done, if par-17 is neither done nor
