@@ -119,5 +119,10 @@ No `.asc`, `.cir` or `.net` file is kept here: the netlist of step 2 is generate
   (swept); the mixer's own noise and the RF chain are not modelled (rf-01).
 - `cap_space.csv`, `place_space.csv` and `route_space.csv` have no test.
 - Stock numbers are a dated database read; a rerun of step 6 gives today's numbers.
+- Par-19 run (2026-12-03): a rerun of step 4 (`rx2_dnp.py`) on today's `kicad/` (which par-16 changed: U8 is the
+  AD9238, U39 the RT9013) writes a different `sim/rx2_dnp.json` (1312 lines added, 172 removed: for example the
+  `adc_channel_b_parts` list now holds many more parts, including capacitors C1, C100 ...), and a rerun of step 6 writes a different `sim/stock_lines.json` (database
+  2026-12-02 instead of 2026-11-22). Neither changed file was committed; the stored files are the rx1-02 results the
+  report and the tests read. Steps 1 to 3, 5, 7 to 9 reproduce their committed files exactly.
 - The 1-RX schematic has since been changed by rx1-03; this report describes the change list, not today's
   `kicad-1rx/` (see `analysis/19_schematic_changes`).

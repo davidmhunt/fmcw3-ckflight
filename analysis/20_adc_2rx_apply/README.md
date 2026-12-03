@@ -124,6 +124,11 @@ temporary folder inside the container (Known gaps). Steps 2 and 3 are closed-for
   bring-up measurement or an answer from ADI.
 - The thermal model is a conservative network estimate, not a field simulation; the board-level ambient and cooling
   are not modelled.
+- Par-19 run (2026-12-03): step 1 (`powerup_board.py`) on today's `kicad/` writes a different
+  `sim/powerup_board.json` (U39 value `RT9013-30` instead of `LP5907-3.0`, 3V0 decoupling 11.4 instead of 2.4 uF, 3V3D
+  82.67 instead of 72.57 uF, R20, R91 off the U39 output list): the stored file describes the board before step 5, so
+  the stored `sim/powerup.json` was simulated on that board. Not committed. Steps 2 to 4 reproduce their committed
+  files (step 4: 361 runs, 18 minutes).
 - ERC and DRC are re-run by `figures.py` and compared by error type only (warning counts jitter).
 - `apply_adc.py` cannot be rerun on today's tree (it refuses once U8 is the AD9238); its result is checked by
   `tests/test_par16_adc.py` instead.

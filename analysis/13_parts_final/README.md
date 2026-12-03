@@ -82,5 +82,10 @@ references the item names.
 
 - The report holds no computed result of its own: its numbers are typed in `decisions.yaml` next to their source or
   read from other analyses and the stock snapshot, so they are only as current as those.
+- Par-19 run (2026-12-03): two of the listed tests fail on today's tree, neither for a reason in this analysis:
+  `test_other_decks_carry_no_template_key` in `tests/test_final_parts.py` (the 16_adc_2rx deck now uses the template
+  and is not in the test's list) and `test_items_citing_a_directive_not_accepted_are_marked_with_its_status` in
+  `tests/test_par13_deck.py` (`decisions.yaml` still lists rx1-05 as awaiting review; the directive is done). The records check, the figures test
+  and the rebuild pass.
 - A clean checkout cannot build it before the analyses it reads from have been built (the order above).
 - No circuit or model to open in a GUI.

@@ -193,5 +193,17 @@ All in `./run uv run pytest tests/test_rx1_powerup.py -q` (no simulator, no KiCa
 - `sim/f4a_vin.json` and the "before" `sim/powerup.json` have no test of their own numbers beyond the run's
   sanity checks.
 - `powerup_sim.py` saves 400 points per trace; the figure time axes are rebuilt from them.
+- Par-19 run (2026-12-03), reruns that do not reproduce their committed result (the changed files were not
+  committed):
+  - Step 1 (`sequence.py`) stops on an assertion (`sequence.py` line 507, `on-3V0-3V3A` class today) when it reads
+    today's `kicad/`, and a run that completes would change `sequence.csv` (the `class_today` column of three rows
+    reads `design` where the committed file has `timing`).
+  - Step 3 (`powerup_sim.py`) rewrites `sim/powerup.json` with other trace points and three new `case` keys (`sch`,
+    `tps`, `bat`, `timeout_s`): the stored file was written by an earlier version of the script.
+  - Step 5 (`chosen_sim.py`) rewrites `sim/chosen.json`: 642 checks pass, but LTspice's adaptive time steps give other
+    saved points of the 400-point traces (137 runs with 13 reruns where the file says 130). `sim/chosen_f1d.json`,
+    `clock.json` and `f4a_vin.json` reproduce exactly.
+  - Run times: step 3 about 11 minutes, step 5 23 minutes, step 5 `--f1d` 31 minutes, step 9 (`chosen_space.py`) 3.4
+    hours (it reproduces its four CSV files exactly).
 - Results that need hardware: the LD39200 PG at low VIN (A6), the U25 EN node in the first millisecond (A16), the
   1V8 and 3V3D ramps against DS181 Table 7, the real noise on the clock net; lay-03 measures them.

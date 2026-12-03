@@ -76,5 +76,9 @@ JLC web page before acting: the database lags the live site.
 
 - Stock moves daily and the JLC database lags the live site; pre-order status is not in the database. A new snapshot
   changes every number of the report.
+- The rebuild command fails on today's tree (par-19 run, 2026-12-03): the schematic crop of `figures.py` stops with
+  `KeyError: 'R19: no symbol in kicad'`, because par-16 removed R19 from the 2-RX schematic after `actions.yaml` was
+  written. The stock steps work: `--check`, `--offline` (the snapshot folder it added was deleted, not committed),
+  `deck_gen.py` and both test files pass.
 - A line whose data source answered nothing is `unknown`, not a pass.
 - No circuit or model to open in a GUI.

@@ -140,6 +140,9 @@ JSON:
   KiCad instead.
 - Freerouting is not deterministic: a rerun of step 1 gives a different sample (up to several nets of completion),
   so it changes `sim/route.json`; the committed file is the first sample.
+- Par-19 run (2026-12-03): step 1 took 11 minutes and rewrote `sim/route.json` and `sim/route_geom.json` with another
+  sample (as above); the files were restored, not committed. Steps 2 and 3 reproduce `sim/adc_input.json` and
+  `sim/power.json` exactly.
 - The scratch boards under `build/route/` are not committed; step 1 recreates them (or `--prep-only`).
 - Graph readings, stated as such: AVDD power (p.13 Fig. 26), the LMR51420 efficiency (p.7), the RT9013 PSRR (p.7).
 - No IBIS model on file (`adi-ad9238-ibis` is a user-fetch row of `docs/user-fetch.md`): the edge rate is assumed.

@@ -104,8 +104,8 @@ def test_deck_and_runbook():
     steps = deck["slides"][-1]["steps"]
     assert steps[0]["cmd"] == "./run tools/build_report.py analysis/20_adc_2rx_apply"
     readme = (HERE / "README.md").read_text()
-    for needle in ("## Rebuild", "## Steps", "## Inputs", "## Outputs", "## Tests of the headline numbers",
-                   "## Known gaps", "./run tools/build_report.py analysis/20_adc_2rx_apply",
+    for needle in ("## Rebuild everything", "## Simulations and models", "## Inputs and sources", "## Outputs",
+                   "## Tests", "## Known gaps", "./run tools/build_report.py analysis/20_adc_2rx_apply",
                    "tests/test_par16_report.py"):
         assert needle in readme, needle
     assert "analysis/20_adc_2rx_apply/README.md" in (ROOT / "MANUAL.md").read_text()
