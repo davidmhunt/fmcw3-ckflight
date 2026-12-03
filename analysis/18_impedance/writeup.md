@@ -32,7 +32,7 @@ The 2-RX board has {{fact:nets_2rx}} RF nets with {{fact:segments_2rx}} track se
 
 **The Dk source.** The dielectric constants (prepreg 3313 4.1, 2116 4.16, 7628 4.4, 1080 3.91; core 4.6) and the solder-mask parameters (Er {{fact:mask_er}}, 1.2 mil above the substrate, 0.6 mil above the trace, 1.2 mil between traces) come from the same JLC page, because the calculator does not print them. JLC publishes no loss tangent; 0.02 (KiCad's default) is assumed so the losses can be compared like for like, and it scales the dielectric loss only.
 
-**The board file's own stackup is not JLC's.** The setup block of both board files is KiCad's default 6-layer stackup (FR4, Er 4.5, loss tangent 0.02, prepreg 0.1107 mm to the first inner layer); no fab has quoted it. It is kept as a second reading (`z_board_file_ohm`) and labelled as KiCad defaults:
+**The board file's own stackup is not JLC's.** The setup block of both board files carries KiCad's default materials (FR4, Er 4.5, loss tangent 0.02, mask 0.01 mm) but hand-entered thicknesses in imperial fab units (copper 0.0432 / 0.0175 mm, prepreg 0.1107 mm to the first inner layer, core 0.1016 mm), most likely upstream's OSH Park stackup; KiCad's own default is 0.035 mm copper with an even dielectric split. No fab has quoted it. It is kept as a second reading (`z_board_file_ohm`):
 
 {{fact:layers_board_md}}
 

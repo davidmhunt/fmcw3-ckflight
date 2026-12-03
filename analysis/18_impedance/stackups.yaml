@@ -2,12 +2,15 @@
 # Read by stackups.py; zcalc.py itself reads no stackup.
 
 board_file:
-  label: "Board-file stackup (KiCad default 6-layer, not a fab stackup)"
+  label: "Board-file stackup (entered by hand, not a fab quote)"
   source: >-
     kicad/fmcw3.kicad_pcb, setup block (stackup). Identical values in kicad-1rx/fmcw3_1rx.kicad_pcb
-    (tests/test_stackups.py checks both files against this entry). These are KiCad's defaults for a new
-    6-layer board (FR4, Er 4.5, loss tangent 0.02); no fab has quoted them. Outer copper 0.0432 mm,
-    inner 0.0175 mm, mask 0.01 mm.
+    (tests/test_stackups.py checks both files against this entry). Only the materials are KiCad defaults
+    (FR4, Er 4.5, loss tangent 0.02, mask 0.01 mm). The thicknesses are not: they were entered in imperial
+    fab units (outer copper 0.0432 mm = 1.7 mil, inner 0.0175 mm = 0.7 mil, prepreg 0.1107 mm = 4.36 mil,
+    core 0.1016 mm = 4 mil, centre 0.9256 mm), most likely upstream's OSH Park stackup (see
+    docs/surveys/upstream-survey.md, oshpark_version, "same stackup as main"); KiCad's own default is
+    0.035 mm copper with the dielectric split evenly. No fab has quoted this stackup.
   layers:
     - {name: F.Cu, kind: copper, thickness: 0.0432}
     - {name: dielectric 1, kind: prepreg, thickness: 0.1107, er: 4.5, tand: 0.02}

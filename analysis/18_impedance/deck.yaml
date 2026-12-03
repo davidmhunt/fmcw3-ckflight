@@ -9,7 +9,7 @@ slides:
 - layout: bullet
   title: Answer first
   bullets:
-  - 'Stackup: JLC06161H-3313 (JLC''s standard 6-layer, 1.6 mm board; outer layer to the plane below 0.0994 mm, Er 4.1). The board file''s stackup is KiCad''s default, not a fab stackup; every number here is read on JLC''s.'
+  - 'Stackup: JLC06161H-3313 (JLC''s standard 6-layer, 1.6 mm board; outer layer to the plane below 0.0994 mm, Er 4.1). The board file''s stackup is hand-entered (most likely upstream''s OSH Park one), not a fab quote; every number here is read on JLC''s.'
   - 'Today''s 0.17 mm tracks read 47.1 ohm on both boards (-5.7 % against 50): inside 50 ohm +-10 %. A 0.15 mm track reads 50.0 ohm (JLC: 0.1509 mm microstrip, 0.1494 mm coplanar at 0.25 mm gap or more). No change is needed; 0.15 mm is the width for the layouts that are redrawn.'
   - 'Outside the tolerance on the 2-RX: 39 pieces on 16 nets (1-RX: 27 on 11), plus 38 stubs under 0.01 wavelength. The balun-to-mixer legs at 0.40 mm read 28.9 ohm against 25 ohm per leg (+15.4 %): 0.49 mm is the width for 25 ohm.'
   - The three SMA launch pads read 65.5 ohm as a formula; openEMS gives 56.5 ohm and S11 -25.9 dB at 5.8 GHz, because L2 to L4 are voided under the pad (L5 is the reference). The LO layer-change via F1 adds -0.6 dB to the step alone (S11 -20.9 dB).

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Compile KiCad 10.0.5's own microstrip and coplanar calculator sources (copies in docs/references/files/)
 # against the stub headers here and print the three comparison cases of tests/test_zcalc.py.
-# Usage: ./run sh analysis/18_impedance/kicad_ref/build.sh   (needs g++; writes to a temp dir only)
+# Usage: ./run --native sh analysis/18_impedance/kicad_ref/build.sh   (needs g++; writes to a temp dir only)
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 refs="$here/../../../docs/references/files"

@@ -377,7 +377,7 @@ def answer_bullets(D: dict, F: dict) -> list[str]:
     S = D["summary"]
     return [
         f"Stackup: JLC06161H-3313 (JLC's standard 6-layer, 1.6 mm board; outer layer to the plane below 0.0994 mm, Er 4.1). "
-        f"The board file's stackup is KiCad's default, not a fab stackup; every number here is read on JLC's.",
+        f"The board file's stackup is hand-entered (most likely upstream's OSH Park one), not a fab quote; every number here is read on JLC's.",
         f"Today's 0.17 mm tracks read {F['z017']} ohm on both boards ({F['dev017']} % against 50): inside 50 ohm +-{F['tol_pct']} %. "
         f"A 0.15 mm track reads {F['z015']} ohm (JLC: {F['w_ms']} mm microstrip, {F['w_cp25']} mm coplanar at 0.25 mm gap or more). "
         f"No change is needed; 0.15 mm is the width for the layouts that are redrawn.",
@@ -508,7 +508,7 @@ def decisions(D: dict, F: dict) -> list[list[str]]:
          f"Use 0.15 mm with at least 0.25 mm gap, or 0.142 mm at 0.20 mm gap; Mini-Circuits' 0.28 / 0.20 mm reads {F['mc_z_jlc']} ohm here.",
          "Do not copy the Mini-Circuits test board geometry; give the layout the targets on the recommendation slide."],
         ["5", "Board stackup setting in KiCad",
-         "The board files carry KiCad's default stackup, not JLC06161H-3313.",
+         "The board files carry a hand-entered stackup (KiCad default materials, imperial thicknesses), not JLC06161H-3313.",
          "Copy JLC's stackup into Board Setup so KiCad's calculator agrees (changing it is out of scope here)."],
         ["6", "Controlled-impedance order", "JLC's TDR coupon is the final check; the order text is on the fab slide.",
          "Order with controlled impedance and the coupon; re-capture JLC's calculator rows just before ordering."],

@@ -59,8 +59,9 @@ three comparison cases. The functions, in mm, Hz and S/m:
 
 Stackups and the JLC cross-check (step 3, `stackups.yaml`, `stackups.py`; no simulator).
 `./run uv run python analysis/18_impedance/stackups.py` prints the table and writes `data/jlc_crosscheck.csv`
-and `.json`. `stackups.yaml` holds two stackups: `board_file` (the setup block of both board files, which is
-KiCad's default 6-layer stackup, Er 4.5, loss tangent 0.02, not a fab stackup) and `jlc06161h_3313` (JLC's
+and `.json`. `stackups.yaml` holds two stackups: `board_file` (the setup block of both board files, which has
+KiCad's default materials, Er 4.5, loss tangent 0.02, but hand-entered imperial thicknesses, most likely upstream's
+OSH Park stackup; not a fab quote) and `jlc06161h_3313` (JLC's
 standard 6-layer 1.6 mm stackup, layers, Dk and solder mask from `docs/references/jlc-impedance-2026-12-02.md`,
 captured 2026-12-02, with all eight calculator rows). No other JLC stackup is needed: the others are
 special-order, and the outer-layer geometry (0.0994 mm, Er 4.1 to the plane below) is the same for the
@@ -89,7 +90,7 @@ today's 0.17 mm track is about 47.3 ohm (interpolated, `jlc_microstrip_z`; step 
 zcalc reads it as 52.2 ohm. Step 4 states both and reports the segments by JLC's reading for the fab; zcalc carries
 the losses.
 
-Check against KiCad's calculator: `./run sh analysis/18_impedance/kicad_ref/build.sh` compiles KiCad's own
+Check against KiCad's calculator: `./run --native sh analysis/18_impedance/kicad_ref/build.sh` (needs g++, which the Docker image lacks, so `--native`) compiles KiCad's own
 `microstrip.cpp` and `coplanar.cpp` (unmodified copies, small stub headers in `kicad_ref/`) and prints Z0,
 eps_eff and the two losses for the three cases (`KICAD_CASES` in `zcalc.py`: 0.17 mm microstrip on the JLC 3313
 prepreg, 0.40 mm on the board-file stackup, 0.15 mm / 0.20 mm gap grounded CPW on 3313) plus two more. These
@@ -241,8 +242,8 @@ board's `/RF1`). Nothing else opens in a GUI.
 ## Inputs and sources
 
 - `kicad/fmcw3.kicad_pcb` and `kicad-1rx/fmcw3_1rx.kicad_pcb`: segments, arcs, vias, pads, filled zones, the
-  stackup of the setup block. The stackup in the file reads as KiCad's default 6-layer one (0.1107 mm prepreg to
-  the first inner layer, Dk 4.5); JLC's stackup comes with step 3.
+  stackup of the setup block. The stackup in the file has KiCad's default materials (Dk 4.5) with hand-entered
+  imperial thicknesses (0.1107 mm prepreg to the first inner layer), not KiCad's default thicknesses; JLC's stackup comes with step 3.
 - `analysis/17_rf_chain/chain.yaml` and `chain_1rx.yaml`: which nets are RF and which stage and path each belongs to.
   The 1-RX board lists the nets of receive chain 2 as not fitted (`parts/rx1_changes.csv`).
 - `docs/references/files/kicad-10.0.5-microstrip-calcs.cpp`, `kicad-10.0.5-coplanar.cpp`: KiCad's calculator
