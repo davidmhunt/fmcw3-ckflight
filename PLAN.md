@@ -148,7 +148,8 @@ To do:
 - [ ] RX cascade NF (Friis); strongest return plus TX→RX leakage below TRF37A73 and mixer P1dB.
 - [ ] DC-block caps (18 pF) and bias chokes (L1/L3) at 5.8 GHz from vendor S-parameters.
 - [ ] 1-RX: TDK balun amplitude balance (2.5 dB against 2 dB), with no S-parameter file.
-- [ ] Carry-overs: ADF4158 PFD 40 MHz against the firmware's 32 MHz comment; IF and ADC numbers
+- [ ] Carry-overs: ADF4158 PFD 40 MHz against the firmware's 32 MHz comment (rf-01 finding 1;
+      decided 2026-12-03: 20 MHz by R = 1 with RDIV2, loop filter in sim-03); IF and ADC numbers
       from the firmware as design intent.
 
 ## Phase 3: Impedance and 50 Ω (rf-02)
@@ -225,11 +226,16 @@ To do, each with its pass limit written before the run:
 ## Phase 7: Spurs and frequency plan (sim-03, sim-04)
 
 Clocks now known: buck 1.1 MHz FPWM (above the 1 MHz decimated band but inside the 1.26 MHz analog
-IF response), TCXO 40 MHz (shared by PLL, ADC and FPGA), PFD 40 MHz (to confirm), 1-RX ADC 40 MSPS,
-USB 12 MHz and 60 MHz.
+IF response), TCXO 40 MHz (shared by PLL, ADC and FPGA), PFD 40 MHz today (over the ADF4158's 32 MHz maximum,
+rf-01), 1-RX ADC 40 MSPS, USB 12 MHz and 60 MHz.
+
+Decided 2026-12-03 (the user, for now): PFD 20 MHz by R = 1 with RDIV2 (see STATUS.md, decided).
 
 To do:
-- [ ] sim-03: PLL loop filter, chirp linearity, reference and fractional spurs (ADIsimPLL).
+- [ ] sim-03: PLL loop filter for the 20 MHz PFD (R = 1, RDIV2; N 280-295; loop gain x0.53 at the
+      5 mA charge-pump maximum, so new filter values), with R = 3 and 4 for comparison; chirp
+      linearity, lock time, reference and fractional spurs (ADIsimPLL). Firmware note for the
+      firmware repo: `FREQ_PFD`, R2 (R 1, RDIV2 1) and the ramp words together.
 - [ ] sim-04: every clock harmonic against the IF band (max beat = 2 × range × slope / c) and the
       carrier offsets; VCO supply ripple → FM sideband level; phase noise at the leakage offset;
       TCXO jitter against ADC SNR.

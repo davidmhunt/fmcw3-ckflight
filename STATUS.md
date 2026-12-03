@@ -59,8 +59,9 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
    ADL5802ACPZ-R7 x3; LT6232CGN x3 bought 2026-11-30, due within a week) and the DigiKey CONSMA003.062 order (15 + spares;
    the 1-RX six must arrive with the 1-RX boards). Details: `docs/par-03-choices.md`, bottom.
 5. **Approve the next goal plans** (`friday approve --goal <g>`) when you want them to start:
-   `sim-spurs` (a refresh is drafted for your review first: current parts, sim-05 last, a sim-06
-   consolidation into the canonical analysis set), `layout-review`. `rf-review` was approved
+   `sim-spurs` (a refresh is drafted for your review first in `reports/temp/sim_spurs_refresh.md`,
+   untracked: current parts, the 20 MHz PFD, sim-05 last, a sim-06 consolidation into the
+   canonical analysis set), `layout-review`. `rf-review` was approved
    2026-12-02.
 
 ## Decisions open
@@ -69,8 +70,7 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 |---|---|---|---|
 | VCO HMC431LP4E stock: JLC had 22 on 2026-12-01, both boards need 10 (5 each) | both | Buy 5 for the 2-RX into the JLC library with the 1-RX order / watch | par-14 mockup, item 4 |
 | 1-RX mixer spares (3 bought for 3 boards) | 1-RX | Add 2 to the 2-RX JLC sourcing order / accept none | par-13 item 8, par-14 |
-| ADF4158 PFD at 40 MHz (datasheet maximum 32 MHz): R counter 2 or RDIV2 (20 MHz; RDIV2 gives a 50 % duty cycle for cycle slip reduction) with rescaled loop-filter values, R 3 or 4 (more noise, no gain), a lower reference, or keep. The reference doubler is ruled out: it needs REFIN at most 16 MHz (table p3) / 30 MHz (R2 register text), and REFIN is 40 MHz | both | Firmware R setting; loop-filter values in sim-03 | rf-01 decision 1 |
-| rf-01 and rf-02 decisions (LO with the PA off, range target, RX compression margin, trace widths) | both | See each report's decisions section | rf-01, rf-02 |
+| rf-01 decisions 2-7 and rf-02 decisions (LO with the PA off, range target, RX compression margin, trace widths) | both | See each report's decisions section | rf-01, rf-02 |
 | Controlled-impedance stackup for the 2-RX order | 2-RX | rf-02 reads both boards on JLC06161H-3313 (awaiting review). The 1-RX orders on upstream's JLC stackup before rf-02 runs (decided 2026-11-22, goal notes) | rf-02 |
 | Test pads / RF taps before the 2-RX order | 2-RX | Add (rework is the only later fix) or build as-is | PLAN.md Phase 4, lay-03 |
 | TX harmonic filter footprint before the TX SMA | both | Add a footprint or not | PLAN.md Phase 7, sim-04 |
@@ -85,7 +85,13 @@ boards; 2-RX via par-12), F3a CLK divider and F4e two BAT54C clamps to 3V0 (1-RX
 order accepted as is; F1b, F2a/F2b, F2d, F5a, capacitor changes and a 3.3 V AVDD declined.
 2026-12-02: U50/U51 on the bottom (1-RX); U21 divider 150k/20k (C25755/C25765) and SW1/SW2 to the
 B3U-1000P footprint on both boards (par-17); par-04 accepted with `--defer` to be removed (par-17);
-2-RX AVDD stays 3.0 V with U39 RT9013-30GB(Z00) C130823 if the AD9238 is chosen. Full list:
+2-RX AVDD stays 3.0 V with U39 RT9013-30GB(Z00) C130823 if the AD9238 is chosen.
+2026-12-03 (the user, "for now"): ADF4158 PFD 20 MHz by R = 1 with RDIV2 set (rf-01 decision 1; the
+datasheet maximum is 32 MHz, today's firmware runs 40 MHz). RDIV2 over R = 2 for the 50 % PFD duty
+cycle (cycle slip reduction possible). Same N (280-295), phase noise (about +1.4 dB in band) and loop
+gain (x0.53 at the 5 mA maximum) as R = 2, so the loop filter gets new values: sim-03 designs them.
+The firmware (`FREQ_PFD`, R2 register, ramp words) changes in the firmware repo. The reference
+doubler is ruled out (REFIN 40 MHz above its 16 / 30 MHz limit). Full list:
 `docs/par-03-choices.md`.
 
 ## What comes next
