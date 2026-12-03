@@ -26,6 +26,13 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 
 ## Waiting on you (the user)
 
+0. **Design, analysis and plan review (2026-12-03)**: `reports/temp/design_plan_review_2026-12-03.md`
+   (untracked). It proposes: requirements first, the schematics frozen, one analysis per subsystem,
+   one change pass, one layout; and asks whether the 1-RX board continues. Its findings change two
+   items below: rf-02's 0.15 mm recommendation and fab text should not be used (the RF tracks have
+   solder-mask openings the analysis did not read), and the rx1-05 regulator start-up times are too
+   fast (the LD39200 bypass capacitors C96, C97, C99 were not modelled). The plan in this file and in
+   `PLAN.md` is unchanged until you decide.
 1. **Reviews (2026-12-03)**, `friday accept <id>` each:
    - par-17 `reports/19_schematic_changes_ppt.pdf`; par-16 `reports/20_adc_2rx_apply_ppt.pdf`
      (its step commits start before the Log's base dc0c03d; the unattributed cbeee5e is the
@@ -89,7 +96,10 @@ B3U-1000P footprint on both boards (par-17); par-04 accepted with `--defer` to b
 2026-12-03 (the user, "for now"): ADF4158 PFD 20 MHz by R = 1 with RDIV2 set (rf-01 decision 1; the
 datasheet maximum is 32 MHz, today's firmware runs 40 MHz). RDIV2 over R = 2 for the 50 % PFD duty
 cycle (cycle slip reduction possible). Same N (280-295), phase noise (about +1.4 dB in band) and loop
-gain (x0.53 at the 5 mA maximum) as R = 2, so the loop filter gets new values: sim-03 designs them.
+gain (about half) as R = 2. Corrected 2026-12-03 (design review): the fitted loop filter stays stable
+at 20 MHz and is better damped than today (crossover about 410 kHz and phase margin about 44 degrees,
+against about 690 kHz and 32 degrees at 40 MHz; RSET R1 is 5.49k, so 4.36 mA at code 14), so new
+values are a phase-noise and chirp-settling choice for the PLL analysis, not a stability need.
 The firmware (`FREQ_PFD`, R2 register, ramp words) changes in the firmware repo. The reference
 doubler is ruled out (REFIN 40 MHz above its 16 / 30 MHz limit). Full list:
 `docs/par-03-choices.md`.

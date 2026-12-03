@@ -10,6 +10,10 @@ point. This page records what the plan is now, after the decisions made since th
 - **`docs/board-changes.md`**: every board change and its evidence. **`docs/par-03-choices.md`**:
   the part choices.
 
+**Under review (2026-12-03):** `reports/temp/design_plan_review_2026-12-03.md` proposes a revised
+order (requirements, frozen schematics, one analysis per subsystem, one change pass, one layout).
+This page is unchanged until the user decides.
+
 ## Summary
 
 Review and rebuild the upstream FMCW3 board (`ckflight/FMCW3-Kicad`, tested on hardware with the
@@ -149,7 +153,7 @@ To do:
 - [ ] DC-block caps (18 pF) and bias chokes (L1/L3) at 5.8 GHz from vendor S-parameters.
 - [ ] 1-RX: TDK balun amplitude balance (2.5 dB against 2 dB), with no S-parameter file.
 - [ ] Carry-overs: ADF4158 PFD 40 MHz against the firmware's 32 MHz comment (rf-01 finding 1;
-      decided 2026-12-03: 20 MHz by R = 1 with RDIV2, loop filter in sim-03); IF and ADC numbers
+      decided 2026-12-03: 20 MHz by R = 1 with RDIV2, loop values in sim-03); IF and ADC numbers
       from the firmware as design intent.
 
 ## Phase 3: Impedance and 50 Ω (rf-02)
@@ -232,8 +236,10 @@ rf-01), 1-RX ADC 40 MSPS, USB 12 MHz and 60 MHz.
 Decided 2026-12-03 (the user, for now): PFD 20 MHz by R = 1 with RDIV2 (see STATUS.md, decided).
 
 To do:
-- [ ] sim-03: PLL loop filter for the 20 MHz PFD (R = 1, RDIV2; N 280-295; loop gain x0.53 at the
-      5 mA charge-pump maximum, so new filter values), with R = 3 and 4 for comparison; chirp
+- [ ] sim-03: PLL loop for the 20 MHz PFD (R = 1, RDIV2; N 280-295; about half the loop gain; the
+      fitted filter stays stable, about 410 kHz and 44 degrees against 690 kHz and 32 degrees at
+      40 MHz, so filter values and charge-pump current are chosen on phase noise in the IF band
+      and chirp settling; corrected 2026-12-03), with R = 3 and 4 for comparison; chirp
       linearity, lock time, reference and fractional spurs (ADIsimPLL). Firmware note for the
       firmware repo: `FREQ_PFD`, R2 (R 1, RDIV2 1) and the ramp words together.
 - [ ] sim-04: every clock harmonic against the IF band (max beat = 2 × range × slope / c) and the
