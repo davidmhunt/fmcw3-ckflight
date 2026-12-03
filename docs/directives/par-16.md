@@ -1,5 +1,5 @@
 # par-16: 2-RX ADC change: the AD9238 in place of the LTC2292 in kicad/, as the user chose after par-15
-Status: blocked: step 4: Should OEB_A, OEB_B, PDWN_A and PDWN_B stay driven by the FPGA (par-15's A2 pin map: balls B2, P1, B1, N2), or be tied to AGND? Step 5's change list and the diode count depend on it. - **Driven by the FPGA:** needs 5 BAT54C (a diode on each of the four pins as well). When firmware drives a pin high, the diode takes up to 4 to 8 mA from the FPGA output at the supply ends. - **Tied to AGND:** needs 3 BAT54C (VIN x 4 and CLK only), frees four balls, and the pins can never exceed the limit. Both channels are always on with outputs enabled, so the firmware loses per-channel power-down (standby 2 mW against about 600 mW running) and output high-Z. My recommendation is to tie them to AGND, unless you want software power-down of a channel. F3a, and F4e on VIN x 4 and CLK, are needed either way.
+Status: approved
 Goal: parts
 Node: any
 Deliverable: code
@@ -187,3 +187,6 @@ Notes:
 Verify: not run
 Independent review: not recorded
 Blocked: step 4: Should OEB_A, OEB_B, PDWN_A and PDWN_B stay driven by the FPGA (par-15's A2 pin map: balls B2, P1, B1, N2), or be tied to AGND? Step 5's change list and the diode count depend on it. - **Driven by the FPGA:** needs 5 BAT54C (a diode on each of the four pins as well). When firmware drives a pin high, the diode takes up to 4 to 8 mA from the FPGA output at the supply ends. - **Tied to AGND:** needs 3 BAT54C (VIN x 4 and CLK only), frees four balls, and the pins can never exceed the limit. Both channels are always on with outputs enabled, so the firmware loses per-channel power-down (standby 2 mW against about 600 mW running) and output high-Z. My recommendation is to tie them to AGND, unless you want software power-down of a channel. F3a, and F4e on VIN x 4 and CLK, are needed either way.
+
+### 2026-12-02
+Unblocked: was blocked: step 4: Should OEB_A, OEB_B, PDWN_A and PDWN_B stay driven by the FPGA (par-15's A2 pin map: balls B2, P1, B1, N2), or be tied to AGND? Step 5's change list and the diode count depend on it. - **Driven by the FPGA:** needs 5 BAT54C (a diode on each of the four pins as well). When firmware drives a pin high, the diode takes up to 4 to 8 mA from the FPGA output at the supply ends. - **Tied to AGND:** needs 3 BAT54C (VIN x 4 and CLK only), frees four balls, and the pins can never exceed the limit. Both channels are always on with outputs enabled, so the firmware loses per-channel power-down (standby 2 mW against about 600 mW running) and output high-Z. My recommendation is to tie them to AGND, unless you want software power-down of a channel. F3a, and F4e on VIN x 4 and CLK, are needed either way.
