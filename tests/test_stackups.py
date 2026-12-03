@@ -77,4 +77,4 @@ def test_crosscheck_hand_values():
 def test_jlc_microstrip_interpolation():
     assert sk.jlc_microstrip_z(0.1509) == pytest.approx(50.0)
     assert sk.jlc_microstrip_z(0.1857) == pytest.approx(45.0)
-    assert 47.0 < sk.jlc_microstrip_z(0.17) < 48.5  # today's 0.17 mm track reads about 47.7 ohm by JLC's rows
+    assert 47.0 < sk.jlc_microstrip_z(0.17) < 48.5  # today's 0.17 mm track reads about 47.3 ohm by JLC's rows

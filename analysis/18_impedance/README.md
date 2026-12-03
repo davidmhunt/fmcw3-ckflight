@@ -1,21 +1,32 @@
 # 18_impedance: runbook
 
 The impedance of every RF trace segment, from the geometry in the board file and the JLCPCB 6-layer
-stackups (rf-02). This runbook covers steps 1 and 2, the extractor and the formulas (`zcalc.py`); the
-stackups, per-segment impedance, report and deck are added by the later steps of the directive.
+stackups (rf-02). This runbook covers steps 1 to 4: the extractor, the formulas (`zcalc.py`), the stackups,
+and the per-segment impedance and loss (`impedance.py`) with the two openEMS runs of the SMA launch and the
+LO via; the report and deck are added by step 5.
 
 ## Rebuild everything
 
 ```
 ./run uv run python analysis/18_impedance/extract.py
 ./run uv run python analysis/18_impedance/extract.py --project kicad-1rx
+./run uv run python analysis/18_impedance/stackups.py
+./run uv run python analysis/18_impedance/sim_geometry.py
+./run --sim python3 analysis/18_impedance/sim_launch.py
+./run --sim python3 analysis/18_impedance/sim_via.py
+./run uv run python analysis/18_impedance/impedance.py
 ```
 
-Each reads the board file (never writes it; KiCad need not be closed, nothing is opened) and writes
+The extractor reads the board file (never writes it; KiCad need not be closed, nothing is opened) and writes
 `data/extract_2rx.json` and `data/segments_2rx.csv` (`extract_1rx.json`, `segments_1rx.csv` for
 `kicad-1rx`). About 10 seconds each, no simulator. The output has no timestamp, so a rerun on the same
-board file gives the same bytes. The report and deck build (`./run tools/build_report.py analysis/18_impedance`)
-arrives with step 5.
+board file gives the same bytes. `sim_geometry.py` (a few seconds) reads the geometry the simulations need.
+The two openEMS runs write `data/sim_launch.json` (three cases, about 2 minutes) and `data/sim_via.json` (four
+cases, about 10 minutes; both take `--variant` or `--case` to run one case, `--out` for another result file, and
+`--work` for the scratch directory under `runs/`, which is untracked; openEMS changes the working directory, so
+give absolute paths or let the script resolve them). `impedance.py` (about 10 seconds) needs the extract and, for
+its launch and via lines, the two simulation files (without them it runs and leaves those lines out).
+The report and deck build (`./run tools/build_report.py analysis/18_impedance`) arrives with step 5.
 
 ## Simulations and models
 
@@ -62,8 +73,9 @@ plus the solder mask JLC models and zcalc does not. The mask alone does not expl
 alone would need Er 5.3 against the prepreg's 4.1), and JLC's model is not published, so the split cannot be
 shown. The 0.30 and 0.50 mm gap rows are the uncoupled rows of JLC's calculator (see the capture). Consequence:
 JLC's calculator is the reference for fab-facing widths (JLC builds and tests to it). Read against JLC's rows,
-today's 0.17 mm track is about 47.7 ohm (interpolated, `jlc_microstrip_z`); zcalc reads it as 52.2 ohm. Step 4
-states both and reports the segments by JLC's reading for the fab; zcalc carries the losses.
+today's 0.17 mm track is about 47.3 ohm (interpolated, `jlc_microstrip_z`; step 3 printed 47.7 here by mistake);
+zcalc reads it as 52.2 ohm. Step 4 states both and reports the segments by JLC's reading for the fab; zcalc carries
+the losses.
 
 Check against KiCad's calculator: `./run sh analysis/18_impedance/kicad_ref/build.sh` compiles KiCad's own
 `microstrip.cpp` and `coplanar.cpp` (unmodified copies, small stub headers in `kicad_ref/`) and prints Z0,
@@ -98,7 +110,98 @@ The board file and the schematic are not in step (U12 is still the old three-pad
 the Johanson footprints). The extractor finds each schematic net on the board by the pads of its pins in the
 chain file (majority vote) and prints the board net name and a note where it differs.
 
-Nothing to open in a GUI. To follow a net on the board: `./run --native tools/kicad_ipc.py show` selects it when
+Impedance and loss per segment (step 4, `impedance.py`; no simulator). One row per segment, split where the adjacent
+plane is void under it (`data/impedance_2rx.csv`, `data/impedance_1rx.csv`, columns as in the file header). The
+reading, in the order the code applies it:
+
+1. Model per side of the track by the measured median gap to same-layer ground: grounded coplanar waveguide below
+   0.25 mm, microstrip otherwise or with no ground in range (JLC's calculator gives 0.1494 mm at 0.25, 0.30 and
+   0.50 mm gap and 0.1509 mm as microstrip, so above 0.25 mm the two are one model). The segment's impedance is the
+   mean of its two sides.
+2. `z_jlc_ohm`, the reading the fab-facing numbers use: zcalc on the track width plus the offset that makes zcalc
+   reproduce JLC's calculator rows (0.034 mm microstrip, 0.064 mm coplanar, the step 3 cross-check), JLC06161H-3313,
+   5.8 GHz. It reproduces JLC's 50 ohm rows to 0.5 ohm (test). At other impedances the offset is an extrapolation:
+   JLC has no 25 ohm row, so the legs of the balanced pairs (`z_jlc_ohm` 28.9 ohm at 0.40 mm) carry that
+   uncertainty, which the TDR coupon on the order resolves. `z_zcalc_ohm` is zcalc alone, `z_board_file_ohm` the
+   board file's KiCad-default stackup, `z_jlc_min_gap_ohm` reads the nearest ground instead of the median.
+3. Where the adjacent plane (In1 under F.Cu, In4 under B.Cu) is not ground copper under the strip the segment is
+   cut there. Void pieces are read over the first further plane that is ground there (`reference` says which, the
+   height to it is in `impedance_summary.json`), or are `via region` (within 0.9 mm of the LO layer-change via:
+   no plane around the barrel; not judged by a formula, the via simulation judges it), or `no plane`. A track drawn
+   over an SMA signal pad (U15, P1, P2) is cut at the pad's edge; the part on the pad is `pad (SMA launch)`, read
+   as a microstrip of the pad's width (1.52 mm) over L5, because L2, L3 and L4 are void under it (measured by
+   `sim_geometry.py`, `voids`).
+4. Loss and `lambda_fraction`: zcalc conductor plus dielectric loss at 5.8 GHz for the track as drawn on JLC's
+   stackup (loss tangent 0.02, assumed: JLC publishes none) and the segment length over the guided wavelength.
+   The loss on the board-file stackup is in `loss_board_file_db` (it comes out the same within a percent: the
+   thinner dielectric and higher Dk of KiCad's default cancel). `negligible` is a flagged piece shorter than
+   0.01 wavelength (a stub of hundredths of a millimetre at a pad end): listed, not hidden.
+5. Target 50 ohm, or 25 ohm per leg on the balanced nets (`Net-(U26-OUTP)` and the like, the mixer's LO and RF
+   pins): the baluns' balanced port is 50 ohm nominal (Johanson 5400BL15B0050001E, TDK HHM1907B1 p.3), 25 ohm per
+   leg. A flag is a reading outside the target plus or minus 10 percent, or a reference plane that is not the
+   adjacent one. Rows on nets that are not fitted (1-RX, receive chain 2) are computed and never flagged.
+6. `layout_label` marks the segments the pending layouts change, reported as they are today: the U12 MC1630 nets on
+   both boards, the 1-RX balun pairs at U26 and U27 (the output legs and the 50 ohm input track into pad 1). par-15's
+   A2 flexible placement moves C1004 and C225 only (par-15 log), neither on an RF net, so no row carries it. The
+   board files still have the old U12 footprint and the Johanson baluns on 1-RX.
+
+`data/pad_necks_<2rx|1rx>.csv`: for every pad a track meets, the pad's width across the track against the track,
+the impedance of the pad as a microstrip section of that width, the excess shunt capacitance over the line it
+replaces (`l (sqrt(eps_pad) / Z_pad - sqrt(eps_trk) / Z_trk) / c`) and the reflection that capacitance alone gives
+at 5.8 GHz (`|S11| = w C Z0 / 2`). An estimate of one pad, not a simulation of the part, and it does not include
+the component's own land capacitance.
+
+`data/impedance_summary.json`: per net the length, impedance range and length-weighted mean, loss, the flagged
+rows and why; per board the flagged list; the pad necks; `checks` for the LO layer change, the balun-to-mixer legs,
+the 50 ohm input track into pad 1, U12 (track, necks, stitching against lambda/20) and the SMA launch with the
+simulation summaries; `recommendation` with the widths and gaps the layouts should use and the Mini-Circuits test
+board's geometry read on the JLC stackup (0.28 mm track, 0.20 mm gap on RO4350B 0.1676 mm reads 35.8 ohm here, not
+50: do not copy it, use 0.142 mm at 0.20 mm gap or 0.15 mm with 0.25 mm gap or more).
+
+openEMS of the SMA launch and the LO via (step 4, `sim_launch.py`, `sim_via.py` in `fmcw3-sim`; the geometry is
+read from the board files by `sim_geometry.py` into `data/sim_geometry.json`). Both use JLC06161H-3313's
+dielectrics with zero-thickness PEC, lossless dielectric, no solder mask, microstrip ports (S-parameters against
+each port's own line impedance, S21 scaled by sqrt(Z1 / Z2)); `sim_common.py` holds the shared parts and repeats
+the stackup (the image's Python has no yaml; a test compares it with `stackups.yaml`).
+
+- Launch (`sim_launch.py`): the 0.17 mm track onto the 4.06 x 1.52 mm signal pad of `fmcw3:CONSMA003.062` over the
+  voids on L2, L3 and L4 (L5, 1.31 mm below, is the reference), with the two ground pads and their 12 vias. The
+  connector body and pin are not modelled: port 2 is a microstrip port on the pad treated as a line continued past
+  its end, so S11 is the board-side step only. Cases `as_built`, `no_void` (inner planes solid) and `as_built_coarse`
+  (0.18 mm mesh, the sensitivity check). Results at 5.8 GHz: the pad is a 56.5 ohm line (the 0.17 mm track
+  52.4 ohm in the same model), S11 = -25.9 dB, S21 = 0.0 dB (the missing power is under 0.5 percent, the
+  numerical error); without the void the pad would be a 10.5 ohm line and S11 -3.5 dB; the 0.18 mm mesh gives the
+  same to 0.02 dB. The formula reads the same pad as 65.5 ohm (microstrip of the pad width over L5, no ground pads
+  beside it), 9 ohm above the simulation, which is why the launch rows carry the simulated value in `z_sim_ohm`.
+  U15, P1 and P2 have the same footprint and voids (within 0.1 mm, `launches_equal`); the 1-RX board's are the
+  same as the 2-RX board's. The BAT Wireless BWSMA-KE-P001 that rx1-071/072 offer as a swap has a different pad
+  pattern that is not in the board file: rerun `sim_launch.py` with its land pattern (datasheet p.4 and p.6) if
+  that option is taken.
+- LO via (`sim_via.py`): F1 and F2 on `/LO`, each a drill 0.26 mm, pad 0.55 mm through-hole of the `Via` footprint
+  through the whole board, the measured antipads on L2 to L5, the footprint's two return pads 0.75 mm to each side
+  and the ground vias within 2.2 mm, with a microstrip port on each of the B.Cu and F.Cu tracks. Cases `F1`, `F2`,
+  `F1_no_return_pads` (the footprint's two return pads left out) and `F1_coarse` (0.18 mm mesh). `summary` also
+  holds `s11_step_only_db`, the reflection of the plain impedance step between the two tracks (F1 joins a 0.17 mm
+  B.Cu track to a 0.23 mm F.Cu one), so that what the via adds is the difference. Results at 5.8 GHz, 1 to 10 GHz
+  nearly flat: F1 S11 -20.9 dB against -20.3 dB for the step alone, S21 -0.05 dB; F2 (0.17 mm on both layers) S11
+  -46.5 dB, S21 -0.006 dB; F1 without the return pads S11 -18.5 dB (1.8 dB worse than the step alone), S21 -0.10 dB;
+  the 0.18 mm mesh gives the same via contribution to 0.1 dB (its 0.23 mm port impedance moves from 44.8 to 43.0 ohm,
+  which moves the absolute S11 by 2 dB, so judge the via by the difference to the step). Power left (leakage into the
+  plane cavities plus numerical error) is 0.2 percent (F1), 0.1 (F2), 0.9 (no return pads). At this idealisation the
+  through-hole via, 1.5 mm long with antipads of 0.45 to 0.55 mm radius, is a short low-impedance section that is
+  nearly transparent at 5.8 GHz; the footprint's return pads 0.75 mm to each side are what keeps it so. The
+  energy in these runs does not reach the -40 dB stopping criterion (the cause was not isolated; the launch runs do
+  reach it) and each ends at 80000 timesteps; the power balance above is the check that the S-parameters are complete.
+
+Open in a GUI. The image has no openEMS viewer, so no GUI mode of `./run` opens these runs. The geometry the
+runs use is written as CSXCAD XML to `sim/launch_as_built.xml`, `sim/launch_no_void.xml` and
+`sim/via_<case>.xml`; AppCSXCAD (part of openEMS, install on the host) opens them: `AppCSXCAD
+analysis/18_impedance/sim/launch_as_built.xml`; probe the metal sheets at L1 and L5, the void in L2 to L4, and the
+two ports. The S-parameter curves are in the JSON files (`curves`: frequency, S11, S21, power left, per case).
+The same structures for CST's Learning Edition, with a checklist and the openEMS values to compare against, are in
+`cst_checklist.md` (optional; nothing waits for it).
+
+Nothing else to open in a GUI. To follow a net on the board: `./run --native tools/kicad_ipc.py show` selects it when
 the project is open in KiCad (see `docs/kicad-ipc.md`). Probe, to check a row: the width and layer against the
 track in the KiCad properties panel; the gap against the zone clearance (0.26 mm on the 2-RX board's `/RF1`).
 
@@ -117,13 +220,28 @@ track in the KiCad properties panel; the gap against the zone clearance (0.26 mm
   `stackups.yaml` copies them. Re-capture if JLC changes its stackups before the order.
 - `tools/project.py`: the project directory to its files.
 - `sexpr.py` (here): a dependency-free reader of the KiCad file format.
+- `datasheets/files/tdk/hhm1907b1.pdf` p.2 (land pattern: pads 0.30 x 0.35 mm, pitch 0.80 x 0.55 mm) and p.3
+  (balanced and unbalanced port 50 ohm nominal); `datasheets/files/johanson/5400bl15b0050001e.pdf` (50 ohm
+  balanced, 25 ohm per leg); `datasheets/files/minicircuits/yat-3a.pdf` p.2 (VSWR typ 1.11 to 5 GHz, 1.20 to
+  15 GHz, max 1.25 and 1.7) and p.3 (the PL-586 layout: RO4350B 0.0066 in, CPW 0.011 in track, 0.008 in gap, 1/2 oz).
+  The RO4350B Dk of 3.66 used to read that board is an assumption (not in the datasheet).
+- `parts/rx1_changes.csv` (rx1-067/068 the TDK baluns, rx1-071/072 the SMA option, rx1-077 U12, rx1-022 and
+  rx1-037 receive chain 2 not fitted) and `docs/directives/par-15.md` (A2 flexible placement moves C1004 and C225).
 
 ## Outputs
 
 - `data/extract_2rx.json`, `data/extract_1rx.json`: per net its board net, status, paths, per-layer length,
   segments (with gap, reference, on-pad share), runs (stitching vias), vias and pads.
 - `data/segments_2rx.csv`, `data/segments_1rx.csv`: one row per segment, the headline columns.
-- Later steps add the formulas, the stackups, the report and deck sources and the built report.
+- `data/jlc_crosscheck.csv`, `data/jlc_crosscheck.json`: step 3, zcalc against JLC's calculator rows.
+- `data/sim_geometry.json`: the SMA launch (U15, P1, P2) and LO via (F1, F2) geometry both boards, for the sims and
+  the CST checklist, with the checks that 1-RX equals 2-RX and P1, P2 equal U15.
+- `data/sim_launch.json`, `data/sim_via.json`: per openEMS case the setup, a summary (S11, S21 and power left at
+  5.8 GHz and worst over 5.5 to 6.1 GHz, the two line impedances) and the curves; `sim/*.xml`: the CSXCAD geometry.
+- `data/impedance_2rx.csv`, `data/impedance_1rx.csv`, `data/pad_necks_2rx.csv`, `data/pad_necks_1rx.csv`,
+  `data/impedance_summary.json`: step 4, described above.
+- `cst_checklist.md`: geometry, set-up and acceptance for a CST Learning Edition cross-check (optional).
+- The report and deck sources and the built report come with step 5.
 
 ## Tests
 
@@ -139,13 +257,40 @@ track in the KiCad properties panel; the gap against the zone clearance (0.26 mm
   real boards: every RF net of the chain is listed, the segments of seven nets against an independent regex
   read of the file, the LO layer change over In4.Cu with F1 and F2, the SMA launch track on its pad over a void
   in In1.Cu, the U12 nets found under their board names, receive chain 2 not fitted on the 1-RX board, and
-  deterministic output.
+  deterministic output. Step 4 adds: the JLC reading reproduces JLC's own 50 ohm rows, today's 0.17, 0.15 and
+  0.40 mm readings, the height to each plane, the two-sided mean and model choice, the balanced-net targets, pad
+  extents on rotated pads, the stitching test against lambda/20, the cut at an SMA pad, and on both real boards:
+  every segment covered by its pieces, the plain 0.17 mm tracks at 47 ohm and in tolerance, the 0.40 mm legs at
+  29 ohm flagged against 25, the three SMA launch pads read as pads over L5 and flagged, the via regions
+  not judged by formula, the 0.23 mm neck into U26, loss and wavelength against zcalc, the layout labels per board
+  (and no A2 label), the not-fitted rows never flagged, the U12 pad necks, the committed tables equal to a fresh
+  run, the summary's recommendation and checks, the stackup in `sim_common.py` equal to `stackups.yaml`, the
+  openEMS results (S11, impedances, mesh sensitivity, energy balance, the void's effect) and, when the `fmcw3-sim`
+  image is present, the `as_built` launch run reproduced.
 
 ## Known gaps
 
-- Steps 1 to 3 measure, provide formulas and stackups; nothing is judged yet. No per-segment impedance, loss or
-  tolerance flag (step 4). The JLC calculator's own model is unpublished; the cross-check compares, it does not
-  prove either side, and JLC's TDR coupon on the order is the final check. The calculator GUI was not re-run.
+- The JLC calculator's own model is unpublished; the cross-check compares, it does not prove either side, and
+  JLC's TDR coupon on the order is the final check. The calculator GUI was not re-run. The JLC reading is
+  calibrated at 50 ohm; below 45 ohm (the 25 ohm legs, the 0.23 mm necks) it extrapolates the same width offset.
+- Coplanar impedances carry the model's own error: zcalc reads Mini-Circuits' 50 ohm test board geometry (0.28 / 0.20
+  mm on RO4350B 0.1676 mm, Dk 3.66 assumed) as 57 ohm, about 15 percent high, as the magnetic-wall model does for
+  gaps near the dielectric height. The JLC offset removes this at the calibrated 50 ohm rows only.
+- Each leg of a balanced pair is read alone; the coupling between the two legs (odd-mode impedance) is not computed,
+  zcalc has no coupled-line model. The legs at 0.4 mm read 28.9 ohm single; the pair's odd-mode value is lower and
+  has not been shown to be 25 ohm.
+- The openEMS runs model the board side only: zero-thickness metal, no solder mask, lossless dielectric, no connector
+  body or pin, straight continuations of the tracks (the board's turn away), square antipads. Port 2 of the launch
+  is a microstrip port on a pad line that is continued past the real pad end. They bound the board-side mismatch,
+  they do not predict the connector. The via runs treat L3 and L4 as solid ground planes outside the antipads; the
+  board's In2 carries power islands. The sims were run once with one mesh each (launch: two meshes, same to 0.02 dB).
+  CST was not run (optional, the checklist is ready).
+- The via ports are 3.9 mm from the via on straight lines; the board's B.Cu track bends after 0.375 mm. Energy in the
+  via runs does not decay to the -40 dB stopping criterion (cause not isolated); S-parameters come from the 80000
+  steps run and the power-balance column (under 1 percent) shows how complete that is. A track that stops short of
+  the PML in these runs reflects and spoils S11 (the first trials did); the scripts run the tracks through it.
+- The via result is the board-side structure at one mesh pair; the F1 absolute S11 moves by 2 dB between the 0.12 mm
+  and 0.18 mm meshes because the 0.23 mm port line is two cells wide, the via's contribution does not.
 - The grounded-CPW model assumes magnetic walls at the gap edges: for gaps well above the dielectric height it
   gives about 20 percent more than microstrip would (87 against 73 ohm at w/h = 1). Use it for gaps of the order
   of h; wider than that the microstrip formula applies. KiCad's calculator behaves the same.
