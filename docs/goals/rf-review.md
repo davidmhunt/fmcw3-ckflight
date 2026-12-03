@@ -1,5 +1,5 @@
 # rf-review: RF level plan and 50 ohm impedance review
-Status: blocked: rf-02
+Status: running
 Base: friday/parts
 Land: pr
 
