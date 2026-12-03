@@ -368,3 +368,314 @@ def test_sparameter_values_against_the_vendor_files():
     f, d = sp["trf"]
     assert 10.3 <= mod.at(f, d[(1, 0)]) <= 11.2
     assert mod.at(f, d[(1, 0)]) == pytest.approx(float(next(r for r in csv.DictReader(STAGES.open()) if r["stage_id"] == "p1_gain")["gain_db"]), abs=0.05)
+
+
+# ---- step 3: level_plan.py ------------------------------------------------------------------------------------
+import copy  # noqa: E402
+import json  # noqa: E402
+import sys  # noqa: E402
+
+sys.path.insert(0, str(ROOT / "tools"))
+
+
+def _lp():
+    spec = importlib.util.spec_from_file_location("level_plan", DIR / "level_plan.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.fixture(scope="module")
+def lp():
+    return _lp()
+
+
+@pytest.fixture(scope="module")
+def plan(lp):
+    import targets
+    ts = targets.load("default")
+    return {b: lp.analyse_board(b, ts) for b in ("2rx", "1rx")}
+
+
+def test_friis_cascade_hand_worked(lp):
+    # LNA 13 dB / 1.0 dB, 0.1 dB DC block, TRF37A73 10.84 dB / 5.7 dB:
+    # F = 1.2589 + (1.0233 - 1) / 19.953 + (3.7154 - 1) / (19.953 * 0.97724) = 1.2589 + 0.00117 + 0.13926 = 1.39935 -> 1.4595 dB
+    assert lp.friis_nf_db([(13, 1.0), (-0.1, 0.1), (10.84, 5.7)]) == pytest.approx(1.4595, abs=0.002)
+    # a matched 3 dB pad ahead of a 3 dB NF stage: F = 2 + (2 - 1) / 0.5 = 4 -> 6.02 dB
+    assert lp.friis_nf_db([(-3.0103, 3.0103), (10, 3.0103)]) == pytest.approx(6.0206, abs=0.001)
+
+
+def test_status_thresholds(lp):
+    assert lp.status(-0.01) == "fail" and lp.status(0.0) == "marginal" and lp.status(2.99) == "marginal"
+    assert lp.status(3.0) == "pass" and lp.status(None) == "n/a"
+
+
+def test_tx_levels_hand_worked(plan):
+    for board in ("2rx", "1rx"):
+        tx = plan[board]["tx"]
+        # VCO +2 dBm - 6.051 (splitter) - 2.92 (YAT-3A+) - 0.1 (C300) = -7.071 dBm at the PA input
+        assert tx["pa_in_dbm"] == pytest.approx(2 - 6.051 - 2.92 - 0.1, abs=0.01)
+        assert tx["pa_in_dbm"] == pytest.approx(-7.2, abs=0.2)           # analysis/02_pa 'Drive at RFIN', par-07
+        # + 32 dB PA = 24.93 dBm; - 0.5 dB to the SMA = 24.43 dBm
+        assert tx["pa_out_dbm"] == pytest.approx(24.93, abs=0.01)
+        assert tx["typ_sma_dbm"] == pytest.approx(24.43, abs=0.01)
+        assert tx["shortfall_db"] == pytest.approx(0.57, abs=0.01) and not tx["reaches_target"]
+        assert tx["used_dbm"] == tx["typ_sma_dbm"]                        # not the 25 dBm target
+        # PA input 1 dB point = 33 - 32 + 1 = +2 dBm: margin 9.07 dB typ
+        assert tx["pa_margin_p1db_db"]["typ"] == pytest.approx(2 + 7.071, abs=0.01)
+        # corners: low = -1 dBm VCO, 29.5 dB gain: 18.93 dBm; high = 36 dB gain, P1dB 29.5: input P1dB -5.5 dBm
+        assert tx["low_sma_dbm"] == pytest.approx(-1 - 6.051 - 2.92 - 0.1 + 29.5 - 0.5, abs=0.01)
+        assert tx["pa_margin_p1db_db"]["high"] == pytest.approx(29.5 - 36 + 1 + 7.071, abs=0.01)
+
+
+def test_lo_drive_hand_worked(plan):
+    for board, bal in (("2rx", 0.73), ("1rx", 0.8)):
+        lo = plan[board]["lo"]
+        # PA out 24.93 - 15 (coupler) - 6 (PAT1220) - balun - 0.1 (DC block) at the ADL5802 pins
+        assert lo["on"]["typ"]["p_mixer_pins_dbm"] == pytest.approx(24.929 - 15 - 6 - bal - 0.1, abs=0.01)
+        assert lo["on"]["typ"]["p_balun_in_dbm"] == pytest.approx(24.929 - 21, abs=0.01)
+        assert lo["limits"] == dict(min_dbm=-10, max_dbm=10, typ_dbm=0.0)
+        assert lo["on"]["typ"]["status"] == "pass"
+        assert lo["on"]["low"]["status"] == "pass"
+        assert lo["on"]["high"]["p_mixer_pins_dbm"] == pytest.approx(28.929 - 21 - bal - 0.1, abs=0.01)
+        assert lo["on"]["high"]["margin_db"] == pytest.approx(10 - (28.929 - 21 - bal - 0.1), abs=0.01)
+        assert lo["status"] == "marginal"            # the high corner is under 3 dB from +10 dBm
+        # PA off: even a lossless PA gives -7.071 - 15 - 6 - balun - 0.1, at least 18 dB under the -10 dBm minimum
+        off = lo["off"]
+        assert off["p_mixer_pins_dbm"] == pytest.approx(-7.071 - 21 - bal - 0.1, abs=0.01)
+        assert off["status"] == "fail" and off["margin_low_db"] < -18
+
+
+def test_pll_rfin_hand_worked(plan):
+    for board in ("2rx", "1rx"):
+        p = plan[board]["pll"]
+        assert p["corners"]["typ"]["rfin_dbm"] == pytest.approx(2 - 6.051 - 0.1, abs=0.01)
+        assert p["corners"]["typ"]["status"] == "pass"
+        assert p["corners"]["low"]["rfin_dbm"] == pytest.approx(-1 - 6.051 - 0.1, abs=0.01)
+        assert p["corners"]["low"]["margin_db"] == pytest.approx(-7.151 + 10, abs=0.01) and p["status"] == "marginal"
+
+
+def test_pfd_against_the_datasheet_limit(lp):
+    r = lp.pfd_check()
+    assert r["pfd_hz"] == 40e6 and r["limit_hz"] == 32e6 and r["exceeds"] and r["status"] == "fail"
+    assert r["n_now"] == pytest.approx(145.0)                       # 5800 / 40
+    o = r["option_r_counter"]
+    assert o["r_counter"] == 2 and o["pfd_hz"] == 20e6 and o["n"] == pytest.approx(290.0)
+    # PN_TOT = PN_synth + 10 log fPFD + 20 log N: -3.01 dB + 6.02 dB = +3.01 dB in-band
+    assert o["inband_phase_noise_delta_db"] == pytest.approx(3.0103, abs=1e-3)
+    assert o["loop_gain_ratio"] == 0.5
+    assert o["icp_now_ma"] == pytest.approx(4.6875) and o["icp_max_ma"] == pytest.approx(5.0)   # datasheet p17 table: 4.69 and 5 mA
+    assert o["icp_needed_for_same_loop_gain_ma"] > o["icp_max_ma"]
+    ok = lp.pfd_check(r_counter=2)
+    assert ok["status"] == "pass" and "option_r_counter" not in ok
+    assert lp.pfd_check(ref_hz=32e6)["status"] == "pass"            # exactly at the limit is within it
+
+
+def test_pfd_numbers_match_the_firmware_and_datasheet_sources(lp, rows):
+    pll = next(r for r in rows if r["stage_id"] == "pll")
+    assert "32 MHz" in pll["note"] and "adf4158-datasheet p4" in pll["note"]
+    assert lp.FW_PLL == dict(ref_hz=40e6, r_counter=1, comment_limit_hz=32e6)
+    fw = ROOT / "runs" / "fnd-01" / "fw" / "FMCW3_Microblaze" / "FMCW3_App" / "src" / "helloworld.c"
+    if fw.exists():                                                  # runs/ is untracked: only where the survey checkout exists
+        src = fw.read_text()
+        assert "#define FREQ_REF       40000000U" in src and "FREQ_REF / 1" in src and "max pfd is 32mhz" in src
+
+
+def test_radar_equation_hand_worked(lp):
+    # 24.43 dBm + 18 + 18 dBi, lambda = 0.051688 m (-25.730 dB), sigma 1 m2, (4 pi)^3 = 32.976 dB, R = 100 m (80 dB)
+    pr = lp.radar_pr_dbm(24.43, 18, 18, 1.0, 100.0)
+    assert pr == pytest.approx(24.43 + 36 - 25.730 - 32.976 - 80, abs=0.01) and pr == pytest.approx(-78.28, abs=0.02)
+    # R^4: doubling the range costs 12.04 dB; 10 dB more RCS gains 10 dB
+    assert lp.radar_pr_dbm(24.43, 18, 18, 1.0, 200.0) - pr == pytest.approx(-12.041, abs=1e-3)
+    assert lp.radar_pr_dbm(24.43, 18, 18, 10.0, 100.0) - pr == pytest.approx(10.0, abs=1e-9)
+    assert lp.radar_range_m(24.43, 18, 18, 1.0, pr) == pytest.approx(100.0, rel=1e-9)
+
+
+def test_noise_floor_and_beat_frequency_hand_worked(lp):
+    assert lp.noise_floor_dbm(1000.0, 0.0) == pytest.approx(-173.98 + 30, abs=0.01)
+    assert lp.noise_floor_dbm(1000.0, 5.0) == pytest.approx(-138.98, abs=0.01)
+    # 2 R B / (c T) = 2 * 1500 * 300e6 / (299792458 * 1e-3) = 3.0021 MHz
+    assert lp.beat_hz(1500, 300e6, 1e-3) == pytest.approx(3.00208e6, rel=1e-5)
+    assert lp.range_for_beat_m(1e6, 300e6, 1e-3) == pytest.approx(499.65, abs=0.01)     # output Nyquist 1 MHz
+    assert lp.range_for_beat_m(lp.beat_hz(321.0, 300e6, 1e-3), 300e6, 1e-3) == pytest.approx(321.0)
+
+
+def test_mixer_core_does_not_count_the_balun_twice(lp):
+    assert lp.mixer_addback_db() == pytest.approx(0.73, abs=0.01)
+    rows2 = lp.load_rows("2rx")
+    chain = yaml.safe_load(BOARDS["2rx"][0].read_text())
+    st = lp.build_stages("2rx", chain, rows2, "rx_p1")
+    mix = next(s for s in st if s.sid == "mixer")
+    assert mix.gain_db == pytest.approx(-3.0 + 0.73, abs=0.01) and mix.nf_db == pytest.approx(14 - 0.73, abs=0.01)
+    assert mix.ip1db == pytest.approx(13.0)                           # datasheet input P1dB +13 dBm, unchanged by the add-back
+    # balun + core give the datasheet's -3 dB and 14 dB again
+    bal = next(s for s in st if s.sid == "p1_balun")
+    assert bal.gain_db + mix.gain_db == pytest.approx(-3.0, abs=0.01)
+    assert lp.friis_nf_db([(bal.gain_db, bal.nf_db), (mix.gain_db, mix.nf_db)]) == pytest.approx(14.0, abs=0.01)
+
+
+def test_rx_compression_at_the_isolation_limit_hand_worked(plan):
+    for board, path in (("2rx", "rx_p1"), ("2rx", "rx_p2"), ("1rx", "rx")):
+        rx = plan[board]["rx"][path]
+        # 24.43 dBm - 40 dB isolation = -15.57 dBm at the LNA; LNA +13, DC block -0.1: -2.67 dBm at the TRF37A73
+        # input, whose input P1dB is 9.3 - 10.8 + 1 = -0.5 dBm (stages.csv gain 10.8 dB): margin 2.17 dB
+        assert rx["leakage"]["p_antenna_dbm"] == pytest.approx(24.43 - 40, abs=0.01)
+        w = rx["leakage"]["worst"]
+        assert w["refdes"] in ("U9", "U13") and w["kind"] == "compression"
+        assert w["margin_db"] == pytest.approx((9.3 - 10.8 + 1) - (-15.57 + 13 - 0.1), abs=0.01)
+        assert rx["compression"]["status"] == "marginal"
+        # isolation that restores 3 dB at that stage
+        assert rx["compression"]["isolation_for_3db_margin_db"] == pytest.approx(40 + 3 - w["margin_db"], abs=0.01)
+        # mixer input level: -2.67 + 10.8 - 0.1 - balun - 0.1, below the +13 dBm input P1dB
+        bal = 0.73 if board == "2rx" else 0.8
+        assert rx["leakage"]["p_mixer_in_dbm"] == pytest.approx(-15.57 + 13 - 0.1 + 10.8 - 0.1 - bal - 0.1, abs=0.01)
+
+
+def test_rx_sensitivity_and_range_hand_worked(lp, plan):
+    rx = plan["2rx"]["rx"]["rx_p1"]
+    s = rx["sensitivity"]
+    assert s["tx_dbm"] == pytest.approx(24.43, abs=0.01) and s["bin_hz"] == pytest.approx(1000.0)
+    for k in ("rf_only", "ideal_filter", "as_built"):
+        d = s[k]
+        assert d["noise_floor_dbm"] == pytest.approx(-173.98 + 30 + d["nf_db"], abs=0.01)
+        assert d["min_signal_dbm"] == pytest.approx(d["noise_floor_dbm"] + 13, abs=1e-9)
+        assert lp.radar_pr_dbm(24.43, 18, 18, 1.0, d["max_range_m"]) == pytest.approx(d["min_signal_dbm"], abs=0.02)
+    assert s["rf_only"]["nf_db"] < s["ideal_filter"]["nf_db"] < s["as_built"]["nf_db"]
+    assert s["rf_only"]["max_range_m"] > s["ideal_filter"]["max_range_m"] > s["as_built"]["max_range_m"]
+    # RF-only NF: the cascade of the chain file, at the mixer output (stages.csv gain, NF)
+    assert rx["nf"]["to_mixer_input_db"] == pytest.approx(1.46, abs=0.02)
+
+
+def test_the_two_receive_paths_of_the_2rx_board_are_the_same(plan):
+    a, b = plan["2rx"]["rx"]["rx_p1"], plan["2rx"]["rx"]["rx_p2"]
+    assert a["nf"] == b["nf"] and a["leakage"]["worst"]["margin_db"] == b["leakage"]["worst"]["margin_db"]
+
+
+def test_if_circuit_values_are_the_schematic_values(lp, board):
+    name, _, comps, _ = board
+    def num_(t):
+        m = re.fullmatch(r"([\d.]+)([pnuk]?)", t)
+        return float(m.group(1)) * {"": 1.0, "p": 1e-12, "n": 1e-9, "u": 1e-6, "k": 1e3}[m.group(2)]
+    v = lp.IF_VALUES
+    for ref, key in (("R53", "r_pull"), ("R54", "r_pull"), ("R51", "r_pull"), ("R52", "r_pull"), ("L12", "l_leg"), ("L13", "l_leg"),
+                     ("L14", "l_leg"), ("L15", "l_leg"), ("C13", "c_diff"), ("C36", "c_diff"), ("C9", "c_dc"), ("C16", "c_dc"),
+                     ("C37", "c_dc"), ("C38", "c_dc"), ("R26", "r_in"), ("R28", "r_in"), ("R31", "r_in"), ("R38", "r_in"),
+                     ("R29", "r_f"), ("R30", "r_f"), ("R39", "r_f"), ("R40", "r_f"), ("C33", "c_f"), ("C34", "c_f"),
+                     ("C39", "c_f"), ("C40", "c_f")):
+        if ref in comps:
+            assert num_(comps[ref]["value"]) == pytest.approx(v[key]), f"{name} {ref}"
+    assert {"R53", "L12", "C13", "C9", "R26", "R29", "C33"} <= set(comps)
+
+
+def test_if_response_hand_worked(lp):
+    v = lp.IF_VALUES
+    g_t = v["r_f"] / (v["r_in"] + v["r_pull"])                          # 10 k / 1049.9 = 9.525
+    assert g_t == pytest.approx(9.5247, abs=1e-3)
+    f_hp = 1 / (2 * math.pi * (v["r_in"] + v["r_pull"]) * v["c_dc"])      # DC block corner 15.16 kHz
+    assert f_hp == pytest.approx(15.16e3, rel=1e-3)
+    hand_100k = g_t / math.sqrt(1 + (f_hp / 100e3) ** 2)                 # LC and GBW droop at 100 kHz are under 0.1 dB
+    assert abs(lp.if_response(100e3)) == pytest.approx(hand_100k, rel=0.015)
+    cor = lp.if_corners()
+    assert cor["low_3db_hz"] == pytest.approx(f_hp, rel=0.05)
+    assert 0.7e6 < cor["high_3db_hz"] < 1.1e6                            # LC (L 2.2 uH, C 4.4 nF per leg, 49.9 ohm source) and the 3.2 MHz feedback pole
+    assert lp.if_gain_db(100e3) == pytest.approx(19.43, abs=0.1)
+    # far above the passband the response falls: 3 MHz is already more than 15 dB below the passband (about 17 dB)
+    assert lp.if_gain_db(3e6) < lp.if_gain_db(100e3) - 15
+    assert lp.if_gain_db(10e6) < -20
+
+
+def test_fir_is_a_high_pass_without_an_antialias_response(lp):
+    taps = lp.read_coe()
+    assert len(taps) == 121 and sum(taps) == pytest.approx(1.28382, abs=1e-4)    # DC gain: sum of the coefficients
+    assert lp.fir_gain(0.0, taps) == pytest.approx(sum(taps), abs=1e-9)
+    g_hi = lp.fir_gain(10e6, taps)
+    assert g_hi == pytest.approx(16.0, abs=0.05)                                 # 'gain16'
+    assert lp.fir_gain(1e6, taps) == pytest.approx(16.0, rel=0.01) and lp.fir_gain(20e6, taps) == pytest.approx(16.0, abs=0.05)
+    assert lp.fir_corner_hz(taps) == pytest.approx(534e3, rel=0.03)              # -3 dB point of the '400 kHz' high-pass
+    f = lp.fold_factors(7e5, taps)
+    assert f["adc"] > 15 and 1.0 < f["analog"] < 2.0 and f["output_nyquist_hz"] == 1e6
+
+
+def test_if_noise_hand_worked(lp):
+    n = lp.if_amp_noise_v()
+    leg = n["per_leg"]
+    assert leg["pull_up"] == pytest.approx(0.894e-9, rel=2e-3)      # sqrt(4 k T 49.9)
+    assert leg["r_in"] == pytest.approx(4.002e-9, rel=2e-3)         # sqrt(4 k T 1k)
+    assert leg["r_f"] == pytest.approx(12.655e-9 / 9.5247, rel=2e-3)
+    assert leg["amp_en"] == pytest.approx(1.1e-9 * 10.5247 / 9.5247, rel=1e-3)
+    assert leg["amp_in"] == pytest.approx(1e-12 * 1e4 / 9.5247, rel=1e-3)
+    assert n["total_diff"] == pytest.approx(6.505e-9, rel=3e-3)     # sqrt(21.16 nV^2 per leg) * sqrt 2
+    assert lp.adc_noise_density(2.0, 70.3) == pytest.approx(45.6e-9, rel=3e-3)   # 0.6676 V rms / 3273 / sqrt 20 MHz
+    assert lp.emf_diff_rms(0.0) == pytest.approx(math.sqrt(1e-3 * 200) * 99.8 / 200, rel=1e-9)
+
+
+def test_adc_full_scale_check(plan):
+    for board, path in (("2rx", "rx_p1"), ("1rx", "rx")):
+        rx = plan[board]["rx"][path]
+        for k in ("leakage", "strong"):
+            assert rx[k]["adc_fs_peak_v"] == 1.0
+            assert rx[k]["adc_margin_db"] == pytest.approx(20 * math.log10(1.0 / rx[k]["adc_peak_v"]), abs=1e-9)
+        assert rx["leakage"]["beat_hz"] == pytest.approx(300.0, rel=1e-3)        # S * tau = 3e11 Hz/s * 1 ns
+
+
+def test_beat_frequency_against_the_if_band(plan):
+    for board in ("2rx", "1rx"):
+        b = plan[board]["beat"]
+        assert b["target_max_range"]["beat_hz"] == pytest.approx(3.002e6, rel=1e-3)
+        assert b["status"] == "fail"                                   # 3 MHz is over the 1 MHz output Nyquist
+        assert b["range_at_output_nyquist_m"] == pytest.approx(499.65, abs=0.01)
+        assert b["range_at_if_max_m"] == pytest.approx(999.3, abs=0.1)
+        assert b["range_at_fw_hpf_m"] == pytest.approx(199.86, abs=0.01)
+        ib = plan[board]["if_band"]
+        assert (ib["adc_clock_hz"], ib["decimation"], ib["output_rate_hz"]) == (40e6, 20, 2e6)
+        assert ib["output_nyquist_hz"] == 1e6 and ib["adc_nyquist_hz"] == 20e6
+
+
+def test_every_check_has_an_explicit_status(plan):
+    allowed = {"pass", "marginal", "fail"}
+    for board in ("2rx", "1rx"):
+        p = plan[board]
+        assert p["lo"]["status"] in allowed and p["lo"]["off"]["status"] in allowed
+        assert p["pll"]["status"] in allowed and p["pll_pfd"]["status"] in allowed
+        for rx in p["rx"].values():
+            assert rx["compression"]["status"] in allowed and rx["strong"]["status"] in allowed
+        assert p["beat"]["status"] in allowed
+
+
+def test_a_different_target_set_changes_the_plan(lp):
+    import targets
+    ts = targets.load("default")
+    low = copy.deepcopy(ts)
+    low["design"]["tx_power_dbm"]["value"] = 20
+    low["design"]["tx_rx_isolation_db"]["value"] = 50
+    low["performance"]["antenna_gain_dbi"]["value"] = 10
+    a, b = lp.analyse_board("2rx", ts), lp.analyse_board("2rx", low)
+    assert b["tx"]["used_dbm"] == 20 and b["tx"]["reaches_target"]            # the chain exceeds 20 dBm: back off to the target
+    assert a["tx"]["used_dbm"] == pytest.approx(24.43, abs=0.01)
+    pa, pb = a["rx"]["rx_p1"], b["rx"]["rx_p1"]
+    assert pb["leakage"]["p_antenna_dbm"] == pytest.approx(20 - 50, abs=1e-9)
+    assert pb["compression"]["status"] == "pass"                               # 50 dB isolation clears it
+    # range scales with (Pt Gt Gr)^(1/4): -4.43 dB power and -16 dB of antenna gain = -20.43 dB -> x 0.3077
+    ratio = pb["sensitivity"]["ideal_filter"]["max_range_m"] / pa["sensitivity"]["ideal_filter"]["max_range_m"]
+    assert ratio == pytest.approx(10 ** (-(4.43 + 16) / 40), rel=2e-3)
+
+
+def test_corner_numbers_are_in_the_stage_sources(lp, rows):
+    by = {r["stage_id"]: r for r in rows if "2rx" in r["boards"]}
+    assert "min 29.5, max 36" in by["pa"]["gain_src"] and "min +29.5 dBm" in by["pa"]["op1db_src"]
+    assert "min -1 dBm" in by["vco"]["out_level_src"]
+    assert "typ 0 dBm" in by["mixer_lo"]["min_in_src"]
+    c = lp.CORNERS
+    assert (c["low"]["vco"], c["low"]["pa_gain"], c["low"]["pa_p1db"], c["high"]["pa_gain"], c["high"]["pa_p1db"]) == (-1.0, 29.5, 29.5, 36.0, 29.5)
+
+
+def test_level_outputs_are_current(lp, tmp_path):
+    lp.run("default", tmp_path)
+    for name in ("levels.csv", "level_plan.json"):
+        assert (tmp_path / name).read_text() == (DIR / name).read_text(), f"{name} is stale: rerun level_plan.py"
+    levels = list(csv.DictReader((DIR / "levels.csv").open()))
+    assert {r["board"] for r in levels} == {"2rx", "1rx"}
+    assert {"tx_typ", "lo_pa_on_typ", "lo_pa_off_bound", "pll_typ", "rx_p1_leakage", "rx_p1_strong_target", "rx_leakage"} <= {
+        r["scenario"] for r in levels}
+    summary = json.loads((DIR / "level_plan.json").read_text())
+    assert summary["target_set"] == "default" and summary["margin_ok_db"] == 3.0

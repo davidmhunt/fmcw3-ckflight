@@ -1,0 +1,686 @@
+{
+ "assumed": {
+  "f_ref_hz": {
+   "value": 700000.0,
+   "why": "beat frequency at which sensitivity is referred (middle of the 0.4 to 1 MHz band between the firmware high-pass and the output Nyquist)"
+  },
+  "leak_delay_s": {
+   "value": 1e-09,
+   "why": "delay of the TX-to-RX leakage path (0.3 m); sets the leakage beat frequency"
+  },
+  "range_strong_m": {
+   "value": 20.0,
+   "why": "range of the nearest strong target; not in the target set"
+  },
+  "rcs_m2": {
+   "value": 1.0,
+   "why": "radar cross section of the target the range is quoted for (a person-sized target); not in the target set"
+  },
+  "rcs_strong_m2": {
+   "value": 100.0,
+   "why": "a large reflector (20 dBsm, a building face or a vehicle broadside); not in the target set"
+  },
+  "snr_detect_db": {
+   "value": 13.0,
+   "why": "SNR needed per range bin for detection; not in the target set"
+  }
+ },
+ "boards": {
+  "1rx": {
+   "beat": {
+    "range_at_adc_nyquist_m": 9993.0819,
+    "range_at_analog_3db_m": 439.1528,
+    "range_at_fir_3db_m": 266.7962,
+    "range_at_fw_hpf_m": 199.8616,
+    "range_at_if_max_m": 999.3082,
+    "range_at_output_nyquist_m": 499.6541,
+    "slope_hz_per_s": 300000000000.0,
+    "status": "fail",
+    "target_max_range": {
+     "beat_hz": 3002076.8568,
+     "range_m": 1500
+    }
+   },
+   "board": "1rx",
+   "if_band": {
+    "adc_clock_hz": 40000000.0,
+    "adc_nyquist_hz": 20000000.0,
+    "analog": {
+     "high_3db_hz": 878913.6294,
+     "low_3db_hz": 14659.805,
+     "passband_gain_db": 19.4279
+    },
+    "analog_gain_at_hz": {
+     "100000.0": 19.4279,
+     "1000000.0": 15.6796,
+     "10000000.0": -23.5386,
+     "15000.0": 16.5194,
+     "2000000.0": 9.1205,
+     "3000000.0": 2.9296,
+     "400000.0": 18.8029
+    },
+    "decimation": 20,
+    "fir_corner_3db_hz": 533961.8462,
+    "fir_gain_db": {
+     "0.0": 2.1701,
+     "100000.0": 5.0982,
+     "1000000.0": 24.0944,
+     "10000000.0": 24.0825,
+     "2000000.0": 24.0839,
+     "500000.0": 20.4376
+    },
+    "folds": {
+     "adc": 24.2155,
+     "analog": 1.1331,
+     "output_nyquist_hz": 1000000.0
+    },
+    "fw_hpf_hz": 400000.0,
+    "output_nyquist_hz": 1000000.0,
+    "output_rate_hz": 2000000.0,
+    "target_if_max_hz": 2000000,
+    "target_sample_rate_hz": 2000000
+   },
+   "lo": {
+    "limits": {
+     "max_dbm": 10.0,
+     "min_dbm": -10.0,
+     "typ_dbm": 0.0
+    },
+    "off": {
+     "drive_at_pa_dbm": -7.07,
+     "margin_low_db": -18.97,
+     "note": "upper bound: PA through gain taken as 0 dB; any real off-state isolation lowers the level further, so the mixer has no usable LO without the PA enabled",
+     "p_mixer_pins_dbm": -28.97,
+     "status": "fail"
+    },
+    "on": {
+     "high": {
+      "margin_db": 2.97,
+      "margin_high_db": 2.97,
+      "margin_low_db": 17.03,
+      "p_balun_in_dbm": 7.93,
+      "p_mixer_pins_dbm": 7.03,
+      "status": "marginal",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 1.57,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "low": {
+      "margin_db": 7.53,
+      "margin_high_db": 12.47,
+      "margin_low_db": 7.53,
+      "p_balun_in_dbm": -1.57,
+      "p_mixer_pins_dbm": -2.47,
+      "status": "pass",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 11.07,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "typ": {
+      "margin_db": 6.97,
+      "margin_high_db": 6.97,
+      "margin_low_db": 13.03,
+      "p_balun_in_dbm": 3.93,
+      "p_mixer_pins_dbm": 3.03,
+      "status": "pass",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 9.07,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     }
+    },
+    "status": "marginal",
+    "status_typ": "pass"
+   },
+   "pll": {
+    "corners": {
+     "low": {
+      "margin_db": 2.85,
+      "margin_high_db": 7.15,
+      "margin_low_db": 2.85,
+      "rfin_dbm": -7.15,
+      "status": "marginal"
+     },
+     "typ": {
+      "margin_db": 4.15,
+      "margin_high_db": 4.15,
+      "margin_low_db": 5.85,
+      "rfin_dbm": -4.15,
+      "status": "pass"
+     }
+    },
+    "limits": {
+     "max_dbm": 0.0,
+     "min_dbm": -10.0
+    },
+    "status": "marginal",
+    "status_typ": "pass"
+   },
+   "pll_pfd": {
+    "code_comment_limit_hz": 32000000.0,
+    "exceeds": true,
+    "limit_hz": 32000000.0,
+    "n_now": 145.0,
+    "option_r_counter": {
+     "icp_headroom_db": 0.5606,
+     "icp_max_ma": 5.0,
+     "icp_needed_for_same_loop_gain_ma": 9.375,
+     "icp_now_ma": 4.6875,
+     "inband_phase_noise_delta_db": 3.0103,
+     "loop_gain_ratio": 0.5,
+     "n": 290.0,
+     "pfd_hz": 20000000.0,
+     "r_counter": 2
+    },
+    "over_by_hz": 8000000.0,
+    "pfd_hz": 40000000.0,
+    "r_counter": 1,
+    "ref_hz": 40000000.0,
+    "status": "fail"
+   },
+   "rx": {
+    "rx": {
+     "compression": {
+      "basis": "TX leakage at the target set isolation",
+      "isolation_db": 40,
+      "isolation_for_3db_margin_db": 40.83,
+      "limiting": {
+       "antenna_dbm": -13.4,
+       "refdes": "U9",
+       "stage": "p1_gain"
+      },
+      "status": "marginal",
+      "strong_min_range_m": 7.5516,
+      "strong_target": {
+       "antenna_dbm": -13.4,
+       "refdes": "U9",
+       "stage": "p1_gain"
+      }
+     },
+     "if_chain": {
+      "core_gain_db": -2.27,
+      "emf_scale": 0.499
+     },
+     "leakage": {
+      "adc_fs_peak_v": 1.0,
+      "adc_margin_db": 19.6531,
+      "adc_peak_v": 0.1041,
+      "adc_status": "pass",
+      "beat_hz": 300.0,
+      "p_antenna_dbm": -15.57,
+      "p_if_dbm": 4.86,
+      "p_mixer_in_dbm": 7.13,
+      "status": "marginal",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 2.17,
+       "refdes": "U9",
+       "stage": "p1_gain"
+      }
+     },
+     "nf": {
+      "adc_excess_factor": 465.0756,
+      "as_built_with_folding_db": 18.0867,
+      "if_amp_excess_factor": 357.9553,
+      "rf_gain_to_mixer_input_db": 22.7,
+      "to_mixer_input_db": 1.4627,
+      "to_mixer_output_db": 1.7872,
+      "with_if_amp_and_adc_db": 7.7299
+     },
+     "sensitivity": {
+      "as_built": {
+       "max_range_m": 733.2465,
+       "min_signal_dbm": -112.8884,
+       "nf_db": 18.0867,
+       "noise_floor_dbm": -125.8884,
+       "snr_at_target_range_db": 0.5663
+      },
+      "bin_hz": 1000.0,
+      "ideal_filter": {
+       "max_range_m": 1330.9826,
+       "min_signal_dbm": -123.2453,
+       "nf_db": 7.7299,
+       "noise_floor_dbm": -136.2453,
+       "snr_at_target_range_db": 10.9232
+      },
+      "rcs_m2": 1.0,
+      "rf_only": {
+       "max_range_m": 1873.8649,
+       "min_signal_dbm": -129.188,
+       "nf_db": 1.7872,
+       "noise_floor_dbm": -142.188,
+       "snr_at_target_range_db": 16.8659
+      },
+      "snr_detect_db": 13.0,
+      "tx_dbm": 24.43
+     },
+     "strong": {
+      "adc_fs_peak_v": 1.0,
+      "adc_margin_db": 0.9203,
+      "adc_peak_v": 0.8995,
+      "adc_status": "marginal",
+      "beat_hz": 40027.6914,
+      "p_antenna_dbm": -30.3196,
+      "p_if_dbm": -9.8896,
+      "p_mixer_in_dbm": -7.6196,
+      "status": "pass",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 16.9196,
+       "refdes": "U9",
+       "stage": "p1_gain"
+      }
+     }
+    }
+   },
+   "tx": {
+    "high_sma_dbm": 28.43,
+    "low_sma_dbm": 18.93,
+    "pa_in_dbm": -7.07,
+    "pa_margin_p1db_db": {
+     "high": 1.57,
+     "low": 11.07,
+     "typ": 9.07
+    },
+    "pa_out_dbm": 24.93,
+    "reaches_target": false,
+    "shortfall_db": 0.57,
+    "status_pa": "marginal",
+    "target_dbm": 25,
+    "typ_sma_dbm": 24.43,
+    "used_dbm": 24.43
+   }
+  },
+  "2rx": {
+   "beat": {
+    "range_at_adc_nyquist_m": 9993.0819,
+    "range_at_analog_3db_m": 439.1528,
+    "range_at_fir_3db_m": 266.7962,
+    "range_at_fw_hpf_m": 199.8616,
+    "range_at_if_max_m": 999.3082,
+    "range_at_output_nyquist_m": 499.6541,
+    "slope_hz_per_s": 300000000000.0,
+    "status": "fail",
+    "target_max_range": {
+     "beat_hz": 3002076.8568,
+     "range_m": 1500
+    }
+   },
+   "board": "2rx",
+   "if_band": {
+    "adc_clock_hz": 40000000.0,
+    "adc_nyquist_hz": 20000000.0,
+    "analog": {
+     "high_3db_hz": 878913.6294,
+     "low_3db_hz": 14659.805,
+     "passband_gain_db": 19.4279
+    },
+    "analog_gain_at_hz": {
+     "100000.0": 19.4279,
+     "1000000.0": 15.6796,
+     "10000000.0": -23.5386,
+     "15000.0": 16.5194,
+     "2000000.0": 9.1205,
+     "3000000.0": 2.9296,
+     "400000.0": 18.8029
+    },
+    "decimation": 20,
+    "fir_corner_3db_hz": 533961.8462,
+    "fir_gain_db": {
+     "0.0": 2.1701,
+     "100000.0": 5.0982,
+     "1000000.0": 24.0944,
+     "10000000.0": 24.0825,
+     "2000000.0": 24.0839,
+     "500000.0": 20.4376
+    },
+    "folds": {
+     "adc": 24.2155,
+     "analog": 1.1331,
+     "output_nyquist_hz": 1000000.0
+    },
+    "fw_hpf_hz": 400000.0,
+    "output_nyquist_hz": 1000000.0,
+    "output_rate_hz": 2000000.0,
+    "target_if_max_hz": 2000000,
+    "target_sample_rate_hz": 2000000
+   },
+   "lo": {
+    "limits": {
+     "max_dbm": 10.0,
+     "min_dbm": -10.0,
+     "typ_dbm": 0.0
+    },
+    "off": {
+     "drive_at_pa_dbm": -7.07,
+     "margin_low_db": -18.9,
+     "note": "upper bound: PA through gain taken as 0 dB; any real off-state isolation lowers the level further, so the mixer has no usable LO without the PA enabled",
+     "p_mixer_pins_dbm": -28.9,
+     "status": "fail"
+    },
+    "on": {
+     "high": {
+      "margin_db": 2.9,
+      "margin_high_db": 2.9,
+      "margin_low_db": 17.1,
+      "p_balun_in_dbm": 7.93,
+      "p_mixer_pins_dbm": 7.1,
+      "status": "marginal",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 1.57,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "low": {
+      "margin_db": 7.6,
+      "margin_high_db": 12.4,
+      "margin_low_db": 7.6,
+      "p_balun_in_dbm": -1.57,
+      "p_mixer_pins_dbm": -2.4,
+      "status": "pass",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 11.07,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "typ": {
+      "margin_db": 6.9,
+      "margin_high_db": 6.9,
+      "margin_low_db": 13.1,
+      "p_balun_in_dbm": 3.93,
+      "p_mixer_pins_dbm": 3.1,
+      "status": "pass",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 9.07,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     }
+    },
+    "status": "marginal",
+    "status_typ": "pass"
+   },
+   "pll": {
+    "corners": {
+     "low": {
+      "margin_db": 2.85,
+      "margin_high_db": 7.15,
+      "margin_low_db": 2.85,
+      "rfin_dbm": -7.15,
+      "status": "marginal"
+     },
+     "typ": {
+      "margin_db": 4.15,
+      "margin_high_db": 4.15,
+      "margin_low_db": 5.85,
+      "rfin_dbm": -4.15,
+      "status": "pass"
+     }
+    },
+    "limits": {
+     "max_dbm": 0.0,
+     "min_dbm": -10.0
+    },
+    "status": "marginal",
+    "status_typ": "pass"
+   },
+   "pll_pfd": {
+    "code_comment_limit_hz": 32000000.0,
+    "exceeds": true,
+    "limit_hz": 32000000.0,
+    "n_now": 145.0,
+    "option_r_counter": {
+     "icp_headroom_db": 0.5606,
+     "icp_max_ma": 5.0,
+     "icp_needed_for_same_loop_gain_ma": 9.375,
+     "icp_now_ma": 4.6875,
+     "inband_phase_noise_delta_db": 3.0103,
+     "loop_gain_ratio": 0.5,
+     "n": 290.0,
+     "pfd_hz": 20000000.0,
+     "r_counter": 2
+    },
+    "over_by_hz": 8000000.0,
+    "pfd_hz": 40000000.0,
+    "r_counter": 1,
+    "ref_hz": 40000000.0,
+    "status": "fail"
+   },
+   "rx": {
+    "rx_p1": {
+     "compression": {
+      "basis": "TX leakage at the target set isolation",
+      "isolation_db": 40,
+      "isolation_for_3db_margin_db": 40.83,
+      "limiting": {
+       "antenna_dbm": -13.4,
+       "refdes": "U9",
+       "stage": "p1_gain"
+      },
+      "status": "marginal",
+      "strong_min_range_m": 7.5516,
+      "strong_target": {
+       "antenna_dbm": -13.4,
+       "refdes": "U9",
+       "stage": "p1_gain"
+      }
+     },
+     "if_chain": {
+      "core_gain_db": -2.27,
+      "emf_scale": 0.499
+     },
+     "leakage": {
+      "adc_fs_peak_v": 1.0,
+      "adc_margin_db": 19.5831,
+      "adc_peak_v": 0.1049,
+      "adc_status": "pass",
+      "beat_hz": 300.0,
+      "p_antenna_dbm": -15.57,
+      "p_if_dbm": 4.93,
+      "p_mixer_in_dbm": 7.2,
+      "status": "marginal",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 2.17,
+       "refdes": "U9",
+       "stage": "p1_gain"
+      }
+     },
+     "nf": {
+      "adc_excess_factor": 193.8758,
+      "as_built_with_folding_db": 14.5728,
+      "if_amp_excess_factor": 357.9553,
+      "rf_gain_to_mixer_input_db": 22.77,
+      "to_mixer_input_db": 1.4624,
+      "to_mixer_output_db": 1.782,
+      "with_if_amp_and_adc_db": 6.4576
+     },
+     "sensitivity": {
+      "as_built": {
+       "max_range_m": 897.6303,
+       "min_signal_dbm": -116.4023,
+       "nf_db": 14.5728,
+       "noise_floor_dbm": -129.4023,
+       "snr_at_target_range_db": 4.0802
+      },
+      "bin_hz": 1000.0,
+      "ideal_filter": {
+       "max_range_m": 1432.1194,
+       "min_signal_dbm": -124.5176,
+       "nf_db": 6.4576,
+       "noise_floor_dbm": -137.5176,
+       "snr_at_target_range_db": 12.1955
+      },
+      "rcs_m2": 1.0,
+      "rf_only": {
+       "max_range_m": 1874.4313,
+       "min_signal_dbm": -129.1932,
+       "nf_db": 1.782,
+       "noise_floor_dbm": -142.1932,
+       "snr_at_target_range_db": 16.8711
+      },
+      "snr_detect_db": 13.0,
+      "tx_dbm": 24.43
+     },
+     "strong": {
+      "adc_fs_peak_v": 1.0,
+      "adc_margin_db": 0.8503,
+      "adc_peak_v": 0.9067,
+      "adc_status": "marginal",
+      "beat_hz": 40027.6914,
+      "p_antenna_dbm": -30.3196,
+      "p_if_dbm": -9.8196,
+      "p_mixer_in_dbm": -7.5496,
+      "status": "pass",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 16.9196,
+       "refdes": "U9",
+       "stage": "p1_gain"
+      }
+     }
+    },
+    "rx_p2": {
+     "compression": {
+      "basis": "TX leakage at the target set isolation",
+      "isolation_db": 40,
+      "isolation_for_3db_margin_db": 40.83,
+      "limiting": {
+       "antenna_dbm": -13.4,
+       "refdes": "U13",
+       "stage": "p2_gain"
+      },
+      "status": "marginal",
+      "strong_min_range_m": 7.5516,
+      "strong_target": {
+       "antenna_dbm": -13.4,
+       "refdes": "U13",
+       "stage": "p2_gain"
+      }
+     },
+     "if_chain": {
+      "core_gain_db": -2.27,
+      "emf_scale": 0.499
+     },
+     "leakage": {
+      "adc_fs_peak_v": 1.0,
+      "adc_margin_db": 19.5831,
+      "adc_peak_v": 0.1049,
+      "adc_status": "pass",
+      "beat_hz": 300.0,
+      "p_antenna_dbm": -15.57,
+      "p_if_dbm": 4.93,
+      "p_mixer_in_dbm": 7.2,
+      "status": "marginal",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 2.17,
+       "refdes": "U13",
+       "stage": "p2_gain"
+      }
+     },
+     "nf": {
+      "adc_excess_factor": 193.8758,
+      "as_built_with_folding_db": 14.5728,
+      "if_amp_excess_factor": 357.9553,
+      "rf_gain_to_mixer_input_db": 22.77,
+      "to_mixer_input_db": 1.4624,
+      "to_mixer_output_db": 1.782,
+      "with_if_amp_and_adc_db": 6.4576
+     },
+     "sensitivity": {
+      "as_built": {
+       "max_range_m": 897.6303,
+       "min_signal_dbm": -116.4023,
+       "nf_db": 14.5728,
+       "noise_floor_dbm": -129.4023,
+       "snr_at_target_range_db": 4.0802
+      },
+      "bin_hz": 1000.0,
+      "ideal_filter": {
+       "max_range_m": 1432.1194,
+       "min_signal_dbm": -124.5176,
+       "nf_db": 6.4576,
+       "noise_floor_dbm": -137.5176,
+       "snr_at_target_range_db": 12.1955
+      },
+      "rcs_m2": 1.0,
+      "rf_only": {
+       "max_range_m": 1874.4313,
+       "min_signal_dbm": -129.1932,
+       "nf_db": 1.782,
+       "noise_floor_dbm": -142.1932,
+       "snr_at_target_range_db": 16.8711
+      },
+      "snr_detect_db": 13.0,
+      "tx_dbm": 24.43
+     },
+     "strong": {
+      "adc_fs_peak_v": 1.0,
+      "adc_margin_db": 0.8503,
+      "adc_peak_v": 0.9067,
+      "adc_status": "marginal",
+      "beat_hz": 40027.6914,
+      "p_antenna_dbm": -30.3196,
+      "p_if_dbm": -9.8196,
+      "p_mixer_in_dbm": -7.5496,
+      "status": "pass",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 16.9196,
+       "refdes": "U13",
+       "stage": "p2_gain"
+      }
+     }
+    }
+   },
+   "tx": {
+    "high_sma_dbm": 28.43,
+    "low_sma_dbm": 18.93,
+    "pa_in_dbm": -7.07,
+    "pa_margin_p1db_db": {
+     "high": 1.57,
+     "low": 11.07,
+     "typ": 9.07
+    },
+    "pa_out_dbm": 24.93,
+    "reaches_target": false,
+    "shortfall_db": 0.57,
+    "status_pa": "marginal",
+    "target_dbm": 25,
+    "typ_sma_dbm": 24.43,
+    "used_dbm": 24.43
+   }
+  }
+ },
+ "description": "target set 'default' (6 of 11 values assumed)",
+ "margin_ok_db": 3.0,
+ "mixer_balun_addback_db": 0.73,
+ "target_set": "default",
+ "targets": {
+  "antenna_gain_dbi": 18,
+  "board_quantity": 3,
+  "chirp_bandwidth_hz": 300000000,
+  "chirp_duration_s": 0.001,
+  "freq_max_ghz": 5.9,
+  "freq_min_ghz": 5.6,
+  "if_max_hz": 2000000,
+  "max_range_m": 1500,
+  "sample_rate_hz": 2000000,
+  "tx_power_dbm": 25,
+  "tx_rx_isolation_db": 40
+ }
+}
