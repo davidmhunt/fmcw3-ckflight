@@ -147,7 +147,7 @@ reading, in the order the code applies it:
 4. Loss and `lambda_fraction`: zcalc conductor plus dielectric loss at 5.8 GHz for the track as drawn on JLC's
    stackup (loss tangent 0.02, assumed: JLC publishes none) and the segment length over the guided wavelength.
    The loss on the board-file stackup is in `loss_board_file_db` (it comes out the same within a percent: the
-   thinner dielectric and higher Dk of KiCad's default cancel). `negligible` is a flagged piece shorter than
+   thinner hand-entered dielectric and the higher Dk of KiCad's default material cancel). `negligible` is a flagged piece shorter than
    0.01 wavelength (a stub of hundredths of a millimetre at a pad end): listed, not hidden.
 5. Target 50 ohm, or 25 ohm per leg on the balanced nets (`Net-(U26-OUTP)` and the like, the mixer's LO and RF
    pins): the baluns' balanced port is 50 ohm nominal (Johanson 5400BL15B0050001E, TDK HHM1907B1 p.3), 25 ohm per

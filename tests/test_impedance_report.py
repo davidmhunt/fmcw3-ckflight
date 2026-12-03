@@ -24,6 +24,10 @@ import deck_gen  # noqa: E402
 import report_data as rd  # noqa: E402
 import writeup_gen  # noqa: E402
 
+# Other analyses have a deck_gen module too (tests/test_par13_deck.py imports analysis/13_parts_final's by
+# name): drop this one from the module cache so a later test gets its own, not 18_impedance's.
+sys.modules.pop("deck_gen", None)
+
 TEMPLATE = ROOT / "reports" / "templates" / "CPSL@Duke_Template.pptx"
 
 
