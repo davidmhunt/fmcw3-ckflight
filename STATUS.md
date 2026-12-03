@@ -69,7 +69,7 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 |---|---|---|---|
 | VCO HMC431LP4E stock: JLC had 22 on 2026-12-01, both boards need 10 (5 each) | both | Buy 5 for the 2-RX into the JLC library with the 1-RX order / watch | par-14 mockup, item 4 |
 | 1-RX mixer spares (3 bought for 3 boards) | 1-RX | Add 2 to the 2-RX JLC sourcing order / accept none | par-13 item 8, par-14 |
-| ADF4158 PFD at 40 MHz (datasheet maximum 32 MHz): R counter 2 (20 MHz) with a new loop filter, the reference doubler with R 3 (26.7 MHz, not yet checked), a lower reference, or keep | both | Firmware R setting; loop-filter values in sim-03 | rf-01 decision 1 |
+| ADF4158 PFD at 40 MHz (datasheet maximum 32 MHz): R counter 2 or RDIV2 (20 MHz; RDIV2 gives a 50 % duty cycle for cycle slip reduction) with rescaled loop-filter values, R 3 or 4 (more noise, no gain), a lower reference, or keep. The reference doubler is ruled out: it needs REFIN at most 16 MHz (table p3) / 30 MHz (R2 register text), and REFIN is 40 MHz | both | Firmware R setting; loop-filter values in sim-03 | rf-01 decision 1 |
 | rf-01 and rf-02 decisions (LO with the PA off, range target, RX compression margin, trace widths) | both | See each report's decisions section | rf-01, rf-02 |
 | Controlled-impedance stackup for the 2-RX order | 2-RX | rf-02 reads both boards on JLC06161H-3313 (awaiting review). The 1-RX orders on upstream's JLC stackup before rf-02 runs (decided 2026-11-22, goal notes) | rf-02 |
 | Test pads / RF taps before the 2-RX order | 2-RX | Add (rework is the only later fix) or build as-is | PLAN.md Phase 4, lay-03 |
