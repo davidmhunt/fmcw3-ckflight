@@ -1,0 +1,102 @@
+# analysis: Agreed requirements and one reproducible analysis per subsystem, both boards
+Status: approved
+Base: friday/rf-review
+Land: pr
+
+## Goal
+The requirements and capabilities of the radar are agreed with the user, and each subsystem of
+both boards (power tree, power sequencing, RF chain, IF chain and ADC, supply noise, clock and
+PLL, FPGA I/O, spurs) has one analysis that rebuilds from the current schematics with one command
+and judges every check against a limit written beforehand, at the worst case. It holds when the
+target set has no assumed design value, `./run tools/build_all.py --check` passes with the eight
+canonical analyses in it, `docs/findings.md` gives every finding a status, and the design review
+(ana-09) lists the requirement-by-requirement result and the first change list for the user.
+
+## Directives
+1. spec-01: Requirements and capabilities agreed with the user, the derived limits, and the
+   findings register
+2. ana-01: Power tree: rail loads, buck operating points, regulators, thermal and the 12 V input
+3. ana-02: Power sequencing, up and down, with the regulator start-up modelled as built
+4. ana-03: RF chain: TX, LO and receive levels to the mixer output, with corners
+5. ana-04: IF chain and ADC to the decimated output: response, noise, aliasing and range
+6. ana-05: Supply noise from the bucks to the VCO, PLL, mixer, IF amplifier, ADC and clock
+7. ana-06: Clock distribution and the PLL: loop, phase noise, chirp and spurs at the 20 MHz PFD
+8. ana-07: FPGA I/O and digital interfaces: levels, timing, overstress and the firmware hand-off
+9. ana-08: Frequency plan and spur budget
+10. ana-09: Coverage check, firmware requirements, design review and the first change list
+
+## Notes
+- Written 2026-12-03 after the design, analysis and plan review of that day
+  (`reports/temp/design_plan_review_2026-12-03.md`, untracked; its findings P1-P9, R1-R9, I1-I5 are
+  seeded into `docs/findings.md` by spec-01, so the directives cite the register, not the file).
+- The user's decisions, 2026-12-03: analyses first on the schematics as they stand, then change
+  passes, iteratively; both boards continue and every analysis covers both; the requirements are
+  the first step; the open directives of the old plan are not polished but folded in here.
+- Replaces the goal `sim-spurs` (never approved, never run), whose files this plan removes: sim-01
+  is ana-05, the buck half of sim-02 is ana-01 and its IF half ana-04, sim-03 is ana-06, sim-04 is
+  ana-08. sim-05 (PSpice for TI) is not planned: TI access is still pending, and ana-01 says what
+  cannot be shown without the encrypted LMR51420 model.
+- Base is `friday/rf-review` (stacked on `friday/parts`). The schematic baseline is the state
+  after par-17, par-20 and rx1-07 (the user, 2026-12-03, now that parts can be bought through JLC
+  global sourcing: the 2-RX is back on the LTC2292 with the LP5907 at U39, the 1-RX baluns are
+  back on the Johanson part and its U6 is the industrial grade; the 1-RX keeps the AD9237 and the
+  LT6231). spec-01 may run before par-20 and rx1-07 are accepted; ana-01 starts only after they
+  are, with `friday/parts` merged into this branch. The rf-01 and rf-02 models are the starting
+  point for ana-03. Retarget when the earlier goals land.
+- Review findings P8, I4 and I2 concerned the AD9238 and are closed by that decision; the
+  directives no longer answer them.
+- Run order is the list order: ana-03 and ana-04 give ana-05, ana-06 and ana-08 the levels, the IF
+  response and the noise floor they need.
+- `layout-review` (lay-01 to lay-03, plus lay-04 for the impedance rework) follows this goal on
+  today's boards and is refreshed while this one runs. The change passes (`changes`) and the layout
+  and order work (`build`) are planned after ana-09.
+- ana-01 to ana-08 are `Accept: auto`: the independent reviewer grades each against its Acceptance,
+  and the user reviews the whole at ana-09 (and spec-01 at the start). Change any of them to
+  `Accept: user` before approval if a per-analysis review is wanted.
+
+## Rules
+- Frozen schematics: nothing under `kicad/` or `kicad-1rx/` is changed in this goal. A change an
+  analysis wants becomes a row in `docs/findings.md` with the options and the evidence.
+- Both boards: every analysis runs for `kicad/` (2-RX) and `kicad-1rx/` (1-RX) from that project's
+  own netlist (`kicad-cli sch export netlist`, through `./run`), reports the two side by side, and
+  every finding says which board it applies to.
+- Current design: component values, nets and part numbers are read from the netlist export when
+  the analysis builds, never typed in. A test fails when a refdes, value or net the model depends
+  on is missing or differs from what the model expects.
+- Limits before results: system limits come from `analysis/targets/limits.yaml` (spec-01), each
+  with its source; datasheet limits cite the datasheet id and page. An analysis that needs a limit
+  that does not exist stops and raises it for the user; it does not choose one.
+- Worst case: every check reports the typical value and the worst case over component tolerance,
+  datasheet minimum and maximum, and the temperature and supply range of the requirements, and is
+  judged at the worst case. Ceramic capacitors are derated for DC bias from the vendor curve. A
+  headline number states its uncertainty and is not quoted more finely than that.
+- Temperature (the user, 2026-12-03): the requirements give a minimum and a maximum ambient. Every
+  check is evaluated at both ends, at the local temperature of the part from ana-01
+  (`analysis/31_power/local_temperature.csv`: ambient plus board and self heating), not at the
+  ambient. A passive takes its temperature coefficient on top of tolerance and DC bias (the
+  capacitor's dielectric class, the resistor's TCR, the current derating of inductors and beads);
+  an active part takes its datasheet minimum and maximum over temperature, and where its sheet
+  gives only 25 C figures the report says so beside the number. A part used outside its rated
+  range, or with no rating on file, is a finding.
+- One model per subsystem: the existing models each directive names are moved or imported, not
+  written again. When a folder is superseded, its README says which canonical folder replaces it,
+  it leaves the set `tools/build_all.py` builds, its tests move with the model or are removed with
+  the reason in the Log, and its last built report is copied to `reports/archive/`.
+- Tests check physics: each headline number has a test against an independent calculation (a hand
+  calculation or a second method written in the test), not against the model's stored output.
+- Findings: every finding goes into `docs/findings.md` (id, board, severity, what, evidence,
+  analysis, options, status). A seeded finding that a directive is told to answer is confirmed,
+  corrected or closed there with the evidence.
+- Simulated circuits are committed as a netlist and an LTspice schematic (`.asc`) that describe
+  the same circuit, with a test that compares them, and the writeup shows the KiCad sheet the
+  circuit comes from with the refdes each model part stands for (the user, 2026-11-20).
+- Reports and runbooks as in `docs/goals/parts.md` (the user, 2026-12-02): a review-ready report
+  and deck in the style of analyses 13 and 14, the answer first, and a `README.md` runbook after
+  `analysis/RUNBOOK_TEMPLATE.md`, indexed in `MANUAL.md`.
+- The firmware repo `davidmhunt/fmcw3-ckflight-fw` is read only (clone in `runs/fnd-01/fw`).
+  Firmware-facing results go into `docs/firmware-requirements.md`, each with the firmware file,
+  line and commit it concerns.
+- A hook denies file reading and writing through Bash (`cat`, `head`, `sed`, heredocs, `cp`): use
+  Read, Grep, Edit and Write, and put scripts in files.
+
+## Log

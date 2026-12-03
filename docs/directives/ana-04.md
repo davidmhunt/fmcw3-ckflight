@@ -1,0 +1,68 @@
+# ana-04: IF chain and ADC to the decimated output: response, noise, aliasing and range
+Status: approved
+Goal: analysis
+Node: any
+Deliverable: slides
+Verify: ./run uv run pytest tests/test_if_adc.py -q && ./run tools/build_report.py analysis/34_if_adc --check
+Hardware: none
+
+## Goal
+One model of the receive path from the mixer output to the decimated samples, for both boards:
+the IF response, the noise of the IF amplifier and the ADC against the mixer's, what aliases into
+the output band, the headroom at the ADC, and the range that the thermal noise floor allows for
+the required chirp. It holds when the `34_if_adc` report states each against its limit for both
+boards at the worst case, gives the decimation filter the firmware needs, and findings I1 and I3
+are answered in `docs/findings.md`.
+
+## Steps
+1. One IF model in `analysis/34_if_adc`, from both netlists: move
+   `analysis/11_board_1rx/adc_input_sim.py` and `adc_numbers.py` and
+   `analysis/16_adc_2rx/adc_input.py`. Mixer output source (settle the 49.9 ohm against 49.9 ohm
+   in parallel with the mixer's internal resistance difference between the earlier models, from
+   adi-adl5802-datasheet), the filter (L12-L15, C13, C36, C9, C16, C37, C38), U45 (LT6232 on the
+   2-RX, LT6231 on the 1-RX, vendor models), the ADC input network (the LTC2292 on the 2-RX
+   after par-20, the AD9237 on the 1-RX). LTspice AC and noise: gain,
+   both corners, the roll-off at 1 MHz, at `if_max_hz` and at the frequencies that fold into the
+   output band; ADC common mode, swing and settling per board.
+2. Noise: the IF stage's input-referred noise against the mixer output noise from ana-03, and the
+   ADC's; the receive noise figure and the noise floor at the ADC output in dBFS per hertz, with
+   the firmware's as-built decimation filter (the response and the fold factor computed from the
+   coefficient file at the commit of `docs/firmware-asbuilt.md`) and with a band-limited
+   decimator (I1, I3).
+3. Range: the radar equation for the required chirp, antennas and target, with the losses named,
+   from the thermal floor of step 2, for both boards; the usable range window from the high-pass
+   corner, the analog roll-off and the output rate. Each against the requirement. Phase noise on
+   the leakage is added by ana-06; the report says so.
+4. Aliasing and the decimator: the stop-band the decimation filter needs to meet the alias limit
+   given the analog roll-off; a candidate filter (including the firmware repo's own `fir20.coe`)
+   checked against it; where the buck switching tone, and its fold-back case from ana-01, land.
+   This goes into `docs/firmware-requirements.md`.
+5. Headroom: the strongest return and the TX leakage at the ADC against full scale, at the worst
+   case; the consistency of `if_max_hz`, the output rate and the analog response.
+6. Options, evaluated and not applied: scaling the IF network impedance for noise; a gain change;
+   an analog alias filter change.
+7. Tests (`tests/test_if_adc.py`: gain, corners and the noise sum by hand; the filter response
+   against a direct DFT of the coefficients; netlist and `.asc` agreement), report and deck with
+   runbook, `docs/findings.md`, and the moved models' old folders updated as the goal rule says
+   (`11_board_1rx` keeps its change-list tools; `16_adc_2rx` keeps its routing study).
+
+## Acceptance
+- The IF gain and both corners are stated for both boards with one source-impedance model, and a
+  test reproduces them by hand.
+- The noise floor is given in dBFS per hertz at the ADC output for the as-built filter and for a
+  band-limited one, with the contribution of the mixer, the IF stage and the ADC separated.
+- The range figure uses the chirp of the requirements and states its losses; no result beyond the
+  alias limit is quoted as a range.
+- The decimation filter requirement is in `docs/firmware-requirements.md` with the firmware file
+  and line it replaces.
+- I1 and I3 each end confirmed, corrected or closed in `docs/findings.md`, with options.
+- The deck has no more than 25 slides.
+
+## Out of scope
+- The RF chain ahead of the mixer output (ana-03). Phase noise (ana-06). Supply-borne spurs (ana-05).
+- ADC data timing and pins (ana-07). Any schematic or firmware change.
+
+## Allowed commands
+- `./run *`
+
+## Log

@@ -1,0 +1,63 @@
+# ana-03: RF chain: TX, LO and receive levels to the mixer output, with corners
+Status: approved
+Goal: analysis
+Node: any
+Deliverable: slides
+Verify: ./run uv run pytest tests/test_rf_chain.py -q && friday result check ana-03 --files && ./run tools/build_report.py analysis/33_rf_chain --check
+Hardware: none
+
+## Goal
+The level plan of both boards reworked so that every level and margin carries its worst case and
+its uncertainty: TX power, mixer LO drive, PLL input level, receive gain and noise figure to the
+mixer output, and the overload margin on TX leakage. It holds when the `33_rf_chain` report gives
+each check typical and worst case against its limit for both boards, the coupler Z1 is computed
+and not assumed, and findings R1, R4, R5, R6, R8 and R9 are answered in `docs/findings.md`.
+
+## Steps
+1. Move `analysis/17_rf_chain` (level model, chain files, passives) into `analysis/33_rf_chain`,
+   reading both netlists. The stage table gains minimum and maximum beside typical for every
+   stage, the temperature range of the requirements, and the vendor S-parameter value where a
+   file is on record (the QPA9501 file gives a lower gain than the datasheet typical).
+2. The splitter and the PLL input (R5): the ADF4158 RFIN arm has no termination. Bound the split
+   for the range of input impedance the datasheet supports, and carry the bound into the TX, LO
+   and RFIN levels. Option for the register: a shunt termination footprint.
+3. Coupler Z1 (R6): an openEMS model from the footprint geometry on JLC06161H-3313, with and
+   without solder mask over it, for coupling, directivity and through loss at 5.60, 5.80 and
+   5.90 GHz; the `/LO` path loss from the board data of `analysis/18_impedance`. The run is
+   recorded with `friday result write ana-03` (metrics and file hashes), so Verify does not rerun
+   it. It reuses the openEMS setup of analysis 18 (`sim_common.py`).
+4. Receive path to the mixer output: gain and noise figure with both sidebands of front-end noise
+   at the mixer; the gain blocks U9 and U13 on the 3.0 V rail against their 3.3 V data; the mixer
+   with its outputs biased through 49.9 ohm (R51-R54): the DC point and the bounds on gain, noise
+   figure and compression that the datasheet supports (R8).
+5. Overload and protection (R4): TX leakage at the required isolation against each stage's
+   compression at the worst case, and the isolation that gives the limit's margin; the LNA's
+   absolute maximum input as a rule for bring-up; the antenna ports' ESD and DC return (options);
+   the LO level with the PA off.
+6. TX: power at the SMA with its uncertainty against the requirement; harmonic level at the SMA
+   from the VCO and PA data, with what is unpublished marked, and what a filter footprint would
+   need (R9); the PA's pin 9 supply (R1) against both Qorvo evaluation schematics, as an option.
+7. Tests (`tests/test_rf_chain.py`: cascade and corners by hand; netlist dependency), report and
+   deck with runbook, `docs/findings.md`, and `17_rf_chain` retired as the goal rule says.
+
+## Acceptance
+- Every check (TX power, LO drive, RFIN level, stage compression, PA input) has typical and
+  worst-case values for both boards and is judged at the worst case.
+- The Z1 coupling, directivity and loss come from the recorded openEMS run, with the mesh and
+  ports described, and the LO drive uses them.
+- No level is quoted more finely than its stated uncertainty.
+- The handover to ana-04 and ana-06 is a data file: gain and noise figure to the mixer output,
+  mixer output noise, and the leakage level and delay with their bounds.
+- R1, R4, R5, R6, R8 and R9 each end confirmed, corrected or closed in `docs/findings.md`.
+- The deck has no more than 25 slides.
+
+## Out of scope
+- The IF stage, the ADC and the range figure (ana-04). Phase noise (ana-06).
+- Trace impedance and the mask openings (lay-04 in `layout-review`).
+- Any change to the schematics or the layout.
+
+## Allowed commands
+- `./run *`
+- `friday result write ana-03 *`
+
+## Log

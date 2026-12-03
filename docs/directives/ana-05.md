@@ -1,0 +1,58 @@
+# ana-05: Supply noise from the bucks to the VCO, PLL, mixer, IF amplifier, ADC and clock
+Status: approved
+Goal: analysis
+Node: any
+Deliverable: slides
+Verify: ./run uv run pytest tests/test_supply_noise.py -q && ./run tools/build_report.py analysis/35_supply_noise --check
+Hardware: none
+
+## Goal
+The ripple and noise that reach each sensitive supply pin of both boards, and what each does to
+the radar's output: an FM spur from the VCO supply and the tune line, a spur at the ADC, a tone
+through the mixer pull-ups and the IF amplifier, noise on the reference clock. It holds when the
+`35_supply_noise` report gives each path a transfer function and a level against its limit from
+`limits.yaml`, at the worst case, for both boards, and finding P5 is answered in
+`docs/findings.md`.
+
+## Steps
+1. Sources, from ana-01: ripple at each buck output with the derated capacitors, at the switching
+   frequency and in the fold-back case of the 1.0 V buck; the 12 V input ripple.
+2. Paths, as netlist-driven LTspice AC models in `analysis/35_supply_noise` (regulators by their
+   supply-rejection and output-impedance curves, beads from vendor models, capacitors with ESR,
+   ESL and DC-bias derating): 3V8 to U20 to 3V0 and the beads to the VCO, LNAs and gain blocks; 3V8
+   to U24 to 3V3A to the ADF4158 and U45; 5V6 to U22 to 5V and the beads to the mixer and its IF
+   pull-ups, and through FB4 to the PA; 12 V to U21 to 10 V to U7 and the tune line; 3V8 to U39 to
+   the ADC supply (the LP5907-3.0 on both boards; reuse the method of
+   `analysis/20_adc_2rx_apply/psrr.py` with each board's ADC and its datasheet supply
+   rejection); 3V3D through FB1 to the TCXO Y2 and the buffer U6 (P5).
+   Check each for a bead and capacitor resonance, FB4 with the BLM18KG221SN1D model first.
+3. Effects: ripple at the VCO supply through the pushing figure, and noise on the tune line
+   through the tuning gain, to FM sidebands on the carrier and, through the TX leakage, to a level
+   in the IF band; ripple at the ADC supply to dBFS; ripple on the mixer pull-up rail and the IF
+   amplifier supply through the IF gain of ana-04 to dBFS; noise on the clock supply to reference
+   spurs (handed to ana-06).
+4. Compare each with its limit; sweep capacitor tolerance and derating and the bead model spread.
+5. Options, evaluated and not applied: the clock supply from 3V3A or through an RC; FB4 back to
+   the original part if it resonates; the 10 V rail with the LP2985A-10 in place of the TPS7A4901
+   (the no-layout-change fallback, noise at the tune line only).
+6. Tests (`tests/test_supply_noise.py`: corner frequencies and one path's attenuation by hand;
+   netlist and `.asc` agreement), report and deck with runbook, `docs/findings.md`.
+
+## Acceptance
+- Each path of step 2 has a transfer-function plot and a level against a limit from `limits.yaml`,
+  for both boards where the parts differ.
+- Every regulator, bead and capacitor model cites its source; capacitors are at their derated
+  value.
+- The mixer pull-up and IF amplifier path is included, in dBFS at the ADC.
+- The FB4 resonance question has a yes or no with the plot.
+- P5 ends confirmed, corrected or closed in `docs/findings.md`, with options.
+- The deck has no more than 25 slides.
+
+## Out of scope
+- Layout parasitics and ground return paths (`layout-review`). Any schematic change.
+- The PLL's own noise (ana-06) and the full spur list (ana-08).
+
+## Allowed commands
+- `./run *`
+
+## Log

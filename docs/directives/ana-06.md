@@ -1,0 +1,64 @@
+# ana-06: Clock distribution and the PLL: loop, phase noise, chirp and spurs at the 20 MHz PFD
+Status: approved
+Goal: analysis
+Node: any
+Deliverable: slides
+Verify: ./run uv run pytest tests/test_clock_pll.py -q && ./run tools/build_report.py analysis/36_clock_pll --check
+Hardware: none
+
+## Goal
+A model of the ADF4158 loop as fitted and of the clock that feeds it, for the decided 20 MHz PFD
+(R = 1 with RDIV2) and today's 40 MHz: stability, phase noise in the IF band and what it does to
+the receive noise floor through the TX leakage, chirp linearity and settling for the required
+chirp, and where the PLL's spurs fall. It holds when the `36_clock_pll` report states each against
+its limit, recommends the charge-pump setting and any loop-filter values with the evidence, and
+findings R2 and R3 are answered in `docs/findings.md`.
+
+## Steps
+1. Extract the loop from the netlists and the firmware: C14, C10, R4, the U7 stage with R5 and R6,
+   the unused third-pole pads R7 and C29, RSET R1, the charge-pump code, the PFD settings, the
+   ramp registers (`docs/firmware-asbuilt.md`), and the HMC431 tuning gain over the band from its
+   datasheet curve.
+2. [heavy] `analysis/36_clock_pll/pll_model.py`. Open and closed loop with the amplifier pole and
+   the sampling delay: crossover and phase margin over the tuning-gain range and the charge-pump
+   codes, at 40 MHz and 20 MHz, with R = 3 and 4 for the record. Time-domain response to the
+   required chirp: linearity error and settling after flyback. Phase-noise budget: reference,
+   PFD and charge pump, sigma-delta noise, VCO, and the U7 stage and resistors at the tune line.
+   With the leakage level and delay of ana-03, the phase noise that survives range correlation in
+   the IF band, as a receive noise floor beside the thermal floor of ana-04, and the range that
+   follows. Integer-boundary, fractional and reference spur locations across the chirp.
+   Heavy because: a sampled loop with an active filter, a ramp input, a sigma-delta noise source
+   and range correlation is a numerical model to derive and validate, not a formula to look up.
+3. Options, evaluated and not applied: the charge-pump code; loop-filter values on the fitted
+   footprints, with the third pole; each against the phase-noise limit and the chirp settling
+   requirement together. The recommended register settings go into
+   `docs/firmware-requirements.md`: `FREQ_PFD`, R2 with R 1 and RDIV2 1, the charge-pump code, the
+   cycle-slip bit, the ramp words, lock indication before the PA is enabled.
+4. Clock distribution, both boards: Y2 through C308 to U6 and on to the FPGA, the ADC and REFIN;
+   the level at each load against its input specification (the 1-RX divider R15 and R997
+   included; move `analysis/15_rx1_powerup/clock_sim.py` and `clock_jitter.py`); the clock supply
+   noise of ana-05 as reference spurs; jitter against ADC signal-to-noise at `if_max_hz`.
+5. Cross-check: a checklist for ADIsimPLL if the user wants to run it; not required.
+6. Tests (`tests/test_clock_pll.py`: a textbook third-order loop; the fitted loop's crossover and
+   phase margin by hand at both PFDs), report and deck with runbook, `docs/findings.md`.
+
+## Acceptance
+- Every loop value cites its refdes and the netlist; every register value cites the firmware file,
+  line and commit.
+- Crossover and phase margin are given at 40 MHz and 20 MHz over the tuning-gain range, and a test
+  reproduces the fitted loop by hand.
+- The phase-noise-limited noise floor is stated beside the thermal floor for both boards, with
+  its dependence on leakage level and delay shown.
+- Chirp linearity error is in hertz and as an effect on range resolution for the required chirp.
+- The recommended settings are in `docs/firmware-requirements.md`.
+- R2 and R3 each end confirmed, corrected or closed in `docs/findings.md`, with options.
+- The deck has no more than 25 slides.
+
+## Out of scope
+- Any schematic or firmware change. Bench measurement.
+- The full spur list (ana-08).
+
+## Allowed commands
+- `./run *`
+
+## Log
