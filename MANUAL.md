@@ -155,6 +155,7 @@ at run time and has no GUI form yet (a known gap).
 | `analysis/16_adc_2rx` | can the 2-RX U8 become the JLC-stocked AD9238: power, routing, input drive | `./run tools/build_report.py analysis/16_adc_2rx` | Freerouting 2.5.0 (`fmcw3-tools`), LTspice through spicelib, pcbnew, Python power model | [`README.md`](analysis/16_adc_2rx/README.md) |
 | `analysis/19_schematic_changes` | which schematic changes are applied to both boards, on whose decision, and the Update PCB list | `./run tools/build_report.py analysis/19_schematic_changes` | none (netlist diffs between git states, pcbnew, strict BOM check) | [`README.md`](analysis/19_schematic_changes/README.md) |
 | `analysis/20_adc_2rx_apply` | the AD9238 (U8) and RT9013 (U39) applied to the 2-RX schematic: thermal, supply rejection, power-up | `./run tools/build_report.py analysis/20_adc_2rx_apply` | LTspice through spicelib (`./run --sim`), Python thermal and PSRR models, `kicad-cli` | [`README.md`](analysis/20_adc_2rx_apply/README.md) |
+| `analysis/22_runbooks` | the index of these analyses, the result of running every runbook command, the known gaps | `./run tools/build_report.py analysis/22_runbooks` | none (reads the runbooks and `run_results.csv`) | [`README.md`](analysis/22_runbooks/README.md) |
 
 ## 5. Simulation and RF tools
 

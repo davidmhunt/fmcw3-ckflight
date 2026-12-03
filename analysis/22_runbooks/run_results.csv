@@ -1,0 +1,82 @@
+folder,command,result,seconds,note
+00_baseline,./run checks/run_checks.sh,pass,4,
+00_baseline,./run uv run pytest tests/test_baseline_compare.py -q,pass,2,
+00_baseline,./run tools/build_report.py analysis/00_baseline,pass,5,
+00_baseline,./run tools/build_report.py analysis/00_baseline --check,pass,3,
+01_parts,./run uv run pytest tests/test_bom.py tests/test_jlc.py tests/test_digikey.py -q,pass,3,
+01_parts,./run tools/build_report.py analysis/01_parts,pass,8,
+01_parts,./run tools/build_report.py analysis/01_parts --check,pass,5,
+02_pa,./run tools/build_report.py analysis/02_pa,pass,8,
+02_pa,./run tools/build_report.py analysis/02_pa --check,pass,5,
+03_sourcing,./run tools/build_report.py analysis/03_sourcing,pass,6,
+03_sourcing,./run tools/build_report.py analysis/03_sourcing --check,pass,4,
+12_rail_loads,./run python3 analysis/12_rail_loads/consumers.py --check,fail,1,AssertionError at consumers.py line 171 (U23 feeds include Net-(U23-EN))
+12_rail_loads,./run python3 analysis/12_rail_loads/currents.py --check,pass,0,
+12_rail_loads,./run python3 analysis/12_rail_loads/vccint.py --check,pass,0,
+12_rail_loads,./run python3 analysis/12_rail_loads/loads.py --check,pass,0,
+12_rail_loads,./run uv run pytest tests/test_rail_loads.py -q,pass,2,
+12_rail_loads,./run tools/build_report.py analysis/12_rail_loads,pass,6,
+11_board_1rx,./run --native python3 analysis/11_board_1rx/adc_numbers.py,pass,0,
+11_board_1rx,./run uv run pytest tests/test_rx1_adc_numbers.py -q,pass,2,
+11_board_1rx,"./run --sim sh -c ""xvfb-run -a python3 -u analysis/11_board_1rx/adc_input_sim.py""",pass,31,
+11_board_1rx,./run --native python3 analysis/11_board_1rx/supply_decoupling.py,pass,0,
+11_board_1rx,./run python3 analysis/11_board_1rx/rx2_dnp.py,pass-changed,1,rewrites sim/rx2_dnp.json (restored)
+11_board_1rx,./run uv run pytest tests/test_rx1_rx2_dnp.py -q,pass,2,
+11_board_1rx,./run --native python3 analysis/11_board_1rx/cap_space.py,pass,6,
+11_board_1rx,./run python3 analysis/11_board_1rx/stock_lines.py,pass-changed,2,rewrites sim/stock_lines.json (database date 2026-12-02; restored)
+11_board_1rx,./run uv run pytest tests/test_rx1_stock_lines.py -q,pass,2,
+11_board_1rx,./run --native python3 analysis/11_board_1rx/place_space.py,pass,5,
+11_board_1rx,./run --native python3 analysis/11_board_1rx/route_space.py,pass,267,
+11_board_1rx,./run --native python3 analysis/11_board_1rx/data_path.py,pass,0,
+11_board_1rx,./run uv run pytest tests/test_rx1_data_path.py -q,pass,2,
+11_board_1rx,./run python3 analysis/11_board_1rx/rx1_changes.py,pass,0,
+11_board_1rx,./run uv run pytest tests/test_rx1_changes.py -q,pass,2,
+11_board_1rx,./run tools/build_report.py analysis/11_board_1rx,pass,7,
+15_rx1_powerup,./run --native python3 analysis/15_rx1_powerup/sequence.py,fail,1,AssertionError at sequence.py line 507; a completed run would change sequence.csv (restored)
+15_rx1_powerup,./run --native python3 analysis/15_rx1_powerup/fix_space.py,pass,30,
+15_rx1_powerup,./run --native python3 analysis/11_board_1rx/route_space.py,pass,266,
+15_rx1_powerup,"./run --sim sh -c ""xvfb-run -a python3 -u analysis/15_rx1_powerup/powerup_sim.py""",pass-changed,672,exit 0 with all sanity checks; rewrites sim/powerup.json (restored)
+15_rx1_powerup,./run --native python3 analysis/15_rx1_powerup/bat54c.py,pass,0,
+15_rx1_powerup,"./run --sim sh -c ""xvfb-run -a python3 -u analysis/15_rx1_powerup/chosen_sim.py""",pass-changed,1389,642 checks pass; rewrites sim/chosen.json (restored)
+15_rx1_powerup,"./run --sim sh -c ""xvfb-run -a python3 -u analysis/15_rx1_powerup/chosen_sim.py --f1d""",pass,1835,
+15_rx1_powerup,"./run --sim sh -c ""xvfb-run -a python3 -u analysis/15_rx1_powerup/f4a_vin_rerun.py""",pass,35,
+15_rx1_powerup,"./run --sim sh -c ""xvfb-run -a python3 -u analysis/15_rx1_powerup/clock_sim.py""",pass,22,
+15_rx1_powerup,./run uv run python analysis/15_rx1_powerup/clock_jitter.py,pass,2,
+15_rx1_powerup,./run --native python3 analysis/15_rx1_powerup/chosen_space.py,pass,12246,
+15_rx1_powerup,./run uv run pytest tests/test_rx1_powerup.py -q,pass,5,
+15_rx1_powerup,./run tools/build_report.py analysis/15_rx1_powerup,pass,24,
+16_adc_2rx,./run --native python3 -I analysis/16_adc_2rx/route.py,pass-changed,677,Freerouting is nondeterministic; rewrites sim/route.json and route_geom.json (restored)
+16_adc_2rx,"./run --sim sh -c ""xvfb-run -a python3 -u analysis/16_adc_2rx/adc_input.py --sim""",pass,26,
+16_adc_2rx,./run --native python3 analysis/16_adc_2rx/adc_input.py --check,pass,0,
+16_adc_2rx,./run python3 analysis/16_adc_2rx/power.py --check,pass,0,
+16_adc_2rx,./run uv run pytest tests/test_par15_adc.py -q,pass,2,
+16_adc_2rx,./run tools/build_report.py analysis/16_adc_2rx,pass,9,
+20_adc_2rx_apply,./run --native python3 analysis/20_adc_2rx_apply/powerup_board.py,pass-changed,0,rewrites sim/powerup_board.json (restored)
+20_adc_2rx_apply,./run --native python3 analysis/20_adc_2rx_apply/thermal.py,pass,0,
+20_adc_2rx_apply,./run --native python3 analysis/20_adc_2rx_apply/psrr.py,pass,0,
+20_adc_2rx_apply,"./run --sim sh -c ""xvfb-run -a python3 -u analysis/20_adc_2rx_apply/powerup.py""",pass,1101,
+20_adc_2rx_apply,./run --native python3 analysis/20_adc_2rx_apply/powerup.py --verdict-only,pass,0,
+20_adc_2rx_apply,./run --native python3 analysis/20_adc_2rx_apply/apply_adc.py --dry-run,expected-exit-1,0,already applied: U8 is the AD9238 (the runbook documents it)
+20_adc_2rx_apply,./run uv run pytest tests/test_par16_report.py -q,fail-fixed,2,test expected the old README headings; test updated to the template sections
+20_adc_2rx_apply,./run uv run pytest tests/test_par16_thermal.py -q,pass,2,
+20_adc_2rx_apply,./run uv run pytest tests/test_par16_psrr.py -q,pass,2,
+20_adc_2rx_apply,./run uv run pytest tests/test_par16_powerup.py -q,pass,2,
+20_adc_2rx_apply,./run uv run pytest tests/test_par16_adc.py -q,pass,3,
+20_adc_2rx_apply,./run uv run pytest tests/test_par16_firmware_doc.py -q,pass,2,
+20_adc_2rx_apply,./run tools/build_report.py analysis/20_adc_2rx_apply,pass,12,
+19_schematic_changes,./run tools/build_report.py analysis/19_schematic_changes,fail,4,figures.py stops: par-17 2-RX parts with no row (par-16 changed kicad/)
+19_schematic_changes,./run uv run pytest tests/test_par17_changes.py -q,pass,4,
+19_schematic_changes,./run uv run pytest tests/test_rx1_netlist.py -q,pass,3,
+19_schematic_changes,./run uv run pytest tests/test_par03_changes.py -q,pass,3,
+14_parts_availability,./run parts/availability_report.py --check,pass,0,
+14_parts_availability,./run parts/availability_report.py --offline,pass,1,wrote parts/out/availability/2026-12-03/ (deleted afterwards; not committed)
+14_parts_availability,./run python3 analysis/14_parts_availability/deck_gen.py,pass,0,
+14_parts_availability,./run uv run pytest tests/test_availability_report.py -q,pass,2,
+14_parts_availability,./run uv run pytest tests/test_availability_deck.py -q,pass,3,
+14_parts_availability,./run tools/build_report.py analysis/14_parts_availability,fail,6,KeyError R19: no symbol in kicad (par-16 removed R19)
+13_parts_final,./run parts/final_parts.py --check --offline,pass,2,
+13_parts_final,./run uv run pytest tests/test_final_parts.py -q,fail,6,test_other_decks_carry_no_template_key: the 16_adc_2rx deck uses the template
+13_parts_final,./run python3 analysis/13_parts_final/deck_gen.py,pass,0,
+13_parts_final,./run uv run pytest tests/test_par13_deck.py -q,fail,3,test_items_citing_a_directive_not_accepted_are_marked_with_its_status: rx1-05 is done but decisions.yaml says awaiting review
+13_parts_final,./run uv run pytest tests/test_par13_figures.py -q,pass,32,
+13_parts_final,./run tools/build_report.py analysis/13_parts_final,pass,60,

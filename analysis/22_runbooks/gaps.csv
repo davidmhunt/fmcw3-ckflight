@@ -1,0 +1,16 @@
+kind,folder,gap
+Rerun changes a stored result,11_board_1rx,rx2_dnp.py rewrites sim/rx2_dnp.json (par-16 changed kicad/); stock_lines.py rewrites sim/stock_lines.json (today's database)
+Rerun changes a stored result,15_rx1_powerup,powerup_sim.py and chosen_sim.py rewrite sim/powerup.json and sim/chosen.json (other trace points); sequence.py stops on an assertion
+Rerun changes a stored result,16_adc_2rx,route.py gives another Freerouting sample (sim/route.json and route_geom.json)
+Rerun changes a stored result,20_adc_2rx_apply,powerup_board.py on today's kicad/ describes the board after step 5 (sim/powerup_board.json)
+Fails on today's tree,12_rail_loads,consumers.py --check asserts on the U23 EN net after the 1-RX changes
+Fails on today's tree,14_parts_availability,build stops with KeyError R19 (par-16 removed R19)
+Fails on today's tree,19_schematic_changes,figures.py stops: par-17 2-RX parts with no row
+Fails on today's tree,13_parts_final,test_final_parts.py and test_par13_deck.py fail on assertions written before par-16 and rx1-05
+No openable LTspice schematic,11_board_1rx,adc_input_sim.py: netlist generated at run time
+No openable LTspice schematic,15_rx1_powerup,powerup_sim.py; chosen_sim.py; f4a_vin_rerun.py; clock_sim.py: netlists generated at run time
+No openable LTspice schematic,16_adc_2rx,adc_input.py: netlist generated at run time
+No openable LTspice schematic,20_adc_2rx_apply,powerup.py: netlist generated at run time
+Model without a vendor source,15_rx1_powerup,LMR51420 (TI encrypted); LD39200; TPS3808; AD9237 clamp diodes; BAT54C (fitted)
+Needs hardware,15_rx1_powerup,LD39200 PG at low VIN; U25 EN node; 1V8 and 3V3D ramps; clock-net noise (lay-03)
+Unresolved,20_adc_2rx_apply,AD9238 AC supply rejection: no datasheet figure

@@ -1,0 +1,70 @@
+# Written by figures.py; edit figures.py, not this file.
+template: reports/templates/CPSL@Duke_Template.pptx
+targets: false
+slides:
+- layout: title
+  title: 'Runbooks: how to rerun and inspect every analysis'
+  subtitle: 12 analyses, 81 commands run, 15 known gaps (par-19)
+  subtitle_pt: 22
+- layout: bullet
+  title: Result at a glance
+  bullets:
+  - Every analysis folder has a runbook README.md with the six template sections; tests/test_runbooks.py checks them.
+  - 'All 81 runbook commands were run: 68 pass, 6 pass but would change a committed result (restored, not committed), 7 fail (1 fixed here: a test of the old headings).'
+  - 6 failures exist on the tree as committed and are known gaps, not caused by this directive.
+  - 'None of the 7 LTspice simulations has an openable schematic yet: no runbook offers a --sim-gui command, so each is a known gap (the circuits are written as text in the Python scripts).'
+  - No analysis result, model or circuit was changed.
+  note: 'Run results: analysis/22_runbooks/run_results.csv (the notes of runs/par-19 are not committed).'
+- layout: table
+  title: 'Index: the analyses and their tools'
+  table: index.csv
+  note: Every row rebuilds with ./run tools/build_report.py analysis/<folder>; the runbook is analysis/<folder>/README.md.
+  sources: analysis/22_runbooks/analyses.csv; MANUAL.md section 4a
+- layout: bullet
+  title: How to open each simulation
+  bullets:
+  - 'Rebuild a report: ./run tools/build_report.py analysis/<folder> (reads stored results, no simulator).'
+  - 'Rerun a simulation: ./run --sim sh -c "xvfb-run -a python3 -u analysis/<folder>/<script>.py" (command per step in the runbook).'
+  - 'GUI: ./run --sim-gui ltspice <file>.asc opens a schematic; none of the 7 LTspice simulations has one yet.'
+  - Until then read the circuit in the netlist() function named in the runbook; the routed boards and board facts open in KiCad.
+  - 'Each runbook lists, per step: what it computes, the exact command, the output and the test of its numbers.'
+  note: 'Template: analysis/RUNBOOK_TEMPLATE.md.'
+- layout: table
+  title: Run results by analysis
+  table: by_folder.csv
+  note: Total time 5.2 h; the longest command (15_rx1_powerup) took 3.4 h.
+  sources: analysis/22_runbooks/run_results.csv (run 2026-12-02 and 03)
+- layout: figure
+  title: Time of the commands, by runbook
+  figure: runtime.png
+  note: Log scale. The full set of 15_rx1_powerup is hours (the room search chosen_space.py alone is 3.4 h).
+- layout: table
+  title: Commands that failed
+  table: failed.csv
+  note: Six exist on the tree as committed; the 20_adc_2rx_apply one was a test of the old README headings, fixed in step 3.
+  sources: analysis/22_runbooks/run_results.csv
+- layout: table
+  title: Reruns that change a stored result
+  table: changed.csv
+  note: 'Each changed file was restored and not committed: analysis results are not changed in par-19.'
+  sources: analysis/22_runbooks/run_results.csv
+- layout: table
+  title: Known gaps
+  table: gaps_table.csv
+  note: Each is also a line under Known gaps in the runbook of its analysis.
+  sources: analysis/22_runbooks/gaps.csv; analysis/NN_*/README.md
+- layout: bullet
+  title: How to reproduce
+  bullets:
+  - 'Rebuild this report and deck: ./run tools/build_report.py analysis/22_runbooks'
+  - 'Every command of every runbook: the list in analysis/22_runbooks/run_results.csv'
+  - 'No simulation here and no GUI model: the tables are read from the CSV files of this folder and the runbooks'
+  - 'Runbook: analysis/22_runbooks/README.md; check: ./run uv run pytest tests/test_runbooks.py tests/test_runbooks_report.py -q'
+  note: Runbook analysis/22_runbooks/README.md.
+- layout: decisions
+  title: Decisions needed
+  bullets:
+  - Draw LTspice schematics for the 7 generated-netlist simulations (one directive per analysis)? Recommended for 15_rx1_powerup and 20_adc_2rx_apply first.
+  - Repair the failing builds and tests (12, 13, 14, 19) in a separate directive, since par-19 changes no results.
+  - Re-record the stored results that a rerun changes (11, 15, 16, 20)? Each needs its own review.
+  note: Design decisions stay with the user.

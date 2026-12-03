@@ -1,0 +1,13 @@
+folder,answers,rebuild,tools,simulations,gui
+00_baseline,how many ERC and DRC items the inherited board carries,./run tools/build_report.py analysis/00_baseline,kicad-cli ERC and DRC,0,none needed
+01_parts,does every BOM line have an orderable part,./run tools/build_report.py analysis/01_parts,BOM and availability tools,0,none needed
+02_pa,which replacement for the TQP5525 (U14) fits,./run tools/build_report.py analysis/02_pa,datasheet table and level arithmetic,0,none needed
+03_sourcing,how each non-JLC line gets onto the board,./run tools/build_report.py analysis/03_sourcing,cost model in figures.py,0,none needed
+11_board_1rx,what turns the 2-RX board into the 1-RX board,./run tools/build_report.py analysis/11_board_1rx,LTspice (spicelib); Python hand models; pcbnew; grid router,1,no .asc (known gap)
+12_rail_loads,does the buck inductor hold the real rail currents,./run tools/build_report.py analysis/12_rail_loads,Python models; kicad-cli netlists,0,none needed
+13_parts_final,the record of every parts decision on both boards,./run tools/build_report.py analysis/13_parts_final,records check; pcbnew and kicad-cli figures,0,none needed
+14_parts_availability,is every fitted part in stock for board_quantity boards,./run tools/build_report.py analysis/14_parts_availability,stock snapshot rule of parts/availability_report.py,0,none needed
+15_rx1_powerup,do the 1-RX ADC pins stay inside their clamp limits through power-up,./run tools/build_report.py analysis/15_rx1_powerup,LTspice (spicelib); pcbnew grid search; kicad-cli netlist walk,4,no .asc (known gap)
+16_adc_2rx,can the 2-RX U8 become the AD9238: power; routing; input drive,./run tools/build_report.py analysis/16_adc_2rx,Freerouting 2.5.0; LTspice (spicelib); pcbnew; Python power model,1,no .asc (known gap); routed boards open in KiCad
+19_schematic_changes,which schematic changes are applied to both boards,./run tools/build_report.py analysis/19_schematic_changes,netlist diffs; pcbnew; strict BOM check,0,none needed
+20_adc_2rx_apply,AD9238 (U8) and RT9013 (U39) applied: thermal; supply rejection; power-up,./run tools/build_report.py analysis/20_adc_2rx_apply,LTspice (spicelib); Python thermal and PSRR models; kicad-cli,1,no .asc (known gap)
