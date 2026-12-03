@@ -1,0 +1,368 @@
+#!/usr/bin/env python3
+"""rf-01 step 2: write analysis/17_rf_chain/stages.csv, the per-stage RF numbers at 5.8 GHz.
+
+One row per stage of chain.yaml (2-RX) and chain_1rx.yaml (1-RX); a stage whose parts and numbers
+are the same on both boards has one row with boards = "2rx,1rx". Columns:
+
+  stage_id, boards, refdes, part, role, freq_ghz, freq_note,
+  gain_db / gain_src            gain (+) or loss (-) at 5.8 GHz, dB; IF amp: differential voltage gain
+  nf_db / nf_src                noise figure (a passive at 290 K: its loss)
+  op1db_dbm / op1db_src         output 1 dB compression point
+  max_in_dbm / max_in_src       highest input the part takes (absolute maximum, rated power or the top of
+                                the recommended range; max_in_src says which)
+  min_in_dbm / min_in_src       lowest recommended input (LO drive, PLL RFIN)
+  out_level_dbm / out_level_src output level of a source (VCO)
+  fs_vpp / snr_dbc / adc_src    ADC full scale (differential, V p-p) and SNR
+  gain_includes                 what else the gain number contains (the ADL5802 conversion gain includes
+                                its balun, so step 3 must not count the balun twice)
+  data_basis                    datasheet | datasheet+s2p | datasheet-only | computed | assumed | unpublished
+  sparam_file, sparam_s21_db    vendor S-parameter file (par-02 manifest id) and its |S21| at 5.8 GHz
+  note
+
+Every value cell has a source cell naming the par-02 manifest id (datasheets/manifest.yaml), the PDF page
+and the test condition, or the repo file it is computed from. Page numbers are PDF pages. Where a figure
+is read from a graph the source says so. Run:  ./run uv run python analysis/17_rf_chain/build_stages.py
+"""
+import csv
+import math
+import sys
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+OUT = Path(__file__).resolve().parent / "stages.csv"
+FILES = ROOT / "datasheets" / "files"
+F0 = 5.8e9
+
+COLUMNS = ["stage_id", "boards", "refdes", "part", "role", "freq_ghz", "freq_note",
+           "gain_db", "gain_src", "nf_db", "nf_src", "op1db_dbm", "op1db_src",
+           "max_in_dbm", "max_in_src", "min_in_dbm", "min_in_src",
+           "out_level_dbm", "out_level_src", "fs_vpp", "snr_dbc", "adc_src",
+           "gain_includes", "data_basis", "sparam_file", "sparam_s21_db", "note"]
+
+
+# ---- Touchstone ------------------------------------------------------------------------------------------
+def read_touchstone(text, nports):
+    """Return (freqs_hz, {(i, j): [dB]}) from a dB/angle Touchstone text (nports 2 or 3)."""
+    unit, fmt = 1.0, None
+    nums = []
+    for ln in text.splitlines():
+        ln = ln.strip()
+        if not ln or ln.startswith("!"):
+            continue
+        if ln.startswith("#"):
+            tok = ln[1:].upper().split()
+            unit = {"HZ": 1.0, "KHZ": 1e3, "MHZ": 1e6, "GHZ": 1e9}[tok[0]]
+            fmt = tok[2]
+            continue
+        nums += [float(x) for x in ln.split()]
+    if fmt != "DB":
+        raise ValueError("only dB/angle Touchstone is handled")
+    per = 1 + 2 * nports * nports
+    freqs, data = [], {(i, j): [] for i in range(nports) for j in range(nports)}
+    for k in range(0, len(nums) - per + 1, per):
+        rec = nums[k:k + per]
+        freqs.append(rec[0] * unit)
+        vals = rec[1:]
+        for i in range(nports):
+            for j in range(nports):
+                # 2-port files list S11 S21 S12 S22; 3-port files list S11 S12 S13 / S21 ... row by row
+                idx = (j * 2 + i) if nports == 2 else (i * nports + j)
+                data[(i, j)].append(vals[2 * idx])
+    return freqs, data
+
+
+def at(freqs, db, f=F0):
+    """Linear interpolation in dB at f (exact points are returned as they are)."""
+    for a, b, x, y in zip(freqs, freqs[1:], db, db[1:]):
+        if a <= f <= b:
+            return x if b == a else x + (y - x) * (f - a) / (b - a)
+    raise ValueError(f"{f} Hz outside the file")
+
+
+def sparams():
+    """The three vendor files on file (par-02): TRF37A73 s2p (zip), QPA9501 s2p, Johanson 5400BL15B050 s3p."""
+    out = {}
+    with zipfile.ZipFile(FILES / "ti" / "slam237.zip") as z:
+        name = next(n for n in z.namelist() if n.lower().endswith(".s2p"))
+        out["trf"] = read_touchstone(z.read(name).decode(errors="ignore"), 2)
+    out["qpa"] = read_touchstone((FILES / "qorvo" / "qpa9501.s2p").read_text(errors="ignore"), 2)
+    out["bal"] = read_touchstone((FILES / "johanson" / "5400bl15b050.s3p").read_text(errors="ignore"), 3)
+    return out
+
+
+def balun_il(s3):
+    """Mean insertion loss of the unbalanced port to the two balanced ports (power sum), dB, at 5.8 GHz."""
+    f, d = s3
+    s21 = at(f, d[(1, 0)])
+    s31 = at(f, d[(2, 0)])
+    return -10 * math.log10(10 ** (s21 / 10) + 10 ** (s31 / 10)), s21, s31, at(f, d[(0, 0)])
+
+
+# ---- hand calculations -------------------------------------------------------------------------------------
+def star_splitter(r=16.9, z0=50.0):
+    """3-resistor star, all arms r ohm, ports 50 ohm: S21 in dB (any pair), and the share of the input power
+    that the input arm resistor dissipates. Worked by hand in tests/test_level_plan.py as well."""
+    zin = r + (r + z0) / 2          # input arm + the two output arms (r + z0 each) in parallel
+    # source Vs = 1 with z0 behind it: current i = Vs / (z0 + zin); centre node = i * (r + z0) / 2
+    i = 1.0 / (z0 + zin)
+    vcenter = i * (r + z0) / 2
+    vb = vcenter * z0 / (r + z0)    # voltage across the 50 ohm load of one output port
+    s21 = 2 * vb                    # S21 = 2 V2 / Vs for equal port impedances
+    p_in = i * i * zin              # power into the arm network
+    p_r_in = i * i * r              # of which in the input arm resistor
+    return 20 * math.log10(s21), p_r_in / p_in, zin
+
+
+def dbm(w):
+    return 10 * math.log10(w / 1e-3)
+
+
+def build():
+    sp = sparams()
+    f_t, d_t = sp["trf"]
+    trf_s21 = at(f_t, d_t[(1, 0)])
+    f_q, d_q = sp["qpa"]
+    qpa_s21 = at(f_q, d_q[(1, 0)])
+    bal_il, bal_s21, bal_s31, bal_s11 = balun_il(sp["bal"])
+    split_s21, split_share, split_zin = star_splitter()
+    split_max = dbm(0.0625 / split_share)          # 1/16 W on the input arm resistor R9
+
+    TRF_DS = "ti-trf37a73-datasheet"
+    rows = []
+
+    def add(**kw):
+        row = {c: "" for c in COLUMNS}
+        row.update({k: ("" if v is None else v) for k, v in kw.items()})
+        row["freq_ghz"] = row["freq_ghz"] if row["freq_ghz"] != "" else 5.8
+        rows.append(row)
+        return row
+
+    r = lambda x, n=2: round(x, n)
+    ASM_C = ("assumed: 0.1 dB, the figure par-07 uses for C300 (analysis/02_pa/candidates.yaml, 'Drive at RFIN'); "
+             "no S-parameter file for the part (dk-cl05c100jb5nnnc p1: C0G 10 pF 0402, no RF data), step 4 checks it")
+    ASM_C18 = ("assumed: 0.1 dB as for C300 (analysis/02_pa/candidates.yaml); no S-parameter file for the part "
+               "(dk-0402cg180j500nt: C0G 18 pF 0402, no RF data), step 4 checks it")
+    BOTH = "2rx,1rx"
+
+    # ---- VCO and splitter ---------------------------------------------------------------------------------------
+    add(stage_id="vco", boards=BOTH, refdes="U10", part="HMC431LP4E", role="VCO, source of TX, LO and PLL feed",
+        freq_note="band 5.5-6.1 GHz; power is not stated at 5.8 GHz alone",
+        out_level_dbm=2, out_level_src="adi-hmc431lp4-datasheet p1 Electrical Specifications: Power Output typ +2 dBm (min -1 dBm), Vcc 3 V, 25 C; "
+        "p2 'Output Power vs. Tuning Voltage' graph",
+        data_basis="datasheet", note="source: gain, NF and compression do not apply; harmonics 2nd -15 dBc, 3rd -30 dBc (p1)")
+    for sid, ref, role, extra in [
+            ("split_in", "R9", "splitter input arm (3 x 16.9 ohm star)", "input arm; carries the input current of the star"),
+            ("split_tx", "R11", "splitter arm to the TX pad U12", "arm to the TX pad"),
+            ("split_pll", "R12", "splitter arm to the ADF4158 RFIN", "arm to the PLL")]:
+        row = dict(stage_id=sid, boards=BOTH, refdes=ref, part="0402WGF169JTCE 16.9 ohm 1% 1/16 W", role=role,
+                   data_basis="computed", note=extra)
+        if sid == "split_in":
+            row.update(max_in_dbm=r(split_max), max_in_src=(
+                f"computed: 1/16 W on R9 (dk-0402wgf169jtce: 0402 'WG' = 1/16 W) / {split_share:.4f} share of the input power in R9 "
+                "(star with 50 ohm ports)"))
+        else:
+            row.update(gain_db=r(split_s21), gain_src=(
+                f"computed: 3 x 16.9 ohm star in 50 ohm ports, S21 = 2 Vb/Vs = {split_s21:.3f} dB (an ideal 16.67 ohm star gives -6.02 dB); "
+                "value 16.9 ohm from dk-0402wgf169jtce (169J = 16.9 ohm), netlist R9 R11 R12"),
+                nf_db=r(-split_s21), nf_src="computed: matched passive at 290 K, NF = loss")
+            row["note"] = extra + f"; the star input impedance is {split_zin:.2f} ohm (match to 50 ohm: S11 about -37 dB); 1% resistor spread changes the loss by under 0.05 dB"
+        add(**row)
+    # ---- TX path --------------------------------------------------------------------------------------------------
+    add(stage_id="pad_tx", boards=BOTH, refdes="U12", part="YAT-3A+", role="3 dB attenuator ahead of the PA",
+        freq_note="typical performance table lists 5.0 and 8.0 GHz; 5.8 GHz is interpolated between them",
+        gain_db=-2.92, gain_src="minicircuits-yat-3a-datasheet p4 Typical Performance Data, 25 C, 50 ohm CPW, Pin -10 dBm: 2.91 dB at 5.0 GHz, 2.95 dB at 8.0 GHz (interpolated); p2 limits at 5-15 GHz 2.5 min, 2.98 typ, 3.5 max",
+        nf_db=2.92, nf_src="computed: matched passive at 290 K, NF = loss",
+        max_in_dbm=33.0, max_in_src="minicircuits-yat-3a-datasheet p2 Maximum Ratings: RF input power 2 W at 25 C case (derated linearly to 1 W at 85 C)",
+        data_basis="datasheet", note="VSWR 1.11 at 5 GHz, 1.20 typ 5-15 GHz (p2, p4); no S-parameter file on file")
+    add(stage_id="dcblock_pa", boards=BOTH, refdes="C300", part="CL05C100JB5NNNC 10 pF", role="DC block between pad and PA",
+        gain_db=-0.1, gain_src=ASM_C, nf_db=0.1, nf_src="computed: passive at 290 K, NF = loss",
+        data_basis="assumed")
+    add(stage_id="pa", boards=BOTH, refdes="U14", part="QPA9501TR13", role="power amplifier",
+        freq_note="the datasheet lists 5800 MHz",
+        gain_db=32, gain_src=(f"qorvo-qpa9501-datasheet p2 Electrical Specifications, 5800 MHz Small Signal Gain typ 32 dB (min 29.5, max 36), "
+                              f"VCC 5.0 V, PA_EN 3.0 V, 25 C; the 2015 S-parameter file reads {qpa_s21:.2f} dB at 5.8 GHz (bias not stated)"),
+        nf_db=7, nf_src="qorvo-qpa9501-datasheet p2 Noise Figure typ 7 dB (no frequency stated), same conditions",
+        op1db_dbm=33, op1db_src="qorvo-qpa9501-datasheet p2 P1dB at 5800 MHz typ +33 dBm (min +29.5 dBm), same conditions",
+        max_in_dbm=5, max_in_src="qorvo-qpa9501-datasheet p2 Absolute Maximum Ratings: RF input power, CW, 50 ohm, 25 C, +5 dBm",
+        data_basis="datasheet+s2p", sparam_file="qorvo-qpa9501-sparams", sparam_s21_db=r(qpa_s21),
+        note="Psat not given; input P1dB about +2 dBm (33 - 32 + 1, derived); Icc 450-650 mA at 22 dBm average (p2); Value field of U14 still reads TQP5525, MPN QPA9501TR13")
+    add(stage_id="coupler", boards=BOTH, refdes="Z1", part="printed 15 dB directional coupler",
+        role="through path U14 to SMA U15 (coupled port goes to the LO pad U3)",
+        gain_db=-0.5, gain_src="assumed: about 0.5 dB U14 to the SMA (3.3 mm of line plus the printed coupler; ideal through loss 0.14 dB = 10 log10(1 - 10^-1.5)); analysis/02_pa/candidates.yaml 'Output loss', directive par-07; no datasheet exists",
+        nf_db=0.5, nf_src="computed: passive at 290 K, NF = loss",
+        data_basis="assumed", note="no vendor data; the coupler was tuned by CST in the upstream design (docs/surveys/upstream-survey.md, commit 5bd5c1a); measure with a VNA or a coax test point before relying on it")
+    add(stage_id="coupler_cpl", boards=BOTH, refdes="Z1", part="printed 15 dB directional coupler",
+        role="coupled port to the LO pad U3 (stage id 'coupler' in the chain files, port out_coupled)",
+        gain_db=-15.0, gain_src="assumed: nominal 15 dB coupling from the footprint name Directional_Coupler_15dB_0.169mm_v2 and the symbol value '15dB COUPLER' (netlist Z1); no datasheet; ideal coupler, loss of the line to the pad not included",
+        nf_db=15.0, nf_src="computed: passive at 290 K, NF = loss",
+        data_basis="assumed", note="the coupling at 5.8 GHz is unmeasured; the LO level scales with it dB for dB")
+    add(stage_id="coupler_term", boards=BOTH, refdes="R17", part="0402WGF499JTCE 49.9 ohm", role="termination of the isolated port",
+        data_basis="unpublished", note="no RF number: it takes only the leakage of the isolated port")
+    add(stage_id="tx_out", boards=BOTH, refdes="U15", part="CONSMA003.062", role="TX antenna connector",
+        data_basis="unpublished", note="dk-consma003.062 is a mechanical drawing, no VSWR or insertion loss; connector loss is inside the 0.5 dB assumed for the coupler row; the 1-RX board has not decided its SMA (rx1-sma)")
+
+    # ---- LO path ----------------------------------------------------------------------------------------------------
+    add(stage_id="pad_lo", boards=BOTH, refdes="U3", part="PAT1220-C-6DB-T5", role="6 dB attenuator on the coupled LO",
+        gain_db=-6.0, gain_src="pat1220-attenuator-datasheet p4 'PAT1220 6dB attenuation' graph (read from the graph: -6.0 dB flat to 10 GHz); p1 tolerance +-0.3 dB (PAT1220 column)",
+        nf_db=6.0, nf_src="computed: matched passive at 290 K, NF = loss",
+        max_in_dbm=20.0, max_in_src="pat1220-attenuator-datasheet p1 Rated power 100 mW (PAT1220) at 70 C ambient; derating curve p3",
+        data_basis="datasheet", note="operating frequency DC-10 GHz, VSWR <1.3 (p1; the DC-3 GHz limit in analysis/02_pa is the PAT1632's column, not the PAT1220's); the susumu-pat1220-model S-parameter file is not on file")
+    add(stage_id="lo_vias", boards=BOTH, refdes="F1,F2", part="Via", role="RF vias carrying /LO to the mixer sheet",
+        data_basis="unpublished", note="no vendor data; EM effect is out of scope of rf-01")
+    # balun rows: 2-RX Johanson file, 1-RX TDK datasheet only
+    j_note = (f"S-parameter file johanson-5400bl15b050-sparams (measured 9 May 2008): S21 {bal_s21:.2f} dB and S31 {bal_s31:.2f} dB to the two "
+              f"balanced ports, S11 {bal_s11:.1f} dB at 5.8 GHz; the file is for the legacy P/N 5400BL15B050")
+    j_gain = dict(
+        gain_db=r(-bal_il), gain_src=(f"johanson-5400bl15b050-sparams: power sum of |S21|^2 and |S31|^2 at 5.8 GHz = {bal_il:.2f} dB loss; "
+                                      "johanson-5400bl15b0050001e-datasheet p1 Insertion Loss 1.0 dB max (passband 4900-5875 MHz)"),
+        nf_db=r(bal_il), nf_src="computed: passive at 290 K, NF = loss",
+        max_in_dbm=33.0, max_in_src="johanson-5400bl15b0050001e-datasheet p1 Maximum Ratings: power capacity 2 W max CW",
+        data_basis="datasheet+s2p", sparam_file="johanson-5400bl15b050-sparams", sparam_s21_db=r(bal_s21),
+        note=j_note + "; phase difference 180 +-10 deg, amplitude difference 2 dB max, return loss 9.5 dB min (datasheet p1)")
+    t_gain = dict(
+        gain_db=-0.8, gain_src="tdk-hhm1907b1-datasheet p3 Electrical Characteristics: insertion loss 0.8 dB max, 4900-5950 MHz (no typical value given)",
+        nf_db=0.8, nf_src="computed: passive at 290 K, NF = loss (worst case)",
+        data_basis="datasheet-only",
+        note="datasheet-only (no S-parameter file on file): amplitude balance +-2.5 dB, phase balance 170-190 deg, return loss 10 dB min at the unbalanced port (p3); "
+             "no power rating stated, so max input is not published; the 0.8 dB is the maximum, a typical loss is lower")
+    add(stage_id="balun_lo", boards="2rx", refdes="U26", part="5400BL15B0050001E", role="LO balun (single-ended to differential)", **j_gain)
+    add(stage_id="balun_lo", boards="1rx", refdes="U26", part="HHM1907B1", role="LO balun (single-ended to differential)", **t_gain)
+    add(stage_id="dcblock_lo", boards=BOTH, refdes="C109,C110", part="CL05C100JB5NNNC 10 pF", role="LO DC blocks to the mixer",
+        gain_db=-0.1, gain_src=ASM_C, nf_db=0.1, nf_src="computed: passive at 290 K, NF = loss", data_basis="assumed")
+
+    # ---- mixer, per-board notes -----------------------------------------------------------------------------------
+    mix_common = dict(
+        refdes="U29", part="ADL5802ACPZ-R7",
+        freq_note="the datasheet lists 5500 MHz (gain, NF, P1dB, IP3) and plots gain vs RF 4.9-6.1 GHz; 5800 MHz appears only in the blocking row and the spur table",
+        gain_db=-3.0,
+        gain_src="adi-adl5802-datasheet p4 Table 1, Dynamic Performance at fRF = 5500 MHz: Power Conversion Gain -3 dB (fn 15, 16: VS 5 V, VSET 4.8 V, LO 0 dBm, IF 380 MHz); p18 Fig. 54 (read from the graph) shows about -2.3 dB at 5.8 GHz, 25 C",
+        nf_db=14, nf_src="adi-adl5802-datasheet p4 Table 1 at fRF = 5500 MHz: SSB noise figure 14 dB (VSET 4.8 V, LO 0 dBm); p18 Fig. 57 NF vs VSET",
+        op1db_dbm=9, op1db_src="derived: input P1dB +13 dBm (adi-adl5802-datasheet p4 Table 1, fRF = 5500 MHz) + conversion gain -3 dB - 1 dB; the part is a mixer, so this is the equivalent output level into a 200 ohm differential load, not a datasheet figure",
+        max_in_dbm=20, max_in_src="adi-adl5802-datasheet p5 Table 2 Absolute Maximum Ratings: RF input power 20 dBm (recommended input P1dB +13 dBm, p4)",
+        gain_includes="RF balun 5400BL15B050, 4:1 IF transformer TC4-1W+ and PCB loss (p4 fn 16): do not subtract the balun row again without adding its loss back",
+        data_basis="datasheet")
+    mix_note_2 = ("no S-parameter file on file (adi-adl5802-sparams is a pending user-fetch, docs/user-fetch.md); RF channel stage 'mixer' of both receive paths (RF1 and RF2); VSET bias is R49 2 k with R50 DNP (board), the datasheet figures are at VSET 4.8 V; "
+                  "IF load on the board is 49.9 ohm pull-ups (R51-R54) with the op amp input behind it, not the 200 ohm / TC4-1W+ of the test circuit; "
+                  "IF2/OP2 is RX1 (P1), IF1/OP1 is RX2 (P2)")
+    mix_note_1 = ("no S-parameter file on file (adi-adl5802-sparams is a pending user-fetch); only RF2 / OP2 (RX1, P1) is used; the balun in front is the TDK HHM1907B1, so the 5400BL15B050 loss inside the -3 dB is not the board's; "
+                  "VSET bias is R49 2 k with R50 DNP, datasheet figures are at VSET 4.8 V; IF load is 49.9 ohm pull-ups with the op amp behind")
+    add(stage_id="mixer", boards="2rx", role="dual down-converter, RF1 and RF2 into OP1 and OP2", note=mix_note_2, **mix_common)
+    add(stage_id="mixer", boards="1rx", role="dual down-converter, RF2 only", note=mix_note_1, **mix_common)
+    add(stage_id="mixer_lo", boards=BOTH, refdes="U29", part="ADL5802ACPZ-R7", role="mixer LO input (shared by both channels), pins 9 and 10",
+        freq_note="LO frequency range 100-6000 MHz; the LO is 153-380 MHz below the RF in the test circuits, the radar LO equals the transmit frequency less the beat",
+        min_in_dbm=-10, min_in_src="adi-adl5802-datasheet p3 Table 1 LO Interface: LO Power min -10 dBm (typ 0 dBm, max +10 dBm)",
+        max_in_dbm=10, max_in_src="adi-adl5802-datasheet p3 Table 1 LO Interface: LO Power max +10 dBm (top of the specified range; no separate absolute maximum for the LO pins in Table 2, p5)",
+        data_basis="datasheet", note="LO return loss 18 dB typ, 50 ohm, ac-coupled (p3, p6); the datasheet's 5.5 GHz figures use 0 dBm LO")
+
+    # ---- PLL feed -----------------------------------------------------------------------------------------------------
+    add(stage_id="dcblock_pll", boards=BOTH, refdes="C11,C8", part="CL05C100JB5NNNC 10 pF", role="DC block into the ADF4158 RFINA (C8 bypasses RFINB)",
+        gain_db=-0.1, gain_src=ASM_C, nf_db=0.1, nf_src="computed: passive at 290 K, NF = loss", data_basis="assumed")
+    add(stage_id="pll", boards=BOTH, refdes="U1", part="ADF4158CCPZ-RL7", role="PLL synthesizer, RFINA",
+        freq_note="the RF input range 0.5-6.1 GHz; -10 to 0 dBm applies above 4 GHz",
+        min_in_dbm=-10, min_in_src="adi-adf4158-datasheet p4 Table 1: RF Input Frequency (RFIN) 0.5-6.1 GHz, -10 dBm minimum to 0 dBm maximum",
+        max_in_dbm=0, max_in_src="adi-adf4158-datasheet p4 Table 1: 0 dBm maximum (the top of the specified range)",
+        data_basis="datasheet",
+        note="phase detector frequency max 32 MHz (adi-adf4158-datasheet p4 Table 1, 'Phase Detector Frequency'); the firmware runs 40 MHz with R counter 1, see step 3 and docs/surveys/upstream-survey.md")
+
+    # ---- receive chains ---------------------------------------------------------------------------------------------
+    def rx_chain(pref, ant, lna, dc1, gain, dc2, balun, dc3, boards, bal_rows):
+        add(stage_id=f"{pref}_sma", boards=boards, refdes=",".join(ant), part="CONSMA003.062 + 0.5 pF shunt GJM1555C1HR50WB01D", role=f"RX antenna connector {ant[0]}; {ant[1]} 0.5 pF shunt on the LNA input",
+            data_basis="unpublished",
+            note="no connector RF data (dk-consma003.062 is a drawing); the 0.5 pF shunt (GJM1555C1HR50WB01D) is the input match the SKY65404 datasheet asks for (p2) and is checked in step 4 with the Murata S-parameter file")
+        add(stage_id=f"{pref}_lna", boards=boards, refdes=lna, part="SKY65404-31", role=f"LNA {lna}",
+            freq_note="the datasheet gives band figures for 4900-5900 MHz; none at 5.8 GHz alone",
+            gain_db=13, gain_src="skyworks-sky65404-datasheet p3 Table 4, 4900-5900 MHz, Enable Mode: gain typ 13 dB (min 11, max 16), VCC 3 V, V_ENABLE 3 V, 25 C",
+            nf_db=1.0, nf_src="skyworks-sky65404-datasheet p3 Table 4: noise figure typ 1.0 dB (0.8 min, 1.5 max), same band and conditions",
+            op1db_dbm=8, op1db_src="derived: in-band input P1dB -4 dBm typ (skyworks-sky65404-datasheet p3 Table 4, min -5, max -2) + gain 13 dB - 1 dB; the datasheet gives no output P1dB",
+            max_in_dbm=1, max_in_src="skyworks-sky65404-datasheet p2 Table 2 Absolute Maximum Ratings: RF input power +1 dBm with the LNA enabled (+10 dBm disabled)",
+            data_basis="datasheet",
+            note="IIP3 +7 dBm typ (p3); S-parameters are shown only as a graph (p4 Fig. 3), the S2P file skyworks-sky65404-sparams is a pending user-fetch (docs/user-fetch.md)")
+        add(stage_id=f"{pref}_dc1", boards=boards, refdes=dc1, part="0402CG180J500NT 18 pF", role="DC block between LNA and gain block",
+            gain_db=-0.1, gain_src=ASM_C18, nf_db=0.1, nf_src="computed: passive at 290 K, NF = loss", data_basis="assumed")
+        add(stage_id=f"{pref}_gain", boards=boards, refdes=gain, part="TRF37A73IDSGR", role=f"gain block {gain[0]}",
+            freq_note="datasheet table lists 5000 and 6000 MHz; 5.8 GHz from the S2P file and the graphs",
+            gain_db=r(trf_s21, 1), gain_src=(f"ti-trf37a73-sparams (SLAM237 HP8720D, 27 May 2014): S21 {trf_s21:.2f} dB at 5.8 GHz; "
+                                              f"{TRF_DS} p5 Table 6.5: 11 dB at 5000 MHz, 10.5 dB at 6000 MHz; VCC 3.3 V, 25 C"),
+            nf_db=5.7, nf_src=f"{TRF_DS} p7 Fig. 7 'NF vs Frequency', 25 C, 3.3 V (read from the graph at 5.8 GHz, +-0.2 dB); the table value 4.5 dB is at 2000 MHz only (p5)",
+            op1db_dbm=9.3, op1db_src=f"{TRF_DS} p6 Fig. 3 'OP1dB vs Frequency', 25 C, 3.3 V (read from the graph at 5.8 GHz, +-0.5 dB); the table value 14.5 dBm is at 2000 MHz only (p5)",
+            max_in_dbm=10, max_in_src=f"{TRF_DS} p4 Absolute Maximum Ratings: input power 10 dBm (the recommended range is < 3 dBm, p9)",
+            data_basis="datasheet+s2p", sparam_file="ti-trf37a73-sparams", sparam_s21_db=r(trf_s21),
+            note="OIP3 about 21.5 dBm at 5.8 GHz (p6 Fig. 5, read from the graph); L1/L3 9.9 nH bias choke self-resonance is step 4")
+        add(stage_id=f"{pref}_dc2", boards=boards, refdes=dc2, part="0402CG180J500NT 18 pF", role="DC block after the gain block",
+            gain_db=-0.1, gain_src=ASM_C18, nf_db=0.1, nf_src="computed: passive at 290 K, NF = loss", data_basis="assumed")
+        for bb, bal_row in bal_rows:
+            add(stage_id=f"{pref}_balun", boards=bb, refdes=balun, role=f"RF balun {balun}", **bal_row)
+        add(stage_id=f"{pref}_dc3", boards=boards, refdes=dc3, part="CL05C100JB5NNNC 10 pF", role="DC blocks to the mixer RF inputs",
+            gain_db=-0.1, gain_src=ASM_C, nf_db=0.1, nf_src="computed: passive at 290 K, NF = loss", data_basis="assumed")
+
+    # receive chain 1 (P1) is on both boards, its balun differs; receive chain 2 (P2) is on the 2-RX board only
+    rx_chain("p1", ("P1", "C48"), "U11", "C46", "U9", "C42", "U27", "C111,C112", BOTH,
+             [("2rx", dict(part="5400BL15B0050001E", **j_gain)), ("1rx", dict(part="HHM1907B1", **t_gain))])
+    rx_chain("p2", ("P2", "C57"), "U16", "C55", "U13", "C52", "U28", "C113,C114", "2rx",
+             [("2rx", dict(part="5400BL15B0050001E", **j_gain))])
+
+    # ---- IF, ADC ---------------------------------------------------------------------------------------------------------
+    lt = "adi-lt6232-datasheet"
+    amp_common = dict(
+        freq_note="IF band (beat frequency, up to about 1 MHz at the ADC), not 5.8 GHz",
+        gain_db=20.0, gain_src=("computed: differential gain R29/R26 = 10 k / 1 k = 10 = +20 dB (netlist values; chain.yaml role text); "
+                                f"{lt} p4 GBW 200 MHz at 1 MHz, VS 5 V, so the closed-loop bandwidth is about 18 MHz (noise gain 11)"),
+        data_basis="datasheet",
+        note=f"input common-mode range 1.5-4 V guaranteed by CMRR at VS = 5 V and input current abs max +-40 mA ({lt} p3, p2; the common mode is /ADC_VCMA or /ADC_VCMB), "
+             f"so a power maximum does not apply; input noise 1.1 nV/rtHz typ at 10 kHz, 1 pA/rtHz balanced current noise, Rs 10 k ({lt} p3); the NF at the IF depends on the source (mixer output with 49.9 ohm pull-ups and 1 k input resistors) and is computed in step 3; "
+             "output is rail to rail (p1); the IF filter ahead of it (L12/L13 or L14/L15 2.2 uH, C13 or C36 2.2 nF across) is a datasheet-only passive checked in step 3")
+    add(stage_id="if2_load", boards=BOTH, refdes="R53,R54,JP9,JP10", part="0402WGF499JTCE 49.9 ohm", role="IF2 open-collector loads to 5VF",
+        data_basis="unpublished", note="DC loads of the mixer outputs; test-pad jumpers JP9 and JP10 bridged; ADL5802 voltage conversion gain 5.67 dB into 200 ohm differential (adi-adl5802-datasheet p4 fn 4, p4 Table 1 at 5500 MHz)")
+    add(stage_id="if2_filter", boards=BOTH, refdes="R57,R58,L13,L12,C13,C9,C16", part="CMI201209U2R2KT 2.2 uH / 2.2 nF / 10 nF", role="IF2 filter into the amplifier",
+        freq_note="IF band", data_basis="unpublished", note="passive RLC network, corner and loss computed in step 3 from the values; inductor data: dk-cmi201209u2r2kt")
+    add(stage_id="if2_amp", boards="2rx", refdes="U45", part="LT6232CGN#PBF", role="IF2 differential amplifier (amps A and B, RX1)",
+        **amp_common)
+    add(stage_id="if2_amp", boards="1rx", refdes="U45", part="LT6231CS8#TRPBF", role="IF2 differential amplifier (amps A and B of the dual, RX1)",
+        **{**amp_common, "note": amp_common["note"] + "; the LT6231 is the dual of the same family on the same datasheet (adi-lt6232-datasheet covers LT6230/6231/6232)"})
+    add(stage_id="if2_link", boards=BOTH, refdes="R41,R42,JP5,JP6", part="0402WGF0000TCE 0 ohm", role="0 ohm links to /ADC2",
+        data_basis="unpublished", freq_note="IF band", note="DC and IF only")
+    add(stage_id="adc_rc_a", boards="2rx", refdes="R97,R99", part="0402WGF499JTCE 49.9 ohm", role="ADC channel A series resistors",
+        data_basis="unpublished", freq_note="IF band", note="series 49.9 ohm into the 7 pF sample capacitor (adi-ad9238-datasheet p4 Table 1); the RC corner is computed in step 3")
+    add(stage_id="adc_rc", boards="1rx", refdes="R97,R99", part="0402WGF499JTCE 49.9 ohm", role="ADC series resistors",
+        data_basis="unpublished", freq_note="IF band", note="series 49.9 ohm into the 7 pF input capacitance (adi-ad9237-datasheet p3 Table 1)")
+    ad38 = dict(
+        part="AD9238BSTZ-65", fs_vpp=2.0, snr_dbc=70.3,
+        adc_src=("adi-ad9238-datasheet p4 Table 1: input span 2.0 V p-p (VREF 1.0 V, SENSE to AGND, p19 Table 7, straps as built by par-16); "
+                 "p5 Table 2: SNR 70.3 dBc typ, fIN 2.4 MHz, 25 C, -0.5 dBFS, 65 MSPS grade (the board clocks 40 MSPS)"),
+        freq_note="IF band, ADC clock 40 MHz (Y2); not 5.8 GHz", data_basis="datasheet",
+        note="full scale 2 V p-p differential = +-1 V; absolute maximum at the VIN pins is -0.3 V to AVDD + 0.3 V (adi-ad9238-datasheet p7 Table 5), a voltage limit not a power; "
+             "SNR is relative to the input signal (p15); input capacitance 7 pF per pin")
+    add(stage_id="adc_a", boards="2rx", refdes="U8", role="ADC channel A (IF2, RX1, P1)", **ad38)
+    add(stage_id="adc_b", boards="2rx", refdes="U8", role="ADC channel B (IF1, RX2, P2)", **ad38)
+    add(stage_id="adc", boards="1rx", refdes="U8", part="AD9237BCPZ-40", role="ADC (IF2, RX1, P1)",
+        fs_vpp=2.0, snr_dbc=66.5,
+        adc_src=("adi-ad9237-datasheet p3 Table 1: input span 2 V p-p (VREF 1.0 V, MODE2 0 V); p4 Table 2: SNR 66.5 dBc, fIN 2.4 MHz, "
+                 "-40 grade column, 25 C (the board clocks 40 MSPS)"),
+        freq_note="IF band, ADC clock 40 MHz; not 5.8 GHz", data_basis="datasheet",
+        note="full scale 2 V p-p differential; absolute maximum at VIN+ VIN- is -0.3 V to AVDD + 0.3 V (adi-ad9237-datasheet p7 Table 5), a voltage limit not a power; the SNR column assignment (-20, -40, -65) is read from the table header order")
+    # chain 2 IF
+    add(stage_id="if1_load", boards="2rx", refdes="R51,R52,JP11,JP12", part="0402WGF499JTCE 49.9 ohm", role="IF1 open-collector loads to 5VF",
+        data_basis="unpublished", note="as if2_load (RX2, P2)")
+    add(stage_id="if1_filter", boards="2rx", refdes="R55,R56,L14,L15,C36,C37,C38", part="CMI201209U2R2KT 2.2 uH / 2.2 nF / 10 nF", role="IF1 filter into the amplifier",
+        freq_note="IF band", data_basis="unpublished", note="as if2_filter (RX2, P2)")
+    add(stage_id="if1_amp", boards="2rx", refdes="U45", part="LT6232CGN#PBF", role="IF1 differential amplifier (amps C and D, RX2)",
+        **amp_common)
+    add(stage_id="if1_link", boards="2rx", refdes="R63,R64,JP7,JP8", part="0402WGF0000TCE 0 ohm", role="0 ohm links to /ADC1",
+        data_basis="unpublished", freq_note="IF band", note="DC and IF only")
+    add(stage_id="adc_rc_b", boards="2rx", refdes="R98,R100", part="0402WGF499JTCE 49.9 ohm", role="ADC channel B series resistors",
+        data_basis="unpublished", freq_note="IF band", note="as adc_rc_a")
+    return rows
+
+
+def main():
+    rows = build()
+    with OUT.open("w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=COLUMNS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    print(f"wrote {OUT.relative_to(ROOT)}: {len(rows)} rows")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
