@@ -1,5 +1,5 @@
 # parts: BOM from the schematic with DigiKey and JLCPCB availability, and datasheets
-Status: blocked: par-19
+Status: running
 Base: falcon_development
 Land: pr
 
@@ -21,8 +21,18 @@ Amended 2026-12-02 (the user's request): the LTC2292 is hard to source, so the 2
 the JLC-stocked AD9238BSTZ-65; par-15 analyses it (power, routing A1/A2, input) and par-16 applies
 the user's choice.
 
-Both are 3 boards. The goal also holds when the 1-RX order package has been taken by JLCPCB's
-quote page with every line in stock (rx1-04).
+Amended 2026-12-03 (the user's decisions, after the design and plan review of that day):
+- Parts can be bought through JLC global sourcing, so a part is replaced only when neither JLC
+  nor DigiKey has it or the design needs the change. The 2-RX U8 goes back to the LTC2292IUP#PBF
+  with the LP5907 at U39 (par-20; par-15 and par-16 stay as the fallback record), and the 1-RX
+  baluns go back to the Johanson part and its U6 to the industrial grade (rx1-07). The 1-RX keeps
+  the AD9237 and the LT6231 for now.
+- This goal ends at the schematic baseline and the sourcing report (par-21). The layout, ordering
+  BOM and fab-package directives (rx1-06, par-18, par-05, rx1-04) and par-19 moved to the goal
+  `build`, which is planned after the analyses and the first change pass (`PLAN.md`, "Order of
+  work"). The schematics are frozen after par-20 and rx1-07 until a change pass.
+
+Both are 3 boards.
 
 ## Directives
 1. par-01: BOM export from the schematic and automated DigiKey + JLCPCB checks
@@ -64,15 +74,12 @@ quote page with every line in stock (rx1-04).
    footprint, both boards (added 2026-12-02: the user's overnight-review decisions)
 20. par-16: 2-RX ADC change: the AD9238 in place of the LTC2292 in kicad/, as the user chose after
    par-15 (added 2026-12-02 at the user's request)
-21. par-19: Runbooks: how to rerun and inspect every analysis and simulation (backfill) (added
-   2026-12-02 at the user's request)
-22. par-05: Ordering BOMs from the schematic that DigiKey and JLCPCB ingest directly (added
-   2026-11-21 at the user's request; `--project`, amended 2026-11-22)
-23. rx1-06: 1-RX Update PCB and layout, worked through interactively with the user (added
-   2026-12-02 at the user's request)
-24. rx1-04: 1-RX fabrication and JLCPCB order package (added 2026-11-22)
-25. par-18: 2-RX Update PCB and layout with the AD9238 A2 flexible re-layout, interactive with the
-   user (added 2026-12-02 at the user's request)
+21. par-20: 2-RX ADC back to the LTC2292IUP#PBF: par-16's schematic change undone, its work kept
+   as the fallback record (added 2026-12-03, the user's decision)
+22. rx1-07: 1-RX baluns back to the Johanson 5400BL15B0050001E, and U6 to the industrial grade
+   (added 2026-12-03, the user's decision)
+23. par-21: Sourcing report by route for both boards (JLC stock, buy now through JLC global
+   sourcing, needs a replacement), with the purchase list (added 2026-12-03 at the user's request)
 
 ## Notes
 - Written 2026-11-19 with goal `foundation`; re-check against `docs/surveys/upstream-survey.md`
@@ -95,10 +102,11 @@ quote page with every line in stock (rx1-04).
 - New command-line tools go into `MANUAL.md` (repo rule).
 
 ## Rules
-- Prefer parts JLCPCB stocks in enough quantity for `board_quantity`, so JLCPCB buys and places
-  them. Consign from DigiKey only when no JLC-stocked part fits, and say why none fits. Rank
-  JLC-stocked options first in every comparison and recommendation. (The user, 2026-11-21:
-  consignment delays the build a lot compared with ordering through JLCPCB.)
+- Sourcing (the user, 2026-12-03; replaces the JLC-stock-first rule of 2026-11-21): parts can be
+  bought through JLC global sourcing. A part is replaced only when neither JLC nor DigiKey has
+  it in stock for `board_quantity`, or when the design needs the change. When JLC is short, check
+  DigiKey stock and propose the sourced original before any substitute. A JLC-stocked part is
+  still the simpler buy when it is a true drop-in.
 - Record every proposed, chosen or applied change to the upstream board in
   `docs/board-changes.md`: what changed, why, the evidence, the simulation or analysis that
   covers it, and its status. A changed part with no covering simulation must say so. (The user,
@@ -106,8 +114,8 @@ quote page with every line in stock (rx1-04).
 - `kicad-1rx/` is under the same CLAUDE.md rules as `kicad/`: check `tools/kicad_ipc.py status
   --project kicad-1rx` before any write, never write while it is open, and layout and part
   choices are the user's.
-- 1-RX board: every placed part is in JLCPCB stock for `board_quantity` at the time of the order;
-  no consignment and no sourcing service. (The user, 2026-11-22.)
+- 1-RX board: sourced parts are allowed since 2026-12-03 (the baluns and U6, rx1-07). The rule of
+  2026-11-22 (every placed part in JLCPCB stock, no sourcing service) no longer holds.
 - The firmware repo `davidmhunt/fmcw3-ckflight-fw` is read only in this goal; the 1-RX firmware
   is a later goal there.
 - Reports (the user, 2026-12-02): from par-17 on, every directive's work and analysis ends in a

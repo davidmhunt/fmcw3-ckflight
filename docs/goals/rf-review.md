@@ -50,6 +50,6 @@ with one command and list their findings and open decisions.
   that the two describe the same circuit. (User decision 2026-11-20.)
 - Every writeup shows the KiCad schematic sheet or board area it analyses, exported with
   `kicad-cli sch export svg` or `kicad-cli pcb export svg`, naming the refdes and nets involved.
-- Two boards (2026-11-22): `kicad/` is the 2-RX board (AD9238 per par-15/par-16, two receive chains) and `kicad-1rx/` the 1-RX board (AD9237, receive chain 2 not fitted, JLC-stock-only substitutes; its changes are in `parts/rx1_changes.csv`). Analyse a circuit once on `kicad/` and state that it covers both when `parts/rx1_changes.csv` does not touch it; otherwise analyse it per board (`--project kicad-1rx`) and report the two side by side. Findings say which board they apply to.
+- Two boards (2026-11-22): `kicad/` is the 2-RX board (LTC2292 again since 2026-12-03, par-20; the AD9238 of par-15/par-16 is the fallback; two receive chains) and `kicad-1rx/` the 1-RX board (AD9237, receive chain 2 not fitted, JLC-stock-only substitutes; its changes are in `parts/rx1_changes.csv`). Analyse a circuit once on `kicad/` and state that it covers both when `parts/rx1_changes.csv` does not touch it; otherwise analyse it per board (`--project kicad-1rx`) and report the two side by side. Findings say which board they apply to.
 
 ## Log

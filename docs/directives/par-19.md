@@ -1,6 +1,6 @@
 # par-19: Runbooks: how to rerun and inspect every analysis and simulation (backfill)
 Status: blocked: par-19's Verify cannot pass while its own rules stand. The failures sit in analyses 14 and 19, where par-16/17 changes the board that those pipelines read. Fixing them means editing analysis inputs, such as the R19 crop refdes (C308) and the par-17 comparison baseline. Step 3 of the directive forbids that: a broken pipeline gets a 'Known gaps' line, and 'Out of scope' excludes changing any analysis result, model or circuit. Commit d653526 made exactly those fixes, and 2ac090a reverted it for that reason, recording both builds under Known gaps. Which of these do you want? (a) Accept the two known gaps and change Verify to run './run tools/build_all.py --check' per analysis, leaving out 14 and 19. This is my recommendation, because it matches the directive's own rule and the review decision in 2ac090a. (b) Re-apply d653526 as a separate directive, for example par-16/par-17 follow-up, so the analysis 14 and 19 fixes are scoped and reviewed there, and then rerun par-19. (c) Widen par-19's scope to include d653526.
-Goal: parts
+Goal: build
 Node: any
 Deliverable: doc
 Accept: user
