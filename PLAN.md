@@ -58,6 +58,19 @@ Suggested goal order after `parts`: rf-review (rf-01 feeds sim-01 and the TX-pow
 sim-spurs, then layout-review. layout-review's findings are collected for the design-change goal
 (Phase 8), not applied in place.
 
+## Analysis set (decided 2026-12-02)
+
+Analyses converge on one canonical, reproducible set, one per subsystem: power (rails, LDOs,
+sequencing), clock and PLL, RF chain, IF and ADC, FPGA I/O, layout and impedance, spurs. Each
+rebuilds from the current schematics and target set for both boards and has a runbook
+(`analysis/NN_name/README.md`, par-19). The later-phase directives build these directly and reuse
+the parts-phase models (par-11 rail loads, rx1-05 power-up, par-15/par-16 ADC input, thermal and
+supply rejection, par-07 PA) rather than re-implementing them. Every `docs/board-changes.md` row
+points to the analysis that verifies it on the current design; the original decision reports move
+to `reports/archive/` as the record of why. A consolidation directive closes sim-spurs, and a
+rebuild-everything and coverage check runs before each order. Reports are review-ready (13/14
+style). The default target set carries `if_max_hz` = 2 MHz (the user, conservative).
+
 ## Phase 0: Foundation (done)
 
 Repo restructured into `kicad/`, Docker and native `./run` wrapper, report and deck pipeline with
@@ -103,10 +116,13 @@ for 3 boards, and a fetchable datasheet, on both boards.
 - [x] rx1-03: apply the 1-RX schematic changes (accepted 2026-12-02); then the user's 1-RX layout.
 - [ ] par-15: 2-RX ADC change study, AD9238BSTZ-65 in place of the hard-to-source LTC2292
   (power, A1/A2 routing, input check); awaiting review 2026-12-02.
-- [ ] par-17 (to draft): remove the `--defer` exemption everywhere; U21 divider 150k/20k
-  (C25755/C25765) and SW1/SW2 B3U-1000P footprint on both boards.
-- [ ] par-16: apply the chosen ADC option in `kicad/` (AVDD 3.0 V, U39 RT9013-30GB(Z00) C130823,
-  thermal and PSRR checks; amendment pending).
+- [ ] par-17: `--defer` removed; U21 divider 150k/20k (C25755/C25765) and SW1/SW2 B3U-1000P
+  footprint on both boards (awaiting review 2026-12-02).
+- [ ] par-16: AD9238 A2 applied in `kicad/` (AVDD 3.0 V, U39 RT9013-30GB(Z00), OEB/PDWN
+  FPGA-driven with BAT54C clamps, VCM divider per channel; thermal, supply-rejection and power-up
+  checks) (awaiting review 2026-12-02).
+- [ ] par-19: runbooks for every analysis (backfill).
+- [ ] rx1-06 / par-18: interactive Update PCB and layout, 1-RX then 2-RX (proposed).
 - [ ] par-05: ordering BOMs DigiKey and JLC ingest directly.
 - [ ] rx1-04: 1-RX fab package, stock check `jlc_short == 0` on order day, user places the order.
 - [ ] User: 2-RX JLC sourcing order (LTC2292, PL133-37TI-R, Johanson baluns x9, ADL5802 x3,

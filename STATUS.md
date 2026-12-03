@@ -19,7 +19,7 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 | Phase | Goal | State | Directives |
 |---|---|---|---|
 | 0. Repo, tools, report pipeline | `foundation` | **done** (PR #1 merged) | 9/9 |
-| 1. Parts and availability | `parts` | **running** | 17/21 done (rx1-05, par-04, par-12, rx1-03 accepted 2026-12-02); par-15 awaiting review (2026-12-02); par-16, par-05, rx1-04 queued; par-17 to draft |
+| 1. Parts and availability | `parts` | **running** | 18/25 done (par-15 accepted 2026-12-02); par-17 and par-16 awaiting review (2026-12-02); par-19, par-05 running overnight; rx1-06, rx1-04, par-18 queued |
 | 2. RF chain level plan<br>3. Impedance and 50 Ω | `rf-review` | proposed (plan not approved) | rf-01, rf-02 |
 | 4. Testability, bring-up<br>5. ERC/DRC and layout checks | `layout-review` | proposed (plan not approved) | lay-01, lay-02, lay-03 |
 | 6. SPICE<br>7. Spurs | `sim-spurs` | proposed (plan not approved) | sim-05, sim-01 .. sim-04 |
