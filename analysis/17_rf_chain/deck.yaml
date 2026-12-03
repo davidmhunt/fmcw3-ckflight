@@ -1,0 +1,284 @@
+# Written by figures.py from the level model and findings.py; edit those, not this file.
+template: reports/templates/CPSL@Duke_Template.pptx
+slides:
+- layout: title
+  title: RF level plan of the FMCW radar boards (Rev A)
+  subtitle: 'Power, noise figure and margin from the VCO to the ADC, both boards. Target set: default'
+  subtitle_pt: 22
+- layout: bullet
+  title: Result at a glance
+  bullets:
+  - 'At typical levels: 24.43 dBm at the SMA (0.57 dB under the 25 dBm target), LO 3.10 dBm at the mixer (-10 to +10 dBm allowed), ADF4158 RFIN -4.15 dBm.'
+  - '3 checks fail: LO drive at the ADL5802, PA off (-28.90 dBm at best); ADF4158 phase detector (40 MHz in firmware); IF beat against the output band (3.00 MHz at 1500 m against 1 MHz).'
+  - 'Thin margins (2-RX, under 3 dB): PA U14 to its 1 dB point (TX) 1.57 dB; LO at U29, upper limit (PA on) 2.90 dB; ADF4158 RFIN window 2.85 dB; Gain block U9 1 dB point (leakage) 2.17 dB; ADC full scale (strong target) 0.85 dB.'
+  - 'Range: the IF band carries about 499.7 m, not the 1500 m target; as built the range for 1 m2 is 898 m on the 2-RX and 733 m on the 1-RX (ideal filter 1432 m).'
+  - 10 findings ranked by risk (2 high, 6 medium, 2 low) and 7 decisions for you; nothing under kicad/ or kicad-1rx/ was changed.
+  sources: level_plan.json; levels.csv; passives.csv
+- layout: table
+  title: Assumptions and how to read the plan
+  table: assumptions.csv
+  head:
+  - Item
+  - Value
+  - Status
+  - Where
+  widths:
+  - 2.8
+  - 5.0
+  - 1.8
+  - 3.0
+  size: 11
+  max_h: 5.2
+  note: Levels are small-signal at 5.8 GHz; compression is not fed forward. The design and performance targets are on the two slides before this one; every assumed value is named here or in the report.
+  sources: analysis/targets; level_plan.py ASSUMED, CORNERS; stages.csv
+- layout: figure
+  title: Block diagram with the typical level at each node
+  figure: block_diagram.png
+  width: 12.4
+  y: 1.15
+  bullets:
+  - Receive levels are TX leakage at 40 dB isolation (-15.57 dBm at the antenna); a 100 m2 target at 20 m gives -30.32 dBm. Chain 2 (P2, U16, U13, U28) is identical.
+  - 'Box edge is the worst margin of the stage over all corners: green pass (3 dB or more), amber marginal, red fail, grey no limit. 1-RX: same TX and LO, one receive path, TDK baluns, AD9237, LT6231.'
+  sources: chain.yaml (netlist trace); levels.csv tx_typ, lo_pa_on_typ, pll_typ, rx_p1_leakage; level_plan.json
+- layout: table
+  title: 'Level table: TX, LO and PLL feed (2-RX)'
+  table: levels_txlo.csv
+  head:
+  - Path
+  - Stage
+  - Refs
+  - In dBm
+  - Gain dB
+  - Out dBm
+  - Out low / high
+  - Worst margin dB
+  - Status
+  - Basis
+  widths:
+  - 0.55
+  - 1.9
+  - 1.2
+  - 0.7
+  - 0.7
+  - 0.75
+  - 1.3
+  - 2.0
+  - 0.85
+  - 1.9
+  size: 10.5
+  max_h: 5.3
+  fill:
+    8:
+      pass: good
+      marginal: warn
+      fail: bad
+  note: Typical corner, low and high corner outputs (PA gain 29.5 and 36 dB). The 1-RX TX, LO and PLL rows differ only by the LO balun loss. Margin is to the 1 dB point or the maximum input, the smaller, over all corners.
+  sources: levels.csv, level_plan.json; stages.csv (datasheet, page and condition per row)
+- layout: table
+  title: 'Level table: receive path 1 (2-RX)'
+  table: levels_rx.csv
+  head:
+  - Stage
+  - Refs
+  - Gain dB
+  - Cum NF dB
+  - Leakage in dBm
+  - Margin dB
+  - Strong in dBm
+  - Margin dB
+  - Status
+  - Basis
+  widths:
+  - 2.2
+  - 1.4
+  - 0.7
+  - 0.8
+  - 1.35
+  - 0.75
+  - 1.35
+  - 0.75
+  - 0.85
+  - 2.0
+  size: 11
+  max_h: 5.3
+  fill:
+    8:
+      pass: good
+      marginal: warn
+      fail: bad
+  note: 'Leakage: 40 dB isolation. Strong target: 100 m2 at 20 m. Chain 2 (U16, U13, U28) is identical. The 1-RX path has the TDK baluns (0.8 dB, datasheet only).'
+  sources: levels.csv, level_plan.json; stages.csv (datasheet, page and condition per row)
+- layout: figure
+  title: Margins to the limits, both boards
+  figure: margins.png
+  width: 11.2
+  y: 1.2
+  bullets:
+  - 'Negative or under 3 dB is a finding: LO with the PA off (18.90 dB short), U9 on leakage (2.17 dB), the ADC on a strong target (0.85 dB), PA at the high corner (1.57 dB), LO at the high corner (2.90 dB).'
+  sources: levels.csv; level_plan.json lo, pll, rx; margin_ok_db
+- layout: table
+  title: 'Checks: pass, marginal or fail'
+  table: checks.csv
+  head:
+  - Check
+  - Boards
+  - Result
+  - Status
+  - Limit and source
+  widths:
+  - 2.6
+  - 0.7
+  - 5.0
+  - 0.9
+  - 3.4
+  size: 9
+  max_h: 5.4
+  fill:
+    3:
+      pass: good
+      marginal: warn
+      fail: bad
+      info: neutral
+  note: The LO-drive and RX-compression checks each carry an explicit status. Passive rows are the step 4 checks (passives.csv).
+  sources: level_plan.json; passives.csv
+- layout: table
+  title: Findings ranked by risk
+  table: findings.csv
+  head:
+  - '#'
+  - Risk
+  - Finding
+  - Key number
+  - Boards
+  - Where
+  widths:
+  - 0.35
+  - 0.75
+  - 3.1
+  - 3.6
+  - 0.7
+  - 4.0
+  size: 10
+  max_h: 5.4
+  fill:
+    1:
+      high: bad
+      medium: warn
+      low: neutral
+  note: 'Findings only; recommendations are on the decisions slide. High: a limit exceeded in normal use; medium: under 3 dB or an assumed input.'
+  sources: findings.py; level_plan.json; passives.csv
+- layout: figure
+  title: 1. ADF4158 phase detector runs over its limit
+  figure: sch_tx_pll.png
+  width: 12.2
+  y: 1.2
+  bullets:
+  - High risk, both boards. Firmware sets the phase detector to 40 MHz (reference 40 MHz, R counter 1); the datasheet maximum is 32 MHz, so it is 8 MHz over (a code comment in the firmware also says 32 MHz). The sigma-delta circuit cannot be relied on above the limit.
+  - 'Where: U1 ADF4158 and its 40 MHz reference, sheet tx; firmware FREQ_PFD.'
+  - 'Option (not a decision): Keep 40 MHz (outside the datasheet); R counter 2 for 20 MHz (N 145 to 290, in-band phase noise +3.0 dB, loop gain x0.5; the charge pump would need 9.4 mA against 5 mA maximum, so the loop filter changes).'
+  sources: adi-adf4158-datasheet p4 Table 1, p25; firmware survey (docs/surveys/upstream-survey.md); level_plan.json pll_pfd
+- layout: figure
+  title: 2. No usable LO drive when the PA is off
+  figure: sch_tx_pa.png
+  width: 12.2
+  y: 1.2
+  bullets:
+  - High risk, both boards. The LO is the coupled port of the PA output (Z1, 15 dB, then pad U3). With the PA disabled it is at most -28.9 dBm at the ADL5802 LO pins against the -10 dBm minimum (18.9 dB short, an upper bound with the PA passing 0 dB). The receiver works only while the PA is enabled. Whether the firmware ever disables it is not known.
+  - 'Where: U14 (/PA_EN), Z1, U3 on sheet tx; U26 and U29 on sheet mixer.'
+  sources: adi-adl5802-datasheet p3 Table 1 (LO range); level_plan.json lo.off; levels.csv lo_pa_off_bound
+- layout: figure
+  title: '4. Gain block U9 (U13): margin on TX leakage'
+  figure: sch_rx1.png
+  width: 12.2
+  y: 1.2
+  bullets:
+  - Medium risk, both boards. At the target-set isolation of 40 dB the leakage is -15.57 dBm at the antenna port and the gain block U9 (U13 on 2-RX chain 2) has 2.17 dB to its 1 dB point (marginal; the LNA U11 has 11.57 dB). Isolation of 40.83 dB gives 3 dB. A 20 dBsm target nearer than 7.6 m compresses U9 on its own. The note on sheet rx1 gives U9 an IP1dB of -3 dBm; this plan reads -0.5 dBm from the datasheet graph (+-0.5 dB), and at -3 dBm the margin would be -0.33 dB. Isolation is an assumed value.
+  - 'Where: U9 and U11 on sheet rx1 (U13, U16 on rx2).'
+  sources: ti-trf37a73-datasheet (OP1dB, gain); levels.csv rx_p1_leakage; level_plan.json rx_p1.compression
+- layout: figure
+  title: IF band against the 1500 m target
+  figure: ifband.png
+  width: 10.4
+  y: 1.2
+  bullets:
+  - A 1500 m target at 300 MHz in 1 ms gives a 3.00 MHz beat. The 2 MSPS output carries 1 MHz (499.7 m), the analog IF falls 3 dB at 879 kHz (439.2 m) and the firmware 400 kHz high-pass starts at 199.9 m. Fail against the target; the range target is assumed, not set.
+  sources: level_plan.json beat, if_band; firmware survey (40 MSPS, decimate 20, 400 kHz high-pass)
+- layout: table
+  title: 1-RX board against the 2-RX board
+  table: compare.csv
+  head:
+  - Quantity
+  - 2-RX (kicad/)
+  - 1-RX (kicad-1rx/)
+  - Note
+  widths:
+  - 3.8
+  - 3.4
+  - 3.4
+  - 2.0
+  size: 11
+  max_h: 5.4
+  note: TX, LO and PLL are shared; the LO differs only by the balun U26 loss. Every finding applies to both boards.
+  sources: level_plan.json boards 2rx and 1rx; parts/rx1_changes.csv; tdk-hhm1907b1-datasheet p3
+- layout: table
+  title: Passive checks at 5.8 GHz
+  table: passives_deck.csv
+  head:
+  - Check
+  - Refs
+  - Part
+  - S21 dB
+  - S11 dB
+  - Status
+  - Basis
+  widths:
+  - 2.5
+  - 2.3
+  - 2.2
+  - 0.8
+  - 0.8
+  - 0.9
+  - 3.0
+  size: 11.5
+  max_h: 5.3
+  fill:
+    5:
+      pass: good
+      marginal: warn
+      fail: bad
+      info: neutral
+  note: Stand-in models for the 18 pF and 10 pF blocks (no vendor file); LTspice benches and schematic in sim/ (passives.asc).
+  sources: passives.csv, passives.json; sim/passives.asc
+- layout: table
+  title: Open decisions and recommendations
+  table: decisions.csv
+  head:
+  - '#'
+  - Decision
+  - Options
+  - Recommendation (yours to decide)
+  widths:
+  - 0.35
+  - 2.1
+  - 5.8
+  - 4.3
+  size: 12
+  max_h: 5.6
+  note: 'Your next actions: decide 1 to 6, and fetch the vendor files of decision 7 (docs/user-fetch.md).'
+  sources: findings.py decisions; level_plan.json
+- layout: steps
+  title: How to reproduce
+  steps:
+  - n: 1
+    head: Rebuild the report and deck
+    cmd: ./run tools/build_report.py analysis/17_rf_chain [--targets NAME]
+    why: 'Runs figures.py: level model, figures, tables, deck; writes reports/17_rf_chain.pdf, .pptx and _ppt.pdf.'
+  - n: 2
+    head: Rerun the level model, the stage table and the passive checks
+    cmd: ./run uv run python analysis/17_rf_chain/level_plan.py [--targets NAME]
+    why: build_stages.py rewrites stages.csv, passives.py the passive checks; ./run --sim and passives_sim.py rerun the LTspice benches.
+  - n: 3
+    head: Open a circuit and run the tests
+    cmd: ./run --sim-gui ltspice analysis/17_rf_chain/sim/passives.asc
+    why: 'Probe V(dc18_out), V(sh05_in), V(chk99_in). Tests: ./run uv run pytest tests/test_level_plan.py tests/test_passives.py tests/test_rf_report.py -q. Runbook: analysis/17_rf_chain/README.md.'
+  sources: analysis/17_rf_chain/README.md; MANUAL.md

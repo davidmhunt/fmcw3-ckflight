@@ -2,7 +2,7 @@
 
 The RF level plan of the radar: the chain from the VCO to the ADC traced from the netlist, per-stage
 gain, noise figure and limits, the running power at every node and the margins (rf-01). This runbook
-is complete for steps 1 to 4 (the chain files, the stage table, the level model, the passive checks); later steps of rf-01 extend it.
+is complete for steps 1 to 5 (the chain files, the stage table, the level model, the passive checks, the report and deck).
 
 ## Rebuild everything
 
@@ -16,10 +16,17 @@ then the level plan with `./run uv run python analysis/17_rf_chain/level_plan.py
 `analysis/targets/`; the default set writes `levels.csv` and `level_plan.json` here, another set writes to
 `build/NAME/`, git-ignored), then the passive checks with `./run uv run python analysis/17_rf_chain/passives.py`
 (writes `passives.csv`, `passives.json` and `sim/passives.net` and `sim/passives.asc`). Writes the report and deck to
-`reports/17_rf_chain.*`. The report build needs no simulator; the stored LTspice result of the passive benches
-(`sim/passives_ac.json`) is rerun only through its own step, below.
-The report sources `writeup.md` and `deck.yaml` do not exist yet (step 5 of rf-01), so this command does not
-build today.
+`reports/17_rf_chain.pdf`, `.pptx` and `_ppt.pdf` (gitignored). The report build needs no simulator; the stored LTspice
+result of the passive benches (`sim/passives_ac.json`) is rerun only through its own step, below.
+
+The build runs `figures.py` first. It reruns the level model for the target set (`FMCW_TARGETS`, set by
+`--targets NAME`; the default set reads the committed model, another set writes `build/NAME/levels.csv` and
+`level_plan.json`), draws the block diagram, the margins chart, the IF-band chart and the sheet crops into `build/`,
+writes every table of the report as `build/*.csv` and the numbers of `writeup.md` as `build/facts.json`, and writes
+`deck.yaml` (never edit it: edit `figures.py` or `findings.py`, where the findings, their ranking and the decisions
+with their recommendations live). `writeup.md` is the report text, with `{{fact:KEY}}` and `{{table:F.csv}}`
+placeholders filled from those files. The deck is 19 slides (limit 20) on `reports/templates/CPSL@Duke_Template.pptx`
+(not committed; keep a copy at that path). Check without building: `./run tools/build_report.py analysis/17_rf_chain --check`.
 
 ## Simulations and models
 
@@ -76,6 +83,14 @@ trace, checked by a test:
   - `LTspice -b` on a schematic hangs under Wine here; `LTspice -netlist` works, so the schematic's run is its generated
     netlist.
 
+- Report and deck (step 5): `rfdata.py` (the numbers, read from the level model through `level_plan.run`),
+  `findings.py` (ten findings ranked high, medium, low, kept apart from seven decisions with labelled recommendations) and
+  `figures.py` (figures, tables, facts, `deck.yaml`). Nothing to open in a GUI except the sheets: the figures name the
+  refdes and the sheet crops come from `kicad-cli sch export pdf` rendered by Ghostscript (the same route as analyses 13
+  and 19; no SVG rasteriser is in the tool image). Open the schematic itself with the KiCad Schematic Editor on the host
+  (`kicad/fmcw3.kicad_sch`, sheets `tx`, `rx1`, `mixer`, `opamp_amp`). Probe, to check a slide: the same number in
+  `levels.csv` or `level_plan.json`; the test below does it for every headline number.
+
 ## Inputs and sources
 
 - `kicad/fmcw3.kicad_sch` and its sheets (2-RX board, with par-16's AD9238 applied).
@@ -102,6 +117,11 @@ trace, checked by a test:
   `pad3`, `pad6`) with S21, S11, impedance, self-resonance, status (pass, marginal, fail or info), basis and source; the
   json also holds the fitted models and the splitter load sensitivity. `sim/passives.net`, `sim/passives.asc` (the
   circuits), `sim/passives_ac.json` (the LTspice result), `sim/passives_from_asc.net` (LTspice's netlist of the schematic).
+- `rfdata.py`, `findings.py`, `figures.py`, `writeup.md`, `deck.yaml` (step 5; `deck.yaml` is written by `figures.py`), and
+  `reports/17_rf_chain.pdf`, `.pptx`, `_ppt.pdf` (built, not committed). `build/` (git-ignored): `block_diagram.png`,
+  `margins.png`, `ifband.png`, `sch_*.png` (six sheet crops, 2-RX and 1-RX), the tables (`levels_txlo.csv`, `levels_rx.csv`,
+  `checks.csv`, `findings.csv`, `decisions.csv`, `compare.csv`, `assumptions.csv`, `passives_deck.csv`), `facts.json`,
+  `build/geom/` (the PDF export and renders, a cache).
 - `stages.csv`: one row per stage (51 rows): gain or loss, NF, output P1dB, maximum input (and minimum input
   for the mixer LO and PLL RFIN), VCO output level, ADC full scale and SNR, each with a source cell;
   `data_basis` says datasheet, datasheet+s2p, datasheet-only, computed, assumed or unpublished.
@@ -129,9 +149,18 @@ trace, checked by a test:
   LTspice's own netlist of it equals ours), the stored LTspice result against the hand calculation, and that the
   generated files are current.
 
+- Report and deck: `./run uv run pytest tests/test_rf_report.py -q`: every headline number of the facts, the deck and the
+  tables against the level model (the TX, LO, PLL, RX, ADC, PFD and range figures of `level_plan.json`), the pass, marginal
+  or fail of the LO-drive and RX-compression checks, the findings ranked high before medium before low with a source each,
+  every decision tied to a finding and labelled as a recommendation, the report text resolving, the deck at most 20 slides
+  as drawn on the template, the target set named, and the build for a changed target set (the model follows it).
+
 ## Known gaps
 
-- The writeup and deck are step 5 of rf-01; this runbook's rebuild command does not build them yet.
+- The deck's block diagram is the 2-RX board; the 1-RX board is shown by its numbers (the comparison slide) and by the
+  1-RX mixer sheet crop in the report. The finding texts are written for the default target set's situation; a changed set
+  changes their numbers, not their wording.
+- The sheet crops are rendered from the PDF export, at the resolution of the page (150 dpi in the figure).
 - Passive checks: the 18 pF and 10 pF DC blocks are stand-in models (no vendor file for the FH 0402CG180J500NT, nor for the
   Samsung CL05C100JB5NNNC); a user-fetch of a Murata GRM1555 18 pF file (the manifest's second choice) would replace the
   stand-in. Board pads and vias are not in the models. The 0.5 pF shunt is judged on its own: what +24% effective
