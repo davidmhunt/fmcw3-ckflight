@@ -131,6 +131,31 @@ Convention: [`analysis/README.md`](analysis/README.md).
 
   Range resolution is derived from the bandwidth.
 
+## 4a. Analyses: how to reproduce
+
+Every analysis folder has a runbook `README.md` (template: [`analysis/RUNBOOK_TEMPLATE.md`](analysis/RUNBOOK_TEMPLATE.md),
+checked by `tests/test_runbooks.py`): the one rebuild command, each simulation or model step with
+its command and the command that opens it in a GUI where one exists, the inputs with sources, the
+outputs, the tests of each headline number, and the known gaps. Each deck ends with a "How to
+reproduce" slide that points at it. A rebuild reads the stored results; a simulation is rerun only
+through its own step. Where the runbook says there is no `.asc`, the LTspice netlist is generated
+at run time and has no GUI form yet (a known gap).
+
+| Folder | What it answers | Rebuild command | Simulation tools | Runbook |
+|---|---|---|---|---|
+| `analysis/00_baseline` | how many ERC and DRC items the inherited board carries, and which goal handles each | `./run tools/build_report.py analysis/00_baseline` | none (`kicad-cli` ERC and DRC against `checks/baseline.json`) | [`README.md`](analysis/00_baseline/README.md) |
+| `analysis/01_parts` | does every BOM line have an orderable part; JLC, consign or hand-solder; cost | `./run tools/build_report.py analysis/01_parts` | none (BOM and availability tools, stored `parts/out/`) | [`README.md`](analysis/01_parts/README.md) |
+| `analysis/02_pa` | which replacement for the discontinued TQP5525 (U14) meets the board's requirements | `./run tools/build_report.py analysis/02_pa` | none (datasheet table and level arithmetic) | [`README.md`](analysis/02_pa/README.md) |
+| `analysis/03_sourcing` | how each line JLC could not assemble gets onto the board, JLC first, and its cost | `./run tools/build_report.py analysis/03_sourcing` | none (cost model in `figures.py`) | [`README.md`](analysis/03_sourcing/README.md) |
+| `analysis/11_board_1rx` | what turns the 2-RX board into the 1-RX board (U8 AD9237, RX chain 2 not fitted), and the data path | `./run tools/build_report.py analysis/11_board_1rx` | LTspice through spicelib (`./run --sim`), Python hand models, pcbnew, grid router | [`README.md`](analysis/11_board_1rx/README.md) |
+| `analysis/12_rail_loads` | does the buck inductor hold the real rail currents (1V0, 3V8, 5V6), both boards | `./run tools/build_report.py analysis/12_rail_loads` | Python models, `kicad-cli` netlists (no circuit simulation) | [`README.md`](analysis/12_rail_loads/README.md) |
+| `analysis/13_parts_final` | the record of every parts decision on both boards, with options, sourcing and follow-ups | `./run tools/build_report.py analysis/13_parts_final` | none (records check; pcbnew and `kicad-cli` figures) | [`README.md`](analysis/13_parts_final/README.md) |
+| `analysis/14_parts_availability` | is every fitted part in stock for `board_quantity` boards, by route | `./run tools/build_report.py analysis/14_parts_availability` | none (stock snapshot rule of `parts/availability_report.py`) | [`README.md`](analysis/14_parts_availability/README.md) |
+| `analysis/15_rx1_powerup` | on the 1-RX board, do the ADC pins stay inside their clamp limits through power-up and does the FPGA come up in order | `./run tools/build_report.py analysis/15_rx1_powerup` | LTspice through spicelib (`./run --sim`), pcbnew grid search, `kicad-cli` netlist walk | [`README.md`](analysis/15_rx1_powerup/README.md) |
+| `analysis/16_adc_2rx` | can the 2-RX U8 become the JLC-stocked AD9238: power, routing, input drive | `./run tools/build_report.py analysis/16_adc_2rx` | Freerouting 2.5.0 (`fmcw3-tools`), LTspice through spicelib, pcbnew, Python power model | [`README.md`](analysis/16_adc_2rx/README.md) |
+| `analysis/19_schematic_changes` | which schematic changes are applied to both boards, on whose decision, and the Update PCB list | `./run tools/build_report.py analysis/19_schematic_changes` | none (netlist diffs between git states, pcbnew, strict BOM check) | [`README.md`](analysis/19_schematic_changes/README.md) |
+| `analysis/20_adc_2rx_apply` | the AD9238 (U8) and RT9013 (U39) applied to the 2-RX schematic: thermal, supply rejection, power-up | `./run tools/build_report.py analysis/20_adc_2rx_apply` | LTspice through spicelib (`./run --sim`), Python thermal and PSRR models, `kicad-cli` | [`README.md`](analysis/20_adc_2rx_apply/README.md) |
+
 ## 5. Simulation and RF tools
 
 Which tool is used for which analysis, and why: [`docs/analysis-tools.md`](docs/analysis-tools.md).
