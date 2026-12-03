@@ -36,6 +36,14 @@ with one command and list their findings and open decisions.
   slide; findings by board with refdes and board or sheet images; tables whose numbers cite their
   source; checks and results; open decisions and the user's next actions; usable in a design
   review without the Log.
+- Runbooks (the user, 2026-12-02): every analysis folder has a `README.md` runbook following
+  `analysis/RUNBOOK_TEMPLATE.md` once par-19 adds it (until then, the same sections: "Rebuild
+  everything", "Simulations and models", "Inputs and sources", "Outputs", "Tests", "Known gaps"):
+  the rebuild command, each simulation or model step with its command and the command to open it
+  in a GUI where one exists (`./run --sim-gui ltspice <file>.asc`, openEMS) and what to probe, the
+  inputs with sources, the outputs, the tests that check each headline number, and known gaps.
+  The deck has a "How to reproduce" slide; `MANUAL.md` indexes the runbook. The reviewer runs the
+  runbook's commands.
 - Every circuit-level simulation (for example the passive checks in rf-01) is committed both as a
   netlist and as an LTspice schematic (`.asc`) that the user can open with `./run --sim-gui
   ltspice <file>.asc`. The agent draws the first version; the user may modify it. A test checks
