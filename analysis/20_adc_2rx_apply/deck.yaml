@@ -1,0 +1,239 @@
+# Written by figures.py; edit figures.py, not this file.
+template: reports/templates/CPSL@Duke_Template.pptx
+targets: false
+slides:
+- layout: title
+  title: '2-RX ADC change applied: AD9238 (A2) in kicad/, Rev A'
+  subtitle: 'par-16: what the schematic carries now, the thermal, supply-rejection and power-up results, the checks, the firmware change and the
+    hand-off for the layout. Schematic only; placement and routing stay yours.'
+  subtitle_pt: 20
+- layout: summary
+  title: The answer
+  rows:
+  - - Applied
+    - U8 = AD9238BSTZ-65 (A2), U39 = RT9013-30; 22 parts added, 5 removed, 8 values changed. 53 csv rows.
+  - - Thermal
+    - U39 111.3 C and U8 141.2 C on the 2-RX copper at 85 C air, bound (limits 125, 150 C).
+  - - Supply
+    - Noise vs ADC unresolved (no AD9238 AC PSRR); RT9013 spur passes on the datasheet curve only.
+  - - Power-up
+    - 0 of 32 cases pass without the fix, 32 of 32 with F3a + F4e.
+  - - Checks
+    - ERC 1 error (baseline 1), DRC 4 (baseline 4); BOM check passes.
+  - - Next
+    - Update PCB, placement and routing (par-18); lay-03 bring-up measurement.
+  figure: sheet_adc_u8.png
+  caption: 'Sheet adc today: U8 (AD9238) with its straps; changed parts boxed in red.'
+  sources:
+  - parts/adc2rx_changes.csv
+  - sim/thermal.json
+  - sim/psrr.json
+  - sim/powerup.json
+- layout: table
+  title: What changed in the schematic, by group
+  table: changes.csv
+  widths:
+  - 2.3
+  - 2.4
+  - 4.2
+  - 2.2
+  - 1.5
+  size: 9
+  max_h: 5.2
+  note: Every row of parts/adc2rx_changes.csv is in one group; the netlist difference from the par-12/par-17 state equals these rows (tests/test_par16_adc.py).
+  sources:
+  - parts/adc2rx_changes.csv
+  - docs/board-changes.md
+  - adi-ad9238-datasheet p.8-9, p.19, p.23, p.45
+- layout: figure
+  title: 'Sheet adc: U8 and its straps'
+  figure: sheet_adc.png
+  caption: 'Sheet adc, kicad/fmcw3.kicad_sch (par-16 step 6, commit 4e30259). Red boxes: parts changed or added: U8, U39, series arrays RN1-RN6,
+    R309-R315, D8-D12, reference, VREF, AVDD and DRVDD capacitors.'
+  sources:
+  - kicad-cli sch export pdf of kicad/
+  - parts/adc2rx_changes.csv
+- layout: figure
+  title: 'Sheet fpga: U30 and the new bus DA0-DA11'
+  figure: sheet_fpga.png
+  caption: 'Sheet fpga: U30 with the 12 new nets /fpga/DA0-DA11 on bank 35 (VCCO 3V3D); port B, OFA, OFB, OEB and PDWN keep their balls.'
+  sources:
+  - kicad-cli sch export pdf of kicad/
+  - docs/firmware-adc-change.md
+- layout: figure_pair
+  title: U39 (sheet adc) and R15 (sheet clock)
+  figures:
+  - sheet_adc_u39.png
+  - sheet_clock.png
+  caption: 'Left: U39 is the RT9013-30GB(Z00) (pins 1 and 3 on 3V8, 2 GND, 5 on /fpga/adc/3V0, pin 4 NC). Right: R15 is 68 ohm (F3a); R315 680
+    ohm is on the adc sheet.'
+  sources:
+  - richtek-rt9013-datasheet p.2
+  - kicad-cli sch export pdf of kicad/
+- layout: figure
+  title: 'Sheet power: unchanged'
+  figure: sheet_power.png
+  caption: 'The power sheet has no change: U39 sits on the adc sheet. U18 (boxed) makes /3V8, U39''s input; the buck stays the 1.1 MHz LMR51420.'
+  sources:
+  - kicad-cli sch export pdf of kicad/
+  - docs/par-03-choices.md
+- layout: table
+  title: U8 pins as applied (pin, name, net)
+  table: u8pins.csv
+  widths:
+  - 0.5
+  - 1.5
+  - 3.9
+  - 0.5
+  - 1.5
+  - 4.5
+  size: 8.5
+  max_h: 5.3
+  note: Read from the kicad-cli netlist of kicad/. Names and numbers match adi-ad9238-datasheet p.9 Table 6; DNC pins 23, 24, 42, 43 have no net.
+  sources:
+  - kicad-cli sch export netlist
+  - adi-ad9238-datasheet p.9 Table 6
+- layout: table
+  title: 'U30 pin map: old and new pin per signal'
+  table: pinmap.csv
+  widths:
+  - 2.0
+  - 1.9
+  - 0.9
+  - 2.1
+  - 2.2
+  - 2.2
+  size: 9
+  max_h: 5.2
+  note: Port B and the control pins keep their balls; port A is on 12 free bank-35 balls. For the firmware owner; the repository is read only
+    here.
+  sources:
+  - docs/firmware-adc-change.md
+  - amd xc7a100tftg256pkg.txt
+  - adi-ad9238-datasheet p.9
+- layout: table
+  title: 'Thermal: junction temperature of U39 and U8'
+  table: thermal.csv
+  widths:
+  - 3.6
+  - 1.1
+  - 1.1
+  - 1.1
+  - 0.8
+  - 4.9
+  size: 9
+  max_h: 5.0
+  note: On the 2-RX copper U39 is 111.3 C and U8 141.2 C at the bound with 85 C air next to the board; the board itself takes 8.1 W typical, so
+    the board-level ambient is an open decision.
+  sources:
+  - sim/thermal.json
+  - richtek-rt9013-datasheet p.3
+  - adi-ad9238-datasheet p.7
+  - TI SPRA953 method
+- layout: table
+  title: 'Supply rejection: RT9013-30 against LP5907-3.0'
+  table: psrr.csv
+  widths:
+  - 3.4
+  - 3.2
+  - 3.2
+  - 2.8
+  size: 9
+  max_h: 5.0
+  note: The AD9238 datasheet gives only a DC full-scale PSRR. Noise criterion (20 dB below the ADC) unresolved; spur limit -86.5 dBFS. Buck is
+    the 1.1 MHz LMR51420 (0.95 / 1.1 / 1.25 MHz).
+  sources:
+  - sim/psrr.json
+  - adi-ad9238-datasheet p.4, p.5, p.15
+  - richtek-rt9013-datasheet p.3, p.4, p.7
+  - ti-lp5907-datasheet p.5, p.10
+- layout: table
+  title: 'Power-up and 12 V removal: pins against AVDD + 0.3 V'
+  table: powerup.csv
+  widths:
+  - 3.7
+  - 3.3
+  - 3.0
+  - 2.6
+  size: 10
+  max_h: 4.3
+  note: '361 LTspice runs; main set 0 of 32 without the fix, 32 of 32 with it; 1367 of 1367 sanity checks pass. Pass mark 10 uA into the AD9238
+    clamps (p.6). RT9013 is a behavioural model (no vendor model on file). F3a is needed at AVDD 3.0 V: R15 33 ohm alone is 0.126 V over the limit
+    at 3V3D +2 % / 3V0 -2 %.'
+  sources:
+  - sim/powerup.json
+  - adi-ad9238-datasheet p.6, p.7, p.14
+  - richtek-rt9013-datasheet p.2-5
+  - analysis/15_rx1_powerup
+- layout: table
+  title: Checks run
+  table: checks.csv
+  widths:
+  - 3.0
+  - 6.5
+  - 1.8
+  - 1.3
+  size: 10
+  max_h: 4.8
+  note: ERC and DRC compare errors by type with checks/baseline.json; the baseline is not clean (upstream) and warning counts jitter, so they
+    are not compared.
+  sources:
+  - checks/baseline.json
+  - kicad-cli sch erc, pcb drc
+  - parts/bom.py --offline --check
+- layout: bullet
+  title: Firmware summary (the firmware repo is read only)
+  bullets:
+  - 'The LTC2292 multiplexed one 12-bit bus on two clock edges; the AD9238 gives both channels at once on two buses: capture both on the same
+    rising edge in adc.vhd.'
+  - Port B stays on today's balls; add adc_data_a[11:0] on F3 F4 E3 E5 D1 D3 D4 D5 C1 C3 C4 A2 (LVCMOS33, bank 35).
+  - Twos complement stays (DFS on AVDD). Drive OEB_A/B and PDWN_A/B low at start; discard the first 5 ms after wake-up.
+  - 'Latency 7 clock cycles on both buses; output delay 2 to 6 ns (p.6): about 19 ns of margin to the next rising edge.'
+  - Confirm channel order with a tone on one channel at bring-up; swap the two buffer assignments if needed.
+  sources:
+  - docs/firmware-adc-change.md
+  - adi-ad9238-datasheet p.6, p.18, p.19
+- layout: table
+  title: 'Hand-off for par-18: Update PCB and layout'
+  table: handoff.csv
+  widths:
+  - 2.6
+  - 10.0
+  size: 10
+  max_h: 5.2
+  note: Update PCB, placement and routing are yours. par-16 changed no position, track or footprint on the board.
+  sources:
+  - sim/thermal.json handoff
+  - analysis/16_adc_2rx/build/flex_moves.csv
+  - parts/adc2rx_changes.csv
+- layout: table
+  title: Open decisions and your next actions
+  table: decisions.csv
+  widths:
+  - 3.0
+  - 5.4
+  - 4.2
+  size: 10
+  max_h: 5.0
+  note: Recommendations are labelled; the choices are yours.
+  sources:
+  - sim/psrr.json
+  - sim/thermal.json
+  - sim/powerup.json
+- layout: steps
+  title: How to reproduce
+  steps:
+  - n: 1
+    head: Rebuild this report and deck
+    cmd: ./run tools/build_report.py analysis/20_adc_2rx_apply
+    why: Runs figures.py (tables, sheet images, ERC, DRC, BOM) and writes reports/20_adc_2rx_apply.pdf, .pptx, _ppt.pdf.
+  - n: 2
+    head: Check it without building
+    cmd: ./run tools/build_report.py analysis/20_adc_2rx_apply --check
+    why: Validates deck.yaml and writeup.md; the runbook is analysis/20_adc_2rx_apply/README.md (inputs, each model step, gaps).
+  - n: 3
+    head: Run the tests of the headline numbers
+    cmd: ./run uv run pytest tests/test_par16_report.py -q
+    why: Thermal, supply-rejection and power-up numbers against their stored sim/*.json; the change table against the csv.
+  sources:
+  - analysis/20_adc_2rx_apply/README.md

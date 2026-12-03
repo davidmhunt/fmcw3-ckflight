@@ -114,6 +114,13 @@ Convention: [`analysis/README.md`](analysis/README.md).
   `python3 analysis/13_parts_final/deck_gen.py` rewrites it alone. `tests/test_par13_deck.py`
   checks the structure. The template file `reports/templates/CPSL@Duke_Template.pptx` is not
   committed (built `.pptx` files never are): keep a copy at that path to build or check the deck.
+- The 2-RX AD9238 apply report (par-16, `analysis/20_adc_2rx_apply/`) has a runbook,
+  [`analysis/20_adc_2rx_apply/README.md`](analysis/20_adc_2rx_apply/README.md): the rebuild command
+  (`./run tools/build_report.py analysis/20_adc_2rx_apply`), each step with its command (thermal,
+  supply rejection, power-up board facts and simulation, the schematic apply script), the inputs, the
+  outputs, the tests of the headline numbers (`tests/test_par16_report.py`) and the known gaps.
+  `figures.py` there reads `kicad/` headless (sheet images, netlist, ERC, DRC, the BOM check) and writes
+  `deck.yaml`; it never writes under `kicad/`.
 - A deck whose slide order is fixed (the parts-availability deck) sets `targets: false` at the top
   of `deck.yaml`, so `build_report.py` adds no design- or performance-targets slides to it.
 - Built files are gitignored and never committed (`reports/archive/` too): rebuild them locally.
