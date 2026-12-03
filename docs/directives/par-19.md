@@ -26,8 +26,8 @@ user's request.)
    "How to reproduce" slide. `analysis/README.md` points to the template.
 2. [heavy] Write the runbooks, simulation analyses first: `15_rx1_powerup`, `16_adc_2rx`,
    `20_adc_2rx_apply`, `12_rail_loads`, then `19_schematic_changes`, `14_parts_availability`,
-   `13_parts_final`, `11_board_1rx`, `03_sourcing`, `02_pa`, `01_parts`, `00_baseline`. Heavy
-   because: each pipeline must be read end to end to say what each script computes, with which
+   `13_parts_final`, `11_board_1rx`, `03_sourcing`, `02_pa`, `01_parts`, `00_baseline`.
+   Heavy because: each pipeline must be read end to end to say what each script computes, with which
    model and which source, so a reviewer can check it. For each script: what it computes, the
    tool or model (LTspice through spicelib, ngspice, Freerouting, a Python model and its
    equations, kicad-cli), the exact `./run ...` command, the input files and datasheet ids and
