@@ -1,6 +1,6 @@
 # Project status
 
-**As of 2026-12-02.** A hand-kept overview across every goal and directive: where we are, what is
+**As of 2026-12-03.** A hand-kept overview across every goal and directive: where we are, what is
 waiting on whom, and what comes next. Live directive states come from `friday status`; the change
 record is `docs/board-changes.md`; part choices are `docs/par-03-choices.md`. The plan itself
 (phases, gates, scope) is `PLAN.md`. This page links to those and does not repeat them.
@@ -12,24 +12,33 @@ Two boards come out of this work (see `docs/goals/parts.md`):
 | Board | Project | What it is | Order state |
 |---|---|---|---|
 | **1-RX** | `kicad-1rx/` | One receive chain, AD9237 ADC, JLC-stocked parts only, 3 boards | Schematic changes applied (rx1-03, accepted 2026-12-02); the PCB is not updated yet (your Update PCB and layout). The 2026-11-27 order target **has slipped** |
-| **2-RX** | `kicad/` | Full upstream design, a few sourced parts, 3 boards. The LTC2292 ADC is hard to source: the AD9238BSTZ-65 (JLC stock) is under study (par-15) | Schematic fielded (par-04) and changed (par-12), both accepted 2026-12-02; the PCB is not updated yet (your Update PCB). Sourced parts expected late Dec / early Jan |
+| **2-RX** | `kicad/` | Full upstream design, a few sourced parts, 3 boards. ADC: AD9238BSTZ-65 option A2 (two buses), applied by par-16 (awaiting review) | Schematic fielded (par-04) and changed (par-12), both accepted 2026-12-02; par-17 and par-16 schematic changes awaiting review; the PCB is not updated yet (par-18, interactive). Sourced parts expected late Dec / early Jan |
 
 Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 
 | Phase | Goal | State | Directives |
 |---|---|---|---|
 | 0. Repo, tools, report pipeline | `foundation` | **done** (PR #1 merged) | 9/9 |
-| 1. Parts and availability | `parts` | **running** | 18/25 done (par-15 accepted 2026-12-02); par-17 and par-16 awaiting review (2026-12-02); par-19, par-05 running overnight; rx1-06, rx1-04, par-18 queued |
-| 2. RF chain level plan<br>3. Impedance and 50 Ω | `rf-review` | proposed (plan not approved) | rf-01, rf-02 |
+| 1. Parts and availability | `parts` | **running** | 18/25 done (par-15 accepted 2026-12-02); par-17 and par-16 awaiting review (2026-12-02); par-19 **blocked** 2026-12-03 (your scope call, below); par-05 waits behind it; rx1-06, rx1-04, par-18 queued |
+| 2. RF chain level plan<br>3. Impedance and 50 Ω | `rf-review` | **approved** 2026-12-02, run 2026-12-03 | rf-01, rf-02 both awaiting review |
 | 4. Testability, bring-up<br>5. ERC/DRC and layout checks | `layout-review` | proposed (plan not approved) | lay-01, lay-02, lay-03 |
 | 6. SPICE<br>7. Spurs | `sim-spurs` | proposed (plan not approved) | sim-05, sim-01 .. sim-04 |
 
 ## Waiting on you (the user)
 
-1. **Review par-15** (`reports/16_adc_2rx_ppt.pdf`, awaiting review 2026-12-02) and make the
-   **2-RX ADC choice**: AD9238BSTZ-65 option A1 (one muxed bus,
-   routes nearly as is, thin skew and timing margins) or A2 (two buses, wide margins, needs hand
-   layout around U8; a candidate for an interactive re-layout directive). par-16 then applies it.
+1. **Reviews (2026-12-03)**, `friday accept <id>` each:
+   - par-17 `reports/19_schematic_changes_ppt.pdf`; par-16 `reports/20_adc_2rx_apply_ppt.pdf`
+     (its step commits start before the Log's base dc0c03d; the unattributed cbeee5e is the
+     if_max_hz target, explained in the Log).
+   - rf-01 `reports/17_rf_chain_ppt.pdf` (seven decisions: the ADF4158 PFD at 40 MHz over its
+     32 MHz maximum, the LO with the PA off, the max-range target first).
+   - rf-02 `reports/18_impedance_ppt.pdf` (0.17 mm tracks read 47.1 ohm on JLC06161H-3313, inside
+     +-10 %; 0.15 mm for 50 ohm on redrawn layouts; six decisions).
+2. **par-19 is blocked** on a scope call: analyses 14 and 19 no longer rebuild after par-16/par-17,
+   and the fix (14: crop at C308; 19: compare against the pre-par-16 state) changes analysis inputs,
+   which par-19 forbids. Options: (a) accept the two known gaps and drop them from Verify,
+   (b) a separate fix directive then rerun, (c) widen par-19. par-05 starts after this.
+   Its runbook index also lacks 17_rf_chain and 18_impedance (a rerun picks them up).
 2. **Accepted 2026-12-02**: rx1-05, par-04, par-12, rx1-03 (notes in each Log). Your layout steps
    that follow:
    - **2-RX (`kicad/`, par-12 step 9)**: Update PCB from Schematic; move U12 by hand with
@@ -50,7 +59,9 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
    ADL5802ACPZ-R7 x3; LT6232CGN x3 bought 2026-11-30, due within a week) and the DigiKey CONSMA003.062 order (15 + spares;
    the 1-RX six must arrive with the 1-RX boards). Details: `docs/par-03-choices.md`, bottom.
 5. **Approve the next goal plans** (`friday approve --goal <g>`) when you want them to start:
-   `rf-review`, `sim-spurs`, `layout-review`.
+   `sim-spurs` (a refresh is drafted for your review first: current parts, sim-05 last, a sim-06
+   consolidation into the canonical analysis set), `layout-review`. `rf-review` was approved
+   2026-12-02.
 
 ## Decisions open
 
@@ -58,8 +69,9 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 |---|---|---|---|
 | VCO HMC431LP4E stock: JLC had 22 on 2026-12-01, both boards need 10 (5 each) | both | Buy 5 for the 2-RX into the JLC library with the 1-RX order / watch | par-14 mockup, item 4 |
 | 1-RX mixer spares (3 bought for 3 boards) | 1-RX | Add 2 to the 2-RX JLC sourcing order / accept none | par-13 item 8, par-14 |
-| 2-RX ADC: AD9238BSTZ-65 A1 (muxed) or A2 (two buses), or keep the LTC2292 | 2-RX | After par-15's report | par-15, par-16 |
-| Controlled-impedance stackup for the 2-RX order | 2-RX | Decide after rf-02. The 1-RX orders on upstream's JLC stackup before rf-02 runs (decided 2026-11-22, goal notes) | rf-02 |
+| ADF4158 PFD at 40 MHz (datasheet maximum 32 MHz): R counter 2 (20 MHz) with a new loop filter, the reference doubler with R 3 (26.7 MHz, not yet checked), a lower reference, or keep | both | Firmware R setting; loop-filter values in sim-03 | rf-01 decision 1 |
+| rf-01 and rf-02 decisions (LO with the PA off, range target, RX compression margin, trace widths) | both | See each report's decisions section | rf-01, rf-02 |
+| Controlled-impedance stackup for the 2-RX order | 2-RX | rf-02 reads both boards on JLC06161H-3313 (awaiting review). The 1-RX orders on upstream's JLC stackup before rf-02 runs (decided 2026-11-22, goal notes) | rf-02 |
 | Test pads / RF taps before the 2-RX order | 2-RX | Add (rework is the only later fix) or build as-is | PLAN.md Phase 4, lay-03 |
 | TX harmonic filter footprint before the TX SMA | both | Add a footprint or not | PLAN.md Phase 7, sim-04 |
 | Target band 5.60-5.90 GHz and 25 dBm extend past the ISM band | both | Regulatory, yours | `docs/board-changes.md` open findings |
@@ -80,14 +92,14 @@ B3U-1000P footprint on both boards (par-17); par-04 accepted with `--defer` to b
 
 Queued in `parts`, in goal order (all approved, all `Accept: user`):
 
-1. **par-15**: done, awaiting your review (2026-12-02).
-2. **par-17** (to draft for your approval): `--defer` removed everywhere, U21 150k/20k, SW1/SW2
-   B3U-1000P footprint, both boards.
-3. **par-16**: apply your ADC choice in `kicad/` (amendment pending: RT9013, thermal, PSRR).
-4. **par-05**: ordering BOMs that DigiKey and JLCPCB ingest directly.
+1. **par-17, par-16**: done, awaiting your review.
+2. **par-19**: blocked on your scope call (above).
+3. **par-05**: ordering BOMs; stops at step 4 for your DigiKey and JLC uploads.
+4. **rx1-06** (proposed): 1-RX Update PCB and layout, interactive.
 5. **rx1-04**: 1-RX fab and JLC order package. **You place the order.**
+6. **par-18** (proposed): 2-RX Update PCB and layout (A2 around U8), interactive.
 
-1-RX critical path: par-17 → your Update PCB and layout → par-05 → rx1-04 → order.
+1-RX critical path: par-17 accept → rx1-06 (your Update PCB and layout) → par-05 → rx1-04 → order.
 
 2-RX after `parts`: your layout for the par-12 changes; the sourced parts arrive; the reviews
 (`rf-review`, `sim-spurs`, `layout-review`) should settle before you order (PLAN.md: Phases 4
