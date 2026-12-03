@@ -239,7 +239,7 @@ slides:
 - layout: figure
   title: '3. Clock coupling capacitor: schematic'
   figure: sch_r19_both.png
-  caption: The schematic now draws R19 as C308, the DC-cut capacitor the Epson oscillator's clipped-sine output needs (par-12); the board still carries R19 until Update PCB.
+  caption: R19 is drawn as a 0 ohm link today. The Epson oscillator's clipped-sine output needs a DC-cut capacitor there.
   sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01; parts/final_parts.csv (R19); epson-tg2520smn-datasheet p.1; docs/par-03-choices.md (y2)
 - layout: followup
   title: '3. Clock coupling capacitor: follow-up, name the part'

@@ -36,8 +36,8 @@ def test_every_analysis_folder_is_indexed_once():
 def test_headline_counts_follow_the_run_results(facts):
     res = rows("run_results.csv")
     tally = Counter(r["result"] for r in res)
-    assert facts["commands"] == len(res) == 81
-    assert (facts["passed"], facts["passed_changed"], facts["exit1"]) == (67, 6, 1)
+    assert facts["commands"] == len(res) == 86
+    assert (facts["passed"], facts["passed_changed"], facts["exit1"]) == (71, 7, 1)
     assert (facts["failed"], facts["failed_fixed"], facts["failed_total"]) == (6, 1, 7)
     assert sum(tally.values()) == facts["commands"]
 

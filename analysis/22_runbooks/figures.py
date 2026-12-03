@@ -53,7 +53,7 @@ def runbook_sections(folder):
 def main():
     BUILD.mkdir(exist_ok=True)
     index, results, gaps = read("analyses.csv"), read("run_results.csv"), read("gaps.csv")
-    folders = [r["folder"] for r in index]
+    folders = [r["folder"] for r in index] + ["22_runbooks"]  # this folder's own commands are run too
     for f in folders:
         assert runbook_sections(f) == SECTIONS, f"{f}/README.md lacks the template sections"
     for r in results:

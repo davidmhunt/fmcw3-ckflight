@@ -205,5 +205,8 @@ All in `./run uv run pytest tests/test_rx1_powerup.py -q` (no simulator, no KiCa
     `clock.json` and `f4a_vin.json` reproduce exactly.
   - Run times: step 3 about 11 minutes, step 5 23 minutes, step 5 `--f1d` 31 minutes, step 9 (`chosen_space.py`) 3.4
     hours (it reproduces its four CSV files exactly).
+  - `./run tools/fetch_sources.py` (about 1 s) rewrites the tracked `datasheets/manifest.yaml` and
+    `docs/user-fetch.md` with the download results of the day (several vendor hosts answer 403 or a licence page); the
+    files were restored. `./run tools/build_report.py analysis/15_rx1_powerup --check` passes (54 slides, 12 s).
 - Results that need hardware: the LD39200 PG at low VIN (A6), the U25 EN node in the first millisecond (A16), the
   1V8 and 3V3D ramps against DS181 Table 7, the real noise on the clock net; lay-03 measures them.

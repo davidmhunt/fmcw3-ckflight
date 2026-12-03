@@ -105,10 +105,10 @@ items:
     map: {refs: [Y2, R19], label: 40 MHz oscillator, zoom: 7}
     map_note: 2-RX board; the 1-RX has it in the same place. R19 sits at the Y2 oscillator output.
     schematic:
-      refs: [Y2, C308]
+      refs: [Y2, R19]
       margin: 25
-      title: "Sheet 'clock' around Y2 and C308 (was R19), as drawn today"
-      note: The schematic now draws R19 as C308, the DC-cut capacitor the Epson oscillator's clipped-sine output needs (par-12); the board still carries R19 until Update PCB.
+      title: "Sheet 'clock' around Y2 and R19, as drawn today"
+      note: R19 is drawn as a 0 ohm link today. The Epson oscillator's clipped-sine output needs a DC-cut capacitor there.
     sources: [parts/final_parts.csv (R19), epson-tg2520smn-datasheet p.1, docs/par-03-choices.md (y2)]
 
   - key: u10_both

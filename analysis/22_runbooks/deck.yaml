@@ -4,13 +4,13 @@ targets: false
 slides:
 - layout: title
   title: 'Runbooks: how to rerun and inspect every analysis'
-  subtitle: 12 analyses, 81 commands run, 15 known gaps (par-19)
+  subtitle: 12 analyses, 86 commands run, 16 known gaps (par-19)
   subtitle_pt: 22
 - layout: bullet
   title: Result at a glance
   bullets:
   - Every analysis folder has a runbook README.md with the six template sections; tests/test_runbooks.py checks them.
-  - 'All 81 runbook commands were run: 68 pass, 6 pass but would change a committed result (restored, not committed), 7 fail (1 fixed here: a test of the old headings).'
+  - 'All 86 runbook commands were run: 72 pass, 7 pass but would change a committed result (restored, not committed), 7 fail (1 fixed here: a test of the old headings).'
   - 6 failures exist on the tree as committed and are known gaps, not caused by this directive.
   - 'None of the 7 LTspice simulations has an openable schematic yet: no runbook offers a --sim-gui command, so each is a known gap (the circuits are written as text in the Python scripts).'
   - No analysis result, model or circuit was changed.
@@ -32,7 +32,7 @@ slides:
 - layout: table
   title: Run results by analysis
   table: by_folder.csv
-  note: Total time 5.2 h; the longest command (15_rx1_powerup) took 3.4 h.
+  note: Total time 5.3 h; the longest command (15_rx1_powerup) took 3.4 h.
   sources: analysis/22_runbooks/run_results.csv (run 2026-12-02 and 03)
 - layout: figure
   title: Time of the commands, by runbook

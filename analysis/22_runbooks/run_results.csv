@@ -80,3 +80,8 @@ folder,command,result,seconds,note
 13_parts_final,./run uv run pytest tests/test_par13_deck.py -q,fail,3,test_items_citing_a_directive_not_accepted_are_marked_with_its_status: rx1-05 is done but decisions.yaml says awaiting review
 13_parts_final,./run uv run pytest tests/test_par13_figures.py -q,pass,32,
 13_parts_final,./run tools/build_report.py analysis/13_parts_final,pass,60,
+15_rx1_powerup,./run tools/build_report.py analysis/15_rx1_powerup --check,pass,12,
+15_rx1_powerup,./run tools/fetch_sources.py,pass-changed,1,rewrites datasheets/manifest.yaml and docs/user-fetch.md (download results of the day; restored)
+22_runbooks,./run tools/build_report.py analysis/22_runbooks,pass,5,
+22_runbooks,./run uv run pytest tests/test_runbooks.py -q,pass,2,
+22_runbooks,./run uv run pytest tests/test_runbooks_report.py -q,pass,3,

@@ -77,7 +77,7 @@ its output in `build/`: run without `--out`, `parts/bom.py` would rewrite the co
   `figures.py` and the netlist tests above.
 - The par-04 edit counts of its Log are 27 higher than the netlist shows on each board; the cause was not found
   (section 3 of the write-up).
-- par-16 changed the 2-RX schematic after par-17, so the par-17 steps compare S2 with state S2b (`4e30259^`, before
-  par-16), not with today (S3). "Today" (Update PCB list, divider) therefore also holds the par-16 ADC parts; this
-  report does not cover them (see `analysis/20_adc_2rx_apply`).
+- The rebuild command fails on today's tree (par-19 run, 2026-12-03): `figures.py` stops with "par-17 2-RX: parts with
+  no row: C19, C20, ... U8, U39 ...", because par-16 changed the 2-RX schematic after the register's last git state, so
+  the 2-RX netlist difference holds parts no row of `register.yaml` names. The tests of the Tests section pass.
 - Update PCB has not been run on either board: the board images show the boards before it.
