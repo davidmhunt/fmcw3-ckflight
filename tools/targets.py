@@ -36,6 +36,7 @@ PERFORMANCE = {
     "max_range_m": "m",
     "chirp_duration_s": "s",
     "antenna_gain_dbi": "dBi",
+    "if_max_hz": "Hz",
 }
 GROUPS = {"design": DESIGN, "performance": PERFORMANCE}
 STATUSES = ("assumed", "set")

@@ -51,7 +51,8 @@ def test_bandwidth_must_fit_band():
 def test_table_prints_design_first_then_performance_then_derived():
     r = tg.rows(tg.load("default"))
     groups = [row[0] for row in r[1:]]
-    assert groups == ["design"] * 7 + ["performance"] * 3 + ["derived"]
+    assert groups == ["design"] * 7 + ["performance"] * 4 + ["derived"]
+    assert dict((row[1], row[2]) for row in r[1:])["if_max_hz"] == "2,000,000"
     assert r[-1][1] == "range_resolution_m" and r[-1][4].startswith("derived")
     md = tg.format_table(tg.load("default"))
     assert md.index("freq_min_ghz") < md.index("max_range_m") < md.index("range_resolution_m")

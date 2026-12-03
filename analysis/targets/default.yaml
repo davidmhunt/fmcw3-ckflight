@@ -27,7 +27,7 @@ design:
     value: 2000000
     unit: Hz
     status: assumed
-    note: ADC sample rate after the mixer
+    note: ADC sample rate after the mixer (after decimation); real sampling at 2 MSPS covers IF up to 1 MHz only, below if_max_hz (2 MHz)
   tx_power_dbm:
     value: 25
     unit: dBm
@@ -49,7 +49,7 @@ performance:
     value: 1500
     unit: m
     status: assumed
-    note: maximum detection range
+    note: maximum detection range; with the 300 MHz / 1 ms chirp this is a 3 MHz beat, above if_max_hz (2 MHz)
   chirp_duration_s:
     value: 0.001
     unit: s
@@ -58,3 +58,8 @@ performance:
     value: 18
     unit: dBi
     status: assumed
+  if_max_hz:
+    value: 2000000
+    unit: Hz
+    status: set
+    note: set by the user 2026-12-02, a conservative upper bound of the IF band for spur and filter checks (configuration dependent; may be raised later)
