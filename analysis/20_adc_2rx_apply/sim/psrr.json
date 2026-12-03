@@ -1,0 +1,117 @@
+{
+ "source": "analysis/20_adc_2rx_apply/psrr.py (par-16 step 3)",
+ "ad9238": {
+  "psrr_table1": "+-0.01 % FSR, full-scale change over AVDD 2.7 to 3.6 V (adi-ad9238-datasheet p.4, def. p.15)",
+  "ac_psrr_given": false,
+  "gain_sensitivity_per_V": 0.00011111111111111113,
+  "noise_uVrms": 131.8359375,
+  "noise_limit_uVrms": 13.18359375,
+  "spur_limit_dBFS": -86.5,
+  "spur_limit_uV_peak": 47.31512589614803
+ },
+ "u39_load_mA": {
+  "typ": 194.7,
+  "max": 235.7
+ },
+ "ripple_3v8": {
+  "500 kHz": {
+   "dIL_pp_A": 0.19695438037326568,
+   "dV_pp_mV": 0.6154824386664552,
+   "dV_pp_mV_at_25pct_C": 2.461929754665821,
+   "fundamental_bound_mV_peak": 0.39182829000008257
+  },
+  "1.1 MHz": {
+   "dIL_pp_A": 0.0895247183514844,
+   "dV_pp_mV": 0.12716579311290396,
+   "dV_pp_mV_at_25pct_C": 0.5086631724516159,
+   "fundamental_bound_mV_peak": 0.08095625826447987
+  }
+ },
+ "ldo": {
+  "RT9013-30": {
+   "noise_uVrms": 30.0,
+   "noise_src": "richtek-rt9013-datasheet p.3: VOUT 1.5 V, COUT 1 uF, IOUT 0 mA, bandwidth not stated",
+   "psrr_src": "richtek-rt9013-datasheet p.7 PSRR graph (VIN 2.5 to 2.6 V, RT9013-15), read; p.4 -50 dB at 10 kHz",
+   "psrr_note": "the 100 mA curve peaks at -5.3 dB near 600 kHz, next to the 500 kHz buck frequency",
+   "psrr_curves": {
+    "500 kHz": {
+     "100 mA": -15.8,
+     "300 mA": -25.3,
+     "10 mA": -32.8
+    },
+    "1.1 MHz": {
+     "note": "graph ends at 1 MHz; 1 MHz values used",
+     "100 mA": -23.6,
+     "300 mA": -9.9,
+     "10 mA": -40.2
+    }
+   },
+   "noise_vs_adc_dB_no_rejection": -12.858251142710637,
+   "noise_pass_no_rejection": false,
+   "adc_rejection_needed_noise_dB": 7.141748857289363,
+   "noise_gain_path_dBFS_at_fullscale": -169.54242509439325,
+   "spur": {
+    "500 kHz": {
+     "ldo_psrr_dB": -15.8,
+     "avdd_uV_peak": 63.54710771530169,
+     "dBFS_no_rejection": -83.93808422300806,
+     "pass_no_rejection": false,
+     "adc_rejection_needed_dB": 2.5619157769919383,
+     "dBFS_no_rejection_at_25pct_C": -71.8968843964488,
+     "gain_path_dBc": -169.04353432507418
+    },
+    "1.1 MHz": {
+     "ldo_psrr_dB": -9.9,
+     "avdd_uV_peak": 25.89705786611585,
+     "dBFS_no_rejection": -91.7349914558963,
+     "pass_no_rejection": true,
+     "adc_rejection_needed_dB": 0.0,
+     "dBFS_no_rejection_at_25pct_C": -79.69379162933704,
+     "gain_path_dBc": -176.84044155796244
+    }
+   }
+  },
+  "LP5907-3.0": {
+   "noise_uVrms": 6.5,
+   "noise_src": "ti-lp5907-datasheet p.5: 10 Hz to 100 kHz, 250 mA",
+   "psrr_src": "ti-lp5907-datasheet p.10 Fig. 5-20 (VIN 3.7 V, VOUT 2.8 V, 20 to 250 mA), read",
+   "psrr_note": "the curves overlap within 2 dB at these frequencies; hidden curves lie under the drawn ones",
+   "psrr_curves": {
+    "500 kHz": {
+     "20 mA": -45.2,
+     "50 mA": -44.4,
+     "150 mA": -46.4,
+     "200 mA": -46.0
+    },
+    "1.1 MHz": {
+     "20 mA": -38.0,
+     "50 mA": -36.4
+    }
+   },
+   "noise_vs_adc_dB_no_rejection": -26.14240910424677,
+   "noise_pass_no_rejection": true,
+   "adc_rejection_needed_noise_dB": 0.0,
+   "noise_gain_path_dBFS_at_fullscale": -182.8265830559294,
+   "spur": {
+    "500 kHz": {
+     "ldo_psrr_dB": -44.4,
+     "avdd_uV_peak": 2.360998922346733,
+     "dBFS_no_rejection": -112.53808422300806,
+     "pass_no_rejection": true,
+     "adc_rejection_needed_dB": 0.0,
+     "dBFS_no_rejection_at_25pct_C": -100.4968843964488,
+     "gain_path_dBc": -197.64353432507417
+    },
+    "1.1 MHz": {
+     "ldo_psrr_dB": -36.4,
+     "avdd_uV_peak": 1.2253225532751029,
+     "dBFS_no_rejection": -118.23499145589629,
+     "pass_no_rejection": true,
+     "adc_rejection_needed_dB": 0.0,
+     "dBFS_no_rejection_at_25pct_C": -106.19379162933704,
+     "gain_path_dBc": -203.34044155796244
+    }
+   }
+  }
+ }
+}
