@@ -209,6 +209,16 @@ def test_matches_production_bom():
     # unchanged refs still have to match exactly.
     par12 = {"L5", "L6", "L7", "Y2", "U12", "U21", "R19", "C308", "C309", "R306", "R307", "R308",
              "U50", "U51"}
+    # par-16 (parts/adc2rx_changes.csv) changed, removed or added these refs on purpose: the AD9238 U8
+    # in place of the LTC2292, the RT9013-30 U39, R15 (68 ohm), the reference and supply capacitors
+    # C217, C218, C19, C20, C220, C22, C222; R20, R21, R91, R92, R93 are removed; R309-R315, RN1-RN6,
+    # D8-D12 and C310-C313 are new. Left out of both sides like par12; 15 of them are in production.
+    par16_prod = {"U8", "U39", "R15", "C217", "C218", "C19", "C20", "C220", "C22", "C222",
+                  "R20", "R21", "R91", "R92", "R93"}
+    par16 = par16_prod | {"R309", "R310", "R311", "R312", "R313", "R314", "R315", "RN1", "RN2", "RN3",
+                          "RN4", "RN5", "RN6", "D8", "D9", "D10", "D11", "D12", "C310", "C311", "C312",
+                          "C313"}
+    par12 = par12 | par16
     rows = [r for r in bom.export_rows() if r["ref"] not in par12]
     for row in rows:
         row.update({f: "" for f in bom.PART_FIELDS + bom.SPEC_FIELDS})
@@ -217,7 +227,7 @@ def test_matches_production_bom():
     assert len(prod) == 84
     prod_groups = [frozenset(p["Designator"].split(", ")) - par12 for p in prod]
     prod_groups = [g for g in prod_groups if g]
-    assert sum(g["qty"] for g in gs) == sum(len(g) for g in prod_groups) == 370 - 7   # R19 + the six others
+    assert sum(g["qty"] for g in gs) == sum(len(g) for g in prod_groups) == 370 - 7 - len(par16_prod)   # R19 + the six others (par-12), then par-16's
     # One known difference: R26, R28, R31, R38 were 500 ohm when ordered and are 1k in the
     # current schematic, so the 500 group is gone and they join the 1k group (one group fewer).
     assert len(gs) == len(prod_groups) - 1
