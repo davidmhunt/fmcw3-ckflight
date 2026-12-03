@@ -66,7 +66,11 @@ def netlists():
                              check=True, capture_output=True).stdout
         with tarfile.open(fileobj=io.BytesIO(raw)) as tf:
             tf.extractall(tmp, filter="data")
-        return {b: (export(tmp / d / s), export(ROOT / d / s)) for b, (d, s) in BOARDS.items()}
+        # after = kicad-1rx/ as it is; kicad/ as it was before par-16 step 6 (par-16 changed more of
+        # the 2-RX schematic, covered by test_par16_adc.py)
+        from pre_par16 import sch_2rx
+        after = {"2-RX": sch_2rx(), "1-RX": ROOT / "kicad-1rx" / "fmcw3_1rx.kicad_sch"}
+        return {b: (export(tmp / d / s), export(after[b])) for b, (d, s) in BOARDS.items()}
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

@@ -52,6 +52,9 @@ slides:
   - - Antenna gain
     - 18 dBi
     - antenna_gain_dbi
+  - - if_max_hz
+    - 2e+06
+    - if_max_hz
   widths:
   - 4.9
   - 3.6
@@ -62,7 +65,7 @@ slides:
     0:
       Required: neutral
       Optional: neutral
-  note: 'Target set default. Set by the user: freq_min_ghz, freq_max_ghz, chirp_bandwidth_hz, tx_power_dbm. Assumed until set: sample_rate_hz, tx_rx_isolation_db, board_quantity, max_range_m, chirp_duration_s, antenna_gain_dbi.'
+  note: 'Target set default. Set by the user: freq_min_ghz, freq_max_ghz, chirp_bandwidth_hz, tx_power_dbm, if_max_hz. Assumed until set: sample_rate_hz, tx_rx_isolation_db, board_quantity, max_range_m, chirp_duration_s, antenna_gain_dbi.'
   sources:
   - analysis/targets/default.yaml
 - layout: outline
@@ -1079,6 +1082,8 @@ slides:
 - layout: summary
   title: '13. ADC (U8): LTC2292 through JLC global sourcing'
   rows:
+  - - Superseded
+    - par-16 put the AD9238 (C514277, JLC stock) here instead; see docs/board-changes.md.
   - - Change
     - LTC2292 (no grade)  →  LTC2292IUP#PBF (industrial)
   - - Why

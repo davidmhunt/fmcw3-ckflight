@@ -973,11 +973,12 @@ items:
     boards: 2-RX
     board_change: Part number only
     route: JLC global sourcing
-    refs: {2rx: [U8]}
+    refs: {2rx: [U8, U39, R15, R315, D8, D9, D10, D11, D12, R309, R310, RN1, RN2, RN3, RN4, RN5, RN6, R311, R312, R313, R314, C19, C20, C217, C218, C22, C220, C222, C310, C311, C312, C313]}
     status: decided
     decided: ["2026-11-24 par-03 (choice adc B)"]
     summary:
       rows:
+        - [Superseded, "par-16 put the AD9238 (C514277, JLC stock) here instead; see docs/board-changes.md."]
         - [Change, "LTC2292 (no grade)  →  LTC2292IUP#PBF (industrial)"]
         - [Why, "JLC has none of the LTC2290-LTC2299 family in either grade, so the 2-RX buys it through JLC global sourcing."]
         - [Board impact, "None."]
