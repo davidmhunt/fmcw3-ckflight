@@ -42,7 +42,8 @@ Fix sets:
   none     R15 33 ohm, no diode (the 2-RX as it would be with the AD9238 and nothing else)
   chosen   F3a (R15 68 ohm, 680 ohm CLK to GND) and F4e (BAT54C, bat54c.py fit, an anode on every driven pin:
            VIN+_A, VIN-_A, VIN+_B, VIN-_B, CLK, PDWN_A, PDWN_B, OEB_A, OEB_B; cathodes on 3V0)
-  strap    as chosen, with OEB_A, OEB_B, PDWN_A, PDWN_B tied to AGND (no FPGA drive, no diode on them)
+  strap    as chosen, with OEB_A, OEB_B, PDWN_A, PDWN_B tied to AGND (no FPGA drive, no diode on them); not taken:
+           the user (2026-12-02) keeps the four pins FPGA-driven, the chosen set (decision() records it)
   f4e      (sweep only) the F4e diodes with R15 33 ohm and no R997: is F3a needed once the diodes are there?
 Sets: main = 8 power corners x mixer IF zero / full scale x U39 pull-down none / 30 ohm x none, chosen, strap; the
 sweeps run on the fastest and slowest corner with the IF at zero (the main set shows what the IF changes) and both U39
@@ -536,12 +537,121 @@ def pin_verdicts(sets: dict, steady: dict) -> dict:
     return out
 
 
+# ---- the user's choice for the control pins (2026-12-02) -------------------------------------------------------------
+CTL_BALLS = {"oeba": "B2", "oebb": "P1", "pdwna": "B1", "pdwnb": "N2"}     # par-15 A2 pin map (U30 balls)
+FPGA_DRIVE_MA = (4, 8, 12, 16)  # LVCMOS33 drive strengths in HR banks (amd-ds181-artix7-datasheet p.10 Table 8 Note 4)
+FPGA_VOH_DROP = 0.4             # LVCMOS33 VOH min VCCO - 0.4 V at IOH = the drive strength (p.9 Table 8)
+FPGA_BANK_MA = 200.0            # a total of 200 mA per bank should not be exceeded (p.3 Table 2 Note 8)
+AVDD_OP = (2.7, 3.6)            # AD9238 AVDD operating range (adi-ad9238-datasheet p.4 Table 1)
+P_FULL_PDWN_MW = (1.0, 12.0)    # both channels powered down: 1 mW clocks static, 12 mW clocks running (p.18)
+T_WAKE_MS = 5.0                 # wake-up from full power-down with discharged REFT/REFB caps, about 5 ms (p.18)
+R_VCM_DIV = 2000.0              # one 1k / 1k VCM divider per channel on 3V0 (par-15)
+VT_25C = 0.025693               # kT/q at 25 C
+
+
+def bat_vf(i_a: float, m: dict) -> float:
+    """BAT54C forward drop at current i_a (A) for a bat54c.py fit m (Is, N, Rs), 25 C."""
+    return m["N"] * VT_25C * math.log(i_a / m["Is"] + 1.0) + i_a * m["Rs"]
+
+
+def backfeed_3v0(v3d: float, m: dict, n_high: int = 4, p_adc_mw: float = P_FULL_PDWN_MW[0]) -> dict:
+    """3V0 when n_high control pins are driven high through their BAT54C while both channels are powered down: the
+    RT9013 cannot sink, so 3V0 rises until the diode current equals the 3V0 load (the two VCM dividers and the AD9238
+    in full power-down, as a resistance). The U30 output is a 40 ohm source (RO_FPGA_HIGH, assumed)."""
+    r_adc = 3.0 ** 2 / (p_adc_mw * 1e-3)
+    g = 2.0 / R_VCM_DIV + 1.0 / r_adc                      # 3V0 load conductance
+    lo, hi = 0.0, v3d
+    for _ in range(200):                                   # bisection on 3V0: diode current in = load current out
+        v = 0.5 * (lo + hi)
+        ilo, ihi = 0.0, max(v3d - v, 0.0) / RO_FPGA_HIGH
+        for _ in range(100):                               # per-pin current: v3d - i*Ro - Vf(i) = v
+            i = 0.5 * (ilo + ihi)
+            if i <= 0 or v3d - i * RO_FPGA_HIGH - bat_vf(i, m) > v:
+                ilo = i
+            else:
+                ihi = i
+        i = 0.5 * (ilo + ihi)
+        if n_high * i > g * v:
+            lo = v
+        else:
+            hi = v
+    return {"v3v0": v, "i_pin_ma": i * 1e3, "i_load_ma": g * v * 1e3, "p_adc_mw": p_adc_mw, "v3v3d": v3d,
+            "n_high": n_high}
+
+
+def decision(res: dict) -> dict:
+    """The user's choice (2026-12-02): OEB_A, OEB_B, PDWN_A, PDWN_B stay driven by U30 (par-15 A2 pin map), each with
+    a BAT54C anode (F4e), the firmware drives all four low at start-up. What it costs and what the FPGA sees."""
+    v, ctl = res["verdict"], res["steady"]["ctl"]
+    st = v["_straps"]
+    hi_bat = [r for r in ctl if r["drive"] == "high" and r["bat"]]
+    pu_bat = [r for r in ctl if r["drive"].startswith("pullup") and r["bat"]]
+    by_sup = {s: max(r["i_bat_ma"] for r in hi_bat if r["supply"] == s) for s in sorted({r["supply"] for r in hi_bat})}
+    worst = max(hi_bat, key=lambda r: r["i_bat_ma"])
+    i_max = worst["i_bat_ma"]
+    drop = worst["v3v3d"] - worst["v_pin"]
+    m = res["bat54c"]["typ"]
+    bf = {s: backfeed_3v0(v3d, m) for s, v3d in (("nom", 3.3), ("hi2", 3.3 * 1.02), ("hi5", 3.3 * 1.05))}
+    bf_clk = backfeed_3v0(3.3 * 1.05, m, p_adc_mw=P_FULL_PDWN_MW[1])
+    main_chosen = v["_sets"]["main chosen"]
+    return {
+        "date": "2026-12-02", "by": "the user",
+        "choice": "driven",
+        "pins": {PIN_LABEL[p]: {"pin_no": PIN_NO[p], "u30_ball": CTL_BALLS[p]} for p in CTL_PINS},
+        "why": "future flexibility: per-channel power-down and output high-Z from the firmware",
+        "bat_anodes": st["bat_anodes"]["driven"], "bat54c_parts": st["bat54c_parts"]["driven"],
+        "bat_nodes": [PIN_LABEL.get(n, n) for n in ("vinpa", "vinna", "vinpb", "vinnb")] + ["CLK (/ADC_CLK)"]
+                     + [PIN_LABEL[p] for p in ("pdwna", "pdwnb", "oeba", "oebb")],
+        "f3a_needed": v["_f3a"]["needed"],
+        "main_chosen_ok": "%d/%d" % (main_chosen["n_ok"], main_chosen["n"]),
+        "firmware": "drives OEB_A, OEB_B, PDWN_A, PDWN_B low from start-up (outputs enabled, both channels on)",
+        "driven_low": "pin at 0 V: inside the limit with no diode current (the BAT54C is reverse biased by 3V0; its "
+                      "reverse leakage, 0.37 uA typ at 25 C, is sunk by the U30 output)",
+        "pre_config": {
+            "fpga": "PUDC_B is tied low (R70 0 ohm), so from power-up until DONE every U30 I/O, these four included, "
+                    "is an input with its pull-up on: 90 to 330 uA to VCCO 3V3D (amd-ds181-artix7-datasheet p.3 "
+                    "Table 3 IRPU)",
+            "adc": "OEB high: both output buses high-Z (no contention with U30, adi-ad9238-datasheet p.9 Table 6); "
+                   "PDWN high: both channels in full power-down, references off, 1 mW with the clocks static, "
+                   "12 mW with the clocks running (p.18; U6 runs from 3V3D)",
+            "bat_ma_max": max(r["i_bat_ma"] for r in pu_bat),
+            "pin_over_v_max": max(r["over_v"] for r in pu_bat),
+            "after_done": "the firmware drives the four pins low; the ADC wakes in about %g ms (REFT/REFB "
+                          "caps discharged, p.18): discard the first %g ms of samples" % (T_WAKE_MS, T_WAKE_MS)},
+        "driven_high": {
+            "when": "only if the firmware powers a channel down or sets an output bus high-Z",
+            "bat_ma_by_supply": by_sup, "bat_ma_max": i_max, "worst_supply": worst["supply"],
+            "pin_over_v_max": max(r["over_v"] for r in hi_bat), "u30_drop_v": drop,
+            "u30_model": "a 40 ohm source (RO_FPGA_HIGH, assumed); BAT54C typical fit",
+            "drive_strengths_ma": list(FPGA_DRIVE_MA),
+            "drive_min_ma": min(d for d in FPGA_DRIVE_MA if d >= i_max),
+            "drive_note": "LVCMOS33 IOH is guaranteed at VOH = VCCO - 0.4 V (p.9 Table 8): with DRIVE 12 or 16 mA the "
+                          "%.1f mA the diode takes at 3V3D +5 %% / 3V0 -5 %% is inside the output's rating; at DRIVE 8 "
+                          "or 4 the output sags and the diode takes less (self-limiting, the pin only goes lower). "
+                          "Constrain the four pins to DRIVE 12 (the Vivado default, ug471 not on file) or 16" % i_max,
+            "bank_ma_all_four": 4 * i_max, "bank_ma_limit": FPGA_BANK_MA,
+            "backfeed_3v0": bf, "backfeed_3v0_clock_running": bf_clk, "avdd_op_v": list(AVDD_OP),
+            "backfeed_ok": all(AVDD_OP[0] <= b["v3v0"] <= AVDD_OP[1] for b in bf.values()),
+            "backfeed_note": "with both channels powered down 3V0 carries only the VCM dividers and the AD9238 standby, "
+                             "and the RT9013 cannot sink: four pins driven high lift 3V0 until the diodes carry just "
+                             "that load (hand model, BAT54C typical fit, not simulated); it stays inside AVDD 2.7 to "
+                             "3.6 V (p.4) and the pins stay at 3V0 plus one diode drop. Model-free bound: 3V0 cannot pass "
+                             "3V3D (3.465 V at +5 %), below the 3.6 V AVDD maximum, whatever the diode"},
+        "single_channel_pdwn": "DCS is strapped on and CLK_A / CLK_B share /ADC_CLK: with DCS enabled the clock of an "
+                               "independently powered-down channel must be stopped, or the active channel distorts "
+                               "significantly (adi-ad9238-datasheet p.18). On this board PDWN_A or PDWN_B alone is "
+                               "therefore not clean while the other channel samples; both together (full standby) is",
+    }
+
+
 def main_verdict() -> int:
     """--verdict-only: recompute the verdict of the stored sim/powerup.json (no simulator)."""
     res = json.loads(OUT.read_text())
     res["verdict"] = pin_verdicts(res["sets"], res["steady"])
+    res["decision"] = decision(res)
     OUT.write_text(json.dumps(res, separators=(",", ":"), default=float))
     print(json.dumps({k: v for k, v in res["verdict"].items() if k.startswith("_")}, indent=1, default=float))
+    print(json.dumps(res["decision"], indent=1, default=float))
     return 0
 
 
@@ -688,6 +798,7 @@ def main() -> int:
         if "traces" in c:
             res["cases"][tag] = {"params": c["params"], "traces": c["traces"]}
     res["verdict"] = pin_verdicts(res["sets"], steady)
+    res["decision"] = decision(res)
     chk = []
     for sname, tag, c, s in done:
         v3 = s["v_settled"]["3V0"]

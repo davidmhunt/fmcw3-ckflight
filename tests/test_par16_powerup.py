@@ -244,6 +244,37 @@ def test_strap_option(res):
     assert st["driven_high_hi2_over_v_max"] > 0.1
 
 
+def test_users_choice_control_pins_driven(res, pu):
+    """The user, 2026-12-02: OEB_A, OEB_B, PDWN_A, PDWN_B stay on U30 (B2, P1, B1, N2), each with a BAT54C anode."""
+    d = res["decision"]
+    assert json.loads(json.dumps(pu.decision(res), default=float)) == d
+    assert d["choice"] == "driven" and d["date"] == "2026-12-02"
+    assert {k: v["u30_ball"] for k, v in d["pins"].items()} == {"OEB_A": "B2", "OEB_B": "P1", "PDWN_A": "B1",
+                                                                 "PDWN_B": "N2"}
+    assert {k: v["pin_no"] for k, v in d["pins"].items()} == {"OEB_A": 59, "OEB_B": 22, "PDWN_A": 60, "PDWN_B": 21}
+    assert d["bat_anodes"] == 9 and d["bat54c_parts"] == 5 and len(d["bat_nodes"]) == 9
+    assert d["f3a_needed"] and d["main_chosen_ok"] == "32/32"
+    # before DONE the pins are pulled up: inside the limit with the diode, which takes well under 0.1 mA
+    assert d["pre_config"]["pin_over_v_max"] < -0.1 and d["pre_config"]["bat_ma_max"] < 0.1
+    # driven high: the diode current from the U30 output is inside the LVCMOS33 DRIVE 12 rating (ds181 p.9-10)
+    h = d["driven_high"]
+    assert 8.0 < h["bat_ma_max"] < 12.0 and h["worst_supply"] == "hi5" and h["drive_min_ma"] == 12
+    assert h["u30_drop_v"] < pu.FPGA_VOH_DROP and h["pin_over_v_max"] < 0
+    assert h["bank_ma_all_four"] < h["bank_ma_limit"]
+    # back-feed into 3V0 with both channels down stays inside the AVDD operating range (p.4)
+    assert h["backfeed_ok"] and all(b["v3v0"] < b["v3v3d"] for b in h["backfeed_3v0"].values())
+    b = h["backfeed_3v0"]["nom"]
+    assert b["i_load_ma"] == pytest.approx(b["n_high"] * b["i_pin_ma"], rel=1e-6)
+
+
+def test_bat_vf_matches_the_simulated_driven_high_pin(res, pu):
+    """The hand diode drop used for the back-feed agrees with the LTspice control-pin run at nominal supplies."""
+    r = next(r for r in res["steady"]["ctl"] if r["drive"] == "high" and r["supply"] == "nom" and r["bat"]
+             and r["adc_clamp"] == "typ")
+    vf = pu.bat_vf(r["i_bat_ma"] * 1e-3, res["bat54c"]["typ"])
+    assert vf == pytest.approx(r["v_pin"] - r["v3v0"], abs=0.005)
+
+
 def test_clock_steady_state(res):
     rows = [r for r in res["steady"]["clk"] if r["set"] == "main"]
     assert {r["fix"] for r in rows} == {"before", "f3a", "f3a_bat", "bat"}

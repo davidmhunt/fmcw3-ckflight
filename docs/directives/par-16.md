@@ -35,6 +35,10 @@ Amended 2026-12-02 (the user's decisions):
   ADC noise against 20 dB; LP5907 passes but is thermally marginal per step 2), not as a stop. Steps
   9 and 10 carry a lay-03 bring-up measurement: the AVDD tone at the buck frequency and the ADC noise
   floor with the input terminated, against the LP5907 case; ADI can be asked for the AVDD PSRR.
+- 2026-12-02, the user (after step 4 stopped for it): OEB_A, OEB_B, PDWN_A and PDWN_B stay driven by
+  the FPGA as par-15's A2 pin map has them (U30 balls B2, P1, B1, N2), for future flexibility, each
+  with its BAT54C clamp: F4e is 5 BAT54C (VIN x 4, CLK, and the four control pins), and F3a is
+  needed as well. The firmware drives all four LOW at start-up (outputs enabled, both channels on).
 
 ## Steps
 1. Preconditions. Stop with `blocked` if par-15 is not done, if par-17 is neither done nor
