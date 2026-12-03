@@ -1,0 +1,75 @@
+# Stackups for rf-02 (step 3). Thickness in mm, dielectric constants relative.
+# Read by stackups.py; zcalc.py itself reads no stackup.
+
+board_file:
+  label: "Board-file stackup (KiCad default 6-layer, not a fab stackup)"
+  source: >-
+    kicad/fmcw3.kicad_pcb, setup block (stackup). Identical values in kicad-1rx/fmcw3_1rx.kicad_pcb
+    (tests/test_stackups.py checks both files against this entry). These are KiCad's defaults for a new
+    6-layer board (FR4, Er 4.5, loss tangent 0.02); no fab has quoted them. Outer copper 0.0432 mm,
+    inner 0.0175 mm, mask 0.01 mm.
+  layers:
+    - {name: F.Cu, kind: copper, thickness: 0.0432}
+    - {name: dielectric 1, kind: prepreg, thickness: 0.1107, er: 4.5, tand: 0.02}
+    - {name: In1.Cu, kind: copper, thickness: 0.0175}
+    - {name: dielectric 2, kind: core, thickness: 0.1016, er: 4.5, tand: 0.02}
+    - {name: In2.Cu, kind: copper, thickness: 0.0175}
+    - {name: dielectric 3, kind: prepreg, thickness: 0.9256, er: 4.5, tand: 0.02}
+    - {name: In3.Cu, kind: copper, thickness: 0.0175}
+    - {name: dielectric 4, kind: core, thickness: 0.1016, er: 4.5, tand: 0.02}
+    - {name: In4.Cu, kind: copper, thickness: 0.0175}
+    - {name: dielectric 5, kind: prepreg, thickness: 0.1107, er: 4.5, tand: 0.02}
+    - {name: B.Cu, kind: copper, thickness: 0.0432}
+  mask: {thickness: 0.01}
+  rf_outer:  # outer layer to the plane below (F.Cu to In1.Cu; B.Cu to In4.Cu)
+    h: 0.1107
+    er: 4.5
+    tand: 0.02
+    t_outer: 0.0432
+
+jlc06161h_3313:
+  label: "JLCPCB JLC06161H-3313 (6 layers, 1.6 mm, standard, 1 oz outer / 0.5 oz inner)"
+  source: >-
+    docs/references/jlc-impedance-2026-12-02.md, captured from https://jlcpcb.com/pcb-impedance-calculator
+    (layers as the calculator printed them) and https://jlcpcb.com/impedance (layer table, Dk, solder mask)
+    on 2026-12-02. Finished thickness 1.54 mm +-10 %. The stackup the calculator marks as recommended
+    (lowest cost, quickest turn).
+  captured: 2026-12-02
+  layers:
+    - {name: L1, kind: copper, thickness: 0.0350, note: outer copper 1 oz}
+    - {name: prepreg 3313 RC57 % 4.2 mil, kind: prepreg, thickness: 0.0994, er: 4.1}
+    - {name: L2, kind: copper, thickness: 0.0152, note: inner copper 0.5 oz}
+    - {name: core 0.55 mm H/H, kind: core, thickness: 0.5500, er: 4.6}
+    - {name: L3, kind: copper, thickness: 0.0152}
+    - {name: prepreg 2116 RC54 % 4.9 mil, kind: prepreg, thickness: 0.1088, er: 4.16}
+    - {name: L4, kind: copper, thickness: 0.0152}
+    - {name: core 0.55 mm H/H, kind: core, thickness: 0.5500, er: 4.6}
+    - {name: L5, kind: copper, thickness: 0.0152}
+    - {name: prepreg 3313 RC57 % 4.2 mil, kind: prepreg, thickness: 0.0994, er: 4.1}
+    - {name: L6, kind: copper, thickness: 0.0350, note: outer copper 1 oz}
+  # Solder mask on JLC's page: 1.2 mil above substrate (C1), 0.6 mil above trace (C2), 1.2 mil between
+  # traces (C3), Er 3.8. (1 mil = 0.0254 mm.)
+  mask: {er: 3.8, c1_mm: 0.0305, c2_mm: 0.0152, c3_mm: 0.0305}
+  # JLC does not publish a loss tangent; 0.02 (the KiCad default) is assumed so that losses can be
+  # compared like for like with the board-file stackup. It scales the dielectric loss only.
+  rf_outer:  # L1 to L2 (and L6 to L5, the same)
+    h: 0.0994
+    er: 4.1
+    tand: 0.02
+    tand_assumed: true
+    t_outer: 0.0350
+  # Other JLC 6-layer 1.6 mm stackups (3313A-F, 7628, 2116, 1080 variants) are special-order and were not
+  # captured. The non-impedance 6-layer stackup differs only in the centre prepreg (2116 0.1164 mm), so
+  # the outer-layer RF geometry is the same. No other stackup is needed for the recommendation.
+  other_stackups_needed: none
+  # The JLC calculator rows (docs/references/jlc-impedance-2026-12-02.md, "Calculator results"). Signal
+  # layer L1, reference L2, solder mask on. width is JLC's output for the target.
+  calculator_rows:
+    - {type: coplanar, target_ohm: 50, gap_mm: 0.15, width_mm: 0.1349}
+    - {type: coplanar, target_ohm: 50, gap_mm: 0.20, width_mm: 0.1420}
+    - {type: coplanar, target_ohm: 50, gap_mm: 0.25, width_mm: 0.1494}
+    - {type: coplanar, target_ohm: 50, gap_mm: 0.30, width_mm: 0.1494}
+    - {type: coplanar, target_ohm: 50, gap_mm: 0.50, width_mm: 0.1494}
+    - {type: microstrip, target_ohm: 45, gap_mm: null, width_mm: 0.1857}
+    - {type: microstrip, target_ohm: 50, gap_mm: null, width_mm: 0.1509}
+    - {type: microstrip, target_ohm: 55, gap_mm: null, width_mm: 0.1201}

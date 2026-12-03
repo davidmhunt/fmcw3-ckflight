@@ -1,0 +1,89 @@
+{
+ "stackup": "JLC06161H-3313",
+ "source": "docs/references/jlc-impedance-2026-12-02.md",
+ "freq_hz": 5800000000.0,
+ "tolerance_mm": 0.01,
+ "rows": [
+  {
+   "type": "coplanar",
+   "target_ohm": 50,
+   "gap_mm": 0.15,
+   "jlc_width_mm": 0.1349,
+   "zcalc_width_mm": 0.1993,
+   "difference_mm": 0.0644,
+   "exceeds_0p01_mm": true,
+   "zcalc_z0_at_jlc_width_ohm": 62.15
+  },
+  {
+   "type": "coplanar",
+   "target_ohm": 50,
+   "gap_mm": 0.2,
+   "jlc_width_mm": 0.142,
+   "zcalc_width_mm": 0.2082,
+   "difference_mm": 0.0662,
+   "exceeds_0p01_mm": true,
+   "zcalc_z0_at_jlc_width_ohm": 62.26
+  },
+  {
+   "type": "coplanar",
+   "target_ohm": 50,
+   "gap_mm": 0.25,
+   "jlc_width_mm": 0.1494,
+   "zcalc_width_mm": 0.2134,
+   "difference_mm": 0.064,
+   "exceeds_0p01_mm": true,
+   "zcalc_z0_at_jlc_width_ohm": 61.58
+  },
+  {
+   "type": "coplanar",
+   "target_ohm": 50,
+   "gap_mm": 0.3,
+   "jlc_width_mm": 0.1494,
+   "zcalc_width_mm": 0.2169,
+   "difference_mm": 0.0675,
+   "exceeds_0p01_mm": true,
+   "zcalc_z0_at_jlc_width_ohm": 62.27
+  },
+  {
+   "type": "coplanar",
+   "target_ohm": 50,
+   "gap_mm": 0.5,
+   "jlc_width_mm": 0.1494,
+   "zcalc_width_mm": 0.2248,
+   "difference_mm": 0.0754,
+   "exceeds_0p01_mm": true,
+   "zcalc_z0_at_jlc_width_ohm": 63.84
+  },
+  {
+   "type": "microstrip",
+   "target_ohm": 45,
+   "gap_mm": null,
+   "jlc_width_mm": 0.1857,
+   "zcalc_width_mm": 0.2207,
+   "difference_mm": 0.035,
+   "exceeds_0p01_mm": true,
+   "zcalc_z0_at_jlc_width_ohm": 49.7
+  },
+  {
+   "type": "microstrip",
+   "target_ohm": 50,
+   "gap_mm": null,
+   "jlc_width_mm": 0.1509,
+   "zcalc_width_mm": 0.1837,
+   "difference_mm": 0.0328,
+   "exceeds_0p01_mm": true,
+   "zcalc_z0_at_jlc_width_ohm": 55.57
+  },
+  {
+   "type": "microstrip",
+   "target_ohm": 55,
+   "gap_mm": null,
+   "jlc_width_mm": 0.1201,
+   "zcalc_width_mm": 0.1539,
+   "difference_mm": 0.0338,
+   "exceeds_0p01_mm": true,
+   "zcalc_z0_at_jlc_width_ohm": 62.19
+  }
+ ],
+ "explanation": "zcalc.py gives a wider track than JLC's calculator for the same target, gap and stackup. Every microstrip row differs by 0.033 to 0.035 mm, a near-constant offset equal to the 0.035 mm outer copper thickness; the coplanar rows by 0.064 to 0.075 mm, about twice that. A constant offset of the order of the copper thickness is what an etched trapezoid track gives (JLC reports the top width, the formulas take a rectangle), together with the solder mask JLC models and zcalc does not. The mask alone cannot account for it: the 0.6 mil (0.015 mm) mask over the trace and 1.2 mil on the laminate, Er 3.8, are thinner than and no more permittive than the 0.0994 mm, Er 4.1 prepreg, while matching JLC by permittivity alone would need Er 5.3. JLC's model is not published, so the split between trapezoid, mask and any other term cannot be shown; JLC's calculator is the reference for fab-facing widths."
+}

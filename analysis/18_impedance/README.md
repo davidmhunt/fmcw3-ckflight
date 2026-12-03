@@ -34,6 +34,37 @@ three comparison cases. The functions, in mm, Hz and S/m:
   Microstrip article (`docs/references/files/wikipedia-microstrip-1356129625.wikitext`), used only as references.
 - Solder mask is not modelled; JLC's calculator includes it, and step 3 reports the difference.
 
+Stackups and the JLC cross-check (step 3, `stackups.yaml`, `stackups.py`; no simulator).
+`./run uv run python analysis/18_impedance/stackups.py` prints the table and writes `data/jlc_crosscheck.csv`
+and `.json`. `stackups.yaml` holds two stackups: `board_file` (the setup block of both board files, which is
+KiCad's default 6-layer stackup, Er 4.5, loss tangent 0.02, not a fab stackup) and `jlc06161h_3313` (JLC's
+standard 6-layer 1.6 mm stackup, layers, Dk and solder mask from `docs/references/jlc-impedance-2026-12-02.md`,
+captured 2026-12-02, with all eight calculator rows). No other JLC stackup is needed: the others are
+special-order, and the outer-layer geometry (0.0994 mm, Er 4.1 to the plane below) is the same for the
+non-impedance variant. JLC publishes no loss tangent; 0.02 is assumed and flagged `tand_assumed`.
+Cross-check, JLC06161H-3313, L1 over L2, 5.8 GHz, copper 0.035 mm: for each JLC row, the width zcalc gives for
+the same target, gap and stackup, against JLC's width.
+
+| Row | JLC width (mm) | zcalc width (mm) | Difference (mm) |
+|---|---|---|---|
+| coplanar 50 ohm, gap 0.15 | 0.1349 | 0.1993 | +0.0644 |
+| coplanar 50 ohm, gap 0.20 | 0.1420 | 0.2082 | +0.0662 |
+| coplanar 50 ohm, gap 0.25 | 0.1494 | 0.2134 | +0.0640 |
+| coplanar 50 ohm, gap 0.30 | 0.1494 | 0.2169 | +0.0675 |
+| coplanar 50 ohm, gap 0.50 | 0.1494 | 0.2248 | +0.0754 |
+| microstrip 45 ohm | 0.1857 | 0.2207 | +0.0350 |
+| microstrip 50 ohm | 0.1509 | 0.1837 | +0.0328 |
+| microstrip 55 ohm | 0.1201 | 0.1539 | +0.0338 |
+
+Every row exceeds 0.01 mm. The microstrip offset is near-constant at the copper thickness (0.035 mm), the
+coplanar offset about twice that; this is the signature of an etched trapezoid track (JLC reports the top width)
+plus the solder mask JLC models and zcalc does not. The mask alone does not explain it (matching by permittivity
+alone would need Er 5.3 against the prepreg's 4.1), and JLC's model is not published, so the split cannot be
+shown. The 0.30 and 0.50 mm gap rows are the uncoupled rows of JLC's calculator (see the capture). Consequence:
+JLC's calculator is the reference for fab-facing widths (JLC builds and tests to it). Read against JLC's rows,
+today's 0.17 mm track is about 47.7 ohm (interpolated, `jlc_microstrip_z`); zcalc reads it as 52.2 ohm. Step 4
+states both and reports the segments by JLC's reading for the fab; zcalc carries the losses.
+
 Check against KiCad's calculator: `./run sh analysis/18_impedance/kicad_ref/build.sh` compiles KiCad's own
 `microstrip.cpp` and `coplanar.cpp` (unmodified copies, small stub headers in `kicad_ref/`) and prints Z0,
 eps_eff and the two losses for the three cases (`KICAD_CASES` in `zcalc.py`: 0.17 mm microstrip on the JLC 3313
@@ -82,6 +113,8 @@ track in the KiCad properties panel; the gap against the zone clearance (0.26 mm
   source, the model `zcalc.py` follows and the reference for its tests. Hammerstad and Jensen (1980), Kirschning
   and Jansen (1982), Ghione and Naldi (1984) are the papers behind them (cited by KiCad's source; not
   downloaded here).
+- `docs/references/jlc-impedance-2026-12-02.md`: JLC's 6-layer stackup and calculator rows (captured 2026-12-02);
+  `stackups.yaml` copies them. Re-capture if JLC changes its stackups before the order.
 - `tools/project.py`: the project directory to its files.
 - `sexpr.py` (here): a dependency-free reader of the KiCad file format.
 
@@ -98,6 +131,9 @@ track in the KiCad properties panel; the gap against the zone clearance (0.26 mm
   source (1e-5), a grid of microstrips against Hammerstad 1975 and Wheeler 1977 (1.5 percent), the wide-strip,
   air-line and textbook elliptic CPW hand values, width and gap synthesis round trips, the FR4 50 ohm rule of
   thumb.
+- `./run uv run pytest tests/test_stackups.py -q`: the board-file entry equals the setup block of both board
+  files, the JLC layers and all eight calculator rows equal the capture, the cross-check lists every row with
+  its difference (all above 0.01 mm, explained), the 50 ohm microstrip hand values, the interpolation.
 - `./run uv run pytest tests/test_impedance.py -q`: a synthetic board with hand-worked answers (gaps 0.4 and
   0.5 mm, a plane void 4.0 to 4.5 mm, via spacings 2, 4 and 4 mm), the run joiner, an arc length, then both
   real boards: every RF net of the chain is listed, the segments of seven nets against an independent regex
@@ -107,8 +143,9 @@ track in the KiCad properties panel; the gap against the zone clearance (0.26 mm
 
 ## Known gaps
 
-- Steps 1 and 2 measure and provide formulas; nothing is judged yet. No stackups, per-segment impedance, loss or
-  tolerance flag (steps 3 and 4).
+- Steps 1 to 3 measure, provide formulas and stackups; nothing is judged yet. No per-segment impedance, loss or
+  tolerance flag (step 4). The JLC calculator's own model is unpublished; the cross-check compares, it does not
+  prove either side, and JLC's TDR coupon on the order is the final check. The calculator GUI was not re-run.
 - The grounded-CPW model assumes magnetic walls at the gap edges: for gaps well above the dielectric height it
   gives about 20 percent more than microstrip would (87 against 73 ohm at w/h = 1). Use it for gaps of the order
   of h; wider than that the microstrip formula applies. KiCad's calculator behaves the same.
