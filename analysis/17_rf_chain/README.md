@@ -2,7 +2,7 @@
 
 The RF level plan of the radar: the chain from the VCO to the ADC traced from the netlist, per-stage
 gain, noise figure and limits, the running power at every node and the margins (rf-01). This runbook
-is complete for steps 1 to 3 (the chain files, the stage table, the level model); later steps of rf-01 extend it.
+is complete for steps 1 to 4 (the chain files, the stage table, the level model, the passive checks); later steps of rf-01 extend it.
 
 ## Rebuild everything
 
@@ -14,13 +14,17 @@ Reads `chain.yaml`, `chain_1rx.yaml`, `stages.csv` and the level model outputs. 
 with `./run uv run python analysis/17_rf_chain/build_stages.py` (needs the par-02 vendor files, see below),
 then the level plan with `./run uv run python analysis/17_rf_chain/level_plan.py [--targets NAME]` (any set in
 `analysis/targets/`; the default set writes `levels.csv` and `level_plan.json` here, another set writes to
-`build/NAME/`, git-ignored). Writes the report and deck to `reports/17_rf_chain.*`. It needs no simulator.
+`build/NAME/`, git-ignored), then the passive checks with `./run uv run python analysis/17_rf_chain/passives.py`
+(writes `passives.csv`, `passives.json` and `sim/passives.net` and `sim/passives.asc`). Writes the report and deck to
+`reports/17_rf_chain.*`. The report build needs no simulator; the stored LTspice result of the passive benches
+(`sim/passives_ac.json`) is rerun only through its own step, below.
 The report sources `writeup.md` and `deck.yaml` do not exist yet (step 5 of rf-01), so this command does not
 build today.
 
 ## Simulations and models
 
-No simulation yet. Step 1 is a netlist trace, checked by a test:
+Steps 1 to 3 need no circuit simulator; step 4 (the passive benches, below) is simulated in LTspice. Step 1 is a netlist
+trace, checked by a test:
 
 - Trace: `kicad-cli sch export netlist --format kicadsexpr kicad/fmcw3.kicad_sch` (and
   `kicad-1rx/fmcw3_1rx.kicad_sch` for the 1-RX board) on the goal branch; the chain files record each
@@ -51,6 +55,27 @@ No simulation yet. Step 1 is a netlist trace, checked by a test:
   at the same charge pump current (4.69 mA now, 5 mA maximum, so the 9.4 mA needed is out of reach: the loop
   filter changes, for sim-03); firmware must change `FREQ_PFD` and the R field of R2 together.
 
+- Passive checks (step 4): `passives.py` (Python, S-parameters of the vendor files at 5.8 GHz) and six circuit benches
+  simulated in LTspice, each a 1 V AC source with 50 ohm behind it, the part, and 50 ohm load(s): `dc18` (18 pF DC
+  block), `sh05` (0.5 pF shunt), `chk99` (9.9 nH choke), `split` (R9 R11 R12), `pad3` and `pad6` (ideal T-pads of U12
+  and U3). S21 = 2 V(out), S11 = 2 V(in) - 1. Commands:
+  - make the netlist and the schematic: `./run uv run python analysis/17_rf_chain/passives.py`
+  - run both in LTspice and store the result: `./run --sim sh -c "xvfb-run -a python3 analysis/17_rf_chain/passives_sim.py"`
+    (writes `sim/passives_ac.json` and LTspice's own netlist of the schematic, `sim/passives_from_asc.net`; about 2 minutes)
+  - open the schematic in the LTspice GUI: `./run --sim-gui ltspice analysis/17_rf_chain/sim/passives.asc`, then Run
+    (the `.ac list` directive is on the sheet) and probe: `V(dc18_out)` (S21 of the 18 pF block is twice this),
+    `V(sh05_in)` (twice it is S21 of the 0.5 pF shunt), `V(chk99_in)`, `V(split_tx)` and `V(split_pll)`, `V(pad3_out)`,
+    `V(pad6_out)`; the match is `2*V(<bench>_in) - 1`. The netlist opens the same way: `sim/passives.net`.
+  - The values of the stand-in models: the 18 pF and 10 pF DC blocks have no vendor file (manifest
+    `fh-0402cg180j500nt-model`: none found), so each is the nominal capacitance with the ESL and ESR of the Murata 0402
+    C0G files on file at 5.8 GHz (220 pF, 2.2 nF, 10 nF); the largest-loss one (the 220 pF file: 0.421 nH, 1.12 ohm) is
+    the conservative case, the 10 nF file (0.244 nH, 0.35 ohm) the best. The 0.5 pF shunt uses the GJM1555C1HR50WB01D
+    file (series mode: Z = 2 Z0 (1/S21 - 1), the same two-terminal impedance when one end is grounded), the 9.9 nH
+    choke the LQW15AN9N9J80D file; each simulated circuit is an RLC fitted to the file at 5.8 GHz (`passives.json`
+    `models`). The pads are ideal T-pads: the vendors do not publish the internal resistor values.
+  - `LTspice -b` on a schematic hangs under Wine here; `LTspice -netlist` works, so the schematic's run is its generated
+    netlist.
+
 ## Inputs and sources
 
 - `kicad/fmcw3.kicad_sch` and its sheets (2-RX board, with par-16's AD9238 applied).
@@ -60,6 +85,11 @@ No simulation yet. Step 1 is a netlist trace, checked by a test:
   the PDF page and the test condition. Not on file (user-fetch, `docs/user-fetch.md`): the SKY65404, ADL5802
   and PAT1220 S-parameter files and the TDK HHM1907B1 S-parameters; those stages use datasheet numbers.
 - `analysis/02_pa/candidates.yaml` (par-07) for the assumed 0.1 dB DC-block loss and the 0.5 dB U14-to-SMA loss.
+- Passive checks: `datasheets/files/murata/` (`gjm1555c1hr50wb01d.s2p`, `lqw15an9n9j80d.s2p`, and the C0G
+  `grm1555c1h221ja01d`, `grm1555c1h222ga01d`, `grm1555c1h103je01d` `.s2p`), `datasheets/files/tdk/mlg1005s0n6bt000.s2p`,
+  `datasheets/files/qorvo/qpa9501.s2p` (PA input match), the Skyworks SKY65404-31 sheet (p5 Figure 10: the 0.5 pF and
+  0.6 nH values), the TRF37A73 sheet (p5: characterised with a 100 nH choke), the Murata LQW15 sheet (p6: SRF >= 6.0 GHz),
+  the YAT-3A+ and PAT1220 sheets, and `levels.csv` for the power each part carries.
 
 ## Outputs
 
@@ -68,6 +98,10 @@ No simulation yet. Step 1 is a netlist trace, checked by a test:
 - `levels.csv`, `level_plan.json` (step 3, default target set): the node tables of every scenario and the
   checks, each with an explicit pass, marginal or fail; `data/fir_hpf_400khz_gain16.coe` is the firmware's
   decimation filter (input to the IF model).
+- `passives.csv`, `passives.json` (step 4): one row per check (8 rows: `dc18`, `dc10`, `sh05`, `chk99`, `ind06`, `split`,
+  `pad3`, `pad6`) with S21, S11, impedance, self-resonance, status (pass, marginal, fail or info), basis and source; the
+  json also holds the fitted models and the splitter load sensitivity. `sim/passives.net`, `sim/passives.asc` (the
+  circuits), `sim/passives_ac.json` (the LTspice result), `sim/passives_from_asc.net` (LTspice's netlist of the schematic).
 - `stages.csv`: one row per stage (51 rows): gain or loss, NF, output P1dB, maximum input (and minimum input
   for the mixer LO and PLL RFIN), VCO output level, ADC full scale and SNR, each with a source cell;
   `data_basis` says datasheet, datasheet+s2p, datasheet-only, computed, assumed or unpublished.
@@ -87,9 +121,23 @@ No simulation yet. Step 1 is a netlist trace, checked by a test:
   the leakage compression margin (2.17 dB at U9/U13), IF noise and response, the FIR response, the status of
   each check, a changed target set, and that `levels.csv` and `level_plan.json` are current.
 
+- Passive checks: `./run uv run pytest tests/test_passives.py -q`: the stand-in ESL and ESR by hand from the 220 pF
+  file, the 18 pF loss (0.177 dB conservative, 0.053 dB best), the 0.5 pF shunt (0.618 pF effective, +24%), the choke
+  (527 ohm, 0.027 dB), the star splitter (-6.051 dB, S11 -49.1 dB, the PLL-arm load sensitivity), the ideal T-pad values
+  (8.55 / 141.9 and 16.61 / 66.93 ohm), the status of every check, every refdes and value against the netlist of both
+  boards, the schematic and the netlist describing the same circuit (the schematic is read back from its geometry;
+  LTspice's own netlist of it equals ours), the stored LTspice result against the hand calculation, and that the
+  generated files are current.
+
 ## Known gaps
 
-- The writeup, deck and passive checks are later steps of rf-01.
+- The writeup and deck are step 5 of rf-01; this runbook's rebuild command does not build them yet.
+- Passive checks: the 18 pF and 10 pF DC blocks are stand-in models (no vendor file for the FH 0402CG180J500NT, nor for the
+  Samsung CL05C100JB5NNNC); a user-fetch of a Murata GRM1555 18 pF file (the manifest's second choice) would replace the
+  stand-in. Board pads and vias are not in the models. The 0.5 pF shunt is judged on its own: what +24% effective
+  capacitance does to the LNA input match needs the SKY65404 S-parameter file (user-fetch pending). The pads use datasheet
+  numbers (no S-parameter file on file for YAT-3A+ or PAT1220). The ADF4158 RFIN impedance is not modelled: the splitter
+  TX arm moves from -6.05 dB to -7.63 dB or -4.71 dB for a 25 or 100 ohm PLL arm load.
 - Level model assumptions: PA, VCO and coupler corners are the datasheet spread (VCO maximum power is not
   published, so the high corner keeps the typical VCO); the 15 dB coupling and the 0.5 dB output loss are
   assumed (stages.csv); the QPA9501 off-state isolation is not in the datasheet, so the PA-off LO is a bound.

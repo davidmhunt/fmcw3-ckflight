@@ -1,0 +1,255 @@
+{
+ "models": {
+  "cap_refs": [
+   {
+    "id": "c221",
+    "label": "220 pF",
+    "c_f": 2.2e-10,
+    "esl_h": 4.209998243250637e-10,
+    "esr_ohm": 1.115660903430912,
+    "src": "mlcc-grm1555c1h221ja01d-model (datasheets/files/murata/grm1555c1h221ja01d.s2p, 220 pF 0402 C0G)"
+   },
+   {
+    "id": "c222",
+    "label": "2.2 nF",
+    "c_f": 2.2e-09,
+    "esl_h": 3.6247729860702365e-10,
+    "esr_ohm": 0.6814307295557253,
+    "src": "mlcc-grm1555c1h222ga01d-model (datasheets/files/murata/grm1555c1h222ga01d.s2p, 2.2 nF 0402 C0G)"
+   },
+   {
+    "id": "c103",
+    "label": "10 nF",
+    "c_f": 1e-08,
+    "esl_h": 2.4407838223763675e-10,
+    "esr_ohm": 0.34713101385886236,
+    "src": "mlcc-grm1555c1h103je01d-model (datasheets/files/murata/grm1555c1h103je01d.s2p, 10 nF 0402 C0G)"
+   }
+  ],
+  "standin": {
+   "esl_h": 4.21e-10,
+   "esl_min_h": 2.441e-10,
+   "esr_ohm": 1.116
+  },
+  "dc18": {
+   "c_f": 1.8e-11,
+   "l_h": 4.21e-10,
+   "r_ohm": 1.116
+  },
+  "dc10": {
+   "c_f": 1e-11,
+   "l_h": 4.21e-10,
+   "r_ohm": 1.116
+  },
+  "sh05": {
+   "c_f": 5.003e-13,
+   "l_h": 2.873e-10,
+   "r_ohm": 0.2975
+  },
+  "chk99": {
+   "l_h": 9.402e-09,
+   "cp_f": 2.802e-14,
+   "r_ohm": 9.118
+  },
+  "split": {
+   "r_ohm": 16.9
+  },
+  "pad3": {
+   "att_db": 3.0,
+   "t_series_ohm": 8.55,
+   "t_shunt_ohm": 141.9,
+   "pi_shunt_ohm": 292.4,
+   "pi_series_ohm": 17.61
+  },
+  "pad6": {
+   "att_db": 6.0,
+   "t_series_ohm": 16.61,
+   "t_shunt_ohm": 66.93,
+   "pi_shunt_ohm": 150.5,
+   "pi_series_ohm": 37.35
+  }
+ },
+ "checks": [
+  {
+   "id": "dc18",
+   "refdes": "C42, C46 (2-RX also C52, C55)",
+   "boards": "2rx, 1rx (C52, C55 not fitted on 1-RX)",
+   "part": "0402CG180J500NT 18 pF",
+   "what": "18 pF DC block at 5.8 GHz",
+   "f_ghz": 5.8,
+   "s21_db": -0.177,
+   "s11_db": -17.34,
+   "z_re_ohm": 1.116,
+   "z_im_ohm": 13.818,
+   "srf_ghz": 1.83,
+   "assumed_loss_db": 0.1,
+   "loss_db": 0.177,
+   "loss_db_best": 0.053,
+   "status": "marginal",
+   "basis": "stand-in model (no vendor file for the part)",
+   "source": "fh-0402cg180j500nt-model: no S-parameter file at the maker (manifest), stand-in model from the Murata 0402 C0G files; ESL 0.421 nH and ESR 1.12 ohm from the Murata 0402 C0G file with the largest loss (the conservative case), C nominal; mlcc-grm1555c1h221ja01d-model; mlcc-grm1555c1h222ga01d-model; mlcc-grm1555c1h103je01d-model",
+   "note": "series resonance at 1.83 GHz, so at 5.8 GHz the block is inductive (+13.8 ohm net); loss 0.177 dB in the conservative case (ESL 0.421 nH, ESR 1.12 ohm) and 0.053 dB with the parasitics of the 10 nF file (ESL 0.244 nH, ESR 0.35 ohm), against 0.10 dB assumed in stages.csv; return loss 17.3 dB; the extra loss over the assumed one moves the receive cascade noise figure by 0.0032 dB (C46 and C42 sit after the LNA); a board's pads and vias add inductance the model does not have"
+  },
+  {
+   "id": "dc10",
+   "refdes": "C300, C109-C112 (2-RX also C113, C114), C11",
+   "boards": "2rx, 1rx",
+   "part": "CL05C100JB5NNNC 10 pF",
+   "what": "10 pF DC block at 5.8 GHz",
+   "f_ghz": 5.8,
+   "s21_db": -0.163,
+   "s11_db": -18.12,
+   "z_re_ohm": 1.116,
+   "z_im_ohm": 12.598,
+   "srf_ghz": 2.45,
+   "assumed_loss_db": 0.1,
+   "loss_db": 0.163,
+   "loss_db_best": 0.046,
+   "status": "marginal",
+   "basis": "stand-in model (no vendor file for the part)",
+   "source": "dk-cl05c100jb5nnnc p1: C0G 10 pF 0402, no RF data (stand-in model from the Murata 0402 C0G files); ESL 0.421 nH and ESR 1.12 ohm from the Murata 0402 C0G file with the largest loss (the conservative case), C nominal; mlcc-grm1555c1h221ja01d-model; mlcc-grm1555c1h222ga01d-model; mlcc-grm1555c1h103je01d-model",
+   "note": "series resonance at 2.45 GHz, so at 5.8 GHz the block is inductive (+12.6 ohm net); loss 0.163 dB in the conservative case (ESL 0.421 nH, ESR 1.12 ohm) and 0.046 dB with the parasitics of the 10 nF file (ESL 0.244 nH, ESR 0.35 ohm), against 0.10 dB assumed in stages.csv; return loss 18.1 dB; the extra 0.06 dB over the assumed one at C300 lowers the PA drive, and so the TX power, by up to the same amount; C109-C112 and C113, C114 are in the LO and RF paths of the mixer; a board's pads and vias add inductance the model does not have"
+  },
+  {
+   "id": "sh05",
+   "refdes": "C48 (2-RX also C57)",
+   "boards": "2rx, 1rx (C57 not fitted on 1-RX)",
+   "part": "GJM1555C1HR50WB01D 0.5 pF",
+   "what": "shunt on the LNA RF_IN at 5.8 GHz",
+   "f_ghz": 5.8,
+   "s21_db": -1.222,
+   "s11_db": -6.21,
+   "z_re_ohm": 0.298,
+   "z_im_ohm": -44.382,
+   "srf_ghz": 13.3,
+   "c_eff_pf": 0.618,
+   "c_dev_pct": 23.7,
+   "status": "marginal",
+   "basis": "datasheet+s2p (Murata file; the file is the part's own two-terminal impedance)",
+   "source": "murata-gjm1555c1hr50wb01d-model (datasheets/files/murata/gjm1555c1hr50wb01d.s2p, series mode, 100 MHz-20 GHz); skyworks sky65404-31 datasheet p5 Figure 10 (evaluation board: C3 0.5 pF on RF_IN, L1 0.6 nH on VCC, C2 0.1 uF); p3 Table 4 (S11 -10 dB typ, -6 dB max, 4900-5900 MHz, ZS = 50 ohm)",
+   "note": "fitted C 0.5 pF, ESL 0.287 nH, ESR 0.297 ohm; at 5.8 GHz the part is 0.30 -44.4j ohm, an effective 0.618 pF (+24% against the 0.5 pF of the Skyworks evaluation board, Figure 10 C3); on a plain 50 ohm line it would cost 1.22 dB and give a 6.2 dB return loss, but the LNA input is not 50 ohm (the value is a match element); whether +24% matters needs the SKY65404 S-parameter file (user-fetch pending, docs/user-fetch.md) with C48 in front of it"
+  },
+  {
+   "id": "chk99",
+   "refdes": "L1, L3 (L3 not fitted on 1-RX)",
+   "boards": "2rx, 1rx (L3 not fitted on 1-RX)",
+   "part": "LQW15AN9N9J80D 9.9 nH",
+   "what": "RF choke on the TRF37A73 RFOUT/VCC at 5.8 GHz",
+   "f_ghz": 5.8,
+   "s21_db": -0.027,
+   "s11_db": -26.51,
+   "z_re_ohm": 21.57,
+   "z_im_ohm": 526.7,
+   "srf_ghz": 9.7,
+   "loss_db": 0.027,
+   "loss_db_worst": 0.025,
+   "loss_db_100nh": 0.0,
+   "status": "pass",
+   "basis": "datasheet+s2p (Murata file; datasheet SRF minimum)",
+   "source": "murata-lqw15an9n9j80d-model (datasheets/files/murata/lqw15an9n9j80d.s2p, series mode, 50 MHz-20 GHz); dk-lqw15an9n9j80d p6 (PDF page 6 of the Murata sheet): 9.9 nH +-5%, Q min 32, DC resistance 0.081 ohm, SRF min 6.0 GHz, rated 1400 mA; ti-trf37a73-datasheet p5 (6.5 Electrical Characteristics): VCC 3V3, LOUT = 100 nH, C1 = C2 = 1000 pF, ZS = ZL = 50 ohm; p9 Figure 13 (RF choke)",
+   "note": "|Z| = 527 ohm at 5.8 GHz (21.6+527j), a shunt loss of 0.027 dB on the 50 ohm output (0.000 dB for the 100 nH the TRF37A73 is characterised with, |Z| 3644 ohm); worst case in the band with L -5% and no self-capacitance 0.025 dB; the measured file is inductive up to its self-resonance (impedance peak 13079 ohm at 9.7 GHz, reactance changes sign at 9.7 GHz), while the datasheet only guarantees SRF >= 6.0 GHz, 3.4% above 5.8 GHz and 1.7% above the 5.9 GHz band edge; an SRF just above the carrier is a parallel resonance, which raises the choke impedance, so the datasheet minimum is not a loading risk at 5.8 GHz (the inductive worst case above already costs only 0.025 dB); the model fitted to the file: L 9.4 nH, Cp 0.028 pF, Rs 9.1 ohm (matched at 5.8 GHz)"
+  },
+  {
+   "id": "ind06",
+   "refdes": "L2, L4 (L4 not fitted on 1-RX)",
+   "boards": "2rx, 1rx (L4 not fitted on 1-RX)",
+   "part": "MLG1005S0N6BT000 0.6 nH",
+   "what": "LNA supply inductor at 5.8 GHz",
+   "f_ghz": 5.8,
+   "s21_db": "",
+   "s11_db": "",
+   "z_re_ohm": 0.6,
+   "z_im_ohm": 28.1,
+   "srf_ghz": "",
+   "status": "info",
+   "basis": "datasheet+s2p",
+   "source": "tdk-mlg1005s0n6bt000-model (datasheets/files/tdk/mlg1005s0n6bt000.s2p); skyworks sky65404-31 datasheet p5 Figure 10 (evaluation board: C3 0.5 pF on RF_IN, L1 0.6 nH on VCC, C2 0.1 uF); p3 Table 4 (S11 -10 dB typ, -6 dB max, 4900-5900 MHz, ZS = 50 ohm)",
+   "note": "the Skyworks evaluation board has this value on VCC (Figure 10 L1 0.6 nH), so it is the vendor's circuit; the file gives 0.6+28.1j ohm at 5.8 GHz (an effective 0.77 nH against 0.6 nH nominal); no limit to check against, listed for the record"
+  },
+  {
+   "id": "split",
+   "refdes": "R9, R11, R12",
+   "boards": "2rx, 1rx",
+   "part": "0402WGF169JTCE 16.9 ohm 1% x3",
+   "what": "3-resistor star splitter at 5.8 GHz",
+   "f_ghz": 5.8,
+   "s21_db": -6.051,
+   "s11_db": -49.1,
+   "z_re_ohm": 50.35,
+   "z_im_ohm": 0,
+   "srf_ghz": "",
+   "status": "pass",
+   "basis": "computed (ideal resistors, 50 ohm ports)",
+   "source": "dk-0402wgf169jtce (0402 'WG' 1/16 W, 16.9 ohm 1%); levels.csv (VCO output at R9, level plan step 3)",
+   "note": "S21 = S31 = -6.051 dB (a lossless splitter would be -3.01 dB; an ideal 16.67 ohm star gives -6.02 dB and a perfect match), S11 -49.1 dB, port-to-port isolation S23 = S21 by symmetry; 1% resistors move either arm by at most 0.037 dB and S11 stays below -44.4 dB; with the PLL arm terminated in 25 ohm or 100 ohm instead of 50 the TX arm moves to -7.63 dB and -4.71 dB (the ADF4158 RFIN impedance is not modelled); R9 carries 33.6% of the input power: 0.53 mW at the highest VCO level of the level plan (2.0 dBm) against 62.5 mW (1/16 W); 16.9 ohm is the E96 value, 16.5 ohm is slightly nearer 16.67 ohm and not needed",
+   "sensitivity": [
+    {
+     "pll_load_ohm": 25.0,
+     "s11_db": -22.0,
+     "tx_arm_db": -7.63,
+     "pll_arm_db": -9.58
+    },
+    {
+     "pll_load_ohm": 50.0,
+     "s11_db": -49.1,
+     "tx_arm_db": -6.05,
+     "pll_arm_db": -6.05
+    },
+    {
+     "pll_load_ohm": 100.0,
+     "s11_db": -21.3,
+     "tx_arm_db": -4.71,
+     "pll_arm_db": -3.54
+    }
+   ]
+  },
+  {
+   "id": "pad3",
+   "refdes": "U12",
+   "boards": "2rx, 1rx",
+   "part": "YAT-3A+",
+   "what": "3 dB fixed attenuator at 5.8 GHz",
+   "f_ghz": 5.8,
+   "s21_db": -2.92,
+   "s11_db": -20.8,
+   "z_re_ohm": "",
+   "z_im_ohm": "",
+   "srf_ghz": "",
+   "pin_max_dbm": -4.05,
+   "rating_dbm": 33.0,
+   "status": "pass",
+   "basis": "datasheet (no S-parameter file on file); ideal T-pad computed",
+   "source": "minicircuits-yat-3a-datasheet p2 (attenuation 2.5 min, 2.98 typ, 3.5 max and VSWR 1.20 typ, 1.7 max at 5-15 GHz; 2 W maximum) and p4 (2.91 dB at 5 GHz, 2.95 dB at 8 GHz, VSWR 1.11 and 1.19; 5.8 GHz interpolated); qorvo-qpa9501-sparams (datasheets/files/qorvo/qpa9501.s2p)",
+   "note": "ideal 3 dB T-pad: series 8.55 ohm, shunt 141.9 ohm (pi: shunt 292.4, series 17.61); the ideal circuit gives 3.000 dB and S11 -93.8 dB, the vendor does not publish the internal values; datasheet YAT-3A+: 2.92 dB at 5.8 GHz (nominal 3, -0.08 dB), VSWR 1.20 typ (return loss 20.8 dB), limit 1.70 (11.7 dB); highest input in the level plan -4.0 dBm against 33 dBm rated (37.0 dB margin); the pad improves the match seen from the splitter: the QPA9501 input return loss at 5.8 GHz is 11.2 dB (S11 of the vendor file), seen through the pad and C300 it is 17.2 dB"
+  },
+  {
+   "id": "pad6",
+   "refdes": "U3",
+   "boards": "2rx, 1rx",
+   "part": "PAT1220-C-6DB-T5",
+   "what": "6 dB fixed attenuator at 5.8 GHz",
+   "f_ghz": 5.8,
+   "s21_db": -6.0,
+   "s11_db": -17.7,
+   "z_re_ohm": "",
+   "z_im_ohm": "",
+   "srf_ghz": "",
+   "pin_max_dbm": 13.93,
+   "rating_dbm": 20.0,
+   "status": "pass",
+   "basis": "datasheet (no S-parameter file on file); ideal T-pad computed",
+   "source": "pat1220-attenuator-datasheet p1 (PAT1220: +-0.3 dB tolerance, VSWR < 1.3, DC-10 GHz, rated power 100 mW at 70 C) and p4 (6 dB attenuation and VSWR graphs)",
+   "note": "ideal 6 dB T-pad: series 16.61 ohm, shunt 66.93 ohm (pi: shunt 150.5, series 37.35); the ideal circuit gives 5.999 dB and S11 -85.7 dB, the vendor does not publish the internal values; datasheet PAT1220-C-6DB-T5: 6.00 dB at 5.8 GHz (nominal 6, +0.00 dB), VSWR 1.30 typ (return loss 17.7 dB), limit 1.30 (17.7 dB); highest input in the level plan 13.9 dBm against 20 dBm rated (6.1 dB margin)"
+  }
+ ],
+ "statuses": {
+  "dc18": "marginal",
+  "dc10": "marginal",
+  "sh05": "marginal",
+  "chk99": "pass",
+  "ind06": "info",
+  "split": "pass",
+  "pad3": "pass",
+  "pad6": "pass"
+ }
+}
