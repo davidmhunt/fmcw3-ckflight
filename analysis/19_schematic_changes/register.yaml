@@ -23,6 +23,7 @@ states:
   S0: {rev: "e6463a6^", label: "upstream (before par-04)"}
   S1: {rev: "e6463a6", label: "after par-04 (fields)"}
   S2: {rev: "8496947", label: "after par-12 / rx1-03 (before par-17)"}
+  S2b: {rev: "4e30259^", label: "after par-17 (before par-16 applied the ADC changes to kicad/)"}
   S3: {rev: work, label: "today"}
 
 steps:
@@ -32,8 +33,8 @@ steps:
   # extra_refs: C308 is R19's new reference, named in the `to` cell of row par03-005
   - {directive: par-12, board: 2-RX, before: S1, after: S2, csv: parts/par03_changes.csv, extra_refs: [C308]}
   - {directive: rx1-03, board: 1-RX, before: S1, after: S2, csv: parts/rx1_changes.csv}
-  - {directive: par-17, board: 2-RX, before: S2, after: S3, csv: parts/par17_changes.csv}
-  - {directive: par-17, board: 1-RX, before: S2, after: S3, csv: parts/par17_changes.csv}
+  - {directive: par-17, board: 2-RX, before: S2, after: S2b, csv: parts/par17_changes.csv}
+  - {directive: par-17, board: 1-RX, before: S2, after: S2b, csv: parts/par17_changes.csv}
 
 par04:
   fields: [MPN, Manufacturer, DigiKey PN, LCSC, Assembly]

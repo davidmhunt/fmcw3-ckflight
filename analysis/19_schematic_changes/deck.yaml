@@ -13,7 +13,7 @@ slides:
   - - What
     - 21 applied changes, 121 csv rows plus the par-04 fields, all in the schematics of both boards
   - - 2-RX
-    - Update PCB will rename R19 to C308, add 6 parts and replace 7 footprints (par-12, par-17)
+    - Update PCB will rename R19 to C308, add 28 parts and replace 8 footprints (par-12, par-17)
   - - 1-RX
     - Rename R19 to C308; Update PCB will add 17, delete 3, replace 14 footprints and mark 48 not fitted
   - - Checks
@@ -68,6 +68,9 @@ slides:
   - - S2
     - '8496947'
     - after par-12 / rx1-03 (before par-17)
+  - - S2b
+    - 4e30259^
+    - after par-17 (before par-16 applied the ADC changes to kicad/)
   - - S3
     - working tree
     - today
