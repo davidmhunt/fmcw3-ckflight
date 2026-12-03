@@ -64,12 +64,14 @@ quote page with every line in stock (rx1-04).
    footprint, both boards (added 2026-12-02: the user's overnight-review decisions)
 20. par-16: 2-RX ADC change: the AD9238 in place of the LTC2292 in kicad/, as the user chose after
    par-15 (added 2026-12-02 at the user's request)
-21. par-05: Ordering BOMs from the schematic that DigiKey and JLCPCB ingest directly (added
-   2026-11-21 at the user's request; `--project`, amended 2026-11-22)
-22. rx1-06: 1-RX Update PCB and layout, worked through interactively with the user (added
+21. par-19: Runbooks: how to rerun and inspect every analysis and simulation (backfill) (added
    2026-12-02 at the user's request)
-23. rx1-04: 1-RX fabrication and JLCPCB order package (added 2026-11-22)
-24. par-18: 2-RX Update PCB and layout with the AD9238 A2 flexible re-layout, interactive with the
+22. par-05: Ordering BOMs from the schematic that DigiKey and JLCPCB ingest directly (added
+   2026-11-21 at the user's request; `--project`, amended 2026-11-22)
+23. rx1-06: 1-RX Update PCB and layout, worked through interactively with the user (added
+   2026-12-02 at the user's request)
+24. rx1-04: 1-RX fabrication and JLCPCB order package (added 2026-11-22)
+25. par-18: 2-RX Update PCB and layout with the AD9238 A2 flexible re-layout, interactive with the
    user (added 2026-12-02 at the user's request)
 
 ## Notes
@@ -118,5 +120,12 @@ quote page with every line in stock (rx1-04).
   numbers cite their source (datasheet id and page, data file); the checks run and their results;
   open decisions and the user's next actions. A reader must be able to use the deck in a design
   review without the directive's Log.
+- Runbooks (the user, 2026-12-02): every analysis folder a directive creates or changes has a
+  `README.md` runbook following `analysis/RUNBOOK_TEMPLATE.md` (par-19): the one command that
+  rebuilds it, each simulation or model step with its command and the command to open it in a GUI
+  where one exists (for example `./run --sim-gui ltspice <file>.asc`) and what to probe, the inputs
+  with sources, the outputs, the tests that check each headline number, and known gaps. The deck
+  has a "How to reproduce" slide pointing at it, and `MANUAL.md` indexes it. The reviewer runs the
+  runbook's commands.
 
 ## Log
