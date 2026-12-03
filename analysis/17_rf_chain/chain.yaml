@@ -1,0 +1,434 @@
+# rf-01 step 1: the RF chain of the 2-RX board (kicad/), traced from the netlist, not from memory.
+#
+# Source: kicad-cli sch export netlist --format kicadsexpr kicad/fmcw3.kicad_sch, on friday/rf-review
+# (the goal branch: it carries par-04/par-12 (U12, U3, fields), par-16 (U8 AD9238, applied in 4e30259)
+# and par-17). tests/test_level_plan.py exports the netlist again and checks every refdes, value, MPN,
+# net and pin below against it, and that each stage of a path hands its output net to the next stage.
+#
+# Layout
+#   stages: id -> {refdes, value, mpn, sheet, role, ports}
+#     refdes  the part(s) of the stage; the first is the primary part (its value and MPN are checked)
+#     value   the Value field in the schematic (can differ from the MPN: U14 still shows TQP5525)
+#     mpn     the MPN field of the primary part, when it has one
+#     ports   group name -> {REFDES.PIN: net}. Groups named in* feed the stage, out* leave it; any
+#             other group (shunt, bias, isolated, load) is a side connection, checked but not a hand-off
+#   paths: path id -> ordered stage ids; the out* nets of a stage must contain a net of the next in*
+#
+# Board: 2-RX (AD9238, two receive chains). TX, LO and PLL feed are shared with the 1-RX board except
+# for the LO balun U26 (see chain_1rx.yaml).
+
+board: 2rx
+project: kicad
+schematic: kicad/fmcw3.kicad_sch
+adc_status: >-
+  U8 is the AD9238BSTZ-65 as applied by par-16 (kicad/ netlist value AD9238, MPN AD9238BSTZ-65,
+  commit 4e30259, parts/adc2rx_changes.csv); not planned numbers.
+pa_status: >-
+  U14 carries MPN QPA9501TR13 (par-07, accepted 2026-11-21) but its Value field still reads TQP5525;
+  the symbol and footprint are the TQP5525's (same pinout, enable and detector).
+
+stages:
+  # ---- TX: VCO, resistive splitter, pad, DC block, PA, coupler, SMA ------------------------------
+  vco:
+    refdes: [U10]
+    value: HMC431LP4
+    mpn: HMC431LP4E
+    sheet: /tx/
+    role: VCO (5.6-6.1 GHz class), tuned by the ADF4158 loop through VTUNE
+    ports:
+      out: {U10.16: Net-(U10-RFOUT)}
+      bias: {U10.20: Net-(U10-VCC), U10.22: Net-(U10-VTUNE)}
+  split_in:
+    refdes: [R9]
+    value: "16.9"
+    sheet: /tx/
+    role: splitter input arm (3-resistor star, R9 R11 R12, 16.9 ohm each)
+    ports:
+      in: {R9.2: Net-(U10-RFOUT)}
+      out: {R9.1: Net-(R11-Pad2)}
+  split_tx:
+    refdes: [R11]
+    value: "16.9"
+    sheet: /tx/
+    role: splitter arm to the TX pad U12
+    ports:
+      in: {R11.2: Net-(R11-Pad2)}
+      out: {R11.1: Net-(U12-RF-IN)}
+  split_pll:
+    refdes: [R12]
+    value: "16.9"
+    sheet: /tx/
+    role: splitter arm to the ADF4158 RFIN
+    ports:
+      in: {R12.1: Net-(R11-Pad2)}
+      out: {R12.2: Net-(C11-Pad1)}
+  pad_tx:
+    refdes: [U12]
+    value: YAT-3A+
+    mpn: YAT-3A+
+    sheet: /tx/
+    role: 3 dB fixed attenuator (Mini-Circuits) ahead of the PA
+    ports:
+      in: {U12.2: Net-(U12-RF-IN)}
+      out: {U12.5: Net-(U12-RF-OUT)}
+  dcblock_pa:
+    refdes: [C300]
+    value: 10p
+    mpn: CL05C100JB5NNNC
+    sheet: /tx/
+    role: DC block between pad and PA
+    ports:
+      in: {C300.1: Net-(U12-RF-OUT)}
+      out: {C300.2: Net-(U14-RFIN)}
+  pa:
+    refdes: [U14]
+    value: TQP5525
+    mpn: QPA9501TR13
+    sheet: /tx/
+    role: power amplifier (QPA9501TR13, par-07)
+    ports:
+      in: {U14.3: Net-(U14-RFIN)}
+      out: {U14.13: Net-(U14-RFOUT)}
+      bias: {U14.5: /PA_EN, U14.10: Net-(U14-DET), U14.18: Net-(U14-VCC2), U14.20: Net-(U14-VCC1)}
+  coupler:
+    refdes: [Z1]
+    value: 15dB COUPLER
+    sheet: /tx/
+    role: 15 dB directional coupler (printed), through port to the SMA and coupled port to the LO pad U3
+    ports:
+      in: {Z1.1: Net-(U14-RFOUT)}
+      out_through: {Z1.2: Net-(U15-Pad1)}
+      out_coupled: {Z1.3: Net-(U3-Pad2)}
+      isolated: {Z1.4: Net-(R17-Pad2)}
+  coupler_term:
+    refdes: [R17]
+    value: "49.9"
+    sheet: /tx/
+    role: termination of the coupler isolated port
+    ports:
+      in: {R17.2: Net-(R17-Pad2)}
+  tx_out:
+    refdes: [U15]
+    value: SMA
+    mpn: CONSMA003.062
+    sheet: /tx/
+    role: TX antenna connector
+    ports:
+      in: {U15.1: Net-(U15-Pad1)}
+
+  # ---- LO: coupler, pad, balun, DC blocks, mixer ---------------------------------------------------
+  pad_lo:
+    refdes: [U3]
+    value: PAT1220-6dB
+    mpn: PAT1220-C-6DB-T5
+    sheet: /tx/
+    role: 6 dB fixed attenuator (Susumu PAT1220-C-6DB) on the coupled LO
+    ports:
+      in: {U3.2: Net-(U3-Pad2)}
+      out: {U3.1: /LO}
+  lo_vias:
+    refdes: [F1, F2]
+    value: Via
+    sheet: /mixer/
+    role: RF vias carrying /LO to the balun
+    ports:
+      in: {F1.1: /LO, F2.1: /LO}
+      out: {F1.1: /LO, F2.1: /LO}
+  balun_lo:
+    refdes: [U26]
+    value: 5400BL15B0050001E
+    mpn: 5400BL15B0050001E
+    sheet: /mixer/
+    role: LO balun (Johanson 5400BL15B0050001E), single-ended to differential
+    ports:
+      in: {U26.1: /LO}
+      out: {U26.3: Net-(U26-OUTP), U26.4: Net-(U26-OUTN)}
+  dcblock_lo:
+    refdes: [C109, C110]
+    value: 10p
+    mpn: CL05C100JB5NNNC
+    sheet: /mixer/
+    role: LO DC blocks to the mixer LO pins
+    ports:
+      in: {C110.2: Net-(U26-OUTP), C109.2: Net-(U26-OUTN)}
+      out: {C110.1: Net-(U29-LOIN), C109.1: Net-(U29-LOIP)}
+
+  # ---- PLL feed: splitter arm to the ADF4158 ----------------------------------------------------
+  dcblock_pll:
+    refdes: [C11, C8]
+    value: 10p
+    mpn: CL05C100JB5NNNC
+    sheet: /tx/
+    role: DC block into the ADF4158 RFINA
+    ports:
+      in: {C11.1: Net-(C11-Pad1)}
+      out: {C11.2: Net-(U1-RFINA)}
+      shunt: {C8.2: Net-(U1-RFINB)}
+  pll:
+    refdes: [U1]
+    value: ADF4158
+    mpn: ADF4158CCPZ-RL7
+    sheet: /tx/
+    role: PLL synthesizer, RFINA driven by the VCO tap; RFINB bypassed by C8 (10p) to ground
+    ports:
+      in: {U1.5: Net-(U1-RFINA)}
+
+  # ---- RX path 1: P1 -> ... -> U29 RF2 -> IF2 -> U45 A/B -> ADC input A (VIN_A) ---------------------
+  p1_sma:
+    refdes: [P1, C48]
+    value: SMA
+    mpn: CONSMA003.062
+    sheet: /rx1/
+    role: RX1 antenna connector; C48 (0.5p) is a shunt to ground on the LNA input
+    ports:
+      out: {P1.1: Net-(U11-RF_IN)}
+      shunt: {C48.1: Net-(U11-RF_IN)}
+  p1_lna:
+    refdes: [U11, L2]
+    value: SKY65404
+    mpn: SKY65404-31
+    sheet: /rx1/
+    role: LNA (Skyworks SKY65404-31); L2 0.6n in the supply path
+    ports:
+      in: {U11.3: Net-(U11-RF_IN)}
+      out: {U11.4: Net-(U11-RF_OUT)}
+      bias: {U11.6: Net-(U11-VCC), U11.1: Net-(U11-V_ENABLE)}
+  p1_dc1:
+    refdes: [C46]
+    value: 18p
+    mpn: 0402CG180J500NT
+    sheet: /rx1/
+    role: DC block between LNA and gain block
+    ports:
+      in: {C46.1: Net-(U11-RF_OUT)}
+      out: {C46.2: Net-(U9-RFIN)}
+  p1_gain:
+    refdes: [U9, L1]
+    value: TRF37A73
+    mpn: TRF37A73IDSGR
+    sheet: /rx1/
+    role: gain block (TI TRF37A73); L1 9.9n bias choke on RFOUT to VCC
+    ports:
+      in: {U9.2: Net-(U9-RFIN)}
+      out: {U9.7: Net-(U9-RFOUT)}
+      bias: {L1.1: Net-(U9-RFOUT), L1.2: Net-(U9-VCC)}
+  p1_dc2:
+    refdes: [C42]
+    value: 18p
+    mpn: 0402CG180J500NT
+    sheet: /rx1/
+    role: DC block after the gain block (output net /RF1)
+    ports:
+      in: {C42.1: Net-(U9-RFOUT)}
+      out: {C42.2: /RF1}
+  p1_balun:
+    refdes: [U27]
+    value: 5400BL15B0050001E
+    mpn: 5400BL15B0050001E
+    sheet: /mixer/
+    role: RX1 balun (Johanson 5400BL15B0050001E)
+    ports:
+      in: {U27.1: /RF1}
+      out: {U27.3: Net-(U27-OUTP), U27.4: Net-(U27-OUTN)}
+  p1_dc3:
+    refdes: [C111, C112]
+    value: 10p
+    mpn: CL05C100JB5NNNC
+    sheet: /mixer/
+    role: DC blocks to the mixer RF2 pins
+    ports:
+      in: {C112.2: Net-(U27-OUTP), C111.2: Net-(U27-OUTN)}
+      out: {C112.1: Net-(U29-RF2+), C111.1: Net-(U29-RF2-)}
+  # ---- RX path 2: P2 -> ... -> U29 RF1 -> IF1 -> U45 C/D -> ADC input B (VIN_B) --------------------
+  p2_sma:
+    refdes: [P2, C57]
+    value: SMA
+    mpn: CONSMA003.062
+    sheet: /rx2/
+    role: RX2 antenna connector; C57 (0.5p) is a shunt to ground on the LNA input
+    ports:
+      out: {P2.1: Net-(U16-RF_IN)}
+      shunt: {C57.1: Net-(U16-RF_IN)}
+  p2_lna:
+    refdes: [U16, L4]
+    value: SKY65404
+    mpn: SKY65404-31
+    sheet: /rx2/
+    role: LNA (Skyworks SKY65404-31); L4 0.6n in the supply path
+    ports:
+      in: {U16.3: Net-(U16-RF_IN)}
+      out: {U16.4: Net-(U16-RF_OUT)}
+      bias: {U16.6: Net-(U16-VCC), U16.1: Net-(U16-V_ENABLE)}
+  p2_dc1:
+    refdes: [C55]
+    value: 18p
+    mpn: 0402CG180J500NT
+    sheet: /rx2/
+    role: DC block between LNA and gain block
+    ports:
+      in: {C55.1: Net-(U16-RF_OUT)}
+      out: {C55.2: Net-(U13-RFIN)}
+  p2_gain:
+    refdes: [U13, L3]
+    value: TRF37A73
+    mpn: TRF37A73IDSGR
+    sheet: /rx2/
+    role: gain block (TI TRF37A73); L3 9.9n bias choke on RFOUT to VCC
+    ports:
+      in: {U13.2: Net-(U13-RFIN)}
+      out: {U13.7: Net-(U13-RFOUT)}
+      bias: {L3.1: Net-(U13-RFOUT), L3.2: Net-(U13-VCC)}
+  p2_dc2:
+    refdes: [C52]
+    value: 18p
+    mpn: 0402CG180J500NT
+    sheet: /rx2/
+    role: DC block after the gain block (output net /RF2)
+    ports:
+      in: {C52.1: Net-(U13-RFOUT)}
+      out: {C52.2: /RF2}
+  p2_balun:
+    refdes: [U28]
+    value: 5400BL15B0050001E
+    mpn: 5400BL15B0050001E
+    sheet: /mixer/
+    role: RX2 balun (Johanson 5400BL15B0050001E)
+    ports:
+      in: {U28.1: /RF2}
+      out: {U28.3: Net-(U28-OUTP), U28.4: Net-(U28-OUTN)}
+  p2_dc3:
+    refdes: [C113, C114]
+    value: 10p
+    mpn: CL05C100JB5NNNC
+    sheet: /mixer/
+    role: DC blocks to the mixer RF1 pins
+    ports:
+      in: {C114.2: Net-(U28-OUTP), C113.2: Net-(U28-OUTN)}
+      out: {C114.1: Net-(U29-RF1+), C113.1: Net-(U29-RF1-)}
+
+  # ---- mixer, IF, ADC -----------------------------------------------------------------------------
+  mixer:
+    refdes: [U29]
+    value: ADL5802
+    mpn: ADL5802ACPZ-R7
+    sheet: /mixer/
+    role: dual down-converter mixer (ADL5802); LO shared, RF1 and RF2 mixed to OP1 and OP2
+    ports:
+      in: {U29.9: Net-(U29-LOIP), U29.10: Net-(U29-LOIN), U29.22: Net-(U29-RF1-), U29.23: Net-(U29-RF1+), U29.19: Net-(U29-RF2-), U29.20: Net-(U29-RF2+)}
+      out_if1: {U29.3: /mixer/IF1+, U29.4: /mixer/IF1-}
+      out_if2: {U29.16: /mixer/IF2+, U29.15: /mixer/IF2-}
+      bias: {U29.7: /MIX_ENBL, U29.12: Net-(U29-VSET)}
+  if2_load:
+    refdes: [R53, R54, JP9, JP10]
+    value: "49.9"
+    mpn: 0402WGF499JTCE
+    sheet: /mixer/
+    role: IF2 open-collector loads to 5VF (R53, R54); JP9 and JP10 bridged to the test pads U46, U47
+    ports:
+      load: {R54.2: /mixer/IF2+, R53.1: /mixer/IF2-, JP9.2: /mixer/IF2+, JP10.1: /mixer/IF2-}
+  if1_load:
+    refdes: [R51, R52, JP11, JP12]
+    value: "49.9"
+    mpn: 0402WGF499JTCE
+    sheet: /mixer/
+    role: IF1 open-collector loads to 5VF (R51, R52); JP11 and JP12 bridged to the test pads U48, U49
+    ports:
+      load: {R51.1: /mixer/IF1+, R52.2: /mixer/IF1-, JP12.2: /mixer/IF1+, JP11.1: /mixer/IF1-}
+  if2_filter:
+    refdes: [R57, R58, L13, L12, C13, C9, C16]
+    value: "0"
+    mpn: 0402WGF0000TCE
+    sheet: /opamp_amp/
+    role: IF2 filter into the amplifier, R57 R58 0 ohm, L13 L12 2.2u series, C13 2.2n across, C9 C16 10n series
+    ports:
+      in: {R57.2: /mixer/IF2+, R58.2: /mixer/IF2-}
+      out: {C9.1: Net-(C9-Pad1), C16.1: Net-(C16-Pad1)}
+  if2_amp:
+    refdes: [U45, R26, R28, R29, R30, C33, C34]
+    value: LT6232
+    mpn: LT6232CGN#PBF
+    sheet: /opamp_amp/
+    role: differential IF amplifier, amps A and B of U45 (R26 R28 1k in, R29 R30 10k feedback, C33 C34 5p)
+    ports:
+      in: {R26.2: Net-(C9-Pad1), R28.2: Net-(C16-Pad1)}
+      out: {U45.1: Net-(C33-Pad1), U45.7: Net-(C34-Pad1)}
+      bias: {U45.3: /ADC_VCMB, U45.5: /ADC_VCMB}
+  if2_link:
+    refdes: [R41, R42, JP5, JP6]
+    value: "0"
+    mpn: 0402WGF0000TCE
+    sheet: /opamp_amp/
+    role: 0 ohm links (R41 R42) to /ADC2 and bridged jumpers JP5 JP6 to the test pads U2, U5
+    ports:
+      in: {R42.1: Net-(C34-Pad1), R41.1: Net-(C33-Pad1)}
+      out: {R42.2: /ADC2+, R41.2: /ADC2-}
+  adc_rc_a:
+    refdes: [R97, R99]
+    value: "49.9"
+    mpn: 0402WGF499JTCE
+    sheet: /fpga/adc/
+    role: ADC input series resistors, channel A (R97 R99 49.9 ohm)
+    ports:
+      in: {R97.2: /ADC2+, R99.2: /ADC2-}
+      out: {R97.1: /fpga/adc/VIN+_A, R99.1: /fpga/adc/VIN-_A}
+  adc_a:
+    refdes: [U8]
+    value: AD9238
+    mpn: AD9238BSTZ-65
+    sheet: /fpga/adc/
+    role: ADC (AD9238BSTZ-65, 12 bit dual, par-16); channel A is IF2 / RX1 (P1)
+    ports:
+      in: {U8.2: /fpga/adc/VIN+_A, U8.3: /fpga/adc/VIN-_A}
+      bias: {U8.6: /fpga/adc/REFHA, U8.7: /fpga/adc/REFLA, U8.8: /fpga/adc/VREF, U8.18: /ADC_CLK}
+  if1_filter:
+    refdes: [R55, R56, L14, L15, C36, C37, C38]
+    value: "0"
+    mpn: 0402WGF0000TCE
+    sheet: /opamp_amp/
+    role: IF1 filter into the amplifier, R55 R56 0 ohm, L14 L15 2.2u series, C36 2.2n across, C37 C38 10n series
+    ports:
+      in: {R55.2: /mixer/IF1-, R56.2: /mixer/IF1+}
+      out: {C37.1: Net-(C37-Pad1), C38.1: Net-(C38-Pad1)}
+  if1_amp:
+    refdes: [U45, R31, R38, R39, R40, C39, C40]
+    value: LT6232
+    mpn: LT6232CGN#PBF
+    sheet: /opamp_amp/
+    role: differential IF amplifier, amps C and D of U45 (R31 R38 1k in, R39 R40 10k feedback, C39 C40 5p)
+    ports:
+      in: {R31.2: Net-(C37-Pad1), R38.2: Net-(C38-Pad1)}
+      out: {U45.10: Net-(C39-Pad1), U45.16: Net-(C40-Pad1)}
+      bias: {U45.12: /ADC_VCMA, U45.14: /ADC_VCMA}
+  if1_link:
+    refdes: [R63, R64, JP7, JP8]
+    value: "0"
+    mpn: 0402WGF0000TCE
+    sheet: /opamp_amp/
+    role: 0 ohm links (R63 R64) to /ADC1 and bridged jumpers JP7 JP8 to the test pads U31, U34
+    ports:
+      in: {R63.1: Net-(C39-Pad1), R64.1: Net-(C40-Pad1)}
+      out: {R63.2: /ADC1-, R64.2: /ADC1+}
+  adc_rc_b:
+    refdes: [R98, R100]
+    value: "49.9"
+    mpn: 0402WGF499JTCE
+    sheet: /fpga/adc/
+    role: ADC input series resistors, channel B (R98 R100 49.9 ohm)
+    ports:
+      in: {R98.2: /ADC1-, R100.2: /ADC1+}
+      out: {R98.1: /fpga/adc/VIN-_B, R100.1: /fpga/adc/VIN+_B}
+  adc_b:
+    refdes: [U8]
+    value: AD9238
+    mpn: AD9238BSTZ-65
+    sheet: /fpga/adc/
+    role: ADC channel B is IF1 / RX2 (P2)
+    ports:
+      in: {U8.15: /fpga/adc/VIN+_B, U8.14: /fpga/adc/VIN-_B}
+
+paths:
+  tx: [vco, split_in, split_tx, pad_tx, dcblock_pa, pa, coupler, tx_out]
+  lo: [vco, split_in, split_tx, pad_tx, dcblock_pa, pa, coupler, pad_lo, lo_vias, balun_lo, dcblock_lo, mixer]
+  pll: [vco, split_in, split_pll, dcblock_pll, pll]
+  rx_p1: [p1_sma, p1_lna, p1_dc1, p1_gain, p1_dc2, p1_balun, p1_dc3, mixer, if2_filter, if2_amp, if2_link, adc_rc_a, adc_a]
+  rx_p2: [p2_sma, p2_lna, p2_dc1, p2_gain, p2_dc2, p2_balun, p2_dc3, mixer, if1_filter, if1_amp, if1_link, adc_rc_b, adc_b]
