@@ -34,6 +34,15 @@ slides:
       - "Hiccup (p14): FB below 40 % of the reference with the low-side switch at its limit for 256 cycles; off for 135 ms typ, then restart; 33 ms blanking at power-up"
       - "An overload that keeps FB above 40 % is limited cycle by cycle at the peak limit, not by hiccup"
     note: The directive names page 18 for hiccup; hiccup is section 8.3.6 on PDF page 14, and page 18 holds the inductor equation 10. The working loads are far below Isat, so saturation can only occur in a fault. Whether that is acceptable is the user's call.
+  - layout: bullet
+    title: How to reproduce
+    bullets:
+      - "Rebuild this report and deck: ./run tools/build_report.py analysis/12_rail_loads"
+      - "Each model step: ./run python3 analysis/12_rail_loads/consumers.py --check, currents.py --check, vccint.py --check, loads.py --check"
+      - "No circuit simulation and no GUI model: each step is a Python model; the results are sim/*.json"
+      - "Tests: ./run uv run pytest tests/test_rail_loads.py -q"
+      - "Runbook: analysis/12_rail_loads/README.md (inputs, outputs, tests, known gaps)"
+    note: Runbook analysis/12_rail_loads/README.md.
   - layout: decisions
     title: "Open items"
     bullets:

@@ -74,6 +74,14 @@ slides:
       - "Part numbers: CON2 barrel jack, J2 header (2.5 mm pitch?), colour of D1-D7"
       - "Full list with reasons: report section 5 (obtain.csv)"
     note: These are listed, never guessed.
+  - layout: bullet
+    title: How to reproduce
+    bullets:
+      - "Rebuild this report and deck: ./run tools/build_report.py analysis/01_parts"
+      - "The tools behind the tables: ./run uv run pytest tests/test_bom.py tests/test_jlc.py tests/test_digikey.py -q (parts/bom.py rewrites parts/out/, so it is not part of a rebuild)"
+      - "No simulation and no GUI model: open kicad/fmcw3.kicad_sch in the KiCad Schematic Editor on the host to find a line"
+      - "Runbook: analysis/01_parts/README.md (inputs, outputs, tests, known gaps)"
+    note: Runbook analysis/01_parts/README.md.
   - layout: decisions
     title: Decisions needed
     bullets:

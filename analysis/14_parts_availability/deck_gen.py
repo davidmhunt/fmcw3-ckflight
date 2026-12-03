@@ -294,7 +294,7 @@ def also_rows(data: ad.Data) -> list[str]:
     return ["Stock margin of every line, both boards", "Closest calls: in stock, but with the least to spare",
             "Both boards drawing on the same JLC stock",
             "Parts bought outside JLC stock: pre-bought, JLC global sourcing, hand-solder", changed,
-            "How to rerun the check", "Appendix: every line on each board"]
+            "How to reproduce: rerun the check", "Appendix: every line on each board"]
 
 
 def outline_slides(data: ad.Data, items: list[ad.Item]) -> list[dict]:
@@ -398,17 +398,19 @@ def table_slides(data: ad.Data) -> list[dict]:
 
 
 def rerun_slide() -> dict:
-    return {"layout": "steps", "title": "How to rerun the check", "steps": [
+    return {"layout": "steps", "title": "How to reproduce: rerun the check", "steps": [
         {"n": 1, "head": "Take a new snapshot", "cmd": "./run parts/availability_report.py --refresh",
          "why": "Downloads today's JLC database and asks DigiKey; writes parts/out/availability/<date>/ and never "
                 "overwrites one."},
         {"n": 2, "head": "Rebuild this report", "cmd": "./run tools/build_report.py analysis/14_parts_availability",
          "why": "Builds from the latest snapshot and compares it with the one before. It stops when a flagged line "
-                "has no entry in actions.yaml."},
+                "has no entry in actions.yaml. No circuit simulation and no GUI model here; the runbook is "
+                "analysis/14_parts_availability/README.md."},
         {"n": 3, "head": "Check the flagged lines by hand", "cmd": "JLC and DigiKey part pages",
          "why": "The JLC database is daily and has no pre-order status; check every red, orange and amber line on the "
                 "JLC page."}],
-        "sources": "MANUAL.md (parts availability); parts/README.md; analysis/14_parts_availability/actions.yaml"}
+        "sources": "analysis/14_parts_availability/README.md; MANUAL.md (parts availability); parts/README.md; "
+                   "analysis/14_parts_availability/actions.yaml"}
 
 
 def appendix_slides(data: ad.Data) -> list[dict]:

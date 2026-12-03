@@ -69,7 +69,7 @@ def test_sections_follow_the_outline_order_and_the_mockup_order(built):
     tail = [s["title"] for s in slides[first_item:] if item_of(s["title"]) is None]
     assert tail[0].startswith("Closest calls") and tail[1].startswith("Both boards draw")
     assert tail[2] == "Parts bought outside JLC stock" and tail[3].startswith("What changed since")
-    assert tail[4] == "How to rerun the check"
+    assert tail[4] == "How to reproduce: rerun the check"
     assert [t for t in tail[5:]] == ["Appendix: every line on the 2-RX", "Appendix: every line on the 1-RX"]
 
 

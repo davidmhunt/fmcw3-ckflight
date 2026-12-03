@@ -123,7 +123,7 @@ slides:
     - Both boards drawing on the same JLC stock
     - 'Parts bought outside JLC stock: pre-bought, JLC global sourcing, hand-solder'
     - What changed since the previous snapshot (2026-11-25)
-    - How to rerun the check
+    - 'How to reproduce: rerun the check'
     - 'Appendix: every line on each board'
   sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01
 - layout: figure
@@ -643,7 +643,7 @@ slides:
   note: Lines whose status changed, new or removed lines, and lines whose stock moved by 20 % or more while under 100 × need. 25 more lines moved by 20 % or more, all with over 100 × need; every change is in the PDF appendix.
   sources: parts/availability_report.py snapshot 2026-12-01 (lines.csv, shared.csv, summary.json); JLC database 2026-12-01; DigiKey live 2026-12-01; previous snapshot parts/out/availability/2026-11-25/lines.csv; parts/out/availability/2026-12-01/changes.csv
 - layout: steps
-  title: How to rerun the check
+  title: 'How to reproduce: rerun the check'
   steps:
   - n: 1
     head: Take a new snapshot
@@ -652,12 +652,12 @@ slides:
   - n: 2
     head: Rebuild this report
     cmd: ./run tools/build_report.py analysis/14_parts_availability
-    why: Builds from the latest snapshot and compares it with the one before. It stops when a flagged line has no entry in actions.yaml.
+    why: Builds from the latest snapshot and compares it with the one before. It stops when a flagged line has no entry in actions.yaml. No circuit simulation and no GUI model here; the runbook is analysis/14_parts_availability/README.md.
   - n: 3
     head: Check the flagged lines by hand
     cmd: JLC and DigiKey part pages
     why: The JLC database is daily and has no pre-order status; check every red, orange and amber line on the JLC page.
-  sources: MANUAL.md (parts availability); parts/README.md; analysis/14_parts_availability/actions.yaml
+  sources: analysis/14_parts_availability/README.md; MANUAL.md (parts availability); parts/README.md; analysis/14_parts_availability/actions.yaml
 - layout: table
   title: 'Appendix: every line on the 2-RX'
   head:

@@ -1061,7 +1061,18 @@ def write_deck(reg, facts, upd, sw, div, bom) -> int:
               "widths": [5.3, 0.9, 2.2, 4.1], "size": 10, "max_h": 5.0,
               "note": "Then: Update PCB on each board with its checklist, DRC, save; par-16 (2-RX ADC) changes U8 later.",
               "sources": ["docs/board-changes.md", "docs/directives/par-12.md", "docs/directives/rx1-03.md"]})
-    deck = {"template": "reports/templates/CPSL@Duke_Template.pptx", "targets": False, "slides": S}
+    S.append({"layout": "steps", "title": "How to reproduce",
+              "steps": [
+                  {"n": 1, "head": "Rebuild this report and deck", "cmd": "./run tools/build_report.py analysis/19_schematic_changes",
+                   "why": "Runs figures.py (kicad-cli netlists of each git state, sheet images, board reads, strict BOM) and writes reports/19_schematic_changes.pdf, .pptx, _ppt.pdf."},
+                  {"n": 2, "head": "No circuit simulation: the checks run inside figures.py",
+                   "cmd": "./run uv run pytest tests/test_par17_changes.py tests/test_rx1_netlist.py -q",
+                   "why": "Netlist differences, the SW1 and SW2 fit and the strict BOM are computed on every build; the tests check the headline numbers."},
+                  {"n": 3, "head": "Open it in a GUI: the KiCad Schematic Editor on the host",
+                   "cmd": "kicad/fmcw3.kicad_sch and kicad-1rx/fmcw3_1rx.kicad_sch (the boards: kicad/fmcw3.kicad_pcb, kicad-1rx/fmcw3_1rx.kicad_pcb)",
+                   "why": "Find the reference named in register.yaml. Runbook: analysis/19_schematic_changes/README.md."}],
+              "sources": ["analysis/19_schematic_changes/README.md"]})
+    deck ={"template": "reports/templates/CPSL@Duke_Template.pptx", "targets": False, "slides": S}
     text = "# Written by figures.py from register.yaml and the records; edit those, not this file.\n"
     text += yaml.safe_dump(deck, sort_keys=False, allow_unicode=True, width=120)
     (HERE / "deck.yaml").write_text(text)

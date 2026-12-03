@@ -228,7 +228,23 @@ def slides(dec: dict, ts: dict, manifest: dict) -> list[dict]:
     out = [title_slide(dec), targets_slide(ts)] + outline_slides(items)
     for it in items:
         out += item_slides(it, variants, dec.get("review_status"))
+    out.append(reproduce_slide())
     return out
+
+
+def reproduce_slide() -> dict:
+    """The "How to reproduce" slide (par-19): rebuild, the checks, the GUI, the runbook."""
+    return {"layout": "steps", "title": "How to reproduce",
+            "steps": [
+                {"n": 1, "head": "Rebuild this report and deck", "cmd": "./run tools/build_report.py analysis/13_parts_final",
+                 "why": "Runs figures.py (board and sheet images by kicad-cli and pcbnew, tables) and deck_gen.py; writes reports/13_parts_final.pdf, .pptx, _ppt.pdf."},
+                {"n": 2, "head": "No circuit simulation: check the records the deck is made from",
+                 "cmd": "./run parts/final_parts.py --check --offline",
+                 "why": "Every changed row of parts/final_parts.csv is in one item of decisions.yaml and agrees with both schematics and the manifest. Tests: tests/test_final_parts.py, test_par13_deck.py, test_par13_figures.py."},
+                {"n": 3, "head": "Open it in a GUI: the KiCad editors on the host",
+                 "cmd": "kicad/fmcw3.kicad_pcb and kicad-1rx/fmcw3_1rx.kicad_pcb (and the .kicad_sch beside them)",
+                 "why": "Find the reference of an item in decisions.yaml. Runbook: analysis/13_parts_final/README.md."}],
+            "sources": ["analysis/13_parts_final/README.md"]}
 
 
 def render(dec: dict, ts: dict, manifest: dict) -> str:

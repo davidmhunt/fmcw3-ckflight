@@ -51,6 +51,14 @@ slides:
     title: Roadmap
     table: roadmap.csv
     note: foundation is running now; each later goal is one PR into falcon_development.
+  - layout: bullet
+    title: How to reproduce
+    bullets:
+      - "Rebuild this report and deck: ./run tools/build_report.py analysis/00_baseline"
+      - "The counts: ./run checks/run_checks.sh (ERC and DRC on kicad/ against checks/baseline.json; today's counts, not the inherited ones)"
+      - "No simulation and no GUI model: open kicad/fmcw3.kicad_pro in KiCad on the host to look at an item"
+      - "Runbook: analysis/00_baseline/README.md (inputs, outputs, tests, known gaps)"
+    note: Runbook analysis/00_baseline/README.md.
   - layout: decisions
     title: Decisions needed
     bullets:

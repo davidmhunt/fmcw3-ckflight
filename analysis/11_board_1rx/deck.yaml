@@ -50,6 +50,15 @@ slides:
     title: "Choices (parts/choices.json, keys rx1-)"
     figure: choices.png
     note: Accept with friday accept rx1-02 --note and one choice per key. The SMA has no recommendation.
+  - layout: bullet
+    title: How to reproduce
+    bullets:
+      - "Rebuild this report and deck: ./run tools/build_report.py analysis/11_board_1rx"
+      - "The LTspice simulation (IF amplifier into the ADC): ./run --sim sh -c \"xvfb-run -a python3 -u analysis/11_board_1rx/adc_input_sim.py\""
+      - "Python steps: adc_numbers.py, supply_decoupling.py, rx2_dnp.py, cap_space.py, stock_lines.py, place_space.py, route_space.py, data_path.py, rx1_changes.py"
+      - "GUI: no LTspice schematic is kept (the netlist is generated in adc_input_sim.py, see Known gaps); the boards open in the KiCad PCB Editor"
+      - "Runbook: analysis/11_board_1rx/README.md (each command, inputs, outputs, tests, known gaps)"
+    note: Runbook analysis/11_board_1rx/README.md.
   - layout: decisions
     title: "Open for your review"
     bullets:

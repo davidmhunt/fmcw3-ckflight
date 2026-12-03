@@ -38,6 +38,14 @@ slides:
       - "Fees: customs 3-30 % on some kinds (attenuators), 20 USD inspection and 3C per connector kind, loose-part fee"
       - "Not on any page: service fee and unit price (Parts Manager): for the user to confirm"
     note: Pages jlcpcb-global-sourcing-howto, jlcpcb-global-sourcing-terms and jlcpcb-pcba-parts-sourcing-instruction in docs/references/manifest.yaml, downloaded 2026-11-21, last updated Sep 09 2026.
+  - layout: bullet
+    title: How to reproduce
+    bullets:
+      - "Rebuild this report and deck: ./run tools/build_report.py analysis/03_sourcing"
+      - "Check it without building: ./run tools/build_report.py analysis/03_sourcing --check"
+      - "No simulation and no GUI model: the cost model is in figures.py; open kicad/fmcw3.kicad_sch on the host to find a line"
+      - "Runbook: analysis/03_sourcing/README.md (inputs, outputs, tests, known gaps)"
+    note: Runbook analysis/03_sourcing/README.md.
   - layout: decisions
     title: "Recommendation (yours to decide)"
     bullets:

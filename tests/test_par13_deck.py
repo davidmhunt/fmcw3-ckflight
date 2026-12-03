@@ -25,6 +25,10 @@ TS = tg.load("default")
 SLIDES = deck_gen.slides(DEC, TS, {"variants_1rx": {}})
 
 
+assert SLIDES[-1]["title"] == "How to reproduce"        # par-19: the last slide, after the item sections
+ITEM_SLIDES = SLIDES[5:-1]
+
+
 def item_of(title: str) -> int:
     return int(title.split(". ", 1)[0])
 
@@ -75,10 +79,10 @@ def test_every_followup_has_an_outline_row_and_a_slide_in_its_section():
 
 
 def test_sections_run_item_by_item_with_followups_last():
-    order = [item_of(s["title"]) for s in SLIDES[5:]]
+    order = [item_of(s["title"]) for s in ITEM_SLIDES]
     assert order == sorted(order) and set(order) == set(range(1, 20))
     for i in range(1, 20):
-        mine = [s for s in SLIDES[5:] if item_of(s["title"]) == i]
+        mine = [s for s in ITEM_SLIDES if item_of(s["title"]) == i]
         kinds = [s["layout"] for s in mine]
         assert kinds[0] in ("summary", "figure", "bullet"), i          # the summary slide first
         fu = [k == "followup" for k in kinds]
@@ -88,7 +92,7 @@ def test_sections_run_item_by_item_with_followups_last():
 
 def test_every_item_has_a_schematic_or_its_reason_and_an_options_or_analysis_slide():
     for it in DEC["items"]:
-        mine = [s for s in SLIDES[5:] if item_of(s["title"]) == it["id"]]
+        mine = [s for s in ITEM_SLIDES if item_of(s["title"]) == it["id"]]
         if it.get("schematic"):
             assert any(s["title"].endswith(": schematic") for s in mine), it["id"]
         else:

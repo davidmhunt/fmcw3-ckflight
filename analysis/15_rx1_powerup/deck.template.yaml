@@ -475,6 +475,23 @@ slides:
     note: "Times are from the simulation (12 V rise 1 ms assumed, not on file): compare the order and the differences more than the absolute times. Probe 12 V removal with a trigger on 12 V, 3V0, CLK, VIN+, PDWN, 1V8, 3V3D and 1V0 together."
     sources: "analysis/15_rx1_powerup/sim/chosen.json, clock.json; docs/board-changes.md"
 
+  - layout: steps
+    title: "How to reproduce"
+    steps:
+      - n: 1
+        head: "Rebuild this report and deck"
+        cmd: "./run tools/build_report.py analysis/15_rx1_powerup"
+        why: "Runs figures.py on the stored sim/*.json (no simulator needed) and writes reports/15_rx1_powerup.pdf, .pptx, _ppt.pdf."
+      - n: 2
+        head: "Rerun a simulation (LTspice through spicelib): the chosen set"
+        cmd: './run --sim sh -c "xvfb-run -a python3 -u analysis/15_rx1_powerup/chosen_sim.py"'
+        why: "Also chosen_sim.py --f1d, powerup_sim.py, clock_sim.py and f4a_vin_rerun.py the same way (hours in all); the Python steps are sequence.py, bat54c.py, clock_jitter.py, chosen_space.py."
+      - n: 3
+        head: "Open it in a GUI: no LTspice schematic is kept (Known gaps)"
+        cmd: "./run uv run pytest tests/test_rx1_powerup.py -q"
+        why: "The netlists are generated in powerup_sim.py and clock_sim.py, so there is no .asc to open; the test checks the headline numbers. Runbook: analysis/15_rx1_powerup/README.md."
+    sources: "analysis/15_rx1_powerup/README.md"
+
   - layout: decisions
     title: "For your review"
     bullets:

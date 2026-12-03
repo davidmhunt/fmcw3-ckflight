@@ -630,10 +630,12 @@ def deck(F: dict, ch: dict) -> list[dict]:
          "steps": [
              {"n": 1, "head": "Rebuild this report and deck", "cmd": "./run tools/build_report.py analysis/20_adc_2rx_apply",
               "why": "Runs figures.py (tables, sheet images, ERC, DRC, BOM) and writes reports/20_adc_2rx_apply.pdf, .pptx, _ppt.pdf."},
-             {"n": 2, "head": "Check it without building", "cmd": "./run tools/build_report.py analysis/20_adc_2rx_apply --check",
-              "why": "Validates deck.yaml and writeup.md; the runbook is analysis/20_adc_2rx_apply/README.md (inputs, each model step, gaps)."},
-             {"n": 3, "head": "Run the tests of the headline numbers", "cmd": "./run uv run pytest tests/test_par16_report.py -q",
-              "why": "Thermal, supply-rejection and power-up numbers against their stored sim/*.json; the change table against the csv."}],
+             {"n": 2, "head": "Rerun the power-up simulation (LTspice through spicelib)",
+              "cmd": "./run --sim sh -c \"xvfb-run -a python3 -u analysis/20_adc_2rx_apply/powerup.py\"",
+              "why": "Writes sim/powerup.json (--quick, --jobs N). The other models are Python: ./run --native python3 analysis/20_adc_2rx_apply/thermal.py, psrr.py, powerup_board.py."},
+             {"n": 3, "head": "Open it in a GUI: no LTspice schematic is kept (Known gaps)",
+              "cmd": "./run uv run pytest tests/test_par16_report.py -q",
+              "why": "The netlist is generated in powerup.py, so there is no .asc to open; the test checks the headline numbers. Runbook: analysis/20_adc_2rx_apply/README.md."}],
          "sources": ["analysis/20_adc_2rx_apply/README.md"]},
     ]
 

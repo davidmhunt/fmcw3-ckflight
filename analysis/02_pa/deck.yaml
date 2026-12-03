@@ -38,6 +38,14 @@ slides:
     title: "5. AWL9924 (DigiKey, no fit)"
     figure: cand_C4.png
     note: Anadigics datasheet Rev 2.1, 2008. A 3.3 V, 24-pin part; Rochester Electronics stock only.
+  - layout: bullet
+    title: How to reproduce
+    bullets:
+      - "Rebuild this report and deck: ./run tools/build_report.py analysis/02_pa"
+      - "Check it without building: ./run tools/build_report.py analysis/02_pa --check"
+      - "No RF simulation and no GUI model: the comparison is the datasheet table of candidates.yaml with level arithmetic"
+      - "Runbook: analysis/02_pa/README.md (inputs, outputs, tests, known gaps)"
+    note: Runbook analysis/02_pa/README.md.
   - layout: decisions
     title: "Recommendation (labelled) and your decision"
     bullets:

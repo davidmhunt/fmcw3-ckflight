@@ -562,8 +562,19 @@ slides = [
      "note": "The firmware repo is read only in this goal; these are proposals."},
     tbl("What par-16 will change", "changes.csv", [8.0, 4.8], "par-16 applies the schematic change; placement and routing of the real board stay yours.",
         "this analysis", size=11, max_h=3.6),
+    {"layout": "steps", "title": "How to reproduce",
+     "steps": [
+         {"n": 1, "head": "Rebuild this report and deck", "cmd": "./run tools/build_report.py analysis/16_adc_2rx",
+          "why": "Runs figures.py on the stored sim/*.json (route.json, adc_input.json, power.json) and writes reports/16_adc_2rx.pdf, .pptx, _ppt.pdf; no simulator needed."},
+         {"n": 2, "head": "Rerun the input-stage simulation (LTspice through spicelib)",
+          "cmd": "./run --sim sh -c \"xvfb-run -a python3 -u analysis/16_adc_2rx/adc_input.py --sim\"",
+          "why": "Then adc_input.py --check writes sim/adc_input.json. The routing study is ./run --native python3 -I analysis/16_adc_2rx/route.py (Freerouting); power.py is the power model."},
+         {"n": 3, "head": "Open it in a GUI: no LTspice schematic is kept (Known gaps)",
+          "cmd": "./run uv run pytest tests/test_par15_adc.py -q",
+          "why": "The netlist is generated in adc_input.py, so there is no .asc to open; the routed boards open in the KiCad PCB Editor. Runbook: analysis/16_adc_2rx/README.md."}],
+     "sources": ["analysis/16_adc_2rx/README.md"]},
 ]
-deck = {"template": "reports/templates/CPSL@Duke_Template.pptx", "targets": False, "slides": slides}
+deck ={"template": "reports/templates/CPSL@Duke_Template.pptx", "targets": False, "slides": slides}
 (HERE / "deck.yaml").write_text("# Written by figures.py from sim/*.json; edit figures.py, not this file.\n"
                                 + yaml.safe_dump(deck, sort_keys=False, width=1000, allow_unicode=True))
 print(f"facts {len(facts)}, deck {len(slides)} slides")
