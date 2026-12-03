@@ -168,11 +168,11 @@ In short:
 |---|---|---|
 | LTspice (ADI), through `spicelib` | `./run --sim` (batch), `./run --sim-gui ltspice` (GUI) | circuits with ADI models, and mixed ADI and TI circuits |
 | ngspice | `./run --sim` | TI-only circuits (PSpice mode `ngbehavior=psa`) |
-| PSpice for TI | under Wine in `fmcw3-sim`, **deferred to sim-05 (waiting on TI access)** | TI-encrypted models such as the LMR51420 buck |
+| PSpice for TI | under Wine in `fmcw3-sim`, **not planned (waiting on TI access; was sim-05)** | TI-encrypted models such as the LMR51420 buck |
 | openEMS | `./run --sim` | 3D EM fallback and cross-check (SMA launch, vias); used by `analysis/18_impedance` (`sim_launch.py`, `sim_via.py`); the image has no AppCSXCAD viewer, the geometry XML in `analysis/18_impedance/sim/` opens in AppCSXCAD on a host that has it |
 | scikit-rf | `./run --sim` | RF cascade and S-parameters |
 
-Every circuit simulated in goals `sim-spurs` and `rf-review` is committed both as a netlist and
+Every circuit simulated in goals `analysis` and `rf-review` is committed both as a netlist and
 as an LTspice `.asc` schematic you can open with `--sim-gui`.
 
 ## 6. Software downloads
@@ -222,7 +222,7 @@ have no checklist yet.
 | ADIsimPLL | the ADIsimPLL page on analog.com (Windows; not verified from here, find the installer on the page) | [ADIsimPLL](docs/gui-tool-checklists.md#adisimpll-adf4158-chirp-pll-review-plan-phase-6-item-4-and-phase-7) | validating the PLL model (sim-03) |
 | ADIsimRF | the ADIsimRF page on analog.com (Windows; not verified from here, find the installer on the page) | [ADIsimRF](docs/gui-tool-checklists.md#adisimrf-rf-cascade-review-plan-phase-2) | RF cascade cross-check (rf-01) |
 | Saturn PCB Toolkit | https://saturnpcb.com/saturn-pcb-toolkit/ (Windows; Download button opens an email form) | [Saturn PCB Toolkit](docs/gui-tool-checklists.md#saturn-pcb-toolkit-impedance-cross-check-review-plan-phase-3) | impedance hand check (rf-02) |
-| TI WEBENCH | https://webench.ti.com (browser, TI account) | none yet | buck cross-check (sim-02) |
+| TI WEBENCH | https://webench.ti.com (browser, TI account) | none yet | buck cross-check (ana-01) |
 | JLCPCB impedance calculator | https://jlcpcb.com/pcb-impedance-calculator (browser) | [JLCPCB impedance calculator](docs/gui-tool-checklists.md#jlcpcb-impedance-calculator-the-fabs-own-reference-browser-user-run) | final trace widths for JLCPCB's stackups (rf-02) |
 
 ## 8. Datasheets, models and references

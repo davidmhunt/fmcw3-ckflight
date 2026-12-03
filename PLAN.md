@@ -20,6 +20,17 @@ point. This page records what the plan is now, after the decisions made since th
    capabilities (spec-01).
 4. **No polishing of the old plan's open directives.** The pending reviews follow the review's
    recommendations, and unfinished work is folded into the new goals.
+5. **Sourcing rule**: parts can be bought through JLC global sourcing, so a part is replaced only
+   when neither JLC nor DigiKey has it in stock or the design needs the change. From that, the
+   2-RX ADC goes back to the LTC2292 (par-20; the AD9238 work is the fallback) and the 1-RX
+   baluns and clock buffer become the 2-RX parts (rx1-07). The schematic baseline for the
+   analyses is the state after par-17, par-20 and rx1-07.
+6. **Temperature**: every analysis is judged at the cold and hot ends of the required ambient,
+   and ana-01 audits the rated range of every fitted part.
+7. **Board outline**: the board grows a little for room, as a once-per-board setup at the start
+   of the layout pass (`build`).
+8. **Goals regrouped**: `parts` ends at the schematic baseline and the sourcing report (par-21);
+   its layout, ordering-BOM and fab-package directives and par-19 moved to `build`.
 
 "Order of work" below is the revised order. The phase sections further down are kept as the record
 of each phase's to-do list; each says where its open items went.
@@ -34,17 +45,23 @@ The plan changed on 2026-11-22 from one board to **two boards**, each its own Ki
 
 | Board | Project | Purpose | Parts rule | Qty | Order gate |
 |---|---|---|---|---|---|
-| **1-RX** | `kicad-1rx/` | One receive chain, AD9237BCPZ-40 ADC, RX chain 2 not fitted | JLC stock only, no consignment or sourcing service | 3 | Revised 2026-12-03: after the analyses, the change pass and one layout, like the 2-RX (it was to be ordered before the reviews; that date slipped) |
-| **2-RX** | `kicad/` | The full design: two receive chains, AD9238BSTZ-65 option A2 (par-16) | JLC first; a short list of parts bought through JLC's sourcing service or DigiKey | 3 | The analyses and layout review decided, the change pass applied, one layout, post-layout checks, a 2-RX fab package, sourced parts in hand |
+| **1-RX** | `kicad-1rx/` | One receive chain, AD9237BCPZ-40 ADC, LT6231 op-amp, RX chain 2 not fitted; baluns and clock buffer as on the 2-RX (rx1-07) | The sourcing rule below (sourced parts allowed since 2026-12-03) | 3 | After the analyses, the change pass and one layout, like the 2-RX (it was to be ordered before the reviews; that date slipped). Whether it stays a separate design is settled in spec-01 |
+| **2-RX** | `kicad/` | The full design: two receive chains, LTC2292IUP#PBF ADC (par-20; the AD9238 of par-16 is the fallback) | The sourcing rule below | 3 | The analyses and layout review decided, the change pass applied, one layout, post-layout checks, a 2-RX fab package, sourced parts in hand |
 
 Both boards use KiCad 10, JLC fabrication and assembly, and SMAs hand-soldered by the user.
+
+**Sourcing rule** (the user, 2026-12-03): parts are bought from JLC stock or, where JLC is short,
+through JLC global sourcing from DigiKey stock, ordered early so they are on hand for assembly. A
+part is replaced only when neither has it or the design needs the change. par-21 reports every
+line by route and keeps the purchase list.
 
 ## Order of work
 
 ```
-foundation ─► parts ─► rf-review ─► analysis ─► layout-review ─► change passes ─► layout ─► checks ─► orders
-  (done)   (schematic   (run,       (spec-01,    (today's        (schematic,     (once per  (post-   (both
-            baseline)   in review)   ana-01..09)  boards)         iterative)      board)     layout)  boards)
+foundation ─► parts ─► rf-review ─► analysis ─► layout-review ─► changes ─► build
+  (done)   (sourcing,   (run,       (spec-01,    (today's        (schematic  (outline resize, layout
+            schematic   in review)   ana-01..09)  boards)         passes,     once per board, checks,
+            baseline)                                             iterative)  BOMs, fab packages, orders)
 ```
 
 Why the order changed: the parts phase turned into redesign (ADC on both boards, sequencing,
@@ -55,12 +72,12 @@ was still assumed, so no analysis had a real limit to test against.
 | Step | Goal | Directives | State |
 |---|---|---|---|
 | Repo, tools, report pipeline | `foundation` | fnd-01 .. fnd-09 | done |
-| Parts and the schematic baseline | `parts` | par-01 .. par-19, rx1-01 .. rx1-05 | schematics frozen at the state after par-16 and par-17. par-05, rx1-06, rx1-04 and par-18 wait: they move to the `build` goal when it is planned. par-19 (blocked) is settled then too |
+| Parts, sourcing and the schematic baseline | `parts` | par-01 .. par-17, rx1-01 .. rx1-05, then par-20, rx1-07, par-21 | running. par-20 and rx1-07 set the baseline (2-RX ADC back to the LTC2292; 1-RX baluns and U6), par-21 is the sourcing report and purchase list. Schematics frozen after that until a change pass |
 | RF level plan and impedance, first pass | `rf-review` | rf-01, rf-02 | run 2026-12-03; reworked by ana-03 and lay-04 |
-| **Requirements, then one analysis per subsystem** | `analysis` (new; replaces `sim-spurs`) | spec-01, ana-01 .. ana-09 | proposed 2026-12-03 |
-| Layout, impedance and testability on today's boards | `layout-review` | lay-01 .. lay-03, lay-04 (impedance rework) | proposed; refreshed while `analysis` runs |
+| **Requirements, then one analysis per subsystem** | `analysis` (replaces `sim-spurs`) | spec-01, ana-01 .. ana-09 | approved 2026-12-03 |
+| Layout, impedance and testability on today's boards | `layout-review` | lay-01 .. lay-03, lay-04 (impedance rework), a room study for the resize | proposed; refreshed while `analysis` runs |
 | Change passes (schematic), iterative | `changes` | — | planned after each design review (ana-09 is the first) |
-| Layout once per board, post-layout checks, BOMs, fab packages | `build` | rx1-06, par-18, par-05, rx1-04 and a 2-RX fab package | planned after the first change pass |
+| Outline resize and layout once per board, post-layout checks, BOMs, fab packages | `build` | rx1-06, par-18, par-05, rx1-04, par-19, and a 2-RX fab package to add | proposed as a holder for the directives moved out of `parts`; rewritten after the first change pass |
 | Firmware | firmware repo | — | out of this repo; `docs/firmware-requirements.md` (ana-09) is the hand-off |
 
 The `analysis` goal, in run order:
@@ -80,7 +97,8 @@ The `analysis` goal, in run order:
 
 Rules of the goal: schematics frozen; both boards from their own netlists; limits from
 `analysis/targets/limits.yaml` before results; every check judged at worst case with capacitors
-derated; one model per subsystem; tests against an independent calculation; every finding in
+derated, at the cold and hot ends of the required ambient and at each part's local temperature
+(ana-01 audits the rated range of every fitted part); one model per subsystem; tests against an independent calculation; every finding in
 `docs/findings.md`. PSpice for TI (was sim-05) is not planned; it comes back only if the installer
 arrives and a result needs it.
 
@@ -111,8 +129,10 @@ for 3 boards, and a fetchable datasheet, on both boards.
 
 **Decided** (detail in `docs/par-03-choices.md` and `docs/board-changes.md`):
 - [x] FPGA U30: XC7A100T-1FTG256I (JLC C1521781), both boards.
-- [x] ADC U8: 2-RX LTC2292IUP#PBF (I grade, sourced); 1-RX AD9237BCPZ-40 with new straps, VCMB
-      bias, reference decoupling and a PDWN series resistor (rx1-02).
+- [x] ADC U8: 2-RX LTC2292IUP#PBF (I grade, sourced; decided 2026-11-23, changed to the AD9238 on
+      2026-12-02, back to the LTC2292 on 2026-12-03 with the AD9238 as the fallback); 1-RX
+      AD9237BCPZ-40 with new straps, VCMB bias, reference decoupling and a PDWN series resistor
+      (rx1-02).
 - [x] PA U14: TQP5525 is discontinued, replaced by QPA9501TR13 (pin-compatible, 8 bought).
 - [x] Mixer U29: ADL5802 on both boards (ADL5801 declined).
 - [x] Buck inductors L5-L7: APS0650M330A, load check passed on every rail (par-11).
@@ -120,16 +140,18 @@ for 3 boards, and a fetchable datasheet, on both boards.
 - [x] TCXO Y2: Epson TG2520SMN 40 MHz clipped sine; R19 becomes a 10 nF DC-cut cap.
 - [x] U21 10 V LDO: TPS7A4901DGNR (fallback recorded if it doesn't fit).
 - [x] U12 3 dB pad: YAT-3A+ (both boards); U3: PAT1220-C-6DB-T5.
-- [x] Baluns: 2-RX Johanson 5400BL15 (sourced); 1-RX TDK HHM1907B1 (footprint change, no S-params).
+- [x] Baluns: Johanson 5400BL15B0050001E (sourced) on both boards (2026-12-03; the 1-RX had the
+      TDK HHM1907B1 from rx1-03, rx1-07 puts the Johanson part back).
+- [x] Clock buffer U6: PL133-37TI-R (-40 to 85 C) on both boards (2026-12-03, rx1-07).
 - [x] Op-amp U45: 2-RX LT6232CGN; 1-RX LT6231CS8 dual.
 - [x] USB-C USB4105-GF-A, FB4 BLM18KG221SN1D, LEDs KT-0603R, J2 and CON2 parts.
 - [x] SMAs: CONSMA003.062 from DigiKey, hand-soldered.
 - [x] Datasheets and simulation models fetched (par-02, par-06, par-08); stock watch (par-10).
 - [x] 1-RX power-up / power-down analysed and simulated (rx1-05, accepted 2026-12-02).
 - [x] Decided 2026-12-02: U21 divider 150k/20k on both boards; SW1/SW2 to the B3U-1000P footprint;
-      U50/U51 on the bottom (1-RX); 2-RX AVDD stays 3.0 V with U39 RT9013-30GB(Z00).
-- [ ] 2-RX ADC: AD9238BSTZ-65 option A1 (one muxed bus) or A2 (two buses), the user's choice
-      after par-15.
+      U50/U51 on the bottom (1-RX).
+- [x] Decided 2026-12-03: the sourcing rule (top of this page); 2-RX U39 is the LP5907-3.0 again
+      with the LTC2292.
 
 **Remaining**, in goal order:
 - [x] Accept par-13 (final parts report; Rev A layout, accepted 2026-12-01).
@@ -141,19 +163,22 @@ for 3 boards, and a fetchable datasheet, on both boards.
   package scan) (accepted 2026-12-02; then the user's Update PCB in `kicad/`, U12 moved by hand
   through `kicad_ipc.py`).
 - [x] rx1-03: apply the 1-RX schematic changes (accepted 2026-12-02); then the user's 1-RX layout.
-- [ ] par-15: 2-RX ADC change study, AD9238BSTZ-65 in place of the hard-to-source LTC2292
-  (power, A1/A2 routing, input check); awaiting review 2026-12-02.
+- [x] par-15: 2-RX ADC change study for the AD9238 (accepted 2026-12-02; now the fallback record).
 - [ ] par-17: `--defer` removed; U21 divider 150k/20k (C25755/C25765) and SW1/SW2 B3U-1000P
   footprint on both boards (awaiting review 2026-12-02).
-- [ ] par-16: AD9238 A2 applied in `kicad/` (AVDD 3.0 V, U39 RT9013-30GB(Z00), OEB/PDWN
-  FPGA-driven with BAT54C clamps, VCM divider per channel; thermal, supply-rejection and power-up
-  checks) (awaiting review 2026-12-02).
-- [ ] par-19: runbooks for every analysis (backfill).
-- [ ] rx1-06 / par-18: interactive Update PCB and layout, 1-RX then 2-RX (proposed).
-- [ ] par-05: ordering BOMs DigiKey and JLC ingest directly.
-- [ ] rx1-04: 1-RX fab package, stock check `jlc_short == 0` on order day, user places the order.
-- [ ] User: 2-RX JLC sourcing order (LTC2292, PL133-37TI-R, Johanson baluns x9, ADL5802 x3,
-      LT6232CGN if JLC doesn't restock); DigiKey SMA order (15 + spares).
+- [ ] par-16: AD9238 A2 applied in `kicad/` (awaiting review 2026-12-02; to be accepted as done
+  and undone by par-20).
+- [ ] par-20: 2-RX ADC back to the LTC2292IUP#PBF, U39 the LP5907 again (proposed 2026-12-03).
+- [ ] rx1-07: 1-RX baluns back to the Johanson part, U6 to the PL133-37TI-R (proposed 2026-12-03).
+- [ ] par-21: stock check, every line by route (JLC stock, buy now through JLC global sourcing,
+  needs a replacement), the purchase list, reports 13 and 14 brought up to date (proposed
+  2026-12-03).
+- [ ] User: the purchases of `docs/par-03-choices.md` (bottom): HMC431LP4E now; through JLC global
+  sourcing the LTC2292, the Johanson baluns, the ADL5802 and the PL133-37TI-R; the SMAs from
+  DigiKey.
+
+Moved to `build` on 2026-12-03: par-19 (runbooks backfill, blocked), rx1-06 and par-18 (outline
+resize, Update PCB and layout), par-05 (ordering BOMs), rx1-04 (1-RX fab package).
 
 ## Phase 2: RF chain level plan (rf-01)
 
@@ -174,7 +199,7 @@ To do:
 - [ ] ADF4158 RFIN level in range on the PLL branch.
 - [ ] RX cascade NF (Friis); strongest return plus TX→RX leakage below TRF37A73 and mixer P1dB.
 - [ ] DC-block caps (18 pF) and bias chokes (L1/L3) at 5.8 GHz from vendor S-parameters.
-- [ ] 1-RX: TDK balun amplitude balance (2.5 dB against 2 dB), with no S-parameter file.
+- [x] 1-RX: no longer differs here; it uses the Johanson balun again (rx1-07).
 - [ ] Carry-overs: ADF4158 PFD 40 MHz against the firmware's 32 MHz comment (rf-01 finding 1;
       decided 2026-12-03: 20 MHz by R = 1 with RDIV2, loop values in sim-03); IF and ADC numbers
       from the firmware as design intent.
@@ -200,7 +225,7 @@ To do:
       defaults, εr 4.5 and tan δ 0.02); set them in Board Setup → Physical Stackup.
 - [ ] Stitching vias along RF pours (every 1-2 mm); LO layer change at F1/F2; bottom-layer LO run
       (57-59 Ω computed).
-- [ ] Balun-to-mixer 0.4 mm traces (about 32 Ω); 1-RX TDK balun pair rerouted at 0402 pitch.
+- [ ] Balun-to-mixer 0.4 mm traces (about 32 Ω), the same on both boards since rx1-07.
 - [ ] Pad necks and the SMA launch (CONSMA003.062).
 - [ ] Decide controlled impedance for the 2-RX order. The 1-RX is ordered on upstream's JLC
       stackup before rf-02 runs (decided 2026-11-22).
@@ -279,25 +304,32 @@ To do:
 - [ ] Decide on a TX harmonic filter footprint before the TX SMA (11.6 GHz), **before the 2-RX
       order**.
 
-## Later goals: not yet planned
+## Later goals
 
-- **`changes`** (both boards): apply the changes the user accepts at each design review (ana-09
-  first, then layout-review's list) to `kicad/` and `kicad-1rx/`, as schematic directives with
-  `Accept: user`. Iterative: a pass per review. Plan it with `/friday:plan` after ana-09.
-- **`build`** (both boards): the interactive Update PCB and layout, once per board (rx1-06,
-  par-18); the layout-dependent checks again (impedance, layout checks, ERC/DRC, rebuild
-  everything and the coverage check); ordering BOMs (par-05); the fab packages (rx1-04 and a 2-RX
-  counterpart, at new paths, never `production/`). par-19 is settled when this goal is planned.
-- **Firmware**: the decimation filter, the PLL settings, the AD9238 and AD9237 capture, in
-  `davidmhunt/fmcw3-ckflight-fw`, from `docs/firmware-requirements.md`.
+- **`changes`** (both boards; not planned yet): apply the changes the user accepts at each design
+  review (ana-09 first, then layout-review's list) to `kicad/` and `kicad-1rx/`, as schematic
+  directives with `Accept: user`. Iterative: a pass per review. Plan it with `/friday:plan` after
+  ana-09.
+- **`build`** (both boards; `docs/goals/build.md`, proposed as a holder): per board, once: the
+  outline resize (the user, 2026-12-03: a little more height for room; the SMA edge and the
+  USB-C and jack edge stay; both boards are 103.96 x 47.69 mm today), then the interactive Update
+  PCB and layout (rx1-06, par-18); the layout-dependent checks again (impedance, layout checks,
+  ERC/DRC, rebuild everything and the coverage check); ordering BOMs (par-05); the fab packages
+  (rx1-04 and a 2-RX counterpart, at new paths, never `production/`). par-19 is settled there.
+  The directives are rewritten when the goal is planned, after the first change pass.
+- **Firmware**: the decimation filter, the PLL settings and the AD9237 capture for the 1-RX (the
+  2-RX keeps upstream's LTC2292 capture), in `davidmhunt/fmcw3-ckflight-fw`, from
+  `docs/firmware-requirements.md`.
 
 ## Open questions
 
 - [x] rx1-05 fixes (decided 2026-12-01): F1c TPS3808G09 supervisor on 1V0 on both boards (2-RX via
   par-12), F3a CLK divider and F4e two BAT54C clamps to 3V0 on the 1-RX; FPGA power-off order
   accepted as is.
-- [ ] Requirements and capabilities: the use, range, chirp, IF band, antennas, ambient (spec-01,
-  the first step of the revised plan).
+- [ ] Requirements and capabilities: the use, range, chirp, IF band, antennas, ambient range,
+  mechanical envelope (spec-01, the first step of the revised plan).
+- [ ] Does the 1-RX stay a separate design (AD9237, LT6231), now that sourced parts can be
+  ordered through JLC (spec-01)?
 - [ ] TX power: accept about 1.7 dB short, or change a pad before the PA (rf-01)?
 - [ ] Band 5.60-5.90 GHz at 25 dBm extends past the 5.725-5.875 GHz ISM band (regulatory).
 - [ ] Test points and RF taps on the 2-RX (Phase 4).

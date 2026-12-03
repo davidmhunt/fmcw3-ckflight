@@ -1,6 +1,6 @@
 # par-05: Ordering BOMs from the schematic that DigiKey and JLCPCB ingest directly
-Status: approved
-Goal: parts
+Status: proposed
+Goal: build
 Node: any
 Deliverable: code
 Accept: user
