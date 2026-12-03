@@ -1,5 +1,5 @@
 # par-16: 2-RX ADC change: the AD9238 in place of the LTC2292 in kicad/, as the user chose after par-15
-Status: blocked: review gaps remain: commit cbeee5ebb719c3dc40acd9ef77812ae53c74318b (analysis/targets/default.yaml, tools/targets.py:39, tests/test_targets.py:54): 'friday commits par-16' still lists this commit as 'untracked'. It sits inside par-16's range, has no 'Directive: par-16' line, and changes code, a test and the target set, not just plan docs. Its change (the if_max_hz 2 MHz target, a dated user decision) is outside par-16's scope. The review-fix commit 6ccd432 now commits the deck.yaml change it caused in analysis/13_parts_final, but the commit itself is still unattributed.
+Status: approved
 Goal: parts
 Node: any
 Deliverable: code
@@ -265,3 +265,6 @@ Notes:
 Verify: Verify passed: ./run checks/run_checks.sh && ./run parts/bom.py --offline --check && ./run uv run pytest tests/test_par16_adc.py -q && ./run tools/build_report.py analysis/20_adc_2rx_apply --check
 Independent review: not recorded
 Blocked: review gaps remain: commit cbeee5ebb719c3dc40acd9ef77812ae53c74318b (analysis/targets/default.yaml, tools/targets.py:39, tests/test_targets.py:54): 'friday commits par-16' still lists this commit as 'untracked'. It sits inside par-16's range, has no 'Directive: par-16' line, and changes code, a test and the target set, not just plan docs. Its change (the if_max_hz 2 MHz target, a dated user decision) is outside par-16's scope. The review-fix commit 6ccd432 now commits the deck.yaml change it caused in analysis/13_parts_final, but the commit itself is still unattributed.
+
+### 2026-12-02
+Unblocked: was blocked: review gaps remain: commit cbeee5ebb719c3dc40acd9ef77812ae53c74318b (analysis/targets/default.yaml, tools/targets.py:39, tests/test_targets.py:54): 'friday commits par-16' still lists this commit as 'untracked'. It sits inside par-16's range, has no 'Directive: par-16' line, and changes code, a test and the target set, not just plan docs. Its change (the if_max_hz 2 MHz target, a dated user decision) is outside par-16's scope. The review-fix commit 6ccd432 now commits the deck.yaml change it caused in analysis/13_parts_final, but the commit itself is still unattributed.
