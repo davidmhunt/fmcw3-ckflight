@@ -18,6 +18,13 @@ analysis/NN_name/
 No figure or table is made by hand: if it appears in the report or deck, `figures.py` wrote it
 into `build/`.
 
+## README.md (runbook)
+
+Every analysis folder has a `README.md` runbook that follows [`RUNBOOK_TEMPLATE.md`](RUNBOOK_TEMPLATE.md):
+the one command that rebuilds it, each simulation or model step with its command and the command
+that opens it in a GUI, the inputs with sources, the outputs, the tests and the known gaps. The
+deck has a "How to reproduce" slide that points at it. `tests/test_runbooks.py` checks both.
+
 ## writeup.md
 
 The source is `writeup.md`, never `report.md` or another report-named file: Claude Code refuses
