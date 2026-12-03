@@ -1,8 +1,8 @@
 # 18_impedance: runbook
 
 The impedance of every RF trace segment, from the geometry in the board file and the JLCPCB 6-layer
-stackups (rf-02). This runbook covers step 1 only, the extractor; the formulas, stackups, per-segment
-impedance, report and deck are added by the later steps of the directive.
+stackups (rf-02). This runbook covers steps 1 and 2, the extractor and the formulas (`zcalc.py`); the
+stackups, per-segment impedance, report and deck are added by the later steps of the directive.
 
 ## Rebuild everything
 
@@ -19,7 +19,32 @@ arrives with step 5.
 
 ## Simulations and models
 
-None in step 1: `extract.py` measures the layout, it does not simulate. What it measures, per segment of
+Formulas (step 2, `zcalc.py`; no simulator). `./run uv run python analysis/18_impedance/zcalc.py` prints the
+three comparison cases. The functions, in mm, Hz and S/m:
+
+- `microstrip(w, h, er, t, freq, tand, sigma, rough)`: Hammerstad and Jensen (1980) quasi-static Z0 and
+  eps_eff with strip thickness, Kirschning and Jansen dispersion, conductor and dielectric loss in dB/m. This is
+  the model of KiCad 10.0.5's PCB calculator (`docs/references/files/kicad-10.0.5-microstrip-calcs.cpp`).
+- `cpw(w, s, h, er, t, freq, tand, sigma, back_metal=True)`: grounded coplanar waveguide (track, gap `s` to
+  same-layer ground on both sides, plane below), conformal mapping with thickness correction and dispersion, as
+  KiCad's `coplanar.cpp` (`docs/references/files/kicad-10.0.5-coplanar.cpp`); `back_metal=False` is the
+  textbook CPW without a plane.
+- `microstrip_width`, `cpw_width`, `cpw_gap`: the width or gap for a target Z0, by bisection.
+- `microstrip_hammerstad_1975`, `microstrip_wheeler_1977`: the published closed forms of the Wikipedia
+  Microstrip article (`docs/references/files/wikipedia-microstrip-1356129625.wikitext`), used only as references.
+- Solder mask is not modelled; JLC's calculator includes it, and step 3 reports the difference.
+
+Check against KiCad's calculator: `./run sh analysis/18_impedance/kicad_ref/build.sh` compiles KiCad's own
+`microstrip.cpp` and `coplanar.cpp` (unmodified copies, small stub headers in `kicad_ref/`) and prints Z0,
+eps_eff and the two losses for the three cases (`KICAD_CASES` in `zcalc.py`: 0.17 mm microstrip on the JLC 3313
+prepreg, 0.40 mm on the board-file stackup, 0.15 mm / 0.20 mm gap grounded CPW on 3313) plus two more. These
+numbers are in `tests/test_zcalc.py` and `zcalc.py` agrees to 1e-5. The calculator GUI itself was not driven
+(no display for the agent). To read it by hand: KiCad, Tools, PCB Calculator, TransLine tab, Microstrip (or
+Coplanar waveguide with ground plane), enter the same inputs (Er 4.1, tan d 0.02, copper conductivity 5.8e7 S/m (resistivity 1.72e-8 ohm m), height 0.0994 mm,
+thickness 0.035 mm, frequency 5.8 GHz), press Analyze; the Z0 should read 52.17 ohm for the first case (the
+impedance barely depends on the conductivity; the conductor loss does).
+
+Measurement (step 1): `extract.py` measures the layout, it does not simulate. What it measures, per segment of
 every RF net (the nets of the rf-01 chain files from the VCO to the mixer inputs: TX, LO, PLL feed, receive
 paths 1 and 2, balun to mixer):
 
@@ -53,6 +78,10 @@ track in the KiCad properties panel; the gap against the zone clearance (0.26 mm
   the first inner layer, Dk 4.5); JLC's stackup comes with step 3.
 - `analysis/17_rf_chain/chain.yaml` and `chain_1rx.yaml`: which nets are RF and which stage and path each belongs to.
   The 1-RX board lists the nets of receive chain 2 as not fitted (`parts/rx1_changes.csv`).
+- `docs/references/files/kicad-10.0.5-microstrip-calcs.cpp`, `kicad-10.0.5-coplanar.cpp`: KiCad's calculator
+  source, the model `zcalc.py` follows and the reference for its tests. Hammerstad and Jensen (1980), Kirschning
+  and Jansen (1982), Ghione and Naldi (1984) are the papers behind them (cited by KiCad's source; not
+  downloaded here).
 - `tools/project.py`: the project directory to its files.
 - `sexpr.py` (here): a dependency-free reader of the KiCad file format.
 
@@ -65,6 +94,10 @@ track in the KiCad properties panel; the gap against the zone clearance (0.26 mm
 
 ## Tests
 
+- `./run uv run pytest tests/test_zcalc.py -q`: three microstrip and two grounded-CPW cases against KiCad's own
+  source (1e-5), a grid of microstrips against Hammerstad 1975 and Wheeler 1977 (1.5 percent), the wide-strip,
+  air-line and textbook elliptic CPW hand values, width and gap synthesis round trips, the FR4 50 ohm rule of
+  thumb.
 - `./run uv run pytest tests/test_impedance.py -q`: a synthetic board with hand-worked answers (gaps 0.4 and
   0.5 mm, a plane void 4.0 to 4.5 mm, via spacings 2, 4 and 4 mm), the run joiner, an arc length, then both
   real boards: every RF net of the chain is listed, the segments of seven nets against an independent regex
@@ -74,7 +107,12 @@ track in the KiCad properties panel; the gap against the zone clearance (0.26 mm
 
 ## Known gaps
 
-- Step 1 measures; it judges nothing. No impedance, loss or tolerance flag yet (steps 2 to 4).
+- Steps 1 and 2 measure and provide formulas; nothing is judged yet. No stackups, per-segment impedance, loss or
+  tolerance flag (steps 3 and 4).
+- The grounded-CPW model assumes magnetic walls at the gap edges: for gaps well above the dielectric height it
+  gives about 20 percent more than microstrip would (87 against 73 ohm at w/h = 1). Use it for gaps of the order
+  of h; wider than that the microstrip formula applies. KiCad's calculator behaves the same.
+- The GUI of KiCad's calculator was not driven; its source was compiled instead (see above).
 - Gaps are perpendicular-ray distances to the nearest ground copper on the layer; where a pour edge is not
   parallel to the track the minimum and the median differ and both are reported. Through-hole GND pads are
   not counted as stitching vias, and no GND copper on inner layers is searched for (the reference is the
