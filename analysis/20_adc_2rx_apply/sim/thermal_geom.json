@@ -1,0 +1,358 @@
+{
+ "board_area_mm2": 4951.8,
+ "board_bbox_mm": [
+  104.16,
+  47.89
+ ],
+ "gnd_fill_mm2": {
+  "B.Cu": 2504.0,
+  "F.Cu": 2697.7,
+  "In1.Cu": 4476.8,
+  "In2.Cu": 2920.9,
+  "In3.Cu": 3784.6,
+  "In4.Cu": 4513.4
+ },
+ "source": "kicad/fmcw3.kicad_pcb read with pcbnew 10.0.5",
+ "stackup": [
+  {
+   "name": "F.Cu",
+   "t_mm": 0.0432,
+   "type": "copper"
+  },
+  {
+   "name": "dielectric 1",
+   "t_mm": 0.1107,
+   "type": "prepreg"
+  },
+  {
+   "name": "In1.Cu",
+   "t_mm": 0.0175,
+   "type": "copper"
+  },
+  {
+   "name": "dielectric 2",
+   "t_mm": 0.1016,
+   "type": "core"
+  },
+  {
+   "name": "In2.Cu",
+   "t_mm": 0.0175,
+   "type": "copper"
+  },
+  {
+   "name": "dielectric 3",
+   "t_mm": 0.9256,
+   "type": "prepreg"
+  },
+  {
+   "name": "In3.Cu",
+   "t_mm": 0.0175,
+   "type": "copper"
+  },
+  {
+   "name": "dielectric 4",
+   "t_mm": 0.1016,
+   "type": "core"
+  },
+  {
+   "name": "In4.Cu",
+   "t_mm": 0.0175,
+   "type": "copper"
+  },
+  {
+   "name": "dielectric 5",
+   "t_mm": 0.1107,
+   "type": "prepreg"
+  },
+  {
+   "name": "B.Cu",
+   "t_mm": 0.0432,
+   "type": "copper"
+  }
+ ],
+ "u39": {
+  "body_mm": [
+   157.63,
+   86.902
+  ],
+  "edge_mm": 20.2,
+  "pads": [
+   {
+    "fcu_fill_local_mm2": {
+     "3": 0.0,
+     "5": 0.0
+    },
+    "l_mm": 1.05,
+    "net": "/3V8",
+    "number": "1",
+    "track_area_mm2": 1.829,
+    "track_w_mm": 0.3,
+    "vias": [
+     {
+      "d_mm": 0.81,
+      "drill_mm": 0.25,
+      "planes": [
+       {
+        "area_mm2": 384.4,
+        "layer": "In2.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 0.831,
+      "drill_mm": 0.25,
+      "planes": [
+       {
+        "area_mm2": 384.4,
+        "layer": "In2.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 2.064,
+      "drill_mm": 0.25,
+      "planes": [
+       {
+        "area_mm2": 384.4,
+        "layer": "In2.Cu"
+       }
+      ]
+     }
+    ],
+    "w_mm": 0.6,
+    "x_mm": 158.58,
+    "y_mm": 85.552,
+    "zones_at_pad": [
+     {
+      "area_mm2": 384.4,
+      "layer": "In2.Cu"
+     }
+    ]
+   },
+   {
+    "fcu_fill_local_mm2": {
+     "3": 4.44,
+     "5": 8.2
+    },
+    "l_mm": 1.05,
+    "net": "GND",
+    "number": "2",
+    "track_area_mm2": 1.207,
+    "track_w_mm": 0.5,
+    "vias": [
+     {
+      "d_mm": 0.777,
+      "drill_mm": 0.254,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 2.336,
+      "drill_mm": 0.254,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 2.858,
+      "drill_mm": 0.254,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 2920.9,
+        "layer": "In2.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     }
+    ],
+    "w_mm": 0.6,
+    "x_mm": 157.63,
+    "y_mm": 85.552,
+    "zones_at_pad": [
+     {
+      "area_mm2": 2697.7,
+      "layer": "F.Cu"
+     },
+     {
+      "area_mm2": 4476.8,
+      "layer": "In1.Cu"
+     },
+     {
+      "area_mm2": 4513.4,
+      "layer": "In4.Cu"
+     }
+    ]
+   },
+   {
+    "fcu_fill_local_mm2": {
+     "3": 0.0,
+     "5": 0.0
+    },
+    "l_mm": 1.05,
+    "net": "/3V8",
+    "number": "3",
+    "track_area_mm2": 2.664,
+    "track_w_mm": 0.5,
+    "vias": [
+     {
+      "d_mm": 0.852,
+      "drill_mm": 0.25,
+      "planes": [
+       {
+        "area_mm2": 384.4,
+        "layer": "In2.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 1.842,
+      "drill_mm": 0.25,
+      "planes": [
+       {
+        "area_mm2": 384.4,
+        "layer": "In2.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 2.328,
+      "drill_mm": 0.25,
+      "planes": [
+       {
+        "area_mm2": 384.4,
+        "layer": "In2.Cu"
+       }
+      ]
+     }
+    ],
+    "w_mm": 0.6,
+    "x_mm": 156.68,
+    "y_mm": 85.552,
+    "zones_at_pad": [
+     {
+      "area_mm2": 384.4,
+      "layer": "In2.Cu"
+     }
+    ]
+   },
+   {
+    "fcu_fill_local_mm2": {},
+    "l_mm": 1.25,
+    "net": "",
+    "number": "4",
+    "track_area_mm2": 0.0,
+    "track_w_mm": 0.0,
+    "vias": [],
+    "w_mm": 0.6,
+    "x_mm": 156.68,
+    "y_mm": 88.152,
+    "zones_at_pad": []
+   },
+   {
+    "fcu_fill_local_mm2": {
+     "3": 6.39,
+     "5": 6.39
+    },
+    "l_mm": 1.25,
+    "net": "/fpga/adc/3V0",
+    "number": "5",
+    "track_area_mm2": 0.0,
+    "track_w_mm": 0.0,
+    "vias": [
+     {
+      "d_mm": 0.985,
+      "drill_mm": 0.254,
+      "planes": [
+       {
+        "area_mm2": 60.3,
+        "layer": "In2.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 1.064,
+      "drill_mm": 0.254,
+      "planes": [
+       {
+        "area_mm2": 60.3,
+        "layer": "In2.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 1.241,
+      "drill_mm": 0.254,
+      "planes": [
+       {
+        "area_mm2": 60.3,
+        "layer": "In2.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 1.721,
+      "drill_mm": 0.254,
+      "planes": [
+       {
+        "area_mm2": 60.3,
+        "layer": "In2.Cu"
+       }
+      ]
+     }
+    ],
+    "w_mm": 0.6,
+    "x_mm": 158.58,
+    "y_mm": 88.152,
+    "zones_at_pad": [
+     {
+      "area_mm2": 6.4,
+      "layer": "F.Cu"
+     },
+     {
+      "area_mm2": 60.3,
+      "layer": "In2.Cu"
+     }
+    ]
+   }
+  ]
+ },
+ "u8_centre_mm": [
+  154.156,
+  94.588
+ ],
+ "u8_note": "U8 centre today (LTC2292 QFN); par-15's scratch placement keeps the AD9238 at the U8 centre"
+}
