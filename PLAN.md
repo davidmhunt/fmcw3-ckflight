@@ -1,6 +1,6 @@
 # fmcw3-ckflight plan
 
-**As of 2026-11-30.** The current plan of record. It replaces `docs/references/pcb-review-plan.md`
+**As of 2026-12-03.** The current plan of record. It replaces `docs/references/pcb-review-plan.md`
 (the original 7-phase plan of 2026-11-18). That file stays unchanged as the historical starting
 point. This page records what the plan is now, after the decisions made since then.
 
@@ -10,9 +10,19 @@ point. This page records what the plan is now, after the decisions made since th
 - **`docs/board-changes.md`**: every board change and its evidence. **`docs/par-03-choices.md`**:
   the part choices.
 
-**Under review (2026-12-03):** `reports/temp/design_plan_review_2026-12-03.md` proposes a revised
-order (requirements, frozen schematics, one analysis per subsystem, one change pass, one layout).
-This page is unchanged until the user decides.
+**Revised 2026-12-03** after the design, analysis and plan review
+(`reports/temp/design_plan_review_2026-12-03.md`, untracked). The user's decisions that day:
+
+1. **Analyses first**, on the schematics as they stand after par-16 and par-17 (frozen), then
+   change passes, iteratively.
+2. **Both boards continue.** Every analysis covers both; going on with only one stays possible.
+3. **Requirements first**: the first step is an agreed, final set of requirements and
+   capabilities (spec-01).
+4. **No polishing of the old plan's open directives.** The pending reviews follow the review's
+   recommendations, and unfinished work is folded into the new goals.
+
+"Order of work" below is the revised order. The phase sections further down are kept as the record
+of each phase's to-do list; each says where its open items went.
 
 ## Summary
 
@@ -24,43 +34,55 @@ The plan changed on 2026-11-22 from one board to **two boards**, each its own Ki
 
 | Board | Project | Purpose | Parts rule | Qty | Order gate |
 |---|---|---|---|---|---|
-| **1-RX** | `kicad-1rx/` | Get hardware early: one receive chain, AD9237BCPZ-40 ADC, RX chain 2 not fitted | JLC stock only, no consignment or sourcing service | 3 | Parts goal done (rx1-04). Ordered **before** the RF, sim and layout reviews; their findings feed its bring-up |
-| **2-RX** | `kicad/` | The full design: two receive chains, LTC2292IUP#PBF (may become the JLC-stocked AD9238BSTZ-65, par-15/par-16) | JLC first; a short list of parts bought through JLC's sourcing service | 3 | Parts goal done **and** the RF, sim and layout reviews decided and applied, a 2-RX fab package, sourced parts in hand (late Dec / early Jan) |
+| **1-RX** | `kicad-1rx/` | One receive chain, AD9237BCPZ-40 ADC, RX chain 2 not fitted | JLC stock only, no consignment or sourcing service | 3 | Revised 2026-12-03: after the analyses, the change pass and one layout, like the 2-RX (it was to be ordered before the reviews; that date slipped) |
+| **2-RX** | `kicad/` | The full design: two receive chains, AD9238BSTZ-65 option A2 (par-16) | JLC first; a short list of parts bought through JLC's sourcing service or DigiKey | 3 | The analyses and layout review decided, the change pass applied, one layout, post-layout checks, a 2-RX fab package, sourced parts in hand |
 
 Both boards use KiCad 10, JLC fabrication and assembly, and SMAs hand-soldered by the user.
 
 ## Order of work
 
 ```
-foundation ─► parts ─┬─► 1-RX order ─────────────────────────► 1-RX bring-up (lay-03)
-  (done)   (running) │                                               ▲
-                     └─► rf-review ─► sim-spurs ─► layout-review ────┤
-                                                       │             │
-                                            design-change goal ─► 2-RX fab package ─► 2-RX order
-                                              (not planned yet)      (not planned yet)
+foundation ─► parts ─► rf-review ─► analysis ─► layout-review ─► change passes ─► layout ─► checks ─► orders
+  (done)   (schematic   (run,       (spec-01,    (today's        (schematic,     (once per  (post-   (both
+            baseline)   in review)   ana-01..09)  boards)         iterative)      board)     layout)  boards)
 ```
 
-The review-plan logic still holds: confirm parts first, then levels, then impedance, then
-testability and layout, then simulation and spurs. The 1-RX goes to order on the reviewed parts
-list and the upstream layout. The 2-RX waits for the full review.
+Why the order changed: the parts phase turned into redesign (ADC on both boards, sequencing,
+clamps, regulators), and each change built its own partial model ahead of the analyses planned for
+later. Layout was scheduled before the analyses that will change it, and most of the target set
+was still assumed, so no analysis had a real limit to test against.
 
-| Phase | Goal | Directives | State |
+| Step | Goal | Directives | State |
 |---|---|---|---|
-| 0. Repo, tools, report pipeline | `foundation` | fnd-01 .. fnd-09 | done |
-| 1. Parts and availability (both boards) | `parts` | par-01 .. par-17, rx1-01 .. rx1-05 | running |
-| 2. RF chain level plan | `rf-review` | rf-01 | proposed |
-| 3. Impedance and 50 Ω | `rf-review` | rf-02 | proposed |
-| 4. Testability and bring-up | `layout-review` | lay-03 | proposed |
-| 5. ERC/DRC and layout checks | `layout-review` | lay-01, lay-02 | proposed |
-| 6. Circuit simulation | `sim-spurs` | sim-05, sim-01, sim-02 | proposed |
-| 7. Spurs and frequency plan | `sim-spurs` | sim-03, sim-04 | proposed |
-| 8. Apply review findings (2-RX) | *not planned* | — | gap |
-| 9. 2-RX fab and order package | *not planned* | — | gap |
-| 10. 1-RX firmware | firmware repo, later goal | — | out of this repo |
+| Repo, tools, report pipeline | `foundation` | fnd-01 .. fnd-09 | done |
+| Parts and the schematic baseline | `parts` | par-01 .. par-19, rx1-01 .. rx1-05 | schematics frozen at the state after par-16 and par-17. par-05, rx1-06, rx1-04 and par-18 wait: they move to the `build` goal when it is planned. par-19 (blocked) is settled then too |
+| RF level plan and impedance, first pass | `rf-review` | rf-01, rf-02 | run 2026-12-03; reworked by ana-03 and lay-04 |
+| **Requirements, then one analysis per subsystem** | `analysis` (new; replaces `sim-spurs`) | spec-01, ana-01 .. ana-09 | proposed 2026-12-03 |
+| Layout, impedance and testability on today's boards | `layout-review` | lay-01 .. lay-03, lay-04 (impedance rework) | proposed; refreshed while `analysis` runs |
+| Change passes (schematic), iterative | `changes` | — | planned after each design review (ana-09 is the first) |
+| Layout once per board, post-layout checks, BOMs, fab packages | `build` | rx1-06, par-18, par-05, rx1-04 and a 2-RX fab package | planned after the first change pass |
+| Firmware | firmware repo | — | out of this repo; `docs/firmware-requirements.md` (ana-09) is the hand-off |
 
-Suggested goal order after `parts`: rf-review (rf-01 feeds sim-01 and the TX-power finding), then
-sim-spurs, then layout-review. layout-review's findings are collected for the design-change goal
-(Phase 8), not applied in place.
+The `analysis` goal, in run order:
+
+| Directive | Subsystem | Absorbs | Folder |
+|---|---|---|---|
+| spec-01 | Requirements and capabilities agreed with the user; derived limits; findings register | the target set | `analysis/30_requirements` |
+| ana-01 | Power tree: loads, bucks, regulators, thermal, 12 V input | par-11, power and thermal of par-15/par-16, the buck half of sim-02 | `analysis/31_power` |
+| ana-02 | Power sequencing, up and down | rx1-05, the par-16 power-up check | `analysis/32_sequencing` |
+| ana-03 | RF chain: TX, LO, receive to the mixer output | rf-01 | `analysis/33_rf_chain` |
+| ana-04 | IF chain and ADC, to the decimated output | the IF half of sim-02, rx1-02, the par-15 input model | `analysis/34_if_adc` |
+| ana-05 | Supply noise to the VCO, PLL, mixer, IF amplifier, ADC and clock | sim-01, the par-16 supply-rejection check | `analysis/35_supply_noise` |
+| ana-06 | Clock and PLL | sim-03, the rx1-05 clock checks | `analysis/36_clock_pll` |
+| ana-07 | FPGA I/O and digital interfaces | new; parts of par-16 | `analysis/37_digital_io` |
+| ana-08 | Frequency plan and spur budget | sim-04 | `analysis/38_spurs` |
+| ana-09 | Coverage check, firmware requirements, design review and the first change list | the "sim-06" consolidation draft | `analysis/39_design_review` |
+
+Rules of the goal: schematics frozen; both boards from their own netlists; limits from
+`analysis/targets/limits.yaml` before results; every check judged at worst case with capacitors
+derated; one model per subsystem; tests against an independent calculation; every finding in
+`docs/findings.md`. PSpice for TI (was sim-05) is not planned; it comes back only if the installer
+arrives and a result needs it.
 
 ## Analysis set (decided 2026-12-02)
 
@@ -71,7 +93,8 @@ rebuilds from the current schematics and target set for both boards and has a ru
 the parts-phase models (par-11 rail loads, rx1-05 power-up, par-15/par-16 ADC input, thermal and
 supply rejection, par-07 PA) rather than re-implementing them. Every `docs/board-changes.md` row
 points to the analysis that verifies it on the current design; the original decision reports move
-to `reports/archive/` as the record of why. A consolidation directive closes sim-spurs, and a
+to `reports/archive/` as the record of why. ana-09 closes the `analysis` goal with the coverage
+check (revised 2026-12-03; it was a consolidation directive at the end of sim-spurs), and a
 rebuild-everything and coverage check runs before each order. Reports are review-ready (13/14
 style). The default target set carries `if_max_hz` = 2 MHz (the user, conservative).
 
@@ -185,6 +208,9 @@ To do:
 
 ## Phase 4: Testability and bring-up (lay-03)
 
+Replanned 2026-12-03: stays in `layout-review`, which runs after `analysis` on today's boards and
+gets a refresh first (current parts, the requirements, lay-04 for the impedance rework).
+
 What exists: IF jumpers JP9-JP12 and JP5-JP8, JTAG jumpers JP1-JP4, the J2 GPIO header, the SMAs,
 LEDs, buttons and SD card. There are no rail test points and no RF taps between stages.
 
@@ -213,6 +239,9 @@ To do:
 
 ## Phase 6: Circuit simulation (sim-05, sim-01, sim-02)
 
+Replanned 2026-12-03: `sim-spurs` is replaced by the `analysis` goal. sim-01 is ana-05, the buck
+half of sim-02 is ana-01, its IF half is ana-04, sim-05 is not planned.
+
 Power tree: 12 V → three LMR51420 bucks (1.1 MHz) → LDOs. 3V8 → LP5907 → 3V0 → beads → VCO,
 LNAs, gain blocks; 3V8 → LD39200 → 3V3A → PLL, IF amp; 5V6 → LD39200 → 5V → beads → mixer, PA.
 
@@ -228,6 +257,8 @@ To do, each with its pass limit written before the run:
       firmware's 2 MSPS per channel and 400 kHz HPF.
 
 ## Phase 7: Spurs and frequency plan (sim-03, sim-04)
+
+Replanned 2026-12-03: sim-03 is ana-06 and sim-04 is ana-08 in the `analysis` goal.
 
 Clocks now known: buck 1.1 MHz FPWM (above the 1 MHz decimated band but inside the 1.26 MHz analog
 IF response), TCXO 40 MHz (shared by PLL, ADC and FPGA), PFD 40 MHz today (over the ADF4158's 32 MHz maximum,
@@ -248,19 +279,25 @@ To do:
 - [ ] Decide on a TX harmonic filter footprint before the TX SMA (11.6 GHz), **before the 2-RX
       order**.
 
-## Phases 8-10: not yet planned
+## Later goals: not yet planned
 
-- **Design-change goal (2-RX)**: apply the accepted findings of rf-review, sim-spurs and
-  layout-review (test points, filter footprint, impedance fixes) to `kicad/`. Plan it with
-  `/friday:plan` once the reviews report.
-- **2-RX fab package**: the 2-RX counterpart of rx1-04, at a new path (never `production/`).
-- **1-RX firmware**: AD9237 and single-channel support, in `davidmhunt/fmcw3-ckflight-fw`.
+- **`changes`** (both boards): apply the changes the user accepts at each design review (ana-09
+  first, then layout-review's list) to `kicad/` and `kicad-1rx/`, as schematic directives with
+  `Accept: user`. Iterative: a pass per review. Plan it with `/friday:plan` after ana-09.
+- **`build`** (both boards): the interactive Update PCB and layout, once per board (rx1-06,
+  par-18); the layout-dependent checks again (impedance, layout checks, ERC/DRC, rebuild
+  everything and the coverage check); ordering BOMs (par-05); the fab packages (rx1-04 and a 2-RX
+  counterpart, at new paths, never `production/`). par-19 is settled when this goal is planned.
+- **Firmware**: the decimation filter, the PLL settings, the AD9238 and AD9237 capture, in
+  `davidmhunt/fmcw3-ckflight-fw`, from `docs/firmware-requirements.md`.
 
 ## Open questions
 
 - [x] rx1-05 fixes (decided 2026-12-01): F1c TPS3808G09 supervisor on 1V0 on both boards (2-RX via
   par-12), F3a CLK divider and F4e two BAT54C clamps to 3V0 on the 1-RX; FPGA power-off order
   accepted as is.
+- [ ] Requirements and capabilities: the use, range, chirp, IF band, antennas, ambient (spec-01,
+  the first step of the revised plan).
 - [ ] TX power: accept about 1.7 dB short, or change a pad before the PA (rf-01)?
 - [ ] Band 5.60-5.90 GHz at 25 dBm extends past the 5.725-5.875 GHz ISM band (regulatory).
 - [ ] Test points and RF taps on the 2-RX (Phase 4).

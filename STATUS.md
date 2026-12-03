@@ -20,20 +20,27 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 |---|---|---|---|
 | 0. Repo, tools, report pipeline | `foundation` | **done** (PR #1 merged) | 9/9 |
 | 1. Parts and availability | `parts` | **running** | 18/25 done (par-15 accepted 2026-12-02); par-17 and par-16 awaiting review (2026-12-02); par-19 **blocked** 2026-12-03 (your scope call, below); par-05 waits behind it; rx1-06, rx1-04, par-18 queued |
-| 2. RF chain level plan<br>3. Impedance and 50 Ω | `rf-review` | **approved** 2026-12-02, run 2026-12-03 | rf-01, rf-02 both awaiting review |
-| 4. Testability, bring-up<br>5. ERC/DRC and layout checks | `layout-review` | proposed (plan not approved) | lay-01, lay-02, lay-03 |
-| 6. SPICE<br>7. Spurs | `sim-spurs` | proposed (plan not approved) | sim-05, sim-01 .. sim-04 |
+| 2. RF chain level plan<br>3. Impedance and 50 Ω | `rf-review` | **approved** 2026-12-02, run 2026-12-03 | rf-01, rf-02 both awaiting review; reworked by ana-03 and lay-04 |
+| Requirements, then one analysis per subsystem (replaces 6 and 7) | `analysis` | **proposed 2026-12-03** (plan awaiting your approval) | spec-01, ana-01 .. ana-09 |
+| 4. Testability, bring-up<br>5. ERC/DRC and layout checks | `layout-review` | proposed; refreshed while `analysis` runs | lay-01, lay-02, lay-03, lay-04 to come |
+| 6. SPICE<br>7. Spurs | `sim-spurs` | **replaced** by `analysis` 2026-12-03 | sim-01 .. sim-04 became ana-05, ana-01/ana-04, ana-06, ana-08; sim-05 not planned |
+
+**Plan revised 2026-12-03** (your decisions after the design review): analyses first on the frozen
+schematics, then change passes, iteratively; both boards continue; requirements first (spec-01);
+the old plan's open directives are not polished. The order is in `PLAN.md`, "Order of work".
 
 ## Waiting on you (the user)
 
-0. **Design, analysis and plan review (2026-12-03)**: `reports/temp/design_plan_review_2026-12-03.md`
-   (untracked). It proposes: requirements first, the schematics frozen, one analysis per subsystem,
-   one change pass, one layout; and asks whether the 1-RX board continues. Its findings change two
-   items below: rf-02's 0.15 mm recommendation and fab text should not be used (the RF tracks have
-   solder-mask openings the analysis did not read), and the rx1-05 regulator start-up times are too
-   fast (the LD39200 bypass capacitors C96, C97, C99 were not modelled). The plan in this file and in
-   `PLAN.md` is unchanged until you decide.
-1. **Reviews (2026-12-03)**, `friday accept <id>` each:
+0. **Approve the `analysis` plan** (spec-01, ana-01 .. ana-09; on the branch `friday/analysis`), then
+   the requirements session (spec-01, with you). The review behind it:
+   `reports/temp/design_plan_review_2026-12-03.md` (untracked). Two of its findings change items
+   below: rf-02's 0.15 mm recommendation and fab text are not to be used (the RF tracks have
+   solder-mask openings the analysis did not read; lay-04 redoes it), and the rx1-05 regulator
+   start-up times are too fast (the LD39200 bypass capacitors C96, C97, C99 were not modelled;
+   ana-02 redoes it).
+1. **Reviews (2026-12-03)**, `friday accept <id>` each. Agreed 2026-12-03: accept par-17, par-16
+   and rf-01 (its margins are typical-case; ana-03 reworks them) and rf-02 with a note that its
+   0.15 mm recommendation and fab text are withdrawn until lay-04. Details:
    - par-17 `reports/19_schematic_changes_ppt.pdf`; par-16 `reports/20_adc_2rx_apply_ppt.pdf`
      (its step commits start before the Log's base dc0c03d; the unattributed cbeee5e is the
      if_max_hz target, explained in the Log).
@@ -41,11 +48,9 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
      32 MHz maximum, the LO with the PA off, the max-range target first).
    - rf-02 `reports/18_impedance_ppt.pdf` (0.17 mm tracks read 47.1 ohm on JLC06161H-3313, inside
      +-10 %; 0.15 mm for 50 ohm on redrawn layouts; six decisions).
-2. **par-19 is blocked** on a scope call: analyses 14 and 19 no longer rebuild after par-16/par-17,
-   and the fix (14: crop at C308; 19: compare against the pre-par-16 state) changes analysis inputs,
-   which par-19 forbids. Options: (a) accept the two known gaps and drop them from Verify,
-   (b) a separate fix directive then rerun, (c) widen par-19. par-05 starts after this.
-   Its runbook index also lacks 17_rf_chain and 18_impedance (a rerun picks them up).
+2. **par-19 stays blocked for now** (decided 2026-12-03: option (a), accept the two known gaps, but
+   no work on it until the `build` goal is planned; the canonical analyses bring their own
+   runbooks). par-05, rx1-06, rx1-04 and par-18 wait with it and move to `build`.
 2. **Accepted 2026-12-02**: rx1-05, par-04, par-12, rx1-03 (notes in each Log). Your layout steps
    that follow:
    - **2-RX (`kicad/`, par-12 step 9)**: Update PCB from Schematic; move U12 by hand with
@@ -62,20 +67,21 @@ Progress by review-plan phase (`docs/references/pcb-review-plan.md`):
 3. **1-RX layout** after rx1-03 applies the schematic changes: footprint changes (L5-L7, U45,
    U26/U27, U21), the EN reroutes for U24/U23, the new caps and resistors, and any rx1-05 fixes you
    pick. rx1-04 blocks until you say the layout is done and saved.
-4. **Purchases**: the 2-RX JLC sourcing order (LTC2292IUP#PBF only if the ADC stays, PL133-37TI-R, 5400BL15B0050001E x9,
-   ADL5802ACPZ-R7 x3; LT6232CGN x3 bought 2026-11-30, due within a week) and the DigiKey CONSMA003.062 order (15 + spares;
-   the 1-RX six must arrive with the 1-RX boards). Details: `docs/par-03-choices.md`, bottom.
-5. **Approve the next goal plans** (`friday approve --goal <g>`) when you want them to start:
-   `sim-spurs` (a refresh is drafted for your review first in `reports/temp/sim_spurs_refresh.md`,
-   untracked: current parts, the 20 MHz PFD, sim-05 last, a sim-06 consolidation into the
-   canonical analysis set), `layout-review`. `rf-review` was approved
-   2026-12-02.
+4. **Purchases** (list given 2026-12-03, from the stock check of 2026-12-03 03:32; you are placing
+   them): into the JLC parts library HMC431LP4E (both boards; JLC 22, DigiKey 0), AD9238BSTZ-65
+   (2-RX), AD9237BCPZ-40 (1-RX); sourced or from DigiKey 5400BL15B0050001E x9 plus spares,
+   ADL5802ACPZ-R7 x3 for the 2-RX (plus the 1-RX spares if wanted), PL133-37TI-R x3 plus spares,
+   CONSMA003.062 x15 plus spares. Already bought: ADL5802 x3 (1-RX), YAT-3A+ x10, QPA9501 x8,
+   LT6232CGN x3. Not to pre-buy, because a finding may change them: L5-L7, U17, U39. Details:
+   `docs/par-03-choices.md`, bottom.
+5. `layout-review` is refreshed and approved later, while `analysis` runs.
 
 ## Decisions open
 
 | Decision | Board | Options | Where |
 |---|---|---|---|
-| VCO HMC431LP4E stock: JLC had 22 on 2026-12-01, both boards need 10 (5 each) | both | Buy 5 for the 2-RX into the JLC library with the 1-RX order / watch | par-14 mockup, item 4 |
+| VCO HMC431LP4E stock: JLC had 22 on 2026-12-03, DigiKey 0; both boards need 6, 10 with two spares each | both | On the 2026-12-03 purchase list; the quantity is yours | "Waiting on you", item 4 |
+| Requirements and capabilities (use, range, chirp, IF band, antennas, ambient) | both | Set in the spec-01 session | `PLAN.md`, "Order of work" |
 | 1-RX mixer spares (3 bought for 3 boards) | 1-RX | Add 2 to the 2-RX JLC sourcing order / accept none | par-13 item 8, par-14 |
 | rf-01 decisions 2-7 and rf-02 decisions (LO with the PA off, range target, RX compression margin, trace widths) | both | See each report's decisions section | rf-01, rf-02 |
 | Controlled-impedance stackup for the 2-RX order | 2-RX | rf-02 reads both boards on JLC06161H-3313 (awaiting review). The 1-RX orders on upstream's JLC stackup before rf-02 runs (decided 2026-11-22, goal notes) | rf-02 |
@@ -106,25 +112,21 @@ doubler is ruled out (REFIN 40 MHz above its 16 / 30 MHz limit). Full list:
 
 ## What comes next
 
-Queued in `parts`, in goal order (all approved, all `Accept: user`):
+Revised 2026-12-03 (PLAN.md, "Order of work"):
 
-1. **par-17, par-16**: done, awaiting your review.
-2. **par-19**: blocked on your scope call (above).
-3. **par-05**: ordering BOMs; stops at step 4 for your DigiKey and JLC uploads.
-4. **rx1-06** (proposed): 1-RX Update PCB and layout, interactive.
-5. **rx1-04**: 1-RX fab and JLC order package. **You place the order.**
-6. **par-18** (proposed): 2-RX Update PCB and layout (A2 around U8), interactive.
+1. **spec-01**: requirements and capabilities, in a session with you; the derived limits; the
+   findings register seeded from the review.
+2. **ana-01 .. ana-08**: one analysis per subsystem, both boards, on the frozen schematics (power
+   tree, sequencing, RF chain, IF and ADC, supply noise, clock and PLL, FPGA I/O, spurs). They
+   are reviewed independently and do not wait for you one by one.
+3. **ana-09**: the design review: compliance against the requirements, the findings, the firmware
+   requirements and the first change list. **Yours to review and decide.**
+4. **layout-review** (refreshed, with lay-04): today's layouts, impedance, testability, bring-up.
+5. **Change passes** (`changes`), then **layout once per board, checks, BOMs and fab packages**
+   (`build`: rx1-06, par-18, par-05, rx1-04 and a 2-RX fab package). Neither goal is planned yet.
 
-1-RX critical path: par-17 accept → rx1-06 (your Update PCB and layout) → par-05 → rx1-04 → order.
-
-2-RX after `parts`: your layout for the par-12 changes; the sourced parts arrive; the reviews
-(`rf-review`, `sim-spurs`, `layout-review`) should settle before you order (PLAN.md: Phases 4
-and 7 must be decided first). **Gap:** no directive builds the 2-RX fab and order package yet (the
-counterpart of rx1-04). Plan one when the 2-RX layout is near done.
-
-Suggested order of the later goals: `rf-review` first (rf-01 feeds sim-01 and the TX-power
-finding), then `sim-spurs`, then `layout-review` (lay-03 bring-up also checks the 1-RX power-up
-on hardware).
+No layout work (Update PCB, rx1-06, par-18) before the first change pass: the layout steps listed
+under "Waiting on you" item 2 wait for it.
 
 ## Risks and open findings
 
