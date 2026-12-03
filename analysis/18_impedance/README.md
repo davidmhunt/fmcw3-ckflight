@@ -1,11 +1,20 @@
 # 18_impedance: runbook
 
 The impedance of every RF trace segment, from the geometry in the board file and the JLCPCB 6-layer
-stackups (rf-02). This runbook covers steps 1 to 4: the extractor, the formulas (`zcalc.py`), the stackups,
-and the per-segment impedance and loss (`impedance.py`) with the two openEMS runs of the SMA launch and the
-LO via; the report and deck are added by step 5.
+stackups (rf-02). This runbook covers steps 1 to 5: the extractor, the formulas (`zcalc.py`), the stackups,
+the per-segment impedance and loss (`impedance.py`) with the two openEMS runs of the SMA launch and the
+LO via, and the report and deck (`figures.py`: annotated board images, the impedance tables, the
+recommendation and the text for the fab).
 
 ## Rebuild everything
+
+The report and deck, from the committed data files (about 30 seconds; the images are cached in `build/geom/`):
+
+```
+./run tools/build_report.py analysis/18_impedance
+```
+
+The data files themselves (each step below says what it reads; the openEMS runs take minutes):
 
 ```
 ./run uv run python analysis/18_impedance/extract.py
@@ -26,7 +35,10 @@ cases, about 10 minutes; both take `--variant` or `--case` to run one case, `--o
 `--work` for the scratch directory under `runs/`, which is untracked; openEMS changes the working directory, so
 give absolute paths or let the script resolve them). `impedance.py` (about 10 seconds) needs the extract and, for
 its launch and via lines, the two simulation files (without them it runs and leaves those lines out).
-The report and deck build (`./run tools/build_report.py analysis/18_impedance`) arrives with step 5.
+The report and deck build (`./run tools/build_report.py analysis/18_impedance`) runs `figures.py` first: it reads
+those data files and the two board files (read only), draws the images, writes `deck.yaml` and the text blocks of
+`writeup.md`, then builds `reports/18_impedance.pdf`, `.pptx` and `_ppt.pdf` (gitignored). The deck needs
+`reports/templates/CPSL@Duke_Template.pptx` (not committed; keep a copy at that path).
 
 ## Simulations and models
 
@@ -201,9 +213,30 @@ two ports. The S-parameter curves are in the JSON files (`curves`: frequency, S1
 The same structures for CST's Learning Edition, with a checklist and the openEMS values to compare against, are in
 `cst_checklist.md` (optional; nothing waits for it).
 
-Nothing else to open in a GUI. To follow a net on the board: `./run --native tools/kicad_ipc.py show` selects it when
-the project is open in KiCad (see `docs/kicad-ipc.md`). Probe, to check a row: the width and layer against the
-track in the KiCad properties panel; the gap against the zone clearance (0.26 mm on the 2-RX board's `/RF1`).
+Annotated board images (step 5, `board_images.py`, `figures.py`; no simulator). The background of every image is the
+board as KiCad draws it: `kicad-cli pcb export svg --mode-single --page-size-mode 2 --black-and-white` with the
+layers `F.Cu,F.SilkS,Edge.Cuts` (or the `B.` pair), so the page is the board area. The tool image has no SVG
+rasteriser, so LibreOffice turns the SVG into a PDF and Ghostscript into a grey PNG (800 dpi); the pixel to
+millimetre mapping is the board-edge bounding box read from the board file, checked against the SVG's own size
+(the build stops if they differ by more than 0.4 mm), and a test finds the U15 pad and the F1 drill in the right
+pixels. On top, matplotlib draws every segment of the extract at its true width (at least 1.6 pt) in the colour of its
+reading: green inside 50 ohm plus or minus 10 percent (25 ohm per leg on balanced nets), red outside, amber a stub
+under 0.01 wavelength, blue the via region, grey not fitted; a number marks each net, the legend gives the reading, the
+refdes of the pads are labelled. A track on the other layer is a thin dashed ghost so the LO can be followed through
+F1 and F2. One image per path (TX and PLL feed, LO, receive path 1, receive path 2; the 1-RX board gets its own image of
+a path only where its segments differ, today none), both whole boards, and one per net for the report (35 nets).
+`build/geom/` caches the backgrounds against the board file's modification time; delete it to redraw them.
+
+The deck's tables and the report's text blocks come from `report_data.py` (the tables, the facts, the answer, the fab
+text, the decisions), `deck_gen.py` (the slide list) and `writeup_gen.py` (the markdown blocks `writeup.md` names with
+`{{fact:KEY}}`); no number in them is typed by hand: each is read from the CSV and JSON of `data/`, `stackups.yaml`
+or, for the formula checks, `tests/test_zcalc.py`. Edit those, never `deck.yaml`.
+
+To follow a net on the board in KiCad: `./run --native tools/kicad_ipc.py show --pcb --nets 'Net-(U11-RF_IN)'` selects it when the
+project is open (`./run --native tools/kicad_ipc.py status` prints `ipc`; see `docs/kicad-ipc.md`). Every flagged net has
+its command in `build/ipc_show.txt` and in the report's section "Follow along in KiCad". Probe, to check a row: the width
+and layer against the track in the KiCad properties panel; the gap against the zone clearance (0.26 mm on the 2-RX
+board's `/RF1`). Nothing else opens in a GUI.
 
 ## Inputs and sources
 
@@ -219,6 +252,9 @@ track in the KiCad properties panel; the gap against the zone clearance (0.26 mm
 - `docs/references/jlc-impedance-2026-12-02.md`: JLC's 6-layer stackup and calculator rows (captured 2026-12-02);
   `stackups.yaml` copies them. Re-capture if JLC changes its stackups before the order.
 - `tools/project.py`: the project directory to its files.
+- Step 5: the data files above, `kicad-cli pcb export svg` on both board files, LibreOffice and Ghostscript (all in the
+  `fmcw3-tools` image), `reports/templates/CPSL@Duke_Template.pptx` for the deck, and the reference values of
+  `tests/test_zcalc.py` for the formula table.
 - `sexpr.py` (here): a dependency-free reader of the KiCad file format.
 - `datasheets/files/tdk/hhm1907b1.pdf` p.2 (land pattern: pads 0.30 x 0.35 mm, pitch 0.80 x 0.55 mm) and p.3
   (balanced and unbalanced port 50 ohm nominal); `datasheets/files/johanson/5400bl15b0050001e.pdf` (50 ohm
@@ -241,7 +277,13 @@ track in the KiCad properties panel; the gap against the zone clearance (0.26 mm
 - `data/impedance_2rx.csv`, `data/impedance_1rx.csv`, `data/pad_necks_2rx.csv`, `data/pad_necks_1rx.csv`,
   `data/impedance_summary.json`: step 4, described above.
 - `cst_checklist.md`: geometry, set-up and acceptance for a CST Learning Edition cross-check (optional).
-- The report and deck sources and the built report come with step 5.
+- `writeup.md` (the report source), `deck.yaml` (written by `figures.py` through `deck_gen.py`), and the built
+  `reports/18_impedance.pdf`, `reports/18_impedance.pptx`, `reports/18_impedance_ppt.pdf` (not committed). The deck
+  has 19 slides and the "JLC stackup and calculator" section; the report has the same section and a section per net
+  with its image and every segment.
+- `build/` (generated, gitignored): `board_2rx.png`, `board_1rx.png`, `group_<tx|lo|rx1|rx2>.png`, `net_<net>.png`,
+  the deck's tables (`nets_2rx.csv`, `flagged_2rx.csv`, `sims.csv`, `u12.csv`, `baluns.csv`, `recommendation.csv`,
+  `fab_text.csv`, `decisions.csv`, `crosscheck.csv`), `facts.json`, `figures.json`, `ipc_show.txt`, `build/geom/`.
 
 ## Tests
 
@@ -267,6 +309,17 @@ track in the KiCad properties panel; the gap against the zone clearance (0.26 mm
   run, the summary's recommendation and checks, the stackup in `sim_common.py` equal to `stackups.yaml`, the
   openEMS results (S11, impedances, mesh sensitivity, energy balance, the void's effect) and, when the `fmcw3-sim`
   image is present, the `as_built` launch run reproduced.
+- `./run uv run pytest tests/test_impedance_report.py -q`: step 5. Every net of both boards is in exactly one image
+  group; every segment row of the 2-RX board is in the report's net sections; the flagged table accounts for every
+  flagged piece of the CSV (count, length, length in wavelengths) on both boards; the headline numbers (0.17 mm at 47.1
+  ohm, the legs at 28.9, the launch S11 of -25.9 dB, the 0.15 mm reading, the JLC and leg widths) equal values recomputed
+  from the CSV and simulation files; the JLC cross-check lists all eight rows with differences above 0.01 mm; the
+  formula table names KiCad 10.0.5 (five cases at 1e-5), Hammerstad 1975 and Wheeler 1977 (under 1.5 percent), the
+  textbook CPW and the hand value; the fab text carries the stackup, widths, the TDR coupon and L1 and L6; every
+  placeholder of `writeup.md` resolves, the report is ASCII and has the "JLC stackup and calculator" section with its
+  points; every flagged net has its `kicad_ipc.py show` command; the deck draws on the template without a text
+  overflow, has at most 20 slides, and equals what `deck_gen.py` writes; the background image is registered to the
+  board (the U15 pad is copper, the F1 drill is white).
 
 ## Known gaps
 
@@ -301,3 +354,12 @@ track in the KiCad properties panel; the gap against the zone clearance (0.26 mm
   adjacent plane only).
 - The board file has not been updated from the schematic: U12 (YAT-3A+, par-04) and the 1-RX baluns are still
   the old footprints, so their segments are reported as they are today, to be re-read after the layouts.
+- The board images are a bitmap of KiCad's SVG made through LibreOffice and Ghostscript (no SVG library in the image);
+  zones are drawn filled as the board file stores them, the clearance moats are the white outlines. A segment is
+  coloured by its worst piece, so a segment split at a plane void shows one colour. The images were checked by eye and
+  by one pixel test, not against a second renderer.
+- `tools/kicad_ipc.py show` was not run for this step: KiCad was closed when the report was built (`status` printed
+  `closed`), so the commands in `build/ipc_show.txt` are generated but were not driven live. Run them with the project
+  open to follow each flagged net; the Review step compares two flagged segments with the board.
+- The report's per-net sections show the 2-RX rows; on the 1-RX board a net's rows follow only where they differ
+  (today none besides the not-fitted receive chain 2, which is listed as not fitted).

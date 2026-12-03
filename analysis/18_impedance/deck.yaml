@@ -1,0 +1,271 @@
+# Written by deck_gen.py (called from figures.py) from data/*.csv, data/impedance_summary.json and stackups.yaml; edit those and report_data.py, not this file.
+template: reports/templates/CPSL@Duke_Template.pptx
+targets: false
+slides:
+- layout: title
+  title: Transmission-line impedance of the FMCW radar boards, from the layout and JLC's stackup (rf-02)
+  subtitle: Every RF segment of the 2-RX and 1-RX boards read from the board files, at 5.8 GHz on JLC06161H-3313
+  subtitle_pt: 22
+- layout: bullet
+  title: Answer first
+  bullets:
+  - 'Stackup: JLC06161H-3313 (JLC''s standard 6-layer, 1.6 mm board; outer layer to the plane below 0.0994 mm, Er 4.1). The board file''s stackup is KiCad''s default, not a fab stackup; every number here is read on JLC''s.'
+  - 'Today''s 0.17 mm tracks read 47.1 ohm on both boards (-5.7 % against 50): inside 50 ohm +-10 %. A 0.15 mm track reads 50.0 ohm (JLC: 0.1509 mm microstrip, 0.1494 mm coplanar at 0.25 mm gap or more). No change is needed; 0.15 mm is the width for the layouts that are redrawn.'
+  - 'Outside the tolerance on the 2-RX: 39 pieces on 16 nets (1-RX: 27 on 11), plus 38 stubs under 0.01 wavelength. The balun-to-mixer legs at 0.40 mm read 28.9 ohm against 25 ohm per leg (+15.4 %): 0.49 mm is the width for 25 ohm.'
+  - The three SMA launch pads read 65.5 ohm as a formula; openEMS gives 56.5 ohm and S11 -25.9 dB at 5.8 GHz, because L2 to L4 are voided under the pad (L5 is the reference). The LO layer-change via F1 adds -0.6 dB to the step alone (S11 -20.9 dB).
+  - Nothing under kicad/ or kicad-1rx/ was changed. The widths for the pending layouts (U12, the TDK pairs) are on the recommendation slide.
+  sources: data/impedance_2rx.csv, data/impedance_1rx.csv (impedance.py), JLC06161H-3313 at 5.8 GHz; data/sim_launch.json, data/sim_via.json (openEMS)
+- layout: bullet
+  title: 'JLC stackup and calculator: made and checked'
+  bullets:
+  - 'Inputs: JLC''s calculator (jlcpcb.com/pcb-impedance-calculator) set to rigid, 6 layers, 1.6 mm, outer 1 oz, inner 0.5 oz, mm; one row at a time (type, target, signal layer L1, reference L2, gap), read on the tab JLC marks as recommended, JLC06161H-3313 (standard, 1.54 mm +-10 %). Captured 2026-12-02.'
+  - 'Layer-by-layer match: the stackup the calculator printed equals JLC''s published table on jlcpcb.com/impedance (copper 0.035 mm, prepreg 3313 0.0994 mm, core 0.55 mm, prepreg 2116 0.1088 mm, core 0.55 mm, prepreg 3313 0.0994 mm, copper 0.035 mm).'
+  - 'Dk source: the same JLC page (3313 4.1, 2116 4.16, core 4.6; solder mask Er 3.8). JLC prints no loss tangent: 0.02 is assumed.'
+  - 'Check: zcalc.py against all 8 JLC rows. zcalc''s widths are larger by +0.033 to +0.035 mm (microstrip) and +0.064 to +0.075 mm (coplanar), over the 0.01 mm limit, so JLC''s calculator is the reference for the fab-facing widths and the tables read zcalc plus that offset.'
+  - 'What the check does not show: JLC''s model is unpublished, so it compares a formula with it and proves neither; the TDR coupon on the order is the final check.'
+  sources: docs/references/jlc-impedance-2026-12-02.md; stackups.yaml; data/jlc_crosscheck.csv
+- layout: table
+  title: JLC calculator rows against zcalc.py (JLC06161H-3313)
+  table: crosscheck.csv
+  head:
+  - JLC calculator row
+  - JLC width mm
+  - zcalc width mm
+  - Difference mm
+  - zcalc Z at JLC width ohm
+  widths:
+  - 4.2
+  - 1.8
+  - 1.9
+  - 1.9
+  - 2.8
+  size: 12
+  max_h: 5.2
+  note: L1 over L2, 5.8 GHz, copper 0.035 mm, solder mask on in JLC's rows. The offset is the etched trapezoid plus the mask, which zcalc does not model; the 0.30 and 0.50 mm gap rows are JLC's uncoupled rows.
+  sources: docs/references/jlc-impedance-2026-12-02.md; stackups.yaml; data/jlc_crosscheck.csv
+- layout: table
+  title: Impedance of every RF net, 2-RX board
+  table: nets_2rx.csv
+  head:
+  - Path
+  - Net
+  - Layer
+  - Width mm
+  - Length mm
+  - Z read ohm
+  - Target ohm
+  - Status
+  - On 1-RX
+  widths:
+  - 0.75
+  - 1.75
+  - 0.55
+  - 1.25
+  - 0.9
+  - 1.45
+  - 0.75
+  - 3.95
+  - 1.25
+  size: 9.5
+  max_h: 5.2
+  fill:
+    7:
+      ok: good
+      out: bad
+      not: neutral
+    8:
+      not: neutral
+      differs: warn
+  note: Z read is JLC's reading (zcalc plus JLC's width offset); target 50 ohm, 25 ohm per leg on the balanced nets. Every segment of every net is in the report. The 1-RX column says whether the net reads the same.
+  sources: data/impedance_2rx.csv, data/impedance_1rx.csv (impedance.py), JLC06161H-3313 at 5.8 GHz; extract.py
+- layout: table
+  title: 'Outside 50 ohm +-10 %, 2-RX: length in wavelengths'
+  table: flagged_2rx.csv
+  head:
+  - Path
+  - Net
+  - Layer
+  - Width mm
+  - Z read ohm
+  - Target ohm
+  - Deviation %
+  - Pieces
+  - Length mm
+  - Length in wavelengths
+  - Why
+  widths:
+  - 0.7
+  - 1.85
+  - 0.5
+  - 0.9
+  - 1.1
+  - 0.7
+  - 1.15
+  - 0.7
+  - 0.8
+  - 1.0
+  - 3.2
+  size: 9.5
+  max_h: 5.2
+  note: '39 pieces on 16 nets; 38 further stubs under 0.01 wavelength (a few hundredths of a mm at pad ends) are in the report. 1-RX: 27 pieces on 11 nets, the same segments plus the pending TDK pairs.'
+  sources: data/impedance_2rx.csv, data/impedance_1rx.csv (impedance.py), JLC06161H-3313 at 5.8 GHz
+- layout: figure_pair
+  title: RF nets on both boards, coloured by reading
+  figures:
+  - board_2rx.png
+  - board_1rx.png
+  bullets:
+  - Top view; green reads inside 50 ohm +-10 % (25 ohm per leg on balanced nets), red outside, amber a stub, blue a via region, grey not fitted (1-RX receive chain 2). Each path is on the next four slides.
+  sources: kicad/fmcw3.kicad_pcb, kicad-1rx/fmcw3_1rx.kicad_pcb (kicad-cli pcb export svg, read headless); data/impedance_2rx.csv, data/impedance_1rx.csv (impedance.py), JLC06161H-3313 at 5.8 GHz
+- layout: figure
+  title: 'TX and PLL feed: boards and readings'
+  figure: group_tx.png
+  width: 12.4
+  y: 1.2
+  bullets:
+  - VCO U10 to splitter R9 R11 R12, pad U12, C300, PA U14, coupler Z1, SMA U15, LO pad U3, and the PLL feed C11, U1. The 0.23 mm necks at pads and the SMA pad are the flagged pieces.
+  sources: kicad/fmcw3.kicad_pcb (kicad-cli pcb export svg, read headless); data/impedance_2rx.csv, data/impedance_1rx.csv (impedance.py), JLC06161H-3313 at 5.8 GHz; the 1-RX board routes these nets the same way
+- layout: figure
+  title: 'LO path: boards and readings'
+  figure: group_lo.png
+  width: 12.4
+  y: 1.2
+  bullets:
+  - 'LO from pad U3 on F.Cu down to B.Cu at via F2, along B.Cu, back up at F1 to balun U26, then the 0.4 mm legs to the mixer U29. Left: B.Cu; right: the balun end on F.Cu.'
+  sources: kicad/fmcw3.kicad_pcb (kicad-cli pcb export svg, read headless); data/impedance_2rx.csv, data/impedance_1rx.csv (impedance.py), JLC06161H-3313 at 5.8 GHz; the 1-RX board routes these nets the same way
+- layout: figure
+  title: 'Receive path 1: boards and readings'
+  figure: group_rx1.png
+  width: 12.4
+  y: 1.2
+  bullets:
+  - SMA P1, LNA U11, gain block U9, DC blocks, balun U27 and the 0.4 mm legs to U29 pins RF2. The pad of P1 is the flagged launch; the legs read 28.9 ohm against 25.
+  sources: kicad/fmcw3.kicad_pcb (kicad-cli pcb export svg, read headless); data/impedance_2rx.csv, data/impedance_1rx.csv (impedance.py), JLC06161H-3313 at 5.8 GHz; the 1-RX board routes these nets the same way
+- layout: figure
+  title: 'Receive path 2: boards and readings'
+  figure: group_rx2.png
+  width: 12.4
+  y: 1.2
+  bullets:
+  - SMA P2, LNA U16, gain block U13, balun U28 and the legs to U29 pins RF1. On the 1-RX this path is not fitted.
+  sources: kicad/fmcw3.kicad_pcb (kicad-cli pcb export svg, read headless); data/impedance_2rx.csv, data/impedance_1rx.csv (impedance.py), JLC06161H-3313 at 5.8 GHz; the 1-RX board routes these nets the same way
+- layout: table
+  title: 'SMA launch and LO via: openEMS results'
+  table: sims.csv
+  head:
+  - openEMS case, 5.8 GHz
+  - S11 dB
+  - S21 dB
+  - Port 2 line ohm
+  - Power left %
+  widths:
+  - 6.7
+  - 1.3
+  - 1.3
+  - 1.8
+  - 1.5
+  size: 11.5
+  max_h: 5.2
+  note: Board side only (no connector body, lossless dielectric, no mask). The pad reads 65.5 ohm as a formula and 56.5 ohm in openEMS; without the voids it would be 10.5 ohm. The via's own contribution is its S11 minus the step alone. CST cross-check prepared, optional (cst_checklist.md).
+  sources: data/sim_launch.json, data/sim_via.json (sim_launch.py, sim_via.py in fmcw3-sim); sim_geometry.py
+- layout: table
+  title: U12 (YAT-3A+, MC1630 pads) on both boards
+  table: u12.csv
+  head:
+  - Quantity
+  - This design (both boards)
+  - Reference
+  - Status
+  widths:
+  - 2.4
+  - 5.3
+  - 3.4
+  - 1.5
+  size: 10.5
+  max_h: 5.2
+  fill:
+    3:
+      changes: warn
+      target: warn
+      old: neutral
+      do not: bad
+      ok: good
+  note: Both boards are identical here. The board files still carry the old three-pad footprint, so this is read as it is today.
+  sources: data/impedance_summary.json (checks.u12, u12_necks); minicircuits-yat-3a-datasheet p.2, p.3; parts/rx1_changes.csv rx1-077
+- layout: table
+  title: 'Baluns: 2-RX Johanson pairs and 1-RX TDK pairs'
+  table: baluns.csv
+  head:
+  - Item
+  - 2-RX (Johanson)
+  - 1-RX (TDK)
+  - Source
+  widths:
+  - 2.0
+  - 4.0
+  - 4.0
+  - 2.6
+  size: 10.5
+  max_h: 5.2
+  note: The 1-RX pairs change in layout; they are reported as they are today, with the target width for the layout.
+  sources: data/impedance_summary.json (checks, recommendation); datasheets as named
+- layout: table
+  title: 'Recommendation: stackup and widths'
+  table: recommendation.csv
+  head:
+  - Item
+  - Recommendation
+  - Basis
+  widths:
+  - 3.0
+  - 7.1
+  - 2.5
+  size: 11.5
+  max_h: 5.2
+  note: Changing widths or the stackup setting is out of scope here; these are the numbers for the layouts.
+  sources: data/impedance_summary.json (recommendation); docs/references/jlc-impedance-2026-12-02.md; stackups.yaml; data/jlc_crosscheck.csv
+- layout: table
+  title: Text to give the fab for controlled impedance
+  table: fab_text.csv
+  head:
+  - Item
+  - Text for the order notes
+  widths:
+  - 2.1
+  - 10.5
+  size: 10.5
+  max_h: 5.2
+  sources: data/impedance_summary.json; docs/references/jlc-impedance-2026-12-02.md
+- layout: table
+  title: Open decisions and your next actions
+  table: decisions.csv
+  head:
+  - '#'
+  - Decision
+  - Evidence
+  - Recommendation (yours to decide)
+  widths:
+  - 0.4
+  - 2.6
+  - 5.0
+  - 4.6
+  size: 10.5
+  max_h: 5.2
+  note: 'Your next actions: decide 1 to 6; the CST cross-check (cst_checklist.md) is optional and nothing waits for it.'
+  sources: report_data.py decisions; data/impedance_summary.json
+- layout: steps
+  title: How to reproduce
+  steps:
+  - n: 1
+    head: Rebuild the report and deck
+    cmd: ./run tools/build_report.py analysis/18_impedance
+    why: Runs figures.py (board images by kicad-cli pcb export svg, tables, deck.yaml); writes reports/18_impedance.pdf, .pptx and _ppt.pdf.
+  - n: 2
+    head: Rerun the model behind the numbers
+    cmd: ./run uv run python analysis/18_impedance/impedance.py
+    why: 'extract.py, sim_launch.py and sim_via.py come first (README.md, Rebuild everything); tests: ./run uv run pytest tests/test_impedance.py tests/test_impedance_report.py -q.'
+  - n: 3
+    head: Follow a flagged net in KiCad
+    cmd: ./run --native tools/kicad_ipc.py show --pcb --nets 'Net-(U11-RF_IN)'
+    why: Needs the project open (status prints ipc); the nets to select are in the report, section 'Follow along in KiCad'.
+  sources: analysis/18_impedance/README.md; MANUAL.md
