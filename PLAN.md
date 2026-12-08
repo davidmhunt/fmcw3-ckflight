@@ -1,6 +1,6 @@
 # fmcw3-ckflight plan
 
-**As of 2026-12-03.** The current plan of record. It replaces `docs/references/pcb-review-plan.md`
+**As of 2026-12-08.** The current plan of record. It replaces `docs/references/pcb-review-plan.md`
 (the original 7-phase plan of 2026-11-18). That file stays unchanged as the historical starting
 point. This page records what the plan is now, after the decisions made since then.
 
@@ -32,6 +32,22 @@ point. This page records what the plan is now, after the decisions made since th
 8. **Goals regrouped**: `parts` ends at the schematic baseline and the sourcing report (par-21);
    its layout, ordering-BOM and fab-package directives and par-19 moved to `build`.
 
+**Revised 2026-12-08** (the requirements session of spec-01 and the user's decisions that day):
+
+1. **Requirements set**: `docs/requirements.md` numbers them REQ-01 to REQ-12; the board
+   parameter sheet `docs/board-parameters.md` is what the board gives the user's own link budget
+   (provisional until ana-09); the findings register is `docs/findings.md` (30 findings); the
+   derived limits are `analysis/targets/limits.yaml`. Band 5.60-5.90 GHz, IF band 20 kHz to
+   2 MHz (3 MHz goal), TX power 24.4 dBm, ambient 0 to 70 C (-40 to 85 C goal), 12 V +/-5 %,
+   board growth 10-20 mm per edge, 3 boards. Range, antennas and the chirp stay the user's.
+2. **The 1-RX is shelved** (the user): goal `rx1-shelved` holds rx1-07, rx1-06 and rx1-04;
+   `kicad-1rx/` is frozen as it is; the analyses, `layout-review`, `changes` and `build` cover the
+   2-RX only. This replaces decision 2 of 2026-12-03 ("both boards continue"). The 1-RX
+   power-sequencing fixes (F3a, F4e, the 3V0 enable order) are carried to the 2-RX through ana-02
+   step 6 and the first change pass.
+3. **PSpice for TI is not available** (the user was not approved): TI's encrypted models are
+   covered by datasheet equations and LTspice.
+
 "Order of work" below is the revised order. The phase sections further down are kept as the record
 of each phase's to-do list; each says where its open items went.
 
@@ -45,7 +61,7 @@ The plan changed on 2026-11-22 from one board to **two boards**, each its own Ki
 
 | Board | Project | Purpose | Parts rule | Qty | Order gate |
 |---|---|---|---|---|---|
-| **1-RX** | `kicad-1rx/` | One receive chain, AD9237BCPZ-40 ADC, LT6231 op-amp, RX chain 2 not fitted; baluns and clock buffer as on the 2-RX (rx1-07) | The sourcing rule below (sourced parts allowed since 2026-12-03) | 3 | After the analyses, the change pass and one layout, like the 2-RX (it was to be ordered before the reviews; that date slipped). Whether it stays a separate design is settled in spec-01 |
+| 1-RX | `kicad-1rx/` | **Shelved 2026-12-08, frozen.** One receive chain, AD9237BCPZ-40 ADC, LT6231 op-amp, RX chain 2 not fitted | n/a | 3 were planned | None; goal `rx1-shelved` (rx1-07, rx1-06, rx1-04) is blocked by the user's decision |
 | **2-RX** | `kicad/` | The full design: two receive chains, LTC2292IUP#PBF ADC (par-20; the AD9238 of par-16 is the fallback) | The sourcing rule below | 3 | The analyses and layout review decided, the change pass applied, one layout, post-layout checks, a 2-RX fab package, sourced parts in hand |
 
 Both boards use KiCad 10, JLC fabrication and assembly, and SMAs hand-soldered by the user.
@@ -72,12 +88,13 @@ was still assumed, so no analysis had a real limit to test against.
 | Step | Goal | Directives | State |
 |---|---|---|---|
 | Repo, tools, report pipeline | `foundation` | fnd-01 .. fnd-09 | done |
-| Parts, sourcing and the schematic baseline | `parts` | par-01 .. par-17, rx1-01 .. rx1-05, then par-20, rx1-07, par-21 | running. par-20 and rx1-07 set the baseline (2-RX ADC back to the LTC2292; 1-RX baluns and U6), par-21 is the sourcing report and purchase list. Schematics frozen after that until a change pass |
+| Parts, sourcing and the schematic baseline | `parts` | par-01 .. par-17, rx1-01 .. rx1-05, then par-20, par-21 | running. par-16 and par-17 accepted 2026-12-08; par-20 (2-RX ADC back to the LTC2292) and par-21 (sourcing report and purchase list) dispatched 2026-12-08. Schematics frozen after that until a change pass. rx1-07 moved to `rx1-shelved` |
 | RF level plan and impedance, first pass | `rf-review` | rf-01, rf-02 | run 2026-12-03; reworked by ana-03 and lay-04 |
-| **Requirements, then one analysis per subsystem** | `analysis` (replaces `sim-spurs`) | spec-01, ana-01 .. ana-09 | approved 2026-12-03 |
-| Layout, impedance and testability on today's boards | `layout-review` | lay-01 .. lay-03, lay-04 (impedance rework), a room study for the resize | proposed; refreshed while `analysis` runs |
-| Change passes (schematic), iterative | `changes` | — | planned after each design review (ana-09 is the first) |
-| Outline resize and layout once per board, post-layout checks, BOMs, fab packages | `build` | rx1-06, par-18, par-05, rx1-04, par-19, and a 2-RX fab package to add | proposed as a holder for the directives moved out of `parts`; rewritten after the first change pass |
+| **Requirements, then one analysis per subsystem** | `analysis` (replaces `sim-spurs`) | spec-01, ana-01 .. ana-09 | approved 2026-12-03; spec-01 done 2026-12-08 (awaiting review); 2-RX only |
+| Layout, impedance and testability on today's board | `layout-review` | lay-01 .. lay-03, lay-04 (impedance rework), a room study for the resize | proposed; refreshed while `analysis` runs; 2-RX only |
+| Change passes (schematic), iterative | `changes` | — | planned after each design review (ana-09 is the first); 2-RX only |
+| Outline resize and layout, post-layout checks, BOM, fab package | `build` | par-18, par-05, par-19, and a 2-RX fab package to add | proposed as a holder for the directives moved out of `parts`; rewritten after the first change pass; 2-RX only |
+| The shelved 1-RX | `rx1-shelved` | rx1-07, rx1-06, rx1-04 | blocked 2026-12-08 by the user |
 | Firmware | firmware repo | — | out of this repo; `docs/firmware-requirements.md` (ana-09) is the hand-off |
 
 The `analysis` goal, in run order:
@@ -164,21 +181,25 @@ for 3 boards, and a fetchable datasheet, on both boards.
   through `kicad_ipc.py`).
 - [x] rx1-03: apply the 1-RX schematic changes (accepted 2026-12-02); then the user's 1-RX layout.
 - [x] par-15: 2-RX ADC change study for the AD9238 (accepted 2026-12-02; now the fallback record).
-- [ ] par-17: `--defer` removed; U21 divider 150k/20k (C25755/C25765) and SW1/SW2 B3U-1000P
-  footprint on both boards (awaiting review 2026-12-02).
-- [ ] par-16: AD9238 A2 applied in `kicad/` (awaiting review 2026-12-02; to be accepted as done
-  and undone by par-20).
-- [ ] par-20: 2-RX ADC back to the LTC2292IUP#PBF, U39 the LP5907 again (proposed 2026-12-03).
-- [ ] rx1-07: 1-RX baluns back to the Johanson part, U6 to the PL133-37TI-R (proposed 2026-12-03).
+- [x] par-17: `--defer` removed; U21 divider 150k/20k (C25755/C25765) and SW1/SW2 B3U-1000P
+  footprint on both boards (accepted 2026-12-08).
+- [x] par-16: AD9238 A2 applied in `kicad/` (accepted 2026-12-08 as done; undone by par-20, kept as
+  the fallback).
+- [ ] par-20: 2-RX ADC back to the LTC2292IUP#PBF, U39 the LP5907 again (dispatched 2026-12-08,
+  tmux `friday-parts`, laptop node).
+- [ ] rx1-07: moved to `rx1-shelved` on 2026-12-08 (1-RX baluns, U6); not planned.
 - [ ] par-21: stock check, every line by route (JLC stock, buy now through JLC global sourcing,
-  needs a replacement), the purchase list, reports 13 and 14 brought up to date (proposed
-  2026-12-03).
+  needs a replacement), the purchase list, reports 13 and 14 brought up to date; narrowed to the
+  2-RX; "already bought" comes from the user's JLC library export of 2026-12-08 (dispatched
+  2026-12-08).
 - [ ] User: the purchases of `docs/par-03-choices.md` (bottom): HMC431LP4E now; through JLC global
   sourcing the LTC2292, the Johanson baluns, the ADL5802 and the PL133-37TI-R; the SMAs from
   DigiKey.
 
 Moved to `build` on 2026-12-03: par-19 (runbooks backfill, blocked), rx1-06 and par-18 (outline
-resize, Update PCB and layout), par-05 (ordering BOMs), rx1-04 (1-RX fab package).
+resize, Update PCB and layout), par-05 (ordering BOMs), rx1-04 (1-RX fab package). On 2026-12-08
+rx1-06 and rx1-04 moved on to `rx1-shelved` with rx1-07; par-18 and par-05 stay in `build` for
+the 2-RX.
 
 ## Phase 2: RF chain level plan (rf-01)
 
@@ -326,12 +347,14 @@ To do:
 - [x] rx1-05 fixes (decided 2026-12-01): F1c TPS3808G09 supervisor on 1V0 on both boards (2-RX via
   par-12), F3a CLK divider and F4e two BAT54C clamps to 3V0 on the 1-RX; FPGA power-off order
   accepted as is.
-- [ ] Requirements and capabilities: the use, range, chirp, IF band, antennas, ambient range,
-  mechanical envelope (spec-01, the first step of the revised plan).
-- [ ] Does the 1-RX stay a separate design (AD9237, LT6231), now that sourced parts can be
-  ordered through JLC (spec-01)?
-- [ ] TX power: accept about 1.7 dB short, or change a pad before the PA (rf-01)?
-- [ ] Band 5.60-5.90 GHz at 25 dBm extends past the 5.725-5.875 GHz ISM band (regulatory).
+- [x] Requirements and capabilities (spec-01, set 2026-12-08): `docs/requirements.md`. Range,
+  antennas and the chirp are the user's link budget, not requirements; spec-01 awaits review.
+- [x] Does the 1-RX stay a separate design? Decided 2026-12-08: shelved (goal `rx1-shelved`).
+- [ ] TX power: the requirement is 24.4 dBm (the user lowered it from 25 dBm, 2026-12-08); the typical
+  chain gives 24.43 dBm and the worst case is probably short (finding N7): accept, or change a pad
+  before the PA (ana-03)?
+- [ ] Regulatory: 5.60-5.90 GHz at 24.4 dBm extends past the 5.725-5.875 GHz ISM band (the user's
+  position; `analysis/30_requirements/regulatory.md` quotes the texts).
 - [ ] Test points and RF taps on the 2-RX (Phase 4).
 - [ ] Controlled impedance for the 2-RX order (Phase 3).
 - [ ] Antennas: which ones, their match and TX/RX isolation.
