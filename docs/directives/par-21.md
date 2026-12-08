@@ -1,4 +1,4 @@
-# par-21: Sourcing report by route for both boards: in JLC stock, buy now through JLC global sourcing, or needs a replacement; with the purchase list
+# par-21: Sourcing report by route for the 2-RX: in JLC stock, buy now through JLC global sourcing, or needs a replacement; with the purchase list
 Status: approved
 Goal: parts
 Node: any
@@ -8,37 +8,37 @@ Verify: ./run uv run pytest tests/test_sourcing_routes.py tests/test_availabilit
 Hardware: none
 
 ## Goal
-The parts reports say, for every BOM line of both boards as they stand after par-20 and rx1-07,
-which of three routes it takes, and the user has one purchase list to act on. The routes follow
+The parts reports say, for every BOM line of the 2-RX as it stands after par-20, which of three
+routes it takes (the 1-RX is shelved, the user 2026-12-08), and the user has one purchase list to act on. The routes follow
 the user's sourcing rule of 2026-12-03 (parts can be bought through JLC global sourcing; a part is
 replaced only when neither JLC nor DigiKey has it, or the design needs the change):
 - **JLC stock**: JLC holds enough for the build; bought with the assembly order.
 - **Global sourcing, buy now**: JLC is short or does not list it and DigiKey has stock; ordered
   through JLC global sourcing now so it is on hand for the assembly order.
 - **Needs a replacement**: neither has stock for the build.
-It holds when every fitted BOM line of both boards is in exactly one route from a stock check made
+It holds when every fitted BOM line of the 2-RX is in exactly one route from a stock check made
 in this directive, the purchase list gives each line to buy with quantity, source, stock and
 price and leaves out what `parts/inventory.csv` says is already bought, and the availability
 report (14) and the final parts report (13) show the routes and the decisions of 2026-12-03.
 
 ## Steps
-1. Preconditions. Stop with `blocked` if par-20 or rx1-07 is neither done nor awaiting review.
+1. Preconditions. Stop with `blocked` if par-20 is neither done nor awaiting review.
    Bring `parts/inventory.csv` up to date before the check (it is the only source for "already
    bought"). The source is the user's JLC parts-library export of 2026-12-08,
    `/home/david/Downloads/Parts Inventory on JLCPCB_12082026.xlsx` (amended 2026-12-08, the
    user: the most up-to-date record of every part bought to date). It covers all of the user's
-   projects: take only the rows whose LCSC number or MPN matches a fitted BOM line of either
-   board and whose JLCPCB, global-sourcing or consigned quantity is above zero; record each with
+   projects: take only the rows whose LCSC number or MPN matches a fitted BOM line of the 2-RX
+   and whose JLCPCB, global-sourcing or consigned quantity is above zero; record each with
    its quantity, `2026-12-08` as the date and `jlc-library` as `held`. Never commit the
    spreadsheet or the rows for other projects. A matching row with all quantities zero (the
    LTC2292IUP#PBF on 2026-12-08) is not bought. Read it with a throwaway environment
    (`uv run --no-project --with openpyxl python -I ...`); add no dependency to the project.
-2. Stock check, both boards: the par-14 check, online (`analysis/14_parts_availability/README.md`
+2. Stock check, the 2-RX: the par-14 check, online (`analysis/14_parts_availability/README.md`
    gives the commands; DigiKey through the API with the keys in `.env`, never printed; JLC from
    its parts database), then `./run parts/watch.py` for the watched parts. Record the date and
    time of the check in the data files.
-3. Routes: `parts/sourcing_routes.py` writes `parts/out/routes.csv` and
-   `parts/out/1rx/routes.csv`, one row per BOM line: need for `board_quantity`, JLC stock,
+3. Routes: `parts/sourcing_routes.py` writes `parts/out/routes.csv`, one row per 2-RX BOM line
+   (the tool takes `--project` like the others, but the 1-RX is not run): need for `board_quantity`, JLC stock,
    DigiKey stock, lifecycle and lead weeks, the route, and for a line needing a replacement the
    candidates from `parts/watch.csv`. Rules, stated in the file's header comment and tested:
    JLC stock at or above the need plus the spares is `jlc-stock`; otherwise DigiKey stock at or
@@ -54,20 +54,22 @@ report (14) and the final parts report (13) show the routes and the decisions of
    under five times the need (the HMC431LP4E and the FPGA today). Totals per route.
 5. Reports. `analysis/14_parts_availability` (generators `avail_data.py`, `writeup_gen.py`,
    `deck_gen.py`, `actions.yaml`): the answer first as three counts per board with the purchase
-   list; one section per route; the at-risk lines; what changed since the last check. The
+   list; one section per route; the at-risk lines; what changed since the last check; one line
+   that the 1-RX is shelved (2026-12-08) and not checked. The
    earlier "consign" and "JLC stock only" wording goes. `analysis/13_parts_final`
    (`decisions.yaml` and its generators): the decisions of 2026-12-03 (2-RX ADC back to the
-   LTC2292 with the AD9238 as the fallback, U39 the LP5907 again, the 1-RX baluns and U6, the
-   fallbacks now open for U21 and U12, the sourcing rule) and a route column in its tables.
+   LTC2292 with the AD9238 as the fallback, U39 the LP5907 again, the fallbacks now open for U21
+   and U12, the sourcing rule), the 1-RX shelved on 2026-12-08 (its sections kept as the record,
+   marked shelved), and a route column in its tables.
    Both runbooks updated; `MANUAL.md` gains `parts/sourcing_routes.py`.
 6. Tests: `tests/test_sourcing_routes.py` (each rule on fixture rows; every fitted BOM line of
-   both boards has exactly one route; the purchase list equals the lines to buy less the
+   the 2-RX has exactly one route; the purchase list equals the lines to buy less the
    inventory; no spare count without a row in `parts/spares.csv`). The existing tests of 13 and
    14 pass; those failing before this directive (`test_final_parts.py`, `test_par13_deck.py`)
    are fixed here, with the cause in the Log.
 
 ## Acceptance
-- Every fitted BOM line of both boards is in exactly one route, with the JLC and DigiKey stock and
+- Every fitted BOM line of the 2-RX is in exactly one route, with the JLC and DigiKey stock and
   the date of the check beside it.
 - The purchase list names quantity, source, stock and price per line, marks what to buy now and
   leaves out what is already bought; its totals recompute from its rows.
@@ -78,7 +80,8 @@ report (14) and the final parts report (13) show the routes and the decisions of
 - Each deck has no more than 30 slides.
 
 ## Review
-- Open `reports/14_parts_availability_ppt.pdf`: the three routes per board and the purchase list.
+- Open `reports/14_parts_availability_ppt.pdf`: the three routes for the 2-RX and the purchase
+  list.
 - Open `reports/13_parts_final_ppt.pdf`: the 2026-12-03 decisions.
 - Read the purchase table at the bottom of `docs/par-03-choices.md`: quantities and spares are
   yours; change any in `parts/spares.csv`.
@@ -86,6 +89,7 @@ report (14) and the final parts report (13) show the routes and the decisions of
 ## Out of scope
 - Placing any order, any login to DigiKey or JLC, any upload: the user buys.
 - Any schematic change. The ordering BOM files (par-05, in the `build` goal).
+- The 1-RX (shelved 2026-12-08, goal `rx1-shelved`).
 
 ## Rules
 - `.env` is never read into output or committed.
@@ -95,3 +99,5 @@ report (14) and the final parts report (13) show the routes and the decisions of
 - `./run *`
 
 ## Log
+- 2026-12-08: scope narrowed to the 2-RX by the user's decision to shelve the 1-RX (rx1-07 moved
+  to `rx1-shelved`); "what is bought" taken from the user's JLC library export of 2026-12-08.

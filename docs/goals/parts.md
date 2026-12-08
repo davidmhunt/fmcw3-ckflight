@@ -32,6 +32,11 @@ Amended 2026-12-03 (the user's decisions, after the design and plan review of th
   `build`, which is planned after the analyses and the first change pass (`PLAN.md`, "Order of
   work"). The schematics are frozen after par-20 and rx1-07 until a change pass.
 
+Amended 2026-12-08 (the user's decision): the 1-RX is shelved and the work goes to the 2-RX only,
+since every 2-RX part can be bought through JLC or DigiKey. rx1-07 moved to the blocked goal
+`rx1-shelved` (with rx1-06 and rx1-04 from `build`); `kicad-1rx/` is frozen as it stands. par-21
+reports the 2-RX only.
+
 Both are 3 boards.
 
 ## Directives
@@ -76,10 +81,9 @@ Both are 3 boards.
    par-15 (added 2026-12-02 at the user's request)
 21. par-20: 2-RX ADC back to the LTC2292IUP#PBF: par-16's schematic change undone, its work kept
    as the fallback record (added 2026-12-03, the user's decision)
-22. rx1-07: 1-RX baluns back to the Johanson 5400BL15B0050001E, and U6 to the industrial grade
-   (added 2026-12-03, the user's decision)
-23. par-21: Sourcing report by route for both boards (JLC stock, buy now through JLC global
-   sourcing, needs a replacement), with the purchase list (added 2026-12-03 at the user's request)
+22. par-21: Sourcing report by route for the 2-RX (JLC stock, buy now through JLC global
+   sourcing, needs a replacement), with the purchase list (added 2026-12-03 at the user's request;
+   narrowed to the 2-RX 2026-12-08)
 
 ## Notes
 - Written 2026-11-19 with goal `foundation`; re-check against `docs/surveys/upstream-survey.md`
