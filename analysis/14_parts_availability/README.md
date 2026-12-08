@@ -1,8 +1,9 @@
 # 14_parts_availability: runbook
 
-par-14: is every fitted part of both boards (2-RX `kicad/`, 1-RX `kicad-1rx/`) in stock for `board_quantity` boards
-from the route it is bought by (JLC stock, the JLC library, JLC global sourcing, DigiKey for hand-solder), which lines
-need a decision, and what is each line's follow-up? A stock check, not a simulation.
+par-14, reworked by par-21: for every fitted BOM line of the 2-RX board (`kicad/`), which of three routes it takes
+(JLC stock; buy now through JLC global sourcing; needs a replacement; plus the hand-soldered SMA line, DigiKey direct),
+which lines are at risk, what changed since the last stock check, and the purchase list to act on. A stock check,
+not a simulation. The 1-RX is shelved (the user, 2026-12-08) and is not checked here.
 
 ## Rebuild everything
 
@@ -10,75 +11,84 @@ need a decision, and what is each line's follow-up? A stock check, not a simulat
 ./run tools/build_report.py analysis/14_parts_availability
 ```
 
-Runs `figures.py`, which reads the latest snapshot folder under `parts/out/availability/` (through
-`avail_data.py`) and `actions.yaml`, draws the figures (board maps and schematic crops with the par-13 code of
-`analysis/13_parts_final/figures.py`, reading `kicad/` and `kicad-1rx/` headless), writes `deck.yaml`
-(`deck_gen.py`) and `build/facts.json` (`writeup_gen.py`), then builds `reports/14_parts_availability.pdf`,
-`.pptx` and `_ppt.pdf` (gitignored). A few minutes on a cold `build/geom/` cache. It stops when a flagged line has no
-entry in `actions.yaml`. Edit `actions.yaml`, never `deck.yaml`. The deck needs
-`reports/templates/CPSL@Duke_Template.pptx` (not committed; keep a copy at that path). Env `FMCW_AVAIL_SNAPSHOT`
-names one snapshot folder, `FMCW_AVAIL_DIR` another base folder.
+Runs `figures.py`, which reads `parts/out/routes.csv`, `parts/out/purchase_list.csv`, the latest snapshot folder
+under `parts/out/availability/` (through `avail_data.py`) and `actions.yaml`, draws the route chart, the stock chart
+and one board map per follow-up (the par-13 code of `analysis/13_parts_final/figures.py`, reading `kicad/` headless,
+nothing is written there), writes `deck.yaml` (`deck_gen.py`) and `build/facts.json` (`writeup_gen.py`), then builds
+`reports/14_parts_availability.pdf`, `.pptx` and `_ppt.pdf` (gitignored). About one minute; no simulator. It stops when
+a line that needs words (needs a replacement, at risk, or marked buy now) has no entry in `actions.yaml`. Edit
+`actions.yaml`, never `deck.yaml`. The deck needs `reports/templates/CPSL@Duke_Template.pptx` (not committed; keep a
+copy at that path) and stays at 30 slides or fewer; the full tables are in the PDF appendix and in `parts/out/*.csv`.
+Env `FMCW_ROUTES`, `FMCW_PURCHASE`, `FMCW_AVAIL_SNAPSHOT` and `FMCW_AVAIL_DIR` name other inputs.
 
-The rebuild uses the stored snapshot and touches no network. A new stock check is step 1 below; it adds a snapshot
-folder, so the report then shows the new numbers.
+The rebuild uses the stored files and touches no network. A new stock check is step 1 below; it adds a snapshot
+folder and rewrites the routes, so the report then shows the new numbers.
 
 ## Simulations and models
 
-None: no circuit simulation and no `.asc`, `.cir` or `.net` file. The model is the status rule of
-`parts/availability_report.py`:
+None: no circuit simulation and no `.asc`, `.cir` or `.net` file. The model is the route rule of
+`parts/sourcing_routes.py`, in the order the steps run:
 
-1. **Stock snapshot** (`parts/availability_report.py`). Need per line = refs per board x `board_quantity` (+ 2
-   spares for parts not in the JLC Basic library); compared with JLC stock (the JLC parts database, a daily snapshot)
-   or DigiKey stock (DigiKey API, keys in `.env`); parts on both boards are checked again against the combined need
-   (`shared.csv`). Status, worst first: cannot-build, no-spare, low-margin (under 3 x need left), unknown, ok.
+1. **Stock check** (`parts/availability_report.py`, `parts/watch.py`). JLC stock from the JLC parts database (a daily
+   snapshot), DigiKey stock from the DigiKey API (keys in `.env`, never printed); a new dated snapshot folder.
    - `./run parts/availability_report.py --check` validates the inputs only (no snapshot written).
-   - `./run parts/availability_report.py --offline` writes a new dated snapshot folder
-     `parts/out/availability/<date>/` from the cached databases (`--refresh` downloads a fresh JLC database first,
-     about 190 MB); every run adds a folder and never overwrites one.
-   - Tests: `./run uv run pytest tests/test_availability_report.py -q` (the status rules on fixture data).
-2. **Report text and deck** (`avail_data.py` loads the snapshot and pairs flagged lines with `actions.yaml`;
+   - `./run parts/availability_report.py --refresh` downloads today's JLC database (about 190 MB) and asks DigiKey; it
+     never overwrites a snapshot. `./run parts/watch.py` checks the watched parts and the substitutes.
+   - Test: `./run uv run pytest tests/test_availability_report.py -q`.
+2. **Routes and purchase list** (`parts/sourcing_routes.py`). Need = refs per board x boards; spares from
+   `parts/spares.csv` (no default); route: hand-soldered is DigiKey direct, JLC stock (plus what the JLC library holds)
+   at or above need + spares is JLC stock, else DigiKey at or above it is global sourcing, else needs a replacement;
+   at risk and buy now as in the file's header comment.
+   - `./run parts/sourcing_routes.py --live` writes `parts/out/routes.csv`, `parts/out/purchase_list.csv` and the table
+     in `docs/par-03-choices.md`; `./run parts/sourcing_routes.py --offline` uses the cached answers;
+     `./run parts/sourcing_routes.py --purchase-only` rebuilds the purchase list from the routes file.
+   - Test: `./run uv run pytest tests/test_sourcing_routes.py -q`.
+3. **Report text and deck** (`avail_data.py` loads the data and pairs the lines that need words with `actions.yaml`;
    `deck_gen.py` and `writeup_gen.py` write the deck and the text from the same builders).
-   - `./run python3 analysis/14_parts_availability/deck_gen.py` rewrites `deck.yaml` alone (the rebuild does it
-     too).
-   - Test: `./run uv run pytest tests/test_availability_deck.py -q` (every flagged line has an outline row, a
-     section and a follow-up slide).
+   - `./run python3 analysis/14_parts_availability/deck_gen.py` rewrites `deck.yaml` alone (the rebuild does it too).
+   - Test: `./run uv run pytest tests/test_availability_deck.py -q`.
 
-To look at a line in the GUI: the board map in the deck names the reference; open `kicad/fmcw3.kicad_pcb` or
-`kicad-1rx/fmcw3_1rx.kicad_pcb` in the KiCad PCB Editor on the host and find it. Check every flagged JLC line on the
-JLC web page before acting: the database lags the live site.
+To look at a line in the GUI: the board map in the deck names the reference; open `kicad/fmcw3.kicad_pcb` in the KiCad
+PCB Editor on the host and find it. Check every buy-now and at-risk JLC line on the JLC web page before acting: the
+database lags the live site.
 
 ## Inputs and sources
 
-- The snapshot `parts/out/availability/2026-12-01/` (`lines.csv`, `shared.csv`, `changes.csv`, `summary.json`,
-  `provenance.md`) and the previous one `parts/out/availability/2026-11-25/` for the changes.
-- `actions.yaml`: the follow-up of every flagged line (title, why, ways, closes, decision, fallback).
-- `parts/final_parts.csv` (fitted rows) and `parts/inventory.csv` (parts already bought).
-- The JLC parts database (cached under parts/cache/jlcpcb/, gitignored; date in the snapshot's provenance) and the
-  DigiKey API answers (cached under parts/cache/digikey/); the target set `analysis/targets/default.yaml`
-  (`board_quantity`).
-- `kicad/` and `kicad-1rx/` boards and sheets for the figures (read only).
+- `parts/out/routes.csv` and `parts/out/purchase_list.csv` (written by `parts/sourcing_routes.py` from the stock check
+  of 2026-12-08), `parts/spares.csv` (the user's spare counts), `parts/inventory.csv` (what the JLC parts library holds,
+  from the user's export of 2026-12-08), `parts/final_parts.csv` (the fitted rows), `parts/watch.csv` (the candidates).
+- The snapshot `parts/out/availability/2026-12-08/` (`summary.json`, `provenance.md`, `changes.csv`) and the previous
+  one `parts/out/availability/2026-12-01/`.
+- `actions.yaml`: the words of every line that needs them (why, ways, closes, decision).
+- The JLC parts database (cached under `parts/cache/jlcpcb/`, gitignored) and the DigiKey API answers (cached under
+  `parts/cache/digikey/`); the target set `analysis/targets/default.yaml` (`board_quantity`).
+- `kicad/` board for the maps (read only).
 
 ## Outputs
 
-- `parts/out/availability/<date>/` (committed snapshots; step 1 adds one).
-- `build/` (generated): `margin_all.png`, `how_bought.png`, `stock_<key>.png`, `board_<key>.png`, `sch_<key>.png`,
-  `build/figures.json`, `build/facts.json`, the cache `build/geom/`.
-- `deck.yaml` (written by `deck_gen.py`), `writeup.md`, and `reports/14_parts_availability.pdf`, `.pptx`,
-  `_ppt.pdf` (built, not committed).
+- `parts/out/routes.csv`, `parts/out/purchase_list.csv`, `parts/out/availability/<date>/` (committed by the stock
+  steps).
+- `build/` (generated): `routes.png`, `stock_need.png`, `board_<key>.png`, `build/figures.json`, `build/facts.json`,
+  the cache `build/geom/`.
+- `deck.yaml` (written by `deck_gen.py`), `writeup.md`, and `reports/14_parts_availability.pdf`, `.pptx`, `_ppt.pdf`
+  (built, not committed).
 
 ## Tests
 
-- Status counts per board and every flagged line with its follow-up: `./run uv run pytest tests/test_availability_deck.py -q`.
-- The status rules and need arithmetic of the snapshot tool: `./run uv run pytest tests/test_availability_report.py -q`.
+- The counts per route recompute from `routes.csv` and the purchase list, the deck opens on the answer, one section per
+  route, one follow-up per line that needs words, the 1-RX is one line, no old wording, at most 30 slides:
+  `./run uv run pytest tests/test_availability_deck.py -q`.
+- The route rules, the purchase list against the inventory, every fitted line in one route, no spare count without a
+  row in `parts/spares.csv`: `./run uv run pytest tests/test_sourcing_routes.py -q`.
+- The status rules of the snapshot tool: `./run uv run pytest tests/test_availability_report.py -q`.
 - The stock numbers themselves are data read from the JLC database and DigiKey; no test can recompute them.
 
 ## Known gaps
 
-- Stock moves daily and the JLC database lags the live site; pre-order status is not in the database. A new snapshot
+- Stock moves daily and the JLC database lags the live site; pre-order status is not in the database. A new check
   changes every number of the report.
-- The rebuild command fails on today's tree (par-19 run, 2026-12-03): the schematic crop of `figures.py` stops with
-  `KeyError: 'R19: no symbol in kicad'`, because par-16 removed R19 from the 2-RX schematic after `actions.yaml` was
-  written. The stock steps work: `--check`, `--offline` (the snapshot folder it added was deleted, not committed),
-  `deck_gen.py` and both test files pass.
-- A line whose data source answered nothing is `unknown`, not a pass.
+- The R19 row of `parts/final_parts.csv` duplicates C308 (par-12 renamed the reference) and counts as a line that needs a
+  replacement; the report says so (follow-up 2). Marking the row not fitted is a record change outside par-21.
+- The snapshot tool still writes 1-RX lines into the snapshot folder; this report ignores them.
+- A line DigiKey did not answer for is not flagged for stock, only for lifecycle (the note column says so).
 - No circuit or model to open in a GUI.

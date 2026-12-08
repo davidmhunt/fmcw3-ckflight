@@ -1,117 +1,142 @@
 ---
-title: "Parts availability for the FMCW3 radar boards (Rev A)"
+title: "Sourcing by route for the FMCW3 2-RX board"
 ---
 
 <!-- The fact placeholders come from build/facts.json, written by writeup_gen.py (run by figures.py)
-from the latest snapshot under parts/out/availability/ and actions.yaml. Edit those, not the numbers here. -->
+from parts/out/routes.csv, parts/out/purchase_list.csv, the latest snapshot and actions.yaml. Edit those,
+not the numbers here. -->
 
-# 1. At a glance
+# 1. The answer
 
-Snapshot **{{fact:snapshot}}** of `parts/out/availability/`, made by `parts/availability_report.py` from
-`parts/final_parts.csv` (fitted rows) and `parts/inventory.csv`: stock against what {{fact:boards}} boards of
-each type need, on both boards. JLC stock comes from the JLC parts {{fact:db_text}}; DigiKey stock is
-{{fact:dk_text}}. The previous snapshot is {{fact:previous}}.
-
-{{fact:t_glance}}
+**{{fact:title_answer}}** (lines of the 2-RX board, {{fact:boards}} boards, counted by route). Every fitted line
+of the 2-RX is in exactly one route. The stock check is dated {{fact:check_window}}: JLC stock comes from the JLC
+parts database of {{fact:db}} (a daily snapshot that can lag the JLC site) and DigiKey stock from live answers,
+{{fact:dk_window}}. The check before this one is {{fact:previous}}.
 
 {{fact:t_counts}}
 
-{{fact:glance_caption}}
+{{fact:caption_answer}}
 
-![How the lines of each board are bought (count of lines).](build/how_bought.png){width=60%}
+{{fact:shelved}}
 
-{{fact:lag_note}}
+![Lines and units to buy per route.](build/routes.png){width=70%}
 
-# 2. How each line is checked
+The purchase list below gives the lines to buy now. Everything else with the route JLC stock goes with the
+assembly order: {{fact:jlc_rest}}. The whole list, with quantities, source, stock and price per line, is
+Appendix B and `parts/out/purchase_list.csv`; it leaves out what `parts/inventory.csv` says is already bought.
+Spares are the user's: change any in `parts/spares.csv` and rerun `./run parts/sourcing_routes.py --purchase-only`.
 
-1. **Need.** Parts per board times {{fact:boards}} boards, plus {{fact:spares}} spares for every part that is
-   not a JLC Basic part.
-2. **What can be had.** JLC stock for a part from JLC stock; for a pre-bought part, the parts bought into
-   the JLC library first, then JLC stock; for JLC global sourcing and for parts bought from DigiKey and
-   hand-soldered, DigiKey stock.
-3. **Status.** The two compared, worst first. A part on both boards that comes from JLC stock is checked
-   again against both boards' needs added, since both orders draw on the same stock.
+{{fact:t_buy_now}}
 
-{{fact:t_rules}}
+# 2. How a line gets its route
 
-# 3. Lines that need a decision
+1. **Need.** Refs per board times {{fact:boards}} boards, plus the spares of `parts/spares.csv`. A line with no
+   row there has no spares; there is no default.
+2. **Stock.** JLC: the database stock plus what the JLC parts library already holds for the user. DigiKey: the
+   live answer by manufacturer part number.
+3. **Route**, the first rule that holds: hand-soldered parts (the SMA connectors) are DigiKey direct; JLC stock at
+   or above need plus spares is **JLC stock**; otherwise DigiKey stock at or above it is **JLC global sourcing**;
+   otherwise **needs a replacement**.
+4. **At risk**, whatever the route: the lifecycle is not Active (DigiKey, not for new designs or obsolete), or
+   DigiKey stock is known and under twice the need.
+5. **Buy now**: every global-sourcing line, and a JLC-stock line where JLC is the only source and its stock is
+   under five times need plus spares.
 
-Every line that is not in stock, and every part on both boards whose combined status is low margin or
-worse, has an entry in `analysis/14_parts_availability/actions.yaml`: its follow-up below comes from that
-entry, its numbers from the snapshot. {{fact:n_items}} items.
+The rules are the header comment of `parts/sourcing_routes.py`; `tests/test_sourcing_routes.py` checks each. The
+sourcing rule behind them is the user's of 2026-12-03: parts can be bought through JLC global sourcing, so a
+part is replaced only when neither JLC nor DigiKey has it, or the design needs the change.
 
-{{fact:t_outline}}
+# 3. One section per route
 
-# 4. Stock margin of every line
+## Route 1. JLC stock
 
-Each bar is one line: what can be had divided by what the boards and spares need, on a log scale. Above
-the dashed line is {{fact:factor}} x need.
-
-![Stock divided by need for every line with stock data, one panel per board.](build/margin_all.png){width=100%}
-
-# 5. The lines, one by one
-
-{{fact:items_md}}
-
-# 6. Closest calls
-
-The lowest stock-to-need ratios among the lines that are in stock: the ones to look at first on the JLC
-page before ordering.
+JLC holds the need plus the spares. The 12 lines with the least stock against the buy quantity (the rest have
+more); the whole route is Appendix A.
 
 {{fact:t_closest}}
 
-# 7. Both boards on the same JLC stock
+## Route 2. JLC global sourcing
 
-Each board's check looks at that board alone. A part on both boards that comes from JLC stock draws on one
-stock for both orders. Of the {{fact:n_shared}} such parts, these have under {{fact:shared_below}} x the
-combined need (or are low margin or worse); every one is in Appendix B.
+JLC is short or does not list the part, and DigiKey holds the buy quantity. Ordered through JLC global sourcing
+now so the parts are on hand for the assembly order (9 to 20 business days after review; JLC picks the supplier
+and shows the price in Parts Manager).
 
-{{fact:t_shared}}
+{{fact:t_global}}
 
-# 8. Parts bought outside JLC stock
+## Route 3. Needs a replacement
 
-Pre-bought parts are bought ahead into the JLC library; JLC global sourcing and hand-solder lines are
-checked against DigiKey stock.
+Neither JLC nor DigiKey holds the build. Candidates are the other parts of `parts/watch.csv` for the same refs,
+with their drop-in verdict and their stock in the same check; choosing one is the user's decision.
 
-{{fact:t_outside}}
+{{fact:t_replace}}
 
-# 9. Changes since the previous snapshot
+## Route 4. DigiKey, hand-soldered
 
-Lines whose status changed, new or removed lines, and lines whose stock moved by 20 % or more while under
-100 x need. Appendix C has every change.
+The SMA edge-launch connectors are bought by the user from DigiKey and soldered by hand; JLC does not place them.
+
+{{fact:t_direct}}
+
+# 4. Stock against the buy quantity
+
+Every line that is not plain JLC stock, the buy-now lines and the at-risk lines, on a log scale.
+
+![Buy quantity, JLC stock and DigiKey stock.](build/stock_need.png){width=100%}
+
+# 5. At-risk lines
+
+At risk whatever the route: not for new designs, or DigiKey stock known and under twice the need.
+
+{{fact:t_risk}}
+
+# 6. The lines that need words
+
+Each line that needs a replacement, is at risk or is marked buy now has a follow-up: what it is, why it matters,
+what is known, the ways to close it, where it closes and the decision needed. They come from
+`analysis/14_parts_availability/actions.yaml`; the numbers come from the stock check.
+
+{{fact:items_md}}
+
+# 7. What changed since the last check
+
+New or removed lines, and lines whose stock moved by 20 % or more while under 100 x need, 2-RX only, against
+the check of {{fact:previous}}. Appendix C has every change.
 
 {{fact:changes_md}}
 
-# 10. How to rerun
+# 8. Open decisions and next actions
 
-1. `./run parts/availability_report.py --refresh` downloads today's JLC database, asks DigiKey and writes a
-   new folder `parts/out/availability/<date>/`; it never overwrites an earlier one.
-2. `./run tools/build_report.py analysis/14_parts_availability` rebuilds this report from the latest
-   snapshot and compares it with the one before. It stops when a flagged line has no entry in
-   `actions.yaml`, and names the entry to add.
-3. Check every cannot-build, no-spare and low-margin line on the JLC page: the database is daily and has
-   no pre-order status.
+{{fact:decisions_md}}
 
-# Appendix A1. Every line on the 2-RX
+# 9. How to reproduce
 
-Need, stock (what can be had), inventory used (parts bought into the JLC library), route, status and the
-fallback recorded in `parts/final_parts.csv`.
+1. `./run parts/availability_report.py --refresh` and `./run parts/watch.py` check the stock again: today's JLC
+   database, DigiKey live (keys in `.env`, never printed); a new dated folder under `parts/out/availability/`.
+2. `./run parts/sourcing_routes.py --live` writes `parts/out/routes.csv` and `parts/out/purchase_list.csv` and
+   refreshes the table at the bottom of `docs/par-03-choices.md`.
+3. `./run tools/build_report.py analysis/14_parts_availability` rebuilds this report. It stops when a line that
+   needs words has no entry in `actions.yaml`. The runbook is `analysis/14_parts_availability/README.md`.
 
-{{fact:a_lines_2rx}}
+There is no circuit simulation and no GUI model here. Check each buy-now and at-risk line on the JLC page before
+ordering: the database lags the site and has no pre-order status.
 
-# Appendix A2. Every line on the 1-RX
+# Appendix A. Every line of the 2-RX
 
-{{fact:a_lines_1rx}}
+Need, spares (`parts/spares.csv`), buy quantity (need plus spares), held in the JLC library
+(`parts/inventory.csv`), JLC stock (database stock plus held), DigiKey stock, lifecycle, lead time and risk.
 
-# Appendix B. Parts on both boards (shared.csv)
+{{fact:a_lines}}
 
-{{fact:a_shared}}
+# Appendix B. The purchase list
 
-# Appendix C. Every change since the previous snapshot
+Lines to buy, less what is already held; unit price at the source of the route.
+
+{{fact:a_purchase}}
+
+# Appendix C. Every change since the last check
 
 {{fact:a_changes}}
 
-# Appendix D. Snapshot provenance
+# Appendix D. Provenance of the check
 
 {{fact:a_provenance}}
 

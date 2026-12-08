@@ -198,35 +198,35 @@ def item_no(slide):
     return int(head) if head.isdigit() else None
 
 
-def test_deck_every_followup_has_a_slide_in_its_section_and_an_outline_row():
+def test_deck_every_followup_has_an_outline_row():
+    """par-21: the deck is condensed (at most 30 slides); each follow-up keeps its row in the outline table and
+    its section in the report, not a slide of its own."""
     data, dec = committed_deck()
-    slides = data["slides"]
-    table = [r for s in slides if s["layout"] == "outline" for r in (s.get("followups") or {}).get("rows", [])]
+    table = [r for s in data["slides"] if s["layout"] == "outline" for r in (s.get("followups") or {}).get("rows", [])]
+    assert not [s for s in data["slides"] if s["layout"] == "followup"]
     for it in dec["items"]:
-        mine = [s for s in slides if item_no(s) == it["id"]]
-        fslides = [s for s in mine if s["layout"] == "followup"]
-        assert len(fslides) == len(it["followups"]), it["id"]
-        if fslides:
-            assert mine[-len(fslides):] == fslides, f"item {it['id']}: follow-ups not at the end"
         for fu in it["followups"]:
-            assert any(s["title"] == f"{it['id']}. {fu['slide_title']}" for s in fslides), fu["id"]
             assert any(r["what"] == fu["outline"] and str(r["frm"]) == str(it["id"]) for r in table), fu["id"]
     assert len(table) == sum(len(it["followups"]) for it in dec["items"])
 
 
-def test_deck_every_item_has_summary_schematic_and_analysis_slide():
+def test_deck_every_item_is_in_the_deck_and_in_the_register_in_full():
+    """Each item that is not shelved has its summary slide first; the shelved ones are on one record slide. Every item
+    keeps its summary, schematic (or the reason) and sources in the register, which the report prints in full."""
     data, dec = committed_deck()
+    shelved_ids = {it["id"] for it in dec["items"] if it.get("shelved")}
+    assert shelved_ids == set(dec["shelved_items"])
     for it in dec["items"]:
         mine = [s for s in data["slides"] if item_no(s) == it["id"]]
-        assert mine and mine[0]["layout"] in ("summary", "figure", "bullet"), f"item {it['id']}: no summary slide first"
-        assert it.get("summary"), it["id"]
-        if it.get("schematic"):
-            assert any(s["title"].endswith(": schematic") for s in mine), it["id"]
+        if it["id"] in shelved_ids:
+            assert not mine, f"item {it['id']} is shelved but has its own slide"
         else:
+            assert len(mine) == 1 and mine[0]["layout"] in ("summary", "figure", "bullet"), it["id"]
+        assert it.get("summary"), it["id"]
+        if not it.get("schematic"):
             assert it.get("no_schematic"), it["id"]
-        assert any(s["layout"] in ("figure", "table", "figure_bullets", "figure_pair")
-                   and not s["title"].endswith(": schematic") for s in mine[1:]), it["id"]
         assert it.get("sources"), f"item {it['id']}: no sources"
+    assert len(data["slides"]) <= 30
 
 
 def test_committed_deck_builds_on_the_template_and_passes_the_overflow_check(tmp_path):
@@ -247,13 +247,16 @@ def test_committed_deck_builds_on_the_template_and_passes_the_overflow_check(tmp
 
 def test_other_decks_carry_no_template_key():
     """A deck without `template:` takes the old path; the pptx output of that path is pinned in test_build_report.
-    The par-13 and par-14 (Rev A) parts decks and the rx1-05 power-up deck are drawn on the template."""
+    The decks drawn on the template (parts decks 13 and 14, power-up 15, ADC 16 and 20, schematic changes 19,
+    runbooks 22) are listed. Before par-21 the list lacked 16, 20 and 22, which had moved to the template: the cause
+    of this test failing before the directive."""
     yaml = pytest.importorskip("yaml")
     n = 0
     for d in sorted((ROOT / "analysis").glob("[0-9][0-9]_*")):
         f = d / "deck.yaml"
         if f.is_file() and d.name not in ("13_parts_final", "14_parts_availability", "15_rx1_powerup",
-                                              "19_schematic_changes"):
+                                              "16_adc_2rx", "19_schematic_changes", "20_adc_2rx_apply",
+                                              "22_runbooks"):
             assert "template" not in (yaml.safe_load(f.read_text()) or {}), d.name
             assert br.load_template(d) is None
             n += 1

@@ -209,7 +209,7 @@ matrices:
     cols: ["Temperature range", "Package", "Stock", "Used on"]
     rows:
       - ["PL133-37TC-R", [[p, "0 to 70 C"], [y, "SOT23-6, same footprint"], [y, "JLC {choice:tgrade:A:1:1}, ${choice:tgrade:A:1:2}"],
-                          [y, "1-RX (JLC stock only)"]]]
+                          [y, "1-RX (shelved)"]]]
       - ["PL133-37TI-R", [[y, "-40 to 85 C"], [y, "SOT23-6, same footprint"], [p, "not at JLC;\nDigiKey 2245"],
                           [y, "2-RX (sourcing order)"]]]
     sources: ["analysis/01_parts (choice tgrade)", "docs/par-03-choices.md (tgrade)", "microchip-pl133-37-datasheet p.5"]

@@ -36,9 +36,10 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-sys.path[:0] = [str(ROOT / "parts"), str(ROOT / "tools")]
+sys.path[:0] = [str(ROOT / "parts"), str(ROOT / "tools"), str(HERE)]
 import final_parts as fp  # noqa: E402
 import targets as tg  # noqa: E402
+import route_data as rd  # noqa: E402
 
 BUILD = HERE / "build"
 NAVY, RED, GREEN, GREY = "#1f2a44", "#c0392b", "#2e7d4f", "#888888"
@@ -358,7 +359,7 @@ def main():
                   ["Refs not fitted (DNP)", cnt[0]["notfit"], cnt[1]["notfit"]],
                   ["Fitted, route jlc-stock (JLC buys and places)", cnt[0]["route:jlc-stock"], cnt[1]["route:jlc-stock"]],
                   ["Fitted, route jlc-library (bought into the JLC library)", cnt[0]["route:jlc-library"], cnt[1]["route:jlc-library"]],
-                  ["Fitted, route jlc-sourcing (JLC global sourcing, consigned)", cnt[0]["route:jlc-sourcing"], cnt[1]["route:jlc-sourcing"]],
+                  ["Fitted, route jlc-sourcing (JLC global sourcing, ordered through JLC)", cnt[0]["route:jlc-sourcing"], cnt[1]["route:jlc-sourcing"]],
                   ["Fitted, route hand-solder (DigiKey, by the user)", cnt[0]["route:hand-solder"], cnt[1]["route:hand-solder"]],
                   ["Fitted, nothing to buy (pads, vias, holes, couplers)", cnt[0]["route:"], cnt[1]["route:"]]]
     change_rows = [["Change class none (kept or only unchanged)", cnt[0]["change:none"], cnt[1]["change:none"]],
@@ -475,13 +476,16 @@ def main():
 
     src = part_lines([r for r in rows if r["route"] == "jlc-sourcing" and r["fitted"] == "yes"])
     s_rows = []
+    rt = rd.load()
     for (mpn, b), d in src.items():
         r = d["r"]
+        route = (" / ".join(rd.LABEL[k] for k in rt.routes_of(d["refs"])) or "-") if b == "2rx" else "shelved"
         s_rows.append([mpn, LABEL[b], ", ".join(d["refs"]), len(d["refs"]), len(d["refs"]) * nb,
-                       r["lcsc"] or "-", r["digikey_pn"] or "-", sentence_cut(r["reason"], 150)])
-    s_head = ["Part", "Board", "Refs", "Per board", f"For {nb} boards", "LCSC", "DigiKey PN", "Why sourced"]
+                       r["lcsc"] or "-", r["digikey_pn"] or "-", route, sentence_cut(r["reason"], 150)])
+    s_head = ["Part", "Board", "Refs", "Per board", f"For {nb} boards", "LCSC", "DigiKey PN", f"Route {rt.db}",
+              "Why sourced"]
     write_csv("sourcing_2rx.csv", s_head, s_rows)
-    render_table(BUILD / "sourcing_2rx.png", s_head, s_rows, [0.15, 0.06, 0.09, 0.06, 0.07, 0.08, 0.17, 0.32], font=10)
+    render_table(BUILD / "sourcing_2rx.png", s_head, s_rows, [0.14, 0.05, 0.09, 0.05, 0.07, 0.08, 0.15, 0.12, 0.25], font=10)
     facts["sourcing_lines"] = len(s_rows)
     facts["sourcing_qty"] = sum(r[4] for r in s_rows)
 

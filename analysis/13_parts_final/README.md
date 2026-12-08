@@ -41,9 +41,13 @@ None: no circuit simulation and no `.asc`, `.cir` or `.net` file. The checks and
      is called by `figures.py` into `build/geom/`).
    - Test: `./run uv run pytest tests/test_par13_figures.py -q` (the build test runs `figures.py` and needs pcbnew,
      Ghostscript and kicad-cli; it is skipped where one is missing).
-3. **Deck and text** (`deck_gen.py`, `writeup_gen.py`): the slide list (title, design targets, outline, items 1 to 18
-   each with summary and board map, schematic or the reason there is none, options and analysis, then one slide per
-   open follow-up) and the report text, from the same register.
+3. **Deck and text** (`deck_gen.py`, `writeup_gen.py`, `route_data.py`): the slide list (par-21, at most 30 slides:
+   title; the answer, the sourcing route of every 2-RX line with the counts, and the buy-now part of the purchase
+   list; the decisions of 2026-12-03 and 2026-12-08 with why and fallback; design targets; the three-page outline
+   with a route chip per item; one summary slide with board map for each item that is not shelved; one record slide
+   for the shelved 1-RX items 14 to 18; how to reproduce) and the report text, which keeps every item in full
+   (options, analysis, schematic, record, follow-ups), from the same register. `route_data.py` reads the routes
+   from `parts/out/routes.csv` and `parts/out/purchase_list.csv` (written by `parts/sourcing_routes.py`).
    - `./run python3 analysis/13_parts_final/deck_gen.py` rewrites `deck.yaml` alone (the rebuild does it too).
    - Test: `./run uv run pytest tests/test_par13_deck.py -q`.
 
@@ -57,6 +61,8 @@ references the item names.
   `figures.yaml` (the figure specs and record tokens).
 - `parts/final_parts.csv`, `parts/inventory.csv`.
 - The par-14 snapshot named in `figures.yaml` (`parts/out/availability/2026-11-25/`).
+- `parts/out/routes.csv` and `parts/out/purchase_list.csv` (stock check of 2026-12-08; `FMCW_ROUTES` and
+  `FMCW_PURCHASE` name others): the route column, the answer slide and the buy-now table.
 - The `build/` files of `analysis/01_parts` (choice tables), `analysis/02_pa` (comparison), `analysis/11_board_1rx`,
   `analysis/12_rail_loads` and `analysis/15_rx1_powerup` (facts).
 - `kicad/` and `kicad-1rx/` boards and sheets, read headless; the target set `analysis/targets/default.yaml`.
@@ -74,18 +80,22 @@ references the item names.
 ## Tests
 
 - The records agree with the schematics, the manifest and the register: `./run uv run pytest tests/test_final_parts.py -q`.
-- The deck's structure (every item with summary, board map, schematic or reason, options or analysis; every
-  follow-up): `./run uv run pytest tests/test_par13_deck.py -q`.
+- The deck's structure (opens on the answer with counts per route and the purchase list, the decisions of
+  2026-12-03, a route per outline row, at most 30 slides, no "consign" wording; every follow-up in the outline):
+  `./run uv run pytest tests/test_par13_deck.py -q`.
 - The figures and the schematic geometry: `./run uv run pytest tests/test_par13_figures.py -q`.
 
 ## Known gaps
 
 - The report holds no computed result of its own: its numbers are typed in `decisions.yaml` next to their source or
   read from other analyses and the stock snapshot, so they are only as current as those.
-- Par-19 run (2026-12-03): two of the listed tests fail on today's tree, neither for a reason in this analysis:
-  `test_other_decks_carry_no_template_key` in `tests/test_final_parts.py` (the 16_adc_2rx deck now uses the template
-  and is not in the test's list) and `test_items_citing_a_directive_not_accepted_are_marked_with_its_status` in
-  `tests/test_par13_deck.py` (`decisions.yaml` still lists rx1-05 as awaiting review; the directive is done). The records check, the figures test
-  and the rebuild pass.
+- Fixed by par-21: `test_other_decks_carry_no_template_key` (the decks 16_adc_2rx, 20_adc_2rx_apply and
+  22_runbooks had moved to the template and were not in the test's list) and the par-13 deck tests (rx1-05 was still
+  listed as awaiting review although done; `deck.yaml` was stale).
+- The 1-RX items 14 to 18 are kept as the record, marked shelved (2026-12-08); they are not rechecked against stock.
+- R19 (item 4) is a stale duplicate record of C308 and still reads as a line that needs a replacement in
+  `parts/out/routes.csv` until the row of `parts/final_parts.csv` is marked not fitted (the user decides).
+- The build needs the datasheet files of `datasheets/files/` (gitignored) for the S-parameter figures of
+  `analysis/02_pa`; copy them from another checkout where the worktree lacks them.
 - A clean checkout cannot build it before the analyses it reads from have been built (the order above).
 - No circuit or model to open in a GUI.

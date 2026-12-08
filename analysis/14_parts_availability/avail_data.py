@@ -1,21 +1,22 @@
-"""The parts-availability snapshot and the follow-up record, as figures.py, deck_gen.py and
-writeup_gen.py read them (par-14 step 3).
+"""The sourcing routes of the 2-RX and the follow-up record, as figures.py, deck_gen.py and
+writeup_gen.py read them (par-14, rewritten by par-21 step 5).
 
-load() reads the latest snapshot folder under parts/out/availability/ (env FMCW_AVAIL_DIR names
-another base folder; FMCW_AVAIL_SNAPSHOT one folder), with its lines.csv, shared.csv, changes.csv,
-summary.json and provenance.md. A snapshot written before the Rev A statuses (short, thin; no
-build_need column, no shared.csv) is read with the statuses mapped by
-parts/availability_report.py (`map_old_status`), the build need taken as refs per board x
-boards, and the check across both boards made from its lines and parts/inventory.csv.
+load() reads parts/out/routes.csv (one row per fitted line of the 2-RX: need, spares, JLC and
+DigiKey stock, lifecycle, route, at-risk flag; parts/sourcing_routes.py writes it), the purchase
+list parts/out/purchase_list.csv, and the latest snapshot folder under parts/out/availability/
+for the date and time of the stock check, the previous snapshot and its changes.csv (the 2-RX
+rows). Env FMCW_ROUTES, FMCW_PURCHASE name other files; FMCW_AVAIL_DIR another snapshot base
+folder and FMCW_AVAIL_SNAPSHOT one snapshot folder.
 
-match() pairs the flagged lines with the entries of actions.yaml:
-  - a line is flagged when its status is anything but ok (lines that are not a part, pads and
-    holes, are not checked);
-  - a part on both boards (shared.csv) is flagged when its combined status is low-margin or worse;
-  - an entry covers the lines of its `refs` on each of its `boards`, and the shared part those
-    refs are on when `boards` names both boards.
-A flagged line or shared part with no entry is an error (the build stops); an entry that covers
-nothing flagged is a warning.
+The 1-RX is shelved (the user, 2026-12-08): it has no route and no count here; the snapshot
+files still hold its lines, and this module ignores them.
+
+match() pairs the lines that need words with the entries of actions.yaml:
+  - a line needs an entry when its route is needs-replacement, when it is at risk, or when the
+    purchase list marks it buy now;
+  - an entry covers the lines of its `refs`;
+  - a line that needs an entry and has none is an error (the build stops); an entry that covers
+    no such line is a warning.
 """
 from __future__ import annotations
 
@@ -33,19 +34,22 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path[:0] = [str(ROOT / "parts"), str(ROOT / "tools")]
 import availability_report as av  # noqa: E402
+import sourcing_routes as sr  # noqa: E402
 
-BOARDS = ("2rx", "1rx")
-BOARD = {"2rx": "2-RX", "1rx": "1-RX"}
-ORDER = ("cannot-build", "no-spare", "low-margin", "unknown", "ok", "no part")
-FLAG_LINE = ("cannot-build", "no-spare", "low-margin", "unknown")
-FLAG_SHARED = av.FLAGGED
-BOUGHT = {"jlc-stock": "JLC stock", "jlc-library": "JLC stock (pre-bought)",
-          "jlc-sourcing": "JLC global sourcing", "hand-solder": "DigiKey, hand-solder", "": "Not bought"}
+BOARD = "2rx"
+ROUTES = sr.ROUTES                      # jlc-stock, global-sourcing, needs-replacement, digikey-direct
+ROUTE_LABEL = {"jlc-stock": "JLC stock", "global-sourcing": "JLC global sourcing",
+               "needs-replacement": "Needs a replacement", "digikey-direct": "DigiKey, hand-solder"}
+ROUTE_MEANS = {
+    "jlc-stock": "JLC holds the need plus the spares (what is already in the JLC library counts)",
+    "global-sourcing": "JLC is short or does not list it, DigiKey has the need plus the spares: ordered through "
+                       "JLC global sourcing",
+    "needs-replacement": "neither JLC nor DigiKey has the need plus the spares",
+    "digikey-direct": "hand-soldered by the user (the SMA connectors): bought from DigiKey",
+}
 ACTIONS = HERE / "actions.yaml"
-REQUIRED = ("key", "boards", "refs", "title", "name", "outline", "action", "why", "ways", "closes",
-            "decision", "followup_title")
-SHARED_LIST_BELOW = 10   # the shared-stock slide lists parts with stock under 10 x the combined need
-CLOSEST = 12             # the closest-calls slide lists the 12 lowest stock / need among ok lines
+REQUIRED = ("key", "refs", "title", "name", "why", "ways", "closes", "decision", "followup_title")
+CLOSEST = 12                            # the JLC-stock table lists the 12 lowest stock / buy quantity
 
 
 class ActionsError(Exception):
@@ -65,13 +69,8 @@ def local(name: str):
     return sys.modules[key]
 
 
-def status_label(code: str, boards: int) -> str:
-    return {"cannot-build": f"Cannot build {boards}", "no-spare": "No spare", "low-margin": "Low margin",
-            "unknown": "No stock data", "ok": "In stock", "no part": "Not a part"}.get(code, code)
-
-
 def fmt(n) -> str:
-    return "no data" if n is None else f"{n:,}"
+    return "none" if n is None else f"{n:,}"
 
 
 def _int(v):
@@ -81,12 +80,33 @@ def _int(v):
         return None
 
 
-def worst(codes) -> str:
-    codes = [c for c in codes if c]
-    return min(codes, key=ORDER.index) if codes else "ok"
+def _float(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
 
 
-# ------------------------------------------------------------------------------ snapshot
+def usd(v) -> str:
+    return "-" if v is None else (f"{v:,.2f}" if v >= 1 else f"{v:.3f}".rstrip("0").rstrip("."))
+
+
+def refs_text(refs: str) -> str:
+    items = [x.strip() for x in refs.split(";")]
+    return refs.replace(";", ", ") if len(items) <= 4 else f"{', '.join(items[:3])} ... ({len(items)})"
+
+
+def when(iso: str) -> str:
+    """'2026-12-08T20:45+00:00' -> '2026-12-08 20:45 UTC' (what the check recorded)."""
+    if not iso:
+        return ""
+    t = dt.datetime.fromisoformat(iso)
+    off = t.utcoffset()
+    zone = "UTC" if not off else f"{'+' if off >= dt.timedelta(0) else '-'}{abs(off) // dt.timedelta(hours=1):02d}"
+    return f"{t:%Y-%m-%d %H:%M} {zone}"
+
+
+# ------------------------------------------------------------------------------ files
 def snapshot_folder() -> Path:
     one = os.environ.get("FMCW_AVAIL_SNAPSHOT")
     if one:
@@ -102,150 +122,110 @@ def snapshot_folder() -> Path:
 
 
 def normalise(r: dict) -> dict:
-    """A lines.csv record with numbers as ints, today's status words and the plain-language columns."""
+    """A routes.csv record with numbers as numbers and the plain-language columns."""
     r = dict(r)
-    for k in ("per_board", "boards", "spares", "need", "jlc_stock", "inventory", "inventory_used", "dk_stock", "stock"):
+    for k in ("per_board", "boards", "need", "spares", "buy_qty", "jlc_stock", "held", "dk_stock", "lead_weeks"):
         r[k] = _int(r.get(k))
-    r["inventory_used"] = r["inventory_used"] or 0
-    if _int(r.get("build_need")) is None:
-        r["build_need"] = (r["per_board"] or 0) * (r["boards"] or 0) if r["status"] != "no part" else 0
-    else:
-        r["build_need"] = _int(r["build_need"])
-    r["status_raw"] = r["status"]
-    r["status"] = av.map_old_status({**r, "stock": "" if r["stock"] is None else r["stock"]})
-    r["how"] = BOUGHT.get(r["route"], r["route"])
-    if r["route"] in av.DK_ROUTES:
-        r["where"] = "DigiKey"
-    elif r["route"] == "jlc-library" and r["inventory_used"]:
-        r["where"] = "bought + JLC"
-    elif r["route"]:
-        r["where"] = "JLC"
-    else:
-        r["where"] = ""
-    r["ratio"] = None if r["stock"] is None or not r["need"] else r["stock"] / r["need"]
+    for k in ("jlc_unit_price", "dk_unit_price"):
+        r[k] = _float(r.get(k))
+    r["held"] = r["held"] or 0
+    r["route_label"] = ROUTE_LABEL[r["route"]]
     r["refs_list"] = av.fp.split_refs(r["refs"])
+    r["ratio"] = None if not r["buy_qty"] else r["jlc_stock"] / r["buy_qty"]
+    r["dk_ratio"] = None if r["dk_stock"] is None or not r["buy_qty"] else r["dk_stock"] / r["buy_qty"]
+    r["candidate_list"] = [c.strip() for c in (r.get("candidates") or "").split(";") if c.strip()]
     return r
 
 
-def _shared_rows(snap: Path, raw: list[dict]) -> tuple[list[dict], str]:
-    """shared.csv of the snapshot, or the check across boards made now from its lines (older
-    snapshots): returns the rows and where they came from."""
-    p = snap / "shared.csv"
-    if p.is_file():
-        with p.open(newline="") as fh:
-            return list(csv.DictReader(fh)), f"parts/out/availability/{snap.name}/shared.csv"
-    lines = []
-    for r in raw:
-        n = normalise(r)
-        if n["status"] == "no part":
-            continue
-        lines.append({**r, "build_need": n["build_need"], "jlc_stock": r.get("jlc_stock", "")})
-    inv: dict[str, int] = {}
-    for r in av.fp.load_inventory():
-        if r.get("lcsc", "").strip():
-            inv[r["lcsc"].strip()] = inv.get(r["lcsc"].strip(), 0) + int(r["qty"])
-    return av.shared_lines(lines, inv), "made from lines.csv and parts/inventory.csv (the snapshot has no shared.csv)"
-
-
-def _norm_shared(r: dict) -> dict:
-    r = dict(r)
-    for k in ("need_2rx", "need_1rx", "combined_need", "build_need_2rx", "build_need_1rx", "combined_build_need",
-              "jlc_stock", "inventory", "stock"):
-        r[k] = _int(r.get(k))
-    r["inventory"] = r["inventory"] or 0
-    r["ratio"] = None if r["stock"] is None or not r["combined_need"] else r["stock"] / r["combined_need"]
-    return r
-
-
-def _changes(snap: Path, prev: Path | None) -> tuple[list[dict], str]:
-    p = snap / "changes.csv"
-    if p.is_file():
-        with p.open(newline="") as fh:
-            rows = list(csv.DictReader(fh))
-        if prev is None or (rows and "under_100x" in rows[0]) or (not rows and "under_100x" in p.read_text()):
-            return rows, f"parts/out/availability/{snap.name}/changes.csv"
-    if prev is None:
-        return [], "no previous snapshot"
-    return (av.diff_lines(av.read_lines(prev), av.read_lines(snap)),
-            f"made now from {prev.name} and {snap.name} lines.csv (the snapshot's changes.csv predates Rev A)")
+def read_csv(path: Path) -> list[dict]:
+    with Path(path).open(newline="") as fh:
+        return list(csv.DictReader(fh))
 
 
 class Data:
-    """One snapshot, read and normalised."""
+    """The routes of the 2-RX, the purchase list and the stock check they came from."""
 
-    def __init__(self, snap: Path):
-        self.snap = snap
-        self.name = snap.name
+    def __init__(self, snap: Path, routes: Path, purchase: Path):
+        self.snap, self.name = snap, snap.name
+        self.routes_path, self.purchase_path = routes, purchase
         self.summary = json.loads((snap / "summary.json").read_text())
-        raw = av.read_lines(snap)
-        self.all_lines = [normalise(r) for r in raw]
-        self.lines = [r for r in self.all_lines if r["status"] != "no part"]
-        self.boards = int(self.summary.get("boards") or (self.lines[0]["boards"] if self.lines else 3))
-        self.spares = int(self.summary.get("spares", 2))
-        self.db = self.summary.get("jlc_database_date", "?")
-        self.dk_mode = self.summary.get("digikey", "?")
-        prev_name = self.summary.get("previous_snapshot") or ""
-        self.prev = snap.parent / prev_name if prev_name and (snap.parent / prev_name / "lines.csv").is_file() else None
-        self.prev_name = prev_name
-        shared, self.shared_source = _shared_rows(snap, raw)
-        self.shared = [_norm_shared(r) for r in shared]
-        self.changes, self.changes_source = _changes(snap, self.prev)
-        self.prev_lines = {(r["board"], r["refs"]): normalise(r) for r in av.read_lines(self.prev)} if self.prev else {}
-        prov = snap / "provenance.md"
-        self.provenance = prov.read_text() if prov.is_file() else ""
+        self.lines = [normalise(r) for r in read_csv(routes) if r["board"] == BOARD]
+        if not self.lines:
+            raise SystemExit(f"error: {routes} has no 2-RX line: run parts/sourcing_routes.py")
+        self.boards = int(self.lines[0]["boards"])
+        self.db = self.lines[0]["jlc_db_date"]
+        self.purchase = [p for p in read_csv(purchase) if p["board"] == BOARD]
+        self.by_refs = {r["refs"]: r for r in self.lines}
+        self.buy = {p["refs"]: p for p in self.purchase}
+        self.checked_at = self.summary.get("checked_at", "")
+        self.provenance = (snap / "provenance.md").read_text() if (snap / "provenance.md").is_file() else ""
+        self.prev_name = self.summary.get("previous_snapshot") or ""
+        prev = snap.parent / self.prev_name if self.prev_name else None
+        self.prev = prev if prev is not None and (prev / "lines.csv").is_file() else None
+        ch = snap / "changes.csv"
+        self.changes = [c for c in read_csv(ch) if c["board"] == BOARD] if ch.is_file() else []
+        self.sources_text = (f"parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database "
+                             f"{self.db}; DigiKey answers {self.dk_window()}; stock check {self.check_window()}")
 
-    # -- labels
-    def label(self, code: str) -> str:
-        return status_label(code, self.boards)
+    # -- dates
+    def dk_times(self) -> list[str]:
+        return sorted({r["dk_checked"] for r in self.lines if r["dk_checked"]})
 
-    def dk_text(self) -> str:
-        return f"live on {self.name}" if self.dk_mode.startswith("live") else "cached answers only (no live query)"
+    def dk_window(self) -> str:
+        t = self.dk_times()
+        return "none cached" if not t else (when(t[0]) if len(t) == 1 else f"{when(t[0])} to {when(t[-1])[11:]}")
 
-    def lag_days(self) -> int | None:
-        try:
-            return (dt.date.fromisoformat(self.name[:10]) - dt.date.fromisoformat(self.db)).days
-        except ValueError:
-            return None
+    def check_window(self) -> str:
+        for ln in self.provenance.splitlines():
+            if ln.startswith("- checked:"):
+                return ln[len("- checked:"):].strip().split(" (")[0].replace("between ", "").replace(" and ", " to ")
+        return self.checked_at or self.name
 
-    def db_text(self) -> str:
-        lag = self.lag_days()
-        when = "" if lag is None else (" (same day as the snapshot" if lag == 0 else f" ({lag} days before the snapshot")
-        return f"database of {self.db}{when}{'; ' if when else ' ('}daily, can lag the JLC site)"
+    def stamp(self) -> str:
+        """How stock numbers are dated in the text."""
+        return f"JLC database of {self.db}, DigiKey {self.dk_window()}"
 
-    def sources(self) -> str:
-        files = "lines.csv, shared.csv, summary.json" if (self.snap / "shared.csv").is_file() else "lines.csv, summary.json"
-        return (f"parts/availability_report.py snapshot {self.name} ({files}); "
-                f"JLC database {self.db}; DigiKey {'live ' + self.name if self.dk_mode.startswith('live') else 'cache only'}")
+    # -- selections
+    def of(self, route: str) -> list[dict]:
+        return [r for r in self.lines if r["route"] == route]
 
-    # -- lookups
-    def line(self, board: str, refs: str) -> dict | None:
-        return next((r for r in self.all_lines if r["board"] == board and r["refs"] == refs), None)
+    def to_buy(self, r: dict) -> dict | None:
+        return self.buy.get(r["refs"])
 
-    def lines_of(self, board: str, refs: str) -> list[dict]:
-        """Lines on `board` whose refs are `refs`, or hold every ref of it."""
-        want = set(av.fp.split_refs(refs))
-        exact = [r for r in self.lines if r["board"] == board and r["refs"] == refs]
-        return exact or [r for r in self.lines if r["board"] == board and want <= set(r["refs_list"])]
+    def at_risk(self) -> list[dict]:
+        return [r for r in self.lines if r["at_risk"]]
 
-    def shared_of(self, refs: str) -> dict | None:
-        want = set(av.fp.split_refs(refs))
-        for s in self.shared:
-            if want <= set(av.fp.split_refs(s["refs_2rx"])) or want <= set(av.fp.split_refs(s["refs_1rx"])):
-                return s
-        return None
+    def buy_now(self) -> list[dict]:
+        return [p for p in self.purchase if p["buy_now"]]
 
-    def flagged_lines(self) -> list[dict]:
-        return [r for r in self.lines if r["status"] in FLAG_LINE]
+    def counts(self) -> dict[str, dict]:
+        """Per route: lines, lines still to buy, units to buy, USD, lines with no price."""
+        tot = sr.totals(self.purchase)
+        return {k: {"lines": len(self.of(k)), "to_buy_lines": tot[k]["lines"], "units": tot[k]["units"],
+                    "usd": tot[k]["price"], "unpriced": tot[k]["unpriced"],
+                    "bought": sum(1 for r in self.of(k) if self.to_buy(r) is None)} for k in ROUTES}
 
-    def flagged_shared(self) -> list[dict]:
-        return [s for s in self.shared if s["status"] in FLAG_SHARED]
+    def closest(self, n: int = CLOSEST) -> list[dict]:
+        rs = [r for r in self.of("jlc-stock") if r["ratio"] is not None]
+        return sorted(rs, key=lambda r: (r["ratio"], r["refs"]))[:n]
 
-    def counts(self, board: str) -> list[tuple[str, int]]:
-        return [(self.label(c), sum(r["board"] == board and r["status"] == c for r in self.lines)) for c in ORDER[:5]]
+    def changes_rows(self, every: bool = False) -> tuple[list[dict], int]:
+        """Changes shown: new or removed lines, status changes and stock moves while under 100 x need
+        (every change with `every`); and the count of the other moves."""
+        rows, other = [], 0
+        for c in self.changes:
+            shown = every or c["change"] != "changed" or c["old_status"] != c["new_status"] or c.get("under_100x") == "yes"
+            if shown:
+                rows.append(c)
+            else:
+                other += 1
+        return rows, other
 
 
 def load() -> Data:
-    return Data(snapshot_folder())
+    routes = Path(os.environ.get("FMCW_ROUTES", ROOT / "parts" / "out" / "routes.csv"))
+    purchase = Path(os.environ.get("FMCW_PURCHASE", ROOT / "parts" / "out" / "purchase_list.csv"))
+    return Data(snapshot_folder(), routes, purchase)
 
 
 # ------------------------------------------------------------------------------ actions.yaml
@@ -262,102 +242,67 @@ def load_actions(path: Path = ACTIONS) -> list[dict]:
         if e["key"] in keys:
             raise ActionsError(f"{path.name}: entry key {e['key']!r} used twice")
         keys.add(e["key"])
-        bad = [b for b in e["boards"] if b not in BOARDS]
-        if bad:
-            raise ActionsError(f"{path.name}: entry {e['key']!r}: boards {bad} not in {BOARDS}")
     return items
 
 
+def needs_words(data: Data) -> list[dict]:
+    """The lines that need an actions.yaml entry: a replacement to find, an at-risk line, a buy-now line."""
+    now = {p["refs"] for p in data.buy_now()}
+    return [r for r in data.lines if r["route"] == "needs-replacement" or r["at_risk"] or r["refs"] in now]
+
+
 class Item:
-    """One section of the deck: an actions.yaml entry and the snapshot lines it covers."""
+    """One follow-up of the report: an actions.yaml entry and the route line it covers."""
 
     def __init__(self, n: int, entry: dict, data: Data):
         self.n, self.e, self.data = n, entry, data
-        self.boards = [b for b in BOARDS if b in entry["boards"]]
-        self.lines = [r for b in self.boards for r in data.lines_of(b, entry["refs"])]
-        self.flagged = [r for r in self.lines if r["status"] in FLAG_LINE]
-        sh = data.shared_of(entry["refs"]) if set(self.boards) == set(BOARDS) else None
-        self.shared = sh
-        self.shared_flagged = sh is not None and sh["status"] in FLAG_SHARED
-        self.related = []
-        for spec in entry.get("related") or []:
-            b, _, refs = str(spec).partition(":")
-            self.related += data.lines_of(b, refs)
+        want = set(av.fp.split_refs(entry["refs"]))
+        self.lines = [r for r in data.lines if r["refs"] == entry["refs"]] or \
+                     [r for r in data.lines if want <= set(r["refs_list"])]
+        self.line = self.lines[0] if self.lines else None
 
     @property
     def covers_something(self) -> bool:
-        return bool(self.flagged) or self.shared_flagged
+        return self.line is not None and self.line in needs_words(self.data)
 
     @property
-    def status(self) -> str:
-        codes = [r["status"] for r in self.flagged]
-        if self.shared_flagged:
-            codes.append(self.shared["status"])
-        return worst(codes)
+    def purchase(self) -> dict | None:
+        return self.data.to_buy(self.line) if self.line else None
 
-    @property
-    def primary(self) -> dict | None:
-        """The flagged line the section is about (the worst; with stock data first), else the first line."""
-        cands = sorted(self.flagged, key=lambda r: (ORDER.index(r["status"]), r["stock"] is None))
-        return cands[0] if cands else (self.lines[0] if self.lines else None)
+    def chips(self) -> list[str]:
+        out = [self.line["route_label"]]
+        return out
 
-    def boards_chip(self) -> str:
-        return "Both" if len(self.boards) == 2 else BOARD[self.boards[0]]
-
-    def bought_chips(self):
-        hows = {r["board"]: r["how"] for r in self.lines}
-        vals = list(dict.fromkeys(hows.values()))
-        if len(vals) <= 1:
-            return vals[0] if vals else "JLC stock"
-        return [f"{BOARD[b]}: {h}" for b, h in hows.items()]
-
-    def status_phrase(self) -> str:
-        """The status in the section title (the entry's title says when it is both boards together)."""
-        return self.data.label(self.status).lower()
-
-    def fallback(self) -> str:
-        """The fallback of final_parts.csv (through the snapshot), or the entry's when it has none."""
-        for r in self.lines:
-            f = (r.get("fallback") or "").strip()
-            if f and not f.lower().startswith("none"):
-                return f
-        return str(self.e.get("fallback") or "")
-
-    def needs_fallback_text(self) -> bool:
-        return not any((r.get("fallback") or "").strip() and not r["fallback"].strip().lower().startswith("none")
-                       for r in self.lines)
+    def marks(self) -> list[str]:
+        out = []
+        if self.purchase and self.purchase["buy_now"]:
+            out.append("buy now")
+        if self.line["at_risk"]:
+            out.append("at risk")
+        if self.line["route"] == "needs-replacement":
+            out.append("needs a replacement")
+        return out
 
     def tokens(self) -> dict:
-        d = self.data
-        t = {"db": d.db, "snapshot": d.name, "boards": str(d.boards), "spares": str(d.spares), "refs": self.e["refs"]}
-        p = self.primary
-        if p:
-            t.update(stock=fmt(p["stock"]), need=fmt(p["need"]), build=fmt(p["build_need"]),
-                     spares_line=fmt(p["spares"]), jlc_stock=fmt(p["jlc_stock"]), inventory=fmt(p["inventory_used"]),
-                     dk_stock=fmt(p["dk_stock"]), mpn=p["chosen_mpn"], lcsc=p["lcsc"] or "none",
-                     board=BOARD[p["board"]])
-        for r in self.lines + self.related:
-            b = r["board"]
-            t.setdefault(f"stock_{b}", fmt(r["stock"]))
-            t.setdefault(f"need_{b}", fmt(r["need"]))
-            t.setdefault(f"build_{b}", fmt(r["build_need"]))
-            t.setdefault(f"jlc_stock_{b}", fmt(r["jlc_stock"]))
-            t.setdefault(f"inventory_{b}", fmt(r["inventory_used"]))
-            t.setdefault(f"dk_stock_{b}", fmt(r["dk_stock"]))
-            t.setdefault(f"mpn_{b}", r["chosen_mpn"])
-        if self.shared:
-            s = self.shared
-            t.update(combined_need=fmt(s["combined_need"]), combined_build=fmt(s["combined_build_need"]),
-                     combined_stock=fmt(s["stock"]), shared_jlc_stock=fmt(s["jlc_stock"]),
-                     shared_inventory=fmt(s["inventory"]))
-        return t
+        d, r = self.data, self.line
+        p = self.purchase or {}
+        return {"refs": self.e["refs"], "mpn": r["mpn"], "lcsc": r["lcsc"] or "none", "role": r["role"],
+                "need": fmt(r["need"]), "spares": fmt(r["spares"]), "buy": fmt(r["buy_qty"]),
+                "held": fmt(r["held"]), "to_buy": fmt(_int(p.get("buy_qty")) if p else 0),
+                "jlc_stock": fmt(r["jlc_stock"]), "dk_stock": "no answer" if r["dk_stock"] is None else fmt(r["dk_stock"]),
+                "jlc_price": usd(r["jlc_unit_price"]), "dk_price": usd(r["dk_unit_price"]),
+                "lead_weeks": "unknown" if r["lead_weeks"] is None else str(r["lead_weeks"]),
+                "lifecycle": r["lifecycle"] or "unknown", "risk": r["risk"] or "none",
+                "candidates": "; ".join(r["candidate_list"]) or "none", "db": d.db, "boards": str(d.boards),
+                "snapshot": d.name, "dk_window": d.dk_window(), "route": r["route_label"],
+                "ext": p.get("ext_price", "") or "-"}
 
     def text(self, field: str, default: str = "") -> str:
-        """An entry field with its {token}s filled from the snapshot (an unknown token stops the build)."""
+        """An entry field with its {token}s filled from the route line (an unknown token stops the build)."""
         raw = self.e.get(field, default)
         return "" if raw is None else self.text_of(raw, field)
 
-    def text_of(self, raw, field: str = "chart_note") -> str:
+    def text_of(self, raw, field: str = "text") -> str:
         toks = self.tokens()
         names = [f for _, f, _, _ in string.Formatter().parse(str(raw)) if f]
         miss = [f for f in names if f not in toks]
@@ -368,40 +313,26 @@ class Item:
 
 
 def match(entries: list[dict], data: Data) -> tuple[list[Item], list[str], list[str]]:
-    """(items in actions.yaml order for the entries that cover something flagged, errors, warnings)."""
+    """(items in actions.yaml order for the entries that cover a line needing words, errors, warnings)."""
     all_items = [Item(0, e, data) for e in entries]
     errors, warnings = [], []
-    for r in data.flagged_lines():
-        if not any(r in it.flagged for it in all_items):
-            errors.append(f"{BOARD[r['board']]} {r['refs']} ({r['chosen_mpn']}) is {data.label(r['status']).lower()} "
-                          f"and has no entry in actions.yaml (an entry with boards: [{r['board']}] and refs: {r['refs']})")
-    for s in data.flagged_shared():
-        if not any(it.shared is s for it in all_items):
-            errors.append(f"{s['mpn']} on both boards (2-RX {s['refs_2rx']}, 1-RX {s['refs_1rx']}) is "
-                          f"{data.label(s['status']).lower()} across both boards and has no entry in actions.yaml "
-                          f"(an entry with boards: [2rx, 1rx] and refs: {s['refs_2rx']})")
+    for r in needs_words(data):
+        if not any(it.line is r for it in all_items):
+            why = r["route"] if r["route"] == "needs-replacement" else ("at risk" if r["at_risk"] else "buy now")
+            errors.append(f"{r['refs']} ({r['mpn']}) is {why} and has no entry in actions.yaml "
+                          f"(an entry with refs: {r['refs']})")
     items = []
     for it in all_items:
         if not it.covers_something:
-            warnings.append(f"actions.yaml entry {it.e['key']!r} ({it.e['refs']} on {', '.join(it.boards)}) covers no "
-                            f"flagged line in snapshot {data.name}: drop it, or keep it for a later snapshot")
-            continue
-        if it.needs_fallback_text() and not it.e.get("fallback"):
-            errors.append(f"actions.yaml entry {it.e['key']!r}: parts/final_parts.csv has no fallback for "
-                          f"{it.e['refs']}, so the entry needs a 'fallback' text")
+            warnings.append(f"actions.yaml entry {it.e['key']!r} ({it.e['refs']}) covers no needs-replacement, "
+                            f"at-risk or buy-now line in {data.routes_path.name}: drop it, or keep it for a later check")
             continue
         it.n = len(items) + 1
         items.append(it)
     for it in items:   # every token must resolve
-        for f in ("title", "outline", "action", "issue", "why", "known", "ways", "closes", "decision", "fallback",
-                  "followup_title", "map_note"):
+        for f in ("title", "issue", "known", "why", "ways", "closes", "decision", "followup_title", "map_note"):
             try:
                 it.text(f)
-            except ActionsError as e:
-                errors.append(str(e))
-        for t in it.e.get("chart_note") or []:
-            try:
-                it.text_of(t)
             except ActionsError as e:
                 errors.append(str(e))
     return items, errors, warnings
@@ -416,7 +347,7 @@ def items_or_die(data: Data, entries: list[dict] | None = None, warn=print) -> l
     for w in warnings:
         warn(f"warning: {w}")
     if errors:
-        raise SystemExit("error: actions.yaml does not cover the snapshot:\n  " + "\n  ".join(errors) +
+        raise SystemExit("error: actions.yaml does not cover the routes:\n  " + "\n  ".join(errors) +
                          "\nAdd an entry to analysis/14_parts_availability/actions.yaml for each line above "
                          "(see the header of that file and MANUAL.md).")
     return items
