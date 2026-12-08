@@ -31,7 +31,8 @@ def test_all_23_review_findings_and_the_added_ones_are_rows_once():
     ids = [f["id"] for f in F]
     assert len(ids) == len(set(ids))
     assert all(i in ids for i in REVIEW_IDS) and len(REVIEW_IDS) == 23
-    assert sorted(set(ids) - set(REVIEW_IDS)) == ["N1", "N2", "N3", "N4", "N5", "N6", "N7"]
+    # N1 to N7 seeded by spec-01; T1 to T6 added by ana-01 step 5 (the temperature audit)
+    assert sorted(set(ids) - set(REVIEW_IDS)) == [f"N{i}" for i in range(1, 8)] + [f"T{i}" for i in range(1, 7)]
 
 
 def test_every_row_is_well_formed():
@@ -96,5 +97,5 @@ def test_findings_md_is_the_rendered_register():
     assert out.is_file(), "docs/findings.md is missing: run analysis/30_requirements/render_findings.py"
     assert out.read_text() == rf.render(F), "docs/findings.md is stale: run analysis/30_requirements/render_findings.py"
     rows = [line for line in out.read_text().splitlines() if line.startswith("| ") and not line.startswith("| ID")]
-    assert len(rows) == len(F) == 30
-    assert "30 findings: 27 open, 3 closed." in out.read_text()
+    assert len(rows) == len(F) == 36
+    assert "36 findings: 33 open, 3 closed." in out.read_text()

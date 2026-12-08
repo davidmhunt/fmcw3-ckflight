@@ -152,6 +152,24 @@ LOCAL_NOTE = ("local_temperature.csv" if LOCAL else
               "and self heating")
 
 
+def _plate_table():
+    if not LOCAL_T.exists():
+        return None
+    with LOCAL_T.open() as f:
+        return {r["refdes"]: float(r["t_plate_worst_max_c"]) for r in csv.DictReader(f)}
+
+
+PLATE = _plate_table()
+
+
+def plate_hot(ref):
+    """Worst-case temperature of the board under a part, C: its surroundings without its own junction rise (the figure a
+    junction temperature adds its own dissipation to); the hot ambient when local_temperature.csv does not exist."""
+    if PLATE and ref in PLATE:
+        return PLATE[ref]
+    return T_HOT
+
+
 def part_temps(ref):
     """(cold, hot) temperature of a part, C: the local temperature of step 5 when it exists, else the ambient."""
     if LOCAL and ref in LOCAL:

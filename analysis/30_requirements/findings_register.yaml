@@ -250,3 +250,53 @@ findings:
     answered_by: ana-03 (power at the SMA with its uncertainty); ana-01 (PA junction temperature at 70 C)
     options: A smaller pad before the PA; a different PA drive; accept
     status: open
+  # T1 to T6: ana-01 step 5, the temperature audit of every fitted BOM line of the 2-RX
+  # (analysis/31_power/temperature_audit.csv, local_temperature.csv; docs/findings.md is rendered from this file)
+  - id: T1
+    board: 2-RX
+    severity: B
+    what: In still air at the required 70 C ambient, every rated BOM line is outside its rated temperature range at its local temperature in the worst case, and 59 of 85 in the typical case
+    evidence: "Local temperature = 70 C + the board's own heating (average rise 65 C typical, 115 C worst case at h = 10 W/m^2 K) + the neighbours' hot spots + self heating (thermal.py): the typical local maximum is 135 to 200 C, the worst-case maximum 185 to 324 C, against ratings that end at 85 C (X5R, most ICs), 125 C (X7R, C0G, beads, inductors), 150 C (LMR51420) and 155 C (the resistors); only the resistors and the SMA connectors stay inside in the typical case. At the ambient alone, 84 of 85 rated lines are inside 0 to 70 C (the exception is T4); at the goal -40 to 85 C ambient, 5 are outside (CON1, CON2, SW1 and SW2, U45, Y1). Resistor TCR at these temperatures moves the feedback dividers by up to 3.5 % of the regulator output (R43/R44, U22) and is already inside the regulator and buck corners (the corners read local_temperature.csv). temperature_audit.csv has the line, the rating with its sheet and page, and the three verdicts."
+    answered_by: ana-01 (temperature audit; the cooling that fixes it is P9, the user's decision)
+    options: "Airflow or a heat path that gives the film coefficients of P9 (about 19 to 62 W/m^2 K for the regulators and the ADC, about 560 for the PA); a lower dissipation (U17 from 5V6, a switching stage for the PA supply); declare a lower maximum ambient; none of these is a part swap, since industrial-grade parts do not reach 185 C"
+    status: open
+  - id: T2
+    board: 2-RX
+    severity: B
+    what: U45 (LT6232CGN, the IF quad op-amp) is a commercial-grade part, specified 0 to 70 C only
+    evidence: "Ordering table of adi-lt6232-datasheet p3: LT6232CGN#PBF 0 to 70 C, LT6232IGN#PBF -40 to 85 C; the JLC attribute of C673022 agrees (0 to 70 C); the part has no margin at the 70 C ambient before any heating (typical local 135 C) and is outside the goal -40 to 85 C ambient; JLC stocks the C grade only (1 in stock at the last check)"
+    answered_by: ana-01 (temperature audit)
+    options: "LT6232IGN#PBF (industrial, same die and footprint; consign from DigiKey if JLC has none); accept for a 0 to 70 C board with cooling that holds the part under 70 C"
+    status: open
+  - id: T3
+    board: 2-RX
+    severity: B
+    what: FB4 (PA supply bead, BLM18KG221SN1D) has no temperature or current rating at temperature on file
+    evidence: "No sheet for the 221 ohm SN1D part is on file (the BLM18KG pages of the BLM18PG sheet list the 70 to 121 ohm TN1D parts); the JLC attribute (C88980) gives 2.2 A and no temperature range; the bead carries the PA supply, 0.65 A at the QPA9501's 22 dBm floor (the current at the required power is not on file); every other bead and inductor has a sheet"
+    answered_by: ana-01 (temperature audit)
+    options: "Fetch the Murata sheet for BLM18KG221SN1D and read the derating; or use the BLM18PG181SN1D (sheet on file: 1.5 A at 85 C, 1.0 A at 125 C) if its 180 ohm impedance is acceptable (the user's decision)"
+    status: open
+  - id: T4
+    board: 2-RX
+    severity: B
+    what: "Three lines have a rating that is not a sheet's own number or that conflicts with the other source: Y1 (ABM10-167), J2 (header), R306 and R307"
+    evidence: "Y1: the sheet's standard operating range is -10 to +60 C ('see options') and does not decode '167', JLC lists -40 to +85 C (C1985295); against the sheet's range Y1 is outside at the 70 C ambient alone. J2: the sheet on file states no temperature; the JLC attribute gives -55 to +105 C. R306 and R307 (U21 feedback divider): no sheet of their own on file; the JLC attribute and the series sheet agree (-55 to +155 C)"
+    answered_by: ana-01 (temperature audit)
+    options: "Ask Abracon for the ABM10-167 ordering code table, or choose an option the sheet lists for -40 to +85 C (the user's part choice); J2 and R306/R307 need no change, record the source"
+    status: open
+  - id: T5
+    board: 2-RX
+    severity: B
+    what: R25 (the 12 V LED resistor) dissipates 1.9 times its rating, and three more resistor lines are above their rating derated to the typical local temperature
+    evidence: "R25, 1 kohm 0402 on 12.6 V through D3 (Vf at least 1.8 V): 117 mW against 62.5 mW at 70 C (the sheet's power rating, dk-0402wgf1001tce p4, derated to zero at 155 C, p5). At the typical local temperature (derated to 6 to 14 mW): R17 (coupler termination, 48 mW bound: the PA output reflected by an open SMA less 15 dB), R22 and R23 (LNA V_ENABLE resistors, 32 mW bound at the 18 mA supply row; they also set the LNA bias, p2 of the SKY65404 sheet) and R49 (VSET, 14.5 mW bound). The R17, R22, R23 and R49 figures are bounds with their assumptions in p_basis of temperature_audit.csv"
+    answered_by: ana-01 (temperature audit)
+    options: "R25 to 4.7 kohm (25 mW at 12.6 V) or a 0603 part, or power the LED from 3V8; R22 and R23 to 0603 parts if the bench shows the enable current near its bound (a measurement settles it); the others need cooling (T1), not a part change"
+    status: open
+  - id: T6
+    board: 2-RX
+    severity: C
+    what: "The power in R51 to R54 (mixer IF bias, 49.9 ohm) and R302 (PA VCC1 to VCC2, 27 ohm) cannot be checked against their rating: the current through them is not on file"
+    evidence: "R51 to R54 carry the ADL5802 IF output bias (finding R8: the DC point is ana-03's); R302 carries the QPA9501's stage 1 current, which its sheet gives only inside the 450 to 650 mA total; the 0402 rating is 62.5 mW at 70 C (a 35 mA current through R51 to R54 or 48 mA through R302 reaches it)"
+    answered_by: ana-01 (temperature audit); ana-03 (the mixer DC point, R8)
+    options: "Measure the two currents on the first board; or take the vendor's stage current from Qorvo; larger resistors (0603 is 100 mW) only if the pads allow it (the user's decision)"
+    status: open

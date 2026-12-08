@@ -1,8 +1,8 @@
 # 31_power: runbook
 
 ana-01: the power tree of the 2-RX board (`kicad/`), read from today's netlist: the load on every rail, then (later
-steps of ana-01) the bucks, regulators, thermal, temperature audit and the 12 V input. This is the state after step 4
-(loads, bucks, regulators, thermal). Python models; no circuit simulation. The folder replaces `analysis/12_rail_loads` and the power part of
+steps of ana-01) the bucks, regulators, thermal, temperature audit and the 12 V input. This is the state after step 5
+(loads, bucks, regulators, thermal, temperature audit). Python models; no circuit simulation. The folder replaces `analysis/12_rail_loads` and the power part of
 `analysis/16_adc_2rx`; those are retired in the last step of ana-01.
 
 ## Rebuild everything
@@ -15,9 +15,12 @@ steps of ana-01) the bucks, regulators, thermal, temperature audit and the 12 V 
 ./run python3 analysis/31_power/bucks.py --check
 ./run python3 analysis/31_power/regulators.py --check
 ./run python3 analysis/31_power/thermal.py --check
+./run python3 analysis/31_power/temperature_audit.py --check
 ```
 
-Order matters: each step reads the `sim/` file of the one before. The report and deck (`tools/build_report.py
+Order matters: each step reads the `sim/` file of the one before. `temperature_audit.py` writes `local_temperature.csv`, which
+`bucks.py` and `regulators.py` read for the part temperatures, and those feed `thermal.py` and the audit: after a change that
+moves a power, run the four last lines twice (the second pass is the fixed point; `--check` of each fails if it is not). The report and deck (`tools/build_report.py
 analysis/31_power`) come with the last step of ana-01; `deck.yaml` does not exist yet, so `tools/build_all.py` does not
 build this folder.
 
@@ -98,6 +101,17 @@ There is no circuit simulation and no `.asc`, `.cir` or `.net` file here: each s
      is cooler than the constant-h model); the verdict "over the limit" holds, and the h that meets the limit is the useful
      number. A part's limit and the page of its theta are in `PARTS`; the FPGA is judged at the industrial 100 C of its MPN
      (the schematic value says commercial, 85 C).
+9. **Temperature audit** (`temperature_audit.py`, step 5; findings T1 to T6). One row per fitted BOM line of the 2-RX
+   (`parts/final_parts.csv`, `parts/decisions.csv`, the netlist): the rated range with its datasheet id and page (the JLC
+   attribute where no sheet is on file, marked `jlc`; `none` where there is neither), the capacitor dielectric class limit and
+   change with the rated against the applied voltage, the resistor power against its rating at the local temperature and the
+   TCR of the dividers and current-setting resistors, the bead and inductor current rating at temperature, and the verdicts
+   (ambient only, typical, worst case, goal ambient). Writes `temperature_audit.csv`, `local_temperature.csv` (every refdes:
+   ambient + board rise + hot-part coupling + junction rise, min and max, typical and worst) and, with `--geom`
+   (`./run --native python3 -I analysis/31_power/temperature_audit.py --geom`, pcbnew read only),
+   `sim/part_positions.json`. The junction of a regulator is the board under it (`bucks.plate_hot`) plus p x theta, since the
+   local temperature of a hot part already holds its own rise. Lines outside the range, commercial parts and lines with no
+   rating are rows T1 to T6 of `docs/findings.md`.
 
 No GUI: these are tables and equations. To see the parts a rail feeds, open `kicad/fmcw3.kicad_sch` in the KiCad
 Schematic Editor on the host.

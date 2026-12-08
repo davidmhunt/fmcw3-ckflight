@@ -353,6 +353,12 @@ findings:
   N5: {impact: likely, line: "Carry the BAT54C clamps to 3V0 (F4e) from the 1-RX to the 2-RX"}
   N6: {impact: likely, line: "Carry the 3V0 enable order for the LDOs (U24, U23) to the 2-RX"}
   N7: {impact: possible, line: "TX power margin is 0.03 dB typical; the worst case is probably short"}
+  T1: {impact: possible, line: "In still air at 70 C ambient, nearly every part runs beyond its rated range"}
+  T2: {impact: likely, line: "The IF op-amp U45 is a 0 to 70 C commercial part; an industrial one exists"}
+  T3: {impact: record, line: "The PA supply bead FB4 has no temperature or current rating on file"}
+  T4: {impact: record, line: "The crystal Y1 has a rating conflict; J2 and R306/R307 use JLC ratings only"}
+  T5: {impact: possible, line: "The 12 V LED resistor R25 dissipates 1.9 times its rating"}
+  T6: {impact: record, line: "Power in the mixer bias resistors R51 to R54 and R302 is not known"}
 
 impact_labels:
   likely: Board change likely

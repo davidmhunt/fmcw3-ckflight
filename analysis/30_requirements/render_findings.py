@@ -28,7 +28,8 @@ spec-01 step 5, seeded 2026-12-08 from the design, analysis and plan review of 2
 (`reports/temp/design_plan_review_2026-12-03.md`, untracked; ids P1 to P9, R1 to R9, I1 to I5, 23
 findings), from the capability brief of 2026-12-08 (N1 to N3, N7) and from the 1-RX power-sequencing
 fixes the user asked to carry to the 2-RX (N4 to N6). Each analysis of the goal `analysis` answers
-its own rows and updates their status; ana-09 settles the register for the design review.
+its own rows and updates their status; ana-09 settles the register for the design review. Rows
+that an analysis adds as it works are appended (T1 to T6: the temperature audit of ana-01 step 5).
 
 This file is rendered from `analysis/30_requirements/findings_register.yaml`
 (`./run uv run python analysis/30_requirements/render_findings.py`): edit the data, then render.

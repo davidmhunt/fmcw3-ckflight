@@ -404,7 +404,7 @@ def evaluate(ref, extra_c_uf=0.0, extra_c_curve=False):
     p_typ = (vin["typ"] - vo["typ"]) * ld["typ_a"] + vin["typ"] * iq_typ
     p_worst = (vin["max"] - vo["min"]) * ld["max_a"] + vin["max"] * iq_max
     rj = rth(ref)
-    t_cold, t_hot = B.part_temps(ref)
+    t_hot = B.plate_hot(ref)       # the board under the part: the local temperature of a hot part already holds its own rise
     tj_hot = t_hot + p_worst * rj
     res["dissipation"] = dict(
         p_typ_w=p_typ, p_worst_w=p_worst, p_pass_worst_w=(vin["max"] - vo["min"]) * ld["max_a"],
