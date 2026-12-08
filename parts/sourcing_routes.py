@@ -10,7 +10,7 @@ Reads parts/final_parts.csv (the fitted rows of the project's board that name a 
 `kicad` is the 2-RX, the 1-RX is shelved and not run; mechanical rows (RF vias, pads, holes, the
 printed coupler) have no route and are left out),the JLC parts database (local, by LCSC number), the DigiKey answers
 cached under parts/cache/digikey/ (by MPN; --live also asks DigiKey, with the keys in .env, for
-the lines JLC cannot cover or covers with under 5 x the buy quantity, and caches the answer), parts/inventory.csv (held in the JLC parts
+every line the cache has no answer for, and caches the answer), parts/inventory.csv (held in the JLC parts
 library) and parts/spares.csv. Writes parts/out/routes.csv, one row per fitted line.
 
 Quantities (never a default spare count):
@@ -31,7 +31,9 @@ Route, first rule that holds:
 
 `at_risk` is "at risk" whatever the route when the lifecycle is not Active (DigiKey: not for new
 designs or obsolete) or when DigiKey stock is known and under twice the need; `risk` says which.
-A line DigiKey does not answer for (not cached) is not flagged for stock, only for lifecycle.
+Every line is asked (cache first, then live with --live). A line with no DigiKey answer (an offline
+run with an empty cache, or no matching part) is not flagged for stock, only for lifecycle; the
+`dk_checked` column is blank for it and the report says "not asked", never "none".
 
 Stock numbers carry their date: `jlc_db_date` is the file date of the JLC database and `dk_checked`
 the time of the cached DigiKey answer (a daily JLC snapshot can lag the live site).
@@ -191,20 +193,24 @@ def evaluate(row: dict, boards: int, spares: dict, jlc, dk, inv: dict, watch: li
     term = clean_mpn(mpn) or row["digikey_pn"].strip()
     d = dk(term, buy) if term else None
     if d:
-        out.update(dk_stock=d["stock"], dk_unit_price="" if d.get("unit_price") is None else d["unit_price"],
+        out.update(dk_stock="" if d["stock"] is None else d["stock"], dk_unit_price="" if d.get("unit_price") is None else d["unit_price"],
                    dk_pn=d.get("pn", ""), lifecycle=d.get("lifecycle", ""),
                    lead_weeks=d.get("lead_weeks", ""), dk_checked=d.get("checked", ""))
     dstock = d["stock"] if d else None
+    if d and dstock is None:
+        out["note"] = "not listed at DigiKey"
     out["route"] = route_for(hand, jstock, dstock, buy)
     out["risk"] = risk_for(out["lifecycle"], dstock, need)
     out["at_risk"] = "at risk" if out["risk"] else ""
-    notes = []
+    notes = [out["note"]] if out["note"] else []
     if not lcsc:
         notes.append("not in the JLC library (no LCSC number)")
     elif j is None:
         notes.append("LCSC number not in the JLC database")
     if not term and not lcsc:
         notes.append("part not named yet in final_parts.csv")
+    elif not term:
+        notes.append("no manufacturer part number to ask DigiKey for (DigiKey not asked)")
     elif d is None and out["route"] in ("needs-replacement", "digikey-direct"):
         notes.append("no DigiKey answer cached")
     if out["route"] == "needs-replacement":
@@ -241,7 +247,8 @@ def dk_lookup(cdk_cache, cdk_live=None, cache_dir=None):
             res = one(cdk_live, term, need)
         if res is None:
             return None
-        stock = int(res["dk_stock"] or 0) if res["dk_match"] == "exact" else 0
+        # None: DigiKey was asked and lists no such part (a stock of 0 is a listed part with none)
+        stock = int(res["dk_stock"] or 0) if res["dk_match"] == "exact" else None
         path = (cache_dir or Path(cdk_cache.cache)) / (hashlib.sha1(f"{term}|10".encode()).hexdigest() + ".json")
         checked = (dt.datetime.fromtimestamp(path.stat().st_mtime).astimezone().isoformat(timespec="minutes")
                    if path.is_file() else "")
@@ -488,14 +495,9 @@ def main(argv=None) -> int:
 
     recs = []
     for r in parts:
-        # JLC first: DigiKey is asked live only for a line JLC cannot cover
-        lc = r["lcsc"].strip()
-        j = jlc(lc) if lc else None
-        stock = (j["stock"] if j else 0) + (inv.get(lc, 0) if lc else 0)
-        n = buy_qty(len(fp.split_refs(r["refs"])), boards, spares.get((board, r["chosen_mpn"].strip()), 0))
-        short = stock < THIN_FACTOR * n or r["route"] == "hand-solder"
+        # every line gets a DigiKey answer (stock, lifecycle, lead time): cached, else live
         recs.append(evaluate(r, boards, spares, jlc,
-                             lambda term, buy, s=short: look(term, buy, live=s), inv, watch, db_date))
+                             lambda term, buy: look(term, buy, live=True), inv, watch, db_date))
     recs.sort(key=sort_key)
     out = a.out or proj.parts_out / "routes.csv"
     write_csv(out, recs)

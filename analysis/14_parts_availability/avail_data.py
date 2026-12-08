@@ -73,6 +73,14 @@ def fmt(n) -> str:
     return "none" if n is None else f"{n:,}"
 
 
+def dk_text(r: dict) -> str:
+    """DigiKey stock of a route line in words: the number; `not listed` when DigiKey was asked and has
+    no such part; `not asked` when no DigiKey answer exists (never `none`, which would read as zero)."""
+    if r["dk_stock"] is not None:
+        return fmt(r["dk_stock"])
+    return "not listed" if r.get("dk_checked") else "not asked"
+
+
 def _int(v):
     try:
         return int(float(v))
@@ -289,7 +297,7 @@ class Item:
         return {"refs": self.e["refs"], "mpn": r["mpn"], "lcsc": r["lcsc"] or "none", "role": r["role"],
                 "need": fmt(r["need"]), "spares": fmt(r["spares"]), "buy": fmt(r["buy_qty"]),
                 "held": fmt(r["held"]), "to_buy": fmt(_int(p.get("buy_qty")) if p else 0),
-                "jlc_stock": fmt(r["jlc_stock"]), "dk_stock": "no answer" if r["dk_stock"] is None else fmt(r["dk_stock"]),
+                "jlc_stock": fmt(r["jlc_stock"]), "dk_stock": dk_text(r),
                 "jlc_price": usd(r["jlc_unit_price"]), "dk_price": usd(r["dk_unit_price"]),
                 "lead_weeks": "unknown" if r["lead_weeks"] is None else str(r["lead_weeks"]),
                 "lifecycle": r["lifecycle"] or "unknown", "risk": r["risk"] or "none",

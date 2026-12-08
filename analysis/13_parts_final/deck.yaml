@@ -6,7 +6,7 @@ slides:
   subtitle: '2-RX board: how every part is sourced, and the parts decisions with their reasons and fallbacks. The 1-RX is shelved since 2026-12-08. Records as of 2026-12-08.'
   subtitle_pt: 20
 - layout: table
-  title: In JLC stock 80, to source 4, to replace 2
+  title: In JLC stock 80, to source 4, to replace 1
   head:
   - Route
   - Lines
@@ -25,9 +25,9 @@ slides:
     - '25'
     - '270.53'
   - - Needs a replacement
-    - '2'
-    - '2'
-    - '6'
+    - '1'
+    - '1'
+    - '3'
     - '0.00'
   - - DigiKey, hand-solder
     - '1'
@@ -35,9 +35,9 @@ slides:
     - '12'
     - '47.64'
   - - All
-    - '87'
-    - '83'
-    - '1039'
+    - '86'
+    - '82'
+    - '1036'
     - '847.83'
   widths:
   - 3.6
@@ -53,7 +53,7 @@ slides:
       Needs a replacement: bad
       DigiKey, hand-solder: lilac
   max_h: 3.6
-  note: 'Lines of the 2-RX, 3 boards, each in one route (the three routes of the 2026-12-03 sourcing rule, and the hand-soldered SMAs). Stock: JLC database of 2026-12-08, DigiKey 2026-12-08 20:45+00:00 to 20:50 UTC. The 1-RX is shelved (the user, 2026-12-08): its sections stay in the report as the record, marked shelved; nothing is bought for it. Report 14 has every route in full.'
+  note: 'Lines of the 2-RX, 3 boards, each in one route (the three routes of the 2026-12-03 sourcing rule, and the hand-soldered SMAs). Stock: JLC database of 2026-12-08, DigiKey 2026-12-08 20:45+00:00 to 21:39 UTC. The 1-RX is shelved (the user, 2026-12-08): its sections stay in the report as the record, marked shelved; nothing is bought for it. Report 14 has every route in full.'
   sources: &id002
   - parts/out/routes.csv
   - parts/out/purchase_list.csv
@@ -255,7 +255,6 @@ slides:
     boards: Both
     change: Circuit change
     bought:
-    - Needs a replacement
     - JLC stock
   - n: 5
     title: 'Buck inductors (L5-L7): APS0650M330A'
@@ -280,7 +279,7 @@ slides:
     - DigiKey, hand-solder
   - n: 8
     title: 'Mixer (U29): keep the ADL5802'
-    why: ADL5801 declined. 3 bought ahead for the 1-RX; 3 more come through sourcing for the 2-RX
+    why: ADL5801 declined. 3 ADL5802 are held in the JLC library (inventory of 2026-12-08); 2 more come through global sourcing for the 2-RX
     boards: Both
     change: No board change
     bought:
@@ -545,7 +544,7 @@ slides:
   - - Status
     - Decided 2026-11-23 (par-03). par-12 checks the Epson pads against the footprint and applies it.
   figure: board_Y2.png
-  caption: 'Y2 and R19 sit next to U6, the clock generator they feed. Same position on the 1-RX board. Route: Needs a replacement and JLC stock.'
+  caption: 'Y2 and R19 sit next to U6, the clock generator they feed. Same position on the 1-RX board. Route: JLC stock.'
   sources:
   - docs/par-03-choices.md (y2)
   - epson-tg2520smn-datasheet p.1
@@ -651,7 +650,7 @@ slides:
   bullets:
   - These parts had a generic value or a code that cannot be ordered. Each now has an exact part number.
   - Nothing on the board changes. par-04 writes the part numbers into both schematics.
-  - 'Route: JLC stock (9 lines of the 2-RX); JLC database of 2026-12-08, DigiKey 2026-12-08 20:45+00:00 to 20:50 UTC.'
+  - 'Route: JLC stock (9 lines of the 2-RX); JLC database of 2026-12-08, DigiKey 2026-12-08 20:45+00:00 to 21:39 UTC.'
   sources:
   - docs/par-03-choices.md
   - parts/final_parts.csv

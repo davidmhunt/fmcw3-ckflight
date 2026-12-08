@@ -7,7 +7,7 @@ slides:
   subtitle: 'Stock check of 2026-12-08, 15:40 to 15:46 -05:00: what is in JLC stock, what to buy now through JLC global sourcing, what needs a replacement, and the purchase list for 3 boards'
   subtitle_pt: 22
 - layout: table
-  title: In JLC stock 80, to source 4, to replace 2
+  title: In JLC stock 80, to source 4, to replace 1
   head:
   - Route
   - Lines
@@ -29,10 +29,10 @@ slides:
     - '270.53'
     - 'JLC is short or does not list it, DigiKey has the need plus the spares: ordered through JLC global sourcing'
   - - Needs a replacement
-    - '2'
-    - '2'
-    - '6'
-    - 0.00 + 2 unpriced
+    - '1'
+    - '1'
+    - '3'
+    - 0.00 + 1 unpriced
     - neither JLC nor DigiKey has the need plus the spares
   - - DigiKey, hand-solder
     - '1'
@@ -41,9 +41,9 @@ slides:
     - '47.64'
     - 'hand-soldered by the user (the SMA connectors): bought from DigiKey'
   - - All
-    - '87'
-    - '83'
-    - '1039'
+    - '86'
+    - '82'
+    - '1036'
     - '847.83'
     - every fitted line of the 2-RX is in one route
   widths:
@@ -61,8 +61,8 @@ slides:
       Needs a replacement: bad
       DigiKey, hand-solder: lilac
   max_h: 4.2
-  note: '2-RX, 3 boards, every fitted line in one route; 5 lines are marked buy now and 2 are at risk. USD at the unit prices of the check (JLC at quantity 1, DigiKey at the quantity asked). Stock: JLC database of 2026-12-08, DigiKey 2026-12-08 20:45 UTC to 20:50 UTC. The 1-RX is shelved (the user, 2026-12-08) and not checked: it has no route, count or purchase here.'
-  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 20:50 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  note: '2-RX, 3 boards, every fitted line in one route; 5 lines are marked buy now and 12 are at risk. USD at the unit prices of the check (JLC at quantity 1, DigiKey at the quantity asked). Stock: JLC database of 2026-12-08, DigiKey 2026-12-08 20:45 UTC to 21:39 UTC. The 1-RX is shelved (the user, 2026-12-08) and not checked: it has no route, count or purchase here.'
+  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
 - layout: table
   title: 'Purchase list: buy now'
   head:
@@ -136,7 +136,7 @@ slides:
     4: *id001
   max_h: 3.4
   note: 'Lines already bought in full are left out (parts/inventory.csv). Everything else with route JLC stock goes with the assembly order: 75 lines, 991 units, 190.08 USD. The whole list is in the report appendix and in parts/out/purchase_list.csv.'
-  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 20:50 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00; parts/spares.csv; parts/inventory.csv
+  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00; parts/spares.csv; parts/inventory.csv
 - layout: method
   title: How a line gets its route
   steps:
@@ -148,7 +148,7 @@ slides:
   - head: 2. Stock
     lines:
     - 'JLC: database stock + what the JLC library holds'
-    - 'DigiKey: live answer by MPN'
+    - 'DigiKey: asked for every line by MPN'
     - 'dated: see the answer slide'
   - head: 3. Route
     lines:
@@ -303,7 +303,7 @@ slides:
   size: 11
   max_h: 4.6
   note: The 12 JLC-stock lines with the least stock against the buy quantity (the rest have more). 4 lines are already held in full; 76 go with the assembly order. JLC database of 2026-12-08.
-  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 20:50 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
 - layout: table
   title: 'Route 2, global sourcing: 4 lines'
   head:
@@ -371,10 +371,10 @@ slides:
   - 1.0
   size: 11
   max_h: 3.6
-  note: 'JLC is short or does not list the part; DigiKey holds the buy quantity (2026-12-08 20:45 UTC to 20:50 UTC). JLC global sourcing: 9 to 20 business days after review, supplier and price in Parts Manager (par-09).'
-  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 20:50 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  note: 'JLC is short or does not list the part; DigiKey holds the buy quantity (2026-12-08 20:45 UTC to 21:39 UTC). JLC global sourcing: 9 to 20 business days after review, supplier and price in Parts Manager (par-09).'
+  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
 - layout: table
-  title: 'Route 3, needs a replacement: 2 lines'
+  title: 'Route 3, needs a replacement: 1 lines'
   head:
   - Refs
   - Part
@@ -391,13 +391,6 @@ slides:
     - '0'
     - XC7A100T-1FTG256C [self] JLC 0 DigiKey 0
     - '-'
-  - - R19
-    - 10 nF 0402 DC-cut capacitor (part named by par-12)
-    - '3'
-    - '0'
-    - none
-    - none on record
-    - not in the JLC library (no LCSC number); part not named yet in final_parts.csv; no candidate in parts/watch.csv
   widths:
   - 1.0
   - 2.6
@@ -409,7 +402,7 @@ slides:
   size: 11
   max_h: 3.6
   note: Candidates are the other parts of parts/watch.csv for the same refs, with their drop-in verdict and stock of the same check. Choosing one is the user's decision.
-  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 20:50 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
 - layout: table
   title: 'Route 4, DigiKey, hand-soldered: 1 line'
   head:
@@ -442,14 +435,14 @@ slides:
   size: 12
   max_h: 2.0
   note: The SMA edge-launch connectors are bought by the user from DigiKey and soldered by hand; JLC does not place them.
-  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 20:50 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
 - layout: figure
   title: Stock against the buy quantity
   figure: stock_need.png
-  caption: 'Every line that is not plain JLC stock, the buy-now lines and the at-risk lines: buy quantity (need + spares), JLC stock and DigiKey stock on a log scale. JLC database of 2026-12-08, DigiKey 2026-12-08 20:45 UTC to 20:50 UTC.'
-  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 20:50 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  caption: 'Every line that is not plain JLC stock, the buy-now lines and the at-risk lines: buy quantity (need + spares), JLC stock and DigiKey stock on a log scale. JLC database of 2026-12-08, DigiKey 2026-12-08 20:45 UTC to 21:39 UTC.'
+  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
 - layout: table
-  title: 'At-risk lines: 2'
+  title: 'At-risk lines: 12'
   head:
   - Refs
   - Part
@@ -459,11 +452,81 @@ slides:
   - DigiKey stock
   - Lifecycle
   rows:
+  - - C12, C89, C222, C249
+    - CL10A105KB8NNNC
+    - JLC stock
+    - DigiKey stock 0 under 2 x need 12
+    - 13,831,006
+    - '0'
+    - Active
+  - - C155, C156, C157 ... (9)
+    - CL10A475KO8NNNC
+    - JLC stock
+    - DigiKey stock 0 under 2 x need 27
+    - 3,469,780
+    - '0'
+    - Active
+  - - C181
+    - CL32A107MPVNNNE
+    - JLC stock
+    - DigiKey stock 0 under 2 x need 3
+    - 62,791
+    - '0'
+    - Active
+  - - C19, C20, C217, C218
+    - CL10B105KA8NNNC
+    - JLC stock
+    - DigiKey stock 0 under 2 x need 12
+    - 2,555,138
+    - '0'
+    - Active
+  - - C1, C2, C4 ... (47)
+    - CL05B104KO5NNNC
+    - JLC stock
+    - DigiKey stock 0 under 2 x need 141
+    - 42,037,454
+    - '0'
+    - Active
+  - - C26, C60, C61 ... (31)
+    - CL21A106KAYNNNE
+    - JLC stock
+    - DigiKey stock 0 under 2 x need 93
+    - 9,237,493
+    - '0'
+    - Active
+  - - C9, C16, C37, C38
+    - GRM1555C1H103JE01D
+    - JLC stock
+    - DigiKey stock 0 under 2 x need 12
+    - 13,608
+    - '0'
+    - Active
   - - U10
     - HMC431LP4E
     - JLC stock
     - DigiKey stock 0 under 2 x need 3
     - '20'
+    - '0'
+    - Active
+  - - U17, U18, U19
+    - LMR51420YFDDCR
+    - JLC stock
+    - DigiKey stock 0 under 2 x need 9
+    - 8,107
+    - '0'
+    - Active
+  - - U21
+    - TPS7A4901DGNR
+    - JLC stock
+    - DigiKey stock 0 under 2 x need 3
+    - 8,226
+    - '0'
+    - Active
+  - - U33
+    - FT2232HL-REEL
+    - JLC stock
+    - DigiKey stock 0 under 2 x need 3
+    - '315'
     - '0'
     - Active
   - - U30
@@ -486,7 +549,7 @@ slides:
     2: *id001
   max_h: 3.0
   note: 'At risk whatever the route: not for new designs, or DigiKey stock known and under 2 × the need. Each has a follow-up slide.'
-  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 20:50 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
 - layout: followup
   title: '1. FPGA: follow-up, no stock'
   tag: At risk, replace
@@ -496,7 +559,7 @@ slides:
   - - Why it matters
     - The board cannot be assembled without the FPGA.
   - - What is known
-    - 'Route Needs a replacement: need 3 for 3 boards, spares 0 (parts/spares.csv), buy quantity 3, none held in the JLC library. Stock: JLC 0 (database of 2026-12-08), DigiKey 0 (2026-12-08 20:45 UTC to 20:50 UTC). DigiKey lists it as Active, lead time 52 weeks. The only candidate in parts/watch.csv is the commercial grade (XC7A100T-1FTG256C [self] JLC 0 DigiKey 0), also without stock. The 35T and the -2 speed grade of par-03 (choice fpga) were not stock-checked.'
+    - 'Route Needs a replacement: need 3 for 3 boards, spares 0 (parts/spares.csv), buy quantity 3, none held in the JLC library. Stock: JLC 0 (database of 2026-12-08), DigiKey 0 (2026-12-08 20:45 UTC to 21:39 UTC). DigiKey lists it as Active, lead time 52 weeks. The only candidate in parts/watch.csv is the commercial grade (XC7A100T-1FTG256C [self] JLC 0 DigiKey 0), also without stock. The 35T and the -2 speed grade of par-03 (choice fpga) were not stock-checked.'
   - - Ways to close it
     - 'Wait for a restock (a 52-week lead time is not a plan), or take a stocked Artix-7 in FTG256: the -2 grade or the 35T of the production build (stock and firmware fit not checked).'
   - - Where it closes
@@ -506,35 +569,12 @@ slides:
   figure: board_u30_fpga.png
   fig_w: 3.2
   sources:
-  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 20:50 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
   - parts/out/watch.csv
   - docs/par-03-choices.md (fpga)
   - analysis/13_parts_final item 1
 - layout: followup
-  title: '2. R19: follow-up, duplicate record'
-  tag: Replace
-  fields:
-  - - Issue
-    - parts/final_parts.csv still has a fitted row R19 ("10 nF 0402 DC-cut capacitor (part named by par-12)", no LCSC number), so the route check finds no part to stock-check.
-  - - Why it matters
-    - 'The row counts as a line that needs a replacement, though no part is missing: the capacitor is bought as C308.'
-  - - What is known
-    - 'Route Needs a replacement: need 3 for 3 boards, spares 0 (parts/spares.csv), buy quantity 3, none held in the JLC library. Stock: JLC 0 (database of 2026-12-08), DigiKey none (2026-12-08 20:45 UTC to 20:50 UTC). The same capacitor is the row C308 (CL05B103KB5NNNC, LCSC C15195, JLC stock more than 5 million, route JLC stock): par-12 renamed the reference to C308 and the PCB keeps R19 until Update PCB. The row R19 stays in the record as the old name.'
-  - - Ways to close it
-    - Mark the R19 row not fitted, or drop it, in parts/final_parts.csv (a record change, outside this directive); the next run of parts/sourcing_routes.py then has one needs-replacement line less.
-  - - Where it closes
-    - The next change to parts/final_parts.csv, or the change pass (Update PCB renames R19 to C308).
-  - - Decision needed
-    - Mark the R19 row not fitted. No part choice is involved.
-  figure: board_r19_record.png
-  fig_w: 3.2
-  sources:
-  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 20:50 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
-  - parts/final_parts.csv (R19
-  - C308)
-  - docs/board-changes.md (Y2 output)
-- layout: followup
-  title: '3. VCO: follow-up, one source'
+  title: '2. VCO: follow-up, one source'
   tag: Buy now, at risk
   fields:
   - - Issue
@@ -542,7 +582,7 @@ slides:
   - - Why it matters
     - The VCO is the TX and LO source and no alternative is recorded. If JLC sells the 20 before the assembly order, the board waits for a restock.
   - - What is known
-    - 'Route JLC stock: need 3 for 3 boards, spares 2 (parts/spares.csv), buy quantity 5, none held in the JLC library. Stock: JLC 20 (database of 2026-12-08), DigiKey 0 (2026-12-08 20:45 UTC to 20:50 UTC). DigiKey lists it as Active with a lead time of 17 weeks at 29.99 USD, so a restock there is not soon. JLC''s price is 67.92 USD at quantity 1; the purchase list gives 5 to buy, 339.58 USD. The route is JLC stock, but the stock is under five times the buy quantity.'
+    - 'Route JLC stock: need 3 for 3 boards, spares 2 (parts/spares.csv), buy quantity 5, none held in the JLC library. Stock: JLC 20 (database of 2026-12-08), DigiKey 0 (2026-12-08 20:45 UTC to 21:39 UTC). DigiKey lists it as Active with a lead time of 17 weeks at 29.99 USD, so a restock there is not soon. JLC''s price is 67.92 USD at quantity 1; the purchase list gives 5 to buy, 339.58 USD. The route is JLC stock, but the stock is under five times the buy quantity.'
   - - Ways to close it
     - Buy the 5 into the JLC parts library now (they then count as held), or accept the risk and buy with the assembly order; add a candidate to parts/watch.csv.
   - - Where it closes
@@ -552,12 +592,12 @@ slides:
   figure: board_u10_vco.png
   fig_w: 3.2
   sources:
-  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 20:50 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
   - parts/out/routes.csv
   - parts/out/purchase_list.csv
   - parts/spares.csv
 - layout: followup
-  title: '4. ADC: follow-up, buy now'
+  title: '3. ADC: follow-up, buy now'
   tag: Buy now
   fields:
   - - Issue
@@ -565,7 +605,7 @@ slides:
   - - Why it matters
     - The ADC is the longest-lead line and the board cannot be assembled without it.
   - - What is known
-    - 'Route JLC global sourcing: need 3 for 3 boards, spares 1 (parts/spares.csv), buy quantity 4, none held in the JLC library. Stock: JLC 0 (database of 2026-12-08), DigiKey 334 (2026-12-08 20:45 UTC to 20:50 UTC). Decided on 2026-12-03 by the user: the 2-RX ADC is the LTC2292 again, because the board, layout and firmware are designed around it; the AD9238BSTZ-65 (JLC C514277, par-15, par-16) is the fallback. Lead time at DigiKey 10 weeks; JLC global sourcing quotes 9 to 20 business days after review (par-09).'
+    - 'Route JLC global sourcing: need 3 for 3 boards, spares 1 (parts/spares.csv), buy quantity 4, none held in the JLC library. Stock: JLC 0 (database of 2026-12-08), DigiKey 334 (2026-12-08 20:45 UTC to 21:39 UTC). Decided on 2026-12-03 by the user: the 2-RX ADC is the LTC2292 again, because the board, layout and firmware are designed around it; the AD9238BSTZ-65 (JLC C514277, par-15, par-16) is the fallback. Lead time at DigiKey 10 weeks; JLC global sourcing quotes 9 to 20 business days after review (par-09).'
   - - Ways to close it
     - Order 4 through JLC global sourcing now (206.56 USD at DigiKey's price; JLC shows its own price in Parts Manager). If it falls through, the fallback needs the par-16 schematic and layout changes applied again.
   - - Where it closes
@@ -575,12 +615,12 @@ slides:
   figure: board_u8_adc.png
   fig_w: 3.2
   sources:
-  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 20:50 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
   - docs/par-03-choices.md (adc)
   - docs/board-changes.md (U8 back to the LTC2292)
   - parts/out/watch.csv
 - layout: followup
-  title: '5. Clock generator: follow-up, buy now'
+  title: '4. Clock generator: follow-up, buy now'
   tag: Buy now
   fields:
   - - Issue
@@ -588,7 +628,7 @@ slides:
   - - Why it matters
     - JLC has no row for it, so it comes only through global sourcing or from DigiKey.
   - - What is known
-    - 'Route JLC global sourcing: need 3 for 3 boards, spares 2 (parts/spares.csv), buy quantity 5, none held in the JLC library. Stock: JLC 0 (database of 2026-12-08), DigiKey 5,025 (2026-12-08 20:45 UTC to 20:50 UTC). The industrial grade PL133-37TI-R (-40 to 85 C) is the part on both boards since 2026-12-03. The commercial grade PL133-37TC-R (JLC C626278, 0 to 70 C) was the 1-RX choice before; its stock was not checked in this run.'
+    - 'Route JLC global sourcing: need 3 for 3 boards, spares 2 (parts/spares.csv), buy quantity 5, none held in the JLC library. Stock: JLC 0 (database of 2026-12-08), DigiKey 5,025 (2026-12-08 20:45 UTC to 21:39 UTC). The industrial grade PL133-37TI-R (-40 to 85 C) is the part on both boards since 2026-12-03. The commercial grade PL133-37TC-R (JLC C626278, 0 to 70 C) was the 1-RX choice before; its stock was not checked in this run.'
   - - Ways to close it
     - Order 5 through JLC global sourcing with the ADC order (3.50 USD).
   - - Where it closes
@@ -598,11 +638,11 @@ slides:
   figure: board_u6_clock.png
   fig_w: 3.2
   sources:
-  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 20:50 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
   - docs/par-03-choices.md (tgrade)
   - parts/out/routes.csv
 - layout: followup
-  title: '6. Baluns: follow-up, buy now'
+  title: '5. Baluns: follow-up, buy now'
   tag: Buy now
   fields:
   - - Issue
@@ -610,7 +650,7 @@ slides:
   - - Why it matters
     - No JLC-stocked 50:50 balun fits the 0805 five-terminal footprint.
   - - What is known
-    - 'Route JLC global sourcing: need 9 for 3 boards, spares 5 (parts/spares.csv), buy quantity 14, none held in the JLC library. Stock: JLC 0 (database of 2026-12-08), DigiKey 6,858 (2026-12-08 20:45 UTC to 20:50 UTC). The Johanson part is upstream''s and ADI''s reference balun for the ADL5802. DigiKey lead time 18 weeks; JLC global sourcing 9 to 20 business days (par-09). A customs fee is not stated on the JLC page. The TDK HHM1907B1 (0402, JLC stock 7,724) would need a footprint change and was not taken (2026-12-03).'
+    - 'Route JLC global sourcing: need 9 for 3 boards, spares 5 (parts/spares.csv), buy quantity 14, none held in the JLC library. Stock: JLC 0 (database of 2026-12-08), DigiKey 6,858 (2026-12-08 20:45 UTC to 21:39 UTC). The Johanson part is upstream''s and ADI''s reference balun for the ADL5802. DigiKey lead time 18 weeks; JLC global sourcing 9 to 20 business days (par-09). A customs fee is not stated on the JLC page. The TDK HHM1907B1 (0402, JLC stock 7,724) would need a footprint change and was not taken (2026-12-03).'
   - - Ways to close it
     - Order 14 through JLC global sourcing with the ADC order (10.61 USD).
   - - Where it closes
@@ -620,11 +660,11 @@ slides:
   figure: board_u26_baluns.png
   fig_w: 3.2
   sources:
-  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 20:50 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
   - docs/par-03-choices.md (balun)
   - parts/out/watch.csv
 - layout: followup
-  title: '7. Mixer: follow-up, buy now'
+  title: '6. Mixer: follow-up, buy now'
   tag: Buy now
   fields:
   - - Issue
@@ -632,7 +672,7 @@ slides:
   - - Why it matters
     - What is needed beyond the 3 bought parts can only come from DigiKey.
   - - What is known
-    - 'Route JLC global sourcing: need 3 for 3 boards, spares 2 (parts/spares.csv), buy quantity 5, 3 held in the JLC library. Stock: JLC 3 (database of 2026-12-08), DigiKey 1,469 (2026-12-08 20:45 UTC to 20:50 UTC). No pin-compatible substitute is on record (the single-channel ADL5801 was declined in par-03). DigiKey lead time 10 weeks.'
+    - 'Route JLC global sourcing: need 3 for 3 boards, spares 2 (parts/spares.csv), buy quantity 5, 3 held in the JLC library. Stock: JLC 3 (database of 2026-12-08), DigiKey 1,469 (2026-12-08 20:45 UTC to 21:39 UTC). No pin-compatible substitute is on record (the single-channel ADL5801 was declined in par-03). DigiKey lead time 10 weeks.'
   - - Ways to close it
     - Order 2 through JLC global sourcing with the ADC order (49.86 USD), or accept no spare.
   - - Where it closes
@@ -642,10 +682,221 @@ slides:
   figure: board_u29_mixer.png
   fig_w: 3.2
   sources:
-  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 20:50 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
   - parts/inventory.csv
   - parts/spares.csv
   - docs/par-03-choices.md (mixer)
+- layout: followup
+  title: '7. 100 nF 0402: follow-up, no DigiKey stock'
+  tag: At risk
+  fields:
+  - - Issue
+    - 'CL05B104KO5NNNC (LCSC C1525), the 47 decoupling capacitors of the 100 nF 0402 line: JLC holds 42,037,454 for a buy quantity of 141; DigiKey holds 0 (DigiKey stock 0 under 2 x need 141).'
+  - - Why it matters
+    - DigiKey is no second source for this exact part; only JLC is.
+  - - What is known
+    - 'Route JLC stock: need 141 for 3 boards, spares 0 (parts/spares.csv), buy quantity 141, none held in the JLC library. Stock: JLC 42,037,454 (database of 2026-12-08), DigiKey 0 (2026-12-08 20:45 UTC to 21:39 UTC). DigiKey lists it as Active with a lead time of 61 weeks. JLC''s price is 0.002 USD at quantity 1.'
+  - - Ways to close it
+    - None needed while JLC holds 42,037,454. If JLC stock falls, any X7R 100 nF 0402 of the same voltage is a drop-in (not stock-checked here).
+  - - Where it closes
+    - With the assembly order; ./run parts/availability_report.py re-checks stock.
+  - - Decision needed
+    - Accept the flag, or name a second 100 nF part for the watch list. No part change is proposed.
+  figure: board_c_100n_0402.png
+  fig_w: 3.2
+  sources:
+  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  - parts/out/routes.csv
+- layout: followup
+  title: '8. 10 uF 0805: follow-up, no DigiKey stock'
+  tag: At risk
+  fields:
+  - - Issue
+    - 'CL21A106KAYNNNE (LCSC C15850), the 31 capacitors of the 10 uF 0805 line: JLC holds 9,237,493 for a buy quantity of 93; DigiKey holds 0 (DigiKey stock 0 under 2 x need 93).'
+  - - Why it matters
+    - DigiKey is no second source for this exact part; only JLC is.
+  - - What is known
+    - 'Route JLC stock: need 93 for 3 boards, spares 0 (parts/spares.csv), buy quantity 93, none held in the JLC library. Stock: JLC 9,237,493 (database of 2026-12-08), DigiKey 0 (2026-12-08 20:45 UTC to 21:39 UTC). DigiKey lists it as Active with a lead time of 61 weeks. JLC''s price is 0.022 USD at quantity 1.'
+  - - Ways to close it
+    - None needed while JLC holds 9,237,493. If JLC stock falls, a 10 uF 0805 X5R or X7R of the same voltage is a drop-in (not stock-checked here).
+  - - Where it closes
+    - With the assembly order; ./run parts/availability_report.py re-checks stock.
+  - - Decision needed
+    - Accept the flag. No part change is proposed.
+  figure: board_c_10u_0805.png
+  fig_w: 3.2
+  sources:
+  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  - parts/out/routes.csv
+- layout: followup
+  title: '9. 4.7 uF 0603: follow-up, no DigiKey stock'
+  tag: At risk
+  fields:
+  - - Issue
+    - 'CL10A475KO8NNNC (LCSC C19666), 9 capacitors: JLC holds 3,469,780 for a buy quantity of 27; DigiKey holds 0 (DigiKey stock 0 under 2 x need 27).'
+  - - Why it matters
+    - DigiKey is no second source for this exact part; only JLC is.
+  - - What is known
+    - 'Route JLC stock: need 27 for 3 boards, spares 0 (parts/spares.csv), buy quantity 27, none held in the JLC library. Stock: JLC 3,469,780 (database of 2026-12-08), DigiKey 0 (2026-12-08 20:45 UTC to 21:39 UTC). DigiKey lists it as Active with a lead time of 61 weeks. JLC''s price is 0.014 USD at quantity 1.'
+  - - Ways to close it
+    - None needed while JLC holds 3,469,780. If JLC stock falls, a 4.7 uF 0603 of the same voltage is a drop-in (not stock-checked here).
+  - - Where it closes
+    - With the assembly order; ./run parts/availability_report.py re-checks stock.
+  - - Decision needed
+    - Accept the flag. No part change is proposed.
+  figure: board_c_4u7_0603.png
+  fig_w: 3.2
+  sources:
+  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  - parts/out/routes.csv
+- layout: followup
+  title: '10. 1 uF 0603 (a): follow-up, no DigiKey stock'
+  tag: At risk
+  fields:
+  - - Issue
+    - 'CL10A105KB8NNNC (LCSC C15849), 4 capacitors: JLC holds 13,831,006 for a buy quantity of 12; DigiKey holds 0 (DigiKey stock 0 under 2 x need 12).'
+  - - Why it matters
+    - DigiKey is no second source for this exact part; only JLC is.
+  - - What is known
+    - 'Route JLC stock: need 12 for 3 boards, spares 0 (parts/spares.csv), buy quantity 12, none held in the JLC library. Stock: JLC 13,831,006 (database of 2026-12-08), DigiKey 0 (2026-12-08 20:45 UTC to 21:39 UTC). DigiKey lists it as Active with a lead time of 61 weeks. JLC''s price is 0.009 USD at quantity 1.'
+  - - Ways to close it
+    - None needed while JLC holds 13,831,006. If JLC stock falls, a 1 uF 0603 of the same voltage is a drop-in (not stock-checked here).
+  - - Where it closes
+    - With the assembly order; ./run parts/availability_report.py re-checks stock.
+  - - Decision needed
+    - Accept the flag. No part change is proposed.
+  figure: board_c_1u_0603_a.png
+  fig_w: 3.2
+  sources:
+  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  - parts/out/routes.csv
+- layout: followup
+  title: '11. 1 uF 0603 (b): follow-up, no DigiKey stock'
+  tag: At risk
+  fields:
+  - - Issue
+    - 'CL10B105KA8NNNC (LCSC C29936), 4 capacitors: JLC holds 2,555,138 for a buy quantity of 12; DigiKey holds 0 (DigiKey stock 0 under 2 x need 12).'
+  - - Why it matters
+    - DigiKey is no second source for this exact part; only JLC is.
+  - - What is known
+    - 'Route JLC stock: need 12 for 3 boards, spares 0 (parts/spares.csv), buy quantity 12, none held in the JLC library. Stock: JLC 2,555,138 (database of 2026-12-08), DigiKey 0 (2026-12-08 20:45 UTC to 21:39 UTC). DigiKey lists it as Active with a lead time of 61 weeks. JLC''s price is 0.01 USD at quantity 1.'
+  - - Ways to close it
+    - None needed while JLC holds 2,555,138. If JLC stock falls, a 1 uF 0603 of the same voltage is a drop-in (not stock-checked here).
+  - - Where it closes
+    - With the assembly order; ./run parts/availability_report.py re-checks stock.
+  - - Decision needed
+    - Accept the flag. No part change is proposed.
+  figure: board_c_1u_0603_b.png
+  fig_w: 3.2
+  sources:
+  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  - parts/out/routes.csv
+- layout: followup
+  title: '12. 100 uF 1210: follow-up, no DigiKey stock'
+  tag: At risk
+  fields:
+  - - Issue
+    - 'CL32A107MPVNNNE (LCSC C23742): JLC holds 62,791 for a buy quantity of 3; DigiKey holds 0 (DigiKey stock 0 under 2 x need 3).'
+  - - Why it matters
+    - DigiKey is no second source for this exact part; only JLC is.
+  - - What is known
+    - 'Route JLC stock: need 3 for 3 boards, spares 0 (parts/spares.csv), buy quantity 3, none held in the JLC library. Stock: JLC 62,791 (database of 2026-12-08), DigiKey 0 (2026-12-08 20:45 UTC to 21:39 UTC). DigiKey lists it as Active with a lead time of 61 weeks. JLC''s price is 0.265 USD at quantity 1.'
+  - - Ways to close it
+    - None needed while JLC holds 62,791. If JLC stock falls, a 100 uF 1210 of the same voltage is a drop-in (not stock-checked here).
+  - - Where it closes
+    - With the assembly order; ./run parts/availability_report.py re-checks stock.
+  - - Decision needed
+    - Accept the flag. No part change is proposed.
+  figure: board_c181_100u.png
+  fig_w: 3.2
+  sources:
+  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  - parts/out/routes.csv
+- layout: followup
+  title: '13. 10 nF 0402: follow-up, no DigiKey stock'
+  tag: At risk
+  fields:
+  - - Issue
+    - 'GRM1555C1H103JE01D (LCSC C22400107), 4 capacitors: JLC holds 13,608 for a buy quantity of 12; DigiKey holds 0 (DigiKey stock 0 under 2 x need 12).'
+  - - Why it matters
+    - DigiKey is no second source for this exact part; only JLC is.
+  - - What is known
+    - 'Route JLC stock: need 12 for 3 boards, spares 0 (parts/spares.csv), buy quantity 12, none held in the JLC library. Stock: JLC 13,608 (database of 2026-12-08), DigiKey 0 (2026-12-08 20:45 UTC to 21:39 UTC). DigiKey lists it as Active with a lead time of 19 weeks. JLC''s price is 0.084 USD at quantity 1.'
+  - - Ways to close it
+    - None needed while JLC holds 13,608. If JLC stock falls, a 10 nF 0402 of the same voltage and dielectric is a drop-in (not stock-checked here).
+  - - Where it closes
+    - With the assembly order; ./run parts/availability_report.py re-checks stock.
+  - - Decision needed
+    - Accept the flag. No part change is proposed.
+  figure: board_c_10n_0402.png
+  fig_w: 3.2
+  sources:
+  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  - parts/out/routes.csv
+- layout: followup
+  title: '14. Buck regulators: follow-up, no DigiKey stock'
+  tag: At risk
+  fields:
+  - - Issue
+    - 'LMR51420YFDDCR (LCSC C7296200): JLC holds 8,107 for a buy quantity of 9; DigiKey holds 0 (DigiKey stock 0 under 2 x need 9).'
+  - - Why it matters
+    - DigiKey is no second source; the three regulators of the power sheet have no recorded alternative.
+  - - What is known
+    - 'Route JLC stock: need 9 for 3 boards, spares 0 (parts/spares.csv), buy quantity 9, none held in the JLC library. Stock: JLC 8,107 (database of 2026-12-08), DigiKey 0 (2026-12-08 20:45 UTC to 21:39 UTC). DigiKey lists it as Active with a lead time of 26 weeks. JLC''s price is 1.22 USD at quantity 1.'
+  - - Ways to close it
+    - None needed while JLC holds 8,107; add a candidate to parts/watch.csv if the risk is not accepted.
+  - - Where it closes
+    - With the assembly order; ./run parts/watch.py re-checks stock.
+  - - Decision needed
+    - Accept the flag, or name a candidate. The part choice is the user's.
+  figure: board_u17_buck.png
+  fig_w: 3.2
+  sources:
+  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  - parts/out/routes.csv
+- layout: followup
+  title: '15. LDO U21: follow-up, no DigiKey stock'
+  tag: At risk
+  fields:
+  - - Issue
+    - 'TPS7A4901DGNR (LCSC C16430): JLC holds 8,226 for a buy quantity of 3; DigiKey holds 0 (DigiKey stock 0 under 2 x need 3).'
+  - - Why it matters
+    - DigiKey is no second source; JLC alone supplies it.
+  - - What is known
+    - 'Route JLC stock: need 3 for 3 boards, spares 0 (parts/spares.csv), buy quantity 3, none held in the JLC library. Stock: JLC 8,226 (database of 2026-12-08), DigiKey 0 (2026-12-08 20:45 UTC to 21:39 UTC). DigiKey lists it as Active with a lead time of 26 weeks. U21 is the 10 V supply of the IF op-amps; the fallback on record is in decisions of analysis/13_parts_final (open since 2026-12-03).'
+  - - Ways to close it
+    - None needed while JLC holds 8,226; the fallback of report 13 is open if it falls.
+  - - Where it closes
+    - With the assembly order; ./run parts/watch.py re-checks stock.
+  - - Decision needed
+    - Accept the flag, or buy now. The part choice is the user's.
+  figure: board_u21_ldo.png
+  fig_w: 3.2
+  sources:
+  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  - parts/out/routes.csv
+  - analysis/13_parts_final item on U21
+- layout: followup
+  title: '16. USB bridge: follow-up, no DigiKey stock'
+  tag: At risk
+  fields:
+  - - Issue
+    - 'FT2232HL-REEL (LCSC C27882): JLC holds 315 for a buy quantity of 3; DigiKey holds 0 (DigiKey stock 0 under 2 x need 3).'
+  - - Why it matters
+    - DigiKey is no second source; JLC alone supplies the USB bridge.
+  - - What is known
+    - 'Route JLC stock: need 3 for 3 boards, spares 0 (parts/spares.csv), buy quantity 3, none held in the JLC library. Stock: JLC 315 (database of 2026-12-08), DigiKey 0 (2026-12-08 20:45 UTC to 21:39 UTC). DigiKey lists it as Active with a lead time of 50 weeks, so a restock there is not soon. JLC''s price is 10.38 USD at quantity 1.'
+  - - Ways to close it
+    - None needed while JLC holds 315; buy with the assembly order, or earlier into the JLC library.
+  - - Where it closes
+    - With the assembly order; ./run parts/availability_report.py re-checks stock.
+  - - Decision needed
+    - Accept the flag, or buy now. No part change is proposed.
+  figure: board_u33_usb.png
+  fig_w: 3.2
+  sources:
+  - parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  - parts/out/routes.csv
 - layout: table
   title: What changed since 2026-12-01
   head:
@@ -761,16 +1012,16 @@ slides:
     6: *id001
   max_h: 5.0
   note: New or removed lines, and lines whose stock moved by 20 % or more while under 100 × need, 2-RX only (snapshot 2026-12-08 against 2026-12-01; stock moves from the JLC database, the earlier check is dated 2026-12-01). 23 more lines moved by 20 % or more, all with over 100 × need; every change is in the report appendix.
-  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 20:50 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00; parts/out/availability/2026-12-08/changes.csv
+  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00; parts/out/availability/2026-12-08/changes.csv
 - layout: bullet
   title: Open decisions and next actions
   bullets:
   - 'Buy now, 5 lines, about 610.11 USD (U10, U26, U27, U28, U29, U6, U8): the global-sourcing orders and the VCO, whose only source is JLC with a thin stock.'
-  - 'Decide the 2 lines that need a replacement: U30 (FPGA), R19 (Y2 output coupling (was 0 ohm)). The FPGA is the real one; part choice is the user''s.'
+  - 'Decide the 1 lines that need a replacement: U30 (FPGA). The FPGA is the real one; part choice is the user''s.'
   - The other 75 JLC-stock lines (190.08 USD) go with the assembly order.
   - 'Spares and quantities are the user''s: change any in parts/spares.csv and rerun ./run parts/sourcing_routes.py --purchase-only'
   - 'Check each buy-now and at-risk line on the JLC page first: the database is daily and has no pre-order status.'
-  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 20:50 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
+  sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
 - layout: steps
   title: How to reproduce
   steps:

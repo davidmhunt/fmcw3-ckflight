@@ -55,29 +55,6 @@ items:
     map_note: 2-RX board.
     sources: [parts/out/watch.csv, docs/par-03-choices.md (fpga), analysis/13_parts_final item 1]
 
-  - key: r19_record
-    refs: R19
-    title: "R19: a record that duplicates C308"
-    name: R19
-    issue: >-
-      parts/final_parts.csv still has a fitted row R19 ("10 nF 0402 DC-cut capacitor (part named by par-12)", no
-      LCSC number), so the route check finds no part to stock-check.
-    known: >-
-      The same capacitor is the row C308 (CL05B103KB5NNNC, LCSC C15195, JLC stock more than 5 million, route JLC stock):
-      par-12 renamed the reference to C308 and the PCB keeps R19 until Update PCB. The row R19 stays in the record as
-      the old name.
-    why: >-
-      The row counts as a line that needs a replacement, though no part is missing: the capacitor is bought as C308.
-    ways: >-
-      Mark the R19 row not fitted, or drop it, in parts/final_parts.csv (a record change, outside this directive); the
-      next run of parts/sourcing_routes.py then has one needs-replacement line less.
-    closes: The next change to parts/final_parts.csv, or the change pass (Update PCB renames R19 to C308).
-    decision: Mark the R19 row not fitted. No part choice is involved.
-    followup_title: duplicate record
-    map: {refs: [Y2, R19], label: 40 MHz oscillator, zoom: 7}
-    map_note: 2-RX board. R19 (C308) sits at the Y2 oscillator output.
-    sources: [parts/final_parts.csv (R19, C308), docs/board-changes.md (Y2 output)]
-
   - key: u10_vco
     refs: U10
     title: "VCO (U10): only JLC has it, {jlc_stock} left"
@@ -181,3 +158,180 @@ items:
     map: {refs: [U29], label: Mixer, zoom: 9}
     map_note: 2-RX board.
     sources: [parts/inventory.csv, parts/spares.csv, docs/par-03-choices.md (mixer)]
+
+  # At risk by the DigiKey rule (stock under twice the need), found when par-21 asked DigiKey for every line
+  # (2026-12-08): DigiKey holds none of these exact parts, JLC holds far more than the buy quantity.
+  - key: c_100n_0402
+    refs: C1
+    title: "100 nF 0402 (C1 and 46 more): no DigiKey stock"
+    name: 100 nF 0402
+    issue: >-
+      {mpn} (LCSC {lcsc}), the 47 decoupling capacitors of the 100 nF 0402 line: JLC holds {jlc_stock} for a buy
+      quantity of {buy}; DigiKey holds {dk_stock} ({risk}).
+    known: >-
+      DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks. JLC's price is {jlc_price} USD at quantity 1.
+    why: DigiKey is no second source for this exact part; only JLC is.
+    ways: >-
+      None needed while JLC holds {jlc_stock}. If JLC stock falls, any X7R 100 nF 0402 of the same voltage is a
+      drop-in (not stock-checked here).
+    closes: With the assembly order; ./run parts/availability_report.py re-checks stock.
+    decision: Accept the flag, or name a second 100 nF part for the watch list. No part change is proposed.
+    followup_title: no DigiKey stock
+    map: {refs: [C1, C2, C4, C6], label: 100 nF decoupling (4 of 47), zoom: 6}
+    map_note: 2-RX board; four of the 47 capacitors.
+    sources: [parts/out/routes.csv]
+
+  - key: c_10u_0805
+    refs: C26
+    title: "10 uF 0805 (C26 and 30 more): no DigiKey stock"
+    name: 10 uF 0805
+    issue: >-
+      {mpn} (LCSC {lcsc}), the 31 capacitors of the 10 uF 0805 line: JLC holds {jlc_stock} for a buy quantity of
+      {buy}; DigiKey holds {dk_stock} ({risk}).
+    known: DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks. JLC's price is {jlc_price} USD at quantity 1.
+    why: DigiKey is no second source for this exact part; only JLC is.
+    ways: >-
+      None needed while JLC holds {jlc_stock}. If JLC stock falls, a 10 uF 0805 X5R or X7R of the same voltage is a
+      drop-in (not stock-checked here).
+    closes: With the assembly order; ./run parts/availability_report.py re-checks stock.
+    decision: Accept the flag. No part change is proposed.
+    followup_title: no DigiKey stock
+    map: {refs: [C26, C60, C61], label: 10 uF (3 of 31), zoom: 6}
+    map_note: 2-RX board; three of the 31 capacitors.
+    sources: [parts/out/routes.csv]
+
+  - key: c_4u7_0603
+    refs: C155
+    title: "4.7 uF 0603 (C155 and 8 more): no DigiKey stock"
+    name: 4.7 uF 0603
+    issue: >-
+      {mpn} (LCSC {lcsc}), 9 capacitors: JLC holds {jlc_stock} for a buy quantity of {buy}; DigiKey holds {dk_stock}
+      ({risk}).
+    known: DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks. JLC's price is {jlc_price} USD at quantity 1.
+    why: DigiKey is no second source for this exact part; only JLC is.
+    ways: None needed while JLC holds {jlc_stock}. If JLC stock falls, a 4.7 uF 0603 of the same voltage is a drop-in (not stock-checked here).
+    closes: With the assembly order; ./run parts/availability_report.py re-checks stock.
+    decision: Accept the flag. No part change is proposed.
+    followup_title: no DigiKey stock
+    map: {refs: [C155, C156, C157], label: 4.7 uF (3 of 9), zoom: 6}
+    map_note: 2-RX board; three of the 9 capacitors.
+    sources: [parts/out/routes.csv]
+
+  - key: c_1u_0603_a
+    refs: C12
+    title: "1 uF 0603 (C12, C89, C222, C249): no DigiKey stock"
+    name: 1 uF 0603 (a)
+    issue: >-
+      {mpn} (LCSC {lcsc}), 4 capacitors: JLC holds {jlc_stock} for a buy quantity of {buy}; DigiKey holds {dk_stock}
+      ({risk}).
+    known: DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks. JLC's price is {jlc_price} USD at quantity 1.
+    why: DigiKey is no second source for this exact part; only JLC is.
+    ways: None needed while JLC holds {jlc_stock}. If JLC stock falls, a 1 uF 0603 of the same voltage is a drop-in (not stock-checked here).
+    closes: With the assembly order; ./run parts/availability_report.py re-checks stock.
+    decision: Accept the flag. No part change is proposed.
+    followup_title: no DigiKey stock
+    map: {refs: [C12, C89, C222, C249], label: 1 uF (CL10A105KB8NNNC), zoom: 6}
+    map_note: 2-RX board.
+    sources: [parts/out/routes.csv]
+
+  - key: c_1u_0603_b
+    refs: C19
+    title: "1 uF 0603 (C19, C20, C217, C218): no DigiKey stock"
+    name: 1 uF 0603 (b)
+    issue: >-
+      {mpn} (LCSC {lcsc}), 4 capacitors: JLC holds {jlc_stock} for a buy quantity of {buy}; DigiKey holds {dk_stock}
+      ({risk}).
+    known: DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks. JLC's price is {jlc_price} USD at quantity 1.
+    why: DigiKey is no second source for this exact part; only JLC is.
+    ways: None needed while JLC holds {jlc_stock}. If JLC stock falls, a 1 uF 0603 of the same voltage is a drop-in (not stock-checked here).
+    closes: With the assembly order; ./run parts/availability_report.py re-checks stock.
+    decision: Accept the flag. No part change is proposed.
+    followup_title: no DigiKey stock
+    map: {refs: [C19, C20, C217, C218], label: 1 uF (CL10B105KA8NNNC), zoom: 6}
+    map_note: 2-RX board.
+    sources: [parts/out/routes.csv]
+
+  - key: c181_100u
+    refs: C181
+    title: "100 uF 1210 (C181): no DigiKey stock"
+    name: 100 uF 1210
+    issue: >-
+      {mpn} (LCSC {lcsc}): JLC holds {jlc_stock} for a buy quantity of {buy}; DigiKey holds {dk_stock} ({risk}).
+    known: DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks. JLC's price is {jlc_price} USD at quantity 1.
+    why: DigiKey is no second source for this exact part; only JLC is.
+    ways: None needed while JLC holds {jlc_stock}. If JLC stock falls, a 100 uF 1210 of the same voltage is a drop-in (not stock-checked here).
+    closes: With the assembly order; ./run parts/availability_report.py re-checks stock.
+    decision: Accept the flag. No part change is proposed.
+    followup_title: no DigiKey stock
+    map: {refs: [C181], label: 100 uF, zoom: 9}
+    map_note: 2-RX board.
+    sources: [parts/out/routes.csv]
+
+  - key: c_10n_0402
+    refs: C9
+    title: "10 nF 0402 (C9, C16, C37, C38): no DigiKey stock"
+    name: 10 nF 0402
+    issue: >-
+      {mpn} (LCSC {lcsc}), 4 capacitors: JLC holds {jlc_stock} for a buy quantity of {buy}; DigiKey holds {dk_stock}
+      ({risk}).
+    known: DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks. JLC's price is {jlc_price} USD at quantity 1.
+    why: DigiKey is no second source for this exact part; only JLC is.
+    ways: None needed while JLC holds {jlc_stock}. If JLC stock falls, a 10 nF 0402 of the same voltage and dielectric is a drop-in (not stock-checked here).
+    closes: With the assembly order; ./run parts/availability_report.py re-checks stock.
+    decision: Accept the flag. No part change is proposed.
+    followup_title: no DigiKey stock
+    map: {refs: [C9, C16, C37, C38], label: 10 nF, zoom: 6}
+    map_note: 2-RX board.
+    sources: [parts/out/routes.csv]
+
+  - key: u17_buck
+    refs: U17;U18;U19
+    title: "Buck regulators (U17-U19): no DigiKey stock"
+    name: Buck regulators
+    issue: >-
+      {mpn} (LCSC {lcsc}): JLC holds {jlc_stock} for a buy quantity of {buy}; DigiKey holds {dk_stock} ({risk}).
+    known: DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks. JLC's price is {jlc_price} USD at quantity 1.
+    why: DigiKey is no second source; the three regulators of the power sheet have no recorded alternative.
+    ways: None needed while JLC holds {jlc_stock}; add a candidate to parts/watch.csv if the risk is not accepted.
+    closes: With the assembly order; ./run parts/watch.py re-checks stock.
+    decision: Accept the flag, or name a candidate. The part choice is the user's.
+    followup_title: no DigiKey stock
+    map: {refs: [U17, U18, U19], label: Buck regulators, zoom: 8}
+    map_note: 2-RX board.
+    sources: [parts/out/routes.csv]
+
+  - key: u21_ldo
+    refs: U21
+    title: "LDO (U21): no DigiKey stock"
+    name: LDO U21
+    issue: >-
+      {mpn} (LCSC {lcsc}): JLC holds {jlc_stock} for a buy quantity of {buy}; DigiKey holds {dk_stock} ({risk}).
+    known: >-
+      DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks. U21 is the 10 V supply of the IF
+      op-amps; the fallback on record is in decisions of analysis/13_parts_final (open since 2026-12-03).
+    why: DigiKey is no second source; JLC alone supplies it.
+    ways: None needed while JLC holds {jlc_stock}; the fallback of report 13 is open if it falls.
+    closes: With the assembly order; ./run parts/watch.py re-checks stock.
+    decision: Accept the flag, or buy now. The part choice is the user's.
+    followup_title: no DigiKey stock
+    map: {refs: [U21], label: LDO, zoom: 9}
+    map_note: 2-RX board.
+    sources: [parts/out/routes.csv, analysis/13_parts_final item on U21]
+
+  - key: u33_usb
+    refs: U33
+    title: "USB bridge (U33): no DigiKey stock"
+    name: USB bridge
+    issue: >-
+      {mpn} (LCSC {lcsc}): JLC holds {jlc_stock} for a buy quantity of {buy}; DigiKey holds {dk_stock} ({risk}).
+    known: >-
+      DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks, so a restock there is not soon. JLC's
+      price is {jlc_price} USD at quantity 1.
+    why: DigiKey is no second source; JLC alone supplies the USB bridge.
+    ways: None needed while JLC holds {jlc_stock}; buy with the assembly order, or earlier into the JLC library.
+    closes: With the assembly order; ./run parts/availability_report.py re-checks stock.
+    decision: Accept the flag, or buy now. No part change is proposed.
+    followup_title: no DigiKey stock
+    map: {refs: [U33], label: USB bridge, zoom: 9}
+    map_note: 2-RX board.
+    sources: [parts/out/routes.csv]

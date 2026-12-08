@@ -208,6 +208,29 @@ def committed():
         return list(csv.DictReader(fh))
 
 
+def test_every_line_has_a_digikey_answer_or_says_why_not():
+    """par-21 review: DigiKey is asked for every line, not only the thin ones. A line has a check
+    time, and either a stock figure, `not listed at DigiKey`, or the note that it was not asked."""
+    for r in committed():
+        assert r["dk_checked"] or "DigiKey not asked" in r["note"], f"{r['refs'][:20]}: no DigiKey check"
+        if r["dk_checked"] and r["dk_stock"] == "":
+            assert "not listed at DigiKey" in r["note"], f"{r['refs'][:20]}: blank DigiKey stock"
+        if r["dk_stock"] != "":
+            assert r["lifecycle"], f"{r['refs'][:20]}: DigiKey stock without a lifecycle"
+
+
+def test_a_part_digikey_does_not_list_is_not_stock_zero():
+    def none_listed(term, need):
+        return {"stock": None, "lifecycle": "", "checked": "2026-12-08T10:00+00:00"}
+    rec = sr.evaluate(row(lcsc="C1"), 3, {}, jlc, none_listed, {}, [])
+    assert rec["dk_stock"] == "" and rec["dk_checked"] and "not listed at DigiKey" in rec["note"]
+    assert rec["at_risk"] == "" and rec["route"] == "jlc-stock"
+
+
+def test_r19_is_not_a_route_line():
+    assert "R19" not in {x for r in committed() for x in r["refs"].split(";")}
+
+
 def test_every_fitted_line_of_the_2rx_has_exactly_one_route():
     want = [r["refs"] for r in fp.load_parts()
             if r["board"] == "2rx" and r["fitted"] == "yes" and r["route"]]

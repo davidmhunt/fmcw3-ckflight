@@ -93,8 +93,8 @@ references the item names.
   22_runbooks had moved to the template and were not in the test's list) and the par-13 deck tests (rx1-05 was still
   listed as awaiting review although done; `deck.yaml` was stale).
 - The 1-RX items 14 to 18 are kept as the record, marked shelved (2026-12-08); they are not rechecked against stock.
-- R19 (item 4) is a stale duplicate record of C308 and still reads as a line that needs a replacement in
-  `parts/out/routes.csv` until the row of `parts/final_parts.csv` is marked not fitted (the user decides).
+- R19 (item 4) is the old reference of C308. Its 2-RX row of `parts/final_parts.csv` is marked not fitted (par-21
+  review), so it is not a route line; the capacitor is bought as C308 (JLC stock). The PCB keeps R19 until Update PCB.
 - The build needs the datasheet files of `datasheets/files/` (gitignored) for the S-parameter figures of
   `analysis/02_pa`; copy them from another checkout where the worktree lacks them.
 - A clean checkout cannot build it before the analyses it reads from have been built (the order above).

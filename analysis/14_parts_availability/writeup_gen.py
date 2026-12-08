@@ -93,7 +93,7 @@ def item_md(it: ad.Item) -> str:
 def appendix_lines(data: ad.Data) -> str:
     rs = sorted(data.lines, key=lambda r: (ad.ROUTES.index(r["route"]), r["at_risk"] == "", r["refs"]))
     rows = [[ad.refs_text(r["refs"]), r["mpn"], r["route_label"], str(r["need"]), str(r["spares"]), str(r["buy_qty"]),
-             str(r["held"] or "-"), ad.fmt(r["jlc_stock"]), ad.fmt(r["dk_stock"]), r["lifecycle"] or "-",
+             str(r["held"] or "-"), ad.fmt(r["jlc_stock"]), ad.dk_text(r), r["lifecycle"] or "-",
              "-" if r["lead_weeks"] is None else str(r["lead_weeks"]), r["at_risk"] or "-"] for r in rs]
     return small(md_table(["Refs", "Part", "Route", "Need", "Spares", "Buy qty", "Held", "JLC stock", "DigiKey stock",
                            "Lifecycle", "Lead wk", "Risk"], rows))
@@ -101,7 +101,7 @@ def appendix_lines(data: ad.Data) -> str:
 
 def appendix_purchase(data: ad.Data) -> str:
     rows = [[ad.refs_text(p["refs"]), p["mpn"] + (f" ({p['lcsc']})" if p["lcsc"] else ""), p["need"], p["spares"],
-             p["held"] or "-", p["buy_qty"], p["route"], p["jlc_db_stock"], p["dk_stock"] if p["dk_stock"] != "" else "-",
+             p["held"] or "-", p["buy_qty"], p["route"], p["jlc_db_stock"], p["dk_stock"] if p["dk_stock"] != "" else ("not listed" if p["dk_checked"] else "not asked"),
              p["unit_price"] or "-", p["ext_price"] or "-", p["buy_now"] or "-", p["at_risk"] or "-"] for p in data.purchase]
     tot = ad.sr.totals(data.purchase)
     rows.append(["Total", f"{sum(v['lines'] for v in tot.values())} lines", "", "", "",

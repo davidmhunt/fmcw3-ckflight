@@ -71,7 +71,7 @@ def buy_now_rows(data: ad.Data) -> list[list[str]]:
     rows = []
     for p in data.buy_now():
         part = p["mpn"] + (f" ({p['lcsc']})" if p["lcsc"] else "")
-        dk = p["dk_stock"] if p["dk_stock"] != "" else "no answer"
+        dk = p["dk_stock"] if p["dk_stock"] != "" else ("not listed" if p["dk_checked"] else "not asked")
         rows.append([ad.refs_text(p["refs"]), part, f"{p['need']} + {p['spares']}" + (f" - {p['held']} held" if p["held"] else ""),
                      p["buy_qty"], ad.ROUTE_LABEL[p["route"]], f"{p['jlc_db_stock']} / {dk}", p["unit_price"], p["ext_price"],
                      p["at_risk"] or ""])
@@ -101,7 +101,7 @@ def global_rows(data: ad.Data) -> list[list[str]]:
     for r in data.of("global-sourcing"):
         p = data.to_buy(r)
         out.append([ad.refs_text(r["refs"]), r["mpn"], f"{r['need']} + {r['spares']}", str(r["held"] or "-"),
-                    str(p["buy_qty"]) if p else "0", ad.fmt(r["jlc_stock"]), ad.fmt(r["dk_stock"]),
+                    str(p["buy_qty"]) if p else "0", ad.fmt(r["jlc_stock"]), ad.dk_text(r),
                     ad.usd(r["dk_unit_price"]), "-" if r["lead_weeks"] is None else str(r["lead_weeks"]),
                     p["ext_price"] if p else "-"])
     return out
@@ -112,7 +112,7 @@ GLOBAL_HEAD = ["Refs", "Part", "Need + spares", "Held", "To buy", "JLC stock", "
 
 
 def replace_rows(data: ad.Data) -> list[list[str]]:
-    return [[ad.refs_text(r["refs"]), r["mpn"], str(r["need"]), ad.fmt(r["jlc_stock"]), ad.fmt(r["dk_stock"]),
+    return [[ad.refs_text(r["refs"]), r["mpn"], str(r["need"]), ad.fmt(r["jlc_stock"]), ad.dk_text(r),
              r["candidates"] or "none on record", r["note"] or "-"] for r in data.of("needs-replacement")]
 
 
@@ -123,7 +123,7 @@ def direct_rows(data: ad.Data) -> list[list[str]]:
     out = []
     for r in data.of("digikey-direct"):
         p = data.to_buy(r)
-        out.append([ad.refs_text(r["refs"]), r["mpn"], f"{r['need']} + {r['spares']}", ad.fmt(r["dk_stock"]),
+        out.append([ad.refs_text(r["refs"]), r["mpn"], f"{r['need']} + {r['spares']}", ad.dk_text(r),
                     ad.usd(r["dk_unit_price"]), str(p["buy_qty"]) if p else "0", p["ext_price"] if p else "-",
                     "-" if r["lead_weeks"] is None else str(r["lead_weeks"])])
     return out
@@ -134,7 +134,7 @@ DIRECT_HEAD = ["Refs", "Part", "Need + spares", "DigiKey stock", "DigiKey USD", 
 
 def risk_rows(data: ad.Data) -> list[list[str]]:
     return [[ad.refs_text(r["refs"]), r["mpn"], r["route_label"], r["risk"], ad.fmt(r["jlc_stock"]),
-             ad.fmt(r["dk_stock"]), r["lifecycle"] or "-"] for r in data.at_risk()]
+             ad.dk_text(r), r["lifecycle"] or "-"] for r in data.at_risk()]
 
 
 RISK_HEAD = ["Refs", "Part", "Route", "Why it is at risk", "JLC stock", "DigiKey stock", "Lifecycle"]
@@ -181,14 +181,14 @@ def issue_text(it: ad.Item) -> str:
         return it.text("issue")
     r = it.line
     return (f"{r['mpn']}: route {r['route_label']}; need {r['need']} + {r['spares']} spares; JLC {ad.fmt(r['jlc_stock'])}, "
-            f"DigiKey {ad.fmt(r['dk_stock'])}.")
+            f"DigiKey {ad.dk_text(r)}.")
 
 
 def known_text(it: ad.Item) -> str:
     r = it.line
     parts = [f"Route {r['route_label']}: need {r['need']} for {it.data.boards} boards, spares {r['spares']} "
              f"(parts/spares.csv), buy quantity {r['buy_qty']}, {r['held'] or 'none'} held in the JLC library.",
-             f"Stock: JLC {ad.fmt(r['jlc_stock'])} (database of {it.data.db}), DigiKey {ad.fmt(r['dk_stock'])} "
+             f"Stock: JLC {ad.fmt(r['jlc_stock'])} (database of {it.data.db}), DigiKey {ad.dk_text(r)} "
              f"({it.data.dk_window()})."]
     if it.e.get("known"):
         parts.append(it.text("known"))
@@ -244,7 +244,7 @@ def method_slide(data: ad.Data) -> dict:
                 {"head": "1. Need", "lines": [f"Refs per board {X} {b} boards", "+ spares from parts/spares.csv",
                                               "no default spare count"]},
                 {"head": "2. Stock", "lines": ["JLC: database stock + what the JLC library holds",
-                                                "DigiKey: live answer by MPN", "dated: see the answer slide"]},
+                                                "DigiKey: asked for every line by MPN", "dated: see the answer slide"]},
                 {"head": "3. Route", "lines": ["First rule that holds, below",
                                                f"At risk: not for new designs, or DigiKey under 2 {X} need",
                                                f"Buy now: DigiKey route, or JLC only and under {f} {X} buy qty"]}],

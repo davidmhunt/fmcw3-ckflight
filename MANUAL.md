@@ -330,8 +330,8 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   DigiKey stock is known and under twice the need. Spares are yours: `parts/spares.csv`
   (`board,mpn,spares,source`, seeded from the list of 2026-12-03 in `docs/par-03-choices.md`); a line
   with no row has none, and the tool never adds a default. DigiKey answers come from the cache
-  under `parts/cache/digikey/`; `--live` asks DigiKey (keys in `.env`) for the lines JLC cannot
-  cover or covers with under 5 x the buy quantity, and caches the answer. `--check` validates
+  under `parts/cache/digikey/`; `--live` asks DigiKey (keys in `.env`) for every line the cache has
+  no answer for, and caches it (so each line carries DigiKey stock, lifecycle and lead weeks). `--check` validates
   `parts/spares.csv` only. It also writes the purchase list `parts/out/purchase_list.csv` (per
   line: refs, need, spares, what you hold, quantity to buy, route and source, stock, unit and
   extended price, a `buy now` mark for global-sourcing lines and for JLC-stock lines where JLC is

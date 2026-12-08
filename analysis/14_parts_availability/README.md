@@ -87,8 +87,11 @@ database lags the live site.
 
 - Stock moves daily and the JLC database lags the live site; pre-order status is not in the database. A new check
   changes every number of the report.
-- The R19 row of `parts/final_parts.csv` duplicates C308 (par-12 renamed the reference) and counts as a line that needs a
-  replacement; the report says so (follow-up 2). Marking the row not fitted is a record change outside par-21.
+- The 2-RX row R19 of `parts/final_parts.csv` (the old reference of C308, par-12) is marked not fitted, so it is not a
+  route line; the capacitor is the C308 line.
 - The snapshot tool still writes 1-RX lines into the snapshot folder; this report ignores them.
-- A line DigiKey did not answer for is not flagged for stock, only for lifecycle (the note column says so).
+- `parts/sourcing_routes.py --live` asks DigiKey for every line. DigiKey stock reads `not listed` where DigiKey has
+  no such part (generic resistors, for example; not flagged for stock) and `not asked` where the line has no
+  manufacturer part number to ask for (the header J2); a figure of 0 is a listed part with no stock, and that is
+  flagged at risk (under twice the need). DigiKey times are the times of the cached answers.
 - No circuit or model to open in a GUI.

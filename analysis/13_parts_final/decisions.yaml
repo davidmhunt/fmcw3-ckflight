@@ -650,7 +650,7 @@ items:
   - id: 8
     key: mixer
     title: "Mixer (U29): keep the ADL5802"
-    reason: "ADL5801 declined. 3 bought ahead for the 1-RX; 3 more come through sourcing for the 2-RX"
+    reason: "ADL5801 declined. 3 ADL5802 are held in the JLC library (inventory of 2026-12-08); 2 more come through global sourcing for the 2-RX"
     page: 1
     boards: Both
     board_change: No board change
