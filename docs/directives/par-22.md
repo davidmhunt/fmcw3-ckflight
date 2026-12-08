@@ -37,20 +37,26 @@ the build, and the records show the FPGA (U30) as bought.
    `kicad-cli`. Field-only changes (MPN, DigiKey and LCSC fields from par-04) are one summary
    row, not one slide each. Each change is matched to its decision in `decisions.yaml`; a change
    with no decision, or a decision with no change, fails the build.
-4. Deck and report 13, 2-RX only: "Changes to the existing 2-RX board". Title slide with the
-   subtitle "Prepared by: David Hunt"; an outline of every change with pills (kind of change,
-   board impact, sourcing route); one slide per change, tagged "Change N", with a left table
-   (upstream, now, why, fallback, how it is sourced, status) and the board image with the part
-   highlighted on the right; the decisions of 2026-12-03 with their fallbacks; dates only in a
-   Status row; words, not identifiers, in titles and body. The 1-RX is one backup slide (shelved
+4. Deck and report 13, 2-RX only: "Changes to the existing 2-RX board", built to
+   `docs/design-review-decks.md` (the user, 2026-12-08: every deck works as a design review;
+   `standard: design-review` in deck.yaml, `tests/test_deck_standard.py` passes). Purpose and
+   decisions needed; the bottom line (every change in one table with its status and route); one
+   slide per change, tagged "Change N", with an assertion title, a left table (upstream, now,
+   why, fallback, how it is sourced, status) and the board image with the part highlighted on the
+   right, changes with a decision or a risk first; the decisions of 2026-12-03 with their
+   fallbacks; risks and actions; Backup (design targets, the full parts table, how to reproduce). The 1-RX is one backup slide (shelved
    2026-12-08, where its record is). A closing slide says that the design changes the analyses
    find (ana-09's change list) are added to this deck, so it stays the one review of changes.
    At most 30 slides. `analysis/19_schematic_changes/README.md` says deck 13 replaces it for
    review; the folder stays as the history.
-5. Deck and report 14, 2-RX only: "Where every 2-RX part comes from". The answer first: counts
-   per route and what to buy now, then the purchase list, the at-risk lines with their stock and
-   the date and time of the check, and what changed since the last check (U30 bought). No 1-RX
-   rows; one line that the 1-RX is shelved. Same style as deck 13. At most 30 slides.
+5. Deck and report 14, 2-RX only: "Where every 2-RX part comes from", to the same standard.
+   Purpose and decisions needed (what to buy now, which risks to accept); the bottom line (counts
+   per route, the purchase total); the purchase list; one slide only for a line with a decision
+   or a real supply risk (single source with thin stock, needs a replacement); lines that share a
+   finding (for example "DigiKey has no second source" on jellybean capacitors) are one row of
+   an aggregated table with a count, not one slide each; what changed since the last check (U30
+   bought); risks and actions; Backup (per-route tables, stock against need, how to reproduce,
+   the 1-RX line). Stock on main slides carries the day of the check; the time only in Backup.
 6. Tests: deck 13's change list equals the net diff of step 3; neither deck mentions the 1-RX
    outside its backup slide; no identifier in titles or body text (as
    `tests/test_requirements_deck.py` checks); U30 is held and not on the purchase list; the
@@ -61,7 +67,9 @@ the build, and the records show the FPGA (U30) as bought.
   and its change list is the one the build diffs from the two schematics.
 - Every change in deck 13 shows upstream, now, why, the fallback and its sourcing route.
 - Deck 14 opens on the counts per route and the purchase list; U30 is held and not on the list.
-- Neither deck carries the 1-RX outside one backup slide; each has at most 30 slides.
+- Neither deck carries the 1-RX outside one backup slide; each has at most 30 slides before Backup.
+- Both decks set `standard: design-review` and pass `tests/test_deck_standard.py`; deck 14 has no
+  per-line slide for a line whose only finding it shares with others.
 - `parts/global_stock.csv` rows carry their date, and the route check reads them.
 
 ## Review
@@ -87,3 +95,6 @@ the build, and the records show the FPGA (U30) as bought.
 - `./run *`
 
 ## Log
+- 2026-12-08: steps 4 and 5 and Acceptance follow `docs/design-review-decks.md` (the user's
+  feedback on decks 13, 14, 17, 18 and 30); the standard and its test are copied in with this
+  amendment, identical to friday/analysis 2b4f8eb.
