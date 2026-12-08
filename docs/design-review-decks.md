@@ -55,5 +55,10 @@ deck that sets `standard: design-review` in its `deck.yaml`.
 - Repetitive items are aggregated: ten lines with the same finding ("DigiKey has no second
   source") are one row with a count, not ten slides.
 - At most 30 slides before Backup (test); Backup is not limited.
+- Reference decks (the parts decks 13 and 14, the user 2026-12-08: "I wanted information on each
+  part/decision so that I could remind myself of everything") set `reference: true` in
+  deck.yaml: they keep one slide per part or decision, are not aggregated and have no slide limit.
+  They still open on purpose and decisions and the bottom line, order the item slides by
+  importance (decisions and risks first) and end on risks and actions.
 - The user may edit the built `.pptx` by hand. Before a rebuild, copy it to `reports/temp/` and
   fold the edits into the source (plain text files and generators), so the next build keeps them.

@@ -51,7 +51,8 @@ def test_opening_slides_and_backup(path):
     titles = [x.get("title") for x in s]
     assert "Backup" in titles, "a Backup divider ends the main deck"
     assert any(str(t).startswith("Risks and actions") for t in titles)
-    assert len(main_slides(deck)) <= 30
+    if not deck.get("reference"):  # reference decks keep one slide per part or decision (the user, 2026-12-08)
+        assert len(main_slides(deck)) <= 30
 
 
 @pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
