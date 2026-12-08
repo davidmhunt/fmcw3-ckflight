@@ -39,7 +39,8 @@ the build, and the records show the FPGA (U30) as bought.
    with no decision, or a decision with no change, fails the build.
 4. Deck and report 13, 2-RX only: "Changes to the existing 2-RX board", built to
    `docs/design-review-decks.md` (the user, 2026-12-08: every deck works as a design review;
-   `standard: design-review` in deck.yaml, `tests/test_deck_standard.py` passes). Purpose and
+   `standard: design-review` and `reference: true` in deck.yaml: one slide per change or
+   decision is kept; `tests/test_deck_standard.py` passes). Purpose and
    decisions needed; the bottom line (every change in one table with its status and route); one
    slide per change, tagged "Change N", with an assertion title, a left table (upstream, now,
    why, fallback, how it is sourced, status) and the board image with the part highlighted on the
@@ -51,10 +52,10 @@ the build, and the records show the FPGA (U30) as bought.
    review; the folder stays as the history.
 5. Deck and report 14, 2-RX only: "Where every 2-RX part comes from", to the same standard.
    Purpose and decisions needed (what to buy now, which risks to accept); the bottom line (counts
-   per route, the purchase total); the purchase list; one slide only for a line with a decision
-   or a real supply risk (single source with thin stock, needs a replacement); lines that share a
-   finding (for example "DigiKey has no second source" on jellybean capacitors) are one row of
-   an aggregated table with a count, not one slide each; what changed since the last check (U30
+   per route, the purchase total); the purchase list; one slide per follow-up line, as today (a
+   reference deck, `reference: true`: the user keeps a slide per part to remind themselves),
+   ordered by importance: decisions and real supply risks first (needs a replacement, single
+   source with thin stock), then the lines flagged only for a missing second source; what changed since the last check (U30
    bought); risks and actions; Backup (per-route tables, stock against need, how to reproduce,
    the 1-RX line). Stock on main slides carries the day of the check; the time only in Backup.
 6. Tests: deck 13's change list equals the net diff of step 3; neither deck mentions the 1-RX
@@ -67,9 +68,10 @@ the build, and the records show the FPGA (U30) as bought.
   and its change list is the one the build diffs from the two schematics.
 - Every change in deck 13 shows upstream, now, why, the fallback and its sourcing route.
 - Deck 14 opens on the counts per route and the purchase list; U30 is held and not on the list.
-- Neither deck carries the 1-RX outside one backup slide; each has at most 30 slides before Backup.
-- Both decks set `standard: design-review` and pass `tests/test_deck_standard.py`; deck 14 has no
-  per-line slide for a line whose only finding it shares with others.
+- Neither deck carries the 1-RX outside one backup slide.
+- Both decks set `standard: design-review` and `reference: true` and pass
+  `tests/test_deck_standard.py`; every change (13) and every follow-up line (14) keeps its slide,
+  ordered by importance.
 - `parts/global_stock.csv` rows carry their date, and the route check reads them.
 
 ## Review
@@ -100,3 +102,5 @@ the build, and the records show the FPGA (U30) as bought.
   amendment, identical to friday/analysis 2b4f8eb.
 - 2026-12-08: the user bought 4 FPGAs (step 1); the title-slide subtitle is only "Prepared by:
   David Hunt" (the user, on deck 13), added to the standard and its test.
+- 2026-12-08: decks 13 and 14 stay reference decks with a slide per part or decision (the user);
+  the aggregation in step 5 is dropped.
