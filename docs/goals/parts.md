@@ -84,6 +84,8 @@ Both are 3 boards.
 22. par-21: Sourcing report by route for the 2-RX (JLC stock, buy now through JLC global
    sourcing, needs a replacement), with the purchase list (added 2026-12-03 at the user's request;
    narrowed to the 2-RX 2026-12-08)
+23. par-22: 2-RX parts decks: deck 13 as the one review of changes to the existing board, deck 14
+   as availability and buying, the FPGA purchase recorded (added 2026-12-08 at the user's request)
 
 ## Notes
 - Written 2026-11-19 with goal `foundation`; re-check against `docs/surveys/upstream-survey.md`
