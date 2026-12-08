@@ -45,7 +45,9 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
   after par-17 and par-20 (the user, 2026-12-03, now that parts can be bought through JLC global
   sourcing: the 2-RX is back on the LTC2292 with the LP5907 at U39; rx1-07, once part of the
   baseline, is shelved with the 1-RX on 2026-12-08). spec-01 may run before par-20 is accepted;
-  ana-01 starts once par-20 is accepted, with `friday/parts` merged into this branch. The rf-01
+  ana-01 starts once par-20 is finished (done or awaiting review: the user, 2026-12-08, asked for
+  work to continue overnight with par-20 and par-21 awaiting review), with `friday/parts` merged
+  into this branch (done 2026-12-08, f3a3a64). The rf-01
   and rf-02 models are the starting point for ana-03. Retarget when the earlier goals land.
 - Review findings P8, I4 and I2 concerned the AD9238 and are closed by that decision; the
   directives no longer answer them.
@@ -98,6 +100,12 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
 - Reports and runbooks as in `docs/goals/parts.md` (the user, 2026-12-02): a review-ready report
   and deck in the style of analyses 13 and 14, the answer first, and a `README.md` runbook after
   `analysis/RUNBOOK_TEMPLATE.md`, indexed in `MANUAL.md`.
+- Decks read as design-review slides (the user, 2026-12-08, on deck 30; `analysis/30_requirements`
+  is the model): title-slide subtitle "Prepared by: David Hunt"; an outline with pills; one or two
+  slides per item, each tagged with the requirement it checks ("Requirement 3", the summary
+  layout's `tag`; numbers from `docs/requirements.md`); words, not identifiers, in titles and body
+  (ids only in the Sources line); dates only in a Status row; side material in a Backup section
+  after "How to reproduce"; at most 30 slides.
 - The firmware repo `davidmhunt/fmcw3-ckflight-fw` is read only (clone in `runs/fnd-01/fw`).
   Firmware-facing results go into `docs/firmware-requirements.md`, each with the firmware file,
   line and commit it concerns.
@@ -107,3 +115,6 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
 ## Log
 - 2026-12-08: amended to the 2-RX only (the user shelved the 1-RX, goal rx1-shelved); the title,
   Goal, the frozen-schematics and board rules and the ana-01 gate (par-20 only) changed.
+- 2026-12-08: the user asked for work to continue overnight; ana-01 may start with par-20 and
+  par-21 awaiting review (`friday/parts` merged); a rule added for the deck style of the
+  requirements review.
