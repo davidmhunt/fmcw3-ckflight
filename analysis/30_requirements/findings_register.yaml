@@ -79,7 +79,7 @@ findings:
     severity: C
     what: No ambient or cooling requirement existed, and the thermal results treated each part alone
     evidence: About 8 W on the board; par-16's note of a 41 to 82 C board rise in still air; 02_pa's junction estimate used junction-to-case from ambient
-    answered_by: ana-01 (board-level thermal with the PA and the 0 to 70 C requirement, REQ-06)
+    answered_by: ana-01 (board-level thermal with the PA and the 0 to 70 C requirement, REQ-05)
     options: A heat-sink or airflow note for the housing
     status: open
   - id: R1
@@ -159,7 +159,7 @@ findings:
     severity: B
     what: The firmware's decimation filter has no low-pass; everything from 1 to 20 MHz folds into the 0 to 1 MHz output
     evidence: fir_hpf_400khz_gain16.coe, 121 taps, decimate by 20, is a high-pass flat from 1 to 20 MHz; the 1.1 MHz buck tone lands at 0.9 MHz; costs 7 to 10 dB (8.1 dB on the 2-RX, capability brief); the "13 dB of decimation gain" of analyses 11 and 16 does not exist; found by rf-01 and two reviewers
-    answered_by: ana-04 (the filter the firmware needs, REQ-11, into docs/firmware-requirements.md)
+    answered_by: ana-04 (the filter the firmware needs, REQ-10, into docs/firmware-requirements.md)
     options: A band-pass decimation filter; the firmware repo's fir20.coe is a low-pass
     status: open
   - id: I2
@@ -199,7 +199,7 @@ findings:
     severity: B
     what: The host script's chirp starts at 5.20 GHz, below the HMC431LP4's band, and spans 800 MHz outside the required 5.60 to 5.90 GHz
     evidence: docs/firmware-asbuilt.md section 2 (FMCW3_record.py lines 35, 36); stages.csv gives the VCO band as 5.5 to 6.1 GHz; the real swept bandwidth on the bench is unknown
-    answered_by: ana-06 (VCO tuning against the REQ-02 band, chirp linearity); the host script is the user's to change
+    answered_by: ana-06 (VCO tuning against the REQ-01 band, chirp linearity); the host script is the user's to change
     options: A 5.60 to 5.90 GHz chirp (the user designs it)
     status: open
   - id: N2
@@ -214,7 +214,7 @@ findings:
     board: 2-RX
     severity: B
     what: "The as-built IF band and data path are below the new requirement: analog IF -3 dB at 879 kHz, 2 MSPS out, a data path that moves 8.89 MB/s at most"
-    evidence: REQ-03 (2 MHz, goal 3 MHz), REQ-04 (5 MSPS, 20 MB/s); rf-01 IF model; analysis/11_board_1rx/data_path.py
+    evidence: REQ-02 (2 MHz, goal 3 MHz), REQ-03 (5 MSPS, 20 MB/s); rf-01 IF model; analysis/11_board_1rx/data_path.py
     answered_by: ana-04 (what 2 and 3 MHz take of the analog IF), ana-07 (the FPGA to FT2232H stream)
     options: IF network values; a faster USB path or a narrower stream (firmware)
     status: open

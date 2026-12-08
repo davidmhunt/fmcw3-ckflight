@@ -20,42 +20,42 @@ design:
     status: set
     date: "2026-11-21"
     reconfirmed: "2026-12-08"
-    note: REQ-02; below the 5.725 GHz ISM band edge
+    note: REQ-01; below the 5.725 GHz ISM band edge
   freq_max_ghz:
     value: 5.90
     unit: GHz
     status: set
     date: "2026-11-21"
     reconfirmed: "2026-12-08"
-    note: REQ-02; above the 5.875 GHz ISM band edge
+    note: REQ-01; above the 5.875 GHz ISM band edge
   chirp_bandwidth_hz:
     value: 300000000
     unit: Hz
     status: set
     date: "2026-11-21"
     reconfirmed: "2026-12-08"
-    note: REQ-02, the whole 5.60-5.90 GHz span, so 0.5 m resolution; cannot exceed freq_max - freq_min
+    note: REQ-01, the whole 5.60-5.90 GHz span, so 0.5 m resolution; cannot exceed freq_max - freq_min
   if_min_hz:
     value: 20000
     unit: Hz
     bound: max
     status: set
     date: "2026-12-08"
-    note: REQ-03; lowest IF frequency the board passes, at most 20 kHz at the board (the firmware high-pass sets the working cut)
+    note: REQ-02; lowest IF frequency the board passes, at most 20 kHz at the board (the firmware high-pass sets the working cut)
   if_max_hz:
     value: 2000000
     unit: Hz
     bound: min
     status: set
     date: "2026-12-08"
-    note: REQ-03; largest beat frequency the board must pass, 2 MHz required (set 2026-12-02 as an upper bound, now the requirement)
+    note: REQ-02; largest beat frequency the board must pass, 2 MHz required (set 2026-12-02 as an upper bound, now the requirement)
   if_max_stretch_hz:
     value: 3000000
     unit: Hz
     bound: min
     status: set
     date: "2026-12-08"
-    note: REQ-03; stretch goal, 3 MHz
+    note: REQ-02; stretch goal, 3 MHz
   sample_rate_hz:
     value: 5000000
     unit: Hz
@@ -63,80 +63,80 @@ design:
     status: derived
     derived_from: 2.5 x if_max_hz (5 MSPS per channel)
     date: "2026-12-08"
-    note: REQ-04; per channel, after decimation. The 40 MSPS ADC clock gives 40/N, so 5 MSPS is N = 8; the 3 MHz stretch goal uses 8 MSPS (N = 5, integer decimation; the user, 2026-12-08), a 32 MB/s stream for both channels
+    note: REQ-03; per channel, after decimation. The 40 MSPS ADC clock gives 40/N, so 5 MSPS is N = 8; the 3 MHz stretch goal uses 8 MSPS (N = 5, integer decimation; the user, 2026-12-08), a 32 MB/s stream for both channels
   tx_power_dbm:
     value: 24.4
     unit: dBm
     bound: min
     status: set
     date: "2026-12-08"
-    note: REQ-05; at the TX SMA, over the required ambient (lowered from 25 dBm by the user to ease the requirement; rf-01 typical 24.43 dBm)
+    note: REQ-04; at the TX SMA, over the required ambient (lowered from 25 dBm by the user to ease the requirement; rf-01 typical 24.43 dBm)
   ambient_min_c:
     value: 0
     unit: degC
     status: set
     date: "2026-12-08"
-    note: REQ-06; required operating ambient, lower end. No cold start below 0 C required
+    note: REQ-05; required operating ambient, lower end. No cold start below 0 C required
   ambient_max_c:
     value: 70
     unit: degC
     status: set
     date: "2026-12-08"
-    note: REQ-06; required operating ambient, upper end
+    note: REQ-05; required operating ambient, upper end
   ambient_goal_min_c:
     value: -40
     unit: degC
     status: set
     date: "2026-12-08"
-    note: REQ-06; goal, where parts allow; ana-01 flags each part not rated for it
+    note: REQ-05; goal, where parts allow; ana-01 flags each part not rated for it
   ambient_goal_max_c:
     value: 85
     unit: degC
     status: set
     date: "2026-12-08"
-    note: REQ-06; goal, where parts allow
+    note: REQ-05; goal, where parts allow
   supply_nominal_v:
     value: 12
     unit: V
     status: set
     date: "2026-12-08"
-    note: REQ-07; at the board, from the user's own regulator board
+    note: REQ-06; at the board, from the user's own regulator board
   supply_tolerance_pct:
     value: 5
     unit: "%"
     status: set
     date: "2026-12-08"
-    note: REQ-07; plus or minus, so 11.4 to 12.6 V at the board
+    note: REQ-06; plus or minus, so 11.4 to 12.6 V at the board
   supply_current_goal_a:
     value: 3
     unit: A
     status: set
     date: "2026-12-08"
-    note: REQ-07; design goal for the 12 V current
+    note: REQ-06; design goal for the 12 V current
   supply_current_report_a:
     value: 5
     unit: A
     status: set
     date: "2026-12-08"
-    note: REQ-07; the user is told if the 12 V current is above this
+    note: REQ-06; the user is told if the 12 V current is above this
   board_growth_mm:
     value: 20
     unit: mm
     status: set
     date: "2026-12-08"
-    note: REQ-08; 10 to 20 mm per edge as needed, so 20 is the upper end (confirmed 2026-12-08). Top edge, bottom edge and the side away from the SMAs; the RF chain stays; mounting holes and connector positions are not fixed (the housing follows the board)
+    note: REQ-07; 10 to 20 mm per edge as needed, so 20 is the upper end (confirmed 2026-12-08). Top edge, bottom edge and the side away from the SMAs; the RF chain stays; mounting holes and connector positions are not fixed (the housing follows the board)
   platform_speed_ms:
     value: 15
     unit: m/s
     status: set
     date: "2026-12-08"
-    note: REQ-09; maximum platform speed, a planning value (flexible)
+    note: REQ-08; maximum platform speed, a planning value (flexible)
   board_quantity:
     value: 3
     unit: boards
     status: set
     date: "2026-12-08"
-    note: REQ-10; of the 2-RX board
+    note: REQ-09; of the 2-RX board
 
 # The user's own link-budget items and the chirp. Open: the old value is only a placeholder that
 # older analyses read, it is not a requirement. The board parameter sheet reports what the board
@@ -152,7 +152,7 @@ performance:
     value: 0.001
     unit: s
     status: open
-    settles: the user designs the chirp; the IF band (REQ-03) fixes the ratio of range to ramp time (docs/requirements.md, capabilities)
+    settles: the user designs the chirp; the IF band (REQ-02) fixes the ratio of range to ramp time (docs/requirements.md, capabilities)
     note: placeholder; the as-built chirp is 100 us (docs/firmware-asbuilt.md), not a requirement
   antenna_gain_dbi:
     value: 18

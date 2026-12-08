@@ -1,6 +1,6 @@
 # Board parameter sheet (2-RX): what the board gives the link budget
 
-spec-01 (REQ-12), seeded 2026-12-08. The user runs a separate link budget and does not specify
+spec-01 (REQ-11), seeded 2026-12-08. The user runs a separate link budget and does not specify
 range, target size or antennas; this sheet is what the board delivers to it. Each row has a value
 (or `open` with what settles it), a unit, the condition it holds at, a status and the directive
 that verifies it.
@@ -21,16 +21,16 @@ Condition "25 C typical" means the models give a typical value and no temperatur
 
 | ID | Parameter | Value | Unit | Condition | Status | Source | Verified by |
 |---|---|---|---|---|---|---|---|
-| BP-01 | TX power at the TX SMA, typical | 24.43 | dBm | 25 C typical | provisional | rf-01 level model (VCO +2 dBm, PA 32 dB, coupler 0.5 dB); the requirement is 24.4 (REQ-05), a 0.03 dB typical margin | ana-03 |
+| BP-01 | TX power at the TX SMA, typical | 24.43 | dBm | 25 C typical | provisional | rf-01 level model (VCO +2 dBm, PA 32 dB, coupler 0.5 dB); the requirement is 24.4 (REQ-04), a 0.03 dB typical margin | ana-03 |
 | BP-02 | TX power at the TX SMA, low and high corner | 18.93 and 28.43 | dBm | datasheet corners, 25 C | provisional | rf-01 corners (VCO -1 dBm, PA gain 29.5 dB; PA gain 36 dB); the QPA9501 vendor file gives 23.2 to 23.4 dBm (review, 02_pa) | ana-03 |
-| BP-03 | TX band the board covers | 5.60 to 5.90 | GHz | 25 C typical | provisional | REQ-02; HMC431LP4 band on record 5.5 to 6.1 GHz (`stages.csv`) | ana-06, ana-03 |
-| BP-04 | Largest chirp bandwidth and range resolution | 300 MHz; 0.4996 | MHz; m | 25 C typical | provisional | REQ-02, c / 2B; before the window function | ana-06 |
+| BP-03 | TX band the board covers | 5.60 to 5.90 | GHz | 25 C typical | provisional | REQ-01; HMC431LP4 band on record 5.5 to 6.1 GHz (`stages.csv`) | ana-06, ana-03 |
+| BP-04 | Largest chirp bandwidth and range resolution | 300 MHz; 0.4996 | MHz; m | 25 C typical | provisional | REQ-01, c / 2B; before the window function | ana-06 |
 | BP-05 | Longest ramp time the ADF4158 can program | 26.2 | ms | PFD 40 MHz (52.4 ms at 20 MHz) | provisional | firmware arithmetic: at most 1048575 steps of 25 ns (`docs/firmware-asbuilt.md` section 4); not measured | ana-06 |
 | BP-06 | Shortest ramp time and flyback time | open | us | 0 to 70 C | provisional | settled by the PLL loop settling and chirp linearity of ana-06 at the 20 MHz PFD; as built 100 us ramp and 10 us delay | ana-06 |
 | BP-07 | Chirp repetition rate range | open (as built 9.09 kHz) | Hz | 0 to 70 C | provisional | upper limit from BP-06; the user's chirp sets it; at least 1151 Hz for any antenna beam at 15 m/s (limit `prf_min_any_beam_hz`) | ana-06 |
 | BP-08 | PLL phase-frequency detector rate | 40 as built; 20 decided | MHz | n/a | provisional | `docs/firmware-asbuilt.md` section 4 (over the ADF4158's 32 MHz limit, finding N2); decision of 2026-12-03 in STATUS.md | ana-06 |
 | BP-09 | Receive noise figure to the ADC output, as built (high-pass-only decimator, folds 1 to 20 MHz) | 14.06 (AD9238 as drawn: 14.57) | dB | 25 C typical | provisional | capability brief section 5, rf-01 noise folding | ana-04 |
-| BP-10 | Receive noise figure to the ADC output, with a band-limited decimation filter | 6.33 (AD9238: 6.46) | dB | 25 C typical, ideal filter | provisional | capability brief section 5; REQ-11 | ana-04 |
+| BP-10 | Receive noise figure to the ADC output, with a band-limited decimation filter | 6.33 (AD9238: 6.46) | dB | 25 C typical, ideal filter | provisional | capability brief section 5; REQ-10 | ana-04 |
 | BP-11 | Receive noise figure, RF to the mixer output only | 1.78 | dB | 25 C typical | provisional | rf-01 stage table (LNA U11, gain block, mixer U29) | ana-03 |
 | BP-12 | Noise floor at the antenna port, per hertz, as built | -159.9 | dBm/Hz | 25 C typical | provisional | kT0 (-173.98 dBm/Hz) + BP-09; floor in a range bin is this + 10 log10(1/T) | ana-04 |
 | BP-13 | Noise floor at the antenna port, per hertz, band-limited | -167.6 | dBm/Hz | 25 C typical | provisional | kT0 + BP-10 | ana-04 |
@@ -39,13 +39,13 @@ Condition "25 C typical" means the models give a typical value and no temperatur
 | BP-16 | Floor set by phase noise on the TX leakage | about -152 (ESTIMATE) | dBm/Hz | 40 dB isolation, 25 C | provisional | review R3, medium confidence; 7.4 dB above the as-built thermal floor and 15.5 dB above the band-limited one | ana-06 |
 | BP-17 | Noise floor against isolation (thermal and leakage phase noise) | open | dBm/Hz | per dB of isolation, 0 to 70 C | provisional | settled by the phase-noise budget and the leakage delay of ana-06; needs the user's antennas for the isolation | ana-06 |
 | BP-18 | Analog IF response: -3 dB corners | 14.7 kHz and 879 kHz | Hz | 25 C typical | provisional | rf-01 IF model (L12, L13, C13, LT6232); gain 19.4 dB at 100 kHz, 15.7 dB at 1 MHz, 9.1 dB at 2 MHz, so 10 dB down at the 2 MHz requirement (finding N3) | ana-04 |
-| BP-19 | Largest beat frequency passed, requirement and goal | 2 and 3 (as built analog -3 dB: 0.879) | MHz | 0 to 70 C | provisional | REQ-03; as built it is not met | ana-04 |
-| BP-20 | Lowest beat frequency passed | 20 required; as built firmware high-pass -3 dB at 534 kHz | kHz | 0 to 70 C | provisional | REQ-03; the firmware filter is a firmware requirement (REQ-11) | ana-04 |
-| BP-21 | Output sample rate per channel and host stream | 2 and 8.0 as built; at least 5 and 20 required; goal 8 and 32 | MSPS; MB/s | n/a | provisional | `docs/firmware-asbuilt.md` sections 3 and 5; REQ-04; the data path moves at most 8.89 MB/s as built | ana-04, ana-07 |
+| BP-19 | Largest beat frequency passed, requirement and goal | 2 and 3 (as built analog -3 dB: 0.879) | MHz | 0 to 70 C | provisional | REQ-02; as built it is not met | ana-04 |
+| BP-20 | Lowest beat frequency passed | 20 required; as built firmware high-pass -3 dB at 534 kHz | kHz | 0 to 70 C | provisional | REQ-02; the firmware filter is a firmware requirement (REQ-10) | ana-04 |
+| BP-21 | Output sample rate per channel and host stream | 2 and 8.0 as built; at least 5 and 20 required; goal 8 and 32 | MSPS; MB/s | n/a | provisional | `docs/firmware-asbuilt.md` sections 3 and 5; REQ-03; the data path moves at most 8.89 MB/s as built | ana-04, ana-07 |
 | BP-22 | Lowest TX-to-RX isolation the receiver tolerates | 40.8 (review ESTIMATE: 41 typical, 48 at corners) | dB | 3 dB below the 1 dB point of the limiting stage U9, 24.4 dBm TX, 25 C | provisional | rf-01 compression check; the criterion (3 dB margin) is rf-01's | ana-03 |
 | BP-23 | Compression point of the receive chain, at the antenna port | -13.4 | dBm | 1 dB point of U9 (TRF37A73), 25 C typical | provisional | rf-01 level table; the LNA U11 absolute maximum input is +1 dBm (review R4) | ana-03 |
 | BP-24 | Input level at which the ADC clips, at the antenna port | about -29.5 | dBm | beat near 40 kHz, 25 C typical | provisional | rf-01 strong-target scenario (-30.35 dBm leaves 0.88 dB); depends on the beat frequency through the IF response | ana-04 |
 | BP-25 | ADC-limited dynamic range, clip level to the noise floor in one range bin at 1 ms | 100.4 as built; 108.1 band-limited | dB | 25 C typical | provisional | BP-24 against BP-15 | ana-04 |
 | BP-26 | ADC signal-to-noise ratio and full scale | 70.3 (AD9238 as drawn) | dBc | at -0.5 dBFS, 1 V peak differential | provisional | `analysis/17_rf_chain/stages.csv`; the LTC2292 value is in `analysis/11_board_1rx/adc_numbers.py` | ana-04 |
-| BP-27 | 12 V input range and current | 11.4 to 12.6 V; about 0.7 A (about 8 W) typical; peak open | V; A | 25 C typical | provisional | REQ-07; the 8 W is the review's estimate (P9), not a model | ana-01 |
-| BP-28 | Ambient the board operates in | 0 to 70 required; -40 to 85 goal | C | n/a | provisional | REQ-06; the parts audit of ana-01 says where the goal is not met | ana-01 |
+| BP-27 | 12 V input range and current | 11.4 to 12.6 V; about 0.7 A (about 8 W) typical; peak open | V; A | 25 C typical | provisional | REQ-06; the 8 W is the review's estimate (P9), not a model | ana-01 |
+| BP-28 | Ambient the board operates in | 0 to 70 required; -40 to 85 goal | C | n/a | provisional | REQ-05; the parts audit of ana-01 says where the goal is not met | ana-01 |

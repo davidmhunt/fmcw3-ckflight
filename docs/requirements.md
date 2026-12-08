@@ -11,10 +11,16 @@ board delivers to the user's own link budget, and `docs/findings.md` the open fi
 **Board.** Everything here is for the **2-RX board** (`kicad/`). The 1-RX board is shelved (the
 user, 2026-12-08; goal `rx1-shelved`) and is not covered by any requirement or analysis.
 
+**Use (context, not a requirement).** A drone-mounted synthetic-aperture radar (SAR); targets of
+all kinds: people, vehicles, terrain and trees, corner reflectors. The requirements below carry
+what this asks of the board: the band, the IF band and the output rate bound the chirp, and the
+platform speed sets the chirp repetition rate (Doppler of the moving platform). The use was a
+requirement of its own until the user removed it on 2026-12-08; the numbers below moved down by one.
+
 **What is not specified here.** The user runs a separate link budget, so this file does not set a
 maximum range, a target size, an antenna gain, an antenna spacing, a TX-to-RX isolation or a chirp.
 They are the user's own design, listed under "Not specified" below. What the board offers to that
-link budget is the board parameter sheet (REQ-12), and the IF band (REQ-03) is what bounds the
+link budget is the board parameter sheet (REQ-11), and the IF band (REQ-02) is what bounds the
 chirp the user may design.
 
 ## How to read a requirement
@@ -27,31 +33,21 @@ fail or not shown at the worst case, at the cold and the hot end of the required
 
 | REQ | Requirement | Kind | Value | Board | Status | Verified by |
 |---|---|---|---|---|---|---|
-| REQ-01 | Use | requirement | drone-mounted SAR | 2-RX | set | spec-01, ana-09 |
-| REQ-02 | Band and chirp bandwidth | requirement | 5.60 to 5.90 GHz, 300 MHz | 2-RX | set (reconfirmed) | ana-03, ana-06 |
-| REQ-03 | IF band | requirement and goal | at most 20 kHz to 2 MHz; goal 3 MHz; flatness +/-1 dB | 2-RX | set | ana-04, ana-03 |
-| REQ-04 | Output sample rate and host stream | requirement and goal | at least 5 MSPS per channel, 20 MB/s; goal 8 MSPS, 32 MB/s | 2-RX | derived | ana-04, ana-07 |
-| REQ-05 | TX power | requirement | at least 24.4 dBm at the TX SMA | 2-RX | set | ana-03, ana-01 |
-| REQ-06 | Ambient | requirement and goal | 0 to 70 C; goal -40 to 85 C | 2-RX | set | ana-01, ana-02 to ana-08 |
-| REQ-07 | 12 V input | requirement and goal | 12 V +/-5 %; 3 A goal; report above 5 A | 2-RX | set | ana-01, ana-02 |
-| REQ-08 | Board size | requirement | grows 10 to 20 mm per edge (top, bottom, non-SMA side); RF chain stays | 2-RX | set | layout-review, build |
-| REQ-09 | Platform speed | planning value | 15 m/s | 2-RX | set | ana-06, ana-09 |
-| REQ-10 | Quantity | requirement | 3 boards | 2-RX | set | build, par-21 |
-| REQ-11 | Band-limited decimation filter | firmware requirement | in the FPGA decimator | 2-RX | set | ana-04, ana-09 |
-| REQ-12 | Board parameter sheet | deliverable | `docs/board-parameters.md` | 2-RX | set | ana-01, ana-03, ana-04, ana-06, ana-08, ana-09 |
+| REQ-01 | Band and chirp bandwidth | requirement | 5.60 to 5.90 GHz, 300 MHz | 2-RX | set (reconfirmed) | ana-03, ana-06 |
+| REQ-02 | IF band | requirement and goal | at most 20 kHz to 2 MHz; goal 3 MHz; flatness +/-1 dB | 2-RX | set | ana-04, ana-03 |
+| REQ-03 | Output sample rate and host stream | requirement and goal | at least 5 MSPS per channel, 20 MB/s; goal 8 MSPS, 32 MB/s | 2-RX | derived | ana-04, ana-07 |
+| REQ-04 | TX power | requirement | at least 24.4 dBm at the TX SMA | 2-RX | set | ana-03, ana-01 |
+| REQ-05 | Ambient | requirement and goal | 0 to 70 C; goal -40 to 85 C | 2-RX | set | ana-01, ana-02 to ana-08 |
+| REQ-06 | 12 V input | requirement and goal | 12 V +/-5 %; 3 A goal; report above 5 A | 2-RX | set | ana-01, ana-02 |
+| REQ-07 | Board size | requirement | grows 10 to 20 mm per edge (top, bottom, non-SMA side); RF chain stays | 2-RX | set | layout-review, build |
+| REQ-08 | Platform speed | planning value | 15 m/s | 2-RX | set | ana-06, ana-09 |
+| REQ-09 | Quantity | requirement | 3 boards | 2-RX | set | build, par-21 |
+| REQ-10 | Band-limited decimation filter | firmware requirement | in the FPGA decimator | 2-RX | set | ana-04, ana-09 |
+| REQ-11 | Board parameter sheet | deliverable | `docs/board-parameters.md` | 2-RX | set | ana-01, ana-03, ana-04, ana-06, ana-08, ana-09 |
 
 ## Requirements
 
-### REQ-01 Use
-
-- **Value.** A drone-mounted synthetic-aperture radar (SAR); targets of all kinds: people, vehicles,
-  terrain and trees, corner reflectors.
-- **Why.** It is what the board is built for. It sets the platform speed (REQ-09) and why the chirp
-  repetition rate matters (Doppler of the moving platform).
-- **Board.** 2-RX. **Status.** Set 2026-12-08.
-- **Verified by.** spec-01 records it; ana-09 states, per requirement, which are met.
-
-### REQ-02 Band and chirp bandwidth
+### REQ-01 Band and chirp bandwidth
 
 - **Value.** The chirp lies in 5.60 to 5.90 GHz, so the largest bandwidth is 300 MHz and the range
   resolution is c / 2B = 0.4996 m (before any window function).
@@ -62,7 +58,7 @@ fail or not shown at the worst case, at the cold and the hot end of the required
 - **Verified by.** ana-03 (TX power and LO level across the band), ana-06 (the VCO and PLL cover the
   band, chirp linearity and settling). The HMC431LP4 band on record is 5.5 to 6.1 GHz.
 
-### REQ-03 IF band
+### REQ-02 IF band
 
 - **Value.** The board passes beat frequencies from at most **20 kHz** (`if_min_hz`, at the board;
   the firmware high-pass sets the working cut) to at least **2 MHz** (`if_max_hz`, required), with
@@ -79,20 +75,20 @@ fail or not shown at the worst case, at the cold and the hot end of the required
   mixer output and its 49.9 ohm bias). As built the analog IF is -3 dB at 879 kHz and the high-pass
   is named 400 kHz: it does not meet this (finding N3).
 
-### REQ-04 Output sample rate and host stream
+### REQ-03 Output sample rate and host stream
 
 - **Value.** At least **5 MSPS per channel** (2.5 x the 2 MHz IF maximum) and at least **20 MB/s**
   to the host for both channels. For the 3 MHz goal **8 MSPS** (40 MHz / 5, integer decimation)
   and **32 MB/s**. The 40 MSPS ADC clock gives 40/N, so 5 MSPS is N = 8 and the goal case
   (2.5 x 3 MHz = 7.5 MSPS, which 40/N cannot give) lands on 8 MSPS (N = 5), the user's choice of
   2026-12-08.
-- **Why.** Derived from REQ-03 by the user's rule (the user, 2026-12-08). 4 bytes per sample pair
+- **Why.** Derived from REQ-02 by the user's rule (the user, 2026-12-08). 4 bytes per sample pair
   (two 16-bit channels).
 - **Board.** 2-RX. **Status.** Derived 2026-12-08.
 - **Verified by.** ana-04 (what the decimator and the analog IF take), ana-07 (the FPGA to
   FT2232H stream; as built the data path moves at most 8.89 MB/s at 2 MSPS: finding N3).
 
-### REQ-05 TX power
+### REQ-04 TX power
 
 - **Value.** At least **24.4 dBm** (275 mW) at the TX SMA, over the required ambient.
 - **Why.** The user lowered it from 25 dBm to ease the requirement. rf-01's typical chain gives
@@ -102,7 +98,7 @@ fail or not shown at the worst case, at the cold and the hot end of the required
 - **Verified by.** ana-03 (power at the SMA with its uncertainty and corners), ana-01 (the PA's
   junction temperature at the hot end).
 
-### REQ-06 Ambient
+### REQ-05 Ambient
 
 - **Value.** Required operating ambient **0 to 70 C**. Goal: **-40 to 85 C** where the parts allow
   it. No cold start below 0 C is required (inferred from the required range; the user confirms only
@@ -113,7 +109,7 @@ fail or not shown at the worst case, at the cold and the hot end of the required
   junction temperatures with the board's own heating at 70 C (and 85 C); ana-02 to ana-08 report
   each result at the cold and hot ends of both ranges.
 
-### REQ-07 12 V input
+### REQ-06 12 V input
 
 - **Value.** **12 V +/-5 %** at the board (11.4 to 12.6 V), from the user's own regulator board.
   The current budget goal is **3 A**; the user is told if it exceeds **5 A**. At the lowest voltage
@@ -123,7 +119,7 @@ fail or not shown at the worst case, at the cold and the hot end of the required
 - **Verified by.** ana-01 (the power tree at 11.4 and 12.6 V, the load per rail, the input
   protection), ana-02 (power-up and 12 V removal over the input range).
 
-### REQ-08 Board size
+### REQ-07 Board size
 
 - **Value.** The outline may grow by **10 to 20 mm per edge** as needed, on three edges: the top,
   the bottom and the side away from the SMAs. The RF chain stays where it is; other parts may move.
@@ -134,7 +130,7 @@ fail or not shown at the worst case, at the cold and the hot end of the required
 - **Board.** 2-RX. **Status.** Set 2026-12-08.
 - **Verified by.** layout-review (the room study), build (the outline resize).
 
-### REQ-09 Platform speed
+### REQ-08 Platform speed
 
 - **Value.** A maximum platform speed of **15 m/s**, as a planning value (the user: flexible).
 - **Why.** It sets the Doppler bandwidth of the platform, so the chirp repetition rate the user's
@@ -142,14 +138,14 @@ fail or not shown at the worst case, at the cold and the hot end of the required
 - **Board.** 2-RX. **Status.** Set 2026-12-08 (planning).
 - **Verified by.** ana-06 (the PLL's flyback and settling against the repetition rate), ana-09.
 
-### REQ-10 Quantity
+### REQ-09 Quantity
 
 - **Value.** **3** boards.
 - **Why.** The user, 2026-12-08.
 - **Board.** 2-RX. **Status.** Set 2026-12-08.
 - **Verified by.** par-21 (stock for 3 boards), build (ordering BOMs, fab package).
 
-### REQ-11 Band-limited decimation filter (firmware)
+### REQ-10 Band-limited decimation filter (firmware)
 
 - **Value.** The FPGA decimator uses a band-limited filter: a high-pass at the low end of the IF
   band and a low-pass that rejects what folds into 0 to `if_max_hz`, instead of the as-built
@@ -162,7 +158,7 @@ fail or not shown at the worst case, at the cold and the hot end of the required
   `alias_stopband_edge_hz`, `alias_rejection_db`) into `docs/firmware-requirements.md`; ana-09
   completes it.
 
-### REQ-12 Board parameter sheet
+### REQ-11 Board parameter sheet
 
 - **Value.** `docs/board-parameters.md`: what the board delivers to the user's link budget, each at
   0 and 70 C (and the -40 and 85 C goal ends where the models reach): TX power and band; chirp
@@ -193,7 +189,7 @@ requirement of this board.
 
 ## Capabilities that follow from the requirements
 
-The numbers are arithmetic from REQ-02, REQ-03, REQ-04 and REQ-09 (`tools/limits.py`,
+The numbers are arithmetic from REQ-01, REQ-02, REQ-03 and REQ-08 (`tools/limits.py`,
 `analysis/30_requirements/capability.py`); none is a requirement.
 
 - **Range resolution** 0.4996 m for 300 MHz (c / 2B); a window function in the range FFT widens it.
@@ -241,21 +237,21 @@ during the ramp, PFD 40 MHz, charge-pump code 14, 2 MSPS out of a high-pass-only
 starting point, and it differs from the requirements as follows (each is a finding, `docs/findings.md`):
 
 - The start of 5.20 GHz and the 800 MHz span leave the 5.60 to 5.90 GHz band and the HMC431LP4's
-  5.5 to 6.1 GHz band (finding N1). The 300 MHz chirps the user designs for REQ-02 fit the band.
+  5.5 to 6.1 GHz band (finding N1). The 300 MHz chirps the user designs for REQ-01 fit the band.
 - At 100 us and 800 MHz the 2 MHz IF maximum is reached at 37.5 m, so the window the user's range
   needs (hundreds of metres to 2 km) calls for a longer ramp or a lower slope.
 - The PFD is 40 MHz against the ADF4158's 32 MHz limit. The user decided on 2026-12-03 to move to
   20 MHz ("for now"); the firmware as built still has 40 MHz (finding N2).
-- The IF path as built (analog -3 dB at 879 kHz, 2 MSPS, 8.89 MB/s ceiling) is below REQ-03 and
-  REQ-04 (finding N3); REQ-11 asks for the band-limited filter.
+- The IF path as built (analog -3 dB at 879 kHz, 2 MSPS, 8.89 MB/s ceiling) is below REQ-02 and
+  REQ-03 (finding N3); REQ-10 asks for the band-limited filter.
 
 ## Open items
 
 - Nothing proposed is left: the IF flatness of +/-1 dB and the 0.5 dB allowance behind the alias
   rejection were confirmed by the user on 2026-12-08 (`if_flatness_db`, `alias_rejection_db`, both
-  `set`), as were the growth per edge and the free mounting holes and connectors (REQ-08).
+  `set`), as were the growth per edge and the free mounting holes and connectors (REQ-07).
 - Cold start below 0 C: not required (inferred); confirm only if it matters.
 - The limits that need the user's link budget (floor for the maximum range, spur criterion, ADC
   headroom, repetition rate for the antenna beam) are open in `limits.yaml` and reported on the
   parameter sheet.
-- The regulatory position for 5.60 to 5.90 GHz at 24.4 dBm (REQ-02, REQ-05).
+- The regulatory position for 5.60 to 5.90 GHz at 24.4 dBm (REQ-01, REQ-04).

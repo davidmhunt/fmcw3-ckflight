@@ -46,7 +46,7 @@ Nothing opens in a GUI; the tables are read in `docs/requirements.md`, `docs/boa
 
 ## Inputs and sources
 
-- `docs/requirements.md` (REQ-01 to REQ-12), `docs/board-parameters.md` (the parameter sheet), `docs/findings.md`, `docs/firmware-asbuilt.md`.
+- `docs/requirements.md` (REQ-01 to REQ-11), `docs/board-parameters.md` (the parameter sheet), `docs/findings.md`, `docs/firmware-asbuilt.md`.
 - `analysis/targets/default.yaml` and `analysis/targets/limits.yaml`.
 - `analysis/17_rf_chain/` (level model, stage table, FIR file), `analysis/11_board_1rx/adc_numbers.py` and `analysis/11_board_1rx/data_path.py`, `data/fir20.coe`
   (a copy of the firmware low-pass, see `data/README.md`).

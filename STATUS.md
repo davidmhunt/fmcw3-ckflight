@@ -7,7 +7,7 @@ are `docs/par-03-choices.md`. The plan itself (order of work, gates, scope) is `
 page links to those and does not repeat them.
 
 **Requirements set 2026-12-08** (spec-01): [`docs/requirements.md`](docs/requirements.md) numbers
-them REQ-01 to REQ-12 (band 5.60-5.90 GHz, IF band 20 kHz to 2 MHz with 3 MHz as the goal, TX power
+them REQ-01 to REQ-11 (band 5.60-5.90 GHz, IF band 20 kHz to 2 MHz with 3 MHz as the goal, TX power
 24.4 dBm, ambient 0 to 70 C with -40 to 85 C as the goal, 12 V +/-5 %, the board grows 10-20 mm per
 edge, 3 boards). What the board gives the user's own link budget is
 [`docs/board-parameters.md`](docs/board-parameters.md) (provisional until ana-09); the 30 findings

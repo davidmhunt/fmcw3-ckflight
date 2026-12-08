@@ -4,7 +4,7 @@ targets: false
 slides:
 - layout: title
   title: Requirements for the FMCW3 2-RX radar board
-  subtitle: What the 2-RX board must do, where it falls short today and what stays open, as set with you on 2026-12-08 (the 1-RX is shelved).
+  subtitle: What the 2-RX board must do for a drone-mounted synthetic-aperture radar, where it falls short today and what stays open (the 1-RX is shelved).
   subtitle_pt: 22
 - layout: outline
   title: 'Requirements (1 of 2): what the radar must do'
@@ -29,14 +29,6 @@ slides:
   rows:
   - section: What the radar must do
   - n: 1
-    title: 'Use: a drone-mounted radar'
-    why: Synthetic-aperture radar on a drone; targets of all kinds
-    boards: Requirement
-    change: Not applicable
-    bought:
-      text: Final design review
-      small: ana-09
-  - n: 2
     title: 'Band: 5.60 to 5.90 GHz, 300 MHz'
     why: Gives 0.50 m resolution; half of it is outside the allocation
     boards: Requirement
@@ -44,23 +36,23 @@ slides:
     bought:
       text: Clock and PLL analysis
       small: ana-06, ana-03
-  - n: 3
-    title: 'IF band: 20 kHz to 2 MHz, goal 3 MHz'
+  - n: 2
+    title: 'IF band: 20 kHz to 2 MHz; goal 3 MHz'
     why: Bounds the chirp you design; analog IF is -3 dB at 879 kHz today
     boards: Requirement and goal
     change: Gap
     bought:
       text: IF and ADC analysis
       small: ana-04, ana-03
-  - n: 4
-    title: 'Output rate: 5 MSPS and 20 MB/s'
-    why: Goal 8 MSPS and 32 MB/s; today 2 MSPS and 8.89 MB/s
+  - n: 3
+    title: 'Output rate: 5 MSPS, 20 MB/s; goal 8 MSPS, 32 MB/s'
+    why: Set by the IF band; today 2 MSPS and 8.89 MB/s
     boards: Requirement and goal
     change: Gap
     bought:
       text: IF and ADC analysis
       small: ana-04, ana-07
-  - n: 5
+  - n: 4
     title: 'TX power: at least 24.4 dBm at the SMA'
     why: 'Typical chain gives 24.43 dBm: a margin of 0.03 dB'
     boards: Requirement
@@ -68,7 +60,7 @@ slides:
     bought:
       text: RF chain levels analysis
       small: ana-03, ana-01
-  - n: 6
+  - n: 5
     title: 'Platform speed: 15 m/s'
     why: 'Sets the chirp repetition rate: at least 1151 Hz for any beam'
     boards: Planning value
@@ -77,7 +69,7 @@ slides:
       text: Clock and PLL analysis
       small: ana-06, ana-09
   row_h: 0.68
-  sources: docs/requirements.md (REQ-01 to REQ-12); analysis/targets/default.yaml; runs/spec-01/notes.md (the user's answers, 2026-12-08)
+  sources: docs/requirements.md (REQ-01 to REQ-11); analysis/targets/default.yaml; runs/spec-01/notes.md (the user's answers, 2026-12-08)
 - layout: outline
   title: 'Requirements (2 of 2): environment, build, firmware'
   heads: *id001
@@ -85,24 +77,24 @@ slides:
   col_w: *id003
   rows:
   - section: Environment and power
-  - n: 7
-    title: 'Ambient: 0 to 70 C, goal -40 to 85 C'
+  - n: 6
+    title: 'Ambient: 0 to 70 C; goal -40 to 85 C'
     why: Commercial-grade parts are fine; the audit flags those short of the goal
     boards: Requirement and goal
     change: Not checked yet
     bought:
       text: Power tree and thermal analysis
       small: ana-01 to ana-08
-  - n: 8
-    title: '12 V input: 12 V +/-5 %, 3 A goal'
-    why: Fed by your regulator board; you are told above 5 A
+  - n: 7
+    title: '12 V input: 12 V +/-5 %; goal at most 3 A'
+    why: Fed by your regulator board; you are told if it passes 5 A
     boards: Requirement and goal
     change: Not checked yet
     bought:
       text: Power tree and thermal analysis
       small: ana-01, ana-02
   - section: Mechanical and build
-  - n: 9
+  - n: 8
     title: 'Board size: grows 10 to 20 mm per edge'
     why: Room for the changes; the RF chain stays where it is
     boards: Requirement
@@ -110,7 +102,7 @@ slides:
     bought:
       text: Layout review
       small: layout-review, build
-  - n: 10
+  - n: 9
     title: 'Quantity: 3 boards'
     why: Stock and ordering are checked for three boards
     boards: Requirement
@@ -119,7 +111,7 @@ slides:
       text: Sourcing report
       small: par-21, build
   - section: Firmware and deliverables
-  - n: 11
+  - n: 10
     title: Band-limited decimation filter in the FPGA
     why: Worth about 8 dB of noise floor; the filter today is high-pass only
     boards: Firmware requirement
@@ -127,7 +119,7 @@ slides:
     bought:
       text: IF and ADC analysis
       small: ana-04, ana-09
-  - n: 12
+  - n: 11
     title: Board parameter sheet for your link budget
     why: 'What the board gives you: power, noise, IF, sampling and supply'
     boards: Deliverable
@@ -136,28 +128,17 @@ slides:
       text: Every analysis, then the review
       small: ana-01 to ana-09
   row_h: 0.62
-  sources: docs/requirements.md (REQ-01 to REQ-12); analysis/targets/default.yaml; runs/spec-01/notes.md (the user's answers, 2026-12-08)
-- layout: table
-  title: 'What stays yours: the link budget and the chirp'
-  table: left_open.csv
-  widths:
-  - 3.7
-  - 5.6
-  - 3.3
-  size: 12
-  max_h: 5.2
-  note: The radar is specified by its IF band, not by range or antennas, so the chirp stays yours to design. The placeholders are only read by older analyses.
-  sources: analysis/targets/default.yaml (performance group); docs/requirements.md (not specified here)
+  sources: docs/requirements.md (REQ-01 to REQ-11); analysis/targets/default.yaml; runs/spec-01/notes.md (the user's answers, 2026-12-08)
 - layout: summary
-  title: 'Use and band: a drone radar over 300 MHz'
+  title: 'Band: 5.60 to 5.90 GHz, 300 MHz'
   pills:
   - Requirement
   - 'Board today: Meets'
   rows:
   - - Requirement
-    - 'A drone-mounted synthetic-aperture radar that chirps across 5.60 to 5.90 GHz: 300 MHz, so 0.50 m range resolution.'
+    - 'The chirp stays inside 5.60 to 5.90 GHz: up to 300 MHz of bandwidth, so 0.50 m range resolution.'
   - - Why
-    - It is what the board is built for. The band is your choice of 2026-11-21, reconfirmed on 2026-12-08.
+    - 300 MHz gives the half-metre resolution of the use case, inside the band the VCO covers.
   - - Board today
     - 'Meets on paper: the VCO band on record is 5.5 to 6.1 GHz. The host script''s chirp (5.2 to 6 GHz) is not this band.'
   - - What it takes
@@ -165,15 +146,15 @@ slides:
   - - How it is checked
     - Clock and PLL analysis (VCO coverage, chirp linearity) and the RF chain levels across the band.
   - - Status
-    - 'Set by you: 2026-11-21, reconfirmed 2026-12-08.'
+    - Confirmed 2026-12-08.
   size: 12
-  sources: docs/requirements.md (REQ-01, REQ-02); analysis/targets/default.yaml; analysis/30_requirements/regulatory.md; checked by ana-06, ana-03, ana-09
+  sources: docs/requirements.md (REQ-01); analysis/targets/default.yaml; analysis/30_requirements/regulatory.md; checked by ana-06, ana-03
   val_w: 4.35
   fig_h: 4.95
   figure: band.png
   caption: The chirp band against the allocation and the VCO band on record.
 - layout: summary
-  title: 'IF band: 20 kHz to 2 MHz, goal 3 MHz'
+  title: 'IF band: 20 kHz to 2 MHz; goal 3 MHz'
   pills:
   - Requirement and goal
   - 'Board today: Gap'
@@ -189,21 +170,13 @@ slides:
   - - How it is checked
     - 'IF and ADC analysis: response, roll-off at 2 and 3 MHz, aliasing. The mixer''s output bias comes from the RF chain analysis.'
   - - Status
-    - Set by you, 2026-12-08; the flatness confirmed the same day.
+    - Confirmed 2026-12-08.
   size: 12
-  sources: docs/requirements.md (REQ-03); analysis/targets/limits.yaml; capability/if_response.csv; checked by ana-04, ana-03
+  sources: docs/requirements.md (REQ-02); analysis/targets/limits.yaml; capability/if_response.csv; checked by ana-04, ana-03
   val_w: 4.35
   fig_h: 4.95
   figure: if_band.png
   caption: Gain of the IF chain as built, against the required band.
-- layout: figure
-  title: 'The IF chain on the board: mixer to ADC'
-  figure: board_if.png
-  width: 7.2
-  bullets:
-  - The mixer (U29) feeds the IF through 49.9 ohm bias resistors, then the IF amplifier with its four 2.2 uH inductors (U45), then the ADC (U8).
-  - The IF band and the output rate act on the values of this path. The IF and ADC analysis sets them; the band-limited filter lives in the FPGA, not here.
-  sources: kicad/fmcw3.kicad_pcb read headless; docs/requirements.md (REQ-03, REQ-04); checked by ana-04
 - layout: figure_table
   title: What each IF limit costs
   figure: if_trade.png
@@ -251,7 +224,7 @@ slides:
   caption: 'A use case, not a requirement: 2 km, 300 MHz, a 10 us gap between chirps, 15 m/s. You chose 2 MHz as the requirement and 3 MHz as the goal; the chirp itself stays yours.'
   sources: docs/requirements.md (what each IF limit costs); tools/limits.py if_trade; capability/if_max_trade.csv
 - layout: summary
-  title: 'Output rate: 5 MSPS and 20 MB/s, goal 8 and 32'
+  title: 'Output rate: 5 MSPS, 20 MB/s; goal 8 MSPS, 32 MB/s'
   pills:
   - Requirement and goal
   - 'Board today: Gap'
@@ -259,7 +232,7 @@ slides:
   - - Requirement
     - 'At least 5 MSPS per channel and 20 MB/s to the host for both channels. Goal: 8 MSPS and 32 MB/s.'
   - - Why
-    - 'Derived from the IF band: 2.5 times the 2 MHz limit, 4 bytes per sample pair. The 40 MSPS clock gives only 40/N, so the goal''s 7.5 MSPS becomes 8 (your choice).'
+    - 'Set by the IF band: 2.5 times the 2 MHz limit, 4 bytes per sample pair. The 40 MSPS clock gives only 40/N, so the goal''s 7.5 MSPS becomes 8.'
   - - Board today
     - Gap. 2 MSPS out of a high-pass-only decimator; the data path moves at most 8.89 MB/s.
   - - What it takes
@@ -267,9 +240,9 @@ slides:
   - - How it is checked
     - IF and ADC analysis for what the decimator takes; FPGA and USB analysis for the stream to the FT2232H.
   - - Status
-    - Derived from the IF band by your rule, 2026-12-08.
+    - Derived from the IF band; confirmed 2026-12-08.
   size: 12
-  sources: docs/requirements.md (REQ-04); analysis/targets/limits.yaml; capability.json (fw_stream_ceiling); checked by ana-04, ana-07
+  sources: docs/requirements.md (REQ-03); analysis/targets/limits.yaml; capability.json (fw_stream_ceiling); checked by ana-04, ana-07
   val_w: 4.35
   fig_h: 4.95
   figure: rate_stream.png
@@ -291,15 +264,36 @@ slides:
   - - How it is checked
     - RF chain levels with corners; the PA's junction temperature at 70 C.
   - - Status
-    - Set by you, 2026-12-08.
+    - Confirmed 2026-12-08.
   size: 12
-  sources: docs/requirements.md (REQ-05); docs/board-parameters.md (rows on TX power); findings register; checked by ana-03, ana-01
+  sources: docs/requirements.md (REQ-04); docs/board-parameters.md (rows on TX power); findings register; checked by ana-03, ana-01
   val_w: 4.35
   fig_h: 4.95
   figure: board_tx.png
   caption: The power amplifier and the TX SMA on the 2-RX board (top view, the RF chain on the right).
 - layout: summary
-  title: 'Ambient: 0 to 70 C, goal -40 to 85 C'
+  title: 'Platform speed: 15 m/s'
+  pills:
+  - Planning value
+  - 'Board today: Not checked yet'
+  rows:
+  - - Requirement
+    - 'A maximum platform speed of 15 m/s. A planning value: you may change it.'
+  - - Why
+    - 'The platform''s motion sets the Doppler bandwidth, so the chirp repetition rate: at least 1151 Hz for any antenna beam, less for a narrow one.'
+  - - Board today
+    - 'Not checked yet: whether the PLL''s flyback and settling fit inside the repetition interval.'
+  - - What it takes
+    - No board change unless the PLL cannot keep up; then a loop or firmware change.
+  - - How it is checked
+    - Clock and PLL analysis (flyback and settling against the repetition rate), then the final review.
+  - - Status
+    - Confirmed 2026-12-08 as a planning value.
+  size: 12
+  sources: docs/requirements.md (REQ-08); analysis/targets/default.yaml; analysis/targets/limits.yaml; checked by ana-06, ana-09
+  val_w: 10.0
+- layout: summary
+  title: 'Ambient: 0 to 70 C; goal -40 to 85 C'
   pills:
   - Requirement and goal
   - 'Board today: Not checked yet'
@@ -307,7 +301,7 @@ slides:
   - - Requirement
     - 'Works from 0 to 70 C. Goal: -40 to 85 C where the parts allow. No cold start below 0 C is required.'
   - - Why
-    - 'Mostly room temperature, commercial-grade parts acceptable (you, 2026-12-08). The cold-start line is inferred: confirm only if it matters.'
+    - 'Mostly room temperature, so commercial-grade parts are acceptable. The cold-start line is inferred: confirm only if it matters.'
   - - Board today
     - Not checked yet. About 8 W is dissipated on the board (the review's estimate) and no model carries a temperature yet.
   - - What it takes
@@ -315,21 +309,21 @@ slides:
   - - How it is checked
     - Power tree and thermal analysis; every later analysis reports the cold and hot ends.
   - - Status
-    - Set by you, 2026-12-08.
+    - Confirmed 2026-12-08.
   size: 12
-  sources: docs/requirements.md (REQ-06); analysis/targets/default.yaml; checked by ana-01 to ana-08
+  sources: docs/requirements.md (REQ-05); analysis/targets/default.yaml; checked by ana-01 to ana-08
   val_w: 4.35
   fig_h: 4.95
   figure: ambient.png
   caption: Required and goal operating ambient.
 - layout: summary
-  title: '12 V input: 12 V +/-5 %, 3 A goal'
+  title: '12 V input: 12 V +/-5 %; goal at most 3 A'
   pills:
   - Requirement and goal
   - 'Board today: Not checked yet'
   rows:
   - - Requirement
-    - 12 V +/-5 % at the board (11.4 to 12.6 V). Current goal 3 A; you are told if it passes 5 A.
+    - '12 V +/-5 % at the board (11.4 to 12.6 V). Goal: at most 3 A; you are told if it passes 5 A.'
   - - Why
     - Your own regulator board feeds the board; these limits tell it what the board needs.
   - - Board today
@@ -339,9 +333,9 @@ slides:
   - - How it is checked
     - Power tree and thermal analysis; power sequencing analysis (power-up and 12 V removal).
   - - Status
-    - Set by you, 2026-12-08.
+    - Confirmed 2026-12-08.
   size: 12
-  sources: docs/requirements.md (REQ-07); docs/board-parameters.md (12 V row); findings register; checked by ana-01, ana-02
+  sources: docs/requirements.md (REQ-06); docs/board-parameters.md (12 V row); findings register; checked by ana-01, ana-02
   val_w: 4.35
   fig_h: 4.95
   figure: board_power.png
@@ -363,31 +357,33 @@ slides:
   - - How it is checked
     - Layout review for the room study, then the board build.
   - - Status
-    - Set by you, 2026-12-08.
+    - Confirmed 2026-12-08.
   size: 12
-  sources: docs/requirements.md (REQ-08); kicad/fmcw3.kicad_pcb read headless; checked by layout-review, build
+  sources: docs/requirements.md (REQ-07); kicad/fmcw3.kicad_pcb read headless; checked by layout-review, build
   val_w: 4.35
   fig_h: 4.95
   figure: board_outline.png
   caption: The outline today (104 x 48 mm), the 10 to 20 mm of growth on three edges and the RF chain that stays.
 - layout: summary
-  title: Platform speed and quantity
+  title: 'Quantity: 3 boards'
   pills:
-  - Planning value
   - Requirement
+  - 'Board today: Not checked yet'
   rows:
-  - - Platform speed
-    - 'A maximum of 15 m/s, a planning value (flexible). It sets the chirp repetition rate: at least 1151 Hz for any antenna beam, less for a narrow one.'
-  - - Speed checked by
-    - Clock and PLL analysis (the PLL's flyback and settling against the repetition rate), then the final review.
-  - - Quantity
-    - 3 boards of the 2-RX. Stock for three is checked in the sourcing report; the ordering lists and the fab package follow in the build.
+  - - Requirement
+    - 3 boards of the 2-RX.
+  - - Why
+    - 'The build you plan: stock, ordering lists and the fab package are sized for three.'
   - - Board today
-    - Neither is checked yet; neither changes the board.
+    - 'Not checked yet: stock for three is the sourcing report''s to show.'
+  - - What it takes
+    - Parts bought for three boards, then the ordering lists and the fab package.
+  - - How it is checked
+    - Sourcing report for stock, then the board build.
   - - Status
-    - Both set by you, 2026-12-08; the speed is a planning value.
+    - Confirmed 2026-12-08.
   size: 12
-  sources: docs/requirements.md (REQ-09, REQ-10); analysis/targets/default.yaml; checked by ana-06, ana-09, par-21, build
+  sources: docs/requirements.md (REQ-09); analysis/targets/default.yaml; checked by par-21, build
   val_w: 10.0
 - layout: summary
   title: Band-limited decimation filter in the FPGA
@@ -406,9 +402,9 @@ slides:
   - - How it is checked
     - IF and ADC analysis derives the filter into the firmware requirements; the final review completes it.
   - - Status
-    - Set by you, 2026-12-08.
+    - Confirmed 2026-12-08.
   size: 12
-  sources: docs/requirements.md (REQ-11); analysis/targets/limits.yaml (stop-band edge, rejection); capability.json (noise figures); checked by ana-04, ana-09
+  sources: docs/requirements.md (REQ-10); analysis/targets/limits.yaml (stop-band edge, rejection); capability.json (noise figures); checked by ana-04, ana-09
   val_w: 4.35
   fig_h: 4.95
   figure: nf_filter.png
@@ -545,3 +541,26 @@ slides:
     cmd: ./run uv run python analysis/30_requirements/capability.py
     why: 'Then render_findings.py rewrites docs/findings.md from the register. Runbook: analysis/30_requirements/README.md.'
   sources: analysis/30_requirements/README.md; MANUAL.md; tests/test_limits.py; tests/test_findings.py; tests/test_requirements_deck.py
+- layout: bullet
+  title: Backup
+  bullets:
+  - 'Background that is not part of the requirements: what this document leaves to you, and the IF chain on the board.'
+- layout: table
+  title: 'Not in this document: the link budget and the chirp'
+  table: left_open.csv
+  widths:
+  - 3.7
+  - 5.6
+  - 3.3
+  size: 12
+  max_h: 5.2
+  note: The radar is specified by its IF band, not by range or antennas, so these stay yours to design. The placeholders are only read by older analyses.
+  sources: analysis/targets/default.yaml (performance group); docs/requirements.md (not specified here)
+- layout: figure
+  title: 'The IF chain on the board: mixer to ADC'
+  figure: board_if.png
+  width: 7.2
+  bullets:
+  - The mixer (U29) feeds the IF through 49.9 ohm bias resistors, then the IF amplifier with its four 2.2 uH inductors (U45), then the ADC (U8).
+  - The IF band and the output rate act on the values of this path. The IF and ADC analysis sets them; the band-limited filter lives in the FPGA, not here.
+  sources: kicad/fmcw3.kicad_pcb read headless; docs/requirements.md (REQ-02, REQ-03); checked by ana-04

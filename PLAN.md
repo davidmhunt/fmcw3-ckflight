@@ -34,7 +34,7 @@ point. This page records what the plan is now, after the decisions made since th
 
 **Revised 2026-12-08** (the requirements session of spec-01 and the user's decisions that day):
 
-1. **Requirements set**: `docs/requirements.md` numbers them REQ-01 to REQ-12; the board
+1. **Requirements set**: `docs/requirements.md` numbers them REQ-01 to REQ-11; the board
    parameter sheet `docs/board-parameters.md` is what the board gives the user's own link budget
    (provisional until ana-09); the findings register is `docs/findings.md` (30 findings); the
    derived limits are `analysis/targets/limits.yaml`. Band 5.60-5.90 GHz, IF band 20 kHz to

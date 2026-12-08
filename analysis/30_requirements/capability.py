@@ -279,7 +279,7 @@ def _chirp_set(ts: dict) -> dict:
     bw = tgt.value(ts, "chirp_bandwidth_hz")
     t = tgt.params(ts).get("chirp_duration_s", {"value": 1e-3})["value"]
     open_t = tgt.params(ts).get("chirp_duration_s", {}).get("status") == "open"
-    target = dict(label=f"REQ-02 band {bw / 1e6:g} MHz, ramp {_fmt_t(t)}" + (" (placeholder, open)" if open_t else ""),
+    target = dict(label=f"REQ-01 band {bw / 1e6:g} MHz, ramp {_fmt_t(t)}" + (" (placeholder, open)" if open_t else ""),
                   t_s=t, gap_s=ASBUILT["gap_s"], bw_hz=bw,
                   f0_hz=tgt.value(ts, "freq_min_ghz") * 1e9, fs_out_hz=ASBUILT["fs_out_hz"])
     return {"asbuilt": ASBUILT, "host250": HOST_250US, "target": target}
@@ -319,7 +319,7 @@ def analyse(ts: dict) -> dict:
                                                                   "if_amp_excess_factor", "adc_excess_factor")}
     out["nf_db"] = nfs
     out["if_edges"] = edges
-    # --- the chosen values (spec-01, REQ-02 to REQ-09) that the figures mark, and what each IF limit costs ---
+    # --- the chosen values (spec-01, REQ-01 to REQ-08) that the figures mark, and what each IF limit costs ---
     v = lambda k: tgt.value(ts, k)  # noqa: E731
     out["requirements"] = dict(
         f_min_hz=v("freq_min_ghz") * 1e9, f_max_hz=v("freq_max_ghz") * 1e9, bw_hz=v("chirp_bandwidth_hz"), if_min_hz=v("if_min_hz"),
@@ -462,9 +462,9 @@ def write_outputs(d: dict, out: Path, ts: dict) -> list[Path]:
         for fl, txt, col, k, lw in ((ed["fir_nominal_hz"], "as built: 400 kHz high-pass", "tab:red", 1.07, 1),
                                     (ed["analog_high_3db_hz"], f"as built: analog IF -3 dB {ed['analog_high_3db_hz'] / 1e3:.0f} kHz", "tab:orange", 0.80, 1),
                                     (ed["nyquist_hz"], "as built: output Nyquist 1 MHz", "tab:purple", 1.10, 1),
-                                    (rq["if_max_hz"], f"REQ-03 IF maximum {rq['if_max_hz'] / 1e6:g} MHz", "tab:green", 1.08, 2.2),
-                                    (rq["if_max_stretch_hz"], f"REQ-03 goal {rq['if_max_stretch_hz'] / 1e6:g} MHz", "tab:olive", 1.08, 1.6),
-                                    (rq["if_min_hz"], f"REQ-03 IF minimum {rq['if_min_hz'] / 1e3:g} kHz", "tab:green", 1.08, 2.2)):
+                                    (rq["if_max_hz"], f"REQ-02 IF maximum {rq['if_max_hz'] / 1e6:g} MHz", "tab:green", 1.08, 2.2),
+                                    (rq["if_max_stretch_hz"], f"REQ-02 goal {rq['if_max_stretch_hz'] / 1e6:g} MHz", "tab:olive", 1.08, 1.6),
+                                    (rq["if_min_hz"], f"REQ-02 IF minimum {rq['if_min_hz'] / 1e3:g} kHz", "tab:green", 1.08, 2.2)):
             ax.axhline(fl / 1e6, color=col, lw=lw, alpha=.8)
             ax.text(1.1, fl / 1e6 * k, txt, color=col, fontsize=7)
         ax.set_xlabel("range (m)")
@@ -503,9 +503,9 @@ def write_outputs(d: dict, out: Path, ts: dict) -> list[Path]:
     ax.axvspan(ed["fir_nominal_hz"] / 1e6, ed["nyquist_hz"] / 1e6, color="tab:blue", alpha=.12, label="nominal window 0.4 to 1 MHz")
     ax.axvline(ed["nyquist_hz"] / 1e6, color="tab:purple", lw=1)
     ax.axvspan(rq["if_min_hz"] / 1e6, rq["if_max_hz"] / 1e6, color="tab:green", alpha=.13,
-               label=f"REQ-03 IF band {rq['if_min_hz'] / 1e3:g} kHz to {rq['if_max_hz'] / 1e6:g} MHz")
-    ax.axvline(rq["if_max_stretch_hz"] / 1e6, color="tab:olive", lw=1.5, ls="--", label=f"REQ-03 goal {rq['if_max_stretch_hz'] / 1e6:g} MHz")
-    ax.axvline(rq["fs_hz"] / 2e6, color="tab:green", lw=1.5, label=f"Nyquist of the REQ-04 rate {rq['fs_hz'] / 1e6:g} MSPS")
+               label=f"REQ-02 IF band {rq['if_min_hz'] / 1e3:g} kHz to {rq['if_max_hz'] / 1e6:g} MHz")
+    ax.axvline(rq["if_max_stretch_hz"] / 1e6, color="tab:olive", lw=1.5, ls="--", label=f"REQ-02 goal {rq['if_max_stretch_hz'] / 1e6:g} MHz")
+    ax.axvline(rq["fs_hz"] / 2e6, color="tab:green", lw=1.5, label=f"Nyquist of the REQ-03 rate {rq['fs_hz'] / 1e6:g} MSPS")
     ax.set_ylim(-70, 15)
     ax.set_xlabel("beat frequency before decimation (MHz); the as-built output Nyquist is 1 MHz")
     ax.set_ylabel("gain (dB)")
@@ -556,8 +556,8 @@ def write_outputs(d: dict, out: Path, ts: dict) -> list[Path]:
     ax.set_yticklabels(labels, fontsize=7)
     ax.set_xscale("log")
     ax.set_xlabel("range (m); blue, as built: light 0.4 to 1 MHz nominal, dark modelled -3 dB band; "
-                  f"green, REQ-03: {rq['if_min_hz'] / 1e3:g} kHz to {rq['if_max_hz'] / 1e6:g} MHz")
-    ax.set_title("Range window by chirp: as built and the REQ-03 IF band (2-RX; the 1-RX IF network is the same)", fontsize=9)
+                  f"green, REQ-02: {rq['if_min_hz'] / 1e3:g} kHz to {rq['if_max_hz'] / 1e6:g} MHz")
+    ax.set_title("Range window by chirp: as built and the REQ-02 IF band (2-RX; the 1-RX IF network is the same)", fontsize=9)
     ax.grid(True, which="both", axis="x", alpha=.3)
     save(fig, "range_window")
 
@@ -565,7 +565,7 @@ def write_outputs(d: dict, out: Path, ts: dict) -> list[Path]:
     bws = np.logspace(math.log10(10e6), math.log10(1e9), 100)
     fig, ax = plt.subplots(figsize=(7.5, 4.5))
     ax.loglog(bws / 1e6, [range_resolution_m(b) for b in bws], lw=2)
-    for bw, txt in ((150e6, "150 MHz = whole 5.725-5.875 GHz"), (125e6, ""), (300e6, "300 MHz (REQ-02, the chosen band)"),
+    for bw, txt in ((150e6, "150 MHz = whole 5.725-5.875 GHz"), (125e6, ""), (300e6, "300 MHz (REQ-01, the chosen band)"),
                     (800e6, "800 MHz (as built host default)")):
         if txt:
             ax.plot([bw / 1e6], [range_resolution_m(bw)], "o")
@@ -591,7 +591,7 @@ def write_outputs(d: dict, out: Path, ts: dict) -> list[Path]:
                         xytext=(5, 5), textcoords="offset points")
     axs[0].axhline(rq["speed_ms"], color="tab:green", lw=1.5)
     axs[0].axvline(1e6 / rq["prf_min_any_beam_hz"], color="tab:green", lw=1.5, ls="--")
-    axs[0].text(52, rq["speed_ms"] * 1.06, f"REQ-09 planning speed {rq['speed_ms']:g} m/s", color="tab:green", fontsize=7)
+    axs[0].text(52, rq["speed_ms"] * 1.06, f"REQ-08 planning speed {rq['speed_ms']:g} m/s", color="tab:green", fontsize=7)
     axs[0].text(1e6 / rq["prf_min_any_beam_hz"] * 0.95, 2.8, f"longest interval for any beam at {rq['speed_ms']:g} m/s: "
                 f"{1e6 / rq['prf_min_any_beam_hz']:.0f} us ({rq['prf_min_any_beam_hz']:.0f} Hz)", color="tab:green", fontsize=7, rotation=90,
                 ha="right", va="bottom")
@@ -635,9 +635,9 @@ def write_outputs(d: dict, out: Path, ts: dict) -> list[Path]:
     hi = range_from_beat_m(rq["if_max_hz"], tgt_c["bw_hz"], t_plot)
     for ax in axs:
         ax.axhline(hi, color="tab:green", lw=1.5)
-    axs[3].text(4.2, hi * 1.08, f"REQ-03 IF window top {hi:.0f} m at this ramp ({rq['if_max_hz'] / 1e6:g} MHz)", color="tab:green", fontsize=7)
+    axs[3].text(4.2, hi * 1.08, f"REQ-02 IF window top {hi:.0f} m at this ramp ({rq['if_max_hz'] / 1e6:g} MHz)", color="tab:green", fontsize=7)
     fig.suptitle(f"Illustration, not a requirement (range and antennas are the user's link budget): radar equation with TX "
-                 f"{d['tx_dbm']:.1f} dBm (REQ-05), SNR {d['snr_detect_db']:g} dB (rf-01 assumption), placeholder ramp {_fmt_t(t_plot)}", fontsize=9)
+                 f"{d['tx_dbm']:.1f} dBm (REQ-04), SNR {d['snr_detect_db']:g} dB (rf-01 assumption), placeholder ramp {_fmt_t(t_plot)}", fontsize=9)
     save(fig, "max_range")
     _csv(out / "max_range.csv", ["board", "filter", "chirp_time_us", "gain_dbi", "rcs_m2", "nf_db", "floor_dbm", "max_range_m",
                                   "ESTIMATE_leak_limited_max_range_m"],
@@ -741,7 +741,7 @@ def write_outputs(d: dict, out: Path, ts: dict) -> list[Path]:
     axs[2].semilogx(f_grid / 1e6, [x["beam_deg"] for x in tr], lw=2)
     axs[2].set_ylabel("widest antenna beam the rate samples (degrees)")
     for ax in axs:
-        for f, c, t in ((rq["if_max_hz"], "tab:green", "REQ-03"), (rq["if_max_stretch_hz"], "tab:olive", "goal")):
+        for f, c, t in ((rq["if_max_hz"], "tab:green", "REQ-02"), (rq["if_max_stretch_hz"], "tab:olive", "goal")):
             ax.axvline(f / 1e6, color=c, lw=1.5)
         ax.set_xlabel("IF maximum (MHz)")
         ax.set_xticks([0.5, 1, 2, 3, 5])

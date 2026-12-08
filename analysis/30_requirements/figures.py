@@ -51,7 +51,7 @@ IMPACT_FILL = {"board change likely": "bad", "board change possible": "orange", 
                "measure or record": "neutral", "closed": "good"}
 SHEET_FILL = {"provisional": "warn", "estimate": "orange", "open": "lavender"}
 OWNER_FILL = {"you": "orange", "analysis": "neutral", "firmware": "lavender"}
-SOURCES_OUTLINE = ("docs/requirements.md (REQ-01 to REQ-12); analysis/targets/default.yaml; "
+SOURCES_OUTLINE = ("docs/requirements.md (REQ-01 to REQ-11); analysis/targets/default.yaml; "
                    "runs/spec-01/notes.md (the user's answers, 2026-12-08)")
 
 
@@ -166,8 +166,8 @@ def main():
 
     # ---- the files on record
     reqs = {r[0]: r for r in md_rows(REQ_MD, "REQ-")}
-    if len(reqs) != 12 or set(reqs) != set(P["requirements"]):
-        die("plain.yaml and docs/requirements.md must carry the same REQ-01 to REQ-12")
+    if len(reqs) != 11 or set(reqs) != set(P["requirements"]):
+        die("plain.yaml and docs/requirements.md must carry the same REQ-01 to REQ-10")
     bp = {r[0]: r for r in md_rows(BP_MD, "BP-")}
     grouped = [i for g in P["sheet_groups"] for i in g["rows"]]
     if sorted(grouped) != sorted(bp) or sorted(P["sheet_labels"]) != sorted(bp):
@@ -339,19 +339,24 @@ def main():
 
     slides = [
         {"layout": "title", "title": "Requirements for the FMCW3 2-RX radar board",
-         "subtitle": "What the 2-RX board must do, where it falls short today and what stays open, as set with you on "
-                     "2026-12-08 (the 1-RX is shelved).", "subtitle_pt": 22},
+         "subtitle": "What the 2-RX board must do for a drone-mounted synthetic-aperture radar, where it falls short "
+                     "today and what stays open (the 1-RX is shelved).", "subtitle_pt": 22},
         {"layout": "outline", "title": "Requirements (1 of 2): what the radar must do", "heads": heads, **kcols,
          "rows": outline_rows(["radar"]), "row_h": 0.68, "sources": SOURCES_OUTLINE},
         {"layout": "outline", "title": "Requirements (2 of 2): environment, build, firmware", "heads": heads, **kcols,
          "rows": outline_rows(["env", "build", "fw"]), "row_h": 0.62, "sources": SOURCES_OUTLINE},
-        {"layout": "table", "title": "What stays yours: the link budget and the chirp", "table": "left_open.csv",
-         "widths": [3.7, 5.6, 3.3], "size": 12, "max_h": 5.2,
-         "note": "The radar is specified by its IF band, not by range or antennas, so the chirp stays yours to design. "
-                 "The placeholders are only read by older analyses.",
-         "sources": "analysis/targets/default.yaml (performance group); docs/requirements.md (not specified here)"},
     ]
+    # backup slides go after "How to reproduce", behind a divider (the user, 2026-12-08)
+    backup = [{"layout": "table", "title": "Not in this document: the link budget and the chirp", "table": "left_open.csv",
+               "widths": [3.7, 5.6, 3.3], "size": 12, "max_h": 5.2,
+               "note": "The radar is specified by its IF band, not by range or antennas, so these stay yours to design. "
+                       "The placeholders are only read by older analyses.",
+               "sources": "analysis/targets/default.yaml (performance group); docs/requirements.md (not specified here)"}]
     for s in P["slides"]:
+        if s.get("backup"):
+            backup.append({"layout": "figure", "title": T(s["title"]), "figure": f"{s['figure']}.png", "width": 7.2,
+                           "bullets": [T(b) for b in s["bullets"]], "sources": s["sources"]})
+            continue
         if s["id"] == "trade":
             hot = [i for i, r in enumerate(trade_rows) if "required" in r[0]]
             slides.append({"layout": "figure_table", "title": T(s["title"]), "figure": "if_trade.png",
@@ -406,7 +411,10 @@ def main():
         {"n": 3, "head": "Redraw the capability charts, render the findings", "cmd": "./run uv run python analysis/30_requirements/capability.py",
          "why": "Then render_findings.py rewrites docs/findings.md from the register. Runbook: analysis/30_requirements/README.md."},
     ], "sources": "analysis/30_requirements/README.md; MANUAL.md; tests/test_limits.py; tests/test_findings.py; tests/test_requirements_deck.py"})
-    deck = {"template": "reports/templates/CPSL@Duke_Template.pptx", "targets": False, "slides": slides}
+    slides.append({"layout": "bullet", "title": "Backup", "bullets": [
+        "Background that is not part of the requirements: what this document leaves to you, and the IF chain on the board."]})
+    slides += backup
+    deck ={"template": "reports/templates/CPSL@Duke_Template.pptx", "targets": False, "slides": slides}
     (HERE / "deck.yaml").write_text("# Written by figures.py from plain.yaml and the records; edit those, not this file.\n"
                                     + yaml.safe_dump(deck, sort_keys=False, width=200, allow_unicode=True))
 

@@ -31,7 +31,9 @@ def test_deck_has_at_most_30_slides_and_starts_with_the_title():
     s = DECK["slides"]
     assert len(s) <= 30
     assert s[0]["layout"] == "title"
-    assert s[-1]["title"] == "How to reproduce"
+    main = [x["title"] for x in s]
+    # the backup section follows "How to reproduce" behind a divider titled Backup (the user, 2026-12-08)
+    assert main[main.index("Backup") - 1] == "How to reproduce"
 
 
 def test_no_identifiers_in_titles_or_body_text():
@@ -42,7 +44,7 @@ def test_no_identifiers_in_titles_or_body_text():
 
 def test_outline_has_one_row_per_requirement_with_kind_and_board_today():
     rows = [r for s in DECK["slides"] if s["layout"] == "outline" for r in s["rows"] if "n" in r]
-    assert sorted(r["n"] for r in rows) == list(range(1, 13))
+    assert sorted(r["n"] for r in rows) == list(range(1, 12))
     for r in rows:
         assert r["boards"] in ("Requirement", "Requirement and goal", "Planning value", "Firmware requirement", "Deliverable")
         assert r["change"] in ("Meets", "Meets, thin margin", "Gap", "Not checked yet", "Not applicable")
@@ -50,11 +52,11 @@ def test_outline_has_one_row_per_requirement_with_kind_and_board_today():
 
 
 def test_plain_text_covers_every_requirement_slide_and_group():
-    assert len(PLAIN["requirements"]) == 12
+    assert len(PLAIN["requirements"]) == 11
     assert {r["section"] for r in PLAIN["requirements"].values()} == {s["key"] for s in PLAIN["sections"]}
     covered = {q for s in PLAIN["slides"] for q in s["reqs"]}
-    # REQ-12 (the parameter sheet) has the four sheet slides instead of one requirement slide
-    assert covered == set(PLAIN["requirements"]) - {"REQ-12"}, "every requirement has a slide"
+    # REQ-11 (the parameter sheet) has the four sheet slides instead of one requirement slide
+    assert covered == set(PLAIN["requirements"]) - {"REQ-11"}, "every requirement has a slide"
     assert len(PLAIN["sheet_groups"]) == 4
     for s in PLAIN["slides"]:
         assert len(s["title"]) <= 53
