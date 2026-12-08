@@ -4,10 +4,10 @@ targets: false
 slides:
 - layout: title
   title: Requirements for the FMCW3 2-RX radar board
-  subtitle: What the 2-RX board must do for a drone-mounted synthetic-aperture radar, where it falls short today and what stays open (the 1-RX is shelved).
+  subtitle: 'Prepared by: David Hunt'
   subtitle_pt: 22
 - layout: outline
-  title: 'Requirements (1 of 2): what the radar must do'
+  title: 'Requirements (1 of 2): functional requirements'
   heads: &id001
   - '#'
   - Requirement
@@ -27,7 +27,7 @@ slides:
   - 1.75
   - 2.85
   rows:
-  - section: What the radar must do
+  - section: Functional requirements
   - n: 1
     title: 'Band: 5.60 to 5.90 GHz, 300 MHz'
     why: Gives 0.50 m resolution; half of it is outside the allocation
@@ -120,8 +120,8 @@ slides:
       text: IF and ADC analysis
       small: ana-04, ana-09
   - n: 11
-    title: Board parameter sheet for your link budget
-    why: 'What the board gives you: power, noise, IF, sampling and supply'
+    title: Board parameter sheet for link budget
+    why: Power, noise, IF, sampling and supply
     boards: Deliverable
     change: Not checked yet
     bought:
@@ -134,6 +134,7 @@ slides:
   pills:
   - Requirement
   - 'Board today: Meets'
+  tag: Requirement 1
   rows:
   - - Requirement
     - 'The chirp stays inside 5.60 to 5.90 GHz: up to 300 MHz of bandwidth, so 0.50 m range resolution.'
@@ -158,6 +159,7 @@ slides:
   pills:
   - Requirement and goal
   - 'Board today: Gap'
+  tag: Requirement 2
   rows:
   - - Requirement
     - 'The board passes beat frequencies from at most 20 kHz to at least 2 MHz, flat within +/-1 dB. Goal: 3 MHz.'
@@ -178,7 +180,7 @@ slides:
   figure: if_band.png
   caption: Gain of the IF chain as built, against the required band.
 - layout: figure_table
-  title: What each IF limit costs
+  title: 'Requirements 2 and 3: what each IF limit costs'
   figure: if_trade.png
   head:
   - IF maximum
@@ -228,6 +230,7 @@ slides:
   pills:
   - Requirement and goal
   - 'Board today: Gap'
+  tag: Requirement 3
   rows:
   - - Requirement
     - 'At least 5 MSPS per channel and 20 MB/s to the host for both channels. Goal: 8 MSPS and 32 MB/s.'
@@ -252,6 +255,7 @@ slides:
   pills:
   - Requirement
   - 'Board today: Meets, thin margin'
+  tag: Requirement 4
   rows:
   - - Requirement
     - At least 24.4 dBm (275 mW) at the TX SMA, over the 0 to 70 C ambient.
@@ -276,6 +280,7 @@ slides:
   pills:
   - Planning value
   - 'Board today: Not checked yet'
+  tag: Requirement 5
   rows:
   - - Requirement
     - 'A maximum platform speed of 15 m/s. A planning value: you may change it.'
@@ -297,6 +302,7 @@ slides:
   pills:
   - Requirement and goal
   - 'Board today: Not checked yet'
+  tag: Requirement 6
   rows:
   - - Requirement
     - 'Works from 0 to 70 C. Goal: -40 to 85 C where the parts allow. No cold start below 0 C is required.'
@@ -321,6 +327,7 @@ slides:
   pills:
   - Requirement and goal
   - 'Board today: Not checked yet'
+  tag: Requirement 7
   rows:
   - - Requirement
     - '12 V +/-5 % at the board (11.4 to 12.6 V). Goal: at most 3 A; you are told if it passes 5 A.'
@@ -345,6 +352,7 @@ slides:
   pills:
   - Requirement
   - 'Board today: Not checked yet'
+  tag: Requirement 8
   rows:
   - - Requirement
     - 'The outline may grow 10 to 20 mm on three edges: top, bottom and the side away from the SMAs. The RF chain stays where it is.'
@@ -369,6 +377,7 @@ slides:
   pills:
   - Requirement
   - 'Board today: Not checked yet'
+  tag: Requirement 9
   rows:
   - - Requirement
     - 3 boards of the 2-RX.
@@ -390,6 +399,7 @@ slides:
   pills:
   - Firmware requirement
   - 'Board today: Gap'
+  tag: Requirement 10
   rows:
   - - Requirement
     - 'The FPGA decimator uses a band-limited filter: a high-pass at the low end of the IF band and a low-pass that rejects what folds into 0 to 2 MHz.'
@@ -410,7 +420,7 @@ slides:
   figure: nf_filter.png
   caption: 'Receive noise figure to the ADC output: today''s filter and a band-limited one.'
 - layout: table
-  title: 'Board parameters: transmit and chirp'
+  title: 'Requirement 11: transmit and chirp parameters'
   table: sheet_tx.csv
   widths:
   - 3.9
@@ -428,7 +438,7 @@ slides:
       open: lavender
   sources: docs/board-parameters.md (rows BP-01, BP-02, BP-03, BP-04, BP-05, BP-06, BP-07, BP-08)
 - layout: table
-  title: 'Board parameters: receive noise'
+  title: 'Requirement 11: receive noise parameters'
   table: sheet_rxn.csv
   widths:
   - 3.9
@@ -443,7 +453,7 @@ slides:
     3: *id004
   sources: docs/board-parameters.md (rows BP-09, BP-10, BP-11, BP-12, BP-13, BP-14, BP-15, BP-16, BP-17)
 - layout: table
-  title: 'Board parameters: receive levels'
+  title: 'Requirement 11: receive level parameters'
   table: sheet_rxl.csv
   widths:
   - 3.9
@@ -458,7 +468,7 @@ slides:
     3: *id004
   sources: docs/board-parameters.md (rows BP-22, BP-23, BP-24, BP-25, BP-26)
 - layout: table
-  title: 'Board parameters: IF, sampling and power'
+  title: 'Requirement 11: IF, sampling and power parameters'
   table: sheet_ifs.csv
   widths:
   - 3.9

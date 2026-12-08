@@ -254,6 +254,8 @@ CHIPS: dict[str, tuple[RGBColor, RGBColor]] = {  # label: (fill, text)
     "Not checked yet": _GREYCHIP, "Not applicable": _GREYCHIP,
     "You": (T_NAVY, T_WHITE), "Analysis": (RGBColor(0x00, 0x7A, 0x87), T_WHITE),
     "Firmware": (RGBColor(0xC8, 0x6B, 0x00), T_WHITE),
+    # RF level plan (17_rf_chain): the result of a check against its limit
+    "Pass": _GREENCHIP, "Marginal": _ORANGECHIP, "Fail": _REDCHIP, "Information": _GREYCHIP,
 }
 
 # Table cell colours, named in deck.yaml (`fill`, `fill_sign`).
@@ -710,8 +712,24 @@ class TemplateDeck:
         s = self.new_slide(str(slide.get("title", "")))
         y = 1.3
         pills = slide.get("pills") or []
-        if pills:
+        tag = slide.get("tag")  # e.g. "Requirement 3": a navy chip ahead of the pills, so the item is easy to track
+        if pills or tag:
             px = 0.4
+            if tag:
+                w = max(1.3, len(str(tag)) * 11 * 0.55 / 72 + 0.45)
+                c = self.rect(s, px, 1.25, w, 0.3, T_NAVY, MSO_SHAPE.ROUNDED_RECTANGLE)
+                c.adjustments[0] = 0.5
+                tf = c.text_frame
+                tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+                p0 = tf.paragraphs[0]
+                p0.alignment = PP_ALIGN.CENTER
+                r = p0.add_run()
+                r.text = str(tag)
+                r.font.size = Pt(11)
+                r.font.bold = True
+                r.font.color.rgb = T_WHITE
+                r.font.name = FONT
+                px += w + 0.12
             for p in pills:
                 w = max(1.3, len(str(p)) * 10.5 * 0.5 / 72 + 0.45)
                 self.chip(s, px, 1.25, w, str(p), h=0.3, size=11)

@@ -10,6 +10,9 @@
 # Board today (the chip of the outline): Meets | Meets, thin margin | Gap | Not checked yet | Not applicable.
 # Kinds: Requirement | Requirement and goal | Planning value | Firmware requirement | Deliverable.
 
+# Subtitle of the title slide (the user, in their edit of the deck, 2026-12-08).
+prepared_by: "Prepared by: David Hunt"
+
 directive_words:                      # the analyses in words (the id stays in the small sources line)
   spec-01: This requirements work
   ana-01: Power tree and thermal analysis
@@ -40,7 +43,7 @@ constants:
   asbuilt_stop_ghz: 6.0
 
 sections:
-  - {key: radar, title: What the radar must do}
+  - {key: radar, title: Functional requirements}
   - {key: env, title: Environment and power}
   - {key: build, title: Mechanical and build}
   - {key: fw, title: Firmware and deliverables}
@@ -78,8 +81,8 @@ requirements:
   REQ-10: {n: 10, section: fw, title: "Band-limited decimation filter in the FPGA", kind: Firmware requirement, today: Gap,
            why: "Worth about {nf_gain:.0f} dB of noise floor; the filter today is high-pass only",
            checked: IF and ADC analysis, ids: "ana-04, ana-09"}
-  REQ-11: {n: 11, section: fw, title: "Board parameter sheet for your link budget", kind: Deliverable, today: Not checked yet,
-           why: "What the board gives you: power, noise, IF, sampling and supply",
+  REQ-11: {n: 11, section: fw, title: "Board parameter sheet for link budget", kind: Deliverable, today: Not checked yet,
+           why: "Power, noise, IF, sampling and supply",
            checked: "Every analysis, then the review", ids: "ana-01 to ana-09"}
 
 # Slides, in order. rows: Requirement / Why / Board today / What it takes / How it is checked / Status.
@@ -258,10 +261,10 @@ slides:
 
 # Columns of the board parameter sheet slides, by group of parameter rows (docs/board-parameters.md).
 sheet_groups:
-  - {key: tx, title: "Board parameters: transmit and chirp", rows: [BP-01, BP-02, BP-03, BP-04, BP-05, BP-06, BP-07, BP-08]}
-  - {key: rxn, title: "Board parameters: receive noise", rows: [BP-09, BP-10, BP-11, BP-12, BP-13, BP-14, BP-15, BP-16, BP-17]}
-  - {key: rxl, title: "Board parameters: receive levels", rows: [BP-22, BP-23, BP-24, BP-25, BP-26]}
-  - {key: ifs, title: "Board parameters: IF, sampling and power", rows: [BP-18, BP-19, BP-20, BP-21, BP-27, BP-28]}
+  - {key: tx, short: "transmit and chirp", title: "Board parameters: transmit and chirp", rows: [BP-01, BP-02, BP-03, BP-04, BP-05, BP-06, BP-07, BP-08]}
+  - {key: rxn, short: "receive noise", title: "Board parameters: receive noise", rows: [BP-09, BP-10, BP-11, BP-12, BP-13, BP-14, BP-15, BP-16, BP-17]}
+  - {key: rxl, short: "receive level", title: "Board parameters: receive levels", rows: [BP-22, BP-23, BP-24, BP-25, BP-26]}
+  - {key: ifs, short: "IF, sampling and power", title: "Board parameters: IF, sampling and power", rows: [BP-18, BP-19, BP-20, BP-21, BP-27, BP-28]}
 
 sheet_labels:
   BP-01: TX power at the SMA, typical

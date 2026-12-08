@@ -339,9 +339,8 @@ def main():
 
     slides = [
         {"layout": "title", "title": "Requirements for the FMCW3 2-RX radar board",
-         "subtitle": "What the 2-RX board must do for a drone-mounted synthetic-aperture radar, where it falls short "
-                     "today and what stays open (the 1-RX is shelved).", "subtitle_pt": 22},
-        {"layout": "outline", "title": "Requirements (1 of 2): what the radar must do", "heads": heads, **kcols,
+         "subtitle": P["prepared_by"], "subtitle_pt": 22},
+        {"layout": "outline", "title": "Requirements (1 of 2): functional requirements", "heads": heads, **kcols,
          "rows": outline_rows(["radar"]), "row_h": 0.68, "sources": SOURCES_OUTLINE},
         {"layout": "outline", "title": "Requirements (2 of 2): environment, build, firmware", "heads": heads, **kcols,
          "rows": outline_rows(["env", "build", "fw"]), "row_h": 0.62, "sources": SOURCES_OUTLINE},
@@ -359,7 +358,9 @@ def main():
             continue
         if s["id"] == "trade":
             hot = [i for i, r in enumerate(trade_rows) if "required" in r[0]]
-            slides.append({"layout": "figure_table", "title": T(s["title"]), "figure": "if_trade.png",
+            nums = " and ".join(str(P["requirements"][q]["n"]) for q in s["reqs"])
+            ttl = T(s["title"])
+            slides.append({"layout": "figure_table", "title": f"Requirements {nums}: {ttl[0].lower()}{ttl[1:]}", "figure": "if_trade.png",
                            "head": ["IF maximum", "Ramp time at least", "Repetition rate", "Widest beam", "Sample rate", "Host stream"],
                            "rows": trade_rows, "highlight": hot, "widths": s["widths"], "caption": T(s["caption"]),
                            "sources": s["sources"]})
@@ -368,7 +369,9 @@ def main():
             slides.append({"layout": "figure", "title": T(s["title"]), "figure": f"{s['figure']}.png", "width": 7.2,
                            "bullets": [T(b) for b in s["bullets"]], "sources": s["sources"]})
             continue
+        nums = [P["requirements"][q]["n"] for q in s["reqs"]]
         sl = {"layout": "summary", "title": T(s["title"]), "pills": s["pills"],
+              "tag": "Requirement " + " and ".join(str(n) for n in nums),
               "rows": [[a, T(b)] for a, b in s["rows"]], "size": 12, "sources": s["sources"]}
         if s.get("val_w"):
             sl["val_w"] = s["val_w"]
@@ -382,7 +385,8 @@ def main():
     sheet_note = ("Provisional: seeded from the capability brief and the RF level model at the typical case. Each analysis "
                   "verifies its rows at 0 and 70 C. Estimate: from the 2026-12-03 review, no model behind it. Open: the named analysis settles it.")
     for grp in P["sheet_groups"]:
-        slides.append({"layout": "table", "title": grp["title"], "table": f"sheet_{grp['key']}.csv",
+        sheet_n = P["requirements"]["REQ-11"]["n"]
+        slides.append({"layout": "table", "title": f"Requirement {sheet_n}: {grp['short']} parameters", "table": f"sheet_{grp['key']}.csv",
                        "widths": [3.9, 5.0, 2.4, 1.3], "size": 12, "max_h": 4.6, "note": sheet_note,
                        "fill": {3: SHEET_FILL}, "sources": "docs/board-parameters.md (rows " + ", ".join(grp["rows"]) + ")"})
     fsrc = "docs/findings.md (rendered from analysis/30_requirements/findings_register.yaml)"
