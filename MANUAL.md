@@ -125,11 +125,28 @@ Convention: [`analysis/README.md`](analysis/README.md).
   of `deck.yaml`, so `build_report.py` adds no design- or performance-targets slides to it.
 - Built files are gitignored and never committed (`reports/archive/` too): rebuild them locally.
 - Target sets live in `analysis/targets/*.yaml` and load through `tools/targets.py`:
-  - a `design` group (required, printed first): frequency range, chirp bandwidth, sample
-    rate, TX power, TX/RX isolation, board quantity;
-  - an optional `performance` group.
+  - a `design` group (required, printed first): band, chirp bandwidth, IF band (`if_min_hz`,
+    `if_max_hz`, `if_max_stretch_hz`), output sample rate, TX power, ambient, 12 V input, board
+    growth, platform speed, board quantity; each value is `set` (with the date the user set it),
+    `derived` or `open`;
+  - an optional `performance` group: the user's link-budget items and the chirp, `open` with the
+    old value as a placeholder.
 
-  Range resolution is derived from the bandwidth.
+  Range resolution is derived from the bandwidth. The requirements behind the default set are
+  numbered in [`docs/requirements.md`](docs/requirements.md).
+- **Derived limits**: `tools/limits.py` loads `analysis/targets/limits.yaml` and recomputes every
+  limit an analysis tests against from the target set (`--targets NAME` for another set, `--table`
+  prints them). Each limit is `derived`, `set` (an allowance the user confirmed, with its date) or
+  `open` (no value; it says what settles it); the file fails to load when a stored value is stale.
+  `tests/test_limits.py` works each by hand. What the board gives the user's own link budget is
+  [`docs/board-parameters.md`](docs/board-parameters.md).
+- **Capability charts**: `analysis/30_requirements/capability.py [--targets NAME]` draws beat
+  frequency, range window, IF response, resolution, velocity, range, noise floor, the band and the
+  IF-limit trade from the existing rf-01 models into `analysis/30_requirements/capability/`
+  (committed for the default set; `build/NAME/` for another).
+- **Findings register**: edit `analysis/30_requirements/findings_register.yaml`, then
+  `./run uv run python analysis/30_requirements/render_findings.py` rewrites
+  [`docs/findings.md`](docs/findings.md) (`--check` fails when it is stale).
 
 ## 4a. Analyses: how to reproduce
 
@@ -158,6 +175,7 @@ at run time and has no GUI form yet (a known gap).
 | `analysis/19_schematic_changes` | which schematic changes are applied to both boards, on whose decision, and the Update PCB list | `./run tools/build_report.py analysis/19_schematic_changes` | none (netlist diffs between git states, pcbnew, strict BOM check) | [`README.md`](analysis/19_schematic_changes/README.md) |
 | `analysis/20_adc_2rx_apply` | the AD9238 (U8) and RT9013 (U39) applied to the 2-RX schematic: thermal, supply rejection, power-up | `./run tools/build_report.py analysis/20_adc_2rx_apply` | LTspice through spicelib (`./run --sim`), Python thermal and PSRR models, `kicad-cli` | [`README.md`](analysis/20_adc_2rx_apply/README.md) |
 | `analysis/22_runbooks` | the index of these analyses, the result of running every runbook command, the known gaps | `./run tools/build_report.py analysis/22_runbooks` | none (reads the runbooks and `run_results.csv`) | [`README.md`](analysis/22_runbooks/README.md) |
+| `analysis/30_requirements` | what the 2-RX board must do (requirements REQ-01 to REQ-12 set with the user), the limits derived from them, the board parameter sheet, the findings register, and the capability charts | `./run tools/build_report.py analysis/30_requirements [--targets NAME]`; the data steps: `./run uv run python analysis/30_requirements/capability.py [--targets NAME]` (charts and CSV into `capability/`), `./run uv run python tools/limits.py [--targets NAME] [--table]`, `./run uv run python analysis/30_requirements/render_findings.py [--check]` | none (Python arithmetic over the rf-01 model; `tools/limits.py`) | [`README.md`](analysis/30_requirements/README.md) |
 
 ## 5. Simulation and RF tools
 
