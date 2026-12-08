@@ -1,5 +1,5 @@
 # par-21: Sourcing report by route for both boards: in JLC stock, buy now through JLC global sourcing, or needs a replacement; with the purchase list
-Status: proposed
+Status: approved
 Goal: parts
 Node: any
 Deliverable: slides
@@ -23,8 +23,16 @@ report (14) and the final parts report (13) show the routes and the decisions of
 
 ## Steps
 1. Preconditions. Stop with `blocked` if par-20 or rx1-07 is neither done nor awaiting review.
-   Ask the user what has been bought since 2026-11-30 and bring `parts/inventory.csv` up to date
-   before the check (it is the only source for "already bought").
+   Bring `parts/inventory.csv` up to date before the check (it is the only source for "already
+   bought"). The source is the user's JLC parts-library export of 2026-12-08,
+   `/home/david/Downloads/Parts Inventory on JLCPCB_12082026.xlsx` (amended 2026-12-08, the
+   user: the most up-to-date record of every part bought to date). It covers all of the user's
+   projects: take only the rows whose LCSC number or MPN matches a fitted BOM line of either
+   board and whose JLCPCB, global-sourcing or consigned quantity is above zero; record each with
+   its quantity, `2026-12-08` as the date and `jlc-library` as `held`. Never commit the
+   spreadsheet or the rows for other projects. A matching row with all quantities zero (the
+   LTC2292IUP#PBF on 2026-12-08) is not bought. Read it with a throwaway environment
+   (`uv run --no-project --with openpyxl python -I ...`); add no dependency to the project.
 2. Stock check, both boards: the par-14 check, online (`analysis/14_parts_availability/README.md`
    gives the commands; DigiKey through the API with the keys in `.env`, never printed; JLC from
    its parts database), then `./run parts/watch.py` for the watched parts. Record the date and

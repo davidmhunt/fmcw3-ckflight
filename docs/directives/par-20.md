@@ -1,5 +1,5 @@
 # par-20: 2-RX ADC back to the LTC2292IUP#PBF: par-16's schematic change undone, its work kept as the fallback record
-Status: proposed
+Status: approved
 Goal: parts
 Node: any
 Deliverable: code
