@@ -2613,7 +2613,7 @@
 				)
 			)
 		)
-		(property "Value" "68"
+		(property "Value" "33"
 			(at 201.93 110.49 90)
 			(effects
 				(font
@@ -2646,7 +2646,7 @@
 				)
 			)
 		)
-		(property "MPN" "0402WGF680JTCE"
+		(property "MPN" "0402WGF330JTCE"
 			(at 201.93 110.49 0)
 			(effects
 				(font
@@ -2664,7 +2664,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C25131"
+		(property "LCSC" "C25105"
 			(at 201.93 110.49 0)
 			(effects
 				(font
