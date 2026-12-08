@@ -107,10 +107,8 @@ def export(sch):
 
 @pytest.fixture(scope="module")
 def two():
-    # kicad/ before par-16 (the AD9238 on the 2-RX): kicad-1rx/ is derived from that state, and
-    # par-16's own rows are checked by test_par16_adc.py
-    from pre_par16 import sch_2rx
-    return export(sch_2rx()), export(SCH_1RX)
+    # kicad/ as it is: par-20 restored the LTC2292 on the 2-RX, the state kicad-1rx/ is derived from
+    return export(SCH_2RX), export(SCH_1RX)
 
 
 def rows():

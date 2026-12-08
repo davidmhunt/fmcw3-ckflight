@@ -15,9 +15,8 @@ def res():
         "rx2_dnp", ROOT / "analysis" / "11_board_1rx" / "rx2_dnp.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    # the 2-RX schematic before par-16 (LTC2292 U8 with AINA/AINB pins); the AD9238 U8 has other pin names
-    from pre_par16 import sch_2rx
-    return mod.analyse(sch_2rx())
+    # the 2-RX schematic (par-20 restored the LTC2292 U8 with AINA/AINB pins)
+    return mod.analyse(ROOT / "kicad" / "fmcw3.kicad_sch")
 
 
 def test_chains_end_on_the_expected_adc_channel(res):

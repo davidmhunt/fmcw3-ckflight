@@ -32,6 +32,7 @@ from test_rx1_netlist import _parse
 ROOT = Path(__file__).resolve().parent.parent
 CHANGES = ROOT / "parts" / "adc2rx_changes.csv"
 BEFORE_COMMIT = "ef3ebfa"          # par-16 step 5: last commit before step 6 wrote kicad/
+AFTER_COMMIT = "4e30259"           # par-16 step 6: the AD9238 schematic (the fallback), read from git
 SCH = ("kicad", "fmcw3.kicad_sch")
 DATASHEET = ROOT / "datasheets" / "files" / "adi" / "ad9238.pdf"
 
@@ -102,7 +103,14 @@ def nl():
                              check=True, capture_output=True).stdout
         with tarfile.open(fileobj=io.BytesIO(raw)) as tf:
             tf.extractall(tmp, filter="data")
-        return export(tmp / SCH[0] / SCH[1]), export(ROOT / SCH[0] / SCH[1])
+        # par-20 reverted kicad/ to the LTC2292; the AD9238 schematic is the fallback record, so
+        # "after" is the committed tree at AFTER_COMMIT (par-16 step 6), not the working tree
+        after_tmp = tmp / "after"
+        raw = subprocess.run(["git", "-C", str(ROOT), "archive", AFTER_COMMIT, "kicad"],
+                             check=True, capture_output=True).stdout
+        with tarfile.open(fileobj=io.BytesIO(raw)) as tf:
+            tf.extractall(after_tmp, filter="data")
+        return export(tmp / SCH[0] / SCH[1]), export(after_tmp / SCH[0] / SCH[1])
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

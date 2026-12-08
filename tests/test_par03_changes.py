@@ -89,9 +89,8 @@ def export(project_dir, out):
 
 @pytest.fixture(scope="module")
 def new(tmp_path_factory):
-    # kicad/ before par-16 step 6 (par-16 replaced U8, U39 and more; test_par16_adc.py covers that)
-    from pre_par16 import kicad_dir
-    return export(kicad_dir(), tmp_path_factory.mktemp("new") / "new.net")
+    # kicad/ as it is (par-20 restored the LTC2292 at U8 and the LP5907 at U39)
+    return export(ROOT / "kicad",tmp_path_factory.mktemp("new") / "new.net")
 
 
 @pytest.fixture(scope="module")
