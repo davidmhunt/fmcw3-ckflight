@@ -1082,8 +1082,6 @@ slides:
 - layout: summary
   title: '13. ADC (U8): LTC2292 through JLC global sourcing'
   rows:
-  - - Superseded
-    - par-16 put the AD9238 (C514277, JLC stock) here instead; see docs/board-changes.md.
   - - Change
     - LTC2292 (no grade)  →  LTC2292IUP#PBF (industrial)
   - - Why

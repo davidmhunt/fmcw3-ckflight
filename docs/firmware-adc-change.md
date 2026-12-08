@@ -1,5 +1,11 @@
 # Firmware change for the 2-RX AD9238 (A2): U30 pin map, capture change, constraints
 
+This document describes the AD9238 fallback, not the board as designed. par-20 (the user, 2026-12-03)
+put the LTC2292 back at U8: `kicad/` has one multiplexed ADC bus on the upstream balls and the firmware
+needs no ADC change. The AD9238 schematic is kept in commit 4e30259 and is the fallback if the LTC2292
+cannot be bought. Review finding I2 (channel order and omissions in this document) was not corrected
+here.
+
 For the firmware owner (`davidmhunt/fmcw3-ckflight-fw`, read only here; nothing in it is changed by
 par-16). The 2-RX board carries the AD9238BSTZ-65 (U8) in place of the LTC2292, with both output ports
 on separate buses (option A2, chosen by the user on 2026-12-02). The schematic change is applied in

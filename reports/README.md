@@ -16,8 +16,11 @@ headless, in the `fmcw3-tools` image).
 ## Archive
 
 `reports/archive/` holds the older analyses, whose `deck.yaml` has `archive: true`:
-`00_baseline`, `01_parts`, `02_pa`, `03_sourcing`, `11_board_1rx`, `12_rail_loads`. Their sources
-stay in `analysis/`; `build_all.py` and `build_report.py` write them to `reports/archive/`.
+`00_baseline`, `01_parts`, `02_pa`, `03_sourcing`, `11_board_1rx`, `12_rail_loads`,
+`20_adc_2rx_apply`. Their sources stay in `analysis/`; `build_all.py` and `build_report.py` write them
+to `reports/archive/`. `20_adc_2rx_apply` is the AD9238 fallback record (par-20): `fallback: true`
+keeps it out of `build_all.py`, and it is built from a worktree at `f9f6565` (its README); no built
+copy exists yet because the deck template was missing.
 `reports/archive/mockups/` keeps the Rev A review mockups of par-13 and par-14 (untracked build
 outputs, moved there 2026-12-01 once the real decks were accepted).
 

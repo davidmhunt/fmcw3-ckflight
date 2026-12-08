@@ -85,7 +85,11 @@ Convention: [`analysis/README.md`](analysis/README.md).
 - `./run tools/build_all.py [--check]` rebuilds every analysis.
 - `archive: true` as a top-level key in `deck.yaml` (next to `slides:`) makes both tools write that
   analysis to `reports/archive/` instead of `reports/`. The sources stay in place. Archived:
-  `00_baseline`, `01_parts`, `02_pa`, `03_sourcing`, `11_board_1rx`, `12_rail_loads`.
+  `00_baseline`, `01_parts`, `02_pa`, `03_sourcing`, `11_board_1rx`, `12_rail_loads`,
+  `20_adc_2rx_apply`.
+- `fallback: true` as a top-level key in `deck.yaml` makes `tools/build_all.py` leave that analysis
+  out (`build_report.py` still builds it on request). Used by `20_adc_2rx_apply` (par-20): the
+  AD9238 record, which describes commit `f9f6565` and not the current `kicad/`.
   [`reports/README.md`](reports/README.md) lists the current reports first, then the archive.
 - `template: <path>` as a top-level key in `deck.yaml` (a pptx such as
   `reports/templates/CPSL@Duke_Template.pptx`) draws the deck on that file's title slide and its
@@ -114,7 +118,9 @@ Convention: [`analysis/README.md`](analysis/README.md).
   `python3 analysis/13_parts_final/deck_gen.py` rewrites it alone. `tests/test_par13_deck.py`
   checks the structure. The template file `reports/templates/CPSL@Duke_Template.pptx` is not
   committed (built `.pptx` files never are): keep a copy at that path to build or check the deck.
-- The 2-RX AD9238 apply report (par-16, `analysis/20_adc_2rx_apply/`) has a runbook,
+- The 2-RX AD9238 apply report (par-16, `analysis/20_adc_2rx_apply/`) is the fallback record since par-20: the
+  board carries the LTC2292 again, the report is archived and not in `build_all.py`, and its runbook says to build
+  it from a worktree at `f9f6565`. It has a runbook,
   [`analysis/20_adc_2rx_apply/README.md`](analysis/20_adc_2rx_apply/README.md): the rebuild command
   (`./run tools/build_report.py analysis/20_adc_2rx_apply`), each step with its command (thermal,
   supply rejection, power-up board facts and simulation, the schematic apply script), the inputs, the
@@ -154,7 +160,7 @@ at run time and has no GUI form yet (a known gap).
 | `analysis/15_rx1_powerup` | on the 1-RX board, do the ADC pins stay inside their clamp limits through power-up and does the FPGA come up in order | `./run tools/build_report.py analysis/15_rx1_powerup` | LTspice through spicelib (`./run --sim`), pcbnew grid search, `kicad-cli` netlist walk | [`README.md`](analysis/15_rx1_powerup/README.md) |
 | `analysis/16_adc_2rx` | can the 2-RX U8 become the JLC-stocked AD9238: power, routing, input drive | `./run tools/build_report.py analysis/16_adc_2rx` | Freerouting 2.5.0 (`fmcw3-tools`), LTspice through spicelib, pcbnew, Python power model | [`README.md`](analysis/16_adc_2rx/README.md) |
 | `analysis/19_schematic_changes` | which schematic changes are applied to both boards, on whose decision, and the Update PCB list | `./run tools/build_report.py analysis/19_schematic_changes` | none (netlist diffs between git states, pcbnew, strict BOM check) | [`README.md`](analysis/19_schematic_changes/README.md) |
-| `analysis/20_adc_2rx_apply` | the AD9238 (U8) and RT9013 (U39) applied to the 2-RX schematic: thermal, supply rejection, power-up | `./run tools/build_report.py analysis/20_adc_2rx_apply` | LTspice through spicelib (`./run --sim`), Python thermal and PSRR models, `kicad-cli` | [`README.md`](analysis/20_adc_2rx_apply/README.md) |
+| `analysis/20_adc_2rx_apply` | FALLBACK record (par-20; not the board): the AD9238 (U8) and RT9013 (U39) applied to the 2-RX schematic at `f9f6565`: thermal, supply rejection, power-up | build from a worktree at `f9f6565` (see its README); not in `build_all.py` | LTspice through spicelib (`./run --sim`), Python thermal and PSRR models, `kicad-cli` | [`README.md`](analysis/20_adc_2rx_apply/README.md) |
 | `analysis/22_runbooks` | the index of these analyses, the result of running every runbook command, the known gaps | `./run tools/build_report.py analysis/22_runbooks` | none (reads the runbooks and `run_results.csv`) | [`README.md`](analysis/22_runbooks/README.md) |
 
 ## 5. Simulation and RF tools

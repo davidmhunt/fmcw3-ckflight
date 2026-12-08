@@ -721,7 +721,7 @@ def main():
     slides = deck(F, c)
     (HERE / "deck.yaml").write_text(
         "# Written by figures.py; edit figures.py, not this file.\ntemplate: reports/templates/CPSL@Duke_Template.pptx\n"
-        "targets: false\n" + yaml.safe_dump({"slides": slides}, sort_keys=False, width=140, allow_unicode=True))
+        "archive: true\nfallback: true\ntargets: false\n" + yaml.safe_dump({"slides": slides}, sort_keys=False, width=140, allow_unicode=True))
     print(f"20_adc_2rx_apply: {len(slides)} slides, {len(tables)} tables, {F['checks_failed']} failed checks")
 
 
