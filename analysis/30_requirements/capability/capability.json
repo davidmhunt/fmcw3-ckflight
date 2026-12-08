@@ -1,11 +1,11 @@
 {
  "compression_isolation_db": {
   "1rx": {
-   "for_3db_margin_db": 40.83,
+   "for_3db_margin_db": 40.8,
    "target_set_db": 40
   },
   "2rx": {
-   "for_3db_margin_db": 40.83,
+   "for_3db_margin_db": 40.8,
    "target_set_db": 40
   }
  },
@@ -86,14 +86,14 @@
    }
   },
   "max_range_1m2_10dbi_m": {
-   "1rx_as_built_T1000us": 291.9106894515542,
-   "1rx_as_built_T100us": 164.15344394341545,
-   "1rx_ideal_T1000us": 529.8737050567702,
-   "1rx_ideal_T100us": 297.96988148514436,
-   "2rx_as_built_T1000us": 357.3530496264053,
-   "2rx_as_built_T100us": 200.95438748772537,
-   "2rx_ideal_T1000us": 570.1370182928923,
-   "2rx_ideal_T100us": 320.6116064068994
+   "1rx_as_built_T1000us": 291.40701258478555,
+   "1rx_as_built_T100us": 163.87020562668903,
+   "1rx_ideal_T1000us": 528.9594352571698,
+   "1rx_ideal_T100us": 297.4557497944555,
+   "2rx_as_built_T1000us": 356.7364553361989,
+   "2rx_as_built_T100us": 200.60765103746587,
+   "2rx_ideal_T1000us": 569.1532762191023,
+   "2rx_ideal_T100us": 320.05840758547873
   },
   "nf_db": {
    "1rx": {
@@ -208,10 +208,10 @@
  },
  "regulatory": {
   "eirp_dbm": {
-   "6.0": 30.43,
-   "10.0": 34.43,
-   "15.0": 39.43,
-   "20.0": 44.43
+   "6.0": 30.4,
+   "10.0": 34.4,
+   "15.0": 39.4,
+   "20.0": 44.4
   },
   "ism_widest_sweep_hz": {
    "fcc247": 125000000.0,
@@ -247,9 +247,9 @@
     "inside_ism_hz": 150000000.0
    }
   },
-  "target_tx_dbm": 25,
-  "tx_dbm": 24.43,
-  "tx_mw": 277.3320104651841
+  "target_tx_dbm": 24.4,
+  "tx_dbm": 24.4,
+  "tx_mw": 275.4228703338166
  },
  "target_set": "default"
 }

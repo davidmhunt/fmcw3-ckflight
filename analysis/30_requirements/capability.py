@@ -39,6 +39,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import limits as lim  # noqa: E402  (tools/limits.py: the derived limits and the IF trade)
 import targets as tgt  # noqa: E402  (tools/targets.py)
 
 
@@ -277,7 +278,9 @@ def _chirp_set(ts: dict) -> dict:
     """The chirps the figures mark: as built, the 250 us value, and the target set's."""
     bw = tgt.value(ts, "chirp_bandwidth_hz")
     t = tgt.params(ts).get("chirp_duration_s", {"value": 1e-3})["value"]
-    target = dict(label=f"target set '{ts['name']}'", t_s=t, gap_s=ASBUILT["gap_s"], bw_hz=bw,
+    open_t = tgt.params(ts).get("chirp_duration_s", {}).get("status") == "open"
+    target = dict(label=f"REQ-02 band {bw / 1e6:g} MHz, ramp {_fmt_t(t)}" + (" (placeholder, open)" if open_t else ""),
+                  t_s=t, gap_s=ASBUILT["gap_s"], bw_hz=bw,
                   f0_hz=tgt.value(ts, "freq_min_ghz") * 1e9, fs_out_hz=ASBUILT["fs_out_hz"])
     return {"asbuilt": ASBUILT, "host250": HOST_250US, "target": target}
 
@@ -316,6 +319,14 @@ def analyse(ts: dict) -> dict:
                                                                   "if_amp_excess_factor", "adc_excess_factor")}
     out["nf_db"] = nfs
     out["if_edges"] = edges
+    # --- the chosen values (spec-01, REQ-02 to REQ-09) that the figures mark, and what each IF limit costs ---
+    v = lambda k: tgt.value(ts, k)  # noqa: E731
+    out["requirements"] = dict(
+        f_min_hz=v("freq_min_ghz") * 1e9, f_max_hz=v("freq_max_ghz") * 1e9, bw_hz=v("chirp_bandwidth_hz"), if_min_hz=v("if_min_hz"),
+        if_max_hz=v("if_max_hz"), if_max_stretch_hz=v("if_max_stretch_hz"), fs_hz=v("sample_rate_hz"), tx_dbm=v("tx_power_dbm"),
+        speed_ms=v("platform_speed_ms"), prf_min_any_beam_hz=lim.doppler_prf_min_hz(v("platform_speed_ms"), lim.wavelength_m(ts)),
+        use_case_range_m=lim.USE_CASE_RANGE_M)
+    out["if_trade"] = [lim.if_trade(ts, f) for f in (1e6, v("if_max_hz"), v("if_max_stretch_hz"), 5e6)]
     out["model_check"] = {b: dict(as_built=boards[b]["rx"]["rx_p1" if b == "2rx" else "rx"]["nf"]["as_built_with_folding_db"],
                                   ideal=boards[b]["rx"]["rx_p1" if b == "2rx" else "rx"]["nf"]["with_if_amp_and_adc_db"])
                           for b in boards}
@@ -422,6 +433,7 @@ def write_outputs(d: dict, out: Path, ts: dict) -> list[Path]:
     ch = d["chirp_rows"]
     ed = d["if_edges"]["2rx"]
     tgt_c = ch["target"]
+    rq = d["requirements"]
     title_set = f"target set '{d['target_set']}'"
 
     def save(fig, stem):
@@ -447,10 +459,13 @@ def write_outputs(d: dict, out: Path, ts: dict) -> list[Path]:
                       label="as built 100 us / 800 MHz")
             ax.loglog(ranges, [beat_hz(r, HOST_250US["bw_hz"], HOST_250US["t_s"]) / 1e6 for r in ranges], "k:", lw=2,
                       label="250 us / 800 MHz")
-        for fl, txt, col, k in ((ed["fir_nominal_hz"], "400 kHz high-pass", "tab:red", 1.07),
-                                (ed["analog_high_3db_hz"], f"analog IF -3 dB {ed['analog_high_3db_hz'] / 1e3:.0f} kHz", "tab:orange", 0.80),
-                                (ed["nyquist_hz"], "output Nyquist 1 MHz", "tab:purple", 1.10)):
-            ax.axhline(fl / 1e6, color=col, lw=1, alpha=.8)
+        for fl, txt, col, k, lw in ((ed["fir_nominal_hz"], "as built: 400 kHz high-pass", "tab:red", 1.07, 1),
+                                    (ed["analog_high_3db_hz"], f"as built: analog IF -3 dB {ed['analog_high_3db_hz'] / 1e3:.0f} kHz", "tab:orange", 0.80, 1),
+                                    (ed["nyquist_hz"], "as built: output Nyquist 1 MHz", "tab:purple", 1.10, 1),
+                                    (rq["if_max_hz"], f"REQ-03 IF maximum {rq['if_max_hz'] / 1e6:g} MHz", "tab:green", 1.08, 2.2),
+                                    (rq["if_max_stretch_hz"], f"REQ-03 goal {rq['if_max_stretch_hz'] / 1e6:g} MHz", "tab:olive", 1.08, 1.6),
+                                    (rq["if_min_hz"], f"REQ-03 IF minimum {rq['if_min_hz'] / 1e3:g} kHz", "tab:green", 1.08, 2.2)):
+            ax.axhline(fl / 1e6, color=col, lw=lw, alpha=.8)
             ax.text(1.1, fl / 1e6 * k, txt, color=col, fontsize=7)
         ax.set_xlabel("range (m)")
         ax.set_title(label, fontsize=9)
@@ -487,12 +502,16 @@ def write_outputs(d: dict, out: Path, ts: dict) -> list[Path]:
     ax.semilogx(fs / 1e6, firl_n, "g--", label="firmware fir20.coe (low-pass), re 700 kHz (not loaded today)")
     ax.axvspan(ed["fir_nominal_hz"] / 1e6, ed["nyquist_hz"] / 1e6, color="tab:blue", alpha=.12, label="nominal window 0.4 to 1 MHz")
     ax.axvline(ed["nyquist_hz"] / 1e6, color="tab:purple", lw=1)
+    ax.axvspan(rq["if_min_hz"] / 1e6, rq["if_max_hz"] / 1e6, color="tab:green", alpha=.13,
+               label=f"REQ-03 IF band {rq['if_min_hz'] / 1e3:g} kHz to {rq['if_max_hz'] / 1e6:g} MHz")
+    ax.axvline(rq["if_max_stretch_hz"] / 1e6, color="tab:olive", lw=1.5, ls="--", label=f"REQ-03 goal {rq['if_max_stretch_hz'] / 1e6:g} MHz")
+    ax.axvline(rq["fs_hz"] / 2e6, color="tab:green", lw=1.5, label=f"Nyquist of the REQ-04 rate {rq['fs_hz'] / 1e6:g} MSPS")
     ax.set_ylim(-70, 15)
-    ax.set_xlabel("beat frequency before decimation (MHz); the output Nyquist is 1 MHz")
+    ax.set_xlabel("beat frequency before decimation (MHz); the as-built output Nyquist is 1 MHz")
     ax.set_ylabel("gain (dB)")
     ax.grid(True, which="both", alpha=.3)
     ax.legend(fontsize=7, loc="lower left")
-    ax.set_title("IF response and firmware filters (both boards share the IF network)", fontsize=9)
+    ax.set_title("IF response and firmware filters against the requirement (the IF network is the same on both boards)", fontsize=9)
     save(fig, "if_response")
     _csv(out / "if_response.csv", ["freq_hz", "analog_db_re_100khz", "fir_hpf_asbuilt_db_re_10mhz", "fir20_lowpass_db_re_700khz",
                                    "analog_plus_hpf_db"],
@@ -514,6 +533,14 @@ def write_outputs(d: dict, out: Path, ts: dict) -> list[Path]:
     _csv(out / "range_window.csv", ["board", "chirp_time_us", "bandwidth_mhz", "r_lo_nominal_m", "r_hi_nominal_m",
                                      "r_lo_3db_m", "r_hi_3db_m"], win_rows)
     files.append(out / "range_window.csv")
+    rw = []
+    for T in T_GRID_S:
+        for bw in (150e6, 300e6, 800e6):
+            lo, hi = range_window_m(bw, T, rq["if_min_hz"], rq["if_max_hz"])
+            _, hi3 = range_window_m(bw, T, rq["if_min_hz"], rq["if_max_stretch_hz"])
+            rw.append([T * 1e6, bw / 1e6, _r(lo, 2), _r(hi, 1), _r(hi3, 1)])
+    _csv(out / "req_window.csv", ["chirp_time_us", "bandwidth_mhz", "r_at_if_min_m", "r_at_if_max_m", "r_at_if_max_stretch_m"], rw)
+    files.append(out / "req_window.csv")
     fig, ax = plt.subplots(figsize=(9, 5))
     labels, y = [], 0
     for T in T_GRID_S:
@@ -521,13 +548,16 @@ def write_outputs(d: dict, out: Path, ts: dict) -> list[Path]:
             w = window_rows(d["if_edges"]["2rx"], bw, T)
             ax.barh(y, w["r_hi_nominal_m"] - w["r_lo_nominal_m"], left=w["r_lo_nominal_m"], color="tab:blue", alpha=.5, height=.6)
             ax.barh(y, w["r_hi_3db_m"] - w["r_lo_3db_m"], left=w["r_lo_3db_m"], color="tab:blue", height=.3)
+            r_lo, r_hi = range_window_m(bw, T, rq["if_min_hz"], rq["if_max_hz"])
+            ax.barh(y + .33, r_hi - r_lo, left=r_lo, color="tab:green", height=.16)
             labels.append(f"{_fmt_t(T)}, {bw / 1e6:g} MHz")
             y += 1
     ax.set_yticks(range(len(labels)))
     ax.set_yticklabels(labels, fontsize=7)
     ax.set_xscale("log")
-    ax.set_xlabel("range (m); light: 0.4 to 1 MHz nominal, dark: modelled -3 dB band")
-    ax.set_title("Usable range window by chirp (same IF network on the 1-RX and 2-RX boards)", fontsize=9)
+    ax.set_xlabel("range (m); blue, as built: light 0.4 to 1 MHz nominal, dark modelled -3 dB band; "
+                  f"green, REQ-03: {rq['if_min_hz'] / 1e3:g} kHz to {rq['if_max_hz'] / 1e6:g} MHz")
+    ax.set_title("Range window by chirp: as built and the REQ-03 IF band (2-RX; the 1-RX IF network is the same)", fontsize=9)
     ax.grid(True, which="both", axis="x", alpha=.3)
     save(fig, "range_window")
 
@@ -535,7 +565,7 @@ def write_outputs(d: dict, out: Path, ts: dict) -> list[Path]:
     bws = np.logspace(math.log10(10e6), math.log10(1e9), 100)
     fig, ax = plt.subplots(figsize=(7.5, 4.5))
     ax.loglog(bws / 1e6, [range_resolution_m(b) for b in bws], lw=2)
-    for bw, txt in ((150e6, "150 MHz = whole 5.725-5.875 GHz"), (125e6, ""), (300e6, "300 MHz (target set)"),
+    for bw, txt in ((150e6, "150 MHz = whole 5.725-5.875 GHz"), (125e6, ""), (300e6, "300 MHz (REQ-02, the chosen band)"),
                     (800e6, "800 MHz (as built host default)")):
         if txt:
             ax.plot([bw / 1e6], [range_resolution_m(bw)], "o")
@@ -559,6 +589,12 @@ def write_outputs(d: dict, out: Path, ts: dict) -> list[Path]:
         axs[0].plot([c["pri_s"] * 1e6], [c["v_unamb_ms"]], "o")
         axs[0].annotate(f"{key}: {c['v_unamb_ms']:.1f} m/s", (c["pri_s"] * 1e6, c["v_unamb_ms"]), fontsize=7,
                         xytext=(5, 5), textcoords="offset points")
+    axs[0].axhline(rq["speed_ms"], color="tab:green", lw=1.5)
+    axs[0].axvline(1e6 / rq["prf_min_any_beam_hz"], color="tab:green", lw=1.5, ls="--")
+    axs[0].text(52, rq["speed_ms"] * 1.06, f"REQ-09 planning speed {rq['speed_ms']:g} m/s", color="tab:green", fontsize=7)
+    axs[0].text(1e6 / rq["prf_min_any_beam_hz"] * 0.95, 2.8, f"longest interval for any beam at {rq['speed_ms']:g} m/s: "
+                f"{1e6 / rq['prf_min_any_beam_hz']:.0f} us ({rq['prf_min_any_beam_hz']:.0f} Hz)", color="tab:green", fontsize=7, rotation=90,
+                ha="right", va="bottom")
     axs[0].set_xlabel("chirp repetition interval (us)")
     axs[0].set_ylabel("unambiguous velocity, +/- (m/s)")
     axs[0].grid(True, which="both", alpha=.3)
@@ -596,12 +632,12 @@ def write_outputs(d: dict, out: Path, ts: dict) -> list[Path]:
         ax.grid(True, which="both", alpha=.3)
     axs[0].set_ylabel("maximum range (m)")
     axs[0].legend(fontsize=6)
-    hi = range_from_beat_m(ed["nyquist_hz"], tgt_c["bw_hz"], t_plot)
+    hi = range_from_beat_m(rq["if_max_hz"], tgt_c["bw_hz"], t_plot)
     for ax in axs:
-        ax.axhline(hi, color="tab:purple", lw=1)
-    axs[3].text(4.2, hi * 1.08, f"IF window top {hi:.0f} m at this chirp", color="tab:purple", fontsize=7)
-    fig.suptitle(f"Maximum range, radar equation with TX {d['tx_dbm']:.1f} dBm (rf-01), detection SNR {d['snr_detect_db']:g} dB "
-                 f"(rf-01 assumption), chirp {_fmt_t(t_plot)}, {title_set}", fontsize=9)
+        ax.axhline(hi, color="tab:green", lw=1.5)
+    axs[3].text(4.2, hi * 1.08, f"REQ-03 IF window top {hi:.0f} m at this ramp ({rq['if_max_hz'] / 1e6:g} MHz)", color="tab:green", fontsize=7)
+    fig.suptitle(f"Illustration, not a requirement (range and antennas are the user's link budget): radar equation with TX "
+                 f"{d['tx_dbm']:.1f} dBm (REQ-05), SNR {d['snr_detect_db']:g} dB (rf-01 assumption), placeholder ramp {_fmt_t(t_plot)}", fontsize=9)
     save(fig, "max_range")
     _csv(out / "max_range.csv", ["board", "filter", "chirp_time_us", "gain_dbi", "rcs_m2", "nf_db", "floor_dbm", "max_range_m",
                                   "ESTIMATE_leak_limited_max_range_m"],
@@ -690,6 +726,38 @@ def write_outputs(d: dict, out: Path, ts: dict) -> list[Path]:
          ["chirp", "ramp_us", "delay_us", "bandwidth_mhz", "start_ghz", "pfd_mhz", "N", "frac_msb", "frac_lsb", "clk1", "delay_word", "steps",
           "dev_offset", "dev", "step_dev_hz", "bandwidth_actual_mhz", "R7", "R6", "R5", "R4", "R3", "R2", "R1", "R0"], regrows)
     files.append(out / "firmware_chirp_registers.csv")
+
+    # ---- the IF-max trade: what each IF limit costs for the use case (not a requirement) -----------------
+    ts_ = ts
+    f_grid = np.logspace(math.log10(0.5e6), math.log10(6e6), 60)
+    tr = [lim.if_trade(ts_, f) for f in f_grid]
+    fig, axs = plt.subplots(1, 3, figsize=(13, 4.2))
+    axs[0].loglog(f_grid / 1e6, [x["t_s"] * 1e3 for x in tr], lw=2)
+    axs[0].set_ylabel("shortest ramp time (ms)")
+    axs[1].semilogx(f_grid / 1e6, [x["prf_hz"] for x in tr], lw=2, label="repetition rate at that ramp")
+    axs[1].axhline(rq["prf_min_any_beam_hz"], color="tab:green", ls="--", label=f"any beam: {rq['prf_min_any_beam_hz']:.0f} Hz")
+    axs[1].set_ylabel("repetition rate (Hz)")
+    axs[1].legend(fontsize=7)
+    axs[2].semilogx(f_grid / 1e6, [x["beam_deg"] for x in tr], lw=2)
+    axs[2].set_ylabel("widest antenna beam the rate samples (degrees)")
+    for ax in axs:
+        for f, c, t in ((rq["if_max_hz"], "tab:green", "REQ-03"), (rq["if_max_stretch_hz"], "tab:olive", "goal")):
+            ax.axvline(f / 1e6, color=c, lw=1.5)
+        ax.set_xlabel("IF maximum (MHz)")
+        ax.set_xticks([0.5, 1, 2, 3, 5])
+        ax.xaxis.set_major_formatter(plt.ScalarFormatter())
+        ax.xaxis.set_minor_formatter(plt.NullFormatter())
+        ax.grid(True, which="both", alpha=.3)
+    axs[0].set_yticks([0.7, 1, 2, 4, 8])
+    axs[0].yaxis.set_major_formatter(plt.ScalarFormatter())
+    axs[0].yaxis.set_minor_formatter(plt.NullFormatter())
+    fig.suptitle(f"What each IF limit costs for the use case: {rq['use_case_range_m'] / 1e3:g} km at {rq['bw_hz'] / 1e6:g} MHz, "
+                 f"{ASBUILT['gap_s'] * 1e6:g} us gap, {rq['speed_ms']:g} m/s (a use case, not a requirement)", fontsize=9)
+    save(fig, "if_max_trade")
+    _csv(out / "if_max_trade.csv", ["if_max_mhz", "ramp_time_ms", "repetition_rate_hz", "widest_beam_deg", "sample_rate_msps", "host_stream_mb_s"],
+         [[x["f_if_hz"] / 1e6, _r(x["t_s"] * 1e3, 3), _r(x["prf_hz"], 0), "any" if x["any_beam"] else _r(x["beam_deg"], 0),
+           _r(x["fs_hz"] / 1e6, 1), _r(x["stream_mbyte_s"], 0)] for x in d["if_trade"]])
+    files.append(out / "if_max_trade.csv")
 
     # ---- headline json ---------------------------------------------------------------------------
     h = headline(d)
