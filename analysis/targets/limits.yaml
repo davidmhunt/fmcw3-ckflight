@@ -1,0 +1,284 @@
+# Derived limits (spec-01 step 4): every pass limit an analysis tests against, derived from the
+# requirements of analysis/targets/default.yaml (docs/requirements.md numbers them) and a few
+# physical constants. Read it through tools/limits.py, never type a number from it into an analysis.
+#
+# status: derived  = follows from set requirements and constants (value; value_goal where the
+#                    requirement has a goal: the 3 MHz IF stretch, the -40 / 85 C ambient goal)
+#         proposed = needs an allowance the agent proposes and the user confirms at the design
+#                    review (named in the formula)
+#         open     = depends on something the user has not set (range, antennas, the chirp, the
+#                    spur criterion); no value, `settles` says what settles it; the board
+#                    parameter sheet (docs/board-parameters.md) reports it instead of guessing
+# tools/limits.py recomputes every value from the target set; tests/test_limits.py works each one
+# by hand. The 2-RX is the only board (the 1-RX is shelved, goal rx1-shelved).
+# Constants: k = 1.380649e-23 J/K, T0 = 290 K (rf-01), ADC clock 40 MSPS (docs/firmware-asbuilt.md
+# section 3), 4 bytes per output sample pair (both channels, 16 bit), 2.5 x IF max (REQ-04).
+limits:
+  # ---- IF band, sampling and the data path (REQ-03, REQ-04, REQ-11) ----
+  - id: adc_sample_rate_min_hz
+    req: REQ-04
+    name: Smallest output sample rate per channel
+    unit: Hz
+    status: derived
+    formula: 2.5 x if_max_hz (goal2.5 x if_max_stretch_hz)
+    source: the user, 2026-12-08 (5 MSPS per channel, 2.5x the IF maximum)
+    verifies: [ana-04, ana-07]
+    value: 5000000.0
+    value_goal: 7500000.0
+  - id: decimation_ratio_max
+    req: REQ-04
+    name: Largest decimation of the 40 MSPS ADC clock that keeps the smallest rate
+    unit: ratio
+    status: derived
+    formula: floor(40 MSPS / adc_sample_rate_min_hz)
+    source: docs/firmware-asbuilt.md section 3 (40 MSPS ADC clock, decimation by an integer in the FIR core)
+    verifies: [ana-04]
+    value: 8
+    value_goal: 5
+  - id: output_rate_hz
+    req: REQ-04
+    name: Output sample rate the decimation gives
+    unit: Hz
+    status: derived
+    formula: 40 MSPS / decimation_ratio_max
+    source: docs/firmware-asbuilt.md section 3; the goal case lands on 8 MSPS, not 7.5 MSPS
+    verifies: [ana-04]
+    value: 5000000.0
+    value_goal: 8000000.0
+  - id: host_stream_min_mbyte_s
+    req: REQ-04
+    name: Smallest stream to the host, both channels
+    unit: MB/s
+    status: derived
+    formula: 4 bytes x 2.5 x if_max_hz (goalif_max_stretch_hz); the as-built data path moves at most 8.89 MB/s
+    source: the user, 2026-12-08 (20 MB/s, 30 MB/s for the stretch); docs/firmware-asbuilt.md section 5
+    verifies: [ana-07]
+    value: 20.0
+    value_goal: 30.0
+  - id: alias_stopband_edge_hz
+    req: REQ-03
+    name: Frequency above which the decimation filter must reject
+    unit: Hz
+    status: derived
+    formula: output_rate_hz - if_max_hz (goaloutput rate of the goal case - if_max_stretch_hz)
+    source: sampling arithmetic; a band above this folds onto the 0 to if_max band
+    verifies: [ana-04]
+    value: 3000000.0
+    value_goal: 5000000.0
+  - id: alias_rejection_db
+    req: REQ-03
+    name: Stop-band rejection so folded noise costs at most 0.5 dB of noise figure
+    unit: dB
+    status: proposed
+    formula: 10 log10((M - 1) / (10^(0.5/10) - 1)) with M = decimation_ratio_max; flat noise density, no credit for the analog roll-off. The 0.5 dB allowance is the agent's proposal
+    source: noise folding of M - 1 image bands of equal density (rf-01 level_plan fold_factors is the as-built case); allowance to be confirmed
+    verifies: [ana-04, ana-08]
+    value: 17.5867252085256
+    value_goal: 15.156344721662654
+  - id: if_flatness_db
+    req: REQ-03
+    name: IF passband flatness over the IF band, plus or minus
+    unit: dB
+    status: proposed
+    formula: 1.0 (proposed)
+    source: runs/spec-01/notes.md ("flatness proposed +/-1 dB over the band; confirm")
+    verifies: [ana-04]
+    value: 1.0
+    value_goal: null
+  # ---- noise (the floor itself is the user's link budget: reported on the parameter sheet) ----
+  - id: noise_density_dbm_hz
+    req: REQ-12
+    name: Thermal noise density kT0
+    unit: dBm/Hz
+    status: derived
+    formula: 10 log10(k T0 / 1 mW), k = 1.380649e-23 J/K, T0 = 290 K
+    source: CODATA 2019 k; T0 as analysis/17_rf_chain/level_plan.py
+    verifies: [ana-03, ana-04]
+    value: -173.97518719422808
+    value_goal: null
+  - id: if_band_noise_dbm_at_nf_0
+    req: REQ-12
+    name: Noise power in the whole IF band at the antenna port for a 0 dB noise figure (add the noise figure)
+    unit: dBm
+    status: derived
+    formula: kT0 + 10 log10(if_max_hz - if_min_hz) (goalif_max_stretch_hz)
+    source: noise_density_dbm_hz and the IF band of REQ-03
+    verifies: [ana-04]
+    value: -111.00853529161277
+    value_goal: -109.23302455346553
+  # ---- chirp limits that follow from the IF band, bandwidth and platform speed (the chirp is the user's) ----
+  - id: range_per_ms_at_if_max_m
+    req: REQ-03
+    name: Range whose beat frequency is if_max_hz, per millisecond of ramp time
+    unit: m
+    status: derived
+    formula: c x 1 ms x if_max_hz / (2 B) with B = chirp_bandwidth_hz (goalif_max_stretch_hz); scales with the ramp time
+    source: beat frequency 2 R B / (c T); analysis/30_requirements capability.py
+    verifies: [ana-04]
+    value: 999.3081933333333
+    value_goal: 1498.96229
+  - id: range_per_ms_at_if_min_m
+    req: REQ-03
+    name: Range whose beat frequency is if_min_hz, per millisecond of ramp time (nearest range the board passes, upper bound)
+    unit: m
+    status: derived
+    formula: c x 1 ms x if_min_hz / (2 B)
+    source: beat frequency 2 R B / (c T)
+    verifies: [ana-04]
+    value: 9.993081933333333
+    value_goal: null
+  - id: prf_min_any_beam_hz
+    req: REQ-09
+    name: Smallest chirp repetition rate that samples the platform Doppler for any antenna beam
+    unit: Hz
+    status: derived
+    formula: 4 v / lambda, v = platform_speed_ms, lambda = c / 5.75 GHz (band centre); a narrower beam needs 4 v sin(theta/2) / lambda
+    source: SAR Doppler bandwidth of a moving platform; the 15 m/s is a planning value
+    verifies: [ana-06]
+    value: 1150.7961284336245
+    value_goal: null
+  # ---- supply and power (REQ-07) ----
+  - id: supply_min_v
+    req: REQ-07
+    name: Lowest 12 V input voltage at the board
+    unit: V
+    status: derived
+    formula: 12 V x (1 - 5 %)
+    source: the user, 2026-12-08
+    verifies: [ana-01, ana-02]
+    value: 11.4
+    value_goal: null
+  - id: supply_max_v
+    req: REQ-07
+    name: Highest 12 V input voltage at the board
+    unit: V
+    status: derived
+    formula: 12 V x (1 + 5 %)
+    source: the user, 2026-12-08
+    verifies: [ana-01, ana-02]
+    value: 12.6
+    value_goal: null
+  - id: input_power_goal_w
+    req: REQ-07
+    name: Input power that keeps the 12 V current at its 3 A goal over the whole input range
+    unit: W
+    status: derived
+    formula: supply_current_goal_a x supply_min_v (a constant-power load draws most current at the lowest voltage)
+    source: the user, 2026-12-08 (3 A goal)
+    verifies: [ana-01]
+    value: 34.2
+    value_goal: null
+  - id: input_power_report_w
+    req: REQ-07
+    name: Input power above which the user is told (5 A at the lowest voltage)
+    unit: W
+    status: derived
+    formula: supply_current_report_a x supply_min_v
+    source: the user, 2026-12-08 (report if above 5 A)
+    verifies: [ana-01]
+    value: 57.0
+    value_goal: null
+  # ---- RF and temperature ----
+  - id: tx_power_min_dbm
+    req: REQ-05
+    name: Smallest TX power at the TX SMA, over the required ambient
+    unit: dBm
+    status: derived
+    formula: tx_power_dbm (the requirement); worst case, not typical
+    source: the user, 2026-12-08; rf-01 typical is 24.43 dBm, so the typical margin is 0.03 dB
+    verifies: [ana-03, ana-01]
+    value: 24.4
+    value_goal: null
+  - id: ambient_hot_c
+    req: REQ-06
+    name: Hot end of the ambient every analysis is judged at
+    unit: degC
+    status: derived
+    formula: ambient_max_c (goalambient_goal_max_c)
+    source: the user, 2026-12-08
+    verifies: [ana-01, ana-02, ana-03, ana-04, ana-05, ana-06, ana-07, ana-08]
+    value: 70
+    value_goal: 85
+  - id: ambient_cold_c
+    req: REQ-06
+    name: Cold end of the ambient every analysis is judged at
+    unit: degC
+    status: derived
+    formula: ambient_min_c (goalambient_goal_min_c); no cold start is required below 0 C
+    source: the user, 2026-12-08
+    verifies: [ana-01, ana-02, ana-03, ana-04, ana-05, ana-06, ana-07, ana-08]
+    value: 0
+    value_goal: -40
+  # ---- open: depend on range, antennas, the chirp or the spur criterion (the user's); reported on the sheet ----
+  - id: rx_noise_floor_max_dbm
+    req: REQ-12
+    name: Largest receive noise floor at the antenna port the user's range needs
+    unit: dBm
+    status: open
+    settles: the user's link budget (range, target size, antenna gains, detection SNR). The board reports its floor per IF frequency, as built and band-limited (docs/board-parameters.md)
+    formula: floor <= P_r(R_max) - SNR_detect, P_r from the radar equation; floor = kT0 + NF + 10 log10(1 / T)
+    source: radar equation (rf-01 level_plan radar_range_m)
+    verifies: [ana-04]
+  - id: tx_rx_isolation_min_db
+    req: REQ-12
+    name: Lowest TX-to-RX isolation the receiver tolerates (a reported capability, not a requirement)
+    unit: dB
+    status: open
+    settles: the compression criterion (rf-01 uses 3 dB below the 1 dB point of the limiting stage) and the corner spread; reported by ana-03 for the user's antenna design
+    formula: isolation >= P_tx - (P1dB_in(limiting stage) - 3 dB) referred to the antenna port
+    source: rf-01 level_plan margin_ok_db; review R4
+    verifies: [ana-03]
+  - id: leakage_phase_noise_dbm_hz
+    req: REQ-12
+    name: Receive noise density the phase noise on the TX leakage may add
+    unit: dBm/Hz
+    status: open
+    settles: the isolation and the leakage delay, both set by the user's antennas; ana-06 reports the floor against isolation and the isolation at which it equals the thermal floor
+    formula: S_leak(f_beat) = P_tx - isolation + L(f_beat) + 10 log10(4 sin^2(pi f_beat tau))
+    source: review R3 (ESTIMATE, about -152 dBm/Hz at 40 dB); no model backs it yet
+    verifies: [ana-06]
+  - id: spur_limit_dbm
+    req: REQ-12
+    name: Largest in-band spur at the antenna port
+    unit: dBm
+    status: open
+    settles: the spur criterion (a spur under the range-bin noise floor of the user's chirp, which needs the ramp time) and the noise figure of ana-04
+    formula: spur <= kT0 + NF + 10 log10(1 / T)
+    source: spur against the bin noise floor; to be set at the design review
+    verifies: [ana-08]
+  - id: vco_supply_ripple_max_uv
+    req: REQ-12
+    name: Largest ripple at the VCO supply pin
+    unit: uV
+    status: open
+    settles: the spur limit above and the HMC431 pushing figure with the supply-to-spur transfer of ana-05
+    formula: sideband_dBc = 20 log10(K_push x v_ripple / (2 f_supply)) for a small sinusoidal deviation, K_push in Hz/V; need sideband_dBc + level of the leakage or target at the antenna <= spur_limit_dbm
+    source: FM sideband of a sinusoidal frequency deviation (J1 / J0 = beta / 2, beta = K_push v_ripple / f_supply)
+    verifies: [ana-05]
+  - id: adc_headroom_db
+    req: REQ-12
+    name: Margin between the strongest return plus the TX leakage and the ADC full scale
+    unit: dB
+    status: open
+    settles: the strongest target, range and antenna gain (the user's link budget); the board reports the ADC full scale referred to the antenna port
+    formula: 20 log10(V_fs / 2 / V_peak) at the ADC input
+    source: rf-01 adc_peak_v
+    verifies: [ana-04]
+  - id: prf_min_for_beamwidth_hz
+    req: REQ-09
+    name: Smallest chirp repetition rate for the user's antenna beam
+    unit: Hz
+    status: open
+    settles: the antenna azimuth beamwidth (the user's); prf_min_any_beam_hz is the bound for any beam
+    formula: 4 v sin(theta / 2) / lambda
+    source: SAR Doppler bandwidth
+    verifies: [ana-06]
+  - id: tj_margin_c
+    req: REQ-06
+    name: Margin of each part's junction temperature to its maximum at the hot ambient
+    unit: degC
+    status: open
+    settles: each part's rated maximum from ana-01's audit and the board's own heating; the requirement is Tj <= Tj,max at 70 C (goal 85 C)
+    formula: Tj,max - (T_amb + P x theta_JA(board))
+    source: datasheets; ana-01 temperature audit
+    verifies: [ana-01]
