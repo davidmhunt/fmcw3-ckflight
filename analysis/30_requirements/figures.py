@@ -153,6 +153,38 @@ class Text:
             die(f"plain.yaml: cannot fill {s!r}: {e}")
 
 
+def purpose_slide(P, T):
+    """Slide 2 of the design-review standard (docs/design-review-decks.md): what is reviewed, what is asked."""
+    mine = [T(a) for a, owner, _ in P["open_items"] if owner == "You"]
+    asks = {a: c for a, owner, c in P["open_items"] if owner == "You"}
+    return {"layout": "summary", "title": "Purpose and decisions needed", "val_w": 10.0, "size": 14, "rows": [
+        ["This review", "What the 2-RX board must do for a drone-mounted synthetic-aperture radar: 11 requirements, where the "
+                        "board stands against each today, the parameters it gives your link budget, and the findings that may "
+                        "change the board."],
+        ["Not covered", "Range, antennas, the chirp and the regulatory position are yours to design (Backup)."],
+    ] + [[f"Decision {i}", f"{T(a)}: {T(c)}"] for i, (a, c) in enumerate(asks.items(), 1)] + [
+        ["Recommendation", "Hold the requirements as they stand; the analyses now check the board against them, and their "
+                           "change list closes the gaps."],
+    ], "sources": "docs/requirements.md (open items); docs/design-review-decks.md"}
+
+
+def bottom_line_slide(P, T):
+    """Slide 3: every requirement in one of the status groups, by number."""
+    order = [("Gap", "Gap"), ("Meets, thin margin", "Marginal"), ("Meets", "Meets"), ("Not checked yet", "Not checked yet")]
+    what = {"Gap": "The board as built falls short; the IF chain values and the firmware filter change.",
+            "Meets, thin margin": "Meets at the typical case only; the worst case is probably short.",
+            "Meets": "Meets on paper; the analyses confirm it over temperature.",
+            "Not checked yet": "No model has checked these yet; each names the analysis that will."}
+    rows = []
+    for key, label in order:
+        items = sorted((r["n"], T(r["title"]).split(":")[0]) for r in P["requirements"].values() if r["today"] == key)
+        if items:
+            rows.append([f"{label} ({len(items)})", "; ".join(f"{n} {name}" for n, name in items) + ". " + what[key]])
+    n = {k: sum(r["today"] == k for r in P["requirements"].values()) for k, _ in order}
+    return {"layout": "summary", "title": f"Bottom line: {n['Gap']} gaps and {n['Meets, thin margin']} thin margin today", "val_w": 10.0,
+            "size": 14, "rows": rows, "sources": "docs/requirements.md; analysis/30_requirements/plain.yaml (board today)"}
+
+
 def main():
     BUILD.mkdir(exist_ok=True)
     ts = tg.load(NAME)
@@ -340,6 +372,8 @@ def main():
     slides = [
         {"layout": "title", "title": "Requirements for the FMCW3 2-RX radar board",
          "subtitle": P["prepared_by"], "subtitle_pt": 22},
+        purpose_slide(P, T),
+        bottom_line_slide(P, T),
         {"layout": "outline", "title": "Requirements (1 of 2): functional requirements", "heads": heads, **kcols,
          "rows": outline_rows(["radar"]), "row_h": 0.68, "sources": SOURCES_OUTLINE},
         {"layout": "outline", "title": "Requirements (2 of 2): environment, build, firmware", "heads": heads, **kcols,
@@ -401,12 +435,16 @@ def main():
                    "note": "Each needs its analysis first; the change follows only if the analysis confirms the finding.",
                    "sources": fsrc})
     slides.append({"layout": "table", "title": "Findings for firmware, tests and the record", "table": "findings_other.csv",
-                   "widths": fw, "size": 11.5, "max_h": 5.0, "fill": {1: IMPACT_FILL},
+                   "widths": fw, "size": 12, "max_h": 5.0, "fill": {1: IMPACT_FILL},
                    "note": "None of these changes the board by itself; the closed ones were settled by the LTC2292 decision.",
                    "sources": fsrc})
-    slides.append({"layout": "table", "title": "Open items and who owns them", "table": "open_items.csv",
+    slides.append({"layout": "table", "title": "Risks and actions: open items and who owns them", "table": "open_items.csv",
                    "widths": [4.6, 1.3, 6.7], "size": 12, "max_h": 5.2, "fill": {1: OWNER_FILL},
                    "sources": "docs/requirements.md (open items); analysis/30_requirements/findings_register.yaml"})
+    slides.append({"layout": "bullet", "title": "Backup", "bullets": [
+        "Background that is not part of the requirements: what this document leaves to you, the IF chain on the board, and how to "
+        "rebuild this deck."]})
+    slides += backup
     slides.append({"layout": "steps", "title": "How to reproduce", "steps": [
         {"n": 1, "head": "Rebuild this report and deck", "cmd": "./run tools/build_report.py analysis/30_requirements",
          "why": "Writes the tables, charts and board images, then reports/30_requirements.pdf, .pptx and _ppt.pdf. About a minute; no simulator."},
@@ -415,10 +453,8 @@ def main():
         {"n": 3, "head": "Redraw the capability charts, render the findings", "cmd": "./run uv run python analysis/30_requirements/capability.py",
          "why": "Then render_findings.py rewrites docs/findings.md from the register. Runbook: analysis/30_requirements/README.md."},
     ], "sources": "analysis/30_requirements/README.md; MANUAL.md; tests/test_limits.py; tests/test_findings.py; tests/test_requirements_deck.py"})
-    slides.append({"layout": "bullet", "title": "Backup", "bullets": [
-        "Background that is not part of the requirements: what this document leaves to you, and the IF chain on the board."]})
-    slides += backup
-    deck ={"template": "reports/templates/CPSL@Duke_Template.pptx", "targets": False, "slides": slides}
+    deck = {"template": "reports/templates/CPSL@Duke_Template.pptx", "targets": False, "standard": "design-review",
+            "slides": slides}
     (HERE / "deck.yaml").write_text("# Written by figures.py from plain.yaml and the records; edit those, not this file.\n"
                                     + yaml.safe_dump(deck, sort_keys=False, width=200, allow_unicode=True))
 

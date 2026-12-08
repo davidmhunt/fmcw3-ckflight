@@ -1,11 +1,45 @@
 # Written by figures.py from plain.yaml and the records; edit those, not this file.
 template: reports/templates/CPSL@Duke_Template.pptx
 targets: false
+standard: design-review
 slides:
 - layout: title
   title: Requirements for the FMCW3 2-RX radar board
   subtitle: 'Prepared by: David Hunt'
   subtitle_pt: 22
+- layout: summary
+  title: Purpose and decisions needed
+  val_w: 10.0
+  size: 14
+  rows:
+  - - This review
+    - 'What the 2-RX board must do for a drone-mounted synthetic-aperture radar: 11 requirements, where the board stands against each today, the parameters it gives your link budget, and the findings that
+      may change the board.'
+  - - Not covered
+    - Range, antennas, the chirp and the regulatory position are yours to design (Backup).
+  - - Decision 1
+    - 'Regulatory position for 5.60 to 5.90 GHz at 24.4 dBm: Your decision. The cited FCC and ETSI texts are in the regulatory notes.'
+  - - Decision 2
+    - 'Cold start below 0 C: Not required (inferred from the 0 to 70 C range). Confirm only if it matters.'
+  - - Decision 3
+    - 'Range, antennas and the chirp: Your link budget. They settle the limits that stay open.'
+  - - Recommendation
+    - Hold the requirements as they stand; the analyses now check the board against them, and their change list closes the gaps.
+  sources: docs/requirements.md (open items); docs/design-review-decks.md
+- layout: summary
+  title: 'Bottom line: 3 gaps and 1 thin margin today'
+  val_w: 10.0
+  size: 14
+  rows:
+  - - Gap (3)
+    - 2 IF band; 3 Output rate; 10 Band-limited decimation filter in the FPGA. The board as built falls short; the IF chain values and the firmware filter change.
+  - - Marginal (1)
+    - 4 TX power. Meets at the typical case only; the worst case is probably short.
+  - - Meets (1)
+    - 1 Band. Meets on paper; the analyses confirm it over temperature.
+  - - Not checked yet (6)
+    - 5 Platform speed; 6 Ambient; 7 12 V input; 8 Board size; 9 Quantity; 11 Board parameter sheet for link budget. No model has checked these yet; each names the analysis that will.
+  sources: docs/requirements.md; analysis/30_requirements/plain.yaml (board today)
 - layout: outline
   title: 'Requirements (1 of 2): functional requirements'
   heads: &id001
@@ -514,14 +548,14 @@ slides:
   title: Findings for firmware, tests and the record
   table: findings_other.csv
   widths: *id005
-  size: 11.5
+  size: 12
   max_h: 5.0
   fill:
     1: *id006
   note: None of these changes the board by itself; the closed ones were settled by the LTC2292 decision.
   sources: docs/findings.md (rendered from analysis/30_requirements/findings_register.yaml)
 - layout: table
-  title: Open items and who owns them
+  title: 'Risks and actions: open items and who owns them'
   table: open_items.csv
   widths:
   - 4.6
@@ -535,26 +569,10 @@ slides:
       analysis: neutral
       firmware: lavender
   sources: docs/requirements.md (open items); analysis/30_requirements/findings_register.yaml
-- layout: steps
-  title: How to reproduce
-  steps:
-  - n: 1
-    head: Rebuild this report and deck
-    cmd: ./run tools/build_report.py analysis/30_requirements
-    why: Writes the tables, charts and board images, then reports/30_requirements.pdf, .pptx and _ppt.pdf. About a minute; no simulator.
-  - n: 2
-    head: Check the limits against the requirements
-    cmd: ./run uv run python tools/limits.py --table
-    why: Recomputes every limit from the target set and fails when limits.yaml is stale.
-  - n: 3
-    head: Redraw the capability charts, render the findings
-    cmd: ./run uv run python analysis/30_requirements/capability.py
-    why: 'Then render_findings.py rewrites docs/findings.md from the register. Runbook: analysis/30_requirements/README.md.'
-  sources: analysis/30_requirements/README.md; MANUAL.md; tests/test_limits.py; tests/test_findings.py; tests/test_requirements_deck.py
 - layout: bullet
   title: Backup
   bullets:
-  - 'Background that is not part of the requirements: what this document leaves to you, and the IF chain on the board.'
+  - 'Background that is not part of the requirements: what this document leaves to you, the IF chain on the board, and how to rebuild this deck.'
 - layout: table
   title: 'Not in this document: the link budget and the chirp'
   table: left_open.csv
@@ -574,3 +592,19 @@ slides:
   - The mixer (U29) feeds the IF through 49.9 ohm bias resistors, then the IF amplifier with its four 2.2 uH inductors (U45), then the ADC (U8).
   - The IF band and the output rate act on the values of this path. The IF and ADC analysis sets them; the band-limited filter lives in the FPGA, not here.
   sources: kicad/fmcw3.kicad_pcb read headless; docs/requirements.md (REQ-02, REQ-03); checked by ana-04
+- layout: steps
+  title: How to reproduce
+  steps:
+  - n: 1
+    head: Rebuild this report and deck
+    cmd: ./run tools/build_report.py analysis/30_requirements
+    why: Writes the tables, charts and board images, then reports/30_requirements.pdf, .pptx and _ppt.pdf. About a minute; no simulator.
+  - n: 2
+    head: Check the limits against the requirements
+    cmd: ./run uv run python tools/limits.py --table
+    why: Recomputes every limit from the target set and fails when limits.yaml is stale.
+  - n: 3
+    head: Redraw the capability charts, render the findings
+    cmd: ./run uv run python analysis/30_requirements/capability.py
+    why: 'Then render_findings.py rewrites docs/findings.md from the register. Runbook: analysis/30_requirements/README.md.'
+  sources: analysis/30_requirements/README.md; MANUAL.md; tests/test_limits.py; tests/test_findings.py; tests/test_requirements_deck.py
