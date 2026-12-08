@@ -1,72 +1,85 @@
 # 30_requirements: runbook
 
-The requirements and capabilities of the radar and the limits derived from them (spec-01). Step 1, the capability brief, is
-complete: what the boards as designed can do before any requirement is set. Steps 2 to 6 (the session with the user, the
-requirements file, the derived limits, the findings register, the report and deck) are not built yet, so there is no
-`writeup.md`, no `deck.yaml` and no report command in this folder yet.
+The requirements and capabilities of the 2-RX radar board, set with the user on 2026-12-08, the limits derived from them, the board parameter
+sheet and the findings register (spec-01). The report and deck answer: what must the board do, which limits do the analyses test against,
+and what does the board give the user's link budget.
 
 ## Rebuild everything
 
 ```
-./run uv run python analysis/30_requirements/capability.py
+./run tools/build_report.py analysis/30_requirements
 ```
 
-Reads the target set (`analysis/targets/default.yaml` via `tools/targets.py`), the rf-01 level model, the ADC numbers of the
-1-RX analysis and the firmware filter files; writes the figures (PNG) and the numbers beside them (CSV or JSON) to
-`analysis/30_requirements/capability/` (committed for the default set). Takes about ten seconds; no simulator. For another set:
-`./run uv run python analysis/30_requirements/capability.py --targets NAME`, which writes to `build/NAME/` (git-ignored).
-`--print` prints the headline numbers and writes nothing.
+Runs `figures.py`, which reads `docs/requirements.md`, `docs/board-parameters.md`, the target set (`analysis/targets/default.yaml` through
+`tools/targets.py`), the limits (`analysis/targets/limits.yaml` through `tools/limits.py`, recomputed from the target set) and the findings
+register, then writes `build/*.csv`, `build/facts.json` and `deck.yaml` (never edit `deck.yaml`: edit `figures.py`). It builds
+`reports/30_requirements.pdf`, `.pptx` and `_ppt.pdf` (gitignored). The deck is on `reports/templates/CPSL@Duke_Template.pptx` (not
+committed; keep a copy at that path). A few seconds for the default set; no simulator. Check without building:
+`./run tools/build_report.py analysis/30_requirements --check`. For another target set add `--targets NAME`: the capability charts are then
+redrawn into `build/cap/` and the limits are recomputed for that set.
+
+The three data steps each rebuild alone:
+
+```
+./run uv run python analysis/30_requirements/capability.py
+./run uv run python tools/limits.py --table
+./run uv run python analysis/30_requirements/render_findings.py
+```
 
 ## Simulations and models
 
-No circuit simulation. One Python script, `capability.py`, that adds arithmetic over models that already exist and reuses their code:
+No circuit simulation. Python arithmetic over models that already exist:
 
-- Receive chain, IF response, firmware FIR, noise folding, radar equation, TX power: `analysis/17_rf_chain/level_plan.py`
-  (`analyse_board`, `if_gain_db`, `if_corners`, `fold_factors`, `radar_range_m`, `noise_floor_dbm`, `beat_hz`), read for both boards.
-- ADC SNR (LTC2292, AD9237): `analysis/11_board_1rx/adc_numbers.py`; firmware data-path ceiling: `analysis/11_board_1rx/data_path.py`.
-- New arithmetic: beat and window grids, range resolution c / 2B, chirp repetition, unambiguous velocity lambda / (4 PRI) and
-  velocity resolution lambda / (2 N PRI), the radar equation over antenna gain and RCS, noise figure with a changed decimation filter or
-  ADC, the overlap of a sweep with the allocation, and a Python copy of the firmware's ADF4158 register arithmetic.
-- Estimates from the 2026-12-03 review that no model backs (phase noise on the TX leakage, the PLL loop and charge-pump numbers,
-  corner isolation) are in `ESTIMATES` in the script and are labelled ESTIMATE wherever they are plotted or tabulated.
+- `capability.py`: the capability brief. Receive chain, IF response, firmware FIR, noise folding, radar equation and TX power from
+  `analysis/17_rf_chain/level_plan.py`; ADC numbers and the firmware data-path ceiling from `analysis/11_board_1rx/adc_numbers.py` and
+  `analysis/11_board_1rx/data_path.py`; new arithmetic for beat frequency, range window, resolution, velocity and the ADF4158 register words
+  of the firmware. Writes the charts and their CSV files to `capability/` (committed for the default set; `build/NAME/` for another set with
+  `--targets NAME`). `--print` prints the headline numbers and writes nothing. Estimates of the 2026-12-03 review that no model backs are
+  labelled ESTIMATE wherever they are drawn.
+- `tools/limits.py`: loads `analysis/targets/limits.yaml` and recomputes each limit from the target set (`--table` prints them, `--targets
+  NAME` checks another set). Open limits have no value; the file says what settles each.
+- `render_findings.py`: writes `docs/findings.md` from `findings_register.yaml` (`--check` fails when the file is stale).
 
-Command to run only the numbers: `./run uv run python analysis/30_requirements/capability.py --print`. Nothing opens in a GUI.
+Nothing opens in a GUI; the tables are read in `docs/requirements.md`, `docs/board-parameters.md` and `docs/findings.md`.
 
 ## Inputs and sources
 
-- `analysis/targets/default.yaml` (chirp bandwidth, chirp time, band, TX power, antenna gain, through `tools/targets.py`). Values still `assumed` are shown as such.
-- `analysis/17_rf_chain/stages.csv`, `chain.yaml`, `chain_1rx.yaml`, `data/fir_hpf_400khz_gain16.coe` (rf-01).
-- `analysis/11_board_1rx/adc_numbers.py` and `analysis/11_board_1rx/data_path.py` (rx1-02).
-- `data/fir20.coe`: a copy of the firmware's low-pass file, see `data/README.md`.
-- Firmware `davidmhunt/fmcw3-ckflight-fw` at `cb7f097eaf21b407d9dcd2f65e28b1143f1d12d5` and host script `ckflight/FMCW_RADAR_2v2` at
-  `9cb3c7e8cc75de9ceffed1ef78a6ac3c04d1018e`, read only, recorded in `docs/firmware-asbuilt.md`.
-- The review `reports/temp/design_plan_review_2026-12-03.md` (untracked) for the estimates.
-- `regulatory.md`: FCC 47 CFR 15.247 and 15.249 and ETSI EN 300 440 as published, with how they were fetched.
+- `docs/requirements.md` (REQ-01 to REQ-12), `docs/board-parameters.md` (the parameter sheet), `docs/findings.md`, `docs/firmware-asbuilt.md`.
+- `analysis/targets/default.yaml` and `analysis/targets/limits.yaml`.
+- `analysis/17_rf_chain/` (level model, stage table, FIR file), `analysis/11_board_1rx/adc_numbers.py` and `analysis/11_board_1rx/data_path.py`, `data/fir20.coe`
+  (a copy of the firmware low-pass, see `data/README.md`).
+- Firmware `davidmhunt/fmcw3-ckflight-fw` at `cb7f097eaf21b407d9dcd2f65e28b1143f1d12d5` and the host script `ckflight/FMCW_RADAR_2v2` at
+  `9cb3c7e8cc75de9ceffed1ef78a6ac3c04d1018e`, read only.
+- The review `reports/temp/design_plan_review_2026-12-03.md` (untracked) for the estimates and the seeded findings.
+- `regulatory.md`: the FCC and ETSI texts as published, quoted not interpreted.
+- The user's answers: `runs/spec-01/notes.md` (untracked).
 
 ## Outputs
 
-- `capability/`: `beat_vs_range`, `range_window`, `if_response`, `range_resolution`, `velocity`, `max_range`, `noise_floor` and `ism_band` as PNG with the
-  numbers in the CSV of the same stem; `power_vs_quoted_limits.csv`; `firmware_chirp_registers.csv`; `capability.json` (the headline numbers).
-- `brief.md`: the agent-facing summary for the requirements session (one table per topic).
-- `regulatory.md`, `data/fir20.coe`, `data/README.md`.
-- `docs/firmware-asbuilt.md` (outside this folder): the firmware's as-built configuration, with file, line and commit.
-- `writeup.md`, `deck.yaml` and the built `reports/30_requirements.*`: step 6, not yet.
+- `capability/`: `beat_vs_range`, `range_window`, `if_response`, `range_resolution`, `velocity`, `max_range`, `noise_floor`, `ism_band`,
+  `if_max_trade` as PNG with the numbers in the CSV of the same stem; `req_window.csv`, `power_vs_quoted_limits.csv`,
+  `firmware_chirp_registers.csv`; `capability.json`.
+- `brief.md` (the brief for the session), `regulatory.md`, `findings_register.yaml`, `data/`.
+- `build/` (generated, gitignored): the report tables, `facts.json`.
+- `writeup.md`, `deck.yaml` (written by `figures.py`) and the built `reports/30_requirements.pdf`, `.pptx`, `_ppt.pdf` (not committed).
+- `docs/requirements.md`, `docs/board-parameters.md` and `docs/findings.md` live outside this folder.
 
 ## Tests
 
-- Every headline function against a hand calculation (beat frequency, range window, range resolution, velocity, floor, radar equation, noise figure,
-  regulatory arithmetic, ADF4158 registers), consistency with the rf-01 model, the output files, a changed target set:
-  `./run uv run pytest tests/test_capability.py -q`.
+- Target set: `./run uv run pytest tests/test_targets.py -q`.
+- Every limit by a hand-worked value, and the stale-value refusals: `./run uv run pytest tests/test_limits.py -q`.
+- The findings register format and the rendered file: `./run uv run pytest tests/test_findings.py -q`.
+- The capability functions against hand calculations: `./run uv run pytest tests/test_capability.py -q`.
+- The parameter sheet format: `./run uv run pytest tests/test_board_parameters.py -q`.
+- The report and deck: `./run tools/build_report.py analysis/30_requirements --check`.
 
 ## Known gaps
 
-- The beat-frequency window uses the IF network of rf-01 (L12, L13, C13 and the LT6232 stage) for both boards; the 1-RX board has the LT6231 (same
-  circuit values and the same data-sheet family); the ADC input RC is not in the window (analyses 11 and 16 simulate it).
-- The 2-RX noise floor is the AD9238 as drawn today; the LTC2292 (the decision of 2026-12-03, par-20, not yet applied to the schematic) is shown
-  as a variant scaled by SNR only (the convention of `analysis/11_board_1rx/adc_numbers.py`).
-- Radar range is thermal-limited and ignores clutter, window loss, losses beyond rf-01's, TX leakage phase noise (an estimate is shown) and detection
-  statistics (a fixed 13 dB SNR, an rf-01 assumption). It is not capped by the IF window; the window is shown beside it.
-- Range resolution is c / 2B for the programmed bandwidth; a window function in the range FFT widens it, and the real swept bandwidth (VCO tuning range, loop settling) is not measured.
-- The chirp repetition interval is ramp plus programmed delay; no measurement. The ADF4158 register words are the firmware's arithmetic reproduced in Python; no board was read back.
+- The values of the parameter sheet are provisional: typical case from the rf-01 model, no temperature, the schematic of today plus par-20.
+  ana-01 to ana-09 verify them at 0 and 70 C.
+- The beat-frequency window uses the IF network of rf-01 for both boards; the ADC input RC is not in the window.
+- Radar range in the charts is thermal-limited and ignores clutter, window loss and detection statistics (a fixed 13 dB SNR); it is an
+  illustration, not a requirement. The phase noise on the TX leakage is an ESTIMATE from the review.
+- Range resolution is c / 2B for the programmed bandwidth; the real swept bandwidth (VCO tuning range, loop settling) is not measured.
 - Regulatory text is quoted, not interpreted; the eCFR could not be fetched directly (see `regulatory.md`).
-- The committed figures follow `analysis/targets/default.yaml` as it stood when they were drawn; rerun after the target set changes.
+- The committed charts follow `analysis/targets/default.yaml` as it stood when they were drawn; rerun `capability.py` after it changes.

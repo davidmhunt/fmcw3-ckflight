@@ -1,0 +1,213 @@
+# Written by figures.py; edit figures.py, not this file.
+template: reports/templates/CPSL@Duke_Template.pptx
+targets: false
+slides:
+- layout: title
+  title: Requirements and capabilities of the radar board
+  subtitle: 'spec-01: set with the user on 2026-12-08, 2-RX board only. 12 requirements, 27 derived limits, 30 findings'
+  subtitle_pt: 22
+- layout: table
+  title: The requirements, REQ-01 to REQ-12
+  table: requirements.csv
+  widths:
+  - 0.8
+  - 2.3
+  - 1.8
+  - 4.1
+  - 1.5
+  - 2.1
+  size: 10.5
+  max_h: 5.4
+  note: 'Every value is the user''s, with its date, or marked derived or open. 2-RX board only: the 1-RX is shelved.'
+  sources: docs/requirements.md; analysis/targets/default.yaml; runs/spec-01/notes.md (the user's answers, 2026-12-08)
+- layout: bullet
+  title: Result at a glance
+  bullets:
+  - 12 requirements numbered, each with a value, a reason, a board and a verifying directive; 18 of 19 design values are set by the user, none is assumed.
+  - 'The IF band decides the chirp: 20 kHz to 2 MHz (goal 3 MHz) gives 999.3 m of range per millisecond of ramp at 300 MHz (1499 m for the goal), resolution 0.4997 m.'
+  - 'Sampling follows: 5 MSPS and 20 MB/s; the 3 MHz goal takes 8 MSPS and 32 MB/s (integer decimation of the 40 MSPS clock).'
+  - '27 limits derived in one file: 19 have a value (2 of them allowances the user set), 8 stay open until the user''s link budget or chirp settles them.'
+  - The board parameter sheet (28 rows, provisional) is what the board gives the link budget; ana-09 verifies it at 0 and 70 C.
+  - '30 findings: 27 open, 3 closed by the LTC2292 decision of 2026-12-03 (P8, I2, I4).'
+  sources: docs/requirements.md; docs/board-parameters.md; docs/findings.md; analysis/targets/limits.yaml
+- layout: table
+  title: Design values of the target set
+  table: design_values.csv
+  widths:
+  - 3.3
+  - 0.9
+  - 2.2
+  - 0.9
+  - 1.2
+  - 4.1
+  size: 10
+  max_h: 5.4
+  note: analysis/targets/default.yaml. Bounds are printed as >= and <=; range resolution is derived from the bandwidth, not set.
+  sources: analysis/targets/default.yaml via tools/targets.py
+- layout: table
+  title: 'Left open: the user''s link budget and chirp'
+  table: open_values.csv
+  widths:
+  - 2.2
+  - 1.3
+  - 0.8
+  - 0.8
+  - 7.5
+  size: 11
+  note: The old values are placeholders that earlier analyses read, not requirements. The parameter sheet reports what the board gives against each.
+  sources: analysis/targets/default.yaml (performance group)
+- layout: figure
+  title: 'IF limit trade: what each limit costs'
+  figure: analysis/30_requirements/capability/if_max_trade.png
+  bullets:
+  - 'Use case behind the limits (not a requirement): 2 km, 300 MHz, 10 us gap, 15 m/s. A higher IF limit allows a shorter ramp, so a higher repetition rate and a wider beam, at the cost of sample rate and
+    stream.'
+  - The user chose 2 MHz as the requirement and 3 MHz as the goal; the chirp itself stays the user's design.
+  sources: analysis/30_requirements/capability.py; capability/*.csv and capability.json
+- layout: table
+  title: IF limit trade, the numbers
+  table: if_trade.csv
+  widths:
+  - 2.4
+  - 2.2
+  - 2.0
+  - 2.0
+  - 2.0
+  - 2.0
+  size: 12
+  note: 'Sample rates are integer decimations of the 40 MSPS clock (2.5 x the IF maximum, rounded up to 40/N): 8 MSPS and 32 MB/s for the 3 MHz goal.'
+  sources: tools/limits.py if_trade; analysis/30_requirements/capability/if_max_trade.csv
+- layout: figure
+  title: IF response against the IF band
+  figure: analysis/30_requirements/capability/if_response.png
+  bullets:
+  - 'As built the analog IF is -3 dB at 879 kHz and the decimator is high-pass only: it does not meet 20 kHz to 2 MHz (finding N3, REQ-11 asks for the band-limited filter).'
+  - 'Marked: the REQ-03 band, the 3 MHz goal and the Nyquist of the REQ-04 rate.'
+  sources: analysis/30_requirements/capability.py; capability/*.csv and capability.json
+- layout: figure
+  title: Range window of the IF band, by chirp
+  figure: analysis/30_requirements/capability/range_window.png
+  bullets:
+  - 'Green: the range the REQ-03 band passes for each ramp time and bandwidth; blue: the as-built window (0.4 to 1 MHz nominal, modelled -3 dB inside).'
+  - A ramp of T reaches 999.3 m x (T / 1 ms) at 300 MHz and 2 MHz.
+  sources: analysis/30_requirements/capability.py; capability/*.csv and capability.json
+- layout: figure
+  title: Beat frequency against range
+  figure: analysis/30_requirements/capability/beat_vs_range.png
+  bullets:
+  - Beat = 2 R B / (c T). The REQ-03 limits (2 MHz, goal 3 MHz, 20 kHz) are drawn as lines; the as-built corners are the thinner ones.
+  sources: analysis/30_requirements/capability.py; capability/*.csv and capability.json
+- layout: figure_pair
+  title: Resolution and velocity
+  figures:
+  - analysis/30_requirements/capability/range_resolution.png
+  - analysis/30_requirements/capability/velocity.png
+  bullets:
+  - 300 MHz gives 0.4997 m (c / 2B; a window function widens it). At 15 m/s the repetition rate must be at least 1151 Hz for any beam (REQ-09).
+  sources: analysis/30_requirements/capability.py; capability/*.csv and capability.json
+- layout: figure
+  title: Receive noise floor, as built and band-limited
+  figure: analysis/30_requirements/capability/noise_floor.png
+  bullets:
+  - The band-limited decimation filter (REQ-11) is worth about 8 dB on the 2-RX. The dashed line is the review's ESTIMATE for phase noise on the TX leakage, not a model result.
+  sources: analysis/30_requirements/capability.py; capability/*.csv and capability.json
+- layout: figure
+  title: Range against antenna gain (illustration)
+  figure: analysis/30_requirements/capability/max_range.png
+  bullets:
+  - 'Not a requirement: range and antennas are the user''s link budget. TX power is the REQ-05 value; the detection SNR is rf-01''s 13 dB assumption.'
+  sources: analysis/30_requirements/capability.py; capability/*.csv and capability.json
+- layout: figure
+  title: Band against the 5.725 to 5.875 GHz allocation
+  figure: analysis/30_requirements/capability/ism_band.png
+  bullets:
+  - '150 of the 300 MHz of 5.60 to 5.90 GHz lie inside the allocation. Arithmetic only: the regulatory position is the user''s (analysis/30_requirements/regulatory.md quotes the texts).'
+  sources: analysis/30_requirements/capability.py; capability/*.csv and capability.json
+- layout: table
+  title: Derived limits with a value
+  table: limits.csv
+  widths:
+  - 3.2
+  - 0.8
+  - 1.4
+  - 1.4
+  - 1.0
+  - 1.6
+  - 3.2
+  size: 10
+  max_h: 5.4
+  note: 'Set: the user confirmed the allowance on 2026-12-08 (alias rejection 0.5 dB, flatness +/-1 dB). Goal: the 3 MHz stretch or the -40 / 85 C ambient.'
+  sources: analysis/targets/limits.yaml via tools/limits.py (each limit recomputed from the target set)
+- layout: table
+  title: Limits left open, and what settles them
+  table: limits_open.csv
+  widths:
+  - 2.8
+  - 0.8
+  - 7.0
+  - 2.0
+  size: 10.5
+  max_h: 5.4
+  note: The board parameter sheet reports each of these instead of a guessed limit.
+  sources: analysis/targets/limits.yaml via tools/limits.py (each limit recomputed from the target set)
+- layout: table
+  title: Board parameter sheet (provisional)
+  table: board_parameters.csv
+  widths:
+  - 0.7
+  - 4.7
+  - 3.0
+  - 1.3
+  - 1.1
+  - 1.8
+  size: 10
+  max_h: 5.4
+  note: Seeded from the capability brief and the rf-01 level model, typical case, no temperature. ESTIMATE rows come from the 2026-12-03 review. ana-09 closes the sheet at 0 and 70 C.
+  sources: docs/board-parameters.md
+- layout: table
+  title: Findings by the directive that answers them
+  table: findings_by_directive.csv
+  widths:
+  - 1.8
+  - 1.8
+  - 9.0
+  size: 12
+  note: '30 findings: 27 open (17 severity B, 10 C), 3 closed by the LTC2292 decision of 2026-12-03 (P8, I2, I4).'
+  sources: docs/findings.md (rendered from analysis/30_requirements/findings_register.yaml)
+- layout: table
+  title: New findings N1 to N7
+  table: findings_new.csv
+  widths:
+  - 0.6
+  - 0.6
+  - 8.6
+  - 2.8
+  size: 10.5
+  max_h: 5.4
+  note: From the capability brief (N1 to N3, N7) and the 1-RX power-sequencing fixes to carry to the 2-RX (N4 to N6).
+  sources: docs/findings.md
+- layout: decisions
+  title: Open items
+  bullets:
+  - 'Nothing proposed is left: the IF flatness of +/-1 dB and the 0.5 dB allowance behind the alias rejection were confirmed by the user on 2026-12-08 (if_flatness_db, alias_rejection_db, both set), as
+    were the growth per edge and the free mounting holes and connectors (REQ-08).'
+  - 'Cold start below 0 C: not required (inferred); confirm only if it matters.'
+  - The limits that need the user's link budget (floor for the maximum range, spur criterion, ADC headroom, repetition rate for the antenna beam) are open in limits.yaml and reported on the parameter sheet.
+  - The regulatory position for 5.60 to 5.90 GHz at 24.4 dBm (REQ-02, REQ-05).
+  sources: docs/requirements.md (Open items)
+- layout: steps
+  title: How to reproduce
+  steps:
+  - n: 1
+    head: Rebuild the capability charts
+    cmd: ./run uv run python analysis/30_requirements/capability.py
+    why: About ten seconds, no simulator. --targets NAME draws them for another set into build/NAME/.
+  - n: 2
+    head: Check the limits against the requirements
+    cmd: ./run uv run python tools/limits.py --table
+    why: Recomputes every limit from the target set and fails when limits.yaml is stale.
+  - n: 3
+    head: Render the findings and rebuild this report
+    cmd: ./run tools/build_report.py analysis/30_requirements
+    why: render_findings.py rewrites docs/findings.md from the register; the build writes the report, the deck and its PDF.
+  sources: analysis/30_requirements/README.md; MANUAL.md; tests/test_limits.py; tests/test_findings.py
