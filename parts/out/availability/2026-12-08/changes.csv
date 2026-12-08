@@ -1,0 +1,79 @@
+board,refs,change,old_status,new_status,old_stock,new_stock,stock_change_pct,need,under_100x
+1rx,C10;C13,changed,ok,ok,8258,34260,+315,8,no
+1rx,C117;C118;C119;C163;C164;C165;C180,changed,ok,ok,2370060,4101353,+73,21,no
+1rx,C181,changed,ok,ok,89571,62791,-30,5,no
+1rx,C1;C2;C4;C6;C15;C17;C18;C21;C24;C25;C27;C30;C41;C43;C49;C73;C74;C75;C108;C115;C116;C120;C121;C122;C123;C152;C153;C154;C158;C159;C160;C161;C207;C210;C211;C212;C221;C223;C224;C225;C252;C301;C302,changed,ok,ok,26445099,42037454,+59,129,no
+1rx,C217;C218,changed,ok,ok,26445099,42037454,+59,6,no
+1rx,C28;C95;C179,changed,ok,ok,3596104,5541370,+54,9,no
+1rx,C308,new line,,ok,,5541370,,3,no
+1rx,C309,new line,,ok,,5541370,,3,no
+1rx,C31,changed,ok,ok,107433,74857,-30,5,no
+1rx,C42;C46,changed,ok,ok,882632,693931,-21,6,no
+1rx,C992,changed,ok,ok,26445099,42037454,+59,3,no
+1rx,C9;C16,changed,ok,ok,32637,13608,-58,8,no
+1rx,CON1,changed,ok,ok,3896,190,-95,5,yes
+1rx,CON2,changed,ok,ok,1273,97,-92,5,yes
+1rx,D1;D2;D3;D5;D6;D7,changed,ok,ok,8243861,10210057,+24,18,no
+1rx,D8;D9,new line,,ok,,499490,,8,no
+1rx,FB11,changed,ok,ok,26980,90228,+234,5,no
+1rx,FB4,changed,ok,ok,23654,77213,+226,5,no
+1rx,J1,changed,ok,ok,2847,1173,-59,5,no
+1rx,L12;L13,changed,ok,ok,87578,47542,-46,8,no
+1rx,L2,changed,ok,ok,7265,45,-99,5,yes
+1rx,R1,changed,ok,ok,35952,18532,-48,5,no
+1rx,R13;R15;R16;R84;R85;R88;R130,removed line,ok,,3665999,,,21,no
+1rx,R13;R16;R84;R85;R88;R130,new line,,ok,,4339035,,18,no
+1rx,R15,new line,,ok,,136450,,5,no
+1rx,R2;R48,changed,ok,ok,1267087,1603053,+27,6,no
+1rx,R306,new line,,ok,,741255,,5,no
+1rx,R307,new line,,ok,,3119646,,3,no
+1rx,R35;R46;R47,changed,ok,ok,26265,42844,+63,11,no
+1rx,R3;R8,changed,ok,ok,4846130,5959746,+23,6,no
+1rx,R91,changed,ok,ok,4846130,5959746,+23,3,no
+1rx,R997,new line,,ok,,414923,,5,no
+1rx,SW1;SW2,changed,ok,ok,31764,50795,+60,8,no
+1rx,U12,changed,ok,ok,265,645,+143,5,no
+1rx,U14,changed,ok,ok,195,495,+154,5,yes
+1rx,U20;U39,changed,ok,ok,23946,43688,+82,8,no
+1rx,U25,changed,ok,ok,2084,875,-58,5,no
+1rx,U30,changed,ok,cannot-build,59,0,-100,5,yes
+1rx,U33,changed,ok,ok,4824,315,-93,5,yes
+1rx,U50,new line,,ok,,333,,5,yes
+1rx,U51,new line,,ok,,10085,,5,no
+1rx,U8,changed,ok,cannot-build,200,0,-100,5,yes
+2rx,C10;C13;C36,changed,ok,ok,8258,34260,+315,11,no
+2rx,C117;C118;C119;C163;C164;C165;C166;C167;C168;C180;C213,changed,ok,ok,2370060,4101353,+73,33,no
+2rx,C181,changed,ok,ok,89571,62791,-30,5,no
+2rx,C1;C2;C4;C6;C15;C17;C18;C21;C23;C24;C25;C27;C30;C41;C43;C49;C58;C63;C73;C74;C75;C108;C115;C116;C120;C121;C122;C123;C152;C153;C154;C158;C159;C160;C161;C207;C210;C211;C212;C219;C221;C223;C224;C225;C252;C301;C302,changed,ok,ok,26445099,42037454,+59,141,no
+2rx,C22;C31;C216;C220,changed,ok,ok,107433,74857,-30,14,no
+2rx,C28;C95;C179;C206,changed,ok,ok,3596104,5541370,+54,12,no
+2rx,C308,new line,,ok,,5541370,,3,no
+2rx,C309,new line,,ok,,5541370,,3,no
+2rx,C42;C46;C52;C55,changed,ok,ok,882632,693931,-21,12,no
+2rx,C9;C16;C37;C38,changed,ok,ok,32637,13608,-58,14,no
+2rx,CON1,changed,ok,ok,3896,190,-95,5,yes
+2rx,CON2,changed,ok,ok,1273,97,-92,5,yes
+2rx,D1;D2;D3;D5;D6;D7,changed,ok,ok,8243861,10210057,+24,18,no
+2rx,FB11,changed,ok,ok,26980,90228,+234,5,no
+2rx,FB4,changed,ok,ok,23654,77213,+226,5,no
+2rx,J1,changed,ok,ok,2847,1173,-59,5,no
+2rx,L12;L13;L14;L15,changed,ok,ok,87578,47542,-46,14,no
+2rx,L2;L4,changed,ok,ok,7265,45,-99,8,yes
+2rx,R1,changed,ok,ok,35952,18532,-48,5,no
+2rx,R2;R48,changed,ok,ok,1267087,1603053,+27,6,no
+2rx,R306,new line,,ok,,741255,,5,no
+2rx,R307,new line,,ok,,3119646,,3,no
+2rx,R308,new line,,ok,,25317810,,3,no
+2rx,R35;R46;R47,changed,ok,ok,26265,42844,+63,11,no
+2rx,R3;R8,changed,ok,ok,4846130,5959746,+23,6,no
+2rx,SW1;SW2,changed,ok,ok,31764,50795,+60,8,no
+2rx,U12,changed,ok,ok,270,650,+141,5,no
+2rx,U14,changed,ok,ok,200,500,+150,5,no
+2rx,U20;U39,changed,ok,ok,23946,43688,+82,8,no
+2rx,U25,changed,ok,ok,2084,875,-58,5,no
+2rx,U30,changed,ok,cannot-build,59,0,-100,5,yes
+2rx,U33,changed,ok,ok,4824,315,-93,5,yes
+2rx,U45,changed,low-margin,no-spare,5,4,-20,5,yes
+2rx,U50,new line,,ok,,333,,5,yes
+2rx,U51,new line,,ok,,10085,,5,no
+2rx,U6,changed,ok,ok,8160,5025,-38,5,no
