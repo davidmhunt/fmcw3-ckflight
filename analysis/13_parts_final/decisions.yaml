@@ -19,6 +19,12 @@
 #                     covers, plus the unchanged rows it names (e.g. U29)
 #   status, decided   decided | pending review | applied; the dated decisions
 #   awaiting_review   directives awaiting review whose content appears in the item
+#   shelved           date (2026-12-08): the item is about the shelved 1-RX; kept as the record, marked shelved
+#   route_note        optional: a sentence added to the Route row of the item (what the route chip hides)
+# Top level: `sourcing` (the decisions of 2026-12-03 and the shelving of 2026-12-08, with why and fallback) and
+# `shelved_items` (the items about the 1-RX only). The `route` chip of an item is the purchase route of the
+# record (final_parts.csv); the sourcing route shown in the outline and the Route row is read from
+# parts/out/routes.csv (route_data.py).
 #   summary           rows [label, text] and a board map, or bullets and a figure; sources
 #   schematic         the schematic slide, or no_schematic: the reason there is none
 #   slides            options and analysis slides, in order; role says what each is
@@ -27,18 +33,77 @@
 # A figure is a name made by figures.py (build/<name>.png) or a path to a png of another analysis.
 # A table has rows inline, or data: where its rows come from.
 
-version: 1
-as_of: 2026-12-01
-# Status of each directive named in awaiting_review, as written in its Status line (read 2026-12-02; par-14 accepted 2026-12-01, so its marks are gone).
-review_status:
-  rx1-05: "awaiting review"
+version: 2
+as_of: 2026-12-08
+# Status of each directive named in awaiting_review, as written in its Status line (read 2026-12-08:
+# par-14 accepted 2026-12-01 and rx1-05 accepted 2026-12-02, so no item carries a mark now).
+review_status: {}
 records:
   - parts/final_parts.csv
   - parts/inventory.csv
   - docs/par-03-choices.md
   - docs/board-changes.md
   - parts/rx1_changes.csv
+  - parts/out/routes.csv
+  - parts/out/purchase_list.csv
+  - parts/out/availability/2026-12-08
   - parts/out/availability/2026-11-25
+
+# The decisions of 2026-12-03 and 2026-12-08 (par-21 step 5), shown on the second slide of the deck and in section 2
+# of the report. One entry each: what was decided, why, the fallback, the items they touch, and the record behind them.
+# The route of every 2-RX line (JLC stock, JLC global sourcing, needs a replacement, DigiKey hand-solder) is not typed
+# here: it is read from parts/out/routes.csv, dated by the stock check.
+sourcing:
+  - id: rule
+    date: 2026-12-03
+    title: "Sourcing rule: parts can be bought through JLC global sourcing"
+    decision: "A part is replaced only when neither JLC nor DigiKey has it in stock for board_quantity, or when the design needs the change. When JLC is short, DigiKey stock is checked and the sourced original is proposed before any substitute. A JLC-stocked part is still the simpler buy when it is a true drop-in."
+    why: "It replaces the rule of 2026-11-21 (JLC stock first), under which JLC-stocked substitutes were chosen for the ADC, U21 and U12. JLC global sourcing makes the originals orderable through the JLC order."
+    fallback: "None needed: the rule says when a substitute is allowed again (neither source has the build)."
+    items: [3, 6, 10, 12, 13]
+    sources:
+      - "docs/par-03-choices.md (sourcing rule and purchase list)"
+      - "PLAN.md (sourcing rule)"
+  - id: adc
+    date: 2026-12-03
+    title: "2-RX ADC back to the LTC2292, the AD9238 the fallback"
+    decision: "U8 is the LTC2292IUP#PBF again, bought through JLC global sourcing (DigiKey 334 at 51.64 USD on 2026-12-03). par-20 restored the adc, clock and fpga sheets to their content before par-16."
+    why: "The board, layout and firmware are designed around the LTC2292; going back removes the re-layout around U8, the firmware ADC change and review findings P8 and I4."
+    fallback: "The AD9238BSTZ-65 (JLC C514277, stock 57 on 2026-12-02) with the par-16 changes: commit 4e30259, analysis/20_adc_2rx_apply, parts/adc2rx_changes.csv, docs/firmware-adc-change.md."
+    items: [13]
+    sources:
+      - "docs/board-changes.md (U8, U39, 2-RX back to the LTC2292)"
+      - "docs/par-03-choices.md (adc)"
+  - id: u39
+    date: 2026-12-03
+    title: "U39 the LP5907-3.0 again"
+    decision: "The 3.0 V LDO U39 is the LP5907MFX-3.0/NOPB (JLC C475492) again, as on upstream's board."
+    why: "The RT9013-30 of par-16 was chosen because the LP5907 (250 mA) ran at about 94 % of its rating on the AD9238 supply (par-15). par-20 put back everything par-16 changed, so U39 is upstream's part again."
+    fallback: "The RT9013-30GB(Z00) (JLC C130823, 500 mA, same footprint and pinout) from par-16, with its thermal check in analysis/20_adc_2rx_apply."
+    items: []
+    sources:
+      - "docs/board-changes.md (U39 AVDD LDO)"
+  - id: fallbacks
+    date: 2026-12-03
+    title: "Fallbacks open for U21 and U12"
+    decision: "U21 stays the TPS7A4901 and U12 the YAT-3A+; their original parts are usable fallbacks that need no layout change."
+    why: "Under the sourcing rule the originals can be bought, so the part that fits today's layout is the fallback if the substitute fails or its fit is not accepted."
+    fallback: "U21: LP2985A-10DBVR (DigiKey 2,467 on 2026-12-03). U12: PAT1220-C-3DB-T5 (JLC 1,004 on 2026-12-03)."
+    items: [3, 6]
+    sources:
+      - "docs/par-03-choices.md (sourcing rule and purchase list)"
+  - id: shelved
+    date: 2026-12-08
+    title: "The 1-RX is shelved"
+    decision: "The 1-RX board (kicad-1rx/) is on hold; the parts work is 2-RX only. Its sections stay in this report as the record, marked shelved; rx1-04, rx1-06 and rx1-07 are blocked in the goal rx1-shelved."
+    why: "The user's decision of 2026-12-08."
+    fallback: "None: the 1-RX is picked up again by a new plan, not by this report."
+    items: [14, 15, 16, 17, 18]
+    sources:
+      - "docs/directives/rx1-07.md"
+      - "PLAN.md (board strategy)"
+# Items whose whole section is about the shelved 1-RX; the other items keep their 1-RX parts as history.
+shelved_items: [14, 15, 16, 17, 18]
 
 chips:
   boards: [Both, 2-RX, 1-RX]
@@ -257,6 +322,7 @@ items:
           - "Both PAT1220 options were lost to stock on the day of the choice; the YAT-3A+ was in stock and was bought ahead."
           - "The YAT-3A+ is the only option rated at 5.8 GHz with a loss spec there; the original PAT1220 is rated to 3 GHz."
           - "Backups on record, not taken: the PAT0816 (0603) and a T pad of three Basic 0402 resistors."
+          - "Fallback, open since 2026-12-03 and needing no layout change: the original PAT1220-C-3DB-T5 (JLC 1,004 on 2026-12-03), in the YAT-3A+'s place if that fails."
         sources:
           - "docs/par-03-choices.md (atten)"
           - "analysis/01_parts (choice atten)"
@@ -294,6 +360,7 @@ items:
     board_change: Circuit change
     route: JLC stock
     refs: {2rx: [Y2, R19, C308], 1rx: [Y2, R19, C308]}
+    route_note: "R19 is the old reference of C308 (the same 10 nF capacitor, JLC stock). The R19 row of parts/final_parts.csv is marked not fitted, so R19 is not a route line and needs no replacement."
     status: decided
     decided: ["2026-11-23 par-03 (choice y2 B)"]
     summary:
@@ -492,7 +559,7 @@ items:
           - "Divider from OUT to FB to GND sets 10 V from the 1.185 V reference, for example 165 k and 22.1 k (10.03 V)."
           - "A 10 nF feed-forward capacitor from OUT to FB; C95 (10 nF) moves to NR/SS."
           - "TI wants these parts on the same side as the regulator, close, with no vias."
-          - "Fallback if it does not fit: the 2-RX keeps the LP2985A-10 through sourcing; the 1-RX takes the TPS7A2401 (same 5-pin footprint) with a divider and a noise check."
+          - "Fallback, open since 2026-12-03 and needing no layout change: the original LP2985A-10DBVR through JLC global sourcing (DigiKey 2,467 on 2026-12-03). The 1-RX (shelved) would have taken the TPS7A2401 (same 5-pin footprint) with a divider and a noise check."
         sources:
           - "docs/directives/par-12.md (steps 2 and 5)"
           - "ti-tps7a49-datasheet p.4"
@@ -518,7 +585,7 @@ items:
         issue: "About 3.6 x 5.7 mm is free for a part about 3.1 x 5.8 mm, plus three 0402s (divider and CFF) that TI wants on the same side, close, with no vias."
         known: "Neighbours today: C85, C88, C89, C95, C98, C102, U7 and U24. C85 or C102 may move about 1 mm."
         closes: "par-12 step 5 places the HVSSOP-8 at U21 in both orientations and reports the clearance to each neighbour and the room for the three 0402s. If more than passives must move, par-12 stops."
-        ways: "Fallback: the 2-RX keeps the LP2985A-10 through the sourcing order. The 1-RX takes the TPS7A2401 (same 5-pin footprint) with a divider, a CFF and a noise check."
+        ways: "Fallback, open since 2026-12-03: the original LP2985A-10DBVR through the JLC global sourcing order; it needs no layout change. The 1-RX (shelved) would have taken the TPS7A2401 (same 5-pin footprint) with a divider, a CFF and a noise check."
         decision: "Only if par-12 stops: the fallback above."
         figure: fu_U21
         sources:
@@ -583,7 +650,7 @@ items:
   - id: 8
     key: mixer
     title: "Mixer (U29): keep the ADL5802"
-    reason: "ADL5801 declined. 3 bought ahead for the 1-RX; 3 more come through sourcing for the 2-RX"
+    reason: "ADL5801 declined. 3 ADL5802 are held in the JLC library (inventory of 2026-12-08); 2 more come through global sourcing for the 2-RX"
     page: 1
     boards: Both
     board_change: No board change
@@ -629,10 +696,10 @@ items:
     followups:
       - id: fu-8-spares
         slide_title: "Mixer: follow-up, no 1-RX spares"
-        outline: "1-RX mixer: 3 on hand for 3 boards, no spares; JLC stock 0"
-        closes_short: "par-14 stock check"
+        outline: "1-RX mixer (shelved): 3 on hand for 3 boards, no spares; JLC stock 0"
+        closes_short: "shelved 2026-12-08"
         issue: "3 are on hand for 3 1-RX boards: no spare for assembly loss or rework. JLC stock is 0."
-        why: "The 1-RX takes JLC stock only (no consignment), so a lost part cannot be replaced from DigiKey through the JLC order."
+        why: "Until 2026-12-03 the 1-RX had no sourcing service, so a lost part could not be replaced from DigiKey through the JLC order. Since then it can (the sourcing rule); the 1-RX is shelved since 2026-12-08."
         known: "par-14 counts the need as 5 (3 plus 2 spares) and reports the line short by the 2 spares."
         ways: "Accept no spares; or buy 2 more into the JLC parts library if JLC restocks before the order."
         closes: "par-14 stock check before the order (rx1-04)."
@@ -746,7 +813,7 @@ items:
         closes_short: "user, before the order"
         issue: "The record names no fallback for 23 changed lines of parts/final_parts.csv. The list is built into report section 1.5 (build/no_fallback.csv)."
         known: "Item 4: R19 (10 nF 0402), both boards. Item 9: J2, U3, U10, U22-U24 and U25, both boards. Item 10: U6 (PL133-37TC-R), 1-RX. Item 12: U26 and U27 (HHM1907B1), 1-RX. Item 15: U8 (AD9237BCPZ-40), C217, C218, C220, C992-C995, R93, R990-R992, 1-RX. Item 17: R993 and R996, 1-RX. The L5-L7 lines now carry the alternatives on record (item 5)."
-        ways: "Name a fallback for each line, or accept that it has none. For the 1-RX it must be in JLC stock (no consignment)."
+        ways: "Name a fallback for each line, or accept that it has none. Under the sourcing rule of 2026-12-03 a fallback may be a part bought through JLC global sourcing. The 1-RX lines are shelved (2026-12-08)."
         closes: "The user names a fallback in the fallback column of parts/final_parts.csv, or accepts none; no directive closes it."
         decision: "A fallback for each of these lines, or none."
         sources:
@@ -769,15 +836,15 @@ items:
     route: {2rx: JLC global sourcing, 1rx: JLC stock}
     refs: {2rx: [U6], 1rx: [U6]}
     status: decided
-    decided: ["2026-11-23 par-03 (choice tgrade, per board)"]
+    decided: ["2026-11-23 par-03 (choice tgrade, per board)", "2026-12-03 par-03 (choice tgrade B on both boards: the industrial grade; the 1-RX change, rx1-07, is shelved)"]
     summary:
       rows:
-        - [Change, "PL133-37 (no grade)  →  2-RX: PL133-37TI-R (industrial). 1-RX: PL133-37TC-R (commercial, C626278)"]
-        - [Why, "JLC stocks only the commercial grade. The 2-RX keeps industrial grade like its other parts; the 1-RX uses JLC stock only."]
+        - [Change, "PL133-37 (no grade)  →  PL133-37TI-R (industrial) on the 2-RX; on the 1-RX the commercial PL133-37TC-R (C626278) until 2026-12-03"]
+        - [Why, "JLC stocks only the commercial grade. The industrial grade keeps -40 to 85 °C like the other RF parts; since 2026-12-03 both boards take it (DigiKey 8,160 on that day)."]
         - [Board impact, "None: both are SOT23-6 on the same footprint."]
         - [Temperature, "Commercial 0 to 70 °C; industrial -40 to 85 °C."]
-        - [Buying, "2-RX: on the JLC sourcing order with the LTC2292. 1-RX: JLC stock, 99 at $1.03."]
-        - [Status, "Decided 2026-11-23 (par-03)."]
+        - [Buying, "2-RX: JLC global sourcing with the LTC2292 (not in the JLC library)."]
+        - [Status, "Decided 2026-11-23 (par-03); both boards on the industrial grade 2026-12-03."]
       board_map:
         figure: board_U6
         note: "U6 sits beside Y2 (item 4), which feeds it. Same position on the 1-RX board."
@@ -966,29 +1033,27 @@ items:
   # ------------------------------------------------------------------------------------ 13 2-RX ADC
   - id: 13
     key: adc2rx
-    title: "ADC (U8): LTC2292 through JLC global sourcing"
-    reason: "JLC has none of the LTC229x family; on hand late December or early January"
+    title: "ADC (U8): LTC2292, AD9238 fallback"
+    reason: "LTC2292 again from 2026-12-03 (DigiKey 334, JLC none); AD9238 is the fallback"
     page: 2
     section: "2-RX only"
     boards: 2-RX
     board_change: Part number only
     route: JLC global sourcing
-    refs: {2rx: [U8, U39, R15, R315, D8, D9, D10, D11, D12, R309, R310, RN1, RN2, RN3, RN4, RN5, RN6, R311, R312, R313, R314, C19, C20, C217, C218, C22, C220, C222, C310, C311, C312, C313]}
+    refs: {2rx: [U8]}
     status: decided
-    decided: ["2026-11-24 par-03 (choice adc B)"]
+    decided: ["2026-11-24 par-03 (choice adc B)", "2026-12-03 par-20 (2-RX ADC back to the LTC2292 from the AD9238 of par-16; the AD9238 kept as the fallback)"]
     summary:
       rows:
-        - [Superseded, "par-16 put the AD9238 (C514277, JLC stock) here instead; see docs/board-changes.md."]
         - [Change, "LTC2292 (no grade)  →  LTC2292IUP#PBF (industrial)"]
         - [Why, "JLC has none of the LTC2290-LTC2299 family in either grade, so the 2-RX buys it through JLC global sourcing."]
-        - [Board impact, "None."]
-        - [Grade, "Industrial (-40 to 85 °C) to match the other RF parts; $7.91 more per part than commercial."]
-        - [Stock and cost, "DigiKey 334, $51.64, 13 weeks. JLC confirms the price in its Parts Manager."]
-        - [Timing, "On hand late December or early January: the reason for the 1-RX board (item 14)."]
-        - [Status, "Decided 2026-11-24 (par-03). 2-RX only."]
+        - [Decided 2026-12-03, "Back to the LTC2292 from the AD9238 (par-16, 2026-12-02): the board and firmware are built around it; par-20 restored the sheets."]
+        - [Fallback, "AD9238BSTZ-65 (JLC C514277, 57 at JLC and 40 at DigiKey on 2026-12-08) with the par-16 changes, kept as a record."]
+        - [Stock and cost, "Industrial grade ($7.91 more than commercial). DigiKey 334 at $51.64, 10 weeks; JLC 0 (2026-12-08)."]
+        - [Status, "Decided 2026-11-24 (par-03), AD9238 on 2026-12-02, LTC2292 again 2026-12-03 (par-20). 2-RX only."]
       board_map:
         figure: board_U8
-        note: "The 1-RX places the AD9237 here instead (item 15)."
+        note: "The 1-RX (shelved 2026-12-08) placed the AD9237 here instead (item 15)."
       sources:
         - "docs/par-03-choices.md (adc)"
         - "docs/directives/par-03.md (choice adc: DigiKey C 43.73, I 51.64)"
@@ -1005,8 +1070,9 @@ items:
         title: "ADC: options"
         figure: adc_matrix
         bullets:
-          - "Only the LTC2292 and the pin-compatible 14-bit LTC2298 avoid a redesign; neither is at JLC."
+          - "Only the LTC2292 and the pin-compatible 14-bit LTC2298 avoid a redesign; neither is at JLC. The LTC2292 is the choice (2026-12-03)."
           - "The JLC-stocked ADCs need a new interface, new firmware and, for the ADS4229, a 1.8 V bank."
+          - "Fallback: the AD9238BSTZ-65, in JLC stock, with the par-16 schematic and layout changes and the firmware ADC change; it was the choice of 2026-12-02 and is kept as the record."
         sources:
           - "analysis/01_parts (choice adc)"
           - "analysis/03_sourcing"
@@ -1014,26 +1080,26 @@ items:
       - type: table
         role: analysis
         title: "ADC: the 2-RX JLC sourcing order"
-        head: [Refs, Part, Qty (3 boards), DigiKey reference, Item]
-        widths: [1.4, 3.2, 1.7, 3.0, 3.3]
+        head: [Refs, Part, Route, To buy (need + spares), DigiKey stock, Item]
+        widths: [1.4, 2.8, 2.2, 2.0, 2.2, 1.9]
         size: 12
         rows:
-          - ["U8", "LTC2292IUP#PBF", "3", "334 in stock, $51.64", "13 (this item)"]
-          - ["U6", "PL133-37TI-R", "3", "2245 in stock", "10, clock generator"]
-          - ["U26-U28", "5400BL15B0050001E", "9", "6860 in stock, $1.09", "12, baluns"]
-          - ["U29", "ADL5802ACPZ-R7", "3", "1470 in stock, $24.93", "8, mixer"]
-        note: "JLC picks the supplier and shows the unit price only in Parts Manager. Lead time 9 to 20 business days after a 1 to 3 day review. Quantities are without spares. The LT6232 (U45) left this order: 3 were bought on 2026-11-30."
+          - ["U8", "LTC2292IUP#PBF", "JLC global sourcing", "4 (3 + 1)", "334, $51.64", "13 (this item)"]
+          - ["U6", "PL133-37TI-R", "JLC global sourcing", "5 (3 + 2)", "5,025, $0.70", "10, clock generator"]
+          - ["U26-U28", "5400BL15B0050001E", "JLC global sourcing", "14 (9 + 5)", "6,858, $0.758", "12, baluns"]
+          - ["U29", "ADL5802ACPZ-R7", "JLC global sourcing", "2 (3 + 2, 3 held)", "1,469, $24.93", "8, mixer"]
+        note: "Stock and prices from the check of 2026-12-08 (parts/out/routes.csv, parts/out/purchase_list.csv); spares are the user's (parts/spares.csv). JLC picks the supplier and shows the unit price only in Parts Manager. Lead time 9 to 20 business days after a 1 to 3 day review. The LT6232 (U45) left this order: 3 were bought on 2026-11-30."
         sources:
-          - "docs/par-03-choices.md (2-RX JLC sourcing order so far)"
-          - "analysis/03_sourcing"
+          - "docs/par-03-choices.md (sourcing rule and purchase list)"
+          - "parts/out/purchase_list.csv"
           - "docs/directives/par-09.md (lead time, JLC global sourcing how-to)"
     followups:
       - id: fu-13-order
         slide_title: "ADC: follow-up, place the sourcing order"
-        outline: "2-RX sourcing order: 4 lines to place; parts on hand late December or early January"
+        outline: "2-RX sourcing order: 4 lines to buy now through JLC global sourcing"
         closes_short: "JLC Parts Manager"
         issue: "The 2-RX cannot be assembled until the four sourced lines arrive."
-        known: "Lead time 9 to 20 business days after review; on hand late December or early January. JLC picks the supplier, so the price is known only in Parts Manager. A customs fee for the baluns is not stated on the JLC page."
+        known: "Lead time 9 to 20 business days after review. JLC picks the supplier, so the price is known only in Parts Manager. A customs fee for the baluns is not stated on the JLC page. Stock and quantities are in the purchase list (parts/out/purchase_list.csv, check of 2026-12-08)."
         closes: "JLC Parts Manager, then par-05 (2-RX order files)."
         decision: "When to place the order."
         sources:
@@ -1046,6 +1112,7 @@ items:
   # ------------------------------------------------------------------------------------ 14 1-RX board
   - id: 14
     key: board1rx
+    shelved: 2026-12-08
     title: "Build the 1-RX board"
     reason: "The LTC2292 takes weeks; a JLC-stock-only board can be ordered by 2026-11-27"
     page: 2
@@ -1132,6 +1199,7 @@ items:
   # ------------------------------------------------------------------------------------ 15 AD9237
   - id: 15
     key: ad9237
+    shelved: 2026-12-08
     title: "ADC (U8): AD9237 replaces the LTC2292"
     reason: "In JLC stock: new footprint, straps, reference caps, bias network, PDWN resistor"
     page: 2
@@ -1233,6 +1301,7 @@ items:
   # ------------------------------------------------------------------------------------ 16 RX2 not fitted
   - id: 16
     key: rx2off
+    shelved: 2026-12-08
     title: "Receive chain 2 not fitted"
     reason: "48 parts left off: second RF chain, IF filter, ADC input and unused op-amp parts"
     page: 2
@@ -1278,6 +1347,7 @@ items:
   # ------------------------------------------------------------------------------------ 17 power-up order
   - id: 17
     key: powerup
+    shelved: 2026-12-08
     title: "Power-up order for the AD9237"
     reason: "U24 and U23 now start from the ADC supply (3V0), so nothing drives the ADC unpowered"
     page: 2
@@ -1285,9 +1355,8 @@ items:
     board_change: Circuit change
     route: JLC stock
     refs: {1rx: [R993, R996]}
-    status: pending review
-    awaiting_review: [rx1-05]
-    decided: ["2026-11-25 rx1-02 (rail order rx1-seq A)"]
+    status: decided
+    decided: ["2026-11-25 rx1-02 (rail order rx1-seq A)", "2026-12-02 rx1-05 (accepted)"]
     summary:
       rows:
         - [Change, "U24 (3V3A) and U23 (1V8) enables move from 3V8 to 3V0, the ADC supply; a 10k (R993, R996) at the 3V0 end of each."]
@@ -1295,7 +1364,7 @@ items:
         - [Board impact, "Two net changes and two 0402s on the BOM; routes 29.8 and 42.3 mm with 1 via each."]
         - [Analysis, "rx1-05: power-up passes 16 of 16 cases; 3V3A, 1V8 and 3V3D start after 3V0 every time."]
         - [Still open, "Three choices: the FPGA order, pulling 12 V, and the CLK level. Each has a follow-up."]
-        - [Status, "Rail order decided 2026-11-25 (rx1-seq A); rx1-05 awaits review."]
+        - [Status, "Rail order decided 2026-11-25 (rx1-seq A); rx1-05 accepted 2026-12-02. Shelved with the 1-RX on 2026-12-08."]
       board_map:
         figure: board_seq
         note: "U39 makes 3V0. U24 and U23 start from it through R993 and R996, placed near U39."
@@ -1465,6 +1534,7 @@ items:
   # ------------------------------------------------------------------------------------ 18 rx1-05 chosen fixes
   - id: 18
     key: rx1fixes
+    shelved: 2026-12-08
     title: "Power-order fixes (U50, U51, R15, R997, D8, D9)"
     reason: "Chosen 2026-12-01: 1V0 and 1V8 supervisors, CLK divider, pin clamps"
     page: 2
@@ -1473,7 +1543,6 @@ items:
     route: JLC stock
     refs: {2rx: [U50, U51, R308], 1rx: [U50, U51, R15, R997, D8, D9]}
     status: decided
-    awaiting_review: [rx1-05]
     decided: ["2026-12-01 rx1-05 (F1c, F1d, F3a, F4e chosen by the user; F1b, F2a, F2b, F2d, F5a, F4a and a 3.3 V AVDD declined)"]
     summary:
       bullets:

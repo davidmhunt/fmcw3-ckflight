@@ -1,0 +1,83 @@
+board,refs,role,mpn,lcsc,boards,need,spares,held,buy_qty,route,source,jlc_db_stock,dk_stock,unit_price,ext_price,buy_now,at_risk,jlc_db_date,dk_checked,note
+2rx,U10,VCO (HMC431LP4),HMC431LP4E,C661863,3,3,2,,5,jlc-stock,"JLC parts library, with the assembly order",20,0,67.915,339.58,buy now,at risk,2026-12-08,2026-12-08T20:50+00:00,
+2rx,U26;U27;U28,mixer RF input baluns,5400BL15B0050001E,,3,9,5,,14,global-sourcing,JLC global sourcing,0,6858,0.758,10.61,buy now,,2026-12-08,2026-12-08T20:45+00:00,not in the JLC library (no LCSC number)
+2rx,U29,mixer (dual),ADL5802ACPZ-R7,C657785,3,3,2,3,2,global-sourcing,JLC global sourcing,0,1469,24.93,49.86,buy now,,2026-12-08,2026-12-08T20:45+00:00,
+2rx,U6,clock generator (PL133-37),PL133-37TI-R,,3,3,2,,5,global-sourcing,JLC global sourcing,0,5025,0.7,3.50,buy now,,2026-12-08,2026-12-08T20:45+00:00,not in the JLC library (no LCSC number)
+2rx,U8,ADC (2 channel),LTC2292IUP#PBF,C679870,3,3,1,,4,global-sourcing,JLC global sourcing,0,334,51.64,206.56,buy now,,2026-12-08,2026-12-08T20:45+00:00,
+2rx,C10;C13;C36,capacitor 2.2n SMD_0402,GRM1555C1H222GA01D,C2987940,3,9,0,,9,jlc-stock,"JLC parts library, with the assembly order",34260,19202,0.057,0.51,,,2026-12-08,2026-12-08T21:38+00:00,
+2rx,C117;C118;C119;C163;C164;C165;C166;C167;C168;C180;C213,capacitor 100p SMD_0402,0402CG101J500NT,C1546,3,33,0,,33,jlc-stock,"JLC parts library, with the assembly order",4101353,,0.002,0.07,,,2026-12-08,2026-12-08T21:38+00:00,not listed at DigiKey
+2rx,C12;C89;C222;C249,capacitor 1u SMD_0603,CL10A105KB8NNNC,C15849,3,12,0,,12,jlc-stock,"JLC parts library, with the assembly order",13831006,0,0.009,0.11,,at risk,2026-12-08,2026-12-08T21:38+00:00,
+2rx,C14;C304;C305;C307,capacitor 220p SMD_0402,GRM1555C1H221JA01D,C71693,3,12,0,,12,jlc-stock,"JLC parts library, with the assembly order",1239207,806521,0.004,0.05,,,2026-12-08,2026-12-08T21:38+00:00,
+2rx,C155;C156;C157;C183;C185;C186;C188;C194;C195,capacitor 4.7u SMD_0603,CL10A475KO8NNNC,C19666,3,27,0,,27,jlc-stock,"JLC parts library, with the assembly order",3469780,0,0.014,0.38,,at risk,2026-12-08,2026-12-08T21:38+00:00,
+2rx,C181,capacitor 100u SMD_1210,CL32A107MPVNNNE,C23742,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",62791,0,0.265,0.80,,at risk,2026-12-08,2026-12-08T21:38+00:00,
+2rx,C182;C184;C196,capacitor 47u SMD_1206,CL31A476MPHNNNE,C96123,3,9,0,,9,jlc-stock,"JLC parts library, with the assembly order",563143,1550,0.095,0.85,,,2026-12-08,2026-12-08T21:38+00:00,
+2rx,C19;C20;C217;C218,capacitor 1u SMD_0603,CL10B105KA8NNNC,C29936,3,12,0,,12,jlc-stock,"JLC parts library, with the assembly order",2555138,0,0.01,0.12,,at risk,2026-12-08,2026-12-08T21:38+00:00,
+2rx,C1;C2;C4;C6;C15;C17;C18;C21;C23;C24;C25;C27;C30;C41;C43;C49;C58;C63;C73;C74;C75;C108;C115;C116;C120;C121;C122;C123;C152;C153;C154;C158;C159;C160;C161;C207;C210;C211;C212;C219;C221;C223;C224;C225;C252;C301;C302,capacitor 100n SMD_0402,CL05B104KO5NNNC,C1525,3,141,0,,141,jlc-stock,"JLC parts library, with the assembly order",42037454,0,0.002,0.28,,at risk,2026-12-08,2026-12-08T21:38+00:00,
+2rx,C208;C209,capacitor 15p SMD_0402,0402CG150J500NT,C1548,3,6,0,,6,jlc-stock,"JLC parts library, with the assembly order",1387270,,0.002,0.01,,,2026-12-08,2026-12-08T21:38+00:00,not listed at DigiKey
+2rx,C22;C31;C216;C220,capacitor 2.2u SMD_0603,CL10B225KP8NNNC,C100082,3,12,0,,12,jlc-stock,"JLC parts library, with the assembly order",74857,1636,0.03,0.36,,,2026-12-08,2026-12-08T21:38+00:00,
+2rx,C26;C60;C61;C62;C64;C70;C71;C76;C77;C78;C79;C80;C81;C82;C83;C84;C85;C86;C87;C88;C93;C94;C98;C100;C101;C102;C106;C162;C248;C303;C306,capacitor 10u SMD_0805,CL21A106KAYNNNE,C15850,3,93,0,,93,jlc-stock,"JLC parts library, with the assembly order",9237493,0,0.022,2.05,,at risk,2026-12-08,2026-12-08T21:38+00:00,
+2rx,C28;C95;C179;C206,capacitor 10n SMD_0402,CL05B103KB5NNNC,C15195,3,12,0,,12,jlc-stock,"JLC parts library, with the assembly order",5541370,3150517,0.004,0.05,,,2026-12-08,2026-12-08T21:38+00:00,
+2rx,C308,"Y2 output DC-cut capacitor, 10 nF (R19 on the PCB until Update PCB; the reference is C308)",CL05B103KB5NNNC (10n),C15195,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",5541370,3150517,0.004,0.01,,,2026-12-08,2026-12-08T21:38+00:00,
+2rx,C309,"U21 feed-forward capacitor CFF, OUT to FB (new)",CL05B103KB5NNNC (10n),C15195,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",5541370,3150517,0.004,0.01,,,2026-12-08,2026-12-08T21:38+00:00,
+2rx,C33;C34;C39;C40,capacitor 5p SMD_0402,0402CG5R0C500NT,C1573,3,12,0,,12,jlc-stock,"JLC parts library, with the assembly order",139519,,0.002,0.02,,,2026-12-08,2026-12-08T21:38+00:00,not listed at DigiKey
+2rx,C3;C5;C7;C8;C11;C44;C53;C109;C110;C111;C112;C113;C114;C300,capacitor 10p SMD_0402,CL05C100JB5NNNC,C32949,3,42,0,,42,jlc-stock,"JLC parts library, with the assembly order",1431186,1053958,0.006,0.25,,,2026-12-08,2026-12-08T21:38+00:00,
+2rx,C42;C46;C52;C55,capacitor 18p SMD_0402,0402CG180J500NT,C1549,3,12,0,,12,jlc-stock,"JLC parts library, with the assembly order",693931,,0.002,0.02,,,2026-12-08,2026-12-08T21:38+00:00,not listed at DigiKey
+2rx,C48;C57,capacitor 0.5p SMD_0402,GJM1555C1HR50WB01D,C76912,3,6,0,,6,jlc-stock,"JLC parts library, with the assembly order",92842,202514,0.034,0.20,,,2026-12-08,2026-12-08T21:38+00:00,
+2rx,C96;C97;C99;C170;C171;C187;C189;C190;C191;C192;C193;C197;C198;C199;C200;C201;C202;C203;C204;C205;C250;C251,capacitor 470n SMD_0402,CL05A474KP5NNNC,C47339,3,66,0,,66,jlc-stock,"JLC parts library, with the assembly order",412026,470755,0.013,0.86,,,2026-12-08,2026-12-08T21:38+00:00,
+2rx,C9;C16;C37;C38,capacitor 10n SMD_0402,GRM1555C1H103JE01D,C22400107,3,12,0,,12,jlc-stock,"JLC parts library, with the assembly order",13608,0,0.084,1.01,,at risk,2026-12-08,2026-12-08T21:38+00:00,
+2rx,CON1,SD card socket,DM3BT-DSF-PEJS,C597972,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",190,17523,2.552,7.66,,,2026-12-08,2026-12-08T21:38+00:00,
+2rx,CON2,DC power jack,PJ-102AH,C3096093,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",97,98110,1.076,3.23,,,2026-12-08,2026-12-08T21:38+00:00,
+2rx,D1;D2;D3;D5;D6;D7,status LEDs,KT-0603R,C2286,3,18,0,,18,jlc-stock,"JLC parts library, with the assembly order",10210057,,0.008,0.14,,,2026-12-08,2026-12-08T21:38+00:00,not listed at DigiKey
+2rx,FB11,ferrite bead,MPZ2012S101AT000,C15957,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",90228,534295,0.026,0.08,,,2026-12-08,2026-12-08T21:39+00:00,
+2rx,FB1;FB2;FB3;FB5;FB6;FB7;FB8;FB12;FB13;FB14,ferrite bead,BLM18PG181SN1D,C82850,3,30,0,,30,jlc-stock,"JLC parts library, with the assembly order",173493,1110606,0.017,0.51,,,2026-12-08,2026-12-08T21:38+00:00,
+2rx,FB4,PA supply bead (5 V branch),BLM18KG221SN1D,C88980,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",77213,385217,0.041,0.12,,,2026-12-08,2026-12-08T21:39+00:00,
+2rx,J2,2 x 8 general-purpose header,2.54-2*8PPin,C68234,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",12723,,0.135,0.41,,,2026-12-08,,no manufacturer part number to ask DigiKey for (DigiKey not asked)
+2rx,L12;L13;L14;L15,IF inductor,CMI201209U2R2KT,C1043,3,12,0,,12,jlc-stock,"JLC parts library, with the assembly order",47542,,0.02,0.24,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,L1;L3,RF inductor,LQW15AN9N9J80D,C1330803,3,6,0,,6,jlc-stock,"JLC parts library, with the assembly order",9589,566,0.069,0.41,,,2026-12-08,2026-12-08T21:39+00:00,
+2rx,L2;L4,RF inductor,MLG1005S0N6BT000,C76758,3,6,0,,6,jlc-stock,"JLC parts library, with the assembly order",45,61836,0.011,0.07,,,2026-12-08,2026-12-08T21:39+00:00,
+2rx,L5;L6;L7,"buck inductors, 33 uH (U17-U19 rails)",APS0650M330A,C47327223,3,9,0,,9,jlc-stock,"JLC parts library, with the assembly order",16211,,0.169,1.52,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R1,resistor 5.49k SMD_0402,0402WGF5491TCE,C407675,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",18532,,0.001,0.00,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R13;R15;R16;R21;R84;R85;R88;R130,resistor 33 SMD_0402,0402WGF330JTCE,C25105,3,24,0,,24,jlc-stock,"JLC parts library, with the assembly order",4339035,,0.001,0.02,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R17;R51;R52;R53;R54;R97;R98;R99;R100,resistor 49.9 SMD_0402,0402WGF499JTCE,C25120,3,27,0,,27,jlc-stock,"JLC parts library, with the assembly order",1136543,,0.001,0.03,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R22;R23,resistor 100 SMD_0402,0402WGF1000TCE,C25076,3,6,0,,6,jlc-stock,"JLC parts library, with the assembly order",7983695,,0.001,0.01,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R29;R30;R39;R40;R73;R83;R92;R104,resistor 10k SMD_0402,0402WGF1002TCE,C25744,3,24,0,,24,jlc-stock,"JLC parts library, with the assembly order",25317810,,0.001,0.02,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R2;R48,resistor 3.3k SMD_0402,0402WGF3301TCE,C25890,3,6,0,,6,jlc-stock,"JLC parts library, with the assembly order",1603053,,0.001,0.01,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R302,resistor 27 SMD_0402,0402WGF270JTCE,C25100,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",472461,,0.001,0.00,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R303;R305,resistor 2 SMD_0603,0603WAF200KT5E,C22977,3,6,0,,6,jlc-stock,"JLC parts library, with the assembly order",622925,,0.003,0.02,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R304,resistor 27.4k SMD_0402,0402WGF2742TCE,C26971,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",19340,,0.001,0.00,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R306,"U21 divider top, OUT to FB (new)",0402WGF1503TCE (150k),C25755,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",741255,,0.001,0.00,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R307,"U21 divider bottom, FB to GND (new)",0402WGF2002TCE (20k),C25765,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",3119646,,0.001,0.00,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R308,U23 enable pull-up to 3V8 (new; F1c),0402WGF1002TCE (10k),C25744,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",25317810,,0.001,0.00,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R32,resistor 68k SMD_0402,0402WGF6802TCE,C36871,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",917209,,0.001,0.00,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R33;R34;R36,resistor 100k SMD_0402,0402WGF1003TCE,C25741,3,9,0,,9,jlc-stock,"JLC parts library, with the assembly order",12459083,,0.001,0.01,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R35;R46;R47,resistor 18.7k SMD_0402,0402WGF1872TCE,C11476,3,9,0,,9,jlc-stock,"JLC parts library, with the assembly order",42844,,0.003,0.03,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R37;R71,resistor 12k SMD_0402,0402WGF1202TCE,C25752,3,6,0,,6,jlc-stock,"JLC parts library, with the assembly order",676670,,0.001,0.01,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R3;R8,resistor 5.1k SMD_0402,0402WGF5101TCE,C25905,3,6,0,,6,jlc-stock,"JLC parts library, with the assembly order",5959746,,0.001,0.01,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R43,resistor 18k SMD_0402,0402WGF1802TCE,C25762,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",462635,,0.001,0.00,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R44;R49,resistor 2k SMD_0402,0402WGF2001TCE,C4109,3,6,0,,6,jlc-stock,"JLC parts library, with the assembly order",8953627,,0.002,0.01,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R45,resistor 49.9k SMD_0402,0402WGF4992TCE,C25897,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",687916,,0.001,0.00,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R4;R24;R25;R26;R27;R28;R31;R38;R72;R109;R111;R300;R301,resistor 1k SMD_0402,0402WGF1001TCE,C11702,3,39,0,,39,jlc-stock,"JLC parts library, with the assembly order",25019446,,0.001,0.04,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R5;R6;R14;R82;R91;R112;R117;R118,resistor 4.7k SMD_0402,0402WGF4701TCE,C25900,3,24,0,5,19,jlc-stock,"JLC parts library, with the assembly order",13447651,,0.001,0.02,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R79,resistor 2.2k SMD_0402,0402WGF2201TCE,C25879,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",3392346,,0.001,0.00,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R7;R18;R20;R41;R42;R55;R56;R57;R58;R63;R64;R70;R80;R81;R93;R110;R114;R115,resistor 0 SMD_0402,0402WGF0000TCE,C17168,3,54,0,,54,jlc-stock,"JLC parts library, with the assembly order",9693502,,0.001,0.05,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,R9;R11;R12,resistor 16.9 SMD_0402,0402WGF169JTCE,C82287,3,9,0,,9,jlc-stock,"JLC parts library, with the assembly order",8077,,0.001,0.01,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,SW1;SW2,push button,B3U-1000P,C231329,3,6,0,,6,jlc-stock,"JLC parts library, with the assembly order",50795,77259,0.163,0.98,,,2026-12-08,2026-12-08T21:39+00:00,
+2rx,U1,PLL synthesizer,ADF4158CCPZ-RL7,C462162,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",51,2326,20.592,61.78,,,2026-12-08,2026-12-08T21:39+00:00,
+2rx,U11;U16,amplifier (SKY65404-31),SKY65404-31,C210262,3,6,0,,6,jlc-stock,"JLC parts library, with the assembly order",1354,63700,0.88,5.28,,,2026-12-08,2026-12-08T21:39+00:00,
+2rx,U17;U18;U19,buck regulator,LMR51420YFDDCR,C7296200,3,9,0,,9,jlc-stock,"JLC parts library, with the assembly order",8107,0,1.224,11.02,,at risk,2026-12-08,2026-12-08T21:39+00:00,
+2rx,U20;U39,3.0 V LDO,LP5907MFX-3.0/NOPB,C475492,3,6,0,,6,jlc-stock,"JLC parts library, with the assembly order",43688,20648,0.26,1.56,,,2026-12-08,2026-12-08T21:39+00:00,
+2rx,U21,10 V LDO (IF op-amp supply),TPS7A4901DGNR,C16430,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",8226,0,1.63,4.89,,at risk,2026-12-08,2026-12-08T21:39+00:00,
+2rx,U22;U23;U24,adjustable LDO,LD39200DPUR,C880590,3,9,0,,9,jlc-stock,"JLC parts library, with the assembly order",1835,10419,1.627,14.64,,,2026-12-08,2026-12-08T21:39+00:00,
+2rx,U25,3.3 V fixed LDO,LD39200PU33R,C222192,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",875,353,1.622,4.87,,,2026-12-08,2026-12-08T21:39+00:00,
+2rx,U3,"LO-path attenuator, 6 dB",PAT1220-C-6DB-T5,C32951947,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",330,86411,0.65,1.95,,,2026-12-08,2026-12-08T21:39+00:00,
+2rx,U32,EEPROM,93LC46BT-I/OT,C2649426,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",596,158070,0.554,1.66,,,2026-12-08,2026-12-08T21:39+00:00,
+2rx,U33,USB bridge,FT2232HL-REEL,C27882,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",315,0,10.384,31.15,,at risk,2026-12-08,2026-12-08T21:39+00:00,
+2rx,U40,SPI flash,W25Q128JVPIQ,C190862,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",7517,74178,3.214,9.64,,,2026-12-08,2026-12-08T21:39+00:00,
+2rx,U50,1V0 supervisor on the U23 enable (new; F1c),TPS3808G09DBVR,C24584,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",333,8855,0.518,1.55,,,2026-12-08,2026-12-08T21:39+00:00,
+2rx,U51,1V8 supervisor on the U25 enable (new; F1d),TPS3808G18DBVR,C129330,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",10085,5267,0.454,1.36,,,2026-12-08,2026-12-08T21:39+00:00,
+2rx,U7,op-amp (TLV172),TLV172IDCKT,C2058332,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",205,15086,1.476,4.43,,,2026-12-08,2026-12-08T21:39+00:00,
+2rx,U9;U13,amplifier (TRF37A73),TRF37A73IDSGR,C2151364,3,6,0,,6,jlc-stock,"JLC parts library, with the assembly order",3463,3224,1.238,7.43,,,2026-12-08,2026-12-08T21:39+00:00,
+2rx,Y1,crystal,ABM10-167-12.000MHZ-T3,C1985295,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",3624,9079,0.634,1.90,,,2026-12-08,2026-12-08T21:39+00:00,
+2rx,Y2,40 MHz clock oscillator,X1G0054210307,C3007519,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",4753,,0.428,1.28,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
+2rx,U30,FPGA,XC7A100T-1FTG256I,C1521781,3,3,0,,3,needs-replacement,none: needs a replacement,0,0,,,,at risk,2026-12-08,2026-12-08T20:45+00:00,
+2rx,P1;P2;U15,SMA edge-launch connectors,CONSMA003.062,,3,9,3,,12,digikey-direct,"DigiKey, bought by the user",0,4884,3.97,47.64,,,2026-12-08,2026-12-08T20:45+00:00,not in the JLC library (no LCSC number)

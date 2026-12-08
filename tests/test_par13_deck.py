@@ -26,7 +26,9 @@ SLIDES = deck_gen.slides(DEC, TS, {"variants_1rx": {}})
 
 
 assert SLIDES[-1]["title"] == "How to reproduce"        # par-19: the last slide, after the item sections
-ITEM_SLIDES = SLIDES[5:-1]
+assert SLIDES[-2]["title"].startswith("The 1-RX items, shelved")
+ITEM_SLIDES = SLIDES[8:-2]
+SHELVED = {it["id"] for it in DEC["items"] if it.get("shelved")}
 
 
 def item_of(title: str) -> int:
@@ -34,71 +36,87 @@ def item_of(title: str) -> int:
 
 
 def test_opening_slides_in_order():
-    assert [s["layout"] for s in SLIDES[:5]] == ["title", "table", "outline", "outline", "outline"]
-    assert SLIDES[1]["targets"] is True and SLIDES[1]["title"] == "Design targets"
-    assert SLIDES[2]["title"].startswith("Outline (1 of 3)")
-    assert SLIDES[4]["title"].startswith("Outline (3 of 3)")
+    """par-21: the deck opens on the answer (counts per route), then the purchase list, the decisions, the targets."""
+    assert [s["layout"] for s in SLIDES[:8]] == ["title", "table", "table", "table", "table", "outline", "outline", "outline"]
+    assert SLIDES[1]["title"].startswith("In JLC stock")
+    assert SLIDES[2]["title"] == "Purchase list: buy now"
+    assert SLIDES[3]["title"].startswith("Decisions of 2026-12-03")
+    assert SLIDES[4]["targets"] is True and SLIDES[4]["title"] == "Design targets"
+    assert SLIDES[5]["title"].startswith("Outline (1 of 3)")
+    assert SLIDES[7]["title"].startswith("Outline (3 of 3)")
+    assert len(SLIDES) <= 30
+
+
+def test_answer_counts_per_route_and_purchase_list():
+    rt = deck_gen.rd.load()
+    rows = {r[0]: r for r in SLIDES[1]["rows"]}
+    c = rt.counts()
+    for k in deck_gen.rd.ROUTES:
+        assert rows[deck_gen.rd.LABEL[k]][1] == str(c[k]["lines"]), k
+    assert rows["All"][1] == str(len(rt.lines))
+    bought = {p["mpn"] for p in rt.buy_now()}
+    assert {r[1] for r in SLIDES[2]["rows"]} == bought
+    assert "JLC database of " + rt.db in SLIDES[1]["note"]       # the date of the check
+    assert "shelved" in SLIDES[1]["note"]
+
+
+def test_sourcing_decisions_with_reason_and_fallback():
+    s = SLIDES[3]
+    assert s["head"] == ["Date", "Decision", "Why", "Fallback"]
+    text = json.dumps(s["rows"])
+    for want in ("LTC2292", "AD9238", "LP5907", "LP2985A", "PAT1220", "shelved"):
+        assert want in text, want
+    for r in s["rows"]:
+        assert all(c.strip() for c in r), r
+
+
+def test_no_consign_or_jlc_stock_only_wording():
+    text = json.dumps(SLIDES) + (ADIR / "writeup.md").read_text() + (ADIR / "decisions.yaml").read_text()
+    assert not re.search(r"(?i)consign", text)
+    assert "JLC stock only" not in text
 
 
 def test_targets_in_plain_words_with_parameter_names():
-    rows = {r[2]: r for r in SLIDES[1]["rows"] if r[1]}
+    rows = {r[2]: r for r in SLIDES[4]["rows"] if r[1]}
     for key in tg.params(TS):
         assert key in rows, key
     assert rows["tx_power_dbm"][0] == "Transmit power"
     assert rows["tx_power_dbm"][1] == "24.4 dBm (275 mW)"      # set 2026-12-08 (was 25 dBm)
     assert rows["chirp_bandwidth_hz"][1] == "300 MHz"
-    heads = [r[0] for r in SLIDES[1]["rows"] if not r[1]]       # design group first, then the optional one
+    heads = [r[0] for r in SLIDES[4]["rows"] if not r[1]]       # design group first, then the optional one
     assert heads[0].startswith("Required") and heads[1].startswith("Optional")
-    assert "Range resolution" in [r[0] for r in SLIDES[1]["rows"]]
+    assert "Range resolution" in [r[0] for r in SLIDES[4]["rows"]]
 
 
-def test_outline_lists_every_item_once_in_order():
-    rows = [r for s in SLIDES[2:5] for r in s["rows"] if "n" in r]
+def test_outline_lists_every_item_once_in_order_with_its_route():
+    rows = [r for s in SLIDES[5:8] for r in s["rows"] if "n" in r]
     assert [r["n"] for r in rows] == list(range(1, 20))
+    labels = set(deck_gen.rd.LABEL.values()) | {deck_gen.rd.SHELVED_CHIP}
     for r in rows:
         assert r["boards"] in ("Both", "2-RX", "1-RX")
-    split = {r["n"]: r for r in rows}
-    assert split[11]["bought"] == ["2-RX: JLC stock (pre-bought)", "1-RX: JLC stock"]
-    assert split[8]["bought"][0].startswith("2-RX")
+        assert r["bought"] and set(r["bought"]) <= labels, r
+    by = {r["n"]: r for r in rows}
+    for n in SHELVED:
+        assert by[n]["bought"] == [deck_gen.rd.SHELVED_CHIP], n
+    assert by[13]["bought"] == ["JLC global sourcing"]
+    assert "Needs a replacement" in by[1]["bought"]                  # the FPGA: no stock
 
 
-def test_every_followup_has_an_outline_row_and_a_slide_in_its_section():
+def test_every_followup_has_an_outline_row():
     fus = [(it["id"], fu) for it in DEC["items"] for fu in it["followups"]]
     assert fus
-    table = SLIDES[4]["followups"]["rows"]
-    assert [(r["what"], r["frm"], r["where"]) for r in table] == [
-        (fu["outline"], str(i), fu["closes_short"]) for i, fu in fus]
-    slides = [s for s in SLIDES if s["layout"] == "followup"]
-    assert len(slides) == len(fus)
-    for (i, fu), s in zip(fus, slides):
-        assert s["title"] == f"{i}. {fu['slide_title']}"
-        labels = [f[0] for f in s["fields"]]
-        for want in ("Issue", "What is known", "Where it closes", "Decision needed"):
-            assert want in labels
-        assert s["sources"]
+    table = SLIDES[7]["followups"]["rows"]
+    assert [(r["what"], r["frm"]) for r in table] == [(fu["outline"], str(i)) for i, fu in fus]
+    assert not [s for s in SLIDES if s["layout"] == "followup"]
 
 
-def test_sections_run_item_by_item_with_followups_last():
+def test_sections_run_item_by_item_one_slide_each():
     order = [item_of(s["title"]) for s in ITEM_SLIDES]
-    assert order == sorted(order) and set(order) == set(range(1, 20))
-    for i in range(1, 20):
-        mine = [s for s in ITEM_SLIDES if item_of(s["title"]) == i]
-        kinds = [s["layout"] for s in mine]
-        assert kinds[0] in ("summary", "figure", "bullet"), i          # the summary slide first
-        fu = [k == "followup" for k in kinds]
-        assert fu == sorted(fu), f"item {i}: a follow-up slide before a non-follow-up one"
-        assert len(mine) >= 2, i                                         # summary, then analysis or options
-
-
-def test_every_item_has_a_schematic_or_its_reason_and_an_options_or_analysis_slide():
-    for it in DEC["items"]:
-        mine = [s for s in ITEM_SLIDES if item_of(s["title"]) == it["id"]]
-        if it.get("schematic"):
-            assert any(s["title"].endswith(": schematic") for s in mine), it["id"]
-        else:
-            assert it["no_schematic"] in json.dumps(mine), it["id"]
-        assert any(s["layout"] in ("figure", "table", "figure_bullets", "figure_pair")
-                   and not s["title"].endswith(": schematic") for s in mine[1:]), it["id"]
+    assert order == sorted(order) and set(order) == set(range(1, 20)) - SHELVED
+    for s in ITEM_SLIDES:
+        assert s["layout"] in ("summary", "figure", "bullet")
+    shelved = SLIDES[-2]
+    assert {int(r[0]) for r in shelved["rows"]} == SHELVED
 
 
 def test_awaiting_review_is_marked_where_it_appears():
@@ -106,7 +124,7 @@ def test_awaiting_review_is_marked_where_it_appears():
     for it in DEC["items"]:
         for r in it.get("awaiting_review") or []:
             assert r in sub
-            first = next(s for s in SLIDES[5:] if item_of(s["title"]) == it["id"])
+            first = next(s for s in SLIDES[8:-2] if item_of(s["title"]) == it["id"])
             assert f"Not accepted yet: " in json.dumps(first) and r in json.dumps(first), (it["id"], r)
 
 
@@ -121,7 +139,7 @@ def test_items_citing_a_directive_not_accepted_are_marked_with_its_status():
     for it in DEC["items"]:
         for r in it.get("awaiting_review") or []:
             assert r in DEC["review_status"], r
-            first = next(s for s in SLIDES[5:] if item_of(s["title"]) == it["id"])
+            first = next(s for s in SLIDES[8:-2] if item_of(s["title"]) == it["id"])
             assert f"{r} ({DEC['review_status'][r].split(':')[0]})" in json.dumps(first)
     for r, status in DEC["review_status"].items():
         directive = (ROOT / f"docs/directives/{r}.md").read_text().splitlines()[1]

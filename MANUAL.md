@@ -85,7 +85,11 @@ Convention: [`analysis/README.md`](analysis/README.md).
 - `./run tools/build_all.py [--check]` rebuilds every analysis.
 - `archive: true` as a top-level key in `deck.yaml` (next to `slides:`) makes both tools write that
   analysis to `reports/archive/` instead of `reports/`. The sources stay in place. Archived:
-  `00_baseline`, `01_parts`, `02_pa`, `03_sourcing`, `11_board_1rx`, `12_rail_loads`.
+  `00_baseline`, `01_parts`, `02_pa`, `03_sourcing`, `11_board_1rx`, `12_rail_loads`,
+  `20_adc_2rx_apply`.
+- `fallback: true` as a top-level key in `deck.yaml` makes `tools/build_all.py` leave that analysis
+  out (`build_report.py` still builds it on request). Used by `20_adc_2rx_apply` (par-20): the
+  AD9238 record, which describes commit `f9f6565` and not the current `kicad/`.
   [`reports/README.md`](reports/README.md) lists the current reports first, then the archive.
 - `template: <path>` as a top-level key in `deck.yaml` (a pptx such as
   `reports/templates/CPSL@Duke_Template.pptx`) draws the deck on that file's title slide and its
@@ -114,7 +118,9 @@ Convention: [`analysis/README.md`](analysis/README.md).
   `python3 analysis/13_parts_final/deck_gen.py` rewrites it alone. `tests/test_par13_deck.py`
   checks the structure. The template file `reports/templates/CPSL@Duke_Template.pptx` is not
   committed (built `.pptx` files never are): keep a copy at that path to build or check the deck.
-- The 2-RX AD9238 apply report (par-16, `analysis/20_adc_2rx_apply/`) has a runbook,
+- The 2-RX AD9238 apply report (par-16, `analysis/20_adc_2rx_apply/`) is the fallback record since par-20: the
+  board carries the LTC2292 again, the report is archived and not in `build_all.py`, and its runbook says to build
+  it from a worktree at `f9f6565`. It has a runbook,
   [`analysis/20_adc_2rx_apply/README.md`](analysis/20_adc_2rx_apply/README.md): the rebuild command
   (`./run tools/build_report.py analysis/20_adc_2rx_apply`), each step with its command (thermal,
   supply rejection, power-up board facts and simulation, the schematic apply script), the inputs, the
@@ -179,7 +185,7 @@ at run time and has no GUI form yet (a known gap).
 | `analysis/17_rf_chain` | the RF level plan of both boards: power at every node of the TX, LO and RX paths at 5.8 GHz, cascade noise figure, margin to each part's limit, findings ranked by risk and the decisions they leave | `./run tools/build_report.py analysis/17_rf_chain [--targets NAME]` | Python level model (`level_plan.py`, any target set), LTspice through spicelib for the passive benches (`./run --sim-gui ltspice analysis/17_rf_chain/sim/passives.asc`), `kicad-cli` netlist and sheets | [`README.md`](analysis/17_rf_chain/README.md) |
 | `analysis/18_impedance` | the impedance of every RF segment from the board file and JLC's stackups (rf-02), with the report and deck (annotated board images by `kicad-cli pcb export svg`, the impedance tables, the recommendation of stackup and widths, the text for the fab; `tests/test_impedance_report.py`); the extractor (width, length, same-layer ground gap, reference plane and stitching vias per segment of every RF net, both boards) and `zcalc.py` (microstrip Hammerstad-Jensen and grounded coplanar waveguide formulas, checked against KiCad's calculator source) and `stackups.yaml`/`stackups.py` (board-file and JLC06161H-3313 stackups, zcalc checked against every JLC calculator row) and `impedance.py` (impedance, loss, length in wavelengths and a flag per segment on both boards, pad necks, the checks of the LO layer change, the balun legs, U12 and the SMA launch, the recommended widths) with two openEMS runs (`sim_launch.py`, `sim_via.py`, geometry from `sim_geometry.py`) and a CST checklist (`cst_checklist.md`) | `./run tools/build_report.py analysis/18_impedance` (report and deck from the committed data); the data: `./run uv run python analysis/18_impedance/extract.py [--project kicad-1rx]`; `./run uv run python analysis/18_impedance/impedance.py` (after `sim_geometry.py` and the two sims); `./run --sim python3 analysis/18_impedance/sim_launch.py` and `sim_via.py` (openEMS, 1 to 30 min each); `./run uv run python analysis/18_impedance/zcalc.py` prints the three KiCad comparison cases; `./run --native sh analysis/18_impedance/kicad_ref/build.sh` (native only: the Docker image has no g++) rebuilds KiCad's own numbers | Python reader of the board file (no KiCad needed), numpy, matplotlib (images over `kicad-cli pcb export svg`, rasterised with LibreOffice and Ghostscript), g++ for the KiCad reference build, openEMS in `fmcw3-sim` | [`README.md`](analysis/18_impedance/README.md) |
 | `analysis/19_schematic_changes` | which schematic changes are applied to both boards, on whose decision, and the Update PCB list | `./run tools/build_report.py analysis/19_schematic_changes` | none (netlist diffs between git states, pcbnew, strict BOM check) | [`README.md`](analysis/19_schematic_changes/README.md) |
-| `analysis/20_adc_2rx_apply` | the AD9238 (U8) and RT9013 (U39) applied to the 2-RX schematic: thermal, supply rejection, power-up | `./run tools/build_report.py analysis/20_adc_2rx_apply` | LTspice through spicelib (`./run --sim`), Python thermal and PSRR models, `kicad-cli` | [`README.md`](analysis/20_adc_2rx_apply/README.md) |
+| `analysis/20_adc_2rx_apply` | FALLBACK record (par-20; not the board): the AD9238 (U8) and RT9013 (U39) applied to the 2-RX schematic at `f9f6565`: thermal, supply rejection, power-up | build from a worktree at `f9f6565` (see its README); not in `build_all.py` | LTspice through spicelib (`./run --sim`), Python thermal and PSRR models, `kicad-cli` | [`README.md`](analysis/20_adc_2rx_apply/README.md) |
 | `analysis/22_runbooks` | the index of these analyses, the result of running every runbook command, the known gaps | `./run tools/build_report.py analysis/22_runbooks` | none (reads the runbooks and `run_results.csv`) | [`README.md`](analysis/22_runbooks/README.md) |
 | `analysis/30_requirements` | what the 2-RX board must do (requirements REQ-01 to REQ-11 set with the user), the limits derived from them, the board parameter sheet, the findings register, and the capability charts | `./run tools/build_report.py analysis/30_requirements [--targets NAME]`; the data steps: `./run uv run python analysis/30_requirements/capability.py [--targets NAME]` (charts and CSV into `capability/`), `./run uv run python tools/limits.py [--targets NAME] [--table]`, `./run uv run python analysis/30_requirements/render_findings.py [--check]` | none (Python arithmetic over the rf-01 model; `tools/limits.py`) | [`README.md`](analysis/30_requirements/README.md) |
 
@@ -338,6 +344,27 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   consignment to JLC in the par-09 route, no redesign. On a `substitute` row it only means the
   substitute is in stock: read its `drop_in` and note first, because choosing it is your design
   decision. Details: [`parts/README.md`](parts/README.md#stock-watch-before-ordering).
+- `./run parts/sourcing_routes.py [--project kicad] [--boards N] [--live] [--offline | --refresh]
+  [--check]` (par-21): the route of every fitted, purchasable line of the 2-RX (the 1-RX is
+  shelved), written to `parts/out/routes.csv`: need (refs x `board_quantity`), spares, JLC stock
+  (plus what you hold in the JLC library, `parts/inventory.csv`), DigiKey stock, lifecycle, lead
+  weeks and the date of each stock figure. Rules, in order: a hand-soldered line (the SMAs) is
+  `digikey-direct`; JLC stock at or above need plus spares is `jlc-stock`; else DigiKey stock at
+  or above need plus spares is `global-sourcing` (ordered through JLC global sourcing); else
+  `needs-replacement`, with the candidates of `parts/watch.csv` and their stock. A line is flagged
+  `at risk` whatever its route when DigiKey calls it not for new designs or obsolete, or when
+  DigiKey stock is known and under twice the need. Spares are yours: `parts/spares.csv`
+  (`board,mpn,spares,source`, seeded from the list of 2026-12-03 in `docs/par-03-choices.md`); a line
+  with no row has none, and the tool never adds a default. DigiKey answers come from the cache
+  under `parts/cache/digikey/`; `--live` asks DigiKey (keys in `.env`) for every line the cache has
+  no answer for, and caches it (so each line carries DigiKey stock, lifecycle and lead weeks). `--check` validates
+  `parts/spares.csv` only. It also writes the purchase list `parts/out/purchase_list.csv` (per
+  line: refs, need, spares, what you hold, quantity to buy, route and source, stock, unit and
+  extended price, a `buy now` mark for global-sourcing lines and for JLC-stock lines where JLC is
+  the only source and holds under 5 x need plus spares; lines already bought in full are left
+  out) and regenerates the table between the purchase-list markers of
+  `docs/par-03-choices.md`, with totals per route. `--purchase-only` rebuilds just those two from
+  the existing `parts/out/routes.csv`, offline, with no stock check.
 - `./run parts/final_parts.py [--check] [--offline]`: checks the one parts record for both boards
   (`parts/final_parts.csv`, with `parts/inventory.csv`) and writes the tables for
   `analysis/13_parts_final`. `--check` exits 1 when a check fails, among them a changed row whose

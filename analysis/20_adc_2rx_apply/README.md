@@ -1,5 +1,20 @@
 # 20_adc_2rx_apply: runbook
 
+**This is the AD9238 fallback record, not the board as designed.** par-20 (the user, 2026-12-03) put the LTC2292
+back at U8 and restored the `adc`, `clock` and `fpga` sheets; `kicad/` no longer carries the AD9238. The schematic
+this folder describes is the one in commit `4e30259` (par-16 step 6): read it with `git show 4e30259:kicad/adc.kicad_sch`
+or check it out in a separate worktree. Its `deck.yaml` has `archive: true` (the built files go to `reports/archive/`)
+and `fallback: true` (`tools/build_all.py` does not build it). `figures.py` reads `kicad/` today, so build the report
+from a worktree at the last commit that holds both the schematic and this folder's report (`f9f6565`, par-16 accepted;
+`4e30259` itself predates the report), not from the current tree:
+`git worktree add --detach ../adc-fallback f9f6565`, then
+`./run --native tools/build_report.py analysis/20_adc_2rx_apply` there (`--native`: the container cannot read a
+worktree's git directory, and `figures.py` calls `git`), and copy `reports/archive/20_adc_2rx_apply*` back. The deck
+needs `reports/templates/CPSL@Duke_Template.pptx`; no built copy of this report exists in the tree, and the template
+was absent on 2026-12-08, so none was copied to `reports/archive/`. The simulations below (`sim/*.json`) and the tests pointed at 4e30259
+(`tests/test_par16_*.py`) stay valid for the fallback. Its `powerup_board.py` and the Par-19 note in Known gaps
+read `kicad/`, so on today's tree they describe the LTC2292 board.
+
 par-16: the AD9238BSTZ-65 (U8, option A2) and the RT9013-30GB(Z00) (U39) in the 2-RX schematic, with the thermal,
 supply-rejection and power-up checks, and the report and deck. Placement, routing and Update PCB are not part of it
 (par-18).

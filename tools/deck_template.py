@@ -238,6 +238,7 @@ CHIPS: dict[str, tuple[RGBColor, RGBColor]] = {  # label: (fill, text)
     "Not fitted": (RGBColor(0xC9, 0xC9, 0xC9), T_INK),
     "JLC stock": _GREENCHIP, "JLC stock (pre-bought)": _GREENCHIP,
     "JLC stock (pre-order)": _ORANGECHIP, "JLC global sourcing": _ORANGECHIP,
+    "Needs a replacement": _REDCHIP,   # route of the sourcing report (par-21)
     "DigiKey, hand-solder": (RGBColor(0xEE, 0xDD, 0xF3), T_INK),
     # stock status of the parts-availability deck (par-14), worst first; "Cannot build 3" is drawn
     # as the "Cannot build" chip (a trailing board count is dropped for the lookup)

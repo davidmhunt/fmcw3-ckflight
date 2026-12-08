@@ -76,10 +76,21 @@ def test_archive_key_picks_output_dir(fixture, tmp_path):
 
 def test_repo_archive_set():
     root = Path(__file__).resolve().parent.parent / "analysis"
-    old = {"00_baseline", "01_parts", "02_pa", "03_sourcing", "11_board_1rx", "12_rail_loads"}
+    old = {"00_baseline", "01_parts", "02_pa", "03_sourcing", "11_board_1rx", "12_rail_loads",
+           "20_adc_2rx_apply"}
     for d in sorted(root.glob("[0-9][0-9]_*")):
         if (d / "deck.yaml").is_file():
             assert br.is_archived(d) == (d.name in old), d.name
+
+
+def test_fallback_analysis_is_not_in_build_all(tmp_path):
+    import build_all
+    for name, extra in (("01_a", ""), ("02_b", "fallback: true\n")):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "deck.yaml").write_text(extra + "slides: []\n")
+    assert [d.name for d in build_all.find_analyses(tmp_path)] == ["01_a"]
+    root = Path(__file__).resolve().parent.parent / "analysis"
+    assert "20_adc_2rx_apply" not in [d.name for d in build_all.find_analyses(root)]
 
 
 def test_check_missing_figure(fixture, capsys):

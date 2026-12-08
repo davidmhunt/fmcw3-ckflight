@@ -1,5 +1,7 @@
 # Written by figures.py; edit figures.py, not this file.
 template: reports/templates/CPSL@Duke_Template.pptx
+archive: true
+fallback: true
 targets: false
 slides:
 - layout: title

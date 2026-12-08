@@ -1,155 +1,337 @@
-# Follow-ups of the parts-availability report (par-14): one entry per line that needs a decision.
+# Follow-ups of the sourcing report (par-14, reworked by par-21): one entry per 2-RX line that needs words.
 #
-# The snapshot (parts/out/availability/<date>/) gives the numbers; this file gives the words the
-# snapshot cannot: what the line is, why it matters, the ways to close it, where it closes and the
-# decision needed. figures.py stops the build when a flagged line has no entry, and warns when an
-# entry covers nothing flagged any more:
-#   - a line is flagged when its status is anything but ok (cannot build, no spare, low margin,
-#     no stock data);
-#   - a part on both boards (shared.csv) is flagged when its combined status is low margin or worse.
-# An entry covers the lines of `refs` on each board in `boards`, and, when `boards` names both, the
-# shared part on those refs. Entries print in this order, numbered from 1.
+# parts/out/routes.csv and parts/out/purchase_list.csv give the numbers; this file gives the words
+# they cannot: what the line is, why it matters, the ways to close it, where it closes and the
+# decision needed. figures.py stops the build when a line that needs an entry has none, and warns
+# when an entry covers no such line any more. A line needs an entry when
+#   - its route is needs-replacement (neither JLC nor DigiKey has the build), or
+#   - it is at risk (parts/out/routes.csv `at_risk`), or
+#   - the purchase list marks it buy now (global sourcing, or JLC the only source and thin).
+# The 1-RX is shelved (the user, 2026-12-08): no entry names it. Entries print in this order,
+# numbered from 1.
 #
 # Fields (all required unless marked optional):
 #   key             a short unique name (figure files use it)
-#   boards          [2rx], [1rx] or [2rx, 1rx]
-#   refs            the refs as in lines.csv (U29, or C28;C95 for a group)
-#   title           outline row and section title, one line ("Mixer (U29) on the 1-RX")
-#   name            short name for the chart and follow-up slide titles ("Mixer")
-#   outline         the grey line under the title in the outline
-#   action          the Action column of the outline (a few words)
-#   issue           optional: the Issue field of the follow-up (default: the status in words)
-#   why             Why it matters
+#   refs            the refs as in routes.csv (U29, or U26;U27;U28 for a group)
+#   title           section and slide title, one line ("FPGA (U30): no stock anywhere")
+#   name            short name for the follow-up slide title ("FPGA")
+#   issue           optional: the Issue field (default: the route, need, spares and stock in words)
 #   known           optional: added to the generated What is known
+#   why             Why it matters
 #   ways            Ways to close it
 #   closes          Where it closes
 #   decision        Decision needed
-#   followup_title  ends the follow-up slide title ("1. Mixer: follow-up, <followup_title>")
-#   fallback        required when parts/final_parts.csv has none for these refs (text "none ...")
-#   related         optional: other lines shown in the summary, as board:refs (2rx:U29)
-#   map             optional: board map {refs: [..], label: .., zoom: .., board: 2rx|1rx} (default: the
-#                   refs on the first board of `boards`)
+#   followup_title  ends the slide title ("1. FPGA: follow-up, <followup_title>")
+#   map             optional: board map {refs: [..], label: .., zoom: ..} (default: the refs)
 #   map_note        optional: caption under the board map
-#   schematic       optional: {refs: [..], margin: .., title: .., note: ..} a schematic crop in place of
-#                   the need-against-stock chart (for a line with no stock data)
-#   chart_note      optional: bullets added beside the need-against-stock chart
 #   sources         optional: record files and datasheets the texts rest on
-# Text may hold {tokens} filled from the snapshot at build time: {stock} {need} {build} {jlc_stock}
-# {inventory} {dk_stock} {mpn} {lcsc} {board} of the line the section is about; {stock_2rx},
-# {need_1rx}, ... per board; {combined_need} {combined_build} {combined_stock} {shared_jlc_stock}
-# {shared_inventory} for a part on both boards; {db} {snapshot} {boards} {spares}. An unknown token
-# stops the build. Write for a design review: "bought", "hand-soldered", no second person.
+# Text may hold {tokens} filled from the route line at build time: {refs} {mpn} {lcsc} {role} {need}
+# {spares} {buy} {held} {to_buy} {jlc_stock} {dk_stock} {jlc_price} {dk_price} {lead_weeks} {lifecycle}
+# {risk} {candidates} {ext} {route} {db} {boards} {snapshot} {dk_window}. An unknown token stops the
+# build. Write for a design review: "bought", "hand-soldered", no second person.
 
 items:
-  - key: u29_1rx
-    boards: [1rx]
-    refs: U29
-    related: ["2rx:U29"]
-    title: Mixer (U29) on the 1-RX
-    name: Mixer
-    outline: "{inventory} bought, {jlc_stock} at JLC: {stock} for a need of {need}"
-    action: Accept no spare, or buy {spares}
-    issue: The 1-RX has {stock} mixers for a build of {build} and a need of {need} with spares.
-    why: A mixer lost at assembly or bring-up leaves a board without a receiver until more are bought.
-    known: The 2-RX buys the same part through JLC global sourcing (DigiKey {dk_stock_2rx}).
-    ways: >-
-      Add {spares} to the 2-RX JLC global sourcing order and move them to the JLC library for the 1-RX,
-      or accept no spare.
-    closes: The 2-RX sourcing order (par-09 plan), before the 1-RX order.
-    decision: Buy {spares} spares, or accept none.
-    followup_title: no 1-RX spare
-    fallback: None. The single-channel ADL5801 was declined (par-03); spares come only from another ADL5802 buy.
-    map: {refs: [U29], label: Mixer, zoom: 9, board: 1rx}
-    map_note: 1-RX board (kicad-1rx/); the 2-RX has it in the same place.
-    chart_note: ["JLC has {jlc_stock} to add. The 2-RX order buys the ADL5802 through JLC global sourcing."]
-    sources: [parts/inventory.csv, parts/final_parts.csv, docs/par-03-choices.md (mixer)]
-
-  - key: u45_2rx
-    boards: [2rx]
-    refs: U45
-    related: ["1rx:U45"]
-    title: IF op-amp (U45) on the 2-RX
-    name: IF op-amp
-    outline: "{inventory} bought, {jlc_stock} at JLC: {stock} for a need of {need}"
-    action: Take the JLC parts as spares, or accept none
-    why: >-
-      {inventory} are bought into the JLC library; the rest of the need of {need} rests on the {jlc_stock}
-      JLC holds. If those sell before the 2-RX order, the 2-RX builds short of them.
-    ways: >-
-      Buy the parts JLC holds into the JLC library with the 2-RX order as spares, or put the fallback on the
-      JLC global sourcing order, or accept no spare.
-    closes: The 2-RX order (par-09 plan).
-    decision: Buy the spares now, or accept none.
-    followup_title: spares for the 2-RX
-    map: {refs: [U45], label: IF op-amp, zoom: 9}
-    map_note: 2-RX board. The 1-RX uses the LT6231 dual in the same place.
-    sources: [parts/inventory.csv (2026-11-30), parts/final_parts.csv, docs/par-03-choices.md (opamp)]
-
-  - key: r19_both
-    boards: [2rx, 1rx]
-    refs: R19
-    title: Clock coupling capacitor (R19)
-    name: Clock coupling capacitor
-    outline: 10 nF 0402 part not named yet, so no stock to check
-    action: Name the part (par-12, rx1-03)
-    issue: R19 has no part number, so its stock cannot be checked.
-    why: Every placed line needs an LCSC number for the JLC order; without one the line can be neither ordered nor checked.
-    known: >-
-      10 nF, 0402, DC cut for the 40 MHz clipped-sine output of Y2. The board already uses CL05B103KB5NNNC,
-      10 nF 0402 X7R 50 V, a JLC Basic part.
-    ways: Use the same CL05B103KB5NNNC (no new line, no spares), or name another 10 nF 0402.
-    closes: par-12 (2-RX) and rx1-03 (1-RX), with the schematic change.
-    decision: Which 10 nF part R19 uses.
-    followup_title: name the part
-    fallback: None recorded; the part is not named yet.
-    map: {refs: [Y2, R19], label: 40 MHz oscillator, zoom: 7}
-    map_note: 2-RX board; the 1-RX has it in the same place. R19 sits at the Y2 oscillator output.
-    schematic:
-      refs: [Y2, R19]
-      margin: 25
-      title: "Sheet 'clock' around Y2 and R19, as drawn today"
-      note: R19 is drawn as a 0 ohm link today. The Epson oscillator's clipped-sine output needs a DC-cut capacitor there.
-    sources: [parts/final_parts.csv (R19), epson-tg2520smn-datasheet p.1, docs/par-03-choices.md (y2)]
-
-  - key: u10_both
-    boards: [2rx, 1rx]
-    refs: U10
-    title: VCO (U10), both boards together
-    name: VCO
-    outline: "JLC has {combined_stock}; the two boards need {combined_need} between them"
-    action: Check the JLC page; consider buying ahead
-    issue: JLC has {combined_stock} HMC431LP4E; each board's order takes {need_1rx} of them ({build_1rx} placed, the rest spares).
-    why: >-
-      The VCO is the TX and LO source and has no recorded alternative. If the JLC stock falls under
-      {need_2rx} after the first order, the second board waits.
-    ways: >-
-      Buy the second board's VCOs into the JLC library with the first order (pre-bought, like the PA), or
-      add the part to the stock watch (parts/watch.csv) and buy later.
-    closes: With the 1-RX order (rx1-04), or the par-10 stock watch.
-    decision: Buy the second board's VCOs now, or watch.
-    followup_title: stock for both boards
-    fallback: None recorded in parts/final_parts.csv.
-    map: {refs: [U10], label: VCO, zoom: 9}
-    map_note: 2-RX board; the 1-RX has it in the same place.
-    sources: [parts/final_parts.csv, parts/watch.csv]
-
-  - key: u14_both
-    boards: [2rx, 1rx]
-    refs: U14
-    title: PA (U14), both boards together
-    name: PA
-    outline: "{shared_inventory} bought + {shared_jlc_stock} at JLC; the two boards need {combined_need}"
-    action: Check the JLC page; accept, or buy ahead
+  - key: u30_fpga
+    refs: U30
+    title: "FPGA (U30): no stock at JLC or DigiKey"
+    name: FPGA
     issue: >-
-      {shared_inventory} QPA9501 are bought into the JLC library and JLC holds {shared_jlc_stock} more; the
-      two boards need {combined_need} with spares.
+      {mpn} (LCSC {lcsc}): JLC holds {jlc_stock} and DigiKey {dk_stock} for a need of {need}. JLC held 59
+      on 2026-12-01.
+    known: >-
+      DigiKey lists it as {lifecycle}, lead time {lead_weeks} weeks. The only candidate in parts/watch.csv is
+      the commercial grade ({candidates}), also without stock. The 35T and the -2 speed grade of par-03
+      (choice fpga) were not stock-checked.
+    why: The board cannot be assembled without the FPGA.
+    ways: >-
+      Wait for a restock (a 52-week lead time is not a plan), or take a stocked Artix-7 in FTG256: the -2 grade
+      or the 35T of the production build (stock and firmware fit not checked).
+    closes: Before the assembly order (par-05); ./run parts/watch.py re-checks stock.
+    decision: >-
+      Which FPGA the 2-RX builds with, or to wait; the part choice is the user's. Add the options to
+      parts/watch.csv so the next check reports their stock.
+    followup_title: no stock
+    map: {refs: [U30], label: FPGA, zoom: 6}
+    map_note: 2-RX board.
+    sources: [parts/out/watch.csv, docs/par-03-choices.md (fpga), analysis/13_parts_final item 1]
+
+  - key: u10_vco
+    refs: U10
+    title: "VCO (U10): only JLC has it, {jlc_stock} left"
+    name: VCO
+    issue: >-
+      {mpn} (LCSC {lcsc}): JLC holds {jlc_stock} for a need of {need} and {spares} spares; DigiKey holds {dk_stock}
+      ({risk}).
+    known: >-
+      DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks at {dk_price} USD, so a restock there
+      is not soon. JLC's price is {jlc_price} USD at quantity 1; the purchase list gives {to_buy} to buy,
+      {ext} USD. The route is JLC stock, but the stock is under five times the buy quantity.
     why: >-
-      The PA sets the transmit power. The bought parts cover the {combined_build} placed on both boards;
-      the spares rest on JLC stock, which can sell before the second order.
-    ways: Check the JLC page before each order; buy 2 more into the JLC library, or accept fewer spares.
-    closes: Before the 1-RX order (rx1-04), and again before the 2-RX order.
-    decision: Accept the margin, or buy 2 more ahead.
-    followup_title: stock for both boards
-    map: {refs: [U14], label: Power amplifier, zoom: 10}
-    map_note: 2-RX board; the 1-RX has it in the same place.
-    sources: [parts/inventory.csv, parts/final_parts.csv]
+      The VCO is the TX and LO source and no alternative is recorded. If JLC sells the {jlc_stock} before the
+      assembly order, the board waits for a restock.
+    ways: >-
+      Buy the {to_buy} into the JLC parts library now (they then count as held), or accept the risk and buy with the
+      assembly order; add a candidate to parts/watch.csv.
+    closes: Now, before the assembly order.
+    decision: Buy the {to_buy} VCOs now, or accept the risk. The spare count is in parts/spares.csv.
+    followup_title: one source
+    map: {refs: [U10], label: VCO, zoom: 9}
+    map_note: 2-RX board.
+    sources: [parts/out/routes.csv, parts/out/purchase_list.csv, parts/spares.csv]
+
+  - key: u8_adc
+    refs: U8
+    title: "ADC (U8): LTC2292 through global sourcing"
+    name: ADC
+    issue: >-
+      {mpn} (LCSC {lcsc}): JLC holds {jlc_stock}, DigiKey {dk_stock} at {dk_price} USD for {buy} (need {need},
+      spares {spares}).
+    known: >-
+      Decided on 2026-12-03 by the user: the 2-RX ADC is the LTC2292 again, because the board, layout and firmware
+      are designed around it; the AD9238BSTZ-65 (JLC C514277, par-15, par-16) is the fallback. Lead time at DigiKey
+      {lead_weeks} weeks; JLC global sourcing quotes 9 to 20 business days after review (par-09).
+    why: The ADC is the longest-lead line and the board cannot be assembled without it.
+    ways: >-
+      Order {to_buy} through JLC global sourcing now ({ext} USD at DigiKey's price; JLC shows its own price in Parts
+      Manager). If it falls through, the fallback needs the par-16 schematic and layout changes applied again.
+    closes: Now; the order places the part on hand for the assembly order.
+    decision: Place the order, and the spare count (parts/spares.csv has 1).
+    followup_title: buy now
+    map: {refs: [U8], label: ADC, zoom: 8}
+    map_note: 2-RX board.
+    sources: [docs/par-03-choices.md (adc), docs/board-changes.md (U8 back to the LTC2292), parts/out/watch.csv]
+
+  - key: u6_clock
+    refs: U6
+    title: "Clock generator (U6): global sourcing"
+    name: Clock generator
+    issue: >-
+      {mpn}: not in the JLC library; DigiKey holds {dk_stock} at {dk_price} USD for {buy} (need {need}, {spares}
+      spares).
+    known: >-
+      The industrial grade PL133-37TI-R (-40 to 85 C) is the part on both boards since 2026-12-03. The commercial
+      grade PL133-37TC-R (JLC C626278, 0 to 70 C) was the 1-RX choice before; its stock was not checked in this run.
+    why: JLC has no row for it, so it comes only through global sourcing or from DigiKey.
+    ways: Order {to_buy} through JLC global sourcing with the ADC order ({ext} USD).
+    closes: With the ADC order, now.
+    decision: Place the order with the ADC.
+    followup_title: buy now
+    map: {refs: [U6], label: Clock generator, zoom: 9}
+    map_note: 2-RX board.
+    sources: [docs/par-03-choices.md (tgrade), parts/out/routes.csv]
+
+  - key: u26_baluns
+    refs: U26;U27;U28
+    title: "Baluns (U26-U28): global sourcing"
+    name: Baluns
+    issue: >-
+      {mpn}: not in the JLC database; DigiKey holds {dk_stock} at {dk_price} USD for {buy} (need {need}, {spares}
+      spares).
+    known: >-
+      The Johanson part is upstream's and ADI's reference balun for the ADL5802. DigiKey lead time {lead_weeks} weeks;
+      JLC global sourcing 9 to 20 business days (par-09). A customs fee is not stated on the JLC page. The TDK
+      HHM1907B1 (0402, JLC stock 7,724) would need a footprint change and was not taken (2026-12-03).
+    why: No JLC-stocked 50:50 balun fits the 0805 five-terminal footprint.
+    ways: Order {to_buy} through JLC global sourcing with the ADC order ({ext} USD).
+    closes: With the ADC order, now.
+    decision: Place the order with the ADC, and the spare count (parts/spares.csv has 5).
+    followup_title: buy now
+    map: {refs: [U26, U27, U28], label: Mixer input baluns, zoom: 9}
+    map_note: 2-RX board.
+    sources: [docs/par-03-choices.md (balun), parts/out/watch.csv]
+
+  - key: u29_mixer
+    refs: U29
+    title: "Mixer (U29): global sourcing, {to_buy} more"
+    name: Mixer
+    issue: >-
+      {mpn} (LCSC {lcsc}): {held} are already in the JLC library; the buy quantity is {buy}, so {to_buy} more. JLC
+      holds {jlc_stock} (the {held} included); DigiKey holds {dk_stock} at {dk_price} USD.
+    known: >-
+      No pin-compatible substitute is on record (the single-channel ADL5801 was declined in par-03). DigiKey lead time
+      {lead_weeks} weeks.
+    why: What is needed beyond the {held} bought parts can only come from DigiKey.
+    ways: Order {to_buy} through JLC global sourcing with the ADC order ({ext} USD), or accept no spare.
+    closes: With the ADC order, now.
+    decision: Buy the {to_buy} spares, or accept none (parts/spares.csv has 2).
+    followup_title: buy now
+    map: {refs: [U29], label: Mixer, zoom: 9}
+    map_note: 2-RX board.
+    sources: [parts/inventory.csv, parts/spares.csv, docs/par-03-choices.md (mixer)]
+
+  # At risk by the DigiKey rule (stock under twice the need), found when par-21 asked DigiKey for every line
+  # (2026-12-08): DigiKey holds none of these exact parts, JLC holds far more than the buy quantity.
+  - key: c_100n_0402
+    refs: C1
+    title: "100 nF 0402 (C1 and 46 more): no DigiKey stock"
+    name: 100 nF 0402
+    issue: >-
+      {mpn} (LCSC {lcsc}), the 47 decoupling capacitors of the 100 nF 0402 line: JLC holds {jlc_stock} for a buy
+      quantity of {buy}; DigiKey holds {dk_stock} ({risk}).
+    known: >-
+      DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks. JLC's price is {jlc_price} USD at quantity 1.
+    why: DigiKey is no second source for this exact part; only JLC is.
+    ways: >-
+      None needed while JLC holds {jlc_stock}. If JLC stock falls, any X7R 100 nF 0402 of the same voltage is a
+      drop-in (not stock-checked here).
+    closes: With the assembly order; ./run parts/availability_report.py re-checks stock.
+    decision: Accept the flag, or name a second 100 nF part for the watch list. No part change is proposed.
+    followup_title: no DigiKey stock
+    map: {refs: [C1, C2, C4, C6], label: 100 nF decoupling (4 of 47), zoom: 6}
+    map_note: 2-RX board; four of the 47 capacitors.
+    sources: [parts/out/routes.csv]
+
+  - key: c_10u_0805
+    refs: C26
+    title: "10 uF 0805 (C26 and 30 more): no DigiKey stock"
+    name: 10 uF 0805
+    issue: >-
+      {mpn} (LCSC {lcsc}), the 31 capacitors of the 10 uF 0805 line: JLC holds {jlc_stock} for a buy quantity of
+      {buy}; DigiKey holds {dk_stock} ({risk}).
+    known: DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks. JLC's price is {jlc_price} USD at quantity 1.
+    why: DigiKey is no second source for this exact part; only JLC is.
+    ways: >-
+      None needed while JLC holds {jlc_stock}. If JLC stock falls, a 10 uF 0805 X5R or X7R of the same voltage is a
+      drop-in (not stock-checked here).
+    closes: With the assembly order; ./run parts/availability_report.py re-checks stock.
+    decision: Accept the flag. No part change is proposed.
+    followup_title: no DigiKey stock
+    map: {refs: [C26, C60, C61], label: 10 uF (3 of 31), zoom: 6}
+    map_note: 2-RX board; three of the 31 capacitors.
+    sources: [parts/out/routes.csv]
+
+  - key: c_4u7_0603
+    refs: C155
+    title: "4.7 uF 0603 (C155 and 8 more): no DigiKey stock"
+    name: 4.7 uF 0603
+    issue: >-
+      {mpn} (LCSC {lcsc}), 9 capacitors: JLC holds {jlc_stock} for a buy quantity of {buy}; DigiKey holds {dk_stock}
+      ({risk}).
+    known: DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks. JLC's price is {jlc_price} USD at quantity 1.
+    why: DigiKey is no second source for this exact part; only JLC is.
+    ways: None needed while JLC holds {jlc_stock}. If JLC stock falls, a 4.7 uF 0603 of the same voltage is a drop-in (not stock-checked here).
+    closes: With the assembly order; ./run parts/availability_report.py re-checks stock.
+    decision: Accept the flag. No part change is proposed.
+    followup_title: no DigiKey stock
+    map: {refs: [C155, C156, C157], label: 4.7 uF (3 of 9), zoom: 6}
+    map_note: 2-RX board; three of the 9 capacitors.
+    sources: [parts/out/routes.csv]
+
+  - key: c_1u_0603_a
+    refs: C12
+    title: "1 uF 0603 (C12, C89, C222, C249): no DigiKey stock"
+    name: 1 uF 0603 (a)
+    issue: >-
+      {mpn} (LCSC {lcsc}), 4 capacitors: JLC holds {jlc_stock} for a buy quantity of {buy}; DigiKey holds {dk_stock}
+      ({risk}).
+    known: DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks. JLC's price is {jlc_price} USD at quantity 1.
+    why: DigiKey is no second source for this exact part; only JLC is.
+    ways: None needed while JLC holds {jlc_stock}. If JLC stock falls, a 1 uF 0603 of the same voltage is a drop-in (not stock-checked here).
+    closes: With the assembly order; ./run parts/availability_report.py re-checks stock.
+    decision: Accept the flag. No part change is proposed.
+    followup_title: no DigiKey stock
+    map: {refs: [C12, C89, C222, C249], label: 1 uF (CL10A105KB8NNNC), zoom: 6}
+    map_note: 2-RX board.
+    sources: [parts/out/routes.csv]
+
+  - key: c_1u_0603_b
+    refs: C19
+    title: "1 uF 0603 (C19, C20, C217, C218): no DigiKey stock"
+    name: 1 uF 0603 (b)
+    issue: >-
+      {mpn} (LCSC {lcsc}), 4 capacitors: JLC holds {jlc_stock} for a buy quantity of {buy}; DigiKey holds {dk_stock}
+      ({risk}).
+    known: DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks. JLC's price is {jlc_price} USD at quantity 1.
+    why: DigiKey is no second source for this exact part; only JLC is.
+    ways: None needed while JLC holds {jlc_stock}. If JLC stock falls, a 1 uF 0603 of the same voltage is a drop-in (not stock-checked here).
+    closes: With the assembly order; ./run parts/availability_report.py re-checks stock.
+    decision: Accept the flag. No part change is proposed.
+    followup_title: no DigiKey stock
+    map: {refs: [C19, C20, C217, C218], label: 1 uF (CL10B105KA8NNNC), zoom: 6}
+    map_note: 2-RX board.
+    sources: [parts/out/routes.csv]
+
+  - key: c181_100u
+    refs: C181
+    title: "100 uF 1210 (C181): no DigiKey stock"
+    name: 100 uF 1210
+    issue: >-
+      {mpn} (LCSC {lcsc}): JLC holds {jlc_stock} for a buy quantity of {buy}; DigiKey holds {dk_stock} ({risk}).
+    known: DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks. JLC's price is {jlc_price} USD at quantity 1.
+    why: DigiKey is no second source for this exact part; only JLC is.
+    ways: None needed while JLC holds {jlc_stock}. If JLC stock falls, a 100 uF 1210 of the same voltage is a drop-in (not stock-checked here).
+    closes: With the assembly order; ./run parts/availability_report.py re-checks stock.
+    decision: Accept the flag. No part change is proposed.
+    followup_title: no DigiKey stock
+    map: {refs: [C181], label: 100 uF, zoom: 9}
+    map_note: 2-RX board.
+    sources: [parts/out/routes.csv]
+
+  - key: c_10n_0402
+    refs: C9
+    title: "10 nF 0402 (C9, C16, C37, C38): no DigiKey stock"
+    name: 10 nF 0402
+    issue: >-
+      {mpn} (LCSC {lcsc}), 4 capacitors: JLC holds {jlc_stock} for a buy quantity of {buy}; DigiKey holds {dk_stock}
+      ({risk}).
+    known: DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks. JLC's price is {jlc_price} USD at quantity 1.
+    why: DigiKey is no second source for this exact part; only JLC is.
+    ways: None needed while JLC holds {jlc_stock}. If JLC stock falls, a 10 nF 0402 of the same voltage and dielectric is a drop-in (not stock-checked here).
+    closes: With the assembly order; ./run parts/availability_report.py re-checks stock.
+    decision: Accept the flag. No part change is proposed.
+    followup_title: no DigiKey stock
+    map: {refs: [C9, C16, C37, C38], label: 10 nF, zoom: 6}
+    map_note: 2-RX board.
+    sources: [parts/out/routes.csv]
+
+  - key: u17_buck
+    refs: U17;U18;U19
+    title: "Buck regulators (U17-U19): no DigiKey stock"
+    name: Buck regulators
+    issue: >-
+      {mpn} (LCSC {lcsc}): JLC holds {jlc_stock} for a buy quantity of {buy}; DigiKey holds {dk_stock} ({risk}).
+    known: DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks. JLC's price is {jlc_price} USD at quantity 1.
+    why: DigiKey is no second source; the three regulators of the power sheet have no recorded alternative.
+    ways: None needed while JLC holds {jlc_stock}; add a candidate to parts/watch.csv if the risk is not accepted.
+    closes: With the assembly order; ./run parts/watch.py re-checks stock.
+    decision: Accept the flag, or name a candidate. The part choice is the user's.
+    followup_title: no DigiKey stock
+    map: {refs: [U17, U18, U19], label: Buck regulators, zoom: 8}
+    map_note: 2-RX board.
+    sources: [parts/out/routes.csv]
+
+  - key: u21_ldo
+    refs: U21
+    title: "LDO (U21): no DigiKey stock"
+    name: LDO U21
+    issue: >-
+      {mpn} (LCSC {lcsc}): JLC holds {jlc_stock} for a buy quantity of {buy}; DigiKey holds {dk_stock} ({risk}).
+    known: >-
+      DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks. U21 is the 10 V supply of the IF
+      op-amps; the fallback on record is in decisions of analysis/13_parts_final (open since 2026-12-03).
+    why: DigiKey is no second source; JLC alone supplies it.
+    ways: None needed while JLC holds {jlc_stock}; the fallback of report 13 is open if it falls.
+    closes: With the assembly order; ./run parts/watch.py re-checks stock.
+    decision: Accept the flag, or buy now. The part choice is the user's.
+    followup_title: no DigiKey stock
+    map: {refs: [U21], label: LDO, zoom: 9}
+    map_note: 2-RX board.
+    sources: [parts/out/routes.csv, analysis/13_parts_final item on U21]
+
+  - key: u33_usb
+    refs: U33
+    title: "USB bridge (U33): no DigiKey stock"
+    name: USB bridge
+    issue: >-
+      {mpn} (LCSC {lcsc}): JLC holds {jlc_stock} for a buy quantity of {buy}; DigiKey holds {dk_stock} ({risk}).
+    known: >-
+      DigiKey lists it as {lifecycle} with a lead time of {lead_weeks} weeks, so a restock there is not soon. JLC's
+      price is {jlc_price} USD at quantity 1.
+    why: DigiKey is no second source; JLC alone supplies the USB bridge.
+    ways: None needed while JLC holds {jlc_stock}; buy with the assembly order, or earlier into the JLC library.
+    closes: With the assembly order; ./run parts/availability_report.py re-checks stock.
+    decision: Accept the flag, or buy now. No part change is proposed.
+    followup_title: no DigiKey stock
+    map: {refs: [U33], label: USB bridge, zoom: 9}
+    map_note: 2-RX board.
+    sources: [parts/out/routes.csv]

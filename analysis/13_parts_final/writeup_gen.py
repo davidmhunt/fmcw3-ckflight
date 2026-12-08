@@ -31,6 +31,7 @@ BUILD = HERE / "build"
 sys.path[:0] = [str(HERE), str(ROOT / "parts"), str(ROOT / "tools")]
 import final_parts as fp  # noqa: E402
 import tables as tb  # noqa: E402
+import route_data as rd  # noqa: E402
 
 BOARD = {"2rx": "2-RX", "1rx": "1-RX"}
 # characters pdflatex cannot print, written the way a datasheet would in plain text
@@ -154,15 +155,28 @@ def board_figures(name: str, variants: dict, caption: str, pct: int = 90) -> str
     return image(name, caption, pct)
 
 
-def item_md(it: dict, variants: dict, rows: list[dict], rstatus: dict | None = None) -> str:
+def route_cell(it: dict, rt: rd.Routes) -> str:
+    """The sourcing route of an item from parts/out/routes.csv: its 2-RX lines' routes, 'Not bought' when shelved."""
+    if it.get("shelved"):
+        return f"{rd.SHELVED_CHIP} (shelved)"
+    return " / ".join(rt.chips([str(r) for r in (it.get("refs") or {}).get("2rx", [])]))
+
+
+def item_md(it: dict, variants: dict, rows: list[dict], rstatus: dict | None = None, rt: rd.Routes | None = None) -> str:
     n = it["id"]
-    out = [f"## {n}. {esc(it['title'])}\n"]
+    rt = rt or rd.load()
+    out = [f"## {n}. {esc(it['title'])}{' (shelved)' if it.get('shelved') else ''}\n"]
+    if it.get("shelved"):
+        out.append(f"*Shelved {esc(str(it['shelved']))}: the 1-RX is on hold (the user). This section stays as the record; "
+                   "nothing is bought for it.*\n")
     out.append(f"**Why.** {esc(it['reason'])}.\n")
     status = f"{it['status']}"
     if it.get("decided"):
         status += "; " + "; ".join(it["decided"])
+    route_line = "" if it.get("shelved") else (
+        f" **Route, {rt.db}:** {esc(route_cell(it, rt))}. {esc(rd.item_text(rt, it))}")
     out.append(f"**Boards:** {esc(it['boards'])}. **Board change:** {esc(chip(it['board_change']))}. "
-               f"**How it is bought:** {esc(chip(it['route']))}. **Status:** {esc(status)}.\n")
+               f"**How it is bought (record):** {esc(chip(it['route']))}.{route_line} **Status:** {esc(status)}.\n")
     if it.get("awaiting_review"):
         rs = rstatus or {}
         names = ", ".join(f"{n} ({rs[n]})" if n in rs else n for n in it["awaiting_review"])
@@ -246,33 +260,70 @@ def followups_table(items: list[dict]) -> tuple[str, int]:
     return tb.md_table(["Item", "Follow-up", "Issue", "Where it closes", "Decision needed"], rows), len(rows)
 
 
-def final_table(rows: list[dict], board: str) -> str:
+def sourcing_route(r: dict, rt: rd.Routes) -> str:
+    """The sourcing route of a record row (2-RX: from parts/out/routes.csv; the shelved 1-RX has none)."""
+    if r["board"] != "2rx":
+        return "shelved"
+    got = rt.routes_of(fp.split_refs(r["refs"]))
+    return " / ".join(rd.LABEL[k] for k in got) or "-"
+
+
+def final_table(rows: list[dict], board: str, rt: rd.Routes) -> str:
     sel = [r for r in rows if r["board"] == board]
     return small(tb.md_table(
-        ["Refs", "Role", "Original", "Chosen", "LCSC", "Route", "Change", "Fitted", "Status"],
+        ["Refs", "Role", "Original", "Chosen", "LCSC", "Route (record)", "Route " + rt.db, "Change", "Fitted", "Status"],
         [[", ".join(fp.split_refs(r["refs"])), r["role"], r["original_mpn"], r["chosen_mpn"], r["lcsc"],
-          r["route"] or "-", r["change"], r["fitted"], r["status"]] for r in sel]))
+          r["route"] or "-", sourcing_route(r, rt) if r["fitted"] == "yes" and r["route"] else "-", r["change"],
+          r["fitted"], r["status"]] for r in sel]))
+
+
+def sourcing_table(dec: dict) -> str:
+    rows = [[str(d["date"]), d["title"], d["decision"], d["why"], d["fallback"],
+             ", ".join(str(i) for i in d.get("items") or []) or "-"] for d in dec["sourcing"]]
+    return tb.md_table(["Date", "Decision", "What", "Why", "Fallback", "Items"], rows)
+
+
+def counts_table(rt: rd.Routes) -> str:
+    c = rt.counts()
+    rows = [[rd.LABEL[k], c[k]["lines"], c[k]["to_buy"], c[k]["units"], f"{c[k]['usd']:,.2f}"] for k in rd.ROUTES]
+    rows.append(["All", sum(x["lines"] for x in c.values()), sum(x["to_buy"] for x in c.values()),
+                 sum(x["units"] for x in c.values()), f"{sum(x['usd'] for x in c.values()):,.2f}"])
+    return tb.md_table(["Route", "Lines", "Lines to buy", "Units to buy", "USD"], rows)
+
+
+def buy_now_table(rt: rd.Routes) -> str:
+    rows = [[p["refs"].replace(";", ", "), p["mpn"], p["buy_qty"], rd.LABEL[p["route"]],
+             f"{p['jlc_db_stock']} / {p['dk_stock'] if p['dk_stock'] != '' else 'no answer'}", p["unit_price"],
+             p["ext_price"]] for p in rt.buy_now()]
+    return tb.md_table(["Refs", "Part", "To buy", "Route", "Stock JLC / DigiKey", "Unit USD", "Ext USD"], rows)
 
 
 # ------------------------------------------------------------------------------ entry
 def facts_for(dec: dict, manifest: dict) -> dict:
     rows = fp.load_parts()
     items = dec["items"]
+    rt = rd.load()
     variants = manifest.get("variants_1rx") or {}
     dtab, nd = decisions_table(items)
     ftab, nf = followups_table(items)
+    shelved = [it for it in items if it.get("shelved")]
     return {
         "n_items": len(items), "n_decisions": nd, "n_followups": nf, "as_of": str(dec["as_of"]),
-        "t_outline": tb.md_table(["No", "Decision", "Boards", "Board change", "How it is bought", "Why"],
-                                 [[it["id"], it["title"], it["boards"], chip(it["board_change"]),
-                                   chip(it["route"]), it["reason"]] for it in items]),
-        "items_md": "\n".join(item_md(it, variants, rows, dec.get("review_status")) for it in items),
+        "t_outline": tb.md_table(["No", "Decision", "Boards", "Board change", "How it is bought (record)",
+                                  "Route " + rt.db, "Why"],
+                                 [[it["id"], it["title"] + (" (shelved)" if it.get("shelved") else ""), it["boards"],
+                                   chip(it["board_change"]), chip(it["route"]), route_cell(it, rt), it["reason"]]
+                                  for it in items]),
+        "items_md": "\n".join(item_md(it, variants, rows, dec.get("review_status"), rt) for it in items),
         "pending_items": ", ".join(f"item {it['id']} ({it['title'].split(' (')[0].split(':')[0]})"
                                    for it in items if it.get("status") == "pending review") or "none",
         "pending_items_n": sum(it.get("status") == "pending review" for it in items),
-        "not_accepted": ", ".join(f"{n} ({s})" for n, s in (dec.get("review_status") or {}).items()),
-        "t_final_2rx": final_table(rows, "2rx"), "t_final_1rx": final_table(rows, "1rx"),
+        "not_accepted": ", ".join(f"{n} ({s})" for n, s in (dec.get("review_status") or {}).items()) or "none",
+        "t_final_2rx": final_table(rows, "2rx", rt), "t_final_1rx": final_table(rows, "1rx", rt),
         "t_decisions": dtab, "t_followups": ftab,
+        "t_sourcing_decisions": sourcing_table(dec), "t_routes": counts_table(rt), "t_buy_now": buy_now_table(rt),
+        "route_title": rt.stamp(), "route_stamp": esc(rt.stamp()),
+        "shelved_items": ", ".join(str(it["id"]) for it in shelved), "n_shelved": len(shelved),
     }
 
 

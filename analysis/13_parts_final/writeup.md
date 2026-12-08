@@ -4,6 +4,25 @@ title: "Final parts for the 2-RX and 1-RX boards: the record of every parts deci
 
 # 1. Summary
 
+**The answer.** Stock of the 2-RX, 3 boards, by route ({{fact:route_stamp}}). The 1-RX is shelved
+(the user, 2026-12-08): its items stay below as the record, marked shelved, and nothing is bought for it.
+The buy-now lines are the global-sourcing parts and the VCO; the whole purchase list is in
+`parts/out/purchase_list.csv` and report 14.
+
+{{fact:t_routes}}
+
+Buy now:
+
+{{fact:t_buy_now}}
+
+## 1.0 The decisions of 2026-12-03 and 2026-12-08
+
+Each with its reason and its fallback. The sourcing rule of 2026-12-03 has three routes: JLC stock, JLC
+global sourcing (parts JLC orders from a supplier), and a part that is replaced. The items they touch are
+in section 2.
+
+{{fact:t_sourcing_decisions}}
+
 This report is the record of every parts decision on both boards: what changed, why, where the part is
 on the board and in the schematic, the options and analysis behind it, how it is bought and every
 follow-up still open. It follows the deck (`reports/13_parts_final_ppt.pdf`): the same {{fact:n_items}}
@@ -16,11 +35,9 @@ under `kicad/` or `kicad-1rx/` was changed; the changes are applied by par-04, p
 
 **Review status.** Rows of `parts/final_parts.csv` pending review: **{{fact:pending_n}}**. Items pending
 review: **{{fact:pending_items_n}}** ({{fact:pending_items}}). par-03 (accepted 2026-11-24, choices in
-`docs/par-03-choices.md`), par-09 (2026-11-24) and rx1-02 (2026-11-25) are accepted, so every row is
-`decided` or `applied`; an item is pending review only where it adds a choice no directive has settled.
-Directives not accepted yet whose content appears here: {{fact:not_accepted}}. Each is named in the
-section of every item that uses its content (stock numbers from the par-14 snapshot, simulation results
-from rx1-05), and its open choices are follow-ups. If a later directive reopens a row, it becomes
+`docs/par-03-choices.md`), par-09 (2026-11-24), rx1-02 (2026-11-25) and rx1-05 (2026-12-02) are accepted, so
+every row is `decided` or `applied`. Directives not accepted yet whose content appears here:
+{{fact:not_accepted}}. If a later directive reopens a row, it becomes
 `pending review` and the title slide of the deck must say so (the build stops until it does).
 
 The record holds {{fact:rows}} rows: {{fact:rows_2rx}} for the 2-RX (`kicad/`) and {{fact:rows_1rx}}
@@ -31,16 +48,15 @@ and {{fact:notfit_2rx}} not fitted (upstream DNP); the 1-RX has {{fact:refs_1rx}
 
 ## 1.1 The decisions
 
-Items 1 to 18 in the order of the deck outline. Boards: Both, 2-RX or 1-RX. The sections of this report
+Items 1 to 19 in the order of the deck outline. Boards: Both, 2-RX or 1-RX. The sections of this report
 carry the same numbers.
 
 {{fact:t_outline}}
 
 ## 1.2 Counts, both boards side by side
 
-Routes: `jlc-stock` is bought and placed by JLCPCB; `jlc-library` is bought by the user into the JLC
-parts library; `jlc-sourcing` is consigned through JLC global sourcing (2-RX only: the 1-RX has no
-consignment); `hand-solder` is bought from DigiKey and soldered by the user. Change classes: `none`
+Routes of the record: `jlc-stock` is bought and placed by JLCPCB; `jlc-library` is bought by the user into
+the JLC parts library; `jlc-sourcing` is ordered through JLC global sourcing; `hand-solder` is bought from DigiKey and soldered by the user. Change classes: `none`
 (as on upstream's schematic), `fields` (MPN or ordering fields only), `footprint` (new land pattern or
 pin map), `design` (circuit, net or DNP change). Status: `applied` means nothing is left to write (a ref
 with no part to buy, or DNP as on upstream's board); `decided` is every placed part whose MPN, LCSC or
@@ -70,7 +86,7 @@ all with where each closes and the decision needed. None was decided or closed b
 
 The records name no fallback for these {{fact:no_fallback_n}} lines. Anything missing goes back to the
 user; the agent did not pick one. One follow-up (in item 9, listed in appendix F) names them all, with the
-item of each (4, 9, 10, 12, 15 and 17). For the 1-RX a fallback must be in JLC stock (no consignment).
+item of each (4, 9, 10, 12, 15 and 17). Under the sourcing rule of 2026-12-03 a fallback may be bought through JLC global sourcing. The 1-RX lines are shelved.
 
 {{fact:t_no_fallback}}
 
@@ -91,22 +107,22 @@ exists. Every figure and table names its sources under it.
 ## A1. parts/final_parts.csv, 2-RX board (`kicad/`)
 
 The record of every ref group on the 2-RX. Columns: refs, role, original part, chosen part, LCSC number,
-route, change class, fitted, status. The record has more columns (manufacturer, DigiKey number, reason,
+route of the record, route of the stock check, change class, fitted, status. The record has more columns (manufacturer, DigiKey number, reason,
 evidence, analysis, fallback, applied by); the file is the full record.
 
 {{fact:t_final_2rx}}
 
 ## A2. parts/final_parts.csv, 1-RX board (`kicad-1rx/`)
 
-The same columns for the 1-RX.
+The same columns for the 1-RX, shelved on 2026-12-08: kept as the record.
 
 {{fact:t_final_1rx}}
 
 ## B. The 2-RX JLC sourcing order
 
 Quantities are refs per board times `board_quantity` of the target set ({{fact:n_boards}} boards of
-each type), without spares; par-14 adds spares and checks stock. Parts that JLC does not stock,
-consigned through JLC global sourcing. The 1-RX has none.
+each type), without spares; the purchase list at the top of this report adds spares and the stock of
+{{fact:route_stamp}}. Parts that JLC does not stock, ordered through JLC global sourcing. The 1-RX is shelved.
 
 {{fact:t_sourcing_2rx}}
 
