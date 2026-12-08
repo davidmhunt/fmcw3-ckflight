@@ -26,13 +26,13 @@ def v(i, goal=False):
 
 # ---- hand-worked values ---------------------------------------------------------------------------------------
 def test_sampling_and_data_path():
-    # 2.5 x 2 MHz = 5 MSPS; 2.5 x 3 MHz = 7.5 MSPS
-    assert v("adc_sample_rate_min_hz") == 5e6 and v("adc_sample_rate_min_hz", True) == 7.5e6
+    # 2.5 x 2 MHz = 5 MSPS; 2.5 x 3 MHz = 7.5 MSPS, which 40 MHz / N cannot give: N = 5 gives 8 MSPS (the user, 2026-12-08)
+    assert v("adc_sample_rate_min_hz") == 5e6 and v("adc_sample_rate_min_hz", True) == 8e6
     # 40 MSPS / 5 MSPS = 8; 40 / 7.5 = 5.33, so the largest integer ratio that keeps 7.5 MSPS is 5 (8 MSPS out)
     assert v("decimation_ratio_max") == 8 and v("decimation_ratio_max", True) == 5
     assert v("output_rate_hz") == 40e6 / 8 == 5e6 and v("output_rate_hz", True) == 40e6 / 5 == 8e6
-    # 4 bytes (two 16-bit channels) x 5 MSPS = 20 MB/s; x 7.5 MSPS = 30 MB/s; the as-built path moves 8.89 MB/s
-    assert v("host_stream_min_mbyte_s") == 20.0 and v("host_stream_min_mbyte_s", True) == 30.0
+    # 4 bytes (two 16-bit channels) x 5 MSPS = 20 MB/s; x 8 MSPS = 32 MB/s; the as-built path moves 8.89 MB/s
+    assert v("host_stream_min_mbyte_s") == 20.0 and v("host_stream_min_mbyte_s", True) == 32.0
     # images fold from output rate - IF max: 5 - 2 = 3 MHz; 8 - 3 = 5 MHz
     assert v("alias_stopband_edge_hz") == 3e6 and v("alias_stopband_edge_hz", True) == 5e6
 
@@ -45,7 +45,9 @@ def test_alias_rejection_by_hand():
     assert v("alias_rejection_db", True) == pytest.approx(15.156, abs=1e-3)
     # check by putting the rejection back: 7 bands attenuated by 17.587 dB add 0.5 dB
     assert 10 * math.log10(1 + 7 * 10 ** (-v("alias_rejection_db") / 10)) == pytest.approx(0.5, abs=1e-3)
-    assert LIMS["alias_rejection_db"]["status"] == "proposed" and LIMS["if_flatness_db"]["status"] == "proposed"
+    # both allowances were confirmed by the user on 2026-12-08
+    assert LIMS["alias_rejection_db"]["status"] == "set" and LIMS["if_flatness_db"]["status"] == "set"
+    assert LIMS["alias_rejection_db"]["date"] == LIMS["if_flatness_db"]["date"] == "2026-12-08"
     assert v("if_flatness_db") == 1.0
 
 
@@ -93,9 +95,12 @@ def test_if_trade_table_of_the_session():
     assert one["beam_deg"] == pytest.approx(25.0, abs=0.1) and three["beam_deg"] == pytest.approx(80.5, abs=0.1)
     assert five["any_beam"] and five["beam_deg"] == 180.0                    # 1234 Hz is above 4 v / lambda = 1151 Hz
     assert 743.9 < v("prf_min_any_beam_hz") < 1233.7                         # between the 3 MHz and 5 MHz cases
-    # sample rate 2.5 x f_IF and the stream: 5 / 7.5 (8 in practice) / 12.5 MSPS; 20 / 30 / 50 MB/s
+    # sample rate 2.5 x f_IF: 5 / 7.5 / 12.5 MSPS; integer decimation of 40 MSPS (N = 8, 5, 3) delivers 5 / 8 / 13.33 MSPS,
+    # and the stream is 4 bytes x that: 20 / 32 / 53.3 MB/s (the session table showed 30 and 50 at the unrounded rates)
     assert (two["fs_hz"], three["fs_hz"], three["fs_actual_hz"], five["fs_hz"]) == (5e6, 7.5e6, 8e6, 12.5e6)
-    assert (two["stream_mbyte_s"], three["stream_mbyte_s"], five["stream_mbyte_s"]) == (20.0, 30.0, 50.0)
+    assert five["fs_actual_hz"] == pytest.approx(40e6 / 3)
+    assert (two["stream_mbyte_s"], three["stream_mbyte_s"]) == (20.0, 32.0)
+    assert five["stream_mbyte_s"] == pytest.approx(4 * 40 / 3)
 
 
 # ---- the file -------------------------------------------------------------------------------------------------
@@ -114,9 +119,9 @@ def test_every_limit_is_formed_and_the_open_ones_say_what_settles_them():
                 lm.value(LIMS, i)
         else:
             assert e["value"] is not None
-    # derived limits dominate; the proposed ones are the two allowances awaiting the user; the rest are open
+    # derived limits dominate; the two allowances are set by the user (2026-12-08); nothing is proposed; the rest are open
     status = {s: sorted(i for i, e in LIMS.items() if e["status"] == s) for s in lm.STATUSES}
-    assert status["proposed"] == ["alias_rejection_db", "if_flatness_db"]
+    assert status["set"] == ["alias_rejection_db", "if_flatness_db"] and status["proposed"] == []
     assert set(status["open"]) == {"rx_noise_floor_max_dbm", "tx_rx_isolation_min_db", "leakage_phase_noise_dbm_hz", "spur_limit_dbm",
                                    "vco_supply_ripple_max_uv", "adc_headroom_db", "prf_min_for_beamwidth_hz", "tj_margin_c"}
     assert len(status["derived"]) == 17
@@ -142,6 +147,12 @@ def test_a_stale_stored_value_is_refused(tmp_path):
     p.write_text(yaml.safe_dump(data))
     with pytest.raises(lm.LimitError, match="adc_sample_rate_min_hz: stored value"):
         lm.load("default", p)
+
+
+def test_a_set_limit_needs_the_date_of_the_user(tmp_path):
+    data = yaml.safe_load(lm.LIMITS_PATH.read_text())
+    del next(e for e in data["limits"] if e["id"] == "if_flatness_db")["date"]
+    assert any("if_flatness_db: a set limit needs the date" in m for m in lm.validate(data))
 
 
 def test_a_missing_formula_and_a_guessed_open_value_are_refused(tmp_path):

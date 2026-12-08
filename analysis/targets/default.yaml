@@ -63,7 +63,7 @@ design:
     status: derived
     derived_from: 2.5 x if_max_hz (5 MSPS per channel)
     date: "2026-12-08"
-    note: REQ-04; per channel, after decimation. The 40 MSPS ADC clock gives 40/N, so 5 MSPS is N = 8; the stretch goal needs 7.5 MSPS, in practice 8 MSPS (N = 5)
+    note: REQ-04; per channel, after decimation. The 40 MSPS ADC clock gives 40/N, so 5 MSPS is N = 8; the 3 MHz stretch goal uses 8 MSPS (N = 5, integer decimation; the user, 2026-12-08), a 32 MB/s stream for both channels
   tx_power_dbm:
     value: 24.4
     unit: dBm
@@ -124,7 +124,7 @@ design:
     unit: mm
     status: set
     date: "2026-12-08"
-    note: REQ-08; the user said 10 to 20 mm as needed, so 20 is the upper end. Height on both edges, width on the side away from the SMAs; the RF chain stays. Whether per edge or in total is open (see docs/requirements.md)
+    note: REQ-08; 10 to 20 mm per edge as needed, so 20 is the upper end (confirmed 2026-12-08). Top edge, bottom edge and the side away from the SMAs; the RF chain stays; mounting holes and connector positions are not fixed (the housing follows the board)
   platform_speed_ms:
     value: 15
     unit: m/s

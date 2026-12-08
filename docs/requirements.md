@@ -29,12 +29,12 @@ fail or not shown at the worst case, at the cold and the hot end of the required
 |---|---|---|---|---|---|---|
 | REQ-01 | Use | requirement | drone-mounted SAR | 2-RX | set | spec-01, ana-09 |
 | REQ-02 | Band and chirp bandwidth | requirement | 5.60 to 5.90 GHz, 300 MHz | 2-RX | set (reconfirmed) | ana-03, ana-06 |
-| REQ-03 | IF band | requirement and goal | at most 20 kHz to 2 MHz; goal 3 MHz; flatness +/-1 dB | 2-RX | set; flatness proposed | ana-04, ana-03 |
-| REQ-04 | Output sample rate and host stream | requirement | at least 5 MSPS per channel, 20 MB/s | 2-RX | derived | ana-04, ana-07 |
+| REQ-03 | IF band | requirement and goal | at most 20 kHz to 2 MHz; goal 3 MHz; flatness +/-1 dB | 2-RX | set | ana-04, ana-03 |
+| REQ-04 | Output sample rate and host stream | requirement and goal | at least 5 MSPS per channel, 20 MB/s; goal 8 MSPS, 32 MB/s | 2-RX | derived | ana-04, ana-07 |
 | REQ-05 | TX power | requirement | at least 24.4 dBm at the TX SMA | 2-RX | set | ana-03, ana-01 |
 | REQ-06 | Ambient | requirement and goal | 0 to 70 C; goal -40 to 85 C | 2-RX | set | ana-01, ana-02 to ana-08 |
 | REQ-07 | 12 V input | requirement and goal | 12 V +/-5 %; 3 A goal; report above 5 A | 2-RX | set | ana-01, ana-02 |
-| REQ-08 | Board size | requirement | grows up to 10 to 20 mm; RF chain stays | 2-RX | set | layout-review, build |
+| REQ-08 | Board size | requirement | grows 10 to 20 mm per edge (top, bottom, non-SMA side); RF chain stays | 2-RX | set | layout-review, build |
 | REQ-09 | Platform speed | planning value | 15 m/s | 2-RX | set | ana-06, ana-09 |
 | REQ-10 | Quantity | requirement | 3 boards | 2-RX | set | build, par-21 |
 | REQ-11 | Band-limited decimation filter | firmware requirement | in the FPGA decimator | 2-RX | set | ana-04, ana-09 |
@@ -66,15 +66,15 @@ fail or not shown at the worst case, at the cold and the hot end of the required
 
 - **Value.** The board passes beat frequencies from at most **20 kHz** (`if_min_hz`, at the board;
   the firmware high-pass sets the working cut) to at least **2 MHz** (`if_max_hz`, required), with
-  **3 MHz** as the stretch goal. Passband flatness of **+/-1 dB** over the band is the agent's
-  proposal, waiting for the user's confirmation (limit `if_flatness_db`).
+  **3 MHz** as the stretch goal. Passband flatness is **+/-1 dB** over 20 kHz to 2 MHz (limit
+  `if_flatness_db`, confirmed by the user 2026-12-08).
 - **Why.** The user does not specify range. The IF band is what bounds the chirp: for the 300 MHz
   band, R = 999 m per millisecond of ramp time at 2 MHz (1499 m per ms at 3 MHz), so the chirp,
   and with it the range, stay the user's to design. The use case behind the choice is about 2 km at
   about 0.5 m resolution (not a requirement); the table under "Capabilities" shows what each IF
   limit costs for it.
 - **Board.** 2-RX. **Status.** Set 2026-12-08 (if_max_hz was set as a conservative bound on
-  2026-12-02). Flatness: proposed.
+  2026-12-02), flatness included.
 - **Verified by.** ana-04 (the IF response, the roll-off at 2 and 3 MHz, aliasing), ana-03 (the
   mixer output and its 49.9 ohm bias). As built the analog IF is -3 dB at 879 kHz and the high-pass
   is named 400 kHz: it does not meet this (finding N3).
@@ -82,8 +82,10 @@ fail or not shown at the worst case, at the cold and the hot end of the required
 ### REQ-04 Output sample rate and host stream
 
 - **Value.** At least **5 MSPS per channel** (2.5 x the 2 MHz IF maximum) and at least **20 MB/s**
-  to the host for both channels; for the 3 MHz goal 7.5 MSPS and 30 MB/s. The 40 MSPS ADC clock
-  gives 40/N, so 5 MSPS is N = 8 and the goal case lands on 8 MSPS (N = 5).
+  to the host for both channels. For the 3 MHz goal **8 MSPS** (40 MHz / 5, integer decimation)
+  and **32 MB/s**. The 40 MSPS ADC clock gives 40/N, so 5 MSPS is N = 8 and the goal case
+  (2.5 x 3 MHz = 7.5 MSPS, which 40/N cannot give) lands on 8 MSPS (N = 5), the user's choice of
+  2026-12-08.
 - **Why.** Derived from REQ-03 by the user's rule (the user, 2026-12-08). 4 bytes per sample pair
   (two 16-bit channels).
 - **Board.** 2-RX. **Status.** Derived 2026-12-08.
@@ -123,13 +125,13 @@ fail or not shown at the worst case, at the cold and the hot end of the required
 
 ### REQ-08 Board size
 
-- **Value.** The outline may grow by **up to 10 to 20 mm** as needed: in height on both edges, and
-  in width on the side away from the SMAs. The RF chain stays where it is; other parts may move.
-  The housing is designed around the board.
-- **Why.** Room for the changes of the change passes. The user said 10 to 20 mm; `board_growth_mm`
-  carries the upper end, 20. Open: whether 20 mm is per edge or in total, and whether the mounting
-  holes and connector positions are free (the housing follows the board).
-- **Board.** 2-RX. **Status.** Set 2026-12-08, with the open detail above.
+- **Value.** The outline may grow by **10 to 20 mm per edge** as needed, on three edges: the top,
+  the bottom and the side away from the SMAs. The RF chain stays where it is; other parts may move.
+  The mounting holes and the connector positions are not fixed: the housing is designed around the
+  board.
+- **Why.** Room for the changes of the change passes. `board_growth_mm` carries the upper end, 20
+  per edge (confirmed by the user, 2026-12-08).
+- **Board.** 2-RX. **Status.** Set 2026-12-08.
 - **Verified by.** layout-review (the room study), build (the outline resize).
 
 ### REQ-09 Platform speed
@@ -203,7 +205,7 @@ The numbers are arithmetic from REQ-02, REQ-03, REQ-04 and REQ-09 (`tools/limits
   beam that is **1151 Hz** at 15 m/s (a repetition interval of at most 869 us). The ramp time of
   the range window above takes part of that interval.
 - **Sampling.** 5 MSPS per channel (decimation 8 of the 40 MSPS clock) and 20 MB/s; 8 MSPS (decimation 5)
-  and 30 MB/s for the 3 MHz goal.
+  and 32 MB/s for the 3 MHz goal.
 - **Noise.** The thermal reference is kT0 = -173.98 dBm/Hz; the whole IF band (20 kHz to 2 MHz)
   holds -111.0 dBm at the antenna port for a 0 dB noise figure (add the noise figure); the
   noise figure of the board is on the parameter sheet.
@@ -219,8 +221,13 @@ centre, 52.1 mm; the session quoted 52.2 mm). PRF is taken as at least the Doppl
 |---|---|---|---|---|---|
 | 1 MHz | 4.00 ms | 249 Hz | 25 degrees | 2.5 MSPS | 10 MB/s |
 | **2 MHz (required)** | **2.00 ms** | **497 Hz** | **51 degrees** | **5 MSPS** | **20 MB/s** |
-| 3 MHz (goal) | 1.33 ms | 744 Hz | 81 degrees | 7.5 MSPS (8 in practice) | 30 MB/s |
-| 5 MHz | 0.80 ms | 1234 Hz | any | 12.5 MSPS | 50 MB/s |
+| 3 MHz (goal) | 1.33 ms | 744 Hz | 81 degrees | 8 MSPS | 32 MB/s |
+| 5 MHz | 0.80 ms | 1234 Hz | any | 13.3 MSPS | 53 MB/s |
+
+The sample rates are integer decimations of the 40 MSPS clock (2.5 x the IF maximum, rounded up to
+40/N). The table shown to the user on 2026-12-08 gave 7.5 MSPS and 30 MB/s for 3 MHz and 12.5 MSPS
+and 50 MB/s for 5 MHz; the user fixed the 3 MHz row at 8 MSPS and 32 MB/s, and the 5 MHz row
+follows the same rule.
 
 As built: the analog IF is -3 dB at 879 kHz, the output is 2 MSPS, and the data path moves at most
 8.89 MB/s.
@@ -244,10 +251,9 @@ starting point, and it differs from the requirements as follows (each is a findi
 
 ## Open items
 
-- Flatness of the IF band (+/-1 dB) and the 0.5 dB allowance behind the alias rejection: proposed, to be
-  confirmed by the user at the design review (`alias_rejection_db`, `if_flatness_db`).
-- Board growth: 20 mm per edge or in total; whether the mounting holes and the connector positions
-  are free (REQ-08).
+- Nothing proposed is left: the IF flatness of +/-1 dB and the 0.5 dB allowance behind the alias
+  rejection were confirmed by the user on 2026-12-08 (`if_flatness_db`, `alias_rejection_db`, both
+  `set`), as were the growth per edge and the free mounting holes and connectors (REQ-08).
 - Cold start below 0 C: not required (inferred); confirm only if it matters.
 - The limits that need the user's link budget (floor for the maximum range, spur criterion, ADC
   headroom, repetition rate for the antenna beam) are open in `limits.yaml` and reported on the

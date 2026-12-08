@@ -6,8 +6,9 @@ id, a unit, a status, a formula written out in words, a source and the directive
 
   derived   follows from set requirements and physical constants (value, and value_goal where the
             requirement has a goal variant: the 3 MHz stretch, the -40 / 85 C ambient goal)
-  proposed  needs an engineering allowance the agent proposes and the user confirms at the design
-            review (the allowance is a named constant below, quoted in the formula)
+  set       an engineering allowance the user has confirmed (carries `date`; the allowance is a named
+            constant below, quoted in the formula)
+  proposed  an allowance the agent proposes and the user has not yet confirmed (none today)
   open      the user has not settled what it depends on (range, antennas, the chirp, the spur
             criterion); `settles` says what settles it; it has no value and is reported on the
             board parameter sheet (docs/board-parameters.md) instead of being guessed
@@ -23,6 +24,7 @@ API:   load(targets="default") -> {id: entry with 'value', 'value_goal' recomput
 from __future__ import annotations
 
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -35,14 +37,15 @@ LIMITS_PATH = tg.TARGETS_DIR / "limits.yaml"
 C_M_S = tg.C_M_S
 K_B = 1.380649e-23            # J/K, CODATA 2019 (exact in the 2019 SI)
 T0_K = 290.0                  # the reference temperature of noise figure (IEEE), as rf-01 uses
-ADC_CLOCK_HZ = 40e6           # ADC sample clock; decimation is by an integer (docs/firmware-asbuilt.md section 3)
+ADC_CLOCK_HZ = tg.ADC_CLOCK_HZ  # ADC sample clock; decimation is by an integer (docs/firmware-asbuilt.md section 3)
 GAP_S = 10e-6                 # the as-built ramp delay between chirps (docs/firmware-asbuilt.md section 2)
-# proposed allowances (the user confirms at the design review; each is quoted in its limit's formula)
+# allowances the user confirmed on 2026-12-08 (each is quoted in its limit's formula)
 NF_ALLOWANCE_DB = 0.5         # noise-figure cost the folded-in alias bands may add
-FLATNESS_DB = 1.0             # IF passband flatness, plus or minus (runs/spec-01/notes.md: "proposed, confirm")
+FLATNESS_DB = 1.0             # IF passband flatness, plus or minus
 USE_CASE_RANGE_M = 2000.0     # the user's use case behind the IF limits (2 km at about 0.5 m): NOT a requirement
 
-STATUSES = ("derived", "proposed", "open")
+STATUSES = ("derived", "set", "proposed", "open")
+_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 REQUIRED_KEYS = ("id", "name", "unit", "status", "formula", "source", "verifies")
 
 
@@ -92,7 +95,8 @@ def doppler_prf_min_hz(speed_ms: float, wavelength: float, beam_deg: float = 180
 def if_trade(ts: dict, f_if_hz: float, range_m: float = USE_CASE_RANGE_M, gap_s: float = GAP_S) -> dict:
     """What an IF limit costs for the use case (range_m, the user's 2 km: not a requirement): the shortest ramp
     time T = 2 R B / (c f_IF), the repetition rate 1 / (T + gap), the widest antenna beam whose Doppler
-    bandwidth that rate samples, and the sample rate and host stream."""
+    bandwidth that rate samples, and the sample rate (2.5 x f_IF, and the integer decimation of the 40 MSPS clock
+    that delivers it: fs_actual_hz) and the host stream at that actual rate."""
     bw = tg.value(ts, "chirp_bandwidth_hz")
     t = 2 * range_m * bw / (C_M_S * f_if_hz)
     prf = 1.0 / (t + gap_s)
@@ -102,8 +106,9 @@ def if_trade(ts: dict, f_if_hz: float, range_m: float = USE_CASE_RANGE_M, gap_s:
     beam = 180.0 if s >= 1 else 2 * math.degrees(math.asin(s))
     fs = tg.OVERSAMPLE * f_if_hz
     m = decimation_ratio_max(fs)
-    return dict(f_if_hz=f_if_hz, t_s=t, prf_hz=prf, beam_deg=beam, any_beam=s >= 1, fs_hz=fs, fs_actual_hz=ADC_CLOCK_HZ / m,
-                stream_mbyte_s=tg.BYTES_PER_SAMPLE_PAIR * fs / 1e6)
+    fs_actual = ADC_CLOCK_HZ / m
+    return dict(f_if_hz=f_if_hz, t_s=t, prf_hz=prf, beam_deg=beam, any_beam=s >= 1, fs_hz=fs, fs_actual_hz=fs_actual,
+                stream_mbyte_s=tg.BYTES_PER_SAMPLE_PAIR * fs_actual / 1e6)
 
 
 def _pair(f, ts):
@@ -112,11 +117,13 @@ def _pair(f, ts):
 
 
 def _fs_min(ts):
-    return _pair(lambda f: tg.OVERSAMPLE * f, ts)
+    """Smallest output rate per channel: 2.5 x the IF maximum, rounded up to an integer decimation of the
+    40 MSPS clock (5 MSPS for 2 MHz; 7.5 MSPS becomes 8 MSPS for the 3 MHz goal)."""
+    return _pair(lambda f: tg.output_rate_hz(tg.OVERSAMPLE * f), ts)
 
 
 def _m(ts):
-    a, b = _fs_min(ts)
+    a, b = _pair(lambda f: tg.OVERSAMPLE * f, ts)
     return decimation_ratio_max(a), decimation_ratio_max(b)
 
 
@@ -134,7 +141,7 @@ def compute(ts: dict) -> dict:
         "adc_sample_rate_min_hz": _fs_min(ts),
         "decimation_ratio_max": (m1, m2),
         "output_rate_hz": (fs1, fs2),
-        "host_stream_min_mbyte_s": _pair(lambda f: tg.BYTES_PER_SAMPLE_PAIR * tg.OVERSAMPLE * f / 1e6, ts),
+        "host_stream_min_mbyte_s": _pair(lambda f: tg.BYTES_PER_SAMPLE_PAIR * tg.output_rate_hz(tg.OVERSAMPLE * f) / 1e6, ts),
         "alias_stopband_edge_hz": (fs1 - v("if_max_hz"), fs2 - v("if_max_stretch_hz")),
         "alias_rejection_db": (alias_rejection_db(m1), alias_rejection_db(m2)),
         "if_flatness_db": (FLATNESS_DB, None),
@@ -183,6 +190,8 @@ def validate(data: dict) -> list[str]:
                 errs.append(f"{i}: open limit has no value (reported on the parameter sheet, not guessed)")
         elif "value" not in e:
             errs.append(f"{i}: {st} limit needs a stored value")
+        if st == "set" and not _DATE.match(str(e.get("date", ""))):
+            errs.append(f"{i}: a set limit needs the date the user set it (YYYY-MM-DD)")
         if not isinstance(e.get("verifies", []), list):
             errs.append(f"{i}: verifies must be a list of directive ids")
     return errs

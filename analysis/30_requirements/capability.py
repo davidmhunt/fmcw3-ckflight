@@ -756,7 +756,7 @@ def write_outputs(d: dict, out: Path, ts: dict) -> list[Path]:
     save(fig, "if_max_trade")
     _csv(out / "if_max_trade.csv", ["if_max_mhz", "ramp_time_ms", "repetition_rate_hz", "widest_beam_deg", "sample_rate_msps", "host_stream_mb_s"],
          [[x["f_if_hz"] / 1e6, _r(x["t_s"] * 1e3, 3), _r(x["prf_hz"], 0), "any" if x["any_beam"] else _r(x["beam_deg"], 0),
-           _r(x["fs_hz"] / 1e6, 1), _r(x["stream_mbyte_s"], 0)] for x in d["if_trade"]])
+           _r(x["fs_actual_hz"] / 1e6, 2), _r(x["stream_mbyte_s"], 1)] for x in d["if_trade"]])   # integer decimation of 40 MSPS
     files.append(out / "if_max_trade.csv")
 
     # ---- headline json ---------------------------------------------------------------------------

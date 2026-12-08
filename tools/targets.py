@@ -67,6 +67,16 @@ NEGATIVE_OK = {"tx_power_dbm", "antenna_gain_dbi", "ambient_min_c", "ambient_max
                "ambient_goal_min_c", "ambient_goal_max_c"}
 OVERSAMPLE = 2.5           # sample rate over the largest IF frequency (the user, 2026-12-08)
 BYTES_PER_SAMPLE_PAIR = 4  # both channels, 16 bit each (docs/firmware-asbuilt.md section 5)
+ADC_CLOCK_HZ = 40e6        # ADC sample clock; the output rate is this over an integer decimation (docs/firmware-asbuilt.md section 3)
+
+
+def output_rate_hz(fs_min_hz: float) -> float:
+    """Smallest output rate at or above fs_min_hz that an integer decimation of the ADC clock gives:
+    40 MSPS / floor(40 MSPS / fs_min). 5 MSPS gives 5 MSPS (N = 8); 7.5 MSPS gives 8 MSPS (N = 5)."""
+    return ADC_CLOCK_HZ / int(ADC_CLOCK_HZ / fs_min_hz + 1e-9)
+
+
+
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -188,15 +198,16 @@ def derived(ts: dict) -> list[tuple[str, float, str, str]]:
     """Quantities that follow from set values: (name, value, unit, rule); range resolution is last."""
     d = ts["design"]
     v0, tol = d["supply_nominal_v"]["value"], d["supply_tolerance_pct"]["value"]
-    stretch = d["if_max_stretch_hz"]["value"]
+    fs_stretch = output_rate_hz(OVERSAMPLE * d["if_max_stretch_hz"]["value"])
     return [
         ("supply_min_v", v0 * (1 - tol / 100), "V", "nominal x (1 - tolerance)"),
         ("supply_max_v", v0 * (1 + tol / 100), "V", "nominal x (1 + tolerance)"),
-        ("sample_rate_stretch_hz", OVERSAMPLE * stretch, "Hz", f"{OVERSAMPLE:g} x if_max_stretch_hz"),
+        ("sample_rate_stretch_hz", fs_stretch, "Hz",
+         f"40 MHz / floor(40 MHz / ({OVERSAMPLE:g} x if_max_stretch_hz)): integer decimation, 8 MSPS"),
         ("host_stream_mbyte_s", BYTES_PER_SAMPLE_PAIR * d["sample_rate_hz"]["value"] / 1e6, "MB/s",
          f"{BYTES_PER_SAMPLE_PAIR} bytes (both channels) x sample_rate_hz"),
-        ("host_stream_stretch_mbyte_s", BYTES_PER_SAMPLE_PAIR * OVERSAMPLE * stretch / 1e6, "MB/s",
-         f"{BYTES_PER_SAMPLE_PAIR} bytes x {OVERSAMPLE:g} x if_max_stretch_hz"),
+        ("host_stream_stretch_mbyte_s", BYTES_PER_SAMPLE_PAIR * fs_stretch / 1e6, "MB/s",
+         f"{BYTES_PER_SAMPLE_PAIR} bytes x sample_rate_stretch_hz"),
         ("range_resolution_m", round(range_resolution_m(ts), 4), "m", "c / 2B"),
     ]
 

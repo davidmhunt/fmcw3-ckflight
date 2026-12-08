@@ -4,15 +4,16 @@
 #
 # status: derived  = follows from set requirements and constants (value; value_goal where the
 #                    requirement has a goal: the 3 MHz IF stretch, the -40 / 85 C ambient goal)
-#         proposed = needs an allowance the agent proposes and the user confirms at the design
-#                    review (named in the formula)
+#         set      = an engineering allowance the user confirmed (carries `date`; named in the formula)
+#         proposed = an allowance the agent proposes and the user has not confirmed (none today)
 #         open     = depends on something the user has not set (range, antennas, the chirp, the
 #                    spur criterion); no value, `settles` says what settles it; the board
 #                    parameter sheet (docs/board-parameters.md) reports it instead of guessing
 # tools/limits.py recomputes every value from the target set; tests/test_limits.py works each one
 # by hand. The 2-RX is the only board (the 1-RX is shelved, goal rx1-shelved).
 # Constants: k = 1.380649e-23 J/K, T0 = 290 K (rf-01), ADC clock 40 MSPS (docs/firmware-asbuilt.md
-# section 3), 4 bytes per output sample pair (both channels, 16 bit), 2.5 x IF max (REQ-04).
+# section 3), 4 bytes per output sample pair (both channels, 16 bit), 2.5 x IF max (REQ-04), rounded up to
+# an integer decimation of the 40 MSPS clock (the 3 MHz goal: 7.5 MSPS becomes 8 MSPS, 32 MB/s).
 limits:
   # ---- IF band, sampling and the data path (REQ-03, REQ-04, REQ-11) ----
   - id: adc_sample_rate_min_hz
@@ -20,17 +21,17 @@ limits:
     name: Smallest output sample rate per channel
     unit: Hz
     status: derived
-    formula: 2.5 x if_max_hz (goal2.5 x if_max_stretch_hz)
-    source: the user, 2026-12-08 (5 MSPS per channel, 2.5x the IF maximum)
+    formula: 40 MSPS / floor(40 MSPS / (2.5 x if_max_hz)) (goal, same with if_max_stretch_hz)
+    source: the user, 2026-12-08 (5 MSPS per channel, 2.5x the IF maximum; the stretch is 8 MSPS, 40 MHz / 5, integer decimation)
     verifies: [ana-04, ana-07]
     value: 5000000.0
-    value_goal: 7500000.0
+    value_goal: 8000000.0
   - id: decimation_ratio_max
     req: REQ-04
     name: Largest decimation of the 40 MSPS ADC clock that keeps the smallest rate
     unit: ratio
     status: derived
-    formula: floor(40 MSPS / adc_sample_rate_min_hz)
+    formula: floor(40 MSPS / (2.5 x if_max_hz)) (goal, same with if_max_stretch_hz)
     source: docs/firmware-asbuilt.md section 3 (40 MSPS ADC clock, decimation by an integer in the FIR core)
     verifies: [ana-04]
     value: 8
@@ -50,11 +51,11 @@ limits:
     name: Smallest stream to the host, both channels
     unit: MB/s
     status: derived
-    formula: 4 bytes x 2.5 x if_max_hz (goalif_max_stretch_hz); the as-built data path moves at most 8.89 MB/s
-    source: the user, 2026-12-08 (20 MB/s, 30 MB/s for the stretch); docs/firmware-asbuilt.md section 5
+    formula: 4 bytes x output_rate_hz (goal, the 8 MSPS of the stretch); the as-built data path moves at most 8.89 MB/s
+    source: the user, 2026-12-08 (20 MB/s; 32 MB/s for the stretch at 8 MSPS); docs/firmware-asbuilt.md section 5
     verifies: [ana-07]
     value: 20.0
-    value_goal: 30.0
+    value_goal: 32.0
   - id: alias_stopband_edge_hz
     req: REQ-03
     name: Frequency above which the decimation filter must reject
@@ -69,9 +70,10 @@ limits:
     req: REQ-03
     name: Stop-band rejection so folded noise costs at most 0.5 dB of noise figure
     unit: dB
-    status: proposed
-    formula: 10 log10((M - 1) / (10^(0.5/10) - 1)) with M = decimation_ratio_max; flat noise density, no credit for the analog roll-off. The 0.5 dB allowance is the agent's proposal
-    source: noise folding of M - 1 image bands of equal density (rf-01 level_plan fold_factors is the as-built case); allowance to be confirmed
+    status: set
+    date: "2026-12-08"
+    formula: 10 log10((M - 1) / (10^(0.5/10) - 1)) with M = decimation_ratio_max; flat noise density, no credit for the analog roll-off. The 0.5 dB allowance is the user's (set 2026-12-08)
+    source: noise folding of M - 1 image bands of equal density (rf-01 level_plan fold_factors is the as-built case); the user confirmed the 0.5 dB allowance on 2026-12-08
     verifies: [ana-04, ana-08]
     value: 17.5867252085256
     value_goal: 15.156344721662654
@@ -79,9 +81,10 @@ limits:
     req: REQ-03
     name: IF passband flatness over the IF band, plus or minus
     unit: dB
-    status: proposed
-    formula: 1.0 (proposed)
-    source: runs/spec-01/notes.md ("flatness proposed +/-1 dB over the band; confirm")
+    status: set
+    date: "2026-12-08"
+    formula: 1.0 (set by the user)
+    source: the user, 2026-12-08 (plus or minus 1 dB over 20 kHz to 2 MHz, confirmed)
     verifies: [ana-04]
     value: 1.0
     value_goal: null

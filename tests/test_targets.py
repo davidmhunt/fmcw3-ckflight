@@ -53,9 +53,10 @@ def test_derived_quantities_by_hand():
     ts = tg.load("default")
     dv = {n: v for n, v, _u, _r in tg.derived(ts)}
     assert dv["supply_min_v"] == pytest.approx(11.4) and dv["supply_max_v"] == pytest.approx(12.6)
-    assert dv["sample_rate_stretch_hz"] == pytest.approx(7.5e6)           # 2.5 x 3 MHz
+    # 2.5 x 3 MHz = 7.5 MSPS; 40 MHz / 7.5 MSPS = 5.33, so the integer decimation is 5: 40 / 5 = 8 MSPS (the user, 2026-12-08)
+    assert dv["sample_rate_stretch_hz"] == pytest.approx(8e6)
     assert dv["host_stream_mbyte_s"] == pytest.approx(20.0)               # 4 bytes x 5 MSPS
-    assert dv["host_stream_stretch_mbyte_s"] == pytest.approx(30.0)       # 4 bytes x 7.5 MSPS
+    assert dv["host_stream_stretch_mbyte_s"] == pytest.approx(32.0)       # 4 bytes x 8 MSPS
     assert dv["range_resolution_m"] == pytest.approx(0.4996, abs=1e-4)    # c / (2 x 300 MHz)
     assert list(dv)[-1] == "range_resolution_m"
 
