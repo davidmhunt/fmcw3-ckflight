@@ -8,10 +8,10 @@ slides:
 - layout: bullet
   title: Result at a glance
   bullets:
-  - 'At typical levels: 24.43 dBm at the SMA (0.57 dB under the 25 dBm target), LO 3.10 dBm at the mixer (-10 to +10 dBm allowed), ADF4158 RFIN -4.15 dBm.'
+  - 'At typical levels: 24.43 dBm at the SMA (0.03 dB over the 24.4 dBm target), LO 3.10 dBm at the mixer (-10 to +10 dBm allowed), ADF4158 RFIN -4.15 dBm.'
   - '3 checks fail: LO drive at the ADL5802, PA off (-28.90 dBm at best); ADF4158 phase detector (40 MHz in firmware); IF beat against the output band (3.00 MHz at 1500 m against 1 MHz).'
-  - 'Thin margins (2-RX, under 3 dB): PA U14 to its 1 dB point (TX) 1.57 dB; LO at U29, upper limit (PA on) 2.90 dB; ADF4158 RFIN window 2.85 dB; Gain block U9 1 dB point (leakage) 2.17 dB; ADC full scale (strong target) 0.85 dB.'
-  - 'Range: the IF band carries about 499.7 m, not the 1500 m target; as built the range for 1 m2 is 898 m on the 2-RX and 733 m on the 1-RX (ideal filter 1432 m).'
+  - 'Thin margins (2-RX, under 3 dB): PA U14 to its 1 dB point (TX) 1.57 dB; LO at U29, upper limit (PA on) 2.90 dB; ADF4158 RFIN window 2.85 dB; Gain block U9 1 dB point (leakage) 2.20 dB; ADC full scale (strong target) 0.88 dB.'
+  - 'Range: the IF band carries about 499.7 m, not the 1500 m target; as built the range for 1 m2 is 896 m on the 2-RX and 732 m on the 1-RX (ideal filter 1430 m).'
   - 10 findings ranked by risk (2 high, 6 medium, 2 low) and 7 decisions for you; nothing under kicad/ or kicad-1rx/ was changed.
   sources: level_plan.json; levels.csv; passives.csv
 - layout: table
@@ -37,7 +37,7 @@ slides:
   width: 12.4
   y: 1.15
   bullets:
-  - Receive levels are TX leakage at 40 dB isolation (-15.57 dBm at the antenna); a 100 m2 target at 20 m gives -30.32 dBm. Chain 2 (P2, U16, U13, U28) is identical.
+  - Receive levels are TX leakage at 40 dB isolation (-15.60 dBm at the antenna); a 100 m2 target at 20 m gives -30.35 dBm. Chain 2 (P2, U16, U13, U28) is identical.
   - 'Box edge is the worst margin of the stage over all corners: green pass (3 dB or more), amber marginal, red fail, grey no limit. 1-RX: same TX and LO, one receive path, TDK baluns, AD9237, LT6231.'
   sources: chain.yaml (netlist trace); levels.csv tx_typ, lo_pa_on_typ, pll_typ, rx_p1_leakage; level_plan.json
 - layout: table
@@ -114,7 +114,7 @@ slides:
   width: 11.2
   y: 1.2
   bullets:
-  - 'Negative or under 3 dB is a finding: LO with the PA off (18.90 dB short), U9 on leakage (2.17 dB), the ADC on a strong target (0.85 dB), PA at the high corner (1.57 dB), LO at the high corner (2.90 dB).'
+  - 'Negative or under 3 dB is a finding: LO with the PA off (18.90 dB short), U9 on leakage (2.20 dB), the ADC on a strong target (0.88 dB), PA at the high corner (1.57 dB), LO at the high corner (2.90 dB).'
   sources: levels.csv; level_plan.json lo, pll, rx; margin_ok_db
 - layout: table
   title: 'Checks: pass, marginal or fail'
@@ -192,7 +192,7 @@ slides:
   width: 12.2
   y: 1.2
   bullets:
-  - Medium risk, both boards. At the target-set isolation of 40 dB the leakage is -15.57 dBm at the antenna port and the gain block U9 (U13 on 2-RX chain 2) has 2.17 dB to its 1 dB point (marginal; the LNA U11 has 11.57 dB). Isolation of 40.83 dB gives 3 dB. A 20 dBsm target nearer than 7.6 m compresses U9 on its own. The note on sheet rx1 gives U9 an IP1dB of -3 dBm; this plan reads -0.5 dBm from the datasheet graph (+-0.5 dB), and at -3 dBm the margin would be -0.33 dB. Isolation is an assumed value.
+  - Medium risk, both boards. At the target-set isolation of 40 dB the leakage is -15.60 dBm at the antenna port and the gain block U9 (U13 on 2-RX chain 2) has 2.20 dB to its 1 dB point (marginal; the LNA U11 has 11.60 dB). Isolation of 40.80 dB gives 3 dB. A 20 dBsm target nearer than 7.5 m compresses U9 on its own. The note on sheet rx1 gives U9 an IP1dB of -3 dBm; this plan reads -0.5 dBm from the datasheet graph (+-0.5 dB), and at -3 dBm the margin would be -0.30 dB. Isolation is an assumed value.
   - 'Where: U9 and U11 on sheet rx1 (U13, U16 on rx2).'
   sources: ti-trf37a73-datasheet (OP1dB, gain); levels.csv rx_p1_leakage; level_plan.json rx_p1.compression
 - layout: figure
@@ -201,7 +201,7 @@ slides:
   width: 10.4
   y: 1.2
   bullets:
-  - A 1500 m target at 300 MHz in 1 ms gives a 3.00 MHz beat. The 2 MSPS output carries 1 MHz (499.7 m), the analog IF falls 3 dB at 879 kHz (439.2 m) and the firmware 400 kHz high-pass starts at 199.9 m. Fail against the target; the range target is assumed, not set.
+  - A 1500 m target at 300 MHz in 1 ms gives a 3.00 MHz beat. The 2 MSPS output carries 1 MHz (499.7 m), the analog IF falls 3 dB at 879 kHz (439.2 m) and the firmware 400 kHz high-pass starts at 199.9 m. Fail against the target; the range target is open.
   sources: level_plan.json beat, if_band; firmware survey (40 MSPS, decimate 20, 400 kHz high-pass)
 - layout: table
   title: 1-RX board against the 2-RX board

@@ -144,12 +144,13 @@ def test_noise_figures_agree_with_the_rf01_model(result):
 
 def test_headline_max_range_1m2_10dbi(result):
     h = cap.headline(result)["max_range_1m2_10dbi_m"]
-    # independent: linear radar equation with the model's own NF, TX 24.43 dBm, 13 dB detection
+    # independent: linear radar equation with the model's own NF, TX 24.4 dBm (the target set, 2026-12-08; the typical
+    # chain is 24.43 dBm), 13 dB detection
     def r(nf_db, t):
         pmin = 1e-3 * 10 ** ((-173.977 + 10 * math.log10(1 / t) + nf_db + 13) / 10)
         pt = 1e-3 * 10 ** (result["tx_dbm"] / 10)
         return (pt * 100 * LAMBDA ** 2 / ((4 * math.pi) ** 3 * pmin)) ** 0.25
-    assert result["tx_dbm"] == pytest.approx(24.43, abs=0.01)
+    assert result["tx_dbm"] == pytest.approx(24.4, abs=0.01)
     assert h["2rx_as_built_T100us"] == pytest.approx(r(result["nf_db"]["2rx"]["as_built"], 100e-6), rel=2e-3)
     assert h["2rx_ideal_T1000us"] == pytest.approx(r(result["nf_db"]["2rx"]["ideal"], 1e-3), rel=2e-3)
     assert h["2rx_as_built_T100us"] == pytest.approx(201, abs=3)

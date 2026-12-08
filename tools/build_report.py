@@ -208,25 +208,66 @@ def wants_targets(adir: Path) -> bool:
     return not (isinstance(data, dict) and data.get("targets") is False)
 
 
-def with_targets_slide(slides: list[dict], build: Path, ts: dict, enabled: bool = True) -> list[dict]:
+def _table_pages(rows: list[list[str]]) -> list[list[list[str]]]:
+    """Split a table (header first) into pages that each fit the table layout, header repeated."""
+    spec = dt.SPECS["table"]
+    head, body = rows[0], rows[1:]
+    col_w = spec.body_box.width / len(head)
+    cost = lambda r: max(dt.estimate_height_in([c], col_w, spec.body_pt) for c in r) + 0.05  # noqa: E731
+    pages, cur, used = [], [], cost(head)
+    for r in body:
+        c = cost(r)
+        if cur and used + c > spec.body_box.height:
+            pages.append([head] + cur)
+            cur, used = [], cost(head)
+        cur.append(r)
+        used += c
+    pages.append([head] + cur)
+    return pages
+
+
+ALL_CSV = "targets_all.csv"
+
+
+def with_targets_slide(slides: list[dict], build: Path, ts: dict, enabled: bool = True,
+                       template: bool = False) -> list[dict]:
     """Write the target tables into build/ and put a design-targets slide (with the derived
-    range resolution), then a performance-targets slide if the set has any, right after the
-    title slide, so the design targets are printed first in every deck. With enabled=False
-    the slides are returned as they are."""
+    quantities and the range resolution), then a performance-targets slide if the set has any,
+    right after the title slide, so the design targets are printed first in every deck. With
+    enabled=False the slides are returned as they are.
+
+    A deck drawn on a template (template=True) gets one table slide holding all groups, design
+    first, which the template renderer splits over as many slides as it needs. A plain deck gets
+    its design table cut into pages that fit the plain table layout, then the performance slide."""
     if not enabled:
         return slides
     build.mkdir(exist_ok=True)
-    for name, groups in ((TARGETS_CSV, ("design", "derived")), (PERF_CSV, ("performance",))):
+    for name, groups in ((TARGETS_CSV, ("design", "derived")), (PERF_CSV, ("performance",)),
+                         (ALL_CSV, ("design", "performance", "derived"))):
         with open(build / name, "w", newline="") as f:
             csv.writer(f).writerows(tg.rows(ts, groups))
     if any(s.get("table") == TARGETS_CSV or s.get("targets") for s in slides):
         return slides
-    new = [{"layout": "table", "title": f"Design targets: {ts['name']}", "table": TARGETS_CSV,
-            "note": f"{tg.describe(ts)}. Range resolution is derived from the bandwidth, not set."}]
+    at = 1 if slides and slides[0].get("layout") == "title" else 0
+    if template:
+        one = {"layout": "table", "title": f"Design targets: {ts['name']}", "table": ALL_CSV, "size": 10.5,
+               "widths": [1.2, 3.0, 2.4, 0.9, 5.1], "bold_first": False,
+               "note": f"{tg.describe(ts)}. Design group first, then the performance group (the user's link budget and "
+                       "the chirp, open: placeholders), then the derived values; range resolution is derived from the bandwidth."}
+        return slides[:at] + [one] + slides[at:]
+    pages = _table_pages(tg.rows(ts, ("design", "derived")))
+    new = []
+    for i, page in enumerate(pages, 1):
+        name = TARGETS_CSV if len(pages) == 1 else f"targets_design_{i}.csv"
+        if len(pages) > 1:
+            with open(build / name, "w", newline="") as f:
+                csv.writer(f).writerows(page)
+        new.append({"layout": "table", "title": f"Design targets: {ts['name']}" + (f" ({i} of {len(pages)})" if len(pages) > 1 else ""),
+                    "table": name,
+                    "note": f"{tg.describe(ts)}. Range resolution is derived from the bandwidth, not set."})
     if ts.get("performance"):
         new.append({"layout": "table", "title": f"Performance targets: {ts['name']}", "table": PERF_CSV,
-                    "note": "Optional extras, printed after the design targets."})
-    at = 1 if slides and slides[0].get("layout") == "title" else 0
+                    "note": "The user's link-budget items and the chirp (open: placeholders), printed after the design targets."})
     return slides[:at] + new + slides[at:]
 
 
@@ -270,8 +311,8 @@ def main(argv: list[str] | None = None) -> int:
     print(tg.format_table(ts))
     run_figures(adir, a.targets)
     build = adir / "build"
-    slides = with_targets_slide(load_deck(adir), build, ts, wants_targets(adir))
     template = load_template(adir)
+    slides = with_targets_slide(load_deck(adir), build, ts, wants_targets(adir), template is not None)
     errs = check_deck(slides, build, template) + check_report(adir, ts)
     if a.check and not soffice_bin():
         errs.append("soffice not found: the deck PDF export needs LibreOffice Impress (run through ./run)")

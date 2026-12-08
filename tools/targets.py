@@ -2,18 +2,28 @@
 """Load and validate a named system target set from analysis/targets/NAME.yaml.
 
 A set has two groups: `design` (required, printed first everywhere) and `performance`
-(optional extras, printed after). Range resolution is derived from the chirp bandwidth
-(c / 2B), never set.
+(optional extras, printed after: the user's own link-budget items, kept so older analyses still
+run). Range resolution is derived from the chirp bandwidth (c / 2B), never set.
+
+Each parameter has a `value`, a `unit` and a `status`:
+  set      the user's answer; carries `date` (YYYY-MM-DD) and may carry `reconfirmed`
+  derived  follows from set values by a stated rule; carries `derived_from` and `date`
+  open     the user has not settled it (for example range, antennas: their link budget);
+           carries `settles` (what settles it); `value` is a placeholder that older analyses
+           read, not a requirement
+  assumed  a guess (no longer used by the default set)
+An optional `bound` (min, max) says the value is a lower or upper bound (printed as >= or <=).
 
 usage: targets.py [NAME]   (prints the set, default "default")
 API:   load(name) -> {'name', 'description', 'design': {...}, 'performance': {...}};
        params(ts) -> design then performance as one ordered dict; value(ts, key);
        range_resolution_m(ts); describe(ts) -> one-line summary;
        rows(ts) -> [[group, parameter, value, unit, status], ...] (header first);
-       format_table(ts) -> markdown table.
+       derived(ts) -> [(name, value, unit, rule), ...]; format_table(ts) -> markdown table.
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -27,20 +37,37 @@ DESIGN = {
     "freq_min_ghz": "GHz",
     "freq_max_ghz": "GHz",
     "chirp_bandwidth_hz": "Hz",
+    "if_min_hz": "Hz",
+    "if_max_hz": "Hz",
+    "if_max_stretch_hz": "Hz",
     "sample_rate_hz": "Hz",
     "tx_power_dbm": "dBm",
-    "tx_rx_isolation_db": "dB",
+    "ambient_min_c": "degC",
+    "ambient_max_c": "degC",
+    "ambient_goal_min_c": "degC",
+    "ambient_goal_max_c": "degC",
+    "supply_nominal_v": "V",
+    "supply_tolerance_pct": "%",
+    "supply_current_goal_a": "A",
+    "supply_current_report_a": "A",
+    "board_growth_mm": "mm",
+    "platform_speed_ms": "m/s",
     "board_quantity": "boards",
 }
 PERFORMANCE = {
     "max_range_m": "m",
     "chirp_duration_s": "s",
     "antenna_gain_dbi": "dBi",
-    "if_max_hz": "Hz",
+    "tx_rx_isolation_db": "dB",
 }
 GROUPS = {"design": DESIGN, "performance": PERFORMANCE}
-STATUSES = ("assumed", "set")
-NEGATIVE_OK = {"tx_power_dbm", "antenna_gain_dbi"}
+STATUSES = ("assumed", "set", "derived", "open")
+BOUNDS = ("min", "max")
+NEGATIVE_OK = {"tx_power_dbm", "antenna_gain_dbi", "ambient_min_c", "ambient_max_c",
+               "ambient_goal_min_c", "ambient_goal_max_c"}
+OVERSAMPLE = 2.5           # sample rate over the largest IF frequency (the user, 2026-12-08)
+BYTES_PER_SAMPLE_PAIR = 4  # both channels, 16 bit each (docs/firmware-asbuilt.md section 5)
+_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 class TargetError(ValueError):
@@ -69,8 +96,17 @@ def _check_group(group: str, spec: dict, section, required: bool, label: str) ->
             errs.append(f"{label}: {key}.value must be positive, got {v}")
         if p.get("unit") != unit:
             errs.append(f"{label}: {key}.unit must be {unit!r}, got {p.get('unit')!r}")
-        if p.get("status") not in STATUSES:
-            errs.append(f"{label}: {key}.status must be one of {STATUSES}, got {p.get('status')!r}")
+        st = p.get("status")
+        if st not in STATUSES:
+            errs.append(f"{label}: {key}.status must be one of {STATUSES}, got {st!r}")
+        if st in ("set", "derived") and not _DATE.match(str(p.get("date", ""))):
+            errs.append(f"{label}: {key} is {st} and needs a date (YYYY-MM-DD), got {p.get('date')!r}")
+        if st == "derived" and not p.get("derived_from"):
+            errs.append(f"{label}: {key} is derived and needs derived_from")
+        if st == "open" and not p.get("settles"):
+            errs.append(f"{label}: {key} is open and needs settles (what settles it)")
+        if "bound" in p and p["bound"] not in BOUNDS:
+            errs.append(f"{label}: {key}.bound must be one of {BOUNDS}, got {p['bound']!r}")
     for key in section:
         if key not in spec:
             errs.append(f"{label}: unknown parameter {key} in {group}")
@@ -91,17 +127,30 @@ def validate(data, label: str = "targets") -> list[str]:
     if errs:
         return errs
     d = data["design"]
-    fmin, fmax = d["freq_min_ghz"]["value"], d["freq_max_ghz"]["value"]
+    v = lambda k: d[k]["value"]  # noqa: E731
+    fmin, fmax = v("freq_min_ghz"), v("freq_max_ghz")
     if fmin >= fmax:
         errs.append(f"{label}: freq_min_ghz ({fmin}) must be below freq_max_ghz ({fmax})")
     else:
         span_hz = (fmax - fmin) * 1e9
-        bw = d["chirp_bandwidth_hz"]["value"]
+        bw = v("chirp_bandwidth_hz")
         # GHz edges are inexact in binary floating point; allow 1 Hz of slack so a
         # bandwidth equal to the band is accepted.
         if bw > span_hz + 1.0:
             errs.append(f"{label}: chirp_bandwidth_hz ({bw:g}) exceeds freq_max_ghz - freq_min_ghz "
                         f"({span_hz:g} Hz)")
+    if not v("if_min_hz") < v("if_max_hz") <= v("if_max_stretch_hz"):
+        errs.append(f"{label}: need if_min_hz < if_max_hz <= if_max_stretch_hz")
+    fs = d["sample_rate_hz"]
+    if fs["status"] == "derived":
+        if abs(fs["value"] - OVERSAMPLE * v("if_max_hz")) > 1.0:
+            errs.append(f"{label}: derived sample_rate_hz ({fs['value']:g}) must be {OVERSAMPLE} x if_max_hz")
+    elif fs["value"] < 2 * v("if_max_hz"):
+        errs.append(f"{label}: sample_rate_hz ({fs['value']:g}) is below the Nyquist rate of if_max_hz")
+    if not v("ambient_goal_min_c") <= v("ambient_min_c") < v("ambient_max_c") <= v("ambient_goal_max_c"):
+        errs.append(f"{label}: the required ambient range must lie inside the goal range")
+    if v("supply_current_goal_a") > v("supply_current_report_a"):
+        errs.append(f"{label}: supply_current_goal_a must not exceed supply_current_report_a")
     return errs
 
 
@@ -135,10 +184,28 @@ def range_resolution_m(ts: dict) -> float:
     return C_M_S / (2 * value(ts, "chirp_bandwidth_hz"))
 
 
+def derived(ts: dict) -> list[tuple[str, float, str, str]]:
+    """Quantities that follow from set values: (name, value, unit, rule); range resolution is last."""
+    d = ts["design"]
+    v0, tol = d["supply_nominal_v"]["value"], d["supply_tolerance_pct"]["value"]
+    stretch = d["if_max_stretch_hz"]["value"]
+    return [
+        ("supply_min_v", v0 * (1 - tol / 100), "V", "nominal x (1 - tolerance)"),
+        ("supply_max_v", v0 * (1 + tol / 100), "V", "nominal x (1 + tolerance)"),
+        ("sample_rate_stretch_hz", OVERSAMPLE * stretch, "Hz", f"{OVERSAMPLE:g} x if_max_stretch_hz"),
+        ("host_stream_mbyte_s", BYTES_PER_SAMPLE_PAIR * d["sample_rate_hz"]["value"] / 1e6, "MB/s",
+         f"{BYTES_PER_SAMPLE_PAIR} bytes (both channels) x sample_rate_hz"),
+        ("host_stream_stretch_mbyte_s", BYTES_PER_SAMPLE_PAIR * OVERSAMPLE * stretch / 1e6, "MB/s",
+         f"{BYTES_PER_SAMPLE_PAIR} bytes x {OVERSAMPLE:g} x if_max_stretch_hz"),
+        ("range_resolution_m", round(range_resolution_m(ts), 4), "m", "c / 2B"),
+    ]
+
+
 def describe(ts: dict) -> str:
     p = params(ts)
-    n = sum(v["status"] == "assumed" for v in p.values())
-    return f"target set '{ts['name']}' ({n} of {len(p)} values assumed)"
+    c = {s: sum(v["status"] == s for v in p.values()) for s in STATUSES}
+    extra = "".join(f", {c[s]} {s}" for s in ("open", "derived") if c[s])
+    return f"target set '{ts['name']}' ({c['assumed']} of {len(p)} values assumed{extra})"
 
 
 def _fmt(v: float) -> str:
@@ -148,15 +215,17 @@ def _fmt(v: float) -> str:
 def rows(ts: dict, groups: tuple[str, ...] = ("design", "performance", "derived")) -> list[list[str]]:
     """Header plus one row per target: design first, performance next, derived last.
 
-    `groups` selects which of design, performance and derived to include."""
+    `groups` selects which of design, performance and derived to include. A bound parameter
+    is printed with >= or <=."""
     out = [["Group", "Parameter", "Value", "Unit", "Status"]]
     for group in ("design", "performance"):
         if group in groups:
             for k, p in ts.get(group, {}).items():
-                out.append([group, k, _fmt(p["value"]), p["unit"], p["status"]])
+                pre = {"min": ">= ", "max": "<= "}.get(p.get("bound"), "")
+                out.append([group, k, pre + _fmt(p["value"]), p["unit"], p["status"]])
     if "derived" in groups:
-        out.append(["derived", "range_resolution_m", _fmt(round(range_resolution_m(ts), 4)), "m",
-                    "derived: c / 2B"])
+        for name, val, unit, rule in derived(ts):
+            out.append(["derived", name, _fmt(val), unit, f"derived: {rule}"])
     return out
 
 

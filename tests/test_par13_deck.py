@@ -45,7 +45,7 @@ def test_targets_in_plain_words_with_parameter_names():
     for key in tg.params(TS):
         assert key in rows, key
     assert rows["tx_power_dbm"][0] == "Transmit power"
-    assert rows["tx_power_dbm"][1] == "25 dBm (316 mW)"
+    assert rows["tx_power_dbm"][1] == "24.4 dBm (275 mW)"      # set 2026-12-08 (was 25 dBm)
     assert rows["chirp_bandwidth_hz"][1] == "300 MHz"
     heads = [r[0] for r in SLIDES[1]["rows"] if not r[1]]       # design group first, then the optional one
     assert heads[0].startswith("Required") and heads[1].startswith("Optional")

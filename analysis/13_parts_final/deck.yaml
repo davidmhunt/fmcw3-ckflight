@@ -25,15 +25,51 @@ slides:
   - - Chirp bandwidth
     - 300 MHz
     - chirp_bandwidth_hz
-  - - ADC sample rate
-    - 2 MS/s
+  - - Lowest IF frequency (at most)
+    - 20 kHz
+    - if_min_hz
+  - - Largest IF frequency (required)
+    - 2 MHz
+    - if_max_hz
+  - - Largest IF frequency (stretch)
+    - 3 MHz
+    - if_max_stretch_hz
+  - - ADC sample rate (at least)
+    - 5 MS/s
     - sample_rate_hz
   - - Transmit power
-    - 25 dBm (316 mW)
+    - 24.4 dBm (275 mW)
     - tx_power_dbm
-  - - TX-to-RX antenna isolation
-    - 40 dB
-    - tx_rx_isolation_db
+  - - Ambient, required, low
+    - 0 C
+    - ambient_min_c
+  - - Ambient, required, high
+    - 70 C
+    - ambient_max_c
+  - - Ambient, goal, low
+    - -40 C
+    - ambient_goal_min_c
+  - - Ambient, goal, high
+    - 85 C
+    - ambient_goal_max_c
+  - - 12 V input, nominal
+    - 12 V
+    - supply_nominal_v
+  - - 12 V input, tolerance
+    - +/-5 %
+    - supply_tolerance_pct
+  - - 12 V current, goal
+    - 3 A
+    - supply_current_goal_a
+  - - 12 V current, report above
+    - 5 A
+    - supply_current_report_a
+  - - Board growth allowed
+    - up to 20 mm
+    - board_growth_mm
+  - - Platform speed (planning)
+    - 15 m/s
+    - platform_speed_ms
   - - Boards to build
     - 3 of each board
     - board_quantity
@@ -52,9 +88,9 @@ slides:
   - - Antenna gain
     - 18 dBi
     - antenna_gain_dbi
-  - - if_max_hz
-    - 2e+06
-    - if_max_hz
+  - - TX-to-RX antenna isolation
+    - 40 dB
+    - tx_rx_isolation_db
   widths:
   - 4.9
   - 3.6
@@ -65,7 +101,7 @@ slides:
     0:
       Required: neutral
       Optional: neutral
-  note: 'Target set default. Set by the user: freq_min_ghz, freq_max_ghz, chirp_bandwidth_hz, tx_power_dbm, if_max_hz. Assumed until set: sample_rate_hz, tx_rx_isolation_db, board_quantity, max_range_m, chirp_duration_s, antenna_gain_dbi.'
+  note: 'Target set default. Set by the user (or derived from set values): freq_min_ghz, freq_max_ghz, chirp_bandwidth_hz, if_min_hz, if_max_hz, if_max_stretch_hz, tx_power_dbm, ambient_min_c, ambient_max_c, ambient_goal_min_c, ambient_goal_max_c, supply_nominal_v, supply_tolerance_pct, supply_current_goal_a, supply_current_report_a, board_growth_mm, platform_speed_ms, board_quantity, sample_rate_hz. Open (the user''s link budget, placeholders): max_range_m, chirp_duration_s, antenna_gain_dbi, tx_rx_isolation_db. Assumed until set: none.'
   sources:
   - analysis/targets/default.yaml
 - layout: outline

@@ -419,8 +419,9 @@ def test_tx_levels_hand_worked(plan):
         # + 32 dB PA = 24.93 dBm; - 0.5 dB to the SMA = 24.43 dBm
         assert tx["pa_out_dbm"] == pytest.approx(24.93, abs=0.01)
         assert tx["typ_sma_dbm"] == pytest.approx(24.43, abs=0.01)
-        assert tx["shortfall_db"] == pytest.approx(0.57, abs=0.01) and not tx["reaches_target"]
-        assert tx["used_dbm"] == tx["typ_sma_dbm"]                        # not the 25 dBm target
+        # the target set asks for 24.4 dBm (the user, 2026-12-08; it was 25 dBm): the typical chain reaches it by 0.03 dB
+        assert tx["shortfall_db"] == pytest.approx(24.4 - 24.43, abs=0.01) and tx["reaches_target"]
+        assert tx["used_dbm"] == tx["target_dbm"] == pytest.approx(24.4)  # the radar is run at the target, backed off 0.03 dB
         # PA input 1 dB point = 33 - 32 + 1 = +2 dBm: margin 9.07 dB typ
         assert tx["pa_margin_p1db_db"]["typ"] == pytest.approx(2 + 7.071, abs=0.01)
         # corners: low = -1 dBm VCO, 29.5 dB gain: 18.93 dBm; high = 36 dB gain, P1dB 29.5: input P1dB -5.5 dBm
@@ -517,29 +518,30 @@ def test_mixer_core_does_not_count_the_balun_twice(lp):
 def test_rx_compression_at_the_isolation_limit_hand_worked(plan):
     for board, path in (("2rx", "rx_p1"), ("2rx", "rx_p2"), ("1rx", "rx")):
         rx = plan[board]["rx"][path]
-        # 24.43 dBm - 40 dB isolation = -15.57 dBm at the LNA; LNA +13, DC block -0.1: -2.67 dBm at the TRF37A73
-        # input, whose input P1dB is 9.3 - 10.8 + 1 = -0.5 dBm (stages.csv gain 10.8 dB): margin 2.17 dB
-        assert rx["leakage"]["p_antenna_dbm"] == pytest.approx(24.43 - 40, abs=0.01)
+        # 24.4 dBm (the target set, 2026-12-08) - 40 dB isolation = -15.6 dBm at the LNA; LNA +13, DC block -0.1:
+        # -2.7 dBm at the TRF37A73 input, whose input P1dB is 9.3 - 10.8 + 1 = -0.5 dBm (stages.csv gain 10.8 dB):
+        # margin 2.2 dB
+        assert rx["leakage"]["p_antenna_dbm"] == pytest.approx(24.4 - 40, abs=0.01)
         w = rx["leakage"]["worst"]
         assert w["refdes"] in ("U9", "U13") and w["kind"] == "compression"
-        assert w["margin_db"] == pytest.approx((9.3 - 10.8 + 1) - (-15.57 + 13 - 0.1), abs=0.01)
+        assert w["margin_db"] == pytest.approx((9.3 - 10.8 + 1) - (-15.6 + 13 - 0.1), abs=0.01)
         assert rx["compression"]["status"] == "marginal"
         # isolation that restores 3 dB at that stage
         assert rx["compression"]["isolation_for_3db_margin_db"] == pytest.approx(40 + 3 - w["margin_db"], abs=0.01)
         # mixer input level: -2.67 + 10.8 - 0.1 - balun - 0.1, below the +13 dBm input P1dB
         bal = 0.73 if board == "2rx" else 0.8
-        assert rx["leakage"]["p_mixer_in_dbm"] == pytest.approx(-15.57 + 13 - 0.1 + 10.8 - 0.1 - bal - 0.1, abs=0.01)
+        assert rx["leakage"]["p_mixer_in_dbm"] == pytest.approx(-15.6 + 13 - 0.1 + 10.8 - 0.1 - bal - 0.1, abs=0.01)
 
 
 def test_rx_sensitivity_and_range_hand_worked(lp, plan):
     rx = plan["2rx"]["rx"]["rx_p1"]
     s = rx["sensitivity"]
-    assert s["tx_dbm"] == pytest.approx(24.43, abs=0.01) and s["bin_hz"] == pytest.approx(1000.0)
+    assert s["tx_dbm"] == pytest.approx(24.4, abs=0.01) and s["bin_hz"] == pytest.approx(1000.0)
     for k in ("rf_only", "ideal_filter", "as_built"):
         d = s[k]
         assert d["noise_floor_dbm"] == pytest.approx(-173.98 + 30 + d["nf_db"], abs=0.01)
         assert d["min_signal_dbm"] == pytest.approx(d["noise_floor_dbm"] + 13, abs=1e-9)
-        assert lp.radar_pr_dbm(24.43, 18, 18, 1.0, d["max_range_m"]) == pytest.approx(d["min_signal_dbm"], abs=0.02)
+        assert lp.radar_pr_dbm(24.4, 18, 18, 1.0, d["max_range_m"]) == pytest.approx(d["min_signal_dbm"], abs=0.02)
     assert s["rf_only"]["nf_db"] < s["ideal_filter"]["nf_db"] < s["as_built"]["nf_db"]
     assert s["rf_only"]["max_range_m"] > s["ideal_filter"]["max_range_m"] > s["as_built"]["max_range_m"]
     # RF-only NF: the cascade of the chain file, at the mixer output (stages.csv gain, NF)
@@ -647,17 +649,17 @@ def test_a_different_target_set_changes_the_plan(lp):
     ts = targets.load("default")
     low = copy.deepcopy(ts)
     low["design"]["tx_power_dbm"]["value"] = 20
-    low["design"]["tx_rx_isolation_db"]["value"] = 50
+    low["performance"]["tx_rx_isolation_db"]["value"] = 50       # an open placeholder since 2026-12-08, still read by this model
     low["performance"]["antenna_gain_dbi"]["value"] = 10
     a, b = lp.analyse_board("2rx", ts), lp.analyse_board("2rx", low)
     assert b["tx"]["used_dbm"] == 20 and b["tx"]["reaches_target"]            # the chain exceeds 20 dBm: back off to the target
-    assert a["tx"]["used_dbm"] == pytest.approx(24.43, abs=0.01)
+    assert a["tx"]["used_dbm"] == pytest.approx(24.4, abs=0.01)
     pa, pb = a["rx"]["rx_p1"], b["rx"]["rx_p1"]
     assert pb["leakage"]["p_antenna_dbm"] == pytest.approx(20 - 50, abs=1e-9)
     assert pb["compression"]["status"] == "pass"                               # 50 dB isolation clears it
-    # range scales with (Pt Gt Gr)^(1/4): -4.43 dB power and -16 dB of antenna gain = -20.43 dB -> x 0.3077
+    # range scales with (Pt Gt Gr)^(1/4): -4.4 dB power and -16 dB of antenna gain = -20.4 dB -> x 0.3090
     ratio = pb["sensitivity"]["ideal_filter"]["max_range_m"] / pa["sensitivity"]["ideal_filter"]["max_range_m"]
-    assert ratio == pytest.approx(10 ** (-(4.43 + 16) / 40), rel=2e-3)
+    assert ratio == pytest.approx(10 ** (-(4.4 + 16) / 40), rel=2e-3)
 
 
 def test_corner_numbers_are_in_the_stage_sources(lp, rows):

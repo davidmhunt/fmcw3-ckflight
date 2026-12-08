@@ -78,7 +78,7 @@
     "output_nyquist_hz": 1000000.0,
     "output_rate_hz": 2000000.0,
     "target_if_max_hz": 2000000,
-    "target_sample_rate_hz": 2000000
+    "target_sample_rate_hz": 5000000
    },
    "lo": {
     "limits": {
@@ -191,14 +191,14 @@
      "compression": {
       "basis": "TX leakage at the target set isolation",
       "isolation_db": 40,
-      "isolation_for_3db_margin_db": 40.83,
+      "isolation_for_3db_margin_db": 40.8,
       "limiting": {
        "antenna_dbm": -13.4,
        "refdes": "U9",
        "stage": "p1_gain"
       },
       "status": "marginal",
-      "strong_min_range_m": 7.5516,
+      "strong_min_range_m": 7.5386,
       "strong_target": {
        "antenna_dbm": -13.4,
        "refdes": "U9",
@@ -211,17 +211,17 @@
      },
      "leakage": {
       "adc_fs_peak_v": 1.0,
-      "adc_margin_db": 19.6531,
-      "adc_peak_v": 0.1041,
+      "adc_margin_db": 19.6831,
+      "adc_peak_v": 0.1037,
       "adc_status": "pass",
       "beat_hz": 300.0,
-      "p_antenna_dbm": -15.57,
-      "p_if_dbm": 4.86,
-      "p_mixer_in_dbm": 7.13,
+      "p_antenna_dbm": -15.6,
+      "p_if_dbm": 4.83,
+      "p_mixer_in_dbm": 7.1,
       "status": "marginal",
       "worst": {
        "kind": "compression",
-       "margin_db": 2.17,
+       "margin_db": 2.2,
        "refdes": "U9",
        "stage": "p1_gain"
       }
@@ -237,44 +237,44 @@
      },
      "sensitivity": {
       "as_built": {
-       "max_range_m": 733.2465,
+       "max_range_m": 731.9813,
        "min_signal_dbm": -112.8884,
        "nf_db": 18.0867,
        "noise_floor_dbm": -125.8884,
-       "snr_at_target_range_db": 0.5663
+       "snr_at_target_range_db": 0.5363
       },
       "bin_hz": 1000.0,
       "ideal_filter": {
-       "max_range_m": 1330.9826,
+       "max_range_m": 1328.686,
        "min_signal_dbm": -123.2453,
        "nf_db": 7.7299,
        "noise_floor_dbm": -136.2453,
-       "snr_at_target_range_db": 10.9232
+       "snr_at_target_range_db": 10.8932
       },
       "rcs_m2": 1.0,
       "rf_only": {
-       "max_range_m": 1873.8649,
+       "max_range_m": 1870.6316,
        "min_signal_dbm": -129.188,
        "nf_db": 1.7872,
        "noise_floor_dbm": -142.188,
-       "snr_at_target_range_db": 16.8659
+       "snr_at_target_range_db": 16.8359
       },
       "snr_detect_db": 13.0,
-      "tx_dbm": 24.43
+      "tx_dbm": 24.4
      },
      "strong": {
       "adc_fs_peak_v": 1.0,
-      "adc_margin_db": 0.9203,
-      "adc_peak_v": 0.8995,
+      "adc_margin_db": 0.9503,
+      "adc_peak_v": 0.8964,
       "adc_status": "marginal",
       "beat_hz": 40027.6914,
-      "p_antenna_dbm": -30.3196,
-      "p_if_dbm": -9.8896,
-      "p_mixer_in_dbm": -7.6196,
+      "p_antenna_dbm": -30.3496,
+      "p_if_dbm": -9.9196,
+      "p_mixer_in_dbm": -7.6496,
       "status": "pass",
       "worst": {
        "kind": "compression",
-       "margin_db": 16.9196,
+       "margin_db": 16.9496,
        "refdes": "U9",
        "stage": "p1_gain"
       }
@@ -291,12 +291,12 @@
      "typ": 9.07
     },
     "pa_out_dbm": 24.93,
-    "reaches_target": false,
-    "shortfall_db": 0.57,
+    "reaches_target": true,
+    "shortfall_db": -0.03,
     "status_pa": "marginal",
-    "target_dbm": 25,
+    "target_dbm": 24.4,
     "typ_sma_dbm": 24.43,
-    "used_dbm": 24.43
+    "used_dbm": 24.4
    }
   },
   "2rx": {
@@ -351,7 +351,7 @@
     "output_nyquist_hz": 1000000.0,
     "output_rate_hz": 2000000.0,
     "target_if_max_hz": 2000000,
-    "target_sample_rate_hz": 2000000
+    "target_sample_rate_hz": 5000000
    },
    "lo": {
     "limits": {
@@ -464,14 +464,14 @@
      "compression": {
       "basis": "TX leakage at the target set isolation",
       "isolation_db": 40,
-      "isolation_for_3db_margin_db": 40.83,
+      "isolation_for_3db_margin_db": 40.8,
       "limiting": {
        "antenna_dbm": -13.4,
        "refdes": "U9",
        "stage": "p1_gain"
       },
       "status": "marginal",
-      "strong_min_range_m": 7.5516,
+      "strong_min_range_m": 7.5386,
       "strong_target": {
        "antenna_dbm": -13.4,
        "refdes": "U9",
@@ -484,17 +484,17 @@
      },
      "leakage": {
       "adc_fs_peak_v": 1.0,
-      "adc_margin_db": 19.5831,
-      "adc_peak_v": 0.1049,
+      "adc_margin_db": 19.6131,
+      "adc_peak_v": 0.1046,
       "adc_status": "pass",
       "beat_hz": 300.0,
-      "p_antenna_dbm": -15.57,
-      "p_if_dbm": 4.93,
-      "p_mixer_in_dbm": 7.2,
+      "p_antenna_dbm": -15.6,
+      "p_if_dbm": 4.9,
+      "p_mixer_in_dbm": 7.17,
       "status": "marginal",
       "worst": {
        "kind": "compression",
-       "margin_db": 2.17,
+       "margin_db": 2.2,
        "refdes": "U9",
        "stage": "p1_gain"
       }
@@ -510,44 +510,44 @@
      },
      "sensitivity": {
       "as_built": {
-       "max_range_m": 897.6303,
+       "max_range_m": 896.0815,
        "min_signal_dbm": -116.4023,
        "nf_db": 14.5728,
        "noise_floor_dbm": -129.4023,
-       "snr_at_target_range_db": 4.0802
+       "snr_at_target_range_db": 4.0502
       },
       "bin_hz": 1000.0,
       "ideal_filter": {
-       "max_range_m": 1432.1194,
+       "max_range_m": 1429.6484,
        "min_signal_dbm": -124.5176,
        "nf_db": 6.4576,
        "noise_floor_dbm": -137.5176,
-       "snr_at_target_range_db": 12.1955
+       "snr_at_target_range_db": 12.1655
       },
       "rcs_m2": 1.0,
       "rf_only": {
-       "max_range_m": 1874.4313,
+       "max_range_m": 1871.197,
        "min_signal_dbm": -129.1932,
        "nf_db": 1.782,
        "noise_floor_dbm": -142.1932,
-       "snr_at_target_range_db": 16.8711
+       "snr_at_target_range_db": 16.8411
       },
       "snr_detect_db": 13.0,
-      "tx_dbm": 24.43
+      "tx_dbm": 24.4
      },
      "strong": {
       "adc_fs_peak_v": 1.0,
-      "adc_margin_db": 0.8503,
-      "adc_peak_v": 0.9067,
+      "adc_margin_db": 0.8803,
+      "adc_peak_v": 0.9036,
       "adc_status": "marginal",
       "beat_hz": 40027.6914,
-      "p_antenna_dbm": -30.3196,
-      "p_if_dbm": -9.8196,
-      "p_mixer_in_dbm": -7.5496,
+      "p_antenna_dbm": -30.3496,
+      "p_if_dbm": -9.8496,
+      "p_mixer_in_dbm": -7.5796,
       "status": "pass",
       "worst": {
        "kind": "compression",
-       "margin_db": 16.9196,
+       "margin_db": 16.9496,
        "refdes": "U9",
        "stage": "p1_gain"
       }
@@ -557,14 +557,14 @@
      "compression": {
       "basis": "TX leakage at the target set isolation",
       "isolation_db": 40,
-      "isolation_for_3db_margin_db": 40.83,
+      "isolation_for_3db_margin_db": 40.8,
       "limiting": {
        "antenna_dbm": -13.4,
        "refdes": "U13",
        "stage": "p2_gain"
       },
       "status": "marginal",
-      "strong_min_range_m": 7.5516,
+      "strong_min_range_m": 7.5386,
       "strong_target": {
        "antenna_dbm": -13.4,
        "refdes": "U13",
@@ -577,17 +577,17 @@
      },
      "leakage": {
       "adc_fs_peak_v": 1.0,
-      "adc_margin_db": 19.5831,
-      "adc_peak_v": 0.1049,
+      "adc_margin_db": 19.6131,
+      "adc_peak_v": 0.1046,
       "adc_status": "pass",
       "beat_hz": 300.0,
-      "p_antenna_dbm": -15.57,
-      "p_if_dbm": 4.93,
-      "p_mixer_in_dbm": 7.2,
+      "p_antenna_dbm": -15.6,
+      "p_if_dbm": 4.9,
+      "p_mixer_in_dbm": 7.17,
       "status": "marginal",
       "worst": {
        "kind": "compression",
-       "margin_db": 2.17,
+       "margin_db": 2.2,
        "refdes": "U13",
        "stage": "p2_gain"
       }
@@ -603,44 +603,44 @@
      },
      "sensitivity": {
       "as_built": {
-       "max_range_m": 897.6303,
+       "max_range_m": 896.0815,
        "min_signal_dbm": -116.4023,
        "nf_db": 14.5728,
        "noise_floor_dbm": -129.4023,
-       "snr_at_target_range_db": 4.0802
+       "snr_at_target_range_db": 4.0502
       },
       "bin_hz": 1000.0,
       "ideal_filter": {
-       "max_range_m": 1432.1194,
+       "max_range_m": 1429.6484,
        "min_signal_dbm": -124.5176,
        "nf_db": 6.4576,
        "noise_floor_dbm": -137.5176,
-       "snr_at_target_range_db": 12.1955
+       "snr_at_target_range_db": 12.1655
       },
       "rcs_m2": 1.0,
       "rf_only": {
-       "max_range_m": 1874.4313,
+       "max_range_m": 1871.197,
        "min_signal_dbm": -129.1932,
        "nf_db": 1.782,
        "noise_floor_dbm": -142.1932,
-       "snr_at_target_range_db": 16.8711
+       "snr_at_target_range_db": 16.8411
       },
       "snr_detect_db": 13.0,
-      "tx_dbm": 24.43
+      "tx_dbm": 24.4
      },
      "strong": {
       "adc_fs_peak_v": 1.0,
-      "adc_margin_db": 0.8503,
-      "adc_peak_v": 0.9067,
+      "adc_margin_db": 0.8803,
+      "adc_peak_v": 0.9036,
       "adc_status": "marginal",
       "beat_hz": 40027.6914,
-      "p_antenna_dbm": -30.3196,
-      "p_if_dbm": -9.8196,
-      "p_mixer_in_dbm": -7.5496,
+      "p_antenna_dbm": -30.3496,
+      "p_if_dbm": -9.8496,
+      "p_mixer_in_dbm": -7.5796,
       "status": "pass",
       "worst": {
        "kind": "compression",
-       "margin_db": 16.9196,
+       "margin_db": 16.9496,
        "refdes": "U13",
        "stage": "p2_gain"
       }
@@ -657,30 +657,42 @@
      "typ": 9.07
     },
     "pa_out_dbm": 24.93,
-    "reaches_target": false,
-    "shortfall_db": 0.57,
+    "reaches_target": true,
+    "shortfall_db": -0.03,
     "status_pa": "marginal",
-    "target_dbm": 25,
+    "target_dbm": 24.4,
     "typ_sma_dbm": 24.43,
-    "used_dbm": 24.43
+    "used_dbm": 24.4
    }
   }
  },
- "description": "target set 'default' (6 of 11 values assumed)",
+ "description": "target set 'default' (0 of 23 values assumed, 4 open, 1 derived)",
  "margin_ok_db": 3.0,
  "mixer_balun_addback_db": 0.73,
  "target_set": "default",
  "targets": {
+  "ambient_goal_max_c": 85,
+  "ambient_goal_min_c": -40,
+  "ambient_max_c": 70,
+  "ambient_min_c": 0,
   "antenna_gain_dbi": 18,
+  "board_growth_mm": 20,
   "board_quantity": 3,
   "chirp_bandwidth_hz": 300000000,
   "chirp_duration_s": 0.001,
   "freq_max_ghz": 5.9,
   "freq_min_ghz": 5.6,
   "if_max_hz": 2000000,
+  "if_max_stretch_hz": 3000000,
+  "if_min_hz": 20000,
   "max_range_m": 1500,
-  "sample_rate_hz": 2000000,
-  "tx_power_dbm": 25,
+  "platform_speed_ms": 15,
+  "sample_rate_hz": 5000000,
+  "supply_current_goal_a": 3,
+  "supply_current_report_a": 5,
+  "supply_nominal_v": 12,
+  "supply_tolerance_pct": 5,
+  "tx_power_dbm": 24.4,
   "tx_rx_isolation_db": 40
  }
 }

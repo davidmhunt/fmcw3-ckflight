@@ -69,7 +69,7 @@ def test_headline_facts_match_the_committed_model(built, plan):
     assert F["lo_off"] == f2(b2["lo"]["off"]["p_mixer_pins_dbm"])
     assert F["pll_typ"] == f2(b2["pll"]["corners"]["typ"]["rfin_dbm"])
     assert F["pll_low"] == f2(b2["pll"]["corners"]["low"]["rfin_dbm"])
-    assert F["leak_margin"] == f2(rx2["leakage"]["worst"]["margin_db"]) == "2.17"
+    assert F["leak_margin"] == f2(rx2["leakage"]["worst"]["margin_db"]) == "2.20"   # 2.17 at the 25 dBm-era 24.43 dBm; 24.4 dBm since 2026-12-08
     assert F["leak_margin_1"] == f2(rx1["leakage"]["worst"]["margin_db"])
     assert F["adc_strong_margin"] == f2(rx2["strong"]["adc_margin_db"])
     assert F["adc_strong_margin_1"] == f2(rx1["strong"]["adc_margin_db"])
@@ -92,9 +92,9 @@ def test_hand_worked_report_numbers(built):
     # PFD: 40 MHz reference, R counter 1, 8 MHz over the 32 MHz limit; R = 2 gives 20 MHz and N 5800 / 20
     assert float(F["pfd_over"]) == 40 - 32 and float(F["pfd_new"]) == 40 / 2
     assert int(F["pfd_n_now"]) == 5800 // 40 and int(F["pfd_n_new"]) == 5800 // 20
-    # leakage at the antenna port: 24.43 dBm - 40 dB isolation; the U9 1 dB point is OP1dB 9.3 - gain 10.8 + 1
-    assert F["leak_ant"] == f2(24.43 - 40)
-    in_u9 = 24.43 - 40 + 13.0 - 0.1                        # after the LNA (+13.0 dB) and the C46 DC block
+    # leakage at the antenna port: 24.4 dBm (the target set) - 40 dB isolation; the U9 1 dB point is OP1dB 9.3 - gain 10.8 + 1
+    assert F["leak_ant"] == f2(24.4 - 40)
+    in_u9 = 24.4 - 40 + 13.0 - 0.1                         # after the LNA (+13.0 dB) and the C46 DC block
     assert F["leak_margin"] == f2((9.3 - 10.8 + 1) - in_u9)
 
 
@@ -201,7 +201,7 @@ def test_deck_has_at_most_20_slides_as_drawn_and_fits(built):
     deck = yaml.safe_load((DIR / "deck.yaml").read_text())
     slides = deck["slides"]
     ts = tgt.load("default")
-    with_t = build_report.with_targets_slide(slides, DIR / "build", ts, True)
+    with_t = build_report.with_targets_slide(slides, DIR / "build", ts, True, template=True)
     assert len(with_t) <= 20
     titles = [s["title"] for s in with_t]
     assert any("How to reproduce" in t for t in titles)
@@ -238,7 +238,7 @@ def test_build_follows_a_changed_target_set(tmp_path, monkeypatch, built):
     base = yaml.safe_load((ROOT / "analysis" / "targets" / "default.yaml").read_text())
     alt = json.loads(json.dumps(base))
     alt["name"] = "rfcheck"
-    alt["design"]["tx_rx_isolation_db"]["value"] = 50
+    alt["performance"]["tx_rx_isolation_db"]["value"] = 50
     alt["design"]["tx_power_dbm"]["value"] = 20
     (tmp_path / "rfcheck.yaml").write_text(yaml.safe_dump(alt))
     monkeypatch.setattr(tgt, "TARGETS_DIR", tmp_path)

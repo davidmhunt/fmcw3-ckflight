@@ -1,10 +1,16 @@
-# Default system target set. Every value is `assumed` until the user sets it
-# (then change status to `set`). Reports and decks print this set, design group first;
-# analyses read it via tools/targets.py.
+# Default system target set: the 2-RX board (the 1-RX is shelved, goal rx1-shelved). Set from the
+# requirements session of 2026-12-08 (runs/spec-01/notes.md; docs/requirements.md numbers them).
+# Every `set` value carries its date; `derived` values follow from set ones; `open` ones say what
+# settles them. Reports and decks print this set, design group first; analyses read it via
+# tools/targets.py.
 # Range resolution is not set here: it is derived from the chirp bandwidth (c / 2B).
 # The schema check fails when chirp_bandwidth_hz exceeds (freq_max_ghz - freq_min_ghz).
+# The user does not specify range, target size, antennas or the chirp: those are their own link
+# budget. They stay in `performance` as `open` with the old value as a placeholder that older
+# analyses (rf-01, 11, 16) read; the board parameter sheet (docs/board-parameters.md) is what the
+# board delivers to that link budget.
 name: default
-description: Placeholder targets for the 5.8 GHz FMCW board; not yet chosen by the user.
+description: 2-RX requirements as set by the user on 2026-12-08 (band, TX power, IF band, ambient, supply, size); range, antennas and chirp are the user's link budget and stay open.
 
 # Required: what the board is designed to do.
 design:
@@ -12,54 +18,151 @@ design:
     value: 5.60
     unit: GHz
     status: set
-    note: set by the user 2026-11-21; below the 5.725 GHz ISM band edge
+    date: "2026-11-21"
+    reconfirmed: "2026-12-08"
+    note: REQ-02; below the 5.725 GHz ISM band edge
   freq_max_ghz:
     value: 5.90
     unit: GHz
     status: set
-    note: set by the user 2026-11-21; above the 5.875 GHz ISM band edge
+    date: "2026-11-21"
+    reconfirmed: "2026-12-08"
+    note: REQ-02; above the 5.875 GHz ISM band edge
   chirp_bandwidth_hz:
     value: 300000000
     unit: Hz
     status: set
-    note: set by the user 2026-11-21, the whole 5.60-5.90 GHz span; cannot exceed freq_max - freq_min
-  sample_rate_hz:
+    date: "2026-11-21"
+    reconfirmed: "2026-12-08"
+    note: REQ-02, the whole 5.60-5.90 GHz span, so 0.5 m resolution; cannot exceed freq_max - freq_min
+  if_min_hz:
+    value: 20000
+    unit: Hz
+    bound: max
+    status: set
+    date: "2026-12-08"
+    note: REQ-03; lowest IF frequency the board passes, at most 20 kHz at the board (the firmware high-pass sets the working cut)
+  if_max_hz:
     value: 2000000
     unit: Hz
-    status: assumed
-    note: ADC sample rate after the mixer (after decimation); real sampling at 2 MSPS covers IF up to 1 MHz only, below if_max_hz (2 MHz)
-  tx_power_dbm:
-    value: 25
-    unit: dBm
+    bound: min
     status: set
-    note: set by the user 2026-11-21
-  tx_rx_isolation_db:
-    value: 40
-    unit: dB
-    status: assumed
-    note: antenna-to-antenna isolation
+    date: "2026-12-08"
+    note: REQ-03; largest beat frequency the board must pass, 2 MHz required (set 2026-12-02 as an upper bound, now the requirement)
+  if_max_stretch_hz:
+    value: 3000000
+    unit: Hz
+    bound: min
+    status: set
+    date: "2026-12-08"
+    note: REQ-03; stretch goal, 3 MHz
+  sample_rate_hz:
+    value: 5000000
+    unit: Hz
+    bound: min
+    status: derived
+    derived_from: 2.5 x if_max_hz (5 MSPS per channel)
+    date: "2026-12-08"
+    note: REQ-04; per channel, after decimation. The 40 MSPS ADC clock gives 40/N, so 5 MSPS is N = 8; the stretch goal needs 7.5 MSPS, in practice 8 MSPS (N = 5)
+  tx_power_dbm:
+    value: 24.4
+    unit: dBm
+    bound: min
+    status: set
+    date: "2026-12-08"
+    note: REQ-05; at the TX SMA, over the required ambient (lowered from 25 dBm by the user to ease the requirement; rf-01 typical 24.43 dBm)
+  ambient_min_c:
+    value: 0
+    unit: degC
+    status: set
+    date: "2026-12-08"
+    note: REQ-06; required operating ambient, lower end. No cold start below 0 C required
+  ambient_max_c:
+    value: 70
+    unit: degC
+    status: set
+    date: "2026-12-08"
+    note: REQ-06; required operating ambient, upper end
+  ambient_goal_min_c:
+    value: -40
+    unit: degC
+    status: set
+    date: "2026-12-08"
+    note: REQ-06; goal, where parts allow; ana-01 flags each part not rated for it
+  ambient_goal_max_c:
+    value: 85
+    unit: degC
+    status: set
+    date: "2026-12-08"
+    note: REQ-06; goal, where parts allow
+  supply_nominal_v:
+    value: 12
+    unit: V
+    status: set
+    date: "2026-12-08"
+    note: REQ-07; at the board, from the user's own regulator board
+  supply_tolerance_pct:
+    value: 5
+    unit: "%"
+    status: set
+    date: "2026-12-08"
+    note: REQ-07; plus or minus, so 11.4 to 12.6 V at the board
+  supply_current_goal_a:
+    value: 3
+    unit: A
+    status: set
+    date: "2026-12-08"
+    note: REQ-07; design goal for the 12 V current
+  supply_current_report_a:
+    value: 5
+    unit: A
+    status: set
+    date: "2026-12-08"
+    note: REQ-07; the user is told if the 12 V current is above this
+  board_growth_mm:
+    value: 20
+    unit: mm
+    status: set
+    date: "2026-12-08"
+    note: REQ-08; the user said 10 to 20 mm as needed, so 20 is the upper end. Height on both edges, width on the side away from the SMAs; the RF chain stays. Whether per edge or in total is open (see docs/requirements.md)
+  platform_speed_ms:
+    value: 15
+    unit: m/s
+    status: set
+    date: "2026-12-08"
+    note: REQ-09; maximum platform speed, a planning value (flexible)
   board_quantity:
     value: 3
     unit: boards
-    status: assumed
+    status: set
+    date: "2026-12-08"
+    note: REQ-10; of the 2-RX board
 
-# Optional extras: performance goals that analyses may use.
+# The user's own link-budget items and the chirp. Open: the old value is only a placeholder that
+# older analyses read, it is not a requirement. The board parameter sheet reports what the board
+# can do against each.
 performance:
   max_range_m:
     value: 1500
     unit: m
-    status: assumed
-    note: maximum detection range; with the 300 MHz / 1 ms chirp this is a 3 MHz beat, above if_max_hz (2 MHz)
+    status: open
+    settles: the user's link budget (the use case behind the IF limits is about 2 km at 0.5 m resolution, not a requirement)
+    note: placeholder from the 2026-11 assumed set
   chirp_duration_s:
     value: 0.001
     unit: s
-    status: assumed
+    status: open
+    settles: the user designs the chirp; the IF band (REQ-03) fixes the ratio of range to ramp time (docs/requirements.md, capabilities)
+    note: placeholder; the as-built chirp is 100 us (docs/firmware-asbuilt.md), not a requirement
   antenna_gain_dbi:
     value: 18
     unit: dBi
-    status: assumed
-  if_max_hz:
-    value: 2000000
-    unit: Hz
-    status: set
-    note: set by the user 2026-12-02, a conservative upper bound of the IF band for spur and filter checks (configuration dependent; may be raised later)
+    status: open
+    settles: the user's antenna design and link budget
+    note: placeholder from the 2026-11 assumed set
+  tx_rx_isolation_db:
+    value: 40
+    unit: dB
+    status: open
+    settles: the user's antenna design; not a requirement. The board reports the lowest isolation the receiver tolerates and the noise floor against isolation (docs/board-parameters.md)
+    note: placeholder from the 2026-11 assumed set; a reported capability

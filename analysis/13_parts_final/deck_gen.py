@@ -39,7 +39,20 @@ LABELS = {
     "freq_min_ghz": ("Lowest chirp frequency", lambda v: f"{v:.2f} GHz"),
     "freq_max_ghz": ("Highest chirp frequency", lambda v: f"{v:.2f} GHz"),
     "chirp_bandwidth_hz": ("Chirp bandwidth", lambda v: f"{v / 1e6:.0f} MHz"),
-    "sample_rate_hz": ("ADC sample rate", lambda v: f"{v / 1e6:g} MS/s"),
+    "if_min_hz": ("Lowest IF frequency (at most)", lambda v: f"{v / 1e3:g} kHz"),
+    "if_max_hz": ("Largest IF frequency (required)", lambda v: f"{v / 1e6:g} MHz"),
+    "if_max_stretch_hz": ("Largest IF frequency (stretch)", lambda v: f"{v / 1e6:g} MHz"),
+    "sample_rate_hz": ("ADC sample rate (at least)", lambda v: f"{v / 1e6:g} MS/s"),
+    "ambient_min_c": ("Ambient, required, low", lambda v: f"{v:g} C"),
+    "ambient_max_c": ("Ambient, required, high", lambda v: f"{v:g} C"),
+    "ambient_goal_min_c": ("Ambient, goal, low", lambda v: f"{v:g} C"),
+    "ambient_goal_max_c": ("Ambient, goal, high", lambda v: f"{v:g} C"),
+    "supply_nominal_v": ("12 V input, nominal", lambda v: f"{v:g} V"),
+    "supply_tolerance_pct": ("12 V input, tolerance", lambda v: f"+/-{v:g} %"),
+    "supply_current_goal_a": ("12 V current, goal", lambda v: f"{v:g} A"),
+    "supply_current_report_a": ("12 V current, report above", lambda v: f"{v:g} A"),
+    "board_growth_mm": ("Board growth allowed", lambda v: f"up to {v:g} mm"),
+    "platform_speed_ms": ("Platform speed (planning)", lambda v: f"{v:g} m/s"),
     "tx_power_dbm": ("Transmit power", lambda v: f"{v:g} dBm ({10 ** (v / 10):.0f} mW)"),
     "tx_rx_isolation_db": ("TX-to-RX antenna isolation", lambda v: f"{v:g} dB"),
     "board_quantity": ("Boards to build", lambda v: f"{v:g} of each board"),
@@ -67,10 +80,11 @@ def targets_slide(ts: dict) -> dict:
             rows.append([lab, fmt(p["value"]), k])
         if grp == "design":
             rows.append(["Range resolution", f"{tg.range_resolution_m(ts):.2f} m", "derived: c / (2 x bandwidth)"])
-    assumed = [k for k, p in tg.params(ts).items() if p["status"] == "assumed"]
-    note = (f"Target set {ts['name']}. Set by the user: "
-            f"{', '.join(k for k in tg.params(ts) if k not in assumed) or 'none'}. "
-            f"Assumed until set: {', '.join(assumed) or 'none'}.")
+    by = {s: [k for k, p in tg.params(ts).items() if p["status"] == s] for s in tg.STATUSES}
+    note = (f"Target set {ts['name']}. Set by the user (or derived from set values): "
+            f"{', '.join(by['set'] + by['derived']) or 'none'}. "
+            f"Open (the user's link budget, placeholders): {', '.join(by['open']) or 'none'}. "
+            f"Assumed until set: {', '.join(by['assumed']) or 'none'}.")
     return {"layout": "table", "targets": True, "title": "Design targets", "head": ["Target", "Value", "Parameter name"],
             "rows": rows, "widths": [4.9, 3.6, 4.1], "size": 13, "max_h": 5.4,
             "fill": {0: {"Required": "neutral", "Optional": "neutral"}}, "note": note,

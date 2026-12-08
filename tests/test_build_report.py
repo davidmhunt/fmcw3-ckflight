@@ -299,7 +299,9 @@ def test_template_targets_slide_flag(tfix):
     out = br.with_targets_slide(slides, tfix / "build", ts)
     assert out == slides
     plain = br.with_targets_slide([slides[0]], tfix / "build", ts)
-    assert plain[1]["table"] == br.TARGETS_CSV
+    # the design table is one file when it fits a slide, else one file per page (the whole table stays in TARGETS_CSV)
+    assert plain[1]["table"] in (br.TARGETS_CSV, "targets_design_1.csv")
+    assert (tfix / "build" / br.TARGETS_CSV).is_file()
 
 
 def test_deck_without_template_is_as_before(fixture, tmp_path):
