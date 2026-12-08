@@ -1,5 +1,5 @@
 # analysis: Agreed requirements and one reproducible analysis per subsystem, both boards
-Status: approved
+Status: blocked: spec-01
 Base: friday/rf-review
 Land: pr
 
