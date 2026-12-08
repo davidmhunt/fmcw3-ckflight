@@ -7,15 +7,15 @@ Verify: ./run uv run pytest tests/test_rf_chain.py -q && friday result check ana
 Hardware: none
 
 ## Goal
-The level plan of both boards reworked so that every level and margin carries its worst case and
+The level plan of the 2-RX board reworked so that every level and margin carries its worst case and
 its uncertainty: TX power, mixer LO drive, PLL input level, receive gain and noise figure to the
 mixer output, and the overload margin on TX leakage. It holds when the `33_rf_chain` report gives
-each check typical and worst case against its limit for both boards, the coupler Z1 is computed
+each check typical and worst case against its limit, the coupler Z1 is computed
 and not assumed, and findings R1, R4, R5, R6, R8 and R9 are answered in `docs/findings.md`.
 
 ## Steps
 1. Move `analysis/17_rf_chain` (level model, chain files, passives) into `analysis/33_rf_chain`,
-   reading both netlists. The stage table gains minimum and maximum beside typical for every
+   reading the 2-RX netlist. The stage table gains minimum and maximum beside typical for every
    stage, the temperature range of the requirements, and the vendor S-parameter value where a
    file is on record (the QPA9501 file gives a lower gain than the datasheet typical).
 2. The splitter and the PLL input (R5): the ADF4158 RFIN arm has no termination. Bound the split
@@ -38,17 +38,21 @@ and not assumed, and findings R1, R4, R5, R6, R8 and R9 are answered in `docs/fi
    from the VCO and PA data, with what is unpublished marked, and what a filter footprint would
    need (R9); the PA's pin 9 supply (R1) against both Qorvo evaluation schematics, as an option.
 7. Tests (`tests/test_rf_chain.py`: cascade and corners by hand; netlist dependency), report and
-   deck with runbook, `docs/findings.md`, and `17_rf_chain` retired as the goal rule says.
+   deck with runbook, `docs/findings.md`, BP-01, BP-02, BP-03 (the TX band at the levels; ana-06
+   gives the tuning), BP-11, BP-22 and BP-23 of `docs/board-parameters.md` set to this analysis's
+   worst-case value with its source, and `17_rf_chain` retired as the goal rule says.
 
 ## Acceptance
 - Every check (TX power, LO drive, RFIN level, stage compression, PA input) has typical and
-  worst-case values for both boards and is judged at the worst case.
+  worst-case values and is judged at the worst case.
 - The Z1 coupling, directivity and loss come from the recorded openEMS run, with the mesh and
   ports described, and the LO drive uses them.
 - No level is quoted more finely than its stated uncertainty.
 - The handover to ana-04 and ana-06 is a data file: gain and noise figure to the mixer output,
   mixer output noise, and the leakage level and delay with their bounds.
 - R1, R4, R5, R6, R8 and R9 each end confirmed, corrected or closed in `docs/findings.md`.
+- BP-01, BP-02, BP-03, BP-11, BP-22 and BP-23 in docs/board-parameters.md carry this analysis's
+  worst-case value and source.
 - The deck has no more than 25 slides.
 
 ## Out of scope
@@ -61,3 +65,6 @@ and not assumed, and findings R1, R4, R5, R6, R8 and R9 are answered in `docs/fi
 - `friday result write ana-03 *`
 
 ## Log
+- 2026-12-08: amended to the 2-RX only (the user shelved the 1-RX, goal rx1-shelved); the 1-RX
+  netlist and per-board results dropped, and BP-01, 02, 03, 11, 22 and 23 added to the records
+  step.

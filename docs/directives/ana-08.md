@@ -7,10 +7,10 @@ Verify: ./run uv run pytest tests/test_spurs.py -q && ./run tools/build_report.p
 Hardware: none
 
 ## Goal
-Every clock and spur source of both boards on one frequency plan, with the level each reaches in
-the decimated output or beside the carrier, against the spur limit of the requirements. It holds
-when the `38_spurs` report lists each source with its frequency, path, predicted location and
-level (or why no level can be given) for both boards, and rebuilds for another target set.
+Every clock and spur source of the 2-RX board on one frequency plan, with the level each reaches
+in the decimated output or beside the carrier, against the spur limit of the requirements. It
+holds when the `38_spurs` report lists each source with its frequency, path, predicted location
+and level (or why no level can be given), and rebuilds for another target set.
 
 ## Steps
 1. `analysis/38_spurs/sources.yaml`: each source with its frequency from a datasheet or the
@@ -28,7 +28,7 @@ level (or why no level can be given) for both boards, and rebuilds for another t
    can be estimated, and what it looks like in the range profile.
 4. TX output: harmonic levels at the SMA (ana-03) against what the requirements say about
    emissions (cited, not interpreted), and what a filter footprint must do.
-5. Report and deck with runbook: the plan chart, the in-band list per board ranked by margin, the
+5. Report and deck with runbook: the plan chart, the in-band list ranked by margin, the
    bench captures that would confirm each prediction (for the bring-up procedure), and the
    options for the register.
 
@@ -36,7 +36,6 @@ level (or why no level can be given) for both boards, and rebuilds for another t
 - Every source row cites where its frequency comes from.
 - The in-band list rebuilds for a different target set and changes accordingly.
 - Each spur with a level names the analysis and data file the level comes from; none is typed in.
-- Each board has its own in-band list where the ADC, its clock or its supply differ.
 - The deck has no more than 25 slides.
 
 ## Out of scope
@@ -46,3 +45,5 @@ level (or why no level can be given) for both boards, and rebuilds for another t
 - `./run *`
 
 ## Log
+- 2026-12-08: amended to the 2-RX only (the user shelved the 1-RX, goal rx1-shelved); one in-band
+  list for the 2-RX replaces the per-board lists.

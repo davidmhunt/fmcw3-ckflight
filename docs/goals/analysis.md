@@ -1,11 +1,11 @@
-# analysis: Agreed requirements and one reproducible analysis per subsystem, both boards
+# analysis: Agreed requirements and one reproducible analysis per subsystem, 2-RX board
 Status: running
 Base: friday/rf-review
 Land: pr
 
 ## Goal
 The requirements and capabilities of the radar are agreed with the user, and each subsystem of
-both boards (power tree, power sequencing, RF chain, IF chain and ADC, supply noise, clock and
+the 2-RX board (`kicad/`; power tree, power sequencing, RF chain, IF chain and ADC, supply noise, clock and
 PLL, FPGA I/O, spurs) has one analysis that rebuilds from the current schematics with one command
 and judges every check against a limit written beforehand, at the worst case. It holds when the
 target set has no assumed design value, `./run tools/build_all.py --check` passes with the eight
@@ -32,17 +32,21 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
 - The user's decisions, 2026-12-03: analyses first on the schematics as they stand, then change
   passes, iteratively; both boards continue and every analysis covers both; the requirements are
   the first step; the open directives of the old plan are not polished but folded in here.
+- The user, 2026-12-08: the 1-RX (`kicad-1rx/`) is shelved (goal `rx1-shelved`), so every
+  analysis covers the 2-RX only; this replaces "every analysis covers both" above. The 1-RX
+  power-sequencing fixes (the CLK divider, the BAT54C clamps, the 3V0 enable order) are carried to
+  the 2-RX, and ana-02 step 6 names the 1-RX rows they come from. Finding I5 (1-RX only) moved to
+  `rx1-shelved` with the board.
 - Replaces the goal `sim-spurs` (never approved, never run), whose files this plan removes: sim-01
   is ana-05, the buck half of sim-02 is ana-01 and its IF half ana-04, sim-03 is ana-06, sim-04 is
   ana-08. sim-05 (PSpice for TI) is not planned: TI access is still pending, and ana-01 says what
   cannot be shown without the encrypted LMR51420 model.
-- Base is `friday/rf-review` (stacked on `friday/parts`). The schematic baseline is the state
-  after par-17, par-20 and rx1-07 (the user, 2026-12-03, now that parts can be bought through JLC
-  global sourcing: the 2-RX is back on the LTC2292 with the LP5907 at U39, the 1-RX baluns are
-  back on the Johanson part and its U6 is the industrial grade; the 1-RX keeps the AD9237 and the
-  LT6231). spec-01 may run before par-20 and rx1-07 are accepted; ana-01 starts only after they
-  are, with `friday/parts` merged into this branch. The rf-01 and rf-02 models are the starting
-  point for ana-03. Retarget when the earlier goals land.
+- Base is `friday/rf-review` (stacked on `friday/parts`). The schematic baseline is the 2-RX
+  after par-17 and par-20 (the user, 2026-12-03, now that parts can be bought through JLC global
+  sourcing: the 2-RX is back on the LTC2292 with the LP5907 at U39; rx1-07, once part of the
+  baseline, is shelved with the 1-RX on 2026-12-08). spec-01 may run before par-20 is accepted;
+  ana-01 starts once par-20 is accepted, with `friday/parts` merged into this branch. The rf-01
+  and rf-02 models are the starting point for ana-03. Retarget when the earlier goals land.
 - Review findings P8, I4 and I2 concerned the AD9238 and are closed by that decision; the
   directives no longer answer them.
 - Run order is the list order: ana-03 and ana-04 give ana-05, ana-06 and ana-08 the levels, the IF
@@ -55,11 +59,12 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
   `Accept: user` before approval if a per-analysis review is wanted.
 
 ## Rules
-- Frozen schematics: nothing under `kicad/` or `kicad-1rx/` is changed in this goal. A change an
-  analysis wants becomes a row in `docs/findings.md` with the options and the evidence.
-- Both boards: every analysis runs for `kicad/` (2-RX) and `kicad-1rx/` (1-RX) from that project's
-  own netlist (`kicad-cli sch export netlist`, through `./run`), reports the two side by side, and
-  every finding says which board it applies to.
+- Frozen schematics: nothing under `kicad/` is changed in this goal. A change an analysis wants
+  becomes a row in `docs/findings.md` with the options and the evidence.
+- 2-RX only: every analysis runs for `kicad/` (2-RX) from its own netlist
+  (`kicad-cli sch export netlist`, through `./run`). The 1-RX (`kicad-1rx/`) is shelved (goal
+  `rx1-shelved`) and is not analysed; a 1-RX design is read only where it is the source of a fix
+  carried to the 2-RX (ana-02 step 6).
 - Current design: component values, nets and part numbers are read from the netlist export when
   the analysis builds, never typed in. A test fails when a refdes, value or net the model depends
   on is missing or differs from what the model expects.
@@ -100,3 +105,5 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
   Read, Grep, Edit and Write, and put scripts in files.
 
 ## Log
+- 2026-12-08: amended to the 2-RX only (the user shelved the 1-RX, goal rx1-shelved); the title,
+  Goal, the frozen-schematics and board rules and the ana-01 gate (par-20 only) changed.

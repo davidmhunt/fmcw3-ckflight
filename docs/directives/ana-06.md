@@ -15,7 +15,7 @@ its limit, recommends the charge-pump setting and any loop-filter values with th
 findings R2 and R3 are answered in `docs/findings.md`.
 
 ## Steps
-1. Extract the loop from the netlists and the firmware: C14, C10, R4, the U7 stage with R5 and R6,
+1. Extract the loop from the 2-RX netlist and the firmware: C14, C10, R4, the U7 stage with R5 and R6,
    the unused third-pole pads R7 and C29, RSET R1, the charge-pump code, the PFD settings, the
    ramp registers (`docs/firmware-asbuilt.md`), and the HMC431 tuning gain over the band from its
    datasheet curve.
@@ -34,24 +34,30 @@ findings R2 and R3 are answered in `docs/findings.md`.
    requirement together. The recommended register settings go into
    `docs/firmware-requirements.md`: `FREQ_PFD`, R2 with R 1 and RDIV2 1, the charge-pump code, the
    cycle-slip bit, the ramp words, lock indication before the PA is enabled.
-4. Clock distribution, both boards: Y2 through C308 to U6 and on to the FPGA, the ADC and REFIN;
-   the level at each load against its input specification (the 1-RX divider R15 and R997
-   included; move `analysis/15_rx1_powerup/clock_sim.py` and `clock_jitter.py`); the clock supply
-   noise of ana-05 as reference spurs; jitter against ADC signal-to-noise at `if_max_hz`.
+4. Clock distribution: Y2 through C308 to U6 and on to the FPGA, the ADC and REFIN; the level at
+   each load against its input specification, at the LTC2292 with and without the CLK divider
+   ana-02 sizes for the 2-RX (ported from the 1-RX R15 and R997; move the simulators
+   `analysis/15_rx1_powerup/clock_sim.py` and `clock_jitter.py` and run them on the 2-RX); the
+   clock supply noise of ana-05 as reference spurs; jitter against ADC signal-to-noise at
+   `if_max_hz`.
 5. Cross-check: a checklist for ADIsimPLL if the user wants to run it; not required.
 6. Tests (`tests/test_clock_pll.py`: a textbook third-order loop; the fitted loop's crossover and
-   phase margin by hand at both PFDs), report and deck with runbook, `docs/findings.md`.
+   phase margin by hand at both PFDs), report and deck with runbook, `docs/findings.md`, and
+   BP-03 (the tuning; ana-03 gives the levels), BP-04 to BP-08, BP-16 and BP-17 of
+   `docs/board-parameters.md` set to this analysis's worst-case value with its source.
 
 ## Acceptance
 - Every loop value cites its refdes and the netlist; every register value cites the firmware file,
   line and commit.
 - Crossover and phase margin are given at 40 MHz and 20 MHz over the tuning-gain range, and a test
   reproduces the fitted loop by hand.
-- The phase-noise-limited noise floor is stated beside the thermal floor for both boards, with
-  its dependence on leakage level and delay shown.
+- The phase-noise-limited noise floor is stated beside the thermal floor, with its dependence on
+  leakage level and delay shown.
 - Chirp linearity error is in hertz and as an effect on range resolution for the required chirp.
 - The recommended settings are in `docs/firmware-requirements.md`.
 - R2 and R3 each end confirmed, corrected or closed in `docs/findings.md`, with options.
+- BP-03 to BP-08, BP-16 and BP-17 in docs/board-parameters.md carry this analysis's worst-case
+  value and source.
 - The deck has no more than 25 slides.
 
 ## Out of scope
@@ -62,3 +68,6 @@ findings R2 and R3 are answered in `docs/findings.md`.
 - `./run *`
 
 ## Log
+- 2026-12-08: amended to the 2-RX only (the user shelved the 1-RX, goal rx1-shelved); the clock
+  check is on the 2-RX with and without the ported CLK divider, and BP-03 to 08, 16 and 17 added
+  to the records step.

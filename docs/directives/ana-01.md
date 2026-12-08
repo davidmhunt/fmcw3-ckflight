@@ -7,18 +7,18 @@ Verify: ./run uv run pytest tests/test_power.py tests/test_temperature_audit.py 
 Hardware: none
 
 ## Goal
-One model of the power tree of both boards, read from today's netlists: the load on every rail,
+One model of the power tree of the 2-RX board, read from today's netlist: the load on every rail,
 whether each buck runs where its datasheet says it should, whether each regulator has headroom, a
 stable output capacitance and a safe junction temperature at the required ambient, whether every
 fitted part is inside its rated temperature range there, and what the 12 V input survives. It holds when the `31_power` report gives each check a typical and a
-worst-case value against its limit for both boards, and findings P1, P2, P4, P6 and P9 are
+worst-case value against its limit, and findings P1, P2, P4, P6 and P9 are
 answered in `docs/findings.md`.
 
 ## Steps
 1. Loads. Move `analysis/12_rail_loads` (`consumers.py`, `currents.py`, `loads.py`, `vccint.py`)
-   and the rail tables of `analysis/16_adc_2rx/power.py` into `analysis/31_power`, reading both
-   netlists. Refresh every row for the parts in today's netlists (the LTC2292 with the LP5907-3.0
-   at U39 on the 2-RX after par-20, the AD9237 on the 1-RX, the QPA9501 at the required TX power,
+   and the rail tables of `analysis/16_adc_2rx/power.py` into `analysis/31_power`, reading the
+   2-RX netlist. Refresh every row for the parts in today's netlist (the LTC2292 with the
+   LP5907-3.0 at U39 after par-20, the QPA9501 at the required TX power,
    with its current marked unknown where the datasheet does not give it), each with typical and
    maximum and the datasheet page.
 2. Bucks U17-U19, from the LMR51420 datasheet equations, per rail and over the required 12 V input
@@ -29,16 +29,16 @@ answered in `docs/findings.md`.
    derated; what the datasheet lets one say about loop stability with the fitted L and C, and what
    cannot be shown without the encrypted model. Options for the register: inductor value, the
    500 kHz variant for U17, U17 fed from 5V6, each with its effect on every check above.
-3. Regulators U20-U25, U21, U39 (per board): input headroom at the worst case, load against
+3. Regulators U20-U25, U21, U39: input headroom at the worst case, load against
    rating, dissipation, and the derated output capacitance against each datasheet's stability
    range (P6).
 4. Thermal. Reuse the board-copper method of `analysis/20_adc_2rx_apply/thermal.py` (that folder
-   is the AD9238 fallback record since par-20). Total dissipation per board; junction
+   is the AD9238 fallback record since par-20). Total dissipation of the board; junction
    temperature of the PA (junction-to-case plus the board path, not junction-to-case from
    ambient), U8, U39, the LD39200s and the FPGA at the maximum required ambient, with the board's
    own heating included; the cooling the requirement implies, or the margin (P9).
-5. Temperature audit of every fitted BOM line of both boards (`temperature_audit.py`, from the
-   netlists, `parts/final_parts.csv` and `parts/decisions.csv`). Per line: the rated operating
+5. Temperature audit of every fitted BOM line of the 2-RX (`temperature_audit.py`, from the
+   netlist, `parts/final_parts.csv` and `parts/decisions.csv`). Per line: the rated operating
    range with its datasheet id and page (the JLC attribute where no sheet is on file, marked as
    such); for capacitors the dielectric class with its temperature limit and change, and the
    rated against the applied voltage; for resistors the power against the rating at temperature,
@@ -53,24 +53,25 @@ answered in `docs/findings.md`.
    estimate against the 25 V capacitors and the regulator maximum, and what a reversed or
    over-voltage adapter does. Protection options for the register (P4).
 7. Tests (`tests/test_power.py`: each headline by an independent hand calculation; the netlist
-   dependency test; `tests/test_temperature_audit.py`: every fitted BOM line of both boards has a
+   dependency test; `tests/test_temperature_audit.py`: every fitted BOM line of the 2-RX has a
    row, and a part hand-checked from its datasheet per class), report and deck with runbook,
-   `docs/findings.md`, and the superseded folders retired as the goal rule says (`12_rail_loads`;
-   the power part of 16).
+   `docs/findings.md`, BP-27 (12 V input range and current) and BP-28 (ambient) of
+   `docs/board-parameters.md` set to this analysis's worst-case value with its source, and the
+   superseded folders retired as the goal rule says (`12_rail_loads`; the power part of 16).
 
 ## Acceptance
 - Every load row cites a datasheet id and page and gives typical and maximum, and is the part in
-  today's netlist (on the 2-RX the LTC2292, the LP5907-3.0 and the QPA9501), not one since
+  today's netlist (the LTC2292, the LP5907-3.0 and the QPA9501), not one since
   replaced.
-- The on-time, ripple-ratio, saturation and current-limit checks are stated per rail for both
-  boards, at the worst case over the required input range, each against a datasheet limit with
-  its page.
+- The on-time, ripple-ratio, saturation and current-limit checks are stated per rail, at the
+  worst case over the required input range, each against a datasheet limit with its page.
 - Each junction temperature includes board self-heating and names the ambient it assumes.
-- Every fitted BOM line of both boards has a row in `temperature_audit.csv` with its rated range,
+- Every fitted BOM line of the 2-RX has a row in `temperature_audit.csv` with its rated range,
   the source of that rating and its local temperature at both ends of the required ambient;
   every part outside its range and every line with no rating on file is a finding.
 - P1, P2, P4, P6 and P9 each end confirmed, corrected or closed in `docs/findings.md`, with options
   where a change is proposed.
+- BP-27 and BP-28 in docs/board-parameters.md carry this analysis's worst-case value and source.
 - The deck has no more than 25 slides.
 
 ## Out of scope
@@ -81,3 +82,5 @@ answered in `docs/findings.md`.
 - `./run *`
 
 ## Log
+- 2026-12-08: amended to the 2-RX only (the user shelved the 1-RX, goal rx1-shelved); the 1-RX
+  netlist, AD9237 row and per-board results dropped, and BP-27 and BP-28 added to the records step.
