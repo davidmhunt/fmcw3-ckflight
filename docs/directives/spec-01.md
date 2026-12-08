@@ -1,5 +1,5 @@
 # spec-01: Requirements and capabilities agreed with the user, the derived limits, and the findings register
-Status: blocked: Not implemented: tests/test_limits.py and tests/test_findings.py do not exist. Session was about the status line; waiting on the user to decide whether to run /friday:execute spec-01.
+Status: approved
 Goal: analysis
 Node: any
 Deliverable: doc
@@ -153,3 +153,6 @@ proposed to be recorded (set / open, pending the user's confirmation where marke
 Verify: not run
 Independent review: not recorded
 Blocked: Not implemented: tests/test_limits.py and tests/test_findings.py do not exist. Session was about the status line; waiting on the user to decide whether to run /friday:execute spec-01.
+
+### 2026-12-08
+Unblocked: was blocked: Not implemented: tests/test_limits.py and tests/test_findings.py do not exist. Session was about the status line; waiting on the user to decide whether to run /friday:execute spec-01.
