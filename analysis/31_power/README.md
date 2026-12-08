@@ -1,8 +1,8 @@
 # 31_power: runbook
 
 ana-01: the power tree of the 2-RX board (`kicad/`), read from today's netlist: the load on every rail, then (later
-steps of ana-01) the bucks, regulators, thermal, temperature audit and the 12 V input. This is the state after step 1
-(loads). Python models; no circuit simulation. The folder replaces `analysis/12_rail_loads` and the power part of
+steps of ana-01) the bucks, regulators, thermal, temperature audit and the 12 V input. This is the state after step 2
+(loads, bucks). Python models; no circuit simulation. The folder replaces `analysis/12_rail_loads` and the power part of
 `analysis/16_adc_2rx`; those are retired in the last step of ana-01.
 
 ## Rebuild everything
@@ -12,6 +12,7 @@ steps of ana-01) the bucks, regulators, thermal, temperature audit and the 12 V 
 ./run python3 analysis/31_power/vccint.py --check
 ./run python3 analysis/31_power/currents.py --check
 ./run python3 analysis/31_power/loads.py --check
+./run python3 analysis/31_power/bucks.py --check
 ```
 
 Order matters: each step reads the `sim/` file of the one before. The report and deck (`tools/build_report.py
@@ -48,6 +49,20 @@ There is no circuit simulation and no `.asc`, `.cir` or `.net` file here: each s
    LDO against its rating.
    - `./run python3 analysis/31_power/loads.py --check` (`--show`). Writes `sim/loads.json`.
 
+6. **Bucks U17 to U19** (`bucks.py`, step 2). From the LMR51420 equations over the 12 V range (11.4 to 12.6 V), the
+   switching frequency (0.95 to 1.25 MHz, `ti-lmr51420-datasheet` p5), Vfb, divider tolerance and TCR, the inductor
+   tolerance (33 uH +-20 %) and the derated output capacitance: on-time against tON_MIN and the input voltage at
+   which frequency foldback starts (P1); ripple ratio against the 20 to 60 % of p18 (P2); peak against the inductor
+   Isat and the current limit; output ripple; what the sheet allows one to say about loop stability and what needs the
+   encrypted model (`cannot_show`). The options for the register (inductor value over the APS0650 rows of p6, the
+   500 kHz variant for U17, U17 fed from 5V6) are each recomputed for every check, per rail, in `options` of the
+   output. The only DC-bias curve on file is the Samsung CL21A106KAYNNN (10 uF 0805): `dcbias_cl21a106.csv` is its
+   plot read by `read_dcbias.py` (reads pixels of the vendor PDF; run once, the CSV is committed). Capacitors
+   with no curve are not counted in the minimum capacitance.
+   - `./run python3 analysis/31_power/bucks.py --check` (`--show`). Writes `sim/bucks.json`.
+   - The temperature of each part is the ambient (0 and 70 C) until `local_temperature.csv` (columns `refdes,
+     t_local_min_c, t_local_max_c`, written by step 5) exists; `bucks.py` then reads it, and its output says which.
+
 No GUI: these are tables and equations. To see the parts a rail feeds, open `kicad/fmcw3.kicad_sch` in the KiCad
 Schematic Editor on the host.
 
@@ -64,7 +79,8 @@ Schematic Editor on the host.
 
 ## Outputs
 
-- `sim/` (committed): `consumers.json`, `currents.json`, `vccint.json`, `loads.json`, `fw_power_routed.rpt`.
+- `sim/` (committed): `consumers.json`, `currents.json`, `vccint.json`, `loads.json`, `bucks.json`,
+  `fw_power_routed.rpt`; `dcbias_cl21a106.csv` (the DC-bias curve read from the vendor plot).
 - Later steps of ana-01 add the other models, `temperature_audit.csv`, `local_temperature.csv`, `writeup.md` and
   `deck.yaml`.
 
@@ -79,6 +95,9 @@ Schematic Editor on the host.
   unknown with its 22 dBm floor.
 - Rail sums and ripple against hand calculations written in the test (`test_5v6_rail_hand_sum`,
   `test_12v_direct_loads_hand_sum`, `test_ripple_hand_worked_5v6_500khz`).
+- The bucks (`test_p1_*`, `test_p2_*`, `test_peak_current_*`, `test_output_capacitance_*`, `test_stability_*`,
+  `test_option_*`): on-time, foldback voltage, ripple ratio, peak, Irms, derated capacitance and output ripple each
+  worked in the test from datasheet figures and the plot, and the netlist dependency of the buck model.
 - Each script's own checks: the `--check` commands above.
 
 ## Known gaps
@@ -87,6 +106,11 @@ Schematic Editor on the host.
   are lower bounds until it is (vendor data or a bench measurement). Raised as a finding at the end of ana-01.
 - Typical and maximum are nominal-voltage figures with the datasheet maximum where one exists; the worst case over
   the 12 V range, the temperature and component tolerance is done per check in the later steps.
+- Buck checks: tON_MIN has a typical value only (70 ns, no min or max in the sheet); Isat is a typical value with no
+  tolerance and no temperature curve; the inductance against current and temperature is not on file (only the -40 %
+  point at Isat); only the 10 uF 0805 capacitors have a DC-bias curve, so the capacitance minimum of the 1V0 rail
+  (about 15 uF of 180 uF fitted) is a bound; the part temperatures are the ambient until step 5; loop stability is
+  not demonstrated (no loop model for the Y variant, the XF model is encrypted).
 - The buck efficiency is read from graphs for 3.3 V and 5 V outputs; 3.8 V, 5.6 V and 1 V are estimates.
 - The FPGA core current rests on a Vivado report made without an activity file (confidence Low); the worst case is a
   stated bound (K_TOGGLE = 4), not a datasheet number.

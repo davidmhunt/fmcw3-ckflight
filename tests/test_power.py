@@ -1,7 +1,9 @@
 """ana-01: the power tree of the 2-RX board (analysis/31_power).
 
 Step 1 (loads): the netlist dependency, the load rows, the rail sums and the ripple against hand
-calculations written here from datasheet numbers, not from the model's stored output. Later steps of
+calculations written here from datasheet numbers, not from the model's stored output. Step 2 (bucks):
+on-time and foldback, ripple ratio, peak and saturation, derated output capacitance and output ripple,
+stability limits and the options, each against a calculation written in the test. Later steps of
 ana-01 add their tests to this file.
 """
 import importlib
@@ -14,7 +16,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 HERE = ROOT / "analysis" / "31_power"
-NAMES = ("netlist", "consumers", "currents", "loads", "vccint", "limits")
+NAMES = ("netlist", "consumers", "currents", "loads", "vccint", "limits", "bucks")
 
 
 def _load_power():
@@ -22,7 +24,8 @@ def _load_power():
     saved = {n: sys.modules.pop(n) for n in NAMES if n in sys.modules}
     sys.path.insert(0, str(HERE))
     try:
-        mods = {n: importlib.import_module(n) for n in ("netlist", "consumers", "vccint", "currents", "loads")}
+        mods = {n: importlib.import_module(n)
+                for n in ("netlist", "consumers", "vccint", "currents", "loads", "bucks")}
     finally:
         sys.path.remove(str(HERE))
         for n in NAMES:
@@ -267,3 +270,248 @@ def test_buck_efficiency_at_a_curve_point_and_input_current(mods, loads):
     # the PA floor raises the 12 V current by at least its 5 V power over 12 V
     f = loads["budget"]["with_floor"]["typ"]
     assert f["i12_mA"] - b["i12_mA"] > 0.520 * 5.0 / 12
+
+
+# ---- step 2: the bucks ------------------------------------------------------------------------------------------
+# Every expected number below is worked here from datasheet figures (ti-lmr51420-datasheet p5, p13, p14, p18;
+# coilank-aps1040m330a-datasheet p1, p2, p6; the Samsung sheet's plot read by eye), not read from sim/bucks.json.
+VIN_LO, VIN_TYP, VIN_HI = 11.4, 12.0, 12.6            # REQ-06, 12 V +-5 %
+TON = 70e-9                                            # p5 typical, no min or max
+F_MIN, F_TYP, F_MAX = 0.95e6, 1.1e6, 1.25e6            # p5 fSW2(CCM)
+RAILS = {"1V0": (68e3, 100e3), "3V8": (100e3, 18.7e3), "5V6": (100e3, 12e3)}
+
+
+@pytest.fixture(scope="module")
+def bk(mods):
+    return mods["bucks"].build()
+
+
+def _vout_hand(top, bot, vfb, sign, dt):
+    """Output voltage with the divider at +-1 % and 100 ppm/C over dt kelvin from 25 C, worked here."""
+    rt = top * (1 + sign * 0.01) * (1 + sign * 100e-6 * dt)
+    rb = bot * (1 - sign * 0.01) * (1 - sign * 100e-6 * dt)
+    return vfb * (1 + rt / rb)
+
+
+def _dt(mods, ref):
+    cold, hot = mods["bucks"].part_temps(ref)
+    return max(abs(cold - 25.0), abs(hot - 25.0))
+
+
+def test_buck_model_depends_on_the_netlist_and_fails_when_it_differs(mods, nl):
+    b = mods["bucks"]
+    assert b.check_expected(nl) == []
+    # a part removed from a rail's output net, a swapped MPN and a moved inductor each fail the check
+    nets = {n: [(r, p) for r, p in nodes if r != "C77"] for n, nodes in nl.nets.items()}
+    assert any("3V8" in m for m in b.check_expected(mods["netlist"].Netlist(nl.comps, nets)))
+    comps = {k: dict(v) for k, v in nl.comps.items()}
+    comps["U17"]["mpn"] = "LMR51420XFDDCR"
+    assert any("U17" in m for m in b.check_expected(mods["netlist"].Netlist(comps, nl.nets)))
+    comps = {k: dict(v) for k, v in nl.comps.items()}
+    comps["R35"]["mpn"] = "0402WGJ1872TCE"
+    assert any("R35" in m for m in b.check_expected(mods["netlist"].Netlist(comps, nl.nets)))
+
+
+def test_every_buck_is_the_1p1_mhz_fpwm_variant_from_the_mpn(bk, nl):
+    assert bk["variant_of"] == {"U17": "Y", "U18": "Y", "U19": "Y"}
+    for u in ("U17", "U18", "U19"):
+        assert nl.comps[u]["mpn"] == "LMR51420YFDDCR"     # p3 Device Comparison Table: Y = 1.1 MHz, F = FPWM
+        assert nl.byref[u]["3"] == nl.byref[u]["5"] == "/power/12V"       # VIN and EN on the same net
+
+
+def test_output_voltage_corners_hand(mods, bk):
+    for rail, (top, bot) in RAILS.items():
+        dt = _dt(mods, "R32")      # same temperature for every divider part until step 5 gives local values
+        v = bk["rails"][rail]["vout_v"]
+        assert v["typ"] == pytest.approx(0.6 * (1 + top / bot))
+        assert v["min"] == pytest.approx(_vout_hand(top, bot, 0.591, -1, dt), rel=1e-9)
+        assert v["max"] == pytest.approx(_vout_hand(top, bot, 0.609, +1, dt), rel=1e-9)
+
+
+def test_p1_on_time_and_foldback_1v0_hand(mods, bk):
+    r = bk["rails"]["1V0"]["on_time"]
+    v = 0.6 * (1 + 68 / 100)                                       # 1.008 V
+    assert r["t_on_typ_s"] == pytest.approx(v / (VIN_TYP * F_TYP), rel=1e-9)       # 76.4 ns
+    assert round(r["t_on_typ_s"] * 1e9, 1) == 76.4
+    # worst: lowest Vout, highest VIN, highest fsw (p5 1.25 MHz)
+    v_lo = _vout_hand(68e3, 100e3, 0.591, -1, _dt(mods, "R32"))
+    assert r["t_on_worst_s"] == pytest.approx(v_lo / (VIN_HI * F_MAX), rel=1e-9)
+    assert r["t_on_worst_s"] < TON < r["t_on_typ_s"]
+    # input voltage at which foldback starts, eq. 6: Vout / (fsw tON_MIN)
+    assert r["vin_foldback_v"]["typ"] == pytest.approx(v / (F_TYP * TON), rel=1e-9)     # 13.09 V
+    assert r["vin_foldback_v"]["max"] == pytest.approx(v / (F_MAX * TON), rel=1e-9)     # 11.52 V
+    assert round(r["vin_foldback_v"]["max"], 2) == 11.52
+    assert r["vin_foldback_v"]["typ"] > VIN_HI                      # the typical part does not fold back at 12.6 V
+    assert r["foldback_in_range_at_fsw_max"] and r["foldback_in_range_worst"]    # a fast, low-Vout unit does
+    assert not r["ok_worst"] and r["ok_typ"]
+
+
+def test_p1_other_rails_have_ample_on_time(bk):
+    for rail in ("3V8", "5V6"):
+        r = bk["rails"][rail]["on_time"]
+        assert r["ok_worst"] and not r["foldback_in_range_worst"]
+        assert r["t_on_worst_s"] > 3 * TON                         # more than 200 ns even at the worst corner
+    # eq. 7: the lowest VIN without off-time foldback for 5V6 at 1.25 MHz is Vout / (1 - fsw tOFF_MIN) = 6.9 V < 11.4 V
+    assert bk["rails"]["5V6"]["on_time"]["vin_min_no_foldback_off_time_v"]["max"] < 11.4
+    assert bk["rails"]["5V6"]["on_time"]["off_time_ok"]
+
+
+def test_p2_ripple_ratio_hand(mods, bk):
+    for rail, (top, bot) in RAILS.items():
+        v = 0.6 * (1 + top / bot)
+        typ = v * (VIN_TYP - v) / (VIN_TYP * 33e-6 * F_TYP)         # eq. 10, nominal everything
+        r = bk["rails"][rail]["ripple"]
+        assert r["pp_typ_a"] == pytest.approx(typ, rel=1e-9)
+        assert r["k_typ"] == pytest.approx(typ / 2.0, rel=1e-9)     # K_IND against the 2 A rating (p18)
+        vmax = _vout_hand(top, bot, 0.609, +1, _dt(mods, "R32"))
+        worst = vmax * (VIN_HI - vmax) / (VIN_HI * 26.4e-6 * F_MIN)  # VIN max, L -20 %, fsw min
+        assert r["pp_max_a"] == pytest.approx(worst, rel=1e-9)
+        assert r["k_range"] == (0.2, 0.6) or tuple(r["k_range"]) == (0.2, 0.6)
+    # the finding P2: 1 to 5 % of 2 A against the 20 to 60 % asked, on every rail
+    for rail in RAILS:
+        r = bk["rails"][rail]["ripple"]
+        assert r["k_max"] < 0.2 and not r["all_in_range"] and r["below_range"]
+        assert r["k_typ"] < 0.06
+    assert bk["rails"]["1V0"]["ripple"]["k_typ"] == pytest.approx(0.0128, abs=0.0005)
+    assert bk["rails"]["3V8"]["ripple"]["k_typ"] == pytest.approx(0.0361, abs=0.0005)
+    # eq. 11 at VIN max for K = 0.3: LMIN = (VIN - Vout) / (2 A x 0.3) x Vout / (VIN fsw), 3V8 at 1.1 MHz
+    v = 0.6 * (1 + 100 / 18.7)
+    lmin = (12.6 - v) / (2 * 0.3) * v / (12.6 * F_TYP) * 1e6
+    assert bk["rails"]["3V8"]["ripple"]["l_min_for_k_uh"]["0.3"] == pytest.approx(lmin, rel=1e-9)
+    assert 3.5 < lmin < 4.5          # 4.0 uH at 3.8 V; the sheet's table has 3.3 uH at 3.3 V and 4.7 uH at 5 V
+
+
+def test_peak_current_saturation_and_current_limit_hand(mods, bk, loads):
+    for rail in RAILS:
+        r = bk["rails"][rail]
+        i_max = loads["rails"][rail]["dc_max_with_floor_a"]
+        assert r["peak"]["peak_max_a"] == pytest.approx(i_max + r["ripple"]["pp_max_a"] / 2, rel=1e-9)
+        assert r["peak"]["peak_max_a"] < 2.7                        # below the minimum peak limit (p5): never limits
+        assert r["peak"]["peak_max_a"] < 3.53 * 0.6                 # and inside 60 % of the inductor Isat
+        # eq. 8: (ILS + ISC) / 2 = (1.7 + 2.7) / 2 = 2.2 A at the minimum limits
+        assert r["peak"]["iout_max_eq8_a"]["min"] == pytest.approx(2.2)
+        assert r["peak"]["iout_max_eq8_a"]["typ"] == pytest.approx(3.0)
+        assert r["peak"]["iout_max_eq8_a"]["max"] == pytest.approx(4.25)
+        # fault: the typical current limit 3.5 A is 0.8 % below Isat 3.53 A (so no saturation), the maximum 5.1 A is
+        # 44 % above it; the sheet says Isat must be above the current limit (p18)
+        assert r["peak"]["ilim_over_isat"]["typ"] == pytest.approx(3.5 / 3.53)
+        assert r["peak"]["ilim_over_isat"]["max"] == pytest.approx(5.1 / 3.53)
+        assert not r["peak"]["fault_saturates_at_ilim_typ"] and r["peak"]["fault_saturates_at_ilim_max"]
+        assert r["peak"]["isat_above_ilim"] == dict(min=True, typ=True, max=False)
+    # Irms: sqrt(I^2 + dI^2 / 12) against the 2.32 A of the APS0650M330A
+    r = bk["rails"]["3V8"]
+    i = loads["rails"]["3V8"]["dc_max_with_floor_a"]
+    assert r["peak"]["irms_a"] == pytest.approx((i ** 2 + r["ripple"]["pp_max_a"] ** 2 / 12) ** 0.5)
+    assert r["peak"]["irms_rating_a"] == 2.32
+
+
+def test_dc_bias_curve_read_from_the_vendor_plot():
+    import csv
+
+    import numpy as np
+    rows = list(csv.DictReader(open(HERE / "dcbias_cl21a106.csv")))
+    v = np.array([float(x["dc_volts"]) for x in rows])
+    c = np.array([float(x["delta_c_percent"]) for x in rows])
+    # values read by eye from the Samsung CL21A106KAYNNN plot (samsung-cl21a106kaynnne-sheet): 0 % at 0 V,
+    # -40 % at 4 V, -77 % at 10 V, -90 % at 20 V; "about -80 % at 12 V" of docs/board-changes.md
+    for volts, pct in ((0.0, 0.0), (4.0, -40.0), (10.0, -77.0), (12.0, -81.0), (20.0, -90.5)):
+        assert np.interp(volts, v, c) == pytest.approx(pct, abs=2.5), volts
+    assert (np.diff(c) <= 0.5).all()                               # capacitance only falls with the bias
+
+
+def test_output_capacitance_and_ripple_hand(mods, bk):
+    import csv
+
+    import numpy as np
+    rows = list(csv.DictReader(open(HERE / "dcbias_cl21a106.csv")))
+    v = np.array([float(x["dc_volts"]) for x in rows])
+    c = np.array([float(x["delta_c_percent"]) for x in rows]) / 100
+    for rail, n_caps, extra in (("3V8", 8, 0.0), ("5V6", 5, 0.0)):
+        vo = 0.6 * (1 + RAILS[rail][0] / RAILS[rail][1])
+        keep = 1 + float(np.interp(vo, v, c))
+        o = bk["rails"][rail]["output_ripple"]
+        assert o["c_typ_uF"] == pytest.approx(n_caps * 10 * keep, rel=2e-3)                      # curve at the rail voltage
+        assert o["c_min_uF"] == pytest.approx(n_caps * 10 * keep * 0.9 * 0.85, rel=2e-3)          # -10 %, X5R -15 %
+        assert o["c_max_uF"] == pytest.approx(n_caps * 10 * 1.1, rel=1e-9)                        # no derating credited
+        # eq. 13 plus eq. 12 with the 10 mohm per capacitor bound
+        r = bk["rails"][rail]["ripple"]["pp_max_a"]
+        dv = r / (8 * F_MIN * o["c_min_uF"] * 1e-6) + r * 0.010 / n_caps
+        assert o["dv_worst_v"] == pytest.approx(dv, rel=1e-9)
+    # the 3.8 V rail loses about 37 % and the 5.6 V rail about 55 % of the 10 uF: the old "80 uF" is 50 uF
+    assert 45 < bk["rails"]["3V8"]["output_ripple"]["c_typ_uF"] < 55
+    assert 20 < bk["rails"]["5V6"]["output_ripple"]["c_typ_uF"] < 25
+    # 1V0: only the two 10 uF 0805 parts have a curve (1 V: about -2 %), the others are not counted in the minimum
+    o = bk["rails"]["1V0"]["output_ripple"]
+    assert o["n_curve_caps"] == 2 and o["c_min_uF"] == pytest.approx(2 * 10 * 0.98 * 0.9 * 0.85, rel=0.03)
+    nominal = 100 + 4.7 + 47 + 4.7 + 4 * 0.47 + 10 + 10
+    assert o["c_max_uF"] > nominal                                  # the maximum adds the tolerances
+    # the ripple is a few mV or less: under 0.1 % of the rail; the sheet's 0.5 % is an example, not a limit
+    for rail in RAILS:
+        assert bk["rails"][rail]["output_ripple"]["dv_worst_pct_of_vout"] < 0.1
+
+
+def test_stability_is_not_demonstrated_and_the_sheet_pairs_are_far_from_the_fit(bk):
+    for rail, row in (("1V0", 3.3), ("3V8", 3.3), ("5V6", 5.0)):
+        s = bk["rails"][rail]["stability"]
+        assert s["demonstrated"] is False
+        assert s["table_row_vout"] == row
+        # Table 9-2: 3.3 uH at 3.3 V and 4.7 uH at 5 V, 2 x 10 uF; the fitted 33 uH is 10x and 7x
+        assert s["table_l_uh"] == {3.3: 3.3, 5.0: 4.7}[row]
+        assert s["l_ratio"] == pytest.approx(33 / s["table_l_uh"])
+        assert s["l_ratio"] >= 7 and s["l_in_validated_set"] is False
+        assert s["f0_table_hz"] == pytest.approx(1 / (2 * 3.14159265 * (s["table_l_uh"] * 1e-6 * 20e-6) ** 0.5), rel=1e-5)
+    assert len(bk["cannot_show"]) >= 4 and "encrypted" in " ".join(bk["cannot_show"])
+    assert any(p == 16 for _, p, _ in bk["stability_statements"])
+
+
+def test_option_500khz_variant_for_u17_hand(mods, bk):
+    o = bk["options"]["1V0"]["variant_500khz"]["33 uH"]
+    v_lo = _vout_hand(68e3, 100e3, 0.591, -1, _dt(mods, "R32"))
+    assert o["variant"] == "X" and o["fsw_hz"]["max"] == 0.56e6               # p5 fSW1(CCM) 450 / 500 / 560 kHz
+    assert o["on_time"]["t_on_worst_s"] == pytest.approx(v_lo / (VIN_HI * 0.56e6), rel=1e-9)   # about 139 ns
+    assert o["on_time"]["ok_worst"] and not o["on_time"]["foldback_in_range_worst"]
+    # ripple doubles for the same L, still below the 20 % ratio at 33 uH; 3.3 uH puts it inside 20 to 60 %
+    assert o["ripple"]["pp_typ_a"] == pytest.approx(1.008 * (12 - 1.008) / (12 * 33e-6 * 500e3), rel=1e-9)
+    assert not bk["options"]["1V0"]["variant_500khz"]["33 uH"]["ripple"]["all_in_range"]
+    assert bk["options"]["1V0"]["variant_500khz"]["3.3 uH"]["ripple"]["all_in_range"]
+
+
+def test_option_u17_from_5v6_hand(mods, bk, nl):
+    f = bk["options"]["1V0"]["fed_from_5v6"]
+    v56 = 0.6 * (1 + 100 / 12)
+    assert f["vin_v"]["typ"] == pytest.approx(v56)
+    t = f["u17"]["33 uH"]["on_time"]
+    assert t["t_on_typ_s"] == pytest.approx(1.008 / (v56 * F_TYP), rel=1e-9)          # 163 ns
+    assert t["ok_worst"] and not t["foldback_in_range_worst"]
+    # the EN pin of U17 is on the 12 V net: with VIN on 5V6 it would be 6.4 V above VIN (p4: VIN + 0.3 V maximum)
+    assert nl.byref["U17"]["5"] == "/power/12V" == f["en_pin"]["en_net_today"]
+    assert 12.0 - v56 > 0.3
+    # U19 takes the added load: U17 output power over (5.6 V x efficiency); at least 1.008 x 0.475 / 5.6 A at max
+    assert f["added_load_on_5v6_a"]["max"] > 1.008 * 0.475 / 5.6
+    assert f["added_load_on_5v6_a"]["max"] < 1.008 * 0.475 / 5.6 / 0.7
+    u19 = f["u19_with_extra_load"]["33 uH"]
+    assert u19["load_a"]["max"] == pytest.approx(bk["rails"]["5V6"]["load_a"]["max"] + f["added_load_on_5v6_a"]["max"])
+
+
+def test_inductor_options_move_the_ripple_ratio_into_range_where_the_sheet_says(bk):
+    # at 1.1 MHz: 3V8 3.3 uH and 5V6 4.7 uH sit inside 20 to 60 % at every corner (the sheet's table: 3.3 and 4.7 uH);
+    # 1V0 needs about 2.2 uH and still has its low corner at 14 %
+    assert bk["options"]["3V8"]["inductor"]["3.3 uH"]["ripple"]["all_in_range"]
+    assert bk["options"]["5V6"]["inductor"]["4.7 uH"]["ripple"]["all_in_range"]
+    assert not bk["options"]["1V0"]["inductor"]["2.2 uH"]["ripple"]["all_in_range"]
+    assert 0.12 < bk["options"]["1V0"]["inductor"]["2.2 uH"]["ripple"]["k_min"] < 0.15
+    # a smaller L raises the peak current but every APS0650 row of 15 uH or less keeps Isat above the 5.1 A limit
+    for rail in RAILS:
+        for l in ("2.2", "3.3", "4.7", "6.8", "8.2", "10"):
+            p = bk["options"][rail]["inductor"][f"{l} uH"]["peak"]
+            assert not p["fault_saturates_at_ilim_max"], (rail, l)
+        assert bk["options"][rail]["inductor"]["15 uH"]["peak"]["fault_saturates_at_ilim_max"]
+
+
+def test_sources_cited_by_the_buck_model_are_in_the_manifest(bk):
+    ids = {e["id"] for e in yaml.safe_load(open(ROOT / "datasheets" / "manifest.yaml"))["entries"]}
+    for sid in ("ti-lmr51420-datasheet", "coilank-aps1040m330a-datasheet", "samsung-cl21a106kaynnne-sheet",
+                "dk-0402wgf6802tce", "ti-lmr51420xf-pspice"):
+        assert sid in ids, sid
+    assert bk["inductor"]["manifest_id"] in ids
+    assert "ambient only" in bk["local_temperature"] or "local_temperature.csv" in bk["local_temperature"]
