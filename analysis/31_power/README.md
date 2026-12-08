@@ -1,8 +1,8 @@
 # 31_power: runbook
 
 ana-01: the power tree of the 2-RX board (`kicad/`), read from today's netlist: the load on every rail, then (later
-steps of ana-01) the bucks, regulators, thermal, temperature audit and the 12 V input. This is the state after step 2
-(loads, bucks). Python models; no circuit simulation. The folder replaces `analysis/12_rail_loads` and the power part of
+steps of ana-01) the bucks, regulators, thermal, temperature audit and the 12 V input. This is the state after step 3
+(loads, bucks, regulators). Python models; no circuit simulation. The folder replaces `analysis/12_rail_loads` and the power part of
 `analysis/16_adc_2rx`; those are retired in the last step of ana-01.
 
 ## Rebuild everything
@@ -13,6 +13,7 @@ steps of ana-01) the bucks, regulators, thermal, temperature audit and the 12 V 
 ./run python3 analysis/31_power/currents.py --check
 ./run python3 analysis/31_power/loads.py --check
 ./run python3 analysis/31_power/bucks.py --check
+./run python3 analysis/31_power/regulators.py --check
 ```
 
 Order matters: each step reads the `sim/` file of the one before. The report and deck (`tools/build_report.py
@@ -63,6 +64,21 @@ There is no circuit simulation and no `.asc`, `.cir` or `.net` file here: each s
    - The temperature of each part is the ambient (0 and 70 C) until `local_temperature.csv` (columns `refdes,
      t_local_min_c, t_local_max_c`, written by step 5) exists; `bucks.py` then reads it, and its output says which.
 
+7. **Linear regulators U20, U39 (LP5907), U21 (TPS7A4901), U22 to U24 (LD39200 adjustable), U25 (LD39200 3.3 V)**
+   (`regulators.py`, step 3; finding P6). Per regulator, typical and worst case: the output voltage corners (reference
+   accuracy over -40 to 125 C, divider +-1 % and TCR, feedback current); the input headroom `Vin_min - Vout_max - Vdo`
+   with Vin_min from the source rail (the 3V8 and 5V6 buck corners of `bucks.py` less half their ripple, the 12 V less
+   the FB11 drop) and the dropout scaled to the load, with the margin at the rated current beside it; the input
+   maximum against the sheet's operating range; the load against the rating and the current limit (the QPA9501 floor
+   keeps U22 marked incomplete); the dissipation `(Vin - Vout) Iout + Vin Iq` and a junction-temperature bound from
+   the sheet's RthJA (step 4 replaces it with the board path); and the output capacitance derated for DC bias,
+   tolerance and class against the stability range of each sheet (LP5907 0.7 to 10 uF, TPS7A49 2.2 to 10 uF, LD39200 1 to
+   22 uF with the ESR window of Figure 20 read from the plot). The capacitors with no DC-bias curve on file count nothing
+   in the minimum that can be shown; the output gives the loss they could suffer and still meet it. `options` adds
+   10 uF 25 V parts to the regulator that falls short (U21).
+   - `./run python3 analysis/31_power/regulators.py --check` (`--show`). Writes `sim/regulators.json`.
+   - The part temperature is the ambient until `local_temperature.csv` exists, as for `bucks.py`.
+
 No GUI: these are tables and equations. To see the parts a rail feeds, open `kicad/fmcw3.kicad_sch` in the KiCad
 Schematic Editor on the host.
 
@@ -80,7 +96,7 @@ Schematic Editor on the host.
 ## Outputs
 
 - `sim/` (committed): `consumers.json`, `currents.json`, `vccint.json`, `loads.json`, `bucks.json`,
-  `fw_power_routed.rpt`; `dcbias_cl21a106.csv` (the DC-bias curve read from the vendor plot).
+  `regulators.json`, `fw_power_routed.rpt`; `dcbias_cl21a106.csv` (the DC-bias curve read from the vendor plot).
 - Later steps of ana-01 add the other models, `temperature_audit.csv`, `local_temperature.csv`, `writeup.md` and
   `deck.yaml`.
 
@@ -98,6 +114,9 @@ Schematic Editor on the host.
 - The bucks (`test_p1_*`, `test_p2_*`, `test_peak_current_*`, `test_output_capacitance_*`, `test_stability_*`,
   `test_option_*`): on-time, foldback voltage, ripple ratio, peak, Irms, derated capacitance and output ripple each
   worked in the test from datasheet figures and the plot, and the netlist dependency of the buck model.
+- The regulators (`test_regulator_*`, `test_headroom_*`, `test_dissipation_*`, `test_output_capacitance_*`): output
+  corners, headroom, load, dissipation and the derated capacitance each worked in the test from datasheet figures and
+  the DC-bias CSV, and the netlist dependency of the regulator model.
 - Each script's own checks: the `--check` commands above.
 
 ## Known gaps
@@ -111,6 +130,12 @@ Schematic Editor on the host.
   point at Isat); only the 10 uF 0805 capacitors have a DC-bias curve, so the capacitance minimum of the 1V0 rail
   (about 15 uF of 180 uF fitted) is a bound; the part temperatures are the ambient until step 5; loop stability is
   not demonstrated (no loop model for the Y variant, the XF model is encrypted).
+- Regulator checks: the LD39200 and LP5907 sheets give dropout at one rated current, so the dropout at the real load is
+  that value scaled linearly (stated in the output); the LD39200 stability area (Figure 20) is read from the plot (about
+  10 % reading error) and its 22 uF right edge is the plot's edge, not a stated maximum; the TPS7A49 has no maximum
+  ground current at 100 mA (the typical is used); only the 10 uF 0805 part has a DC-bias curve, so U39's 1 uF and 100 nF
+  capacitors are not counted in the capacitance that can be shown; the junction temperature is a bound from the sheet's
+  RthJA until step 4.
 - The buck efficiency is read from graphs for 3.3 V and 5 V outputs; 3.8 V, 5.6 V and 1 V are estimates.
 - The FPGA core current rests on a Vivado report made without an activity file (confidence Low); the worst case is a
   stated bound (K_TOGGLE = 4), not a datasheet number.

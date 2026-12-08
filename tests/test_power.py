@@ -3,8 +3,10 @@
 Step 1 (loads): the netlist dependency, the load rows, the rail sums and the ripple against hand
 calculations written here from datasheet numbers, not from the model's stored output. Step 2 (bucks):
 on-time and foldback, ripple ratio, peak and saturation, derated output capacitance and output ripple,
-stability limits and the options, each against a calculation written in the test. Later steps of
-ana-01 add their tests to this file.
+stability limits and the options, each against a calculation written in the test. Step 3 (regulators):
+output corners, headroom, load against rating, dissipation and the derated output capacitance against
+each sheet's stability range, each worked here from datasheet figures. Later steps of ana-01 add their
+tests to this file.
 """
 import importlib
 import json
@@ -16,7 +18,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 HERE = ROOT / "analysis" / "31_power"
-NAMES = ("netlist", "consumers", "currents", "loads", "vccint", "limits", "bucks")
+NAMES = ("netlist", "consumers", "currents", "loads", "vccint", "limits", "bucks", "regulators")
 
 
 def _load_power():
@@ -25,7 +27,7 @@ def _load_power():
     sys.path.insert(0, str(HERE))
     try:
         mods = {n: importlib.import_module(n)
-                for n in ("netlist", "consumers", "vccint", "currents", "loads", "bucks")}
+                for n in ("netlist", "consumers", "vccint", "currents", "loads", "bucks", "regulators")}
     finally:
         sys.path.remove(str(HERE))
         for n in NAMES:
@@ -515,3 +517,266 @@ def test_sources_cited_by_the_buck_model_are_in_the_manifest(bk):
         assert sid in ids, sid
     assert bk["inductor"]["manifest_id"] in ids
     assert "ambient only" in bk["local_temperature"] or "local_temperature.csv" in bk["local_temperature"]
+
+
+# ---- step 3: the regulators U20 to U25 and U39 ------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def rg(mods):
+    return mods["regulators"].build()
+
+
+def _bias(volts):
+    """Change of capacitance of the CL21A106KAYNNN at a DC voltage (fraction), read from the vendor-plot CSV."""
+    import csv
+
+    import numpy as np
+    rows = list(csv.DictReader(open(HERE / "dcbias_cl21a106.csv")))
+    v = np.array([float(x["dc_volts"]) for x in rows])
+    c = np.array([float(x["delta_c_percent"]) for x in rows]) / 100
+    return float(np.interp(volts, v, c))
+
+
+def _adj(top, bot, vref, tol_ref, ifb, sign, dt):
+    """Adjustable output at a corner: the reference +-tol_ref, the divider +-1 % with 100 ppm/C over dt kelvin from 25 C,
+    and the feedback-pin current through the top resistor; worked here."""
+    rt = top * (1 + sign * 0.01) * (1 + sign * 100e-6 * dt)
+    rb = bot * (1 - sign * 0.01) * (1 - sign * 100e-6 * dt)
+    return vref * (1 + sign * tol_ref) * (1 + rt / rb) + sign * ifb * rt
+
+
+def _ldo_inputs(mods, bk, loads):
+    """Input voltage corners of the source rails, worked here: buck Vfb corners less / plus half the ripple; the 12 V
+    less the FB11 drop (0.020 ohm max, tdk sheet p1) at the 12 V current at the lowest supply."""
+    dt = _dt(mods, "R32")
+    out = {}
+    for rail, (top, bot) in (("3V8", (100e3, 18.7e3)), ("5V6", (100e3, 12e3))):
+        dv = bk["rails"][rail]["output_ripple"]["dv_worst_v"]
+        out[rail] = dict(min=_vout_hand(top, bot, 0.591, -1, dt) - dv / 2, typ=0.6 * (1 + top / bot),
+                         max=_vout_hand(top, bot, 0.609, +1, dt) + dv / 2)
+    i12 = loads["fb11"]["i12_max_at_min_supply_mA"] / 1000
+    out["12V"] = dict(min=11.4 - 0.020 * i12, typ=12.0, max=12.6)
+    return out
+
+
+def test_regulator_model_depends_on_the_netlist_and_fails_when_it_differs(mods, nl):
+    g = mods["regulators"]
+    assert g.check_expected(nl) == []
+    # the MPN, a moved input pin, a removed output capacitor, a changed divider value and an added capacitor each fail
+    comps = {k: dict(v) for k, v in nl.comps.items()}
+    comps["U39"]["mpn"] = "LP5907MFX-2.8/NOPB"
+    assert any("U39" in m for m in g.check_expected(mods["netlist"].Netlist(comps, nl.nets)))
+    nets = {n: [(r, p) for r, p in nodes if r != "C100"] for n, nodes in nl.nets.items()}
+    assert any("U22" in m for m in g.check_expected(mods["netlist"].Netlist(nl.comps, nets)))
+    comps = {k: dict(v) for k, v in nl.comps.items()}
+    comps["R307"]["value"] = "10k"
+    assert any("U21" in m for m in g.check_expected(mods["netlist"].Netlist(comps, nl.nets)))
+    comps = {k: dict(v) for k, v in nl.comps.items()}
+    comps["C104"]["value"] = "10u"                       # a DNP capacitor of the 1V8 output is fitted
+    assert any("U23" in m for m in g.check_expected(mods["netlist"].Netlist(comps, nl.nets)))
+    # the netlist facts the model rests on, written here: the regulator nets
+    assert nl.byref["U21"]["1"] == "/10V" and nl.byref["U21"]["5"] == "/power/12V"
+    assert nl.byref["U22"]["6"] == "/power/5V6" and nl.byref["U22"]["1"] == "/5V"
+    assert nl.byref["U23"]["1"] == "/1V8" and nl.byref["U24"]["1"] == "/3V3A" and nl.byref["U25"]["1"] == "/3V3D"
+    assert nl.byref["U20"]["5"] == "/3V0" and nl.byref["U39"]["5"] == "/fpga/adc/3V0"
+    for u in ("U20", "U39", "U23", "U24", "U25"):
+        assert "/3V8" in nl.byref[u].values()
+
+
+def test_regulator_output_voltage_corners_hand(mods, rg):
+    dt = _dt(mods, "R32")
+    for ref, (top, bot) in (("U22", (18e3, 2e3)), ("U23", (49.9e3, 18.7e3)), ("U24", (18.7e3, 3.3e3))):
+        v = rg["regulators"][ref]["vout_v"]
+        assert v["typ"] == pytest.approx(0.5 * (1 + top / bot))                       # R1 = R2 (VOUT / VADJ - 1), p4
+        assert v["min"] == pytest.approx(_adj(top, bot, 0.5, 0.02, 100e-9, -1, dt), rel=1e-9)
+        assert v["max"] == pytest.approx(_adj(top, bot, 0.5, 0.02, 100e-9, +1, dt), rel=1e-9)
+    v = rg["regulators"]["U21"]["vout_v"]                                              # TPS7A4901: 1.188 V, +-2.5 %
+    assert v["typ"] == pytest.approx(1.188 * (1 + 150 / 20)) and round(v["typ"], 2) == 10.10
+    assert v["min"] == pytest.approx(_adj(150e3, 20e3, 1.188, 0.025, 100e-9, -1, dt), rel=1e-9)
+    assert v["max"] == pytest.approx(_adj(150e3, 20e3, 1.188, 0.025, 100e-9, +1, dt), rel=1e-9)
+    for ref, nom in (("U20", 3.0), ("U39", 3.0), ("U25", 3.3)):                        # fixed: +-2 % over temperature
+        v = rg["regulators"][ref]["vout_v"]
+        assert (v["min"], v["typ"], v["max"]) == pytest.approx((nom * 0.98, nom, nom * 1.02))
+
+
+def test_headroom_hand_u24_u22_u25_u21(mods, bk, loads, rg):
+    """Vin_min - Vout_max - Vdo, with Vdo the sheet's maximum scaled to the load (and unscaled at the rated current)."""
+    dt = _dt(mods, "R32")
+    vin = _ldo_inputs(mods, bk, loads)
+    ld = loads["ldo_loads_mA"]
+    cases = {  # ref: (rail, vout_max, vdo_max_V, rated_A)
+        "U24": ("3V8", _adj(18.7e3, 3.3e3, 0.5, 0.02, 100e-9, +1, dt), 0.250, 2.0),
+        "U22": ("5V6", _adj(18e3, 2e3, 0.5, 0.02, 100e-9, +1, dt), 0.250, 2.0),
+        "U25": ("3V8", 3.3 * 1.02, 0.250, 2.0),
+        "U20": ("3V8", 3.0 * 1.02, 0.250, 0.250),
+        "U21": ("12V", _adj(150e3, 20e3, 1.188, 0.025, 100e-9, +1, dt), 0.600, 0.150),
+    }
+    for ref, (rail, vmax, vdo, rated) in cases.items():
+        i = ld[ref]["max_with_floor"] / 1000
+        h = rg["regulators"][ref]["headroom"]
+        assert h["margin_worst_v"] == pytest.approx(vin[rail]["min"] - vmax - vdo * min(1.0, i / rated), rel=1e-9)
+        assert h["margin_at_rated_current_v"] == pytest.approx(vin[rail]["min"] - vmax - vdo, rel=1e-9)
+    # the readings the report quotes: U22 and U24 pass at the real load and fail on the sheet's dropout at the rated
+    # current; U25 passes both; U20 and U21 pass both
+    h = {r: rg["regulators"][r]["headroom"] for r in cases}
+    assert h["U24"]["ok_worst"] and not h["U24"]["ok_at_rated_current"]
+    assert h["U22"]["ok_worst"] and not h["U22"]["ok_at_rated_current"]
+    assert h["U25"]["ok_worst"] and h["U25"]["ok_at_rated_current"]
+    assert h["U20"]["ok_worst"] and h["U20"]["ok_at_rated_current"] and h["U21"]["ok_at_rated_current"]
+    # the typical column: 3V8 typ 3.809 V into 3.3 V less 130 mV x 104 mA / 2 A
+    assert h["U25"]["margin_typ_v"] == pytest.approx(0.6 * (1 + 100 / 18.7) - 3.3 - 0.130 * ld["U25"]["typ_with_floor"] / 2000,
+                                                     rel=1e-9)
+    # the 3V8 and 12 V inputs are far below the operating maximum of every sheet; the 5V6 into the LD39200 is 6.0 V max
+    assert h["U22"]["vin_max_margin_v"] == pytest.approx(6.0 - vin["5V6"]["max"], rel=1e-9) and 0.1 < h["U22"]["vin_max_margin_v"] < 0.3
+    assert h["U20"]["vin_max_margin_v"] == pytest.approx(5.5 - vin["3V8"]["max"], rel=1e-9)
+    assert h["U21"]["vin_max_margin_v"] == pytest.approx(35 - 12.6)
+    # the sheets specify the accuracy band for VIN >= VOUT + 1 V: only U21 and U23 (and none of the 3V8 to 3V0 and 3V3
+    # rails) have that margin at the lowest input
+    assert [r for r in rg["regulators"] if rg["regulators"][r]["headroom"]["accuracy_condition_met"]] == ["U21", "U23"]
+
+
+def test_regulator_loads_against_ratings_hand(table, loads, rg):
+    cons, rows, problems = table
+    kids = lambda u: [r for r in rows if len(r["path"]) > 1 and r["path"][-1] == u]
+    for u, rating in (("U20", 0.250), ("U39", 0.250), ("U21", 0.150), ("U22", 2.0), ("U23", 2.0), ("U24", 2.0), ("U25", 2.0)):
+        mx = sum(r["max"] or 0 for r in kids(u)) / 1000
+        lc = rg["regulators"][u]["load_check"]
+        if u != "U22":                                                     # U22 adds the QPA9501 floor (650 mA)
+            assert lc["max_a"] == pytest.approx(mx, abs=1e-6), u
+        assert lc["rating_a"] == rating
+        assert lc["max_fraction"] == pytest.approx(lc["max_a"] / rating)
+        assert lc["ok"] and lc["margin_a"] == pytest.approx(rating - lc["max_a"])
+    lc = rg["regulators"]["U22"]["load_check"]
+    assert lc["max_a"] == pytest.approx(0.65 + sum(r["max"] or 0 for r in kids("U22")) / 1000)   # the 22 dBm floor
+    assert lc["complete"] is False and lc["max_known_only_a"] < 0.35
+    assert all(rg["regulators"][u]["load_check"]["complete"] for u in ("U20", "U21", "U23", "U24", "U25", "U39"))
+    # U20 carries 200 mA of 250 mA; its short-circuit limit minimum equals the rating (p5: 250 mA min at 25 C)
+    assert rg["regulators"]["U20"]["load_check"]["max_a"] == pytest.approx(0.065 + 0.034 + 0.018 + 0.065 + 0.018)
+    assert rg["regulators"]["U20"]["load_check"]["ilim_min_a"] == 0.250
+    assert rg["regulators"]["U39"]["load_check"]["max_a"] == pytest.approx(0.095204)
+
+
+def test_dissipation_hand(mods, bk, loads, rg):
+    dt = _dt(mods, "R32")
+    vin = _ldo_inputs(mods, bk, loads)
+    ld = loads["ldo_loads_mA"]
+    # U23, 3V8 to 1.8 V in a DFN8 (40 C/W): pass element plus the maximum quiescent current at the load (linear
+    # between 0.3 mA at 0 A and 3 mA at 2 A, p7)
+    i = ld["U23"]["max_with_floor"] / 1000
+    vmin = _adj(49.9e3, 18.7e3, 0.5, 0.02, 100e-9, -1, dt)
+    iq = 0.3e-3 + (3e-3 - 0.3e-3) * i / 2.0
+    p = (vin["3V8"]["max"] - vmin) * i + vin["3V8"]["max"] * iq
+    d = rg["regulators"]["U23"]["dissipation"]
+    assert d["p_worst_w"] == pytest.approx(p, rel=1e-9) and 0.6 < p < 0.7
+    assert d["tj_hot_c"] == pytest.approx(70.0 + 40.0 * p, rel=1e-9) and d["ok"]
+    # U20, SOT-23 (193.4 C/W): 3.96 V to 2.94 V at 200 mA, IQ 25 uA at 0 and 425 uA at 250 mA (p5)
+    i = ld["U20"]["max_with_floor"] / 1000
+    iq = 25e-6 + (425e-6 - 25e-6) * i / 0.25
+    p = (vin["3V8"]["max"] - 3.0 * 0.98) * i + vin["3V8"]["max"] * iq
+    d = rg["regulators"]["U20"]["dissipation"]
+    assert d["p_worst_w"] == pytest.approx(p, rel=1e-9)
+    assert d["tj_hot_c"] == pytest.approx(70.0 + 193.4 * p, rel=1e-9)
+    assert d["ta_max_c"] == pytest.approx(125.0 - 193.4 * p, rel=1e-9)
+    assert d["margin_k"] == pytest.approx(125.0 - (70.0 + 193.4 * p), rel=1e-9) and 10 < d["margin_k"] < 20
+    # U25 is a DFN6 (55 C/W), U22 a DFN8; the typical power is below the worst case for every regulator
+    assert rg["regulators"]["U25"]["dissipation"]["rth_ja_c_per_w"] == 55.0
+    assert rg["regulators"]["U22"]["dissipation"]["rth_ja_c_per_w"] == 40.0
+    for ref, r in rg["regulators"].items():
+        assert r["dissipation"]["p_worst_w"] > r["dissipation"]["p_typ_w"] > 0, ref
+        assert r["dissipation"]["ok"], ref            # every bound is under 125 C at the 70 C ambient
+    assert "ambient" in rg["local_temperature"] or "local_temperature.csv" in rg["local_temperature"]
+
+
+def test_output_capacitance_u20_lp5907_hand(mods, rg):
+    # 10 uF 0805 X5R at 2.94 to 3.06 V; limits 0.7 to 10 uF (ti-lp5907 p6)
+    c = rg["regulators"]["U20"]["capacitance"]
+    lo = 10 * (1 + _bias(3.06) - 0.02) * 0.9 * 0.85           # -10 %, X5R class -15 %, reading error -2 %
+    hi = 10 * (1 + _bias(2.94) + 0.02) * 1.1 * 1.15
+    assert c["c_min_shown_uF"] == pytest.approx(lo, rel=1e-9) and 5 < lo < 6
+    assert c["c_max_uF"] == pytest.approx(hi, rel=1e-9) and hi < 10                 # just inside the 10 uF maximum
+    assert c["c_typ_uF"] == pytest.approx(10 * (1 + _bias(3.0)), rel=1e-9)
+    assert c["min_demonstrated"] and c["max_ok"] and c["hi_is_stated_limit"]
+    assert 10 * 1.1 > 10          # without the derating the +10 % part is 11 uF: the DC bias keeps it under the maximum
+
+
+def test_output_capacitance_u21_tps7a49_fails_its_minimum_hand(mods, rg):
+    # 10 uF 25 V X5R at 10.1 V loses about 77 %: the TPS7A49 minimum is 2.2 uF (p5, p14)
+    dt = _dt(mods, "R32")
+    vmax = _adj(150e3, 20e3, 1.188, 0.025, 100e-9, +1, dt)
+    c = rg["regulators"]["U21"]["capacitance"]
+    lo = 10 * (1 + _bias(vmax) - 0.02) * 0.9 * 0.85
+    assert c["c_min_shown_uF"] == pytest.approx(lo, rel=1e-9) and lo < 2.2
+    # even with the 100 nF 16 V part (no curve on file) taken at tolerance and class only, no bias loss
+    upper = lo + 0.1 * 0.9 * 0.85
+    assert c["c_min_upper_uF"] == pytest.approx(upper, rel=1e-9) and upper < 2.2
+    assert not c["min_demonstrated"] and not c["min_possible"]
+    # typical: 10 uF at 10.1 V plus 0.1 uF, close to the minimum
+    assert c["c_typ_uF"] == pytest.approx(10 * (1 + _bias(1.188 * 8.5)) + 0.1, rel=1e-9)
+    assert 2.2 < c["c_typ_uF"] < 2.5
+    assert "below the sheet's minimum" in c["verdict"]
+    # the feedback network passes more than the 5 uA the sheet asks for (p6 note 2): 10.1 V / 170 kohm
+    fb = rg["regulators"]["U21"]["feedback_current"]
+    assert fb["i_a"] == pytest.approx(1.188 * 8.5 / 170e3) and fb["i_a"] > 5e-6
+
+
+def test_output_capacitance_option_adds_capacitors_to_u21_hand(mods, rg):
+    dt = _dt(mods, "R32")
+    vmax = _adj(150e3, 20e3, 1.188, 0.025, 100e-9, +1, dt)
+    one = 10 * (1 + _bias(vmax) - 0.02) * 0.9 * 0.85
+    base = rg["regulators"]["U21"]["capacitance"]["c_min_shown_uF"]
+    for k in (1, 2, 3):
+        o = rg["options"]["U21"][f"+{k} x 10 uF 25 V X5R 0805 (CL21A106KAYNNNE)"]
+        assert o["c_min_shown_uF"] == pytest.approx(base + k * one, rel=1e-9)
+    # one added 10 uF is enough: 2 x 1.45 uF from the curve plus the 100 nF is above 2.2 uF
+    assert rg["options"]["U21"]["+1 x 10 uF 25 V X5R 0805 (CL21A106KAYNNNE)"]["min_demonstrated"]
+    assert base + one > 2.2 > base
+
+
+def test_output_capacitance_u39_has_no_curve_and_the_allowed_loss_is_stated_hand(rg):
+    # 2 x 1 uF 0603 (50 V) and 4 x 100 nF 0402: no DC-bias curve on file for either, so nothing is shown; the upper
+    # bound of the minimum is the nominal total at tolerance and class; the LP5907 minimum is 0.7 uF (p6)
+    c = rg["regulators"]["U39"]["capacitance"]
+    assert c["c_min_shown_uF"] == 0.0 and not c["min_demonstrated"] and c["min_possible"]
+    upper = (2 * 1.0 + 4 * 0.1) * 0.9 * 0.85
+    assert c["c_min_upper_uF"] == pytest.approx(upper, rel=1e-9)
+    assert c["uncurved_loss_allowed"] == pytest.approx(1 - 0.7 / upper, rel=1e-9) and 0.55 < c["uncurved_loss_allowed"] < 0.65
+    assert "not shown" in c["verdict"]
+    assert c["n_curve_caps"] == 0 and c["c_max_uF"] < 10
+
+
+def test_output_capacitance_ld39200_against_figure_20_hand(mods, rg):
+    dt = _dt(mods, "R32")
+    # U22: 10 uF at 4.8 to 5.2 V (derated about 50 %): inside 1 to 22 uF; ceramic ESR below the plot's lower edge
+    vmax = _adj(18e3, 2e3, 0.5, 0.02, 100e-9, +1, dt)
+    vmin = _adj(18e3, 2e3, 0.5, 0.02, 100e-9, -1, dt)
+    c = rg["regulators"]["U22"]["capacitance"]
+    assert c["c_min_shown_uF"] == pytest.approx(10 * (1 + _bias(vmax) - 0.02) * 0.9 * 0.85, rel=1e-9)
+    assert c["c_max_uF"] == pytest.approx(10 * (1 + _bias(vmin) + 0.02) * 1.1 * 1.15, rel=1e-9)
+    assert 1.0 < c["c_min_shown_uF"] < c["c_typ_uF"] < c["c_max_uF"] < 22.0 and c["min_demonstrated"] and c["max_ok"]
+    assert c["limit_src"][1] == 13 and c["hi_is_stated_limit"] is False
+    # the lower ESR edge of Figure 20 at about 5 uF is about 21 mohm (read from the plot), 10 mohm from 10 uF up; a
+    # ceramic (3 to 10 mohm) lies below it
+    assert 0.018 < c["esr_lower_edge_at_typ_c_ohm"] < 0.024 and c["mlcc_esr_ohm"][1] <= 0.010 < c["esr_lower_edge_at_typ_c_ohm"]
+    assert "do not agree" in c["esr_note"]
+    # U23 and U25 carry 68 and 73 uF of capacitors on the output net: beyond the 22 uF edge of the plot (not a stated
+    # maximum), with the minimum met by the 10 uF part alone
+    for ref, nominal in (("U23", 10 + 47 + 2 * 4.7 + 4 * 0.47), ("U25", 10 + 47 + 2 * 4.7 + 11 * 0.47 + 10 * 0.1)):
+        c = rg["regulators"][ref]["capacitance"]
+        assert c["nominal_uF"] == pytest.approx(nominal, rel=1e-6)
+        assert c["min_demonstrated"] and not c["max_ok"] and "beyond the 22 uF edge" in c["verdict"]
+        assert c["hi_is_stated_limit"] is False
+    # U24: 10 uF plus 4 x 100 nF and 2 x 10 pF; U24's minimum is met
+    c = rg["regulators"]["U24"]["capacitance"]
+    assert c["min_demonstrated"] and c["max_ok"]
+
+
+def test_regulator_sources_cited_are_in_the_manifest(rg):
+    ids = {e["id"] for e in yaml.safe_load(open(ROOT / "datasheets" / "manifest.yaml"))["entries"]}
+    for sid in ("ti-lp5907-datasheet", "ti-tps7a49-datasheet", "st-ld39200-datasheet", "tdk-mpz2012s101a-datasheet",
+                "samsung-cl21a106kaynnne-sheet"):
+        assert sid in ids, sid
+    for ref, r in rg["regulators"].items():
+        assert r["sheet"] in ids
+        assert r["headroom"]["src"][0][0] in ids and r["capacitance"]["limit_src"][0] in ids, ref
+        for src in (r["load_check"]["rating_src"], r["dissipation"]["rth_src"], r["dissipation"]["iq_src"]):
+            assert src[0] in ids and isinstance(src[1], int) and src[1] >= 1, (ref, src)
+    assert rg["fb11"]["src"][0] in ids

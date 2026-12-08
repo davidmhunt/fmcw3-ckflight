@@ -1,0 +1,2056 @@
+{
+ "ambient_c": {
+  "cold": 0,
+  "hot": 70,
+  "hot_goal": 85
+ },
+ "curve_reading_error": 0.02,
+ "fb11": {
+  "dcr_max_ohm": 0.02,
+  "src": [
+   "tdk-mpz2012s101a-datasheet",
+   1,
+   "MPZ2012S101AT000 DC resistance 0.020 ohm max, rated 4 A"
+  ]
+ },
+ "local_temperature": "ambient only: analysis/31_power/local_temperature.csv does not exist yet (ana-01 step 5); the part temperature is the ambient, so every temperature-dependent figure here is optimistic by the board and self heating",
+ "mlcc_esr_ohm": [
+  0.003,
+  0.01
+ ],
+ "options": {
+  "U21": {
+   "+1 x 10 uF 25 V X5R 0805 (CL21A106KAYNNNE)": {
+    "c_max_uF": 6.603837351574591,
+    "c_min_shown_uF": 2.9576728413128834,
+    "c_typ_uF": 4.5808,
+    "limit_uF": [
+     2.2,
+     10.0
+    ],
+    "max_ok": true,
+    "min_demonstrated": true
+   },
+   "+2 x 10 uF 25 V X5R 0805 (CL21A106KAYNNNE)": {
+    "c_max_uF": 9.842506027361887,
+    "c_min_shown_uF": 4.436509261969325,
+    "c_typ_uF": 6.821200000000001,
+    "limit_uF": [
+     2.2,
+     10.0
+    ],
+    "max_ok": true,
+    "min_demonstrated": true
+   },
+   "+3 x 10 uF 25 V X5R 0805 (CL21A106KAYNNNE)": {
+    "c_max_uF": 13.081174703149184,
+    "c_min_shown_uF": 5.915345682625766,
+    "c_typ_uF": 9.0616,
+    "limit_uF": [
+     2.2,
+     10.0
+    ],
+    "max_ok": false,
+    "min_demonstrated": true
+   }
+  }
+ },
+ "regulators": {
+  "U20": {
+   "capacitance": {
+    "behind_beads": [
+     [
+      "FB3",
+      "Net-(U10-VCC)",
+      10.01
+     ],
+     [
+      "FB5",
+      "Net-(U9-VCC)",
+      0.01011
+     ],
+     [
+      "FB6",
+      "Net-(C49-Pad1)",
+      0.1
+     ],
+     [
+      "FB7",
+      "Net-(U13-VCC)",
+      0.01011
+     ],
+     [
+      "FB8",
+      "Net-(C58-Pad1)",
+      0.1
+     ]
+    ],
+    "behind_beads_uF": 10.230219999999997,
+    "bias_change_at_typ": -0.263,
+    "bias_v_for_max": 2.94,
+    "bias_v_for_min": 3.06,
+    "bias_v_for_typ": 3.0,
+    "c_max_uF": 9.680791999999999,
+    "c_min_shown_uF": 5.420789999999998,
+    "c_min_upper_uF": 5.420789999999998,
+    "c_typ_uF": 7.37,
+    "caps": [
+     {
+      "c_max": 9.680791999999999,
+      "c_min_shown": 5.420789999999998,
+      "c_min_upper": 5.420789999999998,
+      "c_typ": 7.37,
+      "has_curve": true,
+      "mpn": "CL21A106KAYNNNE",
+      "ref": "C93",
+      "tol": 0.1,
+      "value_uF": 10.0
+     }
+    ],
+    "esr_limits_ohm": [
+     0.005,
+     0.5
+    ],
+    "esr_lower_edge_at_typ_c_ohm": null,
+    "esr_note": "ESR window 5 to 500 mohm (p6): a 10 uF X5R 0805 reads 3 to 5 mohm near 1 MHz (Samsung plot, bucks.py), at or just below the 5 mohm minimum; the sheet also says (p1) the part is stable with 1 uF ceramic capacitors, so the window is a guideline the ceramic case sits on the edge of",
+    "hi_is_stated_limit": true,
+    "limit_hi_uF": 10.0,
+    "limit_lo_uF": 0.7,
+    "limit_src": [
+     "ti-lp5907-datasheet",
+     6,
+     "5.6 COUT 0.7 min / 1 typ / 10 max uF, ESR 5 to 500 mohm; the minimum is over the full range of operating conditions, tolerance 30 % or better (footnote 1)"
+    ],
+    "max_margin_uF": 0.3192080000000015,
+    "max_ok": true,
+    "min_demonstrated": true,
+    "min_margin_uF": 4.720789999999998,
+    "min_possible": true,
+    "min_upper_margin_uF": 4.720789999999998,
+    "mlcc_esr_ohm": [
+     0.003,
+     0.01
+    ],
+    "n_curve_caps": 1,
+    "nominal_uF": 10.0,
+    "typ_in_range": true,
+    "uncurved_loss_allowed": null,
+    "verdict": "stable range met at the worst case"
+   },
+   "dissipation": {
+    "iq_max_a": 0.000345,
+    "iq_src": [
+     "ti-lp5907-datasheet",
+     5,
+     "5.5 IQ at IOUT 0: 12 typ / 25 max uA; at 250 mA: 250 typ / 425 max uA; linear between"
+    ],
+    "iq_typ_a": 0.0001677472,
+    "margin_k": 15.213735118814526,
+    "note": "A bound: the sheet's junction-to-ambient resistance is for a JEDEC board; ana-01 step 4 gives the junction temperature through the board copper. The part temperature is the ambient (local_temperature.csv does not exist yet).",
+    "ok": true,
+    "p_pass_worst_w": 0.2043532778820313,
+    "p_quiescent_worst_w": 0.0013668094043465038,
+    "p_typ_w": 0.13291866072641711,
+    "p_worst_w": 0.2057200872863778,
+    "rth_ja_c_per_w": 193.4,
+    "rth_src": [
+     "ti-lp5907-datasheet",
+     5,
+     "5.4 RthJA 193.4 C/W (DBV, SOT-23), JEDEC board"
+    ],
+    "t_ambient_hot_c": 70,
+    "t_ambient_hot_goal_c": 85,
+    "t_part_hot_c": 70,
+    "ta_max_c": 85.21373511881453,
+    "tj_hot_c": 109.78626488118547,
+    "tj_hot_goal_c": 124.78626488118547,
+    "tj_max_c": 125.0,
+    "tj_rise_k": 39.78626488118547,
+    "tj_src": [
+     "ti-lp5907-datasheet",
+     4,
+     "5.3 TJ -40 to 125 C"
+    ]
+   },
+   "family": "LP5907",
+   "feedback_current": null,
+   "headroom": {
+    "accuracy_condition_met": false,
+    "accuracy_needs_vin_above_vout_plus_v": 1.0,
+    "margin_at_rated_current_v": 0.35083653547883786,
+    "margin_typ_v": 0.6449561497326204,
+    "margin_worst_v": 0.40083653547883785,
+    "note": "Dropout at the real load is the datasheet value at the rated current scaled linearly with the current; the margin at the rated current is the bound with no scaling. The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
+    "ok_at_rated_current": true,
+    "ok_worst": true,
+    "src": [
+     [
+      "ti-lp5907-datasheet",
+      5,
+      "5.5 VDO at IOUT 250 mA, SOT-23: 250 mV (maximum column; no typical is given for SOT-23), DSBGA 120 typ / 200 max"
+     ],
+     [
+      "ti-lp5907-datasheet",
+      4,
+      "5.3 VIN 2.2 to 5.5 V"
+     ]
+    ],
+    "vdo_max_at_max_load_v": 0.2,
+    "vdo_max_rated_v": 0.25,
+    "vdo_typ_at_typ_load_v": 0.1636,
+    "vdo_typ_is_max": true,
+    "vin_max_margin_v": 1.5382336105898435,
+    "vin_min_margin_v": 1.4608365354788377,
+    "vin_op_range_v": [
+     2.2,
+     5.5
+    ],
+    "vin_over_vout_min_v": 0.6008365354788379
+   },
+   "in_net": "/3V8",
+   "in_rail": "3V8",
+   "load": {
+    "complete": true,
+    "known_max_a": 0.2,
+    "known_typ_a": 0.1636,
+    "max_a": 0.2,
+    "typ_a": 0.1636
+   },
+   "load_check": {
+    "complete": true,
+    "ilim_min_a": 0.25,
+    "ilim_min_above_max_load": true,
+    "ilim_min_over_rating": 1.0,
+    "ilim_src": [
+     "ti-lp5907-datasheet",
+     5,
+     "5.5 ISC 250 min / 500 typ mA, TA = 25 C only"
+    ],
+    "ilim_typ_a": 0.5,
+    "margin_a": 0.04999999999999999,
+    "max_a": 0.2,
+    "max_fraction": 0.8,
+    "max_known_only_a": 0.2,
+    "ok": true,
+    "rating_a": 0.25,
+    "rating_src": [
+     "ti-lp5907-datasheet",
+     4,
+     "5.3 IOUT 0 to 250 mA (recommended operating)"
+    ],
+    "typ_a": 0.1636,
+    "typ_fraction": 0.6544
+   },
+   "mpn": "LP5907MFX-3.0/NOPB",
+   "out_net": "/3V0",
+   "package": "SOT-23-5 (DBV)",
+   "ref": "U20",
+   "sheet": "ti-lp5907-datasheet",
+   "vin_how": "the 3V8 buck at Vfb and divider minimum / maximum (bucks.py), less / plus half its output ripple (0.5 mV p-p worst); the buck's load regulation is not in its sheet",
+   "vin_v": {
+    "max": 3.9617663894101565,
+    "min": 3.660836535478838,
+    "typ": 3.8085561497326204
+   },
+   "vout_how": "fixed 3 V, +-2 % over TJ -40 to 125 C",
+   "vout_src": [
+    "ti-lp5907-datasheet",
+    5,
+    "5.5 output voltage tolerance -2 to 2 % of VOUT, IOUT 1 to 250 mA, TJ -40 to 125 C, VIN = VOUT(NOM) + 1 V to 5.5 V"
+   ],
+   "vout_v": {
+    "max": 3.06,
+    "min": 2.94,
+    "typ": 3.0
+   }
+  },
+  "U21": {
+   "capacitance": {
+    "behind_beads": [],
+    "behind_beads_uF": 0.0,
+    "bias_change_at_typ": -0.77596,
+    "bias_v_for_max": 9.582448366972018,
+    "bias_v_for_min": 10.63440247936966,
+    "bias_v_for_typ": 10.097999999999999,
+    "c_max_uF": 3.3651686757872956,
+    "c_min_shown_uF": 1.4788364206564417,
+    "c_min_upper_uF": 1.5553364206564417,
+    "c_typ_uF": 2.3404000000000003,
+    "caps": [
+     {
+      "c_max": 0.1265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.07650000000000001,
+      "c_typ": 0.1,
+      "has_curve": false,
+      "mpn": "CL05B104KO5NNNC",
+      "ref": "C21",
+      "tol": 0.1,
+      "value_uF": 0.1
+     },
+     {
+      "c_max": 3.2386686757872956,
+      "c_min_shown": 1.4788364206564417,
+      "c_min_upper": 1.4788364206564417,
+      "c_typ": 2.2404,
+      "has_curve": true,
+      "mpn": "CL21A106KAYNNNE",
+      "ref": "C98",
+      "tol": 0.1,
+      "value_uF": 10.0
+     }
+    ],
+    "esr_limits_ohm": [
+     null,
+     0.2
+    ],
+    "esr_lower_edge_at_typ_c_ohm": null,
+    "esr_note": "ESR under 200 mohm (p14): a ceramic is far below it, so the limit holds; the minimum capacitance is the question",
+    "hi_is_stated_limit": true,
+    "limit_hi_uF": 10.0,
+    "limit_lo_uF": 2.2,
+    "limit_src": [
+     "ti-tps7a49-datasheet",
+     5,
+     "6.3 COUT 2.2 to 10 uF; p14 9.1.2: maximum ESR 200 mohm for stability; p4: a capacitor >= 2.2 uF must be tied to OUT"
+    ],
+    "max_margin_uF": 6.634831324212705,
+    "max_ok": true,
+    "min_demonstrated": false,
+    "min_margin_uF": -0.7211635793435585,
+    "min_possible": false,
+    "min_upper_margin_uF": -0.6446635793435584,
+    "mlcc_esr_ohm": [
+     0.003,
+     0.01
+    ],
+    "n_curve_caps": 1,
+    "nominal_uF": 10.1,
+    "typ_in_range": true,
+    "uncurved_loss_allowed": null,
+    "verdict": "below the sheet's minimum at the worst case, even with the parts that have no curve taken without DC-bias loss"
+   },
+   "dissipation": {
+    "iq_max_a": 0.000116513,
+    "iq_src": [
+     "ti-tps7a49-datasheet",
+     6,
+     "6.5 IGND 49 typ / 100 max uA at IOUT 0; 800 uA typ at 100 mA (no maximum is given, the typical is used for both); linear between"
+    ],
+    "iq_typ_a": 6.145909e-05,
+    "margin_k": 54.45561792231335,
+    "note": "A bound: the sheet's junction-to-ambient resistance is for a JEDEC board; ana-01 step 4 gives the junction temperature through the board copper. The part temperature is the ambient (local_temperature.csv does not exist yet).",
+    "ok": true,
+    "p_pass_worst_w": 0.0071184043023130115,
+    "p_quiescent_worst_w": 0.0014680638000000002,
+    "p_typ_w": 0.003892927080000002,
+    "p_worst_w": 0.008586468102313012,
+    "rth_ja_c_per_w": 63.4,
+    "rth_src": [
+     "ti-tps7a49-datasheet",
+     6,
+     "6.4 RthJA 63.4 C/W (DGN, HVSSOP PowerPAD), JEDEC board"
+    ],
+    "t_ambient_hot_c": 70,
+    "t_ambient_hot_goal_c": 85,
+    "t_part_hot_c": 70,
+    "ta_max_c": 124.45561792231335,
+    "tj_hot_c": 70.54438207768665,
+    "tj_hot_goal_c": 85.54438207768665,
+    "tj_max_c": 125.0,
+    "tj_rise_k": 0.5443820776866449,
+    "tj_src": [
+     "ti-tps7a49-datasheet",
+     5,
+     "6.1 / 6.3 TJ -40 to 125 C"
+    ]
+   },
+   "family": "TPS7A49",
+   "feedback_current": {
+    "i_a": 5.9399999999999994e-05,
+    "min_required_a": 5e-06,
+    "src": [
+     "ti-tps7a49-datasheet",
+     6,
+     "6.5 note 2: a feedback-network current of 5 uA or more keeps the output stable at no load"
+    ]
+   },
+   "headroom": {
+    "accuracy_condition_met": true,
+    "accuracy_needs_vin_above_vout_plus_v": 1.0,
+    "margin_at_rated_current_v": 0.14517352063033828,
+    "margin_typ_v": 1.898317020000001,
+    "margin_worst_v": 0.7357375206303383,
+    "note": "Dropout at the real load is the datasheet value at the rated current scaled linearly with the current; the margin at the rated current is the bound with no scaling. The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
+    "ok_at_rated_current": true,
+    "ok_worst": true,
+    "src": [
+     [
+      "ti-tps7a49-datasheet",
+      6,
+      "6.5 VDO at IOUT 150 mA: 333 typ / 600 max mV (260 mV typ at 100 mA)"
+     ],
+     [
+      "ti-tps7a49-datasheet",
+      5,
+      "6.3 VIN 3 to 35 V"
+     ]
+    ],
+    "vdo_max_at_max_load_v": 0.009436,
+    "vdo_max_rated_v": 0.6,
+    "vdo_typ_at_typ_load_v": 0.00368298,
+    "vdo_typ_is_max": false,
+    "vin_max_margin_v": 22.4,
+    "vin_min_margin_v": 8.379575999999998,
+    "vin_op_range_v": [
+     3.0,
+     35.0
+    ],
+    "vin_over_vout_min_v": 0.7451735206303383
+   },
+   "in_net": "/power/12V",
+   "in_rail": "12V",
+   "load": {
+    "complete": true,
+    "known_max_a": 0.002359,
+    "known_typ_a": 0.001659,
+    "max_a": 0.002359,
+    "typ_a": 0.001659
+   },
+   "load_check": {
+    "complete": true,
+    "ilim_min_a": 0.22,
+    "ilim_min_above_max_load": true,
+    "ilim_min_over_rating": 1.4666666666666668,
+    "ilim_src": [
+     "ti-tps7a49-datasheet",
+     6,
+     "6.5 ILIM 220 min / 309 typ / 500 max mA at VOUT = 90 % VOUT(nom)"
+    ],
+    "ilim_typ_a": 0.309,
+    "margin_a": 0.147641,
+    "max_a": 0.002359,
+    "max_fraction": 0.015726666666666667,
+    "max_known_only_a": 0.002359,
+    "ok": true,
+    "rating_a": 0.15,
+    "rating_src": [
+     "ti-tps7a49-datasheet",
+     5,
+     "6.3 IOUT 0 to 150 mA (recommended operating)"
+    ],
+    "typ_a": 0.001659,
+    "typ_fraction": 0.01106
+   },
+   "mpn": "TPS7A4901DGNR",
+   "out_net": "/10V",
+   "package": "HVSSOP-8 (DGN)",
+   "ref": "U21",
+   "sheet": "ti-tps7a49-datasheet",
+   "vin_how": "REQ-06 supply 11.4 to 12.6 V less the drop of FB11 at 1021 mA x 20 mohm max (tdk-mpz2012s101a-datasheet p1) on the low side",
+   "vin_v": {
+    "max": 12.600000000000001,
+    "min": 11.379575999999998,
+    "typ": 12.0
+   },
+   "vout_how": "1.188 V reference +-2.5 %, divider R306/R307 150k/20k +-1 % with 100 ppm/C, feedback-pin current 100 nA max",
+   "vout_src": [
+    "ti-tps7a49-datasheet",
+    6,
+    "6.5 VREF 1.188 V typ (1.176 to 1.212 V at 25 C); overall accuracy -2.5 to 2.5 % of VOUT over TJ -40 to 125 C, IOUT 1 to 150 mA, VIN >= VOUT + 1 V"
+   ],
+   "vout_v": {
+    "max": 10.63440247936966,
+    "min": 9.582448366972018,
+    "typ": 10.097999999999999
+   }
+  },
+  "U22": {
+   "capacitance": {
+    "behind_beads": [
+     [
+      "FB13",
+      "/mixer/5VF",
+      10.7003
+     ],
+     [
+      "FB2",
+      "Net-(U1-VP)",
+      0.10001
+     ],
+     [
+      "FB4",
+      "Net-(U14-VCC2)",
+      10.1
+     ]
+    ],
+    "behind_beads_uF": 20.900309999999998,
+    "bias_change_at_typ": -0.503,
+    "bias_v_for_max": 4.7721695109101665,
+    "bias_v_for_min": 5.23688850692119,
+    "bias_v_for_typ": 5.0,
+    "c_max_uF": 6.839783791446584,
+    "c_min_shown_uF": 3.489576657140655,
+    "c_min_upper_uF": 3.489576657140655,
+    "c_typ_uF": 4.97,
+    "caps": [
+     {
+      "c_max": 6.839783791446584,
+      "c_min_shown": 3.489576657140655,
+      "c_min_upper": 3.489576657140655,
+      "c_typ": 4.97,
+      "has_curve": true,
+      "mpn": "CL21A106KAYNNNE",
+      "ref": "C100",
+      "tol": 0.1,
+      "value_uF": 10.0
+     }
+    ],
+    "esr_limits_ohm": [
+     null,
+     3.3
+    ],
+    "esr_lower_edge_at_typ_c_ohm": 0.020563329700556757,
+    "esr_note": "Figure 20 draws the stable area only above an ESR of 21 mohm at the derated typical capacitance (5.0 uF); a ceramic's ESR (3 to 10 mohm) lies below that edge, while the text of p1 and Figure 3 call for a 10 uF ceramic: the plot and the text do not agree for ceramics, and a lower derated capacitance moves the edge up",
+    "hi_is_stated_limit": false,
+    "limit_hi_uF": 22.0,
+    "limit_lo_uF": 1.0,
+    "limit_src": [
+     "st-ld39200-datasheet",
+     13,
+     "Figure 20 stability plan: shaded COUT 1 to 22 uF (nominal), ESR at 100 kHz from the lower edge (0.05 ohm at 1 uF to 0.01 ohm at 10 uF and above) to about 3.3 ohm; read from the plot, reading error about 10 %. p1: stable with a 10 uF ceramic output capacitor"
+    ],
+    "max_margin_uF": 15.160216208553415,
+    "max_ok": true,
+    "min_demonstrated": true,
+    "min_margin_uF": 2.489576657140655,
+    "min_possible": true,
+    "min_upper_margin_uF": 2.489576657140655,
+    "mlcc_esr_ohm": [
+     0.003,
+     0.01
+    ],
+    "n_curve_caps": 1,
+    "nominal_uF": 10.0,
+    "typ_in_range": true,
+    "uncurved_loss_allowed": null,
+    "verdict": "stable range met at the worst case"
+   },
+   "dissipation": {
+    "iq_max_a": 0.0015929625,
+    "iq_src": [
+     "st-ld39200-datasheet",
+     7,
+     "Table 5 IQ at IOUT 0: 100 typ / 300 max uA; at 2 A: 1 typ / 3 max mA, TJ -40 to 125 C; linear between"
+    ],
+    "iq_typ_a": 0.0004331125,
+    "margin_k": 13.95179213443798,
+    "note": "A bound: the sheet's junction-to-ambient resistance is for a JEDEC board; ana-01 step 4 gives the junction temperature through the board copper. The part temperature is the ambient (local_temperature.csv does not exist yet).",
+    "ok": true,
+    "p_pass_worst_w": 1.0169119468945143,
+    "p_quiescent_worst_w": 0.009293249744536238,
+    "p_typ_w": 0.4465754300000004,
+    "p_worst_w": 1.0262051966390504,
+    "rth_ja_c_per_w": 40.0,
+    "rth_src": [
+     "st-ld39200-datasheet",
+     5,
+     "Table 4 RthJA 40 C/W (DFN8 4x4), 55 C/W (DFN6 3x3)"
+    ],
+    "t_ambient_hot_c": 70,
+    "t_ambient_hot_goal_c": 85,
+    "t_part_hot_c": 70,
+    "ta_max_c": 83.95179213443798,
+    "tj_hot_c": 111.04820786556202,
+    "tj_hot_goal_c": 126.04820786556202,
+    "tj_max_c": 125.0,
+    "tj_rise_k": 41.04820786556202,
+    "tj_src": [
+     "st-ld39200-datasheet",
+     5,
+     "Table 3 TJ-OP -40 to 125 C (TJ-MAX 150 C)"
+    ]
+   },
+   "family": "LD39200",
+   "feedback_current": {
+    "i_a": 0.00025,
+    "min_required_a": null,
+    "src": null
+   },
+   "headroom": {
+    "accuracy_condition_met": false,
+    "accuracy_needs_vin_above_vout_plus_v": 1.0,
+    "margin_at_rated_current_v": -0.11227359889736555,
+    "margin_typ_v": 0.5500331250000006,
+    "margin_worst_v": 0.018007651102634456,
+    "note": "Dropout at the real load is the datasheet value at the rated current scaled linearly with the current; the margin at the rated current is the bound with no scaling. The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
+    "ok_at_rated_current": false,
+    "ok_worst": true,
+    "src": [
+     [
+      "st-ld39200-datasheet",
+      6,
+      "Table 5 VDROP at IOUT 2 A: 135 typ (VIN 2.5 V) / 110 typ (VIN 5.3 V) / 250 max mV over TJ -40 to 125 C; Table 6 (p7) fixed 3.3 V: 130 typ / 250 max"
+     ],
+     [
+      "st-ld39200-datasheet",
+      6,
+      "Table 5 VIN 1.25 to 6.0 V (absolute maximum 7 V, Table 3, p5)"
+     ]
+    ],
+    "vdo_max_at_max_load_v": 0.11971875,
+    "vdo_max_rated_v": 0.25,
+    "vdo_typ_at_typ_load_v": 0.049966875,
+    "vdo_typ_is_max": false,
+    "vin_max_margin_v": 0.16605868340514096,
+    "vin_min_margin_v": 4.124614908023824,
+    "vin_op_range_v": [
+     1.25,
+     6.0
+    ],
+    "vin_over_vout_min_v": 0.13772640110263445
+   },
+   "in_net": "/power/5V6",
+   "in_rail": "5V6",
+   "load": {
+    "complete": false,
+    "known_max_a": 0.30775,
+    "known_typ_a": 0.22025,
+    "max_a": 0.95775,
+    "typ_a": 0.74025
+   },
+   "load_check": {
+    "complete": false,
+    "ilim_min_a": null,
+    "ilim_min_above_max_load": true,
+    "ilim_min_over_rating": null,
+    "ilim_src": [
+     "st-ld39200-datasheet",
+     7,
+     "Table 5 ISC 3.5 A typ (no minimum)"
+    ],
+    "ilim_typ_a": 3.5,
+    "margin_a": 1.0422500000000001,
+    "max_a": 0.95775,
+    "max_fraction": 0.478875,
+    "max_known_only_a": 0.30775,
+    "ok": true,
+    "rating_a": 2.0,
+    "rating_src": [
+     "st-ld39200-datasheet",
+     1,
+     "Features: 2 A guaranteed output current"
+    ],
+    "typ_a": 0.74025,
+    "typ_fraction": 0.370125
+   },
+   "mpn": "LD39200DPUR",
+   "out_net": "/5V",
+   "package": "DFN8 4x4",
+   "ref": "U22",
+   "sheet": "st-ld39200-datasheet",
+   "vin_how": "the 5V6 buck at Vfb and divider minimum / maximum (bucks.py), less / plus half its output ripple (1.2 mV p-p worst); the buck's load regulation is not in its sheet",
+   "vin_v": {
+    "max": 5.833941316594859,
+    "min": 5.374614908023824,
+    "typ": 5.6000000000000005
+   },
+   "vout_how": "0.5 V reference +-2 %, divider R43/R44 18k/2k +-1 % with 100 ppm/C, feedback-pin current 100 nA max",
+   "vout_src": [
+    "st-ld39200-datasheet",
+    6,
+    "Table 5 VADJ 0.5 V typ, +-2 % over TJ -40 to 125 C (+-1 % at 25 C); IADJ 100 nA, TJ -40 to 125 C"
+   ],
+   "vout_v": {
+    "max": 5.23688850692119,
+    "min": 4.7721695109101665,
+    "typ": 5.0
+   }
+  },
+  "U23": {
+   "capacitance": {
+    "behind_beads": [],
+    "behind_beads_uF": 0.0,
+    "bias_change_at_typ": -0.1074331550802139,
+    "bias_v_for_max": 1.7552471943021526,
+    "bias_v_for_min": 1.9160168877108281,
+    "bias_v_for_typ": 1.8342245989304813,
+    "c_max_uF": 90.78506577511271,
+    "c_min_shown_uF": 6.605056730609362,
+    "c_min_upper_uF": 47.19425673060936,
+    "c_typ_uF": 67.20566844919786,
+    "caps": [
+     {
+      "c_max": 11.65586577511271,
+      "c_min_shown": 6.605056730609362,
+      "c_min_upper": 6.605056730609362,
+      "c_typ": 8.925668449197861,
+      "has_curve": true,
+      "mpn": "CL21A106KAYNNNE",
+      "ref": "C101",
+      "tol": 0.1,
+      "value_uF": 10.0
+     },
+     {
+      "c_max": 64.86,
+      "c_min_shown": 0.0,
+      "c_min_upper": 31.96,
+      "c_typ": 47.0,
+      "has_curve": false,
+      "mpn": "CL31A476MPHNNNE",
+      "ref": "C182",
+      "tol": 0.2,
+      "value_uF": 47.0
+     },
+     {
+      "c_max": 5.945500000000001,
+      "c_min_shown": 0.0,
+      "c_min_upper": 3.5955000000000004,
+      "c_typ": 4.7,
+      "has_curve": false,
+      "mpn": "CL10A475KO8NNNC",
+      "ref": "C185",
+      "tol": 0.1,
+      "value_uF": 4.7
+     },
+     {
+      "c_max": 5.945500000000001,
+      "c_min_shown": 0.0,
+      "c_min_upper": 3.5955000000000004,
+      "c_typ": 4.7,
+      "has_curve": false,
+      "mpn": "CL10A475KO8NNNC",
+      "ref": "C188",
+      "tol": 0.1,
+      "value_uF": 4.7
+     },
+     {
+      "c_max": 0.5945500000000001,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.35955000000000004,
+      "c_typ": 0.47000000000000003,
+      "has_curve": false,
+      "mpn": "CL05A474KP5NNNC",
+      "ref": "C190",
+      "tol": 0.1,
+      "value_uF": 0.47000000000000003
+     },
+     {
+      "c_max": 0.5945500000000001,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.35955000000000004,
+      "c_typ": 0.47000000000000003,
+      "has_curve": false,
+      "mpn": "CL05A474KP5NNNC",
+      "ref": "C192",
+      "tol": 0.1,
+      "value_uF": 0.47000000000000003
+     },
+     {
+      "c_max": 0.5945500000000001,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.35955000000000004,
+      "c_typ": 0.47000000000000003,
+      "has_curve": false,
+      "mpn": "CL05A474KP5NNNC",
+      "ref": "C193",
+      "tol": 0.1,
+      "value_uF": 0.47000000000000003
+     },
+     {
+      "c_max": 0.5945500000000001,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.35955000000000004,
+      "c_typ": 0.47000000000000003,
+      "has_curve": false,
+      "mpn": "CL05A474KP5NNNC",
+      "ref": "C205",
+      "tol": 0.1,
+      "value_uF": 0.47000000000000003
+     }
+    ],
+    "esr_limits_ohm": [
+     null,
+     3.3
+    ],
+    "esr_lower_edge_at_typ_c_ohm": 0.01,
+    "esr_note": "Figure 20 draws the stable area only above an ESR of 10 mohm at the derated typical capacitance (67.2 uF); a ceramic's ESR (3 to 10 mohm) lies below that edge, while the text of p1 and Figure 3 call for a 10 uF ceramic: the plot and the text do not agree for ceramics, and a lower derated capacitance moves the edge up",
+    "hi_is_stated_limit": false,
+    "limit_hi_uF": 22.0,
+    "limit_lo_uF": 1.0,
+    "limit_src": [
+     "st-ld39200-datasheet",
+     13,
+     "Figure 20 stability plan: shaded COUT 1 to 22 uF (nominal), ESR at 100 kHz from the lower edge (0.05 ohm at 1 uF to 0.01 ohm at 10 uF and above) to about 3.3 ohm; read from the plot, reading error about 10 %. p1: stable with a 10 uF ceramic output capacitor"
+    ],
+    "max_margin_uF": -68.78506577511271,
+    "max_ok": false,
+    "min_demonstrated": true,
+    "min_margin_uF": 5.605056730609362,
+    "min_possible": true,
+    "min_upper_margin_uF": 46.19425673060936,
+    "mlcc_esr_ohm": [
+     0.003,
+     0.01
+    ],
+    "n_curve_caps": 1,
+    "nominal_uF": 68.28,
+    "typ_in_range": false,
+    "uncurved_loss_allowed": null,
+    "verdict": "minimum met; the capacitance on the net is beyond the 22 uF edge of the sheet's plot (an edge of the plot, not a stated maximum)"
+   },
+   "dissipation": {
+    "iq_max_a": 0.0006888377999999999,
+    "iq_src": [
+     "st-ld39200-datasheet",
+     7,
+     "Table 5 IQ at IOUT 0: 100 typ / 300 max uA; at 2 A: 1 typ / 3 max mA, TJ -40 to 125 C; linear between"
+    ],
+    "iq_typ_a": 0.00014366215000000002,
+    "margin_k": 29.469266993105464,
+    "note": "A bound: the sheet's junction-to-ambient resistance is for a JEDEC board; ana-01 step 4 gives the junction temperature through the board copper. The part temperature is the ambient (local_temperature.csv does not exist yet).",
+    "ok": true,
+    "p_pass_worst_w": 0.6355393107285681,
+    "p_quiescent_worst_w": 0.002729014443795235,
+    "p_typ_w": 0.19211061274454547,
+    "p_worst_w": 0.6382683251723633,
+    "rth_ja_c_per_w": 40.0,
+    "rth_src": [
+     "st-ld39200-datasheet",
+     5,
+     "Table 4 RthJA 40 C/W (DFN8 4x4), 55 C/W (DFN6 3x3)"
+    ],
+    "t_ambient_hot_c": 70,
+    "t_ambient_hot_goal_c": 85,
+    "t_part_hot_c": 70,
+    "ta_max_c": 99.46926699310546,
+    "tj_hot_c": 95.53073300689454,
+    "tj_hot_goal_c": 110.53073300689454,
+    "tj_max_c": 125.0,
+    "tj_rise_k": 25.530733006894533,
+    "tj_src": [
+     "st-ld39200-datasheet",
+     5,
+     "Table 3 TJ-OP -40 to 125 C (TJ-MAX 150 C)"
+    ]
+   },
+   "family": "LD39200",
+   "feedback_current": {
+    "i_a": 2.67379679144385e-05,
+    "min_required_a": null,
+    "src": null
+   },
+   "headroom": {
+    "accuracy_condition_met": true,
+    "accuracy_needs_vin_above_vout_plus_v": 1.0,
+    "margin_at_rated_current_v": 1.4948196477680098,
+    "margin_typ_v": 1.9677822283021391,
+    "margin_worst_v": 1.7088161477680097,
+    "note": "Dropout at the real load is the datasheet value at the rated current scaled linearly with the current; the margin at the rated current is the bound with no scaling. The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
+    "ok_at_rated_current": true,
+    "ok_worst": true,
+    "src": [
+     [
+      "st-ld39200-datasheet",
+      6,
+      "Table 5 VDROP at IOUT 2 A: 135 typ (VIN 2.5 V) / 110 typ (VIN 5.3 V) / 250 max mV over TJ -40 to 125 C; Table 6 (p7) fixed 3.3 V: 130 typ / 250 max"
+     ],
+     [
+      "st-ld39200-datasheet",
+      6,
+      "Table 5 VIN 1.25 to 6.0 V (absolute maximum 7 V, Table 3, p5)"
+     ]
+    ],
+    "vdo_max_at_max_load_v": 0.0360035,
+    "vdo_max_rated_v": 0.25,
+    "vdo_typ_at_typ_load_v": 0.0065493225,
+    "vdo_typ_is_max": false,
+    "vin_max_margin_v": 2.0382336105898435,
+    "vin_min_margin_v": 2.410836535478838,
+    "vin_op_range_v": [
+     1.25,
+     6.0
+    ],
+    "vin_over_vout_min_v": 1.7448196477680098
+   },
+   "in_net": "/3V8",
+   "in_rail": "3V8",
+   "load": {
+    "complete": true,
+    "known_max_a": 0.288028,
+    "known_typ_a": 0.097027,
+    "max_a": 0.288028,
+    "typ_a": 0.097027
+   },
+   "load_check": {
+    "complete": true,
+    "ilim_min_a": null,
+    "ilim_min_above_max_load": true,
+    "ilim_min_over_rating": null,
+    "ilim_src": [
+     "st-ld39200-datasheet",
+     7,
+     "Table 5 ISC 3.5 A typ (no minimum)"
+    ],
+    "ilim_typ_a": 3.5,
+    "margin_a": 1.711972,
+    "max_a": 0.288028,
+    "max_fraction": 0.144014,
+    "max_known_only_a": 0.288028,
+    "ok": true,
+    "rating_a": 2.0,
+    "rating_src": [
+     "st-ld39200-datasheet",
+     1,
+     "Features: 2 A guaranteed output current"
+    ],
+    "typ_a": 0.097027,
+    "typ_fraction": 0.0485135
+   },
+   "mpn": "LD39200DPUR",
+   "out_net": "/1V8",
+   "package": "DFN8 4x4",
+   "ref": "U23",
+   "sheet": "st-ld39200-datasheet",
+   "vin_how": "the 3V8 buck at Vfb and divider minimum / maximum (bucks.py), less / plus half its output ripple (0.5 mV p-p worst); the buck's load regulation is not in its sheet",
+   "vin_v": {
+    "max": 3.9617663894101565,
+    "min": 3.660836535478838,
+    "typ": 3.8085561497326204
+   },
+   "vout_how": "0.5 V reference +-2 %, divider R45/R46 49.9k/18.7k +-1 % with 100 ppm/C, feedback-pin current 100 nA max",
+   "vout_src": [
+    "st-ld39200-datasheet",
+    6,
+    "Table 5 VADJ 0.5 V typ, +-2 % over TJ -40 to 125 C (+-1 % at 25 C); IADJ 100 nA, TJ -40 to 125 C"
+   ],
+   "vout_v": {
+    "max": 1.9160168877108281,
+    "min": 1.7552471943021526,
+    "typ": 1.8342245989304813
+   }
+  },
+  "U24": {
+   "capacitance": {
+    "behind_beads": [],
+    "behind_beads_uF": 0.0,
+    "bias_change_at_typ": -0.3096666666666667,
+    "bias_v_for_max": 3.1854547850156605,
+    "bias_v_for_min": 3.4869364413966757,
+    "bias_v_for_typ": 3.3333333333333335,
+    "c_max_uF": 9.753633725737265,
+    "c_min_shown_uF": 4.96354107126416,
+    "c_min_upper_uF": 5.269557221264161,
+    "c_typ_uF": 7.303353333333332,
+    "caps": [
+     {
+      "c_max": 0.1265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.07650000000000001,
+      "c_typ": 0.1,
+      "has_curve": false,
+      "mpn": "CL05B104KO5NNNC",
+      "ref": "C2",
+      "tol": 0.1,
+      "value_uF": 0.1
+     },
+     {
+      "c_max": 1.2074999999999999e-05,
+      "c_min_shown": 0.0,
+      "c_min_upper": 8.074999999999998e-06,
+      "c_typ": 9.999999999999999e-06,
+      "has_curve": false,
+      "mpn": "CL05C100JB5NNNC",
+      "ref": "C3",
+      "tol": 0.05,
+      "value_uF": 9.999999999999999e-06
+     },
+     {
+      "c_max": 0.1265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.07650000000000001,
+      "c_typ": 0.1,
+      "has_curve": false,
+      "mpn": "CL05B104KO5NNNC",
+      "ref": "C4",
+      "tol": 0.1,
+      "value_uF": 0.1
+     },
+     {
+      "c_max": 1.2074999999999999e-05,
+      "c_min_shown": 0.0,
+      "c_min_upper": 8.074999999999998e-06,
+      "c_typ": 9.999999999999999e-06,
+      "has_curve": false,
+      "mpn": "CL05C100JB5NNNC",
+      "ref": "C5",
+      "tol": 0.05,
+      "value_uF": 9.999999999999999e-06
+     },
+     {
+      "c_max": 0.1265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.07650000000000001,
+      "c_typ": 0.1,
+      "has_curve": false,
+      "mpn": "CL05B104KO5NNNC",
+      "ref": "C15",
+      "tol": 0.1,
+      "value_uF": 0.1
+     },
+     {
+      "c_max": 0.1265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.07650000000000001,
+      "c_typ": 0.1,
+      "has_curve": false,
+      "mpn": "CL05B104KO5NNNC",
+      "ref": "C43",
+      "tol": 0.1,
+      "value_uF": 0.1
+     },
+     {
+      "c_max": 9.247609575737265,
+      "c_min_shown": 4.96354107126416,
+      "c_min_upper": 4.96354107126416,
+      "c_typ": 6.903333333333332,
+      "has_curve": true,
+      "mpn": "CL21A106KAYNNNE",
+      "ref": "C102",
+      "tol": 0.1,
+      "value_uF": 10.0
+     }
+    ],
+    "esr_limits_ohm": [
+     null,
+     3.3
+    ],
+    "esr_lower_edge_at_typ_c_ohm": 0.015257375106681521,
+    "esr_note": "Figure 20 draws the stable area only above an ESR of 15 mohm at the derated typical capacitance (7.3 uF); a ceramic's ESR (3 to 10 mohm) lies below that edge, while the text of p1 and Figure 3 call for a 10 uF ceramic: the plot and the text do not agree for ceramics, and a lower derated capacitance moves the edge up",
+    "hi_is_stated_limit": false,
+    "limit_hi_uF": 22.0,
+    "limit_lo_uF": 1.0,
+    "limit_src": [
+     "st-ld39200-datasheet",
+     13,
+     "Figure 20 stability plan: shaded COUT 1 to 22 uF (nominal), ESR at 100 kHz from the lower edge (0.05 ohm at 1 uF to 0.01 ohm at 10 uF and above) to about 3.3 ohm; read from the plot, reading error about 10 %. p1: stable with a 10 uF ceramic output capacitor"
+    ],
+    "max_margin_uF": 12.246366274262735,
+    "max_ok": true,
+    "min_demonstrated": true,
+    "min_margin_uF": 3.96354107126416,
+    "min_possible": true,
+    "min_upper_margin_uF": 4.269557221264161,
+    "mlcc_esr_ohm": [
+     0.003,
+     0.01
+    ],
+    "n_curve_caps": 1,
+    "nominal_uF": 10.40002,
+    "typ_in_range": true,
+    "uncurved_loss_allowed": null,
+    "verdict": "stable range met at the worst case"
+   },
+   "dissipation": {
+    "iq_max_a": 0.0003671652,
+    "iq_src": [
+     "st-ld39200-datasheet",
+     7,
+     "Table 5 IQ at IOUT 0: 100 typ / 300 max uA; at 2 A: 1 typ / 3 max mA, TJ -40 to 125 C; linear between"
+    ],
+    "iq_typ_a": 0.0001160884,
+    "margin_k": 53.396892892377764,
+    "note": "A bound: the sheet's junction-to-ambient resistance is for a JEDEC board; ana-01 step 4 gives the junction temperature through the board copper. The part temperature is the ambient (local_temperature.csv does not exist yet).",
+    "ok": true,
+    "p_pass_worst_w": 0.03862305494183497,
+    "p_quiescent_worst_w": 0.0014546227487210578,
+    "p_typ_w": 0.017432295321639927,
+    "p_worst_w": 0.04007767769055603,
+    "rth_ja_c_per_w": 40.0,
+    "rth_src": [
+     "st-ld39200-datasheet",
+     5,
+     "Table 4 RthJA 40 C/W (DFN8 4x4), 55 C/W (DFN6 3x3)"
+    ],
+    "t_ambient_hot_c": 70,
+    "t_ambient_hot_goal_c": 85,
+    "t_part_hot_c": 70,
+    "ta_max_c": 123.39689289237776,
+    "tj_hot_c": 71.60310710762224,
+    "tj_hot_goal_c": 86.60310710762224,
+    "tj_max_c": 125.0,
+    "tj_rise_k": 1.6031071076222412,
+    "tj_src": [
+     "st-ld39200-datasheet",
+     5,
+     "Table 3 TJ-OP -40 to 125 C (TJ-MAX 150 C)"
+    ]
+   },
+   "family": "LD39200",
+   "feedback_current": {
+    "i_a": 0.00015151515151515152,
+    "min_required_a": null,
+    "src": null
+   },
+   "headroom": {
+    "accuracy_condition_met": false,
+    "accuracy_needs_vin_above_vout_plus_v": 1.0,
+    "margin_at_rated_current_v": -0.07609990591783777,
+    "margin_typ_v": 0.4728095563992869,
+    "margin_worst_v": 0.16768109408216222,
+    "note": "Dropout at the real load is the datasheet value at the rated current scaled linearly with the current; the margin at the rated current is the bound with no scaling. The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
+    "ok_at_rated_current": false,
+    "ok_worst": true,
+    "src": [
+     [
+      "st-ld39200-datasheet",
+      6,
+      "Table 5 VDROP at IOUT 2 A: 135 typ (VIN 2.5 V) / 110 typ (VIN 5.3 V) / 250 max mV over TJ -40 to 125 C; Table 6 (p7) fixed 3.3 V: 130 typ / 250 max"
+     ],
+     [
+      "st-ld39200-datasheet",
+      6,
+      "Table 5 VIN 1.25 to 6.0 V (absolute maximum 7 V, Table 3, p5)"
+     ]
+    ],
+    "vdo_max_at_max_load_v": 0.006219000000000001,
+    "vdo_max_rated_v": 0.25,
+    "vdo_typ_at_typ_load_v": 0.00241326,
+    "vdo_typ_is_max": false,
+    "vin_max_margin_v": 2.0382336105898435,
+    "vin_min_margin_v": 2.410836535478838,
+    "vin_op_range_v": [
+     1.25,
+     6.0
+    ],
+    "vin_over_vout_min_v": 0.17390009408216223
+   },
+   "in_net": "/3V8",
+   "in_rail": "3V8",
+   "load": {
+    "complete": true,
+    "known_max_a": 0.049752000000000005,
+    "known_typ_a": 0.035752,
+    "max_a": 0.049752000000000005,
+    "typ_a": 0.035752
+   },
+   "load_check": {
+    "complete": true,
+    "ilim_min_a": null,
+    "ilim_min_above_max_load": true,
+    "ilim_min_over_rating": null,
+    "ilim_src": [
+     "st-ld39200-datasheet",
+     7,
+     "Table 5 ISC 3.5 A typ (no minimum)"
+    ],
+    "ilim_typ_a": 3.5,
+    "margin_a": 1.950248,
+    "max_a": 0.049752000000000005,
+    "max_fraction": 0.024876000000000002,
+    "max_known_only_a": 0.049752000000000005,
+    "ok": true,
+    "rating_a": 2.0,
+    "rating_src": [
+     "st-ld39200-datasheet",
+     1,
+     "Features: 2 A guaranteed output current"
+    ],
+    "typ_a": 0.035752,
+    "typ_fraction": 0.017876
+   },
+   "mpn": "LD39200DPUR",
+   "out_net": "/3V3A",
+   "package": "DFN8 4x4",
+   "ref": "U24",
+   "sheet": "st-ld39200-datasheet",
+   "vin_how": "the 3V8 buck at Vfb and divider minimum / maximum (bucks.py), less / plus half its output ripple (0.5 mV p-p worst); the buck's load regulation is not in its sheet",
+   "vin_v": {
+    "max": 3.9617663894101565,
+    "min": 3.660836535478838,
+    "typ": 3.8085561497326204
+   },
+   "vout_how": "0.5 V reference +-2 %, divider R47/R48 18.7k/3.3k +-1 % with 100 ppm/C, feedback-pin current 100 nA max",
+   "vout_src": [
+    "st-ld39200-datasheet",
+    6,
+    "Table 5 VADJ 0.5 V typ, +-2 % over TJ -40 to 125 C (+-1 % at 25 C); IADJ 100 nA, TJ -40 to 125 C"
+   ],
+   "vout_v": {
+    "max": 3.4869364413966757,
+    "min": 3.1854547850156605,
+    "typ": 3.3333333333333335
+   }
+  },
+  "U25": {
+   "capacitance": {
+    "behind_beads": [
+     [
+      "FB1",
+      "Net-(U6-VDD)",
+      1.2000000000000002
+     ],
+     [
+      "FB12",
+      "Net-(U33-VPHY)",
+      4.8
+     ],
+     [
+      "FB14",
+      "Net-(U33-VPLL)",
+      4.8
+     ]
+    ],
+    "behind_beads_uF": 10.8,
+    "bias_change_at_typ": -0.30499999999999994,
+    "bias_v_for_max": 3.234,
+    "bias_v_for_min": 3.3659999999999997,
+    "bias_v_for_typ": 3.3,
+    "c_max_uF": 93.717686,
+    "c_min_shown_uF": 5.093064000000001,
+    "c_min_upper_uF": 48.964114,
+    "c_typ_uF": 69.52,
+    "caps": [
+     {
+      "c_max": 0.1265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.07650000000000001,
+      "c_typ": 0.1,
+      "has_curve": false,
+      "mpn": "CL05B104KO5NNNC",
+      "ref": "C18",
+      "tol": 0.1,
+      "value_uF": 0.1
+     },
+     {
+      "c_max": 0.1265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.07650000000000001,
+      "c_typ": 0.1,
+      "has_curve": false,
+      "mpn": "CL05B104KO5NNNC",
+      "ref": "C25",
+      "tol": 0.1,
+      "value_uF": 0.1
+     },
+     {
+      "c_max": 9.161636,
+      "c_min_shown": 5.093064000000001,
+      "c_min_upper": 5.093064000000001,
+      "c_typ": 6.950000000000001,
+      "has_curve": true,
+      "mpn": "CL21A106KAYNNNE",
+      "ref": "C106",
+      "tol": 0.1,
+      "value_uF": 10.0
+     },
+     {
+      "c_max": 0.1265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.07650000000000001,
+      "c_typ": 0.1,
+      "has_curve": false,
+      "mpn": "CL05B104KO5NNNC",
+      "ref": "C158",
+      "tol": 0.1,
+      "value_uF": 0.1
+     },
+     {
+      "c_max": 0.1265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.07650000000000001,
+      "c_typ": 0.1,
+      "has_curve": false,
+      "mpn": "CL05B104KO5NNNC",
+      "ref": "C159",
+      "tol": 0.1,
+      "value_uF": 0.1
+     },
+     {
+      "c_max": 0.1265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.07650000000000001,
+      "c_typ": 0.1,
+      "has_curve": false,
+      "mpn": "CL05B104KO5NNNC",
+      "ref": "C160",
+      "tol": 0.1,
+      "value_uF": 0.1
+     },
+     {
+      "c_max": 0.1265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.07650000000000001,
+      "c_typ": 0.1,
+      "has_curve": false,
+      "mpn": "CL05B104KO5NNNC",
+      "ref": "C161",
+      "tol": 0.1,
+      "value_uF": 0.1
+     },
+     {
+      "c_max": 0.5945500000000001,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.35955000000000004,
+      "c_typ": 0.47000000000000003,
+      "has_curve": false,
+      "mpn": "CL05A474KP5NNNC",
+      "ref": "C170",
+      "tol": 0.1,
+      "value_uF": 0.47000000000000003
+     },
+     {
+      "c_max": 0.5945500000000001,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.35955000000000004,
+      "c_typ": 0.47000000000000003,
+      "has_curve": false,
+      "mpn": "CL05A474KP5NNNC",
+      "ref": "C171",
+      "tol": 0.1,
+      "value_uF": 0.47000000000000003
+     },
+     {
+      "c_max": 5.945500000000001,
+      "c_min_shown": 0.0,
+      "c_min_upper": 3.5955000000000004,
+      "c_typ": 4.7,
+      "has_curve": false,
+      "mpn": "CL10A475KO8NNNC",
+      "ref": "C194",
+      "tol": 0.1,
+      "value_uF": 4.7
+     },
+     {
+      "c_max": 5.945500000000001,
+      "c_min_shown": 0.0,
+      "c_min_upper": 3.5955000000000004,
+      "c_typ": 4.7,
+      "has_curve": false,
+      "mpn": "CL10A475KO8NNNC",
+      "ref": "C195",
+      "tol": 0.1,
+      "value_uF": 4.7
+     },
+     {
+      "c_max": 64.86,
+      "c_min_shown": 0.0,
+      "c_min_upper": 31.96,
+      "c_typ": 47.0,
+      "has_curve": false,
+      "mpn": "CL31A476MPHNNNE",
+      "ref": "C196",
+      "tol": 0.2,
+      "value_uF": 47.0
+     },
+     {
+      "c_max": 0.5945500000000001,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.35955000000000004,
+      "c_typ": 0.47000000000000003,
+      "has_curve": false,
+      "mpn": "CL05A474KP5NNNC",
+      "ref": "C197",
+      "tol": 0.1,
+      "value_uF": 0.47000000000000003
+     },
+     {
+      "c_max": 0.5945500000000001,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.35955000000000004,
+      "c_typ": 0.47000000000000003,
+      "has_curve": false,
+      "mpn": "CL05A474KP5NNNC",
+      "ref": "C198",
+      "tol": 0.1,
+      "value_uF": 0.47000000000000003
+     },
+     {
+      "c_max": 0.5945500000000001,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.35955000000000004,
+      "c_typ": 0.47000000000000003,
+      "has_curve": false,
+      "mpn": "CL05A474KP5NNNC",
+      "ref": "C199",
+      "tol": 0.1,
+      "value_uF": 0.47000000000000003
+     },
+     {
+      "c_max": 0.5945500000000001,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.35955000000000004,
+      "c_typ": 0.47000000000000003,
+      "has_curve": false,
+      "mpn": "CL05A474KP5NNNC",
+      "ref": "C200",
+      "tol": 0.1,
+      "value_uF": 0.47000000000000003
+     },
+     {
+      "c_max": 0.5945500000000001,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.35955000000000004,
+      "c_typ": 0.47000000000000003,
+      "has_curve": false,
+      "mpn": "CL05A474KP5NNNC",
+      "ref": "C201",
+      "tol": 0.1,
+      "value_uF": 0.47000000000000003
+     },
+     {
+      "c_max": 0.5945500000000001,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.35955000000000004,
+      "c_typ": 0.47000000000000003,
+      "has_curve": false,
+      "mpn": "CL05A474KP5NNNC",
+      "ref": "C202",
+      "tol": 0.1,
+      "value_uF": 0.47000000000000003
+     },
+     {
+      "c_max": 0.5945500000000001,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.35955000000000004,
+      "c_typ": 0.47000000000000003,
+      "has_curve": false,
+      "mpn": "CL05A474KP5NNNC",
+      "ref": "C203",
+      "tol": 0.1,
+      "value_uF": 0.47000000000000003
+     },
+     {
+      "c_max": 0.5945500000000001,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.35955000000000004,
+      "c_typ": 0.47000000000000003,
+      "has_curve": false,
+      "mpn": "CL05A474KP5NNNC",
+      "ref": "C204",
+      "tol": 0.1,
+      "value_uF": 0.47000000000000003
+     },
+     {
+      "c_max": 0.1265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.07650000000000001,
+      "c_typ": 0.1,
+      "has_curve": false,
+      "mpn": "CL05B104KO5NNNC",
+      "ref": "C207",
+      "tol": 0.1,
+      "value_uF": 0.1
+     },
+     {
+      "c_max": 0.1265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.07650000000000001,
+      "c_typ": 0.1,
+      "has_curve": false,
+      "mpn": "CL05B104KO5NNNC",
+      "ref": "C210",
+      "tol": 0.1,
+      "value_uF": 0.1
+     },
+     {
+      "c_max": 0.1265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.07650000000000001,
+      "c_typ": 0.1,
+      "has_curve": false,
+      "mpn": "CL05B104KO5NNNC",
+      "ref": "C225",
+      "tol": 0.1,
+      "value_uF": 0.1
+     },
+     {
+      "c_max": 0.5945500000000001,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.35955000000000004,
+      "c_typ": 0.47000000000000003,
+      "has_curve": false,
+      "mpn": "CL05A474KP5NNNC",
+      "ref": "C251",
+      "tol": 0.1,
+      "value_uF": 0.47000000000000003
+     },
+     {
+      "c_max": 0.1265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.07650000000000001,
+      "c_typ": 0.1,
+      "has_curve": false,
+      "mpn": "CL05B104KO5NNNC",
+      "ref": "C252",
+      "tol": 0.1,
+      "value_uF": 0.1
+     }
+    ],
+    "esr_limits_ohm": [
+     null,
+     3.3
+    ],
+    "esr_lower_edge_at_typ_c_ohm": 0.01,
+    "esr_note": "Figure 20 draws the stable area only above an ESR of 10 mohm at the derated typical capacitance (69.5 uF); a ceramic's ESR (3 to 10 mohm) lies below that edge, while the text of p1 and Figure 3 call for a 10 uF ceramic: the plot and the text do not agree for ceramics, and a lower derated capacitance moves the edge up",
+    "hi_is_stated_limit": false,
+    "limit_hi_uF": 22.0,
+    "limit_lo_uF": 1.0,
+    "limit_src": [
+     "st-ld39200-datasheet",
+     13,
+     "Figure 20 stability plan: shaded COUT 1 to 22 uF (nominal), ESR at 100 kHz from the lower edge (0.05 ohm at 1 uF to 0.01 ohm at 10 uF and above) to about 3.3 ohm; read from the plot, reading error about 10 %. p1: stable with a 10 uF ceramic output capacitor"
+    ],
+    "max_margin_uF": -71.717686,
+    "max_ok": false,
+    "min_demonstrated": true,
+    "min_margin_uF": 4.093064000000001,
+    "min_possible": true,
+    "min_upper_margin_uF": 47.964114,
+    "mlcc_esr_ohm": [
+     0.003,
+     0.01
+    ],
+    "n_curve_caps": 1,
+    "nominal_uF": 72.57000000000001,
+    "typ_in_range": false,
+    "uncurved_loss_allowed": null,
+    "verdict": "minimum met; the capacitance on the net is beyond the 22 uF edge of the sheet's plot (an edge of the plot, not a stated maximum)"
+   },
+   "dissipation": {
+    "iq_max_a": 0.0010268373000000002,
+    "iq_src": [
+     "st-ld39200-datasheet",
+     7,
+     "Table 5 IQ at IOUT 0: 100 typ / 300 max uA; at 2 A: 1 typ / 3 max mA, TJ -40 to 125 C; linear between"
+    ],
+    "iq_typ_a": 0.00014677795,
+    "margin_k": 33.22571680844999,
+    "note": "A bound: the sheet's junction-to-ambient resistance is for a JEDEC board; ana-01 step 4 gives the junction temperature through the board copper. The part temperature is the ambient (local_temperature.csv does not exist yet).",
+    "ok": true,
+    "p_pass_worst_w": 0.39182796852564944,
+    "p_quiescent_worst_w": 0.004068089502532674,
+    "p_typ_w": 0.053423932384973276,
+    "p_worst_w": 0.3958960580281821,
+    "rth_ja_c_per_w": 55.0,
+    "rth_src": [
+     "st-ld39200-datasheet",
+     5,
+     "Table 4 RthJA 40 C/W (DFN8 4x4), 55 C/W (DFN6 3x3)"
+    ],
+    "t_ambient_hot_c": 70,
+    "t_ambient_hot_goal_c": 85,
+    "t_part_hot_c": 70,
+    "ta_max_c": 103.22571680844999,
+    "tj_hot_c": 91.77428319155001,
+    "tj_hot_goal_c": 106.77428319155001,
+    "tj_max_c": 125.0,
+    "tj_rise_k": 21.774283191550015,
+    "tj_src": [
+     "st-ld39200-datasheet",
+     5,
+     "Table 3 TJ-OP -40 to 125 C (TJ-MAX 150 C)"
+    ]
+   },
+   "family": "LD39200",
+   "feedback_current": null,
+   "headroom": {
+    "accuracy_condition_met": false,
+    "accuracy_needs_vin_above_vout_plus_v": 1.0,
+    "margin_at_rated_current_v": 0.04483653547883826,
+    "margin_typ_v": 0.5017993347326205,
+    "margin_worst_v": 0.22753678547883827,
+    "note": "Dropout at the real load is the datasheet value at the rated current scaled linearly with the current; the margin at the rated current is the bound with no scaling. The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
+    "ok_at_rated_current": true,
+    "ok_worst": true,
+    "src": [
+     [
+      "st-ld39200-datasheet",
+      6,
+      "Table 5 VDROP at IOUT 2 A: 135 typ (VIN 2.5 V) / 110 typ (VIN 5.3 V) / 250 max mV over TJ -40 to 125 C; Table 6 (p7) fixed 3.3 V: 130 typ / 250 max"
+     ],
+     [
+      "st-ld39200-datasheet",
+      6,
+      "Table 5 VIN 1.25 to 6.0 V (absolute maximum 7 V, Table 3, p5)"
+     ]
+    ],
+    "vdo_max_at_max_load_v": 0.06729975,
+    "vdo_max_rated_v": 0.25,
+    "vdo_typ_at_typ_load_v": 0.006756814999999999,
+    "vdo_typ_is_max": false,
+    "vin_max_margin_v": 2.0382336105898435,
+    "vin_min_margin_v": 2.410836535478838,
+    "vin_op_range_v": [
+     1.25,
+     6.0
+    ],
+    "vin_over_vout_min_v": 0.29483653547883826
+   },
+   "in_net": "/3V8",
+   "in_rail": "3V8",
+   "load": {
+    "complete": true,
+    "known_max_a": 0.538398,
+    "known_typ_a": 0.10395099999999999,
+    "max_a": 0.538398,
+    "typ_a": 0.10395099999999999
+   },
+   "load_check": {
+    "complete": true,
+    "ilim_min_a": null,
+    "ilim_min_above_max_load": true,
+    "ilim_min_over_rating": null,
+    "ilim_src": [
+     "st-ld39200-datasheet",
+     7,
+     "Table 5 ISC 3.5 A typ (no minimum)"
+    ],
+    "ilim_typ_a": 3.5,
+    "margin_a": 1.461602,
+    "max_a": 0.538398,
+    "max_fraction": 0.269199,
+    "max_known_only_a": 0.538398,
+    "ok": true,
+    "rating_a": 2.0,
+    "rating_src": [
+     "st-ld39200-datasheet",
+     1,
+     "Features: 2 A guaranteed output current"
+    ],
+    "typ_a": 0.10395099999999999,
+    "typ_fraction": 0.051975499999999994
+   },
+   "mpn": "LD39200PU33R",
+   "out_net": "/3V3D",
+   "package": "DFN6 3x3",
+   "ref": "U25",
+   "sheet": "st-ld39200-datasheet",
+   "vin_how": "the 3V8 buck at Vfb and divider minimum / maximum (bucks.py), less / plus half its output ripple (0.5 mV p-p worst); the buck's load regulation is not in its sheet",
+   "vin_v": {
+    "max": 3.9617663894101565,
+    "min": 3.660836535478838,
+    "typ": 3.8085561497326204
+   },
+   "vout_how": "fixed 3.3 V, +-2 % over TJ -40 to 125 C",
+   "vout_src": [
+    "st-ld39200-datasheet",
+    7,
+    "Table 6 VOUT accuracy +-2 % over TJ -40 to 125 C"
+   ],
+   "vout_v": {
+    "max": 3.3659999999999997,
+    "min": 3.234,
+    "typ": 3.3
+   }
+  },
+  "U39": {
+   "capacitance": {
+    "behind_beads": [],
+    "behind_beads_uF": 0.0,
+    "bias_change_at_typ": null,
+    "bias_v_for_max": 2.94,
+    "bias_v_for_min": 3.06,
+    "bias_v_for_typ": 3.0,
+    "c_max_uF": 3.0359999999999996,
+    "c_min_shown_uF": 0.0,
+    "c_min_upper_uF": 1.836,
+    "c_typ_uF": 2.4,
+    "caps": [
+     {
+      "c_max": 0.1265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.07650000000000001,
+      "c_typ": 0.1,
+      "has_curve": false,
+      "mpn": "CL05B104KO5NNNC",
+      "ref": "C24",
+      "tol": 0.1,
+      "value_uF": 0.1
+     },
+     {
+      "c_max": 0.1265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.07650000000000001,
+      "c_typ": 0.1,
+      "has_curve": false,
+      "mpn": "CL05B104KO5NNNC",
+      "ref": "C27",
+      "tol": 0.1,
+      "value_uF": 0.1
+     },
+     {
+      "c_max": 1.265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.765,
+      "c_typ": 1.0,
+      "has_curve": false,
+      "mpn": "CL10A105KB8NNNC",
+      "ref": "C222",
+      "tol": 0.1,
+      "value_uF": 1.0
+     },
+     {
+      "c_max": 0.1265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.07650000000000001,
+      "c_typ": 0.1,
+      "has_curve": false,
+      "mpn": "CL05B104KO5NNNC",
+      "ref": "C223",
+      "tol": 0.1,
+      "value_uF": 0.1
+     },
+     {
+      "c_max": 0.1265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.07650000000000001,
+      "c_typ": 0.1,
+      "has_curve": false,
+      "mpn": "CL05B104KO5NNNC",
+      "ref": "C224",
+      "tol": 0.1,
+      "value_uF": 0.1
+     },
+     {
+      "c_max": 1.265,
+      "c_min_shown": 0.0,
+      "c_min_upper": 0.765,
+      "c_typ": 1.0,
+      "has_curve": false,
+      "mpn": "CL10A105KB8NNNC",
+      "ref": "C249",
+      "tol": 0.1,
+      "value_uF": 1.0
+     }
+    ],
+    "esr_limits_ohm": [
+     0.005,
+     0.5
+    ],
+    "esr_lower_edge_at_typ_c_ohm": null,
+    "esr_note": "ESR window 5 to 500 mohm (p6): a 10 uF X5R 0805 reads 3 to 5 mohm near 1 MHz (Samsung plot, bucks.py), at or just below the 5 mohm minimum; the sheet also says (p1) the part is stable with 1 uF ceramic capacitors, so the window is a guideline the ceramic case sits on the edge of",
+    "hi_is_stated_limit": true,
+    "limit_hi_uF": 10.0,
+    "limit_lo_uF": 0.7,
+    "limit_src": [
+     "ti-lp5907-datasheet",
+     6,
+     "5.6 COUT 0.7 min / 1 typ / 10 max uF, ESR 5 to 500 mohm; the minimum is over the full range of operating conditions, tolerance 30 % or better (footnote 1)"
+    ],
+    "max_margin_uF": 6.964,
+    "max_ok": true,
+    "min_demonstrated": false,
+    "min_margin_uF": -0.7,
+    "min_possible": true,
+    "min_upper_margin_uF": 1.1360000000000001,
+    "mlcc_esr_ohm": [
+     0.003,
+     0.01
+    ],
+    "n_curve_caps": 0,
+    "nominal_uF": 2.4,
+    "typ_in_range": true,
+    "uncurved_loss_allowed": 0.6187363834422659,
+    "verdict": "minimum capacitance not shown: the parts with no DC-bias curve on file are needed to reach the minimum (met if they lose less than 62 % to DC bias)"
+   },
+   "dissipation": {
+    "iq_max_a": 0.0001773264,
+    "iq_src": [
+     "ti-lp5907-datasheet",
+     5,
+     "5.5 IQ at IOUT 0: 12 typ / 25 max uA; at 250 mA: 250 typ / 425 max uA; linear between"
+    ],
+    "iq_typ_a": 8.6450208e-05,
+    "margin_k": 36.05090528074268,
+    "note": "A bound: the sheet's junction-to-ambient resistance is for a JEDEC board; ana-01 step 4 gives the junction temperature through the board copper. The part temperature is the ambient (local_temperature.csv does not exist yet).",
+    "ok": true,
+    "p_pass_worst_w": 0.09727624733740453,
+    "p_quiescent_worst_w": 0.0007025257714751012,
+    "p_typ_w": 0.06356157560501391,
+    "p_worst_w": 0.09797877310887963,
+    "rth_ja_c_per_w": 193.4,
+    "rth_src": [
+     "ti-lp5907-datasheet",
+     5,
+     "5.4 RthJA 193.4 C/W (DBV, SOT-23), JEDEC board"
+    ],
+    "t_ambient_hot_c": 70,
+    "t_ambient_hot_goal_c": 85,
+    "t_part_hot_c": 70,
+    "ta_max_c": 106.05090528074268,
+    "tj_hot_c": 88.94909471925732,
+    "tj_hot_goal_c": 103.94909471925732,
+    "tj_max_c": 125.0,
+    "tj_rise_k": 18.94909471925732,
+    "tj_src": [
+     "ti-lp5907-datasheet",
+     4,
+     "5.3 TJ -40 to 125 C"
+    ]
+   },
+   "family": "LP5907",
+   "feedback_current": null,
+   "headroom": {
+    "accuracy_condition_met": false,
+    "accuracy_needs_vin_above_vout_plus_v": 1.0,
+    "margin_at_rated_current_v": 0.35083653547883786,
+    "margin_typ_v": 0.7303521497326204,
+    "margin_worst_v": 0.5056325354788379,
+    "note": "Dropout at the real load is the datasheet value at the rated current scaled linearly with the current; the margin at the rated current is the bound with no scaling. The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
+    "ok_at_rated_current": true,
+    "ok_worst": true,
+    "src": [
+     [
+      "ti-lp5907-datasheet",
+      5,
+      "5.5 VDO at IOUT 250 mA, SOT-23: 250 mV (maximum column; no typical is given for SOT-23), DSBGA 120 typ / 200 max"
+     ],
+     [
+      "ti-lp5907-datasheet",
+      4,
+      "5.3 VIN 2.2 to 5.5 V"
+     ]
+    ],
+    "vdo_max_at_max_load_v": 0.095204,
+    "vdo_max_rated_v": 0.25,
+    "vdo_typ_at_typ_load_v": 0.078204,
+    "vdo_typ_is_max": true,
+    "vin_max_margin_v": 1.5382336105898435,
+    "vin_min_margin_v": 1.4608365354788377,
+    "vin_op_range_v": [
+     2.2,
+     5.5
+    ],
+    "vin_over_vout_min_v": 0.6008365354788379
+   },
+   "in_net": "/3V8",
+   "in_rail": "3V8",
+   "load": {
+    "complete": true,
+    "known_max_a": 0.095204,
+    "known_typ_a": 0.078204,
+    "max_a": 0.095204,
+    "typ_a": 0.078204
+   },
+   "load_check": {
+    "complete": true,
+    "ilim_min_a": 0.25,
+    "ilim_min_above_max_load": true,
+    "ilim_min_over_rating": 1.0,
+    "ilim_src": [
+     "ti-lp5907-datasheet",
+     5,
+     "5.5 ISC 250 min / 500 typ mA, TA = 25 C only"
+    ],
+    "ilim_typ_a": 0.5,
+    "margin_a": 0.154796,
+    "max_a": 0.095204,
+    "max_fraction": 0.380816,
+    "max_known_only_a": 0.095204,
+    "ok": true,
+    "rating_a": 0.25,
+    "rating_src": [
+     "ti-lp5907-datasheet",
+     4,
+     "5.3 IOUT 0 to 250 mA (recommended operating)"
+    ],
+    "typ_a": 0.078204,
+    "typ_fraction": 0.312816
+   },
+   "mpn": "LP5907MFX-3.0/NOPB",
+   "out_net": "/fpga/adc/3V0",
+   "package": "SOT-23-5 (DBV)",
+   "ref": "U39",
+   "sheet": "ti-lp5907-datasheet",
+   "vin_how": "the 3V8 buck at Vfb and divider minimum / maximum (bucks.py), less / plus half its output ripple (0.5 mV p-p worst); the buck's load regulation is not in its sheet",
+   "vin_v": {
+    "max": 3.9617663894101565,
+    "min": 3.660836535478838,
+    "typ": 3.8085561497326204
+   },
+   "vout_how": "fixed 3 V, +-2 % over TJ -40 to 125 C",
+   "vout_src": [
+    "ti-lp5907-datasheet",
+    5,
+    "5.5 output voltage tolerance -2 to 2 % of VOUT, IOUT 1 to 250 mA, TJ -40 to 125 C, VIN = VOUT(NOM) + 1 V to 5.5 V"
+   ],
+   "vout_v": {
+    "max": 3.06,
+    "min": 2.94,
+    "typ": 3.0
+   }
+  }
+ },
+ "source": "analysis/31_power/regulators.py; loads from sim/loads.json (step 1), source rails from bucks.py (step 2)",
+ "summary": {
+  "U20": {
+   "accuracy_condition_met": false,
+   "c_max_uF": 9.7,
+   "c_min_shown_uF": 5.42,
+   "c_range_uF": [
+    0.7,
+    10.0
+   ],
+   "c_typ_uF": 7.37,
+   "cap_verdict": "stable range met at the worst case",
+   "headroom_at_rated_mv": 351,
+   "headroom_ok": true,
+   "headroom_worst_mv": 401,
+   "load_complete": true,
+   "load_max_ma": 200.0,
+   "load_ok": true,
+   "load_pct": 80,
+   "p_worst_w": 0.206,
+   "tj_hot_c": 109.8,
+   "tj_ok": true,
+   "vin_min_v": 3.661,
+   "vout_max_v": 3.06,
+   "vout_v": 3.0
+  },
+  "U21": {
+   "accuracy_condition_met": true,
+   "c_max_uF": 3.4,
+   "c_min_shown_uF": 1.48,
+   "c_range_uF": [
+    2.2,
+    10.0
+   ],
+   "c_typ_uF": 2.34,
+   "cap_verdict": "below the sheet's minimum at the worst case, even with the parts that have no curve taken without DC-bias loss",
+   "headroom_at_rated_mv": 145,
+   "headroom_ok": true,
+   "headroom_worst_mv": 736,
+   "load_complete": true,
+   "load_max_ma": 2.4,
+   "load_ok": true,
+   "load_pct": 2,
+   "p_worst_w": 0.009,
+   "tj_hot_c": 70.5,
+   "tj_ok": true,
+   "vin_min_v": 11.38,
+   "vout_max_v": 10.634,
+   "vout_v": 10.098
+  },
+  "U22": {
+   "accuracy_condition_met": false,
+   "c_max_uF": 6.8,
+   "c_min_shown_uF": 3.49,
+   "c_range_uF": [
+    1.0,
+    22.0
+   ],
+   "c_typ_uF": 4.97,
+   "cap_verdict": "stable range met at the worst case",
+   "headroom_at_rated_mv": -112,
+   "headroom_ok": true,
+   "headroom_worst_mv": 18,
+   "load_complete": false,
+   "load_max_ma": 957.8,
+   "load_ok": true,
+   "load_pct": 48,
+   "p_worst_w": 1.026,
+   "tj_hot_c": 111.0,
+   "tj_ok": true,
+   "vin_min_v": 5.375,
+   "vout_max_v": 5.237,
+   "vout_v": 5.0
+  },
+  "U23": {
+   "accuracy_condition_met": true,
+   "c_max_uF": 90.8,
+   "c_min_shown_uF": 6.61,
+   "c_range_uF": [
+    1.0,
+    22.0
+   ],
+   "c_typ_uF": 67.21,
+   "cap_verdict": "minimum met; the capacitance on the net is beyond the 22 uF edge of the sheet's plot (an edge of the plot, not a stated maximum)",
+   "headroom_at_rated_mv": 1495,
+   "headroom_ok": true,
+   "headroom_worst_mv": 1709,
+   "load_complete": true,
+   "load_max_ma": 288.0,
+   "load_ok": true,
+   "load_pct": 14,
+   "p_worst_w": 0.638,
+   "tj_hot_c": 95.5,
+   "tj_ok": true,
+   "vin_min_v": 3.661,
+   "vout_max_v": 1.916,
+   "vout_v": 1.834
+  },
+  "U24": {
+   "accuracy_condition_met": false,
+   "c_max_uF": 9.8,
+   "c_min_shown_uF": 4.96,
+   "c_range_uF": [
+    1.0,
+    22.0
+   ],
+   "c_typ_uF": 7.3,
+   "cap_verdict": "stable range met at the worst case",
+   "headroom_at_rated_mv": -76,
+   "headroom_ok": true,
+   "headroom_worst_mv": 168,
+   "load_complete": true,
+   "load_max_ma": 49.8,
+   "load_ok": true,
+   "load_pct": 2,
+   "p_worst_w": 0.04,
+   "tj_hot_c": 71.6,
+   "tj_ok": true,
+   "vin_min_v": 3.661,
+   "vout_max_v": 3.487,
+   "vout_v": 3.333
+  },
+  "U25": {
+   "accuracy_condition_met": false,
+   "c_max_uF": 93.7,
+   "c_min_shown_uF": 5.09,
+   "c_range_uF": [
+    1.0,
+    22.0
+   ],
+   "c_typ_uF": 69.52,
+   "cap_verdict": "minimum met; the capacitance on the net is beyond the 22 uF edge of the sheet's plot (an edge of the plot, not a stated maximum)",
+   "headroom_at_rated_mv": 45,
+   "headroom_ok": true,
+   "headroom_worst_mv": 228,
+   "load_complete": true,
+   "load_max_ma": 538.4,
+   "load_ok": true,
+   "load_pct": 27,
+   "p_worst_w": 0.396,
+   "tj_hot_c": 91.8,
+   "tj_ok": true,
+   "vin_min_v": 3.661,
+   "vout_max_v": 3.366,
+   "vout_v": 3.3
+  },
+  "U39": {
+   "accuracy_condition_met": false,
+   "c_max_uF": 3.0,
+   "c_min_shown_uF": 0.0,
+   "c_range_uF": [
+    0.7,
+    10.0
+   ],
+   "c_typ_uF": 2.4,
+   "cap_verdict": "minimum capacitance not shown: the parts with no DC-bias curve on file are needed to reach the minimum (met if they lose less than 62 % to DC bias)",
+   "headroom_at_rated_mv": 351,
+   "headroom_ok": true,
+   "headroom_worst_mv": 506,
+   "load_complete": true,
+   "load_max_ma": 95.2,
+   "load_ok": true,
+   "load_pct": 38,
+   "p_worst_w": 0.098,
+   "tj_hot_c": 88.9,
+   "tj_ok": true,
+   "vin_min_v": 3.661,
+   "vout_max_v": 3.06,
+   "vout_v": 3.0
+  }
+ }
+}
