@@ -100,8 +100,10 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
 - Reports and runbooks as in `docs/goals/parts.md` (the user, 2026-12-02): a review-ready report
   and deck in the style of analyses 13 and 14, the answer first, and a `README.md` runbook after
   `analysis/RUNBOOK_TEMPLATE.md`, indexed in `MANUAL.md`.
-- Decks read as design-review slides (the user, 2026-12-08, on deck 30; `analysis/30_requirements`
-  is the model): title-slide subtitle "Prepared by: David Hunt"; an outline with pills; one or two
+- Decks follow `docs/design-review-decks.md` (the user, 2026-12-08: every deck works as a design
+  review; `analysis/30_requirements` is the reference): each deck.yaml sets
+  `standard: design-review` and passes `tests/test_deck_standard.py` (purpose and decisions,
+  bottom line, item slides by importance, risks and actions, Backup). In short: title-slide subtitle "Prepared by: David Hunt"; an outline with pills; one or two
   slides per item, each tagged with the requirement it checks ("Requirement 3", the summary
   layout's `tag`; numbers from `docs/requirements.md`); words, not identifiers, in titles and body
   (ids only in the Sources line); dates only in a Status row; side material in a Backup section

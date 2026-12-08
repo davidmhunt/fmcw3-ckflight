@@ -32,8 +32,8 @@ def test_deck_has_at_most_30_slides_and_starts_with_the_title():
     assert len(s) <= 30
     assert s[0]["layout"] == "title"
     main = [x["title"] for x in s]
-    # the backup section follows "How to reproduce" behind a divider titled Backup (the user, 2026-12-08)
-    assert main[main.index("Backup") - 1] == "How to reproduce"
+    # the main deck ends on the risks and actions; Backup (with How to reproduce) follows (docs/design-review-decks.md)
+    assert main[main.index("Backup") - 1].startswith("Risks and actions") and "How to reproduce" in main[main.index("Backup"):]
 
 
 def test_no_identifiers_in_titles_or_body_text():
