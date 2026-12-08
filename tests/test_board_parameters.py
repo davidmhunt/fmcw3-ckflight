@@ -1,0 +1,80 @@
+"""spec-01 step 5: the board parameter sheet (docs/board-parameters.md): every row has a value or `open`, a
+unit, a condition (temperature), a status (provisional or verified) and a verifying directive; the
+numbers it quotes from the limits and the requirements agree with them."""
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import limits as lm  # noqa: E402
+import targets as tg  # noqa: E402
+
+TEXT = (ROOT / "docs" / "board-parameters.md").read_text()
+HEAD = ["ID", "Parameter", "Value", "Unit", "Condition", "Status", "Source", "Verified by"]
+DIRECTIVE = re.compile(r"\b(spec-01|ana-0[1-9]|lay-0[1-4])\b")
+
+
+def rows():
+    out = []
+    for line in TEXT.splitlines():
+        if line.startswith("| BP-"):
+            out.append([c.strip() for c in line.strip().strip("|").split(" | ")])
+    return out
+
+
+def test_header_and_rows():
+    head = [c.strip() for c in next(line for line in TEXT.splitlines() if line.startswith("| ID")).strip("|").split("|")]
+    assert head == HEAD
+    r = rows()
+    assert len(r) >= 25
+    ids = [x[0] for x in r]
+    assert ids == [f"BP-{i:02d}" for i in range(1, len(r) + 1)]            # numbered once, in order
+
+
+def test_every_row_has_value_unit_condition_status_and_a_verifying_directive():
+    for r in rows():
+        assert len(r) == len(HEAD), r[0]
+        _id, param, value, unit, cond, status, source, verified = r
+        assert param and value and unit and cond and source, _id
+        assert status in ("provisional", "verified"), _id
+        assert DIRECTIVE.search(verified), _id
+        assert all(DIRECTIVE.fullmatch(d.strip()) for d in verified.split(",")), _id
+        if value.startswith("open"):
+            assert len(source) > 20, _id                                    # an open value says what settles it
+
+
+def test_seeded_values_are_provisional_and_estimates_are_marked():
+    r = {x[0]: x for x in rows()}
+    assert all(x[5] == "provisional" for x in r.values())                   # nothing is verified at seeding
+    assert "ESTIMATE" in r["BP-16"][2]                                      # review R3, no model behind it
+    assert r["BP-06"][2].startswith("open") and r["BP-07"][2].startswith("open") and r["BP-17"][2].startswith("open")
+
+
+def test_sheet_agrees_with_the_requirements_and_limits():
+    lims = lm.load("default")
+    ts = tg.load("default")
+    r = {x[0]: x for x in rows()}
+    assert r["BP-01"][2] == "24.43"                                          # rf-01 typical, against tx_power_dbm 24.4
+    assert lm.value(lims, "tx_power_min_dbm") == tg.value(ts, "tx_power_dbm") == 24.4
+    assert r["BP-03"][2] == "5.60 to 5.90"
+    assert r["BP-04"][2].startswith("300 MHz; 0.4996")
+    # noise in the whole IF band, band-limited: -111.0 dBm at NF 0 plus 6.33 dB = -104.7
+    assert round(lm.value(lims, "if_band_noise_dbm_at_nf_0") + 6.33, 1) == -104.7 and r["BP-14"][2].startswith("-104.7")
+    # a bin of 1 ms: kT0 + 30 dB + NF: as built 14.06, band-limited 6.33
+    assert round(lm.value(lims, "noise_density_dbm_hz") + 30 + 14.06, 1) == -129.9 and r["BP-15"][2].startswith("-129.9 and -137.6")
+    assert round(lm.value(lims, "noise_density_dbm_hz") + 30 + 6.33, 1) == -137.6
+    # dynamic range = clip level - floor: -29.5 + 129.9 = 100.4 and -29.5 + 137.6 = 108.1
+    assert round(-29.5 + 129.9, 1) == 100.4 and round(-29.5 + 137.6, 1) == 108.1 and r["BP-25"][2].startswith("100.4 as built; 108.1")
+    # the longest ramp: 1048575 steps of 25 ns (PFD 40 MHz) = 26.2 ms, 52.4 ms at 20 MHz
+    assert round(1048575 * 25e-9 * 1e3, 1) == 26.2 and round(1048575 * 50e-9 * 1e3, 1) == 52.4 and r["BP-05"][2] == "26.2"
+    # requirements quoted on the sheet
+    assert r["BP-27"][2].startswith(f"{lm.value(lims, 'supply_min_v'):g} to {lm.value(lims, 'supply_max_v'):g} V")
+    assert "20 required" in r["BP-20"][2] and r["BP-19"][2].startswith("2 and 3")
+    assert "at least 5 and 20" in r["BP-21"][2]
+    assert "0 to 70 required; -40 to 85 goal" == r["BP-28"][2]
+
+
+def test_sheet_says_the_1rx_is_not_on_it_and_nothing_is_verified_yet():
+    assert "1-RX is shelved" in TEXT
+    assert "Nothing here is a\nverified number yet" in TEXT or "Nothing here is a verified number yet" in TEXT

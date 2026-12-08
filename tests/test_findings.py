@@ -1,0 +1,100 @@
+"""spec-01 step 5: the findings register (analysis/30_requirements/findings_register.yaml, rendered to
+docs/findings.md by render_findings.py).
+
+Checks the format, that all 23 findings of the 2026-12-03 review are rows, that the three closed by the
+LTC2292 decision of 2026-12-03 (par-20) say so, that every open row names a directive of the goals
+`analysis` or `layout-review`, and that each analysis directive's own list of findings agrees with the
+register."""
+import importlib.util
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DIRS = ROOT / "docs" / "directives"
+_spec = importlib.util.spec_from_file_location("render_findings", ROOT / "analysis/30_requirements/render_findings.py")
+rf = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(rf)
+
+F = rf.load()
+BY = {f["id"]: f for f in F}
+REVIEW_IDS = [f"P{i}" for i in range(1, 10)] + [f"R{i}" for i in range(1, 10)] + [f"I{i}" for i in range(1, 6)]
+DIRECTIVE = re.compile(r"\b(spec-01|ana-0[1-9]|lay-0[1-4])\b")
+PLANNED = {"lay-04"}          # a layout-review directive not written yet (the impedance rework)
+
+
+def goal_of(directive: str) -> str:
+    m = re.search(r"^Goal: (\S+)", (DIRS / f"{directive}.md").read_text(), re.M)
+    return m.group(1)
+
+
+def test_all_23_review_findings_and_the_added_ones_are_rows_once():
+    ids = [f["id"] for f in F]
+    assert len(ids) == len(set(ids))
+    assert all(i in ids for i in REVIEW_IDS) and len(REVIEW_IDS) == 23
+    assert sorted(set(ids) - set(REVIEW_IDS)) == ["N1", "N2", "N3", "N4", "N5", "N6", "N7"]
+
+
+def test_every_row_is_well_formed():
+    for f in F:
+        assert tuple(f) == rf.FIELDS, f["id"]
+        assert all(str(f[k]).strip() for k in rf.FIELDS), f["id"]
+        assert f["severity"] in ("B", "C"), f["id"]
+        assert f["board"] in ("2-RX", "1-RX"), f["id"]
+        assert f["status"] in ("open", "closed"), f["id"]
+    # the 1-RX is shelved: only I5 is a 1-RX row, and it says so
+    assert [f["id"] for f in F if f["board"] == "1-RX"] == ["I5"]
+    assert "shelved" in BY["I5"]["evidence"]
+
+
+def test_p8_i4_i2_are_closed_by_the_ltc2292_decision_and_nothing_else_is():
+    closed = sorted(f["id"] for f in F if f["status"] == "closed")
+    assert closed == ["I2", "I4", "P8"]
+    for i in closed:
+        a = BY[i]["answered_by"]
+        assert "2026-12-03" in a and "par-20" in a and "LTC2292" in a, i
+
+
+def test_every_open_row_names_a_directive_of_analysis_or_layout_review():
+    for f in F:
+        if f["status"] != "open":
+            continue
+        named = DIRECTIVE.findall(f["answered_by"])
+        assert named, f["id"]
+        for d in named:
+            if d in PLANNED:
+                continue
+            assert (DIRS / f"{d}.md").is_file(), (f["id"], d)
+            assert goal_of(d) in ("analysis", "layout-review"), (f["id"], d)
+        assert any(d in PLANNED or goal_of(d) in ("analysis", "layout-review") for d in named), f["id"]
+
+
+def test_the_ported_sequencing_fixes_are_answered_by_ana_02():
+    for i in ("N4", "N5", "N6"):
+        a = BY[i]["answered_by"]
+        assert "ana-02" in a and "step 6" in a, i
+        assert "2026-12-08" in BY[i]["evidence"], i
+    assert "ana-04" in BY["N3"]["answered_by"] and "ana-07" in BY["N3"]["answered_by"]
+    assert "ana-06" in BY["N1"]["answered_by"] and "ana-06" in BY["N2"]["answered_by"]
+
+
+def test_each_analysis_directive_agrees_with_the_register():
+    """A finding the goal text of ana-NN says it answers has that directive in its row."""
+    checked = 0
+    for p in sorted(DIRS.glob("ana-0*.md")):
+        text = p.read_text()
+        goal = text.split("## Goal", 1)[1].split("## Steps", 1)[0]
+        for fid in sorted(set(re.findall(r"\b([PRI][1-9])\b", goal))):
+            assert fid in BY, (p.stem, fid)
+            if BY[fid]["status"] == "open":
+                assert p.stem in BY[fid]["answered_by"], (p.stem, fid)
+                checked += 1
+    assert checked >= 18
+
+
+def test_findings_md_is_the_rendered_register():
+    out = rf.OUT
+    assert out.is_file(), "docs/findings.md is missing: run analysis/30_requirements/render_findings.py"
+    assert out.read_text() == rf.render(F), "docs/findings.md is stale: run analysis/30_requirements/render_findings.py"
+    rows = [line for line in out.read_text().splitlines() if line.startswith("| ") and not line.startswith("| ID")]
+    assert len(rows) == len(F) == 30
+    assert "30 findings: 27 open, 3 closed." in out.read_text()
