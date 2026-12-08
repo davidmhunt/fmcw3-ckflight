@@ -1,0 +1,11 @@
+board,mpn,spares,source
+2rx,HMC431LP4E,2,"docs/par-03-choices.md purchase list of 2026-12-03: need 6 (both boards), buy 8 to 10; the low end taken as spares, the user picks"
+2rx,LTC2292IUP#PBF,1,"docs/par-03-choices.md purchase list of 2026-12-03: need 3, buy 4"
+2rx,5400BL15B0050001E,5,"docs/par-03-choices.md purchase list of 2026-12-03: need 15 (both boards), buy 20; the whole allowance on the 2-RX since the 1-RX is shelved (2026-12-08), the user picks"
+2rx,ADL5802ACPZ-R7,2,"docs/par-03-choices.md purchase list of 2026-12-03: need 3, buy 5"
+2rx,PL133-37TI-R,2,"docs/par-03-choices.md purchase list of 2026-12-03: need 6 (both boards), buy 8; the whole allowance on the 2-RX since the 1-RX is shelved, the user picks"
+2rx,CONSMA003.062,3,"docs/par-03-choices.md purchase list of 2026-12-03: need 15 (both boards), buy 18 to 20; the low end taken as spares, the user picks"
+2rx,XC7A100T-1FTG256I,0,"docs/par-03-choices.md purchase list of 2026-12-03: need 6, buy 6"
+2rx,YAT-3A+,4,"docs/par-03-choices.md bought 2026-11-24: 6 needed (both boards), 10 bought, 4 for assembly attrition and rework"
+2rx,QPA9501TR13,2,"docs/par-03-choices.md bought 2026-11-24: 6 needed (both boards), 8 bought, 2 spares"
+2rx,LT6232CGN#PBF,0,"docs/par-03-choices.md bought 2026-11-30: 3 bought, no spare"

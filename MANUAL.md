@@ -318,6 +318,21 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   consignment to JLC in the par-09 route, no redesign. On a `substitute` row it only means the
   substitute is in stock: read its `drop_in` and note first, because choosing it is your design
   decision. Details: [`parts/README.md`](parts/README.md#stock-watch-before-ordering).
+- `./run parts/sourcing_routes.py [--project kicad] [--boards N] [--live] [--offline | --refresh]
+  [--check]` (par-21): the route of every fitted, purchasable line of the 2-RX (the 1-RX is
+  shelved), written to `parts/out/routes.csv`: need (refs x `board_quantity`), spares, JLC stock
+  (plus what you hold in the JLC library, `parts/inventory.csv`), DigiKey stock, lifecycle, lead
+  weeks and the date of each stock figure. Rules, in order: a hand-soldered line (the SMAs) is
+  `digikey-direct`; JLC stock at or above need plus spares is `jlc-stock`; else DigiKey stock at
+  or above need plus spares is `global-sourcing` (ordered through JLC global sourcing); else
+  `needs-replacement`, with the candidates of `parts/watch.csv` and their stock. A line is flagged
+  `at risk` whatever its route when DigiKey calls it not for new designs or obsolete, or when
+  DigiKey stock is known and under twice the need. Spares are yours: `parts/spares.csv`
+  (`board,mpn,spares,source`, seeded from the list of 2026-12-03 in `docs/par-03-choices.md`); a line
+  with no row has none, and the tool never adds a default. DigiKey answers come from the cache
+  under `parts/cache/digikey/`; `--live` asks DigiKey (keys in `.env`) for the lines JLC cannot
+  cover or covers with under 5 x the buy quantity, and caches the answer. `--check` validates
+  `parts/spares.csv` only.
 - `./run parts/final_parts.py [--check] [--offline]`: checks the one parts record for both boards
   (`parts/final_parts.csv`, with `parts/inventory.csv`) and writes the tables for
   `analysis/13_parts_final`. `--check` exits 1 when a check fails, among them a changed row whose
