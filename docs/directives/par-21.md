@@ -1,5 +1,5 @@
 # par-21: Sourcing report by route for the 2-RX: in JLC stock, buy now through JLC global sourcing, or needs a replacement; with the purchase list
-Status: approved
+Status: awaiting review
 Goal: parts
 Node: any
 Deliverable: slides
@@ -121,3 +121,22 @@ Blocked: review gaps remain: docs/directives/par-21.md ## Log (lines 101-103): S
 
 ### 2026-12-08
 Unblocked: was blocked: review gaps remain: docs/directives/par-21.md ## Log (lines 101-103): Step 6 says the earlier test_final_parts.py and test_par13_deck.py failures are fixed 'with the cause in the Log'. The Log still has only the 2026-12-08 scope entry. No cause is written there for either test. This was earlier gap 4 and is still open.; analysis/13_parts_final/decisions.yaml:363 (route_note of item 4, rendered by route_data.py:89-93 into report 13): The review fix marked the R19 row not fitted (parts/final_parts.csv), so R19 is no longer a route line. Report 13 item 4 still says the opposite: 'Its record row still reads as a line that needs a replacement until the row is marked not fitted (report 14, follow-up 2).' This contradicts the fix and the deck's own count of 1 to replace.; analysis/13_parts_final/route_data.py:85: Report 13 still prints 'DigiKey no answer' for lines DigiKey was asked about but does not list, for example Y2 X1G0054210307 and L5-L7 APS0650M330A. routes.csv has a dk_checked time and the note 'not listed at DigiKey' for both. Report 14 now says 'not listed' / 'not asked', but this report-13 path was not updated, so report 13 says DigiKey gave no answer when it did.
+
+### 2026-12-08
+Commits:
+- 89629a1 par-21 step 1: parts/inventory.csv brought up to date from the JLC library export of 2026-12-08 (2-RX lines only; LTC2292 and the zero rows not bought)
+- 889c708 par-21 step 2: stock check of the 2-RX, online 2026-12-08 (JLC database of the day, DigiKey live), snapshot 2026-12-08 and watch.csv
+- 25acbe0 par-21 step 3: parts/sourcing_routes.py writes parts/out/routes.csv (route per 2-RX line: jlc-stock, global-sourcing, needs-replacement, digikey-direct; at-risk flag), parts/spares.csv seeded from the 2026-12-03 list, tests, MANUAL entry
+- b40d291 par-21 step 4: purchase list parts/out/purchase_list.csv and its generated table in docs/par-03-choices.md (buy-now marks, totals per route), tests, MANUAL entry
+- 3bc0916 par-21 step 5: reports 13 and 14 by route (answer first, counts per route, purchase list, decisions of 2026-12-03 with fallbacks, 1-RX shelved), 13 deck condensed to 24 slides, runbooks; fixes test_final_parts and test_par13_deck
+- 4ddd67f par-21 review fixes: DigiKey asked for every line (not listed / not asked, never none), R19 row not fitted so only the FPGA needs a replacement, deck 13 mixer reason, 10 new at-risk follow-ups, tests
+- cb0c292 par-21 review gaps: report 13 item 4 R19 note says the row is not fitted; DigiKey 'not listed'/'not asked' instead of 'no answer'
+Notes:
+2026-12-08: Dispatched from thinkpadP15v3 to thinkpadP15v3
+- Cause of the earlier test_final_parts.py failure (step 6): test_other_decks_carry_no_template_key listed the decks without the template key, but the decks 16_adc_2rx, 20_adc_2rx_apply and 22_runbooks had moved to the template; the list lacked 16, 20 and 22. The list was corrected and the check kept.
+- Cause of the earlier test_par13_deck.py failures (step 6): rx1-05 was still listed there as awaiting review although it is done, and analysis/13_parts_final/deck.yaml was stale against its generator. The per-item slide checks were rewritten for the condensed 24-slide deck (3bc0916) and deck.yaml is regenerated and compared to the generator again.
+- Review fix: report 13 item 4 (Y2) route_note no longer says R19 still reads as a line needing a replacement; it says the R19 row of parts/final_parts.csv is marked not fitted, so R19 is not a route line.
+- Review fix: report 13 route text (analysis/13_parts_final/route_data.py) prints "DigiKey not listed" when DigiKey was asked (dk_checked set) and lists no such part, and "not asked" when there was no check, never "no answer", as report 14 does.
+- Check after the fixes: the Verify command passes (153 tests; both --check builds ok, deck 13 24 slides, deck 14 29 slides).
+Verify: not run
+Independent review: not recorded
