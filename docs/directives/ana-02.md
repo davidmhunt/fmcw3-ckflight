@@ -34,7 +34,17 @@ and the sequencing part of I5 are answered in `docs/findings.md`.
    ambient using the worst-case leakage, not the typical curve; the FPGA-driven control pins of
    the 2-RX LTC2292 while 3V0 is down.
 5. Options, evaluated and not applied: C97 (and C96, C99) at 100 nF; the R992 value or D9B removed.
-6. Tests (`tests/test_sequencing.py`: the start-up time constants and supervisor times by hand;
+6. Port the 1-RX sequencing fixes to the 2-RX (the user, 2026-12-08: keep the 1-RX power-sequencing
+   fixes and carry them to the 2-RX; par-20 removes the AD9238 versions with the rest of par-16).
+   For each, size it for the 2-RX with the LTC2292 from the runs of step 4 and the LTC2292
+   datasheet (pin, value, part, JLC/DigiKey number), simulate it in the corner set, and state the
+   pin margin with and without it: F3a, the CLK divider (R15 68 ohm and a shunt; 1-RX rows R15,
+   R997 and the par-16 rows R15, R315 of `docs/board-changes.md`); F4e, BAT54C clamps to 3V0 on
+   every LTC2292 pin the FPGA or the IF amplifier can drive while 3V0 is down (1-RX D8, D9;
+   par-16 D8-D12 as the AD9238 precedent); the rail order with U24 and U23 enabled from 3V0
+   (1-RX row "U24, U23 enables from 3V0"). Each becomes a row of the first change list (ana-09)
+   with its evidence; nothing is applied here. F1c (U50) and F1d (U51) are already on the 2-RX.
+7. Tests (`tests/test_sequencing.py`: the start-up time constants and supervisor times by hand;
    netlist and `.asc` agreement), report and deck with runbook, `docs/findings.md`, a dated
    correction note on the `docs/board-changes.md` rows whose rx1-05 numbers change, and
    `15_rx1_powerup` and the power-up part of 20 retired as the goal rule says.
@@ -47,6 +57,8 @@ and the sequencing part of I5 are answered in `docs/findings.md`.
 - The report lists each rx1-05 statement that changes, with the old and new value.
 - Every simulated circuit has a netlist and an `.asc` that a test shows to be the same circuit.
 - P3 ends confirmed, corrected or closed in `docs/findings.md`; each option of step 5 has a result.
+- F3a, F4e and the 3V0 enable order each have a 2-RX (LTC2292) design with part numbers, a
+  simulated pin margin with and without it, and a change-list row for ana-09.
 - The deck has no more than 25 slides.
 
 ## Out of scope
@@ -57,3 +69,7 @@ and the sequencing part of I5 are answered in `docs/findings.md`.
 - `./run *`
 
 ## Log
+- 2026-12-08: step 6 added by the user's decision: the 1-RX sequencing fixes (F3a, F4e, the 3V0
+  enable order) are sized for the 2-RX LTC2292 here and go to the first change list; par-20
+  stays a clean revert. The 1-RX is shelved (goal `rx1-shelved`); its parts of steps 1 and 4 serve
+  only as the source of the fixes.
