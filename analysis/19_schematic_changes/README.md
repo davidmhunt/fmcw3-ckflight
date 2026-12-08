@@ -1,6 +1,6 @@
 # 19_schematic_changes: runbook
 
-par-17: which schematic changes are applied to the 2-RX (`kicad/`) and 1-RX (`kicad-1rx/`) boards, why, on whose
+par-17, par-20: which schematic changes are applied to the 2-RX (`kicad/`) and 1-RX (`kicad-1rx/`) boards, why, on whose
 decision, with what evidence, and what the user does in Update PCB on each board. A record, not a simulation: it
 computes no performance number.
 
@@ -55,6 +55,8 @@ its output in `build/`: run without `--out`, `parts/bom.py` would rewrite the co
 
 ## Outputs
 
+- par-20 (section 10 and the revert slides): `build/sch_par20.png` (the `adc` sheet at par-16 and today),
+  `build/revert.csv` (what went back), `build/fallback.csv` (where the AD9238 work is kept).
 - `build/` (generated): `sch_<key>.png` (before and today), `board_<key>.png`, `sw_fit.png`, `overview.png`,
   `par04_fields.png`, every table as CSV (for example `build/par04_fields.csv`), `build/facts.json`, and the cache
   `build/geom/` (git states, netlists, PDFs, renders, board geometry).
@@ -68,6 +70,9 @@ its output in `build/`: run without `--out`, `parts/bom.py` would rewrite the co
 - The 1-RX netlist difference is the rows of `parts/rx1_changes.csv`, with the rows not applied (`NOT_APPLIED`):
   `./run uv run pytest tests/test_rx1_netlist.py -q`.
 - The 2-RX par-12 difference is the rows of `parts/par03_changes.csv`: `./run uv run pytest tests/test_par03_changes.py -q`.
+- par-20: the netlist of `kicad/` equals the tree before par-16 (`4e30259^`), par-17's rows still hold, no part that
+  `parts/adc2rx_changes.csv` added is placed: `./run uv run pytest tests/test_par20_revert.py -q`. The same
+  equality is a stop condition of `figures.py` (state P0 against today).
 - The report's own consistency (every applied row in one item, every cited board-changes row present with a commit):
   the stop conditions of `figures.py`, run by the rebuild command.
 
@@ -77,7 +82,11 @@ its output in `build/`: run without `--out`, `parts/bom.py` would rewrite the co
   `figures.py` and the netlist tests above.
 - The par-04 edit counts of its Log are 27 higher than the netlist shows on each board; the cause was not found
   (section 3 of the write-up).
-- The rebuild command fails on today's tree (par-19 run, 2026-12-03): `figures.py` stops with "par-17 2-RX: parts with
-  no row: C19, C20, ... U8, U39 ...", because par-16 changed the 2-RX schematic after the register's last git state, so
-  the 2-RX netlist difference holds parts no row of `register.yaml` names. The tests of the Tests section pass.
+- The rebuild failed on the tree with par-16's AD9238 (par-19 run, 2026-12-03: "par-17 2-RX: parts with no row"). par-20
+  restored the three sheets, so the 2-RX netlist difference of par-17 is its rows again and the rebuild passes
+  (par-20 step 6, 2026-12-08). Run with `--native` when `git` cannot read the worktree inside Docker (a `rev-parse` of
+  a git state fails there).
+- Section 10 (par-20) is curated in `register.yaml` (`par20:` the groups, the one-line states and the fallback list).
+  `figures.py` checks that the 53 rows of `parts/adc2rx_changes.csv` are in exactly one group and that the 2-RX netlist
+  today equals the tree before par-16; the one-line text of each group is not recomputed from the netlists.
 - Update PCB has not been run on either board: the board images show the boards before it.

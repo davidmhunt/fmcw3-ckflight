@@ -18,6 +18,7 @@ Outputs in build/
     board_<key>.png            where the item sits on the board (par-13 board_locator / groups / dnp)
     sw_fit.png                 SW1/SW2: the old pads, the B3U-1000P at the Update PCB position and shifted
     overview.png, par04_fields.png
+    sch_par20.png, revert.csv, fallback.csv   par-20: the adc sheet at par-16 and today, what went back, the fallback
     *.csv                      every table of the deck and the report
     facts.json                 the numbers and generated text of writeup.md
     geom/                      git states, netlists, PDFs, renders, board geometry (cache)
@@ -724,13 +725,55 @@ def main():
         checks.append([f"bom.py --offline --check ({b})", "today",
                        f"exit {r['exit']}: {r['summary'] or r['tail'][-1]}", "pass" if r["exit"] == 0 else "FAIL"])
     facts["bom"] = bom
+    # par-20: the 2-RX ADC back to the LTC2292 (netlist of today against the tree before par-16)
+    p20 = reg["par20"]
+    adc_rows = read_csv(ROOT / "parts/adc2rx_changes.csv")
+    seen = defaultdict(list)
+    for g in p20["groups"]:
+        for n in g["rows"]:
+            seen[f"par16-{n:03d}"].append(g["name"])
+    miss = sorted({r["id"] for r in adc_rows} - set(seen))
+    dup = sorted(k for k, v in seen.items() if len(v) > 1)
+    unk = sorted(set(seen) - {r["id"] for r in adc_rows})
+    if miss or dup or unk:
+        die(f"par-20 groups: rows in no group {miss}; in two groups {dup}; not in adc2rx_changes.csv {unk}")
+    p0, p1, now = net[("P0", "2-RX")], net[("P1", "2-RX")], net[("S3", "2-RX")]
+    d_now = part_diff(p0, now)
+    p20_equal = not d_now and p0["nets"] == now["nets"]
+    d_p1 = part_diff(p1, now)
+    grp_refs = {r for g in p20["groups"] for r in g["refs"]}
+    stray20 = sorted(set(d_p1) - grp_refs, key=nat)
+    moved20 = {n[0] for n in pin_moves(p1, now)}
+    not_back = sorted((grp_refs - {"U30"}) - set(d_p1), key=nat)
+    p20_ok = p20_equal and not stray20 and not not_back and "U30" in moved20
+    checks.append(["2-RX ADC revert (par-20)", "P0 against today",
+                   (f"{len(now['parts'])} parts and {len(now['nets'])} nets equal to the tree before par-16 ({st.sha['P0']}); "
+                    f"{len(d_p1)} parts differ from par-16's tree ({st.sha['P1']}), every one named by a group below"
+                    if p20_ok else
+                    f"differs from P0: {sorted(d_now, key=nat)[:8]}; nets equal {p0['nets'] == now['nets']}; "
+                    f"parts outside the groups {stray20}; groups not changed {not_back}"),
+                   "pass" if p20_ok else "FAIL"])
+    if not p20_ok:
+        die(f"par-20: kicad/ today differs from the tree before par-16 ({sorted(d_now, key=nat)[:8]}), "
+            f"stray {stray20}, not changed {not_back}")
+
+    def ids_text(rows):
+        rows = sorted(rows)
+        return (f"par16-{rows[0]:03d} to {rows[-1]:03d}" if rows == list(range(rows[0], rows[-1] + 1)) and len(rows) > 2
+                else ", ".join(f"par16-{n:03d}" for n in rows))
+    write_csv("revert.csv", ["Change", "Refs", "par-16 (the AD9238, 4e30259)", "Today (the LTC2292)", "Rows"],
+              [[g["name"], short_list(g["refs"]), g["par16"], g["today"], ids_text(g["rows"])] for g in p20["groups"]])
+    write_csv("fallback.csv", ["What", "Where it is kept"], [[f["what"], f["where"]] for f in p20["fallback"]])
+    facts["par20"] = {"equal": p20_equal, "differs_from_par16": len(d_p1), "parts": len(now["parts"]),
+                      "nets": len(now["nets"])}
     checks.append(["ERC and DRC (both boards)", "today",
                    "checks/run_checks.sh, par-17 step 6: PASS on both boards, ERC errors 1 (baseline 1), DRC errors 4 "
-                   "(baseline 4); not rerun by this report (runs/par-17/notes.md)", "recorded"])
+                   "(baseline 4); not rerun by this report (runs/par-17/notes.md); par-20 step 5 reran it on the 2-RX "
+                   "(runs/par-20/notes.md)", "recorded"])
     checks.append(["Directive tests", "today",
                    "tests/test_par03_changes.py (par-12), test_rx1_netlist.py, test_rx1_adc_sheet.py, "
-                   "test_rx1_other_sheets.py (rx1-03), test_par17_changes.py and test_bom.py (par-17); "
-                   "run by each Verify, not by this report", "recorded"])
+                   "test_rx1_other_sheets.py (rx1-03), test_par17_changes.py and test_bom.py (par-17), "
+                   "test_par20_revert.py (par-20); run by each Verify, not by this report", "recorded"])
     write_csv("checks.csv", ["Check", "State", "Result", "Verdict"], checks)
     facts["checks_failed"] = sum(1 for c in checks if c[3] == "FAIL")
 
@@ -782,6 +825,9 @@ def main():
     marks = (yaml.safe_load((P13 / "figures.yaml").read_text()) or {}).get("landmarks") or {}
     sw = sw_check(p13, reg, geo, BUILD / "sw_fit.png")
     facts["sw"] = sw
+    # par-20: the adc sheet of the 2-RX as it is now, beside par-16's (AD9238) sheet
+    ci = sheet_crop(p13, st, {"n": "par-20", "crop": p20["crop"]}, BUILD / "sch_par20.png")
+    facts["par20"]["sheet"] = ci["sheet"]
     for it in reg["items"]:
         if it.get("crop"):
             it["crop_info"] = sheet_crop(p13, st, it, BUILD / f"sch_{it['key']}.png")
@@ -893,6 +939,8 @@ def text_facts(reg, facts, upd, sw, div, bom, p04, checks) -> dict:
     by = defaultdict(list)
     for it in items:
         by[it["directive"]].append(it)
+    st_p1 = reg["par20"]["par16_commit"]
+    st_p0 = st_p1 + "^"
     f = {
         "n_items": len(items),
         "items_par04": item_md(items[0]),
@@ -908,6 +956,12 @@ def text_facts(reg, facts, upd, sw, div, bom, p04, checks) -> dict:
                           f"{p04['2-RX']['edits'] - p04['2-RX']['rx2_edits']} edits on the 2-RX, "
                           f"{p04['1-RX']['refs'] - p04['1-RX']['rx2_refs']} and "
                           f"{p04['1-RX']['edits'] - p04['1-RX']['rx2_edits']} on the 1-RX"),
+        "par20_summary": (f"The 2-RX ADC is the LTC2292IUP#PBF at U8 again: kicad/ equals the tree before par-16 "
+                          f"({st_p0}) in all {facts['par20']['parts']} parts and {facts['par20']['nets']} nets, with par-17 kept; "
+                          f"{facts['par20']['differs_from_par16']} parts differ from par-16's AD9238 tree ({st_p1})"),
+        "revert_md": md_table(["Change", "Refs", "par-16 (the AD9238, 4e30259)", "Today (the LTC2292)", "Rows"],
+                              read_rows("revert.csv")),
+        "fallback_md": md_table(["What", "Where it is kept"], read_rows("fallback.csv")),
         "up_2rx_md": md_table(["Change", "Refs", "What"], read_rows("update_2rx.csv")),
         "up_1rx_md": md_table(["Change", "Refs", "What"], read_rows("update_1rx.csv")),
         "check_2rx_md": md_table(["#", "Step", "Refs", "What to do", "From"], read_rows("checklist_2rx.csv")),
@@ -948,7 +1002,7 @@ def write_deck(reg, facts, upd, sw, div, bom) -> int:
     S.append({"layout": "title", "title": "Schematic changes on both boards, ready for Update PCB (Rev A)",
               "subtitle": "Every applied schematic change of par-04, par-12 (2-RX), rx1-03 (1-RX) and par-17 (both), "
                           "with the decision, evidence, sheet before and after, status and your layout action. "
-                          "Records as of 2026-12-02.", "subtitle_pt": 20})
+                          "Records as of 2026-12-08.", "subtitle_pt": 20})
     ok = facts["checks_failed"] == 0
     S.append({"layout": "summary", "title": "The answer",
               "rows": [["What", f"{len(items)} applied changes, {facts['rows_total']} csv rows plus the par-04 fields, "
@@ -958,6 +1012,9 @@ def write_deck(reg, facts, upd, sw, div, bom) -> int:
                        ["1-RX", f"Rename R19 to C308; Update PCB will add {facts['update']['1-RX']['add']}, delete "
                                 f"{facts['update']['1-RX']['remove']}, replace {facts['update']['1-RX']['fp']} footprints and "
                                 f"mark {facts['update']['1-RX']['dnp']} not fitted"],
+                       ["2-RX ADC", f"par-20: back to the LTC2292 at U8; kicad/ equals the tree before par-16 "
+                                    f"({'yes' if facts['par20']['equal'] else 'NO'}); the AD9238 is the fallback (commit "
+                                    f"{reg['par20']['par16_commit']})"],
                        ["Checks", ("Every netlist difference is a csv row; strict BOM passes on both boards"
                                    if ok else "A check failed: see the checks slide")],
                        ["Board files", "Neither PCB has had Update PCB yet (no C308, U50, U51 on either)"
@@ -1040,6 +1097,31 @@ def write_deck(reg, facts, upd, sw, div, bom) -> int:
                       "widths": [1.6, 1.8, 2.6, 4.0], "size": 11, "max_h": 4.8,
                       "note": "Neighbours without a courtyard (upstream footprints) are measured to their pad envelope.",
                       "sources": ["kicad/fmcw3.kicad_pcb", "kicad-1rx/fmcw3_1rx.kicad_pcb"]})
+    p20 = reg["par20"]
+    S.append({"layout": "summary", "title": "par-20: the 2-RX ADC is back to the LTC2292IUP#PBF",
+              "rows": [["Change", f"par-16's AD9238 change undone: adc, clock, fpga sheets restored (commit {p20['restore_commit']}); par-17 kept"],
+                       ["Result", facts["par20_summary"]],
+                       ["Decision", "The user, 2026-12-03: JLC global sourcing allowed; LTC2292 in DigiKey stock (334)"],
+                       ["Fallback", "AD9238 schematic at commit " + p20["par16_commit"] + "; change list parts/adc2rx_changes.csv"],
+                       ["Board file", "No Update PCB was run for par-16: the PCB never carried the AD9238"],
+                       ["Your action", "Buy the LTC2292 (par-21 rechecks stock); nothing to do in the layout"]],
+              "sources": ["git states P0, P1 (kicad-cli netlists)", "parts/adc2rx_changes.csv", "docs/board-changes.md",
+                          "docs/directives/par-20.md"]})
+    S.append({"layout": "figure", "title": "par-20: sheet adc, par-16's AD9238 and today",
+              "figure": "sch_par20.png",
+              "bullets": ["Left: par-16's sheet (commit " + p20["par16_commit"] + "). Right: today, U8 the LTC2292 (QFN-64) with "
+                          "its straps R20, R21, R91-R93 and the reference capacitors at their upstream values.",
+                          "No D8-D12, RN1-RN6, R309-R315 or C310-C313; U39 is the LP5907-3.0 again (listed in the table).",
+                          "Boxed in red: the parts par-16 changed that are on this sheet, in whichever panel they exist."],
+              "sources": ["kicad/adc.kicad_sch (today and git state P1, read headless)", "parts/adc2rx_changes.csv"]})
+    S.append({"layout": "table", "title": "par-20: what went back", "table": "revert.csv",
+              "widths": [2.1, 2.0, 3.4, 3.7, 1.2], "size": 9, "max_h": 5.2,
+              "note": "Every row of parts/adc2rx_changes.csv is in one line; today's tree equals the tree before par-16 in every part and net.",
+              "sources": ["parts/adc2rx_changes.csv", "git states P0, P1 (kicad-cli netlists)"]})
+    S.append({"layout": "table", "title": "par-20: the AD9238 work kept as the fallback", "table": "fallback.csv",
+              "widths": [3.2, 9.2], "size": 11, "max_h": 4.8,
+              "note": "Restoring the AD9238 schematic, if the LTC2292 cannot be bought, is a new directive (git checkout of those three sheets from 4e30259).",
+              "sources": ["docs/board-changes.md", "docs/directives/par-20.md"]})
     S.append({"layout": "table", "title": "Checks run and their results", "table": "checks.csv",
               "widths": [2.9, 1.2, 7.3, 1.1], "size": 9.5, "max_h": 5.2,
               "fill": {3: {"pass": "good", "fail": "bad", "recorded": "neutral"}},
@@ -1059,14 +1141,14 @@ def write_deck(reg, facts, upd, sw, div, bom) -> int:
                               "runs/par-17/notes.md (step 7)"]})
     S.append({"layout": "table", "title": "Open decisions and your next actions", "table": "decisions.csv",
               "widths": [5.3, 0.9, 2.2, 4.1], "size": 10, "max_h": 5.0,
-              "note": "Then: Update PCB on each board with its checklist, DRC, save; par-16 (2-RX ADC) changes U8 later.",
+              "note": "Then: Update PCB on each board with its checklist, DRC, save. U8 stays the LTC2292 (par-20).",
               "sources": ["docs/board-changes.md", "docs/directives/par-12.md", "docs/directives/rx1-03.md"]})
     S.append({"layout": "steps", "title": "How to reproduce",
               "steps": [
                   {"n": 1, "head": "Rebuild this report and deck", "cmd": "./run tools/build_report.py analysis/19_schematic_changes",
                    "why": "Runs figures.py (kicad-cli netlists of each git state, sheet images, board reads, strict BOM) and writes reports/19_schematic_changes.pdf, .pptx, _ppt.pdf."},
                   {"n": 2, "head": "No circuit simulation: the checks run inside figures.py",
-                   "cmd": "./run uv run pytest tests/test_par17_changes.py tests/test_rx1_netlist.py -q",
+                   "cmd": "./run uv run pytest tests/test_par17_changes.py tests/test_rx1_netlist.py tests/test_par20_revert.py -q",
                    "why": "Netlist differences, the SW1 and SW2 fit and the strict BOM are computed on every build; the tests check the headline numbers."},
                   {"n": 3, "head": "Open it in a GUI: the KiCad Schematic Editor on the host",
                    "cmd": "kicad/fmcw3.kicad_sch and kicad-1rx/fmcw3_1rx.kicad_sch (the boards: kicad/fmcw3.kicad_pcb, kicad-1rx/fmcw3_1rx.kicad_pcb)",

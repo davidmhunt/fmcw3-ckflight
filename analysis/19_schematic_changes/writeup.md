@@ -22,6 +22,9 @@ decision, with what evidence, and what does the user do in Update PCB on each bo
   untouched: {{fact:pcb_untouched}}). Update PCB will make these changes. 2-RX: {{fact:up_2rx}}. 1-RX:
   {{fact:up_1rx}}. Section 8 lists the changes and gives the checklist for each board.
 
+- **par-20: the 2-RX ADC is the LTC2292IUP#PBF at U8 again** (section 10). par-16's AD9238 change is undone
+  and kept as the fallback. {{fact:par20_summary}}.
+
 Nothing under `kicad/` or `kicad-1rx/` was written for this report. Placement, routing and every open
 decision (section 9) stay yours.
 
@@ -46,7 +49,8 @@ Git states of the two KiCad folders (extracted with `git archive`, read only):
 {{fact:states_md}}
 
 par-04 is S0 to S1 on both boards. par-12 (2-RX) and rx1-03 (1-RX) are S1 to S2. par-17 is S2 to S3 on
-both boards. Methods:
+both boards. P0 and P1 (2-RX only, section 10) are the tree before par-16's schematic commit and that commit.
+Methods:
 
 - **Netlists.** `kicad-cli sch export netlist` of each state.
 - **Sheet images.** `kicad-cli sch export pdf` of each state, rendered with Ghostscript. The crop region
@@ -159,4 +163,31 @@ Next actions for you:
 1. Do Update PCB on each board with its checklist, then run DRC and save.
 2. Decide the open items above. The recommendations are labelled; the choices are yours.
 
-par-16 (the 2-RX ADC change) changes U8 on the 2-RX later and is not part of this report.
+3. Buy the LTC2292IUP#PBF (stock is rechecked in par-21). If it cannot be bought, the AD9238 schematic is
+   the fallback of section 10.
+
+# 10. par-20: the 2-RX ADC back to the LTC2292IUP#PBF
+
+par-16 had changed `kicad/` to the AD9238 (U8, U39, straps, series arrays, clamps, a second bus on U30).
+You decided on 2026-12-03 to go back to the LTC2292IUP#PBF: parts can be bought through JLC global sourcing,
+the LTC2292 is in DigiKey stock (334 on 2026-12-03), and the board, layout and firmware were designed around
+it. par-20 restored `kicad/adc`, `clock` and `fpga` from the tree before par-16 (`git checkout 4e30259^`,
+commit e732cd8). par-17 changed other sheets and stays.
+
+{{fact:par20_summary}}. The check is in section 7 (row "2-RX ADC revert"): the netlists of the tree before
+par-16 and of today are compared part by part and net by net, and every part that differs from par-16's tree
+belongs to a group below.
+
+![Sheet adc of the 2-RX: par-16's AD9238 (left, commit 4e30259) and today (right); the changed parts boxed in red.](build/sch_par20.png)
+
+**What went back.** Each line covers rows of `parts/adc2rx_changes.csv` (all 53 rows are in one line).
+
+{{fact:revert_md}}
+
+**What is kept as the fallback, and where.** The AD9238 work is not deleted. If the LTC2292 cannot be bought,
+the schematic to return to is commit 4e30259; doing so is a new directive.
+
+{{fact:fallback_md}}
+
+The board file is untouched by all of this: no Update PCB was run for par-16, so the PCB never carried the
+AD9238 (`runs/par-20/notes.md`, step 1).
