@@ -1,5 +1,7 @@
 mpn,lcsc,qty,date,held,for
-ADL5802ACPZ-R7,C657785,3,2026-11-22,jlc-library,1rx U29
-YAT-3A+,C5205332,10,2026-11-24,jlc-library,2rx and 1rx U12
-QPA9501TR13,C2911573,8,2026-11-24,jlc-library,2rx and 1rx U14
-LT6232CGN#PBF,C673022,3,2026-11-30,jlc-library,2rx U45 (bought 2026-11-30; quoted lead under 1 week)
+ADL5802ACPZ-R7,C657785,3,2026-12-08,jlc-library,2rx U29 (bought 2026-11-22)
+YAT-3A+,C5205332,10,2026-12-08,jlc-library,2rx U12 (bought 2026-11-24)
+QPA9501TR13,C2911573,8,2026-12-08,jlc-library,2rx U14 (bought 2026-11-24)
+LT6232CGN#PBF,C673022,3,2026-12-08,jlc-library,2rx U45 (bought 2026-11-30; quoted lead under 1 week)
+0402WGF4701TCE,C25900,5,2026-12-08,jlc-library,2rx R5;R6;R14;R82;R91;R112;R117;R118
+USB4105-GF-A,C3020560,6,2026-12-08,jlc-library,2rx J1
