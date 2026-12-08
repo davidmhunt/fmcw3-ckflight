@@ -21,8 +21,8 @@ the build, and the records show the FPGA (U30) as bought.
    through JLC (par-21's check saw JLC 0 and DigiKey 0). If a JLC library export newer than
    `Parts Inventory on JLCPCB_12082026.xlsx` is in `/home/david/Downloads/`, refresh
    `parts/inventory.csv` from it by par-21 step 1's rules; otherwise add the U30 row with
-   `held: user-reported`, the date and the quantity the user gives (ask in the Log as a blocker
-   only if no quantity is on record; the need is 3). Never commit a spreadsheet or rows of other
+   `held: user-reported`, 2026-12-08 and quantity 4 (the user: 4 bought; the need is 3, so one
+   spare). Never commit a spreadsheet or rows of other
    projects.
 2. Global-sourcing stock. JLC global sourcing lists distributors that `parts/sourcing_routes.py`
    does not query. Add `parts/global_stock.csv` (hand-kept: date, MPN, stock, where seen, who),
@@ -98,3 +98,5 @@ the build, and the records show the FPGA (U30) as bought.
 - 2026-12-08: steps 4 and 5 and Acceptance follow `docs/design-review-decks.md` (the user's
   feedback on decks 13, 14, 17, 18 and 30); the standard and its test are copied in with this
   amendment, identical to friday/analysis 2b4f8eb.
+- 2026-12-08: the user bought 4 FPGAs (step 1); the title-slide subtitle is only "Prepared by:
+  David Hunt" (the user, on deck 13), added to the standard and its test.

@@ -9,8 +9,10 @@ deck that sets `standard: design-review` in its `deck.yaml`.
 
 ## Order of the deck
 
-1. **Title.** What was reviewed, the board ("2-RX board"), and the subtitle
-   "Prepared by: David Hunt". No directive ids, no "Rev A" unless the board revision is meant.
+1. **Title.** What was reviewed and the board ("2-RX board") in the title; the subtitle is only
+   "Prepared by: David Hunt", directly above the lab lines of the template, with no description
+   or record date (the user, 2026-12-08, on deck 13; test). No directive ids, no "Rev A" unless
+   the board revision is meant.
 2. **Purpose and decisions needed** (one slide). Two short blocks: what this review covers (and
    what it does not, in one line), and the decisions asked of the reviewer, numbered, each one
    line with the recommendation. If nothing is asked, say so.
