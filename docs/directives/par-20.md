@@ -1,5 +1,5 @@
 # par-20: 2-RX ADC back to the LTC2292IUP#PBF: par-16's schematic change undone, its work kept as the fallback record
-Status: approved
+Status: awaiting review
 Goal: parts
 Node: any
 Deliverable: code
@@ -94,3 +94,26 @@ fallback, not the current design.
 - `git log *`
 
 ## Log
+
+### 2026-12-08
+Commits:
+- e732cd8 par-20: restore adc, clock, fpga sheets to their content before par-16 (LTC2292 at U8, LP5907-3.0 at U39)
+- 1a1a994 par-20 step 3: tests/test_par20_revert.py; par-16 tests read the committed tree 4e30259; earlier tests read kicad/ again (tests/pre_par16.py removed)
+- b93a707 par-20 step 4: records back to the LTC2292; the AD9238 work marked as the fallback
+- 4e78802 par-20 step 6: analysis/19_schematic_changes rebuilt with the revert (section 10, adc sheet now and at par-16, what went back, the fallback; P0 equals today is a stop condition); runbook updated
+- fe85c48 run: mount the git common dir read-only in Docker so git works in a worktree (git archive in tests)
+Notes:
+- step 1: kicad_ipc status = closed.
+- no commit after 4e30259 touched adc/clock/fpga sheets (git log 4e30259..HEAD on those paths is empty).
+- kicad/fmcw3.kicad_pcb has no AD9238 text (git grep -i, 0 matches); its last commit is 5ebde7f, before par-16.
+- preconditions hold; step 2 may proceed.
+- step 2: restored U8 is the LTC2292 with MPN LTC2292IUP#PBF, Manufacturer and LCSC C679870; it has NO DigiKey field (par-04 wrote MPN, Manufacturer, LCSC only), so the directive's expected DigiKey 505-LTC2292IUP#PBF-ND is not on the sheet (it is in the parts records). U39 is LP5907MFX-3.0/NOPB.
+- step 3 test changes, one reason each: tests/pre_par16.py removed (kicad/ is the pre-par-16 tree again, so earlier tests read kicad/ directly); test_par03_changes, test_par17_changes, test_rx1_netlist, test_rx1_rx2_dnp repointed back to kicad/ for the same reason; test_par16_adc.py repointed to the committed tree 4e30259 (it needs the AD9238 schematic); test_par16_report.py and test_par16_firmware_doc.py read docs and analysis files, not the schematic, so they stay unchanged; test_build_report.py adjusted in step 4 for the fallback analysis leaving the build set.
+- step 3 failures that exist before par-20 (same 7 fail at f9f6565) and are left alone: test_final_parts::test_other_decks_carry_no_template_key, test_par13_deck (2), test_par13_figures (3), test_runbooks[15_rx1_powerup].
+- step 6: analysis/19_schematic_changes built with ./run tools/build_report.py (see reports/19_schematic_changes*.pdf, built files are gitignored).
+- step 5: ./run checks/run_checks.sh PASS (ERC errors 1 = baseline 1, DRC errors 4 = baseline 4, unconnected 0, parity 0; warnings ERC 1158, DRC 405)
+- step 5: bom.py --offline --check passed: 90 groups, 376 refs; parts/out/bom.csv regenerated, identical to the committed file
+- checks/baseline.json was not changed by par-16 or later, so it was not re-recorded; no type count changed
+- bom.py --offline overwrote parts/out/availability.csv with Not-cached rows; restored from git (the availability check is par-21's)
+Verify: Verify passed: ./run checks/run_checks.sh && ./run parts/bom.py --offline --check && ./run uv run pytest tests/test_par20_revert.py tests/test_bom.py tests/test_par03_changes.py tests/test_par17_changes.py tests/test_par15_adc.py -q && ./run tools/build_report.py analysis/19_schematic_changes --check
+Independent review: gaps fixed in second review: 1. Log content (U8 fields, reason per repointed test, pre-existing failures) added to runs/par-20/notes.md; 2. reports/19_schematic_changes built. Finish rerun by the session after discarding an availability.csv that Verify's bom.py --offline had rewritten without DigiKey data.
