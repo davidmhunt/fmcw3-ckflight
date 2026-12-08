@@ -1,0 +1,1460 @@
+{
+ "problems": [],
+ "rows": [
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 10.8,
+   "mpn": "0402WGF1001TCE",
+   "note": "",
+   "part": "R25 + LED D3 (red KT-0603R) on /power/12V",
+   "path": [
+    "12V"
+   ],
+   "rail": "12V",
+   "ref": "R25",
+   "role": "led_branch",
+   "src": [
+    [
+     "kento-kt-0603-led-datasheet",
+     3,
+     "KT-0603R red: VF 1.8 min, 2.4 max at IF 20 mA (no typical on the sheet)"
+    ]
+   ],
+   "typ": 9.9,
+   "why": "(12 V - Vf) / R25; typ 12.0 V and Vf 2.1 V, max 12.6 V (REQ-06 supply_max_v) and Vf 1.8 V"
+  },
+  {
+   "children": true,
+   "floor": null,
+   "how": "datasheet",
+   "max": 0.8,
+   "mpn": "TPS7A4901DGNR",
+   "note": "its load, about 2 mA, is on /10V; U21 passes its load to 12 V one for one",
+   "part": "TPS7A4901 ground current (IGND)",
+   "path": [
+    "12V"
+   ],
+   "rail": "12V",
+   "ref": "U21",
+   "role": "ldo",
+   "src": [
+    [
+     "ti-tps7a49-datasheet",
+     6,
+     "IGND 49 uA typ at IOUT 0 mA (100 uA max), 800 uA typ at 100 mA; the 100 mA row bounds it"
+    ]
+   ],
+   "typ": 0.049,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 0.0592,
+   "mpn": "0402WGF1503TCE",
+   "note": "",
+   "part": "R306 + R307, U21 feedback divider",
+   "path": [
+    "12V",
+    "U21"
+   ],
+   "rail": "12V",
+   "ref": "R306",
+   "role": "divider_top",
+   "src": [
+    [
+     "ti-tps7a49-datasheet",
+     6,
+     "VFB 1.185 V"
+    ]
+   ],
+   "typ": 0.0592,
+   "why": "10.07 V / (R306 + R307)"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 2.3,
+   "mpn": "TLV172IDCKT",
+   "note": "one amplifier (TLV172, single)",
+   "part": "TLV172 on /10V",
+   "path": [
+    "12V",
+    "U21"
+   ],
+   "rail": "12V",
+   "ref": "U7",
+   "role": "ic",
+   "src": [
+    [
+     "ti-tlv172-datasheet",
+     9,
+     "IQ 1.6 typ / 2.3 max mA per amplifier, IO = 0, -40 to +125 C"
+    ]
+   ],
+   "typ": 1.6,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 0.006,
+   "mpn": "0402WGF6802TCE",
+   "note": "",
+   "part": "FB divider R32 + R33",
+   "path": [
+    "1V0"
+   ],
+   "rail": "1V0",
+   "ref": "R32",
+   "role": "divider_top",
+   "src": [],
+   "typ": 0.006,
+   "why": "V/(R32+R33); the divider is the load of the output, no datasheet needed"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "step3",
+   "max": null,
+   "mpn": "XC7A100T-1FTG256I",
+   "note": "",
+   "part": "XC7A100T-1FTG256I VCCINT + VCCBRAM",
+   "path": [
+    "1V0"
+   ],
+   "rail": "1V0",
+   "ref": "U30",
+   "role": "ic",
+   "src": [
+    [
+     "amd-ds181-artix7-datasheet",
+     5,
+     "ICCINTQ 155 mA (-1, 1.0 V) quiescent"
+    ],
+    [
+     "amd-ds181-artix7-datasheet",
+     7,
+     "ICCBRAMQ 4 mA quiescent"
+    ]
+   ],
+   "typ": null,
+   "why": "static plus dynamic current depends on the design; vccint.py estimates it from the firmware repo"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 0.0017,
+   "mpn": "TPS3808G09DBVR",
+   "note": "at 1.0 V the current is lower than the 6.5 V figure, which is taken as the maximum; typ rounded to 0",
+   "part": "TPS3808G09 SENSE input (1V0 supervisor)",
+   "path": [
+    "1V0"
+   ],
+   "rail": "1V0",
+   "ref": "U50",
+   "role": "ic",
+   "src": [
+    [
+     "ti-tps3808-datasheet",
+     6,
+     "ISENSE fixed versions 1.7 uA at VSENSE 6.5 V, the highest figure on the sheet"
+    ]
+   ],
+   "typ": 0.0,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 2.009,
+   "mpn": "0402WGF1001TCE",
+   "note": "",
+   "part": "R24 + LED D1 (red)",
+   "path": [
+    "3V8"
+   ],
+   "rail": "3V8",
+   "ref": "R24",
+   "role": "led_branch",
+   "src": [
+    [
+     "kento-kt-0603-led-datasheet",
+     3,
+     "KT-0603R red: VF 1.8 min, 2.4 max at IF 20 mA (no typical on the sheet)"
+    ]
+   ],
+   "typ": 1.709,
+   "why": "(3V8 - Vf) / R24; Vf 2.1 V typ (middle of the 1.8 to 2.4 V range), 1.8 V for the max"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 0.0321,
+   "mpn": "0402WGF1003TCE",
+   "note": "",
+   "part": "FB divider R34 + R35",
+   "path": [
+    "3V8"
+   ],
+   "rail": "3V8",
+   "ref": "R34",
+   "role": "divider_top",
+   "src": [],
+   "typ": 0.0321,
+   "why": "V/(R34+R35)"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 0.381,
+   "mpn": "0402WGF1002TCE",
+   "note": "",
+   "part": "R104 pull-up on the U23 PG node (open drain, U51 RESET)",
+   "path": [
+    "3V8"
+   ],
+   "rail": "3V8",
+   "ref": "R104",
+   "role": "pullup",
+   "src": [],
+   "typ": 0.0,
+   "why": "idle high draws 0; held low (U51 RESET asserted, U23 PG low) draws 3V8 / R104"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 0.381,
+   "mpn": "0402WGF1002TCE",
+   "note": "",
+   "part": "R308 pull-up on the U23 EN node (U50 RESET open drain)",
+   "path": [
+    "3V8"
+   ],
+   "rail": "3V8",
+   "ref": "R308",
+   "role": "pullup",
+   "src": [],
+   "typ": 0.0,
+   "why": "idle high draws 0; held low (U50 RESET asserted) draws 3V8 / R308"
+  },
+  {
+   "children": true,
+   "floor": null,
+   "how": "datasheet",
+   "max": 0.425,
+   "mpn": "LP5907MFX-3.0/NOPB",
+   "note": "the 250 mA row of the table bounds any load of this rail; IG at the actual load is lower",
+   "part": "LP5907-3.0 quiescent current at the load it carries",
+   "path": [
+    "3V8"
+   ],
+   "rail": "3V8",
+   "ref": "U20",
+   "role": "ldo",
+   "src": [
+    [
+     "ti-lp5907-datasheet",
+     5,
+     "IQ 250 typ / 425 max uA at IOUT 250 mA (VEN 1.2 V); the load here is below 250 mA"
+    ],
+    [
+     "ti-lp5907-datasheet",
+     5,
+     "IG 14 uA at 0 mA, 50 uA at 100 mA (typ)"
+    ]
+   ],
+   "typ": 0.25,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 65,
+   "mpn": "TRF37A73IDSGR",
+   "note": "board supply is 3.0 V, inside the 3.0-3.45 V operating range (p4); current taken as for 3.3 V",
+   "part": "TRF37A73 gain block, ICC on RFOUT bias and VCC pin",
+   "path": [
+    "3V8",
+    "U20"
+   ],
+   "rail": "3V8",
+   "ref": "U9",
+   "role": "ic",
+   "src": [
+    [
+     "ti-trf37a73-datasheet",
+     5,
+     "Total supply current 55 typ, 65 max mA, VCC 3.3 V, PWDN low"
+    ]
+   ],
+   "typ": 55,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 34,
+   "mpn": "HMC431LP4E",
+   "note": "max is the 3.25 V row of the table (the sheet gives no maximum); the rail is 3.0 V +-2 %",
+   "part": "HMC431LP4 VCO",
+   "path": [
+    "3V8",
+    "U20"
+   ],
+   "rail": "3V8",
+   "ref": "U10",
+   "role": "ic",
+   "src": [
+    [
+     "adi-hmc431lp4-datasheet",
+     1,
+     "Icc 27 mA at Vcc 3.0 V"
+    ],
+    [
+     "adi-hmc431lp4-datasheet",
+     3,
+     "Typical supply current vs Vcc: 19 / 27 / 34 mA at 2.75 / 3.0 / 3.25 V"
+    ]
+   ],
+   "typ": 27,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 18.0,
+   "mpn": "SKY65404-31",
+   "note": "IEN_HIGH row shows two values; taken as typ 2.3 and max 3.0 (the order of the Min/Typ/Max columns is not readable in the text layer)",
+   "part": "SKY65404-31 LNA: drain current plus V_ENABLE pin (tied to VCC)",
+   "path": [
+    "3V8",
+    "U20"
+   ],
+   "rail": "3V8",
+   "ref": "U11",
+   "role": "ic",
+   "src": [
+    [
+     "skyworks-sky65404-datasheet",
+     3,
+     "Drain current 10 min / 11 typ / 15 max mA at VCC 3 V, V_ENABLE 3 V"
+    ],
+    [
+     "skyworks-sky65404-datasheet",
+     3,
+     "V_ENABLE current IEN_HIGH 2.3 / 3.0 mA at V_ENABLE 3 V"
+    ]
+   ],
+   "typ": 13.3,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 65,
+   "mpn": "TRF37A73IDSGR",
+   "note": "board supply is 3.0 V, inside the 3.0-3.45 V operating range (p4); current taken as for 3.3 V",
+   "part": "TRF37A73 gain block, ICC on RFOUT bias and VCC pin",
+   "path": [
+    "3V8",
+    "U20"
+   ],
+   "rail": "3V8",
+   "ref": "U13",
+   "role": "ic",
+   "src": [
+    [
+     "ti-trf37a73-datasheet",
+     5,
+     "Total supply current 55 typ, 65 max mA, VCC 3.3 V, PWDN low"
+    ]
+   ],
+   "typ": 55,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 18.0,
+   "mpn": "SKY65404-31",
+   "note": "IEN_HIGH row shows two values; taken as typ 2.3 and max 3.0 (the order of the Min/Typ/Max columns is not readable in the text layer)",
+   "part": "SKY65404-31 LNA: drain current plus V_ENABLE pin (tied to VCC)",
+   "path": [
+    "3V8",
+    "U20"
+   ],
+   "rail": "3V8",
+   "ref": "U16",
+   "role": "ic",
+   "src": [
+    [
+     "skyworks-sky65404-datasheet",
+     3,
+     "Drain current 10 min / 11 typ / 15 max mA at VCC 3 V, V_ENABLE 3 V"
+    ],
+    [
+     "skyworks-sky65404-datasheet",
+     3,
+     "V_ENABLE current IEN_HIGH 2.3 / 3.0 mA at V_ENABLE 3 V"
+    ]
+   ],
+   "typ": 13.3,
+   "why": ""
+  },
+  {
+   "children": true,
+   "floor": null,
+   "how": "datasheet",
+   "max": 3.0,
+   "mpn": "LD39200DPUR",
+   "note": "IQ at 2 A is the largest row in the table, so it bounds every load",
+   "part": "LD39200 ground current (IQ at 2 A, covers every load)",
+   "path": [
+    "3V8"
+   ],
+   "rail": "3V8",
+   "ref": "U23",
+   "role": "ldo",
+   "src": [
+    [
+     "st-ld39200-datasheet",
+     7,
+     "IQ 1 mA typ / 3 mA max at IOUT 2 A, -40 to 125 C (Table 5, adjustable version)"
+    ]
+   ],
+   "typ": 1.0,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 0.0267,
+   "mpn": "0402WGF4992TCE",
+   "note": "",
+   "part": "FB divider R45 + R46",
+   "path": [
+    "3V8",
+    "U23"
+   ],
+   "rail": "3V8",
+   "ref": "R45",
+   "role": "divider_top",
+   "src": [],
+   "typ": 0.0267,
+   "why": "V/(R45+R46)"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 288,
+   "mpn": "XC7A100T-1FTG256I",
+   "note": "typ is the Vivado routed power report of the firmware (sim/fw_power_routed.rpt): Vccaux 77 mA (58 dynamic) + Vccadc 20 mA; max is DS181 ICCAUXQ 36 mA + the report's VCCAUX dynamic x 4 (the K_TOGGLE of vccint.py) + the Vccadc figure; the report has confidence Low, the report of the final design replaces both",
+   "part": "XC7A100T VCCAUX + VCCADC (both 1.8 V)",
+   "path": [
+    "3V8",
+    "U23"
+   ],
+   "rail": "3V8",
+   "ref": "U30",
+   "role": "ic",
+   "src": [
+    [
+     "amd-ds181-artix7-datasheet",
+     6,
+     "ICCAUXQ 36 mA, XC7A100T -1 (quiescent, the static term of the max)"
+    ],
+    [
+     "amd-ds181-artix7-datasheet",
+     8,
+     "Table 6: ICCAUXMIN = ICCAUXQ + 40 mA = 76 mA at power-on (below the max here)"
+    ]
+   ],
+   "typ": 97,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 0.0017,
+   "mpn": "TPS3808G18DBVR",
+   "note": "at 1.8 V the current is lower than the 6.5 V figure, which is taken as the maximum; typ rounded to 0",
+   "part": "TPS3808G18 SENSE input (1V8 supervisor)",
+   "path": [
+    "3V8",
+    "U23"
+   ],
+   "rail": "3V8",
+   "ref": "U51",
+   "role": "ic",
+   "src": [
+    [
+     "ti-tps3808-datasheet",
+     6,
+     "ISENSE fixed versions 1.7 uA at VSENSE 6.5 V, the highest figure on the sheet"
+    ]
+   ],
+   "typ": 0.0,
+   "why": ""
+  },
+  {
+   "children": true,
+   "floor": null,
+   "how": "datasheet",
+   "max": 3.0,
+   "mpn": "LD39200DPUR",
+   "note": "IQ at 2 A is the largest row in the table, so it bounds every load",
+   "part": "LD39200 ground current (IQ at 2 A, covers every load)",
+   "path": [
+    "3V8"
+   ],
+   "rail": "3V8",
+   "ref": "U24",
+   "role": "ldo",
+   "src": [
+    [
+     "st-ld39200-datasheet",
+     7,
+     "IQ 1 mA typ / 3 mA max at IOUT 2 A, -40 to 125 C (Table 5, adjustable version)"
+    ]
+   ],
+   "typ": 1.0,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 0.1515,
+   "mpn": "0402WGF1872TCE",
+   "note": "",
+   "part": "FB divider R47 + R48",
+   "path": [
+    "3V8",
+    "U24"
+   ],
+   "rail": "3V8",
+   "ref": "R47",
+   "role": "divider_top",
+   "src": [],
+   "typ": 0.1515,
+   "why": "V/(R47+R48)"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 32,
+   "mpn": "ADF4158CCPZ-RL7",
+   "note": "",
+   "part": "ADF4158 AVDD + DVDD + SDVDD (pins 6,7,8,18,19)",
+   "path": [
+    "3V8",
+    "U24"
+   ],
+   "rail": "3V8",
+   "ref": "U1",
+   "role": "ic",
+   "src": [
+    [
+     "adi-adf4158-datasheet",
+     4,
+     "Power supplies IDD 23 typ / 32 max mA"
+    ]
+   ],
+   "typ": 23,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 17.6,
+   "mpn": "LT6232CGN#PBF",
+   "note": "LT6232 is the quad (p1); all four amplifiers draw supply current whether used or not. max uses the -40 to 85 C figure (the fitted LT6232CGN is the commercial grade, specified 0 to 70 C: a finding of the audit)",
+   "part": "LT6232 quad op amp, 4 x supply current per amplifier",
+   "path": [
+    "3V8",
+    "U24"
+   ],
+   "rail": "3V8",
+   "ref": "U45",
+   "role": "ic",
+   "src": [
+    [
+     "adi-lt6232-datasheet",
+     4,
+     "IS 3.15 typ / 3.5 max mA per amplifier at 25 C, VS 3.3 V and 5 V"
+    ],
+    [
+     "adi-lt6232-datasheet",
+     6,
+     "IS 4.4 mA max per amplifier over -40 to 85 C"
+    ]
+   ],
+   "typ": 12.6,
+   "why": ""
+  },
+  {
+   "children": true,
+   "floor": null,
+   "how": "datasheet",
+   "max": 3.0,
+   "mpn": "LD39200PU33R",
+   "note": "IQ at 2 A is the largest row in the table, so it bounds every load",
+   "part": "LD39200 ground current (IQ at 2 A, covers every load)",
+   "path": [
+    "3V8"
+   ],
+   "rail": "3V8",
+   "ref": "U25",
+   "role": "ldo",
+   "src": [
+    [
+     "st-ld39200-datasheet",
+     8,
+     "IQ 1 mA typ / 3 mA max at IOUT 2 A, -40 to 125 C (Table 6, fixed version)"
+    ]
+   ],
+   "typ": 1.0,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "bound",
+   "max": 100.0,
+   "mpn": "2.54-2*8PPin",
+   "note": "",
+   "part": "J2 2x8 header, pins 13 and 15 (3V3D out)",
+   "path": [
+    "3V8",
+    "U25"
+   ],
+   "rail": "3V8",
+   "ref": "J2",
+   "role": "connector",
+   "src": [],
+   "typ": 0.0,
+   "why": "a header pin: the design does not say what is plugged in, and no datasheet of a connector gives a load. 100 mA is a stated allowance (about 5 % of the LD39200 2 A rating); anything above is the user's to set. open item for the report"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 0.702,
+   "mpn": "0402WGF4701TCE",
+   "note": "",
+   "part": "R14 pull-up to 3V3D",
+   "path": [
+    "3V8",
+    "U25"
+   ],
+   "rail": "3V8",
+   "ref": "R14",
+   "role": "pullup",
+   "src": [],
+   "typ": 0.0,
+   "why": "idle high draws 0; held low draws 3V3D / R14"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 3.3,
+   "mpn": "0402WGF1001TCE",
+   "note": "",
+   "part": "R72 pull-up to 3V3D",
+   "path": [
+    "3V8",
+    "U25"
+   ],
+   "rail": "3V8",
+   "ref": "R72",
+   "role": "pullup",
+   "src": [],
+   "typ": 0.0,
+   "why": "idle high draws 0; held low draws 3V3D / R72"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 0.33,
+   "mpn": "0402WGF1002TCE",
+   "note": "",
+   "part": "R73 pull-up to 3V3D",
+   "path": [
+    "3V8",
+    "U25"
+   ],
+   "rail": "3V8",
+   "ref": "R73",
+   "role": "pullup",
+   "src": [],
+   "typ": 0.0,
+   "why": "idle high draws 0; held low draws 3V3D / R73"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 1.5,
+   "mpn": "0402WGF1001TCE",
+   "note": "",
+   "part": "R111 + LED D2 (red)",
+   "path": [
+    "3V8",
+    "U25"
+   ],
+   "rail": "3V8",
+   "ref": "R111",
+   "role": "led_branch",
+   "src": [
+    [
+     "kento-kt-0603-led-datasheet",
+     3,
+     "KT-0603R red: VF 1.8 min, 2.4 max at IF 20 mA (no typical on the sheet)"
+    ]
+   ],
+   "typ": 1.2,
+   "why": "(3V3D - Vf) / R111; Vf 2.1 V typ, 1.8 V for the max"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 0.702,
+   "mpn": "0402WGF4701TCE",
+   "note": "",
+   "part": "R112 pull-up to 3V3D",
+   "path": [
+    "3V8",
+    "U25"
+   ],
+   "rail": "3V8",
+   "ref": "R112",
+   "role": "pullup",
+   "src": [],
+   "typ": 0.0,
+   "why": "idle high draws 0; held low draws 3V3D / R112"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 0.702,
+   "mpn": "0402WGF4701TCE",
+   "note": "",
+   "part": "R117 pull-up to 3V3D",
+   "path": [
+    "3V8",
+    "U25"
+   ],
+   "rail": "3V8",
+   "ref": "R117",
+   "role": "pullup",
+   "src": [],
+   "typ": 0.0,
+   "why": "idle high draws 0; held low draws 3V3D / R117"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 0.702,
+   "mpn": "0402WGF4701TCE",
+   "note": "",
+   "part": "R118 pull-up to 3V3D",
+   "path": [
+    "3V8",
+    "U25"
+   ],
+   "rail": "3V8",
+   "ref": "R118",
+   "role": "pullup",
+   "src": [],
+   "typ": 0.0,
+   "why": "idle high draws 0; held low draws 3V3D / R118"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 7.86,
+   "mpn": "PL133-37TI-R",
+   "note": "typ scales the no-load current to 40 MHz (Y2 frequency); max adds 3 outputs x 15 pF x 3.3 V x 40 MHz. The sheet gives no maximum",
+   "part": "PL133-37 clock buffer, 3 outputs at 40 MHz",
+   "path": [
+    "3V8",
+    "U25"
+   ],
+   "rail": "3V8",
+   "ref": "U6",
+   "role": "ic",
+   "src": [
+    [
+     "microchip-pl133-37-datasheet",
+     3,
+     "IDD dynamic 1.2 mA at VDD 3.3 V, 25 MHz, no load; test load 15 pF"
+    ]
+   ],
+   "typ": 1.92,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 31.68,
+   "mpn": "LTC2292IUP#PBF",
+   "note": "typ is the plot value scaled by 3.3/1.8; max is the CV f bound, 24 pins x 10 pF x 3.3 V x 40 MHz (IDRVDD = V x CLOAD x fCLK x N, every pin toggling every cycle); the LTC2292 sheet gives no maximum for IOVDD",
+   "part": "LTC2292 OVDD (pins 32, 49), 24 outputs",
+   "path": [
+    "3V8",
+    "U25"
+   ],
+   "rail": "3V8",
+   "ref": "U8",
+   "role": "ic",
+   "src": [
+    [
+     "adi-ltc2293-2292-2291-datasheet",
+     9,
+     "LTC2292 IOVDD vs sample rate: 4.9 mA at 40 Msps, OVDD 1.8 V (plot read)"
+    ]
+   ],
+   "typ": 8.98,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 204,
+   "mpn": "XC7A100T-1FTG256I",
+   "note": "typ adds 8 output pins x 10 pF x 3.3 V x 30 MHz (the FT2232H FIFO bus) to ICCOQ; max is the per-bank power-on current, which bounds the running value",
+   "part": "XC7A100T VCCO, 5 banks (0, 14, 15, 34, 35) all on 3V3D",
+   "path": [
+    "3V8",
+    "U25"
+   ],
+   "rail": "3V8",
+   "ref": "U30",
+   "role": "ic",
+   "src": [
+    [
+     "amd-ds181-artix7-datasheet",
+     5,
+     "ICCOQ 4 mA quiescent, XC7A100T"
+    ],
+    [
+     "amd-ds181-artix7-datasheet",
+     8,
+     "Table 6: ICCOMIN = ICCOQ + 40 mA per bank; 5 banks = 204 mA"
+    ],
+    [
+     "amd-xc7a100t-ftg256-pinout",
+     1,
+     "VCCO pins of banks 0, 14, 15, 34, 35 are the 3V3D pins of U30"
+    ]
+   ],
+   "typ": 11.92,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 2.0,
+   "mpn": "93LC46BT-I/OT",
+   "note": "the EEPROM is read at USB enumeration; typ is the standby current",
+   "part": "93LC46B EEPROM",
+   "path": [
+    "3V8",
+    "U25"
+   ],
+   "rail": "3V8",
+   "ref": "U32",
+   "role": "ic",
+   "src": [
+    [
+     "microchip-93lc46b-datasheet",
+     3,
+     "ICC write 2 mA max, read 1 mA max (VCC 5.5 V, 3 MHz); standby 1 uA max"
+    ]
+   ],
+   "typ": 0.001,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 157.92,
+   "mpn": "FT2232HL-REEL",
+   "note": "the core current comes through the internal regulator from the 3.3 V pin, so it loads 3V3D one for one; I/O adds 8 pins x 10 pF x 3.3 V x 30 MHz; max replaces Icc1 with Ireg (the sheet gives no maximum for Icc1)",
+   "part": "FT2232H: core 1.8 V from VREGIN 3.3 V, plus VCCIO",
+   "path": [
+    "3V8",
+    "U25"
+   ],
+   "rail": "3V8",
+   "ref": "U33",
+   "role": "ic",
+   "src": [
+    [
+     "ftdi-ft2232h-datasheet",
+     47,
+     "Icc1 70 mA normal operation (VCORE, from the internal regulator); Ireg 150 mA regulator current (the most it can supply)"
+    ]
+   ],
+   "typ": 77.92,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 25.0,
+   "mpn": "W25Q128JVPIQ",
+   "note": "typ is standby after FPGA configuration; max is a program or erase cycle, which a running radar does not issue",
+   "part": "W25Q128JV flash",
+   "path": [
+    "3V8",
+    "U25"
+   ],
+   "rail": "3V8",
+   "ref": "U40",
+   "role": "ic",
+   "src": [
+    [
+     "winbond-w25q128jv-datasheet",
+     63,
+     "ICC1 standby 10 uA typ; ICC3 read 8 / 15 mA at 50 MHz; ICC4-7 program and erase 20 / 25 mA"
+    ]
+   ],
+   "typ": 0.01,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 2.0,
+   "mpn": "X1G0054210307",
+   "note": "the sheet gives a maximum only; 40.000 MHz sits on the edge of two rows, so the larger (2.0 mA) is taken for both typ and max",
+   "part": "Epson TG2520SMN 40 MHz TCXO (X1G0054210307)",
+   "path": [
+    "3V8",
+    "U25"
+   ],
+   "rail": "3V8",
+   "ref": "Y2",
+   "role": "ic",
+   "src": [
+    [
+     "epson-tg2520smn-datasheet",
+     5,
+     "Icc 1.8 mA max for 26 to 40 MHz, 2.0 mA max for 40 to 50 MHz"
+    ],
+    [
+     "epson-tg2520smn-datasheet",
+     1,
+     "Current consumption 1.8 mA max in the electrical table"
+    ]
+   ],
+   "typ": 2.0,
+   "why": ""
+  },
+  {
+   "children": true,
+   "floor": null,
+   "how": "datasheet",
+   "max": 0.425,
+   "mpn": "LP5907MFX-3.0/NOPB",
+   "note": "",
+   "part": "LP5907-3.0 ground current at about 80 to 95 mA",
+   "path": [
+    "3V8"
+   ],
+   "rail": "3V8",
+   "ref": "U39",
+   "role": "ldo",
+   "src": [
+    [
+     "ti-lp5907-datasheet",
+     5,
+     "IG 50 uA typ at IOUT 100 mA; IQ 425 uA max at 250 mA bounds it"
+    ],
+    [
+     "ti-lp5907-datasheet",
+     5,
+     "IG 14 uA at 0 mA"
+    ]
+   ],
+   "typ": 0.05,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 0.2041,
+   "mpn": "0402WGF4701TCE",
+   "note": "",
+   "part": "R91 + R92 MODE divider",
+   "path": [
+    "3V8",
+    "U39"
+   ],
+   "rail": "3V8",
+   "ref": "R91",
+   "role": "pullup",
+   "src": [],
+   "typ": 0.2041,
+   "why": "3V0 / (R91+R92), a standing divider (sets MODE to 2/3 VDD)"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 95,
+   "mpn": "LTC2292IUP#PBF",
+   "note": "pin leakage is microamps and not added",
+   "part": "LTC2292 VDD (pins 7, 10, 18, 63) + SENSE/MODE leakage",
+   "path": [
+    "3V8",
+    "U39"
+   ],
+   "rail": "3V8",
+   "ref": "U8",
+   "role": "ic",
+   "src": [
+    [
+     "adi-ltc2293-2292-2291-datasheet",
+     5,
+     "IVDD supply current, both ADCs at fS(MAX) 40 MHz: 78 typ / 95 max mA"
+    ],
+    [
+     "adi-ltc2293-2292-2291-datasheet",
+     3,
+     "input leakage 1 to 3 uA (MODE, analog inputs)"
+    ]
+   ],
+   "typ": 78,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 0.005,
+   "mpn": "TPS3808G09DBVR",
+   "note": "",
+   "part": "TPS3808G09 VDD",
+   "path": [
+    "3V8"
+   ],
+   "rail": "3V8",
+   "ref": "U50",
+   "role": "ic",
+   "src": [
+    [
+     "ti-tps3808-datasheet",
+     6,
+     "IDD 2.4 typ / 5 max uA, MR, RESET and CT open (6.5 V: 2.7 / 6 uA)"
+    ]
+   ],
+   "typ": 0.0024,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 0.005,
+   "mpn": "TPS3808G18DBVR",
+   "note": "",
+   "part": "TPS3808G18 VDD",
+   "path": [
+    "3V8"
+   ],
+   "rail": "3V8",
+   "ref": "U51",
+   "role": "ic",
+   "src": [
+    [
+     "ti-tps3808-datasheet",
+     6,
+     "IDD 2.4 typ / 5 max uA, MR, RESET and CT open (6.5 V: 2.7 / 6 uA)"
+    ]
+   ],
+   "typ": 0.0024,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 3.8,
+   "mpn": "0402WGF1001TCE",
+   "note": "",
+   "part": "R27 + LED D7 (red)",
+   "path": [
+    "5V6"
+   ],
+   "rail": "5V6",
+   "ref": "R27",
+   "role": "led_branch",
+   "src": [
+    [
+     "kento-kt-0603-led-datasheet",
+     3,
+     "KT-0603R red: VF 1.8 min, 2.4 max at IF 20 mA (no typical on the sheet)"
+    ]
+   ],
+   "typ": 3.5,
+   "why": "(5V6 - Vf) / R27; Vf 2.1 V typ, 1.8 V for the max"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 0.05,
+   "mpn": "0402WGF1003TCE",
+   "note": "",
+   "part": "FB divider R36 + R37",
+   "path": [
+    "5V6"
+   ],
+   "rail": "5V6",
+   "ref": "R36",
+   "role": "divider_top",
+   "src": [],
+   "typ": 0.05,
+   "why": "V/(R36+R37)"
+  },
+  {
+   "children": true,
+   "floor": null,
+   "how": "datasheet",
+   "max": 3.0,
+   "mpn": "LD39200DPUR",
+   "note": "",
+   "part": "LD39200 ground current (IQ at 2 A)",
+   "path": [
+    "5V6"
+   ],
+   "rail": "5V6",
+   "ref": "U22",
+   "role": "ldo",
+   "src": [
+    [
+     "st-ld39200-datasheet",
+     7,
+     "IQ 1 mA typ / 3 mA max at IOUT 2 A, Table 5 adjustable version"
+    ]
+   ],
+   "typ": 1.0,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "computed",
+   "max": 0.25,
+   "mpn": "0402WGF1802TCE",
+   "note": "",
+   "part": "FB divider R43 + R44",
+   "path": [
+    "5V6",
+    "U22"
+   ],
+   "rail": "5V6",
+   "ref": "R43",
+   "role": "divider_top",
+   "src": [],
+   "typ": 0.25,
+   "why": "V/(R43+R44)"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "bound",
+   "max": 2.5,
+   "mpn": "0402WGF2001TCE",
+   "note": "",
+   "part": "R49 from 5VF to U29 VSET",
+   "path": [
+    "5V6",
+    "U22"
+   ],
+   "rail": "5V6",
+   "ref": "R49",
+   "role": "bias_set",
+   "src": [],
+   "typ": 0.0,
+   "why": "the ADL5802 sheet gives no VSET pin current (VSET is a bias control node, p6). Bound: 5 V / R49, the current if the pin sat at ground; typ 0"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 0.0,
+   "mpn": "0402WGF499JTCE",
+   "note": "counted in U29, not again here",
+   "part": "49.9 ohm IF output pull-up to 5VF",
+   "path": [
+    "5V6",
+    "U22"
+   ],
+   "rail": "5V6",
+   "ref": "R51",
+   "role": "if_output_bias",
+   "src": [
+    [
+     "adi-adl5802-datasheet",
+     4,
+     "note 2: supply is applied through the IF pull-ups; the 220/300 mA quiescent current of U29 includes the output pull-up current"
+    ]
+   ],
+   "typ": 0.0,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 0.0,
+   "mpn": "0402WGF499JTCE",
+   "note": "counted in U29, not again here",
+   "part": "49.9 ohm IF output pull-up to 5VF",
+   "path": [
+    "5V6",
+    "U22"
+   ],
+   "rail": "5V6",
+   "ref": "R52",
+   "role": "if_output_bias",
+   "src": [
+    [
+     "adi-adl5802-datasheet",
+     4,
+     "note 2: supply is applied through the IF pull-ups; the 220/300 mA quiescent current of U29 includes the output pull-up current"
+    ]
+   ],
+   "typ": 0.0,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 0.0,
+   "mpn": "0402WGF499JTCE",
+   "note": "counted in U29, not again here",
+   "part": "49.9 ohm IF output pull-up to 5VF",
+   "path": [
+    "5V6",
+    "U22"
+   ],
+   "rail": "5V6",
+   "ref": "R53",
+   "role": "if_output_bias",
+   "src": [
+    [
+     "adi-adl5802-datasheet",
+     4,
+     "note 2: supply is applied through the IF pull-ups; the 220/300 mA quiescent current of U29 includes the output pull-up current"
+    ]
+   ],
+   "typ": 0.0,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 0.0,
+   "mpn": "0402WGF499JTCE",
+   "note": "counted in U29, not again here",
+   "part": "49.9 ohm IF output pull-up to 5VF",
+   "path": [
+    "5V6",
+    "U22"
+   ],
+   "rail": "5V6",
+   "ref": "R54",
+   "role": "if_output_bias",
+   "src": [
+    [
+     "adi-adl5802-datasheet",
+     4,
+     "note 2: supply is applied through the IF pull-ups; the 220/300 mA quiescent current of U29 includes the output pull-up current"
+    ]
+   ],
+   "typ": 0.0,
+   "why": ""
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "bound",
+   "max": 5.0,
+   "mpn": "ADF4158CCPZ-RL7",
+   "note": "",
+   "part": "ADF4158 VP, charge-pump supply (pin 22)",
+   "path": [
+    "5V6",
+    "U22"
+   ],
+   "rail": "5V6",
+   "ref": "U1",
+   "role": "ic",
+   "src": [
+    [
+     "adi-adf4158-datasheet",
+     4,
+     "charge pump ICP high value 5 mA with RSET 5.1 kohm; no VP supply current is given"
+    ]
+   ],
+   "typ": 0.0,
+   "why": "the sheet lists no VP current; the pump sources at most ICP, 5 mA, only while correcting phase error (about 0 mA locked). typ 0, max 5 mA"
+  },
+  {
+   "children": false,
+   "floor": {
+    "at_dbm": 22.0,
+    "max": 650.0,
+    "src": [
+     [
+      "qorvo-qpa9501-datasheet",
+      2,
+      "Icc operating current at Pout = 22 dBm average: 450 min / 520 typ / 650 max mA, VCC 5.0 V, 25 C; Icq 250 / 350 / 450 mA with no RF"
+     ]
+    ],
+    "typ": 520.0
+   },
+   "how": "unknown",
+   "max": null,
+   "mpn": "QPA9501TR13",
+   "note": "rail totals are reported without this row and with its 22 dBm floor; a figure at the required power needs the vendor's data or a bench measurement (a finding of ana-01)",
+   "part": "QPA9501 PA, VCC1+VCC2+VCC3, at the required TX power",
+   "path": [
+    "5V6",
+    "U22"
+   ],
+   "rail": "5V6",
+   "ref": "U14",
+   "role": "ic",
+   "src": [
+    [
+     "qorvo-qpa9501-datasheet",
+     2,
+     "Icc 450 / 520 / 650 mA at Pout = 22 dBm average (20 MHz LTE, PAR 9.5 dB); no figure at any other output power"
+    ]
+   ],
+   "typ": null,
+   "why": "the required TX power is 24.4 dBm at the SMA (REQ-04, tx_power_min_dbm), about 25.5 dBm at the PA output; the QPA9501 datasheet gives the supply current only at 22 dBm average, a modulated signal 3.4 dB below the needed level and a different crest factor from a chirp. The current at the required power is not on file: the 22 dBm row (520 typ / 650 max mA) is a floor, not a bound"
+  },
+  {
+   "children": false,
+   "floor": null,
+   "how": "datasheet",
+   "max": 300,
+   "mpn": "ADL5802ACPZ-R7",
+   "note": "the row shows two values (220 and 300); read as typ and max",
+   "part": "ADL5802 mixer, VPOS pins 6, 13, 24",
+   "path": [
+    "5V6",
+    "U22"
+   ],
+   "rail": "5V6",
+   "ref": "U29",
+   "role": "ic",
+   "src": [
+    [
+     "adi-adl5802-datasheet",
+     3,
+     "power interface: quiescent current 220 typ / 300 max mA, 5 V"
+    ]
+   ],
+   "typ": 220,
+   "why": ""
+  }
+ ],
+ "source": "analysis/31_power/currents.py; consumers from sim/consumers.json; mA",
+ "totals_mA": {
+  "12V": {
+   "max": {
+    "known": 13.959,
+    "with_floor": 13.959
+   },
+   "typ": {
+    "known": 11.608,
+    "with_floor": 11.608
+   }
+  },
+  "1V0": {
+   "max": {
+    "known": 0.008,
+    "with_floor": 0.008
+   },
+   "typ": {
+    "known": 0.006,
+    "with_floor": 0.006
+   }
+  },
+  "3V8": {
+   "max": {
+    "known": 1184.045,
+    "with_floor": 1184.045
+   },
+   "typ": {
+    "known": 483.579,
+    "with_floor": 483.579
+   }
+  },
+  "5V6": {
+   "max": {
+    "known": 314.6,
+    "with_floor": 964.6
+   },
+   "typ": {
+    "known": 224.8,
+    "with_floor": 744.8
+   }
+  }
+ },
+ "tx_power_dbm_at_sma": 24.4,
+ "voltages_v": {
+  "10V": 10.0725,
+  "1V0": 1.008,
+  "1V8": 1.8342245989304813,
+  "3V0": 3.0,
+  "3V3A": 3.3333333333333335,
+  "3V3D": 3.3,
+  "3V8": 3.8085561497326204,
+  "5V": 5.0,
+  "5V6": 5.6000000000000005
+ }
+}

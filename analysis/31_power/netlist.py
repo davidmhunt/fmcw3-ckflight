@@ -1,0 +1,126 @@
+"""ana-01: the 2-RX netlist, read headless, the one source of refdes, values, MPNs and nets for analysis 31.
+
+`kicad-cli sch export netlist` of kicad/fmcw3.kicad_sch (nothing is written under kicad/). Only the 2-RX
+board is read; the 1-RX is shelved (goal rx1-shelved). Every other module of this folder takes its
+component values and its supply connections from here when it builds; a number typed into a model is a
+defect, and tests/test_power.py compares the refdes, value, MPN and net the models rely on with this export.
+
+API
+  read()            -> Netlist (cached per process)
+  Netlist.comps     {ref: dict(value, mpn, footprint, sheet)}
+  Netlist.nets      {net: [(ref, pin), ...]}
+  Netlist.byref     {ref: {pin: net}}
+  ohms(text)        "4.7k" -> 4700.0     farads(text)  "4.7u" -> 4.7e-6
+"""
+import functools
+import pathlib
+import re
+import shutil
+import subprocess
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SCH = ROOT / "kicad" / "fmcw3.kicad_sch"
+
+_SI = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "": 1.0, "k": 1e3, "K": 1e3, "M": 1e6, "G": 1e9}
+
+
+def _num(text):
+    """'4.7k' / '100n' / '0' / '2R2'-free values of this schematic; the first number with its SI suffix."""
+    m = re.match(r"^\s*([0-9.]+)\s*([pnumkKMG]?)", text)
+    if not m:
+        raise ValueError(f"not a value: {text!r}")
+    return float(m.group(1)) * _SI[m.group(2)]
+
+
+def ohms(text):
+    return _num(text)
+
+
+def farads(text):
+    return _num(text)
+
+
+def henries(text):
+    return _num(text)
+
+
+class Netlist:
+    def __init__(self, comps, nets):
+        self.comps, self.nets = comps, nets
+        self.byref = {}
+        for n, nodes in nets.items():
+            for ref, pin in nodes:
+                self.byref.setdefault(ref, {})[pin] = n
+
+    def value(self, ref):
+        return self.comps[ref]["value"]
+
+    def net(self, ref, pin):
+        return self.byref[ref][pin]
+
+    def r(self, ref):
+        """Resistance of a resistor of the netlist, ohms."""
+        assert ref[0] == "R", ref
+        return ohms(self.comps[ref]["value"])
+
+
+def _tokens(text):
+    return re.findall(r'\(|\)|"(?:[^"\\]|\\.)*"|[^\s()]+', text)
+
+
+def parse(text):
+    toks = _tokens(text)
+    pos = 0
+
+    def rd():
+        nonlocal pos
+        tk = toks[pos]
+        pos += 1
+        if tk == "(":
+            lst = []
+            while toks[pos] != ")":
+                lst.append(rd())
+            pos += 1
+            return lst
+        return tk.strip('"')
+
+    tree = rd()
+    sub = lambda n, k: [x for x in n if isinstance(x, list) and x and x[0] == k]
+    comps = {}
+    for c in sub(sub(tree, "components")[0], "comp"):
+        d = {x[0]: x[1:] for x in c if isinstance(x, list)}
+        fields = {}
+        for f in sub(d.get("fields", []), "field"):
+            name = [x for x in f if isinstance(x, list) and x[0] == "name"][0][1]
+            rest = [x for x in f[1:] if isinstance(x, str)]
+            fields[name] = rest[0] if rest else ""
+        comps[d["ref"][0]] = dict(value=d.get("value", [""])[0],
+                                  fp=d.get("footprint", [""])[0].split(":")[-1],
+                                  mpn=fields.get("MPN", ""), lcsc=fields.get("LCSC", ""),
+                                  sheet=d["sheetpath"][0][1] if "sheetpath" in d else "")
+    nets = {}
+    for n in sub(sub(tree, "nets")[0], "net"):
+        name = [x for x in n if isinstance(x, list) and x[0] == "name"][0][1]
+        nets[name] = [(x[1][1], x[2][1]) for x in n if isinstance(x, list) and x[0] == "node"]
+    return comps, nets
+
+
+def export(sch=SCH):
+    out = pathlib.Path(tempfile.mkdtemp()) / "n.net"
+    try:
+        subprocess.run(["kicad-cli", "sch", "export", "netlist", "--format", "kicadsexpr",
+                        "-o", str(out), str(sch)], check=True, capture_output=True)
+        return Netlist(*parse(out.read_text()))
+    finally:
+        shutil.rmtree(out.parent, ignore_errors=True)
+
+
+@functools.lru_cache(maxsize=None)
+def read(sch=SCH):
+    return export(sch)
+
+
+if __name__ == "__main__":
+    nl = read()
+    print(f"{len(nl.comps)} parts, {len(nl.nets)} nets from {SCH.relative_to(ROOT)}")

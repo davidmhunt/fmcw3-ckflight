@@ -12,3 +12,4 @@ folder,answers,rebuild,tools,simulations,gui
 19_schematic_changes,which schematic changes are applied to both boards,./run tools/build_report.py analysis/19_schematic_changes,netlist diffs; pcbnew; strict BOM check,0,none needed
 20_adc_2rx_apply,AD9238 (U8) and RT9013 (U39) applied: thermal; supply rejection; power-up,./run tools/build_report.py analysis/20_adc_2rx_apply,LTspice (spicelib); Python thermal and PSRR models; kicad-cli,1,no .asc (known gap)
 30_requirements,what the 2-RX board must do: requirements; derived limits; parameter sheet; findings,./run tools/build_report.py analysis/30_requirements,Python capability arithmetic over the rf-01 model; tools/limits.py,0,none needed
+31_power,the power tree of the 2-RX board: rail loads (the report follows in ana-01),./run python3 analysis/31_power/loads.py --check,Python models; kicad-cli netlist,0,none needed

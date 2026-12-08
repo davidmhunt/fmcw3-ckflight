@@ -1,0 +1,1329 @@
+{
+ "board": "2rx",
+ "rails": {
+  "12V": {
+   "consumers": [
+    {
+     "mpn": "0402WGF1001TCE",
+     "other_net": "Net-(D3-A)",
+     "other_parts": [
+      "D3=LED"
+     ],
+     "path": [
+      "12V",
+      "/power/12V"
+     ],
+     "pins": [
+      "1"
+     ],
+     "rail_net": "/power/12V",
+     "ref": "R25",
+     "role": "led_branch",
+     "sheet": "/power/",
+     "value": "1k"
+    },
+    {
+     "children": [
+      {
+       "mpn": "0402WGF1503TCE",
+       "other_net": "Net-(U21-FB)",
+       "other_parts": [
+        "R307=20k"
+       ],
+       "path": [
+        "12V",
+        "U21",
+        "/10V"
+       ],
+       "pins": [
+        "2"
+       ],
+       "rail_net": "/10V",
+       "ref": "R306",
+       "role": "divider_top",
+       "sheet": "/power/",
+       "value": "150k"
+      },
+      {
+       "mpn": "TLV172IDCKT",
+       "nets": [
+        "/10V"
+       ],
+       "path": [
+        "12V",
+        "U21",
+        "/10V"
+       ],
+       "pins": [
+        "5"
+       ],
+       "rail_net": "/10V",
+       "ref": "U7",
+       "role": "ic",
+       "sheet": "/tx/",
+       "strap_pins": [],
+       "value": "TLV172DCK"
+      }
+     ],
+     "gnd_pin": "3",
+     "mpn": "TPS7A4901DGNR",
+     "out_net": "/10V",
+     "path": [
+      "12V",
+      "/power/12V"
+     ],
+     "pins": [
+      "5",
+      "8"
+     ],
+     "rail_net": "/power/12V",
+     "ref": "U21",
+     "role": "ldo",
+     "sheet": "/power/",
+     "value": "TPS7A4901DGNR"
+    }
+   ],
+   "inductor": null,
+   "net": "/power/12V",
+   "regulator": "FB11"
+  },
+  "1V0": {
+   "consumers": [
+    {
+     "mpn": "0402WGF6802TCE",
+     "other_net": "Net-(U17-FB)",
+     "other_parts": [
+      "R33=100k"
+     ],
+     "path": [
+      "1V0",
+      "/1V0"
+     ],
+     "pins": [
+      "1"
+     ],
+     "rail_net": "/1V0",
+     "ref": "R32",
+     "role": "divider_top",
+     "sheet": "/power/",
+     "value": "68k"
+    },
+    {
+     "mpn": "XC7A100T-1FTG256I",
+     "nets": [
+      "/1V0"
+     ],
+     "path": [
+      "1V0",
+      "/1V0"
+     ],
+     "pins": [
+      "F7",
+      "F9",
+      "G6",
+      "H9",
+      "J6",
+      "K9",
+      "L8",
+      "E10",
+      "F11"
+     ],
+     "rail_net": "/1V0",
+     "ref": "U30",
+     "role": "ic",
+     "sheet": "/fpga/",
+     "strap_pins": [],
+     "value": "XC7A100T-1FTG256C"
+    },
+    {
+     "mpn": "TPS3808G09DBVR",
+     "nets": [
+      "/1V0"
+     ],
+     "path": [
+      "1V0",
+      "/1V0"
+     ],
+     "pins": [
+      "5"
+     ],
+     "rail_net": "/1V0",
+     "ref": "U50",
+     "role": "ic",
+     "sheet": "/power/",
+     "strap_pins": [],
+     "value": "TPS3808G09DBVR"
+    }
+   ],
+   "inductor": "L5",
+   "net": "/1V0",
+   "regulator": "U17"
+  },
+  "3V8": {
+   "consumers": [
+    {
+     "mpn": "0402WGF1001TCE",
+     "other_net": "Net-(D1-A)",
+     "other_parts": [
+      "D1=LED"
+     ],
+     "path": [
+      "3V8",
+      "/3V8"
+     ],
+     "pins": [
+      "1"
+     ],
+     "rail_net": "/3V8",
+     "ref": "R24",
+     "role": "led_branch",
+     "sheet": "/power/",
+     "value": "1k"
+    },
+    {
+     "mpn": "0402WGF1003TCE",
+     "other_net": "Net-(U18-FB)",
+     "other_parts": [
+      "R35=18.7K"
+     ],
+     "path": [
+      "3V8",
+      "/3V8"
+     ],
+     "pins": [
+      "1"
+     ],
+     "rail_net": "/3V8",
+     "ref": "R34",
+     "role": "divider_top",
+     "sheet": "/power/",
+     "value": "100k"
+    },
+    {
+     "mpn": "0402WGF1002TCE",
+     "other_net": "Net-(U23-PG)",
+     "other_parts": [],
+     "path": [
+      "3V8",
+      "/3V8"
+     ],
+     "pins": [
+      "1"
+     ],
+     "rail_net": "/3V8",
+     "ref": "R104",
+     "role": "pullup",
+     "sheet": "/power/",
+     "value": "10k"
+    },
+    {
+     "mpn": "0402WGF1002TCE",
+     "other_net": "Net-(U23-EN)",
+     "other_parts": [],
+     "path": [
+      "3V8",
+      "/3V8"
+     ],
+     "pins": [
+      "1"
+     ],
+     "rail_net": "/3V8",
+     "ref": "R308",
+     "role": "pullup",
+     "sheet": "/power/",
+     "value": "10k"
+    },
+    {
+     "children": [
+      {
+       "mpn": "TRF37A73IDSGR",
+       "nets": [
+        "Net-(U9-RFOUT)",
+        "Net-(U9-VCC)"
+       ],
+       "path": [
+        "3V8",
+        "U20",
+        "Net-(U9-RFOUT)"
+       ],
+       "pins": [
+        "1",
+        "7"
+       ],
+       "rail_net": "Net-(U9-RFOUT)",
+       "ref": "U9",
+       "role": "ic",
+       "sheet": "/rx1/",
+       "strap_pins": [],
+       "value": "TRF37A73"
+      },
+      {
+       "mpn": "HMC431LP4E",
+       "nets": [
+        "Net-(U10-VCC)"
+       ],
+       "path": [
+        "3V8",
+        "U20",
+        "Net-(U10-VCC)"
+       ],
+       "pins": [
+        "20"
+       ],
+       "rail_net": "Net-(U10-VCC)",
+       "ref": "U10",
+       "role": "ic",
+       "sheet": "/tx/",
+       "strap_pins": [],
+       "value": "HMC431LP4"
+      },
+      {
+       "mpn": "SKY65404-31",
+       "nets": [
+        "Net-(U11-VCC)",
+        "Net-(U11-V_ENABLE)"
+       ],
+       "path": [
+        "3V8",
+        "U20",
+        "Net-(U11-VCC)"
+       ],
+       "pins": [
+        "1",
+        "6"
+       ],
+       "rail_net": "Net-(U11-VCC)",
+       "ref": "U11",
+       "role": "ic",
+       "sheet": "/rx1/",
+       "strap_pins": [],
+       "value": "SKY65404"
+      },
+      {
+       "mpn": "TRF37A73IDSGR",
+       "nets": [
+        "Net-(U13-RFOUT)",
+        "Net-(U13-VCC)"
+       ],
+       "path": [
+        "3V8",
+        "U20",
+        "Net-(U13-RFOUT)"
+       ],
+       "pins": [
+        "1",
+        "7"
+       ],
+       "rail_net": "Net-(U13-RFOUT)",
+       "ref": "U13",
+       "role": "ic",
+       "sheet": "/rx2/",
+       "strap_pins": [],
+       "value": "TRF37A73"
+      },
+      {
+       "mpn": "SKY65404-31",
+       "nets": [
+        "Net-(U16-VCC)",
+        "Net-(U16-V_ENABLE)"
+       ],
+       "path": [
+        "3V8",
+        "U20",
+        "Net-(U16-VCC)"
+       ],
+       "pins": [
+        "1",
+        "6"
+       ],
+       "rail_net": "Net-(U16-VCC)",
+       "ref": "U16",
+       "role": "ic",
+       "sheet": "/rx2/",
+       "strap_pins": [],
+       "value": "SKY65404"
+      }
+     ],
+     "gnd_pin": "2",
+     "mpn": "LP5907MFX-3.0/NOPB",
+     "out_net": "/3V0",
+     "path": [
+      "3V8",
+      "/3V8"
+     ],
+     "pins": [
+      "1",
+      "3"
+     ],
+     "rail_net": "/3V8",
+     "ref": "U20",
+     "role": "ldo",
+     "sheet": "/power/",
+     "value": "LP5907-3.0"
+    },
+    {
+     "children": [
+      {
+       "mpn": "0402WGF4992TCE",
+       "other_net": "Net-(U23-ADJ)",
+       "other_parts": [
+        "R46=18.7k"
+       ],
+       "path": [
+        "3V8",
+        "U23",
+        "/1V8"
+       ],
+       "pins": [
+        "1"
+       ],
+       "rail_net": "/1V8",
+       "ref": "R45",
+       "role": "divider_top",
+       "sheet": "/power/",
+       "value": "49.9k"
+      },
+      {
+       "mpn": "XC7A100T-1FTG256I",
+       "nets": [
+        "/1V8"
+       ],
+       "path": [
+        "3V8",
+        "U23",
+        "/1V8"
+       ],
+       "pins": [
+        "G8",
+        "G10",
+        "J10",
+        "K11",
+        "L10"
+       ],
+       "rail_net": "/1V8",
+       "ref": "U30",
+       "role": "ic",
+       "sheet": "/fpga/",
+       "strap_pins": [],
+       "value": "XC7A100T-1FTG256C"
+      },
+      {
+       "mpn": "TPS3808G18DBVR",
+       "nets": [
+        "/1V8"
+       ],
+       "path": [
+        "3V8",
+        "U23",
+        "/1V8"
+       ],
+       "pins": [
+        "5"
+       ],
+       "rail_net": "/1V8",
+       "ref": "U51",
+       "role": "ic",
+       "sheet": "/power/",
+       "strap_pins": [],
+       "value": "TPS3808G18DBVR"
+      }
+     ],
+     "gnd_pin": "4",
+     "mpn": "LD39200DPUR",
+     "out_net": "/1V8",
+     "path": [
+      "3V8",
+      "/3V8"
+     ],
+     "pins": [
+      "7",
+      "8"
+     ],
+     "rail_net": "/3V8",
+     "ref": "U23",
+     "role": "ldo",
+     "sheet": "/power/",
+     "value": "LD3920"
+    },
+    {
+     "children": [
+      {
+       "mpn": "0402WGF1872TCE",
+       "other_net": "Net-(U24-ADJ)",
+       "other_parts": [
+        "R48=3.3k"
+       ],
+       "path": [
+        "3V8",
+        "U24",
+        "/3V3A"
+       ],
+       "pins": [
+        "1"
+       ],
+       "rail_net": "/3V3A",
+       "ref": "R47",
+       "role": "divider_top",
+       "sheet": "/power/",
+       "value": "18.7k"
+      },
+      {
+       "mpn": "ADF4158CCPZ-RL7",
+       "nets": [
+        "/3V3A"
+       ],
+       "path": [
+        "3V8",
+        "U24",
+        "/3V3A"
+       ],
+       "pins": [
+        "6",
+        "7",
+        "8",
+        "18",
+        "19"
+       ],
+       "rail_net": "/3V3A",
+       "ref": "U1",
+       "role": "ic",
+       "sheet": "/tx/",
+       "strap_pins": [],
+       "value": "ADF4158"
+      },
+      {
+       "mpn": "LT6232CGN#PBF",
+       "nets": [
+        "/3V3A"
+       ],
+       "path": [
+        "3V8",
+        "U24",
+        "/3V3A"
+       ],
+       "pins": [
+        "4"
+       ],
+       "rail_net": "/3V3A",
+       "ref": "U45",
+       "role": "ic",
+       "sheet": "/opamp_amp/",
+       "strap_pins": [],
+       "value": "LT6232"
+      }
+     ],
+     "gnd_pin": "4",
+     "mpn": "LD39200DPUR",
+     "out_net": "/3V3A",
+     "path": [
+      "3V8",
+      "/3V8"
+     ],
+     "pins": [
+      "6",
+      "7",
+      "8"
+     ],
+     "rail_net": "/3V8",
+     "ref": "U24",
+     "role": "ldo",
+     "sheet": "/power/",
+     "value": "LD3920"
+    },
+    {
+     "children": [
+      {
+       "mpn": "2.54-2*8PPin",
+       "nets": [
+        "/3V3D"
+       ],
+       "path": [
+        "3V8",
+        "U25",
+        "/3V3D"
+       ],
+       "pins": [
+        "13",
+        "15"
+       ],
+       "rail_net": "/3V3D",
+       "ref": "J2",
+       "role": "connector",
+       "sheet": "/fpga/fpga_config/",
+       "strap_pins": [],
+       "value": "Connector_02x08"
+      },
+      {
+       "mpn": "0402WGF4701TCE",
+       "other_net": "/fpga/RESET",
+       "other_parts": [],
+       "path": [
+        "3V8",
+        "U25",
+        "/3V3D"
+       ],
+       "pins": [
+        "1"
+       ],
+       "rail_net": "/3V3D",
+       "ref": "R14",
+       "role": "pullup",
+       "sheet": "/fpga/fpga_config/",
+       "value": "4.7k"
+      },
+      {
+       "mpn": "0402WGF1001TCE",
+       "other_net": "Net-(U33-RESET#)",
+       "other_parts": [],
+       "path": [
+        "3V8",
+        "U25",
+        "/3V3D"
+       ],
+       "pins": [
+        "2"
+       ],
+       "rail_net": "/3V3D",
+       "ref": "R72",
+       "role": "pullup",
+       "sheet": "/fpga/usb/",
+       "value": "1k"
+      },
+      {
+       "mpn": "0402WGF1002TCE",
+       "other_net": "/fpga/usb/DO",
+       "other_parts": [
+        "R79=2.2k"
+       ],
+       "path": [
+        "3V8",
+        "U25",
+        "/3V3D"
+       ],
+       "pins": [
+        "1"
+       ],
+       "rail_net": "/3V3D",
+       "ref": "R73",
+       "role": "pullup",
+       "sheet": "/fpga/usb/",
+       "value": "10k"
+      },
+      {
+       "mpn": "0402WGF1001TCE",
+       "other_net": "Net-(D2-A)",
+       "other_parts": [
+        "D2=LED"
+       ],
+       "path": [
+        "3V8",
+        "U25",
+        "/3V3D"
+       ],
+       "pins": [
+        "1"
+       ],
+       "rail_net": "/3V3D",
+       "ref": "R111",
+       "role": "led_branch",
+       "sheet": "/fpga/",
+       "value": "1k"
+      },
+      {
+       "mpn": "0402WGF4701TCE",
+       "other_net": "/fpga/PROG_B",
+       "other_parts": [],
+       "path": [
+        "3V8",
+        "U25",
+        "/3V3D"
+       ],
+       "pins": [
+        "1"
+       ],
+       "rail_net": "/3V3D",
+       "ref": "R112",
+       "role": "pullup",
+       "sheet": "/fpga/fpga_config/",
+       "value": "4.7k"
+      },
+      {
+       "mpn": "0402WGF4701TCE",
+       "other_net": "/fpga/INIT_B",
+       "other_parts": [],
+       "path": [
+        "3V8",
+        "U25",
+        "/3V3D"
+       ],
+       "pins": [
+        "1"
+       ],
+       "rail_net": "/3V3D",
+       "ref": "R117",
+       "role": "pullup",
+       "sheet": "/fpga/fpga_config/",
+       "value": "4.7k"
+      },
+      {
+       "mpn": "0402WGF4701TCE",
+       "other_net": "/fpga/SPI_CS",
+       "other_parts": [],
+       "path": [
+        "3V8",
+        "U25",
+        "/3V3D"
+       ],
+       "pins": [
+        "1"
+       ],
+       "rail_net": "/3V3D",
+       "ref": "R118",
+       "role": "pullup",
+       "sheet": "/fpga/fpga_config/",
+       "value": "4.7k"
+      },
+      {
+       "mpn": "PL133-37TI-R",
+       "nets": [
+        "Net-(U6-VDD)"
+       ],
+       "path": [
+        "3V8",
+        "U25",
+        "Net-(U6-VDD)"
+       ],
+       "pins": [
+        "5"
+       ],
+       "rail_net": "Net-(U6-VDD)",
+       "ref": "U6",
+       "role": "ic",
+       "sheet": "/clock/",
+       "strap_pins": [],
+       "value": "PL133-37"
+      },
+      {
+       "mpn": "LTC2292IUP#PBF",
+       "nets": [
+        "/3V3D"
+       ],
+       "path": [
+        "3V8",
+        "U25",
+        "/3V3D"
+       ],
+       "pins": [
+        "32",
+        "49"
+       ],
+       "rail_net": "/3V3D",
+       "ref": "U8",
+       "role": "ic",
+       "sheet": "/fpga/adc/",
+       "strap_pins": [],
+       "value": "LTC2292"
+      },
+      {
+       "mpn": "XC7A100T-1FTG256I",
+       "nets": [
+        "/3V3D",
+        "/fpga/M0"
+       ],
+       "path": [
+        "3V8",
+        "U25",
+        "/3V3D"
+       ],
+       "pins": [
+        "A6",
+        "B3",
+        "D7",
+        "E4",
+        "E7",
+        "F1",
+        "J2",
+        "L6",
+        "M3",
+        "P7",
+        "R4",
+        "T1",
+        "A16",
+        "B13",
+        "C10",
+        "E14",
+        "H15",
+        "J12",
+        "L16",
+        "M13",
+        "N10",
+        "R14",
+        "T11"
+       ],
+       "rail_net": "/3V3D",
+       "ref": "U30",
+       "role": "ic",
+       "sheet": "/fpga/",
+       "strap_pins": [
+        "M9"
+       ],
+       "value": "XC7A100T-1FTG256C"
+      },
+      {
+       "mpn": "93LC46BT-I/OT",
+       "nets": [
+        "/3V3D"
+       ],
+       "path": [
+        "3V8",
+        "U25",
+        "/3V3D"
+       ],
+       "pins": [
+        "6"
+       ],
+       "rail_net": "/3V3D",
+       "ref": "U32",
+       "role": "ic",
+       "sheet": "/fpga/usb/",
+       "strap_pins": [],
+       "value": "93LC46B"
+      },
+      {
+       "mpn": "FT2232HL-REEL",
+       "nets": [
+        "/3V3D",
+        "Net-(U33-VPHY)",
+        "Net-(U33-VPLL)"
+       ],
+       "path": [
+        "3V8",
+        "U25",
+        "/3V3D"
+       ],
+       "pins": [
+        "4",
+        "9",
+        "20",
+        "31",
+        "42",
+        "50",
+        "56"
+       ],
+       "rail_net": "/3V3D",
+       "ref": "U33",
+       "role": "ic",
+       "sheet": "/fpga/usb/",
+       "strap_pins": [],
+       "value": "FT2232H"
+      },
+      {
+       "mpn": "W25Q128JVPIQ",
+       "nets": [
+        "/3V3D"
+       ],
+       "path": [
+        "3V8",
+        "U25",
+        "/3V3D"
+       ],
+       "pins": [
+        "3",
+        "7",
+        "8"
+       ],
+       "rail_net": "/3V3D",
+       "ref": "U40",
+       "role": "ic",
+       "sheet": "/fpga/fpga_config/",
+       "strap_pins": [],
+       "value": "W25Q128JV"
+      },
+      {
+       "mpn": "X1G0054210307",
+       "nets": [
+        "Net-(U6-VDD)"
+       ],
+       "path": [
+        "3V8",
+        "U25",
+        "Net-(U6-VDD)"
+       ],
+       "pins": [
+        "4"
+       ],
+       "rail_net": "Net-(U6-VDD)",
+       "ref": "Y2",
+       "role": "ic",
+       "sheet": "/clock/",
+       "strap_pins": [],
+       "value": "TG2520SMN 40MHz"
+      }
+     ],
+     "gnd_pin": "3",
+     "mpn": "LD39200PU33R",
+     "out_net": "/3V3D",
+     "path": [
+      "3V8",
+      "/3V8"
+     ],
+     "pins": [
+      "6"
+     ],
+     "rail_net": "/3V8",
+     "ref": "U25",
+     "role": "ldo",
+     "sheet": "/power/",
+     "value": "LD3920_33"
+    },
+    {
+     "children": [
+      {
+       "mpn": "0402WGF4701TCE",
+       "other_net": "Net-(U8-MODE)",
+       "other_parts": [
+        "R92=10k"
+       ],
+       "path": [
+        "3V8",
+        "U39",
+        "/fpga/adc/3V0"
+       ],
+       "pins": [
+        "1"
+       ],
+       "rail_net": "/fpga/adc/3V0",
+       "ref": "R91",
+       "role": "pullup",
+       "sheet": "/fpga/adc/",
+       "value": "4.7k"
+      },
+      {
+       "mpn": "LTC2292IUP#PBF",
+       "nets": [
+        "/fpga/adc/3V0",
+        "Net-(U8-SENSEA)",
+        "Net-(U8-SENSEB)"
+       ],
+       "path": [
+        "3V8",
+        "U39",
+        "/fpga/adc/3V0"
+       ],
+       "pins": [
+        "7",
+        "10",
+        "18",
+        "63"
+       ],
+       "rail_net": "/fpga/adc/3V0",
+       "ref": "U8",
+       "role": "ic",
+       "sheet": "/fpga/adc/",
+       "strap_pins": [
+        "19",
+        "62"
+       ],
+       "value": "LTC2292"
+      }
+     ],
+     "gnd_pin": "2",
+     "mpn": "LP5907MFX-3.0/NOPB",
+     "out_net": "/fpga/adc/3V0",
+     "path": [
+      "3V8",
+      "/3V8"
+     ],
+     "pins": [
+      "1",
+      "3"
+     ],
+     "rail_net": "/3V8",
+     "ref": "U39",
+     "role": "ldo",
+     "sheet": "/fpga/adc/",
+     "value": "LP5907-3.0"
+    },
+    {
+     "mpn": "TPS3808G09DBVR",
+     "nets": [
+      "/3V8"
+     ],
+     "path": [
+      "3V8",
+      "/3V8"
+     ],
+     "pins": [
+      "6"
+     ],
+     "rail_net": "/3V8",
+     "ref": "U50",
+     "role": "ic",
+     "sheet": "/power/",
+     "strap_pins": [],
+     "value": "TPS3808G09DBVR"
+    },
+    {
+     "mpn": "TPS3808G18DBVR",
+     "nets": [
+      "/3V8"
+     ],
+     "path": [
+      "3V8",
+      "/3V8"
+     ],
+     "pins": [
+      "6"
+     ],
+     "rail_net": "/3V8",
+     "ref": "U51",
+     "role": "ic",
+     "sheet": "/power/",
+     "strap_pins": [],
+     "value": "TPS3808G18DBVR"
+    }
+   ],
+   "inductor": "L6",
+   "net": "/3V8",
+   "regulator": "U18"
+  },
+  "5V6": {
+   "consumers": [
+    {
+     "mpn": "0402WGF1001TCE",
+     "other_net": "Net-(D7-A)",
+     "other_parts": [
+      "D7=LED"
+     ],
+     "path": [
+      "5V6",
+      "/power/5V6"
+     ],
+     "pins": [
+      "1"
+     ],
+     "rail_net": "/power/5V6",
+     "ref": "R27",
+     "role": "led_branch",
+     "sheet": "/power/",
+     "value": "1k"
+    },
+    {
+     "mpn": "0402WGF1003TCE",
+     "other_net": "Net-(U19-FB)",
+     "other_parts": [
+      "R37=12k"
+     ],
+     "path": [
+      "5V6",
+      "/power/5V6"
+     ],
+     "pins": [
+      "1"
+     ],
+     "rail_net": "/power/5V6",
+     "ref": "R36",
+     "role": "divider_top",
+     "sheet": "/power/",
+     "value": "100k"
+    },
+    {
+     "children": [
+      {
+       "mpn": "0402WGF1802TCE",
+       "other_net": "Net-(U22-ADJ)",
+       "other_parts": [
+        "R44=2k"
+       ],
+       "path": [
+        "5V6",
+        "U22",
+        "/5V"
+       ],
+       "pins": [
+        "1"
+       ],
+       "rail_net": "/5V",
+       "ref": "R43",
+       "role": "divider_top",
+       "sheet": "/power/",
+       "value": "18k"
+      },
+      {
+       "mpn": "0402WGF2001TCE",
+       "other_net": "Net-(U29-VSET)",
+       "other_parts": [],
+       "path": [
+        "5V6",
+        "U22",
+        "/mixer/5VF"
+       ],
+       "pins": [
+        "1"
+       ],
+       "rail_net": "/mixer/5VF",
+       "ref": "R49",
+       "role": "bias_set",
+       "sheet": "/mixer/",
+       "value": "2k"
+      },
+      {
+       "mpn": "0402WGF499JTCE",
+       "other_net": "/mixer/IF1+",
+       "other_parts": [
+        "R56=0"
+       ],
+       "path": [
+        "5V6",
+        "U22",
+        "/mixer/5VF"
+       ],
+       "pins": [
+        "2"
+       ],
+       "rail_net": "/mixer/5VF",
+       "ref": "R51",
+       "role": "if_output_bias",
+       "sheet": "/mixer/",
+       "value": "49.9"
+      },
+      {
+       "mpn": "0402WGF499JTCE",
+       "other_net": "/mixer/IF1-",
+       "other_parts": [
+        "R55=0"
+       ],
+       "path": [
+        "5V6",
+        "U22",
+        "/mixer/5VF"
+       ],
+       "pins": [
+        "1"
+       ],
+       "rail_net": "/mixer/5VF",
+       "ref": "R52",
+       "role": "if_output_bias",
+       "sheet": "/mixer/",
+       "value": "49.9"
+      },
+      {
+       "mpn": "0402WGF499JTCE",
+       "other_net": "/mixer/IF2-",
+       "other_parts": [
+        "R58=0"
+       ],
+       "path": [
+        "5V6",
+        "U22",
+        "/mixer/5VF"
+       ],
+       "pins": [
+        "2"
+       ],
+       "rail_net": "/mixer/5VF",
+       "ref": "R53",
+       "role": "if_output_bias",
+       "sheet": "/mixer/",
+       "value": "49.9"
+      },
+      {
+       "mpn": "0402WGF499JTCE",
+       "other_net": "/mixer/IF2+",
+       "other_parts": [
+        "R57=0"
+       ],
+       "path": [
+        "5V6",
+        "U22",
+        "/mixer/5VF"
+       ],
+       "pins": [
+        "1"
+       ],
+       "rail_net": "/mixer/5VF",
+       "ref": "R54",
+       "role": "if_output_bias",
+       "sheet": "/mixer/",
+       "value": "49.9"
+      },
+      {
+       "mpn": "ADF4158CCPZ-RL7",
+       "nets": [
+        "Net-(U1-VP)"
+       ],
+       "path": [
+        "5V6",
+        "U22",
+        "Net-(U1-VP)"
+       ],
+       "pins": [
+        "22"
+       ],
+       "rail_net": "Net-(U1-VP)",
+       "ref": "U1",
+       "role": "ic",
+       "sheet": "/tx/",
+       "strap_pins": [],
+       "value": "ADF4158"
+      },
+      {
+       "mpn": "QPA9501TR13",
+       "nets": [
+        "Net-(U14-VCC1)",
+        "Net-(U14-VCC2)"
+       ],
+       "path": [
+        "5V6",
+        "U22",
+        "Net-(U14-VCC1)"
+       ],
+       "pins": [
+        "18",
+        "19",
+        "20"
+       ],
+       "rail_net": "Net-(U14-VCC1)",
+       "ref": "U14",
+       "role": "ic",
+       "sheet": "/tx/",
+       "strap_pins": [],
+       "value": "TQP5525"
+      },
+      {
+       "mpn": "ADL5802ACPZ-R7",
+       "nets": [
+        "/mixer/5VF"
+       ],
+       "path": [
+        "5V6",
+        "U22",
+        "/mixer/5VF"
+       ],
+       "pins": [
+        "6",
+        "13",
+        "24"
+       ],
+       "rail_net": "/mixer/5VF",
+       "ref": "U29",
+       "role": "ic",
+       "sheet": "/mixer/",
+       "strap_pins": [],
+       "value": "ADL5802"
+      }
+     ],
+     "gnd_pin": "4",
+     "mpn": "LD39200DPUR",
+     "out_net": "/5V",
+     "path": [
+      "5V6",
+      "/power/5V6"
+     ],
+     "pins": [
+      "6",
+      "7",
+      "8"
+     ],
+     "rail_net": "/power/5V6",
+     "ref": "U22",
+     "role": "ldo",
+     "sheet": "/power/",
+     "value": "LD3920"
+    }
+   ],
+   "inductor": "L7",
+   "net": "/power/5V6",
+   "regulator": "U19"
+  }
+ },
+ "source": "kicad-cli sch export netlist of kicad/ (2-RX), through netlist.py",
+ "summary": {
+  "12V": {
+   "ics": [
+    "U7"
+   ],
+   "ldos": [
+    "U21"
+   ],
+   "resistors": [
+    "R25",
+    "R306"
+   ]
+  },
+  "1V0": {
+   "ics": [
+    "U30",
+    "U50"
+   ],
+   "ldos": [],
+   "resistors": [
+    "R32"
+   ]
+  },
+  "3V8": {
+   "ics": [
+    "J2",
+    "U1",
+    "U6",
+    "U8",
+    "U9",
+    "U10",
+    "U11",
+    "U13",
+    "U16",
+    "U30",
+    "U32",
+    "U33",
+    "U40",
+    "U45",
+    "U50",
+    "U51",
+    "Y2"
+   ],
+   "ldos": [
+    "U20",
+    "U23",
+    "U24",
+    "U25",
+    "U39"
+   ],
+   "resistors": [
+    "R14",
+    "R24",
+    "R34",
+    "R45",
+    "R47",
+    "R72",
+    "R73",
+    "R91",
+    "R104",
+    "R111",
+    "R112",
+    "R117",
+    "R118",
+    "R308"
+   ]
+  },
+  "5V6": {
+   "ics": [
+    "U1",
+    "U14",
+    "U29"
+   ],
+   "ldos": [
+    "U22"
+   ],
+   "resistors": [
+    "R27",
+    "R36",
+    "R43",
+    "R49",
+    "R51",
+    "R52",
+    "R53",
+    "R54"
+   ]
+  }
+ }
+}
