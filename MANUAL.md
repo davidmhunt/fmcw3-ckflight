@@ -332,7 +332,13 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   with no row has none, and the tool never adds a default. DigiKey answers come from the cache
   under `parts/cache/digikey/`; `--live` asks DigiKey (keys in `.env`) for the lines JLC cannot
   cover or covers with under 5 x the buy quantity, and caches the answer. `--check` validates
-  `parts/spares.csv` only.
+  `parts/spares.csv` only. It also writes the purchase list `parts/out/purchase_list.csv` (per
+  line: refs, need, spares, what you hold, quantity to buy, route and source, stock, unit and
+  extended price, a `buy now` mark for global-sourcing lines and for JLC-stock lines where JLC is
+  the only source and holds under 5 x need plus spares; lines already bought in full are left
+  out) and regenerates the table between the purchase-list markers of
+  `docs/par-03-choices.md`, with totals per route. `--purchase-only` rebuilds just those two from
+  the existing `parts/out/routes.csv`, offline, with no stock check.
 - `./run parts/final_parts.py [--check] [--offline]`: checks the one parts record for both boards
   (`parts/final_parts.csv`, with `parts/inventory.csv`) and writes the tables for
   `analysis/13_parts_final`. `--check` exits 1 when a check fails, among them a changed row whose

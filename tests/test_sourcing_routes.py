@@ -251,3 +251,75 @@ def test_inventory_held_is_what_inventory_csv_says():
         held[r["lcsc"]] = held.get(r["lcsc"], 0) + int(r["qty"])
     for r in committed():
         assert int(r["held"] or 0) == held.get(r["lcsc"], 0) if r["lcsc"] else not r["held"]
+
+
+# ---------------------------------------------------------------- the purchase list
+
+def rrow(**kw):
+    base = {c: "" for c in sr.COLS}
+    base.update(board="2rx", refs="U1", role="r", mpn="M", lcsc="C1", boards=3, need=3, spares=0,
+                buy_qty=3, jlc_stock=1000, jlc_unit_price="0.5", dk_unit_price="2", route="jlc-stock",
+                jlc_db_date="2026-12-08")
+    base.update(kw)
+    return base
+
+
+def test_purchase_row_leaves_out_what_is_held_in_full():
+    assert sr.purchase_row(rrow(held=3, buy_qty=3, jlc_stock=1003)) is None
+    p = sr.purchase_row(rrow(held=2, buy_qty=5, jlc_stock=1002))
+    assert (p["buy_qty"], p["jlc_db_stock"], p["ext_price"]) == (3, 1000, "1.50")
+
+
+def test_buy_now_for_global_sourcing_and_thin_jlc_only_lines():
+    assert sr.purchase_row(rrow(route="global-sourcing", jlc_stock=0, dk_stock=50))["buy_now"] == "buy now"
+    assert sr.purchase_row(rrow(jlc_stock=20, dk_stock=0, buy_qty=5))["buy_now"] == "buy now"   # 20 < 25
+    assert sr.purchase_row(rrow(jlc_stock=25, dk_stock=0, buy_qty=5))["buy_now"] == ""
+    assert sr.purchase_row(rrow(jlc_stock=20, dk_stock=900, buy_qty=5))["buy_now"] == ""        # DigiKey too
+    assert sr.purchase_row(rrow())["buy_now"] == ""
+
+
+def test_unit_price_comes_from_the_source_and_replacement_lines_have_none():
+    assert sr.purchase_row(rrow())["unit_price"] == "0.5"
+    assert sr.purchase_row(rrow(route="global-sourcing", jlc_stock=0, dk_stock=9))["unit_price"] == "2"
+    p = sr.purchase_row(rrow(route="needs-replacement", jlc_stock=0, dk_stock=0))
+    assert p["unit_price"] == p["ext_price"] == "" and p["buy_now"] == ""
+
+
+def test_totals_sum_the_rows():
+    rows = sr.purchase_list([rrow(refs="A"), rrow(refs="B", buy_qty=4),
+                             rrow(refs="C", route="needs-replacement", jlc_stock=0)])
+    t = sr.totals(rows)
+    assert t["jlc-stock"] == {"lines": 2, "units": 7, "price": 3.5, "unpriced": 0}
+    assert t["needs-replacement"]["unpriced"] == 1
+
+
+def purchase_committed():
+    with (ROOT / "parts" / "out" / "purchase_list.csv").open(newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def test_purchase_list_equals_the_lines_to_buy_less_the_inventory():
+    want = {r["refs"]: int(r["buy_qty"]) - int(r["held"] or 0) for r in committed()
+            if int(r["buy_qty"]) > int(r["held"] or 0)}
+    got = purchase_committed()
+    assert {p["refs"]: int(p["buy_qty"]) for p in got} == want
+    assert [dict(p) for p in got] == [{k: str(v) for k, v in p.items()} for p in sr.purchase_list(committed())]
+
+
+def test_purchase_list_extended_prices_and_totals_recompute():
+    rows = purchase_committed()
+    for p in rows:
+        if p["unit_price"]:
+            assert float(p["ext_price"]) == pytest.approx(float(p["unit_price"]) * int(p["buy_qty"]), abs=0.0051)
+    t = sr.totals(rows)
+    assert sum(v["lines"] for v in t.values()) == len(rows)
+    doc = (ROOT / "docs" / "par-03-choices.md").read_text()
+    assert sr.render_doc(sr.purchase_list(committed()), committed()) in doc
+
+
+def test_purchase_list_marks_the_urgent_lines():
+    now = {p["mpn"] for p in purchase_committed() if p["buy_now"]}
+    assert {"HMC431LP4E", "LTC2292IUP#PBF", "PL133-37TI-R", "ADL5802ACPZ-R7", "5400BL15B0050001E"} <= now
+    for p in purchase_committed():
+        if p["route"] == "global-sourcing":
+            assert p["buy_now"], p["refs"]
