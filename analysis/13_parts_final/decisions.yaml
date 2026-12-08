@@ -360,7 +360,7 @@ items:
     board_change: Circuit change
     route: JLC stock
     refs: {2rx: [Y2, R19, C308], 1rx: [Y2, R19, C308]}
-    route_note: "R19 is the old reference of C308 (the same 10 nF capacitor, JLC stock). Its record row still reads as a line that needs a replacement until the row is marked not fitted (report 14, follow-up 2)."
+    route_note: "R19 is the old reference of C308 (the same 10 nF capacitor, JLC stock). The R19 row of parts/final_parts.csv is marked not fitted, so R19 is not a route line and needs no replacement."
     status: decided
     decided: ["2026-11-23 par-03 (choice y2 B)"]
     summary:

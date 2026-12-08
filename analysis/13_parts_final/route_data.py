@@ -82,7 +82,8 @@ class Routes:
         if len(lines) > 3:
             return f"{', '.join(LABEL[k] for k in self.routes_of(refs))} ({len(lines)} lines of the 2-RX); {self.stamp()}."
         out = [f"{LABEL[r['route']]}: {r['mpn']} needs {r['need']} + {r['spares']} spares, JLC {r['jlc_stock']}, "
-               f"DigiKey {r['dk_stock'] if r['dk_stock'] != '' else 'no answer'}" for r in lines]
+               f"DigiKey {r['dk_stock'] if r['dk_stock'] != '' else ('not listed' if r['dk_checked'] else 'not asked')}"
+               for r in lines]
         return "; ".join(out) + f" ({self.stamp()})."
 
 
