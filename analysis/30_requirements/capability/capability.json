@@ -1,0 +1,255 @@
+{
+ "compression_isolation_db": {
+  "1rx": {
+   "for_3db_margin_db": 40.83,
+   "target_set_db": 40
+  },
+  "2rx": {
+   "for_3db_margin_db": 40.83,
+   "target_set_db": 40
+  }
+ },
+ "estimates": {
+  "cp_code_lever": [
+   "charge-pump code 3 to 6 at 20 MHz PFD: loop 140 to 220 kHz, 8 to 13 dB less noise at 700 kHz",
+   "review R3, a firmware lever, not simulated"
+  ],
+  "isolation_corner_db": [
+   "about 41 dB typical, 48 dB at corners",
+   "review R4 (the rf-01 model gives the typical case only)"
+  ],
+  "leak_phase_noise_dbm_hz": [
+   -152.0,
+   "review R3: about -152 dBm/Hz at the LNA from phase noise on the TX leakage (medium confidence; depends on leakage delay and isolation); rf-01's thermal floors are -159 (as built) and -167 dBm/Hz (filtered)"
+  ],
+  "pll_loop_20mhz": [
+   "crossover about 410 kHz, phase margin about 44 deg",
+   "review R2, same filter at a 20 MHz PFD"
+  ],
+  "pll_loop_40mhz": [
+   "crossover about 690 kHz, phase margin about 32 deg",
+   "review R2, the reviewer's loop arithmetic with the fitted filter (C14 220 pF, C10 2.2 nF + R4 1 k, RSET 5.49 k, CP code 14 = 4.36 mA)"
+  ]
+ },
+ "firmware_commit": "cb7f097eaf21b407d9dcd2f65e28b1143f1d12d5",
+ "fw_stream_ceiling": {
+  "ctrl_ceiling_mbyte_s": 8.888888888888888,
+  "ctrl_clk_per_word": 18,
+  "ctrl_margin_pct": 11.111111111111093,
+  "need_16bit_one_channel_mbyte_s": 4.0,
+  "need_mbyte_s": 8.0,
+  "usb_fsm_ceiling_mbyte_s": 12.0
+ },
+ "headline": {
+  "asbuilt_chirp": {
+   "bw_mhz": 800.0,
+   "gap_us": 10.0,
+   "prf_hz": 9090.90909090909,
+   "pri_us": 110.0,
+   "slope_hz_per_s": 8000000000000.0,
+   "start_ghz": 5.2,
+   "stop_ghz": 6.0,
+   "t_us": 100.0
+  },
+  "beat_khz_at_10_50_100_m": {
+   "asbuilt": [
+    533.7025523170433,
+    2668.5127615852166,
+    5337.025523170433
+   ],
+   "host250": [
+    213.4810209268173,
+    1067.4051046340867,
+    2134.8102092681734
+   ],
+   "target": [
+    20.013845711889125,
+    100.06922855944562,
+    200.13845711889124
+   ]
+  },
+  "floor_dbm_hz": {
+   "1rx": {
+    "as_built": -155.8884416801703,
+    "fir20_lowpass": -166.0581022635985,
+    "ideal": -166.24533646207033,
+    "rf_only": -172.18797263100083
+   },
+   "2rx": {
+    "as_built": -159.40234144105546,
+    "as_built_ltc2292": -159.91673328511595,
+    "fir20_lowpass": -167.15828923465375,
+    "fir20_lowpass_ltc2292": -167.2690539431079,
+    "ideal": -167.5176113383343,
+    "ideal_ltc2292": -167.6493868237596,
+    "rf_only": -172.19322244297302
+   }
+  },
+  "max_range_1m2_10dbi_m": {
+   "1rx_as_built_T1000us": 291.9106894515542,
+   "1rx_as_built_T100us": 164.15344394341545,
+   "1rx_ideal_T1000us": 529.8737050567702,
+   "1rx_ideal_T100us": 297.96988148514436,
+   "2rx_as_built_T1000us": 357.3530496264053,
+   "2rx_as_built_T100us": 200.95438748772537,
+   "2rx_ideal_T1000us": 570.1370182928923,
+   "2rx_ideal_T100us": 320.6116064068994
+  },
+  "nf_db": {
+   "1rx": {
+    "as_built": 18.086745514057792,
+    "fir20_lowpass": 7.917084930629582,
+    "ideal": 7.729850732157751,
+    "rf_only": 1.7872145632272616
+   },
+   "2rx": {
+    "as_built": 14.572845753172635,
+    "as_built_ltc2292": 14.05845390911213,
+    "fir20_lowpass": 6.81689795957432,
+    "fir20_lowpass_ltc2292": 6.706133251120189,
+    "ideal": 6.457575855893779,
+    "ideal_ltc2292": 6.325800370468459,
+    "rf_only": 1.7819647512550594
+   }
+  },
+  "range_res_m": {
+   "asbuilt": 0.18737028625,
+   "host250": 0.18737028625,
+   "target": 0.49965409666666666
+  },
+  "stream_ceiling_mbyte_s": 8.888888888888888,
+  "v_res_ms_n128": {
+   "asbuilt": 1.8355239640478056,
+   "host250": 0.7765678309433023,
+   "target": 0.19990855053986
+  },
+  "v_unamb_ms": {
+   "asbuilt": 117.47353369905956,
+   "host250": 49.700341180371346,
+   "target": 12.79414723455104
+  },
+  "window_m": {
+   "asbuilt": {
+    "1rx": {
+     "r_hi_3db_m": 16.468229833878723,
+     "r_hi_nominal_m": 18.737028625,
+     "r_lo_3db_m": 10.004858397665567,
+     "r_lo_nominal_m": 7.49481145
+    },
+    "2rx": {
+     "r_hi_3db_m": 16.468229833878723,
+     "r_hi_nominal_m": 18.737028625,
+     "r_lo_3db_m": 10.004858397665567,
+     "r_lo_nominal_m": 7.49481145
+    }
+   },
+   "host250": {
+    "1rx": {
+     "r_hi_3db_m": 41.17057458469681,
+     "r_hi_nominal_m": 46.8425715625,
+     "r_lo_3db_m": 25.01214599416392,
+     "r_lo_nominal_m": 18.737028625
+    },
+    "2rx": {
+     "r_hi_3db_m": 41.17057458469681,
+     "r_hi_nominal_m": 46.8425715625,
+     "r_lo_3db_m": 25.01214599416392,
+     "r_lo_nominal_m": 18.737028625
+    }
+   },
+   "target": {
+    "1rx": {
+     "r_hi_3db_m": 439.1527955700993,
+     "r_hi_nominal_m": 499.65409666666665,
+     "r_lo_3db_m": 266.79622393774844,
+     "r_lo_nominal_m": 199.86163866666666
+    },
+    "2rx": {
+     "r_hi_3db_m": 439.1527955700993,
+     "r_hi_nominal_m": 499.65409666666665,
+     "r_lo_3db_m": 266.79622393774844,
+     "r_lo_nominal_m": 199.86163866666666
+    }
+   }
+  }
+ },
+ "host_commit": "9cb3c7e8cc75de9ceffed1ef78a6ac3c04d1018e",
+ "if_edges": {
+  "1rx": {
+   "adc_clock_hz": 40000000.0,
+   "analog_high_3db_hz": 878913.6294484752,
+   "analog_low_3db_hz": 14659.805041571743,
+   "decimation": 20,
+   "fir_3db_hz": 533961.8462404717,
+   "fir_nominal_hz": 400000.0,
+   "nyquist_hz": 1000000.0,
+   "output_rate_hz": 2000000.0
+  },
+  "2rx": {
+   "adc_clock_hz": 40000000.0,
+   "analog_high_3db_hz": 878913.6294484752,
+   "analog_low_3db_hz": 14659.805041571743,
+   "decimation": 20,
+   "fir_3db_hz": 533961.8462404717,
+   "fir_nominal_hz": 400000.0,
+   "nyquist_hz": 1000000.0,
+   "output_rate_hz": 2000000.0
+  }
+ },
+ "model_check": {
+  "1rx": {
+   "as_built": 18.086745514057792,
+   "ideal": 7.72985073215775
+  },
+  "2rx": {
+   "as_built": 14.572845753172635,
+   "ideal": 6.457575855893779
+  }
+ },
+ "regulatory": {
+  "eirp_dbm": {
+   "6.0": 30.43,
+   "10.0": 34.43,
+   "15.0": 39.43,
+   "20.0": 44.43
+  },
+  "ism_widest_sweep_hz": {
+   "fcc247": 125000000.0,
+   "ism": 150000000.0,
+   "res_fcc247_m": 1.199169832,
+   "res_ism_m": 0.9993081933333333
+  },
+  "quoted_limits_dbm": {
+   "etsi_en300440_eirp_dbm": 13.979400086720377,
+   "fcc247_conducted_dbm": 30.0,
+   "fcc249_fundamental_eirp_equiv_dbm": -1.2493873660829982
+  },
+  "sweeps": {
+   "asbuilt": {
+    "bw_hz": 800000000.0,
+    "f0_hz": 5200000000.0,
+    "f1_hz": 6000000000.0,
+    "inside_fcc247_hz": 125000000.0,
+    "inside_ism_hz": 150000000.0
+   },
+   "host250": {
+    "bw_hz": 800000000.0,
+    "f0_hz": 5200000000.0,
+    "f1_hz": 6000000000.0,
+    "inside_fcc247_hz": 125000000.0,
+    "inside_ism_hz": 150000000.0
+   },
+   "target": {
+    "bw_hz": 300000000,
+    "f0_hz": 5600000000.0,
+    "f1_hz": 5900000000.0,
+    "inside_fcc247_hz": 125000000.0,
+    "inside_ism_hz": 150000000.0
+   }
+  },
+  "target_tx_dbm": 25,
+  "tx_dbm": 24.43,
+  "tx_mw": 277.3320104651841
+ },
+ "target_set": "default"
+}
