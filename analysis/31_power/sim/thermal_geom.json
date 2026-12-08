@@ -1,0 +1,1366 @@
+{
+ "board_area_mm2": 4951.8,
+ "board_bbox_mm": [
+  104.16,
+  47.89
+ ],
+ "gnd_fill_mm2": {
+  "B.Cu": 2504.0,
+  "F.Cu": 2697.7,
+  "In1.Cu": 4476.8,
+  "In2.Cu": 2920.9,
+  "In3.Cu": 3784.6,
+  "In4.Cu": 4513.4
+ },
+ "parts": {
+  "U14": {
+   "ep": {
+    "fcu_fill_local_mm2": {
+     "3": 16.14,
+     "5": 38.21
+    },
+    "l_mm": 2.5,
+    "net": "GND",
+    "number": "21",
+    "track_area_mm2": 1.78,
+    "track_w_mm": 0.0,
+    "vias": [
+     {
+      "d_mm": 0.0,
+      "drill_mm": 0.254,
+      "in_footprint": true,
+      "planes": []
+     },
+     {
+      "d_mm": 0.8,
+      "drill_mm": 0.254,
+      "in_footprint": true,
+      "planes": []
+     },
+     {
+      "d_mm": 0.8,
+      "drill_mm": 0.254,
+      "in_footprint": true,
+      "planes": []
+     },
+     {
+      "d_mm": 0.8,
+      "drill_mm": 0.254,
+      "in_footprint": true,
+      "planes": []
+     },
+     {
+      "d_mm": 0.8,
+      "drill_mm": 0.254,
+      "in_footprint": true,
+      "planes": []
+     },
+     {
+      "d_mm": 1.131,
+      "drill_mm": 0.254,
+      "in_footprint": true,
+      "planes": []
+     },
+     {
+      "d_mm": 1.131,
+      "drill_mm": 0.254,
+      "in_footprint": true,
+      "planes": []
+     },
+     {
+      "d_mm": 1.131,
+      "drill_mm": 0.254,
+      "in_footprint": true,
+      "planes": []
+     },
+     {
+      "d_mm": 1.131,
+      "drill_mm": 0.254,
+      "in_footprint": true,
+      "planes": []
+     }
+    ],
+    "w_mm": 2.5,
+    "x_mm": 180.952,
+    "y_mm": 74.23,
+    "zones_at_pad": [
+     {
+      "area_mm2": 2697.7,
+      "layer": "F.Cu"
+     },
+     {
+      "area_mm2": 2504.0,
+      "layer": "B.Cu"
+     },
+     {
+      "area_mm2": 4476.8,
+      "layer": "In1.Cu"
+     },
+     {
+      "area_mm2": 2920.9,
+      "layer": "In2.Cu"
+     },
+     {
+      "area_mm2": 3784.6,
+      "layer": "In3.Cu"
+     },
+     {
+      "area_mm2": 4513.4,
+      "layer": "In4.Cu"
+     }
+    ]
+   },
+   "footprint": "Package_DFN_QFN:QFN-20-1EP_4x4mm_P0.5mm_EP2.5x2.5mm_ThermalVias",
+   "n_pads": 35,
+   "x_mm": 180.952,
+   "y_mm": 74.23
+  },
+  "U17": {
+   "footprint": "Footprints:SOT23_6",
+   "n_pads": 6,
+   "x_mm": 116.742,
+   "y_mm": 70.975
+  },
+  "U18": {
+   "footprint": "Footprints:SOT23_6",
+   "n_pads": 6,
+   "x_mm": 132.6,
+   "y_mm": 70.9
+  },
+  "U19": {
+   "footprint": "Footprints:SOT23_6",
+   "n_pads": 6,
+   "x_mm": 147.722,
+   "y_mm": 70.965
+  },
+  "U20": {
+   "footprint": "fmcw3:SOT-23-5",
+   "n_pads": 5,
+   "pads": [
+    {
+     "fcu_fill_local_mm2": {
+      "3": 5.31,
+      "5": 5.42
+     },
+     "l_mm": 1.05,
+     "net": "/3V8",
+     "number": "1",
+     "track_area_mm2": 0.784,
+     "track_w_mm": 0.3,
+     "vias": [
+      {
+       "d_mm": 0.792,
+       "drill_mm": 0.25,
+       "planes": [
+        {
+         "area_mm2": 384.4,
+         "layer": "In2.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 1.574,
+       "drill_mm": 0.25,
+       "planes": [
+        {
+         "area_mm2": 384.4,
+         "layer": "In2.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 1.998,
+       "drill_mm": 0.25,
+       "planes": [
+        {
+         "area_mm2": 384.4,
+         "layer": "In2.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 2.209,
+       "drill_mm": 0.25,
+       "planes": [
+        {
+         "area_mm2": 384.4,
+         "layer": "In2.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 2.769,
+       "drill_mm": 0.254,
+       "planes": [
+        {
+         "area_mm2": 384.4,
+         "layer": "In2.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 2.838,
+       "drill_mm": 0.25,
+       "planes": [
+        {
+         "area_mm2": 384.4,
+         "layer": "In2.Cu"
+        }
+       ]
+      }
+     ],
+     "w_mm": 0.6,
+     "x_mm": 159.48,
+     "y_mm": 80.892,
+     "zones_at_pad": [
+      {
+       "area_mm2": 5.4,
+       "layer": "F.Cu"
+      },
+      {
+       "area_mm2": 384.4,
+       "layer": "In2.Cu"
+      }
+     ]
+    },
+    {
+     "fcu_fill_local_mm2": {
+      "3": 9.97,
+      "5": 20.52
+     },
+     "l_mm": 1.05,
+     "net": "GND",
+     "number": "2",
+     "track_area_mm2": 1.071,
+     "track_w_mm": 0.3,
+     "vias": [
+      {
+       "d_mm": 0.767,
+       "drill_mm": 0.254,
+       "planes": [
+        {
+         "area_mm2": 4476.8,
+         "layer": "In1.Cu"
+        },
+        {
+         "area_mm2": 3784.6,
+         "layer": "In3.Cu"
+        },
+        {
+         "area_mm2": 4513.4,
+         "layer": "In4.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 0.983,
+       "drill_mm": 0.25,
+       "planes": [
+        {
+         "area_mm2": 4476.8,
+         "layer": "In1.Cu"
+        },
+        {
+         "area_mm2": 3784.6,
+         "layer": "In3.Cu"
+        },
+        {
+         "area_mm2": 4513.4,
+         "layer": "In4.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 2.183,
+       "drill_mm": 0.254,
+       "planes": [
+        {
+         "area_mm2": 4476.8,
+         "layer": "In1.Cu"
+        },
+        {
+         "area_mm2": 3784.6,
+         "layer": "In3.Cu"
+        },
+        {
+         "area_mm2": 4513.4,
+         "layer": "In4.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 2.518,
+       "drill_mm": 0.254,
+       "planes": [
+        {
+         "area_mm2": 4476.8,
+         "layer": "In1.Cu"
+        },
+        {
+         "area_mm2": 3784.6,
+         "layer": "In3.Cu"
+        },
+        {
+         "area_mm2": 4513.4,
+         "layer": "In4.Cu"
+        }
+       ]
+      }
+     ],
+     "w_mm": 0.6,
+     "x_mm": 158.53,
+     "y_mm": 80.892,
+     "zones_at_pad": [
+      {
+       "area_mm2": 2697.7,
+       "layer": "F.Cu"
+      },
+      {
+       "area_mm2": 4476.8,
+       "layer": "In1.Cu"
+      },
+      {
+       "area_mm2": 3784.6,
+       "layer": "In3.Cu"
+      },
+      {
+       "area_mm2": 4513.4,
+       "layer": "In4.Cu"
+      }
+     ]
+    },
+    {
+     "fcu_fill_local_mm2": {
+      "3": 0.0,
+      "5": 0.0
+     },
+     "l_mm": 1.05,
+     "net": "/3V8",
+     "number": "3",
+     "track_area_mm2": 0.784,
+     "track_w_mm": 0.3,
+     "vias": [
+      {
+       "d_mm": 0.743,
+       "drill_mm": 0.25,
+       "planes": [
+        {
+         "area_mm2": 384.4,
+         "layer": "In2.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 1.921,
+       "drill_mm": 0.25,
+       "planes": [
+        {
+         "area_mm2": 384.4,
+         "layer": "In2.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 2.058,
+       "drill_mm": 0.25,
+       "planes": [
+        {
+         "area_mm2": 384.4,
+         "layer": "In2.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 2.468,
+       "drill_mm": 0.25,
+       "planes": [
+        {
+         "area_mm2": 384.4,
+         "layer": "In2.Cu"
+        }
+       ]
+      }
+     ],
+     "w_mm": 0.6,
+     "x_mm": 157.58,
+     "y_mm": 80.892,
+     "zones_at_pad": [
+      {
+       "area_mm2": 384.4,
+       "layer": "In2.Cu"
+      }
+     ]
+    },
+    {
+     "fcu_fill_local_mm2": {},
+     "l_mm": 1.25,
+     "net": "",
+     "number": "4",
+     "track_area_mm2": 0.0,
+     "track_w_mm": 0.0,
+     "vias": [],
+     "w_mm": 0.6,
+     "x_mm": 157.58,
+     "y_mm": 83.492,
+     "zones_at_pad": []
+    },
+    {
+     "fcu_fill_local_mm2": {
+      "3": 7.27,
+      "5": 10.99
+     },
+     "l_mm": 1.25,
+     "net": "/3V0",
+     "number": "5",
+     "track_area_mm2": 0.259,
+     "track_w_mm": 0.0,
+     "vias": [],
+     "w_mm": 0.6,
+     "x_mm": 159.48,
+     "y_mm": 83.492,
+     "zones_at_pad": [
+      {
+       "area_mm2": 11.0,
+       "layer": "F.Cu"
+      }
+     ]
+    }
+   ],
+   "x_mm": 158.53,
+   "y_mm": 82.192
+  },
+  "U21": {
+   "footprint": "fmcw3:SOT-23-5",
+   "n_pads": 5,
+   "x_mm": 158.91,
+   "y_mm": 75.622
+  },
+  "U22": {
+   "ep": {
+    "fcu_fill_local_mm2": {
+     "3": 15.9,
+     "5": 38.71
+    },
+    "l_mm": 3.24,
+    "net": "GND",
+    "number": "9",
+    "track_area_mm2": 0.214,
+    "track_w_mm": 0.0,
+    "vias": [
+     {
+      "d_mm": 0.502,
+      "drill_mm": 0.4,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 2920.9,
+        "layer": "In2.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 0.543,
+      "drill_mm": 0.4,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 2920.9,
+        "layer": "In2.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 1.183,
+      "drill_mm": 0.4,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 2920.9,
+        "layer": "In2.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 1.186,
+      "drill_mm": 0.4,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 2920.9,
+        "layer": "In2.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 1.226,
+      "drill_mm": 0.4,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 2920.9,
+        "layer": "In2.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 1.245,
+      "drill_mm": 0.4,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 2920.9,
+        "layer": "In2.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     }
+    ],
+    "w_mm": 2.3,
+    "x_mm": 151.421,
+    "y_mm": 79.064,
+    "zones_at_pad": [
+     {
+      "area_mm2": 2697.7,
+      "layer": "F.Cu"
+     },
+     {
+      "area_mm2": 2504.0,
+      "layer": "B.Cu"
+     },
+     {
+      "area_mm2": 4476.8,
+      "layer": "In1.Cu"
+     },
+     {
+      "area_mm2": 2920.9,
+      "layer": "In2.Cu"
+     },
+     {
+      "area_mm2": 3784.6,
+      "layer": "In3.Cu"
+     },
+     {
+      "area_mm2": 4513.4,
+      "layer": "In4.Cu"
+     }
+    ]
+   },
+   "footprint": "Package_DFN_QFN:DFN-8-1EP_4x4mm_P0.8mm_EP2.3x3.24mm",
+   "n_pads": 13,
+   "x_mm": 151.421,
+   "y_mm": 79.064
+  },
+  "U23": {
+   "ep": {
+    "fcu_fill_local_mm2": {
+     "3": 10.51,
+     "5": 12.92
+    },
+    "l_mm": 3.24,
+    "net": "GND",
+    "number": "9",
+    "track_area_mm2": 0.963,
+    "track_w_mm": 0.4,
+    "vias": [
+     {
+      "d_mm": 0.034,
+      "drill_mm": 0.4,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 2920.9,
+        "layer": "In2.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 1.201,
+      "drill_mm": 0.4,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 2920.9,
+        "layer": "In2.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 1.201,
+      "drill_mm": 0.4,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 2920.9,
+        "layer": "In2.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     }
+    ],
+    "w_mm": 2.3,
+    "x_mm": 121.15,
+    "y_mm": 80.709,
+    "zones_at_pad": [
+     {
+      "area_mm2": 2697.7,
+      "layer": "F.Cu"
+     },
+     {
+      "area_mm2": 2504.0,
+      "layer": "B.Cu"
+     },
+     {
+      "area_mm2": 4476.8,
+      "layer": "In1.Cu"
+     },
+     {
+      "area_mm2": 2920.9,
+      "layer": "In2.Cu"
+     },
+     {
+      "area_mm2": 3784.6,
+      "layer": "In3.Cu"
+     },
+     {
+      "area_mm2": 4513.4,
+      "layer": "In4.Cu"
+     }
+    ]
+   },
+   "footprint": "Package_DFN_QFN:DFN-8-1EP_4x4mm_P0.8mm_EP2.3x3.24mm",
+   "n_pads": 13,
+   "x_mm": 121.15,
+   "y_mm": 80.709
+  },
+  "U24": {
+   "ep": {
+    "fcu_fill_local_mm2": {
+     "3": 17.35,
+     "5": 38.92
+    },
+    "l_mm": 3.24,
+    "net": "GND",
+    "number": "9",
+    "track_area_mm2": 0.206,
+    "track_w_mm": 0.0,
+    "vias": [
+     {
+      "d_mm": 0.481,
+      "drill_mm": 0.4,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 0.579,
+      "drill_mm": 0.4,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 1.176,
+      "drill_mm": 0.4,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 1.211,
+      "drill_mm": 0.4,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 1.219,
+      "drill_mm": 0.4,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 1.253,
+      "drill_mm": 0.4,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     }
+    ],
+    "w_mm": 2.3,
+    "x_mm": 157.369,
+    "y_mm": 70.361,
+    "zones_at_pad": [
+     {
+      "area_mm2": 2697.7,
+      "layer": "F.Cu"
+     },
+     {
+      "area_mm2": 4476.8,
+      "layer": "In1.Cu"
+     },
+     {
+      "area_mm2": 3784.6,
+      "layer": "In3.Cu"
+     },
+     {
+      "area_mm2": 4513.4,
+      "layer": "In4.Cu"
+     }
+    ]
+   },
+   "footprint": "Package_DFN_QFN:DFN-8-1EP_4x4mm_P0.8mm_EP2.3x3.24mm",
+   "n_pads": 13,
+   "x_mm": 157.369,
+   "y_mm": 70.361
+  },
+  "U25": {
+   "ep": {
+    "fcu_fill_local_mm2": {
+     "3": 9.78,
+     "5": 14.54
+    },
+    "l_mm": 2.6,
+    "net": "GND",
+    "number": "7",
+    "track_area_mm2": 0.867,
+    "track_w_mm": 0.5,
+    "vias": [
+     {
+      "d_mm": 0.394,
+      "drill_mm": 0.254,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 2920.9,
+        "layer": "In2.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 0.456,
+      "drill_mm": 0.254,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 2920.9,
+        "layer": "In2.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 0.778,
+      "drill_mm": 0.254,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 2920.9,
+        "layer": "In2.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     },
+     {
+      "d_mm": 0.811,
+      "drill_mm": 0.254,
+      "planes": [
+       {
+        "area_mm2": 4476.8,
+        "layer": "In1.Cu"
+       },
+       {
+        "area_mm2": 2920.9,
+        "layer": "In2.Cu"
+       },
+       {
+        "area_mm2": 3784.6,
+        "layer": "In3.Cu"
+       },
+       {
+        "area_mm2": 4513.4,
+        "layer": "In4.Cu"
+       }
+      ]
+     }
+    ],
+    "w_mm": 1.7,
+    "x_mm": 119.11,
+    "y_mm": 89.45,
+    "zones_at_pad": [
+     {
+      "area_mm2": 2697.7,
+      "layer": "F.Cu"
+     },
+     {
+      "area_mm2": 2504.0,
+      "layer": "B.Cu"
+     },
+     {
+      "area_mm2": 4476.8,
+      "layer": "In1.Cu"
+     },
+     {
+      "area_mm2": 2920.9,
+      "layer": "In2.Cu"
+     },
+     {
+      "area_mm2": 3784.6,
+      "layer": "In3.Cu"
+     },
+     {
+      "area_mm2": 4513.4,
+      "layer": "In4.Cu"
+     }
+    ]
+   },
+   "footprint": "Package_DFN_QFN:DFN-6-1EP_3x3mm_P0.95mm_EP1.7x2.6mm",
+   "n_pads": 13,
+   "x_mm": 119.11,
+   "y_mm": 89.45
+  },
+  "U30": {
+   "footprint": "fmcw3:FTG256",
+   "n_pads": 256,
+   "x_mm": 134.504,
+   "y_mm": 94.739
+  },
+  "U39": {
+   "footprint": "fmcw3:SOT-23-5",
+   "n_pads": 5,
+   "pads": [
+    {
+     "fcu_fill_local_mm2": {
+      "3": 0.0,
+      "5": 0.0
+     },
+     "l_mm": 1.05,
+     "net": "/3V8",
+     "number": "1",
+     "track_area_mm2": 1.829,
+     "track_w_mm": 0.3,
+     "vias": [
+      {
+       "d_mm": 0.81,
+       "drill_mm": 0.25,
+       "planes": [
+        {
+         "area_mm2": 384.4,
+         "layer": "In2.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 0.831,
+       "drill_mm": 0.25,
+       "planes": [
+        {
+         "area_mm2": 384.4,
+         "layer": "In2.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 2.064,
+       "drill_mm": 0.25,
+       "planes": [
+        {
+         "area_mm2": 384.4,
+         "layer": "In2.Cu"
+        }
+       ]
+      }
+     ],
+     "w_mm": 0.6,
+     "x_mm": 158.58,
+     "y_mm": 85.552,
+     "zones_at_pad": [
+      {
+       "area_mm2": 384.4,
+       "layer": "In2.Cu"
+      }
+     ]
+    },
+    {
+     "fcu_fill_local_mm2": {
+      "3": 4.44,
+      "5": 8.2
+     },
+     "l_mm": 1.05,
+     "net": "GND",
+     "number": "2",
+     "track_area_mm2": 1.207,
+     "track_w_mm": 0.5,
+     "vias": [
+      {
+       "d_mm": 0.777,
+       "drill_mm": 0.254,
+       "planes": [
+        {
+         "area_mm2": 4476.8,
+         "layer": "In1.Cu"
+        },
+        {
+         "area_mm2": 3784.6,
+         "layer": "In3.Cu"
+        },
+        {
+         "area_mm2": 4513.4,
+         "layer": "In4.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 2.336,
+       "drill_mm": 0.254,
+       "planes": [
+        {
+         "area_mm2": 4476.8,
+         "layer": "In1.Cu"
+        },
+        {
+         "area_mm2": 3784.6,
+         "layer": "In3.Cu"
+        },
+        {
+         "area_mm2": 4513.4,
+         "layer": "In4.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 2.858,
+       "drill_mm": 0.254,
+       "planes": [
+        {
+         "area_mm2": 4476.8,
+         "layer": "In1.Cu"
+        },
+        {
+         "area_mm2": 2920.9,
+         "layer": "In2.Cu"
+        },
+        {
+         "area_mm2": 3784.6,
+         "layer": "In3.Cu"
+        },
+        {
+         "area_mm2": 4513.4,
+         "layer": "In4.Cu"
+        }
+       ]
+      }
+     ],
+     "w_mm": 0.6,
+     "x_mm": 157.63,
+     "y_mm": 85.552,
+     "zones_at_pad": [
+      {
+       "area_mm2": 2697.7,
+       "layer": "F.Cu"
+      },
+      {
+       "area_mm2": 4476.8,
+       "layer": "In1.Cu"
+      },
+      {
+       "area_mm2": 4513.4,
+       "layer": "In4.Cu"
+      }
+     ]
+    },
+    {
+     "fcu_fill_local_mm2": {
+      "3": 0.0,
+      "5": 0.0
+     },
+     "l_mm": 1.05,
+     "net": "/3V8",
+     "number": "3",
+     "track_area_mm2": 2.664,
+     "track_w_mm": 0.5,
+     "vias": [
+      {
+       "d_mm": 0.852,
+       "drill_mm": 0.25,
+       "planes": [
+        {
+         "area_mm2": 384.4,
+         "layer": "In2.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 1.842,
+       "drill_mm": 0.25,
+       "planes": [
+        {
+         "area_mm2": 384.4,
+         "layer": "In2.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 2.328,
+       "drill_mm": 0.25,
+       "planes": [
+        {
+         "area_mm2": 384.4,
+         "layer": "In2.Cu"
+        }
+       ]
+      }
+     ],
+     "w_mm": 0.6,
+     "x_mm": 156.68,
+     "y_mm": 85.552,
+     "zones_at_pad": [
+      {
+       "area_mm2": 384.4,
+       "layer": "In2.Cu"
+      }
+     ]
+    },
+    {
+     "fcu_fill_local_mm2": {},
+     "l_mm": 1.25,
+     "net": "",
+     "number": "4",
+     "track_area_mm2": 0.0,
+     "track_w_mm": 0.0,
+     "vias": [],
+     "w_mm": 0.6,
+     "x_mm": 156.68,
+     "y_mm": 88.152,
+     "zones_at_pad": []
+    },
+    {
+     "fcu_fill_local_mm2": {
+      "3": 6.39,
+      "5": 6.39
+     },
+     "l_mm": 1.25,
+     "net": "/fpga/adc/3V0",
+     "number": "5",
+     "track_area_mm2": 0.0,
+     "track_w_mm": 0.0,
+     "vias": [
+      {
+       "d_mm": 0.985,
+       "drill_mm": 0.254,
+       "planes": [
+        {
+         "area_mm2": 60.3,
+         "layer": "In2.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 1.064,
+       "drill_mm": 0.254,
+       "planes": [
+        {
+         "area_mm2": 60.3,
+         "layer": "In2.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 1.241,
+       "drill_mm": 0.254,
+       "planes": [
+        {
+         "area_mm2": 60.3,
+         "layer": "In2.Cu"
+        }
+       ]
+      },
+      {
+       "d_mm": 1.721,
+       "drill_mm": 0.254,
+       "planes": [
+        {
+         "area_mm2": 60.3,
+         "layer": "In2.Cu"
+        }
+       ]
+      }
+     ],
+     "w_mm": 0.6,
+     "x_mm": 158.58,
+     "y_mm": 88.152,
+     "zones_at_pad": [
+      {
+       "area_mm2": 6.4,
+       "layer": "F.Cu"
+      },
+      {
+       "area_mm2": 60.3,
+       "layer": "In2.Cu"
+      }
+     ]
+    }
+   ],
+   "x_mm": 157.63,
+   "y_mm": 86.852
+  },
+  "U8": {
+   "footprint": "Housings_DFN_QFN:QFN-64-1EP_9x9mm_Pitch0.5mm",
+   "n_pads": 80,
+   "x_mm": 154.156,
+   "y_mm": 94.588
+  }
+ },
+ "source": "kicad/fmcw3.kicad_pcb read with pcbnew 10.0.5",
+ "stackup": [
+  {
+   "name": "F.Cu",
+   "t_mm": 0.0432,
+   "type": "copper"
+  },
+  {
+   "name": "dielectric 1",
+   "t_mm": 0.1107,
+   "type": "prepreg"
+  },
+  {
+   "name": "In1.Cu",
+   "t_mm": 0.0175,
+   "type": "copper"
+  },
+  {
+   "name": "dielectric 2",
+   "t_mm": 0.1016,
+   "type": "core"
+  },
+  {
+   "name": "In2.Cu",
+   "t_mm": 0.0175,
+   "type": "copper"
+  },
+  {
+   "name": "dielectric 3",
+   "t_mm": 0.9256,
+   "type": "prepreg"
+  },
+  {
+   "name": "In3.Cu",
+   "t_mm": 0.0175,
+   "type": "copper"
+  },
+  {
+   "name": "dielectric 4",
+   "t_mm": 0.1016,
+   "type": "core"
+  },
+  {
+   "name": "In4.Cu",
+   "t_mm": 0.0175,
+   "type": "copper"
+  },
+  {
+   "name": "dielectric 5",
+   "t_mm": 0.1107,
+   "type": "prepreg"
+  },
+  {
+   "name": "B.Cu",
+   "t_mm": 0.0432,
+   "type": "copper"
+  }
+ ]
+}

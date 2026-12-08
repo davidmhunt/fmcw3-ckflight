@@ -1,0 +1,2145 @@
+{
+ "board_rise": {
+  "typ": {
+   "avg_c": 65.4
+  },
+  "worst": {
+   "avg_c": 114.9
+  }
+ },
+ "cases": {
+  "typ": {
+   "board_avg_rise_c": 65.4,
+   "board_total_w": 6.476,
+   "by_ambient": {
+    "goal": {
+     "U14": {
+      "margin_c": -45.5,
+      "p_w": 2.3246,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 0.0,
+      "rise_package_c": 45.1,
+      "rise_spreading_c": 20.0,
+      "t_plate_c": 170.4,
+      "tj_c": 215.5
+     },
+     "U17": {
+      "margin_c": -7.0,
+      "p_w": 0.056,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 1.2,
+      "rise_package_c": 4.8,
+      "rise_spreading_c": 0.6,
+      "t_plate_c": 152.2,
+      "tj_c": 157.0
+     },
+     "U18": {
+      "margin_c": -9.5,
+      "p_w": 0.0888,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 0.6,
+      "rise_package_c": 7.5,
+      "rise_spreading_c": 1.0,
+      "t_plate_c": 151.9,
+      "tj_c": 159.5
+     },
+     "U19": {
+      "margin_c": -22.8,
+      "p_w": 0.2159,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 1.6,
+      "rise_package_c": 18.3,
+      "rise_spreading_c": 2.4,
+      "t_plate_c": 154.4,
+      "tj_c": 172.8
+     },
+     "U20": {
+      "margin_c": -37.6,
+      "p_w": 0.1329,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 2.6,
+      "rise_package_c": 8.1,
+      "rise_spreading_c": 1.5,
+      "t_plate_c": 154.4,
+      "tj_c": 162.6
+     },
+     "U21": {
+      "margin_c": -28.3,
+      "p_w": 0.0039,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 2.7,
+      "rise_package_c": 0.2,
+      "rise_spreading_c": 0.0,
+      "t_plate_c": 153.1,
+      "tj_c": 153.3
+     },
+     "U22": {
+      "margin_c": -33.6,
+      "p_w": 0.4466,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 1.6,
+      "rise_package_c": 2.8,
+      "rise_spreading_c": 3.8,
+      "t_plate_c": 155.8,
+      "tj_c": 158.6
+     },
+     "U23": {
+      "margin_c": -29.1,
+      "p_w": 0.1921,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 0.5,
+      "rise_package_c": 1.6,
+      "rise_spreading_c": 1.6,
+      "t_plate_c": 152.5,
+      "tj_c": 154.1
+     },
+     "U24": {
+      "margin_c": -27.6,
+      "p_w": 0.0174,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 2.0,
+      "rise_package_c": 0.1,
+      "rise_spreading_c": 0.1,
+      "t_plate_c": 152.5,
+      "tj_c": 152.6
+     },
+     "U25": {
+      "margin_c": -28.1,
+      "p_w": 0.0534,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 1.4,
+      "rise_package_c": 0.8,
+      "rise_spreading_c": 0.5,
+      "t_plate_c": 152.3,
+      "tj_c": 153.1
+     },
+     "U30": {
+      "margin_c": -53.8,
+      "p_w": 0.314,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 0.2,
+      "rise_package_c": 2.0,
+      "rise_spreading_c": 1.2,
+      "t_plate_c": 151.8,
+      "tj_c": 153.8
+     },
+     "U39": {
+      "margin_c": -33.2,
+      "p_w": 0.0636,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 2.8,
+      "rise_package_c": 4.2,
+      "rise_spreading_c": 0.7,
+      "t_plate_c": 153.9,
+      "tj_c": 158.2
+     },
+     "U8": {
+      "margin_c": -29.2,
+      "p_w": 0.2636,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 0.9,
+      "rise_package_c": 1.4,
+      "rise_spreading_c": 1.5,
+      "t_plate_c": 152.8,
+      "tj_c": 154.2
+     }
+    },
+    "required": {
+     "U14": {
+      "margin_c": -30.5,
+      "p_w": 2.3246,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 0.0,
+      "rise_package_c": 45.1,
+      "rise_spreading_c": 20.0,
+      "t_plate_c": 155.4,
+      "tj_c": 200.5
+     },
+     "U17": {
+      "margin_c": 8.0,
+      "p_w": 0.056,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 1.2,
+      "rise_package_c": 4.8,
+      "rise_spreading_c": 0.6,
+      "t_plate_c": 137.2,
+      "tj_c": 142.0
+     },
+     "U18": {
+      "margin_c": 5.5,
+      "p_w": 0.0888,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 0.6,
+      "rise_package_c": 7.5,
+      "rise_spreading_c": 1.0,
+      "t_plate_c": 136.9,
+      "tj_c": 144.5
+     },
+     "U19": {
+      "margin_c": -7.8,
+      "p_w": 0.2159,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 1.6,
+      "rise_package_c": 18.3,
+      "rise_spreading_c": 2.4,
+      "t_plate_c": 139.4,
+      "tj_c": 157.8
+     },
+     "U20": {
+      "margin_c": -22.6,
+      "p_w": 0.1329,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 2.6,
+      "rise_package_c": 8.1,
+      "rise_spreading_c": 1.5,
+      "t_plate_c": 139.4,
+      "tj_c": 147.6
+     },
+     "U21": {
+      "margin_c": -13.3,
+      "p_w": 0.0039,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 2.7,
+      "rise_package_c": 0.2,
+      "rise_spreading_c": 0.0,
+      "t_plate_c": 138.1,
+      "tj_c": 138.3
+     },
+     "U22": {
+      "margin_c": -18.6,
+      "p_w": 0.4466,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 1.6,
+      "rise_package_c": 2.8,
+      "rise_spreading_c": 3.8,
+      "t_plate_c": 140.8,
+      "tj_c": 143.6
+     },
+     "U23": {
+      "margin_c": -14.1,
+      "p_w": 0.1921,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 0.5,
+      "rise_package_c": 1.6,
+      "rise_spreading_c": 1.6,
+      "t_plate_c": 137.5,
+      "tj_c": 139.1
+     },
+     "U24": {
+      "margin_c": -12.6,
+      "p_w": 0.0174,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 2.0,
+      "rise_package_c": 0.1,
+      "rise_spreading_c": 0.1,
+      "t_plate_c": 137.5,
+      "tj_c": 137.6
+     },
+     "U25": {
+      "margin_c": -13.1,
+      "p_w": 0.0534,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 1.4,
+      "rise_package_c": 0.8,
+      "rise_spreading_c": 0.5,
+      "t_plate_c": 137.3,
+      "tj_c": 138.1
+     },
+     "U30": {
+      "margin_c": -38.8,
+      "p_w": 0.314,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 0.2,
+      "rise_package_c": 2.0,
+      "rise_spreading_c": 1.2,
+      "t_plate_c": 136.8,
+      "tj_c": 138.8
+     },
+     "U39": {
+      "margin_c": -18.2,
+      "p_w": 0.0636,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 2.8,
+      "rise_package_c": 4.2,
+      "rise_spreading_c": 0.7,
+      "t_plate_c": 138.9,
+      "tj_c": 143.2
+     },
+     "U8": {
+      "margin_c": -14.2,
+      "p_w": 0.2636,
+      "rise_avg_c": 65.4,
+      "rise_neighbours_c": 0.9,
+      "rise_package_c": 1.4,
+      "rise_spreading_c": 1.5,
+      "t_plate_c": 137.8,
+      "tj_c": 139.2
+     }
+    }
+   },
+   "copper": "typ",
+   "copper_t_um": 100.85,
+   "h": 10.0,
+   "packages": {
+    "U14": {
+     "ep_pad_mm2": 6.25,
+     "method": "ep",
+     "n_vias": 9,
+     "note": "theta JC 17.0 C/W + the 6.2 mm^2 pad through the prepreg and its F.Cu copper in parallel with 9 GND vias to L2",
+     "r_leads_C_W": 2.398141134593826,
+     "r_top_C_W": 11.217341485687028,
+     "r_via_each_C_W": 27.45225221110847,
+     "theta_pkg_C_W": 17.0,
+     "total_C_W": 19.398141134593825
+    },
+    "U17": {
+     "jedec_plane_C_W": 22.83542646359324,
+     "method": "corr",
+     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 107.8,
+     "total_C_W": 84.96457353640676
+    },
+    "U18": {
+     "jedec_plane_C_W": 22.83542646359324,
+     "method": "corr",
+     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 107.8,
+     "total_C_W": 84.96457353640676
+    },
+    "U19": {
+     "jedec_plane_C_W": 22.83542646359324,
+     "method": "corr",
+     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 107.8,
+     "total_C_W": 84.96457353640676
+    },
+    "U20": {
+     "method": "lead",
+     "note": "theta JB 45.8 C/W + the GND lead (pin 2) to L2: 15.43 C/W",
+     "r_leads_C_W": 15.43,
+     "theta_pkg_C_W": 45.8,
+     "total_C_W": 61.23
+    },
+    "U21": {
+     "jedec_plane_C_W": 20.920536490275158,
+     "method": "corr",
+     "note": "theta JA 63.4 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 63.4,
+     "total_C_W": 42.47946350972484
+    },
+    "U22": {
+     "ep_pad_mm2": 7.452,
+     "method": "ep",
+     "n_vias": 6,
+     "note": "theta JC 4.0 C/W + the 7.5 mm^2 pad through the prepreg and its F.Cu copper in parallel with 6 GND vias to L2",
+     "r_leads_C_W": 2.2345149148843566,
+     "r_top_C_W": 10.666499625652605,
+     "r_via_each_C_W": 16.96003016183664,
+     "theta_pkg_C_W": 4.0,
+     "total_C_W": 6.234514914884357
+    },
+    "U23": {
+     "ep_pad_mm2": 7.452,
+     "method": "ep",
+     "n_vias": 3,
+     "note": "theta JC 4.0 C/W + the 7.5 mm^2 pad through the prepreg and its F.Cu copper in parallel with 3 GND vias to L2",
+     "r_leads_C_W": 4.3116225936331265,
+     "r_top_C_W": 18.167030870801014,
+     "r_via_each_C_W": 16.96003016183664,
+     "theta_pkg_C_W": 4.0,
+     "total_C_W": 8.311622593633126
+    },
+    "U24": {
+     "ep_pad_mm2": 7.452,
+     "method": "ep",
+     "n_vias": 6,
+     "note": "theta JC 4.0 C/W + the 7.5 mm^2 pad through the prepreg and its F.Cu copper in parallel with 6 GND vias to L2",
+     "r_leads_C_W": 2.2335041112399594,
+     "r_top_C_W": 10.643506213421873,
+     "r_via_each_C_W": 16.96003016183664,
+     "theta_pkg_C_W": 4.0,
+     "total_C_W": 6.233504111239959
+    },
+    "U25": {
+     "ep_pad_mm2": 4.42,
+     "method": "ep",
+     "n_vias": 4,
+     "note": "theta JC 10.0 C/W + the 4.4 mm^2 pad through the prepreg and its F.Cu copper in parallel with 4 GND vias to L2",
+     "r_leads_C_W": 5.143943648269972,
+     "r_top_C_W": 20.53563557333602,
+     "r_via_each_C_W": 27.45225221110847,
+     "theta_pkg_C_W": 10.0,
+     "total_C_W": 15.143943648269971
+    },
+    "U30": {
+     "jedec_plane_C_W": 11.787677945924296,
+     "method": "corr",
+     "note": "theta JA 18.2 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 18.2,
+     "total_C_W": 6.4123220540757035
+    },
+    "U39": {
+     "method": "lead",
+     "note": "theta JB 45.8 C/W + the GND lead (pin 2) to L2: 20.93 C/W",
+     "r_leads_C_W": 20.93,
+     "theta_pkg_C_W": 45.8,
+     "total_C_W": 66.72999999999999
+    },
+    "U8": {
+     "jedec_plane_C_W": 14.84258020977638,
+     "method": "corr",
+     "note": "theta JA 20.0 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 20.0,
+     "total_C_W": 5.157419790223621
+    }
+   },
+   "r_plane_c_w": {
+    "U14": 18.68,
+    "U17": 21.13,
+    "U18": 21.13,
+    "U19": 21.13,
+    "U20": 21.13,
+    "U21": 19.81,
+    "U22": 18.68,
+    "U23": 18.68,
+    "U24": 18.68,
+    "U25": 19.81,
+    "U30": 14.01,
+    "U39": 21.13,
+    "U8": 15.73
+   }
+  },
+  "worst": {
+   "board_avg_rise_c": 114.9,
+   "board_total_w": 11.375,
+   "by_ambient": {
+    "goal": {
+     "U14": {
+      "margin_c": -165.1,
+      "p_w": 3.1286,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 0.3,
+      "rise_package_c": 60.7,
+      "rise_spreading_c": 74.3,
+      "t_plate_c": 274.4,
+      "tj_c": 335.1
+     },
+     "U17": {
+      "margin_c": -70.7,
+      "p_w": 0.1195,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 7.0,
+      "rise_package_c": 10.2,
+      "rise_spreading_c": 3.7,
+      "t_plate_c": 210.6,
+      "tj_c": 220.7
+     },
+     "U18": {
+      "margin_c": -84.2,
+      "p_w": 0.2712,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 3.0,
+      "rise_package_c": 23.0,
+      "rise_spreading_c": 8.3,
+      "t_plate_c": 211.2,
+      "tj_c": 234.2
+     },
+     "U19": {
+      "margin_c": -88.1,
+      "p_w": 0.2465,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 9.7,
+      "rise_package_c": 20.9,
+      "rise_spreading_c": 7.6,
+      "t_plate_c": 217.2,
+      "tj_c": 238.1
+     },
+     "U20": {
+      "margin_c": -107.3,
+      "p_w": 0.2057,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 13.5,
+      "rise_package_c": 12.6,
+      "rise_spreading_c": 6.3,
+      "t_plate_c": 219.7,
+      "tj_c": 232.3
+     },
+     "U21": {
+      "margin_c": -89.1,
+      "p_w": 0.0086,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 13.7,
+      "rise_package_c": 0.4,
+      "rise_spreading_c": 0.2,
+      "t_plate_c": 213.8,
+      "tj_c": 214.1
+     },
+     "U22": {
+      "margin_c": -111.5,
+      "p_w": 1.0262,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 5.9,
+      "rise_package_c": 6.4,
+      "rise_spreading_c": 24.4,
+      "t_plate_c": 230.1,
+      "tj_c": 236.5
+     },
+     "U23": {
+      "margin_c": -101.1,
+      "p_w": 0.6383,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 5.8,
+      "rise_package_c": 5.3,
+      "rise_spreading_c": 15.2,
+      "t_plate_c": 220.8,
+      "tj_c": 226.1
+     },
+     "U24": {
+      "margin_c": -85.4,
+      "p_w": 0.0401,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 9.4,
+      "rise_package_c": 0.2,
+      "rise_spreading_c": 1.0,
+      "t_plate_c": 210.2,
+      "tj_c": 210.4
+     },
+     "U25": {
+      "margin_c": -101.9,
+      "p_w": 0.3959,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 10.4,
+      "rise_package_c": 6.0,
+      "rise_spreading_c": 10.7,
+      "t_plate_c": 220.9,
+      "tj_c": 226.9
+     },
+     "U30": {
+      "margin_c": -129.0,
+      "p_w": 1.7173,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 1.5,
+      "rise_package_c": 11.0,
+      "rise_spreading_c": 16.7,
+      "t_plate_c": 218.0,
+      "tj_c": 229.0
+     },
+     "U39": {
+      "margin_c": -98.0,
+      "p_w": 0.098,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 13.6,
+      "rise_package_c": 6.5,
+      "rise_spreading_c": 3.0,
+      "t_plate_c": 216.5,
+      "tj_c": 223.0
+     },
+     "U8": {
+      "margin_c": -88.1,
+      "p_w": 0.3973,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 5.1,
+      "rise_package_c": 2.0,
+      "rise_spreading_c": 6.0,
+      "t_plate_c": 211.0,
+      "tj_c": 213.1
+     }
+    },
+    "required": {
+     "U14": {
+      "margin_c": -150.1,
+      "p_w": 3.1286,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 0.3,
+      "rise_package_c": 60.7,
+      "rise_spreading_c": 74.3,
+      "t_plate_c": 259.4,
+      "tj_c": 320.1
+     },
+     "U17": {
+      "margin_c": -55.7,
+      "p_w": 0.1195,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 7.0,
+      "rise_package_c": 10.2,
+      "rise_spreading_c": 3.7,
+      "t_plate_c": 195.6,
+      "tj_c": 205.7
+     },
+     "U18": {
+      "margin_c": -69.2,
+      "p_w": 0.2712,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 3.0,
+      "rise_package_c": 23.0,
+      "rise_spreading_c": 8.3,
+      "t_plate_c": 196.2,
+      "tj_c": 219.2
+     },
+     "U19": {
+      "margin_c": -73.1,
+      "p_w": 0.2465,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 9.7,
+      "rise_package_c": 20.9,
+      "rise_spreading_c": 7.6,
+      "t_plate_c": 202.2,
+      "tj_c": 223.1
+     },
+     "U20": {
+      "margin_c": -92.3,
+      "p_w": 0.2057,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 13.5,
+      "rise_package_c": 12.6,
+      "rise_spreading_c": 6.3,
+      "t_plate_c": 204.7,
+      "tj_c": 217.3
+     },
+     "U21": {
+      "margin_c": -74.1,
+      "p_w": 0.0086,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 13.7,
+      "rise_package_c": 0.4,
+      "rise_spreading_c": 0.2,
+      "t_plate_c": 198.8,
+      "tj_c": 199.1
+     },
+     "U22": {
+      "margin_c": -96.5,
+      "p_w": 1.0262,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 5.9,
+      "rise_package_c": 6.4,
+      "rise_spreading_c": 24.4,
+      "t_plate_c": 215.1,
+      "tj_c": 221.5
+     },
+     "U23": {
+      "margin_c": -86.1,
+      "p_w": 0.6383,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 5.8,
+      "rise_package_c": 5.3,
+      "rise_spreading_c": 15.2,
+      "t_plate_c": 205.8,
+      "tj_c": 211.1
+     },
+     "U24": {
+      "margin_c": -70.4,
+      "p_w": 0.0401,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 9.4,
+      "rise_package_c": 0.2,
+      "rise_spreading_c": 1.0,
+      "t_plate_c": 195.2,
+      "tj_c": 195.4
+     },
+     "U25": {
+      "margin_c": -86.9,
+      "p_w": 0.3959,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 10.4,
+      "rise_package_c": 6.0,
+      "rise_spreading_c": 10.7,
+      "t_plate_c": 205.9,
+      "tj_c": 211.9
+     },
+     "U30": {
+      "margin_c": -114.0,
+      "p_w": 1.7173,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 1.5,
+      "rise_package_c": 11.0,
+      "rise_spreading_c": 16.7,
+      "t_plate_c": 203.0,
+      "tj_c": 214.0
+     },
+     "U39": {
+      "margin_c": -83.0,
+      "p_w": 0.098,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 13.6,
+      "rise_package_c": 6.5,
+      "rise_spreading_c": 3.0,
+      "t_plate_c": 201.5,
+      "tj_c": 208.0
+     },
+     "U8": {
+      "margin_c": -73.1,
+      "p_w": 0.3973,
+      "rise_avg_c": 114.9,
+      "rise_neighbours_c": 5.1,
+      "rise_package_c": 2.0,
+      "rise_spreading_c": 6.0,
+      "t_plate_c": 196.0,
+      "tj_c": 198.1
+     }
+    }
+   },
+   "copper": "worst",
+   "copper_t_um": 35.0,
+   "h": 10.0,
+   "packages": {
+    "U14": {
+     "ep_pad_mm2": 6.25,
+     "method": "ep",
+     "n_vias": 9,
+     "note": "theta JC 17.0 C/W + the 6.2 mm^2 pad through the prepreg and its F.Cu copper in parallel with 9 GND vias to L2",
+     "r_leads_C_W": 2.398141134593826,
+     "r_top_C_W": 11.217341485687028,
+     "r_via_each_C_W": 27.45225221110847,
+     "theta_pkg_C_W": 17.0,
+     "total_C_W": 19.398141134593825
+    },
+    "U17": {
+     "jedec_plane_C_W": 22.83542646359324,
+     "method": "corr",
+     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 107.8,
+     "total_C_W": 84.96457353640676
+    },
+    "U18": {
+     "jedec_plane_C_W": 22.83542646359324,
+     "method": "corr",
+     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 107.8,
+     "total_C_W": 84.96457353640676
+    },
+    "U19": {
+     "jedec_plane_C_W": 22.83542646359324,
+     "method": "corr",
+     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 107.8,
+     "total_C_W": 84.96457353640676
+    },
+    "U20": {
+     "method": "lead",
+     "note": "theta JB 45.8 C/W + the GND lead (pin 2) to L2: 15.43 C/W",
+     "r_leads_C_W": 15.43,
+     "theta_pkg_C_W": 45.8,
+     "total_C_W": 61.23
+    },
+    "U21": {
+     "jedec_plane_C_W": 20.920536490275158,
+     "method": "corr",
+     "note": "theta JA 63.4 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 63.4,
+     "total_C_W": 42.47946350972484
+    },
+    "U22": {
+     "ep_pad_mm2": 7.452,
+     "method": "ep",
+     "n_vias": 6,
+     "note": "theta JC 4.0 C/W + the 7.5 mm^2 pad through the prepreg and its F.Cu copper in parallel with 6 GND vias to L2",
+     "r_leads_C_W": 2.2345149148843566,
+     "r_top_C_W": 10.666499625652605,
+     "r_via_each_C_W": 16.96003016183664,
+     "theta_pkg_C_W": 4.0,
+     "total_C_W": 6.234514914884357
+    },
+    "U23": {
+     "ep_pad_mm2": 7.452,
+     "method": "ep",
+     "n_vias": 3,
+     "note": "theta JC 4.0 C/W + the 7.5 mm^2 pad through the prepreg and its F.Cu copper in parallel with 3 GND vias to L2",
+     "r_leads_C_W": 4.3116225936331265,
+     "r_top_C_W": 18.167030870801014,
+     "r_via_each_C_W": 16.96003016183664,
+     "theta_pkg_C_W": 4.0,
+     "total_C_W": 8.311622593633126
+    },
+    "U24": {
+     "ep_pad_mm2": 7.452,
+     "method": "ep",
+     "n_vias": 6,
+     "note": "theta JC 4.0 C/W + the 7.5 mm^2 pad through the prepreg and its F.Cu copper in parallel with 6 GND vias to L2",
+     "r_leads_C_W": 2.2335041112399594,
+     "r_top_C_W": 10.643506213421873,
+     "r_via_each_C_W": 16.96003016183664,
+     "theta_pkg_C_W": 4.0,
+     "total_C_W": 6.233504111239959
+    },
+    "U25": {
+     "ep_pad_mm2": 4.42,
+     "method": "ep",
+     "n_vias": 4,
+     "note": "theta JC 10.0 C/W + the 4.4 mm^2 pad through the prepreg and its F.Cu copper in parallel with 4 GND vias to L2",
+     "r_leads_C_W": 5.143943648269972,
+     "r_top_C_W": 20.53563557333602,
+     "r_via_each_C_W": 27.45225221110847,
+     "theta_pkg_C_W": 10.0,
+     "total_C_W": 15.143943648269971
+    },
+    "U30": {
+     "jedec_plane_C_W": 11.787677945924296,
+     "method": "corr",
+     "note": "theta JA 18.2 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 18.2,
+     "total_C_W": 6.4123220540757035
+    },
+    "U39": {
+     "method": "lead",
+     "note": "theta JB 45.8 C/W + the GND lead (pin 2) to L2: 20.93 C/W",
+     "r_leads_C_W": 20.93,
+     "theta_pkg_C_W": 45.8,
+     "total_C_W": 66.72999999999999
+    },
+    "U8": {
+     "jedec_plane_C_W": 14.84258020977638,
+     "method": "corr",
+     "note": "theta JA 20.0 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 20.0,
+     "total_C_W": 5.157419790223621
+    }
+   },
+   "r_plane_c_w": {
+    "U14": 33.83,
+    "U17": 40.84,
+    "U18": 40.84,
+    "U19": 40.84,
+    "U20": 40.84,
+    "U21": 37.06,
+    "U22": 33.83,
+    "U23": 33.83,
+    "U24": 33.83,
+    "U25": 37.06,
+    "U30": 19.79,
+    "U39": 40.84,
+    "U8": 25.31
+   }
+  },
+  "worst_h15": {
+   "board_avg_rise_c": 76.6,
+   "board_total_w": 11.375,
+   "by_ambient": {
+    "goal": {
+     "U14": {
+      "margin_c": -124.8,
+      "p_w": 3.1286,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 0.3,
+      "rise_package_c": 60.7,
+      "rise_spreading_c": 72.3,
+      "t_plate_c": 234.1,
+      "tj_c": 294.8
+     },
+     "U17": {
+      "margin_c": -31.9,
+      "p_w": 0.1195,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 6.4,
+      "rise_package_c": 10.4,
+      "rise_spreading_c": 3.6,
+      "t_plate_c": 171.5,
+      "tj_c": 181.9
+     },
+     "U18": {
+      "margin_c": -46.0,
+      "p_w": 0.2712,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 2.7,
+      "rise_package_c": 23.7,
+      "rise_spreading_c": 8.1,
+      "t_plate_c": 172.4,
+      "tj_c": 196.0
+     },
+     "U19": {
+      "margin_c": -49.5,
+      "p_w": 0.2465,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 9.1,
+      "rise_package_c": 21.5,
+      "rise_spreading_c": 7.4,
+      "t_plate_c": 178.1,
+      "tj_c": 199.5
+     },
+     "U20": {
+      "margin_c": -68.0,
+      "p_w": 0.2057,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 12.7,
+      "rise_package_c": 12.6,
+      "rise_spreading_c": 6.2,
+      "t_plate_c": 180.4,
+      "tj_c": 193.0
+     },
+     "U21": {
+      "margin_c": -50.0,
+      "p_w": 0.0086,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 12.8,
+      "rise_package_c": 0.4,
+      "rise_spreading_c": 0.2,
+      "t_plate_c": 174.6,
+      "tj_c": 175.0
+     },
+     "U22": {
+      "margin_c": -72.1,
+      "p_w": 1.0262,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 5.4,
+      "rise_package_c": 6.4,
+      "rise_spreading_c": 23.7,
+      "t_plate_c": 190.7,
+      "tj_c": 197.1
+     },
+     "U23": {
+      "margin_c": -61.9,
+      "p_w": 0.6383,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 5.2,
+      "rise_package_c": 5.3,
+      "rise_spreading_c": 14.7,
+      "t_plate_c": 181.6,
+      "tj_c": 186.9
+     },
+     "U24": {
+      "margin_c": -46.4,
+      "p_w": 0.0401,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 8.7,
+      "rise_package_c": 0.2,
+      "rise_spreading_c": 0.9,
+      "t_plate_c": 171.2,
+      "tj_c": 171.4
+     },
+     "U25": {
+      "margin_c": -62.4,
+      "p_w": 0.3959,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 9.4,
+      "rise_package_c": 6.0,
+      "rise_spreading_c": 10.4,
+      "t_plate_c": 181.4,
+      "tj_c": 187.4
+     },
+     "U30": {
+      "margin_c": -93.4,
+      "p_w": 1.7173,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 1.3,
+      "rise_package_c": 14.7,
+      "rise_spreading_c": 15.8,
+      "t_plate_c": 178.7,
+      "tj_c": 193.4
+     },
+     "U39": {
+      "margin_c": -58.8,
+      "p_w": 0.098,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 12.8,
+      "rise_package_c": 6.5,
+      "rise_spreading_c": 2.9,
+      "t_plate_c": 177.3,
+      "tj_c": 183.8
+     },
+     "U8": {
+      "margin_c": -49.9,
+      "p_w": 0.3973,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 4.6,
+      "rise_package_c": 2.9,
+      "rise_spreading_c": 5.8,
+      "t_plate_c": 172.0,
+      "tj_c": 174.9
+     }
+    },
+    "required": {
+     "U14": {
+      "margin_c": -109.8,
+      "p_w": 3.1286,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 0.3,
+      "rise_package_c": 60.7,
+      "rise_spreading_c": 72.3,
+      "t_plate_c": 219.1,
+      "tj_c": 279.8
+     },
+     "U17": {
+      "margin_c": -16.9,
+      "p_w": 0.1195,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 6.4,
+      "rise_package_c": 10.4,
+      "rise_spreading_c": 3.6,
+      "t_plate_c": 156.5,
+      "tj_c": 166.9
+     },
+     "U18": {
+      "margin_c": -31.0,
+      "p_w": 0.2712,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 2.7,
+      "rise_package_c": 23.7,
+      "rise_spreading_c": 8.1,
+      "t_plate_c": 157.4,
+      "tj_c": 181.0
+     },
+     "U19": {
+      "margin_c": -34.5,
+      "p_w": 0.2465,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 9.1,
+      "rise_package_c": 21.5,
+      "rise_spreading_c": 7.4,
+      "t_plate_c": 163.1,
+      "tj_c": 184.5
+     },
+     "U20": {
+      "margin_c": -53.0,
+      "p_w": 0.2057,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 12.7,
+      "rise_package_c": 12.6,
+      "rise_spreading_c": 6.2,
+      "t_plate_c": 165.4,
+      "tj_c": 178.0
+     },
+     "U21": {
+      "margin_c": -35.0,
+      "p_w": 0.0086,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 12.8,
+      "rise_package_c": 0.4,
+      "rise_spreading_c": 0.2,
+      "t_plate_c": 159.6,
+      "tj_c": 160.0
+     },
+     "U22": {
+      "margin_c": -57.1,
+      "p_w": 1.0262,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 5.4,
+      "rise_package_c": 6.4,
+      "rise_spreading_c": 23.7,
+      "t_plate_c": 175.7,
+      "tj_c": 182.1
+     },
+     "U23": {
+      "margin_c": -46.9,
+      "p_w": 0.6383,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 5.2,
+      "rise_package_c": 5.3,
+      "rise_spreading_c": 14.7,
+      "t_plate_c": 166.6,
+      "tj_c": 171.9
+     },
+     "U24": {
+      "margin_c": -31.4,
+      "p_w": 0.0401,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 8.7,
+      "rise_package_c": 0.2,
+      "rise_spreading_c": 0.9,
+      "t_plate_c": 156.2,
+      "tj_c": 156.4
+     },
+     "U25": {
+      "margin_c": -47.4,
+      "p_w": 0.3959,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 9.4,
+      "rise_package_c": 6.0,
+      "rise_spreading_c": 10.4,
+      "t_plate_c": 166.4,
+      "tj_c": 172.4
+     },
+     "U30": {
+      "margin_c": -78.4,
+      "p_w": 1.7173,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 1.3,
+      "rise_package_c": 14.7,
+      "rise_spreading_c": 15.8,
+      "t_plate_c": 163.7,
+      "tj_c": 178.4
+     },
+     "U39": {
+      "margin_c": -43.8,
+      "p_w": 0.098,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 12.8,
+      "rise_package_c": 6.5,
+      "rise_spreading_c": 2.9,
+      "t_plate_c": 162.3,
+      "tj_c": 168.8
+     },
+     "U8": {
+      "margin_c": -34.9,
+      "p_w": 0.3973,
+      "rise_avg_c": 76.6,
+      "rise_neighbours_c": 4.6,
+      "rise_package_c": 2.9,
+      "rise_spreading_c": 5.8,
+      "t_plate_c": 157.0,
+      "tj_c": 159.9
+     }
+    }
+   },
+   "copper": "worst",
+   "copper_t_um": 35.0,
+   "h": 15.0,
+   "packages": {
+    "U14": {
+     "ep_pad_mm2": 6.25,
+     "method": "ep",
+     "n_vias": 9,
+     "note": "theta JC 17.0 C/W + the 6.2 mm^2 pad through the prepreg and its F.Cu copper in parallel with 9 GND vias to L2",
+     "r_leads_C_W": 2.398141134593826,
+     "r_top_C_W": 11.217341485687028,
+     "r_via_each_C_W": 27.45225221110847,
+     "theta_pkg_C_W": 17.0,
+     "total_C_W": 19.398141134593825
+    },
+    "U17": {
+     "jedec_plane_C_W": 20.596938002398474,
+     "method": "corr",
+     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 107.8,
+     "total_C_W": 87.20306199760152
+    },
+    "U18": {
+     "jedec_plane_C_W": 20.596938002398474,
+     "method": "corr",
+     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 107.8,
+     "total_C_W": 87.20306199760152
+    },
+    "U19": {
+     "jedec_plane_C_W": 20.596938002398474,
+     "method": "corr",
+     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 107.8,
+     "total_C_W": 87.20306199760152
+    },
+    "U20": {
+     "method": "lead",
+     "note": "theta JB 45.8 C/W + the GND lead (pin 2) to L2: 15.43 C/W",
+     "r_leads_C_W": 15.43,
+     "theta_pkg_C_W": 45.8,
+     "total_C_W": 61.23
+    },
+    "U21": {
+     "jedec_plane_C_W": 18.690656154356436,
+     "method": "corr",
+     "note": "theta JA 63.4 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 63.4,
+     "total_C_W": 44.70934384564356
+    },
+    "U22": {
+     "ep_pad_mm2": 7.452,
+     "method": "ep",
+     "n_vias": 6,
+     "note": "theta JC 4.0 C/W + the 7.5 mm^2 pad through the prepreg and its F.Cu copper in parallel with 6 GND vias to L2",
+     "r_leads_C_W": 2.2345149148843566,
+     "r_top_C_W": 10.666499625652605,
+     "r_via_each_C_W": 16.96003016183664,
+     "theta_pkg_C_W": 4.0,
+     "total_C_W": 6.234514914884357
+    },
+    "U23": {
+     "ep_pad_mm2": 7.452,
+     "method": "ep",
+     "n_vias": 3,
+     "note": "theta JC 4.0 C/W + the 7.5 mm^2 pad through the prepreg and its F.Cu copper in parallel with 3 GND vias to L2",
+     "r_leads_C_W": 4.3116225936331265,
+     "r_top_C_W": 18.167030870801014,
+     "r_via_each_C_W": 16.96003016183664,
+     "theta_pkg_C_W": 4.0,
+     "total_C_W": 8.311622593633126
+    },
+    "U24": {
+     "ep_pad_mm2": 7.452,
+     "method": "ep",
+     "n_vias": 6,
+     "note": "theta JC 4.0 C/W + the 7.5 mm^2 pad through the prepreg and its F.Cu copper in parallel with 6 GND vias to L2",
+     "r_leads_C_W": 2.2335041112399594,
+     "r_top_C_W": 10.643506213421873,
+     "r_via_each_C_W": 16.96003016183664,
+     "theta_pkg_C_W": 4.0,
+     "total_C_W": 6.233504111239959
+    },
+    "U25": {
+     "ep_pad_mm2": 4.42,
+     "method": "ep",
+     "n_vias": 4,
+     "note": "theta JC 10.0 C/W + the 4.4 mm^2 pad through the prepreg and its F.Cu copper in parallel with 4 GND vias to L2",
+     "r_leads_C_W": 5.143943648269972,
+     "r_top_C_W": 20.53563557333602,
+     "r_via_each_C_W": 27.45225221110847,
+     "theta_pkg_C_W": 10.0,
+     "total_C_W": 15.143943648269971
+    },
+    "U30": {
+     "jedec_plane_C_W": 9.645142934781646,
+     "method": "corr",
+     "note": "theta JA 18.2 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 18.2,
+     "total_C_W": 8.554857065218354
+    },
+    "U39": {
+     "method": "lead",
+     "note": "theta JB 45.8 C/W + the GND lead (pin 2) to L2: 20.93 C/W",
+     "r_leads_C_W": 20.93,
+     "theta_pkg_C_W": 45.8,
+     "total_C_W": 66.72999999999999
+    },
+    "U8": {
+     "jedec_plane_C_W": 12.668639312290868,
+     "method": "corr",
+     "note": "theta JA 20.0 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 20.0,
+     "total_C_W": 7.331360687709132
+    }
+   },
+   "r_plane_c_w": {
+    "U14": 29.83,
+    "U17": 36.77,
+    "U18": 36.77,
+    "U19": 36.77,
+    "U20": 36.77,
+    "U21": 33.02,
+    "U22": 29.83,
+    "U23": 29.83,
+    "U24": 29.83,
+    "U25": 33.02,
+    "U30": 15.95,
+    "U39": 36.77,
+    "U8": 21.42
+   }
+  },
+  "worst_h7": {
+   "board_avg_rise_c": 164.1,
+   "board_total_w": 11.375,
+   "by_ambient": {
+    "goal": {
+     "U14": {
+      "margin_c": -215.7,
+      "p_w": 3.1286,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 0.3,
+      "rise_package_c": 60.7,
+      "rise_spreading_c": 75.6,
+      "t_plate_c": 325.0,
+      "tj_c": 385.7
+     },
+     "U17": {
+      "margin_c": -120.2,
+      "p_w": 0.1195,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 7.5,
+      "rise_package_c": 9.8,
+      "rise_spreading_c": 3.7,
+      "t_plate_c": 260.3,
+      "tj_c": 270.2
+     },
+     "U18": {
+      "margin_c": -133.1,
+      "p_w": 0.2712,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 3.2,
+      "rise_package_c": 22.3,
+      "rise_spreading_c": 8.5,
+      "t_plate_c": 260.8,
+      "tj_c": 283.1
+     },
+     "U19": {
+      "margin_c": -137.2,
+      "p_w": 0.2465,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 10.2,
+      "rise_package_c": 20.3,
+      "rise_spreading_c": 7.7,
+      "t_plate_c": 267.0,
+      "tj_c": 287.2
+     },
+     "U20": {
+      "margin_c": -157.1,
+      "p_w": 0.2057,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 14.1,
+      "rise_package_c": 12.6,
+      "rise_spreading_c": 6.4,
+      "t_plate_c": 269.6,
+      "tj_c": 282.1
+     },
+     "U21": {
+      "margin_c": -138.9,
+      "p_w": 0.0086,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 14.3,
+      "rise_package_c": 0.3,
+      "rise_spreading_c": 0.2,
+      "t_plate_c": 263.6,
+      "tj_c": 263.9
+     },
+     "U22": {
+      "margin_c": -161.4,
+      "p_w": 1.0262,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 6.1,
+      "rise_package_c": 6.4,
+      "rise_spreading_c": 24.8,
+      "t_plate_c": 280.0,
+      "tj_c": 286.4
+     },
+     "U23": {
+      "margin_c": -150.9,
+      "p_w": 0.6383,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 6.1,
+      "rise_package_c": 5.3,
+      "rise_spreading_c": 15.4,
+      "t_plate_c": 270.6,
+      "tj_c": 275.9
+     },
+     "U24": {
+      "margin_c": -135.1,
+      "p_w": 0.0401,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 9.8,
+      "rise_package_c": 0.2,
+      "rise_spreading_c": 1.0,
+      "t_plate_c": 259.9,
+      "tj_c": 260.1
+     },
+     "U25": {
+      "margin_c": -152.0,
+      "p_w": 0.3959,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 11.1,
+      "rise_package_c": 6.0,
+      "rise_spreading_c": 10.8,
+      "t_plate_c": 271.0,
+      "tj_c": 277.0
+     },
+     "U30": {
+      "margin_c": -174.6,
+      "p_w": 1.7173,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 1.7,
+      "rise_package_c": 6.5,
+      "rise_spreading_c": 17.4,
+      "t_plate_c": 268.2,
+      "tj_c": 274.6
+     },
+     "U39": {
+      "margin_c": -147.9,
+      "p_w": 0.098,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 14.2,
+      "rise_package_c": 6.5,
+      "rise_spreading_c": 3.1,
+      "t_plate_c": 266.3,
+      "tj_c": 272.9
+     },
+     "U8": {
+      "margin_c": -136.8,
+      "p_w": 0.3973,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 5.5,
+      "rise_package_c": 1.0,
+      "rise_spreading_c": 6.2,
+      "t_plate_c": 260.8,
+      "tj_c": 261.8
+     }
+    },
+    "required": {
+     "U14": {
+      "margin_c": -200.7,
+      "p_w": 3.1286,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 0.3,
+      "rise_package_c": 60.7,
+      "rise_spreading_c": 75.6,
+      "t_plate_c": 310.0,
+      "tj_c": 370.7
+     },
+     "U17": {
+      "margin_c": -105.2,
+      "p_w": 0.1195,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 7.5,
+      "rise_package_c": 9.8,
+      "rise_spreading_c": 3.7,
+      "t_plate_c": 245.3,
+      "tj_c": 255.2
+     },
+     "U18": {
+      "margin_c": -118.1,
+      "p_w": 0.2712,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 3.2,
+      "rise_package_c": 22.3,
+      "rise_spreading_c": 8.5,
+      "t_plate_c": 245.8,
+      "tj_c": 268.1
+     },
+     "U19": {
+      "margin_c": -122.2,
+      "p_w": 0.2465,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 10.2,
+      "rise_package_c": 20.3,
+      "rise_spreading_c": 7.7,
+      "t_plate_c": 252.0,
+      "tj_c": 272.2
+     },
+     "U20": {
+      "margin_c": -142.1,
+      "p_w": 0.2057,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 14.1,
+      "rise_package_c": 12.6,
+      "rise_spreading_c": 6.4,
+      "t_plate_c": 254.6,
+      "tj_c": 267.1
+     },
+     "U21": {
+      "margin_c": -123.9,
+      "p_w": 0.0086,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 14.3,
+      "rise_package_c": 0.3,
+      "rise_spreading_c": 0.2,
+      "t_plate_c": 248.6,
+      "tj_c": 248.9
+     },
+     "U22": {
+      "margin_c": -146.4,
+      "p_w": 1.0262,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 6.1,
+      "rise_package_c": 6.4,
+      "rise_spreading_c": 24.8,
+      "t_plate_c": 265.0,
+      "tj_c": 271.4
+     },
+     "U23": {
+      "margin_c": -135.9,
+      "p_w": 0.6383,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 6.1,
+      "rise_package_c": 5.3,
+      "rise_spreading_c": 15.4,
+      "t_plate_c": 255.6,
+      "tj_c": 260.9
+     },
+     "U24": {
+      "margin_c": -120.1,
+      "p_w": 0.0401,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 9.8,
+      "rise_package_c": 0.2,
+      "rise_spreading_c": 1.0,
+      "t_plate_c": 244.9,
+      "tj_c": 245.1
+     },
+     "U25": {
+      "margin_c": -137.0,
+      "p_w": 0.3959,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 11.1,
+      "rise_package_c": 6.0,
+      "rise_spreading_c": 10.8,
+      "t_plate_c": 256.0,
+      "tj_c": 262.0
+     },
+     "U30": {
+      "margin_c": -159.6,
+      "p_w": 1.7173,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 1.7,
+      "rise_package_c": 6.5,
+      "rise_spreading_c": 17.4,
+      "t_plate_c": 253.2,
+      "tj_c": 259.6
+     },
+     "U39": {
+      "margin_c": -132.9,
+      "p_w": 0.098,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 14.2,
+      "rise_package_c": 6.5,
+      "rise_spreading_c": 3.1,
+      "t_plate_c": 251.3,
+      "tj_c": 257.9
+     },
+     "U8": {
+      "margin_c": -121.8,
+      "p_w": 0.3973,
+      "rise_avg_c": 164.1,
+      "rise_neighbours_c": 5.5,
+      "rise_package_c": 1.0,
+      "rise_spreading_c": 6.2,
+      "t_plate_c": 245.8,
+      "tj_c": 246.8
+     }
+    }
+   },
+   "copper": "worst",
+   "copper_t_um": 35.0,
+   "h": 7.0,
+   "packages": {
+    "U14": {
+     "ep_pad_mm2": 6.25,
+     "method": "ep",
+     "n_vias": 9,
+     "note": "theta JC 17.0 C/W + the 6.2 mm^2 pad through the prepreg and its F.Cu copper in parallel with 9 GND vias to L2",
+     "r_leads_C_W": 2.398141134593826,
+     "r_top_C_W": 11.217341485687028,
+     "r_via_each_C_W": 27.45225221110847,
+     "theta_pkg_C_W": 17.0,
+     "total_C_W": 19.398141134593825
+    },
+    "U17": {
+     "jedec_plane_C_W": 25.50751354353545,
+     "method": "corr",
+     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 107.8,
+     "total_C_W": 82.29248645646454
+    },
+    "U18": {
+     "jedec_plane_C_W": 25.50751354353545,
+     "method": "corr",
+     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 107.8,
+     "total_C_W": 82.29248645646454
+    },
+    "U19": {
+     "jedec_plane_C_W": 25.50751354353545,
+     "method": "corr",
+     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 107.8,
+     "total_C_W": 82.29248645646454
+    },
+    "U20": {
+     "method": "lead",
+     "note": "theta JB 45.8 C/W + the GND lead (pin 2) to L2: 15.43 C/W",
+     "r_leads_C_W": 15.43,
+     "theta_pkg_C_W": 45.8,
+     "total_C_W": 61.23
+    },
+    "U21": {
+     "jedec_plane_C_W": 23.587746385816992,
+     "method": "corr",
+     "note": "theta JA 63.4 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 63.4,
+     "total_C_W": 39.81225361418301
+    },
+    "U22": {
+     "ep_pad_mm2": 7.452,
+     "method": "ep",
+     "n_vias": 6,
+     "note": "theta JC 4.0 C/W + the 7.5 mm^2 pad through the prepreg and its F.Cu copper in parallel with 6 GND vias to L2",
+     "r_leads_C_W": 2.2345149148843566,
+     "r_top_C_W": 10.666499625652605,
+     "r_via_each_C_W": 16.96003016183664,
+     "theta_pkg_C_W": 4.0,
+     "total_C_W": 6.234514914884357
+    },
+    "U23": {
+     "ep_pad_mm2": 7.452,
+     "method": "ep",
+     "n_vias": 3,
+     "note": "theta JC 4.0 C/W + the 7.5 mm^2 pad through the prepreg and its F.Cu copper in parallel with 3 GND vias to L2",
+     "r_leads_C_W": 4.3116225936331265,
+     "r_top_C_W": 18.167030870801014,
+     "r_via_each_C_W": 16.96003016183664,
+     "theta_pkg_C_W": 4.0,
+     "total_C_W": 8.311622593633126
+    },
+    "U24": {
+     "ep_pad_mm2": 7.452,
+     "method": "ep",
+     "n_vias": 6,
+     "note": "theta JC 4.0 C/W + the 7.5 mm^2 pad through the prepreg and its F.Cu copper in parallel with 6 GND vias to L2",
+     "r_leads_C_W": 2.2335041112399594,
+     "r_top_C_W": 10.643506213421873,
+     "r_via_each_C_W": 16.96003016183664,
+     "theta_pkg_C_W": 4.0,
+     "total_C_W": 6.233504111239959
+    },
+    "U25": {
+     "ep_pad_mm2": 4.42,
+     "method": "ep",
+     "n_vias": 4,
+     "note": "theta JC 10.0 C/W + the 4.4 mm^2 pad through the prepreg and its F.Cu copper in parallel with 4 GND vias to L2",
+     "r_leads_C_W": 5.143943648269972,
+     "r_top_C_W": 20.53563557333602,
+     "r_via_each_C_W": 27.45225221110847,
+     "theta_pkg_C_W": 10.0,
+     "total_C_W": 15.143943648269971
+    },
+    "U30": {
+     "jedec_plane_C_W": 14.438051088933365,
+     "method": "corr",
+     "note": "theta JA 18.2 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 18.2,
+     "total_C_W": 3.761948911066634
+    },
+    "U39": {
+     "method": "lead",
+     "note": "theta JB 45.8 C/W + the GND lead (pin 2) to L2: 20.93 C/W",
+     "r_leads_C_W": 20.93,
+     "theta_pkg_C_W": 45.8,
+     "total_C_W": 66.72999999999999
+    },
+    "U8": {
+     "jedec_plane_C_W": 17.483661653510715,
+     "method": "corr",
+     "note": "theta JA 20.0 C/W of a JEDEC board less that board's plate resistance for this body",
+     "r_leads_C_W": null,
+     "theta_pkg_C_W": 20.0,
+     "total_C_W": 2.5163383464892846
+    }
+   },
+   "r_plane_c_w": {
+    "U14": 38.59,
+    "U17": 45.63,
+    "U18": 45.63,
+    "U19": 45.63,
+    "U20": 45.63,
+    "U21": 41.83,
+    "U22": 38.59,
+    "U23": 38.59,
+    "U24": 38.59,
+    "U25": 41.83,
+    "U30": 24.57,
+    "U39": 45.63,
+    "U8": 30.01
+   }
+  }
+ },
+ "cold_ambient": {
+  "U14": 250.1,
+  "U17": 135.7,
+  "U18": 149.2,
+  "U19": 153.1,
+  "U20": 147.3,
+  "U21": 129.1,
+  "U22": 151.5,
+  "U23": 141.1,
+  "U24": 125.4,
+  "U25": 141.9,
+  "U30": 144.0,
+  "U39": 138.0,
+  "U8": 128.1
+ },
+ "cooling": {
+  "U14": {
+   "h_required": 449.1,
+   "limit_c": 170.0,
+   "ok_still_air": false,
+   "ta_max_c": -80.1,
+   "tj_still_air_c": 320.1
+  },
+  "U17": {
+   "h_required": 19.1,
+   "limit_c": 150.0,
+   "ok_still_air": false,
+   "ta_max_c": 14.3,
+   "tj_still_air_c": 205.7
+  },
+  "U18": {
+   "h_required": 25.0,
+   "limit_c": 150.0,
+   "ok_still_air": false,
+   "ta_max_c": 0.8,
+   "tj_still_air_c": 219.2
+  },
+  "U19": {
+   "h_required": 26.7,
+   "limit_c": 150.0,
+   "ok_still_air": false,
+   "ta_max_c": -3.1,
+   "tj_still_air_c": 223.1
+  },
+  "U20": {
+   "h_required": 42.0,
+   "limit_c": 125.0,
+   "ok_still_air": false,
+   "ta_max_c": -22.3,
+   "tj_still_air_c": 217.3
+  },
+  "U21": {
+   "h_required": 26.6,
+   "limit_c": 125.0,
+   "ok_still_air": false,
+   "ta_max_c": -4.1,
+   "tj_still_air_c": 199.1
+  },
+  "U22": {
+   "h_required": 47.4,
+   "limit_c": 125.0,
+   "ok_still_air": false,
+   "ta_max_c": -26.5,
+   "tj_still_air_c": 221.5
+  },
+  "U23": {
+   "h_required": 35.3,
+   "limit_c": 125.0,
+   "ok_still_air": false,
+   "ta_max_c": -16.1,
+   "tj_still_air_c": 211.1
+  },
+  "U24": {
+   "h_required": 24.8,
+   "limit_c": 125.0,
+   "ok_still_air": false,
+   "ta_max_c": -0.4,
+   "tj_still_air_c": 195.4
+  },
+  "U25": {
+   "h_required": 35.0,
+   "limit_c": 125.0,
+   "ok_still_air": false,
+   "ta_max_c": -16.9,
+   "tj_still_air_c": 211.9
+  },
+  "U30": {
+   "h_required": "not reachable",
+   "limit_c": 100.0,
+   "ok_still_air": false,
+   "ta_max_c": -44.0,
+   "tj_at_h5000_c": 102.2,
+   "tj_still_air_c": 214.0
+  },
+  "U39": {
+   "h_required": 32.6,
+   "limit_c": 125.0,
+   "ok_still_air": false,
+   "ta_max_c": -13.0,
+   "tj_still_air_c": 208.0
+  },
+  "U8": {
+   "h_required": 27.2,
+   "limit_c": 125.0,
+   "ok_still_air": false,
+   "ta_max_c": -3.1,
+   "tj_still_air_c": 198.1
+  }
+ },
+ "inputs": {
+  "ambient_c": {
+   "goal": 85,
+   "required": 70
+  },
+  "board_area_mm2": 4951.8,
+  "board_bbox_mm": [
+   104.16,
+   47.89
+  ],
+  "geom": "analysis/31_power/sim/thermal_geom.json",
+  "h_main": 10.0,
+  "h_sens": [
+   7.0,
+   15.0
+  ],
+  "k_cu": 385.0,
+  "k_fr4": 0.3,
+  "p_rf_w": 0.2754228703338166,
+  "tx_power_min_dbm": 24.4,
+  "via_plating_um": 18.0
+ },
+ "method": "the board-copper method of analysis/20_adc_2rx_apply/thermal.py (the AD9238 fallback record), imported and not\nwritten again: the board is a circular plate of the board's area, losing heat on both faces to the air with a film\ncoefficient h (annular-fin / Bessel solution, Incropera & DeWitt sec. 3.6.3), conductance k t of the GND copper. What\nthis step adds to that file is every source on the same plate at once (superposition):\n\n  T_plate under part i = Ta + P_board / (2 h A)                      the board's own average heating (A = board area)\n                         + sum over j != i of P_j z(r_ij)            the hot spots of the other parts, above the average\n                         + P_i (R_plane,i - 1 / (2 h A))             its own spreading, from a source disc of radius a_i\n  Tj,i                 = T_plate under part i + P_i theta_i          theta_i the part's own path to the plate\n\n  z(r)        plate_coupling(): the plate's temperature field of a source at the centre (insulated edge), minus the average\n              rise; r is the distance between the two centres (not less than the source's radius a_j). A source off the\n              plate's centre sees the insulated edge differently: that is part of the stated uncertainty.\n  a_i         equivalent radius of the part's body: sqrt(body area / pi) (body size from the footprint name of the\n              netlist; the FTG256 from ug475 Table 5-1).\n  P_board     input power at 12 V (loads.py, with the QPA9501 floor) less the RF power that leaves at the SMA\n              (tx_power_min_dbm, limits.yaml). P_i the listed hot spots; the rest is spread uniformly (it is in P_board).\n\ntheta_i is one of three, by what the datasheet gives:\n  ep      junction to the exposed pad (theta JC) plus the pad's own copper: the pad straight through the prepreg and the\n          F.Cu copper around it as an annular fin (top_copper_conductance of the 20 file) in parallel with the GND vias\n          under the pad (each: barrel to L2 GND, via_resistance of the 20 file). U14 (QPA9501, theta JC 17 C/W to the\n          paddle) and the LD39200s (U22 to U24 DFN8: 4 C/W; U25 DFN6: 10 C/W).\n  lead    junction to board (theta JB) plus the GND lead's path to L2 (lead_conductances of the 20 file, pin 2): U39 and\n          U20, LP5907 (theta JB 45.8 C/W).\n  corr    the datasheet's theta JA (a JEDEC board) less the plate resistance of the JEDEC board (76.2 x 114.3 mm, two 35 um\n          planes) for the same body and h: the package and the sheet board's lead path are kept, the spreading is this\n          board's. U8 (theta JA 20 C/W), U30 (18.2 C/W), U21 (63.4), U17 to U19 (107.8; the sheet says this value is for\n          comparison only).\n\nCases (each at ambient 70 C required, and 85 C goal; the junction limit of each part is in PARTS):\n  typ     typical powers, every GND fill weighted by its area as the plate's copper, h = 10 W/m^2 K\n  worst   maximum powers (every consumer at its datasheet maximum, supply at its limit, the QPA9501 at its 22 dBm floor),\n          the L2 and L5 GND planes only as the plate's copper, h = 10 W/m^2 K\n  h = 7 and 15 W/m^2 K for the worst case, as the spread of the film coefficient (free convection plus radiation in still\n  air, with no enclosure and no airflow; the requirement states neither).\nThe headline is the worst case at h = 10; its uncertainty is the h = 7 to 15 spread and the copper case.\n\nThe cooling the requirement implies: for each part the film coefficient h at which Tj = its limit at 70 C (`h_required`,\nbisection), and the highest ambient with the board in still air (`ta_max`). A part whose limit is not reached at any h\n(the package path alone is too hot) says so.\n\nThe QPA9501 current at the required TX power is not on file (loads.py: unknown, the 22 dBm floor is a lower bound), so\nthe PA, U22 and the 5V6 buck are lower bounds; `pa_current_limit_ma` is the PA supply current at which U14 reaches its\njunction limit with everything else unchanged but the heat that current adds.",
+ "pa_current_limit_ma": {
+  "ambient_c": 70,
+  "floor_ma": 650.0,
+  "limit_c": 170.0,
+  "limit_ma": 127.0,
+  "sensitivity_c_per_100ma": 28.7,
+  "tj_at_floor_c": 320.1
+ },
+ "parts": {
+  "U14": {
+   "body_mm": [
+    4.0,
+    4.0
+   ],
+   "method": "ep",
+   "name": "QPA9501 PA",
+   "theta": [
+    17.0,
+    "qorvo-qpa9501-datasheet",
+    2,
+    "thermal resistance junction to backside paddle, 17 C/W"
+   ],
+   "tj_limit": [
+    170.0,
+    "qorvo-qpa9501-datasheet",
+    2,
+    "absolute maximum Tj for more than 10^6 hours MTTF: 170 C"
+   ],
+   "x_mm": 180.952,
+   "y_mm": 74.23
+  },
+  "U17": {
+   "body_mm": [
+    2.9,
+    1.6
+   ],
+   "method": "corr",
+   "name": "LMR51420 1.0 V buck",
+   "theta": [
+    107.8,
+    "ti-lmr51420-datasheet",
+    5,
+    "RthJA 107.8 C/W, simulated 4-layer JEDEC (the sheet: for comparison, not design)"
+   ],
+   "tj_limit": [
+    150.0,
+    "ti-lmr51420-datasheet",
+    4,
+    "TJ -40 to 150 C"
+   ],
+   "x_mm": 116.742,
+   "y_mm": 70.975
+  },
+  "U18": {
+   "body_mm": [
+    2.9,
+    1.6
+   ],
+   "method": "corr",
+   "name": "LMR51420 3.8 V buck",
+   "theta": [
+    107.8,
+    "ti-lmr51420-datasheet",
+    5,
+    "RthJA 107.8 C/W"
+   ],
+   "tj_limit": [
+    150.0,
+    "ti-lmr51420-datasheet",
+    4,
+    "TJ -40 to 150 C"
+   ],
+   "x_mm": 132.6,
+   "y_mm": 70.9
+  },
+  "U19": {
+   "body_mm": [
+    2.9,
+    1.6
+   ],
+   "method": "corr",
+   "name": "LMR51420 5.6 V buck",
+   "theta": [
+    107.8,
+    "ti-lmr51420-datasheet",
+    5,
+    "RthJA 107.8 C/W"
+   ],
+   "tj_limit": [
+    150.0,
+    "ti-lmr51420-datasheet",
+    4,
+    "TJ -40 to 150 C"
+   ],
+   "x_mm": 147.722,
+   "y_mm": 70.965
+  },
+  "U20": {
+   "body_mm": [
+    2.9,
+    1.6
+   ],
+   "method": "lead",
+   "name": "LP5907-3.0 (3.0 V)",
+   "theta": [
+    45.8,
+    "ti-lp5907-datasheet",
+    5,
+    "DBV thetaJB 45.8 C/W"
+   ],
+   "tj_limit": [
+    125.0,
+    "ti-lp5907-datasheet",
+    4,
+    "TJ -40 to 125 C"
+   ],
+   "x_mm": 158.53,
+   "y_mm": 82.192
+  },
+  "U21": {
+   "body_mm": [
+    3.0,
+    3.0
+   ],
+   "method": "corr",
+   "name": "TPS7A4901 10 V",
+   "theta": [
+    63.4,
+    "ti-tps7a49-datasheet",
+    6,
+    "RthJA 63.4 C/W (DGN HVSSOP PowerPAD, JEDEC)"
+   ],
+   "tj_limit": [
+    125.0,
+    "ti-tps7a49-datasheet",
+    5,
+    "TJ -40 to 125 C"
+   ],
+   "x_mm": 158.91,
+   "y_mm": 75.622
+  },
+  "U22": {
+   "body_mm": [
+    4.0,
+    4.0
+   ],
+   "method": "ep",
+   "name": "LD39200 5.0 V",
+   "theta": [
+    4.0,
+    "st-ld39200-datasheet",
+    5,
+    "Table 4 RthJC DFN8 4 x 4 mm: 4 C/W"
+   ],
+   "tj_limit": [
+    125.0,
+    "st-ld39200-datasheet",
+    5,
+    "Table 3 TJ-OP -40 to 125 C"
+   ],
+   "x_mm": 151.421,
+   "y_mm": 79.064
+  },
+  "U23": {
+   "body_mm": [
+    4.0,
+    4.0
+   ],
+   "method": "ep",
+   "name": "LD39200 1.8 V",
+   "theta": [
+    4.0,
+    "st-ld39200-datasheet",
+    5,
+    "Table 4 RthJC DFN8 4 x 4 mm: 4 C/W"
+   ],
+   "tj_limit": [
+    125.0,
+    "st-ld39200-datasheet",
+    5,
+    "Table 3 TJ-OP -40 to 125 C"
+   ],
+   "x_mm": 121.15,
+   "y_mm": 80.709
+  },
+  "U24": {
+   "body_mm": [
+    4.0,
+    4.0
+   ],
+   "method": "ep",
+   "name": "LD39200 3.3 V analog",
+   "theta": [
+    4.0,
+    "st-ld39200-datasheet",
+    5,
+    "Table 4 RthJC DFN8 4 x 4 mm: 4 C/W"
+   ],
+   "tj_limit": [
+    125.0,
+    "st-ld39200-datasheet",
+    5,
+    "Table 3 TJ-OP -40 to 125 C"
+   ],
+   "x_mm": 157.369,
+   "y_mm": 70.361
+  },
+  "U25": {
+   "body_mm": [
+    3.0,
+    3.0
+   ],
+   "method": "ep",
+   "name": "LD39200 3.3 V digital",
+   "theta": [
+    10.0,
+    "st-ld39200-datasheet",
+    5,
+    "Table 4 RthJC DFN6 3 x 3 mm: 10 C/W"
+   ],
+   "tj_limit": [
+    125.0,
+    "st-ld39200-datasheet",
+    5,
+    "Table 3 TJ-OP -40 to 125 C"
+   ],
+   "x_mm": 119.11,
+   "y_mm": 89.45
+  },
+  "U30": {
+   "body_mm": [
+    17.0,
+    17.0
+   ],
+   "method": "corr",
+   "name": "XC7A100T FPGA",
+   "theta": [
+    18.2,
+    "amd-ug475-pkg-pinout",
+    310,
+    "Table 5-1 FT/FTG256 17 x 17 XC7A100T: thetaJB 6.9, thetaJA 18.2, thetaJC 3.34 C/W (JEDEC four-layer board)"
+   ],
+   "tj_limit": [
+    100.0,
+    "amd-ds181-artix7-datasheet",
+    3,
+    "Tj operating range, industrial (I) grade -40 to 100 C (MPN XC7A100T-1FTG256I; the schematic value reads -1FTG256C, commercial 0 to 85 C); absolute maximum 125 C, p2"
+   ],
+   "x_mm": 134.504,
+   "y_mm": 94.739
+  },
+  "U39": {
+   "body_mm": [
+    2.9,
+    1.6
+   ],
+   "method": "lead",
+   "name": "LP5907-3.0 (ADC 3.0 V)",
+   "theta": [
+    45.8,
+    "ti-lp5907-datasheet",
+    5,
+    "DBV thetaJB 45.8 C/W"
+   ],
+   "tj_limit": [
+    125.0,
+    "ti-lp5907-datasheet",
+    4,
+    "TJ -40 to 125 C"
+   ],
+   "x_mm": 157.63,
+   "y_mm": 86.852
+  },
+  "U8": {
+   "body_mm": [
+    9.0,
+    9.0
+   ],
+   "method": "corr",
+   "name": "LTC2292 ADC",
+   "theta": [
+    20.0,
+    "adi-ltc2292-datasheet",
+    2,
+    "64-lead 9 x 9 mm QFN, TJMAX 125 C, thetaJA 20 C/W"
+   ],
+   "tj_limit": [
+    125.0,
+    "adi-ltc2292-datasheet",
+    2,
+    "TJMAX 125 C"
+   ],
+   "x_mm": 154.156,
+   "y_mm": 94.588
+  }
+ },
+ "powers": {
+  "max": {
+   "p12_w": 11.65,
+   "p_w": {
+    "U14": 3.1286,
+    "U17": 0.1195,
+    "U18": 0.2712,
+    "U19": 0.2465,
+    "U20": 0.2057,
+    "U21": 0.0086,
+    "U22": 1.0262,
+    "U23": 0.6383,
+    "U24": 0.0401,
+    "U25": 0.3959,
+    "U30": 1.7173,
+    "U39": 0.098,
+    "U8": 0.3973
+   },
+   "pa_floor_ma": 650.0,
+   "pa_v": 5.237,
+   "rest_w": 3.081,
+   "total_w": 11.375,
+   "why": {
+    "U14": "floor 650 mA (22 dBm, qorvo p2; the current at the required power is not on file) x 5.237 V less the 275 mW leaving at the SMA",
+    "U17": "buck input power 0.638 W less output 0.479 W less the inductor copper 0.040 W (loads.py)",
+    "U18": "buck input power 5.030 W less output 4.510 W less the inductor copper 0.250 W (loads.py)",
+    "U19": "buck input power 5.814 W less output 5.402 W less the inductor copper 0.166 W (loads.py)",
+    "U20": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
+    "U21": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
+    "U22": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
+    "U23": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
+    "U24": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
+    "U25": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
+    "U30": "XC7A100T-1FTG256I VCCINT + VCCBRAM 475 mA x 1.008 V; XC7A100T VCCAUX + VCCADC (both 1.8 288 mA x 1.916 V; XC7A100T VCCO, 5 banks (0, 14, 15, 204 mA x 3.366 V",
+    "U39": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
+    "U8": "LTC2292 OVDD (pins 32, 49), 24 out 31.68 mA x 3.366 V; LTC2292 VDD (pins 7, 10, 18, 63) + 95 mA x 3.060 V"
+   }
+  },
+  "typ": {
+   "p12_w": 6.751,
+   "p_w": {
+    "U14": 2.3246,
+    "U17": 0.056,
+    "U18": 0.0888,
+    "U19": 0.2159,
+    "U20": 0.1329,
+    "U21": 0.0039,
+    "U22": 0.4466,
+    "U23": 0.1921,
+    "U24": 0.0174,
+    "U25": 0.0534,
+    "U30": 0.314,
+    "U39": 0.0636,
+    "U8": 0.2636
+   },
+   "pa_floor_ma": 520.0,
+   "pa_v": 5.0,
+   "rest_w": 2.303,
+   "total_w": 6.476,
+   "why": {
+    "U14": "floor 520 mA (22 dBm, qorvo p2; the current at the required power is not on file) x 5.000 V less the 275 mW leaving at the SMA",
+    "U17": "buck input power 0.154 W less output 0.097 W less the inductor copper 0.002 W (loads.py)",
+    "U18": "buck input power 1.972 W less output 1.842 W less the inductor copper 0.042 W (loads.py)",
+    "U19": "buck input power 4.486 W less output 4.171 W less the inductor copper 0.099 W (loads.py)",
+    "U20": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
+    "U21": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
+    "U22": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
+    "U23": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
+    "U24": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
+    "U25": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
+    "U30": "XC7A100T-1FTG256I VCCINT + VCCBRAM 96 mA x 1.008 V; XC7A100T VCCAUX + VCCADC (both 1.8 97 mA x 1.834 V; XC7A100T VCCO, 5 banks (0, 14, 15, 11.92 mA x 3.300 V",
+    "U39": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
+    "U8": "LTC2292 OVDD (pins 32, 49), 24 out 8.98 mA x 3.300 V; LTC2292 VDD (pins 7, 10, 18, 63) + 78 mA x 3.000 V"
+   }
+  }
+ },
+ "step": "ana-01 step 4"
+}

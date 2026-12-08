@@ -1,8 +1,8 @@
 # 31_power: runbook
 
 ana-01: the power tree of the 2-RX board (`kicad/`), read from today's netlist: the load on every rail, then (later
-steps of ana-01) the bucks, regulators, thermal, temperature audit and the 12 V input. This is the state after step 3
-(loads, bucks, regulators). Python models; no circuit simulation. The folder replaces `analysis/12_rail_loads` and the power part of
+steps of ana-01) the bucks, regulators, thermal, temperature audit and the 12 V input. This is the state after step 4
+(loads, bucks, regulators, thermal). Python models; no circuit simulation. The folder replaces `analysis/12_rail_loads` and the power part of
 `analysis/16_adc_2rx`; those are retired in the last step of ana-01.
 
 ## Rebuild everything
@@ -14,6 +14,7 @@ steps of ana-01) the bucks, regulators, thermal, temperature audit and the 12 V 
 ./run python3 analysis/31_power/loads.py --check
 ./run python3 analysis/31_power/bucks.py --check
 ./run python3 analysis/31_power/regulators.py --check
+./run python3 analysis/31_power/thermal.py --check
 ```
 
 Order matters: each step reads the `sim/` file of the one before. The report and deck (`tools/build_report.py
@@ -79,6 +80,25 @@ There is no circuit simulation and no `.asc`, `.cir` or `.net` file here: each s
    - `./run python3 analysis/31_power/regulators.py --check` (`--show`). Writes `sim/regulators.json`.
    - The part temperature is the ambient until `local_temperature.csv` exists, as for `bucks.py`.
 
+8. **Thermal** (`thermal.py`, step 4; finding P9). The dissipation of every hot part (the PA U14, ADC U8, FPGA U30, the
+   LDOs U20 to U25 and U39, U21, the bucks U17 to U19; typical and maximum, from `currents.json`, `regulators.json` and
+   `loads.json`, the PA at its 22 dBm floor current less the RF leaving at the SMA), the board's total (12 V input power less
+   that RF), and each junction temperature on the board copper: the plate model of `analysis/20_adc_2rx_apply/thermal.py`
+   (imported, not copied) with every part a source on the same plate, so the board's own heating, the neighbours' hot
+   spots, each part's spreading and its package path add up. The package path is theta JC plus the pad copper and GND vias
+   (`ep`: U14, U22 to U25), theta JB plus the GND lead (`lead`: U20, U39) or the sheet's theta JA less the JEDEC board's
+   plate resistance (`corr`: U8, U30, U21, U17 to U19). Cases: typical (all GND fills, h = 10 W/m^2 K) and worst (maximum
+   powers, the L2 and L5 planes only), each at 70 C (required) and 85 C (goal), and the worst case at h = 7 and 15. Output:
+   Tj and margin per part, the film coefficient `h_required` at which each part meets its limit at 70 C, the still-air
+   ambient `ta_max`, and the PA supply current at which U14 reaches its 170 C (`pa_current_limit_ma`).
+   - `./run --native python3 -I analysis/31_power/thermal.py --geom` reads `kicad/fmcw3.kicad_pcb` with pcbnew (read
+     only) into `sim/thermal_geom.json`; `./run python3 analysis/31_power/thermal.py [--check] [--show]` writes
+     `sim/thermal.json` (about 30 s).
+   - The Tj above about 150 C are not predictions (radiation and convection rise with the temperature, so the real board
+     is cooler than the constant-h model); the verdict "over the limit" holds, and the h that meets the limit is the useful
+     number. A part's limit and the page of its theta are in `PARTS`; the FPGA is judged at the industrial 100 C of its MPN
+     (the schematic value says commercial, 85 C).
+
 No GUI: these are tables and equations. To see the parts a rail feeds, open `kicad/fmcw3.kicad_sch` in the KiCad
 Schematic Editor on the host.
 
@@ -96,7 +116,7 @@ Schematic Editor on the host.
 ## Outputs
 
 - `sim/` (committed): `consumers.json`, `currents.json`, `vccint.json`, `loads.json`, `bucks.json`,
-  `regulators.json`, `fw_power_routed.rpt`; `dcbias_cl21a106.csv` (the DC-bias curve read from the vendor plot).
+  `regulators.json`, `thermal.json`, `thermal_geom.json`, `fw_power_routed.rpt`; `dcbias_cl21a106.csv` (the DC-bias curve read from the vendor plot).
 - Later steps of ana-01 add the other models, `temperature_audit.csv`, `local_temperature.csv`, `writeup.md` and
   `deck.yaml`.
 
@@ -117,6 +137,11 @@ Schematic Editor on the host.
 - The regulators (`test_regulator_*`, `test_headroom_*`, `test_dissipation_*`, `test_output_capacitance_*`): output
   corners, headroom, load, dissipation and the derated capacitance each worked in the test from datasheet figures and
   the DC-bias CSV, and the netlist dependency of the regulator model.
+- The thermal model (`test_thermal_*`, `test_plate_resistance_*`, `test_ep_path_hand`, `test_corr_path_hand`,
+  `test_junction_temperature_*`, `test_the_requirement_is_not_met_*`, `test_pa_current_limit_*`): the plate resistance and
+  coupling against a second method (RK4 on the fin equation) written in the test, the board average rise and the part
+  powers worked from datasheet figures, the via and JEDEC corrections by hand, Tj re-added from its pieces and re-solved,
+  the film coefficient that meets U22's limit solved again, the PA current limit from the linear slope.
 - Each script's own checks: the `--check` commands above.
 
 ## Known gaps
@@ -136,6 +161,14 @@ Schematic Editor on the host.
   ground current at 100 mA (the typical is used); only the 10 uF 0805 part has a DC-bias curve, so U39's 1 uF and 100 nF
   capacitors are not counted in the capacitance that can be shown; the junction temperature is a bound from the sheet's
   RthJA until step 4.
+- Thermal: still air with no enclosure or airflow (the requirement states neither); h = 10 W/m^2 K is the central value and
+  h = 7 to 15 the spread (the board's own rise scales as 1/h, 115 C at the worst case); the plate is a circle of the board's
+  area with every part's coupling taken from the centre (the board's real shape and the parts' off-centre positions are in
+  the stated uncertainty); the heat leaves only through the copper and the two faces (no heat sink, connectors or cables);
+  the QPA9501 current at the required power is the 22 dBm floor, so the PA, U22 and the 5V6 buck are lower bounds; the
+  maximum column has every consumer at its maximum at once; theta JA values of the `corr` parts are taken as JEDEC
+  four-layer figures (the LTC2292 and LD39200 sheets do not name the board); the vias reach L2 only (L5 and the outer
+  layers are not counted in the path, so the `ep` parts are conservative).
 - The buck efficiency is read from graphs for 3.3 V and 5 V outputs; 3.8 V, 5.6 V and 1 V are estimates.
 - The FPGA core current rests on a Vivado report made without an activity file (confidence Low); the worst case is a
   stated bound (K_TOGGLE = 4), not a datasheet number.

@@ -780,3 +780,235 @@ def test_regulator_sources_cited_are_in_the_manifest(rg):
         for src in (r["load_check"]["rating_src"], r["dissipation"]["rth_src"], r["dissipation"]["iq_src"]):
             assert src[0] in ids and isinstance(src[1], int) and src[1] >= 1, (ref, src)
     assert rg["fb11"]["src"][0] in ids
+
+
+# ---- step 4: thermal --------------------------------------------------------------------------------------------
+import math  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def th():
+    """thermal.py imported fresh (it imports bucks, limits and the 20 file's plate model) with the committed outputs."""
+    names = ("netlist", "limits", "bucks", "loads", "currents", "consumers", "vccint", "thermal")
+    saved = {n: sys.modules.pop(n) for n in names if n in sys.modules}
+    sys.path.insert(0, str(HERE))
+    try:
+        mod = importlib.import_module("thermal")
+    finally:
+        sys.path.remove(str(HERE))
+        for n in names:
+            sys.modules.pop(n, None)
+        sys.modules.update(saved)
+    return mod
+
+
+@pytest.fixture(scope="module")
+def tj(th):
+    return json.loads(th.OUT.read_text())
+
+
+@pytest.fixture(scope="module")
+def geom(th):
+    return json.loads(th.GEOM.read_text())
+
+
+def _fd_plate(kt, h, a, b, r_eval=None, n=4000):
+    """Second method for the plate of thermal.py: the radial fin equation T'' + T'/r = m^2 T (m^2 = 2 h / (k t)) from the
+    source disc (radius a, flux P at r = a) to the insulated edge b, by RK4 on two basis solutions. Returns the
+    temperature rise at a per watt, and at r_eval when given (C/W)."""
+    m2 = 2.0 * h / kt
+
+    def run(t0, d0):
+        r, dr = a, (b - a) / n
+        t, d, ts = t0, d0, [(a, t0)]
+        for _ in range(n):
+            def f(rr, tt, dd):
+                return dd, m2 * tt - dd / rr
+            k1 = f(r, t, d)
+            k2 = f(r + dr / 2, t + dr / 2 * k1[0], d + dr / 2 * k1[1])
+            k3 = f(r + dr / 2, t + dr / 2 * k2[0], d + dr / 2 * k2[1])
+            k4 = f(r + dr, t + dr * k3[0], d + dr * k3[1])
+            t += dr / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0])
+            d += dr / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])
+            r += dr
+            ts.append((r, t))
+        return t, d, ts
+
+    _, d1, ts1 = run(1.0, 0.0)           # u1: T(a) = 1, T'(a) = 0
+    _, d2, ts2 = run(0.0, 1.0)           # u2: T(a) = 0, T'(a) = 1
+    # T = A u1 + B u2 with T'(a) = B = -P / (2 pi a k t) at P = 1 W and T'(b) = 0
+    big_b = -1.0 / (2 * math.pi * a * kt)
+    big_a = -big_b * d2 / d1
+    res = big_a
+    if r_eval is None:
+        return res
+    i = min(range(len(ts1)), key=lambda k: abs(ts1[k][0] - r_eval))
+    return res, big_a * ts1[i][1] + big_b * ts2[i][1]
+
+
+def test_thermal_depends_on_the_netlist_and_fails_when_it_differs(th, nl):
+    assert th.check_expected(nl) == []
+
+    class NL2:
+        comps = {**nl.comps, "U14": {**nl.comps["U14"], "mpn": "QPA9502TR13"}}
+        byref, nets = nl.byref, nl.nets
+    assert any("U14" in b for b in th.check_expected(NL2))
+    class NL3:
+        comps = {**nl.comps, "U22": {**nl.comps["U22"], "fp": "DFN-8-1EP_3x3mm_P0.8mm"}}
+        byref, nets = nl.byref, nl.nets
+    assert any("U22" in b for b in th.check_expected(NL3))
+
+
+def test_bessel_k_with_fewer_steps_matches_the_20_file_default(th):
+    t20 = th.T20
+    for nu in (0, 1):
+        for x in (0.003, 0.05, 0.5, 3.0, 12.0):
+            assert t20.bessel_k(nu, x) == pytest.approx(t20.bessel_k(nu, x, 4000), rel=1e-9)
+
+
+def test_plate_resistance_and_coupling_against_a_finite_difference_solution(th, tj, geom):
+    """The 20 file's Bessel solution against a second method (RK4 on the fin equation), the copper of the worst case."""
+    b = math.sqrt(geom["board_area_mm2"] * 1e-6 / math.pi)
+    kt = 385.0 * 2 * 17.5e-6                      # L2 and L5, 17.5 um each (the stack-up of the board)
+    for a_mm, h in ((2.26, 10.0), (9.58, 10.0), (0.8, 7.0)):
+        a = a_mm * 1e-3
+        assert th.T20.plate_resistance(kt, h, a, b) == pytest.approx(_fd_plate(kt, h, a, b), rel=2e-4)
+    # temperature above the average at r from a small source: full field less 1 / (2 h A)
+    a, r, h = 0.0005, 0.02, 10.0
+    full = _fd_plate(kt, h, a, b, r)[1]
+    assert th.T20.plate_coupling(kt, h, r, b) == pytest.approx(full - 1.0 / (2 * h * math.pi * b * b), rel=0.02)
+
+
+def test_board_average_rise_and_powers_hand(th, tj, geom, loads, rg):
+    area = geom["board_area_mm2"] * 1e-6
+    p_rf = 10 ** (24.4 / 10) * 1e-3                      # tx_power_min_dbm 24.4 dBm at the SMA
+    assert tj["inputs"]["p_rf_w"] == pytest.approx(p_rf, rel=1e-9) and 0.27 < p_rf < 0.28
+    for case, key in (("typ", "typ"), ("worst", "max")):
+        total = loads["budget"]["with_floor"][key]["p12_W"] - p_rf
+        assert tj["powers"][key]["total_w"] == pytest.approx(total, abs=1e-3)
+        assert tj["cases"][case]["board_avg_rise_c"] == pytest.approx(total / (2 * 10.0 * area), abs=0.06)
+    # about 115 C in still air at 11.4 W over 49.5 cm^2 and two faces; 65 C at the 6.5 W typical
+    assert 114 < tj["cases"]["worst"]["board_avg_rise_c"] < 116 and 64 < tj["cases"]["typ"]["board_avg_rise_c"] < 67
+    # the film coefficient scales it: h = 7 and 15
+    assert tj["cases"]["worst_h7"]["board_avg_rise_c"] == pytest.approx(tj["cases"]["worst"]["board_avg_rise_c"] * 10 / 7, abs=0.2)
+    assert tj["cases"]["worst_h15"]["board_avg_rise_c"] == pytest.approx(tj["cases"]["worst"]["board_avg_rise_c"] * 10 / 15, abs=0.2)
+    # the listed parts do not dissipate more than the board
+    for key in ("typ", "max"):
+        assert 0 <= tj["powers"][key]["rest_w"] < tj["powers"][key]["total_w"]
+        assert sum(tj["powers"][key]["p_w"].values()) + tj["powers"][key]["rest_w"] == pytest.approx(tj["powers"][key]["total_w"], abs=2e-3)
+
+
+def test_part_dissipations_hand(mods, tj, loads, rg):
+    dt = _dt(mods, "R32")
+    p_rf = 10 ** (24.4 / 10) * 1e-3
+    p = {k: tj["powers"][k]["p_w"] for k in ("typ", "max")}
+    # the PA: the 22 dBm floor current (520 typ / 650 max mA, qorvo p2) from U22 (5.0 V typ, its high corner at the max)
+    v_hi = _adj(18e3, 2e3, 0.5, 0.02, 100e-9, +1, dt)
+    assert p["typ"]["U14"] == pytest.approx(5.0 * 0.520 - p_rf, abs=1e-4)
+    assert p["max"]["U14"] == pytest.approx(v_hi * 0.650 - p_rf, abs=1e-4)
+    # the FPGA at the maximum: VCCINT 475 mA at 1.008 V, VCCAUX + VCCADC 288 mA at the 1V8 high corner, VCCO 204 mA at 3V3D high
+    v18 = _adj(49.9e3, 18.7e3, 0.5, 0.02, 100e-9, +1, dt)
+    assert p["max"]["U30"] == pytest.approx(0.475 * 1.008 + 0.288 * v18 + 0.204 * 3.3 * 1.02, abs=2e-4)
+    assert p["typ"]["U30"] == pytest.approx(0.096 * 1.008 + 0.097 * (0.5 * (1 + 49.9 / 18.7)) + 0.01192 * 3.3, abs=2e-4)
+    # the ADC: VDD 95 mA at 3.06 V and OVDD 31.68 mA at 3.366 V (maximum)
+    assert p["max"]["U8"] == pytest.approx(0.095 * 3.06 + 0.03168 * 3.3 * 1.02, abs=2e-4)
+    # a buck: input power less output power less the inductor copper at the DC resistance maximum (0.178 ohm, coilank p6)
+    r5 = loads["rails"]["5V6"]
+    i = loads["budget"]["with_floor"]["max"]["rails_mA"]["5V6"] / 1000
+    loss = loads["budget"]["with_floor"]["max"]["buck_pin_W"]["5V6"] - 5.6 * i
+    assert p["max"]["U19"] == pytest.approx(loss - i ** 2 * 0.178, abs=2e-4)
+    # an LDO: the regulators.py worst-case dissipation, and U22 carries the PA
+    assert p["max"]["U22"] == pytest.approx(rg["regulators"]["U22"]["dissipation"]["p_worst_w"], abs=1e-4)
+    assert r5["complete"] is False
+
+
+def test_ep_path_hand(th, tj, geom):
+    """theta JC plus the pad copper in parallel with the GND vias: U22 (DFN8, 6 vias) and U14 (QFN20, 9 vias in the footprint)."""
+    for ref, jc, n in (("U22", 4.0, 6), ("U14", 17.0, 9)):
+        ep = geom["parts"][ref]["ep"]
+        assert len(ep["vias"]) == n
+        # one barrel to the L2 GND plane: F.Cu mid to In1 mid = 43.2/2 + 110.7 + 17.5/2 um of copper, 18 um plated wall
+        length = (0.0432 / 2 + 0.1107 + 0.0175 / 2) * 1e-3
+        pk = tj["cases"]["worst"]["packages"][ref]
+        r = ep["vias"][0]["drill_mm"] / 2 * 1e-3
+        area = math.pi * (r ** 2 - (r - 18e-6) ** 2)
+        r_via = length / (385.0 * area)
+        assert pk["r_via_each_C_W"] == pytest.approx(r_via, rel=1e-6)
+        r_leads = 1.0 / (1.0 / pk["r_top_C_W"] + n / r_via)
+        assert pk["r_leads_C_W"] == pytest.approx(r_leads, rel=1e-9)
+        assert pk["total_C_W"] == pytest.approx(jc + r_leads, rel=1e-9) and pk["n_vias"] == n
+        assert r_leads < r_via / n * 1.001          # the pad copper only adds a path
+    # the PA's 17 C/W to the paddle is on page 2 of the sheet; the 9 vias bring the path to the plane to about 2.4 C/W
+    assert tj["parts"]["U14"]["theta"][:3] == [17.0, "qorvo-qpa9501-datasheet", 2]
+    assert 2.0 < tj["cases"]["worst"]["packages"]["U14"]["r_leads_C_W"] < 3.0
+
+
+def test_corr_path_hand(th, tj, geom):
+    """U8: theta JA 20 C/W less the plate resistance of the JEDEC board (76.2 x 114.3 mm, two 35 um planes) for the 9 x 9 mm body."""
+    a = 9.0 * 1e-3 / math.sqrt(math.pi)
+    b = math.sqrt(76.2e-3 * 114.3e-3 / math.pi)
+    kt = 385.0 * 70e-6
+    pk = tj["cases"]["worst"]["packages"]["U8"]
+    assert pk["jedec_plane_C_W"] == pytest.approx(_fd_plate(kt, 10.0, a, b), rel=2e-4)
+    assert pk["total_C_W"] == pytest.approx(20.0 - pk["jedec_plane_C_W"], rel=1e-9)
+    # the lead method for U39: theta JB 45.8 C/W (ti-lp5907 p5) plus the GND lead
+    pl = tj["cases"]["worst"]["packages"]["U39"]
+    assert pl["total_C_W"] == pytest.approx(45.8 + pl["r_leads_C_W"], rel=1e-9)
+
+
+def test_junction_temperature_is_the_sum_of_its_parts_and_matches_a_recomputation(th, tj, geom):
+    """Tj = ambient + board average + neighbours + own spreading + package; the pieces re-added, and the whole re-solved."""
+    for case in ("typ", "worst", "worst_h7", "worst_h15"):
+        for amb, ta in (("required", 70.0), ("goal", 85.0)):
+            for ref, v in tj["cases"][case]["by_ambient"][amb].items():
+                assert v["tj_c"] == pytest.approx(ta + v["rise_avg_c"] + v["rise_neighbours_c"] + v["rise_spreading_c"]
+                                                  + v["rise_package_c"], abs=0.31), (case, amb, ref)
+                assert v["margin_c"] == pytest.approx(tj["parts"][ref]["tj_limit"][0] - v["tj_c"], abs=0.15)
+                # the package rise is its power times the package path of the case
+                assert v["rise_package_c"] == pytest.approx(v["p_w"] * tj["cases"][case]["packages"][ref]["total_C_W"], abs=0.1)
+    pl = th.Plate(geom, "worst", 10.0)
+    pw = th.part_powers()["max"]
+    sol = pl.solve(pw["p_w"], pw["total_w"], 70.0)
+    for ref, v in tj["cases"]["worst"]["by_ambient"]["required"].items():
+        assert sol[ref]["tj_c"] == pytest.approx(v["tj_c"], abs=0.06), ref
+    # 15 K per 15 K ambient: every Tj rises by the ambient step (the model is linear in the ambient)
+    for ref in th.PARTS:
+        d = tj["cases"]["worst"]["by_ambient"]["goal"][ref]["tj_c"] - tj["cases"]["worst"]["by_ambient"]["required"][ref]["tj_c"]
+        assert d == pytest.approx(15.0, abs=0.11)
+
+
+def test_the_requirement_is_not_met_in_still_air_and_the_cooling_it_implies(th, tj, geom):
+    """REQ-05: Tj at the 70 C ambient against each limit; the film coefficient that meets it (checked by solving again)."""
+    cool = tj["cooling"]
+    limits = {"U14": 170.0, "U8": 125.0, "U30": 100.0, "U39": 125.0, "U20": 125.0, "U22": 125.0, "U23": 125.0, "U24": 125.0,
+              "U25": 125.0, "U21": 125.0, "U17": 150.0, "U18": 150.0, "U19": 150.0}
+    for ref, lim in limits.items():
+        assert cool[ref]["limit_c"] == lim
+        assert cool[ref]["tj_still_air_c"] == tj["cases"]["worst"]["by_ambient"]["required"][ref]["tj_c"]
+        assert cool[ref]["ta_max_c"] == pytest.approx(lim - (cool[ref]["tj_still_air_c"] - 70.0), abs=0.11)
+    assert not any(c["ok_still_air"] for r, c in cool.items() if r not in ())    # every hot part is over its limit at 11.4 W
+    # U22 needs about 47 W/m^2 K; at that coefficient its Tj is its limit (solved again here)
+    h = cool["U22"]["h_required"]
+    assert 40 < h < 55
+    pw = th.part_powers()["max"]
+    sol = th.Plate(geom, "worst", h).solve(pw["p_w"], pw["total_w"], 70.0)
+    assert sol["U22"]["tj_c"] == pytest.approx(125.0, abs=0.3)
+    # the PA needs more than a board can give (heat sink or conduction path): h in the hundreds
+    assert cool["U14"]["h_required"] > 100 and cool["U30"]["h_required"] == "not reachable"
+    # a hotter part leaves less room: the ambient at which each part just meets its limit in still air is below 70 C
+    assert all(c["ta_max_c"] < 70.0 for c in cool.values() if c["h_required"])
+
+
+def test_pa_current_limit_is_linear_and_below_the_floor_hand(th, tj):
+    lim = tj["pa_current_limit_ma"]
+    slope = lim["sensitivity_c_per_100ma"] / 100.0                  # C per mA
+    # Tj rises linearly with the PA current; the current that reaches 170 C from the Tj at the 650 mA floor
+    assert lim["limit_ma"] == pytest.approx(lim["floor_ma"] - (lim["tj_at_floor_c"] - 170.0) / slope, abs=3.0)
+    assert lim["floor_ma"] == 650.0 and lim["limit_ma"] < 250       # below even the 250 mA of the no-RF quiescent current (qorvo p2: Icq 250 min)
+
+
+def test_thermal_sources_cited_are_in_the_manifest(th, tj):
+    ids = {e["id"] for e in yaml.safe_load(open(ROOT / "datasheets" / "manifest.yaml"))["entries"]}
+    for ref, part in tj["parts"].items():
+        for key in ("theta", "tj_limit"):
+            assert part[key][1] in ids and isinstance(part[key][2], int) and part[key][2] >= 1, (ref, key)
