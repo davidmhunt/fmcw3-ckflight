@@ -211,7 +211,8 @@ def add_slide(prs, slide: dict, build_dir: Path) -> None:
 # that the estimate says does not fit its box.
 # ---------------------------------------------------------------------------------------------
 TEMPLATE_LAYOUTS = ("title", "bullet", "decisions", "outline", "summary", "figure", "figure_pair",
-                    "figure_bullets", "table", "followup", "glance", "method", "outline_status", "steps")
+                    "figure_bullets", "figure_table", "table", "followup", "glance", "method", "outline_status",
+                    "steps")
 
 FONT = "Arial"
 T_NAVY = RGBColor(0x01, 0x21, 0x69)
@@ -245,6 +246,14 @@ CHIPS: dict[str, tuple[RGBColor, RGBColor]] = {  # label: (fill, text)
     "Low margin": (RGBColor(0xF9, 0xA8, 0x25), T_INK),
     "No stock data": (RGBColor(0x7E, 0x57, 0xC2), T_WHITE),
     "In stock": (RGBColor(0x2E, 0x7D, 0x32), T_WHITE),
+    # requirements deck (spec-01): kind of requirement, what the board does today, who owns an open item
+    "Requirement": (T_NAVY, T_WHITE), "Requirement and goal": (T_NAVY, T_WHITE),
+    "Goal": (RGBColor(0x00, 0x7A, 0x87), T_WHITE), "Firmware requirement": (RGBColor(0x00, 0x7A, 0x87), T_WHITE),
+    "Planning value": _GREYCHIP, "Deliverable": (RGBColor(0xEE, 0xDD, 0xF3), T_INK),
+    "Meets": _GREENCHIP, "Meets, thin margin": _ORANGECHIP, "Gap": _REDCHIP,
+    "Not checked yet": _GREYCHIP, "Not applicable": _GREYCHIP,
+    "You": (T_NAVY, T_WHITE), "Analysis": (RGBColor(0x00, 0x7A, 0x87), T_WHITE),
+    "Firmware": (RGBColor(0xC8, 0x6B, 0x00), T_WHITE),
 }
 
 # Table cell colours, named in deck.yaml (`fill`, `fill_sign`).
@@ -632,7 +641,15 @@ class TemplateDeck:
             if text_lines(str(it["title"]), self.OL_W[1], 14) > 1:
                 self.problem(f"decision {n}: the title must stay on one line")
             for col, key in ((2, "boards"), (3, "change"), (4, "bought")):
-                vals = _chips_of(it.get(key, ""))
+                raw = it.get(key, "")
+                if isinstance(raw, dict):  # plain text instead of a chip: {text, small}
+                    paras = [[(str(raw.get("text", "")), False, T_INK, 11)]]
+                    if raw.get("small"):
+                        paras.append([(str(raw["small"]), False, T_GREY, 9)])
+                    self.text(s, self.OL_X[col], y + 0.02, self.OL_W[col], rh - 0.02, paras,
+                              anchor=MSO_ANCHOR.MIDDLE)
+                    continue
+                vals = _chips_of(raw)
                 if len(vals) == 1:
                     self.chip(s, self.OL_X[col] + 0.05, y + (rh - 0.27) / 2, self.OL_W[col] - 0.1, vals[0])
                 else:
@@ -645,6 +662,8 @@ class TemplateDeck:
 
     def _outline(self, slide):
         s = self.new_slide(str(slide.get("title", "")))
+        if slide.get("col_x") and slide.get("col_w"):  # per-slide column geometry (5 entries each)
+            self.OL_X, self.OL_W = [float(v) for v in slide["col_x"]], [float(v) for v in slide["col_w"]]
         heads = slide.get("heads") or ["#", "Decision", "Boards", "Board change", "How it is bought"]
         y = self._outline_header(s, 1.18, heads)
         y, _ = self._outline_rows(s, slide.get("rows", []), y, int(slide.get("start", 1)),
@@ -679,26 +698,87 @@ class TemplateDeck:
                 self.text(s, 10.0, y, 3.2, frh, str(r["where"]), pt, False, T_GREY,
                           anchor=MSO_ANCHOR.MIDDLE, one_line=True)
                 y += frh
+        self.__dict__.pop("OL_X", None)  # back to the class geometry for the next outline
+        self.__dict__.pop("OL_W", None)
         self.sources(s, slide.get("sources"))
         return s
 
     # ---- summary: labelled rows on the left, a figure and its caption on the right
+    # Optional keys: pills (chip labels in a row under the title), val_w (width of the value column, 3.65),
+    # size (row text size, 12.5), fig_x (left of the figure), fig_w (its width), fig_h (its largest height).
     def _summary(self, slide):
         s = self.new_slide(str(slide.get("title", "")))
         y = 1.3
+        pills = slide.get("pills") or []
+        if pills:
+            px = 0.4
+            for p in pills:
+                w = max(1.3, len(str(p)) * 10.5 * 0.5 / 72 + 0.45)
+                self.chip(s, px, 1.25, w, str(p), h=0.3, size=11)
+                px += w + 0.12
+            y = 1.75
+        val_w = float(slide.get("val_w", 3.65))
+        size = float(slide.get("size", 12.5))
+        lh = size * 1.2 / 72 + 0.003
         for lab, val in slide.get("rows", []):
             paras = [str(p) for p in (val if isinstance(val, list) else [val])]
-            lines = sum(text_lines(p, 3.65, 12.5) for p in paras)
+            lines = sum(text_lines(p, val_w, size) for p in paras)
             self.text(s, 0.4, y, 1.55, 0.3, str(lab), 11, True, T_NAVY, one_line=True)
-            self.text(s, 1.95, y - 0.02, 3.65, lines * 0.21 + 0.06, paras, 12.5)
-            y += 0.22 * lines + 0.24
-            self.rect(s, 0.4, y - 0.12, 5.2, 0.01, T_RULE)
+            self.text(s, 1.95, y - 0.02, val_w, lines * lh + 0.06, paras, size)
+            y += (lh + 0.01) * lines + 0.24
+            self.rect(s, 0.4, y - 0.12, 1.55 + val_w, 0.01, T_RULE)
         if y - 0.12 > T_BODY_BOTTOM:
             self.problem(f"rows run past the slide ({y - 0.12:.2f} in, limit {T_BODY_BOTTOM:.2f} in)")
         if slide.get("figure"):
-            pic = self.picture(s, slide["figure"], 5.75, 1.45, w=float(slide.get("fig_w", 7.4)), max_h=5.2)
+            default = val_w == 3.65 and "fig_x" not in slide
+            fx = float(slide.get("fig_x", 5.75 if default else 0.4 + 1.55 + val_w + 0.25))
+            pic = self.picture(s, slide["figure"], fx, 1.45, w=float(slide.get("fig_w", 7.4 if default else 13.0 - fx - 0.15)),
+                               max_h=float(slide.get("fig_h", 5.2)))
             if pic and slide.get("caption"):
-                self.caption(s, 5.85, pic[1] + pic[3] + 0.1, 7.2, str(slide["caption"]))
+                self.caption(s, fx + 0.1, pic[1] + pic[3] + 0.1, 7.2 if default else 13.0 - fx - 0.2, str(slide["caption"]))
+        self.sources(s, slide.get("sources"))
+        return s
+
+    # ---- figure_table: a figure on top, a small table under it (rows listed in `highlight` coloured)
+    def _figure_table(self, slide):
+        s = self.new_slide(str(slide.get("title", "")))
+        head = [str(h) for h in slide.get("head") or []]
+        rows = [[str(c) for c in r] for r in slide.get("rows") or []]
+        if not head or not rows:
+            self.problem("figure_table needs 'head' and 'rows'")
+            return s
+        n = len(head)
+        widths = [float(w) for w in slide.get("widths") or [12.4 / n] * n]
+        size = float(slide.get("size", 12))
+        rh = float(slide.get("row_h", 0.36))
+        th = rh * (len(rows) + 1)
+        cap = str(slide.get("caption", ""))
+        cap_h = text_height_in(cap, 12.4, 11.5) + 0.06 if cap else 0.0
+        top = T_BODY_BOTTOM - th - cap_h - 0.08
+        pic = self.picture(s, slide.get("figure", ""), 0.5, 1.2, w=float(slide.get("fig_w", 8.5)),
+                           max_h=max(1.5, top - 1.2 - 0.1), centre=True)
+        x0 = (T_RIGHT_EDGE - sum(widths)) / 2
+        y = top
+        xs = [x0]
+        for w in widths[:-1]:
+            xs.append(xs[-1] + w)
+        for i, h in enumerate(head):
+            self.text(s, xs[i], y, widths[i], rh, h, 10.5, True, T_GREY, anchor=MSO_ANCHOR.MIDDLE)
+        y += rh
+        self.rect(s, x0, y - 0.02, sum(widths), 0.02, T_NAVY)
+        hot = {int(i) for i in slide.get("highlight") or []}
+        for ri, r in enumerate(rows):
+            if ri in hot:
+                box = self.rect(s, x0, y, sum(widths), rh, CELL_COLOURS["warn"], MSO_SHAPE.ROUNDED_RECTANGLE)
+                box.adjustments[0] = 0.15
+            elif ri % 2 == 0:
+                self.rect(s, x0, y, sum(widths), rh, T_LIGHT)
+            for i, v in enumerate(r + [""] * (n - len(r))):
+                self.text(s, xs[i] + 0.06, y, widths[i] - 0.12, rh, v, size, ri in hot or i == 0, T_INK,
+                          anchor=MSO_ANCHOR.MIDDLE, one_line=True)
+            y += rh
+        if cap:
+            self.caption(s, 0.5, y + 0.05, 12.4, cap)
         self.sources(s, slide.get("sources"))
         return s
 

@@ -12,7 +12,9 @@ and what does the board give the user's link budget.
 
 Runs `figures.py`, which reads `docs/requirements.md`, `docs/board-parameters.md`, the target set (`analysis/targets/default.yaml` through
 `tools/targets.py`), the limits (`analysis/targets/limits.yaml` through `tools/limits.py`, recomputed from the target set) and the findings
-register, then writes `build/*.csv`, `build/facts.json` and `deck.yaml` (never edit `deck.yaml`: edit `figures.py`). It builds
+register, then writes `build/*.csv`, `build/*.png` (charts and board images by `deck_figs.py`, which reuses the board drawing of
+`analysis/13_parts_final`), `build/facts.json` (the report text too) and `deck.yaml` (never edit `deck.yaml`: edit `plain.yaml`, the plain
+titles and text with `{tokens}` filled from the records, or `figures.py`). It builds
 `reports/30_requirements.pdf`, `.pptx` and `_ppt.pdf` (gitignored). The deck is on `reports/templates/CPSL@Duke_Template.pptx` (not
 committed; keep a copy at that path). A few seconds for the default set; no simulator. Check without building:
 `./run tools/build_report.py analysis/30_requirements --check`. For another target set add `--targets NAME`: the capability charts are then
