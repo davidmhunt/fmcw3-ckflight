@@ -1,5 +1,5 @@
 # spec-01: Requirements and capabilities agreed with the user, the derived limits, and the findings register
-Status: awaiting review
+Status: done
 Goal: analysis
 Node: any
 Deliverable: doc
@@ -322,3 +322,5 @@ verifies it; spec-01 seeds it with provisional values from the brief and rf-01, 
 - PSpice for TI not available (the user, 2026-12-08).
 Verify: pass 2026-12-08: test_targets, test_limits, test_findings passed; build_report analysis/30_requirements --check ok (24 slides). Full suite: 3 failures outside spec-01 (test_final_parts and test_par13_deck, fixed by par-21; test_runbooks_report::test_every_analysis_folder_is_indexed_once, par-19's test asserts no analysis folder above 22).
 Independent review: friday:verifier 2026-12-08: PASS on all 5 Acceptance bullets; every requirement value backed by the user's session answers (runs/spec-01/notes.md); no weakened tests. Minor: R7 points at lay-04 (planned in layout-review, not yet written); a --targets build of another set rewrites the tracked deck sources. Deck rebuilt after the review in the 13_parts_final design-review style at the user's request (a4f50a0). The 13:39 blocked record came from another session, not this work; unblocked f5fb686.
+
+Accepted by user: 2026-12-08
