@@ -12,13 +12,15 @@ type above their baselines, the post-layout checks pass or are dispositioned, an
 page has taken each order package.
 
 ## Directives
-1. rx1-06: 1-RX board outline, Update PCB and layout, worked through interactively with the user
-2. par-18: 2-RX board outline, Update PCB and layout, worked through interactively with the user
-3. par-05: Ordering BOMs from the schematic that DigiKey and JLCPCB ingest directly
-4. rx1-04: 1-RX fabrication and JLCPCB order package
-5. par-19: Runbooks: how to rerun and inspect every analysis and simulation (backfill)
+1. par-18: 2-RX board outline, Update PCB and layout, worked through interactively with the user
+2. par-05: Ordering BOMs from the schematic that DigiKey and JLCPCB ingest directly
+3. par-19: Runbooks: how to rerun and inspect every analysis and simulation (backfill)
 
 ## Notes
+- 2026-12-08 (the user): the 1-RX is shelved; rx1-06 and rx1-04 moved to the blocked goal
+  `rx1-shelved`. This goal builds the 2-RX only. Board growth (the user, 2026-12-08): up to
+  10-20 mm, in height (both the top and bottom edges) and in width on the side away from the
+  SMAs; the RF chain stays where it is.
 - Created 2026-12-03 when the plan was revised (the user): the five directives above moved here
   from `parts`, which now ends at the schematic baseline and the sourcing report. They are listed
   as they were written and are **rewritten when this goal is planned**, after the first change

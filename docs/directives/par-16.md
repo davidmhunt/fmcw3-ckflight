@@ -1,5 +1,5 @@
 # par-16: 2-RX ADC change: the AD9238 in place of the LTC2292 in kicad/, as the user chose after par-15
-Status: awaiting review
+Status: done
 Goal: parts
 Node: any
 Deliverable: code
@@ -346,3 +346,5 @@ Notes:
 - Bring-up (lay-03, from step 3): with the ADC inputs terminated, measure the AVDD tone at the buck frequency (1.1 MHz, 0.95 to 1.25 MHz) and its harmonics on /fpga/adc/3V0 at U8, and the ADC noise floor raw and after the decimation, against the same measurement with an LP5907-3.0 on U39; pass: no supply tone above -86.5 dBFS and a floor no higher than the LP5907 case. Firmware: drive OEB_A/B and PDWN_A/B low at start-up and discard the first 5 ms after wake-up; DCS on means PDWN of one channel alone is not clean while the other samples (shared /ADC_CLK).
 Verify: pass: run_checks PASS; bom.py --offline --check ok; test_par16_adc 14 passed, 1 skipped; build_report 20_adc_2rx_apply --check ok (17 slides)
 Independent review: clean except attribution: cbeee5e (if_max_hz 2 MHz target, the user's separate decision 2026-12-02) was committed by the orchestrator in a gap while par-16 was blocked and falls in this range without a Directive line; it is not par-16 work. 6ccd432 regenerated the 13_parts_final deck that it touched.
+
+Accepted by user: 2026-12-08 Accepted as done; par-20 undoes it and it stays as the fallback
