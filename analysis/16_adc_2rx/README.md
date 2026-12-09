@@ -103,7 +103,7 @@ are KiCad boards and open in the KiCad GUI.
   p.16, p.17, p.18, p.19, p.23, p.34), `adi-ltc2293-2292-2291-datasheet` (p.2, p.3, p.4, p.15, p.16),
   `adi-adl5802-datasheet` (p.3), `adi-lt6232-datasheet` (p.3), `ti-lp5907-datasheet` (p.4, p.5),
   `ti-tlv755p-datasheet` (p.3 to p.6), `richtek-rt9013-datasheet` (p.2, p.3, p.4, p.7), `ti-lmr51420-datasheet`
-  (p.7), `st-ld39200-datasheet` (p.1), `tdk-mpz2012s101a-datasheet` (p.1), `coilank-aps1040m330a-datasheet` (p.6),
+  (p.7), `st-ld39200-datasheet` (p.1), `tdk-mpz2012s101a-datasheet` (p.1), `coilank-aps-series-datasheet` (p.6),
   `amd-ds181-artix7-datasheet` (p.3).
 - Firmware facts: `docs/directives/fnd-01.md` (survey of `davidmhunt/fmcw3-ckflight-fw`, read only).
 - The step notes: `runs/par-15/notes.md` (untracked), including the native Freerouting crash log.

@@ -246,7 +246,7 @@
    "refs": "L5,L6,L7",
    "cols": ["Option", "JLC (C number, stock for the need, USD each)", "Class", "Check and datasheet"],
    "rows": [
-    ["A. APS1040M330A (11.5 x 10 mm)", "C47327250, stock 19638 for 9 (ok), 0.242", "footprint change", "inductor_check: Isat 5.05 A above the 3.5 A typ and below the 5.1 A max high-side peak limit (p.5); p.18 asks for Isat above the peak limit; well above the 2 A full-load peak [coilank-aps1040m330a-datasheet p.8; ti-lmr51420-datasheet p.5; ti-lmr51420-datasheet p.18]"],
+    ["A. APS1040M330A (11.5 x 10 mm)", "C47327250, stock 19638 for 9 (ok), 0.242", "footprint change", "inductor_check: Isat 5.05 A above the 3.5 A typ and below the 5.1 A max high-side peak limit (p.5); p.18 asks for Isat above the peak limit; well above the 2 A full-load peak [coilank-aps-series-datasheet p.8; ti-lmr51420-datasheet p.5; ti-lmr51420-datasheet p.18]"],
     ["B. SMS0650-330MT (7.1 x 6.6 mm)", "C5127476, stock 21320 for 9 (ok), 0.095", "footprint change", "inductor_check: 3.3 A is below the 3.5 A typ limit but above the 2 A full-load peak; no datasheet on file, so the rating is a listing figure [ti-lmr51420-datasheet p.5; ti-lmr51420-datasheet p.18]"],
     ["C. FCH0650-330M (7.5 x 6.8 mm)", "C20415540, stock 1089 for 9 (ok), 0.161", "footprint change", "inductor_check as B [ti-lmr51420-datasheet p.18]"],
     ["D. SRR6038-330Y (6.8 mm, par-09)", "C2041395, stock 88 for 9 (ok), 1.059", "footprint change", "inductor_check: fails the limit [bourns-srr6038-datasheet p.1]"],

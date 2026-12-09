@@ -635,7 +635,7 @@
    "peak_mA": 2118.0,
    "src": [
     [
-     "coilank-aps1040m330a-datasheet",
+     "coilank-aps-series-datasheet",
      6,
      "APS0650M330A Irms 2.32 A, Isat 3.53 A: DC <= 2/3 Irms = 1.547 A, peak <= 0.6 Isat = 2.118 A (analysis 12 loads.py pass marks)"
     ],

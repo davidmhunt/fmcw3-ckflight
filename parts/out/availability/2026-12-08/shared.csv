@@ -36,7 +36,7 @@ MLG1005S0N6BT000,C76758,jlc-stock,L2;L4,L2,8,5,13,6,3,9,45,0,45,low-margin,none 
 93LC46BT-I/OT,C2649426,jlc-stock,U32,U32,5,5,10,3,3,6,596,0,596,ok,none recorded
 ABM10-167-12.000MHZ-T3,C1985295,jlc-stock,Y1,Y1,5,5,10,3,3,6,3624,0,3624,ok,none recorded
 ADF4158CCPZ-RL7,C462162,jlc-stock,U1,U1,5,5,10,3,3,6,51,0,51,ok,none recorded
-APS0650M330A,C47327223,jlc-stock,L5;L6;L7,L5;L6;L7,11,11,22,9,9,18,16211,0,16211,ok,Alternatives on record: APS1040M330A (C47327250; 11.5 x 10 mm so a footprint change; the rx1-02 1-RX option rx1-inductor; docs/board-changes.md; coilank-aps1040m330a-datasheet p.8) and SMS0650-330MT (7 x 6.6 mm; par-03 inductor options; analysis/01_parts). The user has not named one as the fallback
+APS0650M330A,C47327223,jlc-stock,L5;L6;L7,L5;L6;L7,11,11,22,9,9,18,16211,0,16211,ok,Alternatives on record: APS1040M330A (C47327250; 11.5 x 10 mm so a footprint change; the rx1-02 1-RX option rx1-inductor; docs/board-changes.md; coilank-aps-series-datasheet p.8) and SMS0650-330MT (7 x 6.6 mm; par-03 inductor options; analysis/01_parts). The user has not named one as the fallback
 B3U-1000P,C231329,jlc-stock,SW1;SW2,SW1;SW2,8,8,16,6,6,12,50795,0,50795,ok,none recorded
 BLM18KG221SN1D,C88980,jlc-stock,FB4,FB4,5,5,10,3,3,6,77213,0,77213,ok,"A: BLM18PG181SN1D (C82850), the original part, if sim-01 shows a new resonance with the PA decoupling"
 BLM18PG181SN1D,C82850,jlc-stock,FB1;FB2;FB3;FB5;FB6;FB7;FB8;FB12;FB13;FB14,FB1;FB2;FB3;FB5;FB6;FB12;FB13;FB14,32,26,58,30,24,54,173493,0,173493,ok,none recorded

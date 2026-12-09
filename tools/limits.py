@@ -32,6 +32,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import targets as tg  # noqa: E402
+import whatif  # noqa: E402  (one-run overrides of a limit, `--set supply_min_v=11`)
 
 LIMITS_PATH = tg.TARGETS_DIR / "limits.yaml"
 C_M_S = tg.C_M_S
@@ -213,7 +214,7 @@ def load(targets: str = "default", path: Path = LIMITS_PATH) -> dict:
                 errs.append(f"{i}: no formula is implemented for this limit")
             else:
                 val, goal = calc[i]
-                if targets == "default":
+                if targets == "default" and not whatif.active():
                     for key, got in (("value", val), ("value_goal", goal)):
                         stored = e.get(key)
                         if (stored is None) != (got is None) or (got is not None and not math.isclose(stored, got, rel_tol=1e-6, abs_tol=1e-9)):
@@ -234,6 +235,9 @@ def value(lims: dict, i: str, goal: bool = False) -> float:
     e = lims[i]
     if e["status"] == "open":
         raise LimitError(f"limit {i} is open: {e['settles']}")
+    ov = whatif.limit_override(i, goal)
+    if ov is not None:
+        return ov
     v = e["value_goal"] if goal else e["value"]
     if v is None:
         raise LimitError(f"limit {i} has no goal value")

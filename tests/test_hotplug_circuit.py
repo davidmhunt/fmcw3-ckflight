@@ -6,6 +6,7 @@ netlist with the values the model depends on; and the .cir, integrated here with
 states, the capacitance read from the charge table of the file), gives the first peak of the model's RK4.
 """
 import importlib
+import importlib.util
 import math
 import re
 import sys
@@ -134,6 +135,47 @@ def test_integrating_the_netlist_gives_the_first_peak_of_the_model(hp, key):
     got = _peak_from_cir(hp.paths(key)[0].read_text())
     assert got == pytest.approx(want, rel=0.03), (key, got, want)
     assert got > 25.0                       # the headline: past the 25 V of the capacitors
+
+
+@pytest.fixture(scope="module")
+def sweep(hp):
+    """sim/hotplug_ltspice.json (ana-12 step 5): the committed circuits run in LTspice over the cable grid."""
+    import json
+    spec = importlib.util.spec_from_file_location("hotplug_ltspice", HERE / "hotplug_ltspice.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod, json.loads(mod.OUT.read_text())
+
+
+def test_the_ltspice_file_is_what_the_model_side_gives_for_its_ltspice_column(sweep):
+    mod, _ = sweep
+    assert mod.cmd_check() == 0
+
+
+def test_ltspice_over_the_cable_range_agrees_with_the_models_integration(sweep):
+    """LTspice's transient of the committed .cir (cable replaced) against input12v.hot_plug, every circuit and cable."""
+    _, d = sweep
+    assert len(d["rows"]) == 2 * 3 * 4
+    for r in d["rows"]:
+        assert r["ltspice_v"] == pytest.approx(r["model_v"], rel=0.02), (r["circuit"], r["l_uh"], r["r_ohm"])
+    assert d["worst_ltspice_vs_model_pct"] < 2.0
+
+
+def test_the_cable_not_the_integrator_sets_the_peak_and_the_linear_case_stays_under_twice_the_input(sweep):
+    """The closed form of a constant capacitance is a third method: it stays under 2 Vin for every cable, the DC-bias
+    circuit passes 2 Vin for the low-resistance cables, and the spread over the assumed cables is far larger than the
+    difference between LTspice and the model."""
+    _, d = sweep
+    twice = 2 * d["vin_v"]
+    assert all(r["closed_form_linear_v"] < twice for r in d["rows"])
+    assert max(r["ltspice_v"] for r in d["rows"]) > twice
+    spread = d["ltspice_range_v"][1] - d["ltspice_range_v"][0]
+    assert spread > 30.0 and spread > 20 * max(abs(r["ltspice_v"] - r["model_v"]) for r in d["rows"])
+    # a fixed cable: more resistance lowers the peak, in LTspice as in the closed form
+    for key in ("jack", "input"):
+        for l_uh in (0.5, 1.0, 2.0):
+            rows = sorted((r for r in d["rows"] if r["circuit"] == key and r["l_uh"] == l_uh), key=lambda r: r["r_ohm"])
+            assert [r["ltspice_v"] for r in rows] == sorted((r["ltspice_v"] for r in rows), reverse=True)
 
 
 def test_the_charge_table_is_the_models_curve(hp):

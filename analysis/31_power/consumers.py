@@ -29,10 +29,16 @@ import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT / "tools"))
+import whatif  # noqa: E402
+
+whatif.early(__doc__)
 import netlist  # noqa: E402
 
-OUT = HERE / "sim" / "consumers.json"
+DATA = whatif.data_dir(HERE)                 # HERE, or the scratch folder of a `--set` run (tools/whatif.py)
+OUT = DATA / "sim" / "consumers.json"
 
 # regulator -> (inductor, output net, rail name)
 BUCKS = {"U17": ("L5", "/1V0", "1V0"), "U18": ("L6", "/3V8", "3V8"),
@@ -266,12 +272,19 @@ def show(data):
         rec(r["consumers"], "    ")
 
 
+def headlines(d):
+    out = []
+    for rail, s in d["summary"].items():
+        out += [(f"{rail}: ICs", len(s["ics"]), "parts"), (f"{rail}: linear regulators", len(s["ldos"]), "parts"),
+                (f"{rail}: resistors and others", len(s["resistors"]), "parts")]
+    return out
+
+
+def main(argv=None):
+    a = whatif.parser(__doc__).parse_args(argv)
+    return whatif.run(a, name="consumers", here=HERE, build=build, check=check, headlines=headlines,
+                      files=lambda d: {OUT: whatif.dumps(d)}, show=show)
+
+
 if __name__ == "__main__":
-    d = build()
-    OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(json.dumps(d, indent=1, sort_keys=True) + "\n")
-    if "--show" in sys.argv:
-        show(d)
-    if "--check" in sys.argv:
-        check(d)
-        print("consumers: check ok")
+    sys.exit(main())

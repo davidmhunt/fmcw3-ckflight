@@ -21,7 +21,7 @@ Method: `analysis/12_rail_loads` (consumers, currents, loads) with a 2-RX varian
 
 {{table:power_rails.csv}}
 
-U39 ratings: `ti-lp5907-datasheet` p.4 (250 mA operating) and p.5 (current limit 250 mA minimum). The 3V8 inductor mark is 2/3 of Irms (`coilank-aps1040m330a-datasheet` p.6); its peak is {{fact:p_u18_peak}} mA against {{fact:p_u18_peak_lim}} mA ({{fact:p_u18_peak_today}} mA today). The 12 V input passes FB11 (`tdk-mpz2012s101a-datasheet` p.1, 4 A) at {{fact:p_ad9238_max_12V_pct}} % at the bound.
+U39 ratings: `ti-lp5907-datasheet` p.4 (250 mA operating) and p.5 (current limit 250 mA minimum). The 3V8 inductor mark is 2/3 of Irms (`coilank-aps-series-datasheet` p.6); its peak is {{fact:p_u18_peak}} mA against {{fact:p_u18_peak_lim}} mA ({{fact:p_u18_peak_today}} mA today). The 12 V input passes FB11 (`tdk-mpz2012s101a-datasheet` p.1, 4 A) at {{fact:p_ad9238_max_12V_pct}} % at the bound.
 
 **Temperatures.**
 
@@ -139,4 +139,4 @@ Placement and routing of the real board stay yours. `docs/board-changes.md` has 
 
 # 8. Sources
 
-`adi-ad9238-datasheet` (Rev. D, p.4, p.5, p.6, p.7, p.13, p.15, p.16, p.17, p.18, p.19, p.23, p.34), `adi-ltc2293-2292-2291-datasheet` (p.2, p.3, p.15), `ti-lp5907-datasheet` (p.4 rating and Tj limit, p.5 theta-JA, noise, PSRR, current limit), `ti-tlv755p-datasheet` (p.3 pinout, p.4 rating, p.5 theta-JA, p.6 dropout, PSRR, noise), `richtek-rt9013-datasheet` (p.2 pinout, p.3 ratings, theta-JA, noise, p.4 PSRR, p.7 PSRR graph), `ti-lmr51420-datasheet` (p.7 efficiency graphs), `st-ld39200-datasheet` (p.1), `tdk-mpz2012s101a-datasheet` (p.1), `coilank-aps1040m330a-datasheet` (p.6), `amd-ds181-artix7-datasheet` (p.3), the scripts `power.py`, `route.py`, `adc_input.py` and their json in `sim/`. Graph readings are named where they appear. Router: Freerouting v2.5.0 (GPLv3), pinned in `software/manifest.yaml`.
+`adi-ad9238-datasheet` (Rev. D, p.4, p.5, p.6, p.7, p.13, p.15, p.16, p.17, p.18, p.19, p.23, p.34), `adi-ltc2293-2292-2291-datasheet` (p.2, p.3, p.15), `ti-lp5907-datasheet` (p.4 rating and Tj limit, p.5 theta-JA, noise, PSRR, current limit), `ti-tlv755p-datasheet` (p.3 pinout, p.4 rating, p.5 theta-JA, p.6 dropout, PSRR, noise), `richtek-rt9013-datasheet` (p.2 pinout, p.3 ratings, theta-JA, noise, p.4 PSRR, p.7 PSRR graph), `ti-lmr51420-datasheet` (p.7 efficiency graphs), `st-ld39200-datasheet` (p.1), `tdk-mpz2012s101a-datasheet` (p.1), `coilank-aps-series-datasheet` (p.6), `amd-ds181-artix7-datasheet` (p.3), the scripts `power.py`, `route.py`, `adc_input.py` and their json in `sim/`. Graph readings are named where they appear. Router: Freerouting v2.5.0 (GPLv3), pinned in `software/manifest.yaml`.

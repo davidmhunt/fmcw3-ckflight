@@ -100,7 +100,7 @@ rows = [["Rail (regulator)", "Rating", "Today typ / bound (mA)", "AD9238 typ / b
 for rail, name in (("U39", "3V0 (U39 LP5907-3.0)"), ("U18", "3V8 (U18, inductor DC mark)"),
                    ("U25", "3V3D (U25 LD39200)"), ("12V", "12 V input (FB11)")):
     rt = P["ratings"][rail]["mA"]
-    rsrc = {"U39": "ti-lp5907-datasheet p.4", "U18": "coilank-aps1040m330a-datasheet p.6, 2/3 Irms",
+    rsrc = {"U39": "ti-lp5907-datasheet p.4", "U18": "coilank-aps-series-datasheet p.6, 2/3 Irms",
             "U25": "st-ld39200-datasheet p.1", "12V": "tdk-mpz2012s101a-datasheet p.1"}[rail]
     rows.append([name, f"{rt:.0f} mA ({rsrc})",
                  f"{M['today']['typ'][rail]['load_mA']:.1f} / {M['today']['max'][rail]['load_mA']:.1f}",

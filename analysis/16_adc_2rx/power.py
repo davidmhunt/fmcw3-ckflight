@@ -119,7 +119,7 @@ RATING = {
                                [LP, 5, "ISC short-circuit current limit 250 mA min, 500 typ, TA 25 C"]]),
     "U25": dict(mA=2000.0, src=[["st-ld39200-datasheet", 1, "2 A guaranteed output current"]]),
     "U18": dict(mA=loads.DC_LIMIT_A * 1000, peak_mA=loads.PEAK_LIMIT_A * 1000,
-                src=[["coilank-aps1040m330a-datasheet", 6, "APS0650M330A Irms 2.32 A, Isat 3.53 A: DC <= 2/3 Irms "
+                src=[["coilank-aps-series-datasheet", 6, "APS0650M330A Irms 2.32 A, Isat 3.53 A: DC <= 2/3 Irms "
                       "= 1.547 A, peak <= 0.6 Isat = 2.118 A (analysis 12 loads.py pass marks)"],
                      [LMR, 1, "LMR51420 2 A converter"]]),
     "12V": dict(mA=4000.0, src=[["tdk-mpz2012s101a-datasheet", 1, "FB11 MPZ2012S101AT000 rated current 4 A "

@@ -610,7 +610,7 @@ slides:
   - analysis/12_rail_loads (summary.csv)
   - ti-lmr51420-datasheet p.5
   - ti-lmr51420-datasheet p.18
-  - coilank-aps1040m330a-datasheet p.6
+  - coilank-aps-series-datasheet p.6
   - parts/out/availability/2026-11-25 (lines.csv)
 - layout: summary
   title: '6. 10 V LDO for the IF op-amp (U21): TPS7A4901'

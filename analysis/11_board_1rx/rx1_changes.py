@@ -118,7 +118,7 @@ _IND = dict(
     to="Coilank APS0650M330A C47327223 (JLC stock), value 33u (APS0650M330A), footprint fmcw3:APS0650 "
        "(7.7 x 6.6 mm, par-12 step 4); fields MPN, Manufacturer, LCSC. The user chose it for both boards on "
        "2026-11-23, subject to par-11, in place of option A (APS1040M330A C47327250, 11.5 x 10 mm)",
-    evidence="coilank-aps1040m330a-datasheet p.1 (APS series land pattern, APS0650 row); "
+    evidence="coilank-aps-series-datasheet p.1 (APS series land pattern, APS0650 row); "
              "ti-lmr51420-datasheet p.18",
     check="par-11 analysis/12_rail_loads (aps0650_ok = 1, passes on every rail of both boards); "
           "tests/test_par03_changes.py (APS0650 pads match p.1); tests/test_rx1_other_sheets.py")

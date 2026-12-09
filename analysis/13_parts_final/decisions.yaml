@@ -459,7 +459,7 @@ items:
         - "analysis/12_rail_loads (summary.csv)"
         - "ti-lmr51420-datasheet p.5"
         - "ti-lmr51420-datasheet p.18"
-        - "coilank-aps1040m330a-datasheet p.6"
+        - "coilank-aps-series-datasheet p.6"
         - "parts/out/availability/2026-11-25 (lines.csv)"
     schematic:
       figure: sch_L5
@@ -476,7 +476,7 @@ items:
           - "The new part keeps every rail under the 60 % mark; the original part (about 1.0 A) would saturate on 3V8 and 5V6."
         sources:
           - "analysis/12_rail_loads (summary.csv, peak_vs_limit.png)"
-          - "coilank-aps1040m330a-datasheet p.6"
+          - "coilank-aps-series-datasheet p.6"
       - type: figure
         role: options
         title: "Buck inductors: options"
@@ -504,8 +504,8 @@ items:
         figure: fu_L5
         sources:
           - "docs/directives/par-12.md (steps 4 and 5)"
-          - "coilank-aps1040m330a-datasheet p.1"
-          - "coilank-aps1040m330a-datasheet p.6"
+          - "coilank-aps-series-datasheet p.1"
+          - "coilank-aps-series-datasheet p.6"
           - "ti-lmr51420-datasheet p.5"
     sources:
       - "docs/par-03-choices.md (inductor)"

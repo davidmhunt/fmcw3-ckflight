@@ -18,8 +18,9 @@ requirement without cooling, and four parts of it have no margin at the worst ca
   case ({{fact:n_over_typ}} of {{fact:n_parts}} at the typical case). The board dissipates {{fact:board_w_typ}} W
   ({{fact:board_w_worst}} W at the worst case) and rises {{fact:rise_typ}} C ({{fact:rise_worst}} C) as a whole. The PA reaches
   {{fact:pa_tj_worst}} C against {{fact:pa_lim}} C. The film coefficient that meets each limit is {{fact:h_reg_lo}} to
-  {{fact:h_reg_hi}} W/m^2 K for the regulators, buck converters and ADC and {{fact:h_pa}} for the PA; the FPGA needs a heat sink
-  (finding P9, parameter sheet row BP-28).
+  {{fact:h_reg_hi}} W/m^2 K for the regulators, buck converters and ADC, {{fact:h_fpga}} for the FPGA (forced air) and
+  {{fact:h_pa}} for the PA (a heat sink or a conduction path); a junction above the model's range is reported as
+  "above" its top (finding P9, parameter sheet row BP-28).
 - **Ratings.** {{fact:typ_outside}} of {{fact:n_rated}} rated BOM lines are outside their rated range at the typical local
   temperature and {{fact:worst_outside}} at the worst case; at the ambient alone {{fact:amb_inside}} of {{fact:n_rated}} are
   inside {{fact:t_cold}} to {{fact:t_hot}} C. U45 is a commercial-grade (0 to 70 C) part (findings T1 to T6).
@@ -27,8 +28,10 @@ requirement without cooling, and four parts of it have no margin at the worst ca
   the worst case against {{fact:ton_min}} ns, and folds back inside the input range at the worst case (P1 confirmed). The
   33 uH inductors give {{fact:k_lo}} to {{fact:k_hi}} % ripple against the {{fact:k_rec_lo}} to {{fact:k_rec_hi}} % the datasheet asks (P2
   confirmed); the peak current of {{fact:peak_max}} A is well inside the {{fact:isat}} A saturation current.
-- **Regulators.** The 5 V regulator U22 is {{fact:u22_head}} mV short of headroom at the worst case and U24 has
-  {{fact:u24_head}} mV (new finding P10). U21 keeps {{fact:u21_cmin}} uF against its {{fact:u21_clo}} uF minimum (P11). U20's output
+- **Regulators.** The 5 V regulator U22 is {{fact:u22_head}} mV short of headroom at the worst case and U24 is
+  {{fact:u24_head}} mV short (new finding P10), with the sheet's maximum dropout as a bound and the divider temperature clamped at
+  its rating; out of regulation U22 gives {{fact:u22_dropout}} V against the {{fact:u22_floor}} V the mixer needs and U24
+  {{fact:u24_dropout}} V against the {{fact:u24_floor}} V the IF amplifier needs, so nothing fails. U21 keeps {{fact:u21_cmin}} uF against its {{fact:u21_clo}} uF minimum (P11). U20's output
   capacitance is inside the LP5907's 10 uF maximum by {{fact:u20_cmargin}} uF once derated (P6 corrected). Every regulator
   load is inside its rating ({{fact:load_pct_max}} % at most).
 - **12 V input.** The board draws at least {{fact:i12_min}} A at {{fact:v_min}} V ({{fact:i12_typ}} A typical at 12 V) against the
@@ -113,7 +116,9 @@ for every check above.
 
 # 5. The linear regulators U20 to U25 and U39
 
-Headroom is the lowest input less the highest output less the dropout scaled to the load; the capacitance is derated
+Headroom is the lowest input less the highest output less the sheet's maximum dropout at its rated current (at every load:
+no sheet gives a maximum at a lighter one, so for a light load this is a bound), at the ambient range alone and with the local
+temperature of the board on top, the dividers' temperature clamped at their rated 155 C; the capacitance is derated
 for DC bias, tolerance and class and compared with the stable range of each sheet.
 
 {{table:regs.csv}}
@@ -159,8 +164,9 @@ The lines that are a finding beyond the cooling of T1:
 
 The hot plug is a simulated circuit: the adapter, its lead and the capacitors behind the jack. It is committed as a netlist and
 an LTspice schematic that describe the same circuit (`sim/hotplug_input.cir` and `.asc` for the whole input, `hotplug_jack.cir` and
-`.asc` for C64 alone), and a test compares the two and integrates the netlist again (LTspice itself is not installed here, so
-neither file has been run in it). The model parts stand for these parts of the power sheet:
+`.asc` for C64 alone), and a test compares the two and integrates the netlist again. LTspice (Wine, the `fmcw3-sim` image) ran
+the netlists over the assumed cables: its peaks agree with the model to {{fact:hp_lt_dev}} % and run from {{fact:hp_lt_lo}} to
+{{fact:hp_lt_hi}} V with the cable. The model parts stand for these parts of the power sheet:
 
 ![The power sheet of the 2-RX schematic, with the parts of the hot-plug circuit boxed](build/sch_power.png){width=90%}
 
@@ -174,7 +180,9 @@ The derated capacitance on the 12 V rail is {{fact:rail_worst_uf}} uF at the wor
 from the DC-bias curve, rings to an estimated {{fact:hp_central}} V ({{fact:hp_lo}} to {{fact:hp_hi}} V over cable inductances of 0.5 to 2 uH and
 resistances of 0.03 to 0.4 ohm; {{fact:hp_bound}} V with no resistance at all). {{fact:hp_r24}} ohm in series holds it at {{fact:jack_v}} V.
 No adapter or cable data is on file, so the estimate is good to tens of percent; that it passes {{fact:cap_v}} V is not sensitive to
-it.
+it. The peak passes twice the {{fact:v_max}} V input ({{fact:hp_twice}} V) because the ceramics lose capacitance with voltage: with a
+constant capacitance (the zero-bias value of the same parts) the ring peaks at {{fact:hp_lin_hi}} V at most, under twice the input;
+each 10 uF part keeps {{fact:ic_typ_each}} uF at 12 V, so the same charge sits at a higher voltage.
 
 Options for the register (each a sizing window; the part choice is yours):
 
@@ -182,7 +190,9 @@ Options for the register (each a sizing window; the part choice is yours):
 
 # 9. Findings
 
-The five seeded findings P1, P2, P4, P6 and P9 are answered; P10 to P13 are new; T1 to T6 come from the temperature audit.
+The five seeded findings P1, P2, P4, P6 and P9 are answered; P10 to P13 are new; P18 to P22 are what the analysis cannot show (loop stability, the PA load step, a
+buck's over-voltage on a fault, the input capacitors' RMS current, the assumed cable), each naming what settles it; T1 to T6
+come from the temperature audit.
 The full text, evidence and options of each are in `docs/findings.md`.
 
 {{table:findings.csv}}

@@ -8,182 +8,44 @@ slides:
   subtitle: 'Prepared by: David Hunt'
   subtitle_pt: 22
 - layout: summary
-  title: Purpose and decisions needed
+  title: Purpose and scope of the power review
   val_w: 10.0
-  size: 13.5
+  size: 12.5
   rows:
   - - This review
-    - 'The power tree of the 2-RX board: the load on every rail, the three buck converters, the seven linear regulators, the board''s own heating at 70 C, every fitted part against its rated temperature,
-      and what the 12 V input survives.'
+    - 'The power tree of the 2-RX board against the requirements of 12 V +/-5 % and 0 to 70 C ambient (goal -40 to 85 C): what every rail carries, whether each part stays inside its limits, and what the
+      12 V input survives.'
   - - Not covered
-    - 'Start-up and shut-down order, and the ripple that reaches the loads: separate analyses.'
-  - - Decision 1
-    - 'Cooling. In still air every part is above its junction limit at 70 C. Choose airflow, a heat path for the power amplifier, a lower dissipation, or a lower maximum ambient. Recommendation: airflow
-      plus a heat path for the PA.'
-  - - Decision 2
-    - '12 V input protection. None today; a hot plug may pass the converters'' 38 V limit and a reversed adapter destroys them. Recommendation: reverse protection, a TVS and a bulk capacitor at the jack.'
-  - - Decision 3
-    - 'The 1.0 V buck folds back at its minimum on-time. Recommendation: the 500 kHz variant for that converter, or feed it from 5.6 V.'
-  - - Decision 4
-    - 'Regulator margins: the 5 V regulator has no headroom at the worst case and U21 lacks capacitance. Recommendation: settle after the PA current at the required power is measured. Also state what the
-      16-pin header may draw from 3.3 V digital: 100 mA is assumed here (P13).'
-  - - Recommendation
-    - Hold the findings as they stand; the design review takes them with the options, and no schematic changes in this analysis.
-  sources: analysis/31_power (README); docs/findings.md
-- layout: outline
-  heads: &id001
-  - '#'
-  - Check
-  - Key number
-  - Status
-  - Evidence
-  col_x: &id002
-  - 0.3
-  - 0.85
-  - 6.55
-  - 8.95
-  - 11.0
-  col_w: &id003
-  - 0.45
-  - 5.65
-  - 2.4
-  - 1.9
-  - 1.9
-  row_h: 0.66
-  sources: analysis/31_power sim results; docs/findings.md
-  title: 'Bottom line: 9 gaps, 3 checks met'
-  rows:
-  - n: 1
-    title: Junction temperatures at 70 C ambient
-    why: 11 of 13 over their limit at typical, all at worst case
-    boards:
-      text: 197 to 324 C against 100 to 170 C
-    change: Gap
-    bought:
-      text: Slide 6
-  - n: 2
-    title: Power amplifier junction
-    why: 'Needs a heat path: 556 W/m2K'
-    boards:
-      text: 324 C against 170 C
-    change: Gap
-    bought:
-      text: Slide 7
-  - n: 3
-    title: Parts inside their rated range
-    why: At the ambient alone, almost all are inside
-    boards:
-      text: 59 of 85 outside, typical
-    change: Gap
-    bought:
-      text: Slide 8
-  - n: 4
-    title: 1.0 V buck minimum on-time
-    why: Folds back inside the input range at the worst case
-    boards:
-      text: 76 / 62 ns against 70 ns
-    change: Gap
-    bought:
-      text: Slide 9
-  - n: 5
-    title: Buck inductor ripple ratio
-    why: Inherited; a loop measurement is needed
-    boards:
-      text: 0.9 to 6.3 % against 20 to 60 %
-    change: Gap
-    bought:
-      text: Slide 10
-  - n: 6
-    title: Buck peak current and saturation
-    why: Normal operation only; a fault saturates
-    boards:
-      text: 1.24 A against 3.53 A
-    change: Meets
-    bought:
-      text: Slide 16
-  - n: 7
-    title: Regulator input headroom
-    why: 5 V regulator short; 3.3 V analog thin
-    boards:
-      text: 258 mV short; 16 mV
-    change: Gap
-    bought:
-      text: Slide 11
-- layout: outline
-  heads: *id001
-  col_x: *id002
-  col_w: *id003
-  row_h: 0.66
-  sources: analysis/31_power sim results; docs/findings.md
-  title: Bottom line (2 of 2)
-  rows:
-  - n: 8
-    title: Regulator output capacitors
-    why: U21 short; U20 inside by a few percent
-    boards:
-      text: 1.45 uF against 2.2 uF
-    change: Gap
-    bought:
-      text: Slide 12
-  - n: 9
-    title: Regulator load against rating
-    why: Every regulator inside its rating
-    boards:
-      text: 80 % at most
-    change: Meets
-    bought:
-      text: Slide 16
-  - n: 10
-    title: 12 V input protection
-    why: No reverse, hot-plug or over-voltage protection
-    boards:
-      text: about 42 V against 38 V
-    change: Gap
-    bought:
-      text: Slide 13
-  - n: 11
-    title: 12 V input capacitance
-    why: Derated, against the datasheets' 4.7 uF each
-    boards:
-      text: 7.3 against 16.3 uF
-    change: Gap
-    bought:
-      text: Slide 14
-  - n: 12
-    title: 12 V input current
-    why: 'A lower bound: the PA current is a floor'
-    boards:
-      text: 1.02 A against 3 A
-    change: Meets
-    bought:
-      text: Slide 16
-  - n: 13
-    title: PA supply current at the required power
-    why: Not on file; settles the PA and 5 V results
-    boards:
-      text: not known
-    change: Not checked yet
-    bought:
-      text: Slide 7
-  start: 8
+    - 'Start-up and shut-down order, the ripple that reaches the loads, layout parasitics and any schematic change: separate analyses.'
+  - - Evaluations
+    - - '1. Rail loads: the current every rail carries, typical and maximum.'
+      - '2. Bucks: the three buck converters against their datasheet limits.'
+      - '3. Regulators: the seven linear regulators: headroom, load, capacitors.'
+      - '4. Thermal model: how hot each power part runs on the board''s copper.'
+      - '5. Temperature audit: every fitted part against its rated temperature.'
+      - '6. Hot plug: what the 12 V input survives: a hot plug and a reversed adapter.'
+      - '7. Rail voltage: each rail''s output against the range of every load on it.'
+  - - Reading order
+    - How it was checked, the methods one by one, then the results and the decisions asked of you.
+  sources: analysis/31_power (runbook); docs/design-review-decks.md
 - layout: method
   title: How it was checked
   steps:
   - head: Read the board
     lines:
     - Part values and nets from today's netlist
-    - Loads per part, typical and maximum, with the datasheet page
+    - Current per part, typical and maximum, with its datasheet page
     - Limits from the requirements and the datasheets
   - head: Model each part
     lines:
-    - Bucks from the datasheet equations
-    - 'Regulators: headroom, load, output capacitors'
-    - Board heating on the copper plate
-  - head: Judge at the worst case
+    - Bucks and regulators from the datasheet equations
+    - The board's heating on one copper plate
+    - A hot plug as a simulated circuit
+  - head: Judge at the corners
     lines:
-    - 12 V from 11.4 to 12.6 V, 0 and 70 C ambient
+    - 12 V from 11.4 to 12.6 V; 0 and 70 C ambient
     - Tolerance, DC bias and the part's own temperature
-    - Local temperature of each part
+    - Typical, worst, and worst with local temperature
   rule_head:
   - Status
   - Means
@@ -193,342 +55,109 @@ slides:
     - inside its limit at the worst case
     - nothing
   - - Marginal
-    - inside 10 % of a limit
+    - inside 10 % of a limit, or a typical-only limit
     - watch it, check on the bench
   - - Gap
     - outside a limit at the worst case
-    - a finding with options
+    - a decision with options
   - - Not checked yet
-    - no limit or no data on file
-    - named in the findings
+    - a number is missing
+    - named in Risks and actions
   - - Information
     - no limit applies
     - nothing
   sources: analysis/31_power/README.md; analysis/targets/limits.yaml; docs/design-review-decks.md
-- layout: summary
-  title: Hot parts exceed their limits at 70 C in still air
-  pills:
-  - 'Result: Gap'
-  tag: Requirement 5
-  rows:
-  - - Finding
-    - 'At the worst case all 13 hot parts exceed their junction limit at 70 C (11 of 13 at the typical case): 138 to 200 C typical, 197 to 324 C worst case, against 100 to 170 C.'
-  - - Why
-    - The board dissipates 6.5 W typical (11.4 W worst case) and in still air that lifts the whole board by 65 C (115 C worst case) before any part heats itself.
-  - - Evidence
-    - Film coefficient 10 W/m2K (range 7 to 15). The regulators, buck converters and ADC meet their limit at 19 to 61 W/m2K, the PA at 556, and the FPGA only with a heat sink.
-  - - Options
-    - Airflow over the board; a heat path from the PA and FPGA to the housing; lower dissipation (1.0 V buck from 5.6 V, a switching stage for the PA supply); a lower maximum ambient. None is a part swap.
-  - - Recommendation
-    - 'Decide the housing and airflow first: every later temperature result depends on it.'
-  - - Status
-    - 'Open: your decision.'
-  size: 12
-  sources: analysis/31_power/sim/thermal.json; datasheet theta values per part (thermal table); docs/findings.md P9
-  val_w: 5.0
-  fig_h: 4.95
-  figure: tj.png
-  caption: Junction temperature at 70 C against each limit (still air, copper plane model).
-- layout: summary
-  title: The PA reaches 324 C against 170 C at 70 C
-  pills:
-  - 'Result: Gap'
-  tag: Requirement 5
-  rows:
-  - - Finding
-    - With the amplifier at its 22 dBm supply current (650 mA) its junction is 324 C at the worst case (200 C typical); the limit is 170 C.
-  - - Why
-    - It dissipates 2.3 W typical in a 4 mm package, and the TX power requirement sets its current.
-  - - Evidence
-    - Each 100 mA adds 29.3 C; the limit is reached at 124 mA. Still air holds it only below -84 C ambient. A film coefficient of 556 W/m2K (a heat sink or a metal heat path) is needed.
-  - - Options
-    - A copper or metal heat path under the PA to the housing; a lower PA supply voltage; accept a lower power (a finding of the RF analysis).
-  - - Recommendation
-    - Treat the PA heat path as part of the layout and housing design.
-  - - Status
-    - 'Open. The supply current at the required power is not on file: a bench figure or Qorvo data settles it.'
-  size: 12
-  sources: qorvo-qpa9501-datasheet p.2 (theta 17 C/W, 170 C); analysis/31_power/sim/thermal.json; docs/findings.md P9, N7
-  val_w: 5.0
-  fig_h: 4.95
-  figure: pa.png
-  caption: PA junction temperature against its supply current at the worst case board.
-- layout: summary
-  title: Parts outside their rated temperature range
-  pills:
-  - 'Result: Gap'
-  tag: Requirement 5
-  rows:
-  - - Finding
-    - 59 of 85 rated BOM lines are outside their range at the typical local temperature and all 85 at the worst case. At the ambient alone, 84 of 85 are inside 0 to 70 C.
-  - - Why
-    - The local temperature is the ambient plus the board's heating plus the part's own; X5R ends at 85 C, most ICs at 85 to 125 C.
-  - - Evidence
-    - 'The goal range (-40 to 85 C) fails on 5 lines alone: the DC jack, the SD card socket, the switches, the IF amplifier U45 and the crystal Y1 (the lines of the audit). U45 is commercial grade (0 to
-      70 C).'
-  - - Options
-    - Cooling (the first item) fixes the count. For U45 the industrial grade of the same op-amp; for the crystal a sheet option rated -40 to 85 C.
-  - - Recommendation
-    - Take the cooling decision; order the industrial U45 and ask for the crystal's -40 to 85 C option.
-  - - Status
-    - 'Open: findings T1 to T6.'
-  size: 12
-  sources: analysis/31_power/temperature_audit.csv; datasheets per line (audit table); docs/findings.md T1 to T6
-  val_w: 10.0
-- layout: summary
-  title: The 1.0 V buck sits at the minimum on-time
-  pills:
-  - 'Result: Gap'
-  tag: Requirement 6
-  rows:
-  - - Finding
-    - 'U17''s switch on-time is 76 ns typical and 62 ns at the worst case, against the datasheet''s 70 ns (a typical value only: no minimum or maximum is given).'
-  - - Why
-    - Below it the converter folds back in frequency. At the typical frequency that starts above 13.1 V input; at the 1.25 MHz limit above 11.52 V; at the worst case 11.1 V, below the 11.4 V minimum input.
-  - - Evidence
-    - Typical margin 9 % (76 against 70 ns); the other two converters are well clear.
-  - - Options
-    - The 500 kHz variant for U17 only (fold-back from 25 V); U17 fed from the 5.6 V rail (adds about 114 mA there; its enable pin moves too).
-  - - Recommendation
-    - Take one of the two options; the 5.6 V feed needs no new part.
-  - - Status
-    - 'Open: your decision.'
-  size: 12
-  sources: ti-lmr51420-datasheet p.5 (tON_MIN, fsw), p.12; analysis/31_power/sim/bucks.json; docs/findings.md P1
-  val_w: 5.0
-  fig_h: 4.95
-  figure: ontime.png
-  caption: On-time of the 1.0 V buck against input voltage at the three frequencies of the datasheet.
-- layout: summary
-  title: Buck ripple is 0.9 to 6.3 % against 20 to 60 % asked
-  pills:
-  - 'Result: Gap'
-  tag: Requirement 6
-  rows:
-  - - Finding
-    - The 33 uH inductors give 0.9 to 6.3 % ripple current of the 2 A rating (1.3 to 4.1 % typical); the datasheet asks for 20 to 60 %.
-  - - Why
-    - At that ratio the loop's validated compensation may not hold. The datasheet's table lists 3.3 to 8.2 uH at 1.1 MHz.
-  - - Evidence
-    - 'Peak current 1.24 A against 3.53 A saturation: fine. In a fault the current limit (5.1 A at most) is 1.44 times the saturation current.'
-  - - Options
-    - 'L5 to L7 at 10, 6.8 or 4.7 uH on the same footprint, no layout cost: at 4.7 uH the 5.6 V rail is inside the range, the 3.8 V and 1.0 V rails move toward it, and a fault no longer saturates.'
-  - - Recommendation
-    - Choose the value on a bench loop measurement; the encrypted TI model needed to show stability is not available.
-  - - Status
-    - 'Open: your decision.'
-  size: 12
-  sources: ti-lmr51420-datasheet p.18 (ripple ratio), p.5; coilank-aps1040m330a-datasheet p.6; sim/bucks.json; docs/findings.md P2
-  val_w: 5.0
-  fig_h: 4.95
-  figure: ripple.png
-  caption: Ripple current range per rail for the fitted inductor and three smaller values.
-- layout: summary
-  title: The 5 V regulator has no headroom at the worst case
-  pills:
-  - 'Result: Gap'
-  tag: Requirement 6
-  rows:
-  - - Finding
-    - 'U22 (5 V from the 5.6 V buck) is short by 258 mV at the worst case: the buck can give 5.243 V while 5 V can be 5.382 V.'
-  - - Why
-    - Typical headroom is 550 mV, so a unit at the corners drops out. U24 (3.3 V) has 16 mV at the worst case.
-  - - Evidence
-    - Output set by the reference (+/-2 %) and the divider (+/-1 %, drift); input from the buck reference and divider less half its ripple. The PA current is at its 22 dBm floor, so the load is a lower
-      bound.
-  - - Options
-    - Raise the 5.6 V buck output; lower the 5 V set point; accept after the PA current is known.
-  - - Recommendation
-    - Wait for the PA current at the required power, then recompute.
-  - - Status
-    - 'Open: new finding.'
-  size: 12
-  sources: st-ld39200-datasheet p.6-7 (dropout); ti-lp5907-datasheet p.4-5; analysis/31_power/sim/regulators.json
-  val_w: 5.0
-  fig_h: 4.95
-  figure: headroom.png
-  caption: Input headroom per regulator at the worst case and typical.
-- layout: summary
-  title: U21 is below its minimum output capacitance
-  pills:
-  - 'Result: Gap'
-  tag: Requirement 6
-  rows:
-  - - Finding
-    - U21 (10 V) keeps 1.45 uF at the worst case against the 2.2 uF minimum; typical 2.34 uF.
-  - - Why
-    - A 10 uF ceramic at 10 V bias keeps only 22 % of its capacitance. U20 (LP5907) is inside its 10 uF maximum by only 0.3 uF (worst case 9.7 uF); the check on U39 cannot be shown.
-  - - Evidence
-    - Only the 10 uF part has a DC-bias curve on file, so smaller parts count nothing in the minimum.
-  - - Options
-    - One more 10 uF 25 V ceramic at U21 gives 2.9 uF minimum and stays inside the maximum; two exceed it.
-  - - Recommendation
-    - Add one capacitor at U21. U20 and U39 need no change.
-  - - Status
-    - 'Open: P6 corrected (U20 is inside); U21 is a new finding.'
-  size: 12
-  sources: ti-tps7a49-datasheet p.5, p.14; ti-lp5907-datasheet p.6; st-ld39200-datasheet Figure 20; dcbias csv; docs/findings.md P6
-  val_w: 5.0
-  fig_h: 4.95
-  figure: caps.png
-  caption: Output capacitance range per regulator after DC bias and tolerance, against the sheet's range.
-- layout: summary
-  title: The 12 V input has no protection against a hot plug
-  pills:
-  - 'Result: Gap'
-  tag: Requirement 6
-  rows:
-  - - Finding
-    - No reverse protection, TVS or fuse. A hot plug rings to an estimated 42 V (range 13 to 48 V over assumed cables); the limits are 24 V (jack), 25 V (capacitors) and 38 V (converters).
-  - - Why
-    - A reversed adapter puts 12.3 V past the converters' absolute minimum. The input capacitors keep 1.88 uF each at 12 V (1.21 uF at 12.6 V), as the review said.
-  - - Evidence
-    - Even with no cable resistance the bound is 49 V. 0.45 ohm in series holds the peak at 24 V.
-  - - Options
-    - A series P-channel MOSFET or Schottky (reverse); a TVS across the jack; a fuse; a bulk electrolytic at the jack (18 V peak with it); more ceramics (do not lower the peak).
-  - - Recommendation
-    - Reverse protection plus a TVS and a damping capacitor; parts are your choice.
-  - - Status
-    - 'Open: P4 confirmed, severity raised.'
-  size: 12
-  sources: analysis/31_power/sim/input12v.json; cui-pj-102ah-datasheet p.1; ti-lmr51420-datasheet p.4; docs/findings.md P4
-  val_w: 5.0
-  fig_h: 4.95
-  figure: hotplug.png
-  caption: Peak voltage of a hot plug against the ratings on the 12 V input.
-- layout: summary
-  title: The 12 V input holds 7.3 uF against 16.3 uF asked
-  pills:
-  - 'Result: Gap'
-  tag: Requirement 6
-  rows:
-  - - Finding
-    - The derated capacitance on the 12 V rail is 7.3 uF at the worst case (12.3 uF typical) against the 16.3 uF the datasheets ask for (4.7 uF or more at each buck, 2.2 uF at the 10 V regulator).
-  - - Why
-    - A 10 uF 25 V ceramic keeps only 1.88 uF at 12 V of bias (1.21 uF at 12.6 V), as the review said.
-  - - Evidence
-    - Only the capacitors within 8 mm of a converter count for it, and only the 10 uF part has a DC-bias curve, so the others count nothing in the minimum.
-  - - Options
-    - Four more 10 uF ceramics per buck reach 4.7 uF each at the worst case; or a bulk capacitor at the jack, which the hot-plug damping needs anyway.
-  - - Recommendation
-    - 'Settle it with the input protection decision: one bulk capacitor answers both.'
-  - - Status
-    - 'Open: your decision. The parameter sheet row for the 12 V input is set; the PA current settles the 12 V current.'
-  size: 12
-  sources: analysis/31_power/sim/input12v.json; ti-lmr51420-datasheet p.19; ti-tps7a49-datasheet p.5; docs/findings.md P4
-  val_w: 10.0
+- layout: figure
+  title: 'System picture: the power tree and its findings'
+  figure: tree.png
+  bullets:
+  - 'Drawn from the netlist: the 12 V jack feeds three bucks and the 10 V regulator; the 3.8 V buck feeds five regulators and the 5.6 V buck the 5 V regulator. Numbers are the rows of the bottom line (slide
+    41); currents are typical and maximum, the PA at its 22 dBm floor; the PA U14, FPGA U30 and ADC U8 are loads, hot parts of row 1.'
+  sources: analysis/31_power/sim/consumers.json, regulators.json, loads.json; kicad/fmcw3.kicad_sch (netlist)
 - layout: table
-  title: Parts outside their range, beyond the cooling
+  title: 'Corners: what varies, its range and the worst case'
   size: 12
-  max_h: 4.9
-  widths:
-  - 1.0
-  - 3.2
-  - 4.2
-  - 4.2
-  table: parts_other.csv
-  note: Requirement 5. Each is a finding of the register with its evidence; the part choices are yours.
-  sources: analysis/31_power/temperature_audit.csv; docs/findings.md T2 to T6
-- layout: table
-  title: The rest meets its limits
-  size: 12
-  max_h: 5.0
-  widths:
-  - 3.6
-  - 3.4
-  - 5.6
+  max_h: 5.3
   head:
-  - Check
-  - Result
-  - Margin
+  - Parameter varied
+  - Range
+  - Source
+  - Used in
   rows:
-  - - Buck peak current against saturation
-    - 1.24 A against 3.53 A
-    - normal operation; a fault saturates (see ripple slide)
-  - - Buck peak against its current limit
-    - below the minimum limit
-    - 2.7 A minimum
-  - - Buck inductor DC load
-    - 1.18 A largest (3.8 V rail)
-    - limit 1.55 A
-  - - Regulator load against rating
-    - 80 % at most (U20)
-    - every regulator inside its rating
-  - - Regulator input maximum
-    - inside every sheet
-    - 12 V rail 12.6 V against 35 V (TPS7A49) and 36 V (converters)
-  - - Output ripple of the bucks
-    - 1.2 mV worst case
-    - the loads' view is the supply-noise analysis
-  - - 12 V input current
-    - 1.02 A at the worst case (0.56 A typical)
-    - goal 3 A, report limit 5 A; the PA row is its 22 dBm floor, so a lower bound
-  - - FB11 bead current
-    - 1.02 A at the worst case
-    - rated 4.0 A
-  - - 12 V jack current
-    - 1.02 A
-    - rated 5 A
-  - - Capacitor voltage on the 12 V rail (DC)
-    - 12.6 V applied
-    - 25 V rated; the converter sheet asks for twice the input, 25.2 V
-  tag: Requirement 6
-  sources: analysis/31_power/sim/{bucks,regulators,loads,input12v}.json; datasheets named in the backup tables
-- layout: table
-  title: 'Risks and actions: open items and who owns them'
-  size: 12
-  max_h: 5.2
+  - - 12 V input
+    - 11.4 to 12.6 V (12 V +/-5 %)
+    - Requirement 6
+    - every electrical check
+  - - Ambient
+    - 0 to 70 C; goal -40 to 85 C
+    - Requirement 5
+    - thermal model, audit, divider drift
+  - - Local temperature of a part
+    - ambient + board rise + neighbours + its own; typical and worst-case board; a divider is clamped at its rated maximum
+    - 'Method 4: Thermal model'
+    - bucks, regulators, audit
+  - - Switching frequency
+    - 0.95 to 1.25 MHz (the 1.1 MHz variant)
+    - LMR51420 datasheet, page 5
+    - on-time, ripple, peak
+  - - Reference and dividers
+    - feedback 0.591 to 0.609 V; dividers +/-1 % with drift; regulator references +/-2 %
+    - datasheets
+    - every output voltage
+  - - Inductor
+    - 33 uH +/-20 %
+    - Coilank datasheet
+    - ripple, peak
+  - - Capacitors
+    - tolerance, class and DC bias (the curve of the 10 uF part only)
+    - Samsung curve, read from the plot
+    - capacitance checks
+  - - Load current
+    - typical and maximum of every consumer; the PA at its 22 dBm floor; the FPGA core at its junction
+    - datasheets, the firmware's power report
+    - rail loads, 12 V current
+  - - Film coefficient, copper
+    - 'h 10 W/m2K (7 to 15); typical: all ground fills, worst: layers 2 and 5 only'
+    - stated assumption
+    - thermal model
+  - - Worst case
+    - every parameter at its unfavourable end at once, for each check on its own
+    - the goal's audit rule
+    - 'three columns: typical; worst over tolerance, supply and ambient; worst with local temperature'
   widths:
-  - 4.4
-  - 1.3
-  - 6.9
-  head:
-  - Item
-  - Owner
-  - What closes it, and when
-  fill:
-    1:
-      you: orange
-      analysis: neutral
+  - 2.5
+  - 5.0
+  - 2.5
+  - 2.6
+  sources: analysis/31_power/bucks.py, regulators.py, thermal.py (the corner rule); analysis/targets/limits.yaml
+- layout: summary
+  title: 'Corners: the anchor, the upstream board in open air'
+  tag: 'Method 4: Thermal model'
+  size: 12
+  gap: 0.14
+  val_w: 5.4
+  fig_h: 4.95
+  figure: anchor.png
+  caption: Typical powers, still air at a 25 C room; PA and FPGA junctions against their limits.
   rows:
-  - - Cooling of the PA, regulators and FPGA
-    - You
-    - Housing and airflow, or a heat path; before the layout
-  - - PA supply current at the required power
-    - You
-    - Qorvo data or a bench measurement; before the order
-  - - 12 V input protection
-    - You
-    - Choose reverse protection, TVS and damper; before the layout
-  - - 1.0 V buck on-time (U17)
-    - You
-    - 500 kHz variant or the 5.6 V feed; before the order
-  - - Buck inductor value and loop stability
-    - You
-    - A value from a bench loop measurement; the TI model is encrypted
-  - - Headroom of the 5 V and 3.3 V regulators
-    - Analysis
-    - Recompute with the PA current; then your choice of option
-  - - Output capacitance at U21
-    - You
-    - One more 10 uF capacitor; before the layout
-  - - IF amplifier U45 is commercial grade
-    - You
-    - Order the industrial part; before the order
-  - - LED resistor R25 over its power rating
-    - You
-    - A larger value or a 0603 part; before the order
-  - - Ratings of FB4 and the crystal Y1
-    - Analysis
-    - Fetch the two sheets; with the next parts review
-  sources: docs/findings.md; analysis/31_power/README.md
+  - - What was compared
+    - 'The upstream board ran on the bench in open air. The model is run for that condition: a 25 C room, typical powers and copper, still air.'
+  - - Predicted
+    - With the PA on half the time the board averages 82 C, the PA 116 C and the FPGA 88 C; with the PA on all the time 97, 166 and 104 C (limits 170 and 100 C).
+  - - Spread
+    - At h = 7 the full-time case crosses 10 limits; at h = 15 none. A hand estimate of the film coefficient at the board's 72 C rise is about 15 W/m2K, so h = 10 is the pessimistic end.
+  - - Believable?
+    - 'Yes as a hot board that works: a PA near 116 to 166 C and an FPGA near 88 to 104 C, the board too hot to hold. Not as a validation: no temperature of that board was measured.'
+  - - What settles it
+    - A thermocouple or infrared reading of the PA and FPGA on the upstream board (Risks and actions).
+  sources: analysis/31_power/sim/thermal.json (anchor); the PA duty is set by the host, not in the repository
 - layout: bullet
   title: Methods
   bullets:
   - 'One group per evaluation: what was done and with which parts, the model, the results, and how to run it.'
 - layout: summary
   title: 'Rail loads: what was done'
-  tag: Method 1
+  tag: 'Method 1: Rail loads'
   rows:
   - - Question
     - What current does every rail carry, typical and maximum, and does each source (bead, buck, regulator) carry it?
@@ -550,14 +179,14 @@ slides:
   sources: analysis/31_power/consumers.py, currents.py, loads.py; sim/consumers.json, currents.json, loads.json
 - layout: figure
   title: 'Rail loads: the calculation'
-  tag: Method 1
+  tag: 'Method 1: Rail loads'
   figure: m_calc_loads.png
   bullets:
   - Every number is a stored model value; the buck input power uses the datasheet efficiency curves, read from graphs.
   sources: analysis/31_power/sim/loads.json, currents.json
 - layout: table
   title: 'Rail loads: results'
-  tag: Method 1
+  tag: 'Method 1: Rail loads'
   size: 11
   max_h: 4.6
   table: m_rails.csv
@@ -571,16 +200,16 @@ slides:
   - 1.5
   - 2.3
   note: Every rail is inside its limit; the 5.6 V rail and the 12 V current rest on the PA floor (columns without it leave the PA out). The load against each regulator's rating and the 12 V current are
-    on slide 16.
+    on slide 56.
   sources: analysis/31_power/sim/loads.json, currents.json, consumers.json
 - layout: steps
   title: 'Rail loads: how to run it and view the results'
-  tag: Method 1
+  tag: 'Method 1: Rail loads'
   steps:
   - n: 1
     head: Rerun the loads
-    cmd: ./run python3 analysis/31_power/loads.py --show
-    why: Reads sim/currents.json and writes sim/loads.json. After a netlist change run consumers.py, vccint.py and currents.py first, the same way (each with --show).
+    cmd: ./run python3 analysis/31_power/loads.py
+    why: Reads sim/currents.json, writes sim/loads.json, prints its table; --set load.U14=+20% is a what-if (committed data untouched). After a netlist change run run.py.
   - n: 2
     head: View the results
     cmd: ./run python3 -m json.tool analysis/31_power/sim/loads.json
@@ -592,7 +221,7 @@ slides:
   sources: analysis/31_power/README.md; tests/test_power.py
 - layout: summary
   title: 'Bucks: what was done'
-  tag: Method 2
+  tag: 'Method 2: Bucks'
   rows:
   - - Question
     - Do the three buck converters keep their on-time, ripple, peak current and output ripple inside the sheet's limits over the input and frequency range?
@@ -611,36 +240,36 @@ slides:
   fig_h: 4.95
   figure: m_sch_bucks.png
   caption: The converters and inductors on the power sheet of the schematic.
-  sources: analysis/31_power/bucks.py; sim/bucks.json; ti-lmr51420-datasheet; coilank-aps1040m330a-datasheet
+  sources: analysis/31_power/bucks.py; sim/bucks.json; ti-lmr51420-datasheet; coilank-aps-series-datasheet
 - layout: figure
   title: 'Bucks: the calculation'
-  tag: Method 2
+  tag: 'Method 2: Bucks'
   figure: m_calc_bucks.png
   bullets:
   - The equations are the datasheet's (sections 8.3 and 9.2 of the LMR51420 sheet); the corners are the product of the input and frequency ranges.
   sources: analysis/31_power/sim/bucks.json; ti-lmr51420-datasheet p.5, p.18
 - layout: figure
   title: 'Bucks: on-time at the input and frequency corners'
-  tag: Method 2
+  tag: 'Method 2: Bucks'
   figure: m_ontime_corners.png
   bullets:
-  - 'Only the 1.0 V converter comes near the 70 ns minimum: below the line it folds back (item on slide 9); the 3.8 V and 5.6 V converters have on-times of 150 to 400 ns.'
+  - 'Only the 1.0 V converter comes near the 70 ns minimum: below the line it folds back (item on slide 54); the 3.8 V and 5.6 V converters have on-times of 150 to 400 ns.'
   sources: analysis/31_power/sim/bucks.json (rails, on_time)
 - layout: figure
   title: 'Bucks: peak current and output ripple'
-  tag: Method 2
+  tag: 'Method 2: Bucks'
   figure: m_peak_output.png
   bullets:
-  - Peak current is far below saturation in normal operation; in a fault the highest current limit passes it. The ripple ratio is the item on slide 10.
+  - Peak current is far below saturation in normal operation; in a fault the highest current limit passes it. The ripple ratio is the item on slide 53.
   - Output ripple is at most 1.2 mV; the ripple that reaches the loads is the supply-noise analysis.
   sources: analysis/31_power/sim/bucks.json (peak, output_ripple)
 - layout: steps
   title: 'Bucks: how to run it and view the results'
-  tag: Method 2
+  tag: 'Method 2: Bucks'
   steps:
   - n: 1
     head: Rerun the buck model
-    cmd: ./run python3 analysis/31_power/bucks.py --show
+    cmd: ./run python3 analysis/31_power/bucks.py
     why: Reads sim/loads.json, local_temperature.csv and the netlist; writes sim/bucks.json and prints a table per rail; add --check for the model's own checks.
   - n: 2
     head: View the results
@@ -654,7 +283,7 @@ slides:
   sources: analysis/31_power/README.md; tests/test_power.py
 - layout: summary
   title: 'Regulators: what was done'
-  tag: Method 3
+  tag: 'Method 3: Regulators'
   rows:
   - - Question
     - Does each linear regulator keep its output with the lowest input its source can give, inside its load rating, junction limit and output-capacitance range?
@@ -667,7 +296,8 @@ slides:
   - - Conditions
     - Reference and divider tolerance with drift; junction -40 to 125 C figures; input 11.4 to 12.6 V less the bead drop; capacitor tolerance, class and bias at the output voltage.
   - - Limits of the model
-    - Dropout is given at one current and scaled linearly; the LD39200 stability area is read from a plot (about 10 %); only the 10 uF part has a bias curve; the PA current is a floor.
+    - Dropout is the datasheet maximum at the rated current, at every load (a bound; the typical curve beside it); the LD39200 stability area is read from a plot; only the 10 uF part has a bias curve; the
+      PA current is a floor.
   size: 11
   val_w: 5.0
   fig_h: 4.95
@@ -676,26 +306,26 @@ slides:
   sources: analysis/31_power/regulators.py; sim/regulators.json; st-ld39200, ti-lp5907, ti-tps7a49 datasheets
 - layout: figure
   title: 'Regulators: the calculation'
-  tag: Method 3
+  tag: 'Method 3: Regulators'
   figure: m_calc_regs.png
   bullets:
   - Dropout, accuracy and capacitor ranges are read from the datasheets with their page; the stored output has them per regulator.
   sources: analysis/31_power/sim/regulators.json
 - layout: figure
   title: 'Regulators: dissipation and load'
-  tag: Method 3
+  tag: 'Method 3: Regulators'
   figure: m_reg_diss.png
   bullets:
-  - Every regulator is inside its rating (80 % at most), see slide 16; the dissipation feeds the thermal model of method 4.
-  - 'Headroom is on slide 11 and the output capacitance on slide 12: not drawn again here.'
+  - Every regulator is inside its rating (80 % at most), see slide 56; the dissipation feeds the thermal model of method 4.
+  - 'Headroom is on slide 50 and the output capacitance on slide 52: not drawn again here.'
   sources: analysis/31_power/sim/regulators.json (summary, dissipation)
 - layout: steps
   title: 'Regulators: how to run it and view the results'
-  tag: Method 3
+  tag: 'Method 3: Regulators'
   steps:
   - n: 1
     head: Rerun the regulator model
-    cmd: ./run python3 analysis/31_power/regulators.py --show
+    cmd: ./run python3 analysis/31_power/regulators.py
     why: Reads sim/bucks.json, sim/loads.json, local_temperature.csv, the DC-bias CSV and the netlist; writes sim/regulators.json and prints a table per regulator.
   - n: 2
     head: View the results
@@ -708,7 +338,7 @@ slides:
   sources: analysis/31_power/README.md; tests/test_power.py
 - layout: summary
   title: 'Thermal model: what was done'
-  tag: Method 4
+  tag: 'Method 4: Thermal model'
   rows:
   - - Question
     - How hot does each power part run at 70 C and at 85 C ambient in still air, with the board's own heating?
@@ -721,8 +351,8 @@ slides:
   - - Conditions
     - 'Typical: all ground fills, h = 10 W/m2K. Worst: maximum powers, the L2 and L5 planes only, h = 7 to 15; ambient 70 and 85 C.'
   - - Limits of the model
-    - Still air, no enclosure or airflow; the plate is a circle of the board's area with each coupling taken from the centre; junctions above about 150 C are not predictions; heat leaves only through the
-      copper and the two faces.
+    - Still air, no enclosure or airflow; the plate is a circle of the board's area with each coupling taken from the centre; a junction above 175 C is beyond the model and never printed as a number; heat
+      leaves only through the copper and the two faces.
   size: 11
   val_w: 5.0
   fig_h: 4.95
@@ -731,32 +361,32 @@ slides:
   sources: analysis/31_power/thermal.py; sim/thermal.json, thermal_geom.json; kicad/fmcw3.kicad_pcb (read only)
 - layout: figure
   title: 'Thermal model: the calculation'
-  tag: Method 4
+  tag: 'Method 4: Thermal model'
   figure: m_calc_thermal.png
   bullets:
   - The board's rise is worked by hand above (power over twice the film coefficient and the area); the tests check the plate against a second solver and the package paths by hand.
-  sources: analysis/31_power/sim/thermal.json; analysis/20_adc_2rx_apply/thermal.py (the plate model, imported)
+  sources: analysis/31_power/sim/thermal.json; analysis/31_power/plate_physics.py (the plate model)
 - layout: figure
   title: 'Thermal model: what each part dissipates'
-  tag: Method 4
+  tag: 'Method 4: Thermal model'
   figure: m_dissipation.png
   width: 7.4
   bullets:
-  - 'The PA dissipates 2.3 W at its 22 dBm current (the supply power less the RF at the SMA): the largest by far.'
+  - 'The PA dissipates 2.4 W at its 22 dBm current (the supply power less the RF at the SMA): the largest by far.'
   - 'Regulators dissipate the drop between their input and output: U22 and U23 carry the most.'
   sources: analysis/31_power/sim/thermal.json (powers)
 - layout: figure
-  title: 'Thermal model: junctions against the film coefficient'
-  tag: Method 4
+  title: 'Thermal model: board rise and cooling needed'
+  tag: 'Method 4: Thermal model'
   figure: m_thermal_h.png
   bullets:
-  - 'At every film coefficient from 7 to 15 W/m2K the worst case is over the limit: the film coefficient that meets each limit is the useful number (item on slide 6; the PA on slide 7).'
+  - The board's own rise falls as 1 / h; the film coefficient that meets each part's limit is the number to use (item on slide 44; the PA on slide 45).
   - 'The still-air film coefficient is a stated assumption: a housing or airflow changes every result.'
-  sources: analysis/31_power/sim/thermal.json (cases worst_h7, worst, worst_h15)
+  sources: analysis/31_power/sim/thermal.json (cases typ, worst; cooling)
   width: 9.6
 - layout: steps
   title: 'Thermal model: how to run it and view the results'
-  tag: Method 4
+  tag: 'Method 4: Thermal model'
   steps:
   - n: 1
     head: Read the board (only when the board changes)
@@ -764,7 +394,7 @@ slides:
     why: Reads kicad/fmcw3.kicad_pcb with pcbnew, read only, into sim/thermal_geom.json (outline, copper fills, part positions).
   - n: 2
     head: Rerun the model and view the table
-    cmd: ./run python3 analysis/31_power/thermal.py --show
+    cmd: ./run python3 analysis/31_power/thermal.py
     why: 'About 30 s. Writes sim/thermal.json (cases, cooling, powers, pa_current_limit_ma) and prints Tj and margin per part. The board picture of this section: ./run --native uv run python tools/pictures.py
       board kicad/fmcw3.kicad_pcb OUT.png U14 U22'
   - n: 3
@@ -774,7 +404,7 @@ slides:
   sources: analysis/31_power/README.md; tests/test_power.py
 - layout: summary
   title: 'Temperature audit: what was done'
-  tag: Method 5
+  tag: 'Method 5: Temperature audit'
   rows:
   - - Question
     - Is every fitted part used inside the temperature range of its datasheet, at the temperature it will actually have?
@@ -797,27 +427,27 @@ slides:
   sources: analysis/31_power/temperature_audit.py; temperature_audit.csv, local_temperature.csv; parts/final_parts.csv
 - layout: figure
   title: 'Temperature audit: the calculation'
-  tag: Method 5
+  tag: 'Method 5: Temperature audit'
   figure: m_calc_audit.png
   bullets:
   - A line is outside when its local temperature leaves its rated range at the condition; the rating and its page are in the audit table.
   sources: analysis/31_power/temperature_audit.csv
 - layout: figure
   title: 'Temperature audit: lines outside, by class'
-  tag: Method 5
+  tag: 'Method 5: Temperature audit'
   figure: m_audit.png
   width: 8.2
   bullets:
-  - Held to the ambient alone almost every line is inside; at the local temperature most are outside, which is the cooling decision (item on slide 8).
-  - 'The lines outside the goal range are individual parts: the jack, the card socket, the switches, U45 and Y1 (slide 15).'
+  - Held to the ambient alone almost every line is inside; at the local temperature most are outside, which is the cooling decision (item on slide 46).
+  - 'The lines outside the goal range are individual parts: the jack, the card socket, the switches, U45 and Y1 (slide 51).'
   sources: analysis/31_power/temperature_audit.csv
 - layout: steps
   title: 'Temperature audit: how to run it and view the results'
-  tag: Method 5
+  tag: 'Method 5: Temperature audit'
   steps:
   - n: 1
     head: Rerun the audit
-    cmd: ./run python3 analysis/31_power/temperature_audit.py --show
+    cmd: ./run python3 analysis/31_power/temperature_audit.py
     why: 'Writes temperature_audit.csv and local_temperature.csv (which bucks.py and regulators.py read) and prints a line per BOM line. The part positions: add --geom with ./run --native -I.'
   - n: 2
     head: View the results
@@ -829,8 +459,8 @@ slides:
     why: Every fitted line has a row; classes, resistor power and drift, bead current and IC ranges are checked per part against their datasheets; the verdicts follow from each row's numbers.
   sources: analysis/31_power/README.md; tests/test_temperature_audit.py
 - layout: summary
-  title: '12 V input: what was done'
-  tag: Method 6
+  title: 'Hot plug: what was done'
+  tag: 'Method 6: Hot plug'
   rows:
   - - Question
     - 'What does the 12 V input survive: a hot plug of the adapter, and a reversed adapter?'
@@ -844,8 +474,8 @@ slides:
   - - Conditions
     - Adapter stepped to 12.6 V; lead 0.5 to 2.0 uH (central 1) and 0.03 to 0.4 ohm (central 0.1); the least-capacitance corner (-10 %, X5R).
   - - Limits of the model
-    - 'The lead and the adapter are not on file (assumed); above 25 V the curve is held flat, so peaks there are good to tens of percent; the bead is ignored in the lumped node. The netlists were not run
-      in LTspice here: the waveforms are the committed netlists integrated in Python.'
+    - The lead and the adapter are not on file (assumed); above 25 V the curve is held flat, so peaks there are good to tens of percent; the bead is ignored in the lumped node. LTspice agrees with the model
+      to 0.7 %; the lead sets the peak (12.6 to 47.7 V).
   size: 11
   val_w: 5.0
   fig_h: 4.95
@@ -853,32 +483,32 @@ slides:
   caption: The jack, the bead and the input capacitors on the power sheet of the schematic.
   sources: analysis/31_power/input12v.py, hotplug_circuit.py; sim/input12v.json; sim/hotplug_jack.cir, hotplug_input.cir
 - layout: figure
-  title: '12 V input: the circuit of the jack node'
-  tag: Method 6
+  title: 'Hot plug: the circuit of the jack node'
+  tag: 'Method 6: Hot plug'
   figure: m_circuit_jack.png
   bullets:
   - The adapter V1 is a step to 12.6 V behind CON2; the lead (1 uH) and the contact (0.1 ohm) are assumed, not on file. C64 sits on the jack side of the bead FB11.
   - Committed as sim/hotplug_jack.cir and .asc, drawn here from the netlist; each model part is labelled with the refdes it stands for.
   sources: analysis/31_power/sim/hotplug_jack.cir, hotplug_jack.asc
 - layout: figure
-  title: '12 V input: the circuit of the whole input'
-  tag: Method 6
+  title: 'Hot plug: the circuit of the whole input'
+  tag: 'Method 6: Hot plug'
   figure: m_circuit_input.png
   bullets:
   - 'The six 10 uF capacitors share one charge table of the vendor curve (the least-capacitance corner); C89 is constant. The bead FB11 is ignored: the two circuits bracket it.'
   - Committed as sim/hotplug_input.cir and .asc; a test reads both back and compares them.
   sources: analysis/31_power/sim/hotplug_input.cir, hotplug_input.asc
 - layout: figure
-  title: '12 V input: waveforms against the ratings'
-  tag: Method 6
+  title: 'Hot plug: waveforms against the ratings'
+  tag: 'Method 6: Hot plug'
   figure: m_waveforms.png
   bullets:
-  - Without protection the ring passes the jack's 24 V and the capacitors' 25 V in both circuits, and the jack node reaches the converters' 38 V (item on slide 13).
+  - Without protection the ring passes the jack's 24 V and the capacitors' 25 V in both circuits, and the jack node reaches the converters' 38 V (item on slide 47).
   - 'Grey: the corners of the lead. The peaks are estimates: the capacitance above 25 V is the curve held flat.'
   sources: analysis/31_power/sim/hotplug_jack.cir, hotplug_input.cir integrated in methods.py; sim/input12v.json (limits)
 - layout: table
-  title: '12 V input: peaks against the ratings'
-  tag: Method 6
+  title: 'Hot plug: peaks against the ratings'
+  tag: 'Method 6: Hot plug'
   size: 11
   max_h: 4.4
   table: m_hotplug.csv
@@ -892,12 +522,12 @@ slides:
   note: 'The bound with no lead resistance is 49 V; 0.45 ohm in series holds the peak at 24 V. Limits: jack 24 V, capacitors 25 V, TPS7A49 36 V, LMR51420 38 V.'
   sources: analysis/31_power/sim/input12v.json (hot_plug)
 - layout: steps
-  title: '12 V input: how to run it and view the results'
-  tag: Method 6
+  title: 'Hot plug: how to run it and view the results'
+  tag: 'Method 6: Hot plug'
   steps:
   - n: 1
     head: Rerun the model and rewrite the circuits
-    cmd: ./run python3 analysis/31_power/input12v.py --show && ./run python3 analysis/31_power/hotplug_circuit.py
+    cmd: ./run python3 analysis/31_power/input12v.py && ./run python3 analysis/31_power/hotplug_circuit.py
     why: input12v.py writes sim/input12v.json (the peaks, the bound, the options); hotplug_circuit.py writes sim/hotplug_jack and hotplug_input as .cir and .asc (--check compares them to what the model
       writes).
   - n: 2
@@ -909,6 +539,764 @@ slides:
     cmd: ./run uv run pytest tests/test_hotplug_circuit.py tests/test_pictures.py -q
     why: The .cir and .asc compared, the values and refdes against the model and the KiCad netlist, the netlist integrated with a second method, and every element drawn in the picture.
   sources: analysis/31_power/README.md; tests/test_hotplug_circuit.py
+- layout: summary
+  title: 'Rail voltage: what was done'
+  tag: 'Method 7: Rail voltage'
+  rows:
+  - - Question
+    - Does each rail's output stay inside the recommended operating range, and below the absolute maximum, of every part on it, at every corner?
+  - - Method
+    - 'One row per rail and part: the rail''s output in the four columns of the corner rule against the part''s range, each with its datasheet page; a part behind a ferrite bead has the bead''s drop taken
+      off.'
+  - - Parts included
+    - '11 rails: the 12 V rail, the three bucks and the seven regulators, and the 39 (rail, part) pairs of every IC on them (the sources are boxed).'
+  - - Inputs
+    - The corners of methods 2 and 3, the bead currents of method 1, the netlist, and the recommended range and absolute maximum of each load with its manifest id and page.
+  - - Conditions
+    - Typical; worst over tolerance, supply and ambient; worst with the local temperature of the typical board and of the worst-case board (clamped at each part's rating).
+  - - Limits of the model
+    - The regulators' load and line regulation and the ripple of the linear outputs are not in the table (the datasheets give typical figures only); over-voltage events are method 6; what is plugged into
+      the header J2 is not known.
+  size: 11
+  val_w: 5.0
+  fig_h: 4.95
+  figure: m_sch_sources.png
+  caption: The sources of the rails on the power sheet of the schematic.
+  sources: analysis/31_power/rail_voltage.py; sim/rail_voltage.json; rail_voltage.csv
+- layout: figure
+  title: 'Rail voltage: the calculation'
+  tag: 'Method 7: Rail voltage'
+  figure: m_calc_railv.png
+  bullets:
+  - Every limit is a datasheet figure with its page; the rail corners are those of the converter and regulator models.
+  sources: analysis/31_power/sim/rail_voltage.json
+- layout: table
+  title: 'Rail voltage: results against each load'
+  tag: 'Method 7: Rail voltage'
+  size: 11
+  max_h: 4.6
+  table: m_railv.csv
+  widths:
+  - 0.8
+  - 0.8
+  - 1.0
+  - 1.7
+  - 2.1
+  - 1.7
+  - 1.0
+  - 1.5
+  - 1.2
+  note: The margin is the smaller distance to the recommended range at the worst case with local temperature; negative is outside. The item on slide 49 draws the 5 crossings.
+  sources: analysis/31_power/sim/rail_voltage.json
+- layout: steps
+  title: 'Rail voltage: how to run it and view the results'
+  tag: 'Method 7: Rail voltage'
+  steps:
+  - n: 1
+    head: Rerun the rail-voltage table
+    cmd: ./run python3 analysis/31_power/rail_voltage.py
+    why: Reads sim/bucks.json, regulators.json, currents.json and the netlist; writes sim/rail_voltage.json and rail_voltage.csv; run.py runs it last.
+  - n: 2
+    head: View the results
+    cmd: libreoffice --calc analysis/31_power/rail_voltage.csv
+    why: 'One row per rail and part: the output in four cases, the recommended range and absolute maximum with their pages, the margins and the verdict.'
+  - n: 3
+    head: Check the headline
+    cmd: ./run uv run pytest tests/test_rail_voltage.py -q
+    why: The register rows for the four rails against the table, and the netlist reading that every part of a rail has a row.
+  sources: analysis/31_power/README.md; tests/test_rail_voltage.py
+- layout: bullet
+  title: Results and decisions
+  bullets:
+  - The bottom line by root cause, the decisions asked of you, the item slides, and the risks and actions.
+- layout: outline
+  heads:
+  - '#'
+  - Root cause and what depends on it
+  - Key number
+  - Status
+  - Consequence
+  col_x:
+  - 0.3
+  - 0.85
+  - 6.1
+  - 8.6
+  - 10.5
+  col_w:
+  - 0.45
+  - 5.2
+  - 2.4
+  - 1.85
+  - 2.7
+  row_h: 0.82
+  sources: analysis/31_power sim results; docs/findings.md
+  title: 'Bottom line: 7 gaps, 1 marginal, 1 not known yet'
+  rows:
+  - n: 1
+    title: Still air at 70 C
+    why: 'Dependents: PA heat path, FPGA, regulators, converters, 61 of 85 rated parts out of range'
+    boards:
+      text: needs 22 to 53 W/m2K; FPGA 248; PA 670 (still air 10)
+    change: Gap
+    bought:
+      text: Parts exceed their junction limits; a housing with airflow and a PA heat path is needed
+      small: Slides 44, 45, 46
+  - n: 2
+    title: 12 V input has no protection
+    why: 'Dependent: too little input capacitance (7.3 against 16.3 uF)'
+    boards:
+      text: 42 V hot plug against 24 V jack
+    change: Gap
+    bought:
+      text: A hot plug passes the jack and capacitor ratings; a reversed adapter destroys the converters
+      small: Slides 47, 48
+  - n: 3
+    title: Four rails outside a load's supply range
+    why: 'Dependents: mixer on 5 V, ADF4158 on 3.3 V analog, FPGA on 1.8 V, gain blocks on 3.0 V'
+    boards:
+      text: 3.3 V analog 3.33 V against 3.3 V maximum
+    change: Gap
+    bought:
+      text: Four loads run outside their recommended supply range
+      small: Slide 49
+  - n: 4
+    title: 5 V and 3.3 V analog regulators lack headroom
+    why: 'Dependents: none; the output follows the input inside the loads'' range'
+    boards:
+      text: U22 -274 mV, U24 -179 mV
+    change: Gap
+    bought:
+      text: Out of regulation at the worst case; nothing fails
+      small: Slide 50
+  - n: 5
+    title: Parts rated narrower than the ambient
+    why: 'Dependents: U45 (0 to 70 C), crystal Y1, resistor R25 over its power rating'
+    boards:
+      text: R25 at 1.9 times its rating
+    change: Gap
+    bought:
+      text: These parts are outside their rating even at the ambient alone
+      small: Slide 51
+  - n: 6
+    title: U21 output capacitance
+    why: 'Dependents: none'
+    boards:
+      text: 1.46 uF against 2.2 uF minimum
+    change: Gap
+    bought:
+      text: Stability of the 10 V regulator is not guaranteed
+      small: Slide 52
+- layout: outline
+  heads:
+  - '#'
+  - Root cause and what depends on it
+  - Key number
+  - Status
+  - Consequence
+  col_x:
+  - 0.3
+  - 0.85
+  - 6.1
+  - 8.6
+  - 10.5
+  col_w:
+  - 0.45
+  - 5.2
+  - 2.4
+  - 1.85
+  - 2.7
+  row_h: 0.82
+  sources: analysis/31_power sim results; docs/findings.md
+  title: Bottom line (2 of 2)
+  rows:
+  - n: 7
+    title: Buck inductors far below the asked ripple ratio
+    why: 'Dependents: loop stability of the three converters, unproven'
+    boards:
+      text: 0.9 to 6.3 % against 20 to 60 %
+    change: Gap
+    bought:
+      text: Converter stability needs a bench measurement
+      small: Slide 53
+  - n: 8
+    title: 1.0 V buck near its minimum on-time
+    why: 'Dependents: none'
+    boards:
+      text: 62 ns worst, 76 ns typical against 70 ns
+    change: Marginal
+    bought:
+      text: 'Switching frequency falls at high input: more ripple on the FPGA core rail'
+      small: Slide 54
+  - n: 9
+    title: PA supply current at the required power
+    why: 'Dependents: PA, U22, the 5.6 V buck and the 12 V current are lower bounds'
+    boards:
+      text: not known
+    change: Not checked yet
+    bought:
+      text: Several results are lower bounds until it is measured
+      small: Slide 55
+  - n: 10
+    title: Everything else checked
+    why: Regulator loads, buck peak and saturation, 12 V current, bead and jack current, capacitor voltage
+    boards:
+      text: regulators 80 % of rating at most; 12 V 1.12 A against 3 A
+    change: Meets
+    bought:
+      text: No action
+      small: Slide 56
+  start: 7
+- layout: table
+  title: 'Decisions: options, cost and consequence'
+  size: 12
+  max_h: 5.3
+  head:
+  - Decision
+  - Options, with the cost and consequence of each
+  - Recommendation
+  - Needed by
+  - Evidence
+  rows:
+  - - 1. How is the board cooled at 70 C?
+    - 'Airflow over the board: a fan or duct, no board change; regulators, converters and ADC then meet 22 to 53 W/m2K, the FPGA (248) and PA (670) do not. A heat path from the PA and FPGA to the housing:
+      layout and metalwork. Lower dissipation: schematic change. Lower ambient: the requirement.'
+    - Airflow and a PA heat path
+    - Before the layout
+    - Slide 44
+  - - 2. What protects the 12 V input?
+    - 'Reverse protection (a P-channel MOSFET or Schottky: one part, 0.48 V of the 10 V regulator''s headroom for a Schottky); a TVS (one part; holds the peak at its clamp); a bulk capacitor at the jack
+      (18 V peak with it, area). None: the 24 V jack is passed.'
+    - Reverse protection, TVS and bulk capacitor
+    - Before the layout
+    - Slide 47
+  - - 3. Which output set points for the four rails outside a load's range?
+    - Change a divider resistor on U22, U24 or U23 (a schematic change each; the 3.0 V rail is a fixed part); or read the rails on the first board and accept (bench time, parts stay outside the range for
+      some units).
+    - Read the rails first; change after
+    - Before the order
+    - Slide 49
+  - - 4. Which inductor for L5 to L7?
+    - '10, 6.8 or 4.7 uH on the same footprint: no layout cost, three part numbers; at 4.7 uH the 5.6 V rail is inside the asked range and a fault no longer saturates; ripple and output ripple rise. Keep
+      33 uH: stability then rests on the bench.'
+    - Choose on a bench measurement
+    - Bring-up
+    - Slide 53
+  - - 5. Parts rated narrower than the ambient?
+    - 'U45 to the industrial grade of the same op-amp (a part number, same footprint); the crystal''s -40 to 85 C option; R25 to a larger value or a 0603 part. Keep: they run outside their rating.'
+    - Change all three
+    - Before the order
+    - Slide 51
+  - - 6. Add a capacitor at U21?
+    - 'One more 10 uF 25 V ceramic: one part and its area, 2.9 uF minimum, inside the maximum. Two exceed the maximum. None: the 10 V regulator stays below its minimum.'
+    - Add one
+    - Before the layout
+    - Slide 52
+  - - 7. U17 minimum on-time?
+    - 'The 500 kHz variant for U17 (a part number; fold-back from 25 V); U17 from the 5.6 V rail (a schematic change, the enable pin moves, +213 mA there). Accept: ripple rises at high input.'
+    - Accept; feed from 5.6 V if respun
+    - Before the order
+    - Slide 54
+  - - 8. What may the header J2 draw from 3.3 V digital?
+    - 'Keep the 100 mA the analysis assumes: no cost, the 3.3 V digital rail and its regulator are sized to it. Set a number: none, or a stated load that changes the regulator''s load and dissipation.'
+    - Set a number
+    - Before the order
+    - Slide 59
+  - - 9. How do U22 and U24 keep their input headroom?
+    - 'Raise the 5.6 V buck output with its divider: one resistor, a schematic change, and U22 dissipates more. Lower the 5 V set point (decision 3). A regulator with less dropout: another part. Accept:
+      the output follows the input inside the loads'' range and nothing fails, until the PA current at the required power is known.'
+    - Accept for now; recompute with the PA current
+    - Before the order
+    - Slide 50
+  widths:
+  - 2.3
+  - 5.6
+  - 1.9
+  - 1.5
+  - 1.3
+  sources: docs/findings.md; analysis/31_power sim results
+- layout: summary
+  title: In still air no part holds its limit at 70 C
+  pills:
+  - 'Result: Gap'
+  tag: Requirement 5
+  rows:
+  - - Finding
+    - At the worst case all 13 hot parts exceed their junction limit at 70 C in still air; 11 of 13 do at the typical case.
+  - - Why it matters
+    - Without airflow the FPGA, regulators and converters run past their ratings at the top of the required ambient range.
+  - - Result
+    - 'Cooling needed (film coefficient): regulators, converters and ADC 22 to 53 W/m2K, FPGA 248, PA 670. Still air gives 10 (7 to 15).'
+  - - Limit
+    - Junction limit of each part, 100 C (FPGA) to 170 C (PA), from its datasheet.
+  - - Margin
+    - 'Short in every case. Board dissipation (12 V power less the 0.16 W of RF leaving at the SMA): 7.2 W typical, 12.6 W worst; the board alone rises 72 to 127 C.'
+  - - How obtained
+    - 'Method 4: Thermal model, slide 21.'
+  - - Options
+    - Airflow over the board; a heat path from the PA and FPGA to the housing; lower dissipation (the 1.0 V buck fed from 5.6 V, a switching stage for the PA supply); a lower maximum ambient.
+  - - Recommendation
+    - 'Decide the housing and airflow first: every later temperature result depends on it.'
+  - - Status
+    - 'Open: your decision (decision 1).'
+  size: 12
+  gap: 0.1
+  sources: analysis/31_power/sim/thermal.json (cooling, cases, powers); datasheet theta values per part (thermal table); docs/findings.md P9
+  val_w: 5.7
+  fig_h: 4.95
+  figure: h_needed.png
+  caption: Film coefficient each part needs to meet its limit at 70 C, against still air and the model's forced-air limit.
+- layout: summary
+  title: 'The PA needs a heat path: 670 W/m2K at 70 C'
+  pills:
+  - 'Result: Gap'
+  tag: Requirement 5
+  rows:
+  - - Finding
+    - At its 22 dBm supply current (650 mA) the PA's junction is beyond the model's range in still air, typical and worst case.
+  - - Why it matters
+    - 'The PA is the largest heat source and sets the TX power: without a heat path it cannot run at the top of the ambient range.'
+  - - Result
+    - 2.4 W typical, 3.3 W worst in a 4 mm package; it meets its limit at 670 W/m2K (a heat sink or a metal heat path).
+  - - Limit
+    - 170 C junction (QPA9501 datasheet, page 2), 17 C/W to the paddle.
+  - - Margin
+    - Each 100 mA adds 29.4 C; the limit is reached at 69 mA with everything else unchanged.
+  - - How obtained
+    - 'Method 4: Thermal model, slide 21.'
+  - - Options
+    - A copper or metal heat path under the PA to the housing; a lower PA supply voltage; accept a lower power (a finding of the RF analysis).
+  - - Recommendation
+    - Treat the PA heat path as part of the layout and housing design.
+  - - Status
+    - 'Open: your decision (decision 1). The current at the required power settles the figure (row 9).'
+  size: 12
+  gap: 0.1
+  sources: qorvo-qpa9501-datasheet p.2 (theta 17 C/W, 170 C); analysis/31_power/sim/thermal.json; docs/findings.md P9, N7
+  val_w: 5.7
+  fig_h: 4.95
+  figure: pa.png
+  caption: PA junction against its supply current at the worst-case board; the model is not stated above its range.
+- layout: summary
+  title: 61 of 85 rated parts are outside their range at 70 C
+  pills:
+  - 'Result: Gap'
+  tag: Requirement 5
+  rows:
+  - - Finding
+    - 61 of 85 rated BOM lines are outside their range at the typical local temperature and 85 at the worst case; at the ambient alone 84 are inside.
+  - - Why it matters
+    - Capacitors, resistors and ICs held past their rating drift or age early; this follows from still air and goes with the cooling decision.
+  - - Result
+    - Local temperature is the ambient plus the board's heating plus the part's own; X5R ends at 85 C, most ICs at 85 to 125 C. The goal range (-40 to 85 C) fails on 5 lines alone.
+  - - Limit
+    - The rated temperature range of each BOM line, with the datasheet page (the audit table).
+  - - Margin
+    - Over at the worst case on every line; 24 lines are inside at the typical case.
+  - - How obtained
+    - 'Method 5: Temperature audit, slide 26.'
+  - - Options
+    - Cooling (the first item) fixes the count; the lines that fail at the ambient alone are the next item.
+  - - Recommendation
+    - Take the cooling decision first.
+  - - Status
+    - 'Open: your decision (decision 1).'
+  size: 12
+  gap: 0.1
+  sources: analysis/31_power/temperature_audit.csv; datasheets per line (audit table); docs/findings.md T1
+  val_w: 5.7
+  fig_h: 4.95
+  figure: audit_counts.png
+  caption: Rated BOM lines outside their temperature range at each condition.
+- layout: summary
+  title: The 12 V input has no protection against a hot plug
+  pills:
+  - 'Result: Gap'
+  tag: Requirement 6
+  rows:
+  - - Finding
+    - 'No reverse protection, TVS or fuse: a hot plug rings to an estimated 42 V (13 to 48 V over assumed adapter leads); a reversed adapter puts 12.3 V past the converters'' minimum.'
+  - - Why it matters
+    - A plugged-in adapter can exceed the ratings of the jack, the capacitors and the converters; a reversed one destroys the converters.
+  - - Result
+    - Peak 42 V central, 49 V with no lead resistance; LTspice over the leads 12.6 to 47.7 V.
+  - - Limit
+    - 'Lowest first: jack 24 V, capacitors 25 V, TPS7A49 36 V, converters 38 V.'
+  - - Margin
+    - 18 V over the jack at the central estimate; 0.45 ohm in the lead would hold 24 V. The peak passes twice the input (25.2 V) because the ceramics keep 1.88 uF of 10 uF at 12 V.
+  - - How obtained
+    - 'Method 6: Hot plug, slide 30.'
+  - - Options
+    - A series P-channel MOSFET or Schottky (reverse); a TVS across the jack; a fuse; a bulk electrolytic (18 V peak with it); more ceramics do not lower the peak.
+  - - Recommendation
+    - Reverse protection plus a TVS and a damping capacitor; the parts are your choice.
+  - - Status
+    - 'Open: your decision (decision 2).'
+  size: 12
+  gap: 0.1
+  sources: analysis/31_power/sim/input12v.json, hotplug_ltspice.json; cui-pj-102ah-datasheet p.1; ti-lmr51420-datasheet p.4; docs/findings.md P4, P22
+  val_w: 5.7
+  fig_h: 4.95
+  figure: hotplug.png
+  caption: Peak voltage of a hot plug against the ratings on the 12 V input.
+- layout: summary
+  title: The 12 V rail holds 7.3 uF, 16.3 uF are asked
+  pills:
+  - 'Result: Gap'
+  tag: Requirement 6
+  rows:
+  - - Finding
+    - The derated capacitance on the 12 V rail is 7.3 uF at the worst case (12.3 uF typical); the datasheets ask 16.3 uF in total.
+  - - Why it matters
+    - Too little input capacitance risks noise and instability on the converters' supply; it is also what damps a hot plug.
+  - - Result
+    - 'Capacitors within 8 mm of a converter, derated for 12.6 V of bias, tolerance and class: a 10 uF 25 V part keeps 1.21 uF. The 16.3 uF is the sum of the minimums: 4.7 uF at each of three converters,
+      2.2 uF at U21.'
+  - - Limit
+    - 4.7 uF or more at each LMR51420 (page 19), 2.2 uF at the TPS7A49 (page 5).
+  - - Margin
+    - 9.0 uF short at the worst case; each converter has 1.21 uF against 4.7 uF.
+  - - How obtained
+    - 'Method 6: Hot plug, slide 30 (the capacitor curve).'
+  - - Options
+    - Four more 10 uF ceramics per converter reach 4.7 uF each; or one bulk capacitor at the jack, which the hot-plug damping needs anyway.
+  - - Recommendation
+    - 'Settle it with the input protection: one bulk capacitor answers both.'
+  - - Status
+    - 'Open: your decision (decision 2).'
+  size: 12
+  gap: 0.1
+  sources: analysis/31_power/sim/input12v.json; ti-lmr51420-datasheet p.19; ti-tps7a49-datasheet p.5; docs/findings.md P4
+  val_w: 5.7
+  fig_h: 4.95
+  figure: icap.png
+  caption: Derated capacitance on the 12 V rail against the total asked.
+- layout: summary
+  title: Four rails leave the supply range of a load they feed
+  pills:
+  - 'Result: Gap'
+  tag: Requirement 6
+  rows:
+  - - Finding
+    - 'Four rails leave the recommended supply range of a load: 5 V (the mixer, at both ends), 3.3 V analog (the ADF4158), 1.8 V (the FPGA''s auxiliary supply) and 3.0 V (the gain blocks).'
+  - - Why it matters
+    - Parts run outside the supply range their datasheet specifies, where performance and life are not guaranteed. No absolute maximum is exceeded.
+  - - Result
+    - 'Worst case, typical in brackets: 5 V 4.70 to 5.32 V (5.00); 3.3 V analog 3.14 to 3.54 V (3.33); 1.8 V 1.73 to 1.94 V (1.83); 3.0 V 2.94 to 3.06 V (3.00).'
+  - - Limit
+    - Mixer 4.75 to 5.25 V; ADF4158 3.3 V maximum; FPGA 1.89 V maximum; gain blocks 3 V minimum.
+  - - Margin
+    - 3.3 V analog 33 mV over typical, 238 mV at the worst case; 5 V 68 mV over, 50 mV under; 1.8 V 50 mV over; 3.0 V 60 mV under.
+  - - How obtained
+    - 'Method 7: Rail voltage, slide 36.'
+  - - Options
+    - 'Move the set point with a divider resistor (U22, U24, U23: each a schematic change) or accept after a bench reading of the four rails; the 3.0 V rail is a fixed-output part.'
+  - - Recommendation
+    - Read the four rails on the first board; change the dividers before the order if they confirm it.
+  - - Status
+    - 'Open: your decision (decision 3).'
+  size: 12
+  gap: 0.1
+  sources: analysis/31_power/sim/rail_voltage.json; adi-adl5802-datasheet p.3; adi-adf4158-datasheet p.4; amd-ds181-artix7-datasheet p.2; ti-trf37a73-datasheet p.4; docs/findings.md P14 to P17
+  val_w: 5.7
+  fig_h: 4.95
+  figure: railv.png
+  caption: Output range of each rail against the recommended range of its tightest load.
+- layout: summary
+  title: Two regulators lose headroom at the worst case
+  pills:
+  - 'Result: Gap'
+  tag: Requirement 6
+  rows:
+  - - Finding
+    - U22 (5 V from the 5.6 V buck) is 274 mV short at the worst case; U24 (3.3 V analog from the 3.8 V buck) is 179 mV short, 14 mV on the datasheet's typical dropout curve.
+  - - Why it matters
+    - 'Out of headroom a regulator''s output follows its input: U22 then gives 5.044 V and U24 3.359 V, above what the mixer (4.75 V minimum) and the IF amplifier (3 V) need. Nothing fails.'
+  - - Result
+    - 'Typical / worst over tolerance, supply and ambient / worst with local temperature: U22 +465 mV / -112 mV / -274 mV; U24 +340 mV / -76 mV / -179 mV.'
+  - - Limit
+    - 'Input at least output plus dropout: 250 mV maximum at the rated current (LD39200 page 6), a bound at a lighter load.'
+  - - Margin
+    - 'On the datasheet''s typical curve (85 mV) at the worst case: U22 -109 mV, U24 -14 mV.'
+  - - How obtained
+    - 'Method 3: Regulators, slide 17.'
+  - - Options
+    - Raise the 5.6 V buck output; lower the 5 V set point; accept, since the output stays inside the loads' range.
+  - - Recommendation
+    - Accept for now; recompute when the PA current at the required power is known (row 9).
+  - - Status
+    - 'Open: your decision (decision 9); the PA current settles the load.'
+  size: 12
+  gap: 0.1
+  sources: st-ld39200-datasheet p.6-7, p.11; ti-lp5907-datasheet p.4-5; analysis/31_power/sim/regulators.json; docs/findings.md P10
+  val_w: 5.7
+  fig_h: 4.95
+  figure: headroom.png
+  caption: 'Input headroom per regulator: typical, worst over tolerance and supply, worst with local temperature.'
+- layout: table
+  title: Parts rated narrower than the ambient
+  tag: Requirement 5
+  size: 12
+  max_h: 4.7
+  head:
+  - Part
+  - Problem
+  - Option
+  widths:
+  - 3.0
+  - 5.3
+  - 4.3
+  rows:
+  - - U45, the IF amplifier
+    - 'Commercial grade: specified 0 to 70 C only, and its local temperature is above 70 C'
+    - The industrial grade of the same op-amp, same footprint
+  - - Y1 crystal, J2 header, R306, R307
+    - 'Rated from the JLC page only, or in conflict with the datasheet (the crystal: -10 to 60 C standard option)'
+    - Ask for the crystal's -40 to 85 C option; record the others
+  - - R25 and three more resistors
+    - R25 dissipates 1.9 times its rating at 70 C
+    - R25 to a larger value or a 0603 part
+  note: 'Result: Gap. The part choices are yours (decision 5). The beads and resistors whose rating or current is not known (FB4; R51 to R54 and R302) wait for data: Risks and actions.'
+  sources: analysis/31_power/temperature_audit.csv; docs/findings.md T2 to T6
+- layout: summary
+  title: U21 is below its minimum output capacitance
+  pills:
+  - 'Result: Gap'
+  tag: Requirement 6
+  rows:
+  - - Finding
+    - U21 (the 10 V regulator) keeps 1.46 uF at the worst case against the 2.2 uF minimum; typical 2.35 uF.
+  - - Why it matters
+    - Below its minimum output capacitance the regulator's stability is not guaranteed; the 10 V rail feeds the op-amp U7.
+  - - Result
+    - A 10 uF ceramic at the 10 V rail keeps only 22 % of its capacitance. U20 (LP5907) is inside its 10 uF maximum by 0.3 uF (worst case 9.7 uF); U39's check cannot be shown.
+  - - Limit
+    - 2.2 to 10 uF (TPS7A49 datasheet pages 5 and 14).
+  - - Margin
+    - 0.74 uF short at the worst case; only the 10 uF part has a DC-bias curve, so smaller parts count nothing in the minimum.
+  - - How obtained
+    - 'Method 3: Regulators, slide 17.'
+  - - Options
+    - One more 10 uF 25 V ceramic gives 2.9 uF minimum and stays inside the maximum; two exceed it.
+  - - Recommendation
+    - Add one capacitor at U21; U20 and U39 need no change.
+  - - Status
+    - 'Open: your decision (decision 6).'
+  size: 12
+  gap: 0.1
+  sources: ti-tps7a49-datasheet p.5, p.14; ti-lp5907-datasheet p.6; st-ld39200-datasheet Figure 20; analysis/31_power/dcbias_cl21a106.csv; docs/findings.md P6, P11
+  val_w: 5.7
+  fig_h: 4.95
+  figure: caps.png
+  caption: Output capacitance range per regulator after DC bias and tolerance, against the datasheet range.
+- layout: summary
+  title: Buck ripple is 0.9 to 6.3 % against 20 to 60 %
+  pills:
+  - 'Result: Gap'
+  tag: Requirement 6
+  rows:
+  - - Finding
+    - The 33 uH inductors give 0.9 to 6.3 % ripple current of the 2 A rating (1.3 to 4.1 % typical); the datasheet asks 20 to 60 %.
+  - - Why it matters
+    - 'At that ratio the converters'' internal loop compensation may not hold: stability cannot be shown without the encrypted TI model, so it needs a bench measurement.'
+  - - Result
+    - 'Peak current 1.24 A at most (worst case) against 3.53 A saturation: fine in normal operation. In a fault the current limit (5.1 A at most) is 1.44 times the saturation current.'
+  - - Limit
+    - 20 to 60 % ripple ratio (LMR51420 datasheet page 18); the datasheet's table lists 3.3 to 8.2 uH at 1.1 MHz.
+  - - Margin
+    - Below the range on all three rails by a factor of 3 or more at the worst case.
+  - - How obtained
+    - 'Method 2: Bucks, slide 12.'
+  - - Options
+    - 'L5 to L7 at 10, 6.8 or 4.7 uH on the same footprint, no layout cost: at 4.7 uH the 5.6 V rail is inside the range, the 3.8 V rail is at its edge, the 1.0 V rail moves toward it, and a fault no longer
+      saturates.'
+  - - Recommendation
+    - Choose the value on a bench loop measurement of the first board.
+  - - Status
+    - 'Open: your decision (decision 4).'
+  size: 12
+  gap: 0.1
+  sources: ti-lmr51420-datasheet p.18 (ripple ratio), p.5; coilank-aps-series-datasheet p.6; sim/bucks.json; docs/findings.md P2, P18
+  val_w: 5.7
+  fig_h: 4.95
+  figure: ripple.png
+  caption: Ripple current range per rail for the fitted inductor and three smaller values.
+- layout: summary
+  title: The 1.0 V buck runs 9 % above its minimum on-time
+  pills:
+  - 'Result: Marginal'
+  tag: Requirement 6
+  rows:
+  - - Finding
+    - U17's switch on-time is 76 ns typical and 62 ns at the worst case against the datasheet's 70 ns, which is a typical value only (no minimum or maximum is given).
+  - - Why it matters
+    - 'Below the minimum on-time the converter lowers its switching frequency: more ripple on the FPGA core rail, a changed noise spectrum; the output stays regulated.'
+  - - Result
+    - Fold-back starts above 13.1 V input at the typical frequency, above 11.52 V at the 1.25 MHz limit and above 11.1 V at the worst case, below the 11.4 V minimum input.
+  - - Limit
+    - 70 ns minimum on-time (LMR51420 datasheet page 5), a typical value.
+  - - Margin
+    - 9 % above at the typical case, 8 ns below at the worst case; the limit has no tolerance, so marginal, not a gap. The other two converters are well clear.
+  - - How obtained
+    - 'Method 2: Bucks, slide 12.'
+  - - Options
+    - The 500 kHz variant for U17 only (fold-back from 25 V); U17 fed from the 5.6 V rail (adds about 213 mA there; its enable pin moves too).
+  - - Recommendation
+    - Accept; take the 5.6 V feed if the board is respun for another reason.
+  - - Status
+    - 'Open: your decision (decision 7).'
+  size: 12
+  gap: 0.1
+  sources: ti-lmr51420-datasheet p.5 (tON_MIN, fsw), p.12; analysis/31_power/sim/bucks.json; docs/findings.md P1
+  val_w: 5.7
+  fig_h: 4.95
+  figure: ontime.png
+  caption: On-time of the 1.0 V buck against input voltage at the three frequencies of the datasheet.
+- layout: summary
+  title: The PA current at the required power is unknown
+  pills:
+  - 'Result: Not checked yet'
+  tag: Requirement 5
+  rows:
+  - - Finding
+    - The QPA9501 datasheet gives its supply current at 22 dBm only; the required TX power is 24.4 dBm.
+  - - Why it matters
+    - The PA, U22, the 5.6 V buck, the board dissipation and the 12 V current are lower bounds until it is known.
+  - - Result
+    - 'The 22 dBm figure (650 mA) is carried as a floor: 12 V current 1.12 A at 11.4 V (worst), 0.61 A typical.'
+  - - Limit
+    - 'None: the number is missing, not outside a limit.'
+  - - Margin
+    - Each 100 mA more adds 29.4 C to the PA junction.
+  - - How obtained
+    - 'Method 1: Rail loads, slide 8.'
+  - - Options
+    - A bench measurement of the PA current on the first board; or data from Qorvo.
+  - - Recommendation
+    - Measure it; every lower bound above is then recomputed.
+  - - Status
+    - 'Open: waiting for data (Risks and actions).'
+  size: 12
+  gap: 0.1
+  sources: qorvo-qpa9501-datasheet p.2; analysis/31_power/sim/loads.json; docs/findings.md P12
+  val_w: 10.0
+- layout: table
+  title: The rest meets its limits
+  tag: Requirement 6
+  size: 12
+  max_h: 4.8
+  head:
+  - Check
+  - Result
+  - Limit
+  - Margin
+  rows:
+  - - Buck peak current, worst case
+    - U17 0.90 A, U18 1.24 A, U19 1.03 A (typical 0.38, 0.52, 0.79 A)
+    - saturation 3.53 A (typical value); current limit 2.7 A minimum
+    - 2.3 A to saturation, 1.5 A to the limit; normal operation only
+  - - Buck inductor DC load
+    - 1.18 A largest (3.8 V rail, maximum)
+    - 1.55 A
+    - 0.36 A
+  - - Regulator load against rating
+    - 80 % at most (U20)
+    - 100 % of each rating
+    - 20 % at least
+  - - Regulator input maximum
+    - 12.6 V on the 12 V rail
+    - 35 V (TPS7A49), 36 V (converters)
+    - 22 V at least
+  - - Output ripple of the bucks
+    - 1.2 mV worst case
+    - no limit applies
+    - the loads' view is the supply-noise analysis
+  - - 12 V input current
+    - 1.12 A at 11.4 V worst case; 0.61 A typical at 12 V
+    - 3 A goal, 5 A report limit
+    - 1.9 A; a lower bound, the PA current is a floor
+  - - FB11 bead and jack current
+    - 1.12 A at the worst case
+    - 4.0 A (bead), 5 A (jack)
+    - 2.9 A
+  - - Capacitor voltage on the 12 V rail
+    - 12.6 V applied (DC)
+    - 25 V rated; twice the input is 25.2 V
+    - -0.2 V
+  widths:
+  - 2.9
+  - 3.7
+  - 3.0
+  - 3.0
+  note: 'Result: Meets. Each is a worst-case figure with the condition named; the PA current at the required power is a floor, so the 12 V current may rise.'
+  sources: analysis/31_power/sim/{bucks,regulators,loads,input12v}.json; datasheets named in the Backup tables
+- layout: table
+  title: 'Risks and actions: open items and who owns them'
+  size: 12
+  max_h: 5.2
+  head:
+  - Item
+  - Row
+  - Owner
+  - What closes it, and when
+  widths:
+  - 4.6
+  - 0.7
+  - 1.3
+  - 6.0
+  fill:
+    2:
+      you: orange
+      analysis: neutral
+  rows:
+  - - 'Cooling: housing, airflow and a PA heat path'
+    - '1'
+    - You
+    - Decide the housing; before the layout
+  - - 12 V input protection and a bulk capacitor
+    - '2'
+    - You
+    - Choose reverse protection, TVS and damper; before the layout
+  - - Rails outside a load's supply range
+    - '3'
+    - You
+    - Read the four rails on the first board; change the dividers before the order
+  - - Headroom of the 5 V and 3.3 V analog regulators
+    - '4'
+    - Analysis
+    - Recompute with the PA current; then your choice
+  - - U45 grade, the crystal option, R25; the FB4 rating and the current in R51 to R54
+    - '5'
+    - You
+    - Order the parts; fetch the FB4 datasheet; measure the currents; before the order
+  - - Output capacitance at U21
+    - '6'
+    - You
+    - One more 10 uF capacitor; before the layout
+  - - Buck inductor value and loop stability
+    - '7'
+    - You
+    - A bench load step or Bode measurement of the first board; the TI model is encrypted
+  - - 1.0 V buck on-time
+    - '8'
+    - You
+    - Accept, or the 5.6 V feed; before the order
+  - - PA supply current at the required power
+    - '9'
+    - You
+    - Qorvo data or a bench measurement; before the order
+  - - 'PA turning on: load step; a buck output on a fault; input capacitor ripple current'
+    - ''
+    - Analysis
+    - The 5 V6 and 5 V response simulation of the RF-power analysis; a datasheet check and a bench reading; before the layout
+  - - The adapter's lead; the PA and FPGA temperature of the upstream board
+    - ''
+    - You
+    - Measure the lead of the real adapter; a thermocouple or infrared reading; at bring-up
+  - - What the header J2 may draw from 3.3 V digital
+    - ''
+    - You
+    - Set a number; before the order
+  sources: docs/findings.md; analysis/31_power/README.md
 - layout: bullet
   title: Backup
   bullets:
@@ -926,8 +1314,8 @@ slides:
   - 2.6
   - 1.6
   - 2.0
-  note: 'The PA current at the required TX power is not on file: its row is the 22 dBm figure of the datasheet (a lower bound). 58 load rows, each with a datasheet page (bound 3, computed 20, datasheet
-    33, step3 1, unknown 1).'
+  note: 'The PA current at the required TX power is not known: its row is the 22 dBm figure of the datasheet (a lower bound). 58 load rows, each with a datasheet page (bound 3, computed 20, datasheet 33,
+    step3 1, unknown 1).'
   sources: analysis/31_power/sim/loads.json, currents.json; qorvo-qpa9501-datasheet p.2
 - layout: table
   title: Buck checks per rail at the worst case
@@ -944,7 +1332,8 @@ slides:
   - 1.4
   - 1.5
   - 1.5
-  note: 'On-time and fold-back: the worst case is the lowest frequency tolerance corner against the typical tON_MIN of 70 ns. Capacitance counts only the capacitors with a DC-bias curve on file.'
+  note: 'On-time and fold-back: the worst case is the lowest frequency tolerance corner against the typical tON_MIN of 70 ns. Capacitance counts only the capacitors with a DC-bias curve. Peak current is
+    the worst case (input 11.4 V, load maximum).'
   sources: analysis/31_power/sim/bucks.json; ti-lmr51420-datasheet p.5, p.18
 - layout: table
   title: Regulator checks at the worst case
@@ -960,7 +1349,7 @@ slides:
   - 1.4
   - 2.2
   - 1.5
-  note: Dropout at the real load is the datasheet value scaled with the current; the sheets give it at one current.
+  note: Headroom with the datasheet's maximum dropout at its rated current, taken at every load (a bound at a lighter load).
   sources: analysis/31_power/sim/regulators.json; st-ld39200-datasheet; ti-lp5907-datasheet; ti-tps7a49-datasheet
 - layout: table
   title: Thermal results at 70 C, every hot part
@@ -974,7 +1363,7 @@ slides:
   - 1.1
   - 2.6
   - 1.7
-  note: Above about 150 C the numbers are not predictions (radiation and convection grow with temperature); the film coefficient that meets the limit is the useful number.
+  note: A junction above 175 C is beyond the model and printed as above it; the film coefficient that meets the limit is the number to use. Still air is 10 W/m2K.
   sources: analysis/31_power/sim/thermal.json
 - layout: table
   title: Temperature audit by class of part
@@ -1013,11 +1402,11 @@ slides:
     cmd: ./run tools/build_report.py analysis/31_power
     why: Reads the stored model results, draws the charts, writes reports/31_power.pdf, .pptx and _ppt.pdf. About a minute.
   - n: 2
-    head: Rerun the models
-    cmd: ./run python3 analysis/31_power/loads.py --check
-    why: Then bucks, regulators, thermal, temperature_audit and input12v, in that order (twice for the fixed point); the order is in the runbook.
+    head: Rerun the models, to their fixed point
+    cmd: ./run python3 analysis/31_power/run.py
+    why: All evaluations in order until no file changes; add --set NAME=VALUE for a what-if. The runbook is analysis/31_power/README.md.
   - n: 3
     head: Run the tests
     cmd: ./run uv run pytest tests/test_power.py tests/test_temperature_audit.py -q
-    why: 'Each headline number against a hand calculation written in the test. Runbook: analysis/31_power/README.md.'
+    why: Each headline number against a hand calculation written in the test.
   sources: analysis/31_power/README.md; MANUAL.md; tests/test_power.py; tests/test_temperature_audit.py

@@ -28,7 +28,7 @@ def test_deck_follows_the_design_review_standard_with_its_methods_section():
     d = yaml.safe_load((HERE / "deck.yaml").read_text())
     titles = [s.get("title") for s in d["slides"]]
     assert d["standard"] == "design-review"
-    assert titles.index("Methods") == 17 and titles.index("Methods") < titles.index("Backup")
+    assert titles.index("Methods") < titles.index("Results and decisions") < titles.index("Backup")
 
 
 def test_on_time_headline_by_hand(facts):
@@ -38,16 +38,24 @@ def test_on_time_headline_by_hand(facts):
 
 
 def test_12v_current_and_power_agree(facts):
-    """The typical 12 V current times 12 V is the typical power the thermal model starts from (6.8 W in BP-27)."""
-    assert float(facts["i12_typ"]) * 12.0 == pytest.approx(6.8, abs=0.15)
+    """The typical 12 V current times 12 V is the typical power the thermal model starts from (the typical case's 12 V power
+    of sim/thermal.json, 7.3 W in BP-27 after ana-12 step 4)."""
+    thermal = json.loads((SIM / "thermal.json").read_text())
+    assert float(facts["i12_typ"]) * 12.0 == pytest.approx(thermal["powers"]["typ"]["p12_w"], abs=0.15)
     assert float(facts["i12_min"]) > float(facts["i12_typ"])                 # worst case at 11.4 V with maxima
     assert float(facts["i12_min"]) < float(facts["i_goal"])                  # far under the 3 A goal
 
 
-def test_hot_parts_are_over_their_limit_at_the_worst_case(facts):
-    assert int(facts["n_parts"]) == 13
-    assert float(facts["pa_tj_worst"]) > float(facts["pa_lim"]) == 170.0
-    assert int(facts["n_over_typ"]) == 11
+def test_hot_part_counts_follow_the_thermal_model(facts):
+    """The counts and limits of the deck are the model's (sim/thermal.json), recounted here: a part is over its limit when its
+    junction exceeds the limit its sheet gives. No count is pinned (ana-12 step 6: tests of the physics, not of the conclusion)."""
+    th = json.loads((SIM / "thermal.json").read_text())
+    assert int(facts["n_parts"]) == len(th["parts"])
+    typ = th["cases"]["typ"]["by_ambient"]["required"]
+    assert int(facts["n_over_typ"]) == sum(v["tj_c"] > th["parts"][ref]["tj_limit"][0] for ref, v in typ.items())
+    assert float(facts["pa_lim"]) == th["parts"]["U14"]["tj_limit"][0]
+    worst = facts["pa_tj_worst"]                      # "above 175" when the junction is beyond the model's range
+    assert worst.startswith("above ") or float(worst) == pytest.approx(th["cases"]["worst"]["by_ambient"]["required"]["U14"]["tj_c"], abs=0.51)
 
 
 def test_bp27_and_bp28_carry_the_analysis_value_and_source():
@@ -58,9 +66,11 @@ def test_bp27_and_bp28_carry_the_analysis_value_and_source():
             rows[c[0]] = c
     bp27, bp28 = rows["BP-27"], rows["BP-28"]
     assert "ana-01" in bp27[-1] and "ana-01" in bp28[-1]
-    assert "1.02 A" in bp27[2] and "11.4 to 12.6 V" in bp27[2]
+    assert "1.12 A" in bp27[2] and "11.4 to 12.6 V" in bp27[2]
     assert bp27[5] == "provisional" and bp28[5] == "verified"               # BP-27 is a lower bound (P12)
-    assert "not met in still air" in bp28[2] and "-84 C" in bp28[2]
+    assert "not met in still air" in bp28[2]
+    # the headline is the cooling each part needs, not a temperature above the model's range (ana-12 step 1)
+    assert "above 175" not in bp28[2] and "-84 C" not in bp28[2]
 
 
 def test_bp_values_match_the_facts(facts):
@@ -68,3 +78,9 @@ def test_bp_values_match_the_facts(facts):
     assert f"{facts['i12_min']} A" in text and f"{facts['i12_typ']} A" in text
     thermal = json.loads((SIM / "thermal.json").read_text())
     assert thermal                                                           # the source file of BP-28 exists and loads
+    # BP-28 quotes the cooling each part needs (ana-12 step 9): the film coefficients of the thermal model
+    row = next(l for l in text.splitlines() if l.startswith("| BP-28"))
+    for ref, key in (("U14", "h_pa"), ("U30", "h_fpga")):
+        assert f"{round(thermal['cooling'][ref]['h_required'])}" == facts[key]
+        assert f"{facts[key]} (" in row
+    assert f"{facts['h_reg_lo']} to {facts['h_reg_hi']} W/m^2 K" in row
