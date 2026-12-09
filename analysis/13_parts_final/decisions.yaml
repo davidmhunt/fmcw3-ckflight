@@ -1647,3 +1647,16 @@ items:
     sources:
       - "docs/par-03-choices.md (fb4)"
       - "murata-blm18pg181sn1d-datasheet p.1"
+
+# Changes to the 2-RX board that are decided and applied but have no item above yet (par-22 step 3: the
+# net-change build, analysis/13_parts_final/net_changes.py, found them). Each names the refs of the
+# change, the decision it came from and its record. Step 4 turns them into items with their slides;
+# until then the build is satisfied by this entry.
+net_change_decisions:
+  - id: sw-footprint
+    title: "Push buttons (SW1, SW2): the B3U-1000P land pattern"
+    refs: [SW1, SW2]
+    decided: "2026-12-02 par-17 (rows par17-003 and par17-004, applied 73a534a)"
+    why: "The part was the Omron B3U-1000P but sat on the Panasonic EVP-AWBA2A pattern (par-12 package scan: 0.4 mm difference in pad span); the Omron recommended layout (dk-b3u-1000p p.2) replaces it."
+    fallback: "The old footprint (fits the Panasonic switch, not the Omron one)."
+    records: ["parts/par17_changes.csv", "docs/board-changes.md (SW1, SW2 footprint)"]

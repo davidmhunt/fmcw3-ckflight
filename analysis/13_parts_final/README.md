@@ -51,6 +51,16 @@ None: no circuit simulation and no `.asc`, `.cir` or `.net` file. The checks and
    - `./run python3 analysis/13_parts_final/deck_gen.py` rewrites `deck.yaml` alone (the rebuild does it too).
    - Test: `./run uv run pytest tests/test_par13_deck.py -q`.
 
+4. **Net changes** (`net_changes.py`, par-22): the difference between the upstream 2-RX schematic (commit 5fba6a3, the
+   upstream tip the fork started from, taken from git; upstream keeps its project at the repository root) and
+   `kicad/` today. Both are exported with `kicad-cli sch export netlist --format kicadxml` and compared per refdes:
+   added, removed, changed (symbol, value, footprint) and field-only changes (MPN, Manufacturer, DigiKey PN, LCSC,
+   Assembly from par-04: one summary row). Each change is matched to the item or the `net_change_decisions` entry of
+   `decisions.yaml` that names its refdes; a change with no decision, or a decision that says the board changes and
+   has no change, makes `--check` exit 1. Writes `build/net_changes.csv`.
+   - `./run analysis/13_parts_final/net_changes.py --check`
+   - Test: `./run uv run pytest tests/test_net_changes.py -q`.
+
 To look at an item in the GUI: open `kicad/fmcw3.kicad_pcb` or `kicad-1rx/fmcw3_1rx.kicad_pcb` (board maps) and
 `kicad/fmcw3.kicad_sch` or `kicad-1rx/fmcw3_1rx.kicad_sch` (schematic crops) in KiCad on the host and find the
 references the item names.
