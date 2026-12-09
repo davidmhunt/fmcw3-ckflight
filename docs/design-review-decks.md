@@ -36,8 +36,35 @@ deck that sets `standard: design-review` in its `deck.yaml`.
      one chart with the limit drawn on it.
 6. **Risks and actions** (one slide): every open item with an owner (You / Analysis / Firmware /
    Layout), what closes it and by when (a gate: before order, before layout, bring-up).
-7. **Backup**, after a divider slide titled "Backup": full tables, per-line data, methods,
-   "How to reproduce". Anything a reviewer only needs on request goes here.
+7. **Methods**, after a divider slide titled "Methods" (the user, 2026-12-08, on deck 31: "a
+   slide (or multiple) for each evaluation that was performed ... this would help to explain the
+   how for the analysis", in the manner of deck 13's slide per part). One group of slides per
+   evaluation (each model, simulation or audit the analysis ran), every slide of the group tagged
+   "Method N" with the evaluation named in words. A group has, in this order:
+   - **What was done** (the `summary` layout with a `figure`): left, a key-value table:
+     Question (what the evaluation answers) / Method (equations, simulation or audit, with the
+     tool) / Parts included (refdes and part in words) / Inputs (netlist, datasheets, targets) /
+     Conditions (the corners: temperature, supply, tolerance) / Limits of the model (what it
+     cannot show); right, a picture of the parts included: the KiCad schematic crop with those
+     parts highlighted (or the board image for a board-level model such as the thermal one).
+   - **The model** (when a circuit was simulated or a calculation has structure): the diagram of
+     the simulated circuit, drawn from the committed netlist or `.asc` with each model part labelled
+     with the refdes it stands for, or a block diagram of the calculation (inputs, equations,
+     outputs) with the values used. A plain equation chain may sit in the What-was-done slide.
+   - **Results**: the evaluation's own charts and numbers against their limits, typical and worst
+     case, with a one-line reading under each chart. A result already shown on an item slide is
+     referenced ("slide 7"), not drawn again, unless the method view adds something (waveforms,
+     sweeps).
+   - **How to run it and view the results** (the `steps` layout): the command that reruns this
+     evaluation alone, where its outputs land, how to open them (the JSON or CSV, the figure, the
+     LTspice GUI through `tools/sim_gui_ltspice.sh` for a simulated circuit), and the test that
+     checks its headline number. Commands and paths are allowed here (the Methods section is not
+     held to the no-identifier rule).
+   A deck with no evaluation of its own
+   (a parts deck, the requirements deck) sets `methods: none` with the reason, and reference decks
+   are exempt (test).
+8. **Backup**, after a divider slide titled "Backup": full tables, per-line data, "How to
+   reproduce" for the whole deck. Anything a reviewer only needs on request goes here.
 
 ## Writing rules
 
@@ -54,7 +81,11 @@ deck that sets `standard: design-review` in its `deck.yaml`.
   one Backup slide at most. Requirement numbers are those of `docs/requirements.md`.
 - Repetitive items are aggregated: ten lines with the same finding ("DigiKey has no second
   source") are one row with a count, not ten slides.
-- At most 30 slides before Backup (test); Backup is not limited.
+- No fixed slide limit for now (the user, 2026-12-08: "I'm also okay expanding it as needed for
+  now so that you can provide sufficient depth in these analysis presentations"; this replaces
+  the 30-slide cap). Depth goes where the evidence needs it, but the order above still holds: the
+  first three slides carry the answer, item slides are ordered by importance, and side material
+  stays in Methods or Backup.
 - Reference decks (the parts decks 13 and 14, the user 2026-12-08: "I wanted information on each
   part/decision so that I could remind myself of everything") set `reference: true` in
   deck.yaml: they keep one slide per part or decision, are not aggregated and have no slide limit.

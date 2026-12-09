@@ -14,6 +14,9 @@ DECKS = sorted(p for p in (ROOT / "analysis").glob("*/deck.yaml")
 ID = re.compile(r"\b(?:spec|ana|lay|par|rf|rx1|sim|fnd)-\d\d\b|\bREQ-\d\d\b|\bBP-\d\d\b"
                 r"|\b[a-z]+_[a-z]+(?:_[a-z0-9]+)+\b|\bC\d{4,}\b|\d\d:\d\d(?::\d\d)?\s*UTC|\b\w+/\w+\.(?:py|csv|md|yaml)\b")
 TOPIC_TITLES = ("Level table", "Route ", "Table", "Outline")
+# Decks built before the methods rule (the user, 2026-12-08) and the directive that adds theirs;
+# that directive removes its entry.
+METHODS_PENDING = {"31_power": "ana-10 adds the power deck's methods slides"}
 
 
 def body_texts(slide):
@@ -34,7 +37,20 @@ def body_texts(slide):
 def main_slides(deck):
     s = deck["slides"]
     titles = [x.get("title") for x in s]
-    return s[: titles.index("Backup")] if "Backup" in titles else s
+    for end in ("Methods", "Backup"):
+        if end in titles:
+            return s[: titles.index(end)]
+    return s
+
+
+def method_slides(deck):
+    s = deck["slides"]
+    titles = [x.get("title") for x in s]
+    if "Methods" not in titles:
+        return []
+    a = titles.index("Methods") + 1
+    b = titles.index("Backup") if "Backup" in titles else len(s)
+    return s[a:b]
 
 
 def test_some_deck_follows_the_standard():
@@ -51,8 +67,7 @@ def test_opening_slides_and_backup(path):
     titles = [x.get("title") for x in s]
     assert "Backup" in titles, "a Backup divider ends the main deck"
     assert any(str(t).startswith("Risks and actions") for t in titles)
-    if not deck.get("reference"):  # reference decks keep one slide per part or decision (the user, 2026-12-08)
-        assert len(main_slides(deck)) <= 30
+    # No slide cap for now (the user, 2026-12-08: expand as needed for depth).
 
 
 @pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
@@ -68,3 +83,29 @@ def test_main_slides_read_as_a_review(path):
         rows = sl.get("rows") or []
         if sl["layout"] in ("table", "figure_table") and isinstance(rows, list):
             assert len(rows) <= 12, f"{title!r}: more than 12 rows on a main slide"
+
+
+@pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
+def test_methods_section(path):
+    """A group of slides per evaluation between Risks and actions and Backup (the user, 2026-12-08)."""
+    deck = yaml.safe_load(path.read_text())
+    if path.parent.name in METHODS_PENDING:
+        pytest.skip(f"methods slides pending: {METHODS_PENDING[path.parent.name]}")
+    if deck.get("reference"):
+        return
+    if str(deck.get("methods", "")).startswith("none"):
+        assert len(str(deck["methods"]).strip()) > len("none"), "methods: none needs its reason"
+        return
+    titles = [x.get("title") for x in deck["slides"]]
+    assert "Methods" in titles, "a Methods divider follows Risks and actions"
+    risks = next(i for i, t in enumerate(titles) if str(t).startswith("Risks and actions"))
+    assert risks < titles.index("Methods") < titles.index("Backup")
+    groups = {}
+    for sl in method_slides(deck):
+        tag = str(sl.get("tag", ""))
+        assert re.match(r"Method \d+", tag), f"{sl.get('title')!r}: method slide without a 'Method N' tag"
+        groups.setdefault(tag, []).append(sl)
+    assert groups, "at least one evaluation"
+    for tag, sls in groups.items():
+        assert any(x["layout"] == "steps" for x in sls), f"{tag}: no how-to-run slide (steps layout)"
+        assert any(x.get("figure") for x in sls), f"{tag}: no picture of the parts or diagram"
