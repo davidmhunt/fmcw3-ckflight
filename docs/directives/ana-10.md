@@ -3,7 +3,7 @@ Status: approved
 Goal: analysis
 Node: any
 Deliverable: slides
-Accept: user
+Accept: auto
 Land: pr
 Verify: ./run uv run pytest tests/test_deck_standard.py tests/test_power.py tests/test_temperature_audit.py -q && ./run tools/build_report.py analysis/31_power --check
 Hardware: none
@@ -77,6 +77,11 @@ group of slides per evaluation as `docs/design-review-decks.md` item 7 says, and
   lands on its own branch `friday/ana-10` with a PR into `friday/analysis`, so it does not
   interleave with ana-02 on the goal branch; the analysis session merges it after the user
   accepts it.
+- Accept changed from user to auto (the user, 2026-12-08, via the orchestrating session: "For
+  Ana-10, just consider it auto approved on my end tonight so that you can have everything
+  packaged together in the morning."). When it ends done, this session merges `friday/ana-10`
+  into `friday/analysis` (`--no-ff`) and pushes, without waiting for a PR review. The Review
+  section stays for the user's morning look.
 
 ## Out of scope
 - New evaluations or changed results: the models and their numbers are ana-01's, unchanged.
