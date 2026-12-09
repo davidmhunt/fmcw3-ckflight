@@ -49,6 +49,10 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent.parent
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools"))
+import whatif  # noqa: E402
+
+whatif.early(__doc__, extra=(("tx_power_dbm", "TX power target, dBm"), ("tx_rx_isolation_db", "isolation of the target set, dB"),
+                             ("max_range_m", "range target, m")))
 import targets as tgt  # noqa: E402  (tools/targets.py)
 
 C_M_S = 299792458.0
@@ -69,11 +73,12 @@ CORNER_SRC = ("the minimum and maximum columns of stages.csv (rows vco and pa): 
 
 def corners(rows: dict) -> dict:
     """TX and LO corners from the minimum and maximum columns of the stage table (no number typed here)."""
-    vco, pa = rows["vco"], rows["pa"]
+    vco, pa, cpl = rows["vco"], rows["pa"], rows["coupler_cpl"]
+    # `cpl`: the gain of the coupled port of Z1 on the LO path (openEMS cases over 5.6 to 5.9 GHz, mesh and mask: coupler.json)
     return {
-        "typ": dict(vco=None, pa_gain=None, pa_p1db=None),
-        "low": dict(vco=num(vco["out_level_min_dbm"]), pa_gain=num(pa["gain_min_db"]), pa_p1db=num(pa["op1db_min_dbm"])),
-        "high": dict(vco=None, pa_gain=num(pa["gain_max_db"]), pa_p1db=num(pa["op1db_min_dbm"])),
+        "typ": dict(vco=None, pa_gain=None, pa_p1db=None, cpl=None),
+        "low": dict(vco=num(vco["out_level_min_dbm"]), pa_gain=num(pa["gain_min_db"]), pa_p1db=num(pa["op1db_min_dbm"]), cpl=num(cpl["gain_min_db"])),
+        "high": dict(vco=None, pa_gain=num(pa["gain_max_db"]), pa_p1db=num(pa["op1db_min_dbm"]), cpl=num(cpl["gain_max_db"])),
     }
 
 
@@ -239,6 +244,8 @@ def build_stages(board: str, chain: dict, rows: dict, path: str, corner: dict | 
         s.sid = sid
         if key == "split_tx" and corner.get("split_tx") is not None:
             s = s.copy(gain_db=corner["split_tx"])
+        if key == "coupler_cpl" and corner.get("cpl") is not None:
+            s = s.copy(gain_db=corner["cpl"])
         if key == "mixer":
             add = mixer_addback_db()
             s = s.copy(gain_db=s.gain_db + add, nf_db=s.nf_db - add,
@@ -721,12 +728,22 @@ def run(target_name="default", out_dir: Path | None = None, write=True):
                    boards={b: _clean(r) for b, r in res.items()})
     if write:
         out_dir.mkdir(parents=True, exist_ok=True)
-        with (out_dir / "levels.csv").open("w", newline="") as fh:
-            w = csv.DictWriter(fh, fieldnames=LEVEL_COLUMNS, lineterminator="\n")
-            w.writeheader()
-            w.writerows(level_rows(res))
-        (out_dir / "level_plan.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+        (out_dir / "levels.csv").write_text(levels_text(res))
+        (out_dir / "level_plan.json").write_text(summary_text(summary))
     return res, summary
+
+
+def levels_text(res: dict) -> str:
+    import io
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=LEVEL_COLUMNS, lineterminator="\n")
+    w.writeheader()
+    w.writerows(level_rows(res))
+    return buf.getvalue()
+
+
+def summary_text(summary: dict) -> str:
+    return json.dumps(summary, indent=1, sort_keys=True) + "\n"
 
 
 def format_summary(summary: dict) -> str:
@@ -753,19 +770,66 @@ def format_summary(summary: dict) -> str:
     return "\n".join(L)
 
 
+def headlines(snap: dict) -> list:
+    """The numbers the table of the standard command line shows (2-RX), from level_plan.json."""
+    b = snap["boards"]["2rx"]
+    tx, lo, pll, pfd = b["tx"], b["lo"], b["pll"], b["pll_pfd"]
+    rows = [("TX power at the SMA, typical", round(tx["typ_sma_dbm"], 2), "dBm"),
+            ("TX power at the SMA, low corner", round(tx["low_sma_dbm"], 2), "dBm"),
+            ("TX power at the SMA, high corner", round(tx["high_sma_dbm"], 2), "dBm"),
+            ("PA margin to its 1 dB point, typical", round(tx["pa_margin_p1db_db"]["typ"], 2), "dB"),
+            ("PA margin to its 1 dB point, high corner", round(tx["pa_margin_p1db_db"]["high"], 2), "dB")]
+    for k in ("typ", "low", "high", "bound_low", "bound_high"):
+        rows.append((f"LO at the mixer pins, PA on, {k.replace('_', ' ')}", round(lo["on"][k]["p_mixer_pins_dbm"], 2), "dBm"))
+    rows += [("LO at the mixer pins, PA off, upper bound", round(lo["off"]["p_mixer_pins_dbm"], 2), "dBm"),
+             ("LO drive, judged at the worst case", lo["status"], "")]
+    for k in ("typ", "low", "bound_low", "bound_high"):
+        rows.append((f"ADF4158 RFIN level, {k.replace('_', ' ')}", round(pll["corners"][k]["rfin_dbm"], 2), "dBm"))
+    rows += [("ADF4158 RFIN, judged at the worst case", pll["status"], ""),
+             ("ADF4158 phase detector, as built", round(pfd["pfd_hz"] / 1e6, 1), "MHz"),
+             ("ADF4158 phase detector, limit", round(pfd["limit_hz"] / 1e6, 1), "MHz")]
+    return rows
+
+
+def check(d) -> None:
+    """The model's own checks: the corner order of TX and LO, and the running power continuous along every path."""
+    res, summary = d
+    for board, r in summary["boards"].items():
+        tx, lo = r["tx"], r["lo"]
+        assert tx["low_sma_dbm"] <= tx["typ_sma_dbm"] <= tx["high_sma_dbm"], board
+        assert lo["on"]["low"]["p_mixer_pins_dbm"] <= lo["on"]["typ"]["p_mixer_pins_dbm"] <= lo["on"]["high"]["p_mixer_pins_dbm"], board
+    rows = level_rows(res)
+    by = {}
+    for r in rows:
+        by.setdefault((r["board"], r["scenario"]), []).append(r)
+    for k, seq in by.items():
+        for a, b in zip(seq, seq[1:]):
+            if a["p_out_dbm"] != "" and b["p_in_dbm"] != "":
+                assert abs(a["p_out_dbm"] - b["p_in_dbm"]) < 0.011, (k, a["stage_id"], b["stage_id"])
+
+
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--targets", default="default")
-    ap.add_argument("--out", type=Path, default=None)
-    ap.add_argument("--print", action="store_true", help="print the summary only; write nothing")
+    ap = whatif.parser(__doc__, extra=(("tx_power_dbm", "TX power target, dBm"), ("tx_rx_isolation_db", "isolation of the target set, dB"),
+                                       ("max_range_m", "range target, m")))
+    ap.add_argument("--targets", default="default", help="target set (analysis/targets/NAME.yaml); another set writes to build/NAME/")
+    ap.add_argument("--out", type=Path, default=None, help="output folder (default: this folder, or build/NAME for another set)")
+    ap.add_argument("--print", action="store_true", help="print the long summary only; write nothing (as --show)")
     a = ap.parse_args(argv)
+    if a.print:
+        a.show = True
+    out_dir = whatif.data_dir(HERE) if a.targets == "default" and not a.out else (a.out or HERE / "build" / a.targets)
+    out_dir = Path(out_dir)
     try:
-        _, summary = run(a.targets, a.out, write=not a.print)
+        res, summary = run(a.targets, write=False)
     except tgt.TargetError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
-    print(format_summary(summary))
-    return 0
+    if a.print:
+        print(format_summary(summary))
+        return 0
+    return whatif.run(a, name="level_plan", here=HERE, build=lambda: (res, summary), check=check, headlines=headlines,
+                      files=lambda d: {out_dir / "level_plan.json": summary_text(d[1]), out_dir / "levels.csv": levels_text(d[0])},
+                      show=lambda d: print(format_summary(d[1])))
 
 
 if __name__ == "__main__":

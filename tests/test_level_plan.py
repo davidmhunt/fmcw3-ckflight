@@ -430,23 +430,32 @@ def test_tx_levels_hand_worked(plan):
 
 
 def test_lo_drive_hand_worked(plan):
+    import json
+    cj = json.loads((DIR / "coupler.json").read_text())       # Z1 from the openEMS run (ana-03 step 3), read here, not from the table
+    line = cj["line_loss"]["db"]
+    cpl = cj["cases"]["bare"]["spots"]["5.80"]["coupling_db"] + line            # the coupled port, the bare case, with its line loss
+    route = cj["lo_path"]["total_db"]                                           # /LO tracks and the two vias
+    bands = [v["coupling_band_5p6_5p9_db"] for v in cj["cases"].values()]
+    cpl_lo, cpl_hi = max(b[1] for b in bands) + line, min(b[0] for b in bands) + line
     for board, bal in (("2rx", 0.73), ("1rx", 0.8)):
         lo = plan[board]["lo"]
-        # PA out 24.93 - 15 (coupler) - 6 (PAT1220) - balun - 0.1 (DC block) at the ADL5802 pins
-        assert lo["on"]["typ"]["p_mixer_pins_dbm"] == pytest.approx(24.929 - 15 - 6 - bal - 0.1, abs=0.01)
-        assert lo["on"]["typ"]["p_balun_in_dbm"] == pytest.approx(24.929 - 21, abs=0.01)
+        # PA out 24.93 - coupling and line - route - 6 (PAT1220) - balun - 0.1 (DC block) at the ADL5802 pins
+        assert lo["on"]["typ"]["p_mixer_pins_dbm"] == pytest.approx(24.929 - cpl - route - 6 - bal - 0.1, abs=0.02)
+        assert lo["on"]["typ"]["p_balun_in_dbm"] == pytest.approx(24.929 - cpl - route - 6, abs=0.02)
         assert lo["limits"] == dict(min_dbm=-10, max_dbm=10, typ_dbm=0.0)
         assert lo["on"]["typ"]["status"] == "pass"
-        assert lo["on"]["low"]["status"] == "pass"
-        assert lo["on"]["high"]["p_mixer_pins_dbm"] == pytest.approx(28.929 - 21 - bal - 0.1, abs=0.01)
-        assert lo["on"]["high"]["margin_db"] == pytest.approx(10 - (28.929 - 21 - bal - 0.1), abs=0.01)
-        assert lo["on"]["high"]["status"] == "marginal"      # the datasheet-spread high corner is under 3 dB from +10 dBm
-        # ana-03 step 2: with the splitter bound on top (the unterminated ADF4158 input) both ends leave -10 to +10 dBm
-        assert lo["on"]["bound_low"]["status"] == "fail" and lo["on"]["bound_high"]["status"] == "fail"
+        # the datasheet-spread low corner (VCO -1 dBm, PA 29.5 dB, the weakest coupling of the openEMS cases) is inside by under 3 dB
+        low_pa = 18.93 + 0.5                              # the low corner's SMA power plus the 0.5 dB through loss: the PA output
+        assert lo["on"]["low"]["p_mixer_pins_dbm"] == pytest.approx(low_pa - cpl_lo - route - 6 - bal - 0.1, abs=0.03)
+        assert lo["on"]["low"]["status"] == "marginal"
+        assert lo["on"]["high"]["p_mixer_pins_dbm"] == pytest.approx(28.929 - cpl_hi - route - 6 - bal - 0.1, abs=0.03)
+        assert lo["on"]["high"]["status"] == "pass"
+        # ana-03 step 2: with the splitter bound on top (the unterminated ADF4158 input) the low end leaves -10 dBm
+        assert lo["on"]["bound_low"]["status"] == "fail"
         assert lo["status"] == "fail"                        # judged at the worst case
-        # PA off: even a lossless PA gives -7.071 - 15 - 6 - balun - 0.1, at least 18 dB under the -10 dBm minimum
+        # PA off: even a lossless PA gives -7.071 - Z1 - route - 6 - balun - 0.1, more than 18 dB under the -10 dBm minimum
         off = lo["off"]
-        assert off["p_mixer_pins_dbm"] == pytest.approx(-7.071 - 21 - bal - 0.1, abs=0.01)
+        assert off["p_mixer_pins_dbm"] == pytest.approx(-7.071 - cpl - route - 6 - bal - 0.1, abs=0.02)
         assert off["status"] == "fail" and off["margin_low_db"] < -18
 
 

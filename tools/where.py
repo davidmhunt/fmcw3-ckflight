@@ -34,20 +34,24 @@ ROOT = Path(__file__).resolve().parent.parent
 NUM = re.compile(r"(?<![\w.])[-+]?\d[\d,]*(?:\.\d+)?(?:[eE][-+]?\d+)?")
 SCALES = (1.0, 1e3, 1e-3, 100.0)
 DECIMALS = (0, 1, 2, 3, 4)
-CSV_FILES = ("temperature_audit.csv", "local_temperature.csv", "rail_voltage.csv")
+CSV_FILES = ("temperature_audit.csv", "local_temperature.csv", "rail_voltage.csv",
+             "stages.csv", "levels.csv", "passives.csv", "splitter_cases.csv", "rx_path.csv", "overload.csv", "tx.csv")   # 33_rf_chain (ana-03)
 MODEL_OF = {"local_temperature.csv": "temperature_audit", "temperature_audit.csv": "temperature_audit", "rail_voltage.csv": "rail_voltage",
-            "thermal_geom.json": "thermal", "part_positions.json": "temperature_audit"}      # the `--geom` outputs of two models
+            "thermal_geom.json": "thermal", "part_positions.json": "temperature_audit",      # the `--geom` outputs of two models
+            "stages.csv": "build_stages", "levels.csv": "level_plan", "splitter_cases.csv": "splitter"}      # 33_rf_chain: one model, two files
 
 
 def leaves(adir: Path):
     """(file label, key path, value) of every number of the analysis's committed data."""
-    for p in sorted((adir / "sim").glob("*.json")):
-        def walk(x, path):
+    # the results of the models: sim/*.json (31_power), or *.json beside the models (33_rf_chain: tx.json, coupler.json, ...)
+    for label, p in [(f"sim/{q.name}", q) for q in sorted((adir / "sim").glob("*.json"))] + \
+                    [(q.name, q) for q in sorted(adir.glob("*.json")) if q.name != "freshness.sha256.json"]:
+        def walk(x, path, label=label):
             if isinstance(x, bool):
                 return
             if isinstance(x, (int, float)):
                 if math.isfinite(x):
-                    yield f"sim/{p.name}", path, float(x)
+                    yield label, path, float(x)
             elif isinstance(x, dict):
                 for k, v in x.items():
                     yield from walk(v, f"{path}.{k}" if path else str(k))

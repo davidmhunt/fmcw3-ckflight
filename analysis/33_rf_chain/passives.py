@@ -625,24 +625,52 @@ CSV_COLUMNS = ["id", "refdes", "boards", "part", "what", "f_ghz", "s21_db", "s11
                "status", "basis", "source", "note"]
 
 
-def main():
+def outputs(m, rows) -> dict:
+    """The four files this model writes, as text: {path: text}."""
+    import io
+    from passives_asc import asc_text
+    buf = io.StringIO()
+    wr = csv.DictWriter(buf, fieldnames=CSV_COLUMNS, extrasaction="ignore", lineterminator="\r\n")
+    wr.writeheader()
+    wr.writerows(rows)
+    return {SIM / "passives.net": netlist_text(m), SIM / "passives.asc": asc_text(m), HERE / "passives.csv": buf.getvalue(),
+            HERE / "passives.json": json.dumps({"models": m, "checks": rows, "statuses": {r["id"]: r["status"] for r in rows}}, indent=1,
+                                               default=str) + "\n"}
+
+
+def main(argv=None) -> int:
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--check", action="store_true", help="build in memory and compare with the committed files; writes nothing; exit 1 when they differ")
+    ap.add_argument("--show", action="store_true", help="print one line per check (S21, S11, status), write nothing")
+    ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE",
+                    help="not available: the part values are read from the netlist and the vendor files; change those (the LTspice benches run through passives_sim.py)")
+    a = ap.parse_args(argv)
+    if a.set:
+        ap.error("passives.py takes no --set (see --help)")
     m = build_models()
     rows = checks(m)
-    SIM.mkdir(exist_ok=True)
-    (SIM / "passives.net").write_text(netlist_text(m))
-    from passives_asc import asc_text
-    (SIM / "passives.asc").write_text(asc_text(m))
-    with open(HERE / "passives.csv", "w", newline="") as fh:
-        wr = csv.DictWriter(fh, fieldnames=CSV_COLUMNS, extrasaction="ignore")
-        wr.writeheader()
-        wr.writerows(rows)
-    (HERE / "passives.json").write_text(json.dumps({"models": m, "checks": rows,
-                                                    "statuses": {r["id"]: r["status"] for r in rows}}, indent=1, default=str) + "\n")
+    files = outputs(m, rows)
+    if a.check:
+        stale = [p.relative_to(HERE).as_posix() for p, t in files.items() if not p.exists() or p.read_bytes().decode() != t]
+        if stale:
+            print(f"passives: stale: {', '.join(stale)} differ from what this run computes; run without --check (this check wrote nothing)")
+            return 1
+        print(f"passives: check ok; {len(files)} files up to date (nothing written)")
+        return 0
+    if not a.show:
+        SIM.mkdir(exist_ok=True)
+        for p, t in files.items():
+            p.write_bytes(t.encode())
+    print("%-6s %-9s %8s %8s  %s" % ("id", "status", "S21 dB", "S11 dB", "what"))
+    print("%-6s %-9s %8s %8s  %s" % ("-" * 6, "-" * 9, "-" * 8, "-" * 8, "-" * 4))
+    num = lambda x: "%.2f" % float(x) if str(x) not in ("", "None") else ""  # noqa: E731
     for r in rows:
-        print("%-6s %-9s %s" % (r["id"], r["status"], r["note"][:150]))
+        print("%-6s %-9s %8s %8s  %s" % (r["id"], r["status"], num(r["s21_db"]), num(r["s11_db"]), r["what"]))
+    return 0
 
 
 if __name__ == "__main__":
     import sys
     sys.path.insert(0, str(HERE))
-    main()
+    sys.exit(main())

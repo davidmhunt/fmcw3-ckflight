@@ -221,13 +221,7 @@
   "typ": 24.4291
  },
  "lo": {
-  "limits": {
-   "max_dbm": 10.0,
-   "min_dbm": -10.0,
-   "typ_dbm": 0.0
-  },
-  "pa_off_gain_db": 0.0,
-  "stage_table": {
+  "assumed_15db": {
    "off": {
     "drive_at_pa_dbm": -7.07,
     "margin_low_db": -18.9,
@@ -249,26 +243,33 @@
     "pins_dbm": 3.1
    }
   },
+  "limits": {
+   "max_dbm": 10.0,
+   "min_dbm": -10.0,
+   "typ_dbm": 0.0
+  },
+  "nominal_coupling_db": 15.0,
+  "pa_off_gain_db": 0.0,
   "z1_computed": {
    "off": {
     "drive_at_pa_dbm": -7.07,
-    "margin_low_db": -25.9,
-    "pins_dbm": -35.9
+    "margin_low_db": -25.89,
+    "pins_dbm": -35.89
    },
    "on_high": {
-    "margin_high_db": 9.9,
-    "margin_low_db": 10.1,
-    "pins_dbm": 0.1
+    "margin_high_db": 8.59,
+    "margin_low_db": 11.41,
+    "pins_dbm": 1.41
    },
    "on_low": {
-    "margin_high_db": 19.4,
-    "margin_low_db": 0.6,
-    "pins_dbm": -9.4
+    "margin_high_db": 19.86,
+    "margin_low_db": 0.14,
+    "pins_dbm": -9.86
    },
    "on_typ": {
-    "margin_high_db": 13.9,
-    "margin_low_db": 6.1,
-    "pins_dbm": -3.9
+    "margin_high_db": 13.89,
+    "margin_low_db": 6.11,
+    "pins_dbm": -3.89
    }
   },
   "z1_drop_db": 22.0

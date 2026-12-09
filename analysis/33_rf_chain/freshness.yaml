@@ -1,0 +1,54 @@
+# Read by tools/build_report.py before it builds: the report and deck are not built from data that is older than what computes it,
+# or that a model's own check rejects. A stale build stops (or, with --allow-stale, is stamped STALE).
+#
+# data:    the files the models write (the committed results the report and deck read)
+# inputs:  what they are computed from: the model sources and the datasheet constants, the chain file, the targets and limits, the
+#          committed outputs of the other analyses (local temperature, rail voltages, impedance and via results, the field solve)
+#          and the vendor files. The schematic is not listed: a change to the netlist is caught by the check below (each model reads
+#          it again), without the false alarm of KiCad rewriting an unchanged sheet.
+# check:   every model in memory, its own checks, and a comparison with the committed files; writes nothing.
+#          The fix for a stale answer is the one command `./run --native python3 analysis/33_rf_chain/run.py`, which rewrites the files.
+data:
+  - coupler.json
+  - splitter.json
+  - splitter_cases.csv
+  - stages.csv
+  - levels.csv
+  - level_plan.json
+  - passives.csv
+  - passives.json
+  - sim/passives.net
+  - sim/passives.asc
+  - rx_path.json
+  - rx_path.csv
+  - overload.json
+  - overload.csv
+  - tx.json
+  - tx.csv
+inputs:
+  - coupler.py
+  - splitter.py
+  - build_stages.py
+  - level_plan.py
+  - passives.py
+  - passives_asc.py
+  - rx_path.py
+  - overload.py
+  - tx.py
+  - rxdata.py
+  - overdata.py
+  - txdata.py
+  - chain.yaml
+  - chain_1rx.yaml
+  - data/coupler_sim.json
+  - data/coupler_geometry.json
+  - data/fir_hpf_400khz_gain16.coe
+  - ../targets/*.yaml
+  - ../../tools/limits.py
+  - ../../tools/targets.py
+  - ../31_power/local_temperature.csv
+  - ../31_power/rail_voltage.csv
+  - ../31_power/temperature_audit.csv
+  - ../18_impedance/data/impedance_2rx.csv
+  - ../18_impedance/data/sim_via.json
+check: python3 analysis/33_rf_chain/run.py --check

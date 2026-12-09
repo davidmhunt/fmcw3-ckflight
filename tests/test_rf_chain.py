@@ -19,6 +19,7 @@ Later steps of ana-03 add their tests below.
 import csv
 import importlib.util
 import itertools
+import json
 import math
 import shutil
 import subprocess
@@ -276,19 +277,28 @@ def test_the_levels_carry_the_bound_into_tx_lo_and_rfin():
     rows = lp.load_rows("2rx")
     c = lp.bound_corners(rows)
     tx_lo, tx_hi = f(rows["split_tx"]["gain_min_db"]), f(rows["split_tx"]["gain_max_db"])
-    assert c["bound_low"] == dict(vco=-1.0, pa_gain=29.5, pa_p1db=29.5, split_tx=tx_lo, split_pll=f(rows["split_pll"]["gain_min_db"]))
+    # Z1's coupling from the openEMS result (coupler.json), read here, not from the stage table: the lowest and highest coupled-port
+    # gain over the cases and 5.6 to 5.9 GHz, the line loss on top
+    cj = json.loads((DIR / "coupler.json").read_text())
+    bands = [v["coupling_band_5p6_5p9_db"] for v in cj["cases"].values()]
+    line = cj["line_loss"]["db"]
+    cpl_lo, cpl_hi = -(max(b[1] for b in bands) + line), -(min(b[0] for b in bands) + line)
+    cpl_typ = -(cj["cases"]["bare"]["spots"]["5.80"]["coupling_db"] + line)       # the bare case, 5.8 GHz, plus the line loss
+    route = -cj["lo_path"]["total_db"]
+    assert c["bound_low"] == dict(vco=-1.0, pa_gain=29.5, pa_p1db=29.5, cpl=pytest.approx(cpl_lo, abs=0.006), split_tx=tx_lo,
+                                  split_pll=f(rows["split_pll"]["gain_min_db"]))
     assert c["bound_high"]["split_tx"] == tx_hi
     ts = lp.tgt.load("default")
     res = lp.analyse_board("2rx", ts)
     # hand sums (dBm): VCO + splitter + pad 2.92 + C300 0.1 + PA gain + coupler 0.5 to the SMA
     assert res["tx"]["bound_low_sma_dbm"] == pytest.approx(-1 + tx_lo - 2.92 - 0.1 + 29.5 - 0.5, abs=0.01)
     assert res["tx"]["bound_high_sma_dbm"] == pytest.approx(2 + tx_hi - 2.92 - 0.1 + 36 - 0.5, abs=0.01)
-    # LO: the same sums to the PA output, - 15 dB coupling - 6 dB pad - 0.73 balun - 0.1 DC block
+    # LO: the same sums to the PA output, - Z1's coupling with its line loss - the route and vias - 6 dB pad - 0.73 balun - 0.1 DC block
     lo = res["lo"]["on"]
-    assert lo["bound_low"]["p_mixer_pins_dbm"] == pytest.approx(-1 + tx_lo - 2.92 - 0.1 + 29.5 - 15 - 6 - 0.73 - 0.1, abs=0.01)
-    assert lo["bound_high"]["p_mixer_pins_dbm"] == pytest.approx(2 + tx_hi - 2.92 - 0.1 + 36 - 15 - 6 - 0.73 - 0.1, abs=0.01)
+    assert lo["bound_low"]["p_mixer_pins_dbm"] == pytest.approx(-1 + tx_lo - 2.92 - 0.1 + 29.5 + cpl_lo + route - 6 - 0.73 - 0.1, abs=0.02)
+    assert lo["bound_high"]["p_mixer_pins_dbm"] == pytest.approx(2 + tx_hi - 2.92 - 0.1 + 36 + cpl_hi + route - 6 - 0.73 - 0.1, abs=0.02)
     # the typical column does not move: matched ports
-    assert lo["typ"]["p_mixer_pins_dbm"] == pytest.approx(3.10, abs=0.01)
+    assert lo["typ"]["p_mixer_pins_dbm"] == pytest.approx(24.929 + cpl_typ + route - 6 - 0.73 - 0.1, abs=0.01)
     # RFIN: VCO + the PLL arm's level bound - 0.1 DC block
     pll = res["pll"]["corners"]
     assert pll["bound_low"]["rfin_dbm"] == pytest.approx(-1 + f(rows["split_pll"]["gain_min_db"]) - 0.1, abs=0.01)
@@ -484,9 +494,14 @@ def test_stage_table_is_what_build_stages_writes(bs, rows):
 def test_tx_and_lo_corners_are_read_from_the_minimum_and_maximum_columns(by):
     lp = _load("level_plan_rfchain", DIR / "level_plan.py")
     c = lp.corners(lp.load_rows("2rx"))
-    assert c["low"] == dict(vco=-1.0, pa_gain=29.5, pa_p1db=29.5)
-    assert c["high"] == dict(vco=None, pa_gain=36.0, pa_p1db=29.5)
+    # the datasheet's minimum and maximum (QPA9501 p2, HMC431LP4E p1) and the coupled-port gain bounds of the openEMS cases (coupler.json)
+    cj = json.loads((DIR / "coupler.json").read_text())
+    bands = [v["coupling_band_5p6_5p9_db"] for v in cj["cases"].values()]
+    line = cj["line_loss"]["db"]
+    assert c["low"] == dict(vco=-1.0, pa_gain=29.5, pa_p1db=29.5, cpl=pytest.approx(-(max(b[1] for b in bands) + line), abs=0.006))
+    assert c["high"] == dict(vco=None, pa_gain=36.0, pa_p1db=29.5, cpl=pytest.approx(-(min(b[0] for b in bands) + line), abs=0.006))
     assert c["low"]["pa_gain"] == f(by["pa"]["gain_min_db"]) and c["high"]["pa_gain"] == f(by["pa"]["gain_max_db"])
+    assert f(by["coupler_cpl"]["gain_db"]) == pytest.approx(-(cj["cases"]["bare"]["spots"]["5.80"]["coupling_db"] + line), abs=0.006)
 
 
 # ---- the coupler Z1 and the /LO route (step 3, finding R6) ----------------------------------------------------
@@ -808,15 +823,16 @@ def test_shunt_options_against_the_susceptance_formulas(ov):
 
 def test_lo_level_with_the_pa_off_is_below_the_mixer_minimum_and_on_is_inside(ov):
     lo = ov["lo"]
-    for coupler in ("stage_table", "z1_computed"):
+    for coupler in ("assumed_15db", "z1_computed"):
         c = lo[coupler]
         assert lo["limits"]["min_dbm"] <= c["on_typ"]["pins_dbm"] <= lo["limits"]["max_dbm"]
         assert c["off"]["pins_dbm"] < lo["limits"]["min_dbm"]
         assert c["off"]["pins_dbm"] == pytest.approx(c["on_typ"]["pins_dbm"] - 32.0, abs=1.5)    # the PA's 36 dB gain less the 4 dB it is assumed to keep off
-    # Z1 costs what coupler.json says
+    # Z1 costs what coupler.json says, and the stage table now carries it: the comparison column is the 15 dB the plan had before
     cj = json.loads((DIR / "coupler.json").read_text())
     assert lo["z1_drop_db"] == pytest.approx(cj["lo_drop_from_pa_output_db"]["5.80"], abs=0.2)
-    assert lo["stage_table"]["on_typ"]["pins_dbm"] - lo["z1_computed"]["on_typ"]["pins_dbm"] == pytest.approx(7.0, abs=0.2)
+    assert lo["assumed_15db"]["on_typ"]["pins_dbm"] - lo["z1_computed"]["on_typ"]["pins_dbm"] == pytest.approx(lo["z1_drop_db"] - 15.0, abs=0.01)
+    assert lo["assumed_15db"]["on_typ"]["pins_dbm"] - lo["z1_computed"]["on_typ"]["pins_dbm"] == pytest.approx(7.0, abs=0.2)
 
 
 def test_antenna_port_nets_hold_no_dc_return(ov):

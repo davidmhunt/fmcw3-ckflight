@@ -1,0 +1,30 @@
+{
+ "inputs": {
+  "analysis/18_impedance/data/impedance_2rx.csv": "a3905db64bb64110d073b03829dc1d217ad2afc579dd0d3e7e7d3cbf50c10e01",
+  "analysis/18_impedance/data/sim_via.json": "ca805ee8bffd9db0f0b478f3422f45b731afaf98e16b5091648e25d629f2a18a",
+  "analysis/31_power/local_temperature.csv": "3ec47a033a1b3337ec63b92179ba20c457bf57948bcfa62d9311112a52545f2b",
+  "analysis/31_power/rail_voltage.csv": "606f67d54b9c3cde82cddafd739d75700fd2ccbca9de0f392a95eda45842df70",
+  "analysis/31_power/temperature_audit.csv": "6a4fafbf9505cef78449d455c81cabc4d769c1c402ab800dc075c60a275644e7",
+  "analysis/33_rf_chain/build_stages.py": "dc988bc44338202c146e1490d03cf4a3cfeedae9869d04a8f858f7540f15e1ff",
+  "analysis/33_rf_chain/chain.yaml": "9c03e50807713bc2fb0afd2c6aebbf18ae80f9ab18281476b5c9f283af9a5862",
+  "analysis/33_rf_chain/chain_1rx.yaml": "9e4e045af35e4a0e4b8445c57a386d81fef4d8a7023075c9bbf49c0d6b257b5b",
+  "analysis/33_rf_chain/coupler.py": "20753ff0b79c45c901be0f1a856e8a1cb1f129b18ed763fc49f34daa53f8dd24",
+  "analysis/33_rf_chain/data/coupler_geometry.json": "7efcc83946066069a8b85b88f1ae2091c6075893b04b58dae8d30604d237dab0",
+  "analysis/33_rf_chain/data/coupler_sim.json": "6a87382a9819e6462d326d0d55c9bd9ffa0f51214218e45a51166cfdfe72457d",
+  "analysis/33_rf_chain/data/fir_hpf_400khz_gain16.coe": "7fd499573138b1ce411b6d1fb36dc82ae2fd7eed805336ef2503ba72e7e9516e",
+  "analysis/33_rf_chain/level_plan.py": "5adbaf7812ee6fff6bd247089088509c4181b80ce94a56298ca58a641387fa13",
+  "analysis/33_rf_chain/overdata.py": "be3627b60d3896c296b48bc55eb65580f8007e1409f53a1f35bb2a8f8b53cd34",
+  "analysis/33_rf_chain/overload.py": "d41662895241e6318de3a34a481a672c95b2eb9b81c0052b44baf76b0dcaa2d2",
+  "analysis/33_rf_chain/passives.py": "75a1754a34482fb4dfcd4cf0a5a89dac28609173e5848cf020020a138a0290f5",
+  "analysis/33_rf_chain/passives_asc.py": "49163dde0a0191289e19c850e4e841aa2157fe91ff21ccf9e3fe61b45ad6a282",
+  "analysis/33_rf_chain/rx_path.py": "62d4645db0c691f06827fec5ac43939f38dfda2bc088c3680c843823fae9eaba",
+  "analysis/33_rf_chain/rxdata.py": "b824741cd745196c43e461b81bb9325034ec8c1b01140213c142df6f0d8ec229",
+  "analysis/33_rf_chain/splitter.py": "0488afd406701503e4b818ac893d89881a977d713175f36db3d265b441a91633",
+  "analysis/33_rf_chain/tx.py": "00d890c5cfe10aa937f169bffe703cabdf0b94b66374c2f314eb5232bebcf30b",
+  "analysis/33_rf_chain/txdata.py": "fb7f2e4df9d2da9702d27d8368e1a054a2ead367fd90f6d7657206e631c0fad2",
+  "analysis/targets/default.yaml": "0536b5403f96fa1ac0edf8ed29a30ee3a0cbebe289338222c5500604b4a281bb",
+  "analysis/targets/limits.yaml": "9f12b9f01c969dd1811920ca6446b1ec54c1450d3d8d51ae02f85c3f0d0c32f2",
+  "tools/limits.py": "0b0e2408f6d75faf091794abd13eee8cfed8957d97c012db59bd5ec4ddb700c4",
+  "tools/targets.py": "c231ec5b079026afd26706a696308629827c4f20a46cbf8ac6581be9a5932748"
+ }
+}

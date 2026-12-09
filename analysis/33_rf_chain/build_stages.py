@@ -48,6 +48,7 @@ is read from a graph the source says so. Run:  ./run uv run python analysis/33_r
 import csv
 import importlib.util
 import itertools
+import json
 import math
 import re
 import sys
@@ -76,6 +77,7 @@ N = _load("ana01_netlist", ROOT / "analysis" / "31_power" / "netlist.py")       
 SP = _load("rfchain_splitter", HERE / "splitter.py")                              # the splitter bound (ana-03 step 2)
 LOCAL_T_CSV = ROOT / "analysis" / "31_power" / "local_temperature.csv"
 PASSIVES_CSV = HERE / "passives.csv"
+COUPLER_JSON = HERE / "coupler.json"
 
 COLUMNS = ["stage_id", "boards", "refdes", "part", "role", "freq_ghz", "freq_note",
            "gain_db", "gain_src", "nf_db", "nf_src", "op1db_dbm", "op1db_src",
@@ -205,6 +207,7 @@ def dbm(w):
 
 def build():
     nl = N.read()
+    CPL = json.loads(COUPLER_JSON.read_text())             # the coupler Z1 of the openEMS run (coupler.py, ana-03 step 3)
     sp = sparams()
     f_t, d_t = sp["trf"]
     trf_s21 = at(f_t, d_t[(1, 0)])
@@ -298,11 +301,14 @@ def build():
         gain_db=-0.5, gain_src="assumed: about 0.5 dB U14 to the SMA (3.3 mm of line plus the printed coupler; ideal through loss 0.14 dB = 10 log10(1 - 10^-1.5)); analysis/02_pa/candidates.yaml 'Output loss', directive par-07; no datasheet exists",
         nf_db=0.5, nf_src="computed: passive at 290 K, NF = loss",
         data_basis="assumed", note="no vendor data; the coupler was tuned by CST in the upstream design (docs/surveys/upstream-survey.md, commit 5bd5c1a); measure with a VNA or a coax test point before relying on it")
-    add(stage_id="coupler_cpl", boards=BOTH, refdes="Z1", part="printed 15 dB directional coupler",
+    cpl_typ = CPL["cases"][CPL["headline_case"]]["spots"]["5.80"]["coupling_with_line_loss_db"]
+    add(stage_id="coupler_cpl", boards=BOTH, refdes="Z1", part="printed directional coupler (footprint name: 15 dB)",
         role="coupled port to the LO pad U3 (stage id 'coupler' in the chain files, port out_coupled)",
-        gain_db=-15.0, gain_src="assumed: nominal 15 dB coupling from the footprint name Directional_Coupler_15dB_0.169mm_v2 and the symbol value '15dB COUPLER' (netlist Z1); no datasheet; ideal coupler, loss of the line to the pad not included",
-        nf_db=15.0, nf_src="computed: passive at 290 K, NF = loss",
-        data_basis="assumed", note="the coupling at 5.8 GHz is unmeasured; the LO level scales with it dB for dB")
+        gain_db=-cpl_typ, gain_src=(f"computed: openEMS model of the footprint on JLC06161H-3313, case {CPL['headline_case']} (the mask openings the board draws), "
+                                    f"coupling at 5.8 GHz plus the {CPL['line_loss']['db']:.2f} dB of the line (coupler.json, coupler.py, finding R6); "
+                                    "the footprint name's 15 dB is the nominal the upstream design was tuned for"),
+        nf_db=cpl_typ, nf_src="computed: passive at 290 K, NF = loss",
+        data_basis="computed", note="no measurement of Z1 exists: a VNA on the first board settles it (finding R6); the LO level scales with it dB for dB")
     add(stage_id="coupler_term", boards=BOTH, refdes="R17", part="0402WGF499JTCE 49.9 ohm", role="termination of the isolated port",
         data_basis="unpublished", note="no RF number: it takes only the leakage of the isolated port")
     add(stage_id="tx_out", boards=BOTH, refdes="U15", part="CONSMA003.062", role="TX antenna connector",
@@ -314,8 +320,11 @@ def build():
         nf_db=6.0, nf_src="computed: matched passive at 290 K, NF = loss",
         max_in_dbm=20.0, max_in_src="pat1220-attenuator-datasheet p1 Rated power 100 mW (PAT1220) at 70 C ambient; derating curve p3",
         data_basis="datasheet", note="operating frequency DC-10 GHz, VSWR <1.3 (p1; the DC-3 GHz limit in analysis/02_pa is the PAT1632's column, not the PAT1220's); the susumu-pat1220-model S-parameter file is not on file")
-    add(stage_id="lo_vias", boards=BOTH, refdes="F1,F2", part="Via", role="RF vias carrying /LO to the mixer sheet",
-        data_basis="unpublished", note="no vendor data; EM effect is out of scope of rf-01")
+    add(stage_id="lo_vias", boards=BOTH, refdes="F1,F2", part="Via", role="RF track and vias carrying the LO from the coupler to the mixer sheet",
+        gain_db=-CPL["lo_path"]["total_db"], gain_src=(f"computed: the tracks of the nets Net-(U3-Pad2) and /LO ({CPL['lo_path']['track_loss_db']} dB, analysis 18's loss per millimetre on "
+                                                       f"JLC06161H-3313) and the two layer changes ({CPL['lo_path']['via_total_db']} dB, openEMS of analysis 18); coupler.json lo_path"),
+        nf_db=CPL["lo_path"]["total_db"], nf_src="computed: passive at 290 K, NF = loss",
+        data_basis="computed", note="analysis 18 does not state the uncertainty of its line loss, so the row has no bounds")
     # balun rows: 2-RX Johanson file, 1-RX TDK datasheet only
     j_note = (f"S-parameter file johanson-5400bl15b050-sparams (measured 9 May 2008): S21 {bal_s21:.2f} dB and S31 {bal_s31:.2f} dB to the two "
               f"balanced ports, S11 {bal_s11:.1f} dB at 5.8 GHz; the file is for the legacy P/N 5400BL15B050")
@@ -547,7 +556,11 @@ def annotate(rows, vendor):
     local = _local_temperatures()
     r2 = lambda x: round(x, 2)  # noqa: E731
     dc_loss = {"10": -float(pas["dc10"]["s21_db"]), "18": -float(pas["dc18"]["s21_db"])}
-    PEND = "pending: ana-03 step 3 (openEMS model of the coupler and its mask openings)"
+    cj = json.loads(COUPLER_JSON.read_text())
+    bands = [c["coupling_band_5p6_5p9_db"] for c in cj["cases"].values()]
+    cpl = dict(line=cj["line_loss"]["db"], lo=min(b[0] for b in bands) + cj["line_loss"]["db"],
+               hi=max(b[1] for b in bands) + cj["line_loss"]["db"],
+               through=cj["cases"][cj["headline_case"]]["spots"]["5.80"]["through_loss_db"])
 
     def bounds(row):
         """dict of the bound columns for one row, or {} where the row carries no number."""
@@ -566,9 +579,14 @@ def annotate(rows, vendor):
         elif sid == "coupler":
             ideal = 10 * math.log10(1 - 10 ** -1.5)
             out.update(gain_max_db=r2(ideal), nf_min_db=r2(-ideal),
-                       minmax_src=f"computed: the lossless 15 dB coupler passes {ideal:.2f} dB (10 log10(1 - 10^-1.5)), the highest gain; lowest gain {PEND}")
+                       minmax_src=(f"computed: the lossless 15 dB coupler passes {ideal:.2f} dB (10 log10(1 - 10^-1.5)), the highest gain; lowest gain "
+                                   f"unpublished: the assumed 0.5 dB covers the 3.3 mm of line, the connector and the coupler; the openEMS through loss "
+                                   f"({cpl['through']:.2f} dB with its line) is inside it, so it gives no lower bound"))
         elif sid == "coupler_cpl":
-            out.update(minmax_src=f"coupling spread and mask effect: {PEND}")
+            out.update(gain_min_db=-r2(cpl["hi"]), gain_max_db=-r2(cpl["lo"]), nf_min_db=r2(cpl["lo"]), nf_max_db=r2(cpl["hi"]),
+                       minmax_src=(f"computed: coupling of the openEMS cases over 5.6 to 5.9 GHz ({cpl['lo'] - cpl['line']:.2f} to {cpl['hi'] - cpl['line']:.2f} dB: "
+                                   "mesh 0.18, 0.12, 0.09 mm and the mask over the coupler 15 and 30 um) plus the line loss "
+                                   f"({cpl['line']:.2f} dB); coupler.json"))
         elif sid == "pad_lo":
             out.update(gain_min_db=-6.3, gain_max_db=-5.7, nf_min_db=5.7, nf_max_db=6.3,
                        minmax_src="pat1220-attenuator-datasheet p1: attenuation tolerance +-0.3 dB (PAT1220 column)")
@@ -657,13 +675,51 @@ def annotate(rows, vendor):
     return rows
 
 
-def main():
+def csv_text(rows) -> str:
+    import io
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=COLUMNS, lineterminator="\n")
+    w.writeheader()
+    w.writerows(rows)
+    return buf.getvalue()
+
+
+def show(rows) -> None:
+    """The stage table as an aligned table: typical, minimum and maximum of the gain and the noise figure."""
+    head = ["stage", "refdes", "gain", "min", "max", "NF", "min", "max", "basis"]
+    body = [[r["stage_id"], r["refdes"][:12], r["gain_db"], r["gain_min_db"], r["gain_max_db"], r["nf_db"], r["nf_min_db"], r["nf_max_db"], r["data_basis"]]
+            for r in rows if any(r[k] != "" for k in ("gain_db", "nf_db"))]
+    w = [max(len(str(x)) for x in col) for col in zip(head, *body)]
+    for line in [head, ["-" * n for n in w], *body]:
+        print("  ".join(str(c).ljust(n) for c, n in zip(line, w)).rstrip())
+
+
+def main(argv=None) -> int:
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--check", action="store_true", help="build in memory and compare with stages.csv; writes nothing; exit 1 when they differ")
+    ap.add_argument("--show", action="store_true", help="print the table (gain and noise figure with minimum and maximum), write nothing")
+    ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE",
+                    help="not available: the stage table is read from the netlist, the datasheets and the other models; change those, or "
+                         "use the model that owns the input (splitter.py, coupler.py, rx_path.py: --set)")
+    a = ap.parse_args(argv)
+    if a.set:
+        ap.error("build_stages.py takes no --set: its inputs belong to the models it reads (see --help)")
     rows = build()
-    with OUT.open("w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=COLUMNS, lineterminator="\n")
-        w.writeheader()
-        w.writerows(rows)
+    text = csv_text(rows)
+    if a.check:
+        if not OUT.exists() or OUT.read_text() != text:
+            print(f"build_stages: stale: {OUT.relative_to(ROOT)} differs from what the netlist, the datasheets and the models give now; "
+                  "run without --check (this check wrote nothing)")
+            return 1
+        print(f"build_stages: check ok; {OUT.name} up to date ({len(rows)} rows, nothing written)")
+        return 0
+    if a.show:
+        show(rows)
+        return 0
+    OUT.write_text(text)
     print(f"wrote {OUT.relative_to(ROOT)}: {len(rows)} rows")
+    return 0
 
 
 if __name__ == "__main__":

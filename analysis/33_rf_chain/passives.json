@@ -234,12 +234,12 @@
    "z_re_ohm": "",
    "z_im_ohm": "",
    "srf_ghz": "",
-   "pin_max_dbm": 13.93,
+   "pin_max_dbm": 9.09,
    "rating_dbm": 20.0,
    "status": "pass",
    "basis": "datasheet (no S-parameter file on file); ideal T-pad computed",
    "source": "pat1220-attenuator-datasheet p1 (PAT1220: +-0.3 dB tolerance, VSWR < 1.3, DC-10 GHz, rated power 100 mW at 70 C) and p4 (6 dB attenuation and VSWR graphs)",
-   "note": "ideal 6 dB T-pad: series 16.61 ohm, shunt 66.93 ohm (pi: shunt 150.5, series 37.35); the ideal circuit gives 5.999 dB and S11 -85.7 dB, the vendor does not publish the internal values; datasheet PAT1220-C-6DB-T5: 6.00 dB at 5.8 GHz (nominal 6, +0.00 dB), VSWR 1.30 typ (return loss 17.7 dB), limit 1.30 (17.7 dB); highest input in the level plan 13.9 dBm against 20 dBm rated (6.1 dB margin)"
+   "note": "ideal 6 dB T-pad: series 16.61 ohm, shunt 66.93 ohm (pi: shunt 150.5, series 37.35); the ideal circuit gives 5.999 dB and S11 -85.7 dB, the vendor does not publish the internal values; datasheet PAT1220-C-6DB-T5: 6.00 dB at 5.8 GHz (nominal 6, +0.00 dB), VSWR 1.30 typ (return loss 17.7 dB), limit 1.30 (17.7 dB); highest input in the level plan 9.1 dBm against 20 dBm rated (10.9 dB margin)"
   }
  ],
  "statuses": {

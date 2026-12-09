@@ -268,19 +268,21 @@ def isolation_needed(stages: list[dict], p_tx: float, margin_db: float) -> dict:
 
 
 # ---- the LO level ---------------------------------------------------------------------------------------------------------
-def lo_levels(rows: dict, chain: dict, z1_drop_db: float, off_gain_db: float) -> dict:
+def lo_levels(rows: dict, chain: dict, z1_drop_db: float, off_gain_db: float, nominal_db: float = 15.0) -> dict:
     """The LO level at the mixer's LO pins: PA on at the three corners and PA off (the PA's through gain `off_gain_db`: its
-    disabled isolation is unpublished, 0 dB is the best case, an upper bound), with the stage table's 15 dB coupler and with Z1
-    from the openEMS run (the coupler, its line loss, the /LO route and the two vias: PA output to the pad U3 and the balun's input)."""
+    disabled isolation is unpublished, 0 dB is the best case, an upper bound). `z1_computed` is the stage table, which carries Z1
+    from the openEMS run (the coupler with its line loss, and the /LO route and the two vias: coupler.json); `assumed_15db` is the
+    level plan before that run: the footprint name's 15 dB coupling and no route loss, kept for comparison."""
     lo_min, lo_max = fnum(rows["mixer_lo"]["min_in_dbm"]), fnum(rows["mixer_lo"]["max_in_dbm"])
     corners = LP.corners(rows)
-    res = dict(limits=dict(min_dbm=lo_min, max_dbm=lo_max, typ_dbm=LP.LO_TYP_DBM), z1_drop_db=z1_drop_db, pa_off_gain_db=off_gain_db)
-    for variant, drop in (("stage_table", None), ("z1_computed", z1_drop_db)):
+    res = dict(limits=dict(min_dbm=lo_min, max_dbm=lo_max, typ_dbm=LP.LO_TYP_DBM), z1_drop_db=z1_drop_db, pa_off_gain_db=off_gain_db,
+               nominal_coupling_db=nominal_db)
+    for variant in ("z1_computed", "assumed_15db"):
         v = {}
         for name in ("typ", "low", "high"):
             st = LP.build_stages("2rx", chain, rows, "lo", corners[name])
-            if drop is not None:
-                st = [s.copy(gain_db=-drop) if s.sid == "coupler" else s for s in st]
+            if variant == "assumed_15db":
+                st = [s.copy(gain_db=-nominal_db) if s.sid == "coupler" else (s.copy(gain_db=0.0) if s.sid == "lo_vias" else s) for s in st]
             tab = LP.cascade(st, LP.vco_dbm(rows, corners[name]))
             pins = tab[-1]["p_out_dbm"]
             v[f"on_{name}"] = dict(pins_dbm=pins, margin_low_db=pins - lo_min, margin_high_db=lo_max - pins)
@@ -454,7 +456,7 @@ def build() -> dict:
         lo_needs_pa=True, pa_mode_note="the host script runs PA mode 1 (PA on during the ramp, off in the gap: docs/firmware-asbuilt.md section 2), so the LO is absent in the gap")
     coupler = json.loads(COUPLER_JSON.read_text())
     z1_drop = coupler["lo_drop_from_pa_output_db"]["5.80"]
-    lo = lo_levels(rows, chain, z1_drop, off_gain)
+    lo = lo_levels(rows, chain, z1_drop, off_gain, coupler["nominal_coupling_db"])
     esd = esd_table(esd_kv)
     c_match_pf = NET.farads(nl.comps["C48"]["value"]) * 1e12
     opts = options(c_match_pf, l_nh, c_pf)
@@ -563,7 +565,7 @@ def headlines(snap: dict) -> list:
     rows.append(("mixer margin to its published 1 dB point, tol_high, small signal (overstated after U9)", r5(mx["margin_p1db_db"]), "dB"))
     rows.append(("mixer margin to its derived 1 dB point, tol_high, small signal (overstated after U9)", r5(mx["margin_p1db_derived_db"]), "dB"))
     lo = snap["lo"]
-    for v in ("stage_table", "z1_computed"):
+    for v in ("z1_computed", "assumed_15db"):
         rows.append((f"LO at the mixer, PA on, typ, {v.replace('_', ' ')}", r1(lo[v]["on_typ"]["pins_dbm"]), "dBm"))
         rows.append((f"LO at the mixer, PA off, upper bound, {v.replace('_', ' ')}", r1(lo[v]["off"]["pins_dbm"]), "dBm"))
     rows.append(("LO minimum of the mixer", lo["limits"]["min_dbm"], "dBm"))
@@ -613,7 +615,7 @@ def check(d: dict) -> None:
     assert d["isolation"]["typ"]["at_margin_db"] <= d["isolation"]["tol_high"]["at_margin_db"]
     assert d["rules"]["attenuation_for_abs_max_db"] < d["rules"]["attenuation_for_linear_db"], \
         "the LNA's absolute maximum must be reached at a lower isolation than the first compression point"
-    for v in ("stage_table", "z1_computed"):
+    for v in ("z1_computed", "assumed_15db"):
         assert d["lo"][v]["off"]["pins_dbm"] <= d["lo"][v]["on_typ"]["pins_dbm"] - d["lo"]["pa_off_gain_db"] + 1e-9
 
 
@@ -646,7 +648,7 @@ def show(d: dict) -> None:
         print(f"  {c:9s} P_tx {i['p_tx_dbm']:.2f} dBm: {i['at_margin_db']:.1f} dB ({i['stage']}), at the 1 dB point {i['at_zero_margin_db']:.1f} dB, "
               f"absolute maximum {i['abs_at_zero_db']:.1f} dB ({i['abs_stage']})")
     print("\nLO at the mixer pins (dBm; the mixer's range is {min_dbm:g} to {max_dbm:g}):".format(**d["lo"]["limits"]))
-    for v in ("stage_table", "z1_computed"):
+    for v in ("z1_computed", "assumed_15db"):
         lo = d["lo"][v]
         print(f"  {v:12s} PA on typ {lo['on_typ']['pins_dbm']:6.2f}, low {lo['on_low']['pins_dbm']:6.2f}, high {lo['on_high']['pins_dbm']:6.2f}; PA off <= {lo['off']['pins_dbm']:6.2f}")
     print("\noptions at the antenna port (worst over 5.6 to 5.9 GHz, ideal elements):")
