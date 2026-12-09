@@ -45,6 +45,11 @@ None: no circuit simulation and no `.asc`, `.cir` or `.net` file. The model is t
    `parts/spares.csv` (no default); route: hand-soldered is DigiKey direct, JLC stock (plus what the JLC library holds)
    at or above need + spares is JLC stock, else DigiKey at or above it is global sourcing, else needs a replacement;
    at risk and buy now as in the file's header comment.
+   - Third stock source, between JLC stock and DigiKey: `parts/global_stock.csv`, hand-kept sightings in JLC global
+     sourcing (date, MPN, stock, where seen, who; the U30 row of 2026-12-08, 59, the user). A row covers a line the
+     same way as the other sources (stock at or above need + spares), is never summed with them, and its note carries
+     the date and, when older than the stock check, its age in days. The format check is
+     `sourcing_routes.check_global_stock()`, run by the tests.
    - `./run parts/sourcing_routes.py --live` writes `parts/out/routes.csv`, `parts/out/purchase_list.csv` and the table
      in `docs/par-03-choices.md`; `./run parts/sourcing_routes.py --offline` uses the cached answers;
      `./run parts/sourcing_routes.py --purchase-only` rebuilds the purchase list from the routes file.
@@ -86,6 +91,8 @@ database lags the live site.
   the purchase list, the main slides carry the day and not the time, the 1-RX is one Backup slide, no identifier in
   the follow-up text, no old wording, no slide cap: `./run uv run pytest tests/test_availability_deck.py -q`; the
   design-review standard: `./run uv run pytest tests/test_deck_standard.py -q`.
+- The records behind both decks (U30 held and not on the purchase list, the global-sourcing rows read with their date
+  and who, both decks on the design-review standard): `./run uv run pytest tests/test_par22_records.py -q`.
 - The route rules, the purchase list against the inventory, every fitted line in one route, no spare count without a
   row in `parts/spares.csv`: `./run uv run pytest tests/test_sourcing_routes.py -q`.
 - The status rules of the snapshot tool: `./run uv run pytest tests/test_availability_report.py -q`.

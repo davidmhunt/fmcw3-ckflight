@@ -104,6 +104,9 @@ references the item names.
   upstream, now, why, fallback, sourcing and status; decisions and risks first; the 1-RX on one backup slide only; no
   "consign" wording): `./run uv run pytest tests/test_par13_deck.py -q`; the design-review standard (no identifiers in
   titles or body text, 12 pt, at most 12 rows): `./run uv run pytest tests/test_deck_standard.py -q`.
+- The change list equals the net diff of upstream against `kicad/`: `./run uv run pytest tests/test_net_changes.py
+  tests/test_par13_deck.py -q`; the records behind the FPGA slide (U30 held, not on the purchase list):
+  `./run uv run pytest tests/test_par22_records.py -q`.
 - The figures and the schematic geometry: `./run uv run pytest tests/test_par13_figures.py -q`.
 
 ## Known gaps
