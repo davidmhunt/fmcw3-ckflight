@@ -29,7 +29,9 @@ Xvfb; spicelib sets up Wine before it is imported, in `simcache.py`). Then, from
 ./run --sim-batch python3 -u analysis/32_sequencing/run.py --full          every simulation (about 15 min cold, 3 jobs)
 ./run --native python3 analysis/32_sequencing/circuits.py                  the netlist and schematic pairs in sim/
 ./run --native python3 analysis/32_sequencing/port.py --rows               port_rows.csv
-./run --sim-batch python3 -u analysis/32_sequencing/uncovered.py --runs   the audit's added runs -> sim/uncovered.json
+./run --sim-batch python3 -u analysis/32_sequencing/uncovered.py --runs   the runs the audit added -> sim/uncovered.json
+./run --sim-batch python3 -u analysis/32_sequencing/traces.py             the waveforms of the timing diagram -> sim/traces.json
+./run --native python3 analysis/32_sequencing/verdicts.py --facts           every number the report and deck quote -> sim/facts.json
 ./run tools/build_report.py analysis/32_sequencing
 ```
 
@@ -161,7 +163,20 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
 ./run --sim-batch python3 -u analysis/32_sequencing/uncovered.py --runs [--jobs N]  -> sim/uncovered.json
 ```
 
-- `figures.py`: the tables, charts, `facts.json` and `deck.yaml`; it runs no simulator.
+- `traces.py`: the waveforms of the deck's timing diagram: the three worst cases of the corner set (the slow power corner for
+  the rails, the largest analog over-voltage at power-up, the largest over-voltage and widest wrong order at removal), each as
+  built and with all three fixes, from the same netlists as powerup.py and port.py (cache hits when the cache is warm, so it
+  runs natively then). Writes `sim/traces.json`: the rails from 0 ms to the removal and the first 10 ms after power-up and after
+  removal with the LTC2292's VDD and three driven pins. `tests/test_sequencing.py` checks each trace against the stored case.
+
+```
+./run --sim-batch python3 -u analysis/32_sequencing/traces.py
+```
+
+- `figures.py` with `deck_system.py`, `deck_charts.py` and `deck_methods.py`: the tables, charts, `build/facts.json` and
+  `deck.yaml`; it runs no simulator. Every number it prints is a fact of `sim/facts.json` (`verdicts.py --facts`), formatted
+  here; `tests/test_sequencing.py` searches the deck code for typed-in numbers. These four files are not inputs of the data
+  in `freshness.yaml`: changing how the deck is drawn does not make the data stale.
 
 ## Inputs and sources
 
@@ -172,9 +187,9 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
 
 ## Outputs
 
-- `sim/startup_inputs.json`, `sim/startup.json`, `sim/powerup.json`, `sim/options.json`, `sim/port.json`, `sim/timing.json`, `sim/facts.json`, `sim/netlist.json`, `sim/ltspice_readback.json`, `sim/uncovered.json`: stored results (committed); `sim/facts.json` holds every verdict number with its unit and source. `freshness.sha256.json`: the inputs they were computed from. `port_rows.csv`: the three change-list rows.
+- `sim/startup_inputs.json`, `sim/startup.json`, `sim/powerup.json`, `sim/options.json`, `sim/port.json`, `sim/timing.json`, `sim/facts.json`, `sim/netlist.json`, `sim/ltspice_readback.json`, `sim/uncovered.json`, `sim/traces.json`: stored results (committed); `sim/facts.json` holds every number the report and deck quote (verdicts, limits with their type, assumptions, corner counts, the worst case of each result, the fix variants, the hand items), each with its unit and source. `freshness.sha256.json`: the inputs they were computed from. `port_rows.csv`: the three change-list rows.
 - `sim/*.cir`, `sim/*.asc`, `sim/*.asy`: the circuits, as above.
-- `build/`: figures, tables and `facts.json` (generated, gitignored). `writeup.md` and `deck.yaml`: the report text and the deck (25 slides, with Methods and a How to reproduce slide).
+- `build/`: figures, tables and `facts.json` (generated, gitignored). `writeup.md` and `deck.yaml`: the report text and the deck, to the design-review standard of `docs/design-review-decks.md`: purpose, how it was checked, the system picture and the two timing diagrams, the corners, six Methods groups, the bottom line, the decision table, one slide per item, risks and actions, and Backup ending on How to reproduce.
 - `reports/32_sequencing.pdf`, `.pptx`, `32_sequencing_ppt.pdf`: built, not committed. `docs/findings.md`: P3, P23 to P32 and N4 to N6 end here.
 
 ## Tests
