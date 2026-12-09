@@ -181,8 +181,8 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
 - The LD39200 sheet gives the start-up of Figure 23 and ISC as typical only, and IADJ with no maximum (100 nA is taken): the 3V3D
   ramp and the U51 release margin have no published spread. The ADJ pin's protection diode is assumed (the sheet shows none).
 - Runs are not windowed: with the IF as its envelope a whole 0 to 185 ms case takes a few seconds, so windows would save little.
-- The clamp current the LTC2292's logic pins tolerate is in no datasheet on file (finding P24); the runs report it and judge the voltage only. This is the user's decision.
-- The clamp diodes inside the LTC2292 are not specified: weak, typical and strong diodes bracket them.
+- No LTC2292 pin has a continuous clamp-current rating on file (finding P24): the 100 mA of Note 3 (p.5) is a latch-up test figure for the analog inputs ("can handle input currents of greater than 100mA ... without latchup"), not a current the part may carry in use, and the logic pins have no figure at all. The runs report every clamp current and judge the voltage (an absolute maximum, p.2) only; a criterion (10 mA proposed, from DS181 Table 2 IIN) is the user's decision. `limits.LIMIT_TYPE` gives the type of every limit, and `limits_used.csv` carries it.
+- The clamp diodes inside the LTC2292 are not specified (Note 3 says they exist, not their current against voltage): weak, typical and strong diodes of assumed Is and Rs bracket them, so the size of each over-voltage and clamp current rests on that assumption.
 - The real ramp of 3V3D and the order at a sudden 12 V loss are not measured; they need the bench.
 - The LP5907 and LT6231 models are the vendor's files; their schematic symbols are drawn here as boxes.
 - LTspice has read every `.asc` back (`sim/ltspice_readback.json`, 2026-12-09); before that the agreement rested on the Python re-reader alone, and the step 7 Log note saying LTspice had read them was wrong (audit A9).

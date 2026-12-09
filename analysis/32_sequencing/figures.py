@@ -308,7 +308,7 @@ def chart_clamp():
         ax.bar([i + 0.2 * (2 * j - 1) for i in range(len(vs))], [max(PS[v]["analog"][ph]["i_adc_ma"], 1e-7) for v in vs], width=0.38,
                color=col, label="power-up" if ph == "up" else "12 V removal")
     ax.axhline(pa["ainpa"]["i_limit_ma"], color=RED, lw=2)
-    ax.text(3.45, pa["ainpa"]["i_limit_ma"] * 1.2, "100 mA", color=RED, fontsize=9, ha="right")
+    ax.text(3.45, pa["ainpa"]["i_limit_ma"] * 1.2, "100 mA: latch-up test (Note 3), not a rating", color=RED, fontsize=8, ha="right")
     ax.set_yscale("log")
     ax.set_ylim(1e-7, 500)
     ax.set_xticks(range(len(vs)))
@@ -559,11 +559,12 @@ def checks():
                  "LTC2292 p.2"])
     rows.append(["Analog pins inside VDD + 0.3 V, 12 V removal", "-0.3 V to VDD + 0.3 V", "n/a", f"{F['ain_dn_over']} V over for {F['ain_dn_ms']} ms", GAP,
                  "LTC2292 p.2"])
-    rows.append(["Analog pin clamp current", f"under {lim_ma:.0f} mA", "n/a", f"{F['ain_up_ma']} mA (power-up), {F['ain_dn_ma']} mA (removal)",
-                 judge(lim_ma - max(pa['ainpa']['up']['i_ma'], pa['ainpa']['down']['i_ma']), lim_ma), "LTC2292 p.5 Note 3"])
+    rows.append(["Analog pin clamp current", f"no continuous rating ({lim_ma:.0f} mA is a latch-up test)", "n/a",
+                 f"{F['ain_up_ma']} mA (power-up), {F['ain_dn_ma']} mA (removal); the size rests on an assumed internal diode", DECIDE,
+                 "LTC2292 p.5 Note 3 (latch-up test); criterion yours"])
     rows.append(["CLK and MUX inside VDD + 0.3 V, 12 V removal", "-0.3 V to VDD + 0.3 V", "n/a", f"{F['clk_dn_over']} V over for {F['clk_dn_ms']} ms", GAP,
                  "LTC2292 p.2"])
-    rows.append(["CLK and MUX clamp current", "not stated", "n/a", f"{F['clk_dn_ma']} mA at removal", NOTYET, "criterion open"])
+    rows.append(["CLK and MUX clamp current", "no rating on file", "n/a", f"{F['clk_dn_ma']} mA at removal", DECIDE, "criterion yours"])
     rows.append(["OE and SHDN inside VDD + 0.3 V, 12 V removal", "-0.3 V to VDD + 0.3 V", "n/a", f"{F['ctl_dn_over']} V over for {F['ctl_dn_ms']} ms", GAP,
                  "LTC2292 p.2"])
     rows.append(["CLK high level inside VDD + 0.3 V, steady state", "at least 0 V margin", f"{F['clk_nom_before']} V", f"{F['clk_2_before']} V (supplies +-2 %)", GAP,
@@ -573,6 +574,7 @@ def checks():
     F["n_checks_gap"] = sum(r[4] == GAP for r in rows)
     F["n_checks_meets"] = sum(r[4] == MEETS for r in rows)
     F["n_checks_info"] = sum(r[4] in (INFO, NOTYET) for r in rows)
+    F["n_checks_decide"] = sum(r[4] == DECIDE for r in rows)
     return rows
 
 
@@ -582,8 +584,8 @@ def margin_cell(vn_with, vn_without):
 
 def tables():
     checks()
-    rows = [[a, b, c, d, e] for a, b, c, d, e in LIM.table()]
-    write("limits_used.csv", ["Limit", "Value", "Unit", "Source", "Status"], rows)
+    rows = [[a, b, c, d, e, t] for a, b, c, d, e, t in LIM.table()]
+    write("limits_used.csv", ["Limit", "Value", "Unit", "Source", "Status", "Type"], rows)
     # the three bypass networks, by hand against the simulated ramp
     br = []
     for reg in ("U22", "U23", "U24"):
@@ -693,7 +695,7 @@ def deck():
     item("ramp3v3d", "3V3D ramp is under the 0.2 ms minimum", TAG_AMBIENT, GAP, [
         ["Finding", f"3V3D (U25, no bypass capacitor) rises in {F['ramp_3v3d_lo']} to {F['ramp_3v3d_hi']} ms; the FPGA's I/O supply is specified from {F['win_lo']} ms."],
         ["Why", f"The fixed LD39200 has no ADJ pin, so nothing slows its start: the datasheet's Figure 23 gives 0.18 ms to 90 % typically."],
-        ["Evidence", "The 1V0 rail (2.9 to 4.8 ms) and 1V8 are inside the window; only 3V3D is faster than the minimum. The 0.08 ms end comes from the corner with the smallest capacitors."],
+        ["Evidence", "The 1V0 rail (2.9 to 4.8 ms) and 1V8 are inside the window; only 3V3D is faster than the minimum. U25's current limit charging the 3V3D capacitors sets the time ({F['ramp_3v3d_lo']} to {F['ramp_3v3d_hi']} ms over the capacitor corners)."],
         ["Options", "Accept (the sheet states no failure for a fast ramp); or an adjustable LD39200 with a bypass capacitor as on U23 (a part change)."],
         ["Recommendation", "Accept, and record it. The first power-up with a scope on 3V3D shows the real ramp."],
         ["Status", "Open: new finding."]],
@@ -703,8 +705,9 @@ def deck():
         ["Finding", f"While 3V0 (the converter's supply) is down, nine pins are driven: at power-up the analog inputs go {F['ain_up_over']} V over VDD + 0.3 V for {F['ain_up_ms']} ms; "
                     f"at 12 V removal they go {F['ain_dn_over']} V, CLK {F['clk_dn_over']} V and OE and SHDN {F['ctl_dn_over']} V over."],
         ["Why", "The IF amplifier (3V3A) comes up before 3V0, the clock (3V3D) and the FPGA pins stay up while 3V0 falls first."],
-        ["Evidence", f"Analog clamp current {F['ain_up_ma']} mA at power-up and {F['ain_dn_ma']} mA at removal against {F['clamp_lim_ma']} mA the sheet gives: the current passes, the voltage limit does not. "
-                     f"CLK {F['clk_dn_ma']} mA and OE, SHDN {F['ctl_dn_ma']} mA: no limit on file."],
+        ["Evidence", f"The voltage limit, an absolute maximum, is exceeded. Clamp current {F['ain_up_ma']} mA (analog, power-up), {F['ain_dn_ma']} mA (removal), "
+                     f"CLK {F['clk_dn_ma']} mA, OE and SHDN {F['ctl_dn_ma']} mA: the sheet rates none of them; its {F['clamp_lim_ma']} mA (Note 3) is a latch-up test, "
+                     f"and the size rests on an assumed internal diode."],
         ["Options", "The three fixes on the next slides, alone or together."],
         ["Recommendation", "Take all three to the change list: the table of pin margins is in the backup."],
         ["Status", "Open: your decision."]],
@@ -729,7 +732,7 @@ def deck():
         ["Options", "D8 to D12, five BAT54C; series resistance instead (costs IF gain). Not applied."],
         ["Recommendation", "Take it. What is left is a diode drop, not a clamp current."],
         ["Status", "Proposed: a row of the first change list."]],
-        "clamp.png", "Clamp current in an analog pin of the converter against the 100 mA the sheet gives.",
+        "clamp.png", "Clamp current in an analog pin of the converter; the line is the 100 mA latch-up test of Note 3, not a continuous rating.",
         "analysis/32_sequencing/port_rows.csv; nexperia-bat54-datasheet p.2, p.3; docs/findings.md N5", val_w=5.0)
     item("en", "Enables from 3V0 start 3V3A after 3V0", TAG_12V, MEETS, [
         ["Finding", f"As built 3V3A starts {F['en_start_none']} ms against the moment 3V0 passes 0.5 V (before it); with the enables from 3V0 it starts {F['en_start_en']} ms after."],
@@ -767,7 +770,6 @@ def deck():
         ["Ramp of 1V0", f"{F['ramp_1v0']} ms", "inside 0.2 to 50 ms"],
         ["Supervisor release", f"{F['u50_lo']} to {F['u50_hi']} ms after the threshold", "as the sheet; the order follows"],
         ["VCCO minus VCCAUX", f"{F['vcco_max']} V peak, {F['vcco_ms']} ms over 2.625 V", f"{F['vcco_ms_lim']} ms allowed"],
-        ["Analog clamp current as built", f"{F['ain_up_ma']} mA at most", f"{F['clamp_lim_ma']} mA from the sheet"],
         ["Clock buffer load with the divider", f"{F['u6_ma']} mA", "12 mA short-circuit rating"],
         ["Model against the datasheet's Figure 24", f"{F['fig24_model']} ms against {F['fig24_figure']} ms", f"{F['fig24_rms_mv']} mV rms over the curve"]],
         "tag": TAG_12V, "sources": "analysis/32_sequencing/sim/powerup.json, startup.json; datasheets named in the backup table"})
@@ -776,7 +778,7 @@ def deck():
         ["1V8 ramp over the limit at the slow end", "You", "C97 at 100 nF or accept; before the order"],
         ["3V3D ramp under the minimum", "You", "Accept or an adjustable part with a bypass; before the order"],
         ["Pins over VDD + 0.3 V as built", "You", "The three fixes on the first change list; before the order"],
-        ["Clamp current the logic pins tolerate", "You", "State a criterion (10 mA proposed); before the next run"],
+        ["Clamp current the converter's pins tolerate (no pin is rated)", "You", "State a criterion (10 mA proposed); before the next run"],
         ["12 V removal order", "You", "Accept as a recommendation; at the design review"],
         ["Bypass capacitor DC-bias curve", "Analysis", "Fetch the vendor curve for the 0402 470 nF part; with the next parts review"],
         ["Noise of 1V8 with a 100 nF bypass", "Analysis", "Checked in the supply-noise analysis"],
@@ -810,7 +812,8 @@ def deck():
                          ["Parts included", "The three bucks, seven regulators, two supervisors, the IF amplifier, the clock and the nine pins of the converter."],
                          ["Inputs", "Today's netlist; the load of each rail from the power analysis; the converter's limits from its datasheet."],
                          ["Conditions", "Soft-start and regulator corners, supervisor ends, IF off and full scale, regulator output able or not able to sink."],
-                         ["Limits of the model", "Clamp diodes of the converter are assumed (weak, typical, strong); the clamp current of its logic pins has no limit on file."]],
+                         ["Limits of the model", "Clamp diodes of the converter are assumed (weak, typical, strong): the sheet says they exist, not their current against voltage, "
+                                                 "so the size of the over-voltage and clamp current cannot be checked against the part; no pin has a continuous clamp-current rating."]],
                 "figure": "sch_adc.png", "caption": "The converter sheet with its supply and the parts of the model boxed.", "sources": pw_src})
     add("m2b", {"layout": "figure", "title": "The simulated tree of rails, regulators and pins", "tag": "Method 2", "figure": "model_tree.png",
                 "caption": "Drawn from the committed netlist with all three fixes; the schematic file draws every part with its net names. Results: slides 7 to 11.",
@@ -842,7 +845,7 @@ def deck():
         ("rest", "Supervisors and VCCO minus VCCAUX", "The order follows; the limit is never near", f"{F['vcco_max']} V against {F['vcco_lim']} V", MEETS),
         ("pins", "ADC pins inside VDD + 0.3 V", "Three fixes bring them to a diode drop", f"{F['ain_up_over']} V over as built", GAP),
         ("order", "12 V removal order", "No circuit forces it; a recommendation", f"1V8 {F['off_1v8_1v0']} ms after 1V0", GAP),
-        ("pins", "Clamp current of the logic pins", "No limit on file; 10 mA proposed", f"{F['clk_dn_ma']} mA at removal", NOTYET)]
+        ("pins", "Clamp current of the converter's pins", "No pin rated (100 mA is a latch-up test); 10 mA proposed", f"{F['ain_up_ma']} mA analog, {F['clk_dn_ma']} mA CLK", NOTYET)]
     rows = outline_rows(items, pos)
     common = {"layout": "outline", "heads": ["#", "Check", "Key number", "Status", "Evidence"], "col_x": OUTLINE_X, "col_w": OUTLINE_W, "row_h": 0.66,
               "sources": "analysis/32_sequencing sim results; docs/findings.md"}
@@ -856,7 +859,7 @@ def deck():
             ["Decision 1", f"1V8 ramp: {F['ramp_1v8_hi']} ms against 50 ms at the slow end. Recommendation: C97 at 100 nF."],
             ["Decision 2", "Pins over the limit as built. Recommendation: take the clock divider, the five clamp diodes and the enables from 3V0 to the first change list."],
             ["Decision 3", f"3V3D ramp {F['ramp_3v3d_lo']} ms against 0.2 ms, and the 12 V removal order. Recommendation: accept both and record them."],
-            ["Decision 4", "A limit for the clamp current of the converter's logic pins. Recommendation: 10 mA, as the FPGA side."]],
+            ["Decision 4", "A limit for the clamp current of the converter's pins (the sheet rates none; its 100 mA is a latch-up test). Proposal: 10 mA, as the FPGA side."]],
          "sources": "analysis/32_sequencing (README); docs/findings.md"},
         b1]
     return opening + sl

@@ -23,7 +23,7 @@ slides:
   - - Decision 3
     - '3V3D ramp 0.14 ms against 0.2 ms, and the 12 V removal order. Recommendation: accept both and record them.'
   - - Decision 4
-    - 'A limit for the clamp current of the converter''s logic pins. Recommendation: 10 mA, as the FPGA side.'
+    - 'A limit for the clamp current of the converter''s pins (the sheet rates none; its 100 mA is a latch-up test). Proposal: 10 mA, as the FPGA side.'
   sources: analysis/32_sequencing (README); docs/findings.md
 - layout: outline
   heads:
@@ -97,10 +97,10 @@ slides:
     bought:
       text: Slide 11
   - n: 7
-    title: Clamp current of the logic pins
-    why: No limit on file; 10 mA proposed
+    title: Clamp current of the converter's pins
+    why: No pin rated (100 mA is a latch-up test); 10 mA proposed
     boards:
-      text: 13 mA at removal
+      text: 16 mA analog, 13 mA CLK
     change: Not checked yet
     bought:
       text: Slide 7
@@ -178,7 +178,8 @@ slides:
   - - Why
     - 'The fixed LD39200 has no ADJ pin, so nothing slows its start: the datasheet''s Figure 23 gives 0.18 ms to 90 % typically.'
   - - Evidence
-    - The 1V0 rail (2.9 to 4.8 ms) and 1V8 are inside the window; only 3V3D is faster than the minimum. The 0.08 ms end comes from the corner with the smallest capacitors.
+    - The 1V0 rail (2.9 to 4.8 ms) and 1V8 are inside the window; only 3V3D is faster than the minimum. U25's current limit charging the 3V3D capacitors sets the time ({F['ramp_3v3d_lo']} to {F['ramp_3v3d_hi']}
+      ms over the capacitor corners).
   - - Options
     - Accept (the sheet states no failure for a fast ramp); or an adjustable LD39200 with a bypass capacitor as on U23 (a part change).
   - - Recommendation
@@ -203,7 +204,8 @@ slides:
   - - Why
     - The IF amplifier (3V3A) comes up before 3V0, the clock (3V3D) and the FPGA pins stay up while 3V0 falls first.
   - - Evidence
-    - 'Analog clamp current 16 mA at power-up and 13.7 mA at removal against 100 mA the sheet gives: the current passes, the voltage limit does not. CLK 13 mA and OE, SHDN 0.17 mA: no limit on file.'
+    - 'The voltage limit, an absolute maximum, is exceeded. Clamp current 16 mA (analog, power-up), 13.7 mA (removal), CLK 13 mA, OE and SHDN 0.17 mA: the sheet rates none of them; its 100 mA (Note 3) is
+      a latch-up test, and the size rests on an assumed internal diode.'
   - - Options
     - The three fixes on the next slides, alone or together.
   - - Recommendation
@@ -263,7 +265,7 @@ slides:
   val_w: 5.0
   fig_h: 4.95
   figure: clamp.png
-  caption: Clamp current in an analog pin of the converter against the 100 mA the sheet gives.
+  caption: Clamp current in an analog pin of the converter; the line is the 100 mA latch-up test of Note 3, not a continuous rating.
 - layout: summary
   title: Enables from 3V0 start 3V3A after 3V0
   pills:
@@ -373,9 +375,6 @@ slides:
   - - VCCO minus VCCAUX
     - 1.61 V peak, 0 ms over 2.625 V
     - 300 ms allowed
-  - - Analog clamp current as built
-    - 16 mA at most
-    - 100 mA from the sheet
   - - Clock buffer load with the divider
     - 4.3 mA
     - 12 mA short-circuit rating
@@ -410,7 +409,7 @@ slides:
   - - Pins over VDD + 0.3 V as built
     - You
     - The three fixes on the first change list; before the order
-  - - Clamp current the logic pins tolerate
+  - - Clamp current the converter's pins tolerate (no pin is rated)
     - You
     - State a criterion (10 mA proposed); before the next run
   - - 12 V removal order
@@ -493,7 +492,8 @@ slides:
   - - Conditions
     - Soft-start and regulator corners, supervisor ends, IF off and full scale, regulator output able or not able to sink.
   - - Limits of the model
-    - Clamp diodes of the converter are assumed (weak, typical, strong); the clamp current of its logic pins has no limit on file.
+    - 'Clamp diodes of the converter are assumed (weak, typical, strong): the sheet says they exist, not their current against voltage, so the size of the over-voltage and clamp current cannot be checked
+      against the part; no pin has a continuous clamp-current rating.'
   figure: sch_adc.png
   caption: The converter sheet with its supply and the parts of the model boxed.
   sources: analysis/32_sequencing/powerup.py, port.py; sim/powerup_case.cir and .asc; amd-ds181-artix7-datasheet p.8, p.9

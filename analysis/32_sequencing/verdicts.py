@@ -7,9 +7,11 @@ step 6 ("chosen", evaluated and not applied):
   supervisor       release time of U50 (1V0 above its threshold to U23 enabled) and of U51 (1V8 to U25 enabled), the
                    delay the part adds; the datasheet delay range is in powerup.params (tps td_ms)
   VCCO - VCCAUX    time above 2.625 V per power cycle, against TVCCO2VCCAUX (the strictest listed figure, 125 C)
-  LTC2292 pins     peak voltage over VDD + 0.3 V, the time over it, and the clamp current: against 100 mA on the
-                   analog inputs (Note 3, p.5); the logic pins (CLK, MUX, OE, SHDN) have no stated clamp current
-                   (limits.LOGIC_CLAMP_STATUS = open), so their current is reported and not judged
+  LTC2292 pins     peak voltage over VDD + 0.3 V (an absolute maximum, p.2: the verdict), the time over it, and the clamp
+                   current, reported and not judged: no pin has a continuous clamp-current rating. The analog current is
+                   printed beside the 100 mA of Note 3 (p.5), which is a latch-up test figure, for scale only (`i_ok`
+                   means under that figure, not inside a rating); the logic pins (CLK, MUX, OE, SHDN) have no figure at
+                   all (limits.LOGIC_CLAMP_STATUS = open). The current's size rests on assumed internal diodes (A1).
   control pins     OEA, OEB, SHDNA, SHDNB (driven by the FPGA through its pull-ups or its outputs) while 3V0 is down
 
     ./run --native python3 analysis/32_sequencing/verdicts.py      prints the tables
@@ -140,11 +142,11 @@ def report(d: dict) -> str:
         out.append("VCCO-VCCAUX above %.3f V: max %s ms against %.0f ms (max difference %.3f V)" % (
             LIM.VCCO_MINUS_VCCAUX_V, e["max"], e["limit_ms"], w["vcco_minus_vccaux_max_v"]))
         for n, p in w["pins"].items():
-            out.append("%-6s %-7s up: over %+.3f V %8.1f us %9.3g mA | down: over %+.3f V %8.1f us %9.3g mA | clamp limit %s -> %s" % (
+            out.append("%-6s %-7s up: over %+.3f V %8.1f us %9.3g mA | down: over %+.3f V %8.1f us %9.3g mA | current figure %s -> %s" % (
                 n, p["kind"], p["up"]["over_v"], p["up"]["t_over_us"], p["up"]["i_ma"], p["down"]["over_v"],
                 p["down"]["t_over_us"], p["down"]["i_ma"],
-                "open" if p["i_limit_ma"] is None else "%g mA" % p["i_limit_ma"],
-                "not judged" if p["i_ok"] is None else ("ok" if p["i_ok"] else "OVER")))
+                "none on file" if p["i_limit_ma"] is None else "%g mA latch-up test" % p["i_limit_ma"],
+                "not judged" if p["i_ok"] is None else ("under the latch-up figure, not judged" if p["i_ok"] else "OVER the latch-up figure")))
     return "\n".join(out)
 
 

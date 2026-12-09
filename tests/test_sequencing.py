@@ -127,6 +127,29 @@ def test_no_clamp_current_is_assumed_for_the_logic_pins(U):
     assert U.clamp_ok("control", 1e-3) is None
 
 
+def test_the_100_ma_of_note_3_is_typed_a_latch_up_test_and_judges_nothing():
+    """ana-02 audit A8. Note 3 (p.5): "This product can handle input currents of greater than 100mA below GND or above VDD
+    without latchup": a latch-up immunity figure, not a continuous clamp rating. Every limit carries its type; the 100 mA is
+    typed a latch-up test; the check row of the analog clamp current is a decision for the user, never "Meets"; the voltage
+    limit it sits beside is an absolute maximum."""
+    Lm = _load("limits")
+    assert Lm.LIMIT_TYPE["i_clamp_analog_a"] == "latch-up test"
+    assert Lm.LIMIT_TYPE["abs_over_v"] == Lm.LIMIT_TYPE["abs_under_v"] == "absolute maximum"
+    assert Lm.LIMIT_TYPE["fpga_pin_i_clamp_a"] == "recommended operating"      # DS181 Table 2 (IIN) is a recommended figure
+    assert set(Lm.LTC2292) <= set(Lm.LIMIT_TYPE)
+    assert all(len(r) == 6 and r[5] for r in Lm.table())
+    assert "assumed" in Lm.ADC_DIODE_BASIS
+    import csv
+    f = HERE / "build" / "checks.csv"
+    if not f.is_file():
+        pytest.skip("build/checks.csv is written by the report build")
+    rows = {r["Check"]: r for r in csv.DictReader(f.open())}
+    r = rows["Analog pin clamp current"]
+    assert r["Result"] == "Decision needed" and "latch-up" in r["Limit"], r
+    lim = {r["Limit"]: r for r in csv.DictReader((HERE / "build" / "limits_used.csv").open())}
+    assert lim["i_clamp_analog_a"]["Type"] == "latch-up test"
+
+
 def test_mode_divider_selects_the_duty_cycle_stabilizer_on(U, nl):
     """MODE at 2/3 VDD (p.12): R91 4.7k over R92 10k from 3V0 is 0.680 VDD, which the 5 ns CLK limit assumes."""
     v = U.vals(nl)

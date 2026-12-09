@@ -22,19 +22,21 @@ under its minimum, nine pins over their limit and the order at removal.
 - **Order.** 1V0, 1V8, 3V3D in {{fact:n_cases}} of {{fact:n_cases}} cases, with gaps of at least {{fact:gap_1v0_1v8_min}} and {{fact:gap_1v8_3v3d_min}} ms; VCCO minus VCCAUX peaks at
   {{fact:vcco_max}} V against {{fact:vcco_lim}} V. At 12 V removal the rails fall in the wrong order in {{fact:n_off_bad}} of {{fact:n_cases}} cases: 1V8 follows 1V0 by up to {{fact:off_1v8_1v0}} ms (P25, new).
 - **Converter pins.** As built the analog inputs go {{fact:ain_up_over}} V over VDD + 0.3 V at power-up for {{fact:ain_up_ms}} ms and {{fact:ain_dn_over}} V at removal; CLK goes
-  {{fact:clk_dn_over}} V and OE and SHDN {{fact:ctl_dn_over}} V over at removal. The analog clamp current ({{fact:ain_up_ma}} mA) is inside the {{fact:clamp_lim_ma}} mA of the sheet; the logic pins have no limit
-  on file (P24, new, your decision).
+  {{fact:clk_dn_over}} V and OE and SHDN {{fact:ctl_dn_over}} V over at removal. The voltage limit is an absolute maximum and decides the verdict. No pin has a continuous clamp-current
+  rating: the {{fact:clamp_lim_ma}} mA of Note 3 is a latch-up test (the part did not latch up at it), so the analog clamp current ({{fact:ain_up_ma}} mA) is not judged against it, and its size rests on an assumed
+  internal diode (P24, your decision).
 - **The three fixes** (N4 to N6, not applied): the clock divider keeps CLK {{fact:clk_2_f3a}} V inside at +-2 % supplies; the five clamp diodes cut the analog clamp current to
   under 0.001 mA and leave the pins a diode drop over at removal; the enables from 3V0 start 3V3A {{fact:en_start_en}} ms after 3V0 instead of before it. With all three the
   analog pins are {{fact:all_ain_up}} V inside at power-up and {{fact:all_ain_dn}} V at removal.
 
-**Decisions asked of you.** C97 at 100 nF; the three fixes for the first change list; accepting the 3V3D ramp and the removal order; and a clamp-current criterion for the logic pins (10 mA is proposed).
+**Decisions asked of you.** C97 at 100 nF; the three fixes for the first change list; accepting the 3V3D ramp and the removal order; and a clamp-current criterion for the converter's pins (10 mA is proposed; the sheet rates none).
 Each has its options in section 8 and in `docs/findings.md`.
 
 ## 1.1 Every check against its limit
 
-{{fact:n_checks}} checks: {{fact:n_checks_gap}} gaps, {{fact:n_checks_meets}} meet their limit and {{fact:n_checks_info}} are information or not yet checked. Gap: outside the limit at the worst
-case. Meets: inside it. Not checked yet: no limit is on file.
+{{fact:n_checks}} checks: {{fact:n_checks_gap}} gaps, {{fact:n_checks_meets}} meet their limit, {{fact:n_checks_decide}} need a criterion from you and {{fact:n_checks_info}} are information or not yet checked.
+Gap: outside the limit at the worst case. Meets: inside it. Decision needed: the sheet gives no rating to judge against. The type of each limit (absolute maximum, recommended operating,
+latch-up test, characteristic) is in the table of section 2.
 
 {{table:checks.csv}}
 
@@ -49,13 +51,14 @@ depends on differs from the netlist. Limits are written first in `limits.py` wit
 2. The whole tree (Method 2): three bucks, seven regulators, two supervisors, the IF amplifier, the clock and the nine pins of U8, as one LTspice transient for power-up and for 12 V removal.
 
 The worst case is over 11.4 to 12.6 V, the soft-start and regulator corners, the tolerance, class and DC bias of the capacitors (derated at the local temperature of each part), the supervisor
-delay ends (12 to 28 ms), the IF amplifier on and at full scale, and whether a regulator output can sink current. The clamp diodes inside the LTC2292 are not in a datasheet: the runs use a weak, a typical
-and a strong diode and the worst of them decides.
+delay ends (12 to 28 ms), the IF amplifier on and at full scale, and whether a regulator output can sink current. The clamp diodes inside the LTC2292 are not in a datasheet: Note 3 says the pins
+"will be clamped by internal diodes" and gives no current against voltage, so the runs use a weak, a typical and a strong diode of assumed Is and Rs and the worst of them decides. The size of each
+over-voltage and clamp current therefore rests on that assumption; that the voltage limit is exceeded holds for all three.
 
 {{table:limits_used.csv}}
 
 Uncertainties. The fast end of the 1V8 ramp ({{fact:ramp_1v8_lo_bound}} ms) is a bound: the 0402 470 nF capacitor has no DC-bias curve on file, so its capacitance at 1.8 V is bounded rather than known; the figure only matters
-because it is inside the window either way (it would fail only if C97 kept under {{fact:c_min_for_02}} nF). The "0.08 ms" end of the 3V3D ramp is the corner with the smallest capacitors.
+because it is inside the window either way (it would fail only if C97 kept under {{fact:c_min_for_02}} nF). The 3V3D ramp ({{fact:ramp_3v3d_lo}} to {{fact:ramp_3v3d_hi}} ms) is set by U25's current limit charging the 3V3D capacitors, so its spread follows their tolerance and DC bias.
 
 ## 2.1 The simulated circuits and their schematics
 
@@ -101,8 +104,10 @@ reverse of the sheet's recommendation, in {{fact:n_off_bad}} of {{fact:n_cases}}
 ![Clamp current in an analog pin](build/clamp.png){width=65%}
 
 As built, the analog pins are driven by the IF amplifier on 3V3A before 3V0 exists ({{fact:ain_up_over}} V over, {{fact:ain_up_ma}} mA for {{fact:ain_up_ms}} ms) and at removal 3V0 falls before 3V3A, 3V3D and the FPGA pins ({{fact:ain_dn_over}} V over,
-{{fact:ain_dn_ma}} mA). The 100 mA of Note 3 is inside; the voltage limit of the same page is not. CLK carries {{fact:clk_dn_ma}} mA and OE and SHDN {{fact:ctl_dn_ma}} mA at removal: no limit is on file (finding P24); the
-voltage limit decides.
+{{fact:ain_dn_ma}} mA). The voltage limit (-0.3 V to VDD + 0.3 V, p.2, an absolute maximum) is exceeded and decides. Note 3 (p.5) reads: "When these pin voltages are taken below GND or above VDD, they will
+be clamped by internal diodes. This product can handle input currents of greater than 100mA below GND or above VDD without latchup." That is a latch-up test figure, not a current the part may carry
+in use, and no pin has such a rating; CLK carries {{fact:clk_dn_ma}} mA and OE and SHDN {{fact:ctl_dn_ma}} mA at removal, and Note 3 does not name them. The currents are reported, not judged, and their size rests on
+the assumed diode. A clamp-current criterion is yours to set (finding P24; 10 mA, the FPGA's IIN of DS181 Table 2, is proposed, with no LTC2292 source).
 
 # 6. The three ported fixes (N4, N5, N6)
 
@@ -139,11 +144,11 @@ Findings this analysis ends or raises:
 
 {{table:findings.csv}}
 
-Decisions: C97 at 100 nF (recommended); the three fixes to the first change list (recommended); accept the 3V3D ramp and the removal order (recommended); a criterion for the logic pins' clamp current (10 mA proposed).
+Decisions: C97 at 100 nF (recommended); the three fixes to the first change list (recommended); accept the 3V3D ramp and the removal order (recommended); a criterion for the clamp current of the converter's pins (10 mA proposed; none is rated).
 
 # 9. What this report does not cover
 
-The 1-RX board; supply noise and ripple (a separate analysis); the DC-bias curve of the 0402 470 nF capacitor, which is not on file; the clamp current the logic pins tolerate (P24); the real 3V3D ramp on the
+The 1-RX board; supply noise and ripple (a separate analysis); the DC-bias curve of the 0402 470 nF capacitor, which is not on file; the clamp current the converter's pins tolerate in use (P24; the sheet gives a latch-up figure only); the real 3V3D ramp on the
 bench; and any change to `kicad/`, none of which was made.
 
 # 10. How to reproduce
