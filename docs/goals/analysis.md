@@ -171,6 +171,19 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
     branch has them (`tools/whatif.py`, the staleness guard in `tools/build_report.py`: ana-12
     builds them); an analysis that starts before they land keeps the same interface inside its
     own folder and ana-09 folds it onto the shared tool.
+- Audit after each analysis (the user, 2026-12-08: "do the same sort of evaluations as possible
+  for each of the remaining analyses. Modify each as needed to suit that analysis"). When an
+  analysis directive finishes, and before the next one starts, the orchestrating session runs
+  three independent reviews of it, adapted to the subsystem: (1) a sceptical engineer of that
+  field recomputes the headline numbers by hand, checks method, constants and corners, and lists
+  errors and what a competent audit of the subsystem would cover that this one does not; (2) a
+  rerun-and-modify trial from the runbook alone, with three what-ifs a reviewer would ask of this
+  subsystem, timed; (3) an audience reading of the built deck, slide by slide. The orchestrator
+  checks the main findings itself, appends them to `docs/analysis-audit-2026-12-08.md` under the
+  analysis's name, and the analysis's session fixes them as commits with the trailer
+  `Directive: <id>-audit` and a dated line in the directive's Log by `friday finish`'s rules
+  (a correction too large for that becomes a directive of the goal `analysis-audit`). A lesson
+  that holds for every analysis is added to these rules or to `docs/design-review-decks.md`.
 - Archive (the user, 2026-12-08): a superseded analysis folder goes to `analysis/archive/` and its
   report to `reports/archive/` (ana-11 for the folders that exist now; a later directive that
   supersedes a folder archives it the same way).
@@ -200,3 +213,5 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
 - 2026-12-08: the user moved the Methods section ahead of the results and decisions and asked
   for a one- or two-word name in each method tag; the deck standard, its test and the Methods
   rule changed (decks 31 and 32 are pending: ana-12 and the audit fix of ana-02).
+- 2026-12-08: the user asked for the audit of ana-01 to be repeated for every analysis and for
+  the rules to follow what it teaches; the "Audit after each analysis" rule added.
