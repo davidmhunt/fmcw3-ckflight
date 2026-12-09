@@ -542,3 +542,182 @@ def test_worst_case_takes_the_extreme_over_the_set_and_judges_each_pin(V):
     assert w["pins"]["ainpa"]["i_ok"] is False and w["pins"]["ainpa"]["i_limit_ma"] == pytest.approx(100.0)
     assert w["pins"]["oea"]["i_ok"] is None and w["pins"]["oea"]["v_ok"] is False      # logic pin: current not judged
     assert w["vcco_vccaux_above_ms"]["limit_ms"] == 300.0
+
+
+# ---- step 6: the 1-RX sequencing fixes sized for the 2-RX (F3a, F4e, the 3V0 enables) -------------------------------
+@pytest.fixture(scope="module")
+def PT(B, U):
+    sys.modules["powerup_board"] = B
+    return _load("port")
+
+
+@pytest.fixture(scope="module")
+def PR(PT):
+    return _load("port_rows")
+
+
+@pytest.fixture(scope="module")
+def run6():
+    return json.loads((HERE / "sim" / "port.json").read_text())
+
+
+def test_port_references_are_free_on_the_board_and_the_nets_are_the_ones_the_rows_name(PR, nl):
+    """The new parts take the next free references of kicad/: R309 and R310 (R308 is the highest R), D8 to D12 (D7 is the
+    highest D). The pins they join are read from the export: U24 EN (pin 6) shares /3V8 with its input pins 7 and 8 today;
+    the pull-up R308 sits on /3V8; the five BAT54C go on nine pin nets of U8 and their cathodes on the U8 AVDD net."""
+    free = PR.free_refs(nl)
+    assert free == {"R": ["R309", "R310"], "D": ["D8", "D9", "D10", "D11", "D12"]}
+    assert all(r not in nl.comps for r in free["R"] + free["D"])
+    assert max(int(k[1:]) for k in nl.comps if k[0] == "R" and k[1:].isdigit()) == 308
+    assert max(int(k[1:]) for k in nl.comps if k[0] == "D" and k[1:].isdigit()) == 7
+    assert [nl.byref["U24"][p] for p in ("6", "7", "8")] == ["/3V8"] * 3
+    assert nl.byref["R308"]["1"] == "/3V8" and nl.byref["R308"]["2"] == "Net-(U23-EN)"
+    nets = {nl.byref["U8"][p] for p in ("1", "2", "16", "15", "8", "9", "58", "23", "59", "22")}
+    assert nets == {"Net-(U8-AINA+)", "Net-(U8-AINA-)", "Net-(U8-AINB+)", "Net-(U8-AINB-)", "/ADC_CLK", "/fpga/ADC_OE1",
+                    "/fpga/ADC_OE2", "/fpga/ADC_SHDN1", "/fpga/ADC_SHDN2"}
+    assert len(nets) == 9                                      # nine nodes = four and a half BAT54C: five parts, one half spare
+    assert {p for r, p in nl.nets["/fpga/adc/3V0"] if r == "U8"} == {"7", "10", "18", "63"}
+    assert nl.comps["R15"]["value"] == "33" and nl.comps["R308"]["value"] == "10k"
+    assert nl.comps["U24"]["sheet"] == "/power/" and nl.comps["U39"]["sheet"] != "/power/"      # 3V0 has to cross sheets
+
+
+def _lines(text):
+    return {ln.split()[0]: ln.split() for ln in text.splitlines() if ln and ln[0] not in "*.+ "}
+
+
+def test_each_fix_changes_only_its_own_part_of_the_generated_circuit(U, nl):
+    """none is the board as built; f3a changes R15 and adds the shunt; f4e adds nine BAT54C and nothing else; en moves R308
+    and U24's enable to 3V0; all is the three. The pins the diodes serve are the nine nodes of the pin list."""
+    t0, p0, b0 = _text(U, nl, fix="none")
+    L0 = _lines(t0)
+    assert L0["R308"][1] == "v3v8" and "Ren24" not in L0 and L0["XU24"][2] == "v3v8" and b0 == []
+    for fix, f3a, f4e, en in (("f3a", 1, 0, 0), ("f4e", 0, 1, 0), ("en", 0, 0, 1), ("en_f4e", 0, 1, 1),
+                              ("en_f3a", 1, 0, 1), ("chosen", 1, 1, 0), ("all", 1, 1, 1)):
+        t, p, b = _text(U, nl, fix=fix)
+        L = _lines(t)
+        assert (L["R15"][3] == "68") == bool(f3a) and (("R997" in L) == bool(f3a))
+        if f3a:
+            assert L["R997"][3] == "680"
+        assert len(b) == (9 if f4e else 0)
+        assert (L["R308"][1] == "v3v0") == bool(en) and (("Ren24" in L) == bool(en))
+        if en:
+            assert L["Ren24"][1:4] == ["v3v0", "en24", "10000"] and L["XU24"][2] == "en24"
+            assert L["XU23"][2] == "en23" and L["R104"][1] == "v3v8"          # U23 EN node, R104 stays on 3V8
+        assert L["R308"][3] == "10000" and L["R21"][3] == "33"
+    assert sorted(b) == sorted(["pinpa", "pinna", "pinpb", "pinnb", "clk", "oea", "oeb", "shdna", "shdnb"])
+
+
+def test_f3a_clock_levels_by_hand(PT, run6):
+    """Without F3a the 3V3D high level reaches the pin unchanged: at 3V3D +2 % (3.366 V) and 3V0 -2 % (2.94 V) it is
+    3.366 - (2.94 + 0.3) = 0.126 V over the limit (the 1-RX figure). With R15 68 ohm and the 680 ohm shunt the open-circuit
+    level is V x 680 / (680 + 68 + 20) (20 ohm output resistance of U6, the model's value): 2.922 V at 3.3 V."""
+    rows = {(r["fix"], r["rcorner"], r["supply"]): r for r in run6["steady"]}
+    r = rows[("before", "nom", "hi2")]
+    assert r["over_v"] == pytest.approx(3.3 * 1.02 - (3.0 * 0.98 + 0.3), abs=0.004)
+    assert rows[("before", "nom", "nom")]["over_v"] == pytest.approx(0.0, abs=0.004)
+    hand = 3.3 * 680.0 / (680.0 + 68.0 + 20.0)
+    assert hand == pytest.approx(2.922, abs=0.001)
+    assert rows[("f3a", "nom", "nom")]["hi_v"] == pytest.approx(hand, abs=0.01)
+    hand2 = 3.3 * 1.02 * 680.0 / (680.0 + 68.0 + 20.0)
+    assert rows[("f3a", "nom", "hi2")]["hi_v"] == pytest.approx(hand2, abs=0.01)
+    # the divider current out of U6: V / (20 + 68 + 680) = 4.3 mA at 3.3 V, 4.5 mA at +5 %: under IOSD 12 mA (p.3)
+    assert 3.3 / 768.0 * 1e3 == pytest.approx(4.30, abs=0.01) and 3.465 / 768.0 * 1e3 < 12.0
+
+
+def test_f3a_clock_stays_inside_the_ltc2292_clock_limits_over_the_corners(PT, run6):
+    """With F3a every supply pair and resistor corner: high level at or above VIH 2.0 V, low level at or below VIL 0.8 V,
+    shortest pulse at least the 5 ns of the sheet, and the level inside VDD + 0.3 V at the 2 % band."""
+    b = PT.steady_by_band(run6["steady"], "f3a")
+    for band in ("nom", "2pct", "5pct"):
+        assert b[band]["vih_ok"] and b[band]["vil_ok"] and b[band]["pw_ok"]
+    assert b["2pct"]["margin_v"] > 0.2 and b["5pct"]["margin_v"] > 0.05
+    assert PT.steady_by_band(run6["steady"], "before")["2pct"]["margin_v"] < -0.1
+    # the resistor spans: 68 ohm at 1 % and 100 ppm/C over the local temperature of R15 (0 to 205.7 C): +-1 % +- 1.8 %
+    lo, nom, hi = run6["r_spans_ohm"]["R15_68"]
+    assert nom == 68.0 and lo == pytest.approx(68 * 0.99 * (1 - 100e-6 * 180.7), rel=2e-3)
+    assert hi == pytest.approx(68 * 1.01 * (1 + 100e-6 * 180.7), rel=2e-3)
+
+
+def test_every_variant_ran_the_corner_set_and_every_check_passed(PT, run6):
+    """Eight variants (none, each fix, each pair, all three), each with the 8 power corners x IF off (16 cases with the U39
+    model) and the IF at full scale at 4 corners (8 cases): 24 cases; en and all add the 8 supervisor-end cases."""
+    assert set(run6["sets"]) == set(PT.VARIANTS) == {"none", "f3a", "f4e", "en", "en_f4e", "en_f3a", "chosen", "all"}
+    for vn in PT.VARIANTS:
+        assert len(PT.main_cases(run6["sets"], vn)) == 24, vn
+        assert len(PT.main_cases(run6["sets"], vn, True)) == (8 if vn in PT.SUP_VARIANTS else 0), vn
+    assert all(c["ok"] for c in run6["checks"]) and len(run6["checks"]) >= 8 * 24 + 16
+    assert len(run6["steady"]) == 4 * 3 * 5                      # 4 fix sets x 3 resistor corners x 5 supply pairs
+
+
+def test_power_up_order_is_held_by_every_variant_and_the_fixes_do_not_touch_the_ramps(PT, run6):
+    """1V0 < 1V8 < 3V3D at 90 % in every case (DS181 p.8), and the ramps of the three FPGA rails are those of step 4: the fixes
+    sit on the pins and the enables, not on the regulators' ramp."""
+    base = PT.order_summary(run6["sets"], "none")
+    for vn in PT.VARIANTS:
+        o = PT.order_summary(run6["sets"], vn)
+        assert o["order_up_bad"] == [], vn
+        for k in ("1V0", "1V8", "3V3D"):
+            assert o["ramp_" + k] == pytest.approx(base["ramp_" + k], abs=0.02), (vn, k)
+        assert o["vcco_vccaux_above_ms"] == 0.0 and o["vcco_minus_vccaux_max_v"] < 2.625
+    for vn in PT.SUP_VARIANTS:                                     # the supervisor ends: 12 to 28 ms either side of the typical 20 ms
+        s = PT.order_summary(run6["sets"], vn, True)
+        assert s["t_u50_ms"] == pytest.approx((12.0, 28.0), abs=0.1) and s["order_up_bad"] == []
+
+
+def test_the_3v0_enables_start_3v3a_after_3v0_passes_the_ld39200_en_level(PT, run6):
+    """As built 3V3A (EN on 3V8) starts 0.3 to 1.3 ms before 3V0 reaches 0.5 V (the EN low level, the earliest start the
+    sheet allows, st-ld39200-datasheet p.7); with U24 EN from 3V0 through 10k it starts after it, in all 24 cases: the EN
+    node is 3V0 less 10 nA x 10k = 0.1 mV, so it crosses 0.5 V when 3V0 does and the regulator adds its own 20 us."""
+    assert 10e-9 * 10e3 == pytest.approx(1e-4)
+    for vn in ("none", "f3a", "f4e", "chosen"):
+        a, b = PT.order_summary(run6["sets"], vn)["3V3A_start_minus_3V0_vil_ms"]
+        assert b < 0.0, vn
+    for vn in ("en", "en_f4e", "en_f3a", "all"):
+        a, b = PT.order_summary(run6["sets"], vn)["3V3A_start_minus_3V0_vil_ms"]
+        assert 0.0 < a and b < 0.3, vn
+    # 1V8 and 3V3D are held by the 20 ms of U50 and U51: the 3V0 enable moves them by under 0.1 ms
+    n, e = PT.order_summary(run6["sets"], "none"), PT.order_summary(run6["sets"], "en")
+    assert e["1V8_start_minus_3V0_vil_ms"][0] == pytest.approx(n["1V8_start_minus_3V0_vil_ms"][0], abs=0.1)
+
+
+def test_f4e_removes_the_ltc2292_clamp_current_and_leaves_a_diode_drop_over_the_limit(PT, run6):
+    """Without a clamp the analog pins sit 0.3 to 0.5 V over VDD + 0.3 V at power-up and removal with 10 to 20 mA in the
+    LTC2292's own diodes (under the 100 mA of Note 3); with the BAT54C to 3V0 the current is below 1 uA and the pins are within
+    0.06 V of the limit (VF of the Schottky at the clamp current). The OE and SHDN pins end inside the limit with F4e."""
+    n, e = PT.pin_summary(run6["sets"], "none"), PT.pin_summary(run6["sets"], "f4e")
+    assert 0.3 < n["analog"]["up"]["over_v"] < 0.6 and 0.3 < n["analog"]["down"]["over_v"] < 0.6
+    assert 10.0 < n["analog"]["up"]["i_adc_ma"] < 20.0
+    assert e["analog"]["up"]["i_adc_ma"] < 1e-3 and e["analog"]["down"]["i_adc_ma"] < 1e-3
+    assert 0.0 < e["analog"]["up"]["over_v"] < 0.06 and 0.0 < e["analog"]["down"]["over_v"] < 0.06
+    assert e["control"]["down"]["over_v"] < 0.0 and e["control"]["up"]["over_v"] < 0.0
+    # the diode current is bounded by the Thevenin source of U6: 3V3D / (20 + R15) without F3a, with the divider
+    # (3V3D x 680 / (680 + 68 + 20)) / ((20 + 68) in parallel with 680)
+    i_no = 3.3 / (20.0 + 33.0) * 1e3
+    i_f3a = 3.3 * 680.0 / (680.0 + 68.0 + 20.0) / (88.0 * 680.0 / (88.0 + 680.0)) * 1e3
+    assert e["bat_ma"]["down"] <= i_no and PT.pin_summary(run6["sets"], "chosen")["bat_ma"]["down"] <= i_f3a
+    assert e["bat_ma"]["down"] < 200.0 and e["bat_ma"]["up"] < 200.0           # IF of the BAT54C, nexperia p.2
+
+
+def test_all_three_fixes_leave_only_the_removal_diode_drop_over_the_limit(PT, run6):
+    a = PT.pin_summary(run6["sets"], "all")
+    assert a["analog"]["up"]["over_v"] < 0.0 and a["clock"]["up"]["over_v"] < 0.0 and a["control"]["up"]["over_v"] < 0.0
+    assert a["control"]["down"]["over_v"] < 0.0
+    assert 0.0 < a["analog"]["down"]["over_v"] < 0.06 and 0.0 < a["clock"]["down"]["over_v"] < 0.06
+    assert a["analog"]["down"]["i_adc_ma"] < 1e-3 and a["clock"]["down"]["i_adc_ma"] < 1e-3
+
+
+def test_change_rows_come_from_the_runs_and_name_free_references(PR, PT, nl):
+    rows = PR.rows()
+    assert [r["row"] for r in rows] == ["ana02-F3a", "ana02-F4e", "ana02-EN"]
+    assert [r["finding"] for r in rows] == ["N4", "N5", "N6"]
+    stored = list(__import__("csv").DictReader((HERE / "port_rows.csv").open()))
+    assert stored == rows                                       # port_rows.csv is the output of the runs, not typed
+    parts = " ".join(r["parts"] for r in rows)
+    for needle in ("C25131", "C25130", "C37704", "C25744", "R309", "R310", "D8-D12"):
+        assert needle in parts
+    for r in rows:
+        assert r["margin_without"] and r["margin_with"] and r["margin_alone"] and r["status"].startswith("proposed")
+        assert not any(ref in nl.comps for ref in ("R309", "R310", "D8"))
+    for pn, lc in (("0402WGF680JTCE", "C25131"), ("0402WGF6800TCE", "C25130"), ("0402WGF1002TCE", "C25744"),
+                   ("BAT54C,215", "C37704")):
+        assert any(p["mpn"] == pn and p["lcsc"] == lc for p in PT.PARTS.values())

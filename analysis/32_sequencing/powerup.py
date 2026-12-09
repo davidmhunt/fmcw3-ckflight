@@ -28,6 +28,7 @@ Writes analysis/32_sequencing/sim/powerup.json.
 Fix sets (options of ana-02 step 6, none applied to the board):
   none     the board as built
   chosen   F3a (R15 68 ohm and 680 ohm CLK to GND) and F4e (BAT54C from every driven pin to 3V0)
+  (step 6, port.py: also f3a, f4e and en, the 3V0 enables of U24 and U23, alone and in pairs, and all three: FIX_FLAGS)
 Assumptions, each a corner or a sweep: A1 the clamp diodes of the LTC2292 inputs (weak / typ / strong Is, Rs: the
 sheet gives the clamps only in words, Note 3 p.5); A3 the LP5907 output cannot sink (body diode to IN, Is 1e-11,
 Rs 0.3 ohm) or follows the TI model; A4 the FPGA control pins pulled up (90 / 330 uA, before configuration) or
@@ -82,6 +83,13 @@ RO_FPGA_HIGH = 40.0                       # an LVCMOS33 output driving high (ass
 T_OFF_MS, T_STOP_MS = 150.0, 185.0
 F3A = dict(r15=68.0, rsh=680.0)
 FIXSETS = ("none", "chosen")
+# ana-02 step 6: the three fixes carried from the 1-RX, each alone and in combination (none applied to the board)
+#   f3a  R15 68 ohm and a 680 ohm shunt on the CLK node
+#   f4e  a BAT54C half from each driven LTC2292 pin node to 3V0
+#   en   U24 EN and U23 EN fed from 3V0 through 10k (R308 moves its pull-up end from 3V8 to 3V0, a new 10k for U24)
+FIX_FLAGS = {"none": (), "chosen": ("f3a", "f4e"), "f3a": ("f3a",), "f4e": ("f4e",), "en": ("en",),
+             "en_f4e": ("en", "f4e"), "en_f3a": ("en", "f3a"), "all": ("f3a", "f4e", "en")}
+R_EN24 = 10e3                              # the U24 enable resistor of the fix (1-RX R993), 0402WGF1002TCE
 PINS = {k: (v[0], v[2]) for k, v in B.ADC_PINS.items()}     # key -> (label, kind)
 NODE_OF = {"ainpa": "pinpa", "ainna": "pinna", "ainpb": "pinpb", "ainnb": "pinnb", "clka": "clk", "clkb": "clk",
            "mux": "mux", "oea": "oea", "oeb": "oeb", "shdna": "shdna", "shdnb": "shdnb"}
@@ -218,6 +226,8 @@ def netlist(p: dict, loads: dict, fit: dict, inp: dict, ia: dict, v: dict, vcm_c
     adjustable LD39200, TPS7A4901); p["corner"] (fast / typ / slow) picks the capacitance, the R1 x CBYP of each
     adjustable LD39200 and the soft-start time of U21."""
     corner = p["corner"]
+    flags = FIX_FLAGS[p["fix"]]
+    en3v0 = "en" in flags
     cap = S.rail_caps_uF(inp, CAPK[corner])
     k = p["ld_t90"] * 1e3 / fit["t90_us"]
     td, tau = fit["td_us"] * k, fit["tau_us"] * k
@@ -251,8 +261,11 @@ def netlist(p: dict, loads: dict, fit: dict, inp: dict, ia: dict, v: dict, vcm_c
     L += lp5907_lines("U39", "v3v0", p["u39"])
     L += ["C3v0 v3v0 0 %gu" % cap["3V0"],
           "* U24 3V3A (EN on 3V8), U23 1V8 (EN: R308 to 3V8, U50 RESET), U25 3V3D (EN: R104 to 3V8, U23 PG, U51 RESET)",
-          "R308 v3v8 en23 %g" % v["R308"], "R104 v3v8 pg23 %g" % v["R104"]]
-    L += adj("U24", "v3v8", "v3v8", "v3v3a", "pg24") + adj("U23", "v3v8", "en23", "v1v8", "pg23")
+          "R308 %s en23 %g" % ("v3v0" if en3v0 else "v3v8", v["R308"]), "R104 v3v8 pg23 %g" % v["R104"]]
+    if en3v0:
+        L += ["* fix en: U24 EN through a new 10k from 3V0; R308 above is returned to 3V0 (the U23 EN pull-up)",
+              "Ren24 v3v0 en24 %g" % R_EN24]
+    L += adj("U24", "v3v8", "en24" if en3v0 else "v3v8", "v3v3a", "pg24") + adj("U23", "v3v8", "en23", "v1v8", "pg23")
     L += ["* U25 (3V3D): fixed LD39200PU33R, SENSE on OUT, no bypass capacitor; the start-up of Figure 23",
           "XU25 v3v8 pg23 v3v3d pg25 LD39 " + ld(3.3),
           "XU50 v3v8 v1v0 en23 TPS3808 PARAMS: vit=%g hys=%g td=%gm vpor=%g" % (p["tps"]["vit"], p["tps"]["hys"], p["tps"]["td_ms"], P.TPS_VPOR),
@@ -287,16 +300,16 @@ def netlist(p: dict, loads: dict, fit: dict, inp: dict, ia: dict, v: dict, vcm_c
             L.append("Rpu%s v3v3d %s %g" % (nm, node, 3.3 / p["ipu"]))
         else:
             L.append("Rdr%s v3v3d %s %g" % (nm, node, RO_FPGA_HIGH))
-    f3a = p["fix"] == "chosen"
-    r15 = F3A["r15"] if f3a else v["R15"]
+    f3a = "f3a" in flags
+    r15 = p.get("r15_ohm") or (F3A["r15"] if f3a else v["R15"])
     L += ["Bf3d f3d 0 V=limit((V(v3v3d)-%g)*50,0,1)" % p["y2_vstart"],
           "Bosc osc 0 V=delay(V(f3d),%gm)*limit((V(v3v3d)-%g)*50,0,1)" % (p["ty2"], P.U6_VDD_MIN),
           "Bclks clks 0 V=V(v3v3d)*V(osc)", "Rou clks u6o %g" % p["ro"], "R15 u6o clk %g" % r15,
           "R21 clk mux %g" % v["R21"]]
     if f3a:
-        L.append("R997 clk 0 %g" % F3A["rsh"])
+        L.append("R997 clk 0 %g" % (p.get("rsh_ohm") or F3A["rsh"]))
     bat = []
-    if p["fix"] != "none":
+    if "f4e" in flags:
         L.append(bat54c.spice_model("DBAT", P.bat_models()[p["bat"]]))
         bat = list(BAT_NODES)
         L += ["Db%s %s v3v0 DBAT" % (n, n) for n in bat]
@@ -367,6 +380,8 @@ def case_result(tag, p, loads, fit, inp, ia, v, vcm_c, save_traces=False) -> dic
     tt_ms = t * 1e3
     res["t_vcco_vccaux_above_ms"] = float(LIM.time_above_ms(tt_ms, w["v3v3d"], w["v1v8"]))
     res["t_vcco_vccaux_above_up_ms"] = float(LIM.time_above_ms(tt_ms[t < t_off], w["v3v3d"][t < t_off], w["v1v8"][t < t_off]))
+    res["t_3v0_en_ms"] = P._ms(P.first_cross(t, w["v3v0"], P.EN_VIH))      # 3V0 reaches the LD39200 EN high level
+    res["t_3v0_vil_ms"] = P._ms(P.first_cross(t, w["v3v0"], P.EN_VIL))     # ... and the low level (the model's start point)
     res["t_u23_en_ms"] = P._ms(P.first_cross(t, w["en23"], P.EN_VIH))
     res["t_1v0_vit_ms"] = P._ms(P.first_cross(t, w["v1v0"], p["tps"]["vit"] * (1 + p["tps"]["hys"])))
     res["t_u25_en_ms"] = P._ms(P.first_cross(t, w["pg23"], P.EN_VIH))
@@ -401,7 +416,7 @@ def summary(c) -> dict:
     s["t_vcco_vccaux_above_up_ms"] = c["t_vcco_vccaux_above_up_ms"]
     s["t_fall10_ms"] = {r: c["falls"][r]["t_fall10_ms"] for r in c["falls"]}
     s["v_settled"] = {r: c["rails"][r]["v_settled"] for r in c["rails"]}
-    for k in ("t_u23_en_ms", "t_1v0_vit_ms", "t_u25_en_ms", "t_1v8_vit_ms"):
+    for k in ("t_u23_en_ms", "t_1v0_vit_ms", "t_u25_en_ms", "t_1v8_vit_ms", "t_3v0_en_ms", "t_3v0_vil_ms"):
         s[k] = c[k]
     return s
 
