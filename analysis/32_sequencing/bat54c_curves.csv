@@ -1,0 +1,59 @@
+set,x,y,source
+fwd_typ_25c,0.1554,0.1,nexperia-bat54-datasheet p.3 Fig. 1 curve (3) 25 C typical; x VF (V) y IF (mA); read at 400 dpi
+fwd_typ_25c,0.1740,0.2,
+fwd_typ_25c,0.1985,0.5,
+fwd_typ_25c,0.2181,1,
+fwd_typ_25c,0.2396,2,
+fwd_typ_25c,0.2710,5,
+fwd_typ_25c,0.3020,10,
+fwd_typ_25c,0.3447,20,
+fwd_typ_25c,0.3807,30,
+fwd_typ_25c,0.4126,40,
+fwd_typ_25c,0.587,97,"p.3 Fig. 1, the three curves overlap at 97 mA (one line)"
+fwd_max_25c,0.240,0.1,nexperia-bat54-datasheet p.3 Table 7 VF max (pulsed 300 us); x VF (V) y IF (mA)
+fwd_max_25c,0.320,1,
+fwd_max_25c,0.400,10,
+fwd_max_25c,0.500,30,
+fwd_max_25c,0.800,100,
+fwd_typ_125c,0.0169,0.1,nexperia-bat54-datasheet p.3 Fig. 1 curve (1) 125 C typical; x VF (V) y IF (mA); read at 400 dpi
+fwd_typ_125c,0.0284,0.2,
+fwd_typ_125c,0.0520,0.5,
+fwd_typ_125c,0.0741,1,
+fwd_typ_125c,0.1011,2,
+fwd_typ_125c,0.1447,5,
+fwd_typ_125c,0.1895,10,
+fwd_typ_125c,0.2545,20,
+fwd_typ_125c,0.3107,30,
+fwd_typ_125c,0.3611,40,
+fwd_typ_125c,0.587,97,"p.3 Fig. 1, the three curves overlap at 97 mA (one line)"
+fwd_typ_85c,0.0588,0.1,nexperia-bat54-datasheet p.3 Fig. 1 curve (2) 85 C typical; x VF (V) y IF (mA); read at 400 dpi (check only)
+fwd_typ_85c,0.1296,1,
+fwd_typ_85c,0.2334,10,
+fwd_typ_85c,0.3353,30,
+rev_typ_25c,1,0.245,nexperia-bat54-datasheet p.3 Fig. 2 curve (3) 25 C typical; x VR (V) y IR (uA); read at 400 dpi
+rev_typ_25c,3,0.368,
+rev_typ_25c,5,0.484,
+rev_typ_85c,1,19.2,nexperia-bat54-datasheet p.3 Fig. 2 curve (2) 85 C typical; x VR (V) y IR (uA)
+rev_typ_85c,3,23.2,
+rev_typ_85c,5,27.3,
+rev_typ_125c,1,184,nexperia-bat54-datasheet p.3 Fig. 2 curve (1) 125 C typical; x VR (V) y IR (uA)
+rev_typ_125c,3,222,
+rev_typ_125c,5,252,
+rev_max_25c,25,2,nexperia-bat54-datasheet p.3 Table 7 IR max at VR 25 V; x VR (V) y IR (uA)
+cap_typ_25c,0.0,8.0,nexperia-bat54-datasheet p.4 Fig. 3 typical 25 C 1 MHz; x VR (V) y Cd (pF); read at 400 dpi (line half-width 0.08 V)
+cap_typ_25c,0.236,7.0,
+cap_typ_25c,0.405,6.0,
+cap_typ_25c,0.540,5.5,
+cap_typ_25c,0.742,5.0,
+cap_typ_25c,0.979,4.5,
+cap_typ_25c,1.350,4.0,
+cap_typ_25c,1.856,3.5,
+cap_typ_25c,3.0,2.88,
+cap_typ_25c,4.0,2.55,
+cap_typ_25c,5.0,2.32,
+cap_typ_25c,7.5,2.00,
+cap_typ_25c,10,1.81,
+cap_typ_25c,15,1.59,
+cap_typ_25c,20,1.47,
+cap_typ_25c,30,1.41,
+cap_max_25c,1,10,nexperia-bat54-datasheet p.3 Table 7 Cd max at VR 1 V 1 MHz; x VR (V) y Cd (pF)
