@@ -66,6 +66,25 @@ def test_every_fact_and_table_of_the_writeup_is_defined(built):
         assert (DIR / img).exists(), img
 
 
+def test_report_shows_the_sheets_of_the_simulated_circuits_with_their_refdes(built):
+    """The Simulated-circuits rule: the writeup shows the KiCad sheets the LTspice passives bench (sim/passives.asc and .net) comes
+    from, with the refdes each bench part stands for, and every refdes it names is on the schematic through the benches' own list."""
+    text = (DIR / "writeup.md").read_text()
+    imgs = re.findall(r"\]\(build/(m_sch_p\d\.png)\)", text)
+    assert imgs == ["m_sch_p1.png", "m_sch_p2.png", "m_sch_p3.png"]
+    for name in imgs:
+        assert (BUILD / name).stat().st_size > 5000
+    for bench in ("dc18", "dc10", "sh05", "chk99", "split", "pad3", "pad6"):
+        assert f"`{bench}`" in text, bench
+    for ref in ("C42", "C46", "C300", "C11", "C109", "C112", "C48", "L1", "R9", "R11", "R12", "U12", "U3"):
+        assert re.search(rf"\b{ref}\b", text), ref
+    assert (DIR / "sim" / "passives.asc").is_file() and (DIR / "sim" / "passives.net").is_file()
+    sheets = {"m_sch_p1.png": "tx", "m_sch_p2.png": "rx1", "m_sch_p3.png": "mixer"}
+    meth = (DIR / "methods.py").read_text()
+    for key, sheet in zip(("p1", "p2", "p3"), sheets.values()):
+        assert f'"{key}": ("{sheet}"' in meth, key
+
+
 def test_every_fact_has_a_recorded_source(built):
     facts, _ = built
     rows = {r["fact"] for r in csv.DictReader((BUILD / "facts_sources.csv").open())}

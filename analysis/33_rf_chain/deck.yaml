@@ -18,7 +18,7 @@ slides:
   - - Not covered
     - The IF stage, the ADC and the range figure; phase noise; trace impedance and the mask openings; any schematic or layout change.
   - - Evaluations
-    - - '1. Stage table: the level at every node of the TX, LO, PLL and receive paths, typical and at the datasheet corners.'
+    - - '1. Stage table: the level at every node of the TX, LO, PLL and receive paths, typical and at the datasheet minimum and maximum, at 25 C and over the temperature range.'
       - '2. Splitter: how far the unterminated PLL arm moves the TX, LO and PLL levels.'
       - '3. Coupler: the printed coupler Z1 by a field solve: coupling, directivity, through loss.'
       - '4. Receive path: gain and noise figure to the mixer output; the mixer''s bias.'
@@ -183,7 +183,8 @@ slides:
   - - Inputs
     - The netlist (chain files checked against it); datasheets and vendor S-parameter files by manifest id; the splitter bound (method 2); Z1 from the field solve (method 3); the target set.
   - - Conditions
-    - Typical at 25 C; low and high at the datasheet minimum and maximum; the splitter bound as two more corners; ambient 0 to 70 C with the local temperature clamped at each part's rating.
+    - Typical at 25 C; every stage at its datasheet minimum and maximum at 25 C; the minima at 70 C and at the local temperature clamped at 85 C (the VCO and PA curves of tx.py); the maxima at 0 C; the
+      splitter bound as two more corners.
   - - Limits of the model
     - Matched 50 ohm stages except at the splitter; corners stack every extreme at once (bounds, not a distribution); the VCO's maximum power is unpublished, so the high corner keeps the typical VCO.
   size: 11
@@ -204,7 +205,7 @@ slides:
   tag: 'Method 1: Stage table'
   figure: m_levels.png
   bullets:
-  - The datasheet corners span about 10 dB at the SMA; the splitter bound widens it further. The LO's lower edge meets the mixer minimum (item on slide 41); TX power is the item on slide 38.
+  - The datasheet corners at 25 C span about 11 dB at the SMA; the splitter bound widens it further. The LO's lower edge is under the mixer minimum (item on slide 41); TX power is the item on slide 38.
   sources: analysis/33_rf_chain/levels.csv (scenarios tx_*, lo_pa_on_*)
   width: 12.0
 - layout: steps
@@ -550,7 +551,7 @@ slides:
   - 2.7
   row_h: 0.82
   sources: analysis/33_rf_chain model results; docs/findings.md
-  title: 'Bottom line: 2 gaps, 1 marginal, 4 decisions'
+  title: 'Bottom line: 3 gaps, 0 marginal, 4 decisions'
   rows:
   - n: 1
     title: TX power at the worst case
@@ -572,7 +573,7 @@ slides:
       small: Slide 39
   - n: 3
     title: Unterminated PLL arm of the splitter
-    why: 'Dependents: the PLL input (0.4 dB margin at the low bound); the LO under its minimum at the low bound'
+    why: 'Dependents: the PLL input (0.3 dB margin at the low bound); the LO under its minimum at the low bound'
     boards:
       text: TX arm -14.7 to +0.2 dB
     change: Decision needed
@@ -580,13 +581,13 @@ slides:
       text: TX, LO and the PLL input uncertain by up to 15 dB
       small: Slide 40
   - n: 4
-    title: LO drive near the mixer minimum
+    title: LO drive under the mixer minimum at the worst case
     why: 'Dependents: none beyond the TX power'
     boards:
-      text: -9.9 dBm against -10 dBm
-    change: Marginal
+      text: -14.1 dBm against -10 dBm
+    change: Gap
     bought:
-      text: The mixer may run below its LO range on a low unit
+      text: The mixer runs below its LO range on a low unit, and hot
       small: Slide 41
   - n: 5
     title: Mixer outputs below the asked bias
@@ -784,11 +785,11 @@ slides:
   - - Why it matters
     - 'TX power, LO drive and the PLL input all hang on the splitter: the bound decides whether the LO stays inside the mixer''s range.'
   - - Result
-    - TX arm -14.7 to +0.2 dB (matched -6.05); LO at the mixer -18.5 to 7.7 dBm; PLL input -9.6 to -1.6 dBm.
+    - TX arm -14.7 to +0.2 dB (matched -6.05); LO at the mixer -19.7 to 9.3 dBm; PLL input -9.7 to -1.5 dBm.
   - - Limit
     - Mixer LO -10 to +10 dBm; PLL input -10 to 0 dBm (their datasheets).
   - - Margin
-    - LO 8.5 dB under its minimum at the low bound; PLL input 0.4 dB inside at its low bound.
+    - LO 9.7 dB under its minimum at the low bound; PLL input 0.3 dB inside at its low bound.
   - - How obtained
     - 'Method 2: Splitter, slide 12.'
   - - Options
@@ -805,9 +806,9 @@ slides:
   figure: split_options.png
   caption: 'Left: TX arm range with and without the shunt, by the pin''s impedance. Right: the PLL input with each option against its minimum.'
 - layout: summary
-  title: LO drive is only 0.1 dB above the mixer minimum
+  title: LO drive falls 4.1 dB under the mixer minimum at the worst case
   pills:
-  - 'Result: Marginal'
+  - 'Result: Gap'
   tag: Requirement 1
   rows:
   - - Finding
@@ -815,11 +816,11 @@ slides:
   - - Why it matters
     - Below the LO minimum the mixer's gain and noise figure degrade; the LO sets every receive figure.
   - - Result
-    - Typical -3.9 dBm (with 15 dB assumed it was 3.1); datasheet corners -9.9 to 1.4 dBm.
+    - Typical -3.9 dBm (with 15 dB assumed it was 3.1); -11.2 dBm at the datasheet minimums, -13.3 dBm at 70 C, -14.1 dBm at the clamped local temperature of 85 C; 3.9 dBm at the maximums and 0 C.
   - - Limit
     - -10 to +10 dBm at the mixer's LO pins (mixer datasheet).
   - - Margin
-    - 0.1 dB at the datasheet low corner, 6.1 dB typical; the splitter bound takes it under (slide 40).
+    - -4.1 dB at the worst case, -1.2 dB at the minimums at 25 C, 6.1 dB typical; the splitter bound takes it lower (slide 40).
   - - How obtained
     - 'Method 3: Coupler, slide 17; Method 1: Stage table.'
   - - Options
@@ -979,9 +980,9 @@ slides:
     - +1 dBm (LNA datasheet)
     - 11.7 dB
   - - LO against the mixer's maximum
-    - 1.4 dBm at the datasheet high corner
+    - 3.9 dBm at the maximums, 0 C
     - +10 dBm (mixer datasheet)
-    - 8.6 dB
+    - 6.1 dB
   - - Mixer pull-up dissipation
     - 45 mW worst
     - 62.5 mW at 70 C (resistor rating)
@@ -1033,6 +1034,14 @@ slides:
     - '2'
     - Layout
     - Measure the LO with the PA off and the leakage beat at bring-up
+  - - LO drive under the mixer minimum at the worst case
+    - '4'
+    - Layout
+    - Read the LO at the mixer pins on the first board at 0, 25 and 70 C ambient; bring-up
+  - - Loss in the LO path (pad, coupler)
+    - '4'
+    - You
+    - Decide whether to take loss out (a smaller LO pad, a stronger coupler) or to accept and measure; before the order
   - - PLL input impedance
     - '3'
     - Layout
@@ -1090,7 +1099,8 @@ slides:
   - 1.6
   - 1.5
   - 1.2
-  note: The level model's TX column uses the stage table's 0.5 dB coupler loss and no temperature curve; the TX analysis of record is the next slide.
+  note: The level model takes the same six cases as the TX analysis (minimum and maximum figures at 25 C, 70 C, the clamped local temperature and 0 C); the pads, balun, DC blocks and Z1 are 25 C figures;
+    its TX column keeps the stage table's 0.5 dB coupler loss. The TX analysis of record is the next slide.
   sources: analysis/33_rf_chain/level_plan.json (boards.2rx tx, lo, pll)
 - layout: table
   title: TX power at the port in every case

@@ -146,10 +146,16 @@ def cascade(rows: dict, k: int, split: float, t_c: float, *, filter_loss_db: flo
                 pa_margin_abs_in_db=fnum(pa["max_in_dbm"]) - pa_in)
 
 
-def tx_cases(rows: dict, split: tuple, temps: dict, floss: float) -> dict:
-    t_hot, t_cold = temps["hot"], temps["cold"]
+def case_spec(rows: dict, temps: dict) -> dict:
+    """The six cases as (stage index, temperature): 0 typical, 1 lowest, 2 highest figures of the stage table. The local temperature of
+    the PA is clamped at its rated maximum and at the end of the sheets' curves. level_plan.py judges the LO drive and the PLL input at
+    these same cases (one definition)."""
     t_loc = min(float(rows["pa"]["t_corner_max_c"] or rows["pa"]["t_rated_max_c"]), TD.PA_T_DATA_MAX_C)
-    spec = dict(typ=(0, 25.0), min_25=(1, 25.0), tol_low=(1, t_hot), temp_low=(1, t_loc), max_25=(2, 25.0), tol_high=(2, t_cold))
+    return dict(typ=(0, 25.0), min_25=(1, 25.0), tol_low=(1, temps["hot"]), temp_low=(1, t_loc), max_25=(2, 25.0), tol_high=(2, temps["cold"]))
+
+
+def tx_cases(rows: dict, split: tuple, temps: dict, floss: float) -> dict:
+    spec = case_spec(rows, temps)
     return {name: cascade(rows, k, split[k], t, filter_loss_db=floss) for name, (k, t) in spec.items()}
 
 

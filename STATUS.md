@@ -149,7 +149,7 @@ most likely to change the board:
 - **Firmware decimation filter** has no low-pass (7-10 dB of noise floor); ana-04 and the
   firmware requirements.
 - **TX power**: the requirement is 24.4 dBm (lowered from 25 dBm by you, 2026-12-08); the typical chain gives
-  24.43 dBm, a 0.03 dB margin, and the QPA9501 vendor file gives less (finding N7); ana-03.
+  24.4 dBm, no margin, and the QPA9501 vendor file gives less (finding N7); ana-03.
 - **12 V rail 10 uF capacitors** derate about 80 % at 12 V; every analysis uses derated values.
 - **LTC2292 stock**: DigiKey 334 on 2026-12-03, JLC 0. Buy now; the AD9238 is the fallback.
 - **Stock drift**: JLC stock moved under us twice (PAT1220, LT6232CGN). par-21 re-checks; the

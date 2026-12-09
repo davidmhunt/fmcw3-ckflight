@@ -91,6 +91,13 @@ SCH = {
     "m4": ("rx1", ["P1", "C48", "U11", "C46", "U9", "C42"], "Receive sheet 1, boxed: antenna port P1 and its 0.5 pF shunt C48, LNA U11, gain block U9"),
     "m4b": ("mixer", ["U27", "U29", "R49", "R51", "R52", "R53", "R54"],
             "Mixer sheet, boxed: RF balun U27, mixer U29, VSET resistor R49, IF pull-ups R51 to R54"),
+    # the parts the six LTspice benches of passives.py stand for (sim/passives.asc), by the sheet they are on
+    "p1": ("tx", ["R9", "R11", "R12", "U12", "C300", "U3", "C11"],
+           "TX sheet, boxed: splitter R9 R11 R12 (bench split), pad U12 (pad3), C300 and C11 (dc10), LO pad U3 (pad6)"),
+    "p2": ("rx1", ["C48", "L1", "L2", "C46", "C42"],
+           "Receive sheet 1, boxed: C48 (bench sh05), L1 (chk99), L2 (ind06), C46 and C42 (dc18)"),
+    "p3": ("mixer", ["C109", "C110", "C111", "C112"],
+           "Mixer sheet, boxed: the 10 pF DC blocks C109 to C112 (bench dc10)"),
     "m6": ("tx", ["U12", "C300", "U14", "C306", "C307", "R302", "R305", "FB4", "Z1", "U15"],
            "TX sheet, boxed: pad U12, PA U14 with its pin-9 network C306 C307 R305, supply FB4 and R302, coupler Z1, SMA U15"),
 }
@@ -118,12 +125,12 @@ def chart_levels(C):
     lo = ["coupler", "pad_lo", "lo_vias", "balun_lo", "dcblock_lo"]      # in the LO scenarios the coupler row is the coupled port
     fig, axs = plt.subplots(1, 2, figsize=(12.4, 4.7), sharey=False)
     for ax, ids, base, title in ((axs[0], tx, "tx", "TX path: VCO to the SMA"), (axs[1], lo, "lo_pa_on", "LO path: coupled port to the mixer")):
-        rows = {s: C.lv(f"{base}_{s}") for s in ("typ", "low", "high", "bound_low", "bound_high")}
+        rows = {s: C.lv(f"{base}_{s}") for s in ("typ", "low", "low_local", "high", "high_cold", "bound_low", "bound_high")}
         labels = [C.ST[i]["refdes"] if i in C.ST else i for i in ids]
         x = list(range(len(ids)))
         get = lambda sc: [float(rows[sc][i]["p_out_dbm"]) for i in ids]  # noqa: E731
         ax.fill_between(x, get("bound_low"), get("bound_high"), color=AMBER, alpha=0.18, label="with the splitter bound")
-        ax.fill_between(x, get("low"), get("high"), color=TEAL, alpha=0.30, label="datasheet corners")
+        ax.fill_between(x, [min(a, b) for a, b in zip(get("low"), get("low_local"))], [max(a, b) for a, b in zip(get("high"), get("high_cold"))], color=TEAL, alpha=0.30, label="minimum and maximum, 25 C to local temperature")
         ax.plot(x, get("typ"), "o-", color=NAVY, lw=2, label="typical")
         for xi, v in zip(x, get("typ")):
             ax.annotate(f"{v:.1f}", (xi, v), textcoords="offset points", xytext=(0, 7), ha="center", fontsize=9.5, color=NAVY)
@@ -298,7 +305,7 @@ def group_stage_table(C, pos):
         ["Method", "A stage table with typical, minimum and maximum of every gain, noise figure and 1 dB point, each with its datasheet page; a Python cascade in dB node by node (level_plan.py), Friis for noise."],
         ["Parts included", "VCO U10, splitter R9 R11 R12, pad U12, DC block C300, PA U14, coupler Z1, LO pad U3, LO balun U26, PLL U1 (boxed); the receive stages of methods 4 and 5."],
         ["Inputs", "The netlist (chain files checked against it); datasheets and vendor S-parameter files by manifest id; the splitter bound (method 2); Z1 from the field solve (method 3); the target set."],
-        ["Conditions", f"Typical at 25 C; low and high at the datasheet minimum and maximum; the splitter bound as two more corners; ambient {F['t_cold']} to {F['t_hot']} C with the local temperature clamped at each part's rating."],
+        ["Conditions", f"Typical at 25 C; every stage at its datasheet minimum and maximum at 25 C; the minima at {F['t_hot']} C and at the local temperature clamped at {F['tx_clamp']} C (the VCO and PA curves of tx.py); the maxima at {F['t_cold']} C; the splitter bound as two more corners."],
         ["Limits of the model", "Matched 50 ohm stages except at the splitter; corners stack every extreme at once (bounds, not a distribution); the VCO's maximum power is unpublished, so the high corner keeps the typical VCO."]],
         "m_sch_m1.png", "The TX, PLL and LO parts on the TX sheet of the schematic.",
         "analysis/33_rf_chain/build_stages.py, level_plan.py; stages.csv, levels.csv, level_plan.json")]
@@ -312,15 +319,15 @@ def group_stage_table(C, pos):
                          "Noise: Friis over the receive stages (method 4 adds the mixer's both sidebands)",
                          "LO = PA output + Z1 coupled port + route and vias + pad + balun + DC blocks"]),
         ("Values used", [f"TX at the SMA (level model): {F['lp_tx_typ']} dBm typical, {F['lp_tx_low']} to {F['lp_tx_high']} dBm at the corners",
-                         f"LO at the mixer: {F['lo_typ']} dBm typical, {F['lo_low']} to {F['lo_high']} dBm; {F['lo_bound_low']} to {F['lo_bound_high']} dBm with the splitter bound",
-                         f"PLL input: {F['rfin_typ']} dBm typical, {F['rfin_bound_low']} to {F['rfin_bound_high']} dBm with the bound",
+                         f"LO at the mixer: {F['lo_typ']} dBm typical, {F['lo_low_local']} to {F['lo_high_cold']} dBm over the cases; {F['lo_bound_low']} to {F['lo_bound_high']} dBm with the splitter bound",
+                         f"PLL input: {F['rfin_typ']} dBm typical, {F['rfin_low_local']} to {F['rfin_high']} dBm over the cases; {F['rfin_bound_low']} to {F['rfin_bound_high']} dBm with the bound",
                          f"Limits: mixer LO {F['lo_min']} to +{F['lo_max']} dBm, PLL input {F['rfin_min']} to {F['rfin_max']} dBm"])])
     out.append(fig_slide(t, "Stage table: the calculation", "m_calc_stages.png", [
         "Every input is a row of the stage table with its datasheet page and condition; the corners are read from its minimum and maximum columns, never typed in the model."],
         "analysis/33_rf_chain/stages.csv (gain_min_db, gain_max_db, minmax_src); level_plan.json"))
     chart_levels(C)
     out.append(fig_slide(t, "Stage table: the level at every node and corner", "m_levels.png", [
-        f"The datasheet corners span about {float(F['lp_tx_high']) - float(F['lp_tx_low']):.0f} dB at the SMA; the splitter bound widens it further. The LO's lower edge meets the mixer minimum (item on slide {pos['lo']}); TX power is the item on slide {pos['tx']}."],
+        f"The datasheet corners at 25 C span about {float(F['lp_tx_high']) - float(F['lp_tx_low']):.0f} dB at the SMA; the splitter bound widens it further. The LO's lower edge is under the mixer minimum (item on slide {pos['lo']}); TX power is the item on slide {pos['tx']}."],
         "analysis/33_rf_chain/levels.csv (scenarios tx_*, lo_pa_on_*)", width=12.0))
     out.append(steps(t, "Stage table: how to run it and view the results", [
         {"head": "Rebuild the stage table and the levels", "cmd": "./run --native python3 analysis/33_rf_chain/run.py --from build_stages",

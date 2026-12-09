@@ -351,7 +351,7 @@ To do:
   antennas and the chirp are the user's link budget, not requirements; spec-01 awaits review.
 - [x] Does the 1-RX stay a separate design? Decided 2026-12-08: shelved (goal `rx1-shelved`).
 - [ ] TX power: the requirement is 24.4 dBm (the user lowered it from 25 dBm, 2026-12-08); the typical
-  chain gives 24.43 dBm and the worst case is probably short (finding N7): accept, or change a pad
+  chain gives 24.4 dBm and the worst case is probably short (finding N7): accept, or change a pad
   before the PA (ana-03)?
 - [ ] Regulatory: 5.60-5.90 GHz at 24.4 dBm extends past the 5.725-5.875 GHz ISM band (the user's
   position; `analysis/30_requirements/regulatory.md` quotes the texts).

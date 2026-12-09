@@ -3,7 +3,7 @@
 
     ./run uv run python analysis/33_rf_chain/level_plan.py [--targets NAME] [--out DIR] [--print]
 
-Reads the chain files (chain.yaml 2-RX, chain_1rx.yaml 1-RX), stages.csv (step 2: every stage number
+Reads the chain file (chain.yaml, 2-RX), stages.csv (step 2: every stage number
 with its source) and a target set (analysis/targets/NAME.yaml via tools/targets.py), and writes
 
     levels.csv       one row per stage node: running power, gain, cumulative noise figure, margin to the
@@ -62,7 +62,10 @@ F_RF = 5.8e9
 MARGIN_OK_DB = 3.0
 STAGES_CSV = HERE / "stages.csv"
 FIR_COE = HERE / "data" / "fir_hpf_400khz_gain16.coe"
-CHAINS = {"2rx": HERE / "chain.yaml", "1rx": HERE / "chain_1rx.yaml"}
+CHAINS = {"2rx": HERE / "chain.yaml"}
+# The shelved 1-RX (goal rx1-shelved) is not analysed: run() writes no 1-RX result. Its chain file stays as data for the older
+# capability brief (analysis/30_requirements/capability.py), which asks analyse_board for it by name.
+SHELVED_CHAINS = {"1rx": HERE / "chain_1rx.yaml"}
 
 # ---- numbers that stages.csv does not carry (each with its source) ----------------------------------------
 # TX and LO corners: [VCO output dBm, PA gain dB, PA P1dB dBm]; None = the typical row of stages.csv.
@@ -71,22 +74,74 @@ CORNER_SRC = ("the minimum and maximum columns of stages.csv (rows vco and pa): 
               "min 29.5 / max 36 dB, P1dB min +29.5 dBm")
 
 
-def corners(rows: dict) -> dict:
-    """TX and LO corners from the minimum and maximum columns of the stage table (no number typed here)."""
-    vco, pa, cpl = rows["vco"], rows["pa"], rows["coupler_cpl"]
-    # `cpl`: the gain of the coupled port of Z1 on the LO path (openEMS cases over 5.6 to 5.9 GHz, mesh and mask: coupler.json)
-    return {
-        "typ": dict(vco=None, pa_gain=None, pa_p1db=None, cpl=None),
-        "low": dict(vco=num(vco["out_level_min_dbm"]), pa_gain=num(pa["gain_min_db"]), pa_p1db=num(pa["op1db_min_dbm"]), cpl=num(cpl["gain_min_db"])),
-        "high": dict(vco=None, pa_gain=num(pa["gain_max_db"]), pa_p1db=num(pa["op1db_min_dbm"]), cpl=num(cpl["gain_max_db"])),
-    }
+_TX = None
 
 
-def bound_corners(rows: dict) -> dict:
+def tx_module():
+    """analysis/33_rf_chain/tx.py, loaded once: the temperature curves of the VCO and the PA and the definition of the six TX cases are
+    its (one source); this model judges the LO drive and the PLL input at the same cases."""
+    global _TX
+    if _TX is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("rfchain_tx_lp", HERE / "tx.py")
+        _TX = importlib.util.module_from_spec(spec)
+        sys.modules["rfchain_tx_lp"] = _TX
+        spec.loader.exec_module(_TX)
+    return _TX
+
+
+_SPLIT_TOL = None
+
+
+def split_tolerance_range() -> dict:
+    """Both arms of the splitter at the resistor-tolerance corners, ports at 50 ohm (typical, lowest, highest), from splitter.py."""
+    global _SPLIT_TOL
+    if _SPLIT_TOL is None:
+        sp = splitter_module()
+        val, tol, _ = sp.read_board()
+        typ = sp.typical(val["R9"], val["R11"], val["R12"])
+        b = sp.bounds(val["R9"], val["R11"], val["R12"], tol, 0.0, 0.0, 0.0)
+        _SPLIT_TOL = dict(tx=(typ["tx_db"], b["tx_min_db"], b["tx_max_db"]), pll=(typ["pll_db"], b["pll_min_db"], b["pll_max_db"]))
+    return _SPLIT_TOL
+
+
+# the six TX cases of tx.py by the name the level plan uses for the same corner
+CORNER_OF_TX_CASE = {"typ": "typ", "min_25": "low", "max_25": "high", "tol_low": "low_hot", "temp_low": "low_local", "tol_high": "high_cold"}
+
+
+def corners(rows: dict, ambient: dict | None = None) -> dict:
+    """TX, LO and PLL corners: the same six cases as tx.py (no number typed here).
+
+    typ        typical figures, 25 C
+    low        every stage at its datasheet minimum gain (the pad at its maximum loss), VCO minimum power, PA minimum gain and P1dB,
+               resistor tolerance of the splitter, 25 C (tx.py min_25)
+    low_hot    the same at the hot ambient of the requirements, the VCO power and the PA gain moved by the sheets' temperature curves
+    low_local  the same at the local temperature of the PA from ana-01 clamped at its rated maximum and at the end of the curves, 85 C
+    high       every stage at its maximum gain, typical VCO power (the sheet gives no maximum), PA maximum gain, minimum P1dB, 25 C
+    high_cold  the same at the cold ambient of the requirements
+    `k` is 0 typical, 1 the minimum figures, 2 the maximum figures of the stage table; `temp_c` the temperature of the VCO and PA curves.
+    A passive's figures are the stage table's at every temperature (their sheets give no curve; tx.json says so).
+    `ambient` is {cold, hot} of the target set being run; without it the limits file's."""
+    tx = tx_module()
+    spec = tx.case_spec(rows, ambient or tx.RP.temperatures(rows))
+    vco, pa, st = rows["vco"], rows["pa"], split_tolerance_range()
+    out = {}
+    for case, (k, t) in spec.items():
+        name = CORNER_OF_TX_CASE[case]
+        if k == 0:
+            out[name] = dict(k=0, temp_c=t, vco=None, pa_gain=None, pa_p1db=None, split_tx=None, split_pll=None)
+            continue
+        v = num(vco["out_level_min_dbm"]) if k == 1 else num(vco["out_level_dbm"])
+        out[name] = dict(k=k, temp_c=t, vco=v + tx.vco_delta(t), pa_gain=num(pa["gain_min_db" if k == 1 else "gain_max_db"]) + tx.pa_gain_delta(t),
+                         pa_p1db=num(pa["op1db_min_dbm"]), split_tx=st["tx"][k], split_pll=st["pll"][k])
+    return out
+
+
+def bound_corners(rows: dict, ambient: dict | None = None) -> dict:
     """The corners above with the splitter bound of ana-03 step 2 (finding R5) on top: the TX arm and the PLL arm of the
     splitter at their lowest or highest gain over the reflections of the unterminated ADF4158 input, the TX arm and the VCO
     (stages.csv rows split_tx and split_pll, written by splitter.py through build_stages.py)."""
-    c = corners(rows)
+    c = corners(rows, ambient)
     tx, pll = rows["split_tx"], rows["split_pll"]
     return {
         "bound_low": dict(c["low"], split_tx=num(tx["gain_min_db"]), split_pll=num(pll["gain_min_db"])),
@@ -94,8 +149,12 @@ def bound_corners(rows: dict) -> dict:
     }
 
 
-def all_corners(rows: dict) -> dict:
-    return {**corners(rows), **bound_corners(rows)}
+def all_corners(rows: dict, ambient: dict | None = None) -> dict:
+    return {**corners(rows, ambient), **bound_corners(rows, ambient)}
+
+
+# the corners that are the three cases of the audit rule (typical; worst over tolerance, supply and the ambient range; worst with the local temperature)
+CASE_CORNERS = ("typ", "low", "low_hot", "low_local", "high", "high_cold")
 LO_TYP_DBM = 0.0     # adi-adl5802-datasheet p3 Table 1 LO Interface: LO Power typ 0 dBm; the 5.5 GHz figures use it
 # IF circuit values (netlist, sheets mixer and opamp_amp; tests check each against the schematic export)
 IF_VALUES = {
@@ -242,10 +301,15 @@ def build_stages(board: str, chain: dict, rows: dict, path: str, corner: dict | 
             continue                      # the LO ends at the mixer LO pins
         s = stage_from_row(rows[key])
         s.sid = sid
+        k = corner.get("k", 0)
+        if k and key != "mixer":              # every stage at its datasheet minimum (k=1) or maximum (k=2) gain where the table has one
+            g_k = num(rows[key]["gain_min_db" if k == 1 else "gain_max_db"])
+            if g_k is not None:
+                s = s.copy(gain_db=g_k)
         if key == "split_tx" and corner.get("split_tx") is not None:
             s = s.copy(gain_db=corner["split_tx"])
-        if key == "coupler_cpl" and corner.get("cpl") is not None:
-            s = s.copy(gain_db=corner["cpl"])
+        if key == "split_pll" and corner.get("split_pll") is not None:
+            s = s.copy(gain_db=corner["split_pll"])
         if key == "mixer":
             add = mixer_addback_db()
             s = s.copy(gain_db=s.gain_db + add, nf_db=s.nf_db - add,
@@ -307,9 +371,9 @@ def worst_margin(rows: list[dict]) -> dict:
 
 
 # ---- TX, LO, PLL ------------------------------------------------------------------------------------------------
-def tx_plan(board, chain, rows):
+def tx_plan(board, chain, rows, ambient=None):
     res = {}
-    for name, corner in all_corners(rows).items():
+    for name, corner in all_corners(rows, ambient).items():
         st = build_stages(board, chain, rows, "tx", corner)
         tab = cascade(st, vco_dbm(rows, corner))
         pa_out = next(r for r in tab if r["stage"] == "pa")["p_out_dbm"]
@@ -319,12 +383,12 @@ def tx_plan(board, chain, rows):
     return res
 
 
-def lo_plan(board, chain, rows, tx):
+def lo_plan(board, chain, rows, tx, ambient=None):
     """LO drive at the ADL5802 for each corner with the PA on, and the bound with the PA off."""
     lo_row = rows["mixer_lo"]
     lo_min, lo_max = num(lo_row["min_in_dbm"]), num(lo_row["max_in_dbm"])
     res = {"limits": dict(min_dbm=lo_min, max_dbm=lo_max, typ_dbm=LO_TYP_DBM), "on": {}}
-    for name, corner in all_corners(rows).items():
+    for name, corner in all_corners(rows, ambient).items():
         st = build_stages(board, chain, rows, "lo", corner)
         tab = cascade(st, vco_dbm(rows, corner))
         p_pins = tab[-1]["p_out_dbm"]
@@ -350,14 +414,16 @@ def lo_plan(board, chain, rows, tx):
     return res
 
 
-def pll_plan(board, chain, rows):
+def pll_plan(board, chain, rows, ambient=None):
     pll = rows["pll"]
     lo_min, hi = num(pll["min_in_dbm"]), num(pll["max_in_dbm"])
     out = {"limits": dict(min_dbm=lo_min, max_dbm=hi), "corners": {}}
-    for name, corner in all_corners(rows).items():
-        if name == "high":
-            continue                       # the PA is not in the PLL path; high = typ
+    for name, corner in all_corners(rows, ambient).items():
+        # the PA is not in the PLL path: the VCO power (with its temperature curve) and the passives of the path carry the corner
         st = [stage_from_row(rows[s]) for s in chain["paths"]["pll"] if s not in ("vco", "split_in", "pll")]
+        k = corner.get("k", 0)
+        if k:
+            st = [s.copy(gain_db=num(rows[s.sid]["gain_min_db" if k == 1 else "gain_max_db"]) if num(rows[s.sid]["gain_min_db" if k == 1 else "gain_max_db"]) is not None else s.gain_db) for s in st]
         if corner.get("split_pll") is not None:
             st = [s.copy(gain_db=corner["split_pll"]) if s.sid == "split_pll" else s for s in st]
         tab = cascade(st, vco_dbm(rows, corner))
@@ -544,7 +610,7 @@ def adc_peak_v(p_if_dbm: float, f_beat_hz: float, v=IF_VALUES) -> float:
 
 
 def analyse_board(board: str, ts: dict) -> dict:
-    chain = yaml.safe_load(CHAINS[board].read_text())
+    chain = yaml.safe_load({**CHAINS, **SHELVED_CHAINS}[board].read_text())
     rows = load_rows(board)
     P = tgt.params(ts)
     val = lambda k: P[k]["value"]  # noqa: E731
@@ -553,14 +619,14 @@ def analyse_board(board: str, ts: dict) -> dict:
     iso = val("tx_rx_isolation_db")
     a = {k: v[0] for k, v in ASSUMED.items()}
 
-    tx = tx_plan(board, chain, rows)
-    lo = lo_plan(board, chain, rows, tx)
-    pll = pll_plan(board, chain, rows)
+    amb = dict(cold=val("ambient_min_c"), hot=val("ambient_max_c"))
+    tx = tx_plan(board, chain, rows, amb)
+    lo = lo_plan(board, chain, rows, tx, amb)
+    pll = pll_plan(board, chain, rows, amb)
     p_tx = tx["typ"]["sma_dbm"]
     target_tx = val("tx_power_dbm")
     p_used = min(target_tx, p_tx)
-    tx_res = dict(typ_sma_dbm=p_tx, low_sma_dbm=tx["low"]["sma_dbm"], high_sma_dbm=tx["high"]["sma_dbm"],
-                  bound_low_sma_dbm=tx["bound_low"]["sma_dbm"], bound_high_sma_dbm=tx["bound_high"]["sma_dbm"],
+    tx_res = dict({f"{k}_sma_dbm": tx[k]["sma_dbm"] for k in tx},
                   pa_in_dbm=tx["typ"]["pa_in_dbm"], pa_out_dbm=tx["typ"]["pa_out_dbm"],
                   target_dbm=target_tx, shortfall_db=target_tx - p_tx, used_dbm=p_used,
                   reaches_target=p_tx >= target_tx,
@@ -779,11 +845,11 @@ def headlines(snap: dict) -> list:
             ("TX power at the SMA, high corner", round(tx["high_sma_dbm"], 2), "dBm"),
             ("PA margin to its 1 dB point, typical", round(tx["pa_margin_p1db_db"]["typ"], 2), "dB"),
             ("PA margin to its 1 dB point, high corner", round(tx["pa_margin_p1db_db"]["high"], 2), "dB")]
-    for k in ("typ", "low", "high", "bound_low", "bound_high"):
+    for k in (*CASE_CORNERS, "bound_low", "bound_high"):
         rows.append((f"LO at the mixer pins, PA on, {k.replace('_', ' ')}", round(lo["on"][k]["p_mixer_pins_dbm"], 2), "dBm"))
     rows += [("LO at the mixer pins, PA off, upper bound", round(lo["off"]["p_mixer_pins_dbm"], 2), "dBm"),
              ("LO drive, judged at the worst case", lo["status"], "")]
-    for k in ("typ", "low", "bound_low", "bound_high"):
+    for k in (*CASE_CORNERS, "bound_low", "bound_high"):
         rows.append((f"ADF4158 RFIN level, {k.replace('_', ' ')}", round(pll["corners"][k]["rfin_dbm"], 2), "dBm"))
     rows += [("ADF4158 RFIN, judged at the worst case", pll["status"], ""),
              ("ADF4158 phase detector, as built", round(pfd["pfd_hz"] / 1e6, 1), "MHz"),

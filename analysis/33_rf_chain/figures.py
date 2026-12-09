@@ -128,14 +128,16 @@ def facts():
     for k, c in (("lp_tx_typ", "typ_sma_dbm"), ("lp_tx_low", "low_sma_dbm"), ("lp_tx_high", "high_sma_dbm"), ("lp_tx_bound_low", "bound_low_sma_dbm"),
                  ("lp_tx_bound_high", "bound_high_sma_dbm")):
         L(k, lpf, b + ("tx", c), U_TX)
-    for k, c in (("lo_typ", "typ"), ("lo_low", "low"), ("lo_high", "high"), ("lo_bound_low", "bound_low"), ("lo_bound_high", "bound_high")):
+    for k, c in (("lo_typ", "typ"), ("lo_low", "low"), ("lo_low_hot", "low_hot"), ("lo_low_local", "low_local"), ("lo_high", "high"),
+                 ("lo_high_cold", "high_cold"), ("lo_bound_low", "bound_low"), ("lo_bound_high", "bound_high")):
         L(k, lpf, b + ("lo", "on", c, "p_mixer_pins_dbm"), U_LO)
         L(k + "_margin", lpf, b + ("lo", "on", c, "margin_db"), U_LO)
     L("lo_off", lpf, b + ("lo", "off", "p_mixer_pins_dbm"), U_LO)
     R.V("lo_min", lpf, b + ("lo", "limits", "min_dbm"), "{:.0f}")
     R.V("lo_max", lpf, b + ("lo", "limits", "max_dbm"), "{:.0f}")
     L("lo_15db_typ", "overload.json", ("lo", "assumed_15db", "on_typ", "pins_dbm"), U_LO)
-    for k, c in (("rfin_typ", "typ"), ("rfin_low", "low"), ("rfin_bound_low", "bound_low"), ("rfin_bound_high", "bound_high")):
+    for k, c in (("rfin_typ", "typ"), ("rfin_low", "low"), ("rfin_low_hot", "low_hot"), ("rfin_low_local", "low_local"), ("rfin_high", "high"),
+                 ("rfin_high_cold", "high_cold"), ("rfin_bound_low", "bound_low"), ("rfin_bound_high", "bound_high")):
         L(k, lpf, b + ("pll", "corners", c, "rfin_dbm"), U_LO)
         L(k + "_margin", lpf, b + ("pll", "corners", c, "margin_db"), U_LO)
     R.V("rfin_min", lpf, b + ("pll", "limits", "min_dbm"), "{:.0f}")
@@ -246,7 +248,7 @@ def statuses():
     a choice is Decision needed, one whose number is unpublished is Not checked yet."""
     tx = judge(min(v["margin_db"] for v in TXJ["judged"].values()))
     ov = judge(min(OVJ["rx"]["rx_p1"][c]["limiting_p1db"]["margin_db"] for c in ("typ", "tol_high", "temp_high")))
-    lo = judge(min(LP["lo"]["on"][c]["margin_db"] for c in ("typ", "low", "high")))
+    lo = judge(min(LP["lo"]["on"][c]["margin_db"] for c in LP["lo"]["on"] if not c.startswith("bound")))
     return {"tx": tx, "overload": ov, "split": DECIDE, "lo": lo, "mixer": DECIDE, "pin9": DECIDE, "esd": DECIDE, "harm": NOTYET, "rest": MEETS}
 
 
@@ -332,9 +334,10 @@ def chart_split():
 
 def chart_lo():
     on = LP["lo"]["on"]
-    cases = [("typical", on["typ"]["p_mixer_pins_dbm"]), ("datasheet low", on["low"]["p_mixer_pins_dbm"]),
-             ("datasheet high", on["high"]["p_mixer_pins_dbm"]), ("bound low", on["bound_low"]["p_mixer_pins_dbm"]),
-             ("bound high", on["bound_high"]["p_mixer_pins_dbm"])]
+    cases = [("typical", on["typ"]["p_mixer_pins_dbm"]), (f"minimum\n25 C", on["low"]["p_mixer_pins_dbm"]),
+             (f"minimum\n{F['t_hot']} C", on["low_hot"]["p_mixer_pins_dbm"]), (f"minimum\n{F['tx_clamp']} C local", on["low_local"]["p_mixer_pins_dbm"]),
+             ("maximum\n25 C", on["high"]["p_mixer_pins_dbm"]), (f"maximum\n{F['t_cold']} C", on["high_cold"]["p_mixer_pins_dbm"]),
+             ("bound\nlow", on["bound_low"]["p_mixer_pins_dbm"]), ("bound\nhigh", on["bound_high"]["p_mixer_pins_dbm"])]
     lim = LP["lo"]["limits"]
     fig, ax = plt.subplots(figsize=(7.4, 4.8))
     ax.axhspan(lim["min_dbm"], lim["max_dbm"], color=GREEN, alpha=0.10)
@@ -347,7 +350,7 @@ def chart_lo():
     for y, w in ((lim["min_dbm"], "minimum"), (lim["max_dbm"], "maximum")):
         ax.axhline(y, color=RED, ls="--", lw=1.2)
         ax.text(len(cases) - 0.6, y + 0.4, f"mixer LO {w} {y:+g} dBm", ha="right", color=RED, fontsize=9.5)
-    ax.set_xticks(range(len(cases)), [n for n, _ in cases], fontsize=9.5)
+    ax.set_xticks(range(len(cases)), [n for n, _ in cases], fontsize=8.5)
     ax.set_xlim(-0.4, len(cases) - 0.4)
     ax.set_ylim(-22, 13)
     ax.set_ylabel("LO at the mixer pins, PA on (dBm)", fontsize=10)
@@ -469,7 +472,7 @@ def chart_system(marks, status, legend):
     arrow(5.4, y2, 6.0, y2)
     arrow(7.2, y2, 7.9, y2)
     arrow(9.3, y2, 10.8, y2, f"gain {F['rx_gain_typ']} dB, NF {F['rx_nf_typ']} dB", dy=-0.5)
-    arrow(6.25, 3.87, 8.3, 2.13, f"LO {F['lo_typ']} ({F['lo_low']} to {F['lo_high']})", dx=-0.2, dy=0.15)
+    arrow(6.25, 3.87, 8.3, 2.13, f"LO {F['lo_typ']} ({F['lo_low_local']} to {F['lo_high_cold']})", dx=-0.2, dy=0.15)
     for i, (n, text) in enumerate(legend):
         cx, cy = 0.15 + (i % 3) * 4.35, 0.85 - (i // 3) * 0.28
         ax.add_patch(Circle((cx + 0.1, cy), 0.1, color=STATUS_COL[status[n]]))
@@ -502,8 +505,9 @@ def tables():
         rows.append([r["refdes"], name, typ, rng, r["nf_db"] or "-", r["op1db_dbm"] or "-", r["data_basis"]])
     write("stages_deck.csv", ["Refdes", "Stage", "Typical (dB or dBm)", "Minimum to maximum", "NF (dB)", "Output 1 dB point (dBm)", "Basis"], rows)
     rows = []
-    for c, w in (("typ", "typical"), ("low", "datasheet low"), ("high", "datasheet high"), ("bound_low", "splitter bound, low"), ("bound_high", "splitter bound, high")):
-        lo_c, pl = LP["lo"]["on"][c], LP["pll"]["corners"].get(c)       # the PLL input has no high corner (the VCO maximum is unpublished)
+    for c, w in (("typ", "typical, 25 C"), ("low", "minimum, 25 C"), ("low_hot", f"minimum, {F['t_hot']} C"), ("low_local", f"minimum, {F['tx_clamp']} C local"),
+                 ("high", "maximum, 25 C"), ("high_cold", f"maximum, {F['t_cold']} C"), ("bound_low", "splitter bound, low"), ("bound_high", "splitter bound, high")):
+        lo_c, pl = LP["lo"]["on"][c], LP["pll"]["corners"].get(c)
         word = {"pass": MEETS, "marginal": MARGINAL, "fail": GAP}
         rows.append([w, g(LP["tx"][f"{c}_sma_dbm"]), g(lo_c["p_mixer_pins_dbm"]), g(lo_c["margin_db"]), word.get(lo_c["status"], lo_c["status"])]
                     + ([g(pl["rfin_dbm"]), g(pl["margin_db"]), word.get(pl["status"], pl["status"])] if pl else ["-", "-", "-"]))
@@ -556,7 +560,7 @@ def _subst(x, table):
     return x
 
 
-EVALS = [("Stage table", "the level at every node of the TX, LO, PLL and receive paths, typical and at the datasheet corners"),
+EVALS = [("Stage table", "the level at every node of the TX, LO, PLL and receive paths, typical and at the datasheet minimum and maximum, at 25 C and over the temperature range"),
          ("Splitter", "how far the unterminated PLL arm moves the TX, LO and PLL levels"),
          ("Coupler", "the printed coupler Z1 by a field solve: coupling, directivity, through loss"),
          ("Receive path", "gain and noise figure to the mixer output; the mixer's bias"),
@@ -626,12 +630,12 @@ def deck():
         f"Open: your decision (decision {D['split']})."),
         "split_options.png", "Left: TX arm range with and without the shunt, by the pin's impedance. Right: the PLL input with each option against its minimum.",
         "analysis/33_rf_chain/splitter.json, level_plan.json (pll.termination_option); adi-adf4158-datasheet p4, p11; docs/findings.md R5, R10"))
-    items.append(item("lo", f"LO drive is only {F['lo_low_margin']} dB above the mixer minimum", TAG_BAND, STATUS_BY["lo"], Rw(
+    items.append(item("lo", f"LO drive falls {F['lo_low_local_margin'].lstrip('-')} dB under the mixer minimum at the worst case", TAG_BAND, STATUS_BY["lo"], Rw(
         f"The coupler Z1 couples {F['z1_cpl']} dB (field solve), not the {F['z1_nominal']} dB of its name: the LO is {F['z1_vs_name']} dB lower than the plan assumed.",
         "Below the LO minimum the mixer's gain and noise figure degrade; the LO sets every receive figure.",
-        f"Typical {F['lo_typ']} dBm (with {F['z1_nominal']} dB assumed it was {F['lo_15db_typ']}); datasheet corners {F['lo_low']} to {F['lo_high']} dBm.",
+        f"Typical {F['lo_typ']} dBm (with {F['z1_nominal']} dB assumed it was {F['lo_15db_typ']}); {F['lo_low']} dBm at the datasheet minimums, {F['lo_low_hot']} dBm at {F['t_hot']} C, {F['lo_low_local']} dBm at the clamped local temperature of {F['tx_clamp']} C; {F['lo_high_cold']} dBm at the maximums and {F['t_cold']} C.",
         f"{F['lo_min']} to +{F['lo_max']} dBm at the mixer's LO pins (mixer datasheet).",
-        f"{F['lo_low_margin']} dB at the datasheet low corner, {F['lo_typ_margin']} dB typical; the splitter bound takes it under (slide @@split@@).",
+        f"{F['lo_low_local_margin']} dB at the worst case, {F['lo_low_margin']} dB at the minimums at 25 C, {F['lo_typ_margin']} dB typical; the splitter bound takes it lower (slide @@split@@).",
         "Method 3: Coupler, slide @@m3@@; Method 1: Stage table.",
         "More TX drive raises the LO with it (the TX power decision); a closed solder mask over Z1 adds about 1 dB of coupling.",
         "Accept; it follows the TX power decision. Read the LO at the mixer on the first board.",
@@ -714,7 +718,7 @@ def deck():
     marks = {"pa": [N["tx"], N["pin9"]], "pad": [N["tx"]], "split": [N["split"]], "pll": [N["split"]], "z1": [N["lo"]], "lopad": [N["lo"]],
              "mixer": [N["lo"], N["mixer"]], "gain": [N["overload"]], "port": [N["esd"]], "sma": [N["harm"], N["esd"]]}
     legend = [(N["tx"], "TX power at the worst case"), (N["overload"], "Isolation the receiver needs"), (N["split"], "Unterminated PLL arm"),
-              (N["lo"], "LO drive near its minimum"), (N["mixer"], "Mixer output bias"), (N["pin9"], "PA pin 9 not fed"),
+              (N["lo"], "LO drive under the mixer minimum"), (N["mixer"], "Mixer output bias"), (N["pin9"], "PA pin 9 not fed"),
               (N["esd"], "Antenna ports: ESD, DC return"), (N["harm"], "Harmonics not published")]
     chart_system(marks, STATUS, legend)
     add("system", {"layout": "figure", "title": "System picture: the RF chain, its levels and findings", "figure": "rf_chain.png", "width": 12.6,
@@ -765,8 +769,8 @@ def deck():
             "The gain block compresses on the TX leakage", "Slide @@overload@@"),
         row("split", "Unterminated PLL arm of the splitter", f"Dependents: the PLL input ({F['rfin_bound_low_margin']} dB margin at the low bound); the LO under its minimum at the low bound",
             f"TX arm {F['split_tx_lo']} to {F['split_tx_hi']} dB", f"TX, LO and the PLL input uncertain by up to {F['split_spread']} dB", "Slide @@split@@"),
-        row("lo", "LO drive near the mixer minimum", "Dependents: none beyond the TX power", f"{F['lo_low']} dBm against {F['lo_min']} dBm",
-            "The mixer may run below its LO range on a low unit", "Slide @@lo@@"),
+        row("lo", "LO drive under the mixer minimum at the worst case", "Dependents: none beyond the TX power", f"{F['lo_low_local']} dBm against {F['lo_min']} dBm",
+            "The mixer runs below its LO range on a low unit, and hot", "Slide @@lo@@"),
         row("mixer", "Mixer outputs below the asked bias", "Dependents: the mixer's unknown bias setting, its noise figure", f"{F['mix_dc_typ']} V against {F['mix_dc_min']} V",
             "Receive gain and noise are bounds, not guarantees", "Slide @@mixer@@"),
         row("pin9", "PA pin 9 without a supply feed", "Dependents: TX power, PA current", "no feed; the evaluation boards feed it",
@@ -813,7 +817,7 @@ def deck():
     rest_rows = [
         ["PA input against its maximum", f"{F['pa_in_worst']} dBm worst (highest corner)", "+5 dBm (PA datasheet)", f"{F['pa_abs_margin']} dB"],
         ["LNA input against its absolute maximum", f"{F['leak_high']} dBm worst at the placeholder isolation", f"+{F['lna_absmax']} dBm (LNA datasheet)", f"{F['lna_abs_margin']} dB"],
-        ["LO against the mixer's maximum", f"{F['lo_high']} dBm at the datasheet high corner", f"+{F['lo_max']} dBm (mixer datasheet)", f"{F['lo_high_margin']} dB"],
+        ["LO against the mixer's maximum", f"{F['lo_high_cold']} dBm at the maximums, {F['t_cold']} C", f"+{F['lo_max']} dBm (mixer datasheet)", f"{F['lo_high_cold_margin']} dB"],
         ["Mixer pull-up dissipation", f"{F['pullup_mw']} mW worst", f"{F['pullup_rating_mw']} mW at {F['t_hot']} C (resistor rating)", f"{float(F['pullup_rating_mw']) - float(F['pullup_mw']):.0f} mW"],
         ["Coupler Z1 through loss", f"{F['z1_through']} dB with its line loss", "0.5 dB the TX cascade assumes", f"{0.5 - float(F['z1_through']):.1f} dB"]]
     add("rest", {"layout": "table", "title": "The rest meets its limits", "tag": TAG_TX, "size": 12, "max_h": 4.6,
@@ -825,6 +829,8 @@ def deck():
         ["TX power over temperature and frequency", N["tx"], "Layout", "Measure at the port at 0, 25 and 70 C on the first board"],
         ["Isolation the antennas give", N["overload"], "You", f"Set {F['iso_worst']} dB in the antenna design; measure at low drive first"],
         ["PA off-state gain and the leakage delay", N["overload"], "Layout", "Measure the LO with the PA off and the leakage beat at bring-up"],
+        ["LO drive under the mixer minimum at the worst case", N["lo"], "Layout", "Read the LO at the mixer pins on the first board at 0, 25 and 70 C ambient; bring-up"],
+        ["Loss in the LO path (pad, coupler)", N["lo"], "You", "Decide whether to take loss out (a smaller LO pad, a stronger coupler) or to accept and measure; before the order"],
         ["PLL input impedance", N["split"], "Layout", "Network analyser at the PLL pin, then rerun the splitter bound; bring-up"],
         ["Mixer bias voltage and output DC", N["mixer"], "Layout", "Measure at the mixer at bring-up, then rerun the receive model"],
         ["Pin 9 bench test", N["pin9"], "Layout", "Wire from C306 to C303, compare TX power and PA current; bring-up"],
@@ -840,7 +846,7 @@ def deck():
                      "widths": [1.6, 3.6, 1.4, 1.9, 1.0, 1.6, 1.5], "sources": "analysis/33_rf_chain/stages.csv"})
     add("b_levels", {"layout": "table", "title": "TX, LO and PLL input at every level-model corner", "size": 11, "max_h": 4.0, "table": "levels_deck.csv",
                      "widths": [2.2, 1.6, 1.6, 1.4, 1.2, 1.6, 1.5, 1.2],
-                     "note": "The level model's TX column uses the stage table's 0.5 dB coupler loss and no temperature curve; the TX analysis of record is the next slide.",
+                     "note": "The level model takes the same six cases as the TX analysis (minimum and maximum figures at 25 C, 70 C, the clamped local temperature and 0 C); the pads, balun, DC blocks and Z1 are 25 C figures; its TX column keeps the stage table's 0.5 dB coupler loss. The TX analysis of record is the next slide.",
                      "sources": "analysis/33_rf_chain/level_plan.json (boards.2rx tx, lo, pll)"})
     add("b_tx", {"layout": "table", "title": "TX power at the port in every case", "size": 11, "max_h": 4.0, "table": "tx_cases.csv",
                  "widths": [2.6, 1.4, 1.6, 1.6, 1.6, 1.6, 1.6], "sources": "analysis/33_rf_chain/tx.json (cases, judged)"})

@@ -31,357 +31,6 @@
   }
  },
  "boards": {
-  "1rx": {
-   "beat": {
-    "range_at_adc_nyquist_m": 9993.0819,
-    "range_at_analog_3db_m": 439.1528,
-    "range_at_fir_3db_m": 266.7962,
-    "range_at_fw_hpf_m": 199.8616,
-    "range_at_if_max_m": 999.3082,
-    "range_at_output_nyquist_m": 499.6541,
-    "slope_hz_per_s": 300000000000.0,
-    "status": "fail",
-    "target_max_range": {
-     "beat_hz": 3002076.8568,
-     "range_m": 1500
-    }
-   },
-   "board": "1rx",
-   "if_band": {
-    "adc_clock_hz": 40000000.0,
-    "adc_nyquist_hz": 20000000.0,
-    "analog": {
-     "high_3db_hz": 878913.6294,
-     "low_3db_hz": 14659.805,
-     "passband_gain_db": 19.4279
-    },
-    "analog_gain_at_hz": {
-     "100000.0": 19.4279,
-     "1000000.0": 15.6796,
-     "10000000.0": -23.5386,
-     "15000.0": 16.5194,
-     "2000000.0": 9.1205,
-     "3000000.0": 2.9296,
-     "400000.0": 18.8029
-    },
-    "decimation": 20,
-    "fir_corner_3db_hz": 533961.8462,
-    "fir_gain_db": {
-     "0.0": 2.1701,
-     "100000.0": 5.0982,
-     "1000000.0": 24.0944,
-     "10000000.0": 24.0825,
-     "2000000.0": 24.0839,
-     "500000.0": 20.4376
-    },
-    "folds": {
-     "adc": 24.2155,
-     "analog": 1.1331,
-     "output_nyquist_hz": 1000000.0
-    },
-    "fw_hpf_hz": 400000.0,
-    "output_nyquist_hz": 1000000.0,
-    "output_rate_hz": 2000000.0,
-    "target_if_max_hz": 2000000,
-    "target_sample_rate_hz": 5000000
-   },
-   "lo": {
-    "limits": {
-     "max_dbm": 10.0,
-     "min_dbm": -10.0,
-     "typ_dbm": 0.0
-    },
-    "off": {
-     "drive_at_pa_dbm": -7.07,
-     "margin_low_db": -25.96,
-     "note": "upper bound: PA through gain taken as 0 dB; any real off-state isolation lowers the level further, so the mixer has no usable LO without the PA enabled",
-     "p_mixer_pins_dbm": -35.96,
-     "status": "fail"
-    },
-    "on": {
-     "bound_high": {
-      "margin_db": 2.42,
-      "margin_high_db": 2.42,
-      "margin_low_db": 17.58,
-      "p_balun_in_dbm": 8.48,
-      "p_mixer_pins_dbm": 7.58,
-      "status": "marginal",
-      "worst": {
-       "kind": "compression",
-       "margin_db": -4.67,
-       "refdes": "U14",
-       "stage": "pa"
-      }
-     },
-     "bound_low": {
-      "margin_db": -8.54,
-      "margin_high_db": 28.54,
-      "margin_low_db": -8.54,
-      "p_balun_in_dbm": -17.64,
-      "p_mixer_pins_dbm": -18.54,
-      "status": "fail",
-      "worst": {
-       "kind": "compression",
-       "margin_db": 19.68,
-       "refdes": "U14",
-       "stage": "pa"
-      }
-     },
-     "high": {
-      "margin_db": 8.66,
-      "margin_high_db": 8.66,
-      "margin_low_db": 11.34,
-      "p_balun_in_dbm": 2.24,
-      "p_mixer_pins_dbm": 1.34,
-      "status": "pass",
-      "worst": {
-       "kind": "compression",
-       "margin_db": 1.57,
-       "refdes": "U14",
-       "stage": "pa"
-      }
-     },
-     "low": {
-      "margin_db": 0.07,
-      "margin_high_db": 19.93,
-      "margin_low_db": 0.07,
-      "p_balun_in_dbm": -9.03,
-      "p_mixer_pins_dbm": -9.93,
-      "status": "marginal",
-      "worst": {
-       "kind": "compression",
-       "margin_db": 11.07,
-       "refdes": "U14",
-       "stage": "pa"
-      }
-     },
-     "typ": {
-      "margin_db": 6.04,
-      "margin_high_db": 13.96,
-      "margin_low_db": 6.04,
-      "p_balun_in_dbm": -3.06,
-      "p_mixer_pins_dbm": -3.96,
-      "status": "pass",
-      "worst": {
-       "kind": "compression",
-       "margin_db": 9.07,
-       "refdes": "U14",
-       "stage": "pa"
-      }
-     }
-    },
-    "status": "fail",
-    "status_typ": "pass"
-   },
-   "pll": {
-    "corners": {
-     "bound_high": {
-      "margin_db": 1.62,
-      "margin_high_db": 1.62,
-      "margin_low_db": 8.38,
-      "rfin_dbm": -1.62,
-      "status": "marginal"
-     },
-     "bound_low": {
-      "margin_db": 0.38,
-      "margin_high_db": 9.62,
-      "margin_low_db": 0.38,
-      "rfin_dbm": -9.62,
-      "status": "marginal"
-     },
-     "low": {
-      "margin_db": 2.85,
-      "margin_high_db": 7.15,
-      "margin_low_db": 2.85,
-      "rfin_dbm": -7.15,
-      "status": "marginal"
-     },
-     "typ": {
-      "margin_db": 4.15,
-      "margin_high_db": 4.15,
-      "margin_low_db": 5.85,
-      "rfin_dbm": -4.15,
-      "status": "pass"
-     }
-    },
-    "limits": {
-     "max_dbm": 0.0,
-     "min_dbm": -10.0
-    },
-    "status": "marginal",
-    "status_typ": "pass",
-    "termination_option": {
-     "corners": {
-      "bound_high": {
-       "margin_db": 2.445,
-       "margin_low_db": 2.445,
-       "rfin_dbm": -7.555,
-       "status": "marginal"
-      },
-      "bound_low": {
-       "margin_db": -5.555,
-       "margin_low_db": -5.555,
-       "rfin_dbm": -15.555,
-       "status": "fail"
-      },
-      "low": {
-       "margin_db": -3.085,
-       "margin_low_db": -3.085,
-       "rfin_dbm": -13.085,
-       "status": "fail"
-      },
-      "typ": {
-       "margin_db": -0.085,
-       "margin_low_db": -0.085,
-       "rfin_dbm": -10.085,
-       "status": "fail"
-      }
-     },
-     "drive_penalty_bias_only_db": 5.7278,
-     "drive_penalty_db": 5.935,
-     "r_term_ohm": 51.0,
-     "status": "fail"
-    }
-   },
-   "pll_pfd": {
-    "code_comment_limit_hz": 32000000.0,
-    "exceeds": true,
-    "limit_hz": 32000000.0,
-    "n_now": 145.0,
-    "option_r_counter": {
-     "icp_headroom_db": 0.5606,
-     "icp_max_ma": 5.0,
-     "icp_needed_for_same_loop_gain_ma": 9.375,
-     "icp_now_ma": 4.6875,
-     "inband_phase_noise_delta_db": 3.0103,
-     "loop_gain_ratio": 0.5,
-     "n": 290.0,
-     "pfd_hz": 20000000.0,
-     "r_counter": 2
-    },
-    "over_by_hz": 8000000.0,
-    "pfd_hz": 40000000.0,
-    "r_counter": 1,
-    "ref_hz": 40000000.0,
-    "status": "fail"
-   },
-   "rx": {
-    "rx": {
-     "compression": {
-      "basis": "TX leakage at the target set isolation",
-      "isolation_db": 40,
-      "isolation_for_3db_margin_db": 40.8,
-      "limiting": {
-       "antenna_dbm": -13.4,
-       "refdes": "U9",
-       "stage": "p1_gain"
-      },
-      "status": "marginal",
-      "strong_min_range_m": 7.5386,
-      "strong_target": {
-       "antenna_dbm": -13.4,
-       "refdes": "U9",
-       "stage": "p1_gain"
-      }
-     },
-     "if_chain": {
-      "core_gain_db": -2.27,
-      "emf_scale": 0.499
-     },
-     "leakage": {
-      "adc_fs_peak_v": 1.0,
-      "adc_margin_db": 19.6831,
-      "adc_peak_v": 0.1037,
-      "adc_status": "pass",
-      "beat_hz": 300.0,
-      "p_antenna_dbm": -15.6,
-      "p_if_dbm": 4.83,
-      "p_mixer_in_dbm": 7.1,
-      "status": "marginal",
-      "worst": {
-       "kind": "compression",
-       "margin_db": 2.2,
-       "refdes": "U9",
-       "stage": "p1_gain"
-      }
-     },
-     "nf": {
-      "adc_excess_factor": 465.0756,
-      "as_built_with_folding_db": 18.0867,
-      "if_amp_excess_factor": 357.9553,
-      "rf_gain_to_mixer_input_db": 22.7,
-      "to_mixer_input_db": 1.4627,
-      "to_mixer_output_db": 1.7872,
-      "with_if_amp_and_adc_db": 7.7299
-     },
-     "sensitivity": {
-      "as_built": {
-       "max_range_m": 731.9813,
-       "min_signal_dbm": -112.8884,
-       "nf_db": 18.0867,
-       "noise_floor_dbm": -125.8884,
-       "snr_at_target_range_db": 0.5363
-      },
-      "bin_hz": 1000.0,
-      "ideal_filter": {
-       "max_range_m": 1328.686,
-       "min_signal_dbm": -123.2453,
-       "nf_db": 7.7299,
-       "noise_floor_dbm": -136.2453,
-       "snr_at_target_range_db": 10.8932
-      },
-      "rcs_m2": 1.0,
-      "rf_only": {
-       "max_range_m": 1870.6316,
-       "min_signal_dbm": -129.188,
-       "nf_db": 1.7872,
-       "noise_floor_dbm": -142.188,
-       "snr_at_target_range_db": 16.8359
-      },
-      "snr_detect_db": 13.0,
-      "tx_dbm": 24.4
-     },
-     "strong": {
-      "adc_fs_peak_v": 1.0,
-      "adc_margin_db": 0.9503,
-      "adc_peak_v": 0.8964,
-      "adc_status": "marginal",
-      "beat_hz": 40027.6914,
-      "p_antenna_dbm": -30.3496,
-      "p_if_dbm": -9.9196,
-      "p_mixer_in_dbm": -7.6496,
-      "status": "pass",
-      "worst": {
-       "kind": "compression",
-       "margin_db": 16.9496,
-       "refdes": "U9",
-       "stage": "p1_gain"
-      }
-     }
-    }
-   },
-   "tx": {
-    "bound_high_sma_dbm": 34.67,
-    "bound_low_sma_dbm": 10.32,
-    "high_sma_dbm": 28.43,
-    "low_sma_dbm": 18.93,
-    "pa_in_dbm": -7.07,
-    "pa_margin_p1db_db": {
-     "bound_high": -4.67,
-     "bound_low": 19.68,
-     "high": 1.57,
-     "low": 11.07,
-     "typ": 9.07
-    },
-    "pa_out_dbm": 24.93,
-    "reaches_target": true,
-    "shortfall_db": -0.03,
-    "status_pa": "fail",
-    "target_dbm": 24.4,
-    "typ_sma_dbm": 24.43,
-    "used_dbm": 24.4
-   }
-  },
   "2rx": {
    "beat": {
     "range_at_adc_nyquist_m": 9993.0819,
@@ -451,57 +100,99 @@
     },
     "on": {
      "bound_high": {
-      "margin_db": 2.35,
-      "margin_high_db": 2.35,
-      "margin_low_db": 17.65,
-      "p_balun_in_dbm": 8.48,
-      "p_mixer_pins_dbm": 7.65,
+      "margin_db": 0.7,
+      "margin_high_db": 0.7,
+      "margin_low_db": 19.3,
+      "p_balun_in_dbm": 9.3,
+      "p_mixer_pins_dbm": 9.3,
       "status": "marginal",
       "worst": {
        "kind": "compression",
-       "margin_db": -4.67,
+       "margin_db": -5.19,
        "refdes": "U14",
        "stage": "pa"
       }
      },
      "bound_low": {
-      "margin_db": -8.47,
-      "margin_high_db": 28.47,
-      "margin_low_db": -8.47,
-      "p_balun_in_dbm": -17.64,
-      "p_mixer_pins_dbm": -18.47,
+      "margin_db": -9.74,
+      "margin_high_db": 29.74,
+      "margin_low_db": -9.74,
+      "p_balun_in_dbm": -18.58,
+      "p_mixer_pins_dbm": -19.74,
       "status": "fail",
       "worst": {
        "kind": "compression",
-       "margin_db": 19.68,
+       "margin_db": 20.32,
        "refdes": "U14",
        "stage": "pa"
       }
      },
      "high": {
-      "margin_db": 8.59,
-      "margin_high_db": 8.59,
-      "margin_low_db": 11.41,
-      "p_balun_in_dbm": 2.24,
-      "p_mixer_pins_dbm": 1.41,
+      "margin_db": 6.9044,
+      "margin_high_db": 6.9044,
+      "margin_low_db": 13.0956,
+      "p_balun_in_dbm": 3.0956,
+      "p_mixer_pins_dbm": 3.0956,
       "status": "pass",
       "worst": {
        "kind": "compression",
-       "margin_db": 1.57,
+       "margin_db": 1.0144,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "high_cold": {
+      "margin_db": 6.0967,
+      "margin_high_db": 6.0967,
+      "margin_low_db": 13.9033,
+      "p_balun_in_dbm": 3.9033,
+      "p_mixer_pins_dbm": 3.9033,
+      "status": "pass",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 0.2067,
        "refdes": "U14",
        "stage": "pa"
       }
      },
      "low": {
-      "margin_db": 0.14,
-      "margin_high_db": 19.86,
-      "margin_low_db": 0.14,
-      "p_balun_in_dbm": -9.03,
-      "p_mixer_pins_dbm": -9.86,
-      "status": "marginal",
+      "margin_db": -1.1675,
+      "margin_high_db": 21.1675,
+      "margin_low_db": -1.1675,
+      "p_balun_in_dbm": -10.0075,
+      "p_mixer_pins_dbm": -11.1675,
+      "status": "fail",
       "worst": {
        "kind": "compression",
-       "margin_db": 11.07,
+       "margin_db": 11.7475,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "low_hot": {
+      "margin_db": -3.3425,
+      "margin_high_db": 23.3425,
+      "margin_low_db": -3.3425,
+      "p_balun_in_dbm": -12.1825,
+      "p_mixer_pins_dbm": -13.3425,
+      "status": "fail",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 13.9225,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "low_local": {
+      "margin_db": -4.0675,
+      "margin_high_db": 24.0675,
+      "margin_low_db": -4.0675,
+      "p_balun_in_dbm": -12.9075,
+      "p_mixer_pins_dbm": -14.0675,
+      "status": "fail",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 14.6475,
        "refdes": "U14",
        "stage": "pa"
       }
@@ -527,24 +218,52 @@
    "pll": {
     "corners": {
      "bound_high": {
-      "margin_db": 1.62,
-      "margin_high_db": 1.62,
-      "margin_low_db": 8.38,
-      "rfin_dbm": -1.62,
+      "margin_db": 1.52,
+      "margin_high_db": 1.52,
+      "margin_low_db": 8.48,
+      "rfin_dbm": -1.52,
       "status": "marginal"
      },
      "bound_low": {
-      "margin_db": 0.38,
-      "margin_high_db": 9.62,
-      "margin_low_db": 0.38,
-      "rfin_dbm": -9.62,
+      "margin_db": 0.32,
+      "margin_high_db": 9.68,
+      "margin_low_db": 0.32,
+      "rfin_dbm": -9.68,
       "status": "marginal"
      },
+     "high": {
+      "margin_db": 4.0144,
+      "margin_high_db": 4.0144,
+      "margin_low_db": 5.9856,
+      "rfin_dbm": -4.0144,
+      "status": "pass"
+     },
+     "high_cold": {
+      "margin_db": 4.0528,
+      "margin_high_db": 4.0528,
+      "margin_low_db": 5.9472,
+      "rfin_dbm": -4.0528,
+      "status": "pass"
+     },
      "low": {
-      "margin_db": 2.85,
-      "margin_high_db": 7.15,
-      "margin_low_db": 2.85,
-      "rfin_dbm": -7.15,
+      "margin_db": 2.7526,
+      "margin_high_db": 7.2474,
+      "margin_low_db": 2.7526,
+      "rfin_dbm": -7.2474,
+      "status": "marginal"
+     },
+     "low_hot": {
+      "margin_db": 2.4526,
+      "margin_high_db": 7.5474,
+      "margin_low_db": 2.4526,
+      "rfin_dbm": -7.5474,
+      "status": "marginal"
+     },
+     "low_local": {
+      "margin_db": 2.3526,
+      "margin_high_db": 7.6474,
+      "margin_low_db": 2.3526,
+      "rfin_dbm": -7.6474,
       "status": "marginal"
      },
      "typ": {
@@ -564,21 +283,45 @@
     "termination_option": {
      "corners": {
       "bound_high": {
-       "margin_db": 2.445,
-       "margin_low_db": 2.445,
-       "rfin_dbm": -7.555,
+       "margin_db": 2.545,
+       "margin_low_db": 2.545,
+       "rfin_dbm": -7.455,
        "status": "marginal"
       },
       "bound_low": {
-       "margin_db": -5.555,
-       "margin_low_db": -5.555,
-       "rfin_dbm": -15.555,
+       "margin_db": -5.615,
+       "margin_low_db": -5.615,
+       "rfin_dbm": -15.615,
        "status": "fail"
       },
+      "high": {
+       "margin_db": 0.0506,
+       "margin_low_db": 0.0506,
+       "rfin_dbm": -9.9494,
+       "status": "marginal"
+      },
+      "high_cold": {
+       "margin_db": 0.0122,
+       "margin_low_db": 0.0122,
+       "rfin_dbm": -9.9878,
+       "status": "marginal"
+      },
       "low": {
-       "margin_db": -3.085,
-       "margin_low_db": -3.085,
-       "rfin_dbm": -13.085,
+       "margin_db": -3.1824,
+       "margin_low_db": -3.1824,
+       "rfin_dbm": -13.1824,
+       "status": "fail"
+      },
+      "low_hot": {
+       "margin_db": -3.4824,
+       "margin_low_db": -3.4824,
+       "rfin_dbm": -13.4824,
+       "status": "fail"
+      },
+      "low_local": {
+       "margin_db": -3.5824,
+       "margin_low_db": -3.5824,
+       "rfin_dbm": -13.5824,
        "status": "fail"
       },
       "typ": {
@@ -805,16 +548,22 @@
     }
    },
    "tx": {
-    "bound_high_sma_dbm": 34.67,
-    "bound_low_sma_dbm": 10.32,
-    "high_sma_dbm": 28.43,
-    "low_sma_dbm": 18.93,
+    "bound_high_sma_dbm": 35.55,
+    "bound_low_sma_dbm": 9.68,
+    "high_cold_sma_dbm": 30.1533,
+    "high_sma_dbm": 29.3456,
+    "low_hot_sma_dbm": 16.0775,
+    "low_local_sma_dbm": 15.3525,
+    "low_sma_dbm": 18.2525,
     "pa_in_dbm": -7.07,
     "pa_margin_p1db_db": {
-     "bound_high": -4.67,
-     "bound_low": 19.68,
-     "high": 1.57,
-     "low": 11.07,
+     "bound_high": -5.19,
+     "bound_low": 20.32,
+     "high": 1.0144,
+     "high_cold": 0.2067,
+     "low": 11.7475,
+     "low_hot": 13.9225,
+     "low_local": 14.6475,
      "typ": 9.07
     },
     "pa_out_dbm": 24.93,

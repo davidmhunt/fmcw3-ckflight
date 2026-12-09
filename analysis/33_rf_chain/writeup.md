@@ -30,8 +30,9 @@ something the board does not pin down.
   the PLL input to {{fact:rfin_term_typ}} dBm, under its {{fact:rfin_min}} dBm minimum.
 - **LO drive (R6).** The coupler Z1, solved with openEMS, couples {{fact:z1_cpl}} dB at 5.8 GHz, not the {{fact:z1_nominal}}
   dB of its footprint name: the LO is {{fact:lo_typ}} dBm typical (it was {{fact:lo_15db_typ}} dBm with 15 dB) and
-  {{fact:lo_low}} dBm at the datasheet low corner, {{fact:lo_low_margin}} dB above the mixer's {{fact:lo_min}} dBm minimum.
-  Marginal.
+  {{fact:lo_low}} dBm with every stage at its datasheet minimum at 25 C, {{fact:lo_low_hot}} dBm at {{fact:t_hot}} C and
+  {{fact:lo_low_local}} dBm at the local temperature clamped at {{fact:tx_clamp}} C: {{fact:lo_low_local_margin}} dB against the
+  mixer's {{fact:lo_min}} dBm minimum at the worst case, and under it already at 25 C. Gap.
 - **Mixer bias (R8, R11, R12).** The IF outputs are pulled up through 49.9 ohm and sit at {{fact:mix_dc_typ}} V typical
   against the {{fact:mix_dc_min}} V the datasheet asks; the mixer's gain, noise figure and compression are bounds read from
   its curves. Decision needed.
@@ -96,8 +97,9 @@ than the 15 dB the plan assumed.
 
 ![LO at the mixer at each corner](build/lo.png){width=70%}
 
-The PLL input is {{fact:rfin_typ}} dBm typical and {{fact:rfin_low}} dBm at the VCO minimum against {{fact:rfin_min}} to
-{{fact:rfin_max}} dBm; the splitter bound takes it to {{fact:rfin_bound_low}} dBm. With the PA off the LO is at most
+The PLL input is {{fact:rfin_typ}} dBm typical, {{fact:rfin_low}} dBm at the VCO minimum at 25 C, {{fact:rfin_low_hot}} dBm at
+{{fact:t_hot}} C and {{fact:rfin_low_local}} dBm at {{fact:tx_clamp}} C (the VCO's power falls with temperature) against
+{{fact:rfin_min}} to {{fact:rfin_max}} dBm; the splitter bound takes it to {{fact:rfin_bound_low}} dBm. With the PA off the LO is at most
 {{fact:lo_off}} dBm (the PA's off-state gain is unpublished), so the mixer has no LO between ramps.
 
 ![TX arm and PLL input with and without a 51 ohm shunt](build/split_options.png){width=70%}
@@ -155,13 +157,29 @@ ns, {{fact:delay_typ}} ns typical).
 
 {{table:findings.csv}}
 
-# 10. What this report does not cover
+# 10. The simulated passive parts
+
+Six LTspice benches model the passive parts at 5.8 GHz (`sim/passives.net` and `sim/passives.asc`, the same circuit; a test
+compares them). Each is a 1 V AC source behind 50 ohm, the part and 50 ohm loads. The bench names stand for these parts of
+the schematic: `dc18` the 18 pF DC blocks C42 and C46 (C52 and C55 on receive sheet 2), `dc10` the 10 pF DC blocks C300, C11
+and C109 to C112 (C113 and C114), `sh05` the 0.5 pF shunt C48 (C57), `chk99` the choke L1 (L3), `split` the star R9, R11 and
+R12, `pad3` the pad U12 and `pad6` the LO pad U3. L2 (L4) is listed for the record and is not simulated.
+
+![TX sheet: the splitter, pads and DC blocks the benches stand for](build/m_sch_p1.png){width=100%}
+
+![Receive sheet 1: the shunt, choke and DC blocks](build/m_sch_p2.png){width=100%}
+
+![Mixer sheet: the 10 pF DC blocks of the RF and LO inputs](build/m_sch_p3.png){width=100%}
+
+{{table:passives_deck.csv}}
+
+# 11. What this report does not cover
 
 The IF stage, the ADC and the range figure; phase noise; trace impedance and the solder mask openings; any change to the
 schematic or the layout. No quantity here is measured on the board: the bring-up list names the readings that settle each
 open item.
 
-# 11. How to reproduce
+# 12. How to reproduce
 
 ```
 ./run --native python3 analysis/33_rf_chain/run.py          # every model, to the loop's fixed point

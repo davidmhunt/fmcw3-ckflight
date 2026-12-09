@@ -92,7 +92,7 @@ fail or not shown at the worst case, at the cold and the hot end of the required
 
 - **Value.** At least **24.4 dBm** (275 mW) at the TX SMA, over the required ambient.
 - **Why.** The user lowered it from 25 dBm to ease the requirement. rf-01's typical chain gives
-  24.43 dBm, so the typical margin is 0.03 dB and the worst case is probably short (finding N7;
+  24.4 dBm, so the typical margin is nil and the worst case is probably short (finding N7;
   the QPA9501 vendor file gives a lower gain than its datasheet).
 - **Board.** 2-RX. **Status.** Set 2026-12-08.
 - **Verified by.** ana-03 (power at the SMA with its uncertainty and corners), ana-01 (the PA's

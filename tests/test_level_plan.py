@@ -394,7 +394,7 @@ def lp():
 def plan(lp):
     import targets
     ts = targets.load("default")
-    return {b: lp.analyse_board(b, ts) for b in ("2rx", "1rx")}
+    return {b: lp.analyse_board(b, ts) for b in ("2rx",)}      # the 1-RX is shelved and is not analysed (level_plan.run writes no 1-RX result)
 
 
 def test_friis_cascade_hand_worked(lp):
@@ -411,7 +411,7 @@ def test_status_thresholds(lp):
 
 
 def test_tx_levels_hand_worked(plan):
-    for board in ("2rx", "1rx"):
+    for board in ("2rx",):
         tx = plan[board]["tx"]
         # VCO +2 dBm - 6.051 (splitter) - 2.92 (YAT-3A+) - 0.1 (C300) = -7.071 dBm at the PA input
         assert tx["pa_in_dbm"] == pytest.approx(2 - 6.051 - 2.92 - 0.1, abs=0.01)
@@ -424,9 +424,15 @@ def test_tx_levels_hand_worked(plan):
         assert tx["used_dbm"] == tx["target_dbm"] == pytest.approx(24.4)  # the radar is run at the target, backed off 0.03 dB
         # PA input 1 dB point = 33 - 32 + 1 = +2 dBm: margin 9.07 dB typ
         assert tx["pa_margin_p1db_db"]["typ"] == pytest.approx(2 + 7.071, abs=0.01)
-        # corners: low = -1 dBm VCO, 29.5 dB gain: 18.93 dBm; high = 36 dB gain, P1dB 29.5: input P1dB -5.5 dBm
-        assert tx["low_sma_dbm"] == pytest.approx(-1 - 6.051 - 2.92 - 0.1 + 29.5 - 0.5, abs=0.01)
-        assert tx["pa_margin_p1db_db"]["high"] == pytest.approx(29.5 - 36 + 1 + 7.071, abs=0.01)
+        # corners (ana-03 audit): every stage at its datasheet minimum, as tx.py's minimum case: VCO -1 dBm, splitter arm -6.0875 (1 % resistors),
+        # pad 3.5 dB (YAT-3A+ p2 maximum attenuation), C300 0.16, PA 29.5 dB, Z1 through 0.5: 18.25 dBm; high = 36 dB gain, P1dB 29.5: input P1dB -5.5 dBm
+        assert tx["low_sma_dbm"] == pytest.approx(-1 - 6.0875 - 3.5 - 0.16 + 29.5 - 0.5, abs=0.01)
+        # the same minima at 70 C and at the clamped 85 C: the PA's gain curve (31.5 dB at 25 C, 29.0 dB at 85 C, qpa9501 p5) and the VCO's (0 and -0.4 dB, hmc431 p2)
+        # read linearly: at 70 C the PA gives 31.5 - 2.5 * 45 / 60 and the VCO -0.4 * 45 / 60
+        assert tx["low_hot_sma_dbm"] == pytest.approx(tx["low_sma_dbm"] - 2.5 * 45 / 60 - 0.4 * 45 / 60, abs=0.01)
+        assert tx["low_local_sma_dbm"] == pytest.approx(tx["low_sma_dbm"] - 2.5 - 0.4, abs=0.01)
+        # the maxima: PA input 2 - 6.0144 (splitter at its highest) - 2.5 (pad) - 0 (C300) = -6.5144 dBm against an input 1 dB point of 29.5 - 36 + 1
+        assert tx["pa_margin_p1db_db"]["high"] == pytest.approx((29.5 - 36 + 1) - (2 - 6.0144 - 2.5), abs=0.01)
 
 
 def test_lo_drive_hand_worked(plan):
@@ -437,19 +443,29 @@ def test_lo_drive_hand_worked(plan):
     route = cj["lo_path"]["total_db"]                                           # /LO tracks and the two vias
     bands = [v["coupling_band_5p6_5p9_db"] for v in cj["cases"].values()]
     cpl_lo, cpl_hi = max(b[1] for b in bands) + line, min(b[0] for b in bands) + line
-    for board, bal in (("2rx", 0.73), ("1rx", 0.8)):
+    for board, bal in (("2rx", 0.73),):
         lo = plan[board]["lo"]
         # PA out 24.93 - coupling and line - route - 6 (PAT1220) - balun - 0.1 (DC block) at the ADL5802 pins
         assert lo["on"]["typ"]["p_mixer_pins_dbm"] == pytest.approx(24.929 - cpl - route - 6 - bal - 0.1, abs=0.02)
         assert lo["on"]["typ"]["p_balun_in_dbm"] == pytest.approx(24.929 - cpl - route - 6, abs=0.02)
         assert lo["limits"] == dict(min_dbm=-10, max_dbm=10, typ_dbm=0.0)
         assert lo["on"]["typ"]["status"] == "pass"
-        # the datasheet-spread low corner (VCO -1 dBm, PA 29.5 dB, the weakest coupling of the openEMS cases) is inside by under 3 dB
-        low_pa = 18.93 + 0.5                              # the low corner's SMA power plus the 0.5 dB through loss: the PA output
-        assert lo["on"]["low"]["p_mixer_pins_dbm"] == pytest.approx(low_pa - cpl_lo - route - 6 - bal - 0.1, abs=0.03)
-        assert lo["on"]["low"]["status"] == "marginal"
-        assert lo["on"]["high"]["p_mixer_pins_dbm"] == pytest.approx(28.929 - cpl_hi - route - 6 - bal - 0.1, abs=0.03)
+        # every stage at its datasheet minimum at 25 C: VCO -1, splitter -6.0875, pad 3.5, C300 0.16, PA 29.5 dB (PA output 18.7525 dBm); the weakest coupling of the
+        # openEMS cases, route, the PAT1220's -6.3 dB (+-0.3 dB, p1), the balun at its minimum -1.0 dB and 0.16 dB of DC block: under the mixer's -10 dBm
+        pa_low = -1 - 6.0875 - 3.5 - 0.16 + 29.5
+        lo_low = pa_low - cpl_lo - route - 6.3 - 1.0 - 0.16
+        assert lo["on"]["low"]["p_mixer_pins_dbm"] == pytest.approx(lo_low, abs=0.03)
+        assert lo["on"]["low"]["status"] == "fail"
+        # the same at the 70 C ambient and at the 85 C clamp: the PA and VCO curves move the PA output by -1.875 - 0.3 and -2.5 - 0.4 dB
+        assert lo["on"]["low_hot"]["p_mixer_pins_dbm"] == pytest.approx(lo_low - 2.5 * 45 / 60 - 0.4 * 45 / 60, abs=0.03)
+        assert lo["on"]["low_local"]["p_mixer_pins_dbm"] == pytest.approx(lo_low - 2.5 - 0.4, abs=0.03)
+        assert lo["on"]["low_local"]["margin_db"] < lo["on"]["low_hot"]["margin_db"] < lo["on"]["low"]["margin_db"] < 0
+        # the maxima: VCO +2, splitter -6.0144, pad 2.5, no DC block loss, PA 36 dB, the strongest coupling, the pad at -5.7, no balun loss
+        hi = 2 - 6.0144 - 2.5 + 36 - (cpl_hi) - route - 5.7
+        assert lo["on"]["high"]["p_mixer_pins_dbm"] == pytest.approx(hi, abs=0.03)
         assert lo["on"]["high"]["status"] == "pass"
+        # at 0 C: the PA gain curve (33.7 dB at -40 C, 31.5 at 25 C) and the VCO's (-0.1 and 0 dB) read linearly at 0 C
+        assert lo["on"]["high_cold"]["p_mixer_pins_dbm"] == pytest.approx(hi + 2.2 * 25 / 65 - 0.1 * 25 / 65, abs=0.03)
         # ana-03 step 2: with the splitter bound on top (the unterminated ADF4158 input) the low end leaves -10 dBm
         assert lo["on"]["bound_low"]["status"] == "fail"
         assert lo["status"] == "fail"                        # judged at the worst case
@@ -460,12 +476,15 @@ def test_lo_drive_hand_worked(plan):
 
 
 def test_pll_rfin_hand_worked(plan):
-    for board in ("2rx", "1rx"):
+    for board in ("2rx",):
         p = plan[board]["pll"]
         assert p["corners"]["typ"]["rfin_dbm"] == pytest.approx(2 - 6.051 - 0.1, abs=0.01)
         assert p["corners"]["typ"]["status"] == "pass"
-        assert p["corners"]["low"]["rfin_dbm"] == pytest.approx(-1 - 6.051 - 0.1, abs=0.01)
-        assert p["corners"]["low"]["margin_db"] == pytest.approx(-7.151 + 10, abs=0.01) and p["status"] == "marginal"
+        # minimum: VCO -1 dBm, the PLL arm at -6.0875 (1 % resistors), C11 at 0.16 dB; the VCO's curve takes 0.3 dB off at 70 C and 0.4 dB at 85 C
+        assert p["corners"]["low"]["rfin_dbm"] == pytest.approx(-1 - 6.0875 - 0.16, abs=0.01)
+        assert p["corners"]["low_hot"]["rfin_dbm"] == pytest.approx(-1 - 6.0875 - 0.16 - 0.3, abs=0.01)
+        assert p["corners"]["low_local"]["rfin_dbm"] == pytest.approx(-1 - 6.0875 - 0.16 - 0.4, abs=0.01)
+        assert p["corners"]["low_local"]["margin_db"] == pytest.approx(-7.6475 + 10, abs=0.01) and p["status"] == "marginal"
 
 
 def test_pfd_against_the_datasheet_limit(lp):
@@ -528,7 +547,7 @@ def test_mixer_core_does_not_count_the_balun_twice(lp):
 
 
 def test_rx_compression_at_the_isolation_limit_hand_worked(plan):
-    for board, path in (("2rx", "rx_p1"), ("2rx", "rx_p2"), ("1rx", "rx")):
+    for board, path in (("2rx", "rx_p1"), ("2rx", "rx_p2")):
         rx = plan[board]["rx"][path]
         # 24.4 dBm (the target set, 2026-12-08) - 40 dB isolation = -15.6 dBm at the LNA; LNA +13, DC block -0.1:
         # -2.7 dBm at the TRF37A73 input, whose input P1dB is 9.3 - 10.8 + 1 = -0.5 dBm (stages.csv gain 10.8 dB):
@@ -624,7 +643,7 @@ def test_if_noise_hand_worked(lp):
 
 
 def test_adc_full_scale_check(plan):
-    for board, path in (("2rx", "rx_p1"), ("1rx", "rx")):
+    for board, path in (("2rx", "rx_p1"),):
         rx = plan[board]["rx"][path]
         for k in ("leakage", "strong"):
             assert rx[k]["adc_fs_peak_v"] == 1.0
@@ -633,7 +652,7 @@ def test_adc_full_scale_check(plan):
 
 
 def test_beat_frequency_against_the_if_band(plan):
-    for board in ("2rx", "1rx"):
+    for board in ("2rx",):
         b = plan[board]["beat"]
         assert b["target_max_range"]["beat_hz"] == pytest.approx(3.002e6, rel=1e-3)
         assert b["status"] == "fail"                                   # 3 MHz is over the 1 MHz output Nyquist
@@ -647,7 +666,7 @@ def test_beat_frequency_against_the_if_band(plan):
 
 def test_every_check_has_an_explicit_status(plan):
     allowed = {"pass", "marginal", "fail"}
-    for board in ("2rx", "1rx"):
+    for board in ("2rx",):
         p = plan[board]
         assert p["lo"]["status"] in allowed and p["lo"]["off"]["status"] in allowed
         assert p["pll"]["status"] in allowed and p["pll_pfd"]["status"] in allowed
@@ -681,6 +700,7 @@ def test_corner_numbers_are_in_the_stage_sources(lp, rows):
     assert "typ 0 dBm" in by["mixer_lo"]["min_in_src"]
     c = lp.corners(lp.load_rows("2rx"))
     assert (c["low"]["vco"], c["low"]["pa_gain"], c["low"]["pa_p1db"], c["high"]["pa_gain"], c["high"]["pa_p1db"]) == (-1.0, 29.5, 29.5, 36.0, 29.5)
+    assert (c["low"]["k"], c["low_hot"]["k"], c["low_local"]["k"], c["high"]["k"], c["high_cold"]["k"], c["typ"]["k"]) == (1, 1, 1, 2, 2, 0)
 
 
 def test_level_outputs_are_current(lp, tmp_path):
@@ -688,8 +708,8 @@ def test_level_outputs_are_current(lp, tmp_path):
     for name in ("levels.csv", "level_plan.json"):
         assert (tmp_path / name).read_text() == (DIR / name).read_text(), f"{name} is stale: rerun level_plan.py"
     levels = list(csv.DictReader((DIR / "levels.csv").open()))
-    assert {r["board"] for r in levels} == {"2rx", "1rx"}
-    assert {"tx_typ", "lo_pa_on_typ", "lo_pa_off_bound", "pll_typ", "rx_p1_leakage", "rx_p1_strong_target", "rx_leakage"} <= {
+    assert {r["board"] for r in levels} == {"2rx"}      # no 1-RX rows: shelved
+    assert {"tx_typ", "lo_pa_on_typ", "lo_pa_off_bound", "pll_typ", "rx_p1_leakage", "rx_p1_strong_target"} <= {
         r["scenario"] for r in levels}
     summary = json.loads((DIR / "level_plan.json").read_text())
     assert summary["target_set"] == "default" and summary["margin_ok_db"] == 3.0

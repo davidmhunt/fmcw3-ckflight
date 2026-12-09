@@ -333,22 +333,22 @@ findings:
     severity: B
     what: The splitter arm into the ADF4158 has no termination, so TX and LO levels carry up to 3.5 dB of uncertainty
     evidence: >-
-      ana-03 step 2 corrects it (analysis/33_rf_chain/splitter.py, splitter.json; tests/test_rf_chain.py checks it against a
-      nodal circuit solve and the closed form of an ideal star). RFINA sees only R12 and C11, and the ADF4158 datasheet gives no
-      RFIN impedance (R10), so the PLL arm ends in an unknown passive load. The wave that load reflects comes back through the
-      star: the TX arm amplitude is the matched one times (1 + G/2) for a lossless reflection G, so the TX arm gain moves from
-      the matched -6.05 dB by +3.5 dB (an open) down to -6.0 dB (a short): the reviewer's 3.5 dB is the upper end only, the lower
-      end is larger (TX arm -12.0 to -2.5 dB). The level the PLL sees is a generator level (the datasheet's -10 to 0 dBm is
-      referred to 50 ohm), so the pin's own impedance does not move it. With the reflections of the TX arm (pad U12 VSWR 1.7 max,
-      PA S11 -11.2 dB, |G| up to 0.41), of the VCO (return loss 6 dB typical, |G| 0.50) and the resistors at 1 % on top, each at
-      its worst phase at once, the TX arm gain is -14.7 to +0.2 dB (typical -6.05) and the PLL level -8.5 to -3.5 dB (a bound,
-      not a prediction; good to 0.1 dB). Carried into the levels: TX at the SMA 10.3 dBm to a linear 34.7 dBm against 24.43 typical
-      (the PA is then 4.7 dB past its 1 dB input point, so the upper figure is overstated); LO at the mixer -11.0 to +13.3 dBm
-      against its -10 to +10 dBm range (typical +3.1, datasheet-spread high corner +7.1; with the 15 dB coupler of step 2; with the
-      computed Z1 of step 3 (R6) the bound is -18.5 to +7.7 dBm, 8.5 dB under the minimum at the bottom and 2.4 dB inside at the top,
-      typical -3.9): outside at both ends in step 2, outside at the bottom only with Z1; ADF4158 RFIN
-      -9.6 to -1.6 dBm against -10 to 0 dBm (typical -4.15): 0.4 dB inside at the bottom. The upstream board ran with this
-      split, so the typical case is workable; the bound says what a first board can show. Checked; inherited
+      ana-03 step 2 corrects it (analysis/33_rf_chain/splitter.py, splitter.json; tests/test_rf_chain.py checks it against a nodal
+      circuit solve and the closed form of an ideal star). RFINA sees only R12 and C11, and the ADF4158 datasheet gives no RFIN
+      impedance (R10), so the PLL arm ends in an unknown passive load. The wave that load reflects comes back through the star: the TX
+      arm amplitude is the matched one times (1 + G/2) for a lossless reflection G, so the TX arm gain moves from the matched -6.05 dB
+      by +3.5 dB (an open) down to -6.0 dB (a short): the reviewer's 3.5 dB is the upper end only, the lower end is larger (TX arm
+      -12.0 to -2.5 dB). The level the PLL sees is a generator level (the datasheet's -10 to 0 dBm is referred to 50 ohm), so the
+      pin's own impedance does not move it. With the reflections of the TX arm (pad U12 VSWR 1.7 max, PA S11 -11.2 dB, |G| up to
+      0.41), of the VCO (return loss 6 dB typical, |G| 0.50) and the resistors at 1 % on top, each at its worst phase at once, the TX
+      arm gain is -14.7 to +0.2 dB (typical -6.05) and the PLL level -8.5 to -3.5 dB (a bound, not a prediction; good to 0.1 dB).
+      Carried into the levels: TX at the SMA 9.7 dBm to a linear 35.5 dBm against 24.4 typical (the PA is then 5.2 dB past its 1 dB
+      input point, so the upper figure is overstated; the bound sits on every stage's datasheet minimum or maximum at 25 C); LO at the
+      mixer -11.0 to +13.3 dBm against its -10 to +10 dBm range (typical +3.1, datasheet-spread high corner +7.1; with the 15 dB
+      coupler of step 2; with the computed Z1 of step 3 (R6) the bound is -19.7 to +9.3 dBm, 9.7 dB under the minimum at the bottom
+      and 0.7 dB inside at the top, typical -3.9): outside at both ends in step 2, outside at the bottom only with Z1; ADF4158 RFIN
+      -9.7 to -1.5 dBm against -10 to 0 dBm (typical -4.2): 0.3 dB inside at the bottom. The upstream board ran with this split, so
+      the typical case is workable; the bound says what a first board can show. Checked; inherited
     answered_by: ana-03 (step 2)
     options: >-
       A 51 ohm shunt footprint at the pin (evaluated, step 2): for a pin of at least 100 ohm it holds the TX arm to -8.2 to
@@ -360,25 +360,33 @@ findings:
     status: corrected
   - id: R6
     board: 2-RX
-    severity: C
-    what: The coupler Z1 was never computed and the mixer LO level depends on it dB for dB
+    severity: B
+    what: The coupler Z1 was never computed, the mixer LO level depends on it dB for dB, and at the worst case the LO is under the mixer's minimum
     evidence: >-
-      ana-03 step 3 (analysis/33_rf_chain/coupler_sim.py, coupler.py, coupler.json; openEMS, the footprint geometry read from the board
-      file on JLC06161H-3313, 0.17 mm tracks, as built with the mask openings over the coupler copper, R7). The coupling is 20.9 dB at
-      5.8 GHz (20.8 to 21.0 dB over 5.6 to 5.9 GHz; 20.8 to 21.3 dB at 5.8 GHz over the three mesh steps, so 0.5 dB from the mesh), not the 15 dB of
-      the footprint name and 1.9 dB more than the reviewer's closed form of 19 dB. With 15 um or 30 um of solder mask on the line the
-      coupling is 20.3 or 19.8 dB (1.1 dB of spread) and the directivity rises from 5 dB bare to 13 dB; the through loss of Z1 is
-      0.3 dB (the stage table assumed 0.5). The LO drop from the PA output to the mixer pins, with the 0.85 dB of the
-      board route (/LO and Net-(U3-Pad2) with two vias, analysis 18's loss data), is 22.0 dB (21.8 to 22.1 over the band), 7.0 dB more
-      than the 15 dB case. The LO at the mixer is then -3.9 dBm typical (was +3.1 dBm with 15 dB; the reviewer's closed form gave -2 to
-      +1 dBm), -9.9 dBm at the datasheet low corner, 0.1 dB above the mixer's -10 dBm minimum, and +1.4 dBm at the high corner, inside
-      the -10 to +10 dBm range at all three; with the splitter bound of R5 the range is -18.5 to +7.7 dBm. No measured S-parameters of
-      Z1 exist; the model is lossless, zero-thickness copper, without the ground pour, board edge or SMA launch
+      ana-03 step 3 (analysis/33_rf_chain/coupler_sim.py, coupler.py, coupler.json; openEMS, the footprint geometry read from the
+      board file on JLC06161H-3313, 0.17 mm tracks, as built with the mask openings over the coupler copper, R7). The coupling is 20.9
+      dB at 5.8 GHz (20.8 to 21.0 dB over 5.6 to 5.9 GHz; 20.8 to 21.3 dB at 5.8 GHz over the three mesh steps, so 0.5 dB from the
+      mesh), not the 15 dB of the footprint name and 1.9 dB more than the reviewer's closed form of 19 dB. With 15 um or 30 um of
+      solder mask on the line the coupling is 20.3 or 19.8 dB (1.1 dB of spread) and the directivity rises from 5 dB bare to 13 dB;
+      the through loss of Z1 is 0.3 dB (the stage table assumed 0.5). The LO drop from the PA output to the mixer pins, with the 0.85
+      dB of the board route (/LO and Net-(U3-Pad2) with two vias, analysis 18's loss data), is 22.0 dB (21.8 to 22.1 over the band),
+      7.0 dB more than the 15 dB case. The LO at the mixer is then -3.9 dBm typical (was +3.1 dBm with 15 dB; the reviewer's closed
+      form gave -2 to +1 dBm), inside the -10 to +10 dBm range. Judged at the worst case, as the corner rules ask (the same six cases
+      as tx.py): with every stage at its datasheet minimum at 25 C (VCO -1 dBm, splitter at its resistor tolerance, pad U12 at 3.5 dB,
+      PA 29.5 dB, the weakest coupling of the cases, the LO pad U3 at 6.3 dB, the balun at 1.0 dB) the LO is -11.2 dBm, 1.2 dB under
+      the mixer's -10 dBm minimum; at the 70 C ambient -13.3 dBm and with the local temperature clamped at 85 C -14.1 dBm (the PA's
+      gain curve and the VCO's power curve, qorvo-qpa9501-datasheet p5 and adi-hmc431lp4-datasheet p2), 4.1 dB under; the maxima give
+      +3.1 dBm at 25 C and +3.9 dBm at 0 C, inside the range. The corners stack every extreme at once, so they are bounds and not a
+      distribution, and the passives (pads, balun, DC blocks, Z1) are 25 C figures because their sheets give no curve. The earlier
+      statement of -9.9 dBm and 0.1 dB of margin used the pad U12 at its typical loss and no temperature, and is withdrawn. With the
+      splitter bound of R5 the range is -19.7 to +9.3 dBm. No measured S-parameters of Z1 exist; the model is lossless, zero-thickness
+      copper, without the ground pour, board edge or SMA launch
     answered_by: ana-03 (step 3, the openEMS run recorded with friday result write ana-03); lay-04 for the mask openings (R7); lay-03 (bring-up, LO level at the mixer)
     options: >-
-      Record it: the LO level carries 22 dB of drop and only 0.1 dB at the low corner, so no further loss may be added in the LO path
-      (the mask over Z1 moves the coupling by 1.1 dB); measure the LO at the mixer on the first
-      board; a different coupler value is the user's decision
+      A typical unit has 6.1 dB of margin and a low or hot unit does not (a gap of 1.2 to 4.1 dB), so: measure the LO at the mixer on
+      the first board (the bring-up reading that settles it) and add no loss to the LO path (the mask over Z1 moves the coupling by
+      1.1 dB); or take loss out of it, e.g. a smaller pad U3 or a stronger coupler, where each dB gained also moves the high end (+3.9
+      dBm at the maxima against +10 dBm, so about 6 dB of room); the choice of the part is the user's decision
     status: corrected
   - id: R7
     board: 2-RX
@@ -527,16 +535,19 @@ findings:
     severity: B
     what: The TX power requirement of 24.4 dBm has no margin at the typical case and is not met at any worst case
     evidence: >-
-      ana-03 step 6 (tx.py, tx.json). Typical 24.4 dBm at 25 C, +-0.6 dB (the typical figure's source disagreements: the PA's table gain 32 dB, its graph
-      31.5 dB and its S-parameter file 30.94 dB, which alone gives 23.4 dBm; the coupler's assumed 0.5 dB loss against the 0.29 dB of the openEMS run, +0.2 dB), against 24.4
-      dBm (REQ-04): margin 0.0 dB. With every stage at its datasheet minimum at 25 C 18.3 dBm (6.1 dB short); at the 70 C ambient 16.1 dBm and with the local
-      temperature clamped at 85 C 15.4 dBm (9 dB short; these stack the VCO's minimum, the PA's minimum gain and the pad's maximum loss, so they are bounds and not a
-      distribution). The part that is new is the PA's temperature curve (qorvo-qpa9501-datasheet p5, which the stage table had marked as 25 C only): its gain
-      falls from 31.5 dB at 25 C to 29.0 dB at 85 C (-1.9 dB at 70 C, +-0.3 dB), and the VCO's power by 0.4 dB at 85 C (adi-hmc431lp4-datasheet p2), so even a typical unit
-      is at 22.3 dBm at the 70 C ambient and 21.5 dBm at 85 C: 2 to 3 dB under the requirement. The highest case, 29.3 dBm at 25 C and 30.2 dBm at 0 C, puts the PA at its minimum 1 dB
-      point (29.5 dBm) or past it (the small-signal level is then an overstatement). The splitter bound of R5 moves the typical level by -8.6 dB (15.8 dBm) down; the up end
-      puts the PA past its 1 dB input point and has no usable level. Model range: 5.6 to 5.9 GHz, the sheets' curves from -40 to 85 C (no reading above 85 C); no measured TX
-      power exists to anchor it (the survey has none), the S-parameter file is the anchor that does not come from the table
+      ana-03 step 6 (tx.py, tx.json). Typical 24.4 dBm at 25 C, +-0.5 dB (the typical figure's source disagreements: the PA's table
+      gain 32 dB, its graph 31.5 dB and its S-parameter file 30.94 dB, which alone gives 23.4 dBm; the coupler's assumed 0.5 dB loss
+      against the 0.29 dB of the openEMS run, +0.2 dB), against 24.4 dBm (REQ-04): margin 0.0 dB. With every stage at its datasheet
+      minimum at 25 C 18.3 dBm (6.1 dB short); at the 70 C ambient 16.1 dBm and with the local temperature clamped at 85 C 15.4 dBm (9
+      dB short; these stack the VCO's minimum, the PA's minimum gain and the pad's maximum loss, so they are bounds and not a
+      distribution). The part that is new is the PA's temperature curve (qorvo-qpa9501-datasheet p5, which the stage table had marked
+      as 25 C only): its gain falls from 31.5 dB at 25 C to 29.0 dB at 85 C (-1.9 dB at 70 C, +-0.3 dB), and the VCO's power by 0.4 dB
+      at 85 C (adi-hmc431lp4-datasheet p2), so even a typical unit is at 22.3 dBm at the 70 C ambient and 21.5 dBm at 85 C: 2 to 3 dB
+      under the requirement. The highest case, 29.3 dBm at 25 C and 30.2 dBm at 0 C, puts the PA at its minimum 1 dB point (29.5 dBm)
+      or past it (the small-signal level is then an overstatement). The splitter bound of R5 moves the typical level by -8.6 dB (15.8
+      dBm) down; the up end puts the PA past its 1 dB input point and has no usable level. Model range: 5.6 to 5.9 GHz, the sheets'
+      curves from -40 to 85 C (no reading above 85 C); no measured TX power exists to anchor it (the survey has none), the S-parameter
+      file is the anchor that does not come from the table
     answered_by: >-
       ana-03 (step 6); the user decides how the requirement is met; lay-03 (bring-up, TX power at the SMA at 5.6, 5.8 and 5.9 GHz
       over temperature, R17)
@@ -650,7 +661,7 @@ findings:
   - id: N7
     board: 2-RX
     severity: B
-    what: "TX power: the typical chain gives 24.43 dBm against the 24.4 dBm requirement, a 0.03 dB typical margin; the worst case is probably short"
+    what: "TX power: the typical chain gives 24.4 dBm (+-0.5) against the 24.4 dBm requirement, no typical margin; the worst case is probably short"
     evidence: "rf-01 typical and corners (BP-01, BP-02); the QPA9501 vendor file gives about 23.2 to 23.4 dBm (review, 02_pa); the PA drive is about -7.1 dBm; ana-01 step 4 puts the PA junction at 70 C in still air at 200 C typical and 324 C worst case against 170 C (P9), so the power at the hot end also depends on the heat path"
     answered_by: ana-03 (power at the SMA with its uncertainty); ana-01 (PA junction temperature at 70 C)
     options: A smaller pad before the PA; a different PA drive; accept
