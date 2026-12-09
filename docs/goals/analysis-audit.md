@@ -1,5 +1,5 @@
 # analysis-audit: Finished analyses brought up to the audit of 2026-12-08
-Status: blocked: ana-12
+Status: running
 Base: friday/analysis
 Land: pr
 
