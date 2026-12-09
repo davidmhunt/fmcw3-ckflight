@@ -433,7 +433,7 @@ def build() -> dict:
 
 def handover(paths: dict, mixers: dict, th: dict, temps: dict) -> dict:
     """The data ana-04 and ana-06 read: gain and noise figure to the mixer output, the noise at the mixer output, the Thevenin
-    source, the mixer's compression point. The leakage level and delay of step 5 join this block there."""
+    source, the mixer's compression point. The leakage level and delay of step 5 are the `handover` block of overload.json."""
     out = {}
     for path, res in paths.items():
         out[path] = {c: dict(g_pre_db=r["g_pre_db"], g_core_db=r["g_core_db"], gain_to_mixer_output_db=r["gain_to_mixer_output_db"],

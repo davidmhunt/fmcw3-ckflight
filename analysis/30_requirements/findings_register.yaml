@@ -240,11 +240,30 @@ findings:
   - id: R4
     board: 2-RX
     severity: B
-    what: Receive overload margin is thinner than rf-01's 2.17 dB
-    evidence: At rf-01's own corners the margin is -0.8 to -4.8 dB; U9 and U13 run from the 3.0 V rail (datasheet minimum 3.0 V); the LNA absolute maximum input is +1 dBm; no ESD part or DC return at the antenna ports; inherited
-    answered_by: ana-03 (the isolation the receiver tolerates, BP-22)
-    options: An isolation requirement (about 41 dB typical, 48 dB at corners; now a reported capability) and a bring-up rule
-    status: open
+    what: Receive overload margin is thinner than rf-01's 2.17 dB; the isolation the receiver tolerates is about 41 dB typical, 49 dB at the worst case and 56 dB with the mixer's derived 1 dB point
+    evidence: >-
+      ana-03 step 5 (analysis/33_rf_chain/overload.py, overload.json, overdata.py). TX power at the SMA is 18.3 / 24.4 / 29.3 dBm
+      (low / typical / high; 0.86 W at the high). At the target set's 40 dB placeholder the leakage at the RX port is -15.6 dBm
+      typical and -10.7 dBm at the worst case, and the second gain block U9 is first to leave its 1 dB point: margin +2.2 dB typical
+      (rf-01's figure), -5.8 dB at the worst case (gain blocks at the pin's 3.06 V and 0 to 70 C, input 1 dB point -0.5 dBm). The
+      isolation for the 3 dB margin criterion (limits.yaml tx_rx_isolation_min_db) is 40.8 dB typical and 48.9 dB at the worst case
+      (U9), the same at the 85 C clamp; the mixer U29 sets 55.9 dB if its 1 dB point is the lowest derived over the VSET span (3.35
+      dBm at the balun output; published at 5 V only, R11), and the small-signal margin there is overstated once U9 compresses, so
+      the first stage to compress is the headline. The LNA's absolute maximum input (+1 dBm, enabled: the enable pin is tied to the
+      LNA supply through R22/R23, so it applies whenever the board is powered) is reached at 28.3 dB of attenuation at the high TX
+      power (31.3 dB with the margin); the first stage past its absolute maximum is U9 at 35.3 dB. A linear LNA needs 37.3 dB. The
+      LO at the mixer with the PA on is -3.9 dBm typical with the Z1 coupler (3.1 dBm with the stage table's 15 dB coupler; the
+      mixer needs -10 to +10); with the PA off at most -35.9 dBm (-28.9 dBm), 26 dB (19 dB) under the minimum, so the mixer has no LO
+      in the gap; the PA's off-state isolation is unpublished, so this is an upper bound. The leakage beat is 300 Hz (target-set
+      chirp) or 8 kHz (as built) for a 1 ns path, 0.1 to 3 m of path gives 0.3 to 10 ns. No DC return or ESD part at the antenna
+      ports: R14
+    answered_by: ana-03 (step 5); the user's antenna design sets the isolation (BP-22); R15 names what the board's bring-up measures
+    options: >-
+      Treat 49 dB (56 dB if VSET is low) as the isolation the receiver tolerates at full TX power, or reduce the drive: each dB off
+      the PA is a dB of margin; as a bring-up rule keep the TX to a rated 50 ohm load (0.9 W) before the PA is enabled and never
+      connect an antenna with less than 28 dB of TX-to-RX attenuation to a powered board; an attenuator at the RX port is a user
+      decision (a 3 dB pad costs 3 dB of noise figure)
+    status: corrected
   - id: R5
     board: 2-RX
     severity: B
@@ -372,6 +391,40 @@ findings:
       published, which step 1's table said it was not (corrected)
     answered_by: ana-03 (rx_path.py); measure the supply at U9 pin 1 at bring-up
     options: Record it; no change needed on the figures
+    status: open
+  - id: R14
+    board: 2-RX
+    severity: B
+    what: The antenna ports (LNA inputs, PA output) have no ESD part and no DC return, and both RF chips are low-rated
+    evidence: >-
+      ana-03 step 5 (overload.py, the netlist). The nets at the two LNA inputs and the TX output hold only the listed pins; the
+      LNA's RF input (SKY65404-31, p1 Figure 1) and the PA's output (QPA9501, p1 block diagram) are capacitor-coupled inside, so
+      nothing returns a static charge to ground. The LNA is rated HBM Class 0 (150 V; CDM 500 V; the sheet warns of kilovolt
+      discharges) and the PA Class 1C (1000 V guaranteed). The project has no ESD requirement: as what-ifs, a 2 kV contact
+      discharge (JS-001 network, 100 pF through 1500 ohm: 1.3 A peak, 200 uJ) is 13 times the LNA's rating and 2 times the PA's
+      class floor. Options as ideal shunt elements on the 50 ohm line at 5.6 to 5.9 GHz: a shorted quarter-wave stub (7.8 mm
+      on the board's line, loss at most 0.003 dB, DC short), a shunt inductor (22 nH 0.00 dB, 10 nH 0.02 dB, 5.6 nH 0.07 dB; DC
+      short), or a low-capacitance diode (0.1 pF 0.04 dB, 0.2 pF 0.15 dB, 0.5 pF 0.84 dB; clamps, no DC path unless biased). Each
+      moves the effective match capacitance of the port; the part's own parasitics and the clamp's linearity (a diode on the RX
+      input conducts near the LNA's +1 dBm) are not modelled
+    answered_by: ana-03 (step 5, options); the user's decision on an ESD level and a part; ana-08 for the handling note
+    options: >-
+      Record it and handle the board with ESD precautions until a level is set; or a user decision on a shunt element at each
+      antenna port (stub or inductor for a DC return with the lowest loss), re-run overload.py --set shunt_l_nh=V --set esd_c_pf=V
+    status: open
+  - id: R15
+    board: 2-RX
+    severity: C
+    what: The overload figures rest on three quantities the board cannot give, namely the TX-to-RX isolation, the PA's off-state gain and the leakage delay
+    evidence: >-
+      ana-03 step 5. The isolation is the target set's 40 dB placeholder (the user's antenna and cable); the QPA9501 gives no
+      disabled-state isolation, so the PA-off LO level is an upper bound (0 dB through gain assumed); the leakage delay is assumed 1
+      ns (0.1 to 3 m of path, 0.3 to 10 ns), setting a beat of 300 Hz to 8 kHz with the target-set or as-built chirp
+    answered_by: >-
+      lay-03 (bring-up, measure the TX-to-RX isolation with the antennas connected at low drive first, the LO level at the mixer
+      with the PA off, and the leakage beat on the ADC); ana-03 reruns overload.py --set tx_rx_isolation_db=V --set
+      pa_off_gain_db=V --set leak_delay_ns=V
+    options: Measure them on the first board, then rerun overload.py with the measured values
     status: open
   - id: I1
     board: 2-RX

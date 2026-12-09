@@ -1,0 +1,2292 @@
+{
+ "dc_return": {
+  "match_c_pf": 0.5,
+  "nets": {
+   "Net-(U11-RF_IN)": [
+    "C48.1",
+    "P1.1",
+    "U11.3"
+   ],
+   "Net-(U15-Pad1)": [
+    "U15.1",
+    "Z1.2"
+   ],
+   "Net-(U16-RF_IN)": [
+    "C57.1",
+    "P2.1",
+    "U16.3"
+   ]
+  },
+  "verdict": "no DC path to ground on any of the three antenna ports: each net holds the connector, the 0.5 pF shunt (C48, C57) and the chip pin; RF_IN of the LNA and RFOUT of the PA are capacitor-coupled inside the parts"
+ },
+ "esd": {
+  "rx": {
+   "cdm_v": 500.0,
+   "hbm_class": "Class 0",
+   "hbm_v": 150.0,
+   "input_dc_blocked": true,
+   "input_dc_source": "skyworks-sky65404-datasheet p1 Figure 1",
+   "mm_v": 50.0,
+   "note": "p2: 'Static charges may easily produce potentials of several kilovolts on the human body or equipment, which can discharge without detection' (the ESD HANDLING note under Table 2)",
+   "parts": "U11, U16 (SKY65404-31)",
+   "source": "skyworks-sky65404-datasheet p2 Table 2",
+   "stress": [
+    {
+     "energy_uj": 200.0,
+     "i_peak_a": 1.3333,
+     "kv": 2.0,
+     "over_rating": true,
+     "ratio_to_rating": 13.3333
+    },
+    {
+     "energy_uj": 800.0,
+     "i_peak_a": 2.6667,
+     "kv": 4.0,
+     "over_rating": true,
+     "ratio_to_rating": 26.6667
+    },
+    {
+     "energy_uj": 1800.0,
+     "i_peak_a": 4.0,
+     "kv": 6.0,
+     "over_rating": true,
+     "ratio_to_rating": 40.0
+    },
+    {
+     "energy_uj": 3200.0,
+     "i_peak_a": 5.3333,
+     "kv": 8.0,
+     "over_rating": true,
+     "ratio_to_rating": 53.3333
+    }
+   ]
+  },
+  "standard": {
+   "hbm": "JS-001 network 100 pF through 1500 ohm; JS-001 HBM classes: 0 below 250 V, 1C 1000 to below 2000 V",
+   "stress_levels": "IEC 61000-4-2 contact-discharge levels 1 to 4 (2, 4, 6, 8 kV): what-if levels, not requirements; the project has no ESD requirement, so the user sets the level"
+  },
+  "tx": {
+   "cdm_class": "Class C3",
+   "hbm_class": "Class 1C",
+   "hbm_v_max": 2000.0,
+   "hbm_v_min": 1000.0,
+   "output_dc_blocked": true,
+   "output_dc_source": "qorvo-qpa9501-datasheet p1 Functional Block Diagram",
+   "parts": "U14 (QPA9501)",
+   "source": "qorvo-qpa9501-datasheet p10 Handling Precautions",
+   "stress": [
+    {
+     "energy_uj": 200.0,
+     "i_peak_a": 1.3333,
+     "kv": 2.0,
+     "over_guarantee": true,
+     "ratio_to_class_floor": 2.0
+    },
+    {
+     "energy_uj": 800.0,
+     "i_peak_a": 2.6667,
+     "kv": 4.0,
+     "over_guarantee": true,
+     "ratio_to_class_floor": 4.0
+    },
+    {
+     "energy_uj": 1800.0,
+     "i_peak_a": 4.0,
+     "kv": 6.0,
+     "over_guarantee": true,
+     "ratio_to_class_floor": 6.0
+    },
+    {
+     "energy_uj": 3200.0,
+     "i_peak_a": 5.3333,
+     "kv": 8.0,
+     "over_guarantee": true,
+     "ratio_to_class_floor": 8.0
+    }
+   ]
+  }
+ },
+ "handover": {
+  "as_built_chirp": "docs/firmware-asbuilt.md section 2 (FMCW3_record.py: 800 MHz from 5.20 GHz; the ramp is 100 us); finding N1",
+  "beat_hz": {
+   "as_built": {
+    "max": 80055.3828,
+    "min": 2668.5128,
+    "typ": 8000.0
+   },
+   "target_set": {
+    "max": 3002.0769,
+    "min": 100.0692,
+    "typ": 300.0
+   }
+  },
+  "delay_basis": "assumed: the TX-to-RX leakage path is the user's antenna and cable geometry (limits.yaml leakage_phase_noise_dbm_hz and tx_rx_isolation_min_db are open); 0.1 m is the board alone, 3 m a long cable; the typical is level_plan.ASSUMED leak_delay_s",
+  "delay_ns": {
+   "max": 10.0069,
+   "min": 0.3336,
+   "typ": 1.0
+  },
+  "gain_antenna_to_mixer_pins_db": {
+   "high": 26.8638,
+   "low": 19.577,
+   "typ": 22.77
+  },
+  "isolation_db": {
+   "source": "analysis/targets/default.yaml tx_rx_isolation_db",
+   "status": "placeholder of the target set (open limit): the user's antenna design",
+   "value": 40
+  },
+  "isolation_for_margin_db": {
+   "typ": 40.8291,
+   "worst": 48.9276
+  },
+  "leak_at_antenna_port_dbm": {
+   "high": -10.6544,
+   "low": -21.7475,
+   "typ": -15.5709
+  },
+  "leak_at_mixer_pins_dbm": {
+   "high": 16.2095,
+   "low": -2.1705,
+   "typ": 7.1991
+  },
+  "note": "levels are small-signal (not limited by compression); the small-signal level at the mixer is overstated once a stage compresses",
+  "slope_hz_per_s": {
+   "as_built": 8000000000000.0,
+   "target_set": 300000000000.0
+  }
+ },
+ "inputs": {
+  "ambient_cold_c": 0,
+  "ambient_hot_c": 70,
+  "cases": "typ: the stage table's typical figures; tol_high: every figure at its overload-direction extreme over the sheets' minimum and maximum, the supply at the gain block's pin and the ambient 0 to 70 C; temp_high: the same with the local temperature clamped at the rated maximum; tol_low: the lowest gains (handover only)",
+  "esd_kv": 2.0,
+  "figures_at_25c_only": "TX chain (VCO, PA, pad, coupler), LNA, balun, DC blocks: the same figures in tol and temp (stage table)",
+  "isolation_db": 40,
+  "isolation_status": "placeholder, open limit",
+  "margin_db": 3.0,
+  "split_tx_db": {
+   "high": -6.0144,
+   "low": -6.0875,
+   "typ": -6.0509
+  },
+  "t_hot_gain_block_clamped_c": 85,
+  "t_hot_mixer_clamped_c": 85.0,
+  "uncertainty_basis": "the gain block's output 1 dB point read from its graph (+-0.5 dB, stages.csv) and its gain (+-0.2 dB): isolation and margins are quoted to 1 dB and 0.5 dB",
+  "uncertainty_db": 0.5385,
+  "vset_v": null
+ },
+ "isolation": {
+  "temp_high": {
+   "abs_at_margin_db": 38.3456,
+   "abs_at_zero_db": 35.3456,
+   "abs_stage": "U9",
+   "at_margin_db": 48.9276,
+   "at_zero_margin_db": 45.9276,
+   "derived_at_margin_db": 55.8549,
+   "derived_at_zero_margin_db": 52.8549,
+   "derived_stage": "U29",
+   "p_tx_dbm": 29.3456,
+   "stage": "U9"
+  },
+  "tol_high": {
+   "abs_at_margin_db": 38.3456,
+   "abs_at_zero_db": 35.3456,
+   "abs_stage": "U9",
+   "at_margin_db": 48.9276,
+   "at_zero_margin_db": 45.9276,
+   "derived_at_margin_db": 55.8549,
+   "derived_at_zero_margin_db": 52.8549,
+   "derived_stage": "U29",
+   "p_tx_dbm": 29.3456,
+   "stage": "U9"
+  },
+  "typ": {
+   "abs_at_margin_db": 26.4291,
+   "abs_at_zero_db": 23.4291,
+   "abs_stage": "U11",
+   "at_margin_db": 40.8291,
+   "at_zero_margin_db": 37.8291,
+   "derived_at_margin_db": 40.8291,
+   "derived_at_zero_margin_db": 37.8291,
+   "derived_stage": "U9",
+   "p_tx_dbm": 24.4291,
+   "stage": "U9"
+  }
+ },
+ "leakage_p_tx_dbm": {
+  "temp_high": 29.3456,
+  "tol_high": 29.3456,
+  "tol_low": 18.2525,
+  "typ": 24.4291
+ },
+ "lo": {
+  "limits": {
+   "max_dbm": 10.0,
+   "min_dbm": -10.0,
+   "typ_dbm": 0.0
+  },
+  "pa_off_gain_db": 0.0,
+  "stage_table": {
+   "off": {
+    "drive_at_pa_dbm": -7.07,
+    "margin_low_db": -18.9,
+    "pins_dbm": -28.9
+   },
+   "on_high": {
+    "margin_high_db": 2.9,
+    "margin_low_db": 17.1,
+    "pins_dbm": 7.1
+   },
+   "on_low": {
+    "margin_high_db": 12.4,
+    "margin_low_db": 7.6,
+    "pins_dbm": -2.4
+   },
+   "on_typ": {
+    "margin_high_db": 6.9,
+    "margin_low_db": 13.1,
+    "pins_dbm": 3.1
+   }
+  },
+  "z1_computed": {
+   "off": {
+    "drive_at_pa_dbm": -7.07,
+    "margin_low_db": -25.9,
+    "pins_dbm": -35.9
+   },
+   "on_high": {
+    "margin_high_db": 9.9,
+    "margin_low_db": 10.1,
+    "pins_dbm": 0.1
+   },
+   "on_low": {
+    "margin_high_db": 19.4,
+    "margin_low_db": 0.6,
+    "pins_dbm": -9.4
+   },
+   "on_typ": {
+    "margin_high_db": 13.9,
+    "margin_low_db": 6.1,
+    "pins_dbm": -3.9
+   }
+  },
+  "z1_drop_db": 22.0
+ },
+ "options": {
+  "C_0.1pf": {
+   "bands": {
+    "5.60": {
+     "delta_c_eff_of_match": 0.2,
+     "delta_c_eff_pf": 0.1,
+     "loss_db": 0.0335,
+     "return_loss_db": 21.1473
+    },
+    "5.80": {
+     "delta_c_eff_of_match": 0.2,
+     "delta_c_eff_pf": 0.1,
+     "loss_db": 0.0359,
+     "return_loss_db": 20.8449
+    },
+    "5.90": {
+     "delta_c_eff_of_match": 0.2,
+     "delta_c_eff_pf": 0.1,
+     "loss_db": 0.0371,
+     "return_loss_db": 20.6977
+    }
+   },
+   "dc_return": "no: only the diode's leakage",
+   "discharge_path": "a clamp: its clamping voltage and the pulse (TLP) data are the part's",
+   "kind": "C",
+   "label": "low-capacitance diode 0.1 pF",
+   "value": 0.1,
+   "worst_loss_db": 0.0371,
+   "worst_return_loss_db": 20.6977
+  },
+  "C_0.2pf": {
+   "bands": {
+    "5.60": {
+     "delta_c_eff_of_match": 0.4,
+     "delta_c_eff_pf": 0.2,
+     "loss_db": 0.1324,
+     "return_loss_db": 15.2256
+    },
+    "5.80": {
+     "delta_c_eff_of_match": 0.4,
+     "delta_c_eff_pf": 0.2,
+     "loss_db": 0.1418,
+     "return_loss_db": 14.9303
+    },
+    "5.90": {
+     "delta_c_eff_of_match": 0.4,
+     "delta_c_eff_pf": 0.2,
+     "loss_db": 0.1467,
+     "return_loss_db": 14.7867
+    }
+   },
+   "dc_return": "no: only the diode's leakage",
+   "discharge_path": "a clamp: its clamping voltage and the pulse (TLP) data are the part's",
+   "kind": "C",
+   "label": "low-capacitance diode 0.2 pF",
+   "value": 0.2,
+   "worst_loss_db": 0.1467,
+   "worst_return_loss_db": 14.7867
+  },
+  "C_0.5pf": {
+   "bands": {
+    "5.60": {
+     "delta_c_eff_of_match": 1.0,
+     "delta_c_eff_pf": 0.5,
+     "loss_db": 0.768,
+     "return_loss_db": 7.9025
+    },
+    "5.80": {
+     "delta_c_eff_of_match": 1.0,
+     "delta_c_eff_pf": 0.5,
+     "loss_db": 0.8189,
+     "return_loss_db": 7.6485
+    },
+    "5.90": {
+     "delta_c_eff_of_match": 1.0,
+     "delta_c_eff_pf": 0.5,
+     "loss_db": 0.8448,
+     "return_loss_db": 7.5259
+    }
+   },
+   "dc_return": "no: only the diode's leakage",
+   "discharge_path": "a clamp: its clamping voltage and the pulse (TLP) data are the part's",
+   "kind": "C",
+   "label": "low-capacitance diode 0.5 pF",
+   "value": 0.5,
+   "worst_loss_db": 0.8448,
+   "worst_return_loss_db": 7.5259
+  },
+  "L_10nh": {
+   "bands": {
+    "5.60": {
+     "delta_c_eff_of_match": -0.1615,
+     "delta_c_eff_pf": -0.0808,
+     "loss_db": 0.0219,
+     "return_loss_db": 22.9904
+    },
+    "5.80": {
+     "delta_c_eff_of_match": -0.1506,
+     "delta_c_eff_pf": -0.0753,
+     "loss_db": 0.0204,
+     "return_loss_db": 23.2937
+    },
+    "5.90": {
+     "delta_c_eff_of_match": -0.1455,
+     "delta_c_eff_pf": -0.0728,
+     "loss_db": 0.0197,
+     "return_loss_db": 23.4415
+    }
+   },
+   "dc_return": "yes: a DC short to ground",
+   "discharge_path": "a short to ground for the low-frequency content; the inductor's current rating and pulse behaviour are the part's",
+   "kind": "L",
+   "label": "shunt inductor 10 nH",
+   "value": 10.0,
+   "worst_loss_db": 0.0219,
+   "worst_return_loss_db": 22.9904
+  },
+  "L_22nh": {
+   "bands": {
+    "5.60": {
+     "delta_c_eff_of_match": -0.0734,
+     "delta_c_eff_pf": -0.0367,
+     "loss_db": 0.0045,
+     "return_loss_db": 29.8215
+    },
+    "5.80": {
+     "delta_c_eff_of_match": -0.0685,
+     "delta_c_eff_pf": -0.0342,
+     "loss_db": 0.0042,
+     "return_loss_db": 30.126
+    },
+    "5.90": {
+     "delta_c_eff_of_match": -0.0662,
+     "delta_c_eff_pf": -0.0331,
+     "loss_db": 0.0041,
+     "return_loss_db": 30.2744
+    }
+   },
+   "dc_return": "yes: a DC short to ground",
+   "discharge_path": "a short to ground for the low-frequency content; the inductor's current rating and pulse behaviour are the part's",
+   "kind": "L",
+   "label": "shunt inductor 22 nH",
+   "value": 22.0,
+   "worst_loss_db": 0.0045,
+   "worst_return_loss_db": 29.8215
+  },
+  "L_5.6nh": {
+   "bands": {
+    "5.60": {
+     "delta_c_eff_of_match": -0.2885,
+     "delta_c_eff_pf": -0.1442,
+     "loss_db": 0.0694,
+     "return_loss_db": 18.0017
+    },
+    "5.80": {
+     "delta_c_eff_of_match": -0.2689,
+     "delta_c_eff_pf": -0.1345,
+     "loss_db": 0.0647,
+     "return_loss_db": 18.3018
+    },
+    "5.90": {
+     "delta_c_eff_of_match": -0.2599,
+     "delta_c_eff_pf": -0.1299,
+     "loss_db": 0.0625,
+     "return_loss_db": 18.4481
+    }
+   },
+   "dc_return": "yes: a DC short to ground",
+   "discharge_path": "a short to ground for the low-frequency content; the inductor's current rating and pulse behaviour are the part's",
+   "kind": "L",
+   "label": "shunt inductor 5.6 nH",
+   "value": 5.6,
+   "worst_loss_db": 0.0694,
+   "worst_return_loss_db": 18.0017
+  },
+  "_stub": {
+   "design_ghz": 5.8,
+   "eps_eff": 2.76,
+   "length_mm": 7.7782
+  },
+  "stub": {
+   "bands": {
+    "5.60": {
+     "delta_c_eff_of_match": -0.0616,
+     "delta_c_eff_pf": -0.0308,
+     "loss_db": 0.0032,
+     "return_loss_db": 31.3409
+    },
+    "5.80": {
+     "delta_c_eff_of_match": -0.0,
+     "delta_c_eff_pf": -0.0,
+     "loss_db": 0.0,
+     "return_loss_db": 60.0
+    },
+    "5.90": {
+     "delta_c_eff_of_match": 0.0292,
+     "delta_c_eff_pf": 0.0146,
+     "loss_db": 0.0008,
+     "return_loss_db": 37.3654
+    }
+   },
+   "dc_return": "yes: a DC short to ground",
+   "discharge_path": "a short to ground for the low-frequency content of a discharge; clamp level and the stub's inductance not quantified here",
+   "kind": "stub",
+   "label": "shorted quarter-wave stub (a track, no part)",
+   "value": null,
+   "worst_loss_db": 0.0032,
+   "worst_return_loss_db": 31.3409
+  }
+ },
+ "rules": {
+  "any_abs_max_stage": "U9",
+  "attenuation_for_abs_max_db": 28.3456,
+  "attenuation_for_abs_max_with_margin_db": 31.3456,
+  "attenuation_for_any_abs_max_db": 35.3456,
+  "attenuation_for_linear_db": 48.9276,
+  "attenuation_for_linear_derived_db": 55.8549,
+  "attenuation_for_lna_linear_db": 37.3456,
+  "lna_abs_max_dbm": 1.0,
+  "lna_abs_max_disabled_dbm": 10.0,
+  "lna_always_enabled": true,
+  "lna_enable_basis": "V_ENABLE (U11 pin 1, U16 pin 1) is R22 / R23 (100 ohm) to the LNA's own supply net behind L2 / L4 and FB6 / FB8: the pin is high whenever the 3V0 rail is up, so the enabled rating (+1 dBm) holds whenever the board is powered; the +10 dBm disabled rating holds only unpowered",
+  "lo_needs_pa": true,
+  "pa_mode_note": "the host script runs PA mode 1 (PA on during the ramp, off in the gap: docs/firmware-asbuilt.md section 2), so the LO is absent in the gap",
+  "tx_load_basis": "the PA's enable must follow a rated 50 ohm load at the TX connector (tol_high TX power, 25 C figures: the hot gain and P1dB are not on file)",
+  "tx_load_dbm": 29.3456,
+  "tx_load_w": 0.8601
+ },
+ "rx": {
+  "rx_p1": {
+   "temp_high": {
+    "case": "temp_high",
+    "first_compressing_stage": "U9",
+    "g_to_mixer_pins_db": 26.8638,
+    "isolation_needed": {
+     "abs": {
+      "ant_limit_dbm": -6.0,
+      "at_margin_db": 38.3456,
+      "at_zero_db": 35.3456,
+      "excluded_overstated": [
+       "U27",
+       "U29"
+      ],
+      "refdes": "U9",
+      "stage": "p1_gain"
+     },
+     "p1db": {
+      "ant_limit_dbm": -16.582,
+      "at_margin_db": 48.9276,
+      "at_zero_db": 45.9276,
+      "refdes": "U9",
+      "stage": "p1_gain"
+     },
+     "p1db_derived": {
+      "ant_limit_dbm": -23.5092,
+      "at_margin_db": 55.8549,
+      "at_zero_db": 52.8549,
+      "refdes": "U29",
+      "stage": "mixer"
+     }
+    },
+    "limiting_abs": {
+     "margin_db": 3.7905,
+     "refdes": "U29",
+     "stage": "mixer"
+    },
+    "limiting_p1db": {
+     "margin_db": -5.9276,
+     "refdes": "U9",
+     "stage": "p1_gain"
+    },
+    "limiting_p1db_derived": {
+     "margin_db": -12.8549,
+     "refdes": "U29",
+     "stage": "mixer"
+    },
+    "overstated_after": [
+     "C42",
+     "U27",
+     "C111,C112",
+     "U29"
+    ],
+    "p_ant_dbm": -10.6544,
+    "p_mixer_pins_dbm": 16.2095,
+    "stages": [
+     {
+      "ant_limit_abs_dbm": 1.0,
+      "ant_limit_p1db_dbm": -5.0,
+      "ant_limit_p1db_derived_dbm": -5.0,
+      "g_before_db": 0.0,
+      "gain_db": 16.0,
+      "ip1db_derived_in_dbm": -5.0,
+      "ip1db_in_dbm": -5.0,
+      "margin_abs_db": 11.6544,
+      "margin_p1db_db": 5.6544,
+      "margin_p1db_derived_db": 5.6544,
+      "max_in_dbm": 1.0,
+      "p_in_dbm": -10.6544,
+      "p_out_dbm": 5.3456,
+      "refdes": "U11",
+      "role": "LNA U11",
+      "stage": "p1_lna",
+      "status_abs": "pass",
+      "status_p1db": "pass"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 16.0,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": 5.3456,
+      "p_out_dbm": 5.3456,
+      "refdes": "C46",
+      "role": "DC block between LNA and gain block",
+      "stage": "p1_dc1",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": -6.0,
+      "ant_limit_p1db_dbm": -16.582,
+      "ant_limit_p1db_derived_dbm": -16.582,
+      "combos": [
+       {
+        "gain_db": 10.776,
+        "ip1db_in_dbm": -0.467,
+        "op1db_dbm": 9.309,
+        "t_c": 0,
+        "vcc": 2.928
+       },
+       {
+        "gain_db": 10.864,
+        "ip1db_in_dbm": -0.355,
+        "op1db_dbm": 9.509,
+        "t_c": 0,
+        "vcc": 3.06
+       },
+       {
+        "gain_db": 10.622,
+        "ip1db_in_dbm": -0.582,
+        "op1db_dbm": 9.04,
+        "t_c": 25,
+        "vcc": 2.928
+       },
+       {
+        "gain_db": 10.71,
+        "ip1db_in_dbm": -0.47,
+        "op1db_dbm": 9.24,
+        "t_c": 25,
+        "vcc": 3.06
+       },
+       {
+        "gain_db": 9.922,
+        "ip1db_in_dbm": -0.182,
+        "op1db_dbm": 8.74,
+        "t_c": 85,
+        "vcc": 2.928
+       },
+       {
+        "gain_db": 10.01,
+        "ip1db_in_dbm": -0.07,
+        "op1db_dbm": 8.94,
+        "t_c": 85,
+        "vcc": 3.06
+       }
+      ],
+      "g_before_db": 16.0,
+      "gain_db": 10.8638,
+      "ip1db_derived_in_dbm": -0.582,
+      "ip1db_in_dbm": -0.582,
+      "margin_abs_db": 4.6544,
+      "margin_p1db_db": -5.9276,
+      "margin_p1db_derived_db": -5.9276,
+      "max_in_dbm": 10.0,
+      "p_in_dbm": 5.3456,
+      "p_out_dbm": 16.2095,
+      "refdes": "U9",
+      "role": "gain block U",
+      "stage": "p1_gain",
+      "status_abs": "pass",
+      "status_p1db": "fail"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 26.8638,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": 16.2095,
+      "p_out_dbm": 16.2095,
+      "refdes": "C42",
+      "role": "DC block after the gain block",
+      "stage": "p1_dc2",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": 6.1362,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 26.8638,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": 16.7905,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": 33.0,
+      "p_in_dbm": 16.2095,
+      "p_out_dbm": 16.2095,
+      "refdes": "U27",
+      "role": "RF balun U27",
+      "stage": "p1_balun",
+      "status_abs": "pass",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 26.8638,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": 16.2095,
+      "p_out_dbm": 16.2095,
+      "refdes": "C111,C112",
+      "role": "DC blocks to the mixer RF inputs",
+      "stage": "p1_dc3",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": -6.8638,
+      "ant_limit_p1db_dbm": -15.7092,
+      "ant_limit_p1db_derived_dbm": -23.5092,
+      "g_before_db": 26.8638,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": 3.3546,
+      "ip1db_in_dbm": 11.1546,
+      "margin_abs_db": 3.7905,
+      "margin_p1db_db": -5.0549,
+      "margin_p1db_derived_db": -12.8549,
+      "max_in_dbm": 20.0,
+      "p_in_dbm": 16.2095,
+      "p_out_dbm": 16.2095,
+      "refdes": "U29",
+      "role": "dual down-converter, RF1 and RF2 into OP1 and OP2",
+      "stage": "mixer",
+      "status_abs": "pass",
+      "status_p1db": "fail"
+     }
+    ]
+   },
+   "tol_high": {
+    "case": "tol_high",
+    "first_compressing_stage": "U9",
+    "g_to_mixer_pins_db": 26.8638,
+    "isolation_needed": {
+     "abs": {
+      "ant_limit_dbm": -6.0,
+      "at_margin_db": 38.3456,
+      "at_zero_db": 35.3456,
+      "excluded_overstated": [
+       "U27",
+       "U29"
+      ],
+      "refdes": "U9",
+      "stage": "p1_gain"
+     },
+     "p1db": {
+      "ant_limit_dbm": -16.582,
+      "at_margin_db": 48.9276,
+      "at_zero_db": 45.9276,
+      "refdes": "U9",
+      "stage": "p1_gain"
+     },
+     "p1db_derived": {
+      "ant_limit_dbm": -23.5092,
+      "at_margin_db": 55.8549,
+      "at_zero_db": 52.8549,
+      "refdes": "U29",
+      "stage": "mixer"
+     }
+    },
+    "limiting_abs": {
+     "margin_db": 3.7905,
+     "refdes": "U29",
+     "stage": "mixer"
+    },
+    "limiting_p1db": {
+     "margin_db": -5.9276,
+     "refdes": "U9",
+     "stage": "p1_gain"
+    },
+    "limiting_p1db_derived": {
+     "margin_db": -12.8549,
+     "refdes": "U29",
+     "stage": "mixer"
+    },
+    "overstated_after": [
+     "C42",
+     "U27",
+     "C111,C112",
+     "U29"
+    ],
+    "p_ant_dbm": -10.6544,
+    "p_mixer_pins_dbm": 16.2095,
+    "stages": [
+     {
+      "ant_limit_abs_dbm": 1.0,
+      "ant_limit_p1db_dbm": -5.0,
+      "ant_limit_p1db_derived_dbm": -5.0,
+      "g_before_db": 0.0,
+      "gain_db": 16.0,
+      "ip1db_derived_in_dbm": -5.0,
+      "ip1db_in_dbm": -5.0,
+      "margin_abs_db": 11.6544,
+      "margin_p1db_db": 5.6544,
+      "margin_p1db_derived_db": 5.6544,
+      "max_in_dbm": 1.0,
+      "p_in_dbm": -10.6544,
+      "p_out_dbm": 5.3456,
+      "refdes": "U11",
+      "role": "LNA U11",
+      "stage": "p1_lna",
+      "status_abs": "pass",
+      "status_p1db": "pass"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 16.0,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": 5.3456,
+      "p_out_dbm": 5.3456,
+      "refdes": "C46",
+      "role": "DC block between LNA and gain block",
+      "stage": "p1_dc1",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": -6.0,
+      "ant_limit_p1db_dbm": -16.582,
+      "ant_limit_p1db_derived_dbm": -16.582,
+      "combos": [
+       {
+        "gain_db": 10.776,
+        "ip1db_in_dbm": -0.467,
+        "op1db_dbm": 9.309,
+        "t_c": 0,
+        "vcc": 2.928
+       },
+       {
+        "gain_db": 10.864,
+        "ip1db_in_dbm": -0.355,
+        "op1db_dbm": 9.509,
+        "t_c": 0,
+        "vcc": 3.06
+       },
+       {
+        "gain_db": 10.622,
+        "ip1db_in_dbm": -0.582,
+        "op1db_dbm": 9.04,
+        "t_c": 25,
+        "vcc": 2.928
+       },
+       {
+        "gain_db": 10.71,
+        "ip1db_in_dbm": -0.47,
+        "op1db_dbm": 9.24,
+        "t_c": 25,
+        "vcc": 3.06
+       },
+       {
+        "gain_db": 10.097,
+        "ip1db_in_dbm": -0.282,
+        "op1db_dbm": 8.815,
+        "t_c": 70,
+        "vcc": 2.928
+       },
+       {
+        "gain_db": 10.185,
+        "ip1db_in_dbm": -0.17,
+        "op1db_dbm": 9.015,
+        "t_c": 70,
+        "vcc": 3.06
+       }
+      ],
+      "g_before_db": 16.0,
+      "gain_db": 10.8638,
+      "ip1db_derived_in_dbm": -0.582,
+      "ip1db_in_dbm": -0.582,
+      "margin_abs_db": 4.6544,
+      "margin_p1db_db": -5.9276,
+      "margin_p1db_derived_db": -5.9276,
+      "max_in_dbm": 10.0,
+      "p_in_dbm": 5.3456,
+      "p_out_dbm": 16.2095,
+      "refdes": "U9",
+      "role": "gain block U",
+      "stage": "p1_gain",
+      "status_abs": "pass",
+      "status_p1db": "fail"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 26.8638,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": 16.2095,
+      "p_out_dbm": 16.2095,
+      "refdes": "C42",
+      "role": "DC block after the gain block",
+      "stage": "p1_dc2",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": 6.1362,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 26.8638,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": 16.7905,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": 33.0,
+      "p_in_dbm": 16.2095,
+      "p_out_dbm": 16.2095,
+      "refdes": "U27",
+      "role": "RF balun U27",
+      "stage": "p1_balun",
+      "status_abs": "pass",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 26.8638,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": 16.2095,
+      "p_out_dbm": 16.2095,
+      "refdes": "C111,C112",
+      "role": "DC blocks to the mixer RF inputs",
+      "stage": "p1_dc3",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": -6.8638,
+      "ant_limit_p1db_dbm": -15.7092,
+      "ant_limit_p1db_derived_dbm": -23.5092,
+      "g_before_db": 26.8638,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": 3.3546,
+      "ip1db_in_dbm": 11.1546,
+      "margin_abs_db": 3.7905,
+      "margin_p1db_db": -5.0549,
+      "margin_p1db_derived_db": -12.8549,
+      "max_in_dbm": 20.0,
+      "p_in_dbm": 16.2095,
+      "p_out_dbm": 16.2095,
+      "refdes": "U29",
+      "role": "dual down-converter, RF1 and RF2 into OP1 and OP2",
+      "stage": "mixer",
+      "status_abs": "pass",
+      "status_p1db": "fail"
+     }
+    ]
+   },
+   "tol_low": {
+    "case": "tol_low",
+    "g_to_mixer_pins_db": 19.577,
+    "p_ant_dbm": -21.7475,
+    "p_mixer_pins_dbm": -2.1705,
+    "stages": [
+     {
+      "ant_limit_abs_dbm": 1.0,
+      "ant_limit_p1db_dbm": -5.0,
+      "ant_limit_p1db_derived_dbm": -5.0,
+      "g_before_db": 0.0,
+      "gain_db": 11.0,
+      "ip1db_derived_in_dbm": -5.0,
+      "ip1db_in_dbm": -5.0,
+      "margin_abs_db": 22.7475,
+      "margin_p1db_db": 16.7475,
+      "margin_p1db_derived_db": 16.7475,
+      "max_in_dbm": 1.0,
+      "p_in_dbm": -21.7475,
+      "p_out_dbm": -10.7475,
+      "refdes": "U11",
+      "role": "LNA U11",
+      "stage": "p1_lna",
+      "status_abs": "pass",
+      "status_p1db": "pass"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 11.0,
+      "gain_db": -0.18,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": -10.7475,
+      "p_out_dbm": -10.9275,
+      "refdes": "C46",
+      "role": "DC block between LNA and gain block",
+      "stage": "p1_dc1",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": -0.82,
+      "ant_limit_p1db_dbm": -11.402,
+      "ant_limit_p1db_derived_dbm": -11.402,
+      "combos": [
+       {
+        "gain_db": 10.776,
+        "ip1db_in_dbm": -0.467,
+        "op1db_dbm": 9.309,
+        "t_c": 0,
+        "vcc": 2.928
+       },
+       {
+        "gain_db": 10.864,
+        "ip1db_in_dbm": -0.355,
+        "op1db_dbm": 9.509,
+        "t_c": 0,
+        "vcc": 3.06
+       },
+       {
+        "gain_db": 10.622,
+        "ip1db_in_dbm": -0.582,
+        "op1db_dbm": 9.04,
+        "t_c": 25,
+        "vcc": 2.928
+       },
+       {
+        "gain_db": 10.71,
+        "ip1db_in_dbm": -0.47,
+        "op1db_dbm": 9.24,
+        "t_c": 25,
+        "vcc": 3.06
+       },
+       {
+        "gain_db": 10.097,
+        "ip1db_in_dbm": -0.282,
+        "op1db_dbm": 8.815,
+        "t_c": 70,
+        "vcc": 2.928
+       },
+       {
+        "gain_db": 10.185,
+        "ip1db_in_dbm": -0.17,
+        "op1db_dbm": 9.015,
+        "t_c": 70,
+        "vcc": 3.06
+       }
+      ],
+      "g_before_db": 10.82,
+      "gain_db": 10.097,
+      "ip1db_derived_in_dbm": -0.582,
+      "ip1db_in_dbm": -0.582,
+      "margin_abs_db": 20.9275,
+      "margin_p1db_db": 10.3455,
+      "margin_p1db_derived_db": 10.3455,
+      "max_in_dbm": 10.0,
+      "p_in_dbm": -10.9275,
+      "p_out_dbm": -0.8305,
+      "refdes": "U9",
+      "role": "gain block U",
+      "stage": "p1_gain",
+      "status_abs": "pass",
+      "status_p1db": "pass"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 20.917,
+      "gain_db": -0.18,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": -0.8305,
+      "p_out_dbm": -1.0105,
+      "refdes": "C42",
+      "role": "DC block after the gain block",
+      "stage": "p1_dc2",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": 12.263,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 20.737,
+      "gain_db": -1.0,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": 34.0105,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": 33.0,
+      "p_in_dbm": -1.0105,
+      "p_out_dbm": -2.0105,
+      "refdes": "U27",
+      "role": "RF balun U27",
+      "stage": "p1_balun",
+      "status_abs": "pass",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 19.737,
+      "gain_db": -0.16,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": -2.0105,
+      "p_out_dbm": -2.1705,
+      "refdes": "C111,C112",
+      "role": "DC blocks to the mixer RF inputs",
+      "stage": "p1_dc3",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": 0.423,
+      "ant_limit_p1db_dbm": -8.4224,
+      "ant_limit_p1db_derived_dbm": -16.2224,
+      "g_before_db": 19.577,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": 3.3546,
+      "ip1db_in_dbm": 11.1546,
+      "margin_abs_db": 22.1705,
+      "margin_p1db_db": 13.3251,
+      "margin_p1db_derived_db": 5.5251,
+      "max_in_dbm": 20.0,
+      "p_in_dbm": -2.1705,
+      "p_out_dbm": -2.1705,
+      "refdes": "U29",
+      "role": "dual down-converter, RF1 and RF2 into OP1 and OP2",
+      "stage": "mixer",
+      "status_abs": "pass",
+      "status_p1db": "pass"
+     }
+    ]
+   },
+   "typ": {
+    "case": "typ",
+    "first_compressing_stage": null,
+    "g_to_mixer_pins_db": 22.77,
+    "isolation_needed": {
+     "abs": {
+      "ant_limit_dbm": 1.0,
+      "at_margin_db": 26.4291,
+      "at_zero_db": 23.4291,
+      "excluded_overstated": [
+       "U9",
+       "U27",
+       "U29"
+      ],
+      "refdes": "U11",
+      "stage": "p1_lna"
+     },
+     "p1db": {
+      "ant_limit_dbm": -13.4,
+      "at_margin_db": 40.8291,
+      "at_zero_db": 37.8291,
+      "refdes": "U9",
+      "stage": "p1_gain"
+     },
+     "p1db_derived": {
+      "ant_limit_dbm": -13.4,
+      "at_margin_db": 40.8291,
+      "at_zero_db": 37.8291,
+      "refdes": "U9",
+      "stage": "p1_gain"
+     }
+    },
+    "limiting_abs": {
+     "margin_db": 12.6709,
+     "refdes": "U9",
+     "stage": "p1_gain"
+    },
+    "limiting_p1db": {
+     "margin_db": 2.1709,
+     "refdes": "U9",
+     "stage": "p1_gain"
+    },
+    "limiting_p1db_derived": {
+     "margin_db": 2.1709,
+     "refdes": "U9",
+     "stage": "p1_gain"
+    },
+    "overstated_after": null,
+    "p_ant_dbm": -15.5709,
+    "p_mixer_pins_dbm": 7.1991,
+    "stages": [
+     {
+      "ant_limit_abs_dbm": 1.0,
+      "ant_limit_p1db_dbm": -4.0,
+      "ant_limit_p1db_derived_dbm": -4.0,
+      "g_before_db": 0.0,
+      "gain_db": 13.0,
+      "ip1db_derived_in_dbm": -4.0,
+      "ip1db_in_dbm": -4.0,
+      "margin_abs_db": 16.5709,
+      "margin_p1db_db": 11.5709,
+      "margin_p1db_derived_db": 11.5709,
+      "max_in_dbm": 1.0,
+      "p_in_dbm": -15.5709,
+      "p_out_dbm": -2.5709,
+      "refdes": "U11",
+      "role": "LNA U11",
+      "stage": "p1_lna",
+      "status_abs": "pass",
+      "status_p1db": "pass"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 13.0,
+      "gain_db": -0.1,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": -2.5709,
+      "p_out_dbm": -2.6709,
+      "refdes": "C46",
+      "role": "DC block between LNA and gain block",
+      "stage": "p1_dc1",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": -2.9,
+      "ant_limit_p1db_dbm": -13.4,
+      "ant_limit_p1db_derived_dbm": -13.4,
+      "g_before_db": 12.9,
+      "gain_db": 10.8,
+      "ip1db_derived_in_dbm": -0.5,
+      "ip1db_in_dbm": -0.5,
+      "margin_abs_db": 12.6709,
+      "margin_p1db_db": 2.1709,
+      "margin_p1db_derived_db": 2.1709,
+      "max_in_dbm": 10.0,
+      "p_in_dbm": -2.6709,
+      "p_out_dbm": 8.1291,
+      "refdes": "U9",
+      "role": "gain block U",
+      "stage": "p1_gain",
+      "status_abs": "pass",
+      "status_p1db": "marginal"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 23.7,
+      "gain_db": -0.1,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": 8.1291,
+      "p_out_dbm": 8.0291,
+      "refdes": "C42",
+      "role": "DC block after the gain block",
+      "stage": "p1_dc2",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": 9.4,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 23.6,
+      "gain_db": -0.73,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": 24.9709,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": 33.0,
+      "p_in_dbm": 8.0291,
+      "p_out_dbm": 7.2991,
+      "refdes": "U27",
+      "role": "RF balun U27",
+      "stage": "p1_balun",
+      "status_abs": "pass",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 22.87,
+      "gain_db": -0.1,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": 7.2991,
+      "p_out_dbm": 7.1991,
+      "refdes": "C111,C112",
+      "role": "DC blocks to the mixer RF inputs",
+      "stage": "p1_dc3",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": -2.77,
+      "ant_limit_p1db_dbm": -10.5,
+      "ant_limit_p1db_derived_dbm": -10.5,
+      "g_before_db": 22.77,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": 12.27,
+      "ip1db_in_dbm": 12.27,
+      "margin_abs_db": 12.8009,
+      "margin_p1db_db": 5.0709,
+      "margin_p1db_derived_db": 5.0709,
+      "max_in_dbm": 20.0,
+      "p_in_dbm": 7.1991,
+      "p_out_dbm": 7.1991,
+      "refdes": "U29",
+      "role": "dual down-converter, RF1 and RF2 into OP1 and OP2",
+      "stage": "mixer",
+      "status_abs": "pass",
+      "status_p1db": "pass"
+     }
+    ]
+   }
+  },
+  "rx_p2": {
+   "temp_high": {
+    "case": "temp_high",
+    "first_compressing_stage": "U13",
+    "g_to_mixer_pins_db": 26.8638,
+    "isolation_needed": {
+     "abs": {
+      "ant_limit_dbm": -6.0,
+      "at_margin_db": 38.3456,
+      "at_zero_db": 35.3456,
+      "excluded_overstated": [
+       "U28",
+       "U29"
+      ],
+      "refdes": "U13",
+      "stage": "p2_gain"
+     },
+     "p1db": {
+      "ant_limit_dbm": -16.582,
+      "at_margin_db": 48.9276,
+      "at_zero_db": 45.9276,
+      "refdes": "U13",
+      "stage": "p2_gain"
+     },
+     "p1db_derived": {
+      "ant_limit_dbm": -23.5092,
+      "at_margin_db": 55.8549,
+      "at_zero_db": 52.8549,
+      "refdes": "U29",
+      "stage": "mixer"
+     }
+    },
+    "limiting_abs": {
+     "margin_db": 3.7905,
+     "refdes": "U29",
+     "stage": "mixer"
+    },
+    "limiting_p1db": {
+     "margin_db": -5.9276,
+     "refdes": "U13",
+     "stage": "p2_gain"
+    },
+    "limiting_p1db_derived": {
+     "margin_db": -12.8549,
+     "refdes": "U29",
+     "stage": "mixer"
+    },
+    "overstated_after": [
+     "C52",
+     "U28",
+     "C113,C114",
+     "U29"
+    ],
+    "p_ant_dbm": -10.6544,
+    "p_mixer_pins_dbm": 16.2095,
+    "stages": [
+     {
+      "ant_limit_abs_dbm": 1.0,
+      "ant_limit_p1db_dbm": -5.0,
+      "ant_limit_p1db_derived_dbm": -5.0,
+      "g_before_db": 0.0,
+      "gain_db": 16.0,
+      "ip1db_derived_in_dbm": -5.0,
+      "ip1db_in_dbm": -5.0,
+      "margin_abs_db": 11.6544,
+      "margin_p1db_db": 5.6544,
+      "margin_p1db_derived_db": 5.6544,
+      "max_in_dbm": 1.0,
+      "p_in_dbm": -10.6544,
+      "p_out_dbm": 5.3456,
+      "refdes": "U16",
+      "role": "LNA U16",
+      "stage": "p2_lna",
+      "status_abs": "pass",
+      "status_p1db": "pass"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 16.0,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": 5.3456,
+      "p_out_dbm": 5.3456,
+      "refdes": "C55",
+      "role": "DC block between LNA and gain block",
+      "stage": "p2_dc1",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": -6.0,
+      "ant_limit_p1db_dbm": -16.582,
+      "ant_limit_p1db_derived_dbm": -16.582,
+      "combos": [
+       {
+        "gain_db": 10.776,
+        "ip1db_in_dbm": -0.467,
+        "op1db_dbm": 9.309,
+        "t_c": 0,
+        "vcc": 2.928
+       },
+       {
+        "gain_db": 10.864,
+        "ip1db_in_dbm": -0.355,
+        "op1db_dbm": 9.509,
+        "t_c": 0,
+        "vcc": 3.06
+       },
+       {
+        "gain_db": 10.622,
+        "ip1db_in_dbm": -0.582,
+        "op1db_dbm": 9.04,
+        "t_c": 25,
+        "vcc": 2.928
+       },
+       {
+        "gain_db": 10.71,
+        "ip1db_in_dbm": -0.47,
+        "op1db_dbm": 9.24,
+        "t_c": 25,
+        "vcc": 3.06
+       },
+       {
+        "gain_db": 9.922,
+        "ip1db_in_dbm": -0.182,
+        "op1db_dbm": 8.74,
+        "t_c": 85,
+        "vcc": 2.928
+       },
+       {
+        "gain_db": 10.01,
+        "ip1db_in_dbm": -0.07,
+        "op1db_dbm": 8.94,
+        "t_c": 85,
+        "vcc": 3.06
+       }
+      ],
+      "g_before_db": 16.0,
+      "gain_db": 10.8638,
+      "ip1db_derived_in_dbm": -0.582,
+      "ip1db_in_dbm": -0.582,
+      "margin_abs_db": 4.6544,
+      "margin_p1db_db": -5.9276,
+      "margin_p1db_derived_db": -5.9276,
+      "max_in_dbm": 10.0,
+      "p_in_dbm": 5.3456,
+      "p_out_dbm": 16.2095,
+      "refdes": "U13",
+      "role": "gain block U",
+      "stage": "p2_gain",
+      "status_abs": "pass",
+      "status_p1db": "fail"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 26.8638,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": 16.2095,
+      "p_out_dbm": 16.2095,
+      "refdes": "C52",
+      "role": "DC block after the gain block",
+      "stage": "p2_dc2",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": 6.1362,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 26.8638,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": 16.7905,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": 33.0,
+      "p_in_dbm": 16.2095,
+      "p_out_dbm": 16.2095,
+      "refdes": "U28",
+      "role": "RF balun U28",
+      "stage": "p2_balun",
+      "status_abs": "pass",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 26.8638,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": 16.2095,
+      "p_out_dbm": 16.2095,
+      "refdes": "C113,C114",
+      "role": "DC blocks to the mixer RF inputs",
+      "stage": "p2_dc3",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": -6.8638,
+      "ant_limit_p1db_dbm": -15.7092,
+      "ant_limit_p1db_derived_dbm": -23.5092,
+      "g_before_db": 26.8638,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": 3.3546,
+      "ip1db_in_dbm": 11.1546,
+      "margin_abs_db": 3.7905,
+      "margin_p1db_db": -5.0549,
+      "margin_p1db_derived_db": -12.8549,
+      "max_in_dbm": 20.0,
+      "p_in_dbm": 16.2095,
+      "p_out_dbm": 16.2095,
+      "refdes": "U29",
+      "role": "dual down-converter, RF1 and RF2 into OP1 and OP2",
+      "stage": "mixer",
+      "status_abs": "pass",
+      "status_p1db": "fail"
+     }
+    ]
+   },
+   "tol_high": {
+    "case": "tol_high",
+    "first_compressing_stage": "U13",
+    "g_to_mixer_pins_db": 26.8638,
+    "isolation_needed": {
+     "abs": {
+      "ant_limit_dbm": -6.0,
+      "at_margin_db": 38.3456,
+      "at_zero_db": 35.3456,
+      "excluded_overstated": [
+       "U28",
+       "U29"
+      ],
+      "refdes": "U13",
+      "stage": "p2_gain"
+     },
+     "p1db": {
+      "ant_limit_dbm": -16.582,
+      "at_margin_db": 48.9276,
+      "at_zero_db": 45.9276,
+      "refdes": "U13",
+      "stage": "p2_gain"
+     },
+     "p1db_derived": {
+      "ant_limit_dbm": -23.5092,
+      "at_margin_db": 55.8549,
+      "at_zero_db": 52.8549,
+      "refdes": "U29",
+      "stage": "mixer"
+     }
+    },
+    "limiting_abs": {
+     "margin_db": 3.7905,
+     "refdes": "U29",
+     "stage": "mixer"
+    },
+    "limiting_p1db": {
+     "margin_db": -5.9276,
+     "refdes": "U13",
+     "stage": "p2_gain"
+    },
+    "limiting_p1db_derived": {
+     "margin_db": -12.8549,
+     "refdes": "U29",
+     "stage": "mixer"
+    },
+    "overstated_after": [
+     "C52",
+     "U28",
+     "C113,C114",
+     "U29"
+    ],
+    "p_ant_dbm": -10.6544,
+    "p_mixer_pins_dbm": 16.2095,
+    "stages": [
+     {
+      "ant_limit_abs_dbm": 1.0,
+      "ant_limit_p1db_dbm": -5.0,
+      "ant_limit_p1db_derived_dbm": -5.0,
+      "g_before_db": 0.0,
+      "gain_db": 16.0,
+      "ip1db_derived_in_dbm": -5.0,
+      "ip1db_in_dbm": -5.0,
+      "margin_abs_db": 11.6544,
+      "margin_p1db_db": 5.6544,
+      "margin_p1db_derived_db": 5.6544,
+      "max_in_dbm": 1.0,
+      "p_in_dbm": -10.6544,
+      "p_out_dbm": 5.3456,
+      "refdes": "U16",
+      "role": "LNA U16",
+      "stage": "p2_lna",
+      "status_abs": "pass",
+      "status_p1db": "pass"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 16.0,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": 5.3456,
+      "p_out_dbm": 5.3456,
+      "refdes": "C55",
+      "role": "DC block between LNA and gain block",
+      "stage": "p2_dc1",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": -6.0,
+      "ant_limit_p1db_dbm": -16.582,
+      "ant_limit_p1db_derived_dbm": -16.582,
+      "combos": [
+       {
+        "gain_db": 10.776,
+        "ip1db_in_dbm": -0.467,
+        "op1db_dbm": 9.309,
+        "t_c": 0,
+        "vcc": 2.928
+       },
+       {
+        "gain_db": 10.864,
+        "ip1db_in_dbm": -0.355,
+        "op1db_dbm": 9.509,
+        "t_c": 0,
+        "vcc": 3.06
+       },
+       {
+        "gain_db": 10.622,
+        "ip1db_in_dbm": -0.582,
+        "op1db_dbm": 9.04,
+        "t_c": 25,
+        "vcc": 2.928
+       },
+       {
+        "gain_db": 10.71,
+        "ip1db_in_dbm": -0.47,
+        "op1db_dbm": 9.24,
+        "t_c": 25,
+        "vcc": 3.06
+       },
+       {
+        "gain_db": 10.097,
+        "ip1db_in_dbm": -0.282,
+        "op1db_dbm": 8.815,
+        "t_c": 70,
+        "vcc": 2.928
+       },
+       {
+        "gain_db": 10.185,
+        "ip1db_in_dbm": -0.17,
+        "op1db_dbm": 9.015,
+        "t_c": 70,
+        "vcc": 3.06
+       }
+      ],
+      "g_before_db": 16.0,
+      "gain_db": 10.8638,
+      "ip1db_derived_in_dbm": -0.582,
+      "ip1db_in_dbm": -0.582,
+      "margin_abs_db": 4.6544,
+      "margin_p1db_db": -5.9276,
+      "margin_p1db_derived_db": -5.9276,
+      "max_in_dbm": 10.0,
+      "p_in_dbm": 5.3456,
+      "p_out_dbm": 16.2095,
+      "refdes": "U13",
+      "role": "gain block U",
+      "stage": "p2_gain",
+      "status_abs": "pass",
+      "status_p1db": "fail"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 26.8638,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": 16.2095,
+      "p_out_dbm": 16.2095,
+      "refdes": "C52",
+      "role": "DC block after the gain block",
+      "stage": "p2_dc2",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": 6.1362,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 26.8638,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": 16.7905,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": 33.0,
+      "p_in_dbm": 16.2095,
+      "p_out_dbm": 16.2095,
+      "refdes": "U28",
+      "role": "RF balun U28",
+      "stage": "p2_balun",
+      "status_abs": "pass",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 26.8638,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": 16.2095,
+      "p_out_dbm": 16.2095,
+      "refdes": "C113,C114",
+      "role": "DC blocks to the mixer RF inputs",
+      "stage": "p2_dc3",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": -6.8638,
+      "ant_limit_p1db_dbm": -15.7092,
+      "ant_limit_p1db_derived_dbm": -23.5092,
+      "g_before_db": 26.8638,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": 3.3546,
+      "ip1db_in_dbm": 11.1546,
+      "margin_abs_db": 3.7905,
+      "margin_p1db_db": -5.0549,
+      "margin_p1db_derived_db": -12.8549,
+      "max_in_dbm": 20.0,
+      "p_in_dbm": 16.2095,
+      "p_out_dbm": 16.2095,
+      "refdes": "U29",
+      "role": "dual down-converter, RF1 and RF2 into OP1 and OP2",
+      "stage": "mixer",
+      "status_abs": "pass",
+      "status_p1db": "fail"
+     }
+    ]
+   },
+   "tol_low": {
+    "case": "tol_low",
+    "g_to_mixer_pins_db": 19.577,
+    "p_ant_dbm": -21.7475,
+    "p_mixer_pins_dbm": -2.1705,
+    "stages": [
+     {
+      "ant_limit_abs_dbm": 1.0,
+      "ant_limit_p1db_dbm": -5.0,
+      "ant_limit_p1db_derived_dbm": -5.0,
+      "g_before_db": 0.0,
+      "gain_db": 11.0,
+      "ip1db_derived_in_dbm": -5.0,
+      "ip1db_in_dbm": -5.0,
+      "margin_abs_db": 22.7475,
+      "margin_p1db_db": 16.7475,
+      "margin_p1db_derived_db": 16.7475,
+      "max_in_dbm": 1.0,
+      "p_in_dbm": -21.7475,
+      "p_out_dbm": -10.7475,
+      "refdes": "U16",
+      "role": "LNA U16",
+      "stage": "p2_lna",
+      "status_abs": "pass",
+      "status_p1db": "pass"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 11.0,
+      "gain_db": -0.18,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": -10.7475,
+      "p_out_dbm": -10.9275,
+      "refdes": "C55",
+      "role": "DC block between LNA and gain block",
+      "stage": "p2_dc1",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": -0.82,
+      "ant_limit_p1db_dbm": -11.402,
+      "ant_limit_p1db_derived_dbm": -11.402,
+      "combos": [
+       {
+        "gain_db": 10.776,
+        "ip1db_in_dbm": -0.467,
+        "op1db_dbm": 9.309,
+        "t_c": 0,
+        "vcc": 2.928
+       },
+       {
+        "gain_db": 10.864,
+        "ip1db_in_dbm": -0.355,
+        "op1db_dbm": 9.509,
+        "t_c": 0,
+        "vcc": 3.06
+       },
+       {
+        "gain_db": 10.622,
+        "ip1db_in_dbm": -0.582,
+        "op1db_dbm": 9.04,
+        "t_c": 25,
+        "vcc": 2.928
+       },
+       {
+        "gain_db": 10.71,
+        "ip1db_in_dbm": -0.47,
+        "op1db_dbm": 9.24,
+        "t_c": 25,
+        "vcc": 3.06
+       },
+       {
+        "gain_db": 10.097,
+        "ip1db_in_dbm": -0.282,
+        "op1db_dbm": 8.815,
+        "t_c": 70,
+        "vcc": 2.928
+       },
+       {
+        "gain_db": 10.185,
+        "ip1db_in_dbm": -0.17,
+        "op1db_dbm": 9.015,
+        "t_c": 70,
+        "vcc": 3.06
+       }
+      ],
+      "g_before_db": 10.82,
+      "gain_db": 10.097,
+      "ip1db_derived_in_dbm": -0.582,
+      "ip1db_in_dbm": -0.582,
+      "margin_abs_db": 20.9275,
+      "margin_p1db_db": 10.3455,
+      "margin_p1db_derived_db": 10.3455,
+      "max_in_dbm": 10.0,
+      "p_in_dbm": -10.9275,
+      "p_out_dbm": -0.8305,
+      "refdes": "U13",
+      "role": "gain block U",
+      "stage": "p2_gain",
+      "status_abs": "pass",
+      "status_p1db": "pass"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 20.917,
+      "gain_db": -0.18,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": -0.8305,
+      "p_out_dbm": -1.0105,
+      "refdes": "C52",
+      "role": "DC block after the gain block",
+      "stage": "p2_dc2",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": 12.263,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 20.737,
+      "gain_db": -1.0,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": 34.0105,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": 33.0,
+      "p_in_dbm": -1.0105,
+      "p_out_dbm": -2.0105,
+      "refdes": "U28",
+      "role": "RF balun U28",
+      "stage": "p2_balun",
+      "status_abs": "pass",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 19.737,
+      "gain_db": -0.16,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": -2.0105,
+      "p_out_dbm": -2.1705,
+      "refdes": "C113,C114",
+      "role": "DC blocks to the mixer RF inputs",
+      "stage": "p2_dc3",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": 0.423,
+      "ant_limit_p1db_dbm": -8.4224,
+      "ant_limit_p1db_derived_dbm": -16.2224,
+      "g_before_db": 19.577,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": 3.3546,
+      "ip1db_in_dbm": 11.1546,
+      "margin_abs_db": 22.1705,
+      "margin_p1db_db": 13.3251,
+      "margin_p1db_derived_db": 5.5251,
+      "max_in_dbm": 20.0,
+      "p_in_dbm": -2.1705,
+      "p_out_dbm": -2.1705,
+      "refdes": "U29",
+      "role": "dual down-converter, RF1 and RF2 into OP1 and OP2",
+      "stage": "mixer",
+      "status_abs": "pass",
+      "status_p1db": "pass"
+     }
+    ]
+   },
+   "typ": {
+    "case": "typ",
+    "first_compressing_stage": null,
+    "g_to_mixer_pins_db": 22.77,
+    "isolation_needed": {
+     "abs": {
+      "ant_limit_dbm": 1.0,
+      "at_margin_db": 26.4291,
+      "at_zero_db": 23.4291,
+      "excluded_overstated": [
+       "U13",
+       "U28",
+       "U29"
+      ],
+      "refdes": "U16",
+      "stage": "p2_lna"
+     },
+     "p1db": {
+      "ant_limit_dbm": -13.4,
+      "at_margin_db": 40.8291,
+      "at_zero_db": 37.8291,
+      "refdes": "U13",
+      "stage": "p2_gain"
+     },
+     "p1db_derived": {
+      "ant_limit_dbm": -13.4,
+      "at_margin_db": 40.8291,
+      "at_zero_db": 37.8291,
+      "refdes": "U13",
+      "stage": "p2_gain"
+     }
+    },
+    "limiting_abs": {
+     "margin_db": 12.6709,
+     "refdes": "U13",
+     "stage": "p2_gain"
+    },
+    "limiting_p1db": {
+     "margin_db": 2.1709,
+     "refdes": "U13",
+     "stage": "p2_gain"
+    },
+    "limiting_p1db_derived": {
+     "margin_db": 2.1709,
+     "refdes": "U13",
+     "stage": "p2_gain"
+    },
+    "overstated_after": null,
+    "p_ant_dbm": -15.5709,
+    "p_mixer_pins_dbm": 7.1991,
+    "stages": [
+     {
+      "ant_limit_abs_dbm": 1.0,
+      "ant_limit_p1db_dbm": -4.0,
+      "ant_limit_p1db_derived_dbm": -4.0,
+      "g_before_db": 0.0,
+      "gain_db": 13.0,
+      "ip1db_derived_in_dbm": -4.0,
+      "ip1db_in_dbm": -4.0,
+      "margin_abs_db": 16.5709,
+      "margin_p1db_db": 11.5709,
+      "margin_p1db_derived_db": 11.5709,
+      "max_in_dbm": 1.0,
+      "p_in_dbm": -15.5709,
+      "p_out_dbm": -2.5709,
+      "refdes": "U16",
+      "role": "LNA U16",
+      "stage": "p2_lna",
+      "status_abs": "pass",
+      "status_p1db": "pass"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 13.0,
+      "gain_db": -0.1,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": -2.5709,
+      "p_out_dbm": -2.6709,
+      "refdes": "C55",
+      "role": "DC block between LNA and gain block",
+      "stage": "p2_dc1",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": -2.9,
+      "ant_limit_p1db_dbm": -13.4,
+      "ant_limit_p1db_derived_dbm": -13.4,
+      "g_before_db": 12.9,
+      "gain_db": 10.8,
+      "ip1db_derived_in_dbm": -0.5,
+      "ip1db_in_dbm": -0.5,
+      "margin_abs_db": 12.6709,
+      "margin_p1db_db": 2.1709,
+      "margin_p1db_derived_db": 2.1709,
+      "max_in_dbm": 10.0,
+      "p_in_dbm": -2.6709,
+      "p_out_dbm": 8.1291,
+      "refdes": "U13",
+      "role": "gain block U",
+      "stage": "p2_gain",
+      "status_abs": "pass",
+      "status_p1db": "marginal"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 23.7,
+      "gain_db": -0.1,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": 8.1291,
+      "p_out_dbm": 8.0291,
+      "refdes": "C52",
+      "role": "DC block after the gain block",
+      "stage": "p2_dc2",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": 9.4,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 23.6,
+      "gain_db": -0.73,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": 24.9709,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": 33.0,
+      "p_in_dbm": 8.0291,
+      "p_out_dbm": 7.2991,
+      "refdes": "U28",
+      "role": "RF balun U28",
+      "stage": "p2_balun",
+      "status_abs": "pass",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": null,
+      "ant_limit_p1db_dbm": null,
+      "ant_limit_p1db_derived_dbm": null,
+      "g_before_db": 22.87,
+      "gain_db": -0.1,
+      "ip1db_derived_in_dbm": null,
+      "ip1db_in_dbm": null,
+      "margin_abs_db": null,
+      "margin_p1db_db": null,
+      "margin_p1db_derived_db": null,
+      "max_in_dbm": null,
+      "p_in_dbm": 7.2991,
+      "p_out_dbm": 7.1991,
+      "refdes": "C113,C114",
+      "role": "DC blocks to the mixer RF inputs",
+      "stage": "p2_dc3",
+      "status_abs": "n/a",
+      "status_p1db": "n/a"
+     },
+     {
+      "ant_limit_abs_dbm": -2.77,
+      "ant_limit_p1db_dbm": -10.5,
+      "ant_limit_p1db_derived_dbm": -10.5,
+      "g_before_db": 22.77,
+      "gain_db": 0.0,
+      "ip1db_derived_in_dbm": 12.27,
+      "ip1db_in_dbm": 12.27,
+      "margin_abs_db": 12.8009,
+      "margin_p1db_db": 5.0709,
+      "margin_p1db_derived_db": 5.0709,
+      "max_in_dbm": 20.0,
+      "p_in_dbm": 7.1991,
+      "p_out_dbm": 7.1991,
+      "refdes": "U29",
+      "role": "dual down-converter, RF1 and RF2 into OP1 and OP2",
+      "stage": "mixer",
+      "status_abs": "pass",
+      "status_p1db": "pass"
+     }
+    ]
+   }
+  }
+ },
+ "splitter_bound_note": "the splitter bound of finding R5 (TX arm up to +0.2 dB) would put the PA 4.7 dB past its 1 dB input point; the PA's saturated power is unpublished, so no leakage level is given for it",
+ "tx": {
+  "high": {
+   "gains_db": {
+    "coupler": -0.14,
+    "dcblock_pa": 0.0,
+    "pa": 36.0,
+    "pad_tx": -2.5,
+    "split_tx": -6.0144
+   },
+   "pa_in_dbm": -6.5144,
+   "pa_margin_p1db_db": 1.0144,
+   "pa_out_dbm": 29.4856,
+   "sma_dbm": 29.3456,
+   "sma_w": 0.8601,
+   "vco_dbm": 2.0
+  },
+  "low": {
+   "gains_db": {
+    "coupler": -0.5,
+    "dcblock_pa": -0.16,
+    "pa": 29.5,
+    "pad_tx": -3.5,
+    "split_tx": -6.0875
+   },
+   "pa_in_dbm": -10.7475,
+   "pa_margin_p1db_db": 11.7475,
+   "pa_out_dbm": 18.7525,
+   "sma_dbm": 18.2525,
+   "sma_w": 0.0669,
+   "vco_dbm": -1.0
+  },
+  "typ": {
+   "gains_db": {
+    "coupler": -0.5,
+    "dcblock_pa": -0.1,
+    "pa": 32.0,
+    "pad_tx": -2.92,
+    "split_tx": -6.0509
+   },
+   "pa_in_dbm": -7.0709,
+   "pa_margin_p1db_db": 9.0709,
+   "pa_out_dbm": 24.9291,
+   "sma_dbm": 24.4291,
+   "sma_w": 0.2773,
+   "vco_dbm": 2.0
+  }
+ }
+}

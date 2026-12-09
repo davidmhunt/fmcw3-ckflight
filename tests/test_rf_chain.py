@@ -704,3 +704,133 @@ def test_rx_path_check_and_what_if_run(tmp_path):
     out = subprocess.run(["python3", str(DIR / "rx_path.py"), "--set", "R51=33", "--set", "R52=33", "--set", "R53=33", "--set", "R54=33"],
                          capture_output=True, text=True)
     assert out.returncode == 0 and "IF source resistance" in out.stdout, out.stdout + out.stderr
+
+
+# ---- overload and protection (step 5, finding R4) ----------------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def ov():
+    return json.loads((DIR / "overload.json").read_text())
+
+
+def test_overload_files_are_current_and_what_if_runs():
+    out = subprocess.run(["python3", str(DIR / "overload.py"), "--check"], capture_output=True, text=True)
+    assert out.returncode == 0, out.stdout + out.stderr
+    out = subprocess.run(["python3", str(DIR / "overload.py"), "--set", "tx_rx_isolation_db=50", "--show"], capture_output=True, text=True)
+    assert out.returncode == 0 and "target-set isolation" in out.stdout, out.stdout + out.stderr
+    bad = subprocess.run(["python3", str(DIR / "overload.py"), "--set", "no_such_name=1"], capture_output=True, text=True)
+    assert bad.returncode != 0
+
+
+def test_typical_leakage_margin_and_isolation_by_hand(ov, by):
+    """rf-01's 2.17 dB at 40 dB and the isolation for 3 dB margin, from the stage table's typical figures (U9) written out here."""
+    u9 = by["p1_gain"]
+    ip1_in = float(u9["op1db_dbm"]) - float(u9["gain_db"]) + 1.0
+    p_tx = ov["leakage_p_tx_dbm"]["typ"]
+    leak = p_tx - 40.0
+    typ = {s["refdes"]: s for s in ov["rx"]["rx_p1"]["typ"]["stages"]}
+    assert ov["rx"]["rx_p1"]["typ"]["p_ant_dbm"] == pytest.approx(leak, abs=1e-6)
+    # the LNA's gain brings the level at U9 up by its own typical gain less the DC block and line loss
+    g_before = typ["U9"]["g_before_db"]
+    assert typ["U9"]["p_in_dbm"] == pytest.approx(leak + g_before, abs=1e-6)
+    margin = ip1_in - (leak + g_before)
+    assert margin == pytest.approx(2.17, abs=0.1)
+    assert ov["isolation"]["typ"]["at_margin_db"] == pytest.approx(p_tx - (ip1_in - g_before) + 3.0, abs=1e-6)
+    assert ov["isolation"]["typ"]["at_margin_db"] == pytest.approx(40.8, abs=0.3)
+    assert ov["isolation"]["typ"]["stage"] == "U9"
+
+
+def test_worst_case_isolation_is_larger_and_the_mixer_is_the_derived_bound(ov):
+    iso = ov["isolation"]
+    assert 47 < iso["tol_high"]["at_margin_db"] < 51 and iso["tol_high"]["stage"] == "U9"
+    assert iso["tol_high"]["at_margin_db"] > iso["typ"]["at_margin_db"] + 5          # rf-01's "about 48 dB at corners"
+    assert iso["temp_high"]["at_margin_db"] == pytest.approx(iso["tol_high"]["at_margin_db"], abs=0.5)
+    # the mixer's published 1 dB point is at VSET 5 V only; the lowest derived one is lower, so the isolation it asks for is larger
+    assert iso["tol_high"]["derived_stage"] == "U29" and iso["tol_high"]["derived_at_margin_db"] > iso["tol_high"]["at_margin_db"] + 5
+    assert ov["rules"]["attenuation_for_linear_derived_db"] == pytest.approx(iso["tol_high"]["derived_at_margin_db"], abs=1e-9)
+    # margin identity: at the isolation for the margin criterion the limiting margin is the criterion
+    p_tx = iso["tol_high"]["p_tx_dbm"]
+    ch = ov["rx"]["rx_p1"]["tol_high"]
+    lim = ch["limiting_p1db"]
+    assert lim["refdes"] == "U9" and lim["margin_db"] < 0                           # at the placeholder 40 dB the worst case fails
+    assert lim["margin_db"] + (iso["tol_high"]["at_margin_db"] - 40.0) == pytest.approx(3.0, abs=1e-6)
+
+
+def test_gain_block_ip1_comes_from_the_worst_corner_of_the_sheet_curves(ov):
+    u9 = [s for s in ov["rx"]["rx_p1"]["tol_high"]["stages"] if s["refdes"] == "U9"][0]
+    combos = u9["combos"]
+    assert {c["t_c"] for c in combos} >= {0, 70} and {c["vcc"] for c in combos} == {2.928, 3.06}
+    for c in combos:
+        assert c["ip1db_in_dbm"] == pytest.approx(c["op1db_dbm"] - c["gain_db"] + 1.0, abs=2e-3)
+    assert u9["ip1db_in_dbm"] == pytest.approx(min(c["ip1db_in_dbm"] for c in combos), abs=2e-3)
+    assert u9["gain_db"] == pytest.approx(max(c["gain_db"] for c in combos), abs=2e-3)       # the combos are rounded to 3 decimals
+
+
+def test_lna_absolute_maximum_rule_is_tx_power_less_the_rating(ov):
+    r = ov["rules"]
+    assert r["lna_abs_max_dbm"] == 1.0 and r["lna_always_enabled"] is True and r["lna_abs_max_disabled_dbm"] == 10.0
+    p_hi = ov["leakage_p_tx_dbm"]["tol_high"]
+    assert r["attenuation_for_abs_max_db"] == pytest.approx(p_hi - 1.0, abs=1e-9)
+    assert r["attenuation_for_abs_max_with_margin_db"] == pytest.approx(p_hi - 1.0 + 3.0, abs=1e-9)
+    # the PA's 0.86 W: 10^(dBm/10) mW
+    assert r["tx_load_w"] == pytest.approx(10 ** (p_hi / 10) / 1000, rel=1e-3)
+    # the attenuation that keeps the LNA linear exceeds the one that only protects it
+    assert r["attenuation_for_lna_linear_db"] > r["attenuation_for_any_abs_max_db"] > r["attenuation_for_abs_max_db"]
+
+
+def test_esd_what_if_numbers_follow_the_hbm_network(ov):
+    for side, floor in (("rx", 150.0), ("tx", 1000.0)):
+        for s in ov["esd"][side]["stress"]:
+            v = s["kv"] * 1000
+            assert s["i_peak_a"] == pytest.approx(v / 1500.0, abs=1e-3)
+            assert s["energy_uj"] == pytest.approx(0.5 * 100e-12 * v * v * 1e6, rel=1e-6)
+    s2 = ov["esd"]["rx"]["stress"][0]
+    assert s2["kv"] == 2.0 and s2["ratio_to_rating"] == pytest.approx(2000 / 150, abs=1e-3)
+    assert ov["esd"]["rx"]["input_dc_blocked"] and ov["esd"]["tx"]["output_dc_blocked"]
+
+
+def test_shunt_options_against_the_susceptance_formulas(ov):
+    z0, f_lo, f_hi = 50.0, 5.6e9, 5.9e9
+
+    def loss(b):
+        return 10 * math.log10(1 + b * b / 4)
+    for key, val in (("L_10nh", 10e-9), ("L_22nh", 22e-9), ("L_5.6nh", 5.6e-9)):
+        assert ov["options"][key]["worst_loss_db"] == pytest.approx(loss(z0 / (2 * math.pi * f_lo * val)), abs=1e-3)
+        assert ov["options"][key]["dc_return"].startswith("yes")
+    for key, val in (("C_0.1pf", 0.1e-12), ("C_0.2pf", 0.2e-12), ("C_0.5pf", 0.5e-12)):
+        assert ov["options"][key]["worst_loss_db"] == pytest.approx(loss(2 * math.pi * f_hi * val * z0), abs=1e-3)
+    # a quarter-wave shorted stub is an open at its design frequency: no loss there, the shortest-wavelength length from the line's eps_eff
+    st = ov["options"]["stub"]
+    assert abs(st["bands"]["5.80"]["loss_db"]) < 1e-9
+    assert st["worst_loss_db"] < 0.01
+    eps = ov["options"]["_stub"]["eps_eff"]
+    assert ov["options"]["_stub"]["length_mm"] == pytest.approx(299.792458 / 5.8 / math.sqrt(eps) / 4, abs=0.01)
+
+
+def test_lo_level_with_the_pa_off_is_below_the_mixer_minimum_and_on_is_inside(ov):
+    lo = ov["lo"]
+    for coupler in ("stage_table", "z1_computed"):
+        c = lo[coupler]
+        assert lo["limits"]["min_dbm"] <= c["on_typ"]["pins_dbm"] <= lo["limits"]["max_dbm"]
+        assert c["off"]["pins_dbm"] < lo["limits"]["min_dbm"]
+        assert c["off"]["pins_dbm"] == pytest.approx(c["on_typ"]["pins_dbm"] - 32.0, abs=1.5)    # the PA's 36 dB gain less the 4 dB it is assumed to keep off
+    # Z1 costs what coupler.json says
+    cj = json.loads((DIR / "coupler.json").read_text())
+    assert lo["z1_drop_db"] == pytest.approx(cj["lo_drop_from_pa_output_db"]["5.80"], abs=0.2)
+    assert lo["stage_table"]["on_typ"]["pins_dbm"] - lo["z1_computed"]["on_typ"]["pins_dbm"] == pytest.approx(7.0, abs=0.2)
+
+
+def test_antenna_port_nets_hold_no_dc_return(ov):
+    nets = ov["dc_return"]["nets"]
+    assert len(nets) == 3
+    for pins in nets.values():
+        assert not any(p.startswith(("L", "R", "D")) for p in pins), pins
+    assert "no DC path" in ov["dc_return"]["verdict"]
+
+
+def test_leakage_beat_is_slope_times_delay(ov):
+    h = ov["handover"]
+    for chirp, slope in (("target_set", 300e9), ("as_built", 800e6 / 100e-6)):
+        assert h["slope_hz_per_s"][chirp] == pytest.approx(slope, rel=1e-9)
+        for k in ("min", "typ", "max"):
+            assert h["beat_hz"][chirp][k] == pytest.approx(slope * h["delay_ns"][k] * 1e-9, rel=1e-3)
+    assert h["delay_ns"]["min"] == pytest.approx(0.1 / 299792458 * 1e9, rel=1e-3) and h["delay_ns"]["max"] == pytest.approx(10.0, abs=0.05)

@@ -91,6 +91,20 @@ Fig. 54 curve as the highest mixer gain (corrected). Run `./run --native uv run 
 of `rx_path.json` is what ana-04 and ana-06 read. Tests: `tests/test_rf_chain.py` (a direct noise count, Ohm's law, the Thevenin
 source by hand, the cross-check of the sheet's voltage conversion gain).
 
+Done (ana-03 step 5, finding R4, new R14 and R15): `overload.py` sets the TX leakage against every receive stage. Constants (the
+LNA's +1 dBm absolute maximum, the ESD ratings, the HBM network) are in `overdata.py` with sheet and page. Cases follow the other
+steps (`typ`, `tol_high`, `temp_high`; `tol_low` for the handover). Headline: the isolation for the 3 dB margin criterion is 40.8 dB
+typical and 48.9 dB at the worst case, set by U9 (the first stage to compress); with the mixer's lowest derived 1 dB point (VSET
+unknown, R11) U29 asks 55.9 dB, but its small-signal margin is overstated once U9 compresses. The LNA's absolute maximum is reached
+at 28.3 dB of attenuation at the high TX power (0.86 W): the bring-up rule is a rated 50 ohm load before the PA is enabled, and no
+antenna with less than 28 dB (31 dB with margin) of TX-to-RX attenuation on a powered board. The antenna ports have no DC return and
+no ESD part (R14): shunt-element options (stub, inductor, diode) are priced in loss and match; ESD levels are what-ifs, the project
+has no requirement. The LO at the mixer with the PA off is at most -35.9 dBm (-28.9 dBm with the stage table's coupler), under the
+-10 dBm minimum; the PA's off-state isolation is unpublished (R15). `handover` in `overload.json` is the leakage level and delay for
+ana-04 and ana-06. Run `./run --native uv run python analysis/33_rf_chain/overload.py [--show] [--check] [--verbose] [--set NAME=VALUE]`.
+Tests: `tests/test_rf_chain.py` (the typical margin by hand, the susceptance formulas, the HBM current and energy, the beat as slope
+times delay).
+
 ## Rebuild everything
 
 ```

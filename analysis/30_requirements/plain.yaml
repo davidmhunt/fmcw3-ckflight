@@ -351,7 +351,7 @@ findings:
   R1: {impact: likely, line: "The power amplifier's third-stage supply pin (U14 pin 9) has no DC feed"}
   R2: {impact: possible, line: "The PLL loop is very wide and lightly damped"}
   R3: {impact: firmware, line: "Phase noise on the TX leakage probably sets the receive noise floor"}
-  R4: {impact: possible, line: "Receive overload margin is thinner than first modelled"}
+  R4: {impact: possible, line: "Receive overload margin needs 41 to 49 dB of isolation"}
   R5: {impact: likely, line: "The splitter arm into the ADF4158 has no termination"}
   R6: {impact: record, line: "The directional coupler was never computed; the mixer LO level depends on it"}
   R7: {impact: likely, line: "The impedance result assumes solder mask over RF traces; the board has openings"}
@@ -361,6 +361,8 @@ findings:
   R11: {impact: record, line: "The mixer's VSET voltage is unknown; its noise figure is a bound"}
   R12: {impact: record, line: "The mixer datasheet's noise figure disagrees with its own graph"}
   R13: {impact: record, line: "The gain blocks run just under their 3.0 V minimum; under 0.3 dB"}
+  R14: {impact: possible, line: "The antenna ports have no ESD protection or DC return; the LNA is rated 150 V"}
+  R15: {impact: record, line: "Overload figures rest on isolation, PA off-state gain and leakage delay"}
   I1: {impact: firmware, line: "The firmware filter has no low-pass, so 1 to 20 MHz folds into the output"}
   I2: {impact: closed, line: "The AD9238 firmware note probably swaps the two receive channels"}
   I3: {impact: possible, line: "IF amplifier and ADC noise are well above the mixer's output noise"}
