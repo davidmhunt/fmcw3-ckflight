@@ -849,7 +849,7 @@ def deck():
     msl, _ = methods.build(types.SimpleNamespace(**globals()), pos)
     sl.extend(msl)
     add2("backup", {"layout": "bullet", "title": "Backup", "bullets": [
-        "Full tables, the options, and how to rebuild this deck."]})
+        "Full tables and options."]})
     add2("loads", {"layout": "table", "title": "Load on every rail, with the 22 dBm PA floor", "size": 11, "max_h": 5.0,
                    "table": "rails.csv", "widths": [1.3, 1.5, 1.7, 1.9, 2.6, 1.6, 2.0],
                    "note": "The PA current at the required TX power is not on file: its row is the 22 dBm figure of the datasheet (a lower bound). "

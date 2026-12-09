@@ -912,7 +912,7 @@ slides:
 - layout: bullet
   title: Backup
   bullets:
-  - Full tables, the options, and how to rebuild this deck.
+  - Full tables and options.
 - layout: table
   title: Load on every rail, with the 22 dBm PA floor
   size: 11
