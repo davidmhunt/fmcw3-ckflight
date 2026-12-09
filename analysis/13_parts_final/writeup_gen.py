@@ -58,6 +58,8 @@ def esc(s) -> str:
 
 def chip(v) -> str:
     if isinstance(v, dict):
+        if "2rx" in v:  # the report is the 2-RX record (par-22)
+            return str(v["2rx"])
         return "; ".join(f"{BOARD[k]}: {x}" for k, x in v.items())
     return str(v)
 
@@ -134,6 +136,8 @@ def matching_rows(rows: list[dict], it: dict) -> list[dict]:
 
 def full_record(rows: list[dict], it: dict) -> str:
     sel = matching_rows(rows, it)
+    if any(r["board"] == "2rx" for r in sel):  # the 2-RX record; a shelved item has only 1-RX rows
+        sel = [r for r in sel if r["board"] == "2rx"]
     if not sel:
         return "No row of `parts/final_parts.csv` names the refs of this item.\n"
     groups: dict[tuple, list[dict]] = {}
@@ -149,10 +153,8 @@ def full_record(rows: list[dict], it: dict) -> str:
 
 # ------------------------------------------------------------------------------ one item
 def board_figures(name: str, variants: dict, caption: str, pct: int = 90) -> str:
-    if name in variants:
-        v = variants[name].removesuffix(".png")
-        return (image(name, f"{caption} 2-RX board.", pct) + "\n" + image(v, f"{caption} 1-RX board.", pct))
-    return image(name, caption, pct)
+    # the report is the 2-RX record (par-22): the 1-RX variant of a figure is not drawn here
+    return image(name, f"{caption} 2-RX board." if name in variants else caption, pct)
 
 
 def route_cell(it: dict, rt: rd.Routes) -> str:

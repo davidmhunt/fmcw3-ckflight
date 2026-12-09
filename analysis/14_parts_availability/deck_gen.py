@@ -304,10 +304,11 @@ def method_slide(data: ad.Data) -> dict:
                                                f"At risk: not for new designs, or DigiKey under 2 {X} need",
                                                f"Buy now: DigiKey route, or JLC only and under {f} {X} buy qty"]}],
             "rules": [["JLC stock", "JLC holds the need plus spares", "Bought with the assembly order"],
-                      ["JLC global sourcing", "JLC short, DigiKey holds the need plus spares", "Order now through JLC"],
+                      ["JLC global sourcing", "JLC short; global-stock row or DigiKey holds it",
+                       "Order now through JLC"],
                       ["Needs a replacement", "neither holds the need plus spares", "The user chooses a part"],
                       ["DigiKey, hand-solder", "hand-soldered (SMA connectors)", "The user buys from DigiKey"]],
-            "sources": "parts/sourcing_routes.py (header comment gives the rules); parts/spares.csv"}
+            "sources": "parts/sourcing_routes.py (header comment gives the rules); parts/spares.csv; parts/global_stock.csv"}
 
 
 def route_slides(data: ad.Data) -> list[dict]:

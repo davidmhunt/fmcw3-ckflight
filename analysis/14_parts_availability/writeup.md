@@ -32,10 +32,13 @@ Spares are the user's: change any in `parts/spares.csv` and rerun `./run parts/s
 
 1. **Need.** Refs per board times {{fact:boards}} boards, plus the spares of `parts/spares.csv`. A line with no
    row there has no spares; there is no default.
-2. **Stock.** JLC: the database stock plus what the JLC parts library already holds for the user. DigiKey: the
+2. **Stock.** JLC: the database stock plus what the JLC parts library already holds for the user. Global
+   sourcing: the hand-kept sightings of `parts/global_stock.csv` (by part number, the newest row; each carries
+   its date and who saw it, and a row older than the stock check is shown with its age in days). DigiKey: the
    live answer by manufacturer part number.
 3. **Route**, the first rule that holds: hand-soldered parts (the SMA connectors) are DigiKey direct; JLC stock at
-   or above need plus spares is **JLC stock**; otherwise DigiKey stock at or above it is **JLC global sourcing**;
+   or above need plus spares is **JLC stock**; otherwise a hand-kept global-sourcing sighting, or else DigiKey stock, at or above it is **JLC global
+   sourcing** (the sources are compared one at a time, never summed);
    otherwise **needs a replacement**.
 4. **At risk**, whatever the route: the lifecycle is not Active (DigiKey, not for new designs or obsolete), or
    DigiKey stock is known and under twice the need.

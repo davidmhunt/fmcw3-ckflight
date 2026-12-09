@@ -371,6 +371,7 @@ def main():
                    ["Status pending review", cnt[0]["status:pending review"], cnt[1]["status:pending review"]]]
     hdr = ["Count of refs", "2-RX (kicad/)", "1-RX (kicad-1rx/)"]
     write_csv("counts.csv", hdr, route_rows + change_rows)
+    TABLES["t_counts_2rx"] = md_table(hdr[:2], [r[:2] for r in route_rows + change_rows])
     render_table(BUILD / "counts_route.png", hdr, route_rows, [0.64, 0.18, 0.18], font=14)
     render_table(BUILD / "counts_change.png", hdr, change_rows, [0.64, 0.18, 0.18], font=14)
 

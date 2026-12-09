@@ -33,7 +33,8 @@ in section 2.
 
 {{fact:t_sourcing_decisions}}
 
-This report is the record of every parts decision on both boards: what changed, why, where the part is
+This report is the record of every parts decision on the 2-RX board (the shelved 1-RX has one appendix,
+A2): what changed, why, where the part is
 on the board and in the schematic, the options and analysis behind it, how it is bought and every
 follow-up still open. The deck (`reports/13_parts_final_ppt.pdf`) reviews the changes in 1.00; this report
 keeps all {{fact:n_items}} items of the register in order with the full reasoning, then the
@@ -50,11 +51,8 @@ every row is `decided` or `applied`. Directives not accepted yet whose content a
 {{fact:not_accepted}}. If a later directive reopens a row, it becomes
 `pending review` and the title slide of the deck must say so (the build stops until it does).
 
-The record holds {{fact:rows}} rows: {{fact:rows_2rx}} for the 2-RX (`kicad/`) and {{fact:rows_1rx}}
-for the 1-RX (`kicad-1rx/`). The 2-RX has {{fact:refs_2rx}} placed refs, {{fact:fitted_2rx}} fitted
-and {{fact:notfit_2rx}} not fitted (upstream DNP); the 1-RX has {{fact:refs_1rx}} placed refs,
-{{fact:fitted_1rx}} fitted and {{fact:notfit_1rx}} not fitted. Of the 1-RX refs not fitted,
-{{fact:rx1rx2_refs}} are receive chain 2 and its related parts.
+The 2-RX record (`kicad/`) holds {{fact:rows_2rx}} rows: {{fact:refs_2rx}} placed refs, {{fact:fitted_2rx}}
+fitted and {{fact:notfit_2rx}} not fitted (upstream DNP). The shelved 1-RX rows are in appendix A2 only.
 
 ## 1.1 The decisions
 
@@ -63,7 +61,7 @@ carry the same numbers.
 
 {{fact:t_outline}}
 
-## 1.2 Counts, both boards side by side
+## 1.2 Counts, the 2-RX board
 
 Routes of the record: `jlc-stock` is bought and placed by JLCPCB; `jlc-library` is bought by the user into
 the JLC parts library; `jlc-sourcing` is ordered through JLC global sourcing; `hand-solder` is bought from DigiKey and soldered by the user. Change classes: `none`
@@ -74,7 +72,7 @@ DigiKey field is not in the schematic yet, or whose change is not made yet: it w
 (fields), par-12 (2-RX) or rx1-03 (1-RX). No MPN of the unchanged parts is in a schematic today (a
 headless BOM export of `kicad/` shows none for U1, U22, U25, U33 or C28), so they count as `decided`.
 
-{{fact:t_counts}}
+{{fact:t_counts_2rx}}
 
 ## 1.3 What is bought, sourced or hand-soldered
 
@@ -102,7 +100,7 @@ item of each (4, 9, 10, 12, 15 and 17). Under the sourcing rule of 2026-12-03 a 
 
 # 2. The decisions, item by item
 
-Each item gives the summary and where the part is on the board (the 1-RX board too where it differs),
+Each item gives the summary and where the part is on the board on the 2-RX board,
 its schematic (or the reason there is none), the options and analysis slides of the deck, the full
 record of its rows of `parts/final_parts.csv` (original and chosen part, reason, evidence as datasheet
 manifest id and PDF page, analysis, alternatives and fallback, the directive that applies it), and its
@@ -124,7 +122,7 @@ evidence, analysis, fallback, applied by); the file is the full record.
 
 ## A2. parts/final_parts.csv, 1-RX board (`kicad-1rx/`)
 
-The same columns for the 1-RX, shelved on 2026-12-08: kept as the record.
+The same columns for the 1-RX, shelved on 2026-12-08: the one place this report keeps its record.
 
 {{fact:t_final_1rx}}
 

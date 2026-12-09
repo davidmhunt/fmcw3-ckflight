@@ -168,7 +168,7 @@ slides:
     - JLC holds the need plus spares
     - Bought with the assembly order
   - - JLC global sourcing
-    - JLC short, DigiKey holds the need plus spares
+    - JLC short; global-stock row or DigiKey holds it
     - Order now through JLC
   - - Needs a replacement
     - neither holds the need plus spares
@@ -176,7 +176,7 @@ slides:
   - - DigiKey, hand-solder
     - hand-soldered (SMA connectors)
     - The user buys from DigiKey
-  sources: parts/sourcing_routes.py (header comment gives the rules); parts/spares.csv
+  sources: parts/sourcing_routes.py (header comment gives the rules); parts/spares.csv; parts/global_stock.csv
 - layout: followup
   tag: Line 1
   title: 'ADC (U8): LTC2292 through global sourcing'
