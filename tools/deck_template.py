@@ -257,6 +257,8 @@ CHIPS: dict[str, tuple[RGBColor, RGBColor]] = {  # label: (fill, text)
     "Firmware": (RGBColor(0xC8, 0x6B, 0x00), T_WHITE),
     # RF level plan (17_rf_chain): the result of a check against its limit
     "Pass": _GREENCHIP, "Marginal": _ORANGECHIP, "Fail": _REDCHIP, "Information": _GREYCHIP,
+    # design-review decks (docs/design-review-decks.md): a result the user has to settle, not a pass or fail
+    "Decision needed": (RGBColor(0xD6, 0xE4, 0xF5), T_INK), "Gap / Fails": _REDCHIP, "Fails": _REDCHIP,
 }
 
 # Table cell colours, named in deck.yaml (`fill`, `fill_sign`).
