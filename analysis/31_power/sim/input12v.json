@@ -1,0 +1,971 @@
+{
+ "faults": {
+  "forward": [
+   {
+    "kind": "rated input voltage",
+    "limit_v": 24.0,
+    "margin_v": 11.399999999999999,
+    "part": "CON2 (PJ-102AH jack)",
+    "ratio_to_max_input": 1.9047619047619047,
+    "src": [
+     "cui-pj-102ah-datasheet",
+     1,
+     "rated input voltage 24 Vdc, rated current 5 A, contact resistance 30 mohm (closed circuit) to 50 mohm (to the plug)"
+    ]
+   },
+   {
+    "kind": "rated voltage",
+    "limit_v": 25.0,
+    "margin_v": 12.399999999999999,
+    "part": "C60 C61 C62 C64 C70 C71 (10 uF)",
+    "ratio_to_max_input": 1.984126984126984,
+    "src": [
+     "dk-cl21a106kaynnne",
+     1,
+     "rated voltage 25 V"
+    ]
+   },
+   {
+    "kind": "LED DC current 25 mA at VF 2.4 V",
+    "limit_v": 27.4,
+    "margin_v": 14.799999999999997,
+    "part": "D3 LED branch (R25 1 kohm)",
+    "ratio_to_max_input": 2.1746031746031744,
+    "src": [
+     "kento-kt-0603-led-datasheet",
+     3,
+     "VR 5 V, DC forward current 25 mA; VF 1.8 to 2.4 V at 20 mA (p1, p2)"
+    ]
+   },
+   {
+    "kind": "recommended operating maximum",
+    "limit_v": 35.0,
+    "margin_v": 22.4,
+    "part": "U21 (TPS7A4901) recommended maximum",
+    "ratio_to_max_input": 2.7777777777777777,
+    "src": [
+     "ti-tps7a49-datasheet",
+     5,
+     "6.1 IN pin to GND -0.3 to 36 V; 6.3 VIN 3 to 35 V"
+    ]
+   },
+   {
+    "kind": "absolute maximum",
+    "limit_v": 36.0,
+    "margin_v": 23.4,
+    "part": "U21 absolute maximum",
+    "ratio_to_max_input": 2.8571428571428568,
+    "src": [
+     "ti-tps7a49-datasheet",
+     5,
+     "6.1 IN pin to GND -0.3 to 36 V; 6.3 VIN 3 to 35 V"
+    ]
+   },
+   {
+    "kind": "recommended operating maximum",
+    "limit_v": 36.0,
+    "margin_v": 23.4,
+    "part": "U17 to U19 (LMR51420) recommended maximum",
+    "ratio_to_max_input": 2.8571428571428568,
+    "src": [
+     "ti-lmr51420-datasheet",
+     4,
+     "7.1 VIN -0.3 to 38 V; recommended VIN 4.5 to 36 V"
+    ]
+   },
+   {
+    "kind": "absolute maximum",
+    "limit_v": 38.0,
+    "margin_v": 25.4,
+    "part": "U17 to U19 absolute maximum",
+    "ratio_to_max_input": 3.0158730158730154,
+    "src": [
+     "ti-lmr51420-datasheet",
+     4,
+     "7.1 VIN -0.3 to 38 V; recommended VIN 4.5 to 36 V"
+    ]
+   },
+   {
+    "kind": "rated voltage",
+    "limit_v": 50.0,
+    "margin_v": 37.4,
+    "part": "C89 (1 uF)",
+    "ratio_to_max_input": 3.968253968253968,
+    "src": [
+     "dk-cl10a105kb8nnnc",
+     1,
+     "rated voltage 50 V"
+    ]
+   },
+   {
+    "kind": "power rating 62.5 mW at 70 C (finding T5: already exceeded at 12.6 V)",
+    "limit_v": 7.905694150420948,
+    "margin_v": -4.694305849579053,
+    "part": "R25 (0402, 1 kohm)",
+    "ratio_to_max_input": 0.6274360436842021,
+    "src": [
+     "dk-0402wgf1001tce",
+     5,
+     "power rating derated to the 70 C ambient"
+    ]
+   }
+  ],
+  "lowest_forward": {
+   "kind": "rated input voltage",
+   "limit_v": 24.0,
+   "margin_v": 11.399999999999999,
+   "part": "CON2 (PJ-102AH jack)",
+   "ratio_to_max_input": 1.9047619047619047,
+   "src": [
+    "cui-pj-102ah-datasheet",
+    1,
+    "rated input voltage 24 Vdc, rated current 5 A, contact resistance 30 mohm (closed circuit) to 50 mohm (to the plug)"
+   ]
+  },
+  "reverse": {
+   "current_bound_a": 170.00000000000003,
+   "current_bound_note": "the first-order bound with a 0.7 V diode drop in the IC and only the jack contact and FB11 in the path (no cable): the adapter's own current limit and the IC's internal diode set the real current, and the sheets give neither a survivable reverse current nor a body-diode rating",
+   "parts": [
+    {
+     "excess_v": 12.3,
+     "limit_v": -0.3,
+     "outcome": "outside the absolute maximum; the sheet gives no reverse-current rating",
+     "part": "U17 to U19 (LMR51420) VIN",
+     "src": [
+      "ti-lmr51420-datasheet",
+      4,
+      "7.1 VIN -0.3 to 38 V; recommended VIN 4.5 to 36 V"
+     ]
+    },
+    {
+     "excess_v": 12.3,
+     "limit_v": -0.3,
+     "outcome": "outside the absolute maximum (IN pin to GND -0.3 V); no reverse-current rating",
+     "part": "U21 (TPS7A4901) IN",
+     "src": [
+      "ti-tps7a49-datasheet",
+      5,
+      "6.1 IN pin to GND -0.3 to 36 V; 6.3 VIN 3 to 35 V"
+     ]
+    },
+    {
+     "excess_v": 7.600000000000001,
+     "limit_v": -5.0,
+     "outcome": "VR 5 V exceeded; the current is set by R25 at up to 12.6 mA and R25 dissipates 159 mW against 62.5 mW",
+     "part": "D3 (LED) behind R25",
+     "src": [
+      "kento-kt-0603-led-datasheet",
+      3,
+      "VR 5 V, DC forward current 25 mA; VF 1.8 to 2.4 V at 20 mA (p1, p2)"
+     ]
+    },
+    {
+     "excess_v": 0.0,
+     "limit_v": null,
+     "outcome": "no polarity: no effect below 25 V",
+     "part": "C60 to C64, C70, C71, C89 (ceramic)",
+     "src": [
+      "dk-cl21a106kaynnne",
+      1,
+      "ceramic capacitors have no polarity; the rated voltage applies to either sign"
+     ]
+    },
+    {
+     "excess_v": 0.0,
+     "limit_v": null,
+     "outcome": "no polarity; the current is the issue (rated 4 A and 5 A)",
+     "part": "FB11 bead, CON2 jack",
+     "src": [
+      "tdk-mpz2012s101a-datasheet",
+      1,
+      "MPZ2012S101AT000: rated current 4 A, DC resistance 0.020 ohm max; no rated voltage in the sheet"
+     ]
+    }
+   ],
+   "path_resistance_ohm": [
+    0.05,
+    0.07
+   ],
+   "rated_current_a": {
+    "fb11": 4.0,
+    "jack": 5.0
+   },
+   "v_applied": -12.600000000000001,
+   "verdict": "every IC on the input is outside its absolute minimum by 12.3 V; whether it is destroyed is set by the adapter's current limit and not shown by the sheets; P4's 'destroys the three bucks and U21' is not proven but is the likely outcome of an adapter that can supply more than the bead's 4 A"
+  }
+ },
+ "hot_plug": {
+  "assumptions": {
+   "basis": "no adapter or cable data is on file. L: a twisted two-wire lead is about 0.5 to 1 uH per metre, so 0.5 to 2 uH for a lead of about 1 to 2 m (general figure, not a sheet). R: the jack contact 30 to 50 mohm (cui p1) plus the conductors of a 22 AWG lead of about 1.5 m (about 0.1 ohm out and back) plus the adapter's output impedance; 0.03 ohm is the contact alone, the least that can be in the path.",
+   "l_central_uh": 1.0,
+   "l_uh": [
+    0.5,
+    1.0,
+    2.0
+   ],
+   "r_central_ohm": 0.1,
+   "r_ohm": [
+    0.03,
+    0.1,
+    0.2,
+    0.4
+   ]
+  },
+  "curve_note": "the Samsung curve is a small-signal capacitance at a static bias, read to 25 V (the rated voltage); a ring above 25 V uses its 25 V value held flat (an assumption: the ceramic is outside its rating there), and the charge is taken as the integral of that capacitance. The peaks above 25 V are therefore estimates with an uncertainty of tens of percent; that the peak exceeds 25 V is not sensitive to it (the constant-capacitance bound alone is 25.2 V)",
+  "headline": {
+   "below_buck_abs_max_at_bound": false,
+   "bound_linear_v": 25.200000000000003,
+   "bound_v": 49.333924045007294,
+   "buck_margin_at_bound_v": -11.333924045007294,
+   "estimate_central_v": 42.40614957873218,
+   "estimate_range_v": [
+    12.630459990196563,
+    47.78720818480851
+   ],
+   "exceeds_caps_at_bound": true,
+   "exceeds_jack_at_bound": true,
+   "r_for_24v_ohm": 0.4538317839615047
+  },
+  "limits": {
+   "buck_op_v": 36.0,
+   "buck_v": 38.0,
+   "cap_v": 25.0,
+   "jack_v": 24.0,
+   "srcs": {
+    "buck": [
+     "ti-lmr51420-datasheet",
+     4,
+     "7.1 VIN -0.3 to 38 V; recommended VIN 4.5 to 36 V"
+    ],
+    "caps": [
+     "dk-cl21a106kaynnne",
+     1,
+     "rated voltage 25 V"
+    ],
+    "jack": [
+     "cui-pj-102ah-datasheet",
+     1,
+     "rated input voltage 24 Vdc, rated current 5 A, contact resistance 30 mohm (closed circuit) to 50 mohm (to the plug)"
+    ],
+    "u21": [
+     "ti-tps7a49-datasheet",
+     5,
+     "6.1 IN pin to GND -0.3 to 36 V; 6.3 VIN 3 to 35 V"
+    ]
+   },
+   "u21_op_v": 35.0,
+   "u21_v": 36.0
+  },
+  "nodes": {
+   "input": {
+    "bound_dcbias_ratio": 3.6656225777599576,
+    "bound_dcbias_v": 46.18684447977547,
+    "bound_linear_v": 25.200000000000003,
+    "c_at_12v_min_uF": 9.394199999999998,
+    "c_at_12v_nominal_uF": 12.279999999999998,
+    "c_zero_bias_uF": 61.0,
+    "central": {
+     "i_peak": 51.0389970183568,
+     "l_uh": 1.0,
+     "r_ohm": 0.1,
+     "t_peak_s": 1.1715245216232598e-05,
+     "v_peak": 31.574323516955634
+    },
+    "grid": [
+     {
+      "i_peak": 85.74605727178452,
+      "l_uh": 0.5,
+      "r_ohm": 0.03,
+      "t_peak_s": 7.830015399460776e-06,
+      "v_peak": 39.36404730124328
+     },
+     {
+      "i_peak": 64.19137209493984,
+      "l_uh": 0.5,
+      "r_ohm": 0.1,
+      "t_peak_s": 8.715147575052002e-06,
+      "v_peak": 26.84017114377034
+     },
+     {
+      "i_peak": 45.219563043708,
+      "l_uh": 0.5,
+      "r_ohm": 0.2,
+      "t_peak_s": 1.0825847378384926e-05,
+      "v_peak": 16.66645323640828
+     },
+     {
+      "i_peak": 27.334921774047576,
+      "l_uh": 0.5,
+      "r_ohm": 0.4,
+      "t_peak_s": 2.294534947494114e-05,
+      "v_peak": 12.630459990196563
+     },
+     {
+      "i_peak": 62.997209138136526,
+      "l_uh": 1.0,
+      "r_ohm": 0.03,
+      "t_peak_s": 1.0944927722562509e-05,
+      "v_peak": 41.258907561352494
+     },
+     {
+      "i_peak": 51.0389970183568,
+      "l_uh": 1.0,
+      "r_ohm": 0.1,
+      "t_peak_s": 1.1715245216232598e-05,
+      "v_peak": 31.574323516955634
+     },
+     {
+      "i_peak": 38.885391780522184,
+      "l_uh": 1.0,
+      "r_ohm": 0.2,
+      "t_peak_s": 1.338426645251779e-05,
+      "v_peak": 21.422983554746967
+     },
+     {
+      "i_peak": 25.276332721252924,
+      "l_uh": 1.0,
+      "r_ohm": 0.4,
+      "t_peak_s": 1.9514709839642245e-05,
+      "v_peak": 13.651776155664411
+     },
+     {
+      "i_peak": 45.776921057563186,
+      "l_uh": 2.0,
+      "r_ohm": 0.03,
+      "t_peak_s": 1.534229104358111e-05,
+      "v_peak": 42.64927507222502
+     },
+     {
+      "i_peak": 39.349184775497335,
+      "l_uh": 2.0,
+      "r_ohm": 0.1,
+      "t_peak_s": 1.6068553341502118e-05,
+      "v_peak": 35.345204501462966
+     },
+     {
+      "i_peak": 32.09568604746992,
+      "l_uh": 2.0,
+      "r_ohm": 0.2,
+      "t_peak_s": 1.7430295150104004e-05,
+      "v_peak": 26.84017114377034
+     },
+     {
+      "i_peak": 22.609781521854,
+      "l_uh": 2.0,
+      "r_ohm": 0.4,
+      "t_peak_s": 2.1651694756769852e-05,
+      "v_peak": 16.66645323640828
+     }
+    ],
+    "label": "whole input lumped (C64 and the rail's capacitors, the bead ignored)",
+    "linear_check": {
+     "v_peak_model": 16.622864590505415,
+     "v_peak_rlc_closed_form": 16.62287309738576
+    },
+    "r_for_24v_l1_ohm": 0.16944914357736707,
+    "r_for_24v_l2_ohm": 0.23963727755472064,
+    "r_for_25v_l1_ohm": 0.1591568044386804
+   },
+   "jack": {
+    "bound_dcbias_ratio": 3.9153907972228006,
+    "bound_dcbias_v": 49.333924045007294,
+    "bound_linear_v": 25.200000000000003,
+    "c_at_12v_min_uF": 1.4381999999999997,
+    "c_at_12v_nominal_uF": 1.8799999999999994,
+    "c_zero_bias_uF": 10.0,
+    "central": {
+     "i_peak": 24.620474567325545,
+     "l_uh": 1.0,
+     "r_ohm": 0.1,
+     "t_peak_s": 4.332687391003164e-06,
+     "v_peak": 42.40614957873218
+    },
+    "grid": [
+     {
+      "i_peak": 37.39314912763742,
+      "l_uh": 0.5,
+      "r_ohm": 0.03,
+      "t_peak_s": 2.9926309506513457e-06,
+      "v_peak": 46.28227150872526
+     },
+     {
+      "i_peak": 33.09800339085087,
+      "l_uh": 0.5,
+      "r_ohm": 0.1,
+      "t_peak_s": 3.1080736876200936e-06,
+      "v_peak": 39.79172843052748
+     },
+     {
+      "i_peak": 27.989046948683843,
+      "l_uh": 0.5,
+      "r_ohm": 0.2,
+      "t_peak_s": 3.312318529949417e-06,
+      "v_peak": 31.857416274229788
+     },
+     {
+      "i_peak": 20.718179528951516,
+      "l_uh": 0.5,
+      "r_ohm": 0.4,
+      "t_peak_s": 3.907292635865272e-06,
+      "v_peak": 20.256155931112612
+     },
+     {
+      "i_peak": 26.85437844773814,
+      "l_uh": 1.0,
+      "r_ohm": 0.03,
+      "t_peak_s": 4.2196607634117805e-06,
+      "v_peak": 47.159140320341635
+     },
+     {
+      "i_peak": 24.620474567325545,
+      "l_uh": 1.0,
+      "r_ohm": 0.1,
+      "t_peak_s": 4.332687391003164e-06,
+      "v_peak": 42.40614957873218
+     },
+     {
+      "i_peak": 21.808728584054304,
+      "l_uh": 1.0,
+      "r_ohm": 0.2,
+      "t_peak_s": 4.50850658947865e-06,
+      "v_peak": 36.32854846160963
+     },
+     {
+      "i_peak": 17.36672106629476,
+      "l_uh": 1.0,
+      "r_ohm": 0.4,
+      "t_peak_s": 4.985730128197826e-06,
+      "v_peak": 26.28455393683198
+     },
+     {
+      "i_peak": 19.198960697620624,
+      "l_uh": 2.0,
+      "r_ohm": 0.03,
+      "t_peak_s": 5.949741059158461e-06,
+      "v_peak": 47.78720818480851
+     },
+     {
+      "i_peak": 18.05054355712466,
+      "l_uh": 2.0,
+      "r_ohm": 0.1,
+      "t_peak_s": 6.056303585591152e-06,
+      "v_peak": 44.34204086022975
+     },
+     {
+      "i_peak": 16.549001695425435,
+      "l_uh": 2.0,
+      "r_ohm": 0.2,
+      "t_peak_s": 6.216147375240187e-06,
+      "v_peak": 39.79172843052748
+     },
+     {
+      "i_peak": 13.994523474341921,
+      "l_uh": 2.0,
+      "r_ohm": 0.4,
+      "t_peak_s": 6.624637059898834e-06,
+      "v_peak": 31.857416274229788
+     }
+    ],
+    "label": "jack node (C64 alone, before FB11)",
+    "linear_check": {
+     "v_peak_model": 20.725607459802205,
+     "v_peak_rlc_closed_form": 20.725611021764514
+    },
+    "r_for_24v_l1_ohm": 0.4538317839615047,
+    "r_for_24v_l2_ohm": 0.641815064009279,
+    "r_for_25v_l1_ohm": 0.4295149748213589
+   }
+  },
+  "scale_min": 0.765,
+  "vin_v": 12.600000000000001
+ },
+ "input_capacitance": {
+  "all_consumers": {
+   "rail_typ_meets": false,
+   "rail_typ_with_jack_uF": 12.279999999999996,
+   "rail_worst_meets": false,
+   "rail_worst_with_jack_uF": 7.261379999999996,
+   "recommended_total_uF": 16.3
+  },
+  "claim_check": {
+   "loss_typ_pct": 81.2,
+   "min_uF_each_at_12p6v": 1.2102299999999995,
+   "text": "P4: the 25 V ceramics act as about 2 uF each at 12 V",
+   "typ_uF_each_at_12v": 1.8799999999999994
+  },
+  "consumers": {
+   "U17": {
+    "local": [
+     {
+      "bias_at_max_in": -0.8218000000000001,
+      "bias_at_typ": -0.812,
+      "dist_mm": 3.7,
+      "has_curve": true,
+      "max": 2.767820000000001,
+      "min_shown": 1.2102299999999995,
+      "min_upper": 1.2102299999999995,
+      "mpn": "CL21A106KAYNNNE",
+      "nominal": 10.0,
+      "ref": "C60",
+      "tol": 0.1,
+      "typ": 1.8799999999999994
+     }
+    ],
+    "max_uF": 2.767820000000001,
+    "min_shown_uF": 1.2102299999999995,
+    "min_upper_uF": 1.2102299999999995,
+    "nominal_meets": true,
+    "nominal_uF": 10.0,
+    "rating_v": 25.0,
+    "ratio_typ": 0.39999999999999986,
+    "ratio_worst": 0.25749574468085096,
+    "recommendation_src": [
+     "ti-lmr51420-datasheet",
+     19,
+     "9.2.2.6: high frequency decoupling capacitor 4.7 uF or higher, X5R or X7R, voltage rating above the maximum input voltage and, to allow for derating, twice the maximum input voltage"
+    ],
+    "recommendation_uF": 4.7,
+    "ref": "U17",
+    "ripple": {
+     "at_typ_mv": 20.464260604703256,
+     "at_worst_mv": 30.408083369972754,
+     "basis": "Iout D (1 - D) / (C fsw), Iout the maximum rail current with the QPA9501 floor, C the derated local capacitance, fsw the minimum (0.95 MHz); D at the input voltage of the case",
+     "fsw_hz": 950000.0,
+     "iout_max_a": 0.47501,
+     "rail": "1V0",
+     "vout_v": 1.008
+    },
+    "short_by_worst_uF": 3.489770000000001,
+    "typ_meets": false,
+    "typ_uF": 1.8799999999999994,
+    "worst_meets": false,
+    "worst_possible": false
+   },
+   "U18": {
+    "local": [
+     {
+      "bias_at_max_in": -0.8218000000000001,
+      "bias_at_typ": -0.812,
+      "dist_mm": 3.9,
+      "has_curve": true,
+      "max": 2.767820000000001,
+      "min_shown": 1.2102299999999995,
+      "min_upper": 1.2102299999999995,
+      "mpn": "CL21A106KAYNNNE",
+      "nominal": 10.0,
+      "ref": "C61",
+      "tol": 0.1,
+      "typ": 1.8799999999999994
+     }
+    ],
+    "max_uF": 2.767820000000001,
+    "min_shown_uF": 1.2102299999999995,
+    "min_upper_uF": 1.2102299999999995,
+    "nominal_meets": true,
+    "nominal_uF": 10.0,
+    "rating_v": 25.0,
+    "ratio_typ": 0.39999999999999986,
+    "ratio_worst": 0.25749574468085096,
+    "recommendation_src": [
+     "ti-lmr51420-datasheet",
+     19,
+     "9.2.2.6: high frequency decoupling capacitor 4.7 uF or higher, X5R or X7R, voltage rating above the maximum input voltage and, to allow for derating, twice the maximum input voltage"
+    ],
+    "recommendation_uF": 4.7,
+    "ref": "U18",
+    "ripple": {
+     "at_typ_mv": 143.6305809009305,
+     "at_worst_mv": 217.1990902066446,
+     "basis": "Iout D (1 - D) / (C fsw), Iout the maximum rail current with the QPA9501 floor, C the derated local capacitance, fsw the minimum (0.95 MHz); D at the input voltage of the case",
+     "fsw_hz": 950000.0,
+     "iout_max_a": 1.18405,
+     "rail": "3V8",
+     "vout_v": 3.8085561497326204
+    },
+    "short_by_worst_uF": 3.489770000000001,
+    "typ_meets": false,
+    "typ_uF": 1.8799999999999994,
+    "worst_meets": false,
+    "worst_possible": false
+   },
+   "U19": {
+    "local": [
+     {
+      "bias_at_max_in": -0.8218000000000001,
+      "bias_at_typ": -0.812,
+      "dist_mm": 3.5,
+      "has_curve": true,
+      "max": 2.767820000000001,
+      "min_shown": 1.2102299999999995,
+      "min_upper": 1.2102299999999995,
+      "mpn": "CL21A106KAYNNNE",
+      "nominal": 10.0,
+      "ref": "C62",
+      "tol": 0.1,
+      "typ": 1.8799999999999994
+     }
+    ],
+    "max_uF": 2.767820000000001,
+    "min_shown_uF": 1.2102299999999995,
+    "min_upper_uF": 1.2102299999999995,
+    "nominal_meets": true,
+    "nominal_uF": 10.0,
+    "rating_v": 25.0,
+    "ratio_typ": 0.39999999999999986,
+    "ratio_worst": 0.25749574468085096,
+    "recommendation_src": [
+     "ti-lmr51420-datasheet",
+     19,
+     "9.2.2.6: high frequency decoupling capacitor 4.7 uF or higher, X5R or X7R, voltage rating above the maximum input voltage and, to allow for derating, twice the maximum input voltage"
+    ],
+    "recommendation_uF": 4.7,
+    "ref": "U19",
+    "ripple": {
+     "at_typ_mv": 134.4222968769442,
+     "at_worst_mv": 207.1575255213976,
+     "basis": "Iout D (1 - D) / (C fsw), Iout the maximum rail current with the QPA9501 floor, C the derated local capacitance, fsw the minimum (0.95 MHz); D at the input voltage of the case",
+     "fsw_hz": 950000.0,
+     "iout_max_a": 0.9646,
+     "rail": "5V6",
+     "vout_v": 5.6000000000000005
+    },
+    "short_by_worst_uF": 3.489770000000001,
+    "typ_meets": false,
+    "typ_uF": 1.8799999999999994,
+    "worst_meets": false,
+    "worst_possible": false
+   },
+   "U21": {
+    "local": [
+     {
+      "bias_at_max_in": null,
+      "bias_at_typ": null,
+      "dist_mm": 2.5,
+      "has_curve": false,
+      "max": 1.265,
+      "min_shown": 0.0,
+      "min_upper": 0.765,
+      "mpn": "CL10A105KB8NNNC",
+      "nominal": 1.0,
+      "ref": "C89",
+      "tol": 0.1,
+      "typ": 1.0
+     }
+    ],
+    "max_uF": 1.265,
+    "min_shown_uF": 0.0,
+    "min_upper_uF": 0.765,
+    "nominal_meets": false,
+    "nominal_uF": 1.0,
+    "rating_v": 50.0,
+    "ratio_typ": 0.45454545454545453,
+    "ratio_worst": 0.0,
+    "recommendation_src": [
+     "ti-tps7a49-datasheet",
+     5,
+     "6.3 recommended operating conditions: CIN 2.2 uF minimum, 10 uF nominal"
+    ],
+    "recommendation_uF": 2.2,
+    "ref": "U21",
+    "short_by_worst_uF": 2.2,
+    "typ_meets": false,
+    "typ_uF": 1.0,
+    "worst_meets": false,
+    "worst_possible": false
+   }
+  },
+  "jack_node": {
+   "bead_note": "C64 sits before FB11; behind it the rail's capacitors are reached through the bead (0.020 ohm max DC, a few ohm at the ring frequency's harmonics)",
+   "max_uF": 2.767820000000001,
+   "min_shown_uF": 1.2102299999999995,
+   "nominal_uF": 10.0,
+   "refs": [
+    "C64"
+   ],
+   "typ_uF": 1.8799999999999994
+  },
+  "local_mm": 8.0,
+  "more_ceramics": {
+   "min_each_uF": 1.2102299999999995,
+   "n_for_2p2_worst": 2,
+   "n_for_4p7_worst": 4,
+   "note": "only this part has a DC-bias curve on file, so only it can be sized; a 50 V part of the same value loses less at 12 V (the bias loss falls with the rated voltage) but has no curve here",
+   "part": "CL21A106KAYNNNE (10 uF 25 V X5R 0805, the part fitted)"
+  },
+  "rail_total": {
+   "max_uF": 15.104100000000004,
+   "min_shown_uF": 6.051149999999997,
+   "min_upper_uF": 6.816149999999998,
+   "nominal_uF": 51.0,
+   "refs": [
+    "C60",
+    "C61",
+    "C62",
+    "C70",
+    "C71",
+    "C89"
+   ],
+   "typ_uF": 10.399999999999997
+  },
+  "voltage_rating": [
+   {
+    "above_max": true,
+    "applied_max_v": 12.600000000000001,
+    "meets_twice": false,
+    "rated_v": 25.0,
+    "ratio": 1.984126984126984,
+    "ref": "C60",
+    "short_of_twice_v": 0.20000000000000284,
+    "src": [
+     "dk-cl21a106kaynnne",
+     1,
+     "rated voltage of the part number"
+    ],
+    "twice_max_v": 25.200000000000003,
+    "value": "10u"
+   },
+   {
+    "above_max": true,
+    "applied_max_v": 12.600000000000001,
+    "meets_twice": false,
+    "rated_v": 25.0,
+    "ratio": 1.984126984126984,
+    "ref": "C61",
+    "short_of_twice_v": 0.20000000000000284,
+    "src": [
+     "dk-cl21a106kaynnne",
+     1,
+     "rated voltage of the part number"
+    ],
+    "twice_max_v": 25.200000000000003,
+    "value": "10u"
+   },
+   {
+    "above_max": true,
+    "applied_max_v": 12.600000000000001,
+    "meets_twice": false,
+    "rated_v": 25.0,
+    "ratio": 1.984126984126984,
+    "ref": "C62",
+    "short_of_twice_v": 0.20000000000000284,
+    "src": [
+     "dk-cl21a106kaynnne",
+     1,
+     "rated voltage of the part number"
+    ],
+    "twice_max_v": 25.200000000000003,
+    "value": "10u"
+   },
+   {
+    "above_max": true,
+    "applied_max_v": 12.600000000000001,
+    "meets_twice": false,
+    "rated_v": 25.0,
+    "ratio": 1.984126984126984,
+    "ref": "C70",
+    "short_of_twice_v": 0.20000000000000284,
+    "src": [
+     "dk-cl21a106kaynnne",
+     1,
+     "rated voltage of the part number"
+    ],
+    "twice_max_v": 25.200000000000003,
+    "value": "10u"
+   },
+   {
+    "above_max": true,
+    "applied_max_v": 12.600000000000001,
+    "meets_twice": false,
+    "rated_v": 25.0,
+    "ratio": 1.984126984126984,
+    "ref": "C71",
+    "short_of_twice_v": 0.20000000000000284,
+    "src": [
+     "dk-cl21a106kaynnne",
+     1,
+     "rated voltage of the part number"
+    ],
+    "twice_max_v": 25.200000000000003,
+    "value": "10u"
+   },
+   {
+    "above_max": true,
+    "applied_max_v": 12.600000000000001,
+    "meets_twice": true,
+    "rated_v": 50.0,
+    "ratio": 3.968253968253968,
+    "ref": "C89",
+    "short_of_twice_v": 0.0,
+    "src": [
+     "dk-cl10a105kb8nnnc",
+     1,
+     "rated voltage of the part number"
+    ],
+    "twice_max_v": 25.200000000000003,
+    "value": "1u"
+   },
+   {
+    "above_max": true,
+    "applied_max_v": 12.600000000000001,
+    "meets_twice": false,
+    "rated_v": 25.0,
+    "ratio": 1.984126984126984,
+    "ref": "C64",
+    "short_of_twice_v": 0.20000000000000284,
+    "src": [
+     "dk-cl21a106kaynnne",
+     1,
+     "rated voltage of the part number"
+    ],
+    "twice_max_v": 25.200000000000003,
+    "value": "10u"
+   }
+  ]
+ },
+ "local_temperature": "local_temperature.csv",
+ "options": {
+  "electrolytic_damper": {
+   "by_cable": {
+    "L 0.5 uH": {
+     "cd_uF": 5.752799999999999,
+     "rd_ohm": 0.3610696573448845,
+     "z0_ohm": 0.5896242813976876
+    },
+    "L 1.0 uH": {
+     "cd_uF": 5.752799999999999,
+     "rd_ohm": 0.5106296063785418,
+     "z0_ohm": 0.8338546554571
+    },
+    "L 2.0 uH": {
+     "cd_uF": 5.752799999999999,
+     "rd_ohm": 0.722139314689769,
+     "z0_ohm": 1.1792485627953753
+    }
+   },
+   "effect_on_headroom": "none",
+   "over_voltage": "none",
+   "peak_with_damper_central_v": 17.796429784243468,
+   "peak_with_damper_r_min_v": 19.948992477151222,
+   "peak_without_damper_r_min_v": 47.159140320341635,
+   "reverse": "none (an electrolytic is polarised: a reversed adapter damages it)",
+   "sizing": "Middlebrook: Cd = 4 x C, Rd = Z0 sqrt((2 + n)(4 + 3n) / (2 n^2 (4 + n))), Z0 = sqrt(L / C); C the jack node's derated capacitance at 12 V (1.44 uF at the minimum), so the electrolytic's ESR is Rd and its capacitance Cd; Rd scales with the square root of the (unknown) cable inductance",
+   "voltage": "rated at least 25 V (35 V gives margin on a 24 V adapter)",
+   "what": "a bulk electrolytic (or any capacitor with ESR) at the jack, in parallel with C64 (the hot-plug ring only)"
+  },
+  "fuse": {
+   "effect_on_headroom": "its resistance times the current (a few tens of mV for a surface-mount fuse; from its sheet)",
+   "hot_plug": "none",
+   "over_voltage": "with a TVS: opens when the clamp conducts",
+   "reverse": "with a TVS or diode across: opens",
+   "sizing": "hold current above 1.02 A at the part's hottest local temperature (the maximum 12 V input current at 11.4 V, loads.py, with the QPA9501 at its floor; larger when the PA current at the required power is known) and opening before the bead's 4 A and the jack's 5 A on a short or a reversed adapter that supplies them",
+   "what": "a fuse or resettable fuse in series ahead of the TVS and FB11"
+  },
+  "more_ceramics": {
+   "effect_on_headroom": "none",
+   "hot_plug": "more ceramic lowers the ring's impedance and raises its peak current; the peak voltage is set by the damping",
+   "over_voltage": "none",
+   "reverse": "none",
+   "sizing": "4 of the fitted part per buck reach 4.7 uF at the worst case (1.21 uF each at 12.6 V), 2 reach 2.2 uF at U21 (against the fitted 1 uF 50 V part at U21 that has no curve)",
+   "what": "more of the fitted 10 uF 25 V ceramic (or a part with a smaller bias loss) at each converter"
+  },
+  "series_pfet": {
+   "effect_on_headroom": "costs the drop of about 50 mV or less of the U21 headroom",
+   "hot_plug": "none",
+   "over_voltage": "none unless the gate is clamped",
+   "reverse": "blocks a reversed adapter",
+   "sizing": "Rds(on) at most 49 mohm for a 50 mV drop at 1.02 A (dissipation 51 mW); Vds at least 20 V; gate drive: |Vgs| at 11.4 V input is 11.4 V, so a part with Vgs rating of 20 V needs no clamp at 12.6 V and at a 24 V over-voltage needs one",
+   "what": "a series P-channel MOSFET (reverse polarity only), gate to ground with a Zener or divider to hold Vgs inside its limit"
+  },
+  "series_schottky": {
+   "allowed_vf_v": 0.5169902038124787,
+   "dissipation_w_per_vf_v": 1.0212,
+   "effect_on_headroom": "U21 headroom falls by the drop; it is the closest check to its limit",
+   "hot_plug": "none (the peak is at the jack, before it)",
+   "i_max_a": 1.0212,
+   "over_voltage": "none",
+   "reverse": "blocks a reversed adapter",
+   "sizing": "forward drop at 1.02 A and the part's hottest local temperature at most 517 mV (the whole U21 worst-case headroom, regulators.py), so a 0.45 V part leaves 67 mV; reverse rating at least 18.9 V (1.5 x the 12.6 V input)",
+   "what": "a series Schottky diode in the 12 V path (reverse polarity only)"
+  },
+  "tvs": {
+   "effect_on_headroom": "none",
+   "hot_plug": "holds the ring at Vc instead of the 42.4 V estimate and the 49.3 V bound",
+   "over_voltage": "clamps at Vc up to the surge rating; a sustained 24 V adapter needs the fuse too",
+   "reverse": "conducts in reverse at about a diode drop: it needs a fuse ahead of it, which then opens",
+   "sizing": "standoff VRWM at least 12.6 V; clamping voltage Vc at the surge current at most 24 V (the jack's rating; the capacitors' 25 V); the surge current at least the ring's 25 A (central estimate, L 1.0 uH, R 0.1 ohm, jack node) for a few microseconds; the ratio Vc / VRWM must be at most 1.90: a part whose sheet gives a larger ratio does not fit",
+   "what": "a unidirectional TVS diode across the jack side of FB11 (over-voltage and the hot-plug ring; with a fuse also a reversed adapter)"
+  }
+ },
+ "source": "analysis/31_power/input12v.py; netlist, part_positions.json, loads.json, regulators.json",
+ "step": "ana-01 step 6",
+ "summary": {
+  "hot_plug": {
+   "bound_linear_v": 25.2,
+   "bound_v": 49.3,
+   "estimate_central_v": 42.4,
+   "estimate_range_v": [
+    12.6,
+    47.8
+   ],
+   "r_for_24v_ohm": 0.454
+  },
+  "input_c": {
+   "U17": {
+    "meets_nominal": true,
+    "meets_typ": false,
+    "meets_worst": false,
+    "min_uF": 1.21,
+    "nominal_uF": 10.0,
+    "rec_uF": 4.7,
+    "typ_uF": 1.88
+   },
+   "U18": {
+    "meets_nominal": true,
+    "meets_typ": false,
+    "meets_worst": false,
+    "min_uF": 1.21,
+    "nominal_uF": 10.0,
+    "rec_uF": 4.7,
+    "typ_uF": 1.88
+   },
+   "U19": {
+    "meets_nominal": true,
+    "meets_typ": false,
+    "meets_worst": false,
+    "min_uF": 1.21,
+    "nominal_uF": 10.0,
+    "rec_uF": 4.7,
+    "typ_uF": 1.88
+   },
+   "U21": {
+    "meets_nominal": false,
+    "meets_typ": false,
+    "meets_worst": false,
+    "min_uF": 0.0,
+    "nominal_uF": 1.0,
+    "rec_uF": 2.2,
+    "typ_uF": 1.0
+   }
+  },
+  "lowest_forward_limit": {
+   "part": "CON2 (PJ-102AH jack)",
+   "v": 24.0
+  },
+  "rail_total_uF": {
+   "min": 6.1,
+   "nominal": 51.0,
+   "typ": 10.4
+  },
+  "rating_vs_twice": {
+   "rated_v": 25.0,
+   "short_by_v": 0.2,
+   "twice_max_v": 25.200000000000003
+  },
+  "reverse_excess_v": 12.9
+ },
+ "vin_v": {
+  "max": 12.600000000000001,
+  "min": 11.399999999999999,
+  "typ": 12.0
+ }
+}

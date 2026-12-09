@@ -1029,3 +1029,234 @@ def test_thermal_sources_cited_are_in_the_manifest(th, tj):
     for ref, part in tj["parts"].items():
         for key in ("theta", "tj_limit"):
             assert part[key][1] in ids and isinstance(part[key][2], int) and part[key][2] >= 1, (ref, key)
+
+
+# ---- step 6: the 12 V input ---------------------------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def i12():
+    """input12v.py imported fresh (it imports bucks, limits and netlist) and its model built."""
+    names = ("netlist", "limits", "bucks", "loads", "currents", "consumers", "vccint", "input12v")
+    saved = {n: sys.modules.pop(n) for n in names if n in sys.modules}
+    sys.path.insert(0, str(HERE))
+    try:
+        mod = importlib.import_module("input12v")
+    finally:
+        sys.path.remove(str(HERE))
+        for n in names:
+            sys.modules.pop(n, None)
+        sys.modules.update(saved)
+    return mod
+
+
+@pytest.fixture(scope="module")
+def inp(i12):
+    return i12.build()
+
+
+def test_input_model_depends_on_the_netlist_and_fails_when_it_differs(i12, mods, nl):
+    assert i12.check_expected(nl) == []
+    nets = {n: [(r, p) for r, p in nodes if r != "C61"] for n, nodes in nl.nets.items()}
+    assert any("capacitors to ground" in m for m in i12.check_expected(mods["netlist"].Netlist(nl.comps, nets)))
+    comps = {k: dict(v) for k, v in nl.comps.items()}
+    comps["C64"]["value"] = "22u"
+    assert any("capacitors to ground" in m for m in i12.check_expected(mods["netlist"].Netlist(comps, nl.nets)))
+    comps = {k: dict(v) for k, v in nl.comps.items()}
+    comps["CON2"]["mpn"] = "DC-005"
+    assert any("CON2" in m for m in i12.check_expected(mods["netlist"].Netlist(comps, nl.nets)))
+    # the facts the model rests on, written here: the jack, the bead, the rail and the LED branch
+    assert nl.byref["CON2"]["1"] == nl.byref["FB11"]["1"] == nl.byref["C64"]["1"]
+    assert nl.byref["FB11"]["2"] == "/power/12V"
+    assert nl.byref["R25"]["1"] == "/power/12V" and nl.byref["D3"]["1"] == "GND"
+    for ref in ("C60", "C61", "C62", "C70", "C71", "C89"):
+        assert nl.byref[ref]["1"] == "/power/12V" and nl.byref[ref]["2"] == "GND", ref
+    assert {nl.comps[r]["mpn"] for r in ("C60", "C61", "C62", "C64", "C70", "C71")} == {"CL21A106KAYNNNE"}
+    assert nl.comps["C89"]["mpn"] == "CL10A105KB8NNNC"
+
+
+def test_input_capacitance_derated_hand(inp):
+    # each 10 uF 25 V X5R at 12 V: the vendor curve, the K tolerance and the X5R class, worked here
+    b12, b126 = _bias(12.0), _bias(12.6)
+    typ = 10.0 * (1 + b12)
+    worst = 10.0 * (1 + b126 - 0.02) * (1 - 0.10) * (1 - 0.15)
+    assert typ == pytest.approx(1.88, abs=0.02)               # the register's "about 2 uF each at 12 V"
+    assert inp["input_capacitance"]["claim_check"]["typ_uF_each_at_12v"] == pytest.approx(typ, rel=1e-9)
+    assert worst == pytest.approx(1.21, abs=0.02)
+    cons = inp["input_capacitance"]["consumers"]
+    # one 10 uF within 8 mm of each buck (C60, C61, C62 at about 3.5 mm), the 1 uF C89 at U21
+    assert [c["ref"] for c in cons["U17"]["local"]] == ["C60"]
+    assert [c["ref"] for c in cons["U18"]["local"]] == ["C61"]
+    assert [c["ref"] for c in cons["U19"]["local"]] == ["C62"]
+    assert [c["ref"] for c in cons["U21"]["local"]] == ["C89"]
+    for ref in ("U17", "U18", "U19"):
+        c = cons[ref]
+        assert c["recommendation_uF"] == 4.7 and c["recommendation_src"][:2] == ["ti-lmr51420-datasheet", 19]
+        assert c["typ_uF"] == pytest.approx(typ, rel=1e-9) and c["min_shown_uF"] == pytest.approx(worst, rel=1e-9)
+        assert c["nominal_meets"] and not c["typ_meets"] and not c["worst_meets"]      # 10 uF nominal, 1.9 uF typ, 1.2 uF worst
+    u21 = cons["U21"]
+    assert u21["recommendation_uF"] == 2.2 and u21["nominal_uF"] == 1.0 and not u21["nominal_meets"]
+    assert u21["min_shown_uF"] == 0.0 and u21["min_upper_uF"] == pytest.approx(1.0 * 0.9 * 0.85)   # no curve on file for the 1 uF
+    # the net: five 10 uF (C60 to C62, C70, C71) and C89; 51 uF nominal, all four converters recommend 3 x 4.7 + 2.2
+    rt = inp["input_capacitance"]["rail_total"]
+    assert rt["nominal_uF"] == pytest.approx(51.0) and rt["typ_uF"] == pytest.approx(5 * typ + 1.0)
+    assert rt["min_shown_uF"] == pytest.approx(5 * worst)
+    assert inp["input_capacitance"]["all_consumers"]["recommended_total_uF"] == pytest.approx(3 * 4.7 + 2.2)
+    assert not inp["input_capacitance"]["all_consumers"]["rail_typ_meets"]
+    # the part count that reaches 4.7 uF
+    assert inp["input_capacitance"]["more_ceramics"]["n_for_4p7_worst"] == math.ceil(4.7 / worst) == 4
+
+
+def test_input_voltage_rating_against_twice_the_maximum_hand(inp):
+    v = {r["ref"]: r for r in inp["input_capacitance"]["voltage_rating"]}
+    # 25 V parts at a 12.6 V input: above the maximum (1.98 x) but 0.2 V short of the sheet's "twice the maximum"
+    for ref in ("C60", "C61", "C62", "C64", "C70", "C71"):
+        assert v[ref]["rated_v"] == 25.0 and v[ref]["above_max"] and not v[ref]["meets_twice"]
+        assert v[ref]["short_of_twice_v"] == pytest.approx(2 * 12.6 - 25.0)
+        assert v[ref]["ratio"] == pytest.approx(25.0 / 12.6)
+    assert v["C89"]["rated_v"] == 50.0 and v["C89"]["meets_twice"]
+
+
+def test_buck_input_ripple_hand(inp):
+    # dV = Iout D (1 - D) / (C fsw) at 12 V, D = Vout / 12, the 3V8 rail at its maximum current, fsw 0.95 MHz, C derated
+    loads = json.loads((HERE / "sim" / "loads.json").read_text())
+    i = loads["budget"]["with_floor"]["max"]["rails_mA"]["3V8"] / 1000.0
+    vout = 0.6 * (1 + 100e3 / 18.7e3)
+    d = vout / 12.0
+    c = 10e-6 * (1 + _bias(12.0))
+    dv = i * d * (1 - d) / (c * 0.95e6)
+    assert inp["input_capacitance"]["consumers"]["U18"]["ripple"]["at_typ_mv"] == pytest.approx(dv * 1e3, rel=1e-6)
+
+
+def _bias_arrays():
+    import csv
+
+    import numpy as np
+    rows = list(csv.DictReader(open(HERE / "dcbias_cl21a106.csv")))
+    return (np.array([float(x["dc_volts"]) for x in rows]), np.array([float(x["delta_c_percent"]) for x in rows]) / 100)
+
+
+def _ring_peak_vi(vin, l, r, c_curve_uf, c_flat_uf, scale, dt=0.5e-9):
+    """A second method for the hot-plug ring: the voltage v and the current i as the states, C(v) dv/dt = i and
+    L di/dt = Vin - R i - v (semi-implicit Euler), with the capacitance C(v) = scale (c_curve (1 + b(v)) + c_flat) from the
+    vendor-plot CSV; the model integrates the charge with RK4 instead. Returns the first peak of v."""
+    import numpy as np
+    bv, bc = _bias_arrays()
+    v = i = peak = 0.0
+    for _ in range(400000):
+        i += dt * (vin - r * i - v) / l
+        c = scale * 1e-6 * (c_curve_uf * (1 + float(np.interp(min(v, 25.0), bv, bc))) + c_flat_uf)
+        v += dt * i / c
+        if v > peak:
+            peak = v
+        elif v < 0.98 * peak and peak > vin:
+            break
+    return peak
+
+
+def test_hot_plug_linear_circuit_against_the_closed_form(i12):
+    # constant capacitance: the first peak of a series RLC step is Vin (1 + exp(-pi z / sqrt(1 - z^2))), z = R/2 sqrt(C/L)
+    c, l, r = 47e-6, 1e-6, 0.1
+    z = r / 2 * math.sqrt(c / l)
+    want = 12.6 * (1 + math.exp(-math.pi * z / math.sqrt(1 - z * z)))
+    node = i12.Node(0.0, 47.0, 1.0)
+    assert i12.hot_plug(node, 12.6, l, r)["v_peak"] == pytest.approx(want, abs=0.05)
+    # no resistance: the ring reaches 2 Vin, whatever L and C are
+    assert i12.bound_energy(node, 12.6) == pytest.approx(25.2, abs=0.05)
+    assert i12.hot_plug(node, 12.6, 3e-6, 0.0)["v_peak"] == pytest.approx(25.2, abs=0.3)
+
+
+def test_hot_plug_bound_with_dc_bias_by_the_energy_balance(i12, inp):
+    # Vin Q(vp) = integral of v dQ with dQ = C(v) dv, worked here on a fine grid from the vendor-plot CSV; no L, no R, no C0
+    import numpy as np
+    bv, bc = _bias_arrays()
+    v = np.linspace(0.0, 60.0, 60001)
+    c = 10e-6 * (1 + np.interp(np.minimum(v, 25.0), bv, bc))
+    q = np.concatenate(([0.0], np.cumsum((c[1:] + c[:-1]) / 2 * np.diff(v))))
+    u = np.concatenate(([0.0], np.cumsum((v[1:] + v[:-1]) / 2 * (q[1:] - q[:-1]))))
+    f = 12.6 * q - u
+    k = int(np.argmax((v > 12.6) & (f < 0)))
+    vp = v[k - 1] + (v[k] - v[k - 1]) * f[k - 1] / (f[k - 1] - f[k])
+    assert inp["hot_plug"]["nodes"]["jack"]["bound_dcbias_v"] == pytest.approx(vp, abs=0.15)
+    assert vp > 36.0                         # a ceramic that loses 82 % at 12 V rings far past twice the input
+    # and every case of the grid is under that bound
+    for n in inp["hot_plug"]["nodes"].values():
+        assert all(g["v_peak"] <= n["bound_dcbias_v"] + 0.1 for g in n["grid"])
+    # the total of the input has a higher share of constant capacitance (C89): its bound is lower, still above 38 V
+    assert 36.0 < inp["hot_plug"]["nodes"]["input"]["bound_dcbias_v"] < inp["hot_plug"]["nodes"]["jack"]["bound_dcbias_v"]
+
+
+def test_hot_plug_ring_with_dc_bias_against_a_second_integrator(i12, inp):
+    corner = 0.9 * 0.85
+    for l_uh, r in ((1.0, 0.10), (0.5, 0.20)):
+        want = _ring_peak_vi(12.6, l_uh * 1e-6, r, 10.0, 0.0, corner)
+        got = next(g["v_peak"] for g in inp["hot_plug"]["nodes"]["jack"]["grid"] if g["l_uh"] == l_uh and g["r_ohm"] == r)
+        assert got == pytest.approx(want, rel=0.01), (l_uh, r)
+    # the lumped input: six 10 uF curve parts and the 1 uF C89 at constant capacitance
+    want = _ring_peak_vi(12.6, 1e-6, 0.10, 60.0, 1.0, corner, dt=2e-9)
+    assert inp["hot_plug"]["nodes"]["input"]["central"]["v_peak"] == pytest.approx(want, rel=0.01)
+
+
+def test_hot_plug_series_resistance_that_holds_24_v(i12, inp):
+    n = inp["hot_plug"]["nodes"]["jack"]
+    r = n["r_for_24v_l1_ohm"]
+    assert _ring_peak_vi(12.6, 1e-6, r, 10.0, 0.0, 0.9 * 0.85) == pytest.approx(24.0, abs=0.3)
+    # more series resistance, a lower peak; the cable's 0.03 to 0.4 ohm range does not reach it for the jack node
+    assert r > 0.4
+    peaks = [g["v_peak"] for g in n["grid"] if g["l_uh"] == 1.0]
+    assert peaks == sorted(peaks, reverse=True)
+    # the headline: the bound is above the 25 V capacitors, the 24 V jack and the 38 V maximum of the bucks
+    h = inp["hot_plug"]["headline"]
+    assert h["bound_linear_v"] == pytest.approx(2 * 12.6) and h["exceeds_caps_at_bound"] and h["exceeds_jack_at_bound"]
+    assert not h["below_buck_abs_max_at_bound"]
+
+
+def test_faults_forward_and_reverse_hand(inp, rg):
+    f = inp["faults"]
+    # the lowest over-voltage limit on the 12 V net is the jack's 24 V rating, the 25 V capacitors next
+    assert f["lowest_forward"]["limit_v"] == 24.0 and "CON2" in f["lowest_forward"]["part"]
+    lim = {x["part"]: x["limit_v"] for x in f["forward"]}
+    assert lim["C60 C61 C62 C64 C70 C71 (10 uF)"] == 25.0
+    assert lim["U17 to U19 absolute maximum"] == 38.0 and lim["U21 absolute maximum"] == 36.0
+    assert lim["D3 LED branch (R25 1 kohm)"] == pytest.approx(25.0 + 2.4)             # 25 mA through 1 kohm plus VF 2.4 V
+    assert lim["R25 (0402, 1 kohm)"] == pytest.approx(math.sqrt(0.0625 * 1000), rel=0.01)    # 62.5 mW at 70 C: 7.9 V
+    # reversed: -12.6 V against the -0.3 V minimum of the LMR51420 and TPS7A49 input pins: 12.3 V outside
+    rev = {x["part"]: x for x in f["reverse"]["parts"]}
+    assert rev["U17 to U19 (LMR51420) VIN"]["excess_v"] == pytest.approx(12.3)
+    assert rev["U21 (TPS7A4901) IN"]["excess_v"] == pytest.approx(12.3)
+    assert rev["D3 (LED) behind R25"]["excess_v"] == pytest.approx(12.6 - 5.0)
+    assert "158" in rev["D3 (LED) behind R25"]["outcome"] or "159" in rev["D3 (LED) behind R25"]["outcome"]    # 12.6^2 / 1 kohm
+    assert f["reverse"]["current_bound_a"] == pytest.approx((12.6 - 0.7) / (0.050 + 0.020))
+
+
+def test_options_hand(inp, rg):
+    o = inp["options"]
+    # the series drop a Schottky may have is the U21 worst-case headroom (regulators model, tested above)
+    assert o["series_schottky"]["allowed_vf_v"] == pytest.approx(rg["regulators"]["U21"]["headroom"]["margin_worst_v"])
+    assert 0.3 < o["series_schottky"]["allowed_vf_v"] < 0.6
+    i12 = 1021.2 / 1000.0
+    assert o["series_schottky"]["i_max_a"] == pytest.approx(i12, abs=1e-3)
+    assert "49 mohm" in o["series_pfet"]["sizing"]          # 50 mV / 1.02 A
+    assert f"{24 / 12.6:.2f}" in o["tvs"]["sizing"] or "1.90" in o["tvs"]["sizing"]    # Vc / VRWM window
+    # Middlebrook damper: Cd = 4 C, Rd = Z0 sqrt((2 + 4)(4 + 12) / (2 x 16 x 8)) = 0.612 Z0
+    c_f = inp["hot_plug"]["nodes"]["jack"]["c_at_12v_min_uF"] * 1e-6
+    z0 = math.sqrt(1e-6 / c_f)
+    d = o["electrolytic_damper"]["by_cable"]["L 1.0 uH"]
+    assert d["z0_ohm"] == pytest.approx(z0, rel=1e-9) and d["rd_ohm"] == pytest.approx(z0 * math.sqrt(96 / 256), rel=1e-9)
+    assert d["cd_uF"] == pytest.approx(4 * c_f * 1e6, rel=1e-9)
+    # the damper takes the ring from over 40 V to under the 25 V of the capacitors
+    od = o["electrolytic_damper"]
+    assert od["peak_without_damper_r_min_v"] > 40.0 and od["peak_with_damper_r_min_v"] < 25.0
+    assert od["peak_with_damper_central_v"] < od["peak_with_damper_r_min_v"] + 0.5
+
+
+def test_input_sources_cited_are_in_the_manifest(i12, inp):
+    ids = {e["id"] for e in yaml.safe_load(open(ROOT / "datasheets" / "manifest.yaml"))["entries"]}
+    for ref, c in inp["input_capacitance"]["consumers"].items():
+        assert c["recommendation_src"][0] in ids and isinstance(c["recommendation_src"][1], int), ref
+    for row in inp["input_capacitance"]["voltage_rating"]:
+        assert row["src"][0] in ids, row["ref"]
+    for f in inp["faults"]["forward"]:
+        assert f["src"][0] in ids and isinstance(f["src"][1], int) and f["src"][1] >= 1, f["part"]
+    for p in inp["faults"]["reverse"]["parts"]:
+        assert p["src"][0] in ids, p["part"]
+    for s in inp["hot_plug"]["limits"]["srcs"].values():
+        assert s[0] in ids

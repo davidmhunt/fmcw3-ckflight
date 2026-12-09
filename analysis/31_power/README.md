@@ -1,8 +1,8 @@
 # 31_power: runbook
 
 ana-01: the power tree of the 2-RX board (`kicad/`), read from today's netlist: the load on every rail, then (later
-steps of ana-01) the bucks, regulators, thermal, temperature audit and the 12 V input. This is the state after step 5
-(loads, bucks, regulators, thermal, temperature audit). Python models; no circuit simulation. The folder replaces `analysis/12_rail_loads` and the power part of
+steps of ana-01) the bucks, regulators, thermal, temperature audit and the 12 V input. This is the state after step 6
+(loads, bucks, regulators, thermal, temperature audit, 12 V input). Python models; no circuit simulation. The folder replaces `analysis/12_rail_loads` and the power part of
 `analysis/16_adc_2rx`; those are retired in the last step of ana-01.
 
 ## Rebuild everything
@@ -16,6 +16,7 @@ steps of ana-01) the bucks, regulators, thermal, temperature audit and the 12 V 
 ./run python3 analysis/31_power/regulators.py --check
 ./run python3 analysis/31_power/thermal.py --check
 ./run python3 analysis/31_power/temperature_audit.py --check
+./run python3 analysis/31_power/input12v.py --check
 ```
 
 Order matters: each step reads the `sim/` file of the one before. `temperature_audit.py` writes `local_temperature.csv`, which
@@ -112,6 +113,22 @@ There is no circuit simulation and no `.asc`, `.cir` or `.net` file here: each s
    `sim/part_positions.json`. The junction of a regulator is the board under it (`bucks.plate_hot`) plus p x theta, since the
    local temperature of a hot part already holds its own rise. Lines outside the range, commercial parts and lines with no
    rating are rows T1 to T6 of `docs/findings.md`.
+10. **12 V input** (`input12v.py`, step 6; finding P4). (a) The derated input capacitance of each consumer of the 12 V rail
+    (U17 to U19 and U21; the capacitors within 8 mm of it on the board, from `sim/part_positions.json`) against the
+    LMR51420's "4.7 uF or higher" (`ti-lmr51420-datasheet` p19) and the TPS7A49's 2.2 uF minimum CIN (p5), at the DC bias of
+    11.4 to 12.6 V (the Samsung curve), tolerance and class; the voltage rating against the maximum input and against the
+    sheet's "twice the maximum input voltage"; the input ripple of each buck at the derated capacitance (an estimate from
+    the charge balance of the input capacitor, not a sheet equation). (b) A hot plug of the adapter: the capacitance behind the
+    jack as the DC-bias curve's charge-voltage relation, two nodes (C64 alone before FB11, and the whole input lumped), the
+    R = 0 bound from the energy balance (independent of the unknown cable) and an RLC estimate over assumed cable L and R
+    (`assumptions` of the output says they are not on file), with the series resistance that holds the peak at 24 V (the
+    jack's rating) and 25 V (the capacitors'). (c) What each part on the 12 V net survives: the over-voltage at which it
+    reaches its limit (lowest first) and a reversed adapter against each part's minimum. (d) Options for the register
+    (series Schottky, series P-FET, TVS, fuse, an electrolytic damper by Middlebrook's rule, more ceramics), each as a
+    sizing window with its effect on the checks and on the U21 headroom; the part choice is the user's.
+    - `./run python3 analysis/31_power/input12v.py --check` (`--show`). Writes `sim/input12v.json` (about 3 s; no numpy).
+    - The ring above 25 V uses the DC-bias curve held at its 25 V value (the curve ends at the rated voltage), and the charge
+      is its integral: the peaks above 25 V are estimates good to tens of percent; that they exceed 25 V is not sensitive to it.
 
 No GUI: these are tables and equations. To see the parts a rail feeds, open `kicad/fmcw3.kicad_sch` in the KiCad
 Schematic Editor on the host.
@@ -130,7 +147,7 @@ Schematic Editor on the host.
 ## Outputs
 
 - `sim/` (committed): `consumers.json`, `currents.json`, `vccint.json`, `loads.json`, `bucks.json`,
-  `regulators.json`, `thermal.json`, `thermal_geom.json`, `fw_power_routed.rpt`; `dcbias_cl21a106.csv` (the DC-bias curve read from the vendor plot).
+  `regulators.json`, `thermal.json`, `thermal_geom.json`, `input12v.json`, `fw_power_routed.rpt`; `dcbias_cl21a106.csv` (the DC-bias curve read from the vendor plot).
 - Later steps of ana-01 add the other models, `temperature_audit.csv`, `local_temperature.csv`, `writeup.md` and
   `deck.yaml`.
 
@@ -156,6 +173,10 @@ Schematic Editor on the host.
   coupling against a second method (RK4 on the fin equation) written in the test, the board average rise and the part
   powers worked from datasheet figures, the via and JEDEC corrections by hand, Tj re-added from its pieces and re-solved,
   the film coefficient that meets U22's limit solved again, the PA current limit from the linear slope.
+- The 12 V input (`test_input_*`, `test_buck_input_ripple_hand`, `test_hot_plug_*`, `test_faults_*`, `test_options_hand`): the
+  derated capacitance and the rating worked in the test from the vendor-plot CSV; the ring against the closed form of the
+  series RLC step, the R = 0 bound against the energy balance written in the test, and the DC-bias ring against a second
+  integrator (voltage and current as states, semi-implicit Euler); the Middlebrook damper and the fault limits by hand.
 - Each script's own checks: the `--check` commands above.
 
 ## Known gaps
@@ -183,6 +204,11 @@ Schematic Editor on the host.
   maximum column has every consumer at its maximum at once; theta JA values of the `corr` parts are taken as JEDEC
   four-layer figures (the LTC2292 and LD39200 sheets do not name the board); the vias reach L2 only (L5 and the outer
   layers are not counted in the path, so the `ep` parts are conservative).
+- 12 V input: the adapter's cable inductance and resistance are not on file (assumed ranges, stated in the output); the
+  hot-plug peak uses the small-signal DC-bias curve for the charge and holds it flat above 25 V; the bead FB11 is ignored in the
+  lumped node (the two nodes bracket it); which capacitor serves which converter is read from the board positions (8 mm), the
+  netlist does not say; only the 10 uF part has a curve, so C89 (1 uF 50 V, at U21) counts nothing in the minimum that can be shown;
+  the survivable reverse current of the ICs is in no sheet.
 - The buck efficiency is read from graphs for 3.3 V and 5 V outputs; 3.8 V, 5.6 V and 1 V are estimates.
 - The FPGA core current rests on a Vivado report made without an activity file (confidence Low); the worst case is a
   stated bound (K_TOGGLE = 4), not a datasheet number.
