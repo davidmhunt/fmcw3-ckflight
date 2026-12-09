@@ -1,760 +1,895 @@
-#!/usr/bin/env python3
-"""rf-01 step 5: figures, tables, facts and deck of the RF level plan report (analysis 17).
+"""Facts, tables, charts and deck.yaml of the RF chain report (ana-03 step 7).
 
-Run by tools/build_report.py with this folder as the working directory (env FMCW_TARGETS names the target
-set; the default is `default`). Read only: nothing under kicad/ or kicad-1rx/ is written.
+Run by tools/build_report.py with this folder as the working directory. Reads the committed results of the models (tx.json,
+overload.json, rx_path.json, splitter.json, coupler.json, level_plan.json, passives.json, stages.csv, levels.csv) through
+rfdata.py, the findings register and the requirements, and writes:
 
-Inputs
-    the level model (level_plan.py, through rfdata.Data) for the target set, chain.yaml, chain_1rx.yaml,
-    passives.csv and passives.json, findings.py (findings and decisions)
-    kicad/ and kicad-1rx/ sheets (kicad-cli PDF export rendered by Ghostscript, as analyses 13 and 19)
+    build/facts.json            the numbers of writeup.md ({{fact:NAME}}), each rounded to what its uncertainty allows
+    build/facts_sources.csv     every fact to its data file, key, model and model line (rfdata.write_sources)
+    build/uncertainty.json      the facts that are levels, with the uncertainty that sets their rounding (tests/test_rf_report.py)
+    build/*.png, build/*.csv    the charts, schematic crops, board pictures and tables of the deck and the report
+    build/sources.csv           every number of every slide to its data key, model line and inputs (tools/where.py)
+    deck.yaml                   the deck (edit this file or methods.py, never deck.yaml)
 
-Outputs in build/
-    block_diagram.png   the 2-RX chain with the typical level at every node and the status of every stage
-    margins.png         margin of every check, both boards
-    ifband.png          IF response and firmware filter against beat frequency and range
-    sch_*.png           sheet crops with the refdes of the analysis boxed
-    *.csv               every table of the deck and the report
-    facts.json          the numbers of writeup.md ({{fact:KEY}})
-and deck.yaml (written here; edit this file or findings.py, not deck.yaml).
+Nothing here computes a result of the analysis: every number is read from the files of the models (rebuilt by
+`./run --native python3 analysis/33_rf_chain/run.py`); only the commentary is written here, in methods.py and in writeup.md.
 """
 from __future__ import annotations
 
 import csv
-import importlib.util
 import json
 import math
-import os
+import re
 import sys
+import types
 from pathlib import Path
 
 import matplotlib
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))   # findings.py and rfdata.py sit beside this file
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent.parent
+BUILD = HERE / "build"
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(REPO / "tools"))
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.patches import FancyBboxPatch, Rectangle  # noqa: E402
+from matplotlib.patches import Circle, FancyBboxPatch  # noqa: E402
 
-import findings as fnd  # noqa: E402
-import rfdata  # noqa: E402
-from rfdata import BOARD_NAME, RX_SCEN, d1, d2, lp  # noqa: E402
+import methods  # noqa: E402  (the Methods section)
+import rfdata as R  # noqa: E402  (the stored results and the fact recorder)
+import where  # noqa: E402  (tools/where.py: build/sources.csv)
 
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent.parent
-BUILD = HERE / "build"
-GEOM = BUILD / "geom"
-P13 = ROOT / "analysis/13_parts_final"
-NAVY, RED, GREY, GREEN, AMBER = "#012169", "#C62828", "#6b7280", "#2e7d32", "#E39B00"
-STATUS_COL = {"pass": GREEN, "marginal": AMBER, "fail": RED, "n/a": GREY, "info": GREY}
+NAVY, TEAL, RED, AMBER, GREEN, GREY, BLUE = "#012169", "#007a87", "#c0392b", "#f9a825", "#2e7d32", "#7f8c8d", "#1f5fbf"
+MEETS, MARGINAL, GAP, NOTYET, DECIDE, INFO = "Meets", "Marginal", "Gap", "Not checked yet", "Decision needed", "Information"
+STATUS_COL = {MEETS: GREEN, MARGINAL: AMBER, GAP: RED, NOTYET: GREY, DECIDE: BLUE, INFO: GREY}
 TEMPLATE = "reports/templates/CPSL@Duke_Template.pptx"
 
-TXS = ["split_in", "split_tx", "pad_tx", "dcblock_pa", "pa", "coupler", "tx_out"]
-LOS = ["pad_lo", "lo_vias", "balun_lo", "dcblock_lo"]
-PLLS = ["split_pll", "dcblock_pll"]
-RXS = ["p1_sma", "p1_lna", "p1_dc1", "p1_gain", "p1_dc2", "p1_balun", "p1_dc3", "mixer"]
-NAME = {"split_in": "Splitter, input arm", "split_tx": "Splitter, arm to pad", "pad_tx": "Pad 3 dB", "dcblock_pa": "DC block",
-        "pa": "Power amplifier", "coupler": "Coupler, through", "tx_out": "TX connector", "pad_lo": "Pad 6 dB on LO",
-        "lo_vias": "LO vias", "balun_lo": "LO balun", "dcblock_lo": "LO DC blocks", "split_pll": "Splitter, arm to PLL",
-        "dcblock_pll": "DC block to RFIN", "p1_sma": "Antenna port, 0.5 pF shunt", "p1_lna": "LNA", "p1_dc1": "DC block",
-        "p1_gain": "Gain block", "p1_dc2": "DC block", "p1_balun": "RF balun", "p1_dc3": "DC blocks", "mixer": "Mixer"}
-BASIS = {"datasheet": "datasheet", "datasheet+s2p": "datasheet + S-parameters", "datasheet-only": "datasheet only",
-         "computed": "computed", "assumed": "assumed", "unpublished": "unpublished"}
+
+def req_numbers():
+    """Requirement numbers as in the table of docs/requirements.md (REQ-04 is Requirement 4)."""
+    out = {}
+    for line in (REPO / "docs" / "requirements.md").read_text().splitlines():
+        m = re.match(r"\| REQ-(\d\d) \| ([^|]+) \|", line)
+        if m:
+            out[m.group(2).strip().lower()] = int(m.group(1))
+    return out
 
 
-def die(msg: str):
-    raise SystemExit(f"error: 33_rf_chain/figures.py: {msg}")
+REQ = req_numbers()
+TAG_TX, TAG_BAND = f"Requirement {REQ['tx power']}", f"Requirement {REQ['band and chirp bandwidth']}"
+
+# --------------------------------------------------------------------------------------------- the data
+TXJ, OVJ, RXJ, SPJ, CPJ, LPJ, PSJ = (R.J(n) for n in ("tx.json", "overload.json", "rx_path.json", "splitter.json", "coupler.json",
+                                                      "level_plan.json", "passives.json"))
+LP = LPJ["boards"]["2rx"]
+ST = R.stages()
+F = R.F
+UNC: dict[str, float] = {}
 
 
-def write_csv(name: str, head: list, rows: list) -> None:
-    BUILD.mkdir(exist_ok=True)
-    with (BUILD / name).open("w", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(head)
-        w.writerows([[str(c) for c in r] for r in rows])
+def lv(scenario):
+    return R.levels(scenario)
 
 
-def num(x, n=2) -> str:
-    return "" if x in ("", None) else f"{float(x):.{n}f}"
+def decimals_for(unc: float) -> int:
+    """Decimal places a level may carry when its uncertainty is `unc` dB: the place of the uncertainty's first significant digit
+    (0.55 dB -> 1 decimal; 1.1 dB -> 0 decimals)."""
+    return max(0, -int(math.floor(math.log10(abs(unc))))) if unc else 1
 
 
-def stage_status(d, board: str, stage: str, scens: list[str]) -> str:
-    """Worst status of a stage's margins over scenarios; n/a when it has no limit."""
-    order = {"fail": 0, "marginal": 1, "pass": 2, "n/a": 3}
-    st = []
-    for s in scens:
-        r = d.row(board, s, stage)
-        st += [r["status_p1db"], r["status_max_in"]]
-    return min(st, key=lambda x: order[x])
+def L(name, file, path, unc, scale=1.0, neg=False):
+    """A level or margin in dB or dBm, rounded to what its uncertainty `unc` (dB) allows, recorded with that uncertainty."""
+    UNC[name] = float(unc)
+    return R.V(name, file, path, "{:.%df}" % decimals_for(unc), scale, neg)
 
 
-# ===================================================================================== block diagram
-def block_diagram(d, out: Path) -> None:
-    b = d.b["2rx"]
-    TXC = ["tx_typ", "tx_low", "tx_high"]
-    LOC = ["lo_pa_on_typ", "lo_pa_on_low", "lo_pa_on_high"]
-    PLC = ["pll_typ", "pll_low"]
-    RXC = ["rx_p1_leakage", "rx_p1_strong_target"]
-    fig, ax = plt.subplots(figsize=(13.0, 5.5))
-    ax.set_xlim(0, 13)
-    ax.set_ylim(1.05, 6.9)
-    ax.axis("off")
+def g(x, nd=1):
+    return f"{float(x):.{nd}f}"
 
-    def box(x, y, w, title, refs, sub, status, h=0.82):
-        col = STATUS_COL.get(status, GREY)
-        ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.02,rounding_size=0.08",
-                                    fc="#f4f6fa", ec=col, lw=2.6))
-        ax.text(x, y + 0.2, title, ha="center", va="center", fontsize=10, weight="bold", color=NAVY)
-        ax.text(x, y - 0.02, refs, ha="center", va="center", fontsize=8.4, color="#333333")
-        ax.text(x, y - 0.24, sub, ha="center", va="center", fontsize=8.4, color=GREY)
 
-    def arrow(x0, y0, x1, y1, label="", dy=0.13, ha="center", color="#222222", dx=0.0, fs=9.2):
-        ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color=color, lw=1.3))
-        if label:
-            ax.text((x0 + x1) / 2 + dx, (y0 + y1) / 2 + dy, label, ha=ha, va="bottom", fontsize=fs, color=color,
-                    weight="bold", bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.9))
+# uncertainties (dB) that set the rounding of each family of levels, each read from its model
+U_TX = TXJ["uncertainty"]["rss_db"]                                   # source disagreements of the TX cascade, in quadrature
+U_OV = OVJ["inputs"]["uncertainty_db"]                                # the gain block's graph readings (overload)
+U_CPL = CPJ["uncertainty"]["mesh_spread_coupling_db_5p8"]             # mesh spread of the field solve
+U_LO = math.hypot(U_TX, U_CPL)                                        # LO = TX path to the PA output + Z1 coupling
+U_RX = 0.5                                                            # receive gains and noise figures: graph readings of +-0.2 to 0.5 dB (stages.csv)
 
-    lv = lambda sc, st: d.row("2rx", sc, st)["p_out_dbm"]  # noqa: E731
-    li = lambda sc, st: d.row("2rx", sc, st)["p_in_dbm"]  # noqa: E731
-    gain = lambda sc, st: d.row("2rx", sc, st)["gain_db"]  # noqa: E731
-    st = lambda sc, st_: stage_status(d, "2rx", st_, sc)  # noqa: E731
-    g = lambda v: f"{v:+.1f} dB"  # noqa: E731
-    dbm = lambda v: f"{v:+.2f} dBm"  # noqa: E731
 
-    ax.text(0.1, 6.62, "TX path (typical level, dBm)", fontsize=10, weight="bold", color=NAVY)
-    y = 5.8
-    box(0.85, y, 1.3, "VCO", "U10 HMC431LP4E", "tuned by U1", "n/a")
-    box(2.6, y, 1.5, "Splitter", "R9 R11 R12", g(gain("tx_typ", "split_tx")) + " per arm", "pass")
-    box(4.5, y, 1.3, "Pad 3 dB", "U12 YAT-3A+", g(gain("tx_typ", "pad_tx")), st(TXC, "pad_tx"))
-    box(6.75, y, 1.5, "PA", "U14 QPA9501", g(gain("tx_typ", "pa")), st(TXC, "pa"))
-    box(8.9, y, 1.4, "Coupler 15 dB", "Z1", "through " + g(gain("tx_typ", "coupler")), "n/a")
-    box(11.6, y, 1.3, "TX antenna", "U15 SMA", f"{b['tx']['low_sma_dbm']:.1f} to {b['tx']['high_sma_dbm']:.1f} dBm", "marginal"
-        if b["tx"]["status_pa"] == "marginal" else "pass")
-    arrow(1.5, y, 1.85, y, dbm(li("tx_typ", "split_in")), dy=0.5)
-    arrow(3.35, y, 3.85, y, dbm(lv("tx_typ", "split_tx")), dy=0.5)
-    arrow(5.15, y, 6.0, y, dbm(lv("tx_typ", "dcblock_pa")) + " (C300)", dy=0.5)
-    arrow(7.5, y, 8.2, y, dbm(lv("tx_typ", "pa")), dy=0.5)
-    arrow(9.6, y, 10.95, y, dbm(lv("tx_typ", "coupler")), dy=0.5)
+def facts():
+    t = "tx.json"
+    R.V("t_cold", t, ("inputs", "ambient_cold_c"), "{:.0f}")
+    R.V("t_hot", t, ("inputs", "ambient_hot_c"), "{:.0f}")
+    R.V("tx_clamp", t, ("inputs", "pa_local_clamped_c"), "{:.0f}")
+    R.V("tx_req", t, ("inputs", "requirement_dbm"))
+    R.V("tx_unc", t, ("uncertainty", "rss_db"), "{:.1f}")
+    for k, c in (("tx_typ", "typ"), ("tx_min25", "min_25"), ("tx_max25", "max_25"), ("tx_tol_low", "tol_low"), ("tx_temp_low", "temp_low"),
+                 ("tx_tol_high", "tol_high")):
+        L(k, t, ("judged", c, "sma_dbm"), U_TX)
+    L("tx_margin_typ", t, ("judged", "typ", "margin_db"), U_TX)
+    L("tx_margin_worst", t, ("judged", "temp_low", "margin_db"), U_TX, neg=True)
+    L("tx_margin_min25", t, ("judged", "min_25", "margin_db"), U_TX, neg=True)
+    R.V("tx_max_w", t, ("cases", "tol_high", "sma_w"), "{:.1f}")
+    L("tx_s2p", t, ("variants", "pa_s2p_gain", "sma_dbm"), U_TX)
+    L("tx_graph", t, ("variants", "pa_graph_gain", "sma_dbm"), U_TX)
+    L("tx_z1", t, ("variants", "z1_openems", "sma_dbm"), U_TX)
+    R.V("pa_gain_typ", t, ("cases", "typ", "pa_gain_db"), "{:.1f}")
+    R.V("pa_gain_hot", t, ("cases", "temp_low", "pa_gain_db"), "{:.1f}")
+    R.V("pa_in_worst", t, ("cases", "max_25", "pa_in_dbm"), "{:.1f}")
+    R.D("pa_abs_margin", g(min(c["pa_margin_abs_in_db"] for c in TXJ["cases"].values())), "lowest PA input margin to +5 dBm over the cases", t)
+    R.V("h2_dbc", t, ("harmonics", "h2", "ceiling_dbc"), "{:.0f}")
+    R.V("h3_dbc", t, ("harmonics", "h3", "ceiling_dbc"), "{:.0f}")
+    R.V("h2_vco", t, ("harmonics", "h2", "vco_harmonic_dbc"), "{:.0f}")
+    R.V("h3_vco", t, ("harmonics", "h3", "vco_harmonic_dbc"), "{:.0f}")
+    R.V("filter_budget", t, ("filter", "loss_budget_db"), "{:.1f}")
+    # the level model: LO and PLL input (level_plan.json), the TX corners of the level model
+    lpf = "level_plan.json"
+    b = ("boards", "2rx")
+    for k, c in (("lp_tx_typ", "typ_sma_dbm"), ("lp_tx_low", "low_sma_dbm"), ("lp_tx_high", "high_sma_dbm"), ("lp_tx_bound_low", "bound_low_sma_dbm"),
+                 ("lp_tx_bound_high", "bound_high_sma_dbm")):
+        L(k, lpf, b + ("tx", c), U_TX)
+    for k, c in (("lo_typ", "typ"), ("lo_low", "low"), ("lo_high", "high"), ("lo_bound_low", "bound_low"), ("lo_bound_high", "bound_high")):
+        L(k, lpf, b + ("lo", "on", c, "p_mixer_pins_dbm"), U_LO)
+        L(k + "_margin", lpf, b + ("lo", "on", c, "margin_db"), U_LO)
+    L("lo_off", lpf, b + ("lo", "off", "p_mixer_pins_dbm"), U_LO)
+    R.V("lo_min", lpf, b + ("lo", "limits", "min_dbm"), "{:.0f}")
+    R.V("lo_max", lpf, b + ("lo", "limits", "max_dbm"), "{:.0f}")
+    L("lo_15db_typ", "overload.json", ("lo", "assumed_15db", "on_typ", "pins_dbm"), U_LO)
+    for k, c in (("rfin_typ", "typ"), ("rfin_low", "low"), ("rfin_bound_low", "bound_low"), ("rfin_bound_high", "bound_high")):
+        L(k, lpf, b + ("pll", "corners", c, "rfin_dbm"), U_LO)
+        L(k + "_margin", lpf, b + ("pll", "corners", c, "margin_db"), U_LO)
+    R.V("rfin_min", lpf, b + ("pll", "limits", "min_dbm"), "{:.0f}")
+    R.V("rfin_max", lpf, b + ("pll", "limits", "max_dbm"), "{:.0f}")
+    L("rfin_term_typ", lpf, b + ("pll", "termination_option", "corners", "typ", "rfin_dbm"), U_LO)
+    R.V("term_drive_db", lpf, b + ("pll", "termination_option", "drive_penalty_db"), "{:.1f}")
+    # the splitter
+    s = "splitter.json"
+    R.V("split_typ", s, ("typical", "tx_db"), "{:.2f}")
+    R.V("split_tx_lo", s, ("tx", "min_db"), "{:.1f}")
+    R.V("split_tx_hi", s, ("tx", "max_db"), "{:+.1f}")
+    R.V("split_pll_lo", s, ("pll", "min_db"), "{:.1f}")
+    R.V("split_pll_hi", s, ("pll", "max_db"), "{:.1f}")
+    R.D("split_spread", g(SPJ["tx"]["max_db"] - SPJ["tx"]["min_db"], 0), "TX arm maximum - minimum", s)
+    term = {(r["pin_min_ohm"], r["termination"]): r for r in SPJ["termination"]}
+    R.D("term_spread_100", g(term[(100.0, "51 ohm shunt")]["spread_db"]), "termination[pin 100 ohm, 51 ohm shunt].spread_db", s)
+    R.D("bare_spread_100", g(term[(100.0, "none")]["spread_db"]), "termination[pin 100 ohm, none].spread_db", s)
+    R.V("gamma_load", s, ("inputs", "gamma_load"), "{:g}")
+    # the coupler
+    c = "coupler.json"
+    hc = CPJ["headline_case"]
+    L("z1_cpl", c, ("cases", hc, "spots", "5.80", "coupling_db"), U_CPL)
+    R.V("z1_band_lo", c, ("cases", hc, "coupling_band_5p6_5p9_db", 0), "{:.1f}")
+    R.V("z1_band_hi", c, ("cases", hc, "coupling_band_5p6_5p9_db", 1), "{:.1f}")
+    R.V("z1_mesh", c, ("uncertainty", "mesh_spread_coupling_db_5p8"), "{:.1f}")
+    R.V("z1_mask_spread", c, ("uncertainty", "mask_spread_coupling_db_5p8"), "{:.1f}")
+    L("z1_mask_thick", c, ("cases", "mask_thick", "spots", "5.80", "coupling_db"), U_CPL)
+    L("z1_mask_thin", c, ("cases", "mask_thin", "spots", "5.80", "coupling_db"), U_CPL)
+    R.V("z1_dir", c, ("cases", hc, "spots", "5.80", "directivity_db"), "{:.0f}")
+    R.V("z1_dir_mask", c, ("cases", "mask_thick", "spots", "5.80", "directivity_db"), "{:.0f}")
+    R.V("z1_through", c, ("cases", hc, "spots", "5.80", "through_loss_db"), "{:.1f}")
+    R.V("z1_nominal", c, ("nominal_coupling_db",), "{:.0f}")
+    R.V("z1_drop", c, ("lo_drop_from_pa_output_db", "5.80"), "{:.0f}")
+    R.V("lo_route", c, ("lo_path", "total_db"), "{:.1f}")
+    R.V("line_loss", c, ("line_loss", "db"), "{:.2f}")
+    R.D("z1_vs_name", g(CPJ["lo_drop_from_pa_output_db"]["5.80"] - CPJ["nominal_coupling_db"], 0), "LO drop at 5.8 GHz - nominal coupling", c)
+    # the receive path
+    rp = "rx_path.json"
+    p = RXJ["paths"]["rx_p1"]
+    L("rx_gain_typ", rp, ("paths", "rx_p1", "typ", "gain_to_mixer_output_db"), U_RX)
+    L("rx_nf_typ", rp, ("paths", "rx_p1", "typ", "nf_both_sidebands_db"), U_RX)
+    L("rx_nf_single", rp, ("paths", "rx_p1", "typ", "nf_single_count_db"), U_RX)
+    L("rx_bsb_add", rp, ("paths", "rx_p1", "typ", "both_minus_single_db"), U_RX)
+    UNC.update(rx_gain_lo=U_RX, rx_gain_hi=U_RX, rx_nf_hi=U_RX)
+    R.D("rx_gain_lo", g(min(v["gain_to_mixer_output_db"] for v in p.values())), "lowest gain_to_mixer_output_db over the cases", rp)
+    R.D("rx_gain_hi", g(max(v["gain_to_mixer_output_db"] for v in p.values())), "highest gain_to_mixer_output_db over the cases", rp)
+    R.D("rx_nf_hi", g(max(v["nf_both_sidebands_db"] for v in p.values())), "highest nf_both_sidebands_db over the cases", rp)
+    R.V("mix_dc_typ", rp, ("dc", "cases", "typ_shared", "v_out"), "{:.2f}")
+    R.D("mix_dc_lo", g(min(v["v_out"] for k, v in RXJ["dc"]["cases"].items() if k.endswith("shared")), 2),
+        "lowest dc.cases.*_shared.v_out", rp)
+    R.V("mix_dc_min", rp, ("dc", "bias_range_v", 0), "{:.2f}")
+    R.V("mix_5vf", rp, ("dc", "pin_5vf_v", "typ"), "{:.2f}")
+    R.V("thev_ohm", rp, ("thevenin", "r_th_diff_ohm"), "{:.0f}")
+    R.V("thev_step", rp, ("thevenin", "step_db"), "{:.1f}")
+    R.V("leg_ma", rp, ("dc", "leg_current_ma"), "{:.0f}")
+    R.D("pullup_mw", g(1000 * max(v["p_pullup_w"] for k, v in RXJ["dc"]["cases"].items() if k.endswith("shared")), 0),
+        "highest dc.cases.*_shared.p_pullup_w x1000", rp)
+    R.V("pullup_rating_mw", rp, ("dc", "rating_70c_w"), "{:.1f}", 1000)
+    R.V("mix_nf_typ", rp, ("mixer_bounds", "typ", "nf_ssb_db"), "{:.0f}")
+    R.V("mix_nf_hi", rp, ("mixer_bounds", "tol_low", "nf_ssb_db"), "{:.0f}")
+    R.V("gb_pin_lo", rp, ("gain_blocks", "U9", "pin_v", "min"), "{:.2f}")
+    R.V("gb_pin_hi", rp, ("gain_blocks", "U9", "pin_v", "max"), "{:.2f}")
+    R.V("gb_dgain", rp, ("gain_blocks", "U9", "delta_at_min_pin", "gain_db"), "{:.1f}")
+    # overload
+    o = "overload.json"
+    R.V("iso_placeholder", o, ("inputs", "isolation_db"), "{:.0f}")
+    L("iso_typ", o, ("isolation", "typ", "at_margin_db"), U_OV)
+    L("iso_worst", o, ("isolation", "tol_high", "at_margin_db"), U_OV)
+    L("iso_derived", o, ("isolation", "tol_high", "derived_at_margin_db"), U_OV)
+    L("leak_typ", o, ("handover", "leak_at_antenna_port_dbm", "typ"), U_OV)
+    L("leak_high", o, ("handover", "leak_at_antenna_port_dbm", "high"), U_OV)
+    L("ov_tx_high", o, ("leakage_p_tx_dbm", "tol_high"), U_TX)
+    L("u9_m_typ", o, ("rx", "rx_p1", "typ", "limiting_p1db", "margin_db"), U_OV)
+    L("u9_m_worst", o, ("rx", "rx_p1", "tol_high", "limiting_p1db", "margin_db"), U_OV)
+    u9 = next(s_ for s_ in OVJ["rx"]["rx_p1"]["tol_high"]["stages"] if s_["refdes"] == "U9")
+    UNC["u9_ip1_worst"] = U_OV
+    R.D("u9_ip1_worst", g(u9["ip1db_in_dbm"]), "rx.rx_p1.tol_high.stages[U9].ip1db_in_dbm", o)
+    lna = next(s_ for s_ in OVJ["rx"]["rx_p1"]["tol_high"]["stages"] if s_["refdes"] == "U11")
+    UNC["lna_abs_margin"] = U_OV
+    R.D("lna_abs_margin", g(lna["margin_abs_db"]), "rx.rx_p1.tol_high.stages[U11].margin_abs_db", o)
+    R.V("lna_absmax", o, ("rules", "lna_abs_max_dbm"), "{:.0f}")
+    R.V("att_absmax", o, ("rules", "attenuation_for_abs_max_db"), "{:.0f}")
+    R.V("att_absmax_m", o, ("rules", "attenuation_for_abs_max_with_margin_db"), "{:.0f}")
+    R.V("delay_typ", o, ("handover", "delay_ns", "typ"), "{:.0f}")
+    R.V("delay_lo", o, ("handover", "delay_ns", "min"), "{:.1f}")
+    R.V("delay_hi", o, ("handover", "delay_ns", "max"), "{:.0f}")
+    R.V("esd_lna_v", o, ("esd", "rx", "hbm_v"), "{:.0f}")
+    R.V("esd_kv", o, ("inputs", "esd_kv"), "{:g}")
+    R.V("esd_ratio", o, ("esd", "rx", "stress", 0, "ratio_to_rating"), "{:.0f}")
+    R.V("esd_pa_v", o, ("esd", "tx", "hbm_v_min"), "{:.0f}")
+    R.V("stub_mm", o, ("options", "_stub", "length_mm"), "{:.1f}")
+    for k, opt in (("stub_loss", "stub"), ("l22_loss", "L_22nh")):          # losses under 0.01 dB are quoted as a bound
+        x = OVJ["options"][opt]["worst_loss_db"]
+        R.D(k, f"{x:.2f}" if x >= 0.01 else "under 0.01", f"options.{opt}.worst_loss_db", o)
+    R.V("c01_loss", o, ("options", "C_0.1pf", "worst_loss_db"), "{:.2f}")
+    R.V("c05_loss", o, ("options", "C_0.5pf", "worst_loss_db"), "{:.1f}")
+    R.S("pin9_net", TXJ["pin9"]["board"]["pin9_net"], "tx.json pin9.board.pin9_net")
 
-    ax.text(0.1, 4.62, "PLL feed", fontsize=10, weight="bold", color=NAVY)
-    box(2.6, 3.95, 1.9, "PLL", "U1 ADF4158 RFIN", f"limits {b['pll']['limits']['min_dbm']:g} to {b['pll']['limits']['max_dbm']:g} dBm",
-        b["pll"]["status"])
-    arrow(2.6, 5.38, 2.6, 4.38, dbm(lv("pll_typ", "dcblock_pll")) + " (R12, C11)", dx=1.05, dy=-0.2, ha="center")
 
-    ax.text(5.3, 4.62, "LO path (PA on, typical)", fontsize=10, weight="bold", color=NAVY)
-    box(8.9, 3.95, 1.5, "Pad 6 dB", "U3 PAT1220", g(gain("lo_pa_on_typ", "pad_lo")), st(LOC, "pad_lo"))
-    box(6.9, 3.95, 1.5, "LO balun", "U26", g(gain("lo_pa_on_typ", "balun_lo")), st(LOC, "balun_lo"))
-    arrow(8.9, 5.38, 8.9, 4.38, "coupled " + dbm(lv("lo_pa_on_typ", "coupler")), dx=0.0, dy=-0.2, ha="center")
-    arrow(8.15, 3.95, 7.65, 3.95, dbm(lv("lo_pa_on_typ", "pad_lo")), dy=0.62, dx=0.0)
+# --------------------------------------------------------------------------------------------- status of each row, from the data
+def judge(margin, scale=3.0):
+    """Gap below the limit, Marginal inside 3 dB of it, Meets otherwise (docs/design-review-decks.md)."""
+    return GAP if margin < 0 else (MARGINAL if margin < scale else MEETS)
 
-    ax.text(0.1, 2.72, "Receive path 1 (chain 2: P2, U16, U13, U28, identical)", fontsize=10, weight="bold", color=NAVY)
-    y2 = 1.7
-    xs = [0.85, 2.4, 3.95, 5.5, 7.35]
-    box(xs[0], y2, 1.3, "RX antenna", "P1 SMA, C48", "leakage / strong", "n/a")
-    box(xs[1], y2, 1.3, "LNA", "U11 SKY65404", g(gain("rx_p1_leakage", "p1_lna")), st(RXC, "p1_lna"))
-    box(xs[2], y2, 1.3, "Gain block", "U9 TRF37A73", g(gain("rx_p1_leakage", "p1_gain")), st(RXC, "p1_gain"))
-    box(xs[3], y2, 1.3, "RF balun", "U27 Johanson", g(gain("rx_p1_leakage", "p1_balun")), st(RXC, "p1_balun"))
-    box(xs[4], y2, 1.6, "Mixer", "U29 ADL5802", f"core {g(gain('rx_p1_leakage', 'mixer'))}", st(RXC, "mixer"))
-    rl = b["rx"]["rx_p1"]
-    box(9.35, y2, 1.4, "IF amp", "U45 LT6232", f"{b['if_band']['analog']['passband_gain_db']:+.1f} dB passband", "n/a")
-    box(11.25, y2, 1.4, "ADC", "U8 AD9238", f"FS {rl['leakage']['adc_fs_peak_v']:.1f} V peak",
-        "marginal" if "marginal" in (rl["leakage"]["adc_status"], rl["strong"]["adc_status"]) else rl["leakage"]["adc_status"])
-    arrow(1.5, y2, 1.75, y2)
-    arrow(3.05, y2, 3.3, y2, dbm(lv("rx_p1_leakage", "p1_lna")), dy=0.5, dx=-0.55)
-    arrow(4.6, y2, 4.85, y2, dbm(lv("rx_p1_leakage", "p1_gain")), dy=0.5, dx=-0.55)
-    arrow(6.15, y2, 6.55, y2, dbm(lv("rx_p1_leakage", "p1_dc3")), dy=0.5, dx=-0.3)
-    arrow(8.15, y2, 8.65, y2, dbm(lv("rx_p1_leakage", "mixer")), dy=0.5, dx=-0.1)
-    arrow(10.05, y2, 10.55, y2, f"{rl['leakage']['adc_peak_v']:.3f} V pk", dy=0.5)
-    arrow(6.9, 3.53, 7.1, 2.12, "LO " + dbm(lv("lo_pa_on_typ", "dcblock_lo")), dx=-0.98, dy=-0.3, ha="center")
 
-    fig.tight_layout(pad=0.2)
-    fig.savefig(out, dpi=170)
+def statuses():
+    """The status of each bottom-line row: judged from the data at the worst case where a limit applies; a row whose answer is
+    a choice is Decision needed, one whose number is unpublished is Not checked yet."""
+    tx = judge(min(v["margin_db"] for v in TXJ["judged"].values()))
+    ov = judge(min(OVJ["rx"]["rx_p1"][c]["limiting_p1db"]["margin_db"] for c in ("typ", "tol_high", "temp_high")))
+    lo = judge(min(LP["lo"]["on"][c]["margin_db"] for c in ("typ", "low", "high")))
+    return {"tx": tx, "overload": ov, "split": DECIDE, "lo": lo, "mixer": DECIDE, "pin9": DECIDE, "esd": DECIDE, "harm": NOTYET, "rest": MEETS}
+
+
+# --------------------------------------------------------------------------------------------- charts of the item slides
+def style(ax):
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.tick_params(labelsize=10)
+
+
+def save(fig, name):
+    fig.tight_layout()
+    fig.savefig(BUILD / name, dpi=170)
     plt.close(fig)
 
 
-# ===================================================================================== margins
-def margin_entries(d) -> list[dict]:
-    """One entry per check with a dB margin: per board the worst value (over corners and scenarios) and the typical."""
-    ents = []
-    for board in rfdata.BOARDS:
-        b = d.b[board]
-        sc = RX_SCEN[board]
-        rxp = next(iter(b["rx"].values()))
-        lo, pll = b["lo"], b["pll"]
-        txc = ["tx_typ", "tx_low", "tx_high"]
-        loc = ["lo_pa_on_typ", "lo_pa_on_low", "lo_pa_on_high"]
-        rxc = [sc["leak"], sc["strong"]]
-        vals = {
-            "PA U14 to its 1 dB point (TX)": (d.worst_margin(board, txc, "pa")[0], d.row(board, "tx_typ", "pa")["margin_p1db_db"]),
-            "LO at U29, upper limit (PA on)": (min(v["margin_high_db"] for v in lo["on"].values()), lo["on"]["typ"]["margin_high_db"]),
-            "LO at U29, lower limit (PA on)": (min(v["margin_low_db"] for v in lo["on"].values()), lo["on"]["typ"]["margin_low_db"]),
-            "LO at U29, lower limit (PA off)": (lo["off"]["margin_low_db"], None),
-            "Pad U3 rated input (PA on)": (d.worst_margin(board, loc, "pad_lo")[0], d.row(board, "lo_pa_on_typ", "pad_lo")["margin_max_in_db"]),
-            "ADF4158 RFIN window": (pll["corners"]["low"]["margin_db"], pll["corners"]["typ"]["margin_db"]),
-            "LNA U11 1 dB point (leakage)": (d.worst_margin(board, rxc, "p1_lna")[0], d.row(board, sc["leak"], "p1_lna")["margin_p1db_db"]),
-            "Gain block U9 1 dB point (leakage)": (d.worst_margin(board, rxc, "p1_gain")[0], None),
-            "Mixer U29 1 dB point (leakage)": (d.worst_margin(board, rxc, "mixer")[0], None),
-            "ADC full scale (strong target)": (rxp["strong"]["adc_margin_db"], rxp["leakage"]["adc_margin_db"]),
-        }
-        for k, (w, t) in vals.items():
-            ents.append(dict(board=board, check=k, worst=float(w), typ=None if t in (None, "") else float(t)))
-    return ents
+def chart_tx():
+    cases = ["typ", "max_25", "min_25", "tol_low", "temp_low", "tol_high"]
+    words = ["typical\n25 C", "maximum\n25 C", "minimum\n25 C", f"minimum\n{F['t_hot']} C", f"minimum\n{F['tx_clamp']} C local", f"maximum\n{F['t_cold']} C"]
+    v = [TXJ["judged"][c]["sma_dbm"] for c in cases]
+    req = TXJ["inputs"]["requirement_dbm"]
+    fig, ax = plt.subplots(figsize=(7.4, 5.0))
+    ax.bar(range(len(v)), v, color=[GREEN if x >= req else RED for x in v], width=0.6)
+    ax.errorbar([0], [v[0]], yerr=[U_TX], color="#222222", capsize=6, lw=1.4)
+    for i, x in enumerate(v):
+        ax.text(i, x + 0.5 + (U_TX if i == 0 else 0), f"{x:.1f}", ha="center", fontsize=10)
+    ax.axhline(req, color=RED, ls="--", lw=1.4)
+    ax.text(3.0, req + 0.4, f"requirement {req:g} dBm", ha="center", color=RED, fontsize=10)
+    ax.set_xticks(range(len(v)), words, fontsize=9)
+    ax.set_ylim(10, 33)
+    ax.set_ylabel("Power at the TX antenna port (dBm)", fontsize=10)
+    style(ax)
+    save(fig, "tx_cases.png")
 
 
-def margins_chart(d, out: Path) -> None:
-    ents = margin_entries(d)
-    checks = list(dict.fromkeys(e["check"] for e in ents))
-    fig, ax = plt.subplots(figsize=(12.2, 5.4))
-    n = len(checks)
-    for i, c in enumerate(checks):
-        for j, board in enumerate(rfdata.BOARDS):
-            e = next(x for x in ents if x["check"] == c and x["board"] == board)
-            y = i + (j - 0.5) * 0.38
-            colour = STATUS_COL[lp.status(e["worst"])]
-            ax.barh(y, e["worst"], height=0.34, color=colour, alpha=1.0 if board == "2rx" else 0.55,
-                    edgecolor="#333333" if board == "1rx" else colour, hatch="//" if board == "1rx" else None, lw=0.6)
-            if e["typ"] is not None:
-                ax.plot(e["typ"], y, marker="D", color=NAVY, ms=4.5, zorder=5)
-            ax.text(max(e["worst"], e["typ"] or 0, 0) + 0.7, y, f"{e['worst']:.2f}", va="center", fontsize=8)
-    ax.axvline(0, color="#222222", lw=1)
-    ax.axvline(d.margin_ok, color=AMBER, lw=1.2, ls="--")
-    ax.text(d.margin_ok + 0.2, n - 0.45, f"{d.margin_ok:g} dB", color=AMBER, fontsize=9, va="top")
-    ax.set_yticks(range(n), checks, fontsize=9.5)
+def chart_iso():
+    iso = OVJ["isolation"]
+    vals = [("typical", iso["typ"]["at_margin_db"]), ("worst case", iso["tol_high"]["at_margin_db"]),
+            ("worst, mixer's derived\n1 dB point", iso["tol_high"]["derived_at_margin_db"])]
+    have = OVJ["inputs"]["isolation_db"]
+    fig, ax = plt.subplots(figsize=(7.4, 4.8))
+    ax.barh(range(len(vals)), [x for _, x in vals], color=[NAVY, RED, "#8e2a1f"], height=0.55)
+    for i, (_, x) in enumerate(vals):
+        ax.text(x + 0.5, i, f"{x:.1f} dB", va="center", fontsize=10)
+    ax.axvline(have, color=AMBER, lw=2, ls="--")
+    ax.text(have - 0.5, -0.45, f"{have:g} dB placeholder", ha="right", color="#8a6d00", fontsize=10)
+    ax.set_yticks(range(len(vals)), [n for n, _ in vals], fontsize=10)
     ax.invert_yaxis()
-    ax.set_xlabel("Margin in dB: distance to the limit (negative = past it)", fontsize=10)
-    ax.set_xlim(min(-2, min(e["worst"] for e in ents) - 2), 24)
-    from matplotlib.lines import Line2D
-    from matplotlib.patches import Patch
-    ax.legend(handles=[Patch(fc=GREEN, label="pass"), Patch(fc=AMBER, label="marginal"), Patch(fc=RED, label="fail"),
-                       Patch(fc="#999999", ec="#333333", hatch="//", label="1-RX (hatched)"),
-                       Line2D([], [], marker="D", color=NAVY, ls="", ms=5, label="typical corner")],
-              loc="upper right", fontsize=9, frameon=False, ncol=2)
-    ax.set_title("Worst margin over the corners and scenarios, both boards (2-RX solid, 1-RX hatched)", fontsize=10.5, color="#333333")
-    fig.tight_layout()
-    fig.savefig(out, dpi=170)
-    plt.close(fig)
+    ax.set_xlim(0, 65)
+    ax.set_xlabel("TX-to-RX isolation for a 3 dB margin to compression (dB)", fontsize=10)
+    style(ax)
+    save(fig, "iso.png")
 
 
-# ===================================================================================== IF band
-def ifband_chart(d, out: Path) -> None:
-    b = d.b["2rx"]
-    t = d.t
-    taps = lp.read_coe()
-    freqs = [10 ** (4 + 3.3 * k / 400) for k in range(401)]
-    analog = [lp.if_gain_db(f) for f in freqs]
-    fir = [20 * math.log10(lp.fir_gain(f, taps)) for f in freqs]
-    tot = [a + f for a, f in zip(analog, fir)]
-    slope = t["chirp_bandwidth_hz"] / t["chirp_duration_s"]
-    to_range = lambda f: f * lp.C_M_S / (2 * slope)  # noqa: E731
-    fig, ax = plt.subplots(figsize=(11.5, 4.9))
-    ax.plot(freqs, analog, color="#1565c0", lw=2, label="Analog IF, mixer to ADC (L12 L13 C13 C9 C16, U45)")
-    ax.plot(freqs, fir, color="#7b1fa2", lw=2, label="Firmware FIR (121 taps, high-pass 400 kHz, before decimation by 20)")
-    ax.plot(freqs, tot, color="#222222", lw=2.4, ls="--", label="Sum")
-    marks = [(b["if_band"]["fw_hpf_hz"], "400 kHz firmware high-pass", "#7b1fa2"),
-             (b["if_band"]["output_nyquist_hz"], f"output Nyquist {b['if_band']['output_nyquist_hz'] / 1e6:g} MHz", RED),
-             (b["beat"]["target_max_range"]["beat_hz"], f"{t['max_range_m']:g} m target beat", RED)]
-    for f, lab, col in marks:
-        ax.axvline(f, color=col, lw=1.2, ls=":")
-        ax.text(f * 1.04, 50, lab, rotation=90, va="top", fontsize=8.5, color=col)
+def chart_split():
+    term = {(r["pin_min_ohm"], r["termination"]): r for r in SPJ["termination"]}
+    pins = [0.0, 50.0, 100.0, 500.0]
+    fig, axs = plt.subplots(1, 2, figsize=(7.4, 4.8), gridspec_kw={"width_ratios": [1.3, 1]})
+    ax = axs[0]
+    for i, pmin in enumerate(pins):
+        for j, (tn, col) in enumerate((("none", NAVY), ("51 ohm shunt", TEAL))):
+            r = term[(pmin, tn)]
+            y = i + (j - 0.5) * 0.32
+            ax.plot([r["tx_min_db"], r["tx_max_db"]], [y, y], color=col, lw=6, solid_capstyle="butt", label=tn if i == 0 else None)
+    ax.set_yticks(range(len(pins)), [f"pin >= {p:g} ohm" for p in pins], fontsize=9)
+    ax.invert_yaxis()
+    ax.set_xlabel("TX arm gain (dB)", fontsize=9.5)
+    ax.legend(fontsize=8.5, frameon=False, loc="lower left")
+    style(ax)
+    ax2 = axs[1]
+    pll = LP["pll"]
+    t_ = pll["termination_option"]["corners"]
+    for i, k in enumerate(["typ", "low", "bound_low"]):
+        ax2.plot([i - 0.12], [pll["corners"][k]["rfin_dbm"]], "o", color=NAVY, ms=8, label="no termination" if i == 0 else None)
+        ax2.plot([i + 0.12], [t_[k]["rfin_dbm"]], "s", color=TEAL, ms=8, label="51 ohm shunt" if i == 0 else None)
+    ax2.axhline(pll["limits"]["min_dbm"], color=RED, ls="--", lw=1.3)
+    ax2.text(1.6, pll["limits"]["min_dbm"] + 0.3, f"{pll['limits']['min_dbm']:g} dBm minimum", ha="right", color=RED, fontsize=9)
+    ax2.set_xticks(range(3), ["typical", "VCO\nminimum", "bound,\nlow"], fontsize=9)
+    ax2.set_ylabel("PLL input (dBm)", fontsize=9.5)
+    ax2.set_ylim(-17, 1)
+    style(ax2)
+    save(fig, "split_options.png")
+
+
+def chart_lo():
+    on = LP["lo"]["on"]
+    cases = [("typical", on["typ"]["p_mixer_pins_dbm"]), ("datasheet low", on["low"]["p_mixer_pins_dbm"]),
+             ("datasheet high", on["high"]["p_mixer_pins_dbm"]), ("bound low", on["bound_low"]["p_mixer_pins_dbm"]),
+             ("bound high", on["bound_high"]["p_mixer_pins_dbm"])]
+    lim = LP["lo"]["limits"]
+    fig, ax = plt.subplots(figsize=(7.4, 4.8))
+    ax.axhspan(lim["min_dbm"], lim["max_dbm"], color=GREEN, alpha=0.10)
+    for i, (_, v) in enumerate(cases):
+        ax.plot(i, v, "o", ms=10, color=STATUS_COL[judge(min(v - lim["min_dbm"], lim["max_dbm"] - v))])
+        ax.text(i + 0.12, v, f"{v:.1f}", va="center", fontsize=10)
+    a15 = OVJ["lo"]["assumed_15db"]["on_typ"]["pins_dbm"]
+    ax.plot(0, a15, "x", ms=10, color=GREY)
+    ax.text(0.12, a15 + 0.9, "15 dB assumed", va="center", fontsize=9, color=GREY)
+    for y, w in ((lim["min_dbm"], "minimum"), (lim["max_dbm"], "maximum")):
+        ax.axhline(y, color=RED, ls="--", lw=1.2)
+        ax.text(len(cases) - 0.6, y + 0.4, f"mixer LO {w} {y:+g} dBm", ha="right", color=RED, fontsize=9.5)
+    ax.set_xticks(range(len(cases)), [n for n, _ in cases], fontsize=9.5)
+    ax.set_xlim(-0.4, len(cases) - 0.4)
+    ax.set_ylim(-22, 13)
+    ax.set_ylabel("LO at the mixer pins, PA on (dBm)", fontsize=10)
+    style(ax)
+    save(fig, "lo.png")
+
+
+def chart_mixer():
+    dc = RXJ["dc"]["cases"]
+    keys = ["min_shared", "typ_shared", "max_shared"]
+    lo, hi = RXJ["dc"]["bias_range_v"]
+    fig, ax = plt.subplots(figsize=(7.4, 4.8))
+    ax.axhspan(lo, hi, color=GREEN, alpha=0.12)
+    v = [dc[k]["v_out"] for k in keys]
+    ax.bar(range(3), v, color=RED, width=0.55, label="board: 49.9 ohm pull-ups")
+    ax.plot(range(3), [dc[k]["v_5vf"] for k in keys], "D", color=NAVY, ms=8, label="the 5 V rail: where chokes would hold it")
+    for i, x in enumerate(v):
+        ax.text(i, x + 0.08, f"{x:.2f} V", ha="center", fontsize=10)
+    ax.text(2.4, lo - 0.12, f"datasheet {lo:g} to {hi:g} V", ha="right", color=GREEN, fontsize=9.5, va="top")
+    ax.set_xticks(range(3), ["lowest 5 V", "typical", "highest 5 V"])
+    ax.set_ylim(0, 7.2)
+    ax.set_ylabel("DC at the mixer IF outputs (V)", fontsize=10)
+    ax.legend(fontsize=9, frameon=False, loc="upper left")
+    style(ax)
+    save(fig, "mixer_dc.png")
+
+
+def chart_esd():
+    opt = OVJ["options"]
+    keys = sorted((k for k in opt if not k.startswith("_")), key=lambda k: opt[k]["worst_loss_db"])
+    fig, ax = plt.subplots(figsize=(7.4, 4.8))
+    v = [max(opt[k]["worst_loss_db"], 1e-3) for k in keys]
+    ax.barh(range(len(keys)), v, color=[TEAL if opt[k]["dc_return"].startswith("yes") else NAVY for k in keys], height=0.55)
+    for i, k in enumerate(keys):
+        x = opt[k]["worst_loss_db"]
+        ax.text(v[i] * 1.15, i, f"{x:.2f} dB" if x >= 0.01 else "under 0.01 dB", va="center", fontsize=9.5)
     ax.set_xscale("log")
-    ax.set_xlim(1e4, 2e7)
-    ax.set_ylim(-30, 52)
-    ax.set_xlabel("Beat frequency in Hz")
-    ax.set_ylabel("Gain in dB (mixer EMF to output)")
-    ax.grid(alpha=0.25, which="both")
-    ax.legend(loc="lower left", fontsize=8.5, frameon=False)
-    sec = ax.secondary_xaxis("top", functions=(to_range, lambda r: r * 2 * slope / lp.C_M_S))
-    sec.set_xlabel(f"Target range in m ({t['chirp_bandwidth_hz'] / 1e6:g} MHz in {t['chirp_duration_s'] * 1e3:g} ms)")
-    fig.tight_layout()
-    fig.savefig(out, dpi=170)
-    plt.close(fig)
+    ax.set_xlim(1e-3, 3)
+    ax.set_yticks(range(len(keys)), [opt[k]["label"] for k in keys], fontsize=9)
+    ax.invert_yaxis()
+    ax.set_xlabel("Worst loss over 5.6 to 5.9 GHz (dB, log scale); teal: a DC return", fontsize=9.5)
+    style(ax)
+    save(fig, "esd_options.png")
 
 
-# ===================================================================================== sheet crops
-def par13_sch_geom():
-    spec = importlib.util.spec_from_file_location("par13_sch_geom", P13 / "sch_geom.py")
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = mod        # the module's dataclasses look themselves up here
-    spec.loader.exec_module(mod)
-    return mod
+def chart_filter():
+    need = TXJ["filter"]["needs"]
+    lims = sorted(need, key=float)
+    fig, ax = plt.subplots(figsize=(7.4, 4.8))
+    for j, (h, col) in enumerate((("h2", NAVY), ("h3", TEAL))):
+        v = [need[k][h]["rejection_db"] for k in lims]
+        ax.bar([i + (j - 0.5) * 0.36 for i in range(len(lims))], v, width=0.34, color=col, label="second harmonic" if h == "h2" else "third harmonic")
+        for i, y in enumerate(v):
+            ax.text(i + (j - 0.5) * 0.36, y + 0.4, f"{y:.0f}", ha="center", fontsize=9)
+    ax.set_xticks(range(len(lims)), [f"{float(k):g} dBc" for k in lims])
+    ax.set_xlabel("Candidate harmonic limit (no limit is set for the project)", fontsize=10)
+    ax.set_ylabel("Filter rejection the VCO ceiling needs (dB)", fontsize=10)
+    ax.legend(fontsize=9, frameon=False)
+    style(ax)
+    save(fig, "harm_filter.png")
 
 
-def sheet_crop(sg, proj, sheet: str, refs: list[str], out: Path, title: str, margin: float = 10.0) -> dict:
-    inst = next((i for i in proj.instances if i.name == sheet), None)
-    if inst is None:
-        die(f"no sheet {sheet!r} in {proj.root}")
-    boxes = [p for p in proj.placed() if p.instance.path == inst.path and p.ref in refs]
-    missing = sorted(set(refs) - {p.ref for p in boxes})
-    if missing:
-        die(f"{missing} are not on sheet {sheet} of {proj.root.parent.name}")
-    page = proj.pdf_page(inst)
-    img = plt.imread(str(proj.render(page)))
-    h, w = img.shape[:2]
-    pw, ph = proj.paper_mm(inst)
-    k = w / pw
-    allb = [p.box for p in boxes]
-    x0, y0 = max(min(b[0] for b in allb) - margin, 0.0), max(min(b[1] for b in allb) - margin, 0.0)
-    x1, y1 = min(max(b[2] for b in allb) + margin, pw), min(max(b[3] for b in allb) + margin, ph)
-    fig, ax = plt.subplots(figsize=(12.0, max(2.6, min(7.0, 12.0 * (y1 - y0) / (x1 - x0)))))
-    ax.imshow(img[int(y0 * k):int(y1 * k), int(x0 * k):int(x1 * k)])
-    for p in boxes:
-        a, b_, c, d_ = p.box
-        ax.add_patch(Rectangle(((a - x0) * k - 5, (b_ - y0) * k - 5), (c - a) * k + 10, (d_ - b_) * k + 10, fill=False, ec=RED, lw=1.6))
-    ax.set_title(f"{title}  (sheet {sheet}, boxed: {', '.join(refs)})", fontsize=10, color="#333333")
+def chart_system(marks, status, legend):
+    """The RF chain of the 2-RX board as one diagram: the parts (refdes from the stage table, whose chain files are checked against
+    the netlist), the typical level on each link with its range, and the bottom-line row numbers where they sit."""
+    fig, ax = plt.subplots(figsize=(13.0, 5.6))
+    ax.set_xlim(0, 13)
+    ax.set_ylim(0.2, 7.0)
     ax.axis("off")
-    fig.tight_layout()
-    fig.savefig(out, dpi=150)
+
+    def box(key, x, y, w, title, ref):
+        ax.add_patch(FancyBboxPatch((x - w / 2, y - 0.38), w, 0.76, boxstyle="round,pad=0.02,rounding_size=0.08", fc="#f4f6fa", ec=NAVY, lw=1.6))
+        ax.text(x, y + 0.12, title, ha="center", va="center", fontsize=10, weight="bold", color=NAVY)
+        ax.text(x, y - 0.17, ref, ha="center", va="center", fontsize=9, color="#333333")
+        for k, n in enumerate(marks.get(key, [])):
+            cx, cy = x + w / 2 - 0.05 - 0.32 * k, y + 0.52
+            ax.add_patch(Circle((cx, cy), 0.15, color=STATUS_COL[status[n]], zorder=5))
+            ax.text(cx, cy, str(n), ha="center", va="center", fontsize=9, color="white", weight="bold", zorder=6)
+
+    def arrow(x0, y0, x1, y1, label="", dx=0.0, dy=0.12):
+        ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color="#222222", lw=1.2))
+        if label:
+            ax.text((x0 + x1) / 2 + dx, (y0 + y1) / 2 + dy, label, ha="center", va="bottom" if dy >= 0 else "top", fontsize=8.6, color="#222222",
+                    bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.9))
+
+    r = lambda k: ST[k]["refdes"].replace(",", " ")  # noqa: E731
+    tx = {c: lv(f"tx_{c}") for c in ("typ", "low", "high")}
+    lvl = lambda sid: f"{float(tx['typ'][sid]['p_out_dbm']):.1f} ({float(tx['low'][sid]['p_out_dbm']):.0f} to {float(tx['high'][sid]['p_out_dbm']):.0f})"  # noqa: E731
+    y = 5.9
+    ax.text(0.1, 6.7, "TX path: typical level in dBm (datasheet low to high)", fontsize=10, weight="bold", color=NAVY)
+    box("vco", 0.75, y, 1.2, "VCO", r("vco"))
+    box("split", 2.45, y, 1.4, "Splitter", r("split_in") + " " + r("split_tx") + " " + r("split_pll"))
+    box("pad", 4.25, y, 1.2, "Pad 3 dB", r("pad_tx"))
+    box("pa", 6.25, y, 1.3, "PA", r("pa"))
+    box("z1", 8.45, y, 1.3, "Coupler", r("coupler"))
+    box("sma", 11.6, y, 1.6, "TX antenna port", r("tx_out"))
+    arrow(1.35, y, 1.75, y)
+    arrow(3.15, y, 3.65, y, lvl("split_tx"), dx=0.15, dy=-0.5)     # labels under the arrows, clear of the status circles
+    arrow(4.85, y, 5.6, y, lvl("dcblock_pa"), dy=-0.5)
+    arrow(6.9, y, 7.8, y, lvl("pa"), dy=-0.5)
+    arrow(9.1, y, 10.8, y, f"{F['tx_typ']} +-{F['tx_unc']}; hot {F['tx_temp_low']}", dy=-0.5)
+    box("pll", 2.45, 4.25, 1.6, "PLL input", r("pll"))
+    arrow(2.45, 5.52, 2.45, 4.63, f"{F['rfin_typ']} ({F['rfin_bound_low']} to {F['rfin_bound_high']})", dx=-1.25, dy=-0.2)
+    ax.text(5.0, 4.95, "LO path, PA on", fontsize=10, weight="bold", color=NAVY)
+    box("lopad", 8.45, 4.25, 1.3, "Pad 6 dB", r("pad_lo"))
+    box("lobalun", 6.25, 4.25, 1.3, "LO balun", r("balun_lo"))
+    arrow(8.45, 5.52, 8.45, 4.63, f"coupled -{F['z1_drop']} dB", dx=-0.7, dy=-0.15)
+    arrow(7.8, 4.25, 6.9, 4.25)
+    y2 = 1.75
+    ax.text(0.1, 2.85, "Receive path 1 (path 2 the same): small-signal gain; TX leakage at the placeholder isolation", fontsize=10, weight="bold", color=NAVY)
+    box("port", 0.85, y2, 1.5, "RX antenna port", r("p1_sma"))
+    box("lna", 2.85, y2, 1.2, "LNA", r("p1_lna"))
+    box("gain", 4.75, y2, 1.3, "Gain block", r("p1_gain"))
+    box("rfbalun", 6.6, y2, 1.2, "RF balun", r("p1_balun"))
+    box("mixer", 8.6, y2, 1.4, "Mixer", r("mixer"))
+    box("if", 11.6, y2, 1.6, "IF and ADC", "not reviewed here")
+    arrow(1.6, y2, 2.25, y2, f"leak {F['leak_typ']} dBm", dx=0.3, dy=-0.5)
+    arrow(3.45, y2, 4.1, y2)
+    arrow(5.4, y2, 6.0, y2)
+    arrow(7.2, y2, 7.9, y2)
+    arrow(9.3, y2, 10.8, y2, f"gain {F['rx_gain_typ']} dB, NF {F['rx_nf_typ']} dB", dy=-0.5)
+    arrow(6.25, 3.87, 8.3, 2.13, f"LO {F['lo_typ']} ({F['lo_low']} to {F['lo_high']})", dx=-0.2, dy=0.15)
+    for i, (n, text) in enumerate(legend):
+        cx, cy = 0.15 + (i % 3) * 4.35, 0.85 - (i // 3) * 0.28
+        ax.add_patch(Circle((cx + 0.1, cy), 0.1, color=STATUS_COL[status[n]]))
+        ax.text(cx + 0.1, cy, str(n), ha="center", va="center", fontsize=7.5, color="white", weight="bold")
+        ax.text(cx + 0.28, cy, text, va="center", fontsize=8.6, color="#333333")
+    fig.tight_layout(pad=0.2)
+    fig.savefig(BUILD / "rf_chain.png", dpi=170)
     plt.close(fig)
-    return {"sheet": f"{proj.root.parent.name}/{inst.file.name}", "page": page, "refs": refs}
 
 
-CROPS = [
-    ("sch_tx_pa.png", "2rx", "tx", ["U10", "R9", "R11", "R12", "U12", "C300", "U14", "Z1", "U3", "U15", "R17"],
-     "2-RX: VCO, splitter, pad, PA, coupler and LO pad"),
-    ("sch_tx_pll.png", "2rx", "tx", ["U1", "C11", "C8", "R12"], "2-RX: ADF4158 and the splitter arm that feeds it"),
-    ("sch_rx1.png", "2rx", "rx1", ["P1", "C48", "U11", "L2", "C46", "U9", "L1", "C42"], "2-RX: receive chain 1, antenna to balun"),
-    ("sch_mixer_2rx.png", "2rx", "mixer", ["U26", "U27", "U28", "U29", "C109", "C110", "C111", "C112", "C113", "C114"],
-     "2-RX: LO and RF baluns and the mixer"),
-    ("sch_mixer_1rx.png", "1rx", "mixer", ["U26", "U27", "U29", "C109", "C110", "C111", "C112"],
-     "1-RX: LO and RF baluns (TDK) and the mixer"),
-    ("sch_if.png", "2rx", "opamp_amp", ["U45", "L12", "L13", "C13", "C9", "C16", "R26", "R28", "R29", "R30", "C33", "C34"],
-     "2-RX: IF filter and amplifier, channel A"),
-]
+# --------------------------------------------------------------------------------------------- tables of the backup and the report
+def write(name, head, rows):
+    with open(BUILD / name, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(head)
+        w.writerows(rows)
 
 
-def make_crops() -> dict:
-    sg = par13_sch_geom()
-    GEOM.mkdir(parents=True, exist_ok=True)
-    projs = {"2rx": sg.Project(ROOT / "kicad/fmcw3.kicad_sch", GEOM / "pdf_2rx"),
-             "1rx": sg.Project(ROOT / "kicad-1rx/fmcw3_1rx.kicad_sch", GEOM / "pdf_1rx")}
-    info = {}
-    for name, board, sheet, refs, title in CROPS:
-        info[name] = sheet_crop(sg, projs[board], sheet, refs, BUILD / name, title)
-    return info
-
-
-# ===================================================================================== tables
-def level_table(d, board: str, paths: list[tuple[str, list[str], list[str], list[str]]]) -> list[list[str]]:
-    """Rows: Path, Stage, Refs, In, Gain, Out typ, Out low / high, Worst margin, Status, Basis."""
+def tables():
     rows = []
-    for label, stages, typ_scen, corner_scens in paths:
-        for sid in stages:
-            r = d.row(board, typ_scen[0], sid)
-            outs = [d.row(board, s, sid)["p_out_dbm"] for s in corner_scens]
-            wm = d.worst_margin(board, typ_scen + corner_scens, sid)
-            stt = stage_status(d, board, sid, typ_scen + corner_scens)
-            rows.append([label, NAME[sid], r["refdes"], num(r["p_in_dbm"]), num(r["gain_db"]), num(r["p_out_dbm"]),
-                         " / ".join(num(o) for o in outs) if outs else "-",
-                         "-" if wm is None else f"{wm[0]:.2f} ({wm[1]})", stt, BASIS.get(r["data_basis"], r["data_basis"])])
-            label = ""
-    return rows
-
-
-def txlo_rows(d, board="2rx") -> list[list[str]]:
-    return level_table(d, board, [
-        ("TX", TXS, ["tx_typ"], ["tx_low", "tx_high"]),
-        ("LO", LOS, ["lo_pa_on_typ"], ["lo_pa_on_low", "lo_pa_on_high"]),
-        ("PLL", PLLS, ["pll_typ"], ["pll_low"])])
-
-
-def rx_rows(d, board="2rx") -> list[list[str]]:
-    sc = RX_SCEN[board]
+    names = {"vco": "VCO", "split_tx": "splitter arm to the TX pad", "split_pll": "splitter arm to the PLL input", "pad_tx": "3 dB pad ahead of the PA",
+             "dcblock_pa": "DC block, pad to PA", "pa": "power amplifier", "coupler": "coupler Z1, through path to the SMA",
+             "coupler_cpl": "coupler Z1, coupled port", "lo_vias": "LO track and vias to the mixer sheet", "pad_lo": "6 dB pad on the LO",
+             "balun_lo": "LO balun", "p1_lna": "LNA, receive path 1", "p1_gain": "gain block, receive path 1", "p1_balun": "RF balun, receive path 1",
+             "mixer": "mixer, RF to IF"}
+    for sid, name in names.items():
+        r = ST[sid]
+        typ = r["gain_db"] or r["out_level_dbm"]
+        rng = f"{r['gain_min_db'] or r['out_level_min_dbm'] or '-'} to {r['gain_max_db'] or r['out_level_max_dbm'] or '-'}"
+        rows.append([r["refdes"], name, typ, rng, r["nf_db"] or "-", r["op1db_dbm"] or "-", r["data_basis"]])
+    write("stages_deck.csv", ["Refdes", "Stage", "Typical (dB or dBm)", "Minimum to maximum", "NF (dB)", "Output 1 dB point (dBm)", "Basis"], rows)
     rows = []
-    for sid in RXS:
-        a, c = d.row(board, sc["leak"], sid), d.row(board, sc["strong"], sid)
-        ma, mc = d.worst_margin(board, [sc["leak"]], sid), d.worst_margin(board, [sc["strong"]], sid)
-        rows.append([NAME[sid], a["refdes"], num(a["gain_db"]), num(a["cum_nf_db"]), num(a["p_in_dbm"]),
-                     "-" if ma is None else f"{ma[0]:.2f}", num(c["p_in_dbm"]), "-" if mc is None else f"{mc[0]:.2f}",
-                     stage_status(d, board, sid, [sc["leak"], sc["strong"]]), BASIS.get(a["data_basis"], a["data_basis"])])
-    rp = next(iter(d.b[board]["rx"].values()))
-    ifb = d.b[board]["if_band"]
-    rows.append(["IF filter and amplifier", "L12 L13 C13 U45", f"{ifb['analog']['passband_gain_db']:.2f}", "-",
-                 num(rp["leakage"]["p_if_dbm"]) + " (mixer out)", "-", num(rp["strong"]["p_if_dbm"]) + " (mixer out)", "-", "n/a",
-                 "derived (level_plan.py)"])
-    rows.append(["ADC, peak against full scale", "U8", "-", "-", f"{rp['leakage']['adc_peak_v']:.3f} V", f"{rp['leakage']['adc_margin_db']:.2f}",
-                 f"{rp['strong']['adc_peak_v']:.3f} V", f"{rp['strong']['adc_margin_db']:.2f}",
-                 min([rp["leakage"]["adc_status"], rp["strong"]["adc_status"]], key=lambda s: {"fail": 0, "marginal": 1, "pass": 2}[s]),
-                 "datasheet, derived"])
-    return rows
+    for c, w in (("typ", "typical"), ("low", "datasheet low"), ("high", "datasheet high"), ("bound_low", "splitter bound, low"), ("bound_high", "splitter bound, high")):
+        lo_c, pl = LP["lo"]["on"][c], LP["pll"]["corners"].get(c)       # the PLL input has no high corner (the VCO maximum is unpublished)
+        word = {"pass": MEETS, "marginal": MARGINAL, "fail": GAP}
+        rows.append([w, g(LP["tx"][f"{c}_sma_dbm"]), g(lo_c["p_mixer_pins_dbm"]), g(lo_c["margin_db"]), word.get(lo_c["status"], lo_c["status"])]
+                    + ([g(pl["rfin_dbm"]), g(pl["margin_db"]), word.get(pl["status"], pl["status"])] if pl else ["-", "-", "-"]))
+    write("levels_deck.csv", ["Corner", "TX at the port (dBm)", "LO at the mixer (dBm)", "LO margin (dB)", "LO", "PLL input (dBm)", "PLL margin (dB)", "PLL"], rows)
+    hc = CPJ["cases"][CPJ["headline_case"]]
+    write("coupler_spots.csv", ["Frequency (GHz)", "Coupling (dB)", "With line loss (dB)", "Directivity (dB)", "Isolation (dB)", "Through loss (dB)", "LO drop from the PA (dB)"],
+          [[k, g(v["coupling_db"]), g(v["coupling_with_line_loss_db"]), g(v["directivity_db"]), g(v["isolation_db"]), f"{v['through_loss_db']:.2f}",
+            g(CPJ["lo_drop_from_pa_output_db"][k])] for k, v in hc["spots"].items()])
+    names = {"typ": "typical", "min_25": "minimum, 25 C", "max_25": "maximum, 25 C", "tol_low": f"minimum, {F['t_hot']} C",
+             "temp_low": f"minimum, {F['tx_clamp']} C local", "tol_high": f"maximum, {F['t_cold']} C"}
+    write("tx_cases.csv", ["Case", "VCO (dBm)", "PA gain (dB)", "PA input (dBm)", "At the port (dBm)", "Margin (dB)", "Result"],
+          [[names[c], g(v["vco_dbm"]), g(v["pa_gain_db"]), g(v["pa_in_dbm"]), g(v["sma_dbm"]), g(TXJ["judged"][c]["margin_db"]),
+            {"pass": MEETS, "fail": GAP}.get(TXJ["judged"][c]["status"], TXJ["judged"][c]["status"])] for c, v in TXJ["cases"].items()])
+    p = RXJ["paths"]["rx_p1"]
+    write("rx_cases.csv", ["Case", "Front-end gain (dB)", "Mixer core gain (dB)", "Gain to the mixer output (dB)", "NF both sidebands (dB)", "NF counted once (dB)"],
+          [[c.replace("_", " "), g(v["g_pre_db"]), g(v["g_core_db"]), g(v["gain_to_mixer_output_db"]), g(v["nf_both_sidebands_db"]), g(v["nf_single_count_db"])]
+           for c, v in p.items()])
+    h = OVJ["handover"]
+    write("handover.csv", ["Quantity", "Low", "Typical", "High", "Basis"], [
+        ["Gain, antenna to the mixer output (dB)", g(min(v["gain_to_mixer_output_db"] for v in p.values())), g(p["typ"]["gain_to_mixer_output_db"]),
+         g(max(v["gain_to_mixer_output_db"] for v in p.values())), "rx_path.json handover"],
+        ["Noise figure to the mixer output (dB)", g(min(v["nf_both_sidebands_db"] for v in p.values())), g(p["typ"]["nf_both_sidebands_db"]),
+         g(max(v["nf_both_sidebands_db"] for v in p.values())), "rx_path.json handover"],
+        ["Leakage at the antenna port (dBm)", g(h["leak_at_antenna_port_dbm"]["low"]), g(h["leak_at_antenna_port_dbm"]["typ"]), g(h["leak_at_antenna_port_dbm"]["high"]),
+         "overload.json handover, at the placeholder isolation"],
+        ["Leakage delay (ns)", g(h["delay_ns"]["min"]), g(h["delay_ns"]["typ"], 0), g(h["delay_ns"]["max"], 0), "assumed path of 0.1 to 3 m"]])
+    word = {"pass": MEETS, "marginal": MARGINAL, "fail": GAP, "info": INFO}
+    write("passives_deck.csv", ["Check", "Parts", "S21 (dB)", "S11 (dB)", "Result"],
+          [[c["what"], c["refdes"].split(" (")[0], "-" if c["s21_db"] in ("", None) else f"{float(c['s21_db']):.2f}",
+            "-" if c["s11_db"] in ("", None) else f"{float(c['s11_db']):.1f}", word.get(c["status"], c["status"])] for c in PSJ["checks"]])
+    reg = {f["id"]: f for f in yaml.safe_load((REPO / "analysis" / "30_requirements" / "findings_register.yaml").read_text())["findings"]}
+    ids = ["R1", "R4", "R5", "R6", "R8", "R9"] + [f"R{i}" for i in range(10, 18)]
+    write("findings.csv", ["Id", "Status", "What"], [[i, reg[i]["status"], reg[i]["what"]] for i in ids if i in reg])
 
 
-def checks_rows(d) -> list[list[str]]:
-    b = d.b["2rx"]
-    b1 = d.b["1rx"]
-    tx, lo, pll, pfd = b["tx"], b["lo"], b["pll"], b["pll_pfd"]
-    rx2, rx1 = b["rx"]["rx_p1"], b1["rx"]["rx"]
-    beat = b["beat"]
-    sa = rx2["sensitivity"]
-    tx_status = "pass" if tx["reaches_target"] else lp.status(d.margin_ok - tx["shortfall_db"]) if tx["shortfall_db"] < d.margin_ok else "fail"
+# --------------------------------------------------------------------------------------------- the deck
+class Pos(dict):
+    """Slide numbers by key. Until the slide list is assembled a lookup gives a placeholder, replaced afterwards."""
+    def __missing__(self, key):
+        return f"@@{key}@@"
+
+
+def _subst(x, table):
+    if isinstance(x, str):
+        return re.sub(r"@@(\w+)@@", lambda m: str(table[m.group(1)]), x)
+    if isinstance(x, list):
+        return [_subst(v, table) for v in x]
+    if isinstance(x, dict):
+        return {k: _subst(v, table) for k, v in x.items()}
+    return x
+
+
+EVALS = [("Stage table", "the level at every node of the TX, LO, PLL and receive paths, typical and at the datasheet corners"),
+         ("Splitter", "how far the unterminated PLL arm moves the TX, LO and PLL levels"),
+         ("Coupler", "the printed coupler Z1 by a field solve: coupling, directivity, through loss"),
+         ("Receive path", "gain and noise figure to the mixer output; the mixer's bias"),
+         ("Overload", "TX leakage against each receive stage; the antenna ports' protection"),
+         ("TX", "power at the antenna port over temperature, harmonics, the PA's supply pins")]
+assert [n for n, _ in EVALS] == methods.NAMES
+
+
+def deck():
+    P = Pos()
+    C = types.SimpleNamespace(**globals())
+    STATUS_BY = statuses()
+    ORDER = ["tx", "overload", "split", "lo", "mixer", "pin9", "esd", "harm", "rest"]
+    N = {k: i for i, k in enumerate(ORDER, 1)}
+    STATUS = {N[k]: STATUS_BY[k] for k in ORDER}
+    DEC_ORDER = ["tx", "overload", "split", "mixer", "pin9", "esd", "harm"]
+    D = {k: i for i, k in enumerate(DEC_ORDER, 1)}
+    n_gap = sum(s == GAP for s in STATUS.values())
+    n_marg = sum(s == MARGINAL for s in STATUS.values())
+    n_dec = sum(s == DECIDE for s in STATUS.values())
+
+    def item(key, title, tag_, status, rows, figure, caption, sources, val_w=5.6, fig_h=4.95):
+        s = {"layout": "summary", "title": title, "pills": [f"Result: {status}"], "tag": tag_, "rows": rows, "size": 12, "gap": 0.08,
+             "sources": sources, "val_w": val_w}
+        if figure:
+            s.update({"fig_h": fig_h, "figure": figure, "caption": caption})
+        return key, s
+
+    def Rw(finding, why, result, limit, margin, how, options, rec, status):
+        return [["Finding", finding], ["Why it matters", why], ["Result", result], ["Limit", limit], ["Margin", margin],
+                ["How obtained", how], ["Options", options], ["Recommendation", rec], ["Status", status]]
+
+    items = []
+    items.append(item("tx", f"TX power {F['tx_typ']} dBm typical, {F['tx_temp_low']} dBm hot", TAG_TX, STATUS_BY["tx"], Rw(
+        f"The typical unit just reaches the requirement at 25 C; with every stage at its datasheet minimum it is {F['tx_margin_min25']} dB short, hot {F['tx_margin_worst']} dB.",
+        "The radar's range scales with TX power: a low or hot unit loses the range the requirement promised.",
+        f"Typical {F['tx_typ']} dBm (+-{F['tx_unc']} dB); minimum {F['tx_min25']} dBm at 25 C, {F['tx_tol_low']} at {F['t_hot']} C, {F['tx_temp_low']} at {F['tx_clamp']} C local; maximum {F['tx_tol_high']} dBm.",
+        f"At least {F['tx_req']} dBm at the TX antenna port (the requirement).",
+        f"{F['tx_margin_typ']} dB typical, -{F['tx_margin_worst']} dB at the worst case; the PA's vendor file alone gives {F['tx_s2p']} dBm typical.",
+        "Method 6: TX, slide @@m6@@.",
+        "The pad U12 from 3 to 0 dB (a part, +3 dB); a PA with more gain (a part choice); state the requirement as typical at 25 C (no cost).",
+        "Decide the requirement's basis first; for a worst-case requirement take the 0 dB pad and confirm on the bench.",
+        f"Open: your decision (decision {D['tx']})."),
+        "tx_cases.png", f"Power at the TX antenna port in each case against the {F['tx_req']} dBm requirement; the bar on the typical case is its uncertainty.",
+        "analysis/33_rf_chain/tx.json (judged, cases, uncertainty, variants); qorvo-qpa9501-datasheet p2, p5; adi-hmc431lp4-datasheet p1, p2; docs/findings.md R16"))
+    items.append(item("overload", f"The receiver needs {F['iso_worst']} dB of isolation, not {F['iso_placeholder']}", "Isolation target", STATUS_BY["overload"], Rw(
+        f"At the {F['iso_placeholder']} dB isolation placeholder the gain block U9 is {F['u9_m_typ']} dB inside its 1 dB point typical and {F['u9_m_worst'].lstrip('-')} dB past it at the worst case.",
+        "A compressed receiver loses dynamic range and makes spurious products from the leakage: near targets and the noise floor suffer.",
+        f"Leakage at the antenna port {F['leak_typ']} dBm typical, {F['leak_high']} dBm worst; isolation for a 3 dB margin {F['iso_typ']} dB typical, {F['iso_worst']} dB worst.",
+        f"A 3 dB margin to the input 1 dB point of every stage (U9 down to {F['u9_ip1_worst']} dBm on its curves at 3.06 V, 0 to 70 C).",
+        f"{F['u9_m_worst']} dB at the worst case; {F['iso_derived']} dB of isolation if the mixer's 1 dB point is the lowest derived (its bias is unknown).",
+        "Method 5: Overload, slide @@m5@@.",
+        f"Antennas with {F['iso_worst']} dB (or {F['iso_derived']}) of isolation; less PA drive (each dB is a dB of margin); a 3 dB pad at each receive port (3 dB of noise figure).",
+        f"Make {F['iso_worst']} dB the isolation the antenna design must reach; at bring-up keep the TX on a rated 50 ohm load first.",
+        f"Open: your decision (decision {D['overload']})."),
+        "iso.png", f"TX-to-RX isolation that keeps a 3 dB margin to compression, against the {F['iso_placeholder']} dB placeholder of the targets.",
+        "analysis/33_rf_chain/overload.json (isolation, rx, handover); ti-trf37a73-datasheet p6; docs/findings.md R4, R15"))
+    items.append(item("split", f"The open PLL arm moves the TX arm over {F['split_spread']} dB", TAG_BAND, STATUS_BY["split"], Rw(
+        "The splitter arm into the PLL input has no termination and the PLL's input impedance is unpublished, so every passive load is possible.",
+        "TX power, LO drive and the PLL input all hang on the splitter: the bound decides whether the LO stays inside the mixer's range.",
+        f"TX arm {F['split_tx_lo']} to {F['split_tx_hi']} dB (matched {F['split_typ']}); LO at the mixer {F['lo_bound_low']} to {F['lo_bound_high']} dBm; PLL input {F['rfin_bound_low']} to {F['rfin_bound_high']} dBm.",
+        f"Mixer LO {F['lo_min']} to +{F['lo_max']} dBm; PLL input {F['rfin_min']} to {F['rfin_max']} dBm (their datasheets).",
+        f"LO {F['lo_bound_low_margin'].lstrip('-')} dB under its minimum at the low bound; PLL input {F['rfin_bound_low_margin']} dB inside at its low bound.",
+        "Method 2: Splitter, slide @@m2@@.",
+        f"A 51 ohm shunt at the PLL pin (one part; TX spread {F['term_spread_100']} dB against {F['bare_spread_100']} for a pin of 100 ohm or more, but the PLL input falls to {F['rfin_term_typ']} dBm); or measure the pin.",
+        "No shunt: it starves the PLL input. Measure the pin's impedance and the TX power on the first board, then narrow the bound.",
+        f"Open: your decision (decision {D['split']})."),
+        "split_options.png", "Left: TX arm range with and without the shunt, by the pin's impedance. Right: the PLL input with each option against its minimum.",
+        "analysis/33_rf_chain/splitter.json, level_plan.json (pll.termination_option); adi-adf4158-datasheet p4, p11; docs/findings.md R5, R10"))
+    items.append(item("lo", f"LO drive is only {F['lo_low_margin']} dB above the mixer minimum", TAG_BAND, STATUS_BY["lo"], Rw(
+        f"The coupler Z1 couples {F['z1_cpl']} dB (field solve), not the {F['z1_nominal']} dB of its name: the LO is {F['z1_vs_name']} dB lower than the plan assumed.",
+        "Below the LO minimum the mixer's gain and noise figure degrade; the LO sets every receive figure.",
+        f"Typical {F['lo_typ']} dBm (with {F['z1_nominal']} dB assumed it was {F['lo_15db_typ']}); datasheet corners {F['lo_low']} to {F['lo_high']} dBm.",
+        f"{F['lo_min']} to +{F['lo_max']} dBm at the mixer's LO pins (mixer datasheet).",
+        f"{F['lo_low_margin']} dB at the datasheet low corner, {F['lo_typ_margin']} dB typical; the splitter bound takes it under (slide @@split@@).",
+        "Method 3: Coupler, slide @@m3@@; Method 1: Stage table.",
+        "More TX drive raises the LO with it (the TX power decision); a closed solder mask over Z1 adds about 1 dB of coupling.",
+        "Accept; it follows the TX power decision. Read the LO at the mixer on the first board.",
+        "Open: follows the TX power decision (slide @@tx@@)."),
+        "lo.png", "LO at the mixer pins at each corner against the mixer's range; the cross is the level with the 15 dB once assumed.",
+        "analysis/33_rf_chain/level_plan.json (lo); coupler.json; overload.json (lo.assumed_15db); adi-adl5802-datasheet p3; docs/findings.md R6"))
+    items.append(item("mixer", f"The mixer outputs sit at {F['mix_dc_typ']} V, not {F['mix_dc_min']} V or more", TAG_BAND, STATUS_BY["mixer"], Rw(
+        f"The IF outputs are biased through 49.9 ohm pull-ups (R51 to R54) where the datasheet asks for chokes and at least {F['mix_dc_min']} V.",
+        "The mixer's gain, noise figure and compression are specified only at that bias: below it the receive figures are bounds, not guarantees.",
+        f"{F['mix_dc_typ']} V typical, {F['mix_dc_lo']} V at the lowest 5 V; pull-ups {F['pullup_mw']} mW of {F['pullup_rating_mw']} mW; mixer noise figure {F['mix_nf_typ']} to {F['mix_nf_hi']} dB over its bias.",
+        f"{F['mix_dc_min']} to 5.25 V at the IF outputs; at least {F['leg_ma']} mA per leg (mixer datasheet).",
+        f"{float(F['mix_dc_min']) - float(F['mix_dc_typ']):.1f} V under the range typical.",
+        "Method 4: Receive path, slide @@m4@@.",
+        "Chokes in series with the pull-ups on a revision (four parts and layout); or keep it and measure the DC, the gain and the compression at bring-up.",
+        "Keep it for this board; measure at bring-up and decide the revision on the result.",
+        f"Open: your decision (decision {D['mixer']})."),
+        "mixer_dc.png", "DC at the mixer's IF outputs against the datasheet's range; with chokes the outputs would sit near the 5 V rail.",
+        "analysis/33_rf_chain/rx_path.json (dc, mixer_bounds); adi-adl5802-datasheet p4, p26; docs/findings.md R8, R11, R12"))
+    items.append(item("pin9", "The PA's third-stage pin 9 has no supply feed", TAG_TX, STATUS_BY["pin9"], Rw(
+        "Pin 9 of the PA U14 holds only its decoupling (C306, C307 with R305); both Qorvo evaluation boards feed it from the third-stage supply of pin 18.",
+        "If the package does not join pins 9 and 18 inside, the third stage runs short of supply and the TX power falls; the sheets do not say.",
+        "Confirmed from the netlist: no feed on pin 9; pins 18 and 19 are fed behind the bead FB4.",
+        "Both evaluation schematics (PA and sibling PA datasheets, page 4) wire pin 9 to the pin-18 supply.",
+        "Not a number: the effect of the open pin is unpublished.",
+        "Method 6: TX, slide @@m6@@.",
+        "Tie pin 9 to the pin-18 net (one short track, a schematic change); a bench test with a wire from C306 to C303 on the first board (minutes); leave it as inherited.",
+        "Bench test first; tie it on the next board if the TX power or the PA current changes.",
+        f"Open: your decision (decision {D['pin9']})."),
+        "m_sch_m6.png", "The PA's supply and pin-9 network on the TX sheet.",
+        "analysis/33_rf_chain/tx.json (pin9); qorvo-qpa9501-datasheet p4, p6; qorvo-tqp5525-datasheet p4; docs/findings.md R1"))
+    items.append(item("esd", "The antenna ports have no ESD part and no DC return", "Board protection", STATUS_BY["esd"], Rw(
+        "The two receive ports and the TX port hold only the connector, the shunt capacitor and the chip pin; nothing returns a static charge to ground.",
+        f"The LNAs are rated for {F['esd_lna_v']} V (human body model): a {F['esd_kv']} kV touch at a receive port is {F['esd_ratio']} times that and can end the receiver.",
+        f"LNA rated {F['esd_lna_v']} V, PA at least {F['esd_pa_v']} V; a quarter-wave stub ({F['stub_mm']} mm) or a 22 nH inductor costs {F['l22_loss']} dB.",
+        "No ESD requirement is set for the project: the kilovolt levels are what-ifs.",
+        f"Shunt options: stub {F['stub_loss']} dB, 22 nH {F['l22_loss']} dB, a 0.1 pF diode {F['c01_loss']} dB, a 0.5 pF diode {F['c05_loss']} dB.",
+        "Method 5: Overload, slide @@m5@@.",
+        "A stub or inductor footprint at each port (layout area, almost no loss, a DC return); a low-capacitance diode (a part); none, with ESD handling.",
+        "Set an ESD level; add a stub or inductor at each port either way, since it costs no loss.",
+        f"Open: your decision (decision {D['esd']})."),
+        "esd_options.png", "Loss of each shunt option over the band; the teal options also return DC to ground.",
+        "analysis/33_rf_chain/overload.json (esd, options, dc_return); skyworks-sky65404-datasheet p2; qorvo-qpa9501-datasheet p10; docs/findings.md R14"))
+    items.append(item("harm", "The PA's harmonics at the TX port are not published", TAG_TX, STATUS_BY["harm"], Rw(
+        f"Through the PA's published roll-off the VCO's harmonics reach the TX port at {F['h2_dbc']} dBc (second) and {F['h3_dbc']} dBc (third) at most; the PA's own harmonics are unpublished.",
+        "Emissions at 11 to 18 GHz may break the emission rules the board is used under; there is no filter after the PA.",
+        f"VCO harmonics {F['h2_vco']} and {F['h3_vco']} dBc at its output; ceiling at the TX port {F['h2_dbc']} and {F['h3_dbc']} dBc.",
+        "None set for the project yet (the emission review); the chart shows candidate limits.",
+        f"None to spare for a filter: the TX power has {F['filter_budget']} dB in hand typical, so a filter's passband loss is a TX shortfall.",
+        "Method 6: TX, slide @@m6@@.",
+        "A filter footprint between Z1 and the TX port (layout; fitted, its loss needs more drive, see decision 1); no filter.",
+        "Measure the harmonics on the first board; decide the footprint with the emission limit.",
+        f"Open: waiting for data and the limit (decision {D['harm']})."),
+        "harm_filter.png", "Filter rejection the VCO ceiling would need for each candidate limit; the PA's own harmonics would add to it.",
+        "analysis/33_rf_chain/tx.json (harmonics, filter); adi-hmc431lp4-datasheet p1; qorvo-qpa9501-datasheet p5; docs/findings.md R9, R17"))
+    keys_items = dict(items)
+
+    slides = []
+
+    def add(key, s):
+        slides.append((key, s))
+
+    add("title", {"layout": "title", "title": "RF chain of the FMCW3 2-RX radar board: levels and margins", "subtitle": "Prepared by: David Hunt", "subtitle_pt": 22})
+    add("purpose", {"layout": "summary", "title": "Purpose and scope of the RF chain review", "val_w": 10.0, "size": 12.5, "rows": [
+        ["This review", f"The RF chain of the 2-RX board from the VCO to the mixer output: TX power, LO drive, the PLL input, receive gain and noise figure, and the margin to overload, each typical and at its worst case over the datasheets and {F['t_cold']} to {F['t_hot']} C."],
+        ["Not covered", "The IF stage, the ADC and the range figure; phase noise; trace impedance and the mask openings; any schematic or layout change."],
+        ["Evaluations", [f"{i}. {n}: {w}." for i, (n, w) in enumerate(EVALS, 1)]],
+        ["Reading order", "How it was checked, the methods one by one, then the results and the decisions asked of you."]],
+        "sources": "analysis/33_rf_chain (runbook); docs/design-review-decks.md"})
+    add("method", {"layout": "method", "title": "How it was checked", "steps": [
+        {"head": "Read the board", "lines": ["Parts and nets from today's netlist", "Every gain, noise figure and limit with its datasheet page",
+                                             "The coupler's copper from the board file"]},
+        {"head": "Model each block", "lines": ["A cascade in dB, node by node", "A field solve of the coupler Z1", "Circuit bounds for the splitter"]},
+        {"head": "Judge at the corners", "lines": ["Typical; datasheet minimum and maximum", f"Ambient {F['t_cold']} to {F['t_hot']} C, local temperature clamped",
+                                                   "Every check at its worst case"]}],
+        "rule_head": ["Status", "Means", "What follows"], "rules": [
+            [MEETS, "inside its limit at the worst case", "nothing"], [MARGINAL, "inside 3 dB of a limit", "watch it, check on the bench"],
+            [GAP, "outside a limit at the worst case", "a decision with options"], [DECIDE, "the answer is a choice", "a row of the decision table"],
+            [NOTYET, "a number is missing", "named in Risks and actions"]],
+        "sources": "analysis/33_rf_chain/README.md; docs/design-review-decks.md"})
+    marks = {"pa": [N["tx"], N["pin9"]], "pad": [N["tx"]], "split": [N["split"]], "pll": [N["split"]], "z1": [N["lo"]], "lopad": [N["lo"]],
+             "mixer": [N["lo"], N["mixer"]], "gain": [N["overload"]], "port": [N["esd"]], "sma": [N["harm"], N["esd"]]}
+    legend = [(N["tx"], "TX power at the worst case"), (N["overload"], "Isolation the receiver needs"), (N["split"], "Unterminated PLL arm"),
+              (N["lo"], "LO drive near its minimum"), (N["mixer"], "Mixer output bias"), (N["pin9"], "PA pin 9 not fed"),
+              (N["esd"], "Antenna ports: ESD, DC return"), (N["harm"], "Harmonics not published")]
+    chart_system(marks, STATUS, legend)
+    add("system", {"layout": "figure", "title": "System picture: the RF chain, its levels and findings", "figure": "rf_chain.png", "width": 12.6,
+                   "bullets": ["Drawn from the netlist's chain: levels in dBm, typical with the datasheet range; the numbers are the rows of the bottom line (slide @@bottom@@), coloured by status."],
+                   "sources": "analysis/33_rf_chain/stages.csv, levels.csv, tx.json, overload.json, rx_path.json; chain.yaml (checked against kicad/fmcw3.kicad_sch)"})
+    corner_rows = [
+        ["VCO output", f"{ST['vco']['out_level_min_dbm']} to {ST['vco']['out_level_dbm']} dBm (maximum unpublished); falls when hot", "VCO datasheet, pages 1 and 2", "TX, LO, PLL input"],
+        ["PA gain", f"{ST['pa']['gain_min_db']} to {ST['pa']['gain_max_db']} dB, typical {ST['pa']['gain_db']}; {F['pa_gain_hot']} dB at {F['tx_clamp']} C", "PA datasheet, pages 2 and 5", "TX, LO, leakage"],
+        ["Pads", f"3 dB pad {ST['pad_tx']['gain_min_db']} to {ST['pad_tx']['gain_max_db']} dB; 6 dB pad {ST['pad_lo']['gain_min_db']} to {ST['pad_lo']['gain_max_db']} dB", "pad datasheets", "TX, LO"],
+        ["Splitter arm", f"{F['split_tx_lo']} to {F['split_tx_hi']} dB with any load at the PLL pin", "Method 2: Splitter", "TX, LO, PLL input"],
+        ["Coupler Z1, coupled port", f"{ST['coupler_cpl']['gain_min_db']} to {ST['coupler_cpl']['gain_max_db']} dB with line loss, over mesh, mask and band", "Method 3: Coupler", "LO"],
+        ["Gain block", f"supply {F['gb_pin_lo']} to {F['gb_pin_hi']} V at the pin; 1 dB point down to {F['u9_ip1_worst']} dBm in", "gain block datasheet curves", "overload, receive gain"],
+        ["Mixer bias", "VSET over the plotted 2 to 5 V; outputs below the asked bias", "mixer datasheet curves", "receive gain, noise, overload"],
+        ["Ambient and local", f"{F['t_cold']} to {F['t_hot']} C; local temperature clamped at {F['tx_clamp']} C", "requirements; power analysis", "every check"],
+        ["TX-to-RX isolation", f"{F['iso_placeholder']} dB (a placeholder)", "the targets", "overload"],
+        ["Worst case", "every parameter at its unfavourable end at once, for each check on its own", "the goal's audit rule", "typical and worst columns"]]
+    add("corners", {"layout": "table", "title": "Corners: what varies, its range and the worst case", "size": 12, "max_h": 5.3,
+                    "head": ["Parameter varied", "Range", "Source", "Used in"], "rows": corner_rows, "widths": [2.5, 5.2, 2.6, 2.3],
+                    "sources": "analysis/33_rf_chain/stages.csv (minimum, maximum, minmax_src); splitter.json; coupler.json; rx_path.json"})
+    anch = TXJ["anchor"]
+    add("anchor", {"layout": "table", "title": "Corners: the anchor each model was compared with", "size": 12, "max_h": 5.0,
+                   "head": ["Model", "Anchor", "How close", "What settles it"], "widths": [2.0, 4.4, 3.4, 2.8], "rows": [
+                       ["TX power", "The PA's vendor S-parameter file in place of its table gain",
+                        f"{anch['typ_sma_dbm']:.1f} dBm against {F['tx_typ']}: {abs(anch['minus_table_db']):.1f} dB lower, carried in the uncertainty", "TX power at the port on the first board"],
+                       ["Coupler Z1", "A closed form of about 19 dB; a quarter-wave coupling law",
+                        f"{F['z1_cpl']} dB, {float(F['z1_cpl']) - 19:.0f} dB weaker than the closed form; the law fits the solve", "A network analyser on Z1"],
+                       ["Mixer gain", "The datasheet's voltage conversion gain with the test losses removed",
+                        f"{RXJ['cross_check']['vcg_core_gain_db']:.1f} dB against a highest core gain of {round(RXJ['cross_check']['core_gain_max_db'], 1) + 0.0:.1f} dB", "IF gain at bring-up"],
+                       ["Harmonics", "The limiting case: the harmonic meets the chain as the fundamental does",
+                        f"{F['h2_vco']} dBc, against a ceiling of {F['h2_dbc']} dBc through the roll-off", "A spectrum analyser to 18 GHz"],
+                       ["Upstream board", "No measured TX power, LO or isolation exists for it", "none", "The first board"]],
+                   "note": "No anchor is a measurement of this board: every model is checked by a second method in the tests, and the bring-up list names the readings.",
+                   "sources": "analysis/33_rf_chain/tx.json (anchor, variants); coupler.json (anchors); rx_path.json (cross_check)"})
+    msl, _ = methods.build(C, P)
+    for s in msl:
+        add("methods_" + str(s.get("title")), s)
+    add("results", {"layout": "bullet", "title": "Results and decisions", "bullets": [
+        "The bottom line by root cause, the decisions asked of you, the item slides, and the risks and actions."]})
+
+    def row(key, title, dependents, number, consequence, evid):
+        return {"n": N[key], "title": title, "why": dependents, "boards": {"text": number}, "change": STATUS[N[key]],
+                "bought": {"text": consequence, "small": evid}}
+
     rows = [
-        ["LO drive at the ADL5802, PA on", "Both", f"{lo['on']['typ']['p_mixer_pins_dbm']:.2f} dBm typical; {lo['on']['low']['p_mixer_pins_dbm']:.2f} "
-         f"to {lo['on']['high']['p_mixer_pins_dbm']:.2f} dBm over the corners; margin {lo['on']['high']['margin_db']:.2f} dB at the high corner",
-         lo["status"], f"{lo['limits']['min_dbm']:g} to {lo['limits']['max_dbm']:g} dBm (adi-adl5802-datasheet p3)"],
-        ["LO drive at the ADL5802, PA off", "Both", f"{lo['off']['p_mixer_pins_dbm']:.2f} dBm at best", lo["off"]["status"],
-         f"minimum {lo['limits']['min_dbm']:g} dBm; PA through gain taken as 0 dB"],
-        ["RX compression, TX leakage", "Both", f"U9 and U13 {rx2['leakage']['worst']['margin_db']:.2f} dB to the 1 dB point at "
-         f"{rx2['compression']['isolation_db']:g} dB isolation", rx2["compression"]["status"],
-         f"3 dB margin needs {rx2['compression']['isolation_for_3db_margin_db']:.2f} dB isolation"],
-        ["RX compression, strong target", "Both", f"{rx2['strong']['worst']['margin_db']:.2f} dB at {d.assumed['rcs_strong_m2']['value']:g} m2, "
-         f"{d.assumed['range_strong_m']['value']:g} m", rx2["strong"]["status"], "assumed target (level_plan.json assumed)"],
-        ["ADC full scale, leakage", "Both", f"{rx2['leakage']['adc_margin_db']:.2f} dB (2-RX), {rx1['leakage']['adc_margin_db']:.2f} dB (1-RX)",
-         rx2["leakage"]["adc_status"], "1.0 V peak full scale"],
-        ["ADC full scale, strong target", "Both", f"{rx2['strong']['adc_margin_db']:.2f} dB (2-RX), {rx1['strong']['adc_margin_db']:.2f} dB (1-RX)",
-         rx2["strong"]["adc_status"], "1.0 V peak full scale"],
-        ["ADF4158 RFIN level", "Both", f"{pll['corners']['typ']['rfin_dbm']:.2f} dBm typical, {pll['corners']['low']['rfin_dbm']:.2f} dBm low corner",
-         pll["status"], f"{pll['limits']['min_dbm']:g} to {pll['limits']['max_dbm']:g} dBm (adi-adf4158-datasheet p4)"],
-        ["ADF4158 phase detector", "Both", f"{pfd['pfd_hz'] / 1e6:g} MHz in firmware", pfd["status"],
-         f"{pfd['limit_hz'] / 1e6:g} MHz maximum (adi-adf4158-datasheet p4, p25)"],
-        ["TX power at the SMA", "Both", f"{tx['typ_sma_dbm']:.2f} dBm typical ({tx['low_sma_dbm']:.2f} to {tx['high_sma_dbm']:.2f}); "
-         f"PA {tx['pa_margin_p1db_db']['high']:.2f} dB under its 1 dB point at the high corner", tx_status,
-         f"target {tx['target_dbm']:g} dBm; a miss under {d.margin_ok:g} dB is marginal"],
-        ["IF beat against the output band", "Both", f"{beat['target_max_range']['beat_hz'] / 1e6:.2f} MHz at {d.t['max_range_m']:g} m against "
-         f"{b['if_band']['output_nyquist_hz'] / 1e6:g} MHz", beat["status"], "performance target, assumed"],
-        ["Sensitivity and range (1 m2)", "Both", f"as built {sa['as_built']['max_range_m']:.0f} m, ideal filter {sa['ideal_filter']['max_range_m']:.0f} m "
-         f"(2-RX); {next(iter(b1['rx'].values()))['sensitivity']['as_built']['max_range_m']:.0f} m as built (1-RX)", "info",
-         f"{d.assumed['snr_detect_db']['value']:g} dB SNR, 1 kHz bin"],
-    ]
-    p = d.passives
-    for pid, label in (("dc18", "18 pF DC blocks"), ("dc10", "10 pF DC blocks"), ("sh05", "0.5 pF LNA shunt"), ("chk99", "9.9 nH chokes"),
-                       ("split", "Splitter R9 R11 R12"), ("pad3", "Pad U12"), ("pad6", "Pad U3")):
-        s21 = p[pid]["s21_db"]
-        rows.append([label + " at 5.8 GHz", "Both", f"S21 {float(s21):.3f} dB, S11 {float(p[pid]['s11_db']):.1f} dB", p[pid]["status"],
-                     p[pid]["basis"].split(" (")[0]])
-    return rows
-
-
-def compare_rows(d) -> list[list[str]]:
-    b2, b1 = d.b["2rx"], d.b["1rx"]
-    r2, r1 = b2["rx"]["rx_p1"], b1["rx"]["rx"]
-    c2 = yaml.safe_load((HERE / "chain.yaml").read_text())["stages"]
-    c1 = yaml.safe_load((HERE / "chain_1rx.yaml").read_text())["stages"]
-    adc1 = c1.get("adc") or c1["adc_a"]
-    amp1 = next(v for k, v in c1.items() if k.endswith("_amp"))
-    rows = [
-        ["Receive chains", "2 (P1 and P2)", "1 (P1)", "chain 2 not fitted"],
-        ["ADC", c2["adc_a"]["mpn"], adc1["mpn"], "par-16; rx1-01"],
-        ["IF amplifier", c2["if2_amp"]["mpn"].split("#")[0], amp1["mpn"].split("#")[0], "rx1 changes"],
-        ["Baluns U26, U27", c2["balun_lo"]["mpn"] + " (S-parameters)", c1["balun_lo"]["mpn"] + " (datasheet only)", "par-03; rx1-02"],
-        ["TX power at the SMA, typical", f"{b2['tx']['typ_sma_dbm']:.2f} dBm", f"{b1['tx']['typ_sma_dbm']:.2f} dBm", "shared"],
-        ["LO at U29 pins, typical / high corner", f"{b2['lo']['on']['typ']['p_mixer_pins_dbm']:.2f} / {b2['lo']['on']['high']['p_mixer_pins_dbm']:.2f} dBm",
-         f"{b1['lo']['on']['typ']['p_mixer_pins_dbm']:.2f} / {b1['lo']['on']['high']['p_mixer_pins_dbm']:.2f} dBm", "TDK 0.8 dB against 0.73 dB"],
-        ["LO with the PA off (bound)", f"{b2['lo']['off']['p_mixer_pins_dbm']:.2f} dBm", f"{b1['lo']['off']['p_mixer_pins_dbm']:.2f} dBm", "fail on both"],
-        ["Gain block U9 margin to 1 dB, leakage", f"{r2['leakage']['worst']['margin_db']:.2f} dB", f"{r1['leakage']['worst']['margin_db']:.2f} dB", "marginal on both"],
-        ["Level at the mixer RF input, leakage", f"{r2['leakage']['p_mixer_in_dbm']:.2f} dBm", f"{r1['leakage']['p_mixer_in_dbm']:.2f} dBm", ""],
-        ["Noise figure to the mixer input", f"{r2['nf']['to_mixer_input_db']:.2f} dB", f"{r1['nf']['to_mixer_input_db']:.2f} dB", "RF only"],
-        ["Noise figure with IF and ADC, ideal filter", f"{r2['nf']['with_if_amp_and_adc_db']:.2f} dB", f"{r1['nf']['with_if_amp_and_adc_db']:.2f} dB",
-         "AD9237 is the noisier ADC"],
-        ["Noise figure, firmware FIR only", f"{r2['nf']['as_built_with_folding_db']:.2f} dB", f"{r1['nf']['as_built_with_folding_db']:.2f} dB", "noise folding"],
-        ["Range, 1 m2, as built / ideal filter", f"{r2['sensitivity']['as_built']['max_range_m']:.0f} / {r2['sensitivity']['ideal_filter']['max_range_m']:.0f} m",
-         f"{r1['sensitivity']['as_built']['max_range_m']:.0f} / {r1['sensitivity']['ideal_filter']['max_range_m']:.0f} m", ""],
-        ["ADC margin, strong target", f"{r2['strong']['adc_margin_db']:.2f} dB", f"{r1['strong']['adc_margin_db']:.2f} dB", "marginal on both"],
-    ]
-    return rows
-
-
-def passives_rows(d) -> list[list[str]]:
-    rows = []
-    for pid in ("dc18", "dc10", "sh05", "chk99", "split", "pad3", "pad6"):
-        r = d.passives[pid]
-        rows.append([r["what"], r["refdes"].split(" (")[0] if len(r["refdes"]) > 30 else r["refdes"], r["part"],
-                     f"{float(r['s21_db']):.3f}", f"{float(r['s11_db']):.1f}", r["status"], r["basis"].split(" (")[0]])
-    return rows
-
-
-def assumption_rows(d) -> list[list[str]]:
-    t = d.t
-    st = {k: v["status"] for k, v in {**d.ts["design"], **d.ts.get("performance", {})}.items()}
-    a = d.assumed
-    return [
-        ["Target set", d.name, "-", f"analysis/targets/{d.name}.yaml: {d.summary['description']}"],
-        ["TX power target / isolation", f"{t['tx_power_dbm']:g} dBm / {t['tx_rx_isolation_db']:g} dB", f"{st['tx_power_dbm']} / {st['tx_rx_isolation_db']}",
-         "target set"],
-        ["Chirp, antenna gain, range target", f"{t['chirp_bandwidth_hz'] / 1e6:g} MHz in {t['chirp_duration_s'] * 1e3:g} ms; {t['antenna_gain_dbi']:g} dBi; "
-         f"{t['max_range_m']:g} m", f"{st['chirp_bandwidth_hz']} / {st['antenna_gain_dbi']} / {st['max_range_m']}", "target set"],
-        ["Corners", "typ; low (VCO -1 dBm, PA gain and P1dB 29.5); high (PA gain 36)", "datasheet spread",
-         "level_plan.py corners() (from stages.csv minimum and maximum): not a statistical claim"],
-        ["Margin rule", f"fail below 0 dB, marginal below {d.margin_ok:g} dB, else pass", "rule", "level_plan.py"],
-        ["Risk rule", "high: a limit exceeded in normal use; medium: margin under 3 dB or an assumed input; low: a gap", "rule", "findings.py"],
-        ["Radar target for range", f"{a['rcs_m2']['value']:g} m2, {a['snr_detect_db']['value']:g} dB SNR, 1 kHz bin", "assumed", "level_plan.json assumed"],
-        ["Strong target and leakage delay", f"{a['rcs_strong_m2']['value']:g} m2 at {a['range_strong_m']['value']:g} m; "
-         f"{a['leak_delay_s']['value'] * 1e9:g} ns", "assumed", "level_plan.json assumed"],
-        ["Unpublished or assumed stage values", "DC-block loss 0.1 dB, Z1 15 dB and 0.5 dB, QPA9501 off isolation", "assumed", "stages.csv data_basis"],
-    ]
-
-
-def findings_rows(d, fs) -> list[list[str]]:
-    return [[str(f["rank"]), f["risk"], f["title"], f["short"], f["boards"], f["where"]] for f in fs]
-
-
-def decision_rows(ds) -> list[list[str]]:
-    return [[str(x["n"]), x["what"], x["options"], "Recommendation: " + x["rec"]] for x in ds]
-
-
-# ===================================================================================== facts
-def facts(d, fs, ds, crops) -> dict:
-    f: dict = {}
-    f["target_set"] = d.name
-    f["target_desc"] = d.summary["description"]
-    for board in rfdata.BOARDS:
-        b = d.b[board]
-        k = "" if board == "2rx" else "_1"
-        rx = next(iter(b["rx"].values()))
-        lo, pll = b["lo"], b["pll"]
-        f[f"tx_typ{k}"] = d2(b["tx"]["typ_sma_dbm"])
-        f[f"tx_low{k}"] = d2(b["tx"]["low_sma_dbm"])
-        f[f"tx_high{k}"] = d2(b["tx"]["high_sma_dbm"])
-        f[f"tx_short{k}"] = d2(b["tx"]["shortfall_db"])
-        f[f"pa_in{k}"] = d2(b["tx"]["pa_in_dbm"])
-        f[f"pa_out{k}"] = d2(b["tx"]["pa_out_dbm"])
-        f[f"pa_m_typ{k}"] = d2(b["tx"]["pa_margin_p1db_db"]["typ"])
-        f[f"pa_m_high{k}"] = d2(b["tx"]["pa_margin_p1db_db"]["high"])
-        f[f"pa_m_low{k}"] = d2(b["tx"]["pa_margin_p1db_db"]["low"])
-        for c in ("typ", "low", "high"):
-            f[f"lo_{c}{k}"] = d2(lo["on"][c]["p_mixer_pins_dbm"])
-            f[f"lo_{c}_status{k}"] = lo["on"][c]["status"]
-            f[f"lo_{c}_margin{k}"] = d2(lo["on"][c]["margin_db"])
-        f[f"lo_off{k}"] = d2(lo["off"]["p_mixer_pins_dbm"])
-        f[f"lo_off_short{k}"] = d2(-lo["off"]["margin_low_db"])
-        f[f"lo_status{k}"] = lo["status"]
-        f[f"lo_off_status{k}"] = lo["off"]["status"]
-        f[f"pll_typ{k}"] = d2(pll["corners"]["typ"]["rfin_dbm"])
-        f[f"pll_low{k}"] = d2(pll["corners"]["low"]["rfin_dbm"])
-        f[f"pll_low_margin{k}"] = d2(pll["corners"]["low"]["margin_db"])
-        f[f"pll_status{k}"] = pll["status"]
-        f[f"leak_ant{k}"] = d2(rx["leakage"]["p_antenna_dbm"])
-        f[f"leak_margin{k}"] = d2(rx["leakage"]["worst"]["margin_db"])
-        f[f"leak_status{k}"] = rx["compression"]["status"]
-        f[f"leak_mixer{k}"] = d2(rx["leakage"]["p_mixer_in_dbm"])
-        f[f"strong_ant{k}"] = d2(rx["strong"]["p_antenna_dbm"])
-        f[f"strong_margin{k}"] = d2(rx["strong"]["worst"]["margin_db"])
-        f[f"strong_status{k}"] = rx["strong"]["status"]
-        f[f"adc_leak_v{k}"] = f"{rx['leakage']['adc_peak_v']:.3f}"
-        f[f"adc_leak_margin{k}"] = d2(rx["leakage"]["adc_margin_db"])
-        f[f"adc_strong_v{k}"] = f"{rx['strong']['adc_peak_v']:.3f}"
-        f[f"adc_strong_margin{k}"] = d2(rx["strong"]["adc_margin_db"])
-        f[f"nf_mix_in{k}"] = d2(rx["nf"]["to_mixer_input_db"])
-        f[f"nf_mix_out{k}"] = d2(rx["nf"]["to_mixer_output_db"])
-        f[f"nf_ideal{k}"] = d2(rx["nf"]["with_if_amp_and_adc_db"])
-        f[f"nf_built{k}"] = d2(rx["nf"]["as_built_with_folding_db"])
-        f[f"rf_gain{k}"] = d2(rx["nf"]["rf_gain_to_mixer_input_db"])
-        for key in ("as_built", "ideal_filter", "rf_only"):
-            f[f"range_{key}{k}"] = f"{rx['sensitivity'][key]['max_range_m']:.0f}"
-            f[f"minsig_{key}{k}"] = d1(rx["sensitivity"][key]["min_signal_dbm"])
-            f[f"floor_{key}{k}"] = d1(rx["sensitivity"][key]["noise_floor_dbm"])
-    b = d.b["2rx"]
-    c = b["rx"]["rx_p1"]["compression"]
-    pfd = b["pll_pfd"]
-    opt = pfd["option_r_counter"]
-    f.update(pfd_mhz=f"{pfd['pfd_hz'] / 1e6:g}", pfd_limit=f"{pfd['limit_hz'] / 1e6:g}", pfd_over=f"{pfd['over_by_hz'] / 1e6:g}",
-             pfd_n_now=f"{pfd['n_now']:.0f}", pfd_n_new=f"{opt['n']:.0f}", pfd_new=f"{opt['pfd_hz'] / 1e6:g}",
-             pfd_r_new=f"{opt['r_counter']}", pfd_pn=f"{opt['inband_phase_noise_delta_db']:+.1f}", pfd_loop=f"{opt['loop_gain_ratio']:g}",
-             pfd_icp_now=f"{opt['icp_now_ma']:.2f}", pfd_icp_need=f"{opt['icp_needed_for_same_loop_gain_ma']:.2f}",
-             pfd_icp_max=f"{opt['icp_max_ma']:g}", pfd_ref=f"{pfd['ref_hz'] / 1e6:g}", pfd_status=pfd["status"],
-             iso=f"{c['isolation_db']:g}", iso_need=d2(c["isolation_for_3db_margin_db"]), strong_min_range=d1(c["strong_min_range_m"]),
-             lo_min=f"{b['lo']['limits']['min_dbm']:g}", lo_max=f"{b['lo']['limits']['max_dbm']:g}", lo_ntyp=f"{b['lo']['limits']['typ_dbm']:g}",
-             pll_min=f"{b['pll']['limits']['min_dbm']:g}", pll_max=f"{b['pll']['limits']['max_dbm']:g}",
-             tx_target=f"{b['tx']['target_dbm']:g}", margin_ok=f"{d.margin_ok:g}")
-    ib, bt = b["if_band"], b["beat"]
-    f.update(beat_target=f"{bt['target_max_range']['beat_hz'] / 1e6:.2f}", range_target=f"{d.t['max_range_m']:g}",
-             nyq=f"{ib['output_nyquist_hz'] / 1e6:g}", r_nyq=d1(bt["range_at_output_nyquist_m"]), r_analog=d1(bt["range_at_analog_3db_m"]),
-             r_fir=d1(bt["range_at_fir_3db_m"]), r_hpf=d1(bt["range_at_fw_hpf_m"]), r_adc=f"{bt['range_at_adc_nyquist_m']:.0f}",
-             r_ifmax=f"{bt['range_at_if_max_m']:.0f}", if_hi=f"{ib['analog']['high_3db_hz'] / 1e3:.0f}", if_lo=f"{ib['analog']['low_3db_hz'] / 1e3:.1f}",
-             if_gain=d2(ib["analog"]["passband_gain_db"]), fir_corner=f"{ib['fir_corner_3db_hz'] / 1e3:.0f}", fold_adc=d1(ib["folds"]["adc"]),
-             fold_analog=d2(ib["folds"]["analog"]), beat_status=bt["status"], slope=f"{bt['slope_hz_per_s'] / 1e9:g}",
-             chirp_bw=f"{d.t['chirp_bandwidth_hz'] / 1e6:g}", chirp_ms=f"{d.t['chirp_duration_s'] * 1e3:g}", ant_gain=f"{d.t['antenna_gain_dbi']:g}",
-             snr_detect=f"{d.assumed['snr_detect_db']['value']:g}", rcs=f"{d.assumed['rcs_m2']['value']:g}",
-             rcs_strong=f"{d.assumed['rcs_strong_m2']['value']:g}", range_strong=f"{d.assumed['range_strong_m']['value']:g}",
-             n_findings=len(fs), n_high=sum(x["risk"] == "high" for x in fs), n_medium=sum(x["risk"] == "medium" for x in fs),
-             n_low=sum(x["risk"] == "low" for x in fs), n_decisions=len(ds))
-    p = d.passives
-    f.update(dc18_loss=f"{abs(float(p['dc18']['s21_db'])):.3f}", dc10_loss=f"{abs(float(p['dc10']['s21_db'])):.3f}",
-             dc18_srf=p["dc18"]["srf_ghz"], sh05_loss=f"{abs(float(p['sh05']['s21_db'])):.2f}", sh05_rl=f"{abs(float(p['sh05']['s11_db'])):.1f}",
-             chk_loss=f"{abs(float(p['chk99']['s21_db'])):.3f}", split_s21=f"{float(p['split']['s21_db']):.2f}",
-             split_s11=f"{float(p['split']['s11_db']):.1f}", pad3_s21=f"{float(p['pad3']['s21_db']):.2f}", pad6_s21=f"{float(p['pad6']['s21_db']):.2f}",
-             c_eff=f"{1 / (2 * math.pi * 5.8e9 * -float(p['sh05']['z_im_ohm'])) * 1e12:.2f}")
-    fl = [r[0] for r in checks_rows(d) if r[3] == "fail"]
-    f["n_fail"] = str(len(fl))
-    f["fail_list"] = "; ".join(fl) if fl else "none"
-    f["compress_rank"] =next(str(x["rank"]) for x in fs if x["id"] == "compress")
-    f["findings_md"] ="\n\n".join(
-        f"**{x['rank']}. {x['title']}** ({x['risk']} risk, {x['boards']}). {x['what']}\n\n*Where:* {x['where']}. *Evidence:* {x['source']}."
-        for x in fs)
-    f["decisions_md"] = "\n\n".join(
-        f"**{x['n']}. {x['what']}** ({x['boards']}; finding {next(y['rank'] for y in fs if y['id'] == x['finding'])}). "
-        f"Options: {x['options']}. *Recommendation (labelled; the choice is yours):* {x['rec']} *Closes in:* {x['closes']}." for x in ds)
-    f["crop_sheets"] ="; ".join(f"{k}: {v['sheet']} page {v['page']}" for k, v in crops.items())
-    return f
-
-
-# ===================================================================================== deck
-def deck(d, fs, ds, F, n_pdf_slides: int | None = None) -> list[dict]:
-    b = d.b["2rx"]
-    src_lv = "levels.csv, level_plan.json; stages.csv (datasheet, page and condition per row)"
-    by = {f["id"]: f for f in fs}
-    slides: list[dict] = []
-    slides.append({"layout": "title", "title": "RF level plan of the FMCW radar boards (Rev A)",
-                   "subtitle": f"Power, noise figure and margin from the VCO to the ADC, both boards. Target set: {d.name}",
-                   "subtitle_pt": 22})
-    fails = [r for r in checks_rows(d) if r[3] == "fail"]
-    thin = [e for e in margin_entries(d) if e["board"] == "2rx" and 0 <= e["worst"] < d.margin_ok]
-    tx_gap = float(F["tx_short"])
-    slides.append({"layout": "bullet", "title": "Result at a glance", "bullets": [
-        f"At typical levels: {F['tx_typ']} dBm at the SMA ({abs(tx_gap):.2f} dB {'under' if tx_gap > 0 else 'over'} the {F['tx_target']} dBm "
-        f"target), LO {F['lo_typ']} dBm at the mixer ({F['lo_min']} to +{F['lo_max']} dBm allowed), ADF4158 RFIN {F['pll_typ']} dBm.",
-        (f"{len(fails)} check{'s' if len(fails) != 1 else ''} fail: " + "; ".join(f"{r[0]} ({r[2].split(';')[0]})" for r in fails) + "."
-         if fails else "No check fails."),
-        ("Thin margins (2-RX, under " + F["margin_ok"] + " dB): " + "; ".join(f"{e['check']} {e['worst']:.2f} dB" for e in thin) + "."
-         if thin else "No margin is under " + F["margin_ok"] + " dB."),
-        f"Range: the IF band carries about {F['r_nyq']} m, not the {F['range_target']} m target; as built the range for 1 m2 is "
-        f"{F['range_as_built']} m on the 2-RX and {F['range_as_built_1']} m on the 1-RX (ideal filter {F['range_ideal_filter']} m).",
-        f"{F['n_findings']} findings ranked by risk ({F['n_high']} high, {F['n_medium']} medium, {F['n_low']} low) and {F['n_decisions']} "
-        "decisions for you; nothing under kicad/ or kicad-1rx/ was changed."],
-        "sources": "level_plan.json; levels.csv; passives.csv"})
-    slides.append({"layout": "table", "title": "Assumptions and how to read the plan", "table": "assumptions.csv",
-                   "head": ["Item", "Value", "Status", "Where"], "widths": [2.8, 5.0, 1.8, 3.0], "size": 11, "max_h": 5.2,
-                   "note": "Levels are small-signal at 5.8 GHz; compression is not fed forward. The design and performance targets are on the two "
-                           "slides before this one; every assumed value is named here or in the report.",
-                   "sources": "analysis/targets; level_plan.py ASSUMED, CORNERS; stages.csv"})
-    slides.append({"layout": "figure", "title": "Block diagram with the typical level at each node", "figure": "block_diagram.png",
-                   "width": 12.4, "y": 1.15,
-                   "bullets": [f"Receive levels are TX leakage at {F['iso']} dB isolation ({F['leak_ant']} dBm at the antenna); a {F['rcs_strong']} m2 target at "
-                               f"{F['range_strong']} m gives {F['strong_ant']} dBm. Chain 2 (P2, U16, U13, U28) is identical.",
-                               "Box edge is the worst margin of the stage over all corners: green pass (3 dB or more), amber marginal, red fail, grey no limit. "
-                               "1-RX: same TX and LO, one receive path, TDK baluns, AD9237, LT6231."],
-                   "sources": "chain.yaml (netlist trace); levels.csv tx_typ, lo_pa_on_typ, pll_typ, rx_p1_leakage; level_plan.json"})
-    slides.append({"layout": "table", "title": "Level table: TX, LO and PLL feed (2-RX)", "table": "levels_txlo.csv",
-                   "head": ["Path", "Stage", "Refs", "In dBm", "Gain dB", "Out dBm", "Out low / high", "Worst margin dB", "Status", "Basis"],
-                   "widths": [0.55, 1.9, 1.2, 0.7, 0.7, 0.75, 1.3, 2.0, 0.85, 1.9], "size": 10.5, "max_h": 5.3,
-                   "fill": {8: {"pass": "good", "marginal": "warn", "fail": "bad"}},
-                   "note": "Typical corner, low and high corner outputs (PA gain 29.5 and 36 dB). The 1-RX TX, LO and PLL rows differ only by the LO balun "
-                           "loss. Margin is to the 1 dB point or the maximum input, the smaller, over all corners.",
-                   "sources": src_lv})
-    slides.append({"layout": "table", "title": "Level table: receive path 1 (2-RX)", "table": "levels_rx.csv",
-                   "head": ["Stage", "Refs", "Gain dB", "Cum NF dB", "Leakage in dBm", "Margin dB", "Strong in dBm", "Margin dB", "Status", "Basis"],
-                   "widths": [2.2, 1.4, 0.7, 0.8, 1.35, 0.75, 1.35, 0.75, 0.85, 2.0], "size": 11, "max_h": 5.3,
-                   "fill": {8: {"pass": "good", "marginal": "warn", "fail": "bad"}},
-                   "note": f"Leakage: {F['iso']} dB isolation. Strong target: {F['rcs_strong']} m2 at {F['range_strong']} m. Chain 2 (U16, U13, U28) is "
-                           "identical. The 1-RX path has the TDK baluns (0.8 dB, datasheet only).",
-                   "sources": src_lv})
-    slides.append({"layout": "figure", "title": "Margins to the limits, both boards", "figure": "margins.png", "width": 11.2, "y": 1.2,
-                   "bullets": [f"Negative or under {F['margin_ok']} dB is a finding: LO with the PA off ({F['lo_off_short']} dB short), "
-                               f"U9 on leakage ({F['leak_margin']} dB), the ADC on a strong target ({F['adc_strong_margin']} dB), "
-                               f"PA at the high corner ({F['pa_m_high']} dB), LO at the high corner ({F['lo_high_margin']} dB)."],
-                   "sources": "levels.csv; level_plan.json lo, pll, rx; margin_ok_db"})
-    slides.append({"layout": "table", "title": "Checks: pass, marginal or fail", "table": "checks.csv",
-                   "head": ["Check", "Boards", "Result", "Status", "Limit and source"], "widths": [2.6, 0.7, 5.0, 0.9, 3.4], "size": 9, "max_h": 5.4,
-                   "fill": {3: {"pass": "good", "marginal": "warn", "fail": "bad", "info": "neutral"}},
-                   "note": "The LO-drive and RX-compression checks each carry an explicit status. Passive rows are the step 4 checks (passives.csv).",
-                   "sources": "level_plan.json; passives.csv"})
-    slides.append({"layout": "table", "title": "Findings ranked by risk", "table": "findings.csv",
-                   "head": ["#", "Risk", "Finding", "Key number", "Boards", "Where"], "widths": [0.35, 0.75, 3.1, 3.6, 0.7, 4.0], "size": 10, "max_h": 5.4,
-                   "fill": {1: {"high": "bad", "medium": "warn", "low": "neutral"}},
-                   "note": "Findings only; recommendations are on the decisions slide. High: a limit exceeded in normal use; medium: under 3 dB or an assumed input.",
-                   "sources": "findings.py; level_plan.json; passives.csv"})
-
-    def followup(f, fig, extra=None):
-        bl = [f"{f['risk'].capitalize()} risk, {f['boards'].lower()} boards. {f['what']}", f"Where: {f['where']}."]
-        if extra:
-            bl.append(extra)
-        return {"layout": "figure", "title": f"{f['rank']}. {f['title']}", "figure": fig, "width": 12.2, "y": 1.2,
-                "bullets": bl, "sources": f["source"]}
-
-    slides.append(followup(by["pfd"], "sch_tx_pll.png", "Option (not a decision): " + ds[0]["options"] + "."))
-    slides.append(followup(by["lo_off"], "sch_tx_pa.png"))
-    slides.append(followup(by["compress"], "sch_rx1.png"))
-    slides.append({"layout": "figure", "title": f"IF band against the {F['range_target']} m target", "figure": "ifband.png", "width": 10.4, "y": 1.2,
-                   "bullets": [by["range"]["what"]], "sources": by["range"]["source"]})
-    slides.append({"layout": "table", "title": "1-RX board against the 2-RX board", "table": "compare.csv",
-                   "head": ["Quantity", "2-RX (kicad/)", "1-RX (kicad-1rx/)", "Note"], "widths": [3.8, 3.4, 3.4, 2.0], "size": 11, "max_h": 5.4,
-                   "note": "TX, LO and PLL are shared; the LO differs only by the balun U26 loss. Every finding applies to both boards.",
-                   "sources": "level_plan.json boards 2rx and 1rx; parts/rx1_changes.csv; tdk-hhm1907b1-datasheet p3"})
-    slides.append({"layout": "table", "title": "Passive checks at 5.8 GHz", "table": "passives_deck.csv",
-                   "head": ["Check", "Refs", "Part", "S21 dB", "S11 dB", "Status", "Basis"], "widths": [2.5, 2.3, 2.2, 0.8, 0.8, 0.9, 3.0], "size": 11.5, "max_h": 5.3,
-                   "fill": {5: {"pass": "good", "marginal": "warn", "fail": "bad", "info": "neutral"}},
-                   "note": "Stand-in models for the 18 pF and 10 pF blocks (no vendor file); LTspice benches and schematic in sim/ (passives.asc).",
-                   "sources": "passives.csv, passives.json; sim/passives.asc"})
-    slides.append({"layout": "table", "title": "Open decisions and recommendations", "table": "decisions.csv",
-                   "head": ["#", "Decision", "Options", "Recommendation (yours to decide)"], "widths": [0.35, 2.1, 5.8, 4.3], "size": 12, "max_h": 5.6,
-                   "note": "Your next actions: decide 1 to 6, and fetch the vendor files of decision 7 (docs/user-fetch.md).",
-                   "sources": "findings.py decisions; level_plan.json"})
-    slides.append({"layout": "steps", "title": "How to reproduce", "steps": [
-        {"n": 1, "head": "Rebuild the report and deck", "cmd": "./run tools/build_report.py analysis/33_rf_chain [--targets NAME]",
-         "why": "Runs figures.py: level model, figures, tables, deck; writes reports/33_rf_chain.pdf, .pptx and _ppt.pdf."},
-        {"n": 2, "head": "Rerun the level model, the stage table and the passive checks",
-         "cmd": "./run uv run python analysis/33_rf_chain/level_plan.py [--targets NAME]",
-         "why": "build_stages.py rewrites stages.csv, passives.py the passive checks; ./run --sim and passives_sim.py rerun the LTspice benches."},
-        {"n": 3, "head": "Open a circuit and run the tests", "cmd": "./run --sim-gui ltspice analysis/33_rf_chain/sim/passives.asc",
-         "why": "Probe V(dc18_out), V(sh05_in), V(chk99_in). Tests: ./run uv run pytest tests/test_level_plan.py tests/test_passives.py "
-                "tests/test_rf_report.py -q. Runbook: analysis/33_rf_chain/README.md."}],
+        row("tx", "TX power at the worst case", "Dependents: LO drive and leakage move with it", f"{F['tx_temp_low']} dBm hot, {F['tx_typ']} typical; {F['tx_req']} asked",
+            "Range falls short on a low unit or when hot", "Slide @@tx@@"),
+        row("overload", "Isolation the receiver tolerates", "Dependents: the LNA's absolute maximum at bring-up", f"{F['iso_worst']} dB needed, {F['iso_placeholder']} dB placeholder",
+            "The gain block compresses on the TX leakage", "Slide @@overload@@"),
+        row("split", "Unterminated PLL arm of the splitter", f"Dependents: the PLL input ({F['rfin_bound_low_margin']} dB margin at the low bound); the LO under its minimum at the low bound",
+            f"TX arm {F['split_tx_lo']} to {F['split_tx_hi']} dB", f"TX, LO and the PLL input uncertain by up to {F['split_spread']} dB", "Slide @@split@@"),
+        row("lo", "LO drive near the mixer minimum", "Dependents: none beyond the TX power", f"{F['lo_low']} dBm against {F['lo_min']} dBm",
+            "The mixer may run below its LO range on a low unit", "Slide @@lo@@"),
+        row("mixer", "Mixer outputs below the asked bias", "Dependents: the mixer's unknown bias setting, its noise figure", f"{F['mix_dc_typ']} V against {F['mix_dc_min']} V",
+            "Receive gain and noise are bounds, not guarantees", "Slide @@mixer@@"),
+        row("pin9", "PA pin 9 without a supply feed", "Dependents: TX power, PA current", "no feed; the evaluation boards feed it",
+            "TX power may be lower than the cascade says", "Slide @@pin9@@"),
+        row("esd", "Antenna ports without ESD part or DC return", "Dependents: both receivers, the PA output", f"LNA rated {F['esd_lna_v']} V",
+            "A static discharge can end a receiver", "Slide @@esd@@"),
+        row("harm", "Harmonics at the TX port", "Dependents: a filter footprint and its loss off the TX power", f"VCO ceiling {F['h2_dbc']} dBc; PA unpublished",
+            "Emissions not known until measured", "Slide @@harm@@"),
+        row("rest", "Everything else checked", "PA input, LNA maximum at the placeholder, LO upper limit, pull-up power, Z1 through loss", f"PA input {F['pa_abs_margin']} dB under its maximum",
+            "No action", "Slide @@rest@@")]
+    common = {"layout": "outline", "heads": ["#", "Root cause and what depends on it", "Key number", "Status", "Consequence"],
+              "col_x": [0.3, 0.85, 6.1, 8.6, 10.5], "col_w": [0.45, 5.2, 2.4, 1.85, 2.7], "row_h": 0.82,
+              "sources": "analysis/33_rf_chain model results; docs/findings.md"}
+    add("bottom", dict(common, title=f"Bottom line: {n_gap} gaps, {n_marg} marginal, {n_dec} decisions", rows=rows[:5]))
+    add("bottom2", dict(common, title="Bottom line (2 of 2)", rows=rows[5:], start=6))
+    dec = [
+        [f"{D['tx']}. How is the {F['tx_req']} dBm TX power met?",
+         f"State it as typical at 25 C: no cost, a hot unit stays {F['tx_margin_worst']} dB short. The pad U12 from 3 to 0 dB: one part, +3 dB, the PA input still under its limit, leakage and LO up 3 dB. A PA with more gain: a part and layout change.",
+         "Decide the basis; worst case: the 0 dB pad", "Before the order", "Slide @@tx@@"],
+        [f"{D['overload']}. What TX-to-RX isolation must the antennas give?",
+         f"{F['iso_worst']} dB: the antenna and cable design carries it. Less: the receiver compresses at full power. A 3 dB pad at each receive port: two parts, 3 dB of noise figure.",
+         f"{F['iso_worst']} dB as the antenna requirement", "Before the antenna design", "Slide @@overload@@"],
+        [f"{D['split']}. Add a 51 ohm shunt at the PLL input?",
+         f"Shunt: one part; the TX arm narrows only for a pin above 50 ohm, and the PLL input falls to {F['rfin_term_typ']} dBm, under its minimum. None: no cost, the bound stays until the pin is measured.",
+         "No shunt; measure the pin", "Before the order", "Slide @@split@@"],
+        [f"{D['mixer']}. Chokes at the mixer's IF outputs?",
+         "Chokes in series with R51 to R54: four parts and layout, the outputs reach the asked bias. Keep the 49.9 ohm pull-ups: no cost, the receive figures stay bounds until measured.",
+         "Keep; measure at bring-up", "Bring-up", "Slide @@mixer@@"],
+        [f"{D['pin9']}. Feed the PA's pin 9?",
+         "Tie it to the pin-18 net: a short track and a schematic change. A bench test with a wire first: minutes, no board change. Leave it: no cost, the effect stays unknown.",
+         "Bench test, then tie if it matters", "Bring-up", "Slide @@pin9@@"],
+        [f"{D['esd']}. Protect the antenna ports?",
+         f"A stub or 22 nH inductor at each port: layout area, {F['l22_loss']} dB of loss, a DC return. A 0.1 pF diode: a part, {F['c01_loss']} dB. None: handling care only.",
+         "Stub or inductor at each port", "Before the layout", "Slide @@esd@@"],
+        [f"{D['harm']}. A harmonic filter footprint after Z1?",
+         "A footprint between Z1 and the TX port: layout area; fitted, its loss comes off the TX power. None: no cost, harmonics unknown until measured.",
+         "Decide with the emission limit", "Before the layout", "Slide @@harm@@"]]
+    add("decisions", {"layout": "table", "title": "Decisions: options, cost and consequence", "size": 12, "max_h": 5.3,
+                      "head": ["Decision", "Options, with the cost and consequence of each", "Recommendation", "Needed by", "Evidence"],
+                      "rows": dec, "widths": [2.4, 5.7, 2.0, 1.4, 1.1],
+                      "sources": "docs/findings.md R1, R4, R5, R8, R9, R14, R16; analysis/33_rf_chain model results"})
+    for key in ORDER[:-1]:
+        add(key, keys_items[key])
+    rest_rows = [
+        ["PA input against its maximum", f"{F['pa_in_worst']} dBm worst (highest corner)", "+5 dBm (PA datasheet)", f"{F['pa_abs_margin']} dB"],
+        ["LNA input against its absolute maximum", f"{F['leak_high']} dBm worst at the placeholder isolation", f"+{F['lna_absmax']} dBm (LNA datasheet)", f"{F['lna_abs_margin']} dB"],
+        ["LO against the mixer's maximum", f"{F['lo_high']} dBm at the datasheet high corner", f"+{F['lo_max']} dBm (mixer datasheet)", f"{F['lo_high_margin']} dB"],
+        ["Mixer pull-up dissipation", f"{F['pullup_mw']} mW worst", f"{F['pullup_rating_mw']} mW at {F['t_hot']} C (resistor rating)", f"{float(F['pullup_rating_mw']) - float(F['pullup_mw']):.0f} mW"],
+        ["Coupler Z1 through loss", f"{F['z1_through']} dB with its line loss", "0.5 dB the TX cascade assumes", f"{0.5 - float(F['z1_through']):.1f} dB"]]
+    add("rest", {"layout": "table", "title": "The rest meets its limits", "tag": TAG_TX, "size": 12, "max_h": 4.6,
+                 "head": ["Check", "Result", "Limit", "Margin"], "rows": rest_rows, "widths": [3.2, 3.8, 3.0, 2.6],
+                 "note": "Result: Meets. Each is a worst-case figure with its condition named.",
+                 "sources": "analysis/33_rf_chain/tx.json, overload.json, level_plan.json, rx_path.json, coupler.json"})
+    risks = [
+        ["TX power basis and drive", N["tx"], "You", "Decide the requirement's basis; before the order"],
+        ["TX power over temperature and frequency", N["tx"], "Layout", "Measure at the port at 0, 25 and 70 C on the first board"],
+        ["Isolation the antennas give", N["overload"], "You", f"Set {F['iso_worst']} dB in the antenna design; measure at low drive first"],
+        ["PA off-state gain and the leakage delay", N["overload"], "Layout", "Measure the LO with the PA off and the leakage beat at bring-up"],
+        ["PLL input impedance", N["split"], "Layout", "Network analyser at the PLL pin, then rerun the splitter bound; bring-up"],
+        ["Mixer bias voltage and output DC", N["mixer"], "Layout", "Measure at the mixer at bring-up, then rerun the receive model"],
+        ["Pin 9 bench test", N["pin9"], "Layout", "Wire from C306 to C303, compare TX power and PA current; bring-up"],
+        ["ESD level and port footprints", N["esd"], "You", "Set a level; before the layout"],
+        ["Harmonics at the TX port", N["harm"], "Layout", "Spectrum analyser to 18 GHz through a rated attenuator; bring-up"],
+        ["Emission limit for the harmonics", N["harm"], "Analysis", "The emission review sets it; before the layout"]]
+    add("risks", {"layout": "table", "title": "Risks and actions: open items and who owns them", "size": 12, "max_h": 5.2,
+                  "head": ["Item", "Row", "Owner", "What closes it, and when"], "widths": [4.2, 0.7, 1.3, 6.4],
+                  "fill": {2: {"you": "orange", "analysis": "neutral", "layout": "lavender"}}, "rows": [[str(c) for c in r] for r in risks],
+                  "sources": "docs/findings.md R1, R4, R5, R8 to R17; analysis/33_rf_chain/README.md"})
+    add("backup", {"layout": "bullet", "title": "Backup", "bullets": ["Full tables, the handover to the IF and phase-noise analyses, and how to reproduce."]})
+    add("b_stages", {"layout": "table", "title": "Stage table: the TX, LO and receive stages", "size": 10.5, "max_h": 5.3, "table": "stages_deck.csv",
+                     "widths": [1.6, 3.6, 1.4, 1.9, 1.0, 1.6, 1.5], "sources": "analysis/33_rf_chain/stages.csv"})
+    add("b_levels", {"layout": "table", "title": "TX, LO and PLL input at every level-model corner", "size": 11, "max_h": 4.0, "table": "levels_deck.csv",
+                     "widths": [2.2, 1.6, 1.6, 1.4, 1.2, 1.6, 1.5, 1.2],
+                     "note": "The level model's TX column uses the stage table's 0.5 dB coupler loss and no temperature curve; the TX analysis of record is the next slide.",
+                     "sources": "analysis/33_rf_chain/level_plan.json (boards.2rx tx, lo, pll)"})
+    add("b_tx", {"layout": "table", "title": "TX power at the port in every case", "size": 11, "max_h": 4.0, "table": "tx_cases.csv",
+                 "widths": [2.6, 1.4, 1.6, 1.6, 1.6, 1.6, 1.6], "sources": "analysis/33_rf_chain/tx.json (cases, judged)"})
+    add("b_rx", {"layout": "table", "title": "Receive gain and noise figure in every case", "size": 11, "max_h": 4.0, "table": "rx_cases.csv",
+                 "widths": [1.8, 2.0, 2.0, 2.4, 2.2, 2.0], "sources": "analysis/33_rf_chain/rx_path.json (paths.rx_p1)"})
+    add("b_handover", {"layout": "table", "title": "Handover to the IF and phase-noise analyses", "size": 11, "max_h": 3.6, "table": "handover.csv",
+                       "widths": [3.6, 1.3, 1.3, 1.3, 5.0],
+                       "note": "The data files are the handover blocks of rx_path.json and overload.json; the leakage holds at the placeholder isolation.",
+                       "sources": "analysis/33_rf_chain/rx_path.json (handover); overload.json (handover)"})
+    add("b_coupler", {"layout": "table", "title": "Coupler Z1, as built, at the three frequencies", "size": 11, "max_h": 3.0, "table": "coupler_spots.csv",
+                      "widths": [1.6, 1.6, 1.8, 1.8, 1.6, 1.8, 2.2], "sources": "analysis/33_rf_chain/coupler.json (cases.bare.spots, lo_drop_from_pa_output_db)"})
+    add("b_passives", {"layout": "table", "title": "Passive parts at 5.8 GHz", "size": 11, "max_h": 4.4, "table": "passives_deck.csv",
+                       "widths": [3.8, 3.2, 1.4, 1.4, 1.6],
+                       "note": "The DC blocks and the shunt are judged against the 0.1 dB the cascade assumes; their losses are in the stage table's bounds.",
+                       "sources": "analysis/33_rf_chain/passives.json (checks)"})
+    add("repro", {"layout": "steps", "title": "How to reproduce", "steps": [
+        {"n": 1, "head": "Rebuild this report and deck", "cmd": "./run tools/build_report.py analysis/33_rf_chain",
+         "why": "Reads the stored model results, draws the charts and crops, writes reports/33_rf_chain.pdf, .pptx and _ppt.pdf. About a minute."},
+        {"n": 2, "head": "Rerun the models, to their fixed point", "cmd": "./run --native python3 analysis/33_rf_chain/run.py",
+         "why": "Every evaluation in order, the stage-table loop until no file changes; --check compares with the committed data; --set NAME=VALUE is a what-if."},
+        {"n": 3, "head": "Run the tests", "cmd": "./run uv run pytest tests/test_rf_chain.py tests/test_level_plan.py tests/test_rf_report.py -q",
+         "why": "Each headline number against a hand calculation or a second method written in the test."}],
         "sources": "analysis/33_rf_chain/README.md; MANUAL.md"})
-    return slides
+
+    table = {key: i for i, (key, _) in enumerate(slides, 1)}
+    names = [str(s.get("title")) for _, s in slides]
+    m_a, m_b = names.index("Methods"), names.index("Results and decisions")
+    for i, (_, s) in enumerate(slides, 1):
+        m = re.match(r"Method (\d+):", str(s.get("tag", "")))
+        if m and m_a < i - 1 < m_b:
+            table.setdefault(f"m{m.group(1)}", i)
+    return [_subst(s, table) for _, s in slides], table
 
 
-# ===================================================================================== main
-def prepare(d):
-    """Findings (ranked, each with its one-line key number) and decisions for a Data."""
-    fs = fnd.findings(d)
-    ds = fnd.decisions(d)
-    for f in fs:
-        f["short"] = SHORT[f["id"]](d)
-    return fs, ds
-
-
-def build(name: str = "default") -> dict:
-    d = rfdata.Data(name)
+def main():
     BUILD.mkdir(exist_ok=True)
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10})
-    fs, ds = prepare(d)
-    crops = make_crops()
-    block_diagram(d, BUILD / "block_diagram.png")
-    margins_chart(d, BUILD / "margins.png")
-    ifband_chart(d, BUILD / "ifband.png")
-    write_csv("levels_txlo.csv", ["Path", "Stage", "Refs", "In dBm", "Gain dB", "Out dBm", "Out low / high", "Worst margin dB", "Status", "Basis"],
-              txlo_rows(d))
-    write_csv("levels_rx.csv", ["Stage", "Refs", "Gain dB", "Cum NF dB", "Leakage in dBm", "Margin dB", "Strong in dBm", "Margin dB", "Status", "Basis"],
-              rx_rows(d))
-    write_csv("checks.csv", ["Check", "Boards", "Result", "Status", "Limit and source"], checks_rows(d))
-    write_csv("compare.csv", ["Quantity", "2-RX", "1-RX", "Note"], compare_rows(d))
-    write_csv("passives_deck.csv", ["Check", "Refs", "Part", "S21 dB", "S11 dB", "Status", "Basis"], passives_rows(d))
-    write_csv("assumptions.csv", ["Item", "Value", "Status", "Where"], assumption_rows(d))
-    write_csv("findings.csv", ["#", "Risk", "Finding", "Key number", "Boards", "Where"], findings_rows(d, fs))
-    write_csv("decisions.csv", ["#", "Decision", "Options", "Recommendation"], decision_rows(ds))
-    F = facts(d, fs, ds, crops)
-    (BUILD / "facts.json").write_text(json.dumps(F, indent=1))
-    slides = deck(d, fs, ds, F)
-    head = "# Written by figures.py from the level model and findings.py; edit those, not this file.\n"
-    (HERE / "deck.yaml").write_text(head + yaml.safe_dump({"template": TEMPLATE, "slides": slides}, sort_keys=False, allow_unicode=True,
-                                                          width=10_000))
-    return dict(data=d, findings=fs, decisions=ds, facts=F, slides=slides, crops=crops)
-
-
-def _short(d) -> dict:
-    return {}
-
-
-SHORT = {
-    "pfd": lambda d: f"{d.b['2rx']['pll_pfd']['pfd_hz'] / 1e6:g} MHz against a {d.b['2rx']['pll_pfd']['limit_hz'] / 1e6:g} MHz limit",
-    "lo_off": lambda d: f"{d.b['2rx']['lo']['off']['p_mixer_pins_dbm']:.1f} dBm at best, minimum {d.b['2rx']['lo']['limits']['min_dbm']:g} dBm",
-    "range": lambda d: f"{d.b['2rx']['beat']['target_max_range']['beat_hz'] / 1e6:.2f} MHz beat, band {d.b['2rx']['if_band']['output_nyquist_hz'] / 1e6:g} MHz",
-    "compress": lambda d: f"U9 {d.b['2rx']['rx']['rx_p1']['leakage']['worst']['margin_db']:.2f} dB to 1 dB point at "
-                          f"{d.b['2rx']['rx']['rx_p1']['compression']['isolation_db']:g} dB isolation",
-    "tx_power": lambda d: f"{d.b['2rx']['tx']['typ_sma_dbm']:.2f} dBm typical, {d.b['2rx']['tx']['low_sma_dbm']:.1f} to "
-                          f"{d.b['2rx']['tx']['high_sma_dbm']:.1f} dBm over corners",
-    "sens": lambda d: f"{d.b['2rx']['rx']['rx_p1']['nf']['as_built_with_folding_db']:.1f} dB as built, "
-                      f"{d.b['2rx']['rx']['rx_p1']['nf']['with_if_amp_and_adc_db']:.1f} dB ideal filter",
-    "adc_fs": lambda d: f"{d.b['2rx']['rx']['rx_p1']['strong']['adc_margin_db']:.2f} dB to full scale",
-    "drive": lambda d: f"LO {d.b['2rx']['lo']['on']['high']['margin_db']:.2f} dB, RFIN {d.b['2rx']['pll']['corners']['low']['margin_db']:.2f} dB",
-    "passives": lambda d: f"DC blocks {abs(float(d.passives['dc18']['s21_db'])):.2f} dB, shunt "
-                          f"{100 * (1 / (2 * math.pi * 5.8e9 * -float(d.passives['sh05']['z_im_ohm'])) * 1e12 / 0.5 - 1):+.0f}% capacitance",
-    "labels": lambda d: "Value TQP5525 against MPN QPA9501TR13; assumed losses",
-}
-
-
-def main() -> None:
-    name = os.environ.get("FMCW_TARGETS", "default")
-    r = build(name)
-    print(f"33_rf_chain: target set {name}, {len(r['findings'])} findings, {len(r['decisions'])} decisions, "
-          f"{len(r['slides'])} slides in deck.yaml, {len(r['facts'])} facts")
+    facts()
+    chart_tx(), chart_iso(), chart_split(), chart_lo(), chart_mixer(), chart_esd(), chart_filter()
+    tables()
+    slides, pos = deck()
+    header = "# Written by figures.py and methods.py from the model results; edit those, not this file.\n"
+    (HERE / "deck.yaml").write_text(header + yaml.safe_dump(
+        {"template": TEMPLATE, "targets": False, "standard": "design-review", "slides": slides}, sort_keys=False, width=200))
+    F["n_slides"] = str(len(slides))
+    (BUILD / "facts.json").write_text(json.dumps({k: str(v) for k, v in F.items()}, indent=1))
+    (BUILD / "uncertainty.json").write_text(json.dumps({k: {"value": F[k], "uncertainty_db": round(v, 3)} for k, v in UNC.items()}, indent=1))
+    R.write_sources(BUILD / "facts_sources.csv")
+    src = where.build_sources(HERE)
+    print(f"33_rf_chain: {len(slides)} slides, {len(F)} facts; {src.relative_to(HERE)} (trace one with tools/where.py)")
 
 
 if __name__ == "__main__":

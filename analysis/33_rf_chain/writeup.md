@@ -1,111 +1,173 @@
 ---
-title: "RF level plan of the FMCW radar boards: power, noise figure and margin from the VCO to the ADC (rf-01)"
+title: "RF chain of the FMCW3 2-RX radar board: TX, LO and receive levels to the mixer output, with corners"
 ---
 
-# 1. Answer first
+# 1. Summary
 
-This report traces the RF chain of both boards from the netlist, puts a power level at every node at 5.8 GHz, cascades the noise figure and finds the margin of every stage to its limit. **Target set used: `{{fact:target_set}}`** ({{fact:target_desc}}); the report rebuilds for another set with `--targets NAME`. Nothing under `kicad/` or `kicad-1rx/` was changed, and every finding applies to **both boards** unless it says otherwise (the TX, LO and PLL feed are shared; the 1-RX has one receive path, TDK baluns, AD9237 and LT6231).
+This report checks the RF chain of the 2-RX board (`kicad/`) from the VCO to the mixer output: the TX power at the
+antenna port, the LO drive at the mixer, the level at the PLL input, the receive gain and noise figure to the mixer output,
+and the margin of every receive stage to the TX leakage. Every check gives its typical value and its worst case over the
+datasheets' minimum and maximum and the ambient of {{fact:t_cold}} to {{fact:t_hot}} C, and is judged at the worst case.
+Levels are quoted no more finely than their uncertainty (the TX cascade carries +-{{fact:tx_unc}} dB of disagreement
+between its sources). The 1-RX board is shelved and is not covered. Nothing under `kicad/` was changed: a change a check
+wants is a row of `docs/findings.md` with its options, and the choice is yours.
 
-- **Typical levels work.** TX {{fact:tx_typ}} dBm at the SMA ({{fact:tx_short}} dB under the {{fact:tx_target}} dBm target), LO {{fact:lo_typ}} dBm at the ADL5802 pins (allowed {{fact:lo_min}} to +{{fact:lo_max}} dBm), ADF4158 RFIN {{fact:pll_typ}} dBm (allowed {{fact:pll_min}} to {{fact:pll_max}} dBm). No stage is past its 1 dB point at the typical corner.
-- **{{fact:n_fail}} checks fail:** {{fact:fail_list}}. The ADF4158 phase detector runs at {{fact:pfd_mhz}} MHz against a {{fact:pfd_limit}} MHz datasheet maximum ({{fact:pfd_over}} MHz over); and with the PA off the LO falls to at most {{fact:lo_off}} dBm, {{fact:lo_off_short}} dB under the mixer minimum. The **LO-drive check is {{fact:lo_status}}** overall (PA on: typical {{fact:lo_typ_status}}, high corner {{fact:lo_high_status}}; PA off: {{fact:lo_off_status}}).
-- **The RX compression check is {{fact:leak_status}}.** On TX leakage at {{fact:iso}} dB isolation the gain block U9 (U13) has {{fact:leak_margin}} dB to its 1 dB point; {{fact:iso_need}} dB of isolation gives 3 dB. The ADC has {{fact:adc_strong_margin}} dB to full scale on a strong target.
-- **Range.** The IF band supports about {{fact:r_nyq}} m (output Nyquist {{fact:nyq}} MHz), not the {{fact:range_target}} m performance target (an assumed value). The range for 1 m2 at {{fact:snr_detect}} dB SNR is {{fact:range_as_built}} m as built on the 2-RX and {{fact:range_as_built_1}} m on the 1-RX, and {{fact:range_ideal_filter}} m and {{fact:range_ideal_filter_1}} m with an ideal decimation filter.
-- **{{fact:n_findings}} findings** ({{fact:n_high}} high, {{fact:n_medium}} medium, {{fact:n_low}} low risk) are in section 6, kept apart from **{{fact:n_decisions}} decisions with recommendations** in section 8.
+**The answer.** The chain works at the typical case, with no margin on TX power, and four of its quantities rest on
+something the board does not pin down.
 
-**What you do next:** decide the seven items of section 8 (the PLL reference divider and the maximum-range target first) and fetch the vendor files named in decision 7. Nothing here is a schematic or layout change.
+- **TX power (R16).** {{fact:tx_typ}} dBm typical at 25 C against the {{fact:tx_req}} dBm requirement: a margin of
+  {{fact:tx_margin_typ}} dB. With every stage at its datasheet minimum it is {{fact:tx_min25}} dBm, and hot
+  ({{fact:tx_clamp}} C local) {{fact:tx_temp_low}} dBm, {{fact:tx_margin_worst}} dB short. The PA's own S-parameter file
+  gives {{fact:tx_s2p}} dBm typical. Gap.
+- **Overload (R4).** At the {{fact:iso_placeholder}} dB TX-to-RX isolation placeholder the gain block U9 compresses first:
+  {{fact:u9_m_typ}} dB inside its 1 dB point typical, {{fact:u9_m_worst}} dB at the worst case. A 3 dB margin needs
+  {{fact:iso_typ}} dB of isolation typical and {{fact:iso_worst}} dB at the worst case ({{fact:iso_derived}} dB with the
+  mixer's lowest derived 1 dB point). Gap.
+- **Splitter (R5, R10).** The arm into the PLL input has no termination and the PLL's input impedance is unpublished: the TX
+  arm spans {{fact:split_tx_lo}} to {{fact:split_tx_hi}} dB (matched {{fact:split_typ}} dB). Carried into the levels, the LO
+  at the mixer spans {{fact:lo_bound_low}} to {{fact:lo_bound_high}} dBm and the PLL input {{fact:rfin_bound_low}} to
+  {{fact:rfin_bound_high}} dBm. Decision needed: a 51 ohm shunt narrows the TX arm only for a high-impedance pin and drops
+  the PLL input to {{fact:rfin_term_typ}} dBm, under its {{fact:rfin_min}} dBm minimum.
+- **LO drive (R6).** The coupler Z1, solved with openEMS, couples {{fact:z1_cpl}} dB at 5.8 GHz, not the {{fact:z1_nominal}}
+  dB of its footprint name: the LO is {{fact:lo_typ}} dBm typical (it was {{fact:lo_15db_typ}} dBm with 15 dB) and
+  {{fact:lo_low}} dBm at the datasheet low corner, {{fact:lo_low_margin}} dB above the mixer's {{fact:lo_min}} dBm minimum.
+  Marginal.
+- **Mixer bias (R8, R11, R12).** The IF outputs are pulled up through 49.9 ohm and sit at {{fact:mix_dc_typ}} V typical
+  against the {{fact:mix_dc_min}} V the datasheet asks; the mixer's gain, noise figure and compression are bounds read from
+  its curves. Decision needed.
+- **PA pin 9 (R1).** Confirmed: no supply feed; both Qorvo evaluation boards feed it. Decision needed.
+- **Antenna ports (R14).** No ESD part and no DC return; the LNAs are rated {{fact:esd_lna_v}} V (human body model).
+  Decision needed.
+- **Harmonics (R9, R17).** The VCO's harmonics reach the TX port at {{fact:h2_dbc}} dBc and {{fact:h3_dbc}} dBc at most; the
+  PA's own harmonics are unpublished. Not checked yet.
 
-# 2. Target set, assumptions and rules
+The receive path has {{fact:rx_gain_typ}} dB of gain to the mixer output ({{fact:rx_gain_lo}} to {{fact:rx_gain_hi}} dB over
+the cases) and a noise figure of {{fact:rx_nf_typ}} dB typical with the front-end noise of both sidebands counted (up to
+{{fact:rx_nf_hi}} dB); counted once it would be {{fact:rx_nf_single}} dB.
 
-{{targets}}
+# 2. How it was checked
 
-{{table:assumptions.csv}}
+Six evaluations, each a script of `analysis/33_rf_chain` that reads the netlist (through the chain files, which a test holds
+against `kicad/fmcw3.kicad_sch`), the stage table of datasheet figures with their pages, and the target set. One command
+reruns them in order, the stage-table loop to its fixed point: `./run --native python3 analysis/33_rf_chain/run.py`.
 
-Level conventions (`level_plan.py`, checked by hand-worked tests): levels are small-signal running power; the margin to compression is the stage's input 1 dB point minus its input level (the output 1 dB point minus its gain plus 1 dB); a margin below 0 dB is a **fail**, below {{fact:margin_ok}} dB **marginal**, otherwise **pass**; a check with corners takes the worst corner and reports the typical one. The noise figure is the Friis cascade; a matched passive at 290 K has a noise figure equal to its loss. **Risk rule for the findings:** high is a datasheet limit exceeded in an ordinary operating mode; medium is a margin under 3 dB or a result that rests on an assumed target or an unconfirmed firmware fact; low is a model gap or a labelling difference.
+1. **Stage table** (`build_stages.py`, `level_plan.py`): typical, minimum and maximum of every gain, noise figure and 1 dB
+   point; a cascade in dB node by node for the TX, LO, PLL and receive paths.
+2. **Splitter** (`splitter.py`): a nodal solve of the three-resistor star with a reflection at each port, every phase.
+3. **Coupler** (`coupler_geometry.py`, `coupler_sim.py`, `coupler.py`): an openEMS field solve of Z1 as placed on the
+   board, four microstrip ports, bare at three mesh steps and with two mask thicknesses.
+4. **Receive path** (`rx_path.py`): gain and noise figure to the mixer output with both sidebands; the mixer's DC point.
+5. **Overload** (`overload.py`): the TX leakage against every receive stage; ESD and DC return at the antenna ports.
+6. **TX** (`tx.py`): power at the antenna port in six cases with the temperature curves; harmonics; the PA's pin 9.
 
-# 3. The chain traced from the netlist, with levels
+**Status rule.** Meets: inside the limit at the worst case. Marginal: inside 3 dB of it. Gap: outside it at the worst
+case. Decision needed: the answer is a choice. Not checked yet: a number is missing.
 
-The chain was traced from `kicad-cli sch export netlist` of both boards (`chain.yaml` for the 2-RX board, `chain_1rx.yaml` for the 1-RX board); `tests/test_level_plan.py` checks every refdes, value, MPN, pin and net, and that each path hands its output net to the next stage. Parts: VCO U10, splitter R9 R11 R12, pad U12 (YAT-3A+), DC block C300, PA U14 (QPA9501TR13), coupler Z1, SMA U15, LO pad U3 (PAT1220-C-6DB), baluns U26 U27 U28, LNAs U11 U16, gain blocks U9 U13, mixer U29 (ADL5802), IF amplifier U45 (LT6232 on the 2-RX, LT6231 on the 1-RX), ADC U8 (AD9238BSTZ-65 on the 2-RX as applied by par-16, AD9237BCPZ-40 on the 1-RX).
+**Corners.** Typical at 25 C; the datasheet minimum and maximum of each stage; the splitter bound as two more corners; the
+ambient {{fact:t_cold}} to {{fact:t_hot}} C, and each part's local temperature clamped at its rating ({{fact:tx_clamp}} C
+for the PA's curves). Every extreme is taken at once for each check, so a worst case is a bound, not a distribution.
 
-![The 2-RX chain with the typical level at each node](build/block_diagram.png)
+![The RF chain with its levels and the rows of the bottom line](build/rf_chain.png){width=100%}
 
-The sheets analysed (exported with `kicad-cli sch export pdf` and rendered with Ghostscript, as in analyses 13 and 19; no SVG rasteriser is in the tool image), with the refdes boxed:
+# 3. TX power at the antenna port
 
-![Sheet tx: VCO U10, splitter R9 R11 R12, pad U12, C300, PA U14, coupler Z1, SMA U15, LO pad U3, termination R17. Nets: Net-(U10-RFOUT), Net-(R11-Pad2), Net-(U12-RF-IN), Net-(U12-RF-OUT), Net-(U14-RFIN), Net-(U14-RFOUT), Net-(U15-Pad1), Net-(U3-Pad2), /LO](build/sch_tx_pa.png)
+{{table:tx_cases.csv}}
 
-![Sheet tx: ADF4158 U1, DC block C11, bypass C8, splitter arm R12. Nets: Net-(C11-Pad1), Net-(U1-RFINA), Net-(U1-RFINB)](build/sch_tx_pll.png)
+The typical {{fact:tx_typ}} dBm carries +-{{fact:tx_unc}} dB: the PA's table gain, its graph ({{fact:tx_graph}} dBm) and
+its S-parameter file ({{fact:tx_s2p}} dBm) disagree, and the field-solved through loss of Z1 would give {{fact:tx_z1}} dBm
+against the 0.5 dB the cascade assumes. The PA's gain falls from {{fact:pa_gain_typ}} dB at 25 C to {{fact:pa_gain_hot}} dB at
+{{fact:tx_clamp}} C (its datasheet's curve), so a hot unit is short even with typical parts. At the maximum corner the PA
+reaches its 1 dB point and the port sees {{fact:tx_tol_high}} dBm ({{fact:tx_max_w}} W). The PA input stays
+{{fact:pa_abs_margin}} dB under its +5 dBm maximum in every case.
 
-![Sheet rx1: antenna P1, shunt C48, LNA U11, DC block C46, gain block U9 with choke L1, DC block C42. Nets: Net-(U11-RF_IN), Net-(U11-RF_OUT), Net-(U9-RFIN), Net-(U9-RFOUT), /RF1](build/sch_rx1.png)
+![Power at the TX antenna port in each case](build/tx_cases.png){width=70%}
 
-![Sheet mixer, 2-RX: baluns U26 U27 U28, DC blocks C109 to C114, mixer U29. Nets: /LO, /RF1, /RF2, Net-(U26-OUTP), Net-(U29-LOIP), Net-(U29-RF2+)](build/sch_mixer_2rx.png)
+# 4. LO drive, the coupler Z1 and the PLL input
 
-![Sheet mixer, 1-RX: TDK baluns U26 U27 (U28 not fitted), DC blocks, mixer U29](build/sch_mixer_1rx.png)
+{{table:coupler_spots.csv}}
 
-![Sheet opamp_amp: IF filter L12 L13 C13 C9 C16 and amplifier U45 with R26 R28 R29 R30 C33 C34. Nets: /mixer/IF2+, /mixer/IF2-, Net-(C9-Pad1), /ADC2+](build/sch_if.png)
+Z1 couples {{fact:z1_band_lo}} to {{fact:z1_band_hi}} dB over 5.6 to 5.9 GHz (bare, as built: the board opens the solder mask
+over all of it), with {{fact:z1_mesh}} dB of mesh spread; under 30 um of mask it would couple {{fact:z1_mask_thick}} dB. Its
+directivity is about {{fact:z1_dir}} dB bare. The coupled power reaches the LO pad {{fact:z1_drop}} dB below the PA output
+(coupling with {{fact:line_loss}} dB of line loss, then {{fact:lo_route}} dB of route and vias), {{fact:z1_vs_name}} dB lower
+than the 15 dB the plan assumed.
 
-Sheet pages used: {{fact:crop_sheets}}.
+{{table:levels_deck.csv}}
 
-# 4. The level table
+![LO at the mixer at each corner](build/lo.png){width=70%}
 
-Every row of `stages.csv` carries its datasheet, page and condition (or S-parameter file) at 5.8 GHz or the nearest frequency stated; the tables below are read from `levels.csv` (the full per-scenario table, all corners, both boards).
+The PLL input is {{fact:rfin_typ}} dBm typical and {{fact:rfin_low}} dBm at the VCO minimum against {{fact:rfin_min}} to
+{{fact:rfin_max}} dBm; the splitter bound takes it to {{fact:rfin_bound_low}} dBm. With the PA off the LO is at most
+{{fact:lo_off}} dBm (the PA's off-state gain is unpublished), so the mixer has no LO between ramps.
 
-**TX, LO and PLL feed (2-RX; the 1-RX differs only by the LO balun loss).**
+![TX arm and PLL input with and without a 51 ohm shunt](build/split_options.png){width=70%}
 
-{{table:levels_txlo.csv}}
+# 5. Receive path to the mixer output
 
-At the SMA the typical TX power is {{fact:tx_typ}} dBm ({{fact:tx_low}} dBm at the low corner, {{fact:tx_high}} dBm at the high corner: VCO minimum power and PA gain 29.5 dB, against PA gain 36 dB). The PA drive is {{fact:pa_in}} dBm and its output {{fact:pa_out}} dBm; its margin to the 1 dB point is {{fact:pa_m_typ}} dB typical and {{fact:pa_m_high}} dB at the high corner.
+{{table:rx_cases.csv}}
 
-**Receive path 1 (2-RX; chain 2 is identical).**
+The noise figure counts the front end's noise at both the signal and the image sideband of the mixer
+(F = 2 F_fe + (F_mixer - 2) / G_fe), {{fact:rx_bsb_add}} dB above the single count at the typical case. The gain blocks run at
+{{fact:gb_pin_lo}} to {{fact:gb_pin_hi}} V, below their 3.0 V minimum at the low end; the sheet's curves give
+{{fact:gb_dgain}} dB of gain there (R13). The mixer outputs sit at {{fact:mix_dc_typ}} V typical ({{fact:mix_dc_lo}} V at the
+lowest 5 V) against {{fact:mix_dc_min}} V; the pull-ups dissipate {{fact:pullup_mw}} mW against {{fact:pullup_rating_mw}} mW. The IF
+network sees a {{fact:thev_ohm}} ohm differential source.
 
-{{table:levels_rx.csv}}
+![DC at the mixer IF outputs](build/mixer_dc.png){width=70%}
 
-The leakage is {{fact:leak_ant}} dBm at the antenna port at {{fact:iso}} dB isolation; a {{fact:rcs_strong}} m2 target at {{fact:range_strong}} m gives {{fact:strong_ant}} dBm. The RF noise figure is {{fact:nf_mix_in}} dB to the mixer input and {{fact:nf_mix_out}} dB to the mixer output (RF gain {{fact:rf_gain}} dB before the mixer). The IF stage is derived, not measured: the ADL5802 IF output is open collector and its datasheet figures are into 200 ohm, while the board has 49.9 ohm pull-ups (see Known gaps).
+# 6. Overload and the antenna ports
 
-# 5. Margins and checks
+The leakage at the antenna port is {{fact:leak_typ}} dBm typical and {{fact:leak_high}} dBm at the worst case. The LNA's
+absolute maximum (+{{fact:lna_absmax}} dBm) is reached at {{fact:att_absmax}} dB of attenuation between the TX port and a
+receive port at the highest TX power: the bring-up rule is a rated 50 ohm load on the TX port before the PA is enabled, and no
+antenna with less than {{fact:att_absmax_m}} dB of attenuation on a powered board.
 
-![Margin of every check, both boards](build/margins.png)
+![Isolation for a 3 dB margin](build/iso.png){width=70%}
 
-{{table:checks.csv}}
+The antenna ports hold no DC return and no ESD part. As what-ifs (the project sets no ESD level), a {{fact:esd_kv}} kV contact
+discharge is {{fact:esd_ratio}} times the LNA's {{fact:esd_lna_v}} V rating. A shorted quarter-wave stub of
+{{fact:stub_mm}} mm costs {{fact:stub_loss}} dB, a 22 nH shunt inductor {{fact:l22_loss}} dB, a 0.1 pF diode
+{{fact:c01_loss}} dB.
 
-**LO drive at the ADL5802** is {{fact:lo_status}}: {{fact:lo_typ}} dBm typical ({{fact:lo_typ_status}}), {{fact:lo_low}} dBm at the low corner ({{fact:lo_low_status}}), {{fact:lo_high}} dBm at the high corner ({{fact:lo_high_status}}, {{fact:lo_high_margin}} dB under +{{fact:lo_max}} dBm), against the datasheet range {{fact:lo_min}} to +{{fact:lo_max}} dBm (`adi-adl5802-datasheet` p3). The 1-RX board gets {{fact:lo_typ_1}} dBm typical and {{fact:lo_high_1}} dBm at the high corner (the TDK balun loss is the 0.8 dB maximum). With the PA off the bound is {{fact:lo_off}} dBm ({{fact:lo_off_status}}): the PA through gain is taken as 0 dB, the best case, because the QPA9501 off-state isolation is not in its datasheet.
+![Loss of the shunt options at the antenna ports](build/esd_options.png){width=70%}
 
-**RX compression** is {{fact:leak_status}} on leakage: U9 has {{fact:leak_margin}} dB (the LNA U11 has more), the mixer input is {{fact:leak_mixer}} dBm. On a strong target the stage margin is {{fact:strong_margin}} dB ({{fact:strong_status}}). The 1-RX board has the same margin ({{fact:leak_margin_1}} dB): the gain block and the LNA are the same parts.
+# 7. Harmonics and pin 9
 
-**ADF4158.** RFIN is {{fact:pll_typ}} dBm typical and {{fact:pll_low}} dBm at the low corner ({{fact:pll_low_margin}} dB over the {{fact:pll_min}} dBm minimum), so the check is {{fact:pll_status}} overall. The phase detector: the datasheet maximum is {{fact:pfd_limit}} MHz (`adi-adf4158-datasheet` p4 Table 1; p25 says the phase detector cannot run above it because of the speed of the sigma-delta circuit). The firmware (`FMCW3_App/src/helloworld.c`, `FREQ_REF` {{fact:pfd_ref}} MHz, R counter 1, comment "max pfd is 32mhz") runs {{fact:pfd_mhz}} MHz: {{fact:pfd_status}}, {{fact:pfd_over}} MHz over. **Option for the open decision:** R counter {{fact:pfd_r_new}} gives {{fact:pfd_new}} MHz with N {{fact:pfd_n_now}} to {{fact:pfd_n_new}}; the in-band phase noise rises by {{fact:pfd_pn}} dB and the loop gain falls to {{fact:pfd_loop}} at the same charge pump current ({{fact:pfd_icp_now}} mA now, {{fact:pfd_icp_max}} mA maximum, so {{fact:pfd_icp_need}} mA would be needed: the loop filter changes, for sim-03); the firmware must change `FREQ_PFD` and the R field of R2 together.
+Through the PA's published roll-off the VCO's second and third harmonics ({{fact:h2_vco}} and {{fact:h3_vco}} dBc at the VCO)
+reach the TX port at {{fact:h2_dbc}} and {{fact:h3_dbc}} dBc at most. The PA's own harmonics, its gain above 7.8 GHz and the
+passives' loss above the band are unpublished. A filter footprint belongs between Z1 and the TX port, where the LO is not
+affected; each dB of its passband loss comes off a TX power with {{fact:filter_budget}} dB to spare.
 
-**IF beat frequency.** The chirp slope is {{fact:slope}} GHz/s ({{fact:chirp_bw}} MHz in {{fact:chirp_ms}} ms). A {{fact:range_target}} m target beats at {{fact:beat_target}} MHz. The firmware runs the ADC at 40 MSPS and decimates by 20 to 2 MSPS, so the output carries {{fact:nyq}} MHz ({{fact:r_nyq}} m); the analog IF falls 3 dB at {{fact:if_hi}} kHz ({{fact:r_analog}} m) with a passband gain of {{fact:if_gain}} dB (low corner {{fact:if_lo}} kHz); the 400 kHz firmware high-pass puts its edge at {{fact:r_hpf}} m and its 3 dB corner (computed from the coefficient file) at {{fact:fir_corner}} kHz ({{fact:r_fir}} m); the ADC Nyquist (20 MHz) is far above all of these. The check is **{{fact:beat_status}}** against the target of {{fact:range_target}} m (the target is assumed).
+![Filter rejection for candidate limits](build/harm_filter.png){width=70%}
 
-![IF response and firmware filter against beat frequency and range](build/ifband.png)
+Pin 9 of the PA sits on its own net (`{{fact:pin9_net}}`) with its decoupling only; both evaluation schematics wire it to the
+third-stage supply.
 
-**Sensitivity and range** (radar equation at {{fact:tx_typ}} dBm, antenna gain {{fact:ant_gain}} dBi each, {{fact:rcs}} m2, {{fact:snr_detect}} dB SNR, 1 kHz bin): the noise floor is {{fact:floor_rf_only}} dBm for the RF chain alone (range {{fact:range_rf_only}} m), {{fact:floor_ideal_filter}} dBm with the IF amplifier and ADC and an ideal decimation filter ({{fact:range_ideal_filter}} m), and {{fact:floor_as_built}} dBm if the 121-tap FIR is the only filter ({{fact:range_as_built}} m). The noise figure is {{fact:nf_ideal}} dB (ideal filter) and {{fact:nf_built}} dB as built on the 2-RX; the FIR is a high-pass with no anti-alias action, so it folds the ADC noise {{fact:fold_adc}} times into the 1 MHz output band. This rests on the survey showing no other filter in the FPGA design.
+# 8. Handover to the IF and phase-noise analyses
 
-# 6. Findings ranked by risk
+{{table:handover.csv}}
 
-Findings only: what the level plan found, with where and the evidence. Recommendations are in section 8.
+The data files are the `handover` blocks of `rx_path.json` (gain and noise figure to the mixer output and the Thevenin source)
+and `overload.json` (leakage level and delay, with their bounds); the delay is assumed ({{fact:delay_lo}} to {{fact:delay_hi}}
+ns, {{fact:delay_typ}} ns typical).
+
+# 9. Findings
 
 {{table:findings.csv}}
 
-{{fact:findings_md}}
+# 10. What this report does not cover
 
-# 7. The 1-RX board against the 2-RX board
+The IF stage, the ADC and the range figure; phase noise; trace impedance and the solder mask openings; any change to the
+schematic or the layout. No quantity here is measured on the board: the bring-up list names the readings that settle each
+open item.
 
-{{table:compare.csv}}
+# 11. How to reproduce
 
-The 1-RX board changes the receive side only: one chain (P1, U11, U9, U27), the TDK HHM1907B1 balun in place of the Johanson part (datasheet numbers only: insertion loss 0.8 dB maximum, `tdk-hhm1907b1-datasheet` p3), the AD9237BCPZ-40 and the LT6231. TX, LO and PLL feed are shared, so decisions 1, 2 and 6 apply to both without change. The AD9237 is the noisier ADC, so the as-built noise figure and range are worse ({{fact:nf_built_1}} dB, {{fact:range_as_built_1}} m).
+```
+./run --native python3 analysis/33_rf_chain/run.py          # every model, to the loop's fixed point
+./run --native python3 analysis/33_rf_chain/run.py --check  # the committed data against the models, nothing written
+./run tools/build_report.py analysis/33_rf_chain            # this report and the deck
+```
 
-# 8. Open decisions and recommendations
-
-{{fact:decisions_md}}
-
-**Your next actions:** decide items 1 to 6; fetch the vendor files of item 7 (`docs/user-fetch.md`), after which `./run uv run python analysis/33_rf_chain/build_stages.py` and the rebuild below pick them up.
-
-# 9. Passive checks (step 4)
-
-{{table:passives_deck.csv}}
-
-The 18 pF blocks are {{fact:dc18_loss}} dB and the 10 pF blocks {{fact:dc10_loss}} dB at 5.8 GHz in the conservative stand-in model (a series resonance at {{fact:dc18_srf}} GHz, so inductive above it); against the 0.1 dB assumed in `stages.csv` the extra loss moves the receive noise figure by 0.003 dB. The 0.5 pF shunt C48 (C57) is {{fact:c_eff}} pF effective at 5.8 GHz. The 9.9 nH choke costs {{fact:chk_loss}} dB, the splitter is {{fact:split_s21}} dB per arm at S11 {{fact:split_s11}} dB, the pads {{fact:pad3_s21}} dB and {{fact:pad6_s21}} dB. The six benches are committed as an LTspice netlist and schematic (`sim/passives.net`, `sim/passives.asc`) with a test that both describe the same circuit; open the schematic with `./run --sim-gui ltspice analysis/33_rf_chain/sim/passives.asc`.
-
-# 10. Checks run, how to reproduce, known gaps
-
-- Level model and chain: `./run uv run pytest tests/test_level_plan.py -q`; passive checks: `./run uv run pytest tests/test_passives.py -q`; this report's numbers against the model: `./run uv run pytest tests/test_rf_report.py -q`.
-- Rebuild: `./run tools/build_report.py analysis/33_rf_chain` (add `--targets NAME` for another set; the level model is rerun for it and its files go to `build/NAME/`). The runbook with every step, command and input is `analysis/33_rf_chain/README.md`.
-- Known gaps: the DC-block loss (0.1 dB each), the 15 dB coupling and 0.5 dB output loss of Z1, the QPA9501 off-state isolation and the VCO maximum power are assumed or unpublished; the TRF37A73 noise figure and OP1dB and the PAT1220 attenuation are read from graphs (+-0.2 to 0.5 dB); the ADL5802 figures are at 5.5 GHz and VSET 4.8 V (the board's VSET bias is R49 2 k, R50 not fitted), and their gain includes a balun and a transformer the board does not have; the IF stage and the ADC noise are derived; the SKY65404, ADL5802 and PAT1220 S-parameter files and the TDK HHM1907B1 file are not on file. The sheet note for U9 on rx1 says IP1dB -3 dBm against the -0.5 dBm read here (finding {{fact:compress_rank}}). The Murata 18 pF file would replace the stand-in model of the DC blocks.
+The runbook (`analysis/33_rf_chain/README.md`) gives the command of each evaluation, the what-if runs (`run.py --set`) and
+where the outputs land.

@@ -1,16 +1,19 @@
-"""rf-01 step 5: the report and deck of analysis/33_rf_chain against the level model.
+"""ana-03 step 7: the report and deck of analysis/33_rf_chain against the models' data.
 
-The facts, tables and deck are written by analysis/33_rf_chain/figures.py from the level model (rfdata.Data).
-These tests read the committed model files (level_plan.json, levels.csv, passives.csv) by a different route and
-compare every headline number with the facts, the deck and the tables; check the status of the LO-drive and
-RX-compression checks, the ranking of the findings, that every recommendation is tied to a finding and labelled,
-that the report text resolves, that the deck has at most 20 slides as drawn on the template, and that the build
-follows a changed target set. Needs kicad-cli and Ghostscript for the sheet crops (run through ./run).
+figures.py (with methods.py) reads the committed results through rfdata.py and writes build/facts.json, build/uncertainty.json,
+the charts and tables in build/ and deck.yaml. These tests run it once, then check by a different route: every fact of
+writeup.md is defined; the headline facts against the data files (and against a second model where one exists); the deck
+carries its figures and tables; no level is quoted more finely than its uncertainty; the parts the deck names are on the
+schematic; freshness.yaml names the data the report reads and its check (run.py --check) passes. The design-review standard is
+tests/test_deck_standard.py; the physics of each model is tests/test_rf_chain.py and tests/test_level_plan.py.
+Needs kicad-cli and Ghostscript for the schematic crops (run through ./run).
 """
 import csv
-import importlib.util
 import json
+import math
+import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -19,251 +22,215 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 DIR = ROOT / "analysis" / "33_rf_chain"
-TEMPLATE = ROOT / "reports" / "templates" / "CPSL@Duke_Template.pptx"
-sys.path.insert(0, str(DIR))
-sys.path.insert(0, str(ROOT / "tools"))
+BUILD = DIR / "build"
 
 if not shutil.which("kicad-cli") or not shutil.which("gs"):
-    pytest.skip("kicad-cli and Ghostscript are needed for the sheet crops (run through ./run)", allow_module_level=True)
-
-import build_report  # noqa: E402
-import targets as tgt  # noqa: E402
+    pytest.skip("kicad-cli and Ghostscript are needed for the schematic crops (run through ./run)", allow_module_level=True)
 
 
-def _load_figures():
-    spec = importlib.util.spec_from_file_location("rf17_figures", DIR / "figures.py")
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = mod
-    spec.loader.exec_module(mod)
-    return mod
+def J(name):
+    return json.loads((DIR / name).read_text())
 
 
 @pytest.fixture(scope="module")
 def built():
-    fig = _load_figures()
-    return fig, fig.build("default")
+    r = subprocess.run([sys.executable, str(DIR / "figures.py")], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout[-1500:] + r.stderr[-2500:]
+    facts = json.loads((BUILD / "facts.json").read_text())
+    deck = yaml.safe_load((DIR / "deck.yaml").read_text())
+    return facts, deck
 
 
-@pytest.fixture(scope="module")
-def plan():
-    return json.loads((DIR / "level_plan.json").read_text())
+def f(facts, key):
+    return float(facts[key])
 
 
-def f2(x):
-    return f"{x:.2f}"
+def levels(scenario):
+    return {r["stage_id"]: r for r in csv.DictReader((DIR / "levels.csv").open()) if r["board"] == "2rx" and r["scenario"] == scenario}
 
 
-# ---------------------------------------------------------------- headline numbers against the committed model
-def test_headline_facts_match_the_committed_model(built, plan):
-    F = built[1]["facts"]
-    b2, b1 = plan["boards"]["2rx"], plan["boards"]["1rx"]
-    rx2, rx1 = b2["rx"]["rx_p1"], b1["rx"]["rx"]
-    assert F["target_set"] == plan["target_set"] == "default"
-    assert F["tx_typ"] == f2(b2["tx"]["typ_sma_dbm"]) == "24.43"
-    assert F["tx_short"] == f2(b2["tx"]["shortfall_db"])
-    assert F["tx_low"] == f2(b2["tx"]["low_sma_dbm"]) and F["tx_high"] == f2(b2["tx"]["high_sma_dbm"])
-    assert F["pa_m_high"] == f2(b2["tx"]["pa_margin_p1db_db"]["high"])
-    for k in ("typ", "low", "high"):
-        assert F[f"lo_{k}"] == f2(b2["lo"]["on"][k]["p_mixer_pins_dbm"])
-        assert F[f"lo_{k}_1"] == f2(b1["lo"]["on"][k]["p_mixer_pins_dbm"])
-    assert F["lo_off"] == f2(b2["lo"]["off"]["p_mixer_pins_dbm"])
-    assert F["pll_typ"] == f2(b2["pll"]["corners"]["typ"]["rfin_dbm"])
-    assert F["pll_low"] == f2(b2["pll"]["corners"]["low"]["rfin_dbm"])
-    assert F["leak_margin"] == f2(rx2["leakage"]["worst"]["margin_db"]) == "2.20"   # 2.17 at the 25 dBm-era 24.43 dBm; 24.4 dBm since 2026-12-08
-    assert F["leak_margin_1"] == f2(rx1["leakage"]["worst"]["margin_db"])
-    assert F["adc_strong_margin"] == f2(rx2["strong"]["adc_margin_db"])
-    assert F["adc_strong_margin_1"] == f2(rx1["strong"]["adc_margin_db"])
-    assert F["nf_mix_in"] == f2(rx2["nf"]["to_mixer_input_db"])
-    assert F["nf_ideal"] == f2(rx2["nf"]["with_if_amp_and_adc_db"])
-    assert F["nf_built_1"] == f2(rx1["nf"]["as_built_with_folding_db"])
-    assert F["range_as_built"] == f"{rx2['sensitivity']['as_built']['max_range_m']:.0f}"
-    assert F["range_ideal_filter_1"] == f"{rx1['sensitivity']['ideal_filter']['max_range_m']:.0f}"
-    assert F["pfd_mhz"] == "40" and F["pfd_limit"] == "32" and F["pfd_over"] == "8"
-    assert F["pfd_new"] == "20" and F["pfd_n_new"] == "290"
-    assert F["beat_target"] == f"{b2['beat']['target_max_range']['beat_hz'] / 1e6:.2f}" == "3.00"
-    assert F["r_nyq"] == f"{b2['beat']['range_at_output_nyquist_m']:.1f}"
+def stages():
+    return {r["stage_id"]: r for r in csv.DictReader((DIR / "stages.csv").open()) if "2rx" in r["boards"].split(",")}
 
 
-def test_hand_worked_report_numbers(built):
-    """Numbers worked by hand from the stage values, not through the model."""
-    F = built[1]["facts"]
-    # TX at the SMA: VCO +2.0 dBm, splitter arm -6.05, pad -2.92, C300 -0.1, PA +32.0, coupler -0.5
-    assert F["tx_typ"] == f2(2.0 - 6.05 - 2.92 - 0.1 + 32.0 - 0.5)
-    # PFD: 40 MHz reference, R counter 1, 8 MHz over the 32 MHz limit; R = 2 gives 20 MHz and N 5800 / 20
-    assert float(F["pfd_over"]) == 40 - 32 and float(F["pfd_new"]) == 40 / 2
-    assert int(F["pfd_n_now"]) == 5800 // 40 and int(F["pfd_n_new"]) == 5800 // 20
-    # leakage at the antenna port: 24.4 dBm (the target set) - 40 dB isolation; the U9 1 dB point is OP1dB 9.3 - gain 10.8 + 1
-    assert F["leak_ant"] == f2(24.4 - 40)
-    in_u9 = 24.4 - 40 + 13.0 - 0.1                         # after the LNA (+13.0 dB) and the C46 DC block
-    assert F["leak_margin"] == f2((9.3 - 10.8 + 1) - in_u9)
-
-
-def test_every_level_row_of_the_report_is_in_levels_csv(built):
-    """levels_txlo.csv and levels_rx.csv rows carry the in, gain and out numbers of levels.csv."""
-    rows = list(csv.DictReader((DIR / "levels.csv").open()))
-    key = {(r["board"], r["scenario"], r["stage_id"]): r for r in rows}
-    fig = built[0]
-    for sid in fig.TXS:
-        r = key[("2rx", "tx_typ", sid)]
-        line = next(x for x in csv.reader((fig.BUILD / "levels_txlo.csv").open()) if x[1] == fig.NAME[sid] and x[2] == r["refdes"])
-        assert line[3] == f"{float(r['p_in_dbm']):.2f}" and line[4] == f"{float(r['gain_db']):.2f}" and line[5] == f"{float(r['p_out_dbm']):.2f}"
-    for sid in fig.RXS:
-        r = key[("2rx", "rx_p1_leakage", sid)]
-        line = next(x for x in csv.reader((fig.BUILD / "levels_rx.csv").open()) if x[0] == fig.NAME[sid] and x[1] == r["refdes"])
-        assert line[4] == f"{float(r['p_in_dbm']):.2f}" and line[3] == f"{float(r['cum_nf_db']):.2f}"
-
-
-# ---------------------------------------------------------------- explicit pass, marginal or fail
-def test_lo_drive_and_rx_compression_have_an_explicit_status(built, plan):
-    rows = {r[0]: r for r in csv.reader((built[0].BUILD / "checks.csv").open())}
-    lo_on, lo_off = rows["LO drive at the ADL5802, PA on"], rows["LO drive at the ADL5802, PA off"]
-    comp = rows["RX compression, TX leakage"]
-    allowed = {"pass", "marginal", "fail"}
-    assert lo_on[3] in allowed and lo_off[3] in allowed and comp[3] in allowed
-    b2 = plan["boards"]["2rx"]
-    assert lo_on[3] == b2["lo"]["status"] == "fail"       # worst case incl. the splitter bound (ana-03 step 2); the datasheet-spread high corner alone is marginal
-    assert lo_off[3] == b2["lo"]["off"]["status"] == "fail"
-    assert comp[3] == b2["rx"]["rx_p1"]["compression"]["status"] == "marginal"
-    # the rule: fail below 0 dB, marginal below 3 dB, else pass, on the typical and worst numbers
-    assert b2["lo"]["on"]["typ"]["status"] == "pass" and b2["lo"]["on"]["high"]["status"] == "marginal"
-    assert 0 <= b2["rx"]["rx_p1"]["leakage"]["worst"]["margin_db"] < 3
-
-
-def test_every_check_has_a_status_word(built):
-    for r in csv.reader((built[0].BUILD / "checks.csv").open()):
-        if r[0] != "Check":
-            assert r[3] in {"pass", "marginal", "fail", "info"}, r
-
-
-# ---------------------------------------------------------------- findings and decisions
-def test_findings_ranked_by_risk_with_sources(built):
-    fs = built[1]["findings"]
-    order = {"high": 0, "medium": 1, "low": 2}
-    assert [order[f["risk"]] for f in fs] == sorted(order[f["risk"]] for f in fs)
-    assert [f["rank"] for f in fs] == list(range(1, len(fs) + 1))
-    assert {f["id"] for f in fs} >= {"pfd", "lo_off", "compress", "range", "tx_power", "sens", "adc_fs", "drive", "passives", "labels"}
-    for f in fs:
-        assert f["what"].strip() and f["where"].strip() and f["source"].strip() and f["short"].strip()
-        assert f["boards"] in ("2-RX", "1-RX", "Both")
-        # findings are kept apart from recommendations
-        assert "recommend" not in f["what"].lower() and "should" not in f["what"].lower().split()
-    by = {f["id"]: f for f in fs}
-    assert by["pfd"]["risk"] == by["lo_off"]["risk"] == "high"
-    assert by["labels"]["risk"] == "low"
-
-
-def test_every_finding_source_names_a_file_or_a_datasheet_page(built):
-    manifest = yaml.safe_load((ROOT / "datasheets" / "manifest.yaml").read_text())
-    ids = {e["id"] for e in manifest["entries"]}
-    for f in built[1]["findings"]:
-        cited = [w for w in f["source"].replace(";", " ").replace(",", " ").split() if w.startswith(("adi-", "ti-", "qorvo-", "skyworks", "tdk-"))]
-        for c in cited:
-            assert c in ids or any(i.startswith(c) for i in ids), f"{f['id']}: {c} is not a par-02 manifest id"
-        assert cited or "level_plan.json" in f["source"] or "stages.csv" in f["source"] or "passives" in f["source"], f["id"]
-
-
-def test_decisions_are_recommendations_tied_to_findings(built):
-    fs, ds, F = built[1]["findings"], built[1]["decisions"], built[1]["facts"]
-    ids = {f["id"] for f in fs}
-    assert len(ds) == int(F["n_decisions"]) >= 7
-    for x in ds:
-        assert x["finding"] in ids and x["options"].strip() and x["rec"].strip() and x["closes"].strip()
-    assert F["decisions_md"].count("Recommendation (labelled; the choice is yours)") == len(ds)
-    # the user's decisions are not made by the report: no decision text says it was applied
-    assert "applied" not in F["decisions_md"].lower()
-
-
-# ---------------------------------------------------------------- report text and deck
-def test_report_text_resolves(built):
-    ts = tgt.load("default")
-    assert build_report.check_report(DIR, ts) == []
-    text = build_report.expand_report((DIR / "writeup.md").read_text(), DIR / "build", ts)
-    assert "{{" not in text
-    assert "Target set used" in text and "default" in text
-    for must in ("Findings ranked by risk", "Open decisions and recommendations", "LO-drive check", "RX compression check"):
-        assert must in text
-
-
-def test_report_shows_the_sheets_with_refdes(built):
+# ----------------------------------------------------------------------------------- the report text resolves
+def test_every_fact_and_table_of_the_writeup_is_defined(built):
+    facts, _ = built
     text = (DIR / "writeup.md").read_text()
-    crops = built[1]["crops"]
-    assert len(crops) == 6
-    for name in crops:
-        assert f"build/{name}" in text
-        assert (DIR / "build" / name).stat().st_size > 5000
-    for ref in ("U10", "U14", "Z1", "U3", "U9", "U11", "U29", "U26", "U45", "U1"):
-        assert ref in text
-    assert crops["sch_mixer_1rx.png"]["sheet"].startswith("kicad-1rx/")
-    assert crops["sch_tx_pa.png"]["sheet"].startswith("kicad/")
+    used = set(re.findall(r"\{\{fact:(\w+)\}\}", text))
+    assert used, "writeup.md quotes no fact"
+    assert not used - set(facts), f"facts used in writeup.md but not defined: {sorted(used - set(facts))}"
+    for t in re.findall(r"\{\{table:([\w.]+)\}\}", text):
+        assert (BUILD / t).exists(), t
+    for img in re.findall(r"\]\((build/[\w.]+)\)", text):
+        assert (DIR / img).exists(), img
 
 
-def test_deck_has_at_most_20_slides_as_drawn_and_fits(built):
-    deck = yaml.safe_load((DIR / "deck.yaml").read_text())
+def test_every_fact_has_a_recorded_source(built):
+    facts, _ = built
+    rows = {r["fact"] for r in csv.DictReader((BUILD / "facts_sources.csv").open())}
+    missing = sorted(k for k in facts if k not in rows and k != "n_slides")     # the slide count is the deck's own
+    assert not missing, f"facts without a source row: {missing}"
+
+
+# ----------------------------------------------------------------------------------- headline facts by a second route
+def test_tx_power_agrees_between_the_tx_model_and_the_level_model(built):
+    """tx.json is the TX analysis of record; the level model's cascade (levels.csv) reaches the same typical power within the
+    TX uncertainty, and the margin is the power minus the requirement."""
+    facts, _ = built
+    tx = J("tx.json")
+    assert f(facts, "tx_typ") == pytest.approx(tx["judged"]["typ"]["sma_dbm"], abs=0.05)
+    assert f(facts, "tx_typ") == pytest.approx(float(levels("tx_typ")["tx_out"]["p_out_dbm"]), abs=tx["uncertainty"]["rss_db"])
+    assert f(facts, "tx_margin_typ") == pytest.approx(f(facts, "tx_typ") - f(facts, "tx_req"), abs=0.11)
+    assert f(facts, "tx_temp_low") < f(facts, "tx_tol_low") < f(facts, "tx_min25") < f(facts, "tx_typ")   # hotter and lower is worse
+    assert f(facts, "tx_margin_worst") == pytest.approx(f(facts, "tx_req") - f(facts, "tx_temp_low"), abs=0.11)
+
+
+def test_lo_drive_by_hand_from_the_pa_output_and_the_coupler(built):
+    """LO at the mixer = PA output - the field-solved drop from the PA output to the LO pad (coupler.json) + the gains of the LO
+    pad, the balun and the DC block (stages.csv)."""
+    facts, _ = built
+    st = stages()
+    pa_out = float(levels("lo_pa_on_typ")["pa"]["p_out_dbm"])
+    drop = J("coupler.json")["lo_drop_from_pa_output_db"]["5.80"]
+    lo = pa_out - drop + sum(float(st[k]["gain_db"]) for k in ("pad_lo", "balun_lo", "dcblock_lo"))
+    assert f(facts, "lo_typ") == pytest.approx(lo, abs=0.15)
+    assert f(facts, "lo_low_margin") == pytest.approx(f(facts, "lo_low") - f(facts, "lo_min"), abs=0.11)
+
+
+def test_isolation_needed_follows_from_the_margin_at_the_placeholder(built):
+    """Every dB of isolation is a dB of margin: the isolation for a 3 dB margin = placeholder - margin at the placeholder + 3."""
+    facts, _ = built
+    for iso, m in (("iso_typ", "u9_m_typ"), ("iso_worst", "u9_m_worst")):
+        assert f(facts, iso) == pytest.approx(f(facts, "iso_placeholder") - f(facts, m) + 3.0, abs=0.15)
+    assert f(facts, "iso_worst") > f(facts, "iso_placeholder") > 0       # the placeholder is short at the worst case
+
+
+def test_splitter_and_receive_facts_match_their_files(built):
+    facts, _ = built
+    sp, rx = J("splitter.json"), J("rx_path.json")
+    assert f(facts, "split_tx_lo") == pytest.approx(sp["tx"]["min_db"], abs=0.05)
+    assert f(facts, "split_tx_hi") == pytest.approx(sp["tx"]["max_db"], abs=0.05)
+    assert f(facts, "split_tx_lo") < f(facts, "split_typ") < f(facts, "split_tx_hi")
+    typ = rx["paths"]["rx_p1"]["typ"]
+    assert f(facts, "rx_gain_typ") == pytest.approx(typ["gain_to_mixer_output_db"], abs=0.05)
+    # both sidebands of the front-end noise count: higher than counted once, by the stored difference
+    assert f(facts, "rx_nf_typ") - f(facts, "rx_nf_single") == pytest.approx(typ["both_minus_single_db"], abs=0.11)
+    assert f(facts, "mix_dc_typ") < f(facts, "mix_dc_min")                # the finding: below the asked bias
+
+
+# ----------------------------------------------------------------------------------- the deck carries the figures and tables
+def _all_strings(x):
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, list):
+        for v in x:
+            yield from _all_strings(v)
+    elif isinstance(x, dict):
+        for v in x.values():
+            yield from _all_strings(v)
+
+
+def test_deck_carries_its_figures_and_tables(built):
+    _, deck = built
     slides = deck["slides"]
-    ts = tgt.load("default")
-    with_t = build_report.with_targets_slide(slides, DIR / "build", ts, True, template=True)
-    assert len(with_t) <= 20
-    titles = [s["title"] for s in with_t]
-    assert any("How to reproduce" in t for t in titles)
-    assert any(t.startswith("Design targets") for t in titles)          # the target set is printed
-    assert titles[0].startswith("RF level plan")
-    if not TEMPLATE.is_file():
-        pytest.skip("reports/templates/CPSL@Duke_Template.pptx is not committed; keep a copy there")
-    d = build_report.dt.draw_template_deck(TEMPLATE, with_t, DIR / "build")
-    assert d.problems == []
-    assert len(d.prs.slides) <= 20, f"{len(d.prs.slides)} slides as drawn (a long table is split over slides)"
+    figs = [s["figure"] for s in slides if s.get("figure")]
+    for fig in figs:
+        assert (BUILD / fig).exists(), fig
+    for name in ("rf_chain.png", "tx_cases.png", "iso.png", "split_options.png", "lo.png", "mixer_dc.png", "esd_options.png", "harm_filter.png"):
+        assert name in figs, f"the deck does not show {name}"
+    tables = [s["table"] for s in slides if s.get("table")]
+    for t in tables:
+        assert (BUILD / t).exists(), t
+    for name in ("stages_deck.csv", "levels_deck.csv", "tx_cases.csv", "rx_cases.csv", "handover.csv", "coupler_spots.csv", "passives_deck.csv"):
+        assert name in tables, f"the deck does not carry {name}"
+    # one Methods group per evaluation, each with a schematic crop or board picture and a chart
+    tags = {}
+    for s in slides:
+        m = re.match(r"Method (\d+): ", str(s.get("tag", "")))
+        if m:
+            tags.setdefault(int(m.group(1)), []).append(s)
+    assert sorted(tags) == [1, 2, 3, 4, 5, 6]
+    for n, group in tags.items():
+        pics = [s["figure"] for s in group if s.get("figure")]
+        assert any(p.startswith(("m_sch_", "m_board_")) for p in pics), f"Method {n} pictures no part"
+        assert len(pics) >= 2, f"Method {n} has no chart beside its picture"
+    assert deck["standard"] == "design-review" and deck["targets"] is False
 
 
-def test_deck_is_current(built):
-    fig, r = built
-    head = "# Written by figures.py from the level model and findings.py; edit those, not this file.\n"
-    want = head + yaml.safe_dump({"template": fig.TEMPLATE, "slides": r["slides"]}, sort_keys=False, allow_unicode=True, width=10_000)
-    assert (DIR / "deck.yaml").read_text() == want
+def test_slide_numbers_are_all_substituted(built):
+    _, deck = built
+    left = [s for s in _all_strings(deck["slides"]) if "@@" in s]
+    assert not left, left[:3]
 
 
-def test_deck_numbers_are_the_models(built, plan):
-    deck = yaml.safe_load((DIR / "deck.yaml").read_text())
-    text = json.dumps(deck["slides"])
-    b2 = plan["boards"]["2rx"]
-    for want in (f2(b2["tx"]["typ_sma_dbm"]), f2(b2["lo"]["on"]["typ"]["p_mixer_pins_dbm"]), f2(b2["lo"]["off"]["p_mixer_pins_dbm"]),
-                 f2(b2["rx"]["rx_p1"]["leakage"]["worst"]["margin_db"]), "40 MHz", "32 MHz"):
-        assert want in text, want
-    slide_titles = [s["title"] for s in deck["slides"]]
-    for need in ("Result at a glance", "Block diagram", "Level table", "Margins", "Findings ranked by risk", "Open decisions"):
-        assert any(need in t for t in slide_titles), need
+# ----------------------------------------------------------------------------------- no level finer than its uncertainty
+def _decimals(text):
+    m = re.search(r"\.(\d+)$", text.strip())
+    return len(m.group(1)) if m else 0
 
 
-# ---------------------------------------------------------------- the target set drives the numbers
-def test_build_follows_a_changed_target_set(tmp_path, monkeypatch, built):
-    base = yaml.safe_load((ROOT / "analysis" / "targets" / "default.yaml").read_text())
-    alt = json.loads(json.dumps(base))
-    alt["name"] = "rfcheck"
-    alt["performance"]["tx_rx_isolation_db"]["value"] = 50
-    alt["design"]["tx_power_dbm"]["value"] = 20
-    (tmp_path / "rfcheck.yaml").write_text(yaml.safe_dump(alt))
-    monkeypatch.setattr(tgt, "TARGETS_DIR", tmp_path)
-    fig = built[0]
-    out = DIR / "build" / "rfcheck"
-    try:
-        d = fig.rfdata.Data("rfcheck")
-        fs, ds = fig.prepare(d)
-        F = fig.facts(d, fs, ds, built[1]["crops"])
-        assert F["target_set"] == "rfcheck" and F["iso"] == "50" and F["tx_target"] == "20"
-        # leakage at the antenna: the PA does not reach 25 dBm, so min(20, 24.43) = 20 dBm less 50 dB isolation
-        assert F["leak_ant"] == f2(20 - 50)
-        assert F["leak_margin"] != built[1]["facts"]["leak_margin"]
-        assert float(F["leak_margin"]) > 3                              # 20 dB less leakage: the gain block passes
-        assert F["leak_status"] == "pass"
-        assert (out / "levels.csv").is_file() and (out / "level_plan.json").is_file()
-        # a finding whose check passes under this set drops to low risk
-        assert {f["id"]: f["risk"] for f in fs}["compress"] == "low"
-        # the checks table follows too
-        rows = {r[0]: r for r in fig.checks_rows(d)}
-        assert rows["RX compression, TX leakage"][3] == "pass"
-    finally:
-        shutil.rmtree(out, ignore_errors=True)
+def test_no_level_fact_is_quoted_finer_than_its_uncertainty(built):
+    """Each level fact carries the decimals of its uncertainty's first significant digit, no more (0.55 dB: one decimal)."""
+    unc = json.loads((BUILD / "uncertainty.json").read_text())
+    assert {"tx_typ", "lo_typ", "rfin_typ", "iso_worst", "z1_cpl", "rx_gain_typ", "rx_nf_typ"} <= set(unc)
+    for k, v in unc.items():
+        u = v["uncertainty_db"]
+        allowed = max(0, -math.floor(math.log10(u)))
+        assert _decimals(v["value"]) <= allowed, f"{k} = {v['value']} quoted finer than its {u} dB uncertainty"
+    assert J("tx.json")["uncertainty"]["rss_db"] >= 0.1         # so no TX level carries two decimals
 
 
-def test_default_set_files_unchanged_by_the_build(built):
-    """Building the default set writes no levels.csv or level_plan.json (they are committed and tested)."""
-    assert not (DIR / "build" / "default").exists()
+def test_no_dbm_level_on_the_deck_or_in_the_report_has_two_decimals(built):
+    facts, deck = built
+    texts = list(_all_strings(deck["slides"]))
+    text = (DIR / "writeup.md").read_text()
+    texts.append(re.sub(r"\{\{fact:(\w+)\}\}", lambda m: str(facts.get(m.group(1), "")), text))
+    fine = sorted({m.group(0) for t in texts for m in re.finditer(r"-?\d+\.\d{2,} ?dBm", t)})
+    assert not fine, f"dBm levels quoted to two decimals or more: {fine[:6]}"
+    for t in ("levels_deck.csv", "tx_cases.csv", "handover.csv"):
+        for row in csv.reader((BUILD / t).open()):
+            for cell in row[1:]:
+                assert not re.fullmatch(r"-?\d+\.\d{2,}", cell), f"{t}: {cell}"
+
+
+# ----------------------------------------------------------------------------------- the deck follows the netlist
+def _schematic_refs():
+    refs = set()
+    for p in (ROOT / "kicad").glob("*.kicad_sch"):
+        refs |= set(re.findall(r'\(property "Reference" "([A-Z]+\d+)"', p.read_text()))
+    return refs
+
+
+def test_the_parts_the_deck_names_are_on_the_schematic_through_the_chain_file(built):
+    """The system picture's refdes come from stages.csv, whose chain file tests/test_level_plan.py holds against the netlist; here
+    each refdes the deck draws or crops is on today's schematic and in chain.yaml."""
+    sys.path.insert(0, str(DIR))
+    import methods
+    refs = _schematic_refs()
+    chain = (DIR / "chain.yaml").read_text()
+    st = stages()
+    drawn = {x for sid in ("vco", "split_in", "split_tx", "split_pll", "pad_tx", "pa", "coupler", "tx_out", "pll", "pad_lo", "balun_lo",
+                           "p1_sma", "p1_lna", "p1_gain", "p1_balun", "mixer") for x in re.split(r"[ ,]+", st[sid]["refdes"]) if x}
+    cropped = {r for _, rs, _ in methods.SCH.values() for r in rs}
+    for r in sorted(drawn | cropped):
+        assert r in refs, f"{r} is not on kicad/*.kicad_sch"
+    for r in sorted(drawn):
+        assert re.search(rf"\b{r}\b", chain), f"{r} is drawn but not in chain.yaml"
+
+
+# ----------------------------------------------------------------------------------- freshness and the one command
+def test_freshness_names_the_data_the_report_reads_and_run_py_as_its_check():
+    fr = yaml.safe_load((DIR / "freshness.yaml").read_text())
+    read = set(re.findall(r'R\.J\(n\) for n in \(([^)]*)\)', (DIR / "figures.py").read_text(), re.S)[0].replace('"', "").replace("\n", " ").replace(" ", "").split(","))
+    read |= {"stages.csv", "levels.csv"}
+    assert {x for x in read if x} <= set(fr["data"]), sorted({x for x in read if x} - set(fr["data"]))
+    assert fr["check"].split()[:2] == ["python3", "analysis/33_rf_chain/run.py"] and "--check" in fr["check"]
+    for p in fr["data"] + [i for i in fr["inputs"] if "*" not in i]:
+        assert (DIR / p).exists(), p
+
+
+def test_run_py_check_passes_on_the_committed_data():
+    r = subprocess.run([sys.executable, str(DIR / "run.py"), "--check"], cwd=ROOT, capture_output=True, text=True, timeout=900)
+    assert r.returncode == 0, r.stdout[-2500:] + r.stderr[-1500:]
+    assert "up to date" in r.stdout
