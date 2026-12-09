@@ -1,5 +1,5 @@
 # par-22: 2-RX parts decks: deck 13 as the one review of changes to the existing board, deck 14 as availability and buying, the FPGA purchase recorded
-Status: proposed
+Status: approved
 Goal: parts
 Node: any
 Deliverable: slides
