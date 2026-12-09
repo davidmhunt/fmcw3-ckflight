@@ -31,6 +31,17 @@ and level (or why no level can be given), and rebuilds for another target set.
 5. Report and deck with runbook: the plan chart, the in-band list ranked by margin, the
    bench captures that would confirm each prediction (for the bring-up procedure), and the
    options for the register.
+   Of this step do here only the tests and the retiring of superseded folders; the deck, the
+   runbook and the records are steps 6 to 8 (split 2026-12-09 to keep each agent small).
+6. Review data and deck: `analysis/NN_name/review.yaml` for `tools/deckkit.py` (evaluations,
+   system picture, corners and anchor, checks with their three cases and limit types, decisions
+   with cost and consequence, risks), the chart functions, the writeup; iterate with
+   `--deck-only`, build the PDF once.
+7. Runbook and what-if: `run.py` on `tools/analysis_kit.py`, the README from the template with
+   three worked what-if examples and their output, the batch and GUI command of each simulated
+   circuit, `freshness.yaml`, the MANUAL index row.
+8. Records: `docs/findings.md` through its register file, the rows of
+   `docs/board-parameters.md` this directive names, and what it cannot show as findings.
 
 ## Acceptance
 - Every source row cites where its frequency comes from.
@@ -51,3 +62,5 @@ and level (or why no level can be given), and rebuilds for another target set.
   list for the 2-RX replaces the per-board lists.
 - 2026-12-08: the slide cap left the Acceptance (the user lifted it: "expanding it as needed");
   the deck is graded against docs/design-review-decks.md with its Methods section.
+- 2026-12-09: the final step split into four (tests; review data and deck through the kit;
+  runbook and what-if; records) so each agent stays small (the user's efficiency plan).

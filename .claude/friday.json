@@ -1,5 +1,5 @@
 {
-  "bash_file_io": "deny",
+  "bash_file_io": "allow",
   "rules": [
     "Before changing anything under `kicad/`, run `./run --native tools/kicad_ipc.py status`. `closed`: file-level edits are allowed. `other`: stop and ask the user. `ipc`: board edits go only through `tools/kicad_ipc.py` (IPC), as one undoable commit, never saving, and only while the Schematic Editor is closed (the tool refuses otherwise; KiCad 10 freezes); the user reviews in the GUI and saves. Schematic edits are never live on KiCad 10 (no schematic API until KiCad 11). (Amended after the fnd-06 live trial; see `docs/kicad-ipc.md`.)",
     "Never write `kicad/*.kicad_sch` or `kicad/*.kicad_pcb` directly while KiCad has the project open.",
@@ -10,6 +10,7 @@
     "Electrical design decisions (part and footprint choice, routing, placement, ordering, sending to a fab) are the user's: prepare options and evidence, do not decide or apply them unless a directive states the decided change.",
     "Never Verify on an exact DRC warning count: `solder_mask_bridge` jitters by +/-1 on identical input.",
     "An analysis write-up source is `analysis/NN_name/writeup.md`, never `report.md` or another report-named file: Claude Code refuses to let subagents write report files. Built outputs stay `reports/NN_name.pdf` and `.pptx`.",
-    "A directive that adds or changes a tool, a software download or a `./run` mode updates `MANUAL.md` in the same directive; the reviewer treats a stale manual as a gap."
+    "A directive that adds or changes a tool, a software download or a `./run` mode updates `MANUAL.md` in the same directive; the reviewer treats a stale manual as a gap.",
+    "Bash may read and search files (`grep`, `cat`, `head`, `sed -n`, `wc`, `find`): prefer one search to opening files one by one (the user, 2026-12-09, for speed). Files are created and changed only with Edit and Write, never with redirects, heredocs, `sed -i`, `tee` or `cp` over a tracked file."
   ]
 }
