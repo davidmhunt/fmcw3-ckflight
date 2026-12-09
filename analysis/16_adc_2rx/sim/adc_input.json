@@ -1043,16 +1043,16 @@
     "0": 0.0010255875951461007,
     "60": 0.002051175190292201
    },
-   "ghost_above_floor_db": 22.28208465538036,
+   "ghost_above_floor_db": 26.261484742100734,
    "ghost_dbfs": -86.5,
-   "per_bin_floor_dbfs": -108.78208465538036,
+   "per_bin_floor_dbfs": -112.76148474210073,
    "phase_err_deg": 0.003221978454523813,
    "sfdr_dbfs": 86.5,
    "xt_db": -85.0
   },
   "assumptions": "FFT of one chirp after decimation (N = sample_rate x chirp_duration, both target values), no window loss; ghost = the 2nd or 3rd harmonic of a near-full-scale beat tone at 2x or 3x its range, at the datasheet SFDR; angle error for two RX antennas lambda/2 apart (an assumption: the spacing is not set) and equal channel amplitudes, worst-case coupling phase: phase error atan(10^(xt/20)), angle error = phase error / (pi cos theta)",
   "beat_hz_per_m": 2001.3845711889123,
-  "fft_gain_db": 30.0,
+  "fft_gain_db": 33.979400086720375,
   "ghost_band": {
    "h2_max_range_m": 249.82704833333332,
    "h3_max_range_m": 166.55136555555555
@@ -1064,14 +1064,14 @@
     "0": 5.767302879592462e-05,
     "60": 0.00011534605759184921
    },
-   "ghost_above_floor_db": 19.22428422114416,
+   "ghost_above_floor_db": 23.203684307864535,
    "ghost_dbfs": -90.0,
-   "per_bin_floor_dbfs": -109.22428422114416,
+   "per_bin_floor_dbfs": -113.20368430786453,
    "phase_err_deg": 0.00018118516357554937,
    "sfdr_dbfs": 90.0,
    "xt_db": -110.0
   },
-  "n_fft": 2000,
+  "n_fft": 5000,
   "shared_ref": [
    "adi-ad9238-datasheet",
    19,
@@ -1107,17 +1107,17 @@
   },
   "target_status": {
    "chirp_bandwidth_hz": "set",
-   "chirp_duration_s": "assumed",
+   "chirp_duration_s": "open",
    "freq_max_ghz": "set",
    "freq_min_ghz": "set",
-   "sample_rate_hz": "assumed"
+   "sample_rate_hz": "derived"
   },
   "targets": {
    "chirp_bandwidth_hz": 300000000,
    "chirp_duration_s": 0.001,
    "freq_max_ghz": 5.9,
    "freq_min_ghz": 5.6,
-   "sample_rate_hz": 2000000
+   "sample_rate_hz": 5000000
   }
  },
  "vcm_bias": {

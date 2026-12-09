@@ -4,7 +4,7 @@ targets: false
 slides:
 - layout: title
   title: 'Runbooks: how to rerun and inspect every analysis'
-  subtitle: 12 analyses, 86 commands run, 16 known gaps (par-19)
+  subtitle: 14 analyses, 86 commands run, 16 known gaps (par-19)
   subtitle_pt: 22
 - layout: bullet
   title: Result at a glance
