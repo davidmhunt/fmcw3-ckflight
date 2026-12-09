@@ -55,6 +55,8 @@ decisions on slide 2 and the bottom line on slide 3 (test).
    - **The system picture**: the subsystem as one diagram (the power tree with each rail, its
      source and its load current; the RF chain with its levels; the clock tree), drawn from the
      netlist, with every Gap, Marginal and Decision-needed item numbered on it where it sits.
+   For a timing analysis (sequencing, the clock, digital timing) the system picture is the
+   chain of enables and events and, with it, a timing diagram with the limits drawn.
    - **The corners**: a table of every varied parameter, its range and source, and which
      combination forms the worst case; and the anchor the model was compared with (the upstream
      board on hardware, an evaluation-board figure, a limiting case) and how close it came.
@@ -71,6 +73,14 @@ decisions on slide 2 and the bottom line on slide 3 (test).
      number) / Options (each with its cost) / Recommendation / Status (the only place for dates);
    - a part is named with its role the first time on a slide ("U22, the 5 V regulator of the
      PA"), and a requirement tag is followed by the requirement in words;
+   - the Limit row states the limit's type: absolute maximum, recommended operating range, a
+     latch-up or short-circuit test figure, or a recommendation (audit of ana-02: a latch-up
+     immunity figure was used as a continuous rating);
+   - when the margin is smaller than the model's uncertainty, the uncertainty is shown beside it
+     and the status follows from it: Marginal covers a result within the uncertainty on either
+     side of the limit;
+   - a slide that proposes a fix shows what is left at every condition checked and says whether
+     the fix closes the item;
    - one status per slide: a slide marked Meets holds no Gap row, and an item whose
      recommendation is to wait for data is Not checked yet or Decision needed, not Gap;
    - a Decision-needed item shows what changes with each option (the result against the option
@@ -127,6 +137,10 @@ decisions on slide 2 and the bottom line on slide 3 (test).
 - Charts: the limit drawn and labelled, the failing item highlighted, every category labelled, no
   note printed over an axis or another label, text no smaller than the slide body, and a one-line
   reading under the chart.
+- Comparisons with earlier analyses, superseded results and change records go to one Backup
+  slide; the main deck states today's result.
+- A slide reference in the bottom line points to the slide of that item (the build fills the
+  number from the slide's key, never typed).
 - No finding ids ("P13"), "the review", "on file" or "the sheet" in the body: say what it is
   ("the 100 mA assumed for the header"). Ids go in the Sources line.
 - Dates only in a Status row or a footnote; a stock number carries the day of the check, the time

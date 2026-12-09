@@ -132,6 +132,12 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
     electrical corner is clamped at the part's rated maximum: a part hotter than its rating is a
     thermal finding of ana-01, not an electrical corner, and a result that exists only above the
     rating is reported as such and is not the headline.
+    The worst corner is found, not assumed: where a result depends on several tolerances the
+    model evaluates every sign combination (or the monotonic direction is proved in a test); a
+    tolerance that is defined is applied. A part with no derating curve takes a bounded,
+    physical range with its source (never zero, never above what the dielectric class allows);
+    corners of independent parts are not tied to one flag, so mixed cases run. (Audit of
+    ana-02: the reported worst case of the 1V8 ramp was 52 ms where the true corner gives 63 ms.)
   - Model validity. Every modelled headline states its range of validity and is compared with an
     anchor that does not come from the model: the upstream board's behaviour on hardware
     (`docs/surveys/upstream-survey.md`, the firmware as built), a vendor evaluation-board figure,
@@ -156,6 +162,12 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
     changed against the committed result, and the runbook has a "What if" section with three
     worked examples. Every number in the writeup and the deck comes from a data file through a
     fact or a table, so a rerun changes the slides.
+    Run time is a requirement: the whole analysis reruns cold in about 15 minutes and one
+    what-if case in about a minute. A sweep is designed for that (what can be computed
+    analytically is; a simulation runs once per distinct corner, only over the time window that
+    matters; every case is cached by the hash of its netlist and shared between scripts; at most
+    4 parallel jobs), and a long run that cannot be avoided is recorded with
+    `friday result write` and not rerun by Verify. (Audit of ana-02: about 500 transients, hours.)
     From the rerun-and-modify trial of 2026-12-08 (audit section 4), each analysis folder also has:
     one driver `run.py` that runs its models in order, iterates any loop between them until it
     converges and stops on the first failure (`--from NAME`, `--set`, `--whatif NAME` writing to
@@ -215,3 +227,6 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
   rule changed (decks 31 and 32 are pending: ana-12 and the audit fix of ana-02).
 - 2026-12-08: the user asked for the audit of ana-01 to be repeated for every analysis and for
   the rules to follow what it teaches; the "Audit after each analysis" rule added.
+- 2026-12-09: lessons of the ana-02 audit added to the Audit rules (the worst corner searched, bounded
+  derating, mixed corners, run time) and to the deck standard (the limit's type, margin against
+  uncertainty, what a fix leaves, the timing diagram, history in Backup).
