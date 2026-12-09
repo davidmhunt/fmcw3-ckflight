@@ -9,8 +9,10 @@ deck that sets `standard: design-review` in its `deck.yaml`.
 
 ## Order of the deck
 
-1. **Title.** What was reviewed, the board ("2-RX board"), and the subtitle
-   "Prepared by: David Hunt". No directive ids, no "Rev A" unless the board revision is meant.
+1. **Title.** What was reviewed and the board ("2-RX board") in the title; the subtitle is only
+   "Prepared by: David Hunt", directly above the lab lines of the template, with no description
+   or record date (the user, 2026-12-08, on deck 13; test). No directive ids, no "Rev A" unless
+   the board revision is meant.
 2. **Purpose and decisions needed** (one slide). Two short blocks: what this review covers (and
    what it does not, in one line), and the decisions asked of the reviewer, numbered, each one
    line with the recommendation. If nothing is asked, say so.
@@ -53,5 +55,10 @@ deck that sets `standard: design-review` in its `deck.yaml`.
 - Repetitive items are aggregated: ten lines with the same finding ("DigiKey has no second
   source") are one row with a count, not ten slides.
 - At most 30 slides before Backup (test); Backup is not limited.
+- Reference decks (the parts decks 13 and 14, the user 2026-12-08: "I wanted information on each
+  part/decision so that I could remind myself of everything") set `reference: true` in
+  deck.yaml: they keep one slide per part or decision, are not aggregated and have no slide limit.
+  They still open on purpose and decisions and the bottom line, order the item slides by
+  importance (decisions and risks first) and end on risks and actions.
 - The user may edit the built `.pptx` by hand. Before a rebuild, copy it to `reports/temp/` and
   fold the edits into the source (plain text files and generators), so the next build keeps them.
