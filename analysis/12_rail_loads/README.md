@@ -4,6 +4,12 @@ par-11: does the Coilank APS0650M330A (L5, L6, L7) hold the real operating curre
 (U18) and 5V6 (U19) on the 2-RX (`kicad/`) and the 1-RX (`kicad-1rx/`) boards? The rail load budget, the inductor
 ripple and peak, and the pass marks. Python models only; no circuit simulation. Archived report (`archive: true`).
 
+**Superseded by `analysis/31_power` (ana-01).** The canonical power-tree model is `analysis/31_power`: it covers the 2-RX
+board only, from the netlist, with the bucks, regulators, thermal, temperature audit and 12 V input. This folder is
+retired: `fallback: true` takes it out of the `build_all` set, and its test file (`test_rail_loads`) is removed.
+The 1-RX board is shelved. Its `sim/*.json` files stay because `analysis/15_rx1_powerup` and `analysis/16_adc_2rx` read
+them; its last report stays in `reports/archive/`.
+
 ## Rebuild everything
 
 ```
@@ -27,7 +33,7 @@ equations below.
    beads, 0 ohm links, the RF chokes and the LDOs to every part it feeds; an LDO passes its load plus its ground
    current back to its input rail. On the 1-RX the decided changes of `parts/rx1_changes.csv` are applied on paper.
    - `./run python3 analysis/12_rail_loads/consumers.py --check`
-   - Writes `sim/consumers.json`. Test: `test_rail_sum_equals_consumer_table` in `tests/test_rail_loads.py`.
+   - Writes `sim/consumers.json`.
 2. **Current per consumer** (`currents.py`, a table). Each row is typical and maximum, with its source: a datasheet
    (manifest id and PDF page), power / V, `computed` (Ohm's law, or C V f with 10 pF per output at 40 MHz), a stated
    `bound`, or the FPGA core of step 3.
@@ -38,7 +44,7 @@ equations below.
    (`amd-ds181-artix7-datasheet` Table 5) plus the report's dynamic current times K_TOGGLE = 4.
    - `./run python3 analysis/12_rail_loads/vccint.py --check` (`--show`; `--fetch` refreshes the report copy from
      `davidmhunt/fmcw3-ckflight-fw` with `gh api`, which needs network and a GitHub login and changes the stored copy)
-   - Writes `sim/vccint.json`. Test: `test_1v0_includes_the_fpga_core_and_other_rails_do_not`.
+   - Writes `sim/vccint.json`.
 4. **Rail loads, ripple and pass marks** (`loads.py`). DC load per rail = the sum of its consumer rows (plus the
    FPGA core on 1V0); ripple dIL = Vout (VIN - Vout) / (VIN L fsw) (`ti-lmr51420-datasheet` eq. 10, PDF p.18), VIN
    12 V, L 33 uH less 20 %, fsw 500 kHz and 1.1 MHz; peak = DC + dIL / 2. Pass marks from the APS0650M330A row
@@ -46,8 +52,7 @@ equations below.
    Irms (1.547 A) and 2 A (`ti-lmr51420-datasheet` p.1); fault case: the high-side current limit 2.7 / 3.5 / 5.1 A
    (p.5) against Isat.
    - `./run python3 analysis/12_rail_loads/loads.py --check` (`--show`)
-   - Writes `sim/loads.json`. Tests: `test_ripple_hand_worked_5v6_500khz`, `test_peak_is_dc_plus_half_ripple`,
-     `test_pass_marks_use_stated_isat_and_irms`, `test_fault_case_against_isat`.
+   - Writes `sim/loads.json`.
 
 No GUI: these are tables and equations. To see the parts a rail feeds, open `kicad/fmcw3.kicad_sch` or
 `kicad-1rx/fmcw3_1rx.kicad_sch` in the KiCad Schematic Editor on the host.
@@ -71,15 +76,10 @@ No GUI: these are tables and equations. To see the parts a rail feeds, open `kic
 
 ## Tests
 
-`./run uv run pytest tests/test_rail_loads.py -q`:
-
-- Pass on every rail of both boards (`aps0650_ok`), the worst peak and DC load against 2.118 A and 1.547 A:
-  `test_pass_marks_use_stated_isat_and_irms`.
-- Rail sums equal the consumer table: `test_rail_sum_equals_consumer_table`,
-  `test_1v0_includes_the_fpga_core_and_other_rails_do_not`.
-- Ripple by equation 10 on a hand-worked case: `test_ripple_hand_worked_5v6_500khz`; peak = DC + ripple / 2:
-  `test_peak_is_dc_plus_half_ripple`; fault case: `test_fault_case_against_isat`.
-- Each script's own checks: the `--check` commands above.
+The test file `test_rail_loads` was removed when this analysis was retired (ana-01 step 7): its checks (rail sums, ripple by
+equation 10 on a hand-worked case, peak = DC + ripple / 2, the fault case) moved to `tests/test_power.py` for the 2-RX
+board, which is the only board `analysis/31_power` covers. The 1-RX figures of this folder are no longer tested. Each
+script's own checks remain: the `--check` commands above.
 
 ## Known gaps
 

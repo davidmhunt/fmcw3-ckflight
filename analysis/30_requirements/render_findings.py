@@ -21,6 +21,7 @@ REGISTER = HERE / "findings_register.yaml"
 OUT = ROOT / "docs" / "findings.md"
 FIELDS = ("id", "board", "severity", "what", "evidence", "answered_by", "options", "status")
 HEADS = ("ID", "Board", "Sev", "What", "Evidence", "Answered by", "Options", "Status")
+STATUSES = ("open", "confirmed", "corrected", "closed")
 
 INTRO = """# Findings register
 
@@ -29,7 +30,8 @@ spec-01 step 5, seeded 2026-12-08 from the design, analysis and plan review of 2
 findings), from the capability brief of 2026-12-08 (N1 to N3, N7) and from the 1-RX power-sequencing
 fixes the user asked to carry to the 2-RX (N4 to N6). Each analysis of the goal `analysis` answers
 its own rows and updates their status; ana-09 settles the register for the design review. Rows
-that an analysis adds as it works are appended (T1 to T6: the temperature audit of ana-01 step 5).
+that an analysis adds as it works are appended (T1 to T6: the temperature audit of ana-01 step 5; P10 to P12: the
+regulator headroom, the U21 capacitance and the PA current, from ana-01 steps 1 and 3).
 
 This file is rendered from `analysis/30_requirements/findings_register.yaml`
 (`./run uv run python analysis/30_requirements/render_findings.py`): edit the data, then render.
@@ -43,9 +45,10 @@ performance or bring-up convenience. No A (will not work, or damage in normal us
 are the reviewers', not re-derived; rows the review marked "checked" were checked against the
 netlist, board file or datasheet by the review's author.
 
-**Status.** `open`: the named directive answers it. `closed`: a user decision closed it, named in the
-row. An analysis ends a row `confirmed`, `corrected` or `closed` with its evidence; the register
-keeps the options so the design review can decide each change.
+**Status.** `open`: the named directive answers it. `confirmed`: the analysis reproduced the finding
+(its row carries the evidence). `corrected`: the analysis changed the finding (its row says how).
+`closed`: a user decision closed it, named in the row. The register keeps the options so the design
+review can decide each change; a confirmed or corrected row still waits for that decision.
 
 """
 
@@ -63,8 +66,9 @@ def render(findings: list[dict]) -> str:
     lines = ["| " + " | ".join(HEADS) + " |", "|" + "---|" * len(HEADS)]
     for f in findings:
         lines.append("| " + " | ".join(_cell(f[k]) for k in FIELDS) + " |")
-    n_open = sum(f["status"] == "open" for f in findings)
-    tail = f"\n{len(findings)} findings: {n_open} open, {len(findings) - n_open} closed.\n"
+    n = {s: sum(f["status"] == s for f in findings) for s in STATUSES}
+    tail = (f"\n{len(findings)} findings: {n['open']} open, {n['confirmed']} confirmed, {n['corrected']} corrected, "
+            f"{n['closed']} closed.\n")
     return INTRO + "\n".join(lines) + "\n" + tail
 
 

@@ -31,8 +31,9 @@ def test_all_23_review_findings_and_the_added_ones_are_rows_once():
     ids = [f["id"] for f in F]
     assert len(ids) == len(set(ids))
     assert all(i in ids for i in REVIEW_IDS) and len(REVIEW_IDS) == 23
-    # N1 to N7 seeded by spec-01; T1 to T6 added by ana-01 step 5 (the temperature audit)
-    assert sorted(set(ids) - set(REVIEW_IDS)) == [f"N{i}" for i in range(1, 8)] + [f"T{i}" for i in range(1, 7)]
+    # N1 to N7 seeded by spec-01; T1 to T6 added by ana-01 step 5 (the temperature audit); P10 to P12 by ana-01
+    # steps 1, 3 and 7 (regulator headroom, the U21 capacitance, the PA current)
+    assert sorted(set(ids) - set(REVIEW_IDS)) == [f"N{i}" for i in range(1, 8)] + ["P10", "P11", "P12"] + [f"T{i}" for i in range(1, 7)]
 
 
 def test_every_row_is_well_formed():
@@ -41,7 +42,7 @@ def test_every_row_is_well_formed():
         assert all(str(f[k]).strip() for k in rf.FIELDS), f["id"]
         assert f["severity"] in ("B", "C"), f["id"]
         assert f["board"] in ("2-RX", "1-RX"), f["id"]
-        assert f["status"] in ("open", "closed"), f["id"]
+        assert f["status"] in rf.STATUSES, f["id"]
     # the 1-RX is shelved: only I5 is a 1-RX row, and it says so
     assert [f["id"] for f in F if f["board"] == "1-RX"] == ["I5"]
     assert "shelved" in BY["I5"]["evidence"]
@@ -79,17 +80,28 @@ def test_the_ported_sequencing_fixes_are_answered_by_ana_02():
 
 
 def test_each_analysis_directive_agrees_with_the_register():
-    """A finding the goal text of ana-NN says it answers has that directive in its row."""
+    """A finding the goal text of ana-NN says it answers has that directive in its row (open, confirmed or corrected)."""
     checked = 0
     for p in sorted(DIRS.glob("ana-0*.md")):
         text = p.read_text()
         goal = text.split("## Goal", 1)[1].split("## Steps", 1)[0]
         for fid in sorted(set(re.findall(r"\b([PRI][1-9])\b", goal))):
             assert fid in BY, (p.stem, fid)
-            if BY[fid]["status"] == "open":
+            if BY[fid]["status"] != "closed":
                 assert p.stem in BY[fid]["answered_by"], (p.stem, fid)
                 checked += 1
     assert checked >= 18
+
+
+def test_ana_01_answers_p1_p2_p4_p6_p9_and_each_ends_confirmed_or_corrected_with_its_numbers():
+    """ana-01 step 7: the five seeded findings are answered, each with the evidence of its model."""
+    assert {i: BY[i]["status"] for i in ("P1", "P2", "P4", "P6", "P9")} == {
+        "P1": "confirmed", "P2": "confirmed", "P4": "confirmed", "P6": "corrected", "P9": "corrected"}
+    for i in ("P1", "P2", "P4", "P6", "P9"):
+        assert "ana-01" in BY[i]["answered_by"] and "ana-01" in BY[i]["evidence"], i
+        assert BY[i]["options"].strip(), i
+    for i in ("P10", "P11", "P12"):
+        assert BY[i]["status"] == "open" and "ana-01" in BY[i]["answered_by"], i
 
 
 def test_findings_md_is_the_rendered_register():
@@ -97,5 +109,5 @@ def test_findings_md_is_the_rendered_register():
     assert out.is_file(), "docs/findings.md is missing: run analysis/30_requirements/render_findings.py"
     assert out.read_text() == rf.render(F), "docs/findings.md is stale: run analysis/30_requirements/render_findings.py"
     rows = [line for line in out.read_text().splitlines() if line.startswith("| ") and not line.startswith("| ID")]
-    assert len(rows) == len(F) == 36
-    assert "36 findings: 33 open, 3 closed." in out.read_text()
+    assert len(rows) == len(F) == 39
+    assert "39 findings: 31 open, 3 confirmed, 2 corrected, 3 closed." in out.read_text()

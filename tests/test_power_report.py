@@ -1,0 +1,66 @@
+"""ana-01 step 7: the report and deck of analysis/31_power against the models, and BP-27 / BP-28 against the model.
+
+The figures script runs here (seconds); it writes build/facts.json and deck.yaml, both reproducible.
+"""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+HERE = ROOT / "analysis" / "31_power"
+SIM = HERE / "sim"
+
+
+@pytest.fixture(scope="module")
+def facts():
+    r = subprocess.run([sys.executable, str(HERE / "figures.py")], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-2000:]
+    return json.loads((HERE / "build" / "facts.json").read_text())
+
+
+def test_deck_has_at_most_25_slides_in_the_design_review_standard():
+    d = yaml.safe_load((HERE / "deck.yaml").read_text())
+    assert d["standard"] == "design-review" and len(d["slides"]) <= 25
+
+
+def test_on_time_headline_by_hand(facts):
+    """On-time = Vout / (Vin fsw): 1.008 V at 12 V and 1.1 MHz is 76 ns; the worst case is below the 70 ns minimum."""
+    assert float(facts["ton_typ"]) == pytest.approx(1.008 / (12.0 * 1.1e6) * 1e9, abs=0.6)
+    assert float(facts["ton_worst"]) < 70 < float(facts["ton_typ"])
+
+
+def test_12v_current_and_power_agree(facts):
+    """The typical 12 V current times 12 V is the typical power the thermal model starts from (6.8 W in BP-27)."""
+    assert float(facts["i12_typ"]) * 12.0 == pytest.approx(6.8, abs=0.15)
+    assert float(facts["i12_min"]) > float(facts["i12_typ"])                 # worst case at 11.4 V with maxima
+    assert float(facts["i12_min"]) < float(facts["i_goal"])                  # far under the 3 A goal
+
+
+def test_hot_parts_are_over_their_limit_at_the_worst_case(facts):
+    assert int(facts["n_parts"]) == 13
+    assert float(facts["pa_tj_worst"]) > float(facts["pa_lim"]) == 170.0
+    assert int(facts["n_over_typ"]) == 11
+
+
+def test_bp27_and_bp28_carry_the_analysis_value_and_source():
+    rows = {}
+    for line in (ROOT / "docs" / "board-parameters.md").read_text().splitlines():
+        if line.startswith("| BP-"):
+            c = [x.strip() for x in line.strip().strip("|").split("|")]
+            rows[c[0]] = c
+    bp27, bp28 = rows["BP-27"], rows["BP-28"]
+    assert "ana-01" in bp27[-1] and "ana-01" in bp28[-1]
+    assert "1.02 A" in bp27[2] and "11.4 to 12.6 V" in bp27[2]
+    assert bp27[5] == "provisional" and bp28[5] == "verified"               # BP-27 is a lower bound (P12)
+    assert "not met in still air" in bp28[2] and "-84 C" in bp28[2]
+
+
+def test_bp_values_match_the_facts(facts):
+    text = (ROOT / "docs" / "board-parameters.md").read_text()
+    assert f"{facts['i12_min']} A" in text and f"{facts['i12_typ']} A" in text
+    thermal = json.loads((SIM / "thermal.json").read_text())
+    assert thermal                                                           # the source file of BP-28 exists and loads

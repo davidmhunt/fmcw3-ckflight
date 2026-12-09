@@ -532,7 +532,7 @@ slides:
       firmware or script: lilac
       measure or record: neutral
       closed: good
-  note: 'The register has 30 findings: 27 open, 3 closed by the LTC2292 decision of 2026-12-03. These are the ones with a part, value or layout change on the table.'
+  note: 'The register has 39 findings: 36 open, 3 closed by the LTC2292 decision of 2026-12-03. These are the ones with a part, value or layout change on the table.'
   sources: docs/findings.md (rendered from analysis/30_requirements/findings_register.yaml)
 - layout: table
   title: Findings that may change the board

@@ -46,7 +46,9 @@ def test_every_row_has_value_unit_condition_status_and_a_verifying_directive():
 
 def test_seeded_values_are_provisional_and_estimates_are_marked():
     r = {x[0]: x for x in rows()}
-    assert all(x[5] == "provisional" for x in r.values())                   # nothing is verified at seeding
+    # seeded provisional; ana-01 verified BP-28 (its worst case from the thermal model); BP-27 carries its worst case
+    # but stays provisional (a lower bound until the PA current at the required power is known)
+    assert {k: x[5] for k, x in r.items() if x[5] != "provisional"} == {"BP-28": "verified"}
     assert "ESTIMATE" in r["BP-16"][2]                                      # review R3, no model behind it
     assert r["BP-06"][2].startswith("open") and r["BP-07"][2].startswith("open") and r["BP-17"][2].startswith("open")
 
@@ -72,9 +74,9 @@ def test_sheet_agrees_with_the_requirements_and_limits():
     assert r["BP-27"][2].startswith(f"{lm.value(lims, 'supply_min_v'):g} to {lm.value(lims, 'supply_max_v'):g} V")
     assert "20 required" in r["BP-20"][2] and r["BP-19"][2].startswith("2 and 3")
     assert "at least 5 and 20" in r["BP-21"][2]
-    assert "0 to 70 required; -40 to 85 goal" == r["BP-28"][2]
+    assert r["BP-28"][2].startswith("0 to 70 required; -40 to 85 goal")    # then ana-01's worst case: not met in still air
 
 
 def test_sheet_says_the_1rx_is_not_on_it_and_nothing_is_verified_yet():
     assert "1-RX is shelved" in TEXT
-    assert "Nothing here is a\nverified number yet" in TEXT or "Nothing here is a verified number yet" in TEXT
+    assert "One row is verified\nso far: BP-28" in TEXT or "One row is verified so far: BP-28" in TEXT

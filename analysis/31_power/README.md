@@ -1,9 +1,10 @@
 # 31_power: runbook
 
-ana-01: the power tree of the 2-RX board (`kicad/`), read from today's netlist: the load on every rail, then (later
-steps of ana-01) the bucks, regulators, thermal, temperature audit and the 12 V input. This is the state after step 6
-(loads, bucks, regulators, thermal, temperature audit, 12 V input). Python models; no circuit simulation. The folder replaces `analysis/12_rail_loads` and the power part of
-`analysis/16_adc_2rx`; those are retired in the last step of ana-01.
+ana-01: the power tree of the 2-RX board (`kicad/`), read from today's netlist: the load on every rail, the bucks,
+regulators, thermal model, temperature audit and the 12 V input, with the report and deck (final state, step 7). Python
+models; no circuit simulation. The folder replaces `analysis/12_rail_loads` (retired: `fallback: true`, its READMEs name
+this folder) and the power part of `analysis/16_adc_2rx` (a note in its README; its files stay because other analyses read
+them).
 
 ## Rebuild everything
 
@@ -21,9 +22,15 @@ steps of ana-01) the bucks, regulators, thermal, temperature audit and the 12 V 
 
 Order matters: each step reads the `sim/` file of the one before. `temperature_audit.py` writes `local_temperature.csv`, which
 `bucks.py` and `regulators.py` read for the part temperatures, and those feed `thermal.py` and the audit: after a change that
-moves a power, run the four last lines twice (the second pass is the fixed point; `--check` of each fails if it is not). The report and deck (`tools/build_report.py
-analysis/31_power`) come with the last step of ana-01; `deck.yaml` does not exist yet, so `tools/build_all.py` does not
-build this folder.
+moves a power, run the four last lines twice (the second pass is the fixed point; `--check` of each fails if it is not).
+Then the report and deck:
+
+```
+./run tools/build_report.py analysis/31_power
+```
+
+`figures.py` reads the `sim/` files, `temperature_audit.csv` and the limits, and writes `build/` (seven charts, the
+tables, `facts.json`) and `deck.yaml` (at most 25 slides, `standard: design-review`); `writeup.md` is the report.
 
 ## Simulations and models
 
@@ -148,8 +155,10 @@ Schematic Editor on the host.
 
 - `sim/` (committed): `consumers.json`, `currents.json`, `vccint.json`, `loads.json`, `bucks.json`,
   `regulators.json`, `thermal.json`, `thermal_geom.json`, `input12v.json`, `fw_power_routed.rpt`; `dcbias_cl21a106.csv` (the DC-bias curve read from the vendor plot).
-- Later steps of ana-01 add the other models, `temperature_audit.csv`, `local_temperature.csv`, `writeup.md` and
-  `deck.yaml`.
+- `temperature_audit.csv`, `local_temperature.csv`, `figures.py`, `writeup.md`, `deck.yaml` (committed).
+- `build/` (generated): `*.png`, the tables, `facts.json`; `reports/31_power.pdf`, `.pptx`, `_ppt.pdf` (built, not committed).
+- Findings: `analysis/30_requirements/findings_register.yaml` (P1, P2, P4, P6, P9 answered; P10 to P12, T1 to T6 added),
+  rendered to `docs/findings.md`; parameter sheet rows BP-27 and BP-28 of `docs/board-parameters.md`.
 
 ## Tests
 
@@ -178,6 +187,10 @@ Schematic Editor on the host.
   series RLC step, the R = 0 bound against the energy balance written in the test, and the DC-bias ring against a second
   integrator (voltage and current as states, semi-implicit Euler); the Middlebrook damper and the fault limits by hand.
 - Each script's own checks: the `--check` commands above.
+
+`./run uv run pytest tests/test_temperature_audit.py tests/test_power_report.py -q`: every fitted BOM line of the 2-RX has
+a row, a part per class hand-checked from its datasheet; the report facts and deck against the models; BP-27 and BP-28
+against the model.
 
 ## Known gaps
 

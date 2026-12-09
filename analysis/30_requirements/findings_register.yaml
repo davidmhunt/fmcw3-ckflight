@@ -14,18 +14,18 @@ findings:
     board: 2-RX
     severity: B
     what: The 1.0 V buck U17 runs at the LMR51420's minimum on-time, so some units fold back in frequency
-    evidence: On-time = 1.008 V / 12 V / 1.1 MHz = 76 ns against a datasheet typical minimum of 70 ns (p.5, no maximum); 67 ns at the 1.25 MHz maximum; found independently by two reviewers; inherited
-    answered_by: ana-01 (buck operating points over 11.4 to 12.6 V); ana-05 uses the fold-back tone
-    options: The 500 kHz FPWM variant for U17 only; U17 fed from 5V6
-    status: open
+    evidence: "ana-01 step 2 confirms it. On-time = Vout / (Vin fsw): 76 ns typical at 12 V and 1.1 MHz, 9 % above the datasheet's typical minimum of 70 ns (p.5; the sheet gives no minimum or maximum); 67 ns at the 1.25 MHz maximum; 62 ns at the worst case over the feedback reference, divider tolerance, frequency and 11.4 to 12.6 V, below the minimum. Fold-back starts above 13.1 V typical, 11.5 V at 1.25 MHz and 11.1 V at the worst case, so a unit at the frequency limit folds back inside the input range. U18 and U19 are clear (228 and 333 ns at the worst case). Found independently by two reviewers; inherited"
+    answered_by: ana-01 (buck operating points over 11.4 to 12.6 V, step 2); ana-05 uses the fold-back tone
+    options: "The 500 kHz variant for U17 only (fold-back starts at 25 V at the worst case, clear of the whole input range; a different part number, 10 uH or 33 uH both checked); U17 fed from 5V6 (the worst-case on-time meets; adds at most 114 mA to the 5V6 buck; the enable pin moves to 5V6 too and U17 starts after U19)"
+    status: confirmed
   - id: P2
     board: 2-RX
     severity: B
     what: The buck inductors (33 uH) are far above the datasheet's range for 1.1 MHz
-    evidence: Ripple 1 to 5 % of 2 A against the 20 to 60 % the datasheet asks, which lists 3.3 to 8.2 uH; loop stability with 70 to 170 uF unknown; par-11 checked only the current; inherited value
+    evidence: "ana-01 step 2 confirms it. Ripple 0.9 to 6.3 % of the 2 A rating (1.3 to 4.1 % typical) against the 20 to 60 % the datasheet asks (p.18), which lists 3.3 to 8.2 uH at 1.1 MHz. The peak current of 1.24 A at most is well inside the 3.53 A saturation current, but in a fault the current limit (up to 5.1 A) is 1.44 times the saturation current. Loop stability with the 33 uH and the fitted output capacitance (22 to 178 uF typical) cannot be shown from the sheets: the loop is internally compensated for the sheet's validated values, the Y variant has no loop model and the TI simulation model is encrypted; par-11 checked only the current; inherited value"
     answered_by: ana-01
-    options: A value change of L5 to L7 (already on the APS0650 footprint, no layout cost)
-    status: open
+    options: "L5 to L7 at 10, 6.8 or 4.7 uH on the same APS0650 footprint (no layout cost): at 4.7 uH the 5.6 V rail is inside the range (20 to 44 %) and the 3.8 V and 1.0 V rails reach 17 to 39 % and 6 to 13 %; a fault no longer saturates (saturation current 6.55 A at 10 uH and 10.1 A at 4.7 uH against the 5.1 A limit); a bench loop measurement settles stability"
+    status: confirmed
   - id: P3
     board: 2-RX
     severity: B
@@ -38,10 +38,10 @@ findings:
     board: 2-RX
     severity: C
     what: The 12 V input has no reverse-polarity protection, TVS or fuse; the 25 V ceramics act as about 2 uF each at 12 V
-    evidence: CON2, C64, FB11 to the 12 V rail; a reversed supply destroys the three bucks and U21; inherited
-    answered_by: ana-01 (the 12 V input over 11.4 to 12.6 V)
-    options: A series Schottky or P-FET, a TVS, a bulk electrolytic at the jack
-    status: open
+    evidence: "ana-01 step 6 confirms it and raises the severity from C to B. CON2, C64, FB11 to the 12 V rail; a reversed supply puts the three bucks and U21 12.3 V beyond their absolute minimum (neither sheet gives a reverse-current rating) and overloads R25. The 25 V ceramics act as 1.9 uF each at 12 V and 1.2 uF at 12.6 V, as the review said; the derated capacitance on the 12 V rail is 7.3 uF at the worst case (12.3 uF typical) against the 16.3 uF the sheets ask for. A hot plug rings to an estimated 42 V (12.6 to 48 V over an assumed cable of 0.5 to 2 uH and 0.03 to 0.4 ohm; 49 V with no cable resistance) against 24 V (jack), 25 V (capacitors), 36 V (U21) and 38 V (the bucks); no adapter or cable data is on file and the estimate is good to tens of percent; at least 0.45 ohm in series holds the peak at 24 V. Inherited"
+    answered_by: ana-01 (the 12 V input over 11.4 to 12.6 V, step 6)
+    options: "A series Schottky (forward drop at most 0.52 V at 1.02 A) or P-FET (Rds(on) at most 49 mohm) for reverse polarity; a TVS across the jack (clamp at most 24 V); a fuse; a bulk electrolytic at the jack, which brings the central peak to 18 V; more ceramics (4 of the fitted part per buck reach 4.7 uF) do not lower the peak. The parts are the user's choice"
+    status: confirmed
   - id: P5
     board: 2-RX
     severity: C
@@ -54,10 +54,10 @@ findings:
     board: 2-RX
     severity: C
     what: LP5907 output capacitance is above the 10 uF the datasheet states for stability
-    evidence: U20 has 10 uF at the pin plus 10 uF behind FB3 (the 1-RX U39 at 12.4 uF is shelved)
-    answered_by: ana-01 (derated capacitance against each regulator's range)
-    options: Reduce the capacitance at U20
-    status: open
+    evidence: "ana-01 step 3 corrects it: U20 is inside the range. It has 10 uF at the pin (C93) plus 10 uF behind FB3 and the other beads (not at the pin); derated for DC bias (26 % loss at 3 V), tolerance and class the pin capacitor is 5.4 to 9.7 uF against the 0.7 to 10 uF of the sheet (p.6): inside the maximum by 0.3 uF (3 %) at the worst case. U39 (the LTC2292 supply, the same part) has no DC-bias curve for its 1 uF and 100 nF capacitors, so its 0.7 uF minimum is not shown (met if they lose less than 62 %). The same check on every regulator found U21 short of its minimum (P11). The 1-RX U39 at 12.4 uF is shelved"
+    answered_by: ana-01 (derated capacitance against each regulator's range, step 3)
+    options: "None needed at U20: keep the 10 uF at the pin; a DC-bias curve for the U39 capacitors would show its minimum"
+    status: corrected
   - id: P7
     board: 2-RX
     severity: C
@@ -76,11 +76,35 @@ findings:
     status: closed
   - id: P9
     board: 2-RX
-    severity: C
-    what: No ambient or cooling requirement existed, and the thermal results treated each part alone
-    evidence: About 8 W on the board; par-16's note of a 41 to 82 C board rise in still air; 02_pa's junction estimate used junction-to-case from ambient
-    answered_by: ana-01 (board-level thermal with the PA and the 0 to 70 C requirement, REQ-05)
-    options: A heat-sink or airflow note for the housing
+    severity: B
+    what: No ambient or cooling requirement existed, and the thermal results treated each part alone; with the 0 to 70 C requirement and the board's own heating no hot part holds its junction limit in still air
+    evidence: "ana-01 step 4 corrects it and raises the severity from C to B. The board dissipates 6.5 W typical (11.4 W at the worst case; 6.8 and 11.7 W at the 12 V input), above par-16's 41 to 82 C board rise: in still air (film coefficient 10 W/m^2 K, 7 to 15) the whole board rises 65 C typical and 115 C at the worst case. At 70 C ambient the junction of all 13 hot parts is over its limit at the worst case (11 of 13 at the typical case): the PA 200 C typical and 324 C worst against 170 C (the limit is reached at a supply current of 124 mA; the 22 dBm floor is 650 mA), the regulators 197 to 230 C against 125 C, the buck converters 206 to 225 C against 150 C, the ADC 199 C against 125 C, the FPGA 214 C against 100 C. The film coefficient that meets each limit is 19 to 61 W/m^2 K for the regulators, buck converters and ADC and 556 for the PA; the FPGA does not reach it even at 5000 (102 C). 02_pa's estimate from the ambient is replaced. Above about 150 C the model is not a prediction (radiation and convection grow), so the coefficients are the useful numbers"
+    answered_by: ana-01 (board-level thermal with the PA and the 0 to 70 C requirement, REQ-05, step 4)
+    options: "Airflow or a heat path to the housing that gives the film coefficients above; a heat path under the PA; lower dissipation (U17 fed from 5V6, a switching stage for the PA supply); a lower maximum ambient; the housing note. The choice is the user's"
+    status: corrected
+  - id: P10
+    board: 2-RX
+    severity: B
+    what: The 5 V regulator U22 has no input headroom at the worst case, and the 3.3 V analog regulator U24 has 16 mV
+    evidence: "ana-01 step 3. U22 (5 V from the 5V6 buck): the buck gives 5.24 V at its lowest (reference and divider tolerance, less half its ripple) while the 5 V output can be 5.38 V (reference +-2 %, divider +-1 % with drift, feedback current); with the dropout scaled to the 0.96 A load (0.12 V) the margin is -258 mV (typical +550 mV) and -389 mV at the 2 A rating. U24 (3.3 V analog from 3V8): 16 mV at the worst case, 473 mV typical. The load on U22 holds the PA at its 22 dBm floor, so it is a lower bound (P12). The sheets' accuracy band needs the input 1 V above the output and does not hold at the worst case for U20, U22, U24, U25 and U39"
+    answered_by: ana-01 (regulator headroom, step 3); the user chooses the option at the design review (ana-09)
+    options: "Raise the 5V6 buck output (its divider); lower the 5 V set point if the load allows; accept after the PA current at the required power is known; a regulator with less dropout"
+    status: open
+  - id: P11
+    board: 2-RX
+    severity: B
+    what: U21's output capacitance falls below its datasheet minimum at the worst case, and U39's minimum cannot be shown
+    evidence: "ana-01 step 3. U21 (TPS7A4901, 10 V) has one 10 uF 25 V X5R part (C98) and 100 nF; at 10 V bias the 10 uF part keeps 22 %, so the derated capacitance is 1.45 uF at the worst case (2.34 uF typical) against the 2.2 to 10 uF of the sheet (p.5; ESR under 200 mohm, p.14). U39 (LP5907, 3.0 V): the 1 uF and 100 nF parts have no DC-bias curve on file, so the 0.7 uF minimum is not shown. The other regulators are inside their ranges (U20: P6)"
+    answered_by: ana-01 (derated capacitance against each regulator's range, step 3)
+    options: "One more 10 uF 25 V X5R 0805 (the fitted part) at U21: 2.9 uF minimum, 6.7 uF maximum, inside the range; two more exceed the 10 uF maximum; a DC-bias curve for the U39 capacitors"
+    status: open
+  - id: P12
+    board: 2-RX
+    severity: B
+    what: The QPA9501 supply current at the required TX power is not in its datasheet, so the PA, U22, the 5V6 buck and the 12 V current are lower bounds
+    evidence: "ana-01 step 1. The datasheet gives the supply current only at 22 dBm average (520 mA typical, 650 mA maximum; p.2), not at the required 24.4 dBm; the load row is carried as a floor and every total is reported with and without it. With the floor the 12 V current at 11.4 V is 1.02 A (0.68 A without) and the PA dissipation 3.2 W worst case; 12 V draws well below the 3 A goal either way"
+    answered_by: ana-01 (loads, step 1); ana-03 (power at the SMA)
+    options: "Qorvo's evaluation-board data or a bench measurement at 24.4 dBm; then recompute the 5V6 rail, U22, the PA junction and the 12 V current"
     status: open
   - id: R1
     board: 2-RX
@@ -246,7 +270,7 @@ findings:
     board: 2-RX
     severity: B
     what: "TX power: the typical chain gives 24.43 dBm against the 24.4 dBm requirement, a 0.03 dB typical margin; the worst case is probably short"
-    evidence: rf-01 typical and corners (BP-01, BP-02); the QPA9501 vendor file gives about 23.2 to 23.4 dBm (review, 02_pa); the PA drive is about -7.1 dBm
+    evidence: "rf-01 typical and corners (BP-01, BP-02); the QPA9501 vendor file gives about 23.2 to 23.4 dBm (review, 02_pa); the PA drive is about -7.1 dBm; ana-01 step 4 puts the PA junction at 70 C in still air at 200 C typical and 324 C worst case against 170 C (P9), so the power at the hot end also depends on the heat path"
     answered_by: ana-03 (power at the SMA with its uncertainty); ana-01 (PA junction temperature at 70 C)
     options: A smaller pad before the PA; a different PA drive; accept
     status: open

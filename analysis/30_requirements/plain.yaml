@@ -305,10 +305,10 @@ sheet_values:
   BP-08: "40 MHz as built; 20 MHz decided"
   BP-17: "Open"
   BP-18: "14.7 kHz and 879 kHz"
-  BP-28: "0 to 70 C required; -40 to 85 C goal"
+  BP-28: "0 to 70 C required; -40 to 85 C goal; not met in still air, cooling needed"
   BP-20: "20 kHz required (as built: firmware high-pass -3 dB at 534 kHz)"
   BP-21: "2 MSPS and 8.0 MB/s as built; at least 5 and 20 required; goal 8 and 32"
-  BP-27: "11.4 to 12.6 V; about 0.7 A (about 8 W) typical; peak open"
+  BP-27: "11.4 to 12.6 V; at least 1.02 A worst case, 0.56 A typical (lower bounds)"
 
 # What the user is left to decide on their own (default.yaml performance group and the "Not specified" table
 # of docs/requirements.md). {key} items are read from the target set.
@@ -328,10 +328,13 @@ findings:
   P3: {impact: likely, line: "Adjustable regulators start in tens of ms, not the 0.1 to 0.3 ms assumed"}
   P4: {impact: possible, line: "No reverse-polarity protection, TVS or fuse on the 12 V input"}
   P5: {impact: possible, line: "The TCXO and clock buffer share one bead on the digital 3.3 V rail"}
-  P6: {impact: possible, line: "The LP5907 regulator has more output capacitance than its datasheet allows"}
+  P6: {impact: record, line: "The LP5907 U20 is inside its 10 uF maximum by 0.3 uF once derated"}
   P7: {impact: possible, line: "No ESD protection on the USB lines"}
   P8: {impact: closed, line: "The RT9013 choice for the ADC supply was made with its criterion unresolved"}
-  P9: {impact: record, line: "No ambient or cooling requirement existed; thermal results ignored board heating"}
+  P9: {impact: possible, line: "In still air at 70 C every hot part is over its junction limit"}
+  P10: {impact: possible, line: "The 5 V regulator U22 has no headroom at the worst case; U24 has 16 mV"}
+  P11: {impact: likely, line: "U21 is below its minimum output capacitance; one more 10 uF capacitor fixes it"}
+  P12: {impact: record, line: "PA supply current at the required TX power is not known; totals are bounds"}
   R1: {impact: likely, line: "The power amplifier's third-stage supply pin (U14 pin 9) has no DC feed"}
   R2: {impact: possible, line: "The PLL loop is very wide and lightly damped"}
   R3: {impact: firmware, line: "Phase noise on the TX leakage probably sets the receive noise floor"}

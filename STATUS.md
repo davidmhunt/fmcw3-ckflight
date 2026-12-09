@@ -32,7 +32,7 @@ decisions). The work now runs in this order (`PLAN.md`, "Order of work"):
 | 0 | Repo, tools, report pipeline | `foundation` | **done** (PR #1 merged) | 9/9 |
 | 1 | Parts, sourcing and the schematic baseline | `parts` | **running**; par-16 and par-17 accepted 2026-12-08; par-20 and par-21 dispatched 2026-12-08 (tmux `friday-parts`, laptop node) | par-21 takes "already bought" from your JLC library export of 2026-12-08 |
 | 2 | RF level plan and impedance, first pass | `rf-review` | run 2026-12-03 | rf-01, rf-02 awaiting review; reworked by ana-03 and lay-04 |
-| 3 | Requirements, then one analysis per subsystem | `analysis` | **approved 2026-12-03**; requirements set 2026-12-08 | spec-01 awaiting your review; ana-01 .. ana-09 not started |
+| 3 | Requirements, then one analysis per subsystem | `analysis` | **approved 2026-12-03**; requirements set 2026-12-08 | spec-01 awaiting your review; ana-01 (power tree) built, awaiting your review: cooling, 12 V protection, U17 and U22 decisions are yours; ana-02 .. ana-09 not started |
 | 4 | Layout, impedance and testability on today's boards | `layout-review` | proposed; refreshed while `analysis` runs; 2-RX only | lay-01 .. lay-03; lay-04 to come |
 | 5 | Change passes (schematic), iterative | `changes` | not planned; after ana-09; 2-RX only | — |
 | 6 | Layout once per board on the resized outline, checks, BOMs, fab packages | `build` | proposed as a holder; rewritten after the first change pass; 2-RX only | par-18, par-05, par-19 |

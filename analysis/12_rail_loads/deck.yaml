@@ -1,4 +1,5 @@
 archive: true
+fallback: true
 slides:
   - layout: title
     title: "Buck rail loads: APS0650M330A check"
@@ -40,7 +41,7 @@ slides:
       - "Rebuild this report and deck: ./run tools/build_report.py analysis/12_rail_loads"
       - "Each model step: ./run python3 analysis/12_rail_loads/consumers.py --check, currents.py --check, vccint.py --check, loads.py --check"
       - "No circuit simulation and no GUI model: each step is a Python model; the results are sim/*.json"
-      - "Tests: ./run uv run pytest tests/test_rail_loads.py -q"
+      - "Retired: superseded by analysis/31_power (ana-01); its tests were removed"
       - "Runbook: analysis/12_rail_loads/README.md (inputs, outputs, tests, known gaps)"
     note: Runbook analysis/12_rail_loads/README.md.
   - layout: decisions

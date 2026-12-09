@@ -5,6 +5,11 @@ the real 2-RX board: the power budget with the AD9238 at 40 MSPS (and the U39 op
 (both ports) routing study with Freerouting, and whether the U45 stage drives the AD9238 input on both channels.
 Every placement, pin map and route is a proposal; `kicad/` is read, never written.
 
+**The power part is superseded by `analysis/31_power` (ana-01).** Step 3 below (the power budget, the U39 options,
+`power.py`) is a what-if for the AD9238 on the 2-RX board; the canonical power-tree model of the board as it stands is
+`analysis/31_power`. The power files (`power.py`, `sim/power.json`, `power_rails.csv`) stay as the record of the AD9238
+what-if and because other analyses read them; nothing in them is updated. The routing and input-stage parts are not affected.
+
 ## Rebuild everything
 
 ```

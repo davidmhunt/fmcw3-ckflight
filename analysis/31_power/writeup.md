@@ -1,0 +1,196 @@
+---
+title: "Power tree of the FMCW3 2-RX radar board: rail loads, bucks, regulators, heating and the 12 V input"
+---
+
+# 1. Summary
+
+This report checks the power tree of the 2-RX board (`kicad/`) against the requirements of 12 V +/-5 %
+({{fact:v_min}} to {{fact:v_max}} V) and 0 to {{fact:t_hot}} C (goal {{fact:t_cold_goal}} to {{fact:t_hot_goal}} C). The model reads
+the part values and nets of today's netlist; every check gives its typical value and its worst case against a limit
+with its datasheet page, and is judged at the worst case. The 1-RX board is shelved and is not covered. Nothing under
+`kicad/` was changed: a change a check wants is a row of `docs/findings.md` with its options, and the choice is
+yours.
+
+**The answer.** The power tree is electrically sound at the typical case, but it does not meet the ambient
+requirement without cooling, and four parts of it have no margin at the worst case.
+
+- **Heat.** In still air at {{fact:t_hot}} C every one of the {{fact:n_parts}} hot parts is over its junction limit at the worst
+  case ({{fact:n_over_typ}} of {{fact:n_parts}} at the typical case). The board dissipates {{fact:board_w_typ}} W
+  ({{fact:board_w_worst}} W at the worst case) and rises {{fact:rise_typ}} C ({{fact:rise_worst}} C) as a whole. The PA reaches
+  {{fact:pa_tj_worst}} C against {{fact:pa_lim}} C. The film coefficient that meets each limit is {{fact:h_reg_lo}} to
+  {{fact:h_reg_hi}} W/m^2 K for the regulators, buck converters and ADC and {{fact:h_pa}} for the PA; the FPGA needs a heat sink
+  (finding P9, parameter sheet row BP-28).
+- **Ratings.** {{fact:typ_outside}} of {{fact:n_rated}} rated BOM lines are outside their rated range at the typical local
+  temperature and {{fact:worst_outside}} at the worst case; at the ambient alone {{fact:amb_inside}} of {{fact:n_rated}} are
+  inside {{fact:t_cold}} to {{fact:t_hot}} C. U45 is a commercial-grade (0 to 70 C) part (findings T1 to T6).
+- **Buck converters.** U17 (1.0 V) runs at the LMR51420's minimum on-time: {{fact:ton_typ}} ns typical, {{fact:ton_worst}} ns at
+  the worst case against {{fact:ton_min}} ns, and folds back inside the input range at the worst case (P1 confirmed). The
+  33 uH inductors give {{fact:k_lo}} to {{fact:k_hi}} % ripple against the {{fact:k_rec_lo}} to {{fact:k_rec_hi}} % the datasheet asks (P2
+  confirmed); the peak current of {{fact:peak_max}} A is well inside the {{fact:isat}} A saturation current.
+- **Regulators.** The 5 V regulator U22 is {{fact:u22_head}} mV short of headroom at the worst case and U24 has
+  {{fact:u24_head}} mV (new finding P10). U21 keeps {{fact:u21_cmin}} uF against its {{fact:u21_clo}} uF minimum (P11). U20's output
+  capacitance is inside the LP5907's 10 uF maximum by {{fact:u20_cmargin}} uF once derated (P6 corrected). Every regulator
+  load is inside its rating ({{fact:load_pct_max}} % at most).
+- **12 V input.** The board draws at least {{fact:i12_min}} A at {{fact:v_min}} V ({{fact:i12_typ}} A typical at 12 V) against the
+  {{fact:i_goal}} A goal. There is no reverse, over-voltage or hot-plug protection: a hot plug is estimated to ring to
+  {{fact:hp_central}} V ({{fact:hp_lo}} to {{fact:hp_hi}} V over assumed cables) against {{fact:jack_v}} V (jack), {{fact:cap_v}} V (capacitors)
+  and {{fact:buck_v}} V (converters), and a reversed adapter puts {{fact:reverse_excess}} V past the converters' absolute minimum (P4
+  confirmed, severity raised).
+- **PA current.** The QPA9501's supply current at the required TX power is not on file (the sheet gives 22 dBm only), so
+  the PA, U22, the 5.6 V rail and the 12 V current are lower bounds (P12).
+
+**Decisions asked of you.** The cooling and housing; the 12 V input protection; the U17 option (500 kHz variant or the 5.6 V
+feed); the inductor value; the U22 headroom and the U21 capacitor. Each has its options in section 9 and the register.
+
+## 1.1 Every check against its limit
+
+{{fact:n_checks}} checks: {{fact:n_checks_gap}} gaps, {{fact:n_checks_marginal}} marginal, {{fact:n_checks_meets}} meet their limit and
+{{fact:n_checks_info}} are information or not shown. Gap: outside the limit at the worst case. Marginal: inside 10 % of
+it. Information: no limit applies.
+
+{{table:checks.csv}}
+
+# 2. How it was checked
+
+Each model is a Python script of `analysis/31_power` that reads the netlist of `kicad/fmcw3.kicad_sch` (exported headless
+with `kicad-cli`) and the stored datasheet figures of the models; a test stops the build when a refdes, value or net the
+model depends on differs. The worst case of every check is over the 12 V range ({{fact:v_min}} to {{fact:v_max}} V), the switching
+frequency, the reference and divider tolerances and their temperature coefficient, the inductor tolerance (+-20 %), the
+capacitor tolerance, class and DC bias (the vendor's curve for the 10 uF part; capacitors with no curve count nothing in a
+minimum), and the part's own temperature: the local temperature of `local_temperature.csv`, the ambient plus the board's
+heating plus the part's own. Limits are cited with their datasheet and page; the system limits are those of the
+requirements.
+
+{{table:limits_used.csv}}
+
+Uncertainties. A headline is quoted no finer than its uncertainty: the thermal results rest on a film coefficient of
+{{fact:h_main}} W/m^2 K (range {{fact:h_sens_lo}} to {{fact:h_sens_hi}}) for still air with no enclosure and are good to tens of percent; the
+junction temperatures above about 150 C are not predictions (radiation and convection grow with temperature), so the film
+coefficient that meets a limit is the number to use; the hot-plug peak is an estimate over assumed cable values, good to
+tens of percent; the buck efficiency is read from graphs; tON_MIN of the LMR51420 is a typical value only.
+
+# 3. The load on every rail
+
+Every load row is a part of today's netlist with a datasheet page, typical and maximum ({{fact:n_load_rows}} rows: {{fact:n_load_how}}).
+The QPA9501 (U14) is the exception: its sheet gives the supply current only at 22 dBm average, not at the required
+TX power (24.4 dBm), so its row is unknown and the 22 dBm figure is carried as a floor. Totals are reported with and without it.
+
+{{table:rails.csv}}
+
+The largest rows:
+
+{{table:loads_top.csv}}
+
+The 12 V budget (the buck efficiencies are read from the datasheet graphs at 25 C):
+
+{{table:budget.csv}}
+
+# 4. The buck converters U17 to U19
+
+![The 1.0 V buck's on-time against the minimum on-time of the datasheet](build/ontime.png){width=70%}
+
+The on-time is Vout / (Vin fsw). U17 sits at the minimum: fold-back starts above {{fact:fold_typ}} V at the typical frequency,
+above {{fact:fold_fmax}} V at the 1.25 MHz limit and above {{fact:fold_worst}} V at the worst case, so a unit at the frequency
+limit folds back inside the {{fact:v_min}} to {{fact:v_max}} V range (finding P1).
+
+{{table:bucks.csv}}
+
+![Inductor ripple range per rail, with three smaller inductor values](build/ripple.png){width=70%}
+
+What the sheets let one say about loop stability, and what needs the encrypted TI model:
+
+{{table:cannot_show.csv}}
+
+Options for the register. The inductor values are the APS0650 rows of the Coilank table on the same footprint; the 500 kHz
+variant is a different part number for U17 only; feeding U17 from 5.6 V moves its enable pin too. Each row is recomputed
+for every check above.
+
+{{table:options_bucks.csv}}
+
+# 5. The linear regulators U20 to U25 and U39
+
+Headroom is the lowest input less the highest output less the dropout scaled to the load; the capacitance is derated
+for DC bias, tolerance and class and compared with the stable range of each sheet.
+
+{{table:regs.csv}}
+
+![Input headroom per regulator](build/headroom.png){width=65%}
+
+![Output capacitance per regulator against the sheet's range](build/caps.png){width=65%}
+
+Adding capacitance at U21 (the fitted 10 uF 25 V X5R 0805 part):
+
+{{table:options_u21.csv}}
+
+# 6. Heating and junction temperature
+
+The board is a copper plate of its own area that loses heat on both faces; every hot part is a source on the same plate, so
+the board's own heating, its neighbours' hot spots, its own spreading and its package path add up. The ambient is
+{{fact:t_hot}} C (goal {{fact:t_hot_goal}} C), the film coefficient {{fact:h_main}} W/m^2 K.
+
+![Junction temperature of every hot part at the required ambient](build/tj.png){width=70%}
+
+{{table:thermal.csv}}
+
+The PA's junction is the plate under it plus the dissipation times theta (17 C/W to the paddle and the via path). It reaches
+{{fact:pa_lim}} C at {{fact:pa_limit_ma}} mA of supply current; the floor is {{fact:pa_floor_ma}} mA:
+
+![PA junction temperature against its supply current](build/pa.png){width=65%}
+
+# 7. The temperature audit
+
+Every fitted BOM line of the 2-RX has a row in `temperature_audit.csv`: its rated range with the datasheet id and page (the
+JLC attribute where no sheet is on file, marked), the capacitor class and the rated against the applied voltage, the
+resistor power against its rating at temperature and the TCR of the dividers that set a voltage or a current, the current
+rating of beads and inductors at temperature, and its local temperature at the cold and hot ends of the ambient.
+`local_temperature.csv` holds the local temperature of every refdes for the later analyses.
+
+{{table:audit_classes.csv}}
+
+The lines that are a finding beyond the cooling of T1:
+
+{{table:parts_outside.csv}}
+
+# 8. The 12 V input
+
+![A hot plug's peak against the ratings on the 12 V input](build/hotplug.png){width=70%}
+
+The derated capacitance on the 12 V rail is {{fact:rail_worst_uf}} uF at the worst case ({{fact:rail_typ_uf}} uF typical) against the
+{{fact:rail_rec_uf}} uF the converter and regulator sheets ask for. The 25 V ceramics keep {{fact:ic_typ_each}} uF each at 12 V
+({{fact:ic_min_each}} uF at 12.6 V): the review's "about 2 uF each" is confirmed. A hot plug, with the capacitor charge taken
+from the DC-bias curve, rings to an estimated {{fact:hp_central}} V ({{fact:hp_lo}} to {{fact:hp_hi}} V over cable inductances of 0.5 to 2 uH and
+resistances of 0.03 to 0.4 ohm; {{fact:hp_bound}} V with no resistance at all). {{fact:hp_r24}} ohm in series holds it at {{fact:jack_v}} V.
+No adapter or cable data is on file, so the estimate is good to tens of percent; that it passes {{fact:cap_v}} V is not sensitive to
+it.
+
+Options for the register (each a sizing window; the part choice is yours):
+
+{{table:options_input.csv}}
+
+# 9. Findings
+
+The five seeded findings P1, P2, P4, P6 and P9 are answered; P10 to P12 are new; T1 to T6 come from the temperature audit.
+The full text, evidence and options of each are in `docs/findings.md`.
+
+{{table:findings.csv}}
+
+# 10. Parameter sheet rows
+
+- BP-27 (12 V input range and current): {{fact:bp27_value}}. A lower bound until the PA current is known; provisional.
+- BP-28 (ambient): {{fact:bp28_value}}. Verified by this analysis.
+
+# 11. What this report does not cover
+
+Start-up and shut-down order and the ripple that reaches the loads belong to the power-sequencing and supply-noise
+analyses. Layout parasitics and any change to the schematics are out of scope. The QPA9501 current at the required power,
+the inductance against current and temperature, the DC-bias curves of the capacitors other than the 10 uF part, the cable
+of the adapter and the encrypted loop model of the LMR51420 are not on file.
+
+# 12. How to reproduce
+
+```
+./run tools/build_report.py analysis/31_power
+./run uv run pytest tests/test_power.py tests/test_temperature_audit.py -q
+```
+
+The models are rerun in the order of `analysis/31_power/README.md` (the runbook).

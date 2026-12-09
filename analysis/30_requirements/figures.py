@@ -317,8 +317,8 @@ def main():
         imp = "closed" if f["status"] == "closed" else fm[f["id"]]["impact"]
         if f["status"] == "closed" and fm[f["id"]]["impact"] != "closed":
             die(f"plain.yaml: {f['id']} is closed in the register, so its impact must be closed")
-        if f["status"] == "open" and imp == "closed":
-            die(f"plain.yaml: {f['id']} is open in the register")
+        if f["status"] != "closed" and imp == "closed":
+            die(f"plain.yaml: {f['id']} is not closed in the register")
         where = P["closed_where"] if imp == "closed" else words_of(DIRECTIVE.findall(f["answered_by"]), dw)
         fnd.setdefault(imp, []).append([fm[f["id"]]["line"], P["impact_labels"][imp], where or "the final design review"])
     likely_rows, possible_rows = fnd.get("likely", []), fnd.get("possible", [])
@@ -330,8 +330,8 @@ def main():
     open_rows = [[T(a), b, T(c)] for a, b, c in P["open_items"]]
     write("open_items.csv", ["Open item", "Owner", "What it needs"], open_rows)
 
-    n_open = sum(f["status"] == "open" for f in fs)
-    sev = Counter(f["severity"] for f in fs if f["status"] == "open")
+    n_open = sum(f["status"] != "closed" for f in fs)   # open, confirmed and corrected rows still wait for a decision
+    sev = Counter(f["severity"] for f in fs if f["status"] != "closed")
     closed_ids = [f["id"] for f in fs if f["status"] == "closed"]
     gaps = [P["requirements"][k]["title"] for k in P["requirements"] if P["requirements"][k]["today"] == "Gap"]
     n_today = Counter(v["today"] for v in P["requirements"].values())
