@@ -356,12 +356,17 @@ def case_result(tag, p, loads, fit, inp, ia, v, vcm_c, save_traces=False) -> dic
     for r, node in NODE_ALL.items():
         y, vr = w[node], S.NOM[r]
         res["rails"][r] = {"t_start_ms": P._ms(P.first_cross(t, y, 0.1 * vr)), "t_up90_ms": P._ms(P.first_cross(t, y, 0.9 * vr)),
+                           "t_up01_ms": P._ms(P.first_cross(t, y, 0.01 * vr)),
                            "v_settled": float(np.interp(t_off - 1e-3, t, y))}
         res["falls"][r] = {"t_fall90_ms": P._ms(P.first_cross(t, y, 0.9 * vr, False, t_off)),
                            "t_fall10_ms": P._ms(P.first_cross(t, y, 0.1 * vr, False, t_off))}
     res["vdd_max_v"] = float(w["v3v0"].max())
     res["vcco_minus_vccaux_max_v"] = float((w["v3v3d"] - w["v1v8"]).max())
     res["vdd_minus_ovdd_max_v"] = float(np.max(np.abs(w["v3v0"] - w["v3v3d"])))
+    # DS181 p.8: VCCO - VCCAUX above 2.625 V, time per power cycle (up and down together; limits.time_above_ms)
+    tt_ms = t * 1e3
+    res["t_vcco_vccaux_above_ms"] = float(LIM.time_above_ms(tt_ms, w["v3v3d"], w["v1v8"]))
+    res["t_vcco_vccaux_above_up_ms"] = float(LIM.time_above_ms(tt_ms[t < t_off], w["v3v3d"][t < t_off], w["v1v8"][t < t_off]))
     res["t_u23_en_ms"] = P._ms(P.first_cross(t, w["en23"], P.EN_VIH))
     res["t_1v0_vit_ms"] = P._ms(P.first_cross(t, w["v1v0"], p["tps"]["vit"] * (1 + p["tps"]["hys"])))
     res["t_u25_en_ms"] = P._ms(P.first_cross(t, w["pg23"], P.EN_VIH))
@@ -390,6 +395,10 @@ def summary(c) -> dict:
         s[ph]["bat_ma"] = {n: x[ph]["peak_ma"] for n, x in c["bat_ma"].items()}
     s["t_up90_ms"] = {r: c["rails"][r]["t_up90_ms"] for r in c["rails"]}
     s["t_start_ms"] = {r: c["rails"][r]["t_start_ms"] for r in c["rails"]}
+    s["t_up01_ms"] = {r: c["rails"][r]["t_up01_ms"] for r in c["rails"]}
+    s["t_fall90_ms"] = {r: c["falls"][r]["t_fall90_ms"] for r in c["falls"]}
+    s["t_vcco_vccaux_above_ms"] = c["t_vcco_vccaux_above_ms"]
+    s["t_vcco_vccaux_above_up_ms"] = c["t_vcco_vccaux_above_up_ms"]
     s["t_fall10_ms"] = {r: c["falls"][r]["t_fall10_ms"] for r in c["falls"]}
     s["v_settled"] = {r: c["rails"][r]["v_settled"] for r in c["rails"]}
     for k in ("t_u23_en_ms", "t_1v0_vit_ms", "t_u25_en_ms", "t_1v8_vit_ms"):
@@ -535,7 +544,23 @@ def main() -> int:
                     tr = ifn == "iffs" and mode == "nosink" and nm in two
                     J.append(("main", "%s_%s_%s_%s" % (nm, ifn, mode, fx),
                               params(**kw, if_amp=amp, maxstep_us=0.4 if amp else 5.0, u39=mode, fix=fx), tr))
-    if not quick:
+    # ana-02 step 4: the ends of the supervisor delay (TPS3808 td 12 / 28 ms, threshold and hysteresis at their ends) against
+    # the fast and the slow power corner; "early" releases as soon as the sheet allows, "late" as late. They join 'main'.
+    supd = {"supE": (P.TPS_TD_MS[0], P.TPS_VIT[0], P.TPS_HYS[0]), "supL": (P.TPS_TD_MS[2], P.TPS_VIT[2], P.TPS_HYS[2])}
+    SJ_SUP = []
+    for sn, (td_, vit_, hys_) in supd.items():
+        for nm in two:
+            for mode in ("nosink", "ti"):
+                for fx in FIXSETS:
+                    kw_ = dict(cd[nm], tps=dict(vit=vit_, hys=hys_, td_ms=td_),
+                               tps2=dict(vit=1.67 * vit_ / P.TPS_VIT[1], hys=hys_, td_ms=td_))
+                    SJ_SUP.append(("main", "%s_%s_if0_%s_%s" % (sn, nm, mode, fx),
+                                   params(**kw_, if_amp=0.0, maxstep_us=5.0, u39=mode, fix=fx), False))
+    sup_only = "--supervisor" in sys.argv
+    if sup_only:
+        J = []
+    J += SJ_SUP
+    if not quick and not sup_only:
         variants = [("clamp_weak", dict(diode="weak")), ("clamp_strong", dict(diode="strong")),
                     ("bat_weak", dict(bat="weak")), ("bat_strong", dict(bat="strong")),
                     ("avdd_max", dict(iavdd="max")), ("ipu_90ua", dict(ipu=P.IRPU[0])), ("ctl_high", dict(ctl="high")),
@@ -559,6 +584,21 @@ def main() -> int:
 
     with ThreadPoolExecutor(max_workers=jobs) as ex:
         done = list(ex.map(one, J))
+
+    if sup_only:                                   # --supervisor: add the supervisor-end cases to the stored result
+        res = json.loads(OUT.read_text())
+        bad = []
+        for sname, tag, c, s in done:
+            res["sets"].setdefault(sname, {})[tag] = s
+            ok = (abs(s["v_settled"]["3V0"] - 3.0) < 0.06 and s["t_up90_ms"]["3V3D"] is not None
+                  and s["t_up90_ms"]["3V3D"] < T_OFF_MS and not s["log_warn"])
+            res["checks"].append({"what": "%s %s: settles, 3V3D up before the removal, no warning" % (sname, tag), "ok": bool(ok)})
+            if not ok:
+                bad.append(tag)
+        res["verdict"] = pin_verdicts(res["sets"], res["steady"])
+        OUT.write_text(json.dumps(res, separators=(",", ":"), default=float))
+        print("supervisor cases: %d, failing checks: %s" % (len(done), bad))
+        return 1 if bad else 0
 
     sup = {pn: (3.3 * (1 + a), 3.0 * (1 + b_)) for pn, a, b_ in TOL_PAIRS}
     SJ = [("clk", "main", pn, fx) for pn in sup for fx in CLK_FIXES]

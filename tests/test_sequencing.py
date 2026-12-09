@@ -433,3 +433,112 @@ def test_every_limit_cites_a_manifest_id_and_a_page(Lm):
     for k, (v, ds, page, what) in Lm.LTC2292.items():
         assert ds in ids and isinstance(page, int) and page > 0 and what, k
     assert len(Lm.table()) > 20
+
+
+# ---- step 4: the runs judged against the limits --------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def V():
+    return _load("verdicts")
+
+
+def _case(t90, t01, fall10, pin_over=-0.1, i_ma=1e-6):
+    pin = {"peak_v": 3.0, "over_v": pin_over, "under_v": 0.3, "i_adc_ma": i_ma, "t_over_us": 0.0}
+    names = ("ainpa", "ainna", "ainpb", "ainnb", "clka", "clkb", "mux", "oea", "oeb", "shdna", "shdnb")
+    ph = {n: dict(pin) for n in names}
+    ph["bat_ma"] = {}
+    return {"t_up90_ms": t90, "t_up01_ms": t01, "t_fall10_ms": fall10, "t_u23_en_ms": 23.0, "t_1v0_vit_ms": 3.0,
+            "t_u25_en_ms": 43.0, "t_1v8_vit_ms": 23.2, "vcco_minus_vccaux_max_v": 1.5, "t_vcco_vccaux_above_ms": 0.0,
+            "up": ph, "down": {n: dict(x) for n, x in ph.items()}}
+
+
+def test_ramp_time_and_order_on_a_hand_case(V):
+    """1V0 rises 0.1 to 3.3 ms (3.2 ms), 1V8 20 to 23 ms (3 ms), 3V3D 40 to 44 ms (4 ms); the window is 0.2 to 50 ms.
+    The supervisor delays are the differences of the crossing times: U50 23.0 - 3.0 = 20 ms, U51 43.0 - 23.2 = 19.8 ms."""
+    s = _case({"1V0": 3.3, "1V8": 23.0, "3V3D": 44.0}, {"1V0": 0.1, "1V8": 20.0, "3V3D": 40.0},
+              {"1V0": 100.0, "1V8": 90.0, "3V3D": 80.0})
+    r = V.case_row(s)
+    assert r["ramp_ms"]["1V0"] == pytest.approx(3.2) and r["ramp_ms"]["1V8"] == pytest.approx(3.0)
+    assert r["ramp_ms"]["3V3D"] == pytest.approx(4.0)
+    assert r["order_up"] == [] and r["order_off"] == []
+    assert r["t_u50_ms"] == pytest.approx(20.0) and r["t_u51_ms"] == pytest.approx(19.8)
+    s2 = _case({"1V0": 30.0, "1V8": 23.0, "3V3D": 44.0}, {"1V0": 0.1, "1V8": 20.0, "3V3D": 40.0},
+               {"1V0": 80.0, "1V8": 90.0, "3V3D": 100.0})
+    r2 = V.case_row(s2)
+    assert [x[:2] for x in r2["order_up"]] == [("1V0", "1V8")] and r2["order_up"][0][2] == pytest.approx(7.0)
+    # 3V3D is still up (10 % at 100 ms) after 1V8 (90 ms) and 1V0 (80 ms); 1V8 after 1V0
+    assert [(a, b, pytest.approx(d)) for a, b, d in r2["order_off"]] == [
+        ("3V3D", "1V8", pytest.approx(10.0)), ("3V3D", "1V0", pytest.approx(20.0)), ("1V8", "1V0", pytest.approx(10.0))]
+
+
+@pytest.fixture(scope="module")
+def run4():
+    return json.loads((HERE / "sim" / "powerup.json").read_text())
+
+
+def test_stored_runs_slowest_1v8_ramp_by_hand(V, run4, inp):
+    """Slowest corner, U23 (1V8): R45 at +1 % (51.31 kohm), C97 470 nF at +10 % and +15 % (K, X5R): tau = R1 x C = 30.5 ms;
+    the divider's Vf = 0.5 (1 + R1 / R2) = 1.872 V; t90 = tau ln((Vf - 0.5) / (Vf - 1.62)) = 51.7 ms. The run gives the ramp
+    (1 % to 90 %) within 1 ms of that, and so above the 50 ms of DS181 Table 7."""
+    r = inp["ldo_adj"]["U23"]["r_top_ohm"]["slow"]
+    vf = 0.5 * (1 + r / 18.7e3)
+    hand = r * 470e-9 * 1.10 * 1.15 * math.log((vf - 0.5) / (vf - 0.9 * 1.8)) * 1e3
+    assert hand == pytest.approx(51.7, abs=0.1)
+    row = V.case_row(run4["sets"]["main"]["u17s_u18s_ldos_if0_nosink_none"])
+    assert abs(row["ramp_ms"]["1V8"] - hand) < 1.0
+    assert row["ramp_ms"]["1V8"] > 50.0
+
+
+def test_stored_runs_supervisor_release_is_the_sheet_delay(V, run4):
+    """U50 and U51 (TPS3808) hold the reset for td after the rail passes its threshold: 12 to 28 ms (typical 20 ms) at the
+    ends of the sheet; the runs of the supervisor-end set give those ends and nothing else."""
+    w = V.worst_case(run4["sets"]["main"], "none")
+    for k in ("t_u50_ms", "t_u51_ms"):
+        assert w[k]["min"] == pytest.approx(12.0, abs=0.1) and w[k]["max"] == pytest.approx(28.0, abs=0.1)
+    typ = V.case_row(run4["sets"]["main"]["u17f_u18f_ldof_if0_nosink_none"])
+    assert typ["t_u50_ms"] == pytest.approx(20.0, abs=0.1)
+
+
+def test_stored_runs_3v3d_ramp_is_the_fixed_ldo_without_bypass(V, run4):
+    """U25 has no bypass capacitor, so its ramp is the LD39200 start-up of Figure 23: t90 0.1 to 0.3 ms over the corners
+    (limits of the corner set), a 1 % to 90 % ramp between half of that and all of it; the lower end is under the 0.2 ms
+    minimum of Table 7."""
+    w = V.worst_case(run4["sets"]["main"], "none")
+    r = w["ramp_ms"]["3V3D"]
+    assert 0.5 * 0.1 < r["min"] < 0.1 and 0.5 * 0.3 < r["max"] < 0.3
+    assert r["ok"] is False and r["min"] < 0.2
+
+
+def test_stored_runs_no_rail_is_out_of_order_at_power_up_and_vcco_vccaux_never_reaches_2v625(V, run4):
+    """Power-up: the 90 % times of 1V0 < 1V8 < 3V3D in every case (the supervisors release in that order). VCCO - VCCAUX:
+    3V3D never rises ahead of 1V8 by 2.625 V (maximum difference is 3.3 - 1.8 = 1.5 V plus the tolerance of both, under 1.7)."""
+    w = V.worst_case(run4["sets"]["main"], "none")
+    assert w["order_up_bad"] == [] and w["vcco_vccaux_above_ms"]["max"] == 0.0
+    assert 1.4 < w["vcco_minus_vccaux_max_v"] < 1.7
+
+
+def test_stored_runs_pin_over_voltage_matches_the_diode_drop(V, run4):
+    """As built, a pin driven while 3V0 is down is held by the LTC2292's clamp near VDD plus a diode drop, 0.3 to 0.5 V above
+    the VDD + 0.3 V limit; the largest analog clamp current is 10 to 20 mA, below the 100 mA of Note 3; with the BAT54C set
+    no pin is more than 0.06 V over the limit; the pulled-up control pins carry well under 1 mA."""
+    none = V.worst_case(run4["sets"]["main"], "none")
+    chosen = V.worst_case(run4["sets"]["main"], "chosen")
+    assert 10.0 < max(p["up"]["i_ma"] for n, p in none["pins"].items() if p["kind"] == "analog") < 20.0
+    assert all(p["i_ok"] for p in none["pins"].values() if p["kind"] == "analog")
+    assert max(max(p["up"]["over_v"], p["down"]["over_v"]) for p in chosen["pins"].values()) < 0.06
+    assert max(p["down"]["over_v"] for p in none["pins"].values()) > 0.3                 # as built: 0.3 to 0.5 V over
+    ctl = [p for n, p in none["pins"].items() if n in V.CTL]
+    assert all(p["i_ok"] is None and p["down"]["i_ma"] < 1.0 for p in ctl)             # pulled-up pins: sub-mA
+
+
+def test_worst_case_takes_the_extreme_over_the_set_and_judges_each_pin(V):
+    a = _case({"1V0": 3.3, "1V8": 23.0, "3V3D": 44.0}, {"1V0": 0.1, "1V8": 20.0, "3V3D": 40.0},
+              {"1V0": 100.0, "1V8": 90.0, "3V3D": 80.0})
+    b = _case({"1V0": 3.3, "1V8": 60.0, "3V3D": 91.0}, {"1V0": 0.1, "1V8": 5.0, "3V3D": 40.0},
+              {"1V0": 100.0, "1V8": 90.0, "3V3D": 80.0}, pin_over=0.4, i_ma=150.0)
+    w = V.worst_case({"x_none": a, "y_none": b}, "none")
+    assert w["cases"] == 2
+    assert w["ramp_ms"]["1V8"] == {"min": 3.0, "max": 55.0, "ok": False}        # 60 - 5 = 55 ms is above 50 ms
+    assert w["ramp_ms"]["3V3D"]["ok"] is False and w["ramp_ms"]["1V0"]["ok"] is True
+    assert w["pins"]["ainpa"]["i_ok"] is False and w["pins"]["ainpa"]["i_limit_ma"] == pytest.approx(100.0)
+    assert w["pins"]["oea"]["i_ok"] is None and w["pins"]["oea"]["v_ok"] is False      # logic pin: current not judged
+    assert w["vcco_vccaux_above_ms"]["limit_ms"] == 300.0
