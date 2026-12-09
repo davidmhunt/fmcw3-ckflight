@@ -62,6 +62,18 @@ and not assumed, and findings R1, R4, R5, R6, R8 and R9 are answered in `docs/fi
 - Trace impedance and the mask openings (lay-04 in `layout-review`).
 - Any change to the schematics or the layout.
 
+## Notes
+- How to run it (the user, 2026-12-09, starting it in a second session while ana-02 is rerun):
+  follow the goal's Audit rules and What-if rule (`docs/goals/analysis.md`) and the amended
+  `docs/design-review-decks.md` from the start: methods first, method tags with a one- or
+  two-word name ("Method 3: Coupler"), the system picture, the corner slide, the decision table
+  with cost and consequence. Use the shared tools ana-12 built rather than new ones:
+  `tools/whatif.py` (`--set`), `tools/where.py` with `build/sources.csv`, `./run --sim-batch`,
+  and the stale-data guard (`tools/freshness.py`: a `freshness.yaml` and a record written by the
+  full run). New findings take ids in the R series from R10 onward only, so they cannot clash
+  with P ids the ana-02 rerun may add. The openEMS run of the coupler uses at most 4 parallel
+  jobs and caches its result per case (geometry, mask, frequency, mesh), so a rerun is fast.
+
 ## Allowed commands
 - `./run *`
 - `friday result write ana-03 *`
