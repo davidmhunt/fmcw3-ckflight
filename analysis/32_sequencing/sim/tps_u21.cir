@@ -11,5 +11,6 @@ XU21 vin out TPS7A49 PARAMS: vset=10.0725 tss=14m vinmin=3 vdo=0.333 ilim=0.309
 Cout out 0 2.36u
 Rload out 0 6067.77
 .options plotwinsize=0 gmin=1e-12 abstol=1e-10 method=gear
+.save V(out)
 .tran 0 27.4m 0 20u
 .end

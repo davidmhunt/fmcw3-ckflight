@@ -102,8 +102,7 @@ def cir_text(key: str) -> str:
     if key in ("ldo_fig23", "ldo_fig24"):
         ts = S.SENSE_TEST
         cb = 0.0 if key == "ldo_fig23" else ts["cbyp"]
-        rec = dict(vnom_v=ts["vout"], r_top_ohm=dict(typ=ts["r1"]), bot=dict(ohm=ts["r2"]), c_f=dict(typ=cb))
-        return S.ldo_bench_text(rec, "typ", fit, ts["vin"], ts["iout"], ts["cout"] * 1e6, 160.0 if cb else 2.0)
+        return S.ldo_bench_text(S.fig_rec(cb), "typ", fit, ts["vin"], ts["iout"], ts["cout"] * 1e6, 160.0 if cb else 2.0)
     inp = S.load_inputs()
     if key == "tps_u21":
         return S.tps_bench_text(inp, "typ")
@@ -410,6 +409,14 @@ def files_of(key: str) -> dict:
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     check = "--check" in argv
+    if "--lib" in argv:
+        # the TI LP5907-3.0 model the board netlists include (`.include lp5907.lib`), written beside the .asc so LTspice can
+        # open them; generated from datasheets/files/ti/snvmap8.zip (tools/fetch_sources.py), gitignored, not committed
+        import powerup_sim as P
+        p = SIM / "lp5907.lib"
+        p.write_text(P.lp5907_text(80.0))
+        print("wrote", p.relative_to(ROOT), "(gitignored; the vendor's model with its ttrn = 80 us)")
+        return 0
     ok = True
     for key in CIRCUITS:
         for fn, text in files_of(key).items():
