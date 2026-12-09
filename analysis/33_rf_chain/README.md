@@ -117,9 +117,10 @@ into the LO drive) is run by hand in that order. An unknown name lists the names
 
 Worked examples (outputs from the committed data):
 
-- Antennas with 50 dB of isolation instead of the 40 dB placeholder:
-  `./run --native python3 analysis/33_rf_chain/run.py --set tx_rx_isolation_db=50` gives a leakage of -25.6 dBm typical
-  (was -15.6) and a margin to the gain block's 1 dB point of +4 dB at the worst case (was -6): the receiver meets its 3 dB margin.
+- Antennas with 53 dB of isolation instead of the 40 dB placeholder:
+  `./run --native python3 analysis/33_rf_chain/run.py --set tx_rx_isolation_db=53` gives a leakage of -28.6 dBm typical
+  (was -15.6) and a margin to the gain block's 1 dB point of +4 dB at the worst case (was -9): the receiver meets its 3 dB margin
+  (the worst case has the PA at its typical 1 dB output point, a lower bound).
 - A harmonic filter with 1 dB of passband loss:
   `./run --native python3 analysis/33_rf_chain/run.py --set filter_loss_db=1` takes every TX case down 1 dB: 23.4 dBm typical,
   a margin of -1 dB to the requirement.

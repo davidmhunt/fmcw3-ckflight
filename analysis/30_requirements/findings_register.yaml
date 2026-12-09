@@ -304,21 +304,24 @@ findings:
   - id: R4
     board: 2-RX
     severity: B
-    what: Receive overload margin is thinner than rf-01's 2.17 dB; the isolation the receiver tolerates is about 41 dB typical, 50 dB at the worst case and 57 dB with the mixer's derived 1 dB point
+    what: Receive overload margin is thinner than rf-01's 2.17 dB; the isolation the receiver tolerates is about 41 dB typical, at least 52 dB at the worst case and 59 dB with the mixer's derived 1 dB point
     evidence: >-
-      ana-03 step 5 (analysis/33_rf_chain/overload.py, overload.json, overdata.py). TX power at the SMA is 16.1 / 24.4 / 30.2 dBm
-      (low / typical / high: tx.py's lowest and highest no-bound cases over the 0 to 70 C ambient, the minima at 70 C and the
-      maxima at 0 C; the high is 1.0 W, a linear level: the PA is inside its 1 dB input point there and compression would only
-      lower it). At the target set's 40 dB placeholder
-      the leakage at the RX port is -15.6 dBm typical and -9.8 dBm at the worst case, and the second gain block U9 is first to
-      leave its 1 dB point: margin +2 dB typical (rf-01's figure), -7 dB at the worst case (gain blocks at the pin's 3.06 V and 0
+      ana-03 step 5 (analysis/33_rf_chain/overload.py, overload.json, overdata.py). TX power at the SMA is 16.1 / 24.4 / 32.9 dBm
+      (low / typical / high). The low is tx.py's lowest no-bound case over the 0 to 70 C ambient (the minima at 70 C). The high is
+      the highest over the ambient with the splitter bound of R5: at the maxima at 0 C the bound drives the PA 6.8 dB past its
+      1 dB input point, a compressed PA delivers at least its 1 dB output power, and its saturated power is unpublished, so the PA
+      is taken at its typical 1 dB output point (33 dBm, no maximum published), 32.9 dBm and 1.9 W at the port (30.2 dBm, a linear
+      level, without the bound). The worst case is therefore a lower bound until the PA's saturated power or the bench gives it.
+      At the target set's 40 dB placeholder
+      the leakage at the RX port is -15.6 dBm typical and at least -7.1 dBm at the worst case, and the second gain block U9 is first to
+      leave its 1 dB point: margin +2 dB typical (rf-01's figure), -9 dB at the worst case (gain blocks at the pin's 3.06 V and 0
       to 70 C, input 1 dB point -0.6 dBm). Isolation and its margins are quoted to whole dB (the gain block's graph readings,
-      +-0.5 dB). The isolation for the 3 dB margin criterion (limits.yaml tx_rx_isolation_min_db) is 41 dB typical and 50 dB at
-      the worst case (U9), the same at the 85 C clamp; the mixer U29 sets 57 dB if its 1 dB point is the lowest derived over the VSET span (3.35
+      +-0.5 dB). The isolation for the 3 dB margin criterion (limits.yaml tx_rx_isolation_min_db) is 41 dB typical and 52 dB at
+      the worst case (U9), the same at the 85 C clamp; the mixer U29 sets 59 dB if its 1 dB point is the lowest derived over the VSET span (3.35
       dBm at the balun output; published at 5 V only, R11), and the small-signal margin there is overstated once U9 compresses, so
       the first stage to compress is the headline. The LNA's absolute maximum input (+1 dBm, enabled: the enable pin is tied to the
-      LNA supply through R22/R23, so it applies whenever the board is powered) is reached at 29 dB of attenuation at the high TX
-      power (32 dB with the margin); the first stage past its absolute maximum is U9 at 36 dB. A linear LNA needs 38 dB. The
+      LNA supply through R22/R23, so it applies whenever the board is powered) is reached at 32 dB of attenuation at the high TX
+      power (35 dB with the 3 dB margin); the first stage past its absolute maximum is U9 at 39 dB. A linear LNA needs 41 dB. The
       LO at the mixer with the PA on is -3.9 dBm typical with the Z1 coupler (3.1 dBm with the stage table's 15 dB coupler; the
       mixer needs -10 to +10); with the PA off at most -35.9 dBm (-28.9 dBm), 26 dB (19 dB) under the minimum, so the mixer has no LO
       in the gap; the PA's off-state isolation is unpublished, so this is an upper bound. The leakage beat is 300 Hz (target-set
@@ -326,10 +329,11 @@ findings:
       ports: R14
     answered_by: ana-03 (step 5); the user's antenna design sets the isolation (BP-22); R15 names what the board's bring-up measures
     options: >-
-      Treat 50 dB (57 dB if VSET is low) as the isolation the receiver tolerates at full TX power, or reduce the drive: each dB off
-      the PA is a dB of margin; as a bring-up rule keep the TX to a rated 50 ohm load (1.0 W) before the PA is enabled and never
-      connect an antenna with less than 29 dB of TX-to-RX attenuation to a powered board; an attenuator at the RX port is a user
-      decision (a 3 dB pad costs 3 dB of noise figure)
+      Treat at least 52 dB (59 dB if VSET is low; more if the PA's saturated power is above its typical 1 dB point) as the
+      isolation the receiver tolerates at full TX power, or reduce the drive: each dB off the PA is a dB of margin; as a bring-up
+      rule keep the TX to a rated 50 ohm load (at least 1.9 W) before the PA is enabled and never connect an antenna with less than
+      35 dB of TX-to-RX attenuation (the LNA's absolute maximum at 32 dB plus the 3 dB margin) to a powered board; an attenuator at
+      the RX port is a user decision (a 3 dB pad costs 3 dB of noise figure)
     status: corrected
   - id: R5
     board: 2-RX
@@ -421,9 +425,10 @@ findings:
     evidence: >-
       ana-03 step 4 (analysis/33_rf_chain/rx_path.py, rx_path.json, rxdata.py). R51 to R54 (49.9 ohm to 5VF, 0.0625 W at 70 C) replace
       the chokes of the datasheet (p26: at least 45 mA per leg) and the sheet asks for 4.75 to 5.25 V at the outputs. At 45 mA per
-      leg the collector sits at 3.45 V typical (2.7 V if the pull-up carried the whole leg current; 2.4 V at the lowest 5VF), 1.3 to
-      2.4 V under the bias range (the mixer's own 100 ohm per leg to the same supply shares the current: 45 mW in each pull-up
-      against the 62.5 mW rating; 101 mW if it did not, over the rating from 35 mA). The datasheet's figures hold at 4.75 V or more,
+      leg the collector sits at 3.45 V typical and 3.15 V at the lowest 5VF, 0.9 to 1.6 V under the bias range (1.3 V typical),
+      with the mixer's own 100 ohm per leg to the same supply (p24) sharing the current: 45 mW in each pull-up against the 62.5 mW
+      rating. Without those loads, a case the datasheet rules out, the pull-up would carry the whole leg current (2.7 V typical,
+      101 mW, over the rating from 35 mA); the analysis does not use it. The datasheet's figures hold at 4.75 V or more,
       so gain, noise figure and compression below are bounds read from the sheet's curves, not measured: through the test circuit
       conversion gain -3.5 to -0.7 dB (typical -3.0), core gain -2.5 to 0 dB (the voltage-gain figure of p4 gives -0.35 dB as the
       highest), SSB noise figure 12.7 to 19.2 dB through the RF balun (Fig. 57 over VSET 2 to 5 V; Table 1's 14 dB at 4.8 V disagrees

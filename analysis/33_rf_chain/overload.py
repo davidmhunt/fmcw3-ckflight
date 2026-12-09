@@ -7,12 +7,12 @@ What it computes (2-RX, 5.8 GHz):
   1. The TX power at the SMA in three cases: typ (the stage table's typical figures), low (every stage at its minimum: the
      VCO's -1 dBm, the PA's 29.5 dB, the pad's 3.5 dB) and high (every stage at its maximum: the PA's 36 dB, the pad's 2.5 dB,
      the lossless blocks and coupler; the PA is then 1.0 dB inside its 1 dB input point, so the level is a linear one). The
-     overload cases (tol_high, temp_high) take the highest TX power over temperature from tx.json instead: tx.py's maxima at the
-     cold ambient, where the PA gain is higher; the linear level is used (compression only lowers it, so it bounds the leakage).
-     The handover's lowest leakage (tol_low) takes tx.py's lowest no-bound case over the ambient the same way (the minima at the
-     hot ambient), so both bounds are over 0 to 70 C.
-     The splitter's bound for the unterminated ADF4158 input (finding R5) is NOT in this case: it drives the PA past its 1 dB
-     point and the PA's saturated power is unpublished, so no level can be given for it.
+     overload cases (tol_high, temp_high) take the highest TX power over the ambient from tx.json instead, the splitter's bound
+     for the unterminated ADF4158 input (finding R5) included: the bound drives the PA past its 1 dB point, a compressed PA
+     delivers at least its 1 dB output power, and its saturated power is unpublished, so the PA is taken at its typical 1 dB output
+     point (33 dBm), the highest the datasheet supports. That makes the worst leakage a lower bound, settled by the PA's saturated
+     power or the bench. Without the bound the maximum is tx.py's linear maxima at the cold ambient (tx_max.no_bound).
+     The handover's lowest leakage (tol_low) takes tx.py's lowest no-bound case over the ambient (the minima at the hot ambient).
   2. The leakage at the receive antenna port, TX power less the isolation (the target set's 40 dB is a placeholder: the
      isolation is the user's antenna design; limits.yaml `tx_rx_isolation_min_db` is open and this model reports it).
   3. The receive chain from the antenna port to the mixer for that leakage, per case (`typ`; `tol_high`: the sheets' extremes in
@@ -151,7 +151,7 @@ def split_range() -> tuple[float, float, float]:
 def pa_past_p1db_with_bound() -> dict:
     """How far the splitter bound (finding R5) drives the PA past its 1 dB input point, read from the level plan (levels.csv,
     written by level_plan.py before this model runs): the PA row of the bound's high corners at 25 C and cold, and the
-    TX-arm gain of the bound. The overload worst case leaves the bound out for this reason."""
+    TX-arm gain of the bound. The overload worst case takes the PA at its typical 1 dB output point there for this reason."""
     want = {"tx_bound_high", "tx_bound_high_cold"}
     path = HERE / "levels.csv"
     if (DATA / "levels.csv").exists():                 # a what-if's own level plan, when its scratch copy has the bound rows
@@ -192,23 +192,48 @@ def tx_min_over_ambient() -> dict:
     return dict(case=name, t_c=c["t_c"], sma_dbm=c["sma_dbm"], source=f"{path.relative_to(ROOT)} cases.{name}")
 
 
-def tx_max_over_temperature(rows: dict) -> dict:
-    """The highest TX power at the SMA over the cases of tx.py (written before this model runs: run.py order rx_path, tx, overload),
-    without the splitter bound: the maxima at the cold ambient. The level is the linear cascade. At that case the PA is inside its
-    1 dB input point at its minimum 1 dB point and below its typical 1 dB point, and compression only lowers the output, so the
-    linear level bounds the leakage from above; no cap is applied."""
+def tx_max_no_bound(rows: dict) -> dict:
+    """The highest TX power at the SMA over tx.py's no-bound cases at 0 to 70 C (tx.py runs before this model: run.py order rx_path,
+    tx, overload): the maxima at the cold ambient, a linear level. There the PA is inside its 1 dB input point at its minimum 1 dB
+    point and below its typical one, so compression would only lower it."""
     path, t, amb = _tx_ambient_cases()
     name = max(amb, key=lambda c: t["cases"][c]["sma_dbm"])
     c = t["cases"][name]
     pa = rows["pa"]
     return dict(case=name, t_c=c["t_c"], sma_dbm=c["sma_dbm"], sma_w=c["sma_w"], pa_out_dbm=c["pa_out_dbm"], pa_gain_db=c["pa_gain_db"],
                 pa_past_p1db_db=c["pa_past_p1db_db"], pa_out_minus_op1db_min_db=c["pa_out_dbm"] - fnum(pa["op1db_min_dbm"]),
-                pa_out_minus_op1db_typ_db=c["pa_out_dbm"] - fnum(pa["op1db_dbm"]),
-                source=f"{path.relative_to(ROOT)} cases.{name}",
-                compression_note=(f"linear level used: at the minimum 1 dB point the PA's input is {-c['pa_past_p1db_db']:.1f} dB inside its 1 dB input "
-                                  f"point (its linear output {c['pa_out_dbm'] - fnum(pa['op1db_min_dbm']):.1f} dB above the minimum output 1 dB point, so "
-                                  f"compressed by under 1 dB), and {fnum(pa['op1db_dbm']) - c['pa_out_dbm']:.1f} dB under the typical 1 dB point (no "
-                                  f"compression); compression only lowers the output, so the linear level is the upper bound of the leakage"))
+                pa_out_minus_op1db_typ_db=c["pa_out_dbm"] - fnum(pa["op1db_dbm"]), source=f"{path.relative_to(ROOT)} cases.{name}")
+
+
+def tx_max_over_temperature(rows: dict) -> dict:
+    """The highest TX power at the SMA the data supports, over every case of tx.py at 0 to 70 C, the splitter bound (finding R5)
+    included. With the bound's high end the cascade drives the PA past its 1 dB input point; a compressed PA delivers at least its
+    1 dB output power and its saturated power (the true maximum) is unpublished, so the highest level the datasheet supports is the
+    PA at its typical 1 dB output point (tx.py's sma_at_pa_op1db_dbm[1]). Taken when it is above the no-bound linear maximum: then it
+    is a lower bound on the worst leakage, settled by the PA's saturated power or the bench."""
+    nb = tx_max_no_bound(rows)
+    path, t, _ = _tx_ambient_cases()
+    lo_t, hi_t = t["inputs"]["ambient_cold_c"], t["inputs"]["ambient_hot_c"]
+    comp = {k: v for k, v in t.get("bound_cases", {}).items() if v.get("linear_overstated") and lo_t <= v["t_c"] <= hi_t}
+    if not comp:
+        return dict(nb, basis="no_bound_linear", lower_bound=False,
+                    compression_note="the no-bound maximum, a linear level (no case past the PA's 1 dB point): compression would only lower it")
+    name = max(comp, key=lambda k: (comp[k]["sma_at_pa_op1db_dbm"][1], -comp[k]["t_c"]))
+    c = comp[name]
+    sma = c["sma_at_pa_op1db_dbm"][1]
+    if sma <= nb["sma_dbm"]:
+        return dict(nb, basis="no_bound_linear", lower_bound=False,
+                    compression_note="the no-bound linear maximum is above the PA's typical 1 dB output point with the bound")
+    pa = rows["pa"]
+    return dict(case=name, t_c=c["t_c"], sma_dbm=sma, sma_w=undb(sma) * 1e-3, pa_out_dbm=fnum(pa["op1db_dbm"]), pa_gain_db=c["pa_gain_db"],
+                pa_past_p1db_db=c["pa_past_p1db_db"], basis="bound_at_pa_op1db_typ", lower_bound=True,
+                source=f"{path.relative_to(ROOT)} bound_cases.{name}.sma_at_pa_op1db_dbm[1] (the PA at its typical 1 dB output point)",
+                no_bound=nb,
+                compression_note=(f"with the splitter bound (finding R5) the cascade drives the PA {c['pa_past_p1db_db']:.1f} dB past its 1 dB input point "
+                                  f"(linear {c['sma_dbm']:.1f} dBm, overstated); a compressed PA delivers at least its 1 dB output power, and the "
+                                  f"highest the datasheet supports is its typical 1 dB output point ({fnum(pa['op1db_dbm']):g} dBm, no maximum published), "
+                                  f"{sma:.1f} dBm at the port. The saturated power is unpublished, so this is a lower bound on the worst leakage; "
+                                  f"the PA's saturated power or the bench settles it"))
 
 
 def tx_power(rows: dict, split: tuple) -> dict:
@@ -477,8 +502,9 @@ def build() -> dict:
     tx = tx_power(rows, split)
     bound_pa = pa_past_p1db_with_bound()
     tx_max = tx_max_over_temperature(rows)
-    # the overload cases take the highest TX power over the ambient (tx.py's maxima at the cold ambient); the local temperature only
-    # heats the PA and lowers its gain, so temp_high keeps the same TX power with the receive parts at their clamped local temperature
+    # the overload cases take the highest TX power over the ambient, the splitter bound included (with it the PA at its typical 1 dB output
+    # point, a lower bound); the local temperature only heats the PA and lowers its gain, so temp_high keeps the same TX power with the
+    # receive parts at their clamped local temperature
     tx_min = tx_min_over_ambient()       # the handover's lowest leakage: tx.py's minima at the hot ambient
     p_tx = {"typ": tx["typ"]["sma_dbm"], "tol_high": tx_max["sma_dbm"], "temp_high": tx_max["sma_dbm"], "tol_low": tx_min["sma_dbm"]}
 
@@ -524,7 +550,8 @@ def build() -> dict:
         attenuation_for_linear_db=max(iso_rows["tol_high"]["at_margin_db"], iso_rows["temp_high"]["at_margin_db"]),
         attenuation_for_linear_derived_db=max(iso_rows["tol_high"]["derived_at_margin_db"], iso_rows["temp_high"]["derived_at_margin_db"]),
         tx_load_w=tx_max["sma_w"], tx_load_dbm=worst_tx,
-        tx_load_basis=f"the PA's enable must follow a rated 50 ohm load at the TX connector (the highest TX power over the ambient, tx.py case {tx_max['case']} at {tx_max['t_c']:g} C)",
+        tx_load_basis=f"the PA's enable must follow a rated 50 ohm load at the TX connector (the highest TX power over the ambient, tx.py case {tx_max['case']} at "
+                      f"{tx_max['t_c']:g} C" + (", the PA at its typical 1 dB output point: a lower bound, the saturated power unpublished)" if tx_max.get("lower_bound") else ")"),
         lo_needs_pa=True, pa_mode_note="the host script runs PA mode 1 (PA on during the ramp, off in the gap: docs/firmware-asbuilt.md section 2), so the LO is absent in the gap")
     coupler = json.loads(COUPLER_JSON.read_text())
     z1_drop = coupler["lo_drop_from_pa_output_db"]["5.80"]
@@ -548,8 +575,10 @@ def build() -> dict:
         leak_at_mixer_pins_dbm=dict(low=p1["tol_low"]["p_mixer_pins_dbm"], typ=p1["typ"]["p_mixer_pins_dbm"], high=p1["tol_high"]["p_mixer_pins_dbm"]),
         gain_antenna_to_mixer_pins_db=dict(low=p1["tol_low"]["g_to_mixer_pins_db"], typ=p1["typ"]["g_to_mixer_pins_db"], high=p1["tol_high"]["g_to_mixer_pins_db"]),
         tx_dbm=dict(low=p_tx["tol_low"], typ=p_tx["typ"], high=p_tx["tol_high"]),
-        tx_basis=f"low and high: tx.py's lowest and highest no-bound TX cases over the 0 to 70 C ambient ({tx_min['source']} at {tx_min['t_c']:g} C, "
-                 f"{tx_max['source']} at {tx_max['t_c']:g} C); the receive gains of the same direction (tol_low, tol_high)",
+        tx_basis=f"low: tx.py's lowest no-bound TX case over the 0 to 70 C ambient ({tx_min['source']} at {tx_min['t_c']:g} C); high: the highest TX "
+                 f"power over the ambient ({tx_max['source']} at {tx_max['t_c']:g} C" +
+                 ("; with the splitter bound the PA compresses, so this is its typical 1 dB output point, a lower bound on the highest leakage" if tx_max.get("lower_bound") else "") +
+                 "); the receive gains of the same direction (tol_low, tol_high)",
         delay_ns={k: v * 1e9 for k, v in tau.items()},
         delay_basis=OD.LEAK_PATH_SOURCE,
         beat_hz={name: {k: s * v for k, v in tau.items()} for name, s in slopes.items()},
@@ -562,18 +591,20 @@ def build() -> dict:
                     split_tx_db=dict(typ=split[0], low=split[1], high=split[2]),
                     cases="typ: the stage table's typical figures; tol_high: every figure at its overload-direction extreme over the sheets' minimum and maximum, the supply at the "
                           "gain block's pin and the ambient 0 to 70 C; temp_high: the same with the local temperature clamped at the rated maximum; tol_low: the lowest gains and the lowest TX "
-                          "power over the ambient (handover only); the TX power of tol_high and tol_low is tx.py's highest and lowest no-bound case at 0 to 70 C",
+                          "power over the ambient (handover only); the TX power of tol_high is the highest over tx.py's cases at 0 to 70 C with the splitter "
+                          "bound (the PA at its typical 1 dB output point where the bound compresses it), that of tol_low tx.py's lowest no-bound case at 0 to 70 C",
                     figures_at_25c_only="TX chain (VCO, PA, pad, coupler), LNA, balun, DC blocks: the same figures in tol and temp (stage table)",
                     uncertainty_db=unc, uncertainty_basis=f"the gain block's output 1 dB point read from its graph (+-{READ_OP1DB_DB} dB, stages.csv) and its gain (+-{RX.READ_DB} dB): "
                                                            "isolation and its margins are quoted to whole dB"),
         tx=tx, leakage_p_tx_dbm=p_tx, rx=rx, isolation=iso_rows, rules=rules, lo=lo, esd=esd, dc_return=dc_return, options=opts, handover=handover,
         tx_max=tx_max, tx_min=tx_min,
         splitter_bound=bound_pa,
-        splitter_bound_note=f"the overload worst case leaves out the splitter bound of finding R5 and assumes the PA output does not exceed the no-bound high "
-                            f"corner over temperature ({tx_max['pa_out_dbm']:.1f} dBm, {tx_max['t_c']:g} C): with the bound (TX arm up to {bound_pa['tx_bound_high']['split_tx_db']:+.1f} dB) the PA would be "
-                            f"{bound_pa['tx_bound_high']['pa_past_p1db_db']:.1f} dB past its 1 dB input point at 25 C and "
-                            f"{bound_pa['tx_bound_high_cold']['pa_past_p1db_db']:.1f} dB cold (level plan); the PA's saturated power is unpublished, "
-                            f"so no leakage level is given for it")
+        splitter_bound_note=(f"the overload worst case includes the splitter bound of finding R5: with the bound (TX arm up to "
+                             f"{bound_pa['tx_bound_high']['split_tx_db']:+.1f} dB) the PA is {bound_pa['tx_bound_high']['pa_past_p1db_db']:.1f} dB past its 1 dB "
+                             f"input point at 25 C and {bound_pa['tx_bound_high_cold']['pa_past_p1db_db']:.1f} dB cold (level plan), so its output is taken at its "
+                             f"typical 1 dB output point ({tx_max['pa_out_dbm']:.1f} dBm), the highest the datasheet supports; the saturated power is "
+                             f"unpublished, so the worst leakage is a lower bound until the PA's saturated power or the bench gives it")
+                            if tx_max.get("lower_bound") else "the no-bound linear maximum is the highest TX power; the splitter bound does not raise it")
 
 
 # ---- output ----------------------------------------------------------------------------------------------------------------

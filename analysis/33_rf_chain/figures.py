@@ -136,7 +136,12 @@ def facts():
     L("tx_graph", t, ("variants", "pa_graph_gain", "sma_dbm"), U_TX)
     L("tx_z1", t, ("variants", "z1_openems", "sma_dbm"), U_TX)
     R.V("pa_gain_typ", t, ("cases", "typ", "pa_gain_db"), "{:.1f}")
-    R.V("pa_gain_hot", t, ("cases", "temp_low", "pa_gain_db"), "{:.1f}")
+    R.V("pa_gain_hot", t, ("cases", "temp_low", "pa_gain_db"), "{:.1f}")          # the minimum unit at the clamped local temperature
+    R.V("pa_gain_min", t, ("cases", "min_25", "pa_gain_db"), "{:.1f}")
+    R.V("pa_gain_graph", t, ("variants", "pa_graph_gain", "pa_gain_db"), "{:.1f}")  # the datasheet's typical curve at 25 C
+    d_hot = TXJ["cases"]["temp_low"]["pa_gain_db"] - TXJ["cases"]["min_25"]["pa_gain_db"]
+    R.D("pa_gain_curve_hot", g(TXJ["variants"]["pa_graph_gain"]["pa_gain_db"] + d_hot),
+        "variants.pa_graph_gain.pa_gain_db + (cases.temp_low - cases.min_25).pa_gain_db: the typical curve at the clamped local temperature", t)
     # the PA input at its worst case: the highest over every case, the splitter bound included (the input is ahead of the PA, so the
     # linear cascade holds there even where the PA itself compresses)
     all_tx = {**TXJ["cases"], **TXJ["bound_cases"]}
@@ -275,6 +280,12 @@ def facts():
     L("ov_tx_high", o, ("leakage_p_tx_dbm", "tol_high"), U_TX)
     R.V("ov_pa_out_high", o, ("tx_max", "pa_out_dbm"), "{:.1f}")
     R.V("ov_tx_max_t", o, ("tx_max", "t_c"), "{:.0f}")
+    if "no_bound" in OVJ["tx_max"]:
+        L("ov_tx_nb", o, ("tx_max", "no_bound", "sma_dbm"), U_TX)
+    else:
+        L("ov_tx_nb", o, ("tx_max", "sma_dbm"), U_TX)
+    R.V("tx_load_w", o, ("rules", "tx_load_w"), "{:.1f}")
+    R.V("ov_margin", o, ("inputs", "margin_db"), "{:.0f}")
     R.V("ov_bound_pa_past", o, ("splitter_bound", "tx_bound_high_cold", "pa_past_p1db_db"), "{:.1f}")
     ISO(o, "u9_m_typ", ("rx", "rx_p1", "typ", "limiting_p1db", "margin_db"))
     ISO(o, "u9_m_worst", ("rx", "rx_p1", "tol_high", "limiting_p1db", "margin_db"))
@@ -637,7 +648,8 @@ def tables():
         ["Noise figure to the mixer output (dB)", g(min(v["nf_both_sidebands_db"] for v in p.values())), g(p["typ"]["nf_both_sidebands_db"]),
          g(max(v["nf_both_sidebands_db"] for v in p.values())), "rx_path.json handover"],
         ["Leakage at the antenna port (dBm)", g(h["leak_at_antenna_port_dbm"]["low"]), g(h["leak_at_antenna_port_dbm"]["typ"]), g(h["leak_at_antenna_port_dbm"]["high"]),
-         f"overload.json handover, at the placeholder isolation; TX {g(h['tx_dbm']['low'])} to {g(h['tx_dbm']['high'])} dBm over {F['t_cold']} to {F['t_hot']} C"],
+         f"overload.json handover, at the placeholder isolation; TX {g(h['tx_dbm']['low'])} to {g(h['tx_dbm']['high'])} dBm over {F['t_cold']} to {F['t_hot']} C"
+         + ("; high with the splitter bound, the PA at its typical 1 dB output point (a lower bound)" if OVJ["tx_max"].get("lower_bound") else "")],
         ["Leakage delay (ns)", g(h["delay_ns"]["min"]), g(h["delay_ns"]["typ"], 0), g(h["delay_ns"]["max"], 0), "assumed path of 0.1 to 3 m"]])
     word = {"pass": MEETS, "marginal": MARGINAL, "fail": GAP, "info": INFO}
     write("passives_deck.csv", ["Check", "Parts", "S21 (dB)", "S11 (dB)", "Result"],
@@ -717,9 +729,9 @@ def deck():
         f"Leakage at the antenna port {F['leak_typ']} dBm typical, {F['leak_high']} dBm worst; isolation for a 3 dB margin {F['iso_typ']} dB typical, {F['iso_worst']} dB worst.",
         f"A 3 dB margin to the input 1 dB point of every stage (U9 down to {F['u9_ip1_worst']} dBm on its curves at 3.06 V, 0 to 70 C).",
         f"{F['u9_m_worst']} dB at the worst case; {F['iso_derived']} dB of isolation if the mixer's 1 dB point is the lowest derived (its bias is unknown).",
-        f"Method 5: Overload, slide @@m5@@. TX at its maximum over the ambient ({F['ov_tx_max_t']} C, linear), without the splitter bound: PA output at most {F['ov_pa_out_high']} dBm (with the bound it is {F['ov_bound_pa_past']} dB past compression).",
-        f"Antennas with {F['iso_worst']} dB (or {F['iso_derived']}) of isolation; less PA drive (each dB is a dB of margin); a 3 dB pad at each receive port (3 dB of noise figure).",
-        f"Make {F['iso_worst']} dB the isolation the antenna design must reach; at bring-up keep the TX on a rated 50 ohm load first.",
+        f"Method 5, slide @@m5@@. TX maximum at {F['ov_tx_max_t']} C with the splitter bound: the PA compressed, at its typical 1 dB output point ({F['ov_pa_out_high']} dBm); saturated power unpublished, so a lower bound.",
+        f"Antennas with at least {F['iso_worst']} dB (or {F['iso_derived']}); less PA drive (a dB of margin per dB); a 3 dB pad at each receive port (3 dB of noise figure).",
+        f"Make at least {F['iso_worst']} dB the antenna requirement; at bring-up keep the TX on a rated 50 ohm load first.",
         f"Open: your decision (decision {D['overload']})."),
         "iso.png", f"TX-to-RX isolation that keeps a 3 dB margin to compression, against the {F['iso_placeholder']} dB placeholder of the targets.",
         "analysis/33_rf_chain/overload.json (isolation, rx, handover); ti-trf37a73-datasheet p6; docs/findings.md R4, R15"))
@@ -831,7 +843,7 @@ def deck():
                    "sources": "analysis/33_rf_chain/stages.csv, levels.csv, tx.json, overload.json, rx_path.json; chain.yaml (checked against kicad/fmcw3.kicad_sch)"})
     corner_rows = [
         ["VCO output", f"{ST['vco']['out_level_min_dbm']} to {ST['vco']['out_level_dbm']} dBm (maximum unpublished); falls when hot", "VCO datasheet, pages 1 and 2", "TX, LO, PLL input"],
-        ["PA gain", f"{ST['pa']['gain_min_db']} to {ST['pa']['gain_max_db']} dB, typical {ST['pa']['gain_db']}; {F['pa_gain_hot']} dB at {F['tx_clamp']} C", "PA datasheet, pages 2 and 5", "TX, LO, leakage"],
+        ["PA gain", f"{ST['pa']['gain_min_db']} to {ST['pa']['gain_max_db']} dB, typical {ST['pa']['gain_db']}; at {F['tx_clamp']} C {F['pa_gain_curve_hot']} on the typical curve, {F['pa_gain_hot']} for a minimum unit", "PA datasheet, pages 2 and 5", "TX, LO, leakage"],
         ["Pads", f"3 dB pad {ST['pad_tx']['gain_min_db']} to {ST['pad_tx']['gain_max_db']} dB; 6 dB pad {ST['pad_lo']['gain_min_db']} to {ST['pad_lo']['gain_max_db']} dB", "pad datasheets", "TX, LO"],
         ["Splitter arm", f"{F['split_tx_lo']} to {F['split_tx_hi']} dB with any load at the PLL pin", "Method 2: Splitter", "TX, LO, PLL input"],
         ["Coupler Z1, coupled port", f"{F['z1_cpl_stage_lo']} to {F['z1_cpl_stage_hi']} dB with line loss, over mesh, mask and band", "Method 3: Coupler", "LO"],
@@ -896,8 +908,8 @@ def deck():
          f"State it as typical at 25 C: no cost, a hot unit stays {F['tx_margin_hot']} dB short ({F['tx_margin_worst']} with the splitter bound). The pad U12 from 3 to 0 dB: one part, +3 dB, the PA input still under its limit, leakage and LO up 3 dB. A PA with more gain: a part and layout change.",
          "Decide the basis; worst case: the 0 dB pad", "Before the order", "Slide @@tx@@"],
         [f"{D['overload']}. What TX-to-RX isolation must the antennas give?",
-         f"{F['iso_worst']} dB: the antenna and cable design carries it. Less: the receiver compresses at full power. A 3 dB pad at each receive port: two parts, 3 dB of noise figure.",
-         f"{F['iso_worst']} dB as the antenna requirement", "Before the antenna design", "Slide @@overload@@"],
+         f"At least {F['iso_worst']} dB (a lower bound: the PA's saturated power is unpublished): the antenna and cable design carries it. Less: the receiver compresses at full power. A 3 dB pad at each receive port: two parts, 3 dB of noise figure.",
+         f"At least {F['iso_worst']} dB as the antenna requirement","Before the antenna design", "Slide @@overload@@"],
         [f"{D['split']}. Add a 51 ohm shunt at the PLL input?",
          f"Shunt: one part; the TX arm narrows only for a pin above 50 ohm, and the PLL input falls to {F['rfin_term_typ']} dBm, under its minimum. None: no cost, the bound stays until the pin is measured, and the worst case sits {F['rfin_worst_margin']} dB at the PLL minimum ({F['rfin_worst_verdict']}).",
          "No shunt; measure the pin", "Before the order", "Slide @@split@@"],
@@ -921,7 +933,7 @@ def deck():
         add(key, keys_items[key])
     rest_rows = [
         ["PA input against its maximum", f"{F['pa_in_worst']} dBm worst (maximum corner with the splitter bound)", "+5 dBm (PA datasheet)", f"{F['pa_abs_margin']} dB"],
-        ["LNA input against its absolute maximum", f"{F['leak_high']} dBm worst at the placeholder isolation (no splitter bound: the PA compresses first)", f"+{F['lna_absmax']} dBm (LNA datasheet)", f"{F['lna_abs_margin']} dB"],
+        ["LNA input against its absolute maximum", f"{F['leak_high']} dBm worst at the placeholder isolation (with the splitter bound, the PA at its typical 1 dB output point: a lower bound)",f"+{F['lna_absmax']} dBm (LNA datasheet)", f"{F['lna_abs_margin']} dB"],
         ["Mixer pull-up dissipation", f"{F['pullup_mw']} mW worst (the mixer's own 100 ohm loads share the current)",f"{F['pullup_rating_mw']} mW at {F['t_hot']} C (resistor rating)", f"{float(F['pullup_rating_mw']) - float(F['pullup_mw']):.0f} mW"],
         ["Coupler Z1 through loss", f"{F['z1_through']} dB with its line loss", "0.5 dB the TX cascade assumes", f"{0.5 - float(F['z1_through']):.1f} dB"]]
     add("rest", {"layout": "table", "title": "The rest meets its limits", "tag": TAG_TX, "size": 12, "max_h": 4.6,

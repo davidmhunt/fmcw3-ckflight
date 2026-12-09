@@ -486,7 +486,7 @@ def group_overload(C, pos):
         ["Parts included", "The antenna ports P1, P2 (receive) and U15 (TX), LNAs U11 and U16, gain blocks U9 and U13, baluns, mixer U29 (red on the board)."],
         ["Inputs", f"TX power per case (method 6); isolation {F['iso_placeholder']} dB, the target set's placeholder; 1 dB points over supply and temperature; ESD ratings and the netlist of each port."],
         ["Conditions", "Typical; worst with the highest TX power and the lowest 1 dB points over 0 to 70 C; the same at the local temperature clamp."],
-        ["Limits of the model", f"Small-signal levels: once a stage compresses the levels after it are overstated; the isolation, the PA's off-state gain and the leakage delay are not on the board. TX is the maxima at {F['ov_tx_max_t']} C, linear (PA output {F['ov_pa_out_high']} dBm, inside its 1 dB input point); the splitter bound is left out, since with it the PA is past its 1 dB point."]],
+        ["Limits of the model", f"Small-signal levels: once a stage compresses the levels after it are overstated; the isolation, the PA's off-state gain and the leakage delay are not on the board. TX is the maxima at {F['ov_tx_max_t']} C with the splitter bound: the PA is then past its 1 dB point and is taken at its typical 1 dB output point ({F['ov_pa_out_high']} dBm); its saturated power is unpublished, so the worst case is a lower bound."]],
         "m_board_ports.png", "The antenna ports and the parts behind them on the board.",
         "analysis/33_rf_chain/overload.py, overdata.py; overload.json")]
     block_diagram(C.BUILD / "m_calc_overload.png", [
@@ -508,7 +508,7 @@ def group_overload(C, pos):
     out.append(steps(t, "Overload: how to run it and view the results", [
         {"head": "Rerun the overload model", "cmd": f"{RUN}/overload.py --show",
          "why": "Writes overload.json and overload.csv; the handover block carries the leakage level and delay with their bounds."},
-        {"head": "What if the antennas give 50 dB", "cmd": "./run --native python3 analysis/33_rf_chain/run.py --set tx_rx_isolation_db=50",
+        {"head": f"What if the antennas give {int(F['iso_worst']) + 1} dB", "cmd": f"./run --native python3 analysis/33_rf_chain/run.py --set tx_rx_isolation_db={int(F['iso_worst']) + 1}",
          "why": "Runs level_plan.py and overload.py alone in build/whatif/ and prints each margin beside the committed one."},
         {"head": "Check the headline", "cmd": f"{TEST} -k \"leakage or isolation or esd\"",
          "why": "The typical margin and isolation by hand, the worst-case 1 dB point from the curves, the LNA rule, the ESD network, the shunt options."}],

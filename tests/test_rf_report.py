@@ -282,20 +282,31 @@ def _worst_case_spec():
         "split_tx_lo": J("splitter.json")["tx"]["min_db"],
         "split_tx_hi": J("splitter.json")["tx"]["max_db"],
     }
-    bound_out = "leaves the splitter bound out"
     amb_words = "the worst over tolerance, supply, the splitter bound and the ambient"
     iso_ph = ov["inputs"]["isolation_db"]
-    EXCLUDED = {
-        # overload and the LNA's maximum: the splitter bound's high end has the PA past compression (its saturated power unpublished)
-        "iso_worst": (max(v["at_margin_db"] for v in ov["isolation"].values()), bound_out),
+    # the overload worst case over every case at 0 to 70 C, the splitter bound included: where the bound drives the PA past its
+    # 1 dB point, the PA at its typical 1 dB output point (the highest the datasheet supports; a lower bound, stated in the writeup)
+    st = stages()
+    p_comp = float(st["pa"]["op1db_dbm"]) + float(st["coupler"]["gain_max_db"])
+    comp = [v for v in tx["bound_cases"].values() if t_lo <= v["t_c"] <= t_hi and v.get("linear_overstated")]
+    tx_high = max([v["sma_dbm"] for v in amb.values()] + ([p_comp] if comp else []))
+    ALL.update({
+        "ov_tx_high": tx_high, "ho_tx_high": tx_high, "leak_high": tx_high - iso_ph,
+        "att_absmax": tx_high - ov["rules"]["lna_abs_max_dbm"],
+        "att_absmax_m": tx_high - ov["rules"]["lna_abs_max_dbm"] + ov["inputs"]["margin_db"],
+        "tx_load_w": 10 ** (tx_high / 10) / 1000,
+        "iso_worst": max(v["at_margin_db"] for v in ov["isolation"].values()),
+        "iso_derived": max(v["derived_at_margin_db"] for v in ov["isolation"].values()),
         # (the low case tol_low carries the stages only: the lowest TX and gain, the far side of every margin)
-        "u9_m_worst": (min(v["limiting_p1db"]["margin_db"] for v in ovc.values() if "limiting_p1db" in v), bound_out),
-        "u9_ip1_worst": (min(stage(c, "U9")["ip1db_in_dbm"] for c in ovc), bound_out),
-        "lna_abs_margin": (min(stage(c, "U11")["margin_abs_db"] for c in ovc), bound_out),
-        "ov_tx_high": (max(v["sma_dbm"] for v in tx["cases"].values()), bound_out),
-        # the handover: over the ambient, without the bound
-        "ho_tx_low": (min(v["sma_dbm"] for v in amb.values()), "over the ambient and without the splitter bound"),
-        "ho_tx_high": (max(v["sma_dbm"] for v in amb.values()), "over the ambient and without the splitter bound"),
+        "u9_m_worst": min(v["limiting_p1db"]["margin_db"] for v in ovc.values() if "limiting_p1db" in v),
+        "u9_ip1_worst": min(stage(c, "U9")["ip1db_in_dbm"] for c in ovc),
+        "lna_abs_margin": min(stage(c, "U11")["margin_abs_db"] for c in ovc),
+    })
+    for k in ("iso_worst", "iso_derived", "u9_m_worst"):                  # and they are at that TX power
+        assert ov["isolation"]["tol_high"]["p_tx_dbm"] == pytest.approx(tx_high, abs=1e-3), k
+    EXCLUDED = {
+        # the handover's low end: over the ambient, without the bound
+        "ho_tx_low": (min(v["sma_dbm"] for v in amb.values()), "The low end is over\nthe ambient and without the splitter bound"),
         # named subsets: the worst over the ambient (the local-temperature worst is quoted beside it), the LO without the bound
         "tx_worst_amb": (min(v["sma_dbm"] for k, v in tx["judged"].items() if all_tx[k]["t_c"] <= t_hi), amb_words),
         "tx_margin_worst_amb": (-min(v["margin_db"] for k, v in tx["judged"].items() if all_tx[k]["t_c"] <= t_hi), amb_words),
@@ -303,8 +314,8 @@ def _worst_case_spec():
         "lo_worst_amb_margin": (min(v["margin_db"] for k, v in lo.items() if not k.endswith("_local")), amb_words),
         "rfin_worst_amb": (min(v["rfin_dbm"] for k, v in pll.items() if not k.endswith("_local")), amb_words),
         "rfin_worst_amb_margin": (min(v["margin_db"] for k, v in pll.items() if not k.endswith("_local")), amb_words),
-        "leak_high": (max(v["sma_dbm"] for v in amb.values()) - iso_ph, "over the ambient and without the splitter bound"),
-        "leak_low": (min(v["sma_dbm"] for v in amb.values()) - iso_ph, "over the ambient and without the splitter bound"),
+        "ov_tx_nb": (max(v["sma_dbm"] for v in amb.values()), "dBm without the bound"),            # quoted beside the worst case by name
+        "leak_low": (min(v["sma_dbm"] for v in amb.values()) - iso_ph, "The low end is over\nthe ambient and without the splitter bound"),
         "rx_lo_worst_nb": (min(v["p_mixer_pins_dbm"] for k, v in lo.items() if not k.startswith("bound")), "without the splitter bound"),
         # the mixer's DC point: the pull-up-alone rows leave out the mixer's own 100 ohm loads the datasheet states
         "mix_dc_lo": (min(v["v_out"] for v in shared.values()), "pull-up-alone rows leave those loads out"),
@@ -334,6 +345,59 @@ def test_every_worst_case_the_report_quotes_is_the_extreme_over_all_computed_cas
     named = re.compile(r"worst|abs_margin|_lo$|_hi$|^leak_(high|low)$|^ho_tx_|^ov_tx_|^pullup_mw$|^mix_dc_lo$|_max_w$")
     unclassified = sorted(k for k in facts if named.search(k) and k not in ALL and k not in EXCLUDED and k not in NOT_EXTREMES)
     assert not unclassified, f"worst-case facts not checked against the extreme over the cases nor excluded with a reason: {unclassified}"
+
+
+def _register():
+    return {x["id"]: x for x in yaml.safe_load((ROOT / "analysis/30_requirements/findings_register.yaml").read_text())["findings"]}
+
+
+def _flat(x):
+    return " ".join(str(x).split())
+
+
+def test_overload_worst_case_includes_the_bound_high_case_at_the_pas_typical_1db_point(built):
+    """With the splitter bound the PA is past compression; the overload worst case takes it at its typical 1 dB output point (the
+    stage table's OP1dB plus the coupler's highest through gain), says that this is a lower bound, and every place that quotes
+    the bring-up rule (writeup, deck, R4, BP-22) gives the same attenuation with the margin and the same load rating."""
+    facts, deck = built
+    ov = J("overload.json")
+    st = stages()
+    p_comp = float(st["pa"]["op1db_dbm"]) + float(st["coupler"]["gain_max_db"])
+    assert ov["tx_max"]["sma_dbm"] == pytest.approx(p_comp, abs=1e-3) and ov["tx_max"]["lower_bound"] is True
+    assert ov["tx_max"]["pa_out_dbm"] == pytest.approx(float(st["pa"]["op1db_dbm"]), abs=1e-3)
+    assert ov["leakage_p_tx_dbm"]["tol_high"] == pytest.approx(p_comp, abs=1e-3)
+    assert ov["handover"]["leak_at_antenna_port_dbm"]["high"] == pytest.approx(p_comp - ov["inputs"]["isolation_db"], abs=1e-3)
+    att_m = round(p_comp - ov["rules"]["lna_abs_max_dbm"] + ov["inputs"]["margin_db"])
+    att = round(p_comp - ov["rules"]["lna_abs_max_dbm"])
+    load = f"{10 ** (p_comp / 10) / 1000:.1f}"
+    assert (facts["att_absmax_m"], facts["att_absmax"], facts["tx_load_w"]) == (str(att_m), str(att), load)
+    wu = _flat(re.sub(r"\{\{fact:(\w+)\}\}", lambda m: str(facts.get(m.group(1), "")), (DIR / "writeup.md").read_text()))
+    sec6 = wu.split("# 6. Overload")[1].split("# 7.")[0]
+    assert f"no antenna with less than {att_m} dB of attenuation" in sec6 and f"at least {load} W" in sec6
+    assert "lower bounds" in sec6 and "saturated power" in sec6
+    r4 = _register()["R4"]
+    r4_text = _flat(r4["options"])
+    assert f"less than {att_m} dB of TX-to-RX attenuation" in r4_text and f"at least {load} W" in r4_text
+    assert f"absolute maximum at {att} dB" in r4_text
+    iso = round(ov["isolation"]["tol_high"]["at_margin_db"])
+    assert f"at least {iso} dB at the worst case" in _flat(r4["what"]) and f"at least {iso} dB" in r4_text
+    bp22 = next(l for l in (ROOT / "docs/board-parameters.md").read_text().splitlines() if l.startswith("| BP-22 |"))
+    assert f"{iso} worst case, a lower bound" in bp22 and f"no antenna under {att_m} dB" in bp22
+    deck_text = " | ".join(_all_strings(deck["slides"]))
+    assert f"At least {iso} dB as the antenna requirement" in deck_text and "without the splitter bound: PA output at most" not in deck_text
+
+
+def test_r8_quotes_the_mixer_dc_point_with_the_mixers_own_loads(built):
+    """R8 gives the shared rows of rx_path.json (the mixer's own 100 ohm loads counted, as the writeup does), not the pull-up-alone ones."""
+    facts, _ = built
+    dc = J("rx_path.json")["dc"]
+    sh = {k[:-7]: v for k, v in dc["cases"].items() if k.endswith("_shared")}
+    r8 = _flat(_register()["R8"]["evidence"])
+    lo_v, under = min(v["v_out"] for v in sh.values()), sorted(v["below_bias_min_v"] for v in sh.values())
+    assert f"{sh['typ']['v_out']:.2f} V typical and {lo_v:.2f} V at the lowest 5VF" in r8
+    assert f"{under[0]:.1f} to {under[-1]:.1f} V under the bias range ({sh['typ']['below_bias_min_v']:.1f} V typical)" in r8
+    assert f"{1000 * max(v['p_pullup_w'] for v in sh.values()):.0f} mW in each pull-up" in r8
+    assert facts["mix_dc_lo"] == f"{lo_v:.2f}"
 
 
 def test_the_pa_input_is_judged_at_the_splitter_bound_maximum(built):

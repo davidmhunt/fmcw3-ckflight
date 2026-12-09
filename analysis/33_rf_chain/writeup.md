@@ -22,8 +22,9 @@ something the board does not pin down.
   local, {{fact:tx_margin_worst}} dB short. The PA's own S-parameter file gives {{fact:tx_s2p}} dBm typical. Gap.
 - **Overload (R4).** At the {{fact:iso_placeholder}} dB TX-to-RX isolation placeholder the gain block U9 compresses first:
   {{fact:u9_m_typ}} dB inside its 1 dB point typical, {{fact:u9_m_worst}} dB at the worst case. A 3 dB margin needs
-  {{fact:iso_typ}} dB of isolation typical and {{fact:iso_worst}} dB at the worst case ({{fact:iso_derived}} dB with the
-  mixer's lowest derived 1 dB point). Gap.
+  {{fact:iso_typ}} dB of isolation typical and at least {{fact:iso_worst}} dB at the worst case ({{fact:iso_derived}} dB with the
+  mixer's lowest derived 1 dB point). The worst case has the splitter bound driving the PA past compression, taken at its
+  typical 1 dB output point; the PA's saturated power is unpublished, so it is a lower bound. Gap.
 - **Splitter (R5, R10).** The arm into the PLL input has no termination and the PLL's input impedance is unpublished: the TX
   arm spans {{fact:split_tx_lo}} to {{fact:split_tx_hi}} dB (matched {{fact:split_typ}} dB). Carried into the levels with
   every other extreme at once, the LO at the mixer spans {{fact:lo_worst}} to {{fact:lo_bound_high_cold}} dBm (the top
@@ -89,8 +90,9 @@ the local temperature on top.
 
 The typical {{fact:tx_typ}} dBm carries +-{{fact:tx_unc}} dB: the PA's table gain, its graph ({{fact:tx_graph}} dBm) and
 its S-parameter file ({{fact:tx_s2p}} dBm) disagree, and the field-solved through loss of Z1 would give {{fact:tx_z1}} dBm
-against the 0.5 dB the cascade assumes. The PA's gain falls from {{fact:pa_gain_typ}} dB at 25 C to {{fact:pa_gain_hot}} dB at
-{{fact:tx_clamp}} C (its datasheet's curve), so a hot unit is short even with typical parts. At the maximum corner the PA
+against the 0.5 dB the cascade assumes. On the datasheet's typical curve the PA's gain falls from {{fact:pa_gain_graph}} dB at
+25 C to {{fact:pa_gain_curve_hot}} dB at {{fact:tx_clamp}} C (R16), so a hot unit is short even with typical parts; a minimum unit
+({{fact:pa_gain_min}} dB at 25 C) falls the same way to {{fact:pa_gain_hot}} dB at {{fact:tx_clamp}} C. At the maximum corner the PA
 reaches its 1 dB point and the port sees {{fact:tx_tol_high}} dBm ({{fact:tx_max_w}} W). With the splitter bound on the
 maximum the cascade gives a linear {{fact:tx_bound_high_lin}} dBm, but the PA is then {{fact:tx_bound_high_past}} dB past its 1 dB
 input point and compresses first. A compressed PA still delivers at least its 1 dB output power, so the port gets at least
@@ -143,15 +145,17 @@ the datasheet gives none and none is assumed (`rx_path.json` handover `lo_assump
 
 # 6. Overload and the antenna ports
 
-The leakage at the antenna port is {{fact:leak_typ}} dBm typical and {{fact:leak_high}} dBm at the worst case. That worst
-case takes the highest TX power over the ambient, the maxima at {{fact:ov_tx_max_t}} C, as a linear level: there the PA is
-inside its 1 dB input point at its minimum 1 dB point and below its typical one, and compression would only lower it. It
-leaves the splitter bound out: it assumes the PA output does not exceed that no-bound high corner
-({{fact:ov_pa_out_high}} dBm), because with the bound the PA would be up to {{fact:ov_bound_pa_past}} dB past its 1 dB point
-and its saturated power is unpublished. The LNA's
+The leakage at the antenna port is {{fact:leak_typ}} dBm typical and at least {{fact:leak_high}} dBm at the worst case. That
+worst case takes the highest TX power over the ambient, the maxima at {{fact:ov_tx_max_t}} C, with the splitter bound of R5:
+the PA is then {{fact:ov_bound_pa_past}} dB past its 1 dB input point, and a compressed PA delivers at least its 1 dB output
+power. Its saturated power, the true maximum, is unpublished, so the PA output is taken at its typical 1 dB output point
+({{fact:ov_pa_out_high}} dBm, the highest the datasheet supports; {{fact:ov_tx_high}} dBm at the port, against
+{{fact:ov_tx_nb}} dBm without the bound). The worst leakage, the isolation it asks for and the attenuation below are therefore
+lower bounds; the PA's saturated power, or the TX power measured with the PLL arm open on the bench, settles them. The LNA's
 absolute maximum (+{{fact:lna_absmax}} dBm) is reached at {{fact:att_absmax}} dB of attenuation between the TX port and a
-receive port at the highest TX power: the bring-up rule is a rated 50 ohm load on the TX port before the PA is enabled, and no
-antenna with less than {{fact:att_absmax_m}} dB of attenuation on a powered board.
+receive port at the highest TX power: the bring-up rule is a rated 50 ohm load (at least {{fact:tx_load_w}} W) on the TX port
+before the PA is enabled, and no antenna with less than {{fact:att_absmax_m}} dB of attenuation (that point with the
+{{fact:ov_margin}} dB margin) on a powered board.
 
 ![Isolation for a 3 dB margin](build/iso.png){width=70%}
 
@@ -180,10 +184,10 @@ third-stage supply.
 
 The data files are the `handover` blocks of `rx_path.json` (gain and noise figure to the mixer output and the Thevenin source)
 and `overload.json` (leakage level and delay, with their bounds: the lowest and highest TX power over {{fact:t_cold}} to
-{{fact:t_hot}} C, {{fact:ho_tx_low}} and {{fact:ho_tx_high}} dBm, with the receive gains of the same direction). These bounds
-are over the ambient and without the splitter bound: the PA at its clamped local temperature
-({{fact:tx_temp_low}} dBm) and the bound (down to {{fact:tx_worst}} dBm) would take the low end lower, and at the bound's high end
-the PA compresses, so no level is given for it. The delay is assumed ({{fact:delay_lo}} to {{fact:delay_hi}}
+{{fact:t_hot}} C, {{fact:ho_tx_low}} and {{fact:ho_tx_high}} dBm, with the receive gains of the same direction). The high end
+includes the splitter bound with the PA at its typical 1 dB output point (a lower bound, as in section 6). The low end is over
+the ambient and without the splitter bound: the PA at its clamped local temperature ({{fact:tx_temp_low}} dBm) and the bound
+(down to {{fact:tx_worst}} dBm) would take it lower. The delay is assumed ({{fact:delay_lo}} to {{fact:delay_hi}}
 ns, {{fact:delay_typ}} ns typical).
 
 # 9. Findings

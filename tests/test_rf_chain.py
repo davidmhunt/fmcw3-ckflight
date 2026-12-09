@@ -787,7 +787,8 @@ def test_typical_leakage_margin_and_isolation_by_hand(ov, by):
 
 def test_worst_case_isolation_is_larger_and_the_mixer_is_the_derived_bound(ov):
     iso = ov["isolation"]
-    assert 47 < iso["tol_high"]["at_margin_db"] < 51 and iso["tol_high"]["stage"] == "U9"
+    # with the splitter bound's high end the TX is the PA at its typical 1 dB output point (about 32.9 dBm): about 52 dB
+    assert 50 < iso["tol_high"]["at_margin_db"] < 55 and iso["tol_high"]["stage"] == "U9"
     assert iso["tol_high"]["at_margin_db"] > iso["typ"]["at_margin_db"] + 5          # rf-01's "about 48 dB at corners"
     assert iso["temp_high"]["at_margin_db"] == pytest.approx(iso["tol_high"]["at_margin_db"], abs=0.5)
     # the mixer's published 1 dB point is at VSET 5 V only; the lowest derived one is lower, so the isolation it asks for is larger
@@ -884,20 +885,36 @@ def test_leakage_beat_is_slope_times_delay(ov):
 
 
 def test_handover_leakage_bounds_are_the_lowest_and_highest_tx_over_the_ambient(ov):
-    """The handover's minimum and maximum leakage at the antenna port are tx.json's lowest and highest no-bound TX cases inside the
-    0 to 70 C ambient (found here from tx.json, not from overload.json), less the isolation; the overload cases use the same maximum."""
+    """The handover's minimum leakage at the antenna port is tx.json's lowest no-bound TX case inside the 0 to 70 C ambient; its
+    maximum, and the overload cases' TX, is the highest TX over the ambient with the splitter bound included: where the bound drives
+    the PA past its 1 dB point the PA is taken at its typical 1 dB output point (the stage table's PA OP1dB plus the coupler's highest
+    through gain, found here by hand), the highest level the datasheet supports, marked a lower bound. Each less the isolation."""
     t = json.loads((DIR / "tx.json").read_text())
     lo_t, hi_t = t["inputs"]["ambient_cold_c"], t["inputs"]["ambient_hot_c"]
     amb = {c: v for c, v in t["cases"].items() if lo_t <= v["t_c"] <= hi_t}
     assert "temp_low" not in amb and {"tol_low", "tol_high"} <= set(amb)      # the local-temperature case is outside the ambient
-    p_min, p_max = min(v["sma_dbm"] for v in amb.values()), max(v["sma_dbm"] for v in amb.values())
-    assert p_min == pytest.approx(t["cases"]["tol_low"]["sma_dbm"], abs=1e-9) and p_max == pytest.approx(t["cases"]["tol_high"]["sma_dbm"], abs=1e-9)
+    p_min, p_nb = min(v["sma_dbm"] for v in amb.values()), max(v["sma_dbm"] for v in amb.values())
+    assert p_min == pytest.approx(t["cases"]["tol_low"]["sma_dbm"], abs=1e-9) and p_nb == pytest.approx(t["cases"]["tol_high"]["sma_dbm"], abs=1e-9)
+    # the bound's high end: compressed, so the PA at its typical 1 dB output point
+    st = {r["stage_id"]: r for r in csv.DictReader((DIR / "stages.csv").open()) if "2rx" in r["boards"].split(",")}
+    comp = {c: v for c, v in t["bound_cases"].items() if lo_t <= v["t_c"] <= hi_t and v["pa_out_dbm"] - v["pa_p1db_dbm"] > 1.0}
+    assert comp, "the bound's high end must drive the PA past its 1 dB point (else this test's premise is gone)"
+    p_comp = float(st["pa"]["op1db_dbm"]) + float(st["coupler"]["gain_max_db"])
+    p_max = max(p_nb, p_comp)
+    assert p_max == pytest.approx(p_comp) and p_comp > p_nb + 2                # the bound raises the overload worst case
     iso, h = ov["inputs"]["isolation_db"], ov["handover"]
     assert h["leak_at_antenna_port_dbm"]["low"] == pytest.approx(p_min - iso, abs=1e-3)
     assert h["leak_at_antenna_port_dbm"]["high"] == pytest.approx(p_max - iso, abs=1e-3)
     assert h["tx_dbm"]["low"] == pytest.approx(p_min, abs=1e-3) and h["tx_dbm"]["high"] == pytest.approx(p_max, abs=1e-3)
     assert ov["leakage_p_tx_dbm"]["tol_high"] == pytest.approx(p_max, abs=1e-3) == ov["leakage_p_tx_dbm"]["temp_high"]
-    assert ov["tx_min"]["case"] == "tol_low" and ov["tx_max"]["case"] == "tol_high"
+    assert ov["tx_min"]["case"] == "tol_low" and ov["tx_max"]["case"] in comp and ov["tx_max"]["lower_bound"] is True
+    assert ov["tx_max"]["no_bound"]["sma_dbm"] == pytest.approx(p_nb, abs=1e-3)
+    # the rules follow the same TX: the LNA's absolute maximum, with the margin, and the load the PA needs
+    r = ov["rules"]
+    assert r["attenuation_for_abs_max_db"] == pytest.approx(p_max - r["lna_abs_max_dbm"], abs=1e-3)
+    assert r["attenuation_for_abs_max_with_margin_db"] == pytest.approx(p_max - r["lna_abs_max_dbm"] + ov["inputs"]["margin_db"], abs=1e-3)
+    assert r["tx_load_w"] == pytest.approx(10 ** (p_max / 10) / 1000, rel=1e-3)
+    assert "lower bound" in ov["splitter_bound_note"] and "saturated power" in ov["splitter_bound_note"]
 
 
 # ---- TX power, harmonics and the PA's pin 9 (step 6, findings R9, R1, R16, R17) -----------------------------------------------

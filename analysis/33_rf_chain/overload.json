@@ -138,15 +138,15 @@
   },
   "isolation_for_margin_db": {
    "typ": 40.8291,
-   "worst": 49.7353
+   "worst": 52.442
   },
   "leak_at_antenna_port_dbm": {
-   "high": -9.8467,
+   "high": -7.14,
    "low": -23.9225,
    "typ": -15.5709
   },
   "leak_at_mixer_pins_dbm": {
-   "high": 17.0171,
+   "high": 19.7238,
    "low": -4.3455,
    "typ": 7.1991
   },
@@ -155,9 +155,9 @@
    "as_built": 8000000000000.0,
    "target_set": 300000000000.0
   },
-  "tx_basis": "low and high: tx.py's lowest and highest no-bound TX cases over the 0 to 70 C ambient (analysis/33_rf_chain/tx.json cases.tol_low at 70 C, analysis/33_rf_chain/tx.json cases.tol_high at 0 C); the receive gains of the same direction (tol_low, tol_high)",
+  "tx_basis": "low: tx.py's lowest no-bound TX case over the 0 to 70 C ambient (analysis/33_rf_chain/tx.json cases.tol_low at 70 C); high: the highest TX power over the ambient (analysis/33_rf_chain/tx.json bound_cases.bound_tol_high.sma_at_pa_op1db_dbm[1] (the PA at its typical 1 dB output point) at 0 C; with the splitter bound the PA compresses, so this is its typical 1 dB output point, a lower bound on the highest leakage); the receive gains of the same direction (tol_low, tol_high)",
   "tx_dbm": {
-   "high": 30.1533,
+   "high": 32.86,
    "low": 16.0775,
    "typ": 24.4291
   }
@@ -165,7 +165,7 @@
  "inputs": {
   "ambient_cold_c": 0,
   "ambient_hot_c": 70,
-  "cases": "typ: the stage table's typical figures; tol_high: every figure at its overload-direction extreme over the sheets' minimum and maximum, the supply at the gain block's pin and the ambient 0 to 70 C; temp_high: the same with the local temperature clamped at the rated maximum; tol_low: the lowest gains and the lowest TX power over the ambient (handover only); the TX power of tol_high and tol_low is tx.py's highest and lowest no-bound case at 0 to 70 C",
+  "cases": "typ: the stage table's typical figures; tol_high: every figure at its overload-direction extreme over the sheets' minimum and maximum, the supply at the gain block's pin and the ambient 0 to 70 C; temp_high: the same with the local temperature clamped at the rated maximum; tol_low: the lowest gains and the lowest TX power over the ambient (handover only); the TX power of tol_high is the highest over tx.py's cases at 0 to 70 C with the splitter bound (the PA at its typical 1 dB output point where the bound compresses it), that of tol_low tx.py's lowest no-bound case at 0 to 70 C",
   "esd_kv": 2.0,
   "figures_at_25c_only": "TX chain (VCO, PA, pad, coupler), LNA, balun, DC blocks: the same figures in tol and temp (stage table)",
   "isolation_db": 40,
@@ -184,27 +184,27 @@
  },
  "isolation": {
   "temp_high": {
-   "abs_at_margin_db": 39.1533,
-   "abs_at_zero_db": 36.1533,
+   "abs_at_margin_db": 41.86,
+   "abs_at_zero_db": 38.86,
    "abs_stage": "U9",
-   "at_margin_db": 49.7353,
-   "at_zero_margin_db": 46.7353,
-   "derived_at_margin_db": 56.6625,
-   "derived_at_zero_margin_db": 53.6625,
+   "at_margin_db": 52.442,
+   "at_zero_margin_db": 49.442,
+   "derived_at_margin_db": 59.3692,
+   "derived_at_zero_margin_db": 56.3692,
    "derived_stage": "U29",
-   "p_tx_dbm": 30.1533,
+   "p_tx_dbm": 32.86,
    "stage": "U9"
   },
   "tol_high": {
-   "abs_at_margin_db": 39.1533,
-   "abs_at_zero_db": 36.1533,
+   "abs_at_margin_db": 41.86,
+   "abs_at_zero_db": 38.86,
    "abs_stage": "U9",
-   "at_margin_db": 49.7353,
-   "at_zero_margin_db": 46.7353,
-   "derived_at_margin_db": 56.6625,
-   "derived_at_zero_margin_db": 53.6625,
+   "at_margin_db": 52.442,
+   "at_zero_margin_db": 49.442,
+   "derived_at_margin_db": 59.3692,
+   "derived_at_zero_margin_db": 56.3692,
    "derived_stage": "U29",
-   "p_tx_dbm": 30.1533,
+   "p_tx_dbm": 32.86,
    "stage": "U9"
   },
   "typ": {
@@ -221,8 +221,8 @@
   }
  },
  "leakage_p_tx_dbm": {
-  "temp_high": 30.1533,
-  "tol_high": 30.1533,
+  "temp_high": 32.86,
+  "tol_high": 32.86,
   "tol_low": 16.0775,
   "typ": 24.4291
  },
@@ -492,21 +492,21 @@
  },
  "rules": {
   "any_abs_max_stage": "U9",
-  "attenuation_for_abs_max_db": 29.1533,
-  "attenuation_for_abs_max_with_margin_db": 32.1533,
-  "attenuation_for_any_abs_max_db": 36.1533,
-  "attenuation_for_linear_db": 49.7353,
-  "attenuation_for_linear_derived_db": 56.6625,
-  "attenuation_for_lna_linear_db": 38.1533,
+  "attenuation_for_abs_max_db": 31.86,
+  "attenuation_for_abs_max_with_margin_db": 34.86,
+  "attenuation_for_any_abs_max_db": 38.86,
+  "attenuation_for_linear_db": 52.442,
+  "attenuation_for_linear_derived_db": 59.3692,
+  "attenuation_for_lna_linear_db": 40.86,
   "lna_abs_max_dbm": 1.0,
   "lna_abs_max_disabled_dbm": 10.0,
   "lna_always_enabled": true,
   "lna_enable_basis": "V_ENABLE (U11 pin 1, U16 pin 1) is R22 / R23 (100 ohm) to the LNA's own supply net behind L2 / L4 and FB6 / FB8: the pin is high whenever the 3V0 rail is up, so the enabled rating (+1 dBm) holds whenever the board is powered; the +10 dBm disabled rating holds only unpowered",
   "lo_needs_pa": true,
   "pa_mode_note": "the host script runs PA mode 1 (PA on during the ramp, off in the gap: docs/firmware-asbuilt.md section 2), so the LO is absent in the gap",
-  "tx_load_basis": "the PA's enable must follow a rated 50 ohm load at the TX connector (the highest TX power over the ambient, tx.py case tol_high at 0 C)",
-  "tx_load_dbm": 30.1533,
-  "tx_load_w": 1.0359
+  "tx_load_basis": "the PA's enable must follow a rated 50 ohm load at the TX connector (the highest TX power over the ambient, tx.py case bound_tol_high at 0 C, the PA at its typical 1 dB output point: a lower bound, the saturated power unpublished)",
+  "tx_load_dbm": 32.86,
+  "tx_load_w": 1.932
  },
  "rx": {
   "rx_p1": {
@@ -517,8 +517,8 @@
     "isolation_needed": {
      "abs": {
       "ant_limit_dbm": -6.0,
-      "at_margin_db": 39.1533,
-      "at_zero_db": 36.1533,
+      "at_margin_db": 41.86,
+      "at_zero_db": 38.86,
       "excluded_overstated": [
        "U27",
        "U29"
@@ -528,31 +528,31 @@
      },
      "p1db": {
       "ant_limit_dbm": -16.582,
-      "at_margin_db": 49.7353,
-      "at_zero_db": 46.7353,
+      "at_margin_db": 52.442,
+      "at_zero_db": 49.442,
       "refdes": "U9",
       "stage": "p1_gain"
      },
      "p1db_derived": {
       "ant_limit_dbm": -23.5092,
-      "at_margin_db": 56.6625,
-      "at_zero_db": 53.6625,
+      "at_margin_db": 59.3692,
+      "at_zero_db": 56.3692,
       "refdes": "U29",
       "stage": "mixer"
      }
     },
     "limiting_abs": {
-     "margin_db": 2.9829,
+     "margin_db": 0.2762,
      "refdes": "U29",
      "stage": "mixer"
     },
     "limiting_p1db": {
-     "margin_db": -6.7353,
+     "margin_db": -9.442,
      "refdes": "U9",
      "stage": "p1_gain"
     },
     "limiting_p1db_derived": {
-     "margin_db": -13.6625,
+     "margin_db": -16.3692,
      "refdes": "U29",
      "stage": "mixer"
     },
@@ -562,8 +562,8 @@
      "C111,C112",
      "U29"
     ],
-    "p_ant_dbm": -9.8467,
-    "p_mixer_pins_dbm": 17.0171,
+    "p_ant_dbm": -7.14,
+    "p_mixer_pins_dbm": 19.7238,
     "stages": [
      {
       "ant_limit_abs_dbm": 1.0,
@@ -573,17 +573,17 @@
       "gain_db": 16.0,
       "ip1db_derived_in_dbm": -5.0,
       "ip1db_in_dbm": -5.0,
-      "margin_abs_db": 10.8467,
-      "margin_p1db_db": 4.8467,
-      "margin_p1db_derived_db": 4.8467,
+      "margin_abs_db": 8.14,
+      "margin_p1db_db": 2.14,
+      "margin_p1db_derived_db": 2.14,
       "max_in_dbm": 1.0,
-      "p_in_dbm": -9.8467,
-      "p_out_dbm": 6.1533,
+      "p_in_dbm": -7.14,
+      "p_out_dbm": 8.86,
       "refdes": "U11",
       "role": "LNA U11",
       "stage": "p1_lna",
       "status_abs": "pass",
-      "status_p1db": "pass"
+      "status_p1db": "marginal"
      },
      {
       "ant_limit_abs_dbm": null,
@@ -597,8 +597,8 @@
       "margin_p1db_db": null,
       "margin_p1db_derived_db": null,
       "max_in_dbm": null,
-      "p_in_dbm": 6.1533,
-      "p_out_dbm": 6.1533,
+      "p_in_dbm": 8.86,
+      "p_out_dbm": 8.86,
       "refdes": "C46",
       "role": "DC block between LNA and gain block",
       "stage": "p1_dc1",
@@ -657,16 +657,16 @@
       "gain_db": 10.8638,
       "ip1db_derived_in_dbm": -0.582,
       "ip1db_in_dbm": -0.582,
-      "margin_abs_db": 3.8467,
-      "margin_p1db_db": -6.7353,
-      "margin_p1db_derived_db": -6.7353,
+      "margin_abs_db": 1.14,
+      "margin_p1db_db": -9.442,
+      "margin_p1db_derived_db": -9.442,
       "max_in_dbm": 10.0,
-      "p_in_dbm": 6.1533,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 8.86,
+      "p_out_dbm": 19.7238,
       "refdes": "U9",
       "role": "gain block U",
       "stage": "p1_gain",
-      "status_abs": "pass",
+      "status_abs": "marginal",
       "status_p1db": "fail"
      },
      {
@@ -681,8 +681,8 @@
       "margin_p1db_db": null,
       "margin_p1db_derived_db": null,
       "max_in_dbm": null,
-      "p_in_dbm": 17.0171,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 19.7238,
+      "p_out_dbm": 19.7238,
       "refdes": "C42",
       "role": "DC block after the gain block",
       "stage": "p1_dc2",
@@ -697,12 +697,12 @@
       "gain_db": 0.0,
       "ip1db_derived_in_dbm": null,
       "ip1db_in_dbm": null,
-      "margin_abs_db": 15.9829,
+      "margin_abs_db": 13.2762,
       "margin_p1db_db": null,
       "margin_p1db_derived_db": null,
       "max_in_dbm": 33.0,
-      "p_in_dbm": 17.0171,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 19.7238,
+      "p_out_dbm": 19.7238,
       "refdes": "U27",
       "role": "RF balun U27",
       "stage": "p1_balun",
@@ -721,8 +721,8 @@
       "margin_p1db_db": null,
       "margin_p1db_derived_db": null,
       "max_in_dbm": null,
-      "p_in_dbm": 17.0171,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 19.7238,
+      "p_out_dbm": 19.7238,
       "refdes": "C111,C112",
       "role": "DC blocks to the mixer RF inputs",
       "stage": "p1_dc3",
@@ -737,12 +737,12 @@
       "gain_db": 0.0,
       "ip1db_derived_in_dbm": 3.3546,
       "ip1db_in_dbm": 11.1546,
-      "margin_abs_db": 2.9829,
-      "margin_p1db_db": -5.8625,
-      "margin_p1db_derived_db": -13.6625,
+      "margin_abs_db": 0.2762,
+      "margin_p1db_db": -8.5692,
+      "margin_p1db_derived_db": -16.3692,
       "max_in_dbm": 20.0,
-      "p_in_dbm": 17.0171,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 19.7238,
+      "p_out_dbm": 19.7238,
       "refdes": "U29",
       "role": "dual down-converter, RF1 and RF2 into OP1 and OP2",
       "stage": "mixer",
@@ -758,8 +758,8 @@
     "isolation_needed": {
      "abs": {
       "ant_limit_dbm": -6.0,
-      "at_margin_db": 39.1533,
-      "at_zero_db": 36.1533,
+      "at_margin_db": 41.86,
+      "at_zero_db": 38.86,
       "excluded_overstated": [
        "U27",
        "U29"
@@ -769,31 +769,31 @@
      },
      "p1db": {
       "ant_limit_dbm": -16.582,
-      "at_margin_db": 49.7353,
-      "at_zero_db": 46.7353,
+      "at_margin_db": 52.442,
+      "at_zero_db": 49.442,
       "refdes": "U9",
       "stage": "p1_gain"
      },
      "p1db_derived": {
       "ant_limit_dbm": -23.5092,
-      "at_margin_db": 56.6625,
-      "at_zero_db": 53.6625,
+      "at_margin_db": 59.3692,
+      "at_zero_db": 56.3692,
       "refdes": "U29",
       "stage": "mixer"
      }
     },
     "limiting_abs": {
-     "margin_db": 2.9829,
+     "margin_db": 0.2762,
      "refdes": "U29",
      "stage": "mixer"
     },
     "limiting_p1db": {
-     "margin_db": -6.7353,
+     "margin_db": -9.442,
      "refdes": "U9",
      "stage": "p1_gain"
     },
     "limiting_p1db_derived": {
-     "margin_db": -13.6625,
+     "margin_db": -16.3692,
      "refdes": "U29",
      "stage": "mixer"
     },
@@ -803,8 +803,8 @@
      "C111,C112",
      "U29"
     ],
-    "p_ant_dbm": -9.8467,
-    "p_mixer_pins_dbm": 17.0171,
+    "p_ant_dbm": -7.14,
+    "p_mixer_pins_dbm": 19.7238,
     "stages": [
      {
       "ant_limit_abs_dbm": 1.0,
@@ -814,17 +814,17 @@
       "gain_db": 16.0,
       "ip1db_derived_in_dbm": -5.0,
       "ip1db_in_dbm": -5.0,
-      "margin_abs_db": 10.8467,
-      "margin_p1db_db": 4.8467,
-      "margin_p1db_derived_db": 4.8467,
+      "margin_abs_db": 8.14,
+      "margin_p1db_db": 2.14,
+      "margin_p1db_derived_db": 2.14,
       "max_in_dbm": 1.0,
-      "p_in_dbm": -9.8467,
-      "p_out_dbm": 6.1533,
+      "p_in_dbm": -7.14,
+      "p_out_dbm": 8.86,
       "refdes": "U11",
       "role": "LNA U11",
       "stage": "p1_lna",
       "status_abs": "pass",
-      "status_p1db": "pass"
+      "status_p1db": "marginal"
      },
      {
       "ant_limit_abs_dbm": null,
@@ -838,8 +838,8 @@
       "margin_p1db_db": null,
       "margin_p1db_derived_db": null,
       "max_in_dbm": null,
-      "p_in_dbm": 6.1533,
-      "p_out_dbm": 6.1533,
+      "p_in_dbm": 8.86,
+      "p_out_dbm": 8.86,
       "refdes": "C46",
       "role": "DC block between LNA and gain block",
       "stage": "p1_dc1",
@@ -898,16 +898,16 @@
       "gain_db": 10.8638,
       "ip1db_derived_in_dbm": -0.582,
       "ip1db_in_dbm": -0.582,
-      "margin_abs_db": 3.8467,
-      "margin_p1db_db": -6.7353,
-      "margin_p1db_derived_db": -6.7353,
+      "margin_abs_db": 1.14,
+      "margin_p1db_db": -9.442,
+      "margin_p1db_derived_db": -9.442,
       "max_in_dbm": 10.0,
-      "p_in_dbm": 6.1533,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 8.86,
+      "p_out_dbm": 19.7238,
       "refdes": "U9",
       "role": "gain block U",
       "stage": "p1_gain",
-      "status_abs": "pass",
+      "status_abs": "marginal",
       "status_p1db": "fail"
      },
      {
@@ -922,8 +922,8 @@
       "margin_p1db_db": null,
       "margin_p1db_derived_db": null,
       "max_in_dbm": null,
-      "p_in_dbm": 17.0171,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 19.7238,
+      "p_out_dbm": 19.7238,
       "refdes": "C42",
       "role": "DC block after the gain block",
       "stage": "p1_dc2",
@@ -938,12 +938,12 @@
       "gain_db": 0.0,
       "ip1db_derived_in_dbm": null,
       "ip1db_in_dbm": null,
-      "margin_abs_db": 15.9829,
+      "margin_abs_db": 13.2762,
       "margin_p1db_db": null,
       "margin_p1db_derived_db": null,
       "max_in_dbm": 33.0,
-      "p_in_dbm": 17.0171,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 19.7238,
+      "p_out_dbm": 19.7238,
       "refdes": "U27",
       "role": "RF balun U27",
       "stage": "p1_balun",
@@ -962,8 +962,8 @@
       "margin_p1db_db": null,
       "margin_p1db_derived_db": null,
       "max_in_dbm": null,
-      "p_in_dbm": 17.0171,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 19.7238,
+      "p_out_dbm": 19.7238,
       "refdes": "C111,C112",
       "role": "DC blocks to the mixer RF inputs",
       "stage": "p1_dc3",
@@ -978,12 +978,12 @@
       "gain_db": 0.0,
       "ip1db_derived_in_dbm": 3.3546,
       "ip1db_in_dbm": 11.1546,
-      "margin_abs_db": 2.9829,
-      "margin_p1db_db": -5.8625,
-      "margin_p1db_derived_db": -13.6625,
+      "margin_abs_db": 0.2762,
+      "margin_p1db_db": -8.5692,
+      "margin_p1db_derived_db": -16.3692,
       "max_in_dbm": 20.0,
-      "p_in_dbm": 17.0171,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 19.7238,
+      "p_out_dbm": 19.7238,
       "refdes": "U29",
       "role": "dual down-converter, RF1 and RF2 into OP1 and OP2",
       "stage": "mixer",
@@ -1386,8 +1386,8 @@
     "isolation_needed": {
      "abs": {
       "ant_limit_dbm": -6.0,
-      "at_margin_db": 39.1533,
-      "at_zero_db": 36.1533,
+      "at_margin_db": 41.86,
+      "at_zero_db": 38.86,
       "excluded_overstated": [
        "U28",
        "U29"
@@ -1397,31 +1397,31 @@
      },
      "p1db": {
       "ant_limit_dbm": -16.582,
-      "at_margin_db": 49.7353,
-      "at_zero_db": 46.7353,
+      "at_margin_db": 52.442,
+      "at_zero_db": 49.442,
       "refdes": "U13",
       "stage": "p2_gain"
      },
      "p1db_derived": {
       "ant_limit_dbm": -23.5092,
-      "at_margin_db": 56.6625,
-      "at_zero_db": 53.6625,
+      "at_margin_db": 59.3692,
+      "at_zero_db": 56.3692,
       "refdes": "U29",
       "stage": "mixer"
      }
     },
     "limiting_abs": {
-     "margin_db": 2.9829,
+     "margin_db": 0.2762,
      "refdes": "U29",
      "stage": "mixer"
     },
     "limiting_p1db": {
-     "margin_db": -6.7353,
+     "margin_db": -9.442,
      "refdes": "U13",
      "stage": "p2_gain"
     },
     "limiting_p1db_derived": {
-     "margin_db": -13.6625,
+     "margin_db": -16.3692,
      "refdes": "U29",
      "stage": "mixer"
     },
@@ -1431,8 +1431,8 @@
      "C113,C114",
      "U29"
     ],
-    "p_ant_dbm": -9.8467,
-    "p_mixer_pins_dbm": 17.0171,
+    "p_ant_dbm": -7.14,
+    "p_mixer_pins_dbm": 19.7238,
     "stages": [
      {
       "ant_limit_abs_dbm": 1.0,
@@ -1442,17 +1442,17 @@
       "gain_db": 16.0,
       "ip1db_derived_in_dbm": -5.0,
       "ip1db_in_dbm": -5.0,
-      "margin_abs_db": 10.8467,
-      "margin_p1db_db": 4.8467,
-      "margin_p1db_derived_db": 4.8467,
+      "margin_abs_db": 8.14,
+      "margin_p1db_db": 2.14,
+      "margin_p1db_derived_db": 2.14,
       "max_in_dbm": 1.0,
-      "p_in_dbm": -9.8467,
-      "p_out_dbm": 6.1533,
+      "p_in_dbm": -7.14,
+      "p_out_dbm": 8.86,
       "refdes": "U16",
       "role": "LNA U16",
       "stage": "p2_lna",
       "status_abs": "pass",
-      "status_p1db": "pass"
+      "status_p1db": "marginal"
      },
      {
       "ant_limit_abs_dbm": null,
@@ -1466,8 +1466,8 @@
       "margin_p1db_db": null,
       "margin_p1db_derived_db": null,
       "max_in_dbm": null,
-      "p_in_dbm": 6.1533,
-      "p_out_dbm": 6.1533,
+      "p_in_dbm": 8.86,
+      "p_out_dbm": 8.86,
       "refdes": "C55",
       "role": "DC block between LNA and gain block",
       "stage": "p2_dc1",
@@ -1526,16 +1526,16 @@
       "gain_db": 10.8638,
       "ip1db_derived_in_dbm": -0.582,
       "ip1db_in_dbm": -0.582,
-      "margin_abs_db": 3.8467,
-      "margin_p1db_db": -6.7353,
-      "margin_p1db_derived_db": -6.7353,
+      "margin_abs_db": 1.14,
+      "margin_p1db_db": -9.442,
+      "margin_p1db_derived_db": -9.442,
       "max_in_dbm": 10.0,
-      "p_in_dbm": 6.1533,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 8.86,
+      "p_out_dbm": 19.7238,
       "refdes": "U13",
       "role": "gain block U",
       "stage": "p2_gain",
-      "status_abs": "pass",
+      "status_abs": "marginal",
       "status_p1db": "fail"
      },
      {
@@ -1550,8 +1550,8 @@
       "margin_p1db_db": null,
       "margin_p1db_derived_db": null,
       "max_in_dbm": null,
-      "p_in_dbm": 17.0171,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 19.7238,
+      "p_out_dbm": 19.7238,
       "refdes": "C52",
       "role": "DC block after the gain block",
       "stage": "p2_dc2",
@@ -1566,12 +1566,12 @@
       "gain_db": 0.0,
       "ip1db_derived_in_dbm": null,
       "ip1db_in_dbm": null,
-      "margin_abs_db": 15.9829,
+      "margin_abs_db": 13.2762,
       "margin_p1db_db": null,
       "margin_p1db_derived_db": null,
       "max_in_dbm": 33.0,
-      "p_in_dbm": 17.0171,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 19.7238,
+      "p_out_dbm": 19.7238,
       "refdes": "U28",
       "role": "RF balun U28",
       "stage": "p2_balun",
@@ -1590,8 +1590,8 @@
       "margin_p1db_db": null,
       "margin_p1db_derived_db": null,
       "max_in_dbm": null,
-      "p_in_dbm": 17.0171,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 19.7238,
+      "p_out_dbm": 19.7238,
       "refdes": "C113,C114",
       "role": "DC blocks to the mixer RF inputs",
       "stage": "p2_dc3",
@@ -1606,12 +1606,12 @@
       "gain_db": 0.0,
       "ip1db_derived_in_dbm": 3.3546,
       "ip1db_in_dbm": 11.1546,
-      "margin_abs_db": 2.9829,
-      "margin_p1db_db": -5.8625,
-      "margin_p1db_derived_db": -13.6625,
+      "margin_abs_db": 0.2762,
+      "margin_p1db_db": -8.5692,
+      "margin_p1db_derived_db": -16.3692,
       "max_in_dbm": 20.0,
-      "p_in_dbm": 17.0171,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 19.7238,
+      "p_out_dbm": 19.7238,
       "refdes": "U29",
       "role": "dual down-converter, RF1 and RF2 into OP1 and OP2",
       "stage": "mixer",
@@ -1627,8 +1627,8 @@
     "isolation_needed": {
      "abs": {
       "ant_limit_dbm": -6.0,
-      "at_margin_db": 39.1533,
-      "at_zero_db": 36.1533,
+      "at_margin_db": 41.86,
+      "at_zero_db": 38.86,
       "excluded_overstated": [
        "U28",
        "U29"
@@ -1638,31 +1638,31 @@
      },
      "p1db": {
       "ant_limit_dbm": -16.582,
-      "at_margin_db": 49.7353,
-      "at_zero_db": 46.7353,
+      "at_margin_db": 52.442,
+      "at_zero_db": 49.442,
       "refdes": "U13",
       "stage": "p2_gain"
      },
      "p1db_derived": {
       "ant_limit_dbm": -23.5092,
-      "at_margin_db": 56.6625,
-      "at_zero_db": 53.6625,
+      "at_margin_db": 59.3692,
+      "at_zero_db": 56.3692,
       "refdes": "U29",
       "stage": "mixer"
      }
     },
     "limiting_abs": {
-     "margin_db": 2.9829,
+     "margin_db": 0.2762,
      "refdes": "U29",
      "stage": "mixer"
     },
     "limiting_p1db": {
-     "margin_db": -6.7353,
+     "margin_db": -9.442,
      "refdes": "U13",
      "stage": "p2_gain"
     },
     "limiting_p1db_derived": {
-     "margin_db": -13.6625,
+     "margin_db": -16.3692,
      "refdes": "U29",
      "stage": "mixer"
     },
@@ -1672,8 +1672,8 @@
      "C113,C114",
      "U29"
     ],
-    "p_ant_dbm": -9.8467,
-    "p_mixer_pins_dbm": 17.0171,
+    "p_ant_dbm": -7.14,
+    "p_mixer_pins_dbm": 19.7238,
     "stages": [
      {
       "ant_limit_abs_dbm": 1.0,
@@ -1683,17 +1683,17 @@
       "gain_db": 16.0,
       "ip1db_derived_in_dbm": -5.0,
       "ip1db_in_dbm": -5.0,
-      "margin_abs_db": 10.8467,
-      "margin_p1db_db": 4.8467,
-      "margin_p1db_derived_db": 4.8467,
+      "margin_abs_db": 8.14,
+      "margin_p1db_db": 2.14,
+      "margin_p1db_derived_db": 2.14,
       "max_in_dbm": 1.0,
-      "p_in_dbm": -9.8467,
-      "p_out_dbm": 6.1533,
+      "p_in_dbm": -7.14,
+      "p_out_dbm": 8.86,
       "refdes": "U16",
       "role": "LNA U16",
       "stage": "p2_lna",
       "status_abs": "pass",
-      "status_p1db": "pass"
+      "status_p1db": "marginal"
      },
      {
       "ant_limit_abs_dbm": null,
@@ -1707,8 +1707,8 @@
       "margin_p1db_db": null,
       "margin_p1db_derived_db": null,
       "max_in_dbm": null,
-      "p_in_dbm": 6.1533,
-      "p_out_dbm": 6.1533,
+      "p_in_dbm": 8.86,
+      "p_out_dbm": 8.86,
       "refdes": "C55",
       "role": "DC block between LNA and gain block",
       "stage": "p2_dc1",
@@ -1767,16 +1767,16 @@
       "gain_db": 10.8638,
       "ip1db_derived_in_dbm": -0.582,
       "ip1db_in_dbm": -0.582,
-      "margin_abs_db": 3.8467,
-      "margin_p1db_db": -6.7353,
-      "margin_p1db_derived_db": -6.7353,
+      "margin_abs_db": 1.14,
+      "margin_p1db_db": -9.442,
+      "margin_p1db_derived_db": -9.442,
       "max_in_dbm": 10.0,
-      "p_in_dbm": 6.1533,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 8.86,
+      "p_out_dbm": 19.7238,
       "refdes": "U13",
       "role": "gain block U",
       "stage": "p2_gain",
-      "status_abs": "pass",
+      "status_abs": "marginal",
       "status_p1db": "fail"
      },
      {
@@ -1791,8 +1791,8 @@
       "margin_p1db_db": null,
       "margin_p1db_derived_db": null,
       "max_in_dbm": null,
-      "p_in_dbm": 17.0171,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 19.7238,
+      "p_out_dbm": 19.7238,
       "refdes": "C52",
       "role": "DC block after the gain block",
       "stage": "p2_dc2",
@@ -1807,12 +1807,12 @@
       "gain_db": 0.0,
       "ip1db_derived_in_dbm": null,
       "ip1db_in_dbm": null,
-      "margin_abs_db": 15.9829,
+      "margin_abs_db": 13.2762,
       "margin_p1db_db": null,
       "margin_p1db_derived_db": null,
       "max_in_dbm": 33.0,
-      "p_in_dbm": 17.0171,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 19.7238,
+      "p_out_dbm": 19.7238,
       "refdes": "U28",
       "role": "RF balun U28",
       "stage": "p2_balun",
@@ -1831,8 +1831,8 @@
       "margin_p1db_db": null,
       "margin_p1db_derived_db": null,
       "max_in_dbm": null,
-      "p_in_dbm": 17.0171,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 19.7238,
+      "p_out_dbm": 19.7238,
       "refdes": "C113,C114",
       "role": "DC blocks to the mixer RF inputs",
       "stage": "p2_dc3",
@@ -1847,12 +1847,12 @@
       "gain_db": 0.0,
       "ip1db_derived_in_dbm": 3.3546,
       "ip1db_in_dbm": 11.1546,
-      "margin_abs_db": 2.9829,
-      "margin_p1db_db": -5.8625,
-      "margin_p1db_derived_db": -13.6625,
+      "margin_abs_db": 0.2762,
+      "margin_p1db_db": -8.5692,
+      "margin_p1db_derived_db": -16.3692,
       "max_in_dbm": 20.0,
-      "p_in_dbm": 17.0171,
-      "p_out_dbm": 17.0171,
+      "p_in_dbm": 19.7238,
+      "p_out_dbm": 19.7238,
       "refdes": "U29",
       "role": "dual down-converter, RF1 and RF2 into OP1 and OP2",
       "stage": "mixer",
@@ -2261,7 +2261,7 @@
    "split_tx_db": 1.01
   }
  },
- "splitter_bound_note": "the overload worst case leaves out the splitter bound of finding R5 and assumes the PA output does not exceed the no-bound high corner over temperature (30.3 dBm, 0 C): with the bound (TX arm up to +1.0 dB) the PA would be 6.0 dB past its 1 dB input point at 25 C and 6.8 dB cold (level plan); the PA's saturated power is unpublished, so no leakage level is given for it",
+ "splitter_bound_note": "the overload worst case includes the splitter bound of finding R5: with the bound (TX arm up to +1.0 dB) the PA is 6.0 dB past its 1 dB input point at 25 C and 6.8 dB cold (level plan), so its output is taken at its typical 1 dB output point (33.0 dBm), the highest the datasheet supports; the saturated power is unpublished, so the worst leakage is a lower bound until the PA's saturated power or the bench gives it",
  "tx": {
   "high": {
    "gains_db": {
@@ -2310,16 +2310,28 @@
   }
  },
  "tx_max": {
-  "case": "tol_high",
-  "compression_note": "linear level used: at the minimum 1 dB point the PA's input is 0.2 dB inside its 1 dB input point (its linear output 0.8 dB above the minimum output 1 dB point, so compressed by under 1 dB), and 2.7 dB under the typical 1 dB point (no compression); compression only lowers the output, so the linear level is the upper bound of the leakage",
+  "basis": "bound_at_pa_op1db_typ",
+  "case": "bound_tol_high",
+  "compression_note": "with the splitter bound (finding R5) the cascade drives the PA 6.8 dB past its 1 dB input point (linear 37.2 dBm, overstated); a compressed PA delivers at least its 1 dB output power, and the highest the datasheet supports is its typical 1 dB output point (33 dBm, no maximum published), 32.9 dBm at the port. The saturated power is unpublished, so this is a lower bound on the worst leakage; the PA's saturated power or the bench settles it",
+  "lower_bound": true,
+  "no_bound": {
+   "case": "tol_high",
+   "pa_gain_db": 36.8462,
+   "pa_out_dbm": 30.2933,
+   "pa_out_minus_op1db_min_db": 0.7933,
+   "pa_out_minus_op1db_typ_db": -2.7067,
+   "pa_past_p1db_db": -0.2067,
+   "sma_dbm": 30.1533,
+   "sma_w": 1.0359,
+   "source": "analysis/33_rf_chain/tx.json cases.tol_high",
+   "t_c": 0
+  },
   "pa_gain_db": 36.8462,
-  "pa_out_dbm": 30.2933,
-  "pa_out_minus_op1db_min_db": 0.7933,
-  "pa_out_minus_op1db_typ_db": -2.7067,
-  "pa_past_p1db_db": -0.2067,
-  "sma_dbm": 30.1533,
-  "sma_w": 1.0359,
-  "source": "analysis/33_rf_chain/tx.json cases.tol_high",
+  "pa_out_dbm": 33.0,
+  "pa_past_p1db_db": 6.8177,
+  "sma_dbm": 32.86,
+  "sma_w": 1.932,
+  "source": "analysis/33_rf_chain/tx.json bound_cases.bound_tol_high.sma_at_pa_op1db_dbm[1] (the PA at its typical 1 dB output point)",
   "t_c": 0
  },
  "tx_min": {
