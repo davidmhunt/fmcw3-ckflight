@@ -1137,16 +1137,71 @@ def test_every_rail_ramp_is_stated_against_the_table_7_window(CI):
     assert "DS181 Table 7" in " ".join(r["Source"] for r in rows)
 
 
-def test_the_deck_is_at_most_25_slides_with_methods_and_runbook_slide():
+def test_the_deck_has_its_six_methods_timing_diagrams_and_runbook_slide():
+    """No slide cap (the user, 2026-12-08); the six evaluations of the Purpose slide are the six Methods groups, the system
+    picture holds the enable chain and the two timing diagrams, and the deck ends on How to reproduce."""
     import yaml
     deck = yaml.safe_load((HERE / "deck.yaml").read_text())
     slides = deck["slides"]
-    assert len(slides) <= 25
     titles = [s["title"] for s in slides]
     assert "Methods" in titles and any(t.lower().startswith("how to reproduce") for t in titles)
-    tags = {s.get("tag") for s in slides}
-    assert {"Method 1", "Method 2"} <= tags
+    tags = {str(s.get("tag")) for s in slides if str(s.get("tag", "")).startswith("Method ")}
+    assert tags == {"Method 1: Start-up", "Method 2: Timing", "Method 3: Whole tree", "Method 4: Fixes", "Method 5: Bypass options",
+                    "Method 6: Added checks"}
+    purpose = " ".join(str(c) for r in slides[1]["rows"] for c in (r[1] if isinstance(r[1], list) else [r[1]]))
+    for t in tags:
+        assert t.split(": ")[1] in purpose, t
+    sysp = [s for s in slides if s["title"].startswith("System picture")]
+    assert [s["figure"] for s in sysp] == ["system.png", "timing_up.png", "timing_down.png"]
     assert any(t.startswith("Bottom line") for t in titles)
+
+
+# Typed-in numbers the deck code may carry: names that contain a number (the 12 V input, the supply bands of port.py's clock
+# sweep) and the 90 % point that defines a rail's ramp and rise; anything else with a unit must be a fact.
+LITERAL_NAMES = ("12 V", "+-2 %", "+-5 %", "90 %")
+RAIL_NAMES = re.compile(r"\b(?:5V|10V)\b")          # the 5 V and 10 V rails by their net names (1V0, 3V3D carry no unit)
+LITERAL = re.compile(r"(?<![\w.+-])[+-]?\d+(?:\.\d+)?\s?(?:ms|us|ns|s|mA|uA|A|mV|V|nF|uF|pF|F|Hz|kHz|MHz|ohm|kohm|k|%|C|W|dB|cases)(?![\w])")
+
+
+def _string_literals(path):
+    """Every string constant of a module (the constant parts of f-strings included), with its line."""
+    import ast
+    tree = ast.parse(path.read_text())
+    out = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            out.append((node.lineno, node.value))
+    return out
+
+
+def test_the_deck_code_types_in_no_number():
+    """The audit (rerun item 6): with the ramp limit changed the build printed '1V8 ramp is -13 % over' and kept '52.0 ms
+    against 50 ms'. Every number of the report and deck is a fact of sim/facts.json, formatted in figures.py and the deck
+    modules; a number with a unit typed into their text is a defect. Docstrings and comments are not printed."""
+    import ast
+    bad = []
+    for name in ("figures.py", "deck_charts.py", "deck_system.py", "deck_methods.py"):
+        path = HERE / name
+        tree = ast.parse(path.read_text())
+        docs = {id(n.body[0].value) for n in ast.walk(tree)
+                if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef)) and n.body and isinstance(n.body[0], ast.Expr)
+                and isinstance(n.body[0].value, ast.Constant)}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in docs:
+                text = node.value
+                for nm in LITERAL_NAMES:
+                    text = text.replace(nm, "")
+                for m in LITERAL.finditer(RAIL_NAMES.sub("", text)):
+                    bad.append(f"{name}:{node.lineno}: {m.group(0)!r} in {node.value[:70]!r}")
+    assert not bad, "typed-in numbers (use a fact of sim/facts.json):\n" + "\n".join(bad)
+
+
+def test_the_literal_search_finds_a_typed_in_number():
+    """The search above catches the audit's example and leaves names and formatted facts alone."""
+    for s in ("52.0 ms against 50 ms", "C97 at 100 nF", "10 mA proposed", "0.04 to 0.05 V"):
+        assert LITERAL.search(s), s
+    for s in ("{S['lim_ramp_hi_ms']:.0f} ms", "1V8 and 3V3D", "Figure 24", "p.9", "decision 3", "R15 and R309"):
+        assert not LITERAL.search(s), s
 
 
 def test_the_report_text_has_every_fact_it_quotes():
