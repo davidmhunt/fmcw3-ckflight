@@ -336,6 +336,8 @@ def deck_facts(put, pu: dict, port: dict, opt: dict, tm: dict) -> None:
         b = [s["t_up90_ms"]["3V3D"] - s["t_up90_ms"]["1V8"] for s in sub.values() if s["t_up90_ms"]["3V3D"] is not None]
         put("gap_1v0_1v8_min_%s_ms" % fix, min(a), "ms", "sim/powerup.json main, fix %s: 90 %% of 1V8 minus 90 %% of 1V0" % fix)
         put("gap_1v8_3v3d_min_%s_ms" % fix, min(b), "ms", "sim/powerup.json main, fix %s: 90 %% of 3V3D minus 90 %% of 1V8" % fix)
+        put("n_off_bad_%s" % fix, sum(1 for s in sub.values() if order_off_violations(s["t_fall10_ms"])), "cases",
+            "sim/powerup.json main, fix %s: a rail falls out of the reverse order at removal" % fix)
     W = {"ramp_1v8_hi": _worst_tag(rows, lambda t: rows[t]["ramp_ms"]["1V8"]),
          "ramp_1v8_lo": _worst_tag(rows, lambda t: rows[t]["ramp_ms"]["1V8"], min),
          "ramp_3v3d_lo": _worst_tag(rows, lambda t: rows[t]["ramp_ms"]["3V3D"], min),
@@ -400,7 +402,8 @@ def deck_facts(put, pu: dict, port: dict, opt: dict, tm: dict) -> None:
             for c in ("fast", "typ", "slow"):
                 put("hand_%s_%s_t90_%s_ms" % (vn, reg.lower(), c), h["t90_ms"][c], "ms", "sim/options.json hand %s %s" % (vn, reg))
                 put("hand_%s_%s_c_%s_nf" % (vn, reg.lower(), c), h["c_nf"][c], "nF", "sim/options.json hand %s %s" % (vn, reg))
-            put("hand_%s_%s_tau_typ_ms" % (vn, reg.lower()), h["tau_ms"]["typ"], "ms", "sim/options.json hand %s %s" % (vn, reg))
+            for c in ("fast", "typ", "slow"):
+                put("hand_%s_%s_tau_%s_ms" % (vn, reg.lower(), c), h["tau_ms"][c], "ms", "sim/options.json hand %s %s" % (vn, reg))
             put("hand_%s_%s_rtop_ohm" % (vn, reg.lower()), h["r_top_ohm"], "ohm", "sim/options.json hand %s %s" % (vn, reg))
     import math
     for vn in ("base", "c97"):
@@ -447,6 +450,40 @@ def deck_facts(put, pu: dict, port: dict, opt: dict, tm: dict) -> None:
     put("ovdd_steady_v", min(w["ovdd_minus_vdd_steady_v"] for w in W.values()), "V", "sim/uncovered.json worst")
     put("u39_back_v", 0.3 - max(w["v3v0_minus_v3v8_max_v"] for w in W.values()), "V", "sim/uncovered.json: 3V0 inside 3V8 + 0.3 V")
     put("tm_wall_uvlo_min_ms", tm["wall_off"]["t_uvlo_min_ms"], "ms", "timing.wall_off")
+    # ---- the model of each part, as the deck's Method 3 states it (powerup_sim.py, seqdata.py)
+    put("lmr_tss_lo_ms", D.LMR_TSS_MS[0], "ms", "seqdata.LMR_TSS_MS: LMR51420 p.5 soft start, minimum")
+    put("lmr_tss_hi_ms", D.LMR_TSS_MS[2], "ms", "seqdata.LMR_TSS_MS: LMR51420 p.5 soft start, maximum")
+    put("lmr_uvlo_lo_v", P.UVLO_RISE[0], "V", "powerup_sim.UVLO_RISE: LMR51420 p.5, the corners' rising input level")
+    put("lmr_uvlo_hi_v", P.UVLO_RISE[1], "V", "powerup_sim.UVLO_RISE: LMR51420 p.5, the corners' rising input level")
+    put("ld_t90_fast_ms", P.T90_LD_MS[0], "ms", "powerup_sim.T90_LD_MS: the LD39200 start-up corners around Figure 23")
+    put("ld_t90_slow_ms", P.T90_LD_MS[1], "ms", "powerup_sim.T90_LD_MS")
+    put("ld_en_lo_v", P.EN_VIL, "V", "powerup_sim.EN_VIL: LD39200 p.7 enable low maximum")
+    put("ld_en_hi_v", P.EN_VIH, "V", "powerup_sim.EN_VIH: LD39200 p.7 enable high minimum")
+    put("lp_ton_lo_us", P.TON_US[0], "us", "powerup_sim.TON_US: LP5907 turn-on corners")
+    put("lp_ton_hi_us", P.TON_US[1], "us", "powerup_sim.TON_US")
+    put("tps_ss_per_nf_ms", D.TPS_TSS_PER_NF_MS, "ms/nF", "seqdata.TPS_TSS_PER_NF_MS: TPS7A49 equation 1, typical")
+    put("sup_vit_tol_pct", D.TPS38_VIT_TOL * 100, "%", "seqdata.TPS38_VIT_TOL: TPS3808 p.6")
+    put("sup_hys_max_pct", D.TPS38_HYS[2] * 100, "%", "seqdata.TPS38_HYS: TPS3808 p.6, maximum")
+    put("ro_u6_ohm", P.RO_U6, "ohm", "powerup_sim.RO_U6: a typical CMOS output (assumed)")
+    # ---- the corner set, counted from the stored tags
+    put("n_sup_ends", len({t.split("_")[0] for t in none if t.startswith("sup")}), "ends", "sim/powerup.json main tags")
+    put("n_cases_if0", sum(1 for t in none if "_if0_" in t), "cases", "sim/powerup.json main, IF off")
+    put("n_port_iffs", sum(1 for t in port["sets"]["none"] if "_iffs_" in t), "cases", "sim/port.json none, IF at full scale")
+    put("n_port_if0", sum(1 for t in port["sets"]["none"] if "_if0_" in t), "cases", "sim/port.json none, IF off")
+    put("n_port_sup", sum(1 for t in port["sets"]["en"] if t.startswith("sup")), "cases", "sim/port.json en, supervisor ends")
+    # ---- margins, each the difference of two facts above (the sign: positive inside the limit)
+    put("margin_ramp_1v8_none_ms", LIM.RAIL_RAMP_MS["1V8"][1] - max(r["ramp_ms"]["1V8"] for r in rows.values()), "ms",
+        "50 ms minus the longest 1V8 ramp, as built")
+    put("margin_ramp_1v8_c97_ms", LIM.RAIL_RAMP_MS["1V8"][1] - max(case_row(s)["ramp_ms"]["1V8"] for s in opt["sets"]["c97"].values()),
+        "ms", "the limit minus the longest 1V8 ramp with C97 at the option value")
+    put("margin_ramp_3v3d_none_ms", min(r["ramp_ms"]["3V3D"] for r in rows.values() if r["ramp_ms"]["3V3D"] is not None)
+        - LIM.RAIL_RAMP_MS["3V3D"][0], "ms", "the shortest 3V3D ramp minus the 0.2 ms minimum, as built")
+    put("margin_vcco_v", LIM.VCCO_MINUS_VCCAUX_V - max(s["vcco_minus_vccaux_max_v"] for s in none.values()), "V", "2.625 V minus the peak, as built")
+    put("margin_adj_v", min(min(x["down"]["min_v"] for x in s["adj"].values()) for s in none.values()) - D.LD_VADJ_ABS[0], "V",
+        "the lowest ADJ minus the -0.3 V absolute minimum, as built")
+    m = tm["u51_margin"]["cases"]["local_worst"]
+    put("u51_iadj_shift_mv", m["margin_no_iadj_mv"] - m["margin_mv"], "mV",
+        "the U51 margin with the ADJ current zero minus with it: the model's uncertainty")
 
 
 def _port_rows_const(name: str):

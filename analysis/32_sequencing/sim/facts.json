@@ -414,6 +414,16 @@
   "unit": "ms",
   "value": 18.58851992426442
  },
+ "hand_base_u22_tau_fast_ms": {
+  "source": "sim/options.json hand base U22",
+  "unit": "ms",
+  "value": 1.3243190093999997
+ },
+ "hand_base_u22_tau_slow_ms": {
+  "source": "sim/options.json hand base U22",
+  "unit": "ms",
+  "value": 9.09317178
+ },
  "hand_base_u22_tau_typ_ms": {
   "source": "sim/options.json hand base U22",
   "unit": "ms",
@@ -453,6 +463,16 @@
   "source": "sim/options.json hand base U23",
   "unit": "ms",
   "value": 42.89742695892386
+ },
+ "hand_base_u23_tau_fast_ms": {
+  "source": "sim/options.json hand base U23",
+  "unit": "ms",
+  "value": 7.416039306083401
+ },
+ "hand_base_u23_tau_slow_ms": {
+  "source": "sim/options.json hand base U23",
+  "unit": "ms",
+  "value": 25.208292879000002
  },
  "hand_base_u23_tau_typ_ms": {
   "source": "sim/options.json hand base U23",
@@ -494,6 +514,16 @@
   "unit": "ms",
   "value": 18.051625738706107
  },
+ "hand_base_u24_tau_fast_ms": {
+  "source": "sim/options.json hand base U24",
+  "unit": "ms",
+  "value": 1.37582030421
+ },
+ "hand_base_u24_tau_slow_ms": {
+  "source": "sim/options.json hand base U24",
+  "unit": "ms",
+  "value": 9.446795127
+ },
  "hand_base_u24_tau_typ_ms": {
   "source": "sim/options.json hand base U24",
   "unit": "ms",
@@ -533,6 +563,16 @@
   "source": "sim/options.json hand c97 U22",
   "unit": "ms",
   "value": 18.58851992426442
+ },
+ "hand_c97_u22_tau_fast_ms": {
+  "source": "sim/options.json hand c97 U22",
+  "unit": "ms",
+  "value": 1.3243190093999997
+ },
+ "hand_c97_u22_tau_slow_ms": {
+  "source": "sim/options.json hand c97 U22",
+  "unit": "ms",
+  "value": 9.09317178
  },
  "hand_c97_u22_tau_typ_ms": {
   "source": "sim/options.json hand c97 U22",
@@ -574,6 +614,16 @@
   "unit": "ms",
   "value": 9.12711211891997
  },
+ "hand_c97_u23_tau_fast_ms": {
+  "source": "sim/options.json hand c97 U23",
+  "unit": "ms",
+  "value": 1.577880703422
+ },
+ "hand_c97_u23_tau_slow_ms": {
+  "source": "sim/options.json hand c97 U23",
+  "unit": "ms",
+  "value": 5.36346657
+ },
  "hand_c97_u23_tau_typ_ms": {
   "source": "sim/options.json hand c97 U23",
   "unit": "ms",
@@ -614,6 +664,16 @@
   "unit": "ms",
   "value": 18.051625738706107
  },
+ "hand_c97_u24_tau_fast_ms": {
+  "source": "sim/options.json hand c97 U24",
+  "unit": "ms",
+  "value": 1.37582030421
+ },
+ "hand_c97_u24_tau_slow_ms": {
+  "source": "sim/options.json hand c97 U24",
+  "unit": "ms",
+  "value": 9.446795127
+ },
  "hand_c97_u24_tau_typ_ms": {
   "source": "sim/options.json hand c97 U24",
   "unit": "ms",
@@ -644,6 +704,16 @@
   "unit": "mJ",
   "value": 2.3901586679999998
  },
+ "ld_en_hi_v": {
+  "source": "powerup_sim.EN_VIH: LD39200 p.7 enable high minimum",
+  "unit": "V",
+  "value": 1.2
+ },
+ "ld_en_lo_v": {
+  "source": "powerup_sim.EN_VIL: LD39200 p.7 enable low maximum",
+  "unit": "V",
+  "value": 0.5
+ },
  "ld_fig23_t90_ms": {
   "source": "startup.json fit_fig23: LD39200 Figure 23 p.13, typical only",
   "unit": "ms",
@@ -653,6 +723,16 @@
   "source": "seqdata.LD_ISC: LD39200 p.7, typical only",
   "unit": "A",
   "value": 3.5
+ },
+ "ld_t90_fast_ms": {
+  "source": "powerup_sim.T90_LD_MS: the LD39200 start-up corners around Figure 23",
+  "unit": "ms",
+  "value": 0.1
+ },
+ "ld_t90_slow_ms": {
+  "source": "powerup_sim.T90_LD_MS",
+  "unit": "ms",
+  "value": 0.3
  },
  "left_bat_strong_analog_down_v": {
   "source": "sim/powerup.json sweep_bat_strong, fix chosen: over VDD + 0.3 V at removal",
@@ -754,6 +834,26 @@
   "unit": "V",
   "value": 2.625
  },
+ "lmr_tss_hi_ms": {
+  "source": "seqdata.LMR_TSS_MS: LMR51420 p.5 soft start, maximum",
+  "unit": "ms",
+  "value": 5.4
+ },
+ "lmr_tss_lo_ms": {
+  "source": "seqdata.LMR_TSS_MS: LMR51420 p.5 soft start, minimum",
+  "unit": "ms",
+  "value": 3.2
+ },
+ "lmr_uvlo_hi_v": {
+  "source": "powerup_sim.UVLO_RISE: LMR51420 p.5, the corners' rising input level",
+  "unit": "V",
+  "value": 4.5
+ },
+ "lmr_uvlo_lo_v": {
+  "source": "powerup_sim.UVLO_RISE: LMR51420 p.5, the corners' rising input level",
+  "unit": "V",
+  "value": 3.89
+ },
  "load_10v_ma": {
   "source": "sim/powerup.json loads_a (analysis/31_power currents, typical)",
   "unit": "mA",
@@ -808,6 +908,41 @@
   "source": "sim/powerup.json loads_a (analysis/31_power currents, typical)",
   "unit": "mA",
   "value": 220.25
+ },
+ "lp_ton_hi_us": {
+  "source": "powerup_sim.TON_US",
+  "unit": "us",
+  "value": 150.0
+ },
+ "lp_ton_lo_us": {
+  "source": "powerup_sim.TON_US: LP5907 turn-on corners",
+  "unit": "us",
+  "value": 80.0
+ },
+ "margin_adj_v": {
+  "source": "the lowest ADJ minus the -0.3 V absolute minimum, as built",
+  "unit": "V",
+  "value": -0.3505187153816223
+ },
+ "margin_ramp_1v8_c97_ms": {
+  "source": "the limit minus the longest 1V8 ramp with C97 at the option value",
+  "unit": "ms",
+  "value": 37.0209499778929
+ },
+ "margin_ramp_1v8_none_ms": {
+  "source": "50 ms minus the longest 1V8 ramp, as built",
+  "unit": "ms",
+  "value": -10.779157214308498
+ },
+ "margin_ramp_3v3d_none_ms": {
+  "source": "the shortest 3V3D ramp minus the 0.2 ms minimum, as built",
+  "unit": "ms",
+  "value": -0.057035361078693836
+ },
+ "margin_vcco_v": {
+  "source": "2.625 V minus the peak, as built",
+  "unit": "V",
+  "value": 1.018041729927063
  },
  "mixc_u17f_u18f_ldof_fall10_1v0_ms": {
   "source": "sim/powerup.json x_mixC",
@@ -914,6 +1049,11 @@
   "unit": "cases",
   "value": 40
  },
+ "n_cases_if0": {
+  "source": "sim/powerup.json main, IF off",
+  "unit": "cases",
+  "value": 32
+ },
  "n_cases_iffs": {
   "source": "sim/powerup.json main, IF at full scale",
   "unit": "cases",
@@ -984,10 +1124,40 @@
   "unit": "cases",
   "value": 96
  },
+ "n_off_bad_chosen": {
+  "source": "sim/powerup.json main, fix chosen: a rail falls out of the reverse order at removal",
+  "unit": "cases",
+  "value": 48
+ },
+ "n_off_bad_none": {
+  "source": "sim/powerup.json main, fix none: a rail falls out of the reverse order at removal",
+  "unit": "cases",
+  "value": 48
+ },
+ "n_port_if0": {
+  "source": "sim/port.json none, IF off",
+  "unit": "cases",
+  "value": 16
+ },
+ "n_port_iffs": {
+  "source": "sim/port.json none, IF at full scale",
+  "unit": "cases",
+  "value": 8
+ },
+ "n_port_sup": {
+  "source": "sim/port.json en, supervisor ends",
+  "unit": "cases",
+  "value": 8
+ },
  "n_power_corners": {
   "source": "sim/powerup.json main tags",
   "unit": "corners",
   "value": 8
+ },
+ "n_sup_ends": {
+  "source": "sim/powerup.json main tags",
+  "unit": "ends",
+  "value": 4
  },
  "never_up_chosen": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
@@ -2859,10 +3029,20 @@
   "unit": "",
   "value": false
  },
+ "ro_u6_ohm": {
+  "source": "powerup_sim.RO_U6: a typical CMOS output (assumed)",
+  "unit": "ohm",
+  "value": 20.0
+ },
  "run_wall_s": {
   "source": "sim/powerup.json run: wall time of the last powerup.py run",
   "unit": "s",
   "value": 314.5807180404663
+ },
+ "sup_hys_max_pct": {
+  "source": "seqdata.TPS38_HYS: TPS3808 p.6, maximum",
+  "unit": "%",
+  "value": 2.5
  },
  "sup_td_hi_ms": {
   "source": "seqdata.TPS38_TD_MS: TPS3808 p.7 td, CT open",
@@ -2878,6 +3058,11 @@
   "source": "seqdata.TPS38_TD_MS: TPS3808 p.7 td, CT open",
   "unit": "ms",
   "value": 20.0
+ },
+ "sup_vit_tol_pct": {
+  "source": "seqdata.TPS38_VIT_TOL: TPS3808 p.6",
+  "unit": "%",
+  "value": 1.5
  },
  "sup_vit_u50_v": {
   "source": "seqdata.TPS38_VIT: TPS3808G09 p.3",
@@ -2954,6 +3139,11 @@
   "unit": "ms",
   "value": 18.08342668318247
  },
+ "tps_ss_per_nf_ms": {
+  "source": "seqdata.TPS_TSS_PER_NF_MS: TPS7A49 equation 1, typical",
+  "unit": "ms/nF",
+  "value": 1.4
+ },
  "u21_tss_typ_ms": {
   "source": "startup.json tps: TPS7A49 equation 1 p.12, typical only",
   "unit": "ms",
@@ -3018,6 +3208,11 @@
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
   "value": 12.02000357741612
+ },
+ "u51_iadj_shift_mv": {
+  "source": "the U51 margin with the ADJ current zero minus with it: the model's uncertainty",
+  "unit": "mV",
+  "value": 4.875878700000058
  },
  "u51_margin_ambient_mv": {
   "source": "timing.u51_margin, with IADJ 100 nA",
