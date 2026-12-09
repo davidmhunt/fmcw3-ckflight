@@ -17,6 +17,13 @@ TOPIC_TITLES = ("Level table", "Route ", "Table", "Outline")
 # Decks built before the methods rule (the user, 2026-12-08) and the directive that adds theirs;
 # that directive removes its entry (ana-10 removed 31_power).
 METHODS_PENDING: dict[str, str] = {}
+# Decks built before the order "methods first, then results and decisions" and the named method
+# tags (the user, 2026-12-08) and the directive that reorders them; it removes its entry.
+ORDER_PENDING: dict[str, str] = {
+    "31_power": "ana-12 reorders the power deck",
+    "32_sequencing": "the audit fix of ana-02 reorders the sequencing deck",
+}
+RESULTS = "Results and decisions"
 
 
 def body_texts(slide):
@@ -34,23 +41,35 @@ def body_texts(slide):
     return [t for t in out if t]
 
 
-def main_slides(deck):
-    s = deck["slides"]
-    titles = [x.get("title") for x in s]
-    for end in ("Methods", "Backup"):
-        if end in titles:
-            return s[: titles.index(end)]
-    return s
-
-
-def method_slides(deck):
+def _methods_span(deck):
+    """(first, end) slide indices of the Methods section, or None. It runs from the "Methods" divider to the
+    "Results and decisions" divider (methods first, the user 2026-12-08) or, in a deck of the earlier order, to
+    "Backup"."""
     s = deck["slides"]
     titles = [x.get("title") for x in s]
     if "Methods" not in titles:
-        return []
-    a = titles.index("Methods") + 1
-    b = titles.index("Backup") if "Backup" in titles else len(s)
-    return s[a:b]
+        return None
+    a = titles.index("Methods")
+    ends = [titles.index(e) for e in (RESULTS, "Backup") if e in titles and titles.index(e) > a]
+    return a, (min(ends) if ends else len(s))
+
+
+def main_slides(deck):
+    """Every slide before Backup that is not in the Methods section."""
+    s = deck["slides"]
+    titles = [x.get("title") for x in s]
+    end = titles.index("Backup") if "Backup" in titles else len(s)
+    span = _methods_span(deck)
+    return [x for i, x in enumerate(s[:end]) if not (span and span[0] <= i < span[1])]
+
+
+def method_slides(deck):
+    span = _methods_span(deck)
+    return deck["slides"][span[0] + 1: span[1]] if span else []
+
+
+def has_methods(deck):
+    return not deck.get("reference") and not str(deck.get("methods", "")).startswith("none")
 
 
 def test_some_deck_follows_the_standard():
@@ -62,9 +81,17 @@ def test_opening_slides_and_backup(path):
     deck = yaml.safe_load(path.read_text())
     s = deck["slides"]
     assert s[0]["layout"] == "title" and str(s[0].get("subtitle", "")) == "Prepared by: David Hunt"
-    assert s[1]["title"].startswith("Purpose"), "slide 2 is Purpose and decisions needed"
-    assert s[2]["title"].startswith("Bottom line"), "slide 3 is the bottom line"
+    assert s[1]["title"].startswith("Purpose"), "slide 2 is the purpose"
     titles = [x.get("title") for x in s]
+    if has_methods(deck) and path.parent.name not in ORDER_PENDING:
+        # Methods first, then the results and the decisions (the user, 2026-12-08).
+        assert RESULTS in titles, f"a {RESULTS!r} divider follows the Methods section"
+        bottom = next(i for i, x in enumerate(titles) if str(x).startswith("Bottom line"))
+        risks = next(i for i, x in enumerate(titles) if str(x).startswith("Risks and actions"))
+        assert titles.index("Methods") < titles.index(RESULTS) < bottom < risks < titles.index("Backup")
+        assert bottom == titles.index(RESULTS) + 1, "the bottom line opens the results"
+    else:
+        assert s[2]["title"].startswith("Bottom line"), "slide 3 is the bottom line"
     assert "Backup" in titles, "a Backup divider ends the main deck"
     assert any(str(t).startswith("Risks and actions") for t in titles)
     # No slide cap for now (the user, 2026-12-08: expand as needed for depth).
@@ -87,7 +114,8 @@ def test_main_slides_read_as_a_review(path):
 
 @pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
 def test_methods_section(path):
-    """A group of slides per evaluation between Risks and actions and Backup (the user, 2026-12-08)."""
+    """A group of slides per evaluation, ahead of the results and decisions, each tagged with its number and a
+    one- or two-word name (the user, 2026-12-08)."""
     deck = yaml.safe_load(path.read_text())
     if path.parent.name in METHODS_PENDING:
         pytest.skip(f"methods slides pending: {METHODS_PENDING[path.parent.name]}")
@@ -97,13 +125,16 @@ def test_methods_section(path):
         assert len(str(deck["methods"]).strip()) > len("none"), "methods: none needs its reason"
         return
     titles = [x.get("title") for x in deck["slides"]]
-    assert "Methods" in titles, "a Methods divider follows Risks and actions"
-    risks = next(i for i, t in enumerate(titles) if str(t).startswith("Risks and actions"))
-    assert risks < titles.index("Methods") < titles.index("Backup")
+    assert "Methods" in titles, "a Methods divider opens the methods section"
+    assert titles.index("Methods") < titles.index("Backup")
+    named = path.parent.name not in ORDER_PENDING
     groups = {}
     for sl in method_slides(deck):
         tag = str(sl.get("tag", ""))
         assert re.match(r"Method \d+", tag), f"{sl.get('title')!r}: method slide without a 'Method N' tag"
+        if named:
+            assert re.fullmatch(r"Method \d+: \S+(?: \S+){0,2}", tag), \
+                f"{sl.get('title')!r}: the tag names the method in a word or two ('Method 3: Regulators'), not {tag!r}"
         groups.setdefault(tag, []).append(sl)
     assert groups, "at least one evaluation"
     for tag, sls in groups.items():
