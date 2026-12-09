@@ -1,4 +1,4 @@
-"""par-14, reworked by par-21 step 5: the sourcing deck and report (analysis/14_parts_availability).
+"""par-14, reworked by par-21 step 5 and par-22 step 5: the sourcing deck and report (analysis/14_parts_availability).
 
 The slide list is made from parts/out/routes.csv, the purchase list, the latest snapshot and
 actions.yaml, so these tests need no KiCad. The overflow test draws the committed deck.yaml on the
@@ -14,7 +14,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 ADIR = ROOT / "analysis/14_parts_availability"
-sys.path[:0] = [str(ADIR), str(ROOT / "tools")]
+sys.path[:0] = [str(ADIR), str(ROOT / "tools"), str(ROOT / "tests")]
 import avail_data as ad  # noqa: E402
 import build_report as br  # noqa: E402
 
@@ -37,19 +37,32 @@ def item_of(title: str):
 
 
 # ------------------------------------------------------------------------------ the answer
-def test_deck_opens_on_the_answer_and_the_purchase_list(built):
+def backup_at(slides) -> int:
+    return next(i for i, s in enumerate(slides) if s["title"] == "Backup")
+
+
+def test_deck_opens_on_purpose_the_answer_and_the_purchase_list(built):
     data, _, slides = built
-    assert [s["layout"] for s in slides[:4]] == ["title", "table", "table", "method"]
-    ans, buy = slides[1], slides[2]
-    assert ans["title"] == dg.answer_title(data) and ans["title"].startswith("In JLC stock")
+    assert [s["layout"] for s in slides[:5]] == ["title", "bullet", "table", "table", "method"]
+    assert slides[0]["subtitle"] == "Prepared by: David Hunt" and slides[1]["title"].startswith("Purpose")
+    ans, buy = slides[2], slides[3]
+    c = data.counts()
+    assert ans["title"] == (f"Bottom line: {c['jlc-stock']['lines']} in stock, {c['global-sourcing']['lines']} to source, "
+                            f"{c['needs-replacement']['lines']} to replace")
     assert [r[0] for r in ans["rows"]] == [ad.ROUTE_LABEL[k] for k in ad.ROUTES] + ["All"]
-    assert buy["title"] == "Purchase list: buy now"
-    assert {r[0] for r in buy["rows"]} == {ad.refs_text(p["refs"]) for p in data.purchase if p["buy_now"]}
+    assert buy["title"].startswith("Bottom line (2): buy now")
+    now = {ad.refs_text(p["refs"]) for p in data.purchase if p["buy_now"]}
+    assert {r[0] for r in buy["rows"]} == now | {"Total"}
+
+
+def test_the_deck_is_a_reference_deck_of_the_design_review_standard():
+    deck = yaml.safe_load((ADIR / "deck.yaml").read_text())
+    assert deck["standard"] == "design-review" and deck["reference"] is True
 
 
 def test_the_counts_recompute_from_the_routes_and_the_purchase_list(built):
     data, _, slides = built
-    rows = {r[0]: r for r in slides[1]["rows"]}
+    rows = {r[0]: r for r in slides[2]["rows"]}
     for k in ad.ROUTES:
         mine = [r for r in data.lines if r["route"] == k]
         row = rows[ad.ROUTE_LABEL[k]]
@@ -59,26 +72,24 @@ def test_the_counts_recompute_from_the_routes_and_the_purchase_list(built):
         assert float(row[4].split()[0].replace(",", "")) == pytest.approx(sum(float(p["ext_price"] or 0) for p in buy), abs=0.006)
     assert int(rows["All"][1]) == len(data.lines)
     assert int(rows["All"][3]) == sum(int(p["buy_qty"]) for p in data.purchase)
+    total = [r for r in slides[3]["rows"] if r[0] == "Total"][0]
+    assert float(total[5].replace(",", "")) == pytest.approx(sum(float(p["ext_price"] or 0) for p in data.purchase if p["buy_now"]), abs=0.006)
 
 
-def test_every_line_is_in_exactly_one_route_and_stock_carries_its_date(built):
+def test_every_line_is_in_exactly_one_route_and_main_slides_carry_the_day_not_the_time(built):
     data, _, slides = built
     assert all(r["route"] in ad.ROUTES for r in data.lines)
     assert len({r["refs"] for r in data.lines}) == len(data.lines)
-    note = slides[1]["note"]
-    assert data.db in note and "UTC" in note and data.name in data.check_window()
-    assert "shelved" in note and "2026-12-08" in note and "not checked" in note
+    assert data.name in slides[2]["note"] and data.name in slides[1]["bullets"][0]
+    main = json.dumps([{k: v for k, v in s.items() if k != "sources"} for s in slides[:backup_at(slides)]])
+    assert not re.search(r"\d{4}-\d\d-\d\d[ T]\d\d:\d\d", main) and "UTC" not in main, "the time of a check is only in Backup"
+    assert "UTC" in json.dumps(slides[backup_at(slides):])
 
 
-def test_the_1rx_is_one_line_and_nothing_else(built):
+def test_the_1rx_is_one_backup_slide_and_nothing_else(built):
     data, _, slides = built
-    for s in slides:
-        txt = json.dumps({k: v for k, v in s.items() if k != "sources"})
-        if s is slides[1]:
-            assert txt.count("1-RX") == 1
-        elif "1-RX" in txt:
-            # a follow-up may name the 1-RX only as history of a part choice
-            assert s["layout"] == "followup", s["title"]
+    hits = [i for i, s in enumerate(slides) if "1-RX" in json.dumps({k: v for k, v in s.items() if k != "sources"})]
+    assert len(hits) == 1 and hits[0] > backup_at(slides) and "shelved" in slides[hits[0]]["title"]
     assert all(r["board"] == "2rx" for r in data.lines)
 
 
@@ -91,34 +102,57 @@ def test_the_old_wording_is_gone(built):
         assert not OLD_WORDING.search(text), name
 
 
-def test_the_deck_has_at_most_30_slides(built):
+def test_no_slide_cap():
+    assert not hasattr(dg, "MAX_SLIDES"), "the slide cap is void (the user, 2026-12-08)"
+
+
+def test_follow_up_text_has_no_identifier_on_main_slides(built):
+    from test_deck_standard import ID
     _, _, slides = built
-    assert len(slides) <= dg.MAX_SLIDES
+    for s in slides[:backup_at(slides)]:
+        for f in s.get("fields") or []:
+            assert not ID.search(f[1]), (s["title"], f[0], ID.search(f[1]).group(0))
 
 
 # ------------------------------------------------------------------------------ sections
-def test_one_section_per_route_in_order(built):
+def test_backup_holds_one_table_per_route_then_reproduce(built):
     _, _, slides = built
     titles = [s["title"] for s in slides]
+    b = backup_at(slides)
     pos = [next(i for i, t in enumerate(titles) if t.startswith(f"Route {n}")) for n in (1, 2, 3, 4)]
-    assert pos == sorted(pos) and pos[0] > 3
+    assert pos == sorted(pos) and pos[0] > b
     assert "Route 1, JLC stock" in titles[pos[0]] and "Route 3, needs a replacement" in titles[pos[2]]
-    assert titles[-3].startswith("What changed since") and titles[-2] == "Open decisions and next actions"
-    assert titles[-1] == "How to reproduce"
+    assert titles[-1] == "How to reproduce" and titles[-2].startswith("The 1-RX")
+    assert any(t.startswith("Risks and actions") for t in titles[:b])
+    assert any(t.startswith("The FPGA is bought") for t in titles[:b])
 
 
-def test_every_line_that_needs_words_has_a_followup_with_the_six_fields(built):
+def test_every_line_that_needs_words_has_one_slide_with_the_six_fields_most_important_first(built):
     data, items, slides = built
     need = ad.needs_words(data)
     assert need, "nothing needs words: the test has nothing to check"
-    for r in need:
-        it = next(i for i in items if i.line is r)
-        mine = [s for s in slides if item_of(s["title"]) == it.n]
-        assert len(mine) == 1 and mine[0]["layout"] == "followup", it.e["key"]
-        assert [f[0] for f in mine[0]["fields"]] == ["Issue", "Why it matters", "What is known", "Ways to close it",
-                                                      "Where it closes", "Decision needed"]
-    nums = [item_of(s["title"]) for s in slides if item_of(s["title"])]
-    assert nums == sorted(nums) and set(nums) == {it.n for it in items}
+    follow = [s for s in slides if s["layout"] == "followup"]
+    assert [s["tag"] for s in follow] == [f"Line {i}" for i in range(1, len(follow) + 1)]
+    assert len(follow) == len(items) == len(need)
+    for s in follow:
+        assert [f[0] for f in s["fields"]] == ["Finding", "Why it matters", "Evidence", "Options", "Recommendation", "Status"]
+    assert [slides.index(s) for s in follow] == list(range(dg.FRONT, dg.FRONT + len(follow)))
+    ranks = [it.rank() for it in items]
+    assert ranks == sorted(ranks) and ranks[0] == 0, "decisions first, then real risks, then second-source flags"
+    decisions = {r["refs"] for r in need if r["route"] == "needs-replacement" or (data.to_buy(r) and data.to_buy(r)["buy_now"])}
+    assert {it.line["refs"] for it in items if it.rank() == 0} == decisions
+
+
+def test_the_fpga_is_held_and_not_on_the_purchase_list(built):
+    data, items, slides = built
+    u30 = data.by_refs["U30"]
+    assert u30["held"] >= u30["need"] and data.to_buy(u30) is None
+    assert "U30" not in {p["refs"] for p in data.purchase}
+    it = next(i for i in items if i.line is u30)
+    s = next(x for x in slides if x["layout"] == "followup" and x["title"] == it.text("title"))
+    assert s["pill"] == "Meets" and "bought" in s["title"]
+    ch = next(x for x in slides if x["title"].startswith("The FPGA is bought"))
+    assert ch["rows"][0][0] == "U30" and "bought" in ch["rows"][0][2]
 
 
 def test_each_needs_replacement_line_lists_its_candidates_or_says_none(built):
@@ -140,12 +174,12 @@ def test_the_closest_calls_are_the_lowest_stock_to_buy_quantity(built):
 
 def test_changes_are_the_2rx_rows_of_the_snapshot(built):
     data, _, slides = built
-    sec = slides[-3]
-    assert sec["title"] == f"What changed since {data.prev_name}"
+    secs = dg.changes_slides(data)
+    assert secs[0]["title"].startswith("The FPGA is bought") and data.prev_name in secs[0]["note"] and len(secs[0]["rows"]) <= dg.MAIN_ROWS
     assert all(c["board"] == "2rx" for c in data.changes)
-    refs = {r[0] for r in sec["rows"]}
+    refs = {r[0] for s in secs for r in s["rows"]}
     for c in data.changes:
-        if c["change"] != "changed":
+        if c["change"] == "new line":
             assert ad.refs_text(c["refs"]) in refs
 
 
@@ -215,7 +249,9 @@ def test_report_text_carries_the_answer_the_routes_and_the_appendix(built):
 def test_no_second_person_in_slide_text_or_actions(built):
     _, _, slides = built
     for s in slides:
-        txt = json.dumps({k: v for k, v in s.items() if k != "sources"})
+        # the owner column of Risks and actions uses the standard's owner "You" (docs/design-review-decks.md)
+        txt = json.dumps({k: ([[c for c in r if c != "You"] for r in v] if k == "rows" else v)
+                          for k, v in s.items() if k != "sources"})
         m = SECOND_PERSON.search(txt)
         assert not m, (s.get("title"), m and m.group(0))
     m = SECOND_PERSON.search("\n".join(l for l in (ADIR / "actions.yaml").read_text().splitlines()
@@ -233,7 +269,7 @@ def test_deck_draws_on_the_template_inside_its_boxes(built):
     deck = yaml.safe_load((ADIR / "deck.yaml").read_text())
     assert br.check_deck(deck["slides"], build, template) == []
     import deck_template as dt
-    assert len(dt.draw_template_deck(template, deck["slides"], build).prs.slides) <= dg.MAX_SLIDES
+    dt.draw_template_deck(template, deck["slides"], build)
 
 
 def test_new_layouts_report_overflow():

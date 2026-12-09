@@ -18,7 +18,13 @@ nothing is written there), writes `deck.yaml` (`deck_gen.py`) and `build/facts.j
 `reports/14_parts_availability.pdf`, `.pptx` and `_ppt.pdf` (gitignored). About one minute; no simulator. It stops when
 a line that needs words (needs a replacement, at risk, or marked buy now) has no entry in `actions.yaml`. Edit
 `actions.yaml`, never `deck.yaml`. The deck needs `reports/templates/CPSL@Duke_Template.pptx` (not committed; keep a
-copy at that path) and stays at 30 slides or fewer; the full tables are in the PDF appendix and in `parts/out/*.csv`.
+copy at that path). The deck follows `docs/design-review-decks.md` (`standard: design-review`, `reference: true`, no
+slide cap): title, purpose and decisions needed, the bottom line (counts per route; the buy-now purchase list), how a
+line gets its route, one slide per follow-up line tagged "Line N" (most important first: decisions, then real supply
+risks, then lines flagged only for a missing second source; `avail_data.Item.rank`), what changed since the last check
+(the FPGA is bought), risks and actions; then Backup (check times, one table per route, stock against need, the at-risk
+lines, the shelved 1-RX on one slide, how to reproduce). Stock on main slides carries the day of the check; the time is
+only in Backup. The full tables are in the PDF appendix and in `parts/out/*.csv`.
 Env `FMCW_ROUTES`, `FMCW_PURCHASE`, `FMCW_AVAIL_SNAPSHOT` and `FMCW_AVAIL_DIR` name other inputs.
 
 The rebuild uses the stored files and touches no network. A new stock check is step 1 below; it adds a snapshot
@@ -75,9 +81,11 @@ database lags the live site.
 
 ## Tests
 
-- The counts per route recompute from `routes.csv` and the purchase list, the deck opens on the answer, one section per
-  route, one follow-up per line that needs words, the 1-RX is one line, no old wording, at most 30 slides:
-  `./run uv run pytest tests/test_availability_deck.py -q`.
+- The counts per route recompute from `routes.csv` and the purchase list, the deck opens on purpose, the bottom line and
+  the purchase list, one follow-up slide per line that needs words in order of importance, the FPGA is held and not on
+  the purchase list, the main slides carry the day and not the time, the 1-RX is one Backup slide, no identifier in
+  the follow-up text, no old wording, no slide cap: `./run uv run pytest tests/test_availability_deck.py -q`; the
+  design-review standard: `./run uv run pytest tests/test_deck_standard.py -q`.
 - The route rules, the purchase list against the inventory, every fitted line in one route, no spare count without a
   row in `parts/spares.csv`: `./run uv run pytest tests/test_sourcing_routes.py -q`.
 - The status rules of the snapshot tool: `./run uv run pytest tests/test_availability_report.py -q`.

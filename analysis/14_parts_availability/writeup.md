@@ -1,5 +1,5 @@
 ---
-title: "Sourcing by route for the FMCW3 2-RX board"
+title: "Where every 2-RX part comes from"
 ---
 
 <!-- The fact placeholders come from build/facts.json, written by writeup_gen.py (run by figures.py)

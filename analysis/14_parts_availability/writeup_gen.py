@@ -114,6 +114,8 @@ def changes_md(data: ad.Data, every: bool) -> str:
     if not data.prev_name or not data.changes:
         return "First check of the 2-RX: there is no earlier one to compare with.\n"
     rows, other = dg.change_rows(data, every)
+    if not every:
+        rows = dg.changes_rows_deck(data)   # the FPGA row says bought (the user, 2026-12-08), not cannot-build
     if not rows:
         return "No line changed.\n"
     md = md_table(dg.change_head(data), rows)
