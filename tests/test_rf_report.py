@@ -121,7 +121,7 @@ def test_lo_drive_and_rx_compression_have_an_explicit_status(built, plan):
     allowed = {"pass", "marginal", "fail"}
     assert lo_on[3] in allowed and lo_off[3] in allowed and comp[3] in allowed
     b2 = plan["boards"]["2rx"]
-    assert lo_on[3] == b2["lo"]["status"] == "marginal"
+    assert lo_on[3] == b2["lo"]["status"] == "fail"       # worst case incl. the splitter bound (ana-03 step 2); the datasheet-spread high corner alone is marginal
     assert lo_off[3] == b2["lo"]["off"]["status"] == "fail"
     assert comp[3] == b2["rx"]["rx_p1"]["compression"]["status"] == "marginal"
     # the rule: fail below 0 dB, marginal below 3 dB, else pass, on the typical and worst numbers

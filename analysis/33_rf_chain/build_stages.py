@@ -72,6 +72,7 @@ def _load(name, path):
 
 
 N = _load("ana01_netlist", ROOT / "analysis" / "31_power" / "netlist.py")        # the 2-RX netlist, one source of values
+SP = _load("rfchain_splitter", HERE / "splitter.py")                              # the splitter bound (ana-03 step 2)
 LOCAL_T_CSV = ROOT / "analysis" / "31_power" / "local_temperature.csv"
 PASSIVES_CSV = HERE / "passives.csv"
 
@@ -216,7 +217,10 @@ def build():
     split_tol = resistor_tol(split_mpn)
     split_s21, split_share, split_zin = star_splitter(r_arm)
     split_max = dbm(0.0625 / split_share)          # 1/16 W on the input arm resistor R9
-    (tx_lo, tx_hi), (pll_lo, pll_hi) = star_bounds(r_arm, r_arm, r_arm, split_tol)
+    # ana-03 step 2 (R5): every phase of the reflections of the unterminated PLL input, the TX arm and the VCO (splitter.py)
+    sb = SP.headline(r_arm, r_arm, r_arm, split_tol, at(f_q, d_q[(0, 0)]))
+    tx_lo, tx_hi, pll_lo, pll_hi = sb["tx_min_db"], sb["tx_max_db"], sb["pll_min_db"], sb["pll_max_db"]
+    (tb_lo, tb_hi), _ = star_bounds(r_arm, r_arm, r_arm, split_tol)          # the tolerance corners alone (step 1)
     r_part = f"{split_mpn} {r_arm:g} ohm {split_tol * 100:g}% 1/16 W"
 
     TRF_DS = "ti-trf37a73-datasheet"
@@ -258,11 +262,16 @@ def build():
                 f"value {r_arm:g} ohm from the netlist (R9 R11 R12), tolerance {split_tol * 100:g}% from the MPN code (dk-0402wgf169jtce)"),
                 nf_db=r(-split_s21), nf_src="computed: matched passive at 290 K, NF = loss")
             lo_, hi_ = (tx_lo, tx_hi) if sid == "split_tx" else (pll_lo, pll_hi)
-            row.update(gain_min_db=r(lo_), gain_max_db=r(hi_), nf_min_db=r(-hi_), nf_max_db=r(-lo_),
-                       minmax_src=(f"computed: the 2^3 corners of R9, R11, R12 at +-{split_tol * 100:g}% (tolerance code of {split_mpn}, "
-                                   "dk-0402wgf169jtce), 50 ohm ports; the ADF4158 input is not 50 ohm (ana-03 step 2)"))
+            what = ("the gain into the TX pad U12 (delivered power)" if sid == "split_tx" else
+                    "the level the ADF4158 sees (available power of the arm as a 50 ohm generator, the datasheet's reference)")
+            row.update(gain_min_db=r(lo_), gain_max_db=r(hi_), nf_min_db=r(max(0.0, -hi_)), nf_max_db=r(-lo_),
+                       minmax_src=(f"computed: splitter.py (ana-03 step 2, finding R5): {what} over the 2^3 corners of R9, R11, R12 at "
+                                   f"+-{split_tol * 100:g}% (tolerance code of {split_mpn}, dk-0402wgf169jtce) and every phase of the reflections "
+                                   f"of the PLL input (any passive load, |Gamma| up to {sb['gamma_load']:g}: the ADF4158 datasheet gives no RFIN impedance, p11 Figure 17), "
+                                   f"of the TX arm (|Gamma| {sb['gamma_tx']:.2f}: YAT-3A+ VSWR 1.7 max, 2.5 dB least loss, QPA9501 S11 from its S-parameter file) "
+                                   f"and of the VCO output (|Gamma| {sb['gamma_vco']:.2f}: HMC431LP4 return loss 6 dB typ); typical = matched 50 ohm ports"))
             row["note"] = extra + (f"; the star input impedance is {split_zin:.2f} ohm (match to 50 ohm: S11 about -37 dB); "
-                                   f"resistor tolerance moves the loss by {max(split_s21 - lo_, hi_ - split_s21):.2f} dB at most")
+                                   f"resistor tolerance alone moves the loss by {max(split_s21 - tb_lo, tb_hi - split_s21):.2f} dB at most")
         add(**row)
     # ---- TX path --------------------------------------------------------------------------------------------------
     add(stage_id="pad_tx", boards=BOTH, refdes="U12", part="YAT-3A+", role="3 dB attenuator ahead of the PA",

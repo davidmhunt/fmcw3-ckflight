@@ -249,10 +249,30 @@ findings:
     board: 2-RX
     severity: B
     what: The splitter arm into the ADF4158 has no termination, so TX and LO levels carry up to 3.5 dB of uncertainty
-    evidence: RFINA sees only R12 and C11; rf-01 models a matched three-way split; the LO at the high corner could pass the mixer's +10 dBm maximum; checked; inherited
-    answered_by: ana-03
-    options: A 51 ohm shunt footprint; or measure TX power on the first board
-    status: open
+    evidence: >-
+      ana-03 step 2 corrects it (analysis/33_rf_chain/splitter.py, splitter.json; tests/test_rf_chain.py checks it against a
+      nodal circuit solve and the closed form of an ideal star). RFINA sees only R12 and C11, and the ADF4158 datasheet gives no
+      RFIN impedance (R10), so the PLL arm ends in an unknown passive load. The wave that load reflects comes back through the
+      star: the TX arm amplitude is the matched one times (1 + G/2) for a lossless reflection G, so the TX arm gain moves from
+      the matched -6.05 dB by +3.5 dB (an open) down to -6.0 dB (a short): the reviewer's 3.5 dB is the upper end only, the lower
+      end is larger (TX arm -12.0 to -2.5 dB). The level the PLL sees is a generator level (the datasheet's -10 to 0 dBm is
+      referred to 50 ohm), so the pin's own impedance does not move it. With the reflections of the TX arm (pad U12 VSWR 1.7 max,
+      PA S11 -11.2 dB, |G| up to 0.41), of the VCO (return loss 6 dB typical, |G| 0.50) and the resistors at 1 % on top, each at
+      its worst phase at once, the TX arm gain is -14.7 to +0.2 dB (typical -6.05) and the PLL level -8.5 to -3.5 dB (a bound,
+      not a prediction; good to 0.1 dB). Carried into the levels: TX at the SMA 10.3 dBm to a linear 34.7 dBm against 24.43 typical
+      (the PA is then 4.7 dB past its 1 dB input point, so the upper figure is overstated); LO at the mixer -11.0 to +13.3 dBm
+      against its -10 to +10 dBm range (typical +3.1, datasheet-spread high corner +7.1): outside at both ends; ADF4158 RFIN
+      -9.6 to -1.6 dBm against -10 to 0 dBm (typical -4.15): 0.4 dB inside at the bottom. The upstream board ran with this
+      split, so the typical case is workable; the bound says what a first board can show. Checked; inherited
+    answered_by: ana-03 (step 2)
+    options: >-
+      A 51 ohm shunt footprint at the pin (evaluated, step 2): for a pin of at least 100 ohm it holds the TX arm to -8.2 to
+      -5.9 dB (2.3 dB spread against 6.7 dB bare) and removes the upper end (the LO over +10 dBm), but it lowers the voltage at a
+      high-impedance pin by 5.9 dB (5.7 dB with the 1 kohm bias network alone) against the datasheet's 50 ohm generator, so RFIN
+      falls to -10.1 dBm typical and -13.1 dBm at the VCO minimum, under the -10 dBm minimum, and a pin below 100 ohm still
+      reflects (the lower end stays); it needs more drive to the PLL, which the splitter cannot give. Or measure the RFINA
+      impedance and the TX power on the first board (R10), then rerun splitter.py with the measured reflection
+    status: corrected
   - id: R6
     board: 2-RX
     severity: C
@@ -284,6 +304,23 @@ findings:
     evidence: VCO second harmonic about -15 dBc; the QPA9501 datasheet gives no harmonic figure; already an open decision
     answered_by: ana-03 (levels at the SMA), ana-08 (against the emission text), then the user's decision
     options: A filter footprint before the TX SMA
+    status: open
+  - id: R10
+    board: 2-RX
+    severity: B
+    what: The ADF4158 RFIN input impedance at 5.8 GHz is not published, so the splitter bound of R5 cannot be narrowed from the datasheet
+    evidence: >-
+      ana-03 step 2. Figure 17 of the ADF4158 datasheet (p.11) shows the RF input stage as a bias network (a 1.6 V generator,
+      2 kohm to AVDD and 2 kohm to ground) and Table 1 (p.4) gives the input level only as dBm referred to 50 ohm; the sheet has
+      no S11, input capacitance or impedance at 6 GHz (the typical performance graph is the sensitivity, Figure 14, p.10). The
+      model therefore takes every passive load (|G| up to 1) at the C11 plane. Inside that, the TX arm gain is -14.7 to +0.2 dB
+      with the other reflections stacked on it; if the pin's |Z| is at least 100 ohm the bare pin gives -6.5 to +0.2 dB and at
+      least 500 ohm -5.1 to +0.2 dB (splitter_cases.csv). A measured |G| replaces the bound
+    answered_by: lay-03 (bring-up list, a measurement of the RFINA impedance or of the TX power and LO level on the first board); ana-03 reruns splitter.py with the measured value
+    options: >-
+      Measure S11 of the RFINA node (a network analyser at the C11 pad, board unpowered, or the evaluation board's RF input) or
+      ask ADI for the input model, then run splitter.py --set gamma_load=<measured |G|>; or measure TX power at the SMA and the LO
+      level at the mixer on the first board and compare with the bound
     status: open
   - id: I1
     board: 2-RX

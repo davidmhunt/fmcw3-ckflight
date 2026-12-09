@@ -20,6 +20,20 @@ board,scenario,stage_id,refdes,role,p_in_dbm,gain_db,p_out_dbm,cum_gain_db,cum_n
 2rx,tx_high,pa,U14,power amplifier,-7.07,36.0,28.93,26.93,16.07,-5.5,1.57,marginal,5.0,12.07,pass,datasheet+s2p,
 2rx,tx_high,coupler,Z1,through path U14 to SMA U15 (coupled port goes to the LO pad U3),28.93,-0.5,28.43,26.43,16.07,,,n/a,,,n/a,assumed,
 2rx,tx_high,tx_out,U15,TX antenna connector,28.43,0.0,28.43,26.43,16.07,,,n/a,,,n/a,unpublished,no gain figure (passes through at 0 dB)
+2rx,tx_bound_low,split_in,R9,splitter input arm (3 x 16.9 ohm star),-1.0,0.0,-1.0,0.0,0.0,,,n/a,22.7,23.7,pass,computed,no gain figure (passes through at 0 dB)
+2rx,tx_bound_low,split_tx,R11,splitter arm to the TX pad U12,-1.0,-14.66,-15.66,-14.66,6.05,,,n/a,,,n/a,computed,
+2rx,tx_bound_low,pad_tx,U12,3 dB attenuator ahead of the PA,-15.66,-2.92,-18.58,-17.58,15.06,,,n/a,33.0,48.66,pass,datasheet,
+2rx,tx_bound_low,dcblock_pa,C300,DC block between pad and PA,-18.58,-0.1,-18.68,-17.68,15.24,,,n/a,,,n/a,assumed,
+2rx,tx_bound_low,pa,U14,power amplifier,-18.68,29.5,10.82,11.82,24.29,1.0,19.68,pass,5.0,23.68,pass,datasheet+s2p,
+2rx,tx_bound_low,coupler,Z1,through path U14 to SMA U15 (coupled port goes to the LO pad U3),10.82,-0.5,10.32,11.32,24.29,,,n/a,,,n/a,assumed,
+2rx,tx_bound_low,tx_out,U15,TX antenna connector,10.32,0.0,10.32,11.32,24.29,,,n/a,,,n/a,unpublished,no gain figure (passes through at 0 dB)
+2rx,tx_bound_high,split_in,R9,splitter input arm (3 x 16.9 ohm star),2.0,0.0,2.0,0.0,0.0,,,n/a,22.7,20.7,pass,computed,no gain figure (passes through at 0 dB)
+2rx,tx_bound_high,split_tx,R11,splitter arm to the TX pad U12,2.0,0.19,2.19,0.19,6.05,,,n/a,,,n/a,computed,
+2rx,tx_bound_high,pad_tx,U12,3 dB attenuator ahead of the PA,2.19,-2.92,-0.73,-2.73,6.94,,,n/a,33.0,30.81,pass,datasheet,
+2rx,tx_bound_high,dcblock_pa,C300,DC block between pad and PA,-0.73,-0.1,-0.83,-2.83,6.98,,,n/a,,,n/a,assumed,
+2rx,tx_bound_high,pa,U14,power amplifier,-0.83,36.0,35.17,33.17,11.03,-5.5,-4.67,fail,5.0,5.83,pass,datasheet+s2p,
+2rx,tx_bound_high,coupler,Z1,through path U14 to SMA U15 (coupled port goes to the LO pad U3),35.17,-0.5,34.67,32.67,11.03,,,n/a,,,n/a,assumed,
+2rx,tx_bound_high,tx_out,U15,TX antenna connector,34.67,0.0,34.67,32.67,11.03,,,n/a,,,n/a,unpublished,no gain figure (passes through at 0 dB)
 2rx,lo_pa_on_typ,split_in,R9,splitter input arm (3 x 16.9 ohm star),2.0,0.0,2.0,0.0,0.0,,,n/a,22.7,20.7,pass,computed,no gain figure (passes through at 0 dB)
 2rx,lo_pa_on_typ,split_tx,R11,splitter arm to the TX pad U12,2.0,-6.05,-4.05,-6.05,6.05,,,n/a,,,n/a,computed,
 2rx,lo_pa_on_typ,pad_tx,U12,3 dB attenuator ahead of the PA,-4.05,-2.92,-6.97,-8.97,8.97,,,n/a,33.0,37.05,pass,datasheet,
@@ -50,6 +64,26 @@ board,scenario,stage_id,refdes,role,p_in_dbm,gain_db,p_out_dbm,cum_gain_db,cum_n
 2rx,lo_pa_on_high,lo_vias,"F1,F2",RF vias carrying /LO to the mixer sheet,7.93,0.0,7.93,5.93,16.1,,,n/a,,,n/a,unpublished,no gain figure (passes through at 0 dB)
 2rx,lo_pa_on_high,balun_lo,U26,LO balun (single-ended to differential),7.93,-0.73,7.2,5.2,16.1,,,n/a,33.0,25.07,pass,datasheet+s2p,
 2rx,lo_pa_on_high,dcblock_lo,"C109,C110",LO DC blocks to the mixer,7.2,-0.1,7.1,5.1,16.1,,,n/a,,,n/a,assumed,
+2rx,lo_pa_on_bound_low,split_in,R9,splitter input arm (3 x 16.9 ohm star),-1.0,0.0,-1.0,0.0,0.0,,,n/a,22.7,23.7,pass,computed,no gain figure (passes through at 0 dB)
+2rx,lo_pa_on_bound_low,split_tx,R11,splitter arm to the TX pad U12,-1.0,-14.66,-15.66,-14.66,6.05,,,n/a,,,n/a,computed,
+2rx,lo_pa_on_bound_low,pad_tx,U12,3 dB attenuator ahead of the PA,-15.66,-2.92,-18.58,-17.58,15.06,,,n/a,33.0,48.66,pass,datasheet,
+2rx,lo_pa_on_bound_low,dcblock_pa,C300,DC block between pad and PA,-18.58,-0.1,-18.68,-17.68,15.24,,,n/a,,,n/a,assumed,
+2rx,lo_pa_on_bound_low,pa,U14,power amplifier,-18.68,29.5,10.82,11.82,24.29,1.0,19.68,pass,5.0,23.68,pass,datasheet+s2p,
+2rx,lo_pa_on_bound_low,coupler,Z1,"coupled port to the LO pad U3 (stage id 'coupler' in the chain files, port out_coupled)",10.82,-15.0,-4.18,-3.18,24.32,,,n/a,,,n/a,assumed,
+2rx,lo_pa_on_bound_low,pad_lo,U3,6 dB attenuator on the coupled LO,-4.18,-6.0,-10.18,-9.18,24.42,,,n/a,20.0,24.18,pass,datasheet,
+2rx,lo_pa_on_bound_low,lo_vias,"F1,F2",RF vias carrying /LO to the mixer sheet,-10.18,0.0,-10.18,-9.18,24.42,,,n/a,,,n/a,unpublished,no gain figure (passes through at 0 dB)
+2rx,lo_pa_on_bound_low,balun_lo,U26,LO balun (single-ended to differential),-10.18,-0.73,-10.91,-9.91,24.44,,,n/a,33.0,43.18,pass,datasheet+s2p,
+2rx,lo_pa_on_bound_low,dcblock_lo,"C109,C110",LO DC blocks to the mixer,-10.91,-0.1,-11.01,-10.01,24.45,,,n/a,,,n/a,assumed,
+2rx,lo_pa_on_bound_high,split_in,R9,splitter input arm (3 x 16.9 ohm star),2.0,0.0,2.0,0.0,0.0,,,n/a,22.7,20.7,pass,computed,no gain figure (passes through at 0 dB)
+2rx,lo_pa_on_bound_high,split_tx,R11,splitter arm to the TX pad U12,2.0,0.19,2.19,0.19,6.05,,,n/a,,,n/a,computed,
+2rx,lo_pa_on_bound_high,pad_tx,U12,3 dB attenuator ahead of the PA,2.19,-2.92,-0.73,-2.73,6.94,,,n/a,33.0,30.81,pass,datasheet,
+2rx,lo_pa_on_bound_high,dcblock_pa,C300,DC block between pad and PA,-0.73,-0.1,-0.83,-2.83,6.98,,,n/a,,,n/a,assumed,
+2rx,lo_pa_on_bound_high,pa,U14,power amplifier,-0.83,36.0,35.17,33.17,11.03,-5.5,-4.67,fail,5.0,5.83,pass,datasheet+s2p,
+2rx,lo_pa_on_bound_high,coupler,Z1,"coupled port to the LO pad U3 (stage id 'coupler' in the chain files, port out_coupled)",35.17,-15.0,20.17,18.17,11.04,,,n/a,,,n/a,assumed,
+2rx,lo_pa_on_bound_high,pad_lo,U3,6 dB attenuator on the coupled LO,20.17,-6.0,14.17,12.17,11.05,,,n/a,20.0,-0.17,fail,datasheet,
+2rx,lo_pa_on_bound_high,lo_vias,"F1,F2",RF vias carrying /LO to the mixer sheet,14.17,0.0,14.17,12.17,11.05,,,n/a,,,n/a,unpublished,no gain figure (passes through at 0 dB)
+2rx,lo_pa_on_bound_high,balun_lo,U26,LO balun (single-ended to differential),14.17,-0.73,13.44,11.44,11.06,,,n/a,33.0,18.83,pass,datasheet+s2p,
+2rx,lo_pa_on_bound_high,dcblock_lo,"C109,C110",LO DC blocks to the mixer,13.44,-0.1,13.34,11.34,11.06,,,n/a,,,n/a,assumed,
 2rx,lo_pa_off_bound,split_in,R9,splitter input arm (3 x 16.9 ohm star),2.0,0.0,2.0,0.0,0.0,,,n/a,22.7,20.7,pass,computed,no gain figure (passes through at 0 dB)
 2rx,lo_pa_off_bound,split_tx,R11,splitter arm to the TX pad U12,2.0,-6.05,-4.05,-6.05,6.05,,,n/a,,,n/a,computed,
 2rx,lo_pa_off_bound,pad_tx,U12,3 dB attenuator ahead of the PA,-4.05,-2.92,-6.97,-8.97,8.97,,,n/a,33.0,37.05,pass,datasheet,
@@ -64,6 +98,10 @@ board,scenario,stage_id,refdes,role,p_in_dbm,gain_db,p_out_dbm,cum_gain_db,cum_n
 2rx,pll_typ,dcblock_pll,"C11,C8",DC block into the ADF4158 RFINA (C8 bypasses RFINB),-4.05,-0.1,-4.15,-6.15,6.15,,,n/a,,,n/a,assumed,
 2rx,pll_low,split_pll,R12,splitter arm to the ADF4158 RFIN,-1.0,-6.05,-7.05,-6.05,6.05,,,n/a,,,n/a,computed,
 2rx,pll_low,dcblock_pll,"C11,C8",DC block into the ADF4158 RFINA (C8 bypasses RFINB),-7.05,-0.1,-7.15,-6.15,6.15,,,n/a,,,n/a,assumed,
+2rx,pll_bound_low,split_pll,R12,splitter arm to the ADF4158 RFIN,-1.0,-8.52,-9.52,-8.52,6.05,,,n/a,,,n/a,computed,
+2rx,pll_bound_low,dcblock_pll,"C11,C8",DC block into the ADF4158 RFINA (C8 bypasses RFINB),-9.52,-0.1,-9.62,-8.62,6.23,,,n/a,,,n/a,assumed,
+2rx,pll_bound_high,split_pll,R12,splitter arm to the ADF4158 RFIN,2.0,-3.52,-1.52,-3.52,6.05,,,n/a,,,n/a,computed,
+2rx,pll_bound_high,dcblock_pll,"C11,C8",DC block into the ADF4158 RFINA (C8 bypasses RFINB),-1.52,-0.1,-1.62,-3.62,6.11,,,n/a,,,n/a,assumed,
 2rx,rx_p1_leakage,p1_sma,"P1,C48",RX antenna connector P1; C48 0.5 pF shunt on the LNA input,-15.6,0.0,-15.6,0.0,0.0,,,n/a,,,n/a,unpublished,no gain figure (passes through at 0 dB)
 2rx,rx_p1_leakage,p1_lna,U11,LNA U11,-15.6,13.0,-2.6,13.0,1.0,-4.0,11.6,pass,1.0,16.6,pass,datasheet,
 2rx,rx_p1_leakage,p1_dc1,C46,DC block between LNA and gain block,-2.6,-0.1,-2.7,12.9,1.0,,,n/a,,,n/a,assumed,
@@ -117,6 +155,20 @@ board,scenario,stage_id,refdes,role,p_in_dbm,gain_db,p_out_dbm,cum_gain_db,cum_n
 1rx,tx_high,pa,U14,power amplifier,-7.07,36.0,28.93,26.93,16.07,-5.5,1.57,marginal,5.0,12.07,pass,datasheet+s2p,
 1rx,tx_high,coupler,Z1,through path U14 to SMA U15 (coupled port goes to the LO pad U3),28.93,-0.5,28.43,26.43,16.07,,,n/a,,,n/a,assumed,
 1rx,tx_high,tx_out,U15,TX antenna connector,28.43,0.0,28.43,26.43,16.07,,,n/a,,,n/a,unpublished,no gain figure (passes through at 0 dB)
+1rx,tx_bound_low,split_in,R9,splitter input arm (3 x 16.9 ohm star),-1.0,0.0,-1.0,0.0,0.0,,,n/a,22.7,23.7,pass,computed,no gain figure (passes through at 0 dB)
+1rx,tx_bound_low,split_tx,R11,splitter arm to the TX pad U12,-1.0,-14.66,-15.66,-14.66,6.05,,,n/a,,,n/a,computed,
+1rx,tx_bound_low,pad_tx,U12,3 dB attenuator ahead of the PA,-15.66,-2.92,-18.58,-17.58,15.06,,,n/a,33.0,48.66,pass,datasheet,
+1rx,tx_bound_low,dcblock_pa,C300,DC block between pad and PA,-18.58,-0.1,-18.68,-17.68,15.24,,,n/a,,,n/a,assumed,
+1rx,tx_bound_low,pa,U14,power amplifier,-18.68,29.5,10.82,11.82,24.29,1.0,19.68,pass,5.0,23.68,pass,datasheet+s2p,
+1rx,tx_bound_low,coupler,Z1,through path U14 to SMA U15 (coupled port goes to the LO pad U3),10.82,-0.5,10.32,11.32,24.29,,,n/a,,,n/a,assumed,
+1rx,tx_bound_low,tx_out,U15,TX antenna connector,10.32,0.0,10.32,11.32,24.29,,,n/a,,,n/a,unpublished,no gain figure (passes through at 0 dB)
+1rx,tx_bound_high,split_in,R9,splitter input arm (3 x 16.9 ohm star),2.0,0.0,2.0,0.0,0.0,,,n/a,22.7,20.7,pass,computed,no gain figure (passes through at 0 dB)
+1rx,tx_bound_high,split_tx,R11,splitter arm to the TX pad U12,2.0,0.19,2.19,0.19,6.05,,,n/a,,,n/a,computed,
+1rx,tx_bound_high,pad_tx,U12,3 dB attenuator ahead of the PA,2.19,-2.92,-0.73,-2.73,6.94,,,n/a,33.0,30.81,pass,datasheet,
+1rx,tx_bound_high,dcblock_pa,C300,DC block between pad and PA,-0.73,-0.1,-0.83,-2.83,6.98,,,n/a,,,n/a,assumed,
+1rx,tx_bound_high,pa,U14,power amplifier,-0.83,36.0,35.17,33.17,11.03,-5.5,-4.67,fail,5.0,5.83,pass,datasheet+s2p,
+1rx,tx_bound_high,coupler,Z1,through path U14 to SMA U15 (coupled port goes to the LO pad U3),35.17,-0.5,34.67,32.67,11.03,,,n/a,,,n/a,assumed,
+1rx,tx_bound_high,tx_out,U15,TX antenna connector,34.67,0.0,34.67,32.67,11.03,,,n/a,,,n/a,unpublished,no gain figure (passes through at 0 dB)
 1rx,lo_pa_on_typ,split_in,R9,splitter input arm (3 x 16.9 ohm star),2.0,0.0,2.0,0.0,0.0,,,n/a,22.7,20.7,pass,computed,no gain figure (passes through at 0 dB)
 1rx,lo_pa_on_typ,split_tx,R11,splitter arm to the TX pad U12,2.0,-6.05,-4.05,-6.05,6.05,,,n/a,,,n/a,computed,
 1rx,lo_pa_on_typ,pad_tx,U12,3 dB attenuator ahead of the PA,-4.05,-2.92,-6.97,-8.97,8.97,,,n/a,33.0,37.05,pass,datasheet,
@@ -147,6 +199,26 @@ board,scenario,stage_id,refdes,role,p_in_dbm,gain_db,p_out_dbm,cum_gain_db,cum_n
 1rx,lo_pa_on_high,lo_vias,"F1,F2",RF vias carrying /LO to the mixer sheet,7.93,0.0,7.93,5.93,16.1,,,n/a,,,n/a,unpublished,no gain figure (passes through at 0 dB)
 1rx,lo_pa_on_high,balun_lo,U26,LO balun (single-ended to differential),7.93,-0.8,7.13,5.13,16.1,,,n/a,,,n/a,datasheet-only,
 1rx,lo_pa_on_high,dcblock_lo,"C109,C110",LO DC blocks to the mixer,7.13,-0.1,7.03,5.03,16.1,,,n/a,,,n/a,assumed,
+1rx,lo_pa_on_bound_low,split_in,R9,splitter input arm (3 x 16.9 ohm star),-1.0,0.0,-1.0,0.0,0.0,,,n/a,22.7,23.7,pass,computed,no gain figure (passes through at 0 dB)
+1rx,lo_pa_on_bound_low,split_tx,R11,splitter arm to the TX pad U12,-1.0,-14.66,-15.66,-14.66,6.05,,,n/a,,,n/a,computed,
+1rx,lo_pa_on_bound_low,pad_tx,U12,3 dB attenuator ahead of the PA,-15.66,-2.92,-18.58,-17.58,15.06,,,n/a,33.0,48.66,pass,datasheet,
+1rx,lo_pa_on_bound_low,dcblock_pa,C300,DC block between pad and PA,-18.58,-0.1,-18.68,-17.68,15.24,,,n/a,,,n/a,assumed,
+1rx,lo_pa_on_bound_low,pa,U14,power amplifier,-18.68,29.5,10.82,11.82,24.29,1.0,19.68,pass,5.0,23.68,pass,datasheet+s2p,
+1rx,lo_pa_on_bound_low,coupler,Z1,"coupled port to the LO pad U3 (stage id 'coupler' in the chain files, port out_coupled)",10.82,-15.0,-4.18,-3.18,24.32,,,n/a,,,n/a,assumed,
+1rx,lo_pa_on_bound_low,pad_lo,U3,6 dB attenuator on the coupled LO,-4.18,-6.0,-10.18,-9.18,24.42,,,n/a,20.0,24.18,pass,datasheet,
+1rx,lo_pa_on_bound_low,lo_vias,"F1,F2",RF vias carrying /LO to the mixer sheet,-10.18,0.0,-10.18,-9.18,24.42,,,n/a,,,n/a,unpublished,no gain figure (passes through at 0 dB)
+1rx,lo_pa_on_bound_low,balun_lo,U26,LO balun (single-ended to differential),-10.18,-0.8,-10.98,-9.98,24.45,,,n/a,,,n/a,datasheet-only,
+1rx,lo_pa_on_bound_low,dcblock_lo,"C109,C110",LO DC blocks to the mixer,-10.98,-0.1,-11.08,-10.08,24.45,,,n/a,,,n/a,assumed,
+1rx,lo_pa_on_bound_high,split_in,R9,splitter input arm (3 x 16.9 ohm star),2.0,0.0,2.0,0.0,0.0,,,n/a,22.7,20.7,pass,computed,no gain figure (passes through at 0 dB)
+1rx,lo_pa_on_bound_high,split_tx,R11,splitter arm to the TX pad U12,2.0,0.19,2.19,0.19,6.05,,,n/a,,,n/a,computed,
+1rx,lo_pa_on_bound_high,pad_tx,U12,3 dB attenuator ahead of the PA,2.19,-2.92,-0.73,-2.73,6.94,,,n/a,33.0,30.81,pass,datasheet,
+1rx,lo_pa_on_bound_high,dcblock_pa,C300,DC block between pad and PA,-0.73,-0.1,-0.83,-2.83,6.98,,,n/a,,,n/a,assumed,
+1rx,lo_pa_on_bound_high,pa,U14,power amplifier,-0.83,36.0,35.17,33.17,11.03,-5.5,-4.67,fail,5.0,5.83,pass,datasheet+s2p,
+1rx,lo_pa_on_bound_high,coupler,Z1,"coupled port to the LO pad U3 (stage id 'coupler' in the chain files, port out_coupled)",35.17,-15.0,20.17,18.17,11.04,,,n/a,,,n/a,assumed,
+1rx,lo_pa_on_bound_high,pad_lo,U3,6 dB attenuator on the coupled LO,20.17,-6.0,14.17,12.17,11.05,,,n/a,20.0,-0.17,fail,datasheet,
+1rx,lo_pa_on_bound_high,lo_vias,"F1,F2",RF vias carrying /LO to the mixer sheet,14.17,0.0,14.17,12.17,11.05,,,n/a,,,n/a,unpublished,no gain figure (passes through at 0 dB)
+1rx,lo_pa_on_bound_high,balun_lo,U26,LO balun (single-ended to differential),14.17,-0.8,13.37,11.37,11.06,,,n/a,,,n/a,datasheet-only,
+1rx,lo_pa_on_bound_high,dcblock_lo,"C109,C110",LO DC blocks to the mixer,13.37,-0.1,13.27,11.27,11.06,,,n/a,,,n/a,assumed,
 1rx,lo_pa_off_bound,split_in,R9,splitter input arm (3 x 16.9 ohm star),2.0,0.0,2.0,0.0,0.0,,,n/a,22.7,20.7,pass,computed,no gain figure (passes through at 0 dB)
 1rx,lo_pa_off_bound,split_tx,R11,splitter arm to the TX pad U12,2.0,-6.05,-4.05,-6.05,6.05,,,n/a,,,n/a,computed,
 1rx,lo_pa_off_bound,pad_tx,U12,3 dB attenuator ahead of the PA,-4.05,-2.92,-6.97,-8.97,8.97,,,n/a,33.0,37.05,pass,datasheet,
@@ -161,6 +233,10 @@ board,scenario,stage_id,refdes,role,p_in_dbm,gain_db,p_out_dbm,cum_gain_db,cum_n
 1rx,pll_typ,dcblock_pll,"C11,C8",DC block into the ADF4158 RFINA (C8 bypasses RFINB),-4.05,-0.1,-4.15,-6.15,6.15,,,n/a,,,n/a,assumed,
 1rx,pll_low,split_pll,R12,splitter arm to the ADF4158 RFIN,-1.0,-6.05,-7.05,-6.05,6.05,,,n/a,,,n/a,computed,
 1rx,pll_low,dcblock_pll,"C11,C8",DC block into the ADF4158 RFINA (C8 bypasses RFINB),-7.05,-0.1,-7.15,-6.15,6.15,,,n/a,,,n/a,assumed,
+1rx,pll_bound_low,split_pll,R12,splitter arm to the ADF4158 RFIN,-1.0,-8.52,-9.52,-8.52,6.05,,,n/a,,,n/a,computed,
+1rx,pll_bound_low,dcblock_pll,"C11,C8",DC block into the ADF4158 RFINA (C8 bypasses RFINB),-9.52,-0.1,-9.62,-8.62,6.23,,,n/a,,,n/a,assumed,
+1rx,pll_bound_high,split_pll,R12,splitter arm to the ADF4158 RFIN,2.0,-3.52,-1.52,-3.52,6.05,,,n/a,,,n/a,computed,
+1rx,pll_bound_high,dcblock_pll,"C11,C8",DC block into the ADF4158 RFINA (C8 bypasses RFINB),-1.52,-0.1,-1.62,-3.62,6.11,,,n/a,,,n/a,assumed,
 1rx,rx_leakage,p1_sma,"P1,C48",RX antenna connector P1; C48 0.5 pF shunt on the LNA input,-15.6,0.0,-15.6,0.0,0.0,,,n/a,,,n/a,unpublished,no gain figure (passes through at 0 dB)
 1rx,rx_leakage,p1_lna,U11,LNA U11,-15.6,13.0,-2.6,13.0,1.0,-4.0,11.6,pass,1.0,16.6,pass,datasheet,
 1rx,rx_leakage,p1_dc1,C46,DC block between LNA and gain block,-2.6,-0.1,-2.7,12.9,1.0,,,n/a,,,n/a,assumed,

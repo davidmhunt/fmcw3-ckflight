@@ -440,7 +440,10 @@ def test_lo_drive_hand_worked(plan):
         assert lo["on"]["low"]["status"] == "pass"
         assert lo["on"]["high"]["p_mixer_pins_dbm"] == pytest.approx(28.929 - 21 - bal - 0.1, abs=0.01)
         assert lo["on"]["high"]["margin_db"] == pytest.approx(10 - (28.929 - 21 - bal - 0.1), abs=0.01)
-        assert lo["status"] == "marginal"            # the high corner is under 3 dB from +10 dBm
+        assert lo["on"]["high"]["status"] == "marginal"      # the datasheet-spread high corner is under 3 dB from +10 dBm
+        # ana-03 step 2: with the splitter bound on top (the unterminated ADF4158 input) both ends leave -10 to +10 dBm
+        assert lo["on"]["bound_low"]["status"] == "fail" and lo["on"]["bound_high"]["status"] == "fail"
+        assert lo["status"] == "fail"                        # judged at the worst case
         # PA off: even a lossless PA gives -7.071 - 15 - 6 - balun - 0.1, at least 18 dB under the -10 dBm minimum
         off = lo["off"]
         assert off["p_mixer_pins_dbm"] == pytest.approx(-7.071 - 21 - bal - 0.1, abs=0.01)

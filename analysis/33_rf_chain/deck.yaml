@@ -9,8 +9,8 @@ slides:
   title: Result at a glance
   bullets:
   - 'At typical levels: 24.43 dBm at the SMA (0.03 dB over the 24.4 dBm target), LO 3.10 dBm at the mixer (-10 to +10 dBm allowed), ADF4158 RFIN -4.15 dBm.'
-  - '3 checks fail: LO drive at the ADL5802, PA off (-28.90 dBm at best); ADF4158 phase detector (40 MHz in firmware); IF beat against the output band (3.00 MHz at 1500 m against 1 MHz).'
-  - 'Thin margins (2-RX, under 3 dB): PA U14 to its 1 dB point (TX) 1.57 dB; LO at U29, upper limit (PA on) 2.90 dB; ADF4158 RFIN window 2.85 dB; Gain block U9 1 dB point (leakage) 2.20 dB; ADC full scale (strong target) 0.88 dB.'
+  - '4 checks fail: LO drive at the ADL5802, PA on (3.10 dBm typical); LO drive at the ADL5802, PA off (-28.90 dBm at best); ADF4158 phase detector (40 MHz in firmware); IF beat against the output band (3.00 MHz at 1500 m against 1 MHz).'
+  - 'Thin margins (2-RX, under 3 dB): PA U14 to its 1 dB point (TX) 1.57 dB; ADF4158 RFIN window 2.85 dB; Gain block U9 1 dB point (leakage) 2.20 dB; ADC full scale (strong target) 0.88 dB.'
   - 'Range: the IF band carries about 499.7 m, not the 1500 m target; as built the range for 1 m2 is 896 m on the 2-RX and 732 m on the 1-RX (ideal filter 1430 m).'
   - 10 findings ranked by risk (2 high, 6 medium, 2 low) and 7 decisions for you; nothing under kicad/ or kicad-1rx/ was changed.
   sources: level_plan.json; levels.csv; passives.csv

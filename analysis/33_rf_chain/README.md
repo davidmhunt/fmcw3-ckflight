@@ -15,6 +15,18 @@ TX and LO corners of `level_plan.py` are read from those minimum and maximum col
 the netlist (U8 is the LTC2292). The 1-RX rows and the 17-era report and deck remain until step 7 retires them;
 `tests/test_rf_chain.py` checks the step. Known gap: the ADC rows still carry the AD9238's full scale and SNR (ana-04's).
 
+Done (ana-03 step 2, finding R5): `splitter.py` bounds the 3 x 16.9 ohm splitter for the unterminated ADF4158 input. The
+datasheet publishes no RFIN impedance (p11 Figure 17 is the bias network; finding R10), so the PLL arm ends in any passive
+load. The reflection of that load returns through the star and moves the TX arm (not the PLL's own level, which is a
+generator level): -6.05 dB typical, -12.0 to -2.5 dB for the PLL load alone, -14.7 to +0.2 dB with the TX arm (YAT-3A+
+VSWR 1.7, QPA9501 S11), the VCO (6 dB return loss) and the resistors added, each at its worst phase. `build_stages.py` writes
+that bound into the minimum and maximum of rows `split_tx` and `split_pll`; `level_plan.py` carries it as the corners
+`bound_low` and `bound_high` (TX, LO and RFIN scenarios `*_bound_*` of `levels.csv`, judged at the worst case) and
+evaluates the register's option, a 51 ohm shunt termination, as `pll.termination_option`. What-if, one run, nothing
+written: `./run uv run python analysis/33_rf_chain/splitter.py --set gamma_load=0.5 --set R12=18`; the options are the
+refdes of the arms (`R9`, `R11`, `R12`), `term_ohm`, `gamma_load`, `gamma_vco`, `gamma_tx`. Tests: `tests/test_rf_chain.py`
+(an independent nodal circuit solve, the closed form of an ideal star, the termination divider, the levels by hand).
+
 ## Rebuild everything
 
 ```
@@ -176,8 +188,9 @@ trace, checked by a test:
   Samsung CL05C100JB5NNNC); a user-fetch of a Murata GRM1555 18 pF file (the manifest's second choice) would replace the
   stand-in. Board pads and vias are not in the models. The 0.5 pF shunt is judged on its own: what +24% effective
   capacitance does to the LNA input match needs the SKY65404 S-parameter file (user-fetch pending). The pads use datasheet
-  numbers (no S-parameter file on file for YAT-3A+ or PAT1220). The ADF4158 RFIN impedance is not modelled: the splitter
-  TX arm moves from -6.05 dB to -7.63 dB or -4.71 dB for a 25 or 100 ohm PLL arm load.
+  numbers (no S-parameter file on file for YAT-3A+ or PAT1220). The ADF4158 RFIN impedance is unpublished (R10): the
+  splitter TX arm moves from -6.05 dB to -7.63 dB or -4.71 dB for a 25 or 100 ohm PLL arm load, and `splitter.py` bounds it
+  for any passive load (above).
 - Level model assumptions: PA, VCO and coupler corners are the datasheet spread (VCO maximum power is not
   published, so the high corner keeps the typical VCO); the 15 dB coupling and the 0.5 dB output loss are
   assumed (stages.csv); the QPA9501 off-state isolation is not in the datasheet, so the PA-off LO is a bound.

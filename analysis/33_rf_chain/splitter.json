@@ -1,0 +1,180 @@
+{
+ "contributions": [
+  {
+   "case": "resistor tolerance only",
+   "pll_max_db": -6.014,
+   "pll_min_db": -6.087,
+   "tx_max_db": -6.014,
+   "tx_min_db": -6.088
+  },
+  {
+   "case": "PLL input reflection only",
+   "pll_max_db": -6.051,
+   "pll_min_db": -6.051,
+   "tx_max_db": -2.529,
+   "tx_min_db": -12.011
+  },
+  {
+   "case": "TX arm reflection only (pad U12, PA U14)",
+   "pll_max_db": -4.37,
+   "pll_min_db": -8.013,
+   "tx_max_db": -6.051,
+   "tx_min_db": -6.881
+  },
+  {
+   "case": "VCO output reflection only",
+   "pll_max_db": -5.964,
+   "pll_min_db": -6.051,
+   "tx_max_db": -6.036,
+   "tx_min_db": -6.066
+  },
+  {
+   "case": "all together",
+   "pll_max_db": -3.521,
+   "pll_min_db": -8.519,
+   "tx_max_db": 0.193,
+   "tx_min_db": -14.663
+  }
+ ],
+ "inputs": {
+  "arms_ohm": [
+   16.9,
+   16.9,
+   16.9
+  ],
+  "gamma_load": 1.0,
+  "gamma_tx": 0.414,
+  "gamma_vco": 0.501,
+  "pa_s11_db": -11.196,
+  "phase_step_deg": 15,
+  "sources": {
+   "load": "any passive load: |Gamma| <= 1 (the ADF4158 datasheet gives no RFIN impedance; p11 Figure 17 is the bias network only)",
+   "pa_s11": "datasheets/files/qorvo/qpa9501.s2p (qorvo-qpa9501-sparams), |S11| at 5.8 GHz",
+   "pad_vswr": "minicircuits-yat-3a-datasheet p2: VSWR 5-15 GHz typ 1.20, max 1.7; attenuation min 2.5 dB",
+   "tolerance": "0402WGF169JTCE: F = 1 % (dk-0402wgf169jtce)",
+   "vco_return_loss": "adi-hmc431lp4-datasheet p1: Output Return Loss 6 dB typ"
+  },
+  "term_ohm": 51.0,
+  "tolerance": 0.01
+ },
+ "pin_drive_db": {
+  "bias_1k": -5.728,
+  "open": -5.935
+ },
+ "pll": {
+  "max_db": -3.521,
+  "min_db": -8.519,
+  "typ_db": -6.051
+ },
+ "termination": [
+  {
+   "pin_min_ohm": 0.0,
+   "spread_db": 14.758,
+   "termination": "none",
+   "tx_max_db": 0.183,
+   "tx_min_db": -14.574
+  },
+  {
+   "pin_min_ohm": 0.0,
+   "spread_db": 8.649,
+   "termination": "51 ohm shunt",
+   "tx_max_db": -5.925,
+   "tx_min_db": -14.574
+  },
+  {
+   "pin_min_ohm": 10.0,
+   "spread_db": 13.72,
+   "termination": "none",
+   "tx_max_db": 0.183,
+   "tx_min_db": -13.537
+  },
+  {
+   "pin_min_ohm": 10.0,
+   "spread_db": 7.144,
+   "termination": "51 ohm shunt",
+   "tx_max_db": -5.923,
+   "tx_min_db": -13.068
+  },
+  {
+   "pin_min_ohm": 25.0,
+   "spread_db": 11.006,
+   "termination": "none",
+   "tx_max_db": 0.183,
+   "tx_min_db": -10.822
+  },
+  {
+   "pin_min_ohm": 25.0,
+   "spread_db": 4.489,
+   "termination": "51 ohm shunt",
+   "tx_max_db": -5.919,
+   "tx_min_db": -10.408
+  },
+  {
+   "pin_min_ohm": 50.0,
+   "spread_db": 8.268,
+   "termination": "none",
+   "tx_max_db": 0.183,
+   "tx_min_db": -8.085
+  },
+  {
+   "pin_min_ohm": 50.0,
+   "spread_db": 3.112,
+   "termination": "51 ohm shunt",
+   "tx_max_db": -5.921,
+   "tx_min_db": -9.033
+  },
+  {
+   "pin_min_ohm": 100.0,
+   "spread_db": 6.695,
+   "termination": "none",
+   "tx_max_db": 0.183,
+   "tx_min_db": -6.512
+  },
+  {
+   "pin_min_ohm": 100.0,
+   "spread_db": 2.32,
+   "termination": "51 ohm shunt",
+   "tx_max_db": -5.919,
+   "tx_min_db": -8.239
+  },
+  {
+   "pin_min_ohm": 200.0,
+   "spread_db": 5.858,
+   "termination": "none",
+   "tx_max_db": 0.183,
+   "tx_min_db": -5.675
+  },
+  {
+   "pin_min_ohm": 200.0,
+   "spread_db": 1.848,
+   "termination": "51 ohm shunt",
+   "tx_max_db": -5.923,
+   "tx_min_db": -7.771
+  },
+  {
+   "pin_min_ohm": 500.0,
+   "spread_db": 5.299,
+   "termination": "none",
+   "tx_max_db": 0.183,
+   "tx_min_db": -5.116
+  },
+  {
+   "pin_min_ohm": 500.0,
+   "spread_db": 1.521,
+   "termination": "51 ohm shunt",
+   "tx_max_db": -5.957,
+   "tx_min_db": -7.478
+  }
+ ],
+ "tx": {
+  "down_db": -8.612,
+  "max_db": 0.193,
+  "min_db": -14.663,
+  "typ_db": -6.051,
+  "up_db": 6.244
+ },
+ "typical": {
+  "pll_db": -6.051,
+  "tx_db": -6.051
+ }
+}

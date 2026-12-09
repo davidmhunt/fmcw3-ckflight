@@ -11,6 +11,9 @@ independent calculation (a hand calculation or a second method written here), no
   - the rated range of the PA from its datasheet text;
   - the netlist dependency: every refdes, value and MPN the table depends on is in the 2-RX netlist export and
     equals what the table says (a change in the schematic fails here, not silently).
+Step 2 (the splitter and the unterminated ADF4158 input, finding R5): the solver of `splitter.py` against a modified
+nodal circuit solve written here, the closed form of an ideal star (+3.52 / -6.02 dB), the bound of the stage table
+against an independent scan, the shunt-termination divider, and the bound carried into the TX, LO and RFIN levels by hand.
 Later steps of ana-03 add their tests below.
 """
 import csv
@@ -127,7 +130,9 @@ def _nodal_s(ra, rb, rc, z0=50.0):
     return 20 * math.log10(2 * vb), 20 * math.log10(2 * vc)
 
 
-def test_splitter_bounds_by_nodal_analysis(by, bs):
+def test_splitter_tolerance_corners_by_nodal_analysis(by, bs):
+    """Matched ports: the resistor tolerance alone (the step-1 bound) against a numpy nodal solve; the table's bound
+    (step 2) must contain it."""
     nl = bs.N.read()
     r = nl.r("R9")
     assert nl.r("R11") == nl.r("R12") == r
@@ -137,14 +142,173 @@ def test_splitter_bounds_by_nodal_analysis(by, bs):
         a, b = _nodal_s(r * sa, r * sb, r * sc)
         s21.append(a)
         s31.append(b)
-    assert f(by["split_tx"]["gain_min_db"]) == pytest.approx(min(s21), abs=0.006)
-    assert f(by["split_tx"]["gain_max_db"]) == pytest.approx(max(s21), abs=0.006)
-    assert f(by["split_pll"]["gain_min_db"]) == pytest.approx(min(s31), abs=0.006)
-    assert f(by["split_pll"]["gain_max_db"]) == pytest.approx(max(s31), abs=0.006)
+    assert f(by["split_tx"]["gain_min_db"]) <= min(s21) and f(by["split_tx"]["gain_max_db"]) >= max(s21)
+    assert f(by["split_pll"]["gain_min_db"]) <= min(s31) and f(by["split_pll"]["gain_max_db"]) >= max(s31)
     typ, _ = _nodal_s(r, r, r)
     assert f(by["split_tx"]["gain_db"]) == pytest.approx(typ, abs=0.006) and typ == pytest.approx(-6.051, abs=0.001)
-    # the noise figure of a matched passive is its loss, so the bounds mirror
-    assert f(by["split_tx"]["nf_min_db"]) == pytest.approx(-f(by["split_tx"]["gain_max_db"]), abs=0.006)
+    # with the reflections switched off the bound is that tolerance range (the model's own bound function, matched ports)
+    sp = _splitter()
+    b = sp.bounds(r, r, r, tol, 0.0, 0.0, 0.0)
+    assert (b["tx_min_db"], b["tx_max_db"]) == (pytest.approx(min(s21), abs=0.006), pytest.approx(max(s21), abs=0.006))
+    assert (b["pll_min_db"], b["pll_max_db"]) == (pytest.approx(min(s31), abs=0.006), pytest.approx(max(s31), abs=0.006))
+    # a noise figure is never below 0 dB: the loss mirrors the gain bound, floored at zero
+    assert f(by["split_tx"]["nf_min_db"]) == pytest.approx(max(0.0, -f(by["split_tx"]["gain_max_db"])), abs=0.006)
+    assert f(by["split_tx"]["nf_max_db"]) == pytest.approx(-f(by["split_tx"]["gain_min_db"]), abs=0.006)
+
+
+# ---- step 2: the splitter and the unterminated PLL input (R5) ----------------------------------------------------------
+def _splitter():
+    return _load("splitter_rfchain", DIR / "splitter.py")
+
+
+def _mna(ra, rb, rc, zs, z2, z3, vs=1.0, inject3=0.0):
+    """Node voltages (V1, V2, V3, Vc) of the star with the VCO as a source vs behind zs, the TX arm into z2 and the PLL arm
+    into z3 (None = open circuit); `inject3` amps into node 3. Modified nodal analysis, no S-parameters: the second method."""
+    import numpy as np
+    y3 = 0.0 if z3 is None else 1 / z3
+    a = np.array([[1 / ra + 1 / zs, 0, 0, -1 / ra],
+                  [0, 1 / rb + 1 / z2, 0, -1 / rb],
+                  [0, 0, 1 / rc + y3, -1 / rc],
+                  [-1 / ra, -1 / rb, -1 / rc, 1 / ra + 1 / rb + 1 / rc]], dtype=complex)
+    i = np.array([vs / zs, 0, inject3, 0], dtype=complex)
+    return np.linalg.solve(a, i)
+
+
+def _z_of(gamma):
+    return None if abs(gamma - 1) < 1e-12 else 50 * (1 + gamma) / (1 - gamma)
+
+
+def _mna_tx_and_pll_db(ra, rb, rc, g_s, g_tx, g_l):
+    """TX-arm delivered power and the PLL arm's available power, both against the VCO's power into 50 ohm, by MNA."""
+    zs, z2, z3 = _z_of(g_s), _z_of(g_tx), _z_of(g_l)
+    p_ref = 0.5 * 50 / abs(zs + 50) ** 2                                  # |vs| = 1, peak
+    v = _mna(ra, rb, rc, zs, z2, z3)
+    p_tx = 0.5 * abs(v[1]) ** 2 * (1 / z2).real
+    voc = _mna(ra, rb, rc, zs, z2, None)[2]                                # PLL arm open circuit
+    zth = _mna(ra, rb, rc, zs, z2, None, vs=0.0, inject3=1.0)[2]           # looking into node 3 with the VCO's emf set to zero
+    p_av = abs(voc) ** 2 / (8 * zth.real)
+    return 10 * math.log10(p_tx / p_ref), 10 * math.log10(p_av / p_ref)
+
+
+def test_splitter_solver_against_modified_nodal_analysis():
+    """Single-state spot checks of the S-parameter solver against the independent nodal circuit solve."""
+    import numpy as np
+    sp = _splitter()
+    s = sp.star_s(16.9, 16.9, 16.9)
+    for g_s, g_tx, g_l in [(0j, 0j, 0j), (0.5j, 0.3, 0.9 * np.exp(1j * 2.0)), (0.5, 0.41 * np.exp(-1j * 1.0), -0.9999),
+                           (0.5 * np.exp(1j * 4.0), 0.2, 0.7 * np.exp(1j * 0.5))]:
+        tx, pll = sp.solve(s, g_s, g_tx, g_l)
+        want_tx, want_pll = _mna_tx_and_pll_db(16.9, 16.9, 16.9, g_s, g_tx, g_l)
+        assert 10 * math.log10(float(tx)) == pytest.approx(want_tx, abs=0.01)
+        assert 10 * math.log10(float(pll)) == pytest.approx(want_pll, abs=0.01)
+
+
+def test_the_pll_input_reflection_has_the_closed_form_limits_of_an_ideal_star():
+    """Limiting case with a known answer: an ideal star (R = 50/3) is matched, S21 = S31 = S23 = 1/2, so a lossless load of
+    reflection G on the PLL arm gives the TX arm b2 = 1/2 (1 + G/2): +3.52 dB in phase (an open), -6.02 dB in anti-phase (a
+    short, against the matched case). The PLL level, a generator level, does not move."""
+    sp = _splitter()
+    r = 50 / 3
+    b = sp.bounds(r, r, r, 0.0, 0.0, 0.0, 1.0)
+    typ = sp.typical(r, r, r)
+    assert typ["tx_db"] == pytest.approx(20 * math.log10(0.5), abs=1e-9) and typ["pll_db"] == pytest.approx(typ["tx_db"], abs=1e-9)
+    assert b["tx_max_db"] == pytest.approx(20 * math.log10(0.5 * 1.5), abs=1e-6)
+    assert b["tx_min_db"] == pytest.approx(20 * math.log10(0.5 * 0.5), abs=1e-6)
+    assert b["tx_max_db"] - typ["tx_db"] == pytest.approx(3.52, abs=0.01)           # "up to 3.5 dB" of finding R5
+    assert b["pll_min_db"] == pytest.approx(typ["pll_db"], abs=1e-9) and b["pll_max_db"] == pytest.approx(typ["pll_db"], abs=1e-9)
+
+
+def test_the_splitter_bound_against_a_scan_by_modified_nodal_analysis(by, bs):
+    """The bound of the stage table against the envelope of an independent circuit scan (nominal resistors, 30 degree
+    phase grid, the reflections at their stated magnitudes)."""
+    import numpy as np
+    sp = _splitter()
+    nl = bs.N.read()
+    r = nl.r("R9")
+    _, tol, pa_s11 = sp.read_board()
+    g_v, g_t = sp.vco_gamma(), sp.gamma_tx_max(pa_s11)
+    assert g_v == pytest.approx(0.5012, abs=1e-3)                                    # 6 dB return loss, HMC431LP4 p1
+    assert g_t == pytest.approx(0.2593 + 10 ** -0.25 * 10 ** (pa_s11 / 20), abs=2e-3)  # VSWR 1.7 -> 0.2593; two passes of 2.5 dB
+    ph = np.deg2rad(np.arange(0, 360, 30))
+    states = lambda m: [0j] + [m * np.exp(1j * p) for p in ph]   # noqa: E731
+    tx_db, pll_db = [], []
+    for gs in states(g_v):
+        for gt in states(g_t):
+            for gl in [0j] + [m * np.exp(1j * p) for m in (0.5, 0.9999) for p in ph]:
+                a, b = _mna_tx_and_pll_db(r, r, r, gs, gt, gl)
+                tx_db.append(a)
+                pll_db.append(b)
+    assert min(tx_db) >= f(by["split_tx"]["gain_min_db"]) - 0.02        # the table's bound (15 degrees, tolerance) contains the scan
+    assert max(tx_db) <= f(by["split_tx"]["gain_max_db"]) + 0.02
+    assert min(pll_db) >= f(by["split_pll"]["gain_min_db"]) - 0.02 and max(pll_db) <= f(by["split_pll"]["gain_max_db"]) + 0.02
+    # and is not wider than the scan plus the tolerance (0.09 dB for 3 resistors at 1 %) and the finer phase grid (0.3 dB)
+    assert min(tx_db) - f(by["split_tx"]["gain_min_db"]) < 0.4 and f(by["split_tx"]["gain_max_db"]) - max(tx_db) < 0.4
+    # the PLL level moves only with the TX arm and the VCO, not with the PLL pin's own impedance
+    only_pin = sp.bounds(r, r, r, 0.0, 0.0, 0.0, 1.0)
+    assert only_pin["pll_min_db"] == pytest.approx(only_pin["pll_max_db"], abs=1e-9)
+    assert f(by["split_tx"]["gain_min_db"]) < -12 and f(by["split_tx"]["gain_max_db"]) > -2.5   # more than the PLL load alone
+
+
+def test_the_termination_option_against_the_pin_voltage_and_its_bound():
+    """The shunt termination: the voltage at a high-impedance pin falls to Rt / (Rt + 50) of the open-pin voltage (a divider,
+    by hand), and a terminated pin of |Z| >= 100 ohm keeps the TX arm within a narrower range than the bare pin."""
+    sp = _splitter()
+    rt = sp.TERM_OHM
+    assert sp.termination_penalty_db(rt, None) == pytest.approx(-20 * math.log10(rt / (rt + 50)), abs=1e-9)
+    assert sp.termination_penalty_db(rt, None) == pytest.approx(5.9, abs=0.05)
+    zl = rt * 1000 / (rt + 1000)                             # 51 ohm in parallel with the 1 kohm bias network
+    assert sp.termination_penalty_db(rt, 1000.0) == pytest.approx(-20 * math.log10((zl / (zl + 50)) / (1000 / 1050)), abs=1e-9)
+    r = 16.9
+    g_v, g_t = sp.vco_gamma(), 0.3
+    bare = sp.bounds(r, r, r, 0.0, g_v, g_t, 0.0, gamma_load_set=sp.pin_gammas(100.0, None), step=30)
+    term = sp.bounds(r, r, r, 0.0, g_v, g_t, 0.0, gamma_load_set=sp.pin_gammas(100.0, rt), step=30)
+    assert term["tx_max_db"] - term["tx_min_db"] < bare["tx_max_db"] - bare["tx_min_db"]
+    # a terminated pin cannot reflect in phase with an open: its reflection is at most (1 - 50/51)/(1 + 50/51) ~ 0.01
+    g = sp.pin_gammas(1e6, rt)
+    assert max(abs(g)) < 0.5                                  # the 51 ohm in parallel with the pin: the real part stays near 0
+    assert abs(sp.pin_gammas(1e6, rt)[-1] - (rt - 50) / (rt + 50)) < 1e-9     # the open pin: Gamma of 51 ohm alone, 0.0099
+
+
+def test_the_levels_carry_the_bound_into_tx_lo_and_rfin():
+    lp = _load("level_plan_rfchain2", DIR / "level_plan.py")
+    rows = lp.load_rows("2rx")
+    c = lp.bound_corners(rows)
+    tx_lo, tx_hi = f(rows["split_tx"]["gain_min_db"]), f(rows["split_tx"]["gain_max_db"])
+    assert c["bound_low"] == dict(vco=-1.0, pa_gain=29.5, pa_p1db=29.5, split_tx=tx_lo, split_pll=f(rows["split_pll"]["gain_min_db"]))
+    assert c["bound_high"]["split_tx"] == tx_hi
+    ts = lp.tgt.load("default")
+    res = lp.analyse_board("2rx", ts)
+    # hand sums (dBm): VCO + splitter + pad 2.92 + C300 0.1 + PA gain + coupler 0.5 to the SMA
+    assert res["tx"]["bound_low_sma_dbm"] == pytest.approx(-1 + tx_lo - 2.92 - 0.1 + 29.5 - 0.5, abs=0.01)
+    assert res["tx"]["bound_high_sma_dbm"] == pytest.approx(2 + tx_hi - 2.92 - 0.1 + 36 - 0.5, abs=0.01)
+    # LO: the same sums to the PA output, - 15 dB coupling - 6 dB pad - 0.73 balun - 0.1 DC block
+    lo = res["lo"]["on"]
+    assert lo["bound_low"]["p_mixer_pins_dbm"] == pytest.approx(-1 + tx_lo - 2.92 - 0.1 + 29.5 - 15 - 6 - 0.73 - 0.1, abs=0.01)
+    assert lo["bound_high"]["p_mixer_pins_dbm"] == pytest.approx(2 + tx_hi - 2.92 - 0.1 + 36 - 15 - 6 - 0.73 - 0.1, abs=0.01)
+    # the typical column does not move: matched ports
+    assert lo["typ"]["p_mixer_pins_dbm"] == pytest.approx(3.10, abs=0.01)
+    # RFIN: VCO + the PLL arm's level bound - 0.1 DC block
+    pll = res["pll"]["corners"]
+    assert pll["bound_low"]["rfin_dbm"] == pytest.approx(-1 + f(rows["split_pll"]["gain_min_db"]) - 0.1, abs=0.01)
+    assert pll["bound_high"]["rfin_dbm"] == pytest.approx(2 + f(rows["split_pll"]["gain_max_db"]) - 0.1, abs=0.01)
+    # the termination option lowers the RFIN drive by the divider and leaves the bound corners at or below -10 dBm
+    opt = res["pll"]["termination_option"]
+    assert opt["drive_penalty_db"] == pytest.approx(-20 * math.log10(51 / 101), abs=1e-6)
+    assert opt["corners"]["typ"]["rfin_dbm"] == pytest.approx(pll["typ"]["rfin_dbm"] - opt["drive_penalty_db"], abs=1e-9)
+    assert opt["corners"]["low"]["status"] == "fail" and opt["status"] == "fail"
+
+
+def test_splitter_files_are_current_and_the_command_line_works():
+    sp = _splitter()
+    out = subprocess.run(["python3", str(DIR / "splitter.py"), "--help"], capture_output=True, text=True)
+    assert out.returncode == 0 and "--set" in out.stdout and "--check" in out.stdout
+    import json
+    saved = json.loads((DIR / "splitter.json").read_text())
+    val, tol, pa_s11 = sp.read_board()
+    head = sp.headline(val["R9"], val["R11"], val["R12"], tol, pa_s11)
+    assert saved["tx"]["min_db"] == pytest.approx(head["tx_min_db"], abs=1e-3) and saved["tx"]["max_db"] == pytest.approx(head["tx_max_db"], abs=1e-3)
+    assert saved["pll"]["min_db"] == pytest.approx(head["pll_min_db"], abs=1e-3)
+    assert saved["inputs"]["term_ohm"] == sp.TERM_OHM
 
 
 def test_unequal_arms_of_the_star_against_nodal_analysis(bs):

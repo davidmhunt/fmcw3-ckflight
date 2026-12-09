@@ -99,6 +99,34 @@
      "status": "fail"
     },
     "on": {
+     "bound_high": {
+      "margin_db": -3.27,
+      "margin_high_db": -3.27,
+      "margin_low_db": 23.27,
+      "p_balun_in_dbm": 14.17,
+      "p_mixer_pins_dbm": 13.27,
+      "status": "fail",
+      "worst": {
+       "kind": "compression",
+       "margin_db": -4.67,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "bound_low": {
+      "margin_db": -1.08,
+      "margin_high_db": 21.08,
+      "margin_low_db": -1.08,
+      "p_balun_in_dbm": -10.18,
+      "p_mixer_pins_dbm": -11.08,
+      "status": "fail",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 19.68,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
      "high": {
       "margin_db": 2.97,
       "margin_high_db": 2.97,
@@ -142,11 +170,25 @@
       }
      }
     },
-    "status": "marginal",
+    "status": "fail",
     "status_typ": "pass"
    },
    "pll": {
     "corners": {
+     "bound_high": {
+      "margin_db": 1.62,
+      "margin_high_db": 1.62,
+      "margin_low_db": 8.38,
+      "rfin_dbm": -1.62,
+      "status": "marginal"
+     },
+     "bound_low": {
+      "margin_db": 0.38,
+      "margin_high_db": 9.62,
+      "margin_low_db": 0.38,
+      "rfin_dbm": -9.62,
+      "status": "marginal"
+     },
      "low": {
       "margin_db": 2.85,
       "margin_high_db": 7.15,
@@ -167,7 +209,39 @@
      "min_dbm": -10.0
     },
     "status": "marginal",
-    "status_typ": "pass"
+    "status_typ": "pass",
+    "termination_option": {
+     "corners": {
+      "bound_high": {
+       "margin_db": 2.445,
+       "margin_low_db": 2.445,
+       "rfin_dbm": -7.555,
+       "status": "marginal"
+      },
+      "bound_low": {
+       "margin_db": -5.555,
+       "margin_low_db": -5.555,
+       "rfin_dbm": -15.555,
+       "status": "fail"
+      },
+      "low": {
+       "margin_db": -3.085,
+       "margin_low_db": -3.085,
+       "rfin_dbm": -13.085,
+       "status": "fail"
+      },
+      "typ": {
+       "margin_db": -0.085,
+       "margin_low_db": -0.085,
+       "rfin_dbm": -10.085,
+       "status": "fail"
+      }
+     },
+     "drive_penalty_bias_only_db": 5.7278,
+     "drive_penalty_db": 5.935,
+     "r_term_ohm": 51.0,
+     "status": "fail"
+    }
    },
    "pll_pfd": {
     "code_comment_limit_hz": 32000000.0,
@@ -287,10 +361,14 @@
     }
    },
    "tx": {
+    "bound_high_sma_dbm": 34.67,
+    "bound_low_sma_dbm": 10.32,
     "high_sma_dbm": 28.43,
     "low_sma_dbm": 18.93,
     "pa_in_dbm": -7.07,
     "pa_margin_p1db_db": {
+     "bound_high": -4.67,
+     "bound_low": 19.68,
      "high": 1.57,
      "low": 11.07,
      "typ": 9.07
@@ -298,7 +376,7 @@
     "pa_out_dbm": 24.93,
     "reaches_target": true,
     "shortfall_db": -0.03,
-    "status_pa": "marginal",
+    "status_pa": "fail",
     "target_dbm": 24.4,
     "typ_sma_dbm": 24.43,
     "used_dbm": 24.4
@@ -372,6 +450,34 @@
      "status": "fail"
     },
     "on": {
+     "bound_high": {
+      "margin_db": -3.34,
+      "margin_high_db": -3.34,
+      "margin_low_db": 23.34,
+      "p_balun_in_dbm": 14.17,
+      "p_mixer_pins_dbm": 13.34,
+      "status": "fail",
+      "worst": {
+       "kind": "compression",
+       "margin_db": -4.67,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "bound_low": {
+      "margin_db": -1.01,
+      "margin_high_db": 21.01,
+      "margin_low_db": -1.01,
+      "p_balun_in_dbm": -10.18,
+      "p_mixer_pins_dbm": -11.01,
+      "status": "fail",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 19.68,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
      "high": {
       "margin_db": 2.9,
       "margin_high_db": 2.9,
@@ -415,11 +521,25 @@
       }
      }
     },
-    "status": "marginal",
+    "status": "fail",
     "status_typ": "pass"
    },
    "pll": {
     "corners": {
+     "bound_high": {
+      "margin_db": 1.62,
+      "margin_high_db": 1.62,
+      "margin_low_db": 8.38,
+      "rfin_dbm": -1.62,
+      "status": "marginal"
+     },
+     "bound_low": {
+      "margin_db": 0.38,
+      "margin_high_db": 9.62,
+      "margin_low_db": 0.38,
+      "rfin_dbm": -9.62,
+      "status": "marginal"
+     },
      "low": {
       "margin_db": 2.85,
       "margin_high_db": 7.15,
@@ -440,7 +560,39 @@
      "min_dbm": -10.0
     },
     "status": "marginal",
-    "status_typ": "pass"
+    "status_typ": "pass",
+    "termination_option": {
+     "corners": {
+      "bound_high": {
+       "margin_db": 2.445,
+       "margin_low_db": 2.445,
+       "rfin_dbm": -7.555,
+       "status": "marginal"
+      },
+      "bound_low": {
+       "margin_db": -5.555,
+       "margin_low_db": -5.555,
+       "rfin_dbm": -15.555,
+       "status": "fail"
+      },
+      "low": {
+       "margin_db": -3.085,
+       "margin_low_db": -3.085,
+       "rfin_dbm": -13.085,
+       "status": "fail"
+      },
+      "typ": {
+       "margin_db": -0.085,
+       "margin_low_db": -0.085,
+       "rfin_dbm": -10.085,
+       "status": "fail"
+      }
+     },
+     "drive_penalty_bias_only_db": 5.7278,
+     "drive_penalty_db": 5.935,
+     "r_term_ohm": 51.0,
+     "status": "fail"
+    }
    },
    "pll_pfd": {
     "code_comment_limit_hz": 32000000.0,
@@ -653,10 +805,14 @@
     }
    },
    "tx": {
+    "bound_high_sma_dbm": 34.67,
+    "bound_low_sma_dbm": 10.32,
     "high_sma_dbm": 28.43,
     "low_sma_dbm": 18.93,
     "pa_in_dbm": -7.07,
     "pa_margin_p1db_db": {
+     "bound_high": -4.67,
+     "bound_low": 19.68,
      "high": 1.57,
      "low": 11.07,
      "typ": 9.07
@@ -664,7 +820,7 @@
     "pa_out_dbm": 24.93,
     "reaches_target": true,
     "shortfall_db": -0.03,
-    "status_pa": "marginal",
+    "status_pa": "fail",
     "target_dbm": 24.4,
     "typ_sma_dbm": 24.43,
     "used_dbm": 24.4

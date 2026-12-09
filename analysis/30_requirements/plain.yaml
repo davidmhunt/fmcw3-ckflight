@@ -357,6 +357,7 @@ findings:
   R7: {impact: likely, line: "The impedance result assumes solder mask over RF traces; the board has openings"}
   R8: {impact: record, line: "Mixer IF outputs are biased through 49.9 ohm where the datasheet asks for chokes"}
   R9: {impact: possible, line: "No harmonic filter at the TX output"}
+  R10: {impact: record, line: "The ADF4158 input impedance is not published; measure it on the first board"}
   I1: {impact: firmware, line: "The firmware filter has no low-pass, so 1 to 20 MHz folds into the output"}
   I2: {impact: closed, line: "The AD9238 firmware note probably swaps the two receive channels"}
   I3: {impact: possible, line: "IF amplifier and ADC noise are well above the mixer's output noise"}

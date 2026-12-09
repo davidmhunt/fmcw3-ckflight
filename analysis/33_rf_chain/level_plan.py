@@ -75,6 +75,22 @@ def corners(rows: dict) -> dict:
         "low": dict(vco=num(vco["out_level_min_dbm"]), pa_gain=num(pa["gain_min_db"]), pa_p1db=num(pa["op1db_min_dbm"])),
         "high": dict(vco=None, pa_gain=num(pa["gain_max_db"]), pa_p1db=num(pa["op1db_min_dbm"])),
     }
+
+
+def bound_corners(rows: dict) -> dict:
+    """The corners above with the splitter bound of ana-03 step 2 (finding R5) on top: the TX arm and the PLL arm of the
+    splitter at their lowest or highest gain over the reflections of the unterminated ADF4158 input, the TX arm and the VCO
+    (stages.csv rows split_tx and split_pll, written by splitter.py through build_stages.py)."""
+    c = corners(rows)
+    tx, pll = rows["split_tx"], rows["split_pll"]
+    return {
+        "bound_low": dict(c["low"], split_tx=num(tx["gain_min_db"]), split_pll=num(pll["gain_min_db"])),
+        "bound_high": dict(c["high"], split_tx=num(tx["gain_max_db"]), split_pll=num(pll["gain_max_db"])),
+    }
+
+
+def all_corners(rows: dict) -> dict:
+    return {**corners(rows), **bound_corners(rows)}
 LO_TYP_DBM = 0.0     # adi-adl5802-datasheet p3 Table 1 LO Interface: LO Power typ 0 dBm; the 5.5 GHz figures use it
 # IF circuit values (netlist, sheets mixer and opamp_amp; tests check each against the schematic export)
 IF_VALUES = {
@@ -104,6 +120,20 @@ ASSUMED = {
     "leak_delay_s": (1e-9, "delay of the TX-to-RX leakage path (0.3 m); sets the leakage beat frequency"),
     "f_ref_hz": (700e3, "beat frequency at which sensitivity is referred (middle of the 0.4 to 1 MHz band between the firmware high-pass and the output Nyquist)"),
 }
+
+
+_SPLITTER = None
+
+
+def splitter_module():
+    """analysis/33_rf_chain/splitter.py (the splitter bound and the termination option), loaded once."""
+    global _SPLITTER
+    if _SPLITTER is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("rfchain_splitter_lp", HERE / "splitter.py")
+        _SPLITTER = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_SPLITTER)
+    return _SPLITTER
 
 
 # ---- small helpers ------------------------------------------------------------------------------------------
@@ -207,6 +237,8 @@ def build_stages(board: str, chain: dict, rows: dict, path: str, corner: dict | 
             continue                      # the LO ends at the mixer LO pins
         s = stage_from_row(rows[key])
         s.sid = sid
+        if key == "split_tx" and corner.get("split_tx") is not None:
+            s = s.copy(gain_db=corner["split_tx"])
         if key == "mixer":
             add = mixer_addback_db()
             s = s.copy(gain_db=s.gain_db + add, nf_db=s.nf_db - add,
@@ -270,7 +302,7 @@ def worst_margin(rows: list[dict]) -> dict:
 # ---- TX, LO, PLL ------------------------------------------------------------------------------------------------
 def tx_plan(board, chain, rows):
     res = {}
-    for name, corner in corners(rows).items():
+    for name, corner in all_corners(rows).items():
         st = build_stages(board, chain, rows, "tx", corner)
         tab = cascade(st, vco_dbm(rows, corner))
         pa_out = next(r for r in tab if r["stage"] == "pa")["p_out_dbm"]
@@ -285,7 +317,7 @@ def lo_plan(board, chain, rows, tx):
     lo_row = rows["mixer_lo"]
     lo_min, lo_max = num(lo_row["min_in_dbm"]), num(lo_row["max_in_dbm"])
     res = {"limits": dict(min_dbm=lo_min, max_dbm=lo_max, typ_dbm=LO_TYP_DBM), "on": {}}
-    for name, corner in corners(rows).items():
+    for name, corner in all_corners(rows).items():
         st = build_stages(board, chain, rows, "lo", corner)
         tab = cascade(st, vco_dbm(rows, corner))
         p_pins = tab[-1]["p_out_dbm"]
@@ -315,10 +347,12 @@ def pll_plan(board, chain, rows):
     pll = rows["pll"]
     lo_min, hi = num(pll["min_in_dbm"]), num(pll["max_in_dbm"])
     out = {"limits": dict(min_dbm=lo_min, max_dbm=hi), "corners": {}}
-    for name, corner in corners(rows).items():
+    for name, corner in all_corners(rows).items():
         if name == "high":
             continue                       # the PA is not in the PLL path; high = typ
         st = [stage_from_row(rows[s]) for s in chain["paths"]["pll"] if s not in ("vco", "split_in", "pll")]
+        if corner.get("split_pll") is not None:
+            st = [s.copy(gain_db=corner["split_pll"]) if s.sid == "split_pll" else s for s in st]
         tab = cascade(st, vco_dbm(rows, corner))
         p = tab[-1]["p_out_dbm"]
         m = min(p - lo_min, hi - p)
@@ -326,6 +360,18 @@ def pll_plan(board, chain, rows):
                                     margin_db=m, status=status(m))
     out["status"] = worst_status(*[c["status"] for c in out["corners"].values()])
     out["status_typ"] = out["corners"]["typ"]["status"]
+    # the register's option (R5): a shunt termination at the pin. It matches the arm and so bounds the reflection, and it
+    # lowers the voltage at a high-impedance pin by 20 log10((Rt / (Rt + 50)) / 1), against the datasheet's 50 ohm generator on the bare pin
+    sp = splitter_module()
+    pen = sp.termination_penalty_db(sp.TERM_OHM, None)
+    opt = {}
+    for name, c in out["corners"].items():
+        p = c["rfin_dbm"] - pen
+        m = min(p - lo_min, hi - p)
+        opt[name] = dict(rfin_dbm=p, margin_low_db=p - lo_min, margin_db=m, status=status(m))
+    out["termination_option"] = dict(r_term_ohm=sp.TERM_OHM, drive_penalty_db=pen,
+                                     drive_penalty_bias_only_db=sp.termination_penalty_db(sp.TERM_OHM, sp.PIN_BIAS_OHM),
+                                     corners=opt, status=worst_status(*[v["status"] for v in opt.values()]))
     return out
 
 
@@ -507,6 +553,7 @@ def analyse_board(board: str, ts: dict) -> dict:
     target_tx = val("tx_power_dbm")
     p_used = min(target_tx, p_tx)
     tx_res = dict(typ_sma_dbm=p_tx, low_sma_dbm=tx["low"]["sma_dbm"], high_sma_dbm=tx["high"]["sma_dbm"],
+                  bound_low_sma_dbm=tx["bound_low"]["sma_dbm"], bound_high_sma_dbm=tx["bound_high"]["sma_dbm"],
                   pa_in_dbm=tx["typ"]["pa_in_dbm"], pa_out_dbm=tx["typ"]["pa_out_dbm"],
                   target_dbm=target_tx, shortfall_db=target_tx - p_tx, used_dbm=p_used,
                   reaches_target=p_tx >= target_tx,

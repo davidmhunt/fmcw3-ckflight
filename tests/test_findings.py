@@ -36,7 +36,9 @@ def test_all_23_review_findings_and_the_added_ones_are_rows_once():
     # P14 to P17 by ana-12 step 3 (rail voltages outside a load's recommended supply range)
     # P18 to P22 by ana-12 step 5 (what the power analysis cannot show, each naming what settles it)
     # P23 to P25 by ana-02 step 7 (the 3V3D ramp, the LTC2292 logic-pin clamp current, the 12 V removal order); renumbered at the merge
-    assert sorted(set(ids) - set(REVIEW_IDS)) == [f"N{i}" for i in range(1, 8)] + [f"P{i}" for i in range(10, 26)] + [f"T{i}" for i in range(1, 7)]
+    # R10 by ana-03 step 2 (the unpublished ADF4158 input impedance)
+    assert sorted(set(ids) - set(REVIEW_IDS)) == (
+        [f"N{i}" for i in range(1, 8)] + [f"P{i}" for i in range(10, 26)] + ["R10"] + [f"T{i}" for i in range(1, 7)])
 
 
 def test_every_row_is_well_formed():
@@ -112,8 +114,20 @@ def test_findings_md_is_the_rendered_register():
     assert out.is_file(), "docs/findings.md is missing: run analysis/30_requirements/render_findings.py"
     assert out.read_text() == rf.render(F), "docs/findings.md is stale: run analysis/30_requirements/render_findings.py"
     rows = [line for line in out.read_text().splitlines() if line.startswith("| ") and not line.startswith("| ID")]
-    assert len(rows) == len(F) == 52
-    assert "52 findings: 43 open, 4 confirmed, 2 corrected, 3 closed." in out.read_text()
+    assert len(rows) == len(F) == 53
+    assert "53 findings: 43 open, 4 confirmed, 3 corrected, 3 closed." in out.read_text()
+
+
+def test_ana_03_step_2_corrects_r5_and_raises_r10():
+    """R5 ends corrected with the bound and the termination option's cost; R10 names what settles the unpublished impedance."""
+    assert BY["R5"]["status"] == "corrected" and "ana-03" in BY["R5"]["answered_by"]
+    for s in ("-14.7 to +0.2", "-11.0 to +13.3", "51 ohm shunt", "5.9 dB"):
+        assert s in BY["R5"]["evidence"] + BY["R5"]["options"], s
+    assert BY["R10"]["status"] == "open" and "lay-03" in BY["R10"]["answered_by"] and "gamma_load" in BY["R10"]["options"]
+    # the numbers of the row are the committed result
+    import json
+    s = json.loads((ROOT / "analysis/33_rf_chain/splitter.json").read_text())
+    assert f"{s['tx']['min_db']:.1f} to +{s['tx']['max_db']:.1f} dB" in BY["R5"]["evidence"]
 
 
 def test_ana_02_ends_p3_confirmed_and_raises_p23_to_p25():

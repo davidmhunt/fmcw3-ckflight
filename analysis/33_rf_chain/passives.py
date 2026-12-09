@@ -385,11 +385,14 @@ def status(value, pass_max, marginal_max):
 
 
 def read_levels():
-    """Highest input level per refdes over the 2-RX scenarios of levels.csv (the step-3 level plan)."""
+    """Highest input level per refdes over the datasheet-spread 2-RX scenarios of levels.csv (the step-3 level plan).
+    The `*bound*` scenarios (the splitter bound of ana-03 step 2) are left out: past the PA's compression a linear cascade
+    overstates every level (the PA input is past its 1 dB point there), so they are judged in the level plan, not
+    against a part's power rating."""
     top = {}
     with open(HERE / "levels.csv", newline="") as fh:
         for row in csv.DictReader(fh):
-            if row["board"] != "2rx" or not row["p_in_dbm"]:
+            if row["board"] != "2rx" or not row["p_in_dbm"] or "bound" in row["scenario"]:
                 continue
             p = float(row["p_in_dbm"])
             for rd in row["refdes"].split(","):

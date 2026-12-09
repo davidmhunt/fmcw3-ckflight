@@ -1,0 +1,20 @@
+kind,case,pin_min_ohm,termination,tx_min_db,tx_max_db,pll_min_db,pll_max_db
+contribution,resistor tolerance only,,,-6.088,-6.014,-6.087,-6.014
+contribution,PLL input reflection only,,,-12.011,-2.529,-6.051,-6.051
+contribution,"TX arm reflection only (pad U12, PA U14)",,,-6.881,-6.051,-8.013,-4.37
+contribution,VCO output reflection only,,,-6.066,-6.036,-6.051,-5.964
+contribution,all together,,,-14.663,0.193,-8.519,-3.521
+pin,,0.0,none,-14.574,0.183,,
+pin,,0.0,51 ohm shunt,-14.574,-5.925,,
+pin,,10.0,none,-13.537,0.183,,
+pin,,10.0,51 ohm shunt,-13.068,-5.923,,
+pin,,25.0,none,-10.822,0.183,,
+pin,,25.0,51 ohm shunt,-10.408,-5.919,,
+pin,,50.0,none,-8.085,0.183,,
+pin,,50.0,51 ohm shunt,-9.033,-5.921,,
+pin,,100.0,none,-6.512,0.183,,
+pin,,100.0,51 ohm shunt,-8.239,-5.919,,
+pin,,200.0,none,-5.675,0.183,,
+pin,,200.0,51 ohm shunt,-7.771,-5.923,,
+pin,,500.0,none,-5.116,0.183,,
+pin,,500.0,51 ohm shunt,-7.478,-5.957,,
