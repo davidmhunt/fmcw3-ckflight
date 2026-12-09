@@ -60,7 +60,7 @@ because it is inside the window either way (it would fail only if C97 kept under
 ## 2.1 The simulated circuits and their schematics
 
 Every simulated circuit has a netlist (`.cir`) and an LTspice schematic (`.asc`) that describe the same circuit; `tests/test_sequencing.py` compares them element by element and node by node,
-and LTspice itself reads the schematic and writes the same netlist. The model part names are tied to the refdes of the KiCad schematic:
+after a second reader of the schematic geometry (a Python re-reader of the `.asc` that joins pins and net labels as LTspice does; LTspice itself has not yet been asked to read these schematics back). Nine circuits are committed: the tree as built, with F3a and F4e, with all three fixes; U22, U23, U24 and U21 each alone; and the datasheet's Figures 23 and 24. The other runs are these circuits with other element values (corners, options, fix variants). The model part names are tied to the refdes of the KiCad schematic:
 
 {{table:model_parts.csv}}
 

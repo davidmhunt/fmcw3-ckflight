@@ -317,12 +317,41 @@ def _single_ldo_text(reg_lines: list, vin_v: float, load_r: float, cout_uf: floa
                       ".tran 0 %gm 0 %gu" % (t_stop_ms, min(20.0, t_stop_ms * 5.0)), ".end", ""])
 
 
+LOAD_A = {"U22": 0.220, "U23": 0.097, "U24": 0.036}      # load of each regulator alone, A (ana-01)
+VIN_V = {"U22": 5.6, "U23": 3.81, "U24": 3.81}            # its input, held steady, V
+
+
+def ldo_bench_text(rec_like: dict, corner: str, fit: dict, vin_v: float, load_a: float, cout_uf: float,
+                   t_stop_ms: float, reg: str = "U24") -> str:
+    """The netlist of one adjustable LD39200 alone (EN steps at 10 us): what sim_one_ldo runs and circuits.py commits."""
+    p = dict(von=P.EN_VIL, vpgmin=1.25)
+    lines = ldo_adj_lines(reg, rec_like, corner, fit, p, "vin", "en", "out", "pg", ld_t90_ms=P.T90_LD_MS[0] * 1.8)
+    return _single_ldo_text(lines, vin_v, rec_like["vnom_v"] / load_a, cout_uf, rec_like["vnom_v"], t_stop_ms)
+
+
+def board_ldo_text(inp: dict, fit: dict, reg: str, corner: str) -> str:
+    """The bench of a board regulator (U22, U23, U24) at a corner: the divider and capacitors of the export, derated."""
+    rec = inp["ldo_adj"][reg]
+    cout = inp["rails"][rec["rail"]]["uF"]["typ"]
+    return ldo_bench_text(rec, corner, fit, VIN_V[reg], LOAD_A[reg], cout, max(60.0, rec["t90_s"]["slow"] * 1e3 * 2.5 + 20), reg=reg)
+
+
+def tps_bench_text(inp: dict, corner: str) -> str:
+    """U21 (TPS7A4901) alone: 12 V rising in 1 ms, the output ramps with the NR/SS reference over tSS."""
+    tp = inp["tps"]
+    cout = inp["rails"]["10V"]["uF"]["typ"]
+    return "\n".join(["* ana-02 step 2: TPS7A4901 alone", TPS7A49, "Vin vin 0 PWL(0 0 1m 12)",
+                      "XU21 vin out TPS7A49 PARAMS: vset=%g tss=%gm vinmin=%g vdo=%g ilim=%g" % (
+                          tp["vout_typ_v"], tp["tss_s"][corner] * 1e3, VIN_MIN_TPS, VDO_TPS[0], ILIM_TPS),
+                      "Cout out 0 %gu" % cout, "Rload out 0 %g" % (tp["vout_typ_v"] / 1.66e-3),
+                      ".options plotwinsize=0 gmin=1e-12 abstol=1e-10 method=gear",
+                      ".tran 0 %gm 0 20u" % (tp["tss_s"][corner] * 1e3 * 1.6 + 5), ".end", ""])
+
+
 def sim_one_ldo(tag: str, rec_like: dict, corner: str, fit: dict, vin_v: float, load_a: float, cout_uf: float,
                 t_stop_ms: float, reg: str = "U24") -> dict:
     """EN steps at 10 us; returns the time of 10 %, 90 % of vnom and the settled output."""
-    p = dict(von=P.EN_VIL, vpgmin=1.25)
-    lines = ldo_adj_lines(reg, rec_like, corner, fit, p, "vin", "en", "out", "pg", ld_t90_ms=P.T90_LD_MS[0] * 1.8)
-    text = _single_ldo_text(lines, vin_v, rec_like["vnom_v"] / load_a, cout_uf, rec_like["vnom_v"], t_stop_ms)
+    text = ldo_bench_text(rec_like, corner, fit, vin_v, load_a, cout_uf, t_stop_ms, reg)
     raw, _ = P.run(text, tag, timeout=300)
     t = P.time_axis(raw)
     y = P.wave(raw, "V(out)")
@@ -351,25 +380,18 @@ def sim_main() -> int:
     res["fig24"]["rms_vs_figure_v"] = float(np.sqrt(np.mean(
         (np.interp(t_fig, res["fig24"]["trace_t_ms"], res["fig24"]["trace_v"]) - v_fig) ** 2)))
     # each board regulator alone at its corners: input steady, load from ana-01, capacitance derated
-    loads = {"U22": 0.220, "U23": 0.097, "U24": 0.036}
-    vin = {"U22": 5.6, "U23": 3.81, "U24": 3.81}
     for reg, rec in inp["ldo_adj"].items():
         res["board"][reg] = {}
         cout = inp["rails"][rec["rail"]]["uF"]["typ"]
         for corner in ("fast", "typ", "slow"):
-            res["board"][reg][corner] = sim_one_ldo("a02_%s_%s" % (reg, corner), rec, corner, fit, vin[reg], loads[reg], cout,
+            res["board"][reg][corner] = sim_one_ldo("a02_%s_%s" % (reg, corner), rec, corner, fit, VIN_V[reg], LOAD_A[reg], cout,
                                                     max(60.0, rec["t90_s"]["slow"] * 1e3 * 2.5 + 20), reg=reg)
             res["board"][reg][corner]["t90_hand_ms"] = rec["t90_s"][corner] * 1e3
     # U21 alone: 12 V rising in 1 ms, the output ramps with the NR/SS reference over tSS
     tp = inp["tps"]
     cout = inp["rails"]["10V"]["uF"]["typ"]
     for corner in ("fast", "typ", "slow"):
-        text = "\n".join(["* ana-02 step 2: TPS7A4901 alone", TPS7A49, "Vin vin 0 PWL(0 0 1m 12)",
-                          "XU21 vin out TPS7A49 PARAMS: vset=%g tss=%gm vinmin=%g vdo=%g ilim=%g" % (
-                              tp["vout_typ_v"], tp["tss_s"][corner] * 1e3, VIN_MIN_TPS, VDO_TPS[0], ILIM_TPS),
-                          "Cout out 0 %gu" % cout, "Rload out 0 %g" % (tp["vout_typ_v"] / 1.66e-3),
-                          ".options plotwinsize=0 gmin=1e-12 abstol=1e-10 method=gear",
-                          ".tran 0 %gm 0 20u" % (tp["tss_s"][corner] * 1e3 * 1.6 + 5), ".end", ""])
+        text = tps_bench_text(inp, corner)
         raw, _ = P.run(text, "a02_tps_" + corner, timeout=300)
         t, y = P.time_axis(raw), P.wave(raw, "V(out)")
         v = tp["vout_typ_v"]

@@ -1,6 +1,6 @@
 """rx1-05 step 3: LTspice transient of the 1-RX power-up and power-down, and the CLK/PDWN steady state.
 
-ana-02 step 1: moved here from analysis/15_rx1_powerup. The 1-RX (AD9237, kicad-1rx/) is shelved: this file is
+ana-02 step 1: copied here from analysis/15_rx1_powerup (which keeps its copy). The 1-RX (AD9237, kicad-1rx/) is shelved: this file is
 kept as the library of the shared models (BUCK, LD39, TPS3808, the LP5907 wrapper, run, wave, power_cases) that
 powerup.py (the 2-RX runner) imports, and as the source of the 1-RX sequencing fixes carried to the 2-RX in
 step 6. Its 1-RX runs (main, sweeps, --f4b) are not repeated and their stored results stay with the

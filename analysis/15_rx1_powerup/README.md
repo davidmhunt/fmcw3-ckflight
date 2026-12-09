@@ -9,9 +9,17 @@ written.
 **Superseded by `analysis/32_sequencing` (ana-02).** The canonical power-sequencing model is `analysis/32_sequencing`: it covers
 the 2-RX board from its own netlist (LTC2292, the bypass capacitors fitted, derated capacitors, a corner set) and carries the
 1-RX fixes F3a, F4e and the 3V0 enables to the 2-RX. This folder is retired: `archive: true` sends a built report to
-`reports/archive/`, and `fallback: true` takes it out of the `build_all` set. The 1-RX board is shelved. Its scripts and stored
-results stay as the 1-RX record, and its tests (`tests/test_rx1_powerup.py`) stay with them; the shared models were moved to
-`analysis/32_sequencing` in ana-02 step 1. Its 1-RX numbers that the 2-RX port uses and that change are listed in the correction
+`reports/archive/`, and `fallback: true` takes it out of the `build_all` set. The last built report of this folder (built
+2026-12-09 from the stored results) is in `reports/archive/15_rx1_powerup.pdf`, `.pptx` and `_ppt.pdf` (gitignored, like the
+12_rail_loads archive). The 1-RX board is shelved. Its scripts and stored results stay as the 1-RX record, and its tests
+(`tests/test_rx1_powerup.py`) stay with them.
+
+The shared models were **copied**, not moved, to `analysis/32_sequencing` in ana-02 step 1: `powerup_sim.py`, `chosen_sim.py`,
+`sequence.py`, `bat54c.py` and `passcheck.py` exist in both folders. The 32 copy is the canonical one (edited only in the lines
+that name its folder and a docstring); this folder's copy is kept unchanged because the 1-RX scripts here (`clock_sim.py`,
+`figures*.py`) and `tests/test_rx1_powerup.py` import it and write their results to this folder, and the 1-RX record has to
+reproduce as it was. `test_shared_models_are_the_same_code_in_both_folders` in `tests/test_sequencing.py` fails if the two copies
+diverge in anything but those lines, so there is one model, not two. Do not edit these five files here; edit the 32 copy. Its 1-RX numbers that the 2-RX port uses and that change are listed in the correction
 note of `docs/board-changes.md` (2026-12-09).
 
 ## Rebuild everything

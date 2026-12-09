@@ -18,7 +18,9 @@ read `kicad/`, so on today's tree they describe the LTC2292 board.
 **The power-up part of this folder is retired and superseded by `analysis/32_sequencing` (ana-02).** The power-up and 12 V removal
 runs of this folder (`powerup.py`, `powerup_board.py`, `sim/powerup.json`, the AD9238 and RT9013 board) are the par-16 fallback
 record only; the 2-RX as designed (LTC2292, LP5907-3.0) is simulated from its own netlist in `analysis/32_sequencing`, with the bypass
-capacitors fitted, derated capacitors and a corner set. Do not read a number of this folder's power-up runs as the board's.
+capacitors fitted, derated capacitors and a corner set. `analysis/32_sequencing/powerup.py` and `powerup_board.py` were rewritten
+from this folder's files for the LTC2292 board (about 600 lines of the AD9238 / RT9013 model replaced), so they are a new model, not
+a copy; the originals stay here with their own tests (`tests/test_par16_powerup.py`) as the fallback record. Do not read a number of this folder's power-up runs as the board's.
 
 par-16: the AD9238BSTZ-65 (U8, option A2) and the RT9013-30GB(Z00) (U39) in the 2-RX schematic, with the thermal,
 supply-rejection and power-up checks, and the report and deck. Placement, routing and Update PCB are not part of it

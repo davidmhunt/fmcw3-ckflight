@@ -4,12 +4,19 @@ The runs of powerup.py, port.py, options.py and startup.py generate their netlis
 This file writes the circuits behind them to sim/ as the pair the goal rule asks for, and tests/test_sequencing.py shows
 that each pair is one circuit:
 
-  sim/powerup_case.cir  / .asc   the whole 2-RX power tree at the typical corner with the fixes F3a and F4e (step 4's
-                                  variant "chosen"; the board as built is the same text without R997 and the Db* diodes)
+  sim/powerup_asbuilt.cir / .asc the whole 2-RX power tree as built at the typical corner (variant "none": no R997, no
+                                  Db* diodes, U24 EN on 3V8): the circuit step 4's headline verdicts come from
+  sim/powerup_case.cir  / .asc   the same with the fixes F3a and F4e (step 4's variant "chosen")
   sim/port_all_case.cir / .asc   the same with all three fixes (F3a, F4e and the 3V0 enables, variant "all")
-  sim/ldo_u23.cir       / .asc   U23 (1V8) alone with R45, R46 and C97: the start-up of step 2 (the same file with the
-                                  three fixes absent is every case of options.py apart from the capacitor value)
-  sim/ldo_fig24.cir     / .asc   the sheet's own Figure 24 test circuit (CBYP 470 nF, VOUT 3.3 V): the check of the model
+  sim/ldo_u22.cir, ldo_u23.cir, ldo_u24.cir  / .asc   each adjustable LD39200 alone with its divider and bypass capacitor:
+                                  the start-up of step 2 (the same file with another capacitor value is every case of options.py)
+  sim/tps_u21.cir       / .asc   U21 (TPS7A4901) alone with its soft-start capacitor C95
+  sim/ldo_fig23.cir, ldo_fig24.cir / .asc   the sheet's own test circuits (CBYP none / 470 nF, VOUT 3.3 V): the check of the model
+
+The other runs of the folder are these circuits with other element values (the fast and slow corners of startup.py, the
+8 power corners, the IF amplitude, the supervisor ends, the capacitor options, the fix variants f3a, f4e, en and their pairs):
+the same generator writes them, so the typical-corner file of each circuit stands for its family; the rest are the text the
+run writes (powerup.py `netlist`, startup.py `ldo_bench_text` and `tps_bench_text`), not a second circuit.
 
 The schematics have one symbol per element and no wires: every pin carries a net label (a FLAG), so the connections are the
 names, and the drawing groups the parts by the comment lines of the netlist (the rail or block each stands for). The
@@ -17,9 +24,10 @@ names, and the drawing groups the parts by the comment lines of the netlist (the
 the stock res, cap, ind and voltage of LTspice (pin offsets as in analysis/17_rf_chain/passives_asc.py) and, for the other
 elements, seq_*.asy files written next to the schematics (pins on the left and right edge, 32 units apart).
 
-LTspice (in the sim image, not on the host) has not been asked to read the schematics back here; `read_asc` below recovers
-the netlist from the geometry the way LTspice does (pins and wire ends that share a point, a FLAG names the net), and the
-test compares it with the .cir. Open one with `./run --sim-gui ltspice analysis/32_sequencing/sim/powerup_case.asc`.
+LTspice (in the sim image, not on the host) has not been asked to read the schematics back: nobody has opened these .asc in
+LTspice or had it write the netlist. `read_asc` below recovers the netlist from the geometry the way LTspice does (pins and
+wire ends that share a point, a FLAG names the net), and the test compares that with the .cir; the agreement is shown by
+that re-reader only. Open one with `./run --sim-gui ltspice analysis/32_sequencing/sim/powerup_case.asc`.
 
     ./run python3 analysis/32_sequencing/circuits.py [--check]     write (or check) sim/*.cir, *.asc and seq_*.asy
 """
@@ -38,9 +46,14 @@ sys.path.insert(0, str(ROOT / "analysis" / "17_rf_chain"))
 import passives_asc as PA  # noqa: E402
 
 CIRCUITS = {
+    "board_asbuilt": dict(cir="powerup_asbuilt", fix="none", what="the 2-RX power tree as built (typical corner): step 4's verdicts"),
     "board_chosen": dict(cir="powerup_case", fix="chosen", what="the 2-RX power tree, F3a and F4e (typical corner)"),
     "board_all": dict(cir="port_all_case", fix="all", what="the 2-RX power tree, F3a, F4e and the 3V0 enables"),
-    "ldo_u23": dict(cir="ldo_u23", what="U23 (1V8) alone, R45, R46, C97"),
+    "ldo_u22": dict(cir="ldo_u22", reg="U22", what="U22 (5V) alone, R43, R44, C96"),
+    "ldo_u23": dict(cir="ldo_u23", reg="U23", what="U23 (1V8) alone, R45, R46, C97"),
+    "ldo_u24": dict(cir="ldo_u24", reg="U24", what="U24 (3V3A) alone, R47, R48, C99"),
+    "tps_u21": dict(cir="tps_u21", what="U21 (TPS7A4901, 10 V) alone, soft start C95"),
+    "ldo_fig23": dict(cir="ldo_fig23", what="the datasheet's Figure 23 test circuit (no CBYP)"),
     "ldo_fig24": dict(cir="ldo_fig24", what="the datasheet's Figure 24 test circuit"),
 }
 
@@ -80,24 +93,22 @@ def cir_text(key: str) -> str:
     import powerup as PU
     import powerup_sim as P
     import startup as S
-    if key in ("board_chosen", "board_all"):
+    if key in ("board_asbuilt", "board_chosen", "board_all"):
         nl, inp, vcm_c, v = PU.build_inputs()
         loads, ia, fit = PU.load_table(nl), PU.avdd_ma(), P.fit_ld39200()
         p = PU.params(if_amp=PU.amp_fs_v(v), fix=CIRCUITS[key]["fix"])
         return PU.netlist(p, loads, fit, inp, ia, v, vcm_c)[0]
     fit = P.fit_ld39200()
-    p = dict(von=P.EN_VIL, vpgmin=1.25)
-    if key == "ldo_fig24":
+    if key in ("ldo_fig23", "ldo_fig24"):
         ts = S.SENSE_TEST
-        rec = dict(vnom_v=ts["vout"], r_top_ohm=dict(typ=ts["r1"]), bot=dict(ohm=ts["r2"]), c_f=dict(typ=ts["cbyp"]))
-        lines = S.ldo_adj_lines("U24", rec, "typ", fit, p, "vin", "en", "out", "pg", ld_t90_ms=P.T90_LD_MS[0] * 1.8)
-        return S._single_ldo_text(lines, ts["vin"], ts["vout"] / ts["iout"], ts["cout"] * 1e6, ts["vout"], 160.0)
-    if key == "ldo_u23":
-        inp = S.load_inputs()
-        rec = inp["ldo_adj"]["U23"]
-        lines = S.ldo_adj_lines("U23", rec, "typ", fit, p, "vin", "en", "out", "pg", ld_t90_ms=P.T90_LD_MS[0] * 1.8)
-        cout = inp["rails"][rec["rail"]]["uF"]["typ"]
-        return S._single_ldo_text(lines, 3.81, rec["vnom_v"] / 0.097, cout, rec["vnom_v"], max(60.0, rec["t90_s"]["slow"] * 1e3 * 2.5 + 20))
+        cb = 0.0 if key == "ldo_fig23" else ts["cbyp"]
+        rec = dict(vnom_v=ts["vout"], r_top_ohm=dict(typ=ts["r1"]), bot=dict(ohm=ts["r2"]), c_f=dict(typ=cb))
+        return S.ldo_bench_text(rec, "typ", fit, ts["vin"], ts["iout"], ts["cout"] * 1e6, 160.0 if cb else 2.0)
+    inp = S.load_inputs()
+    if key == "tps_u21":
+        return S.tps_bench_text(inp, "typ")
+    if key.startswith("ldo_u"):
+        return S.board_ldo_text(inp, fit, CIRCUITS[key]["reg"], "typ")
     raise KeyError(key)
 
 

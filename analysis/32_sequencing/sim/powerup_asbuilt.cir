@@ -1,0 +1,248 @@
+* ana-02 step 2: 2-RX power-up / 12 V removal as built, LTC2292 on U8, LP5907-3.0 on U20 and U39, corner typ
+.subckt BUCK in out params: vset=3.81 tss=4m uvr=3.89 uvf=3.58 ilim=3.5 eff=0.9
+Vone one 0 1
+Suv one ena in 0 SWUV
+Rg ena 0 1k
+.model SWUV SW(Ron=1 Roff=1G Vt={(uvr+uvf)/2} Vh={(uvr-uvf)/2})
+Cr r 0 1u
+Rr r 0 100Meg
+Bq 0 r I=limit((V(ena)-0.4)*10,0,1)*limit((1-V(r))*1000,0,1)*1u/{tss}-limit((0.6-V(ena))*10,0,1)*V(r)/1
+Etgt tgt 0 VALUE={vset*min(V(r),1)}
+Bo 0 so I=limit((V(tgt)-V(so))/50m,0,{ilim})
+Vsn so out 0
+Bin in 0 I=limit((V(ena)-0.4)*10,0,1)*V(out)*I(Vsn)/{eff}/max(V(in),1)
+.ends
+
+.subckt LD39 in en out pg params: vnom=3.3 td=30u tau=55u von=1.2 voff=0.5 vdo=0.25 ilim=3.5 vpgmin=1.25 vinmin=1.25
+Vone one 0 1
+Sen one enb en 0 SWEN
+Ren enb 0 1k
+.model SWEN SW(Ron=1 Roff=1G Vt={(von+voff)/2} Vh={(von-voff)/2})
+Bd d 0 V=delay(V(enb)*limit((V(in)-vinmin)*20,0,1),{td})
+Rt d r {tau/1u}
+Cr r 0 1u
+Etgt tgt 0 VALUE={limit((V(in)-vinmin)*20,0,1)*min(vnom*V(r),max(V(in)-vdo,0))}
+Bo in out I=limit((V(tgt)-V(out))/100m,0,{ilim})
+Spg pg x 0 out SWPG
+Spg2 x 0 in 0 SWV
+.model SWPG SW(Ron=66.6667 Roff=1G Vt={-0.86*vnom} Vh={0.06*vnom})
+.model SWV SW(Ron=0.1 Roff=1G Vt={vpgmin} Vh=0.01)
+.ends
+
+.subckt LD39ADJ in en out adj pg params: vref=0.5 vnom=3.3 td=30u tau=55u von=1.2 voff=0.5 vdo=0.25 ilim=3.5 vpgmin=1.25 vinmin=1.25 gm=1000
+Vone one 0 1
+Sen one enb en 0 SWEN
+Ren enb 0 1k
+.model SWEN SW(Ron=1 Roff=1G Vt={(von+voff)/2} Vh={(von-voff)/2})
+Bd d 0 V=delay(V(enb)*limit((V(in)-vinmin)*20,0,1),{td})
+Rt d r {tau/1u}
+Cr r 0 1u
+Cadj adj 0 1p
+Bo in out I=limit({gm}*(vref*V(r)-V(adj)),0,{ilim})*limit((V(in)-vdo-V(out))/20m,0,1)
+Spg pg x 0 out SWPG
+Spg2 x 0 in 0 SWV
+.model SWPG SW(Ron=66.6667 Roff=1G Vt={-0.86*vnom} Vh={0.06*vnom})
+.model SWV SW(Ron=0.1 Roff=1G Vt={vpgmin} Vh=0.01)
+.ends
+
+.subckt TPS7A49 in out params: vset=10.07 tss=14m vinmin=3 vdo=0.333 ilim=0.309 gm=10
+Cr r 0 1u
+Bq 0 r I=limit((V(in)-vinmin)*10,0,1)*limit((1-V(r))*1000,0,1)*1u/{tss}-limit((vinmin-V(in))*10,0,1)*V(r)/1
+Etgt tgt 0 VALUE={vset*min(V(r),1)}
+Bo in out I=limit({gm}*(V(tgt)-V(out)),0,{ilim})*limit((V(in)-vdo-V(out))/20m,0,1)
+.ends
+
+.subckt TPS3808 vdd sense rst params: vit=0.84 hys=0.01 td=20m vpor=0.8 ron=750 tsr=20u
+Vone one 0 1
+Ss one sok sense 0 SWS
+Rso sok 0 1k
+.model SWS SW(Ron=1 Roff=1G Vt={vit*(1+hys/2)} Vh={max(vit*hys/2,1u)})
+Bok ok 0 V=if(V(sok)>0.5,1,0)*if(V(vdd)>{vpor},1,0)
+Bokd okd 0 V=min(V(ok),delay(V(ok),{tsr}))
+Ct tm 0 1u
+Btm 0 tm I=if(V(okd)>0.5,if(V(tm)<1.02,1u/{td},0),-V(tm))
+Bas as 0 V=if(V(tm)<1,1,0)*if(V(vdd)>{vpor},1,0)
+Srst rst 0 as 0 SWR
+.model SWR SW(Ron={ron} Roff=1G Vt=0.5 Vh=0.1)
+.ends
+
+.include lp5907.lib
+.lib LTC2.lib
+Vs v12s 0 PWL(0 0 1m 12)
+Rs12 v12s v12x 50m
+S12 v12x v12 toff 0 SW12
+Vtoff toff 0 PWL(0 1 150m 1 150.001m 0)
+.model SW12 SW(Ron=1m Roff=1G Vt=0.5 Vh=0.1)
+C12 v12 0 10.4u
+* 12 V direct load: R25 and D3 (the LED branch)
+Rl12 v12 0 1206.15
+* U21 (10V): TPS7A4901, IN and EN on 12 V; the output ramps with the NR/SS capacitor C95 (tSS = 1.4 ms/nF)
+XU21 v12 v10 TPS7A49 PARAMS: vset=10.0725 tss=14m vinmin=3 vdo=0.333 ilim=0.309
+C10v v10 0 2.36u
+R10v v10 0 6070.7
+XU17 v12 v1v0 BUCK PARAMS: vset=1.008 tss=3.2m uvr=3.89 uvf=3.58 ilim=3.5
+XU18 v12 v3v8 BUCK PARAMS: vset=3.809 tss=3.2m uvr=3.89 uvf=3.58 ilim=3.5
+XU19 v12 v5v6 BUCK PARAMS: vset=5.6 tss=3.2m uvr=3.89 uvf=3.58 ilim=3.5
+C1v0 v1v0 0 177.766u
+C3v8 v3v8 0 50.2947u
+C5v6 v5v6 0 22.25u
+R1v0 v1v0 0 6.33938
+R3v8 v3v8 0 754.87
+R5v6 v5v6 0 1230.77
+* U22 (5V): LD39200 adjustable, IN and EN on 5V6 (R43 / R44 divider, C96 OUT to ADJ); FB13 feeds 5VF
+C5v v5v 0 4.97u
+R5v v5v 0 22.7015
+XU22 v5v6 v5v6 v5v adj22 pg22 LD39ADJ PARAMS: vref=0.5 vnom=5 td=19.5901u tau=34.9216u von=0.5 voff=0.5 vdo=0.25 ilim=3.5 vpgmin=1.25
+R43 v5v adj22 18000
+R44 adj22 0 2000
+C96 v5v adj22 4.7e-07
+* U20 (3V0 of the RF chain) and U39 (3V0 of the ADC): LP5907-3.0, IN and EN on 3V8
+* U20 'nosink': the TI model drives v20i; a real LDO cannot sink current, and the body diode takes the output down to 3V8 + Vf (Is, Rs assumed, A3)
+XU20 v3v8 v3v8 v20i nc20 0 LP5907_3P0_TRANS
+C20i v20i 0 1n
+Bidl20 v20i v3v0r I=max(0,V(v20i)-V(v3v0r))/50m
+Dbody20 v3v0r v3v8 DBODY
+.model DBODY D(Is=1e-11 N=1 Rs=0.3 Cjo=0)
+C3v0r v3v0r 0 7.37u
+R3v0r v3v0r 0 18.3374
+* U39 'nosink': the TI model drives v39i; a real LDO cannot sink current, and the body diode takes the output down to 3V8 + Vf (Is, Rs assumed, A3)
+XU39 v3v8 v3v8 v39i nc39 0 LP5907_3P0_TRANS
+C39i v39i 0 1n
+Bidl39 v39i v3v0 I=max(0,V(v39i)-V(v3v0))/50m
+Dbody39 v3v0 v3v8 DBODY
+.model DBODY D(Is=1e-11 N=1 Rs=0.3 Cjo=0)
+C3v0 v3v0 0 2.4u
+* U24 3V3A (EN on 3V8), U23 1V8 (EN: R308 to 3V8, U50 RESET), U25 3V3D (EN: R104 to 3V8, U23 PG, U51 RESET)
+R308 v3v8 en23 10000
+R104 v3v8 pg23 10000
+XU24 v3v8 v3v8 v3v3a adj24 pg24 LD39ADJ PARAMS: vref=0.5 vnom=3.3 td=19.5901u tau=34.9216u von=0.5 voff=0.5 vdo=0.25 ilim=3.5 vpgmin=1.25
+R47 v3v3a adj24 18700
+R48 adj24 0 3300
+C99 v3v3a adj24 4.7e-07
+XU23 v3v8 en23 v1v8 adj23 pg23 LD39ADJ PARAMS: vref=0.5 vnom=1.8 td=19.5901u tau=34.9216u von=0.5 voff=0.5 vdo=0.25 ilim=3.5 vpgmin=1.25
+R45 v1v8 adj23 49900
+R46 adj23 0 18700
+C97 v1v8 adj23 4.7e-07
+* U25 (3V3D): fixed LD39200PU33R, SENSE on OUT, no bypass capacitor; the start-up of Figure 23
+XU25 v3v8 pg23 v3v3d pg25 LD39 PARAMS: vnom=3.3 td=19.5901u tau=34.9216u von=0.5 voff=0.5 vdo=0.25 ilim=3.5 vpgmin=1.25
+XU50 v3v8 v1v0 en23 TPS3808 PARAMS: vit=0.84 hys=0.01 td=20m vpor=0.8
+XU51 v3v8 v1v8 pg23 TPS3808 PARAMS: vit=1.67 hys=0.01 td=20m vpor=0.8
+C3v3a v3v3a 0 7.35002u
+C1v8 v1v8 0 67.244u
+C3v3d v3v3d 0 69.52u
+R3v3a v3v3a 0 142.539
+R1v8 v1v8 0 18.5516
+R3v3d v3v3d 0 31.7457
+* LTC2292 VDD (3V0): the converter as a constant resistance, the MODE divider R91 / R92
+Ravdd v3v0 0 38.4615
+R91 v3v0 mode 4700
+R92 mode 0 10000
+* VCMA, VCMB: LTC2292 outputs, 1.5 V behind 4 ohm (A9: they follow 3V0 / 2 up to 1.5 V), with the board's capacitors
+Bvcm vcmx 0 V=limit(0.5*V(v3v0),0,1.5)
+Rvcma vcmx vcma 4
+Rvcmb vcmx vcmb 4
+CVa0 vcma 0 2.2e-06
+CVa1 vcma 0 1e-07
+CVa2 vcma 0 1e-07
+CVb0 vcmb 0 1e-07
+CVb1 vcmb 0 2.2e-06
+CVb2 vcmb 0 1e-07
+* 5VF: the 5V rail of U22 through FB13 (BLM18PG181, DCR ignored)
+Bv5f v5f 0 V=min(max(V(v5v),0),5)
+Bctl ctl 0 V=0.103524*sin(2*pi*200000*time)*min(V(v5f)/5,1)
+Esp2 sp2 v5f ctl 0 0.5
+Esn2 sn2 v5f ctl 0 -0.5
+Rsp2 sp2 mp2 35.2443
+Rsn2 sn2 mn2 35.2443
+L12 mn2 fn2 2.2e-06
+L13 mp2 fp2 2.2e-06
+C13 fn2 fp2 2.2e-09
+C9 fn2 an2 1e-08
+C16 fp2 ap2 1e-08
+Rin2 an2 invA 1000
+Rip2 ap2 invB 1000
+RfA invA outA 10000
+CfA invA outA 5e-12
+RfB invB outB 10000
+CfB invB outB 5e-12
+XU45A vcmb invA outA v3v3a 0 LT6231
+XU45B vcmb invB outB v3v3a 0 LT6231
+Esp1 sp1 v5f ctl 0 0.5
+Esn1 sn1 v5f ctl 0 -0.5
+Rsp1 sp1 mp1 35.2443
+Rsn1 sn1 mn1 35.2443
+L14 mn1 fn1 2.2e-06
+L15 mp1 fp1 2.2e-06
+C36 fn1 fp1 2.2e-09
+C37 fn1 an1 1e-08
+C38 fp1 ap1 1e-08
+Rin1 an1 invC 1000
+Rip1 ap1 invD 1000
+RfC invC outC 10000
+CfC invC outC 5e-12
+RfD invD outD 10000
+CfD invD outD 5e-12
+XU45C vcma invC outC v3v3a 0 LT6231
+XU45D vcma invD outD v3v3a 0 LT6231
+R41 outA adcA- 1m
+R42 outB adcA+ 1m
+R63 outC adcB- 1m
+R64 outD adcB+ 1m
+R99 adcA- pinna 49.9
+R97 adcA+ pinpa 49.9
+R98 adcB- pinnb 49.9
+R100 adcB+ pinpb 49.9
+C165 pinna 0 1e-10
+C163 pinpa 0 1e-10
+C164 pinpa pinna 1e-10
+C166 pinnb 0 1e-10
+C168 pinpb 0 1e-10
+C167 pinpb pinnb 1e-10
+.model DCL D(Is=1e-14 N=1 Rs=5 Cjo=0)
+Cainpa pinpa 0 4p
+Dainpau pinpa v3v0 DCL
+Dainpad 0 pinpa DCL
+Cainna pinna 0 4p
+Dainnau pinna v3v0 DCL
+Dainnad 0 pinna DCL
+Cainpb pinpb 0 4p
+Dainpbu pinpb v3v0 DCL
+Dainpbd 0 pinpb DCL
+Cainnb pinnb 0 4p
+Dainnbu pinnb v3v0 DCL
+Dainnbd 0 pinnb DCL
+Cclka clk 0 3p
+Dclkau clk v3v0 DCL
+Dclkad 0 clk DCL
+Cclkb clk 0 3p
+Dclkbu clk v3v0 DCL
+Dclkbd 0 clk DCL
+Cmux mux 0 3p
+Dmuxu mux v3v0 DCL
+Dmuxd 0 mux DCL
+Coea oea 0 3p
+Doeau oea v3v0 DCL
+Doead 0 oea DCL
+Coeb oeb 0 3p
+Doebu oeb v3v0 DCL
+Doebd 0 oeb DCL
+Cshdna shdna 0 3p
+Dshdnau shdna v3v0 DCL
+Dshdnad 0 shdna DCL
+Cshdnb shdnb 0 3p
+Dshdnbu shdnb v3v0 DCL
+Dshdnbd 0 shdnb DCL
+Rpuoea v3v3d oea 10000
+Rpuoeb v3v3d oeb 10000
+Rpushdna v3v3d shdna 10000
+Rpushdnb v3v3d shdnb 10000
+Bf3d f3d 0 V=limit((V(v3v3d)-1.62)*50,0,1)
+Bosc osc 0 V=delay(V(f3d),0m)*limit((V(v3v3d)-1.62)*50,0,1)
+Bclks clks 0 V=V(v3v3d)*V(osc)
+Rou clks u6o 20
+R15 u6o clk 33
+R21 clk mux 33
+.options plotwinsize=0 gmin=1e-12 abstol=1e-10 method=gear
+.save V(v12) V(v3v8) V(v5v6) V(v1v0) V(v3v0) V(v3v3a) V(v1v8) V(v3v3d) V(pg23) V(en23) V(vcma) V(vcmb) V(v5v) V(v10) V(v3v0r) V(clk) V(mux) V(oea) V(oeb) V(pinna) V(pinnb) V(pinpa) V(pinpb) V(shdna) V(shdnb) I(Dainpau) I(Dainpad) I(Dainnau) I(Dainnad) I(Dainpbu) I(Dainpbd) I(Dainnbu) I(Dainnbd) I(Dclkau) I(Dclkad) I(Dclkbu) I(Dclkbd) I(Dmuxu) I(Dmuxd) I(Doeau) I(Doead) I(Doebu) I(Doebd) I(Dshdnau) I(Dshdnad) I(Dshdnbu) I(Dshdnbd)
+.tran 0 185m 0 5us
+.end

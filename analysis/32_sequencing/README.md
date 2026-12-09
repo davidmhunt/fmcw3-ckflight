@@ -38,7 +38,7 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
 ./run --sim sh -c "xvfb-run -a python3 -u analysis/32_sequencing/startup.py"
 ```
 
-- `powerup.py`: the whole tree through power-up and 12 V removal, over the corner set (40 cases). Writes `sim/powerup.json`. It builds on the shared models of `powerup_sim.py` (BUCK, LD39, TPS3808, the LP5907 wrapper), moved here from the 1-RX analysis, and `bat54c.py` (the BAT54C diode fitted to `bat54c_curves.csv`).
+- `powerup.py`: the whole tree through power-up and 12 V removal, over the corner set (40 cases). Writes `sim/powerup.json`. It builds on the shared models of `powerup_sim.py` (BUCK, LD39, TPS3808, the LP5907 wrapper), copied here from the 1-RX analysis (which keeps its copy as the record), and `bat54c.py` (the BAT54C diode fitted to `bat54c_curves.csv`).
 
 ```
 ./run --sim sh -c "xvfb-run -a python3 -u analysis/32_sequencing/powerup.py"
@@ -63,9 +63,12 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
 ./run --native python3 analysis/32_sequencing/port_rows.py
 ```
 
-- `circuits.py`: writes and checks the LTspice schematics that go with the netlists. Each simulated circuit has a netlist and a schematic: `sim/powerup_case.cir` with
-  `sim/powerup_case.asc` (the board with the chosen fixes), `sim/port_all_case.cir` with `sim/port_all_case.asc` (the board with all three fixes), `sim/ldo_u23.cir` with
-  `sim/ldo_u23.asc` (U23 alone) and `sim/ldo_fig24.cir` with `sim/ldo_fig24.asc` (the Figure 24 test bench), with the symbols `sim/seq_*.asy`. The test compares each pair element by element and node by node.
+- `circuits.py`: writes and checks the LTspice schematics that go with the netlists. Each simulated circuit has a netlist and a schematic, at the typical corner (the other corners, options and fix
+  variants are the same circuits with other element values, written by the same functions): `sim/powerup_asbuilt.cir` with `sim/powerup_asbuilt.asc` (the board as built, which step 4's verdicts come from),
+  `sim/powerup_case.cir` with `sim/powerup_case.asc` (the board with the chosen fixes), `sim/port_all_case.cir` with `sim/port_all_case.asc` (the board with all three fixes),
+  `sim/ldo_u22.cir` with `sim/ldo_u22.asc`, `sim/ldo_u23.cir` with `sim/ldo_u23.asc` and `sim/ldo_u24.cir` with `sim/ldo_u24.asc` (each adjustable regulator alone), `sim/tps_u21.cir` with `sim/tps_u21.asc` (U21 alone),
+  `sim/ldo_fig23.cir` with `sim/ldo_fig23.asc` and `sim/ldo_fig24.cir` with `sim/ldo_fig24.asc` (the datasheet's test circuits), with the symbols `sim/seq_*.asy`. The test compares each pair element by element and node by node
+  with a Python re-reader of the schematic geometry; LTspice itself has not been asked to read the schematics back.
   `circuits.py` writes the schematic from the netlist, and `--check` fails if a committed file differs. LTspice names a subcircuit instance `X` followed by the schematic's name, so a netlist LTspice
   writes from the schematic differs from the committed one only by that prefix.
 
@@ -75,7 +78,7 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
 ```
 
   Open the schematic with the second command and run the transient (the stop time is on the `.tran` line): the node `out` reaches 90 % of its final value at 42.9 ms (typical corner, by hand), and the
-  other three schematics open the same way (`sim/powerup_case.asc`: probe `v1v8`, `v1v0`, `v3v3d` for the order; the pins of U8 for the margins).
+  other schematics open the same way (`sim/powerup_case.asc`: probe `v1v8`, `v1v0`, `v3v3d` for the order; the pins of U8 for the margins).
 - `figures.py`: the tables, charts, `facts.json` and `deck.yaml`; it runs no simulator.
 
 ## Inputs and sources
@@ -105,4 +108,6 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
 - The clamp current the LTC2292's logic pins tolerate is in no datasheet on file (finding P15); the runs report it and judge the voltage only. This is the user's decision.
 - The clamp diodes inside the LTC2292 are not specified: weak, typical and strong diodes bracket them.
 - The real ramp of 3V3D and the order at a sudden 12 V loss are not measured; they need the bench.
-- The LP5907 and LT6231 models are the vendor's files; their schematic symbols are drawn here as boxes, and LTspice reads the netlist the same.
+- The LP5907 and LT6231 models are the vendor's files; their schematic symbols are drawn here as boxes.
+- The `.asc` files have not been opened in LTspice: the agreement with the `.cir` is shown by the Python re-reader of `circuits.py` (`read_asc`), not by LTspice writing the netlist back.
+- `powerup_sim.py`, `chosen_sim.py`, `sequence.py`, `bat54c.py` and `passcheck.py` are also in `analysis/15_rx1_powerup` (copied, not moved; see that README); a test fails if the copies diverge.

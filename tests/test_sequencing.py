@@ -47,6 +47,19 @@ def test_moved_files_are_in_the_folder():
         assert (HERE / f).is_file(), f
 
 
+def test_shared_models_are_the_same_code_in_both_folders():
+    """The five shared 1-RX models were copied to 32_sequencing and stay in 15_rx1_powerup (the retired 1-RX record imports
+    them): apart from the folder name in a line and the docstring added in 32, the code is the same, so a fix to one that
+    is not made to the other fails here."""
+    import difflib
+    old = ROOT / "analysis" / "15_rx1_powerup"
+    for f in ("powerup_sim", "chosen_sim", "sequence", "bat54c", "passcheck"):
+        a = (old / (f + ".py")).read_text().replace("15_rx1_powerup", "32_sequencing").splitlines()
+        b = (HERE / (f + ".py")).read_text().splitlines()
+        ops = [o for o in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if o[0] != "equal"]
+        assert all(tag == "insert" and i1 < 10 for tag, i1, _, _, _ in ops), (f, ops)      # only the docstring lines added
+
+
 def test_the_model_depends_only_on_what_the_netlist_has(B, nl):
     """Every refdes, value, MPN fragment and pin net the model assumes is in the export (a difference lists here)."""
     assert B.verify(nl) == []
@@ -733,7 +746,10 @@ def CI(B):
 
 def test_every_simulated_circuit_has_a_committed_netlist_and_schematic(CI):
     keys = set(CI.CIRCUITS)
-    assert keys == {"board_chosen", "board_all", "ldo_u23", "ldo_fig24"}
+    # one pair for every circuit the runs simulate: the tree (as built, F3a + F4e, all fixes), each regulator bench
+    # (U22, U23, U24, U21) and the datasheet's Figures 23 and 24 (the corners of a circuit change values only)
+    assert keys == {"board_asbuilt", "board_chosen", "board_all", "ldo_u22", "ldo_u23", "ldo_u24", "tps_u21",
+                    "ldo_fig23", "ldo_fig24"}
     for k in keys:
         base = CI.CIRCUITS[k]["cir"]
         for ext in (".cir", ".asc"):
