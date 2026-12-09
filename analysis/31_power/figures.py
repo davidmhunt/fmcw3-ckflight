@@ -567,6 +567,9 @@ def deck():
     # ---- the bottom line: one row per root cause, worst first (the number of a row is the number drawn on the system picture)
     ORDER = [("still", GAP), ("input", GAP), ("railv", GAP), ("head", GAP), ("rated", GAP), ("caps", GAP), ("ripple", GAP),
              ("ton", MARGINAL), ("pacur", NOTYET), ("rest", MEETS)]
+    # the decision table's rows, in order; every "(decision N)" of an item slide is the number of its row here
+    DEC_ORDER = ["cool", "input", "setpts", "ind", "rated", "u21", "ton", "j2", "head"]
+    D = {k: i for i, k in enumerate(DEC_ORDER, 1)}
     N = {k: i for i, (k, _) in enumerate(ORDER, 1)}
     STATUS = {i: s for i, (_, s) in enumerate(ORDER, 1)}
     n_gap = sum(s == GAP for s in STATUS.values())
@@ -606,7 +609,7 @@ def deck():
         "Method 4: Thermal model, slide @@m4@@.",
         "Airflow over the board; a heat path from the PA and FPGA to the housing; lower dissipation (the 1.0 V buck fed from 5.6 V, a switching stage for the PA supply); a lower maximum ambient.",
         "Decide the housing and airflow first: every later temperature result depends on it.",
-        "Open: your decision (decision 1)."),
+        f"Open: your decision (decision {D['cool']})."),
         "h_needed.png", f"Film coefficient each part needs to meet its limit at {t_hot} C, against still air and the model's forced-air limit.",
         "analysis/31_power/sim/thermal.json (cooling, cases, powers); datasheet theta values per part (thermal table); docs/findings.md P9"))
     # 1a the PA
@@ -619,7 +622,7 @@ def deck():
         "Method 4: Thermal model, slide @@m4@@.",
         "A copper or metal heat path under the PA to the housing; a lower PA supply voltage; accept a lower power (a finding of the RF analysis).",
         "Treat the PA heat path as part of the layout and housing design.",
-        "Open: your decision (decision 1). The current at the required power settles the figure (row @@npacur@@)."),
+        f"Open: your decision (decision {D['cool']}). The current at the required power settles the figure (row @@npacur@@)."),
         "pa.png", "PA junction against its supply current at the worst-case board; the model is not stated above its range.",
         "qorvo-qpa9501-datasheet p.2 (theta 17 C/W, 170 C); analysis/31_power/sim/thermal.json; docs/findings.md P9, N7"))
     # 1b parts against their rated range
@@ -632,7 +635,7 @@ def deck():
         "Method 5: Temperature audit, slide @@m5@@.",
         "Cooling (the first item) fixes the count; the lines that fail at the ambient alone are the next item.",
         "Take the cooling decision first.",
-        "Open: your decision (decision 1)."),
+        f"Open: your decision (decision {D['cool']})."),
         "audit_counts.png", "Rated BOM lines outside their temperature range at each condition.",
         "analysis/31_power/temperature_audit.csv; datasheets per line (audit table); docs/findings.md T1"))
     # 2 the 12 V input
@@ -645,7 +648,7 @@ def deck():
         "Method 6: Hot plug, slide @@m6@@.",
         f"A series P-channel MOSFET or Schottky (reverse); a TVS across the jack; a fuse; a bulk electrolytic ({F['damper_peak']} V peak with it); more ceramics do not lower the peak.",
         "Reverse protection plus a TVS and a damping capacitor; the parts are your choice.",
-        "Open: your decision (decision 2)."),
+        f"Open: your decision (decision {D['input']})."),
         "hotplug.png", "Peak voltage of a hot plug against the ratings on the 12 V input.",
         "analysis/31_power/sim/input12v.json, hotplug_ltspice.json; cui-pj-102ah-datasheet p.1; ti-lmr51420-datasheet p.4; docs/findings.md P4, P22"))
     # 2a input capacitance
@@ -658,7 +661,7 @@ def deck():
         "Method 6: Hot plug, slide @@m6@@ (the capacitor curve).",
         "Four more 10 uF ceramics per converter reach 4.7 uF each; or one bulk capacitor at the jack, which the hot-plug damping needs anyway.",
         "Settle it with the input protection: one bulk capacitor answers both.",
-        "Open: your decision (decision 2)."),
+        f"Open: your decision (decision {D['input']})."),
         "icap.png", "Derated capacitance on the 12 V rail against the total asked.",
         "analysis/31_power/sim/input12v.json; ti-lmr51420-datasheet p.19; ti-tps7a49-datasheet p.5; docs/findings.md P4"))
     # 3 rail voltages against the loads' ranges
@@ -671,7 +674,7 @@ def deck():
         "Method 7: Rail voltage, slide @@m7@@.",
         "Move the set point with a divider resistor (U22, U24, U23: each a schematic change) or accept after a bench reading of the four rails; the 3.0 V rail is a fixed-output part.",
         "Read the four rails on the first board; change the dividers before the order if they confirm it.",
-        "Open: your decision (decision 5)."),
+        f"Open: your decision (decision {D['setpts']})."),
         "railv.png", "Output range of each rail against the recommended range of its tightest load.",
         "analysis/31_power/sim/rail_voltage.json; adi-adl5802-datasheet p.3; adi-adf4158-datasheet p.4; amd-ds181-artix7-datasheet p.2; ti-trf37a73-datasheet p.4; docs/findings.md P14 to P17"))
     # 4 headroom of the 5 V and 3.3 V analog regulators
@@ -684,7 +687,7 @@ def deck():
         "Method 3: Regulators, slide @@m3@@.",
         "Raise the 5.6 V buck output; lower the 5 V set point; accept, since the output stays inside the loads' range.",
         "Accept for now; recompute when the PA current at the required power is known (row @@npacur@@).",
-        "Open: your decision; the PA current settles the load."),
+        f"Open: your decision (decision {D['head']}); the PA current settles the load."),
         "headroom.png", "Input headroom per regulator: typical, worst over tolerance and supply, worst with local temperature.",
         "st-ld39200-datasheet p.6-7, p.11; ti-lp5907-datasheet p.4-5; analysis/31_power/sim/regulators.json; docs/findings.md P10"))
     # 5 parts rated narrower than the ambient, table slide follows
@@ -698,7 +701,7 @@ def deck():
         "Method 3: Regulators, slide @@m3@@.",
         "One more 10 uF 25 V ceramic gives 2.9 uF minimum and stays inside the maximum; two exceed it.",
         "Add one capacitor at U21; U20 and U39 need no change.",
-        "Open: your decision (decision 6)."),
+        f"Open: your decision (decision {D['u21']})."),
         "caps.png", "Output capacitance range per regulator after DC bias and tolerance, against the datasheet range.",
         "ti-tps7a49-datasheet p.5, p.14; ti-lp5907-datasheet p.6; st-ld39200-datasheet Figure 20; analysis/31_power/dcbias_cl21a106.csv; docs/findings.md P6, P11"))
     # 7 inductor ripple and loop
@@ -711,7 +714,7 @@ def deck():
         "Method 2: Bucks, slide @@m2@@.",
         "L5 to L7 at 10, 6.8 or 4.7 uH on the same footprint, no layout cost: at 4.7 uH the 5.6 V rail is inside the range, the 3.8 V rail is at its edge, the 1.0 V rail moves toward it, and a fault no longer saturates.",
         "Choose the value on a bench loop measurement of the first board.",
-        "Open: your decision (decision 4)."),
+        f"Open: your decision (decision {D['ind']})."),
         "ripple.png", "Ripple current range per rail for the fitted inductor and three smaller values.",
         "ti-lmr51420-datasheet p.18 (ripple ratio), p.5; coilank-aps-series-datasheet p.6; sim/bucks.json; docs/findings.md P2, P18"))
     # 8 U17 on-time (marginal)
@@ -724,7 +727,7 @@ def deck():
         "Method 2: Bucks, slide @@m2@@.",
         f"The 500 kHz variant for U17 only (fold-back from {F['u17_fix_500_fold']} V); U17 fed from the 5.6 V rail (adds about {bucks['options']['1V0']['fed_from_5v6']['added_load_on_5v6_a']['max'] * 1000:.0f} mA there; its enable pin moves too).",
         "Accept; take the 5.6 V feed if the board is respun for another reason.",
-        "Open: your decision (decision 3)."),
+        f"Open: your decision (decision {D['ton']})."),
         "ontime.png", "On-time of the 1.0 V buck against input voltage at the three frequencies of the datasheet.",
         "ti-lmr51420-datasheet p.5 (tON_MIN, fsw), p.12; analysis/31_power/sim/bucks.json; docs/findings.md P1"))
     # 9 PA current
@@ -850,30 +853,33 @@ def deck():
     add("bottom2", dict(common, title="Bottom line (2 of 2)", rows=rows[6:], start=7))
     # ---- the decision table
     dec = [
-        ["1. How is the board cooled at 70 C?",
+        [f"{D['cool']}. How is the board cooled at 70 C?",
          f"Airflow over the board: a fan or duct, no board change; regulators, converters and ADC then meet {h_lo} to {h_hi} W/m2K, the FPGA ({F['h_fpga']}) and PA ({F['h_pa']}) do not. A heat path from the PA and FPGA to the housing: layout and metalwork. Lower dissipation: schematic change. Lower ambient: the requirement.",
          "Airflow and a PA heat path", "Before the layout", "Slide @@still@@"],
-        ["2. What protects the 12 V input?",
+        [f"{D['input']}. What protects the 12 V input?",
          f"Reverse protection (a P-channel MOSFET or Schottky: one part, {F['schottky_vf']} V of the 10 V regulator's headroom for a Schottky); a TVS (one part; holds the peak at its clamp); a bulk capacitor at the jack ({F['damper_peak']} V peak with it, area). None: the {F['jack_v']} V jack is passed.",
          "Reverse protection, TVS and bulk capacitor", "Before the layout", "Slide @@input@@"],
-        ["3. Which output set points for the four rails outside a load's range?",
+        [f"{D['setpts']}. Which output set points for the four rails outside a load's range?",
          "Change a divider resistor on U22, U24 or U23 (a schematic change each; the 3.0 V rail is a fixed part); or read the rails on the first board and accept (bench time, parts stay outside the range for some units).",
          "Read the rails first; change after", "Before the order", "Slide @@railv@@"],
-        ["4. Which inductor for L5 to L7?",
+        [f"{D['ind']}. Which inductor for L5 to L7?",
          "10, 6.8 or 4.7 uH on the same footprint: no layout cost, three part numbers; at 4.7 uH the 5.6 V rail is inside the asked range and a fault no longer saturates; ripple and output ripple rise. Keep 33 uH: stability then rests on the bench.",
          "Choose on a bench measurement", "Bring-up", "Slide @@ripple@@"],
-        ["5. Parts rated narrower than the ambient?",
+        [f"{D['rated']}. Parts rated narrower than the ambient?",
          "U45 to the industrial grade of the same op-amp (a part number, same footprint); the crystal's -40 to 85 C option; R25 to a larger value or a 0603 part. Keep: they run outside their rating.",
          "Change all three", "Before the order", "Slide @@rated@@"],
-        ["6. Add a capacitor at U21?",
+        [f"{D['u21']}. Add a capacitor at U21?",
          "One more 10 uF 25 V ceramic: one part and its area, 2.9 uF minimum, inside the maximum. Two exceed the maximum. None: the 10 V regulator stays below its minimum.",
          "Add one", "Before the layout", "Slide @@caps@@"],
-        ["7. U17 minimum on-time?",
+        [f"{D['ton']}. U17 minimum on-time?",
          f"The 500 kHz variant for U17 (a part number; fold-back from {F['u17_fix_500_fold']} V); U17 from the 5.6 V rail (a schematic change, the enable pin moves, +{bucks['options']['1V0']['fed_from_5v6']['added_load_on_5v6_a']['max'] * 1000:.0f} mA there). Accept: ripple rises at high input.",
          "Accept; feed from 5.6 V if respun", "Before the order", "Slide @@ton@@"],
-        ["8. What may the header J2 draw from 3.3 V digital?",
+        [f"{D['j2']}. What may the header J2 draw from 3.3 V digital?",
          "Keep the 100 mA the analysis assumes: no cost, the 3.3 V digital rail and its regulator are sized to it. Set a number: none, or a stated load that changes the regulator's load and dissipation.",
-         "Set a number", "Before the order", "Slide @@loads@@"]]
+         "Set a number", "Before the order", "Slide @@loads@@"],
+        [f"{D['head']}. How do U22 and U24 keep their input headroom?",
+         "Raise the 5.6 V buck output with its divider: one resistor, a schematic change, and U22 dissipates more. Lower the 5 V set point (decision %d). A regulator with less dropout: another part. Accept: the output follows the input inside the loads' range and nothing fails, until the PA current at the required power is known." % D["setpts"],
+         "Accept for now; recompute with the PA current", "Before the order", "Slide @@head@@"]]
     add("decisions", {"layout": "table", "title": "Decisions: options, cost and consequence", "size": 12, "max_h": 5.3,
                       "head": ["Decision", "Options, with the cost and consequence of each", "Recommendation", "Needed by", "Evidence"],
                       "rows": dec, "widths": [2.3, 5.6, 1.9, 1.5, 1.3],
@@ -890,7 +896,7 @@ def deck():
                       ["U45, the IF amplifier", "Commercial grade: specified 0 to 70 C only, and its local temperature is above 70 C", "The industrial grade of the same op-amp, same footprint"],
                       ["Y1 crystal, J2 header, R306, R307", "Rated from the JLC page only, or in conflict with the datasheet (the crystal: -10 to 60 C standard option)", "Ask for the crystal's -40 to 85 C option; record the others"],
                       ["R25 and three more resistors", f"R25 dissipates {float(r25['p_ratio_70c']):.1f} times its rating at {AMB_HOT}", "R25 to a larger value or a 0603 part"]],
-                  "note": "Result: Gap. The part choices are yours (decision 5). The beads and resistors whose rating or current is not known (FB4; R51 to R54 and R302) wait for data: Risks and actions.",
+                  "note": f"Result: Gap. The part choices are yours (decision {D['rated']}). The beads and resistors whose rating or current is not known (FB4; R51 to R54 and R302) wait for data: Risks and actions.",
                   "sources": "analysis/31_power/temperature_audit.csv; docs/findings.md T2 to T6"})
     for key in ("caps", "ripple", "ton", "pacur"):
         add(key, keys_items[key])
@@ -961,10 +967,12 @@ def deck():
     # ---- slide numbers: the placeholders of the text become the positions in the file
     table = {key: i for i, (key, _) in enumerate(slides, 1)}
     table.update({"bottom": table["bottom"]})
+    # "How obtained" points into the Methods section: the slides between its divider and the results divider
+    names = [str(s.get("title")) for _, s in slides]
+    m_a, m_b = names.index("Methods"), names.index("Results and decisions")
     for i, (_, s) in enumerate(slides, 1):
-        tag = str(s.get("tag", ""))
-        m = re.match(r"Method (\d+):", tag)
-        if m:
+        m = re.match(r"Method (\d+):", str(s.get("tag", "")))
+        if m and m_a < i - 1 < m_b:
             table.setdefault(f"m{m.group(1)}", i)
     for k in ORDER:
         table.setdefault("n" + k[0], N[k[0]])

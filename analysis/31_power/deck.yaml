@@ -801,6 +801,12 @@ slides:
     - Set a number
     - Before the order
     - Slide 59
+  - - 9. How do U22 and U24 keep their input headroom?
+    - 'Raise the 5.6 V buck output with its divider: one resistor, a schematic change, and U22 dissipates more. Lower the 5 V set point (decision 3). A regulator with less dropout: another part. Accept:
+      the output follows the input inside the loads'' range and nothing fails, until the PA current at the required power is known.'
+    - Accept for now; recompute with the PA current
+    - Before the order
+    - Slide 50
   widths:
   - 2.3
   - 5.6
@@ -825,7 +831,7 @@ slides:
   - - Margin
     - 'Short in every case. Board dissipation (12 V power less the 0.16 W of RF leaving at the SMA): 7.2 W typical, 12.6 W worst; the board alone rises 72 to 127 C.'
   - - How obtained
-    - 'Method 4: Thermal model, slide 6.'
+    - 'Method 4: Thermal model, slide 21.'
   - - Options
     - Airflow over the board; a heat path from the PA and FPGA to the housing; lower dissipation (the 1.0 V buck fed from 5.6 V, a switching stage for the PA supply); a lower maximum ambient.
   - - Recommendation
@@ -856,7 +862,7 @@ slides:
   - - Margin
     - Each 100 mA adds 29.4 C; the limit is reached at 69 mA with everything else unchanged.
   - - How obtained
-    - 'Method 4: Thermal model, slide 6.'
+    - 'Method 4: Thermal model, slide 21.'
   - - Options
     - A copper or metal heat path under the PA to the housing; a lower PA supply voltage; accept a lower power (a finding of the RF analysis).
   - - Recommendation
@@ -987,7 +993,7 @@ slides:
   - - Recommendation
     - Read the four rails on the first board; change the dividers before the order if they confirm it.
   - - Status
-    - 'Open: your decision (decision 5).'
+    - 'Open: your decision (decision 3).'
   size: 12
   gap: 0.1
   sources: analysis/31_power/sim/rail_voltage.json; adi-adl5802-datasheet p.3; adi-adf4158-datasheet p.4; amd-ds181-artix7-datasheet p.2; ti-trf37a73-datasheet p.4; docs/findings.md P14 to P17
@@ -1018,7 +1024,7 @@ slides:
   - - Recommendation
     - Accept for now; recompute when the PA current at the required power is known (row 9).
   - - Status
-    - 'Open: your decision; the PA current settles the load.'
+    - 'Open: your decision (decision 9); the PA current settles the load.'
   size: 12
   gap: 0.1
   sources: st-ld39200-datasheet p.6-7, p.11; ti-lp5907-datasheet p.4-5; analysis/31_power/sim/regulators.json; docs/findings.md P10
@@ -1137,7 +1143,7 @@ slides:
   - - Recommendation
     - Accept; take the 5.6 V feed if the board is respun for another reason.
   - - Status
-    - 'Open: your decision (decision 3).'
+    - 'Open: your decision (decision 7).'
   size: 12
   gap: 0.1
   sources: ti-lmr51420-datasheet p.5 (tON_MIN, fsw), p.12; analysis/31_power/sim/bucks.json; docs/findings.md P1

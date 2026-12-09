@@ -197,10 +197,107 @@ def test_one_status_per_slide(path):
         assert len(results) <= 1 and len(chips) <= 1, f"{sl.get('title')!r}: more than one status"
         pills = [p for p in _status_words(sl) if str(p).startswith("Result")]
         assert len(pills) <= 1, f"{sl.get('title')!r}: more than one status pill"
-        if sl.get("status") == "Meets":
+        if slide_status(sl) == "Meets":
             for r in sl.get("rows") or []:
                 if not isinstance(r, dict):
-                    assert "Gap" not in [str(c) for c in r], f"{sl.get('title')!r}: a Meets slide holds a Gap row"
+                    assert not any(str(c).split(" ")[0] == "Gap" for c in r), f"{sl.get('title')!r}: a Meets slide holds a Gap row"
+
+
+STATUS_PENDING: dict[str, str] = {}   # a deck that fails the Meets check: "date: why" (like METHODS_PENDING)
+
+
+def slide_status(sl):
+    """The status of a slide where the decks put it: a 'status' key, a 'Result: X' pill, or a note starting
+    'Result: X'."""
+    if sl.get("status"):
+        return str(sl["status"])
+    for t in list(sl.get("pills") or []) + [sl.get("note", "")]:
+        m = re.match(r"\s*Result:\s*(Meets|Marginal|Gap|Not checked yet|Decision needed|Information)", str(t))
+        if m:
+            return m.group(1)
+    return None
+
+
+def _decision_table(deck):
+    """{number: row} of the 'Decisions' table; the first cell reads '3. The question'."""
+    s = deck["slides"]
+    dec = next((x for x in s if str(x.get("title", "")).startswith("Decisions")), None)
+    out = {}
+    for r in (dec or {}).get("rows", []) or []:
+        m = re.match(r"(\d+)\.", str(r[0]))
+        if m:
+            out[int(m.group(1))] = r
+    return out
+
+
+def _slide_groups(deck):
+    """Slide numbers (1-based) that share a bottom-line row: its 'Slides 25, 26' evidence."""
+    groups = []
+    for x in deck["slides"]:
+        if str(x.get("title", "")).startswith("Bottom line") and x["layout"] == "outline":
+            for r in x["rows"]:
+                ev = str((r.get("bought") or {}).get("small", "")) if isinstance(r, dict) else ""
+                nums = {int(n) for n in re.findall(r"\d+", ev)}
+                if nums:
+                    groups.append(nums)
+    return groups
+
+
+@pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
+def test_a_meets_slide_is_checked_where_the_status_is(path):
+    """The status is read from the pill or the note, so the check runs: deck 31 has Meets slides, and no Gap row is on one."""
+    deck = _results_deck(path)
+    if deck is None:
+        pytest.skip("pending or exempt")
+    if path.parent.name in STATUS_PENDING:
+        pytest.skip(f"status check pending: {STATUS_PENDING[path.parent.name]}")
+    statuses = [slide_status(x) for x in main_slides(deck)]
+    assert any(statuses), "no slide carries a 'Result: <status>' (pill or note): the status check would run on nothing"
+
+
+@pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
+def test_decision_references_name_their_row(path):
+    """Every '(decision N)' on a slide is the row of the decision table whose evidence is that slide, or a slide
+    of the same bottom-line row (the dependents listed under it)."""
+    deck = _results_deck(path)
+    if deck is None:
+        pytest.skip("pending or exempt")
+    table = _decision_table(deck)
+    groups = _slide_groups(deck)
+    for i, sl in enumerate(deck["slides"], 1):
+        if str(sl.get("title", "")).startswith("Decisions"):
+            continue
+        for t in body_texts(sl) + [str(sl.get("note", ""))]:
+            for n in re.findall(r"\(decision (\d+)", t):
+                n = int(n)
+                assert n in table, f"slide {i} {sl.get('title')!r}: decision {n} is not a row of the decision table {sorted(table)}"
+                m = re.search(r"Slide (\d+)", str(table[n][-1]))
+                assert m, f"decision {n}: its evidence cell names no slide"
+                ev = int(m.group(1))
+                same = i == ev or any(i in g and ev in g for g in groups)
+                assert same, (f"slide {i} {sl.get('title')!r} says 'decision {n}' ({table[n][0]!r}), whose evidence is slide {ev}, "
+                              "not this slide or one of its bottom-line row")
+
+
+@pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
+def test_method_references_point_into_the_methods_section(path):
+    """'Method N: name, slide K' points at a slide of the Methods section (between its divider and the results
+    divider) that carries the tag 'Method N'."""
+    deck = _results_deck(path)
+    if deck is None:
+        pytest.skip("pending or exempt")
+    span = _methods_span(deck)
+    assert span
+    found = 0
+    for i, sl in enumerate(deck["slides"], 1):
+        for t in body_texts(sl):
+            for n, k in re.findall(r"Method (\d+)[^,;]*, slide (\d+)", t):
+                found += 1
+                k = int(k)
+                assert span[0] + 1 < k <= span[1], f"slide {i}: 'Method {n}, slide {k}' is outside the Methods section {span[0] + 2} to {span[1]}"
+                assert str(deck["slides"][k - 1].get("tag", "")).startswith(f"Method {n}"), \
+                    f"slide {i}: slide {k} does not carry the tag 'Method {n}'"
+    assert found, "no 'Method N, slide K' reference to check"
 
 
 @pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
