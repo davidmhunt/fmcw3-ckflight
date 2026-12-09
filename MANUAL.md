@@ -156,6 +156,16 @@ Convention: [`analysis/README.md`](analysis/README.md).
   report text. The deck layouts `outline` (per-slide `col_x`/`col_w`, text cells), `summary` (`pills`, `val_w`, `size`) and the new
   `figure_table` (figure over a table with highlighted rows) are in `tools/deck_template.py`; `tests/test_requirements_deck.py`
   checks the plain text and the slide list.
+- **Deck pictures** (`tools/pictures.py`, ana-10): the pictures the "Methods" slides of every analysis deck use.
+  `sch_crop(root_sch, refs, out, cache_dir)` crops the sheet that holds the refs from the headless PDF export
+  (`kicad-cli sch export pdf`, Ghostscript) with each part boxed; `board_picture(pcb, refs, out, cache_dir, zoom=)` draws the
+  board with the footprints red (pcbnew, read only); `circuit_diagram(path, out, labels)` draws a ladder circuit from a
+  committed `.cir` or `.asc`, each part labelled with its value and the KiCad refdes in `labels`. They reuse
+  `sch_geom.py` and `board_geom.py` of `analysis/13_parts_final`. By hand:
+  `./run uv run python tools/pictures.py sch kicad/fmcw3.kicad_sch out.png C64 FB11`,
+  `./run --native uv run python tools/pictures.py board kicad/fmcw3.kicad_pcb out.png U17 U18 --zoom 12`,
+  `./run uv run python tools/pictures.py circuit analysis/31_power/sim/hotplug_jack.cir out.png V1="adapter (CON2)"`
+  (output paths inside the repository for the Docker mode). `tests/test_pictures.py` checks that every netlist element is drawn.
 - **Findings register**: edit `analysis/30_requirements/findings_register.yaml`, then
   `./run uv run python analysis/30_requirements/render_findings.py` rewrites
   [`docs/findings.md`](docs/findings.md) (`--check` fails when it is stale).
