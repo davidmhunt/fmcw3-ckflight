@@ -485,3 +485,134 @@ def test_tx_and_lo_corners_are_read_from_the_minimum_and_maximum_columns(by):
     assert c["low"] == dict(vco=-1.0, pa_gain=29.5, pa_p1db=29.5)
     assert c["high"] == dict(vco=None, pa_gain=36.0, pa_p1db=29.5)
     assert c["low"]["pa_gain"] == f(by["pa"]["gain_min_db"]) and c["high"]["pa_gain"] == f(by["pa"]["gain_max_db"])
+
+
+# ---- the coupler Z1 and the /LO route (step 3, finding R6) ----------------------------------------------------
+import json  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def cp():
+    return _load("coupler_rfchain", DIR / "coupler.py")
+
+
+@pytest.fixture(scope="module")
+def cres():
+    return json.loads((DIR / "coupler.json").read_text())
+
+
+@pytest.fixture(scope="module")
+def csim():
+    return json.loads((DIR / "data" / "coupler_sim.json").read_text())
+
+
+def test_the_coupler_footprint_is_the_one_the_netlist_names(bs):
+    geo = json.loads((DIR / "data" / "coupler_geometry.json").read_text())
+    assert geo["footprint"] == "Footprints:Directional_Coupler_15dB_0.169mm_v2" and geo["ref"] == "Z1"
+    nets = {p["num"]: p["net"] for p in geo["pads"]}
+    assert nets == {"1": "Net-(U14-RFOUT)", "2": "Net-(U15-Pad1)", "3": "Net-(U3-Pad2)", "4": "Net-(R17-Pad2)"}
+    chain = yaml.safe_load((DIR / "chain.yaml").read_text())["stages"]["coupler"]["ports"]
+    assert chain["in"] == {"Z1.1": nets["1"]} and chain["out_coupled"] == {"Z1.3": nets["3"]}
+    assert chain["out_through"] == {"Z1.2": nets["2"]} and chain["isolated"] == {"Z1.4": nets["4"]}
+    assert geo["l2_covered_share_under_copper"] == 1.0          # the model's solid ground plane is the board's
+
+
+def test_coupler_run_conserves_power(csim):
+    import numpy as np
+    for name, r in csim["cases"].items():
+        p = sum(10 ** (np.array(r["db"][k]) / 10) for k in ("s11", "s21", "s31", "s41"))
+        assert p.max() <= 1.02, name                  # nothing is created (2 % for the finite run time)
+        f = np.array(r["f_hz"])
+        band = (f >= 5.5e9) & (f <= 6.0e9)
+        assert p[band].min() >= 0.93, name            # lossless model: little leaves by radiation
+
+
+def test_the_coupled_wave_follows_the_quarter_wave_law_with_the_electrical_length_of_the_line(csim):
+    """Independent of the field solve's own numbers: a weakly coupled backward coupler has |S31| = k sin(theta), theta the
+    electrical length (90 degrees at the quarter-wave frequency f_q). The frequency dependence of the run fixes f_q
+    (from |S31| at 7.0 against 5.0 GHz); that f_q must equal the quarter-wave frequency of the 8.17 mm coupled strip
+    from Hammerstad's closed form for eps_eff of a 0.17 mm strip on 0.0994 mm of Er 4.1, to within the 10 % that the
+    even and odd modes and the open ends move it. The k that results must also reproduce the run's S31 at 5.8 GHz."""
+    import numpy as np
+    geo = json.loads((DIR / "data" / "coupler_geometry.json").read_text())
+    top = [p for p in geo["polys_fcu"][1] if p[1] <= 0.0]
+    length_mm = max(p[0] for p in top) - min(p[0] for p in top)
+    h, er, w = 0.0994, 4.1, 0.17
+    eps_eff = (er + 1) / 2 + (er - 1) / 2 / math.sqrt(1 + 12 * h / w)          # Hammerstad
+    f_q_closed = 299792458.0 / (4 * length_mm * 1e-3 * math.sqrt(eps_eff)) / 1e9
+    r = csim["cases"]["bare_fine"]
+    f = np.array(r["f_hz"]) / 1e9
+    a = 10 ** (np.array(r["db"]["s31"]) / 20)
+    ratio = np.interp(7.0, f, a) / np.interp(5.0, f, a)
+    grid = np.arange(3.5, 7.0, 0.005)
+    f_q = grid[int(np.argmin([abs(math.sin(math.pi / 2 * 7.0 / g) / math.sin(math.pi / 2 * 5.0 / g) - ratio) for g in grid]))]
+    assert abs(f_q - f_q_closed) < 0.1 * f_q_closed, (f_q, f_q_closed)
+    k = np.interp(5.8, f, a) / math.sin(math.pi / 2 * 5.8 / f_q)
+    for fx in (5.2, 6.4):                                                         # the law with k from 5.8 GHz predicts the run
+        assert 20 * math.log10(k * math.sin(math.pi / 2 * fx / f_q)) == pytest.approx(
+            20 * math.log10(np.interp(fx, f, a)), abs=0.3)
+
+
+def test_through_loss_is_at_least_the_ideal_coupler_loss(cres):
+    """A lossless matched coupler with coupling C passes 1 - 10^(-C/10) of the power: the field solve cannot beat it."""
+    for name in ("bare", "mask_thin", "mask_thick"):
+        for f, r in cres["cases"][name]["spots"].items():
+            ideal = -10 * math.log10(1 - 10 ** (-r["coupling_db"] / 10))
+            assert r["through_loss_lossless_db"] >= ideal - 0.02, (name, f)
+            assert r["through_loss_lossless_db"] < ideal + 0.35, (name, f)
+
+
+def test_directivity_is_isolation_minus_coupling(cres):
+    for name, c in cres["cases"].items():
+        for f, r in c["spots"].items():
+            assert r["directivity_db"] == pytest.approx(r["isolation_db"] - r["coupling_db"], abs=0.011)
+
+
+def test_line_loss_per_mm_against_the_closed_form_of_a_microstrip(cp):
+    """Dielectric loss (Pozar 3.30 form with the filling factor) plus conductor loss (skin effect, Rs/(Z0 w) with a 1.3
+    factor for the crowding at a narrow strip), on analysis 18's own eps_eff, Z0, width and loss tangent."""
+    st = yaml.safe_load((ROOT / "analysis/18_impedance/stackups.yaml").read_text())
+    jl = next(v for k, v in st["stackups"].items() if "jlc" in k) if "stackups" in st else None
+    tand = (jl or {}).get("tand", 0.02)
+    er = 4.1
+    rows = [r for r in csv.DictReader((ROOT / "analysis/18_impedance/data/impedance_2rx.csv").open())
+            if r["board"] == "2rx" and r["layer"] == "F.Cu" and r["width_mm"] == "0.17" and r["er_eff"]]
+    eeff, z0 = float(rows[0]["er_eff"]), float(rows[0]["z_jlc_ohm"])
+    f, c = 5.8e9, 299792458.0
+    lam0 = c / f
+    a_d = 8.686 * math.pi * f * math.sqrt(eeff) / c * (er / eeff) * (eeff - 1) / (er - 1) * tand      # dB/m
+    rs = math.sqrt(math.pi * f * 4e-7 * math.pi / 5.8e7)
+    a_c = 8.686 * 1.3 * rs / (z0 * 0.17e-3)                                                          # dB/m
+    expect = (a_d + a_c) / 1000
+    got, n = cp.loss_per_mm()
+    assert n >= 3
+    assert got == pytest.approx(expect, rel=0.4), (got, expect)
+
+
+def test_lo_route_loss_is_its_length_at_the_line_loss_plus_the_via_runs(cp):
+    """A second route to the same number: the track lengths of analysis 18's segment file (a different file) at the
+    median dB/mm, plus the two via runs."""
+    lo = cp.lo_path()
+    per_mm, _ = cp.loss_per_mm()
+    segs = [r for r in csv.DictReader((ROOT / "analysis/18_impedance/data/segments_2rx.csv").open()) if r["net"] in cp.LO_NETS]
+    imp = [r for r in csv.DictReader((ROOT / "analysis/18_impedance/data/impedance_2rx.csv").open())
+           if r["board"] == "2rx" and r["net"] in cp.LO_NETS and r["kind"] == "track"]
+    length = sum(float(r["length_mm"]) for r in imp)
+    assert length <= sum(float(r["length_mm"]) for r in segs) + 1e-6
+    assert lo["track_loss_db"] == pytest.approx(length * per_mm, rel=0.2)
+    assert 0 < lo["via_total_db"] < 0.2 and lo["total_db"] == pytest.approx(lo["track_loss_db"] + lo["via_total_db"], abs=0.006)
+
+
+def test_coupler_files_are_current_and_the_command_line_works(cp, cres):
+    out = subprocess.run(["python3", str(DIR / "coupler.py"), "--help"], capture_output=True, text=True)
+    assert out.returncode == 0 and "--set" in out.stdout and "--check" in out.stdout
+    assert json.loads(json.dumps(cp.compute({}))) == cres
+    # what-if: a different headline case changes the printed drop and nothing is written
+    alt = cp.compute({"case": "mask_thick"})
+    assert alt["lo_drop_from_pa_output_db"] != cres["lo_drop_from_pa_output_db"]
+
+
+def test_the_as_built_case_is_the_bare_one_because_the_board_opens_the_mask(cres):
+    geo = json.loads((DIR / "data" / "coupler_geometry.json").read_text())
+    assert geo["mask_openings_over_coupler"]["share_of_copper_under_an_opening"] > 0.95
+    assert cres["as_built_case"] == "bare"

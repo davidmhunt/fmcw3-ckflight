@@ -1,0 +1,424 @@
+{
+ "anchors": "no measured S-parameters of Z1 exist; the closed-form figure of the reviewer (about 19 dB) and the 15 dB of the footprint name are the comparison (finding R6); a VNA on the first board settles it",
+ "as_built_case": "bare",
+ "as_built_reason": "the board draws F.Mask openings 0.85 mm wide over 100% of the coupler copper (finding R7)",
+ "cases": {
+  "bare": {
+   "coupling_band_5p6_5p9_db": [
+    20.75,
+    20.99
+   ],
+   "setup": {
+    "case": "bare",
+    "cells": [
+     163,
+     152,
+     17
+    ],
+    "domain_mm": [
+     [
+      -7.0,
+      7.0
+     ],
+     [
+      -1.6,
+      3.2
+     ],
+     [
+      0,
+      1.6
+     ]
+    ],
+    "mask_er": null,
+    "mask_um": null,
+    "mesh_step_mm": 0.12,
+    "substrate_er": 4.1,
+    "substrate_mm": 0.0994,
+    "track_mm": 0.17
+   },
+   "spots": {
+    "5.60": {
+     "coupling_db": 20.75,
+     "coupling_with_line_loss_db": 20.99,
+     "directivity_db": 5.43,
+     "isolation_db": 26.18,
+     "power_left_pct": 0.13,
+     "return_loss_db": 29.8,
+     "through_loss_db": 0.29,
+     "through_loss_lossless_db": 0.058
+    },
+    "5.80": {
+     "coupling_db": 20.9,
+     "coupling_with_line_loss_db": 21.14,
+     "directivity_db": 4.99,
+     "isolation_db": 25.89,
+     "power_left_pct": 0.17,
+     "return_loss_db": 29.9,
+     "through_loss_db": 0.29,
+     "through_loss_lossless_db": 0.059
+    },
+    "5.90": {
+     "coupling_db": 20.99,
+     "coupling_with_line_loss_db": 21.23,
+     "directivity_db": 4.75,
+     "isolation_db": 25.75,
+     "power_left_pct": 0.19,
+     "return_loss_db": 29.9,
+     "through_loss_db": 0.29,
+     "through_loss_lossless_db": 0.059
+    }
+   },
+   "z_port_ohm": [
+    53.3,
+    52.6,
+    52.8,
+    52.4
+   ]
+  },
+  "bare_coarse": {
+   "coupling_band_5p6_5p9_db": [
+    21.08,
+    21.37
+   ],
+   "setup": {
+    "case": "bare_coarse",
+    "cells": [
+     102,
+     98,
+     17
+    ],
+    "domain_mm": [
+     [
+      -7.0,
+      7.0
+     ],
+     [
+      -1.6,
+      3.2
+     ],
+     [
+      0,
+      1.6
+     ]
+    ],
+    "mask_er": null,
+    "mask_um": null,
+    "mesh_step_mm": 0.18,
+    "substrate_er": 4.1,
+    "substrate_mm": 0.0994,
+    "track_mm": 0.17
+   },
+   "spots": {
+    "5.60": {
+     "coupling_db": 21.08,
+     "coupling_with_line_loss_db": 21.32,
+     "directivity_db": 6.32,
+     "isolation_db": 27.4,
+     "power_left_pct": 0.21,
+     "return_loss_db": 25.8,
+     "through_loss_db": 0.3,
+     "through_loss_lossless_db": 0.063
+    },
+    "5.80": {
+     "coupling_db": 21.26,
+     "coupling_with_line_loss_db": 21.5,
+     "directivity_db": 5.87,
+     "isolation_db": 27.14,
+     "power_left_pct": 0.24,
+     "return_loss_db": 25.8,
+     "through_loss_db": 0.3,
+     "through_loss_lossless_db": 0.063
+    },
+    "5.90": {
+     "coupling_db": 21.37,
+     "coupling_with_line_loss_db": 21.6,
+     "directivity_db": 5.64,
+     "isolation_db": 27.01,
+     "power_left_pct": 0.24,
+     "return_loss_db": 25.8,
+     "through_loss_db": 0.3,
+     "through_loss_lossless_db": 0.063
+    }
+   },
+   "z_port_ohm": [
+    53.5,
+    52.1,
+    51.2,
+    51.0
+   ]
+  },
+  "bare_fine": {
+   "coupling_band_5p6_5p9_db": [
+    20.64,
+    20.87
+   ],
+   "setup": {
+    "case": "bare_fine",
+    "cells": [
+     193,
+     181,
+     17
+    ],
+    "domain_mm": [
+     [
+      -7.0,
+      7.0
+     ],
+     [
+      -1.6,
+      3.2
+     ],
+     [
+      0,
+      1.6
+     ]
+    ],
+    "mask_er": null,
+    "mask_um": null,
+    "mesh_step_mm": 0.09,
+    "substrate_er": 4.1,
+    "substrate_mm": 0.0994,
+    "track_mm": 0.17
+   },
+   "spots": {
+    "5.60": {
+     "coupling_db": 20.64,
+     "coupling_with_line_loss_db": 20.88,
+     "directivity_db": 4.97,
+     "isolation_db": 25.61,
+     "power_left_pct": 0.33,
+     "return_loss_db": 34.8,
+     "through_loss_db": 0.3,
+     "through_loss_lossless_db": 0.066
+    },
+    "5.80": {
+     "coupling_db": 20.78,
+     "coupling_with_line_loss_db": 21.02,
+     "directivity_db": 4.53,
+     "isolation_db": 25.32,
+     "power_left_pct": 0.35,
+     "return_loss_db": 34.5,
+     "through_loss_db": 0.3,
+     "through_loss_lossless_db": 0.066
+    },
+    "5.90": {
+     "coupling_db": 20.87,
+     "coupling_with_line_loss_db": 21.1,
+     "directivity_db": 4.3,
+     "isolation_db": 25.17,
+     "power_left_pct": 0.35,
+     "return_loss_db": 34.4,
+     "through_loss_db": 0.3,
+     "through_loss_lossless_db": 0.066
+    }
+   },
+   "z_port_ohm": [
+    54.0,
+    52.8,
+    53.0,
+    52.6
+   ]
+  },
+  "mask_thick": {
+   "coupling_band_5p6_5p9_db": [
+    19.6,
+    19.94
+   ],
+   "setup": {
+    "case": "mask_thick",
+    "cells": [
+     163,
+     152,
+     17
+    ],
+    "domain_mm": [
+     [
+      -7.0,
+      7.0
+     ],
+     [
+      -1.6,
+      3.2
+     ],
+     [
+      0,
+      1.6
+     ]
+    ],
+    "mask_er": 3.8,
+    "mask_um": 30.5,
+    "mesh_step_mm": 0.12,
+    "substrate_er": 4.1,
+    "substrate_mm": 0.0994,
+    "track_mm": 0.17
+   },
+   "spots": {
+    "5.60": {
+     "coupling_db": 19.6,
+     "coupling_with_line_loss_db": 19.83,
+     "directivity_db": 13.52,
+     "isolation_db": 33.12,
+     "power_left_pct": 0.23,
+     "return_loss_db": 30.6,
+     "through_loss_db": 0.3,
+     "through_loss_lossless_db": 0.064
+    },
+    "5.80": {
+     "coupling_db": 19.82,
+     "coupling_with_line_loss_db": 20.05,
+     "directivity_db": 13.04,
+     "isolation_db": 32.85,
+     "power_left_pct": 0.25,
+     "return_loss_db": 30.6,
+     "through_loss_db": 0.3,
+     "through_loss_lossless_db": 0.063
+    },
+    "5.90": {
+     "coupling_db": 19.94,
+     "coupling_with_line_loss_db": 20.17,
+     "directivity_db": 12.78,
+     "isolation_db": 32.72,
+     "power_left_pct": 0.26,
+     "return_loss_db": 30.7,
+     "through_loss_db": 0.3,
+     "through_loss_lossless_db": 0.062
+    }
+   },
+   "z_port_ohm": [
+    50.7,
+    50.1,
+    50.2,
+    49.9
+   ]
+  },
+  "mask_thin": {
+   "coupling_band_5p6_5p9_db": [
+    20.07,
+    20.37
+   ],
+   "setup": {
+    "case": "mask_thin",
+    "cells": [
+     163,
+     152,
+     17
+    ],
+    "domain_mm": [
+     [
+      -7.0,
+      7.0
+     ],
+     [
+      -1.6,
+      3.2
+     ],
+     [
+      0,
+      1.6
+     ]
+    ],
+    "mask_er": 3.8,
+    "mask_um": 15.2,
+    "mesh_step_mm": 0.12,
+    "substrate_er": 4.1,
+    "substrate_mm": 0.0994,
+    "track_mm": 0.17
+   },
+   "spots": {
+    "5.60": {
+     "coupling_db": 20.07,
+     "coupling_with_line_loss_db": 20.3,
+     "directivity_db": 9.11,
+     "isolation_db": 29.18,
+     "power_left_pct": 0.21,
+     "return_loss_db": 30.2,
+     "through_loss_db": 0.3,
+     "through_loss_lossless_db": 0.062
+    },
+    "5.80": {
+     "coupling_db": 20.26,
+     "coupling_with_line_loss_db": 20.49,
+     "directivity_db": 8.64,
+     "isolation_db": 28.9,
+     "power_left_pct": 0.24,
+     "return_loss_db": 30.3,
+     "through_loss_db": 0.3,
+     "through_loss_lossless_db": 0.061
+    },
+    "5.90": {
+     "coupling_db": 20.37,
+     "coupling_with_line_loss_db": 20.6,
+     "directivity_db": 8.39,
+     "isolation_db": 28.76,
+     "power_left_pct": 0.24,
+     "return_loss_db": 30.3,
+     "through_loss_db": 0.3,
+     "through_loss_lossless_db": 0.061
+    }
+   },
+   "z_port_ohm": [
+    51.6,
+    51.0,
+    51.2,
+    50.8
+   ]
+  }
+ },
+ "headline_case": "bare",
+ "limits_of_validity": "5.0 to 6.5 GHz on JLC06161H-3313 with the dielectric constants of analysis 18; ground pour, board edge and SMA launch not modelled; no copper thickness; lossless in the field solve",
+ "line_loss": {
+  "db": 0.24,
+  "db_per_mm": 0.0274,
+  "length_mm": 8.57,
+  "rows_used": 45,
+  "source": "analysis/18_impedance/data/impedance_2rx.csv: median loss_jlc_db / length_mm of the 0.17 mm F.Cu microstrip rows"
+ },
+ "lo_drop_from_pa_output_db": {
+  "5.60": 21.8,
+  "5.80": 22.0,
+  "5.90": 22.1
+ },
+ "lo_drop_note": "coupling (with line loss) plus the route loss of the nets Net-(U3-Pad2) and /LO and the two vias; the 6 dB pad U3, the balun U26 and the DC blocks are separate stages of the level plan",
+ "lo_path": {
+  "nets": {
+   "/LO": {
+    "length_mm": 27.99,
+    "loss_board_file_db": 0.7684,
+    "loss_jlc_db": 0.7677,
+    "segments": 13
+   },
+   "Net-(U3-Pad2)": {
+    "length_mm": 1.084,
+    "loss_board_file_db": 0.0298,
+    "loss_jlc_db": 0.0298,
+    "segments": 2
+   }
+  },
+  "source": "analysis/18_impedance/data/impedance_2rx.csv (loss_jlc_db of the track rows of the nets Net-(U3-Pad2), /LO, JLC06161H-3313) and data/sim_via.json (S21 of F1 and F2 at 5.8 GHz, openEMS)",
+  "total_board_file_db": 0.85,
+  "total_db": 0.85,
+  "track_loss_db": 0.797,
+  "via_loss_db": {
+   "F1": 0.0459,
+   "F2": 0.0055
+  },
+  "via_total_db": 0.051
+ },
+ "model": "JLC06161H-3313 prepreg 3313 0.0994 mm Er 4.1 over a solid L2 plane, zero-thickness PEC, lossless, 4 microstrip ports of the board's own track width, port 1 excited; ground pour, board edge and SMA launch not modelled",
+ "nominal_coupling_db": 15.0,
+ "nominal_source": "footprint name Directional_Coupler_15dB_0.169mm_v2",
+ "uncertainty": {
+  "frequency_spread_coupling_db_as_built": 0.24,
+  "mask_spread_coupling_db_5p8": 1.08,
+  "mesh_spread_coupling_db_5p8": 0.48,
+  "mesh_spread_directivity_db_5p8": 1.34,
+  "mesh_trend": "coupling at 5.8 GHz of the bare case at the mesh steps 0.18, 0.12 and 0.09 mm (mesh_trend_db, in that order): the headline is the 0.12 mm run and the finest run lies within the stated spread",
+  "mesh_trend_db": [
+   21.26,
+   20.9,
+   20.78
+  ],
+  "note": "mesh: bare at 0.18, 0.12 and 0.09 mm; mask: bare, 15 um and 30 um of mask; the line loss is analysis 18's estimate (JLC stackup, lossy FR4 tan delta of that analysis); its uncertainty is not stated there"
+ },
+ "version": 1
+}

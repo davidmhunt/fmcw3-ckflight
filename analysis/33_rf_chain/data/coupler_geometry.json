@@ -1,0 +1,299 @@
+{
+ "board": "kicad/fmcw3.kicad_pcb",
+ "extent_x_mm": [
+  -4.4,
+  4.17
+ ],
+ "extent_y_mm": [
+  -0.369,
+  0.34
+ ],
+ "fcu_ground_nearest_at_mm": [
+  -3.85,
+  0.5
+ ],
+ "fcu_ground_nearest_mm": 0.16,
+ "footprint": "Footprints:Directional_Coupler_15dB_0.169mm_v2",
+ "frame": "local, mm, KiCad y down, origin at the footprint origin, no rotation",
+ "l2_covered_share_under_copper": 1.0,
+ "mask_openings_over_coupler": {
+  "arcs": 4,
+  "copper_samples": 1171,
+  "note": "F.Mask graphic strokes of the board file within 0.5 mm of the coupler; the footprint itself draws only its four pad openings (no fp_line on a mask layer). R7 of docs/findings.md",
+  "share_of_copper_under_an_opening": 1.0,
+  "strokes": [
+   {
+    "from_mm": [
+     -4.41,
+     -0.285
+    ],
+    "to_mm": [
+     3.935,
+     -0.285
+    ],
+    "width_mm": 0.85
+   },
+   {
+    "from_mm": [
+     -4.315,
+     0.3
+    ],
+    "to_mm": [
+     -4.315,
+     1.355
+    ],
+    "width_mm": 0.85
+   },
+   {
+    "from_mm": [
+     -4.165,
+     0.025
+    ],
+    "to_mm": [
+     3.935,
+     0.025
+    ],
+    "width_mm": 0.85
+   },
+   {
+    "from_mm": [
+     4.085,
+     -0.045
+    ],
+    "to_mm": [
+     4.085,
+     0.755
+    ],
+    "width_mm": 0.85
+   },
+   {
+    "from_mm": [
+     4.105,
+     -0.285
+    ],
+    "to_mm": [
+     3.935,
+     -0.285
+    ],
+    "width_mm": 0.85
+   },
+   {
+    "from_mm": [
+     4.395,
+     -0.408
+    ],
+    "to_mm": [
+     4.442,
+     -0.455
+    ],
+    "width_mm": 0.85
+   }
+  ]
+ },
+ "note": "F.Cu ground pour is not modelled: it lies at least fcu_ground_nearest_mm from the coupler copper",
+ "origin_board_mm": [
+  188.625,
+  74.885
+ ],
+ "pads": [
+  {
+   "angle": 90.0,
+   "at": [
+    -4.1175,
+    -0.2845
+   ],
+   "layers": [
+    "F.Cu",
+    "F.Mask",
+    "F.Paste"
+   ],
+   "net": "Net-(U14-RFOUT)",
+   "num": "1",
+   "rect": [
+    -4.2,
+    -4.035,
+    -0.369,
+    -0.2
+   ],
+   "size": [
+    0.169,
+    0.165
+   ]
+  },
+  {
+   "angle": 90.0,
+   "at": [
+    3.885,
+    -0.2845
+   ],
+   "layers": [
+    "F.Cu",
+    "F.Mask",
+    "F.Paste"
+   ],
+   "net": "Net-(U15-Pad1)",
+   "num": "2",
+   "rect": [
+    3.8,
+    3.97,
+    -0.369,
+    -0.2
+   ],
+   "size": [
+    0.169,
+    0.17
+   ]
+  },
+  {
+   "angle": 0.0,
+   "at": [
+    -4.315,
+    0.345
+   ],
+   "layers": [
+    "F.Cu",
+    "F.Mask",
+    "F.Paste"
+   ],
+   "net": "Net-(U3-Pad2)",
+   "num": "3",
+   "rect": [
+    -4.4,
+    -4.23,
+    0.29,
+    0.4
+   ],
+   "size": [
+    0.17,
+    0.11
+   ]
+  },
+  {
+   "angle": 0.0,
+   "at": [
+    4.085,
+    0.355
+   ],
+   "layers": [
+    "F.Cu",
+    "F.Mask",
+    "F.Paste"
+   ],
+   "net": "Net-(R17-Pad2)",
+   "num": "4",
+   "rect": [
+    4.0,
+    4.17,
+    0.31,
+    0.4
+   ],
+   "size": [
+    0.17,
+    0.09
+   ]
+  }
+ ],
+ "polys_fcu": [
+  [
+   [
+    3.85,
+    -0.2
+   ],
+   [
+    -4.07,
+    -0.2
+   ],
+   [
+    -4.07,
+    -0.369
+   ],
+   [
+    3.85,
+    -0.369
+   ]
+  ],
+  [
+   [
+    4.0,
+    0.34
+   ],
+   [
+    4.0,
+    0.11
+   ],
+   [
+    -4.23,
+    0.11
+   ],
+   [
+    -4.23,
+    0.34
+   ],
+   [
+    -4.4,
+    0.34
+   ],
+   [
+    -4.4,
+    0.14
+   ],
+   [
+    -4.2,
+    -0.06
+   ],
+   [
+    0.0,
+    -0.061353
+   ],
+   [
+    3.97,
+    -0.06
+   ],
+   [
+    4.17,
+    0.14
+   ],
+   [
+    4.17,
+    0.34
+   ]
+  ]
+ ],
+ "ports": {
+  "1": "input (U14 RFOUT)",
+  "2": "through (SMA U15)",
+  "3": "coupled (LO pad U3)",
+  "4": "isolated (R17)"
+ },
+ "ref": "Z1",
+ "tracks_at_pads": {
+  "1": {
+   "toward_mm": [
+    -3.876,
+    -0.285
+   ],
+   "width_mm": 0.17
+  },
+  "2": {
+   "toward_mm": [
+    3.935,
+    -0.285
+   ],
+   "width_mm": 0.17
+  },
+  "3": {
+   "toward_mm": [
+    -4.315,
+    1.355
+   ],
+   "width_mm": 0.17
+  },
+  "4": {
+   "toward_mm": [
+    4.085,
+    0.962
+   ],
+   "width_mm": 0.17
+  }
+ }
+}

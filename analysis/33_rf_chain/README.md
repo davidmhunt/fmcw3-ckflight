@@ -27,6 +27,53 @@ written: `./run uv run python analysis/33_rf_chain/splitter.py --set gamma_load=
 refdes of the arms (`R9`, `R11`, `R12`), `term_ohm`, `gamma_load`, `gamma_vco`, `gamma_tx`. Tests: `tests/test_rf_chain.py`
 (an independent nodal circuit solve, the closed form of an ideal star, the termination divider, the levels by hand).
 
+Done (ana-03 step 3, finding R6): the printed coupler Z1 is computed, not taken from its footprint name. Three
+files, run in this order:
+
+```
+./run --native uv run python analysis/33_rf_chain/coupler_geometry.py        # the board file to data/coupler_geometry.json
+./run --sim-batch python3 analysis/33_rf_chain/coupler_sim.py [--case NAME] [--force]   # openEMS, to data/coupler_sim.json
+./run --native uv run python analysis/33_rf_chain/coupler.py [--show [CASE]] [--check] [--set NAME=VALUE]   # coupler.json
+```
+
+The openEMS run (`coupler_sim.py`, in the `fmcw3-sim` image, with the stackup constants of
+`analysis/18_impedance/sim_common.py`) models the footprint `Directional_Coupler_15dB_0.169mm_v2` as placed on the board:
+two zero-thickness PEC polygons on L1 (the 0.169 mm through line, pads 1 to 2, and the U-shaped coupled strip, pads 3 and 4,
+0.14 mm from it over 8.17 mm), 0.0994 mm of prepreg 3313 (Er 4.1) and the solid L2 plane under it (the board has 100 %
+ground copper there) as the domain floor. Four microstrip ports of the board's own 0.17 mm track width, port 1 excited:
+port 2 the through line, port 3 the pad on the input end (the coupled port to the LO pad U3), port 4 the isolated pad (R17).
+Ports 1 and 2 run along x, 3 and 4 along y, 1.6 to 1.8 mm long on 2 mm feed lines; S-parameters are against each port's own
+line impedance. The mesh is 0.12 mm (0.18 and 0.09 mm are the mesh-sensitivity runs; third-rule lines beside every strip
+edge, lines on every vertex, 0.025 mm in the substrate, a graded grid above it, the same z grid in every case); PML on the
+two x ends, Mur on the y ends and the top; every run ended at the -40 dB energy criterion. Four jobs at most in parallel,
+one thread each; a case is cached by the hash of its geometry, mask, frequencies and mesh in `runs/ana-03/coupler_cache/`
+(a rerun with the same inputs takes seconds; `--force` ignores it). Cases: `bare` (no mask: what the board file draws,
+because it carries 0.85 mm wide F.Mask openings over all of the coupler, finding R7), `mask_thin` and `mask_thick` (Er 3.8,
+0.0152 and 0.0305 mm: JLC's mask over the trace and over the substrate, `analysis/18_impedance/stackups.yaml`) and the mesh cases.
+Not modelled: the ground pour on L1 (nearest copper 0.16 mm from the coupler copper, at the foot of the port-3 leg), the board edge
+and SMA launch past port 2, copper thickness, loss in the field solve (the line loss is added by `coupler.py` from analysis
+18's dB/mm), the 49.9 ohm termination (port 4 is a 50 ohm port).
+
+Result (at 5.8 GHz; 5.6 and 5.9 GHz in `coupler.json`): coupling 20.9 dB for the bare coupler (0.5 dB of mesh spread,
+19.8 to 20.9 dB over the mask states; 0.2 dB across 5.6 to 5.9 GHz), against the 15 dB of the footprint name and the
+reviewer's closed form of about 19 dB; directivity about 5 dB bare (4.5 to 5.9 dB over the three meshes; 9 to 13 dB with the
+mask closed); through loss 0.06 dB in the field solve and 0.29 dB with the line loss of the 8 mm line (analysis 18's
+0.027 dB/mm), against the 0.5 dB assumed for the PA-to-SMA stage; the coupled power reaches the pad U3 22.0 dB below the PA
+output (coupling with its line loss, 0.80 dB of track on `Net-(U3-Pad2)` and `/LO` and 0.05 dB of the two layer-change vias of
+analysis 18): 7 dB below the 15 dB the level plan assumed for the coupled port. The simulated coupling follows the quarter-wave
+law k sin(theta) of a backward coupler with its quarter wave near 4.9 GHz (the closed form for the strip gives 5.2 GHz), so
+the 5.8 GHz value is on the falling side of the response. Range of validity: 5.0 to 6.5 GHz on JLC06161H-3313 with analysis
+18's dielectric constants. Anchor: none measured (a VNA on the first board settles it); the level plan carries the values as
+the minimum and maximum of the stage `coupler_cpl` at the next step. The run is recorded with
+`friday result write ana-03 --metric ... --file ...` (metrics and hashes); Verify checks the record and does not rerun it.
+`tests/test_rf_chain.py` checks it (power conservation, the quarter-wave law against Hammerstad's closed form, the ideal
+through loss, the line loss against a closed form of dielectric and skin-effect loss, the /LO route by a second route).
+
+What if (nothing written): `./run --native uv run python analysis/33_rf_chain/coupler.py --set case=mask_thick` (the drop
+if the mask openings are closed), `--set loss_per_mm=0.04` (a lossier track), `--set via_loss=0.1` (each via 0.1 dB);
+`--show mask_thin` prints one case. To change the geometry or the mask, edit `coupler_sim.py`'s `CASES` and rerun the
+sim line above (only the new case runs).
+
 ## Rebuild everything
 
 ```
@@ -77,6 +124,10 @@ trace, checked by a test:
   minus input level; fail below 0 dB, marginal below 3 dB. The assumptions the target set does not hold (RCS 1 m2
   and 100 m2 at 20 m, 13 dB detection SNR, 1 ns leakage delay, 700 kHz reference beat) are in `ASSUMED` in the
   script and in the JSON.
+- Coupler Z1 (step 3): `coupler_sim.py` is the openEMS model (`./run --sim-batch python3 analysis/33_rf_chain/coupler_sim.py`,
+  geometry in `sim/coupler_<case>.xml` for CSXCAD's viewer AppCSXCAD, which the image does not ship), described under
+  "Done (ana-03 step 3)" above; view the result with `coupler.py --show`. Probe: `data/coupler_sim.json` (S-parameter
+  curves 4.5 to 7.5 GHz per case) and `coupler.json` (coupling, isolation, directivity, through loss at 5.6, 5.8, 5.9 GHz).
 - ADF4158 phase detector: the datasheet limit is 32 MHz (adi-adf4158-datasheet p4 Table 1; p25 says the PFD
   cannot run above 32 MHz because of the speed of the sigma-delta circuit). The firmware runs 40 MHz / R = 1 =
   40 MHz (`FMCW3_App/src/helloworld.c`: `FREQ_REF` 40000000, `FREQ_PFD FREQ_REF / 1`, comment "max pfd is
