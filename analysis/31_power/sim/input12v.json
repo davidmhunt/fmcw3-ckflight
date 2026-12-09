@@ -527,11 +527,11 @@
     "recommendation_uF": 4.7,
     "ref": "U17",
     "ripple": {
-     "at_typ_mv": 20.464260604703256,
-     "at_worst_mv": 30.408083369972754,
+     "at_typ_mv": 38.084695095184784,
+     "at_worst_mv": 56.59049236834932,
      "basis": "Iout D (1 - D) / (C fsw), Iout the maximum rail current with the QPA9501 floor, C the derated local capacitance, fsw the minimum (0.95 MHz); D at the input voltage of the case",
      "fsw_hz": 950000.0,
-     "iout_max_a": 0.47501,
+     "iout_max_a": 0.88401,
      "rail": "1V0",
      "vout_v": 1.008
     },
@@ -857,7 +857,7 @@
    "hot_plug": "none",
    "over_voltage": "with a TVS: opens when the clamp conducts",
    "reverse": "with a TVS or diode across: opens",
-   "sizing": "hold current above 1.02 A at the part's hottest local temperature (the maximum 12 V input current at 11.4 V, loads.py, with the QPA9501 at its floor; larger when the PA current at the required power is known) and opening before the bead's 4 A and the jack's 5 A on a short or a reversed adapter that supplies them",
+   "sizing": "hold current above 1.12 A at the part's hottest local temperature (the maximum 12 V input current at 11.4 V, loads.py, with the QPA9501 at its floor; larger when the PA current at the required power is known) and opening before the bead's 4 A and the jack's 5 A on a short or a reversed adapter that supplies them",
    "what": "a fuse or resettable fuse in series ahead of the TVS and FB11"
   },
   "more_ceramics": {
@@ -873,18 +873,18 @@
    "hot_plug": "none",
    "over_voltage": "none unless the gate is clamped",
    "reverse": "blocks a reversed adapter",
-   "sizing": "Rds(on) at most 49 mohm for a 50 mV drop at 1.02 A (dissipation 51 mW); Vds at least 20 V; gate drive: |Vgs| at 11.4 V input is 11.4 V, so a part with Vgs rating of 20 V needs no clamp at 12.6 V and at a 24 V over-voltage needs one",
+   "sizing": "Rds(on) at most 45 mohm for a 50 mV drop at 1.12 A (dissipation 56 mW); Vds at least 20 V; gate drive: |Vgs| at 11.4 V input is 11.4 V, so a part with Vgs rating of 20 V needs no clamp at 12.6 V and at a 24 V over-voltage needs one",
    "what": "a series P-channel MOSFET (reverse polarity only), gate to ground with a Zener or divider to hold Vgs inside its limit"
   },
   "series_schottky": {
-   "allowed_vf_v": 0.45883984027355673,
-   "dissipation_w_per_vf_v": 1.0212,
+   "allowed_vf_v": 0.4841150453486236,
+   "dissipation_w_per_vf_v": 1.1185999999999998,
    "effect_on_headroom": "U21 headroom falls by the drop; it is the closest check to its limit",
    "hot_plug": "none (the peak is at the jack, before it)",
-   "i_max_a": 1.0212,
+   "i_max_a": 1.1185999999999998,
    "over_voltage": "none",
    "reverse": "blocks a reversed adapter",
-   "sizing": "forward drop at 1.02 A and the part's hottest local temperature at most 459 mV (the whole U21 worst-case headroom with the sheet's typical dropout curve at 125 C for its load, regulators.py), so a 0.45 V part leaves 9 mV; with the sheet's maximum dropout at the rated current, a bound for a 2.4 mA load, the headroom is already -16 mV; reverse rating at least 18.9 V (1.5 x the 12.6 V input)",
+   "sizing": "forward drop at 1.12 A and the part's hottest local temperature at most 484 mV (the whole U21 worst-case headroom with the sheet's typical dropout curve at 125 C for its load, regulators.py), so a 0.45 V part leaves 34 mV; with the sheet's maximum dropout at the rated current, a bound for a 2.4 mA load, the headroom is already 9 mV; reverse rating at least 18.9 V (1.5 x the 12.6 V input)",
    "what": "a series Schottky diode in the 12 V path (reverse polarity only)"
   },
   "tvs": {

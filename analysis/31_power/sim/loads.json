@@ -9,44 +9,94 @@
   "known": {
    "max": {
     "buck_eff": {
-     "1V0": 0.7499,
+     "1V0": 0.7462,
      "3V8": 0.8965,
      "5V6": 0.9153
     },
-    "buck_pin_W": {
-     "1V0": 0.6385,
+    "buck_eff_with_inductor": {
+     "1V0": 0.6684,
+     "3V8": 0.8541,
+     "5V6": 0.907
+    },
+    "buck_graph_pin_W": {
+     "1V0": 1.1941,
      "3V8": 5.0303,
      "5V6": 1.9247
     },
+    "buck_ic_loss_W": {
+     "1V0": 0.3031,
+     "3V8": 0.5208,
+     "5V6": 0.163
+    },
+    "buck_inductor_cu_W": {
+     "1V0": 0.1391,
+     "3V8": 0.2495,
+     "5V6": 0.0176
+    },
+    "buck_pin_W": {
+     "1V0": 1.3332,
+     "3V8": 5.2798,
+     "5V6": 1.9424
+    },
+    "buck_pout_W": {
+     "1V0": 0.8911,
+     "3V8": 4.5095,
+     "5V6": 1.7618
+    },
     "direct_12v_mA": 13.96,
-    "i12_at_min_supply_mA": 680.1,
-    "i12_mA": 646.8,
-    "p12_W": 7.761,
-    "p_bucks_in_W": 7.5935,
+    "i12_at_min_supply_mA": 764.4,
+    "i12_mA": 726.9,
+    "p12_W": 8.723,
+    "p_bucks_in_W": 8.5554,
     "rails_mA": {
-     "1V0": 475.01,
+     "1V0": 884.01,
      "3V8": 1184.05,
      "5V6": 314.6
     }
    },
    "typ": {
     "buck_eff": {
-     "1V0": 0.6266,
-     "3V8": 0.9339,
+     "1V0": 0.7217,
+     "3V8": 0.9084,
      "5V6": 0.904
     },
-    "buck_pin_W": {
-     "1V0": 0.1544,
-     "3V8": 1.9722,
+    "buck_eff_with_inductor": {
+     "1V0": 0.6898,
+     "3V8": 0.8901,
+     "5V6": 0.8982
+    },
+    "buck_graph_pin_W": {
+     "1V0": 0.507,
+     "3V8": 2.0275,
      "5V6": 1.3926
     },
+    "buck_ic_loss_W": {
+     "1V0": 0.1411,
+     "3V8": 0.1857,
+     "5V6": 0.1338
+    },
+    "buck_inductor_cu_W": {
+     "1V0": 0.0235,
+     "3V8": 0.0416,
+     "5V6": 0.009
+    },
+    "buck_pin_W": {
+     "1V0": 0.5305,
+     "3V8": 2.0691,
+     "5V6": 1.4016
+    },
+    "buck_pout_W": {
+     "1V0": 0.3659,
+     "3V8": 1.8417,
+     "5V6": 1.2589
+    },
     "direct_12v_mA": 11.61,
-    "i12_at_min_supply_mA": 320.3,
-    "i12_mA": 304.9,
-    "p12_W": 3.659,
-    "p_bucks_in_W": 3.5192,
+    "i12_at_min_supply_mA": 362.6,
+    "i12_mA": 345.0,
+    "p12_W": 4.14,
+    "p_bucks_in_W": 4.0012,
     "rails_mA": {
-     "1V0": 96.01,
+     "1V0": 363.01,
      "3V8": 483.58,
      "5V6": 224.8
     }
@@ -55,44 +105,94 @@
   "with_floor": {
    "max": {
     "buck_eff": {
-     "1V0": 0.7499,
+     "1V0": 0.7462,
      "3V8": 0.8965,
      "5V6": 0.9291
     },
-    "buck_pin_W": {
-     "1V0": 0.6385,
+    "buck_eff_with_inductor": {
+     "1V0": 0.6684,
+     "3V8": 0.8541,
+     "5V6": 0.9034
+    },
+    "buck_graph_pin_W": {
+     "1V0": 1.1941,
      "3V8": 5.0303,
      "5V6": 5.8139
     },
+    "buck_ic_loss_W": {
+     "1V0": 0.3031,
+     "3V8": 0.5208,
+     "5V6": 0.4122
+    },
+    "buck_inductor_cu_W": {
+     "1V0": 0.1391,
+     "3V8": 0.2495,
+     "5V6": 0.1656
+    },
+    "buck_pin_W": {
+     "1V0": 1.3332,
+     "3V8": 5.2798,
+     "5V6": 5.9796
+    },
+    "buck_pout_W": {
+     "1V0": 0.8911,
+     "3V8": 4.5095,
+     "5V6": 5.4018
+    },
     "direct_12v_mA": 13.96,
-    "i12_at_min_supply_mA": 1021.2,
-    "i12_mA": 970.9,
-    "p12_W": 11.65,
-    "p_bucks_in_W": 11.4827,
+    "i12_at_min_supply_mA": 1118.6,
+    "i12_mA": 1063.3,
+    "p12_W": 12.76,
+    "p_bucks_in_W": 12.5927,
     "rails_mA": {
-     "1V0": 475.01,
+     "1V0": 884.01,
      "3V8": 1184.05,
      "5V6": 964.6
     }
    },
    "typ": {
     "buck_eff": {
-     "1V0": 0.6266,
-     "3V8": 0.9339,
+     "1V0": 0.7217,
+     "3V8": 0.9084,
      "5V6": 0.9299
     },
-    "buck_pin_W": {
-     "1V0": 0.1544,
-     "3V8": 1.9722,
+    "buck_eff_with_inductor": {
+     "1V0": 0.6898,
+     "3V8": 0.8901,
+     "5V6": 0.9098
+    },
+    "buck_graph_pin_W": {
+     "1V0": 0.507,
+     "3V8": 2.0275,
      "5V6": 4.4855
     },
+    "buck_ic_loss_W": {
+     "1V0": 0.1411,
+     "3V8": 0.1857,
+     "5V6": 0.3147
+    },
+    "buck_inductor_cu_W": {
+     "1V0": 0.0235,
+     "3V8": 0.0416,
+     "5V6": 0.0987
+    },
+    "buck_pin_W": {
+     "1V0": 0.5305,
+     "3V8": 2.0691,
+     "5V6": 4.5843
+    },
+    "buck_pout_W": {
+     "1V0": 0.3659,
+     "3V8": 1.8417,
+     "5V6": 4.1709
+    },
     "direct_12v_mA": 11.61,
-    "i12_at_min_supply_mA": 591.6,
-    "i12_mA": 562.6,
-    "p12_W": 6.751,
-    "p_bucks_in_W": 6.6121,
+    "i12_at_min_supply_mA": 641.8,
+    "i12_mA": 610.3,
+    "p12_W": 7.323,
+    "p_bucks_in_W": 7.1838,
     "rails_mA": {
-     "1V0": 96.01,
+     "1V0": 363.01,
      "3V8": 483.58,
      "5V6": 744.8
     }
@@ -102,6 +202,8 @@
  "complete": false,
  "dc_max_a": 1.184045,
  "efficiency": {
+  "curve_frequency": "1.1 MHz: the fitted LMR51420YFDDCR (netlist MPN), not the 500 kHz curve",
+  "inductor_rule": "input power = Pout / eta (graph, no stated inductor) + I^2 DCR of the fitted inductor (0.178 ohm max, coilank p6), counted once; the converter's own loss is the graph's loss with nothing subtracted",
   "points": {
    "fig7-1": [
     [
@@ -190,11 +292,11 @@
   "use": {
    "1V0": {
     "max": "fig7-3",
-    "typ": "fig7-1"
+    "typ": "fig7-3"
    },
    "3V8": {
     "max": "fig7-3",
-    "typ": "fig7-1"
+    "typ": "fig7-3"
    },
    "5V6": {
     "max": "fig7-2",
@@ -239,8 +341,8 @@
   }
  },
  "fb11": {
-  "i12_max_at_min_supply_mA": 1021.2,
-  "margin_mA": 2978.8,
+  "i12_max_at_min_supply_mA": 1118.6,
+  "margin_mA": 2881.4,
   "rating_mA": 4000.0
  },
  "inductor": {
@@ -309,25 +411,25 @@
  "rails": {
   "1V0": {
    "complete": true,
-   "copper_loss_max_w": 0.040162602811391994,
-   "copper_loss_typ_w": 0.0016406530624079997,
-   "dc_margin_a": 1.0716586666666665,
-   "dc_max_a": 0.475008,
-   "dc_max_with_floor_a": 0.475008,
+   "copper_loss_max_w": 0.139101685643392,
+   "copper_loss_typ_w": 0.023455657374407995,
+   "dc_margin_a": 0.6626586666666664,
+   "dc_max_a": 0.884008,
+   "dc_max_with_floor_a": 0.884008,
    "dc_ok": true,
-   "dc_typ_a": 0.096006,
-   "dc_typ_with_floor_a": 0.096006,
-   "peak_margin_a": 1.6080174545454544,
+   "dc_typ_a": 0.363006,
+   "dc_typ_with_floor_a": 0.363006,
+   "peak_margin_a": 1.1990174545454544,
    "peak_max_a": {
-    "1.1 MHz": 0.490905520661157,
-    "500 kHz": 0.5099825454545455
+    "1.1 MHz": 0.899905520661157,
+    "500 kHz": 0.9189825454545455
    },
    "peak_ok": true,
    "peak_typ_a": {
-    "1.1 MHz": 0.11190352066115702,
-    "500 kHz": 0.13098054545454546
+    "1.1 MHz": 0.378903520661157,
+    "500 kHz": 0.3979805454545455
    },
-   "peak_worst_a": 0.5099825454545455,
+   "peak_worst_a": 0.9189825454545455,
    "ripple_nominal_L_pp_a": {
     "1.1 MHz": 0.025436033057851245,
     "500 kHz": 0.05595927272727274

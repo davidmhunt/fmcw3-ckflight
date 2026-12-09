@@ -31,16 +31,45 @@
   ]
  ],
  "estimate": {
-  "max_mA": 475,
+  "max_mA": 884,
   "max_parts": {
    "dynamic_report_mA": 79,
    "dynamic_scaled_mA": 316,
    "k_toggle": 4.0,
-   "static_ds181_mA": 159
+   "process_factor": 2.0,
+   "static_mA": 568,
+   "static_typical_process_mA": 284
   },
   "power_on_min_mA": 389,
-  "typ_how": "Vivado routed power report: Vccint 95 mA (79 dynamic + 16 static) + Vccbram 1 mA, junction 26.3 C",
-  "typ_mA": 96
+  "static_law": {
+   "anchor_ds181": {
+    "mA": 159,
+    "tj_c": 85.0
+   },
+   "anchor_vivado": {
+    "tj_c": 26.3,
+    "vccint_static_mA": 16
+   },
+   "doubling_c": 17.92,
+   "typical_process_mA": {
+    "100 C": 284,
+    "25 C": 16,
+    "50 C": 41,
+    "85 C": 159
+   }
+  },
+  "tj_c": {
+   "max": 100.0,
+   "typ": 100.0
+  },
+  "tj_limit_c": 100.0,
+  "tj_model_c": {
+   "max": 234.2,
+   "typ": 148.8
+  },
+  "tj_source": "sim/thermal.json, U30, required ambient, h = 10 W/m2K, clamped at the rated junction maximum",
+  "typ_how": "dynamic 79 mA of the Vivado routed power report (Vccint 79, Vccbram 0) + typical-process static 284 mA at Tj 100.0 C (DS181 159 mA at 85 C, doubling every 17.9 C)",
+  "typ_mA": 363
  },
  "firmware_commit": "1b354b58e57edc47f4b8c0ef2fc1b0c727c780cc",
  "firmware_repo": "davidmhunt/fmcw3-ckflight-fw",
@@ -87,7 +116,7 @@
  "source": "analysis/31_power/vccint.py; report copy sim/fw_power_routed.rpt; mA",
  "utilization_path": "FMCW3.runs/impl_1/top_module_utilization_placed.rpt",
  "worst_assumes": [
-  "static: DS181 ICCINTQ 155 mA + ICCBRAMQ 4 mA (85 C Tj figures, the highest static the sheet states)",
+  "static: DS181 ICCINTQ 155 mA + ICCBRAMQ 4 mA (typical process, 85 C Tj) carried to the model's junction by the law through Vivado's 16 mA at 26.3 C (doubling about every 18 C), times PROCESS_MAX = 2 for the process spread (an allowance: DS181 gives typical only, XPE could not be run)",
   "dynamic: the report's VCCINT dynamic 79 mA x 4 (a 50 % average toggle rate on every net; the report's activity is not recorded: no SAIF, 'Medium' internal-node confidence)",
   "clocks as constrained in the report (40, 100 and 60 MHz); the current design's resource use; no design growth"
  ]

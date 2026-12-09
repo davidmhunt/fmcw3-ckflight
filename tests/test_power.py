@@ -10,6 +10,7 @@ tests to this file.
 """
 import importlib
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -213,11 +214,43 @@ def test_12v_direct_loads_hand_sum(mods, table):
 
 def test_1v0_rail_adds_the_fpga_core(mods, table, loads):
     v3 = json.load(open(mods["loads"].VCCINT))["estimate"]
-    # vccint: typ = Vccint + Vccbram of the report = 96 mA; max = 155 + 4 + 4 x 79 = 475 mA (DS181 Table 5, p5 and p7)
-    assert (v3["typ_mA"], v3["max_mA"]) == (96, 475)
     small = (1.008 / 168) + 0.0  # R32 + R33 divider, mA; the U50 SENSE is 0 typ / 1.7 uA max
-    assert loads["rails"]["1V0"]["dc_typ_a"] * 1e3 == pytest.approx(96 + small, abs=1e-3)
-    assert loads["rails"]["1V0"]["dc_max_a"] * 1e3 == pytest.approx(475 + small + 0.0017, abs=1e-3)
+    assert loads["rails"]["1V0"]["dc_typ_a"] * 1e3 == pytest.approx(v3["typ_mA"] + small, abs=1e-3)
+    assert loads["rails"]["1V0"]["dc_max_a"] * 1e3 == pytest.approx(v3["max_mA"] + small + 0.0017, abs=1e-3)
+
+
+def test_fpga_core_current_follows_the_junction_by_the_static_law_hand(mods, monkeypatch, tmp_path):
+    """ana-12 step 4: core current = dynamic + static(Tj). The report's 79 mA of Vccint dynamic (Vivado, section 1.2), static
+    of DS181 Table 5 (155 + 4 mA, typical process, 85 C, p5 and p7) carried by the exponential through Vivado's own 16 mA at
+    26.3 C: it doubles every (85 - 26.3) ln 2 / ln(155 / 16) = 17.92 C. Worked here, with the junction fixed."""
+    v = mods["vccint"]
+    p = v.parse(v.RPT.read_text())
+    assert (p["vccint"]["dynamic_mA"], p["vccint"]["static_mA"], p["tj_c"]) == (79, 16, 26.3)
+    t_double = (85 - 26.3) * math.log(2) / math.log(155 / 16)
+    assert t_double == pytest.approx(17.92, abs=0.01)
+    for tj in (60.0, 85.0, 100.0):
+        static = 159 * 2 ** ((tj - 85) / t_double)
+        monkeypatch.setattr(v, "model_tj", lambda tj=tj: ({"typ": tj, "max": tj}, {"typ": tj, "max": tj}, "test"))
+        e = v.estimate(p)
+        assert e["typ_mA"] == round(79 + static)
+        assert e["max_mA"] == 4 * 79 + round(static * 2.0)          # the toggle allowance 4, the process allowance 2
+    assert e["typ_mA"] == round(79 + 159 * 2 ** (15 / t_double)) == 363
+    monkeypatch.undo()
+    # at the sheet's own condition (85 C) the typical static is the sheet's 159 mA, and the report's own junction gives the
+    # report's 16 mA of Vccint static (plus the 1 mA of Vccbram, which the law scales with the same factor)
+    assert v.static_typ_ma(p, 85.0) == pytest.approx(159.0)
+    assert v.static_typ_ma(p, 26.3) == pytest.approx(159 * 16 / 155)
+    # a junction above the part's rating is clamped (a thermal finding of thermal.py, not an electrical corner): the model's
+    # 234 C is used as 100 C, DS181 p3 industrial grade
+    fake = {"cases": {"typ": {"by_ambient": {"required": {"U30": {"tj_c": 148.8}}}},
+                      "worst": {"by_ambient": {"required": {"U30": {"tj_c": 234.2}}}}}}
+    (tmp_path / "thermal.json").write_text(json.dumps(fake))
+    monkeypatch.setattr(v, "THERMAL", tmp_path / "thermal.json")
+    used, raw, _ = v.model_tj()
+    assert used == {"typ": 100.0, "max": 100.0} and raw == {"typ": 148.8, "max": 234.2}
+    fake["cases"]["typ"]["by_ambient"]["required"]["U30"]["tj_c"] = 72.5
+    (tmp_path / "thermal.json").write_text(json.dumps(fake))
+    assert v.model_tj()[0] == {"typ": 72.5, "max": 100.0}
 
 
 def test_3v8_rail_ldo_children_pass_through(table, loads, mods):
@@ -261,13 +294,26 @@ def test_peak_is_dc_plus_half_ripple_and_pass_marks(loads):
 
 def test_buck_efficiency_at_a_curve_point_and_input_current(mods, loads):
     L = mods["loads"]
-    assert L.eff("3V8", "typ", 0.5) == pytest.approx(0.935)       # ti-lmr51420 p7 Fig 7-1 at 0.5 A (graph read)
-    assert L.eff("5V6", "max", 1.0) == pytest.approx(0.929)       # Fig 7-2 at 1 A
+    # the fitted bucks are the 1.1 MHz variant: both columns of 3V8 read Fig 7-3 (3.3 V, 1.1 MHz), not the 500 kHz Fig 7-1
+    assert L.eff("3V8", "typ", 0.5) == pytest.approx(0.910)       # ti-lmr51420 p7 Fig 7-3 at 0.5 A (graph read)
+    assert L.eff("3V8", "max", 0.5) == pytest.approx(0.910)
+    assert L.eff("5V6", "max", 1.0) == pytest.approx(0.929)       # Fig 7-2 (5 V, 1.1 MHz) at 1 A
+    assert L.EFF_USE["1V0"] == L.EFF_USE["3V8"] == {"typ": "fig7-3", "max": "fig7-3"}
     b = loads["budget"]["known"]["typ"]
-    # the input current is the buck input power over 12 V plus the direct loads; at 11.4 V it is larger by 12 / 11.4
-    p = sum(L.vout(r) * b["rails_mA"][r] / 1e3 / b["buck_eff"][r] for r in ("1V0", "3V8", "5V6"))
+    # the input power is the graph's Pout / eta PLUS the fitted inductor's I^2 DCR (0.178 ohm max, coilank p6), once; the input
+    # current is that over 12 V plus the direct loads; at 11.4 V it is larger by 12 / 11.4
+    p = sum(L.vout(r) * b["rails_mA"][r] / 1e3 / b["buck_eff"][r] + (b["rails_mA"][r] / 1e3) ** 2 * 0.178
+            for r in ("1V0", "3V8", "5V6"))
     assert b["i12_mA"] == pytest.approx(p / 12 * 1e3 + b["direct_12v_mA"], abs=0.1)
     assert b["i12_at_min_supply_mA"] == pytest.approx(p / 11.4 * 1e3 + b["direct_12v_mA"], abs=0.1)
+    for r in ("1V0", "3V8", "5V6"):
+        i = b["rails_mA"][r] / 1e3
+        pout = L.vout(r) * i
+        # the converter's own loss is the graph's loss alone: the inductor copper is neither taken off it nor in it
+        # (buck_eff is stored to four decimals: 5e-4 W of tolerance at the largest input power)
+        assert b["buck_ic_loss_W"][r] == pytest.approx(pout / b["buck_eff"][r] - pout, abs=5e-4)
+        assert b["buck_pin_W"][r] == pytest.approx(pout / b["buck_eff"][r] + i * i * 0.178, abs=5e-4)
+        assert b["buck_pin_W"][r] - pout == pytest.approx(b["buck_ic_loss_W"][r] + b["buck_inductor_cu_W"][r], abs=2e-4)
     assert 0.5 < min(b["buck_eff"].values()) and max(b["buck_eff"].values()) < 0.96
     # the PA floor raises the 12 V current by at least its 5 V power over 12 V
     f = loads["budget"]["with_floor"]["typ"]
@@ -491,7 +537,7 @@ def test_option_500khz_variant_for_u17_hand(mods, bk):
     assert bk["options"]["1V0"]["variant_500khz"]["3.3 uH"]["ripple"]["all_in_range"]
 
 
-def test_option_u17_from_5v6_hand(mods, bk, nl):
+def test_option_u17_from_5v6_hand(mods, bk, nl, loads):
     f = bk["options"]["1V0"]["fed_from_5v6"]
     v56 = 0.6 * (1 + 100 / 12)
     assert f["vin_v"]["typ"] == pytest.approx(v56)
@@ -501,9 +547,10 @@ def test_option_u17_from_5v6_hand(mods, bk, nl):
     # the EN pin of U17 is on the 12 V net: with VIN on 5V6 it would be 6.4 V above VIN (p4: VIN + 0.3 V maximum)
     assert nl.byref["U17"]["5"] == "/power/12V" == f["en_pin"]["en_net_today"]
     assert 12.0 - v56 > 0.3
-    # U19 takes the added load: U17 output power over (5.6 V x efficiency); at least 1.008 x 0.475 / 5.6 A at max
-    assert f["added_load_on_5v6_a"]["max"] > 1.008 * 0.475 / 5.6
-    assert f["added_load_on_5v6_a"]["max"] < 1.008 * 0.475 / 5.6 / 0.7
+    # U19 takes the added load: U17 output power over (5.6 V x efficiency); at least 1.008 x I(1V0) / 5.6 A at max
+    i10 = loads["rails"]["1V0"]["dc_max_with_floor_a"]
+    assert f["added_load_on_5v6_a"]["max"] > 1.008 * i10 / 5.6
+    assert f["added_load_on_5v6_a"]["max"] < 1.008 * i10 / 5.6 / 0.7
     u19 = f["u19_with_extra_load"]["33 uH"]
     assert u19["load_a"]["max"] == pytest.approx(bk["rails"]["5V6"]["load_a"]["max"] + f["added_load_on_5v6_a"]["max"])
 
@@ -602,11 +649,17 @@ def test_regulator_output_voltage_corners_hand(mods, rg):
         assert v["typ"] == pytest.approx(0.5 * (1 + top / bot))                       # R1 = R2 (VOUT / VADJ - 1), p4
         assert v["min"] == pytest.approx(_adj(top, bot, 0.5, 0.02, 100e-9, -1, dt), rel=1e-9)
         assert v["max"] == pytest.approx(_adj(top, bot, 0.5, 0.02, 100e-9, +1, dt), rel=1e-9)
-    v = rg["regulators"]["U21"]["vout_v"]                                              # TPS7A4901: 1.188 V, +-2.5 %
+    # TPS7A4901: VFB 1.185 V (ti-tps7a49 p6, equation 2 of p14), +-2.5 % of VOUT (p6): the one reference of the analysis
+    # (ana-12 step 4: the model had also used 1.188 V, the NR/SS-pin reference of the same table)
+    v = rg["regulators"]["U21"]["vout_v"]
     dt = _dt(mods, *REG_REFS["U21"])
-    assert v["typ"] == pytest.approx(1.188 * (1 + 150 / 20)) and round(v["typ"], 2) == 10.10
-    assert v["min"] == pytest.approx(_adj(150e3, 20e3, 1.188, 0.025, 100e-9, -1, dt), rel=1e-9)
-    assert v["max"] == pytest.approx(_adj(150e3, 20e3, 1.188, 0.025, 100e-9, +1, dt), rel=1e-9)
+    assert mods["currents"].VREF_TPS7A == 1.185
+    assert mods["currents"].V["10V"] == pytest.approx(1.185 * (1 + 150 / 20))
+    assert "VREF_TPS" not in "".join(l for l in open(HERE / "regulators.py") if "vref_typ=" in l and "1.18" in l)
+    assert v["typ"] == pytest.approx(1.185 * (1 + 150 / 20)) and round(v["typ"], 2) == 10.07
+    assert rg["regulators"]["U21"]["vout_v"]["typ"] == pytest.approx(mods["currents"].V["10V"], rel=1e-12)
+    assert v["min"] == pytest.approx(_adj(150e3, 20e3, 1.185, 0.025, 100e-9, -1, dt), rel=1e-9)
+    assert v["max"] == pytest.approx(_adj(150e3, 20e3, 1.185, 0.025, 100e-9, +1, dt), rel=1e-9)
     for ref, nom in (("U20", 3.0), ("U39", 3.0), ("U25", 3.3)):                        # fixed: +-2 % over temperature
         v = rg["regulators"][ref]["vout_v"]
         assert (v["min"], v["typ"], v["max"]) == pytest.approx((nom * 0.98, nom, nom * 1.02))
@@ -620,7 +673,7 @@ HEADROOM = {  # ref: (input rail, the highest set point at a divider temperature
     "U22": ("5V6", lambda dt: _adj(18e3, 2e3, 0.5, 0.02, 100e-9, +1, dt), "U22", 0.135, 0.250),
     "U25": ("3V8", lambda dt: 3.3 * 1.02, None, 0.130, 0.250),
     "U20": ("3V8", lambda dt: 3.0 * 1.02, None, 0.250, 0.250),
-    "U21": ("12V", lambda dt: _adj(150e3, 20e3, 1.188, 0.025, 100e-9, +1, dt), "U21", 0.333, 0.600),
+    "U21": ("12V", lambda dt: _adj(150e3, 20e3, 1.185, 0.025, 100e-9, +1, dt), "U21", 0.333, 0.600),
 }
 
 
@@ -749,9 +802,10 @@ def test_run_driver_orders_the_models_and_names_the_loop():
         sys.modules.pop("run", None)
     for name in run.PRE + run.LOOP + run.POST:
         assert (HERE / f"{name}.py").exists(), name
-    assert run.LOOP == ["bucks", "regulators", "thermal", "temperature_audit"]
-    assert {p.name for p in run.LOOP_FILES} == {"bucks.json", "regulators.json", "thermal.json", "local_temperature.csv",
-                                                "temperature_audit.csv"}
+    # the FPGA core current is in the loop: vccint.py reads the junction temperature thermal.json gives (ana-12 step 4)
+    assert run.LOOP == ["vccint", "loads", "bucks", "regulators", "thermal", "temperature_audit"]
+    assert {p.name for p in run.LOOP_FILES} == {"vccint.json", "loads.json", "bucks.json", "regulators.json", "thermal.json",
+                                                "local_temperature.csv", "temperature_audit.csv"}
     out = subprocess.run([sys.executable, str(HERE / "run.py"), "--help"], capture_output=True, text=True, timeout=60)
     assert out.returncode == 0 and "--max-iter" in out.stdout and "--from" in out.stdout
 
@@ -833,7 +887,7 @@ def test_output_capacitance_u20_lp5907_hand(mods, rg):
 def test_output_capacitance_u21_tps7a49_fails_its_minimum_hand(mods, rg):
     # 10 uF 25 V X5R at 10.1 V loses about 77 %: the TPS7A49 minimum is 2.2 uF (p5, p14)
     dt = _dt(mods, *REG_REFS["U21"])
-    vmax = _adj(150e3, 20e3, 1.188, 0.025, 100e-9, +1, dt)
+    vmax = _adj(150e3, 20e3, 1.185, 0.025, 100e-9, +1, dt)
     c = rg["regulators"]["U21"]["capacitance"]
     lo = 10 * (1 + _bias(vmax) - 0.02) * 0.9 * 0.85
     assert c["c_min_shown_uF"] == pytest.approx(lo, rel=1e-9) and lo < 2.2
@@ -842,17 +896,17 @@ def test_output_capacitance_u21_tps7a49_fails_its_minimum_hand(mods, rg):
     assert c["c_min_upper_uF"] == pytest.approx(upper, rel=1e-9) and upper < 2.2
     assert not c["min_demonstrated"] and not c["min_possible"]
     # typical: 10 uF at 10.1 V plus 0.1 uF, close to the minimum
-    assert c["c_typ_uF"] == pytest.approx(10 * (1 + _bias(1.188 * 8.5)) + 0.1, rel=1e-9)
+    assert c["c_typ_uF"] == pytest.approx(10 * (1 + _bias(1.185 * 8.5)) + 0.1, rel=1e-9)
     assert 2.2 < c["c_typ_uF"] < 2.5
     assert "below the sheet's minimum" in c["verdict"]
     # the feedback network passes more than the 5 uA the sheet asks for (p6 note 2): 10.1 V / 170 kohm
     fb = rg["regulators"]["U21"]["feedback_current"]
-    assert fb["i_a"] == pytest.approx(1.188 * 8.5 / 170e3) and fb["i_a"] > 5e-6
+    assert fb["i_a"] == pytest.approx(1.185 * 8.5 / 170e3) and fb["i_a"] > 5e-6
 
 
 def test_output_capacitance_option_adds_capacitors_to_u21_hand(mods, rg):
     dt = _dt(mods, *REG_REFS["U21"])
-    vmax = _adj(150e3, 20e3, 1.188, 0.025, 100e-9, +1, dt)
+    vmax = _adj(150e3, 20e3, 1.185, 0.025, 100e-9, +1, dt)
     one = 10 * (1 + _bias(vmax) - 0.02) * 0.9 * 0.85
     base = rg["regulators"]["U21"]["capacitance"]["c_min_shown_uF"]
     for k in (1, 2, 3):
@@ -1053,7 +1107,10 @@ def test_pa_enabled_a_fraction_of_the_time_scales_its_heat_hand(th, tj, loads, r
     eff = loads["budget"]["with_floor"]["max"]["buck_eff"]["5V6"]
     v56 = loads["rails"]["5V6"]["vout_v"]
     assert full["p_w"]["U19"] - half["p_w"]["U19"] == pytest.approx(0.5 * i_pa * v56 * (1 / eff - 1), abs=1e-6)
-    assert full["p12_w"] - half["p12_w"] == pytest.approx(0.5 * i_pa * v56 / eff, abs=1e-6)
+    # the 12 V power: the graph's input power for the PA's current plus the change of the inductor copper, DCR (I^2 - (I - d)^2)
+    i56 = loads["budget"]["with_floor"]["max"]["rails_mA"]["5V6"] / 1000
+    d = 0.5 * i_pa
+    assert full["p12_w"] - half["p12_w"] == pytest.approx(d * v56 / eff + 0.178 * (i56 ** 2 - (i56 - d) ** 2), abs=1e-6)
     assert half["total_w"] == pytest.approx(half["p12_w"] - 0.5 * p_rf, abs=1e-9)
     assert full["total_w"] == pytest.approx(full["p12_w"] - p_rf, abs=1e-9)
 
@@ -1065,17 +1122,24 @@ def test_part_dissipations_hand(mods, tj, loads, rg):
     v_hi = _adj(18e3, 2e3, 0.5, 0.02, 100e-9, +1, _dt(mods, *REG_REFS["U22"]))
     assert p["typ"]["U14"] == pytest.approx(5.0 * 0.520 - p_rf, abs=1e-4)
     assert p["max"]["U14"] == pytest.approx(v_hi * 0.650 - p_rf, abs=1e-4)
-    # the FPGA at the maximum: VCCINT 475 mA at 1.008 V, VCCAUX + VCCADC 288 mA at the 1V8 high corner, VCCO 204 mA at 3V3D high
+    # the FPGA at the maximum: VCCINT + VCCBRAM at the junction of the model (vccint.json: typ and max, mA) at 1.008 V, VCCAUX +
+    # VCCADC 288 mA at the 1V8 high corner, VCCO 204 mA at 3V3D high
+    v3 = json.load(open(HERE / "sim" / "vccint.json"))["estimate"]
     v18 = _adj(49.9e3, 18.7e3, 0.5, 0.02, 100e-9, +1, _dt(mods, *REG_REFS["U23"]))
-    assert p["max"]["U30"] == pytest.approx(0.475 * 1.008 + 0.288 * v18 + 0.204 * 3.3 * 1.02, abs=2e-4)
-    assert p["typ"]["U30"] == pytest.approx(0.096 * 1.008 + 0.097 * (0.5 * (1 + 49.9 / 18.7)) + 0.01192 * 3.3, abs=2e-4)
+    assert p["max"]["U30"] == pytest.approx(v3["max_mA"] / 1e3 * 1.008 + 0.288 * v18 + 0.204 * 3.3 * 1.02, abs=2e-4)
+    assert p["typ"]["U30"] == pytest.approx(v3["typ_mA"] / 1e3 * 1.008 + 0.097 * (0.5 * (1 + 49.9 / 18.7)) + 0.01192 * 3.3, abs=2e-4)
     # the ADC: VDD 95 mA at 3.06 V and OVDD 31.68 mA at 3.366 V (maximum)
     assert p["max"]["U8"] == pytest.approx(0.095 * 3.06 + 0.03168 * 3.3 * 1.02, abs=2e-4)
-    # a buck: input power less output power less the inductor copper at the DC resistance maximum (0.178 ohm, coilank p6)
+    # a buck: the efficiency graph's loss, Pout / eta - Pout, and nothing subtracted from it: the fitted inductor's copper
+    # (0.178 ohm maximum, coilank p6) is not in the graph, so it is a separate loss outside the IC, in the input power
+    # (ana-12 step 4, audit item 3: it had been taken off the graph's loss)
     r5 = loads["rails"]["5V6"]
-    i = loads["budget"]["with_floor"]["max"]["rails_mA"]["5V6"] / 1000
-    loss = loads["budget"]["with_floor"]["max"]["buck_pin_W"]["5V6"] - 5.6 * i
-    assert p["max"]["U19"] == pytest.approx(loss - i ** 2 * 0.178, abs=2e-4)
+    b = loads["budget"]["with_floor"]["max"]
+    i = b["rails_mA"]["5V6"] / 1000
+    eta = b["buck_eff"]["5V6"]
+    assert p["max"]["U19"] == pytest.approx(5.6 * i / eta - 5.6 * i, abs=2e-4)
+    assert b["buck_pin_W"]["5V6"] == pytest.approx(5.6 * i / eta + i ** 2 * 0.178, abs=2e-4)
+    assert p["max"]["U19"] > b["buck_pin_W"]["5V6"] - 5.6 * i - i ** 2 * 0.178 - 1e-3
     # an LDO: the regulators.py worst-case dissipation, and U22 carries the PA
     assert p["max"]["U22"] == pytest.approx(rg["regulators"]["U22"]["dissipation"]["p_worst_w"], abs=1e-4)
     assert r5["complete"] is False
@@ -1211,8 +1275,13 @@ def test_anchor_the_upstream_condition_is_the_model_run_at_room_ambient(th, tj, 
 def test_pa_current_limit_is_linear_and_below_the_floor_hand(th, tj):
     lim = tj["pa_current_limit_ma"]
     slope = lim["sensitivity_c_per_100ma"] / 100.0                  # C per mA
-    # Tj rises linearly with the PA current; the current that reaches 170 C from the Tj at the 650 mA floor
-    assert lim["limit_ma"] == pytest.approx(lim["floor_ma"] - (lim["tj_at_floor_c"] - 170.0) / slope, abs=3.0)
+    # Tj rises linearly with the PA current; the current that reaches 170 C from the Tj at the 650 mA floor. The one curve is the
+    # 5V6 inductor's copper, DCR x I^2 (ana-12 step 4): over the 580 mA between the floor and the limit it adds DCR d^2 =
+    # 0.178 x 0.58^2 = 0.06 W to the board, 0.6 K at 10 K/W, about 2 mA of the extrapolated current
+    d = lim["floor_ma"] - lim["limit_ma"]
+    curve_ma = 0.178 * (d / 1000) ** 2 * 10.1 / slope
+    assert curve_ma < 3.0
+    assert lim["limit_ma"] == pytest.approx(lim["floor_ma"] - (lim["tj_at_floor_c"] - 170.0) / slope, abs=3.0 + curve_ma)
     assert lim["floor_ma"] == 650.0 and lim["limit_ma"] < 250       # below even the 250 mA of the no-RF quiescent current (qorvo p2: Icq 250 min)
 
 
@@ -1425,9 +1494,9 @@ def test_options_hand(inp, rg):
     # (with the sheet's typical dropout curve for U21's few mA, regulators.py; the maximum at the rated current is a bound)
     assert o["series_schottky"]["allowed_vf_v"] == pytest.approx(rg["regulators"]["U21"]["headroom"]["margin_curve_v"])
     assert 0.3 < o["series_schottky"]["allowed_vf_v"] < 0.6
-    i12 = 1021.2 / 1000.0
+    i12 = json.load(open(HERE / "sim" / "loads.json"))["fb11"]["i12_max_at_min_supply_mA"] / 1000.0
     assert o["series_schottky"]["i_max_a"] == pytest.approx(i12, abs=1e-3)
-    assert "49 mohm" in o["series_pfet"]["sizing"]          # 50 mV / 1.02 A
+    assert f"{50 / i12:.0f} mohm" in o["series_pfet"]["sizing"]          # 50 mV over the worst-case 12 V current
     assert f"{24 / 12.6:.2f}" in o["tvs"]["sizing"] or "1.90" in o["tvs"]["sizing"]    # Vc / VRWM window
     # Middlebrook damper: Cd = 4 C, Rd = Z0 sqrt((2 + 4)(4 + 12) / (2 x 16 x 8)) = 0.612 Z0
     c_f = inp["hot_plug"]["nodes"]["jack"]["c_at_12v_min_uF"] * 1e-6

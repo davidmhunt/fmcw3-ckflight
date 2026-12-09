@@ -177,28 +177,28 @@
   "10V": {
    "cases": {
     "ambient": {
-     "dropout_output": 10.779575999999999,
-     "margin_v": 0.14517352063033828,
-     "max": 10.63440247936966,
-     "min": 9.582448366972018,
+     "dropout_output": 10.777627999999998,
+     "margin_v": 0.17004164261106924,
+     "max": 10.607586357388929,
+     "min": 9.55821293378522,
      "min_is_dropout": false,
-     "set_min": 9.582448366972018
+     "set_min": 9.55821293378522
     },
     "local_typ": {
-     "dropout_output": 10.779575999999999,
-     "margin_v": 0.0189988680735379,
-     "max": 10.76057713192646,
-     "min": 9.470878803813973,
+     "dropout_output": 10.777627999999998,
+     "margin_v": 0.03333513530915655,
+     "max": 10.744292864690841,
+     "min": 9.437468874709422,
      "min_is_dropout": false,
-     "set_min": 9.470878803813973
+     "set_min": 9.437468874709422
     },
     "local_worst": {
-     "dropout_output": 10.779575999999999,
-     "margin_v": -0.016160159726443246,
-     "max": 10.795736159726442,
-     "min": 9.440313651487592,
+     "dropout_output": 10.777627999999998,
+     "margin_v": 0.009115045348623618,
+     "max": 10.768512954651374,
+     "min": 9.4164374631,
      "min_is_dropout": false,
-     "set_min": 9.440313651487592
+     "set_min": 9.4164374631
     }
    },
    "how": "set-point corners (regulators.json headroom.cases) with the lowest value the smaller of the set-point minimum and Vin_min less the maximum dropout, what the unit gives when its input is too low",
@@ -207,27 +207,27 @@
    "rail": "10V",
    "source": "U21",
    "text": "U21 TPS7A4901",
-   "typ": 10.097999999999999
+   "typ": 10.0725
   },
   "12V": {
    "cases": {
     "ambient": {
      "max": 12.600000000000001,
-     "min": 11.379575999999998,
+     "min": 11.377627999999998,
      "min_is_dropout": false
     },
     "local_typ": {
      "max": 12.600000000000001,
-     "min": 11.379575999999998,
+     "min": 11.377627999999998,
      "min_is_dropout": false
     },
     "local_worst": {
      "max": 12.600000000000001,
-     "min": 11.379575999999998,
+     "min": 11.377627999999998,
      "min_is_dropout": false
     }
    },
-   "how": "REQ-06 supply 11.4 to 12.6 V less the drop of FB11 at 1021 mA x 20 mohm max (tdk-mpz2012s101a-datasheet p1) on the low side",
+   "how": "REQ-06 supply 11.4 to 12.6 V less the drop of FB11 at 1119 mA x 20 mohm max (tdk-mpz2012s101a-datasheet p1) on the low side",
    "kind": "input",
    "net": "/power/12V",
    "rail": "12V",
@@ -243,8 +243,8 @@
      "min_is_dropout": false
     },
     "local_typ": {
-     "max": 1.0414325956344825,
-     "min": 0.9758324200448644,
+     "max": 1.04198632911248,
+     "min": 0.9753396186528116,
      "min_is_dropout": false
     },
     "local_worst": {
@@ -272,12 +272,12 @@
      "set_min": 1.7552471943021526
     },
     "local_typ": {
-     "dropout_output": 3.369361658765635,
-     "margin_v": 1.4339268799586473,
-     "max": 1.9354347788069877,
-     "min": 1.737947261619243,
+     "dropout_output": 3.3653658307559424,
+     "margin_v": 1.4281653755536028,
+     "max": 1.9372004552023396,
+     "min": 1.7363975648313223,
      "min_is_dropout": false,
-     "set_min": 1.737947261619243
+     "set_min": 1.7363975648313223
     },
     "local_worst": {
      "dropout_output": 3.3590799408998837,
@@ -307,8 +307,8 @@
      "set_min": 2.94
     },
     "local_typ": {
-     "dropout_output": 3.369361658765635,
-     "margin_v": 0.30936165876563493,
+     "dropout_output": 3.3653658307559424,
+     "margin_v": 0.30536583075594237,
      "max": 3.06,
      "min": 2.94,
      "min_is_dropout": false,
@@ -342,12 +342,12 @@
      "set_min": 3.1854547850156605
     },
     "local_typ": {
-     "dropout_output": 3.369361658765635,
-     "margin_v": -0.158689335582054,
-     "max": 3.528050994347689,
-     "min": 3.14871083138969,
+     "dropout_output": 3.3653658307559424,
+     "margin_v": -0.16624790897528907,
+     "max": 3.5316137397312315,
+     "min": 3.1455739105941145,
      "min_is_dropout": false,
-     "set_min": 3.14871083138969
+     "set_min": 3.1455739105941145
     },
     "local_worst": {
      "dropout_output": 3.3590799408998837,
@@ -377,8 +377,8 @@
      "set_min": 3.234
     },
     "local_typ": {
-     "dropout_output": 3.369361658765635,
-     "margin_v": 0.0033616587656353225,
+     "dropout_output": 3.3653658307559424,
+     "margin_v": -0.0006341692440572366,
      "max": 3.3659999999999997,
      "min": 3.234,
      "min_is_dropout": false,
@@ -409,8 +409,8 @@
      "min_is_dropout": false
     },
     "local_typ": {
-     "max": 4.007676658105837,
-     "min": 3.619361658765635,
+     "max": 4.012166297220471,
+     "min": 3.6153658307559424,
      "min_is_dropout": false
     },
     "local_worst": {
@@ -438,12 +438,12 @@
      "set_min": 4.7721695109101665
     },
     "local_typ": {
-     "dropout_output": 5.0574364635359315,
-     "margin_v": -0.24800311245532836,
-     "max": 5.30543957599126,
-     "min": 4.710931337389531,
+     "dropout_output": 5.051307339631439,
+     "margin_v": -0.2598899299206501,
+     "max": 5.311197269552089,
+     "min": 4.705867485663731,
      "min_is_dropout": false,
-     "set_min": 4.710931337389531
+     "set_min": 4.705867485663731
     },
     "local_worst": {
      "dropout_output": 5.0439627752014635,
@@ -470,8 +470,8 @@
      "min_is_dropout": false
     },
     "local_typ": {
-     "max": 5.9083442735080105,
-     "min": 5.3074364635359315,
+     "max": 5.915238167971627,
+     "min": 5.301307339631439,
      "min_is_dropout": false
     },
     "local_worst": {
@@ -499,8 +499,8 @@
      "set_min": 2.94
     },
     "local_typ": {
-     "dropout_output": 3.369361658765635,
-     "margin_v": 0.30936165876563493,
+     "dropout_output": 3.3653658307559424,
+     "margin_v": 0.30536583075594237,
      "max": 3.06,
      "min": 2.94,
      "min_is_dropout": false,
@@ -543,31 +543,31 @@
     "ambient": {
      "margin_abs": 25.4,
      "margin_hi": 23.4,
-     "margin_lo": 6.879575999999998,
+     "margin_lo": 6.877627999999998,
      "max": 12.600000000000001,
-     "min": 11.379575999999998,
+     "min": 11.377627999999998,
      "min_is_dropout": false,
-     "min_pin": 11.379575999999998,
+     "min_pin": 11.377627999999998,
      "verdict": "inside"
     },
     "local_typ": {
      "margin_abs": 25.4,
      "margin_hi": 23.4,
-     "margin_lo": 6.879575999999998,
+     "margin_lo": 6.877627999999998,
      "max": 12.600000000000001,
-     "min": 11.379575999999998,
+     "min": 11.377627999999998,
      "min_is_dropout": false,
-     "min_pin": 11.379575999999998,
+     "min_pin": 11.377627999999998,
      "verdict": "inside"
     },
     "local_worst": {
      "margin_abs": 25.4,
      "margin_hi": 23.4,
-     "margin_lo": 6.879575999999998,
+     "margin_lo": 6.877627999999998,
      "max": 12.600000000000001,
-     "min": 11.379575999999998,
+     "min": 11.377627999999998,
      "min_is_dropout": false,
-     "min_pin": 11.379575999999998,
+     "min_pin": 11.377627999999998,
      "verdict": "inside"
     },
     "typ": {
@@ -621,31 +621,31 @@
     "ambient": {
      "margin_abs": 25.4,
      "margin_hi": 23.4,
-     "margin_lo": 6.879575999999998,
+     "margin_lo": 6.877627999999998,
      "max": 12.600000000000001,
-     "min": 11.379575999999998,
+     "min": 11.377627999999998,
      "min_is_dropout": false,
-     "min_pin": 11.379575999999998,
+     "min_pin": 11.377627999999998,
      "verdict": "inside"
     },
     "local_typ": {
      "margin_abs": 25.4,
      "margin_hi": 23.4,
-     "margin_lo": 6.879575999999998,
+     "margin_lo": 6.877627999999998,
      "max": 12.600000000000001,
-     "min": 11.379575999999998,
+     "min": 11.377627999999998,
      "min_is_dropout": false,
-     "min_pin": 11.379575999999998,
+     "min_pin": 11.377627999999998,
      "verdict": "inside"
     },
     "local_worst": {
      "margin_abs": 25.4,
      "margin_hi": 23.4,
-     "margin_lo": 6.879575999999998,
+     "margin_lo": 6.877627999999998,
      "max": 12.600000000000001,
-     "min": 11.379575999999998,
+     "min": 11.377627999999998,
      "min_is_dropout": false,
-     "min_pin": 11.379575999999998,
+     "min_pin": 11.377627999999998,
      "verdict": "inside"
     },
     "typ": {
@@ -699,31 +699,31 @@
     "ambient": {
      "margin_abs": 25.4,
      "margin_hi": 23.4,
-     "margin_lo": 6.879575999999998,
+     "margin_lo": 6.877627999999998,
      "max": 12.600000000000001,
-     "min": 11.379575999999998,
+     "min": 11.377627999999998,
      "min_is_dropout": false,
-     "min_pin": 11.379575999999998,
+     "min_pin": 11.377627999999998,
      "verdict": "inside"
     },
     "local_typ": {
      "margin_abs": 25.4,
      "margin_hi": 23.4,
-     "margin_lo": 6.879575999999998,
+     "margin_lo": 6.877627999999998,
      "max": 12.600000000000001,
-     "min": 11.379575999999998,
+     "min": 11.377627999999998,
      "min_is_dropout": false,
-     "min_pin": 11.379575999999998,
+     "min_pin": 11.377627999999998,
      "verdict": "inside"
     },
     "local_worst": {
      "margin_abs": 25.4,
      "margin_hi": 23.4,
-     "margin_lo": 6.879575999999998,
+     "margin_lo": 6.877627999999998,
      "max": 12.600000000000001,
-     "min": 11.379575999999998,
+     "min": 11.377627999999998,
      "min_is_dropout": false,
-     "min_pin": 11.379575999999998,
+     "min_pin": 11.377627999999998,
      "verdict": "inside"
     },
     "typ": {
@@ -777,31 +777,31 @@
     "ambient": {
      "margin_abs": 23.4,
      "margin_hi": 22.4,
-     "margin_lo": 8.379575999999998,
+     "margin_lo": 8.377627999999998,
      "max": 12.600000000000001,
-     "min": 11.379575999999998,
+     "min": 11.377627999999998,
      "min_is_dropout": false,
-     "min_pin": 11.379575999999998,
+     "min_pin": 11.377627999999998,
      "verdict": "inside"
     },
     "local_typ": {
      "margin_abs": 23.4,
      "margin_hi": 22.4,
-     "margin_lo": 8.379575999999998,
+     "margin_lo": 8.377627999999998,
      "max": 12.600000000000001,
-     "min": 11.379575999999998,
+     "min": 11.377627999999998,
      "min_is_dropout": false,
-     "min_pin": 11.379575999999998,
+     "min_pin": 11.377627999999998,
      "verdict": "inside"
     },
     "local_worst": {
      "margin_abs": 23.4,
      "margin_hi": 22.4,
-     "margin_lo": 8.379575999999998,
+     "margin_lo": 8.377627999999998,
      "max": 12.600000000000001,
-     "min": 11.379575999999998,
+     "min": 11.377627999999998,
      "min_is_dropout": false,
-     "min_pin": 11.379575999999998,
+     "min_pin": 11.377627999999998,
      "verdict": "inside"
     },
     "typ": {
@@ -853,42 +853,42 @@
    "bead_how": "no bead",
    "cases": {
     "ambient": {
-     "margin_abs": 29.365597520630338,
-     "margin_hi": 25.365597520630338,
-     "margin_lo": 5.082448366972018,
-     "max": 10.63440247936966,
-     "min": 9.582448366972018,
+     "margin_abs": 29.39241364261107,
+     "margin_hi": 25.39241364261107,
+     "margin_lo": 5.058212933785221,
+     "max": 10.607586357388929,
+     "min": 9.55821293378522,
      "min_is_dropout": false,
-     "min_pin": 9.582448366972018,
+     "min_pin": 9.55821293378522,
      "verdict": "inside"
     },
     "local_typ": {
-     "margin_abs": 29.23942286807354,
-     "margin_hi": 25.23942286807354,
-     "margin_lo": 4.970878803813973,
-     "max": 10.76057713192646,
-     "min": 9.470878803813973,
+     "margin_abs": 29.25570713530916,
+     "margin_hi": 25.25570713530916,
+     "margin_lo": 4.937468874709422,
+     "max": 10.744292864690841,
+     "min": 9.437468874709422,
      "min_is_dropout": false,
-     "min_pin": 9.470878803813973,
+     "min_pin": 9.437468874709422,
      "verdict": "inside"
     },
     "local_worst": {
-     "margin_abs": 29.20426384027356,
-     "margin_hi": 25.20426384027356,
-     "margin_lo": 4.9403136514875925,
-     "max": 10.795736159726442,
-     "min": 9.440313651487592,
+     "margin_abs": 29.231487045348626,
+     "margin_hi": 25.231487045348626,
+     "margin_lo": 4.916437463099999,
+     "max": 10.768512954651374,
+     "min": 9.4164374631,
      "min_is_dropout": false,
-     "min_pin": 9.440313651487592,
+     "min_pin": 9.4164374631,
      "verdict": "inside"
     },
     "typ": {
-     "margin_abs": 29.902,
-     "margin_hi": 25.902,
-     "margin_lo": 5.597999999999999,
-     "max": 10.097999999999999,
-     "min": 10.097999999999999,
-     "min_pin": 10.097999999999999,
+     "margin_abs": 29.927500000000002,
+     "margin_hi": 25.927500000000002,
+     "margin_lo": 5.5725,
+     "max": 10.0725,
+     "min": 10.0725,
+     "min_pin": 10.0725,
      "verdict": "inside"
     }
    },
@@ -940,13 +940,13 @@
      "verdict": "inside"
     },
     "local_typ": {
-     "margin_abs": 0.05856740436551755,
-     "margin_hi": 0.008567404365517506,
-     "margin_lo": 0.025832420044864413,
-     "max": 1.0414325956344825,
-     "min": 0.9758324200448644,
+     "margin_abs": 0.058013670887520075,
+     "margin_hi": 0.00801367088752003,
+     "margin_lo": 0.025339618652811646,
+     "max": 1.04198632911248,
+     "min": 0.9753396186528116,
      "min_is_dropout": false,
-     "min_pin": 0.9758324200448644,
+     "min_pin": 0.9753396186528116,
      "verdict": "inside"
     },
     "local_worst": {
@@ -1025,13 +1025,13 @@
      "verdict": "inside"
     },
     "local_typ": {
-     "margin_abs": 5.9585674043655175,
-     "margin_hi": 5.4585674043655175,
-     "margin_lo": 0.9758324200448644,
-     "max": 1.0414325956344825,
-     "min": 0.9758324200448644,
+     "margin_abs": 5.95801367088752,
+     "margin_hi": 5.45801367088752,
+     "margin_lo": 0.9753396186528116,
+     "max": 1.04198632911248,
+     "min": 0.9753396186528116,
      "min_is_dropout": false,
-     "min_pin": 0.9758324200448644,
+     "min_pin": 0.9753396186528116,
      "verdict": "inside"
     },
     "local_worst": {
@@ -1102,13 +1102,13 @@
      "verdict": "inside"
     },
     "local_typ": {
-     "margin_abs": 1.9923233418941626,
-     "margin_hi": 1.4923233418941626,
-     "margin_lo": 1.4193616587656348,
-     "max": 4.007676658105837,
-     "min": 3.619361658765635,
+     "margin_abs": 1.987833702779529,
+     "margin_hi": 1.487833702779529,
+     "margin_lo": 1.4153658307559422,
+     "max": 4.012166297220471,
+     "min": 3.6153658307559424,
      "min_is_dropout": false,
-     "min_pin": 3.619361658765635,
+     "min_pin": 3.6153658307559424,
      "verdict": "inside"
     },
     "local_worst": {
@@ -1180,13 +1180,13 @@
      "verdict": "inside"
     },
     "local_typ": {
-     "margin_abs": 1.9923233418941626,
-     "margin_hi": 1.4923233418941626,
-     "margin_lo": 1.4193616587656348,
-     "max": 4.007676658105837,
-     "min": 3.619361658765635,
+     "margin_abs": 1.987833702779529,
+     "margin_hi": 1.487833702779529,
+     "margin_lo": 1.4153658307559422,
+     "max": 4.012166297220471,
+     "min": 3.6153658307559424,
      "min_is_dropout": false,
-     "min_pin": 3.619361658765635,
+     "min_pin": 3.6153658307559424,
      "verdict": "inside"
     },
     "local_worst": {
@@ -1258,13 +1258,13 @@
      "verdict": "inside"
     },
     "local_typ": {
-     "margin_abs": 2.9923233418941626,
-     "margin_hi": 1.9923233418941626,
-     "margin_lo": 2.369361658765635,
-     "max": 4.007676658105837,
-     "min": 3.619361658765635,
+     "margin_abs": 2.987833702779529,
+     "margin_hi": 1.987833702779529,
+     "margin_lo": 2.3653658307559424,
+     "max": 4.012166297220471,
+     "min": 3.6153658307559424,
      "min_is_dropout": false,
-     "min_pin": 3.619361658765635,
+     "min_pin": 3.6153658307559424,
      "verdict": "inside"
     },
     "local_worst": {
@@ -1336,13 +1336,13 @@
      "verdict": "inside"
     },
     "local_typ": {
-     "margin_abs": 2.9923233418941626,
-     "margin_hi": 1.9923233418941626,
-     "margin_lo": 2.369361658765635,
-     "max": 4.007676658105837,
-     "min": 3.619361658765635,
+     "margin_abs": 2.987833702779529,
+     "margin_hi": 1.987833702779529,
+     "margin_lo": 2.3653658307559424,
+     "max": 4.012166297220471,
+     "min": 3.6153658307559424,
      "min_is_dropout": false,
-     "min_pin": 3.619361658765635,
+     "min_pin": 3.6153658307559424,
      "verdict": "inside"
     },
     "local_worst": {
@@ -1415,13 +1415,13 @@
      "verdict": "inside"
     },
     "local_typ": {
-     "margin_abs": 2.9923233418941626,
-     "margin_hi": 1.9923233418941626,
-     "margin_lo": 2.369361658765635,
-     "max": 4.007676658105837,
-     "min": 3.619361658765635,
+     "margin_abs": 2.987833702779529,
+     "margin_hi": 1.987833702779529,
+     "margin_lo": 2.3653658307559424,
+     "max": 4.012166297220471,
+     "min": 3.6153658307559424,
      "min_is_dropout": false,
-     "min_pin": 3.619361658765635,
+     "min_pin": 3.6153658307559424,
      "verdict": "inside"
     },
     "local_worst": {
@@ -1492,13 +1492,13 @@
      "verdict": "inside"
     },
     "local_typ": {
-     "margin_abs": 2.9923233418941626,
-     "margin_hi": 2.4923233418941626,
-     "margin_lo": 1.919361658765635,
-     "max": 4.007676658105837,
-     "min": 3.619361658765635,
+     "margin_abs": 2.987833702779529,
+     "margin_hi": 2.487833702779529,
+     "margin_lo": 1.9153658307559425,
+     "max": 4.012166297220471,
+     "min": 3.6153658307559424,
      "min_is_dropout": false,
-     "min_pin": 3.619361658765635,
+     "min_pin": 3.6153658307559424,
      "verdict": "inside"
     },
     "local_worst": {
@@ -1569,13 +1569,13 @@
      "verdict": "inside"
     },
     "local_typ": {
-     "margin_abs": 2.9923233418941626,
-     "margin_hi": 2.4923233418941626,
-     "margin_lo": 1.919361658765635,
-     "max": 4.007676658105837,
-     "min": 3.619361658765635,
+     "margin_abs": 2.987833702779529,
+     "margin_hi": 2.487833702779529,
+     "margin_lo": 1.9153658307559425,
+     "max": 4.012166297220471,
+     "min": 3.6153658307559424,
      "min_is_dropout": false,
-     "min_pin": 3.619361658765635,
+     "min_pin": 3.6153658307559424,
      "verdict": "inside"
     },
     "local_worst": {
@@ -1646,13 +1646,13 @@
      "verdict": "inside"
     },
     "local_typ": {
-     "margin_abs": 1.0916557264919895,
-     "margin_hi": 0.0916557264919895,
-     "margin_lo": 4.0574364635359315,
-     "max": 5.9083442735080105,
-     "min": 5.3074364635359315,
+     "margin_abs": 1.0847618320283727,
+     "margin_hi": 0.08476183202837273,
+     "margin_lo": 4.051307339631439,
+     "max": 5.915238167971627,
+     "min": 5.301307339631439,
      "min_is_dropout": false,
-     "min_pin": 5.3074364635359315,
+     "min_pin": 5.301307339631439,
      "verdict": "inside"
     },
     "local_worst": {
@@ -1725,13 +1725,13 @@
      "verdict": "below the recommended minimum"
     },
     "local_typ": {
-     "margin_abs": 0.19456042400874018,
-     "margin_hi": -0.055439575991259815,
-     "margin_lo": -0.09306866261046931,
-     "max": 5.30543957599126,
-     "min": 4.710931337389531,
+     "margin_abs": 0.18880273044791096,
+     "margin_hi": -0.06119726955208904,
+     "margin_lo": -0.09813251433626924,
+     "max": 5.311197269552089,
+     "min": 4.705867485663731,
      "min_is_dropout": false,
-     "min_pin": 4.656931337389531,
+     "min_pin": 4.651867485663731,
      "verdict": "above the recommended maximum; below the recommended minimum"
     },
     "local_worst": {
@@ -1808,13 +1808,13 @@
      "verdict": "inside"
     },
     "local_typ": {
-     "margin_abs": 0.6945604240087402,
-     "margin_hi": 0.19456042400874018,
-     "margin_lo": 1.560931337389531,
-     "max": 5.30543957599126,
-     "min": 4.710931337389531,
+     "margin_abs": 0.688802730447911,
+     "margin_hi": 0.18880273044791096,
+     "margin_lo": 1.5558674856637311,
+     "max": 5.311197269552089,
+     "min": 4.705867485663731,
      "min_is_dropout": false,
-     "min_pin": 4.710931337389531,
+     "min_pin": 4.705867485663731,
      "verdict": "inside"
     },
     "local_worst": {
@@ -1887,13 +1887,13 @@
      "verdict": "inside"
     },
     "local_typ": {
-     "margin_abs": 0.49456042400874,
-     "margin_hi": 0.19456042400874018,
-     "margin_lo": 1.4100313373895315,
-     "max": 5.30543957599126,
-     "min": 4.710931337389531,
+     "margin_abs": 0.4888027304479108,
+     "margin_hi": 0.18880273044791096,
+     "margin_lo": 1.4049674856637315,
+     "max": 5.311197269552089,
+     "min": 4.705867485663731,
      "min_is_dropout": false,
-     "min_pin": 4.710031337389531,
+     "min_pin": 4.704967485663731,
      "verdict": "inside"
     },
     "local_worst": {
@@ -2593,13 +2593,13 @@
      "verdict": "above the recommended maximum"
     },
     "local_typ": {
-     "margin_abs": 0.06456522119301233,
-     "margin_hi": -0.04543477880698776,
-     "margin_lo": 0.027947261619243102,
-     "max": 1.9354347788069877,
-     "min": 1.737947261619243,
+     "margin_abs": 0.06279954479766037,
+     "margin_hi": -0.04720045520233973,
+     "margin_lo": 0.026397564831322384,
+     "max": 1.9372004552023396,
+     "min": 1.7363975648313223,
      "min_is_dropout": false,
-     "min_pin": 1.737947261619243,
+     "min_pin": 1.7363975648313223,
      "verdict": "above the recommended maximum"
     },
     "local_worst": {
@@ -2678,13 +2678,13 @@
      "verdict": "inside"
     },
     "local_typ": {
-     "margin_abs": 5.064565221193012,
-     "margin_hi": 4.564565221193012,
-     "margin_lo": 1.737947261619243,
-     "max": 1.9354347788069877,
-     "min": 1.737947261619243,
+     "margin_abs": 5.06279954479766,
+     "margin_hi": 4.56279954479766,
+     "margin_lo": 1.7363975648313223,
+     "max": 1.9372004552023396,
+     "min": 1.7363975648313223,
      "min_is_dropout": false,
-     "min_pin": 1.737947261619243,
+     "min_pin": 1.7363975648313223,
      "verdict": "inside"
     },
     "local_worst": {
@@ -2755,13 +2755,13 @@
      "verdict": "above the recommended maximum"
     },
     "local_typ": {
-     "margin_abs": 0.471949005652311,
-     "margin_hi": -0.22805099434768916,
-     "margin_lo": 0.4487108313896897,
-     "max": 3.528050994347689,
-     "min": 3.14871083138969,
+     "margin_abs": 0.4683862602687685,
+     "margin_hi": -0.23161373973123167,
+     "margin_lo": 0.44557391059411433,
+     "max": 3.5316137397312315,
+     "min": 3.1455739105941145,
      "min_is_dropout": false,
-     "min_pin": 3.14871083138969,
+     "min_pin": 3.1455739105941145,
      "verdict": "above the recommended maximum"
     },
     "local_worst": {
@@ -2841,13 +2841,13 @@
      "verdict": "inside"
     },
     "local_typ": {
-     "margin_abs": 9.07194900565231,
-     "margin_hi": 9.07194900565231,
-     "margin_lo": 0.14871083138968988,
-     "max": 3.528050994347689,
-     "min": 3.14871083138969,
+     "margin_abs": 9.068386260268769,
+     "margin_hi": 9.068386260268769,
+     "margin_lo": 0.1455739105941145,
+     "max": 3.5316137397312315,
+     "min": 3.1455739105941145,
      "min_is_dropout": false,
-     "min_pin": 3.14871083138969,
+     "min_pin": 3.1455739105941145,
      "verdict": "inside"
     },
     "local_worst": {

@@ -38,8 +38,10 @@ def test_on_time_headline_by_hand(facts):
 
 
 def test_12v_current_and_power_agree(facts):
-    """The typical 12 V current times 12 V is the typical power the thermal model starts from (6.8 W in BP-27)."""
-    assert float(facts["i12_typ"]) * 12.0 == pytest.approx(6.8, abs=0.15)
+    """The typical 12 V current times 12 V is the typical power the thermal model starts from (the typical case's 12 V power
+    of sim/thermal.json, 7.3 W in BP-27 after ana-12 step 4)."""
+    thermal = json.loads((SIM / "thermal.json").read_text())
+    assert float(facts["i12_typ"]) * 12.0 == pytest.approx(thermal["powers"]["typ"]["p12_w"], abs=0.15)
     assert float(facts["i12_min"]) > float(facts["i12_typ"])                 # worst case at 11.4 V with maxima
     assert float(facts["i12_min"]) < float(facts["i_goal"])                  # far under the 3 A goal
 
@@ -58,7 +60,7 @@ def test_bp27_and_bp28_carry_the_analysis_value_and_source():
             rows[c[0]] = c
     bp27, bp28 = rows["BP-27"], rows["BP-28"]
     assert "ana-01" in bp27[-1] and "ana-01" in bp28[-1]
-    assert "1.02 A" in bp27[2] and "11.4 to 12.6 V" in bp27[2]
+    assert "1.12 A" in bp27[2] and "11.4 to 12.6 V" in bp27[2]
     assert bp27[5] == "provisional" and bp28[5] == "verified"               # BP-27 is a lower bound (P12)
     assert "not met in still air" in bp28[2] and "-84 C" in bp28[2]
 

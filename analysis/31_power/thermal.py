@@ -323,15 +323,14 @@ def part_powers(duty=None):
             if ref in PARTS:
                 p[ref] = regs[ref]["dissipation"]["p_typ_w" if which == "typ" else "p_worst_w"]
                 why[ref] = "regulators.py dissipation (Vin - Vout) Iout + Vin Iq"
-        # bucks: input power less output power less the inductor copper (the inductor is not the IC)
+        # bucks: the converter's own loss is the efficiency graph's loss (Pout / eta - Pout). The fitted inductor's copper is
+        # a separate loss in the input power (loads.py, counted once), not subtracted from the graph's loss: the graph does
+        # not contain it (ana-12 step 4, audit item 3). The copper is heat in the inductor, in the board's rest.
         for ref, rail in BUCK_OF.items():
-            r = loads["rails"][rail]
-            i_a = bud["rails_mA"][rail] / 1000.0
-            loss = bud["buck_pin_W"][rail] - r["vout_v"] * i_a
-            cu = r["copper_loss_typ_w"] if which == "typ" else r["copper_loss_max_w"]
-            p[ref] = max(loss - cu, 0.0)
-            why[ref] = (f"buck input power {bud['buck_pin_W'][rail]:.3f} W less output {r['vout_v'] * i_a:.3f} W less the "
-                        f"inductor copper {cu:.3f} W (loads.py)")
+            p[ref] = bud["buck_ic_loss_W"][rail]
+            why[ref] = (f"buck loss from the 1.1 MHz efficiency graph: {bud['buck_graph_pin_W'][rail]:.3f} W input less "
+                        f"{bud['buck_pout_W'][rail]:.3f} W output (loads.py); the inductor copper "
+                        f"{bud['buck_inductor_cu_W'][rail]:.3f} W is outside the IC")
         # rows of currents.json for the ADC, the FPGA; the PA from its floor
         for ref in ("U8", "U30"):
             pw, parts = 0.0, []
@@ -364,13 +363,20 @@ def part_powers(duty=None):
             p["U14"] = duty * (v_pa * i_pa - p_rf)
             p["U22"] += (regs["U22"]["vin_v"][which] - v_pa) * d_i
             p["U19"] += v56 * d_i * (1.0 / eff - 1.0)
-            p12 = bud["p12_W"] + v56 * d_i / eff
+            p12 = bud["p12_W"] + v56 * d_i / eff + inductor_cu_change_w(loads, which, d_i)
             total = p12 - duty * p_rf
             why["U14"] += f"; enabled {duty:g} of the time"
         rest = total - sum(p.values())
         out[which] = dict(p_w=p, why=why, total_w=total, p12_w=p12, rest_w=rest, pa_floor_ma=u14["floor"][ext],
                           pa_v=v_pa, p_rf_w=p_rf, rf_dbm=u14["floor"]["at_dbm"], duty=duty)
     return out
+
+
+def inductor_cu_change_w(loads, which, d_i):
+    """Change of the 5V6 buck's inductor copper loss when the 5V6 load changes by d_i amperes (the PA's current, passed
+    one for one by U22): DCR ((I + d_i)^2 - I^2) at the 5V6 current of the budget with the PA floor."""
+    i56 = loads["budget"]["with_floor"][which]["rails_mA"]["5V6"] / 1000.0
+    return loads["inductor"]["dcr_ohm"] * ((i56 + d_i) ** 2 - i56 ** 2)
 
 
 def rf_at_icc_w(u14_row):
@@ -493,7 +499,7 @@ def pa_with_current(pw, i_ma):
     eff = loads["budget"]["with_floor"]["max"]["buck_eff"]["5V6"]
     v56 = loads["rails"]["5V6"]["vout_v"]
     p["U19"] += v56 * d_i * (1.0 / eff - 1.0)
-    return p, pw["total_w"] + v56 * d_i / eff
+    return p, pw["total_w"] + v56 * d_i / eff + inductor_cu_change_w(loads, pw["which"], d_i)
 
 
 # ---------------------------------------------------------------- the model

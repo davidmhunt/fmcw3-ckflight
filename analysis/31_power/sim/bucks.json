@@ -144,8 +144,8 @@
    "fed_from_5v6": {
     "added_load_note": "U17 output power over (VIN x efficiency); the efficiency is the 1V0 estimate of loads.py (read at VIN 12 V, no curve for a 5.6 V input), so the added current is an estimate",
     "added_load_on_5v6_a": {
-     "max": 0.11401994453766347,
-     "typ": 0.0275795959574468
+     "max": 0.21323994128430354,
+     "typ": 0.09053744869637413
     },
     "en_pin": {
      "en_net_today": "/power/12V",
@@ -163,7 +163,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         196.9
+         212.0
         ],
         "used_c": [
          0.0,
@@ -174,7 +174,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         197.6
+         213.0
         ],
         "used_c": [
          0.0,
@@ -189,11 +189,11 @@
       },
       "l_nom_uh": 10.0,
       "load_a": {
-       "max": 0.475008,
-       "typ": 0.096006
+       "max": 0.884008,
+       "typ": 0.363006
       },
       "on_time": {
-       "duty_at_typ_load": 0.18228724629792928,
+       "duty_at_typ_load": 0.188668936356348,
        "duty_typ": 0.18,
        "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
        "foldback_in_range_at_fsw_max": false,
@@ -237,7 +237,7 @@
        "c_max_uF": 210.80799999999994,
        "c_min_uF": 14.906484,
        "c_typ_uF": 177.76559999999998,
-       "cap_t_hot_c": 201.7,
+       "cap_t_hot_c": 215.0,
        "caps": [
         {
          "bias_at_vout": -0.02572,
@@ -330,10 +330,10 @@
        "example_target_pct": 0.5,
        "n_curve_caps": 2,
        "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-       "x5r_margin_k": -116.69999999999999
+       "x5r_margin_k": -130.0
       },
       "peak": {
-       "copper_loss_max_w": 0.0122518501834752,
+       "copper_loss_max_w": 0.042433828822675206,
        "dcr_ohm": 0.0543,
        "fault_saturates_at_ilim_max": false,
        "fault_saturates_at_ilim_typ": false,
@@ -352,9 +352,9 @@
         "min": 2.2,
         "typ": 3.0
        },
-       "irms_a": 0.4761274878282396,
+       "irms_a": 0.8846100432764883,
        "irms_rating_a": 4.55,
-       "irms_ratio": 0.10464340391829442,
+       "irms_ratio": 0.19441978973109633,
        "isat_a": 6.55,
        "isat_above_ilim": {
         "max": true,
@@ -363,13 +363,13 @@
        },
        "isat_is_typ_only": true,
        "load_below_iout_max_min": true,
-       "margin_to_ilim_min_a": 2.168473385324024,
-       "margin_to_isat_a": 6.0184733853240235,
+       "margin_to_ilim_min_a": 1.759473385324024,
+       "margin_to_isat_a": 5.609473385324024,
        "normal_peak_below_ilim_min": true,
        "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-       "peak_max_a": 0.5315266146759761,
-       "peak_over_isat": 0.08114910147724826,
-       "peak_typ_a": 0.13357690909090908
+       "peak_max_a": 0.9405266146759761,
+       "peak_over_isat": 0.14359184956885132,
+       "peak_typ_a": 0.4005769090909091
       },
       "rail": "1V0",
       "ripple": {
@@ -413,8 +413,8 @@
        "l_ratio_hi": 3.6363636363636367,
        "l_ratio_lo": 2.4242424242424243,
        "load_pole_hz": {
-        "max_load_max_c": 5031.358986488846,
-        "max_load_min_c": 355.77336832735114
+        "max_load_max_c": 9363.550918990906,
+        "max_load_min_c": 662.1078040545107
        },
        "table_c_uf": 20.0,
        "table_l_uh": 3.3,
@@ -439,7 +439,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         196.9
+         212.0
         ],
         "used_c": [
          0.0,
@@ -450,7 +450,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         197.6
+         213.0
         ],
         "used_c": [
          0.0,
@@ -465,11 +465,11 @@
       },
       "l_nom_uh": 15.0,
       "load_a": {
-       "max": 0.475008,
-       "typ": 0.096006
+       "max": 0.884008,
+       "typ": 0.363006
       },
       "on_time": {
-       "duty_at_typ_load": 0.18281401645056564,
+       "duty_at_typ_load": 0.1906654580828287,
        "duty_typ": 0.18,
        "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
        "foldback_in_range_at_fsw_max": false,
@@ -513,7 +513,7 @@
        "c_max_uF": 210.80799999999994,
        "c_min_uF": 14.906484,
        "c_typ_uF": 177.76559999999998,
-       "cap_t_hot_c": 201.7,
+       "cap_t_hot_c": 215.0,
        "caps": [
         {
          "bias_at_vout": -0.02572,
@@ -606,10 +606,10 @@
        "example_target_pct": 0.5,
        "n_curve_caps": 2,
        "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-       "x5r_margin_k": -116.69999999999999
+       "x5r_margin_k": -130.0
       },
       "peak": {
-       "copper_loss_max_w": 0.01917877100544,
+       "copper_loss_max_w": 0.06642496224544,
        "dcr_ohm": 0.085,
        "fault_saturates_at_ilim_max": true,
        "fault_saturates_at_ilim_typ": false,
@@ -628,9 +628,9 @@
         "min": 2.2,
         "typ": 3.0
        },
-       "irms_a": 0.4755058755312332,
+       "irms_a": 0.8842756253933073,
        "irms_rating_a": 3.1,
-       "irms_ratio": 0.15338899210684942,
+       "irms_ratio": 0.28525020173977655,
        "isat_a": 4.5,
        "isat_above_ilim": {
         "max": false,
@@ -639,13 +639,13 @@
        },
        "isat_is_typ_only": true,
        "load_below_iout_max_min": true,
-       "margin_to_ilim_min_a": 2.1873129235493494,
-       "margin_to_isat_a": 3.987312923549349,
+       "margin_to_ilim_min_a": 1.7783129235493496,
+       "margin_to_isat_a": 3.5783129235493494,
        "normal_peak_below_ilim_min": true,
        "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-       "peak_max_a": 0.5126870764506507,
-       "peak_over_isat": 0.11393046143347793,
-       "peak_typ_a": 0.12105327272727273
+       "peak_max_a": 0.9216870764506507,
+       "peak_over_isat": 0.20481935032236684,
+       "peak_typ_a": 0.38805327272727275
       },
       "rail": "1V0",
       "ripple": {
@@ -689,8 +689,8 @@
        "l_ratio_hi": 5.454545454545455,
        "l_ratio_lo": 3.6363636363636367,
        "load_pole_hz": {
-        "max_load_max_c": 5031.358986488846,
-        "max_load_min_c": 355.77336832735114
+        "max_load_max_c": 9363.550918990906,
+        "max_load_min_c": 662.1078040545107
        },
        "table_c_uf": 20.0,
        "table_l_uh": 3.3,
@@ -715,7 +715,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         196.9
+         212.0
         ],
         "used_c": [
          0.0,
@@ -726,7 +726,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         197.6
+         213.0
         ],
         "used_c": [
          0.0,
@@ -741,11 +741,11 @@
       },
       "l_nom_uh": 2.2,
       "load_a": {
-       "max": 0.475008,
-       "typ": 0.096006
+       "max": 0.884008,
+       "typ": 0.363006
       },
       "on_time": {
-       "duty_at_typ_load": 0.18156658354839417,
+       "duty_at_typ_load": 0.18593753855464792,
        "duty_typ": 0.18,
        "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
        "foldback_in_range_at_fsw_max": false,
@@ -789,7 +789,7 @@
        "c_max_uF": 210.80799999999994,
        "c_min_uF": 14.906484,
        "c_typ_uF": 177.76559999999998,
-       "cap_t_hot_c": 201.7,
+       "cap_t_hot_c": 215.0,
        "caps": [
         {
          "bias_at_vout": -0.02572,
@@ -882,10 +882,10 @@
        "example_target_pct": 0.5,
        "n_curve_caps": 2,
        "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-       "x5r_margin_k": -116.69999999999999
+       "x5r_margin_k": -130.0
       },
       "peak": {
-       "copper_loss_max_w": 0.0027752809807872,
+       "copper_loss_max_w": 0.0096120827719872,
        "dcr_ohm": 0.0123,
        "fault_saturates_at_ilim_max": false,
        "fault_saturates_at_ilim_typ": false,
@@ -904,9 +904,9 @@
         "min": 2.2,
         "typ": 3.0
        },
-       "irms_a": 0.4976266491214769,
+       "irms_a": 0.8963647839556559,
        "irms_rating_a": 10.1,
-       "irms_ratio": 0.04926996525955217,
+       "irms_ratio": 0.08874898851046098,
        "isat_a": 14.14,
        "isat_above_ilim": {
         "max": true,
@@ -915,13 +915,13 @@
        },
        "isat_is_typ_only": true,
        "load_below_iout_max_min": true,
-       "margin_to_ilim_min_a": 1.9680892060182908,
-       "margin_to_isat_a": 13.40808920601829,
+       "margin_to_ilim_min_a": 1.5590892060182908,
+       "margin_to_isat_a": 12.999089206018292,
        "normal_peak_below_ilim_min": true,
        "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-       "peak_max_a": 0.7319107939817093,
-       "peak_over_isat": 0.05176172517550985,
-       "peak_typ_a": 0.2667828595041322
+       "peak_max_a": 1.1409107939817094,
+       "peak_over_isat": 0.08068676053618878,
+       "peak_typ_a": 0.5337828595041322
       },
       "rail": "1V0",
       "ripple": {
@@ -965,8 +965,8 @@
        "l_ratio_hi": 0.8,
        "l_ratio_lo": 0.5333333333333334,
        "load_pole_hz": {
-        "max_load_max_c": 5031.358986488846,
-        "max_load_min_c": 355.77336832735114
+        "max_load_max_c": 9363.550918990906,
+        "max_load_min_c": 662.1078040545107
        },
        "table_c_uf": 20.0,
        "table_l_uh": 3.3,
@@ -991,7 +991,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         196.9
+         212.0
         ],
         "used_c": [
          0.0,
@@ -1002,7 +1002,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         197.6
+         213.0
         ],
         "used_c": [
          0.0,
@@ -1017,11 +1017,11 @@
       },
       "l_nom_uh": 22.0,
       "load_a": {
-       "max": 0.475008,
-       "typ": 0.096006
+       "max": 0.884008,
+       "typ": 0.363006
       },
       "on_time": {
-       "duty_at_typ_load": 0.18372342420593138,
+       "duty_at_typ_load": 0.19411222197545017,
        "duty_typ": 0.18,
        "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
        "foldback_in_range_at_fsw_max": false,
@@ -1065,7 +1065,7 @@
        "c_max_uF": 210.80799999999994,
        "c_min_uF": 14.906484,
        "c_typ_uF": 177.76559999999998,
-       "cap_t_hot_c": 201.7,
+       "cap_t_hot_c": 215.0,
        "caps": [
         {
          "bias_at_vout": -0.02572,
@@ -1158,10 +1158,10 @@
        "example_target_pct": 0.5,
        "n_curve_caps": 2,
        "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-       "x5r_margin_k": -116.69999999999999
+       "x5r_margin_k": -130.0
       },
       "peak": {
-       "copper_loss_max_w": 0.031137298808832002,
+       "copper_loss_max_w": 0.10784287988083202,
        "dcr_ohm": 0.138,
        "fault_saturates_at_ilim_max": true,
        "fault_saturates_at_ilim_typ": false,
@@ -1180,9 +1180,9 @@
         "min": 2.2,
         "typ": 3.0
        },
-       "irms_a": 0.4752395152788946,
+       "irms_a": 0.8841324227074351,
        "irms_rating_a": 2.52,
-       "irms_ratio": 0.18858710923765656,
+       "irms_ratio": 0.3508461994870774,
        "isat_a": 4.04,
        "isat_above_ilim": {
         "max": false,
@@ -1191,13 +1191,13 @@
        },
        "isat_is_typ_only": true,
        "load_below_iout_max_min": true,
-       "margin_to_ilim_min_a": 2.199301720601829,
-       "margin_to_isat_a": 3.539301720601829,
+       "margin_to_ilim_min_a": 1.7903017206018292,
+       "margin_to_isat_a": 3.130301720601829,
        "normal_peak_below_ilim_min": true,
        "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-       "peak_max_a": 0.5006982793981709,
-       "peak_over_isat": 0.12393521767281458,
-       "peak_typ_a": 0.11308368595041322
+       "peak_max_a": 0.9096982793981709,
+       "peak_over_isat": 0.2251728414351908,
+       "peak_typ_a": 0.3800836859504132
       },
       "rail": "1V0",
       "ripple": {
@@ -1241,8 +1241,8 @@
        "l_ratio_hi": 8.0,
        "l_ratio_lo": 5.333333333333334,
        "load_pole_hz": {
-        "max_load_max_c": 5031.358986488846,
-        "max_load_min_c": 355.77336832735114
+        "max_load_max_c": 9363.550918990906,
+        "max_load_min_c": 662.1078040545107
        },
        "table_c_uf": 20.0,
        "table_l_uh": 3.3,
@@ -1267,7 +1267,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         196.9
+         212.0
         ],
         "used_c": [
          0.0,
@@ -1278,7 +1278,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         197.6
+         213.0
         ],
         "used_c": [
          0.0,
@@ -1293,11 +1293,11 @@
       },
       "l_nom_uh": 3.3,
       "load_a": {
-       "max": 0.475008,
-       "typ": 0.096006
+       "max": 0.884008,
+       "typ": 0.363006
       },
       "on_time": {
-       "duty_at_typ_load": 0.1817278747351949,
+       "duty_at_typ_load": 0.18654885139598076,
        "duty_typ": 0.18,
        "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
        "foldback_in_range_at_fsw_max": false,
@@ -1341,7 +1341,7 @@
        "c_max_uF": 210.80799999999994,
        "c_min_uF": 14.906484,
        "c_typ_uF": 177.76559999999998,
-       "cap_t_hot_c": 201.7,
+       "cap_t_hot_c": 215.0,
        "caps": [
         {
          "bias_at_vout": -0.02572,
@@ -1434,10 +1434,10 @@
        "example_target_pct": 0.5,
        "n_curve_caps": 2,
        "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-       "x5r_margin_k": -116.69999999999999
+       "x5r_margin_k": -130.0
       },
       "peak": {
-       "copper_loss_max_w": 0.0048962274213888,
+       "copper_loss_max_w": 0.016957902126188803,
        "dcr_ohm": 0.0217,
        "fault_saturates_at_ilim_max": false,
        "fault_saturates_at_ilim_typ": false,
@@ -1456,9 +1456,9 @@
         "min": 2.2,
         "typ": 3.0
        },
-       "irms_a": 0.48519092782389145,
+       "irms_a": 0.8895210961200464,
        "irms_rating_a": 8.58,
-       "irms_ratio": 0.05654905918693374,
+       "irms_ratio": 0.10367378742657883,
        "isat_a": 12.12,
        "isat_above_ilim": {
         "max": true,
@@ -1467,13 +1467,13 @@
        },
        "isat_is_typ_only": true,
        "load_below_iout_max_min": true,
-       "margin_to_ilim_min_a": 2.0537234706788605,
-       "margin_to_isat_a": 11.47372347067886,
+       "margin_to_ilim_min_a": 1.6447234706788607,
+       "margin_to_isat_a": 11.06472347067886,
        "normal_peak_below_ilim_min": true,
        "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-       "peak_max_a": 0.6462765293211395,
-       "peak_over_isat": 0.05332314598359238,
-       "peak_typ_a": 0.2098572396694215
+       "peak_max_a": 1.0552765293211395,
+       "peak_over_isat": 0.08706902057105112,
+       "peak_typ_a": 0.4768572396694215
       },
       "rail": "1V0",
       "ripple": {
@@ -1517,8 +1517,8 @@
        "l_ratio_hi": 1.2,
        "l_ratio_lo": 0.8,
        "load_pole_hz": {
-        "max_load_max_c": 5031.358986488846,
-        "max_load_min_c": 355.77336832735114
+        "max_load_max_c": 9363.550918990906,
+        "max_load_min_c": 662.1078040545107
        },
        "table_c_uf": 20.0,
        "table_l_uh": 3.3,
@@ -1543,7 +1543,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         196.9
+         212.0
         ],
         "used_c": [
          0.0,
@@ -1554,7 +1554,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         197.6
+         213.0
         ],
         "used_c": [
          0.0,
@@ -1569,11 +1569,11 @@
       },
       "l_nom_uh": 33.0,
       "load_a": {
-       "max": 0.475008,
-       "typ": 0.096006
+       "max": 0.884008,
+       "typ": 0.363006
       },
       "on_time": {
-       "duty_at_typ_load": 0.18440976968167908,
+       "duty_at_typ_load": 0.19671355321516448,
        "duty_typ": 0.18,
        "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
        "foldback_in_range_at_fsw_max": false,
@@ -1617,7 +1617,7 @@
        "c_max_uF": 210.80799999999994,
        "c_min_uF": 14.906484,
        "c_typ_uF": 177.76559999999998,
-       "cap_t_hot_c": 201.7,
+       "cap_t_hot_c": 215.0,
        "caps": [
         {
          "bias_at_vout": -0.02572,
@@ -1710,10 +1710,10 @@
        "example_target_pct": 0.5,
        "n_curve_caps": 2,
        "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-       "x5r_margin_k": -116.69999999999999
+       "x5r_margin_k": -130.0
       },
       "peak": {
-       "copper_loss_max_w": 0.040162602811391994,
+       "copper_loss_max_w": 0.139101685643392,
        "dcr_ohm": 0.178,
        "fault_saturates_at_ilim_max": true,
        "fault_saturates_at_ilim_typ": false,
@@ -1732,9 +1732,9 @@
         "min": 2.2,
         "typ": 3.0
        },
-       "irms_a": 0.47511090960720537,
+       "irms_a": 0.884063301142959,
        "irms_rating_a": 2.32,
-       "irms_ratio": 0.20478918517551956,
+       "irms_ratio": 0.38106176773403405,
        "isat_a": 3.53,
        "isat_above_ilim": {
         "max": false,
@@ -1743,13 +1743,13 @@
        },
        "isat_is_typ_only": true,
        "load_below_iout_max_min": true,
-       "margin_to_ilim_min_a": 2.2078651470678863,
-       "margin_to_isat_a": 3.037865147067886,
+       "margin_to_ilim_min_a": 1.7988651470678862,
+       "margin_to_isat_a": 2.628865147067886,
        "normal_peak_below_ilim_min": true,
        "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-       "peak_max_a": 0.49213485293211395,
-       "peak_over_isat": 0.1394149725020153,
-       "peak_typ_a": 0.10739112396694214
+       "peak_max_a": 0.9011348529321139,
+       "peak_over_isat": 0.2552789951649048,
+       "peak_typ_a": 0.37439112396694213
       },
       "rail": "1V0",
       "ripple": {
@@ -1793,8 +1793,8 @@
        "l_ratio_hi": 12.000000000000002,
        "l_ratio_lo": 8.000000000000002,
        "load_pole_hz": {
-        "max_load_max_c": 5031.358986488846,
-        "max_load_min_c": 355.77336832735114
+        "max_load_max_c": 9363.550918990906,
+        "max_load_min_c": 662.1078040545107
        },
        "table_c_uf": 20.0,
        "table_l_uh": 3.3,
@@ -1819,7 +1819,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         196.9
+         212.0
         ],
         "used_c": [
          0.0,
@@ -1830,7 +1830,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         197.6
+         213.0
         ],
         "used_c": [
          0.0,
@@ -1845,11 +1845,11 @@
       },
       "l_nom_uh": 4.7,
       "load_a": {
-       "max": 0.475008,
-       "typ": 0.096006
+       "max": 0.884008,
+       "typ": 0.363006
       },
       "on_time": {
-       "duty_at_typ_load": 0.18177935064587597,
+       "duty_at_typ_load": 0.18674395123895937,
        "duty_typ": 0.18,
        "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
        "foldback_in_range_at_fsw_max": false,
@@ -1893,7 +1893,7 @@
        "c_max_uF": 210.80799999999994,
        "c_min_uF": 14.906484,
        "c_typ_uF": 177.76559999999998,
-       "cap_t_hot_c": 201.7,
+       "cap_t_hot_c": 215.0,
        "caps": [
         {
          "bias_at_vout": -0.02572,
@@ -1986,10 +1986,10 @@
        "example_target_pct": 0.5,
        "n_curve_caps": 2,
        "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-       "x5r_margin_k": -116.69999999999999
+       "x5r_margin_k": -130.0
       },
       "peak": {
-       "copper_loss_max_w": 0.0055731252215808,
+       "copper_loss_max_w": 0.019302312558380802,
        "dcr_ohm": 0.0247,
        "fault_saturates_at_ilim_max": false,
        "fault_saturates_at_ilim_typ": false,
@@ -2008,9 +2008,9 @@
         "min": 2.2,
         "typ": 3.0
        },
-       "irms_a": 0.48005500833400794,
+       "irms_a": 0.886730147805162,
        "irms_rating_a": 7.07,
-       "irms_ratio": 0.06790028406421611,
+       "irms_ratio": 0.12542152019874991,
        "isat_a": 10.1,
        "isat_above_ilim": {
         "max": true,
@@ -2019,13 +2019,13 @@
        },
        "isat_is_typ_only": true,
        "load_below_iout_max_min": true,
-       "margin_to_ilim_min_a": 2.1047396283489874,
-       "margin_to_isat_a": 9.504739628348986,
+       "margin_to_ilim_min_a": 1.6957396283489874,
+       "margin_to_isat_a": 9.095739628348987,
        "normal_peak_below_ilim_min": true,
        "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-       "peak_max_a": 0.5952603716510129,
-       "peak_over_isat": 0.058936670460496325,
-       "peak_typ_a": 0.17594410444874276
+       "peak_max_a": 1.0042603716510128,
+       "peak_over_isat": 0.09943171996544681,
+       "peak_typ_a": 0.44294410444874277
       },
       "rail": "1V0",
       "ripple": {
@@ -2069,8 +2069,8 @@
        "l_ratio_hi": 1.709090909090909,
        "l_ratio_lo": 1.1393939393939396,
        "load_pole_hz": {
-        "max_load_max_c": 5031.358986488846,
-        "max_load_min_c": 355.77336832735114
+        "max_load_max_c": 9363.550918990906,
+        "max_load_min_c": 662.1078040545107
        },
        "table_c_uf": 20.0,
        "table_l_uh": 3.3,
@@ -2095,7 +2095,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         196.9
+         212.0
         ],
         "used_c": [
          0.0,
@@ -2106,7 +2106,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         197.6
+         213.0
         ],
         "used_c": [
          0.0,
@@ -2121,11 +2121,11 @@
       },
       "l_nom_uh": 6.8,
       "load_a": {
-       "max": 0.475008,
-       "typ": 0.096006
+       "max": 0.884008,
+       "typ": 0.363006
       },
       "on_time": {
-       "duty_at_typ_load": 0.18205903642724316,
+       "duty_at_typ_load": 0.18780399371914294,
        "duty_typ": 0.18,
        "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
        "foldback_in_range_at_fsw_max": false,
@@ -2169,7 +2169,7 @@
        "c_max_uF": 210.80799999999994,
        "c_min_uF": 14.906484,
        "c_typ_uF": 177.76559999999998,
-       "cap_t_hot_c": 201.7,
+       "cap_t_hot_c": 215.0,
        "caps": [
         {
          "bias_at_vout": -0.02572,
@@ -2262,10 +2262,10 @@
        "example_target_pct": 0.5,
        "n_curve_caps": 2,
        "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-       "x5r_margin_k": -116.69999999999999
+       "x5r_margin_k": -130.0
       },
       "peak": {
-       "copper_loss_max_w": 0.009250936602624,
+       "copper_loss_max_w": 0.032040275906624005,
        "dcr_ohm": 0.041,
        "fault_saturates_at_ilim_max": false,
        "fault_saturates_at_ilim_typ": false,
@@ -2284,9 +2284,9 @@
         "min": 2.2,
         "typ": 3.0
        },
-       "irms_a": 0.4774257376065076,
+       "irms_a": 0.8853094820056531,
        "irms_rating_a": 5.5,
-       "irms_ratio": 0.08680467956481956,
+       "irms_ratio": 0.1609653603646642,
        "isat_a": 7.07,
        "isat_above_ilim": {
         "max": true,
@@ -2295,13 +2295,13 @@
        },
        "isat_is_typ_only": true,
        "load_below_iout_max_min": true,
-       "margin_to_ilim_min_a": 2.1418763901823885,
-       "margin_to_isat_a": 6.511876390182389,
+       "margin_to_ilim_min_a": 1.7328763901823883,
+       "margin_to_isat_a": 6.102876390182388,
        "normal_peak_below_ilim_min": true,
        "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-       "peak_max_a": 0.5581236098176119,
-       "peak_over_isat": 0.07894251906896915,
-       "peak_typ_a": 0.15125733689839574
+       "peak_max_a": 0.9671236098176119,
+       "peak_over_isat": 0.136792589790327,
+       "peak_typ_a": 0.4182573368983957
       },
       "rail": "1V0",
       "ripple": {
@@ -2345,8 +2345,8 @@
        "l_ratio_hi": 2.472727272727273,
        "l_ratio_lo": 1.6484848484848487,
        "load_pole_hz": {
-        "max_load_max_c": 5031.358986488846,
-        "max_load_min_c": 355.77336832735114
+        "max_load_max_c": 9363.550918990906,
+        "max_load_min_c": 662.1078040545107
        },
        "table_c_uf": 20.0,
        "table_l_uh": 3.3,
@@ -2371,7 +2371,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         196.9
+         212.0
         ],
         "used_c": [
          0.0,
@@ -2382,7 +2382,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         197.6
+         213.0
         ],
         "used_c": [
          0.0,
@@ -2397,11 +2397,11 @@
       },
       "l_nom_uh": 8.2,
       "load_a": {
-       "max": 0.475008,
-       "typ": 0.096006
+       "max": 0.884008,
+       "typ": 0.363006
       },
       "on_time": {
-       "duty_at_typ_load": 0.182179146885499,
+       "duty_at_typ_load": 0.18825922668609296,
        "duty_typ": 0.18,
        "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
        "foldback_in_range_at_fsw_max": false,
@@ -2445,7 +2445,7 @@
        "c_max_uF": 210.80799999999994,
        "c_min_uF": 14.906484,
        "c_typ_uF": 177.76559999999998,
-       "cap_t_hot_c": 201.7,
+       "cap_t_hot_c": 215.0,
        "caps": [
         {
          "bias_at_vout": -0.02572,
@@ -2538,10 +2538,10 @@
        "example_target_pct": 0.5,
        "n_curve_caps": 2,
        "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-       "x5r_margin_k": -116.69999999999999
+       "x5r_margin_k": -130.0
       },
       "peak": {
-       "copper_loss_max_w": 0.010830364803072,
+       "copper_loss_max_w": 0.037510566915072006,
        "dcr_ohm": 0.048,
        "fault_saturates_at_ilim_max": false,
        "fault_saturates_at_ilim_typ": false,
@@ -2560,9 +2560,9 @@
         "min": 2.2,
         "typ": 3.0
        },
-       "irms_a": 0.47667196095958553,
+       "irms_a": 0.8849032163830441,
        "irms_rating_a": 5.05,
-       "irms_ratio": 0.09439048731872982,
+       "irms_ratio": 0.17522835967981074,
        "isat_a": 6.7,
        "isat_above_ilim": {
         "max": true,
@@ -2571,13 +2571,13 @@
        },
        "isat_is_typ_only": true,
        "load_below_iout_max_min": true,
-       "margin_to_ilim_min_a": 2.156066860151249,
-       "margin_to_isat_a": 6.156066860151249,
+       "margin_to_ilim_min_a": 1.747066860151249,
+       "margin_to_isat_a": 5.747066860151249,
        "normal_peak_below_ilim_min": true,
        "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-       "peak_max_a": 0.5439331398487512,
-       "peak_over_isat": 0.08118405072369421,
-       "peak_typ_a": 0.14182418181818182
+       "peak_max_a": 0.9529331398487513,
+       "peak_over_isat": 0.1422288268430972,
+       "peak_typ_a": 0.4088241818181818
       },
       "rail": "1V0",
       "ripple": {
@@ -2621,8 +2621,8 @@
        "l_ratio_hi": 2.9818181818181815,
        "l_ratio_lo": 1.9878787878787878,
        "load_pole_hz": {
-        "max_load_max_c": 5031.358986488846,
-        "max_load_min_c": 355.77336832735114
+        "max_load_max_c": 9363.550918990906,
+        "max_load_min_c": 662.1078040545107
        },
        "table_c_uf": 20.0,
        "table_l_uh": 3.3,
@@ -2649,7 +2649,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         196.9
+         212.0
         ],
         "used_c": [
          0.0,
@@ -2660,7 +2660,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         197.6
+         213.0
         ],
         "used_c": [
          0.0,
@@ -2675,11 +2675,11 @@
       },
       "l_nom_uh": 10.0,
       "load_a": {
-       "max": 0.475008,
-       "typ": 0.096006
+       "max": 0.884008,
+       "typ": 0.363006
       },
       "on_time": {
-       "duty_at_typ_load": 0.18228724629792928,
+       "duty_at_typ_load": 0.188668936356348,
        "duty_typ": 0.18,
        "foldback_hz_at_vin_max_fsw_typ": 500000.0,
        "foldback_in_range_at_fsw_max": false,
@@ -2723,7 +2723,7 @@
        "c_max_uF": 210.80799999999994,
        "c_min_uF": 14.906484,
        "c_typ_uF": 177.76559999999998,
-       "cap_t_hot_c": 201.7,
+       "cap_t_hot_c": 215.0,
        "caps": [
         {
          "bias_at_vout": -0.02572,
@@ -2816,10 +2816,10 @@
        "example_target_pct": 0.5,
        "n_curve_caps": 2,
        "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-       "x5r_margin_k": -116.69999999999999
+       "x5r_margin_k": -130.0
       },
       "peak": {
-       "copper_loss_max_w": 0.0122518501834752,
+       "copper_loss_max_w": 0.042433828822675206,
        "dcr_ohm": 0.0543,
        "fault_saturates_at_ilim_max": false,
        "fault_saturates_at_ilim_typ": false,
@@ -2838,9 +2838,9 @@
         "min": 2.2,
         "typ": 3.0
        },
-       "irms_a": 0.47997720941744265,
+       "irms_a": 0.8866880317000764,
        "irms_rating_a": 4.55,
-       "irms_ratio": 0.10548949657526213,
+       "irms_ratio": 0.19487649048353328,
        "isat_a": 6.55,
        "isat_above_ilim": {
         "max": true,
@@ -2849,13 +2849,13 @@
        },
        "isat_is_typ_only": true,
        "load_below_iout_max_min": true,
-       "margin_to_ilim_min_a": 2.1056749245729396,
-       "margin_to_isat_a": 5.955674924572939,
+       "margin_to_ilim_min_a": 1.6966749245729396,
+       "margin_to_isat_a": 5.546674924572939,
        "normal_peak_below_ilim_min": true,
        "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-       "peak_max_a": 0.5943250754270606,
-       "peak_over_isat": 0.09073665273695582,
-       "peak_typ_a": 0.178662
+       "peak_max_a": 1.0033250754270606,
+       "peak_over_isat": 0.15317940082855888,
+       "peak_typ_a": 0.445662
       },
       "rail": "1V0",
       "ripple": {
@@ -2899,8 +2899,8 @@
        "l_ratio_hi": 1.4634146341463417,
        "l_ratio_lo": 0.9756097560975611,
        "load_pole_hz": {
-        "max_load_max_c": 5031.358986488846,
-        "max_load_min_c": 355.77336832735114
+        "max_load_max_c": 9363.550918990906,
+        "max_load_min_c": 662.1078040545107
        },
        "table_c_uf": 44.0,
        "table_l_uh": 8.2,
@@ -2925,7 +2925,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         196.9
+         212.0
         ],
         "used_c": [
          0.0,
@@ -2936,7 +2936,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         197.6
+         213.0
         ],
         "used_c": [
          0.0,
@@ -2951,11 +2951,11 @@
       },
       "l_nom_uh": 15.0,
       "load_a": {
-       "max": 0.475008,
-       "typ": 0.096006
+       "max": 0.884008,
+       "typ": 0.363006
       },
       "on_time": {
-       "duty_at_typ_load": 0.18281401645056564,
+       "duty_at_typ_load": 0.1906654580828287,
        "duty_typ": 0.18,
        "foldback_hz_at_vin_max_fsw_typ": 500000.0,
        "foldback_in_range_at_fsw_max": false,
@@ -2999,7 +2999,7 @@
        "c_max_uF": 210.80799999999994,
        "c_min_uF": 14.906484,
        "c_typ_uF": 177.76559999999998,
-       "cap_t_hot_c": 201.7,
+       "cap_t_hot_c": 215.0,
        "caps": [
         {
          "bias_at_vout": -0.02572,
@@ -3092,10 +3092,10 @@
        "example_target_pct": 0.5,
        "n_curve_caps": 2,
        "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-       "x5r_margin_k": -116.69999999999999
+       "x5r_margin_k": -130.0
       },
       "peak": {
-       "copper_loss_max_w": 0.01917877100544,
+       "copper_loss_max_w": 0.06642496224544,
        "dcr_ohm": 0.085,
        "fault_saturates_at_ilim_max": true,
        "fault_saturates_at_ilim_typ": false,
@@ -3114,9 +3114,9 @@
         "min": 2.2,
         "typ": 3.0
        },
-       "irms_a": 0.47722292561124724,
+       "irms_a": 0.8852001269368177,
        "irms_rating_a": 3.1,
-       "irms_ratio": 0.1539428792294346,
+       "irms_ratio": 0.2855484280441347,
        "isat_a": 4.5,
        "isat_above_ilim": {
         "max": false,
@@ -3125,13 +3125,13 @@
        },
        "isat_is_typ_only": true,
        "load_below_iout_max_min": true,
-       "margin_to_ilim_min_a": 2.1454472830486266,
-       "margin_to_isat_a": 3.9454472830486265,
+       "margin_to_ilim_min_a": 1.7364472830486264,
+       "margin_to_isat_a": 3.536447283048626,
        "normal_peak_below_ilim_min": true,
        "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-       "peak_max_a": 0.5545527169513736,
-       "peak_over_isat": 0.12323393710030525,
-       "peak_typ_a": 0.15111
+       "peak_max_a": 0.9635527169513737,
+       "peak_over_isat": 0.21412282598919416,
+       "peak_typ_a": 0.41811
       },
       "rail": "1V0",
       "ripple": {
@@ -3175,8 +3175,8 @@
        "l_ratio_hi": 2.1951219512195124,
        "l_ratio_lo": 1.4634146341463417,
        "load_pole_hz": {
-        "max_load_max_c": 5031.358986488846,
-        "max_load_min_c": 355.77336832735114
+        "max_load_max_c": 9363.550918990906,
+        "max_load_min_c": 662.1078040545107
        },
        "table_c_uf": 44.0,
        "table_l_uh": 8.2,
@@ -3201,7 +3201,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         196.9
+         212.0
         ],
         "used_c": [
          0.0,
@@ -3212,7 +3212,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         197.6
+         213.0
         ],
         "used_c": [
          0.0,
@@ -3227,11 +3227,11 @@
       },
       "l_nom_uh": 2.2,
       "load_a": {
-       "max": 0.475008,
-       "typ": 0.096006
+       "max": 0.884008,
+       "typ": 0.363006
       },
       "on_time": {
-       "duty_at_typ_load": 0.18156658354839417,
+       "duty_at_typ_load": 0.18593753855464792,
        "duty_typ": 0.18,
        "foldback_hz_at_vin_max_fsw_typ": 500000.0,
        "foldback_in_range_at_fsw_max": false,
@@ -3275,7 +3275,7 @@
        "c_max_uF": 210.80799999999994,
        "c_min_uF": 14.906484,
        "c_typ_uF": 177.76559999999998,
-       "cap_t_hot_c": 201.7,
+       "cap_t_hot_c": 215.0,
        "caps": [
         {
          "bias_at_vout": -0.02572,
@@ -3368,10 +3368,10 @@
        "example_target_pct": 0.5,
        "n_curve_caps": 2,
        "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-       "x5r_margin_k": -116.69999999999999
+       "x5r_margin_k": -130.0
       },
       "peak": {
-       "copper_loss_max_w": 0.0027752809807872,
+       "copper_loss_max_w": 0.0096120827719872,
        "dcr_ohm": 0.0123,
        "fault_saturates_at_ilim_max": false,
        "fault_saturates_at_ilim_typ": false,
@@ -3390,9 +3390,9 @@
         "min": 2.2,
         "typ": 3.0
        },
-       "irms_a": 0.5689293144676267,
+       "irms_a": 0.9378262679519079,
        "irms_rating_a": 10.1,
-       "irms_ratio": 0.05632963509580463,
+       "irms_ratio": 0.09285408593583247,
        "isat_a": 14.14,
        "isat_above_ilim": {
         "max": true,
@@ -3401,13 +3401,13 @@
        },
        "isat_is_typ_only": true,
        "load_below_iout_max_min": true,
-       "margin_to_ilim_min_a": 1.6826416571497251,
-       "margin_to_isat_a": 13.122641657149725,
+       "margin_to_ilim_min_a": 1.2736416571497249,
+       "margin_to_isat_a": 12.713641657149726,
        "normal_peak_below_ilim_min": true,
        "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-       "peak_max_a": 1.017358342850275,
-       "peak_over_isat": 0.07194896342646924,
-       "peak_typ_a": 0.4717150909090909
+       "peak_max_a": 1.4263583428502753,
+       "peak_over_isat": 0.10087399878714817,
+       "peak_typ_a": 0.7387150909090909
       },
       "rail": "1V0",
       "ripple": {
@@ -3451,8 +3451,8 @@
        "l_ratio_hi": 0.3219512195121952,
        "l_ratio_lo": 0.21463414634146347,
        "load_pole_hz": {
-        "max_load_max_c": 5031.358986488846,
-        "max_load_min_c": 355.77336832735114
+        "max_load_max_c": 9363.550918990906,
+        "max_load_min_c": 662.1078040545107
        },
        "table_c_uf": 44.0,
        "table_l_uh": 8.2,
@@ -3477,7 +3477,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         196.9
+         212.0
         ],
         "used_c": [
          0.0,
@@ -3488,7 +3488,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         197.6
+         213.0
         ],
         "used_c": [
          0.0,
@@ -3503,11 +3503,11 @@
       },
       "l_nom_uh": 22.0,
       "load_a": {
-       "max": 0.475008,
-       "typ": 0.096006
+       "max": 0.884008,
+       "typ": 0.363006
       },
       "on_time": {
-       "duty_at_typ_load": 0.18372342420593138,
+       "duty_at_typ_load": 0.19411222197545017,
        "duty_typ": 0.18,
        "foldback_hz_at_vin_max_fsw_typ": 500000.0,
        "foldback_in_range_at_fsw_max": false,
@@ -3551,7 +3551,7 @@
        "c_max_uF": 210.80799999999994,
        "c_min_uF": 14.906484,
        "c_typ_uF": 177.76559999999998,
-       "cap_t_hot_c": 201.7,
+       "cap_t_hot_c": 215.0,
        "caps": [
         {
          "bias_at_vout": -0.02572,
@@ -3644,10 +3644,10 @@
        "example_target_pct": 0.5,
        "n_curve_caps": 2,
        "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-       "x5r_margin_k": -116.69999999999999
+       "x5r_margin_k": -130.0
       },
       "peak": {
-       "copper_loss_max_w": 0.031137298808832002,
+       "copper_loss_max_w": 0.10784287988083202,
        "dcr_ohm": 0.138,
        "fault_saturates_at_ilim_max": true,
        "fault_saturates_at_ilim_typ": false,
@@ -3666,9 +3666,9 @@
         "min": 2.2,
         "typ": 3.0
        },
-       "irms_a": 0.47603894768386973,
+       "irms_a": 0.8845623910793212,
        "irms_rating_a": 2.52,
-       "irms_ratio": 0.18890434431899591,
+       "irms_ratio": 0.3510168218568735,
        "isat_a": 4.04,
        "isat_above_ilim": {
         "max": false,
@@ -3677,13 +3677,13 @@
        },
        "isat_is_typ_only": true,
        "load_below_iout_max_min": true,
-       "margin_to_ilim_min_a": 2.170756965714973,
-       "margin_to_isat_a": 3.5107569657149726,
+       "margin_to_ilim_min_a": 1.7617569657149725,
+       "margin_to_isat_a": 3.1017569657149724,
        "normal_peak_below_ilim_min": true,
        "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-       "peak_max_a": 0.5292430342850275,
-       "peak_over_isat": 0.13100075106065037,
-       "peak_typ_a": 0.13357690909090908
+       "peak_max_a": 0.9382430342850275,
+       "peak_over_isat": 0.23223837482302662,
+       "peak_typ_a": 0.4005769090909091
       },
       "rail": "1V0",
       "ripple": {
@@ -3727,8 +3727,8 @@
        "l_ratio_hi": 3.2195121951219514,
        "l_ratio_lo": 2.1463414634146347,
        "load_pole_hz": {
-        "max_load_max_c": 5031.358986488846,
-        "max_load_min_c": 355.77336832735114
+        "max_load_max_c": 9363.550918990906,
+        "max_load_min_c": 662.1078040545107
        },
        "table_c_uf": 44.0,
        "table_l_uh": 8.2,
@@ -3753,7 +3753,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         196.9
+         212.0
         ],
         "used_c": [
          0.0,
@@ -3764,7 +3764,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         197.6
+         213.0
         ],
         "used_c": [
          0.0,
@@ -3779,11 +3779,11 @@
       },
       "l_nom_uh": 3.3,
       "load_a": {
-       "max": 0.475008,
-       "typ": 0.096006
+       "max": 0.884008,
+       "typ": 0.363006
       },
       "on_time": {
-       "duty_at_typ_load": 0.1817278747351949,
+       "duty_at_typ_load": 0.18654885139598076,
        "duty_typ": 0.18,
        "foldback_hz_at_vin_max_fsw_typ": 500000.0,
        "foldback_in_range_at_fsw_max": false,
@@ -3827,7 +3827,7 @@
        "c_max_uF": 210.80799999999994,
        "c_min_uF": 14.906484,
        "c_typ_uF": 177.76559999999998,
-       "cap_t_hot_c": 201.7,
+       "cap_t_hot_c": 215.0,
        "caps": [
         {
          "bias_at_vout": -0.02572,
@@ -3920,10 +3920,10 @@
        "example_target_pct": 0.5,
        "n_curve_caps": 2,
        "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-       "x5r_margin_k": -116.69999999999999
+       "x5r_margin_k": -130.0
       },
       "peak": {
-       "copper_loss_max_w": 0.0048962274213888,
+       "copper_loss_max_w": 0.016957902126188803,
        "dcr_ohm": 0.0217,
        "fault_saturates_at_ilim_max": false,
        "fault_saturates_at_ilim_typ": false,
@@ -3942,9 +3942,9 @@
         "min": 2.2,
         "typ": 3.0
        },
-       "irms_a": 0.5188539999912644,
+       "irms_a": 0.908320988036132,
        "irms_rating_a": 8.58,
-       "irms_ratio": 0.06047249417147603,
+       "irms_ratio": 0.10586491702052821,
        "isat_a": 12.12,
        "isat_above_ilim": {
         "max": true,
@@ -3953,13 +3953,13 @@
        },
        "isat_is_typ_only": true,
        "load_below_iout_max_min": true,
-       "margin_to_ilim_min_a": 1.8634251047664834,
-       "margin_to_isat_a": 11.283425104766483,
+       "margin_to_ilim_min_a": 1.4544251047664833,
+       "margin_to_isat_a": 10.874425104766482,
        "normal_peak_below_ilim_min": true,
        "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-       "peak_max_a": 0.8365748952335168,
-       "peak_over_isat": 0.06902433128989413,
-       "peak_typ_a": 0.34647872727272727
+       "peak_max_a": 1.2455748952335168,
+       "peak_over_isat": 0.10277020587735287,
+       "peak_typ_a": 0.6134787272727273
       },
       "rail": "1V0",
       "ripple": {
@@ -4003,8 +4003,8 @@
        "l_ratio_hi": 0.48292682926829267,
        "l_ratio_lo": 0.3219512195121952,
        "load_pole_hz": {
-        "max_load_max_c": 5031.358986488846,
-        "max_load_min_c": 355.77336832735114
+        "max_load_max_c": 9363.550918990906,
+        "max_load_min_c": 662.1078040545107
        },
        "table_c_uf": 44.0,
        "table_l_uh": 8.2,
@@ -4029,7 +4029,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         196.9
+         212.0
         ],
         "used_c": [
          0.0,
@@ -4040,7 +4040,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         197.6
+         213.0
         ],
         "used_c": [
          0.0,
@@ -4055,11 +4055,11 @@
       },
       "l_nom_uh": 33.0,
       "load_a": {
-       "max": 0.475008,
-       "typ": 0.096006
+       "max": 0.884008,
+       "typ": 0.363006
       },
       "on_time": {
-       "duty_at_typ_load": 0.18440976968167908,
+       "duty_at_typ_load": 0.19671355321516448,
        "duty_typ": 0.18,
        "foldback_hz_at_vin_max_fsw_typ": 500000.0,
        "foldback_in_range_at_fsw_max": false,
@@ -4103,7 +4103,7 @@
        "c_max_uF": 210.80799999999994,
        "c_min_uF": 14.906484,
        "c_typ_uF": 177.76559999999998,
-       "cap_t_hot_c": 201.7,
+       "cap_t_hot_c": 215.0,
        "caps": [
         {
          "bias_at_vout": -0.02572,
@@ -4196,10 +4196,10 @@
        "example_target_pct": 0.5,
        "n_curve_caps": 2,
        "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-       "x5r_margin_k": -116.69999999999999
+       "x5r_margin_k": -130.0
       },
       "peak": {
-       "copper_loss_max_w": 0.040162602811391994,
+       "copper_loss_max_w": 0.139101685643392,
        "dcr_ohm": 0.178,
        "fault_saturates_at_ilim_max": true,
        "fault_saturates_at_ilim_typ": false,
@@ -4218,9 +4218,9 @@
         "min": 2.2,
         "typ": 3.0
        },
-       "irms_a": 0.47546647494479494,
+       "irms_a": 0.8842544389464094,
        "irms_rating_a": 2.32,
-       "irms_ratio": 0.20494244609689438,
+       "irms_ratio": 0.38114415471827995,
        "isat_a": 3.53,
        "isat_above_ilim": {
         "max": false,
@@ -4229,13 +4229,13 @@
        },
        "isat_is_typ_only": true,
        "load_below_iout_max_min": true,
-       "margin_to_ilim_min_a": 2.1888353104766485,
-       "margin_to_isat_a": 3.018835310476648,
+       "margin_to_ilim_min_a": 1.7798353104766484,
+       "margin_to_isat_a": 2.6098353104766483,
        "normal_peak_below_ilim_min": true,
        "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-       "peak_max_a": 0.5111646895233517,
-       "peak_over_isat": 0.14480586105477386,
-       "peak_typ_a": 0.12105327272727273
+       "peak_max_a": 0.9201646895233517,
+       "peak_over_isat": 0.2606698837176634,
+       "peak_typ_a": 0.38805327272727275
       },
       "rail": "1V0",
       "ripple": {
@@ -4279,8 +4279,8 @@
        "l_ratio_hi": 4.829268292682928,
        "l_ratio_lo": 3.219512195121952,
        "load_pole_hz": {
-        "max_load_max_c": 5031.358986488846,
-        "max_load_min_c": 355.77336832735114
+        "max_load_max_c": 9363.550918990906,
+        "max_load_min_c": 662.1078040545107
        },
        "table_c_uf": 44.0,
        "table_l_uh": 8.2,
@@ -4305,7 +4305,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         196.9
+         212.0
         ],
         "used_c": [
          0.0,
@@ -4316,7 +4316,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         197.6
+         213.0
         ],
         "used_c": [
          0.0,
@@ -4331,11 +4331,11 @@
       },
       "l_nom_uh": 4.7,
       "load_a": {
-       "max": 0.475008,
-       "typ": 0.096006
+       "max": 0.884008,
+       "typ": 0.363006
       },
       "on_time": {
-       "duty_at_typ_load": 0.18177935064587597,
+       "duty_at_typ_load": 0.18674395123895937,
        "duty_typ": 0.18,
        "foldback_hz_at_vin_max_fsw_typ": 500000.0,
        "foldback_in_range_at_fsw_max": false,
@@ -4379,7 +4379,7 @@
        "c_max_uF": 210.80799999999994,
        "c_min_uF": 14.906484,
        "c_typ_uF": 177.76559999999998,
-       "cap_t_hot_c": 201.7,
+       "cap_t_hot_c": 215.0,
        "caps": [
         {
          "bias_at_vout": -0.02572,
@@ -4472,10 +4472,10 @@
        "example_target_pct": 0.5,
        "n_curve_caps": 2,
        "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-       "x5r_margin_k": -116.69999999999999
+       "x5r_margin_k": -130.0
       },
       "peak": {
-       "copper_loss_max_w": 0.0055731252215808,
+       "copper_loss_max_w": 0.019302312558380802,
        "dcr_ohm": 0.0247,
        "fault_saturates_at_ilim_max": false,
        "fault_saturates_at_ilim_typ": false,
@@ -4494,9 +4494,9 @@
         "min": 2.2,
         "typ": 3.0
        },
-       "irms_a": 0.49710689863945295,
+       "irms_a": 0.8960763431063982,
        "irms_rating_a": 7.07,
-       "irms_ratio": 0.07031214973683916,
+       "irms_ratio": 0.12674347144362066,
        "isat_a": 10.1,
        "isat_above_ilim": {
         "max": true,
@@ -4505,13 +4505,13 @@
        },
        "isat_is_typ_only": true,
        "load_below_iout_max_min": true,
-       "margin_to_ilim_min_a": 1.971125882070084,
-       "margin_to_isat_a": 9.371125882070084,
+       "margin_to_ilim_min_a": 1.562125882070084,
+       "margin_to_isat_a": 8.962125882070083,
        "normal_peak_below_ilim_min": true,
        "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-       "peak_max_a": 0.7288741179299161,
-       "peak_over_isat": 0.07216575425048674,
-       "peak_typ_a": 0.27186982978723406
+       "peak_max_a": 1.137874117929916,
+       "peak_over_isat": 0.11266080375543724,
+       "peak_typ_a": 0.5388698297872341
       },
       "rail": "1V0",
       "ripple": {
@@ -4555,8 +4555,8 @@
        "l_ratio_hi": 0.6878048780487805,
        "l_ratio_lo": 0.45853658536585373,
        "load_pole_hz": {
-        "max_load_max_c": 5031.358986488846,
-        "max_load_min_c": 355.77336832735114
+        "max_load_max_c": 9363.550918990906,
+        "max_load_min_c": 662.1078040545107
        },
        "table_c_uf": 44.0,
        "table_l_uh": 8.2,
@@ -4581,7 +4581,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         196.9
+         212.0
         ],
         "used_c": [
          0.0,
@@ -4592,7 +4592,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         197.6
+         213.0
         ],
         "used_c": [
          0.0,
@@ -4607,11 +4607,11 @@
       },
       "l_nom_uh": 6.8,
       "load_a": {
-       "max": 0.475008,
-       "typ": 0.096006
+       "max": 0.884008,
+       "typ": 0.363006
       },
       "on_time": {
-       "duty_at_typ_load": 0.18205903642724316,
+       "duty_at_typ_load": 0.18780399371914294,
        "duty_typ": 0.18,
        "foldback_hz_at_vin_max_fsw_typ": 500000.0,
        "foldback_in_range_at_fsw_max": false,
@@ -4655,7 +4655,7 @@
        "c_max_uF": 210.80799999999994,
        "c_min_uF": 14.906484,
        "c_typ_uF": 177.76559999999998,
-       "cap_t_hot_c": 201.7,
+       "cap_t_hot_c": 215.0,
        "caps": [
         {
          "bias_at_vout": -0.02572,
@@ -4748,10 +4748,10 @@
        "example_target_pct": 0.5,
        "n_curve_caps": 2,
        "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-       "x5r_margin_k": -116.69999999999999
+       "x5r_margin_k": -130.0
       },
       "peak": {
-       "copper_loss_max_w": 0.009250936602624,
+       "copper_loss_max_w": 0.032040275906624005,
        "dcr_ohm": 0.041,
        "fault_saturates_at_ilim_max": false,
        "fault_saturates_at_ilim_typ": false,
@@ -4770,9 +4770,9 @@
         "min": 2.2,
         "typ": 3.0
        },
-       "irms_a": 0.48569064852825483,
+       "irms_a": 0.8897937682788056,
        "irms_rating_a": 5.5,
-       "irms_ratio": 0.08830739064150088,
+       "irms_ratio": 0.16178068514160102,
        "isat_a": 7.07,
        "isat_above_ilim": {
         "max": true,
@@ -4781,13 +4781,13 @@
        },
        "isat_is_typ_only": true,
        "load_below_iout_max_min": true,
-       "margin_to_ilim_min_a": 2.049525712607264,
-       "margin_to_isat_a": 6.419525712607264,
+       "margin_to_ilim_min_a": 1.640525712607264,
+       "margin_to_isat_a": 6.010525712607264,
        "normal_peak_below_ilim_min": true,
        "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-       "peak_max_a": 0.650474287392736,
-       "peak_over_isat": 0.09200484970194286,
-       "peak_typ_a": 0.21755894117647062
+       "peak_max_a": 1.059474287392736,
+       "peak_over_isat": 0.1498549204233007,
+       "peak_typ_a": 0.4845589411764706
       },
       "rail": "1V0",
       "ripple": {
@@ -4831,8 +4831,8 @@
        "l_ratio_hi": 0.9951219512195123,
        "l_ratio_lo": 0.6634146341463416,
        "load_pole_hz": {
-        "max_load_max_c": 5031.358986488846,
-        "max_load_min_c": 355.77336832735114
+        "max_load_max_c": 9363.550918990906,
+        "max_load_min_c": 662.1078040545107
        },
        "table_c_uf": 44.0,
        "table_l_uh": 8.2,
@@ -4857,7 +4857,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         196.9
+         212.0
         ],
         "used_c": [
          0.0,
@@ -4868,7 +4868,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         197.6
+         213.0
         ],
         "used_c": [
          0.0,
@@ -4883,11 +4883,11 @@
       },
       "l_nom_uh": 8.2,
       "load_a": {
-       "max": 0.475008,
-       "typ": 0.096006
+       "max": 0.884008,
+       "typ": 0.363006
       },
       "on_time": {
-       "duty_at_typ_load": 0.182179146885499,
+       "duty_at_typ_load": 0.18825922668609296,
        "duty_typ": 0.18,
        "foldback_hz_at_vin_max_fsw_typ": 500000.0,
        "foldback_in_range_at_fsw_max": false,
@@ -4931,7 +4931,7 @@
        "c_max_uF": 210.80799999999994,
        "c_min_uF": 14.906484,
        "c_typ_uF": 177.76559999999998,
-       "cap_t_hot_c": 201.7,
+       "cap_t_hot_c": 215.0,
        "caps": [
         {
          "bias_at_vout": -0.02572,
@@ -5024,10 +5024,10 @@
        "example_target_pct": 0.5,
        "n_curve_caps": 2,
        "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-       "x5r_margin_k": -116.69999999999999
+       "x5r_margin_k": -130.0
       },
       "peak": {
-       "copper_loss_max_w": 0.010830364803072,
+       "copper_loss_max_w": 0.037510566915072006,
        "dcr_ohm": 0.048,
        "fault_saturates_at_ilim_max": false,
        "fault_saturates_at_ilim_typ": false,
@@ -5046,9 +5046,9 @@
         "min": 2.2,
         "typ": 3.0
        },
-       "irms_a": 0.48237971252952505,
+       "irms_a": 0.8879908395135996,
        "irms_rating_a": 5.05,
-       "irms_ratio": 0.0955207351543614,
+       "irms_ratio": 0.17583977020071279,
        "isat_a": 6.7,
        "isat_above_ilim": {
         "max": true,
@@ -5057,13 +5057,13 @@
        },
        "isat_is_typ_only": true,
        "load_below_iout_max_min": true,
-       "margin_to_ilim_min_a": 2.079483371430414,
-       "margin_to_isat_a": 6.079483371430414,
+       "margin_to_ilim_min_a": 1.6704833714304141,
+       "margin_to_isat_a": 5.670483371430414,
        "normal_peak_below_ilim_min": true,
        "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-       "peak_max_a": 0.620516628569586,
-       "peak_over_isat": 0.09261442217456507,
-       "peak_typ_a": 0.196806
+       "peak_max_a": 1.029516628569586,
+       "peak_over_isat": 0.15365919829396807,
+       "peak_typ_a": 0.463806
       },
       "rail": "1V0",
       "ripple": {
@@ -5107,8 +5107,8 @@
        "l_ratio_hi": 1.2,
        "l_ratio_lo": 0.8,
        "load_pole_hz": {
-        "max_load_max_c": 5031.358986488846,
-        "max_load_min_c": 355.77336832735114
+        "max_load_max_c": 9363.550918990906,
+        "max_load_min_c": 662.1078040545107
        },
        "table_c_uf": 44.0,
        "table_l_uh": 8.2,
@@ -5135,7 +5135,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         206.4
+         220.8
         ],
         "used_c": [
          0.0,
@@ -5146,7 +5146,7 @@
         "rated_max_c": 155.0,
         "raw_c": [
          0.0,
-         205.8
+         220.7
         ],
         "used_c": [
          0.0,
@@ -5161,11 +5161,11 @@
       },
       "l_nom_uh": 33.0,
       "load_a": {
-       "max": 1.0786199445376634,
-       "typ": 0.7723795959574467
+       "max": 1.1778399412843035,
+       "typ": 0.835337448696374
       },
       "on_time": {
-       "duty_at_typ_load": 0.4841874136452832,
+       "duty_at_typ_load": 0.4856205448855553,
        "duty_typ": 0.46666666666666673,
        "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
        "foldback_in_range_at_fsw_max": false,
@@ -5209,7 +5209,7 @@
        "c_max_uF": 55.0,
        "c_min_uF": 17.02125,
        "c_typ_uF": 22.249999999999996,
-       "cap_t_hot_c": 209.8,
+       "cap_t_hot_c": 222.9,
        "caps": [
         {
          "bias_at_vout": -0.555,
@@ -5262,10 +5262,10 @@
        "example_target_pct": 0.5,
        "n_curve_caps": 5,
        "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-       "x5r_margin_k": -124.80000000000001
+       "x5r_margin_k": -137.9
       },
       "peak": {
-       "copper_loss_max_w": 0.2070889352862889,
+       "copper_loss_max_w": 0.24694063305666084,
        "dcr_ohm": 0.178,
        "fault_saturates_at_ilim_max": true,
        "fault_saturates_at_ilim_typ": false,
@@ -5284,9 +5284,9 @@
         "min": 2.2,
         "typ": 3.0
        },
-       "irms_a": 1.079224793861035,
+       "irms_a": 1.1783938637885776,
        "irms_rating_a": 2.32,
-       "irms_ratio": 0.46518310080217035,
+       "irms_ratio": 0.5079283895640421,
        "isat_a": 3.53,
        "isat_above_ilim": {
         "max": false,
@@ -5295,13 +5295,13 @@
        },
        "isat_is_typ_only": true,
        "load_below_iout_max_min": true,
-       "margin_to_ilim_min_a": 1.5588059970204848,
-       "margin_to_isat_a": 2.3888059970204845,
+       "margin_to_ilim_min_a": 1.4595860002738448,
+       "margin_to_isat_a": 2.2895860002738444,
        "normal_peak_below_ilim_min": true,
        "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-       "peak_max_a": 1.1411940029795153,
-       "peak_over_isat": 0.32328442010751146,
-       "peak_typ_a": 0.8135182552779242
+       "peak_max_a": 1.2404139997261554,
+       "peak_over_isat": 0.3513920679110922,
+       "peak_typ_a": 0.8764761080168516
       },
       "rail": "5V6",
       "ripple": {
@@ -5345,8 +5345,8 @@
        "l_ratio_hi": 8.425531914893616,
        "l_ratio_lo": 5.617021276595745,
        "load_pole_hz": {
-        "max_load_max_c": 1800.9808735999657,
-        "max_load_min_c": 557.3626489956985
+        "max_load_max_c": 1966.6493440601,
+        "max_load_min_c": 608.6332754105996
        },
        "table_c_uf": 20.0,
        "table_l_uh": 4.7,
@@ -5379,7 +5379,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        196.9
+        212.0
        ],
        "used_c": [
         0.0,
@@ -5390,7 +5390,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        197.6
+        213.0
        ],
        "used_c": [
         0.0,
@@ -5405,11 +5405,11 @@
      },
      "l_nom_uh": 10.0,
      "load_a": {
-      "max": 0.475008,
-      "typ": 0.096006
+      "max": 0.884008,
+      "typ": 0.363006
      },
      "on_time": {
-      "duty_at_typ_load": 0.08502847566597828,
+      "duty_at_typ_load": 0.08789307762723815,
       "duty_typ": 0.084,
       "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
       "foldback_in_range_at_fsw_max": true,
@@ -5453,7 +5453,7 @@
       "c_max_uF": 210.80799999999994,
       "c_min_uF": 14.906484,
       "c_typ_uF": 177.76559999999998,
-      "cap_t_hot_c": 201.7,
+      "cap_t_hot_c": 215.0,
       "caps": [
        {
         "bias_at_vout": -0.02572,
@@ -5546,10 +5546,10 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 2,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -116.69999999999999
+      "x5r_margin_k": -130.0
      },
      "peak": {
-      "copper_loss_max_w": 0.0122518501834752,
+      "copper_loss_max_w": 0.042433828822675206,
       "dcr_ohm": 0.0543,
       "fault_saturates_at_ilim_max": false,
       "fault_saturates_at_ilim_typ": false,
@@ -5568,9 +5568,9 @@
        "min": 2.2,
        "typ": 3.0
       },
-      "irms_a": 0.47639492629740116,
+      "irms_a": 0.88475401655031,
       "irms_rating_a": 4.55,
-      "irms_ratio": 0.10470218160382444,
+      "irms_ratio": 0.19445143220885935,
       "isat_a": 6.55,
       "isat_above_ilim": {
        "max": true,
@@ -5579,13 +5579,13 @@
       },
       "isat_is_typ_only": true,
       "load_below_iout_max_min": true,
-      "margin_to_ilim_min_a": 2.162074774904492,
-      "margin_to_isat_a": 6.012074774904492,
+      "margin_to_ilim_min_a": 1.753074774904492,
+      "margin_to_isat_a": 5.603074774904492,
       "normal_peak_below_ilim_min": true,
       "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-      "peak_max_a": 0.5379252250955082,
-      "peak_over_isat": 0.08212598856419973,
-      "peak_typ_a": 0.13797545454545454
+      "peak_max_a": 0.9469252250955082,
+      "peak_over_isat": 0.14456873665580278,
+      "peak_typ_a": 0.4049754545454545
      },
      "rail": "1V0",
      "ripple": {
@@ -5629,8 +5629,8 @@
       "l_ratio_hi": 3.6363636363636367,
       "l_ratio_lo": 2.4242424242424243,
       "load_pole_hz": {
-       "max_load_max_c": 5031.358986488846,
-       "max_load_min_c": 355.77336832735114
+       "max_load_max_c": 9363.550918990906,
+       "max_load_min_c": 662.1078040545107
       },
       "table_c_uf": 20.0,
       "table_l_uh": 3.3,
@@ -5655,7 +5655,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        196.9
+        212.0
        ],
        "used_c": [
         0.0,
@@ -5666,7 +5666,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        197.6
+        213.0
        ],
        "used_c": [
         0.0,
@@ -5681,11 +5681,11 @@
      },
      "l_nom_uh": 15.0,
      "load_a": {
-      "max": 0.475008,
-      "typ": 0.096006
+      "max": 0.884008,
+      "typ": 0.363006
      },
      "on_time": {
-      "duty_at_typ_load": 0.08527418930757776,
+      "duty_at_typ_load": 0.08882317477242266,
       "duty_typ": 0.084,
       "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
       "foldback_in_range_at_fsw_max": true,
@@ -5729,7 +5729,7 @@
       "c_max_uF": 210.80799999999994,
       "c_min_uF": 14.906484,
       "c_typ_uF": 177.76559999999998,
-      "cap_t_hot_c": 201.7,
+      "cap_t_hot_c": 215.0,
       "caps": [
        {
         "bias_at_vout": -0.02572,
@@ -5822,10 +5822,10 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 2,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -116.69999999999999
+      "x5r_margin_k": -130.0
      },
      "peak": {
-      "copper_loss_max_w": 0.01917877100544,
+      "copper_loss_max_w": 0.06642496224544,
       "dcr_ohm": 0.085,
       "fault_saturates_at_ilim_max": true,
       "fault_saturates_at_ilim_typ": false,
@@ -5844,9 +5844,9 @@
        "min": 2.2,
        "typ": 3.0
       },
-      "irms_a": 0.4756249109829235,
+      "irms_a": 0.8843396406062062,
       "irms_rating_a": 3.1,
-      "irms_ratio": 0.15342739063965272,
+      "irms_ratio": 0.2852708518084536,
       "isat_a": 4.5,
       "isat_above_ilim": {
        "max": false,
@@ -5855,13 +5855,13 @@
       },
       "isat_is_typ_only": true,
       "load_below_iout_max_min": true,
-      "margin_to_ilim_min_a": 2.1830471832696614,
-      "margin_to_isat_a": 3.9830471832696612,
+      "margin_to_ilim_min_a": 1.7740471832696614,
+      "margin_to_isat_a": 3.574047183269661,
       "normal_peak_below_ilim_min": true,
       "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-      "peak_max_a": 0.5169528167303388,
-      "peak_over_isat": 0.11487840371785306,
-      "peak_typ_a": 0.12398563636363637
+      "peak_max_a": 0.9259528167303388,
+      "peak_over_isat": 0.20576729260674195,
+      "peak_typ_a": 0.39098563636363637
      },
      "rail": "1V0",
      "ripple": {
@@ -5905,8 +5905,8 @@
       "l_ratio_hi": 5.454545454545455,
       "l_ratio_lo": 3.6363636363636367,
       "load_pole_hz": {
-       "max_load_max_c": 5031.358986488846,
-       "max_load_min_c": 355.77336832735114
+       "max_load_max_c": 9363.550918990906,
+       "max_load_min_c": 662.1078040545107
       },
       "table_c_uf": 20.0,
       "table_l_uh": 3.3,
@@ -5931,7 +5931,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        196.9
+        212.0
        ],
        "used_c": [
         0.0,
@@ -5942,7 +5942,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        197.6
+        213.0
        ],
        "used_c": [
         0.0,
@@ -5957,11 +5957,11 @@
      },
      "l_nom_uh": 2.2,
      "load_a": {
-      "max": 0.475008,
-      "typ": 0.096006
+      "max": 0.884008,
+      "typ": 0.363006
      },
      "on_time": {
-      "duty_at_typ_load": 0.08469232019538615,
+      "duty_at_typ_load": 0.08662063202144825,
       "duty_typ": 0.084,
       "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
       "foldback_in_range_at_fsw_max": true,
@@ -6005,7 +6005,7 @@
       "c_max_uF": 210.80799999999994,
       "c_min_uF": 14.906484,
       "c_typ_uF": 177.76559999999998,
-      "cap_t_hot_c": 201.7,
+      "cap_t_hot_c": 215.0,
       "caps": [
        {
         "bias_at_vout": -0.02572,
@@ -6098,10 +6098,10 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 2,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -116.69999999999999
+      "x5r_margin_k": -130.0
      },
      "peak": {
-      "copper_loss_max_w": 0.0027752809807872,
+      "copper_loss_max_w": 0.0096120827719872,
       "dcr_ohm": 0.0123,
       "fault_saturates_at_ilim_max": false,
       "fault_saturates_at_ilim_typ": false,
@@ -6120,9 +6120,9 @@
        "min": 2.2,
        "typ": 3.0
       },
-      "irms_a": 0.5028871926517299,
+      "irms_a": 0.8992958759680476,
       "irms_rating_a": 10.1,
-      "irms_ratio": 0.04979081115363662,
+      "irms_ratio": 0.08903919564040076,
       "isat_a": 14.14,
       "isat_above_ilim": {
        "max": true,
@@ -6131,13 +6131,13 @@
       },
       "isat_is_typ_only": true,
       "load_below_iout_max_min": true,
-      "margin_to_ilim_min_a": 1.9390046132022356,
-      "margin_to_isat_a": 13.379004613202236,
+      "margin_to_ilim_min_a": 1.5300046132022356,
+      "margin_to_isat_a": 12.970004613202235,
       "normal_peak_below_ilim_min": true,
       "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-      "peak_max_a": 0.7609953867977646,
-      "peak_over_isat": 0.05381862707197769,
-      "peak_typ_a": 0.2867762479338843
+      "peak_max_a": 1.1699953867977646,
+      "peak_over_isat": 0.08274366243265661,
+      "peak_typ_a": 0.5537762479338844
      },
      "rail": "1V0",
      "ripple": {
@@ -6181,8 +6181,8 @@
       "l_ratio_hi": 0.8,
       "l_ratio_lo": 0.5333333333333334,
       "load_pole_hz": {
-       "max_load_max_c": 5031.358986488846,
-       "max_load_min_c": 355.77336832735114
+       "max_load_max_c": 9363.550918990906,
+       "max_load_min_c": 662.1078040545107
       },
       "table_c_uf": 20.0,
       "table_l_uh": 3.3,
@@ -6207,7 +6207,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        196.9
+        212.0
        ],
        "used_c": [
         0.0,
@@ -6218,7 +6218,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        197.6
+        213.0
        ],
        "used_c": [
         0.0,
@@ -6233,11 +6233,11 @@
      },
      "l_nom_uh": 22.0,
      "load_a": {
-      "max": 0.475008,
-      "typ": 0.096006
+      "max": 0.884008,
+      "typ": 0.363006
      },
      "on_time": {
-      "duty_at_typ_load": 0.0856983854966583,
+      "duty_at_typ_load": 0.09042887994163372,
       "duty_typ": 0.084,
       "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
       "foldback_in_range_at_fsw_max": true,
@@ -6281,7 +6281,7 @@
       "c_max_uF": 210.80799999999994,
       "c_min_uF": 14.906484,
       "c_typ_uF": 177.76559999999998,
-      "cap_t_hot_c": 201.7,
+      "cap_t_hot_c": 215.0,
       "caps": [
        {
         "bias_at_vout": -0.02572,
@@ -6374,10 +6374,10 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 2,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -116.69999999999999
+      "x5r_margin_k": -130.0
      },
      "peak": {
-      "copper_loss_max_w": 0.031137298808832002,
+      "copper_loss_max_w": 0.10784287988083202,
       "dcr_ohm": 0.138,
       "fault_saturates_at_ilim_max": true,
       "fault_saturates_at_ilim_typ": false,
@@ -6396,9 +6396,9 @@
        "min": 2.2,
        "typ": 3.0
       },
-      "irms_a": 0.47529488672685233,
+      "irms_a": 0.8841621872420757,
       "irms_rating_a": 2.52,
-      "irms_ratio": 0.18860908203446522,
+      "irms_ratio": 0.3508580108103475,
       "isat_a": 4.04,
       "isat_above_ilim": {
        "max": false,
@@ -6407,13 +6407,13 @@
       },
       "isat_is_typ_only": true,
       "load_below_iout_max_min": true,
-      "margin_to_ilim_min_a": 2.1963932613202237,
-      "margin_to_isat_a": 3.5363932613202236,
+      "margin_to_ilim_min_a": 1.7873932613202237,
+      "margin_to_isat_a": 3.1273932613202238,
       "normal_peak_below_ilim_min": true,
       "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-      "peak_max_a": 0.5036067386797765,
-      "peak_over_isat": 0.12465513333657834,
-      "peak_typ_a": 0.11508302479338843
+      "peak_max_a": 0.9126067386797765,
+      "peak_over_isat": 0.22589275709895457,
+      "peak_typ_a": 0.3820830247933884
      },
      "rail": "1V0",
      "ripple": {
@@ -6457,8 +6457,8 @@
       "l_ratio_hi": 8.0,
       "l_ratio_lo": 5.333333333333334,
       "load_pole_hz": {
-       "max_load_max_c": 5031.358986488846,
-       "max_load_min_c": 355.77336832735114
+       "max_load_max_c": 9363.550918990906,
+       "max_load_min_c": 662.1078040545107
       },
       "table_c_uf": 20.0,
       "table_l_uh": 3.3,
@@ -6483,7 +6483,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        196.9
+        212.0
        ],
        "used_c": [
         0.0,
@@ -6494,7 +6494,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        197.6
+        213.0
        ],
        "used_c": [
         0.0,
@@ -6509,11 +6509,11 @@
      },
      "l_nom_uh": 3.3,
      "load_a": {
-      "max": 0.475008,
-      "typ": 0.096006
+      "max": 0.884008,
+      "typ": 0.363006
      },
      "on_time": {
-      "duty_at_typ_load": 0.08476755499118535,
+      "duty_at_typ_load": 0.0869054174665536,
       "duty_typ": 0.084,
       "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
       "foldback_in_range_at_fsw_max": true,
@@ -6557,7 +6557,7 @@
       "c_max_uF": 210.80799999999994,
       "c_min_uF": 14.906484,
       "c_typ_uF": 177.76559999999998,
-      "cap_t_hot_c": 201.7,
+      "cap_t_hot_c": 215.0,
       "caps": [
        {
         "bias_at_vout": -0.02572,
@@ -6650,10 +6650,10 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 2,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -116.69999999999999
+      "x5r_margin_k": -130.0
      },
      "peak": {
-      "copper_loss_max_w": 0.0048962274213888,
+      "copper_loss_max_w": 0.016957902126188803,
       "dcr_ohm": 0.0217,
       "fault_saturates_at_ilim_max": false,
       "fault_saturates_at_ilim_typ": false,
@@ -6672,9 +6672,9 @@
        "min": 2.2,
        "typ": 3.0
       },
-      "irms_a": 0.48759558771731587,
+      "irms_a": 0.8908350022093849,
       "irms_rating_a": 8.58,
-      "irms_ratio": 0.05682932257777574,
+      "irms_ratio": 0.10382692333442715,
       "isat_a": 12.12,
       "isat_above_ilim": {
        "max": true,
@@ -6683,13 +6683,13 @@
       },
       "isat_is_typ_only": true,
       "load_below_iout_max_min": true,
-      "margin_to_ilim_min_a": 2.034333742134824,
-      "margin_to_isat_a": 11.454333742134823,
+      "margin_to_ilim_min_a": 1.6253337421348237,
+      "margin_to_isat_a": 11.045333742134822,
       "normal_peak_below_ilim_min": true,
       "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-      "peak_max_a": 0.6656662578651764,
-      "peak_over_isat": 0.05492295856973403,
-      "peak_typ_a": 0.22318616528925622
+      "peak_max_a": 1.0746662578651764,
+      "peak_over_isat": 0.08866883315719278,
+      "peak_typ_a": 0.49018616528925624
      },
      "rail": "1V0",
      "ripple": {
@@ -6733,8 +6733,8 @@
       "l_ratio_hi": 1.2,
       "l_ratio_lo": 0.8,
       "load_pole_hz": {
-       "max_load_max_c": 5031.358986488846,
-       "max_load_min_c": 355.77336832735114
+       "max_load_max_c": 9363.550918990906,
+       "max_load_min_c": 662.1078040545107
       },
       "table_c_uf": 20.0,
       "table_l_uh": 3.3,
@@ -6759,7 +6759,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        196.9
+        212.0
        ],
        "used_c": [
         0.0,
@@ -6770,7 +6770,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        197.6
+        213.0
        ],
        "used_c": [
         0.0,
@@ -6785,11 +6785,11 @@
      },
      "l_nom_uh": 33.0,
      "load_a": {
-      "max": 0.475008,
-      "typ": 0.096006
+      "max": 0.884008,
+      "typ": 0.363006
      },
      "on_time": {
-      "duty_at_typ_load": 0.08601853356388889,
+      "duty_at_typ_load": 0.09164073289952886,
       "duty_typ": 0.084,
       "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
       "foldback_in_range_at_fsw_max": true,
@@ -6833,7 +6833,7 @@
       "c_max_uF": 210.80799999999994,
       "c_min_uF": 14.906484,
       "c_typ_uF": 177.76559999999998,
-      "cap_t_hot_c": 201.7,
+      "cap_t_hot_c": 215.0,
       "caps": [
        {
         "bias_at_vout": -0.02572,
@@ -6926,10 +6926,10 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 2,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -116.69999999999999
+      "x5r_margin_k": -130.0
      },
      "peak": {
-      "copper_loss_max_w": 0.040162602811391994,
+      "copper_loss_max_w": 0.139101685643392,
       "dcr_ohm": 0.178,
       "fault_saturates_at_ilim_max": true,
       "fault_saturates_at_ilim_typ": false,
@@ -6948,9 +6948,9 @@
        "min": 2.2,
        "typ": 3.0
       },
-      "irms_a": 0.47513552659738456,
+      "irms_a": 0.8840765309830219,
       "irms_rating_a": 2.32,
-      "irms_ratio": 0.20479979594714853,
+      "irms_ratio": 0.38106747025130255,
       "isat_a": 3.53,
       "isat_above_ilim": {
        "max": false,
@@ -6959,13 +6959,13 @@
       },
       "isat_is_typ_only": true,
       "load_below_iout_max_min": true,
-      "margin_to_ilim_min_a": 2.2059261742134826,
-      "margin_to_isat_a": 3.035926174213482,
+      "margin_to_ilim_min_a": 1.7969261742134826,
+      "margin_to_isat_a": 2.626926174213482,
       "normal_peak_below_ilim_min": true,
       "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-      "peak_max_a": 0.49407382578651765,
-      "peak_over_isat": 0.13996425659674722,
-      "peak_typ_a": 0.10872401652892562
+      "peak_max_a": 0.9030738257865176,
+      "peak_over_isat": 0.25582827925963675,
+      "peak_typ_a": 0.3757240165289256
      },
      "rail": "1V0",
      "ripple": {
@@ -7009,8 +7009,8 @@
       "l_ratio_hi": 12.000000000000002,
       "l_ratio_lo": 8.000000000000002,
       "load_pole_hz": {
-       "max_load_max_c": 5031.358986488846,
-       "max_load_min_c": 355.77336832735114
+       "max_load_max_c": 9363.550918990906,
+       "max_load_min_c": 662.1078040545107
       },
       "table_c_uf": 20.0,
       "table_l_uh": 3.3,
@@ -7035,7 +7035,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        196.9
+        212.0
        ],
        "used_c": [
         0.0,
@@ -7046,7 +7046,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        197.6
+        213.0
        ],
        "used_c": [
         0.0,
@@ -7061,11 +7061,11 @@
      },
      "l_nom_uh": 4.7,
      "load_a": {
-      "max": 0.475008,
-      "typ": 0.096006
+      "max": 0.884008,
+      "typ": 0.363006
      },
      "on_time": {
-      "duty_at_typ_load": 0.08479156609622764,
+      "duty_at_typ_load": 0.08699630643839573,
       "duty_typ": 0.084,
       "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
       "foldback_in_range_at_fsw_max": true,
@@ -7109,7 +7109,7 @@
       "c_max_uF": 210.80799999999994,
       "c_min_uF": 14.906484,
       "c_typ_uF": 177.76559999999998,
-      "cap_t_hot_c": 201.7,
+      "cap_t_hot_c": 215.0,
       "caps": [
        {
         "bias_at_vout": -0.02572,
@@ -7202,10 +7202,10 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 2,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -116.69999999999999
+      "x5r_margin_k": -130.0
      },
      "peak": {
-      "copper_loss_max_w": 0.0055731252215808,
+      "copper_loss_max_w": 0.019302312558380802,
       "dcr_ohm": 0.0247,
       "fault_saturates_at_ilim_max": false,
       "fault_saturates_at_ilim_typ": false,
@@ -7224,9 +7224,9 @@
        "min": 2.2,
        "typ": 3.0
       },
-      "irms_a": 0.4812546183256563,
+      "irms_a": 0.8873801618583622,
       "irms_rating_a": 7.07,
-      "irms_ratio": 0.06806996015921588,
+      "irms_ratio": 0.1255134599516778,
       "isat_a": 10.1,
       "isat_above_ilim": {
        "max": true,
@@ -7235,13 +7235,13 @@
       },
       "isat_is_typ_only": true,
       "load_below_iout_max_min": true,
-      "margin_to_ilim_min_a": 2.091125563626578,
-      "margin_to_isat_a": 9.491125563626579,
+      "margin_to_ilim_min_a": 1.6821255636265784,
+      "margin_to_isat_a": 9.082125563626578,
       "normal_peak_below_ilim_min": true,
       "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-      "peak_max_a": 0.6088744363734218,
-      "peak_over_isat": 0.06028459766073483,
-      "peak_typ_a": 0.18530271179883945
+      "peak_max_a": 1.0178744363734218,
+      "peak_over_isat": 0.10077964716568533,
+      "peak_typ_a": 0.45230271179883946
      },
      "rail": "1V0",
      "ripple": {
@@ -7285,8 +7285,8 @@
       "l_ratio_hi": 1.709090909090909,
       "l_ratio_lo": 1.1393939393939396,
       "load_pole_hz": {
-       "max_load_max_c": 5031.358986488846,
-       "max_load_min_c": 355.77336832735114
+       "max_load_max_c": 9363.550918990906,
+       "max_load_min_c": 662.1078040545107
       },
       "table_c_uf": 20.0,
       "table_l_uh": 3.3,
@@ -7311,7 +7311,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        196.9
+        212.0
        ],
        "used_c": [
         0.0,
@@ -7322,7 +7322,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        197.6
+        213.0
        ],
        "used_c": [
         0.0,
@@ -7337,11 +7337,11 @@
      },
      "l_nom_uh": 6.8,
      "load_a": {
-      "max": 0.475008,
-      "typ": 0.096006
+      "max": 0.884008,
+      "typ": 0.363006
      },
      "on_time": {
-      "duty_at_typ_load": 0.0849220264336241,
+      "duty_at_typ_load": 0.08749013651873801,
       "duty_typ": 0.084,
       "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
       "foldback_in_range_at_fsw_max": true,
@@ -7385,7 +7385,7 @@
       "c_max_uF": 210.80799999999994,
       "c_min_uF": 14.906484,
       "c_typ_uF": 177.76559999999998,
-      "cap_t_hot_c": 201.7,
+      "cap_t_hot_c": 215.0,
       "caps": [
        {
         "bias_at_vout": -0.02572,
@@ -7478,10 +7478,10 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 2,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -116.69999999999999
+      "x5r_margin_k": -130.0
      },
      "peak": {
-      "copper_loss_max_w": 0.009250936602624,
+      "copper_loss_max_w": 0.032040275906624005,
       "dcr_ohm": 0.041,
       "fault_saturates_at_ilim_max": false,
       "fault_saturates_at_ilim_typ": false,
@@ -7500,9 +7500,9 @@
        "min": 2.2,
        "typ": 3.0
       },
-      "irms_a": 0.4780023490433493,
+      "irms_a": 0.8856205675631975,
       "irms_rating_a": 5.5,
-      "irms_ratio": 0.0869095180078817,
+      "irms_ratio": 0.16102192137512683,
       "isat_a": 7.07,
       "isat_above_ilim": {
        "max": true,
@@ -7511,13 +7511,13 @@
       },
       "isat_is_typ_only": true,
       "load_below_iout_max_min": true,
-      "margin_to_ilim_min_a": 2.132466668977194,
-      "margin_to_isat_a": 6.502466668977194,
+      "margin_to_ilim_min_a": 1.7234666689771938,
+      "margin_to_isat_a": 6.093466668977194,
       "normal_peak_below_ilim_min": true,
       "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-      "peak_max_a": 0.5675333310228062,
-      "peak_over_isat": 0.08027345559021304,
-      "peak_typ_a": 0.1577257860962567
+      "peak_max_a": 0.9765333310228063,
+      "peak_over_isat": 0.1381235263115709,
+      "peak_typ_a": 0.4247257860962567
      },
      "rail": "1V0",
      "ripple": {
@@ -7561,8 +7561,8 @@
       "l_ratio_hi": 2.472727272727273,
       "l_ratio_lo": 1.6484848484848487,
       "load_pole_hz": {
-       "max_load_max_c": 5031.358986488846,
-       "max_load_min_c": 355.77336832735114
+       "max_load_max_c": 9363.550918990906,
+       "max_load_min_c": 662.1078040545107
       },
       "table_c_uf": 20.0,
       "table_l_uh": 3.3,
@@ -7587,7 +7587,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        196.9
+        212.0
        ],
        "used_c": [
         0.0,
@@ -7598,7 +7598,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        197.6
+        213.0
        ],
        "used_c": [
         0.0,
@@ -7613,11 +7613,11 @@
      },
      "l_nom_uh": 8.2,
      "load_a": {
-      "max": 0.475008,
-      "typ": 0.096006
+      "max": 0.884008,
+      "typ": 0.363006
      },
      "on_time": {
-      "duty_at_typ_load": 0.08497805234538945,
+      "duty_at_typ_load": 0.08770221078636965,
       "duty_typ": 0.084,
       "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
       "foldback_in_range_at_fsw_max": true,
@@ -7661,7 +7661,7 @@
       "c_max_uF": 210.80799999999994,
       "c_min_uF": 14.906484,
       "c_typ_uF": 177.76559999999998,
-      "cap_t_hot_c": 201.7,
+      "cap_t_hot_c": 215.0,
       "caps": [
        {
         "bias_at_vout": -0.02572,
@@ -7754,10 +7754,10 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 2,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -116.69999999999999
+      "x5r_margin_k": -130.0
      },
      "peak": {
-      "copper_loss_max_w": 0.010830364803072,
+      "copper_loss_max_w": 0.037510566915072006,
       "dcr_ohm": 0.048,
       "fault_saturates_at_ilim_max": false,
       "fault_saturates_at_ilim_typ": false,
@@ -7776,9 +7776,9 @@
        "min": 2.2,
        "typ": 3.0
       },
-      "irms_a": 0.4770691898758732,
+      "irms_a": 0.8851172554689135,
       "irms_rating_a": 5.05,
-      "irms_ratio": 0.0944691465100739,
+      "irms_ratio": 0.1752707436572106,
       "isat_a": 6.7,
       "isat_above_ilim": {
        "max": true,
@@ -7787,13 +7787,13 @@
       },
       "isat_is_typ_only": true,
       "load_below_iout_max_min": true,
-      "margin_to_ilim_min_a": 2.148263676712795,
-      "margin_to_isat_a": 6.148263676712795,
+      "margin_to_ilim_min_a": 1.739263676712795,
+      "margin_to_isat_a": 5.739263676712795,
       "normal_peak_below_ilim_min": true,
       "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-      "peak_max_a": 0.5517363232872051,
-      "peak_over_isat": 0.08234870496823957,
-      "peak_typ_a": 0.14718826164079823
+      "peak_max_a": 0.9607363232872052,
+      "peak_over_isat": 0.14339348108764255,
+      "peak_typ_a": 0.41418826164079825
      },
      "rail": "1V0",
      "ripple": {
@@ -7837,8 +7837,8 @@
       "l_ratio_hi": 2.9818181818181815,
       "l_ratio_lo": 1.9878787878787878,
       "load_pole_hz": {
-       "max_load_max_c": 5031.358986488846,
-       "max_load_min_c": 355.77336832735114
+       "max_load_max_c": 9363.550918990906,
+       "max_load_min_c": 662.1078040545107
       },
       "table_c_uf": 20.0,
       "table_l_uh": 3.3,
@@ -7865,7 +7865,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        196.9
+        212.0
        ],
        "used_c": [
         0.0,
@@ -7876,7 +7876,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        197.6
+        213.0
        ],
        "used_c": [
         0.0,
@@ -7891,11 +7891,11 @@
      },
      "l_nom_uh": 10.0,
      "load_a": {
-      "max": 0.475008,
-      "typ": 0.096006
+      "max": 0.884008,
+      "typ": 0.363006
      },
      "on_time": {
-      "duty_at_typ_load": 0.08502847566597828,
+      "duty_at_typ_load": 0.08789307762723815,
       "duty_typ": 0.084,
       "foldback_hz_at_vin_max_fsw_typ": 500000.0,
       "foldback_in_range_at_fsw_max": false,
@@ -7939,7 +7939,7 @@
       "c_max_uF": 210.80799999999994,
       "c_min_uF": 14.906484,
       "c_typ_uF": 177.76559999999998,
-      "cap_t_hot_c": 201.7,
+      "cap_t_hot_c": 215.0,
       "caps": [
        {
         "bias_at_vout": -0.02572,
@@ -8032,10 +8032,10 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 2,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -116.69999999999999
+      "x5r_margin_k": -130.0
      },
      "peak": {
-      "copper_loss_max_w": 0.0122518501834752,
+      "copper_loss_max_w": 0.042433828822675206,
       "dcr_ohm": 0.0543,
       "fault_saturates_at_ilim_max": false,
       "fault_saturates_at_ilim_typ": false,
@@ -8054,9 +8054,9 @@
        "min": 2.2,
        "typ": 3.0
       },
-      "irms_a": 0.4811584451512285,
+      "irms_a": 0.8873280077515574,
       "irms_rating_a": 4.55,
-      "irms_ratio": 0.10574910882444584,
+      "irms_ratio": 0.19501714456078184,
       "isat_a": 6.55,
       "isat_above_ilim": {
        "max": true,
@@ -8065,13 +8065,13 @@
       },
       "isat_is_typ_only": true,
       "load_below_iout_max_min": true,
-      "margin_to_ilim_min_a": 2.092166747020594,
-      "margin_to_isat_a": 5.942166747020593,
+      "margin_to_ilim_min_a": 1.6831667470205938,
+      "margin_to_isat_a": 5.533166747020593,
       "normal_peak_below_ilim_min": true,
       "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-      "peak_max_a": 0.6078332529794063,
-      "peak_over_isat": 0.09279896992052004,
-      "peak_typ_a": 0.18833880000000003
+      "peak_max_a": 1.0168332529794064,
+      "peak_over_isat": 0.1552417180121231,
+      "peak_typ_a": 0.45533880000000004
      },
      "rail": "1V0",
      "ripple": {
@@ -8115,8 +8115,8 @@
       "l_ratio_hi": 1.4634146341463417,
       "l_ratio_lo": 0.9756097560975611,
       "load_pole_hz": {
-       "max_load_max_c": 5031.358986488846,
-       "max_load_min_c": 355.77336832735114
+       "max_load_max_c": 9363.550918990906,
+       "max_load_min_c": 662.1078040545107
       },
       "table_c_uf": 44.0,
       "table_l_uh": 8.2,
@@ -8141,7 +8141,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        196.9
+        212.0
        ],
        "used_c": [
         0.0,
@@ -8152,7 +8152,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        197.6
+        213.0
        ],
        "used_c": [
         0.0,
@@ -8167,11 +8167,11 @@
      },
      "l_nom_uh": 15.0,
      "load_a": {
-      "max": 0.475008,
-      "typ": 0.096006
+      "max": 0.884008,
+      "typ": 0.363006
      },
      "on_time": {
-      "duty_at_typ_load": 0.08527418930757776,
+      "duty_at_typ_load": 0.08882317477242266,
       "duty_typ": 0.084,
       "foldback_hz_at_vin_max_fsw_typ": 500000.0,
       "foldback_in_range_at_fsw_max": false,
@@ -8215,7 +8215,7 @@
       "c_max_uF": 210.80799999999994,
       "c_min_uF": 14.906484,
       "c_typ_uF": 177.76559999999998,
-      "cap_t_hot_c": 201.7,
+      "cap_t_hot_c": 215.0,
       "caps": [
        {
         "bias_at_vout": -0.02572,
@@ -8308,10 +8308,10 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 2,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -116.69999999999999
+      "x5r_margin_k": -130.0
      },
      "peak": {
-      "copper_loss_max_w": 0.01917877100544,
+      "copper_loss_max_w": 0.06642496224544,
       "dcr_ohm": 0.085,
       "fault_saturates_at_ilim_max": true,
       "fault_saturates_at_ilim_typ": false,
@@ -8330,9 +8330,9 @@
        "min": 2.2,
        "typ": 3.0
       },
-      "irms_a": 0.47775130649061326,
+      "irms_a": 0.8854850957828077,
       "irms_rating_a": 3.1,
-      "irms_ratio": 0.15411332467439137,
+      "irms_ratio": 0.28564035347832506,
       "isat_a": 4.5,
       "isat_above_ilim": {
        "max": false,
@@ -8341,13 +8341,13 @@
       },
       "isat_is_typ_only": true,
       "load_below_iout_max_min": true,
-      "margin_to_ilim_min_a": 2.136441831347063,
-      "margin_to_isat_a": 3.9364418313470626,
+      "margin_to_ilim_min_a": 1.7274418313470625,
+      "margin_to_isat_a": 3.5274418313470624,
       "normal_peak_below_ilim_min": true,
       "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-      "peak_max_a": 0.5635581686529375,
-      "peak_over_isat": 0.12523514858954166,
-      "peak_typ_a": 0.1575612
+      "peak_max_a": 0.9725581686529375,
+      "peak_over_isat": 0.21612403747843056,
+      "peak_typ_a": 0.4245612
      },
      "rail": "1V0",
      "ripple": {
@@ -8391,8 +8391,8 @@
       "l_ratio_hi": 2.1951219512195124,
       "l_ratio_lo": 1.4634146341463417,
       "load_pole_hz": {
-       "max_load_max_c": 5031.358986488846,
-       "max_load_min_c": 355.77336832735114
+       "max_load_max_c": 9363.550918990906,
+       "max_load_min_c": 662.1078040545107
       },
       "table_c_uf": 44.0,
       "table_l_uh": 8.2,
@@ -8417,7 +8417,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        196.9
+        212.0
        ],
        "used_c": [
         0.0,
@@ -8428,7 +8428,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        197.6
+        213.0
        ],
        "used_c": [
         0.0,
@@ -8443,11 +8443,11 @@
      },
      "l_nom_uh": 2.2,
      "load_a": {
-      "max": 0.475008,
-      "typ": 0.096006
+      "max": 0.884008,
+      "typ": 0.363006
      },
      "on_time": {
-      "duty_at_typ_load": 0.08469232019538615,
+      "duty_at_typ_load": 0.08662063202144825,
       "duty_typ": 0.084,
       "foldback_hz_at_vin_max_fsw_typ": 500000.0,
       "foldback_in_range_at_fsw_max": false,
@@ -8491,7 +8491,7 @@
       "c_max_uF": 210.80799999999994,
       "c_min_uF": 14.906484,
       "c_typ_uF": 177.76559999999998,
-      "cap_t_hot_c": 201.7,
+      "cap_t_hot_c": 215.0,
       "caps": [
        {
         "bias_at_vout": -0.02572,
@@ -8584,10 +8584,10 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 2,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -116.69999999999999
+      "x5r_margin_k": -130.0
      },
      "peak": {
-      "copper_loss_max_w": 0.0027752809807872,
+      "copper_loss_max_w": 0.0096120827719872,
       "dcr_ohm": 0.0123,
       "fault_saturates_at_ilim_max": false,
       "fault_saturates_at_ilim_typ": false,
@@ -8606,9 +8606,9 @@
        "min": 2.2,
        "typ": 3.0
       },
-      "irms_a": 0.5891839699124235,
+      "irms_a": 0.9502501220214411,
       "irms_rating_a": 10.1,
-      "irms_ratio": 0.05833504652598253,
+      "irms_ratio": 0.0940841704971724,
       "isat_a": 14.14,
       "isat_above_ilim": {
        "max": true,
@@ -8617,13 +8617,13 @@
       },
       "isat_is_typ_only": true,
       "load_below_iout_max_min": true,
-      "margin_to_ilim_min_a": 1.6212408500936082,
-      "margin_to_isat_a": 13.061240850093608,
+      "margin_to_ilim_min_a": 1.212240850093608,
+      "margin_to_isat_a": 12.652240850093609,
       "normal_peak_below_ilim_min": true,
       "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-      "peak_max_a": 1.078759149906392,
-      "peak_over_isat": 0.07629131187456803,
-      "peak_typ_a": 0.5157005454545455
+      "peak_max_a": 1.4877591499063922,
+      "peak_over_isat": 0.10521634723524698,
+      "peak_typ_a": 0.7827005454545455
      },
      "rail": "1V0",
      "ripple": {
@@ -8667,8 +8667,8 @@
       "l_ratio_hi": 0.3219512195121952,
       "l_ratio_lo": 0.21463414634146347,
       "load_pole_hz": {
-       "max_load_max_c": 5031.358986488846,
-       "max_load_min_c": 355.77336832735114
+       "max_load_max_c": 9363.550918990906,
+       "max_load_min_c": 662.1078040545107
       },
       "table_c_uf": 44.0,
       "table_l_uh": 8.2,
@@ -8693,7 +8693,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        196.9
+        212.0
        ],
        "used_c": [
         0.0,
@@ -8704,7 +8704,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        197.6
+        213.0
        ],
        "used_c": [
         0.0,
@@ -8719,11 +8719,11 @@
      },
      "l_nom_uh": 22.0,
      "load_a": {
-      "max": 0.475008,
-      "typ": 0.096006
+      "max": 0.884008,
+      "typ": 0.363006
      },
      "on_time": {
-      "duty_at_typ_load": 0.0856983854966583,
+      "duty_at_typ_load": 0.09042887994163372,
       "duty_typ": 0.084,
       "foldback_hz_at_vin_max_fsw_typ": 500000.0,
       "foldback_in_range_at_fsw_max": false,
@@ -8767,7 +8767,7 @@
       "c_max_uF": 210.80799999999994,
       "c_min_uF": 14.906484,
       "c_typ_uF": 177.76559999999998,
-      "cap_t_hot_c": 201.7,
+      "cap_t_hot_c": 215.0,
       "caps": [
        {
         "bias_at_vout": -0.02572,
@@ -8860,10 +8860,10 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 2,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -116.69999999999999
+      "x5r_margin_k": -130.0
      },
      "peak": {
-      "copper_loss_max_w": 0.031137298808832002,
+      "copper_loss_max_w": 0.10784287988083202,
       "dcr_ohm": 0.138,
       "fault_saturates_at_ilim_max": true,
       "fault_saturates_at_ilim_typ": false,
@@ -8882,9 +8882,9 @@
        "min": 2.2,
        "typ": 3.0
       },
-      "irms_a": 0.47628526280725675,
+      "irms_a": 0.8846949731785401,
       "irms_rating_a": 2.52,
-      "irms_ratio": 0.18900208841557808,
+      "irms_ratio": 0.35106943380100797,
       "isat_a": 4.04,
       "isat_above_ilim": {
        "max": false,
@@ -8893,13 +8893,13 @@
       },
       "isat_is_typ_only": true,
       "load_below_iout_max_min": true,
-      "margin_to_ilim_min_a": 2.164616885009361,
-      "margin_to_isat_a": 3.504616885009361,
+      "margin_to_ilim_min_a": 1.755616885009361,
+      "margin_to_isat_a": 3.0956168850093606,
       "normal_peak_below_ilim_min": true,
       "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-      "peak_max_a": 0.5353831149906392,
-      "peak_over_isat": 0.13252057301748493,
-      "peak_typ_a": 0.13797545454545457
+      "peak_max_a": 0.9443831149906392,
+      "peak_over_isat": 0.23375819677986118,
+      "peak_typ_a": 0.4049754545454546
      },
      "rail": "1V0",
      "ripple": {
@@ -8943,8 +8943,8 @@
       "l_ratio_hi": 3.2195121951219514,
       "l_ratio_lo": 2.1463414634146347,
       "load_pole_hz": {
-       "max_load_max_c": 5031.358986488846,
-       "max_load_min_c": 355.77336832735114
+       "max_load_max_c": 9363.550918990906,
+       "max_load_min_c": 662.1078040545107
       },
       "table_c_uf": 44.0,
       "table_l_uh": 8.2,
@@ -8969,7 +8969,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        196.9
+        212.0
        ],
        "used_c": [
         0.0,
@@ -8980,7 +8980,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        197.6
+        213.0
        ],
        "used_c": [
         0.0,
@@ -8995,11 +8995,11 @@
      },
      "l_nom_uh": 3.3,
      "load_a": {
-      "max": 0.475008,
-      "typ": 0.096006
+      "max": 0.884008,
+      "typ": 0.363006
      },
      "on_time": {
-      "duty_at_typ_load": 0.08476755499118535,
+      "duty_at_typ_load": 0.0869054174665536,
       "duty_typ": 0.084,
       "foldback_hz_at_vin_max_fsw_typ": 500000.0,
       "foldback_in_range_at_fsw_max": false,
@@ -9043,7 +9043,7 @@
       "c_max_uF": 210.80799999999994,
       "c_min_uF": 14.906484,
       "c_typ_uF": 177.76559999999998,
-      "cap_t_hot_c": 201.7,
+      "cap_t_hot_c": 215.0,
       "caps": [
        {
         "bias_at_vout": -0.02572,
@@ -9136,10 +9136,10 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 2,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -116.69999999999999
+      "x5r_margin_k": -130.0
      },
      "peak": {
-      "copper_loss_max_w": 0.0048962274213888,
+      "copper_loss_max_w": 0.016957902126188803,
       "dcr_ohm": 0.0217,
       "fault_saturates_at_ilim_max": false,
       "fault_saturates_at_ilim_typ": false,
@@ -9158,9 +9158,9 @@
        "min": 2.2,
        "typ": 3.0
       },
-      "irms_a": 0.528805152303763,
+      "irms_a": 0.9140418114632427,
       "irms_rating_a": 8.58,
-      "irms_ratio": 0.061632302133305714,
+      "irms_ratio": 0.10653167965772059,
       "isat_a": 12.12,
       "isat_above_ilim": {
        "max": true,
@@ -9169,13 +9169,13 @@
       },
       "isat_is_typ_only": true,
       "load_below_iout_max_min": true,
-      "margin_to_ilim_min_a": 1.8224912333957386,
-      "margin_to_isat_a": 11.242491233395738,
+      "margin_to_ilim_min_a": 1.4134912333957388,
+      "margin_to_isat_a": 10.833491233395737,
       "normal_peak_below_ilim_min": true,
       "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-      "peak_max_a": 0.8775087666042615,
-      "peak_over_isat": 0.0724017134161932,
-      "peak_typ_a": 0.3758023636363637
+      "peak_max_a": 1.2865087666042614,
+      "peak_over_isat": 0.10614758800365194,
+      "peak_typ_a": 0.6428023636363638
      },
      "rail": "1V0",
      "ripple": {
@@ -9219,8 +9219,8 @@
       "l_ratio_hi": 0.48292682926829267,
       "l_ratio_lo": 0.3219512195121952,
       "load_pole_hz": {
-       "max_load_max_c": 5031.358986488846,
-       "max_load_min_c": 355.77336832735114
+       "max_load_max_c": 9363.550918990906,
+       "max_load_min_c": 662.1078040545107
       },
       "table_c_uf": 44.0,
       "table_l_uh": 8.2,
@@ -9245,7 +9245,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        196.9
+        212.0
        ],
        "used_c": [
         0.0,
@@ -9256,7 +9256,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        197.6
+        213.0
        ],
        "used_c": [
         0.0,
@@ -9271,11 +9271,11 @@
      },
      "l_nom_uh": 33.0,
      "load_a": {
-      "max": 0.475008,
-      "typ": 0.096006
+      "max": 0.884008,
+      "typ": 0.363006
      },
      "on_time": {
-      "duty_at_typ_load": 0.08601853356388889,
+      "duty_at_typ_load": 0.09164073289952886,
       "duty_typ": 0.084,
       "foldback_hz_at_vin_max_fsw_typ": 500000.0,
       "foldback_in_range_at_fsw_max": false,
@@ -9319,7 +9319,7 @@
       "c_max_uF": 210.80799999999994,
       "c_min_uF": 14.906484,
       "c_typ_uF": 177.76559999999998,
-      "cap_t_hot_c": 201.7,
+      "cap_t_hot_c": 215.0,
       "caps": [
        {
         "bias_at_vout": -0.02572,
@@ -9412,10 +9412,10 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 2,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -116.69999999999999
+      "x5r_margin_k": -130.0
      },
      "peak": {
-      "copper_loss_max_w": 0.040162602811391994,
+      "copper_loss_max_w": 0.139101685643392,
       "dcr_ohm": 0.178,
       "fault_saturates_at_ilim_max": true,
       "fault_saturates_at_ilim_typ": false,
@@ -9434,9 +9434,9 @@
        "min": 2.2,
        "typ": 3.0
       },
-      "irms_a": 0.47557609586099897,
+      "irms_a": 0.884313387297959,
       "irms_rating_a": 2.32,
-      "irms_ratio": 0.20498969649180993,
+      "irms_ratio": 0.38116956349049963,
       "isat_a": 3.53,
       "isat_above_ilim": {
        "max": false,
@@ -9445,13 +9445,13 @@
       },
       "isat_is_typ_only": true,
       "load_below_iout_max_min": true,
-      "margin_to_ilim_min_a": 2.184741923339574,
-      "margin_to_isat_a": 3.0147419233395736,
+      "margin_to_ilim_min_a": 1.7757419233395741,
+      "margin_to_isat_a": 2.6057419233395738,
       "normal_peak_below_ilim_min": true,
       "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-      "peak_max_a": 0.5152580766604261,
-      "peak_over_isat": 0.14596546081031903,
-      "peak_typ_a": 0.12398563636363637
+      "peak_max_a": 0.9242580766604261,
+      "peak_over_isat": 0.26182948347320856,
+      "peak_typ_a": 0.39098563636363637
      },
      "rail": "1V0",
      "ripple": {
@@ -9495,8 +9495,8 @@
       "l_ratio_hi": 4.829268292682928,
       "l_ratio_lo": 3.219512195121952,
       "load_pole_hz": {
-       "max_load_max_c": 5031.358986488846,
-       "max_load_min_c": 355.77336832735114
+       "max_load_max_c": 9363.550918990906,
+       "max_load_min_c": 662.1078040545107
       },
       "table_c_uf": 44.0,
       "table_l_uh": 8.2,
@@ -9521,7 +9521,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        196.9
+        212.0
        ],
        "used_c": [
         0.0,
@@ -9532,7 +9532,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        197.6
+        213.0
        ],
        "used_c": [
         0.0,
@@ -9547,11 +9547,11 @@
      },
      "l_nom_uh": 4.7,
      "load_a": {
-      "max": 0.475008,
-      "typ": 0.096006
+      "max": 0.884008,
+      "typ": 0.363006
      },
      "on_time": {
-      "duty_at_typ_load": 0.08479156609622764,
+      "duty_at_typ_load": 0.08699630643839573,
       "duty_typ": 0.084,
       "foldback_hz_at_vin_max_fsw_typ": 500000.0,
       "foldback_in_range_at_fsw_max": false,
@@ -9595,7 +9595,7 @@
       "c_max_uF": 210.80799999999994,
       "c_min_uF": 14.906484,
       "c_typ_uF": 177.76559999999998,
-      "cap_t_hot_c": 201.7,
+      "cap_t_hot_c": 215.0,
       "caps": [
        {
         "bias_at_vout": -0.02572,
@@ -9688,10 +9688,10 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 2,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -116.69999999999999
+      "x5r_margin_k": -130.0
      },
      "peak": {
-      "copper_loss_max_w": 0.0055731252215808,
+      "copper_loss_max_w": 0.019302312558380802,
       "dcr_ohm": 0.0247,
       "fault_saturates_at_ilim_max": false,
       "fault_saturates_at_ilim_typ": false,
@@ -9710,9 +9710,9 @@
        "min": 2.2,
        "typ": 3.0
       },
-      "irms_a": 0.5022497626084291,
+      "irms_a": 0.8989395797495089,
       "irms_rating_a": 7.07,
-      "irms_ratio": 0.07103957038308757,
+      "irms_ratio": 0.1271484554101144,
       "isat_a": 10.1,
       "isat_above_ilim": {
        "max": true,
@@ -9721,13 +9721,13 @@
       },
       "isat_is_typ_only": true,
       "load_below_iout_max_min": true,
-      "margin_to_ilim_min_a": 1.942385078767221,
-      "margin_to_isat_a": 9.34238507876722,
+      "margin_to_ilim_min_a": 1.5333850787672207,
+      "margin_to_isat_a": 8.93338507876722,
       "normal_peak_below_ilim_min": true,
       "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-      "peak_max_a": 0.7576149212327793,
-      "peak_over_isat": 0.07501137833987914,
-      "peak_typ_a": 0.29245876595744685
+      "peak_max_a": 1.1666149212327794,
+      "peak_over_isat": 0.11550642784482965,
+      "peak_typ_a": 0.5594587659574468
      },
      "rail": "1V0",
      "ripple": {
@@ -9771,8 +9771,8 @@
       "l_ratio_hi": 0.6878048780487805,
       "l_ratio_lo": 0.45853658536585373,
       "load_pole_hz": {
-       "max_load_max_c": 5031.358986488846,
-       "max_load_min_c": 355.77336832735114
+       "max_load_max_c": 9363.550918990906,
+       "max_load_min_c": 662.1078040545107
       },
       "table_c_uf": 44.0,
       "table_l_uh": 8.2,
@@ -9797,7 +9797,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        196.9
+        212.0
        ],
        "used_c": [
         0.0,
@@ -9808,7 +9808,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        197.6
+        213.0
        ],
        "used_c": [
         0.0,
@@ -9823,11 +9823,11 @@
      },
      "l_nom_uh": 6.8,
      "load_a": {
-      "max": 0.475008,
-      "typ": 0.096006
+      "max": 0.884008,
+      "typ": 0.363006
      },
      "on_time": {
-      "duty_at_typ_load": 0.0849220264336241,
+      "duty_at_typ_load": 0.08749013651873801,
       "duty_typ": 0.084,
       "foldback_hz_at_vin_max_fsw_typ": 500000.0,
       "foldback_in_range_at_fsw_max": false,
@@ -9871,7 +9871,7 @@
       "c_max_uF": 210.80799999999994,
       "c_min_uF": 14.906484,
       "c_typ_uF": 177.76559999999998,
-      "cap_t_hot_c": 201.7,
+      "cap_t_hot_c": 215.0,
       "caps": [
        {
         "bias_at_vout": -0.02572,
@@ -9964,10 +9964,10 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 2,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -116.69999999999999
+      "x5r_margin_k": -130.0
      },
      "peak": {
-      "copper_loss_max_w": 0.009250936602624,
+      "copper_loss_max_w": 0.032040275906624005,
       "dcr_ohm": 0.041,
       "fault_saturates_at_ilim_max": false,
       "fault_saturates_at_ilim_typ": false,
@@ -9986,9 +9986,9 @@
        "min": 2.2,
        "typ": 3.0
       },
-      "irms_a": 0.4882117365550328,
+      "irms_a": 0.8911723984224831,
       "irms_rating_a": 5.5,
-      "irms_ratio": 0.08876577028273323,
+      "irms_ratio": 0.1620313451677242,
       "isat_a": 7.07,
       "isat_above_ilim": {
        "max": true,
@@ -9997,13 +9997,13 @@
       },
       "isat_is_typ_only": true,
       "load_below_iout_max_min": true,
-      "margin_to_ilim_min_a": 2.0296607456185205,
-      "margin_to_isat_a": 6.399660745618521,
+      "margin_to_ilim_min_a": 1.6206607456185202,
+      "margin_to_isat_a": 5.99066074561852,
       "normal_peak_below_ilim_min": true,
       "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-      "peak_max_a": 0.6703392543814798,
-      "peak_over_isat": 0.09481460458012443,
-      "peak_typ_a": 0.23178952941176473
+      "peak_max_a": 1.07933925438148,
+      "peak_over_isat": 0.1526646753014823,
+      "peak_typ_a": 0.49878952941176474
      },
      "rail": "1V0",
      "ripple": {
@@ -10047,8 +10047,8 @@
       "l_ratio_hi": 0.9951219512195123,
       "l_ratio_lo": 0.6634146341463416,
       "load_pole_hz": {
-       "max_load_max_c": 5031.358986488846,
-       "max_load_min_c": 355.77336832735114
+       "max_load_max_c": 9363.550918990906,
+       "max_load_min_c": 662.1078040545107
       },
       "table_c_uf": 44.0,
       "table_l_uh": 8.2,
@@ -10073,7 +10073,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        196.9
+        212.0
        ],
        "used_c": [
         0.0,
@@ -10084,7 +10084,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        197.6
+        213.0
        ],
        "used_c": [
         0.0,
@@ -10099,11 +10099,11 @@
      },
      "l_nom_uh": 8.2,
      "load_a": {
-      "max": 0.475008,
-      "typ": 0.096006
+      "max": 0.884008,
+      "typ": 0.363006
      },
      "on_time": {
-      "duty_at_typ_load": 0.08497805234538945,
+      "duty_at_typ_load": 0.08770221078636965,
       "duty_typ": 0.084,
       "foldback_hz_at_vin_max_fsw_typ": 500000.0,
       "foldback_in_range_at_fsw_max": false,
@@ -10147,7 +10147,7 @@
       "c_max_uF": 210.80799999999994,
       "c_min_uF": 14.906484,
       "c_typ_uF": 177.76559999999998,
-      "cap_t_hot_c": 201.7,
+      "cap_t_hot_c": 215.0,
       "caps": [
        {
         "bias_at_vout": -0.02572,
@@ -10240,10 +10240,10 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 2,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -116.69999999999999
+      "x5r_margin_k": -130.0
      },
      "peak": {
-      "copper_loss_max_w": 0.010830364803072,
+      "copper_loss_max_w": 0.037510566915072006,
       "dcr_ohm": 0.048,
       "fault_saturates_at_ilim_max": false,
       "fault_saturates_at_ilim_typ": false,
@@ -10262,9 +10262,9 @@
        "min": 2.2,
        "typ": 3.0
       },
-      "irms_a": 0.4841266961047417,
+      "irms_a": 0.8889410564718523,
       "irms_rating_a": 5.05,
-      "irms_ratio": 0.09586667249598846,
+      "irms_ratio": 0.1760279319746242,
       "isat_a": 6.7,
       "isat_above_ilim": {
        "max": true,
@@ -10273,13 +10273,13 @@
       },
       "isat_is_typ_only": true,
       "load_below_iout_max_min": true,
-      "margin_to_ilim_min_a": 2.063009984171456,
-      "margin_to_isat_a": 6.063009984171456,
+      "margin_to_ilim_min_a": 1.654009984171456,
+      "margin_to_isat_a": 5.654009984171456,
       "normal_peak_below_ilim_min": true,
       "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-      "peak_max_a": 0.6369900158285442,
-      "peak_over_isat": 0.0950731366908275,
-      "peak_typ_a": 0.2086069756097561
+      "peak_max_a": 1.0459900158285442,
+      "peak_over_isat": 0.1561179128102305,
+      "peak_typ_a": 0.4756069756097561
      },
      "rail": "1V0",
      "ripple": {
@@ -10323,8 +10323,8 @@
       "l_ratio_hi": 1.2,
       "l_ratio_lo": 0.8,
       "load_pole_hz": {
-       "max_load_max_c": 5031.358986488846,
-       "max_load_min_c": 355.77336832735114
+       "max_load_max_c": 9363.550918990906,
+       "max_load_min_c": 662.1078040545107
       },
       "table_c_uf": 44.0,
       "table_l_uh": 8.2,
@@ -10353,7 +10353,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        195.4
+        211.7
        ],
        "used_c": [
         0.0,
@@ -10364,7 +10364,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        195.7
+        212.5
        ],
        "used_c": [
         0.0,
@@ -10427,7 +10427,7 @@
       "c_max_uF": 88.0,
       "c_min_uF": 38.478829090909095,
       "c_typ_uF": 50.29912299465241,
-      "cap_t_hot_c": 203.5,
+      "cap_t_hot_c": 215.8,
       "caps": [
        {
         "bias_at_vout": -0.37126096256684493,
@@ -10504,7 +10504,7 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 8,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -118.5
+      "x5r_margin_k": -130.8
      },
      "peak": {
       "copper_loss_max_w": 0.0761265671179575,
@@ -10613,7 +10613,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        195.4
+        211.7
        ],
        "used_c": [
         0.0,
@@ -10624,7 +10624,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        195.7
+        212.5
        ],
        "used_c": [
         0.0,
@@ -10687,7 +10687,7 @@
       "c_max_uF": 88.0,
       "c_min_uF": 38.478829090909095,
       "c_typ_uF": 50.29912299465241,
-      "cap_t_hot_c": 203.5,
+      "cap_t_hot_c": 215.8,
       "caps": [
        {
         "bias_at_vout": -0.37126096256684493,
@@ -10764,7 +10764,7 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 8,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -118.5
+      "x5r_margin_k": -130.8
      },
      "peak": {
       "copper_loss_max_w": 0.11916681777212501,
@@ -10873,7 +10873,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        195.4
+        211.7
        ],
        "used_c": [
         0.0,
@@ -10884,7 +10884,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        195.7
+        212.5
        ],
        "used_c": [
         0.0,
@@ -10947,7 +10947,7 @@
       "c_max_uF": 88.0,
       "c_min_uF": 38.478829090909095,
       "c_typ_uF": 50.29912299465241,
-      "cap_t_hot_c": 203.5,
+      "cap_t_hot_c": 215.8,
       "caps": [
        {
         "bias_at_vout": -0.37126096256684493,
@@ -11024,7 +11024,7 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 8,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -118.5
+      "x5r_margin_k": -130.8
      },
      "peak": {
       "copper_loss_max_w": 0.0172441395129075,
@@ -11133,7 +11133,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        195.4
+        211.7
        ],
        "used_c": [
         0.0,
@@ -11144,7 +11144,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        195.7
+        212.5
        ],
        "used_c": [
         0.0,
@@ -11207,7 +11207,7 @@
       "c_max_uF": 88.0,
       "c_min_uF": 38.478829090909095,
       "c_typ_uF": 50.29912299465241,
-      "cap_t_hot_c": 203.5,
+      "cap_t_hot_c": 215.8,
       "caps": [
        {
         "bias_at_vout": -0.37126096256684493,
@@ -11284,7 +11284,7 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 8,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -118.5
+      "x5r_margin_k": -130.8
      },
      "peak": {
       "copper_loss_max_w": 0.19347083355945002,
@@ -11393,7 +11393,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        195.4
+        211.7
        ],
        "used_c": [
         0.0,
@@ -11404,7 +11404,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        195.7
+        212.5
        ],
        "used_c": [
         0.0,
@@ -11467,7 +11467,7 @@
       "c_max_uF": 88.0,
       "c_min_uF": 38.478829090909095,
       "c_typ_uF": 50.29912299465241,
-      "cap_t_hot_c": 203.5,
+      "cap_t_hot_c": 215.8,
       "caps": [
        {
         "bias_at_vout": -0.37126096256684493,
@@ -11544,7 +11544,7 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 8,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -118.5
+      "x5r_margin_k": -130.8
      },
      "peak": {
       "copper_loss_max_w": 0.0304225875959425,
@@ -11653,7 +11653,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        195.4
+        211.7
        ],
        "used_c": [
         0.0,
@@ -11664,7 +11664,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        195.7
+        212.5
        ],
        "used_c": [
         0.0,
@@ -11727,7 +11727,7 @@
       "c_max_uF": 88.0,
       "c_min_uF": 38.478829090909095,
       "c_typ_uF": 50.29912299465241,
-      "cap_t_hot_c": 203.5,
+      "cap_t_hot_c": 215.8,
       "caps": [
        {
         "bias_at_vout": -0.37126096256684493,
@@ -11804,7 +11804,7 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 8,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -118.5
+      "x5r_margin_k": -130.8
      },
      "peak": {
       "copper_loss_max_w": 0.24954933604045,
@@ -11913,7 +11913,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        195.4
+        211.7
        ],
        "used_c": [
         0.0,
@@ -11924,7 +11924,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        195.7
+        212.5
        ],
        "used_c": [
         0.0,
@@ -11987,7 +11987,7 @@
       "c_max_uF": 88.0,
       "c_min_uF": 38.478829090909095,
       "c_typ_uF": 50.29912299465241,
-      "cap_t_hot_c": 203.5,
+      "cap_t_hot_c": 215.8,
       "caps": [
        {
         "bias_at_vout": -0.37126096256684493,
@@ -12064,7 +12064,7 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 8,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -118.5
+      "x5r_margin_k": -130.8
      },
      "peak": {
       "copper_loss_max_w": 0.0346284752820175,
@@ -12173,7 +12173,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        195.4
+        211.7
        ],
        "used_c": [
         0.0,
@@ -12184,7 +12184,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        195.7
+        212.5
        ],
        "used_c": [
         0.0,
@@ -12247,7 +12247,7 @@
       "c_max_uF": 88.0,
       "c_min_uF": 38.478829090909095,
       "c_typ_uF": 50.29912299465241,
-      "cap_t_hot_c": 203.5,
+      "cap_t_hot_c": 215.8,
       "caps": [
        {
         "bias_at_vout": -0.37126096256684493,
@@ -12324,7 +12324,7 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 8,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -118.5
+      "x5r_margin_k": -130.8
      },
      "peak": {
       "copper_loss_max_w": 0.057480465043025,
@@ -12433,7 +12433,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        195.4
+        211.7
        ],
        "used_c": [
         0.0,
@@ -12444,7 +12444,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        195.7
+        212.5
        ],
        "used_c": [
         0.0,
@@ -12507,7 +12507,7 @@
       "c_max_uF": 88.0,
       "c_min_uF": 38.478829090909095,
       "c_typ_uF": 50.29912299465241,
-      "cap_t_hot_c": 203.5,
+      "cap_t_hot_c": 215.8,
       "caps": [
        {
         "bias_at_vout": -0.37126096256684493,
@@ -12584,7 +12584,7 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 8,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -118.5
+      "x5r_margin_k": -130.8
      },
      "peak": {
       "copper_loss_max_w": 0.0672942029772,
@@ -12697,7 +12697,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        206.4
+        220.8
        ],
        "used_c": [
         0.0,
@@ -12708,7 +12708,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        205.8
+        220.7
        ],
        "used_c": [
         0.0,
@@ -12771,7 +12771,7 @@
       "c_max_uF": 55.0,
       "c_min_uF": 17.02125,
       "c_typ_uF": 22.249999999999996,
-      "cap_t_hot_c": 209.8,
+      "cap_t_hot_c": 222.9,
       "caps": [
        {
         "bias_at_vout": -0.555,
@@ -12824,7 +12824,7 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 5,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -124.80000000000001
+      "x5r_margin_k": -137.9
      },
      "peak": {
       "copper_loss_max_w": 0.050523606588,
@@ -12933,7 +12933,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        206.4
+        220.8
        ],
        "used_c": [
         0.0,
@@ -12944,7 +12944,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        205.8
+        220.7
        ],
        "used_c": [
         0.0,
@@ -13007,7 +13007,7 @@
       "c_max_uF": 55.0,
       "c_min_uF": 17.02125,
       "c_typ_uF": 22.249999999999996,
-      "cap_t_hot_c": 209.8,
+      "cap_t_hot_c": 222.9,
       "caps": [
        {
         "bias_at_vout": -0.555,
@@ -13060,7 +13060,7 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 5,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -124.80000000000001
+      "x5r_margin_k": -137.9
      },
      "peak": {
       "copper_loss_max_w": 0.0790885186,
@@ -13169,7 +13169,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        206.4
+        220.8
        ],
        "used_c": [
         0.0,
@@ -13180,7 +13180,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        205.8
+        220.7
        ],
        "used_c": [
         0.0,
@@ -13243,7 +13243,7 @@
       "c_max_uF": 55.0,
       "c_min_uF": 17.02125,
       "c_typ_uF": 22.249999999999996,
-      "cap_t_hot_c": 209.8,
+      "cap_t_hot_c": 222.9,
       "caps": [
        {
         "bias_at_vout": -0.555,
@@ -13296,7 +13296,7 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 5,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -124.80000000000001
+      "x5r_margin_k": -137.9
      },
      "peak": {
       "copper_loss_max_w": 0.011444573868,
@@ -13405,7 +13405,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        206.4
+        220.8
        ],
        "used_c": [
         0.0,
@@ -13416,7 +13416,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        205.8
+        220.7
        ],
        "used_c": [
         0.0,
@@ -13479,7 +13479,7 @@
       "c_max_uF": 55.0,
       "c_min_uF": 17.02125,
       "c_typ_uF": 22.249999999999996,
-      "cap_t_hot_c": 209.8,
+      "cap_t_hot_c": 222.9,
       "caps": [
        {
         "bias_at_vout": -0.555,
@@ -13532,7 +13532,7 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 5,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -124.80000000000001
+      "x5r_margin_k": -137.9
      },
      "peak": {
       "copper_loss_max_w": 0.12840253608000002,
@@ -13641,7 +13641,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        206.4
+        220.8
        ],
        "used_c": [
         0.0,
@@ -13652,7 +13652,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        205.8
+        220.7
        ],
        "used_c": [
         0.0,
@@ -13715,7 +13715,7 @@
       "c_max_uF": 55.0,
       "c_min_uF": 17.02125,
       "c_typ_uF": 22.249999999999996,
-      "cap_t_hot_c": 209.8,
+      "cap_t_hot_c": 222.9,
       "caps": [
        {
         "bias_at_vout": -0.555,
@@ -13768,7 +13768,7 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 5,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -124.80000000000001
+      "x5r_margin_k": -137.9
      },
      "peak": {
       "copper_loss_max_w": 0.020190833572,
@@ -13877,7 +13877,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        206.4
+        220.8
        ],
        "used_c": [
         0.0,
@@ -13888,7 +13888,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        205.8
+        220.7
        ],
        "used_c": [
         0.0,
@@ -13951,7 +13951,7 @@
       "c_max_uF": 55.0,
       "c_min_uF": 17.02125,
       "c_typ_uF": 22.249999999999996,
-      "cap_t_hot_c": 209.8,
+      "cap_t_hot_c": 222.9,
       "caps": [
        {
         "bias_at_vout": -0.555,
@@ -14004,7 +14004,7 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 5,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -124.80000000000001
+      "x5r_margin_k": -137.9
      },
      "peak": {
       "copper_loss_max_w": 0.16562066247999999,
@@ -14113,7 +14113,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        206.4
+        220.8
        ],
        "used_c": [
         0.0,
@@ -14124,7 +14124,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        205.8
+        220.7
        ],
        "used_c": [
         0.0,
@@ -14187,7 +14187,7 @@
       "c_max_uF": 55.0,
       "c_min_uF": 17.02125,
       "c_typ_uF": 22.249999999999996,
-      "cap_t_hot_c": 209.8,
+      "cap_t_hot_c": 222.9,
       "caps": [
        {
         "bias_at_vout": -0.555,
@@ -14240,7 +14240,7 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 5,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -124.80000000000001
+      "x5r_margin_k": -137.9
      },
      "peak": {
       "copper_loss_max_w": 0.022982193052,
@@ -14349,7 +14349,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        206.4
+        220.8
        ],
        "used_c": [
         0.0,
@@ -14360,7 +14360,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        205.8
+        220.7
        ],
        "used_c": [
         0.0,
@@ -14423,7 +14423,7 @@
       "c_max_uF": 55.0,
       "c_min_uF": 17.02125,
       "c_typ_uF": 22.249999999999996,
-      "cap_t_hot_c": 209.8,
+      "cap_t_hot_c": 222.9,
       "caps": [
        {
         "bias_at_vout": -0.555,
@@ -14476,7 +14476,7 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 5,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -124.80000000000001
+      "x5r_margin_k": -137.9
      },
      "peak": {
       "copper_loss_max_w": 0.03814857956,
@@ -14585,7 +14585,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        206.4
+        220.8
        ],
        "used_c": [
         0.0,
@@ -14596,7 +14596,7 @@
        "rated_max_c": 155.0,
        "raw_c": [
         0.0,
-        205.8
+        220.7
        ],
        "used_c": [
         0.0,
@@ -14659,7 +14659,7 @@
       "c_max_uF": 55.0,
       "c_min_uF": 17.02125,
       "c_typ_uF": 22.249999999999996,
-      "cap_t_hot_c": 209.8,
+      "cap_t_hot_c": 222.9,
       "caps": [
        {
         "bias_at_vout": -0.555,
@@ -14712,7 +14712,7 @@
       "example_target_pct": 0.5,
       "n_curve_caps": 5,
       "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-      "x5r_margin_k": -124.80000000000001
+      "x5r_margin_k": -137.9
      },
      "peak": {
       "copper_loss_max_w": 0.04466175168,
@@ -14824,27 +14824,27 @@
      "dv_worst_v": 0.0005238794728315647,
      "k_max": 0.018944129766829697,
      "k_min": 0.009059670274644268,
-     "peak_max_a": 0.4939521297668297,
+     "peak_max_a": 0.9029521297668297,
      "t_on_worst_s": 6.231063903147762e-08,
      "vin_foldback_worst_v": 11.215915025665971,
      "vout_max_v": 1.035305623183112,
      "vout_min_v": 0.9813925647457726
     },
     "local_typ": {
-     "dv_worst_v": 0.0005265794516199487,
-     "k_max": 0.019041764339641602,
-     "k_min": 0.009015353762850408,
-     "peak_max_a": 0.4940497643396416,
-     "t_on_worst_s": 6.197433077909043e-08,
-     "vin_foldback_worst_v": 11.155379540236277,
-     "vout_max_v": 1.0411693059086726,
-     "vout_min_v": 0.9760957097706744
+     "dv_worst_v": 0.0005268342084522376,
+     "k_max": 0.019050976661826667,
+     "k_min": 0.009011229243533477,
+     "peak_max_a": 0.9030589766618267,
+     "t_on_worst_s": 6.194304988933572e-08,
+     "vin_foldback_worst_v": 11.14974898008043,
+     "vout_max_v": 1.0417229120082538,
+     "vout_min_v": 0.9756030357570378
     },
     "local_worst": {
      "dv_worst_v": 0.0005272448449771595,
      "k_max": 0.019065825786517648,
      "k_min": 0.009004601387516978,
-     "peak_max_a": 0.49407382578651765,
+     "peak_max_a": 0.9030738257865176,
      "t_on_worst_s": 6.189279020075184e-08,
      "vin_foldback_worst_v": 11.140702236135331,
      "vout_max_v": 1.0426153793251665,
@@ -14853,7 +14853,7 @@
     "typ": {
      "dv_typ_v": 0.00014344010704417704,
      "k_typ": 0.012718016528925622,
-     "peak_typ_a": 0.10872401652892562,
+     "peak_typ_a": 0.3757240165289256,
      "t_on_typ_s": 7.636363636363636e-08,
      "vout_v": 1.008
     }
@@ -14864,7 +14864,7 @@
      "rated_max_c": 155.0,
      "raw_c": [
       0.0,
-      196.9
+      212.0
      ],
      "used_c": [
       0.0,
@@ -14875,7 +14875,7 @@
      "rated_max_c": 155.0,
      "raw_c": [
       0.0,
-      197.6
+      213.0
      ],
      "used_c": [
       0.0,
@@ -14890,11 +14890,11 @@
    },
    "l_nom_uh": 33.0,
    "load_a": {
-    "max": 0.475008,
-    "typ": 0.096006
+    "max": 0.884008,
+    "typ": 0.363006
    },
    "on_time": {
-    "duty_at_typ_load": 0.08601853356388889,
+    "duty_at_typ_load": 0.09164073289952886,
     "duty_typ": 0.084,
     "foldback_hz_at_vin_max_fsw_typ": 1100000.0,
     "foldback_in_range_at_fsw_max": true,
@@ -14938,7 +14938,7 @@
     "c_max_uF": 210.80799999999994,
     "c_min_uF": 14.906484,
     "c_typ_uF": 177.76559999999998,
-    "cap_t_hot_c": 201.7,
+    "cap_t_hot_c": 215.0,
     "caps": [
      {
       "bias_at_vout": -0.02572,
@@ -15031,10 +15031,10 @@
     "example_target_pct": 0.5,
     "n_curve_caps": 2,
     "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-    "x5r_margin_k": -116.69999999999999
+    "x5r_margin_k": -130.0
    },
    "peak": {
-    "copper_loss_max_w": 0.040162602811391994,
+    "copper_loss_max_w": 0.139101685643392,
     "dcr_ohm": 0.178,
     "fault_saturates_at_ilim_max": true,
     "fault_saturates_at_ilim_typ": false,
@@ -15053,9 +15053,9 @@
      "min": 2.2,
      "typ": 3.0
     },
-    "irms_a": 0.47513552659738456,
+    "irms_a": 0.8840765309830219,
     "irms_rating_a": 2.32,
-    "irms_ratio": 0.20479979594714853,
+    "irms_ratio": 0.38106747025130255,
     "isat_a": 3.53,
     "isat_above_ilim": {
      "max": false,
@@ -15064,13 +15064,13 @@
     },
     "isat_is_typ_only": true,
     "load_below_iout_max_min": true,
-    "margin_to_ilim_min_a": 2.2059261742134826,
-    "margin_to_isat_a": 3.035926174213482,
+    "margin_to_ilim_min_a": 1.7969261742134826,
+    "margin_to_isat_a": 2.626926174213482,
     "normal_peak_below_ilim_min": true,
     "note": "Isat is a typical figure with no tolerance (coilank p1, p6) at 25 C; the converter's closed-loop current limit may differ from the open-loop test value (ti-lmr51420 p6 note 3).",
-    "peak_max_a": 0.49407382578651765,
-    "peak_over_isat": 0.13996425659674722,
-    "peak_typ_a": 0.10872401652892562
+    "peak_max_a": 0.9030738257865176,
+    "peak_over_isat": 0.25582827925963675,
+    "peak_typ_a": 0.3757240165289256
    },
    "rail": "1V0",
    "ripple": {
@@ -15114,8 +15114,8 @@
     "l_ratio_hi": 12.000000000000002,
     "l_ratio_lo": 8.000000000000002,
     "load_pole_hz": {
-     "max_load_max_c": 5031.358986488846,
-     "max_load_min_c": 355.77336832735114
+     "max_load_max_c": 9363.550918990906,
+     "max_load_min_c": 662.1078040545107
     },
     "table_c_uf": 20.0,
     "table_l_uh": 3.3,
@@ -15146,14 +15146,14 @@
      "vout_min_v": 3.661089373590537
     },
     "local_typ": {
-     "dv_worst_v": 0.0005088178134166303,
-     "k_max": 0.05448293596448954,
-     "k_min": 0.024953041550693705,
-     "peak_max_a": 1.2385279359644896,
-     "t_on_worst_s": 2.298168931855456e-07,
-     "vin_foldback_worst_v": 41.36704077339821,
-     "vout_max_v": 4.007422249199129,
-     "vout_min_v": 3.6196160676723435
+     "dv_worst_v": 0.0005091216913013486,
+     "k_max": 0.05451547444662906,
+     "k_min": 0.024938296693330586,
+     "peak_max_a": 1.238560474446629,
+     "t_on_worst_s": 2.2956319946676779e-07,
+     "vin_foldback_worst_v": 41.321375904018204,
+     "vout_max_v": 4.01191173637482,
+     "vout_min_v": 3.615620391601593
     },
     "local_worst": {
      "dv_worst_v": 0.0005096001417485313,
@@ -15179,7 +15179,7 @@
      "rated_max_c": 155.0,
      "raw_c": [
       0.0,
-      195.4
+      211.7
      ],
      "used_c": [
       0.0,
@@ -15190,7 +15190,7 @@
      "rated_max_c": 155.0,
      "raw_c": [
       0.0,
-      195.7
+      212.5
      ],
      "used_c": [
       0.0,
@@ -15253,7 +15253,7 @@
     "c_max_uF": 88.0,
     "c_min_uF": 38.478829090909095,
     "c_typ_uF": 50.29912299465241,
-    "cap_t_hot_c": 203.5,
+    "cap_t_hot_c": 215.8,
     "caps": [
      {
       "bias_at_vout": -0.37126096256684493,
@@ -15330,7 +15330,7 @@
     "example_target_pct": 0.5,
     "n_curve_caps": 8,
     "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-    "x5r_margin_k": -118.5
+    "x5r_margin_k": -130.8
    },
    "peak": {
     "copper_loss_max_w": 0.24954933604045,
@@ -15445,14 +15445,14 @@
      "vout_min_v": 5.375222607178587
     },
     "local_typ": {
-     "dv_worst_v": 0.001217366058400412,
-     "k_max": 0.06255558187296366,
-     "k_min": 0.02865175562012125,
-     "peak_max_a": 1.0271555818729636,
-     "t_on_worst_s": 3.3701873946445274e-07,
-     "vin_foldback_worst_v": 60.663373103601494,
-     "vout_max_v": 5.9077355904788105,
-     "vout_min_v": 5.3080451465651315
+     "dv_worst_v": 0.0012175311261696923,
+     "k_max": 0.06256406404665706,
+     "k_min": 0.028647465189346532,
+     "peak_max_a": 1.027164064046657,
+     "t_on_worst_s": 3.366295939806046e-07,
+     "vin_foldback_worst_v": 60.593326916508836,
+     "vout_max_v": 5.914629402408543,
+     "vout_min_v": 5.301916105194524
     },
     "local_worst": {
      "dv_worst_v": 0.001217725622601827,
@@ -15478,7 +15478,7 @@
      "rated_max_c": 155.0,
      "raw_c": [
       0.0,
-      206.4
+      220.8
      ],
      "used_c": [
       0.0,
@@ -15489,7 +15489,7 @@
      "rated_max_c": 155.0,
      "raw_c": [
       0.0,
-      205.8
+      220.7
      ],
      "used_c": [
       0.0,
@@ -15552,7 +15552,7 @@
     "c_max_uF": 55.0,
     "c_min_uF": 17.02125,
     "c_typ_uF": 22.249999999999996,
-    "cap_t_hot_c": 209.8,
+    "cap_t_hot_c": 222.9,
     "caps": [
      {
       "bias_at_vout": -0.555,
@@ -15605,7 +15605,7 @@
     "example_target_pct": 0.5,
     "n_curve_caps": 5,
     "note": "C min counts only capacitors with a DC-bias curve on file (the 10 uF 0805 parts), at the curve value, -10 % tolerance and the X5R -15 % class limit; the sum of the two ripple terms is an upper bound (they are not in phase, p18). The 0.5 % is the sheet's design example (Table 9-3), not a limit of this board; ripple at the loads is ana-05.",
-    "x5r_margin_k": -124.80000000000001
+    "x5r_margin_k": -137.9
    },
    "peak": {
     "copper_loss_max_w": 0.16562066247999999,
@@ -15745,7 +15745,7 @@
    "k_typ": 0.013,
    "on_time_ok_worst": false,
    "peak_below_ilim_min": true,
-   "peak_max_a": 0.494,
+   "peak_max_a": 0.903,
    "stability_demonstrated": false,
    "t_on_typ_ns": 76.4,
    "t_on_worst_ns": 61.9,

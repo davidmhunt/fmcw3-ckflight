@@ -454,11 +454,11 @@ def group_rail_loads(C, pic, pos):
     block_diagram(C.BUILD / "m_calc_loads.png", [
         ("Inputs", ["Netlist: every part on each rail, found by walking through beads and 0 ohm links",
                     f"Datasheet current per part, typical and maximum, with its page ({n_how['datasheet']} rows); computed (Ohm's law, C V f) {n_how['computed']}; stated allowance {n_how['bound']}",
-                    "FPGA core: the routed power report typical; the datasheet quiescent plus 4 times its dynamic current for the worst case",
+                    "FPGA core: the report's dynamic current plus the datasheet static current carried to the model's junction; the worst case 4 times the dynamic and 2 times the static (XPE not run)",
                     f"PA at its 22 dBm current, {C.F['pa_floor_ma']} mA (the current at the required power is not on file)"]),
         ("Calculation", ["Per rail: typical and maximum = sum of the load rows",
                          "A regulator passes its load plus its ground current back to its input rail",
-                         "Buck input power = output power / efficiency (curves of the sheet, p.7)",
+                         "Buck input power = output power / efficiency (the 1.1 MHz curves of the sheet, p.7) + inductor current squared x its resistance, once",
                          "12 V current = sum of the buck input powers and the direct loads / input voltage"]),
         ("Values used", [f"1V0: {C.loads['rails']['1V0']['dc_typ_a'] * 1000:.0f} mA typical, {C.loads['rails']['1V0']['dc_max_a'] * 1000:.0f} mA maximum",
                          f"3V8: {C.loads['rails']['3V8']['dc_typ_a'] * 1000:.0f} mA typical, {C.loads['rails']['3V8']['dc_max_a'] * 1000:.0f} mA maximum",

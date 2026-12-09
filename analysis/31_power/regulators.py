@@ -53,6 +53,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
 import bucks as B  # noqa: E402
+import currents as _currents  # noqa: E402
 import limits as _limits  # noqa: E402
 
 OUT = HERE / "sim" / "regulators.json"
@@ -123,9 +124,10 @@ FAM = {
     "TPS7A49": dict(
         sheet=TPS, rating_a=0.150, rating_src=[TPS, 5, "6.3 IOUT 0 to 150 mA (recommended operating)"],
         vin_op=(3.0, 35.0), vin_src=[TPS, 5, "6.3 VIN 3 to 35 V"],
-        vref_typ=1.188, vref_tol=0.025, i_fb=100e-9,
-        vref_src=[TPS, 6, "6.5 VREF 1.188 V typ (1.176 to 1.212 V at 25 C); overall accuracy -2.5 to 2.5 % of VOUT over "
-                          "TJ -40 to 125 C, IOUT 1 to 150 mA, VIN >= VOUT + 1 V"],
+        vref_typ=_currents.VREF_TPS7A, vref_tol=0.025, i_fb=100e-9,
+        vref_src=[TPS, 6, "6.5 VFB 1.185 V typ, the divider's reference (equation 2, p14), the one value used throughout "
+                          "(currents.VREF_TPS7A); overall accuracy -2.5 to 2.5 % of VOUT over TJ -40 to 125 C, IOUT 1 to "
+                          "150 mA, VIN >= VOUT + 1 V"],
         accuracy_vin_margin=1.0,
         vdo=dict(rated_a=0.150, typ=0.333, max=0.600, src=[TPS, 6, "6.5 VDO at IOUT 150 mA: 333 typ / 600 max mV (260 mV typ at "
                                                                "100 mA)"],

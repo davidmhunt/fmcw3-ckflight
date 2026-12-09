@@ -52,6 +52,13 @@ def rk(ref):
 
 
 VREF_LMR, VREF_LD, VREF_TPS7A = 0.6, 0.5, 1.185      # ti-lmr51420 p5 Vfb, st-ld39200 p9 VADJ, ti-tps7a49 p6 VFB
+# The one TPS7A49 reference of the analysis (ana-12 step 4, audit item 6): VFB 1.185 V typ, the "feedback voltage" row of
+# ti-tps7a49-datasheet p6 (table 6.5), the figure the sheet's divider equation uses (p14 equation 2, VFB(nom), and p17
+# equation 5: 1.185 V). The sheet's other figures are not the divider's reference: VREF 1.188 V typ (1.176 to 1.212 V) is the
+# internal reference measured at the NR/SS pin (p6 footnote 1), and "1.194 V" on p1 is the lowest settable output of the
+# feature list. The +-2.5 % overall accuracy of p6 is a tolerance of VOUT about the nominal set by VFB.
+TPS7A_VFB_SRC = ["ti-tps7a49-datasheet", 6, "6.5 VFB 1.185 V typ (the divider's reference, equation 2 on p14); overall output "
+                                           "accuracy -2.5 to 2.5 % of VOUT (same table)"]
 
 
 def vdiv(vref, top, bot):

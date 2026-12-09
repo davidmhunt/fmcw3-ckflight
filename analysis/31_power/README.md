@@ -10,8 +10,8 @@ them).
 
 ```
 ./run python3 analysis/31_power/consumers.py --check
-./run python3 analysis/31_power/vccint.py --check
 ./run python3 analysis/31_power/currents.py --check
+./run python3 analysis/31_power/vccint.py --check
 ./run python3 analysis/31_power/loads.py --check
 ./run python3 analysis/31_power/bucks.py --check
 ./run python3 analysis/31_power/regulators.py --check
@@ -29,7 +29,11 @@ first failure:
 ./run python3 analysis/31_power/run.py [--from NAME] [--max-iter N]
 ```
 
-Order matters: each step reads the `sim/` file of the one before. The loop (ana-12 step 2) is `regulators.json` (dissipation of
+Order matters: each step reads the `sim/` file of the one before. The FPGA core current is in the loop (ana-12 step 4): the
+static part of `vccint.json` depends on the junction temperature that `thermal.json` gives U30 (clamped at its rated 100 C,
+rounded to 0.1 C), `loads.json` sums it into the 1V0 rail and the 12 V budget, and `thermal.py` turns the powers back into
+junctions; `run.py` runs `vccint, loads, bucks, regulators, thermal, temperature_audit` until none of seven files changes
+(three passes from a changed netlist). The loop (ana-12 step 2) is `regulators.json` (dissipation of
 each regulator) -> `thermal.json` -> `local_temperature.csv` (written by `temperature_audit.py`) -> `bucks.py` and
 `regulators.py` (the temperature of their divider resistors) -> `regulators.json`. It is broken at the power: the dissipation
 `thermal.py` reads is the worst over tolerance, supply and ambient (no local temperature in it), so the temperatures do not move
@@ -87,9 +91,14 @@ SPICE netlist and an LTspice schematic (`sim/hotplug_jack.cir`, `.asc`, `sim/hot
    plus its ground current back to its input rail. `EXPECTED` lists the refdes, value and pin-net pairs the model
    depends on; the build stops when the netlist differs.
    - `./run python3 analysis/31_power/consumers.py --check` (`--show` prints the walk). Writes `sim/consumers.json`.
-3. **FPGA core current, 1V0** (`vccint.py`). Typical: VCCINT + VCCBRAM of the routed Vivado power report of the
-   firmware repo (copy in `sim/fw_power_routed.rpt`). Worst case: ICCINTQ 155 mA + ICCBRAMQ 4 mA
-   (`amd-ds181-artix7-datasheet` Table 5) plus the report's dynamic current times K_TOGGLE = 4.
+3. **FPGA core current, 1V0** (`vccint.py`; ana-12 step 4). Core current = dynamic + static(Tj). Dynamic: the routed Vivado
+   power report of the firmware repo (copy in `sim/fw_power_routed.rpt`; `report_power`, process typical, no activity file),
+   typical as reported, worst case times K_TOGGLE = 4. Static: DS181 Table 5 (`amd-ds181-artix7-datasheet` p5, p7: ICCINTQ 155
+   mA + ICCBRAMQ 4 mA, typical process, 85 C Tj) carried to the junction temperature the thermal model gives U30 (clamped at
+   the rated 100 C, p3) by the exponential through Vivado's own 16 mA at 26.3 C (it doubles every 17.9 C); the worst case
+   times `PROCESS_MAX` = 2. XPE, the sheet's tool for other conditions (p7 note 3), is not installed and has no design to
+   read here, so the static term is a bound from DS181; the process factor is an allowance, not a sheet figure, and is the
+   first thing a Vivado/XPE run of the final design replaces.
    - `./run python3 analysis/31_power/vccint.py --check` (`--fetch` refreshes the report copy from
      `davidmhunt/fmcw3-ckflight-fw` with `gh api`: needs network and a GitHub login, and changes the stored copy).
      Writes `sim/vccint.json`.
@@ -101,8 +110,10 @@ SPICE netlist and an LTspice schematic (`sim/hotplug_jack.cir`, `.asc`, `sim/hot
    - `./run python3 analysis/31_power/currents.py --check` (`--show`). Writes `sim/currents.json`.
 5. **Rail loads and the 12 V budget** (`loads.py`). DC load per rail, inductor ripple (`ti-lmr51420-datasheet` eq. 10)
    and peak against the APS0650M330A pass marks (`coilank-aps1040m330a-datasheet` p.6), buck efficiency from the
-   datasheet curves (p.7, read from graphs), the 12 V current at 12 V and at the lowest input, and the load on every
-   LDO against its rating.
+   datasheet's 1.1 MHz curves (p.7, read from graphs; the fitted converters are the 1.1 MHz variant) with the fitted
+   inductor's copper loss I^2 x 0.178 ohm added once to the input power (the graph does not contain it; the converter's own
+   loss for the thermal model is the graph's loss with nothing subtracted), the 12 V current at 12 V and at the lowest
+   input, and the load on every LDO against its rating.
    - `./run python3 analysis/31_power/loads.py --check` (`--show`). Writes `sim/loads.json`.
 
 6. **Bucks U17 to U19** (`bucks.py`, step 2). From the LMR51420 equations over the 12 V range (11.4 to 12.6 V), the

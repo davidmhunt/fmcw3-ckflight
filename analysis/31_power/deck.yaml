@@ -55,7 +55,7 @@ slides:
   rows:
   - n: 1
     title: Junction temperatures at 70 C ambient
-    why: 10 of 13 over their limit at typical, all at worst case
+    why: 11 of 13 over their limit at typical, all at worst case
     boards:
       text: above 175 to above 175 C against 100 to 170 C
     change: Gap
@@ -63,7 +63,7 @@ slides:
       text: Slide 6
   - n: 2
     title: Power amplifier junction
-    why: 'Needs a heat path: 661 W/m2K'
+    why: 'Needs a heat path: 670 W/m2K'
     boards:
       text: above 175 C against 170 C
     change: Gap
@@ -73,7 +73,7 @@ slides:
     title: Parts inside their rated range
     why: At the ambient alone, almost all are inside
     boards:
-      text: 58 of 85 outside, typical
+      text: 61 of 85 outside, typical
     change: Gap
     bought:
       text: Slide 8
@@ -121,7 +121,7 @@ slides:
     title: Regulator output capacitors
     why: U21 short; U20 inside by a few percent
     boards:
-      text: 1.45 uF against 2.2 uF
+      text: 1.46 uF against 2.2 uF
     change: Gap
     bought:
       text: Slide 12
@@ -153,7 +153,7 @@ slides:
     title: 12 V input current
     why: 'A lower bound: the PA current is a floor'
     boards:
-      text: 1.02 A against 3 A
+      text: 1.12 A against 3 A
     change: Meets
     bought:
       text: Slide 16
@@ -212,11 +212,11 @@ slides:
   tag: Requirement 5
   rows:
   - - Finding
-    - 'At the worst case all 13 hot parts exceed their junction limit at 70 C (10 of 13 at the typical case): 139 to above 175 C typical, above 175 to above 175 C worst case, against 100 to 170 C.'
+    - 'At the worst case all 13 hot parts exceed their junction limit at 70 C (11 of 13 at the typical case): 145 to above 175 C typical, above 175 to above 175 C worst case, against 100 to 170 C.'
   - - Why
-    - The board dissipates 6.6 W typical (11.5 W worst case) and in still air that lifts the whole board by 67 C (116 C worst case) before any part heats itself.
+    - The board dissipates 7.2 W typical (12.6 W worst case) and in still air that lifts the whole board by 72 C (127 C worst case) before any part heats itself.
   - - Evidence
-    - Film coefficient 10 W/m2K (range 7 to 15). The regulators, buck converters and ADC meet their limit at 17 to 48 W/m2K, the FPGA at 142 (forced air), the PA at 661 (a heat sink or a conduction path).
+    - Film coefficient 10 W/m2K (range 7 to 15). The regulators, buck converters and ADC meet their limit at 22 to 53 W/m2K, the FPGA at 248 (forced air), the PA at 670 (a heat sink or a conduction path).
   - - Options
     - Airflow over the board; a heat path from the PA and FPGA to the housing; lower dissipation (1.0 V buck from 5.6 V, a switching stage for the PA supply); a lower maximum ambient. None is a part swap.
   - - Recommendation
@@ -240,7 +240,7 @@ slides:
   - - Why
     - It dissipates 2.4 W typical in a 4 mm package, and the TX power requirement sets its current.
   - - Evidence
-    - Each 100 mA adds 29.0 C; the limit is reached at 104 mA. Still air holds it only below -89 C ambient. A film coefficient of 661 W/m2K (a heat sink or a metal heat path) is needed.
+    - Each 100 mA adds 29.4 C; the limit is reached at 69 mA. Still air holds it only below -100 C ambient. A film coefficient of 670 W/m2K (a heat sink or a metal heat path) is needed.
   - - Options
     - A copper or metal heat path under the PA to the housing; a lower PA supply voltage; accept a lower power (a finding of the RF analysis).
   - - Recommendation
@@ -260,7 +260,7 @@ slides:
   tag: Requirement 5
   rows:
   - - Finding
-    - 58 of 85 rated BOM lines are outside their range at the typical local temperature and all 85 at the worst case. At the ambient alone, 84 of 85 are inside 0 to 70 C.
+    - 61 of 85 rated BOM lines are outside their range at the typical local temperature and all 85 at the worst case. At the ambient alone, 84 of 85 are inside 0 to 70 C.
   - - Why
     - The local temperature is the ambient plus the board's heating plus the part's own; X5R ends at 85 C, most ICs at 85 to 125 C.
   - - Evidence
@@ -288,7 +288,7 @@ slides:
   - - Evidence
     - Typical margin 9 % (76 against 70 ns); the other two converters are well clear.
   - - Options
-    - The 500 kHz variant for U17 only (fold-back from 25 V); U17 fed from the 5.6 V rail (adds about 114 mA there; its enable pin moves too).
+    - The 500 kHz variant for U17 only (fold-back from 25 V); U17 fed from the 5.6 V rail (adds about 213 mA there; its enable pin moves too).
   - - Recommendation
     - Take one of the two options; the 5.6 V feed needs no new part.
   - - Status
@@ -356,7 +356,7 @@ slides:
   tag: Requirement 6
   rows:
   - - Finding
-    - U21 (10 V) keeps 1.45 uF at the worst case against the 2.2 uF minimum; typical 2.34 uF.
+    - U21 (10 V) keeps 1.46 uF at the worst case against the 2.2 uF minimum; typical 2.35 uF.
   - - Why
     - A 10 uF ceramic at 10 V bias keeps only 22 % of its capacitance. U20 (LP5907) is inside its 10 uF maximum by only 0.3 uF (worst case 9.7 uF); the check on U39 cannot be shown.
   - - Evidence
@@ -462,13 +462,13 @@ slides:
     - 1.2 mV worst case
     - the loads' view is the supply-noise analysis
   - - 12 V input current
-    - 1.02 A at the worst case (0.56 A typical)
+    - 1.12 A at the worst case (0.61 A typical)
     - goal 3 A, report limit 5 A; the PA row is its 22 dBm floor, so a lower bound
   - - FB11 bead current
-    - 1.02 A at the worst case
+    - 1.12 A at the worst case
     - rated 4.0 A
   - - 12 V jack current
-    - 1.02 A
+    - 1.12 A
     - rated 5 A
   - - Capacitor voltage on the 12 V rail (DC)
     - 12.6 V applied

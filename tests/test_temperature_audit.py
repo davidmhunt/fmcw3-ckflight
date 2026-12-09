@@ -175,8 +175,9 @@ def test_bead_and_inductor_current_rating_at_temperature(ta, by_ref):
     # coilank p6/p1: Irms 2.32 A for a 40 C rise, rated to 125 C with the rise: at 105 C the rise allowed is 20 C, I x sqrt(20/40)
     assert mod.RATED_I["APS0650M330A"](105.0) == pytest.approx(2.32 * math.sqrt(0.5))
     assert mod.RATED_I["APS0650M330A"](85.0) == 2.32 and mod.RATED_I["APS0650M330A"](125.0) == 0.0
-    r = by_ref["FB11"]                                  # the 12 V bead: 4 A at 70 C against the 1.02 A at the lowest supply
-    assert num(r["i_rated_70c_a"]) == 4.0 and num(r["i_applied_a"]) == pytest.approx(1.021, abs=0.01)
+    r = by_ref["FB11"]                                  # the 12 V bead: 4 A at 70 C against the 12 V current at the lowest supply
+    i12 = json.loads((HERE / "sim" / "loads.json").read_text())["fb11"]["i12_max_at_min_supply_mA"] / 1000
+    assert num(r["i_rated_70c_a"]) == 4.0 and num(r["i_applied_a"]) == pytest.approx(i12, abs=0.001) and 1.0 < i12 < 1.2
     assert num(r["i_ratio_70c"]) == pytest.approx(num(r["i_applied_a"]) / 4.0, abs=1e-3)
     r = by_ref["L5"]                                    # the buck inductors: the DC load of the rails at 2.32 A
     assert num(r["i_rated_70c_a"]) == 2.32 and num(r["i_applied_a"]) < 2.32
@@ -212,14 +213,15 @@ def test_verdicts_follow_from_the_numbers_of_the_row(rows):
             assert (r["worst_70c"] == "inside") == (lo <= 0 and num(r["t_local_max_c"]) <= hi), r["line_refs"]
         if r["worst_70c"] == "inside":
             assert r["typical_70c"] == "inside"
-    # 85 rated lines: the worst case leaves none inside in still air, the typical case 27 (resistors, the SMA connectors,
-    # and the three LMR51420 bucks: their package term is the sheet's theta JB 23.3 C/W since ana-12 step 1, not
-    # theta JA 107.8 less a plate resistance that grew with the film coefficient, so they are now 145.6 C of 150 C)
+    # 85 rated lines: the worst case leaves none inside in still air, the typical case 24 (resistors and the SMA connectors).
+    # The three LMR51420 bucks were inside in the typical case after ana-12 step 1 (145.6 C of 150 C, theta JB 23.3 C/W); with
+    # the 1.1 MHz efficiency curves, the inductor's copper counted once and the FPGA core current at its junction (step 4) the
+    # typical board dissipates 7.3 W, not 6.8 W, and the bucks' own loss is the graph's loss in full: 154.9 C of 150 C
     rated = [r for r in rows if r["class"] != "mechanical" and r["rating_basis"] != "none"]
     assert len(rated) == 85 and sum(r["worst_70c"] == "inside" for r in rated) == 0
     inside_typ = {r["class"] for r in rated if r["typical_70c"] == "inside"}
-    assert inside_typ == {"resistor", "connector", "ic"} and sum(r["typical_70c"] == "inside" for r in rated) == 27
-    assert [r["line_refs"] for r in rated if r["typical_70c"] == "inside" and r["class"] == "ic"] == ["U17;U18;U19"]
+    assert inside_typ == {"resistor", "connector"} and sum(r["typical_70c"] == "inside" for r in rated) == 24
+    assert [r["line_refs"] for r in rated if r["class"] == "ic" and r["typical_70c"] == "inside"] == []
     assert [r["mpn"] for r in rated if r["ambient_only_70c"] == "outside"] == ["ABM10-167-12.000MHZ-T3"]
 
 

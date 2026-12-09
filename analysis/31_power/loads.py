@@ -31,13 +31,21 @@ Copper loss at the typical load: I_typ^2 * DCR (the DCR is the maximum, so the l
 Fault case (no pass mark): the high-side peak current limit 2.7 / 3.5 / 5.1 A min / typ / max
 (ti-lmr51420 p5, IHS_PK(OC)) against Isat, the maximum output current of equation 8 (p14), and hiccup (p14).
 
-Input power: each buck's input power is Vout x I / efficiency (ti-lmr51420-datasheet p7, VIN 12 V, FPWM
-curves, READ FROM THE GRAPHS; the PFM variant is higher at light load, so FPWM is the lower figure):
-  3V8  typ Fig. 7-1 (3.3 V out, 500 kHz), bound Fig. 7-3 (3.3 V out, 1.1 MHz); the sheet has no 3.8 V curve.
-  5V6  Fig. 7-2 (5 V out, 1.1 MHz) for both; the sheet has no 5.6 V curve and no 500 kHz 5 V curve.
+Input power (ana-12 step 4): the bucks fitted are the 1.1 MHz FPWM variant (LMR51420YF, netlist MPN), so every rail
+reads the 1.1 MHz curves of ti-lmr51420-datasheet p7 (VIN 12 V, FPWM, READ FROM THE GRAPHS; the PFM variant is higher
+at light load, so FPWM is the lower figure). The 500 kHz curve (Fig. 7-1) is on file but is not the fitted part's:
+  3V8  Fig. 7-3 (3.3 V out, 1.1 MHz), typical and maximum; the sheet has no 3.8 V curve.
+  5V6  Fig. 7-2 (5 V out, 1.1 MHz); the sheet has no 5.6 V curve and no 500 kHz 5 V curve.
   1V0  no 1 V curve: the loss of the 3.3 V curve at the same current, Ploss = 3.3 I (1/eta - 1), is kept and
        applied to the 1 V rail (eta = Pout / (Pout + Ploss)); an estimate, stated as such.
-The 12 V current is that power over 12 V (and over the lowest input, 11.4 V, REQ-06) plus the direct 12 V loads
+The inductor, once. The sheet states no inductor for its curves, so the graph's loss is the converter's with a
+reference inductor of unknown, small resistance: the fitted APS0650M330A's resistance is NOT in it. Input power
+is therefore the graph's input power, Pout / eta, PLUS the fitted inductor's copper loss I^2 DCR (DCR 0.178 ohm
+maximum, coilank p6, the only figure on file, used for typical and maximum); the converter's own loss for the
+thermal model is the graph's loss alone (Pout / eta - Pout), not that less the copper (ana-12 audit item 3: the
+copper had been subtracted from a loss that does not contain it, so the buck's loss was too low and the 12 V
+budget short). The reference inductor's own copper stays inside the graph's loss (small, not separable).
+The 12 V current is that input power over 12 V (and over the lowest input, 11.4 V, REQ-06) plus the direct 12 V loads
 of currents.py (rail "12V": U21 with U7 and R306/R307, R25 with D3).
 
 Run: ./run python3 analysis/31_power/loads.py [--check] [--show]   (writes sim/loads.json)
@@ -89,8 +97,9 @@ EFF = {
 }
 EFF_SRC = {"fig7-1": "Fig. 7-1, 3.3 V out, 500 kHz", "fig7-3": "Fig. 7-3, 3.3 V out, 1.1 MHz",
            "fig7-2": "Fig. 7-2, 5 V out, 1.1 MHz"}
-EFF_USE = {"3V8": {"typ": "fig7-1", "max": "fig7-3"}, "5V6": {"typ": "fig7-2", "max": "fig7-2"},
-           "1V0": {"typ": "fig7-1", "max": "fig7-3"}}
+# the fitted bucks are 1.1 MHz parts (LMR51420YFDDCR): typical and maximum read the same 1.1 MHz curve
+EFF_USE = {"3V8": {"typ": "fig7-3", "max": "fig7-3"}, "5V6": {"typ": "fig7-2", "max": "fig7-2"},
+           "1V0": {"typ": "fig7-3", "max": "fig7-3"}}
 
 # current ratings of the parts that carry a load (rating in mA)
 RATING = {
@@ -150,15 +159,23 @@ def budget(rows, step3, floor):
     out = {}
     for which in ("typ", "max"):
         rails = {r: rail_ma(rows, r, which, step3, floor) for r in ("1V0", "3V8", "5V6")}
-        p_in, eff_used = {}, {}
+        p_in, eff_used, p_out, p_graph, p_cu, p_ic = {}, {}, {}, {}, {}, {}
         for rail, ma in rails.items():
-            e = eff(rail, which, ma / 1000)
+            i_a = ma / 1000
+            e = eff(rail, which, i_a)
             eff_used[rail] = round(e, 4)
-            p_in[rail] = vout(rail) * ma / 1000 / e
+            p_out[rail] = vout(rail) * i_a
+            p_graph[rail] = p_out[rail] / e                     # the graph's input power: converter + reference inductor
+            p_cu[rail] = i_a ** 2 * INDUCTOR["dcr_ohm"]         # the fitted inductor's copper, counted once, on top
+            p_in[rail] = p_graph[rail] + p_cu[rail]
+            p_ic[rail] = p_graph[rail] - p_out[rail]            # the converter's own loss: the graph's, no copper taken off
         direct = currents.total(rows, "12V", which, floor)
         p_sum = sum(p_in.values())
+        r4 = lambda d: {k: round(v, 4) for k, v in d.items()}
         out[which] = dict(rails_mA={k: round(v, 2) for k, v in rails.items()},
-                          buck_eff=eff_used, buck_pin_W={k: round(v, 4) for k, v in p_in.items()},
+                          buck_eff=eff_used, buck_pin_W=r4(p_in), buck_pout_W=r4(p_out), buck_graph_pin_W=r4(p_graph),
+                          buck_inductor_cu_W=r4(p_cu), buck_ic_loss_W=r4(p_ic),
+                          buck_eff_with_inductor={k: round(p_out[k] / p_in[k], 4) for k in p_in},
                           direct_12v_mA=round(direct, 2),
                           p_bucks_in_W=round(p_sum, 4),
                           i12_mA=round(p_sum / VIN * 1000 + direct, 1),
@@ -241,7 +258,11 @@ def build():
         overload="an overload that keeps FB above 40 % of VREF is limited cycle by cycle at the peak limit, "
                  "not hiccup; the inductor then carries up to the peak limit")
     out["efficiency"] = dict(points=EFF, source={k: [LMR, 7, v + ", FPWM, VIN 12 V, read from the graph"]
-                                                 for k, v in EFF_SRC.items()}, use=EFF_USE)
+                                                 for k, v in EFF_SRC.items()}, use=EFF_USE,
+                             curve_frequency="1.1 MHz: the fitted LMR51420YFDDCR (netlist MPN), not the 500 kHz curve",
+                             inductor_rule="input power = Pout / eta (graph, no stated inductor) + I^2 DCR of the fitted "
+                                           f"inductor ({INDUCTOR['dcr_ohm']} ohm max, coilank p6), counted once; the converter's "
+                                           "own loss is the graph's loss with nothing subtracted")
     out["budget"] = {"known": budget(rows, step3, False), "with_floor": budget(rows, step3, True)}
     out["ldo_loads_mA"] = ldo_loads(rows)
     out["ratings"] = RATING

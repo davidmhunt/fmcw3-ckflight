@@ -4,9 +4,16 @@
 
 The order (each model reads the `sim/` file of the one before):
 
-    consumers, vccint, currents, loads                    the loads, once
-    bucks, regulators, thermal, temperature_audit         the loop, repeated until none of its five files changes
+    consumers, currents                                   the consumer table, once
+    vccint, loads, bucks, regulators, thermal, temperature_audit
+                                                          the loop, repeated until none of its seven files changes
     input12v, hotplug_circuit, rail_voltage               what reads the result, once
+
+The FPGA core current is in the loop (ana-12 step 4): vccint.py reads the junction temperature of U30 that thermal.json
+gives (clamped at the part's rated 100 C), loads.py sums it into the 1V0 rail and the 12 V budget, and thermal.py turns
+the dissipations back into junction temperatures. The static current is exponential in the junction temperature, but the
+junction the loop carries is the model's, clamped at the rating, and rounded to 0.1 C and 1 mA in the files, so it
+converges in a few passes (two at the committed state, where the clamp holds).
 
 The loop (ana-12 step 2). regulators.json holds the dissipation of each regulator; thermal.py turns the dissipations into
 temperatures (thermal.json); temperature_audit.py turns them into the local temperature of every part
@@ -34,10 +41,11 @@ import time
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 
-PRE = ["consumers", "vccint", "currents", "loads"]
-LOOP = ["bucks", "regulators", "thermal", "temperature_audit"]
+PRE = ["consumers", "currents"]
+LOOP = ["vccint", "loads", "bucks", "regulators", "thermal", "temperature_audit"]
 POST = ["input12v", "hotplug_circuit", "rail_voltage"]
-LOOP_FILES = [HERE / "sim" / "bucks.json", HERE / "sim" / "regulators.json", HERE / "sim" / "thermal.json",
+LOOP_FILES = [HERE / "sim" / "vccint.json", HERE / "sim" / "loads.json", HERE / "sim" / "bucks.json",
+              HERE / "sim" / "regulators.json", HERE / "sim" / "thermal.json",
               HERE / "local_temperature.csv", HERE / "temperature_audit.csv"]
 
 
