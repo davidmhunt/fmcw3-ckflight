@@ -12,6 +12,7 @@ import json
 import os
 import re
 import sys
+import types
 from collections import Counter
 from pathlib import Path
 
@@ -23,7 +24,9 @@ SIM = HERE / "sim"
 BUILD = HERE / "build"
 sys.path.insert(0, str(REPO / "tools"))
 sys.path.insert(0, str(REPO / "analysis" / "30_requirements"))
+sys.path.insert(0, str(HERE))
 import limits as lm  # noqa: E402
+import methods  # noqa: E402  (the Methods section of the deck, ana-10)
 import render_findings as rf  # noqa: E402
 
 import matplotlib  # noqa: E402
@@ -801,16 +804,15 @@ def deck():
         ["Status", "Open: P4 confirmed, severity raised."]],
         "hotplug.png", "Peak voltage of a hot plug against the ratings on the 12 V input.",
         "analysis/31_power/sim/input12v.json; cui-pj-102ah-datasheet p.1; ti-lmr51420-datasheet p.4; docs/findings.md P4")
-    item2("i12", f"The 12 V draw is {F['i12_min']} A at the worst case, goal {F['i_goal']} A", TAG_12V, MEETS, [
-        ["Finding", f"At {F['v_min']} V the board draws at least {F['i12_min']} A ({F['i12_typ']} A and {F['p12_typ']} W typical at 12 V; "
-                    f"{F['p12_max']} W at the worst case)."],
-        ["Why", f"The goal is {F['i_goal']} A and the report limit {F['i_report']} A. The bead FB11 is rated {F['fb11_rating']} A."],
-        ["Evidence", f"The PA row is its 22 dBm floor ({F['pa_floor_ma']} mA), so these are lower bounds; the margin to {F['i_goal']} A is large."],
-        ["Input capacitance", f"The derated capacitance on the 12 V rail is {F['rail_worst_uf']} uF at the worst case against the datasheets' {F['rail_rec_uf']} uF "
-                              f"({F['rail_typ_uf']} uF typical): Gap."],
-        ["Options", "Four more 10 uF ceramics per buck reach 4.7 uF each at the worst case; or a bulk capacitor."],
-        ["Status", "The parameter sheet row for the 12 V input is set; the PA current settles the rest."]],
-        None, None, "analysis/31_power/sim/loads.json; sim/input12v.json; ti-lmr51420-datasheet p.19; docs/findings.md", val_w=10.0)
+    item2("i12cap", f"The 12 V input holds {F['rail_worst_uf']} uF against {F['rail_rec_uf']} uF asked", TAG_12V, GAP, [
+        ["Finding", f"The derated capacitance on the 12 V rail is {F['rail_worst_uf']} uF at the worst case ({F['rail_typ_uf']} uF typical) against the "
+                    f"{F['rail_rec_uf']} uF the datasheets ask for (4.7 uF or more at each buck, 2.2 uF at the 10 V regulator)."],
+        ["Why", f"A 10 uF 25 V ceramic keeps only {F['ic_typ_each']} uF at 12 V of bias ({F['ic_min_each']} uF at {F['v_max']} V), as the review said."],
+        ["Evidence", "Only the capacitors within 8 mm of a converter count for it, and only the 10 uF part has a DC-bias curve, so the others count nothing in the minimum."],
+        ["Options", "Four more 10 uF ceramics per buck reach 4.7 uF each at the worst case; or a bulk capacitor at the jack, which the hot-plug damping needs anyway."],
+        ["Recommendation", "Settle it with the input protection decision: one bulk capacitor answers both."],
+        ["Status", "Open: your decision. The parameter sheet row for the 12 V input is set; the PA current settles the 12 V current."]],
+        None, None, "analysis/31_power/sim/input12v.json; ti-lmr51420-datasheet p.19; ti-tps7a49-datasheet p.5; docs/findings.md P4", val_w=10.0)
     add2("outside", {"layout": "table", "title": "Parts outside their range, beyond the cooling", "size": 12, "max_h": 4.9,
                      "widths": [1.0, 3.2, 4.2, 4.2], "table": "parts_other.csv",
                      "note": f"{TAG_AMBIENT}. Each is a finding of the register with its evidence; the part choices are yours.",
@@ -824,6 +826,8 @@ def deck():
         ["Regulator input maximum", "inside every sheet", f"12 V rail {F['v_max']} V against {inp['hot_plug']['limits']['u21_op_v']:.0f} V (TPS7A49) and "
                                                           f"{inp['hot_plug']['limits']['buck_op_v']:.0f} V (converters)"],
         ["Output ripple of the bucks", f"{max(bs[r]['dv_worst_mv'] for r in RAILS):.1f} mV worst case", "the loads' view is the supply-noise analysis"],
+        ["12 V input current", f"{i12_min_w:.2f} A at the worst case ({F['i12_typ']} A typical)",
+         f"goal {F['i_goal']} A, report limit {F['i_report']} A; the PA row is its 22 dBm floor, so a lower bound"],
         ["FB11 bead current", f"{i12_min_w:.2f} A at the worst case", f"rated {F['fb11_rating']} A"],
         ["12 V jack current", f"{i12_min_w:.2f} A", "rated 5 A"],
         ["Capacitor voltage on the 12 V rail (DC)", f"{V_MAX:.1f} V applied", f"{F['cap_v']} V rated; the converter sheet asks for twice the input, {2 * V_MAX:.1f} V"]],
@@ -841,8 +845,11 @@ def deck():
         ["LED resistor R25 over its power rating", "You", "A larger value or a 0603 part; before the order"],
         ["Ratings of FB4 and the crystal Y1", "Analysis", "Fetch the two sheets; with the next parts review"]],
         "sources": "docs/findings.md; analysis/31_power/README.md"})
+    # the Methods section (ana-10): one group per evaluation, between the risks and the backup
+    msl, _ = methods.build(types.SimpleNamespace(**globals()), pos)
+    sl.extend(msl)
     add2("backup", {"layout": "bullet", "title": "Backup", "bullets": [
-        "Load on every rail, the checks per rail, the options, what the sheets let one say, and how to rebuild this deck."]})
+        "Full tables and options."]})
     add2("loads", {"layout": "table", "title": "Load on every rail, with the 22 dBm PA floor", "size": 11, "max_h": 5.0,
                    "table": "rails.csv", "widths": [1.3, 1.5, 1.7, 1.9, 2.6, 1.6, 2.0],
                    "note": "The PA current at the required TX power is not on file: its row is the 22 dBm figure of the datasheet (a lower bound). "
@@ -888,8 +895,8 @@ def deck():
         ("caps", "Regulator output capacitors", "U21 short; U20 inside by a few percent", f"{F['u21_cmin']} uF against {F['u21_clo']} uF", GAP),
         ("rest", "Regulator load against rating", "Every regulator inside its rating", f"{F['load_pct_max']} % at most", MEETS),
         ("hot", "12 V input protection", "No reverse, hot-plug or over-voltage protection", f"about {F['hp_central']} V against {F['buck_v']} V", GAP),
-        ("i12", "12 V input capacitance", "Derated, against the datasheets' 4.7 uF each", f"{F['rail_worst_uf']} against {F['rail_rec_uf']} uF", GAP),
-        ("i12", "12 V input current", f"A lower bound: the PA current is a floor", f"{F['i12_min']} A against {F['i_goal']} A", MEETS),
+        ("i12cap", "12 V input capacitance", "Derated, against the datasheets' 4.7 uF each", f"{F['rail_worst_uf']} against {F['rail_rec_uf']} uF", GAP),
+        ("rest", "12 V input current", f"A lower bound: the PA current is a floor", f"{F['i12_min']} A against {F['i_goal']} A", MEETS),
         ("pa", "PA supply current at the required power", "Not on file; settles the PA and 5 V results", "not known", NOTYET),
     ]
     nslide = {k: v for k, v in pos.items()}

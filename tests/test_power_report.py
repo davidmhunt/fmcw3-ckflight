@@ -22,9 +22,13 @@ def facts():
     return json.loads((HERE / "build" / "facts.json").read_text())
 
 
-def test_deck_has_at_most_25_slides_in_the_design_review_standard():
+def test_deck_follows_the_design_review_standard_with_its_methods_section():
+    """No slide cap (the user, 2026-12-08: expand as needed for depth); the main section keeps its 17 slides and the Methods
+    section follows it (tests/test_power_methods.py checks the groups)."""
     d = yaml.safe_load((HERE / "deck.yaml").read_text())
-    assert d["standard"] == "design-review" and len(d["slides"]) <= 25
+    titles = [s.get("title") for s in d["slides"]]
+    assert d["standard"] == "design-review"
+    assert titles.index("Methods") == 17 and titles.index("Methods") < titles.index("Backup")
 
 
 def test_on_time_headline_by_hand(facts):

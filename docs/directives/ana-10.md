@@ -1,9 +1,9 @@
 # ana-10: Methods slides for the power deck: one group per evaluation, with the parts, the model, the results and how to run it
-Status: approved
+Status: done
 Goal: analysis
 Node: any
 Deliverable: slides
-Accept: user
+Accept: auto
 Land: pr
 Verify: ./run uv run pytest tests/test_deck_standard.py tests/test_power.py tests/test_temperature_audit.py -q && ./run tools/build_report.py analysis/31_power --check
 Hardware: none
@@ -77,6 +77,11 @@ group of slides per evaluation as `docs/design-review-decks.md` item 7 says, and
   lands on its own branch `friday/ana-10` with a PR into `friday/analysis`, so it does not
   interleave with ana-02 on the goal branch; the analysis session merges it after the user
   accepts it.
+- Accept changed from user to auto (the user, 2026-12-08, via the orchestrating session: "For
+  Ana-10, just consider it auto approved on my end tonight so that you can have everything
+  packaged together in the morning."). When it ends done, this session merges `friday/ana-10`
+  into `friday/analysis` (`--no-ff`) and pushes, without waiting for a PR review. The Review
+  section stays for the user's morning look.
 
 ## Out of scope
 - New evaluations or changed results: the models and their numbers are ana-01's, unchanged.
@@ -84,3 +89,12 @@ group of slides per evaluation as `docs/design-review-decks.md` item 7 says, and
 - The methods slides of ana-02 to ana-08: each builds its own in its deck step (goal rule).
 
 ## Log
+
+### 2026-12-08
+Commits:
+- 10ff176 ana-10 step 3: Backup divider sentence shortened (12 V current already joins The rest meets its limits)
+- 619dae2 ana-10 step 2 (with steps 3 and 4): Methods section of the power deck, six groups tagged Method 1 to 6
+- d049b4b ana-10 step 1: shared picture helpers (schematic crop, board picture, circuit diagram from a netlist or .asc) in tools/pictures.py, with tests and a MANUAL entry
+- 91b3982 plan: ana-10 Accept auto (the user, 2026-12-08: auto approved tonight, merged into friday/analysis when done)
+Verify: Verify passed: ./run uv run pytest tests/test_deck_standard.py tests/test_power.py tests/test_temperature_audit.py -q && ./run tools/build_report.py analysis/31_power --check
+Independent review: no gaps

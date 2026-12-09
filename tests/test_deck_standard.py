@@ -15,8 +15,8 @@ ID = re.compile(r"\b(?:spec|ana|lay|par|rf|rx1|sim|fnd)-\d\d\b|\bREQ-\d\d\b|\bBP
                 r"|\b[a-z]+_[a-z]+(?:_[a-z0-9]+)+\b|\bC\d{4,}\b|\d\d:\d\d(?::\d\d)?\s*UTC|\b\w+/\w+\.(?:py|csv|md|yaml)\b")
 TOPIC_TITLES = ("Level table", "Route ", "Table", "Outline")
 # Decks built before the methods rule (the user, 2026-12-08) and the directive that adds theirs;
-# that directive removes its entry.
-METHODS_PENDING = {"31_power": "ana-10 adds the power deck's methods slides"}
+# that directive removes its entry (ana-10 removed 31_power).
+METHODS_PENDING: dict[str, str] = {}
 
 
 def body_texts(slide):
