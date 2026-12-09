@@ -16,16 +16,18 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
 1. spec-01: Requirements and capabilities agreed with the user, the derived limits, and the
    findings register
 2. ana-01: Power tree: rail loads, buck operating points, regulators, thermal and the 12 V input
-3. ana-02: Power sequencing, up and down, with the regulator start-up modelled as built
-4. ana-03: RF chain: TX, LO and receive levels to the mixer output, with corners
-5. ana-04: IF chain and ADC to the decimated output: response, noise, aliasing and range
-6. ana-05: Supply noise from the bucks to the VCO, PLL, mixer, IF amplifier, ADC and clock
-7. ana-06: Clock distribution and the PLL: loop, phase noise, chirp and spurs at the 20 MHz PFD
-8. ana-07: FPGA I/O and digital interfaces: levels, timing, overstress and the firmware hand-off
-9. ana-08: Frequency plan and spur budget
-10. ana-10: Methods slides for the power deck: one group per evaluation, with the parts, the
-    model, the results and how to run it
-11. ana-09: Coverage check, firmware requirements, design review and the first change list
+3. ana-10: Methods slides for the power deck: one group per evaluation, with the parts, the
+   model, the results and how to run it
+4. ana-02: Power sequencing, up and down, with the regulator start-up modelled as built
+5. ana-03: RF chain: TX, LO and receive levels to the mixer output, with corners
+6. ana-04: IF chain and ADC to the decimated output: response, noise, aliasing and range
+7. ana-05: Supply noise from the bucks to the VCO, PLL, mixer, IF amplifier, ADC and clock
+8. ana-06: Clock distribution and the PLL: loop, phase noise, chirp and spurs at the 20 MHz PFD
+9. ana-07: FPGA I/O and digital interfaces: levels, timing, overstress and the firmware hand-off
+10. ana-08: Frequency plan and spur budget
+11. ana-11: Archive the superseded analyses and reports, so analysis/ holds only the current
+    2-RX set
+12. ana-09: Coverage check, firmware requirements, design review and the first change list
 
 ## Notes
 - Written 2026-12-03 after the design, analysis and plan review of that day
@@ -117,6 +119,9 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
   or of the calculation, the results, and how to run it and view the results. The form is in
   `docs/design-review-decks.md` item 7; `tests/test_deck_standard.py` checks it. ana-02 to ana-08
   build theirs as part of their deck step; ana-10 adds them to the ana-01 deck.
+- Archive (the user, 2026-12-08): a superseded analysis folder goes to `analysis/archive/` and its
+  report to `reports/archive/` (ana-11 for the folders that exist now; a later directive that
+  supersedes a folder archives it the same way).
 - The firmware repo `davidmhunt/fmcw3-ckflight-fw` is read only (clone in `runs/fnd-01/fw`).
   Firmware-facing results go into `docs/firmware-requirements.md`, each with the firmware file,
   line and commit it concerns.
@@ -133,3 +138,6 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
   what was done, the parts with a picture, the simulation diagram, the results, how to run and
   view it); the deck standard, its test and a goal rule added, and ana-10 added before ana-09 to
   bring the ana-01 deck (done) up to it.
+- 2026-12-08: the user asked to preview ana-10 now: approved and moved to run after ana-01, on its
+  own branch (Land: pr) in a second session while ana-02 runs. ana-11 added and approved, after
+  ana-08 (the user's request to archive the superseded analyses and reports).

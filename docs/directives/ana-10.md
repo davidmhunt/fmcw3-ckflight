@@ -1,9 +1,10 @@
 # ana-10: Methods slides for the power deck: one group per evaluation, with the parts, the model, the results and how to run it
-Status: proposed
+Status: approved
 Goal: analysis
 Node: any
 Deliverable: slides
 Accept: user
+Land: pr
 Verify: ./run uv run pytest tests/test_deck_standard.py tests/test_power.py tests/test_temperature_audit.py -q && ./run tools/build_report.py analysis/31_power --check
 Hardware: none
 
@@ -70,6 +71,12 @@ group of slides per evaluation as `docs/design-review-decks.md` item 7 says, and
   that each group explains what was done, shows the right parts on the schematic crop, shows the
   model and the results, and that the run commands work.
 - Say whether this form of methods slides is what later decks (ana-02 to ana-08) should follow.
+
+## Notes
+- Runs in a separate clone while ana-02 runs (the user, 2026-12-08, wanted a preview now): it
+  lands on its own branch `friday/ana-10` with a PR into `friday/analysis`, so it does not
+  interleave with ana-02 on the goal branch; the analysis session merges it after the user
+  accepts it.
 
 ## Out of scope
 - New evaluations or changed results: the models and their numbers are ana-01's, unchanged.
