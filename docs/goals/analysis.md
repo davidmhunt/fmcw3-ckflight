@@ -23,7 +23,9 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
 7. ana-06: Clock distribution and the PLL: loop, phase noise, chirp and spurs at the 20 MHz PFD
 8. ana-07: FPGA I/O and digital interfaces: levels, timing, overstress and the firmware hand-off
 9. ana-08: Frequency plan and spur budget
-10. ana-09: Coverage check, firmware requirements, design review and the first change list
+10. ana-10: Methods slides for the power deck: one group per evaluation, with the parts, the
+    model, the results and how to run it
+11. ana-09: Coverage check, firmware requirements, design review and the first change list
 
 ## Notes
 - Written 2026-12-03 after the design, analysis and plan review of that day
@@ -108,6 +110,13 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
   layout's `tag`; numbers from `docs/requirements.md`); words, not identifiers, in titles and body
   (ids only in the Sources line); dates only in a Status row; side material in a Backup section
   after "How to reproduce"; at most 30 slides.
+- Methods slides (the user, 2026-12-08, on the ana-01 deck): every analysis deck carries a
+  "Methods" section between Risks and actions and Backup, with a group of slides per evaluation
+  (model, simulation or audit) tagged "Method N": what was done with the parts included (the
+  schematic crop with them highlighted, or the board image), the diagram of the simulated circuit
+  or of the calculation, the results, and how to run it and view the results. The form is in
+  `docs/design-review-decks.md` item 7; `tests/test_deck_standard.py` checks it. ana-02 to ana-08
+  build theirs as part of their deck step; ana-10 adds them to the ana-01 deck.
 - The firmware repo `davidmhunt/fmcw3-ckflight-fw` is read only (clone in `runs/fnd-01/fw`).
   Firmware-facing results go into `docs/firmware-requirements.md`, each with the firmware file,
   line and commit it concerns.
@@ -120,3 +129,7 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
 - 2026-12-08: the user asked for work to continue overnight; ana-01 may start with par-20 and
   par-21 awaiting review (`friday/parts` merged); a rule added for the deck style of the
   requirements review.
+- 2026-12-08: the user asked for methods slides in every analysis deck (a group per evaluation:
+  what was done, the parts with a picture, the simulation diagram, the results, how to run and
+  view it); the deck standard, its test and a goal rule added, and ana-10 added before ana-09 to
+  bring the ana-01 deck (done) up to it.
