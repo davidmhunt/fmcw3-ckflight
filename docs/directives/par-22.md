@@ -1,5 +1,5 @@
 # par-22: 2-RX parts decks: deck 13 as the one review of changes to the existing board, deck 14 as availability and buying, the FPGA purchase recorded
-Status: approved
+Status: blocked: review gaps remain: analysis/13_parts_final/writeup.md and writeup_gen.py (built text: analysis/13_parts_final/build/writeup.expanded.md lines 13, 40, 74, 99-121, 855, 1198, 1351-2347); analysis/13_parts_final/README.md:3,119; MANUAL.md:120: Earlier gap 1 is still open. Step 4 says 'Deck and report 13, 2-RX only', but report 13 still covers the 1-RX well beyond the one appendix. The fix commit 6a56e11 claims 'report 13 is the 2-RX record (1-RX only in appendix A2)'. It only rewrote the intro paragraph, the counts table, the per-item record rows and the board figures. The register items for the 1-RX are still rendered as full sections, so the report now contradicts itself.
 Goal: parts
 Node: any
 Deliverable: slides
@@ -104,3 +104,19 @@ the build, and the records show the FPGA (U30) as bought.
   David Hunt" (the user, on deck 13), added to the standard and its test.
 - 2026-12-08: decks 13 and 14 stay reference decks with a slide per part or decision (the user);
   the aggregation in step 5 is dropped.
+
+### 2026-12-09
+Commits:
+- 71c4ca1 par-22 step 1: record the 4 XC7A100T-1FTG256I bought (U30, user-reported); routes, purchase list and decks regenerated
+- 078ef06 par-22 step 2: hand-kept global-sourcing stock (parts/global_stock.csv) as a third stock source in sourcing_routes.py; U30 59 seen 2026-12-08
+- 0b352fc par-22 step 3: net_changes.py diffs upstream 5fba6a3 against kicad/ per refdes and matches each change to decisions.yaml; SW1/SW2 footprint (par-17) recorded as a decision
+- 536ffb7 par-22 step 4: deck and report 13 'Changes to the existing 2-RX board' to the design-review standard
+- 1bdcf97 par-22 step 5: deck and report 14 'Where every 2-RX part comes from' to the design-review standard (reference deck, purpose and decisions, bottom line, follow-up slides by importance, U30 bought, risks and actions, Backup)
+- ce90934 par-22 step 6: records tests (U30 held and off the purchase list, global-sourcing rows with date and who, both decks on the standard); runbooks of 13 and 14 updated
+- 6a56e11 par-22 review fixes: report 13 is the 2-RX record (1-RX only in appendix A2), deck and report 14 route rules name the hand-kept global-sourcing source, routes.csv regenerated with the global_* columns
+Notes:
+2026-12-09: Dispatched from thinkpadP15v3 to thinkpadP15v3
+- Slide cap void (the user, 2026-12-09): step 4's "At most 30 slides" is left over from before the user's rule of 2026-12-08 (no slide cap for now, commit 7d1a339). Decks 13 and 14 are reference decks with one slide per part or decision; no content is cut to meet a slide count.
+Verify: Verify passed: ./run uv run pytest tests/test_sourcing_routes.py tests/test_availability_report.py tests/test_availability_deck.py tests/test_final_parts.py tests/test_par13_deck.py tests/test_manual.py -q && ./run parts/availability_report.py --offline --check && ./run parts/final_parts.py --check && ./run tools/build_report.py analysis/14_parts_availability --check && ./run tools/build_report.py analysis/13_parts_final --check
+Independent review: not recorded
+Blocked: review gaps remain: analysis/13_parts_final/writeup.md and writeup_gen.py (built text: analysis/13_parts_final/build/writeup.expanded.md lines 13, 40, 74, 99-121, 855, 1198, 1351-2347); analysis/13_parts_final/README.md:3,119; MANUAL.md:120: Earlier gap 1 is still open. Step 4 says 'Deck and report 13, 2-RX only', but report 13 still covers the 1-RX well beyond the one appendix. The fix commit 6a56e11 claims 'report 13 is the 2-RX record (1-RX only in appendix A2)'. It only rewrote the intro paragraph, the counts table, the per-item record rows and the board figures. The register items for the 1-RX are still rendered as full sections, so the report now contradicts itself.
