@@ -1211,3 +1211,28 @@ def test_the_runbook_is_in_the_manual_and_the_old_power_up_analyses_are_retired(
     assert deck15["archive"] is True and deck15["fallback"] is True
     assert "analysis/32_sequencing" in (ROOT / "analysis" / "15_rx1_powerup" / "README.md").read_text()
     assert "analysis/32_sequencing" in (ROOT / "analysis" / "20_adc_2rx_apply" / "README.md").read_text()
+
+
+def test_the_timing_diagram_traces_are_the_stored_cases():
+    """sim/traces.json (traces.py, the deck's timing diagram) holds the waveforms of cases the corner set already summarises:
+    as built from sim/powerup.json main, with all three fixes from sim/port.json all. The analog and control pins' largest
+    excess over VDD + 0.3 V in each 10 ms window equals the stored figure wherever that is over the limit, the clock pin's (a
+    40 MHz edge sampled every 25 us) never exceeds it, and 1V8 reaches 90 % when the stored case says."""
+    tr = json.loads((HERE / "sim" / "traces.json").read_text())["cases"]
+    pu = json.loads((HERE / "sim" / "powerup.json").read_text())["sets"]["main"]
+    port = json.loads((HERE / "sim" / "port.json").read_text())["sets"]["all"]
+    assert len(tr) == 6 and {k.rsplit("_", 1)[1] for k in tr} == {"none", "all"}
+    for name, c in tr.items():
+        s = pu[name] if name.endswith("_none") else port[name]
+        for w in ("up", "down"):
+            x = c[w]
+            for pin in ("ainpa", "oea", "clka"):
+                over = max(a - b for a, b in zip(x[pin], x["v3v0"])) - 0.3
+                if s[w][pin]["over_v"] > 0:         # every peak over the limit falls in the window drawn
+                    if pin == "clka":
+                        assert over <= s[w][pin]["over_v"] + 0.01, (name, w, pin)
+                    else:
+                        assert abs(over - s[w][pin]["over_v"]) < 0.01, (name, w, pin, over)
+        r = c["rails"]
+        t90 = next(t for t, v in zip(r["t_ms"], r["v1v8"]) if v >= 0.9 * 1.8)
+        assert abs(t90 - s["t_up90_ms"]["1V8"]) < 0.3, (name, t90)

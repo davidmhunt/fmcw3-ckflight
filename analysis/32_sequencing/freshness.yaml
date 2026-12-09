@@ -19,8 +19,31 @@ data:
   - sim/netlist.json
   - sim/ltspice_readback.json
   - sim/uncovered.json
+  - sim/traces.json
+# The model scripts, listed by name: figures.py and the deck_*.py modules only draw the report and deck from the data, so a
+# change to them does not make the data stale (as analysis/31_power lists its models).
 inputs:
-  - "*.py"
+  - bat54c.py
+  - chosen_sim.py
+  - circuits.py
+  - limits.py
+  - options.py
+  - passcheck.py
+  - port.py
+  - port_rows.py
+  - powerup.py
+  - powerup_board.py
+  - powerup_sim.py
+  - read_fig24.py
+  - run.py
+  - seqdata.py
+  - sequence.py
+  - simcache.py
+  - startup.py
+  - timing.py
+  - traces.py
+  - uncovered.py
+  - verdicts.py
   - bat54c_curves.csv
   - ld39200_fig23.csv
   - ld39200_fig24.csv

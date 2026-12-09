@@ -254,7 +254,208 @@ def facts() -> dict:
             put("opt_%s_ramp_%s_lo_ms" % (vn, k.lower()), wv["ramp_ms"][k]["min"], "ms", "sim/options.json " + vn)
     put("port_checks_fail", sum(1 for c in port.get("checks", []) if not c["ok"]), "checks", "sim/port.json")
     put("powerup_checks_fail", sum(1 for c in pu.get("checks", []) if not c["ok"]), "checks", "sim/powerup.json")
+    deck_facts(put, pu, port, opt, tm)
     return F
+
+
+def _worst_tag(rows: dict, f, best=max):
+    vals = [(f(t), t) for t in rows if f(t) is not None]
+    return best(vals)[1] if vals else None
+
+
+def deck_facts(put, pu: dict, port: dict, opt: dict, tm: dict) -> None:
+    """The other numbers the report and deck quote (ana-02 audit, deck part): the limits and the assumptions as facts, the
+    corner counts and the worst case of each result, the loads, the fix variants of port.py, the CLK steady state, the
+    start-up anchor, the hand values of options.py, the items of uncovered.py. Every one is read from a stored run or from
+    the module that defines it (limits.py, seqdata.py), never typed here."""
+    sys.path.insert(0, str(HERE))
+    import port as PT
+    import powerup_sim as P
+    import seqdata as D
+    import uncovered as U
+    sim = HERE / "sim"
+    su = json.loads((sim / "startup.json").read_text())
+    unc = json.loads((sim / "uncovered.json").read_text())
+    main = _sets(pu)
+    # ---- limits, with the type of each (limits.LIMIT_TYPE)
+    L = LIM.LTC2292
+    put("lim_ramp_lo_ms", LIM.RAIL_RAMP_MS["1V8"][0], "ms", "limits.RAIL_RAMP_MS: DS181 Table 7 p.9, " + LIM.LIMIT_TYPE["ramp_ms"])
+    put("lim_ramp_hi_ms", LIM.RAIL_RAMP_MS["1V8"][1], "ms", "limits.RAIL_RAMP_MS: DS181 Table 7 p.9, " + LIM.LIMIT_TYPE["ramp_ms"])
+    put("lim_vcco_vccaux_v", LIM.VCCO_MINUS_VCCAUX_V, "V", "limits: DS181 p.8, " + LIM.LIMIT_TYPE["vcco_minus_vccaux_v"])
+    put("lim_vcco_vccaux_ms", TVCCO2VCCAUX_STRICT_MS, "ms", "limits: DS181 Table 7 p.9 at Tj 125 C, " + LIM.LIMIT_TYPE["tvcco2vccaux_ms"])
+    put("lim_pin_over_v", L["abs_over_v"][0], "V", "limits.LTC2292: p.2, VDD + 0.3 V, " + LIM.LIMIT_TYPE["abs_over_v"])
+    put("lim_clamp_latchup_ma", L["i_clamp_analog_a"][0] * 1e3, "mA", "limits.LTC2292: p.5 Note 3, " + LIM.LIMIT_TYPE["i_clamp_analog_a"])
+    put("lim_clamp_proposed_ma", LIM.LOGIC_CLAMP_PROPOSED_A * 1e3, "mA", "limits: DS181 Table 2 IIN, a proposal with no LTC2292 source")
+    put("lim_clk_pw_ns", L["clk_pw_min_ns"][0], "ns", "limits.LTC2292: p.5, " + LIM.LIMIT_TYPE["clk_pw_min_ns"])
+    put("lim_adj_v", D.LD_VADJ_ABS[0], "V", "seqdata.LD_VADJ_ABS: LD39200 p.5 Table 3, absolute maximum")
+    put("lim_bat_if_ma", _port_rows_const("BAT_IF_MA"), "mA",
+        "port_rows.BAT_IF_MA: nexperia-bat54 p.2 Table 5, continuous forward current (a rating)")
+    put("lim_u6_short_ma", _port_rows_const("PL_IOSD_MA"), "mA", "port_rows.PL_IOSD_MA: microchip-pl133 p.3, short-circuit current (not a load rating)")
+    put("lim_tpor_ms", U.hand()["flash"]["tpor_min_ms"], "ms", "uncovered.hand: DS181 p.58 power-on reset, minimum")
+    # ---- the supervisors and the regulators' datasheet figures
+    for i, end in enumerate(("lo", "typ", "hi")):
+        put("sup_td_%s_ms" % end, D.TPS38_TD_MS[i], "ms", "seqdata.TPS38_TD_MS: TPS3808 p.7 td, CT open")
+    put("sup_vit_u50_v", D.TPS38_VIT["G09"], "V", "seqdata.TPS38_VIT: TPS3808G09 p.3")
+    put("sup_vit_u51_v", D.TPS38_VIT["G18"], "V", "seqdata.TPS38_VIT: TPS3808G18 p.3")
+    put("ld_isc_a", D.LD_ISC, "A", "seqdata.LD_ISC: LD39200 p.7, typical only")
+    put("ld_fig23_t90_ms", su["fit_fig23"]["t90_us"] / 1e3, "ms", "startup.json fit_fig23: LD39200 Figure 23 p.13, typical only")
+    put("u21_tss_typ_ms", su["tps"]["typ"]["tss_hand_ms"], "ms", "startup.json tps: TPS7A49 equation 1 p.12, typical only")
+    # ---- assumptions (seqdata.assume and the model's fixed inputs)
+    cir = (sim / "powerup_asbuilt.cir").read_text()
+    import re
+    m = re.search(r"^Vs \S+ 0 PWL\(0 0 (\S+)m (\S+)\)", cir, re.M)
+    put("asm_v12_v", float(m.group(2)), "V", "sim/powerup_asbuilt.cir, the 12 V source: one level, not varied")
+    put("asm_tr12_ms", D.TR12_MS, "ms", "seqdata.TR12_MS (assumed): " + D.ASSUMED["TR12_MS"])
+    put("asm_adapter_uf", D.ADAPTER_C_UF, "uF", "seqdata.ADAPTER_C_UF (assumed): " + D.ASSUMED["ADAPTER_C_UF"])
+    put("asm_t_off_ms", pu["t_off_ms"], "ms", "sim/powerup.json t_off_ms: the time the model removes 12 V (at once)")
+    put("asm_iadj_na", D.LD_IADJ * 1e9, "nA", "seqdata.LD_IADJ: LD39200 p.6 typical, no maximum (taken as the spread)")
+    put("asm_step_us", pu["cases"][next(iter(pu["cases"]))]["params"]["maxstep_us"], "us", "powerup.params maxstep_us")
+    put("asm_n_diode_models", len(pu["adc_clamp"]), "models", "sim/powerup.json adc_clamp: assumed weak, typical, strong clamp diodes")
+    for k in ("weak", "strong"):
+        put("asm_adc_diode_%s_is" % k, pu["adc_clamp"][k]["Is"], "A", "sim/powerup.json adc_clamp (assumed)")
+    put("asm_cap_bias_cap_pct", D.CAP_BIAS_RULE["cap"] * 100, "%", "seqdata.CAP_BIAS_RULE (assumed): the largest DC-bias loss of a part with no curve")
+    # ---- counts of the corner set
+    none = {t: s for t, s in main.items() if t.endswith("_none")}
+    put("n_cases_main", len(none), "cases", "sim/powerup.json main, fix none")
+    put("n_power_corners", len({re.sub(r"^sup\w*?_", "", t).split("_if")[0] for t in none}), "corners", "sim/powerup.json main tags")
+    put("n_cases_sup", sum(1 for t in none if t.startswith("sup")), "cases", "sim/powerup.json main, supervisor ends")
+    put("n_cases_iffs", sum(1 for t in none if "_iffs_" in t), "cases", "sim/powerup.json main, IF at full scale")
+    put("n_cases_ti", sum(1 for t in none if "_ti_" in t), "cases", "sim/powerup.json main, U39 able to sink")
+    for vn in PT.VARIANTS:
+        put("n_cases_port_%s" % vn, len(port["sets"][vn]), "cases", "sim/port.json " + vn)
+    put("n_cases_opt", len(opt["sets"]["base"]), "cases", "sim/options.json base")
+    put("n_cases_extra", sum(len([t for t in pu["sets"][s] if t.endswith("_none")]) for s in pu["sets"] if s != "main"),
+        "cases", "sim/powerup.json, the mixed, power-on, wall, lowest-1V8 and sweep sets (fix none)")
+    put("n_cases_uncovered", sum(w["cases"] for w in unc["worst"].values()), "cases", "sim/uncovered.json")
+    put("run_wall_s", pu["run"]["wall_s"], "s", "sim/powerup.json run: wall time of the last powerup.py run")
+    # ---- the order at power-up, and the worst case of each result
+    rows = {t: case_row(s) for t, s in none.items()}
+    for fix in ("none", "chosen"):
+        sub = {t: s for t, s in main.items() if t.endswith("_" + fix)}
+        a = [s["t_up90_ms"]["1V8"] - s["t_up90_ms"]["1V0"] for s in sub.values()]
+        b = [s["t_up90_ms"]["3V3D"] - s["t_up90_ms"]["1V8"] for s in sub.values() if s["t_up90_ms"]["3V3D"] is not None]
+        put("gap_1v0_1v8_min_%s_ms" % fix, min(a), "ms", "sim/powerup.json main, fix %s: 90 %% of 1V8 minus 90 %% of 1V0" % fix)
+        put("gap_1v8_3v3d_min_%s_ms" % fix, min(b), "ms", "sim/powerup.json main, fix %s: 90 %% of 3V3D minus 90 %% of 1V8" % fix)
+    W = {"ramp_1v8_hi": _worst_tag(rows, lambda t: rows[t]["ramp_ms"]["1V8"]),
+         "ramp_1v8_lo": _worst_tag(rows, lambda t: rows[t]["ramp_ms"]["1V8"], min),
+         "ramp_3v3d_lo": _worst_tag(rows, lambda t: rows[t]["ramp_ms"]["3V3D"], min),
+         "ramp_1v0_hi": _worst_tag(rows, lambda t: rows[t]["ramp_ms"]["1V0"]),
+         "gap_up": _worst_tag(none, lambda t: none[t]["t_up90_ms"]["1V8"] - none[t]["t_up90_ms"]["1V0"], min),
+         "off_1v8": _worst_tag(rows, lambda t: max([x[2] for x in rows[t]["order_off"] if x[:2] == ("1V8", "1V0")] or [-1])),
+         "vcco": _worst_tag(none, lambda t: none[t]["vcco_minus_vccaux_max_v"]),
+         "pin_up": _worst_tag(none, lambda t: none[t]["up"]["ainpa"]["over_v"]),
+         "pin_down": _worst_tag(none, lambda t: max(none[t]["down"][n]["over_v"] for n in ("ainpa", "clka", "oea"))),
+         "adj": _worst_tag(none, lambda t: min(x["down"]["min_v"] for x in none[t]["adj"].values()), min),
+         "never_up": next((t for t in none if rows[t]["never_up"]), None)}
+    for k, t in W.items():
+        put("worst_%s_case" % k, t, "", "sim/powerup.json main, fix none: the case at the worst end")
+    # ---- loads of the rails and the power-on currents
+    for rail, a in pu["loads_a"].items():
+        put("load_%s_ma" % rail.lower(), a * 1e3, "mA", "sim/powerup.json loads_a (analysis/31_power currents, typical)")
+    for rail, x in tm["poweron"]["extra_ma"].items():
+        put("pon_extra_%s_ma" % rail.lower(), x, "mA", tm["poweron"]["source"])
+    # ---- the fix variants (port.py), worst over each variant's cases
+    for vn in PT.VARIANTS:
+        s = PT.pin_summary(port["sets"], vn)
+        for grp in ("analog", "clock", "control"):
+            for ph in ("up", "down"):
+                put("port_%s_%s_%s_margin_v" % (vn, grp, ph), s[grp][ph]["margin_v"], "V", "sim/port.json %s: inside VDD + 0.3 V" % vn)
+                put("port_%s_%s_%s_i_ma" % (vn, grp, ph), s[grp][ph]["i_adc_ma"], "mA", "sim/port.json %s: clamp current into U8" % vn)
+        for ph in ("up", "down"):
+            put("port_%s_bat_%s_ma" % (vn, ph), s["bat_ma"][ph], "mA", "sim/port.json %s: BAT54C current" % vn)
+        o = PT.order_summary(port["sets"], vn)
+        for k, key in (("en_start", "3V3A_start_minus_3V0_vil_ms"), ("u50_start", "1V8_start_minus_3V0_vil_ms")):
+            put("port_%s_%s_lo_ms" % (vn, k), o[key][0], "ms", "sim/port.json %s: %s" % (vn, key))
+            put("port_%s_%s_hi_ms" % (vn, k), o[key][1], "ms", "sim/port.json %s: %s" % (vn, key))
+    # the diode drop left at removal with the clamps, over the clamp-model sweeps (the model's uncertainty)
+    for sname in ("sweep_bat_weak", "sweep_bat_strong", "sweep_clamp_weak", "sweep_clamp_strong"):
+        sub = [s for t, s in pu["sets"].get(sname, {}).items() if t.endswith("_chosen")]
+        for grp, pins in (("analog", ANALOG), ("clock", ("clka", "clkb", "mux"))):
+            put("left_%s_%s_down_v" % (sname[6:], grp), max(s["down"][n]["over_v"] for s in sub for n in pins), "V",
+                "sim/powerup.json %s, fix chosen: over VDD + 0.3 V at removal" % sname)
+    # ---- the CLK steady state (port.py), by supply band
+    for fx in ("before", "f3a", "f3a_bat"):
+        band = PT.steady_by_band(port["steady"], fx)
+        for bd in ("nom", "2pct", "5pct"):
+            put("clk_%s_%s_margin_v" % (fx, bd), band[bd]["margin_v"], "V", "sim/port.json steady %s %s: CLK high inside VDD + 0.3 V" % (fx, bd))
+        put("clk_%s_hi_min_v" % fx, band["5pct"]["hi_v_min"], "V", "sim/port.json steady %s, supplies +-5 %%" % fx)
+        put("clk_%s_hi_max_v" % fx, band["5pct"]["hi_v_max"], "V", "sim/port.json steady %s, supplies +-5 %%" % fx)
+        put("clk_%s_pw_min_ns" % fx, band["5pct"]["pw_min_ns"], "ns", "sim/port.json steady %s, supplies +-5 %%" % fx)
+    f3a = pu["f3a"]
+    put("f3a_r15_ohm", f3a["r15"], "ohm", "sim/powerup.json f3a (port.PARTS R15)")
+    put("f3a_rsh_ohm", f3a["rsh"], "ohm", "sim/powerup.json f3a (port.PARTS R309)")
+    put("clk_u6_ma", PT.u6_load_ma(3.3, f3a["r15"], f3a["rsh"]), "mA", "port.u6_load_ma at 3.3 V")
+    put("clk_hand_v", 3.3 * f3a["rsh"] / (f3a["rsh"] + f3a["r15"] + P.RO_U6), "V", "divider by hand: 3.3 V x RSH / (RSH + R15 + RO of U6)")
+    # ---- the start-up anchor (startup.py) and the hand values of each bypass network (options.py)
+    put("fig24_model_ms", su["fig24"]["t90_ms"], "ms", "startup.json fig24: the model of Figure 24 to 90 %")
+    put("fig24_figure_ms", su["fig24"]["t90_figure_ms"], "ms", "startup.json fig24: read from LD39200 Figure 24 p.13")
+    put("fig24_hand_ms", su["fig24"]["t90_hand_ms"], "ms", "startup.json fig24: tau ln(...) by hand")
+    put("fig24_rms_mv", su["fig24"]["rms_vs_figure_v"] * 1e3, "mV", "startup.json fig24: rms difference over the curve")
+    put("fig23_model_ms", su["fig23"]["t90_ms"], "ms", "startup.json fig23: the model of Figure 23 to 90 %")
+    put("opt_c_nf", opt["c_option_nf"], "nF", "sim/options.json c_option_nf")
+    H = opt["hand"]
+    for vn in ("base", "c97"):
+        for reg in ("U22", "U23", "U24"):
+            h = H[vn][reg]
+            for c in ("fast", "typ", "slow"):
+                put("hand_%s_%s_t90_%s_ms" % (vn, reg.lower(), c), h["t90_ms"][c], "ms", "sim/options.json hand %s %s" % (vn, reg))
+                put("hand_%s_%s_c_%s_nf" % (vn, reg.lower(), c), h["c_nf"][c], "nF", "sim/options.json hand %s %s" % (vn, reg))
+            put("hand_%s_%s_tau_typ_ms" % (vn, reg.lower()), h["tau_ms"]["typ"], "ms", "sim/options.json hand %s %s" % (vn, reg))
+            put("hand_%s_%s_rtop_ohm" % (vn, reg.lower()), h["r_top_ohm"], "ohm", "sim/options.json hand %s %s" % (vn, reg))
+    import math
+    for vn in ("base", "c97"):
+        h = H[vn]["U23"]
+        put("noise_corner_%s_hz" % vn, 1 / (2 * math.pi * h["r_top_ohm"] * h["c_nf"]["typ"] * 1e-9), "Hz",
+            "1 / (2 pi R45 C97) at the typical capacitance, sim/options.json hand %s" % vn)
+    inp = json.loads((sim / "startup_inputs.json").read_text())
+    cc = inp["ldo_adj"]["U23"]["corners"]["fast"]
+    put("c97_min_for_lo_nf", LIM.RAIL_RAMP_MS["1V8"][0] * 1e-3 / (cc["r1"] * math.log((cc["vf"] - cc["vref"]) / (cc["vf"] - 0.9 * 1.8))) * 1e9,
+        "nF", "the C97 at which the 1V8 rise to 90 % takes the 0.2 ms minimum at the fast corner: 0.2 ms / (R45 ln((Vf - VADJ) / (Vf - 1.62 V)))")
+    for vn in opt["sets"]:
+        put("opt_%s_t90_1v8_hi_ms" % vn, max(s["t_up90_ms"]["1V8"] for s in opt["sets"][vn].values()), "ms", "sim/options.json " + vn)
+    # ---- the items of uncovered.py: by hand, and on the tree model (sim/uncovered.json)
+    h = U.hand()
+    put("usb_vth_lo_v", h["usb"]["vth_v"][0], "V", "uncovered.hand usb: " + h["usb"]["basis"])
+    put("usb_vth_hi_v", h["usb"]["vth_v"][2], "V", "uncovered.hand usb")
+    put("usb_rth_kohm", h["usb"]["rth_ohm"] / 1e3, "kohm", "uncovered.hand usb")
+    put("usb_i_ma", h["usb"]["i_into_3v3d_max_ma"], "mA", "uncovered.hand usb: the most that could reach 3V3D")
+    put("usb_load_lo_ma", h["usb"]["load_below_which_3v3d_passes_2v625_ma"][0], "mA", "uncovered.hand usb")
+    put("usb_load_hi_ma", h["usb"]["load_below_which_3v3d_passes_2v625_ma"][2], "mA", "uncovered.hand usb")
+    b = h["brownout"]
+    for k in ("u50_vit_min_v", "vdrint_v", "u51_vit_min_v", "vdri_v", "tau_ms", "v_residual_v", "ramp_shorter_pct", "ramp_1v8_lo_after_ms"):
+        put("bo_" + k, b[k], k.rsplit("_", 1)[-1], "uncovered.hand brownout")
+    put("flash_ready_ms", h["flash"]["ready_after_3v3d_start_ms"], "ms", "uncovered.hand flash")
+    put("flash_margin_ms", h["flash"]["margin_ms"], "ms", "uncovered.hand flash: against the 10 ms power-on reset")
+    put("pa_en_v", h["pa_en"]["v_max"], "V", "uncovered.hand pa_en: 330 uA x R300")
+    put("inrush_mj", h["inrush"]["int_q_dv_j"] * 1e3, "mJ", "uncovered.hand inrush: integral of Q dV to 12.6 V")
+    for lab, a in h["inrush"]["i_peak_bound_a"].items():
+        put("inrush_%s_a" % lab.replace(" uH", "uh").replace(".", "p"), a, "A", "uncovered.hand inrush: lossless bound at " + lab)
+    put("inrush_con2_a", h["inrush"]["con2_a"], "A", "uncovered.hand inrush: CON2 continuous rating")
+    for k in ("i_avg_a", "t_slew_us", "dip_bound_v", "c3v8_min_uf"):
+        put("dip_" + k, h["dip3v8"][k], k.rsplit("_", 1)[-1], "uncovered.hand dip3v8")
+    bt = h["bat54"]
+    put("bat_fdm_mhz", bt["f_dm_mhz"], "MHz", "uncovered.hand bat54: the input pole without the diode")
+    put("bat_fdm_with_mhz", bt["f_dm_with_mhz"], "MHz", "uncovered.hand bat54: with the diode")
+    lk = {str(k): v for k, v in bt["leak_offset_mv"].items()}
+    put("bat_leak85_mv", lk["85"], "mV", "uncovered.hand bat54: Fig. 2 typical")
+    put("bat_leak125_mv", lk["125"], "mV", "uncovered.hand bat54: Fig. 2 typical")
+    put("bat_clk_rc_ns", bt["clk_rc_ns"], "ns", "uncovered.hand bat54: the CLK edge with the divider and the diode")
+    W = unc["worst"]
+    put("ovdd_dn_max_v", max(w["ovdd_minus_vdd_down_max_v"] for w in W.values()), "V", "sim/uncovered.json worst")
+    put("ovdd_dn_ms", max(w["ovdd_above_vdd_05_down_ms"] for w in W.values()), "ms", "sim/uncovered.json worst: above 0.5 V")
+    put("vdd_up_max_v", max(w["vdd_minus_ovdd_up_max_v"] for w in W.values()), "V", "sim/uncovered.json worst")
+    put("ovdd_steady_v", min(w["ovdd_minus_vdd_steady_v"] for w in W.values()), "V", "sim/uncovered.json worst")
+    put("u39_back_v", 0.3 - max(w["v3v0_minus_v3v8_max_v"] for w in W.values()), "V", "sim/uncovered.json: 3V0 inside 3V8 + 0.3 V")
+    put("tm_wall_uvlo_min_ms", tm["wall_off"]["t_uvlo_min_ms"], "ms", "timing.wall_off")
+
+
+def _port_rows_const(name: str):
+    """A constant of port_rows.py, read from its source line (importing it runs the netlist export)."""
+    import re
+    m = re.search(r"^.*\b%s\b[^=\n]*=\s*([^#\n]+)" % name, (HERE / "port_rows.py").read_text(), re.M)
+    lhs = m.group(0).split("=")[0].replace(" ", "").split(",")
+    rhs = [float(x) for x in m.group(1).split(",")]
+    return dict(zip(lhs, rhs))[name]
 
 
 def facts_main(check: bool) -> int:
