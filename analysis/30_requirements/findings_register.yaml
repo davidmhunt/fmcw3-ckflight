@@ -341,21 +341,27 @@ findings:
       -12.0 to -2.5 dB). The level the PLL sees is a generator level (the datasheet's -10 to 0 dBm is referred to 50 ohm), so the
       pin's own impedance does not move it. With the reflections of the TX arm (pad U12 VSWR 1.7 max, PA S11 -11.2 dB, |G| up to
       0.41), of the VCO (return loss 6 dB typical, |G| 0.50) and the resistors at 1 % on top, each at its worst phase at once, the TX
-      arm gain is -14.7 to +0.2 dB (typical -6.05) and the PLL level -8.5 to -3.5 dB (a bound, not a prediction; good to 0.1 dB).
+      arm gain is -13.8 to +1.0 dB (typical -6.05) and the PLL level -8.5 to -3.5 dB (a bound, not a prediction; good to 0.1 dB).
+      The TX arm is the wave incident on the pad U12 (|b2|^2), not the power the arm absorbs: the pad's and the PA's gains are 50 ohm
+      S21 figures that already hold their own input mismatch (ana-03 review fix; the absorbed power counted the TX arm's reflection
+      twice and put the bound 0.8 dB low at both ends, -14.7 to +0.2 dB).
       Carried into the levels with every other extreme at once (the bound on each stage's datasheet minimum or maximum, at 25 C, at
       the 0 and 70 C ambients and at the PA's local temperature clamped at its 85 C rating, the VCO and PA moved by their curves): TX
-      at the SMA 6.8 dBm at the worst case (7.5 dBm at 70 C, 9.7 dBm at 25 C) to a linear 36.4 dBm against 24.4 typical (the PA is
+      at the SMA 7.6 dBm at the worst case (8.3 dBm at 70 C, 10.5 dBm at 25 C) to a linear 37.2 dBm against 24.4 typical (the PA is
       then past its 1 dB input point, so the upper figure is overstated); LO at the mixer, with the computed Z1 of step 3 (R6),
-      -22.6 to +10.1 dBm against its -10 to +10 dBm range (typical -3.9): 12.6 dB under the minimum at the worst case and 0.1 dB
-      over the maximum at the cold high end, within the +-0.7 dB uncertainty (with the 15 dB coupler of step 2 it was -11.0 to
-      +13.3 dBm at 25 C); ADF4158 RFIN -10.1 to -1.5 dBm against -10 to 0 dBm (typical -4.2): 0.1 dB under the minimum at the
+      -21.8 dBm at the worst case against its -10 to +10 dBm range (typical -3.9): 11.8 dB under the minimum. At the cold high end
+      the cascade gives a linear +10.9 dBm, 0.9 dB over the maximum, but there the PA is 6.8 dB past its 1 dB input point and
+      compresses first (with the PA output at its 1 dB point, 29.5 dBm minimum to 33 dBm typical, the LO is +3.1 to +6.6 dBm),
+      so the high end is unsettled, not over the maximum: the PA's saturated power (unpublished) or a bench reading settles it
+      (with the 15 dB coupler of step 2 it was -11.0 to +13.3 dBm at 25 C); ADF4158 RFIN -10.1 to -1.5 dBm against -10 to 0 dBm (typical -4.2): 0.1 dB under the minimum at the
       worst case (the bound on the VCO minimum at 85 C local; 0.0 dB at 70 C, 0.3 dB inside at 25 C), a Gap within the +-0.7 dB
       uncertainty, so the PLL input level is a bring-up reading. The upstream board ran with this split, so the typical case is
       workable; the bound says what a first board can show. Checked; inherited
     answered_by: ana-03 (step 2)
     options: >-
-      A 51 ohm shunt footprint at the pin (evaluated, step 2): for a pin of at least 100 ohm it holds the TX arm to -8.2 to
-      -5.9 dB (2.3 dB spread against 6.7 dB bare) and removes the upper end (the LO over +10 dBm), but it lowers the voltage at a
+      A 51 ohm shunt footprint at the pin (evaluated, step 2): for a pin of at least 100 ohm it holds the TX arm to -7.4 to
+      -5.5 dB (1.9 dB spread against 6.7 dB bare) and removes the upper end of the bound (the linear LO above +10 dBm, which the
+      PA's compression would cap in any case), but it lowers the voltage at a
       high-impedance pin by 5.9 dB (5.7 dB with the 1 kohm bias network alone) against the datasheet's 50 ohm generator, so RFIN
       falls to -10.1 dBm typical and -13.1 dBm at the VCO minimum, under the -10 dBm minimum, and a pin below 100 ohm still
       reflects (the lower end stays); it needs more drive to the PLL, which the splitter cannot give. Or measure the RFINA
@@ -382,14 +388,16 @@ findings:
       +3.1 dBm at 25 C and +3.9 dBm at 0 C, inside the range. The corners stack every extreme at once, so they are bounds and not a
       distribution, and the passives (pads, balun, DC blocks, Z1) are 25 C figures because their sheets give no curve. The earlier
       statement of -9.9 dBm and 0.1 dB of margin used the pad U12 at its typical loss and no temperature, and is withdrawn. With the
-      splitter bound of R5 on top of each case (every extreme at once) the range is -22.6 dBm (minima, 85 C local; -21.9 dBm at
-      70 C, -19.7 dBm at 25 C), 12.6 dB under the minimum, to +10.1 dBm (maxima, 0 C), 0.1 dB over the +10 dBm maximum, within
-      the +-0.7 dB uncertainty of the LO path. No measured S-parameters of Z1 exist; the model is lossless, zero-thickness
+      splitter bound of R5 on top of each case (every extreme at once) the low end is -21.8 dBm (minima, 85 C local; -21.1 dBm at
+      70 C, -18.9 dBm at 25 C), 11.8 dB under the minimum. The high end (maxima, 0 C) is a linear +10.9 dBm, 0.9 dB over the
+      +10 dBm maximum, but the PA is then 6.8 dB past its 1 dB input point and compresses first: with its output at its 1 dB
+      point (29.5 to 33 dBm) the LO is +3.1 to +6.6 dBm, and above that only the PA's unpublished saturated power caps it, so
+      the high end is unsettled (the PA's saturated power or the bench settles it), not over the maximum. No measured S-parameters of Z1 exist; the model is lossless, zero-thickness
       copper, without the ground pour, board edge or SMA launch
     answered_by: ana-03 (step 3, the openEMS run recorded with friday result write ana-03); lay-04 for the mask openings (R7); lay-03 (bring-up, LO level at the mixer)
     options: >-
       A typical unit has 6.1 dB of margin and a low or hot unit does not (a gap of 1.2 to 4.1 dB with a matched splitter, up to
-      12.6 dB with the splitter bound of R5), so: measure the LO at the mixer on
+      11.8 dB with the splitter bound of R5), so: measure the LO at the mixer on
       the first board (the bring-up reading that settles it) and add no loss to the LO path (the mask over Z1 moves the coupling by
       1.1 dB); or take loss out of it, e.g. a smaller pad U3 or a stronger coupler, where each dB gained also moves the high end (+3.9
       dBm at the maxima against +10 dBm, so about 6 dB of room); the choice of the part is the user's decision
@@ -459,9 +467,10 @@ findings:
       ana-03 step 2. Figure 17 of the ADF4158 datasheet (p.11) shows the RF input stage as a bias network (a 1.6 V generator,
       2 kohm to AVDD and 2 kohm to ground) and Table 1 (p.4) gives the input level only as dBm referred to 50 ohm; the sheet has
       no S11, input capacitance or impedance at 6 GHz (the typical performance graph is the sensitivity, Figure 14, p.10). The
-      model therefore takes every passive load (|G| up to 1) at the C11 plane. Inside that, the TX arm gain is -14.7 to +0.2 dB
-      with the other reflections stacked on it; if the pin's |Z| is at least 100 ohm the bare pin gives -6.5 to +0.2 dB and at
-      least 500 ohm -5.1 to +0.2 dB (splitter_cases.csv). A measured |G| replaces the bound
+      model therefore takes every passive load (|G| up to 1) at the C11 plane. Inside that, the TX arm gain is -13.8 to +1.0 dB
+      with the other reflections stacked on it; if the pin's |Z| is at least 100 ohm the bare pin gives -5.7 to +1.0 dB and at
+      least 500 ohm -4.3 to +1.0 dB (splitter_cases.csv; the TX arm as the wave incident on the pad, R5). A measured |G| replaces
+      the bound
     answered_by: lay-03 (bring-up list, a measurement of the RFINA impedance or of the TX power and LO level on the first board); ana-03 reruns splitter.py with the measured value
     options: >-
       Measure S11 of the RFINA node (a network analyser at the C11 pad, board unpowered, or the evaluation board's RF input) or
@@ -550,9 +559,9 @@ findings:
       as 25 C only): its gain falls from 31.5 dB at 25 C to 29.0 dB at 85 C (-1.9 dB at 70 C, +-0.3 dB), and the VCO's power by 0.4 dB
       at 85 C (adi-hmc431lp4-datasheet p2), so even a typical unit is at 22.3 dBm at the 70 C ambient and 21.5 dBm at 85 C: 2 to 3 dB
       under the requirement. The highest case, 29.3 dBm at 25 C and 30.2 dBm at 0 C, puts the PA at its minimum 1 dB point (29.5 dBm)
-      or past it (the small-signal level is then an overstatement). The splitter bound of R5 moves the typical level by -8.6 dB (15.8
-      dBm) down; on top of the minima it gives the worst case with every extreme at once, 7.5 dBm at the 70 C ambient and 6.8 dBm
-      at the clamped 85 C (17.5 dB short); the up end puts the PA past its 1 dB input point and has no usable level. Model range: 5.6 to 5.9 GHz, the sheets'
+      or past it (the small-signal level is then an overstatement). The splitter bound of R5 moves the typical level by -7.8 dB (16.6
+      dBm) down; on top of the minima it gives the worst case with every extreme at once, 8.3 dBm at the 70 C ambient and 7.6 dBm
+      at the clamped 85 C (16.8 dB short); the up end puts the PA past its 1 dB input point and has no usable level. Model range: 5.6 to 5.9 GHz, the sheets'
       curves from -40 to 85 C (no reading above 85 C); no measured TX power exists to anchor it (the survey has none), the S-parameter
       file is the anchor that does not come from the table
     answered_by: >-

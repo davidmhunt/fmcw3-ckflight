@@ -245,7 +245,7 @@ def status(margin: float | None) -> str:
 
 
 def worst_status(*st: str) -> str:
-    order = {"fail": 0, "marginal": 1, "pass": 2, "n/a": 3}
+    order = {"fail": 0, "unsettled": 1, "marginal": 2, "pass": 3, "n/a": 4}   # unsettled: a linear level past a stage's compression
     return min(st, key=lambda s: order[s])
 
 
@@ -422,6 +422,22 @@ def lo_plan(board, chain, rows, tx, ambient=None):
         res["on"][name] = dict(table=tab, p_balun_in_dbm=p_balun_in, p_mixer_pins_dbm=p_pins,
                                margin_low_db=p_pins - lo_min, margin_high_db=lo_max - p_pins,
                                margin_db=margin, status=status(margin), worst=worst_margin(tab))
+        # The cascade is linear. Where the PA is driven past its 1 dB input point the level after it is an overstatement: the PA's
+        # saturated power (unpublished) caps it. A high end judged on such a linear figure is not "over the maximum" but unsettled;
+        # the LO with the PA output at its 1 dB output point (minimum and typical) shows where the cap begins.
+        pa_row = next(r for r in tab if r["stage"] == "pa")
+        pa_m = pa_row["margin_p1db_db"]
+        if pa_m is not None and pa_m < 0:
+            drop = pa_row["p_out_dbm"] - p_pins
+            op1 = (num(rows["pa"]["op1db_min_dbm"]), num(rows["pa"]["op1db_dbm"]))
+            res["on"][name].update(
+                pa_past_p1db_db=-pa_m, linear_overstated=True, drop_pa_out_to_pins_db=drop,
+                p_mixer_pins_at_pa_op1db_dbm=[op1[0] - drop, op1[1] - drop],
+                status_linear=status(margin),
+                note=("linear level: the PA is past its 1 dB input point, so the real LO is lower, capped by the PA's saturated power "
+                      "(unpublished); the PA's saturated power or a bench measurement settles the high end"))
+            if lo_max - p_pins < MARGIN_OK_DB and lo_max - p_pins <= p_pins - lo_min:
+                res["on"][name]["status"] = "unsettled"
     # PA off: the LO is the coupled port of the PA output. Bound: the PA passes the drive with 0 dB (a lossless
     # through path, the best case; the QPA9501 off-state isolation is not in the datasheet on file).
     st = build_stages(board, chain, rows, "lo")

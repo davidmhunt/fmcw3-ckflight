@@ -70,10 +70,17 @@ def star_s(ra: float, rb: float, rc: float, z0: float = Z0) -> np.ndarray:
 
 
 def solve(s: np.ndarray, g1, g2, g3):
-    """Delivered power into arm 2's load and available power at port 3, per unit of the VCO's power into a 50 ohm load.
+    """Incident power toward arm 2 (|b2|^2) and available power at port 3, per unit of the VCO's power into a 50 ohm load.
 
     The VCO is a source of wave b_s = 1 with reflection g1; ports 2 and 3 end in g2 and g3 (arrays of one shape).
-    (I - S diag(g)) b = S e1 b_s  (b the waves leaving the star toward the ports)."""
+    (I - S diag(g)) b = S e1 b_s  (b the waves leaving the star toward the ports).
+
+    The TX arm is carried as the incident wave |b2|^2, not as the power delivered |b2|^2 (1 - |g2|^2): the stages after
+    it (the pad U12 and the PA U14) enter the cascade as 50 ohm S21 figures, which already include their own input
+    mismatch. Their output is |S21|^2 |b2|^2; multiplying the delivered power by |S21|^2 would count the TX arm's
+    reflection twice (the "TX arm reflection only" case would drop the TX arm by 10 log10(1 - |g2|^2) with no change in
+    the wave toward the pad). The TX arm's reflection still enters through the star: the wave it returns is split again
+    toward the VCO and the PLL arm and comes back, which is what moves |b2|."""
     g1, g2, g3 = np.broadcast_arrays(np.asarray(g1, complex), np.asarray(g2, complex), np.asarray(g3, complex))
     shape = g1.shape
     g = np.stack([g1.ravel(), g2.ravel(), g3.ravel()], axis=-1)              # (N, 3)
@@ -81,7 +88,7 @@ def solve(s: np.ndarray, g1, g2, g3):
     a = np.broadcast_to(np.eye(3), (n, 3, 3)) - s[None, :, :] * g[:, None, :]
     rhs = np.broadcast_to(s[:, 0], (n, 3))[..., None]
     b = np.linalg.solve(a, rhs)[..., 0]
-    tx = np.abs(b[:, 1]) ** 2 * (1 - np.abs(g[:, 1]) ** 2)                    # power delivered into the TX arm's load
+    tx = np.abs(b[:, 1]) ** 2                    # incident wave toward the TX arm (the pad and PA S21 carry their own mismatch)
     # port 3 as a generator: open-circuit wave b3m (load matched) and its source reflection (wave a3 injected, b_s = 0)
     g_m = g.copy()
     g_m[:, 2] = 0

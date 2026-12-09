@@ -100,71 +100,89 @@
     },
     "on": {
      "bound_high": {
-      "margin_db": 0.7,
-      "margin_high_db": 0.7,
-      "margin_low_db": 19.3,
-      "p_balun_in_dbm": 9.3,
-      "p_mixer_pins_dbm": 9.3,
-      "status": "marginal",
+      "drop_pa_out_to_pins_db": 26.39,
+      "linear_overstated": true,
+      "margin_db": -0.12,
+      "margin_high_db": -0.12,
+      "margin_low_db": 20.12,
+      "note": "linear level: the PA is past its 1 dB input point, so the real LO is lower, capped by the PA's saturated power (unpublished); the PA's saturated power or a bench measurement settles the high end",
+      "p_balun_in_dbm": 10.12,
+      "p_mixer_pins_at_pa_op1db_dbm": [
+       3.11,
+       6.61
+      ],
+      "p_mixer_pins_dbm": 10.12,
+      "pa_past_p1db_db": 6.01,
+      "status": "unsettled",
+      "status_linear": "fail",
       "worst": {
        "kind": "compression",
-       "margin_db": -5.19,
+       "margin_db": -6.01,
        "refdes": "U14",
        "stage": "pa"
       }
      },
      "bound_high_cold": {
-      "margin_db": -0.1077,
-      "margin_high_db": -0.1077,
-      "margin_low_db": 20.1077,
-      "p_balun_in_dbm": 10.1077,
-      "p_mixer_pins_dbm": 10.1077,
-      "status": "fail",
+      "drop_pa_out_to_pins_db": 26.39,
+      "linear_overstated": true,
+      "margin_db": -0.9277,
+      "margin_high_db": -0.9277,
+      "margin_low_db": 20.9277,
+      "note": "linear level: the PA is past its 1 dB input point, so the real LO is lower, capped by the PA's saturated power (unpublished); the PA's saturated power or a bench measurement settles the high end",
+      "p_balun_in_dbm": 10.9277,
+      "p_mixer_pins_at_pa_op1db_dbm": [
+       3.11,
+       6.61
+      ],
+      "p_mixer_pins_dbm": 10.9277,
+      "pa_past_p1db_db": 6.8177,
+      "status": "unsettled",
+      "status_linear": "fail",
       "worst": {
        "kind": "compression",
-       "margin_db": -5.9977,
+       "margin_db": -6.8177,
        "refdes": "U14",
        "stage": "pa"
       }
      },
      "bound_low": {
-      "margin_db": -9.74,
-      "margin_high_db": 29.74,
-      "margin_low_db": -9.74,
-      "p_balun_in_dbm": -18.58,
-      "p_mixer_pins_dbm": -19.74,
+      "margin_db": -8.93,
+      "margin_high_db": 28.93,
+      "margin_low_db": -8.93,
+      "p_balun_in_dbm": -17.77,
+      "p_mixer_pins_dbm": -18.93,
       "status": "fail",
       "worst": {
        "kind": "compression",
-       "margin_db": 20.32,
+       "margin_db": 19.51,
        "refdes": "U14",
        "stage": "pa"
       }
      },
      "bound_low_hot": {
-      "margin_db": -11.915,
-      "margin_high_db": 31.915,
-      "margin_low_db": -11.915,
-      "p_balun_in_dbm": -20.755,
-      "p_mixer_pins_dbm": -21.915,
+      "margin_db": -11.105,
+      "margin_high_db": 31.105,
+      "margin_low_db": -11.105,
+      "p_balun_in_dbm": -19.945,
+      "p_mixer_pins_dbm": -21.105,
       "status": "fail",
       "worst": {
        "kind": "compression",
-       "margin_db": 22.495,
+       "margin_db": 21.685,
        "refdes": "U14",
        "stage": "pa"
       }
      },
      "bound_low_local": {
-      "margin_db": -12.64,
-      "margin_high_db": 32.64,
-      "margin_low_db": -12.64,
-      "p_balun_in_dbm": -21.48,
-      "p_mixer_pins_dbm": -22.64,
+      "margin_db": -11.83,
+      "margin_high_db": 31.83,
+      "margin_low_db": -11.83,
+      "p_balun_in_dbm": -20.67,
+      "p_mixer_pins_dbm": -21.83,
       "status": "fail",
       "worst": {
        "kind": "compression",
-       "margin_db": 23.22,
+       "margin_db": 22.41,
        "refdes": "U14",
        "stage": "pa"
       }
@@ -265,15 +283,15 @@
      },
      "worst_ambient": {
       "corner": "bound_low_hot",
-      "margin_db": -11.915,
+      "margin_db": -11.105,
       "status": "fail",
-      "value_dbm": -21.915
+      "value_dbm": -21.105
      },
      "worst_local": {
       "corner": "bound_low_local",
-      "margin_db": -12.64,
+      "margin_db": -11.83,
       "status": "fail",
-      "value_dbm": -22.64
+      "value_dbm": -21.83
      }
     }
    },
@@ -669,11 +687,11 @@
     }
    },
    "tx": {
-    "bound_high_cold_sma_dbm": 36.3577,
-    "bound_high_sma_dbm": 35.55,
-    "bound_low_hot_sma_dbm": 7.505,
-    "bound_low_local_sma_dbm": 6.78,
-    "bound_low_sma_dbm": 9.68,
+    "bound_high_cold_sma_dbm": 37.1777,
+    "bound_high_sma_dbm": 36.37,
+    "bound_low_hot_sma_dbm": 8.315,
+    "bound_low_local_sma_dbm": 7.59,
+    "bound_low_sma_dbm": 10.49,
     "high_cold_sma_dbm": 30.1533,
     "high_sma_dbm": 29.3456,
     "low_hot_sma_dbm": 16.0775,
@@ -681,11 +699,11 @@
     "low_sma_dbm": 18.2525,
     "pa_in_dbm": -7.07,
     "pa_margin_p1db_db": {
-     "bound_high": -5.19,
-     "bound_high_cold": -5.9977,
-     "bound_low": 20.32,
-     "bound_low_hot": 22.495,
-     "bound_low_local": 23.22,
+     "bound_high": -6.01,
+     "bound_high_cold": -6.8177,
+     "bound_low": 19.51,
+     "bound_low_hot": 21.685,
+     "bound_low_local": 22.41,
      "high": 1.0144,
      "high_cold": 0.2067,
      "low": 11.7475,
@@ -707,15 +725,15 @@
      },
      "worst_ambient": {
       "corner": "bound_low_hot",
-      "margin_db": -16.895,
+      "margin_db": -16.085,
       "status": "fail",
-      "value_dbm": 7.505
+      "value_dbm": 8.315
      },
      "worst_local": {
       "corner": "bound_low_local",
-      "margin_db": -17.62,
+      "margin_db": -16.81,
       "status": "fail",
-      "value_dbm": 6.78
+      "value_dbm": 7.59
      }
     },
     "typ_sma_dbm": 24.43,

@@ -96,7 +96,7 @@ slides:
     - pad datasheets
     - TX, LO
   - - Splitter arm
-    - -14.7 to +0.2 dB with any load at the PLL pin
+    - -13.8 to +1.0 dB with any load at the PLL pin
     - 'Method 2: Splitter'
     - TX, LO, PLL input
   - - Coupler Z1, coupled port
@@ -253,13 +253,14 @@ slides:
   figure: m_calc_splitter.png
   bullets:
   - The solver is checked against modified nodal analysis and the closed form of an ideal star; the scan against a finer independent scan.
+  - 'The TX arm is the wave toward the pad, not the power the arm absorbs: a TX-arm reflection alone leaves it at the matched split (tested), so its mismatch is not counted twice.'
   sources: analysis/33_rf_chain/splitter.json (inputs, tx, pll, termination)
 - layout: figure
   title: 'Splitter: each reflection and all together'
   tag: 'Method 2: Splitter'
   figure: m_splitter.png
   bullets:
-  - The PLL pin's reflection dominates the TX arm; together the arm spans -14.7 to +0.2 dB. What it does to TX, LO and the PLL input is the item on slide 40.
+  - The PLL pin's reflection dominates the TX arm; together the arm spans -13.8 to +1.0 dB. What it does to TX, LO and the PLL input is the item on slide 40.
   sources: analysis/33_rf_chain/splitter.json (contributions)
   width: 12.0
 - layout: table
@@ -378,7 +379,7 @@ slides:
   - - Conditions
     - Typical; low and high over the sheets' minimum and maximum and 0 to 70 C; the same at the local temperature clamped at the rating; mixer VSET over the plotted 2 to 5 V.
   - - Limits of the model
-    - The datasheet holds at 4.75 V or more at the mixer outputs and the board sits lower, so the mixer figures are bounds read from curves; VSET is not known.
+    - 'Mixer figures are bounds from curves (outputs under 4.75 V, VSET unknown) at LO 0 dBm: unspecified at the worst-case LO, -21.8 dBm (-14.1 without the bound; slide 41).'
   size: 11
   val_w: 5.0
   fig_h: 4.95
@@ -398,6 +399,7 @@ slides:
   figure: m_rx.png
   bullets:
   - Counting the image sideband's front-end noise adds 2.8 dB typical; the mixer's bias is the item on slide 42.
+  - 'Every case takes the mixer at LO 0 dBm (its datasheet): valid for an LO within -10 to +10 dBm, unspecified at the worst-case LO of slide 41.'
   sources: analysis/33_rf_chain/rx_path.json (paths.rx_p1)
   width: 12.0
 - layout: steps
@@ -432,7 +434,8 @@ slides:
   - - Conditions
     - Typical; worst with the highest TX power and the lowest 1 dB points over 0 to 70 C; the same at the local temperature clamp.
   - - Limits of the model
-    - 'Small-signal levels: once a stage compresses the levels after it are overstated; the isolation, the PA''s off-state gain and the leakage delay are not on the board.'
+    - 'Small-signal levels: once a stage compresses the levels after it are overstated; the isolation, the PA''s off-state gain and the leakage delay are not on the board. The splitter bound is left out:
+      the PA output is taken at most at the no-bound high corner (29.5 dBm), since with the bound the PA is past its 1 dB point.'
   size: 11
   val_w: 5.0
   fig_h: 4.95
@@ -557,7 +560,7 @@ slides:
     title: TX power at the worst case
     why: 'Dependents: LO drive and leakage move with it'
     boards:
-      text: 6.8 dBm worst (15.4 matched), 24.4 typical; 24.4 asked
+      text: 7.6 dBm worst (15.4 matched), 24.4 typical; 24.4 asked
     change: Gap
     bought:
       text: Range falls short on a low unit or when hot
@@ -575,7 +578,7 @@ slides:
     title: Unterminated PLL arm of the splitter
     why: 'Dependents: the PLL input (-0.1 dB at the worst case: Gap, within the uncertainty); the LO under its minimum'
     boards:
-      text: TX arm -14.7 to +0.2 dB
+      text: TX arm -13.8 to +1.0 dB
     change: Gap
     bought:
       text: TX, LO and the PLL input uncertain by up to 15 dB
@@ -584,7 +587,7 @@ slides:
     title: LO drive under the mixer minimum at the worst case
     why: 'Dependents: none beyond the TX power'
     boards:
-      text: -22.6 dBm against -10 dBm
+      text: -21.8 dBm against -10 dBm
     change: Gap
     bought:
       text: The mixer runs below its LO range on a low unit, and hot
@@ -670,7 +673,7 @@ slides:
   - Evidence
   rows:
   - - 1. How is the 24.4 dBm TX power met?
-    - 'State it as typical at 25 C: no cost, a hot unit stays 9.0 dB short (17.6 with the splitter bound). The pad U12 from 3 to 0 dB: one part, +3 dB, the PA input still under its limit, leakage and LO
+    - 'State it as typical at 25 C: no cost, a hot unit stays 9.0 dB short (16.8 with the splitter bound). The pad U12 from 3 to 0 dB: one part, +3 dB, the PA input still under its limit, leakage and LO
       up 3 dB. A PA with more gain: a part and layout change.'
     - 'Decide the basis; worst case: the 0 dB pad'
     - Before the order
@@ -714,21 +717,21 @@ slides:
   - 1.1
   sources: docs/findings.md R1, R4, R5, R8, R9, R14, R16; analysis/33_rf_chain model results
 - layout: summary
-  title: TX power 24.4 dBm typical, 6.8 dBm at the worst case
+  title: TX power 24.4 dBm typical, 7.6 dBm at the worst case
   pills:
   - 'Result: Gap'
   tag: Requirement 4
   rows:
   - - Finding
-    - The typical unit just reaches the requirement at 25 C; with every stage at its datasheet minimum it is 6.1 dB short, hot 9.0 dB, and with the splitter bound on top 17.6 dB.
+    - The typical unit just reaches the requirement at 25 C; with every stage at its datasheet minimum it is 6.1 dB short, hot 9.0 dB, and with the splitter bound on top 16.8 dB.
   - - Why it matters
     - 'The radar''s range scales with TX power: a low or hot unit loses the range the requirement promised.'
   - - Result
-    - Typical 24.4 dBm (+-0.5 dB); minimum 18.3 dBm at 25 C, 16.1 at 70 C, 15.4 at 85 C local; with the splitter bound 7.5 dBm at 70 C and 6.8 dBm at 85 C local; maximum 30.2 dBm.
+    - Typical 24.4 dBm (+-0.5 dB); minimum 18.3 dBm at 25 C, 16.1 at 70 C, 15.4 at 85 C local; with the splitter bound 8.3 dBm at 70 C and 7.6 dBm at 85 C local; maximum 30.2 dBm.
   - - Limit
     - At least 24.4 dBm at the TX antenna port (the requirement).
   - - Margin
-    - 0.0 dB typical, -16.9 dB worst over the ambient, -17.6 dB with the local temperature (every extreme at once); -9.0 dB hot with a matched splitter; the PA's vendor file alone gives 23.4 dBm typical.
+    - 0.0 dB typical, -16.1 dB worst over the ambient, -16.8 dB with the local temperature (every extreme at once); -9.0 dB hot with a matched splitter; the PA's vendor file alone gives 23.4 dBm typical.
   - - How obtained
     - 'Method 6: TX, slide 30.'
   - - Options
@@ -761,7 +764,7 @@ slides:
   - - Margin
     - -5.9 dB at the worst case; 55.9 dB of isolation if the mixer's 1 dB point is the lowest derived (its bias is unknown).
   - - How obtained
-    - 'Method 5: Overload, slide 26.'
+    - 'Method 5: Overload, slide 26. Without the splitter bound: the PA output taken at most 29.5 dBm (with the bound it is 6.8 dB past compression).'
   - - Options
     - Antennas with 48.9 dB (or 55.9) of isolation; less PA drive (each dB is a dB of margin); a 3 dB pad at each receive port (3 dB of noise figure).
   - - Recommendation
@@ -786,15 +789,15 @@ slides:
   - - Why it matters
     - 'TX power, LO drive and the PLL input all hang on the splitter: the bound decides whether the LO stays inside the mixer''s range.'
   - - Result
-    - 'TX arm -14.7 to +0.2 dB (matched -6.05); every extreme at once: LO at the mixer -22.6 to 10.1 dBm, PLL input -10.1 to -1.5 dBm.'
+    - 'TX arm -13.8 to +1.0 dB (matched -6.05); every extreme at once: LO at the mixer down to -21.8 dBm (up to 10.9 dBm, linear, but the PA compresses first), PLL input -10.1 to -1.5 dBm.'
   - - Limit
     - Mixer LO -10 to +10 dBm; PLL input -10 to 0 dBm (their datasheets).
   - - Margin
-    - 'PLL input -0.1 dB at the worst case (bound on the VCO minimum, 85 C local): Gap, within the uncertainty of +-0.7 dB; 0.0 dB at 70 C. LO 12.6 dB under its minimum.'
+    - 'PLL input -0.1 dB at the worst case (bound on the VCO minimum, 85 C local): Gap, within the uncertainty of +-0.7 dB; 0.0 dB at 70 C. LO 11.8 dB under its minimum.'
   - - How obtained
     - 'Method 2: Splitter, slide 12.'
   - - Options
-    - A 51 ohm shunt at the PLL pin (one part; TX spread 2.3 dB against 6.7 for a pin of 100 ohm or more, but the PLL input falls to -10.1 dBm); or measure the pin.
+    - A 51 ohm shunt at the PLL pin (one part; TX spread 1.9 dB against 6.7 for a pin of 100 ohm or more, but the PLL input falls to -10.1 dBm); or measure the pin.
   - - Recommendation
     - 'No shunt: it starves the PLL input. Measure the pin''s impedance, the PLL input level and the TX power on the first board, then narrow the bound.'
   - - Status
@@ -807,7 +810,7 @@ slides:
   figure: split_options.png
   caption: 'Left: TX arm range with and without the shunt, by the pin''s impedance. Right: the PLL input with each option against its minimum.'
 - layout: summary
-  title: LO drive falls up to 12.6 dB under the mixer minimum
+  title: LO drive falls up to 11.8 dB under the mixer minimum
   pills:
   - 'Result: Gap'
   tag: Requirement 1
@@ -821,8 +824,9 @@ slides:
   - - Limit
     - -10 to +10 dBm at the mixer's LO pins (mixer datasheet).
   - - Margin
-    - '-12.6 dB at the worst case (-22.6 dBm: minimums, splitter bound, 85 C local), -11.9 dB at 70 C; -4.1 dB with a matched splitter, 6.1 dB typical. At the maximums with the bound, 0 C, 10.1 dBm: over
-      by 0.1 dB, within the uncertainty against the maximum.'
+    - '-11.8 dB at the worst case (-21.8 dBm: minimums, splitter bound, 85 C local), -11.1 dB at 70 C; -4.1 dB with a matched splitter, 6.1 dB typical. At the maximums with the bound, 0 C, 10.9 dBm is a
+      linear figure 0.9 dB over the maximum, but the PA is 6.8 dB past its 1 dB point and compresses first (with the PA at its 1 dB output point the LO is 3.1 to 6.6 dBm); unsettled until the PA''s saturated
+      power or the bench gives it.'
   - - How obtained
     - 'Method 3: Coupler, slide 17; Method 1: Stage table.'
   - - Options
@@ -837,7 +841,7 @@ slides:
   val_w: 5.6
   fig_h: 4.95
   figure: lo.png
-  caption: LO at the mixer pins at each corner against the mixer's range; the cross is the level with the 15 dB once assumed.
+  caption: 'LO at the mixer pins at each corner against the mixer''s range; the cross is the level with the 15 dB once assumed; hollow: a linear level with the PA past its 1 dB point.'
 - layout: summary
   title: The mixer outputs sit at 3.45 V, not 4.75 V or more
   pills:

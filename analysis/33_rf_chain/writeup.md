@@ -26,8 +26,9 @@ something the board does not pin down.
   mixer's lowest derived 1 dB point). Gap.
 - **Splitter (R5, R10).** The arm into the PLL input has no termination and the PLL's input impedance is unpublished: the TX
   arm spans {{fact:split_tx_lo}} to {{fact:split_tx_hi}} dB (matched {{fact:split_typ}} dB). Carried into the levels with
-  every other extreme at once, the LO at the mixer spans {{fact:lo_worst}} to {{fact:lo_bound_high_cold}} dBm and the PLL
-  input {{fact:rfin_worst}} to {{fact:rfin_bound_high}} dBm. The PLL input's worst case (the bound on the VCO minimum at the
+  every other extreme at once, the LO at the mixer spans {{fact:lo_worst}} to {{fact:lo_bound_high_cold}} dBm (the top
+  {{fact:lo_high_label}}) and the PLL input {{fact:rfin_worst}} to {{fact:rfin_bound_high}} dBm. The TX arm is carried as
+  the wave incident on the pad U12, because the pad's and the PA's 50 ohm gains already hold their own input mismatch. The PLL input's worst case (the bound on the VCO minimum at the
   {{fact:tx_clamp}} C local temperature) is {{fact:rfin_worst_margin}} dB against its {{fact:rfin_min}} dBm minimum
   ({{fact:rfin_worst_amb_margin}} dB at {{fact:t_hot}} C): {{fact:rfin_worst_verdict}} of +-{{fact:lo_unc}} dB. A 51 ohm
   shunt narrows the TX arm only for a high-impedance pin and drops the PLL input to {{fact:rfin_term_typ}} dBm typical, so
@@ -38,7 +39,8 @@ something the board does not pin down.
   {{fact:lo_low_local}} dBm at the local temperature clamped at {{fact:tx_clamp}} C, under the mixer's {{fact:lo_min}} dBm
   minimum already at 25 C. With the splitter bound on top it is {{fact:lo_worst_amb}} dBm at {{fact:t_hot}} C and
   {{fact:lo_worst}} dBm at {{fact:tx_clamp}} C local: {{fact:lo_worst_margin}} dB at the worst case. At the maximums, cold,
-  with the bound it is {{fact:lo_bound_high_cold}} dBm, {{fact:lo_high_words}} against the +{{fact:lo_max}} dBm maximum. Gap.
+  with the bound the cascade gives {{fact:lo_bound_high_cold}} dBm against the +{{fact:lo_max}} dBm maximum:
+  {{fact:lo_high_words}}. Gap (the low end).
 - **Mixer bias (R8, R11, R12).** The IF outputs are pulled up through 49.9 ohm and sit at {{fact:mix_dc_typ}} V typical
   against the {{fact:mix_dc_min}} V the datasheet asks; the mixer's gain, noise figure and compression are bounds read from
   its curves. Decision needed.
@@ -50,7 +52,9 @@ something the board does not pin down.
 
 The receive path has {{fact:rx_gain_typ}} dB of gain to the mixer output ({{fact:rx_gain_lo}} to {{fact:rx_gain_hi}} dB over
 the cases) and a noise figure of {{fact:rx_nf_typ}} dB typical with the front-end noise of both sidebands counted (up to
-{{fact:rx_nf_hi}} dB); counted once it would be {{fact:rx_nf_single}} dB.
+{{fact:rx_nf_hi}} dB); counted once it would be {{fact:rx_nf_single}} dB. These take the mixer's datasheet figures at LO
+{{fact:rx_lo_assumed}} dBm: they hold for an LO within its {{fact:lo_min}} to +{{fact:lo_max}} dBm range and are unspecified at
+the worst-case LO ({{fact:lo_worst}} dBm; {{fact:rx_lo_worst_nb}} dBm without the splitter bound), the LO Gap above.
 
 # 2. How it was checked
 
@@ -124,13 +128,18 @@ The noise figure counts the front end's noise at both the signal and the image s
 {{fact:gb_pin_lo}} to {{fact:gb_pin_hi}} V, below their 3.0 V minimum at the low end; the sheet's curves give
 {{fact:gb_dgain}} dB of gain there (R13). The mixer outputs sit at {{fact:mix_dc_typ}} V typical ({{fact:mix_dc_lo}} V at the
 lowest 5 V) against {{fact:mix_dc_min}} V; the pull-ups dissipate {{fact:pullup_mw}} mW against {{fact:pullup_rating_mw}} mW. The IF
-network sees a {{fact:thev_ohm}} ohm differential source.
+network sees a {{fact:thev_ohm}} ohm differential source. Every gain and noise figure here, and in the handover, is at the
+mixer's LO of {{fact:rx_lo_assumed}} dBm (its Table 1); below its {{fact:lo_min}} dBm minimum, where the worst-case LO lies,
+the datasheet gives none and none is assumed (`rx_path.json` handover `lo_assumption`).
 
 ![DC at the mixer IF outputs](build/mixer_dc.png){width=70%}
 
 # 6. Overload and the antenna ports
 
-The leakage at the antenna port is {{fact:leak_typ}} dBm typical and {{fact:leak_high}} dBm at the worst case. The LNA's
+The leakage at the antenna port is {{fact:leak_typ}} dBm typical and {{fact:leak_high}} dBm at the worst case. That worst
+case leaves the splitter bound out: it assumes the PA output does not exceed the no-bound high corner
+({{fact:ov_pa_out_high}} dBm), because with the bound the PA would be up to {{fact:ov_bound_pa_past}} dB past its 1 dB point
+and its saturated power is unpublished. The LNA's
 absolute maximum (+{{fact:lna_absmax}} dBm) is reached at {{fact:att_absmax}} dB of attenuation between the TX port and a
 receive port at the highest TX power: the bring-up rule is a rated 50 ohm load on the TX port before the PA is enabled, and no
 antenna with less than {{fact:att_absmax_m}} dB of attenuation on a powered board.

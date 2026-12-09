@@ -182,11 +182,13 @@ def _z_of(gamma):
 
 
 def _mna_tx_and_pll_db(ra, rb, rc, g_s, g_tx, g_l):
-    """TX-arm delivered power and the PLL arm's available power, both against the VCO's power into 50 ohm, by MNA."""
+    """TX-arm incident power (the wave toward the TX load, which the pad's and PA's 50 ohm S21 multiply) and the PLL arm's
+    available power, both against the VCO's power into 50 ohm, by MNA."""
     zs, z2, z3 = _z_of(g_s), _z_of(g_tx), _z_of(g_l)
     p_ref = 0.5 * 50 / abs(zs + 50) ** 2                                  # |vs| = 1, peak
     v = _mna(ra, rb, rc, zs, z2, z3)
-    p_tx = 0.5 * abs(v[1]) ** 2 * (1 / z2).real
+    i2 = v[1] / z2                                                         # current into the TX load
+    p_tx = abs(v[1] + 50 * i2) ** 2 / (8 * 50)                             # incident wave toward the load, |a|^2 = |V + Z0 I|^2 / (4 Z0), peak / 2
     voc = _mna(ra, rb, rc, zs, z2, None)[2]                                # PLL arm open circuit
     zth = _mna(ra, rb, rc, zs, z2, None, vs=0.0, inject3=1.0)[2]           # looking into node 3 with the VCO's emf set to zero
     p_av = abs(voc) ** 2 / (8 * zth.real)
@@ -219,6 +221,31 @@ def test_the_pll_input_reflection_has_the_closed_form_limits_of_an_ideal_star():
     assert b["tx_min_db"] == pytest.approx(20 * math.log10(0.5 * 0.5), abs=1e-6)
     assert b["tx_max_db"] - typ["tx_db"] == pytest.approx(3.52, abs=0.01)           # "up to 3.5 dB" of finding R5
     assert b["pll_min_db"] == pytest.approx(typ["pll_db"], abs=1e-9) and b["pll_max_db"] == pytest.approx(typ["pll_db"], abs=1e-9)
+
+
+def test_a_tx_arm_reflection_alone_leaves_the_wave_toward_the_tx_arm_at_the_matched_split():
+    """The TX arm is carried as the incident wave, because the pad's and the PA's 50 ohm S21 already include their own
+    input mismatch. With the VCO and the PLL arm matched, the TX arm's reflection goes back into the star and leaves through
+    the matched ports; nothing returns, so the wave toward the TX arm stays the matched split (to the star's own S22,
+    second order). Counting the delivered power instead would drop the arm by 10 log10(1 - |G|^2) (0.8 dB at G = 0.414)."""
+    import numpy as np
+    sp = _splitter()
+    r = 16.9
+    s = sp.star_s(r, r, r)
+    matched = sp.typical(r, r, r)["tx_db"]
+    # b2 = S21 / (1 - S22 G): the only change is the star's own port reflection S22 (16.9 ohm arms, not the ideal 16.67)
+    s22 = abs(s[1, 1])
+    tol = -20 * math.log10(1 - s22 * 0.414) + 1e-6          # the largest |1 / (1 - S22 G)| in dB
+    assert s22 < 0.01 and tol < 0.04
+    for gt in (0.414, 0.414j, -0.414, 0.414 * np.exp(1j * 2.5)):
+        tx, _ = sp.solve(s, 0j, gt, 0j)
+        assert 10 * math.log10(float(tx)) == pytest.approx(matched, abs=tol)
+        want_tx, _ = _mna_tx_and_pll_db(r, r, r, 0j, gt, 0j)                  # the same by nodal analysis
+        assert want_tx == pytest.approx(matched, abs=tol)
+        # the absorbed power would have been lower by 10 log10(1 - |G|^2), 0.8 dB here: the double count the fix removes
+        assert 10 * math.log10(float(tx) * (1 - abs(gt) ** 2)) < matched - 0.7
+    row = next(c for c in sp.contributions(r, r, r, 0.0, sp.vco_gamma(), 0.414, 1.0) if c["case"].startswith("TX arm reflection only"))
+    assert row["tx_min_db"] == pytest.approx(matched, abs=tol) and row["tx_max_db"] == pytest.approx(matched, abs=tol)
 
 
 def test_the_splitter_bound_against_a_scan_by_modified_nodal_analysis(by, bs):

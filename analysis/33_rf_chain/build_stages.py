@@ -266,7 +266,7 @@ def build():
                 f"value {r_arm:g} ohm from the netlist (R9 R11 R12), tolerance {split_tol * 100:g}% from the MPN code (dk-0402wgf169jtce)"),
                 nf_db=r(-split_s21), nf_src="computed: matched passive at 290 K, NF = loss")
             lo_, hi_ = (tx_lo, tx_hi) if sid == "split_tx" else (pll_lo, pll_hi)
-            what = ("the gain into the TX pad U12 (delivered power)" if sid == "split_tx" else
+            what = ("the gain into the TX pad U12 (the wave incident on the pad: its and the PA's 50 ohm S21 hold their own mismatch)" if sid == "split_tx" else
                     "the level the ADF4158 sees (available power of the arm as a 50 ohm generator, the datasheet's reference)")
             row.update(gain_min_db=r(lo_), gain_max_db=r(hi_), nf_min_db=r(max(0.0, -hi_)), nf_max_db=r(-lo_),
                        minmax_src=(f"computed: splitter.py (ana-03 step 2, finding R5): {what} over the 2^3 corners of R9, R11, R12 at "

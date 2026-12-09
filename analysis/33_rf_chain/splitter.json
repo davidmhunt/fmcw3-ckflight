@@ -18,8 +18,8 @@
    "case": "TX arm reflection only (pad U12, PA U14)",
    "pll_max_db": -4.37,
    "pll_min_db": -8.013,
-   "tx_max_db": -6.051,
-   "tx_min_db": -6.881
+   "tx_max_db": -6.038,
+   "tx_min_db": -6.063
   },
   {
    "case": "VCO output reflection only",
@@ -32,8 +32,8 @@
    "case": "all together",
    "pll_max_db": -3.521,
    "pll_min_db": -8.519,
-   "tx_max_db": 0.193,
-   "tx_min_db": -14.663
+   "tx_max_db": 1.01,
+   "tx_min_db": -13.846
   }
  ],
  "inputs": {
@@ -71,107 +71,107 @@
    "pin_min_ohm": 0.0,
    "spread_db": 14.758,
    "termination": "none",
-   "tx_max_db": 0.183,
-   "tx_min_db": -14.574
+   "tx_max_db": 1.001,
+   "tx_min_db": -13.757
   },
   {
    "pin_min_ohm": 0.0,
-   "spread_db": 8.649,
+   "spread_db": 8.263,
    "termination": "51 ohm shunt",
-   "tx_max_db": -5.925,
-   "tx_min_db": -14.574
+   "tx_max_db": -5.494,
+   "tx_min_db": -13.757
   },
   {
    "pin_min_ohm": 10.0,
    "spread_db": 13.72,
    "termination": "none",
-   "tx_max_db": 0.183,
-   "tx_min_db": -13.537
+   "tx_max_db": 1.001,
+   "tx_min_db": -12.72
   },
   {
    "pin_min_ohm": 10.0,
-   "spread_db": 7.144,
+   "spread_db": 6.756,
    "termination": "51 ohm shunt",
-   "tx_max_db": -5.923,
-   "tx_min_db": -13.068
+   "tx_max_db": -5.494,
+   "tx_min_db": -12.25
   },
   {
    "pin_min_ohm": 25.0,
    "spread_db": 11.006,
    "termination": "none",
-   "tx_max_db": 0.183,
-   "tx_min_db": -10.822
+   "tx_max_db": 1.001,
+   "tx_min_db": -10.005
   },
   {
    "pin_min_ohm": 25.0,
-   "spread_db": 4.489,
+   "spread_db": 4.097,
    "termination": "51 ohm shunt",
-   "tx_max_db": -5.919,
-   "tx_min_db": -10.408
+   "tx_max_db": -5.494,
+   "tx_min_db": -9.591
   },
   {
    "pin_min_ohm": 50.0,
    "spread_db": 8.268,
    "termination": "none",
-   "tx_max_db": 0.183,
-   "tx_min_db": -8.085
+   "tx_max_db": 1.001,
+   "tx_min_db": -7.267
   },
   {
    "pin_min_ohm": 50.0,
-   "spread_db": 3.112,
+   "spread_db": 2.721,
    "termination": "51 ohm shunt",
-   "tx_max_db": -5.921,
-   "tx_min_db": -9.033
+   "tx_max_db": -5.494,
+   "tx_min_db": -8.215
   },
   {
    "pin_min_ohm": 100.0,
    "spread_db": 6.695,
    "termination": "none",
-   "tx_max_db": 0.183,
-   "tx_min_db": -6.512
+   "tx_max_db": 1.001,
+   "tx_min_db": -5.694
   },
   {
    "pin_min_ohm": 100.0,
-   "spread_db": 2.32,
+   "spread_db": 1.928,
    "termination": "51 ohm shunt",
-   "tx_max_db": -5.919,
-   "tx_min_db": -8.239
+   "tx_max_db": -5.494,
+   "tx_min_db": -7.422
   },
   {
    "pin_min_ohm": 200.0,
    "spread_db": 5.858,
    "termination": "none",
-   "tx_max_db": 0.183,
-   "tx_min_db": -5.675
+   "tx_max_db": 1.001,
+   "tx_min_db": -4.857
   },
   {
    "pin_min_ohm": 200.0,
-   "spread_db": 1.848,
+   "spread_db": 1.46,
    "termination": "51 ohm shunt",
-   "tx_max_db": -5.923,
-   "tx_min_db": -7.771
+   "tx_max_db": -5.494,
+   "tx_min_db": -6.954
   },
   {
    "pin_min_ohm": 500.0,
    "spread_db": 5.299,
    "termination": "none",
-   "tx_max_db": 0.183,
-   "tx_min_db": -5.116
+   "tx_max_db": 1.001,
+   "tx_min_db": -4.298
   },
   {
    "pin_min_ohm": 500.0,
-   "spread_db": 1.521,
+   "spread_db": 1.167,
    "termination": "51 ohm shunt",
-   "tx_max_db": -5.957,
-   "tx_min_db": -7.478
+   "tx_max_db": -5.494,
+   "tx_min_db": -6.661
   }
  ],
  "tx": {
-  "down_db": -8.612,
-  "max_db": 0.193,
-  "min_db": -14.663,
+  "down_db": -7.795,
+  "max_db": 1.01,
+  "min_db": -13.846,
   "typ_db": -6.051,
-  "up_db": 6.244
+  "up_db": 7.061
  },
  "typical": {
   "pll_db": -6.051,

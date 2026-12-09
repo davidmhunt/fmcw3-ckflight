@@ -2242,7 +2242,20 @@
    }
   }
  },
- "splitter_bound_note": "the splitter bound of finding R5 (TX arm up to +0.2 dB) would put the PA 4.7 dB past its 1 dB input point; the PA's saturated power is unpublished, so no leakage level is given for it",
+ "splitter_bound": {
+  "source": "analysis/33_rf_chain/levels.csv: the PA (U14) and the TX splitter arm rows of tx_bound_high and tx_bound_high_cold",
+  "tx_bound_high": {
+   "pa_out_linear_dbm": 36.51,
+   "pa_past_p1db_db": 6.01,
+   "split_tx_db": 1.01
+  },
+  "tx_bound_high_cold": {
+   "pa_out_linear_dbm": 37.32,
+   "pa_past_p1db_db": 6.82,
+   "split_tx_db": 1.01
+  }
+ },
+ "splitter_bound_note": "the overload worst case leaves out the splitter bound of finding R5 and assumes the PA output does not exceed the no-bound high corner (29.5 dBm): with the bound (TX arm up to +1.0 dB) the PA would be 6.0 dB past its 1 dB input point at 25 C and 6.8 dB cold (level plan); the PA's saturated power is unpublished, so no leakage level is given for it",
  "tx": {
   "high": {
    "gains_db": {

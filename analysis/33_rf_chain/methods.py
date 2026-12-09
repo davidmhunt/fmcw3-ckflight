@@ -129,7 +129,7 @@ def chart_levels(C):
         labels = [C.ST[i]["refdes"] if i in C.ST else i for i in ids]
         x = list(range(len(ids)))
         get = lambda sc: [float(rows[sc][i]["p_out_dbm"]) for i in ids]  # noqa: E731
-        ax.fill_between(x, get("bound_low_local"), get("bound_high_cold"), color=AMBER, alpha=0.18, label="with the splitter bound, every extreme at once")
+        ax.fill_between(x, get("bound_low_local"), get("bound_high_cold"), color=AMBER, alpha=0.18, label="with the splitter bound, every extreme at once (linear: the top is past the PA's 1 dB point)")
         ax.fill_between(x, [min(a, b) for a, b in zip(get("low"), get("low_local"))], [max(a, b) for a, b in zip(get("high"), get("high_cold"))], color=TEAL, alpha=0.30, label="minimum and maximum, 25 C to local temperature")
         ax.plot(x, get("typ"), "o-", color=NAVY, lw=2, label="typical")
         for xi, v in zip(x, get("typ")):
@@ -319,7 +319,7 @@ def group_stage_table(C, pos):
                          "Noise: Friis over the receive stages (method 4 adds the mixer's both sidebands)",
                          "LO = PA output + Z1 coupled port + route and vias + pad + balun + DC blocks"]),
         ("Values used", [f"TX at the SMA (level model): {F['lp_tx_typ']} dBm typical, {F['lp_tx_low']} to {F['lp_tx_high']} dBm at the corners",
-                         f"LO at the mixer: {F['lo_typ']} dBm typical, {F['lo_low_local']} to {F['lo_high_cold']} dBm over the cases; {F['lo_worst']} to {F['lo_bound_high_cold']} dBm with the splitter bound",
+                         f"LO at the mixer: {F['lo_typ']} dBm typical, {F['lo_low_local']} to {F['lo_high_cold']} dBm over the cases; {F['lo_worst']} to {F['lo_bound_high_cold']} dBm with the splitter bound (the top {F['lo_high_label']})",
                          f"PLL input: {F['rfin_typ']} dBm typical, {F['rfin_low_local']} to {F['rfin_high']} dBm over the cases; {F['rfin_worst']} to {F['rfin_bound_high']} dBm with the bound",
                          f"Limits: mixer LO {F['lo_min']} to +{F['lo_max']} dBm, PLL input {F['rfin_min']} to {F['rfin_max']} dBm"])])
     out.append(fig_slide(t, "Stage table: the calculation", "m_calc_stages.png", [
@@ -357,13 +357,15 @@ def group_splitter(C, pos):
         ("Inputs", [f"Arms {', '.join(f'{a:g}' for a in inp['arms_ohm'])} ohm, 1 % tolerance", f"PLL pin: |Gamma| <= {inp['gamma_load']:g}, any phase",
                     f"TX arm |Gamma| {inp['gamma_tx']:.2f} (pad VSWR 1.7 max, PA S11 {inp['pa_s11_db']:.1f} dB)", f"VCO |Gamma| {inp['gamma_vco']:.2f} (6 dB return loss)"]),
         ("Calculation", ["Nodal solve of the star, 50 ohm generator at the VCO, each port terminated by its reflection",
-                         "TX arm gain = 20 log |V(TX) / V(matched)| - 6.05 dB", "PLL level = the generator level its arm delivers into 50 ohm",
+                         "TX arm gain = the incident wave toward the pad, |b2|^2: the pad's and PA's 50 ohm gains already hold their own mismatch",
+                         "PLL level = the generator level its arm delivers into 50 ohm",
                          "Scan magnitudes and phases; keep the minimum and maximum"]),
         ("Values used", [f"TX arm {F['split_tx_lo']} to {F['split_tx_hi']} dB (matched {F['split_typ']})", f"PLL arm {F['split_pll_lo']} to {F['split_pll_hi']} dB",
                          f"With a 51 ohm shunt and a pin of 100 ohm or more: TX arm spread {F['term_spread_100']} dB against {F['bare_spread_100']} dB bare",
                          f"The shunt costs {F['term_drive_db']} dB of PLL drive: input {F['rfin_term_typ']} dBm typical"])])
     out.append(fig_slide(t, "Splitter: the calculation", "m_calc_splitter.png", [
-        "The solver is checked against modified nodal analysis and the closed form of an ideal star; the scan against a finer independent scan."],
+        "The solver is checked against modified nodal analysis and the closed form of an ideal star; the scan against a finer independent scan.",
+        "The TX arm is the wave toward the pad, not the power the arm absorbs: a TX-arm reflection alone leaves it at the matched split (tested), so its mismatch is not counted twice."],
         "analysis/33_rf_chain/splitter.json (inputs, tx, pll, termination)"))
     chart_splitter(C)
     rows = [[f"{r['pin_min_ohm']:g}", r["termination"], f"{r['tx_min_db']:.1f} to {r['tx_max_db']:.1f}", f"{r['spread_db']:.1f}"]
@@ -440,12 +442,13 @@ def group_receive(C, pos):
         ["Parts included", "Antenna port and 0.5 pF shunt C48, LNA U11, gain block U9 (boxed here), RF balun U27, mixer U29, its VSET resistor R49 and the pull-ups R51 to R54; chain 2 is the same."],
         ["Inputs", "Datasheet curves of the gain block (supply and temperature) and the mixer (VSET, temperature), each with its page; the 3.0 V and 5 V rails of the power analysis."],
         ["Conditions", f"Typical; low and high over the sheets' minimum and maximum and {F['t_cold']} to {F['t_hot']} C; the same at the local temperature clamped at the rating; mixer VSET over the plotted 2 to 5 V."],
-        ["Limits of the model", "The datasheet holds at 4.75 V or more at the mixer outputs and the board sits lower, so the mixer figures are bounds read from curves; VSET is not known."]],
+        ["Limits of the model", f"Mixer figures are bounds from curves (outputs under 4.75 V, VSET unknown) at LO {F['rx_lo_assumed']} dBm: unspecified at the worst-case LO, "
+                                f"{F['lo_worst']} dBm ({F['rx_lo_worst_nb']} without the bound; slide {pos['lo']})."]],
         "m_sch_m4.png", "The receive front end on receive sheet 1.",
         "analysis/33_rf_chain/rx_path.py, rxdata.py; rx_path.json")]
     block_diagram(C.BUILD / "m_calc_rx.png", [
         ("Inputs", [f"Front end (LNA, gain block, balun, DC blocks): gain {typ['g_pre_db']:.1f} dB, noise figure {typ['nf_fe_db']:.1f} dB typical",
-                    f"Mixer core gain {typ['g_core_db']:.1f} dB, single-sideband noise figure {typ['nf_core_ssb_db']:.1f} dB (VSET 4.8 V, 25 C)",
+                    f"Mixer core gain {typ['g_core_db']:.1f} dB, single-sideband noise figure {typ['nf_core_ssb_db']:.1f} dB (VSET 4.8 V, LO {F['rx_lo_assumed']} dBm, 25 C)",
                     f"Pull-ups {rx['dc']['r_pull_ohm']:g} ohm to 5VF ({rx['dc']['pin_5vf_v']['min']:.2f} to {rx['dc']['pin_5vf_v']['max']:.2f} V); {rx['dc']['leg_current_ma']:g} mA per leg",
                     "Gain-block supply 2.93 to 3.06 V at the pin"]),
         ("Equations", ["Gain = front end + mixer core", "F = 2 F(front end) + (F(mixer) - 2) / G(front end): the image sideband's front-end noise counts too",
@@ -459,7 +462,8 @@ def group_receive(C, pos):
         "analysis/33_rf_chain/rx_path.json (paths, dc, thevenin)"))
     chart_rx(C)
     out.append(fig_slide(t, "Receive path: gain and noise figure in every case", "m_rx.png", [
-        f"Counting the image sideband's front-end noise adds {F['rx_bsb_add']} dB typical; the mixer's bias is the item on slide {pos['mixer']}."],
+        f"Counting the image sideband's front-end noise adds {F['rx_bsb_add']} dB typical; the mixer's bias is the item on slide {pos['mixer']}.",
+        f"Every case takes the mixer at LO {F['rx_lo_assumed']} dBm (its datasheet): valid for an LO within {F['lo_min']} to +{F['lo_max']} dBm, unspecified at the worst-case LO of slide {pos['lo']}."],
         "analysis/33_rf_chain/rx_path.json (paths.rx_p1)", width=12.0))
     out.append(steps(t, "Receive path: how to run it and view the results", [
         {"head": "Rerun the receive model", "cmd": f"{RUN}/rx_path.py --show",
@@ -481,7 +485,7 @@ def group_overload(C, pos):
         ["Parts included", "The antenna ports P1, P2 (receive) and U15 (TX), LNAs U11 and U16, gain blocks U9 and U13, baluns, mixer U29 (red on the board)."],
         ["Inputs", f"TX power per case (method 6); isolation {F['iso_placeholder']} dB, the target set's placeholder; 1 dB points over supply and temperature; ESD ratings and the netlist of each port."],
         ["Conditions", "Typical; worst with the highest TX power and the lowest 1 dB points over 0 to 70 C; the same at the local temperature clamp."],
-        ["Limits of the model", "Small-signal levels: once a stage compresses the levels after it are overstated; the isolation, the PA's off-state gain and the leakage delay are not on the board."]],
+        ["Limits of the model", f"Small-signal levels: once a stage compresses the levels after it are overstated; the isolation, the PA's off-state gain and the leakage delay are not on the board. The splitter bound is left out: the PA output is taken at most at the no-bound high corner ({F['ov_pa_out_high']} dBm), since with the bound the PA is past its 1 dB point."]],
         "m_board_ports.png", "The antenna ports and the parts behind them on the board.",
         "analysis/33_rf_chain/overload.py, overdata.py; overload.json")]
     block_diagram(C.BUILD / "m_calc_overload.png", [

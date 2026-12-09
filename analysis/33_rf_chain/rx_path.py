@@ -8,7 +8,9 @@ What it computes, for the two receive chains (RX1 U11 U9 ... U29 RF2, RX2 U16 U1
      the LNA, balun and DC blocks, and from the sheet's curves for the gain blocks U9 and U13 at their real supply (the 3.0 V
      rail behind a bead, against the 3.3 V of the sheet's tables) and temperature (`rxdata.py`).
   2. The mixer (U29) from the sheet's curves over temperature and VSET, the bias pin that R49 (2 k to 5VF) sets and the sheet
-     does not give a voltage for: gain, noise figure and input 1 dB point as bounds, not as one number.
+     does not give a voltage for: gain, noise figure and input 1 dB point as bounds, not as one number. The sheet gives them at
+     LO 0 dBm; they hold for an LO within its -10 to +10 dBm range and are unspecified below it, where the analysis's worst-case
+     LO lies (the handover's `lo_assumption` block states both).
   3. The noise figure to the mixer output with both sidebands. The ADL5802 is a real-IF mixer: the beat is the signal of one
      sideband and the noise of the other sideband folds onto it. The sheet's SSB noise figure counts a 290 K source in both
      sidebands, so a cascade F = F_fe + (F_ssb - 1) / G_fe takes the front end's noise at the image once, as if it were 290 K.
@@ -444,7 +446,34 @@ def handover(paths: dict, mixers: dict, th: dict, temps: dict) -> dict:
     out["source"] = dict(r_th_diff_ohm=th["r_th_diff_ohm"], rho=th["rho"],
                          note="differential Thevenin source at the mixer pins: EMF = open-circuit voltage, series resistance r_th_diff_ohm (the pull-ups in parallel "
                               "with the mixer's output resistance); the level model's IF scaling uses rho_old (2 R_pull / 200) and R_pull per leg")
+    out["lo_assumption"] = lo_assumption()
     return out
+
+
+def lo_assumption() -> dict:
+    """The LO level the mixer's gain, noise figure and compression figures assume, the mixer's LO range, and the LO range this
+    analysis finds (level_plan.json, written by level_plan.py before this model runs). The datasheet gives the conversion gain and
+    noise figure at LO 0 dBm only; under the -10 dBm minimum they are unspecified, and no figure is invented for it."""
+    path = HERE / "level_plan.json"
+    if (DATA / "level_plan.json").exists():            # a what-if's own level plan, when its scratch copy has the three cases
+        lo_s = json.loads((DATA / "level_plan.json").read_text()).get("boards", {}).get("2rx", {}).get("lo", {})
+        if "three_cases" in lo_s and "on" in lo_s:
+            path = DATA / "level_plan.json"
+    lo = json.loads(path.read_text())["boards"]["2rx"]["lo"]
+    on, lim, tc = lo["on"], lo["limits"], lo["three_cases"]
+    no_bound = {k: v["p_mixer_pins_dbm"] for k, v in on.items() if not k.startswith("bound_")}
+    worst_nb = min(no_bound, key=no_bound.get)
+    return dict(
+        lo_dbm_assumed=lim["typ_dbm"],                        # level_plan.LO_TYP_DBM: the LO of the Table 1 figures
+        mixer_lo_range_dbm=[lim["min_dbm"], lim["max_dbm"]],
+        analysis_lo_typ_dbm=on["typ"]["p_mixer_pins_dbm"],
+        analysis_lo_worst_dbm=tc["worst_local"]["value_dbm"], analysis_lo_worst_corner=tc["worst_local"]["corner"],
+        analysis_lo_worst_no_bound_dbm=no_bound[worst_nb], analysis_lo_worst_no_bound_corner=worst_nb,
+        source=f"adi-adl5802-datasheet p3 Table 1 LO Interface (LO -10 to +10 dBm, typ 0 dBm) and p4 Table 1 (the 5500 MHz figures at LO 0 dBm); "
+               f"the analysis's LO from {path.relative_to(ROOT)}",
+        note="the receive gain, noise figure and mixer compression of this handover are the ADL5802's Table 1 figures at LO 0 dBm: they hold for an "
+             "LO within the mixer's -10 to +10 dBm range and are unspecified at the analysis's worst-case LO, which is under the -10 dBm minimum even "
+             "without the splitter bound (the LO Gap, finding R6); no figure outside the datasheet is used")
 
 
 # ---- output ----------------------------------------------------------------------------------------------------------

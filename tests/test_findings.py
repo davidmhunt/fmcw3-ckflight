@@ -127,13 +127,37 @@ def test_findings_md_is_the_rendered_register():
 def test_ana_03_step_2_corrects_r5_and_raises_r10():
     """R5 ends corrected with the bound and the termination option's cost; R10 names what settles the unpublished impedance."""
     assert BY["R5"]["status"] == "corrected" and "ana-03" in BY["R5"]["answered_by"]
-    for s in ("-14.7 to +0.2", "-11.0 to +13.3", "51 ohm shunt", "5.9 dB"):
+    for s in ("-13.8 to +1.0", "-11.0 to +13.3", "51 ohm shunt", "5.9 dB", "incident"):
         assert s in BY["R5"]["evidence"] + BY["R5"]["options"], s
     assert BY["R10"]["status"] == "open" and "lay-03" in BY["R10"]["answered_by"] and "gamma_load" in BY["R10"]["options"]
     # the numbers of the row are the committed result
     import json
     s = json.loads((ROOT / "analysis/33_rf_chain/splitter.json").read_text())
     assert f"{s['tx']['min_db']:.1f} to +{s['tx']['max_db']:.1f} dB" in BY["R5"]["evidence"]
+    assert f"{s['tx']['min_db']:.1f} to +{s['tx']['max_db']:.1f} dB" in BY["R10"]["evidence"]
+    # the LO's ends with the bound, from the level plan: the low end under the minimum, the high end a linear figure past the
+    # PA's 1 dB point (unsettled, never "over the maximum" as a result)
+    lo = json.loads((ROOT / "analysis/33_rf_chain/level_plan.json").read_text())["boards"]["2rx"]["lo"]
+    w, hc = lo["three_cases"]["worst_local"], lo["on"]["bound_high_cold"]
+    for i in ("R5", "R6"):
+        ev = " ".join(BY[i]["evidence"].split())
+        assert f"{w['value_dbm']:.1f} dBm" in ev and f"{-w['margin_db']:.1f} dB under the minimum" in ev, i
+        assert f"linear +{hc['p_mixer_pins_dbm']:.1f} dBm" in ev and f"{hc['pa_past_p1db_db']:.1f} dB past its 1 dB input point" in ev, i
+        assert "unsettled" in ev and "0.1 dB over the maximum" not in ev, i
+    assert hc["linear_overstated"] and hc["status"] == "unsettled"
+
+
+def test_tx_shortfall_agrees_with_the_model_everywhere_it_is_quoted():
+    """R16, BP-01 and STATUS.md quote the worst-case TX power and shortfall of tx.json (typed text, so held to the data here)."""
+    import json
+    t = json.loads((ROOT / "analysis/33_rf_chain/tx.json").read_text())["three_cases"]
+    short = f"{-t['worst_local']['margin_db']:.1f} dB"
+    worst, amb = f"{t['worst_local']['sma_dbm']:.1f}", f"{t['worst_ambient']['sma_dbm']:.1f}"
+    ev = " ".join(BY["R16"]["evidence"].split())
+    assert f"({short} short)" in ev and f"{worst} dBm" in ev and f"{amb} dBm at the 70 C ambient" in ev
+    bp = next(line for line in (ROOT / "docs/board-parameters.md").read_text().splitlines() if line.startswith("| BP-01 |"))
+    assert f"worst case {worst} " in bp and f"{short} short" in bp and f"({amb} at the 70 C ambient)" in bp
+    assert f"{short} with every extreme at once (R16)" in (ROOT / "STATUS.md").read_text()
 
 
 def test_ana_02_ends_p3_confirmed_and_raises_p23_to_p25():

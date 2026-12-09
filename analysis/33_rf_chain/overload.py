@@ -144,6 +144,27 @@ def split_range() -> tuple[float, float, float]:
     return typ, b["tx_min_db"], b["tx_max_db"]
 
 
+def pa_past_p1db_with_bound() -> dict:
+    """How far the splitter bound (finding R5) drives the PA past its 1 dB input point, read from the level plan (levels.csv,
+    written by level_plan.py before this model runs): the PA row of the bound's high corners at 25 C and cold, and the
+    TX-arm gain of the bound. The overload worst case leaves the bound out for this reason."""
+    want = {"tx_bound_high", "tx_bound_high_cold"}
+    path = HERE / "levels.csv"
+    if (DATA / "levels.csv").exists():                 # a what-if's own level plan, when its scratch copy has the bound rows
+        scratch = list(csv.DictReader((DATA / "levels.csv").open()))
+        if want <= {r["scenario"] for r in scratch}:
+            path = DATA / "levels.csv"
+    rows = list(csv.DictReader(path.open()))
+
+    def pick(scen, sid, col):
+        return next(float(r[col]) for r in rows if r["board"] == "2rx" and r["scenario"] == scen and r["stage_id"] == sid)
+    out = {scen: dict(pa_past_p1db_db=-pick(scen, "pa", "margin_p1db_db"), split_tx_db=pick(scen, "split_tx", "gain_db"),
+                      pa_out_linear_dbm=pick(scen, "pa", "p_out_dbm"))
+           for scen in ("tx_bound_high", "tx_bound_high_cold")}
+    out["source"] = f"{path.relative_to(ROOT)}: the PA (U14) and the TX splitter arm rows of tx_bound_high and tx_bound_high_cold"
+    return out
+
+
 def tx_power(rows: dict, split: tuple) -> dict:
     """TX power at the SMA and the drive of the PA, per case, from the stage table's typical, minimum and maximum."""
     out = {}
@@ -408,6 +429,7 @@ def build() -> dict:
     pins = {"p1": RP.pin_voltages(rails["U9"]), "p2": RP.pin_voltages(rails["U13"])}
     split = split_range()
     tx = tx_power(rows, split)
+    bound_pa = pa_past_p1db_with_bound()
     p_tx = {"typ": tx["typ"]["sma_dbm"], "tol_high": tx["high"]["sma_dbm"], "temp_high": tx["high"]["sma_dbm"], "tol_low": tx["low"]["sma_dbm"]}
 
     rx = {}
@@ -491,8 +513,12 @@ def build() -> dict:
                     uncertainty_db=unc, uncertainty_basis=f"the gain block's output 1 dB point read from its graph (+-{READ_OP1DB_DB} dB, stages.csv) and its gain (+-{RX.READ_DB} dB): "
                                                            "isolation and margins are quoted to 1 dB and 0.5 dB"),
         tx=tx, leakage_p_tx_dbm=p_tx, rx=rx, isolation=iso_rows, rules=rules, lo=lo, esd=esd, dc_return=dc_return, options=opts, handover=handover,
-        splitter_bound_note="the splitter bound of finding R5 (TX arm up to +0.2 dB) would put the PA 4.7 dB past its 1 dB input point; the PA's saturated power is "
-                            "unpublished, so no leakage level is given for it")
+        splitter_bound=bound_pa,
+        splitter_bound_note=f"the overload worst case leaves out the splitter bound of finding R5 and assumes the PA output does not exceed the no-bound high "
+                            f"corner ({tx['high']['pa_out_dbm']:.1f} dBm): with the bound (TX arm up to {bound_pa['tx_bound_high']['split_tx_db']:+.1f} dB) the PA would be "
+                            f"{bound_pa['tx_bound_high']['pa_past_p1db_db']:.1f} dB past its 1 dB input point at 25 C and "
+                            f"{bound_pa['tx_bound_high_cold']['pa_past_p1db_db']:.1f} dB cold (level plan); the PA's saturated power is unpublished, "
+                            f"so no leakage level is given for it")
 
 
 # ---- output ----------------------------------------------------------------------------------------------------------------

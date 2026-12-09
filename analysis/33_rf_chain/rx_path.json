@@ -273,6 +273,20 @@
   }
  },
  "handover": {
+  "lo_assumption": {
+   "analysis_lo_typ_dbm": -3.89,
+   "analysis_lo_worst_corner": "bound_low_local",
+   "analysis_lo_worst_dbm": -21.83,
+   "analysis_lo_worst_no_bound_corner": "low_local",
+   "analysis_lo_worst_no_bound_dbm": -14.0675,
+   "lo_dbm_assumed": 0.0,
+   "mixer_lo_range_dbm": [
+    -10.0,
+    10.0
+   ],
+   "note": "the receive gain, noise figure and mixer compression of this handover are the ADL5802's Table 1 figures at LO 0 dBm: they hold for an LO within the mixer's -10 to +10 dBm range and are unspecified at the analysis's worst-case LO, which is under the -10 dBm minimum even without the splitter bound (the LO Gap, finding R6); no figure outside the datasheet is used",
+   "source": "adi-adl5802-datasheet p3 Table 1 LO Interface (LO -10 to +10 dBm, typ 0 dBm) and p4 Table 1 (the 5500 MHz figures at LO 0 dBm); the analysis's LO from analysis/33_rf_chain/level_plan.json"
+  },
   "rx_p1": {
    "temp_high": {
     "emf_dbv_per_dbm_in": 15.9759,
