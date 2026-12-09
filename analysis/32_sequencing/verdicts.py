@@ -57,12 +57,23 @@ def _minus(a, b):
     return None if a is None or b is None else a - b
 
 
+def fall10_of_up(s: dict) -> dict:
+    """The 10 % fall time of each FPGA rail that came up; None for a rail that never reached 90 % (its stored 'fall' is
+    the removal instant itself, since it was already below 10 %, and is no fall)."""
+    return {k: (s["t_fall10_ms"][k] if s["t_up90_ms"][k] is not None else None) for k in RAILS}
+
+
+def all_up(s: dict) -> bool:
+    return all(s["t_up90_ms"][k] is not None for k in RAILS)
+
+
 def case_row(s: dict) -> dict:
     """One case judged. A rail that never reaches 90 % (3V3D when the final 1V8 stays below U51's release) is listed in
-    `never_up` and counts as no order violation of its own (it is a finding of its own)."""
+    `never_up` and counts as no order violation of its own (it is a finding of its own): the power-up order is counted
+    over the cases where every rail came up (`all_up`), and the removal order only over the rails that came up."""
     up = {k: (s["t_up90_ms"][k] if s["t_up90_ms"][k] is not None else float("inf")) for k in RAILS}
     r = {"order_up": LIM.order_violations(up), "never_up": [k for k in RAILS if s["t_up90_ms"][k] is None],
-         "order_off": order_off_violations({k: s["t_fall10_ms"][k] for k in RAILS}),
+         "order_off": order_off_violations(fall10_of_up(s)),
          "ramp_ms": {k: ramp_ms(s, k) for k in RAILS},
          "t_u50_ms": _minus(s["t_u23_en_ms"], s["t_1v0_vit_ms"]), "t_u51_ms": _minus(s["t_u25_en_ms"], s["t_1v8_vit_ms"]),
          "vcco_vccaux_above_ms": s.get("t_vcco_vccaux_above_ms"),
@@ -224,7 +235,8 @@ def facts() -> dict:
             for k in RAILS:
                 put("%s_t90_%s_ms" % (key, k.lower()), s["t_up90_ms"][k], "ms", "sim/powerup.json " + sname)
                 put("%s_ramp_%s_ms" % (key, k.lower()), r["ramp_ms"][k], "ms", "sim/powerup.json " + sname)
-                put("%s_fall10_%s_ms" % (key, k.lower()), s["t_fall10_ms"][k], "ms", "sim/powerup.json " + sname)
+                put("%s_fall10_%s_ms" % (key, k.lower()), fall10_of_up(s)[k], "ms", "sim/powerup.json " + sname +
+                    ("" if s["t_up90_ms"][k] is not None else "; never up, so no fall (the stored time is the removal instant)"))
             put("%s_order_off_bad" % key, len(r["order_off"]), "pairs", "sim/powerup.json " + sname)
     u23 = inp["ldo_adj"]["U23"]
     put("u23_t90_typ_ms", u23["t90_s"]["typ"] * 1e3, "ms", "startup_inputs.json (hand, reference settled)")
@@ -242,6 +254,16 @@ def facts() -> dict:
     r3 = tm["ramp_3v3d"]["cases"]
     put("ramp_3v3d_hand_typ_ms", r3["typ"]["ramp_ms"], "ms", "timing.ramp_3v3d: Figure 23 typical, ISC 3.5 A typical")
     put("ramp_3v3d_hand_max_pon_ms", r3["max_pon"]["ramp_ms"], "ms", "timing.ramp_3v3d: C max, power-on currents")
+    # where U25's current limit binds: Figure 23's curve starts at its steepest (C x 3.3 V / tau), briefly above ISC less the load
+    for c in ("typ", "max"):
+        src = "timing.ramp_3v3d %s: Figure 23 typical, ISC typical (seqdata.LD_ISC, no minimum)" % c
+        put("ramp_3v3d_%s_c_uf" % c, r3[c]["c_uF"], "uF", src + "; the 3V3D rail capacitance")
+        put("ramp_3v3d_%s_icap_peak_a" % c, r3[c]["i_cap_peak_a"], "A", src + "; C x 3.3 V / tau, the curve's initial demand")
+        put("ramp_3v3d_%s_tilim_ms" % c, r3[c]["t_ilim_binds_ms"], "ms", src + "; time the output lags the curve at the limit")
+        put("ramp_3v3d_%s_noilim_ms" % c, r3[c]["ramp_no_ilim_ms"], "ms", src + "; the 1 % to 90 % ramp with no current limit")
+    put("ramp_3v3d_iavail_a", r3["typ"]["i_avail_a"], "A", "timing.ramp_3v3d: ISC typical less the typical 3V3D load")
+    put("ramp_3v3d_ilim_floor_lo_ms", r3["min"]["ilim_floor_ms"], "ms", "timing.ramp_3v3d: C min x 2.97 V / (ISC - load), an average-current floor")
+    put("ramp_3v3d_ilim_floor_hi_ms", r3["max"]["ilim_floor_ms"], "ms", "timing.ramp_3v3d: C max x 2.97 V / (ISC - load), an average-current floor")
     w = tm["wall_off"]
     put("wall_t_uvlo_typ_ms", w["t_uvlo_typ_ms"], "ms", "timing.wall_off (adapter %g uF assumed)" % w["adapter_c_uF"])
     put("wall_p_in_w", w["p_in_w"], "W", "timing.wall_off")
@@ -336,8 +358,24 @@ def deck_facts(put, pu: dict, port: dict, opt: dict, tm: dict) -> None:
         b = [s["t_up90_ms"]["3V3D"] - s["t_up90_ms"]["1V8"] for s in sub.values() if s["t_up90_ms"]["3V3D"] is not None]
         put("gap_1v0_1v8_min_%s_ms" % fix, min(a), "ms", "sim/powerup.json main, fix %s: 90 %% of 1V8 minus 90 %% of 1V0" % fix)
         put("gap_1v8_3v3d_min_%s_ms" % fix, min(b), "ms", "sim/powerup.json main, fix %s: 90 %% of 3V3D minus 90 %% of 1V8" % fix)
-        put("n_off_bad_%s" % fix, sum(1 for s in sub.values() if order_off_violations(s["t_fall10_ms"])), "cases",
-            "sim/powerup.json main, fix %s: a rail falls out of the reverse order at removal" % fix)
+        put("n_off_bad_%s" % fix, sum(1 for s in sub.values() if case_row(s)["order_off"]), "cases",
+            "sim/powerup.json main, fix %s: a rail that came up falls out of the reverse order at removal" % fix)
+        # the order counted only where it means something: the power-up order over the cases where every rail came up, each
+        # removal pair over the cases where both of its rails came up (3V3D never comes up in the never_up cases)
+        up_all = {t: s for t, s in sub.items() if all_up(s)}
+        put("n_all_up_%s" % fix, len(up_all), "cases", "sim/powerup.json main, fix %s: every FPGA rail reached 90 %%" % fix)
+        put("order_up_ok_%s" % fix, sum(1 for s in up_all.values() if not case_row(s)["order_up"]), "cases",
+            "sim/powerup.json main, fix %s: 1V0, 1V8, 3V3D in order, over the cases where every rail came up" % fix)
+        order = LIM.POWER_OFF_ORDER
+        for i, a_ in enumerate(order):
+            for b_ in order[i + 1:]:
+                both = [s for s in sub.values() if s["t_up90_ms"][a_] is not None and s["t_up90_ms"][b_] is not None]
+                put("n_both_up_%s_%s_%s" % (a_.lower(), b_.lower(), fix), len(both), "cases",
+                    "sim/powerup.json main, fix %s: %s and %s both came up" % (fix, a_, b_))
+                put("n_off_%s_after_%s_%s" % (a_.lower(), b_.lower(), fix),
+                    sum(1 for s in both if any(x[:2] == (a_, b_) for x in case_row(s)["order_off"])), "cases",
+                    "sim/powerup.json main, fix %s: %s still above 10 %% after %s has fallen to 10 %%, over the cases where both came up"
+                    % (fix, a_, b_))
     W = {"ramp_1v8_hi": _worst_tag(rows, lambda t: rows[t]["ramp_ms"]["1V8"]),
          "ramp_1v8_lo": _worst_tag(rows, lambda t: rows[t]["ramp_ms"]["1V8"], min),
          "ramp_3v3d_lo": _worst_tag(rows, lambda t: rows[t]["ramp_ms"]["3V3D"], min),
@@ -455,8 +493,12 @@ def deck_facts(put, pu: dict, port: dict, opt: dict, tm: dict) -> None:
     put("lmr_tss_hi_ms", D.LMR_TSS_MS[2], "ms", "seqdata.LMR_TSS_MS: LMR51420 p.5 soft start, maximum")
     put("lmr_uvlo_lo_v", P.UVLO_RISE[0], "V", "powerup_sim.UVLO_RISE: LMR51420 p.5, the corners' rising input level")
     put("lmr_uvlo_hi_v", P.UVLO_RISE[1], "V", "powerup_sim.UVLO_RISE: LMR51420 p.5, the corners' rising input level")
-    put("ld_t90_fast_ms", P.T90_LD_MS[0], "ms", "powerup_sim.T90_LD_MS: the LD39200 start-up corners around Figure 23")
-    put("ld_t90_slow_ms", P.T90_LD_MS[1], "ms", "powerup_sim.T90_LD_MS")
+    # the LD39200 start-up the tree uses: powerup.LD_T90_MS, Figure 23's typical, the same at every corner (the sheet publishes
+    # no spread; the 1-RX corners powerup_sim.T90_LD_MS stay in that shared copy for the retired 1-RX record and are not used)
+    ld = {c["params"]["ld_t90"] for c in pu["cases"].values()}
+    assert len(ld) == 1, ld
+    put("ld_t90_tree_ms", ld.pop(), "ms", "sim/powerup.json cases params ld_t90: powerup.LD_T90_MS, LD39200 Figure 23 p.13 typical, "
+        "at every corner; no spread published")
     put("ld_en_lo_v", P.EN_VIL, "V", "powerup_sim.EN_VIL: LD39200 p.7 enable low maximum")
     put("ld_en_hi_v", P.EN_VIH, "V", "powerup_sim.EN_VIH: LD39200 p.7 enable high minimum")
     put("lp_ton_lo_us", P.TON_US[0], "us", "powerup_sim.TON_US: LP5907 turn-on corners")

@@ -1326,3 +1326,47 @@ def test_the_timing_diagram_traces_are_the_stored_cases():
         r = c["rails"]
         t90 = next(t for t, v in zip(r["t_ms"], r["v1v8"]) if v >= 0.9 * 1.8)
         assert abs(t90 - s["t_up90_ms"]["1V8"]) < 0.3, (name, t90)
+
+
+def test_order_is_counted_only_where_the_rails_came_up():
+    """The power-up order is counted over the cases where every FPGA rail reached 90 % (a case where 3V3D never comes up
+    neither holds nor breaks it), and each removal pair over the cases where both rails came up: a rail that was never up has
+    no fall (its stored 10 % time is the removal instant), so its fall facts are empty. Counted again here from powerup.json."""
+    sf = {k: v["value"] for k, v in json.loads((HERE / "sim" / "facts.json").read_text()).items()}
+    pu = json.loads((HERE / "sim" / "powerup.json").read_text())
+    rails = ("1V0", "1V8", "3V3D")
+    for fix in ("none", "chosen"):
+        sub = [s for t, s in pu["sets"]["main"].items() if t.endswith("_" + fix)]
+        up = [s for s in sub if all(s["t_up90_ms"][k] is not None for k in rails)]
+        assert sf["n_all_up_%s" % fix] == len(up) == len(sub) - sf["never_up_%s" % fix]
+        assert sf["order_up_ok_%s" % fix] == sum(1 for s in up if s["t_up90_ms"]["1V0"] < s["t_up90_ms"]["1V8"] < s["t_up90_ms"]["3V3D"])
+        both = [s for s in sub if s["t_up90_ms"]["3V3D"] is not None]
+        assert sf["n_both_up_3v3d_1v0_%s" % fix] == len(both)
+        assert sf["n_off_3v3d_after_1v0_%s" % fix] == sum(1 for s in both if s["t_fall10_ms"]["3V3D"] > s["t_fall10_ms"]["1V0"])
+        assert sf["n_off_1v8_after_1v0_%s" % fix] == sum(1 for s in sub if s["t_fall10_ms"]["1V8"] > s["t_fall10_ms"]["1V0"])
+    assert sf["never_up_none"] > 0 and sf["n_all_up_none"] < sf["n_cases_main"]       # the case the counts exist for
+    # x_vfmin: 3V3D never came up, so no fall time is stated for it (it would be the removal instant, T_OFF)
+    assert sf["vfmin_u17s_u18s_ldos_t90_3v3d_ms"] is None and sf["vfmin_u17s_u18s_ldos_fall10_3v3d_ms"] is None
+    # the register and the deck state the count over the cases where every rail came up, never "all 48"
+    reg = (ROOT / "analysis" / "30_requirements" / "findings_register.yaml").read_text()
+    p25 = reg.split("- id: P25", 1)[1].split("- id: P26", 1)[0]
+    assert "%d of the %d cases where every rail came up" % (sf["order_up_ok_none"], sf["n_all_up_none"]) in p25
+    assert "in all 48 cases" not in p25 and "holds in all" not in p25
+    deck = (HERE / "deck.yaml").read_text()
+    assert "3V3D in every case" not in deck and "of %d cases, with and without" % sf["n_cases_main"] not in deck
+
+
+def test_the_deck_quotes_figure_23_typical_and_the_largest_agreement_difference():
+    """The LD39200 start-up the tree uses is Figure 23's typical time at every corner (powerup.LD_T90_MS), so no start-up
+    corners are quoted; the tree's agreement with the analytic engine is the largest absolute difference."""
+    import yaml
+    sf = {k: v["value"] for k, v in json.loads((HERE / "sim" / "facts.json").read_text()).items()}
+    assert "ld_t90_fast_ms" not in sf and "ld_t90_slow_ms" not in sf
+    assert abs(sf["ld_t90_tree_ms"] - sf["ld_fig23_t90_ms"]) < 1e-9
+    for f in ("figures.py", "deck_methods.py", "verdicts.py"):
+        assert "T90_LD_MS[" not in (HERE / f).read_text(), f
+    slides = yaml.safe_load((HERE / "deck.yaml").read_text())["slides"]
+    text = json.dumps(slides)
+    assert "start-up %.2f ms to 90 %%" % sf["ld_t90_tree_ms"] in text and "no spread published" in text
+    worst = max(abs(sf["agree_t90_%s_ms" % r]) for r in ("1v0", "1v8", "3v3d"))
+    assert "within %.2f ms" % worst in text

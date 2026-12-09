@@ -133,11 +133,22 @@ def timing_down(C, out):
         ax.plot(x, w_n[k], color=RAIL_COL[k], lw=2.0)
         ax.plot(xf, w_f[k], color=RAIL_COL[k], lw=1.4, ls="--")
     _shade(ax, w_n["t_ms"], w_n, w_f, lim, ("ainpa", "clka", "oea"), x=lambda v: v - t_off)
+    # the interval 1V8 stays up after 1V0: from 1V0 at 10 % (located on the trace) for the stored fact's length. The trace case is
+    # the worst case of that fact, so the arrow's end falls where 1V8 reaches 10 %; both points are marked on their traces and
+    # joined by thin guides to the arrow, which sits above every trace (all rails are under 2 V by then)
+    assert C.CASE_DOWN + "_none" == S["worst_off_1v8_case"], (C.CASE_DOWN, S["worst_off_1v8_case"])
     lv = C.FALL_FRAC
-    a = _cross(x, w_n["v1v0"], lv * max(w_n["v1v0"]), False)
-    bb = _cross(x, w_n["v1v8"], lv * max(w_n["v1v8"]), False)
-    ax.annotate("", xy=(bb, 0.35), xytext=(a, 0.35), arrowprops=dict(arrowstyle="<->", color="black", lw=1.4))
-    ax.text((a + bb) / 2, 0.45, f"1V8 up {S['off_1v8_after_1v0_none_ms']:.1f} ms after 1V0", ha="center", fontsize=FS - 1)
+    v0, v8 = lv * max(w_n["v1v0"]), lv * max(w_n["v1v8"])
+    a = _cross(x, w_n["v1v0"], v0, False)
+    bb = a + S["off_1v8_after_1v0_none_ms"]
+    y_ar = 0.62 * max(w_n["v3v3d"])
+    for xx, yy, col in ((a, v0, RAIL_COL["v1v0"]), (bb, v8, RAIL_COL["v1v8"])):
+        ax.plot([xx, xx], [yy, y_ar], color="black", lw=0.9, ls=":", zorder=4)
+        ax.plot([xx], [yy], "o", color=col, mec="black", ms=6, zorder=5)
+    ax.annotate("", xy=(bb, y_ar), xytext=(a, y_ar),
+                arrowprops=dict(arrowstyle="<->", color="black", lw=1.4, shrinkA=0, shrinkB=0), zorder=5)
+    ax.text((a + bb) / 2, y_ar + 0.08, f"1V8 up {S['off_1v8_after_1v0_none_ms']:.1f} ms after 1V0\n(each at {lv * 100:.0f} % of its level)",
+            ha="center", va="bottom", fontsize=FS - 1)
     ax.set_xlim(x[0], x[-1])
     ax.set_ylim(0, 3.9)
     ax.set_xlabel("time after 12 V is removed (ms)", fontsize=FS)
@@ -190,6 +201,31 @@ def pins(C, out):
     axs[0].set_ylabel(f"margin inside VDD + {S['lim_pin_over_v']:.1f} V (V)\nbelow zero: over the limit", fontsize=FS)
     fig.legend(*axs[0].get_legend_handles_labels(), loc="lower center", ncol=3, fontsize=FS - 1, frameon=False)
     save(fig, out, rect=(0, 0.07, 1, 1))
+
+
+FS_ITEM = 14                  # the item slide's single chart: 12 pt or more once scaled into the slide's figure box
+
+
+def pins_item(C, out):
+    """The item slide's chart: the worst margin of each pin group inside VDD + 0.3 V, as built and with all three fixes, at
+    power-up and at removal (one panel, sized for the figure box of an item slide)."""
+    S = C.S
+    rows = [(f"{lab}, {phl}", grp, ph) for grp, lab, _ in (("analog", "analog", 0), ("clock", "clock, MUX", 0), ("control", "enable, shutdown", 0))
+            for ph, phl in (("up", "power-up"), ("down", "removal"))]
+    fig, ax = plt.subplots(figsize=(5.6, 4.6))
+    for j, (vn, col, lab) in enumerate((("none", RED, "as built"), ("all", GREEN, "all three fixes"))):
+        ax.barh([i + 0.2 * (2 * j - 1) for i in range(len(rows))], [S[f"port_{vn}_{g}_{ph}_margin_v"] for _, g, ph in rows],
+                height=0.38, color=col, label=lab)
+    ax.axvline(0, color="black", lw=1.8)
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels([r[0] for r in rows], fontsize=FS_ITEM - 1)
+    ax.invert_yaxis()
+    ax.tick_params(axis="x", labelsize=FS_ITEM - 1)
+    ax.set_xlabel(f"margin inside VDD + {S['lim_pin_over_v']:.1f} V (V)\nbelow zero: over the limit", fontsize=FS_ITEM)
+    ax.legend(fontsize=FS_ITEM - 1, frameon=False, loc="upper center", bbox_to_anchor=(0.4, 1.16), ncol=2)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.grid(alpha=0.25, axis="x")
+    save(fig, out)
 
 
 def clamp(C, out):
@@ -331,7 +367,8 @@ def ramps(C, out):
     for i, (n, lo, hi) in enumerate(items):
         ok = lo_l <= lo and hi <= hi_l
         ax.barh(i, max(hi - lo, lo * 0.15), left=lo, color=GREEN if ok else RED, height=0.5, zorder=3, ec="black" if hi - lo < lo * 0.15 else None)
-        ax.text(hi * 1.25, i, f"{lo:.3g} to {hi:.3g} ms", va="center", fontsize=FS - 1)
+        nd = 3 if hi < 1 else 1               # as the slides print the same range: 0.143 to 0.149 ms, 2.4 to 13.0 ms
+        ax.text(hi * 1.25, i, f"{lo:.{nd}f} to {hi:.{nd}f} ms", va="center", fontsize=FS - 1)
     ax.axvspan(lo_l / 100, lo_l, color="#f2d7d5", zorder=0)
     ax.axvspan(hi_l, hi_l * 100, color="#f2d7d5", zorder=0)
     ax.set_xscale("log")
@@ -435,7 +472,7 @@ def order(C, out):
         ax.barh(i, hi - lo, left=lo, color=cols[k], height=0.5)
         ax.text(hi + 1.5, i, f"{lo:.1f} to {hi:.1f} ms", va="center", fontsize=FS - 1)
     ax.set_yticks(range(3))
-    ax.set_yticklabels(["1V0 at 90 %", "1V8 at 90 %", "3V3D at 90 %"], fontsize=FS - 1)
+    ax.set_yticklabels(["1V0 at 90 %", "1V8 at 90 %", f"3V3D at 90 %\n({S['n_all_up_none']} cases; never in {S['never_up_none']})"], fontsize=FS - 1)
     ax.invert_yaxis()
     ax.axvline(S["asm_t_off_ms"], color=RED, lw=1.8)
     ax.text(S["asm_t_off_ms"] - 1, 2.35, "12 V removed", color=RED, fontsize=FS - 1, ha="right")
@@ -450,6 +487,7 @@ def all_charts(C):
     timing_up(C, B / "timing_up.png")
     timing_down(C, B / "timing_down.png")
     pins(C, B / "pins.png")
+    pins_item(C, B / "pins_item.png")
     clamp(C, B / "clamp.png")
     criterion(C, B / "criterion.png")
     leftover(C, B / "leftover.png")

@@ -99,7 +99,7 @@ slides:
     - converter datasheet, minimum and maximum
     - 8 power corners
   - - Regulator corner
-    - 'fast: input start 3.89 V, enable 0.5 V, start-up 0.1 ms; slow: 4.50 V, 1.2 V, 0.3 ms'
+    - 'fast: input start 3.89 V, enable 0.5 V; slow: 4.50 V, 1.2 V; LD39200 start-up 0.18 ms to 90 % at both (Figure 23 typical: no spread published)'
     - regulator datasheets
     - with the soft starts
   - - Bypass capacitor and divider
@@ -206,7 +206,7 @@ slides:
   - - Validity range
     - 12 V applied in 1.0 ms and removed at once; one 12 V level; typical loads; behavioural bucks and regulators; pin currents only to the bracket of the assumed diodes.
   - - Believable?
-    - 'Start-up: yes, it reproduces the vendor''s curve. Tree: its times agree with the hand engine within -0.05 ms.'
+    - 'Start-up: yes, it reproduces the vendor''s curve. Tree: its 90 % times agree with the hand engine within 1.18 ms (the largest difference, on 3V3D, as on the Timing calculation slide).'
   - - What settles it
     - A scope on 1V8, 3V3D and one analog input of the first board at power-up and removal.
   sources: analysis/32_sequencing/sim/startup.json (fig24), timing.json (agreement); st-ld39200-datasheet p.13 Figure 24
@@ -331,7 +331,7 @@ slides:
   - - Method
     - One LTspice transient of the whole tree per case, 12 V applied at zero and removed at once at 150 ms; 48 cases as built.
   - - Parts included
-    - 'The three bucks, the seven regulators, the two supervisors (boxed: the regulators of the enable chain and U50), the IF amplifier U45, the clock buffer U6 and the eleven driven pins of the ADC U8.'
+    - 'The three bucks, the seven regulators, the two supervisors (pictured: the enable chain U50, U23, U51, U25), the IF amplifier U45, the clock buffer U6 and the eleven driven pins of the ADC U8.'
   - - Inputs
     - The netlist (every rail, enable and pull-up); the load of each rail from the power analysis; the ADC's limits; the clamp diodes (assumed).
   - - Conditions
@@ -342,7 +342,7 @@ slides:
   val_w: 5.6
   fig_h: 4.8
   figure: m_sch_m3.png
-  caption: 'The enable chain of the tree: U23, U24, U25 and the supervisors.'
+  caption: 'The enable chain, one crop of the power sheet per part: U50 enables U23 (1V8), U51 enables U25 (3V3D).'
   sources: analysis/32_sequencing/powerup.py; sim/powerup.json; sim/powerup_asbuilt.cir
 - layout: table
   title: 'Whole tree: where each part''s model comes from'
@@ -361,7 +361,8 @@ slides:
   tag: 'Method 3: Whole tree'
   figure: order.png
   bullets:
-  - 1V0, then 1V8, then 3V3D in every case; the waveforms of the worst cases are the timing diagrams (slides 5 and 6), the worst case of each result is on slide 8.
+  - 1V0, then 1V8, then 3V3D in 44 of the 44 cases where every rail came up; in the other 4 3V3D never comes up (slide 48). The timing diagrams are slides 5 and 6; the worst case of each result is on slide
+    8.
   sources: analysis/32_sequencing/sim/powerup.json (main)
   width: 10.4
 - layout: steps
@@ -681,7 +682,7 @@ slides:
       small: Slide 50
   - n: 9
     title: FPGA rails fall in the wrong order at removal
-    why: 'Dependents: 3V3D also after 1V0, by up to 3.0 ms; every case'
+    why: 'Dependents: 1V8 after 1V0 in 48 of 48 cases; 3V3D after 1V0 in 20 of the 44 where it came up, by up to 3.0 ms'
     boards:
       text: 1V8 4.2 ms after 1V0
     change: Decision needed
@@ -701,7 +702,7 @@ slides:
     title: Everything else checked
     why: Power-up order, 1V0 ramp, VCCO minus VCCAUX, flash ready, U39 not back-powered, clamp-diode current
     boards:
-      text: order kept, gaps of at least 12.8 ms
+      text: order kept in 44 of 44 with every rail up
     change: Meets
     bought:
       text: No action
@@ -844,8 +845,8 @@ slides:
   gap: 0.08
   val_w: 6.2
   fig_h: 4.6
-  figure: pins.png
-  caption: Margin of each pin group inside its limit, per fix set; below zero is over.
+  figure: pins_item.png
+  caption: 'Worst margin of each pin group inside its limit, as built and with all three fixes; below zero is over. Every fix set: slide 25.'
   sources: analysis/32_sequencing/sim/port.json, powerup.json; adi-ltc2293-2292-2291-datasheet p.2; docs/findings.md N4 to N6
 - layout: summary
   title: Enables from 3V0 start 3V3A 0.09 ms after 3V0
@@ -1133,11 +1134,12 @@ slides:
   tag: Requirement 6
   rows:
   - - Finding
-    - '1V0 falls before 1V8 and 3V3D in 48 of 48 cases, with and without the fixes: 1V8 by up to 4.2 ms, 3V3D by up to 3.0 ms.'
+    - 1V0 falls before 1V8 in 48 of 48 cases, by up to 4.2 ms, and before 3V3D in 20 of the 44 cases where 3V3D came up, by up to 3.0 ms (in the other 4 it was never up).
   - - Why it matters
     - 'With VCCINT down first the FPGA''s I/Os are not held 3-stated as its datasheet recommends: pins may drive while the core is off.'
   - - Result
-    - With the fixes 4.1 and 3.0 ms; an adapter's 1000 uF left on 12 V slows the fall, the order stays wrong. VCCO minus VCCAUX peaks at 1.61 V against 2.625 V.
+    - With the fixes 1V8 after 1V0 in 48 of 48 (4.1 ms), 3V3D after 1V0 in 20 of 44 (3.0 ms) and after 1V8 in 10; an adapter's 1000 uF left on 12 V slows the fall, the order stays wrong. VCCO minus VCCAUX
+      peaks at 1.61 V against 2.625 V.
   - - Limit
     - 'The reverse of the power-up order: a recommendation of the FPGA''s datasheet, not an absolute rating.'
   - - Margin
@@ -1202,7 +1204,7 @@ slides:
   - 2.8
   rows:
   - - Power-up order of the FPGA rails
-    - 1V0, 1V8, 3V3D in every case
+    - 1V0, 1V8, 3V3D in 44 of the 44 cases where every rail came up; in the other 4 3V3D never comes up (U51 does not release) (slide 48)
     - recommendation
     - gaps of at least 23.0 and 12.8 ms
   - - Ramp of 1V0

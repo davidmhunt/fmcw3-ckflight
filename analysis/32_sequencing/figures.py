@@ -157,6 +157,16 @@ ST = {
 }
 ST_FIX = {"en": DECIDE, "f4e": DECIDE}
 C_NS = None
+# the tree model against the analytic engine: the largest absolute difference of the 90 % times (timing.agreement is signed)
+AGREE_RAIL, AGREE_MS = max(((r, abs(S[f"agree_t90_{r.lower()}_ms"])) for r in ("1V0", "1V8", "3V3D")), key=lambda x: x[1])
+# the power-up order counted over the cases where every rail came up; the removal pairs over the cases where both rails came up
+N_ALL_UP, N_NEVER_UP = S["n_all_up_none"], S["never_up_none"]
+
+
+def order_up_text():
+    """The power-up order, as a count over the cases where every FPGA rail came up, and what happens in the others."""
+    return (f"1V0, 1V8, 3V3D in {S['order_up_ok_none']} of the {N_ALL_UP} cases where every rail came up; "
+            f"in the other {N_NEVER_UP} 3V3D never comes up (U51 does not release)")
 
 
 # ---------------------------------------------------------------------------------------------------- the report's facts
@@ -180,6 +190,13 @@ def report_facts():
         "u50_lo": f("u50_release_none_lo_ms", 0), "u50_hi": f("u50_release_none_hi_ms", 0),
         "vcco_max": f("vcco_minus_vccaux_max_none_v", 2), "vcco_lim": f"{S['lim_vcco_vccaux_v']:g}",
         "off_1v8_1v0": f("off_1v8_after_1v0_none_ms"), "n_off_bad": S["n_off_bad_none"],
+        "order_up_ok": S["order_up_ok_none"], "n_all_up": N_ALL_UP, "never_up": N_NEVER_UP,
+        "n_off_1v8": S["n_off_1v8_after_1v0_none"], "n_both_1v8": S["n_both_up_1v8_1v0_none"],
+        "n_off_3v3d": S["n_off_3v3d_after_1v0_none"], "n_both_3v3d": S["n_both_up_3v3d_1v0_none"],
+        "off_3v3d_1v0": f("off_3v3d_after_1v0_none_ms"),
+        "r3v3d_c_typ": f("ramp_3v3d_typ_c_uf"), "r3v3d_icap": f("ramp_3v3d_typ_icap_peak_a"), "r3v3d_iavail": f("ramp_3v3d_iavail_a"),
+        "r3v3d_tilim": f("ramp_3v3d_typ_tilim_ms", 3), "r3v3d_tilim_max": f("ramp_3v3d_max_tilim_ms", 2),
+        "r3v3d_noilim": f("ramp_3v3d_typ_noilim_ms", 3), "isc": f("ld_isc_a"),
         "ain_up_over": fa("port_none_analog_up_margin_v", 2), "ain_dn_over": fa("port_none_analog_down_margin_v", 2),
         "ain_up_ma": f("port_none_analog_up_i_ma", 0), "ain_dn_ma": f("port_none_analog_down_i_ma", 1),
         "ain_up_ms": f"{S['pin_ainpa_up_tover_none_us'] / 1000:.1f}",
@@ -219,8 +236,9 @@ def checks(F):
     rt = LIM.LIMIT_TYPE["ramp_ms"]
     rows = [
         ["Power-up order 1V0, then 1V8, then 3V3D (90 % points)", f"in this order ({LIM.LIMIT_TYPE['power_on_order']})",
-         f"in order in every case; gaps of at least {f('gap_1v0_1v8_min_none_ms')} and {f('gap_1v8_3v3d_min_none_ms')} ms",
-         MEETS if not S["order_up_bad_none"] else GAP, "DS181 p.8"],
+         f"in order in {S['order_up_ok_none']} of the {N_ALL_UP} cases where every rail came up (3V3D never up in {N_NEVER_UP}); "
+         f"gaps of at least {f('gap_1v0_1v8_min_none_ms')} and {f('gap_1v8_3v3d_min_none_ms')} ms",
+         MEETS if S["order_up_ok_none"] == N_ALL_UP else GAP, "DS181 p.8"],
         ["Ramp time of 1V0 (U17)", f"{lo:g} to {hi:.0f} ms ({rt})", f"{f('ramp_1v0_none_lo_ms')} to {f('ramp_1v0_none_hi_ms')} ms",
          MEETS if S["ramp_1v0_none_ok"] else GAP, "DS181 Table 7 p.9"],
         ["Ramp time of 1V8 (U23, C97 charging through R45)", f"{lo:g} to {hi:.0f} ms ({rt})",
@@ -234,7 +252,8 @@ def checks(F):
         ["VCCO minus VCCAUX", f"at most {S['lim_vcco_vccaux_v']:g} V ({LIM.LIMIT_TYPE['vcco_minus_vccaux_v']})",
          f"{f('vcco_minus_vccaux_max_none_v', 2)} V peak", judge(S["margin_vcco_v"]), "DS181 p.8"],
         ["12 V removal: rails fall in the reverse order", f"3V3D, 1V8, 1V0 ({LIM.LIMIT_TYPE['power_on_order']})",
-         f"wrong in {S['n_off_bad_none']} of {S['n_cases_main']} cases; 1V8 up to {f('off_1v8_after_1v0_none_ms')} ms after 1V0", ST["order"], "DS181 p.8"],
+         f"wrong in {S['n_off_bad_none']} of {S['n_cases_main']} cases; 1V8 up to {f('off_1v8_after_1v0_none_ms')} ms after 1V0; 3V3D after 1V0 in "
+         f"{S['n_off_3v3d_after_1v0_none']} of the {S['n_both_up_3v3d_1v0_none']} cases where it came up", ST["order"], "DS181 p.8"],
         ["Analog pins inside the limit, power-up", f"{PINLIM} ({PIN_TYPE})", f"{fa('port_none_analog_up_margin_v', 2)} V over", ST["pins"], "LTC2292 p.2"],
         ["Analog pins inside the limit, 12 V removal", f"{PINLIM} ({PIN_TYPE})", f"{fa('port_none_analog_down_margin_v', 2)} V over", ST["pins"], "LTC2292 p.2"],
         ["Clock and MUX inside the limit, 12 V removal", f"{PINLIM} ({PIN_TYPE})", f"{fa('port_none_clock_down_margin_v', 2)} V over", ST["pins"], "LTC2292 p.2"],
@@ -404,7 +423,8 @@ def deck():
     corner_rows = [
         ["Buck soft start, U17 and U18 with U19", f"{f('lmr_tss_lo_ms')} or {f('lmr_tss_hi_ms')} ms each", "converter datasheet, minimum and maximum",
          f"{S['n_power_corners']} power corners"],
-        ["Regulator corner", f"fast: input start {f('lmr_uvlo_lo_v', 2)} V, enable {f('ld_en_lo_v')} V, start-up {f('ld_t90_fast_ms')} ms; slow: {f('lmr_uvlo_hi_v', 2)} V, {f('ld_en_hi_v')} V, {f('ld_t90_slow_ms')} ms",
+        ["Regulator corner", f"fast: input start {f('lmr_uvlo_lo_v', 2)} V, enable {f('ld_en_lo_v')} V; slow: {f('lmr_uvlo_hi_v', 2)} V, {f('ld_en_hi_v')} V; "
+                             f"LD39200 start-up {f('ld_t90_tree_ms', 2)} ms to 90 % at both (Figure 23 typical: no spread published)",
          "regulator datasheets", "with the soft starts"],
         ["Bypass capacitor and divider", f"C97 {f('c97_min_nF', 0)} to {f('c97_max_nF', 0)} nF; every sign of resistor, reference and ADJ current",
          "tolerance, class, a bounded DC-bias loss", "fast with fast, slow with slow"],
@@ -441,7 +461,8 @@ def deck():
                        ["Predicted", f"Figure 24: {f('fig24_model_ms', 1)} ms to 90 % against {f('fig24_figure_ms', 1)} ms read from the figure, {f('fig24_hand_ms', 1)} ms by hand, {f('fig24_rms_mv', 0)} mV rms over the curve."],
                        ["Upstream board", f"It ran with the analog pins about {fa('port_none_analog_up_margin_v', 1)} V over their limit at every power-up, as the model predicts: consistent, not a validation; nothing of it was measured."],
                        ["Validity range", f"12 V applied in {f('asm_tr12_ms')} ms and removed at once; one 12 V level; typical loads; behavioural bucks and regulators; pin currents only to the bracket of the assumed diodes."],
-                       ["Believable?", f"Start-up: yes, it reproduces the vendor's curve. Tree: its times agree with the hand engine within {max(S['agree_t90_1v0_ms'], S['agree_t90_1v8_ms'], S['agree_t90_3v3d_ms']):.2f} ms."],
+                       ["Believable?", f"Start-up: yes, it reproduces the vendor's curve. Tree: its 90 % times agree with the hand engine within {AGREE_MS:.2f} ms "
+                                       f"(the largest difference, on {AGREE_RAIL}, as on the Timing calculation slide)."],
                        ["What settles it", "A scope on 1V8, 3V3D and one analog input of the first board at power-up and removal."]],
                    "sources": "analysis/32_sequencing/sim/startup.json (fig24), timing.json (agreement); st-ld39200-datasheet p.13 Figure 24"})
     # ---- Methods
@@ -472,12 +493,14 @@ def deck():
             f"{f('adj_u24_min_v', 2)} V against {f('lim_adj_v')} V", "An absolute maximum of three regulators passed at every removal", "Slide @@adj@@"),
         row("r3v3d", "3V3D ramps faster than the FPGA's minimum", "Dependents: none; the regulator's start-up is a typical figure",
             f"{f('ramp_3v3d_none_lo_ms', 3)} ms against {S['lim_ramp_lo_ms']:g} ms", "VCCO outside its window; no failure stated", "Slide @@r3v3d@@"),
-        row("order", "FPGA rails fall in the wrong order at removal", f"Dependents: 3V3D also after 1V0, by up to {f('off_3v3d_after_1v0_none_ms')} ms; every case",
+        row("order", "FPGA rails fall in the wrong order at removal",
+            f"Dependents: 1V8 after 1V0 in {S['n_off_1v8_after_1v0_none']} of {n} cases; 3V3D after 1V0 in {S['n_off_3v3d_after_1v0_none']} of the "
+            f"{S['n_both_up_3v3d_1v0_none']} where it came up, by up to {f('off_3v3d_after_1v0_none_ms')} ms",
             f"1V8 {f('off_1v8_after_1v0_none_ms')} ms after 1V0", "I/Os not held 3-stated as recommended", "Slide @@order@@"),
         row("notyet", "Four results wait for data", "Dependents: ADC output supply above VDD, USB back-power, RF enables before configuration, plug-in current",
             f"output supply {f('ovdd_dn_max_v', 2)} V above VDD", "Each needs a vendor figure or a bench reading", "Slide @@notyet@@"),
         row("rest", "Everything else checked", "Power-up order, 1V0 ramp, VCCO minus VCCAUX, flash ready, U39 not back-powered, clamp-diode current",
-            f"order kept, gaps of at least {f('gap_1v8_3v3d_min_none_ms')} ms", "No action", "Slide @@rest@@")]
+            f"order kept in {S['order_up_ok_none']} of {N_ALL_UP} with every rail up", "No action", "Slide @@rest@@")]
     cnt = {s: sum(r["change"] == s for r in rows) for s in (GAP, MARGINAL, DECIDE, NOTYET)}
     common = {"layout": "outline", "heads": ["#", "Root cause and what depends on it", "Key number", "Status", "Consequence"],
               "col_x": [0.3, 0.85, 6.1, 8.6, 10.5], "col_w": [0.45, 5.2, 2.4, 1.85, 2.7], "row_h": 0.8,
@@ -544,7 +567,7 @@ def deck():
         "The enables from 3V0 (power-up) and the clamp diodes (removal), on the next slides, each with its cost.",
         "Take both; the clock divider is its own item.",
         f"Open: your decisions (decision {D['en']}, decision {D['f4e']})."),
-        "pins.png", "Margin of each pin group inside its limit, per fix set; below zero is over.",
+        "pins_item.png", "Worst margin of each pin group inside its limit, as built and with all three fixes; below zero is over. Every fix set: slide @@m4_pins@@.",
         "analysis/32_sequencing/sim/port.json, powerup.json; adi-ltc2293-2292-2291-datasheet p.2; docs/findings.md N4 to N6"))
     add("en", item("en", f"Enables from 3V0 start 3V3A {f('port_en_en_start_lo_ms', 2)} ms after 3V0", ST_FIX["en"], R(
         f"As built 3V3A, the IF amplifier's supply, starts {fa('port_none_en_start_hi_ms')} to {fa('port_none_en_start_lo_ms')} ms before 3V0 reaches its enable level; enabled from 3V0 it starts {f('port_en_en_start_lo_ms', 2)} to {f('port_en_en_start_hi_ms', 2)} ms after.",
@@ -656,9 +679,12 @@ def deck():
         "ramps.png", "Ramp time of each FPGA rail over the corners against the window.",
         "amd-ds181-artix7-datasheet Table 7 p.9; st-ld39200-datasheet p.13 Figure 23; analysis/32_sequencing/sim/powerup.json; docs/findings.md P23"))
     add("order", item("order", f"1V0 falls first: 1V8 stays up {f('off_1v8_after_1v0_none_ms')} ms longer", ST["order"], R(
-        f"1V0 falls before 1V8 and 3V3D in {S['n_off_bad_none']} of {n} cases, with and without the fixes: 1V8 by up to {f('off_1v8_after_1v0_none_ms')} ms, 3V3D by up to {f('off_3v3d_after_1v0_none_ms')} ms.",
+        f"1V0 falls before 1V8 in {S['n_off_1v8_after_1v0_none']} of {n} cases, by up to {f('off_1v8_after_1v0_none_ms')} ms, and before 3V3D in {S['n_off_3v3d_after_1v0_none']} of the "
+        f"{S['n_both_up_3v3d_1v0_none']} cases where 3V3D came up, by up to {f('off_3v3d_after_1v0_none_ms')} ms (in the other {N_NEVER_UP} it was never up).",
         "With VCCINT down first the FPGA's I/Os are not held 3-stated as its datasheet recommends: pins may drive while the core is off.",
-        f"With the fixes {f('off_1v8_after_1v0_chosen_ms')} and {f('off_3v3d_after_1v0_chosen_ms')} ms; an adapter's {f('asm_adapter_uf', 0)} uF left on 12 V slows the fall, the order stays wrong. VCCO minus VCCAUX peaks at {f('vcco_minus_vccaux_max_none_v', 2)} V against {S['lim_vcco_vccaux_v']:g} V.",
+        f"With the fixes 1V8 after 1V0 in {S['n_off_1v8_after_1v0_chosen']} of {n} ({f('off_1v8_after_1v0_chosen_ms')} ms), 3V3D after 1V0 in {S['n_off_3v3d_after_1v0_chosen']} of "
+        f"{S['n_both_up_3v3d_1v0_chosen']} ({f('off_3v3d_after_1v0_chosen_ms')} ms) and after 1V8 in {S['n_off_3v3d_after_1v8_chosen']}; an adapter's {f('asm_adapter_uf', 0)} uF left on 12 V slows the fall, the order stays wrong. "
+        f"VCCO minus VCCAUX peaks at {f('vcco_minus_vccaux_max_none_v', 2)} V against {S['lim_vcco_vccaux_v']:g} V.",
         f"The reverse of the power-up order: a {LIM.LIMIT_TYPE['power_on_order']} of the FPGA's datasheet, not an absolute rating.",
         f"{f('off_1v8_after_1v0_none_ms')} ms the wrong way; no corner reverses it.",
         mref(3),
@@ -681,7 +707,7 @@ def deck():
                    "sources": "analysis/32_sequencing/uncovered.py, sim/uncovered.json; ftdi-ft2232h p.47-48; docs/findings.md P28 to P31"})
     add("rest", {"layout": "table", "title": "The rest meets its limits", "tag": TAG_12V, "size": 12, "max_h": 4.8,
                  "head": ["Check", "Result", "Limit", "Margin"], "widths": [3.2, 3.4, 3.2, 2.8], "rows": [
-                     ["Power-up order of the FPGA rails", f"1V0, 1V8, 3V3D in every case", LIM.LIMIT_TYPE["power_on_order"],
+                     ["Power-up order of the FPGA rails", f"{order_up_text()} (slide @@u51@@)", LIM.LIMIT_TYPE["power_on_order"],
                       f"gaps of at least {f('gap_1v0_1v8_min_none_ms')} and {f('gap_1v8_3v3d_min_none_ms')} ms"],
                      ["Ramp of 1V0", f"{f('ramp_1v0_none_lo_ms')} to {f('ramp_1v0_none_hi_ms')} ms", f"{S['lim_ramp_lo_ms']:g} to {f('lim_ramp_hi_ms', 0)} ms",
                       f"inside at both ends"],
@@ -745,6 +771,8 @@ def deck():
         m = re.match(r"Method (\d+):", str(s.get("tag", "")))
         if m and m_a < i - 1 < m_b:
             table.setdefault(f"m{m.group(1)}", i)
+        if s.get("figure") == "pins.png":          # Method 4's chart of every fix set, which the pins item refers to
+            table.setdefault("m4_pins", i)
     return [_subst(s, table) for _, s in slides]
 
 

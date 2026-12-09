@@ -93,8 +93,9 @@ def loads_a(pon: bool) -> dict:
     return ld
 
 
-def ldo_ramp(t0, cc: dict, vnom: float, vin: float, cout_f: float, iload: float, fit: dict, byp=True, t_end=0.25):
-    """Output of one LD39200 enabled at t0 (s): time axis and VOUT. cc = startup corner (r1, r2, vref, iadj, c)."""
+def ldo_ramp(t0, cc: dict, vnom: float, vin: float, cout_f: float, iload: float, fit: dict, byp=True, t_end=0.25, isc=None):
+    """Output of one LD39200 enabled at t0 (s): time axis and VOUT. cc = startup corner (r1, r2, vref, iadj, c). Without a
+    bypass capacitor the output follows Figure 23 unless the current limit `isc` (default the sheet's typical ISC) binds."""
     n = int(t_end / DT)
     t = t0 + np.arange(n) * DT
     td, tau = fit["td_us"] * 1e-6, fit["tau_us"] * 1e-6
@@ -108,7 +109,7 @@ def ldo_ramp(t0, cc: dict, vnom: float, vin: float, cout_f: float, iload: float,
             vc += DT * ((vadj[i - 1] / cc["r2"] + cc["iadj"]) - vc / cc["r1"]) / cc["c"]
             v[i] = min(vadj[i] + vc, vin - D.LD_VDO["max"])
     else:
-        isc = D.LD_ISC
+        isc = D.LD_ISC if isc is None else isc
         tgt = vnom * ref
         for i in range(1, n):
             dv = min(tgt[i] - v[i - 1], DT * max(isc - iload * v[i - 1] / vnom, 0.0) / cout_f)
@@ -208,9 +209,17 @@ def ramp_3v3d(inp=None, fit=None) -> dict:
             cf = S.rail_caps_uF(inp, capk)["3V3D"] * 1e-6
             t, v = ldo_ramp(0.0, None, 3.3, 3.81, cf, ld["3V3D"], fit, byp=False, t_end=0.004)
             t01, t90 = cross(t, v, 0.033), cross(t, v, 2.97)
+            # the same ramp with no current limit, and where the limit binds: Figure 23's curve starts at its steepest, so the
+            # charging current C x 3.3 V / tau briefly exceeds ISC minus the load; the output lags the curve for that time only
+            tn, vn = ldo_ramp(0.0, None, 3.3, 3.81, cf, ld["3V3D"], fit, byp=False, t_end=0.004, isc=float("inf"))
+            tgt = 3.3 * (1 - np.exp(-np.clip(tn - fit["td_us"] * 1e-6, 0, None) / (fit["tau_us"] * 1e-6)))
+            lag = v < tgt - 1e-4
             out["cases"]["%s%s" % (capk, "_pon" if pon else "")] = {
                 "c_uF": cf * 1e6, "load_a": ld["3V3D"], "t01_ms": t01 * 1e3, "t90_ms": t90 * 1e3,
-                "ramp_ms": (t90 - t01) * 1e3, "ilim_floor_ms": cf * 2.97 / (D.LD_ISC - ld["3V3D"]) * 1e3}
+                "ramp_ms": (t90 - t01) * 1e3, "ilim_floor_ms": cf * 2.97 / (D.LD_ISC - ld["3V3D"]) * 1e3,
+                "i_cap_peak_a": cf * 3.3 / (fit["tau_us"] * 1e-6), "i_avail_a": D.LD_ISC - ld["3V3D"],
+                "t_ilim_binds_ms": float(lag.sum()) * DT * 1e3,
+                "ramp_no_ilim_ms": (cross(tn, vn, 2.97) - cross(tn, vn, 0.033)) * 1e3}
     return out
 
 

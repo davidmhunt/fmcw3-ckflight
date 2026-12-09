@@ -11,7 +11,7 @@ netlist; each check gives its typical value and its worst case over {{fact:n_cas
 page. The 1-RX board is shelved and is not covered. Nothing under `kicad/` was changed: the three fixes are sized and simulated, not applied, and each is a row
 for the first change list of ana-09.
 
-**The answer.** The order at power-up is right and the supervisors hold it. Grouped by root cause, as in the deck's
+**The answer.** The order at power-up is right in every case where all three FPGA rails come up, and the supervisors hold it (in {{fact:never_up}} cases 3V3D never comes up: U51's release, below). Grouped by root cause, as in the deck's
 bottom line: four are gaps (the converter's pins over their limit as built, the clock pin at its limit in steady state,
 the 1V8 ramp, the ADJ pins at removal); two are marginal (what the three fixes leave at removal, and U51's release at
 the lowest 1V8, where the margin is smaller than its uncertainty); three need your decision (a clamp-current criterion,
@@ -21,9 +21,11 @@ the 3V3D ramp under its minimum, the order at removal); four results wait for a 
   allows {{fact:win_lo}} to {{fact:win_hi}} ms. The slow end is {{fact:ramp_1v8_over_pct}} % over (finding P3 confirmed). By hand the time constant is
   {{fact:tau_u23}} ms (fast / typical / slow) and 90 % comes at {{fact:t90_hand_fast}} / {{fact:t90_hand_typ}} / {{fact:t90_hand_slow}} ms. The earlier report assumed 0.1 to 0.3 ms. C97 at 100 nF gives {{fact:c97_ramp_lo}} to
   {{fact:c97_ramp_hi}} ms; C96 and C99 at 100 nF change nothing for the FPGA.
-- **3V3D ramp.** U25 has no bypass capacitor and rises in {{fact:ramp_3v3d_lo}} to {{fact:ramp_3v3d_hi}} ms, under the {{fact:win_lo}} ms minimum at the fast end (P23, new). 1V0 takes {{fact:ramp_1v0}} ms, inside.
-- **Order.** 1V0, 1V8, 3V3D in {{fact:n_cases}} of {{fact:n_cases}} cases, with gaps of at least {{fact:gap_1v0_1v8_min}} and {{fact:gap_1v8_3v3d_min}} ms; VCCO minus VCCAUX peaks at
-  {{fact:vcco_max}} V against {{fact:vcco_lim}} V. At 12 V removal the rails fall in the wrong order in {{fact:n_off_bad}} of {{fact:n_cases}} cases: 1V8 follows 1V0 by up to {{fact:off_1v8_1v0}} ms (P25, new).
+- **3V3D ramp.** U25 has no bypass capacitor and rises in {{fact:ramp_3v3d_lo}} to {{fact:ramp_3v3d_hi}} ms, under the {{fact:win_lo}} ms minimum at every corner (P23, new). 1V0 takes {{fact:ramp_1v0}} ms, inside.
+- **Order.** 1V0, 1V8, 3V3D in {{fact:order_up_ok}} of the {{fact:n_all_up}} cases where every rail came up, with gaps of at least {{fact:gap_1v0_1v8_min}} and {{fact:gap_1v8_3v3d_min}} ms; in the other
+  {{fact:never_up}} of the {{fact:n_cases}} cases 3V3D never comes up, because U51 does not release at the lowest final 1V8 (P26). VCCO minus VCCAUX peaks at
+  {{fact:vcco_max}} V against {{fact:vcco_lim}} V. At 12 V removal the rails fall in the wrong order in {{fact:n_off_bad}} of {{fact:n_cases}} cases: 1V8 follows 1V0 in {{fact:n_off_1v8}} of {{fact:n_both_1v8}}, by up to {{fact:off_1v8_1v0}} ms,
+  and 3V3D follows 1V0 in {{fact:n_off_3v3d}} of the {{fact:n_both_3v3d}} cases where it came up, by up to {{fact:off_3v3d_1v0}} ms (P25, new).
 - **Converter pins.** As built the analog inputs go {{fact:ain_up_over}} V over VDD + 0.3 V at power-up for {{fact:ain_up_ms}} ms and {{fact:ain_dn_over}} V at removal; CLK goes
   {{fact:clk_dn_over}} V and OE and SHDN {{fact:ctl_dn_over}} V over at removal. The voltage limit is an absolute maximum and decides the verdict. No pin has a continuous clamp-current
   rating: the {{fact:clamp_lim_ma}} mA of Note 3 is a latch-up test (the part did not latch up at it), so the analog clamp current ({{fact:ain_up_ma}} mA) is not judged against it, and its size rests on an assumed
@@ -68,8 +70,10 @@ over-voltage and clamp current therefore rests on that assumption; that the volt
 {{table:limits_used.csv}}
 
 Uncertainties. The fast end of the 1V8 ramp ({{fact:ramp_1v8_lo_bound}} ms) is a bound: the 0402 470 nF capacitor has no DC-bias curve on file, so its capacitance at 1.8 V is bounded rather than known; the figure only matters
-because it is inside the window either way (it would fail only if C97 kept under {{fact:c_min_for_02}} nF). The 3V3D ramp ({{fact:ramp_3v3d_lo}} to {{fact:ramp_3v3d_hi}} ms) is set by U25's own start-up (Figure 23, typical only: the sheet gives no spread), not by its current limit, which
-would allow a faster rise; it is nearly independent of the capacitors, so its uncertainty is the part's start-up, which only the bench shows.
+because it is inside the window either way (it would fail only if C97 kept under {{fact:c_min_for_02}} nF). The 3V3D ramp ({{fact:ramp_3v3d_lo}} to {{fact:ramp_3v3d_hi}} ms) is set by U25's own start-up (Figure 23, typical only: the sheet gives no spread).
+The current limit binds only briefly at the start: Figure 23's curve is steepest there and asks {{fact:r3v3d_icap}} A of the {{fact:r3v3d_c_typ}} uF rail against {{fact:r3v3d_iavail}} A available
+(ISC {{fact:isc}} A typical less the load), so the output lags the curve for {{fact:r3v3d_tilim}} ms ({{fact:r3v3d_tilim_max}} ms at the largest capacitance) and the 1 % to 90 % time is the same as with no limit
+({{fact:r3v3d_noilim}} ms by hand). ISC and Figure 23 are both typical only: a lower real ISC lengthens the ramp, and only the bench shows the real one.
 
 ## 2.1 The simulated circuits and their schematics
 
@@ -109,8 +113,9 @@ The model of Figure 24 reaches 90 % at {{fact:fig24_model}} ms; the figure gives
 ![Timing at 12 V removal: the rails and the driven pins of the ADC at the widest wrong order, as built and with all three fixes](build/timing_down.png){width=100%}
 
 The 90 % points are 1V0 {{fact:t90_1v0}} ms, 1V8 {{fact:t90_1v8}} ms and 3V3D {{fact:t90_3v3d}} ms after 12 V. The two supervisors release {{fact:u50_lo}} to {{fact:u50_hi}} ms after their threshold, which is
-what holds the order; VCCO minus VCCAUX stays at or under {{fact:vcco_max}} V, so the time limit of Table 7 is never reached. At 12 V removal 1V0 falls first and 1V8 and 3V3D follow, the
-reverse of the sheet's recommendation, in {{fact:n_off_bad}} of {{fact:n_cases}} cases. The sheet words the order as a recommendation to keep the I/Os 3-stated, not as a rating.
+what holds the order in the {{fact:n_all_up}} cases where every rail came up (in the other {{fact:never_up}} 3V3D never comes up, P26); VCCO minus VCCAUX stays at or under {{fact:vcco_max}} V, so the time limit of Table 7 is never reached.
+At 12 V removal 1V0 falls first, the reverse of the sheet's recommendation: 1V8 follows it in {{fact:n_off_1v8}} of {{fact:n_both_1v8}} cases and 3V3D in {{fact:n_off_3v3d}} of the {{fact:n_both_3v3d}}
+cases where it came up (a rail that never came up has no fall and is not counted). The sheet words the order as a recommendation to keep the I/Os 3-stated, not as a rating.
 
 # 5. The pins of the converter
 

@@ -724,15 +724,10 @@
   "unit": "A",
   "value": 3.5
  },
- "ld_t90_fast_ms": {
-  "source": "powerup_sim.T90_LD_MS: the LD39200 start-up corners around Figure 23",
+ "ld_t90_tree_ms": {
+  "source": "sim/powerup.json cases params ld_t90: powerup.LD_T90_MS, LD39200 Figure 23 p.13 typical, at every corner; no spread published",
   "unit": "ms",
-  "value": 0.1
- },
- "ld_t90_slow_ms": {
-  "source": "powerup_sim.T90_LD_MS",
-  "unit": "ms",
-  "value": 0.3
+  "value": 0.17610898321913382
  },
  "left_bat_strong_analog_down_v": {
   "source": "sim/powerup.json sweep_bat_strong, fix chosen: over VDD + 0.3 V at removal",
@@ -1044,6 +1039,46 @@
   "unit": "ms",
   "value": 58.14120503929324
  },
+ "n_all_up_chosen": {
+  "source": "sim/powerup.json main, fix chosen: every FPGA rail reached 90 %",
+  "unit": "cases",
+  "value": 44
+ },
+ "n_all_up_none": {
+  "source": "sim/powerup.json main, fix none: every FPGA rail reached 90 %",
+  "unit": "cases",
+  "value": 44
+ },
+ "n_both_up_1v8_1v0_chosen": {
+  "source": "sim/powerup.json main, fix chosen: 1V8 and 1V0 both came up",
+  "unit": "cases",
+  "value": 48
+ },
+ "n_both_up_1v8_1v0_none": {
+  "source": "sim/powerup.json main, fix none: 1V8 and 1V0 both came up",
+  "unit": "cases",
+  "value": 48
+ },
+ "n_both_up_3v3d_1v0_chosen": {
+  "source": "sim/powerup.json main, fix chosen: 3V3D and 1V0 both came up",
+  "unit": "cases",
+  "value": 44
+ },
+ "n_both_up_3v3d_1v0_none": {
+  "source": "sim/powerup.json main, fix none: 3V3D and 1V0 both came up",
+  "unit": "cases",
+  "value": 44
+ },
+ "n_both_up_3v3d_1v8_chosen": {
+  "source": "sim/powerup.json main, fix chosen: 3V3D and 1V8 both came up",
+  "unit": "cases",
+  "value": 44
+ },
+ "n_both_up_3v3d_1v8_none": {
+  "source": "sim/powerup.json main, fix none: 3V3D and 1V8 both came up",
+  "unit": "cases",
+  "value": 44
+ },
  "n_cases_extra": {
   "source": "sim/powerup.json, the mixed, power-on, wall, lowest-1V8 and sweep sets (fix none)",
   "unit": "cases",
@@ -1124,13 +1159,43 @@
   "unit": "cases",
   "value": 96
  },
+ "n_off_1v8_after_1v0_chosen": {
+  "source": "sim/powerup.json main, fix chosen: 1V8 still above 10 % after 1V0 has fallen to 10 %, over the cases where both came up",
+  "unit": "cases",
+  "value": 48
+ },
+ "n_off_1v8_after_1v0_none": {
+  "source": "sim/powerup.json main, fix none: 1V8 still above 10 % after 1V0 has fallen to 10 %, over the cases where both came up",
+  "unit": "cases",
+  "value": 48
+ },
+ "n_off_3v3d_after_1v0_chosen": {
+  "source": "sim/powerup.json main, fix chosen: 3V3D still above 10 % after 1V0 has fallen to 10 %, over the cases where both came up",
+  "unit": "cases",
+  "value": 20
+ },
+ "n_off_3v3d_after_1v0_none": {
+  "source": "sim/powerup.json main, fix none: 3V3D still above 10 % after 1V0 has fallen to 10 %, over the cases where both came up",
+  "unit": "cases",
+  "value": 20
+ },
+ "n_off_3v3d_after_1v8_chosen": {
+  "source": "sim/powerup.json main, fix chosen: 3V3D still above 10 % after 1V8 has fallen to 10 %, over the cases where both came up",
+  "unit": "cases",
+  "value": 10
+ },
+ "n_off_3v3d_after_1v8_none": {
+  "source": "sim/powerup.json main, fix none: 3V3D still above 10 % after 1V8 has fallen to 10 %, over the cases where both came up",
+  "unit": "cases",
+  "value": 0
+ },
  "n_off_bad_chosen": {
-  "source": "sim/powerup.json main, fix chosen: a rail falls out of the reverse order at removal",
+  "source": "sim/powerup.json main, fix chosen: a rail that came up falls out of the reverse order at removal",
   "unit": "cases",
   "value": 48
  },
  "n_off_bad_none": {
-  "source": "sim/powerup.json main, fix none: a rail falls out of the reverse order at removal",
+  "source": "sim/powerup.json main, fix none: a rail that came up falls out of the reverse order at removal",
   "unit": "cases",
   "value": 48
  },
@@ -1393,6 +1458,16 @@
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "cases",
   "value": 0
+ },
+ "order_up_ok_chosen": {
+  "source": "sim/powerup.json main, fix chosen: 1V0, 1V8, 3V3D in order, over the cases where every rail came up",
+  "unit": "cases",
+  "value": 44
+ },
+ "order_up_ok_none": {
+  "source": "sim/powerup.json main, fix none: 1V0, 1V8, 3V3D in order, over the cases where every rail came up",
+  "unit": "cases",
+  "value": 44
  },
  "ovdd_dn_max_v": {
   "source": "sim/uncovered.json worst",
@@ -3014,6 +3089,41 @@
   "unit": "ms",
   "value": 0.14128062617415857
  },
+ "ramp_3v3d_iavail_a": {
+  "source": "timing.ramp_3v3d: ISC typical less the typical 3V3D load",
+  "unit": "A",
+  "value": 3.396049
+ },
+ "ramp_3v3d_ilim_floor_hi_ms": {
+  "source": "timing.ramp_3v3d: C max x 2.97 V / (ISC - load), an average-current floor",
+  "unit": "ms",
+  "value": 0.07392272314092053
+ },
+ "ramp_3v3d_ilim_floor_lo_ms": {
+  "source": "timing.ramp_3v3d: C min x 2.97 V / (ISC - load), an average-current floor",
+  "unit": "ms",
+  "value": 0.012323188269662774
+ },
+ "ramp_3v3d_max_c_uf": {
+  "source": "timing.ramp_3v3d max: Figure 23 typical, ISC typical (seqdata.LD_ISC, no minimum); the 3V3D rail capacitance",
+  "unit": "uF",
+  "value": 84.527
+ },
+ "ramp_3v3d_max_icap_peak_a": {
+  "source": "timing.ramp_3v3d max: Figure 23 typical, ISC typical (seqdata.LD_ISC, no minimum); C x 3.3 V / tau, the curve's initial demand",
+  "unit": "A",
+  "value": 4.5355951219512205
+ },
+ "ramp_3v3d_max_noilim_ms": {
+  "source": "timing.ramp_3v3d max: Figure 23 typical, ISC typical (seqdata.LD_ISC, no minimum); the 1 % to 90 % ramp with no current limit",
+  "unit": "ms",
+  "value": 0.14128062617415857
+ },
+ "ramp_3v3d_max_tilim_ms": {
+  "source": "timing.ramp_3v3d max: Figure 23 typical, ISC typical (seqdata.LD_ISC, no minimum); time the output lags the curve at the limit",
+  "unit": "ms",
+  "value": 0.03
+ },
  "ramp_3v3d_none_hi_ms": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
@@ -3028,6 +3138,26 @@
   "source": "sim/powerup.json main, fix none (48 cases); DS181 Table 7 0.2 to 50 ms",
   "unit": "",
   "value": false
+ },
+ "ramp_3v3d_typ_c_uf": {
+  "source": "timing.ramp_3v3d typ: Figure 23 typical, ISC typical (seqdata.LD_ISC, no minimum); the 3V3D rail capacitance",
+  "unit": "uF",
+  "value": 69.52
+ },
+ "ramp_3v3d_typ_icap_peak_a": {
+  "source": "timing.ramp_3v3d typ: Figure 23 typical, ISC typical (seqdata.LD_ISC, no minimum); C x 3.3 V / tau, the curve's initial demand",
+  "unit": "A",
+  "value": 3.7303414634146344
+ },
+ "ramp_3v3d_typ_noilim_ms": {
+  "source": "timing.ramp_3v3d typ: Figure 23 typical, ISC typical (seqdata.LD_ISC, no minimum); the 1 % to 90 % ramp with no current limit",
+  "unit": "ms",
+  "value": 0.14128062617415857
+ },
+ "ramp_3v3d_typ_tilim_ms": {
+  "source": "timing.ramp_3v3d typ: Figure 23 typical, ISC typical (seqdata.LD_ISC, no minimum); time the output lags the curve at the limit",
+  "unit": "ms",
+  "value": 0.004
  },
  "ro_u6_ohm": {
   "source": "powerup_sim.RO_U6: a typical CMOS output (assumed)",
@@ -3400,9 +3530,9 @@
   "value": 158.230438573269
  },
  "vfmin_u17s_u18s_ldos_fall10_3v3d_ms": {
-  "source": "sim/powerup.json x_vfmin",
+  "source": "sim/powerup.json x_vfmin; never up, so no fall (the stored time is the removal instant)",
   "unit": "ms",
-  "value": 150.0
+  "value": null
  },
  "vfmin_u17s_u18s_ldos_order_off_bad": {
   "source": "sim/powerup.json x_vfmin",

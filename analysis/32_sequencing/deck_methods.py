@@ -54,12 +54,51 @@ def crops(C):
     for key, refs, title in (
             ("m1", ["U23", "R45", "R46", "C97"], "Power sheet, boxed: U23 (the 1V8 regulator), its divider R45, R46 and its bypass capacitor C97"),
             ("m2", ["U50", "R104", "R308"], "Power sheet, boxed: the 1V0 supervisor U50 and the enable pull-ups R308 (U23) and R104 (U25)"),
-            ("m3", ["U23", "U24", "U25", "U50"], "Power sheet, boxed: the regulators of 3V3A, 1V8 and 3V3D and the 1V0 supervisor"),
             ("m4", ["U8", "U39"], "ADC sheet, boxed: the ADC U8 and its supply regulator U39 (the clamp diodes would sit at its pins)"),
             ("m5", ["U22", "U23", "U24", "C96", "C97", "C99"], "Power sheet, boxed: the three adjustable regulators and their bypass capacitors"),
             ("m6", ["U33"], "USB sheet, boxed: the USB bridge U33, whose input the divider R82, R83 feeds from the USB supply")):
         out[key] = pic.sch_crop(sch, refs, C.BUILD / f"m_sch_{key}.png", cache, title=title)
+    # the enable chain sits far apart on the power sheet: one crop per part, tiled, so each refdes stays legible on the slide
+    out["m3"] = tiled_crop(pic, sch, cache, C.BUILD / "m_sch_m3.png", [
+        ("U50", "U50: 1V0 supervisor, enables U23"), ("U23", "U23: the 1V8 regulator (VCCAUX)"),
+        ("U51", "U51: 1V8 supervisor, enables U25"), ("U25", "U25: the 3V3D regulator (VCCO)")])
     return out
+
+
+TILE_PT = 12                  # the label of each tile: 12 pt on the slide (the tiled figure is drawn at the slide's figure box)
+
+
+def tiled_crop(pic, sch, cache, out, items, cols=2):
+    """One schematic crop per (refdes, label) of `items` (tools/pictures.sch_crop, the part boxed in red), tiled `cols` across
+    into one picture sized for the figure box of a summary slide; each tile carries its label."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import re
+    rows = -(-len(items) // cols)
+    parts = []
+    # Ghostscript's txtwrite runs the GND label beside U51 into its reference ("GNDU51"), which the printed-check of
+    # sch_geom (no letter before the reference) refuses; for these crops a reference run into a GND label counts as printed
+    sg = pic.sch_geom()
+    orig = sg.Project.printed
+    sg.Project.printed = lambda self, ref, page: orig(self, ref, page) or re.search(
+        rf"GND{re.escape(ref)}(?![0-9])", self.page_text()[page - 1]) is not None
+    try:
+        for ref, label in items:
+            p = out.with_name(f"{out.stem}_{ref}.png")
+            parts.append((pic.sch_crop(sch, [ref], p, cache, margin=6.0, title=" "), p, label))
+    finally:
+        sg.Project.printed = orig
+    fig, axs = plt.subplots(rows, cols, figsize=(6.4, 4.9))
+    for ax in axs.flat:
+        ax.axis("off")
+    for ax, (_, p, label) in zip(axs.flat, parts):
+        ax.imshow(plt.imread(str(p)))
+        ax.set_title(label, fontsize=TILE_PT, color="#333333")
+    fig.tight_layout()
+    fig.savefig(out, dpi=200)
+    plt.close(fig)
+    return {"tiles": [d for d, _, _ in parts], "out": str(out)}
 
 
 def group_startup(C, pos):
@@ -153,16 +192,16 @@ def group_tree(C, pos):
     out = [what(n, "Whole tree: what was done", [
         ["Question", "In what order and how fast do the rails come up and go down, and what do the ADC's pins see while its supply is down?"],
         ["Method", f"One LTspice transient of the whole tree per case, 12 V applied at zero and removed at once at {f('asm_t_off_ms', 0)} ms; {f('n_cases_main', 0)} cases as built."],
-        ["Parts included", "The three bucks, the seven regulators, the two supervisors (boxed: the regulators of the enable chain and U50), the IF amplifier U45, the clock buffer U6 and the eleven driven pins of the ADC U8."],
+        ["Parts included", "The three bucks, the seven regulators, the two supervisors (pictured: the enable chain U50, U23, U51, U25), the IF amplifier U45, the clock buffer U6 and the eleven driven pins of the ADC U8."],
         ["Inputs", "The netlist (every rail, enable and pull-up); the load of each rail from the power analysis; the ADC's limits; the clamp diodes (assumed)."],
         ["Conditions", f"{f('n_power_corners', 0)} power corners x IF off and at full scale x U39 able or not to sink, and {f('n_sup_ends', 0)} supervisor ends at the fast and slow corner (slide {pos['corners']})."],
         ["Limits of the model", "The bucks and the LD39200 are behavioural (no vendor model); the ADC's clamp diodes are assumed, so the current is bracketed, not known; one 12 V level; typical loads."]],
-        "m_sch_m3.png", "The enable chain of the tree: U23, U24, U25 and the supervisors.",
+        "m_sch_m3.png", "The enable chain, one crop of the power sheet per part: U50 enables U23 (1V8), U51 enables U25 (3V3D).",
         "analysis/32_sequencing/powerup.py; sim/powerup.json; sim/powerup_asbuilt.cir")]
     rows = [["U17, U18, U19 buck converters", "behavioural: soft start and input level; the vendor model is encrypted",
              f"soft start {f('lmr_tss_lo_ms', 1)} to {f('lmr_tss_hi_ms', 1)} ms; starts at {f('lmr_uvlo_lo_v', 2)} to {f('lmr_uvlo_hi_v', 2)} V input"],
             ["U22 to U25 LD39200 regulators", "behavioural: no vendor model; start-up fitted to Figure 23, bypass capacitor as on the board",
-             f"enable {f('ld_en_lo_v', 1)} to {f('ld_en_hi_v', 1)} V; start-up {f('ld_t90_fast_ms', 1)} to {f('ld_t90_slow_ms', 1)} ms to 90 %"],
+             f"enable {f('ld_en_lo_v', 1)} to {f('ld_en_hi_v', 1)} V; start-up {f('ld_t90_tree_ms', 2)} ms to 90 % at every corner (Figure 23 typical; no spread published)"],
             ["U20, U39 LP5907 regulators", "the vendor's transient model", f"turn-on {f('lp_ton_lo_us', 0)} to {f('lp_ton_hi_us', 0)} us"],
             ["U21 TPS7A49 regulator", "behavioural: equation 1 of its datasheet", f"soft start {f('tps_ss_per_nf_ms', 1)} ms per nF, typical only"],
             ["U50, U51 TPS3808 supervisors", "behavioural: threshold, hysteresis, delay, power-on level",
@@ -176,7 +215,8 @@ def group_tree(C, pos):
                 "note": "The circuit is drawn on the system picture (slide %s); the netlist and the LTspice schematic of the as-built tree are committed side by side." % pos["system"],
                 "sources": "analysis/32_sequencing/powerup.py, powerup_sim.py, seqdata.py; sim/powerup_asbuilt.cir and .asc; datasheets per part"})
     out.append(fig_slide(n, "Whole tree: when each FPGA rail reaches 90 %", "order.png", [
-        f"1V0, then 1V8, then 3V3D in every case; the waveforms of the worst cases are the timing diagrams (slides {pos['timing_up']} and {pos['timing_down']}), the worst case of each result is on slide {pos['worst']}."],
+        f"1V0, then 1V8, then 3V3D in {f('order_up_ok_none', 0)} of the {f('n_all_up_none', 0)} cases where every rail came up; in the other {f('never_up_none', 0)} 3V3D never comes up "
+        f"(slide {pos['u51']}). The timing diagrams are slides {pos['timing_up']} and {pos['timing_down']}; the worst case of each result is on slide {pos['worst']}."],
         "analysis/32_sequencing/sim/powerup.json (main)", width=10.4))
     out.append(steps(n, "Whole tree: how to run it and view the results", [
         {"head": "Run the review set or one case", "cmd": "./run --sim-batch python3 analysis/32_sequencing/run.py --review",
