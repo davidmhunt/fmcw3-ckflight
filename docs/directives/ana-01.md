@@ -84,3 +84,9 @@ answered in `docs/findings.md`.
 ## Log
 - 2026-12-08: amended to the 2-RX only (the user shelved the 1-RX, goal rx1-shelved); the 1-RX
   netlist, AD9237 row and per-board results dropped, and BP-27 and BP-28 added to the records step.
+- 2026-12-08: `analysis/12_rail_loads` retired (`fallback: true`, superseded by `31_power`), and
+  `tests/test_rail_loads.py` removed with it (13ee51e): its checks were of the retired 1-RX and
+  2-RX rail model, and their 2-RX content now lives in `tests/test_power.py` against `31_power`.
+- 2026-12-08: commits 2b4f8eb, 2f20a30 and 2edc45d on `friday/analysis` are outside work (plan and
+  deck-standard commits the user directed), not ana-01 work; they carry no `Directive: ana-01`
+  line on purpose (decision relayed by the orchestrating session).

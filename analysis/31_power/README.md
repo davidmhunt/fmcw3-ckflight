@@ -2,7 +2,7 @@
 
 ana-01: the power tree of the 2-RX board (`kicad/`), read from today's netlist: the load on every rail, the bucks,
 regulators, thermal model, temperature audit and the 12 V input, with the report and deck (final state, step 7). Python
-models; no circuit simulation. The folder replaces `analysis/12_rail_loads` (retired: `fallback: true`, its READMEs name
+models; one circuit (the 12 V hot plug) also committed as a SPICE netlist and LTspice schematic. The folder replaces `analysis/12_rail_loads` (retired: `fallback: true`, its READMEs name
 this folder) and the power part of `analysis/16_adc_2rx` (a note in its README; its files stay because other analyses read
 them).
 
@@ -163,7 +163,7 @@ Schematic Editor on the host.
 ## Outputs
 
 - `sim/` (committed): `consumers.json`, `currents.json`, `vccint.json`, `loads.json`, `bucks.json`,
-  `regulators.json`, `thermal.json`, `thermal_geom.json`, `input12v.json`, `fw_power_routed.rpt`; `dcbias_cl21a106.csv` (the DC-bias curve read from the vendor plot).
+  `regulators.json`, `thermal.json`, `thermal_geom.json`, `input12v.json`, `fw_power_routed.rpt`, `sim/hotplug_jack.cir`, `sim/hotplug_jack.asc`, `sim/hotplug_input.cir`, `sim/hotplug_input.asc`; `dcbias_cl21a106.csv` (the DC-bias curve read from the vendor plot).
 - `temperature_audit.csv`, `local_temperature.csv`, `figures.py`, `writeup.md`, `deck.yaml` (committed).
 - `build/` (generated): `*.png`, the tables, `facts.json`; `reports/31_power.pdf`, `.pptx`, `_ppt.pdf` (built, not committed).
 - Findings: `analysis/30_requirements/findings_register.yaml` (P1, P2, P4, P6, P9 answered; P10 to P12, T1 to T6 added),
