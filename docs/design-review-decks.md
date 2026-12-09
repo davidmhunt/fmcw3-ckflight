@@ -15,14 +15,30 @@ deck that sets `standard: design-review` in its `deck.yaml`.
    the board revision is meant.
 2. **Purpose and decisions needed** (one slide). Two short blocks: what this review covers (and
    what it does not, in one line), and the decisions asked of the reviewer, numbered, each one
-   line with the recommendation. If nothing is asked, say so.
+   line with the recommendation. If nothing is asked, say so. Each decision is then one row of
+   a decision table (its own slide when there are more than three): the question as one that can
+   be answered yes or no or by picking an option / the options, each with its cost and its
+   consequence (parts, layout, schedule, what stays at risk) / the recommendation / needed by
+   (a gate) / the evidence slide. Something that only waits for data is not a decision: it goes
+   to Risks and actions.
 3. **Bottom line** (one slide, at most two). One row per item checked (requirement, change, route,
    check): the item in words, its status pill, the margin or key number, and where the evidence is
    (slide number). The status vocabulary is the same in every deck:
    **Meets** (green), **Marginal** (amber, inside 3 dB or 10 % of a limit), **Gap / Fails** (red),
    **Not checked yet** (grey), **Decision needed** (blue), **Information** (no limit applies).
+   No other status words are used anywhere in the deck. Rows that share a root cause are one row
+   with its dependents listed under it, worst first, and each row says the consequence in a few
+   words (what stops working, or what is at risk). The key number is one the analysis stands
+   behind: the limit that is crossed first, or the quantity needed to meet it.
 4. **How it was checked** (one slide): the method in three boxes or a block diagram, and the
    conditions (temperature, supply, corners). Only what a reviewer needs to trust the numbers.
+   Two slides always follow it (audit of 2026-12-08):
+   - **The system picture**: the subsystem as one diagram (the power tree with each rail, its
+     source and its load current; the RF chain with its levels; the clock tree), drawn from the
+     netlist, with every Gap, Marginal and Decision-needed item numbered on it where it sits.
+   - **The corners**: a table of every varied parameter, its range and source, and which
+     combination forms the worst case; and the anchor the model was compared with (the upstream
+     board on hardware, an evaluation-board figure, a limiting case) and how close it came.
 5. **Item slides**, most important first: every Gap, Marginal and Decision-needed item gets its
    own slide; items that simply meet go together in one table slide ("The rest meets its limits").
    Each item slide has:
@@ -30,8 +46,16 @@ deck that sets `standard: design-review` in its `deck.yaml`.
      0.03 dB", not "Level table: TX path" (test: no title starting with "Level table", "Route",
      "Table", "Outline" outside the outline slides);
    - a tag chip naming what it traces to ("Requirement 4", "Change 3"), and the status pill;
-   - on the left a key-value table: Finding / Why it matters / Evidence (the number, limit and
-     margin) / Options / Recommendation / Status (the only place for dates);
+   - on the left a key-value table: Finding / Why it matters (the consequence for the radar, not
+     the mechanism) / Result (typical; worst over tolerance and supply; worst with temperature) /
+     Limit (with its source in words) / Margin / How obtained (one line, and the Methods slide
+     number) / Options (each with its cost) / Recommendation / Status (the only place for dates);
+   - a part is named with its role the first time on a slide ("U22, the 5 V regulator of the
+     PA"), and a requirement tag is followed by the requirement in words;
+   - one status per slide: a slide marked Meets holds no Gap row, and an item whose
+     recommendation is to wait for data is Not checked yet or Decision needed, not Gap;
+   - a Decision-needed item shows what changes with each option (the result against the option
+     or the parameter, in the chart or a small table);
    - on the right one figure: the board image with the part highlighted, the schematic crop, or
      one chart with the limit drawn on it.
 6. **Risks and actions** (one slide): every open item with an owner (You / Analysis / Firmware /
@@ -74,7 +98,18 @@ deck that sets `standard: design-review` in its `deck.yaml`.
 - One idea per slide. A cell holds one sentence; a table on a main slide has at most 12 rows
   (test) and text no smaller than 12 pt (test); longer tables go to Backup.
 - Numbers carry their unit and are not quoted more finely than their uncertainty; a margin is
-  given with its limit ("0.03 dB above the 24.4 dBm requirement").
+  given with its limit ("0.03 dB above the 24.4 dBm requirement"). The same quantity is the same
+  number on every slide: each comes from one fact of the analysis data, never typed twice, and
+  where two slides differ (with and without a load, two supply voltages) the condition is named
+  beside each.
+- A result outside its model's range of validity is not shown as a number in a title, the bottom
+  line or a chart; the valid quantity is shown instead (the cooling needed, not a junction
+  temperature of 324 C).
+- Charts: the limit drawn and labelled, the failing item highlighted, every category labelled, no
+  note printed over an axis or another label, text no smaller than the slide body, and a one-line
+  reading under the chart.
+- No finding ids ("P13"), "the review", "on file" or "the sheet" in the body: say what it is
+  ("the 100 mA assumed for the header"). Ids go in the Sources line.
 - Dates only in a Status row or a footnote; a stock number carries the day of the check, the time
   only in Backup.
 - Only the current board and the current requirements: shelved boards and superseded targets are

@@ -47,7 +47,9 @@ with one command, and the `39_design_review` deck gives the user a decision per 
 - No number in the deck is typed in: each is read from an analysis data file, and a test checks it.
 - `docs/board-changes.md` rows each name their covering analysis, and the earlier text is kept in
   `docs/references/`.
-- The deck has no more than 30 slides.
+- The deck follows `docs/design-review-decks.md`, with its Methods section (a group of slides per
+  evaluation: what was done with the parts pictured, the model, the results, how to run and view
+  it); there is no slide cap.
 
 ## Review
 - Open `reports/39_design_review_ppt.pdf`: the compliance matrix first, then decide each item of
@@ -65,3 +67,5 @@ with one command, and the `39_design_review` deck gives the user a decision per 
 ## Log
 - 2026-12-08: amended to the 2-RX only (the user shelved the 1-RX, goal rx1-shelved); the
   compliance matrix and change list are for the 2-RX alone.
+- 2026-12-08: the slide cap left the Acceptance (the user lifted it: "expanding it as needed");
+  the deck is graded against docs/design-review-decks.md with its Methods section.

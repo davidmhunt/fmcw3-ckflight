@@ -58,7 +58,9 @@ findings R2 and R3 are answered in `docs/findings.md`.
 - R2 and R3 each end confirmed, corrected or closed in `docs/findings.md`, with options.
 - BP-03 to BP-08, BP-16 and BP-17 in docs/board-parameters.md carry this analysis's worst-case
   value and source.
-- The deck has no more than 25 slides.
+- The deck follows `docs/design-review-decks.md`, with its Methods section (a group of slides per
+  evaluation: what was done with the parts pictured, the model, the results, how to run and view
+  it); there is no slide cap.
 
 ## Out of scope
 - Any schematic or firmware change. Bench measurement.
@@ -71,3 +73,5 @@ findings R2 and R3 are answered in `docs/findings.md`.
 - 2026-12-08: amended to the 2-RX only (the user shelved the 1-RX, goal rx1-shelved); the clock
   check is on the 2-RX with and without the ported CLK divider, and BP-03 to 08, 16 and 17 added
   to the records step.
+- 2026-12-08: the slide cap left the Acceptance (the user lifted it: "expanding it as needed");
+  the deck is graded against docs/design-review-decks.md with its Methods section.

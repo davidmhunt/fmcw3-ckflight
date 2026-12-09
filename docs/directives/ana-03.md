@@ -53,7 +53,9 @@ and not assumed, and findings R1, R4, R5, R6, R8 and R9 are answered in `docs/fi
 - R1, R4, R5, R6, R8 and R9 each end confirmed, corrected or closed in `docs/findings.md`.
 - BP-01, BP-02, BP-03, BP-11, BP-22 and BP-23 in docs/board-parameters.md carry this analysis's
   worst-case value and source.
-- The deck has no more than 25 slides.
+- The deck follows `docs/design-review-decks.md`, with its Methods section (a group of slides per
+  evaluation: what was done with the parts pictured, the model, the results, how to run and view
+  it); there is no slide cap.
 
 ## Out of scope
 - The IF stage, the ADC and the range figure (ana-04). Phase noise (ana-06).
@@ -68,3 +70,5 @@ and not assumed, and findings R1, R4, R5, R6, R8 and R9 are answered in `docs/fi
 - 2026-12-08: amended to the 2-RX only (the user shelved the 1-RX, goal rx1-shelved); the 1-RX
   netlist and per-board results dropped, and BP-01, 02, 03, 11, 22 and 23 added to the records
   step.
+- 2026-12-08: the slide cap left the Acceptance (the user lifted it: "expanding it as needed");
+  the deck is graded against docs/design-review-decks.md with its Methods section.

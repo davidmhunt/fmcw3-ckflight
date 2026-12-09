@@ -31,6 +31,11 @@ through the mixer pull-ups and the IF amplifier, noise on the reference clock. I
    amplifier supply through the IF gain of ana-04 to dBFS; noise on the clock supply to reference
    spurs (handed to ana-06).
 4. Compare each with its limit; sweep capacitor tolerance and derating and the bead model spread.
+   Also the load step when the PA is enabled and disabled each chirp (the as-built firmware keys it
+   with the ramp): the dip and overshoot on 5V6 and 5 V (U19 and U22 by their output impedance,
+   the LMR51420 as an averaged model with its stated limits) at the PA, the mixer and U22's
+   input against their operating ranges, and its tone at the chirp rate in the IF band
+   (handed over by the audit of 2026-12-08, `docs/analysis-audit-2026-12-08.md`).
 5. Options, evaluated and not applied: the clock supply from 3V3A or through an RC; FB4 back to
    the original part if it resonates; the 10 V rail with the LP2985A-10 in place of the TPS7A4901
    (the no-layout-change fallback, noise at the tune line only).
@@ -44,7 +49,9 @@ through the mixer pull-ups and the IF amplifier, noise on the reference clock. I
 - The mixer pull-up and IF amplifier path is included, in dBFS at the ADC.
 - The FB4 resonance question has a yes or no with the plot.
 - P5 ends confirmed, corrected or closed in `docs/findings.md`, with options.
-- The deck has no more than 25 slides.
+- The deck follows `docs/design-review-decks.md`, with its Methods section (a group of slides per
+  evaluation: what was done with the parts pictured, the model, the results, how to run and view
+  it); there is no slide cap.
 
 ## Out of scope
 - Layout parasitics and ground return paths (`layout-review`). Any schematic change.
@@ -56,3 +63,7 @@ through the mixer pull-ups and the IF amplifier, noise on the reference clock. I
 ## Log
 - 2026-12-08: amended to the 2-RX only (the user shelved the 1-RX, goal rx1-shelved); the
   per-board paths and results became the 2-RX's, with the LTC2292 at the ADC supply.
+- 2026-12-08: the slide cap left the Acceptance (the user lifted it: "expanding it as needed");
+  the deck is graded against docs/design-review-decks.md with its Methods section.
+- 2026-12-08: the PA load step added to step 4 (audit of 2026-12-08: no directive owned the
+  load-transient response).

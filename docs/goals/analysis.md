@@ -120,6 +120,40 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
   or of the calculation, the results, and how to run it and view the results. The form is in
   `docs/design-review-decks.md` item 7; `tests/test_deck_standard.py` checks it. ana-02 to ana-08
   build theirs as part of their deck step; ana-10 adds them to the ana-01 deck.
+- Audit rules (2026-12-08, from the audit of the ana-01 analysis and deck the user asked for; the
+  record is `docs/analysis-audit-2026-12-08.md`). They hold for ana-03 onward and ana-12 brings
+  ana-01 up to them:
+  - Corners are stated and physical. Each analysis has a corner table (every varied parameter,
+    its range, the source, and which combination forms the worst case), in the writeup and on one
+    deck slide. Every check reports three cases: typical; worst over tolerance, supply and the
+    ambient range; and worst with the local temperature on top. A local temperature used for an
+    electrical corner is clamped at the part's rated maximum: a part hotter than its rating is a
+    thermal finding of ana-01, not an electrical corner, and a result that exists only above the
+    rating is reported as such and is not the headline.
+  - Model validity. Every modelled headline states its range of validity and is compared with an
+    anchor that does not come from the model: the upstream board's behaviour on hardware
+    (`docs/surveys/upstream-survey.md`, the firmware as built), a vendor evaluation-board figure,
+    or a limiting case with a known answer. A number the analysis itself calls "not a prediction"
+    is never a title, a bottom-line row or a finding's evidence; the quantity that is valid (the
+    cooling needed, the margin at the rated temperature) is.
+  - Operating ranges, not only limits of damage. Every supply, input and bias a part of the
+    subsystem receives is checked at the worst case against that part's recommended operating
+    range (and its absolute maximum), with the datasheet page.
+  - What the analysis cannot show is owned. Each item it cannot show (a loop stability, a
+    transient, an unpublished figure) is a row of `docs/findings.md` that names the bench
+    measurement or the data that settles it, so lay-03's bring-up list and ana-09 pick it up.
+  - One source per constant. A datasheet constant is written once, with its sheet and page, and
+    imported everywhere else (the tests included). At least one test per headline uses a second
+    method or a datasheet figure, not the model's own equation with the model's own constants.
+    A model's inputs do not depend on its own outputs through a stored file; where two models
+    feed each other the run order is one command and the iteration is stated.
+  - What-if (the user, 2026-12-08: analyses are opened, run and modified live in a design
+    review). Each evaluation runs alone from the command line and prints its result table. Any
+    target, load, ambient or component value can be overridden for one run without editing a
+    tracked file (`--set name=value`, repeatable; a netlist value by refdes), the run prints what
+    changed against the committed result, and the runbook has a "What if" section with three
+    worked examples. Every number in the writeup and the deck comes from a data file through a
+    fact or a table, so a rerun changes the slides.
 - Archive (the user, 2026-12-08): a superseded analysis folder goes to `analysis/archive/` and its
   report to `reports/archive/` (ana-11 for the folders that exist now; a later directive that
   supersedes a folder archives it the same way).
@@ -142,3 +176,7 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
 - 2026-12-08: the user asked to preview ana-10 now: approved and moved to run after ana-01, on its
   own branch (Land: pr) in a second session while ana-02 runs. ana-11 added and approved, after
   ana-08 (the user's request to archive the superseded analyses and reports).
+- 2026-12-08: audit of the plan, the ana-01 analysis and the decks (the user asked for it;
+  `docs/analysis-audit-2026-12-08.md`): the audit rules added, the slide cap removed from the
+  Acceptance of ana-03 to ana-09, the deck standard amended, and ana-12 (goal `analysis-audit`)
+  added to correct the power analysis in a second clone.
