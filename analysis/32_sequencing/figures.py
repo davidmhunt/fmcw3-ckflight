@@ -220,6 +220,32 @@ F = {
     "n_pins": len(pa), "id_parts": "R309, R310 and D8 to D12",
 }
 F["tau_ms_u23_typ"] = f1(BYP["U23"]["tau_ms"]["typ"])
+# the audit's items the first pass did not cover (uncovered.py: hand items, and sim/uncovered.json for the runs)
+UC = _load("uncovered").hand()
+UW = J("uncovered.json")["worst"]
+F.update({
+    "usb_vth": f"{f2(UC['usb']['vth_v'][0])} to {f2(UC['usb']['vth_v'][2])}", "usb_rth_k": f1(UC["usb"]["rth_ohm"] / 1e3),
+    "usb_i_ma": f1(UC["usb"]["i_into_3v3d_max_ma"]),
+    "usb_load_ma": f"{f2(UC['usb']['load_below_which_3v3d_passes_2v625_ma'][0])} to {f2(UC['usb']['load_below_which_3v3d_passes_2v625_ma'][2])}",
+    "bo_u50": f3(UC["brownout"]["u50_vit_min_v"]), "bo_u51": f3(UC["brownout"]["u51_vit_min_v"]),
+    "bo_tau": f1(UC["brownout"]["tau_ms"]), "bo_res": f2(UC["brownout"]["v_residual_v"]),
+    "bo_short": f0(UC["brownout"]["ramp_shorter_pct"]), "bo_ramp_lo": f1(UC["brownout"]["ramp_1v8_lo_after_ms"]),
+    "flash_ready": f3(UC["flash"]["ready_after_3v3d_start_ms"]), "flash_margin": f1(UC["flash"]["margin_ms"]),
+    "pa_en_v": f2(UC["pa_en"]["v_max"]),
+    "inrush_j": f2(UC["inrush"]["int_q_dv_j"] * 1e3),
+    "inrush_a": " / ".join(f0(x) for x in UC["inrush"]["i_peak_bound_a"].values()),
+    "dip_i": f2(UC["dip3v8"]["i_avg_a"]), "dip_us": f1(UC["dip3v8"]["t_slew_us"]), "dip_v": f2(UC["dip3v8"]["dip_bound_v"]),
+    "dip_c": f1(UC["dip3v8"]["c3v8_min_uf"]),
+    "bat_fdm": f"{f2(UC['bat54']['f_dm_mhz'])} to {f2(UC['bat54']['f_dm_with_mhz'])}",
+    "bat_leak85": f1(UC["bat54"]["leak_offset_mv"][85]), "bat_leak125": f0(UC["bat54"]["leak_offset_mv"][125]),
+    "bat_clk_rc": f2(UC["bat54"]["clk_rc_ns"]),
+    "ovdd_dn_max": f2(max(w["ovdd_minus_vdd_down_max_v"] for w in UW.values())),
+    "ovdd_dn_ms": f1(max(w["ovdd_above_vdd_05_down_ms"] for w in UW.values())),
+    "vdd_up_max": f1(max(w["vdd_minus_ovdd_up_max_v"] for w in UW.values())),
+    "ovdd_steady": f2(min(w["ovdd_minus_vdd_steady_v"] for w in UW.values())),
+    "u39_back": f2(0.3 - max(w["v3v0_minus_v3v8_max_v"] for w in UW.values())),
+    "uc_cases": sum(w["cases"] for w in UW.values()),
+})
 
 
 # ---------------------------------------------------------------------------------------------------- charts
@@ -695,7 +721,7 @@ def deck():
     item("ramp3v3d", "3V3D ramp is under the 0.2 ms minimum", TAG_AMBIENT, GAP, [
         ["Finding", f"3V3D (U25, no bypass capacitor) rises in {F['ramp_3v3d_lo']} to {F['ramp_3v3d_hi']} ms; the FPGA's I/O supply is specified from {F['win_lo']} ms."],
         ["Why", f"The fixed LD39200 has no ADJ pin, so nothing slows its start: the datasheet's Figure 23 gives 0.18 ms to 90 % typically."],
-        ["Evidence", "The 1V0 rail (2.9 to 4.8 ms) and 1V8 are inside the window; only 3V3D is faster than the minimum. U25's current limit charging the 3V3D capacitors sets the time ({F['ramp_3v3d_lo']} to {F['ramp_3v3d_hi']} ms over the capacitor corners)."],
+        ["Evidence", "The 1V0 rail (2.9 to 4.8 ms) and 1V8 are inside the window; only 3V3D is faster than the minimum. U25's own start-up sets the time ({F['ramp_3v3d_lo']} to {F['ramp_3v3d_hi']} ms over the corners), not its current limit or the capacitors."],
         ["Options", "Accept (the sheet states no failure for a fast ramp); or an adjustable LD39200 with a bypass capacitor as on U23 (a part change)."],
         ["Recommendation", "Accept, and record it. The first power-up with a scope on 3V3D shows the real ramp."],
         ["Status", "Open: new finding."]],

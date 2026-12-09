@@ -966,6 +966,111 @@ def test_the_ltspice_readback_comparison_has_teeth(CI):
     assert any("R45" in m for m in CI.readback_diff(cir, re.sub(r"^R45 .*\n", "", lt, flags=re.M)))
 
 
+# ---- ana-02 audit: the items the first pass did not cover (uncovered.py) -------------------------------------------------------
+@pytest.fixture(scope="module")
+def UC():
+    sys.path.insert(0, str(HERE))
+    return _load("uncovered")
+
+
+def test_uncovered_items_read_the_parts_the_board_has(UC, nl):
+    """Every refdes, value and net the hand items rest on, against today's export."""
+    by, comps = nl.byref, nl.comps
+    usb = by["R82"]["1"]
+    assert comps["R82"]["value"] == "4.7k" and comps["R83"]["value"] == "10k"
+    assert {by["J1"][p] for p in ("A4", "A9", "B4", "B9")} == {usb}
+    assert by["R82"]["2"] == by["R83"]["1"] == by["U33"]["59"] and by["R83"]["2"] == "GND"
+    assert sum(1 for r, pins in by.items() for n in pins.values() if n == usb) == 5      # J1 VBUS x4 and R82 only
+    assert by["U33"]["50"] == by["U33"]["20"] == "/3V3D"                                    # FT2232H VREGIN, VCCIO
+    pudc = by["U30"]["L15"]
+    assert "PUDC_B" in pudc and by["R70"]["1"] == pudc and by["R70"]["2"] == "GND" and comps["R70"]["value"] == "0"
+    assert by["R69"]["2"] == pudc and by["R69"]["1"] == "/3V3D" and comps["R69"]["value"] == "DNP"
+    assert by["U30"]["T2"] == "/PA_EN" and comps["R300"]["value"] == "1k" and set(by["R300"].values()) == {"/PA_EN", "GND"}
+    assert by["R118"]["1"] == "/3V3D" and by["R118"]["2"] == by["U40"]["1"] == "/fpga/SPI_CS" and by["U40"]["8"] == "/3V3D"
+    assert comps["L6"]["value"].split()[0] == "33u" and by["L6"]["2"] == "/3V8"
+    assert by["U8"]["32"] == by["U8"]["49"] == "/3V3D" and by["U8"]["7"] == "/fpga/adc/3V0"   # OVDD on 3V3D, VDD on 3V0
+    assert (comps["R45"]["value"], comps["R46"]["value"]) == ("49.9k", "18.7k")
+    assert (UC.R82, UC.R83, UC.R300, UC.R45, UC.R46, UC.L6_H) == (4.7e3, 10e3, 1e3, 49.9e3, 18.7e3, 33e-6)
+
+
+def test_usb_with_12v_absent_by_hand(UC):
+    """Thevenin of R82 / R83 from VBUS: 10 / 14.7 of 4.75 to 5.25 V = 3.231 to 3.571 V behind 3.197 kohm; at most 5.25 / 4.7k
+    = 1.117 mA can reach 3V3D through any path, and 3V3D passes 2.625 V only if all of 3V3D draws under 0.19 to 0.30 mA."""
+    h = UC.hand()["usb"]
+    assert h["rth_ohm"] == pytest.approx(4700 * 10000 / 14700)
+    assert h["vth_v"][0] == pytest.approx(3.2313, abs=1e-4) and h["vth_v"][2] == pytest.approx(3.5714, abs=1e-4)
+    assert h["i_into_3v3d_max_ma"] == pytest.approx(1.117, abs=1e-3)
+    lo, _, hi = h["load_below_which_3v3d_passes_2v625_ma"]
+    assert lo == pytest.approx((3.2313 - 2.625) / 3.1973, abs=2e-3) and hi == pytest.approx(0.296, abs=1e-3)
+
+
+def test_brownout_trips_the_supervisor_before_configuration_is_lost(UC):
+    """U50 trips at 0.84 V x 0.985 = 0.827 V, above VDRINT 0.75 V; U51 at 1.645 V, above VDRI 1.5 V. C97 (517 nF max) through
+    49.9k || 18.7k = 13.60 kohm: tau 7.03 ms, so after U50's 12 ms at most 1.43 V x e^(-12 / 7.03) = 0.26 V is left, and the
+    next 1V8 ramp is about 12 % shorter, still far above 0.2 ms."""
+    h = UC.hand()["brownout"]
+    assert h["u50_vit_min_v"] == pytest.approx(0.8274) and h["u50_above_vdrint_v"] > 0.07
+    assert h["u51_above_vdri_v"] == pytest.approx(1.67 * 0.985 - 1.5)
+    assert h["tau_ms"] == pytest.approx(517e-9 * (49.9e3 * 18.7e3 / 68.6e3) * 1e3, rel=1e-3)
+    assert h["v_residual_v"] == pytest.approx(h["vc97_max_v"] * math.exp(-12 / h["tau_ms"]))
+    assert 0.2 < h["v_residual_v"] < 0.3 and 5 < h["ramp_shorter_pct"] < 15
+    assert h["ramp_1v8_lo_after_ms"] > 0.2 * 40
+
+
+def test_flash_is_ready_long_before_the_power_on_reset_ends(UC):
+    """3V3D ramps in at most 0.149 ms; the flash needs tVSL 20 us after VCC min: ready by 0.169 ms against TPOR 10 ms min."""
+    h = UC.hand()["flash"]
+    assert h["ready_after_3v3d_start_ms"] == pytest.approx(0.1693, abs=1e-3) and h["margin_ms"] > 9.8
+
+
+def test_inrush_bound_from_the_charge_tables(UC):
+    """Lossless LC charge to 12.6 V: (1/2) L I^2 = integral of Q dV (the source gives V Q, the capacitors keep integral V dQ). Six
+    10 uF tables and C89 0.765 uF; integral = 2.39 mJ, so 98 / 69 / 49 A at 0.5 / 1 / 2 uH, against the 5 A continuous of CON2.
+    A linear 1 F capacitor integrates to V^2 / 2: the integrator is exact on a straight table."""
+    assert UC.int_q_dv([(0, 0.0), (10, 10.0)], 4.0) == pytest.approx(8.0)
+    h = UC.hand()["inrush"]
+    assert h["n_tables"] == 6 and h["c_linear_f"] == pytest.approx(0.765e-6)
+    assert h["int_q_dv_j"] == pytest.approx(2.39e-3, rel=0.01)
+    assert h["i_peak_bound_a"]["1.0 uH"] == pytest.approx(math.sqrt(2 * h["int_q_dv_j"] / 1e-6))
+    assert min(h["i_peak_bound_a"].values()) > 9 * h["con2_a"]
+
+
+def test_3v8_dip_and_bat54_side_effects_by_hand(UC):
+    """3V8: 1.86 A average into the largest 3V3D capacitance, L6 slews at (11.4 - 3.8) / 33 uH = 0.23 A/us, 8.1 us to follow,
+    7.5 uC short, 0.195 V on the smallest 38.5 uF. BAT54C: 10 pF per side moves the differential pole 10.49 -> 10.16 MHz
+    (1 / (2 pi x 99.8 ohm x (100 pF + 104 pF / 2))); hot leakage 20 uA x 49.9 ohm = 1.0 mV at 85 C (2 LSB); the CLK divider
+    61.8 ohm x 13 pF = 0.80 ns against the 5 ns high time."""
+    h = UC.hand()
+    d = h["dip3v8"]
+    assert d["slew_a_per_us"] == pytest.approx(7.6 / 33)
+    assert d["dip_bound_v"] == pytest.approx(0.5 * d["i_avg_a"] ** 2 / (d["slew_a_per_us"] * 1e6) / (d["c3v8_min_uf"] * 1e-6))
+    assert 0.15 < d["dip_bound_v"] < 0.25
+    b = h["bat54"]
+    assert b["f_dm_mhz"] == pytest.approx(1e-6 / (2 * math.pi * 99.8 * (100e-12 + 52e-12)), rel=1e-6)
+    assert b["f_dm_with_mhz"] == pytest.approx(1e-6 / (2 * math.pi * 99.8 * (100e-12 + 57e-12)), rel=1e-6)
+    assert b["leak_offset_mv"][85] == pytest.approx(0.998) and b["leak_offset_mv"][85] / b["lsb_mv"] == pytest.approx(2.04, abs=0.01)
+    assert b["clk_rc_ns"] == pytest.approx(68 * 680 / 748 * 13e-3, rel=1e-6) and b["clk_rc_ns"] < b["clk_pw_min_ns"] / 5
+    assert h["pa_en"]["v_max"] == pytest.approx(0.33)
+
+
+def test_ovdd_against_vdd_and_the_bat54_back_power_runs():
+    """sim/uncovered.json (uncovered.py --runs, 96 cases): OVDD rises above VDD at 12 V removal by up to 2.33 V (U39 able to
+    sink) for up to 4.7 ms over 0.5 V, unchanged by the fixes; VDD is above OVDD by up to 3.0 V at power-up until 3V3D comes
+    up; in steady state OVDD - VDD = 0.29 V. 3V0 never exceeds 3V8 (LP5907 VOUT abs max VIN + 0.3 V), with or without the
+    BAT54C. The absolute maximum table of the LTC2292 is stated at OVDD = VDD, so none of this can be judged on the sheet."""
+    d = json.loads((HERE / "sim" / "uncovered.json").read_text())
+    assert {w["cases"] for w in d["worst"].values()} == {32} and len(d["cases"]) == 96
+    for fx, w in d["worst"].items():
+        assert 2.2 < w["ovdd_minus_vdd_down_max_v"] < 2.4, fx
+        assert 4.0 < w["ovdd_above_vdd_05_down_ms"] < 5.0, fx
+        assert 2.9 < w["vdd_minus_ovdd_up_max_v"] < 3.1
+        assert w["ovdd_minus_vdd_steady_v"] == pytest.approx(3.29 - 2.99, abs=0.03)
+        assert w["v3v0_minus_v3v8_max_v"] < 0.3 - 0.29                       # at least 0.29 V inside VIN + 0.3 V
+    assert "OVDD = VDD" in d["ltc2292_abs_max_header"]
+    t = [k for k in d["cases"] if k.endswith("_ti_none")]
+    assert max(d["cases"][k]["ovdd_minus_vdd_down_max_v"] for k in t) == d["worst"]["none"]["ovdd_minus_vdd_down_max_v"]
+
+
 def _expand(tokens):
     out = []
     for t in tokens:

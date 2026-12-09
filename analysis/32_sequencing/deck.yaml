@@ -178,8 +178,8 @@ slides:
   - - Why
     - 'The fixed LD39200 has no ADJ pin, so nothing slows its start: the datasheet''s Figure 23 gives 0.18 ms to 90 % typically.'
   - - Evidence
-    - The 1V0 rail (2.9 to 4.8 ms) and 1V8 are inside the window; only 3V3D is faster than the minimum. U25's current limit charging the 3V3D capacitors sets the time ({F['ramp_3v3d_lo']} to {F['ramp_3v3d_hi']}
-      ms over the capacitor corners).
+    - The 1V0 rail (2.9 to 4.8 ms) and 1V8 are inside the window; only 3V3D is faster than the minimum. U25's own start-up sets the time ({F['ramp_3v3d_lo']} to {F['ramp_3v3d_hi']} ms over the corners),
+      not its current limit or the capacitors.
   - - Options
     - Accept (the sheet states no failure for a fast ramp); or an adjustable LD39200 with a bypass capacitor as on U23 (a part change).
   - - Recommendation

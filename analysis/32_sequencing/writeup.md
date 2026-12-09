@@ -58,7 +58,8 @@ over-voltage and clamp current therefore rests on that assumption; that the volt
 {{table:limits_used.csv}}
 
 Uncertainties. The fast end of the 1V8 ramp ({{fact:ramp_1v8_lo_bound}} ms) is a bound: the 0402 470 nF capacitor has no DC-bias curve on file, so its capacitance at 1.8 V is bounded rather than known; the figure only matters
-because it is inside the window either way (it would fail only if C97 kept under {{fact:c_min_for_02}} nF). The 3V3D ramp ({{fact:ramp_3v3d_lo}} to {{fact:ramp_3v3d_hi}} ms) is set by U25's current limit charging the 3V3D capacitors, so its spread follows their tolerance and DC bias.
+because it is inside the window either way (it would fail only if C97 kept under {{fact:c_min_for_02}} nF). The 3V3D ramp ({{fact:ramp_3v3d_lo}} to {{fact:ramp_3v3d_hi}} ms) is set by U25's own start-up (Figure 23, typical only: the sheet gives no spread), not by its current limit, which
+would allow a faster rise; it is nearly independent of the capacitors, so its uncertainty is the part's start-up, which only the bench shows.
 
 ## 2.1 The simulated circuits and their schematics
 
@@ -146,10 +147,42 @@ Findings this analysis ends or raises:
 
 Decisions: C97 at 100 nF (recommended); the three fixes to the first change list (recommended); accept the 3V3D ramp and the removal order (recommended); a criterion for the clamp current of the converter's pins (10 mA proposed; none is rated).
 
+## 8.1 Further checks the audit added
+
+Each is worked by hand in `uncovered.py` (checked again in `tests/test_sequencing.py`) or run on the tree model ({{fact:uc_cases}} cases, `uncovered.py --runs`, `sim/uncovered.json`).
+
+- **USB plugged, 12 V absent** (P28). VBUS reaches U33 (FT2232H, powered from 3V3D only) through R82 4.7k with R83 10k to ground: {{fact:usb_vth}} V behind {{fact:usb_rth_k}} kohm (VBUS 4.75 to 5.25 V
+  assumed). The CBUS pins are 5 V tolerant and the sheet states no clamp to VCCIO, so a path into 3V3D is not shown. If one exists, at most {{fact:usb_i_ma}} mA flows, and 3V3D (VCCO, with VCCAUX at 0 V) could pass 2.625 V
+  only if all of 3V3D drew under {{fact:usb_load_ma}} mA. A meter on 3V3D with USB plugged and 12 V off settles it.
+- **Brown-out and fast power cycling** (covered). U50 trips at {{fact:bo_u50}} V at the lowest, above VCCINT's data-retention level of 0.75 V (DS181 Table 2), and U51 at {{fact:bo_u51}} V, above VCCAUX's 1.5 V. So a dip deep
+  enough to lose the configuration restarts the chain first. U50 then holds U23 off for at least 12 ms. In that time C97 discharges through R45 and R46 in parallel (time constant {{fact:bo_tau}} ms) to at most {{fact:bo_res}} V,
+  which shortens the next 1V8 ramp by about {{fact:bo_short}} % (the shortest becomes {{fact:bo_ramp_lo}} ms, still far above 0.2 ms).
+- **Monotonic ramp** (covered, with a model limit). UG470 asks that the supplies rise monotonically. In the model no FPGA rail falls back before 90 %, but the bucks are modelled as sources with no inductor or loop, so
+  that is true by construction. By hand: when U25 starts 3V3D it draws about {{fact:dip_i}} A on average from 3V8, and L6 (33 uH) needs {{fact:dip_us}} us to slew to that current. A step to that current therefore dips 3V8 by at most
+  {{fact:dip_v}} V on its smallest capacitance ({{fact:dip_c}} uF). 3V3D is still near 0 V at that moment, so no FPGA rail turns back; 3V0 and 3V3A see the brief dip. The buck's loop is not modelled, so this is a bound.
+- **Flash and configuration timing** (covered). The flash (U40) and its select pull-up (R118) are on 3V3D. The flash is ready {{fact:flash_ready}} ms after 3V3D starts, against the FPGA's power-on reset of at least 10 ms
+  (DS181 p.58): a margin of {{fact:flash_margin}} ms. INIT_B (R117) and PROGRAM_B (R112) pull up to the same rail.
+- **The RF enables with PUDC_B low** (P30, to ana-07 step 3). R70 (0 ohm) is fitted and R69 is not (`parts/final_parts.csv`), so PUDC_B is low. That turns on the SelectIO pull-ups from the moment VCCO comes up until
+  configuration ends (UG470 p.22). PA_EN holds at most {{fact:pa_en_v}} V (330 uA into R300 1k). The mixer's ENBL (U29) and the PLL's CE (U1) have no resistor, so both go high while the PLL makes no LO.
+- **Inrush at 12 V plug-in** (P31). With no loss, the peak current is the square root of 2 x (the integral of Q dV) / L. The integral is {{fact:inrush_j}} mJ to 12.6 V on the input capacitors (their charge curves,
+  `analysis/31_power`), so the peak is {{fact:inrush_a}} A at 0.5 / 1 / 2 uH. CON2 is rated 5 A continuous; no pulse rating for CON2 or FB11 is on file.
+- **OVDD up while VDD is down** (P29). OVDD (3V3D) stays up while VDD (3V0) falls at 12 V removal: it is up to {{fact:ovdd_dn_max}} V above VDD, for up to {{fact:ovdd_dn_ms}} ms above 0.5 V, with or without the fixes. At power-up
+  VDD leads OVDD by up to {{fact:vdd_up_max}} V. Running, OVDD sits {{fact:ovdd_steady}} V above VDD, which the recommended range allows (OVDD 0.5 to 3.6 V). The absolute maximum table is stated at OVDD = VDD and
+  gives nothing for OVDD above VDD, so the sheet cannot judge this; a question to ADI decides it.
+- **What the ported fixes add** (P32).
+  - The BAT54C never back-powers U39: 3V0 stays at least {{fact:u39_back}} V inside 3V8 + 0.3 V (LP5907 absolute maximum).
+  - Each diode adds up to 10 pF, which moves the differential input pole from {{fact:bat_fdm}} MHz. The distortion from that varying capacitance is for ana-04.
+  - Hot leakage through the 49.9 ohm resistors gives about {{fact:bat_leak85}} mV at 85 C (2 LSB) and {{fact:bat_leak125}} mV at 125 C (Fig. 2, typical).
+  - The CLK divider with the diode has an edge time constant of {{fact:bat_clk_rc}} ns against the 5 ns high time. Its jitter is for ana-06.
+  - The enables from 3V0 make 3V3A, 1V8 and 3V3D depend on U39: a 3V0 fault turns off the FPGA rails. This is a consequence for you to weigh, not a benefit.
+- **Two findings from part one of the audit.** U51's release (up to 1.737 V) is above the lowest final 1V8 (1.734 V at the local-worst corner), so 3V3D may never come up on a unit at that corner (P26). The ADJ pins of U22,
+  U23 and U24 go below their -0.3 V absolute minimum at removal (P27). Their numbers are in `docs/findings.md`.
+
 # 9. What this report does not cover
 
 The 1-RX board; supply noise and ripple (a separate analysis); the DC-bias curve of the 0402 470 nF capacitor, which is not on file; the clamp current the converter's pins tolerate in use (P24; the sheet gives a latch-up figure only); the real 3V3D ramp on the
-bench; and any change to `kicad/`, none of which was made.
+bench; the bucks' control loops (the 3V8 dip above is a bound); a back-power path through the FT2232H (P28) and the LTC2292 with OVDD above VDD (P29), which the sheets do not settle; the pulse ratings of CON2 and FB11 (P31);
+and any change to `kicad/`, none of which was made.
 
 # 10. How to reproduce
 

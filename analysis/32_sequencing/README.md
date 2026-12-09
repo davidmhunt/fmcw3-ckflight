@@ -29,6 +29,7 @@ Xvfb; spicelib sets up Wine before it is imported, in `simcache.py`). Then, from
 ./run --sim-batch python3 -u analysis/32_sequencing/run.py --full          every simulation (about 15 min cold, 3 jobs)
 ./run --native python3 analysis/32_sequencing/circuits.py                  the netlist and schematic pairs in sim/
 ./run --native python3 analysis/32_sequencing/port.py --rows               port_rows.csv
+./run --sim-batch python3 -u analysis/32_sequencing/uncovered.py --runs   the audit's added runs -> sim/uncovered.json
 ./run tools/build_report.py analysis/32_sequencing
 ```
 
@@ -151,6 +152,15 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
   reference settles (by hand: 23.45 ms x ln(1.334 / 0.214)), and 1.651 V, 90 % of its final value 1.834 V (VADJ (1 + R45 / R46)),
   at 46.4 ms (23.45 ms x ln(1.334 / 0.183)); the two figures are the same run read at two levels. The other schematics open the
   same way (`sim/powerup_case.asc`: probe `v1v8`, `v1v0`, `v3v3d` for the order; the pins of U8 for the margins).
+- `uncovered.py`: the items the audit added that the first pass did not cover (report section 8.1). By hand: USB plugged with 12 V absent (R82, R83, U33), brown-out and fast cycling (U50
+  against VDRINT, C97's residual), the flash against TPOR, PA_EN with PUDC_B low, the inrush bound from the charge tables of `analysis/31_power/sim/hotplug_input.cir`, the 3V8 dip at U25's start, and the side
+  effects of the BAT54C and the CLK divider. On the tree model (`--runs`, 96 cases, mostly cache hits): OVDD against VDD of the LTC2292 and 3V0 against U39's input, into `sim/uncovered.json`.
+
+```
+./run --native python3 analysis/32_sequencing/uncovered.py                          the hand items (printed)
+./run --sim-batch python3 -u analysis/32_sequencing/uncovered.py --runs [--jobs N]  -> sim/uncovered.json
+```
+
 - `figures.py`: the tables, charts, `facts.json` and `deck.yaml`; it runs no simulator.
 
 ## Inputs and sources
@@ -162,10 +172,10 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
 
 ## Outputs
 
-- `sim/startup_inputs.json`, `sim/startup.json`, `sim/powerup.json`, `sim/options.json`, `sim/port.json`, `sim/timing.json`, `sim/facts.json`, `sim/netlist.json`, `sim/ltspice_readback.json`: stored results (committed); `sim/facts.json` holds every verdict number with its unit and source. `freshness.sha256.json`: the inputs they were computed from. `port_rows.csv`: the three change-list rows.
+- `sim/startup_inputs.json`, `sim/startup.json`, `sim/powerup.json`, `sim/options.json`, `sim/port.json`, `sim/timing.json`, `sim/facts.json`, `sim/netlist.json`, `sim/ltspice_readback.json`, `sim/uncovered.json`: stored results (committed); `sim/facts.json` holds every verdict number with its unit and source. `freshness.sha256.json`: the inputs they were computed from. `port_rows.csv`: the three change-list rows.
 - `sim/*.cir`, `sim/*.asc`, `sim/*.asy`: the circuits, as above.
 - `build/`: figures, tables and `facts.json` (generated, gitignored). `writeup.md` and `deck.yaml`: the report text and the deck (25 slides, with Methods and a How to reproduce slide).
-- `reports/32_sequencing.pdf`, `.pptx`, `32_sequencing_ppt.pdf`: built, not committed. `docs/findings.md`: P3, P23 to P25 and N4 to N6 end here.
+- `reports/32_sequencing.pdf`, `.pptx`, `32_sequencing_ppt.pdf`: built, not committed. `docs/findings.md`: P3, P23 to P32 and N4 to N6 end here.
 
 ## Tests
 
@@ -184,6 +194,10 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
 - No LTC2292 pin has a continuous clamp-current rating on file (finding P24): the 100 mA of Note 3 (p.5) is a latch-up test figure for the analog inputs ("can handle input currents of greater than 100mA ... without latchup"), not a current the part may carry in use, and the logic pins have no figure at all. The runs report every clamp current and judge the voltage (an absolute maximum, p.2) only; a criterion (10 mA proposed, from DS181 Table 2 IIN) is the user's decision. `limits.LIMIT_TYPE` gives the type of every limit, and `limits_used.csv` carries it.
 - The clamp diodes inside the LTC2292 are not specified (Note 3 says they exist, not their current against voltage): weak, typical and strong diodes of assumed Is and Rs bracket them, so the size of each over-voltage and clamp current rests on that assumption.
 - The real ramp of 3V3D and the order at a sudden 12 V loss are not measured; they need the bench.
+- The bucks are ideal sources (50 mohm, a current limit) with no inductor or control loop, so the rails of the model rise monotonically by construction; the 3V8 dip when U25 starts is bounded by hand
+  (`uncovered.py`), not simulated.
+- Not settled by any sheet on file: a back-power path through the FT2232H's CBUS pins with USB plugged and 12 V off (P28); the LTC2292 with OVDD above VDD (P29: its absolute maximum table is stated at OVDD = VDD);
+  the pulse ratings of CON2 and FB11 for the plug-in current (P31).
 - The LP5907 and LT6231 models are the vendor's files; their schematic symbols are drawn here as boxes.
 - LTspice has read every `.asc` back (`sim/ltspice_readback.json`, 2026-12-09); before that the agreement rested on the Python re-reader alone, and the step 7 Log note saying LTspice had read them was wrong (audit A9).
 - `powerup_sim.py`, `chosen_sim.py`, `sequence.py`, `bat54c.py` and `passcheck.py` are also in `analysis/15_rx1_powerup` (copied, not moved; see that README); a test fails if the copies diverge.

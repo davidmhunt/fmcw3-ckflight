@@ -8,7 +8,7 @@
   "analysis/32_sequencing/bat54c_curves.csv": "2ddbb8b0964c0b755352491318a8a55aa5c21eaff47c2eaeba567f7dc49fed26",
   "analysis/32_sequencing/chosen_sim.py": "3f6d74b444c373e71e238f90c5c1ba3bcdd15fbed8146149d1de74da19931885",
   "analysis/32_sequencing/circuits.py": "e0fa03d5cb15846ac1e797a1d314178c7fd24f352fef4c673774fd448f801cbc",
-  "analysis/32_sequencing/figures.py": "1a5454690d24abef38f81d9ba5a95c864bc8af214df82b5aa622c5465416d57a",
+  "analysis/32_sequencing/figures.py": "ec86d4f72275e9b453f7851c2818da08677d007df7c33fa596381f3c3ce81a7b",
   "analysis/32_sequencing/ld39200_fig23.csv": "14404dc9c151c7a4d5cdc792e4ea94d4fb3f043b188c27c7ebb2263e7e6e08eb",
   "analysis/32_sequencing/ld39200_fig24.csv": "8e463bfe3e44524715050c877527016501f03bc56a9ba2d2041f4640dadc4148",
   "analysis/32_sequencing/limits.py": "e1c184b520147a074324379db2bde70d55c9c24d02d02ad3c6542337d27f085f",
@@ -26,6 +26,7 @@
   "analysis/32_sequencing/simcache.py": "78e3b30fae8d37af6fed200070014608855191d691f5d655eb15aa979b3008e7",
   "analysis/32_sequencing/startup.py": "bc86db2f3732020da34cb3e58e1f8e0a28480dcb45e1bd8775c56ce22bb9ae8b",
   "analysis/32_sequencing/timing.py": "a24b94d416df34a31442f15061cfedc5e74113e1e78700a9cdbbc90c395346f3",
+  "analysis/32_sequencing/uncovered.py": "9ef3b59966cfe9892fe482dc2744d78ce8f9885f511ca642d198956363193d4e",
   "analysis/32_sequencing/verdicts.py": "aa510ce2e767eb1fc61d1bb479b7a13950f80a5a0c74a3725fb700cc90a1eb50"
  }
 }

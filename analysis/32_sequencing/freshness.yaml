@@ -18,6 +18,7 @@ data:
   - sim/facts.json
   - sim/netlist.json
   - sim/ltspice_readback.json
+  - sim/uncovered.json
 inputs:
   - "*.py"
   - bat54c_curves.csv
