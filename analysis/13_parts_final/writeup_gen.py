@@ -283,6 +283,17 @@ def sourcing_table(dec: dict) -> str:
     return tb.md_table(["Date", "Decision", "What", "Why", "Fallback", "Items"], rows)
 
 
+def changes_table(dec: dict, rt: rd.Routes) -> tuple[str, int]:
+    """The changes to the existing 2-RX board, in the slide order of the deck (par-22 step 4), from `review`."""
+    import deck_gen as dg  # the same text as the slides: route line, refs, order
+    order = dec["review"]["order"]
+    rows = [[f"Change {k}", dec["review"]["changes"][c]["bottom"], dec["review"]["changes"][c]["pill"],
+             dec["review"]["changes"][c]["upstream"], dec["review"]["changes"][c]["now"],
+             dec["review"]["changes"][c]["why"], dec["review"]["changes"][c]["fallback"],
+             dg.route_line(rt, dg.refs_of(dec, c))] for k, c in enumerate(order, 1)]
+    return small(tb.md_table(["No", "Change", "Status", "Upstream", "Now", "Why", "Fallback", "Sourcing"], rows)), len(rows)
+
+
 def counts_table(rt: rd.Routes) -> str:
     c = rt.counts()
     rows = [[rd.LABEL[k], c[k]["lines"], c[k]["to_buy"], c[k]["units"], f"{c[k]['usd']:,.2f}"] for k in rd.ROUTES]
@@ -307,7 +318,9 @@ def facts_for(dec: dict, manifest: dict) -> dict:
     dtab, nd = decisions_table(items)
     ftab, nf = followups_table(items)
     shelved = [it for it in items if it.get("shelved")]
+    ctab, nch = changes_table(dec, rt)
     return {
+        "t_changes": ctab, "n_changes": nch,
         "n_items": len(items), "n_decisions": nd, "n_followups": nf, "as_of": str(dec["as_of"]),
         "t_outline": tb.md_table(["No", "Decision", "Boards", "Board change", "How it is bought (record)",
                                   "Route " + rt.db, "Why"],

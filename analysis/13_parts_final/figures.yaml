@@ -42,6 +42,7 @@ board_maps:
   board_seq: {refs: [U39, U24, U23], label: ADC supply and the LDOs it enables, zoom: 30, callout: [-40, -8],
               board: 1rx}
   board_FB4: {refs: [FB4], label: PA supply bead, zoom: 6}
+  board_SW: {refs: [SW1, SW2], label: Push buttons, zoom: 10}
 
 # whole board, one label per ref (item 9)
 board_groups:
@@ -125,6 +126,8 @@ schematics:
   sch_U8: {refs: [U8], margin: 12, title: "Sheet 'adc' around U8, as drawn today (value: {value:U8}, the 2-RX part)"}
   sch_seq: {refs: [U24, U23], margin: 12,
             title: "Sheet 'power': U24 (3V3A) and U23 (1V8), whose enables move from 3V8 to 3V0 on the 1-RX"}
+  sch_U50: {refs: [U50, R308], margin: 20,
+            title: "Sheet 'power' around the supervisor U50 and the pull-up R308 (U51 sits elsewhere on the sheet); not on the board until Update PCB"}
   sch_FB4: {refs: [FB4], margin: 40, title: "Sheet 'tx' around FB4, the 5 V feed to the PA (value: {value:FB4})"}
 
 # ------------------------------------------------------------------------------------- options matrices

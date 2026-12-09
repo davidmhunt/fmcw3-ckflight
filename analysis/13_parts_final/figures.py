@@ -680,6 +680,8 @@ def figure_refs(dec: dict) -> list[tuple[int, str]]:
             add(i, s.get("figure"))
         for fu in it.get("followups") or []:
             add(i, fu.get("figure"))
+    for key, ch in ((dec.get("review") or {}).get("changes") or {}).items():
+        add(key, ch.get("figure"))      # the board image of a change that has no item (par-22 step 4)
     return out
 
 
@@ -844,10 +846,17 @@ def main():
             info = schematic_figure(rec, "2rx", refs, out, float(m.get("margin", 18)), bool(m.get("whole")),
                                     rec.resolve(m.get("title", ""), "2rx"))
             note(name, "schematic", "2rx", [f"{info['sheet']} (read headless)"], **info)
-            if symbol_signature(rec.project("2rx"), refs) != symbol_signature(rec.project("1rx"), refs):
-                schematic_figure(rec, "1rx", refs, BUILD / f"{name}_1rx.png", float(m.get("margin", 18)),
-                                 bool(m.get("whole")), rec.resolve(m.get("title", ""), "1rx"))
-                manifest["variants_1rx"][name] = f"{name}_1rx.png"
+            try:
+                differs_1rx = symbol_signature(rec.project("2rx"), refs) != symbol_signature(rec.project("1rx"), refs)
+            except KeyError:        # a 2-RX-only part (U50, R308): no 1-RX variant
+                differs_1rx = False
+            if differs_1rx:
+                try:
+                    schematic_figure(rec, "1rx", refs, BUILD / f"{name}_1rx.png", float(m.get("margin", 18)),
+                                     bool(m.get("whole")), rec.resolve(m.get("title", ""), "1rx"))
+                    manifest["variants_1rx"][name] = f"{name}_1rx.png"
+                except KeyError:    # a 2-RX-only part (U50, R308): no 1-RX variant
+                    pass
         elif name in (spec.get("matrices") or {}):
             m = spec["matrices"][name]
             draw_matrix(rec, name, m, out)

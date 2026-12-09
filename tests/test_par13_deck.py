@@ -1,8 +1,8 @@
-"""par-13 step 6: the slide list of the final parts deck (analysis/13_parts_final/deck_gen.py).
+"""par-22 step 4: the slide list of "Changes to the existing 2-RX board" (analysis/13_parts_final/deck_gen.py).
 
-The slide list is made from decisions.yaml, the target set and the figure manifest, so these tests
-need no KiCad. The last test draws the committed deck.yaml on the template when the template file
-and the figures of a build are present.
+The slide list is made from decisions.yaml, the target set, parts/out/routes.csv and the diff of
+upstream's schematic against kicad/ (net_changes.py, kicad-cli). The last test draws the committed
+deck.yaml on the template when the template file and the figures of a build are present.
 """
 import importlib
 import json
@@ -22,52 +22,149 @@ br = importlib.import_module("build_report")
 
 DEC = yaml.safe_load((ADIR / "decisions.yaml").read_text())
 TS = tg.load("default")
+ROWS, ERRORS = deck_gen.net_diff()
 SLIDES = deck_gen.slides(DEC, TS, {"variants_1rx": {}})
+TITLES = [s["title"] for s in SLIDES]
+CHANGES = [s for s in SLIDES if str(s.get("tag", "")).startswith("Change ")]
+BACKUP = TITLES.index("Backup")
+SHELVED = [s for s in SLIDES if s["title"].startswith("The 1-RX items, shelved")]
 
 
-assert SLIDES[-1]["title"] == "How to reproduce"        # par-19: the last slide, after the item sections
-assert SLIDES[-2]["title"].startswith("The 1-RX items, shelved")
-ITEM_SLIDES = SLIDES[8:-2]
-SHELVED = {it["id"] for it in DEC["items"] if it.get("shelved")}
-
-
-def item_of(title: str) -> int:
-    return int(title.split(". ", 1)[0])
+def test_the_build_diff_is_clean():
+    """A change with no decision, or a decision with no change, fails the build."""
+    assert not ERRORS, ERRORS
 
 
 def test_opening_slides_in_order():
-    """par-21: the deck opens on the answer (counts per route), then the purchase list, the decisions, the targets."""
-    assert [s["layout"] for s in SLIDES[:8]] == ["title", "table", "table", "table", "table", "outline", "outline", "outline"]
-    assert SLIDES[1]["title"].startswith("In JLC stock")
-    assert SLIDES[2]["title"] == "Purchase list: buy now"
-    assert SLIDES[3]["title"].startswith("Decisions of 2026-12-03")
-    assert SLIDES[4]["targets"] is True and SLIDES[4]["title"] == "Design targets"
-    assert SLIDES[5]["title"].startswith("Outline (1 of 3)")
-    assert SLIDES[7]["title"].startswith("Outline (3 of 3)")
-    assert len(SLIDES) <= 30
+    assert SLIDES[0]["layout"] == "title" and SLIDES[0]["subtitle"] == "Prepared by: David Hunt"
+    assert SLIDES[0]["title"] == "Changes to the existing 2-RX board"
+    assert SLIDES[1]["title"] == "Purpose and decisions needed"
+    assert SLIDES[2]["title"].startswith("Bottom line") and SLIDES[3]["title"].startswith("Bottom line")
+    assert len(SLIDES[1]["bullets"]) == 3 + len(DEC["review"]["asks"])      # purpose, scope, then each ask
+    assert all(a["rec"].startswith("Recommend") for a in DEC["review"]["asks"])
 
 
-def test_answer_counts_per_route_and_purchase_list():
+def test_change_list_equals_the_net_diff():
+    """Deck 13's change slides are exactly the decisions the diff of upstream against kicad/ matched."""
+    assert {s["change"] for s in CHANGES} == deck_gen.change_ids(ROWS)
+    assert len(CHANGES) == len(deck_gen.change_ids(ROWS))
+    assert [s["tag"] for s in CHANGES] == [f"Change {k}" for k in range(1, len(CHANGES) + 1)]
+    # the summary row of the diff: field-only changes are not slides
+    structural = {r["ref"] for r in ROWS if r["kind"] != "fields"}
+    fields = {r["ref"] for r in ROWS if r["kind"] == "fields"}
+    assert structural and fields
+    assert not structural & fields
+
+
+def test_every_structural_change_is_on_a_slide_of_its_decision():
+    on_slide = {s["change"] for s in CHANGES}
+    for r in ROWS:
+        if r["kind"] != "fields":
+            assert r["items"] and set(r["items"]) <= on_slide, r
+
+
+def test_changes_with_a_decision_or_a_risk_come_first():
+    rank = [deck_gen.PILL_RANK[DEC["review"]["changes"][s["change"]]["pill"]] for s in CHANGES]
+    assert rank == sorted(rank)
+    first_meets = next(i for i, r in enumerate(rank) if r == 2)
+    assert all(r < 2 for r in rank[:first_meets]) and all(r == 2 for r in rank[first_meets:])
+    assert rank[0] == 0                     # a decision is the first change
+
+
+def test_every_change_shows_upstream_now_why_fallback_sourcing_and_status():
+    for s in CHANGES:
+        assert s["layout"] == "followup" and s["figure"]
+        labels = [f[0] for f in s["fields"]]
+        for want in ("Upstream", "Now", "Why", "Fallback", "Sourcing", "Status"):
+            assert want in labels, (s["title"], want)
+        for lab, val in s["fields"]:
+            assert str(val).strip(), (s["title"], lab)
+        ch = DEC["review"]["changes"][s["change"]]
+        assert ("Decision" in labels or "Risk" in labels) == bool(ch["open"]), s["title"]
+        assert ch["pill"] in deck_gen.PILL_FILL
+
+
+def test_sourcing_rows_carry_the_day_of_the_check_and_u30_is_held():
     rt = deck_gen.rd.load()
-    rows = {r[0]: r for r in SLIDES[1]["rows"]}
-    c = rt.counts()
-    for k in deck_gen.rd.ROUTES:
-        assert rows[deck_gen.rd.LABEL[k]][1] == str(c[k]["lines"]), k
-    assert rows["All"][1] == str(len(rt.lines))
-    bought = {p["mpn"] for p in rt.buy_now()}
-    assert {r[1] for r in SLIDES[2]["rows"]} == bought
-    assert "JLC database of " + rt.db in SLIDES[1]["note"]       # the date of the check
-    assert "shelved" in SLIDES[1]["note"]
+    for s in CHANGES:
+        sourcing = dict(s["fields"])["Sourcing"]
+        assert f"checked {rt.db}" in sourcing or "Not bought" in sourcing, s["title"]
+        assert "UTC" not in sourcing
+    fpga = next(s for s in CHANGES if s["title"].startswith("FPGA"))
+    assert "4 held" in dict(fpga["fields"])["Sourcing"]
+    assert "XC7A100T-1FTG256I" in dict(fpga["fields"])["Sourcing"]
 
 
-def test_sourcing_decisions_with_reason_and_fallback():
-    s = SLIDES[3]
+def test_bottom_line_lists_every_change_once_with_its_slide():
+    rows = [r for s in SLIDES[2:4] for r in s["rows"] if r[0].startswith("Change ")]
+    assert [r[0] for r in rows] == [s["tag"] for s in CHANGES]
+    for r, s in zip(rows, CHANGES):
+        assert int(r[4]) == SLIDES.index(s) + 1, r
+        assert r[2] == DEC["review"]["changes"][s["change"]]["pill"]
+    assert all(len(s["rows"]) <= 12 for s in SLIDES[2:4])
+    allrow = SLIDES[3]["rows"][-1]
+    assert allrow[0] == "All" and str(deck_gen.field_summary(ROWS)[1]) in allrow[1]     # the field-only summary row
+
+
+def test_sections_and_closing_slide():
+    i = {t: n for n, t in enumerate(TITLES)}
+    assert i["Backup"] > TITLES.index(next(t for t in TITLES if t.startswith("Risks and actions")))
+    closing = SLIDES[BACKUP - 1]
+    assert "analys" in closing["title"].lower() and "added to this deck" in closing["title"]
+    assert "one review of changes" in json.dumps(closing["bullets"])
+    assert SLIDES[BACKUP - 2]["title"].startswith("Risks and actions")
+    assert SLIDES[BACKUP - 3]["title"].startswith("Decisions of 2026-12-03")
+    assert SLIDES[-1]["title"] == "How to reproduce"
+    assert "Design targets" in TITLES[BACKUP + 1:]
+
+
+def test_decisions_of_2026_12_03_carry_their_fallbacks():
+    s = next(x for x in SLIDES if x["title"].startswith("Decisions of 2026-12-03"))
     assert s["head"] == ["Date", "Decision", "Why", "Fallback"]
     text = json.dumps(s["rows"])
-    for want in ("LTC2292", "AD9238", "LP5907", "LP2985A", "PAT1220", "shelved"):
+    for want in ("LTC2292", "AD9238", "LP5907", "LP2985A", "PAT1220"):
         assert want in text, want
+    assert all(all(c.strip() for c in r) for r in s["rows"])
+
+
+def test_the_1rx_is_one_backup_slide():
+    assert len(SHELVED) == 1 and SLIDES.index(SHELVED[0]) > BACKUP
+    for s in SLIDES:
+        if s is not SHELVED[0]:
+            assert "1-RX" not in json.dumps(s), s["title"]
+    shelved_ids = {it["id"] for it in DEC["items"] if it.get("shelved")}
+    assert {int(r[0]) for r in SHELVED[0]["rows"]} == shelved_ids
+
+
+def test_every_risk_has_an_owner_and_a_gate():
+    s = next(x for x in SLIDES if x["title"].startswith("Risks and actions"))
+    assert len(s["rows"]) <= 12
     for r in s["rows"]:
-        assert all(c.strip() for c in r), r
+        assert r[1] in ("You", "Analysis", "Firmware", "Layout") and r[2].strip() and r[3].strip(), r
+
+
+def test_deck_is_a_reference_design_review_deck():
+    data = yaml.safe_load((ADIR / "deck.yaml").read_text())
+    assert data["standard"] == "design-review" and data["reference"] is True
+
+
+def test_targets_in_plain_words_with_parameter_names():
+    s = next(x for x in SLIDES if x.get("targets"))
+    rows = {r[2]: r for r in s["rows"] if r[1]}
+    for key in tg.params(TS):
+        assert key in rows, key
+    assert rows["tx_power_dbm"][0] == "Transmit power"
+    assert rows["tx_power_dbm"][1] == "25 dBm (316 mW)"
+    assert rows["chirp_bandwidth_hz"][1] == "300 MHz"
+    heads = [r[0] for r in s["rows"] if not r[1]]
+    assert heads[0].startswith("Required") and heads[1].startswith("Optional")
+
+
+def test_parts_table_lists_every_2rx_line():
+    rt = deck_gen.rd.load()
+    s = next(x for x in SLIDES if x["title"].startswith("Every 2-RX line"))
+    assert len(s["rows"]) == len(rt.lines)
+    assert {r[1] for r in s["rows"]} == {r["mpn"] for r in rt.lines}
 
 
 def test_no_consign_or_jlc_stock_only_wording():
@@ -76,81 +173,26 @@ def test_no_consign_or_jlc_stock_only_wording():
     assert "JLC stock only" not in text
 
 
-def test_targets_in_plain_words_with_parameter_names():
-    rows = {r[2]: r for r in SLIDES[4]["rows"] if r[1]}
-    for key in tg.params(TS):
-        assert key in rows, key
-    assert rows["tx_power_dbm"][0] == "Transmit power"
-    assert rows["tx_power_dbm"][1] == "25 dBm (316 mW)"
-    assert rows["chirp_bandwidth_hz"][1] == "300 MHz"
-    heads = [r[0] for r in SLIDES[4]["rows"] if not r[1]]       # design group first, then the optional one
-    assert heads[0].startswith("Required") and heads[1].startswith("Optional")
-    assert "Range resolution" in [r[0] for r in SLIDES[4]["rows"]]
-
-
-def test_outline_lists_every_item_once_in_order_with_its_route():
-    rows = [r for s in SLIDES[5:8] for r in s["rows"] if "n" in r]
-    assert [r["n"] for r in rows] == list(range(1, 20))
-    labels = set(deck_gen.rd.LABEL.values()) | {deck_gen.rd.SHELVED_CHIP}
-    for r in rows:
-        assert r["boards"] in ("Both", "2-RX", "1-RX")
-        assert r["bought"] and set(r["bought"]) <= labels, r
-    by = {r["n"]: r for r in rows}
-    for n in SHELVED:
-        assert by[n]["bought"] == [deck_gen.rd.SHELVED_CHIP], n
-    assert by[13]["bought"] == ["JLC global sourcing"]
-    assert "Needs a replacement" in by[1]["bought"]                  # the FPGA: no stock
-
-
-def test_every_followup_has_an_outline_row():
-    fus = [(it["id"], fu) for it in DEC["items"] for fu in it["followups"]]
-    assert fus
-    table = SLIDES[7]["followups"]["rows"]
-    assert [(r["what"], r["frm"]) for r in table] == [(fu["outline"], str(i)) for i, fu in fus]
-    assert not [s for s in SLIDES if s["layout"] == "followup"]
-
-
-def test_sections_run_item_by_item_one_slide_each():
-    order = [item_of(s["title"]) for s in ITEM_SLIDES]
-    assert order == sorted(order) and set(order) == set(range(1, 20)) - SHELVED
-    for s in ITEM_SLIDES:
-        assert s["layout"] in ("summary", "figure", "bullet")
-    shelved = SLIDES[-2]
-    assert {int(r[0]) for r in shelved["rows"]} == SHELVED
-
-
-def test_awaiting_review_is_marked_where_it_appears():
-    sub = SLIDES[0]["subtitle"]
-    for it in DEC["items"]:
-        for r in it.get("awaiting_review") or []:
-            assert r in sub
-            first = next(s for s in SLIDES[8:-2] if item_of(s["title"]) == it["id"])
-            assert f"Not accepted yet: " in json.dumps(first) and r in json.dumps(first), (it["id"], r)
-
-
-def test_items_citing_a_directive_not_accepted_are_marked_with_its_status():
-    """While par-14 is not done, an item that prints its stock snapshot is marked; each mark gives the Status line."""
-    par14 = (ROOT / "docs/directives/par-14.md").read_text().splitlines()[1]
-    for it in DEC["items"]:
-        text = yaml.safe_dump({k: v for k, v in it.items() if k != "awaiting_review"})
-        if "par-14 snapshot" in text or "availability/2026-11-25" in text:
-            marked = "par-14" in (it.get("awaiting_review") or [])
-            assert marked == (par14 != "Status: done"), (it["id"], par14)
-    for it in DEC["items"]:
-        for r in it.get("awaiting_review") or []:
-            assert r in DEC["review_status"], r
-            first = next(s for s in SLIDES[8:-2] if item_of(s["title"]) == it["id"])
-            assert f"{r} ({DEC['review_status'][r].split(':')[0]})" in json.dumps(first)
-    for r, status in DEC["review_status"].items():
-        directive = (ROOT / f"docs/directives/{r}.md").read_text().splitlines()[1]
-        assert directive == f"Status: {status}", (r, directive)
-
-
 def test_no_second_person_in_slide_text():
     words = re.compile(r"\byou(r|rs)?\b", re.I)
     for s in SLIDES:
+        s = dict(s)
+        if s["title"].startswith("Risks and actions"):      # the owner column uses "You" (docs/design-review-decks.md)
+            s["rows"] = [[c for i, c in enumerate(r) if i != 1] for r in s["rows"]]
         txt = json.dumps({k: v for k, v in s.items() if k != "sources"})
         assert not words.search(txt), (s.get("title"), words.search(txt).group(0))
+
+
+def test_deck_gen_stops_on_a_change_without_a_slide_or_a_slide_without_a_change():
+    rows = list(ROWS)
+    extra = dict(rows[0], items=["no-such-change"])
+    with pytest.raises(SystemExit, match="no-such-change"):
+        deck_gen.ordered_changes(DEC, rows + [extra], [])
+    cut = [r for r in rows if 3 not in r["items"]]
+    with pytest.raises(SystemExit, match="review.changes has 3"):
+        deck_gen.ordered_changes(DEC, cut, [])
+    with pytest.raises(SystemExit, match="boom"):
+        deck_gen.ordered_changes(DEC, rows, ["boom"])
 
 
 def test_committed_deck_yaml_is_the_generated_one():

@@ -1,12 +1,733 @@
-# Written by deck_gen.py (called from figures.py) from decisions.yaml and parts/out/routes.csv; edit those, not this file.
+# Written by deck_gen.py (called from figures.py) from decisions.yaml, the diff of upstream's schematic against kicad/
+# and parts/out/routes.csv; edit those, not this file.
 template: reports/templates/CPSL@Duke_Template.pptx
+standard: design-review
+reference: true
 slides:
 - layout: title
-  title: Final parts for the FMCW3 radar boards (Rev A)
-  subtitle: '2-RX board: how every part is sourced, and the parts decisions with their reasons and fallbacks. The 1-RX is shelved since 2026-12-08. Records as of 2026-12-08.'
-  subtitle_pt: 20
+  title: Changes to the existing 2-RX board
+  subtitle: 'Prepared by: David Hunt'
+- layout: bullet
+  title: Purpose and decisions needed
+  bullets:
+  - 'Reviewed: the 16 changes to the existing 2-RX board, each against upstream''s schematic: what upstream had, what the board has now, why, the fallback and how it is bought.'
+  - 'Not covered: the shelved board and the design changes the analyses find; those are added here as found.'
+  - 'Decisions asked, each with the recommendation:'
+  - '1. Place the order for the four global-sourcing lines (ADC, baluns, mixer, clock generator). Recommend yes: DigiKey stock covers every line, and the ADC lead time is 10 weeks.'
+  - 2. Keep the TX attenuator at 3 dB, or choose a smaller value. Recommend the RF level plan decides it before the order; the YAT-A family has 1 dB steps in the same package.
+  - 3. Keep the 5.60 to 5.90 GHz chirp, or stop at 5.875 GHz (the ISM band top and the balun rating). Recommend a regulatory decision first; stopping at 5.875 GHz also removes the balun rating gap.
+  - 4. Close the four open choices on the placeholder parts. Recommend each is decided before the order; none needs a layout change.
+  - 5. Buy a spare IF op-amp, or accept three for three boards. Recommend one more from DigiKey (611 in stock on 2026-12-08, 12.63 USD each).
+  sources:
+  - analysis/13_parts_final/decisions.yaml (review.asks)
 - layout: table
-  title: In JLC stock 81, to source 4, to replace 0
+  title: 'Bottom line: 6 decisions, 4 risks, 6 meet'
+  head: &id001
+  - Change
+  - What changed
+  - Status
+  - How it is bought
+  - Slide
+  rows:
+  - - Change 1
+    - 'ADC (U8): the LTC2292 again, bought through global sourcing'
+    - Decision needed
+    - JLC global sourcing
+    - '6'
+  - - Change 2
+    - 'TX attenuator (U12): YAT-3A+ on a new land pattern'
+    - Decision needed
+    - JLC stock
+    - '7'
+  - - Change 3
+    - 'Power amplifier (U14): QPA9501 replaces the TQP5525'
+    - Decision needed
+    - JLC stock
+    - '8'
+  - - Change 4
+    - 'Mixer input baluns (U26, U27, U28): the Johanson part, bought through global sourcing'
+    - Decision needed
+    - JLC global sourcing
+    - '9'
+  - - Change 5
+    - 'Placeholder parts (regulators, VCO, LEDs, connectors): exact part numbers'
+    - Decision needed
+    - JLC stock
+    - '10'
+  - - Change 6
+    - 'IF op-amp (U45): C grade LT6232, no spare'
+    - Decision needed
+    - JLC stock
+    - '11'
+  - - Change 7
+    - 'Mixer (U29): the ADL5802 stays, bought through global sourcing'
+    - Marginal
+    - JLC global sourcing
+    - '12'
+  - - Change 8
+    - '10 V regulator (U21): TPS7A4901 with a divider'
+    - Marginal
+    - JLC stock
+    - '13'
+  - - Change 9
+    - 'Buck inductors (L5, L6, L7): APS0650M330A'
+    - Marginal
+    - JLC stock
+    - '14'
+  - - Change 10
+    - 'Power-up order (U50, U51, R308): two supervisors and a pull-up'
+    - Not checked yet
+    - JLC stock
+    - '15'
+  widths: &id002
+  - 1.2
+  - 5.6
+  - 1.9
+  - 3.0
+  - 0.9
+  size: 12
+  max_h: 5.6
+  fill: &id003
+    2:
+      Decision needed: blue
+      Marginal: warn
+      Not checked yet: neutral
+      Meets: good
+    3: &id005
+      JLC stock: good
+      JLC global sourcing: orange
+      Needs a replacement: bad
+      DigiKey, hand-solder: lilac
+  note: 'Stock: JLC database of 2026-12-08. Slide numbers are the slides of the change. The diff finds 16 parts whose part, value or footprint differs; the rest of the changes are part numbers and decisions.'
+  sources: &id004
+  - analysis/13_parts_final/build/net_changes.csv
+  - parts/out/routes.csv
+- layout: table
+  title: 'Bottom line (2): the other 6 changes meet'
+  head: *id001
+  rows:
+  - - Change 11
+    - 'FPGA (U30): industrial grade XC7A100T, bought'
+    - Meets
+    - JLC stock
+    - '16'
+  - - Change 12
+    - '40 MHz oscillator (Y2): Epson part, R19 becomes C308'
+    - Meets
+    - JLC stock
+    - '17'
+  - - Change 13
+    - 'SMA connectors (P1, P2, U15): hand-soldered from DigiKey'
+    - Meets
+    - DigiKey, hand-solder
+    - '18'
+  - - Change 14
+    - 'Clock generator (U6): industrial grade, bought through global sourcing'
+    - Meets
+    - JLC global sourcing
+    - '19'
+  - - Change 15
+    - 'PA supply bead (FB4): BLM18KG221SN1D'
+    - Meets
+    - JLC stock
+    - '20'
+  - - Change 16
+    - 'Push buttons (SW1, SW2): the Omron land pattern'
+    - Meets
+    - JLC stock
+    - '21'
+  - - All
+    - Part number and supplier fields only, on 332 parts (summary row, no slide)
+    - Information
+    - As the part
+    - Backup
+  widths: *id002
+  size: 12
+  max_h: 5.6
+  fill: *id003
+  sources: *id004
+- layout: method
+  title: The changes are a diff against upstream
+  steps:
+  - head: Export both
+    lines:
+    - Upstream's schematic at the commit the fork started from
+    - The schematic of the 2-RX board today
+    - Both read as netlists by KiCad's command line
+  - head: Compare per part
+    lines:
+    - Added, removed or changed part, value or footprint
+    - 16 such changes; 332 parts differ in supplier fields only
+    - 'Fields only: one summary row, no slide'
+  - head: Match to decisions
+    lines:
+    - Each change is matched to the decision that made it
+    - A change with no decision, or a decision with no change, stops the build
+    - Sourcing is from the stock check of 2026-12-08
+  rule_head:
+  - Status
+  - Means
+  - Reviewer action
+  rules:
+  - - Decision needed
+    - A choice is open on this change
+    - Answer it on the slide
+  - - Marginal
+    - A risk is named on the slide
+    - Accept it or change the part
+  - - Not checked yet
+    - No simulation covers the change
+    - Run the check
+  - - Meets
+    - Decided and nothing is open
+    - None
+  sources:
+  - analysis/13_parts_final/net_changes.py
+  - docs/surveys/upstream-survey.md
+- layout: followup
+  tag: Change 1
+  title: The ADC is the LTC2292 again; order it first
+  fields:
+  - - Upstream
+    - LTC2292, no temperature grade named.
+  - - Now
+    - LTC2292IUP#PBF, the industrial grade. Only the part number is added.
+  - - Why
+    - The board, layout and firmware are built around it. JLC has none; DigiKey has 334.
+  - - Decision
+    - 'When to place the order: the ADC has the longest lead time, 10 weeks.'
+  - - Fallback
+    - AD9238BSTZ-65, in JLC stock, with the earlier schematic, layout and firmware changes.
+  - - Sourcing
+    - 'JLC global sourcing: LTC2292IUP#PBF, need 3 + 1 spare; JLC 0, DigiKey 334 (checked 2026-12-08)'
+  - - Status
+    - Decision needed. Decided 2026-12-03 (back from the AD9238). Not bought yet.
+  figure: board_U8.png
+  fig_w: 5.0
+  change: 13
+  sources:
+  - analysis/13_parts_final/decisions.yaml
+  - parts/out/routes.csv
+  - docs/par-03-choices.md (adc)
+  - 'docs/directives/par-03.md (choice adc: DigiKey C 43.73, I 51.64)'
+  - analysis/03_sourcing
+  - adi-ltc2292-datasheet p.2
+- layout: followup
+  tag: Change 2
+  title: 'TX attenuator YAT-3A+: its 3 dB value is open'
+  fields:
+  - - Upstream
+    - PAT1220 3 dB attenuator.
+  - - Now
+    - YAT-3A+ 3 dB on a new 2 x 2 mm land pattern; R11 or C300 moves about 0.2 mm.
+  - - Why
+    - Both PAT1220 3 dB options went out of JLC stock. The YAT-3A+ is rated to 18 GHz.
+  - - Decision
+    - 'TX output is 0.7 to 1.7 dB under 25 dBm: keep 3 dB or choose a smaller value.'
+  - - Fallback
+    - The original PAT1220-C-3DB-T5 (JLC 1,004 on 2026-12-03), no layout change.
+  - - Sourcing
+    - 'JLC stock: YAT-3A+, need 3 + 4 spare, 10 held; JLC 650, DigiKey 38249 (checked 2026-12-08)'
+  - - Status
+    - Decision needed. Decided 2026-11-24; 10 bought; land pattern applied. The value is open.
+  figure: board_U12.png
+  fig_w: 5.0
+  change: 3
+  sources:
+  - analysis/13_parts_final/decisions.yaml
+  - parts/out/routes.csv
+  - docs/par-03-choices.md (atten)
+  - minicircuits-yat-3a-datasheet p.2
+  - minicircuits-yat-3a-datasheet p.4
+  - pat1220-attenuator-datasheet p.1
+- layout: followup
+  tag: Change 3
+  title: QPA9501 replaces the TQP5525; band beyond ISM
+  fields:
+  - - Upstream
+    - TQP5525, discontinued by Qorvo.
+  - - Now
+    - 'QPA9501TR13: same footprint and pinout, 4.9 to 5.9 GHz, 32 dB gain typical.'
+  - - Why
+    - It is the only active part that covers the whole band and drops into the footprint.
+  - - Decision
+    - 'The 5.60 to 5.90 GHz target goes past the 5.725 to 5.875 GHz ISM band: keep it or limit the chirp.'
+  - - Fallback
+    - 'The remaining TQP5525 stock at JLC (100): a finite supply.'
+  - - Sourcing
+    - 'JLC stock: QPA9501TR13, need 3 + 2 spare, 8 held; JLC 500, DigiKey 12923 (checked 2026-12-08)'
+  - - Status
+    - Decision needed. Decided 2026-11-21; 8 bought 2026-11-24 (6 needed, 2 spare).
+  figure: board_U14.png
+  fig_w: 5.0
+  change: 2
+  sources:
+  - analysis/13_parts_final/decisions.yaml
+  - parts/out/routes.csv
+  - analysis/02_pa (comparison, requirements)
+  - qorvo-qpa9501-datasheet p.1
+  - qorvo-qpa9501-datasheet p.2
+  - 'docs/par-03-choices.md (library: QPA9501TR13 x 8)'
+- layout: followup
+  tag: Change 4
+  title: Baluns are rated 25 MHz below the chirp top
+  fields:
+  - - Upstream
+    - Johanson 5400BL15B0050001E at U26, U27 and U28.
+  - - Now
+    - The same part. Nothing changes on the board; only the way it is bought.
+  - - Why
+    - It is not in the JLC database, and no JLC-stocked 50:50 balun fits its 0805 5-pad footprint.
+  - - Decision
+    - 'The part is rated to 5.875 GHz, the chirp goes to 5.90 GHz: accept 25 MHz, or stop at 5.875 GHz.'
+  - - Fallback
+    - 'The TDK HHM1907B1: a new 4-pad footprint and re-routing, and a looser balance (2.5 dB against 2 dB).'
+  - - Sourcing
+    - 'JLC global sourcing: 5400BL15B0050001E, need 9 + 5 spare; JLC 0, DigiKey 6858 (checked 2026-12-08)'
+  - - Status
+    - Decision needed. Decided 2026-11-24. Not bought yet.
+  figure: board_U26.png
+  fig_w: 5.0
+  change: 12
+  sources:
+  - analysis/13_parts_final/decisions.yaml
+  - parts/out/routes.csv
+  - docs/par-03-choices.md (balun)
+  - tdk-hhm1907b1-datasheet p.2
+  - tdk-hhm1907b1-datasheet p.3
+  - johanson-5400bl15b0050001e-datasheet p.1
+- layout: followup
+  tag: Change 5
+  title: Placeholders get part numbers; four choices open
+  fields:
+  - - Upstream
+    - 'Generic values or codes that cannot be ordered: LDOs, VCO, 6 dB attenuator, LEDs, DC jack, header.'
+  - - Now
+    - An exact orderable part for each. Nothing on the board moves.
+  - - Why
+    - A part without an orderable number cannot be bought or placed.
+  - - Decision
+    - 'Four choices: the 6 dB attenuator is rated to 3 GHz, through-hole parts, X5R on 12 V, fallbacks.'
+  - - Fallback
+    - None named for 23 lines of the board.
+  - - Sourcing
+    - JLC stock, 9 lines of the 2-RX (checked 2026-12-08).
+  - - Status
+    - Decision needed. Decided 2026-11-24; part numbers written into the schematic.
+  figure: board_place.png
+  fig_w: 5.0
+  change: 9
+  sources:
+  - analysis/13_parts_final/decisions.yaml
+  - parts/out/routes.csv
+  - docs/par-03-choices.md
+  - parts/final_parts.csv
+- layout: followup
+  tag: Change 6
+  title: 'IF op-amp: C grade, three held, no spare'
+  fields:
+  - - Upstream
+    - LT6232IGN, the industrial grade.
+  - - Now
+    - 'LT6232CGN#PBF: the same quad and die; guaranteed 0 to 70 C, works -40 to 85 C.'
+  - - Why
+    - JLC lists only the C grade, and only 4 were in stock.
+  - - Decision
+    - 'Three are held for three boards: buy one spare, or accept none.'
+  - - Fallback
+    - DigiKey stocks the part (611 on 2026-12-08, 12.63 USD).
+  - - Sourcing
+    - 'JLC stock: LT6232CGN#PBF, need 3, 3 held; JLC 4, DigiKey 611 (checked 2026-12-08)'
+  - - Status
+    - Decision needed. Decided 2026-11-23; 3 bought 2026-11-30.
+  figure: board_U45.png
+  fig_w: 5.0
+  change: 11
+  sources:
+  - analysis/13_parts_final/decisions.yaml
+  - parts/out/routes.csv
+  - docs/par-03-choices.md (opamp; LT6232CGN 2026-11-30)
+  - adi-lt6232-datasheet p.2
+  - adi-lt6232-datasheet p.9
+  - adi-lt6232-datasheet p.22
+- layout: followup
+  tag: Change 7
+  title: ADL5802 mixer stays; only 3 in JLC stock
+  fields:
+  - - Upstream
+    - ADL5802ACPZ-R7.
+  - - Now
+    - The same part. Nothing changes on the board.
+  - - Why
+    - JLC stock fell to 3. The single-channel ADL5801 was considered and declined.
+  - - Risk
+    - 'A single source: JLC holds 3 for a need of 3 plus 2 spares.'
+  - - Fallback
+    - 'DigiKey, the sourced original (1,469). The ADL5801 is not one: 2.2 dB more noise, every signal pin moves.'
+  - - Sourcing
+    - 'JLC global sourcing: ADL5802ACPZ-R7, need 3 + 2 spare, 3 held; JLC 3, DigiKey 1469 (checked 2026-12-08)'
+  - - Status
+    - Marginal. Decided 2026-11-24.
+  figure: board_U29.png
+  fig_w: 5.0
+  change: 8
+  sources:
+  - analysis/13_parts_final/decisions.yaml
+  - parts/out/routes.csv
+  - docs/par-03-choices.md (mixer U29)
+  - adi-adl5801-datasheet p.4
+  - adi-adl5802-datasheet p.4
+  - adi-adl5802-datasheet p.6
+- layout: followup
+  tag: Change 8
+  title: 10 V regulator is the TPS7A4901; the fit is tight
+  fields:
+  - - Upstream
+    - LP2985A-10DBVR, a fixed 10 V part.
+  - - Now
+    - TPS7A4901DGNR with a 150 k and 20 k divider (R306, R307) and a 10 nF capacitor (C309).
+  - - Why
+    - JLC does not carry the LP2985A-10; DigiKey quoted 26 weeks.
+  - - Risk
+    - 'Tight fit: about 3.6 x 5.7 mm free for a 3.1 x 5.8 mm part; C85 or C102 may move 1 mm.'
+  - - Fallback
+    - The original LP2985A-10DBVR through global sourcing (DigiKey 2,467 on 2026-12-03), no layout change.
+  - - Sourcing
+    - 'JLC stock: TPS7A4901DGNR, need 3; JLC 8226, DigiKey 0; 3 more lines: JLC stock (checked 2026-12-08)'
+  - - Status
+    - Marginal. Decided 2026-11-24. Noise 21 uVrms, against 30 uVrms for the original.
+  figure: board_U21.png
+  fig_w: 5.0
+  change: 6
+  sources:
+  - analysis/13_parts_final/decisions.yaml
+  - parts/out/routes.csv
+  - docs/par-03-choices.md (ldo)
+  - 'docs/directives/par-09.md (U21: DigiKey 26 weeks)'
+  - ti-tps7a49-datasheet p.5
+  - ti-tps7a49-datasheet p.6
+- layout: followup
+  tag: Change 9
+  title: Buck inductors run at 36 % of saturation
+  fields:
+  - - Upstream
+    - SRR6040A-330M, 33 uH.
+  - - Now
+    - Coilank APS0650M330A, 33 uH, 7.7 x 6.6 mm, on all three bucks.
+  - - Why
+    - JLC had 3 of the 9 needed, and their rating (about 1.0 A) is under the peak current.
+  - - Risk
+    - In a short circuit the 5.1 A regulator limit can exceed the 3.53 A saturation current.
+  - - Fallback
+    - 'The APS1040: more margin, but an 11 x 10 mm body.'
+  - - Sourcing
+    - 'JLC stock: APS0650M330A, need 9; JLC 16211, DigiKey not listed (checked 2026-12-08)'
+  - - Status
+    - 'Marginal. Decided 2026-11-23. Load check: worst peak 1.28 A against 3.53 A.'
+  figure: board_L5.png
+  fig_w: 5.0
+  change: 5
+  sources:
+  - analysis/13_parts_final/decisions.yaml
+  - parts/out/routes.csv
+  - docs/par-03-choices.md (inductor)
+  - analysis/12_rail_loads (summary.csv)
+  - ti-lmr51420-datasheet p.5
+  - ti-lmr51420-datasheet p.18
+- layout: followup
+  tag: Change 10
+  title: Two supervisors order the rails; no 2-RX check
+  fields:
+  - - Upstream
+    - 'No supervisors: the 1.0 V and 1.8 V regulators start without a check on the rail before them.'
+  - - Now
+    - U50 holds the U23 enable until 1.0 V is up; U51 holds U25 until 1.8 V; R308 pulls the U23 enable up.
+  - - Why
+    - The FPGA wants 1.0 V, then 1.8 V, then 3.3 V. In the simulation one case broke the order with U50 alone.
+  - - Risk
+    - The power-up simulation was run for the shelved board; the 2-RX has none of its own.
+  - - Fallback
+    - None named. Both parts are in JLC stock (333 and 10,085).
+  - - Sourcing
+    - 'JLC stock: TPS3808G09DBVR, need 3; JLC 333, DigiKey 8855; 2 more lines: JLC stock (checked 2026-12-08)'
+  - - Status
+    - Not checked yet. Chosen 2026-12-01; in the 2-RX schematic, on the board with Update PCB (the image is the schematic).
+  figure: sch_U50.png
+  fig_w: 5.0
+  change: 18
+  sources:
+  - analysis/13_parts_final/decisions.yaml
+  - parts/out/routes.csv
+  - analysis/15_rx1_powerup
+  - docs/references/rx1-05-revA
+  - ti-tps3808-datasheet p.3
+  - nexperia-bat54-datasheet p.1
+- layout: followup
+  tag: Change 11
+  title: FPGA is the industrial XC7A100T; four bought
+  fields:
+  - - Upstream
+    - XC7A100T-1FTG256C, the commercial grade.
+  - - Now
+    - 'XC7A100T-1FTG256I: same die, package and 256 pins; -40 to 100 C junction.'
+  - - Why
+    - JLC does not stock the commercial grade; DigiKey had 16 with a 52-week lead time.
+  - - Fallback
+    - None in use. The faster -2 grade is also in JLC stock; the 35T needs separate firmware.
+  - - Sourcing
+    - 'JLC stock: XC7A100T-1FTG256I, need 3, 4 held; JLC 4, DigiKey 0 (checked 2026-12-08)'
+  - - Status
+    - Meets. Decided 2026-11-24. 4 bought 2026-12-08 for 3 boards.
+  figure: board_U30.png
+  fig_w: 5.0
+  change: 1
+  sources:
+  - analysis/13_parts_final/decisions.yaml
+  - parts/out/routes.csv
+  - 'docs/directives/par-03.md (choice fpga: options A to D, JLC and DigiKey 2026-11-21)'
+  - amd-ds180-7series-overview p.15
+  - amd-ds180-7series-overview p.16
+  - amd-xc7a100t-ftg256-pinout
+- layout: followup
+  tag: Change 12
+  title: Oscillator is the Epson part; R19 becomes 10 nF
+  fields:
+  - - Upstream
+    - ECS-TXO-32CSMV-400, 3.2 x 2.5 mm; R19 a 0 ohm link.
+  - - Now
+    - Epson TG2520SMN, 2.5 x 2.0 mm, fits the footprint; the DC block is a 10 nF capacitor (C308).
+  - - Why
+    - The ECS part is larger than its footprint, so it cannot be placed. JLC had 24.
+  - - Fallback
+    - The ECS part on a new 3.2 x 2.5 mm footprint, which is a board change.
+  - - Sourcing
+    - 'JLC stock: X1G0054210307, need 3; JLC 4753, DigiKey not listed; 1 more line: JLC stock (checked 2026-12-08)'
+  - - Status
+    - Meets. Decided 2026-11-23. R19 is the old reference of C308.
+  figure: board_Y2.png
+  fig_w: 5.0
+  change: 4
+  sources:
+  - analysis/13_parts_final/decisions.yaml
+  - parts/out/routes.csv
+  - docs/par-03-choices.md (y2)
+  - epson-tg2520smn-datasheet p.1
+  - ecs-txo-32csmv-datasheet p.1
+  - parts/out/availability/2026-11-25 (lines.csv)
+- layout: followup
+  tag: Change 13
+  title: SMA connectors stay and are hand-soldered
+  fields:
+  - - Upstream
+    - TE/Linx CONSMA003.062 on P1, P2 and U15.
+  - - Now
+    - The same part, left out of the JLC order and soldered after assembly.
+  - - Why
+    - It is not in the JLC catalogue, and edge-launch jacks straddle the board edge.
+  - - Fallback
+    - Amphenol 132134 or Cinch 142-0701-201, JLC-stocked edge launches not checked against the footprint.
+  - - Sourcing
+    - 'DigiKey, hand-solder: CONSMA003.062, need 9 + 3 spare; JLC 0, DigiKey 4884 (checked 2026-12-08)'
+  - - Status
+    - Meets. Decided 2026-11-24.
+  figure: board_SMA.png
+  fig_w: 5.0
+  change: 7
+  sources:
+  - analysis/13_parts_final/decisions.yaml
+  - parts/out/routes.csv
+  - docs/par-03-choices.md (sma; DigiKey order for the user)
+  - parts/out/availability/2026-11-25 (lines.csv)
+- layout: followup
+  tag: Change 14
+  title: Clock generator is the industrial PL133-37TI-R
+  fields:
+  - - Upstream
+    - PL133-37, no grade named.
+  - - Now
+    - PL133-37TI-R, -40 to 85 C, on the same SOT23-6 footprint.
+  - - Why
+    - JLC stocks only the commercial grade. The industrial grade keeps -40 to 85 C like the other RF parts.
+  - - Fallback
+    - The commercial grade PL133-37TC-R, which JLC stocks (0 to 70 C).
+  - - Sourcing
+    - 'JLC global sourcing: PL133-37TI-R, need 3 + 2 spare; JLC 0, DigiKey 5025 (checked 2026-12-08)'
+  - - Status
+    - Meets. Decided 2026-11-23; industrial grade confirmed 2026-12-03.
+  figure: board_U6.png
+  fig_w: 5.0
+  change: 10
+  sources:
+  - analysis/13_parts_final/decisions.yaml
+  - parts/out/routes.csv
+  - docs/par-03-choices.md (tgrade)
+  - analysis/01_parts (choice tgrade)
+  - microchip-pl133-37-datasheet p.5
+- layout: followup
+  tag: Change 15
+  title: PA supply bead is rated 2.2 A, up from 1.5 A
+  fields:
+  - - Upstream
+    - BLM18PG181SN1D, 1.5 A at 85 C, 0.09 ohm.
+  - - Now
+    - BLM18KG221SN1D, 2.2 A at 85 C, 0.05 ohm, on the same 0603 footprint.
+  - - Why
+    - The QPA9501 current at full power is not in its datasheet (650 mA at most at 22 dBm).
+  - - Fallback
+    - The original BLM18PG181SN1D.
+  - - Sourcing
+    - 'JLC stock: BLM18KG221SN1D, need 3; JLC 77213, DigiKey 385217 (checked 2026-12-08)'
+  - - Status
+    - Meets. Decided 2026-11-24; final after the 5 V branch simulation.
+  figure: board_FB4.png
+  fig_w: 5.0
+  change: 19
+  sources:
+  - analysis/13_parts_final/decisions.yaml
+  - parts/out/routes.csv
+  - docs/par-03-choices.md (fb4)
+  - murata-blm18pg181sn1d-datasheet p.1
+  - murata-blm18pg181sn1d-datasheet p.2
+  - qorvo-qpa9501-datasheet p.2
+- layout: followup
+  tag: Change 16
+  title: Push buttons get the Omron land pattern
+  fields:
+  - - Upstream
+    - The Omron B3U-1000P on the Panasonic EVP-AWBA2A pattern, 0.4 mm off in pad span.
+  - - Now
+    - The Omron recommended land pattern for the B3U-1000P.
+  - - Why
+    - The part and its land pattern did not match.
+  - - Fallback
+    - The old footprint, which fits the Panasonic switch and not the Omron one.
+  - - Sourcing
+    - 'JLC stock: B3U-1000P, need 6; JLC 50795, DigiKey 77259 (checked 2026-12-08)'
+  - - Status
+    - 'Meets. Decided and applied 2026-12-02. A mechanical change: nothing to simulate.'
+  figure: board_SW.png
+  fig_w: 5.0
+  change: sw-footprint
+  sources:
+  - analysis/13_parts_final/decisions.yaml
+  - parts/out/routes.csv
+- layout: table
+  title: Decisions of 2026-12-03 and their fallbacks
+  head:
+  - Date
+  - Decision
+  - Why
+  - Fallback
+  rows:
+  - - '2026-12-03'
+    - 'Sourcing rule: parts can be bought through JLC global sourcing. A part is replaced only when neither JLC nor DigiKey has it for the build, or the design needs it.'
+    - It replaces the JLC-stock-first rule of 2026-11-21, which led to substitutes for the ADC and two regulators.
+    - 'None needed: the rule says when a substitute is allowed again.'
+  - - '2026-12-03'
+    - The ADC is the LTC2292 again, bought through global sourcing.
+    - The board, layout and firmware are built around it; going back removes a re-layout and a firmware change.
+    - AD9238BSTZ-65 with the earlier schematic, layout and firmware changes.
+  - - '2026-12-03'
+    - The 3.0 V regulator U39 is the LP5907-3.0 again, as on upstream's board.
+    - The substitute was chosen for a 94 % load on the AD9238 supply; going back to the LTC2292 removes that load.
+    - RT9013-30GB (500 mA, same footprint and pinout).
+  - - '2026-12-03'
+    - 'Fallbacks stay open for U21 and U12: their original parts.'
+    - Under the sourcing rule the originals can be bought, and they fit the layout as it is.
+    - 'U21: LP2985A-10DBVR (DigiKey 2,467 on 2026-12-03). U12: PAT1220-C-3DB-T5 (JLC 1,004 on 2026-12-03).'
+  widths:
+  - 1.2
+  - 4.6
+  - 3.6
+  - 3.2
+  size: 12
+  max_h: 5.6
+  note: Each decision with its reason and its fallback; the changes they touch are the ADC, the TX attenuator and the 10 V regulator.
+  sources:
+  - PLAN.md (sourcing rule)
+  - docs/board-changes.md (U39 AVDD LDO)
+  - docs/board-changes.md (U8, U39, 2-RX back to the LTC2292)
+  - docs/par-03-choices.md (adc)
+  - docs/par-03-choices.md (sourcing rule and purchase list)
+- layout: table
+  title: 'Risks and actions: 12 items before the order'
+  head:
+  - Open item
+  - Owner
+  - What closes it
+  - By when
+  rows:
+  - - Order the four global-sourcing lines
+    - You
+    - Place the order in the JLC order tool; the ADC takes 10 weeks
+    - Before order
+  - - TX output 0.7 to 1.7 dB under 25 dBm
+    - Analysis
+    - The RF level plan checks the pads and the drive level; then the bring-up measurement
+    - Before order
+  - - Chirp past the ISM band; balun rated to 5.875 GHz
+    - You
+    - A regulatory decision, then the balun S-parameters
+    - Before order
+  - - 6 dB attenuator rated to 3 GHz carries the 5.8 GHz LO
+    - Analysis
+    - The RF level plan
+    - Before order
+  - - DC jack and header are through-hole
+    - You
+    - Use the JLC through-hole service or solder them by hand
+    - Before order
+  - - X5R capacitors on the 12 V rail lose about 80 % of their capacitance
+    - Analysis
+    - The power rail simulations
+    - Before order
+  - - No fallback named for 23 lines
+    - You
+    - Name a fallback for each, or none
+    - Before order
+  - - 'IF op-amp: three for three boards'
+    - You
+    - Buy one more from DigiKey, or accept
+    - Before order
+  - - 'Mixer: a single source, 3 in JLC stock'
+    - You
+    - Accept, or buy from DigiKey
+    - Before order
+  - - 'Buck inductors: short-circuit saturation'
+    - You
+    - Accept the residual risk, or choose the APS1040
+    - Before order
+  - - 10 V regulator fit is tight
+    - Layout
+    - Fit check on the board; the original part is the fallback
+    - Before order
+  - - No 2-RX simulation of the power-up order
+    - Analysis
+    - Run the power-up simulation on the 2-RX
+    - Before order
+  widths:
+  - 4.6
+  - 1.2
+  - 5.4
+  - 1.4
+  size: 12
+  max_h: 5.6
+  sources:
+  - analysis/13_parts_final/decisions.yaml (review.risks)
+- layout: bullet
+  title: Analysis design changes are added to this deck
+  bullets:
+  - This deck stays the one review of changes to the existing 2-RX board.
+  - 'The analyses list the design changes they find. Each one is added here as a change with its own slide and the same fields: upstream, now, why, fallback, sourcing and status.'
+  - Until then the list is the 16 changes above, found by the diff against upstream's schematic.
+  sources:
+  - analysis/13_parts_final/net_changes.py
+- layout: bullet
+  title: Backup
+  bullets:
+  - Counts per route, the design targets, every 2-RX line, the shelved board and how to reproduce.
+- layout: table
+  title: 'Lines per route: 81 stock, 4 sourced, 0 replaced'
   head:
   - Route
   - Lines
@@ -47,121 +768,12 @@ slides:
   - 2.0
   size: 14
   fill:
-    0: &id001
-      JLC stock: good
-      JLC global sourcing: orange
-      Needs a replacement: bad
-      DigiKey, hand-solder: lilac
+    0: *id005
   max_h: 3.6
-  note: 'Lines of the 2-RX, 3 boards, each in one route (the three routes of the 2026-12-03 sourcing rule, and the hand-soldered SMAs). Stock: JLC database of 2026-12-08, DigiKey 2026-12-08 20:45+00:00 to 21:39 UTC. The 1-RX is shelved (the user, 2026-12-08): its sections stay in the report as the record, marked shelved; nothing is bought for it. Report 14 has every route in full.'
-  sources: &id002
+  note: 'Lines of the 2-RX, 3 boards, each in one route. Stock: JLC database of 2026-12-08, DigiKey 2026-12-08 20:45+00:00 to 21:39 UTC. Report 14 has every route in full.'
+  sources:
   - parts/out/routes.csv
   - parts/out/purchase_list.csv
-  - docs/par-03-choices.md (purchase list)
-- layout: table
-  title: 'Purchase list: buy now'
-  head:
-  - Refs
-  - Part
-  - To buy
-  - Route
-  - Stock JLC / DigiKey
-  - Unit USD
-  - Ext USD
-  rows:
-  - - U10
-    - HMC431LP4E
-    - '5'
-    - JLC stock
-    - 20 / 0
-    - '67.915'
-    - '339.58'
-  - - U26, U27, U28
-    - 5400BL15B0050001E
-    - '14'
-    - JLC global sourcing
-    - 0 / 6858
-    - '0.758'
-    - '10.61'
-  - - U29
-    - ADL5802ACPZ-R7
-    - '2'
-    - JLC global sourcing
-    - 0 / 1469
-    - '24.93'
-    - '49.86'
-  - - U6
-    - PL133-37TI-R
-    - '5'
-    - JLC global sourcing
-    - 0 / 5025
-    - '0.7'
-    - '3.50'
-  - - U8
-    - LTC2292IUP#PBF
-    - '4'
-    - JLC global sourcing
-    - 0 / 334
-    - '51.64'
-    - '206.56'
-  widths:
-  - 1.8
-  - 3.0
-  - 1.0
-  - 2.4
-  - 2.0
-  - 1.2
-  - 1.2
-  size: 12
-  max_h: 3.4
-  fill:
-    3: *id001
-  note: Global-sourcing lines, and the VCO whose only source is JLC with a thin stock. Everything else with the route JLC stock goes with the assembly order; the whole list, with quantities, spares, stock and price, is in parts/out/purchase_list.csv and report 14. Spares are the user's (parts/spares.csv).
-  sources: *id002
-- layout: table
-  title: Decisions of 2026-12-03 and 2026-12-08
-  head:
-  - Date
-  - Decision
-  - Why
-  - Fallback
-  rows:
-  - - '2026-12-03'
-    - 'Sourcing rule: parts can be bought through JLC global sourcing. A part is replaced only when neither JLC nor DigiKey has it in stock for board_quantity, or when the design needs the change. When JLC is short, DigiKey stock is checked and the sourced original is proposed before any substitute. A JLC-stocked part is still the simpler buy when it is a true drop-in.'
-    - It replaces the rule of 2026-11-21 (JLC stock first), under which JLC-stocked substitutes were chosen for the ADC, U21 and U12. JLC global sourcing makes the originals orderable through the JLC order.
-    - 'None needed: the rule says when a substitute is allowed again (neither source has the build).'
-  - - '2026-12-03'
-    - 2-RX ADC back to the LTC2292, the AD9238 the fallback. U8 is the LTC2292IUP#PBF again, bought through JLC global sourcing (DigiKey 334 at 51.64 USD on 2026-12-03). par-20 restored the adc, clock and fpga sheets to their content before par-16.
-    - The board, layout and firmware are designed around the LTC2292; going back removes the re-layout around U8, the firmware ADC change and review findings P8 and I4.
-    - 'The AD9238BSTZ-65 (JLC C514277, stock 57 on 2026-12-02) with the par-16 changes: commit 4e30259, analysis/20_adc_2rx_apply, parts/adc2rx_changes.csv, docs/firmware-adc-change.md.'
-  - - '2026-12-03'
-    - U39 the LP5907-3.0 again. The 3.0 V LDO U39 is the LP5907MFX-3.0/NOPB (JLC C475492) again, as on upstream's board.
-    - The RT9013-30 of par-16 was chosen because the LP5907 (250 mA) ran at about 94 % of its rating on the AD9238 supply (par-15). par-20 put back everything par-16 changed, so U39 is upstream's part again.
-    - The RT9013-30GB(Z00) (JLC C130823, 500 mA, same footprint and pinout) from par-16, with its thermal check in analysis/20_adc_2rx_apply.
-  - - '2026-12-03'
-    - Fallbacks open for U21 and U12. U21 stays the TPS7A4901 and U12 the YAT-3A+; their original parts are usable fallbacks that need no layout change.
-    - Under the sourcing rule the originals can be bought, so the part that fits today's layout is the fallback if the substitute fails or its fit is not accepted.
-    - 'U21: LP2985A-10DBVR (DigiKey 2,467 on 2026-12-03). U12: PAT1220-C-3DB-T5 (JLC 1,004 on 2026-12-03).'
-  - - '2026-12-08'
-    - The 1-RX is shelved. The 1-RX board (kicad-1rx/) is on hold; the parts work is 2-RX only. Its sections stay in this report as the record, marked shelved; rx1-04, rx1-06 and rx1-07 are blocked in the goal rx1-shelved.
-    - The user's decision of 2026-12-08.
-    - 'None: the 1-RX is picked up again by a new plan, not by this report.'
-  widths:
-  - 1.0
-  - 4.6
-  - 3.8
-  - 3.2
-  size: 10
-  max_h: 5.4
-  note: Each decision with its reason and its fallback; the items they touch are 3, 6, 10, 12, 13 and 14 to 18.
-  sources:
-  - PLAN.md (board strategy)
-  - PLAN.md (sourcing rule)
-  - docs/board-changes.md (U39 AVDD LDO)
-  - docs/board-changes.md (U8, U39, 2-RX back to the LTC2292)
-  - docs/directives/rx1-07.md
-  - docs/par-03-choices.md (adc)
-  - docs/par-03-choices.md (sourcing rule and purchase list)
 - layout: table
   targets: true
   title: Design targets
@@ -225,547 +837,458 @@ slides:
   note: 'Target set default. Set by the user: freq_min_ghz, freq_max_ghz, chirp_bandwidth_hz, tx_power_dbm, if_max_hz. Assumed until set: sample_rate_hz, tx_rx_isolation_db, board_quantity, max_range_m, chirp_duration_s, antenna_gain_dbi.'
   sources:
   - analysis/targets/default.yaml
-- layout: outline
-  title: 'Outline (1 of 3): same change on both boards'
+- layout: table
+  title: Every 2-RX line, its route and its stock
+  head:
+  - Refs
+  - Part
+  - Route
+  - Need + spare
+  - Stock JLC / DigiKey
   rows:
-  - n: 1
-    title: 'FPGA (U30): industrial grade instead of commercial'
-    why: JLC stocks no commercial-grade XC7A100T; the industrial part has the same package and pins
-    boards: Both
-    change: Part number only
-    bought:
-    - JLC stock
-  - n: 2
-    title: 'Power amplifier (U14): QPA9501 replaces the TQP5525'
-    why: The TQP5525 is discontinued; the QPA9501 has the same pinout. 8 bought ahead of the order
-    boards: Both
-    change: Part number only
-    bought:
-    - JLC stock
-  - n: 3
-    title: 'TX 3 dB attenuator (U12): Mini-Circuits YAT-3A+'
-    why: Both PAT1220 3 dB options went out of stock at JLC. 10 bought ahead of the order
-    boards: Both
-    change: New footprint
-    bought:
-    - JLC stock
-  - n: 4
-    title: '40 MHz oscillator (Y2): Epson part, R19 becomes a capacitor'
-    why: Original did not fit its footprint (JLC had 24); the Epson part fits and needs a 10 nF DC block
-    boards: Both
-    change: Circuit change
-    bought:
-    - JLC stock
-  - n: 5
-    title: 'Buck inductors (L5-L7): APS0650M330A'
-    why: JLC had 3 of the 9 needed, and their current rating was below the regulator current limit
-    boards: Both
-    change: New footprint
-    bought:
-    - JLC stock
-  - n: 6
-    title: '10 V LDO for the IF op-amp (U21): TPS7A4901'
-    why: JLC does not carry the LP2985A-10; the adjustable TPS7A4901 needs a feedback divider
-    boards: Both
-    change: Circuit change
-    bought:
-    - JLC stock
-  - n: 7
-    title: 'SMA connectors (P1, P2, U15): bought from DigiKey'
-    why: Not in the JLC catalogue; hand-soldered after assembly
-    boards: Both
-    change: No board change
-    bought:
+  - - U26, U27, U28
+    - 5400BL15B0050001E
+    - JLC global sourcing
+    - 9 + 5
+    - 0 / 6858
+  - - U29
+    - ADL5802ACPZ-R7
+    - JLC global sourcing
+    - 3 + 2
+    - 3 / 1469
+  - - U6
+    - PL133-37TI-R
+    - JLC global sourcing
+    - 3 + 2
+    - 0 / 5025
+  - - U8
+    - LTC2292IUP#PBF
+    - JLC global sourcing
+    - 3 + 1
+    - 0 / 334
+  - - P1, P2, U15
+    - CONSMA003.062
     - DigiKey, hand-solder
-  - n: 8
-    title: 'Mixer (U29): keep the ADL5802'
-    why: ADL5801 declined. 3 ADL5802 are held in the JLC library (inventory of 2026-12-08); 2 more come through global sourcing for the 2-RX
-    boards: Both
-    change: No board change
-    bought:
-    - JLC global sourcing
-  - n: 9
-    title: Placeholder values made orderable
-    why: LDOs U22-U25, lead-free VCO U10, 6 dB attenuator U3, LEDs, DC jack, 2x8 header
-    boards: Both
-    change: Part number only
-    bought:
+    - 9 + 3
+    - 0 / 4884
+  - - C10, C13, C36
+    - GRM1555C1H222GA01D
     - JLC stock
-  row_h: 0.6
-  heads: &id003
-  - '#'
-  - Decision
-  - Boards
-  - Board change
-  - Route, 2026-12-08
-- layout: outline
-  title: 'Outline (2 of 3): decisions that differ by board'
-  rows:
-  - section: Same part on both boards, but each board buys or fits it differently
-  - n: 10
-    title: 'Clock generator (U6): grade differs by board'
-    why: '2-RX: industrial grade (not at JLC). 1-RX: commercial grade, which JLC stocks'
-    boards: Both
-    change: Part number only
-    bought:
-    - JLC global sourcing
-  - n: 11
-    title: 'IF op-amp (U45): only 2 quads in stock'
-    why: '2-RX: LT6232 quad (3 bought 2026-11-30). 1-RX: LT6231 dual, amps A and B only'
-    boards: Both
-    change:
-    - '2-RX: Part number only'
-    - '1-RX: New footprint'
-    bought:
+    - 9 + 0
+    - 34260 / 19202
+  - - C117, C118, C119, C163 and 7 more
+    - 0402CG101J500NT
     - JLC stock
-  - n: 12
-    title: Mixer input baluns (U26-U28)
-    why: '2-RX: keep the Johanson part (not at JLC). 1-RX: TDK HHM1907B1 from stock'
-    boards: Both
-    change:
-    - '2-RX: No board change'
-    - '1-RX: New footprint'
-    bought:
-    - JLC global sourcing
-  - section: 2-RX only
-  - n: 13
-    title: 'ADC (U8): LTC2292, AD9238 fallback'
-    why: LTC2292 again from 2026-12-03 (DigiKey 334, JLC none); AD9238 is the fallback
-    boards: 2-RX
-    change: Part number only
-    bought:
-    - JLC global sourcing
-  - section: '1-RX only: a second board that can be ordered now from JLC stock'
-  - n: 14
-    title: Build the 1-RX board
-    why: The LTC2292 takes weeks; a JLC-stock-only board can be ordered by 2026-11-27
-    boards: 1-RX
-    change: New board variant
-    bought:
-    - Not bought
-  - n: 15
-    title: 'ADC (U8): AD9237 replaces the LTC2292'
-    why: 'In JLC stock: new footprint, straps, reference caps, bias network, PDWN resistor'
-    boards: 1-RX
-    change: Footprint + circuit
-    bought:
-    - Not bought
-  - n: 16
-    title: Receive chain 2 not fitted
-    why: '48 parts left off: second RF chain, IF filter, ADC input and unused op-amp parts'
-    boards: 1-RX
-    change: Not fitted
-    bought:
-    - Not bought
-  - n: 17
-    title: Power-up order for the AD9237
-    why: U24 and U23 now start from the ADC supply (3V0), so nothing drives the ADC unpowered
-    boards: 1-RX
-    change: Circuit change
-    bought:
-    - Not bought
-  - n: 18
-    title: Power-order fixes (U50, U51, R15, R997, D8, D9)
-    why: 'Chosen 2026-12-01: 1V0 and 1V8 supervisors, CLK divider, pin clamps'
-    boards: 1-RX
-    change: Circuit change
-    bought:
-    - Not bought
-  row_h: 0.5
-  heads: *id003
-- layout: outline
-  title: 'Outline (3 of 3): other changes, and follow-ups'
-  rows:
-  - section: Changed for margin, not availability
-  - n: 19
-    title: 'PA supply bead (FB4): BLM18KG221SN1D'
-    why: 2.2 A rating against 1.5 A, for the QPA9501 at full power; same 0603 footprint
-    boards: Both
-    change: Part number only
-    bought:
+    - 33 + 0
+    - 4101353 / -
+  - - C12, C89, C222, C249
+    - CL10A105KB8NNNC
     - JLC stock
-  row_h: 0.5
-  heads: *id003
-  followups:
-    heading: Follow-ups that come out of these decisions
-    note: (each is in the report, in the section of its item)
-    head:
-    - Follow-up
-    - From item
-    - Where it is closed
-    rows:
-    - what: TX output 0.7 to 1.7 dB under 25 dBm
-      frm: '2'
-      where: rf-01 level plan, then bench
-    - what: Target band 5.60-5.90 GHz and 25 dBm go beyond the ISM band
-      frm: '2'
-      where: the user (regulatory)
-    - what: 'U12 land pattern is 2.70 mm where 2.56 mm is free: R11 or C300 moves about 0.2 mm'
-      frm: '3'
-      where: par-12 fit check
-    - what: 'Y2: check that the Epson pads land on the existing footprint'
-      frm: '4'
-      where: par-12 fit check
-    - what: 'L5-L7: check that the larger body fits at each position'
-      frm: '5'
-      where: par-12 fit check
-    - what: 'U21: about 3.6 x 5.7 mm free for 3.1 x 5.8 mm; C85 or C102 may move about 1 mm'
-      frm: '6'
-      where: par-12, rx1-03
-    - what: '1-RX mixer (shelved): 3 on hand for 3 boards, no spares; JLC stock 0'
-      frm: '8'
-      where: shelved 2026-12-08
-    - what: U3 6 dB attenuator is rated to 3 GHz but carries the 5.8 GHz LO
-      frm: '9'
-      where: rf-01 level plan
-    - what: 'Through-hole CON2 and J2: confirm JLC places them'
-      frm: '9'
-      where: JLC order tool
-    - what: 10 uF X5R 0805 capacitors on the 12 V rail lose about 80 % of their capacitance
-      frm: '9'
-      where: sim-01, sim-02
-    - what: No fallback named for 23 lines (items 4, 9, 10, 12, 15, 17)
-      frm: '9'
-      where: user, before the order
-    - what: '2-RX op-amp: 3 bought for 3 boards, no spare'
-      frm: '11'
-      where: par-14 stock check
-    - what: '1-RX op-amp is C grade only: guaranteed 0 to 70 °C'
-      frm: '11'
-      where: the user (grade)
-    - what: 'Baluns: no TDK S-parameters; Johanson rated only to 5.875 GHz'
-      frm: '12'
-      where: rf-01
-    - what: '2-RX sourcing order: 4 lines to buy now through JLC global sourcing'
-      frm: '13'
-      where: JLC Parts Manager
-    - what: '1V0 before 1V8 (FPGA order) holds only by timing: choose F1c or F1b'
-      frm: '17'
-      where: rx1-05 review (shelved)
-    - what: '12 V removal: CLK and VIN drive current into the AD9237 clamps'
-      frm: '17'
-      where: rx1-05 review (shelved)
-    - what: 'CLK high level sits at the AD9237 limit: take F3a or accept'
-      frm: '17'
-      where: rx1-05 review (shelved)
-    - what: 13 mV power-up margin assumes the LD39200 power-good level below 1.25 V
-      frm: '17'
-      where: lay-03 bring-up (shelved)
-    - what: FB4 bead in the 5 V branch simulation before it is final
-      frm: '19'
-      where: sim-01
-- layout: summary
-  title: '1. FPGA (U30): industrial grade instead of commercial'
-  rows:
-  - - Change
-    - XC7A100T-1FTG256C  →  XC7A100T-1FTG256I (LCSC C1521781)
-  - - Why
-    - JLC does not stock the commercial (C) grade. DigiKey had 16 with a 52-week lead time.
-  - - Board impact
-    - None. Same die, package and all 256 pins; only the part number changes.
-  - - Side benefit
-    - 'Wider temperature range: -40 to 100 °C junction, against 0 to 85 °C.'
-  - - Stock and cost
-    - 59 at JLC for 3 boards; $123.59 each.
-  - - Boards
-    - 2-RX and 1-RX, placed by JLC.
-  - - Status
-    - Decided 2026-11-24 (par-03). par-04 writes the part number into both schematics.
-  figure: board_U30.png
-  caption: 'Same position on the 1-RX board. The close-up shows the 256-ball footprint, which is unchanged. Route: JLC stock.'
+    - 12 + 0
+    - 13831006 / 0
+  - - C14, C304, C305, C307
+    - GRM1555C1H221JA01D
+    - JLC stock
+    - 12 + 0
+    - 1239207 / 806521
+  - - C155, C156, C157, C183 and 5 more
+    - CL10A475KO8NNNC
+    - JLC stock
+    - 27 + 0
+    - 3469780 / 0
+  - - C181
+    - CL32A107MPVNNNE
+    - JLC stock
+    - 3 + 0
+    - 62791 / 0
+  - - C182, C184, C196
+    - CL31A476MPHNNNE
+    - JLC stock
+    - 9 + 0
+    - 563143 / 1550
+  - - C19, C20, C217, C218
+    - CL10B105KA8NNNC
+    - JLC stock
+    - 12 + 0
+    - 2555138 / 0
+  - - C1, C2, C4, C6 and 43 more
+    - CL05B104KO5NNNC
+    - JLC stock
+    - 141 + 0
+    - 42037454 / 0
+  - - C208, C209
+    - 0402CG150J500NT
+    - JLC stock
+    - 6 + 0
+    - 1387270 / -
+  - - C22, C31, C216, C220
+    - CL10B225KP8NNNC
+    - JLC stock
+    - 12 + 0
+    - 74857 / 1636
+  - - C26, C60, C61, C62 and 27 more
+    - CL21A106KAYNNNE
+    - JLC stock
+    - 93 + 0
+    - 9237493 / 0
+  - - C28, C95, C179, C206
+    - CL05B103KB5NNNC
+    - JLC stock
+    - 12 + 0
+    - 5541370 / 3150517
+  - - C308
+    - CL05B103KB5NNNC (10n)
+    - JLC stock
+    - 3 + 0
+    - 5541370 / 3150517
+  - - C309
+    - CL05B103KB5NNNC (10n)
+    - JLC stock
+    - 3 + 0
+    - 5541370 / 3150517
+  - - C33, C34, C39, C40
+    - 0402CG5R0C500NT
+    - JLC stock
+    - 12 + 0
+    - 139519 / -
+  - - C3, C5, C7, C8 and 10 more
+    - CL05C100JB5NNNC
+    - JLC stock
+    - 42 + 0
+    - 1431186 / 1053958
+  - - C42, C46, C52, C55
+    - 0402CG180J500NT
+    - JLC stock
+    - 12 + 0
+    - 693931 / -
+  - - C48, C57
+    - GJM1555C1HR50WB01D
+    - JLC stock
+    - 6 + 0
+    - 92842 / 202514
+  - - C96, C97, C99, C170 and 18 more
+    - CL05A474KP5NNNC
+    - JLC stock
+    - 66 + 0
+    - 412026 / 470755
+  - - C9, C16, C37, C38
+    - GRM1555C1H103JE01D
+    - JLC stock
+    - 12 + 0
+    - 13608 / 0
+  - - CON1
+    - DM3BT-DSF-PEJS
+    - JLC stock
+    - 3 + 0
+    - 190 / 17523
+  - - CON2
+    - PJ-102AH
+    - JLC stock
+    - 3 + 0
+    - 97 / 98110
+  - - D1, D2, D3, D5 and 2 more
+    - KT-0603R
+    - JLC stock
+    - 18 + 0
+    - 10210057 / -
+  - - FB11
+    - MPZ2012S101AT000
+    - JLC stock
+    - 3 + 0
+    - 90228 / 534295
+  - - FB1, FB2, FB3, FB5 and 6 more
+    - BLM18PG181SN1D
+    - JLC stock
+    - 30 + 0
+    - 173493 / 1110606
+  - - FB4
+    - BLM18KG221SN1D
+    - JLC stock
+    - 3 + 0
+    - 77213 / 385217
+  - - J1
+    - USB4105-GF-A
+    - JLC stock
+    - 3 + 0
+    - 1179 / 296283
+  - - J2
+    - 2.54-2*8PPin
+    - JLC stock
+    - 3 + 0
+    - 12723 / -
+  - - L12, L13, L14, L15
+    - CMI201209U2R2KT
+    - JLC stock
+    - 12 + 0
+    - 47542 / -
+  - - L1, L3
+    - LQW15AN9N9J80D
+    - JLC stock
+    - 6 + 0
+    - 9589 / 566
+  - - L2, L4
+    - MLG1005S0N6BT000
+    - JLC stock
+    - 6 + 0
+    - 45 / 61836
+  - - L5, L6, L7
+    - APS0650M330A
+    - JLC stock
+    - 9 + 0
+    - 16211 / -
+  - - R1
+    - 0402WGF5491TCE
+    - JLC stock
+    - 3 + 0
+    - 18532 / -
+  - - R13, R15, R16, R21 and 4 more
+    - 0402WGF330JTCE
+    - JLC stock
+    - 24 + 0
+    - 4339035 / -
+  - - R17, R51, R52, R53 and 5 more
+    - 0402WGF499JTCE
+    - JLC stock
+    - 27 + 0
+    - 1136543 / -
+  - - R22, R23
+    - 0402WGF1000TCE
+    - JLC stock
+    - 6 + 0
+    - 7983695 / -
+  - - R29, R30, R39, R40 and 4 more
+    - 0402WGF1002TCE
+    - JLC stock
+    - 24 + 0
+    - 25317810 / -
+  - - R2, R48
+    - 0402WGF3301TCE
+    - JLC stock
+    - 6 + 0
+    - 1603053 / -
+  - - R302
+    - 0402WGF270JTCE
+    - JLC stock
+    - 3 + 0
+    - 472461 / -
+  - - R303, R305
+    - 0603WAF200KT5E
+    - JLC stock
+    - 6 + 0
+    - 622925 / -
+  - - R304
+    - 0402WGF2742TCE
+    - JLC stock
+    - 3 + 0
+    - 19340 / -
+  - - R306
+    - 0402WGF1503TCE (150k)
+    - JLC stock
+    - 3 + 0
+    - 741255 / -
+  - - R307
+    - 0402WGF2002TCE (20k)
+    - JLC stock
+    - 3 + 0
+    - 3119646 / -
+  - - R308
+    - 0402WGF1002TCE (10k)
+    - JLC stock
+    - 3 + 0
+    - 25317810 / -
+  - - R32
+    - 0402WGF6802TCE
+    - JLC stock
+    - 3 + 0
+    - 917209 / -
+  - - R33, R34, R36
+    - 0402WGF1003TCE
+    - JLC stock
+    - 9 + 0
+    - 12459083 / -
+  - - R35, R46, R47
+    - 0402WGF1872TCE
+    - JLC stock
+    - 9 + 0
+    - 42844 / -
+  - - R37, R71
+    - 0402WGF1202TCE
+    - JLC stock
+    - 6 + 0
+    - 676670 / -
+  - - R3, R8
+    - 0402WGF5101TCE
+    - JLC stock
+    - 6 + 0
+    - 5959746 / -
+  - - R43
+    - 0402WGF1802TCE
+    - JLC stock
+    - 3 + 0
+    - 462635 / -
+  - - R44, R49
+    - 0402WGF2001TCE
+    - JLC stock
+    - 6 + 0
+    - 8953627 / -
+  - - R45
+    - 0402WGF4992TCE
+    - JLC stock
+    - 3 + 0
+    - 687916 / -
+  - - R4, R24, R25, R26 and 9 more
+    - 0402WGF1001TCE
+    - JLC stock
+    - 39 + 0
+    - 25019446 / -
+  - - R5, R6, R14, R82 and 4 more
+    - 0402WGF4701TCE
+    - JLC stock
+    - 24 + 0
+    - 13447656 / -
+  - - R79
+    - 0402WGF2201TCE
+    - JLC stock
+    - 3 + 0
+    - 3392346 / -
+  - - R7, R18, R20, R41 and 14 more
+    - 0402WGF0000TCE
+    - JLC stock
+    - 54 + 0
+    - 9693502 / -
+  - - R9, R11, R12
+    - 0402WGF169JTCE
+    - JLC stock
+    - 9 + 0
+    - 8077 / -
+  - - SW1, SW2
+    - B3U-1000P
+    - JLC stock
+    - 6 + 0
+    - 50795 / 77259
+  - - U1
+    - ADF4158CCPZ-RL7
+    - JLC stock
+    - 3 + 0
+    - 51 / 2326
+  - - U10
+    - HMC431LP4E
+    - JLC stock
+    - 3 + 2
+    - 20 / 0
+  - - U11, U16
+    - SKY65404-31
+    - JLC stock
+    - 6 + 0
+    - 1354 / 63700
+  - - U12
+    - YAT-3A+
+    - JLC stock
+    - 3 + 4
+    - 650 / 38249
+  - - U14
+    - QPA9501TR13
+    - JLC stock
+    - 3 + 2
+    - 500 / 12923
+  - - U17, U18, U19
+    - LMR51420YFDDCR
+    - JLC stock
+    - 9 + 0
+    - 8107 / 0
+  - - U20, U39
+    - LP5907MFX-3.0/NOPB
+    - JLC stock
+    - 6 + 0
+    - 43688 / 20648
+  - - U21
+    - TPS7A4901DGNR
+    - JLC stock
+    - 3 + 0
+    - 8226 / 0
+  - - U22, U23, U24
+    - LD39200DPUR
+    - JLC stock
+    - 9 + 0
+    - 1835 / 10419
+  - - U25
+    - LD39200PU33R
+    - JLC stock
+    - 3 + 0
+    - 875 / 353
+  - - U3
+    - PAT1220-C-6DB-T5
+    - JLC stock
+    - 3 + 0
+    - 330 / 86411
+  - - U30
+    - XC7A100T-1FTG256I
+    - JLC stock
+    - 3 + 0
+    - 4 / 0
+  - - U32
+    - 93LC46BT-I/OT
+    - JLC stock
+    - 3 + 0
+    - 596 / 158070
+  - - U33
+    - FT2232HL-REEL
+    - JLC stock
+    - 3 + 0
+    - 315 / 0
+  - - U40
+    - W25Q128JVPIQ
+    - JLC stock
+    - 3 + 0
+    - 7517 / 74178
+  - - U45
+    - LT6232CGN#PBF
+    - JLC stock
+    - 3 + 0
+    - 4 / 611
+  - - U50
+    - TPS3808G09DBVR
+    - JLC stock
+    - 3 + 0
+    - 333 / 8855
+  - - U51
+    - TPS3808G18DBVR
+    - JLC stock
+    - 3 + 0
+    - 10085 / 5267
+  - - U7
+    - TLV172IDCKT
+    - JLC stock
+    - 3 + 0
+    - 205 / 15086
+  - - U9, U13
+    - TRF37A73IDSGR
+    - JLC stock
+    - 6 + 0
+    - 3463 / 3224
+  - - Y1
+    - ABM10-167-12.000MHZ-T3
+    - JLC stock
+    - 3 + 0
+    - 3624 / 9079
+  - - Y2
+    - X1G0054210307
+    - JLC stock
+    - 3 + 0
+    - 4753 / -
+  widths:
+  - 3.0
+  - 3.6
+  - 2.4
+  - 1.4
+  - 2.2
+  size: 10
+  max_h: 5.4
+  fill:
+    2: *id005
+  note: 'Stock: JLC database of 2026-12-08, DigiKey 2026-12-08 20:45+00:00 to 21:39 UTC. Need is for 3 boards.'
   sources:
-  - 'docs/directives/par-03.md (choice fpga: options A to D, JLC and DigiKey 2026-11-21)'
-  - amd-ds180-7series-overview p.15
-  - amd-ds180-7series-overview p.16
-  - amd-xc7a100t-ftg256-pinout
-  - docs/par-03-choices.md (fpga)
-- layout: summary
-  title: '2. Power amplifier (U14): QPA9501 replaces TQP5525'
-  rows:
-  - - Change
-    - TQP5525  →  QPA9501TR13 (Qorvo, LCSC C2911573)
-  - - Why
-    - The TQP5525 is discontinued (Qorvo product page, read 2026-11-21).
-  - - Board impact
-    - None. Same footprint, pinout and 1.8 V enable; pin 1 is unused on the QPA9501.
-  - - Performance
-    - 4.9 to 5.9 GHz; 32 dB gain and 33 dBm P1dB typical at 5.8 GHz.
-  - - Stock and cost
-    - JLC had 20. 8 bought into the JLC parts library on 2026-11-24 (6 needed, 2 spare).
-  - - Watch
-    - TX about 0.7 dB under 25 dBm. Current at full power is not in the datasheet, so FB4 is upgraded (item 19).
-  - - Status
-    - Decided (par-07, par-03). par-04 writes the part number.
-  figure: board_U14.png
-  caption: 'Same position on the 1-RX board. The PA sits beside the TX SMA connector. Route: JLC stock.'
-  sources:
-  - analysis/02_pa (comparison, requirements)
-  - qorvo-qpa9501-datasheet p.1
-  - qorvo-qpa9501-datasheet p.2
-  - 'docs/par-03-choices.md (library: QPA9501TR13 x 8)'
-  - parts/inventory.csv
-- layout: summary
-  title: '3. TX 3 dB attenuator (U12): Mini-Circuits YAT-3A+'
-  rows:
-  - - Change
-    - PAT1220 3 dB  →  YAT-3A+ (Mini-Circuits, LCSC C5205332)
-  - - Why
-    - The PAT1220-C-3DB-T5 went out of JLC stock on 2026-11-24; the 0603 PAT0816 went to pre-order.
-  - - Board impact
-    - 'New 2 x 2 mm land pattern: 2.70 mm long where 2.56 mm is free, so R11 or C300 moves about 0.2 mm.'
-  - - Side benefit
-    - Rated DC to 18 GHz and 2 W; the PAT1220 is rated only to 3 GHz.
-  - - Performance
-    - 2.92 dB typical at 5.8 GHz (2.5 to 3.5 dB spec); VSWR 1.20 typical.
-  - - Stock and cost
-    - 10 bought into the JLC parts library on 2026-11-24 (6 needed, 4 spare); $3.40 each.
-  - - Status
-    - Decided 2026-11-24 (par-03). par-12 and rx1-03 add the footprint.
-  figure: board_U12.png
-  caption: 'Amber: R11 and C300, the two parts the new land pattern sits between. Same position on the 1-RX board. Route: JLC stock.'
-  sources:
-  - docs/par-03-choices.md (atten)
-  - minicircuits-yat-3a-datasheet p.2
-  - minicircuits-yat-3a-datasheet p.4
-  - pat1220-attenuator-datasheet p.1
-- layout: summary
-  title: '4. 40 MHz oscillator (Y2): Epson TG2520SMN'
-  rows:
-  - - Change
-    - ECS-TXO-32CSMV-400  →  Epson X1G0054210307 (TG2520SMN, LCSC C3007519)
-  - - Why
-    - The ECS part is 3.2 x 2.5 mm but its footprint is 2.5 x 2.0 mm, so it cannot be placed. JLC had 24.
-  - - Board impact
-    - Footprint kept. R19 changes from a 0 ohm link to a 10 nF capacitor, which the Epson output needs.
-  - - Performance
-    - 40 MHz clipped sine; +/-0.5 ppm from -40 to 85 °C; 2.66 to 3.465 V supply (3.3 V here).
-  - - Stock
-    - JLC 4775 (par-14 snapshot, 2026-11-25).
-  - - Status
-    - Decided 2026-11-23 (par-03). par-12 checks the Epson pads against the footprint and applies it.
-  figure: board_Y2.png
-  caption: 'Y2 and R19 sit next to U6, the clock generator they feed. Same position on the 1-RX board. Route: JLC stock.'
-  sources:
-  - docs/par-03-choices.md (y2)
-  - epson-tg2520smn-datasheet p.1
-  - ecs-txo-32csmv-datasheet p.1
-  - parts/out/availability/2026-11-25 (lines.csv)
-- layout: summary
-  title: '5. Buck inductors (L5-L7): APS0650M330A'
-  rows:
-  - - Change
-    - SRR6040A-330M  →  Coilank APS0650M330A (33 uH, LCSC C47327223), on all three bucks
-  - - Why
-    - JLC had 3 of the 9 needed, and its rating (about 1.0 A) is below the peak current the rails draw.
-  - - Board impact
-    - 'New footprint: 7.7 x 6.6 mm body. par-12 checks the fit at each position.'
-  - - Analysis
-    - 'par-11 passes on every rail of both boards: worst-case peak 1.28 A against 3.53 A saturation (36 %).'
-  - - Residual risk
-    - In a short circuit the 5.1 A regulator limit can exceed the saturation current.
-  - - Stock
-    - JLC 16114 (par-14 snapshot, 2026-11-25).
-  - - Status
-    - Decided 2026-11-23 (par-03). par-12 and rx1-03 apply it.
-  figure: board_L5.png
-  caption: 'L5 (1V0), L6 (3V8) and L7 (5V6) sit beside their regulators U17-U19. Same positions on the 1-RX board. Route: JLC stock.'
-  sources:
-  - docs/par-03-choices.md (inductor)
-  - analysis/12_rail_loads (summary.csv)
-  - ti-lmr51420-datasheet p.5
-  - ti-lmr51420-datasheet p.18
-  - coilank-aps1040m330a-datasheet p.6
-  - parts/out/availability/2026-11-25 (lines.csv)
-- layout: summary
-  title: '6. 10 V LDO for the IF op-amp (U21): TPS7A4901'
-  rows:
-  - - Change
-    - LP2985A-10DBVR  →  TI TPS7A4901DGNR (LCSC C16430)
-  - - Why
-    - JLC does not carry the LP2985A-10; DigiKey quoted a 26-week lead time.
-  - - Board impact
-    - 'Circuit change: an adjustable 8-pin part, so two resistors set 10 V and a 10 nF capacitor is added.'
-  - - Noise
-    - 21 uVrms against 30 uVrms for the LP2985, so no new noise simulation.
-  - - Fit
-    - 'Tight: about 3.6 x 5.7 mm free for 3.1 x 5.8 mm; C85 or C102 may move about 1 mm.'
-  - - Stock and cost
-    - JLC 11192 at the choice; about $1.67 each.
-  - - Status
-    - Decided 2026-11-24 (par-03). par-12 checks the fit first.
-  figure: board_U21.png
-  caption: 'Amber: C85 and C102, the capacitors that may move. Same position on the 1-RX board. Route: JLC stock.'
-  sources:
-  - docs/par-03-choices.md (ldo)
-  - 'docs/directives/par-09.md (U21: DigiKey 26 weeks)'
-  - ti-tps7a49-datasheet p.5
-  - ti-tps7a49-datasheet p.6
-  - ti-lp2985-datasheet p.4
-- layout: summary
-  title: '7. SMA connectors (P1, P2, U15): bought from DigiKey'
-  rows:
-  - - Change
-    - 'No part change: TE/Linx CONSMA003.062, as on the schematic'
-  - - Why
-    - Not in the JLC catalogue. Edge-launch jacks straddle the board edge, so they are usually hand-soldered.
-  - - Board impact
-    - None.
-  - - Assembly
-    - Left out of the JLC order files and hand-soldered after assembly.
-  - - Quantity
-    - '15 for both boards (2-RX: 3 per board; 1-RX: P1 and U15), plus spares. DigiKey 5353, $4.35 each.'
-  - - Status
-    - Decided 2026-11-24 (par-03). The 1-RX six must arrive with the 1-RX boards.
-  figure: board_SMA.png
-  caption: 'P1 and P2 are the two receive inputs, U15 the TX output. On the 1-RX, P2 is not fitted. Route: DigiKey, hand-solder.'
-  sources:
-  - docs/par-03-choices.md (sma; DigiKey order for the user)
-  - parts/out/availability/2026-11-25 (lines.csv)
-- layout: summary
-  title: '8. Mixer (U29): keep the ADL5802'
-  rows:
-  - - Change
-    - 'No part change: ADL5802ACPZ-R7 on both boards'
-  - - Why a decision
-    - JLC stock went to 0. The single-channel ADL5801 was considered for the 1-RX and declined.
-  - - Board impact
-    - None.
-  - - Buying
-    - '1-RX: 3 bought into the JLC parts library on 2026-11-22. 2-RX: 3 on the JLC sourcing order (DigiKey 1470, $24.93).'
-  - - Why not ADL5801
-    - About 2.2 dB more noise figure at 5.5 GHz, lower gain, and every signal pin moves.
-  - - Status
-    - Decided 2026-11-24.
-  figure: board_U29.png
-  caption: 'Same position on the 1-RX board, where only one of its two channels is used. Route: JLC global sourcing.'
-  sources:
-  - docs/par-03-choices.md (mixer U29)
-  - adi-adl5801-datasheet p.4
-  - adi-adl5802-datasheet p.4
-  - adi-adl5802-datasheet p.6
-  - parts/inventory.csv
-- layout: figure
-  title: 9. Placeholder values made orderable
-  figure: board_place.png
-  bullets:
-  - These parts had a generic value or a code that cannot be ordered. Each now has an exact part number.
-  - Nothing on the board changes. par-04 writes the part numbers into both schematics.
-  - 'Route: JLC stock (9 lines of the 2-RX); JLC database of 2026-12-08, DigiKey 2026-12-08 20:45+00:00 to 21:39 UTC.'
-  sources:
-  - docs/par-03-choices.md
-  - parts/final_parts.csv
-  width: 10.0
-- layout: summary
-  title: '10. Clock generator (U6): grade differs by board'
-  rows:
-  - - Change
-    - PL133-37 (no grade)  →  PL133-37TI-R (industrial) on the 2-RX; on the 1-RX the commercial PL133-37TC-R (C626278) until 2026-12-03
-  - - Why
-    - JLC stocks only the commercial grade. The industrial grade keeps -40 to 85 °C like the other RF parts; since 2026-12-03 both boards take it (DigiKey 8,160 on that day).
-  - - Board impact
-    - 'None: both are SOT23-6 on the same footprint.'
-  - - Temperature
-    - Commercial 0 to 70 °C; industrial -40 to 85 °C.
-  - - Buying
-    - '2-RX: JLC global sourcing with the LTC2292 (not in the JLC library).'
-  - - Status
-    - Decided 2026-11-23 (par-03); both boards on the industrial grade 2026-12-03.
-  figure: board_U6.png
-  caption: 'U6 sits beside Y2 (item 4), which feeds it. Same position on the 1-RX board. Route: JLC global sourcing.'
-  sources:
-  - docs/par-03-choices.md (tgrade)
-  - analysis/01_parts (choice tgrade)
-  - microchip-pl133-37-datasheet p.5
-- layout: summary
-  title: '11. IF op-amp (U45): only 2 quads in stock'
-  rows:
-  - - Change
-    - '2-RX: LT6232IGN  →  LT6232CGN#PBF (C673022), the same quad. 1-RX: LT6231CS8#TRPBF dual (C4369556).'
-  - - Why
-    - JLC lists only the C grade of the LT6232. 3 were bought into the JLC parts library on 2026-11-30. The 1-RX uses only amps A and B.
-  - - Board impact
-    - '2-RX: none. 1-RX: new SO-8 footprint in the same outline; amp B, V+ and V- are rerouted.'
-  - - Temperature
-    - 'C grade: guaranteed 0 to 70 °C, works -40 to 85 °C; same die as the I grade.'
-  - - Analysis
-    - 'rx1-02 simulated the 1-RX IF chain with the LT6231 model: identical in band.'
-  - - Status
-    - Decided 2026-11-23 (par-03) and 2026-11-25 (rx1-02).
-  figure: board_U45.png
-  caption: 'Same position on the 1-RX board, where a dual SO-8 replaces the quad SSOP-16. Route: JLC stock.'
-  sources:
-  - docs/par-03-choices.md (opamp; LT6232CGN 2026-11-30)
-  - adi-lt6232-datasheet p.2
-  - adi-lt6232-datasheet p.9
-  - adi-lt6232-datasheet p.22
-  - analysis/11_board_1rx (input simulation)
-  - parts/inventory.csv
-- layout: summary
-  title: 12. Mixer input baluns (U26-U28)
-  rows:
-  - - Change
-    - '2-RX: Johanson 5400BL15B0050001E, as on the schematic. 1-RX: TDK HHM1907B1 (C531388) at U26, U27.'
-  - - Why
-    - The Johanson part is not in the JLC database, and no JLC-stocked 50:50 balun fits its 0805 5-pad footprint.
-  - - Board impact
-    - '2-RX: none. 1-RX: new 0402 4-pad footprint; the balanced pair is rerouted. U28 is not fitted.'
-  - - Buying
-    - '2-RX: 9 on the JLC sourcing order (DigiKey 6860, $1.09). 1-RX: JLC stock 7754, $0.10.'
-  - - Status
-    - Decided 2026-11-24 (par-03, rx1-02).
-  figure: board_U26.png
-  caption: 'U26 feeds the LO, U27 and U28 the two RF inputs of the mixer. Route: JLC global sourcing.'
-  sources:
-  - docs/par-03-choices.md (balun)
-  - tdk-hhm1907b1-datasheet p.2
-  - tdk-hhm1907b1-datasheet p.3
-  - johanson-5400bl15b0050001e-datasheet p.1
-  - parts/out/availability/2026-11-25 (lines.csv)
-- layout: summary
-  title: '13. ADC (U8): LTC2292, AD9238 fallback'
-  rows:
-  - - Change
-    - LTC2292 (no grade)  →  LTC2292IUP#PBF (industrial)
-  - - Why
-    - JLC has none of the LTC2290-LTC2299 family in either grade, so the 2-RX buys it through JLC global sourcing.
-  - - Decided 2026-12-03
-    - 'Back to the LTC2292 from the AD9238 (par-16, 2026-12-02): the board and firmware are built around it; par-20 restored the sheets.'
-  - - Fallback
-    - AD9238BSTZ-65 (JLC C514277, 57 at JLC and 40 at DigiKey on 2026-12-08) with the par-16 changes, kept as a record.
-  - - Stock and cost
-    - Industrial grade ($7.91 more than commercial). DigiKey 334 at $51.64, 10 weeks; JLC 0 (2026-12-08).
-  - - Status
-    - Decided 2026-11-24 (par-03), AD9238 on 2026-12-02, LTC2292 again 2026-12-03 (par-20). 2-RX only.
-  figure: board_U8.png
-  caption: 'The 1-RX (shelved 2026-12-08) placed the AD9237 here instead (item 15). Route: JLC global sourcing.'
-  sources:
-  - docs/par-03-choices.md (adc)
-  - 'docs/directives/par-03.md (choice adc: DigiKey C 43.73, I 51.64)'
-  - analysis/03_sourcing
-  - adi-ltc2292-datasheet p.2
-- layout: summary
-  title: '19. PA supply bead (FB4): BLM18KG221SN1D'
-  rows:
-  - - Change
-    - BLM18PG181SN1D  →  BLM18KG221SN1D (Murata, LCSC C88980)
-  - - Why
-    - The QPA9501 current at full power is not in its datasheet (650 mA max at 22 dBm). The new bead has more margin and less drop.
-  - - Board impact
-    - 'None: same 0603 footprint.'
-  - - Rating
-    - 2.2 A / 1.5 A at 85 / 125 °C and 0.05 ohm, against 1.5 A / 1.0 A and 0.09 ohm.
-  - - Stock
-    - JLC 45326 (par-14 snapshot, 2026-11-25).
-  - - Status
-    - 'Decided 2026-11-24 (par-03); final after sim-01. Fallback: the original part.'
-  figure: board_FB4.png
-  caption: 'FB4 sits between the 5 V rail and the PA (U14). Same position on the 1-RX board. Route: JLC stock.'
-  sources:
-  - docs/par-03-choices.md (fb4)
-  - murata-blm18pg181sn1d-datasheet p.1
-  - murata-blm18pg181sn1d-datasheet p.2
-  - qorvo-qpa9501-datasheet p.2
-  - parts/out/availability/2026-11-25 (lines.csv)
+  - parts/out/routes.csv
 - layout: table
   title: The 1-RX items, shelved 2026-12-08
   head:
@@ -801,7 +1324,7 @@ slides:
   - 2.5
   size: 11
   max_h: 4.4
-  note: The 1-RX board (kicad-1rx/) is on hold; the parts work is 2-RX only. Its sections stay in this report as the record, marked shelved; rx1-04, rx1-06 and rx1-07 are blocked in the goal rx1-shelved. In the other items the 1-RX parts of the section are history.
+  note: The 1-RX board (kicad-1rx/) is on hold; the parts work is 2-RX only. Its sections stay in this report as the record, marked shelved; rx1-04, rx1-06 and rx1-07 are blocked in the goal rx1-shelved. Its record stays in the register; nothing is bought for it.
   sources:
   - analysis/13_parts_final/decisions.yaml
   - docs/directives/rx1-07.md
@@ -811,14 +1334,14 @@ slides:
   - n: 1
     head: Rebuild this report and deck
     cmd: ./run tools/build_report.py analysis/13_parts_final
-    why: Runs figures.py (board and sheet images by kicad-cli and pcbnew, tables) and deck_gen.py; writes reports/13_parts_final.pdf, .pptx, _ppt.pdf. The routes come from parts/out/routes.csv.
+    why: Runs net_changes.py, figures.py (board and sheet images by kicad-cli and pcbnew, tables) and deck_gen.py; writes reports/13_parts_final.pdf, .pptx, _ppt.pdf. The routes come from parts/out/routes.csv.
   - n: 2
-    head: 'No circuit simulation: check the records the deck is made from'
-    cmd: ./run parts/final_parts.py --check --offline
-    why: 'Every changed row of parts/final_parts.csv is in one item of decisions.yaml and agrees with both schematics and the manifest. Tests: tests/test_final_parts.py, test_par13_deck.py, test_par13_figures.py.'
+    head: Check the list of changes against upstream
+    cmd: ./run analysis/13_parts_final/net_changes.py --check
+    why: 'Diffs upstream''s schematic (commit 5fba6a3) against kicad/ per refdes and matches each change to decisions.yaml. Tests: tests/test_net_changes.py, test_par13_deck.py, test_deck_standard.py.'
   - n: 3
     head: 'Open it in a GUI: the KiCad editors on the host'
-    cmd: kicad/fmcw3.kicad_pcb and kicad/fmcw3.kicad_sch (the 1-RX project kicad-1rx/ is shelved)
-    why: 'Find the reference of an item in decisions.yaml. Runbook: analysis/13_parts_final/README.md.'
+    cmd: kicad/fmcw3.kicad_pcb and kicad/fmcw3.kicad_sch
+    why: 'Find the reference of a change in decisions.yaml (review.changes). Runbook: analysis/13_parts_final/README.md.'
   sources:
   - analysis/13_parts_final/README.md

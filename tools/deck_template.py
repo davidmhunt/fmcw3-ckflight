@@ -237,6 +237,9 @@ CHIPS: dict[str, tuple[RGBColor, RGBColor]] = {  # label: (fill, text)
     "Not fitted": (RGBColor(0xC9, 0xC9, 0xC9), T_INK),
     "JLC stock": _GREENCHIP, "JLC stock (pre-bought)": _GREENCHIP,
     "JLC stock (pre-order)": _ORANGECHIP, "JLC global sourcing": _ORANGECHIP,
+    # status vocabulary of the design-review standard (docs/design-review-decks.md)
+    "Meets": _GREENCHIP, "Marginal": (RGBColor(0xFF, 0xE2, 0x9A), T_INK), "Not checked yet": _GREYCHIP,
+    "Decision needed": (RGBColor(0xD6, 0xE4, 0xF7), T_INK),
     "Needs a replacement": _REDCHIP,   # route of the sourcing report (par-21)
     "DigiKey, hand-solder": (RGBColor(0xEE, 0xDD, 0xF3), T_INK),
     # stock status of the parts-availability deck (par-14), worst first; "Cannot build 3" is drawn
@@ -253,7 +256,7 @@ CELL_COLOURS = {
     "good": RGBColor(0xD8, 0xEE, 0xD8), "warn": RGBColor(0xFF, 0xF0, 0xC7),
     "bad": RGBColor(0xF6, 0xD0, 0xD0), "neutral": RGBColor(0xEE, 0xEE, 0xEE),
     "orange": RGBColor(0xFC, 0xE1, 0xC8), "lavender": RGBColor(0xE6, 0xDD, 0xF5),
-    "lilac": RGBColor(0xEE, 0xDD, 0xF3),
+    "lilac": RGBColor(0xEE, 0xDD, 0xF3), "blue": RGBColor(0xD6, 0xE4, 0xF7),
 }
 
 

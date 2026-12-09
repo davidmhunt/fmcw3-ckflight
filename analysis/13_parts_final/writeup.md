@@ -1,8 +1,18 @@
 ---
-title: "Final parts for the 2-RX and 1-RX boards: the record of every parts decision"
+title: "Changes to the existing 2-RX board: the record of every parts decision"
 ---
 
 # 1. Summary
+
+## 1.00 The changes to the existing 2-RX board
+
+The deck (`reports/13_parts_final_ppt.pdf`) is the review of these {{fact:n_changes}} changes, one slide each,
+decisions and risks first. The list is not typed: the build diffs upstream's schematic (commit 5fba6a3)
+against `kicad/` per part (`analysis/13_parts_final/net_changes.py`) and stops when a change has no decision
+or a decision has no change. Sourcing is from the stock check named below. The design changes the analyses
+find are added to this list. The 1-RX is shelved (2026-12-08); its record is in the sections below.
+
+{{fact:t_changes}}
 
 **The answer.** Stock of the 2-RX, 3 boards, by route ({{fact:route_stamp}}). The 1-RX is shelved
 (the user, 2026-12-08): its items stay below as the record, marked shelved, and nothing is bought for it.
@@ -25,9 +35,9 @@ in section 2.
 
 This report is the record of every parts decision on both boards: what changed, why, where the part is
 on the board and in the schematic, the options and analysis behind it, how it is bought and every
-follow-up still open. It follows the deck (`reports/13_parts_final_ppt.pdf`): the same {{fact:n_items}}
-items in the same order with the same figures, with the full reasoning where the deck abbreviates, then
-the appendices. Both are built from one register, `analysis/13_parts_final/decisions.yaml`, and from
+follow-up still open. The deck (`reports/13_parts_final_ppt.pdf`) reviews the changes in 1.00; this report
+keeps all {{fact:n_items}} items of the register in order with the full reasoning, then the
+appendices. Both are built from one register, `analysis/13_parts_final/decisions.yaml`, and from
 two records: `parts/final_parts.csv` (one row per ref group and board) and `parts/inventory.csv` (the
 parts bought ahead into the JLC parts library). `parts/final_parts.py --check` verifies them against
 both schematics, the datasheet manifest and the JLC database. Records as of {{fact:as_of}}. Nothing

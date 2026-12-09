@@ -1,22 +1,25 @@
-"""par-13 step 6, condensed by par-21 step 5: the deck slide list (deck.yaml) of the final parts deck,
-made from the records.
+"""par-22 step 4: the slide list (deck.yaml) of "Changes to the existing 2-RX board", made from the records.
 
 deck.yaml is written by figures.py (which calls `write`) on every build, so it cannot drift from
 decisions.yaml; do not edit it by hand. Run `python deck_gen.py` to write it alone.
 
-Order (at most 30 slides; the report, writeup.md, keeps every item in full: options, analysis,
-schematic, record and follow-ups):
-  title; the answer (the sourcing route of every 2-RX line, from parts/out/routes.csv) and the
-  buy-now part of the purchase list; the decisions of 2026-12-03 and 2026-12-08 with why and fallback;
-  design targets in plain words; the three-page outline (same on both boards, differs by board,
-  other changes and the follow-up table) with the route of each decision; then one slide per item
-  of the 2-RX (summary, board map and route); one slide for the 1-RX items, shelved on 2026-12-08;
-  how to reproduce.
-Every number on a slide is typed in decisions.yaml next to its source, read from the route files
-(dated by the stock check) or from the target set.
+The deck follows docs/design-review-decks.md and is a reference deck (standard: design-review,
+reference: true): one slide per change, no slide cap (the user, 2026-12-08). Order:
+  title; purpose and decisions needed; the bottom line (every change with its status and route, in two
+  tables); how the list was found; one slide per change tagged "Change N" (a decision or a risk first),
+  each with a left table (upstream, now, why, fallback, how it is sourced, status) and the board image
+  with the part highlighted on the right; the decisions of 2026-12-03 with their fallbacks; risks and
+  actions; a closing slide (the analyses' design changes are added here); Backup: counts per route,
+  design targets, every 2-RX line, the shelved 1-RX on one slide, how to reproduce.
+
+The list of changes is not typed here: it is the diff of upstream's schematic against kicad/ made by
+net_changes.py on every build, and the build stops when it differs from the `review` entries of
+decisions.yaml (a change with no entry, or an entry with no change). Sourcing comes from
+parts/out/routes.csv (dated by the stock check).
 """
 from __future__ import annotations
 
+import functools
 import json
 import os
 import sys
@@ -30,23 +33,16 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(HERE))
 import targets as tg  # noqa: E402
 import route_data as rd  # noqa: E402
+import net_changes as nc  # noqa: E402
 
 TEMPLATE = "reports/templates/CPSL@Duke_Template.pptx"
-MAX_SLIDES = 30
 BOARD = {"2rx": "2-RX", "1rx": "1-RX"}
-PAGES = {
-    1: "Outline (1 of 3): same change on both boards",
-    2: "Outline (2 of 3): decisions that differ by board",
-    3: "Outline (3 of 3): other changes, and follow-ups",
-}
-ROW_H = {1: 0.6, 2: 0.5, 3: 0.5}
-OUTLINE_HEADS = ["#", "Decision", "Boards", "Board change", "Route, 2026-12-08"]
 ROUTE_FILL = {"JLC stock": "good", "JLC global sourcing": "orange", "Needs a replacement": "bad",
               "DigiKey, hand-solder": "lilac"}
-SHELVED_NOTE = ("The 1-RX is shelved (the user, 2026-12-08): its sections stay in the report as the record, marked "
-                "shelved; nothing is bought for it.")
+PILL_FILL = {"Decision needed": "blue", "Marginal": "warn", "Not checked yet": "neutral", "Meets": "good"}
+PILL_RANK = {"Decision needed": 0, "Marginal": 1, "Not checked yet": 1, "Meets": 2}
+FRONT = 5          # slides before the first change: title, purpose, bottom line (2), how it was found
 
-# design targets in plain words: key -> (label, value text)
 LABELS = {
     "freq_min_ghz": ("Lowest chirp frequency", lambda v: f"{v:.2f} GHz"),
     "freq_max_ghz": ("Highest chirp frequency", lambda v: f"{v:.2f} GHz"),
@@ -61,28 +57,12 @@ LABELS = {
 }
 
 
-def chips(v):
-    """One chip value, or one per board ('2-RX: ...', '1-RX: ...') where the boards differ."""
-    if isinstance(v, dict):
-        return [f"{BOARD[k]}: {x}" for k, x in v.items()]
-    return v
-
-
 def is_shelved(it: dict) -> bool:
     return bool(it.get("shelved"))
 
 
 def item_refs_2rx(it: dict) -> list[str]:
     return [str(r) for r in (it.get("refs") or {}).get("2rx", [])]
-
-
-def route_chips(it: dict, rt: rd.Routes) -> list[str]:
-    """The route chips of an item: its 2-RX refs' sourcing routes (worst first, two at most), or Not bought."""
-    return [rd.SHELVED_CHIP] if is_shelved(it) else rt.chips(item_refs_2rx(it))
-
-
-def route_text(it: dict, rt: rd.Routes) -> str:
-    return rd.item_text(rt, it)
 
 
 def targets_slide(ts: dict) -> dict:
@@ -106,120 +86,235 @@ def targets_slide(ts: dict) -> dict:
             "sources": [f"analysis/targets/{ts['name']}.yaml"]}
 
 
-# ------------------------------------------------------------------------------ the answer
-def money(v: float) -> str:
-    return f"{v:,.2f}"
+# ------------------------------------------------------------------------------ the net diff
+@functools.lru_cache(maxsize=1)
+def net_diff() -> tuple:
+    """(rows, errors) of net_changes.net_changes(): upstream's schematic against kicad/ (kicad-cli)."""
+    rows, errors = nc.net_changes()
+    return tuple(rows), tuple(errors)
 
 
-def answer_title(rt: rd.Routes) -> str:
-    c = rt.counts()
-    return (f"In JLC stock {c['jlc-stock']['lines']}, to source {c['global-sourcing']['lines']}, "
-            f"to replace {c['needs-replacement']['lines']}")
+def change_ids(rows) -> set:
+    """Decision ids (item numbers, or the id of a net_change_decisions entry) the diff matched."""
+    return {i for r in rows for i in r["items"]}
 
 
-def counts_rows(rt: rd.Routes) -> list[list[str]]:
-    c = rt.counts()
-    rows = [[rd.LABEL[k], str(c[k]["lines"]), str(c[k]["to_buy"]), str(c[k]["units"]), money(c[k]["usd"])]
-            for k in rd.ROUTES]
-    rows.append(["All", str(sum(x["lines"] for x in c.values())), str(sum(x["to_buy"] for x in c.values())),
-                 str(sum(x["units"] for x in c.values())), money(sum(x["usd"] for x in c.values()))])
-    return rows
+def field_summary(rows) -> tuple[int, int]:
+    """(structural changes, parts with field-only changes) of the diff."""
+    s = nc.summary(list(rows))
+    return len(s["structural"]), len(s["field_refs"])
 
 
-COUNT_HEAD = ["Route", "Lines", "Lines to buy", "Units to buy", "USD"]
+def ordered_changes(dec: dict, rows=None, errors=None) -> list:
+    """The ids of the changes in slide order. Stops when the diff and the review entries disagree."""
+    if rows is None:
+        rows, errors = net_diff()
+    review = dec["review"]
+    problems = list(errors or [])
+    found = change_ids(rows)
+    have = set(review["changes"])
+    for i in sorted(found - have, key=str):
+        problems.append(f"change {i} is in the diff of upstream against kicad/ and has no entry under review.changes")
+    for i in sorted(have - found, key=str):
+        problems.append(f"review.changes has {i} and the diff of upstream against kicad/ does not")
+    order = list(review["order"])
+    if sorted(order, key=str) != sorted(have, key=str):
+        problems.append("review.order and review.changes name different changes")
+    ranks = [PILL_RANK[review["changes"][i]["pill"]] for i in order if i in review["changes"]]
+    if ranks != sorted(ranks):
+        problems.append("review.order puts a change that meets before one with a decision or a risk")
+    if problems:
+        raise SystemExit("deck_gen: " + "; ".join(problems))
+    return order
 
 
-def buy_now_rows(rt: rd.Routes) -> list[list[str]]:
-    out = []
-    for p in rt.buy_now():
-        dk = p["dk_stock"] if p["dk_stock"] != "" else "no answer"
-        out.append([p["refs"].replace(";", ", "), p["mpn"], p["buy_qty"], rd.LABEL[p["route"]],
-                    f"{p['jlc_db_stock']} / {dk}", p["unit_price"], p["ext_price"]])
-    return out
+def refs_of(dec: dict, cid) -> list[str]:
+    for it in dec["items"]:
+        if it["id"] == cid:
+            return item_refs_2rx(it)
+    for extra in dec.get("net_change_decisions") or []:
+        if extra["id"] == cid:
+            return [str(r) for r in extra["refs"]]
+    raise KeyError(cid)
 
 
-BUY_HEAD = ["Refs", "Part", "To buy", "Route", "Stock JLC / DigiKey", "Unit USD", "Ext USD"]
+def item_of(dec: dict, cid):
+    return next((it for it in dec["items"] if it["id"] == cid), None)
 
 
-def answer_slides(rt: rd.Routes) -> list[dict]:
-    src = ["parts/out/routes.csv", "parts/out/purchase_list.csv", "docs/par-03-choices.md (purchase list)"]
+# ------------------------------------------------------------------------------ sourcing text
+def day_of(rt: rd.Routes) -> str:
+    return rt.db
+
+
+def line_detail(r: dict) -> str:
+    dk = r["dk_stock"] if r["dk_stock"] != "" else ("not listed" if r["dk_checked"] else "not asked")
+    out = f"{rd.LABEL[r['route']]}: {r['mpn']}, need {r['need']}"
+    if r["spares"] not in ("", "0"):
+        out += f" + {r['spares']} spare"
+    if r["held"]:
+        out += f", {r['held']} held"
+    return out + f"; JLC {r['jlc_stock'] or 0}, DigiKey {dk}"
+
+
+def route_line(rt: rd.Routes, refs: list[str]) -> str:
+    """The Sourcing row of a change: the principal line with its stock, the other lines by route, the day of the check."""
+    lines = list({r["refs"]: r for r in (rt.by_ref[x] for x in refs if x in rt.by_ref)}.values())
+    if not lines:
+        return "Not bought for the 2-RX."
+    day = f" (checked {day_of(rt)})"
+    if len(lines) > 4:
+        return f"{' and '.join(rd.LABEL[k] for k in rt.routes_of(refs))}, {len(lines)} lines of the 2-RX{day}."
+    out = line_detail(lines[0])
+    if len(lines) > 1:
+        rest = [rd.LABEL[k] for k in dict.fromkeys(r["route"] for r in lines[1:])]
+        out += f"; {len(lines) - 1} more line{'s' if len(lines) > 2 else ''}: {' and '.join(rest)}"
+    return out + day
+
+
+def route_short(rt: rd.Routes, refs: list[str]) -> str:
+    return " and ".join(rt.chips(refs)) if rt.routes_of(refs) else "Not bought"
+
+
+# ------------------------------------------------------------------------------ slides
+def title_slide() -> dict:
+    return {"layout": "title", "title": "Changes to the existing 2-RX board", "subtitle": "Prepared by: David Hunt"}
+
+
+def purpose_slide(dec: dict, n: int) -> dict:
+    asks = dec["review"]["asks"]
+    bullets = [f"Reviewed: the {n} changes to the existing 2-RX board, each against upstream's schematic: what upstream had, "
+               "what the board has now, why, the fallback and how it is bought.",
+               "Not covered: the shelved board and the design changes the analyses find; those are added here as found.",
+               "Decisions asked, each with the recommendation:"]
+    bullets += [f"{i}. {a['ask']} {a['rec']}" for i, a in enumerate(asks, 1)]
+    return {"layout": "bullet", "title": "Purpose and decisions needed", "bullets": bullets,
+            "sources": ["analysis/13_parts_final/decisions.yaml (review.asks)"]}
+
+
+def bottom_rows(dec: dict, order: list, rt: rd.Routes) -> list[list[str]]:
+    rv = dec["review"]["changes"]
+    return [[f"Change {k}", rv[cid]["bottom"], rv[cid]["pill"], route_short(rt, refs_of(dec, cid)), str(FRONT + k)]
+            for k, cid in enumerate(order, 1)]
+
+
+def bottom_slides(dec: dict, order: list, rt: rd.Routes, rows) -> list[dict]:
+    allrows = bottom_rows(dec, order, rt)
+    pills = [r[2] for r in allrows]
+    nd, nm, ne = pills.count("Decision needed"), pills.count("Marginal") + pills.count("Not checked yet"), pills.count("Meets")
+    nstruct, nfields = field_summary(rows)
+    head = ["Change", "What changed", "Status", "How it is bought", "Slide"]
+    widths = [1.2, 5.6, 1.9, 3.0, 0.9]
+    fill = {2: PILL_FILL, 3: ROUTE_FILL}
+    src = ["analysis/13_parts_final/build/net_changes.csv", "parts/out/routes.csv"]
+    first = [r for r in allrows if PILL_RANK[r[2]] < 2]
+    rest = [r for r in allrows if PILL_RANK[r[2]] == 2]
+    rest.append(["All", f"Part number and supplier fields only, on {nfields} parts (summary row, no slide)", "Information",
+                 "As the part", "Backup"])
+    note = (f"Stock: JLC database of {rt.db}. Slide numbers are the slides of the change. The diff finds {nstruct} "
+            "parts whose part, value or footprint differs; the rest of the changes are part numbers and decisions.")
     return [
-        {"layout": "table", "title": answer_title(rt), "head": COUNT_HEAD, "rows": counts_rows(rt),
-         "widths": [3.6, 1.4, 1.8, 1.8, 2.0], "size": 14, "fill": {0: ROUTE_FILL}, "max_h": 3.6,
-         "note": f"Lines of the 2-RX, 3 boards, each in one route (the three routes of the 2026-12-03 sourcing rule, and the "
-                 f"hand-soldered SMAs). Stock: {rt.stamp()}. {SHELVED_NOTE} Report 14 has every route in full.",
-         "sources": src},
-        {"layout": "table", "title": "Purchase list: buy now", "head": BUY_HEAD, "rows": buy_now_rows(rt),
-         "widths": [1.8, 3.0, 1.0, 2.4, 2.0, 1.2, 1.2], "size": 12, "max_h": 3.4, "fill": {3: ROUTE_FILL},
-         "note": "Global-sourcing lines, and the VCO whose only source is JLC with a thin stock. Everything else with the route "
-                 "JLC stock goes with the assembly order; the whole list, with quantities, spares, stock and price, is in "
-                 "parts/out/purchase_list.csv and report 14. Spares are the user's (parts/spares.csv).",
-         "sources": src},
+        {"layout": "table", "title": f"Bottom line: {nd} decisions, {nm} risks, {ne} meet",
+         "head": head, "rows": first, "widths": widths, "size": 12, "max_h": 5.6, "fill": fill, "note": note, "sources": src},
+        {"layout": "table", "title": f"Bottom line (2): the other {ne} changes meet",
+         "head": head, "rows": rest, "widths": widths, "size": 12, "max_h": 5.6, "fill": fill, "sources": src},
     ]
 
 
-def decisions_slide(dec: dict) -> dict:
-    rows = [[d["date"] if isinstance(d["date"], str) else d["date"].isoformat(), d["title"] + ". " + d["decision"], d["why"],
-             d["fallback"]] for d in dec["sourcing"]]
-    return {"layout": "table", "title": "Decisions of 2026-12-03 and 2026-12-08", "head": ["Date", "Decision", "Why", "Fallback"],
-            "rows": rows, "widths": [1.0, 4.6, 3.8, 3.2], "size": 10, "max_h": 5.4,
-            "note": "Each decision with its reason and its fallback; the items they touch are 3, 6, 10, 12, 13 and 14 to 18.",
-            "sources": sorted({s for d in dec["sourcing"] for s in d.get("sources") or []})}
-
-
-# ------------------------------------------------------------------------------ outline and items
-def outline_slides(items: list[dict], rt: rd.Routes) -> list[dict]:
-    out = []
-    for page in (1, 2, 3):
-        rows, last = [], None
-        for it in items:
-            if it["page"] != page:
-                continue
-            sec = it.get("section")
-            if sec and sec != last:
-                rows.append({"section": sec})
-                last = sec
-            rows.append({"n": it["id"], "title": it["title"], "why": it["reason"], "boards": it["boards"],
-                         "change": chips(it["board_change"]), "bought": route_chips(it, rt)})
-        sl = {"layout": "outline", "title": PAGES[page], "rows": rows, "row_h": ROW_H[page], "heads": OUTLINE_HEADS}
-        if page == 3:
-            by_id = {it["id"]: it for it in items}
-            sl["followups"] = {
-                "heading": "Follow-ups that come out of these decisions",
-                "note": "(each is in the report, in the section of its item)",
-                "head": ["Follow-up", "From item", "Where it is closed"],
-                "rows": [{"what": fu["outline"], "frm": str(it["id"]),
-                          "where": fu["closes_short"] if not is_shelved(by_id[it["id"]]) or "shelved" in fu["closes_short"]
-                          else f"{fu['closes_short']} (shelved)"}
-                         for it in items for fu in it.get("followups") or []]}
-        out.append(sl)
-    return out
+def method_slide(rows, rt: rd.Routes) -> dict:
+    nstruct, nfields = field_summary(rows)
+    return {"layout": "method", "title": "The changes are a diff against upstream",
+            "steps": [
+                {"head": "Export both", "lines": ["Upstream's schematic at the commit the fork started from",
+                                                  "The schematic of the 2-RX board today",
+                                                  "Both read as netlists by KiCad's command line"]},
+                {"head": "Compare per part", "lines": ["Added, removed or changed part, value or footprint",
+                                                       f"{nstruct} such changes; {nfields} parts differ in supplier fields only",
+                                                       "Fields only: one summary row, no slide"]},
+                {"head": "Match to decisions", "lines": ["Each change is matched to the decision that made it",
+                                                         "A change with no decision, or a decision with no change, stops the build",
+                                                         f"Sourcing is from the stock check of {rt.db}"]},
+            ],
+            "rule_head": ["Status", "Means", "Reviewer action"],
+            "rules": [["Decision needed", "A choice is open on this change", "Answer it on the slide"],
+                      ["Marginal", "A risk is named on the slide", "Accept it or change the part"],
+                      ["Not checked yet", "No simulation covers the change", "Run the check"],
+                      ["Meets", "Decided and nothing is open", "None"]],
+            "sources": ["analysis/13_parts_final/net_changes.py", "docs/surveys/upstream-survey.md"]}
 
 
 def fig(name: str) -> str:
     return name if "/" in name else f"{name}.png"
 
 
-def item_slide(it: dict, rt: rd.Routes) -> dict:
-    """The summary slide of an item with its Route row: the first slide of the item as before par-21; the options,
-    analysis, schematic and follow-up slides are in the report."""
-    n = it["id"]
-    stitle = it.get("slide_title") or it["title"]
-    sm = it["summary"]
-    rtxt = route_text(it, rt)
-    if "rows" in sm:
-        bm = sm["board_map"]
-        return {"layout": "summary", "title": f"{n}. {stitle}", "rows": [list(r) for r in sm["rows"]],
-                "figure": fig(bm["figure"]), "caption": bm["note"] + " Route: " + rt.short(item_refs_2rx(it)) + ".",
-                "sources": sm["sources"]}
-    bullets = list(sm["bullets"]) + [f"Route: {rtxt}"]
-    if sm.get("figure"):
-        sl = {"layout": "figure", "title": f"{n}. {stitle}", "figure": fig(sm["figure"]), "bullets": bullets,
-              "sources": sm["sources"]}
-        if sm.get("width"):
-            sl["width"] = sm["width"]
-        return sl
-    return {"layout": "bullet", "title": f"{n}. {stitle}", "bullets": bullets, "sources": sm["sources"]}
+def change_slide(dec: dict, cid, k: int, rt: rd.Routes) -> dict:
+    ch = dec["review"]["changes"][cid]
+    it = item_of(dec, cid)
+    refs = refs_of(dec, cid)
+    sm = (it or {}).get("summary") or {}
+    figure = ch.get("figure") or (sm.get("board_map") or {}).get("figure") or sm.get("figure")
+    if not figure:
+        raise SystemExit(f"deck_gen: change {cid} has no board image (review.changes.{cid}.figure)")
+    fields = [["Upstream", ch["upstream"]], ["Now", ch["now"]], ["Why", ch["why"]]]
+    if ch.get("open"):
+        fields.append(["Decision" if ch["pill"] == "Decision needed" else "Risk", ch["open"]])
+    fields += [["Fallback", ch["fallback"]], ["Sourcing", route_line(rt, refs)],
+               ["Status", f"{ch['pill']}. {ch['status']}"]]
+    src = ["analysis/13_parts_final/decisions.yaml", "parts/out/routes.csv"]
+    src += [s for s in ((it or {}).get("summary") or {}).get("sources", []) if s not in src][:4]
+    return {"layout": "followup", "tag": f"Change {k}", "title": ch["slide_title"], "fields": fields,
+            "figure": fig(figure), "fig_w": 5.0, "change": cid, "sources": src}
+
+
+def sourcing_decisions_slide(dec: dict) -> dict:
+    return {"layout": "table", "title": "Decisions of 2026-12-03 and their fallbacks",
+            "head": ["Date", "Decision", "Why", "Fallback"], "rows": [list(r) for r in dec["review"]["sourcing_decisions"]],
+            "widths": [1.2, 4.6, 3.6, 3.2], "size": 12, "max_h": 5.6,
+            "note": "Each decision with its reason and its fallback; the changes they touch are the ADC, the TX attenuator and the 10 V regulator.",
+            "sources": sorted({s for d in dec["sourcing"] if d["id"] != "shelved" for s in d.get("sources") or []})}
+
+
+def risks_slide(dec: dict) -> dict:
+    rows = [list(r) for r in dec["review"]["risks"]]
+    return {"layout": "table", "title": f"Risks and actions: {len(rows)} items before the order",
+            "head": ["Open item", "Owner", "What closes it", "By when"], "rows": rows,
+            "widths": [4.6, 1.2, 5.4, 1.4], "size": 12, "max_h": 5.6,
+            "sources": ["analysis/13_parts_final/decisions.yaml (review.risks)"]}
+
+
+def closing_slide(n: int) -> dict:
+    return {"layout": "bullet", "title": "Analysis design changes are added to this deck",
+            "bullets": ["This deck stays the one review of changes to the existing 2-RX board.",
+                        "The analyses list the design changes they find. Each one is added here as a change with its own slide "
+                        "and the same fields: upstream, now, why, fallback, sourcing and status.",
+                        f"Until then the list is the {n} changes above, found by the diff against upstream's schematic."],
+            "sources": ["analysis/13_parts_final/net_changes.py"]}
+
+
+def counts_slide(rt: rd.Routes) -> dict:
+    c = rt.counts()
+    rows = [[rd.LABEL[k], str(c[k]["lines"]), str(c[k]["to_buy"]), str(c[k]["units"]), f"{c[k]['usd']:,.2f}"] for k in rd.ROUTES]
+    rows.append(["All", str(sum(x["lines"] for x in c.values())), str(sum(x["to_buy"] for x in c.values())),
+                 str(sum(x["units"] for x in c.values())), f"{sum(x['usd'] for x in c.values()):,.2f}"])
+    return {"layout": "table", "title": f"Lines per route: {c['jlc-stock']['lines']} stock, "
+                                        f"{c['global-sourcing']['lines']} sourced, {c['needs-replacement']['lines']} replaced",
+            "head": ["Route", "Lines", "Lines to buy", "Units to buy", "USD"], "rows": rows,
+            "widths": [3.6, 1.4, 1.8, 1.8, 2.0], "size": 14, "fill": {0: ROUTE_FILL}, "max_h": 3.6,
+            "note": f"Lines of the 2-RX, 3 boards, each in one route. Stock: {rt.stamp()}. Report 14 has every route in full.",
+            "sources": ["parts/out/routes.csv", "parts/out/purchase_list.csv"]}
+
+
+def parts_table_slide(rt: rd.Routes) -> dict:
+    order = {k: i for i, k in enumerate(rd.WORST_FIRST)}
+    rows = []
+    for r in sorted(rt.lines, key=lambda r: (order[r["route"]], r["refs"])):
+        refs = r["refs"].split(";")
+        shown = ", ".join(refs[:4]) + (f" and {len(refs) - 4} more" if len(refs) > 4 else "")
+        dk = r["dk_stock"] if r["dk_stock"] != "" else "-"
+        rows.append([shown, r["mpn"], rd.LABEL[r["route"]], f"{r['need']} + {r['spares']}", f"{r['jlc_stock'] or 0} / {dk}"])
+    return {"layout": "table", "title": "Every 2-RX line, its route and its stock", "head": ["Refs", "Part", "Route", "Need + spare", "Stock JLC / DigiKey"],
+            "rows": rows, "widths": [3.0, 3.6, 2.4, 1.4, 2.2], "size": 10, "max_h": 5.4, "fill": {2: ROUTE_FILL},
+            "note": f"Stock: {rt.stamp()}. Need is for 3 boards.", "sources": ["parts/out/routes.csv"]}
 
 
 def shelved_slide(items: list[dict], dec: dict) -> dict:
@@ -227,31 +322,8 @@ def shelved_slide(items: list[dict], dec: dict) -> dict:
     d = next(d for d in dec["sourcing"] if d["id"] == "shelved")
     return {"layout": "table", "title": "The 1-RX items, shelved 2026-12-08", "head": ["Item", "Decision", "What it was", "Decided"],
             "rows": rows, "widths": [0.7, 4.3, 5.1, 2.5], "size": 11, "max_h": 4.4,
-            "note": d["decision"] + " In the other items the 1-RX parts of the section are history.",
+            "note": d["decision"] + " Its record stays in the register; nothing is bought for it.",
             "sources": ["analysis/13_parts_final/decisions.yaml", "docs/directives/rx1-07.md"]}
-
-
-def title_slide(dec: dict) -> dict:
-    review = sorted({r for it in dec["items"] for r in it.get("awaiting_review") or []})
-    pending = [str(it["id"]) for it in dec["items"] if it.get("status") == "pending review"]
-    sub = ("2-RX board: how every part is sourced, and the parts decisions with their reasons and fallbacks. The 1-RX is "
-           f"shelved since 2026-12-08. Records as of {dec['as_of']}.")
-    if review:
-        sub += f" Not accepted yet: {', '.join(review)}, marked where used."
-    if pending:
-        sub += f" Pending review: item {', '.join(pending)}."
-    return {"layout": "title", "title": "Final parts for the FMCW3 radar boards (Rev A)", "subtitle": sub,
-            "subtitle_pt": 20}
-
-
-def slides(dec: dict, ts: dict, manifest: dict, rt: rd.Routes | None = None) -> list[dict]:
-    rt = rt or rd.load()
-    items = dec["items"]
-    out = [title_slide(dec)] + answer_slides(rt) + [decisions_slide(dec), targets_slide(ts)] + outline_slides(items, rt)
-    out += [item_slide(it, rt) for it in items if not is_shelved(it)]
-    out.append(shelved_slide(items, dec))
-    out.append(reproduce_slide())
-    return out
 
 
 def reproduce_slide() -> dict:
@@ -259,24 +331,40 @@ def reproduce_slide() -> dict:
     return {"layout": "steps", "title": "How to reproduce",
             "steps": [
                 {"n": 1, "head": "Rebuild this report and deck", "cmd": "./run tools/build_report.py analysis/13_parts_final",
-                 "why": "Runs figures.py (board and sheet images by kicad-cli and pcbnew, tables) and deck_gen.py; writes reports/13_parts_final.pdf, .pptx, _ppt.pdf. The routes come from parts/out/routes.csv."},
-                {"n": 2, "head": "No circuit simulation: check the records the deck is made from",
-                 "cmd": "./run parts/final_parts.py --check --offline",
-                 "why": "Every changed row of parts/final_parts.csv is in one item of decisions.yaml and agrees with both schematics and the manifest. Tests: tests/test_final_parts.py, test_par13_deck.py, test_par13_figures.py."},
+                 "why": "Runs net_changes.py, figures.py (board and sheet images by kicad-cli and pcbnew, tables) and deck_gen.py; writes reports/13_parts_final.pdf, .pptx, _ppt.pdf. The routes come from parts/out/routes.csv."},
+                {"n": 2, "head": "Check the list of changes against upstream", "cmd": "./run analysis/13_parts_final/net_changes.py --check",
+                 "why": "Diffs upstream's schematic (commit 5fba6a3) against kicad/ per refdes and matches each change to decisions.yaml. Tests: tests/test_net_changes.py, test_par13_deck.py, test_deck_standard.py."},
                 {"n": 3, "head": "Open it in a GUI: the KiCad editors on the host",
-                 "cmd": "kicad/fmcw3.kicad_pcb and kicad/fmcw3.kicad_sch (the 1-RX project kicad-1rx/ is shelved)",
-                 "why": "Find the reference of an item in decisions.yaml. Runbook: analysis/13_parts_final/README.md."}],
+                 "cmd": "kicad/fmcw3.kicad_pcb and kicad/fmcw3.kicad_sch",
+                 "why": "Find the reference of a change in decisions.yaml (review.changes). Runbook: analysis/13_parts_final/README.md."}],
             "sources": ["analysis/13_parts_final/README.md"]}
 
 
-def render(dec: dict, ts: dict, manifest: dict, rt: rd.Routes | None = None) -> str:
-    head = ("# Written by deck_gen.py (called from figures.py) from decisions.yaml and parts/out/routes.csv; edit those, not this file.\n")
-    body = yaml.safe_dump({"template": TEMPLATE, "slides": slides(dec, ts, manifest, rt)}, sort_keys=False,
-                          allow_unicode=True, width=10_000)
+def slides(dec: dict, ts: dict, manifest: dict, rt: rd.Routes | None = None, diff=None) -> list[dict]:
+    rt = rt or rd.load()
+    rows, errors = diff if diff is not None else net_diff()
+    order = ordered_changes(dec, rows, errors)
+    out = [title_slide(), purpose_slide(dec, len(order))] + bottom_slides(dec, order, rt, rows) + [method_slide(rows, rt)]
+    assert len(out) == FRONT
+    out += [change_slide(dec, cid, k, rt) for k, cid in enumerate(order, 1)]
+    out += [sourcing_decisions_slide(dec), risks_slide(dec), closing_slide(len(order))]
+    out.append({"layout": "bullet", "title": "Backup",
+                "bullets": ["Counts per route, the design targets, every 2-RX line, the shelved board and how to reproduce."]})
+    out += [counts_slide(rt), targets_slide(ts), parts_table_slide(rt), shelved_slide(dec["items"], dec), reproduce_slide()]
+    return out
+
+
+def render(dec: dict, ts: dict, manifest: dict, rt: rd.Routes | None = None, diff=None) -> str:
+    head = ("# Written by deck_gen.py (called from figures.py) from decisions.yaml, the diff of upstream's schematic against kicad/\n"
+            "# and parts/out/routes.csv; edit those, not this file.\n")
+    body = yaml.safe_dump({"template": TEMPLATE, "standard": "design-review", "reference": True,
+                           "slides": slides(dec, ts, manifest, rt, diff)}, sort_keys=False, allow_unicode=True, width=10_000)
     return head + body
 
 
 def write(dec: dict, ts: dict, manifest: dict) -> int:
+    rows, errors = net_diff()
+    nc.write_csv(list(rows), HERE / "build" / "net_changes.csv")
     text = render(dec, ts, manifest)
     p = HERE / "deck.yaml"
     if not p.is_file() or p.read_text() != text:

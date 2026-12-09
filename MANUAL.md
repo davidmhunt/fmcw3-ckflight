@@ -109,14 +109,18 @@ Convention: [`analysis/README.md`](analysis/README.md).
   pages from `kicad-cli sch export pdf` rendered and searched with Ghostscript (`gs`, in both).
   What each figure shows, and the record each number is read from, is in
   `analysis/13_parts_final/figures.yaml`.
-- The slides of the final parts deck (`analysis/13_parts_final/deck.yaml`) are written by
-  `deck_gen.py`, which `figures.py` calls on every build, from `decisions.yaml`, the target set
-  (`--targets`) and the figure manifest: title, design targets in plain words, the three-page
-  outline with the follow-up table, then items 1 to 18, each with its summary and board map,
-  schematic (or the reason there is none), options and analysis slides, and one slide per open
-  follow-up. Edit `decisions.yaml` (or `figures.yaml`), never `deck.yaml`;
-  `python3 analysis/13_parts_final/deck_gen.py` rewrites it alone. `tests/test_par13_deck.py`
-  checks the structure. The template file `reports/templates/CPSL@Duke_Template.pptx` is not
+- The slides of "Changes to the existing 2-RX board" (`analysis/13_parts_final/deck.yaml`, a
+  design-review reference deck) are written by `deck_gen.py`, which `figures.py` calls on every build, from
+  `decisions.yaml` (its `review` entries), the target set (`--targets`), `parts/out/routes.csv` and the
+  net diff: purpose and decisions needed, the bottom line, one slide per change tagged "Change N"
+  (decisions and risks first, with a board image), the decisions of 2026-12-03, risks and actions, and a
+  Backup. The list of changes is the diff of upstream's schematic (commit 5fba6a3) against `kicad/`
+  made by `./run analysis/13_parts_final/net_changes.py [--check]` (it writes
+  `analysis/13_parts_final/build/net_changes.csv`); the build stops when a change has no entry under
+  `review` or an entry has no change. The report text still keeps every item of the register. Edit
+  `decisions.yaml` (or `figures.yaml`), never `deck.yaml`;
+  `python3 analysis/13_parts_final/deck_gen.py` rewrites it alone. `tests/test_par13_deck.py` and
+  `tests/test_net_changes.py` check the structure. The template file `reports/templates/CPSL@Duke_Template.pptx` is not
   committed (built `.pptx` files never are): keep a copy at that path to build or check the deck.
 - The 2-RX AD9238 apply report (par-16, `analysis/20_adc_2rx_apply/`) is the fallback record since par-20: the
   board carries the LTC2292 again, the report is archived and not in `build_all.py`, and its runbook says to build
