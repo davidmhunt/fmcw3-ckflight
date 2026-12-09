@@ -140,7 +140,9 @@ def read():
         snapshot(nl)
         return nl
     d = json.loads(SNAPSHOT.read_text())
-    return NLM.Netlist(d["comps"], {k: [tuple(x) for x in v] for k, v in d["nets"].items()})
+    nl = NLM.Netlist(d["comps"], {k: [tuple(x) for x in v] for k, v in d["nets"].items()})
+    NLM.whatif.apply_netlist(nl)          # `--set REF=VALUE` (run.py --case) applies in the sim image too
+    return nl
 
 
 def _is_value(v):

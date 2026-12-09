@@ -9,15 +9,17 @@ without each. Evaluated and not applied: nothing under kicad/ changes; each fix 
 
 Method: the whole-tree LTspice transient of powerup.py (the board as built, the LTC2292 on U8, LP5907-3.0 on U39), over
 the corner set of step 4: eight power corners with the IF amplifier off, four of them (the bucks at their ends with each
-LDO corner) with it at full scale, each with U39 one-way (nosink) and with the TI model, 24 cases per variant, and for
-the fixes that change the enable chain the supervisor ends (TPS3808 12 and 28 ms).
+LDO corner) with the IF's peak envelope (powerup.py), each with U39 one-way (nosink) and with the TI model, 24 cases per
+variant, and for the fixes that change the enable chain the supervisor ends (TPS3808 12 and 28 ms). Every case goes through
+simcache.py, so the "none" variant is the board as built that powerup.py already simulated.
+--jobs N: parallel LTspice runs, default 3, at most 4.
 Variants: none (as built), each fix alone, each pair, all three. The margin of a fix is the pin margin of the variant
 with it against the same variant without it ("with and without"). The CLK steady state is a second set: 40 MHz at the
 supply tolerance (+-2 % datasheet band, +-5 % bound) and the resistors at tolerance and TCR over the part's local
 temperature (analysis/31_power/local_temperature.csv).
 
 Commands, from the repo root
-    ./run --sim sh -c "xvfb-run -a python3 -u analysis/32_sequencing/port.py"        the runs -> sim/port.json
+    ./run --sim-batch python3 -u analysis/32_sequencing/port.py [--jobs N]             the runs -> sim/port.json
     ./run --native python3 analysis/32_sequencing/port.py --print                     the tables (no simulator)
     ./run --native python3 analysis/32_sequencing/port.py --rows                      write port_rows.csv
 """
@@ -26,12 +28,12 @@ from __future__ import annotations
 import csv
 import json
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import powerup as PU  # noqa: E402
+import simcache  # noqa: E402
 import powerup_sim as P  # noqa: E402
 import startup as S  # noqa: E402
 import verdicts as V  # noqa: E402
@@ -84,26 +86,21 @@ def jobs_main(amp_fs: float, only=None):
     for vn in only or VARIANTS:
         for nm, kw in PU.corners():
             for ifn, amp in (("if0", 0.0), ("iffs", amp_fs)):
-                # the full-scale IF drive needs a 0.4 us step (slow runs): the two bucks at their ends with each LDO
-                # corner, 4 corners x 2 U39 models. In step 4's 32 full-scale cases the pin result depends on the LDO
-                # corner and the U39 model only (the buck corners give the same pin figures to 3 mV).
+                # the IF envelope: the two bucks at their ends with each LDO corner, 4 corners x 2 U39 models (in step 4's
+                # 32 full-scale cases the pin result depended on the LDO corner and the U39 model only, to 3 mV)
                 if ifn == "iffs" and nm not in IFFS_CORNERS:
                     continue
                 for mode in ("nosink", "ti"):
                     J.append((vn, "%s_%s_%s_%s" % (nm, ifn, mode, vn),
-                              PU.params(**kw, if_amp=amp, maxstep_us=0.4 if amp else 5.0, u39=mode, fix=vn,
-                                        timeout_s=600 if amp else 300)))      # a finished run takes 1 to 40 s; a stalled one is rerun
-    supd = {"supE": (P.TPS_TD_MS[0], P.TPS_VIT[0], P.TPS_HYS[0]), "supL": (P.TPS_TD_MS[2], P.TPS_VIT[2], P.TPS_HYS[2])}
+                              PU.params(**kw, if_amp=amp, u39=mode, fix=vn)))
     for vn in (only or VARIANTS):
         if vn not in SUP_VARIANTS:
             continue
-        for sn, (td_, vit_, hys_) in supd.items():
+        for sn, ends in {"supE": (0, 0), "supL": (2, 2)}.items():
             for nm in TWO:
                 for mode in ("nosink", "ti"):
-                    kw_ = dict(cd[nm], tps=dict(vit=vit_, hys=hys_, td_ms=td_),
-                               tps2=dict(vit=1.67 * vit_ / P.TPS_VIT[1], hys=hys_, td_ms=td_))
                     J.append((vn, "%s_%s_if0_%s_%s" % (sn, nm, mode, vn),
-                              PU.params(**kw_, if_amp=0.0, maxstep_us=5.0, u39=mode, fix=vn, timeout_s=300)))
+                              PU.params(**dict(cd[nm], **PU.sup_kw(*ends)), u39=mode, fix=vn)))
     return J
 
 
@@ -136,42 +133,31 @@ def run_steady(v: dict, jobs: int):
     def one(j):
         fx, rn, key, pn = j
         v3d, v3v0 = sup[pn]
-        raw, _ = P.run(PU.clk_netlist(v3d, v3v0, key, v), "a02port_clk_%s_%s" % (key, pn), timeout=240)
+        raw, _ = simcache.run_raw(PU.clk_netlist(v3d, v3v0, key, v), timeout=240)
         r = PU.clk_measure(raw, v3v0, PU.CLK_FIXES[key]["bat"])
         r.update(fix=fx, rcorner=rn, supply=pn, v3v3d=v3d, v3v0=v3v0, r15=PU.CLK_FIXES[key]["r15"],
                  rsh=PU.CLK_FIXES[key]["rsh"])
         return r
 
-    with ThreadPoolExecutor(max_workers=jobs) as ex:
-        return list(ex.map(one, J))
+    return simcache.pmap(one, J, jobs)
 
 
-def run_all(jobs: int = 10, only=None) -> int:
-    P.setup_wine()
-    P.WORK.mkdir(parents=True, exist_ok=True)
+def run_all(jobs: int = 3, only=None) -> int:
     nl, inp, vcm_c, v = PU.build_inputs()
     loads, ia, fit = PU.load_table(nl), PU.avdd_ma(), P.fit_ld39200()
     amp_fs = PU.amp_fs_v(v)
     J = jobs_main(amp_fs, only)
 
-    cache = HERE.parents[1] / "runs" / "ana-02" / "port_cache"          # untracked: lets an interrupted run resume
-    cache.mkdir(parents=True, exist_ok=True)
-
-    def one(job):
+    def one(job):                   # every case through simcache (an interrupted run resumes from the cache)
         vn, tag, p = job
-        cf = cache / (tag + ".json")
-        if cf.exists():
-            return vn, tag, json.loads(cf.read_text())
         c = PU.case_result("a02_port_%s" % tag, p, loads, fit, inp, ia, v, vcm_c)
         s = PU.summary(c)
-        cf.write_text(json.dumps(s, separators=(",", ":"), default=float))
         w = lambda ph: max(s[ph][n]["over_v"] for n in c["pins"])
         print("%-7s %-44s over V up %+.3f down %+.3f | 3V3A t90 %s 3V0 t90 %s" % (
             vn, tag, w("up"), w("down"), s["t_up90_ms"]["3V3A"], s["t_up90_ms"]["3V0"]), flush=True)
         return vn, tag, s
 
-    with ThreadPoolExecutor(max_workers=jobs) as ex:
-        done = list(ex.map(one, J))
+    done = simcache.pmap(one, J, jobs, label="port", est_s=PU.EST_CASE_S)
     old = json.loads(OUT.read_text()) if (only and OUT.exists()) else {}
     sets = old.get("sets", {})
     for vn, tag, s in done:
@@ -197,9 +183,16 @@ def checks(res: dict) -> list:
     out = []
     for vn, sets in res["sets"].items():
         for tag, s in sets.items():
-            out.append({"what": "%s %s: 3V0 settles, 3V3D up before the removal, no simulator warning" % (vn, tag),
-                        "ok": bool(abs(s["v_settled"]["3V0"] - 3.0) < 0.06 and s["t_up90_ms"]["3V3D"] is not None
-                                   and s["t_up90_ms"]["3V3D"] < PU.T_OFF_MS and not s["log_warn"])})
+            up = s["t_up90_ms"]["3V3D"] is not None and s["t_up90_ms"]["3V3D"] < PU.T_OFF_MS
+            settles = bool(abs(s["v_settled"]["3V0"] - 3.0) < 0.06 and not s["log_warn"])
+            u51 = s["sup"]["u51"]
+            never = S.load_inputs()["ldo_adj"]["U23"]["corners"][s["corner"]["adjk"]]["vf"] < u51["vit"] * (1 + u51["hys"])
+            if never:     # the final 1V8 is below the latest U51 release: 3V3D cannot come up (startup.adj_corners), a finding
+                out.append({"what": "%s %s: 3V0 settles, no warning; 3V3D does not come up (final 1V8 below the U51 release, "
+                                    "a finding)" % (vn, tag), "ok": settles and not up, "kind": "finding"})
+            else:
+                out.append({"what": "%s %s: 3V0 settles, 3V3D up before the removal, no simulator warning" % (vn, tag),
+                            "ok": settles and up, "kind": "check"})
     for r in res["steady"]:
         out.append({"what": "CLK %s %s %s: pulse widths add to the period" % (r["fix"], r["rcorner"], r["supply"]),
                     "ok": bool(abs(r["pw_high_ns"] + r["pw_low_ns"] - 25.0) < 0.1)})
@@ -234,27 +227,23 @@ def pin_summary(sets: dict, vn: str) -> dict:
 
 def order_summary(sets: dict, vn: str, sup: bool = False) -> dict:
     cases = main_cases(sets, vn, sup)
-    o = {"cases": len(cases), "order_up_bad": sorted(t for t, s in cases.items() if V.LIM.order_violations(
-        {k: s["t_up90_ms"][k] for k in V.RAILS}))}
+    rng = lambda xs: (lambda v: (min(v), max(v)) if v else None)([x for x in xs if x is not None])
+    o = {"cases": len(cases), "order_up_bad": sorted(t for t, s in cases.items() if V.case_row(s)["order_up"]),
+         "never_up": sorted(t for t, s in cases.items() if V.case_row(s)["never_up"])}
     for k in ("3V0", "3V3A", "1V8", "3V3D"):
-        t = [s["t_up90_ms"][k] for s in cases.values()]
-        o["t90_" + k] = (min(t), max(t))
+        o["t90_" + k] = rng(s["t_up90_ms"][k] for s in cases.values())
     # 3V3A starts (10 %) against 3V0 at 90 %: positive = 3V3A starts after 3V0 is up
-    d = [s["t_start_ms"]["3V3A"] - s["t_up90_ms"]["3V0"] for s in cases.values()]
-    o["3V3A_start_minus_3V0_up90_ms"] = (min(d), max(d))
-    d = [s["t_start_ms"]["1V8"] - s["t_up90_ms"]["3V0"] for s in cases.values()]
-    o["1V8_start_minus_3V0_up90_ms"] = (min(d), max(d))
-    d = [s["t_start_ms"]["3V3D"] - s["t_up90_ms"]["3V0"] for s in cases.values()]
-    o["3V3D_start_minus_3V0_up90_ms"] = (min(d), max(d))
+    for k in ("3V3A", "1V8", "3V3D"):
+        o["%s_start_minus_3V0_up90_ms" % k] = rng(
+            (s["t_start_ms"][k] - s["t_up90_ms"]["3V0"]) if s["t_start_ms"][k] is not None else None for s in cases.values())
     # start (10 % of the rail) against the moment 3V0 reaches the EN low level of the LD39200 (0.5 V, the earliest the sheet
     # allows a start) and the high level (1.2 V, a start is certain)
     for k in ("3V3A", "1V8", "3V3D"):
         for lab, key in (("vil", "t_3v0_vil_ms"), ("vih", "t_3v0_en_ms")):
-            d_ = [s["t_start_ms"][k] - s[key] for s in cases.values() if s.get(key) is not None]
+            d_ = [s["t_start_ms"][k] - s[key] for s in cases.values() if s.get(key) is not None and s["t_start_ms"][k] is not None]
             o["%s_start_minus_3V0_%s_ms" % (k, lab)] = (min(d_), max(d_)) if d_ else None
     for k in V.RAILS:
-        r = [V.ramp_ms(s, k) for s in cases.values()]
-        o["ramp_" + k] = (min(r), max(r))
+        o["ramp_" + k] = rng(V.ramp_ms(s, k) for s in cases.values())
     o["t_u50_ms"] = (min(s["t_u23_en_ms"] - s["t_1v0_vit_ms"] for s in cases.values()),
                      max(s["t_u23_en_ms"] - s["t_1v0_vit_ms"] for s in cases.values()))
     o["vcco_minus_vccaux_max_v"] = max(s["vcco_minus_vccaux_max_v"] for s in cases.values())
@@ -351,9 +340,9 @@ def main() -> int:
     if "--rows" in sys.argv:
         import port_rows
         return port_rows.write()
-    jobs = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 10
+    jobs = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 3
     only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
-    return run_all(jobs, only)
+    return run_all(min(simcache.MAX_JOBS, jobs), only)
 
 
 if __name__ == "__main__":
