@@ -259,6 +259,9 @@ def facts():
     ISO(o, "iso_derived", ("isolation", "tol_high", "derived_at_margin_db"))
     L("leak_typ", o, ("handover", "leak_at_antenna_port_dbm", "typ"), U_OV)
     L("leak_high", o, ("handover", "leak_at_antenna_port_dbm", "high"), U_OV)
+    L("leak_low", o, ("handover", "leak_at_antenna_port_dbm", "low"), U_OV)
+    L("ho_tx_low", o, ("handover", "tx_dbm", "low"), U_TX)
+    L("ho_tx_high", o, ("handover", "tx_dbm", "high"), U_TX)
     L("ov_tx_high", o, ("leakage_p_tx_dbm", "tol_high"), U_TX)
     R.V("ov_pa_out_high", o, ("tx_max", "pa_out_dbm"), "{:.1f}")
     R.V("ov_tx_max_t", o, ("tx_max", "t_c"), "{:.0f}")
@@ -616,7 +619,7 @@ def tables():
         ["Noise figure to the mixer output (dB)", g(min(v["nf_both_sidebands_db"] for v in p.values())), g(p["typ"]["nf_both_sidebands_db"]),
          g(max(v["nf_both_sidebands_db"] for v in p.values())), "rx_path.json handover"],
         ["Leakage at the antenna port (dBm)", g(h["leak_at_antenna_port_dbm"]["low"]), g(h["leak_at_antenna_port_dbm"]["typ"]), g(h["leak_at_antenna_port_dbm"]["high"]),
-         "overload.json handover, at the placeholder isolation"],
+         f"overload.json handover, at the placeholder isolation; TX {g(h['tx_dbm']['low'])} to {g(h['tx_dbm']['high'])} dBm over {F['t_cold']} to {F['t_hot']} C"],
         ["Leakage delay (ns)", g(h["delay_ns"]["min"]), g(h["delay_ns"]["typ"], 0), g(h["delay_ns"]["max"], 0), "assumed path of 0.1 to 3 m"]])
     word = {"pass": MEETS, "marginal": MARGINAL, "fail": GAP, "info": INFO}
     write("passives_deck.csv", ["Check", "Parts", "S21 (dB)", "S11 (dB)", "Result"],

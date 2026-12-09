@@ -306,9 +306,10 @@ findings:
     severity: B
     what: Receive overload margin is thinner than rf-01's 2.17 dB; the isolation the receiver tolerates is about 41 dB typical, 50 dB at the worst case and 57 dB with the mixer's derived 1 dB point
     evidence: >-
-      ana-03 step 5 (analysis/33_rf_chain/overload.py, overload.json, overdata.py). TX power at the SMA is 18.3 / 24.4 / 30.2 dBm
-      (low / typical / high; the high is tx.py's maxima at the 0 C ambient, the highest over temperature, 1.0 W, a linear level:
-      the PA is inside its 1 dB input point there and compression would only lower it). At the target set's 40 dB placeholder
+      ana-03 step 5 (analysis/33_rf_chain/overload.py, overload.json, overdata.py). TX power at the SMA is 16.1 / 24.4 / 30.2 dBm
+      (low / typical / high: tx.py's lowest and highest no-bound cases over the 0 to 70 C ambient, the minima at 70 C and the
+      maxima at 0 C; the high is 1.0 W, a linear level: the PA is inside its 1 dB input point there and compression would only
+      lower it). At the target set's 40 dB placeholder
       the leakage at the RX port is -15.6 dBm typical and -9.8 dBm at the worst case, and the second gain block U9 is first to
       leave its 1 dB point: margin +2 dB typical (rf-01's figure), -7 dB at the worst case (gain blocks at the pin's 3.06 V and 0
       to 70 C, input 1 dB point -0.6 dBm). Isolation and its margins are quoted to whole dB (the gain block's graph readings,

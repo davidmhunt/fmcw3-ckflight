@@ -176,7 +176,8 @@ third-stage supply.
 {{table:handover.csv}}
 
 The data files are the `handover` blocks of `rx_path.json` (gain and noise figure to the mixer output and the Thevenin source)
-and `overload.json` (leakage level and delay, with their bounds); the delay is assumed ({{fact:delay_lo}} to {{fact:delay_hi}}
+and `overload.json` (leakage level and delay, with their bounds: the lowest and highest TX power over {{fact:t_cold}} to
+{{fact:t_hot}} C, {{fact:ho_tx_low}} and {{fact:ho_tx_high}} dBm, with the receive gains of the same direction); the delay is assumed ({{fact:delay_lo}} to {{fact:delay_hi}}
 ns, {{fact:delay_typ}} ns typical).
 
 # 9. Findings

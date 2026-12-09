@@ -883,6 +883,23 @@ def test_leakage_beat_is_slope_times_delay(ov):
     assert h["delay_ns"]["min"] == pytest.approx(0.1 / 299792458 * 1e9, rel=1e-3) and h["delay_ns"]["max"] == pytest.approx(10.0, abs=0.05)
 
 
+def test_handover_leakage_bounds_are_the_lowest_and_highest_tx_over_the_ambient(ov):
+    """The handover's minimum and maximum leakage at the antenna port are tx.json's lowest and highest no-bound TX cases inside the
+    0 to 70 C ambient (found here from tx.json, not from overload.json), less the isolation; the overload cases use the same maximum."""
+    t = json.loads((DIR / "tx.json").read_text())
+    lo_t, hi_t = t["inputs"]["ambient_cold_c"], t["inputs"]["ambient_hot_c"]
+    amb = {c: v for c, v in t["cases"].items() if lo_t <= v["t_c"] <= hi_t}
+    assert "temp_low" not in amb and {"tol_low", "tol_high"} <= set(amb)      # the local-temperature case is outside the ambient
+    p_min, p_max = min(v["sma_dbm"] for v in amb.values()), max(v["sma_dbm"] for v in amb.values())
+    assert p_min == pytest.approx(t["cases"]["tol_low"]["sma_dbm"], abs=1e-9) and p_max == pytest.approx(t["cases"]["tol_high"]["sma_dbm"], abs=1e-9)
+    iso, h = ov["inputs"]["isolation_db"], ov["handover"]
+    assert h["leak_at_antenna_port_dbm"]["low"] == pytest.approx(p_min - iso, abs=1e-3)
+    assert h["leak_at_antenna_port_dbm"]["high"] == pytest.approx(p_max - iso, abs=1e-3)
+    assert h["tx_dbm"]["low"] == pytest.approx(p_min, abs=1e-3) and h["tx_dbm"]["high"] == pytest.approx(p_max, abs=1e-3)
+    assert ov["leakage_p_tx_dbm"]["tol_high"] == pytest.approx(p_max, abs=1e-3) == ov["leakage_p_tx_dbm"]["temp_high"]
+    assert ov["tx_min"]["case"] == "tol_low" and ov["tx_max"]["case"] == "tol_high"
+
+
 # ---- TX power, harmonics and the PA's pin 9 (step 6, findings R9, R1, R16, R17) -----------------------------------------------
 @pytest.fixture(scope="module")
 def tx():
