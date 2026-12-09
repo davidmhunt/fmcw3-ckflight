@@ -205,25 +205,26 @@ def chart_dissipation(C):
 
 
 def chart_thermal_h(C):
-    cases = [("worst_h15", "h = 15"), ("worst", "h = 10"), ("worst_h7", "h = 7")]
-    order = sorted(C.PARTS, key=lambda p: C.TJ_WORST[p] - C.LIM[p])
-    fig, ax = plt.subplots(figsize=(8.6, 5.0))
-    ax.axvspan(150, 345, color="#eeeeee", zorder=0)
-    ax.text(152, len(order) - 0.45, "above about 150 C the numbers\nare not predictions", fontsize=8, color=GREY, va="bottom")
-    for i, p in enumerate(order):
-        t = [C.th["cases"][c]["by_ambient"]["required"][p]["tj_c"] for c, _ in cases]
-        ax.plot([t[0], t[2]], [i, i], color="#e5b7b0", lw=7, solid_capstyle="butt")
-        ax.plot([t[1]], [i], "o", color=RED, ms=5)
-        ax.plot([C.LIM[p]] * 2, [i - 0.4, i + 0.4], color="black", lw=2.2)
-    ax.set_yticks(range(len(order)))
-    ax.set_yticklabels([f"{p} {C.pname(p).split(' (')[0][:18]}" for p in order], fontsize=8)
-    ax.axvline(C.T_HOT, color=GREY, lw=1, ls=":")
-    ax.set_xlim(40, 345)
-    ax.set_ylim(-0.7, len(order) + 0.2)
-    ax.set_xlabel(f"worst-case junction temperature at {C.F['t_hot']} C ambient (C)", fontsize=9)
-    ax.legend(handles=[plt.Line2D([0], [0], color="#e5b7b0", lw=7), plt.Line2D([0], [0], marker="o", color="w", mfc=RED, ms=6),
-                       plt.Line2D([0], [0], color="black", lw=2.2)],
-              labels=["h = 15 to 7 W/m2K", "h = 10 (central)", "limit"], fontsize=8, loc="lower left", frameon=False)
+    """The board's own rise against the film coefficient (the closed form of the calculation slide: power over twice h and the
+    area), typical and worst-case board power, with the cooling each group of parts needs marked. No junction temperature
+    is drawn: those above the model's range are not predictions."""
+    inp = C.th["inputs"]
+    area = inp["board_area_mm2"] * 1e-6
+    hs = [5 * 1.03 ** i for i in range(0, 200) if 5 * 1.03 ** i <= 300]
+    fig, ax = plt.subplots(figsize=(8.6, 4.6))
+    for case, col, lab in (("worst", RED, "worst case"), ("typ", TEAL, "typical")):
+        w = C.th["cases"][case]["board_total_w"]
+        ax.plot(hs, [w / (2 * h * area) for h in hs], color=col, lw=2.2, label=f"{lab}, {w:.1f} W board dissipation")
+    h_reg = [C.H_REQ[p] for p in C.PARTS if p not in ("U14", "U30")]
+    ax.axvspan(min(h_reg), max(h_reg), color="#f6e3b0", zorder=0, label=f"regulators, converters, ADC need {min(h_reg):.0f} to {max(h_reg):.0f}")
+    ax.axvline(C.H_REQ["U30"], color=NAVY, lw=1.8, ls="--", label=f"the FPGA needs {C.H_REQ['U30']:.0f}")
+    ax.axvline(inp["h_main"], color="black", lw=2, label=f"still air, {inp['h_main']:g}")
+    ax.axvline(inp["h_forced_max"], color=GREY, lw=1.5, ls=":", label=f"forced-air limit of the model, {inp['h_forced_max']:g} (the PA needs {C.H_REQ['U14']:.0f})")
+    ax.set_xscale("log")
+    ax.set_xlim(5, 300)
+    ax.set_xlabel("film coefficient (W/m2K)", fontsize=10)
+    ax.set_ylabel("rise of the whole board above the ambient (C)", fontsize=10)
+    ax.legend(fontsize=9, frameon=True, framealpha=0.95, loc="upper right")
     style(ax)
     save(fig, C.BUILD / "m_thermal_h.png")
 
@@ -437,7 +438,7 @@ def group_rail_loads(C, pic, pos):
     write_csv(C.BUILD / "m_rails.csv", ["Rail", "Fed by", "Direct consumers", "Typical (mA)", "Maximum (mA)", "Maximum, PA floor (mA)",
                                           "Limit (mA)", "Load rows by source"], rows)
     n_how = Counter(r["how"] for r in C.cur["rows"])
-    tag = "Method 1"
+    tag = "Method 1: Rail loads"
     unk = C.cur["rows"]
     out = [what(tag, "Rail loads: what was done", [
         ["Question", "What current does every rail carry, typical and maximum, and does each source (bead, buck, regulator) carry it?"],
@@ -480,7 +481,7 @@ def group_rail_loads(C, pic, pos):
 
 
 def group_bucks(C, pic, pos):
-    tag = "Method 2"
+    tag = "Method 2: Bucks"
     bs, lmr = C.bs, C.bucks["lmr"]
     u17 = bs["1V0"]
     out = [what(tag, "Bucks: what was done", [
@@ -529,7 +530,7 @@ def group_bucks(C, pic, pos):
 
 
 def group_regulators(C, pic, pos):
-    tag = "Method 3"
+    tag = "Method 3: Regulators"
     rs, rg = C.rs, C.regs["regulators"]
     vin = {}
     for r in C.REG_ORDER:
@@ -544,7 +545,7 @@ def group_regulators(C, pic, pos):
         ["Parts included", f"{fam} (boxed; U39 is on the ADC sheet), with their dividers and output capacitors."],
         ["Inputs", "Netlist; dropout, accuracy, ground current and capacitor tables with page (LP5907, TPS7A49, LD39200); source corners from the bucks; DC-bias curve."],
         ["Conditions", "Reference and divider tolerance with drift; junction -40 to 125 C figures; input 11.4 to 12.6 V less the bead drop; capacitor tolerance, class and bias at the output voltage."],
-        ["Limits of the model", "Dropout is the sheet's maximum at its rated current at every load (a bound for a light load; the sheet's typical curve beside it where it exists); the LD39200 stability area is read from a plot (about 10 %); only the 10 uF part has a bias curve; the PA current is a floor."]],
+        ["Limits of the model", "Dropout is the datasheet maximum at the rated current, at every load (a bound; the typical curve beside it); the LD39200 stability area is read from a plot; only the 10 uF part has a bias curve; the PA current is a floor."]],
         "m_sch_regs.png", "The regulators on the power sheet of the schematic.",
         "analysis/31_power/regulators.py; sim/regulators.json; st-ld39200, ti-lp5907, ti-tps7a49 datasheets")]
     heads = ", ".join(f"{r} {rs[r]['headroom_worst_mv']:.0f}" for r in C.REG_ORDER)
@@ -580,7 +581,7 @@ def group_regulators(C, pic, pos):
 
 
 def group_thermal(C, pic, pos):
-    tag = "Method 4"
+    tag = "Method 4: Thermal model"
     th = C.th
     inp = th["inputs"]
     rise_hand = th["cases"]["typ"]["board_total_w"] / (2 * inp["h_main"] * inp["board_area_mm2"] * 1e-6)
@@ -590,7 +591,7 @@ def group_thermal(C, pic, pos):
         ["Parts included", f"The {C.F['n_parts']} parts marked on the board: PA U14, ADC U8, FPGA U30, regulators U20 to U25 and U39, converters U17 to U19."],
         ["Inputs", f"Powers from methods 1 to 3 (the PA at its {C.PA_DBM} current less the RF leaving at the SMA); board outline and copper fills read from the PCB (pcbnew, read only); theta and junction limits per part."],
         ["Conditions", f"Typical: all ground fills, h = {C.F['h_main']} W/m2K. Worst: maximum powers, the L2 and L5 planes only, h = {C.F['h_sens_lo']} to {C.F['h_sens_hi']}; ambient {C.F['t_hot']} and {C.F['t_hot_goal']} C."],
-        ["Limits of the model", "Still air, no enclosure or airflow; the plate is a circle of the board's area with each coupling taken from the centre; junctions above about 150 C are not predictions; heat leaves only through the copper and the two faces."]],
+        ["Limits of the model", f"Still air, no enclosure or airflow; the plate is a circle of the board's area with each coupling taken from the centre; a junction above {th['inputs']['model_tj_max_c']:.0f} C is beyond the model and never printed as a number; heat leaves only through the copper and the two faces."]],
         "m_board_hot.png", "Top view of the board: the parts of the model in red.",
         "analysis/31_power/thermal.py; sim/thermal.json, thermal_geom.json; kicad/fmcw3.kicad_pcb (read only)")]
     block_diagram(C.BUILD / "m_calc_thermal.png", [
@@ -602,9 +603,9 @@ def group_thermal(C, pic, pos):
                        "Spreading under each part: fin equation on the copper plate; neighbours add their coupling at their distance",
                        "Package: theta JC plus pad and vias, or theta JB plus the lead, or theta JA less the plate resistance of the JEDEC board",
                        "Tj = ambient + board rise + neighbours + spreading + package"]),
-        ("Values used", [f"Board rise {C.F['rise_typ']} C typical, {C.F['rise_worst']} C worst case",
-                         f"Tj {C.F['tj_typ_lo']} to {C.F['tj_typ_hi']} C typical, {C.F['tj_worst_lo']} to {C.F['tj_worst_hi']} C worst, against {C.F['lim_lo']} to {C.F['lim_hi']} C limits",
-                         f"Film coefficient that meets each limit: {C.F['h_reg_lo']} to {C.F['h_reg_hi']} W/m2K (PA {C.F['h_pa']})",
+        ("Values used", [f"Board rise {C.F['rise_typ']} C typical ({C.F['board_w_typ']} W), {C.F['rise_worst']} C worst case ({C.F['board_w_worst']} W): the board dissipation, the 12 V power less the {C.F['rf_w']} W of RF leaving at the SMA",
+                         f"Junction limits {C.F['lim_lo']} to {C.F['lim_hi']} C; at h = {inp['h_main']:g} every part is over its limit (beyond {inp['model_tj_max_c']:.0f} C the model is not stated)",
+                         f"Film coefficient that meets each limit: {C.F['h_reg_lo']} to {C.F['h_reg_hi']} W/m2K (FPGA {C.F['h_fpga']}, PA {C.F['h_pa']})",
                          f"PA: each 100 mA adds {C.F['pa_sens']} C; the limit is reached at {C.F['pa_limit_ma']} mA"])])
     out.append(fig_slide(tag, "Thermal model: the calculation", "m_calc_thermal.png", [
         "The board's rise is worked by hand above (power over twice the film coefficient and the area); the tests check the plate against a second solver and the package paths by hand."],
@@ -616,10 +617,10 @@ def group_thermal(C, pic, pos):
                             + " and ".join(sorted(C.REG_ORDER, key=lambda r: -th["powers"]["max"]["p_w"][r])[:2]) + " carry the most."],
                 "sources": "analysis/31_power/sim/thermal.json (powers)"})
     chart_thermal_h(C)
-    out.append(fig_slide(tag, "Thermal model: junctions against the film coefficient", "m_thermal_h.png", [
-        f"At every film coefficient from 7 to 15 W/m2K the worst case is over the limit: the film coefficient that meets each limit is the useful number (item on slide {pos['tj']}; the PA on slide {pos['pa']}).",
+    out.append(fig_slide(tag, "Thermal model: board rise and cooling needed", "m_thermal_h.png", [
+        f"The board's own rise falls as 1 / h; the film coefficient that meets each part's limit is the number to use (item on slide {pos['still']}; the PA on slide {pos['pa']}).",
         "The still-air film coefficient is a stated assumption: a housing or airflow changes every result."],
-        "analysis/31_power/sim/thermal.json (cases worst_h7, worst, worst_h15)", width=9.6))
+        "analysis/31_power/sim/thermal.json (cases typ, worst; cooling)", width=9.6))
     out.append(steps(tag, "Thermal model: how to run it and view the results", [
         {"head": "Read the board (only when the board changes)", "cmd": "./run --native python3 -I analysis/31_power/thermal.py --geom",
          "why": "Reads kicad/fmcw3.kicad_pcb with pcbnew, read only, into sim/thermal_geom.json (outline, copper fills, part positions)."},
@@ -632,7 +633,7 @@ def group_thermal(C, pic, pos):
 
 
 def group_audit(C, pic, pos, refs):
-    tag = "Method 5"
+    tag = "Method 5: Temperature audit"
     n_parts = sum(int(r["n"]) for r in C.audit)
     basis = Counter(r["rating_basis"] for r in C.audit)
     cls = audit_counts(C)
@@ -664,7 +665,7 @@ def group_audit(C, pic, pos, refs):
     chart_audit(C)
     out.append({"layout": "figure", "title": "Temperature audit: lines outside, by class", "tag": tag, "figure": "m_audit.png", "width": 8.2,
                 "bullets": [f"Held to the ambient alone almost every line is inside; at the local temperature most are outside, which is the cooling decision (item on slide {pos['parts']}).",
-                            f"The lines outside the goal range are individual parts: the jack, the card socket, the switches, U45 and Y1 (slide {pos['outside']})."],
+                            f"The lines outside the goal range are individual parts: the jack, the card socket, the switches, U45 and Y1 (slide {pos['rated']})."],
                 "sources": "analysis/31_power/temperature_audit.csv"})
     out.append(steps(tag, "Temperature audit: how to run it and view the results", [
         {"head": "Rerun the audit", "cmd": "./run python3 analysis/31_power/temperature_audit.py",
@@ -678,7 +679,7 @@ def group_audit(C, pic, pos, refs):
 
 
 def group_hotplug(C, pic, pos, peaks):
-    tag = "Method 6"
+    tag = "Method 6: Hot plug"
     hp = C.inp["hot_plug"]
     lim = hp["limits"]
     asm = hp["assumptions"]
@@ -693,7 +694,7 @@ def group_hotplug(C, pic, pos, peaks):
                      f"{n['bound_dcbias_v']:.0f}", ", ".join(over) or "none"])
     write_csv(C.BUILD / "m_hotplug.csv", ["Circuit", "Peak, central lead (V)", "Peak over the leads (V)", "Peak current (A)",
                                            "Bound, no lead resistance (V)", "Ratings passed at the central peak"], rows)
-    out = [what(tag, "12 V input: what was done", [
+    out = [what(tag, "Hot plug: what was done", [
         ["Question", "What does the 12 V input survive: a hot plug of the adapter, and a reversed adapter?"],
         ["Method", "The adapter's step into the input capacitors through an assumed lead (an RLC ring with the ceramics as charge-voltage curves of the vendor plot); the zero-resistance bound by energy balance; each part's limit on the net."],
         ["Parts included", "The jack CON2, the bead FB11, the capacitors C64, C60 to C62, C70, C71 (10 uF 25 V X5R) and C89 (1 uF 50 V), boxed; converters and U21 as the limits."],
@@ -702,23 +703,23 @@ def group_hotplug(C, pic, pos, peaks):
         ["Limits of the model", f"The lead and the adapter are not on file (assumed); above 25 V the curve is held flat, so peaks there are good to tens of percent; the bead is ignored in the lumped node. LTspice agrees with the model to {C.F['hp_lt_dev']} %; the lead sets the peak ({C.F['hp_lt_lo']} to {C.F['hp_lt_hi']} V)."]],
         "m_sch_input.png", "The jack, the bead and the input capacitors on the power sheet of the schematic.",
         "analysis/31_power/input12v.py, hotplug_circuit.py; sim/input12v.json; sim/hotplug_jack.cir, hotplug_input.cir")]
-    out.append(fig_slide(tag, "12 V input: the circuit of the jack node", "m_circuit_jack.png", [
+    out.append(fig_slide(tag, "Hot plug: the circuit of the jack node","m_circuit_jack.png", [
         f"The adapter V1 is a step to {C.F['v_max']} V behind CON2; the lead (1 uH) and the contact (0.1 ohm) are assumed, not on file. C64 sits on the jack side of the bead FB11.",
         "Committed as sim/hotplug_jack.cir and .asc, drawn here from the netlist; each model part is labelled with the refdes it stands for."],
         "analysis/31_power/sim/hotplug_jack.cir, hotplug_jack.asc"))
-    out.append(fig_slide(tag, "12 V input: the circuit of the whole input", "m_circuit_input.png", [
+    out.append(fig_slide(tag, "Hot plug: the circuit of the whole input","m_circuit_input.png", [
         "The six 10 uF capacitors share one charge table of the vendor curve (the least-capacitance corner); C89 is constant. The bead FB11 is ignored: the two circuits bracket it.",
         "Committed as sim/hotplug_input.cir and .asc; a test reads both back and compares them."],
         "analysis/31_power/sim/hotplug_input.cir, hotplug_input.asc"))
-    out.append(fig_slide(tag, "12 V input: waveforms against the ratings", "m_waveforms.png", [
-        f"Without protection the ring passes the jack's 24 V and the capacitors' 25 V in both circuits, and the jack node reaches the converters' 38 V (item on slide {pos['hot']}).",
+    out.append(fig_slide(tag, "Hot plug: waveforms against the ratings","m_waveforms.png", [
+        f"Without protection the ring passes the jack's 24 V and the capacitors' 25 V in both circuits, and the jack node reaches the converters' 38 V (item on slide {pos['input']}).",
         "Grey: the corners of the lead. The peaks are estimates: the capacitance above 25 V is the curve held flat."],
         "analysis/31_power/sim/hotplug_jack.cir, hotplug_input.cir integrated in methods.py; sim/input12v.json (limits)"))
-    out.append({"layout": "table", "title": "12 V input: peaks against the ratings", "tag": tag, "size": 11, "max_h": 4.4, "table": "m_hotplug.csv",
+    out.append({"layout": "table", "title": "Hot plug: peaks against the ratings","tag": tag, "size": 11, "max_h": 4.4, "table": "m_hotplug.csv",
                 "widths": [2.3, 1.7, 1.9, 1.4, 2.0, 3.2],
                 "note": f"The bound with no lead resistance is {hp['headline']['bound_v']:.0f} V; {hp['headline']['r_for_24v_ohm']:.2f} ohm in series holds the peak at 24 V. Limits: jack {lim['jack_v']:.0f} V, capacitors {lim['cap_v']:.0f} V, TPS7A49 {lim['u21_v']:.0f} V, LMR51420 {lim['buck_v']:.0f} V.",
                 "sources": "analysis/31_power/sim/input12v.json (hot_plug)"})
-    out.append(steps(tag, "12 V input: how to run it and view the results", [
+    out.append(steps(tag, "Hot plug: how to run it and view the results", [
         {"head": "Rerun the model and rewrite the circuits", "cmd": "./run python3 analysis/31_power/input12v.py && ./run python3 analysis/31_power/hotplug_circuit.py",
          "why": "input12v.py writes sim/input12v.json (the peaks, the bound, the options); hotplug_circuit.py writes sim/hotplug_jack and hotplug_input as .cir and .asc (--check compares them to what the model writes)."},
         {"head": "Open the circuit in LTspice", "cmd": "./run --sim-gui ltspice analysis/31_power/sim/hotplug_input.asc",
@@ -729,13 +730,55 @@ def group_hotplug(C, pic, pos, peaks):
     return out
 
 
+def group_rail_voltage(C, pic, pos):
+    tag = "Method 7: Rail voltage"
+    rows = C.rv["rows"]
+    n_cross = len(C.rv["crossings"])
+    rails = C.rv["rails"]
+    out = [what(tag, "Rail voltage: what was done", [
+        ["Question", "Does each rail's output stay inside the recommended operating range, and below the absolute maximum, of every part on it, at every corner?"],
+        ["Method", "One row per rail and part: the rail's output in the four columns of the corner rule against the part's range, each with its datasheet page; a part behind a ferrite bead has the bead's drop taken off."],
+        ["Parts included", f"{len(rails)} rails: the 12 V rail, the three bucks and the seven regulators, and the {len(rows)} (rail, part) pairs of every IC on them (the sources are boxed)."],
+        ["Inputs", "The corners of methods 2 and 3, the bead currents of method 1, the netlist, and the recommended range and absolute maximum of each load with its manifest id and page."],
+        ["Conditions", "Typical; worst over tolerance, supply and ambient; worst with the local temperature of the typical board and of the worst-case board (clamped at each part's rating)."],
+        ["Limits of the model", "The regulators' load and line regulation and the ripple of the linear outputs are not in the table (the datasheets give typical figures only); over-voltage events are method 6; what is plugged into the header J2 is not known."]],
+        "m_sch_sources.png", "The sources of the rails on the power sheet of the schematic.",
+        "analysis/31_power/rail_voltage.py; sim/rail_voltage.json; rail_voltage.csv")]
+    block_diagram(C.BUILD / "m_calc_railv.png", [
+        ("Inputs", [f"Rail output corners: the buck outputs of method 2 (less half their ripple) and the regulator outputs of method 3, in four columns",
+                    "The 12 V rail from the requirement (11.4 to 12.6 V) less the bead's drop at the current it feeds",
+                    f"{len(rows)} (rail, part) pairs read from the netlist, each with the part's recommended range and absolute maximum and the page"]),
+        ("Calculation", ["Margin low = rail minimum - the part's recommended minimum; margin high = the recommended maximum - rail maximum",
+                         "A regulator out of headroom gives its input less its dropout: the low end is the smaller of that and the set-point minimum",
+                         "The check reads the netlist: every listed pin is on the rail, and every IC of a rail is a row or a stated exemption"]),
+        ("Values used", [f"{n_cross} crossings of a recommended range at the worst case with local temperature; none of an absolute maximum",
+                         "Mixer (5 V), ADF4158 (3.3 V analog), the FPGA's auxiliary supply (1.8 V) and the gain blocks (3.0 V)",
+                         "The worst case of each row is in rail_voltage.csv"])])
+    out.append(fig_slide(tag, "Rail voltage: the calculation", "m_calc_railv.png", [
+        "Every limit is a datasheet figure with its page; the rail corners are those of the converter and regulator models."],
+        "analysis/31_power/sim/rail_voltage.json"))
+    rv_rows = C.system.rail_table(C)
+    out.append({"layout": "table", "title": "Rail voltage: results against each load", "tag": tag, "size": 11, "max_h": 4.6,
+                "table": "m_railv.csv", "widths": [0.8, 0.8, 1.0, 1.7, 2.1, 1.7, 1.0, 1.5, 1.2],
+                "note": f"The margin is the smaller distance to the recommended range at the worst case with local temperature; negative is outside. The item on slide {pos['railv']} draws the {n_cross} crossings.",
+                "sources": "analysis/31_power/sim/rail_voltage.json"})
+    out.append(steps(tag, "Rail voltage: how to run it and view the results", [
+        {"head": "Rerun the rail-voltage table", "cmd": "./run python3 analysis/31_power/rail_voltage.py",
+         "why": "Reads sim/bucks.json, regulators.json, currents.json and the netlist; writes sim/rail_voltage.json and rail_voltage.csv; run.py runs it last."},
+        {"head": "View the results", "cmd": "libreoffice --calc analysis/31_power/rail_voltage.csv",
+         "why": "One row per rail and part: the output in four cases, the recommended range and absolute maximum with their pages, the margins and the verdict."},
+        {"head": "Check the headline", "cmd": "./run uv run pytest tests/test_rail_voltage.py -q",
+         "why": "The register rows for the four rails against the table, and the netlist reading that every part of a rail has a row."}],
+        "analysis/31_power/README.md; tests/test_rail_voltage.py"))
+    return out
+
+
 def build(C, pos):
     """The slides of the Methods section, divider first, and the stored file names the deck draws. Writes the pictures,
     charts and tables into C.BUILD."""
     import pictures as pic
     pics = make_pictures(C)
     peaks = chart_waveforms(C)
-    block_diagram_names = None  # drawn inside the groups
     slides = [{"layout": "bullet", "title": "Methods", "bullets": [
         "One group per evaluation: what was done and with which parts, the model, the results, and how to run it."]}]
     slides += group_rail_loads(C, pic, pos)
@@ -744,4 +787,5 @@ def build(C, pos):
     slides += group_thermal(C, pic, pos)
     slides += group_audit(C, pic, pos, pics["m5_refs"])
     slides += group_hotplug(C, pic, pos, peaks)
+    slides += group_rail_voltage(C, pic, pos)
     return slides, {"pictures": pics, "peaks": peaks}

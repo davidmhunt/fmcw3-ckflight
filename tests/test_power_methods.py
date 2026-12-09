@@ -16,8 +16,10 @@ ROOT = Path(__file__).resolve().parent.parent
 HERE = ROOT / "analysis" / "31_power"
 SIM = HERE / "sim"
 TEMPLATE = ROOT / "reports" / "templates" / "CPSL@Duke_Template.pptx"
-GROUPS = [("Method 1", "Rail loads"), ("Method 2", "Bucks"), ("Method 3", "Regulators"), ("Method 4", "Thermal model"),
-          ("Method 5", "Temperature audit"), ("Method 6", "12 V input")]
+GROUPS = [("Method 1: Rail loads", "Rail loads"), ("Method 2: Bucks", "Bucks"), ("Method 3: Regulators", "Regulators"),
+          ("Method 4: Thermal model", "Thermal model"), ("Method 5: Temperature audit", "Temperature audit"),
+          ("Method 6: Hot plug", "Hot plug"), ("Method 7: Rail voltage", "Rail voltage")]
+HOT, VOLT = "Method 6: Hot plug", "Method 7: Rail voltage"
 WHAT_ROWS = ["Question", "Method", "Parts included", "Inputs", "Conditions", "Limits of the model"]
 
 
@@ -30,7 +32,7 @@ def deck():
 
 def _section(deck):
     titles = [s.get("title") for s in deck["slides"]]
-    a, b = titles.index("Methods"), titles.index("Backup")
+    a, b = titles.index("Methods"), titles.index("Results and decisions")
     return deck["slides"][a + 1:b], a, b, titles
 
 
@@ -41,13 +43,13 @@ def _groups(deck):
     return out
 
 
-def test_methods_divider_sits_between_the_risks_and_the_backup(deck):
+def test_methods_come_before_the_results_and_the_backup(deck):
     _, a, b, titles = _section(deck)
     risks = next(i for i, t in enumerate(titles) if str(t).startswith("Risks and actions"))
-    assert risks < a < b
+    assert a < b < risks < titles.index("Backup")
 
 
-def test_six_groups_in_the_order_of_the_directive(deck):
+def test_seven_groups_in_the_order_of_the_directive(deck):
     g = _groups(deck)
     assert list(g) == [t for t, _ in GROUPS]
     for tag, name in GROUPS:
@@ -102,11 +104,12 @@ def test_the_commands_name_files_and_tests_that_exist(deck):
 
 
 def test_each_group_runs_its_own_model_and_the_hot_plug_group_opens_ltspice(deck):
-    own = {"Method 1": "loads.py", "Method 2": "bucks.py", "Method 3": "regulators.py", "Method 4": "thermal.py",
-           "Method 5": "temperature_audit.py", "Method 6": "input12v.py"}
+    own = {"Method 1: Rail loads": "loads.py", "Method 2: Bucks": "bucks.py", "Method 3: Regulators": "regulators.py",
+           "Method 4: Thermal model": "thermal.py", "Method 5: Temperature audit": "temperature_audit.py",
+           HOT: "input12v.py", VOLT: "rail_voltage.py"}
     for tag, script in own.items():
         assert any(script in cmd for t, cmd in _commands(deck) if t == tag), tag
-    assert any("--sim-gui ltspice" in c and c.endswith("hotplug_input.asc") for t, c in _commands(deck) if t == "Method 6")
+    assert any("--sim-gui ltspice" in c and c.endswith("hotplug_input.asc") for t, c in _commands(deck) if t == HOT)
     # the LTspice launcher the command goes through exists
     assert (ROOT / "tools" / "sim_gui_ltspice.sh").is_file()
 
@@ -135,7 +138,7 @@ def test_waveform_of_the_committed_netlist_peaks_where_the_model_does(key):
 
 def test_the_circuit_diagrams_name_the_refdes_each_model_part_stands_for(deck):
     """Both circuit slides draw the committed netlist; the picture files exist and the pictures module labels the parts."""
-    sls = [s for s in _groups(deck)["Method 6"] if str(s.get("figure", "")).startswith("m_circuit_")]
+    sls = [s for s in _groups(deck)[HOT] if str(s.get("figure", "")).startswith("m_circuit_")]
     assert [s["figure"] for s in sls] == ["m_circuit_jack.png", "m_circuit_input.png"]
     text = (HERE / "methods.py").read_text()
     assert '"V1": "adapter behind CON2"' in text and '"Lcable": "lead of CON2"' in text and '"Rcable": "contact of CON2"' in text

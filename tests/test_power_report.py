@@ -28,7 +28,7 @@ def test_deck_follows_the_design_review_standard_with_its_methods_section():
     d = yaml.safe_load((HERE / "deck.yaml").read_text())
     titles = [s.get("title") for s in d["slides"]]
     assert d["standard"] == "design-review"
-    assert titles.index("Methods") == 17 and titles.index("Methods") < titles.index("Backup")
+    assert titles.index("Methods") < titles.index("Results and decisions") < titles.index("Backup")
 
 
 def test_on_time_headline_by_hand(facts):

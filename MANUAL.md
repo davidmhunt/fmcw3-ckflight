@@ -165,7 +165,7 @@ Convention: [`analysis/README.md`](analysis/README.md).
 - **Requirements deck** (`analysis/30_requirements`): styled like the final parts deck. `plain.yaml` holds the plain titles,
   one-line reasons, board-today text and finding lines (numbers are `{tokens}` filled from the records); `deck_figs.py` draws the
   charts and the board images (it imports the board drawing of `analysis/13_parts_final`); `figures.py` writes `deck.yaml` and the
-  report text. The deck layouts `outline` (per-slide `col_x`/`col_w`, text cells), `summary` (`pills`, `val_w`, `size`) and the new
+  report text. The deck layouts `outline` (per-slide `col_x`/`col_w`, text cells), `summary` (`pills`, `val_w`, `size`, `gap`: the space between rows, 0.24 in, 0.12 for an item slide of nine rows) and the new
   `figure_table` (figure over a table with highlighted rows) are in `tools/deck_template.py`; `tests/test_requirements_deck.py`
   checks the plain text and the slide list.
 - **Deck pictures** (`tools/pictures.py`, ana-10): the pictures the "Methods" slides of every analysis deck use.

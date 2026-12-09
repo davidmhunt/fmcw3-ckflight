@@ -12,7 +12,14 @@ ROOT = Path(__file__).resolve().parent.parent
 DECKS = sorted(p for p in (ROOT / "analysis").glob("*/deck.yaml")
                if (yaml.safe_load(p.read_text()) or {}).get("standard") == "design-review")
 ID = re.compile(r"\b(?:spec|ana|lay|par|rf|rx1|sim|fnd)-\d\d\b|\bREQ-\d\d\b|\bBP-\d\d\b"
-                r"|\b[a-z]+_[a-z]+(?:_[a-z0-9]+)+\b|\bC\d{4,}\b|\d\d:\d\d(?::\d\d)?\s*UTC|\b\w+/\w+\.(?:py|csv|md|yaml)\b")
+                r"|\b[a-z]+_[a-z]+(?:_[a-z0-9]+)+\b|\bC\d{4,}\b|\d\d:\d\d(?::\d\d)?\s*UTC|\b\w+/\w+\.(?:py|csv|md|yaml)\b"
+                r"|\b[PTN]\d{1,2}\b")   # a finding id of the register (P18): the body carries the result, not the id
+DECISION_COLUMNS = ("decision", "options", "cost", "consequence", "recommendation", "needed by", "evidence")
+# Decks built before the system picture, the corners slides and the decision table (ana-12 step 8) and the
+# directive that adds theirs; it removes its entry.
+SYSTEM_PENDING: dict[str, str] = {
+    "32_sequencing": "2026-12-09: the audit fix of ana-02 adds the system picture, corners and decision table",
+}
 TOPIC_TITLES = ("Level table", "Route ", "Table", "Outline")
 # Decks built before the methods rule (the user, 2026-12-08) and the directive that adds theirs;
 # that directive removes its entry (ana-10 removed 31_power).
@@ -20,7 +27,6 @@ METHODS_PENDING: dict[str, str] = {}
 # Decks built before the order "methods first, then results and decisions" and the named method
 # tags (the user, 2026-12-08) and the directive that reorders them; it removes its entry.
 ORDER_PENDING: dict[str, str] = {
-    "31_power": "ana-12 reorders the power deck",
     "32_sequencing": "the audit fix of ana-02 reorders the sequencing deck",
 }
 RESULTS = "Results and decisions"
@@ -140,3 +146,79 @@ def test_methods_section(path):
     for tag, sls in groups.items():
         assert any(x["layout"] == "steps" for x in sls), f"{tag}: no how-to-run slide (steps layout)"
         assert any(x.get("figure") for x in sls), f"{tag}: no picture of the parts or diagram"
+
+
+def _results_deck(path):
+    """The deck, or None when it is exempt from the results-section checks (a reference deck, one without methods,
+    or one of the pending lists)."""
+    deck = yaml.safe_load(path.read_text())
+    name = path.parent.name
+    if not has_methods(deck) or name in ORDER_PENDING or name in SYSTEM_PENDING:
+        return None
+    return deck
+
+
+def _status_words(slide):
+    return [str(x) for x in slide.get("pills", []) or []]
+
+
+@pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
+def test_system_picture_corners_and_decisions(path):
+    """A system picture and the corner slides ahead of the results; a decision table with the cost and the
+    consequence of each option, the recommendation, when it is needed and the evidence."""
+    deck = _results_deck(path)
+    if deck is None:
+        pytest.skip("pending or exempt")
+    s = deck["slides"]
+    titles = [str(x.get("title", "")) for x in s]
+    sysp = [x for x in s if str(x.get("title", "")).startswith("System picture")]
+    assert sysp and sysp[0].get("figure"), "a 'System picture' slide with a drawn figure"
+    corners = [x for x in s if str(x.get("title", "")).startswith("Corners")]
+    assert len(corners) >= 2, "a 'Corners' slide for the parameters varied and one for the anchor"
+    assert any("anchor" in t.lower() for t in titles if t.startswith("Corners")), "a corner slide with the anchor"
+    assert max(i for i, t in enumerate(titles) if t.startswith(("System picture", "Corners"))) < titles.index("Methods")
+    dec = [x for x in s if str(x.get("title", "")).startswith("Decisions")]
+    assert dec, "a decision table titled 'Decisions'"
+    head = " | ".join(str(h) for h in dec[0]["head"]).lower()
+    for col in DECISION_COLUMNS:
+        assert col in head, f"decision table: no {col!r} column in {head!r}"
+    assert titles.index("Bottom line (2 of 2)") < titles.index(dec[0]["title"]) if "Bottom line (2 of 2)" in titles else True
+
+
+@pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
+def test_one_status_per_slide(path):
+    """A slide has one status (a 'Result:' pill or chip); a Meets slide carries no Gap row."""
+    deck = _results_deck(path)
+    if deck is None:
+        pytest.skip("pending or exempt")
+    for sl in main_slides(deck):
+        results = [str(r[0]) for r in (sl.get("rows") or []) if not isinstance(r, dict) and r and str(r[0]).startswith("Result")]
+        chips = [x for x in (sl.get("chips") or [])]
+        assert len(results) <= 1 and len(chips) <= 1, f"{sl.get('title')!r}: more than one status"
+        pills = [p for p in _status_words(sl) if str(p).startswith("Result")]
+        assert len(pills) <= 1, f"{sl.get('title')!r}: more than one status pill"
+        if sl.get("status") == "Meets":
+            for r in sl.get("rows") or []:
+                if not isinstance(r, dict):
+                    assert "Gap" not in [str(c) for c in r], f"{sl.get('title')!r}: a Meets slide holds a Gap row"
+
+
+@pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
+def test_every_gap_row_is_in_risks_and_actions(path):
+    """Each Gap or Not-checked-yet row of the bottom line has its row number in the Risks and actions table."""
+    deck = _results_deck(path)
+    if deck is None:
+        pytest.skip("pending or exempt")
+    s = deck["slides"]
+    gaps = set()
+    for x in s:
+        if str(x.get("title", "")).startswith("Bottom line") and x["layout"] == "outline":
+            for r in x["rows"]:
+                if str(r.get("change")) in ("Gap", "Not checked yet"):
+                    gaps.add(str(r["n"]))
+    assert gaps, "the bottom line has rows"
+    risks = [x for x in s if str(x.get("title", "")).startswith("Risks and actions")]
+    assert risks
+    rows = [str(r[1]) for x in risks for r in x["rows"]]
+    listed = {n.strip() for cell in rows for n in re.split(r"[,;/ ]+", cell) if n.strip()}
+    assert gaps <= listed, f"bottom-line rows missing from Risks and actions: {sorted(gaps - listed)}"
