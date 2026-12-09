@@ -33,7 +33,10 @@ def test_all_23_review_findings_and_the_added_ones_are_rows_once():
     assert all(i in ids for i in REVIEW_IDS) and len(REVIEW_IDS) == 23
     # N1 to N7 seeded by spec-01; T1 to T6 added by ana-01 step 5 (the temperature audit); P10 to P12 by ana-01
     # steps 1, 3 and 7 (regulator headroom, the U21 capacitance, the PA current)
-    assert sorted(set(ids) - set(REVIEW_IDS)) == [f"N{i}" for i in range(1, 8)] + ["P10", "P11", "P12", "P13", "P14", "P15", "P16"] + [f"T{i}" for i in range(1, 7)]
+    # P14 to P17 by ana-12 step 3 (rail voltages outside a load's recommended supply range)
+    # P18 to P22 by ana-12 step 5 (what the power analysis cannot show, each naming what settles it)
+    # P23 to P25 by ana-02 step 7 (the 3V3D ramp, the LTC2292 logic-pin clamp current, the 12 V removal order); renumbered at the merge
+    assert sorted(set(ids) - set(REVIEW_IDS)) == [f"N{i}" for i in range(1, 8)] + [f"P{i}" for i in range(10, 26)] + [f"T{i}" for i in range(1, 7)]
 
 
 def test_every_row_is_well_formed():
@@ -109,16 +112,30 @@ def test_findings_md_is_the_rendered_register():
     assert out.is_file(), "docs/findings.md is missing: run analysis/30_requirements/render_findings.py"
     assert out.read_text() == rf.render(F), "docs/findings.md is stale: run analysis/30_requirements/render_findings.py"
     rows = [line for line in out.read_text().splitlines() if line.startswith("| ") and not line.startswith("| ID")]
-    assert len(rows) == len(F) == 43
-    assert "43 findings: 34 open, 4 confirmed, 2 corrected, 3 closed." in out.read_text()
+    assert len(rows) == len(F) == 52
+    assert "52 findings: 43 open, 4 confirmed, 2 corrected, 3 closed." in out.read_text()
 
 
-def test_ana_02_ends_p3_confirmed_and_raises_p14_to_p16():
+def test_ana_02_ends_p3_confirmed_and_raises_p23_to_p25():
     """ana-02 step 7: P3 is confirmed with its hand and simulated numbers, and the three new rows are open."""
     assert BY["P3"]["status"] == "confirmed" and "ana-02" in BY["P3"]["evidence"]
     assert "34.7 / 42.9 / 51.7" in BY["P3"]["evidence"] and "C97" in BY["P3"]["options"]
-    for i in ("P14", "P15", "P16"):
-        assert BY[i]["status"] == "open" and "ana-02" in BY[i]["answered_by"] or i == "P15", i
-    assert "10 mA" in BY["P15"]["evidence"]
+    for i in ("P23", "P24", "P25"):
+        assert BY[i]["status"] == "open" and "ana-02" in BY[i]["answered_by"] or i == "P24", i
+    assert "10 mA" in BY["P24"]["evidence"]
     for i in ("N4", "N5", "N6"):
         assert "ana-02 steps 6 and 7" in BY[i]["evidence"], i
+
+
+def test_the_unshown_rows_of_ana_12_step_5_each_name_what_settles_them():
+    """P18 to P22: stability, the PA load step, a buck's over-voltage, the input capacitors' RMS current, the assumed cable."""
+    for i in ("P18", "P19", "P20", "P21", "P22"):
+        assert BY[i]["status"] == "open" and "ana-12" in BY[i]["evidence"], i
+        assert re.search(r"bench|measure|simulat", BY[i]["answered_by"] + BY[i]["options"]), i
+    assert "lay-03" in BY["P18"]["answered_by"] and "bench" in BY["P18"]["options"]
+    assert "ana-05" in BY["P19"]["answered_by"]
+    # the hot-plug row quotes the committed LTspice sweep
+    import json
+    d = json.loads((ROOT / "analysis/31_power/sim/hotplug_ltspice.json").read_text())
+    lo, hi = d["ltspice_range_v"]
+    assert f"{lo:.1f} to {hi:.1f} V" in BY["P22"]["what"]

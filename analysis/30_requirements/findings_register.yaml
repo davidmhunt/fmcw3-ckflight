@@ -38,9 +38,9 @@ findings:
     board: 2-RX
     severity: C
     what: The 12 V input has no reverse-polarity protection, TVS or fuse; the 25 V ceramics act as about 2 uF each at 12 V
-    evidence: "ana-01 step 6 confirms it and raises the severity from C to B. CON2, C64, FB11 to the 12 V rail; a reversed supply puts the three bucks and U21 12.3 V beyond their absolute minimum (neither sheet gives a reverse-current rating) and overloads R25. The 25 V ceramics act as 1.9 uF each at 12 V and 1.2 uF at 12.6 V, as the review said; the derated capacitance on the 12 V rail is 7.3 uF at the worst case (12.3 uF typical) against the 16.3 uF the sheets ask for. A hot plug rings to an estimated 42 V (12.6 to 48 V over an assumed cable of 0.5 to 2 uH and 0.03 to 0.4 ohm; 49 V with no cable resistance) against 24 V (jack), 25 V (capacitors), 36 V (U21) and 38 V (the bucks); no adapter or cable data is on file and the estimate is good to tens of percent; at least 0.45 ohm in series holds the peak at 24 V. Inherited"
+    evidence: "ana-01 step 6 confirms it and raises the severity from C to B. CON2, C64, FB11 to the 12 V rail; a reversed supply puts the three bucks and U21 12.3 V beyond their absolute minimum (neither sheet gives a reverse-current rating) and overloads R25. The 25 V ceramics act as 1.9 uF each at 12 V and 1.2 uF at 12.6 V, as the review said; the derated capacitance on the 12 V rail is 7.3 uF at the worst case (12.3 uF typical) against the 16.3 uF the sheets ask for. A hot plug rings to an estimated 42 V (12.6 to 48 V over an assumed cable of 0.5 to 2 uH and 0.03 to 0.4 ohm; 49 V with no cable resistance; ana-12 step 5 ran the committed circuits in LTspice over the same cables, which agrees with the model to 0.7 % and gives 12.6 to 47.7 V, so the cable is the uncertainty, P22; the peak passes twice the input because the 10 uF ceramics keep about 18 % of their capacitance at 12 V, and the constant-capacitance closed form stays under 24.1 V) against 24 V (jack), 25 V (capacitors), 36 V (U21) and 38 V (the bucks); no adapter or cable data is on file and the estimate is good to tens of percent; at least 0.45 ohm in series holds the peak at 24 V. Inherited"
     answered_by: ana-01 (the 12 V input over 11.4 to 12.6 V, step 6)
-    options: "A series Schottky (forward drop at most 0.52 V at 1.02 A) or P-FET (Rds(on) at most 49 mohm) for reverse polarity; a TVS across the jack (clamp at most 24 V); a fuse; a bulk electrolytic at the jack, which brings the central peak to 18 V; more ceramics (4 of the fitted part per buck reach 4.7 uF) do not lower the peak. The parts are the user's choice"
+    options: "A series Schottky (forward drop at most 0.48 V at 1.12 A) or P-FET (Rds(on) at most 45 mohm) for reverse polarity; a TVS across the jack (clamp at most 24 V); a fuse; a bulk electrolytic at the jack, which brings the central peak to 18 V; more ceramics (4 of the fitted part per buck reach 4.7 uF) do not lower the peak. The parts are the user's choice"
     status: confirmed
   - id: P5
     board: 2-RX
@@ -78,23 +78,23 @@ findings:
     board: 2-RX
     severity: B
     what: No ambient or cooling requirement existed, and the thermal results treated each part alone; with the 0 to 70 C requirement and the board's own heating no hot part holds its junction limit in still air
-    evidence: "ana-01 step 4 corrects it and raises the severity from C to B. The board dissipates 6.5 W typical (11.4 W at the worst case; 6.8 and 11.7 W at the 12 V input), above par-16's 41 to 82 C board rise: in still air (film coefficient 10 W/m^2 K, 7 to 15) the whole board rises 65 C typical and 115 C at the worst case. At 70 C ambient the junction of all 13 hot parts is over its limit at the worst case (11 of 13 at the typical case): the PA 200 C typical and 324 C worst against 170 C (the limit is reached at a supply current of 124 mA; the 22 dBm floor is 650 mA), the regulators 197 to 230 C against 125 C, the buck converters 206 to 225 C against 150 C, the ADC 199 C against 125 C, the FPGA 214 C against 100 C. The film coefficient that meets each limit is 19 to 61 W/m^2 K for the regulators, buck converters and ADC and 556 for the PA; the FPGA does not reach it even at 5000 (102 C). 02_pa's estimate from the ambient is replaced. Above about 150 C the model is not a prediction (radiation and convection grow), so the coefficients are the useful numbers"
-    answered_by: ana-01 (board-level thermal with the PA and the 0 to 70 C requirement, REQ-05, step 4)
+    evidence: "ana-01 step 4 corrects it and raises the severity from C to B; ana-12 step 1 corrects the model (audit item 1: the package term of a part modelled by its theta JA less the JEDEC board's plate resistance was computed at the swept film coefficient, so it grew with the cooling and the FPGA 'could not be cooled'; it is now taken at the JEDEC still-air condition, and theta JB is used where a sheet gives it) and step 4 corrects the loads. The board dissipates 7.2 W typical and 12.6 W at the worst case (12 V input power less the 0.16 W of RF at the SMA; was 6.5 and 11.4 W), above par-16's 41 to 82 C board rise: in still air (film coefficient 10 W/m^2 K, 7 to 15) the whole board rises 72 C typical and 127 C at the worst case (was 65 and 115 C). At 70 C ambient the junction of all 13 hot parts is over its limit at the worst case (11 of 13 at the typical case); every worst-case junction and most typical ones are above the model's 175 C range and are reported as 'above 175', never as a number. The headline is the cooling each part needs, as a film coefficient at 70 C: 22 to 53 W/m^2 K for the regulators, buck converters and ADC (was 19 to 61), 248 for the FPGA (was 'not reached even at 5000 W/m^2 K'), 670 for the PA (was 556); the PA reaches its 170 C limit at a supply current of 69 mA at the worst-case board (was 124 mA; the 22 dBm floor is 650 mA), and the PA's dissipation now subtracts the RF at the level its current is specified for (22 dBm). Anchor: the upstream board in open air at a 25 C room with the PA on all the time is predicted at 97 C average, the PA at 166 C (limit 170) and the FPGA at 104 C (limit 100); with the PA on half the time 82 C, 116 C and 88 C; believable as a hot board that works, not a validation, since no temperature of it was measured. 02_pa's estimate from the ambient is replaced"
+    answered_by: ana-01 (board-level thermal with the PA and the 0 to 70 C requirement, REQ-05, step 4); ana-12 (thermal model corrected, steps 1 and 4)
     options: "Airflow or a heat path to the housing that gives the film coefficients above; a heat path under the PA; lower dissipation (U17 fed from 5V6, a switching stage for the PA supply); a lower maximum ambient; the housing note. The choice is the user's"
     status: corrected
   - id: P10
     board: 2-RX
     severity: B
-    what: The 5 V regulator U22 has no input headroom at the worst case, and the 3.3 V analog regulator U24 has 16 mV
-    evidence: "ana-01 step 3. U22 (5 V from the 5V6 buck): the buck gives 5.24 V at its lowest (reference and divider tolerance, less half its ripple) while the 5 V output can be 5.38 V (reference +-2 %, divider +-1 % with drift, feedback current); with the dropout scaled to the 0.96 A load (0.12 V) the margin is -258 mV (typical +550 mV) and -389 mV at the 2 A rating. U24 (3.3 V analog from 3V8): 16 mV at the worst case, 473 mV typical. The load on U22 holds the PA at its 22 dBm floor, so it is a lower bound (P12). The sheets' accuracy band needs the input 1 V above the output and does not hold at the worst case for U20, U22, U24, U25 and U39"
-    answered_by: ana-01 (regulator headroom, step 3); the user chooses the option at the design review (ana-09)
+    what: The 5 V regulator U22 and the 3.3 V analog regulator U24 have no input headroom at the worst case; what fails is that their output follows the input, inside the loads' range
+    evidence: "ana-01 step 3, restated by ana-12 step 2 (audit: the dropout was scaled linearly to the load, which understated it at a light load, and the local temperature was not clamped at the parts' rated maximum). The dropout is now the sheet's maximum at its rated current at every load (LD39200 250 mV, p.6), the typical curve (85 mV, Figure 9) beside it; the margin is reported typical / worst over tolerance, supply and ambient / worst with local temperature. U22 (5 V from the 5V6 buck): +465 mV / -112 mV / -274 mV (was -258 mV with the scaled dropout; -109 mV on the typical curve). U24 (3.3 V analog from 3V8): +340 mV / -76 mV / -179 mV (was +16 mV; -14 mV on the typical curve). Out of headroom the output is Vin less the dropout: U22 then gives 5.044 V and U24 3.359 V, against the 4.75 V minimum of the mixer and the 3 V of the IF amplifier, so nothing fails; the rails voltage against every load is P14 to P17. The load on U22 holds the PA at its 22 dBm floor, so it is a lower bound (P12). The sheets' accuracy band needs the input 1 V above the output and does not hold at the worst case for U20, U22, U24, U25 and U39"
+    answered_by: ana-01 (regulator headroom, step 3); ana-12 (restated, step 2); the user chooses the option at the design review (ana-09)
     options: "Raise the 5V6 buck output (its divider); lower the 5 V set point if the load allows; accept after the PA current at the required power is known; a regulator with less dropout"
     status: open
   - id: P11
     board: 2-RX
     severity: B
     what: U21's output capacitance falls below its datasheet minimum at the worst case, and U39's minimum cannot be shown
-    evidence: "ana-01 step 3. U21 (TPS7A4901, 10 V) has one 10 uF 25 V X5R part (C98) and 100 nF; at 10 V bias the 10 uF part keeps 22 %, so the derated capacitance is 1.45 uF at the worst case (2.34 uF typical) against the 2.2 to 10 uF of the sheet (p.5; ESR under 200 mohm, p.14). U39 (LP5907, 3.0 V): the 1 uF and 100 nF parts have no DC-bias curve on file, so the 0.7 uF minimum is not shown. The other regulators are inside their ranges (U20: P6)"
+    evidence: "ana-01 step 3. U21 (TPS7A4901, 10 V) has one 10 uF 25 V X5R part (C98) and 100 nF; at 10 V bias the 10 uF part keeps 22 %, so the derated capacitance is 1.46 uF at the worst case (2.35 uF typical) against the 2.2 to 10 uF of the sheet (p.5; ESR under 200 mohm, p.14). U39 (LP5907, 3.0 V): the 1 uF and 100 nF parts have no DC-bias curve on file, so the 0.7 uF minimum is not shown. The other regulators are inside their ranges (U20: P6)"
     answered_by: ana-01 (derated capacitance against each regulator's range, step 3)
     options: "One more 10 uF 25 V X5R 0805 (the fitted part) at U21: 2.9 uF minimum, 6.7 uF maximum, inside the range; two more exceed the 10 uF maximum; a DC-bias curve for the U39 capacitors"
     status: open
@@ -102,7 +102,7 @@ findings:
     board: 2-RX
     severity: B
     what: The QPA9501 supply current at the required TX power is not in its datasheet, so the PA, U22, the 5V6 buck and the 12 V current are lower bounds
-    evidence: "ana-01 step 1. The datasheet gives the supply current only at 22 dBm average (520 mA typical, 650 mA maximum; p.2), not at the required 24.4 dBm; the load row is carried as a floor and every total is reported with and without it. With the floor the 12 V current at 11.4 V is 1.02 A (0.68 A without) and the PA dissipation 3.2 W worst case; 12 V draws well below the 3 A goal either way"
+    evidence: "ana-01 step 1. The datasheet gives the supply current only at 22 dBm average (520 mA typical, 650 mA maximum; p.2), not at the required 24.4 dBm; the load row is carried as a floor and every total is reported with and without it. With the floor the 12 V current at 11.4 V is 1.12 A (0.76 A without; ana-12 step 4 raised it from 1.02 A and 0.68 A: the FPGA core current at its junction, the 1.1 MHz buck curves with the inductor copper counted once) and the PA dissipation 3.3 W worst case (2.4 W typical); 12 V draws well below the 3 A goal either way"
     answered_by: ana-01 (loads, step 1); ana-03 (power at the SMA)
     options: "Qorvo's evaluation-board data or a bench measurement at 24.4 dBm; then recompute the 5V6 rail, U22, the PA junction and the 12 V current"
     status: open
@@ -116,13 +116,87 @@ findings:
     status: open
   - id: P14
     board: 2-RX
+    severity: B
+    what: The 5 V rail (U22) leaves the ADL5802 mixer's 4.75 to 5.25 V supply range at both ends in the worst case
+    evidence: "ana-12 step 3 (rail_voltage.py, rail_voltage.csv). U22's output is 5.000 V typical and 4.772 to 5.237 V over tolerance, supply and ambient, 4.706 to 5.311 V with the local temperature of the typical board and 4.700 to 5.318 V with that of the worst-case board (reference +-2 %, divider R43/R44 +-1 % with 100 ppm/C, feedback current). The mixer U29 asks 4.75 / 5 / 5.25 V (adi-adl5802-datasheet p3; absolute maximum 5.5 V, p5): the worst-case maximum is 68 mV over and the minimum 50 mV under, and behind FB13 (0.18 ohm maximum, 300 mA) the pin sees 4.646 V, 104 mV under. Inside the range at the typical value and at the ambient-only maximum; the absolute maximum is not reached (182 mV margin). The QPA9501 (3.15 to 5.5 V, p2) and the ADF4158 VP (3.3 to 5.5 V, p4) stay inside, the PA with 182 mV to the top"
+    answered_by: "ana-01 (rail voltage at every load, ana-12 step 3); the user chooses the option at the design review (ana-09)"
+    options: "0.1 %, 25 ppm/C resistors for R43 and R44 (the output spread falls from -6.0 / +6.4 % to 4.861 to 5.141 V at the worst-case board, 4.807 V behind FB13, computed with regulators.py's formulas; 0.1 % at the fitted 100 ppm/C is not enough: 4.777 to 5.232 V, 4.723 V behind FB13); a tighter-reference regulator; or measure the mixer's gain and linearity at the board's real supply (the sheet's gain-against-supply plot, p7) and accept"
+    status: open
+  - id: P15
+    board: 2-RX
+    severity: B
+    what: The analog 3.3 V rail (U24) is above the ADF4158's 3.3 V supply maximum at its typical set point, and 238 mV above at the worst case
+    evidence: "ana-12 step 3. R47/R48 (18.7k / 3.3k, 0.5 V reference) set 3.333 V typical; over tolerance, supply and ambient the output is 3.185 to 3.487 V, with the local temperature of the typical board 3.146 to 3.532 V and of the worst-case board 3.140 to 3.538 V. The ADF4158 asks AVDD = DVDD = 2.7 to 3.3 V (adi-adf4158-datasheet p4; absolute maximum 4 V, p7, 462 mV of margin), so the typical value is 33 mV over and the worst case 238 mV over (AVDD, DVDD and SDVDD are on this rail). The LT6232 IF amplifier on the same rail needs 3.0 V or more (adi-lt6232-datasheet p1, p4): its margin at the minimum is 140 mV"
+    answered_by: "ana-01 (rail voltage at every load, ana-12 step 3); the user chooses the option at the design review (ana-09)"
+    options: "Re-centre the set point and tighten the divider: R47 17.5k with R48 3.3k gives 3.152 V typical; with the fitted 1 % 100 ppm/C resistors that is 2.970 to 3.344 V at the worst-case board, outside both the PLL's 3.3 V and the amplifier's 3.0 V, with 0.1 %, 25 ppm/C resistors 3.065 to 3.239 V, inside both with about 60 mV each side (computed with regulators.py's formulas). Tighter resistors alone at 3.333 V still give 3.241 to 3.427 V. A separate lower rail for the PLL is the alternative. The values are for the user to choose; re-run rail_voltage.py with the chosen divider"
+    status: open
+  - id: P16
+    board: 2-RX
+    severity: B
+    what: The 1.8 V rail (U23) can exceed the Artix-7's VCCAUX and VCCADC maximum of 1.89 V
+    evidence: "ana-12 step 3. R45/R46 (49.9k / 18.7k) set 1.834 V typical, 1.9 % above the 1.80 V nominal; the worst case is 1.755 to 1.916 V over tolerance, supply and ambient and 1.734 to 1.940 V with the local temperature of the worst-case board. DS181 asks VCCAUX and VCCADC 1.71 / 1.80 / 1.89 V (amd-ds181-artix7-datasheet p2 and p3; absolute maximum 2.0 V, p1 and p2): the maximum is 26 mV over in the ambient-only case and 50 mV over at the worst case, with 60 mV to the absolute maximum; the minimum has 24 mV to spare. The same rail feeds the U51 supervisor SENSE (inside)"
+    answered_by: "ana-01 (rail voltage at every load, ana-12 step 3); the user chooses the option at the design review (ana-09)"
+    options: "Re-centre the set point at 1.80 V and tighten the divider: R45 48.7k with R46 18.7k gives 1.802 V typical; with the fitted 1 % 100 ppm/C resistors that is 1.704 to 1.906 V at the worst-case board, still outside 1.71 to 1.89 V; with 0.1 %, 25 ppm/C resistors 1.750 to 1.854 V, inside with about 40 mV each side (the fitted 49.9k with 0.1 %, 25 ppm/C resistors gives 1.782 to 1.888 V, 2 mV under the top; all computed with regulators.py's formulas). The supervisor U51 (TPS3808G18) trip point is set by its own part and is not changed by this. The user's choice; re-run rail_voltage.py with the chosen value"
+    status: open
+  - id: P17
+    board: 2-RX
+    severity: B
+    what: The 3.0 V rail (U20) sits at or below the TRF37A73 gain blocks' 3.0 V minimum supply, in every case
+    evidence: "ana-12 step 3. U20 (LP5907-3.0, +-2 % over temperature, ti-lp5907-datasheet p5) gives 3.000 V typical and 2.940 to 3.060 V at every corner (a fixed-output part: no divider, so the +-2 % band is the whole spread). The TRF37A73 U9 and U13 ask 3 / 3.3 / 3.45 V (ti-trf37a73-datasheet p4; absolute maximum 3.6 V, 540 mV of margin) and their electrical tables are at 3.3 V (p5): the typical value is at the minimum, the worst case 60 mV under at the rail and 72 mV under at the pin behind FB5 and FB7 (0.18 ohm maximum, 65 mA). The SKY65404 LNAs (2.8 to 5.0 V), the HMC431 VCO (2.75 to 3.25 V stated) and the SKY65404 enable inputs (2.5 to 3.5 V) are inside"
+    answered_by: "ana-01 (rail voltage at every load, ana-12 step 3); the user chooses the option at the design review (ana-09)"
+    options: "A 3.3 V LP5907 (a different part number) at U20 puts the gain blocks at the 3.3 V of their tables (3.23 to 3.37 V) but takes the HMC431 VCO (U10, 3.25 V stated maximum, 3.5 V absolute) about 120 mV over its stated range, so U10 would need the lower rail; or keep 3.0 V and accept the gain blocks at the edge of their range (their gain and current at 3.0 V: the sheet's curves, p6). The user's choice"
+    status: open
+  # P18 to P22: ana-12 step 5, what the power analysis cannot show, each with what settles it
+  - id: P18
+    board: 2-RX
+    severity: B
+    what: Loop stability of the three bucks with the 33 uH inductors and the fitted output capacitance cannot be shown by the analysis
+    evidence: "ana-12 step 5. The LMR51420 loop is compensated internally for the inductor and output capacitance of the sheet's validated range (3.3 to 8.2 uH at 1.1 MHz, p18 of ti-lmr51420-datasheet); the board has 33 uH (4 to 10 times that) and 22 to 178 uF typical on the rails (P2). The sheet gives no loop model or phase margin for the Y variant, and the TI simulation model of the XF variant is encrypted; the ripple ratio of 0.9 to 6.3 % (P2) says the current ramp is small against the sheet's, not that the loop is unstable. A stability margin cannot be derived from the sheets; the analysis neither confirms nor excludes it. Inherited value (upstream ran with it on hardware, so a gross instability is unlikely)"
+    answered_by: "lay-03 (bring-up list: a bench measurement); ana-09 (the design review takes the inductor options of P2)"
+    options: "A bench measurement on each rail with the fitted 33 uH: a load step (for example 10 to 90 % of the rated current at 1 A per microsecond) read as overshoot, settling time and ringing at the output, or a Bode plot of the loop (injection through a resistor in the feedback path, a network analyser) for the phase margin and crossover; a pass limit of at least 45 degrees of phase margin or the output returning to 1 % in under 100 us without ringing, set by the user. Or L5 to L7 at 10, 6.8 or 4.7 uH (P2), which brings the loop to the sheet's validated range"
+    status: open
+  - id: P19
+    board: 2-RX
+    severity: C
+    what: "The load step when the PA is enabled is not modelled: the response of the 5V6 buck and the 5 V regulator (U22) to the PA turning on is not shown"
+    evidence: "ana-12 step 5. The analysis is static (DC loads, corners, derated capacitance). The QPA9501 draws 520 mA typical and 650 mA maximum at 22 dBm average (qorvo-qpa9501-datasheet p2; the current at the required 24.4 dBm is not on file, P12), switched by its enable and the chirp, so the 5.6 V buck (U19, 964.6 mA maximum with the floor) and U22 see a step of up to 0.65 A. Whether the 5 V and 5.6 V rails stay inside the mixer's 4.75 to 5.25 V range (P14) and the PA's 3.15 to 5.5 V during the step needs the transient with the board's capacitance, which is a circuit simulation, not a datasheet figure"
+    answered_by: "ana-05 (supply noise to the clock and the 5.6 V and 5 V response to the PA step, simulated); ana-12 step 5 hands it over"
+    options: "ana-05 simulates the 5V6 and 5 V rails with the PA step (a current source of 0 to 0.65 A with the chirp's edges) and the fitted capacitance, and reports the undershoot against 4.75 V at the mixer; a bench scope capture of the 5 V rail at the PA enable settles it on the first board"
+    status: open
+  - id: P20
+    board: 2-RX
+    severity: C
+    what: "A buck's output over-voltage on a fault is not shown: a failed high-side switch of an LMR51420 passes the 12 V input to a rail that has no clamp"
+    evidence: "ana-12 step 5. The 1V0, 3V8 and 5V6 rails have no crowbar or clamp on the board (the netlist has none); the loads' absolute maxima are VCCINT 1.1 V (amd-ds181-artix7-datasheet p1), the LP5907 6 V, the LD39200 7 V, the ADL5802 5.5 V and the QPA9501 6 V (rail_voltage.csv, with pages). A shorted high-side switch or an open feedback divider (R of the divider failing open drives the output towards the input) would put up to the 12 V input on the rail, past every one of them. The sheet gives no figure for the output in a switch failure, so the analysis cannot give its size or duration; the fold-back, the current limit and the over-voltage protection features of the sheet are not described by its numbers"
+    answered_by: "ana-09 (the design review decides whether to protect); a bench fault test is not planned"
+    options: "Read the sheet's protection section for an output over-voltage comparator or latch; a clamp or crowbar on the 1V0 rail (the one whose load, the FPGA, has the least margin: 1.1 V absolute maximum) and a TVS on the others; or accept it as a single-point failure that destroys the board anyway (the user's decision, with the failure rate of the part)"
+    status: open
+  - id: P21
+    board: 2-RX
+    severity: C
+    what: The RMS ripple current of the 12 V input capacitors against their rating is not shown
+    evidence: "ana-12 step 5. A buck's input capacitor carries Iout sqrt(D (1 - D)) RMS: at the maximum rail currents (loads.json, with the QPA9501 floor) the 1V0 buck needs 0.24 to 0.25 A, the 3V8 buck 0.54 to 0.56 A and the 5V6 buck 0.48 A (Iout 0.884, 1.184 and 0.965 A, input 11.4 to 12.6 V), at most about 1.3 A RMS in all (their sum, if the three converters switch in phase and the capacitors share it). The files on file for the CL21A106KAYNNNE (the vendor DC-bias plot and the DigiKey record, dk-cl21a106kaynnne) carry capacitance and voltage and no ripple-current rating, so the ratio cannot be formed; the capacitors that carry it are also the ones that lose 80 % of their capacitance at 12 V (P4), and a ceramic's heating rises with the ESR at the switching frequency, which the data on file does not give"
+    answered_by: "lay-03 (bring-up list: a current-probe or thermal measurement); ana-09 (the part choice at the design review)"
+    options: "The vendor's ripple-current or ESR data for the part (Samsung's ESR plot at 1.1 MHz, which gives the heating by I^2 R against the part's temperature rise limit); a bench measurement of the capacitor's temperature rise at full load (a thermal camera or a thermocouple); more or higher-voltage ceramics at each buck (P4) split the current. The user's choice"
+    status: open
+  - id: P22
+    board: 2-RX
+    severity: B
+    what: "The hot-plug estimate depends on an adapter cable that is not on file: over the assumed cables the peak runs from 12.6 to 47.7 V, and the analysis cannot say where in that range the real one lies"
+    evidence: "ana-12 step 5. The committed LTspice circuits (sim/hotplug_jack.cir, hotplug_input.cir; the capacitors as charge curves of the vendor DC-bias plot) were run in LTspice over the assumed cable grid, L 0.5 to 2 uH and R 0.03 to 0.4 ohm (hotplug_ltspice.py, sim/hotplug_ltspice.json, 24 runs). LTspice and the model of input12v.py agree to 0.7 % at every cable (jack node 20.2 to 47.7 V, whole input 12.6 to 42.5 V; central cable 1 uH and 0.1 ohm: 42.3 V at the jack, 31.4 V on the whole input), so the integrator is not the uncertainty; the cable is. The closed form of a constant capacitance (the zero-bias value of the same parts, Vin (1 + exp(-pi z / sqrt(1 - z^2)))) gives only 12.6 to 24.1 V, under twice the input: the real peak passes it because the ceramics keep 18 % of their 10 uF at 12 V, so the same energy sits at a higher voltage (the zero-resistance bound is 49 V). The jack node passes the jack's 24 V and the capacitors' 25 V for every assumed cable except the 0.5 uH, 0.4 ohm one; it passes the converters' 38 V for every cable of 0.1 ohm or less. P4 states 42 V as the central estimate: it holds only for that assumed cable"
+    answered_by: "ana-12 step 5 (the LTspice sweep); the user measures the adapter's lead (L and R) or captures a hot plug on a scope; ana-09"
+    options: "Measure the adapter lead's inductance and resistance with an LCR meter at 100 kHz (or the ring of a real plug-in with a scope across C64 and a 12 V supply: the first peak and the ring period give L and C); then re-run hotplug_ltspice.py with the measured values. Or protect for the worst assumed cable (TVS, P4) and do not rely on the estimate"
+    status: open
+  - id: P23
+    board: 2-RX
     severity: C
     what: The fixed LD39200 U25 makes 3V3D in 0.08 to 0.25 ms, under the FPGA's 0.2 ms minimum ramp time at the fast end
     evidence: "ana-02 step 7. U25 has no ADJ pin, so no bypass capacitor slows its start: the datasheet's Figure 23 gives 0.18 ms to 90 %. Ramp over the corner set 0.08 to 0.25 ms against 0.2 to 50 ms (DS181 Table 7, p.9); the 0.08 ms end is the corner with the smallest capacitors. 1V0 (2.9 to 4.8 ms) is inside. The sheet states no failure for a fast ramp. A bench scope on 3V3D at first power-up shows the real ramp"
     answered_by: ana-02 (step 7)
     options: "Accept and record it; or an adjustable LD39200 with a bypass capacitor as on U23 (a part change, the user's decision)"
     status: open
-  - id: P15
+    status: open
+  - id: P24
     board: 2-RX
     severity: C
     what: The clamp current the LTC2292's logic pins (CLK, MUX, OE, SHDN) tolerate is in no datasheet on file, so their pass limit is not set
@@ -130,7 +204,8 @@ findings:
     answered_by: the user sets the criterion (a requirement for limits.yaml); ana-02 reports the current without it
     options: "Judge against 10 mA (proposed); another current from the vendor; or judge the voltage only"
     status: open
-  - id: P16
+    status: open
+  - id: P25
     board: 2-RX
     severity: C
     what: At a sudden loss of 12 V the FPGA rails fall in the wrong order in every case, and no circuit forces the recommended order
@@ -311,10 +386,10 @@ findings:
   - id: T1
     board: 2-RX
     severity: B
-    what: In still air at the required 70 C ambient, every rated BOM line is outside its rated temperature range at its local temperature in the worst case, and 59 of 85 in the typical case
-    evidence: "Local temperature = 70 C + the board's own heating (average rise 65 C typical, 115 C worst case at h = 10 W/m^2 K) + the neighbours' hot spots + self heating (thermal.py): the typical local maximum is 135 to 200 C, the worst-case maximum 185 to 324 C, against ratings that end at 85 C (X5R, most ICs), 125 C (X7R, C0G, beads, inductors), 150 C (LMR51420) and 155 C (the resistors); only the resistors and the SMA connectors stay inside in the typical case. At the ambient alone, 84 of 85 rated lines are inside 0 to 70 C (the exception is T4); at the goal -40 to 85 C ambient, 5 are outside (CON1, CON2, SW1 and SW2, U45, Y1). Resistor TCR at these temperatures moves the feedback dividers by up to 3.5 % of the regulator output (R43/R44, U22) and is already inside the regulator and buck corners (the corners read local_temperature.csv). temperature_audit.csv has the line, the rating with its sheet and page, and the three verdicts."
-    answered_by: ana-01 (temperature audit; the cooling that fixes it is P9, the user's decision)
-    options: "Airflow or a heat path that gives the film coefficients of P9 (about 19 to 62 W/m^2 K for the regulators and the ADC, about 560 for the PA); a lower dissipation (U17 from 5V6, a switching stage for the PA supply); declare a lower maximum ambient; none of these is a part swap, since industrial-grade parts do not reach 185 C"
+    what: In still air at the required 70 C ambient, every rated BOM line is outside its rated temperature range at its local temperature in the worst case, and 61 of 85 in the typical case
+    evidence: "ana-12 restates it (steps 1, 2 and 4: the thermal model corrected, the electrical corners clamped, the loads recomputed; was 59 typical). Local temperature = 70 C + the board's own heating (average rise 72 C typical, 127 C worst case at h = 10 W/m^2 K) + the neighbours' hot spots + self heating (thermal.py): the typical local maximum is 142 to 211 C, the worst-case maximum 197 to 340 C (the hottest of these are above the model's 175 C range, so they show the verdict, not a prediction), against ratings that end at 85 C (X5R, most ICs), 125 C (X7R, C0G, beads, inductors), 150 C (LMR51420) and 155 C (the resistors); only the resistors and the SMA connectors stay inside in the typical case. At the ambient alone, 84 of 85 rated lines are inside 0 to 70 C (the exception is T4); at the goal -40 to 85 C ambient, 5 are outside (CON1, CON2, SW1 and SW2, U45, Y1). Resistor TCR at these temperatures moves the feedback dividers by up to 3.5 % of the regulator output (R43/R44, U22) and is already inside the regulator and buck corners (the corners read local_temperature.csv, a resistor's temperature clamped at its rated 155 C). temperature_audit.csv has the line, the rating with its sheet and page, and the three verdicts."
+    answered_by: ana-01 (temperature audit; the cooling that fixes it is P9, the user's decision); ana-12 (restated)
+    options: "Airflow or a heat path that gives the film coefficients of P9 (about 22 to 53 W/m^2 K for the regulators, converters and the ADC, 248 for the FPGA, about 670 for the PA); a lower dissipation (U17 from 5V6, a switching stage for the PA supply); declare a lower maximum ambient; none of these is a part swap, since industrial-grade parts do not reach 185 C"
     status: open
   - id: T2
     board: 2-RX

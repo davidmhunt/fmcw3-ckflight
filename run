@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # ./run [--docker|--native|--sim] <cmd...>   (--sim: the fmcw3-sim image, see docker/Dockerfile.sim)
+# ./run --sim-batch <cmd...>                 (fmcw3-sim with a virtual display, no desktop: the command runs under
+#                                              `xvfb-run -a`, which LTspice under Wine needs in a batch run)
 # ./run --sim-gui [--print] <cmd...>         (fmcw3-sim with an X11 display on your desktop;
 #                                              `ltspice [file]` starts LTspice under Wine)
 # Runs a command in the pinned fmcw3-tools container (repo mounted at /work, caller's uid,
@@ -12,16 +14,19 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 mode=auto
 gui=0
+batch=0
 print_only=0
 case "${1:-}" in
   --docker) mode=docker; shift ;;
   --native) mode=native; shift ;;
   --sim) mode=sim; shift ;;
+  --sim-batch) mode=sim; batch=1; shift ;;
   --sim-gui)
     mode=sim; gui=1; shift
     if [ "${1:-}" = --print ]; then print_only=1; shift; fi ;;
   -h|--help|"")
     echo "usage: ./run [--docker|--native|--sim] <cmd...>" >&2
+    echo "       ./run --sim-batch <cmd...>" >&2
     echo "       ./run --sim-gui [--print] <cmd...> | ltspice [file]" >&2
     [ -n "${1:-}" ] && exit 0
     exit 2 ;;
@@ -70,6 +75,13 @@ if [ -f "$ROOT/.git" ]; then
 fi
 [ -f "$ROOT/.env" ] && args+=(--env-file "$ROOT/.env")
 [ -t 0 ] && [ -t 1 ] && args+=(-it)
+
+if [ "$batch" = 1 ]; then
+  # A batch run needs a display for Wine, and `xvfb-run` given as the command itself hangs (it would be the container's
+  # process 1, and no command is started); under `sh -c`, without `exec`, the shell is process 1 and it works. The wrapped
+  # command's own arguments pass through untouched ("$@").
+  set -- sh -c 'xvfb-run -a "$@"' sh "$@"
+fi
 
 if [ "$gui" = 0 ]; then
   exec docker run "${args[@]}" "$IMAGE" "$@"

@@ -706,9 +706,29 @@ class TemplateDeck:
         self.sources(s, slide.get("sources"))
         return s
 
+    def tag_chip(self, s, tag, x=0.4, y=1.25) -> float:
+        """The navy tag chip ("Requirement 3", "Method 2") under the title; returns the x after it."""
+        w = max(1.3, len(str(tag)) * 11 * 0.55 / 72 + 0.45)
+        c = self.rect(s, x, y, w, 0.3, T_NAVY, MSO_SHAPE.ROUNDED_RECTANGLE)
+        c.adjustments[0] = 0.5
+        tf = c.text_frame
+        tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+        p0 = tf.paragraphs[0]
+        p0.alignment = PP_ALIGN.CENTER
+        r = p0.add_run()
+        r.text = str(tag)
+        r.font.size = Pt(11)
+        r.font.bold = True
+        r.font.color.rgb = T_WHITE
+        r.font.name = FONT
+        return x + w + 0.12
+
     # ---- summary: labelled rows on the left, a figure and its caption on the right
     # Optional keys: pills (chip labels in a row under the title), val_w (width of the value column, 3.65),
-    # size (row text size, 12.5), fig_x (left of the figure), fig_w (its width), fig_h (its largest height).
+    # size (row text size, 12.5), fig_x (left of the figure), fig_w (its width), fig_h (its largest height),
+    # gap (space between rows, 0.24 in; 0.12 for a dense item slide of nine rows).
+    # `tag` (summary, figure, steps and table): a navy chip under the title naming what the slide traces to
+    # ("Requirement 3", "Method 2"); the body starts below it.
     def _summary(self, slide):
         s = self.new_slide(str(slide.get("title", "")))
         y = 1.3
@@ -717,20 +737,7 @@ class TemplateDeck:
         if pills or tag:
             px = 0.4
             if tag:
-                w = max(1.3, len(str(tag)) * 11 * 0.55 / 72 + 0.45)
-                c = self.rect(s, px, 1.25, w, 0.3, T_NAVY, MSO_SHAPE.ROUNDED_RECTANGLE)
-                c.adjustments[0] = 0.5
-                tf = c.text_frame
-                tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-                p0 = tf.paragraphs[0]
-                p0.alignment = PP_ALIGN.CENTER
-                r = p0.add_run()
-                r.text = str(tag)
-                r.font.size = Pt(11)
-                r.font.bold = True
-                r.font.color.rgb = T_WHITE
-                r.font.name = FONT
-                px += w + 0.12
+                px = self.tag_chip(s, tag, px)
             for p in pills:
                 w = max(1.3, len(str(p)) * 10.5 * 0.5 / 72 + 0.45)
                 self.chip(s, px, 1.25, w, str(p), h=0.3, size=11)
@@ -739,15 +746,16 @@ class TemplateDeck:
         val_w = float(slide.get("val_w", 3.65))
         size = float(slide.get("size", 12.5))
         lh = size * 1.2 / 72 + 0.003
+        gap = float(slide.get("gap", 0.24))   # space between rows; a dense item slide (nine rows) sets less
         for lab, val in slide.get("rows", []):
             paras = [str(p) for p in (val if isinstance(val, list) else [val])]
             lines = sum(text_lines(p, val_w, size) for p in paras)
             self.text(s, 0.4, y, 1.55, 0.3, str(lab), 11, True, T_NAVY, one_line=True)
             self.text(s, 1.95, y - 0.02, val_w, lines * lh + 0.06, paras, size)
-            y += (lh + 0.01) * lines + 0.24
-            self.rect(s, 0.4, y - 0.12, 1.55 + val_w, 0.01, T_RULE)
-        if y - 0.12 > T_BODY_BOTTOM:
-            self.problem(f"rows run past the slide ({y - 0.12:.2f} in, limit {T_BODY_BOTTOM:.2f} in)")
+            y += (lh + 0.01) * lines + gap
+            self.rect(s, 0.4, y - gap / 2, 1.55 + val_w, 0.01, T_RULE)
+        if y - gap / 2 > T_BODY_BOTTOM:
+            self.problem(f"rows run past the slide ({y - gap / 2:.2f} in, limit {T_BODY_BOTTOM:.2f} in)")
         if slide.get("figure"):
             default = val_w == 3.65 and "fig_x" not in slide
             fx = float(slide.get("fig_x", 5.75 if default else 0.4 + 1.55 + val_w + 0.25))
@@ -806,7 +814,10 @@ class TemplateDeck:
         s = self.new_slide(str(slide.get("title", "")))
         w = float(slide.get("width", 12.3))
         x = float(slide.get("x", 0.5 if "width" not in slide else (T_RIGHT_EDGE - w) / 2))
-        y = float(slide.get("y", 1.25))
+        tag = slide.get("tag")
+        if tag:
+            self.tag_chip(s, tag)
+        y = float(slide.get("y", 1.65 if tag else 1.25))
         # leave room under the figure for its bullets (13 pt, 12.1 in wide)
         need = self.bullets_height(slide.get("bullets"), 12.1, 13)
         cap = slide.get("caption") or slide.get("note")
@@ -878,7 +889,9 @@ class TemplateDeck:
             self.problem(f"column widths add up to {sum(widths):.2f} in, more than the 12.65 in of the slide")
         head += [""] * (ncols - len(head))
         size = float(slide.get("size", 11))
-        max_h = float(slide.get("max_h", 5.3))
+        tag = slide.get("tag")
+        top = 1.65 if tag else 1.22     # a tagged table starts below its chip and has that much less height
+        max_h = float(slide.get("max_h", 5.3)) - (top - 1.22)
         bold_first = bool(slide.get("bold_first", True))
         for m in fill_problems(slide):
             self.problem(m)
@@ -902,7 +915,9 @@ class TemplateDeck:
         for pi, page in enumerate(pages):
             t = title if len(pages) == 1 else f"{title} ({pi + 1} of {len(pages)})"
             s = self.new_slide(t)
-            y = 1.22
+            if tag:
+                self.tag_chip(s, tag)
+            y = top
             for i, hd in enumerate(head):
                 self.text(s, xs[i], y, widths[i], 0.45, hd, 10.5, True, T_GREY, anchor=MSO_ANCHOR.BOTTOM)
             y += 0.48
@@ -1085,7 +1100,11 @@ class TemplateDeck:
     # ---- steps: numbered steps, each a heading, a command box and a line of explanation
     def _steps(self, slide):
         s = self.new_slide(str(slide.get("title", "")))
+        tag = slide.get("tag")
         y = 1.4
+        if tag:
+            self.tag_chip(s, tag)
+            y = 1.8
         for st in slide.get("steps") or []:
             self.badge(s, 0.5, y + 0.05, 0.5, str(st.get("n", "")), size=16)
             self.text(s, 1.2, y, 11.5, 0.4, str(st.get("head", "")), 16, True, T_NAVY, one_line=True)

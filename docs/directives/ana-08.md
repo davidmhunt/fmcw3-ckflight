@@ -36,7 +36,9 @@ and level (or why no level can be given), and rebuilds for another target set.
 - Every source row cites where its frequency comes from.
 - The in-band list rebuilds for a different target set and changes accordingly.
 - Each spur with a level names the analysis and data file the level comes from; none is typed in.
-- The deck has no more than 25 slides.
+- The deck follows `docs/design-review-decks.md`, with its Methods section (a group of slides per
+  evaluation: what was done with the parts pictured, the model, the results, how to run and view
+  it); there is no slide cap.
 
 ## Out of scope
 - Regulatory compliance statements. Any schematic or firmware change. Bench measurement.
@@ -47,3 +49,5 @@ and level (or why no level can be given), and rebuilds for another target set.
 ## Log
 - 2026-12-08: amended to the 2-RX only (the user shelved the 1-RX, goal rx1-shelved); one in-band
   list for the 2-RX replaces the per-board lists.
+- 2026-12-08: the slide cap left the Acceptance (the user lifted it: "expanding it as needed");
+  the deck is graded against docs/design-review-decks.md with its Methods section.

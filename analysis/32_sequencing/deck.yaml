@@ -186,7 +186,7 @@ slides:
   - - Status
     - 'Open: new finding.'
   size: 12
-  sources: amd-ds181-artix7-datasheet Table 7 p.9; st-ld39200-datasheet p.13 Figure 23; analysis/32_sequencing/sim/powerup.json; docs/findings.md P14
+  sources: amd-ds181-artix7-datasheet Table 7 p.9; st-ld39200-datasheet p.13 Figure 23; analysis/32_sequencing/sim/powerup.json; docs/findings.md P23
   val_w: 5.0
   fig_h: 4.95
   figure: ramps.png
@@ -307,7 +307,7 @@ slides:
   - - Status
     - 'Open: new finding.'
   size: 12
-  sources: amd-ds181-artix7-datasheet p.8, p.9; analysis/32_sequencing/sim/powerup.json; docs/findings.md P15
+  sources: amd-ds181-artix7-datasheet p.8, p.9; analysis/32_sequencing/sim/powerup.json; docs/findings.md P24
   val_w: 5.0
   fig_h: 4.95
   figure: order.png

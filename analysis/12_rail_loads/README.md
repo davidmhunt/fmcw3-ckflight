@@ -48,7 +48,7 @@ equations below.
 4. **Rail loads, ripple and pass marks** (`loads.py`). DC load per rail = the sum of its consumer rows (plus the
    FPGA core on 1V0); ripple dIL = Vout (VIN - Vout) / (VIN L fsw) (`ti-lmr51420-datasheet` eq. 10, PDF p.18), VIN
    12 V, L 33 uH less 20 %, fsw 500 kHz and 1.1 MHz; peak = DC + dIL / 2. Pass marks from the APS0650M330A row
-   (`coilank-aps1040m330a-datasheet` p.6, definitions p.1): peak at most 0.60 x Isat (2.118 A), DC at most 2/3 x
+   (`coilank-aps-series-datasheet` p.6, definitions p.1): peak at most 0.60 x Isat (2.118 A), DC at most 2/3 x
    Irms (1.547 A) and 2 A (`ti-lmr51420-datasheet` p.1); fault case: the high-side current limit 2.7 / 3.5 / 5.1 A
    (p.5) against Isat.
    - `./run python3 analysis/12_rail_loads/loads.py --check` (`--show`)
@@ -64,7 +64,7 @@ No GUI: these are tables and equations. To see the parts a rail feeds, open `kic
 - `sim/fw_power_routed.rpt`: copy of FMCW3.runs/impl_1/top_module_power_routed.rpt of the firmware repo
   `davidmhunt/fmcw3-ckflight-fw` (read only).
 - Datasheets by manifest id and page, per consumer row in `currents.py` (each row names its own), and for the
-  model: `ti-lmr51420-datasheet` (p.1, p.5, p.14, p.18), `coilank-aps1040m330a-datasheet` (p.1, p.6),
+  model: `ti-lmr51420-datasheet` (p.1, p.5, p.14, p.18), `coilank-aps-series-datasheet` (p.1, p.6),
   `amd-ds181-artix7-datasheet` (Tables 5 and 6), `st-ld39200-datasheet` (divider values), the KENTO LED sheets
   (`kento-kt-0603-led-datasheet` p.3).
 

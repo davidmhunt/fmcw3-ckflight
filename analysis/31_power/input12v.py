@@ -45,15 +45,20 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
+import whatif  # noqa: E402
+
+whatif.early(__doc__)
 import bucks as B  # noqa: E402
+import datasheet as DS  # noqa: E402
 import netlist  # noqa: E402
 
 NL = B.NL
-OUT = HERE / "sim" / "input12v.json"
-LOADS = HERE / "sim" / "loads.json"
-REGS = HERE / "sim" / "regulators.json"
-POS = HERE / "sim" / "part_positions.json"
-AUDIT = HERE / "temperature_audit.csv"
+DATA = whatif.data_dir(HERE)                 # HERE, or the scratch folder of a `--set` run (tools/whatif.py)
+OUT = DATA / "sim" / "input12v.json"
+LOADS = DATA / "sim" / "loads.json"
+REGS = DATA / "sim" / "regulators.json"
+POS = DATA / "sim" / "part_positions.json"
+AUDIT = DATA / "temperature_audit.csv"
 
 RAIL = "/power/12V"
 VIN_MIN, VIN_TYP, VIN_MAX = B.VIN_MIN, B.VIN_TYP, B.VIN_MAX
@@ -69,16 +74,16 @@ CONSUMERS = ("U17", "U18", "U19", "U21")
 RAIL_OF = {"U17": "1V0", "U18": "3V8", "U19": "5V6"}
 RATED_V = {"CL21A106KAYNNNE": (25.0, CL21, 1), "CL10A105KB8NNNC": (50.0, CL10, 1)}
 # recommended input capacitance (uF): (value, source, page, text)
-REC = {r: (4.7, LMR, 19, "9.2.2.6: high frequency decoupling capacitor 4.7 uF or higher, X5R or X7R, voltage rating above the "
+REC = {r: (DS.LMR_CIN_REC_UF, LMR, 19, "9.2.2.6: high frequency decoupling capacitor 4.7 uF or higher, X5R or X7R, voltage rating above the "
                          "maximum input voltage and, to allow for derating, twice the maximum input voltage")
        for r in ("U17", "U18", "U19")}
-REC["U21"] = (2.2, TPS, 5, "6.3 recommended operating conditions: CIN 2.2 uF minimum, 10 uF nominal")
-ABS = {"LMR": dict(vin_op_max=36.0, vin_abs_max=38.0, vin_abs_min=-0.3, src=[LMR, 4, "7.1 VIN -0.3 to 38 V; recommended VIN 4.5 to 36 V"]),
-       "TPS": dict(vin_op_max=35.0, vin_abs_max=36.0, vin_abs_min=-0.3, src=[TPS, 5, "6.1 IN pin to GND -0.3 to 36 V; 6.3 VIN 3 to 35 V"])}
-JACK = dict(v_rated=24.0, i_rated=5.0, r_contact=(0.030, 0.050), src=[CUI, 1, "rated input voltage 24 Vdc, rated current 5 A, "
+REC["U21"] = (DS.TPS_CIN_MIN, TPS, 5, "6.3 recommended operating conditions: CIN 2.2 uF minimum, 10 uF nominal")
+ABS = {"LMR": dict(vin_op_max=DS.LMR_VIN_OP_MAX, vin_abs_max=DS.LMR_VIN_ABS_MAX, vin_abs_min=DS.LMR_VIN_ABS_MIN, src=[LMR, 4, "7.1 VIN -0.3 to 38 V; recommended VIN 4.5 to 36 V"]),
+       "TPS": dict(vin_op_max=DS.TPS_VIN_OP[1], vin_abs_max=DS.TPS_VIN_ABS_MAX, vin_abs_min=DS.TPS_VIN_ABS_MIN, src=[TPS, 5, "6.1 IN pin to GND -0.3 to 36 V; 6.3 VIN 3 to 35 V"])}
+JACK = dict(v_rated=DS.JACK_V_RATED, i_rated=5.0, r_contact=(0.030, 0.050), src=[CUI, 1, "rated input voltage 24 Vdc, rated current 5 A, "
                                                                                "contact resistance 30 mohm (closed circuit) to 50 mohm (to the plug)"])
 LED = dict(vr=5.0, if_dc=25e-3, vf_max=2.4, src=[KT, 3, "VR 5 V, DC forward current 25 mA; VF 1.8 to 2.4 V at 20 mA (p1, p2)"])
-FB11 = dict(i_rated=4.0, dcr_max=0.020, src=[TDK, 1, "MPZ2012S101AT000: rated current 4 A, DC resistance 0.020 ohm max; no rated "
+FB11 = dict(i_rated=DS.FB11_I_RATED, dcr_max=DS.FB11_DCR_MAX, src=[TDK, 1, "MPZ2012S101AT000: rated current 4 A, DC resistance 0.020 ohm max; no rated "
                                                       "voltage in the sheet"])
 # the cable of the adapter is not on file: assumed ranges (an estimate; the R = 0 bound does not use them)
 ASSUME = dict(
@@ -465,7 +470,11 @@ def options(hp, inp):
     regs = json.loads(REGS.read_text())["regulators"]
     loads = json.loads(LOADS.read_text())
     i_max = loads["fb11"]["i12_max_at_min_supply_mA"] / 1000.0
-    head = regs["U21"]["headroom"]["margin_worst_v"]
+    h21 = regs["U21"]["headroom"]
+    # U21 carries 2.4 mA: the sheet's typical dropout curve at 125 C for that load (regulators.py), with the maximum at the
+    # rated current (a bound, h21["margin_worst_v"]) beside it
+    head = h21["margin_curve_v"] if h21["margin_curve_v"] is not None else h21["margin_worst_v"]
+    head_bound = h21["margin_worst_v"]
     peak = hp["headline"]
     ipk = hp["nodes"]["jack"]["central"]["i_peak"]
     out = {}
@@ -473,7 +482,10 @@ def options(hp, inp):
         what="a series Schottky diode in the 12 V path (reverse polarity only)",
         i_max_a=i_max, allowed_vf_v=head,
         sizing=f"forward drop at {i_max:.2f} A and the part's hottest local temperature at most {head * 1e3:.0f} mV (the whole "
-               f"U21 worst-case headroom, regulators.py), so a 0.45 V part leaves {head * 1e3 - 450:.0f} mV; reverse rating "
+               f"U21 worst-case headroom with the sheet's typical dropout curve at 125 C for its load, regulators.py), so a "
+               f"0.45 V part leaves {head * 1e3 - 450:.0f} mV; with the sheet's maximum dropout at the rated current, a bound "
+               f"for a {regs['U21']['load_check']['max_a'] * 1e3:.1f} mA load, the headroom is already "
+               f"{head_bound * 1e3:.0f} mV; reverse rating "
                f"at least {1.5 * VIN_MAX:.1f} V (1.5 x the 12.6 V input)",
         dissipation_w_per_vf_v=i_max, effect_on_headroom="U21 headroom falls by the drop; it is the closest check to its limit",
         reverse="blocks a reversed adapter", over_voltage="none", hot_plug="none (the peak is at the jack, before it)")
@@ -603,25 +615,29 @@ def show(d):
     print("reverse:", fa["reverse"]["verdict"])
 
 
+def headlines(d):
+    s = d["summary"]
+    out = []
+    for r, c in s["input_c"].items():
+        out += [(f"{r}: input capacitance, minimum shown", c["min_uF"], "uF"), (f"{r}: recommended", c["rec_uF"], "uF"),
+                (f"{r}: meets the recommendation at the worst case", c["meets_worst"], "")]
+    t = s["rail_total_uF"]
+    h = s["hot_plug"]
+    out += [("rail input capacitance, typical", t["typ"], "uF"), ("rail input capacitance, minimum shown", t["min"], "uF"),
+            ("hot plug: energy bound (R = 0)", h["bound_v"], "V"), ("hot plug: constant-capacitance bound", h["bound_linear_v"], "V"),
+            ("hot plug: central estimate", h["estimate_central_v"], "V"), ("hot plug: estimate, lowest cable", h["estimate_range_v"][0], "V"),
+            ("hot plug: estimate, highest cable", h["estimate_range_v"][1], "V"),
+            ("series resistance that holds the peak at 24 V", h["r_for_24v_ohm"], "ohm"),
+            ("rating short of twice the maximum input", s["rating_vs_twice"]["short_by_v"], "V"),
+            ("lowest over-voltage limit on the 12 V net", s["lowest_forward_limit"]["v"], "V"), ("  part", s["lowest_forward_limit"]["part"], ""),
+            ("reversed adapter: excess over the LMR51420 minimum", s["reverse_excess_v"], "V")]
+    return out
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true", help="fail when sim/input12v.json is not what this run computes")
-    ap.add_argument("--show", action="store_true")
-    args = ap.parse_args(argv)
-    d = build()
-    text = json.dumps(d, indent=1, sort_keys=True, default=str) + "\n"
-    if args.check:
-        check(d)
-        if not OUT.exists() or OUT.read_text() != text:
-            print(f"{OUT.relative_to(ROOT)} is stale: run without --check")
-            return 1
-        print(f"{OUT.relative_to(ROOT)} up to date; input12v: check ok")
-    else:
-        OUT.write_text(text)
-        print(f"wrote {OUT.relative_to(ROOT)}")
-    if args.show:
-        show(d)
-    return 0
+    a = whatif.parser(__doc__).parse_args(argv)
+    return whatif.run(a, name="input12v", here=HERE, build=build, check=check, headlines=headlines,
+                      files=lambda d: {OUT: whatif.dumps(d)}, show=show)
 
 
 if __name__ == "__main__":

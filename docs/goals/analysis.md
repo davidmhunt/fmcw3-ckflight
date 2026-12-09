@@ -16,16 +16,18 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
 1. spec-01: Requirements and capabilities agreed with the user, the derived limits, and the
    findings register
 2. ana-01: Power tree: rail loads, buck operating points, regulators, thermal and the 12 V input
-3. ana-02: Power sequencing, up and down, with the regulator start-up modelled as built
-4. ana-03: RF chain: TX, LO and receive levels to the mixer output, with corners
-5. ana-04: IF chain and ADC to the decimated output: response, noise, aliasing and range
-6. ana-05: Supply noise from the bucks to the VCO, PLL, mixer, IF amplifier, ADC and clock
-7. ana-06: Clock distribution and the PLL: loop, phase noise, chirp and spurs at the 20 MHz PFD
-8. ana-07: FPGA I/O and digital interfaces: levels, timing, overstress and the firmware hand-off
-9. ana-08: Frequency plan and spur budget
-10. ana-10: Methods slides for the power deck: one group per evaluation, with the parts, the
-    model, the results and how to run it
-11. ana-09: Coverage check, firmware requirements, design review and the first change list
+3. ana-10: Methods slides for the power deck: one group per evaluation, with the parts, the
+   model, the results and how to run it
+4. ana-02: Power sequencing, up and down, with the regulator start-up modelled as built
+5. ana-03: RF chain: TX, LO and receive levels to the mixer output, with corners
+6. ana-04: IF chain and ADC to the decimated output: response, noise, aliasing and range
+7. ana-05: Supply noise from the bucks to the VCO, PLL, mixer, IF amplifier, ADC and clock
+8. ana-06: Clock distribution and the PLL: loop, phase noise, chirp and spurs at the 20 MHz PFD
+9. ana-07: FPGA I/O and digital interfaces: levels, timing, overstress and the firmware hand-off
+10. ana-08: Frequency plan and spur budget
+11. ana-11: Archive the superseded analyses and reports, so analysis/ holds only the current
+    2-RX set
+12. ana-09: Coverage check, firmware requirements, design review and the first change list
 
 ## Notes
 - Written 2026-12-03 after the design, analysis and plan review of that day
@@ -109,14 +111,82 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
   slides per item, each tagged with the requirement it checks ("Requirement 3", the summary
   layout's `tag`; numbers from `docs/requirements.md`); words, not identifiers, in titles and body
   (ids only in the Sources line); dates only in a Status row; side material in a Backup section
-  after "How to reproduce"; at most 30 slides.
+  after "How to reproduce"; no slide cap for now (the user, 2026-12-08: expand as needed for
+  depth).
 - Methods slides (the user, 2026-12-08, on the ana-01 deck): every analysis deck carries a
-  "Methods" section between Risks and actions and Backup, with a group of slides per evaluation
-  (model, simulation or audit) tagged "Method N": what was done with the parts included (the
+  "Methods" section ahead of the results and decisions (the user, later that day: methods in
+  front of decisions; the order is at the top of `docs/design-review-decks.md`), with a group of
+  slides per evaluation (model, simulation or audit) tagged "Method N: name" with a one- or
+  two-word name: what was done with the parts included (the
   schematic crop with them highlighted, or the board image), the diagram of the simulated circuit
   or of the calculation, the results, and how to run it and view the results. The form is in
   `docs/design-review-decks.md` item 7; `tests/test_deck_standard.py` checks it. ana-02 to ana-08
   build theirs as part of their deck step; ana-10 adds them to the ana-01 deck.
+- Audit rules (2026-12-08, from the audit of the ana-01 analysis and deck the user asked for; the
+  record is `docs/analysis-audit-2026-12-08.md`). They hold for ana-03 onward and ana-12 brings
+  ana-01 up to them:
+  - Corners are stated and physical. Each analysis has a corner table (every varied parameter,
+    its range, the source, and which combination forms the worst case), in the writeup and on one
+    deck slide. Every check reports three cases: typical; worst over tolerance, supply and the
+    ambient range; and worst with the local temperature on top. A local temperature used for an
+    electrical corner is clamped at the part's rated maximum: a part hotter than its rating is a
+    thermal finding of ana-01, not an electrical corner, and a result that exists only above the
+    rating is reported as such and is not the headline.
+  - Model validity. Every modelled headline states its range of validity and is compared with an
+    anchor that does not come from the model: the upstream board's behaviour on hardware
+    (`docs/surveys/upstream-survey.md`, the firmware as built), a vendor evaluation-board figure,
+    or a limiting case with a known answer. A number the analysis itself calls "not a prediction"
+    is never a title, a bottom-line row or a finding's evidence; the quantity that is valid (the
+    cooling needed, the margin at the rated temperature) is.
+  - Operating ranges, not only limits of damage. Every supply, input and bias a part of the
+    subsystem receives is checked at the worst case against that part's recommended operating
+    range (and its absolute maximum), with the datasheet page.
+  - What the analysis cannot show is owned. Each item it cannot show (a loop stability, a
+    transient, an unpublished figure) is a row of `docs/findings.md` that names the bench
+    measurement or the data that settles it, so lay-03's bring-up list and ana-09 pick it up.
+  - One source per constant. A datasheet constant is written once, with its sheet and page, and
+    imported everywhere else (the tests included). At least one test per headline uses a second
+    method or a datasheet figure, not the model's own equation with the model's own constants.
+    A model's inputs do not depend on its own outputs through a stored file; where two models
+    feed each other the run order is one command and the iteration is stated.
+  - What-if (the user, 2026-12-08: analyses are opened, run and modified live in a design
+    review). Each evaluation runs alone from the command line and prints its result table. Any
+    target, load, ambient or component value can be overridden for one run without editing a
+    tracked file (`--set name=value`, repeatable; a netlist value by refdes), the run prints what
+    changed against the committed result, and the runbook has a "What if" section with three
+    worked examples. Every number in the writeup and the deck comes from a data file through a
+    fact or a table, so a rerun changes the slides.
+    From the rerun-and-modify trial of 2026-12-08 (audit section 4), each analysis folder also has:
+    one driver `run.py` that runs its models in order, iterates any loop between them until it
+    converges and stops on the first failure (`--from NAME`, `--set`, `--whatif NAME` writing to
+    `build/whatif/NAME/`); the same command line on every model (argparse, a working `--help`,
+    `--check` compares and never writes, `--show` prints an aligned table and takes a rail or a
+    refdes); no input copied into code or text (the ambient, a part value, "33 uH" in a label:
+    read from the targets, the netlist or a fact, and a test searches for the literals); a
+    source index `build/sources.csv` written with the figures (slide, fact, value, data file and
+    key, model file and line, input) so a number on a slide is found in one step; a batch
+    command for each simulated circuit in the runbook beside the GUI command
+    (`./run --sim-gui ltspice FILE.asc`); and the report build refuses, or marks the deck
+    "STALE", when a data file is older than its inputs. Shared pieces go in `tools/` when the
+    branch has them (`tools/whatif.py`, the staleness guard in `tools/build_report.py`: ana-12
+    builds them); an analysis that starts before they land keeps the same interface inside its
+    own folder and ana-09 folds it onto the shared tool.
+- Audit after each analysis (the user, 2026-12-08: "do the same sort of evaluations as possible
+  for each of the remaining analyses. Modify each as needed to suit that analysis"). When an
+  analysis directive finishes, and before the next one starts, the orchestrating session runs
+  three independent reviews of it, adapted to the subsystem: (1) a sceptical engineer of that
+  field recomputes the headline numbers by hand, checks method, constants and corners, and lists
+  errors and what a competent audit of the subsystem would cover that this one does not; (2) a
+  rerun-and-modify trial from the runbook alone, with three what-ifs a reviewer would ask of this
+  subsystem, timed; (3) an audience reading of the built deck, slide by slide. The orchestrator
+  checks the main findings itself, appends them to `docs/analysis-audit-2026-12-08.md` under the
+  analysis's name, and the analysis's session fixes them as commits with the trailer
+  `Directive: <id>-audit` and a dated line in the directive's Log by `friday finish`'s rules
+  (a correction too large for that becomes a directive of the goal `analysis-audit`). A lesson
+  that holds for every analysis is added to these rules or to `docs/design-review-decks.md`.
+- Archive (the user, 2026-12-08): a superseded analysis folder goes to `analysis/archive/` and its
+  report to `reports/archive/` (ana-11 for the folders that exist now; a later directive that
+  supersedes a folder archives it the same way).
 - The firmware repo `davidmhunt/fmcw3-ckflight-fw` is read only (clone in `runs/fnd-01/fw`).
   Firmware-facing results go into `docs/firmware-requirements.md`, each with the firmware file,
   line and commit it concerns.
@@ -133,3 +203,15 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
   what was done, the parts with a picture, the simulation diagram, the results, how to run and
   view it); the deck standard, its test and a goal rule added, and ana-10 added before ana-09 to
   bring the ana-01 deck (done) up to it.
+- 2026-12-08: the user asked to preview ana-10 now: approved and moved to run after ana-01, on its
+  own branch (Land: pr) in a second session while ana-02 runs. ana-11 added and approved, after
+  ana-08 (the user's request to archive the superseded analyses and reports).
+- 2026-12-08: audit of the plan, the ana-01 analysis and the decks (the user asked for it;
+  `docs/analysis-audit-2026-12-08.md`): the audit rules added, the slide cap removed from the
+  Acceptance of ana-03 to ana-09, the deck standard amended, and ana-12 (goal `analysis-audit`)
+  added to correct the power analysis in a second clone.
+- 2026-12-08: the user moved the Methods section ahead of the results and decisions and asked
+  for a one- or two-word name in each method tag; the deck standard, its test and the Methods
+  rule changed (decks 31 and 32 are pending: ana-12 and the audit fix of ana-02).
+- 2026-12-08: the user asked for the audit of ana-01 to be repeated for every analysis and for
+  the rules to follow what it teaches; the "Audit after each analysis" rule added.

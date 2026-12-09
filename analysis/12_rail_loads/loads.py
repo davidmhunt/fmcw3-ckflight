@@ -14,7 +14,7 @@ The suffix of U17-U19 is unresolved (parts/decisions.csv: user-choice, X/XF 500 
 both are reported and the worst case (the larger ripple, 500 kHz) is the one the pass mark uses.
 The ripple does not depend on the load in continuous conduction. The peak is DC + ripple / 2.
 
-Pass marks (APS0650M330A, manifest coilank-aps1040m330a-datasheet, PDF page 6 row APS0650M330A:
+Pass marks (APS0650M330A, manifest coilank-aps-series-datasheet, PDF page 6 row APS0650M330A:
 33 uH, DCR 178 mohm max, Irms 2.32 A, Isat 3.53 A; page 1: Isat is the current at which L drops about
 40 %, Irms the current for about a 40 C rise):
     peak     <= 0.60 * Isat  (2.118 A)
@@ -46,8 +46,8 @@ L_NOM_UH = 33.0
 L_DROP = 0.20                  # inductance 20 % low
 FSW = {"500 kHz": 500e3, "1.1 MHz": 1.1e6}
 
-# APS0650M330A, coilank-aps1040m330a-datasheet PDF page 6
-INDUCTOR = dict(part="APS0650M330A", manifest_id="coilank-aps1040m330a-datasheet", page=6,
+# APS0650M330A, coilank-aps-series-datasheet PDF page 6
+INDUCTOR = dict(part="APS0650M330A", manifest_id="coilank-aps-series-datasheet", page=6,
                 L_uH=33.0, dcr_ohm=0.178, irms_a=2.32, isat_a=3.53)
 PEAK_FRAC, DC_FRAC = 0.60, 2.0 / 3.0
 LMR_RATING_A = 2.0             # ti-lmr51420 p1: 2 A converter

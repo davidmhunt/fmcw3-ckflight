@@ -18,12 +18,12 @@ under its minimum, nine pins over their limit and the order at removal.
   allows {{fact:win_lo}} to {{fact:win_hi}} ms. The slow end is {{fact:ramp_1v8_over_pct}} % over (finding P3 confirmed). By hand the time constant is
   {{fact:tau_u23}} ms (fast / typical / slow) and 90 % comes at {{fact:t90_hand_fast}} / {{fact:t90_hand_typ}} / {{fact:t90_hand_slow}} ms. The earlier report assumed 0.1 to 0.3 ms. C97 at 100 nF gives {{fact:c97_ramp_lo}} to
   {{fact:c97_ramp_hi}} ms; C96 and C99 at 100 nF change nothing for the FPGA.
-- **3V3D ramp.** U25 has no bypass capacitor and rises in {{fact:ramp_3v3d_lo}} to {{fact:ramp_3v3d_hi}} ms, under the {{fact:win_lo}} ms minimum at the fast end (P14, new). 1V0 takes {{fact:ramp_1v0}} ms, inside.
+- **3V3D ramp.** U25 has no bypass capacitor and rises in {{fact:ramp_3v3d_lo}} to {{fact:ramp_3v3d_hi}} ms, under the {{fact:win_lo}} ms minimum at the fast end (P23, new). 1V0 takes {{fact:ramp_1v0}} ms, inside.
 - **Order.** 1V0, 1V8, 3V3D in {{fact:n_cases}} of {{fact:n_cases}} cases, with gaps of at least {{fact:gap_1v0_1v8_min}} and {{fact:gap_1v8_3v3d_min}} ms; VCCO minus VCCAUX peaks at
-  {{fact:vcco_max}} V against {{fact:vcco_lim}} V. At 12 V removal the rails fall in the wrong order in {{fact:n_off_bad}} of {{fact:n_cases}} cases: 1V8 follows 1V0 by up to {{fact:off_1v8_1v0}} ms (P16, new).
+  {{fact:vcco_max}} V against {{fact:vcco_lim}} V. At 12 V removal the rails fall in the wrong order in {{fact:n_off_bad}} of {{fact:n_cases}} cases: 1V8 follows 1V0 by up to {{fact:off_1v8_1v0}} ms (P25, new).
 - **Converter pins.** As built the analog inputs go {{fact:ain_up_over}} V over VDD + 0.3 V at power-up for {{fact:ain_up_ms}} ms and {{fact:ain_dn_over}} V at removal; CLK goes
   {{fact:clk_dn_over}} V and OE and SHDN {{fact:ctl_dn_over}} V over at removal. The analog clamp current ({{fact:ain_up_ma}} mA) is inside the {{fact:clamp_lim_ma}} mA of the sheet; the logic pins have no limit
-  on file (P15, new, your decision).
+  on file (P24, new, your decision).
 - **The three fixes** (N4 to N6, not applied): the clock divider keeps CLK {{fact:clk_2_f3a}} V inside at +-2 % supplies; the five clamp diodes cut the analog clamp current to
   under 0.001 mA and leave the pins a diode drop over at removal; the enables from 3V0 start 3V3A {{fact:en_start_en}} ms after 3V0 instead of before it. With all three the
   analog pins are {{fact:all_ain_up}} V inside at power-up and {{fact:all_ain_dn}} V at removal.
@@ -99,7 +99,7 @@ reverse of the sheet's recommendation, in {{fact:n_off_bad}} of {{fact:n_cases}}
 ![Clamp current in an analog pin](build/clamp.png){width=65%}
 
 As built, the analog pins are driven by the IF amplifier on 3V3A before 3V0 exists ({{fact:ain_up_over}} V over, {{fact:ain_up_ma}} mA for {{fact:ain_up_ms}} ms) and at removal 3V0 falls before 3V3A, 3V3D and the FPGA pins ({{fact:ain_dn_over}} V over,
-{{fact:ain_dn_ma}} mA). The 100 mA of Note 3 is inside; the voltage limit of the same page is not. CLK carries {{fact:clk_dn_ma}} mA and OE and SHDN {{fact:ctl_dn_ma}} mA at removal: no limit is on file (finding P15); the
+{{fact:ain_dn_ma}} mA). The 100 mA of Note 3 is inside; the voltage limit of the same page is not. CLK carries {{fact:clk_dn_ma}} mA and OE and SHDN {{fact:ctl_dn_ma}} mA at removal: no limit is on file (finding P24); the
 voltage limit decides.
 
 # 6. The three ported fixes (N4, N5, N6)
@@ -141,7 +141,7 @@ Decisions: C97 at 100 nF (recommended); the three fixes to the first change list
 
 # 9. What this report does not cover
 
-The 1-RX board; supply noise and ripple (a separate analysis); the DC-bias curve of the 0402 470 nF capacitor, which is not on file; the clamp current the logic pins tolerate (P15); the real 3V3D ramp on the
+The 1-RX board; supply noise and ripple (a separate analysis); the DC-bias curve of the 0402 470 nF capacitor, which is not on file; the clamp current the logic pins tolerate (P24); the real 3V3D ramp on the
 bench; and any change to `kicad/`, none of which was made.
 
 # 10. How to reproduce

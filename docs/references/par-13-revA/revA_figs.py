@@ -482,7 +482,7 @@ def y2_path(out):
 
 
 def inductor_peaks(out):
-    # analysis/12_rail_loads/build/summary.csv (par-11); APS0650M330A Isat 3.53 A typ (coilank-aps1040m330a-datasheet
+    # analysis/12_rail_loads/build/summary.csv (par-11); APS0650M330A Isat 3.53 A typ (coilank-aps-series-datasheet
     # p.6); SRR6040A about 1.0 A (analysis/01_parts/build/choice_inductor.csv)
     import csv
     rows = list(csv.DictReader(open(REPO / 'analysis/12_rail_loads/build/summary.csv')))

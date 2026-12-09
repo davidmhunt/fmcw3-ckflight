@@ -1,0 +1,43 @@
+# Read by tools/build_report.py before it builds (ana-12 step 7): the report and deck are not built from data that is older than
+# what computes it, or that a model's own check rejects. A stale build stops (or, with --allow-stale, is stamped STALE).
+#
+# data:    the files the models write (the committed results the report and deck read)
+# inputs:  what they are computed from: the model sources, the datasheet constants and the targets and limits. The schematic is
+#          not listed: a change to the netlist is caught by the check below (each model reads it again), without the false alarm
+#          of KiCad rewriting an unchanged sheet.
+# check:   rebuilds every model in memory, runs its own checks and compares with the committed files; writes nothing.
+#          The fix for a stale answer is the one command `./run python3 analysis/31_power/run.py`, which rewrites the files.
+data:
+  - sim/consumers.json
+  - sim/currents.json
+  - sim/vccint.json
+  - sim/loads.json
+  - sim/bucks.json
+  - sim/regulators.json
+  - sim/thermal.json
+  - sim/input12v.json
+  - sim/rail_voltage.json
+  - sim/hotplug_input.cir
+  - sim/hotplug_jack.cir
+  - local_temperature.csv
+  - temperature_audit.csv
+  - rail_voltage.csv
+inputs:
+  - consumers.py
+  - currents.py
+  - vccint.py
+  - loads.py
+  - bucks.py
+  - regulators.py
+  - thermal.py
+  - plate_physics.py
+  - temperature_audit.py
+  - input12v.py
+  - rail_voltage.py
+  - hotplug_circuit.py
+  - datasheet.py
+  - netlist.py
+  - ../targets/*.yaml
+  - ../../tools/limits.py
+  - ../../tools/targets.py
+check: python3 analysis/31_power/run.py --check

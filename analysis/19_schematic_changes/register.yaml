@@ -83,7 +83,7 @@ items:
     decision: The user, 2026-11-23 (par-03, both boards), subject to the par-11 load check, which passed
     action: Reconnect the track ends at L5-L7 (L5 4 SW and 2 rail, L6 2 rail, L7 3 rail) and refill the zones
     evidence: >-
-      coilank-aps1040m330a-datasheet p.1 (APS series land pattern, APS0650 row: F 8.4, G 3.5, H 3.6 mm)
+      coilank-aps-series-datasheet p.1 (APS series land pattern, APS0650 row: F 8.4, G 3.5, H 3.6 mm)
       and p.6 (Isat 3.53 A, Irms 2.32 A); ti-lmr51420-datasheet p.5 (current limit), p.18 (inductor
       selection).
     analysis: >-

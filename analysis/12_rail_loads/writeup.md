@@ -28,7 +28,7 @@ current of each rail, on the 2-RX board (`kicad/`) and the 1-RX board (`kicad-1r
 - The pass marks are the ones fixed in the directive. Inductor: APS0650M330A, 33 uH, DCR
   {{fact:dcr}} mohm max, Irms {{fact:irms}} A (about a 40 C rise), Isat {{fact:isat}} A typ (the
   current at which the inductance has dropped about 40 %), manifest id
-  `coilank-aps1040m330a-datasheet` (the APS series sheet), PDF page 6 for the row and page 1 for the
+  `coilank-aps-series-datasheet` (the APS series sheet), PDF page 6 for the row and page 1 for the
   definitions.
     - peak current at most 60 % of Isat = {{fact:peak_limit}} A;
     - DC load at most 2/3 of Irms = {{fact:dc_limit}} A, and at most the LMR51420's 2 A rating

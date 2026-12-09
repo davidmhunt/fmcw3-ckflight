@@ -10,7 +10,7 @@ page links to those and does not repeat them.
 them REQ-01 to REQ-11 (band 5.60-5.90 GHz, IF band 20 kHz to 2 MHz with 3 MHz as the goal, TX power
 24.4 dBm, ambient 0 to 70 C with -40 to 85 C as the goal, 12 V +/-5 %, the board grows 10-20 mm per
 edge, 3 boards). What the board gives the user's own link budget is
-[`docs/board-parameters.md`](docs/board-parameters.md) (provisional until ana-09); the 30 findings
+[`docs/board-parameters.md`](docs/board-parameters.md) (provisional until ana-09); the 52 findings
 are [`docs/findings.md`](docs/findings.md); the limits derived from the requirements are
 `analysis/targets/limits.yaml`.
 
@@ -32,7 +32,7 @@ decisions). The work now runs in this order (`PLAN.md`, "Order of work"):
 | 0 | Repo, tools, report pipeline | `foundation` | **done** (PR #1 merged) | 9/9 |
 | 1 | Parts, sourcing and the schematic baseline | `parts` | **running**; par-16 and par-17 accepted 2026-12-08; par-20 and par-21 dispatched 2026-12-08 (tmux `friday-parts`, laptop node) | par-21 takes "already bought" from your JLC library export of 2026-12-08 |
 | 2 | RF level plan and impedance, first pass | `rf-review` | run 2026-12-03 | rf-01, rf-02 awaiting review; reworked by ana-03 and lay-04 |
-| 3 | Requirements, then one analysis per subsystem | `analysis` | **approved 2026-12-03**; requirements set 2026-12-08 | spec-01 awaiting your review; ana-01 (power tree) built, awaiting your review: cooling, 12 V protection, U17 and U22 decisions are yours; ana-02 (power sequencing) built 2026-12-09, awaiting your review: C97 at 100 nF, the three ported fixes (F3a, F4e, 3V0 enables, evaluated and not applied), the 3V3D ramp, the removal order and a clamp-current criterion for the converter's logic pins (P15) are yours; ana-03 .. ana-09 not started |
+| 3 | Requirements, then one analysis per subsystem | `analysis` | **approved 2026-12-03**; requirements set 2026-12-08 | spec-01 awaiting your review; ana-01 (power tree) built, then corrected after the audit of 2026-12-08 by ana-12 (thermal model, corners, rail voltages at every load, loads, what-if runs, the deck with its Methods section): cooling, 12 V protection, U17, U22 and the four rails outside a load's range are yours to decide; ana-02 (power sequencing) done 2026-12-09, awaiting your review: C97 at 100 nF, the three ported fixes (F3a, F4e, 3V0 enables, evaluated and not applied), the 3V3D ramp (P23), the removal order (P25) and a clamp-current criterion for the converter's logic pins (P24) are yours; ana-03 .. ana-09 not started |
 | 4 | Layout, impedance and testability on today's boards | `layout-review` | proposed; refreshed while `analysis` runs; 2-RX only | lay-01 .. lay-03; lay-04 to come |
 | 5 | Change passes (schematic), iterative | `changes` | not planned; after ana-09; 2-RX only | — |
 | 6 | Layout once per board on the resized outline, checks, BOMs, fab packages | `build` | proposed as a holder; rewritten after the first change pass; 2-RX only | par-18, par-05, par-19 |
@@ -122,16 +122,23 @@ Decided so far, for reference (full list: `docs/par-03-choices.md`):
 ## Risks and open findings
 
 The review of 2026-12-03 (`reports/temp/design_plan_review_2026-12-03.md`, untracked) lists 23
-findings; spec-01 put them in `docs/findings.md` with seven more (N1-N7: 30 in all, 27 open), and
-each analysis answers its own. The ones
+findings; spec-01 put them in `docs/findings.md` with seven more (N1-N7: 30 in all), the analyses
+have added more (52 in all, 43 open, as of 2026-12-09), and each analysis answers its own. The ones
 most likely to change the board:
 
 - **PA U14 pin 9 (VCC3) has no DC feed** (checked against the 2-RX netlist; the 1-RX TX chain is
   the same); ana-03.
+- **Still air at 70 C**: the power analysis (ana-01, corrected by ana-12) finds every hot part over its junction
+  limit; it needs a film coefficient of 22 to 53 W/m^2 K (regulators, converters, ADC), 248 (FPGA) and 670 (PA), against 10 in
+  still air; the housing and airflow decision is yours (finding P9; the upstream board in open air is predicted to run hot, unmeasured).
+- **Rails outside a load's recommended range**: 5 V (mixer), 3V3A (ADF4158), 1V8 (the FPGA's VCCAUX) and 3V0 (the
+  gain blocks), findings P14 to P17 (ana-12 step 3); read the four rails on the first board.
 - **1.0 V buck U17** runs at its minimum on-time, and the 33 uH inductors give far less ripple
-  than the regulator's recommended range; ana-01.
+  than the regulator's recommended range; ana-01. Loop stability with the 33 uH needs a bench measurement (P18).
 - **Regulator start-up** is tens of ms with the LD39200 bypass capacitors, not the 0.1-0.3 ms
-  rx1-05 modelled; ana-02 redoes the sequencing.
+  rx1-05 modelled; ana-02 redid the sequencing (done 2026-12-09): the 3V3D ramp is under the
+  FPGA's 0.2 ms at the fast end (P23) and the FPGA rails fall in the wrong order at a sudden 12 V
+  loss (P25); the clamp-current criterion for the ADC's logic pins is yours (P24).
 - **RF track impedance**: rf-02 assumed solder mask over tracks that have mask openings; its
   0.15 mm recommendation is withdrawn; lay-04.
 - **Phase noise on the TX leakage** probably sets the receive noise floor, above thermal; ana-06.

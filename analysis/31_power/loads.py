@@ -21,7 +21,7 @@ dividers (netlist values, 0.6 V reference, ti-lmr51420 p5 Vfb), L = the inductor
 as `mpn`); both frequencies are still reported here and ana-01 step 2 judges each rail at the ones its part
 allows. The ripple does not depend on the load in continuous conduction. The peak is DC + ripple / 2.
 
-Pass marks (APS0650M330A, manifest coilank-aps1040m330a-datasheet, PDF page 6 row APS0650M330A:
+Pass marks (APS0650M330A, manifest coilank-aps-series-datasheet, PDF page 6 row APS0650M330A:
 33 uH, DCR 178 mohm max, Irms 2.32 A, Isat 3.53 A; page 1: Isat is the current at which L drops about
 40 %, Irms the current for about a 40 C rise):
     peak     <= 0.60 * Isat  (2.118 A)
@@ -31,13 +31,21 @@ Copper loss at the typical load: I_typ^2 * DCR (the DCR is the maximum, so the l
 Fault case (no pass mark): the high-side peak current limit 2.7 / 3.5 / 5.1 A min / typ / max
 (ti-lmr51420 p5, IHS_PK(OC)) against Isat, the maximum output current of equation 8 (p14), and hiccup (p14).
 
-Input power: each buck's input power is Vout x I / efficiency (ti-lmr51420-datasheet p7, VIN 12 V, FPWM
-curves, READ FROM THE GRAPHS; the PFM variant is higher at light load, so FPWM is the lower figure):
-  3V8  typ Fig. 7-1 (3.3 V out, 500 kHz), bound Fig. 7-3 (3.3 V out, 1.1 MHz); the sheet has no 3.8 V curve.
-  5V6  Fig. 7-2 (5 V out, 1.1 MHz) for both; the sheet has no 5.6 V curve and no 500 kHz 5 V curve.
+Input power (ana-12 step 4): the bucks fitted are the 1.1 MHz FPWM variant (LMR51420YF, netlist MPN), so every rail
+reads the 1.1 MHz curves of ti-lmr51420-datasheet p7 (VIN 12 V, FPWM, READ FROM THE GRAPHS; the PFM variant is higher
+at light load, so FPWM is the lower figure). The 500 kHz curve (Fig. 7-1) is on file but is not the fitted part's:
+  3V8  Fig. 7-3 (3.3 V out, 1.1 MHz), typical and maximum; the sheet has no 3.8 V curve.
+  5V6  Fig. 7-2 (5 V out, 1.1 MHz); the sheet has no 5.6 V curve and no 500 kHz 5 V curve.
   1V0  no 1 V curve: the loss of the 3.3 V curve at the same current, Ploss = 3.3 I (1/eta - 1), is kept and
        applied to the 1 V rail (eta = Pout / (Pout + Ploss)); an estimate, stated as such.
-The 12 V current is that power over 12 V (and over the lowest input, 11.4 V, REQ-06) plus the direct 12 V loads
+The inductor, once. The sheet states no inductor for its curves, so the graph's loss is the converter's with a
+reference inductor of unknown, small resistance: the fitted APS0650M330A's resistance is NOT in it. Input power
+is therefore the graph's input power, Pout / eta, PLUS the fitted inductor's copper loss I^2 DCR (DCR 0.178 ohm
+maximum, coilank p6, the only figure on file, used for typical and maximum); the converter's own loss for the
+thermal model is the graph's loss alone (Pout / eta - Pout), not that less the copper (ana-12 audit item 3: the
+copper had been subtracted from a loss that does not contain it, so the buck's loss was too low and the 12 V
+budget short). The reference inductor's own copper stays inside the graph's loss (small, not separable).
+The 12 V current is that input power over 12 V (and over the lowest input, 11.4 V, REQ-06) plus the direct 12 V loads
 of currents.py (rail "12V": U21 with U7 and R306/R307, R25 with D3).
 
 Run: ./run python3 analysis/31_power/loads.py [--check] [--show]   (writes sim/loads.json)
@@ -51,12 +59,17 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
+import whatif  # noqa: E402
+
+whatif.early(__doc__)
 import currents  # noqa: E402
+import datasheet as DS  # noqa: E402
 import limits as _limits  # noqa: E402
 import netlist  # noqa: E402
 
-OUT = HERE / "sim" / "loads.json"
-VCCINT = HERE / "sim" / "vccint.json"
+DATA = whatif.data_dir(HERE)                 # HERE, or the scratch folder of a `--set` run (tools/whatif.py)
+OUT = DATA / "sim" / "loads.json"
+VCCINT = DATA / "sim" / "vccint.json"
 
 NL = netlist.read()
 VIN = currents.V12_TYP                         # V, /power/12V nominal (REQ-06 12 V +-5 %)
@@ -66,17 +79,22 @@ VREF = currents.VREF_LMR                       # V, ti-lmr51420 p5 Vfb typ
 # feedback dividers (top, bottom) of the three bucks, from the netlist
 DIVIDERS = {"1V0": ("R32", "R33"), "3V8": ("R34", "R35"), "5V6": ("R36", "R37")}
 L_NOM_UH = round(netlist.henries(NL.value("L5")) * 1e6, 6)      # "33u (APS0650M330A)"
-assert all(round(netlist.henries(NL.value(r)) * 1e6, 6) == L_NOM_UH for r in ("L5", "L6", "L7"))
+assert all(round(netlist.henries(NL.value(r)) * 1e6, 6) == L_NOM_UH for r in ("L5", "L6", "L7")), \
+    "the three bucks share one inductor value in this model: set L5, L6 and L7 together (`--set L5..L7=4.7u`)"
 L_DROP = 0.20                  # inductance 20 % low
 FSW = {"500 kHz": 500e3, "1.1 MHz": 1.1e6}
 
-# APS0650M330A, coilank-aps1040m330a-datasheet PDF page 6
-INDUCTOR = dict(part="APS0650M330A", manifest_id="coilank-aps1040m330a-datasheet", page=6,
-                L_uH=33.0, dcr_ohm=0.178, irms_a=2.32, isat_a=3.53)
-PEAK_FRAC, DC_FRAC = 0.60, 2.0 / 3.0
-LMR_RATING_A = 2.0             # ti-lmr51420 p1: 2 A converter
-LMR_ILIM = dict(min=2.7, typ=3.5, max=5.1)       # IHS_PK(OC), p5
-LMR_ILS_VALLEY = dict(min=1.7, typ=2.5, max=3.4)  # ILS_V(OC), p5/6
+# The APS0650 row of the netlist's inductance, coilank-aps-series-datasheet PDF page 6 (datasheet.py; 33 uH is the APS0650M330A
+# fitted today). A value with no row of the sheet stops the build: the inductor's DCR, Irms and Isat come from that row, not
+# from the 33 uH part (ana-12 step 7: `--set L5..L7=4.7u` takes the APS0650M4R7A row).
+if L_NOM_UH not in DS.APS0650:
+    raise SystemExit(f"loads: no APS0650 row for {L_NOM_UH:g} uH (coilank p6 lists {sorted(DS.APS0650)} uH)")
+_ROW = DS.APS0650[L_NOM_UH]
+INDUCTOR = dict(part=_ROW[0], manifest_id=DS.IND, page=6, L_uH=L_NOM_UH, dcr_ohm=_ROW[1], irms_a=_ROW[2], isat_a=_ROW[3])
+PEAK_FRAC, DC_FRAC = DS.PEAK_FRAC, DS.DC_FRAC
+LMR_RATING_A = DS.LMR_I_RATING             # ti-lmr51420 p1: 2 A converter
+LMR_ILIM = DS.LMR_ILIM                     # IHS_PK(OC), p5
+LMR_ILS_VALLEY = DS.LMR_ILS                # ILS_V(OC), p5/6
 PEAK_LIMIT_A = PEAK_FRAC * INDUCTOR["isat_a"]
 DC_LIMIT_A = min(DC_FRAC * INDUCTOR["irms_a"], LMR_RATING_A)
 LMR = "ti-lmr51420-datasheet"
@@ -89,8 +107,9 @@ EFF = {
 }
 EFF_SRC = {"fig7-1": "Fig. 7-1, 3.3 V out, 500 kHz", "fig7-3": "Fig. 7-3, 3.3 V out, 1.1 MHz",
            "fig7-2": "Fig. 7-2, 5 V out, 1.1 MHz"}
-EFF_USE = {"3V8": {"typ": "fig7-1", "max": "fig7-3"}, "5V6": {"typ": "fig7-2", "max": "fig7-2"},
-           "1V0": {"typ": "fig7-1", "max": "fig7-3"}}
+# the fitted bucks are 1.1 MHz parts (LMR51420YFDDCR): typical and maximum read the same 1.1 MHz curve
+EFF_USE = {"3V8": {"typ": "fig7-3", "max": "fig7-3"}, "5V6": {"typ": "fig7-2", "max": "fig7-2"},
+           "1V0": {"typ": "fig7-3", "max": "fig7-3"}}
 
 # current ratings of the parts that carry a load (rating in mA)
 RATING = {
@@ -150,15 +169,23 @@ def budget(rows, step3, floor):
     out = {}
     for which in ("typ", "max"):
         rails = {r: rail_ma(rows, r, which, step3, floor) for r in ("1V0", "3V8", "5V6")}
-        p_in, eff_used = {}, {}
+        p_in, eff_used, p_out, p_graph, p_cu, p_ic = {}, {}, {}, {}, {}, {}
         for rail, ma in rails.items():
-            e = eff(rail, which, ma / 1000)
+            i_a = ma / 1000
+            e = eff(rail, which, i_a)
             eff_used[rail] = round(e, 4)
-            p_in[rail] = vout(rail) * ma / 1000 / e
+            p_out[rail] = vout(rail) * i_a
+            p_graph[rail] = p_out[rail] / e                     # the graph's input power: converter + reference inductor
+            p_cu[rail] = i_a ** 2 * INDUCTOR["dcr_ohm"]         # the fitted inductor's copper, counted once, on top
+            p_in[rail] = p_graph[rail] + p_cu[rail]
+            p_ic[rail] = p_graph[rail] - p_out[rail]            # the converter's own loss: the graph's, no copper taken off
         direct = currents.total(rows, "12V", which, floor)
         p_sum = sum(p_in.values())
+        r4 = lambda d: {k: round(v, 4) for k, v in d.items()}
         out[which] = dict(rails_mA={k: round(v, 2) for k, v in rails.items()},
-                          buck_eff=eff_used, buck_pin_W={k: round(v, 4) for k, v in p_in.items()},
+                          buck_eff=eff_used, buck_pin_W=r4(p_in), buck_pout_W=r4(p_out), buck_graph_pin_W=r4(p_graph),
+                          buck_inductor_cu_W=r4(p_cu), buck_ic_loss_W=r4(p_ic),
+                          buck_eff_with_inductor={k: round(p_out[k] / p_in[k], 4) for k in p_in},
                           direct_12v_mA=round(direct, 2),
                           p_bucks_in_W=round(p_sum, 4),
                           i12_mA=round(p_sum / VIN * 1000 + direct, 1),
@@ -241,7 +268,11 @@ def build():
         overload="an overload that keeps FB above 40 % of VREF is limited cycle by cycle at the peak limit, "
                  "not hiccup; the inductor then carries up to the peak limit")
     out["efficiency"] = dict(points=EFF, source={k: [LMR, 7, v + ", FPWM, VIN 12 V, read from the graph"]
-                                                 for k, v in EFF_SRC.items()}, use=EFF_USE)
+                                                 for k, v in EFF_SRC.items()}, use=EFF_USE,
+                             curve_frequency="1.1 MHz: the fitted LMR51420YFDDCR (netlist MPN), not the 500 kHz curve",
+                             inductor_rule="input power = Pout / eta (graph, no stated inductor) + I^2 DCR of the fitted "
+                                           f"inductor ({INDUCTOR['dcr_ohm']} ohm max, coilank p6), counted once; the converter's "
+                                           "own loss is the graph's loss with nothing subtracted")
     out["budget"] = {"known": budget(rows, step3, False), "with_floor": budget(rows, step3, True)}
     out["ldo_loads_mA"] = ldo_loads(rows)
     out["ratings"] = RATING
@@ -256,7 +287,9 @@ def check(d):
         assert r["dc_typ_a"] <= r["dc_max_a"], rail
         assert r["dc_typ_with_floor_a"] >= r["dc_typ_a"] and r["dc_max_with_floor_a"] >= r["dc_max_a"], rail
         assert r["peak_worst_a"] >= r["dc_max_with_floor_a"], rail
-    assert abs(d["limits"]["peak_a"] - 2.118) < 1e-3 and abs(d["limits"]["dc_a"] - 1.5467) < 1e-3
+    ind = d["inductor"]       # the pass marks follow the inductor row of the sheet (33 uH today: 2.118 A and 1.547 A)
+    assert abs(d["limits"]["peak_a"] - PEAK_FRAC * ind["isat_a"]) < 1e-9
+    assert abs(d["limits"]["dc_a"] - min(DC_FRAC * ind["irms_a"], LMR_RATING_A)) < 1e-9
     assert d["peak_max_a"] == max(r["peak_worst_a"] for r in d["rails"].values())
     for x in d["budget"].values():
         for w in x.values():
@@ -288,11 +321,28 @@ def show(d):
     print(f"aps0650_ok = {d['aps0650_ok']}  peak_max_a = {d['peak_max_a']:.3f}  dc_max_a = {d['dc_max_a']:.3f}")
 
 
+def headlines(d):
+    out = [("inductor (APS0650 row)", d["inductor"]["part"], ""), ("peak limit, 60 % of Isat", d["limits"]["peak_a"], "A"),
+           ("DC limit", d["limits"]["dc_a"], "A")]
+    for rail, r in d["rails"].items():
+        out += [(f"{rail}: DC load, typical", r["dc_typ_with_floor_a"], "A"), (f"{rail}: DC load, maximum", r["dc_max_with_floor_a"], "A"),
+                (f"{rail}: inductor ripple, 1.1 MHz", r["ripple_pp_a"]["1.1 MHz"], "A pp"), (f"{rail}: peak, worst", r["peak_worst_a"], "A"),
+                (f"{rail}: peak within the pass mark", r["peak_ok"], ""), (f"{rail}: DC within the pass mark", r["dc_ok"], "")]
+    for w in ("typ", "max"):
+        b = d["budget"]["with_floor"][w]
+        out += [(f"12 V input, {w}: current at 12 V", b["i12_mA"], "mA"), (f"12 V input, {w}: current at {d['vin_min_v']} V", b["i12_at_min_supply_mA"], "mA"),
+                (f"12 V input, {w}: power", b["p12_W"], "W"), (f"12 V input, {w}: buck input power", b["p_bucks_in_W"], "W")]
+    out += [("FB11 margin at the lowest input", d["fb11"]["margin_mA"], "mA"), ("all three inductors pass", bool(d["aps0650_ok"]), "")]
+    for ldo, v in d["ldo_loads_mA"].items():
+        out.append((f"{ldo}: load, maximum with the PA floor", v["max_with_floor"], "mA"))
+    return out
+
+
+def main(argv=None):
+    a = whatif.parser(__doc__).parse_args(argv)
+    return whatif.run(a, name="loads", here=HERE, build=build, check=check, headlines=headlines,
+                      files=lambda d: {OUT: whatif.dumps(d)}, show=show)
+
+
 if __name__ == "__main__":
-    d = build()
-    OUT.write_text(json.dumps(d, indent=1, sort_keys=True) + "\n")
-    if "--show" in sys.argv:
-        show(d)
-    if "--check" in sys.argv:
-        check(d)
-        print("loads: check ok")
+    sys.exit(main())

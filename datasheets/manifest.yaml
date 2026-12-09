@@ -1571,9 +1571,9 @@ entries:
   sha256: e4cdc5145bae9fca862263b6e507c870e8449f897883eb843873f8d7c114093b
   licence: vendor copyright; not redistributed here
   commit: 'no'
-- id: coilank-aps1040m330a-datasheet
+- id: coilank-aps-series-datasheet
   kind: datasheet
-  title: Coilank APS1040M330A 33 uH power inductor (JLC C47327250; L5-L7 substitute candidate, par-09; the LCSC datasheet link returned an HTML page, so the user saves it from the JLC or LCSC part page)
+  title: Coilank APS series power inductor sheet (the APS0650M330A fitted at L5-L7, JLC C47327223, rows and land pattern on p.1 and p.6; and the APS1040M330A, JLC C47327250, option A; renamed from coilank-aps1040m330a-datasheet by ana-12 step 6 because the sheet covers the series; par-09; the LCSC datasheet link returned an HTML page, so the user saves it from the JLC or LCSC part page)
   url: https://www.lcsc.com/product-detail/C47327250.html
   access: form
   file: datasheets/files/coilank/aps1040m330a.pdf

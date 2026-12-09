@@ -53,7 +53,9 @@ finding P7 is answered in `docs/findings.md`.
 - Every pin into another rail's part has its worst-case level against the absolute maximum.
 - P7 ends confirmed, corrected or closed in `docs/findings.md`, with options.
 - BP-21 in docs/board-parameters.md carries this analysis's worst-case value and source.
-- The deck has no more than 25 slides.
+- The deck follows `docs/design-review-decks.md`, with its Methods section (a group of slides per
+  evaluation: what was done with the parts pictured, the model, the results, how to run and view
+  it); there is no slide cap.
 
 ## Out of scope
 - Signal integrity from the layout (no IBIS model on file; `layout-review` takes trace lengths).
@@ -68,3 +70,5 @@ finding P7 is answered in `docs/findings.md`.
 - 2026-12-08: amended to the 2-RX only (the user shelved the 1-RX, goal rx1-shelved); the 1-RX
   pins, AD9237 note and I5 left the scope, the timing is checked with the ported CLK divider and
   clamps, and BP-21 added to the records step.
+- 2026-12-08: the slide cap left the Acceptance (the user lifted it: "expanding it as needed");
+  the deck is graded against docs/design-review-decks.md with its Methods section.

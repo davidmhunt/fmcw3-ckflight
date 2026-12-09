@@ -12,11 +12,24 @@ ROOT = Path(__file__).resolve().parent.parent
 DECKS = sorted(p for p in (ROOT / "analysis").glob("*/deck.yaml")
                if (yaml.safe_load(p.read_text()) or {}).get("standard") == "design-review")
 ID = re.compile(r"\b(?:spec|ana|lay|par|rf|rx1|sim|fnd)-\d\d\b|\bREQ-\d\d\b|\bBP-\d\d\b"
-                r"|\b[a-z]+_[a-z]+(?:_[a-z0-9]+)+\b|\bC\d{4,}\b|\d\d:\d\d(?::\d\d)?\s*UTC|\b\w+/\w+\.(?:py|csv|md|yaml)\b")
+                r"|\b[a-z]+_[a-z]+(?:_[a-z0-9]+)+\b|\bC\d{4,}\b|\d\d:\d\d(?::\d\d)?\s*UTC|\b\w+/\w+\.(?:py|csv|md|yaml)\b"
+                r"|\b[PTN]\d{1,2}\b")   # a finding id of the register (P18): the body carries the result, not the id
+DECISION_COLUMNS = ("decision", "options", "cost", "consequence", "recommendation", "needed by", "evidence")
+# Decks built before the system picture, the corners slides and the decision table (ana-12 step 8) and the
+# directive that adds theirs; it removes its entry.
+SYSTEM_PENDING: dict[str, str] = {
+    "32_sequencing": "2026-12-09: the audit fix of ana-02 adds the system picture, corners and decision table",
+}
 TOPIC_TITLES = ("Level table", "Route ", "Table", "Outline")
 # Decks built before the methods rule (the user, 2026-12-08) and the directive that adds theirs;
-# that directive removes its entry.
-METHODS_PENDING = {"31_power": "ana-10 adds the power deck's methods slides"}
+# that directive removes its entry (ana-10 removed 31_power).
+METHODS_PENDING: dict[str, str] = {}
+# Decks built before the order "methods first, then results and decisions" and the named method
+# tags (the user, 2026-12-08) and the directive that reorders them; it removes its entry.
+ORDER_PENDING: dict[str, str] = {
+    "32_sequencing": "the audit fix of ana-02 reorders the sequencing deck",
+}
+RESULTS = "Results and decisions"
 
 
 def body_texts(slide):
@@ -34,23 +47,35 @@ def body_texts(slide):
     return [t for t in out if t]
 
 
-def main_slides(deck):
-    s = deck["slides"]
-    titles = [x.get("title") for x in s]
-    for end in ("Methods", "Backup"):
-        if end in titles:
-            return s[: titles.index(end)]
-    return s
-
-
-def method_slides(deck):
+def _methods_span(deck):
+    """(first, end) slide indices of the Methods section, or None. It runs from the "Methods" divider to the
+    "Results and decisions" divider (methods first, the user 2026-12-08) or, in a deck of the earlier order, to
+    "Backup"."""
     s = deck["slides"]
     titles = [x.get("title") for x in s]
     if "Methods" not in titles:
-        return []
-    a = titles.index("Methods") + 1
-    b = titles.index("Backup") if "Backup" in titles else len(s)
-    return s[a:b]
+        return None
+    a = titles.index("Methods")
+    ends = [titles.index(e) for e in (RESULTS, "Backup") if e in titles and titles.index(e) > a]
+    return a, (min(ends) if ends else len(s))
+
+
+def main_slides(deck):
+    """Every slide before Backup that is not in the Methods section."""
+    s = deck["slides"]
+    titles = [x.get("title") for x in s]
+    end = titles.index("Backup") if "Backup" in titles else len(s)
+    span = _methods_span(deck)
+    return [x for i, x in enumerate(s[:end]) if not (span and span[0] <= i < span[1])]
+
+
+def method_slides(deck):
+    span = _methods_span(deck)
+    return deck["slides"][span[0] + 1: span[1]] if span else []
+
+
+def has_methods(deck):
+    return not deck.get("reference") and not str(deck.get("methods", "")).startswith("none")
 
 
 def test_some_deck_follows_the_standard():
@@ -62,13 +87,20 @@ def test_opening_slides_and_backup(path):
     deck = yaml.safe_load(path.read_text())
     s = deck["slides"]
     assert s[0]["layout"] == "title" and str(s[0].get("subtitle", "")) == "Prepared by: David Hunt"
-    assert s[1]["title"].startswith("Purpose"), "slide 2 is Purpose and decisions needed"
-    assert s[2]["title"].startswith("Bottom line"), "slide 3 is the bottom line"
+    assert s[1]["title"].startswith("Purpose"), "slide 2 is the purpose"
     titles = [x.get("title") for x in s]
+    if has_methods(deck) and path.parent.name not in ORDER_PENDING:
+        # Methods first, then the results and the decisions (the user, 2026-12-08).
+        assert RESULTS in titles, f"a {RESULTS!r} divider follows the Methods section"
+        bottom = next(i for i, x in enumerate(titles) if str(x).startswith("Bottom line"))
+        risks = next(i for i, x in enumerate(titles) if str(x).startswith("Risks and actions"))
+        assert titles.index("Methods") < titles.index(RESULTS) < bottom < risks < titles.index("Backup")
+        assert bottom == titles.index(RESULTS) + 1, "the bottom line opens the results"
+    else:
+        assert s[2]["title"].startswith("Bottom line"), "slide 3 is the bottom line"
     assert "Backup" in titles, "a Backup divider ends the main deck"
     assert any(str(t).startswith("Risks and actions") for t in titles)
-    if not deck.get("reference"):  # reference decks keep one slide per part or decision (the user, 2026-12-08)
-        assert len(main_slides(deck)) <= 30
+    # No slide cap for now (the user, 2026-12-08: expand as needed for depth).
 
 
 @pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
@@ -88,7 +120,8 @@ def test_main_slides_read_as_a_review(path):
 
 @pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
 def test_methods_section(path):
-    """A group of slides per evaluation between Risks and actions and Backup (the user, 2026-12-08)."""
+    """A group of slides per evaluation, ahead of the results and decisions, each tagged with its number and a
+    one- or two-word name (the user, 2026-12-08)."""
     deck = yaml.safe_load(path.read_text())
     if path.parent.name in METHODS_PENDING:
         pytest.skip(f"methods slides pending: {METHODS_PENDING[path.parent.name]}")
@@ -98,15 +131,191 @@ def test_methods_section(path):
         assert len(str(deck["methods"]).strip()) > len("none"), "methods: none needs its reason"
         return
     titles = [x.get("title") for x in deck["slides"]]
-    assert "Methods" in titles, "a Methods divider follows Risks and actions"
-    risks = next(i for i, t in enumerate(titles) if str(t).startswith("Risks and actions"))
-    assert risks < titles.index("Methods") < titles.index("Backup")
+    assert "Methods" in titles, "a Methods divider opens the methods section"
+    assert titles.index("Methods") < titles.index("Backup")
+    named = path.parent.name not in ORDER_PENDING
     groups = {}
     for sl in method_slides(deck):
         tag = str(sl.get("tag", ""))
         assert re.match(r"Method \d+", tag), f"{sl.get('title')!r}: method slide without a 'Method N' tag"
+        if named:
+            assert re.fullmatch(r"Method \d+: \S+(?: \S+){0,2}", tag), \
+                f"{sl.get('title')!r}: the tag names the method in a word or two ('Method 3: Regulators'), not {tag!r}"
         groups.setdefault(tag, []).append(sl)
     assert groups, "at least one evaluation"
     for tag, sls in groups.items():
         assert any(x["layout"] == "steps" for x in sls), f"{tag}: no how-to-run slide (steps layout)"
         assert any(x.get("figure") for x in sls), f"{tag}: no picture of the parts or diagram"
+
+
+def _results_deck(path):
+    """The deck, or None when it is exempt from the results-section checks (a reference deck, one without methods,
+    or one of the pending lists)."""
+    deck = yaml.safe_load(path.read_text())
+    name = path.parent.name
+    if not has_methods(deck) or name in ORDER_PENDING or name in SYSTEM_PENDING:
+        return None
+    return deck
+
+
+def _status_words(slide):
+    return [str(x) for x in slide.get("pills", []) or []]
+
+
+@pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
+def test_system_picture_corners_and_decisions(path):
+    """A system picture and the corner slides ahead of the results; a decision table with the cost and the
+    consequence of each option, the recommendation, when it is needed and the evidence."""
+    deck = _results_deck(path)
+    if deck is None:
+        pytest.skip("pending or exempt")
+    s = deck["slides"]
+    titles = [str(x.get("title", "")) for x in s]
+    sysp = [x for x in s if str(x.get("title", "")).startswith("System picture")]
+    assert sysp and sysp[0].get("figure"), "a 'System picture' slide with a drawn figure"
+    corners = [x for x in s if str(x.get("title", "")).startswith("Corners")]
+    assert len(corners) >= 2, "a 'Corners' slide for the parameters varied and one for the anchor"
+    assert any("anchor" in t.lower() for t in titles if t.startswith("Corners")), "a corner slide with the anchor"
+    assert max(i for i, t in enumerate(titles) if t.startswith(("System picture", "Corners"))) < titles.index("Methods")
+    dec = [x for x in s if str(x.get("title", "")).startswith("Decisions")]
+    assert dec, "a decision table titled 'Decisions'"
+    head = " | ".join(str(h) for h in dec[0]["head"]).lower()
+    for col in DECISION_COLUMNS:
+        assert col in head, f"decision table: no {col!r} column in {head!r}"
+    assert titles.index("Bottom line (2 of 2)") < titles.index(dec[0]["title"]) if "Bottom line (2 of 2)" in titles else True
+
+
+@pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
+def test_one_status_per_slide(path):
+    """A slide has one status (a 'Result:' pill or chip); a Meets slide carries no Gap row."""
+    deck = _results_deck(path)
+    if deck is None:
+        pytest.skip("pending or exempt")
+    for sl in main_slides(deck):
+        results = [str(r[0]) for r in (sl.get("rows") or []) if not isinstance(r, dict) and r and str(r[0]).startswith("Result")]
+        chips = [x for x in (sl.get("chips") or [])]
+        assert len(results) <= 1 and len(chips) <= 1, f"{sl.get('title')!r}: more than one status"
+        pills = [p for p in _status_words(sl) if str(p).startswith("Result")]
+        assert len(pills) <= 1, f"{sl.get('title')!r}: more than one status pill"
+        if slide_status(sl) == "Meets":
+            for r in sl.get("rows") or []:
+                if not isinstance(r, dict):
+                    assert not any(str(c).split(" ")[0] == "Gap" for c in r), f"{sl.get('title')!r}: a Meets slide holds a Gap row"
+
+
+STATUS_PENDING: dict[str, str] = {}   # a deck that fails the Meets check: "date: why" (like METHODS_PENDING)
+
+
+def slide_status(sl):
+    """The status of a slide where the decks put it: a 'status' key, a 'Result: X' pill, or a note starting
+    'Result: X'."""
+    if sl.get("status"):
+        return str(sl["status"])
+    for t in list(sl.get("pills") or []) + [sl.get("note", "")]:
+        m = re.match(r"\s*Result:\s*(Meets|Marginal|Gap|Not checked yet|Decision needed|Information)", str(t))
+        if m:
+            return m.group(1)
+    return None
+
+
+def _decision_table(deck):
+    """{number: row} of the 'Decisions' table; the first cell reads '3. The question'."""
+    s = deck["slides"]
+    dec = next((x for x in s if str(x.get("title", "")).startswith("Decisions")), None)
+    out = {}
+    for r in (dec or {}).get("rows", []) or []:
+        m = re.match(r"(\d+)\.", str(r[0]))
+        if m:
+            out[int(m.group(1))] = r
+    return out
+
+
+def _slide_groups(deck):
+    """Slide numbers (1-based) that share a bottom-line row: its 'Slides 25, 26' evidence."""
+    groups = []
+    for x in deck["slides"]:
+        if str(x.get("title", "")).startswith("Bottom line") and x["layout"] == "outline":
+            for r in x["rows"]:
+                ev = str((r.get("bought") or {}).get("small", "")) if isinstance(r, dict) else ""
+                nums = {int(n) for n in re.findall(r"\d+", ev)}
+                if nums:
+                    groups.append(nums)
+    return groups
+
+
+@pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
+def test_a_meets_slide_is_checked_where_the_status_is(path):
+    """The status is read from the pill or the note, so the check runs: deck 31 has Meets slides, and no Gap row is on one."""
+    deck = _results_deck(path)
+    if deck is None:
+        pytest.skip("pending or exempt")
+    if path.parent.name in STATUS_PENDING:
+        pytest.skip(f"status check pending: {STATUS_PENDING[path.parent.name]}")
+    statuses = [slide_status(x) for x in main_slides(deck)]
+    assert any(statuses), "no slide carries a 'Result: <status>' (pill or note): the status check would run on nothing"
+
+
+@pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
+def test_decision_references_name_their_row(path):
+    """Every '(decision N)' on a slide is the row of the decision table whose evidence is that slide, or a slide
+    of the same bottom-line row (the dependents listed under it)."""
+    deck = _results_deck(path)
+    if deck is None:
+        pytest.skip("pending or exempt")
+    table = _decision_table(deck)
+    groups = _slide_groups(deck)
+    for i, sl in enumerate(deck["slides"], 1):
+        if str(sl.get("title", "")).startswith("Decisions"):
+            continue
+        for t in body_texts(sl) + [str(sl.get("note", ""))]:
+            for n in re.findall(r"\(decision (\d+)", t):
+                n = int(n)
+                assert n in table, f"slide {i} {sl.get('title')!r}: decision {n} is not a row of the decision table {sorted(table)}"
+                m = re.search(r"Slide (\d+)", str(table[n][-1]))
+                assert m, f"decision {n}: its evidence cell names no slide"
+                ev = int(m.group(1))
+                same = i == ev or any(i in g and ev in g for g in groups)
+                assert same, (f"slide {i} {sl.get('title')!r} says 'decision {n}' ({table[n][0]!r}), whose evidence is slide {ev}, "
+                              "not this slide or one of its bottom-line row")
+
+
+@pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
+def test_method_references_point_into_the_methods_section(path):
+    """'Method N: name, slide K' points at a slide of the Methods section (between its divider and the results
+    divider) that carries the tag 'Method N'."""
+    deck = _results_deck(path)
+    if deck is None:
+        pytest.skip("pending or exempt")
+    span = _methods_span(deck)
+    assert span
+    found = 0
+    for i, sl in enumerate(deck["slides"], 1):
+        for t in body_texts(sl):
+            for n, k in re.findall(r"Method (\d+)[^,;]*, slide (\d+)", t):
+                found += 1
+                k = int(k)
+                assert span[0] + 1 < k <= span[1], f"slide {i}: 'Method {n}, slide {k}' is outside the Methods section {span[0] + 2} to {span[1]}"
+                assert str(deck["slides"][k - 1].get("tag", "")).startswith(f"Method {n}"), \
+                    f"slide {i}: slide {k} does not carry the tag 'Method {n}'"
+    assert found, "no 'Method N, slide K' reference to check"
+
+
+@pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
+def test_every_gap_row_is_in_risks_and_actions(path):
+    """Each Gap or Not-checked-yet row of the bottom line has its row number in the Risks and actions table."""
+    deck = _results_deck(path)
+    if deck is None:
+        pytest.skip("pending or exempt")
+    s = deck["slides"]
+    gaps = set()
+    for x in s:
+        if str(x.get("title", "")).startswith("Bottom line") and x["layout"] == "outline":
+            for r in x["rows"]:
+                if str(r.get("change")) in ("Gap", "Not checked yet"):
+                    gaps.add(str(r["n"]))
+    assert gaps, "the bottom line has rows"
+    risks = [x for x in s if str(x.get("title", "")).startswith("Risks and actions")]
+    assert risks
+    rows = [str(r[1]) for x in risks for r in x["rows"]]
+    listed = {n.strip() for cell in rows for n in re.split(r"[,;/ ]+", cell) if n.strip()}
+    assert gaps <= listed, f"bottom-line rows missing from Risks and actions: {sorted(gaps - listed)}"

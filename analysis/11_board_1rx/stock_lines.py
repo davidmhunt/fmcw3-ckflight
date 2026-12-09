@@ -87,7 +87,7 @@ INDUCTORS = [
     ("SRR6038-330Y", "C2041395", 0.30, 1.20, "bourns-srr6038-datasheet p.1 (Isat 1.20 A)"),
     ("CDRH6D28NP-330NC", "C313052", 0.30, 0.97, "sumida-cdrh6d28-datasheet p.2 (rated 0.97 A, "
                                               "inductance down to 65 percent)"),
-    ("APS1040M330A", "C47327250", 0.20, 5.05, "coilank-aps1040m330a-datasheet p.8 (Isat 5.05 A typ, "
+    ("APS1040M330A", "C47327250", 0.20, 5.05, "coilank-aps-series-datasheet p.8 (Isat 5.05 A typ, "
                                              "40 percent drop)"),
     ("SMS0650-330MT", "C5127476", 0.20, 3.3, "JLC listing only (no datasheet on file)"),
     ("FCH0650-330M", "C20415540", 0.20, 3.2, "JLC listing only (no datasheet on file)"),
@@ -264,7 +264,7 @@ OPTIONS = {
     "L5": dict(refs="L5;L6;L7", options=[
         dict(id="A", lcsc="C47327250", label="APS1040M330A (11.5 x 10 mm)", cls="footprint change",
              why="the only 33 uH part whose Isat (5.05 A) is near the LMR51420 limit",
-             cites=[("coilank-aps1040m330a-datasheet", 8), ("ti-lmr51420-datasheet", 5),
+             cites=[("coilank-aps-series-datasheet", 8), ("ti-lmr51420-datasheet", 5),
                     ("ti-lmr51420-datasheet", 18)],
              check="inductor_check: Isat 5.05 A above the 3.5 A typ and below the 5.1 A max high-side "
                    "peak limit (p.5); p.18 asks for Isat above the peak limit; well above the 2 A "

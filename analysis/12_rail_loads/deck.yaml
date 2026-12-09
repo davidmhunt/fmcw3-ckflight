@@ -10,7 +10,7 @@ slides:
   - layout: table
     title: "Peak and DC load against the pass marks"
     table: summary.csv
-    note: Peak = DC max + ripple/2, ripple at 500 kHz (the worse of the two suffixes) with L 20 % low (26.4 uH), VIN 12 V, ti-lmr51420 equation 10 (p18). Pass marks are 60 % of Isat 3.53 A = 2.12 A for the peak and 2/3 of Irms 2.32 A = 1.55 A for DC (coilank-aps1040m330a-datasheet p6 and p1). Cu loss is I typ squared times the 178 mohm maximum DCR.
+    note: Peak = DC max + ripple/2, ripple at 500 kHz (the worse of the two suffixes) with L 20 % low (26.4 uH), VIN 12 V, ti-lmr51420 equation 10 (p18). Pass marks are 60 % of Isat 3.53 A = 2.12 A for the peak and 2/3 of Irms 2.32 A = 1.55 A for DC (coilank-aps-series-datasheet p6 and p1). Cu loss is I typ squared times the 178 mohm maximum DCR.
   - layout: figure
     title: "Worst case against Isat and Irms"
     figure: peak_vs_limit.png

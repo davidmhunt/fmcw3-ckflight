@@ -890,7 +890,7 @@ def test_findings_p3_confirmed_and_new_rows_and_options_each_have_a_result():
     assert by["P3"]["status"] == "confirmed" and "52.0" in by["P3"]["evidence"]
     for opt in ("C97 at 100 nF", "C96 and C99 at 100 nF"):
         assert opt in by["P3"]["evidence"] or opt.replace(" at 100 nF", "") in by["P3"]["evidence"]
-    assert {"P14", "P15", "P16"} <= set(by)
+    assert {"P23", "P24", "P25"} <= set(by)
     assert "docs/findings.md" and (ROOT / "docs" / "findings.md").read_text().count("| P3 |") >= 1
 
 

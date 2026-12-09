@@ -59,7 +59,9 @@ are answered in `docs/findings.md`.
 - I1 and I3 each end confirmed, corrected or closed in `docs/findings.md`, with options.
 - BP-09, BP-10, BP-12 to BP-15, BP-18 to BP-21 and BP-24 to BP-26 in docs/board-parameters.md
   carry this analysis's worst-case value and source.
-- The deck has no more than 25 slides.
+- The deck follows `docs/design-review-decks.md`, with its Methods section (a group of slides per
+  evaluation: what was done with the parts pictured, the model, the results, how to run and view
+  it); there is no slide cap.
 
 ## Out of scope
 - The RF chain ahead of the mixer output (ana-03). Phase noise (ana-06). Supply-borne spurs (ana-05).
@@ -72,3 +74,5 @@ are answered in `docs/findings.md`.
 - 2026-12-08: amended to the 2-RX only (the user shelved the 1-RX, goal rx1-shelved); the 1-RX
   netlist, LT6231 and AD9237 dropped, and BP-09, 10, 12 to 15, 18 to 21 and 24 to 26 added to the
   records step.
+- 2026-12-08: the slide cap left the Acceptance (the user lifted it: "expanding it as needed");
+  the deck is graded against docs/design-review-decks.md with its Methods section.

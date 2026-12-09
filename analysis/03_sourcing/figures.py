@@ -170,7 +170,7 @@ LINES = [
              ev="bourns-srr6038-datasheet p1"),
         dict(how="JLC substitute, DESIGN CHANGE", part="APS1040M330A C47327250, JLC stock 19638", price=0.241,
              lead="JLC stock", work="11x10 mm body, board room; Isat 4.4/5.0 A; LMR51420 analysis (choice 4)",
-             ev="coilank-aps1040m330a-datasheet p8 (33 uH, 91 mohm, Irms 4.44 A, Isat 5.05 A); par-03 choice 4"),
+             ev="coilank-aps-series-datasheet p8 (33 uH, 91 mohm, Irms 4.44 A, Isat 5.05 A); par-03 choice 4"),
     ]),
     dict(refs="D1;D2;D3;D5;D6;D7", title="LEDs D1-D3, D5-D7 (0603; no colour or part number)", per=6, routes=[
         dict(how="JLC stock, decision alone", part="KT-0603R red C2286 (Basic), JLC stock 8412802", price=0.008,

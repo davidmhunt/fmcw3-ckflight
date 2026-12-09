@@ -617,7 +617,7 @@ def tables():
     write("pins.csv", ["Variant", "Analog up", "Analog removal", "CLK up", "CLK removal", "OE SHDN up", "OE SHDN removal", "Analog clamp (mA)"], prow)
     write("corrections.csv", ["Row of the change record", "Statement (1-RX, rx1-05)", "Was", "Now on the 2-RX"], corrections())
     write("findings.csv", ["ID", "Status", "Sev", "What"], [[i, register[i]["status"], register[i]["severity"], register[i]["what"]]
-                                                           for i in ("P3", "P14", "P15", "N4", "N5", "N6") if i in register])
+                                                           for i in ("P3", "P23", "P24", "N4", "N5", "N6") if i in register])
 
 
 def corrections():
@@ -696,7 +696,7 @@ def deck():
         ["Recommendation", "Accept, and record it. The first power-up with a scope on 3V3D shows the real ramp."],
         ["Status", "Open: new finding."]],
         "ramps.png", "Ramp time of each FPGA rail against the 0.2 to 50 ms window.",
-        "amd-ds181-artix7-datasheet Table 7 p.9; st-ld39200-datasheet p.13 Figure 23; analysis/32_sequencing/sim/powerup.json; docs/findings.md P14", val_w=5.0)
+        "amd-ds181-artix7-datasheet Table 7 p.9; st-ld39200-datasheet p.13 Figure 23; analysis/32_sequencing/sim/powerup.json; docs/findings.md P23", val_w=5.0)
     item("pins", f"ADC pins go {F['ain_up_over']} V over their limit as built", TAG_12V, GAP, [
         ["Finding", f"While 3V0 (the converter's supply) is down, nine pins are driven: at power-up the analog inputs go {F['ain_up_over']} V over VDD + 0.3 V for {F['ain_up_ms']} ms; "
                     f"at 12 V removal they go {F['ain_dn_over']} V, CLK {F['clk_dn_over']} V and OE and SHDN {F['ctl_dn_over']} V over."],
@@ -747,7 +747,7 @@ def deck():
         ["Recommendation", "Accept: the order is the sheet's recommendation, not an absolute rating."],
         ["Status", "Open: new finding."]],
         "order.png", "Time each FPGA rail reaches 90 %, over the corner set; the line is the 12 V removal.",
-        "amd-ds181-artix7-datasheet p.8, p.9; analysis/32_sequencing/sim/powerup.json; docs/findings.md P15", val_w=5.0)
+        "amd-ds181-artix7-datasheet p.8, p.9; analysis/32_sequencing/sim/powerup.json; docs/findings.md P24", val_w=5.0)
     item("c97", "A 100 nF bypass brings 1V8 inside its window", TAG_AMBIENT, MEETS, [
         ["Finding", f"C97 at {F['c_opt_nf']} nF: 1V8 ramp {F['c97_ramp_lo']} to {F['c97_ramp_hi']} ms, 90 % at {F['c97_t90_hi']} ms at most (as built {F['base_t90_hi']} ms)."],
         ["Why", "Only C97 matters for 1V8. The same change on C96 (5 V) or C99 (3V3A) has no sequencing benefit: those rails have no ramp limit."],

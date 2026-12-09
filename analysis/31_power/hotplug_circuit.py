@@ -15,9 +15,10 @@ Two circuits, the two nodes of the model:
 Model part -> KiCad refdes (sheet `power`): adapter = the supply behind CON2 (V1); Lcable and Rcable = the adapter's lead and
 the jack contact of CON2 (assumed, not on file: `ASSUME` of input12v.py); Cxx = the capacitor of that refdes.
 
-LTspice is not installed here, so the .asc has been checked by its geometry (the reader below) and not opened in LTspice, and
-the .cir has not been run in LTspice; the numbers of the report come from the model of input12v.py, which the test re-derives
-from the committed .cir. Open the schematic with `./run --sim-gui ltspice analysis/31_power/sim/hotplug_input.asc`.
+The .asc has been checked by its geometry (the reader below), not opened in LTspice. The .cir has been run in LTspice (Wine,
+the fmcw3-sim image) over the assumed cable range by hotplug_ltspice.py (ana-12 step 5): its peaks agree with the model of
+input12v.py to 0.7 % (sim/hotplug_ltspice.json); the test re-derives the model from the committed .cir. Open the schematic
+with `./run --sim-gui ltspice analysis/31_power/sim/hotplug_input.asc`.
 
 Run: ./run python3 analysis/31_power/hotplug_circuit.py [--check]     (writes sim/hotplug_*.cir and sim/hotplug_*.asc)
 """
@@ -31,10 +32,13 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "analysis" / "17_rf_chain"))
+import whatif  # noqa: E402
+
+whatif.early(__doc__)
 import input12v as I  # noqa: E402
 import passives_asc as PA  # noqa: E402
 
-SIM = HERE / "sim"
+SIM = whatif.data_dir(HERE) / "sim"            # sim/, or the scratch folder of a `--set` run (tools/whatif.py)
 Q_GRID_V = list(range(0, 51))              # volts at which the charge table is written
 CIRCUITS = {
     "jack": dict(curve=["C64"], flat=[]),
@@ -146,27 +150,27 @@ def paths(key):
     return SIM / f"hotplug_{key}.cir", SIM / f"hotplug_{key}.asc"
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true")
-    a = ap.parse_args()
+def build():
     bad = I.check_expected()
     if bad:
         sys.exit("netlist differs from the model: " + "; ".join(bad))
-    ok = True
-    for key in CIRCUITS:
-        for p, text in zip(paths(key), (cir_text(key), asc_text(key))):
-            if a.check:
-                if not p.exists() or p.read_text() != text:
-                    print(f"{p} is stale")
-                    ok = False
-            else:
-                p.write_text(text)
-                print("wrote", p.relative_to(ROOT))
-    if a.check:
-        print("hotplug_circuit: check ok" if ok else "hotplug_circuit: stale")
-        sys.exit(0 if ok else 1)
+    return {p: text for key in CIRCUITS for p, text in zip(paths(key), (cir_text(key), asc_text(key)))}
+
+
+def headlines(snap):
+    """One row per file: its size and a short hash, so a changed circuit shows as changed beside the committed one."""
+    import hashlib  # noqa: PLC0415
+    out = []
+    for name, text in sorted(snap.items()):
+        out += [(f"{name}: lines", len(text.splitlines()), ""), (f"{name}: hash", hashlib.sha1(text.encode()).hexdigest()[:8], "")]
+    return out
+
+
+def main(argv=None):
+    a = whatif.parser(__doc__).parse_args(argv)
+    return whatif.run(a, name="hotplug_circuit", here=HERE, build=build, check=lambda d: True, headlines=headlines,
+                      snapshot=lambda texts: texts, files=lambda d: d)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

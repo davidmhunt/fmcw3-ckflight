@@ -1,279 +1,523 @@
 {
+ "anchor": {
+  "ambient_c": 25.0,
+  "copper": "typ",
+  "duties": {
+   "0.5": {
+    "board_w": 5.62,
+    "by_h": {
+     "10": {
+      "board_avg_c": 81.7,
+      "least_margin": [
+       "U30",
+       11.8
+      ],
+      "over_limit": [],
+      "tj_c": {
+       "U14": 116.0,
+       "U17": 87.6,
+       "U18": 88.7,
+       "U19": 90.0,
+       "U20": 93.4,
+       "U21": 84.1,
+       "U22": 87.6,
+       "U23": 85.9,
+       "U24": 83.6,
+       "U25": 84.5,
+       "U30": 88.2,
+       "U39": 89.1,
+       "U8": 85.4
+      },
+      "u30_over_c_grade_limit": true
+     },
+     "15": {
+      "board_avg_c": 62.8,
+      "least_margin": [
+       "U30",
+       30.8
+      ],
+      "over_limit": [],
+      "tj_c": {
+       "U14": 96.9,
+       "U17": 68.6,
+       "U18": 69.8,
+       "U19": 71.0,
+       "U20": 74.4,
+       "U21": 65.1,
+       "U22": 68.6,
+       "U23": 66.9,
+       "U24": 64.6,
+       "U25": 65.5,
+       "U30": 69.2,
+       "U39": 70.1,
+       "U8": 66.5
+      },
+      "u30_over_c_grade_limit": false
+     },
+     "7": {
+      "board_avg_c": 106.1,
+      "least_margin": [
+       "U30",
+       -12.7
+      ],
+      "over_limit": [
+       "U30"
+      ],
+      "tj_c": {
+       "U14": 140.4,
+       "U17": 111.9,
+       "U18": 113.1,
+       "U19": 114.4,
+       "U20": 117.7,
+       "U21": 108.5,
+       "U22": 112.0,
+       "U23": 110.2,
+       "U24": 107.9,
+       "U25": 108.8,
+       "U30": 112.7,
+       "U39": 113.5,
+       "U8": 109.8
+      },
+      "u30_over_c_grade_limit": true
+     }
+    },
+    "pa_w": 1.221
+   },
+   "1": {
+    "board_w": 7.165,
+    "by_h": {
+     "10": {
+      "board_avg_c": 97.3,
+      "least_margin": [
+       "U30",
+       -3.8
+      ],
+      "over_limit": [
+       "U30"
+      ],
+      "tj_c": {
+       "U14": 165.7,
+       "U17": 103.5,
+       "U18": 104.5,
+       "U19": 109.9,
+       "U20": 109.6,
+       "U21": 100.4,
+       "U22": 105.9,
+       "U23": 101.5,
+       "U24": 99.8,
+       "U25": 100.4,
+       "U30": 103.8,
+       "U39": 105.2,
+       "U8": 101.2
+      },
+      "u30_over_c_grade_limit": true
+     },
+     "15": {
+      "board_avg_c": 73.2,
+      "least_margin": [
+       "U30",
+       20.4
+      ],
+      "over_limit": [],
+      "tj_c": {
+       "U14": 141.4,
+       "U17": 79.4,
+       "U18": 80.3,
+       "U19": 85.7,
+       "U20": 85.4,
+       "U21": 76.2,
+       "U22": 81.7,
+       "U23": 77.3,
+       "U24": 75.7,
+       "U25": 76.2,
+       "U30": 79.6,
+       "U39": 81.0,
+       "U8": 77.0
+      },
+      "u30_over_c_grade_limit": false
+     },
+     "7": {
+      "board_avg_c": 128.3,
+      "least_margin": [
+       "U30",
+       -35.0
+      ],
+      "over_limit": [
+       "U14",
+       "U20",
+       "U21",
+       "U22",
+       "U23",
+       "U24",
+       "U25",
+       "U30",
+       "U39",
+       "U8"
+      ],
+      "tj_c": {
+       "U14": 196.9,
+       "U17": 134.6,
+       "U18": 135.5,
+       "U19": 141.0,
+       "U20": 140.7,
+       "U21": 131.5,
+       "U22": 136.9,
+       "U23": 132.5,
+       "U24": 130.9,
+       "U25": 131.4,
+       "U30": 135.0,
+       "U39": 136.2,
+       "U8": 132.2
+      },
+      "u30_over_c_grade_limit": true
+     }
+    },
+    "pa_w": 2.442
+   }
+  },
+  "parts_limits": {
+   "U14": 170.0,
+   "U17": 150.0,
+   "U18": 150.0,
+   "U19": 150.0,
+   "U20": 125.0,
+   "U21": 125.0,
+   "U22": 125.0,
+   "U23": 125.0,
+   "U24": 125.0,
+   "U25": 125.0,
+   "U30": 100.0,
+   "U39": 125.0,
+   "U8": 125.0
+  }
+ },
  "board_rise": {
   "typ": {
-   "avg_c": 65.4
+   "avg_c": 72.3
   },
   "worst": {
-   "avg_c": 114.9
+   "avg_c": 127.2
   }
  },
  "cases": {
   "typ": {
-   "board_avg_rise_c": 65.4,
-   "board_total_w": 6.476,
+   "board_avg_rise_c": 72.3,
+   "board_total_w": 7.165,
    "by_ambient": {
     "goal": {
      "U14": {
-      "margin_c": -45.5,
-      "p_w": 2.3246,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 0.0,
-      "rise_package_c": 45.1,
-      "rise_spreading_c": 20.0,
-      "t_plate_c": 170.4,
-      "tj_c": 215.5
+      "in_range": false,
+      "margin_c": -55.7,
+      "p_w": 2.4415,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 0.1,
+      "rise_package_c": 47.4,
+      "rise_spreading_c": 21.0,
+      "t_plate_c": 178.4,
+      "tj_c": 225.7,
+      "tj_report": "above 175"
      },
      "U17": {
-      "margin_c": -7.0,
-      "p_w": 0.056,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 1.2,
-      "rise_package_c": 4.8,
-      "rise_spreading_c": 0.6,
-      "t_plate_c": 152.2,
-      "tj_c": 157.0
+      "in_range": true,
+      "margin_c": -13.5,
+      "p_w": 0.1411,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 1.4,
+      "rise_package_c": 3.3,
+      "rise_spreading_c": 1.6,
+      "t_plate_c": 160.3,
+      "tj_c": 163.5,
+      "tj_report": "164"
      },
      "U18": {
-      "margin_c": -9.5,
-      "p_w": 0.0888,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 0.6,
-      "rise_package_c": 7.5,
-      "rise_spreading_c": 1.0,
-      "t_plate_c": 151.9,
-      "tj_c": 159.5
+      "in_range": true,
+      "margin_c": -14.5,
+      "p_w": 0.1857,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 0.8,
+      "rise_package_c": 4.3,
+      "rise_spreading_c": 2.0,
+      "t_plate_c": 160.1,
+      "tj_c": 164.5,
+      "tj_report": "164"
      },
      "U19": {
-      "margin_c": -22.8,
-      "p_w": 0.2159,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 1.6,
-      "rise_package_c": 18.3,
-      "rise_spreading_c": 2.4,
-      "t_plate_c": 154.4,
-      "tj_c": 172.8
+      "in_range": true,
+      "margin_c": -19.9,
+      "p_w": 0.3147,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 1.8,
+      "rise_package_c": 7.3,
+      "rise_spreading_c": 3.5,
+      "t_plate_c": 162.6,
+      "tj_c": 169.9,
+      "tj_report": "170"
      },
      "U20": {
-      "margin_c": -37.6,
+      "in_range": true,
+      "margin_c": -44.6,
       "p_w": 0.1329,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 2.6,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 2.7,
       "rise_package_c": 8.1,
       "rise_spreading_c": 1.5,
-      "t_plate_c": 154.4,
-      "tj_c": 162.6
+      "t_plate_c": 161.5,
+      "tj_c": 169.6,
+      "tj_report": "170"
      },
      "U21": {
-      "margin_c": -28.3,
+      "in_range": true,
+      "margin_c": -35.4,
       "p_w": 0.0039,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 2.7,
-      "rise_package_c": 0.2,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 2.9,
+      "rise_package_c": 0.1,
       "rise_spreading_c": 0.0,
-      "t_plate_c": 153.1,
-      "tj_c": 153.3
+      "t_plate_c": 160.3,
+      "tj_c": 160.4,
+      "tj_report": "160"
      },
      "U22": {
-      "margin_c": -33.6,
+      "in_range": true,
+      "margin_c": -40.9,
       "p_w": 0.4466,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 1.6,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 1.9,
       "rise_package_c": 2.8,
       "rise_spreading_c": 3.8,
-      "t_plate_c": 155.8,
-      "tj_c": 158.6
+      "t_plate_c": 163.1,
+      "tj_c": 165.9,
+      "tj_report": "166"
      },
      "U23": {
-      "margin_c": -29.1,
+      "in_range": true,
+      "margin_c": -36.5,
       "p_w": 0.1921,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 0.5,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 0.9,
       "rise_package_c": 1.6,
       "rise_spreading_c": 1.6,
-      "t_plate_c": 152.5,
-      "tj_c": 154.1
+      "t_plate_c": 159.9,
+      "tj_c": 161.5,
+      "tj_report": "161"
      },
      "U24": {
-      "margin_c": -27.6,
+      "in_range": true,
+      "margin_c": -34.8,
       "p_w": 0.0174,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 2.0,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 2.2,
       "rise_package_c": 0.1,
       "rise_spreading_c": 0.1,
-      "t_plate_c": 152.5,
-      "tj_c": 152.6
+      "t_plate_c": 159.7,
+      "tj_c": 159.8,
+      "tj_report": "160"
      },
      "U25": {
-      "margin_c": -28.1,
+      "in_range": true,
+      "margin_c": -35.4,
       "p_w": 0.0534,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 1.4,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 1.7,
       "rise_package_c": 0.8,
       "rise_spreading_c": 0.5,
-      "t_plate_c": 152.3,
-      "tj_c": 153.1
+      "t_plate_c": 159.6,
+      "tj_c": 160.4,
+      "tj_report": "160"
      },
      "U30": {
-      "margin_c": -53.8,
-      "p_w": 0.314,
-      "rise_avg_c": 65.4,
+      "in_range": true,
+      "margin_c": -63.8,
+      "p_w": 0.5832,
+      "rise_avg_c": 72.3,
       "rise_neighbours_c": 0.2,
-      "rise_package_c": 2.0,
-      "rise_spreading_c": 1.2,
-      "t_plate_c": 151.8,
-      "tj_c": 153.8
+      "rise_package_c": 4.0,
+      "rise_spreading_c": 2.3,
+      "t_plate_c": 159.8,
+      "tj_c": 163.8,
+      "tj_report": "164"
      },
      "U39": {
-      "margin_c": -33.2,
+      "in_range": true,
+      "margin_c": -40.2,
       "p_w": 0.0636,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 2.8,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 2.9,
       "rise_package_c": 4.2,
       "rise_spreading_c": 0.7,
-      "t_plate_c": 153.9,
-      "tj_c": 158.2
+      "t_plate_c": 160.9,
+      "tj_c": 165.2,
+      "tj_report": "165"
      },
      "U8": {
-      "margin_c": -29.2,
+      "in_range": true,
+      "margin_c": -36.2,
       "p_w": 0.2636,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 0.9,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 1.0,
       "rise_package_c": 1.4,
       "rise_spreading_c": 1.5,
-      "t_plate_c": 152.8,
-      "tj_c": 154.2
+      "t_plate_c": 159.8,
+      "tj_c": 161.2,
+      "tj_report": "161"
      }
     },
     "required": {
      "U14": {
-      "margin_c": -30.5,
-      "p_w": 2.3246,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 0.0,
-      "rise_package_c": 45.1,
-      "rise_spreading_c": 20.0,
-      "t_plate_c": 155.4,
-      "tj_c": 200.5
+      "in_range": false,
+      "margin_c": -40.7,
+      "p_w": 2.4415,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 0.1,
+      "rise_package_c": 47.4,
+      "rise_spreading_c": 21.0,
+      "t_plate_c": 163.4,
+      "tj_c": 210.7,
+      "tj_report": "above 175"
      },
      "U17": {
-      "margin_c": 8.0,
-      "p_w": 0.056,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 1.2,
-      "rise_package_c": 4.8,
-      "rise_spreading_c": 0.6,
-      "t_plate_c": 137.2,
-      "tj_c": 142.0
+      "in_range": true,
+      "margin_c": 1.5,
+      "p_w": 0.1411,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 1.4,
+      "rise_package_c": 3.3,
+      "rise_spreading_c": 1.6,
+      "t_plate_c": 145.3,
+      "tj_c": 148.5,
+      "tj_report": "149"
      },
      "U18": {
-      "margin_c": 5.5,
-      "p_w": 0.0888,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 0.6,
-      "rise_package_c": 7.5,
-      "rise_spreading_c": 1.0,
-      "t_plate_c": 136.9,
-      "tj_c": 144.5
+      "in_range": true,
+      "margin_c": 0.5,
+      "p_w": 0.1857,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 0.8,
+      "rise_package_c": 4.3,
+      "rise_spreading_c": 2.0,
+      "t_plate_c": 145.1,
+      "tj_c": 149.5,
+      "tj_report": "149"
      },
      "U19": {
-      "margin_c": -7.8,
-      "p_w": 0.2159,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 1.6,
-      "rise_package_c": 18.3,
-      "rise_spreading_c": 2.4,
-      "t_plate_c": 139.4,
-      "tj_c": 157.8
+      "in_range": true,
+      "margin_c": -4.9,
+      "p_w": 0.3147,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 1.8,
+      "rise_package_c": 7.3,
+      "rise_spreading_c": 3.5,
+      "t_plate_c": 147.6,
+      "tj_c": 154.9,
+      "tj_report": "155"
      },
      "U20": {
-      "margin_c": -22.6,
+      "in_range": true,
+      "margin_c": -29.6,
       "p_w": 0.1329,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 2.6,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 2.7,
       "rise_package_c": 8.1,
       "rise_spreading_c": 1.5,
-      "t_plate_c": 139.4,
-      "tj_c": 147.6
+      "t_plate_c": 146.5,
+      "tj_c": 154.6,
+      "tj_report": "155"
      },
      "U21": {
-      "margin_c": -13.3,
+      "in_range": true,
+      "margin_c": -20.4,
       "p_w": 0.0039,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 2.7,
-      "rise_package_c": 0.2,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 2.9,
+      "rise_package_c": 0.1,
       "rise_spreading_c": 0.0,
-      "t_plate_c": 138.1,
-      "tj_c": 138.3
+      "t_plate_c": 145.3,
+      "tj_c": 145.4,
+      "tj_report": "145"
      },
      "U22": {
-      "margin_c": -18.6,
+      "in_range": true,
+      "margin_c": -25.9,
       "p_w": 0.4466,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 1.6,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 1.9,
       "rise_package_c": 2.8,
       "rise_spreading_c": 3.8,
-      "t_plate_c": 140.8,
-      "tj_c": 143.6
+      "t_plate_c": 148.1,
+      "tj_c": 150.9,
+      "tj_report": "151"
      },
      "U23": {
-      "margin_c": -14.1,
+      "in_range": true,
+      "margin_c": -21.5,
       "p_w": 0.1921,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 0.5,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 0.9,
       "rise_package_c": 1.6,
       "rise_spreading_c": 1.6,
-      "t_plate_c": 137.5,
-      "tj_c": 139.1
+      "t_plate_c": 144.9,
+      "tj_c": 146.5,
+      "tj_report": "146"
      },
      "U24": {
-      "margin_c": -12.6,
+      "in_range": true,
+      "margin_c": -19.8,
       "p_w": 0.0174,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 2.0,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 2.2,
       "rise_package_c": 0.1,
       "rise_spreading_c": 0.1,
-      "t_plate_c": 137.5,
-      "tj_c": 137.6
+      "t_plate_c": 144.7,
+      "tj_c": 144.8,
+      "tj_report": "145"
      },
      "U25": {
-      "margin_c": -13.1,
+      "in_range": true,
+      "margin_c": -20.4,
       "p_w": 0.0534,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 1.4,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 1.7,
       "rise_package_c": 0.8,
       "rise_spreading_c": 0.5,
-      "t_plate_c": 137.3,
-      "tj_c": 138.1
+      "t_plate_c": 144.6,
+      "tj_c": 145.4,
+      "tj_report": "145"
      },
      "U30": {
-      "margin_c": -38.8,
-      "p_w": 0.314,
-      "rise_avg_c": 65.4,
+      "in_range": true,
+      "margin_c": -48.8,
+      "p_w": 0.5832,
+      "rise_avg_c": 72.3,
       "rise_neighbours_c": 0.2,
-      "rise_package_c": 2.0,
-      "rise_spreading_c": 1.2,
-      "t_plate_c": 136.8,
-      "tj_c": 138.8
+      "rise_package_c": 4.0,
+      "rise_spreading_c": 2.3,
+      "t_plate_c": 144.8,
+      "tj_c": 148.8,
+      "tj_report": "149"
      },
      "U39": {
-      "margin_c": -18.2,
+      "in_range": true,
+      "margin_c": -25.2,
       "p_w": 0.0636,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 2.8,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 2.9,
       "rise_package_c": 4.2,
       "rise_spreading_c": 0.7,
-      "t_plate_c": 138.9,
-      "tj_c": 143.2
+      "t_plate_c": 145.9,
+      "tj_c": 150.2,
+      "tj_report": "150"
      },
      "U8": {
-      "margin_c": -14.2,
+      "in_range": true,
+      "margin_c": -21.2,
       "p_w": 0.2636,
-      "rise_avg_c": 65.4,
-      "rise_neighbours_c": 0.9,
+      "rise_avg_c": 72.3,
+      "rise_neighbours_c": 1.0,
       "rise_package_c": 1.4,
       "rise_spreading_c": 1.5,
-      "t_plate_c": 137.8,
-      "tj_c": 139.2
+      "t_plate_c": 144.8,
+      "tj_c": 146.2,
+      "tj_report": "146"
      }
     }
    },
@@ -293,28 +537,25 @@
      "total_C_W": 19.398141134593825
     },
     "U17": {
-     "jedec_plane_C_W": 22.83542646359324,
-     "method": "corr",
-     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 23.3 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 107.8,
-     "total_C_W": 84.96457353640676
+     "theta_pkg_C_W": 23.3,
+     "total_C_W": 23.3
     },
     "U18": {
-     "jedec_plane_C_W": 22.83542646359324,
-     "method": "corr",
-     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 23.3 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 107.8,
-     "total_C_W": 84.96457353640676
+     "theta_pkg_C_W": 23.3,
+     "total_C_W": 23.3
     },
     "U19": {
-     "jedec_plane_C_W": 22.83542646359324,
-     "method": "corr",
-     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 23.3 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 107.8,
-     "total_C_W": 84.96457353640676
+     "theta_pkg_C_W": 23.3,
+     "total_C_W": 23.3
     },
     "U20": {
      "method": "lead",
@@ -324,12 +565,11 @@
      "total_C_W": 61.23
     },
     "U21": {
-     "jedec_plane_C_W": 20.920536490275158,
-     "method": "corr",
-     "note": "theta JA 63.4 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 37.4 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 63.4,
-     "total_C_W": 42.47946350972484
+     "theta_pkg_C_W": 37.4,
+     "total_C_W": 37.4
     },
     "U22": {
      "ep_pad_mm2": 7.452,
@@ -376,12 +616,11 @@
      "total_C_W": 15.143943648269971
     },
     "U30": {
-     "jedec_plane_C_W": 11.787677945924296,
-     "method": "corr",
-     "note": "theta JA 18.2 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 6.9 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 18.2,
-     "total_C_W": 6.4123220540757035
+     "theta_pkg_C_W": 6.9,
+     "total_C_W": 6.9
     },
     "U39": {
      "method": "lead",
@@ -391,9 +630,10 @@
      "total_C_W": 66.72999999999999
     },
     "U8": {
+     "h_jedec": 10.0,
      "jedec_plane_C_W": 14.84258020977638,
      "method": "corr",
-     "note": "theta JA 20.0 C/W of a JEDEC board less that board's plate resistance for this body",
+     "note": "theta JA 20.0 C/W of a JEDEC board less that board's plate resistance for this body at h = 10 W/m^2 K (the JEDEC still-air condition, fixed): 14.84 C/W",
      "r_leads_C_W": null,
      "theta_pkg_C_W": 20.0,
      "total_C_W": 5.157419790223621
@@ -416,271 +656,323 @@
    }
   },
   "worst": {
-   "board_avg_rise_c": 114.9,
-   "board_total_w": 11.375,
+   "board_avg_rise_c": 127.2,
+   "board_total_w": 12.602,
    "by_ambient": {
     "goal": {
      "U14": {
-      "margin_c": -169.2,
-      "p_w": 3.2229,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 0.3,
-      "rise_package_c": 62.5,
-      "rise_spreading_c": 76.5,
-      "t_plate_c": 276.7,
-      "tj_c": 339.2
+      "in_range": false,
+      "margin_c": -184.9,
+      "p_w": 3.2982,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 0.4,
+      "rise_package_c": 64.0,
+      "rise_spreading_c": 78.3,
+      "t_plate_c": 291.0,
+      "tj_c": 354.9,
+      "tj_report": "above 175"
      },
      "U17": {
-      "margin_c": -71.0,
-      "p_w": 0.1195,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 7.4,
-      "rise_package_c": 10.2,
-      "rise_spreading_c": 3.7,
-      "t_plate_c": 210.9,
-      "tj_c": 221.0
+      "in_range": false,
+      "margin_c": -86.4,
+      "p_w": 0.3031,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 7.7,
+      "rise_package_c": 7.1,
+      "rise_spreading_c": 9.3,
+      "t_plate_c": 229.3,
+      "tj_c": 236.4,
+      "tj_report": "above 175"
      },
      "U18": {
-      "margin_c": -84.4,
-      "p_w": 0.2712,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 3.2,
-      "rise_package_c": 23.0,
-      "rise_spreading_c": 8.3,
-      "t_plate_c": 211.4,
-      "tj_c": 234.4
+      "in_range": false,
+      "margin_c": -94.3,
+      "p_w": 0.5208,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 3.9,
+      "rise_package_c": 12.1,
+      "rise_spreading_c": 16.0,
+      "t_plate_c": 232.1,
+      "tj_c": 244.3,
+      "tj_report": "above 175"
      },
      "U19": {
-      "margin_c": -90.3,
-      "p_w": 0.2465,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 11.9,
-      "rise_package_c": 20.9,
-      "rise_spreading_c": 7.6,
-      "t_plate_c": 219.4,
-      "tj_c": 240.3
+      "in_range": false,
+      "margin_c": -94.9,
+      "p_w": 0.4122,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 10.4,
+      "rise_package_c": 9.6,
+      "rise_spreading_c": 12.7,
+      "t_plate_c": 235.3,
+      "tj_c": 244.9,
+      "tj_report": "above 175"
      },
      "U20": {
-      "margin_c": -111.5,
-      "p_w": 0.2227,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 16.1,
-      "rise_package_c": 13.6,
-      "rise_spreading_c": 6.8,
-      "t_plate_c": 222.8,
-      "tj_c": 236.5
+      "in_range": false,
+      "margin_c": -120.1,
+      "p_w": 0.2057,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 13.9,
+      "rise_package_c": 12.6,
+      "rise_spreading_c": 6.3,
+      "t_plate_c": 232.5,
+      "tj_c": 245.1,
+      "tj_report": "above 175"
      },
      "U21": {
-      "margin_c": -91.8,
-      "p_w": 0.009,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 16.3,
-      "rise_package_c": 0.4,
+      "in_range": false,
+      "margin_c": -102.3,
+      "p_w": 0.0086,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 14.5,
+      "rise_package_c": 0.3,
       "rise_spreading_c": 0.2,
-      "t_plate_c": 216.4,
-      "tj_c": 216.8
+      "t_plate_c": 227.0,
+      "tj_c": 227.3,
+      "tj_report": "above 175"
      },
      "U22": {
-      "margin_c": -119.6,
-      "p_w": 1.2898,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 6.1,
-      "rise_package_c": 8.0,
-      "rise_spreading_c": 30.6,
-      "t_plate_c": 236.6,
-      "tj_c": 244.6
+      "in_range": false,
+      "margin_c": -125.2,
+      "p_w": 1.0262,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 7.2,
+      "rise_package_c": 6.4,
+      "rise_spreading_c": 24.4,
+      "t_plate_c": 243.8,
+      "tj_c": 250.2,
+      "tj_report": "above 175"
      },
      "U23": {
-      "margin_c": -102.5,
-      "p_w": 0.6727,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 6.1,
-      "rise_package_c": 5.6,
-      "rise_spreading_c": 16.0,
-      "t_plate_c": 222.0,
-      "tj_c": 227.5
+      "in_range": false,
+      "margin_c": -115.6,
+      "p_w": 0.6383,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 7.9,
+      "rise_package_c": 5.3,
+      "rise_spreading_c": 15.2,
+      "t_plate_c": 235.3,
+      "tj_c": 240.6,
+      "tj_report": "above 175"
      },
      "U24": {
-      "margin_c": -87.4,
-      "p_w": 0.0477,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 11.1,
-      "rise_package_c": 0.3,
-      "rise_spreading_c": 1.1,
-      "t_plate_c": 212.1,
-      "tj_c": 212.4
+      "in_range": false,
+      "margin_c": -99.0,
+      "p_w": 0.0401,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 10.5,
+      "rise_package_c": 0.2,
+      "rise_spreading_c": 1.0,
+      "t_plate_c": 223.7,
+      "tj_c": 224.0,
+      "tj_report": "above 175"
      },
      "U25": {
-      "margin_c": -104.2,
-      "p_w": 0.4417,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 10.7,
-      "rise_package_c": 6.7,
-      "rise_spreading_c": 11.9,
-      "t_plate_c": 222.5,
-      "tj_c": 229.2
+      "in_range": false,
+      "margin_c": -115.5,
+      "p_w": 0.3959,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 11.6,
+      "rise_package_c": 6.0,
+      "rise_spreading_c": 10.7,
+      "t_plate_c": 234.5,
+      "tj_c": 240.5,
+      "tj_report": "above 175"
      },
      "U30": {
-      "margin_c": -129.3,
-      "p_w": 1.7286,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 1.6,
-      "rise_package_c": 11.1,
-      "rise_spreading_c": 16.8,
-      "t_plate_c": 218.3,
-      "tj_c": 229.3
+      "in_range": false,
+      "margin_c": -149.2,
+      "p_w": 2.1365,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 1.5,
+      "rise_package_c": 14.7,
+      "rise_spreading_c": 20.7,
+      "t_plate_c": 234.5,
+      "tj_c": 249.2,
+      "tj_report": "above 175"
      },
      "U39": {
-      "margin_c": -100.9,
-      "p_w": 0.1061,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 15.7,
-      "rise_package_c": 7.1,
-      "rise_spreading_c": 3.3,
-      "t_plate_c": 218.8,
-      "tj_c": 225.9
+      "in_range": false,
+      "margin_c": -110.6,
+      "p_w": 0.098,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 13.8,
+      "rise_package_c": 6.5,
+      "rise_spreading_c": 3.0,
+      "t_plate_c": 229.0,
+      "tj_c": 235.6,
+      "tj_report": "above 175"
      },
      "U8": {
-      "margin_c": -88.8,
+      "in_range": false,
+      "margin_c": -100.7,
       "p_w": 0.3973,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 5.9,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 5.4,
       "rise_package_c": 2.0,
       "rise_spreading_c": 6.0,
-      "t_plate_c": 211.8,
-      "tj_c": 213.8
+      "t_plate_c": 223.7,
+      "tj_c": 225.7,
+      "tj_report": "above 175"
      }
     },
     "required": {
      "U14": {
-      "margin_c": -154.2,
-      "p_w": 3.2229,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 0.3,
-      "rise_package_c": 62.5,
-      "rise_spreading_c": 76.5,
-      "t_plate_c": 261.7,
-      "tj_c": 324.2
+      "in_range": false,
+      "margin_c": -169.9,
+      "p_w": 3.2982,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 0.4,
+      "rise_package_c": 64.0,
+      "rise_spreading_c": 78.3,
+      "t_plate_c": 276.0,
+      "tj_c": 339.9,
+      "tj_report": "above 175"
      },
      "U17": {
-      "margin_c": -56.0,
-      "p_w": 0.1195,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 7.4,
-      "rise_package_c": 10.2,
-      "rise_spreading_c": 3.7,
-      "t_plate_c": 195.9,
-      "tj_c": 206.0
+      "in_range": false,
+      "margin_c": -71.4,
+      "p_w": 0.3031,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 7.7,
+      "rise_package_c": 7.1,
+      "rise_spreading_c": 9.3,
+      "t_plate_c": 214.3,
+      "tj_c": 221.4,
+      "tj_report": "above 175"
      },
      "U18": {
-      "margin_c": -69.4,
-      "p_w": 0.2712,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 3.2,
-      "rise_package_c": 23.0,
-      "rise_spreading_c": 8.3,
-      "t_plate_c": 196.4,
-      "tj_c": 219.4
+      "in_range": false,
+      "margin_c": -79.3,
+      "p_w": 0.5208,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 3.9,
+      "rise_package_c": 12.1,
+      "rise_spreading_c": 16.0,
+      "t_plate_c": 217.1,
+      "tj_c": 229.3,
+      "tj_report": "above 175"
      },
      "U19": {
-      "margin_c": -75.3,
-      "p_w": 0.2465,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 11.9,
-      "rise_package_c": 20.9,
-      "rise_spreading_c": 7.6,
-      "t_plate_c": 204.4,
-      "tj_c": 225.3
+      "in_range": false,
+      "margin_c": -79.9,
+      "p_w": 0.4122,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 10.4,
+      "rise_package_c": 9.6,
+      "rise_spreading_c": 12.7,
+      "t_plate_c": 220.3,
+      "tj_c": 229.9,
+      "tj_report": "above 175"
      },
      "U20": {
-      "margin_c": -96.5,
-      "p_w": 0.2227,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 16.1,
-      "rise_package_c": 13.6,
-      "rise_spreading_c": 6.8,
-      "t_plate_c": 207.8,
-      "tj_c": 221.5
+      "in_range": false,
+      "margin_c": -105.1,
+      "p_w": 0.2057,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 13.9,
+      "rise_package_c": 12.6,
+      "rise_spreading_c": 6.3,
+      "t_plate_c": 217.5,
+      "tj_c": 230.1,
+      "tj_report": "above 175"
      },
      "U21": {
-      "margin_c": -76.8,
-      "p_w": 0.009,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 16.3,
-      "rise_package_c": 0.4,
+      "in_range": false,
+      "margin_c": -87.3,
+      "p_w": 0.0086,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 14.5,
+      "rise_package_c": 0.3,
       "rise_spreading_c": 0.2,
-      "t_plate_c": 201.4,
-      "tj_c": 201.8
+      "t_plate_c": 212.0,
+      "tj_c": 212.3,
+      "tj_report": "above 175"
      },
      "U22": {
-      "margin_c": -104.6,
-      "p_w": 1.2898,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 6.1,
-      "rise_package_c": 8.0,
-      "rise_spreading_c": 30.6,
-      "t_plate_c": 221.6,
-      "tj_c": 229.6
+      "in_range": false,
+      "margin_c": -110.2,
+      "p_w": 1.0262,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 7.2,
+      "rise_package_c": 6.4,
+      "rise_spreading_c": 24.4,
+      "t_plate_c": 228.8,
+      "tj_c": 235.2,
+      "tj_report": "above 175"
      },
      "U23": {
-      "margin_c": -87.5,
-      "p_w": 0.6727,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 6.1,
-      "rise_package_c": 5.6,
-      "rise_spreading_c": 16.0,
-      "t_plate_c": 207.0,
-      "tj_c": 212.5
+      "in_range": false,
+      "margin_c": -100.6,
+      "p_w": 0.6383,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 7.9,
+      "rise_package_c": 5.3,
+      "rise_spreading_c": 15.2,
+      "t_plate_c": 220.3,
+      "tj_c": 225.6,
+      "tj_report": "above 175"
      },
      "U24": {
-      "margin_c": -72.4,
-      "p_w": 0.0477,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 11.1,
-      "rise_package_c": 0.3,
-      "rise_spreading_c": 1.1,
-      "t_plate_c": 197.1,
-      "tj_c": 197.4
+      "in_range": false,
+      "margin_c": -84.0,
+      "p_w": 0.0401,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 10.5,
+      "rise_package_c": 0.2,
+      "rise_spreading_c": 1.0,
+      "t_plate_c": 208.7,
+      "tj_c": 209.0,
+      "tj_report": "above 175"
      },
      "U25": {
-      "margin_c": -89.2,
-      "p_w": 0.4417,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 10.7,
-      "rise_package_c": 6.7,
-      "rise_spreading_c": 11.9,
-      "t_plate_c": 207.5,
-      "tj_c": 214.2
+      "in_range": false,
+      "margin_c": -100.5,
+      "p_w": 0.3959,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 11.6,
+      "rise_package_c": 6.0,
+      "rise_spreading_c": 10.7,
+      "t_plate_c": 219.5,
+      "tj_c": 225.5,
+      "tj_report": "above 175"
      },
      "U30": {
-      "margin_c": -114.3,
-      "p_w": 1.7286,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 1.6,
-      "rise_package_c": 11.1,
-      "rise_spreading_c": 16.8,
-      "t_plate_c": 203.3,
-      "tj_c": 214.3
+      "in_range": false,
+      "margin_c": -134.2,
+      "p_w": 2.1365,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 1.5,
+      "rise_package_c": 14.7,
+      "rise_spreading_c": 20.7,
+      "t_plate_c": 219.5,
+      "tj_c": 234.2,
+      "tj_report": "above 175"
      },
      "U39": {
-      "margin_c": -85.9,
-      "p_w": 0.1061,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 15.7,
-      "rise_package_c": 7.1,
-      "rise_spreading_c": 3.3,
-      "t_plate_c": 203.8,
-      "tj_c": 210.9
+      "in_range": false,
+      "margin_c": -95.6,
+      "p_w": 0.098,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 13.8,
+      "rise_package_c": 6.5,
+      "rise_spreading_c": 3.0,
+      "t_plate_c": 214.0,
+      "tj_c": 220.6,
+      "tj_report": "above 175"
      },
      "U8": {
-      "margin_c": -73.8,
+      "in_range": false,
+      "margin_c": -85.7,
       "p_w": 0.3973,
-      "rise_avg_c": 114.9,
-      "rise_neighbours_c": 5.9,
+      "rise_avg_c": 127.2,
+      "rise_neighbours_c": 5.4,
       "rise_package_c": 2.0,
       "rise_spreading_c": 6.0,
-      "t_plate_c": 196.8,
-      "tj_c": 198.8
+      "t_plate_c": 208.7,
+      "tj_c": 210.7,
+      "tj_report": "above 175"
      }
     }
    },
@@ -700,28 +992,25 @@
      "total_C_W": 19.398141134593825
     },
     "U17": {
-     "jedec_plane_C_W": 22.83542646359324,
-     "method": "corr",
-     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 23.3 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 107.8,
-     "total_C_W": 84.96457353640676
+     "theta_pkg_C_W": 23.3,
+     "total_C_W": 23.3
     },
     "U18": {
-     "jedec_plane_C_W": 22.83542646359324,
-     "method": "corr",
-     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 23.3 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 107.8,
-     "total_C_W": 84.96457353640676
+     "theta_pkg_C_W": 23.3,
+     "total_C_W": 23.3
     },
     "U19": {
-     "jedec_plane_C_W": 22.83542646359324,
-     "method": "corr",
-     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 23.3 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 107.8,
-     "total_C_W": 84.96457353640676
+     "theta_pkg_C_W": 23.3,
+     "total_C_W": 23.3
     },
     "U20": {
      "method": "lead",
@@ -731,12 +1020,11 @@
      "total_C_W": 61.23
     },
     "U21": {
-     "jedec_plane_C_W": 20.920536490275158,
-     "method": "corr",
-     "note": "theta JA 63.4 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 37.4 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 63.4,
-     "total_C_W": 42.47946350972484
+     "theta_pkg_C_W": 37.4,
+     "total_C_W": 37.4
     },
     "U22": {
      "ep_pad_mm2": 7.452,
@@ -783,12 +1071,11 @@
      "total_C_W": 15.143943648269971
     },
     "U30": {
-     "jedec_plane_C_W": 11.787677945924296,
-     "method": "corr",
-     "note": "theta JA 18.2 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 6.9 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 18.2,
-     "total_C_W": 6.4123220540757035
+     "theta_pkg_C_W": 6.9,
+     "total_C_W": 6.9
     },
     "U39": {
      "method": "lead",
@@ -798,9 +1085,10 @@
      "total_C_W": 66.72999999999999
     },
     "U8": {
+     "h_jedec": 10.0,
      "jedec_plane_C_W": 14.84258020977638,
      "method": "corr",
-     "note": "theta JA 20.0 C/W of a JEDEC board less that board's plate resistance for this body",
+     "note": "theta JA 20.0 C/W of a JEDEC board less that board's plate resistance for this body at h = 10 W/m^2 K (the JEDEC still-air condition, fixed): 14.84 C/W",
      "r_leads_C_W": null,
      "theta_pkg_C_W": 20.0,
      "total_C_W": 5.157419790223621
@@ -823,271 +1111,323 @@
    }
   },
   "worst_h15": {
-   "board_avg_rise_c": 76.6,
-   "board_total_w": 11.375,
+   "board_avg_rise_c": 84.8,
+   "board_total_w": 12.602,
    "by_ambient": {
     "goal": {
      "U14": {
-      "margin_c": -128.8,
-      "p_w": 3.2229,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 0.3,
-      "rise_package_c": 62.5,
-      "rise_spreading_c": 74.4,
-      "t_plate_c": 236.3,
-      "tj_c": 298.8
+      "in_range": false,
+      "margin_c": -140.3,
+      "p_w": 3.2982,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 0.4,
+      "rise_package_c": 64.0,
+      "rise_spreading_c": 76.2,
+      "t_plate_c": 246.4,
+      "tj_c": 310.3,
+      "tj_report": "above 175"
      },
      "U17": {
-      "margin_c": -32.2,
-      "p_w": 0.1195,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 6.6,
-      "rise_package_c": 10.4,
-      "rise_spreading_c": 3.6,
-      "t_plate_c": 171.8,
-      "tj_c": 182.2
+      "in_range": false,
+      "margin_c": -43.0,
+      "p_w": 0.3031,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 7.0,
+      "rise_package_c": 7.1,
+      "rise_spreading_c": 9.1,
+      "t_plate_c": 185.9,
+      "tj_c": 193.0,
+      "tj_report": "above 175"
      },
      "U18": {
-      "margin_c": -46.2,
-      "p_w": 0.2712,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 2.8,
-      "rise_package_c": 23.7,
-      "rise_spreading_c": 8.1,
-      "t_plate_c": 172.5,
-      "tj_c": 196.2
+      "in_range": false,
+      "margin_c": -51.1,
+      "p_w": 0.5208,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 3.5,
+      "rise_package_c": 12.1,
+      "rise_spreading_c": 15.6,
+      "t_plate_c": 188.9,
+      "tj_c": 201.1,
+      "tj_report": "above 175"
      },
      "U19": {
-      "margin_c": -51.6,
-      "p_w": 0.2465,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 11.1,
-      "rise_package_c": 21.5,
-      "rise_spreading_c": 7.4,
-      "t_plate_c": 180.1,
-      "tj_c": 201.6
+      "in_range": false,
+      "margin_c": -51.5,
+      "p_w": 0.4122,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 9.7,
+      "rise_package_c": 9.6,
+      "rise_spreading_c": 12.4,
+      "t_plate_c": 191.9,
+      "tj_c": 201.5,
+      "tj_report": "above 175"
      },
      "U20": {
-      "margin_c": -72.0,
-      "p_w": 0.2227,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 15.1,
-      "rise_package_c": 13.6,
-      "rise_spreading_c": 6.7,
-      "t_plate_c": 183.4,
-      "tj_c": 197.0
+      "in_range": false,
+      "margin_c": -76.6,
+      "p_w": 0.2057,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 13.0,
+      "rise_package_c": 12.6,
+      "rise_spreading_c": 6.2,
+      "t_plate_c": 189.0,
+      "tj_c": 201.6,
+      "tj_report": "above 175"
      },
      "U21": {
-      "margin_c": -52.5,
-      "p_w": 0.009,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 15.3,
-      "rise_package_c": 0.4,
+      "in_range": false,
+      "margin_c": -58.9,
+      "p_w": 0.0086,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 13.6,
+      "rise_package_c": 0.3,
       "rise_spreading_c": 0.2,
-      "t_plate_c": 177.1,
-      "tj_c": 177.5
+      "t_plate_c": 183.6,
+      "tj_c": 183.9,
+      "tj_report": "above 175"
      },
      "U22": {
-      "margin_c": -80.1,
-      "p_w": 1.2898,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 5.7,
-      "rise_package_c": 8.0,
-      "rise_spreading_c": 29.8,
-      "t_plate_c": 197.0,
-      "tj_c": 205.1
+      "in_range": false,
+      "margin_c": -81.6,
+      "p_w": 1.0262,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 6.7,
+      "rise_package_c": 6.4,
+      "rise_spreading_c": 23.7,
+      "t_plate_c": 200.2,
+      "tj_c": 206.6,
+      "tj_report": "above 175"
      },
      "U23": {
-      "margin_c": -63.3,
-      "p_w": 0.6727,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 5.6,
-      "rise_package_c": 5.6,
-      "rise_spreading_c": 15.5,
-      "t_plate_c": 182.7,
-      "tj_c": 188.3
+      "in_range": false,
+      "margin_c": -72.0,
+      "p_w": 0.6383,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 7.1,
+      "rise_package_c": 5.3,
+      "rise_spreading_c": 14.7,
+      "t_plate_c": 191.7,
+      "tj_c": 197.0,
+      "tj_report": "above 175"
      },
      "U24": {
-      "margin_c": -48.3,
-      "p_w": 0.0477,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 10.3,
-      "rise_package_c": 0.3,
-      "rise_spreading_c": 1.1,
-      "t_plate_c": 173.0,
-      "tj_c": 173.3
+      "in_range": false,
+      "margin_c": -55.8,
+      "p_w": 0.0401,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 9.8,
+      "rise_package_c": 0.2,
+      "rise_spreading_c": 0.9,
+      "t_plate_c": 180.5,
+      "tj_c": 180.8,
+      "tj_report": "above 175"
      },
      "U25": {
-      "margin_c": -64.6,
-      "p_w": 0.4417,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 9.7,
-      "rise_package_c": 6.7,
-      "rise_spreading_c": 11.6,
-      "t_plate_c": 182.9,
-      "tj_c": 189.6
+      "in_range": false,
+      "margin_c": -71.7,
+      "p_w": 0.3959,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 10.4,
+      "rise_package_c": 6.0,
+      "rise_spreading_c": 10.4,
+      "t_plate_c": 190.7,
+      "tj_c": 196.7,
+      "tj_report": "above 175"
      },
      "U30": {
-      "margin_c": -93.7,
-      "p_w": 1.7286,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 1.4,
-      "rise_package_c": 14.8,
-      "rise_spreading_c": 15.9,
-      "t_plate_c": 178.9,
-      "tj_c": 193.7
+      "in_range": false,
+      "margin_c": -105.6,
+      "p_w": 2.1365,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 1.3,
+      "rise_package_c": 14.7,
+      "rise_spreading_c": 19.7,
+      "t_plate_c": 190.8,
+      "tj_c": 205.6,
+      "tj_report": "above 175"
      },
      "U39": {
-      "margin_c": -61.5,
-      "p_w": 0.1061,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 14.7,
-      "rise_package_c": 7.1,
-      "rise_spreading_c": 3.2,
-      "t_plate_c": 179.4,
-      "tj_c": 186.5
+      "in_range": false,
+      "margin_c": -67.2,
+      "p_w": 0.098,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 12.9,
+      "rise_package_c": 6.5,
+      "rise_spreading_c": 2.9,
+      "t_plate_c": 185.7,
+      "tj_c": 192.2,
+      "tj_report": "above 175"
      },
      "U8": {
-      "margin_c": -50.6,
+      "in_range": false,
+      "margin_c": -57.5,
       "p_w": 0.3973,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 5.3,
-      "rise_package_c": 2.9,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 4.8,
+      "rise_package_c": 2.0,
       "rise_spreading_c": 5.8,
-      "t_plate_c": 172.7,
-      "tj_c": 175.6
+      "t_plate_c": 180.4,
+      "tj_c": 182.5,
+      "tj_report": "above 175"
      }
     },
     "required": {
      "U14": {
-      "margin_c": -113.8,
-      "p_w": 3.2229,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 0.3,
-      "rise_package_c": 62.5,
-      "rise_spreading_c": 74.4,
-      "t_plate_c": 221.3,
-      "tj_c": 283.8
+      "in_range": false,
+      "margin_c": -125.3,
+      "p_w": 3.2982,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 0.4,
+      "rise_package_c": 64.0,
+      "rise_spreading_c": 76.2,
+      "t_plate_c": 231.4,
+      "tj_c": 295.3,
+      "tj_report": "above 175"
      },
      "U17": {
-      "margin_c": -17.2,
-      "p_w": 0.1195,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 6.6,
-      "rise_package_c": 10.4,
-      "rise_spreading_c": 3.6,
-      "t_plate_c": 156.8,
-      "tj_c": 167.2
+      "in_range": false,
+      "margin_c": -28.0,
+      "p_w": 0.3031,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 7.0,
+      "rise_package_c": 7.1,
+      "rise_spreading_c": 9.1,
+      "t_plate_c": 170.9,
+      "tj_c": 178.0,
+      "tj_report": "above 175"
      },
      "U18": {
-      "margin_c": -31.2,
-      "p_w": 0.2712,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 2.8,
-      "rise_package_c": 23.7,
-      "rise_spreading_c": 8.1,
-      "t_plate_c": 157.5,
-      "tj_c": 181.2
+      "in_range": false,
+      "margin_c": -36.1,
+      "p_w": 0.5208,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 3.5,
+      "rise_package_c": 12.1,
+      "rise_spreading_c": 15.6,
+      "t_plate_c": 173.9,
+      "tj_c": 186.1,
+      "tj_report": "above 175"
      },
      "U19": {
-      "margin_c": -36.6,
-      "p_w": 0.2465,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 11.1,
-      "rise_package_c": 21.5,
-      "rise_spreading_c": 7.4,
-      "t_plate_c": 165.1,
-      "tj_c": 186.6
+      "in_range": false,
+      "margin_c": -36.5,
+      "p_w": 0.4122,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 9.7,
+      "rise_package_c": 9.6,
+      "rise_spreading_c": 12.4,
+      "t_plate_c": 176.9,
+      "tj_c": 186.5,
+      "tj_report": "above 175"
      },
      "U20": {
-      "margin_c": -57.0,
-      "p_w": 0.2227,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 15.1,
-      "rise_package_c": 13.6,
-      "rise_spreading_c": 6.7,
-      "t_plate_c": 168.4,
-      "tj_c": 182.0
+      "in_range": false,
+      "margin_c": -61.6,
+      "p_w": 0.2057,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 13.0,
+      "rise_package_c": 12.6,
+      "rise_spreading_c": 6.2,
+      "t_plate_c": 174.0,
+      "tj_c": 186.6,
+      "tj_report": "above 175"
      },
      "U21": {
-      "margin_c": -37.5,
-      "p_w": 0.009,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 15.3,
-      "rise_package_c": 0.4,
+      "in_range": true,
+      "margin_c": -43.9,
+      "p_w": 0.0086,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 13.6,
+      "rise_package_c": 0.3,
       "rise_spreading_c": 0.2,
-      "t_plate_c": 162.1,
-      "tj_c": 162.5
+      "t_plate_c": 168.6,
+      "tj_c": 168.9,
+      "tj_report": "169"
      },
      "U22": {
-      "margin_c": -65.1,
-      "p_w": 1.2898,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 5.7,
-      "rise_package_c": 8.0,
-      "rise_spreading_c": 29.8,
-      "t_plate_c": 182.0,
-      "tj_c": 190.1
+      "in_range": false,
+      "margin_c": -66.6,
+      "p_w": 1.0262,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 6.7,
+      "rise_package_c": 6.4,
+      "rise_spreading_c": 23.7,
+      "t_plate_c": 185.2,
+      "tj_c": 191.6,
+      "tj_report": "above 175"
      },
      "U23": {
-      "margin_c": -48.3,
-      "p_w": 0.6727,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 5.6,
-      "rise_package_c": 5.6,
-      "rise_spreading_c": 15.5,
-      "t_plate_c": 167.7,
-      "tj_c": 173.3
+      "in_range": false,
+      "margin_c": -57.0,
+      "p_w": 0.6383,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 7.1,
+      "rise_package_c": 5.3,
+      "rise_spreading_c": 14.7,
+      "t_plate_c": 176.7,
+      "tj_c": 182.0,
+      "tj_report": "above 175"
      },
      "U24": {
-      "margin_c": -33.3,
-      "p_w": 0.0477,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 10.3,
-      "rise_package_c": 0.3,
-      "rise_spreading_c": 1.1,
-      "t_plate_c": 158.0,
-      "tj_c": 158.3
+      "in_range": true,
+      "margin_c": -40.8,
+      "p_w": 0.0401,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 9.8,
+      "rise_package_c": 0.2,
+      "rise_spreading_c": 0.9,
+      "t_plate_c": 165.5,
+      "tj_c": 165.8,
+      "tj_report": "166"
      },
      "U25": {
-      "margin_c": -49.6,
-      "p_w": 0.4417,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 9.7,
-      "rise_package_c": 6.7,
-      "rise_spreading_c": 11.6,
-      "t_plate_c": 167.9,
-      "tj_c": 174.6
+      "in_range": false,
+      "margin_c": -56.7,
+      "p_w": 0.3959,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 10.4,
+      "rise_package_c": 6.0,
+      "rise_spreading_c": 10.4,
+      "t_plate_c": 175.7,
+      "tj_c": 181.7,
+      "tj_report": "above 175"
      },
      "U30": {
-      "margin_c": -78.7,
-      "p_w": 1.7286,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 1.4,
-      "rise_package_c": 14.8,
-      "rise_spreading_c": 15.9,
-      "t_plate_c": 163.9,
-      "tj_c": 178.7
+      "in_range": false,
+      "margin_c": -90.6,
+      "p_w": 2.1365,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 1.3,
+      "rise_package_c": 14.7,
+      "rise_spreading_c": 19.7,
+      "t_plate_c": 175.8,
+      "tj_c": 190.6,
+      "tj_report": "above 175"
      },
      "U39": {
-      "margin_c": -46.5,
-      "p_w": 0.1061,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 14.7,
-      "rise_package_c": 7.1,
-      "rise_spreading_c": 3.2,
-      "t_plate_c": 164.4,
-      "tj_c": 171.5
+      "in_range": false,
+      "margin_c": -52.2,
+      "p_w": 0.098,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 12.9,
+      "rise_package_c": 6.5,
+      "rise_spreading_c": 2.9,
+      "t_plate_c": 170.7,
+      "tj_c": 177.2,
+      "tj_report": "above 175"
      },
      "U8": {
-      "margin_c": -35.6,
+      "in_range": true,
+      "margin_c": -42.5,
       "p_w": 0.3973,
-      "rise_avg_c": 76.6,
-      "rise_neighbours_c": 5.3,
-      "rise_package_c": 2.9,
+      "rise_avg_c": 84.8,
+      "rise_neighbours_c": 4.8,
+      "rise_package_c": 2.0,
       "rise_spreading_c": 5.8,
-      "t_plate_c": 157.7,
-      "tj_c": 160.6
+      "t_plate_c": 165.4,
+      "tj_c": 167.5,
+      "tj_report": "167"
      }
     }
    },
@@ -1107,28 +1447,25 @@
      "total_C_W": 19.398141134593825
     },
     "U17": {
-     "jedec_plane_C_W": 20.596938002398474,
-     "method": "corr",
-     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 23.3 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 107.8,
-     "total_C_W": 87.20306199760152
+     "theta_pkg_C_W": 23.3,
+     "total_C_W": 23.3
     },
     "U18": {
-     "jedec_plane_C_W": 20.596938002398474,
-     "method": "corr",
-     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 23.3 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 107.8,
-     "total_C_W": 87.20306199760152
+     "theta_pkg_C_W": 23.3,
+     "total_C_W": 23.3
     },
     "U19": {
-     "jedec_plane_C_W": 20.596938002398474,
-     "method": "corr",
-     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 23.3 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 107.8,
-     "total_C_W": 87.20306199760152
+     "theta_pkg_C_W": 23.3,
+     "total_C_W": 23.3
     },
     "U20": {
      "method": "lead",
@@ -1138,12 +1475,11 @@
      "total_C_W": 61.23
     },
     "U21": {
-     "jedec_plane_C_W": 18.690656154356436,
-     "method": "corr",
-     "note": "theta JA 63.4 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 37.4 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 63.4,
-     "total_C_W": 44.70934384564356
+     "theta_pkg_C_W": 37.4,
+     "total_C_W": 37.4
     },
     "U22": {
      "ep_pad_mm2": 7.452,
@@ -1190,12 +1526,11 @@
      "total_C_W": 15.143943648269971
     },
     "U30": {
-     "jedec_plane_C_W": 9.645142934781646,
-     "method": "corr",
-     "note": "theta JA 18.2 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 6.9 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 18.2,
-     "total_C_W": 8.554857065218354
+     "theta_pkg_C_W": 6.9,
+     "total_C_W": 6.9
     },
     "U39": {
      "method": "lead",
@@ -1205,12 +1540,13 @@
      "total_C_W": 66.72999999999999
     },
     "U8": {
-     "jedec_plane_C_W": 12.668639312290868,
+     "h_jedec": 10.0,
+     "jedec_plane_C_W": 14.84258020977638,
      "method": "corr",
-     "note": "theta JA 20.0 C/W of a JEDEC board less that board's plate resistance for this body",
+     "note": "theta JA 20.0 C/W of a JEDEC board less that board's plate resistance for this body at h = 10 W/m^2 K (the JEDEC still-air condition, fixed): 14.84 C/W",
      "r_leads_C_W": null,
      "theta_pkg_C_W": 20.0,
-     "total_C_W": 7.331360687709132
+     "total_C_W": 5.157419790223621
     }
    },
    "r_plane_c_w": {
@@ -1230,271 +1566,323 @@
    }
   },
   "worst_h7": {
-   "board_avg_rise_c": 164.1,
-   "board_total_w": 11.375,
+   "board_avg_rise_c": 181.8,
+   "board_total_w": 12.602,
    "by_ambient": {
     "goal": {
      "U14": {
-      "margin_c": -219.8,
-      "p_w": 3.2229,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 0.4,
-      "rise_package_c": 62.5,
-      "rise_spreading_c": 77.9,
-      "t_plate_c": 327.3,
-      "tj_c": 389.8
+      "in_range": false,
+      "margin_c": -240.9,
+      "p_w": 3.2982,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 0.5,
+      "rise_package_c": 64.0,
+      "rise_spreading_c": 79.7,
+      "t_plate_c": 346.9,
+      "tj_c": 410.9,
+      "tj_report": "above 175"
      },
      "U17": {
-      "margin_c": -120.5,
-      "p_w": 0.1195,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 7.8,
-      "rise_package_c": 9.8,
-      "rise_spreading_c": 3.7,
-      "t_plate_c": 260.7,
-      "tj_c": 270.5
+      "in_range": false,
+      "margin_c": -141.6,
+      "p_w": 0.3031,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 8.3,
+      "rise_package_c": 7.1,
+      "rise_spreading_c": 9.5,
+      "t_plate_c": 284.5,
+      "tj_c": 291.6,
+      "tj_report": "above 175"
      },
      "U18": {
-      "margin_c": -133.3,
-      "p_w": 0.2712,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 3.4,
-      "rise_package_c": 22.3,
-      "rise_spreading_c": 8.5,
-      "t_plate_c": 261.0,
-      "tj_c": 283.3
+      "in_range": false,
+      "margin_c": -149.3,
+      "p_w": 0.5208,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 4.2,
+      "rise_package_c": 12.1,
+      "rise_spreading_c": 16.2,
+      "t_plate_c": 287.2,
+      "tj_c": 299.3,
+      "tj_report": "above 175"
      },
      "U19": {
-      "margin_c": -139.5,
-      "p_w": 0.2465,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 12.5,
-      "rise_package_c": 20.3,
-      "rise_spreading_c": 7.7,
-      "t_plate_c": 269.2,
-      "tj_c": 289.5
+      "in_range": false,
+      "margin_c": -150.2,
+      "p_w": 0.4122,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 10.9,
+      "rise_package_c": 9.6,
+      "rise_spreading_c": 12.9,
+      "t_plate_c": 290.6,
+      "tj_c": 300.2,
+      "tj_report": "above 175"
      },
      "U20": {
-      "margin_c": -161.4,
-      "p_w": 0.2227,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 16.8,
-      "rise_package_c": 13.6,
-      "rise_spreading_c": 6.9,
-      "t_plate_c": 272.8,
-      "tj_c": 286.4
+      "in_range": false,
+      "margin_c": -175.3,
+      "p_w": 0.2057,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 14.5,
+      "rise_package_c": 12.6,
+      "rise_spreading_c": 6.4,
+      "t_plate_c": 287.7,
+      "tj_c": 300.3,
+      "tj_report": "above 175"
      },
      "U21": {
-      "margin_c": -141.7,
-      "p_w": 0.009,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 17.0,
-      "rise_package_c": 0.4,
+      "in_range": false,
+      "margin_c": -157.4,
+      "p_w": 0.0086,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 15.1,
+      "rise_package_c": 0.3,
       "rise_spreading_c": 0.2,
-      "t_plate_c": 266.3,
-      "tj_c": 266.7
+      "t_plate_c": 282.1,
+      "tj_c": 282.4,
+      "tj_report": "above 175"
      },
      "U22": {
-      "margin_c": -169.7,
-      "p_w": 1.2898,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 6.4,
-      "rise_package_c": 8.0,
-      "rise_spreading_c": 31.2,
-      "t_plate_c": 286.7,
-      "tj_c": 294.7
+      "in_range": false,
+      "margin_c": -180.6,
+      "p_w": 1.0262,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 7.6,
+      "rise_package_c": 6.4,
+      "rise_spreading_c": 24.8,
+      "t_plate_c": 299.2,
+      "tj_c": 305.6,
+      "tj_report": "above 175"
      },
      "U23": {
-      "margin_c": -152.4,
-      "p_w": 0.6727,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 6.5,
-      "rise_package_c": 5.6,
-      "rise_spreading_c": 16.3,
-      "t_plate_c": 271.8,
-      "tj_c": 277.4
+      "in_range": false,
+      "margin_c": -170.8,
+      "p_w": 0.6383,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 8.3,
+      "rise_package_c": 5.3,
+      "rise_spreading_c": 15.4,
+      "t_plate_c": 290.5,
+      "tj_c": 295.8,
+      "tj_report": "above 175"
      },
      "U24": {
-      "margin_c": -137.1,
-      "p_w": 0.0477,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 11.6,
-      "rise_package_c": 0.3,
-      "rise_spreading_c": 1.2,
-      "t_plate_c": 261.8,
-      "tj_c": 262.1
+      "in_range": false,
+      "margin_c": -154.0,
+      "p_w": 0.0401,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 11.0,
+      "rise_package_c": 0.2,
+      "rise_spreading_c": 1.0,
+      "t_plate_c": 278.8,
+      "tj_c": 279.0,
+      "tj_report": "above 175"
      },
      "U25": {
-      "margin_c": -154.3,
-      "p_w": 0.4417,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 11.4,
-      "rise_package_c": 6.7,
-      "rise_spreading_c": 12.1,
-      "t_plate_c": 272.6,
-      "tj_c": 279.3
+      "in_range": false,
+      "margin_c": -170.9,
+      "p_w": 0.3959,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 12.3,
+      "rise_package_c": 6.0,
+      "rise_spreading_c": 10.8,
+      "t_plate_c": 289.9,
+      "tj_c": 295.9,
+      "tj_report": "above 175"
      },
      "U30": {
-      "margin_c": -174.9,
-      "p_w": 1.7286,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 1.8,
-      "rise_package_c": 6.5,
-      "rise_spreading_c": 17.5,
-      "t_plate_c": 268.4,
-      "tj_c": 274.9
+      "in_range": false,
+      "margin_c": -204.8,
+      "p_w": 2.1365,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 1.7,
+      "rise_package_c": 14.7,
+      "rise_spreading_c": 21.7,
+      "t_plate_c": 290.1,
+      "tj_c": 304.8,
+      "tj_report": "above 175"
      },
      "U39": {
-      "margin_c": -150.8,
-      "p_w": 0.1061,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 16.3,
-      "rise_package_c": 7.1,
-      "rise_spreading_c": 3.3,
-      "t_plate_c": 268.7,
-      "tj_c": 275.8
+      "in_range": false,
+      "margin_c": -165.7,
+      "p_w": 0.098,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 14.4,
+      "rise_package_c": 6.5,
+      "rise_spreading_c": 3.1,
+      "t_plate_c": 284.2,
+      "tj_c": 290.7,
+      "tj_report": "above 175"
      },
      "U8": {
-      "margin_c": -137.6,
+      "in_range": false,
+      "margin_c": -155.8,
       "p_w": 0.3973,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 6.3,
-      "rise_package_c": 1.0,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 5.8,
+      "rise_package_c": 2.0,
       "rise_spreading_c": 6.2,
-      "t_plate_c": 261.6,
-      "tj_c": 262.6
+      "t_plate_c": 278.8,
+      "tj_c": 280.8,
+      "tj_report": "above 175"
      }
     },
     "required": {
      "U14": {
-      "margin_c": -204.8,
-      "p_w": 3.2229,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 0.4,
-      "rise_package_c": 62.5,
-      "rise_spreading_c": 77.9,
-      "t_plate_c": 312.3,
-      "tj_c": 374.8
+      "in_range": false,
+      "margin_c": -225.9,
+      "p_w": 3.2982,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 0.5,
+      "rise_package_c": 64.0,
+      "rise_spreading_c": 79.7,
+      "t_plate_c": 331.9,
+      "tj_c": 395.9,
+      "tj_report": "above 175"
      },
      "U17": {
-      "margin_c": -105.5,
-      "p_w": 0.1195,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 7.8,
-      "rise_package_c": 9.8,
-      "rise_spreading_c": 3.7,
-      "t_plate_c": 245.7,
-      "tj_c": 255.5
+      "in_range": false,
+      "margin_c": -126.6,
+      "p_w": 0.3031,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 8.3,
+      "rise_package_c": 7.1,
+      "rise_spreading_c": 9.5,
+      "t_plate_c": 269.5,
+      "tj_c": 276.6,
+      "tj_report": "above 175"
      },
      "U18": {
-      "margin_c": -118.3,
-      "p_w": 0.2712,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 3.4,
-      "rise_package_c": 22.3,
-      "rise_spreading_c": 8.5,
-      "t_plate_c": 246.0,
-      "tj_c": 268.3
+      "in_range": false,
+      "margin_c": -134.3,
+      "p_w": 0.5208,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 4.2,
+      "rise_package_c": 12.1,
+      "rise_spreading_c": 16.2,
+      "t_plate_c": 272.2,
+      "tj_c": 284.3,
+      "tj_report": "above 175"
      },
      "U19": {
-      "margin_c": -124.5,
-      "p_w": 0.2465,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 12.5,
-      "rise_package_c": 20.3,
-      "rise_spreading_c": 7.7,
-      "t_plate_c": 254.2,
-      "tj_c": 274.5
+      "in_range": false,
+      "margin_c": -135.2,
+      "p_w": 0.4122,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 10.9,
+      "rise_package_c": 9.6,
+      "rise_spreading_c": 12.9,
+      "t_plate_c": 275.6,
+      "tj_c": 285.2,
+      "tj_report": "above 175"
      },
      "U20": {
-      "margin_c": -146.4,
-      "p_w": 0.2227,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 16.8,
-      "rise_package_c": 13.6,
-      "rise_spreading_c": 6.9,
-      "t_plate_c": 257.8,
-      "tj_c": 271.4
+      "in_range": false,
+      "margin_c": -160.3,
+      "p_w": 0.2057,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 14.5,
+      "rise_package_c": 12.6,
+      "rise_spreading_c": 6.4,
+      "t_plate_c": 272.7,
+      "tj_c": 285.3,
+      "tj_report": "above 175"
      },
      "U21": {
-      "margin_c": -126.7,
-      "p_w": 0.009,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 17.0,
-      "rise_package_c": 0.4,
+      "in_range": false,
+      "margin_c": -142.4,
+      "p_w": 0.0086,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 15.1,
+      "rise_package_c": 0.3,
       "rise_spreading_c": 0.2,
-      "t_plate_c": 251.3,
-      "tj_c": 251.7
+      "t_plate_c": 267.1,
+      "tj_c": 267.4,
+      "tj_report": "above 175"
      },
      "U22": {
-      "margin_c": -154.7,
-      "p_w": 1.2898,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 6.4,
-      "rise_package_c": 8.0,
-      "rise_spreading_c": 31.2,
-      "t_plate_c": 271.7,
-      "tj_c": 279.7
+      "in_range": false,
+      "margin_c": -165.6,
+      "p_w": 1.0262,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 7.6,
+      "rise_package_c": 6.4,
+      "rise_spreading_c": 24.8,
+      "t_plate_c": 284.2,
+      "tj_c": 290.6,
+      "tj_report": "above 175"
      },
      "U23": {
-      "margin_c": -137.4,
-      "p_w": 0.6727,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 6.5,
-      "rise_package_c": 5.6,
-      "rise_spreading_c": 16.3,
-      "t_plate_c": 256.8,
-      "tj_c": 262.4
+      "in_range": false,
+      "margin_c": -155.8,
+      "p_w": 0.6383,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 8.3,
+      "rise_package_c": 5.3,
+      "rise_spreading_c": 15.4,
+      "t_plate_c": 275.5,
+      "tj_c": 280.8,
+      "tj_report": "above 175"
      },
      "U24": {
-      "margin_c": -122.1,
-      "p_w": 0.0477,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 11.6,
-      "rise_package_c": 0.3,
-      "rise_spreading_c": 1.2,
-      "t_plate_c": 246.8,
-      "tj_c": 247.1
+      "in_range": false,
+      "margin_c": -139.0,
+      "p_w": 0.0401,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 11.0,
+      "rise_package_c": 0.2,
+      "rise_spreading_c": 1.0,
+      "t_plate_c": 263.8,
+      "tj_c": 264.0,
+      "tj_report": "above 175"
      },
      "U25": {
-      "margin_c": -139.3,
-      "p_w": 0.4417,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 11.4,
-      "rise_package_c": 6.7,
-      "rise_spreading_c": 12.1,
-      "t_plate_c": 257.6,
-      "tj_c": 264.3
+      "in_range": false,
+      "margin_c": -155.9,
+      "p_w": 0.3959,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 12.3,
+      "rise_package_c": 6.0,
+      "rise_spreading_c": 10.8,
+      "t_plate_c": 274.9,
+      "tj_c": 280.9,
+      "tj_report": "above 175"
      },
      "U30": {
-      "margin_c": -159.9,
-      "p_w": 1.7286,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 1.8,
-      "rise_package_c": 6.5,
-      "rise_spreading_c": 17.5,
-      "t_plate_c": 253.4,
-      "tj_c": 259.9
+      "in_range": false,
+      "margin_c": -189.8,
+      "p_w": 2.1365,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 1.7,
+      "rise_package_c": 14.7,
+      "rise_spreading_c": 21.7,
+      "t_plate_c": 275.1,
+      "tj_c": 289.8,
+      "tj_report": "above 175"
      },
      "U39": {
-      "margin_c": -135.8,
-      "p_w": 0.1061,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 16.3,
-      "rise_package_c": 7.1,
-      "rise_spreading_c": 3.3,
-      "t_plate_c": 253.7,
-      "tj_c": 260.8
+      "in_range": false,
+      "margin_c": -150.7,
+      "p_w": 0.098,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 14.4,
+      "rise_package_c": 6.5,
+      "rise_spreading_c": 3.1,
+      "t_plate_c": 269.2,
+      "tj_c": 275.7,
+      "tj_report": "above 175"
      },
      "U8": {
-      "margin_c": -122.6,
+      "in_range": false,
+      "margin_c": -140.8,
       "p_w": 0.3973,
-      "rise_avg_c": 164.1,
-      "rise_neighbours_c": 6.3,
-      "rise_package_c": 1.0,
+      "rise_avg_c": 181.8,
+      "rise_neighbours_c": 5.8,
+      "rise_package_c": 2.0,
       "rise_spreading_c": 6.2,
-      "t_plate_c": 246.6,
-      "tj_c": 247.6
+      "t_plate_c": 263.8,
+      "tj_c": 265.8,
+      "tj_report": "above 175"
      }
     }
    },
@@ -1514,28 +1902,25 @@
      "total_C_W": 19.398141134593825
     },
     "U17": {
-     "jedec_plane_C_W": 25.50751354353545,
-     "method": "corr",
-     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 23.3 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 107.8,
-     "total_C_W": 82.29248645646454
+     "theta_pkg_C_W": 23.3,
+     "total_C_W": 23.3
     },
     "U18": {
-     "jedec_plane_C_W": 25.50751354353545,
-     "method": "corr",
-     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 23.3 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 107.8,
-     "total_C_W": 82.29248645646454
+     "theta_pkg_C_W": 23.3,
+     "total_C_W": 23.3
     },
     "U19": {
-     "jedec_plane_C_W": 25.50751354353545,
-     "method": "corr",
-     "note": "theta JA 107.8 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 23.3 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 107.8,
-     "total_C_W": 82.29248645646454
+     "theta_pkg_C_W": 23.3,
+     "total_C_W": 23.3
     },
     "U20": {
      "method": "lead",
@@ -1545,12 +1930,11 @@
      "total_C_W": 61.23
     },
     "U21": {
-     "jedec_plane_C_W": 23.587746385816992,
-     "method": "corr",
-     "note": "theta JA 63.4 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 37.4 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 63.4,
-     "total_C_W": 39.81225361418301
+     "theta_pkg_C_W": 37.4,
+     "total_C_W": 37.4
     },
     "U22": {
      "ep_pad_mm2": 7.452,
@@ -1597,12 +1981,11 @@
      "total_C_W": 15.143943648269971
     },
     "U30": {
-     "jedec_plane_C_W": 14.438051088933365,
-     "method": "corr",
-     "note": "theta JA 18.2 C/W of a JEDEC board less that board's plate resistance for this body",
+     "method": "jb",
+     "note": "theta JB 6.9 C/W of the sheet, junction to the board under the package (constant)",
      "r_leads_C_W": null,
-     "theta_pkg_C_W": 18.2,
-     "total_C_W": 3.761948911066634
+     "theta_pkg_C_W": 6.9,
+     "total_C_W": 6.9
     },
     "U39": {
      "method": "lead",
@@ -1612,12 +1995,13 @@
      "total_C_W": 66.72999999999999
     },
     "U8": {
-     "jedec_plane_C_W": 17.483661653510715,
+     "h_jedec": 10.0,
+     "jedec_plane_C_W": 14.84258020977638,
      "method": "corr",
-     "note": "theta JA 20.0 C/W of a JEDEC board less that board's plate resistance for this body",
+     "note": "theta JA 20.0 C/W of a JEDEC board less that board's plate resistance for this body at h = 10 W/m^2 K (the JEDEC still-air condition, fixed): 14.84 C/W",
      "r_leads_C_W": null,
      "theta_pkg_C_W": 20.0,
-     "total_C_W": 2.5163383464892846
+     "total_C_W": 5.157419790223621
     }
    },
    "r_plane_c_w": {
@@ -1638,112 +2022,150 @@
   }
  },
  "cold_ambient": {
-  "U14": 254.2,
-  "U17": 136.0,
-  "U18": 149.4,
-  "U19": 155.3,
-  "U20": 151.5,
-  "U21": 131.8,
-  "U22": 159.6,
-  "U23": 142.5,
-  "U24": 127.4,
-  "U25": 144.2,
-  "U30": 144.3,
-  "U39": 140.9,
-  "U8": 128.8
+  "U14": 269.9,
+  "U17": 151.4,
+  "U18": 159.3,
+  "U19": 159.9,
+  "U20": 160.1,
+  "U21": 142.3,
+  "U22": 165.2,
+  "U23": 155.6,
+  "U24": 139.0,
+  "U25": 155.5,
+  "U30": 164.2,
+  "U39": 150.6,
+  "U8": 140.7
  },
  "cooling": {
   "U14": {
-   "h_required": 555.8,
+   "beyond_forced_air": true,
+   "h_required": 669.5,
    "limit_c": 170.0,
    "ok_still_air": false,
-   "ta_max_c": -84.2,
-   "tj_still_air_c": 324.2
+   "ta_max_c": -99.9,
+   "tj_at_need_c": 170.0,
+   "tj_still_air_c": 339.9,
+   "tj_still_air_report": "above 175"
   },
   "U17": {
-   "h_required": 19.2,
+   "beyond_forced_air": false,
+   "h_required": 21.9,
    "limit_c": 150.0,
    "ok_still_air": false,
-   "ta_max_c": 14.0,
-   "tj_still_air_c": 206.0
+   "ta_max_c": -1.4,
+   "tj_at_need_c": 150.0,
+   "tj_still_air_c": 221.4,
+   "tj_still_air_report": "above 175"
   },
   "U18": {
-   "h_required": 25.1,
+   "beyond_forced_air": false,
+   "h_required": 25.4,
    "limit_c": 150.0,
    "ok_still_air": false,
-   "ta_max_c": 0.6,
-   "tj_still_air_c": 219.4
+   "ta_max_c": -9.3,
+   "tj_at_need_c": 150.0,
+   "tj_still_air_c": 229.3,
+   "tj_still_air_report": "above 175"
   },
   "U19": {
-   "h_required": 27.7,
+   "beyond_forced_air": false,
+   "h_required": 25.4,
    "limit_c": 150.0,
    "ok_still_air": false,
-   "ta_max_c": -5.3,
-   "tj_still_air_c": 225.3
+   "ta_max_c": -9.9,
+   "tj_at_need_c": 150.0,
+   "tj_still_air_c": 229.9,
+   "tj_still_air_report": "above 175"
   },
   "U20": {
-   "h_required": 46.8,
+   "beyond_forced_air": false,
+   "h_required": 46.2,
    "limit_c": 125.0,
    "ok_still_air": false,
-   "ta_max_c": -26.5,
-   "tj_still_air_c": 221.5
+   "ta_max_c": -35.1,
+   "tj_at_need_c": 125.0,
+   "tj_still_air_c": 230.1,
+   "tj_still_air_report": "above 175"
   },
   "U21": {
+   "beyond_forced_air": false,
+   "h_required": 29.6,
+   "limit_c": 125.0,
+   "ok_still_air": false,
+   "ta_max_c": -17.3,
+   "tj_at_need_c": 125.0,
+   "tj_still_air_c": 212.3,
+   "tj_still_air_report": "above 175"
+  },
+  "U22": {
+   "beyond_forced_air": false,
+   "h_required": 53.0,
+   "limit_c": 125.0,
+   "ok_still_air": false,
+   "ta_max_c": -40.2,
+   "tj_at_need_c": 125.0,
+   "tj_still_air_c": 235.2,
+   "tj_still_air_report": "above 175"
+  },
+  "U23": {
+   "beyond_forced_air": false,
+   "h_required": 40.0,
+   "limit_c": 125.0,
+   "ok_still_air": false,
+   "ta_max_c": -30.6,
+   "tj_at_need_c": 125.0,
+   "tj_still_air_c": 225.6,
+   "tj_still_air_report": "above 175"
+  },
+  "U24": {
+   "beyond_forced_air": false,
    "h_required": 27.9,
    "limit_c": 125.0,
    "ok_still_air": false,
-   "ta_max_c": -6.8,
-   "tj_still_air_c": 201.8
-  },
-  "U22": {
-   "h_required": 61.4,
-   "limit_c": 125.0,
-   "ok_still_air": false,
-   "ta_max_c": -34.6,
-   "tj_still_air_c": 229.6
-  },
-  "U23": {
-   "h_required": 36.6,
-   "limit_c": 125.0,
-   "ok_still_air": false,
-   "ta_max_c": -17.5,
-   "tj_still_air_c": 212.5
-  },
-  "U24": {
-   "h_required": 25.7,
-   "limit_c": 125.0,
-   "ok_still_air": false,
-   "ta_max_c": -2.4,
-   "tj_still_air_c": 197.4
+   "ta_max_c": -14.0,
+   "tj_at_need_c": 125.0,
+   "tj_still_air_c": 209.0,
+   "tj_still_air_report": "above 175"
   },
   "U25": {
-   "h_required": 36.9,
+   "beyond_forced_air": false,
+   "h_required": 38.8,
    "limit_c": 125.0,
    "ok_still_air": false,
-   "ta_max_c": -19.2,
-   "tj_still_air_c": 214.2
+   "ta_max_c": -30.5,
+   "tj_at_need_c": 125.0,
+   "tj_still_air_c": 225.5,
+   "tj_still_air_report": "above 175"
   },
   "U30": {
-   "h_required": "not reachable",
+   "beyond_forced_air": true,
+   "h_required": 248.2,
    "limit_c": 100.0,
    "ok_still_air": false,
-   "ta_max_c": -44.3,
-   "tj_at_h5000_c": 102.4,
-   "tj_still_air_c": 214.3
+   "ta_max_c": -64.2,
+   "tj_at_need_c": 100.0,
+   "tj_still_air_c": 234.2,
+   "tj_still_air_report": "above 175"
   },
   "U39": {
-   "h_required": 34.6,
+   "beyond_forced_air": false,
+   "h_required": 35.8,
    "limit_c": 125.0,
    "ok_still_air": false,
-   "ta_max_c": -15.9,
-   "tj_still_air_c": 210.9
+   "ta_max_c": -25.6,
+   "tj_at_need_c": 125.0,
+   "tj_still_air_c": 220.6,
+   "tj_still_air_report": "above 175"
   },
   "U8": {
-   "h_required": 27.5,
+   "beyond_forced_air": false,
+   "h_required": 28.9,
    "limit_c": 125.0,
    "ok_still_air": false,
-   "ta_max_c": -3.8,
-   "tj_still_air_c": 198.8
+   "ta_max_c": -15.7,
+   "tj_at_need_c": 125.0,
+   "tj_still_air_c": 210.7,
+   "tj_still_air_report": "above 175"
   }
  },
  "inputs": {
@@ -1757,6 +2179,8 @@
    47.89
   ],
   "geom": "analysis/31_power/sim/thermal_geom.json",
+  "h_forced_max": 200.0,
+  "h_jedec": 10.0,
   "h_main": 10.0,
   "h_sens": [
    7.0,
@@ -1764,18 +2188,22 @@
   ],
   "k_cu": 385.0,
   "k_fr4": 0.3,
-  "p_rf_w": 0.2754228703338166,
+  "model_tj_max_c": 175.0,
+  "p_rf_w": 0.15848931924611143,
+  "pa_duty": 1.0,
+  "rf_at_icc_dbm": 22.0,
+  "room_c": 25.0,
   "tx_power_min_dbm": 24.4,
   "via_plating_um": 18.0
  },
- "method": "the board-copper method of analysis/20_adc_2rx_apply/thermal.py (the AD9238 fallback record), imported and not\nwritten again: the board is a circular plate of the board's area, losing heat on both faces to the air with a film\ncoefficient h (annular-fin / Bessel solution, Incropera & DeWitt sec. 3.6.3), conductance k t of the GND copper. What\nthis step adds to that file is every source on the same plate at once (superposition):\n\n  T_plate under part i = Ta + P_board / (2 h A)                      the board's own average heating (A = board area)\n                         + sum over j != i of P_j z(r_ij)            the hot spots of the other parts, above the average\n                         + P_i (R_plane,i - 1 / (2 h A))             its own spreading, from a source disc of radius a_i\n  Tj,i                 = T_plate under part i + P_i theta_i          theta_i the part's own path to the plate\n\n  z(r)        plate_coupling(): the plate's temperature field of a source at the centre (insulated edge), minus the average\n              rise; r is the distance between the two centres (not less than the source's radius a_j). A source off the\n              plate's centre sees the insulated edge differently: that is part of the stated uncertainty.\n  a_i         equivalent radius of the part's body: sqrt(body area / pi) (body size from the footprint name of the\n              netlist; the FTG256 from ug475 Table 5-1).\n  P_board     input power at 12 V (loads.py, with the QPA9501 floor) less the RF power that leaves at the SMA\n              (tx_power_min_dbm, limits.yaml). P_i the listed hot spots; the rest is spread uniformly (it is in P_board).\n\ntheta_i is one of three, by what the datasheet gives:\n  ep      junction to the exposed pad (theta JC) plus the pad's own copper: the pad straight through the prepreg and the\n          F.Cu copper around it as an annular fin (top_copper_conductance of the 20 file) in parallel with the GND vias\n          under the pad (each: barrel to L2 GND, via_resistance of the 20 file). U14 (QPA9501, theta JC 17 C/W to the\n          paddle) and the LD39200s (U22 to U24 DFN8: 4 C/W; U25 DFN6: 10 C/W).\n  lead    junction to board (theta JB) plus the GND lead's path to L2 (lead_conductances of the 20 file, pin 2): U39 and\n          U20, LP5907 (theta JB 45.8 C/W).\n  corr    the datasheet's theta JA (a JEDEC board) less the plate resistance of the JEDEC board (76.2 x 114.3 mm, two 35 um\n          planes) for the same body and h: the package and the sheet board's lead path are kept, the spreading is this\n          board's. U8 (theta JA 20 C/W), U30 (18.2 C/W), U21 (63.4), U17 to U19 (107.8; the sheet says this value is for\n          comparison only).\n\nCases (each at ambient 70 C required, and 85 C goal; the junction limit of each part is in PARTS):\n  typ     typical powers, every GND fill weighted by its area as the plate's copper, h = 10 W/m^2 K\n  worst   maximum powers (every consumer at its datasheet maximum, supply at its limit, the QPA9501 at its 22 dBm floor),\n          the L2 and L5 GND planes only as the plate's copper, h = 10 W/m^2 K\n  h = 7 and 15 W/m^2 K for the worst case, as the spread of the film coefficient (free convection plus radiation in still\n  air, with no enclosure and no airflow; the requirement states neither).\nThe headline is the worst case at h = 10; its uncertainty is the h = 7 to 15 spread and the copper case.\n\nThe cooling the requirement implies: for each part the film coefficient h at which Tj = its limit at 70 C (`h_required`,\nbisection), and the highest ambient with the board in still air (`ta_max`). A part whose limit is not reached at any h\n(the package path alone is too hot) says so.\n\nThe QPA9501 current at the required TX power is not on file (loads.py: unknown, the 22 dBm floor is a lower bound), so\nthe PA, U22 and the 5V6 buck are lower bounds; `pa_current_limit_ma` is the PA supply current at which U14 reaches its\njunction limit with everything else unchanged but the heat that current adds.",
+ "method": "the board-copper method, whose physics is `plate_physics.py` of this folder (moved here from the retired\nanalysis/20_adc_2rx_apply/thermal.py in ana-12 step 1): the board is a circular plate of the board's area, losing heat\non both faces to the air with a film coefficient h (annular-fin / Bessel solution, Incropera & DeWitt sec. 3.6.3),\nconductance k t of the GND copper. This file puts every source on the same plate at once (superposition):\n\n  T_plate under part i = Ta + P_board / (2 h A)                      the board's own average heating (A = board area)\n                         + sum over j != i of P_j z(r_ij)            the hot spots of the other parts, above the average\n                         + P_i (R_plane,i - 1 / (2 h A))             its own spreading, from a source disc of radius a_i\n  Tj,i                 = T_plate under part i + P_i theta_i          theta_i the part's own path to the plate\n\n  z(r)        plate_coupling(): the plate's temperature field of a source at the centre (insulated edge), minus the average\n              rise; r is the distance between the two centres (not less than the source's radius a_j). A source off the\n              plate's centre sees the insulated edge differently: that is part of the stated uncertainty.\n  a_i         equivalent radius of the part's body: sqrt(body area / pi) (body size from the footprint name of the\n              netlist; the FTG256 from ug475 Table 5-1).\n  P_board     input power at 12 V (loads.py, with the QPA9501 floor) less the RF power that leaves at the SMA\n              (tx_power_min_dbm, limits.yaml). P_i the listed hot spots; the rest is spread uniformly (it is in P_board).\n\ntheta_i is one of four, by what the datasheet gives:\n  ep      junction to the exposed pad (theta JC) plus the pad's own copper: the pad straight through the prepreg and the\n          F.Cu copper around it as an annular fin (top_copper_conductance) in parallel with the GND vias\n          under the pad (each: barrel to L2 GND, via_resistance). U14 (QPA9501, theta JC 17 C/W to the\n          paddle) and the LD39200s (U22 to U24 DFN8: 4 C/W; U25 DFN6: 10 C/W).\n  lead    junction to board (theta JB) plus the GND lead's path to L2 (lead_conductances, pin 2): U39 and\n          U20, LP5907 (theta JB 45.8 C/W).\n  jb      the sheet gives theta JB (junction to the board under the package) and it is used as the package term, a\n          constant: U30 (UG475 Table 5-1, theta JB 6.9 C/W), U17 to U19 (LMR51420 p5, 23.3 C/W; psi JB 23.0), U21\n          (TPS7A49 DGN p6, 37.4 C/W; psi JB 37.1). The sheet's theta JA is not used for these parts.\n  corr    only where no theta JB is on file: the datasheet's theta JA (a JEDEC board) less the plate resistance of the\n          JEDEC board (76.2 x 114.3 mm, two 35 um planes) for the same body at the JEDEC still-air condition,\n          h = H_JEDEC, FIXED (it is a property of the sheet's test, not of the cooling of this board; ana-12 audit\n          item 1 found it computed at the swept h, so the package term grew with the cooling). The package and the sheet\n          board's lead path are kept, the spreading is this board's. U8 (LTC2292 theta JA 20 C/W).\n\nCases (each at ambient 70 C required, and 85 C goal; the junction limit of each part is in PARTS):\n  typ     typical powers, every GND fill weighted by its area as the plate's copper, h = 10 W/m^2 K\n  worst   maximum powers (every consumer at its datasheet maximum, supply at its limit, the QPA9501 at its 22 dBm floor),\n          the L2 and L5 GND planes only as the plate's copper, h = 10 W/m^2 K\n  h = 7 and 15 W/m^2 K for the worst case, as the spread of the film coefficient (free convection plus radiation in still\n  air, with no enclosure and no airflow; the requirement states neither).\nThe headline is the worst case at h = 10; its uncertainty is the h = 7 to 15 spread and the copper case.\n\nThe cooling the requirement implies: for each part the film coefficient h at which Tj = its limit at 70 C (`h_required`,\nbisection) and the junction temperature at that cooling (its limit, `tj_at_need_c`), and the highest ambient with the\nboard in still air (`ta_max`). A part whose limit is not reached at any h up to H_SEARCH_MAX (the package path alone is\ntoo hot) says so. The headline of a part is that cooling, not its still-air temperature: a still-air junction above\nMODEL_TJ_MAX_C is reported as \"above 175 C\" (`tj_report`), because the model (a constant film coefficient, set for plate\ntemperatures of 25 to 85 C, and constant conductivities) is not stated beyond the hottest junction limit of the table\n(the PA's 170 C) and a number above it would only look exact. A film coefficient above H_FORCED_MAX (200 W/m^2 K, forced\nair over the board) is reported as needing a heat sink or a conduction path.\n\nThe PA is on for a fraction PA_DUTY of the time (the firmware enables /PA_EN in the ramp, and in the gap only when\npa_mode = 0, control.vhd; the host sets pa_mode and the sweep delay, which are not on file). Committed results use 1.0, the\nwhole-time bound; the anchor below uses the stated duty and 1.0.\n\nThe anchor (`anchor` in thermal.json): the upstream board ran on hardware on the bench. Its condition is run through\nthe model as typical powers, the typical copper, still air (h 7, 10 and 15) at a 25 C room, the duty as above.\n\nThe QPA9501 current at the required TX power is not on file (loads.py: unknown, the 22 dBm floor is a lower bound), so\nthe PA, U22 and the 5V6 buck are lower bounds; `pa_current_limit_ma` is the PA supply current at which U14 reaches its\njunction limit with everything else unchanged but the heat that current adds. The RF power subtracted from the PA's\ndissipation is the output level its supply current is specified for (22 dBm, qorvo p2), not the 24.4 dBm required at the\nSMA: the current and the RF it delivers are one operating point.",
  "pa_current_limit_ma": {
   "ambient_c": 70,
   "floor_ma": 650.0,
   "limit_c": 170.0,
-  "limit_ma": 124.0,
-  "sensitivity_c_per_100ma": 29.3,
-  "tj_at_floor_c": 324.2
+  "limit_ma": 69.0,
+  "sensitivity_c_per_100ma": 29.4,
+  "tj_at_floor_c": 339.9
  },
  "parts": {
   "U14": {
@@ -1805,13 +2233,13 @@
     2.9,
     1.6
    ],
-   "method": "corr",
+   "method": "jb",
    "name": "LMR51420 1.0 V buck",
    "theta": [
-    107.8,
+    23.3,
     "ti-lmr51420-datasheet",
     5,
-    "RthJA 107.8 C/W, simulated 4-layer JEDEC (the sheet: for comparison, not design)"
+    "RthJB 23.3 C/W (used; psiJB 23.0; RthJA 107.8 is for comparison only, not design)"
    ],
    "tj_limit": [
     150.0,
@@ -1827,13 +2255,13 @@
     2.9,
     1.6
    ],
-   "method": "corr",
+   "method": "jb",
    "name": "LMR51420 3.8 V buck",
    "theta": [
-    107.8,
+    23.3,
     "ti-lmr51420-datasheet",
     5,
-    "RthJA 107.8 C/W"
+    "RthJB 23.3 C/W (used; psiJB 23.0)"
    ],
    "tj_limit": [
     150.0,
@@ -1849,13 +2277,13 @@
     2.9,
     1.6
    ],
-   "method": "corr",
+   "method": "jb",
    "name": "LMR51420 5.6 V buck",
    "theta": [
-    107.8,
+    23.3,
     "ti-lmr51420-datasheet",
     5,
-    "RthJA 107.8 C/W"
+    "RthJB 23.3 C/W (used; psiJB 23.0)"
    ],
    "tj_limit": [
     150.0,
@@ -1893,13 +2321,13 @@
     3.0,
     3.0
    ],
-   "method": "corr",
+   "method": "jb",
    "name": "TPS7A4901 10 V",
    "theta": [
-    63.4,
+    37.4,
     "ti-tps7a49-datasheet",
     6,
-    "RthJA 63.4 C/W (DGN HVSSOP PowerPAD, JEDEC)"
+    "DGN RthJB 37.4 C/W (used; psiJB 37.1; RthJA 63.4 is not used)"
    ],
    "tj_limit": [
     125.0,
@@ -2003,13 +2431,13 @@
     17.0,
     17.0
    ],
-   "method": "corr",
+   "method": "jb",
    "name": "XC7A100T FPGA",
    "theta": [
-    18.2,
+    6.9,
     "amd-ug475-pkg-pinout",
     310,
-    "Table 5-1 FT/FTG256 17 x 17 XC7A100T: thetaJB 6.9, thetaJA 18.2, thetaJC 3.34 C/W (JEDEC four-layer board)"
+    "Table 5-1 FT/FTG256 17 x 17 XC7A100T: thetaJB 6.9 (used), thetaJA 18.2, thetaJC 3.34 C/W (JEDEC four-layer board)"
    ],
    "tj_limit": [
     100.0,
@@ -2067,79 +2495,83 @@
  },
  "powers": {
   "max": {
-   "p12_w": 11.65,
+   "duty": 1.0,
+   "p12_w": 12.76,
+   "p_rf_w": 0.1585,
    "p_w": {
-    "U14": 3.2229,
-    "U17": 0.1195,
-    "U18": 0.2712,
-    "U19": 0.2465,
-    "U20": 0.2227,
-    "U21": 0.009,
-    "U22": 1.2898,
-    "U23": 0.6727,
-    "U24": 0.0477,
-    "U25": 0.4417,
-    "U30": 1.7286,
-    "U39": 0.1061,
+    "U14": 3.2982,
+    "U17": 0.3031,
+    "U18": 0.5208,
+    "U19": 0.4122,
+    "U20": 0.2057,
+    "U21": 0.0086,
+    "U22": 1.0262,
+    "U23": 0.6383,
+    "U24": 0.0401,
+    "U25": 0.3959,
+    "U30": 2.1365,
+    "U39": 0.098,
     "U8": 0.3973
    },
    "pa_floor_ma": 650.0,
-   "pa_v": 5.382,
-   "rest_w": 2.599,
-   "total_w": 11.375,
+   "pa_v": 5.318,
+   "rest_w": 3.121,
+   "total_w": 12.602,
    "why": {
-    "U14": "floor 650 mA (22 dBm, qorvo p2; the current at the required power is not on file) x 5.382 V less the 275 mW leaving at the SMA",
-    "U17": "buck input power 0.638 W less output 0.479 W less the inductor copper 0.040 W (loads.py)",
-    "U18": "buck input power 5.030 W less output 4.510 W less the inductor copper 0.250 W (loads.py)",
-    "U19": "buck input power 5.814 W less output 5.402 W less the inductor copper 0.166 W (loads.py)",
+    "U14": "floor 650 mA (22 dBm, qorvo p2; the current at the required power is not on file) x 5.318 V less the 158 mW of RF at 22 dBm, the level that current is specified for",
+    "U17": "buck loss from the 1.1 MHz efficiency graph: 1.194 W input less 0.891 W output (loads.py); the inductor copper 0.139 W is outside the IC",
+    "U18": "buck loss from the 1.1 MHz efficiency graph: 5.030 W input less 4.510 W output (loads.py); the inductor copper 0.249 W is outside the IC",
+    "U19": "buck loss from the 1.1 MHz efficiency graph: 5.814 W input less 5.402 W output (loads.py); the inductor copper 0.166 W is outside the IC",
     "U20": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
     "U21": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
     "U22": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
     "U23": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
     "U24": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
     "U25": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
-    "U30": "XC7A100T-1FTG256I VCCINT + VCCBRAM 475 mA x 1.008 V; XC7A100T VCCAUX + VCCADC (both 1.8 288 mA x 1.955 V; XC7A100T VCCO, 5 banks (0, 14, 15, 204 mA x 3.366 V",
+    "U30": "XC7A100T-1FTG256I VCCINT + VCCBRAM 884 mA x 1.008 V; XC7A100T VCCAUX + VCCADC (both 1.8 288 mA x 1.940 V; XC7A100T VCCO, 5 banks (0, 14, 15, 204 mA x 3.366 V",
     "U39": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
     "U8": "LTC2292 OVDD (pins 32, 49), 24 out 31.68 mA x 3.366 V; LTC2292 VDD (pins 7, 10, 18, 63) + 95 mA x 3.060 V"
    }
   },
   "typ": {
-   "p12_w": 6.751,
+   "duty": 1.0,
+   "p12_w": 7.323,
+   "p_rf_w": 0.1585,
    "p_w": {
-    "U14": 2.3246,
-    "U17": 0.056,
-    "U18": 0.0888,
-    "U19": 0.2159,
+    "U14": 2.4415,
+    "U17": 0.1411,
+    "U18": 0.1857,
+    "U19": 0.3147,
     "U20": 0.1329,
     "U21": 0.0039,
     "U22": 0.4466,
     "U23": 0.1921,
     "U24": 0.0174,
     "U25": 0.0534,
-    "U30": 0.314,
+    "U30": 0.5832,
     "U39": 0.0636,
     "U8": 0.2636
    },
    "pa_floor_ma": 520.0,
    "pa_v": 5.0,
-   "rest_w": 2.303,
-   "total_w": 6.476,
+   "rest_w": 2.325,
+   "total_w": 7.165,
    "why": {
-    "U14": "floor 520 mA (22 dBm, qorvo p2; the current at the required power is not on file) x 5.000 V less the 275 mW leaving at the SMA",
-    "U17": "buck input power 0.154 W less output 0.097 W less the inductor copper 0.002 W (loads.py)",
-    "U18": "buck input power 1.972 W less output 1.842 W less the inductor copper 0.042 W (loads.py)",
-    "U19": "buck input power 4.486 W less output 4.171 W less the inductor copper 0.099 W (loads.py)",
+    "U14": "floor 520 mA (22 dBm, qorvo p2; the current at the required power is not on file) x 5.000 V less the 158 mW of RF at 22 dBm, the level that current is specified for",
+    "U17": "buck loss from the 1.1 MHz efficiency graph: 0.507 W input less 0.366 W output (loads.py); the inductor copper 0.024 W is outside the IC",
+    "U18": "buck loss from the 1.1 MHz efficiency graph: 2.027 W input less 1.842 W output (loads.py); the inductor copper 0.042 W is outside the IC",
+    "U19": "buck loss from the 1.1 MHz efficiency graph: 4.486 W input less 4.171 W output (loads.py); the inductor copper 0.099 W is outside the IC",
     "U20": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
     "U21": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
     "U22": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
     "U23": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
     "U24": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
     "U25": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
-    "U30": "XC7A100T-1FTG256I VCCINT + VCCBRAM 96 mA x 1.008 V; XC7A100T VCCAUX + VCCADC (both 1.8 97 mA x 1.834 V; XC7A100T VCCO, 5 banks (0, 14, 15, 11.92 mA x 3.300 V",
+    "U30": "XC7A100T-1FTG256I VCCINT + VCCBRAM 363 mA x 1.008 V; XC7A100T VCCAUX + VCCADC (both 1.8 97 mA x 1.834 V; XC7A100T VCCO, 5 banks (0, 14, 15, 11.92 mA x 3.300 V",
     "U39": "regulators.py dissipation (Vin - Vout) Iout + Vin Iq",
     "U8": "LTC2292 OVDD (pins 32, 49), 24 out 8.98 mA x 3.300 V; LTC2292 VDD (pins 7, 10, 18, 63) + 78 mA x 3.000 V"
    }
   }
  },
- "step": "ana-01 step 4"
+ "step": "ana-01 step 4, ana-12 step 1"
 }

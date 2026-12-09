@@ -29,6 +29,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import whatif  # noqa: E402
+
 TARGETS_DIR = Path(__file__).resolve().parent.parent / "analysis" / "targets"
 C_M_S = 299792458.0
 
@@ -177,7 +180,7 @@ def load(name: str = "default") -> dict:
     if errs:
         raise TargetError("; ".join(errs))
     data.setdefault("performance", {})
-    return data
+    return whatif.apply_targets(data)       # `--set tx_power_dbm=20` for one run (ana-12 step 7); a no-op otherwise
 
 
 def params(ts: dict) -> dict:

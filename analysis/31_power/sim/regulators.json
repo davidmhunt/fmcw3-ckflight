@@ -4,6 +4,21 @@
   "hot": 70,
   "hot_goal": 85
  },
+ "corners": {
+  "cases": {
+   "ambient": "worst over tolerance, supply and ambient",
+   "local_typ": "worst, at the typical board's local temperature",
+   "local_worst": "worst, at the worst-case board's local temperature (clamped at the rated maximum)",
+   "typ": "typical"
+  },
+  "divider_rated_max_c": 155.0,
+  "divider_rated_max_src": [
+   "dk-0402wgf6802tce",
+   5,
+   "operating temperature range -55 to +155 C (Table 7); same figure in temperature_audit.R_RANGE"
+  ],
+  "headline_case": "local_worst"
+ },
  "curve_reading_error": 0.02,
  "fb11": {
   "dcr_max_ohm": 0.02,
@@ -13,7 +28,7 @@
    "MPZ2012S101AT000 DC resistance 0.020 ohm max, rated 4 A"
   ]
  },
- "local_temperature": "local_temperature.csv",
+ "local_temperature": "local_temperature.csv, clamped at the rated maximum of each resistor",
  "mlcc_esr_ohm": [
   0.003,
   0.01
@@ -21,9 +36,9 @@
  "options": {
   "U21": {
    "+1 x 10 uF 25 V X5R 0805 (CL21A106KAYNNNE)": {
-    "c_max_uF": 6.731199465577789,
-    "c_min_shown_uF": 2.890736162366617,
-    "c_typ_uF": 4.5808,
+    "c_max_uF": 6.713095701139962,
+    "c_min_shown_uF": 2.9166350358766797,
+    "c_typ_uF": 4.591000000000001,
     "limit_uF": [
      2.2,
      10.0
@@ -32,9 +47,9 @@
     "min_demonstrated": true
    },
    "+2 x 10 uF 25 V X5R 0805 (CL21A106KAYNNNE)": {
-    "c_max_uF": 10.033549198366684,
-    "c_min_shown_uF": 4.336104243549926,
-    "c_typ_uF": 6.821200000000001,
+    "c_max_uF": 10.006393551709943,
+    "c_min_shown_uF": 4.374952553815019,
+    "c_typ_uF": 6.836500000000001,
     "limit_uF": [
      2.2,
      10.0
@@ -43,9 +58,9 @@
     "min_demonstrated": true
    },
    "+3 x 10 uF 25 V X5R 0805 (CL21A106KAYNNNE)": {
-    "c_max_uF": 13.335898931155578,
-    "c_min_shown_uF": 5.781472324733234,
-    "c_typ_uF": 9.0616,
+    "c_max_uF": 13.299691402279922,
+    "c_min_shown_uF": 5.833270071753359,
+    "c_typ_uF": 9.082,
     "limit_uF": [
      2.2,
      10.0
@@ -145,13 +160,14 @@
      "5.5 IQ at IOUT 0: 12 typ / 25 max uA; at 250 mA: 250 typ / 425 max uA; linear between"
     ],
     "iq_typ_a": 0.0001677472,
-    "margin_k": -125.87521134379205,
+    "margin_k": -132.28626488118545,
     "note": "A bound: the sheet's junction-to-ambient resistance is for a JEDEC board; ana-01 step 4 gives the junction temperature through the board copper. ",
     "ok": false,
-    "p_pass_worst_w": 0.2213299211073516,
-    "p_quiescent_worst_w": 0.0013960941139101815,
+    "p_case": "ambient: highest input, lowest set point, maximum load and quiescent current; independent of local_temperature.csv",
+    "p_pass_worst_w": 0.2043532778820313,
+    "p_quiescent_worst_w": 0.0013668094043465038,
     "p_typ_w": 0.13291866072641711,
-    "p_worst_w": 0.22272601522126179,
+    "p_worst_w": 0.2057200872863778,
     "rth_ja_c_per_w": 193.4,
     "rth_src": [
      "ti-lp5907-datasheet",
@@ -160,12 +176,12 @@
     ],
     "t_ambient_hot_c": 70,
     "t_ambient_hot_goal_c": 85,
-    "t_part_hot_c": 207.8,
-    "ta_max_c": 81.92478865620797,
-    "tj_hot_c": 250.87521134379205,
-    "tj_hot_goal_c": 265.87521134379205,
+    "t_part_hot_c": 217.5,
+    "ta_max_c": 85.21373511881453,
+    "tj_hot_c": 257.28626488118545,
+    "tj_hot_goal_c": 272.28626488118545,
     "tj_max_c": 125.0,
-    "tj_rise_k": 43.07521134379203,
+    "tj_rise_k": 39.78626488118547,
     "tj_src": [
      "ti-lp5907-datasheet",
      4,
@@ -177,11 +193,70 @@
    "headroom": {
     "accuracy_condition_met": false,
     "accuracy_needs_vin_above_vout_plus_v": 1.0,
-    "margin_at_rated_current_v": 0.2750232518962825,
-    "margin_typ_v": 0.6449561497326204,
-    "margin_worst_v": 0.3250232518962825,
-    "note": "Dropout at the real load is the datasheet value at the rated current scaled linearly with the current; the margin at the rated current is the bound with no scaling. The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
+    "cases": {
+     "ambient": {
+      "dropout_output_v": 3.410836535478838,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_curve_v": null,
+      "margin_v": 0.35083653547883786,
+      "ok": true,
+      "vdo_curve_v": null,
+      "vdo_v": 0.25,
+      "vin_max_v": 3.9617663894101565,
+      "vin_v": 3.660836535478838,
+      "vout_min_v": 2.94,
+      "vout_v": 3.06
+     },
+     "local_typ": {
+      "dropout_output_v": 3.3653658307559424,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_curve_v": null,
+      "margin_v": 0.30536583075594237,
+      "ok": true,
+      "vdo_curve_v": null,
+      "vdo_v": 0.25,
+      "vin_max_v": 4.012166297220471,
+      "vin_v": 3.6153658307559424,
+      "vout_min_v": 2.94,
+      "vout_v": 3.06
+     },
+     "local_worst": {
+      "dropout_output_v": 3.3590799408998837,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_curve_v": null,
+      "margin_v": 0.29907994089988366,
+      "ok": true,
+      "vdo_curve_v": null,
+      "vdo_v": 0.25,
+      "vin_max_v": 4.019253064660105,
+      "vin_v": 3.6090799408998837,
+      "vout_min_v": 2.94,
+      "vout_v": 3.06
+     },
+     "typ": {
+      "dropout_output_v": null,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_v": 0.5585561497326204,
+      "ok": true,
+      "vdo_v": 0.25,
+      "vin_v": 3.8085561497326204,
+      "vout_v": 3.0
+     }
+    },
+    "dropout_curve": null,
+    "load_floor": null,
+    "margin_at_rated_current_v": 0.29907994089988366,
+    "margin_curve_v": null,
+    "margin_tol_v": 0.35083653547883786,
+    "margin_typ_v": 0.5585561497326204,
+    "margin_worst_v": 0.29907994089988366,
+    "note": "Dropout is the datasheet figure at the rated current (maximum for the worst case, typical for the typical case) at every load: the sheets give no maximum at a lighter load and print only typical curves, so nothing is scaled with the current; the margin is therefore a bound for a lightly loaded regulator. Where the sheet prints a typical curve down to the load (TPS7A49 at 10 mA, LD39200 at 1 A) the margin with that curve's dropout at 125 C is given beside it ('margin_curve_v'). 'cases' holds typical and the three temperature cases (bucks.CASE_TEXT); the headline is the worst, local_worst, with the divider temperature clamped at the resistor's rated maximum. When the margin is negative the unit with the highest set point leaves regulation and its output is Vin minus the dropout: 'dropout_output_v' in each case, against the lowest recommended supply of the parts on the output ('load_floor', where the sheets of the parts are on file). The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
     "ok_at_rated_current": true,
+    "ok_tol": true,
     "ok_worst": true,
     "src": [
      [
@@ -195,17 +270,17 @@
       "5.3 VIN 2.2 to 5.5 V"
      ]
     ],
-    "vdo_max_at_max_load_v": 0.2,
+    "vdo_max_at_max_load_v": 0.25,
     "vdo_max_rated_v": 0.25,
-    "vdo_typ_at_typ_load_v": 0.1636,
+    "vdo_typ_at_typ_load_v": 0.25,
     "vdo_typ_is_max": true,
-    "vin_max_margin_v": 1.453350394463242,
-    "vin_min_margin_v": 1.3850232518962824,
+    "vin_max_margin_v": 1.4807469353398952,
+    "vin_min_margin_v": 1.4090799408998835,
     "vin_op_range_v": [
      2.2,
      5.5
     ],
-    "vin_over_vout_min_v": 0.5250232518962825
+    "vin_over_vout_min_v": 0.5490799408998837
    },
    "in_net": "/3V8",
    "in_rail": "3V8",
@@ -248,8 +323,8 @@
    "sheet": "ti-lp5907-datasheet",
    "vin_how": "the 3V8 buck at Vfb and divider minimum / maximum (bucks.py), less / plus half its output ripple (0.5 mV p-p worst); the buck's load regulation is not in its sheet",
    "vin_v": {
-    "max": 4.046649605536758,
-    "min": 3.5850232518962826,
+    "max": 4.019253064660105,
+    "min": 3.6090799408998837,
     "typ": 3.8085561497326204
    },
    "vout_how": "fixed 3 V, +-2 % over TJ -40 to 125 C",
@@ -268,14 +343,14 @@
    "capacitance": {
     "behind_beads": [],
     "behind_beads_uF": 0.0,
-    "bias_change_at_typ": -0.77596,
-    "bias_v_for_max": 9.390881612679571,
-    "bias_v_for_min": 10.85314979618752,
-    "bias_v_for_typ": 10.097999999999999,
-    "c_max_uF": 3.4288497327888945,
-    "c_min_shown_uF": 1.4453680811833085,
-    "c_min_upper_uF": 1.5218680811833085,
-    "c_typ_uF": 2.3404000000000003,
+    "bias_change_at_typ": -0.77545,
+    "bias_v_for_max": 9.4164374631,
+    "bias_v_for_min": 10.768512954651374,
+    "bias_v_for_typ": 10.0725,
+    "c_max_uF": 3.419797850569981,
+    "c_min_shown_uF": 1.4583175179383399,
+    "c_min_upper_uF": 1.5348175179383399,
+    "c_typ_uF": 2.3455000000000004,
     "caps": [
      {
       "c_max": 0.1265,
@@ -289,10 +364,10 @@
       "value_uF": 0.1
      },
      {
-      "c_max": 3.3023497327888944,
-      "c_min_shown": 1.4453680811833085,
-      "c_min_upper": 1.4453680811833085,
-      "c_typ": 2.2404,
+      "c_max": 3.293297850569981,
+      "c_min_shown": 1.4583175179383399,
+      "c_min_upper": 1.4583175179383399,
+      "c_typ": 2.2455000000000003,
       "has_curve": true,
       "mpn": "CL21A106KAYNNNE",
       "ref": "C98",
@@ -314,12 +389,12 @@
      5,
      "6.3 COUT 2.2 to 10 uF; p14 9.1.2: maximum ESR 200 mohm for stability; p4: a capacitor >= 2.2 uF must be tied to OUT"
     ],
-    "max_margin_uF": 6.571150267211106,
+    "max_margin_uF": 6.5802021494300185,
     "max_ok": true,
     "min_demonstrated": false,
-    "min_margin_uF": -0.7546319188166917,
+    "min_margin_uF": -0.7416824820616603,
     "min_possible": false,
-    "min_upper_margin_uF": -0.6781319188166917,
+    "min_upper_margin_uF": -0.6651824820616603,
     "mlcc_esr_ohm": [
      0.003,
      0.01
@@ -338,13 +413,14 @@
      "6.5 IGND 49 typ / 100 max uA at IOUT 0; 800 uA typ at 100 mA (no maximum is given, the typical is used for both); linear between"
     ],
     "iq_typ_a": 6.145909e-05,
-    "margin_k": -76.9730329163987,
+    "margin_k": -87.54800674361533,
     "note": "A bound: the sheet's junction-to-ambient resistance is for a JEDEC board; ana-01 step 4 gives the junction temperature through the board copper. ",
     "ok": false,
-    "p_pass_worst_w": 0.007570310275688895,
+    "p_case": "ambient: highest input, lowest set point, maximum load and quiescent current; independent of local_temperature.csv",
+    "p_pass_worst_w": 0.007175575689200667,
     "p_quiescent_worst_w": 0.0014680638000000002,
-    "p_typ_w": 0.003892927080000002,
-    "p_worst_w": 0.009038374075688894,
+    "p_typ_w": 0.00393523158,
+    "p_worst_w": 0.008643639489200668,
     "rth_ja_c_per_w": 63.4,
     "rth_src": [
      "ti-tps7a49-datasheet",
@@ -353,12 +429,12 @@
     ],
     "t_ambient_hot_c": 70,
     "t_ambient_hot_goal_c": 85,
-    "t_part_hot_c": 201.4,
-    "ta_max_c": 124.42696708360133,
-    "tj_hot_c": 201.9730329163987,
-    "tj_hot_goal_c": 216.9730329163987,
+    "t_part_hot_c": 212.0,
+    "ta_max_c": 124.45199325638468,
+    "tj_hot_c": 212.54800674361533,
+    "tj_hot_goal_c": 227.54800674361533,
     "tj_max_c": 125.0,
-    "tj_rise_k": 0.5730329163986759,
+    "tj_rise_k": 0.5480067436153223,
     "tj_src": [
      "ti-tps7a49-datasheet",
      5,
@@ -367,7 +443,7 @@
    },
    "family": "TPS7A49",
    "feedback_current": {
-    "i_a": 5.9399999999999994e-05,
+    "i_a": 5.925e-05,
     "min_required_a": 5e-06,
     "src": [
      "ti-tps7a49-datasheet",
@@ -378,11 +454,78 @@
    "headroom": {
     "accuracy_condition_met": true,
     "accuracy_needs_vin_above_vout_plus_v": 1.0,
-    "margin_at_rated_current_v": -0.07357379618752125,
-    "margin_typ_v": 1.898317020000001,
-    "margin_worst_v": 0.5169902038124787,
-    "note": "Dropout at the real load is the datasheet value at the rated current scaled linearly with the current; the margin at the rated current is the bound with no scaling. The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
-    "ok_at_rated_current": false,
+    "cases": {
+     "ambient": {
+      "dropout_output_v": 10.777627999999998,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_curve_v": 0.6450416426110692,
+      "margin_v": 0.17004164261106924,
+      "ok": true,
+      "vdo_curve_v": 0.125,
+      "vdo_v": 0.6,
+      "vin_max_v": 12.600000000000001,
+      "vin_v": 11.377627999999998,
+      "vout_min_v": 9.55821293378522,
+      "vout_v": 10.607586357388929
+     },
+     "local_typ": {
+      "dropout_output_v": 10.777627999999998,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_curve_v": 0.5083351353091565,
+      "margin_v": 0.03333513530915655,
+      "ok": true,
+      "vdo_curve_v": 0.125,
+      "vdo_v": 0.6,
+      "vin_max_v": 12.600000000000001,
+      "vin_v": 11.377627999999998,
+      "vout_min_v": 9.437468874709422,
+      "vout_v": 10.744292864690841
+     },
+     "local_worst": {
+      "dropout_output_v": 10.777627999999998,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_curve_v": 0.4841150453486236,
+      "margin_v": 0.009115045348623618,
+      "ok": true,
+      "vdo_curve_v": 0.125,
+      "vdo_v": 0.6,
+      "vin_max_v": 12.600000000000001,
+      "vin_v": 11.377627999999998,
+      "vout_min_v": 9.4164374631,
+      "vout_v": 10.768512954651374
+     },
+     "typ": {
+      "dropout_output_v": null,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_v": 1.5945000000000003,
+      "ok": true,
+      "vdo_v": 0.333,
+      "vin_v": 12.0,
+      "vout_v": 10.0725
+     }
+    },
+    "dropout_curve": {
+     "src": [
+      "ti-tps7a49-datasheet",
+      8,
+      "Figure 10 dropout vs temperature at IOUT 10 mA, typical: 125 mV at 125 C (read from the plot, about +-5 mV); Figure 9 (same page) is steeper below 10 mA but never above this at 125 C"
+     ],
+     "upto_a": 0.01,
+     "v": 0.125
+    },
+    "load_floor": null,
+    "margin_at_rated_current_v": 0.009115045348623618,
+    "margin_curve_v": 0.4841150453486236,
+    "margin_tol_v": 0.17004164261106924,
+    "margin_typ_v": 1.5945000000000003,
+    "margin_worst_v": 0.009115045348623618,
+    "note": "Dropout is the datasheet figure at the rated current (maximum for the worst case, typical for the typical case) at every load: the sheets give no maximum at a lighter load and print only typical curves, so nothing is scaled with the current; the margin is therefore a bound for a lightly loaded regulator. Where the sheet prints a typical curve down to the load (TPS7A49 at 10 mA, LD39200 at 1 A) the margin with that curve's dropout at 125 C is given beside it ('margin_curve_v'). 'cases' holds typical and the three temperature cases (bucks.CASE_TEXT); the headline is the worst, local_worst, with the divider temperature clamped at the resistor's rated maximum. When the margin is negative the unit with the highest set point leaves regulation and its output is Vin minus the dropout: 'dropout_output_v' in each case, against the lowest recommended supply of the parts on the output ('load_floor', where the sheets of the parts are on file). The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
+    "ok_at_rated_current": true,
+    "ok_tol": true,
     "ok_worst": true,
     "src": [
      [
@@ -396,17 +539,17 @@
       "6.3 VIN 3 to 35 V"
      ]
     ],
-    "vdo_max_at_max_load_v": 0.009436,
+    "vdo_max_at_max_load_v": 0.6,
     "vdo_max_rated_v": 0.6,
-    "vdo_typ_at_typ_load_v": 0.00368298,
+    "vdo_typ_at_typ_load_v": 0.333,
     "vdo_typ_is_max": false,
     "vin_max_margin_v": 22.4,
-    "vin_min_margin_v": 8.379575999999998,
+    "vin_min_margin_v": 8.377627999999998,
     "vin_op_range_v": [
      3.0,
      35.0
     ],
-    "vin_over_vout_min_v": 0.5264262038124787
+    "vin_over_vout_min_v": 0.6091150453486236
    },
    "in_net": "/power/12V",
    "in_rail": "12V",
@@ -447,22 +590,22 @@
    "package": "HVSSOP-8 (DGN)",
    "ref": "U21",
    "sheet": "ti-tps7a49-datasheet",
-   "vin_how": "REQ-06 supply 11.4 to 12.6 V less the drop of FB11 at 1021 mA x 20 mohm max (tdk-mpz2012s101a-datasheet p1) on the low side",
+   "vin_how": "REQ-06 supply 11.4 to 12.6 V less the drop of FB11 at 1119 mA x 20 mohm max (tdk-mpz2012s101a-datasheet p1) on the low side",
    "vin_v": {
     "max": 12.600000000000001,
-    "min": 11.379575999999998,
+    "min": 11.377627999999998,
     "typ": 12.0
    },
-   "vout_how": "1.188 V reference +-2.5 %, divider R306/R307 150k/20k +-1 % with 100 ppm/C, feedback-pin current 100 nA max",
+   "vout_how": "1.185 V reference +-2.5 %, divider R306/R307 150k/20k +-1 % with 100 ppm/C, feedback-pin current 100 nA max",
    "vout_src": [
     "ti-tps7a49-datasheet",
     6,
-    "6.5 VREF 1.188 V typ (1.176 to 1.212 V at 25 C); overall accuracy -2.5 to 2.5 % of VOUT over TJ -40 to 125 C, IOUT 1 to 150 mA, VIN >= VOUT + 1 V"
+    "6.5 VFB 1.185 V typ, the divider's reference (equation 2, p14), the one value used throughout (currents.VREF_TPS7A); overall accuracy -2.5 to 2.5 % of VOUT over TJ -40 to 125 C, IOUT 1 to 150 mA, VIN >= VOUT + 1 V"
    ],
    "vout_v": {
-    "max": 10.85314979618752,
-    "min": 9.390881612679571,
-    "typ": 10.097999999999999
+    "max": 10.768512954651374,
+    "min": 9.4164374631,
+    "typ": 10.0725
    }
   },
   "U22": {
@@ -486,18 +629,18 @@
     ],
     "behind_beads_uF": 20.900309999999998,
     "bias_change_at_typ": -0.503,
-    "bias_v_for_max": 4.6444853307174805,
-    "bias_v_for_min": 5.382105948313826,
+    "bias_v_for_max": 4.699967241865237,
+    "bias_v_for_min": 5.317923424549875,
     "bias_v_for_typ": 5.0,
-    "c_max_uF": 7.007765098908083,
-    "c_min_shown_uF": 3.391816275595133,
-    "c_min_upper_uF": 3.391816275595133,
+    "c_max_uF": 6.934773096602094,
+    "c_min_shown_uF": 3.4350239505930236,
+    "c_min_upper_uF": 3.4350239505930236,
     "c_typ_uF": 4.97,
     "caps": [
      {
-      "c_max": 7.007765098908083,
-      "c_min_shown": 3.391816275595133,
-      "c_min_upper": 3.391816275595133,
+      "c_max": 6.934773096602094,
+      "c_min_shown": 3.4350239505930236,
+      "c_min_upper": 3.4350239505930236,
       "c_typ": 4.97,
       "has_curve": true,
       "mpn": "CL21A106KAYNNNE",
@@ -520,12 +663,12 @@
      13,
      "Figure 20 stability plan: shaded COUT 1 to 22 uF (nominal), ESR at 100 kHz from the lower edge (0.05 ohm at 1 uF to 0.01 ohm at 10 uF and above) to about 3.3 ohm; read from the plot, reading error about 10 %. p1: stable with a 10 uF ceramic output capacitor"
     ],
-    "max_margin_uF": 14.992234901091917,
+    "max_margin_uF": 15.065226903397907,
     "max_ok": true,
     "min_demonstrated": true,
-    "min_margin_uF": 2.391816275595133,
+    "min_margin_uF": 2.4350239505930236,
     "min_possible": true,
-    "min_upper_margin_uF": 2.391816275595133,
+    "min_upper_margin_uF": 2.4350239505930236,
     "mlcc_esr_ohm": [
      0.003,
      0.01
@@ -544,13 +687,14 @@
      "Table 5 IQ at IOUT 0: 100 typ / 300 max uA; at 2 A: 1 typ / 3 max mA, TJ -40 to 125 C; linear between"
     ],
     "iq_typ_a": 0.0004331125,
-    "margin_k": -148.19215576120178,
+    "margin_k": -144.84820786556202,
     "note": "A bound: the sheet's junction-to-ambient resistance is for a JEDEC board; ana-01 step 4 gives the junction temperature through the board copper. ",
     "ok": false,
-    "p_pass_worst_w": 1.280276004304201,
-    "p_quiescent_worst_w": 0.009527889725842838,
+    "p_case": "ambient: highest input, lowest set point, maximum load and quiescent current; independent of local_temperature.csv",
+    "p_pass_worst_w": 1.0169119468945143,
+    "p_quiescent_worst_w": 0.009293249744536238,
     "p_typ_w": 0.4465754300000004,
-    "p_worst_w": 1.2898038940300438,
+    "p_worst_w": 1.0262051966390504,
     "rth_ja_c_per_w": 40.0,
     "rth_src": [
      "st-ld39200-datasheet",
@@ -559,12 +703,12 @@
     ],
     "t_ambient_hot_c": 70,
     "t_ambient_hot_goal_c": 85,
-    "t_part_hot_c": 221.6,
-    "ta_max_c": 73.40784423879825,
-    "tj_hot_c": 273.1921557612018,
-    "tj_hot_goal_c": 288.1921557612018,
+    "t_part_hot_c": 228.8,
+    "ta_max_c": 83.95179213443798,
+    "tj_hot_c": 269.848207865562,
+    "tj_hot_goal_c": 284.848207865562,
     "tj_max_c": 125.0,
-    "tj_rise_k": 51.59215576120175,
+    "tj_rise_k": 41.04820786556202,
     "tj_src": [
      "st-ld39200-datasheet",
      5,
@@ -580,11 +724,115 @@
    "headroom": {
     "accuracy_condition_met": false,
     "accuracy_needs_vin_above_vout_plus_v": 1.0,
-    "margin_at_rated_current_v": -0.38868155038896557,
-    "margin_typ_v": 0.5500331250000006,
-    "margin_worst_v": -0.25840030038896555,
-    "note": "Dropout at the real load is the datasheet value at the rated current scaled linearly with the current; the margin at the rated current is the bound with no scaling. The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
+    "cases": {
+     "ambient": {
+      "dropout_output_v": 5.124614908023824,
+      "load_margin_v": 0.37461490802382436,
+      "load_ok": true,
+      "margin_curve_v": 0.05272640110263445,
+      "margin_v": -0.11227359889736555,
+      "ok": false,
+      "vdo_curve_v": 0.085,
+      "vdo_v": 0.25,
+      "vin_max_v": 5.833941316594859,
+      "vin_v": 5.374614908023824,
+      "vout_min_v": 4.7721695109101665,
+      "vout_v": 5.23688850692119
+     },
+     "local_typ": {
+      "dropout_output_v": 5.051307339631439,
+      "load_margin_v": 0.30130733963143896,
+      "load_ok": true,
+      "margin_curve_v": -0.09488992992065008,
+      "margin_v": -0.2598899299206501,
+      "ok": false,
+      "vdo_curve_v": 0.085,
+      "vdo_v": 0.25,
+      "vin_max_v": 5.915238167971627,
+      "vin_v": 5.301307339631439,
+      "vout_min_v": 4.705867485663731,
+      "vout_v": 5.311197269552089
+     },
+     "local_worst": {
+      "dropout_output_v": 5.0439627752014635,
+      "load_margin_v": 0.2939627752014635,
+      "load_ok": true,
+      "margin_curve_v": -0.10896064934841125,
+      "margin_v": -0.27396064934841124,
+      "ok": false,
+      "vdo_curve_v": 0.085,
+      "vdo_v": 0.25,
+      "vin_max_v": 5.923522825129518,
+      "vin_v": 5.2939627752014635,
+      "vout_min_v": 4.699967241865237,
+      "vout_v": 5.317923424549875
+     },
+     "typ": {
+      "dropout_output_v": null,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_v": 0.4650000000000005,
+      "ok": true,
+      "vdo_v": 0.135,
+      "vin_v": 5.6000000000000005,
+      "vout_v": 5.0
+     }
+    },
+    "dropout_curve": {
+     "src": [
+      "st-ld39200-datasheet",
+      11,
+      "Figure 9 dropout vs temperature at VIN 2.5 V, IOUT 1 A, typical: 85 mV at 125 C (read from the plot, about +-5 mV); Figure 10 at 2 A reads 170 mV, twice, so the sheet's curves are proportional between 1 and 2 A; below 1 A the sheet has no curve"
+     ],
+     "upto_a": 1.0,
+     "v": 0.085
+    },
+    "load_floor": {
+     "all": [
+      {
+       "part": "U29 ADL5802 (mixer)",
+       "src": [
+        "adi-adl5802-datasheet",
+        3,
+        "Power interface, supply voltage 4.75 / 5 / 5.25 V"
+       ],
+       "v_min": 4.75
+      },
+      {
+       "part": "U14 QPA9501 (PA)",
+       "src": [
+        "qorvo-qpa9501-datasheet",
+        2,
+        "Recommended operating conditions, VCC1 to VCC3 +3.15 / +5 / +5.5 V"
+       ],
+       "v_min": 3.15
+      },
+      {
+       "part": "U1 ADF4158 (charge pump VP)",
+       "src": [
+        "adi-adf4158-datasheet",
+        4,
+        "VP = AVDD to 5.5 V, AVDD 2.7 to 3.3 V: the lowest VP that holds for every AVDD is 3.3 V"
+       ],
+       "v_min": 3.3
+      }
+     ],
+     "part": "U29 ADL5802 (mixer)",
+     "src": [
+      "adi-adl5802-datasheet",
+      3,
+      "Power interface, supply voltage 4.75 / 5 / 5.25 V"
+     ],
+     "v": 4.75
+    },
+    "margin_at_rated_current_v": -0.27396064934841124,
+    "margin_curve_v": -0.10896064934841125,
+    "margin_tol_v": -0.11227359889736555,
+    "margin_typ_v": 0.4650000000000005,
+    "margin_worst_v": -0.27396064934841124,
+    "note": "Dropout is the datasheet figure at the rated current (maximum for the worst case, typical for the typical case) at every load: the sheets give no maximum at a lighter load and print only typical curves, so nothing is scaled with the current; the margin is therefore a bound for a lightly loaded regulator. Where the sheet prints a typical curve down to the load (TPS7A49 at 10 mA, LD39200 at 1 A) the margin with that curve's dropout at 125 C is given beside it ('margin_curve_v'). 'cases' holds typical and the three temperature cases (bucks.CASE_TEXT); the headline is the worst, local_worst, with the divider temperature clamped at the resistor's rated maximum. When the margin is negative the unit with the highest set point leaves regulation and its output is Vin minus the dropout: 'dropout_output_v' in each case, against the lowest recommended supply of the parts on the output ('load_floor', where the sheets of the parts are on file). The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
     "ok_at_rated_current": false,
+    "ok_tol": false,
     "ok_worst": false,
     "src": [
      [
@@ -598,17 +846,17 @@
       "Table 5 VIN 1.25 to 6.0 V (absolute maximum 7 V, Table 3, p5)"
      ]
     ],
-    "vdo_max_at_max_load_v": 0.11971875,
+    "vdo_max_at_max_load_v": 0.25,
     "vdo_max_rated_v": 0.25,
-    "vdo_typ_at_typ_load_v": 0.049966875,
+    "vdo_typ_at_typ_load_v": 0.135,
     "vdo_typ_is_max": false,
-    "vin_max_margin_v": 0.018760814618775434,
-    "vin_min_margin_v": 3.9934243979248603,
+    "vin_max_margin_v": 0.07647717487048222,
+    "vin_min_margin_v": 4.0439627752014635,
     "vin_op_range_v": [
      1.25,
      6.0
     ],
-    "vin_over_vout_min_v": -0.13868155038896557
+    "vin_over_vout_min_v": -0.023960649348411245
    },
    "in_net": "/power/5V6",
    "in_rail": "5V6",
@@ -651,8 +899,8 @@
    "sheet": "st-ld39200-datasheet",
    "vin_how": "the 5V6 buck at Vfb and divider minimum / maximum (bucks.py), less / plus half its output ripple (1.2 mV p-p worst); the buck's load regulation is not in its sheet",
    "vin_v": {
-    "max": 5.981239185381225,
-    "min": 5.24342439792486,
+    "max": 5.923522825129518,
+    "min": 5.2939627752014635,
     "typ": 5.6000000000000005
    },
    "vout_how": "0.5 V reference +-2 %, divider R43/R44 18k/2k +-1 % with 100 ppm/C, feedback-pin current 100 nA max",
@@ -662,8 +910,8 @@
     "Table 5 VADJ 0.5 V typ, +-2 % over TJ -40 to 125 C (+-1 % at 25 C); IADJ 100 nA, TJ -40 to 125 C"
    ],
    "vout_v": {
-    "max": 5.382105948313826,
-    "min": 4.6444853307174805,
+    "max": 5.317923424549875,
+    "min": 4.699967241865237,
     "typ": 5.0
    }
   },
@@ -672,18 +920,18 @@
     "behind_beads": [],
     "behind_beads_uF": 0.0,
     "bias_change_at_typ": -0.1074331550802139,
-    "bias_v_for_max": 1.7207331980195062,
-    "bias_v_for_min": 1.955297113553241,
+    "bias_v_for_max": 1.7338771289391877,
+    "bias_v_for_min": 1.9400815407941105,
     "bias_v_for_typ": 1.8342245989304813,
-    "c_max_uF": 90.83396520504597,
-    "c_min_shown_uF": 6.571401433107583,
-    "c_min_upper_uF": 47.16060143310759,
+    "c_max_uF": 90.81534288371896,
+    "c_min_shown_uF": 6.5844381358476065,
+    "c_min_upper_uF": 47.17363813584761,
     "c_typ_uF": 67.20566844919786,
     "caps": [
      {
-      "c_max": 11.704765205045966,
-      "c_min_shown": 6.571401433107583,
-      "c_min_upper": 6.571401433107583,
+      "c_max": 11.68614288371896,
+      "c_min_shown": 6.5844381358476065,
+      "c_min_upper": 6.5844381358476065,
       "c_typ": 8.925668449197861,
       "has_curve": true,
       "mpn": "CL21A106KAYNNNE",
@@ -783,12 +1031,12 @@
      13,
      "Figure 20 stability plan: shaded COUT 1 to 22 uF (nominal), ESR at 100 kHz from the lower edge (0.05 ohm at 1 uF to 0.01 ohm at 10 uF and above) to about 3.3 ohm; read from the plot, reading error about 10 %. p1: stable with a 10 uF ceramic output capacitor"
     ],
-    "max_margin_uF": -68.83396520504597,
+    "max_margin_uF": -68.81534288371896,
     "max_ok": false,
     "min_demonstrated": true,
-    "min_margin_uF": 5.571401433107583,
+    "min_margin_uF": 5.5844381358476065,
     "min_possible": true,
-    "min_upper_margin_uF": 46.16060143310759,
+    "min_upper_margin_uF": 46.17363813584761,
     "mlcc_esr_ohm": [
      0.003,
      0.01
@@ -807,13 +1055,14 @@
      "Table 5 IQ at IOUT 0: 100 typ / 300 max uA; at 2 A: 1 typ / 3 max mA, TJ -40 to 125 C; linear between"
     ],
     "iq_typ_a": 0.00014366215000000002,
-    "margin_k": -108.90866144944113,
+    "margin_k": -120.83073300689455,
     "note": "A bound: the sheet's junction-to-ambient resistance is for a JEDEC board; ana-01 step 4 gives the junction temperature through the board copper. ",
     "ok": false,
-    "p_pass_worst_w": 0.669929051024379,
-    "p_quiescent_worst_w": 0.002787485211648808,
+    "p_case": "ambient: highest input, lowest set point, maximum load and quiescent current; independent of local_temperature.csv",
+    "p_pass_worst_w": 0.6355393107285681,
+    "p_quiescent_worst_w": 0.002729014443795235,
     "p_typ_w": 0.19211061274454547,
-    "p_worst_w": 0.6727165362360279,
+    "p_worst_w": 0.6382683251723633,
     "rth_ja_c_per_w": 40.0,
     "rth_src": [
      "st-ld39200-datasheet",
@@ -822,12 +1071,12 @@
     ],
     "t_ambient_hot_c": 70,
     "t_ambient_hot_goal_c": 85,
-    "t_part_hot_c": 207.0,
-    "ta_max_c": 98.09133855055889,
-    "tj_hot_c": 233.90866144944113,
-    "tj_hot_goal_c": 248.90866144944113,
+    "t_part_hot_c": 220.3,
+    "ta_max_c": 99.46926699310546,
+    "tj_hot_c": 245.83073300689455,
+    "tj_hot_goal_c": 260.83073300689455,
     "tj_max_c": 125.0,
-    "tj_rise_k": 26.908661449441116,
+    "tj_rise_k": 25.530733006894533,
     "tj_src": [
      "st-ld39200-datasheet",
      5,
@@ -843,11 +1092,78 @@
    "headroom": {
     "accuracy_condition_met": true,
     "accuracy_needs_vin_above_vout_plus_v": 1.0,
-    "margin_at_rated_current_v": 1.3797261383430415,
-    "margin_typ_v": 1.9677822283021391,
-    "margin_worst_v": 1.5937226383430414,
-    "note": "Dropout at the real load is the datasheet value at the rated current scaled linearly with the current; the margin at the rated current is the bound with no scaling. The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
+    "cases": {
+     "ambient": {
+      "dropout_output_v": 3.410836535478838,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_curve_v": 1.6598196477680098,
+      "margin_v": 1.4948196477680098,
+      "ok": true,
+      "vdo_curve_v": 0.085,
+      "vdo_v": 0.25,
+      "vin_max_v": 3.9617663894101565,
+      "vin_v": 3.660836535478838,
+      "vout_min_v": 1.7552471943021526,
+      "vout_v": 1.9160168877108281
+     },
+     "local_typ": {
+      "dropout_output_v": 3.3653658307559424,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_curve_v": 1.5931653755536028,
+      "margin_v": 1.4281653755536028,
+      "ok": true,
+      "vdo_curve_v": 0.085,
+      "vdo_v": 0.25,
+      "vin_max_v": 4.012166297220471,
+      "vin_v": 3.6153658307559424,
+      "vout_min_v": 1.7363975648313223,
+      "vout_v": 1.9372004552023396
+     },
+     "local_worst": {
+      "dropout_output_v": 3.3590799408998837,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_curve_v": 1.5839984001057732,
+      "margin_v": 1.4189984001057732,
+      "ok": true,
+      "vdo_curve_v": 0.085,
+      "vdo_v": 0.25,
+      "vin_max_v": 4.019253064660105,
+      "vin_v": 3.6090799408998837,
+      "vout_min_v": 1.7338771289391877,
+      "vout_v": 1.9400815407941105
+     },
+     "typ": {
+      "dropout_output_v": null,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_v": 1.839331550802139,
+      "ok": true,
+      "vdo_v": 0.135,
+      "vin_v": 3.8085561497326204,
+      "vout_v": 1.8342245989304813
+     }
+    },
+    "dropout_curve": {
+     "src": [
+      "st-ld39200-datasheet",
+      11,
+      "Figure 9 dropout vs temperature at VIN 2.5 V, IOUT 1 A, typical: 85 mV at 125 C (read from the plot, about +-5 mV); Figure 10 at 2 A reads 170 mV, twice, so the sheet's curves are proportional between 1 and 2 A; below 1 A the sheet has no curve"
+     ],
+     "upto_a": 1.0,
+     "v": 0.085
+    },
+    "load_floor": null,
+    "margin_at_rated_current_v": 1.4189984001057732,
+    "margin_curve_v": 1.5839984001057732,
+    "margin_tol_v": 1.4948196477680098,
+    "margin_typ_v": 1.839331550802139,
+    "margin_worst_v": 1.4189984001057732,
+    "note": "Dropout is the datasheet figure at the rated current (maximum for the worst case, typical for the typical case) at every load: the sheets give no maximum at a lighter load and print only typical curves, so nothing is scaled with the current; the margin is therefore a bound for a lightly loaded regulator. Where the sheet prints a typical curve down to the load (TPS7A49 at 10 mA, LD39200 at 1 A) the margin with that curve's dropout at 125 C is given beside it ('margin_curve_v'). 'cases' holds typical and the three temperature cases (bucks.CASE_TEXT); the headline is the worst, local_worst, with the divider temperature clamped at the resistor's rated maximum. When the margin is negative the unit with the highest set point leaves regulation and its output is Vin minus the dropout: 'dropout_output_v' in each case, against the lowest recommended supply of the parts on the output ('load_floor', where the sheets of the parts are on file). The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
     "ok_at_rated_current": true,
+    "ok_tol": true,
     "ok_worst": true,
     "src": [
      [
@@ -861,17 +1177,17 @@
       "Table 5 VIN 1.25 to 6.0 V (absolute maximum 7 V, Table 3, p5)"
      ]
     ],
-    "vdo_max_at_max_load_v": 0.0360035,
+    "vdo_max_at_max_load_v": 0.25,
     "vdo_max_rated_v": 0.25,
-    "vdo_typ_at_typ_load_v": 0.0065493225,
+    "vdo_typ_at_typ_load_v": 0.135,
     "vdo_typ_is_max": false,
-    "vin_max_margin_v": 1.953350394463242,
-    "vin_min_margin_v": 2.3350232518962826,
+    "vin_max_margin_v": 1.9807469353398952,
+    "vin_min_margin_v": 2.3590799408998837,
     "vin_op_range_v": [
      1.25,
      6.0
     ],
-    "vin_over_vout_min_v": 1.6297261383430415
+    "vin_over_vout_min_v": 1.6689984001057732
    },
    "in_net": "/3V8",
    "in_rail": "3V8",
@@ -914,8 +1230,8 @@
    "sheet": "st-ld39200-datasheet",
    "vin_how": "the 3V8 buck at Vfb and divider minimum / maximum (bucks.py), less / plus half its output ripple (0.5 mV p-p worst); the buck's load regulation is not in its sheet",
    "vin_v": {
-    "max": 4.046649605536758,
-    "min": 3.5850232518962826,
+    "max": 4.019253064660105,
+    "min": 3.6090799408998837,
     "typ": 3.8085561497326204
    },
    "vout_how": "0.5 V reference +-2 %, divider R45/R46 49.9k/18.7k +-1 % with 100 ppm/C, feedback-pin current 100 nA max",
@@ -925,8 +1241,8 @@
     "Table 5 VADJ 0.5 V typ, +-2 % over TJ -40 to 125 C (+-1 % at 25 C); IADJ 100 nA, TJ -40 to 125 C"
    ],
    "vout_v": {
-    "max": 1.955297113553241,
-    "min": 1.7207331980195062,
+    "max": 1.9400815407941105,
+    "min": 1.7338771289391877,
     "typ": 1.8342245989304813
    }
   },
@@ -935,12 +1251,12 @@
     "behind_beads": [],
     "behind_beads_uF": 0.0,
     "bias_change_at_typ": -0.3096666666666667,
-    "bias_v_for_max": 3.1183468955631177,
-    "bias_v_for_min": 3.5628938343121725,
+    "bias_v_for_max": 3.1400002961484823,
+    "bias_v_for_min": 3.5379647508536256,
     "bias_v_for_typ": 3.3333333333333335,
-    "c_max_uF": 9.872481797957718,
-    "c_min_shown_uF": 4.889888908771473,
-    "c_min_upper_uF": 5.195905058771474,
+    "c_max_uF": 9.834133625521037,
+    "c_min_shown_uF": 4.9135366373402505,
+    "c_min_upper_uF": 5.219552787340251,
     "c_typ_uF": 7.303353333333332,
     "caps": [
      {
@@ -1010,9 +1326,9 @@
       "value_uF": 0.1
      },
      {
-      "c_max": 9.366457647957718,
-      "c_min_shown": 4.889888908771473,
-      "c_min_upper": 4.889888908771473,
+      "c_max": 9.328109475521037,
+      "c_min_shown": 4.9135366373402505,
+      "c_min_upper": 4.9135366373402505,
       "c_typ": 6.903333333333332,
       "has_curve": true,
       "mpn": "CL21A106KAYNNNE",
@@ -1035,12 +1351,12 @@
      13,
      "Figure 20 stability plan: shaded COUT 1 to 22 uF (nominal), ESR at 100 kHz from the lower edge (0.05 ohm at 1 uF to 0.01 ohm at 10 uF and above) to about 3.3 ohm; read from the plot, reading error about 10 %. p1: stable with a 10 uF ceramic output capacitor"
     ],
-    "max_margin_uF": 12.127518202042282,
+    "max_margin_uF": 12.165866374478963,
     "max_ok": true,
     "min_demonstrated": true,
-    "min_margin_uF": 3.889888908771473,
+    "min_margin_uF": 3.9135366373402505,
     "min_possible": true,
-    "min_upper_margin_uF": 4.195905058771474,
+    "min_upper_margin_uF": 4.219552787340251,
     "mlcc_esr_ohm": [
      0.003,
      0.01
@@ -1059,13 +1375,14 @@
      "Table 5 IQ at IOUT 0: 100 typ / 300 max uA; at 2 A: 1 typ / 3 max mA, TJ -40 to 125 C; linear between"
     ],
     "iq_typ_a": 0.0001160884,
-    "margin_k": -74.00682821353422,
+    "margin_k": -85.30310710762222,
     "note": "A bound: the sheet's junction-to-ambient resistance is for a JEDEC board; ana-01 step 4 gives the junction temperature through the board copper. ",
     "ok": false,
-    "p_pass_worst_w": 0.046184916426608554,
-    "p_quiescent_worst_w": 0.0014857889117468248,
+    "p_case": "ambient: highest input, lowest set point, maximum load and quiescent current; independent of local_temperature.csv",
+    "p_pass_worst_w": 0.03862305494183497,
+    "p_quiescent_worst_w": 0.0014546227487210578,
     "p_typ_w": 0.017432295321639927,
-    "p_worst_w": 0.04767070533835538,
+    "p_worst_w": 0.04007767769055603,
     "rth_ja_c_per_w": 40.0,
     "rth_src": [
      "st-ld39200-datasheet",
@@ -1074,12 +1391,12 @@
     ],
     "t_ambient_hot_c": 70,
     "t_ambient_hot_goal_c": 85,
-    "t_part_hot_c": 197.1,
-    "ta_max_c": 123.09317178646579,
-    "tj_hot_c": 199.00682821353422,
-    "tj_hot_goal_c": 214.00682821353422,
+    "t_part_hot_c": 208.7,
+    "ta_max_c": 123.39689289237776,
+    "tj_hot_c": 210.30310710762222,
+    "tj_hot_goal_c": 225.30310710762222,
     "tj_max_c": 125.0,
-    "tj_rise_k": 1.9068282135342152,
+    "tj_rise_k": 1.6031071076222412,
     "tj_src": [
      "st-ld39200-datasheet",
      5,
@@ -1095,12 +1412,107 @@
    "headroom": {
     "accuracy_condition_met": false,
     "accuracy_needs_vin_above_vout_plus_v": 1.0,
-    "margin_at_rated_current_v": -0.22787058241588998,
-    "margin_typ_v": 0.4728095563992869,
-    "margin_worst_v": 0.01591041758411002,
-    "note": "Dropout at the real load is the datasheet value at the rated current scaled linearly with the current; the margin at the rated current is the bound with no scaling. The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
+    "cases": {
+     "ambient": {
+      "dropout_output_v": 3.410836535478838,
+      "load_margin_v": 0.4108365354788379,
+      "load_ok": true,
+      "margin_curve_v": 0.08890009408216222,
+      "margin_v": -0.07609990591783777,
+      "ok": false,
+      "vdo_curve_v": 0.085,
+      "vdo_v": 0.25,
+      "vin_max_v": 3.9617663894101565,
+      "vin_v": 3.660836535478838,
+      "vout_min_v": 3.1854547850156605,
+      "vout_v": 3.4869364413966757
+     },
+     "local_typ": {
+      "dropout_output_v": 3.3653658307559424,
+      "load_margin_v": 0.3653658307559424,
+      "load_ok": true,
+      "margin_curve_v": -0.0012479089752890776,
+      "margin_v": -0.16624790897528907,
+      "ok": false,
+      "vdo_curve_v": 0.085,
+      "vdo_v": 0.25,
+      "vin_max_v": 4.012166297220471,
+      "vin_v": 3.6153658307559424,
+      "vout_min_v": 3.1455739105941145,
+      "vout_v": 3.5316137397312315
+     },
+     "local_worst": {
+      "dropout_output_v": 3.3590799408998837,
+      "load_margin_v": 0.3590799408998837,
+      "load_ok": true,
+      "margin_curve_v": -0.013884809953741903,
+      "margin_v": -0.1788848099537419,
+      "ok": false,
+      "vdo_curve_v": 0.085,
+      "vdo_v": 0.25,
+      "vin_max_v": 4.019253064660105,
+      "vin_v": 3.6090799408998837,
+      "vout_min_v": 3.1400002961484823,
+      "vout_v": 3.5379647508536256
+     },
+     "typ": {
+      "dropout_output_v": null,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_v": 0.34022281639928686,
+      "ok": true,
+      "vdo_v": 0.135,
+      "vin_v": 3.8085561497326204,
+      "vout_v": 3.3333333333333335
+     }
+    },
+    "dropout_curve": {
+     "src": [
+      "st-ld39200-datasheet",
+      11,
+      "Figure 9 dropout vs temperature at VIN 2.5 V, IOUT 1 A, typical: 85 mV at 125 C (read from the plot, about +-5 mV); Figure 10 at 2 A reads 170 mV, twice, so the sheet's curves are proportional between 1 and 2 A; below 1 A the sheet has no curve"
+     ],
+     "upto_a": 1.0,
+     "v": 0.085
+    },
+    "load_floor": {
+     "all": [
+      {
+       "part": "U1 ADF4158 (AVDD, DVDD)",
+       "src": [
+        "adi-adf4158-datasheet",
+        4,
+        "AVDD = DVDD 2.7 to 3.3 V"
+       ],
+       "v_min": 2.7
+      },
+      {
+       "part": "U45 LT6232 (IF amplifier)",
+       "src": [
+        "adi-lt6232-datasheet",
+        4,
+        "Minimum supply voltage 3 V (electrical characteristics, 25 C; p5 over temperature)"
+       ],
+       "v_min": 3.0
+      }
+     ],
+     "part": "U45 LT6232 (IF amplifier)",
+     "src": [
+      "adi-lt6232-datasheet",
+      4,
+      "Minimum supply voltage 3 V (electrical characteristics, 25 C; p5 over temperature)"
+     ],
+     "v": 3.0
+    },
+    "margin_at_rated_current_v": -0.1788848099537419,
+    "margin_curve_v": -0.013884809953741903,
+    "margin_tol_v": -0.07609990591783777,
+    "margin_typ_v": 0.34022281639928686,
+    "margin_worst_v": -0.1788848099537419,
+    "note": "Dropout is the datasheet figure at the rated current (maximum for the worst case, typical for the typical case) at every load: the sheets give no maximum at a lighter load and print only typical curves, so nothing is scaled with the current; the margin is therefore a bound for a lightly loaded regulator. Where the sheet prints a typical curve down to the load (TPS7A49 at 10 mA, LD39200 at 1 A) the margin with that curve's dropout at 125 C is given beside it ('margin_curve_v'). 'cases' holds typical and the three temperature cases (bucks.CASE_TEXT); the headline is the worst, local_worst, with the divider temperature clamped at the resistor's rated maximum. When the margin is negative the unit with the highest set point leaves regulation and its output is Vin minus the dropout: 'dropout_output_v' in each case, against the lowest recommended supply of the parts on the output ('load_floor', where the sheets of the parts are on file). The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
     "ok_at_rated_current": false,
-    "ok_worst": true,
+    "ok_tol": false,
+    "ok_worst": false,
     "src": [
      [
       "st-ld39200-datasheet",
@@ -1113,17 +1525,17 @@
       "Table 5 VIN 1.25 to 6.0 V (absolute maximum 7 V, Table 3, p5)"
      ]
     ],
-    "vdo_max_at_max_load_v": 0.006219000000000001,
+    "vdo_max_at_max_load_v": 0.25,
     "vdo_max_rated_v": 0.25,
-    "vdo_typ_at_typ_load_v": 0.00241326,
+    "vdo_typ_at_typ_load_v": 0.135,
     "vdo_typ_is_max": false,
-    "vin_max_margin_v": 1.953350394463242,
-    "vin_min_margin_v": 2.3350232518962826,
+    "vin_max_margin_v": 1.9807469353398952,
+    "vin_min_margin_v": 2.3590799408998837,
     "vin_op_range_v": [
      1.25,
      6.0
     ],
-    "vin_over_vout_min_v": 0.022129417584110023
+    "vin_over_vout_min_v": 0.0711151900462581
    },
    "in_net": "/3V8",
    "in_rail": "3V8",
@@ -1166,8 +1578,8 @@
    "sheet": "st-ld39200-datasheet",
    "vin_how": "the 3V8 buck at Vfb and divider minimum / maximum (bucks.py), less / plus half its output ripple (0.5 mV p-p worst); the buck's load regulation is not in its sheet",
    "vin_v": {
-    "max": 4.046649605536758,
-    "min": 3.5850232518962826,
+    "max": 4.019253064660105,
+    "min": 3.6090799408998837,
     "typ": 3.8085561497326204
    },
    "vout_how": "0.5 V reference +-2 %, divider R47/R48 18.7k/3.3k +-1 % with 100 ppm/C, feedback-pin current 100 nA max",
@@ -1177,8 +1589,8 @@
     "Table 5 VADJ 0.5 V typ, +-2 % over TJ -40 to 125 C (+-1 % at 25 C); IADJ 100 nA, TJ -40 to 125 C"
    ],
    "vout_v": {
-    "max": 3.5628938343121725,
-    "min": 3.1183468955631177,
+    "max": 3.5379647508536256,
+    "min": 3.1400002961484823,
     "typ": 3.3333333333333335
    }
   },
@@ -1525,13 +1937,14 @@
      "Table 5 IQ at IOUT 0: 100 typ / 300 max uA; at 2 A: 1 typ / 3 max mA, TJ -40 to 125 C; linear between"
     ],
     "iq_typ_a": 0.00014677795,
-    "margin_k": -106.79262951922263,
+    "margin_k": -116.27428319155001,
     "note": "A bound: the sheet's junction-to-ambient resistance is for a JEDEC board; ana-01 step 4 gives the junction temperature through the board copper. ",
     "ok": false,
-    "p_pass_worst_w": 0.4375289223217795,
-    "p_quiescent_worst_w": 0.00415525075499543,
+    "p_case": "ambient: highest input, lowest set point, maximum load and quiescent current; independent of local_temperature.csv",
+    "p_pass_worst_w": 0.39182796852564944,
+    "p_quiescent_worst_w": 0.004068089502532674,
     "p_typ_w": 0.053423932384973276,
-    "p_worst_w": 0.44168417307677493,
+    "p_worst_w": 0.3958960580281821,
     "rth_ja_c_per_w": 55.0,
     "rth_src": [
      "st-ld39200-datasheet",
@@ -1540,12 +1953,12 @@
     ],
     "t_ambient_hot_c": 70,
     "t_ambient_hot_goal_c": 85,
-    "t_part_hot_c": 207.5,
-    "ta_max_c": 100.70737048077737,
-    "tj_hot_c": 231.79262951922263,
-    "tj_hot_goal_c": 246.79262951922263,
+    "t_part_hot_c": 219.5,
+    "ta_max_c": 103.22571680844999,
+    "tj_hot_c": 241.27428319155,
+    "tj_hot_goal_c": 256.27428319155,
     "tj_max_c": 125.0,
-    "tj_rise_k": 24.292629519222622,
+    "tj_rise_k": 21.774283191550015,
     "tj_src": [
      "st-ld39200-datasheet",
      5,
@@ -1557,12 +1970,79 @@
    "headroom": {
     "accuracy_condition_met": false,
     "accuracy_needs_vin_above_vout_plus_v": 1.0,
-    "margin_at_rated_current_v": -0.03097674810371709,
-    "margin_typ_v": 0.5017993347326205,
-    "margin_worst_v": 0.15172350189628292,
-    "note": "Dropout at the real load is the datasheet value at the rated current scaled linearly with the current; the margin at the rated current is the bound with no scaling. The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
+    "cases": {
+     "ambient": {
+      "dropout_output_v": 3.410836535478838,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_curve_v": 0.20983653547883824,
+      "margin_v": 0.04483653547883826,
+      "ok": true,
+      "vdo_curve_v": 0.085,
+      "vdo_v": 0.25,
+      "vin_max_v": 3.9617663894101565,
+      "vin_v": 3.660836535478838,
+      "vout_min_v": 3.234,
+      "vout_v": 3.3659999999999997
+     },
+     "local_typ": {
+      "dropout_output_v": 3.3653658307559424,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_curve_v": 0.16436583075594274,
+      "margin_v": -0.0006341692440572366,
+      "ok": false,
+      "vdo_curve_v": 0.085,
+      "vdo_v": 0.25,
+      "vin_max_v": 4.012166297220471,
+      "vin_v": 3.6153658307559424,
+      "vout_min_v": 3.234,
+      "vout_v": 3.3659999999999997
+     },
+     "local_worst": {
+      "dropout_output_v": 3.3590799408998837,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_curve_v": 0.15807994089988403,
+      "margin_v": -0.0069200591001159495,
+      "ok": false,
+      "vdo_curve_v": 0.085,
+      "vdo_v": 0.25,
+      "vin_max_v": 4.019253064660105,
+      "vin_v": 3.6090799408998837,
+      "vout_min_v": 3.234,
+      "vout_v": 3.3659999999999997
+     },
+     "typ": {
+      "dropout_output_v": null,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_v": 0.37855614973262053,
+      "ok": true,
+      "vdo_v": 0.13,
+      "vin_v": 3.8085561497326204,
+      "vout_v": 3.3
+     }
+    },
+    "dropout_curve": {
+     "src": [
+      "st-ld39200-datasheet",
+      11,
+      "Figure 9 dropout vs temperature at VIN 2.5 V, IOUT 1 A, typical: 85 mV at 125 C (read from the plot, about +-5 mV); Figure 10 at 2 A reads 170 mV, twice, so the sheet's curves are proportional between 1 and 2 A; below 1 A the sheet has no curve"
+     ],
+     "upto_a": 1.0,
+     "v": 0.085
+    },
+    "load_floor": null,
+    "margin_at_rated_current_v": -0.0069200591001159495,
+    "margin_curve_v": 0.15807994089988403,
+    "margin_tol_v": 0.04483653547883826,
+    "margin_typ_v": 0.37855614973262053,
+    "margin_worst_v": -0.0069200591001159495,
+    "note": "Dropout is the datasheet figure at the rated current (maximum for the worst case, typical for the typical case) at every load: the sheets give no maximum at a lighter load and print only typical curves, so nothing is scaled with the current; the margin is therefore a bound for a lightly loaded regulator. Where the sheet prints a typical curve down to the load (TPS7A49 at 10 mA, LD39200 at 1 A) the margin with that curve's dropout at 125 C is given beside it ('margin_curve_v'). 'cases' holds typical and the three temperature cases (bucks.CASE_TEXT); the headline is the worst, local_worst, with the divider temperature clamped at the resistor's rated maximum. When the margin is negative the unit with the highest set point leaves regulation and its output is Vin minus the dropout: 'dropout_output_v' in each case, against the lowest recommended supply of the parts on the output ('load_floor', where the sheets of the parts are on file). The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
     "ok_at_rated_current": false,
-    "ok_worst": true,
+    "ok_tol": true,
+    "ok_worst": false,
     "src": [
      [
       "st-ld39200-datasheet",
@@ -1575,17 +2055,17 @@
       "Table 5 VIN 1.25 to 6.0 V (absolute maximum 7 V, Table 3, p5)"
      ]
     ],
-    "vdo_max_at_max_load_v": 0.06729975,
+    "vdo_max_at_max_load_v": 0.25,
     "vdo_max_rated_v": 0.25,
-    "vdo_typ_at_typ_load_v": 0.006756814999999999,
+    "vdo_typ_at_typ_load_v": 0.13,
     "vdo_typ_is_max": false,
-    "vin_max_margin_v": 1.953350394463242,
-    "vin_min_margin_v": 2.3350232518962826,
+    "vin_max_margin_v": 1.9807469353398952,
+    "vin_min_margin_v": 2.3590799408998837,
     "vin_op_range_v": [
      1.25,
      6.0
     ],
-    "vin_over_vout_min_v": 0.2190232518962829
+    "vin_over_vout_min_v": 0.24307994089988405
    },
    "in_net": "/3V8",
    "in_rail": "3V8",
@@ -1628,8 +2108,8 @@
    "sheet": "st-ld39200-datasheet",
    "vin_how": "the 3V8 buck at Vfb and divider minimum / maximum (bucks.py), less / plus half its output ripple (0.5 mV p-p worst); the buck's load regulation is not in its sheet",
    "vin_v": {
-    "max": 4.046649605536758,
-    "min": 3.5850232518962826,
+    "max": 4.019253064660105,
+    "min": 3.6090799408998837,
     "typ": 3.8085561497326204
    },
    "vout_how": "fixed 3.3 V, +-2 % over TJ -40 to 125 C",
@@ -1762,13 +2242,14 @@
      "5.5 IQ at IOUT 0: 12 typ / 25 max uA; at 250 mA: 250 typ / 425 max uA; linear between"
     ],
     "iq_typ_a": 8.6450208e-05,
-    "margin_k": -99.3149140612025,
+    "margin_k": -107.94909471925732,
     "note": "A bound: the sheet's junction-to-ambient resistance is for a JEDEC board; ana-01 step 4 gives the junction temperature through the board copper. ",
     "ok": false,
-    "p_pass_worst_w": 0.10535746904552151,
-    "p_quiescent_worst_w": 0.0007175778066112533,
+    "p_case": "ambient: highest input, lowest set point, maximum load and quiescent current; independent of local_temperature.csv",
+    "p_pass_worst_w": 0.09727624733740453,
+    "p_quiescent_worst_w": 0.0007025257714751012,
     "p_typ_w": 0.06356157560501391,
-    "p_worst_w": 0.10607504685213276,
+    "p_worst_w": 0.09797877310887963,
     "rth_ja_c_per_w": 193.4,
     "rth_src": [
      "ti-lp5907-datasheet",
@@ -1777,12 +2258,12 @@
     ],
     "t_ambient_hot_c": 70,
     "t_ambient_hot_goal_c": 85,
-    "t_part_hot_c": 203.8,
-    "ta_max_c": 104.48508593879752,
-    "tj_hot_c": 224.3149140612025,
-    "tj_hot_goal_c": 239.3149140612025,
+    "t_part_hot_c": 214.0,
+    "ta_max_c": 106.05090528074268,
+    "tj_hot_c": 232.94909471925732,
+    "tj_hot_goal_c": 247.94909471925732,
     "tj_max_c": 125.0,
-    "tj_rise_k": 20.514914061202475,
+    "tj_rise_k": 18.94909471925732,
     "tj_src": [
      "ti-lp5907-datasheet",
      4,
@@ -1794,11 +2275,70 @@
    "headroom": {
     "accuracy_condition_met": false,
     "accuracy_needs_vin_above_vout_plus_v": 1.0,
-    "margin_at_rated_current_v": 0.2750232518962825,
-    "margin_typ_v": 0.7303521497326204,
-    "margin_worst_v": 0.4298192518962825,
-    "note": "Dropout at the real load is the datasheet value at the rated current scaled linearly with the current; the margin at the rated current is the bound with no scaling. The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
+    "cases": {
+     "ambient": {
+      "dropout_output_v": 3.410836535478838,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_curve_v": null,
+      "margin_v": 0.35083653547883786,
+      "ok": true,
+      "vdo_curve_v": null,
+      "vdo_v": 0.25,
+      "vin_max_v": 3.9617663894101565,
+      "vin_v": 3.660836535478838,
+      "vout_min_v": 2.94,
+      "vout_v": 3.06
+     },
+     "local_typ": {
+      "dropout_output_v": 3.3653658307559424,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_curve_v": null,
+      "margin_v": 0.30536583075594237,
+      "ok": true,
+      "vdo_curve_v": null,
+      "vdo_v": 0.25,
+      "vin_max_v": 4.012166297220471,
+      "vin_v": 3.6153658307559424,
+      "vout_min_v": 2.94,
+      "vout_v": 3.06
+     },
+     "local_worst": {
+      "dropout_output_v": 3.3590799408998837,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_curve_v": null,
+      "margin_v": 0.29907994089988366,
+      "ok": true,
+      "vdo_curve_v": null,
+      "vdo_v": 0.25,
+      "vin_max_v": 4.019253064660105,
+      "vin_v": 3.6090799408998837,
+      "vout_min_v": 2.94,
+      "vout_v": 3.06
+     },
+     "typ": {
+      "dropout_output_v": null,
+      "load_margin_v": null,
+      "load_ok": null,
+      "margin_v": 0.5585561497326204,
+      "ok": true,
+      "vdo_v": 0.25,
+      "vin_v": 3.8085561497326204,
+      "vout_v": 3.0
+     }
+    },
+    "dropout_curve": null,
+    "load_floor": null,
+    "margin_at_rated_current_v": 0.29907994089988366,
+    "margin_curve_v": null,
+    "margin_tol_v": 0.35083653547883786,
+    "margin_typ_v": 0.5585561497326204,
+    "margin_worst_v": 0.29907994089988366,
+    "note": "Dropout is the datasheet figure at the rated current (maximum for the worst case, typical for the typical case) at every load: the sheets give no maximum at a lighter load and print only typical curves, so nothing is scaled with the current; the margin is therefore a bound for a lightly loaded regulator. Where the sheet prints a typical curve down to the load (TPS7A49 at 10 mA, LD39200 at 1 A) the margin with that curve's dropout at 125 C is given beside it ('margin_curve_v'). 'cases' holds typical and the three temperature cases (bucks.CASE_TEXT); the headline is the worst, local_worst, with the divider temperature clamped at the resistor's rated maximum. When the margin is negative the unit with the highest set point leaves regulation and its output is Vin minus the dropout: 'dropout_output_v' in each case, against the lowest recommended supply of the parts on the output ('load_floor', where the sheets of the parts are on file). The sheet's output accuracy band is specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not guaranteed.",
     "ok_at_rated_current": true,
+    "ok_tol": true,
     "ok_worst": true,
     "src": [
      [
@@ -1812,17 +2352,17 @@
       "5.3 VIN 2.2 to 5.5 V"
      ]
     ],
-    "vdo_max_at_max_load_v": 0.095204,
+    "vdo_max_at_max_load_v": 0.25,
     "vdo_max_rated_v": 0.25,
-    "vdo_typ_at_typ_load_v": 0.078204,
+    "vdo_typ_at_typ_load_v": 0.25,
     "vdo_typ_is_max": true,
-    "vin_max_margin_v": 1.453350394463242,
-    "vin_min_margin_v": 1.3850232518962824,
+    "vin_max_margin_v": 1.4807469353398952,
+    "vin_min_margin_v": 1.4090799408998835,
     "vin_op_range_v": [
      2.2,
      5.5
     ],
-    "vin_over_vout_min_v": 0.5250232518962825
+    "vin_over_vout_min_v": 0.5490799408998837
    },
    "in_net": "/3V8",
    "in_rail": "3V8",
@@ -1865,8 +2405,8 @@
    "sheet": "ti-lp5907-datasheet",
    "vin_how": "the 3V8 buck at Vfb and divider minimum / maximum (bucks.py), less / plus half its output ripple (0.5 mV p-p worst); the buck's load regulation is not in its sheet",
    "vin_v": {
-    "max": 4.046649605536758,
-    "min": 3.5850232518962826,
+    "max": 4.019253064660105,
+    "min": 3.6090799408998837,
     "typ": 3.8085561497326204
    },
    "vout_how": "fixed 3 V, +-2 % over TJ -40 to 125 C",
@@ -1894,114 +2434,124 @@
    ],
    "c_typ_uF": 7.37,
    "cap_verdict": "stable range met at the worst case",
-   "headroom_at_rated_mv": 275,
+   "headroom_at_rated_mv": 299,
+   "headroom_local_typ_mv": 305,
    "headroom_ok": true,
-   "headroom_worst_mv": 325,
+   "headroom_tol_mv": 351,
+   "headroom_worst_mv": 299,
    "load_complete": true,
    "load_max_ma": 200.0,
    "load_ok": true,
    "load_pct": 80,
-   "p_worst_w": 0.223,
-   "tj_hot_c": 250.9,
+   "p_worst_w": 0.206,
+   "tj_hot_c": 257.3,
    "tj_ok": false,
-   "vin_min_v": 3.585,
+   "vin_min_v": 3.609,
    "vout_max_v": 3.06,
    "vout_v": 3.0
   },
   "U21": {
    "accuracy_condition_met": true,
    "c_max_uF": 3.4,
-   "c_min_shown_uF": 1.45,
+   "c_min_shown_uF": 1.46,
    "c_range_uF": [
     2.2,
     10.0
    ],
-   "c_typ_uF": 2.34,
+   "c_typ_uF": 2.35,
    "cap_verdict": "below the sheet's minimum at the worst case, even with the parts that have no curve taken without DC-bias loss",
-   "headroom_at_rated_mv": -74,
+   "headroom_at_rated_mv": 9,
+   "headroom_local_typ_mv": 33,
    "headroom_ok": true,
-   "headroom_worst_mv": 517,
+   "headroom_tol_mv": 170,
+   "headroom_worst_mv": 9,
    "load_complete": true,
    "load_max_ma": 2.4,
    "load_ok": true,
    "load_pct": 2,
    "p_worst_w": 0.009,
-   "tj_hot_c": 202.0,
+   "tj_hot_c": 212.5,
    "tj_ok": false,
-   "vin_min_v": 11.38,
-   "vout_max_v": 10.853,
-   "vout_v": 10.098
+   "vin_min_v": 11.378,
+   "vout_max_v": 10.769,
+   "vout_v": 10.072
   },
   "U22": {
    "accuracy_condition_met": false,
-   "c_max_uF": 7.0,
-   "c_min_shown_uF": 3.39,
+   "c_max_uF": 6.9,
+   "c_min_shown_uF": 3.44,
    "c_range_uF": [
     1.0,
     22.0
    ],
    "c_typ_uF": 4.97,
    "cap_verdict": "stable range met at the worst case",
-   "headroom_at_rated_mv": -389,
+   "headroom_at_rated_mv": -274,
+   "headroom_local_typ_mv": -260,
    "headroom_ok": false,
-   "headroom_worst_mv": -258,
+   "headroom_tol_mv": -112,
+   "headroom_worst_mv": -274,
    "load_complete": false,
    "load_max_ma": 957.8,
    "load_ok": true,
    "load_pct": 48,
-   "p_worst_w": 1.29,
-   "tj_hot_c": 273.2,
+   "p_worst_w": 1.026,
+   "tj_hot_c": 269.8,
    "tj_ok": false,
-   "vin_min_v": 5.243,
-   "vout_max_v": 5.382,
+   "vin_min_v": 5.294,
+   "vout_max_v": 5.318,
    "vout_v": 5.0
   },
   "U23": {
    "accuracy_condition_met": true,
    "c_max_uF": 90.8,
-   "c_min_shown_uF": 6.57,
+   "c_min_shown_uF": 6.58,
    "c_range_uF": [
     1.0,
     22.0
    ],
    "c_typ_uF": 67.21,
    "cap_verdict": "minimum met; the capacitance on the net is beyond the 22 uF edge of the sheet's plot (an edge of the plot, not a stated maximum)",
-   "headroom_at_rated_mv": 1380,
+   "headroom_at_rated_mv": 1419,
+   "headroom_local_typ_mv": 1428,
    "headroom_ok": true,
-   "headroom_worst_mv": 1594,
+   "headroom_tol_mv": 1495,
+   "headroom_worst_mv": 1419,
    "load_complete": true,
    "load_max_ma": 288.0,
    "load_ok": true,
    "load_pct": 14,
-   "p_worst_w": 0.673,
-   "tj_hot_c": 233.9,
+   "p_worst_w": 0.638,
+   "tj_hot_c": 245.8,
    "tj_ok": false,
-   "vin_min_v": 3.585,
-   "vout_max_v": 1.955,
+   "vin_min_v": 3.609,
+   "vout_max_v": 1.94,
    "vout_v": 1.834
   },
   "U24": {
    "accuracy_condition_met": false,
-   "c_max_uF": 9.9,
-   "c_min_shown_uF": 4.89,
+   "c_max_uF": 9.8,
+   "c_min_shown_uF": 4.91,
    "c_range_uF": [
     1.0,
     22.0
    ],
    "c_typ_uF": 7.3,
    "cap_verdict": "stable range met at the worst case",
-   "headroom_at_rated_mv": -228,
-   "headroom_ok": true,
-   "headroom_worst_mv": 16,
+   "headroom_at_rated_mv": -179,
+   "headroom_local_typ_mv": -166,
+   "headroom_ok": false,
+   "headroom_tol_mv": -76,
+   "headroom_worst_mv": -179,
    "load_complete": true,
    "load_max_ma": 49.8,
    "load_ok": true,
    "load_pct": 2,
-   "p_worst_w": 0.048,
-   "tj_hot_c": 199.0,
+   "p_worst_w": 0.04,
+   "tj_hot_c": 210.3,
    "tj_ok": false,
-   "vin_min_v": 3.585,
-   "vout_max_v": 3.563,
+   "vin_min_v": 3.609,
+   "vout_max_v": 3.538,
    "vout_v": 3.333
   },
   "U25": {
@@ -2014,17 +2564,19 @@
    ],
    "c_typ_uF": 69.52,
    "cap_verdict": "minimum met; the capacitance on the net is beyond the 22 uF edge of the sheet's plot (an edge of the plot, not a stated maximum)",
-   "headroom_at_rated_mv": -31,
-   "headroom_ok": true,
-   "headroom_worst_mv": 152,
+   "headroom_at_rated_mv": -7,
+   "headroom_local_typ_mv": -1,
+   "headroom_ok": false,
+   "headroom_tol_mv": 45,
+   "headroom_worst_mv": -7,
    "load_complete": true,
    "load_max_ma": 538.4,
    "load_ok": true,
    "load_pct": 27,
-   "p_worst_w": 0.442,
-   "tj_hot_c": 231.8,
+   "p_worst_w": 0.396,
+   "tj_hot_c": 241.3,
    "tj_ok": false,
-   "vin_min_v": 3.585,
+   "vin_min_v": 3.609,
    "vout_max_v": 3.366,
    "vout_v": 3.3
   },
@@ -2038,17 +2590,19 @@
    ],
    "c_typ_uF": 2.4,
    "cap_verdict": "minimum capacitance not shown: the parts with no DC-bias curve on file are needed to reach the minimum (met if they lose less than 62 % to DC bias)",
-   "headroom_at_rated_mv": 275,
+   "headroom_at_rated_mv": 299,
+   "headroom_local_typ_mv": 305,
    "headroom_ok": true,
-   "headroom_worst_mv": 430,
+   "headroom_tol_mv": 351,
+   "headroom_worst_mv": 299,
    "load_complete": true,
    "load_max_ma": 95.2,
    "load_ok": true,
    "load_pct": 38,
-   "p_worst_w": 0.106,
-   "tj_hot_c": 224.3,
+   "p_worst_w": 0.098,
+   "tj_hot_c": 232.9,
    "tj_ok": false,
-   "vin_min_v": 3.585,
+   "vin_min_v": 3.609,
    "vout_max_v": 3.06,
    "vout_v": 3.0
   }

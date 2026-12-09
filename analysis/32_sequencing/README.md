@@ -93,7 +93,7 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
 - `sim/startup_inputs.json`, `sim/startup.json`, `sim/powerup.json`, `sim/options.json`, `sim/port.json`, `sim/netlist.json`: stored results (committed). `port_rows.csv`: the three change-list rows.
 - `sim/*.cir`, `sim/*.asc`, `sim/*.asy`: the circuits, as above.
 - `build/`: figures, tables and `facts.json` (generated, gitignored). `writeup.md` and `deck.yaml`: the report text and the deck (25 slides, with Methods and a How to reproduce slide).
-- `reports/32_sequencing.pdf`, `.pptx`, `32_sequencing_ppt.pdf`: built, not committed. `docs/findings.md`: P3, P14 to P16 and N4 to N6 end here.
+- `reports/32_sequencing.pdf`, `.pptx`, `32_sequencing_ppt.pdf`: built, not committed. `docs/findings.md`: P3, P23 to P25 and N4 to N6 end here.
 
 ## Tests
 
@@ -105,7 +105,7 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
 ## Known gaps
 
 - The 0402 470 nF bypass capacitors have no DC-bias curve on file, so the fast end of the 1V8 ramp is a bound (35.0 ms), not a result.
-- The clamp current the LTC2292's logic pins tolerate is in no datasheet on file (finding P15); the runs report it and judge the voltage only. This is the user's decision.
+- The clamp current the LTC2292's logic pins tolerate is in no datasheet on file (finding P24); the runs report it and judge the voltage only. This is the user's decision.
 - The clamp diodes inside the LTC2292 are not specified: weak, typical and strong diodes bracket them.
 - The real ramp of 3V3D and the order at a sudden 12 V loss are not measured; they need the bench.
 - The LP5907 and LT6231 models are the vendor's files; their schematic symbols are drawn here as boxes.

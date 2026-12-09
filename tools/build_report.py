@@ -1,7 +1,12 @@
 #!/usr/bin/env -S uv run --quiet
 """Turn an analysis folder into reports/NN_name.pdf and reports/NN_name.pptx.
 
-usage: build_report.py <analysis dir> [--targets NAME] [--check] [--out DIR]
+usage: build_report.py <analysis dir> [--targets NAME] [--check] [--out DIR] [--no-template] [--allow-stale] [--no-model-check]
+
+An analysis with a `freshness.yaml` (data, inputs, check; ana-12 step 7) is built only from fresh data: a data file older than
+its inputs, or a failing model check, stops the build and names what to rerun; --allow-stale builds anyway with STALE on the
+title slide and the first page of the report. A deck template that is not in the clone (it is not committed) stops the build
+with the path to put it at; --no-template draws the deck on the default layout instead.
 
 An analysis whose deck.yaml has `archive: true` is written to <out>/archive/ (reports/archive/).
 A deck.yaml with `template: <path>` (a pptx) is drawn on that file's title slide and its
@@ -25,6 +30,7 @@ import csv
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -84,7 +90,48 @@ def load_template(adir: Path) -> Path | None:
     for cand in (adir / str(ref), REPO / str(ref)):
         if cand.is_file():
             return cand.resolve()
-    raise SystemExit(f"error: template {ref} (deck.yaml) not found")
+    raise SystemExit(
+        f"error: the deck template {ref} (named by `template:` in {adir.name}/deck.yaml) is not in this clone.\n"
+        f"  It is the group's slide template, a file that is not committed (reports/templates/ is untracked). What to do:\n"
+        f"    1. copy the template to {REPO / str(ref)} (ask the user for it; it is also listed in docs/user-fetch.md), or\n"
+        f"    2. build on the plain default layout: add --no-template (the deck is then not in the group's style).")
+
+
+# ------------------------------------------------------------------------------------------------ freshness (ana-12 step 7)
+FRESHNESS = "freshness.yaml"
+MTIME_TOLERANCE_S = 120.0       # a fresh clone writes every file within seconds; a real edit-then-build gap is longer
+
+
+def freshness_problems(adir: Path, run_check: bool = True) -> list[str]:
+    """Why the committed data of an analysis may not be what its models give now. `<adir>/freshness.yaml` names
+
+        data:    globs (relative to the analysis folder) of the files the models write
+        inputs:  globs of what they are computed from (the model sources, the schematic, the targets)
+        check:   a command (run from the repository root) that rebuilds in memory and compares: it fails when a model's
+                 own check fails or a data file differs from what its model computes now
+
+    A data file older than the newest input by more than MTIME_TOLERANCE_S is stale (the model or its input changed after the
+    data was written: rerun the models, which rewrites the files); a failing check is stale or wrong data. No file: no check."""
+    f = adir / FRESHNESS
+    if not f.is_file():
+        return []
+    cfg = yaml.safe_load(f.read_text()) or {}
+    glob = lambda pats: sorted({p.resolve() for g in pats for p in adir.glob(g) if p.is_file()})  # noqa: E731
+    data, inputs = glob(cfg.get("data", [])), glob(cfg.get("inputs", []))
+    out: list[str] = []
+    if data and inputs:
+        newest = max(inputs, key=lambda p: p.stat().st_mtime)
+        for d in data:
+            if d.stat().st_mtime + MTIME_TOLERANCE_S < newest.stat().st_mtime:
+                out.append(f"{d.relative_to(REPO)} is older than its input {newest.relative_to(REPO)}")
+    cmd = cfg.get("check")
+    if run_check and cmd:
+        argv = [sys.executable if a == "python3" else a for a in shlex.split(cmd)]
+        r = subprocess.run(argv, cwd=REPO, capture_output=True, text=True)
+        if r.returncode:
+            tail = "\n".join((r.stdout + r.stderr).strip().splitlines()[-6:])
+            out.append(f"model check failed (`{cmd}`, exit {r.returncode}):\n{tail}")
+    return out
 
 
 def check_deck(slides: list[dict], build: Path, template: Path | None = None) -> list[str]:
@@ -175,11 +222,12 @@ def expand_report(text: str, build: Path, ts: dict) -> str:
     return _PLACEHOLDER.sub(sub, text)
 
 
-def build_pdf(adir: Path, out: Path, ts: dict) -> None:
+def build_pdf(adir: Path, out: Path, ts: dict, stamp: str = "") -> None:
     if not shutil.which("pandoc"):
         raise SystemExit("error: pandoc not found (run through ./run)")
     expanded = adir / "build" / "writeup.expanded.md"
-    expanded.write_text(expand_report((adir / "writeup.md").read_text(), adir / "build", ts))
+    banner = f"**STALE: {stamp}**\n\n" if stamp else ""
+    expanded.write_text(banner + expand_report((adir / "writeup.md").read_text(), adir / "build", ts))
     subprocess.run(
         ["pandoc", str(expanded.relative_to(adir)), "-o", str(out), "--resource-path", str(adir),
          "-V", "geometry:margin=2.2cm"],
@@ -298,6 +346,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--targets", default="default", help="target set name (default: default)")
     ap.add_argument("--check", action="store_true", help="validate only, build nothing")
     ap.add_argument("--out", default=str(REPO / "reports"), help="output directory")
+    ap.add_argument("--no-template", action="store_true", help="draw the deck on the default layout, not on the template named in deck.yaml")
+    ap.add_argument("--allow-stale", action="store_true",
+                    help="build even when a data file is older than its inputs or a model check fails, with STALE on the title slide and "
+                         "the first page of the report (without it the build stops)")
+    ap.add_argument("--no-model-check", action="store_true", help="skip the model check of freshness.yaml (the file dates are still compared)")
     a = ap.parse_args(argv)
 
     adir = Path(a.analysis_dir).resolve()
@@ -309,10 +362,21 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(f"error: {e}")
     print(f"using {tg.describe(ts)}")
     print(tg.format_table(ts))
+    stale = freshness_problems(adir, not a.no_model_check)
+    stamp = ""
+    if stale:
+        print("stale data:\n  " + "\n  ".join(stale), file=sys.stderr)
+        if not a.allow_stale:
+            print(f"build stopped: rerun the models of {adir.name} (its README names the one command; it rewrites the files), or "
+                  f"pass --allow-stale to build with STALE stamped on the title slide and the report", file=sys.stderr)
+            return 1
+        stamp = "; ".join(s.splitlines()[0] for s in stale)
     run_figures(adir, a.targets)
     build = adir / "build"
-    template = load_template(adir)
+    template = None if a.no_template else load_template(adir)
     slides = with_targets_slide(load_deck(adir), build, ts, wants_targets(adir), template is not None)
+    if stamp:
+        slides[0] = dict(slides[0], title="STALE: " + str(slides[0].get("title", "")))
     errs = check_deck(slides, build, template) + check_report(adir, ts)
     if a.check and not soffice_bin():
         errs.append("soffice not found: the deck PDF export needs LibreOffice Impress (run through ./run)")
@@ -326,7 +390,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     out = output_dir(adir, Path(a.out))
     out.mkdir(parents=True, exist_ok=True)
-    build_pdf(adir, out / f"{adir.name}.pdf", ts)
+    build_pdf(adir, out / f"{adir.name}.pdf", ts, stamp)
     build_pptx(slides, build, out / f"{adir.name}.pptx", template)
     build_deck_pdf(out / f"{adir.name}.pptx", out / f"{adir.name}_ppt.pdf")
     print(f"built {out / (adir.name + '.pdf')}, {out / (adir.name + '.pptx')} "
