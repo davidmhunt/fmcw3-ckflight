@@ -6,6 +6,14 @@ inside its limit at 20, 30 and 40 MSPS, and does the FPGA come up in the DS181 o
 F1c (U50), F1d (U51), F3a (R15, R997) and F4e (D8, D9). The board is read headless; nothing under `kicad-1rx/` is
 written.
 
+**Superseded by `analysis/32_sequencing` (ana-02).** The canonical power-sequencing model is `analysis/32_sequencing`: it covers
+the 2-RX board from its own netlist (LTC2292, the bypass capacitors fitted, derated capacitors, a corner set) and carries the
+1-RX fixes F3a, F4e and the 3V0 enables to the 2-RX. This folder is retired: `archive: true` sends a built report to
+`reports/archive/`, and `fallback: true` takes it out of the `build_all` set. The 1-RX board is shelved. Its scripts and stored
+results stay as the 1-RX record, and its tests (`tests/test_rx1_powerup.py`) stay with them; the shared models were moved to
+`analysis/32_sequencing` in ana-02 step 1. Its 1-RX numbers that the 2-RX port uses and that change are listed in the correction
+note of `docs/board-changes.md` (2026-12-09).
+
 ## Rebuild everything
 
 ```
@@ -46,7 +54,7 @@ temporary folder inside the container and run there. So no simulation here opens
    - `./run --native python3 analysis/15_rx1_powerup/fix_space.py`
    - `./run --native python3 analysis/11_board_1rx/route_space.py`
    - Writes `place_fix.csv` here and `analysis/11_board_1rx/route_space.csv` (with one PNG per route in
-     `analysis/11_board_1rx/build/`). No test reads them; `figures.py` stops on a missing row.
+     the `build/` folder of `analysis/11_board_1rx`). No test reads them; `figures.py` stops on a missing row.
 3. **Power-up and 12 V removal, no fix ("before", 2026-11-25)** (`powerup_sim.py`, LTspice through spicelib).
    Circuit: 12 V source, the bucks U17 (1V0), U18 (3V8), U19 (5V6) as behavioural LMR51420 subcircuits (`BUCK`:
    UVLO 3.89 / 4.5 V rising, soft start, 3.5 A limit, `ti-lmr51420-datasheet` p.5; the TI model is encrypted), U39

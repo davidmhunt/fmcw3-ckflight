@@ -721,3 +721,184 @@ def test_change_rows_come_from_the_runs_and_name_free_references(PR, PT, nl):
     for pn, lc in (("0402WGF680JTCE", "C25131"), ("0402WGF6800TCE", "C25130"), ("0402WGF1002TCE", "C25744"),
                    ("BAT54C,215", "C37704")):
         assert any(p["mpn"] == pn and p["lcsc"] == lc for p in PT.PARTS.values())
+
+
+# ---- step 7: the netlist and the LTspice schematic of every simulated circuit are one circuit -----------------------------
+@pytest.fixture(scope="module")
+def CI(B):
+    sys.modules["powerup_board"] = B
+    sys.path.insert(0, str(HERE))
+    return _load("circuits")
+
+
+def test_every_simulated_circuit_has_a_committed_netlist_and_schematic(CI):
+    keys = set(CI.CIRCUITS)
+    assert keys == {"board_chosen", "board_all", "ldo_u23", "ldo_fig24"}
+    for k in keys:
+        base = CI.CIRCUITS[k]["cir"]
+        for ext in (".cir", ".asc"):
+            assert (HERE / "sim" / (base + ext)).is_file(), base + ext
+
+
+def test_committed_schematics_are_the_files_the_generator_writes(CI):
+    """No file is edited by hand: the three kinds (.cir, .asc, .asy) equal what circuits.py writes from the netlist."""
+    for k in CI.CIRCUITS:
+        for fn, text in CI.files_of(k).items():
+            assert (HERE / "sim" / fn).read_text() == text, fn
+
+
+def test_netlist_and_schematic_describe_the_same_circuit(CI):
+    for k in CI.CIRCUITS:
+        base = CI.CIRCUITS[k]["cir"]
+        cir = (HERE / "sim" / (base + ".cir")).read_text()
+        asc = (HERE / "sim" / (base + ".asc")).read_text()
+        syms = {p.stem: p.read_text() for p in (HERE / "sim").glob("seq_*.asy")}
+        assert CI.same_circuit(cir, asc, syms) == [], base
+
+
+def test_a_changed_schematic_is_reported(CI):
+    """The agreement test has teeth: a value, a wire and a deleted part each give a difference."""
+    base = "ldo_u23"
+    cir = (HERE / "sim" / (base + ".cir")).read_text()
+    asc = (HERE / "sim" / (base + ".asc")).read_text()
+    syms = {p.stem: p.read_text() for p in (HERE / "sim").glob("seq_*.asy")}
+    assert CI.same_circuit(cir, asc, syms) == []
+    lines = asc.splitlines()
+    i = next(n for n, ln in enumerate(lines) if ln.startswith("SYMATTR InstName R45"))
+    assert lines[i + 1].startswith("SYMATTR Value")
+    changed = list(lines)
+    changed[i + 1] = "SYMATTR Value 47k"
+    bad = CI.same_circuit(cir, "\n".join(changed) + "\n", syms)
+    assert any(m.startswith("R45: value") for m in bad), bad
+    gone = list(lines)
+    del gone[i - 1:i + 2]                      # the SYMBOL line and both attributes of the part
+    bad = CI.same_circuit(cir, "\n".join(gone) + "\n", syms)
+    assert any("R45" in m for m in bad), bad
+    bad = CI.same_circuit(cir.replace("R46 adj23 0 18700", "R46 adj23 out 18700"), asc, syms)
+    assert any(m.startswith("R46: nodes") for m in bad), bad
+
+
+def _expand(tokens):
+    out = []
+    for t in tokens:
+        m = re.fullmatch(r"([A-Z]+)(\d+)-([A-Z]+)?(\d+)", t)
+        if m:
+            out += [m.group(1) + str(n) for n in range(int(m.group(2)), int(m.group(4)) + 1)]
+        else:
+            out.append(t)
+    return out
+
+
+def test_model_parts_name_refdes_that_are_in_the_kicad_netlist(CI, nl):
+    """The table that ties a model element to the sheets: every refdes it names (apart from the proposed new parts and
+    the ball names of the FPGA) is in today's export; the proposed ones are not."""
+    n_checked = 0
+    for elem, refs, sheet, what in CI.MODEL_PARTS:
+        if "(new)" in refs:
+            for r in re.findall(r"\bR\d+\b|\bD\d+\b", refs):
+                assert r not in nl.comps, r
+            continue
+        head = refs.split("(")[0] if ("pins" in refs or "ball" in refs) else refs
+        if "via" in refs:
+            head = refs.split("via")[0]
+        tokens = _expand(re.findall(r"[A-Z]+\d+(?:-[A-Z]*\d+)?", head))
+        if elem.startswith("Rpu"):
+            tokens = ["U30"]
+        for r in tokens:
+            assert r in nl.comps, (elem, r)
+            n_checked += 1
+    assert n_checked > 60
+
+
+def test_model_part_values_are_the_boards(nl):
+    """The simulated U23 circuit carries the values the export carries (R45, R46, C97), written by hand here."""
+    cir = (HERE / "sim" / "ldo_u23.cir").read_text()
+    assert nl.comps["R45"]["value"] == "49.9k" and "R45 out adj23 49900" in cir
+    assert nl.comps["R46"]["value"] == "18.7k" and "R46 adj23 0 18700" in cir
+    assert nl.comps["C97"]["value"] == "470n"
+    assert re.search(r"^C97 out adj23 4\.7e-0?7$", cir, re.M)
+
+
+# ---- step 7: the report, the deck, the findings, the correction note, the retirements --------------------------------------
+def test_figure_24_time_scale_matches_each_time_constant_by_hand(inp):
+    """Figure 24 (R1 56k, R2 10k, CBYP 470 nF, 3.3 V): tau = R1 CBYP = 26.32 ms, Vf = 0.5 (1 + R1 / R2) = 3.3 V, so 90 % of
+    3.3 V comes at tau ln((Vf - 0.5) / (Vf - 0.9 x 3.3)) = 56.3 ms; the datasheet figure reads 56.67 ms."""
+    r1, r2, c = 56e3, 10e3, 470e-9
+    vf = 0.5 * (1 + r1 / r2)
+    tau = r1 * c
+    t90 = tau * math.log((vf - 0.5) / (vf - 0.9 * 3.3))
+    assert abs(vf - 3.3) < 1e-9 and abs(tau * 1e3 - 26.32) < 1e-9
+    assert abs(t90 * 1e3 - 56.3) < 0.1
+    st = json.loads((HERE / "sim" / "startup.json").read_text())["fig24"]
+    assert abs(st["t90_ms"] - t90 * 1e3) < 0.7 and abs(st["t90_figure_ms"] - t90 * 1e3) < 0.7
+
+
+def test_every_rail_ramp_is_stated_against_the_table_7_window(CI):
+    import csv
+    rows = list(csv.DictReader((HERE / "build" / "checks.csv").open())) if (HERE / "build" / "checks.csv").is_file() else None
+    if rows is None:
+        pytest.skip("build/checks.csv is written by the report build")
+    text = " ".join(r["Check"] + " " + r["Limit"] for r in rows)
+    for rail in ("1V0", "1V8", "3V3D"):
+        assert "Ramp time of " + rail in text
+    assert "DS181 Table 7" in " ".join(r["Source"] for r in rows)
+
+
+def test_the_deck_is_at_most_25_slides_with_methods_and_runbook_slide():
+    import yaml
+    deck = yaml.safe_load((HERE / "deck.yaml").read_text())
+    slides = deck["slides"]
+    assert len(slides) <= 25
+    titles = [s["title"] for s in slides]
+    assert "Methods" in titles and any(t.lower().startswith("how to reproduce") for t in titles)
+    tags = {s.get("tag") for s in slides}
+    assert {"Method 1", "Method 2"} <= tags
+    assert any(t.startswith("Bottom line") for t in titles)
+
+
+def test_the_report_text_has_every_fact_it_quotes():
+    facts = json.loads((HERE / "build" / "facts.json").read_text()) if (HERE / "build" / "facts.json").is_file() else None
+    if facts is None:
+        pytest.skip("build/facts.json is written by the report build")
+    text = (HERE / "writeup.md").read_text()
+    used = set(re.findall(r"\{\{fact:(\w+)\}\}", text))
+    assert used and used <= set(facts), sorted(used - set(facts))
+    # the headline numbers follow the stored runs: 1V8 slow end 52.0 ms is 4 % over 50 ms, 90 % by hand 42.9 ms typical
+    assert facts["ramp_1v8_hi"] == "52.0" and facts["ramp_1v8_over_pct"] == "4" and facts["t90_hand_typ"] == "42.9"
+
+
+def test_findings_p3_confirmed_and_new_rows_and_options_each_have_a_result():
+    reg = (ROOT / "analysis" / "30_requirements" / "findings_register.yaml").read_text()
+    import yaml
+    by = {f["id"]: f for f in yaml.safe_load(reg)["findings"]}
+    assert by["P3"]["status"] == "confirmed" and "52.0" in by["P3"]["evidence"]
+    for opt in ("C97 at 100 nF", "C96 and C99 at 100 nF"):
+        assert opt in by["P3"]["evidence"] or opt.replace(" at 100 nF", "") in by["P3"]["evidence"]
+    assert {"P14", "P15", "P16"} <= set(by)
+    assert "docs/findings.md" and (ROOT / "docs" / "findings.md").read_text().count("| P3 |") >= 1
+
+
+def test_the_correction_note_lists_each_statement_with_old_and_new_value():
+    text = (ROOT / "docs" / "board-changes.md").read_text()
+    assert "## Correction note, 2026-12-09 (ana-02)" in text
+    note = text.split("## Correction note, 2026-12-09 (ana-02)", 1)[1]
+    rows = [ln for ln in note.splitlines() if ln.startswith("| ") and not ln.startswith("| Row above") and not ln.startswith("|---")]
+    assert len(rows) == 11
+    for ln in rows:
+        cells = [c.strip() for c in ln.strip("|").split("|")]
+        assert len(cells) == 4 and all(cells), ln
+    assert "0.10 to 0.30 ms" in note and "35.0 to 52.0 ms" in note
+    # the rows named in the note are rows of the part-changes table
+    table = text.split("## Part changes", 1)[1].split("## Correction note", 1)[0]
+    for ref in ("U24, U23 enables from 3V0", "U50 and U51", "D8, D9", "R15, R997"):
+        assert ref.split(",")[0] in table, ref
+
+
+def test_the_runbook_is_in_the_manual_and_the_old_power_up_analyses_are_retired():
+    import yaml
+    manual = (ROOT / "MANUAL.md").read_text()
+    assert "`analysis/32_sequencing`" in manual and "analysis/32_sequencing/README.md" in manual
+    deck15 = yaml.safe_load((ROOT / "analysis" / "15_rx1_powerup" / "deck.yaml").read_text())
+    assert deck15["archive"] is True and deck15["fallback"] is True
+    assert "analysis/32_sequencing" in (ROOT / "analysis" / "15_rx1_powerup" / "README.md").read_text()
+    assert "analysis/32_sequencing" in (ROOT / "analysis" / "20_adc_2rx_apply" / "README.md").read_text()

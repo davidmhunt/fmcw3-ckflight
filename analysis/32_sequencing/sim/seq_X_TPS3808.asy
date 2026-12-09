@@ -1,0 +1,16 @@
+Version 4
+SymbolType CELL
+RECTANGLE Normal 0 0 128 64
+WINDOW 0 64 -8 Bottom 2
+WINDOW 3 64 72 Top 2
+SYMATTR Prefix X
+SYMATTR Value TPS3808
+PIN 0 16 NONE 0
+PINATTR PinName vdd
+PINATTR SpiceOrder 1
+PIN 0 48 NONE 0
+PINATTR PinName sense
+PINATTR SpiceOrder 2
+PIN 128 16 NONE 0
+PINATTR PinName rst
+PINATTR SpiceOrder 3

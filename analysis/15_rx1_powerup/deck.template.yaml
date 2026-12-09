@@ -1,5 +1,7 @@
 # Source of deck.yaml: figures.py (figures_chosen.write_deck) fills the {{fact:KEY}} placeholders from build/facts.json,
 # so no number in the deck is typed by hand. Edit this file, not deck.yaml.
+archive: true
+fallback: true
 template: reports/templates/CPSL@Duke_Template.pptx
 slides:
   - layout: title

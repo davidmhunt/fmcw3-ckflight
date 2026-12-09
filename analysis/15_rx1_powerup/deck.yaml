@@ -1,4 +1,6 @@
 # Written by figures.py (figures_chosen.write_deck) from deck.template.yaml and build/facts.json; edit the template, not this file.
+archive: true
+fallback: true
 template: reports/templates/CPSL@Duke_Template.pptx
 slides:
 - layout: title

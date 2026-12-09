@@ -77,7 +77,7 @@ def test_archive_key_picks_output_dir(fixture, tmp_path):
 def test_repo_archive_set():
     root = Path(__file__).resolve().parent.parent / "analysis"
     old = {"00_baseline", "01_parts", "02_pa", "03_sourcing", "11_board_1rx", "12_rail_loads",
-           "20_adc_2rx_apply"}
+           "15_rx1_powerup", "20_adc_2rx_apply"}
     for d in sorted(root.glob("[0-9][0-9]_*")):
         if (d / "deck.yaml").is_file():
             assert br.is_archived(d) == (d.name in old), d.name
@@ -93,7 +93,8 @@ def test_fallback_analysis_is_not_in_build_all(tmp_path):
     # superseded analyses leave the build_all set: 20_adc_2rx_apply (ana-?), 12_rail_loads (ana-01, by 31_power)
     names = [d.name for d in build_all.find_analyses(root)]
     assert "20_adc_2rx_apply" not in names and "12_rail_loads" not in names
-    assert "31_power" in names
+    assert "15_rx1_powerup" not in names           # retired by ana-02 (superseded by 32_sequencing)
+    assert "31_power" in names and "32_sequencing" in names
 
 
 def test_check_missing_figure(fixture, capsys):

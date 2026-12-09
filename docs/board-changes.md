@@ -101,3 +101,25 @@ variant, Y2) get a row here once the user decides them.
 | TX output is short of the 25 dBm target. The PA gets about -7.2 dBm of drive and needs 32.7 dB of gain; same-gain PAs give about 32 dB typical, which is 0.7 dB short. The QPA9501's measured gain is about 31 dB across 5.60-5.90 GHz, which is about 1.7 dB short. This is in the original design. A smaller TX pad (U3 6 dB or U12 3 dB, if either is before the PA) could close it. That is a design choice for the user | `reports/02_pa.pptx` (par-07) | rf-01 (RF level plan): check which pads are in the TX path and the drive level |
 | The target band (5.60-5.90 GHz) and the 25 dBm target extend beyond the 5.725-5.875 GHz ISM band | `analysis/targets/default.yaml` (set by the user 2026-11-21) | the user (regulatory) |
 | The 10 uF 25 V X5R 0805 capacitors (CL21A106KAYNNNE; C60-C62, C64, C70 and C71 are on the 12 V rail) lose about 80 % of their capacitance at 12 V DC bias, so each acts like about 2 uF there. Options: a larger or higher-voltage part on the 12 V rail; a design choice for the user | `samsung-cl21a106kaynnne-sheet` (DC bias curve) | sim-01 and sim-02: use the derated value on the 12 V rail |
+
+## Correction note, 2026-12-09 (ana-02)
+
+The 1-RX power-up analysis (rx1-05: AD9237, LD39200 with no bypass capacitor) gave numbers that the rows below rest on. The 2-RX port of
+ana-02 (LTC2292, bypass capacitors C96, C97 and C99 of 470 nF fitted) reads these rows, and the statements listed here change. The rows
+above are the 1-RX record and are not edited; for the 2-RX use the "Now" column. The 1-RX rows remain valid for the 1-RX as simulated. The
+evidence is `analysis/32_sequencing` (report `reports/32_sequencing.pdf`), `docs/findings.md` P3, P14 to P16 and N4 to N6. No change
+to `kicad/` follows from this note: the three ported fixes are evaluated, not applied, and are rows of the first change list (ana-09).
+
+| Row above | Statement of rx1-05 | Was (1-RX) | Now (2-RX, ana-02) |
+|---|---|---|---|
+| U24, U23 enables from 3V0 | Rail ramps of 1V8 and 3V3D | 0.10 to 0.30 ms (LD39200 Figure 23, no bypass capacitor) | 1V8 35.0 to 52.0 ms with C97 at 470 nF (Figure 24); 3V3D 0.08 to 0.25 ms |
+| U24, U23 enables from 3V0 | Start after the 3V0 enable | 3V3A, 1V8 and 3V3D start 2.19 to 3.52 ms after the 3V0 enable fires | 3V3A 0.02 to 0.18 ms after 3V0 passes 0.5 V; 1V8 20 to 23 ms after, held by U50; 3V3D at 90 % at 27 to 133 ms |
+| U24, U23 enables from 3V0 | 12 V removal, clock pin | CLK 0.58 V over, 27.4 mA into the clamp for 1.3 ms | CLK 0.49 V over, 13 mA for 1.9 ms (LTC2292) |
+| U24, U23 enables from 3V0 | 12 V removal, analog pins | VIN 0.48 V over, 11.8 mA | 0.48 V over, 12.7 mA (LTC2292) |
+| U24, U23 enables from 3V0 | 12 V removal, power-down pin | PDWN 0.29 V over, 0.09 mA | OE and SHDN 0.31 V over, 0.17 mA |
+| R15, R997 (CLK divider, F3a) | CLK level at the tolerance limits | 2.98 V (0.26 V inside) at +-2 %, 3.07 V (0.08 V inside) at +-5 % | 2.76 to 3.09 V; 0.243 V inside at +-2 %, 0.065 V at +-5 % |
+| R15, R997 (CLK divider, F3a) | Shortest CLK pulse against its limit | 10.94 ns against 8.8 ns (AD9237) | 12.3 ns against 5 ns (LTC2292) |
+| D8, D9 (BAT54C, F4e) | Pins over the limit at removal with the clamps | at most 0.039 V over; BAT54C up to 18.6 mA | 0.04 V (analog) and 0.05 V (CLK) over; BAT54C up to 36 mA |
+| D8, D9 (BAT54C, F4e) | Clamp current into the converter with the clamps | at most 4.97 nA | under 0.001 mA (8.5e-5 mA with F4e alone) |
+| U50 and U51 (F1c, F1d) | Time of 3V3D at 90 % and the 1V8 ramp | 3V3D at 90 % by 61.9 ms; 1V8 and 3V3D ramps 0.10 to 0.30 ms | 3V3D at 90 % at 27 to 133 ms; 1V8 ramp 35.0 to 52.0 ms |
+| R15, R315 and D8-D12 (par-16, AD9238) | Ramps assumed for the AD9238 rows | ramps 0.1 to 0.3 ms assumed | kept as the AD9238 record; the LTC2292 values are the rows above |

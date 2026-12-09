@@ -1,6 +1,6 @@
 # Project status
 
-**As of 2026-12-08.** A hand-kept overview across every goal and directive: where we
+**As of 2026-12-09.** A hand-kept overview across every goal and directive: where we
 are, what is waiting on whom, and what comes next. Live directive states come from
 `friday status`; the change record is `docs/board-changes.md`; part choices and the purchase list
 are `docs/par-03-choices.md`. The plan itself (order of work, gates, scope) is `PLAN.md`. This
@@ -32,7 +32,7 @@ decisions). The work now runs in this order (`PLAN.md`, "Order of work"):
 | 0 | Repo, tools, report pipeline | `foundation` | **done** (PR #1 merged) | 9/9 |
 | 1 | Parts, sourcing and the schematic baseline | `parts` | **running**; par-16 and par-17 accepted 2026-12-08; par-20 and par-21 dispatched 2026-12-08 (tmux `friday-parts`, laptop node) | par-21 takes "already bought" from your JLC library export of 2026-12-08 |
 | 2 | RF level plan and impedance, first pass | `rf-review` | run 2026-12-03 | rf-01, rf-02 awaiting review; reworked by ana-03 and lay-04 |
-| 3 | Requirements, then one analysis per subsystem | `analysis` | **approved 2026-12-03**; requirements set 2026-12-08 | spec-01 awaiting your review; ana-01 (power tree) built, awaiting your review: cooling, 12 V protection, U17 and U22 decisions are yours; ana-02 .. ana-09 not started |
+| 3 | Requirements, then one analysis per subsystem | `analysis` | **approved 2026-12-03**; requirements set 2026-12-08 | spec-01 awaiting your review; ana-01 (power tree) built, awaiting your review: cooling, 12 V protection, U17 and U22 decisions are yours; ana-02 (power sequencing) built 2026-12-09, awaiting your review: C97 at 100 nF, the three ported fixes (F3a, F4e, 3V0 enables, evaluated and not applied), the 3V3D ramp, the removal order and a clamp-current criterion for the converter's logic pins (P15) are yours; ana-03 .. ana-09 not started |
 | 4 | Layout, impedance and testability on today's boards | `layout-review` | proposed; refreshed while `analysis` runs; 2-RX only | lay-01 .. lay-03; lay-04 to come |
 | 5 | Change passes (schematic), iterative | `changes` | not planned; after ana-09; 2-RX only | — |
 | 6 | Layout once per board on the resized outline, checks, BOMs, fab packages | `build` | proposed as a holder; rewritten after the first change pass; 2-RX only | par-18, par-05, par-19 |

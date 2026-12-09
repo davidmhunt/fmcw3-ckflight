@@ -325,7 +325,7 @@ left_open:
 findings:
   P1: {impact: possible, line: "The 1.0 V buck (U17) may fold back in frequency at its minimum on-time"}
   P2: {impact: likely, line: "The three 33 uH buck inductors are far above the datasheet's range"}
-  P3: {impact: likely, line: "Adjustable regulators start in tens of ms, not the 0.1 to 0.3 ms assumed"}
+  P3: {impact: likely, line: "The 1.8 V rail rises 4 % slower than the FPGA's 50 ms limit allows"}
   P4: {impact: possible, line: "No reverse-polarity protection, TVS or fuse on the 12 V input"}
   P5: {impact: possible, line: "The TCXO and clock buffer share one bead on the digital 3.3 V rail"}
   P6: {impact: record, line: "The LP5907 U20 is inside its 10 uF maximum by 0.3 uF once derated"}
@@ -336,6 +336,9 @@ findings:
   P11: {impact: likely, line: "U21 is below its minimum output capacitance; one more 10 uF capacitor fixes it"}
   P12: {impact: record, line: "PA supply current at the required TX power is not known; totals are bounds"}
   P13: {impact: record, line: "What the header J2 may draw from 3.3 V digital is not set; 100 mA is assumed"}
+  P14: {impact: possible, line: "The 3.3 V digital rail can rise faster than the FPGA's 0.2 ms minimum"}
+  P15: {impact: record, line: "No datasheet gives the clamp current the ADC's clock and control pins tolerate"}
+  P16: {impact: possible, line: "When 12 V is lost the FPGA rails fall in the wrong order; nothing forces it"}
   R1: {impact: likely, line: "The power amplifier's third-stage supply pin (U14 pin 9) has no DC feed"}
   R2: {impact: possible, line: "The PLL loop is very wide and lightly damped"}
   R3: {impact: firmware, line: "Phase noise on the TX leakage probably sets the receive noise floor"}
