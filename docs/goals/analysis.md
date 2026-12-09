@@ -111,7 +111,8 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
   slides per item, each tagged with the requirement it checks ("Requirement 3", the summary
   layout's `tag`; numbers from `docs/requirements.md`); words, not identifiers, in titles and body
   (ids only in the Sources line); dates only in a Status row; side material in a Backup section
-  after "How to reproduce"; at most 30 slides.
+  after "How to reproduce"; no slide cap for now (the user, 2026-12-08: expand as needed for
+  depth).
 - Methods slides (the user, 2026-12-08, on the ana-01 deck): every analysis deck carries a
   "Methods" section between Risks and actions and Backup, with a group of slides per evaluation
   (model, simulation or audit) tagged "Method N": what was done with the parts included (the
