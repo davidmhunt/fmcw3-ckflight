@@ -1,5 +1,5 @@
 # ana-03: RF chain: TX, LO and receive levels to the mixer output, with corners
-Status: approved
+Status: blocked: review gaps remain: analysis/33_rf_chain/level_plan.py bound_corners() (built on c['low'] / c['high'], the 25 C corners); figures.py lines 624-626 and 770; deck.yaml lines 576 and 788-792; writeup.md lines 28 and 100-102; docs/findings.md R5 (line 69): The splitter bound (R5) is still added only to the 25 C datasheet corners. It is never combined with the temperature cases (low_hot, low_local). This was the last point of earlier gap 1 and it is still open. At the clamped 85 C local temperature the VCO loses another 0.4 dB, which puts the PLL input's low bound at about -10.1 dBm, under the ADF4158's -10 dBm minimum. The deck, writeup and R5 still say the PLL input is '0.3 dB inside at its low bound'. The writeup's Corners paragraph (line 67-69) lists the splitter bound as a corner and says 'Every extreme is taken at once for each check', so the PLL input's worst case under the analysis's own definition is not evaluated, and the verdict changes from inside to outside. The LO and TX bounds are also only at 25 C. The LO's status does not change because it is already a Gap.; Acceptance: not met: Every check (TX power, LO drive, RFIN level, stage compression, PA input) has typical and worst-case values and is judged at the worst case.
 Goal: analysis
 Node: any
 Deliverable: slides
@@ -94,3 +94,21 @@ Blocked: friday parse gave invalid JSON (exit 0)
 
 ### 2026-12-09
 Unblocked: was blocked: friday parse gave invalid JSON (exit 0)
+
+### 2026-12-09
+Commits:
+- ea5c87a ana-03 step 1: move 17_rf_chain to 33_rf_chain; stage table with minimum, maximum, temperature and vendor value
+- 2f4c4d3 ana-03 step 2: splitter bound for the unterminated ADF4158 input (R5), carried into TX, LO and RFIN levels
+- 3129a66 ana-03 step 3: coupler Z1 by openEMS on JLC06161H-3313 (bare and with mask), /LO route loss from analysis 18 (R6)
+- 865058c ana-03 step 3: record the coupler openEMS run (metrics and file hashes)
+- 10840c4 ana-03 step 4: receive path to the mixer output (R8), both-sideband noise, gain blocks on 3.0 V, mixer bias through 49.9 ohm
+- aea00ac ana-03 step 5: overload and protection (R4 corrected, R14 and R15 raised)
+- b585444 ana-03 step 6: TX power, harmonics and the PA's pin 9 (R9 corrected, R1 confirmed, R16 and R17 raised)
+- 9eb2a03 ana-03 step 7: Z1's computed coupling into the stage table and levels, run.py (one command, the loop to its fixed point), freshness record, where.py indexes 33_rf_chain
+- 52015eb ana-03 step 7: the RF chain report and design-review deck on the new rfdata, runbook with what-ifs, report tests
+- 9a07e32 ana-03 step 7: findings R6 corrected and R8 confirmed with the run's numbers, plain text for R16 and R17, BP-01/02/03/11/22/23 at the worst case, MANUAL and STATUS, final full run
+- 028cca0 ana-03 audit fixes: LO and PLL input judged at the six TX cases with temperature, 1-RX results dropped, levels to their uncertainty, simulated-circuit sheets back in the writeup
+- 09b621a ana-03: shorten the stage-table slide and the LO item title so both fit
+Verify: Verify passed: ./run uv run pytest tests/test_rf_chain.py -q && friday result check ana-03 --files && ./run tools/build_report.py analysis/33_rf_chain --check
+Independent review: not recorded
+Blocked: review gaps remain: analysis/33_rf_chain/level_plan.py bound_corners() (built on c['low'] / c['high'], the 25 C corners); figures.py lines 624-626 and 770; deck.yaml lines 576 and 788-792; writeup.md lines 28 and 100-102; docs/findings.md R5 (line 69): The splitter bound (R5) is still added only to the 25 C datasheet corners. It is never combined with the temperature cases (low_hot, low_local). This was the last point of earlier gap 1 and it is still open. At the clamped 85 C local temperature the VCO loses another 0.4 dB, which puts the PLL input's low bound at about -10.1 dBm, under the ADF4158's -10 dBm minimum. The deck, writeup and R5 still say the PLL input is '0.3 dB inside at its low bound'. The writeup's Corners paragraph (line 67-69) lists the splitter bound as a corner and says 'Every extreme is taken at once for each check', so the PLL input's worst case under the analysis's own definition is not evaluated, and the verdict changes from inside to outside. The LO and TX bounds are also only at 25 C. The LO's status does not change because it is already a Gap.; Acceptance: not met: Every check (TX power, LO drive, RFIN level, stage compression, PA input) has typical and worst-case values and is judged at the worst case.
