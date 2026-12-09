@@ -338,3 +338,98 @@ def test_netlist_carries_the_bypass_networks_and_every_regulator(U, nl):
     ts, _, _ = _text(U, nl, corner="slow")
     c97 = next(ln.split() for ln in ts.splitlines() if ln.startswith("C97 "))
     assert float(c97[3]) == pytest.approx(470e-9 * 1.10 * 1.15, rel=1e-5)
+
+
+# ---- step 3: the limits, written before any result ------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def Lm():
+    return _load("limits")
+
+
+def test_limits_are_the_datasheet_figures(Lm):
+    """DS181 Table 7 (p.9) and the power-on text (p.8), written here again: ramp 0.2 to 50 ms for VCCINT, VCCBRAM,
+    VCCAUX, VCCO; VCCO - VCCAUX 2.625 V for at most 800 / 500 / 300 ms at Tj 85 / 100 / 125 C."""
+    assert Lm.RAMP_MS == {k: (0.2, 50.0) for k in ("VCCINT", "VCCBRAM", "VCCAUX", "VCCO")}
+    assert Lm.RAMP_SOURCE == ("amd-ds181-artix7-datasheet", 9) and Lm.ORDER_SOURCE == ("amd-ds181-artix7-datasheet", 8)
+    assert Lm.VCCO_MINUS_VCCAUX_V == 2.625
+    assert dict(Lm.TVCCO2VCCAUX_MS) == {85.0: 800.0, 100.0: 500.0, 125.0: 300.0}
+    assert Lm.POWER_ON_ORDER == ("1V0", "1V8", "3V3D") and Lm.POWER_OFF_ORDER == ("3V3D", "1V8", "1V0")
+    assert (Lm.VCCO_ABS_MAX_V, Lm.VCCAUX_ABS_MAX_V, Lm.VCCO_REC_MAX_V, Lm.VCCAUX_REC_MAX_V) == (3.6, 2.0, 3.465, 1.89)
+    assert Lm.FPGA_PIN_I_CLAMP_A == 0.010
+
+
+def test_fpga_supplies_sit_on_the_rails_of_the_netlist(Lm, B, nl):
+    """U30's VCCINT (1V0), VCCAUX (1V8) and every VCCO ball (3V3D) are the rails the order is written for."""
+    on = {}
+    for pin, net in nl.byref["U30"].items():
+        on.setdefault(net, []).append(pin)
+    assert len(on["/1V0"]) == 9 and len(on["/1V8"]) == 5 and len(on["/3V3D"]) == 23
+    assert {B.RAILS[r] for r in Lm.POWER_ON_ORDER} == {"/1V0", "/1V8", "/3V3D"}
+    assert set(Lm.FPGA_SUPPLY_RAIL.values()) == set(Lm.POWER_ON_ORDER)
+
+
+def test_vcco_minus_vccaux_steady_state_is_inside_the_limit(Lm):
+    """Nominal 3.3 - 1.8 = 1.5 V; at the recommended maxima 3.465 - 1.71 = 1.755 V: 2.625 V is exceeded only if
+    VCCO is up and VCCAUX is not, so the window is a time, not a level."""
+    assert 3.3 - 1.8 == pytest.approx(1.5) and 3.465 - 1.71 < Lm.VCCO_MINUS_VCCAUX_V
+    assert 3.6 - 0.0 > Lm.VCCO_MINUS_VCCAUX_V
+
+
+def test_tvcco2vccaux_by_junction_temperature(Lm):
+    assert Lm.tvcco2vccaux_max_ms(25.0) == 800.0 and Lm.tvcco2vccaux_max_ms(85.0) == 800.0
+    assert Lm.tvcco2vccaux_max_ms(85.1) == 500.0 and Lm.tvcco2vccaux_max_ms(100.0) == 500.0
+    assert Lm.tvcco2vccaux_max_ms(110.0) == 300.0 and Lm.tvcco2vccaux_max_ms(125.0) == 300.0
+    with pytest.raises(ValueError):
+        Lm.tvcco2vccaux_max_ms(125.5)
+
+
+def test_time_above_threshold_against_a_hand_waveform(Lm):
+    """VCCO ramps 0 to 3.3 V in 10 ms (0.33 V/ms). Case 1: VCCAUX starts at 4 ms (0.18 V/ms): the difference peaks at
+    2.22 V at 10 ms and never reaches 2.625 V, so 0 ms. Case 2: VCCAUX starts at 10 ms: the difference is above 2.625 V
+    from 2.625 / 0.33 = 7.955 ms until 3.3 - 0.18 (t - 10) = 2.625, t = 13.75 ms, so 5.795 ms."""
+    import numpy as np
+    t = np.linspace(0.0, 30.0, 30001)
+    vco = np.minimum(3.3, 0.33 * t)
+    case1 = np.clip(0.18 * (t - 4.0), 0.0, 1.8)
+    assert Lm.time_above_ms(t, vco, case1) == pytest.approx(0.0, abs=1e-3)
+    case2 = np.clip(0.18 * (t - 10.0), 0.0, 1.8)
+    hand = 10.0 + (3.3 - 2.625) / 0.18 - 2.625 / 0.33
+    assert hand == pytest.approx(5.795, abs=0.001)
+    assert Lm.time_above_ms(t, vco, case2) == pytest.approx(hand, abs=0.005)
+
+
+def test_rail_order_and_ramp_window_checks(Lm):
+    assert Lm.order_violations({"1V0": 5.0, "1V8": 20.0, "3V3D": 60.0}) == []
+    v = Lm.order_violations({"1V0": 5.0, "1V8": 70.0, "3V3D": 60.0})
+    assert v == [("1V8", "3V3D", pytest.approx(10.0))]
+    assert Lm.ramp_ok("1V8", 0.2) and Lm.ramp_ok("1V8", 50.0)
+    assert not Lm.ramp_ok("1V8", 0.19) and not Lm.ramp_ok("3V3D", 50.1)
+
+
+def test_ltc2292_pin_window_follows_vdd(Lm):
+    """-0.3 V to VDD + 0.3 V (adi p.2): 3V0 at 3.0 V gives -0.3 to 3.3 V; with 3V0 down (0 V) a 3.3 V logic high on a pin
+    is 3.0 V over the window."""
+    assert Lm.pin_voltage_window(3.0) == pytest.approx((-0.3, 3.3))
+    assert Lm.pin_voltage_window(0.0) == pytest.approx((-0.3, 0.3))
+    assert Lm.pin_margin_v(3.3, 0.0) == pytest.approx(-3.0)
+    assert Lm.pin_margin_v(1.5, 3.0) == pytest.approx(1.8)
+    assert Lm.pin_margin_v(-0.1, 3.0) == pytest.approx(0.2)
+    assert Lm.LTC2292["vdd_abs_max_v"][0] == 4.0 and 3.0 * 1.05 < 4.0
+
+
+def test_logic_clamp_current_is_open_and_not_chosen(Lm):
+    """The clamp current of CLK, MUX, OE, SHDN is in no datasheet on file: no value, no pass or fail; the proposal
+    (the 10 mA of DS181 IIN) is recorded as a proposal and used by nothing."""
+    assert Lm.clamp_limit_a("analog") == 0.1 and Lm.clamp_ok("analog", 0.05) is True
+    for kind in ("clock", "control"):
+        assert Lm.clamp_limit_a(kind) is None and Lm.clamp_ok(kind, 5e-3) is None
+    assert Lm.LOGIC_CLAMP_STATUS == "open" and Lm.LOGIC_CLAMP_PROPOSED_A == 10e-3
+
+
+def test_every_limit_cites_a_manifest_id_and_a_page(Lm):
+    import yaml
+    ids = {d["id"] for d in yaml.safe_load((ROOT / "datasheets" / "manifest.yaml").read_text())["entries"]}
+    assert Lm.AMD in ids and Lm.ADI in ids
+    for k, (v, ds, page, what) in Lm.LTC2292.items():
+        assert ds in ids and isinstance(page, int) and page > 0 and what, k
+    assert len(Lm.table()) > 20

@@ -60,24 +60,13 @@ CURRENTS = ROOT / "analysis" / "31_power" / "sim" / "currents.json"
 OUT = HERE / "sim" / "powerup.json"
 DS = "adi-ltc2293-2292-2291-datasheet"
 
-# ---- LTC2292 limits (manifest id, PDF page) -------------------------------------------------------------------
-LIMITS = {
-    "abs_over_v": (0.3, DS, 2, "analog and digital input voltage -0.3 V to VDD + 0.3 V"),
-    "vdd_abs_max_v": (4.0, DS, 2, "supply voltage VDD 4 V"),
-    "i_clamp_analog_a": (0.100, DS, 5, "Note 3: the analog inputs are clamped by internal diodes and take more than "
-                                        "100 mA below GND or above VDD without latch-up (not a lifetime rating)"),
-    "i_clamp_logic_a": (None, DS, 5, "Note 3 names the analog inputs only; no clamp current is stated for CLK, MUX, "
-                                     "OE, SHDN. Open: the criterion for these pins is raised for the user (ana-02 step 3)"),
-    "i_logic_in_a": (10e-6, DS, 4, "logic input current -10 to +10 uA for VIN 0 V to VDD (in range, not a clamp figure)"),
-    "vih_min_v": (2.0, DS, 4, "logic high, VDD = 3 V"),
-    "vil_max_v": (0.8, DS, 4, "logic low, VDD = 3 V"),
-    "c_ain_f": (4e-12, DS, 17, "sampling capacitor CSAMPLE of each analog input"),
-    "c_logic_f": (3e-12, DS, 4, "logic input capacitance"),
-    "clk_pw_min_ns": (5.0, DS, 5, "CLK high and low time min, 40 Msps, duty cycle stabilizer on (MODE at 2/3 VDD)"),
-    "vcm_v": (1.5, DS, 4, "VCM output voltage 1.475 to 1.525 V, IOUT = 0"),
-    "vcm_rout_ohm": (4.0, DS, 4, "VCM output resistance, -1 mA to 1 mA"),
-    "full_scale_diff_peak_v": (1.0, DS, 12, "SENSE tied to VDD (R93, R20): +/-1 V input range"),
-}
+# ---- LTC2292 limits: written first in limits.py (ana-02 step 3), (value, manifest id, PDF page, what) -----------------
+import importlib.util as _ilu  # noqa: E402
+_spec = _ilu.spec_from_file_location("seq32_limits", HERE / "limits.py")
+LIM = _ilu.module_from_spec(_spec)
+sys.modules["seq32_limits"] = LIM            # a dataclass or a pickle of it finds the module by this name
+_spec.loader.exec_module(LIM)
+LIMITS = LIM.LTC2292
 ABS_OVER = LIMITS["abs_over_v"][0]
 C_AIN, C_LOGIC = LIMITS["c_ain_f"][0], LIMITS["c_logic_f"][0]
 I_CLAMP = {"analog": LIMITS["i_clamp_analog_a"][0], "clock": LIMITS["i_clamp_logic_a"][0],
