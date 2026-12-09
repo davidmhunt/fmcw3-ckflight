@@ -120,7 +120,7 @@ slides:
     - the targets
     - overload
   - - Worst case
-    - every parameter at its unfavourable end at once, for each check on its own
+    - every parameter at its unfavourable end at once (datasheet corner, temperature, splitter bound), for each check on its own; reported without and with the local temperature
     - the goal's audit rule
     - typical and worst columns
   widths:
@@ -183,8 +183,8 @@ slides:
   - - Inputs
     - The netlist; datasheets and vendor S-parameter files; the splitter bound (method 2); Z1 from the field solve (method 3); the target set.
   - - Conditions
-    - Typical at 25 C; every stage at its datasheet minimum and maximum at 25 C; the minima at 70 C and at the local temperature clamped at 85 C (the VCO and PA curves of tx.py); the maxima at 0 C; the
-      splitter bound as two more corners.
+    - Typical at 25 C; every stage at its datasheet minimum and maximum at 25 C; the minima at 70 C and at the local temperature clamped at 85 C (the VCO and PA curves of tx.py); the maxima at 0 C; each
+      again with the splitter bound.
   - - Limits of the model
     - Matched 50 ohm stages except at the splitter; corners stack every extreme at once (bounds, not a distribution); the VCO's maximum power is unpublished, so the high corner keeps the typical VCO.
   size: 11
@@ -551,13 +551,13 @@ slides:
   - 2.7
   row_h: 0.82
   sources: analysis/33_rf_chain model results; docs/findings.md
-  title: 'Bottom line: 3 gaps, 0 marginal, 4 decisions'
+  title: 'Bottom line: 4 gaps, 0 marginal, 3 decisions'
   rows:
   - n: 1
     title: TX power at the worst case
     why: 'Dependents: LO drive and leakage move with it'
     boards:
-      text: 15.4 dBm hot, 24.4 typical; 24.4 asked
+      text: 6.8 dBm worst (15.4 matched), 24.4 typical; 24.4 asked
     change: Gap
     bought:
       text: Range falls short on a low unit or when hot
@@ -573,10 +573,10 @@ slides:
       small: Slide 39
   - n: 3
     title: Unterminated PLL arm of the splitter
-    why: 'Dependents: the PLL input (0.3 dB margin at the low bound); the LO under its minimum at the low bound'
+    why: 'Dependents: the PLL input (-0.1 dB at the worst case: Gap, within the uncertainty); the LO under its minimum'
     boards:
       text: TX arm -14.7 to +0.2 dB
-    change: Decision needed
+    change: Gap
     bought:
       text: TX, LO and the PLL input uncertain by up to 15 dB
       small: Slide 40
@@ -584,7 +584,7 @@ slides:
     title: LO drive under the mixer minimum at the worst case
     why: 'Dependents: none beyond the TX power'
     boards:
-      text: -14.1 dBm against -10 dBm
+      text: -22.6 dBm against -10 dBm
     change: Gap
     bought:
       text: The mixer runs below its LO range on a low unit, and hot
@@ -650,7 +650,7 @@ slides:
       small: Slide 45
   - n: 9
     title: Everything else checked
-    why: PA input, LNA maximum at the placeholder, LO upper limit, pull-up power, Z1 through loss
+    why: PA input, LNA maximum at the placeholder, pull-up power, Z1 through loss
     boards:
       text: PA input 11.5 dB under its maximum
     change: Meets
@@ -670,8 +670,8 @@ slides:
   - Evidence
   rows:
   - - 1. How is the 24.4 dBm TX power met?
-    - 'State it as typical at 25 C: no cost, a hot unit stays 9.0 dB short. The pad U12 from 3 to 0 dB: one part, +3 dB, the PA input still under its limit, leakage and LO up 3 dB. A PA with more gain:
-      a part and layout change.'
+    - 'State it as typical at 25 C: no cost, a hot unit stays 9.0 dB short (17.6 with the splitter bound). The pad U12 from 3 to 0 dB: one part, +3 dB, the PA input still under its limit, leakage and LO
+      up 3 dB. A PA with more gain: a part and layout change.'
     - 'Decide the basis; worst case: the 0 dB pad'
     - Before the order
     - Slide 38
@@ -681,7 +681,8 @@ slides:
     - Before the antenna design
     - Slide 39
   - - 3. Add a 51 ohm shunt at the PLL input?
-    - 'Shunt: one part; the TX arm narrows only for a pin above 50 ohm, and the PLL input falls to -10.1 dBm, under its minimum. None: no cost, the bound stays until the pin is measured.'
+    - 'Shunt: one part; the TX arm narrows only for a pin above 50 ohm, and the PLL input falls to -10.1 dBm, under its minimum. None: no cost, the bound stays until the pin is measured, and the worst case
+      sits -0.1 dB at the PLL minimum (Gap, within the uncertainty).'
     - No shunt; measure the pin
     - Before the order
     - Slide 40
@@ -713,21 +714,21 @@ slides:
   - 1.1
   sources: docs/findings.md R1, R4, R5, R8, R9, R14, R16; analysis/33_rf_chain model results
 - layout: summary
-  title: TX power 24.4 dBm typical, 15.4 dBm hot
+  title: TX power 24.4 dBm typical, 6.8 dBm at the worst case
   pills:
   - 'Result: Gap'
   tag: Requirement 4
   rows:
   - - Finding
-    - The typical unit just reaches the requirement at 25 C; with every stage at its datasheet minimum it is 6.1 dB short, hot 9.0 dB.
+    - The typical unit just reaches the requirement at 25 C; with every stage at its datasheet minimum it is 6.1 dB short, hot 9.0 dB, and with the splitter bound on top 17.6 dB.
   - - Why it matters
     - 'The radar''s range scales with TX power: a low or hot unit loses the range the requirement promised.'
   - - Result
-    - Typical 24.4 dBm (+-0.5 dB); minimum 18.3 dBm at 25 C, 16.1 at 70 C, 15.4 at 85 C local; maximum 30.2 dBm.
+    - Typical 24.4 dBm (+-0.5 dB); minimum 18.3 dBm at 25 C, 16.1 at 70 C, 15.4 at 85 C local; with the splitter bound 7.5 dBm at 70 C and 6.8 dBm at 85 C local; maximum 30.2 dBm.
   - - Limit
     - At least 24.4 dBm at the TX antenna port (the requirement).
   - - Margin
-    - 0.0 dB typical, -9.0 dB at the worst case; the PA's vendor file alone gives 23.4 dBm typical.
+    - 0.0 dB typical, -16.9 dB worst over the ambient, -17.6 dB with the local temperature (every extreme at once); -9.0 dB hot with a matched splitter; the PA's vendor file alone gives 23.4 dBm typical.
   - - How obtained
     - 'Method 6: TX, slide 30.'
   - - Options
@@ -777,7 +778,7 @@ slides:
 - layout: summary
   title: The open PLL arm moves the TX arm over 15 dB
   pills:
-  - 'Result: Decision needed'
+  - 'Result: Gap'
   tag: Requirement 1
   rows:
   - - Finding
@@ -785,17 +786,17 @@ slides:
   - - Why it matters
     - 'TX power, LO drive and the PLL input all hang on the splitter: the bound decides whether the LO stays inside the mixer''s range.'
   - - Result
-    - TX arm -14.7 to +0.2 dB (matched -6.05); LO at the mixer -19.7 to 9.3 dBm; PLL input -9.7 to -1.5 dBm.
+    - 'TX arm -14.7 to +0.2 dB (matched -6.05); every extreme at once: LO at the mixer -22.6 to 10.1 dBm, PLL input -10.1 to -1.5 dBm.'
   - - Limit
     - Mixer LO -10 to +10 dBm; PLL input -10 to 0 dBm (their datasheets).
   - - Margin
-    - LO 9.7 dB under its minimum at the low bound; PLL input 0.3 dB inside at its low bound.
+    - 'PLL input -0.1 dB at the worst case (bound on the VCO minimum, 85 C local): Gap, within the uncertainty of +-0.7 dB; 0.0 dB at 70 C. LO 12.6 dB under its minimum.'
   - - How obtained
     - 'Method 2: Splitter, slide 12.'
   - - Options
     - A 51 ohm shunt at the PLL pin (one part; TX spread 2.3 dB against 6.7 for a pin of 100 ohm or more, but the PLL input falls to -10.1 dBm); or measure the pin.
   - - Recommendation
-    - 'No shunt: it starves the PLL input. Measure the pin''s impedance and the TX power on the first board, then narrow the bound.'
+    - 'No shunt: it starves the PLL input. Measure the pin''s impedance, the PLL input level and the TX power on the first board, then narrow the bound.'
   - - Status
     - 'Open: your decision (decision 3).'
   size: 12
@@ -806,7 +807,7 @@ slides:
   figure: split_options.png
   caption: 'Left: TX arm range with and without the shunt, by the pin''s impedance. Right: the PLL input with each option against its minimum.'
 - layout: summary
-  title: LO drive falls 4.1 dB under the mixer minimum
+  title: LO drive falls up to 12.6 dB under the mixer minimum
   pills:
   - 'Result: Gap'
   tag: Requirement 1
@@ -820,7 +821,8 @@ slides:
   - - Limit
     - -10 to +10 dBm at the mixer's LO pins (mixer datasheet).
   - - Margin
-    - -4.1 dB at the worst case, -1.2 dB at the minimums at 25 C, 6.1 dB typical; the splitter bound takes it lower (slide 40).
+    - '-12.6 dB at the worst case (-22.6 dBm: minimums, splitter bound, 85 C local), -11.9 dB at 70 C; -4.1 dB with a matched splitter, 6.1 dB typical. At the maximums with the bound, 0 C, 10.1 dBm: over
+      by 0.1 dB, within the uncertainty against the maximum.'
   - - How obtained
     - 'Method 3: Coupler, slide 17; Method 1: Stage table.'
   - - Options
@@ -979,10 +981,6 @@ slides:
     - -10.7 dBm worst at the placeholder isolation
     - +1 dBm (LNA datasheet)
     - 11.7 dB
-  - - LO against the mixer's maximum
-    - 3.9 dBm at the maximums, 0 C
-    - +10 dBm (mixer datasheet)
-    - 6.1 dB
   - - Mixer pull-up dissipation
     - 45 mW worst
     - 62.5 mW at 70 C (resistor rating)
@@ -1042,10 +1040,10 @@ slides:
     - '4'
     - You
     - Decide whether to take loss out (a smaller LO pad, a stronger coupler) or to accept and measure; before the order
-  - - PLL input impedance
+  - - PLL input impedance and level (worst case at its minimum)
     - '3'
     - Layout
-    - Network analyser at the PLL pin, then rerun the splitter bound; bring-up
+    - Network analyser at the PLL pin and the PLL input level hot, then rerun the splitter bound; bring-up
   - - Mixer bias voltage and output DC
     - '5'
     - Layout
@@ -1087,35 +1085,37 @@ slides:
   sources: analysis/33_rf_chain/stages.csv
 - layout: table
   title: TX, LO and PLL input at every level-model corner
-  size: 11
-  max_h: 4.0
+  size: 10
+  max_h: 4.6
   table: levels_deck.csv
   widths:
-  - 2.2
-  - 1.6
-  - 1.6
-  - 1.4
-  - 1.2
-  - 1.6
+  - 2.8
   - 1.5
-  - 1.2
-  note: The level model takes the same six cases as the TX analysis (minimum and maximum figures at 25 C, 70 C, the clamped local temperature and 0 C); the pads, balun, DC blocks and Z1 are 25 C figures;
-    its TX column keeps the stage table's 0.5 dB coupler loss. The TX analysis of record is the next slide.
-  sources: analysis/33_rf_chain/level_plan.json (boards.2rx tx, lo, pll)
+  - 1.5
+  - 1.3
+  - 1.1
+  - 1.5
+  - 1.4
+  - 1.1
+  note: The level model takes the same six cases as the TX analysis (minimum and maximum figures at 25 C, 70 C, the clamped local temperature and 0 C), and each of the five non-typical ones again with the
+    splitter bound on top; the worst case is the worst row. The pads, balun, DC blocks and Z1 are 25 C figures; its TX column keeps the stage table's 0.5 dB coupler loss. The TX analysis of record is the
+    next slide.
+  sources: analysis/33_rf_chain/level_plan.json (boards.2rx tx, lo, pll, three_cases)
 - layout: table
   title: TX power at the port in every case
-  size: 11
-  max_h: 4.0
+  size: 10
+  max_h: 4.6
   table: tx_cases.csv
   widths:
-  - 2.6
-  - 1.4
-  - 1.6
-  - 1.6
-  - 1.6
-  - 1.6
-  - 1.6
-  sources: analysis/33_rf_chain/tx.json (cases, judged)
+  - 3.0
+  - 1.3
+  - 1.5
+  - 1.5
+  - 1.5
+  - 1.5
+  - 1.5
+  note: 'The ''maximum + bound'' rows put the PA past its 1 dB input point: their level is a linear overstatement, not a prediction; the requirement is a minimum, so they do not set the result.'
+  sources: analysis/33_rf_chain/tx.json (cases, bound_cases, judged, three_cases)
 - layout: table
   title: Receive gain and noise figure in every case
   size: 11

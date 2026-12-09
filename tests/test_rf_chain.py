@@ -989,3 +989,92 @@ def test_tx_model_depends_on_the_netlist_and_the_pin_9_net_is_what_it_says():
             m.check_netlist(nl)
     finally:
         nl.comps["C306"]["value"] = real
+
+
+# ---- the worst case takes every extreme at once: datasheet corner, temperature and the splitter bound (audit gap) ---------------
+def _min_gain(r):
+    """A stage's lowest gain from the stage table: its minimum column, or its typical where it gives none."""
+    return f(r["gain_min_db"]) if f(r["gain_min_db"]) is not None else (f(r["gain_db"]) or 0.0)
+
+
+def test_worst_case_stacks_the_temperature_and_the_splitter_bound(by):
+    """The worst PLL input, LO and TX levels are the splitter bound on the datasheet minima at the clamped local temperature, summed here
+    by hand from the committed stage table (every stage at its minimum column: the split_tx and split_pll minima ARE the reflection bound)
+    and the sheets' temperature tables of txdata.py; the worst without the local temperature is the same at the hot ambient."""
+    td = _load("txdata_worst", DIR / "txdata.py")
+    t_loc = min(float(by["pa"]["t_corner_max_c"] or by["pa"]["t_rated_max_c"]), td.PA_T_DATA_MAX_C)
+    assert t_loc == 85 and t_loc in td.VCO_P_T_DELTA_DB and t_loc in td.PA_GAIN_T_DB      # a table point: no interpolation in the hand sum
+    dv, dpa = td.VCO_P_T_DELTA_DB[t_loc], td.PA_GAIN_T_DB[t_loc] - td.PA_GAIN_T_DB[25]   # -0.4 dB, -2.5 dB
+    vco = f(by["vco"]["out_level_min_dbm"]) + dv
+    pa = f(by["pa"]["gain_min_db"]) + dpa
+    passive = lambda ids: sum(_min_gain(by[i]) for i in ids)  # noqa: E731
+    pll_hand = vco + passive(["split_pll", "dcblock_pll"])
+    tx_to_pa_out = vco + passive(["split_tx", "pad_tx", "dcblock_pa"]) + pa
+    lo_hand = tx_to_pa_out + passive(["coupler_cpl", "pad_lo", "lo_vias", "balun_lo", "dcblock_lo"])
+    tx_hand = tx_to_pa_out + passive(["coupler"])
+    lp = json.loads((DIR / "level_plan.json").read_text())["boards"]["2rx"]
+    txj = json.loads((DIR / "tx.json").read_text())
+    pll, lo = lp["pll"]["three_cases"], lp["lo"]["three_cases"]
+    assert pll["worst_local"]["corner"] == lo["worst_local"]["corner"] == "bound_low_local"
+    assert pll["worst_ambient"]["corner"] == lo["worst_ambient"]["corner"] == "bound_low_hot"
+    assert txj["three_cases"]["worst_local"]["case"] == "bound_temp_low" and txj["three_cases"]["worst_ambient"]["case"] == "bound_tol_low"
+    assert pll["worst_local"]["value_dbm"] == pytest.approx(pll_hand, abs=0.01)
+    assert lo["worst_local"]["value_dbm"] == pytest.approx(lo_hand, abs=0.01)
+    assert txj["three_cases"]["worst_local"]["sma_dbm"] == pytest.approx(tx_hand, abs=0.01)
+    assert lp["tx"]["three_cases"]["worst_local"]["value_dbm"] == pytest.approx(tx_hand + passive(["tx_out"]), abs=0.01)
+    # both ingredients are in it: it is lower than the bound at 25 C by the temperature, and lower than the temperature case by the bound
+    c = lp["pll"]["corners"]
+    assert c["bound_low_local"]["rfin_dbm"] == pytest.approx(c["bound_low"]["rfin_dbm"] + dv, abs=0.01)
+    assert c["bound_low_local"]["rfin_dbm"] < min(c["bound_low"]["rfin_dbm"], c["low_local"]["rfin_dbm"])
+    on = lp["lo"]["on"]
+    assert on["bound_low_local"]["p_mixer_pins_dbm"] == pytest.approx(on["bound_low"]["p_mixer_pins_dbm"] + dv + dpa, abs=0.01)
+    assert on["bound_low_local"]["p_mixer_pins_dbm"] < min(on["bound_low"]["p_mixer_pins_dbm"], on["low_local"]["p_mixer_pins_dbm"])
+    assert txj["judged"]["bound_temp_low"]["sma_dbm"] < min(txj["judged"]["temp_low"]["sma_dbm"], txj["judged"]["bound_min_25"]["sma_dbm"])
+    # the margins against the limits, by hand: PLL -10 to 0 dBm, mixer LO -10 to +10 dBm, TX the requirement
+    assert pll["worst_local"]["margin_db"] == pytest.approx(pll_hand - f(by["pll"]["min_in_dbm"]), abs=0.01)
+    assert lo["worst_local"]["margin_db"] == pytest.approx(lo_hand - f(by["mixer_lo"]["min_in_dbm"]), abs=0.01)
+    assert txj["three_cases"]["worst_local"]["margin_db"] == pytest.approx(tx_hand - txj["inputs"]["requirement_dbm"], abs=0.01)
+    # each check's status is set by its worst case with every extreme in it
+    assert lp["pll"]["status"] == lp["pll"]["three_cases"]["worst_local"]["status"]
+    assert lp["lo"]["status"] == lp["lo"]["three_cases"]["worst_local"]["status"]
+    assert txj["requirement_status"] == txj["three_cases"]["worst_local"]["status"]
+
+
+def test_deck_and_writeup_verdicts_follow_the_worst_case_margin_sign():
+    """The words the deck and the writeup give the PLL input, the LO and the TX power agree with the sign of the computed worst-case
+    margin, and a crossing smaller than the stated uncertainty is said to be within it (never quoted as inside or hidden)."""
+    lp = json.loads((DIR / "level_plan.json").read_text())["boards"]["2rx"]
+    txj = json.loads((DIR / "tx.json").read_text())
+    facts = json.loads((DIR / "build" / "facts.json").read_text()) if (DIR / "build" / "facts.json").exists() else None
+    unc = json.loads((DIR / "build" / "uncertainty.json").read_text()) if (DIR / "build" / "uncertainty.json").exists() else None
+    deck = yaml.safe_load((DIR / "deck.yaml").read_text())["slides"]
+    text = (DIR / "deck.yaml").read_text()
+    wu = (DIR / "writeup.md").read_text()
+    m_pll = lp["pll"]["three_cases"]["worst_local"]["margin_db"]
+    m_lo = lp["lo"]["three_cases"]["worst_local"]["margin_db"]
+    m_tx = txj["three_cases"]["worst_local"]["margin_db"]
+    word = lambda m: "Gap" if m < 0 else ("Marginal" if m < 3 else "Meets")  # noqa: E731
+    item = lambda start: next(s for s in deck if str(s.get("title", "")).startswith(start))  # noqa: E731
+    assert item("The open PLL arm")["pills"] == [f"Result: {word(m_pll) if m_pll < 0 else 'Decision needed'}"]
+    assert item("LO drive falls")["pills"] == [f"Result: {word(m_lo)}"]
+    assert item("TX power")["pills"] == [f"Result: {word(m_tx)}"]
+    rows = [r for s in deck if s.get("layout") == "outline" for r in s["rows"]]
+    split_row = next(r for r in rows if r["title"].startswith("Unterminated PLL arm"))
+    assert split_row["change"] == (word(m_pll) if m_pll < 0 else "Decision needed")
+    # the old verdict is gone everywhere it was written
+    for src in (text, wu, (ROOT / "docs" / "findings.md").read_text()):
+        assert "inside at its low bound" not in src and "0.3 dB inside at the bottom" not in src
+    # the writeup and the deck quote the worst case and its verdict, not the 25 C bound
+    assert "{{fact:rfin_worst}}" in wu and "{{fact:rfin_worst_verdict}}" in wu and "{{fact:rfin_worst_margin}}" in wu
+    if facts is not None and unc is not None:
+        u = unc["rfin_worst"]["uncertainty_db"]
+        expect = word(m_pll) + (", within the uncertainty" if abs(m_pll) < u else "")
+        assert facts["rfin_worst_verdict"] == expect
+        assert float(facts["rfin_worst_margin"]) == pytest.approx(m_pll, abs=0.051)
+        assert (float(facts["rfin_worst_margin"]) < 0) == (m_pll < 0) or abs(m_pll) < 0.05
+        assert f"{facts['rfin_worst_margin']} dB at the worst case" in text and expect in text
+    # the findings row says the same
+    reg = {x["id"]: x for x in yaml.safe_load((ROOT / "analysis" / "30_requirements" / "findings_register.yaml").read_text())["findings"]}
+    ev = " ".join(reg["R5"]["evidence"].split())
+    assert ("under the minimum at the worst case" in ev) == (m_pll < 0)
+    assert ("within the +-0.7 dB uncertainty" in ev) == (abs(m_pll) < 0.7)

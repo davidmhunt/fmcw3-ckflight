@@ -484,7 +484,11 @@ def test_pll_rfin_hand_worked(plan):
         assert p["corners"]["low"]["rfin_dbm"] == pytest.approx(-1 - 6.0875 - 0.16, abs=0.01)
         assert p["corners"]["low_hot"]["rfin_dbm"] == pytest.approx(-1 - 6.0875 - 0.16 - 0.3, abs=0.01)
         assert p["corners"]["low_local"]["rfin_dbm"] == pytest.approx(-1 - 6.0875 - 0.16 - 0.4, abs=0.01)
-        assert p["corners"]["low_local"]["margin_db"] == pytest.approx(-7.6475 + 10, abs=0.01) and p["status"] == "marginal"
+        assert p["corners"]["low_local"]["margin_db"] == pytest.approx(-7.6475 + 10, abs=0.01) and p["corners"]["low_local"]["status"] == "marginal"
+        # the check is judged with every extreme at once: the PLL arm's reflection bound (-8.52 dB) on the VCO minimum at 85 C local,
+        # -1 - 0.4 - 8.52 - 0.16 = -10.08 dBm, 0.08 dB under the -10 dBm minimum (within the uncertainty; the deck says so)
+        assert p["corners"]["bound_low_local"]["rfin_dbm"] == pytest.approx(-1 - 0.4 - 8.52 - 0.16, abs=0.01)
+        assert p["three_cases"]["worst_local"]["corner"] == "bound_low_local" and p["status"] == "fail"
 
 
 def test_pfd_against_the_datasheet_limit(lp):

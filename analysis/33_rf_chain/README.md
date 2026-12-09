@@ -64,7 +64,10 @@ The command of each evaluation on its own (each takes `--show`, `--check`, `--se
   (`datasheets/files/`, fetched with `./run tools/fetch_sources.py`), typical, minimum and maximum, each part's rated range and
   local temperature (ana-01). A table: nothing to open in a GUI.
 - Level model (`level_plan.py`): a cascade in dB, node by node, of the TX, LO, PLL and receive paths at the six cases of
-  `tx.py` (`typ`, `low`, `low_hot`, `low_local`, `high`, `high_cold`) and the splitter bound (`bound_low`, `bound_high`). Probe: the margin columns of `levels.csv` (negative is past the point).
+  `tx.py` (`typ`, `low`, `low_hot`, `low_local`, `high`, `high_cold`) and each non-typical one again with the splitter bound on
+  top (`bound_low`, `bound_low_hot`, `bound_low_local`, `bound_high`, `bound_high_cold`), so the worst case takes every extreme
+  at once; `three_cases` in `level_plan.json` (and in `tx.json` for the TX power) names the typical case, the worst without the
+  local temperature and the worst with it. Probe: the margin columns of `levels.csv` (negative is past the point).
 - Splitter (`splitter.py`): a complex nodal solve of the 3 x 16.9 ohm star with a reflection at each port, every phase in 15
   degree steps; the PLL pin may be any passive load (its impedance is unpublished, R10). The option of a 51 ohm shunt at the
   pin is evaluated for pin impedances of 0 to 500 ohm, and its PLL level carried by `level_plan.py` (`pll.termination_option`).
@@ -186,8 +189,10 @@ the default: `./run uv run python analysis/33_rf_chain/level_plan.py --targets N
 - The 40 dB TX-to-RX isolation is a placeholder of the target set, not an antenna figure.
 - The PA's off-state gain, its harmonics, its gain above 7.8 GHz and the passives' loss above the band are unpublished; the
   PA-off LO and the harmonic ceiling are bounds.
-- The level model judges the LO drive and the PLL input at the same six cases as `tx.py` (the VCO and PA curves are `tx.py`'s, 25 C
-  figures for the passives); its TX column keeps the stage table's 0.5 dB coupler loss; `tx.json` is the TX
+- The level model judges the LO drive and the PLL input at the same six cases as `tx.py`, each with and without the splitter
+  bound (the VCO and PA curves are `tx.py`'s, 25 C figures for the passives); the PLL input's worst case is 0.1 dB under its
+  minimum, within the uncertainty, so the PLL input level is a bring-up reading; its TX column keeps the stage table's 0.5 dB
+  coupler loss; `tx.json` is the TX
   analysis of record (the field-solved through loss would add 0.2 dB).
 - The 18 pF and 10 pF DC blocks are stand-in models (no vendor file); board pads and vias are not in the passive models.
 - The ADC rows of `stages.csv` still carry the AD9238's full scale and SNR (ana-04's).

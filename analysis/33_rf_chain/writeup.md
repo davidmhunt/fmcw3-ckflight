@@ -17,22 +17,28 @@ something the board does not pin down.
 
 - **TX power (R16).** {{fact:tx_typ}} dBm typical at 25 C against the {{fact:tx_req}} dBm requirement: a margin of
   {{fact:tx_margin_typ}} dB. With every stage at its datasheet minimum it is {{fact:tx_min25}} dBm, and hot
-  ({{fact:tx_clamp}} C local) {{fact:tx_temp_low}} dBm, {{fact:tx_margin_worst}} dB short. The PA's own S-parameter file
-  gives {{fact:tx_s2p}} dBm typical. Gap.
+  ({{fact:tx_clamp}} C local) {{fact:tx_temp_low}} dBm, {{fact:tx_margin_hot}} dB short. With the splitter bound on top
+  (every extreme at once) it is {{fact:tx_worst_amb}} dBm at {{fact:t_hot}} C and {{fact:tx_worst}} dBm at {{fact:tx_clamp}} C
+  local, {{fact:tx_margin_worst}} dB short. The PA's own S-parameter file gives {{fact:tx_s2p}} dBm typical. Gap.
 - **Overload (R4).** At the {{fact:iso_placeholder}} dB TX-to-RX isolation placeholder the gain block U9 compresses first:
   {{fact:u9_m_typ}} dB inside its 1 dB point typical, {{fact:u9_m_worst}} dB at the worst case. A 3 dB margin needs
   {{fact:iso_typ}} dB of isolation typical and {{fact:iso_worst}} dB at the worst case ({{fact:iso_derived}} dB with the
   mixer's lowest derived 1 dB point). Gap.
 - **Splitter (R5, R10).** The arm into the PLL input has no termination and the PLL's input impedance is unpublished: the TX
-  arm spans {{fact:split_tx_lo}} to {{fact:split_tx_hi}} dB (matched {{fact:split_typ}} dB). Carried into the levels, the LO
-  at the mixer spans {{fact:lo_bound_low}} to {{fact:lo_bound_high}} dBm and the PLL input {{fact:rfin_bound_low}} to
-  {{fact:rfin_bound_high}} dBm. Decision needed: a 51 ohm shunt narrows the TX arm only for a high-impedance pin and drops
-  the PLL input to {{fact:rfin_term_typ}} dBm, under its {{fact:rfin_min}} dBm minimum.
+  arm spans {{fact:split_tx_lo}} to {{fact:split_tx_hi}} dB (matched {{fact:split_typ}} dB). Carried into the levels with
+  every other extreme at once, the LO at the mixer spans {{fact:lo_worst}} to {{fact:lo_bound_high_cold}} dBm and the PLL
+  input {{fact:rfin_worst}} to {{fact:rfin_bound_high}} dBm. The PLL input's worst case (the bound on the VCO minimum at the
+  {{fact:tx_clamp}} C local temperature) is {{fact:rfin_worst_margin}} dB against its {{fact:rfin_min}} dBm minimum
+  ({{fact:rfin_worst_amb_margin}} dB at {{fact:t_hot}} C): {{fact:rfin_worst_verdict}} of +-{{fact:lo_unc}} dB. A 51 ohm
+  shunt narrows the TX arm only for a high-impedance pin and drops the PLL input to {{fact:rfin_term_typ}} dBm typical, so
+  it is no fix: the decision is to measure the pin.
 - **LO drive (R6).** The coupler Z1, solved with openEMS, couples {{fact:z1_cpl}} dB at 5.8 GHz, not the {{fact:z1_nominal}}
   dB of its footprint name: the LO is {{fact:lo_typ}} dBm typical (it was {{fact:lo_15db_typ}} dBm with 15 dB) and
   {{fact:lo_low}} dBm with every stage at its datasheet minimum at 25 C, {{fact:lo_low_hot}} dBm at {{fact:t_hot}} C and
-  {{fact:lo_low_local}} dBm at the local temperature clamped at {{fact:tx_clamp}} C: {{fact:lo_low_local_margin}} dB against the
-  mixer's {{fact:lo_min}} dBm minimum at the worst case, and under it already at 25 C. Gap.
+  {{fact:lo_low_local}} dBm at the local temperature clamped at {{fact:tx_clamp}} C, under the mixer's {{fact:lo_min}} dBm
+  minimum already at 25 C. With the splitter bound on top it is {{fact:lo_worst_amb}} dBm at {{fact:t_hot}} C and
+  {{fact:lo_worst}} dBm at {{fact:tx_clamp}} C local: {{fact:lo_worst_margin}} dB at the worst case. At the maximums, cold,
+  with the bound it is {{fact:lo_bound_high_cold}} dBm, {{fact:lo_high_words}} against the +{{fact:lo_max}} dBm maximum. Gap.
 - **Mixer bias (R8, R11, R12).** The IF outputs are pulled up through 49.9 ohm and sit at {{fact:mix_dc_typ}} V typical
   against the {{fact:mix_dc_min}} V the datasheet asks; the mixer's gain, noise figure and compression are bounds read from
   its curves. Decision needed.
@@ -59,14 +65,17 @@ reruns them in order, the stage-table loop to its fixed point: `./run --native p
    board, four microstrip ports, bare at three mesh steps and with two mask thicknesses.
 4. **Receive path** (`rx_path.py`): gain and noise figure to the mixer output with both sidebands; the mixer's DC point.
 5. **Overload** (`overload.py`): the TX leakage against every receive stage; ESD and DC return at the antenna ports.
-6. **TX** (`tx.py`): power at the antenna port in six cases with the temperature curves; harmonics; the PA's pin 9.
+6. **TX** (`tx.py`): power at the antenna port in six cases with the temperature curves, and the five
+   non-typical ones again with the splitter bound; harmonics; the PA's pin 9.
 
 **Status rule.** Meets: inside the limit at the worst case. Marginal: inside 3 dB of it. Gap: outside it at the worst
 case. Decision needed: the answer is a choice. Not checked yet: a number is missing.
 
-**Corners.** Typical at 25 C; the datasheet minimum and maximum of each stage; the splitter bound as two more corners; the
-ambient {{fact:t_cold}} to {{fact:t_hot}} C, and each part's local temperature clamped at its rating ({{fact:tx_clamp}} C
-for the PA's curves). Every extreme is taken at once for each check, so a worst case is a bound, not a distribution.
+**Corners.** Typical at 25 C; the datasheet minimum and maximum of each stage; the ambient {{fact:t_cold}} to {{fact:t_hot}}
+C, and each part's local temperature clamped at its rating ({{fact:tx_clamp}} C for the PA's curves); the splitter bound on
+top of each of these. Every extreme is taken at once for each check, so a worst case is a bound, not a distribution. Each
+check reports three cases: typical; the worst over tolerance, supply, the splitter bound and the ambient; and the worst with
+the local temperature on top.
 
 ![The RF chain with its levels and the rows of the bottom line](build/rf_chain.png){width=100%}
 
@@ -99,7 +108,9 @@ than the 15 dB the plan assumed.
 
 The PLL input is {{fact:rfin_typ}} dBm typical, {{fact:rfin_low}} dBm at the VCO minimum at 25 C, {{fact:rfin_low_hot}} dBm at
 {{fact:t_hot}} C and {{fact:rfin_low_local}} dBm at {{fact:tx_clamp}} C (the VCO's power falls with temperature) against
-{{fact:rfin_min}} to {{fact:rfin_max}} dBm; the splitter bound takes it to {{fact:rfin_bound_low}} dBm. With the PA off the LO is at most
+{{fact:rfin_min}} to {{fact:rfin_max}} dBm. The splitter bound takes it to {{fact:rfin_bound_low}} dBm at 25 C,
+{{fact:rfin_worst_amb}} dBm at {{fact:t_hot}} C and {{fact:rfin_worst}} dBm at {{fact:tx_clamp}} C: {{fact:rfin_worst_margin}}
+dB at the worst case, {{fact:rfin_worst_verdict}} (+-{{fact:lo_unc}} dB). With the PA off the LO is at most
 {{fact:lo_off}} dBm (the PA's off-state gain is unpublished), so the mixer has no LO between ramps.
 
 ![TX arm and PLL input with and without a 51 ohm shunt](build/split_options.png){width=70%}

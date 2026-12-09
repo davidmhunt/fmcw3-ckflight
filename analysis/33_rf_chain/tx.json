@@ -5,6 +5,93 @@
   "source": "the PA's S-parameter file (qorvo-qpa9501-sparams, 30.94 dB at 5.8 GHz; bias not stated), not the table",
   "typ_sma_dbm": 23.3691
  },
+ "bound_cases": {
+  "bound_max_25": {
+   "coupler_db": -0.14,
+   "dcblock_db": 0.0,
+   "pa_compressed": true,
+   "pa_gain_db": 36.0,
+   "pa_in_dbm": -0.31,
+   "pa_margin_abs_in_db": 5.31,
+   "pa_margin_p1db_out_db": -6.19,
+   "pa_out_dbm": 35.69,
+   "pa_p1db_dbm": 29.5,
+   "pad_db": -2.5,
+   "sma_dbm": 35.55,
+   "sma_w": 3.5892,
+   "split_db": 0.19,
+   "t_c": 25.0,
+   "vco_dbm": 2.0
+  },
+  "bound_min_25": {
+   "coupler_db": -0.5,
+   "dcblock_db": -0.16,
+   "pa_compressed": false,
+   "pa_gain_db": 29.5,
+   "pa_in_dbm": -19.32,
+   "pa_margin_abs_in_db": 24.32,
+   "pa_margin_p1db_out_db": 19.32,
+   "pa_out_dbm": 10.18,
+   "pa_p1db_dbm": 29.5,
+   "pad_db": -3.5,
+   "sma_dbm": 9.68,
+   "sma_w": 0.0093,
+   "split_db": -14.66,
+   "t_c": 25.0,
+   "vco_dbm": -1.0
+  },
+  "bound_temp_low": {
+   "coupler_db": -0.5,
+   "dcblock_db": -0.16,
+   "pa_compressed": false,
+   "pa_gain_db": 27.0,
+   "pa_in_dbm": -19.72,
+   "pa_margin_abs_in_db": 24.72,
+   "pa_margin_p1db_out_db": 22.22,
+   "pa_out_dbm": 7.28,
+   "pa_p1db_dbm": 29.5,
+   "pad_db": -3.5,
+   "sma_dbm": 6.78,
+   "sma_w": 0.0048,
+   "split_db": -14.66,
+   "t_c": 85,
+   "vco_dbm": -1.4
+  },
+  "bound_tol_high": {
+   "coupler_db": -0.14,
+   "dcblock_db": 0.0,
+   "pa_compressed": true,
+   "pa_gain_db": 36.8462,
+   "pa_in_dbm": -0.3485,
+   "pa_margin_abs_in_db": 5.3485,
+   "pa_margin_p1db_out_db": -6.9977,
+   "pa_out_dbm": 36.4977,
+   "pa_p1db_dbm": 29.5,
+   "pad_db": -2.5,
+   "sma_dbm": 36.3577,
+   "sma_w": 4.3228,
+   "split_db": 0.19,
+   "t_c": 0,
+   "vco_dbm": 1.9615
+  },
+  "bound_tol_low": {
+   "coupler_db": -0.5,
+   "dcblock_db": -0.16,
+   "pa_compressed": false,
+   "pa_gain_db": 27.625,
+   "pa_in_dbm": -19.62,
+   "pa_margin_abs_in_db": 24.62,
+   "pa_margin_p1db_out_db": 21.495,
+   "pa_out_dbm": 8.005,
+   "pa_p1db_dbm": 29.5,
+   "pad_db": -3.5,
+   "sma_dbm": 7.505,
+   "sma_w": 0.0056,
+   "split_db": -14.66,
+   "t_c": 70,
+   "vco_dbm": -1.3
+  }
+ },
  "cases": {
   "max_25": {
    "coupler_db": -0.14,
@@ -256,7 +343,7 @@
  "inputs": {
   "ambient_cold_c": 0,
   "ambient_hot_c": 70,
-  "cases": "typ: stage-table typicals at 25 C; min_25 / max_25: every stage at its datasheet minimum / maximum at 25 C; tol_low: minima at the hot ambient, the PA gain and VCO power moved by the sheets' curves; temp_low: the same at the local temperature clamped at 85 C (the end of the curves); tol_high: maxima at the cold ambient",
+  "cases": "typ: stage-table typicals at 25 C; min_25 / max_25: every stage at its datasheet minimum / maximum at 25 C; tol_low: minima at the hot ambient, the PA gain and VCO power moved by the sheets' curves; temp_low: the same at the local temperature clamped at 85 C (the end of the curves); tol_high: maxima at the cold ambient; bound_*: the same five with the splitter bound of R5 on top (TX arm at its lowest gain for the minima, its highest for the maxima); three_cases: typical, the worst without and with the local temperature, every extreme at once",
   "figures_at_25c_only": "pad, DC block, coupler and splitter: their sheets give no temperature curve (the stage table's figures apply at every temperature)",
   "filter_loss_db": 0.0,
   "harmonic_limit_dbc": -40.0,
@@ -277,6 +364,31 @@
   "z1_through_loss_db": 0.3
  },
  "judged": {
+  "bound_max_25": {
+   "margin_db": 11.15,
+   "sma_dbm": 35.55,
+   "status": "pass"
+  },
+  "bound_min_25": {
+   "margin_db": -14.72,
+   "sma_dbm": 9.68,
+   "status": "fail"
+  },
+  "bound_temp_low": {
+   "margin_db": -17.62,
+   "sma_dbm": 6.78,
+   "status": "fail"
+  },
+  "bound_tol_high": {
+   "margin_db": 11.9577,
+   "sma_dbm": 36.3577,
+   "status": "pass"
+  },
+  "bound_tol_low": {
+   "margin_db": -16.895,
+   "sma_dbm": 7.505,
+   "status": "fail"
+  },
   "max_25": {
    "margin_db": 4.9456,
    "sma_dbm": 29.3456,
@@ -379,6 +491,26 @@
   "verdict": "confirmed: pin 9's net holds the chip pin, C306 (10 uF) and C307 (220 pF) and no feed; both evaluation schematics wire pin 9 to the VCC3 node that pin 18 uses; no sheet says the package joins pins 9 and 18, so the effect on gain and power cannot be given from the sheets"
  },
  "requirement_status": "fail",
+ "three_cases": {
+  "typical": {
+   "case": "typ",
+   "margin_db": 0.0291,
+   "sma_dbm": 24.4291,
+   "status": "pass"
+  },
+  "worst_ambient": {
+   "case": "bound_tol_low",
+   "margin_db": -16.895,
+   "sma_dbm": 7.505,
+   "status": "fail"
+  },
+  "worst_local": {
+   "case": "bound_temp_low",
+   "margin_db": -17.62,
+   "sma_dbm": 6.78,
+   "status": "fail"
+  }
+ },
  "uncertainty": {
   "parts_db": {
    "coupler": 0.1,

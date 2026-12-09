@@ -107,8 +107,15 @@ def facts():
                  ("tx_tol_high", "tol_high")):
         L(k, t, ("judged", c, "sma_dbm"), U_TX)
     L("tx_margin_typ", t, ("judged", "typ", "margin_db"), U_TX)
-    L("tx_margin_worst", t, ("judged", "temp_low", "margin_db"), U_TX, neg=True)
+    L("tx_margin_hot", t, ("judged", "temp_low", "margin_db"), U_TX, neg=True)
     L("tx_margin_min25", t, ("judged", "min_25", "margin_db"), U_TX, neg=True)
+    # the three cases of the audit rule: every extreme at once (datasheet corner, temperature, the splitter bound of R5)
+    for k, c in (("tx_bound_min25", "bound_min_25"), ("tx_bound_tol_low", "bound_tol_low"), ("tx_bound_temp_low", "bound_temp_low")):
+        L(k, t, ("judged", c, "sma_dbm"), U_TX)
+    L("tx_worst_amb", t, ("three_cases", "worst_ambient", "sma_dbm"), U_TX)
+    L("tx_worst", t, ("three_cases", "worst_local", "sma_dbm"), U_TX)
+    L("tx_margin_worst_amb", t, ("three_cases", "worst_ambient", "margin_db"), U_TX, neg=True)
+    L("tx_margin_worst", t, ("three_cases", "worst_local", "margin_db"), U_TX, neg=True)
     R.V("tx_max_w", t, ("cases", "tol_high", "sma_w"), "{:.1f}")
     L("tx_s2p", t, ("variants", "pa_s2p_gain", "sma_dbm"), U_TX)
     L("tx_graph", t, ("variants", "pa_graph_gain", "sma_dbm"), U_TX)
@@ -128,18 +135,32 @@ def facts():
     for k, c in (("lp_tx_typ", "typ_sma_dbm"), ("lp_tx_low", "low_sma_dbm"), ("lp_tx_high", "high_sma_dbm"), ("lp_tx_bound_low", "bound_low_sma_dbm"),
                  ("lp_tx_bound_high", "bound_high_sma_dbm")):
         L(k, lpf, b + ("tx", c), U_TX)
+    bound_keys = tuple(("bound_" + c, "bound_" + c) for c in ("low", "low_hot", "low_local", "high", "high_cold"))
     for k, c in (("lo_typ", "typ"), ("lo_low", "low"), ("lo_low_hot", "low_hot"), ("lo_low_local", "low_local"), ("lo_high", "high"),
-                 ("lo_high_cold", "high_cold"), ("lo_bound_low", "bound_low"), ("lo_bound_high", "bound_high")):
+                 ("lo_high_cold", "high_cold"), *(("lo_" + a, c_) for a, c_ in bound_keys)):
         L(k, lpf, b + ("lo", "on", c, "p_mixer_pins_dbm"), U_LO)
         L(k + "_margin", lpf, b + ("lo", "on", c, "margin_db"), U_LO)
+    for fam, node, unc in (("lo", "lo", U_LO), ("rfin", "pll", U_LO)):
+        for k, case in (("worst_amb", "worst_ambient"), ("worst", "worst_local")):
+            L(f"{fam}_{k}", lpf, b + (node, "three_cases", case, "value_dbm"), unc)
+            L(f"{fam}_{k}_margin", lpf, b + (node, "three_cases", case, "margin_db"), unc)
     L("lo_off", lpf, b + ("lo", "off", "p_mixer_pins_dbm"), U_LO)
     R.V("lo_min", lpf, b + ("lo", "limits", "min_dbm"), "{:.0f}")
     R.V("lo_max", lpf, b + ("lo", "limits", "max_dbm"), "{:.0f}")
     L("lo_15db_typ", "overload.json", ("lo", "assumed_15db", "on_typ", "pins_dbm"), U_LO)
     for k, c in (("rfin_typ", "typ"), ("rfin_low", "low"), ("rfin_low_hot", "low_hot"), ("rfin_low_local", "low_local"), ("rfin_high", "high"),
-                 ("rfin_high_cold", "high_cold"), ("rfin_bound_low", "bound_low"), ("rfin_bound_high", "bound_high")):
+                 ("rfin_high_cold", "high_cold"), *(("rfin_" + a, c_) for a, c_ in bound_keys)):
         L(k, lpf, b + ("pll", "corners", c, "rfin_dbm"), U_LO)
         L(k + "_margin", lpf, b + ("pll", "corners", c, "margin_db"), U_LO)
+    # the PLL input's verdict at the worst case, in words, with its uncertainty: a crossing smaller than the uncertainty is said so
+    wm = LP["pll"]["three_cases"]["worst_local"]["margin_db"]
+    R.D("rfin_worst_verdict", verdict_words(wm, U_LO), "pll.three_cases.worst_local.margin_db against the LO-path uncertainty", lpf)
+    lm = LP["lo"]["three_cases"]["worst_local"]["margin_db"]
+    R.D("lo_worst_verdict", verdict_words(lm, U_LO), "lo.three_cases.worst_local.margin_db against the LO-path uncertainty", lpf)
+    mh = LP["lo"]["on"]["bound_high_cold"]["margin_high_db"]
+    R.D("lo_high_words", ("inside by " if mh >= 0 else "over by ") + f"{abs(mh):.{decimals_for(U_LO)}f} dB" + (", within the uncertainty" if abs(mh) < U_LO else ""),
+        "lo.on.bound_high_cold.margin_high_db against the LO-path uncertainty", lpf)
+    R.D("lo_unc", g(U_LO),"the LO-path uncertainty (TX cascade and Z1 mesh spread in quadrature), dB", lpf)
     R.V("rfin_min", lpf, b + ("pll", "limits", "min_dbm"), "{:.0f}")
     R.V("rfin_max", lpf, b + ("pll", "limits", "max_dbm"), "{:.0f}")
     L("rfin_term_typ", lpf, b + ("pll", "termination_option", "corners", "typ", "rfin_dbm"), U_LO)
@@ -243,13 +264,23 @@ def judge(margin, scale=3.0):
     return GAP if margin < 0 else (MARGINAL if margin < scale else MEETS)
 
 
+def verdict_words(margin, unc):
+    """The status of a margin with the uncertainty beside it: a margin smaller than its uncertainty (either sign) is said to be within it."""
+    word = judge(margin)
+    return f"{word}, within the uncertainty" if abs(margin) < unc else word
+
+
 def statuses():
     """The status of each bottom-line row: judged from the data at the worst case where a limit applies; a row whose answer is
     a choice is Decision needed, one whose number is unpublished is Not checked yet."""
     tx = judge(min(v["margin_db"] for v in TXJ["judged"].values()))
     ov = judge(min(OVJ["rx"]["rx_p1"][c]["limiting_p1db"]["margin_db"] for c in ("typ", "tol_high", "temp_high")))
-    lo = judge(min(LP["lo"]["on"][c]["margin_db"] for c in LP["lo"]["on"] if not c.startswith("bound")))
-    return {"tx": tx, "overload": ov, "split": DECIDE, "lo": lo, "mixer": DECIDE, "pin9": DECIDE, "esd": DECIDE, "harm": NOTYET, "rest": MEETS}
+    lo = judge(LP["lo"]["three_cases"]["worst_local"]["margin_db"])
+    # the splitter row: a choice (decision 3) while the PLL input holds at the worst case; a Gap once the worst case (the splitter bound
+    # on the VCO minimum at the clamped local temperature) is under the PLL's minimum
+    pll_m = LP["pll"]["three_cases"]["worst_local"]["margin_db"]
+    split = GAP if pll_m < 0 else DECIDE
+    return {"tx": tx, "overload": ov, "split": split, "lo": lo, "mixer": DECIDE, "pin9": DECIDE, "esd": DECIDE, "harm": NOTYET, "rest": MEETS}
 
 
 # --------------------------------------------------------------------------------------------- charts of the item slides
@@ -265,19 +296,20 @@ def save(fig, name):
 
 
 def chart_tx():
-    cases = ["typ", "max_25", "min_25", "tol_low", "temp_low", "tol_high"]
-    words = ["typical\n25 C", "maximum\n25 C", "minimum\n25 C", f"minimum\n{F['t_hot']} C", f"minimum\n{F['tx_clamp']} C local", f"maximum\n{F['t_cold']} C"]
+    cases = ["typ", "max_25", "min_25", "tol_low", "temp_low", "tol_high", "bound_temp_low"]
+    words = ["typical\n25 C", "maximum\n25 C", "minimum\n25 C", f"minimum\n{F['t_hot']} C", f"minimum\n{F['tx_clamp']} C local", f"maximum\n{F['t_cold']} C",
+             f"min., {F['tx_clamp']} C\n+ splitter\nbound"]
     v = [TXJ["judged"][c]["sma_dbm"] for c in cases]
     req = TXJ["inputs"]["requirement_dbm"]
-    fig, ax = plt.subplots(figsize=(7.4, 5.0))
+    fig, ax = plt.subplots(figsize=(7.6, 5.0))
     ax.bar(range(len(v)), v, color=[GREEN if x >= req else RED for x in v], width=0.6)
     ax.errorbar([0], [v[0]], yerr=[U_TX], color="#222222", capsize=6, lw=1.4)
     for i, x in enumerate(v):
         ax.text(i, x + 0.5 + (U_TX if i == 0 else 0), f"{x:.1f}", ha="center", fontsize=10)
     ax.axhline(req, color=RED, ls="--", lw=1.4)
     ax.text(3.0, req + 0.4, f"requirement {req:g} dBm", ha="center", color=RED, fontsize=10)
-    ax.set_xticks(range(len(v)), words, fontsize=9)
-    ax.set_ylim(10, 33)
+    ax.set_xticks(range(len(v)), words, fontsize=8.5)
+    ax.set_ylim(0, 33)
     ax.set_ylabel("Power at the TX antenna port (dBm)", fontsize=10)
     style(ax)
     save(fig, "tx_cases.png")
@@ -320,12 +352,13 @@ def chart_split():
     ax2 = axs[1]
     pll = LP["pll"]
     t_ = pll["termination_option"]["corners"]
-    for i, k in enumerate(["typ", "low", "bound_low"]):
+    ks = ["typ", "low", "bound_low", "bound_low_local"]
+    for i, k in enumerate(ks):
         ax2.plot([i - 0.12], [pll["corners"][k]["rfin_dbm"]], "o", color=NAVY, ms=8, label="no termination" if i == 0 else None)
         ax2.plot([i + 0.12], [t_[k]["rfin_dbm"]], "s", color=TEAL, ms=8, label="51 ohm shunt" if i == 0 else None)
     ax2.axhline(pll["limits"]["min_dbm"], color=RED, ls="--", lw=1.3)
-    ax2.text(1.6, pll["limits"]["min_dbm"] + 0.3, f"{pll['limits']['min_dbm']:g} dBm minimum", ha="right", color=RED, fontsize=9)
-    ax2.set_xticks(range(3), ["typical", "VCO\nminimum", "bound,\nlow"], fontsize=9)
+    ax2.text(2.6, pll["limits"]["min_dbm"] + 0.3, f"{pll['limits']['min_dbm']:g} dBm minimum", ha="right", color=RED, fontsize=9)
+    ax2.set_xticks(range(len(ks)), ["typical", "VCO\nminimum", "bound,\n25 C", f"bound,\n{F['tx_clamp']} C"], fontsize=8.5)
     ax2.set_ylabel("PLL input (dBm)", fontsize=9.5)
     ax2.set_ylim(-17, 1)
     style(ax2)
@@ -337,7 +370,8 @@ def chart_lo():
     cases = [("typical", on["typ"]["p_mixer_pins_dbm"]), (f"minimum\n25 C", on["low"]["p_mixer_pins_dbm"]),
              (f"minimum\n{F['t_hot']} C", on["low_hot"]["p_mixer_pins_dbm"]), (f"minimum\n{F['tx_clamp']} C local", on["low_local"]["p_mixer_pins_dbm"]),
              ("maximum\n25 C", on["high"]["p_mixer_pins_dbm"]), (f"maximum\n{F['t_cold']} C", on["high_cold"]["p_mixer_pins_dbm"]),
-             ("bound\nlow", on["bound_low"]["p_mixer_pins_dbm"]), ("bound\nhigh", on["bound_high"]["p_mixer_pins_dbm"])]
+             ("bound\nlow", on["bound_low"]["p_mixer_pins_dbm"]), (f"bound low\n{F['tx_clamp']} C", on["bound_low_local"]["p_mixer_pins_dbm"]),
+             ("bound\nhigh", on["bound_high"]["p_mixer_pins_dbm"]), (f"bound high\n{F['t_cold']} C", on["bound_high_cold"]["p_mixer_pins_dbm"])]
     lim = LP["lo"]["limits"]
     fig, ax = plt.subplots(figsize=(7.4, 4.8))
     ax.axhspan(lim["min_dbm"], lim["max_dbm"], color=GREEN, alpha=0.10)
@@ -349,10 +383,10 @@ def chart_lo():
     ax.text(0.12, a15 + 0.9, "15 dB assumed", va="center", fontsize=9, color=GREY)
     for y, w in ((lim["min_dbm"], "minimum"), (lim["max_dbm"], "maximum")):
         ax.axhline(y, color=RED, ls="--", lw=1.2)
-        ax.text(len(cases) - 0.6, y + 0.4, f"mixer LO {w} {y:+g} dBm", ha="right", color=RED, fontsize=9.5)
-    ax.set_xticks(range(len(cases)), [n for n, _ in cases], fontsize=8.5)
+        ax.text(len(cases) / 2, y + 0.4, f"mixer LO {w} {y:+g} dBm", ha="center", color=RED, fontsize=9.5)
+    ax.set_xticks(range(len(cases)), [n for n, _ in cases], fontsize=7.5)
     ax.set_xlim(-0.4, len(cases) - 0.4)
-    ax.set_ylim(-22, 13)
+    ax.set_ylim(-25, 13)
     ax.set_ylabel("LO at the mixer pins, PA on (dBm)", fontsize=10)
     style(ax)
     save(fig, "lo.png")
@@ -451,9 +485,9 @@ def chart_system(marks, status, legend):
     arrow(3.15, y, 3.65, y, lvl("split_tx"), dx=0.15, dy=-0.5)     # labels under the arrows, clear of the status circles
     arrow(4.85, y, 5.6, y, lvl("dcblock_pa"), dy=-0.5)
     arrow(6.9, y, 7.8, y, lvl("pa"), dy=-0.5)
-    arrow(9.1, y, 10.8, y, f"{F['tx_typ']} +-{F['tx_unc']}; hot {F['tx_temp_low']}", dy=-0.5)
+    arrow(9.1, y, 10.8, y, f"{F['tx_typ']} +-{F['tx_unc']}; worst {F['tx_worst']}", dy=-0.5)
     box("pll", 2.45, 4.25, 1.6, "PLL input", r("pll"))
-    arrow(2.45, 5.52, 2.45, 4.63, f"{F['rfin_typ']} ({F['rfin_bound_low']} to {F['rfin_bound_high']})", dx=-1.25, dy=-0.2)
+    arrow(2.45, 5.52, 2.45, 4.63, f"{F['rfin_typ']} ({F['rfin_worst']} to {F['rfin_bound_high']})", dx=-1.25, dy=-0.2)
     ax.text(5.0, 4.95, "LO path, PA on", fontsize=10, weight="bold", color=NAVY)
     box("lopad", 8.45, 4.25, 1.3, "Pad 6 dB", r("pad_lo"))
     box("lobalun", 6.25, 4.25, 1.3, "LO balun", r("balun_lo"))
@@ -472,7 +506,7 @@ def chart_system(marks, status, legend):
     arrow(5.4, y2, 6.0, y2)
     arrow(7.2, y2, 7.9, y2)
     arrow(9.3, y2, 10.8, y2, f"gain {F['rx_gain_typ']} dB, NF {F['rx_nf_typ']} dB", dy=-0.5)
-    arrow(6.25, 3.87, 8.3, 2.13, f"LO {F['lo_typ']} ({F['lo_low_local']} to {F['lo_high_cold']})", dx=-0.2, dy=0.15)
+    arrow(6.25, 3.87, 8.3, 2.13, f"LO {F['lo_typ']} ({F['lo_worst']} to {F['lo_bound_high_cold']})", dx=-0.2, dy=0.15)
     for i, (n, text) in enumerate(legend):
         cx, cy = 0.15 + (i % 3) * 4.35, 0.85 - (i // 3) * 0.28
         ax.add_patch(Circle((cx + 0.1, cy), 0.1, color=STATUS_COL[status[n]]))
@@ -506,7 +540,9 @@ def tables():
     write("stages_deck.csv", ["Refdes", "Stage", "Typical (dB or dBm)", "Minimum to maximum", "NF (dB)", "Output 1 dB point (dBm)", "Basis"], rows)
     rows = []
     for c, w in (("typ", "typical, 25 C"), ("low", "minimum, 25 C"), ("low_hot", f"minimum, {F['t_hot']} C"), ("low_local", f"minimum, {F['tx_clamp']} C local"),
-                 ("high", "maximum, 25 C"), ("high_cold", f"maximum, {F['t_cold']} C"), ("bound_low", "splitter bound, low"), ("bound_high", "splitter bound, high")):
+                 ("high", "maximum, 25 C"), ("high_cold", f"maximum, {F['t_cold']} C"), ("bound_low", "minimum + bound, 25 C"),
+                 ("bound_low_hot", f"minimum + bound, {F['t_hot']} C"), ("bound_low_local", f"minimum + bound, {F['tx_clamp']} C local"),
+                 ("bound_high", "maximum + bound, 25 C"), ("bound_high_cold", f"maximum + bound, {F['t_cold']} C")):
         lo_c, pl = LP["lo"]["on"][c], LP["pll"]["corners"].get(c)
         word = {"pass": MEETS, "marginal": MARGINAL, "fail": GAP}
         rows.append([w, g(LP["tx"][f"{c}_sma_dbm"]), g(lo_c["p_mixer_pins_dbm"]), g(lo_c["margin_db"]), word.get(lo_c["status"], lo_c["status"])]
@@ -518,9 +554,11 @@ def tables():
             g(CPJ["lo_drop_from_pa_output_db"][k])] for k, v in hc["spots"].items()])
     names = {"typ": "typical", "min_25": "minimum, 25 C", "max_25": "maximum, 25 C", "tol_low": f"minimum, {F['t_hot']} C",
              "temp_low": f"minimum, {F['tx_clamp']} C local", "tol_high": f"maximum, {F['t_cold']} C"}
+    names.update({f"bound_{c}": n.replace("minimum", "minimum + bound").replace("maximum", "maximum + bound") for c, n in names.items() if c != "typ"})
     write("tx_cases.csv", ["Case", "VCO (dBm)", "PA gain (dB)", "PA input (dBm)", "At the port (dBm)", "Margin (dB)", "Result"],
           [[names[c], g(v["vco_dbm"]), g(v["pa_gain_db"]), g(v["pa_in_dbm"]), g(v["sma_dbm"]), g(TXJ["judged"][c]["margin_db"]),
-            {"pass": MEETS, "fail": GAP}.get(TXJ["judged"][c]["status"], TXJ["judged"][c]["status"])] for c, v in TXJ["cases"].items()])
+            {"pass": MEETS, "fail": GAP}.get(TXJ["judged"][c]["status"], TXJ["judged"][c]["status"])]
+           for c, v in {**TXJ["cases"], **TXJ["bound_cases"]}.items()])
     p = RXJ["paths"]["rx_p1"]
     write("rx_cases.csv", ["Case", "Front-end gain (dB)", "Mixer core gain (dB)", "Gain to the mixer output (dB)", "NF both sidebands (dB)", "NF counted once (dB)"],
           [[c.replace("_", " "), g(v["g_pre_db"]), g(v["g_core_db"]), g(v["gain_to_mixer_output_db"]), g(v["nf_both_sidebands_db"]), g(v["nf_single_count_db"])]
@@ -594,12 +632,12 @@ def deck():
                 ["How obtained", how], ["Options", options], ["Recommendation", rec], ["Status", status]]
 
     items = []
-    items.append(item("tx", f"TX power {F['tx_typ']} dBm typical, {F['tx_temp_low']} dBm hot", TAG_TX, STATUS_BY["tx"], Rw(
-        f"The typical unit just reaches the requirement at 25 C; with every stage at its datasheet minimum it is {F['tx_margin_min25']} dB short, hot {F['tx_margin_worst']} dB.",
+    items.append(item("tx", f"TX power {F['tx_typ']} dBm typical, {F['tx_worst']} dBm at the worst case", TAG_TX, STATUS_BY["tx"], Rw(
+        f"The typical unit just reaches the requirement at 25 C; with every stage at its datasheet minimum it is {F['tx_margin_min25']} dB short, hot {F['tx_margin_hot']} dB, and with the splitter bound on top {F['tx_margin_worst']} dB.",
         "The radar's range scales with TX power: a low or hot unit loses the range the requirement promised.",
-        f"Typical {F['tx_typ']} dBm (+-{F['tx_unc']} dB); minimum {F['tx_min25']} dBm at 25 C, {F['tx_tol_low']} at {F['t_hot']} C, {F['tx_temp_low']} at {F['tx_clamp']} C local; maximum {F['tx_tol_high']} dBm.",
+        f"Typical {F['tx_typ']} dBm (+-{F['tx_unc']} dB); minimum {F['tx_min25']} dBm at 25 C, {F['tx_tol_low']} at {F['t_hot']} C, {F['tx_temp_low']} at {F['tx_clamp']} C local; with the splitter bound {F['tx_worst_amb']} dBm at {F['t_hot']} C and {F['tx_worst']} dBm at {F['tx_clamp']} C local; maximum {F['tx_tol_high']} dBm.",
         f"At least {F['tx_req']} dBm at the TX antenna port (the requirement).",
-        f"{F['tx_margin_typ']} dB typical, -{F['tx_margin_worst']} dB at the worst case; the PA's vendor file alone gives {F['tx_s2p']} dBm typical.",
+        f"{F['tx_margin_typ']} dB typical, -{F['tx_margin_worst_amb']} dB worst over the ambient, -{F['tx_margin_worst']} dB with the local temperature (every extreme at once); -{F['tx_margin_hot']} dB hot with a matched splitter; the PA's vendor file alone gives {F['tx_s2p']} dBm typical.",
         "Method 6: TX, slide @@m6@@.",
         "The pad U12 from 3 to 0 dB (a part, +3 dB); a PA with more gain (a part choice); state the requirement as typical at 25 C (no cost).",
         "Decide the requirement's basis first; for a worst-case requirement take the 0 dB pad and confirm on the bench.",
@@ -621,21 +659,21 @@ def deck():
     items.append(item("split", f"The open PLL arm moves the TX arm over {F['split_spread']} dB", TAG_BAND, STATUS_BY["split"], Rw(
         "The splitter arm into the PLL input has no termination and the PLL's input impedance is unpublished, so every passive load is possible.",
         "TX power, LO drive and the PLL input all hang on the splitter: the bound decides whether the LO stays inside the mixer's range.",
-        f"TX arm {F['split_tx_lo']} to {F['split_tx_hi']} dB (matched {F['split_typ']}); LO at the mixer {F['lo_bound_low']} to {F['lo_bound_high']} dBm; PLL input {F['rfin_bound_low']} to {F['rfin_bound_high']} dBm.",
+        f"TX arm {F['split_tx_lo']} to {F['split_tx_hi']} dB (matched {F['split_typ']}); every extreme at once: LO at the mixer {F['lo_worst']} to {F['lo_bound_high_cold']} dBm, PLL input {F['rfin_worst']} to {F['rfin_bound_high']} dBm.",
         f"Mixer LO {F['lo_min']} to +{F['lo_max']} dBm; PLL input {F['rfin_min']} to {F['rfin_max']} dBm (their datasheets).",
-        f"LO {F['lo_bound_low_margin'].lstrip('-')} dB under its minimum at the low bound; PLL input {F['rfin_bound_low_margin']} dB inside at its low bound.",
+        f"PLL input {F['rfin_worst_margin']} dB at the worst case (bound on the VCO minimum, {F['tx_clamp']} C local): {F['rfin_worst_verdict']} of +-{F['lo_unc']} dB; {F['rfin_worst_amb_margin']} dB at {F['t_hot']} C. LO {F['lo_worst_margin'].lstrip('-')} dB under its minimum.",
         "Method 2: Splitter, slide @@m2@@.",
         f"A 51 ohm shunt at the PLL pin (one part; TX spread {F['term_spread_100']} dB against {F['bare_spread_100']} for a pin of 100 ohm or more, but the PLL input falls to {F['rfin_term_typ']} dBm); or measure the pin.",
-        "No shunt: it starves the PLL input. Measure the pin's impedance and the TX power on the first board, then narrow the bound.",
+        "No shunt: it starves the PLL input. Measure the pin's impedance, the PLL input level and the TX power on the first board, then narrow the bound.",
         f"Open: your decision (decision {D['split']})."),
         "split_options.png", "Left: TX arm range with and without the shunt, by the pin's impedance. Right: the PLL input with each option against its minimum.",
         "analysis/33_rf_chain/splitter.json, level_plan.json (pll.termination_option); adi-adf4158-datasheet p4, p11; docs/findings.md R5, R10"))
-    items.append(item("lo", f"LO drive falls {F['lo_low_local_margin'].lstrip('-')} dB under the mixer minimum", TAG_BAND, STATUS_BY["lo"], Rw(
+    items.append(item("lo", f"LO drive falls up to {F['lo_worst_margin'].lstrip('-')} dB under the mixer minimum", TAG_BAND, STATUS_BY["lo"], Rw(
         f"The coupler Z1 couples {F['z1_cpl']} dB (field solve), not the {F['z1_nominal']} dB of its name: the LO is {F['z1_vs_name']} dB lower than the plan assumed.",
         "Below the LO minimum the mixer's gain and noise figure degrade; the LO sets every receive figure.",
         f"Typical {F['lo_typ']} dBm (with {F['z1_nominal']} dB assumed it was {F['lo_15db_typ']}); {F['lo_low']} dBm at the datasheet minimums, {F['lo_low_hot']} dBm at {F['t_hot']} C, {F['lo_low_local']} dBm at the clamped local temperature of {F['tx_clamp']} C; {F['lo_high_cold']} dBm at the maximums and {F['t_cold']} C.",
         f"{F['lo_min']} to +{F['lo_max']} dBm at the mixer's LO pins (mixer datasheet).",
-        f"{F['lo_low_local_margin']} dB at the worst case, {F['lo_low_margin']} dB at the minimums at 25 C, {F['lo_typ_margin']} dB typical; the splitter bound takes it lower (slide @@split@@).",
+        f"{F['lo_worst_margin']} dB at the worst case ({F['lo_worst']} dBm: minimums, splitter bound, {F['tx_clamp']} C local), {F['lo_worst_amb_margin']} dB at {F['t_hot']} C; {F['lo_low_local_margin']} dB with a matched splitter, {F['lo_typ_margin']} dB typical. At the maximums with the bound, {F['t_cold']} C, {F['lo_bound_high_cold']} dBm: {F['lo_high_words']} against the maximum.",
         "Method 3: Coupler, slide @@m3@@; Method 1: Stage table.",
         "More TX drive raises the LO with it (the TX power decision); a closed solder mask over Z1 adds about 1 dB of coupling.",
         "Accept; it follows the TX power decision. Read the LO at the mixer on the first board.",
@@ -734,7 +772,7 @@ def deck():
         ["Mixer bias", "VSET over the plotted 2 to 5 V; outputs below the asked bias", "mixer datasheet curves", "receive gain, noise, overload"],
         ["Ambient and local", f"{F['t_cold']} to {F['t_hot']} C; local temperature clamped at {F['tx_clamp']} C", "requirements; power analysis", "every check"],
         ["TX-to-RX isolation", f"{F['iso_placeholder']} dB (a placeholder)", "the targets", "overload"],
-        ["Worst case", "every parameter at its unfavourable end at once, for each check on its own", "the goal's audit rule", "typical and worst columns"]]
+        ["Worst case", "every parameter at its unfavourable end at once (datasheet corner, temperature, splitter bound), for each check on its own; reported without and with the local temperature", "the goal's audit rule", "typical and worst columns"]]
     add("corners", {"layout": "table", "title": "Corners: what varies, its range and the worst case", "size": 12, "max_h": 5.3,
                     "head": ["Parameter varied", "Range", "Source", "Used in"], "rows": corner_rows, "widths": [2.5, 5.2, 2.6, 2.3],
                     "sources": "analysis/33_rf_chain/stages.csv (minimum, maximum, minmax_src); splitter.json; coupler.json; rx_path.json"})
@@ -763,13 +801,13 @@ def deck():
                 "bought": {"text": consequence, "small": evid}}
 
     rows = [
-        row("tx", "TX power at the worst case", "Dependents: LO drive and leakage move with it", f"{F['tx_temp_low']} dBm hot, {F['tx_typ']} typical; {F['tx_req']} asked",
+        row("tx", "TX power at the worst case", "Dependents: LO drive and leakage move with it", f"{F['tx_worst']} dBm worst ({F['tx_temp_low']} matched), {F['tx_typ']} typical; {F['tx_req']} asked",
             "Range falls short on a low unit or when hot", "Slide @@tx@@"),
         row("overload", "Isolation the receiver tolerates", "Dependents: the LNA's absolute maximum at bring-up", f"{F['iso_worst']} dB needed, {F['iso_placeholder']} dB placeholder",
             "The gain block compresses on the TX leakage", "Slide @@overload@@"),
-        row("split", "Unterminated PLL arm of the splitter", f"Dependents: the PLL input ({F['rfin_bound_low_margin']} dB margin at the low bound); the LO under its minimum at the low bound",
+        row("split", "Unterminated PLL arm of the splitter", f"Dependents: the PLL input ({F['rfin_worst_margin']} dB at the worst case: {F['rfin_worst_verdict']}); the LO under its minimum",
             f"TX arm {F['split_tx_lo']} to {F['split_tx_hi']} dB", f"TX, LO and the PLL input uncertain by up to {F['split_spread']} dB", "Slide @@split@@"),
-        row("lo", "LO drive under the mixer minimum at the worst case", "Dependents: none beyond the TX power", f"{F['lo_low_local']} dBm against {F['lo_min']} dBm",
+        row("lo", "LO drive under the mixer minimum at the worst case", "Dependents: none beyond the TX power", f"{F['lo_worst']} dBm against {F['lo_min']} dBm",
             "The mixer runs below its LO range on a low unit, and hot", "Slide @@lo@@"),
         row("mixer", "Mixer outputs below the asked bias", "Dependents: the mixer's unknown bias setting, its noise figure", f"{F['mix_dc_typ']} V against {F['mix_dc_min']} V",
             "Receive gain and noise are bounds, not guarantees", "Slide @@mixer@@"),
@@ -779,7 +817,7 @@ def deck():
             "A static discharge can end a receiver", "Slide @@esd@@"),
         row("harm", "Harmonics at the TX port", "Dependents: a filter footprint and its loss off the TX power", f"VCO ceiling {F['h2_dbc']} dBc; PA unpublished",
             "Emissions not known until measured", "Slide @@harm@@"),
-        row("rest", "Everything else checked", "PA input, LNA maximum at the placeholder, LO upper limit, pull-up power, Z1 through loss", f"PA input {F['pa_abs_margin']} dB under its maximum",
+        row("rest", "Everything else checked", "PA input, LNA maximum at the placeholder, pull-up power, Z1 through loss", f"PA input {F['pa_abs_margin']} dB under its maximum",
             "No action", "Slide @@rest@@")]
     common = {"layout": "outline", "heads": ["#", "Root cause and what depends on it", "Key number", "Status", "Consequence"],
               "col_x": [0.3, 0.85, 6.1, 8.6, 10.5], "col_w": [0.45, 5.2, 2.4, 1.85, 2.7], "row_h": 0.82,
@@ -788,13 +826,13 @@ def deck():
     add("bottom2", dict(common, title="Bottom line (2 of 2)", rows=rows[5:], start=6))
     dec = [
         [f"{D['tx']}. How is the {F['tx_req']} dBm TX power met?",
-         f"State it as typical at 25 C: no cost, a hot unit stays {F['tx_margin_worst']} dB short. The pad U12 from 3 to 0 dB: one part, +3 dB, the PA input still under its limit, leakage and LO up 3 dB. A PA with more gain: a part and layout change.",
+         f"State it as typical at 25 C: no cost, a hot unit stays {F['tx_margin_hot']} dB short ({F['tx_margin_worst']} with the splitter bound). The pad U12 from 3 to 0 dB: one part, +3 dB, the PA input still under its limit, leakage and LO up 3 dB. A PA with more gain: a part and layout change.",
          "Decide the basis; worst case: the 0 dB pad", "Before the order", "Slide @@tx@@"],
         [f"{D['overload']}. What TX-to-RX isolation must the antennas give?",
          f"{F['iso_worst']} dB: the antenna and cable design carries it. Less: the receiver compresses at full power. A 3 dB pad at each receive port: two parts, 3 dB of noise figure.",
          f"{F['iso_worst']} dB as the antenna requirement", "Before the antenna design", "Slide @@overload@@"],
         [f"{D['split']}. Add a 51 ohm shunt at the PLL input?",
-         f"Shunt: one part; the TX arm narrows only for a pin above 50 ohm, and the PLL input falls to {F['rfin_term_typ']} dBm, under its minimum. None: no cost, the bound stays until the pin is measured.",
+         f"Shunt: one part; the TX arm narrows only for a pin above 50 ohm, and the PLL input falls to {F['rfin_term_typ']} dBm, under its minimum. None: no cost, the bound stays until the pin is measured, and the worst case sits {F['rfin_worst_margin']} dB at the PLL minimum ({F['rfin_worst_verdict']}).",
          "No shunt; measure the pin", "Before the order", "Slide @@split@@"],
         [f"{D['mixer']}. Chokes at the mixer's IF outputs?",
          "Chokes in series with R51 to R54: four parts and layout, the outputs reach the asked bias. Keep the 49.9 ohm pull-ups: no cost, the receive figures stay bounds until measured.",
@@ -817,7 +855,6 @@ def deck():
     rest_rows = [
         ["PA input against its maximum", f"{F['pa_in_worst']} dBm worst (highest corner)", "+5 dBm (PA datasheet)", f"{F['pa_abs_margin']} dB"],
         ["LNA input against its absolute maximum", f"{F['leak_high']} dBm worst at the placeholder isolation", f"+{F['lna_absmax']} dBm (LNA datasheet)", f"{F['lna_abs_margin']} dB"],
-        ["LO against the mixer's maximum", f"{F['lo_high_cold']} dBm at the maximums, {F['t_cold']} C", f"+{F['lo_max']} dBm (mixer datasheet)", f"{F['lo_high_cold_margin']} dB"],
         ["Mixer pull-up dissipation", f"{F['pullup_mw']} mW worst", f"{F['pullup_rating_mw']} mW at {F['t_hot']} C (resistor rating)", f"{float(F['pullup_rating_mw']) - float(F['pullup_mw']):.0f} mW"],
         ["Coupler Z1 through loss", f"{F['z1_through']} dB with its line loss", "0.5 dB the TX cascade assumes", f"{0.5 - float(F['z1_through']):.1f} dB"]]
     add("rest", {"layout": "table", "title": "The rest meets its limits", "tag": TAG_TX, "size": 12, "max_h": 4.6,
@@ -831,7 +868,7 @@ def deck():
         ["PA off-state gain and the leakage delay", N["overload"], "Layout", "Measure the LO with the PA off and the leakage beat at bring-up"],
         ["LO drive under the mixer minimum at the worst case", N["lo"], "Layout", "Read the LO at the mixer pins on the first board at 0, 25 and 70 C ambient; bring-up"],
         ["Loss in the LO path (pad, coupler)", N["lo"], "You", "Decide whether to take loss out (a smaller LO pad, a stronger coupler) or to accept and measure; before the order"],
-        ["PLL input impedance", N["split"], "Layout", "Network analyser at the PLL pin, then rerun the splitter bound; bring-up"],
+        ["PLL input impedance and level (worst case at its minimum)", N["split"], "Layout", "Network analyser at the PLL pin and the PLL input level hot, then rerun the splitter bound; bring-up"],
         ["Mixer bias voltage and output DC", N["mixer"], "Layout", "Measure at the mixer at bring-up, then rerun the receive model"],
         ["Pin 9 bench test", N["pin9"], "Layout", "Wire from C306 to C303, compare TX power and PA current; bring-up"],
         ["ESD level and port footprints", N["esd"], "You", "Set a level; before the layout"],
@@ -844,12 +881,14 @@ def deck():
     add("backup", {"layout": "bullet", "title": "Backup", "bullets": ["Full tables, the handover to the IF and phase-noise analyses, and how to reproduce."]})
     add("b_stages", {"layout": "table", "title": "Stage table: the TX, LO and receive stages", "size": 10.5, "max_h": 5.3, "table": "stages_deck.csv",
                      "widths": [1.6, 3.6, 1.4, 1.9, 1.0, 1.6, 1.5], "sources": "analysis/33_rf_chain/stages.csv"})
-    add("b_levels", {"layout": "table", "title": "TX, LO and PLL input at every level-model corner", "size": 11, "max_h": 4.0, "table": "levels_deck.csv",
-                     "widths": [2.2, 1.6, 1.6, 1.4, 1.2, 1.6, 1.5, 1.2],
-                     "note": "The level model takes the same six cases as the TX analysis (minimum and maximum figures at 25 C, 70 C, the clamped local temperature and 0 C); the pads, balun, DC blocks and Z1 are 25 C figures; its TX column keeps the stage table's 0.5 dB coupler loss. The TX analysis of record is the next slide.",
-                     "sources": "analysis/33_rf_chain/level_plan.json (boards.2rx tx, lo, pll)"})
-    add("b_tx", {"layout": "table", "title": "TX power at the port in every case", "size": 11, "max_h": 4.0, "table": "tx_cases.csv",
-                 "widths": [2.6, 1.4, 1.6, 1.6, 1.6, 1.6, 1.6], "sources": "analysis/33_rf_chain/tx.json (cases, judged)"})
+    add("b_levels", {"layout": "table", "title": "TX, LO and PLL input at every level-model corner", "size": 10, "max_h": 4.6, "table": "levels_deck.csv",
+                     "widths": [2.8, 1.5, 1.5, 1.3, 1.1, 1.5, 1.4, 1.1],
+                     "note": "The level model takes the same six cases as the TX analysis (minimum and maximum figures at 25 C, 70 C, the clamped local temperature and 0 C), and each of the five non-typical ones again with the splitter bound on top; the worst case is the worst row. The pads, balun, DC blocks and Z1 are 25 C figures; its TX column keeps the stage table's 0.5 dB coupler loss. The TX analysis of record is the next slide.",
+                     "sources": "analysis/33_rf_chain/level_plan.json (boards.2rx tx, lo, pll, three_cases)"})
+    add("b_tx", {"layout": "table", "title": "TX power at the port in every case", "size": 10, "max_h": 4.6, "table": "tx_cases.csv",
+                 "widths": [3.0, 1.3, 1.5, 1.5, 1.5, 1.5, 1.5],
+                 "note": "The 'maximum + bound' rows put the PA past its 1 dB input point: their level is a linear overstatement, not a prediction; the requirement is a minimum, so they do not set the result.",
+                 "sources": "analysis/33_rf_chain/tx.json (cases, bound_cases, judged, three_cases)"})
     add("b_rx", {"layout": "table", "title": "Receive gain and noise figure in every case", "size": 11, "max_h": 4.0, "table": "rx_cases.csv",
                  "widths": [1.8, 2.0, 2.0, 2.4, 2.2, 2.0], "sources": "analysis/33_rf_chain/rx_path.json (paths.rx_p1)"})
     add("b_handover", {"layout": "table", "title": "Handover to the IF and phase-noise analyses", "size": 11, "max_h": 3.6, "table": "handover.csv",

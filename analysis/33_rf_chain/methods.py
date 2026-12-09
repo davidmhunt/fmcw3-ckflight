@@ -125,11 +125,11 @@ def chart_levels(C):
     lo = ["coupler", "pad_lo", "lo_vias", "balun_lo", "dcblock_lo"]      # in the LO scenarios the coupler row is the coupled port
     fig, axs = plt.subplots(1, 2, figsize=(12.4, 4.7), sharey=False)
     for ax, ids, base, title in ((axs[0], tx, "tx", "TX path: VCO to the SMA"), (axs[1], lo, "lo_pa_on", "LO path: coupled port to the mixer")):
-        rows = {s: C.lv(f"{base}_{s}") for s in ("typ", "low", "low_local", "high", "high_cold", "bound_low", "bound_high")}
+        rows = {s: C.lv(f"{base}_{s}") for s in ("typ", "low", "low_local", "high", "high_cold", "bound_low_local", "bound_high_cold")}
         labels = [C.ST[i]["refdes"] if i in C.ST else i for i in ids]
         x = list(range(len(ids)))
         get = lambda sc: [float(rows[sc][i]["p_out_dbm"]) for i in ids]  # noqa: E731
-        ax.fill_between(x, get("bound_low"), get("bound_high"), color=AMBER, alpha=0.18, label="with the splitter bound")
+        ax.fill_between(x, get("bound_low_local"), get("bound_high_cold"), color=AMBER, alpha=0.18, label="with the splitter bound, every extreme at once")
         ax.fill_between(x, [min(a, b) for a, b in zip(get("low"), get("low_local"))], [max(a, b) for a, b in zip(get("high"), get("high_cold"))], color=TEAL, alpha=0.30, label="minimum and maximum, 25 C to local temperature")
         ax.plot(x, get("typ"), "o-", color=NAVY, lw=2, label="typical")
         for xi, v in zip(x, get("typ")):
@@ -305,7 +305,7 @@ def group_stage_table(C, pos):
         ["Method", "A stage table (typical, minimum, maximum of each gain, noise figure and 1 dB point, with datasheet page); a dB cascade node by node (level_plan.py); Friis for noise."],
         ["Parts included", "VCO U10, splitter R9 R11 R12, pad U12, DC block C300, PA U14, coupler Z1, LO pad U3, LO balun U26, PLL U1 (boxed); the receive stages of methods 4 and 5."],
         ["Inputs", "The netlist; datasheets and vendor S-parameter files; the splitter bound (method 2); Z1 from the field solve (method 3); the target set."],
-        ["Conditions", f"Typical at 25 C; every stage at its datasheet minimum and maximum at 25 C; the minima at {F['t_hot']} C and at the local temperature clamped at {F['tx_clamp']} C (the VCO and PA curves of tx.py); the maxima at {F['t_cold']} C; the splitter bound as two more corners."],
+        ["Conditions", f"Typical at 25 C; every stage at its datasheet minimum and maximum at 25 C; the minima at {F['t_hot']} C and at the local temperature clamped at {F['tx_clamp']} C (the VCO and PA curves of tx.py); the maxima at {F['t_cold']} C; each again with the splitter bound."],
         ["Limits of the model", "Matched 50 ohm stages except at the splitter; corners stack every extreme at once (bounds, not a distribution); the VCO's maximum power is unpublished, so the high corner keeps the typical VCO."]],
         "m_sch_m1.png", "The TX, PLL and LO parts on the TX sheet of the schematic.",
         "analysis/33_rf_chain/build_stages.py, level_plan.py; stages.csv, levels.csv, level_plan.json")]
@@ -319,8 +319,8 @@ def group_stage_table(C, pos):
                          "Noise: Friis over the receive stages (method 4 adds the mixer's both sidebands)",
                          "LO = PA output + Z1 coupled port + route and vias + pad + balun + DC blocks"]),
         ("Values used", [f"TX at the SMA (level model): {F['lp_tx_typ']} dBm typical, {F['lp_tx_low']} to {F['lp_tx_high']} dBm at the corners",
-                         f"LO at the mixer: {F['lo_typ']} dBm typical, {F['lo_low_local']} to {F['lo_high_cold']} dBm over the cases; {F['lo_bound_low']} to {F['lo_bound_high']} dBm with the splitter bound",
-                         f"PLL input: {F['rfin_typ']} dBm typical, {F['rfin_low_local']} to {F['rfin_high']} dBm over the cases; {F['rfin_bound_low']} to {F['rfin_bound_high']} dBm with the bound",
+                         f"LO at the mixer: {F['lo_typ']} dBm typical, {F['lo_low_local']} to {F['lo_high_cold']} dBm over the cases; {F['lo_worst']} to {F['lo_bound_high_cold']} dBm with the splitter bound",
+                         f"PLL input: {F['rfin_typ']} dBm typical, {F['rfin_low_local']} to {F['rfin_high']} dBm over the cases; {F['rfin_worst']} to {F['rfin_bound_high']} dBm with the bound",
                          f"Limits: mixer LO {F['lo_min']} to +{F['lo_max']} dBm, PLL input {F['rfin_min']} to {F['rfin_max']} dBm"])])
     out.append(fig_slide(t, "Stage table: the calculation", "m_calc_stages.png", [
         "Every input is a row of the stage table with its datasheet page and condition; the corners are read from its minimum and maximum columns, never typed in the model."],
@@ -531,7 +531,7 @@ def group_tx(C, pos):
                     "Sources that disagree: PA table, graph and vendor file; coupler assumed and simulated"]),
         ("Equations", ["SMA = VCO + splitter + pad + DC block + PA gain + Z1 through", "PA past its output 1 dB point: output held at the 1 dB point",
                        "Uncertainty = root sum of squares of the disagreements", "Harmonic ceiling = VCO harmonic + passives (lossless) + PA gain at the curve's end + its reading error"]),
-        ("Values used", [f"Typical {F['tx_typ']} dBm +-{F['tx_unc']} dB; requirement {F['tx_req']} dBm", f"Minimum at 25 C {F['tx_min25']} dBm; hot {F['tx_tol_low']} and {F['tx_temp_low']} dBm",
+        ("Values used", [f"Typical {F['tx_typ']} dBm +-{F['tx_unc']} dB; requirement {F['tx_req']} dBm", f"Minimum at 25 C {F['tx_min25']} dBm; hot {F['tx_tol_low']} and {F['tx_temp_low']} dBm; with the splitter bound {F['tx_worst']} dBm",
                          f"Maximum {F['tx_tol_high']} dBm ({F['tx_max_w']} W) at {F['t_cold']} C", f"Harmonic ceiling {F['h2_dbc']} dBc (2 f0), {F['h3_dbc']} dBc (3 f0)"])])
     out.append(fig_slide(t, "TX: the calculation", "m_calc_tx.png", [
         "The cascade, the hot case, the quadrature and the harmonic ceiling are each worked by hand in the test."],

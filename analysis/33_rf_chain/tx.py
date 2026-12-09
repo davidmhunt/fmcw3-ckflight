@@ -159,6 +159,25 @@ def tx_cases(rows: dict, split: tuple, temps: dict, floss: float) -> dict:
     return {name: cascade(rows, k, split[k], t, filter_loss_db=floss) for name, (k, t) in spec.items()}
 
 
+def bound_cases(rows: dict, temps: dict, floss: float) -> dict:
+    """The five non-typical cases again with the splitter bound of finding R5 on top (the TX arm at its lowest gain over the reflections
+    of the unterminated ADF4158 input for the minimum cases, its highest for the maximum cases: stages.csv row split_tx), so the worst case
+    takes the datasheet corner, the temperature and the splitter bound at once. The maximum ones put the PA past its 1 dB input point:
+    their level is a linear overstatement, not a prediction (the requirement is a minimum, so they do not set the verdict)."""
+    s = rows["split_tx"]
+    return {f"bound_{name}": cascade(rows, k, fnum(s["gain_min_db" if k == 1 else "gain_max_db"]), t, filter_loss_db=floss)
+            for name, (k, t) in case_spec(rows, temps).items() if k}
+
+
+def three_cases(judged: dict, local=("temp_low", "bound_temp_low")) -> dict:
+    """The audit rule's three cases from the judged margins: typical; the worst over tolerance, supply, the splitter bound and the ambient
+    range; the worst with the local temperature (clamped at the rated maximum) on top."""
+    def pick(names):
+        n = min(names, key=lambda c: judged[c]["margin_db"])
+        return dict(case=n, **judged[n])
+    return dict(typical=pick(["typ"]), worst_ambient=pick([c for c in judged if c not in local]), worst_local=pick(list(judged)))
+
+
 def typical_uncertainty(rows: dict, z1_loss_db: float) -> dict:
     """The disagreement of the sources on file for each stage's typical figure, half the spread each, added in quadrature."""
     pa = rows["pa"]
@@ -272,7 +291,10 @@ def build() -> dict:
     pa_edge = whatif.number("pa_edge_gain_db", pa_edge)
     p_fund = cases["typ"]["sma_dbm"]
     harm = {f"h{n}": harmonics(rows, p_fund, split[0], pa_edge, n) for n in (2, 3)}
-    judged = {c: dict(sma_dbm=v["sma_dbm"], margin_db=v["sma_dbm"] - req, status="pass" if v["sma_dbm"] >= req else "fail") for c, v in cases.items()}
+    bcases = bound_cases(rows, temps, floss)
+    judged = {c: dict(sma_dbm=v["sma_dbm"], margin_db=v["sma_dbm"] - req, status="pass" if v["sma_dbm"] >= req else "fail")
+              for c, v in {**cases, **bcases}.items()}
+    three = three_cases(judged)
     needs = {f"{lim:g}": filter_needs(harm, lim) for lim in sorted({*TD.LIMITS_DBC, limit_h})}
     anchor = dict(source="the PA's S-parameter file (qorvo-qpa9501-sparams, 30.94 dB at 5.8 GHz; bias not stated), not the table", typ_sma_dbm=var["pa_s2p_gain"]["sma_dbm"],
                   minus_table_db=var["pa_s2p_gain"]["sma_dbm"] - cases["typ"]["sma_dbm"],
@@ -284,16 +306,18 @@ def build() -> dict:
                     split_tx_db=dict(typ=split[0], low=split[1], high=split[2]), z1_through_loss_db=z1,
                     cases="typ: stage-table typicals at 25 C; min_25 / max_25: every stage at its datasheet minimum / maximum at 25 C; tol_low: minima at the hot ambient, "
                           "the PA gain and VCO power moved by the sheets' curves; temp_low: the same at the local temperature clamped at 85 C (the end of the curves); "
-                          "tol_high: maxima at the cold ambient",
+                          "tol_high: maxima at the cold ambient; bound_*: the same five with the splitter bound of R5 on top (TX arm at its lowest gain "
+                          "for the minima, its highest for the maxima); three_cases: typical, the worst without and with the local temperature, "
+                          "every extreme at once",
                     temperature_basis=f"{TD.PA_GAIN_T_SRC}; {TD.VCO_P_T_SRC}; linear between the -40, 25 and 85 C readings; the 70 C and 0 C ambients are interpolated",
                     figures_at_25c_only="pad, DC block, coupler and splitter: their sheets give no temperature curve (the stage table's figures apply at every temperature)"),
-        cases=cases, judged=judged, uncertainty=unc, variants=var, anchor=anchor, harmonics=harm, filter=dict(needs=needs, loss_budget_db=judged["typ"]["margin_db"],
+        cases=cases, bound_cases=bcases, judged=judged, three_cases=three, uncertainty=unc, variants=var, anchor=anchor, harmonics=harm, filter=dict(needs=needs, loss_budget_db=judged["typ"]["margin_db"],
         loss_note="each dB of passband loss is a dB off the TX power; the typical margin to the requirement is the loss budget at 25 C and the worst cases have none",
         location="between Z1 pad 2 and U15 pad 1 (net Net-(U15-Pad1) holds only those two pins): the coupled port, and so the LO drive, is ahead of it and does not change",
         order_basis=f"ideal Chebyshev, {TD.FILTER_RIPPLE_DB} dB ripple, cutoff {TD.FILTER_EDGE_MARGIN} x 5.9 GHz; lumped parts at 6 GHz and above are limited by their self-resonance, so a "
                     "distributed (printed) filter or a ceramic part is the practical form: a user choice",
         sibling=dict(dbm_per_mhz=TD.TQP_HARMONIC_DBM_MHZ, source=TD.TQP_HARMONIC_SRC)),
-        pin9=pin9(nl), requirement_status=judged["temp_low"]["status"])
+        pin9=pin9(nl), requirement_status=three["worst_local"]["status"])
 
 
 # ---- output -------------------------------------------------------------------------------------------------------------------------------
@@ -315,7 +339,7 @@ def csv_text(d: dict) -> str:
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=CSV_COLUMNS, lineterminator="\n")
     w.writeheader()
-    for c, v in d["cases"].items():
+    for c, v in {**d["cases"], **d["bound_cases"]}.items():
         row = dict(v, case=c, margin_to_requirement_db=d["judged"][c]["margin_db"], status=d["judged"][c]["status"])
         w.writerow({k: (round(row[k], 2) if isinstance(row[k], float) else row[k]) for k in CSV_COLUMNS})
     return buf.getvalue()
@@ -337,6 +361,10 @@ def headlines(snap: dict) -> list:
     rows.append(("TX power at the SMA, typical, uncertainty of the typical figure", round(snap["uncertainty"]["rss_db"], 1), "dB"))
     for c in CASES:
         rows.append((f"margin to the requirement, {c}", r5(snap["judged"][c]["margin_db"]), "dB"))
+    for c in snap["bound_cases"]:
+        rows.append((f"TX power at the SMA, {c.replace('_', ' ')} (splitter bound on top)", r1(snap["bound_cases"][c]["sma_dbm"]), "dBm"))
+    for k, v in snap["three_cases"].items():
+        rows.append((f"margin to the requirement, {k.replace('_', ' ')} ({v['case'].replace('_', ' ')})", r5(v["margin_db"]), "dB"))
     rows.append(("worst case with the local temperature judged", snap["requirement_status"], ""))
     rows.append(("PA gain change at the hot ambient, from the sheet's curve", r1(pa_gain_delta(snap["inputs"]["ambient_hot_c"])), "dB"))
     rows.append(("PA gain change at 85 C, from the sheet's curve", r1(pa_gain_delta(snap["inputs"]["pa_local_clamped_c"])), "dB"))
@@ -364,8 +392,11 @@ def check(d: dict) -> None:
     assert c["min_25"]["sma_dbm"] <= c["typ"]["sma_dbm"] <= c["max_25"]["sma_dbm"]
     assert c["temp_low"]["sma_dbm"] <= c["tol_low"]["sma_dbm"] + 1e-9 <= c["min_25"]["sma_dbm"] + 1e-9
     assert c["tol_high"]["sma_dbm"] >= c["max_25"]["sma_dbm"] - 1e-9
-    for k, v in c.items():
+    for k, v in {**c, **d["bound_cases"]}.items():
         assert abs(v["sma_dbm"] - (v["vco_dbm"] + v["split_db"] + v["pad_db"] + v["dcblock_db"] + v["pa_gain_db"] + v["coupler_db"])) < 1e-9, k
+    b = d["bound_cases"]
+    assert b["bound_temp_low"]["sma_dbm"] <= c["temp_low"]["sma_dbm"] and b["bound_tol_high"]["sma_dbm"] >= c["tol_high"]["sma_dbm"]
+    assert d["three_cases"]["worst_local"]["margin_db"] <= d["three_cases"]["worst_ambient"]["margin_db"] + 1e-9
     for h in d["harmonics"].values():
         assert abs(h["no_rolloff_dbc"] - h["vco_harmonic_dbc"]) < 1e-9, "the limiting case must return the VCO's own dBc"
     assert not d["pin9"]["board"]["pin9_fed"]

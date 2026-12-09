@@ -102,7 +102,10 @@ def test_tx_power_agrees_between_the_tx_model_and_the_level_model(built):
     assert f(facts, "tx_typ") == pytest.approx(float(levels("tx_typ")["tx_out"]["p_out_dbm"]), abs=tx["uncertainty"]["rss_db"])
     assert f(facts, "tx_margin_typ") == pytest.approx(f(facts, "tx_typ") - f(facts, "tx_req"), abs=0.11)
     assert f(facts, "tx_temp_low") < f(facts, "tx_tol_low") < f(facts, "tx_min25") < f(facts, "tx_typ")   # hotter and lower is worse
-    assert f(facts, "tx_margin_worst") == pytest.approx(f(facts, "tx_req") - f(facts, "tx_temp_low"), abs=0.11)
+    # hot with a matched splitter, and the worst case with every extreme at once (the splitter bound of R5 on top of the hot minima)
+    assert f(facts, "tx_margin_hot") == pytest.approx(f(facts, "tx_req") - f(facts, "tx_temp_low"), abs=0.11)
+    assert f(facts, "tx_worst") < f(facts, "tx_worst_amb") < f(facts, "tx_temp_low")
+    assert f(facts, "tx_margin_worst") == pytest.approx(f(facts, "tx_req") - f(facts, "tx_worst"), abs=0.11)
 
 
 def test_lo_drive_by_hand_from_the_pa_output_and_the_coupler(built):

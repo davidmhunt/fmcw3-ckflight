@@ -24,7 +24,9 @@ Conventions (the reviewer can check each against a hand calculation in tests/tes
     has corners takes the worst corner and also reports the typical one.
   - Noise figure: Friis cascade; a matched passive at 290 K has NF = loss (stages.csv).
   - TX and LO corners (the datasheet spread, not a statistical claim): typ; low = VCO minimum power, PA
-    minimum gain and P1dB; high = typical VCO, PA maximum gain, minimum P1dB.
+    minimum gain and P1dB; high = typical VCO, PA maximum gain, minimum P1dB; each at 25 C and at its temperature cases, and each
+    again with the splitter bound (R5) on top (bound_*). Every check reports three cases (three_cases): typical, the worst without
+    the local temperature, the worst with it; the worst takes the datasheet corner, the temperature and the splitter bound at once.
   - Mixer: the ADL5802 conversion gain and NF in the datasheet are measured through a balun (the same
     Johanson 5400BL15B050 as the 2-RX board's U26-U28) and a 4:1 IF transformer. The board has its own balun
     row, so the balun loss is added back to the mixer core (gain -3.0 + 0.73, NF 14.0 - 0.73): no double count.
@@ -138,15 +140,22 @@ def corners(rows: dict, ambient: dict | None = None) -> dict:
 
 
 def bound_corners(rows: dict, ambient: dict | None = None) -> dict:
-    """The corners above with the splitter bound of ana-03 step 2 (finding R5) on top: the TX arm and the PLL arm of the
-    splitter at their lowest or highest gain over the reflections of the unterminated ADF4158 input, the TX arm and the VCO
-    (stages.csv rows split_tx and split_pll, written by splitter.py through build_stages.py)."""
+    """Every corner above except the typical with the splitter bound of ana-03 step 2 (finding R5) on top: the TX arm and the PLL
+    arm of the splitter at their lowest (minimum corners) or highest (maximum corners) gain over the reflections of the unterminated
+    ADF4158 input, the TX arm and the VCO (stages.csv rows split_tx and split_pll, written by splitter.py through build_stages.py).
+    So each check's worst case takes every extreme at once: the datasheet corner, the temperature (ambient, or the local temperature
+    clamped at the rated maximum) and the splitter bound. bound_low / bound_high are the 25 C ones; bound_low_hot, bound_low_local
+    and bound_high_cold carry the temperature cases."""
     c = corners(rows, ambient)
     tx, pll = rows["split_tx"], rows["split_pll"]
-    return {
-        "bound_low": dict(c["low"], split_tx=num(tx["gain_min_db"]), split_pll=num(pll["gain_min_db"])),
-        "bound_high": dict(c["high"], split_tx=num(tx["gain_max_db"]), split_pll=num(pll["gain_max_db"])),
-    }
+    out = {}
+    for name, corner in c.items():
+        if corner["k"] == 0:
+            continue
+        lo = corner["k"] == 1
+        out[f"bound_{name}"] = dict(corner, split_tx=num(tx["gain_min_db" if lo else "gain_max_db"]),
+                                    split_pll=num(pll["gain_min_db" if lo else "gain_max_db"]))
+    return out
 
 
 def all_corners(rows: dict, ambient: dict | None = None) -> dict:
@@ -155,6 +164,22 @@ def all_corners(rows: dict, ambient: dict | None = None) -> dict:
 
 # the corners that are the three cases of the audit rule (typical; worst over tolerance, supply and the ambient range; worst with the local temperature)
 CASE_CORNERS = ("typ", "low", "low_hot", "low_local", "high", "high_cold")
+BOUND_CORNERS = tuple(f"bound_{c}" for c in CASE_CORNERS if c != "typ")
+
+
+def is_local(name: str) -> bool:
+    """A corner at the local temperature (clamped at the rated maximum) rather than at 25 C or an ambient of the requirements."""
+    return name.endswith("_local")
+
+
+def three_cases(margins: dict, values: dict) -> dict:
+    """The three cases of the audit rule from per-corner margins (dB, negative outside) and levels: typical; the worst over tolerance,
+    supply, the splitter bound and the ambient range (every corner but the local-temperature ones); the worst with the local temperature
+    on top (every corner). Each names the corner that gives it."""
+    def pick(names):
+        n = min(names, key=lambda k: margins[k])
+        return dict(corner=n, value_dbm=values[n], margin_db=margins[n], status=status(margins[n]))
+    return dict(typical=pick(["typ"]), worst_ambient=pick([k for k in margins if not is_local(k)]), worst_local=pick(list(margins)))
 LO_TYP_DBM = 0.0     # adi-adl5802-datasheet p3 Table 1 LO Interface: LO Power typ 0 dBm; the 5.5 GHz figures use it
 # IF circuit values (netlist, sheets mixer and opamp_amp; tests check each against the schematic export)
 IF_VALUES = {
@@ -411,6 +436,7 @@ def lo_plan(board, chain, rows, tx, ambient=None):
                             "so the mixer has no usable LO without the PA enabled"))
     res["status"] = worst_status(*[v["status"] for v in res["on"].values()])
     res["status_typ"] = res["on"]["typ"]["status"]
+    res["three_cases"] = three_cases({k: v["margin_db"] for k, v in res["on"].items()}, {k: v["p_mixer_pins_dbm"] for k, v in res["on"].items()})
     return res
 
 
@@ -433,6 +459,7 @@ def pll_plan(board, chain, rows, ambient=None):
                                     margin_db=m, status=status(m))
     out["status"] = worst_status(*[c["status"] for c in out["corners"].values()])
     out["status_typ"] = out["corners"]["typ"]["status"]
+    out["three_cases"] = three_cases({k: v["margin_db"] for k, v in out["corners"].items()}, {k: v["rfin_dbm"] for k, v in out["corners"].items()})
     # the register's option (R5): a shunt termination at the pin. It matches the arm and so bounds the reflection, and it
     # lowers the voltage at a high-impedance pin by 20 log10((Rt / (Rt + 50)) / 1), against the datasheet's 50 ohm generator on the bare pin
     sp = splitter_module()
@@ -631,7 +658,8 @@ def analyse_board(board: str, ts: dict) -> dict:
                   target_dbm=target_tx, shortfall_db=target_tx - p_tx, used_dbm=p_used,
                   reaches_target=p_tx >= target_tx,
                   pa_margin_p1db_db={k: next(r for r in tx[k]["table"] if r["stage"] == "pa")["margin_p1db_db"] for k in tx},
-                  status_pa=worst_status(*[status(next(r for r in tx[k]["table"] if r["stage"] == "pa")["margin_p1db_db"]) for k in tx]))
+                  status_pa=worst_status(*[status(next(r for r in tx[k]["table"] if r["stage"] == "pa")["margin_p1db_db"]) for k in tx]),
+                  three_cases=three_cases({k: tx[k]["sma_dbm"] - target_tx for k in tx}, {k: tx[k]["sma_dbm"] for k in tx}))
 
     rx = {}
     addback = mixer_addback_db()
@@ -845,12 +873,15 @@ def headlines(snap: dict) -> list:
             ("TX power at the SMA, high corner", round(tx["high_sma_dbm"], 2), "dBm"),
             ("PA margin to its 1 dB point, typical", round(tx["pa_margin_p1db_db"]["typ"], 2), "dB"),
             ("PA margin to its 1 dB point, high corner", round(tx["pa_margin_p1db_db"]["high"], 2), "dB")]
-    for k in (*CASE_CORNERS, "bound_low", "bound_high"):
+    for k in (*CASE_CORNERS, *BOUND_CORNERS):
         rows.append((f"LO at the mixer pins, PA on, {k.replace('_', ' ')}", round(lo["on"][k]["p_mixer_pins_dbm"], 2), "dBm"))
     rows += [("LO at the mixer pins, PA off, upper bound", round(lo["off"]["p_mixer_pins_dbm"], 2), "dBm"),
              ("LO drive, judged at the worst case", lo["status"], "")]
-    for k in (*CASE_CORNERS, "bound_low", "bound_high"):
+    for k in (*CASE_CORNERS, *BOUND_CORNERS):
         rows.append((f"ADF4158 RFIN level, {k.replace('_', ' ')}", round(pll["corners"][k]["rfin_dbm"], 2), "dBm"))
+    for name, d in (("TX at the SMA (level model)", tx), ("LO at the mixer pins", lo), ("ADF4158 RFIN", pll)):
+        for case, c in d["three_cases"].items():
+            rows.append((f"{name}, {case.replace('_', ' ')} ({c['corner'].replace('_', ' ')}), margin", round(c["margin_db"], 2), "dB"))
     rows += [("ADF4158 RFIN, judged at the worst case", pll["status"], ""),
              ("ADF4158 phase detector, as built", round(pfd["pfd_hz"] / 1e6, 1), "MHz"),
              ("ADF4158 phase detector, limit", round(pfd["limit_hz"] / 1e6, 1), "MHz")]

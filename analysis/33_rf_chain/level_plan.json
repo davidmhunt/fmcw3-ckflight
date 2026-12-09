@@ -113,6 +113,20 @@
        "stage": "pa"
       }
      },
+     "bound_high_cold": {
+      "margin_db": -0.1077,
+      "margin_high_db": -0.1077,
+      "margin_low_db": 20.1077,
+      "p_balun_in_dbm": 10.1077,
+      "p_mixer_pins_dbm": 10.1077,
+      "status": "fail",
+      "worst": {
+       "kind": "compression",
+       "margin_db": -5.9977,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
      "bound_low": {
       "margin_db": -9.74,
       "margin_high_db": 29.74,
@@ -123,6 +137,34 @@
       "worst": {
        "kind": "compression",
        "margin_db": 20.32,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "bound_low_hot": {
+      "margin_db": -11.915,
+      "margin_high_db": 31.915,
+      "margin_low_db": -11.915,
+      "p_balun_in_dbm": -20.755,
+      "p_mixer_pins_dbm": -21.915,
+      "status": "fail",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 22.495,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "bound_low_local": {
+      "margin_db": -12.64,
+      "margin_high_db": 32.64,
+      "margin_low_db": -12.64,
+      "p_balun_in_dbm": -21.48,
+      "p_mixer_pins_dbm": -22.64,
+      "status": "fail",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 23.22,
        "refdes": "U14",
        "stage": "pa"
       }
@@ -213,7 +255,27 @@
      }
     },
     "status": "fail",
-    "status_typ": "pass"
+    "status_typ": "pass",
+    "three_cases": {
+     "typical": {
+      "corner": "typ",
+      "margin_db": 6.11,
+      "status": "pass",
+      "value_dbm": -3.89
+     },
+     "worst_ambient": {
+      "corner": "bound_low_hot",
+      "margin_db": -11.915,
+      "status": "fail",
+      "value_dbm": -21.915
+     },
+     "worst_local": {
+      "corner": "bound_low_local",
+      "margin_db": -12.64,
+      "status": "fail",
+      "value_dbm": -22.64
+     }
+    }
    },
    "pll": {
     "corners": {
@@ -224,12 +286,33 @@
       "rfin_dbm": -1.52,
       "status": "marginal"
      },
+     "bound_high_cold": {
+      "margin_db": 1.5585,
+      "margin_high_db": 1.5585,
+      "margin_low_db": 8.4415,
+      "rfin_dbm": -1.5585,
+      "status": "marginal"
+     },
      "bound_low": {
       "margin_db": 0.32,
       "margin_high_db": 9.68,
       "margin_low_db": 0.32,
       "rfin_dbm": -9.68,
       "status": "marginal"
+     },
+     "bound_low_hot": {
+      "margin_db": 0.02,
+      "margin_high_db": 9.98,
+      "margin_low_db": 0.02,
+      "rfin_dbm": -9.98,
+      "status": "marginal"
+     },
+     "bound_low_local": {
+      "margin_db": -0.08,
+      "margin_high_db": 10.08,
+      "margin_low_db": -0.08,
+      "rfin_dbm": -10.08,
+      "status": "fail"
      },
      "high": {
       "margin_db": 4.0144,
@@ -278,7 +361,7 @@
      "max_dbm": 0.0,
      "min_dbm": -10.0
     },
-    "status": "marginal",
+    "status": "fail",
     "status_typ": "pass",
     "termination_option": {
      "corners": {
@@ -288,10 +371,28 @@
        "rfin_dbm": -7.455,
        "status": "marginal"
       },
+      "bound_high_cold": {
+       "margin_db": 2.5065,
+       "margin_low_db": 2.5065,
+       "rfin_dbm": -7.4935,
+       "status": "marginal"
+      },
       "bound_low": {
        "margin_db": -5.615,
        "margin_low_db": -5.615,
        "rfin_dbm": -15.615,
+       "status": "fail"
+      },
+      "bound_low_hot": {
+       "margin_db": -5.915,
+       "margin_low_db": -5.915,
+       "rfin_dbm": -15.915,
+       "status": "fail"
+      },
+      "bound_low_local": {
+       "margin_db": -6.015,
+       "margin_low_db": -6.015,
+       "rfin_dbm": -16.015,
        "status": "fail"
       },
       "high": {
@@ -335,6 +436,26 @@
      "drive_penalty_db": 5.935,
      "r_term_ohm": 51.0,
      "status": "fail"
+    },
+    "three_cases": {
+     "typical": {
+      "corner": "typ",
+      "margin_db": 4.15,
+      "status": "pass",
+      "value_dbm": -4.15
+     },
+     "worst_ambient": {
+      "corner": "bound_low_hot",
+      "margin_db": 0.02,
+      "status": "marginal",
+      "value_dbm": -9.98
+     },
+     "worst_local": {
+      "corner": "bound_low_local",
+      "margin_db": -0.08,
+      "status": "fail",
+      "value_dbm": -10.08
+     }
     }
    },
    "pll_pfd": {
@@ -548,7 +669,10 @@
     }
    },
    "tx": {
+    "bound_high_cold_sma_dbm": 36.3577,
     "bound_high_sma_dbm": 35.55,
+    "bound_low_hot_sma_dbm": 7.505,
+    "bound_low_local_sma_dbm": 6.78,
     "bound_low_sma_dbm": 9.68,
     "high_cold_sma_dbm": 30.1533,
     "high_sma_dbm": 29.3456,
@@ -558,7 +682,10 @@
     "pa_in_dbm": -7.07,
     "pa_margin_p1db_db": {
      "bound_high": -5.19,
+     "bound_high_cold": -5.9977,
      "bound_low": 20.32,
+     "bound_low_hot": 22.495,
+     "bound_low_local": 23.22,
      "high": 1.0144,
      "high_cold": 0.2067,
      "low": 11.7475,
@@ -571,6 +698,26 @@
     "shortfall_db": -0.03,
     "status_pa": "fail",
     "target_dbm": 24.4,
+    "three_cases": {
+     "typical": {
+      "corner": "typ",
+      "margin_db": 0.03,
+      "status": "marginal",
+      "value_dbm": 24.43
+     },
+     "worst_ambient": {
+      "corner": "bound_low_hot",
+      "margin_db": -16.895,
+      "status": "fail",
+      "value_dbm": 7.505
+     },
+     "worst_local": {
+      "corner": "bound_low_local",
+      "margin_db": -17.62,
+      "status": "fail",
+      "value_dbm": 6.78
+     }
+    },
     "typ_sma_dbm": 24.43,
     "used_dbm": 24.4
    }
