@@ -115,4 +115,29 @@ out-of-range headline; chart rules; no finding ids in the body.
 
 ## 4. Rerun and modify
 
-See the addendum at the end of this file (written when the trial finished).
+A trial on a scratch copy of `analysis/31_power`: rerun from the runbook, one evaluation alone,
+three what-ifs (ambient 85 C, PA current up 20 %, 22 uH inductors), the hot-plug simulation, and
+tracing one slide number to its source.
+
+What works: Docker is picked up with no setup; the models rerun in about a minute and the report
+in under a minute; the writeup and deck are generated (88 facts, 16 tables), so headline numbers,
+titles and tables follow a rerun.
+
+What does not:
+
+1. Every what-if needed edits to tracked files, and the inductor one needed an assert removed;
+   there is no override. A question took 2 to 4 minutes to reach a slide.
+2. 10 to 14 commands per question; the runbook's "second pass is the fixed point" did not
+   converge; `--check` writes for six models and only compares for three.
+3. The report built, exit 0, from an inconsistent state twice (stale data, a crashed model).
+4. Inputs copied into code and text: the ambient in `temperature_audit.py`, "33 uH" and "22 dBm"
+   in labels, so the deck said "inside 0 to 85 C" over a 70 C audit.
+5. `--show` prints raw dictionaries; `--help` runs the model.
+6. The 31 runbook says LTspice is not installed and nothing opens the circuits; both are wrong
+   (`./run --sim-gui ltspice FILE.asc` works). No batch command exists. LTspice gives 42.31 V at
+   the jack against the model's 42.41 V.
+7. Slide to source: five hops and three searches; no index.
+8. The first report build fails on the uncommitted deck template, which the 31 runbook does not
+   name.
+
+Each is now in the goal's what-if rule and in ana-12 step 7.

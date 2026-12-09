@@ -154,6 +154,21 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
     changed against the committed result, and the runbook has a "What if" section with three
     worked examples. Every number in the writeup and the deck comes from a data file through a
     fact or a table, so a rerun changes the slides.
+    From the rerun-and-modify trial of 2026-12-08 (audit section 4), each analysis folder also has:
+    one driver `run.py` that runs its models in order, iterates any loop between them until it
+    converges and stops on the first failure (`--from NAME`, `--set`, `--whatif NAME` writing to
+    `build/whatif/NAME/`); the same command line on every model (argparse, a working `--help`,
+    `--check` compares and never writes, `--show` prints an aligned table and takes a rail or a
+    refdes); no input copied into code or text (the ambient, a part value, "33 uH" in a label:
+    read from the targets, the netlist or a fact, and a test searches for the literals); a
+    source index `build/sources.csv` written with the figures (slide, fact, value, data file and
+    key, model file and line, input) so a number on a slide is found in one step; a batch
+    command for each simulated circuit in the runbook beside the GUI command
+    (`./run --sim-gui ltspice FILE.asc`); and the report build refuses, or marks the deck
+    "STALE", when a data file is older than its inputs. Shared pieces go in `tools/` when the
+    branch has them (`tools/whatif.py`, the staleness guard in `tools/build_report.py`: ana-12
+    builds them); an analysis that starts before they land keeps the same interface inside its
+    own folder and ana-09 folds it onto the shared tool.
 - Archive (the user, 2026-12-08): a superseded analysis folder goes to `analysis/archive/` and its
   report to `reports/archive/` (ana-11 for the folders that exist now; a later directive that
   supersedes a folder archives it the same way).

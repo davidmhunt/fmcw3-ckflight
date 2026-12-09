@@ -64,6 +64,15 @@ numbers, and a reviewer can rerun one evaluation with a changed input from the c
    with a test and a MANUAL entry so ana-03 onward use the same one. The runbook gains a
    "What if" section with three worked examples (ambient 85 C; PA current up 20 %; L5 to L7 at
    4.7 uH) and their output.
+   Also, as the goal rule now lists (audit section 4): `run.py` as the one driver with the
+   iteration to convergence (the two-pass rule of the runbook did not converge in the trial);
+   `--check` never writes; `--show` as a table; `temperature_audit.py` reads the ambient from the
+   limits (today typed in); labels built from facts; `build/sources.csv` and `tools/where.py`
+   (a number or a slide to its data key, model line and input); `./run --sim-batch` (or a
+   documented equivalent) for the hot-plug netlists, and the runbook corrected (LTspice is
+   installed and the GUI command exists); `tools/build_report.py` refuses or stamps "STALE" when
+   a data file is older than its inputs or a model check fails, and names the missing deck
+   template with what to do; the thermal solve cached. Shared tools get tests and MANUAL rows.
 8. Deck, to the amended standard: the decision table with the cost and consequence of each
    option; the bottom line grouped by root cause (still air is one row with its dependents) with
    a consequence column; the power-tree slide drawn from the netlist with the findings numbered
