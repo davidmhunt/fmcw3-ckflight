@@ -66,8 +66,8 @@ def _mods():
     return PU, S, T
 
 
-def case_params(PU, corner: str) -> dict:
-    """powerup.params of a corner with every --set case name applied."""
+def base_params(PU, corner: str) -> dict:
+    """powerup.params of a corner as committed (no --set applied)."""
     cd = dict(PU.corners())
     if corner == "typ":
         kw = dict(corner="typ")
@@ -75,7 +75,12 @@ def case_params(PU, corner: str) -> dict:
         kw = dict(cd[corner])
     else:
         raise SystemExit("run: no corner %r; one of typ, %s" % (corner, ", ".join(cd)))
-    p = PU.params(**kw)
+    return PU.params(**kw)
+
+
+def case_params(PU, corner: str) -> dict:
+    """powerup.params of a corner with every --set case name applied."""
+    p = base_params(PU, corner)
     for name, typ in CASE_NAMES.items():
         v = whatif.get(name)
         if v is not None:
@@ -168,18 +173,24 @@ def one_case(a) -> int:
     PU, S, T = _mods()
     import simcache
     t0 = time.time()
-    nl, inp, vcm_c, v = PU.build_inputs()
-    inp = apply_part_sets(S, inp)
+    nl, inp0, vcm_c, v = PU.build_inputs()
+    inp = apply_part_sets(S, inp0)
     p = case_params(PU, a.case)
     loads, ia, fit = PU.load_table(nl), PU.avdd_ma(), PU.P.fit_ld39200()
     an = analytic_of(T, S, p, inp)
+    # the committed case beside a what-if: its analytic row from the corner and the inputs without the overrides
+    an0 = analytic_of(T, S, base_params(PU, a.case), inp0) if whatif.active() else an
     tag = "%s_%s_%s_%s" % (a.case, "iffs" if p["if_amp"] else "if0", p["u39"], p["fix"])
     committed = json.loads((HERE / "sim" / "powerup.json").read_text())["sets"].get("main", {}).get(tag)
     if a.show:
         whatif._unused_error("run.py --case")
         if whatif.active():
-            print("--show: the analytic row has the overrides; the LTspice row is the committed run without them")
-        print_case(tag, committed, an)
+            print("what-if %s (analytic only; --show runs no simulator):" % ", ".join("%s=%s" % kv for kv in whatif.sets().items()))
+            print_case(tag, None, an)
+            print("committed %s:" % tag)
+            print_case(tag, committed, an0)
+        else:
+            print_case(tag, committed, an)
         return 0
     text = PU.netlist(p, loads, fit, inp, ia, v, vcm_c)[0]
     whatif._unused_error("run.py --case")
@@ -198,7 +209,7 @@ def one_case(a) -> int:
     print_case(tag, s, an)
     if committed and whatif.active():
         print("committed %s:" % tag)
-        print_case(tag, committed, an)
+        print_case(tag, committed, an0)
     print("%.1f s; %s; wrote %s" % (time.time() - t0, simcache.summary(), out))
     return 0
 

@@ -83,6 +83,41 @@ def test_snapshot_for_the_sim_image_is_the_current_export(B, nl):
     assert {k: [tuple(x) for x in v] for k, v in snap["nets"].items()} == nl.nets
 
 
+def test_snapshot_writes_the_board_value_under_a_what_if(B, nl, tmp_path, monkeypatch):
+    """A `--set REF=VALUE` override (whatif.Overridden) is put back to the value it replaced in the snapshot."""
+    fake = B.NLM.Netlist({k: dict(v) for k, v in nl.comps.items()}, nl.nets)
+    board = fake.comps["C97"]["value"]
+    fake.comps["C97"]["value"] = B.NLM.whatif.Overridden("100n", board)
+    monkeypatch.setattr(B, "SNAPSHOT", tmp_path / "netlist.json")
+    snap = json.loads(B.snapshot(fake).read_text())
+    assert snap["comps"]["C97"]["value"] == board != "100n"
+    assert snap["comps"] == nl.comps
+
+
+def _tree_digest(d: Path) -> dict:
+    import hashlib
+    return {str(p.relative_to(d)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(d.rglob("*")) if p.is_file()}
+
+
+def test_a_what_if_case_leaves_the_committed_sim_folder_unchanged():
+    """`run.py --case C --set C97=100n --show` (the override path, native): sim/ is byte for byte what it was, and the
+    committed block prints the committed analytic row, not the what-if one."""
+    import shutil
+    import subprocess
+    if not shutil.which("kicad-cli"):
+        pytest.skip("needs kicad-cli (the native override path re-exports the netlist)")
+    before = _tree_digest(HERE / "sim")
+    r = subprocess.run([sys.executable, str(HERE / "run.py"), "--case", "u17s_u18s_ldos", "--set", "C97=100n", "--show"],
+                       cwd=ROOT, capture_output=True, text=True, timeout=600)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert _tree_digest(HERE / "sim") == before
+    what_if, committed = r.stdout.split("committed ", 1)
+    row = lambda text: [ln for ln in text.splitlines() if ln.startswith("analytic")][0].split()
+    assert row(what_if)[3] != row(committed)[3]          # the 1V8 90 % time moves with C97; the committed row does not
+    pw = json.loads((HERE / "sim" / "powerup.json").read_text())["sets"]["main"]["u17s_u18s_ldos_if0_nosink_none"]
+    assert abs(float(row(committed)[3]) - pw["t_up90_ms"]["1V8"]) < 1.0
+
+
 def test_the_u8_pins_of_the_model_are_ltc2292_pins(B, nl):
     """Pin numbers against adi-ltc2293-2292-2291-datasheet p.11 and p.12 (the pin functions)."""
     sheet = {"AINA+": 1, "AINA-": 2, "AINB-": 15, "AINB+": 16, "CLKA": 8, "CLKB": 9, "MUX": 21, "SHDNB": 22,

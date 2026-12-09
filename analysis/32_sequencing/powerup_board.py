@@ -122,13 +122,21 @@ OPTIONAL = {"C96", "C97", "C99"}
 SNAPSHOT = HERE / "sim" / "netlist.json"
 
 
+def _committed(value):
+    """The board's own value of a part: a `--set REF=VALUE` override (whatif.Overridden) carries the value it replaced."""
+    return str(value.committed) if isinstance(value, NLM.whatif.Overridden) else value
+
+
 def snapshot(nl=None) -> Path:
     """Write the export to sim/netlist.json, for the fmcw3-sim image (it has LTspice but no kicad-cli). Done
-    whenever the model runs where kicad-cli is on PATH; tests/test_sequencing.py checks it against a fresh export."""
+    whenever the model runs where kicad-cli is on PATH; tests/test_sequencing.py checks it against a fresh export.
+    Always the board as drawn: a `--set REF=VALUE` what-if never reaches the committed snapshot (its overrides are
+    put back to the values they replaced; the what-if itself writes only under build/whatif/)."""
     nl = nl or NLM.read()
+    comps = {ref: dict(c, value=_committed(c["value"])) for ref, c in nl.comps.items()}
     SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
     SNAPSHOT.write_text(json.dumps({"source": "kicad/fmcw3.kicad_sch (kicad-cli sch export netlist)",
-                                    "comps": nl.comps, "nets": nl.nets}, separators=(",", ":")))
+                                    "comps": comps, "nets": nl.nets}, separators=(",", ":")))
     return SNAPSHOT
 
 
