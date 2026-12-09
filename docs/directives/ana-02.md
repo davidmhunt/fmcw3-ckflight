@@ -78,6 +78,12 @@ rows the 2-RX port uses, and finding P3 is answered in `docs/findings.md`.
   only as the source of the fixes.
 - 2026-12-08: amended to the 2-RX only (the user shelved the 1-RX, goal rx1-shelved); the 1-RX
   runs, the R992/D9B option and the sequencing part of I5 left the scope, step 6 unchanged.
+- 2026-12-09: commit 7c45e94 (deck standard: a Methods section per evaluation), merged into the
+  goal branch by 58940a4, is outside work: the user's deck-standard change made in another
+  session, not ana-02 work; it carries no `Directive: ana-02` line on purpose (decision relayed by
+  the orchestrating session, as for ana-01's 2b4f8eb, 2f20a30, 2edc45d). The Acceptance bullet
+  "no more than 25 slides" is waived by the user's decision of 2026-12-08 (slide cap lifted); the
+  deck has 25 slides and nothing was cut for it.
 
 ### 2026-12-09
 Commits:
