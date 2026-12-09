@@ -6,7 +6,7 @@ The order (each model reads the `sim/` file of the one before):
 
     consumers, vccint, currents, loads                    the loads, once
     bucks, regulators, thermal, temperature_audit         the loop, repeated until none of its five files changes
-    input12v, hotplug_circuit                             what reads the result, once
+    input12v, hotplug_circuit, rail_voltage               what reads the result, once
 
 The loop (ana-12 step 2). regulators.json holds the dissipation of each regulator; thermal.py turns the dissipations into
 temperatures (thermal.json); temperature_audit.py turns them into the local temperature of every part
@@ -36,7 +36,7 @@ ROOT = HERE.parents[1]
 
 PRE = ["consumers", "vccint", "currents", "loads"]
 LOOP = ["bucks", "regulators", "thermal", "temperature_audit"]
-POST = ["input12v", "hotplug_circuit"]
+POST = ["input12v", "hotplug_circuit", "rail_voltage"]
 LOOP_FILES = [HERE / "sim" / "bucks.json", HERE / "sim" / "regulators.json", HERE / "sim" / "thermal.json",
               HERE / "local_temperature.csv", HERE / "temperature_audit.csv"]
 

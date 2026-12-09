@@ -19,6 +19,7 @@ them).
 ./run python3 analysis/31_power/temperature_audit.py --check
 ./run python3 analysis/31_power/input12v.py --check
 ./run python3 analysis/31_power/hotplug_circuit.py --check
+./run python3 analysis/31_power/rail_voltage.py --check
 ```
 
 Or all of it, in order, in one command (about 3 minutes), which iterates the one loop to its fixed point and stops on the
@@ -208,6 +209,26 @@ SPICE netlist and an LTspice schematic (`sim/hotplug_jack.cir`, `.asc`, `sim/hot
     - The ring above 25 V uses the DC-bias curve held at its 25 V value (the curve ends at the rated voltage), and the charge
       is its integral: the peaks above 25 V are estimates good to tens of percent; that they exceed 25 V is not sensitive to it.
 
+11. **Rail voltage at every load** (`rail_voltage.py`, ana-12 step 3; findings P14 to P17). One row per (rail, part, supply pins),
+    `ROWS` in the script: the rail's output in the four columns of the corner rule (typical, `ambient`, `local_typ`,
+    `local_worst`; a buck from `sim/bucks.json` by_case with half its ripple, a linear regulator from `sim/regulators.json`
+    `headroom.cases` with the low end the smaller of the set-point minimum and Vin_min less the maximum dropout, the 12 V from
+    REQ-06 less the FB11 drop) against the part's recommended operating range and absolute maximum, each with its manifest id and
+    PDF page. The rails: 12V, 10V, 1V0, 3V8, 5V6, 5V (U22), 3V0 (U20), ADC 3V0 (U39), 1V8, 3V3A, 3V3D; the parts: every IC on
+    each, the inputs of the regulators included (the LD39200's 6.0 V maximum operating input against the 5V6 buck, the
+    LP5907's 5.5 V against 3V8, the LMR51420 and TPS7A49 against the 12 V). A part behind a ferrite bead has the bead's drop
+    (BLM18PG181SN1D 0.18 ohm maximum, murata p1, times the maximum current of what it feeds, `currents.json`) taken off its
+    minimum; FB4 has no sheet (T3) and no correction. `check_expected` reads the netlist: each listed pin is on the rail's supply
+    group (the output net and what the beads, chokes and links reach), each bead sits between the rail and its part, and every IC
+    of a rail is a row or a stated exemption (J2, P13), so a part added to the board without a row fails the build. The
+    crossings are listed in `crossings`, and the register rows P14 (mixer, 5 V), P15 (ADF4158, 3V3A), P16 (VCCAUX, 1V8) and P17
+    (TRF37A73, 3V0) hold their numbers (`tests/test_rail_voltage.py` compares them with the table).
+    - `./run python3 analysis/31_power/rail_voltage.py --check` (`--show` prints the rails and the rows). Writes
+      `sim/rail_voltage.json` and `rail_voltage.csv`; reads `sim/bucks.json`, `sim/regulators.json` and `sim/currents.json`, so it
+      runs after the loop (`run.py` runs it last).
+    - Not in the table: the regulators' own load and line regulation where the sheet gives only a typical figure, the ripple of the
+      LDO outputs, and over-voltage events (the hot plug of the 12 V is `input12v.py`, step 5 of ana-12).
+
 No GUI: these are tables and equations. To see the parts a rail feeds, open `kicad/fmcw3.kicad_sch` in the KiCad
 Schematic Editor on the host.
 
@@ -276,7 +297,7 @@ against the model.
   not demonstrated (no loop model for the Y variant, the XF model is encrypted).
 - Regulator checks: the LD39200, LP5907 and TPS7A49 sheets give a maximum dropout at one rated current only, so that figure
   is used at every load (a bound for a light load; the typical curves of the TPS7A49 and LD39200 are read from plots, about 5 mV,
-  and only the 125 C point is used); the loads' recommended supply ranges are on file for U22 and U24 only until step 3; the LD39200 stability area (Figure 20) is read from the plot (about
+  and only the 125 C point is used); the ranges `LOAD_RANGES` holds for the dropout case are the same sheet figures as the rows of `rail_voltage.py` (a test compares them; ana-12 step 6 makes them one list); the LD39200 stability area (Figure 20) is read from the plot (about
   10 % reading error) and its 22 uF right edge is the plot's edge, not a stated maximum; the TPS7A49 has no maximum
   ground current at 100 mA (the typical is used); only the 10 uF 0805 part has a DC-bias curve, so U39's 1 uF and 100 nF
   capacitors are not counted in the capacitance that can be shown; the junction temperature is a bound from the sheet's

@@ -31,7 +31,8 @@ findings), from the capability brief of 2026-12-08 (N1 to N3, N7) and from the 1
 fixes the user asked to carry to the 2-RX (N4 to N6). Each analysis of the goal `analysis` answers
 its own rows and updates their status; ana-09 settles the register for the design review. Rows
 that an analysis adds as it works are appended (T1 to T6: the temperature audit of ana-01 step 5; P10 to P12: the
-regulator headroom, the U21 capacitance and the PA current, from ana-01 steps 1 and 3).
+regulator headroom, the U21 capacitance and the PA current, from ana-01 steps 1 and 3; P14 to P17: rails outside a load's
+recommended supply range, from the rail-voltage table of ana-12 step 3).
 
 This file is rendered from `analysis/30_requirements/findings_register.yaml`
 (`./run uv run python analysis/30_requirements/render_findings.py`): edit the data, then render.

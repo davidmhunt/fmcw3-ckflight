@@ -114,6 +114,38 @@ findings:
     answered_by: the user sets the J2 load limit (a requirement for limits.yaml), then ana-01's models are rerun
     options: "Keep 100 mA; state a different current (0 mA if the header is only for programming or test); or state what is plugged in and use its datasheet"
     status: open
+  - id: P14
+    board: 2-RX
+    severity: B
+    what: The 5 V rail (U22) leaves the ADL5802 mixer's 4.75 to 5.25 V supply range at both ends in the worst case
+    evidence: "ana-12 step 3 (rail_voltage.py, rail_voltage.csv). U22's output is 5.000 V typical and 4.772 to 5.237 V over tolerance, supply and ambient, 4.711 to 5.305 V with the local temperature of the typical board and 4.700 to 5.318 V with that of the worst-case board (reference +-2 %, divider R43/R44 +-1 % with 100 ppm/C, feedback current). The mixer U29 asks 4.75 / 5 / 5.25 V (adi-adl5802-datasheet p3; absolute maximum 5.5 V, p5): the worst-case maximum is 68 mV over and the minimum 50 mV under, and behind FB13 (0.18 ohm maximum, 300 mA) the pin sees 4.646 V, 104 mV under. Inside the range at the typical value and at the ambient-only maximum; the absolute maximum is not reached (182 mV margin). The QPA9501 (3.15 to 5.5 V, p2) and the ADF4158 VP (3.3 to 5.5 V, p4) stay inside, the PA with 182 mV to the top"
+    answered_by: "ana-01 (rail voltage at every load, ana-12 step 3); the user chooses the option at the design review (ana-09)"
+    options: "0.1 %, 25 ppm/C resistors for R43 and R44 (the output spread falls from -6.0 / +6.4 % to 4.861 to 5.141 V at the worst-case board, 4.807 V behind FB13, computed with regulators.py's formulas; 0.1 % at the fitted 100 ppm/C is not enough: 4.777 to 5.232 V, 4.723 V behind FB13); a tighter-reference regulator; or measure the mixer's gain and linearity at the board's real supply (the sheet's gain-against-supply plot, p7) and accept"
+    status: open
+  - id: P15
+    board: 2-RX
+    severity: B
+    what: The analog 3.3 V rail (U24) is above the ADF4158's 3.3 V supply maximum at its typical set point, and 238 mV above at the worst case
+    evidence: "ana-12 step 3. R47/R48 (18.7k / 3.3k, 0.5 V reference) set 3.333 V typical; over tolerance, supply and ambient the output is 3.185 to 3.487 V, with the local temperature of the typical board 3.149 to 3.528 V and of the worst-case board 3.140 to 3.538 V. The ADF4158 asks AVDD = DVDD = 2.7 to 3.3 V (adi-adf4158-datasheet p4; absolute maximum 4 V, p7, 462 mV of margin), so the typical value is 33 mV over and the worst case 238 mV over (AVDD, DVDD and SDVDD are on this rail). The LT6232 IF amplifier on the same rail needs 3.0 V or more (adi-lt6232-datasheet p1, p4): its margin at the minimum is 140 mV"
+    answered_by: "ana-01 (rail voltage at every load, ana-12 step 3); the user chooses the option at the design review (ana-09)"
+    options: "Re-centre the set point and tighten the divider: R47 17.5k with R48 3.3k gives 3.152 V typical; with the fitted 1 % 100 ppm/C resistors that is 2.970 to 3.344 V at the worst-case board, outside both the PLL's 3.3 V and the amplifier's 3.0 V, with 0.1 %, 25 ppm/C resistors 3.065 to 3.239 V, inside both with about 60 mV each side (computed with regulators.py's formulas). Tighter resistors alone at 3.333 V still give 3.241 to 3.427 V. A separate lower rail for the PLL is the alternative. The values are for the user to choose; re-run rail_voltage.py with the chosen divider"
+    status: open
+  - id: P16
+    board: 2-RX
+    severity: B
+    what: The 1.8 V rail (U23) can exceed the Artix-7's VCCAUX and VCCADC maximum of 1.89 V
+    evidence: "ana-12 step 3. R45/R46 (49.9k / 18.7k) set 1.834 V typical, 1.9 % above the 1.80 V nominal; the worst case is 1.755 to 1.916 V over tolerance, supply and ambient and 1.734 to 1.940 V with the local temperature of the worst-case board. DS181 asks VCCAUX and VCCADC 1.71 / 1.80 / 1.89 V (amd-ds181-artix7-datasheet p2 and p3; absolute maximum 2.0 V, p1 and p2): the maximum is 26 mV over in the ambient-only case and 50 mV over at the worst case, with 60 mV to the absolute maximum; the minimum has 24 mV to spare. The same rail feeds the U51 supervisor SENSE (inside)"
+    answered_by: "ana-01 (rail voltage at every load, ana-12 step 3); the user chooses the option at the design review (ana-09)"
+    options: "Re-centre the set point at 1.80 V and tighten the divider: R45 48.7k with R46 18.7k gives 1.802 V typical; with the fitted 1 % 100 ppm/C resistors that is 1.704 to 1.906 V at the worst-case board, still outside 1.71 to 1.89 V; with 0.1 %, 25 ppm/C resistors 1.750 to 1.854 V, inside with about 40 mV each side (the fitted 49.9k with 0.1 %, 25 ppm/C resistors gives 1.782 to 1.888 V, 2 mV under the top; all computed with regulators.py's formulas). The supervisor U51 (TPS3808G18) trip point is set by its own part and is not changed by this. The user's choice; re-run rail_voltage.py with the chosen value"
+    status: open
+  - id: P17
+    board: 2-RX
+    severity: B
+    what: The 3.0 V rail (U20) sits at or below the TRF37A73 gain blocks' 3.0 V minimum supply, in every case
+    evidence: "ana-12 step 3. U20 (LP5907-3.0, +-2 % over temperature, ti-lp5907-datasheet p5) gives 3.000 V typical and 2.940 to 3.060 V at every corner (a fixed-output part: no divider, so the +-2 % band is the whole spread). The TRF37A73 U9 and U13 ask 3 / 3.3 / 3.45 V (ti-trf37a73-datasheet p4; absolute maximum 3.6 V, 540 mV of margin) and their electrical tables are at 3.3 V (p5): the typical value is at the minimum, the worst case 60 mV under at the rail and 72 mV under at the pin behind FB5 and FB7 (0.18 ohm maximum, 65 mA). The SKY65404 LNAs (2.8 to 5.0 V), the HMC431 VCO (2.75 to 3.25 V stated) and the SKY65404 enable inputs (2.5 to 3.5 V) are inside"
+    answered_by: "ana-01 (rail voltage at every load, ana-12 step 3); the user chooses the option at the design review (ana-09)"
+    options: "A 3.3 V LP5907 (a different part number) at U20 puts the gain blocks at the 3.3 V of their tables (3.23 to 3.37 V) but takes the HMC431 VCO (U10, 3.25 V stated maximum, 3.5 V absolute) about 120 mV over its stated range, so U10 would need the lower rail; or keep 3.0 V and accept the gain blocks at the edge of their range (their gain and current at 3.0 V: the sheet's curves, p6). The user's choice"
+    status: open
   - id: R1
     board: 2-RX
     severity: B

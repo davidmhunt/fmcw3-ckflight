@@ -1,0 +1,3609 @@
+{
+ "bead": {
+  "dcr_max_ohm": 0.18,
+  "no_sheet": {
+   "FB4": "BLM18KG221SN1D has no sheet on file (finding T3)"
+  },
+  "phy_current_ma": 60.0,
+  "phy_src": [
+   "ftdi-ft2232h-datasheet",
+   49,
+   "Table 5.4 PHY operating supply current 30 typ / 60 max mA, high-speed operation"
+  ],
+  "src": [
+   "murata-blm18pg181sn1d-datasheet",
+   1,
+   "BLM18PG181SN1D DC resistance 0.09 typ / 0.18 ohm max, rated current 1500 mA (for a DC power line)"
+  ]
+ },
+ "cases": {
+  "ambient": "worst over tolerance, supply and ambient",
+  "local_typ": "worst, at the typical board's local temperature",
+  "local_worst": "worst, at the worst-case board's local temperature (clamped at the rated maximum)",
+  "typ": "typical"
+ },
+ "crossings": [
+  {
+   "abs": {
+    "max": 5.5,
+    "min": null,
+    "src": [
+     "adi-adl5802-datasheet",
+     5,
+     "Table 2 absolute maximum supply voltage VPOS 5.5 V"
+    ]
+   },
+   "crossed_in": [
+    "ambient",
+    "local_typ",
+    "local_worst"
+   ],
+   "rail": "5V",
+   "rec": {
+    "max": 5.25,
+    "min": 4.75,
+    "src": [
+     "adi-adl5802-datasheet",
+     3,
+     "Power interface: supply voltage 4.75 min / 5 typ / 5.25 max V"
+    ]
+   },
+   "ref": "U29",
+   "verdict": "above the recommended maximum; below the recommended minimum",
+   "what": "ADL5802 mixer VPOS"
+  },
+  {
+   "abs": {
+    "max": 3.6,
+    "min": null,
+    "src": [
+     "ti-trf37a73-datasheet",
+     4,
+     "6.1 absolute maximum supply input voltage -0.3 to 3.6 V"
+    ]
+   },
+   "crossed_in": [
+    "ambient",
+    "local_typ",
+    "local_worst"
+   ],
+   "rail": "3V0",
+   "rec": {
+    "max": 3.45,
+    "min": 3.0,
+    "src": [
+     "ti-trf37a73-datasheet",
+     4,
+     "6.3 recommended supply voltage VCC 3 min / 3.3 nom / 3.45 max V"
+    ]
+   },
+   "ref": "U9",
+   "verdict": "below the recommended minimum",
+   "what": "TRF37A73 VCC"
+  },
+  {
+   "abs": {
+    "max": 3.6,
+    "min": null,
+    "src": [
+     "ti-trf37a73-datasheet",
+     4,
+     "6.1 absolute maximum supply input voltage -0.3 to 3.6 V"
+    ]
+   },
+   "crossed_in": [
+    "ambient",
+    "local_typ",
+    "local_worst"
+   ],
+   "rail": "3V0",
+   "rec": {
+    "max": 3.45,
+    "min": 3.0,
+    "src": [
+     "ti-trf37a73-datasheet",
+     4,
+     "6.3 recommended supply voltage VCC 3 min / 3.3 nom / 3.45 max V"
+    ]
+   },
+   "ref": "U13",
+   "verdict": "below the recommended minimum",
+   "what": "TRF37A73 VCC"
+  },
+  {
+   "abs": {
+    "max": 2.0,
+    "min": null,
+    "src": [
+     "amd-ds181-artix7-datasheet",
+     1,
+     "Table 1 absolute maximum VCCAUX -0.5 to 2.0 V; VCCADC the same (p2)"
+    ]
+   },
+   "crossed_in": [
+    "ambient",
+    "local_typ",
+    "local_worst"
+   ],
+   "rail": "1V8",
+   "rec": {
+    "max": 1.89,
+    "min": 1.71,
+    "src": [
+     "amd-ds181-artix7-datasheet",
+     2,
+     "Table 2: VCCAUX 1.71 min / 1.80 typ / 1.89 max V; VCCADC the same (p3)"
+    ]
+   },
+   "ref": "U30",
+   "verdict": "above the recommended maximum",
+   "what": "XC7A100T VCCAUX and VCCADC"
+  },
+  {
+   "abs": {
+    "max": 4.0,
+    "min": null,
+    "src": [
+     "adi-adf4158-datasheet",
+     7,
+     "Table 4 absolute maximum VDD to GND -0.3 to +4 V"
+    ]
+   },
+   "crossed_in": [
+    "typ",
+    "ambient",
+    "local_typ",
+    "local_worst"
+   ],
+   "rail": "3V3A",
+   "rec": {
+    "max": 3.3,
+    "min": 2.7,
+    "src": [
+     "adi-adf4158-datasheet",
+     4,
+     "AVDD = DVDD 2.7 min / 3.3 max V (the table's own heading)"
+    ]
+   },
+   "ref": "U1",
+   "verdict": "above the recommended maximum",
+   "what": "ADF4158 AVDD, DVDD, SDVDD"
+  }
+ ],
+ "exempt": {
+  "J2": "2x8 header: what is plugged in is not on file (finding P13)"
+ },
+ "rails": {
+  "10V": {
+   "cases": {
+    "ambient": {
+     "dropout_output": 10.779575999999999,
+     "margin_v": 0.14517352063033828,
+     "max": 10.63440247936966,
+     "min": 9.582448366972018,
+     "min_is_dropout": false,
+     "set_min": 9.582448366972018
+    },
+    "local_typ": {
+     "dropout_output": 10.779575999999999,
+     "margin_v": 0.0189988680735379,
+     "max": 10.76057713192646,
+     "min": 9.470878803813973,
+     "min_is_dropout": false,
+     "set_min": 9.470878803813973
+    },
+    "local_worst": {
+     "dropout_output": 10.779575999999999,
+     "margin_v": -0.016160159726443246,
+     "max": 10.795736159726442,
+     "min": 9.440313651487592,
+     "min_is_dropout": false,
+     "set_min": 9.440313651487592
+    }
+   },
+   "how": "set-point corners (regulators.json headroom.cases) with the lowest value the smaller of the set-point minimum and Vin_min less the maximum dropout, what the unit gives when its input is too low",
+   "kind": "ldo",
+   "net": "/10V",
+   "rail": "10V",
+   "source": "U21",
+   "text": "U21 TPS7A4901",
+   "typ": 10.097999999999999
+  },
+  "12V": {
+   "cases": {
+    "ambient": {
+     "max": 12.600000000000001,
+     "min": 11.379575999999998,
+     "min_is_dropout": false
+    },
+    "local_typ": {
+     "max": 12.600000000000001,
+     "min": 11.379575999999998,
+     "min_is_dropout": false
+    },
+    "local_worst": {
+     "max": 12.600000000000001,
+     "min": 11.379575999999998,
+     "min_is_dropout": false
+    }
+   },
+   "how": "REQ-06 supply 11.4 to 12.6 V less the drop of FB11 at 1021 mA x 20 mohm max (tdk-mpz2012s101a-datasheet p1) on the low side",
+   "kind": "input",
+   "net": "/power/12V",
+   "rail": "12V",
+   "source": "FB11",
+   "text": "the adapter, REQ-06 11.4 to 12.6 V, after FB11",
+   "typ": 12.0
+  },
+  "1V0": {
+   "cases": {
+    "ambient": {
+     "max": 1.0355675629195278,
+     "min": 0.9811306250093569,
+     "min_is_dropout": false
+    },
+    "local_typ": {
+     "max": 1.0414325956344825,
+     "min": 0.9758324200448644,
+     "min_is_dropout": false
+    },
+    "local_worst": {
+     "max": 1.042879001747655,
+     "min": 0.974547823239353,
+     "min_is_dropout": false
+    }
+   },
+   "how": "the buck at Vfb and divider minimum / maximum (bucks.json by_case), less / plus half its output ripple (worst case of that case)",
+   "kind": "buck",
+   "net": "/1V0",
+   "rail": "1V0",
+   "source": "U17",
+   "text": "U17 LMR51420",
+   "typ": 1.008
+  },
+  "1V8": {
+   "cases": {
+    "ambient": {
+     "dropout_output": 3.410836535478838,
+     "margin_v": 1.4948196477680098,
+     "max": 1.9160168877108281,
+     "min": 1.7552471943021526,
+     "min_is_dropout": false,
+     "set_min": 1.7552471943021526
+    },
+    "local_typ": {
+     "dropout_output": 3.369361658765635,
+     "margin_v": 1.4339268799586473,
+     "max": 1.9354347788069877,
+     "min": 1.737947261619243,
+     "min_is_dropout": false,
+     "set_min": 1.737947261619243
+    },
+    "local_worst": {
+     "dropout_output": 3.3590799408998837,
+     "margin_v": 1.4189984001057732,
+     "max": 1.9400815407941105,
+     "min": 1.7338771289391877,
+     "min_is_dropout": false,
+     "set_min": 1.7338771289391877
+    }
+   },
+   "how": "set-point corners (regulators.json headroom.cases) with the lowest value the smaller of the set-point minimum and Vin_min less the maximum dropout, what the unit gives when its input is too low",
+   "kind": "ldo",
+   "net": "/1V8",
+   "rail": "1V8",
+   "source": "U23",
+   "text": "U23 LD39200 adjustable",
+   "typ": 1.8342245989304813
+  },
+  "3V0": {
+   "cases": {
+    "ambient": {
+     "dropout_output": 3.410836535478838,
+     "margin_v": 0.35083653547883786,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "set_min": 2.94
+    },
+    "local_typ": {
+     "dropout_output": 3.369361658765635,
+     "margin_v": 0.30936165876563493,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "set_min": 2.94
+    },
+    "local_worst": {
+     "dropout_output": 3.3590799408998837,
+     "margin_v": 0.29907994089988366,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "set_min": 2.94
+    }
+   },
+   "how": "set-point corners (regulators.json headroom.cases) with the lowest value the smaller of the set-point minimum and Vin_min less the maximum dropout, what the unit gives when its input is too low",
+   "kind": "ldo",
+   "net": "/3V0",
+   "rail": "3V0",
+   "source": "U20",
+   "text": "U20 LP5907-3.0",
+   "typ": 3.0
+  },
+  "3V3A": {
+   "cases": {
+    "ambient": {
+     "dropout_output": 3.410836535478838,
+     "margin_v": -0.07609990591783777,
+     "max": 3.4869364413966757,
+     "min": 3.1854547850156605,
+     "min_is_dropout": false,
+     "set_min": 3.1854547850156605
+    },
+    "local_typ": {
+     "dropout_output": 3.369361658765635,
+     "margin_v": -0.158689335582054,
+     "max": 3.528050994347689,
+     "min": 3.14871083138969,
+     "min_is_dropout": false,
+     "set_min": 3.14871083138969
+    },
+    "local_worst": {
+     "dropout_output": 3.3590799408998837,
+     "margin_v": -0.1788848099537419,
+     "max": 3.5379647508536256,
+     "min": 3.1400002961484823,
+     "min_is_dropout": false,
+     "set_min": 3.1400002961484823
+    }
+   },
+   "how": "set-point corners (regulators.json headroom.cases) with the lowest value the smaller of the set-point minimum and Vin_min less the maximum dropout, what the unit gives when its input is too low",
+   "kind": "ldo",
+   "net": "/3V3A",
+   "rail": "3V3A",
+   "source": "U24",
+   "text": "U24 LD39200 adjustable",
+   "typ": 3.3333333333333335
+  },
+  "3V3D": {
+   "cases": {
+    "ambient": {
+     "dropout_output": 3.410836535478838,
+     "margin_v": 0.04483653547883826,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "set_min": 3.234
+    },
+    "local_typ": {
+     "dropout_output": 3.369361658765635,
+     "margin_v": 0.0033616587656353225,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "set_min": 3.234
+    },
+    "local_worst": {
+     "dropout_output": 3.3590799408998837,
+     "margin_v": -0.0069200591001159495,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "set_min": 3.234
+    }
+   },
+   "how": "set-point corners (regulators.json headroom.cases) with the lowest value the smaller of the set-point minimum and Vin_min less the maximum dropout, what the unit gives when its input is too low",
+   "kind": "ldo",
+   "net": "/3V3D",
+   "rail": "3V3D",
+   "source": "U25",
+   "text": "U25 LD39200 3.3 V",
+   "typ": 3.3
+  },
+  "3V8": {
+   "cases": {
+    "ambient": {
+     "max": 3.9617663894101565,
+     "min": 3.660836535478838,
+     "min_is_dropout": false
+    },
+    "local_typ": {
+     "max": 4.007676658105837,
+     "min": 3.619361658765635,
+     "min_is_dropout": false
+    },
+    "local_worst": {
+     "max": 4.019253064660105,
+     "min": 3.6090799408998837,
+     "min_is_dropout": false
+    }
+   },
+   "how": "the buck at Vfb and divider minimum / maximum (bucks.json by_case), less / plus half its output ripple (worst case of that case)",
+   "kind": "buck",
+   "net": "/3V8",
+   "rail": "3V8",
+   "source": "U18",
+   "text": "U18 LMR51420",
+   "typ": 3.8085561497326204
+  },
+  "5V": {
+   "cases": {
+    "ambient": {
+     "dropout_output": 5.124614908023824,
+     "margin_v": -0.11227359889736555,
+     "max": 5.23688850692119,
+     "min": 4.7721695109101665,
+     "min_is_dropout": false,
+     "set_min": 4.7721695109101665
+    },
+    "local_typ": {
+     "dropout_output": 5.0574364635359315,
+     "margin_v": -0.24800311245532836,
+     "max": 5.30543957599126,
+     "min": 4.710931337389531,
+     "min_is_dropout": false,
+     "set_min": 4.710931337389531
+    },
+    "local_worst": {
+     "dropout_output": 5.0439627752014635,
+     "margin_v": -0.27396064934841124,
+     "max": 5.317923424549875,
+     "min": 4.699967241865237,
+     "min_is_dropout": false,
+     "set_min": 4.699967241865237
+    }
+   },
+   "how": "set-point corners (regulators.json headroom.cases) with the lowest value the smaller of the set-point minimum and Vin_min less the maximum dropout, what the unit gives when its input is too low",
+   "kind": "ldo",
+   "net": "/5V",
+   "rail": "5V",
+   "source": "U22",
+   "text": "U22 LD39200 adjustable",
+   "typ": 5.0
+  },
+  "5V6": {
+   "cases": {
+    "ambient": {
+     "max": 5.833941316594859,
+     "min": 5.374614908023824,
+     "min_is_dropout": false
+    },
+    "local_typ": {
+     "max": 5.9083442735080105,
+     "min": 5.3074364635359315,
+     "min_is_dropout": false
+    },
+    "local_worst": {
+     "max": 5.923522825129518,
+     "min": 5.2939627752014635,
+     "min_is_dropout": false
+    }
+   },
+   "how": "the buck at Vfb and divider minimum / maximum (bucks.json by_case), less / plus half its output ripple (worst case of that case)",
+   "kind": "buck",
+   "net": "/power/5V6",
+   "rail": "5V6",
+   "source": "U19",
+   "text": "U19 LMR51420",
+   "typ": 5.6000000000000005
+  },
+  "ADC 3V0": {
+   "cases": {
+    "ambient": {
+     "dropout_output": 3.410836535478838,
+     "margin_v": 0.35083653547883786,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "set_min": 2.94
+    },
+    "local_typ": {
+     "dropout_output": 3.369361658765635,
+     "margin_v": 0.30936165876563493,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "set_min": 2.94
+    },
+    "local_worst": {
+     "dropout_output": 3.3590799408998837,
+     "margin_v": 0.29907994089988366,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "set_min": 2.94
+    }
+   },
+   "how": "set-point corners (regulators.json headroom.cases) with the lowest value the smaller of the set-point minimum and Vin_min less the maximum dropout, what the unit gives when its input is too low",
+   "kind": "ldo",
+   "net": "/fpga/adc/3V0",
+   "rail": "ADC 3V0",
+   "source": "U39",
+   "text": "U39 LP5907-3.0",
+   "typ": 3.0
+  }
+ },
+ "rows": [
+  {
+   "abs": {
+    "max": 38.0,
+    "min": null,
+    "src": [
+     "ti-lmr51420-datasheet",
+     4,
+     "7.1 absolute maximum VIN -0.3 to 38 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 25.4,
+     "margin_hi": 23.4,
+     "margin_lo": 6.879575999999998,
+     "max": 12.600000000000001,
+     "min": 11.379575999999998,
+     "min_is_dropout": false,
+     "min_pin": 11.379575999999998,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 25.4,
+     "margin_hi": 23.4,
+     "margin_lo": 6.879575999999998,
+     "max": 12.600000000000001,
+     "min": 11.379575999999998,
+     "min_is_dropout": false,
+     "min_pin": 11.379575999999998,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 25.4,
+     "margin_hi": 23.4,
+     "margin_lo": 6.879575999999998,
+     "max": 12.600000000000001,
+     "min": 11.379575999999998,
+     "min_is_dropout": false,
+     "min_pin": 11.379575999999998,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 26.0,
+     "margin_hi": 24.0,
+     "margin_lo": 7.5,
+     "max": 12.0,
+     "min": 12.0,
+     "min_pin": 12.0,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "LMR51420YFDDCR",
+   "note": "",
+   "pins": [
+    "3",
+    "5"
+   ],
+   "rail": "12V",
+   "rec": {
+    "max": 36.0,
+    "min": 4.5,
+    "src": [
+     "ti-lmr51420-datasheet",
+     4,
+     "7.3 recommended operating conditions: VIN to GND 4.5 to 36 V"
+    ]
+   },
+   "ref": "U17",
+   "source": "FB11",
+   "verdict": "inside",
+   "what": "LMR51420 VIN"
+  },
+  {
+   "abs": {
+    "max": 38.0,
+    "min": null,
+    "src": [
+     "ti-lmr51420-datasheet",
+     4,
+     "7.1 absolute maximum VIN -0.3 to 38 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 25.4,
+     "margin_hi": 23.4,
+     "margin_lo": 6.879575999999998,
+     "max": 12.600000000000001,
+     "min": 11.379575999999998,
+     "min_is_dropout": false,
+     "min_pin": 11.379575999999998,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 25.4,
+     "margin_hi": 23.4,
+     "margin_lo": 6.879575999999998,
+     "max": 12.600000000000001,
+     "min": 11.379575999999998,
+     "min_is_dropout": false,
+     "min_pin": 11.379575999999998,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 25.4,
+     "margin_hi": 23.4,
+     "margin_lo": 6.879575999999998,
+     "max": 12.600000000000001,
+     "min": 11.379575999999998,
+     "min_is_dropout": false,
+     "min_pin": 11.379575999999998,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 26.0,
+     "margin_hi": 24.0,
+     "margin_lo": 7.5,
+     "max": 12.0,
+     "min": 12.0,
+     "min_pin": 12.0,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "LMR51420YFDDCR",
+   "note": "",
+   "pins": [
+    "3",
+    "5"
+   ],
+   "rail": "12V",
+   "rec": {
+    "max": 36.0,
+    "min": 4.5,
+    "src": [
+     "ti-lmr51420-datasheet",
+     4,
+     "7.3 recommended operating conditions: VIN to GND 4.5 to 36 V"
+    ]
+   },
+   "ref": "U18",
+   "source": "FB11",
+   "verdict": "inside",
+   "what": "LMR51420 VIN"
+  },
+  {
+   "abs": {
+    "max": 38.0,
+    "min": null,
+    "src": [
+     "ti-lmr51420-datasheet",
+     4,
+     "7.1 absolute maximum VIN -0.3 to 38 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 25.4,
+     "margin_hi": 23.4,
+     "margin_lo": 6.879575999999998,
+     "max": 12.600000000000001,
+     "min": 11.379575999999998,
+     "min_is_dropout": false,
+     "min_pin": 11.379575999999998,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 25.4,
+     "margin_hi": 23.4,
+     "margin_lo": 6.879575999999998,
+     "max": 12.600000000000001,
+     "min": 11.379575999999998,
+     "min_is_dropout": false,
+     "min_pin": 11.379575999999998,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 25.4,
+     "margin_hi": 23.4,
+     "margin_lo": 6.879575999999998,
+     "max": 12.600000000000001,
+     "min": 11.379575999999998,
+     "min_is_dropout": false,
+     "min_pin": 11.379575999999998,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 26.0,
+     "margin_hi": 24.0,
+     "margin_lo": 7.5,
+     "max": 12.0,
+     "min": 12.0,
+     "min_pin": 12.0,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "LMR51420YFDDCR",
+   "note": "",
+   "pins": [
+    "3",
+    "5"
+   ],
+   "rail": "12V",
+   "rec": {
+    "max": 36.0,
+    "min": 4.5,
+    "src": [
+     "ti-lmr51420-datasheet",
+     4,
+     "7.3 recommended operating conditions: VIN to GND 4.5 to 36 V"
+    ]
+   },
+   "ref": "U19",
+   "source": "FB11",
+   "verdict": "inside",
+   "what": "LMR51420 VIN"
+  },
+  {
+   "abs": {
+    "max": 36.0,
+    "min": null,
+    "src": [
+     "ti-tps7a49-datasheet",
+     5,
+     "6.1 absolute maximum IN pin to GND -0.3 to 36 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 23.4,
+     "margin_hi": 22.4,
+     "margin_lo": 8.379575999999998,
+     "max": 12.600000000000001,
+     "min": 11.379575999999998,
+     "min_is_dropout": false,
+     "min_pin": 11.379575999999998,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 23.4,
+     "margin_hi": 22.4,
+     "margin_lo": 8.379575999999998,
+     "max": 12.600000000000001,
+     "min": 11.379575999999998,
+     "min_is_dropout": false,
+     "min_pin": 11.379575999999998,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 23.4,
+     "margin_hi": 22.4,
+     "margin_lo": 8.379575999999998,
+     "max": 12.600000000000001,
+     "min": 11.379575999999998,
+     "min_is_dropout": false,
+     "min_pin": 11.379575999999998,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 24.0,
+     "margin_hi": 23.0,
+     "margin_lo": 9.0,
+     "max": 12.0,
+     "min": 12.0,
+     "min_pin": 12.0,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "TPS7A4901DGNR",
+   "note": "",
+   "pins": [
+    "5",
+    "8"
+   ],
+   "rail": "12V",
+   "rec": {
+    "max": 35.0,
+    "min": 3.0,
+    "src": [
+     "ti-tps7a49-datasheet",
+     5,
+     "6.3 recommended VIN 3 to 35 V"
+    ]
+   },
+   "ref": "U21",
+   "source": "FB11",
+   "verdict": "inside",
+   "what": "TPS7A4901 IN"
+  },
+  {
+   "abs": {
+    "max": 40.0,
+    "min": null,
+    "src": [
+     "ti-tlv172-datasheet",
+     7,
+     "7.1 absolute maximum supply voltage 40 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 29.365597520630338,
+     "margin_hi": 25.365597520630338,
+     "margin_lo": 5.082448366972018,
+     "max": 10.63440247936966,
+     "min": 9.582448366972018,
+     "min_is_dropout": false,
+     "min_pin": 9.582448366972018,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 29.23942286807354,
+     "margin_hi": 25.23942286807354,
+     "margin_lo": 4.970878803813973,
+     "max": 10.76057713192646,
+     "min": 9.470878803813973,
+     "min_is_dropout": false,
+     "min_pin": 9.470878803813973,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 29.20426384027356,
+     "margin_hi": 25.20426384027356,
+     "margin_lo": 4.9403136514875925,
+     "max": 10.795736159726442,
+     "min": 9.440313651487592,
+     "min_is_dropout": false,
+     "min_pin": 9.440313651487592,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 29.902,
+     "margin_hi": 25.902,
+     "margin_lo": 5.597999999999999,
+     "max": 10.097999999999999,
+     "min": 10.097999999999999,
+     "min_pin": 10.097999999999999,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "TLV172IDCKT",
+   "note": "",
+   "pins": [
+    "5"
+   ],
+   "rail": "10V",
+   "rec": {
+    "max": 36.0,
+    "min": 4.5,
+    "src": [
+     "ti-tlv172-datasheet",
+     7,
+     "7.3 recommended single-supply voltage 4.5 to 36 V"
+    ]
+   },
+   "ref": "U7",
+   "source": "U21",
+   "verdict": "inside",
+   "what": "TLV172 V+"
+  },
+  {
+   "abs": {
+    "max": 1.1,
+    "min": null,
+    "src": [
+     "amd-ds181-artix7-datasheet",
+     1,
+     "Table 1 absolute maximum VCCINT and VCCBRAM -0.5 to 1.1 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 0.0644324370804723,
+     "margin_hi": 0.01443243708047226,
+     "margin_lo": 0.031130625009356927,
+     "max": 1.0355675629195278,
+     "min": 0.9811306250093569,
+     "min_is_dropout": false,
+     "min_pin": 0.9811306250093569,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 0.05856740436551755,
+     "margin_hi": 0.008567404365517506,
+     "margin_lo": 0.025832420044864413,
+     "max": 1.0414325956344825,
+     "min": 0.9758324200448644,
+     "min_is_dropout": false,
+     "min_pin": 0.9758324200448644,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 0.05712099825234507,
+     "margin_hi": 0.007120998252345023,
+     "margin_lo": 0.024547823239353006,
+     "max": 1.042879001747655,
+     "min": 0.974547823239353,
+     "min_is_dropout": false,
+     "min_pin": 0.974547823239353,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 0.09200000000000008,
+     "margin_hi": 0.04200000000000004,
+     "margin_lo": 0.05800000000000005,
+     "max": 1.008,
+     "min": 1.008,
+     "min_pin": 1.008,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "XC7A100T-1FTG256I",
+   "note": "",
+   "pins": [
+    "F7",
+    "F9",
+    "G6",
+    "H9",
+    "J6",
+    "K9",
+    "L8",
+    "E10",
+    "F11"
+   ],
+   "rail": "1V0",
+   "rec": {
+    "max": 1.05,
+    "min": 0.95,
+    "src": [
+     "amd-ds181-artix7-datasheet",
+     2,
+     "Table 2: VCCINT and VCCBRAM for -1 devices 0.95 min / 1.00 typ / 1.05 max V"
+    ]
+   },
+   "ref": "U30",
+   "source": "U17",
+   "verdict": "inside",
+   "what": "XC7A100T-1 VCCINT and VCCBRAM"
+  },
+  {
+   "abs": {
+    "max": 7.0,
+    "min": null,
+    "src": [
+     "ti-tps3808-datasheet",
+     5,
+     "6.1 absolute maximum VSENSE -0.3 to 7 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 5.964432437080472,
+     "margin_hi": 5.464432437080472,
+     "margin_lo": 0.9811306250093569,
+     "max": 1.0355675629195278,
+     "min": 0.9811306250093569,
+     "min_is_dropout": false,
+     "min_pin": 0.9811306250093569,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 5.9585674043655175,
+     "margin_hi": 5.4585674043655175,
+     "margin_lo": 0.9758324200448644,
+     "max": 1.0414325956344825,
+     "min": 0.9758324200448644,
+     "min_is_dropout": false,
+     "min_pin": 0.9758324200448644,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 5.9571209982523445,
+     "margin_hi": 5.4571209982523445,
+     "margin_lo": 0.974547823239353,
+     "max": 1.042879001747655,
+     "min": 0.974547823239353,
+     "min_is_dropout": false,
+     "min_pin": 0.974547823239353,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 5.992,
+     "margin_hi": 5.492,
+     "margin_lo": 1.008,
+     "max": 1.008,
+     "min": 1.008,
+     "min_pin": 1.008,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "TPS3808G09DBVR",
+   "note": "",
+   "pins": [
+    "5"
+   ],
+   "rail": "1V0",
+   "rec": {
+    "max": 6.5,
+    "min": 0.0,
+    "src": [
+     "ti-tps3808-datasheet",
+     5,
+     "6.3 recommended VSENSE 0 to 6.5 V"
+    ]
+   },
+   "ref": "U50",
+   "source": "U17",
+   "verdict": "inside",
+   "what": "TPS3808G09 SENSE (1V0 supervisor)"
+  },
+  {
+   "abs": {
+    "max": 6.0,
+    "min": null,
+    "src": [
+     "ti-lp5907-datasheet",
+     4,
+     "5.1 absolute maximum VIN -0.3 to 6 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 2.0382336105898435,
+     "margin_hi": 1.5382336105898435,
+     "margin_lo": 1.4608365354788377,
+     "max": 3.9617663894101565,
+     "min": 3.660836535478838,
+     "min_is_dropout": false,
+     "min_pin": 3.660836535478838,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 1.9923233418941626,
+     "margin_hi": 1.4923233418941626,
+     "margin_lo": 1.4193616587656348,
+     "max": 4.007676658105837,
+     "min": 3.619361658765635,
+     "min_is_dropout": false,
+     "min_pin": 3.619361658765635,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 1.9807469353398952,
+     "margin_hi": 1.4807469353398952,
+     "margin_lo": 1.4090799408998835,
+     "max": 4.019253064660105,
+     "min": 3.6090799408998837,
+     "min_is_dropout": false,
+     "min_pin": 3.6090799408998837,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 2.1914438502673796,
+     "margin_hi": 1.6914438502673796,
+     "margin_lo": 1.6085561497326202,
+     "max": 3.8085561497326204,
+     "min": 3.8085561497326204,
+     "min_pin": 3.8085561497326204,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "LP5907MFX-3.0/NOPB",
+   "note": "",
+   "pins": [
+    "1",
+    "3"
+   ],
+   "rail": "3V8",
+   "rec": {
+    "max": 5.5,
+    "min": 2.2,
+    "src": [
+     "ti-lp5907-datasheet",
+     4,
+     "5.3 recommended VIN 2.2 to 5.5 V"
+    ]
+   },
+   "ref": "U20",
+   "source": "U18",
+   "verdict": "inside",
+   "what": "LP5907 IN"
+  },
+  {
+   "abs": {
+    "max": 6.0,
+    "min": null,
+    "src": [
+     "ti-lp5907-datasheet",
+     4,
+     "5.1 absolute maximum VIN -0.3 to 6 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 2.0382336105898435,
+     "margin_hi": 1.5382336105898435,
+     "margin_lo": 1.4608365354788377,
+     "max": 3.9617663894101565,
+     "min": 3.660836535478838,
+     "min_is_dropout": false,
+     "min_pin": 3.660836535478838,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 1.9923233418941626,
+     "margin_hi": 1.4923233418941626,
+     "margin_lo": 1.4193616587656348,
+     "max": 4.007676658105837,
+     "min": 3.619361658765635,
+     "min_is_dropout": false,
+     "min_pin": 3.619361658765635,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 1.9807469353398952,
+     "margin_hi": 1.4807469353398952,
+     "margin_lo": 1.4090799408998835,
+     "max": 4.019253064660105,
+     "min": 3.6090799408998837,
+     "min_is_dropout": false,
+     "min_pin": 3.6090799408998837,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 2.1914438502673796,
+     "margin_hi": 1.6914438502673796,
+     "margin_lo": 1.6085561497326202,
+     "max": 3.8085561497326204,
+     "min": 3.8085561497326204,
+     "min_pin": 3.8085561497326204,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "LP5907MFX-3.0/NOPB",
+   "note": "",
+   "pins": [
+    "1",
+    "3"
+   ],
+   "rail": "3V8",
+   "rec": {
+    "max": 5.5,
+    "min": 2.2,
+    "src": [
+     "ti-lp5907-datasheet",
+     4,
+     "5.3 recommended VIN 2.2 to 5.5 V"
+    ]
+   },
+   "ref": "U39",
+   "source": "U18",
+   "verdict": "inside",
+   "what": "LP5907 IN"
+  },
+  {
+   "abs": {
+    "max": 7.0,
+    "min": null,
+    "src": [
+     "st-ld39200-datasheet",
+     5,
+     "Table 3 absolute maximum VIN -0.3 to 7 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 3.0382336105898435,
+     "margin_hi": 2.0382336105898435,
+     "margin_lo": 2.410836535478838,
+     "max": 3.9617663894101565,
+     "min": 3.660836535478838,
+     "min_is_dropout": false,
+     "min_pin": 3.660836535478838,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 2.9923233418941626,
+     "margin_hi": 1.9923233418941626,
+     "margin_lo": 2.369361658765635,
+     "max": 4.007676658105837,
+     "min": 3.619361658765635,
+     "min_is_dropout": false,
+     "min_pin": 3.619361658765635,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 2.980746935339895,
+     "margin_hi": 1.9807469353398952,
+     "margin_lo": 2.3590799408998837,
+     "max": 4.019253064660105,
+     "min": 3.6090799408998837,
+     "min_is_dropout": false,
+     "min_pin": 3.6090799408998837,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 3.1914438502673796,
+     "margin_hi": 2.1914438502673796,
+     "margin_lo": 2.5585561497326204,
+     "max": 3.8085561497326204,
+     "min": 3.8085561497326204,
+     "min_pin": 3.8085561497326204,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "LD39200DPUR",
+   "note": "",
+   "pins": [
+    "7",
+    "8"
+   ],
+   "rail": "3V8",
+   "rec": {
+    "max": 6.0,
+    "min": 1.25,
+    "src": [
+     "st-ld39200-datasheet",
+     6,
+     "Table 5 operating input voltage range 1.25 to 6.0 V"
+    ]
+   },
+   "ref": "U23",
+   "source": "U18",
+   "verdict": "inside",
+   "what": "LD39200 IN"
+  },
+  {
+   "abs": {
+    "max": 7.0,
+    "min": null,
+    "src": [
+     "st-ld39200-datasheet",
+     5,
+     "Table 3 absolute maximum VIN -0.3 to 7 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 3.0382336105898435,
+     "margin_hi": 2.0382336105898435,
+     "margin_lo": 2.410836535478838,
+     "max": 3.9617663894101565,
+     "min": 3.660836535478838,
+     "min_is_dropout": false,
+     "min_pin": 3.660836535478838,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 2.9923233418941626,
+     "margin_hi": 1.9923233418941626,
+     "margin_lo": 2.369361658765635,
+     "max": 4.007676658105837,
+     "min": 3.619361658765635,
+     "min_is_dropout": false,
+     "min_pin": 3.619361658765635,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 2.980746935339895,
+     "margin_hi": 1.9807469353398952,
+     "margin_lo": 2.3590799408998837,
+     "max": 4.019253064660105,
+     "min": 3.6090799408998837,
+     "min_is_dropout": false,
+     "min_pin": 3.6090799408998837,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 3.1914438502673796,
+     "margin_hi": 2.1914438502673796,
+     "margin_lo": 2.5585561497326204,
+     "max": 3.8085561497326204,
+     "min": 3.8085561497326204,
+     "min_pin": 3.8085561497326204,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "LD39200DPUR",
+   "note": "",
+   "pins": [
+    "6",
+    "7",
+    "8"
+   ],
+   "rail": "3V8",
+   "rec": {
+    "max": 6.0,
+    "min": 1.25,
+    "src": [
+     "st-ld39200-datasheet",
+     6,
+     "Table 5 operating input voltage range 1.25 to 6.0 V"
+    ]
+   },
+   "ref": "U24",
+   "source": "U18",
+   "verdict": "inside",
+   "what": "LD39200 IN"
+  },
+  {
+   "abs": {
+    "max": 7.0,
+    "min": null,
+    "src": [
+     "st-ld39200-datasheet",
+     5,
+     "Table 3 absolute maximum VIN -0.3 to 7 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 3.0382336105898435,
+     "margin_hi": 2.0382336105898435,
+     "margin_lo": 2.410836535478838,
+     "max": 3.9617663894101565,
+     "min": 3.660836535478838,
+     "min_is_dropout": false,
+     "min_pin": 3.660836535478838,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 2.9923233418941626,
+     "margin_hi": 1.9923233418941626,
+     "margin_lo": 2.369361658765635,
+     "max": 4.007676658105837,
+     "min": 3.619361658765635,
+     "min_is_dropout": false,
+     "min_pin": 3.619361658765635,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 2.980746935339895,
+     "margin_hi": 1.9807469353398952,
+     "margin_lo": 2.3590799408998837,
+     "max": 4.019253064660105,
+     "min": 3.6090799408998837,
+     "min_is_dropout": false,
+     "min_pin": 3.6090799408998837,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 3.1914438502673796,
+     "margin_hi": 2.1914438502673796,
+     "margin_lo": 2.5585561497326204,
+     "max": 3.8085561497326204,
+     "min": 3.8085561497326204,
+     "min_pin": 3.8085561497326204,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "LD39200PU33R",
+   "note": "",
+   "pins": [
+    "6"
+   ],
+   "rail": "3V8",
+   "rec": {
+    "max": 6.0,
+    "min": 1.25,
+    "src": [
+     "st-ld39200-datasheet",
+     6,
+     "Table 5 operating input voltage range 1.25 to 6.0 V (Table 6, p7, gives the fixed version's range the same)"
+    ]
+   },
+   "ref": "U25",
+   "source": "U18",
+   "verdict": "inside",
+   "what": "LD39200 IN (3.3 V fixed)"
+  },
+  {
+   "abs": {
+    "max": 7.0,
+    "min": null,
+    "src": [
+     "ti-tps3808-datasheet",
+     5,
+     "6.1 absolute maximum VDD -0.3 to 7 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 3.0382336105898435,
+     "margin_hi": 2.5382336105898435,
+     "margin_lo": 1.960836535478838,
+     "max": 3.9617663894101565,
+     "min": 3.660836535478838,
+     "min_is_dropout": false,
+     "min_pin": 3.660836535478838,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 2.9923233418941626,
+     "margin_hi": 2.4923233418941626,
+     "margin_lo": 1.919361658765635,
+     "max": 4.007676658105837,
+     "min": 3.619361658765635,
+     "min_is_dropout": false,
+     "min_pin": 3.619361658765635,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 2.980746935339895,
+     "margin_hi": 2.480746935339895,
+     "margin_lo": 1.9090799408998838,
+     "max": 4.019253064660105,
+     "min": 3.6090799408998837,
+     "min_is_dropout": false,
+     "min_pin": 3.6090799408998837,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 3.1914438502673796,
+     "margin_hi": 2.6914438502673796,
+     "margin_lo": 2.10855614973262,
+     "max": 3.8085561497326204,
+     "min": 3.8085561497326204,
+     "min_pin": 3.8085561497326204,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "TPS3808G09DBVR",
+   "note": "",
+   "pins": [
+    "6"
+   ],
+   "rail": "3V8",
+   "rec": {
+    "max": 6.5,
+    "min": 1.7,
+    "src": [
+     "ti-tps3808-datasheet",
+     5,
+     "6.3 recommended VDD input supply range 1.7 to 6.5 V"
+    ]
+   },
+   "ref": "U50",
+   "source": "U18",
+   "verdict": "inside",
+   "what": "TPS3808G09 VDD"
+  },
+  {
+   "abs": {
+    "max": 7.0,
+    "min": null,
+    "src": [
+     "ti-tps3808-datasheet",
+     5,
+     "6.1 absolute maximum VDD -0.3 to 7 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 3.0382336105898435,
+     "margin_hi": 2.5382336105898435,
+     "margin_lo": 1.960836535478838,
+     "max": 3.9617663894101565,
+     "min": 3.660836535478838,
+     "min_is_dropout": false,
+     "min_pin": 3.660836535478838,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 2.9923233418941626,
+     "margin_hi": 2.4923233418941626,
+     "margin_lo": 1.919361658765635,
+     "max": 4.007676658105837,
+     "min": 3.619361658765635,
+     "min_is_dropout": false,
+     "min_pin": 3.619361658765635,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 2.980746935339895,
+     "margin_hi": 2.480746935339895,
+     "margin_lo": 1.9090799408998838,
+     "max": 4.019253064660105,
+     "min": 3.6090799408998837,
+     "min_is_dropout": false,
+     "min_pin": 3.6090799408998837,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 3.1914438502673796,
+     "margin_hi": 2.6914438502673796,
+     "margin_lo": 2.10855614973262,
+     "max": 3.8085561497326204,
+     "min": 3.8085561497326204,
+     "min_pin": 3.8085561497326204,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "TPS3808G18DBVR",
+   "note": "",
+   "pins": [
+    "6"
+   ],
+   "rail": "3V8",
+   "rec": {
+    "max": 6.5,
+    "min": 1.7,
+    "src": [
+     "ti-tps3808-datasheet",
+     5,
+     "6.3 recommended VDD input supply range 1.7 to 6.5 V"
+    ]
+   },
+   "ref": "U51",
+   "source": "U18",
+   "verdict": "inside",
+   "what": "TPS3808G18 VDD"
+  },
+  {
+   "abs": {
+    "max": 7.0,
+    "min": null,
+    "src": [
+     "st-ld39200-datasheet",
+     5,
+     "Table 3 absolute maximum VIN -0.3 to 7 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 1.166058683405141,
+     "margin_hi": 0.16605868340514096,
+     "margin_lo": 4.124614908023824,
+     "max": 5.833941316594859,
+     "min": 5.374614908023824,
+     "min_is_dropout": false,
+     "min_pin": 5.374614908023824,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 1.0916557264919895,
+     "margin_hi": 0.0916557264919895,
+     "margin_lo": 4.0574364635359315,
+     "max": 5.9083442735080105,
+     "min": 5.3074364635359315,
+     "min_is_dropout": false,
+     "min_pin": 5.3074364635359315,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 1.0764771748704822,
+     "margin_hi": 0.07647717487048222,
+     "margin_lo": 4.0439627752014635,
+     "max": 5.923522825129518,
+     "min": 5.2939627752014635,
+     "min_is_dropout": false,
+     "min_pin": 5.2939627752014635,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 1.3999999999999995,
+     "margin_hi": 0.39999999999999947,
+     "margin_lo": 4.3500000000000005,
+     "max": 5.6000000000000005,
+     "min": 5.6000000000000005,
+     "min_pin": 5.6000000000000005,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "LD39200DPUR",
+   "note": "",
+   "pins": [
+    "6",
+    "7",
+    "8"
+   ],
+   "rail": "5V6",
+   "rec": {
+    "max": 6.0,
+    "min": 1.25,
+    "src": [
+     "st-ld39200-datasheet",
+     6,
+     "Table 5 operating input voltage range 1.25 to 6.0 V"
+    ]
+   },
+   "ref": "U22",
+   "source": "U19",
+   "verdict": "inside",
+   "what": "LD39200 IN"
+  },
+  {
+   "abs": {
+    "max": 5.5,
+    "min": null,
+    "src": [
+     "adi-adl5802-datasheet",
+     5,
+     "Table 2 absolute maximum supply voltage VPOS 5.5 V"
+    ]
+   },
+   "bead": "FB13",
+   "bead_current_a": 0.3,
+   "bead_drop_v": 0.054,
+   "bead_how": "FB13: 180 mohm max x 300 mA",
+   "cases": {
+    "ambient": {
+     "margin_abs": 0.2631114930788101,
+     "margin_hi": 0.0131114930788101,
+     "margin_lo": -0.03183048908983377,
+     "max": 5.23688850692119,
+     "min": 4.7721695109101665,
+     "min_is_dropout": false,
+     "min_pin": 4.718169510910166,
+     "verdict": "below the recommended minimum"
+    },
+    "local_typ": {
+     "margin_abs": 0.19456042400874018,
+     "margin_hi": -0.055439575991259815,
+     "margin_lo": -0.09306866261046931,
+     "max": 5.30543957599126,
+     "min": 4.710931337389531,
+     "min_is_dropout": false,
+     "min_pin": 4.656931337389531,
+     "verdict": "above the recommended maximum; below the recommended minimum"
+    },
+    "local_worst": {
+     "margin_abs": 0.18207657545012523,
+     "margin_hi": -0.06792342454987477,
+     "margin_lo": -0.10403275813476309,
+     "max": 5.317923424549875,
+     "min": 4.699967241865237,
+     "min_is_dropout": false,
+     "min_pin": 4.645967241865237,
+     "verdict": "above the recommended maximum; below the recommended minimum"
+    },
+    "typ": {
+     "margin_abs": 0.5,
+     "margin_hi": 0.25,
+     "margin_lo": 0.25,
+     "max": 5.0,
+     "min": 5.0,
+     "min_pin": 5.0,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [
+    "ambient",
+    "local_typ",
+    "local_worst"
+   ],
+   "headline": "above the recommended maximum; below the recommended minimum",
+   "mpn": "ADL5802ACPZ-R7",
+   "note": "",
+   "pins": [
+    "6",
+    "13",
+    "24"
+   ],
+   "rail": "5V",
+   "rec": {
+    "max": 5.25,
+    "min": 4.75,
+    "src": [
+     "adi-adl5802-datasheet",
+     3,
+     "Power interface: supply voltage 4.75 min / 5 typ / 5.25 max V"
+    ]
+   },
+   "ref": "U29",
+   "source": "U22",
+   "verdict": "above the recommended maximum; below the recommended minimum",
+   "what": "ADL5802 mixer VPOS"
+  },
+  {
+   "abs": {
+    "max": 6.0,
+    "min": null,
+    "src": [
+     "qorvo-qpa9501-datasheet",
+     2,
+     "Absolute maximum ratings: device voltage +6.0 V"
+    ]
+   },
+   "bead": "FB4",
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "BLM18KG221SN1D has no sheet on file (finding T3)",
+   "cases": {
+    "ambient": {
+     "margin_abs": 0.7631114930788101,
+     "margin_hi": 0.2631114930788101,
+     "margin_lo": 1.6221695109101666,
+     "max": 5.23688850692119,
+     "min": 4.7721695109101665,
+     "min_is_dropout": false,
+     "min_pin": 4.7721695109101665,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 0.6945604240087402,
+     "margin_hi": 0.19456042400874018,
+     "margin_lo": 1.560931337389531,
+     "max": 5.30543957599126,
+     "min": 4.710931337389531,
+     "min_is_dropout": false,
+     "min_pin": 4.710931337389531,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 0.6820765754501252,
+     "margin_hi": 0.18207657545012523,
+     "margin_lo": 1.5499672418652373,
+     "max": 5.317923424549875,
+     "min": 4.699967241865237,
+     "min_is_dropout": false,
+     "min_pin": 4.699967241865237,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 1.0,
+     "margin_hi": 0.5,
+     "margin_lo": 1.85,
+     "max": 5.0,
+     "min": 5.0,
+     "min_pin": 5.0,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "QPA9501TR13",
+   "note": "FB4 (PA bead) has no sheet on file (T3): no bead drop is applied",
+   "pins": [
+    "18",
+    "19",
+    "20"
+   ],
+   "rail": "5V",
+   "rec": {
+    "max": 5.5,
+    "min": 3.15,
+    "src": [
+     "qorvo-qpa9501-datasheet",
+     2,
+     "Recommended operating conditions VCC1, VCC2, VCC3 +3.15 min / +5 typ / +5.5 max V"
+    ]
+   },
+   "ref": "U14",
+   "source": "U22",
+   "verdict": "inside",
+   "what": "QPA9501 PA VCC1 to VCC3"
+  },
+  {
+   "abs": {
+    "max": 5.8,
+    "min": null,
+    "src": [
+     "adi-adf4158-datasheet",
+     7,
+     "Table 4 absolute maximum VP to GND -0.3 to +5.8 V"
+    ]
+   },
+   "bead": "FB2",
+   "bead_current_a": 0.005,
+   "bead_drop_v": 0.0009,
+   "bead_how": "FB2: 180 mohm max x 5 mA",
+   "cases": {
+    "ambient": {
+     "margin_abs": 0.5631114930788099,
+     "margin_hi": 0.2631114930788101,
+     "margin_lo": 1.471269510910167,
+     "max": 5.23688850692119,
+     "min": 4.7721695109101665,
+     "min_is_dropout": false,
+     "min_pin": 4.771269510910167,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 0.49456042400874,
+     "margin_hi": 0.19456042400874018,
+     "margin_lo": 1.4100313373895315,
+     "max": 5.30543957599126,
+     "min": 4.710931337389531,
+     "min_is_dropout": false,
+     "min_pin": 4.710031337389531,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 0.48207657545012506,
+     "margin_hi": 0.18207657545012523,
+     "margin_lo": 1.3990672418652377,
+     "max": 5.317923424549875,
+     "min": 4.699967241865237,
+     "min_is_dropout": false,
+     "min_pin": 4.6990672418652375,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 0.7999999999999998,
+     "margin_hi": 0.5,
+     "margin_lo": 1.7000000000000002,
+     "max": 5.0,
+     "min": 5.0,
+     "min_pin": 5.0,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "ADF4158CCPZ-RL7",
+   "note": "",
+   "pins": [
+    "22"
+   ],
+   "rail": "5V",
+   "rec": {
+    "max": 5.5,
+    "min": 3.3,
+    "src": [
+     "adi-adf4158-datasheet",
+     4,
+     "VP = AVDD to 5.5 V with AVDD up to 3.3 V: the lowest VP that holds for every AVDD is 3.3 V"
+    ]
+   },
+   "ref": "U1",
+   "source": "U22",
+   "verdict": "inside",
+   "what": "ADF4158 VP (charge pump)"
+  },
+  {
+   "abs": {
+    "max": 3.6,
+    "min": null,
+    "src": [
+     "ti-trf37a73-datasheet",
+     4,
+     "6.1 absolute maximum supply input voltage -0.3 to 3.6 V"
+    ]
+   },
+   "bead": "FB5",
+   "bead_current_a": 0.065,
+   "bead_drop_v": 0.0117,
+   "bead_how": "FB5: 180 mohm max x 65 mA",
+   "cases": {
+    "ambient": {
+     "margin_abs": 0.54,
+     "margin_hi": 0.3900000000000001,
+     "margin_lo": -0.07169999999999987,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.9283,
+     "verdict": "below the recommended minimum"
+    },
+    "local_typ": {
+     "margin_abs": 0.54,
+     "margin_hi": 0.3900000000000001,
+     "margin_lo": -0.07169999999999987,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.9283,
+     "verdict": "below the recommended minimum"
+    },
+    "local_worst": {
+     "margin_abs": 0.54,
+     "margin_hi": 0.3900000000000001,
+     "margin_lo": -0.07169999999999987,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.9283,
+     "verdict": "below the recommended minimum"
+    },
+    "typ": {
+     "margin_abs": 0.6000000000000001,
+     "margin_hi": 0.4500000000000002,
+     "margin_lo": 0.0,
+     "max": 3.0,
+     "min": 3.0,
+     "min_pin": 3.0,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [
+    "ambient",
+    "local_typ",
+    "local_worst"
+   ],
+   "headline": "below the recommended minimum",
+   "mpn": "TRF37A73IDSGR",
+   "note": "",
+   "pins": [
+    "1",
+    "7"
+   ],
+   "rail": "3V0",
+   "rec": {
+    "max": 3.45,
+    "min": 3.0,
+    "src": [
+     "ti-trf37a73-datasheet",
+     4,
+     "6.3 recommended supply voltage VCC 3 min / 3.3 nom / 3.45 max V"
+    ]
+   },
+   "ref": "U9",
+   "source": "U20",
+   "verdict": "below the recommended minimum",
+   "what": "TRF37A73 VCC"
+  },
+  {
+   "abs": {
+    "max": 3.6,
+    "min": null,
+    "src": [
+     "ti-trf37a73-datasheet",
+     4,
+     "6.1 absolute maximum supply input voltage -0.3 to 3.6 V"
+    ]
+   },
+   "bead": "FB7",
+   "bead_current_a": 0.065,
+   "bead_drop_v": 0.0117,
+   "bead_how": "FB7: 180 mohm max x 65 mA",
+   "cases": {
+    "ambient": {
+     "margin_abs": 0.54,
+     "margin_hi": 0.3900000000000001,
+     "margin_lo": -0.07169999999999987,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.9283,
+     "verdict": "below the recommended minimum"
+    },
+    "local_typ": {
+     "margin_abs": 0.54,
+     "margin_hi": 0.3900000000000001,
+     "margin_lo": -0.07169999999999987,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.9283,
+     "verdict": "below the recommended minimum"
+    },
+    "local_worst": {
+     "margin_abs": 0.54,
+     "margin_hi": 0.3900000000000001,
+     "margin_lo": -0.07169999999999987,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.9283,
+     "verdict": "below the recommended minimum"
+    },
+    "typ": {
+     "margin_abs": 0.6000000000000001,
+     "margin_hi": 0.4500000000000002,
+     "margin_lo": 0.0,
+     "max": 3.0,
+     "min": 3.0,
+     "min_pin": 3.0,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [
+    "ambient",
+    "local_typ",
+    "local_worst"
+   ],
+   "headline": "below the recommended minimum",
+   "mpn": "TRF37A73IDSGR",
+   "note": "",
+   "pins": [
+    "1",
+    "7"
+   ],
+   "rail": "3V0",
+   "rec": {
+    "max": 3.45,
+    "min": 3.0,
+    "src": [
+     "ti-trf37a73-datasheet",
+     4,
+     "6.3 recommended supply voltage VCC 3 min / 3.3 nom / 3.45 max V"
+    ]
+   },
+   "ref": "U13",
+   "source": "U20",
+   "verdict": "below the recommended minimum",
+   "what": "TRF37A73 VCC"
+  },
+  {
+   "abs": {
+    "max": 3.5,
+    "min": null,
+    "src": [
+     "adi-hmc431lp4-datasheet",
+     3,
+     "Absolute maximum Vcc +3.5 Vdc"
+    ]
+   },
+   "bead": "FB3",
+   "bead_current_a": 0.034,
+   "bead_drop_v": 0.0061200000000000004,
+   "bead_how": "FB3: 180 mohm max x 34 mA",
+   "cases": {
+    "ambient": {
+     "margin_abs": 0.43999999999999995,
+     "margin_hi": 0.18999999999999995,
+     "margin_lo": 0.18387999999999982,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.93388,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 0.43999999999999995,
+     "margin_hi": 0.18999999999999995,
+     "margin_lo": 0.18387999999999982,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.93388,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 0.43999999999999995,
+     "margin_hi": 0.18999999999999995,
+     "margin_lo": 0.18387999999999982,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.93388,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 0.5,
+     "margin_hi": 0.25,
+     "margin_lo": 0.25,
+     "max": 3.0,
+     "min": 3.0,
+     "min_pin": 3.0,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "HMC431LP4E",
+   "note": "",
+   "pins": [
+    "20"
+   ],
+   "rail": "3V0",
+   "rec": {
+    "max": 3.25,
+    "min": 2.75,
+    "src": [
+     "adi-hmc431lp4-datasheet",
+     3,
+     "Typical supply current vs Vcc, 2.75 / 3.0 / 3.25 V: 'the VCO will operate over the full voltage range shown' (no separate recommended range)"
+    ]
+   },
+   "ref": "U10",
+   "source": "U20",
+   "verdict": "inside",
+   "what": "HMC431LP4 VCO Vcc"
+  },
+  {
+   "abs": {
+    "max": 5.5,
+    "min": null,
+    "src": [
+     "skyworks-sky65404-datasheet",
+     2,
+     "Table 2 absolute maximum supply voltage 0 to 5.5 V"
+    ]
+   },
+   "bead": "FB6",
+   "bead_current_a": 0.018,
+   "bead_drop_v": 0.00324,
+   "bead_how": "FB6: 180 mohm max x 18 mA",
+   "cases": {
+    "ambient": {
+     "margin_abs": 2.44,
+     "margin_hi": 1.94,
+     "margin_lo": 0.13676000000000021,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.93676,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 2.44,
+     "margin_hi": 1.94,
+     "margin_lo": 0.13676000000000021,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.93676,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 2.44,
+     "margin_hi": 1.94,
+     "margin_lo": 0.13676000000000021,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.93676,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 2.5,
+     "margin_hi": 2.0,
+     "margin_lo": 0.20000000000000018,
+     "max": 3.0,
+     "min": 3.0,
+     "min_pin": 3.0,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "SKY65404-31",
+   "note": "",
+   "pins": [
+    "6"
+   ],
+   "rail": "3V0",
+   "rec": {
+    "max": 5.0,
+    "min": 2.8,
+    "src": [
+     "skyworks-sky65404-datasheet",
+     2,
+     "Table 3 recommended supply voltage 2.8 min / 3.0 typ / 5.0 max V"
+    ]
+   },
+   "ref": "U11",
+   "source": "U20",
+   "verdict": "inside",
+   "what": "SKY65404-31 VCC"
+  },
+  {
+   "abs": {
+    "max": 5.5,
+    "min": null,
+    "src": [
+     "skyworks-sky65404-datasheet",
+     2,
+     "Table 2 absolute maximum supply voltage 0 to 5.5 V"
+    ]
+   },
+   "bead": "FB8",
+   "bead_current_a": 0.018,
+   "bead_drop_v": 0.00324,
+   "bead_how": "FB8: 180 mohm max x 18 mA",
+   "cases": {
+    "ambient": {
+     "margin_abs": 2.44,
+     "margin_hi": 1.94,
+     "margin_lo": 0.13676000000000021,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.93676,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 2.44,
+     "margin_hi": 1.94,
+     "margin_lo": 0.13676000000000021,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.93676,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 2.44,
+     "margin_hi": 1.94,
+     "margin_lo": 0.13676000000000021,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.93676,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 2.5,
+     "margin_hi": 2.0,
+     "margin_lo": 0.20000000000000018,
+     "max": 3.0,
+     "min": 3.0,
+     "min_pin": 3.0,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "SKY65404-31",
+   "note": "",
+   "pins": [
+    "6"
+   ],
+   "rail": "3V0",
+   "rec": {
+    "max": 5.0,
+    "min": 2.8,
+    "src": [
+     "skyworks-sky65404-datasheet",
+     2,
+     "Table 3 recommended supply voltage 2.8 min / 3.0 typ / 5.0 max V"
+    ]
+   },
+   "ref": "U16",
+   "source": "U20",
+   "verdict": "inside",
+   "what": "SKY65404-31 VCC"
+  },
+  {
+   "abs": {
+    "max": 5.0,
+    "min": null,
+    "src": [
+     "skyworks-sky65404-datasheet",
+     2,
+     "Table 2 absolute maximum DC voltage at the control port 5.0 V"
+    ]
+   },
+   "bead": "FB6",
+   "bead_current_a": 0.018,
+   "bead_drop_v": 0.00324,
+   "bead_how": "FB6: 180 mohm max x 18 mA",
+   "cases": {
+    "ambient": {
+     "margin_abs": 1.94,
+     "margin_hi": 0.43999999999999995,
+     "margin_lo": 0.43676000000000004,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.93676,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 1.94,
+     "margin_hi": 0.43999999999999995,
+     "margin_lo": 0.43676000000000004,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.93676,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 1.94,
+     "margin_hi": 0.43999999999999995,
+     "margin_lo": 0.43676000000000004,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.93676,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 2.0,
+     "margin_hi": 0.5,
+     "margin_lo": 0.5,
+     "max": 3.0,
+     "min": 3.0,
+     "min_pin": 3.0,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "SKY65404-31",
+   "note": "",
+   "pins": [
+    "1"
+   ],
+   "rail": "3V0",
+   "rec": {
+    "max": 3.5,
+    "min": 2.5,
+    "src": [
+     "skyworks-sky65404-datasheet",
+     2,
+     "Table 3 V_ENABLE high 2.5 min / 3.0 typ / 3.5 max V"
+    ]
+   },
+   "ref": "U11",
+   "source": "U20",
+   "verdict": "inside",
+   "what": "SKY65404-31 V_ENABLE (tied to VCC through 100 ohm)"
+  },
+  {
+   "abs": {
+    "max": 5.0,
+    "min": null,
+    "src": [
+     "skyworks-sky65404-datasheet",
+     2,
+     "Table 2 absolute maximum DC voltage at the control port 5.0 V"
+    ]
+   },
+   "bead": "FB8",
+   "bead_current_a": 0.018,
+   "bead_drop_v": 0.00324,
+   "bead_how": "FB8: 180 mohm max x 18 mA",
+   "cases": {
+    "ambient": {
+     "margin_abs": 1.94,
+     "margin_hi": 0.43999999999999995,
+     "margin_lo": 0.43676000000000004,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.93676,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 1.94,
+     "margin_hi": 0.43999999999999995,
+     "margin_lo": 0.43676000000000004,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.93676,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 1.94,
+     "margin_hi": 0.43999999999999995,
+     "margin_lo": 0.43676000000000004,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.93676,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 2.0,
+     "margin_hi": 0.5,
+     "margin_lo": 0.5,
+     "max": 3.0,
+     "min": 3.0,
+     "min_pin": 3.0,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "SKY65404-31",
+   "note": "",
+   "pins": [
+    "1"
+   ],
+   "rail": "3V0",
+   "rec": {
+    "max": 3.5,
+    "min": 2.5,
+    "src": [
+     "skyworks-sky65404-datasheet",
+     2,
+     "Table 3 V_ENABLE high 2.5 min / 3.0 typ / 3.5 max V"
+    ]
+   },
+   "ref": "U16",
+   "source": "U20",
+   "verdict": "inside",
+   "what": "SKY65404-31 V_ENABLE (tied to VCC through 100 ohm)"
+  },
+  {
+   "abs": {
+    "max": 4.0,
+    "min": null,
+    "src": [
+     "adi-ltc2293-2292-2291-datasheet",
+     2,
+     "Absolute maximum ratings: supply voltage (VDD) 4 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 0.94,
+     "margin_hi": 0.33999999999999986,
+     "margin_lo": 0.23999999999999977,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.94,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 0.94,
+     "margin_hi": 0.33999999999999986,
+     "margin_lo": 0.23999999999999977,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.94,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 0.94,
+     "margin_hi": 0.33999999999999986,
+     "margin_lo": 0.23999999999999977,
+     "max": 3.06,
+     "min": 2.94,
+     "min_is_dropout": false,
+     "min_pin": 2.94,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 1.0,
+     "margin_hi": 0.3999999999999999,
+     "margin_lo": 0.2999999999999998,
+     "max": 3.0,
+     "min": 3.0,
+     "min_pin": 3.0,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "LTC2292IUP#PBF",
+   "note": "",
+   "pins": [
+    "7",
+    "10",
+    "18",
+    "63"
+   ],
+   "rail": "ADC 3V0",
+   "rec": {
+    "max": 3.4,
+    "min": 2.7,
+    "src": [
+     "adi-ltc2293-2292-2291-datasheet",
+     5,
+     "Power supply requirements: analog supply VDD 2.7 min / 3 typ / 3.4 max V"
+    ]
+   },
+   "ref": "U8",
+   "source": "U39",
+   "verdict": "inside",
+   "what": "LTC2292 VDD"
+  },
+  {
+   "abs": {
+    "max": 2.0,
+    "min": null,
+    "src": [
+     "amd-ds181-artix7-datasheet",
+     1,
+     "Table 1 absolute maximum VCCAUX -0.5 to 2.0 V; VCCADC the same (p2)"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 0.08398311228917188,
+     "margin_hi": -0.026016887710828218,
+     "margin_lo": 0.04524719430215263,
+     "max": 1.9160168877108281,
+     "min": 1.7552471943021526,
+     "min_is_dropout": false,
+     "min_pin": 1.7552471943021526,
+     "verdict": "above the recommended maximum"
+    },
+    "local_typ": {
+     "margin_abs": 0.06456522119301233,
+     "margin_hi": -0.04543477880698776,
+     "margin_lo": 0.027947261619243102,
+     "max": 1.9354347788069877,
+     "min": 1.737947261619243,
+     "min_is_dropout": false,
+     "min_pin": 1.737947261619243,
+     "verdict": "above the recommended maximum"
+    },
+    "local_worst": {
+     "margin_abs": 0.05991845920588945,
+     "margin_hi": -0.050081540794110646,
+     "margin_lo": 0.023877128939187697,
+     "max": 1.9400815407941105,
+     "min": 1.7338771289391877,
+     "min_is_dropout": false,
+     "min_pin": 1.7338771289391877,
+     "verdict": "above the recommended maximum"
+    },
+    "typ": {
+     "margin_abs": 0.1657754010695187,
+     "margin_hi": 0.055775401069518615,
+     "margin_lo": 0.12422459893048132,
+     "max": 1.8342245989304813,
+     "min": 1.8342245989304813,
+     "min_pin": 1.8342245989304813,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [
+    "ambient",
+    "local_typ",
+    "local_worst"
+   ],
+   "headline": "above the recommended maximum",
+   "mpn": "XC7A100T-1FTG256I",
+   "note": "",
+   "pins": [
+    "G8",
+    "G10",
+    "J10",
+    "K11",
+    "L10"
+   ],
+   "rail": "1V8",
+   "rec": {
+    "max": 1.89,
+    "min": 1.71,
+    "src": [
+     "amd-ds181-artix7-datasheet",
+     2,
+     "Table 2: VCCAUX 1.71 min / 1.80 typ / 1.89 max V; VCCADC the same (p3)"
+    ]
+   },
+   "ref": "U30",
+   "source": "U23",
+   "verdict": "above the recommended maximum",
+   "what": "XC7A100T VCCAUX and VCCADC"
+  },
+  {
+   "abs": {
+    "max": 7.0,
+    "min": null,
+    "src": [
+     "ti-tps3808-datasheet",
+     5,
+     "6.1 absolute maximum VSENSE -0.3 to 7 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 5.083983112289172,
+     "margin_hi": 4.583983112289172,
+     "margin_lo": 1.7552471943021526,
+     "max": 1.9160168877108281,
+     "min": 1.7552471943021526,
+     "min_is_dropout": false,
+     "min_pin": 1.7552471943021526,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 5.064565221193012,
+     "margin_hi": 4.564565221193012,
+     "margin_lo": 1.737947261619243,
+     "max": 1.9354347788069877,
+     "min": 1.737947261619243,
+     "min_is_dropout": false,
+     "min_pin": 1.737947261619243,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 5.059918459205889,
+     "margin_hi": 4.559918459205889,
+     "margin_lo": 1.7338771289391877,
+     "max": 1.9400815407941105,
+     "min": 1.7338771289391877,
+     "min_is_dropout": false,
+     "min_pin": 1.7338771289391877,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 5.165775401069519,
+     "margin_hi": 4.665775401069519,
+     "margin_lo": 1.8342245989304813,
+     "max": 1.8342245989304813,
+     "min": 1.8342245989304813,
+     "min_pin": 1.8342245989304813,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "TPS3808G18DBVR",
+   "note": "",
+   "pins": [
+    "5"
+   ],
+   "rail": "1V8",
+   "rec": {
+    "max": 6.5,
+    "min": 0.0,
+    "src": [
+     "ti-tps3808-datasheet",
+     5,
+     "6.3 recommended VSENSE 0 to 6.5 V"
+    ]
+   },
+   "ref": "U51",
+   "source": "U23",
+   "verdict": "inside",
+   "what": "TPS3808G18 SENSE (1V8 supervisor)"
+  },
+  {
+   "abs": {
+    "max": 4.0,
+    "min": null,
+    "src": [
+     "adi-adf4158-datasheet",
+     7,
+     "Table 4 absolute maximum VDD to GND -0.3 to +4 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 0.5130635586033243,
+     "margin_hi": -0.18693644139667587,
+     "margin_lo": 0.4854547850156603,
+     "max": 3.4869364413966757,
+     "min": 3.1854547850156605,
+     "min_is_dropout": false,
+     "min_pin": 3.1854547850156605,
+     "verdict": "above the recommended maximum"
+    },
+    "local_typ": {
+     "margin_abs": 0.471949005652311,
+     "margin_hi": -0.22805099434768916,
+     "margin_lo": 0.4487108313896897,
+     "max": 3.528050994347689,
+     "min": 3.14871083138969,
+     "min_is_dropout": false,
+     "min_pin": 3.14871083138969,
+     "verdict": "above the recommended maximum"
+    },
+    "local_worst": {
+     "margin_abs": 0.4620352491463744,
+     "margin_hi": -0.23796475085362578,
+     "margin_lo": 0.44000029614848213,
+     "max": 3.5379647508536256,
+     "min": 3.1400002961484823,
+     "min_is_dropout": false,
+     "min_pin": 3.1400002961484823,
+     "verdict": "above the recommended maximum"
+    },
+    "typ": {
+     "margin_abs": 0.6666666666666665,
+     "margin_hi": -0.03333333333333366,
+     "margin_lo": 0.6333333333333333,
+     "max": 3.3333333333333335,
+     "min": 3.3333333333333335,
+     "min_pin": 3.3333333333333335,
+     "verdict": "above the recommended maximum"
+    }
+   },
+   "crossed_in": [
+    "typ",
+    "ambient",
+    "local_typ",
+    "local_worst"
+   ],
+   "headline": "above the recommended maximum",
+   "mpn": "ADF4158CCPZ-RL7",
+   "note": "",
+   "pins": [
+    "6",
+    "7",
+    "8",
+    "18",
+    "19"
+   ],
+   "rail": "3V3A",
+   "rec": {
+    "max": 3.3,
+    "min": 2.7,
+    "src": [
+     "adi-adf4158-datasheet",
+     4,
+     "AVDD = DVDD 2.7 min / 3.3 max V (the table's own heading)"
+    ]
+   },
+   "ref": "U1",
+   "source": "U24",
+   "verdict": "above the recommended maximum",
+   "what": "ADF4158 AVDD, DVDD, SDVDD"
+  },
+  {
+   "abs": {
+    "max": 12.6,
+    "min": null,
+    "src": [
+     "adi-lt6232-datasheet",
+     2,
+     "Absolute maximum total supply voltage (V+ to V-) 12.6 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 9.113063558603324,
+     "margin_hi": 9.113063558603324,
+     "margin_lo": 0.18545478501566048,
+     "max": 3.4869364413966757,
+     "min": 3.1854547850156605,
+     "min_is_dropout": false,
+     "min_pin": 3.1854547850156605,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 9.07194900565231,
+     "margin_hi": 9.07194900565231,
+     "margin_lo": 0.14871083138968988,
+     "max": 3.528050994347689,
+     "min": 3.14871083138969,
+     "min_is_dropout": false,
+     "min_pin": 3.14871083138969,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 9.062035249146374,
+     "margin_hi": 9.062035249146374,
+     "margin_lo": 0.1400002961484823,
+     "max": 3.5379647508536256,
+     "min": 3.1400002961484823,
+     "min_is_dropout": false,
+     "min_pin": 3.1400002961484823,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 9.266666666666666,
+     "margin_hi": 9.266666666666666,
+     "margin_lo": 0.3333333333333335,
+     "max": 3.3333333333333335,
+     "min": 3.3333333333333335,
+     "min_pin": 3.3333333333333335,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "LT6232CGN#PBF",
+   "note": "",
+   "pins": [
+    "4"
+   ],
+   "rail": "3V3A",
+   "rec": {
+    "max": 12.6,
+    "min": 3.0,
+    "src": [
+     "adi-lt6232-datasheet",
+     1,
+     "Wide supply range 3 V to 12.6 V (p4: minimum supply voltage 3 V, 25 C)"
+    ]
+   },
+   "ref": "U45",
+   "source": "U24",
+   "verdict": "inside",
+   "what": "LT6232 V+"
+  },
+  {
+   "abs": {
+    "max": 3.6,
+    "min": null,
+    "src": [
+     "amd-ds181-artix7-datasheet",
+     1,
+     "Table 1 absolute maximum VCCO for HR I/O banks -0.5 to 3.6 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 0.23400000000000043,
+     "margin_hi": 0.0990000000000002,
+     "margin_lo": 2.0940000000000003,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.234,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 0.23400000000000043,
+     "margin_hi": 0.0990000000000002,
+     "margin_lo": 2.0940000000000003,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.234,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 0.23400000000000043,
+     "margin_hi": 0.0990000000000002,
+     "margin_lo": 2.0940000000000003,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.234,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 0.30000000000000027,
+     "margin_hi": 0.16500000000000004,
+     "margin_lo": 2.16,
+     "max": 3.3,
+     "min": 3.3,
+     "min_pin": 3.3,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "XC7A100T-1FTG256I",
+   "note": "pin M9 is the M0 mode strap, tied to 3V3D through a link",
+   "pins": [
+    "A6",
+    "B3",
+    "D7",
+    "E4",
+    "E7",
+    "F1",
+    "J2",
+    "L6",
+    "M3",
+    "P7",
+    "R4",
+    "T1",
+    "A16",
+    "B13",
+    "C10",
+    "E14",
+    "H15",
+    "J12",
+    "L16",
+    "M13",
+    "N10",
+    "R14",
+    "T11"
+   ],
+   "rail": "3V3D",
+   "rec": {
+    "max": 3.465,
+    "min": 1.14,
+    "src": [
+     "amd-ds181-artix7-datasheet",
+     2,
+     "Table 2: VCCO for HR I/O banks 1.14 min / 3.465 max V"
+    ]
+   },
+   "ref": "U30",
+   "source": "U25",
+   "verdict": "inside",
+   "what": "XC7A100T VCCO (banks 0, 14, 15, 34, 35)"
+  },
+  {
+   "abs": {
+    "max": 4.0,
+    "min": null,
+    "src": [
+     "adi-ltc2293-2292-2291-datasheet",
+     2,
+     "Absolute maximum ratings: OVDD = VDD, supply voltage 4 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 0.6340000000000003,
+     "margin_hi": 0.23400000000000043,
+     "margin_lo": 2.734,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.234,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 0.6340000000000003,
+     "margin_hi": 0.23400000000000043,
+     "margin_lo": 2.734,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.234,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 0.6340000000000003,
+     "margin_hi": 0.23400000000000043,
+     "margin_lo": 2.734,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.234,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 0.7000000000000002,
+     "margin_hi": 0.30000000000000027,
+     "margin_lo": 2.8,
+     "max": 3.3,
+     "min": 3.3,
+     "min_pin": 3.3,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "LTC2292IUP#PBF",
+   "note": "",
+   "pins": [
+    "32",
+    "49"
+   ],
+   "rail": "3V3D",
+   "rec": {
+    "max": 3.6,
+    "min": 0.5,
+    "src": [
+     "adi-ltc2293-2292-2291-datasheet",
+     5,
+     "Power supply requirements: output supply OVDD 0.5 min / 3 typ / 3.6 max V"
+    ]
+   },
+   "ref": "U8",
+   "source": "U25",
+   "verdict": "inside",
+   "what": "LTC2292 OVDD"
+  },
+  {
+   "abs": {
+    "max": 4.6,
+    "min": null,
+    "src": [
+     "microchip-pl133-37-datasheet",
+     3,
+     "Absolute maximum supply voltage range -0.5 to 4.6 V"
+    ]
+   },
+   "bead": "FB1",
+   "bead_current_a": 0.00986,
+   "bead_drop_v": 0.0017748,
+   "bead_how": "FB1: 180 mohm max x 10 mA",
+   "cases": {
+    "ambient": {
+     "margin_abs": 1.234,
+     "margin_hi": 0.26400000000000023,
+     "margin_lo": 0.2622251999999996,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.2322252,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 1.234,
+     "margin_hi": 0.26400000000000023,
+     "margin_lo": 0.2622251999999996,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.2322252,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 1.234,
+     "margin_hi": 0.26400000000000023,
+     "margin_lo": 0.2622251999999996,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.2322252,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 1.2999999999999998,
+     "margin_hi": 0.33000000000000007,
+     "margin_lo": 0.3299999999999996,
+     "max": 3.3,
+     "min": 3.3,
+     "min_pin": 3.3,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "PL133-37TI-R",
+   "note": "",
+   "pins": [
+    "5"
+   ],
+   "rail": "3V3D",
+   "rec": {
+    "max": 3.63,
+    "min": 2.97,
+    "src": [
+     "microchip-pl133-37-datasheet",
+     1,
+     "Features: single 1.8 V, 2.5 V or 3.3 V +-10 % power supply (3.3 V +-10 % = 2.97 to 3.63 V)"
+    ]
+   },
+   "ref": "U6",
+   "source": "U25",
+   "verdict": "inside",
+   "what": "PL133-37 VDD"
+  },
+  {
+   "abs": {
+    "max": 4.0,
+    "min": null,
+    "src": [
+     "epson-tg2520smn-datasheet",
+     4,
+     "Absolute maximum supply voltage VCC-GND -0.5 to +4.0 V"
+    ]
+   },
+   "bead": "FB1",
+   "bead_current_a": 0.00986,
+   "bead_drop_v": 0.0017748,
+   "bead_how": "FB1: 180 mohm max x 10 mA",
+   "cases": {
+    "ambient": {
+     "margin_abs": 0.6340000000000003,
+     "margin_hi": 0.0990000000000002,
+     "margin_lo": 0.5722251999999997,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.2322252,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 0.6340000000000003,
+     "margin_hi": 0.0990000000000002,
+     "margin_lo": 0.5722251999999997,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.2322252,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 0.6340000000000003,
+     "margin_hi": 0.0990000000000002,
+     "margin_lo": 0.5722251999999997,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.2322252,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 0.7000000000000002,
+     "margin_hi": 0.16500000000000004,
+     "margin_lo": 0.6399999999999997,
+     "max": 3.3,
+     "min": 3.3,
+     "min_pin": 3.3,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "X1G0054210307",
+   "note": "",
+   "pins": [
+    "4"
+   ],
+   "rail": "3V3D",
+   "rec": {
+    "max": 3.465,
+    "min": 2.66,
+    "src": [
+     "epson-tg2520smn-datasheet",
+     1,
+     "Specifications: supply voltage Vcc 2.66 min / 3.465 max V"
+    ]
+   },
+   "ref": "Y2",
+   "source": "U25",
+   "verdict": "inside",
+   "what": "TG2520SMN 40 MHz TCXO Vcc"
+  },
+  {
+   "abs": {
+    "max": 7.0,
+    "min": null,
+    "src": [
+     "microchip-93lc46b-datasheet",
+     3,
+     "Absolute maximum VCC 7.0 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 3.6340000000000003,
+     "margin_hi": 2.1340000000000003,
+     "margin_lo": 0.734,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.234,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 3.6340000000000003,
+     "margin_hi": 2.1340000000000003,
+     "margin_lo": 0.734,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.234,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 3.6340000000000003,
+     "margin_hi": 2.1340000000000003,
+     "margin_lo": 0.734,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.234,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 3.7,
+     "margin_hi": 2.2,
+     "margin_lo": 0.7999999999999998,
+     "max": 3.3,
+     "min": 3.3,
+     "min_pin": 3.3,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "93LC46BT-I/OT",
+   "note": "",
+   "pins": [
+    "6"
+   ],
+   "rail": "3V3D",
+   "rec": {
+    "max": 5.5,
+    "min": 2.5,
+    "src": [
+     "microchip-93lc46b-datasheet",
+     1,
+     "Device selection table: 93LC46B VCC range 2.5 to 5.5 V"
+    ]
+   },
+   "ref": "U32",
+   "source": "U25",
+   "verdict": "inside",
+   "what": "93LC46B VCC"
+  },
+  {
+   "abs": {
+    "max": 4.0,
+    "min": null,
+    "src": [
+     "ftdi-ft2232h-datasheet",
+     47,
+     "Table 5.1 absolute maximum VCCIO IO voltage -0.3 to +4.0 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 0.6340000000000003,
+     "margin_hi": 0.26400000000000023,
+     "margin_lo": 0.2639999999999998,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.234,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 0.6340000000000003,
+     "margin_hi": 0.26400000000000023,
+     "margin_lo": 0.2639999999999998,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.234,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 0.6340000000000003,
+     "margin_hi": 0.26400000000000023,
+     "margin_lo": 0.2639999999999998,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.234,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 0.7000000000000002,
+     "margin_hi": 0.33000000000000007,
+     "margin_lo": 0.3299999999999996,
+     "max": 3.3,
+     "min": 3.3,
+     "min_pin": 3.3,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "FT2232HL-REEL",
+   "note": "",
+   "pins": [
+    "20",
+    "31",
+    "42",
+    "56"
+   ],
+   "rail": "3V3D",
+   "rec": {
+    "max": 3.63,
+    "min": 2.97,
+    "src": [
+     "ftdi-ft2232h-datasheet",
+     47,
+     "5.2 DC characteristics VCCIO 2.97 min / 3.30 typ / 3.63 max V"
+    ]
+   },
+   "ref": "U33",
+   "source": "U25",
+   "verdict": "inside",
+   "what": "FT2232H VCCIO"
+  },
+  {
+   "abs": {
+    "max": null,
+    "min": null,
+    "src": null
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": null,
+     "margin_hi": 0.23400000000000043,
+     "margin_lo": 0.23399999999999999,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.234,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": null,
+     "margin_hi": 0.23400000000000043,
+     "margin_lo": 0.23399999999999999,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.234,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": null,
+     "margin_hi": 0.23400000000000043,
+     "margin_lo": 0.23399999999999999,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.234,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": null,
+     "margin_hi": 0.30000000000000027,
+     "margin_lo": 0.2999999999999998,
+     "max": 3.3,
+     "min": 3.3,
+     "min_pin": 3.3,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "FT2232HL-REEL",
+   "note": "the sheet gives no absolute maximum for VREGIN",
+   "pins": [
+    "50"
+   ],
+   "rail": "3V3D",
+   "rec": {
+    "max": 3.6,
+    "min": 3.0,
+    "src": [
+     "ftdi-ft2232h-datasheet",
+     47,
+     "5.2 DC characteristics VREGIN 3.00 min / 3.30 typ / 3.60 max V"
+    ]
+   },
+   "ref": "U33",
+   "source": "U25",
+   "verdict": "inside",
+   "what": "FT2232H VREGIN"
+  },
+  {
+   "abs": {
+    "max": null,
+    "min": null,
+    "src": null
+   },
+   "bead": "FB12",
+   "bead_current_a": 0.06,
+   "bead_drop_v": 0.010799999999999999,
+   "bead_how": "FB12: 180 mohm max x 60 mA",
+   "cases": {
+    "ambient": {
+     "margin_abs": null,
+     "margin_hi": 0.23400000000000043,
+     "margin_lo": 0.22319999999999984,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.2232,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": null,
+     "margin_hi": 0.23400000000000043,
+     "margin_lo": 0.22319999999999984,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.2232,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": null,
+     "margin_hi": 0.23400000000000043,
+     "margin_lo": 0.22319999999999984,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.2232,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": null,
+     "margin_hi": 0.30000000000000027,
+     "margin_lo": 0.2999999999999998,
+     "max": 3.3,
+     "min": 3.3,
+     "min_pin": 3.3,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "FT2232HL-REEL",
+   "note": "VPHY behind FB12, VPLL behind FB14; the sheet gives no absolute maximum for them",
+   "pins": [
+    "4",
+    "9"
+   ],
+   "rail": "3V3D",
+   "rec": {
+    "max": 3.6,
+    "min": 3.0,
+    "src": [
+     "ftdi-ft2232h-datasheet",
+     49,
+     "Table 5.4 PHY operating supply voltage VPHY, VPLL 3.0 min / 3.3 typ / 3.6 max V"
+    ]
+   },
+   "ref": "U33",
+   "source": "U25",
+   "verdict": "inside",
+   "what": "FT2232H VPHY and VPLL"
+  },
+  {
+   "abs": {
+    "max": 4.6,
+    "min": null,
+    "src": [
+     "winbond-w25q128jv-datasheet",
+     61,
+     "9.1 absolute maximum supply voltage -0.6 to 4.6 V"
+    ]
+   },
+   "bead": null,
+   "bead_current_a": 0.0,
+   "bead_drop_v": 0.0,
+   "bead_how": "no bead",
+   "cases": {
+    "ambient": {
+     "margin_abs": 1.234,
+     "margin_hi": 0.23400000000000043,
+     "margin_lo": 0.5339999999999998,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.234,
+     "verdict": "inside"
+    },
+    "local_typ": {
+     "margin_abs": 1.234,
+     "margin_hi": 0.23400000000000043,
+     "margin_lo": 0.5339999999999998,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.234,
+     "verdict": "inside"
+    },
+    "local_worst": {
+     "margin_abs": 1.234,
+     "margin_hi": 0.23400000000000043,
+     "margin_lo": 0.5339999999999998,
+     "max": 3.3659999999999997,
+     "min": 3.234,
+     "min_is_dropout": false,
+     "min_pin": 3.234,
+     "verdict": "inside"
+    },
+    "typ": {
+     "margin_abs": 1.2999999999999998,
+     "margin_hi": 0.30000000000000027,
+     "margin_lo": 0.5999999999999996,
+     "max": 3.3,
+     "min": 3.3,
+     "min_pin": 3.3,
+     "verdict": "inside"
+    }
+   },
+   "crossed_in": [],
+   "headline": "inside",
+   "mpn": "W25Q128JVPIQ",
+   "note": "",
+   "pins": [
+    "8"
+   ],
+   "rail": "3V3D",
+   "rec": {
+    "max": 3.6,
+    "min": 2.7,
+    "src": [
+     "winbond-w25q128jv-datasheet",
+     61,
+     "9.2 operating ranges: VCC 2.7 to 3.6 V (3.0 to 3.6 V for 133 MHz reads)"
+    ]
+   },
+   "ref": "U40",
+   "source": "U25",
+   "verdict": "inside",
+   "what": "W25Q128JV VCC"
+  }
+ ],
+ "source": "analysis/31_power/rail_voltage.py; rail corners from sim/bucks.json and sim/regulators.json, bead currents from sim/currents.json, parts and pins from the netlist (netlist.py)"
+}
