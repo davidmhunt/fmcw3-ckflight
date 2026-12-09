@@ -41,6 +41,17 @@ through the mixer pull-ups and the IF amplifier, noise on the reference clock. I
    (the no-layout-change fallback, noise at the tune line only).
 6. Tests (`tests/test_supply_noise.py`: corner frequencies and one path's attenuation by hand;
    netlist and `.asc` agreement), report and deck with runbook, `docs/findings.md`.
+   Of this step do here only the tests and the retiring of superseded folders; the deck, the
+   runbook and the records are steps 7 to 9 (split 2026-12-09 to keep each agent small).
+7. Review data and deck: `analysis/NN_name/review.yaml` for `tools/deckkit.py` (evaluations,
+   system picture, corners and anchor, checks with their three cases and limit types, decisions
+   with cost and consequence, risks), the chart functions, the writeup; iterate with
+   `--deck-only`, build the PDF once.
+8. Runbook and what-if: `run.py` on `tools/analysis_kit.py`, the README from the template with
+   three worked what-if examples and their output, the batch and GUI command of each simulated
+   circuit, `freshness.yaml`, the MANUAL index row.
+9. Records: `docs/findings.md` through its register file, the rows of
+   `docs/board-parameters.md` this directive names, and what it cannot show as findings.
 
 ## Acceptance
 - Each path of step 2 has a transfer-function plot and a level against a limit from `limits.yaml`.
@@ -67,3 +78,5 @@ through the mixer pull-ups and the IF amplifier, noise on the reference clock. I
   the deck is graded against docs/design-review-decks.md with its Methods section.
 - 2026-12-08: the PA load step added to step 4 (audit of 2026-12-08: no directive owned the
   load-transient response).
+- 2026-12-09: the final step split into four (tests; review data and deck through the kit;
+  runbook and what-if; records) so each agent stays small (the user's efficiency plan).

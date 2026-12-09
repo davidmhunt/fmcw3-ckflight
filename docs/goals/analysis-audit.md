@@ -24,8 +24,7 @@ It holds when each listed directive is done and its branch is merged into `frida
 
 ## Rules
 - The `## Rules` of `docs/goals/analysis.md` hold for every directive of this goal.
-- A hook denies file reading and writing through Bash (`cat`, `head`, `sed`, heredocs, `cp`): use
-  Read, Grep, Edit and Write, and put scripts in files.
+- Bash may read and search files; files are created and changed only with Edit and Write.
 
 ## Log
 - 2026-12-09: Landed: 1 directive(s) reverified on friday/analysis-audit; PR into friday/analysis.

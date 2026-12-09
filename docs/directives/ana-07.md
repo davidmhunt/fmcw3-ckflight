@@ -43,6 +43,17 @@ finding P7 is answered in `docs/findings.md`.
    ball; the timing sums by hand), report and deck with runbook, `docs/findings.md`, and BP-21
    (the host stream; ana-04 gives the sample rate) of `docs/board-parameters.md` set to this
    analysis's worst-case value with its source.
+   Of this step do here only the tests and the retiring of superseded folders; the deck, the
+   runbook and the records are steps 7 to 9 (split 2026-12-09 to keep each agent small).
+7. Review data and deck: `analysis/NN_name/review.yaml` for `tools/deckkit.py` (evaluations,
+   system picture, corners and anchor, checks with their three cases and limit types, decisions
+   with cost and consequence, risks), the chart functions, the writeup; iterate with
+   `--deck-only`, build the PDF once.
+8. Runbook and what-if: `run.py` on `tools/analysis_kit.py`, the README from the template with
+   three worked what-if examples and their output, the batch and GUI command of each simulated
+   circuit, `freshness.yaml`, the MANUAL index row.
+9. Records: `docs/findings.md` through its register file, the rows of
+   `docs/board-parameters.md` this directive names, and what it cannot show as findings.
 
 ## Acceptance
 - Every FPGA pin with a net has a row: bank, standard, far-end part and limit, and a result.
@@ -72,3 +83,5 @@ finding P7 is answered in `docs/findings.md`.
   clamps, and BP-21 added to the records step.
 - 2026-12-08: the slide cap left the Acceptance (the user lifted it: "expanding it as needed");
   the deck is graded against docs/design-review-decks.md with its Methods section.
+- 2026-12-09: the final step split into four (tests; review data and deck through the kit;
+  runbook and what-if; records) so each agent stays small (the user's efficiency plan).
