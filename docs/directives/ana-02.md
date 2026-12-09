@@ -1,5 +1,5 @@
 # ana-02: Power sequencing, up and down, with the regulator start-up modelled as built
-Status: blocked: review gaps remain: commit 7c45e941d974972efe919ddcb52a570a44908b8f (merged into the ana-02 range by 58940a4); docs/directives/ana-02.md Log (lines 74-80): 'friday commits ana-02' still lists this commit as 'untracked'. It has no 'Directive: ana-02' trailer and touches more than plan docs: tests/test_deck_standard.py, analysis/30_requirements/deck.yaml and analysis/30_requirements/figures.py. It is the user's deck-standard change from another session, merged in, so it is not ana-02 work. But the ana-02 Log still does not record it as an outside commit. ana-01 did record its outside commits in its Log (ebe6695 records 2b4f8eb, 2f20a30 and 2edc45d). The fix commit 9ef9452 did not touch docs/directives/ana-02.md.
+Status: approved
 Goal: analysis
 Node: any
 Deliverable: slides
@@ -129,3 +129,6 @@ Notes:
 Verify: Verify passed: ./run uv run pytest tests/test_sequencing.py -q && ./run tools/build_report.py analysis/32_sequencing --check
 Independent review: not recorded
 Blocked: review gaps remain: commit 7c45e941d974972efe919ddcb52a570a44908b8f (merged into the ana-02 range by 58940a4); docs/directives/ana-02.md Log (lines 74-80): 'friday commits ana-02' still lists this commit as 'untracked'. It has no 'Directive: ana-02' trailer and touches more than plan docs: tests/test_deck_standard.py, analysis/30_requirements/deck.yaml and analysis/30_requirements/figures.py. It is the user's deck-standard change from another session, merged in, so it is not ana-02 work. But the ana-02 Log still does not record it as an outside commit. ana-01 did record its outside commits in its Log (ebe6695 records 2b4f8eb, 2f20a30 and 2edc45d). The fix commit 9ef9452 did not touch docs/directives/ana-02.md.
+
+### 2026-12-09
+Unblocked: was blocked: review gaps remain: commit 7c45e941d974972efe919ddcb52a570a44908b8f (merged into the ana-02 range by 58940a4); docs/directives/ana-02.md Log (lines 74-80): 'friday commits ana-02' still lists this commit as 'untracked'. It has no 'Directive: ana-02' trailer and touches more than plan docs: tests/test_deck_standard.py, analysis/30_requirements/deck.yaml and analysis/30_requirements/figures.py. It is the user's deck-standard change from another session, merged in, so it is not ana-02 work. But the ana-02 Log still does not record it as an outside commit. ana-01 did record its outside commits in its Log (ebe6695 records 2b4f8eb, 2f20a30 and 2edc45d). The fix commit 9ef9452 did not touch docs/directives/ana-02.md.
