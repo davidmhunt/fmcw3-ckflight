@@ -1,6 +1,6 @@
 # 13_parts_final: runbook
 
-par-13: the record of every parts decision on both boards (2-RX `kicad/`, 1-RX `kicad-1rx/`): what changed, why,
+par-13: the record of every parts decision on the 2-RX board (`kicad/`; the shelved 1-RX `kicad-1rx/` is in report appendix A2 only): what changed, why,
 where the part sits on the board and in the schematic, the options and analysis behind it, how it is bought, and every
 open follow-up. Built from one register, `decisions.yaml`, and the records `parts/final_parts.csv` and
 `parts/inventory.csv`. A record, not a simulation.
@@ -116,7 +116,7 @@ references the item names.
 - Fixed by par-21: `test_other_decks_carry_no_template_key` (the decks 16_adc_2rx, 20_adc_2rx_apply and
   22_runbooks had moved to the template and were not in the test's list) and the par-13 deck tests (rx1-05 was still
   listed as awaiting review although done; `deck.yaml` was stale).
-- The 1-RX items 14 to 18 are kept as the record, marked shelved (2026-12-08); they are not rechecked against stock.
+- The 1-RX items 14 to 18 are kept as the record, marked shelved (2026-12-08), in report appendix A2 only; they are not rechecked against stock.
 - The deck reviews the changes decided today; the design changes the analyses find (ana-09's list) are added to
   `review.changes` by that directive. The supervisors U50 and U51 are in the 2-RX schematic but not on the board
   until Update PCB, so their slide shows the schematic.

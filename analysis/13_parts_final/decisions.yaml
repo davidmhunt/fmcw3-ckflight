@@ -95,7 +95,7 @@ sourcing:
   - id: shelved
     date: 2026-12-08
     title: "The 1-RX is shelved"
-    decision: "The 1-RX board (kicad-1rx/) is on hold; the parts work is 2-RX only. Its sections stay in this report as the record, marked shelved; rx1-04, rx1-06 and rx1-07 are blocked in the goal rx1-shelved."
+    decision: "The 1-RX board (kicad-1rx/) is on hold; the parts work is 2-RX only. Its items stay in report 13 as the record, in appendix A2 only; rx1-04, rx1-06 and rx1-07 are blocked in the goal rx1-shelved."
     why: "The user's decision of 2026-12-08."
     fallback: "None: the 1-RX is picked up again by a new plan, not by this report."
     items: [14, 15, 16, 17, 18]

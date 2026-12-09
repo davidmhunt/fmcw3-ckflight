@@ -514,7 +514,7 @@ def main():
     facts["inventory_missing_dates"] = sum(1 for inv in inventory if not inv["date"])
 
     # ---- substitutions whose fallback the record does not name (sent back to the user)
-    nf = [r for r in rows if r["change"] != "none" and r["fitted"] == "yes"
+    nf = [r for r in rows if r["board"] == "2rx" and r["change"] != "none" and r["fitted"] == "yes"
           and r["fallback"].strip().lower().startswith("none")]
     write_csv("no_fallback.csv", ["Board", "Refs", "Role", "Original", "Chosen"],
               [[LABEL[r["board"]], ", ".join(split(r["refs"])), r["role"], r["original_mpn"], r["chosen_mpn"]]

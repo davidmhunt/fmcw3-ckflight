@@ -10,12 +10,12 @@ The deck (`reports/13_parts_final_ppt.pdf`) is the review of these {{fact:n_chan
 decisions and risks first. The list is not typed: the build diffs upstream's schematic (commit 5fba6a3)
 against `kicad/` per part (`analysis/13_parts_final/net_changes.py`) and stops when a change has no decision
 or a decision has no change. Sourcing is from the stock check named below. The design changes the analyses
-find are added to this list. The 1-RX is shelved (2026-12-08); its record is in the sections below.
+find are added to this list. The 1-RX is shelved (2026-12-08); its record is in appendix A2 only.
 
 {{fact:t_changes}}
 
 **The answer.** Stock of the 2-RX, 3 boards, by route ({{fact:route_stamp}}). The 1-RX is shelved
-(the user, 2026-12-08): its items stay below as the record, marked shelved, and nothing is bought for it.
+(the user, 2026-12-08): its record is in appendix A2 only, and nothing is bought for it.
 The buy-now lines are the global-sourcing parts and the VCO; the whole purchase list is in
 `parts/out/purchase_list.csv` and report 14.
 
@@ -56,8 +56,8 @@ fitted and {{fact:notfit_2rx}} not fitted (upstream DNP). The shelved 1-RX rows 
 
 ## 1.1 The decisions
 
-Items 1 to 19 in the order of the deck outline. Boards: Both, 2-RX or 1-RX. The sections of this report
-carry the same numbers.
+Items {{fact:ids_main}} in the order of the deck outline (the 1-RX-only items are in appendix A2). Boards:
+Both or 2-RX. The sections of this report carry the same numbers.
 
 {{fact:t_outline}}
 
@@ -69,7 +69,7 @@ the JLC parts library; `jlc-sourcing` is ordered through JLC global sourcing; `h
 pin map), `design` (circuit, net or DNP change). Status: `applied` means nothing is left to write (a ref
 with no part to buy, or DNP as on upstream's board); `decided` is every placed part whose MPN, LCSC or
 DigiKey field is not in the schematic yet, or whose change is not made yet: it waits for par-04
-(fields), par-12 (2-RX) or rx1-03 (1-RX). No MPN of the unchanged parts is in a schematic today (a
+(fields), or par-12 (2-RX). No MPN of the unchanged parts is in a schematic today (a
 headless BOM export of `kicad/` shows none for U1, U22, U25, U33 or C28), so they count as `decided`.
 
 {{fact:t_counts_2rx}}
@@ -94,7 +94,7 @@ all with where each closes and the decision needed. None was decided or closed b
 
 The records name no fallback for these {{fact:no_fallback_n}} lines. Anything missing goes back to the
 user; the agent did not pick one. One follow-up (in item 9, listed in appendix F) names them all, with the
-item of each (4, 9, 10, 12, 15 and 17). Under the sourcing rule of 2026-12-03 a fallback may be bought through JLC global sourcing. The 1-RX lines are shelved.
+item of each (2-RX lines only). Under the sourcing rule of 2026-12-03 a fallback may be bought through JLC global sourcing.
 
 {{fact:t_no_fallback}}
 
@@ -122,9 +122,12 @@ evidence, analysis, fallback, applied by); the file is the full record.
 
 ## A2. parts/final_parts.csv, 1-RX board (`kicad-1rx/`)
 
-The same columns for the 1-RX, shelved on 2026-12-08: the one place this report keeps its record.
+The same columns for the 1-RX, shelved on 2026-12-08: the one place this report keeps its record. The
+table is followed by the shelved 1-RX items, each as the 2-RX items are laid out; nothing is bought for them.
 
 {{fact:t_final_1rx}}
+
+{{fact:items_1rx_md}}
 
 ## B. The 2-RX JLC sourcing order
 

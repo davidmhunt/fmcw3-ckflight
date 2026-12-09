@@ -245,6 +245,11 @@ def item_md(it: dict, variants: dict, rows: list[dict], rstatus: dict | None = N
     return "\n".join(x for x in out if x)
 
 
+def shift_headings(md: str) -> str:
+    """One level deeper (an item section moved under an appendix heading)."""
+    return "\n".join("#" + ln if ln.startswith("#") else ln for ln in md.split("\n"))
+
+
 # ------------------------------------------------------------------------------ tables
 def decisions_table(items: list[dict]) -> tuple[str, int]:
     rows = []
@@ -317,10 +322,13 @@ def facts_for(dec: dict, manifest: dict) -> dict:
     items = dec["items"]
     rt = rd.load()
     variants = manifest.get("variants_1rx") or {}
-    dtab, nd = decisions_table(items)
-    ftab, nf = followups_table(items)
     shelved = [it for it in items if it.get("shelved")]
     ctab, nch = changes_table(dec, rt)
+    # the report is the 2-RX record: the shelved 1-RX items are laid out in appendix A2 only (par-22)
+    items = [it for it in items if not it.get("shelved")]
+    dtab, nd = decisions_table(items)
+    ftab, nf = followups_table(items)
+    shelved_md = "\n".join(shift_headings(item_md(it, variants, rows, dec.get("review_status"), rt)) for it in shelved)
     return {
         "t_changes": ctab, "n_changes": nch,
         "n_items": len(items), "n_decisions": nd, "n_followups": nf, "as_of": str(dec["as_of"]),
@@ -335,6 +343,7 @@ def facts_for(dec: dict, manifest: dict) -> dict:
         "pending_items_n": sum(it.get("status") == "pending review" for it in items),
         "not_accepted": ", ".join(f"{n} ({s})" for n, s in (dec.get("review_status") or {}).items()) or "none",
         "t_final_2rx": final_table(rows, "2rx", rt), "t_final_1rx": final_table(rows, "1rx", rt),
+        "items_1rx_md": shelved_md, "ids_main": ", ".join(str(it["id"]) for it in items),
         "t_decisions": dtab, "t_followups": ftab,
         "t_sourcing_decisions": sourcing_table(dec), "t_routes": counts_table(rt), "t_buy_now": buy_now_table(rt),
         "route_title": rt.stamp(), "route_stamp": esc(rt.stamp()),

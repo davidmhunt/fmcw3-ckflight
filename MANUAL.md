@@ -117,7 +117,8 @@ Convention: [`analysis/README.md`](analysis/README.md).
   Backup. The list of changes is the diff of upstream's schematic (commit 5fba6a3) against `kicad/`
   made by `./run analysis/13_parts_final/net_changes.py [--check]` (it writes
   `analysis/13_parts_final/build/net_changes.csv`); the build stops when a change has no entry under
-  `review` or an entry has no change. The report text still keeps every item of the register. Edit
+  `review` or an entry has no change. The report text keeps the 2-RX items of the register; the shelved
+  1-RX items are in its appendix A2 only. Edit
   `decisions.yaml` (or `figures.yaml`), never `deck.yaml`;
   `python3 analysis/13_parts_final/deck_gen.py` rewrites it alone. `tests/test_par13_deck.py` and
   `tests/test_net_changes.py` check the structure. The template file `reports/templates/CPSL@Duke_Template.pptx` is not
