@@ -1,0 +1,35 @@
+{
+  "cmd": "./run --sim-batch python3 analysis/33_rf_chain/coupler_sim.py; ./run --native uv run python analysis/33_rf_chain/coupler.py",
+  "commit": "3129a6664a72dde2fc38dfcb19b3097c60b08c06",
+  "dirty": false,
+  "files": [
+    {
+      "path": "analysis/33_rf_chain/coupler.json",
+      "sha256": "ebc8278c9f48219e8b2dda6e38ec97fd8078d2e0a0f24d20b39938f593c814f6",
+      "size": 9530
+    },
+    {
+      "path": "analysis/33_rf_chain/data/coupler_sim.json",
+      "sha256": "6a87382a9819e6462d326d0d55c9bd9ffa0f51214218e45a51166cfdfe72457d",
+      "size": 26720
+    },
+    {
+      "path": "analysis/33_rf_chain/data/coupler_geometry.json",
+      "sha256": "7efcc83946066069a8b85b88f1ae2091c6075893b04b58dae8d30604d237dab0",
+      "size": 3678
+    }
+  ],
+  "id": "ana-03",
+  "metrics": {
+    "coupling_db_5p8_bare": 20.9,
+    "coupling_db_5p8_mask_thick": 19.8,
+    "directivity_db_5p8_bare": 5.0,
+    "lo_drop_from_pa_output_db_5p8": 22.0,
+    "lo_route_loss_db": 0.85,
+    "mesh_spread_db": 0.48,
+    "through_loss_db_5p8_with_line_loss": 0.29
+  },
+  "node": "laptop",
+  "note": "ana-03 step 3: openEMS of Z1, 5 cases (bare, mask 15 and 30 um, mesh 0.18 and 0.09 mm), all ended at the -40 dB criterion",
+  "time": "2026-12-09T11:59:12Z"
+}
