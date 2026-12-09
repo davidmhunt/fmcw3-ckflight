@@ -73,7 +73,9 @@ numbers, and a reviewer can rerun one evaluation with a changed input from the c
    installed and the GUI command exists); `tools/build_report.py` refuses or stamps "STALE" when
    a data file is older than its inputs or a model check fails, and names the missing deck
    template with what to do; the thermal solve cached. Shared tools get tests and MANUAL rows.
-8. Deck, to the amended standard: the decision table with the cost and consequence of each
+8. Deck, to the amended standard, in its new order (the Methods section ahead of a "Results and
+   decisions" divider, the method tags named: "Method 3: Regulators"; remove the 31_power entry
+   of ORDER_PENDING in `tests/test_deck_standard.py`): the decision table with the cost and consequence of each
    option; the bottom line grouped by root cause (still air is one row with its dependents) with
    a consequence column; the power-tree slide drawn from the netlist with the findings numbered
    on it; the corner slide with the anchor; item slides with Result, Limit, Margin and How

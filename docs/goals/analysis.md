@@ -114,8 +114,10 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
   after "How to reproduce"; no slide cap for now (the user, 2026-12-08: expand as needed for
   depth).
 - Methods slides (the user, 2026-12-08, on the ana-01 deck): every analysis deck carries a
-  "Methods" section between Risks and actions and Backup, with a group of slides per evaluation
-  (model, simulation or audit) tagged "Method N": what was done with the parts included (the
+  "Methods" section ahead of the results and decisions (the user, later that day: methods in
+  front of decisions; the order is at the top of `docs/design-review-decks.md`), with a group of
+  slides per evaluation (model, simulation or audit) tagged "Method N: name" with a one- or
+  two-word name: what was done with the parts included (the
   schematic crop with them highlighted, or the board image), the diagram of the simulated circuit
   or of the calculation, the results, and how to run it and view the results. The form is in
   `docs/design-review-decks.md` item 7; `tests/test_deck_standard.py` checks it. ana-02 to ana-08
@@ -195,3 +197,6 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
   `docs/analysis-audit-2026-12-08.md`): the audit rules added, the slide cap removed from the
   Acceptance of ana-03 to ana-09, the deck standard amended, and ana-12 (goal `analysis-audit`)
   added to correct the power analysis in a second clone.
+- 2026-12-08: the user moved the Methods section ahead of the results and decisions and asked
+  for a one- or two-word name in each method tag; the deck standard, its test and the Methods
+  rule changed (decks 31 and 32 are pending: ana-12 and the audit fix of ana-02).

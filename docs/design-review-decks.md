@@ -9,6 +9,25 @@ deck that sets `standard: design-review` in its `deck.yaml`.
 
 ## Order of the deck
 
+**Methods first** (the user, 2026-12-08: "let's put methods in front of decisions so that we can
+clearly define what analyses were done and then go over the decisions from there"). An analysis
+deck runs in this order, and where the numbered items below say otherwise this paragraph holds:
+
+1. Title.
+2. Purpose: what the review covers and what it does not, and the evaluations performed as a
+   numbered list in words (they are the Methods groups). No decisions on this slide.
+3. How it was checked, the system picture and the corners (item 4).
+4. A divider "Methods", then one group per evaluation (item 7). Every slide of a group carries
+   the tag "Method N: name", the name one or two words ("Method 3: Regulators", "Method 6: Hot
+   plug"; the user, 2026-12-08), and the same name is used on the Purpose slide.
+5. A divider "Results and decisions", then the bottom line (item 3), the decision table
+   (item 2), the item slides (item 5; "How obtained" names the method by its tag) and Risks and
+   actions (item 6).
+6. Backup (item 8).
+
+A deck with no evaluation of its own (`methods: none`, the reference decks) keeps the purpose and
+decisions on slide 2 and the bottom line on slide 3 (test).
+
 1. **Title.** What was reviewed and the board ("2-RX board") in the title; the subtitle is only
    "Prepared by: David Hunt", directly above the lab lines of the template, with no description
    or record date (the user, 2026-12-08, on deck 13; test). No directive ids, no "Rev A" unless
