@@ -244,7 +244,7 @@ board's `/RF1`). Nothing else opens in a GUI.
 - `kicad/fmcw3.kicad_pcb` and `kicad-1rx/fmcw3_1rx.kicad_pcb`: segments, arcs, vias, pads, filled zones, the
   stackup of the setup block. The stackup in the file has KiCad's default materials (Dk 4.5) with hand-entered
   imperial thicknesses (0.1107 mm prepreg to the first inner layer), not KiCad's default thicknesses; JLC's stackup comes with step 3.
-- `analysis/17_rf_chain/chain.yaml` and `chain_1rx.yaml`: which nets are RF and which stage and path each belongs to.
+- `analysis/33_rf_chain/chain.yaml` and `chain_1rx.yaml`: which nets are RF and which stage and path each belongs to.
   The 1-RX board lists the nets of receive chain 2 as not fitted (`parts/rx1_changes.csv`).
 - `docs/references/files/kicad-10.0.5-microstrip-calcs.cpp`, `kicad-10.0.5-coplanar.cpp`: KiCad's calculator
   source, the model `zcalc.py` follows and the reference for its tests. Hammerstad and Jensen (1980), Kirschning

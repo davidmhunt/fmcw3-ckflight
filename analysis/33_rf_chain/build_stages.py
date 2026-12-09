@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""rf-01 step 2: write analysis/17_rf_chain/stages.csv, the per-stage RF numbers at 5.8 GHz.
+"""rf-01 step 2, ana-03 step 1: write analysis/33_rf_chain/stages.csv, the per-stage RF numbers at 5.8 GHz.
 
 One row per stage of chain.yaml (2-RX) and chain_1rx.yaml (1-RX); a stage whose parts and numbers
-are the same on both boards has one row with boards = "2rx,1rx". Columns:
+are the same on both boards has one row with boards = "2rx,1rx". The 1-RX rows are kept only until the
+report and deck are rewritten (ana-03 step 7); the 1-RX is shelved and no model of this folder is extended
+for it. The 2-RX component values (splitter arms, the IF amplifier resistors and their tolerance codes) are
+read from the netlist of kicad/ when this file is built (analysis/31_power/netlist.py, `kicad-cli sch export
+netlist`), not typed. Columns:
 
   stage_id, boards, refdes, part, role, freq_ghz, freq_note,
   gain_db / gain_src            gain (+) or loss (-) at 5.8 GHz, dB; IF amp: differential voltage gain
@@ -17,28 +21,70 @@ are the same on both boards has one row with boards = "2rx,1rx". Columns:
                                 its balun, so step 3 must not count the balun twice)
   data_basis                    datasheet | datasheet+s2p | datasheet-only | computed | assumed | unpublished
   sparam_file, sparam_s21_db    vendor S-parameter file (par-02 manifest id) and its |S21| at 5.8 GHz
+                                (a balun: the S21 to one balanced port)
+  vendor_gain_db                the gain the vendor file gives at 5.8 GHz in the same terms as gain_db (a
+                                balun: the power sum of both balanced ports); blank where no file is on record
+  vendor_minus_typ_db           vendor_gain_db minus gain_db (QPA9501: the file is 1.1 dB under the datasheet)
+  gain_min_db / gain_max_db     lowest and highest gain (a loss is negative) the sources support, typical
+                                lying between; nf_min_db / nf_max_db, op1db_min_dbm / op1db_max_dbm and
+                                out_level_min_dbm / out_level_max_dbm likewise. minmax_src says where each
+                                bound comes from, and for a blank bound why it is blank ("unpublished:" the
+                                source gives a typical value only; "pending:" a later step of ana-03 fills it)
+  t_amb_min_c / t_amb_max_c     the ambient of the requirements (analysis/targets/default.yaml)
+  values_at                     the temperature the typical and bound figures of the row hold at
+  t_rated_min_c / t_rated_max_c / t_rated_src   the part's rated operating range and the datasheet page
+                                (blank, with "no rating read", for a part whose rating is not on file: a finding)
+  t_local_min_c / t_local_max_c / t_local_typ_max_c   the local temperature of the part from ana-01
+                                (analysis/31_power/local_temperature.csv), at the cold and hot ambient
+  t_corner_max_c / t_status     the hot temperature an electrical corner may use, clamped at the rated maximum,
+                                and "within rating", "above rating" (a thermal finding of ana-01, not an
+                                electrical corner) or "unrated"
   note
 
 Every value cell has a source cell naming the par-02 manifest id (datasheets/manifest.yaml), the PDF page
 and the test condition, or the repo file it is computed from. Page numbers are PDF pages. Where a figure
-is read from a graph the source says so. Run:  ./run uv run python analysis/17_rf_chain/build_stages.py
+is read from a graph the source says so. Run:  ./run uv run python analysis/33_rf_chain/build_stages.py
 """
 import csv
+import importlib.util
+import itertools
 import math
+import re
 import sys
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-OUT = Path(__file__).resolve().parent / "stages.csv"
+HERE = Path(__file__).resolve().parent
+OUT = HERE / "stages.csv"
 FILES = ROOT / "datasheets" / "files"
 F0 = 5.8e9
+sys.path.insert(0, str(ROOT / "tools"))
+import targets as tgt  # noqa: E402  (tools/targets.py)
+
+
+def _load(name, path):
+    """Import a module of another analysis folder by path (their names would clash on sys.path)."""
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+N = _load("ana01_netlist", ROOT / "analysis" / "31_power" / "netlist.py")        # the 2-RX netlist, one source of values
+LOCAL_T_CSV = ROOT / "analysis" / "31_power" / "local_temperature.csv"
+PASSIVES_CSV = HERE / "passives.csv"
 
 COLUMNS = ["stage_id", "boards", "refdes", "part", "role", "freq_ghz", "freq_note",
            "gain_db", "gain_src", "nf_db", "nf_src", "op1db_dbm", "op1db_src",
            "max_in_dbm", "max_in_src", "min_in_dbm", "min_in_src",
            "out_level_dbm", "out_level_src", "fs_vpp", "snr_dbc", "adc_src",
-           "gain_includes", "data_basis", "sparam_file", "sparam_s21_db", "note"]
+           "gain_includes", "data_basis", "sparam_file", "sparam_s21_db",
+           "vendor_gain_db", "vendor_minus_typ_db",
+           "gain_min_db", "gain_max_db", "nf_min_db", "nf_max_db", "op1db_min_dbm", "op1db_max_dbm",
+           "out_level_min_dbm", "out_level_max_dbm", "minmax_src",
+           "t_amb_min_c", "t_amb_max_c", "values_at", "t_rated_min_c", "t_rated_max_c", "t_rated_src",
+           "t_local_min_c", "t_local_max_c", "t_local_typ_max_c", "t_corner_max_c", "t_status", "note"]
 
 
 # ---- Touchstone ------------------------------------------------------------------------------------------
@@ -114,19 +160,64 @@ def star_splitter(r=16.9, z0=50.0):
     return 20 * math.log10(s21), p_r_in / p_in, zin
 
 
+def star_arms(ra, rb, rc, z0=50.0):
+    """Star with an input arm ra and output arms rb (TX) and rc (PLL), ports z0: (S21, S31) in dB. For equal
+    arms this is star_splitter(); the tests work the unequal case by hand."""
+    zb, zc = rb + z0, rc + z0
+    zpar = zb * zc / (zb + zc)
+    vc = zpar / (z0 + ra + zpar)              # centre node for a source of 1 V behind z0
+    return 20 * math.log10(2 * vc * z0 / zb), 20 * math.log10(2 * vc * z0 / zc)
+
+
+def star_bounds(ra, rb, rc, tol, z0=50.0):
+    """(min, max) of S21 and of S31 in dB over the 2^3 corners of every arm at +-tol."""
+    s21, s31 = [], []
+    for sa, sb, sc in itertools.product((1 - tol, 1 + tol), repeat=3):
+        a, b = star_arms(ra * sa, rb * sb, rc * sc, z0)
+        s21.append(a)
+        s31.append(b)
+    return (min(s21), max(s21)), (min(s31), max(s31))
+
+
+def resistor_tol(mpn):
+    """Tolerance from the Uniroyal 0402WG series code (F = 1 %, J = 5 %), dk-0402wgf169jtce / dk-0402wgf1001tce."""
+    m = re.match(r"0402WG([FJ])", mpn)
+    if not m:
+        raise ValueError(f"resistor MPN {mpn!r} is not a 0402WG part: its tolerance is not known")
+    return {"F": 0.01, "J": 0.05}[m.group(1)]
+
+
+def amp_gain_bounds(nl, rin, rfb):
+    """Differential gain of an inverting stage with input resistors `rin` and feedback resistors `rfb` (refdes
+    lists, both legs): typical and the +-tolerance corners, in dB."""
+    ri, rf = sum(nl.r(r) for r in rin), sum(nl.r(r) for r in rfb)
+    ti = max(resistor_tol(nl.comps[r]["mpn"]) for r in rin)
+    tf = max(resistor_tol(nl.comps[r]["mpn"]) for r in rfb)
+    g = lambda i, f: 20 * math.log10(f / i)  # noqa: E731
+    return g(ri, rf), g(ri * (1 + ti), rf * (1 - tf)), g(ri * (1 - ti), rf * (1 + tf))
+
+
 def dbm(w):
     return 10 * math.log10(w / 1e-3)
 
 
 def build():
+    nl = N.read()
     sp = sparams()
     f_t, d_t = sp["trf"]
     trf_s21 = at(f_t, d_t[(1, 0)])
     f_q, d_q = sp["qpa"]
     qpa_s21 = at(f_q, d_q[(1, 0)])
     bal_il, bal_s21, bal_s31, bal_s11 = balun_il(sp["bal"])
-    split_s21, split_share, split_zin = star_splitter()
+    r_arm = nl.r("R9")
+    if not (nl.r("R11") == nl.r("R12") == r_arm):
+        raise ValueError("R9, R11 and R12 differ in the netlist: the splitter rows assume three equal arms")
+    split_mpn = nl.comps["R9"]["mpn"]
+    split_tol = resistor_tol(split_mpn)
+    split_s21, split_share, split_zin = star_splitter(r_arm)
     split_max = dbm(0.0625 / split_share)          # 1/16 W on the input arm resistor R9
+    (tx_lo, tx_hi), (pll_lo, pll_hi) = star_bounds(r_arm, r_arm, r_arm, split_tol)
+    r_part = f"{split_mpn} {r_arm:g} ohm {split_tol * 100:g}% 1/16 W"
 
     TRF_DS = "ti-trf37a73-datasheet"
     rows = []
@@ -155,7 +246,7 @@ def build():
             ("split_in", "R9", "splitter input arm (3 x 16.9 ohm star)", "input arm; carries the input current of the star"),
             ("split_tx", "R11", "splitter arm to the TX pad U12", "arm to the TX pad"),
             ("split_pll", "R12", "splitter arm to the ADF4158 RFIN", "arm to the PLL")]:
-        row = dict(stage_id=sid, boards=BOTH, refdes=ref, part="0402WGF169JTCE 16.9 ohm 1% 1/16 W", role=role,
+        row = dict(stage_id=sid, boards=BOTH, refdes=ref, part=r_part, role=role,
                    data_basis="computed", note=extra)
         if sid == "split_in":
             row.update(max_in_dbm=r(split_max), max_in_src=(
@@ -163,10 +254,15 @@ def build():
                 "(star with 50 ohm ports)"))
         else:
             row.update(gain_db=r(split_s21), gain_src=(
-                f"computed: 3 x 16.9 ohm star in 50 ohm ports, S21 = 2 Vb/Vs = {split_s21:.3f} dB (an ideal 16.67 ohm star gives -6.02 dB); "
-                "value 16.9 ohm from dk-0402wgf169jtce (169J = 16.9 ohm), netlist R9 R11 R12"),
+                f"computed: 3 x {r_arm:g} ohm star in 50 ohm ports, S21 = 2 Vb/Vs = {split_s21:.3f} dB (an ideal 16.67 ohm star gives -6.02 dB); "
+                f"value {r_arm:g} ohm from the netlist (R9 R11 R12), tolerance {split_tol * 100:g}% from the MPN code (dk-0402wgf169jtce)"),
                 nf_db=r(-split_s21), nf_src="computed: matched passive at 290 K, NF = loss")
-            row["note"] = extra + f"; the star input impedance is {split_zin:.2f} ohm (match to 50 ohm: S11 about -37 dB); 1% resistor spread changes the loss by under 0.05 dB"
+            lo_, hi_ = (tx_lo, tx_hi) if sid == "split_tx" else (pll_lo, pll_hi)
+            row.update(gain_min_db=r(lo_), gain_max_db=r(hi_), nf_min_db=r(-hi_), nf_max_db=r(-lo_),
+                       minmax_src=(f"computed: the 2^3 corners of R9, R11, R12 at +-{split_tol * 100:g}% (tolerance code of {split_mpn}, "
+                                   "dk-0402wgf169jtce), 50 ohm ports; the ADF4158 input is not 50 ohm (ana-03 step 2)"))
+            row["note"] = extra + (f"; the star input impedance is {split_zin:.2f} ohm (match to 50 ohm: S11 about -37 dB); "
+                                   f"resistor tolerance moves the loss by {max(split_s21 - lo_, hi_ - split_s21):.2f} dB at most")
         add(**row)
     # ---- TX path --------------------------------------------------------------------------------------------------
     add(stage_id="pad_tx", boards=BOTH, refdes="U12", part="YAT-3A+", role="3 dB attenuator ahead of the PA",
@@ -304,10 +400,18 @@ def build():
 
     # ---- IF, ADC ---------------------------------------------------------------------------------------------------------
     lt = "adi-lt6232-datasheet"
+    def amp_gain(rin, rfb):
+        g, glo, ghi = amp_gain_bounds(nl, rin, rfb)
+        ri, rf_ = sum(nl.r(x) for x in rin), sum(nl.r(x) for x in rfb)
+        tol = max(resistor_tol(nl.comps[x]["mpn"]) for x in rin + rfb)
+        return dict(
+            gain_db=r(g), gain_min_db=r(glo), gain_max_db=r(ghi),
+            gain_src=(f"computed: differential gain ({'+'.join(rfb)})/({'+'.join(rin)}) = {rf_:g}/{ri:g} ohm = {rf_ / ri:g} = {g:.2f} dB "
+                      f"(netlist values); {lt} p4 GBW 200 MHz at 1 MHz, VS 5 V, so the closed-loop bandwidth is about 18 MHz (noise gain 11)"),
+            minmax_src=(f"computed: feedback resistors at -{tol * 100:g}% and input resistors at +{tol * 100:g}% and the reverse "
+                        "(tolerance code of the MPN); the op amp's own gain error is far below this at the IF (GBW 200 MHz); resistor TCR not applied"))
     amp_common = dict(
         freq_note="IF band (beat frequency, up to about 1 MHz at the ADC), not 5.8 GHz",
-        gain_db=20.0, gain_src=("computed: differential gain R29/R26 = 10 k / 1 k = 10 = +20 dB (netlist values; chain.yaml role text); "
-                                f"{lt} p4 GBW 200 MHz at 1 MHz, VS 5 V, so the closed-loop bandwidth is about 18 MHz (noise gain 11)"),
         data_basis="datasheet",
         note=f"input common-mode range 1.5-4 V guaranteed by CMRR at VS = 5 V and input current abs max +-40 mA ({lt} p3, p2; the common mode is /ADC_VCMA or /ADC_VCMB), "
              f"so a power maximum does not apply; input noise 1.1 nV/rtHz typ at 10 kHz, 1 pA/rtHz balanced current noise, Rs 10 k ({lt} p3); the NF at the IF depends on the source (mixer output with 49.9 ohm pull-ups and 1 k input resistors) and is computed in step 3; "
@@ -316,23 +420,30 @@ def build():
         data_basis="unpublished", note="DC loads of the mixer outputs; test-pad jumpers JP9 and JP10 bridged; ADL5802 voltage conversion gain 5.67 dB into 200 ohm differential (adi-adl5802-datasheet p4 fn 4, p4 Table 1 at 5500 MHz)")
     add(stage_id="if2_filter", boards=BOTH, refdes="R57,R58,L13,L12,C13,C9,C16", part="CMI201209U2R2KT 2.2 uH / 2.2 nF / 10 nF", role="IF2 filter into the amplifier",
         freq_note="IF band", data_basis="unpublished", note="passive RLC network, corner and loss computed in step 3 from the values; inductor data: dk-cmi201209u2r2kt")
-    add(stage_id="if2_amp", boards="2rx", refdes="U45", part="LT6232CGN#PBF", role="IF2 differential amplifier (amps A and B, RX1)",
-        **amp_common)
+    if2_gain = amp_gain(["R26", "R28"], ["R29", "R30"])
+    if1_gain = amp_gain(["R31", "R38"], ["R39", "R40"])
+    add(stage_id="if2_amp", boards="2rx", refdes="U45", part=nl.comps["U45"]["mpn"], role="IF2 differential amplifier (amps A and B, RX1)",
+        **amp_common, **if2_gain)
     add(stage_id="if2_amp", boards="1rx", refdes="U45", part="LT6231CS8#TRPBF", role="IF2 differential amplifier (amps A and B of the dual, RX1)",
-        **{**amp_common, "note": amp_common["note"] + "; the LT6231 is the dual of the same family on the same datasheet (adi-lt6232-datasheet covers LT6230/6231/6232)"})
+        **{**amp_common, **if2_gain, "note": amp_common["note"] + "; the LT6231 is the dual of the same family on the same datasheet (adi-lt6232-datasheet covers LT6230/6231/6232)"})
     add(stage_id="if2_link", boards=BOTH, refdes="R41,R42,JP5,JP6", part="0402WGF0000TCE 0 ohm", role="0 ohm links to /ADC2",
         data_basis="unpublished", freq_note="IF band", note="DC and IF only")
     add(stage_id="adc_rc_a", boards="2rx", refdes="R97,R99", part="0402WGF499JTCE 49.9 ohm", role="ADC channel A series resistors",
-        data_basis="unpublished", freq_note="IF band", note="series 49.9 ohm into the 7 pF sample capacitor (adi-ad9238-datasheet p4 Table 1); the RC corner is computed in step 3")
+        data_basis="unpublished", freq_note="IF band", note="series 49.9 ohm into the LTC2292 input sample and hold: 15 ohm, 1 pF parasitic and 4 pF switched (adi-ltc2293-2292-2291-datasheet p16); the RC corner is ana-04's")
     add(stage_id="adc_rc", boards="1rx", refdes="R97,R99", part="0402WGF499JTCE 49.9 ohm", role="ADC series resistors",
         data_basis="unpublished", freq_note="IF band", note="series 49.9 ohm into the 7 pF input capacitance (adi-ad9237-datasheet p3 Table 1)")
+    # The board carries the LTC2292 again (par-20, netlist U8) but this table still holds the AD9238 figures of
+    # rf-01: the ADC is ana-04's and enters only the IF noise referral, and analysis/30_requirements/capability.py
+    # applies its LTC2292 correction from this baseline (a different SNR convention would double count it).
+    # The mismatch is stated here and in the part cell until ana-04 replaces the figure.
     ad38 = dict(
-        part="AD9238BSTZ-65", fs_vpp=2.0, snr_dbc=70.3,
-        adc_src=("adi-ad9238-datasheet p4 Table 1: input span 2.0 V p-p (VREF 1.0 V, SENSE to AGND, p19 Table 7, straps as built by par-16); "
-                 "p5 Table 2: SNR 70.3 dBc typ, fIN 2.4 MHz, 25 C, -0.5 dBFS, 65 MSPS grade (the board clocks 40 MSPS)"),
+        part=f"{nl.comps['U8']['mpn']} (figures of the AD9238BSTZ-65, the fallback ADC)", fs_vpp=2.0, snr_dbc=70.3,
+        adc_src=("adi-ad9238-datasheet p4 Table 1: input span 2.0 V p-p (VREF 1.0 V, SENSE to AGND, p19 Table 7, par-16 straps); "
+                 "p5 Table 2: SNR 70.3 dBc typ, fIN 2.4 MHz, 25 C, -0.5 dBFS, 65 MSPS grade (the board clocks 40 MSPS); NOT the board's ADC: "
+                 "U8 is the LTC2292 (par-20), whose SNR 71.4 dB typ at 5 MHz (adi-ltc2293-2292-2291-datasheet p3) ana-04 puts here"),
         freq_note="IF band, ADC clock 40 MHz (Y2); not 5.8 GHz", data_basis="datasheet",
         note="full scale 2 V p-p differential = +-1 V; absolute maximum at the VIN pins is -0.3 V to AVDD + 0.3 V (adi-ad9238-datasheet p7 Table 5), a voltage limit not a power; "
-             "SNR is relative to the input signal (p15); input capacitance 7 pF per pin")
+             "SNR is relative to the input signal (p15); the figures are the fallback AD9238's, the board's LTC2292 is ana-04's (a finding for ana-04)")
     add(stage_id="adc_a", boards="2rx", refdes="U8", role="ADC channel A (IF2, RX1, P1)", **ad38)
     add(stage_id="adc_b", boards="2rx", refdes="U8", role="ADC channel B (IF1, RX2, P2)", **ad38)
     add(stage_id="adc", boards="1rx", refdes="U8", part="AD9237BCPZ-40", role="ADC (IF2, RX1, P1)",
@@ -346,12 +457,170 @@ def build():
         data_basis="unpublished", note="as if2_load (RX2, P2)")
     add(stage_id="if1_filter", boards="2rx", refdes="R55,R56,L14,L15,C36,C37,C38", part="CMI201209U2R2KT 2.2 uH / 2.2 nF / 10 nF", role="IF1 filter into the amplifier",
         freq_note="IF band", data_basis="unpublished", note="as if2_filter (RX2, P2)")
-    add(stage_id="if1_amp", boards="2rx", refdes="U45", part="LT6232CGN#PBF", role="IF1 differential amplifier (amps C and D, RX2)",
-        **amp_common)
+    add(stage_id="if1_amp", boards="2rx", refdes="U45", part=nl.comps["U45"]["mpn"], role="IF1 differential amplifier (amps C and D, RX2)",
+        **amp_common, **if1_gain)
     add(stage_id="if1_link", boards="2rx", refdes="R63,R64,JP7,JP8", part="0402WGF0000TCE 0 ohm", role="0 ohm links to /ADC1",
         data_basis="unpublished", freq_note="IF band", note="DC and IF only")
     add(stage_id="adc_rc_b", boards="2rx", refdes="R98,R100", part="0402WGF499JTCE 49.9 ohm", role="ADC channel B series resistors",
         data_basis="unpublished", freq_note="IF band", note="as adc_rc_a")
+    annotate(rows, vendor=dict(pa=qpa_s21, gain=trf_s21, balun=-bal_il))
+    return rows
+
+
+# ---- minimum, maximum, temperature and vendor value (ana-03 step 1) ----------------------------------------------
+PASSIVE_LOSS_SRC = ("passives.csv id {id}: the conservative stand-in model (ESL and ESR of the Murata 0402 C0G file with the largest loss) "
+                    "gives {loss:.3f} dB at 5.8 GHz, the lowest gain; the lossless block is the highest gain (physical bound, not a datasheet "
+                    "figure); the typical value stays the 0.1 dB assumption until the passives are measured")
+NO_RATING = "no rating read: the datasheet or the part's rated operating range is not on file for this stage (a finding of this analysis)"
+# stage id -> (rated min C, rated max C, source). `junction` marks a rating of the junction, compared with the board temperature.
+RATED = {
+    "vco": (-40, 85, "adi-hmc431lp4-datasheet p3 Operating Temperature -40 to +85 C"),
+    "pad_tx": (-40, 85, "minicircuits-yat-3a-datasheet p2 Maximum Ratings: operating case temperature -40 to 85 C"),
+    "pa": (-40, 105, "qorvo-qpa9501-datasheet p2 Recommended Operating Conditions: TAMB -40 to +105 C"),
+    "pad_lo": (-55, 125, "pat1220-attenuator-datasheet p1 operating temperature -55 to +125 C"),
+    "balun_lo": (-40, 85, "johanson-5400bl15b0050001e-datasheet p1 Operating Temperature -40 to +85 C"),
+    "mixer": (-40, 85, "adi-adl5802-datasheet p5 Table 2 Operating Temperature Range -40 to +85 C"),
+    "mixer_lo": (-40, 85, "adi-adl5802-datasheet p5 Table 2 Operating Temperature Range -40 to +85 C"),
+    "pll": (-40, 125, "adi-adf4158-datasheet p5 operating temperature for C version -40 to +125 C"),
+    "lna": (-40, 85, "skyworks-sky65404-datasheet p2 Operating temperature TA -40 to +85 C"),
+    "gain": (-40, 125, "ti-trf37a73-datasheet p4 6.3 Recommended Operating Conditions: operating junction temperature -40 to 125 C (a junction rating)"),
+    "amp": (-40, 85, "adi-lt6232-datasheet p2 Operating Temperature Range -40 to 85 C"),
+}
+VALUES_AT = {
+    "vco": "25 C only (p1 Electrical Specifications)",
+    "pad_tx": "25 C (p2 header: specifications at 25 C)",
+    "pa": "25 C only (p2: specifications are not guaranteed over all recommended operating conditions)",
+    "pad_lo": "typical and tolerance as published; temperature not stated",
+    "balun_lo": "min and max over the operating temperature range (p1 note 1), typical at 25 C",
+    "mixer": "25 C only (p4 Table 1, TA = 25 C); temperature curves on p7 to p11 are at VSET 4 V",
+    "lna": "25 C (p3 Table 4)",
+    "gain": "typical at 25 C (p5); min and max from the temperature curves, -40 to 85 C, VCC 3.3 V (p6 Fig. 2 and Fig. 4, read from the graph)",
+    "amp": "resistor tolerance only (computed); the op amp at 25 C",
+}
+
+
+def _kind(stage_id):
+    """Group of a stage id for the rating and temperature tables."""
+    for suffix in ("lna", "gain", "amp"):
+        if stage_id.endswith("_" + suffix):
+            return suffix
+    for pre, kind in (("balun_lo", "balun_lo"), ("mixer_lo", "mixer_lo")):
+        if stage_id == pre:
+            return kind
+    if stage_id.endswith("_balun"):
+        return "balun_lo"
+    return stage_id
+
+
+def _local_temperatures():
+    out = {}
+    for r in csv.DictReader(LOCAL_T_CSV.open()):
+        out[r["refdes"]] = r
+    return out
+
+
+def annotate(rows, vendor):
+    """Add the minimum and maximum beside the typical value, the vendor-file gain, the ambient of the requirements,
+    the rated range and the local temperature of the part to every row (the columns documented at the top)."""
+    pas = {r["id"]: r for r in csv.DictReader(PASSIVES_CSV.open())}
+    P = tgt.params(tgt.load("default"))
+    amb_lo, amb_hi = P["ambient_min_c"]["value"], P["ambient_max_c"]["value"]
+    local = _local_temperatures()
+    r2 = lambda x: round(x, 2)  # noqa: E731
+    dc_loss = {"10": -float(pas["dc10"]["s21_db"]), "18": -float(pas["dc18"]["s21_db"])}
+    PEND = "pending: ana-03 step 3 (openEMS model of the coupler and its mask openings)"
+
+    def bounds(row):
+        """dict of the bound columns for one row, or {} where the row carries no number."""
+        sid, part = row["stage_id"], row["part"]
+        out = {}
+        if sid == "vco":
+            out.update(out_level_min_dbm=-1, minmax_src=("adi-hmc431lp4-datasheet p1 Electrical Specifications: Power Output min -1 dBm (typ +2 dBm); "
+                                                         "unpublished: no maximum, the typical value is the highest on record"))
+        elif sid == "pad_tx":
+            out.update(gain_min_db=-3.5, gain_max_db=-2.5, nf_min_db=2.5, nf_max_db=3.5,
+                       minmax_src="minicircuits-yat-3a-datasheet p2 Electrical Specifications, 5-15 GHz: attenuation min 2.5, typ 2.98, max 3.5 dB (25 C)")
+        elif sid == "pa":
+            out.update(gain_min_db=29.5, gain_max_db=36, op1db_min_dbm=29.5,
+                       minmax_src=("qorvo-qpa9501-datasheet p2 Electrical Specifications, 5800 MHz: Small Signal Gain min 29.5, typ 32, max 36 dB; "
+                                   "P1dB min +29.5, typ +33 dBm; unpublished: no maximum P1dB, no minimum or maximum noise figure (typical 7 dB only)"))
+        elif sid == "coupler":
+            ideal = 10 * math.log10(1 - 10 ** -1.5)
+            out.update(gain_max_db=r2(ideal), nf_min_db=r2(-ideal),
+                       minmax_src=f"computed: the lossless 15 dB coupler passes {ideal:.2f} dB (10 log10(1 - 10^-1.5)), the highest gain; lowest gain {PEND}")
+        elif sid == "coupler_cpl":
+            out.update(minmax_src=f"coupling spread and mask effect: {PEND}")
+        elif sid == "pad_lo":
+            out.update(gain_min_db=-6.3, gain_max_db=-5.7, nf_min_db=5.7, nf_max_db=6.3,
+                       minmax_src="pat1220-attenuator-datasheet p1: attenuation tolerance +-0.3 dB (PAT1220 column)")
+        elif sid in ("balun_lo", "p1_balun", "p2_balun") and part.startswith("5400BL"):
+            out.update(gain_min_db=-1.0, gain_max_db=0.0, nf_min_db=0.0, nf_max_db=1.0,
+                       minmax_src=("johanson-5400bl15b0050001e-datasheet p1: insertion loss 1.0 dB max over the operating temperature range (note 1); "
+                                   "the lossless balun is the highest gain (physical bound; the datasheet gives no minimum loss)"))
+        elif sid in ("balun_lo", "p1_balun") and part == "HHM1907B1":
+            out.update(gain_min_db=-0.8, gain_max_db=0.0, nf_min_db=0.0, nf_max_db=0.8,
+                       minmax_src="tdk-hhm1907b1-datasheet p3: insertion loss 0.8 dB max; the lossless balun is the highest gain (physical bound)")
+        elif sid.startswith("dcblock") or re.fullmatch(r"p[12]_dc[123]", sid):
+            k = "18" if "18 pF" in part else "10"
+            out.update(gain_min_db=-r2(dc_loss[k]), gain_max_db=0.0, nf_min_db=0.0, nf_max_db=r2(dc_loss[k]),
+                       minmax_src=PASSIVE_LOSS_SRC.format(id="dc" + k, loss=dc_loss[k]))
+        elif sid == "mixer":
+            out.update(gain_max_db=-2.3,
+                       minmax_src=("adi-adl5802-datasheet p18 Fig. 54 (read from the graph): about -2.3 dB at 5.8 GHz, the highest gain on record, 25 C; "
+                                   "unpublished: Table 1 (p4) gives typical values only, so no minimum gain, no noise figure or P1dB bound (ana-03 step 4)"))
+        elif re.fullmatch(r"p[12]_lna", sid):
+            out.update(gain_min_db=11, gain_max_db=16, nf_min_db=0.8, nf_max_db=1.5, op1db_min_dbm=5, op1db_max_dbm=13,
+                       minmax_src=("skyworks-sky65404-datasheet p3 Table 4, 4900-5900 MHz: gain min 11, max 16 dB; noise figure min 0.8, max 1.5 dB; "
+                                   "input P1dB min -5, max -2 dBm, so output P1dB = -5 + 11 - 1 = +5 dBm and -2 + 16 - 1 = +13 dBm (derived)"))
+        elif re.fullmatch(r"p[12]_gain", sid):
+            out.update(gain_min_db=10.1, gain_max_db=11.2, op1db_min_dbm=9.0, op1db_max_dbm=10.0,
+                       minmax_src=("ti-trf37a73-datasheet p6 Fig. 2 (gain vs temperature, VCC 3.3 V, read from the graph at 5.8 GHz, +-0.2 dB): about 11.2 dB at -40 C, "
+                                   "10.8 dB at 25 C, 10.1 dB at 85 C; Fig. 1: the 3.0 to 3.45 V curves lie within 0.1 dB at 5.8 GHz; "
+                                   "p6 Fig. 4 (OP1dB vs temperature, +-0.3 dB): about 10.0 dBm at -40 C, 9.0 dBm at 85 C; "
+                                   "unpublished: noise figure over temperature at 5.8 GHz"))
+        elif sid in ("if2_amp", "if1_amp"):
+            pass                          # filled from the computed corners by add()
+        return out
+
+    for row in rows:
+        sid = row["stage_id"]
+        for k, v in bounds(row).items():
+            if row[k] == "" or k == "minmax_src":
+                row[k] = v
+        # a typical gain, noise figure or output level with no bound filled explains why
+        has_typ = any(row[c] != "" for c in ("gain_db", "nf_db", "op1db_dbm", "out_level_dbm"))
+        if has_typ and row["minmax_src"] == "":
+            row["minmax_src"] = "unpublished: the source gives a typical value only"
+        # vendor-file gain in the terms of gain_db
+        if row["sparam_file"]:
+            kind = "pa" if sid == "pa" else ("gain" if sid.endswith("_gain") else "balun")
+            vg = vendor[kind]
+            row["vendor_gain_db"] = r2(vg)
+            row["vendor_minus_typ_db"] = r2(vg - float(row["gain_db"]))
+        # temperature
+        kind = _kind(sid)
+        row["t_amb_min_c"], row["t_amb_max_c"] = amb_lo, amb_hi
+        row["values_at"] = VALUES_AT.get(kind, "")
+        tdk = row["part"] == "HHM1907B1"
+        rated = RATED.get(kind) if not tdk else None
+        if rated:
+            row["t_rated_min_c"], row["t_rated_max_c"], row["t_rated_src"] = rated
+        else:
+            row["t_rated_src"] = NO_RATING
+        refs = [x for x in row["refdes"].split(",") if x in local]
+        if refs:
+            lo = min(float(local[x]["t_local_min_c"]) for x in refs)
+            hi = max(float(local[x]["t_local_max_c"]) for x in refs)
+            typ = max(float(local[x]["t_local_typ_max_c"]) for x in refs)
+            row["t_local_min_c"], row["t_local_max_c"], row["t_local_typ_max_c"] = lo, hi, typ
+            if rated:
+                row["t_corner_max_c"] = min(hi, rated[1])
+                row["t_status"] = "above rating" if hi > rated[1] else "within rating"
+            else:
+                row["t_corner_max_c"] = ""
+                row["t_status"] = "unrated"
+        else:
+            row["t_status"] = "unrated" if not rated else "no local temperature"
     return rows
 
 

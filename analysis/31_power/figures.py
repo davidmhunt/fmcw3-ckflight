@@ -269,7 +269,7 @@ HOTPLUG_REFS = ["CON2", "FB11", "C64", "C60", "C61", "C62", "C70", "C71", "C89"]
 def chart_sheet():
     """The power sheet of the KiCad schematic with the parts of the hot-plug circuit boxed (the circuit of
     sim/hotplug_input.asc: each capacitor is the refdes boxed, the adapter lead and contact sit behind CON2). The crop is made
-    from the headless PDF export (kicad-cli sch export pdf), as in analysis/17_rf_chain."""
+    from the headless PDF export (kicad-cli sch export pdf), as in analysis/33_rf_chain."""
     import importlib.util
     from matplotlib.patches import Rectangle
     p13 = REPO / "analysis" / "13_parts_final"

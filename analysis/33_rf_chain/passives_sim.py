@@ -3,7 +3,7 @@
 
 Runs inside the fmcw3-sim image, under a virtual display:
 
-    ./run --sim sh -c "xvfb-run -a python3 analysis/17_rf_chain/passives_sim.py"
+    ./run --sim sh -c "xvfb-run -a python3 analysis/33_rf_chain/passives_sim.py"
 
 Two runs of the same circuit: sim/passives.net (the netlist, through spicelib) and sim/passives.asc (the schematic:
 `LTspice -netlist` writes LTspice's own netlist from the drawing, kept as sim/passives_from_asc.net, and that is simulated).
@@ -11,7 +11,7 @@ Each bench gives
 S21 = 2 V(out) and S11 = 2 V(in) - 1 at the frequencies of the .ac list; the result is written to sim/passives_ac.json.
 tests/test_passives.py compares it with the hand calculation (passives.solve_bench).
 
-Open the schematic to probe it:  ./run --sim-gui ltspice analysis/17_rf_chain/sim/passives.asc
+Open the schematic to probe it:  ./run --sim-gui ltspice analysis/33_rf_chain/sim/passives.asc
 (Run, then click a node to plot V(node); the netlist can be opened the same way as passives.net.)
 """
 import cmath

@@ -1,5 +1,5 @@
 quantity,dbm,mw,source
-"TX power at the SMA, rf-01 typical",24.4,275.4,analysis/17_rf_chain level_plan
+"TX power at the SMA, rf-01 typical",24.4,275.4,analysis/33_rf_chain level_plan
 "TX power, target set",24.4,275.4,target set
 "e.i.r.p. at 6 dBi (TX power plus gain, no loss)",30.4,1096.5,arithmetic
 "e.i.r.p. at 10 dBi (TX power plus gain, no loss)",34.4,2754.2,arithmetic

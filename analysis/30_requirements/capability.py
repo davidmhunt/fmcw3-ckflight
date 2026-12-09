@@ -4,7 +4,7 @@
     ./run uv run python analysis/30_requirements/capability.py [--targets NAME] [--out DIR]
 
 What the boards as designed can do, and what trades against what, before any requirement is set. It
-adds no model: every receive-chain number comes from analysis/17_rf_chain/level_plan.py (the rf-01
+adds no model: every receive-chain number comes from analysis/33_rf_chain/level_plan.py (the rf-01
 level model: stage table, IF response, firmware FIR, noise folding, radar equation), the ADC numbers
 from analysis/11_board_1rx/adc_numbers.py and the firmware data-path ceiling from
 analysis/11_board_1rx/data_path.py. What is new here is arithmetic over those results (beat frequency
@@ -53,7 +53,7 @@ def _load(name: str, path: Path):
     return mod
 
 
-lp = _load("cap_level_plan", ROOT / "analysis" / "17_rf_chain" / "level_plan.py")        # rf-01 level model
+lp = _load("cap_level_plan", ROOT / "analysis" / "33_rf_chain" / "level_plan.py")        # rf-01 level model
 adcn = _load("cap_adc_numbers", ROOT / "analysis" / "11_board_1rx" / "adc_numbers.py")   # rx1-02 ADC numbers
 dpath = _load("cap_data_path", ROOT / "analysis" / "11_board_1rx" / "data_path.py")      # rx1-02 data path
 
@@ -702,7 +702,7 @@ def write_outputs(d: dict, out: Path, ts: dict) -> list[Path]:
     _csv(out / "ism_band.csv", rr[0], rr[1:])
     files.append(out / "ism_band.csv")
     erow = [["quantity", "dbm", "mw", "source"],
-            ["TX power at the SMA, rf-01 typical", _r(reg["tx_dbm"], 2), _r(reg["tx_mw"], 1), "analysis/17_rf_chain level_plan"],
+            ["TX power at the SMA, rf-01 typical", _r(reg["tx_dbm"], 2), _r(reg["tx_mw"], 1), "analysis/33_rf_chain level_plan"],
             ["TX power, target set", reg["target_tx_dbm"], _r(dbm_to_mw(reg["target_tx_dbm"]), 1), "target set"]]
     for g, e in reg["eirp_dbm"].items():
         erow.append([f"e.i.r.p. at {g:g} dBi (TX power plus gain, no loss)", _r(e, 2), _r(dbm_to_mw(e), 1), "arithmetic"])

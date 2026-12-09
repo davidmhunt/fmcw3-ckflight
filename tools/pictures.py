@@ -39,7 +39,7 @@ from matplotlib.patches import Circle, Rectangle  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 P13 = ROOT / "analysis" / "13_parts_final"
-P17 = ROOT / "analysis" / "17_rf_chain"
+P17 = ROOT / "analysis" / "33_rf_chain"
 RED, NAVY = "#C00000", "#012169"
 
 
@@ -157,7 +157,7 @@ def board_picture(pcb, refs, out, cache_dir, title: str = "", zoom: float | None
 # ===================================================================================== circuit diagram
 def parse_circuit(path) -> dict:
     """{name: (kind, n1, n2, value)} of a SPICE netlist (`.cir`: comments and dot commands skipped) or an LTspice
-    schematic (`.asc`: read from its geometry by analysis/17_rf_chain/passives_asc.py). kind is R, L, C or V."""
+    schematic (`.asc`: read from its geometry by analysis/33_rf_chain/passives_asc.py). kind is R, L, C or V."""
     path = Path(path)
     text = path.read_text()
     if path.suffix.lower() == ".asc":

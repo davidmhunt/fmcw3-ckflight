@@ -3,7 +3,7 @@
 
     ./run uv run python analysis/18_impedance/extract.py [--project kicad|kicad-1rx] [--out DIR]
 
-For each RF net of the rf-01 chain (analysis/17_rf_chain/chain.yaml, or chain_1rx.yaml for
+For each RF net of the rf-01 chain (analysis/33_rf_chain/chain.yaml, or chain_1rx.yaml for
 kicad-1rx/): VCO to SMA (TX), LO, both receive paths, balun to mixer, the PLL feed. Per segment:
 
   layer, width, length (mm), start and end;
@@ -492,7 +492,7 @@ def on_pad(board: Board, seg: dict) -> dict:
 
 def rf_nets(project: str) -> dict[str, dict]:
     """net -> {paths, stages}: every net of a signal port of a stage up to the mixer inputs."""
-    chain = yaml.safe_load((ROOT / "analysis" / "17_rf_chain" / CHAIN[project]).read_text())
+    chain = yaml.safe_load((ROOT / "analysis" / "33_rf_chain" / CHAIN[project]).read_text())
     nets: dict[str, dict] = {}
     for path, stage_ids in chain["paths"].items():
         if "mixer" in stage_ids:        # the RF part ends at the mixer inputs; IF and ADC are rf-05/par-16

@@ -12,7 +12,7 @@ This report reads every RF trace segment of both boards from the board files (`k
 
 # 2. What was analysed
 
-Both boards, top view, with every RF net coloured by its reading. The image of each side was made with `kicad-cli pcb export svg` (one copper layer with its silkscreen and the board edge), turned into a bitmap with LibreOffice and Ghostscript, and the segments drawn on top from the board file. The nets are those of the rf-01 chain files (`analysis/17_rf_chain/chain.yaml`, `chain_1rx.yaml`): the TX chain from the VCO, the LO path, the PLL feed, both receive paths and the balun-to-mixer pairs.
+Both boards, top view, with every RF net coloured by its reading. The image of each side was made with `kicad-cli pcb export svg` (one copper layer with its silkscreen and the board edge), turned into a bitmap with LibreOffice and Ghostscript, and the segments drawn on top from the board file. The nets are those of the rf-01 chain files (`analysis/33_rf_chain/chain.yaml`, `chain_1rx.yaml`): the TX chain from the VCO, the LO path, the PLL feed, both receive paths and the balun-to-mixer pairs.
 
 {{fact:board_figs_md}}
 

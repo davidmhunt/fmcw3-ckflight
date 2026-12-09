@@ -255,7 +255,7 @@ CHIPS: dict[str, tuple[RGBColor, RGBColor]] = {  # label: (fill, text)
     "Not checked yet": _GREYCHIP, "Not applicable": _GREYCHIP,
     "You": (T_NAVY, T_WHITE), "Analysis": (RGBColor(0x00, 0x7A, 0x87), T_WHITE),
     "Firmware": (RGBColor(0xC8, 0x6B, 0x00), T_WHITE),
-    # RF level plan (17_rf_chain): the result of a check against its limit
+    # RF level plan (33_rf_chain): the result of a check against its limit
     "Pass": _GREENCHIP, "Marginal": _ORANGECHIP, "Fail": _REDCHIP, "Information": _GREYCHIP,
 }
 

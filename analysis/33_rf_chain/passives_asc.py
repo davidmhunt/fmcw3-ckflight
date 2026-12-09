@@ -10,7 +10,7 @@ offsets at R0 (from LTspice's res.asy, cap.asy, ind.asy, voltage.asy):
 
 Horizontal parts are placed R90, which turns an offset (x, y) into (-y, x): pin B ends up on the left of pin A (checked
 by running LTspice -netlist on the schematic, see passives_sim.py). Open the schematic with
-    ./run --sim-gui ltspice analysis/17_rf_chain/sim/passives.asc
+    ./run --sim-gui ltspice analysis/33_rf_chain/sim/passives.asc
 """
 import re
 

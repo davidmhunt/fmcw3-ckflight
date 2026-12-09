@@ -1,6 +1,6 @@
-"""rf-01 step 5: the report and deck of analysis/17_rf_chain against the level model.
+"""rf-01 step 5: the report and deck of analysis/33_rf_chain against the level model.
 
-The facts, tables and deck are written by analysis/17_rf_chain/figures.py from the level model (rfdata.Data).
+The facts, tables and deck are written by analysis/33_rf_chain/figures.py from the level model (rfdata.Data).
 These tests read the committed model files (level_plan.json, levels.csv, passives.csv) by a different route and
 compare every headline number with the facts, the deck and the tables; check the status of the LO-drive and
 RX-compression checks, the ranking of the findings, that every recommendation is tied to a finding and labelled,
@@ -18,7 +18,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-DIR = ROOT / "analysis" / "17_rf_chain"
+DIR = ROOT / "analysis" / "33_rf_chain"
 TEMPLATE = ROOT / "reports" / "templates" / "CPSL@Duke_Template.pptx"
 sys.path.insert(0, str(DIR))
 sys.path.insert(0, str(ROOT / "tools"))

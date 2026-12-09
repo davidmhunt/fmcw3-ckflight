@@ -63,7 +63,7 @@ BASIS = {"datasheet": "datasheet", "datasheet+s2p": "datasheet + S-parameters", 
 
 
 def die(msg: str):
-    raise SystemExit(f"error: 17_rf_chain/figures.py: {msg}")
+    raise SystemExit(f"error: 33_rf_chain/figures.py: {msg}")
 
 
 def write_csv(name: str, head: list, rows: list) -> None:
@@ -472,7 +472,7 @@ def assumption_rows(d) -> list[list[str]]:
         ["Chirp, antenna gain, range target", f"{t['chirp_bandwidth_hz'] / 1e6:g} MHz in {t['chirp_duration_s'] * 1e3:g} ms; {t['antenna_gain_dbi']:g} dBi; "
          f"{t['max_range_m']:g} m", f"{st['chirp_bandwidth_hz']} / {st['antenna_gain_dbi']} / {st['max_range_m']}", "target set"],
         ["Corners", "typ; low (VCO -1 dBm, PA gain and P1dB 29.5); high (PA gain 36)", "datasheet spread",
-         "level_plan.py CORNERS: not a statistical claim"],
+         "level_plan.py corners() (from stages.csv minimum and maximum): not a statistical claim"],
         ["Margin rule", f"fail below 0 dB, marginal below {d.margin_ok:g} dB, else pass", "rule", "level_plan.py"],
         ["Risk rule", "high: a limit exceeded in normal use; medium: margin under 3 dB or an assumed input; low: a gap", "rule", "findings.py"],
         ["Radar target for range", f"{a['rcs_m2']['value']:g} m2, {a['snr_detect_db']['value']:g} dB SNR, 1 kHz bin", "assumed", "level_plan.json assumed"],
@@ -678,15 +678,15 @@ def deck(d, fs, ds, F, n_pdf_slides: int | None = None) -> list[dict]:
                    "note": "Your next actions: decide 1 to 6, and fetch the vendor files of decision 7 (docs/user-fetch.md).",
                    "sources": "findings.py decisions; level_plan.json"})
     slides.append({"layout": "steps", "title": "How to reproduce", "steps": [
-        {"n": 1, "head": "Rebuild the report and deck", "cmd": "./run tools/build_report.py analysis/17_rf_chain [--targets NAME]",
-         "why": "Runs figures.py: level model, figures, tables, deck; writes reports/17_rf_chain.pdf, .pptx and _ppt.pdf."},
+        {"n": 1, "head": "Rebuild the report and deck", "cmd": "./run tools/build_report.py analysis/33_rf_chain [--targets NAME]",
+         "why": "Runs figures.py: level model, figures, tables, deck; writes reports/33_rf_chain.pdf, .pptx and _ppt.pdf."},
         {"n": 2, "head": "Rerun the level model, the stage table and the passive checks",
-         "cmd": "./run uv run python analysis/17_rf_chain/level_plan.py [--targets NAME]",
+         "cmd": "./run uv run python analysis/33_rf_chain/level_plan.py [--targets NAME]",
          "why": "build_stages.py rewrites stages.csv, passives.py the passive checks; ./run --sim and passives_sim.py rerun the LTspice benches."},
-        {"n": 3, "head": "Open a circuit and run the tests", "cmd": "./run --sim-gui ltspice analysis/17_rf_chain/sim/passives.asc",
+        {"n": 3, "head": "Open a circuit and run the tests", "cmd": "./run --sim-gui ltspice analysis/33_rf_chain/sim/passives.asc",
          "why": "Probe V(dc18_out), V(sh05_in), V(chk99_in). Tests: ./run uv run pytest tests/test_level_plan.py tests/test_passives.py "
-                "tests/test_rf_report.py -q. Runbook: analysis/17_rf_chain/README.md."}],
-        "sources": "analysis/17_rf_chain/README.md; MANUAL.md"})
+                "tests/test_rf_report.py -q. Runbook: analysis/33_rf_chain/README.md."}],
+        "sources": "analysis/33_rf_chain/README.md; MANUAL.md"})
     return slides
 
 
@@ -753,7 +753,7 @@ SHORT = {
 def main() -> None:
     name = os.environ.get("FMCW_TARGETS", "default")
     r = build(name)
-    print(f"17_rf_chain: target set {name}, {len(r['findings'])} findings, {len(r['decisions'])} decisions, "
+    print(f"33_rf_chain: target set {name}, {len(r['findings'])} findings, {len(r['decisions'])} decisions, "
           f"{len(r['slides'])} slides in deck.yaml, {len(r['facts'])} facts")
 
 

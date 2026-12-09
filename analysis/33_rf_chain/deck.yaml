@@ -271,14 +271,14 @@ slides:
   steps:
   - n: 1
     head: Rebuild the report and deck
-    cmd: ./run tools/build_report.py analysis/17_rf_chain [--targets NAME]
-    why: 'Runs figures.py: level model, figures, tables, deck; writes reports/17_rf_chain.pdf, .pptx and _ppt.pdf.'
+    cmd: ./run tools/build_report.py analysis/33_rf_chain [--targets NAME]
+    why: 'Runs figures.py: level model, figures, tables, deck; writes reports/33_rf_chain.pdf, .pptx and _ppt.pdf.'
   - n: 2
     head: Rerun the level model, the stage table and the passive checks
-    cmd: ./run uv run python analysis/17_rf_chain/level_plan.py [--targets NAME]
+    cmd: ./run uv run python analysis/33_rf_chain/level_plan.py [--targets NAME]
     why: build_stages.py rewrites stages.csv, passives.py the passive checks; ./run --sim and passives_sim.py rerun the LTspice benches.
   - n: 3
     head: Open a circuit and run the tests
-    cmd: ./run --sim-gui ltspice analysis/17_rf_chain/sim/passives.asc
-    why: 'Probe V(dc18_out), V(sh05_in), V(chk99_in). Tests: ./run uv run pytest tests/test_level_plan.py tests/test_passives.py tests/test_rf_report.py -q. Runbook: analysis/17_rf_chain/README.md.'
-  sources: analysis/17_rf_chain/README.md; MANUAL.md
+    cmd: ./run --sim-gui ltspice analysis/33_rf_chain/sim/passives.asc
+    why: 'Probe V(dc18_out), V(sh05_in), V(chk99_in). Tests: ./run uv run pytest tests/test_level_plan.py tests/test_passives.py tests/test_rf_report.py -q. Runbook: analysis/33_rf_chain/README.md.'
+  sources: analysis/33_rf_chain/README.md; MANUAL.md

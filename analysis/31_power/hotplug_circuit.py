@@ -31,7 +31,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
-sys.path.insert(0, str(ROOT / "analysis" / "17_rf_chain"))
+sys.path.insert(0, str(ROOT / "analysis" / "33_rf_chain"))
 import whatif  # noqa: E402
 
 whatif.early(__doc__)

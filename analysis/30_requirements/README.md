@@ -33,7 +33,7 @@ The three data steps each rebuild alone:
 No circuit simulation. Python arithmetic over models that already exist:
 
 - `capability.py`: the capability brief. Receive chain, IF response, firmware FIR, noise folding, radar equation and TX power from
-  `analysis/17_rf_chain/level_plan.py`; ADC numbers and the firmware data-path ceiling from `analysis/11_board_1rx/adc_numbers.py` and
+  `analysis/33_rf_chain/level_plan.py`; ADC numbers and the firmware data-path ceiling from `analysis/11_board_1rx/adc_numbers.py` and
   `analysis/11_board_1rx/data_path.py`; new arithmetic for beat frequency, range window, resolution, velocity and the ADF4158 register words
   of the firmware. Writes the charts and their CSV files to `capability/` (committed for the default set; `build/NAME/` for another set with
   `--targets NAME`). `--print` prints the headline numbers and writes nothing. Estimates of the 2026-12-03 review that no model backs are
@@ -48,7 +48,7 @@ Nothing opens in a GUI; the tables are read in `docs/requirements.md`, `docs/boa
 
 - `docs/requirements.md` (REQ-01 to REQ-11), `docs/board-parameters.md` (the parameter sheet), `docs/findings.md`, `docs/firmware-asbuilt.md`.
 - `analysis/targets/default.yaml` and `analysis/targets/limits.yaml`.
-- `analysis/17_rf_chain/` (level model, stage table, FIR file), `analysis/11_board_1rx/adc_numbers.py` and `analysis/11_board_1rx/data_path.py`, `data/fir20.coe`
+- `analysis/33_rf_chain/` (level model, stage table, FIR file), `analysis/11_board_1rx/adc_numbers.py` and `analysis/11_board_1rx/data_path.py`, `data/fir20.coe`
   (a copy of the firmware low-pass, see `data/README.md`).
 - Firmware `davidmhunt/fmcw3-ckflight-fw` at `cb7f097eaf21b407d9dcd2f65e28b1143f1d12d5` and the host script `ckflight/FMCW_RADAR_2v2` at
   `9cb3c7e8cc75de9ceffed1ef78a6ac3c04d1018e`, read only.

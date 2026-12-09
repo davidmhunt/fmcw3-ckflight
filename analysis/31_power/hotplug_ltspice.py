@@ -32,7 +32,7 @@ CIRCUITS = ("jack", "input")
 
 
 def _model():
-    for p in (HERE, ROOT / "tools", ROOT / "analysis" / "17_rf_chain"):
+    for p in (HERE, ROOT / "tools", ROOT / "analysis" / "33_rf_chain"):
         if str(p) not in sys.path:
             sys.path.insert(0, str(p))
     import hotplug_circuit as H

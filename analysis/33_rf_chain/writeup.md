@@ -96,16 +96,16 @@ The 1-RX board changes the receive side only: one chain (P1, U11, U9, U27), the 
 
 {{fact:decisions_md}}
 
-**Your next actions:** decide items 1 to 6; fetch the vendor files of item 7 (`docs/user-fetch.md`), after which `./run uv run python analysis/17_rf_chain/build_stages.py` and the rebuild below pick them up.
+**Your next actions:** decide items 1 to 6; fetch the vendor files of item 7 (`docs/user-fetch.md`), after which `./run uv run python analysis/33_rf_chain/build_stages.py` and the rebuild below pick them up.
 
 # 9. Passive checks (step 4)
 
 {{table:passives_deck.csv}}
 
-The 18 pF blocks are {{fact:dc18_loss}} dB and the 10 pF blocks {{fact:dc10_loss}} dB at 5.8 GHz in the conservative stand-in model (a series resonance at {{fact:dc18_srf}} GHz, so inductive above it); against the 0.1 dB assumed in `stages.csv` the extra loss moves the receive noise figure by 0.003 dB. The 0.5 pF shunt C48 (C57) is {{fact:c_eff}} pF effective at 5.8 GHz. The 9.9 nH choke costs {{fact:chk_loss}} dB, the splitter is {{fact:split_s21}} dB per arm at S11 {{fact:split_s11}} dB, the pads {{fact:pad3_s21}} dB and {{fact:pad6_s21}} dB. The six benches are committed as an LTspice netlist and schematic (`sim/passives.net`, `sim/passives.asc`) with a test that both describe the same circuit; open the schematic with `./run --sim-gui ltspice analysis/17_rf_chain/sim/passives.asc`.
+The 18 pF blocks are {{fact:dc18_loss}} dB and the 10 pF blocks {{fact:dc10_loss}} dB at 5.8 GHz in the conservative stand-in model (a series resonance at {{fact:dc18_srf}} GHz, so inductive above it); against the 0.1 dB assumed in `stages.csv` the extra loss moves the receive noise figure by 0.003 dB. The 0.5 pF shunt C48 (C57) is {{fact:c_eff}} pF effective at 5.8 GHz. The 9.9 nH choke costs {{fact:chk_loss}} dB, the splitter is {{fact:split_s21}} dB per arm at S11 {{fact:split_s11}} dB, the pads {{fact:pad3_s21}} dB and {{fact:pad6_s21}} dB. The six benches are committed as an LTspice netlist and schematic (`sim/passives.net`, `sim/passives.asc`) with a test that both describe the same circuit; open the schematic with `./run --sim-gui ltspice analysis/33_rf_chain/sim/passives.asc`.
 
 # 10. Checks run, how to reproduce, known gaps
 
 - Level model and chain: `./run uv run pytest tests/test_level_plan.py -q`; passive checks: `./run uv run pytest tests/test_passives.py -q`; this report's numbers against the model: `./run uv run pytest tests/test_rf_report.py -q`.
-- Rebuild: `./run tools/build_report.py analysis/17_rf_chain` (add `--targets NAME` for another set; the level model is rerun for it and its files go to `build/NAME/`). The runbook with every step, command and input is `analysis/17_rf_chain/README.md`.
+- Rebuild: `./run tools/build_report.py analysis/33_rf_chain` (add `--targets NAME` for another set; the level model is rerun for it and its files go to `build/NAME/`). The runbook with every step, command and input is `analysis/33_rf_chain/README.md`.
 - Known gaps: the DC-block loss (0.1 dB each), the 15 dB coupling and 0.5 dB output loss of Z1, the QPA9501 off-state isolation and the VCO maximum power are assumed or unpublished; the TRF37A73 noise figure and OP1dB and the PAT1220 attenuation are read from graphs (+-0.2 to 0.5 dB); the ADL5802 figures are at 5.5 GHz and VSET 4.8 V (the board's VSET bias is R49 2 k, R50 not fitted), and their gain includes a balun and a transformer the board does not have; the IF stage and the ADC noise are derived; the SKY65404, ADL5802 and PAT1220 S-parameter files and the TDK HHM1907B1 file are not on file. The sheet note for U9 on rx1 says IP1dB -3 dBm against the -0.5 dBm read here (finding {{fact:compress_rank}}). The Murata 18 pF file would replace the stand-in model of the DC blocks.

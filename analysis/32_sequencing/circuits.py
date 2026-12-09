@@ -21,7 +21,7 @@ run writes (powerup.py `netlist`, startup.py `ldo_bench_text` and `tps_bench_tex
 The schematics have one symbol per element and no wires: every pin carries a net label (a FLAG), so the connections are the
 names, and the drawing groups the parts by the comment lines of the netlist (the rail or block each stands for). The
 `.subckt` models (BUCK, LD39, LD39ADJ, TPS7A49, TPS3808) sit on the sheet as SPICE directives, as the library lines. Symbols:
-the stock res, cap, ind and voltage of LTspice (pin offsets as in analysis/17_rf_chain/passives_asc.py) and, for the other
+the stock res, cap, ind and voltage of LTspice (pin offsets as in analysis/33_rf_chain/passives_asc.py) and, for the other
 elements, seq_*.asy files written next to the schematics (pins on the left and right edge, 32 units apart).
 
 LTspice (in the sim image, not on the host) has not been asked to read the schematics back: nobody has opened these .asc in
@@ -42,7 +42,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SIM = HERE / "sim"
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(ROOT / "analysis" / "17_rf_chain"))
+sys.path.insert(0, str(ROOT / "analysis" / "33_rf_chain"))
 import passives_asc as PA  # noqa: E402
 
 CIRCUITS = {

@@ -169,8 +169,8 @@ def test_if_edges_per_board(result):
         assert e["analog_low_3db_hz"] == pytest.approx(14.7e3, rel=0.02)
     # the two boards carry the same IF network, so the same edges
     assert result["if_edges"]["2rx"] == result["if_edges"]["1rx"]
-    a = yaml.safe_load((ROOT / "analysis/17_rf_chain/chain.yaml").read_text())["stages"]
-    b = yaml.safe_load((ROOT / "analysis/17_rf_chain/chain_1rx.yaml").read_text())["stages"]
+    a = yaml.safe_load((ROOT / "analysis/33_rf_chain/chain.yaml").read_text())["stages"]
+    b = yaml.safe_load((ROOT / "analysis/33_rf_chain/chain_1rx.yaml").read_text())["stages"]
     assert a["if2_filter"]["role"] == b["if2_filter"]["role"] and a["if2_filter"]["refdes"] == b["if2_filter"]["refdes"]
     # the amplifier is the same circuit (1 k in, 10 k feedback, 5 p) in a quad (2-RX, LT6232) and a dual (1-RX, LT6231) package
     for key in ("R26 R28 1k in", "R29 R30 10k feedback", "C33 C34 5p"):

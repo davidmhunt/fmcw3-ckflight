@@ -201,5 +201,5 @@ def decisions(d: Data) -> list[dict]:
         dict(n=7, what="Vendor files for the stand-in models", boards="Both", finding="passives",
              options="Fetch the SKY65404, ADL5802, PAT1220 and TDK HHM1907B1 S-parameter files and a Murata 18 pF file (docs/user-fetch.md)",
              rec="Fetch the SKY65404 file first: it settles the 0.5 pF shunt question.",
-             closes="par-02 manifest; rerun analysis/17_rf_chain"),
+             closes="par-02 manifest; rerun analysis/33_rf_chain"),
     ]

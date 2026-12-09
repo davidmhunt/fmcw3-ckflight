@@ -1,22 +1,33 @@
-# 17_rf_chain: runbook
+# 33_rf_chain: runbook
 
 The RF level plan of the radar: the chain from the VCO to the ADC traced from the netlist, per-stage
 gain, noise figure and limits, the running power at every node and the margins (rf-01). This runbook
 is complete for steps 1 to 5 (the chain files, the stage table, the level model, the passive checks, the report and deck).
 
+This folder is the former `17_rf_chain`, moved here by ana-03 (the 2-RX rework with worst cases). Done so far
+(ana-03 step 1): the stage table `stages.csv` has a minimum and a maximum beside the typical gain, noise figure,
+output 1 dB point and VCO level, the requirements' ambient (`t_amb_*`), each part's rated range with its datasheet
+page, ana-01's local temperature clamped at the rating (`t_corner_max_c`, `t_status`: "above rating" is a thermal
+finding of ana-01, not an electrical corner) and the vendor S-parameter gain where a file is on record
+(`vendor_gain_db`; the QPA9501 file reads 30.94 dB at 5.8 GHz against the datasheet's 32 dB typical). The 2-RX
+splitter arms and IF amplifier resistors with their tolerance codes are read from the netlist when it is built, the
+TX and LO corners of `level_plan.py` are read from those minimum and maximum columns, and the chain file follows
+the netlist (U8 is the LTC2292). The 1-RX rows and the 17-era report and deck remain until step 7 retires them;
+`tests/test_rf_chain.py` checks the step. Known gap: the ADC rows still carry the AD9238's full scale and SNR (ana-04's).
+
 ## Rebuild everything
 
 ```
-./run tools/build_report.py analysis/17_rf_chain
+./run tools/build_report.py analysis/33_rf_chain
 ```
 
 Reads `chain.yaml`, `chain_1rx.yaml`, `stages.csv` and the level model outputs. Rewrite the stage table
-with `./run uv run python analysis/17_rf_chain/build_stages.py` (needs the par-02 vendor files, see below),
-then the level plan with `./run uv run python analysis/17_rf_chain/level_plan.py [--targets NAME]` (any set in
+with `./run uv run python analysis/33_rf_chain/build_stages.py` (needs the par-02 vendor files, see below),
+then the level plan with `./run uv run python analysis/33_rf_chain/level_plan.py [--targets NAME]` (any set in
 `analysis/targets/`; the default set writes `levels.csv` and `level_plan.json` here, another set writes to
-`build/NAME/`, git-ignored), then the passive checks with `./run uv run python analysis/17_rf_chain/passives.py`
+`build/NAME/`, git-ignored), then the passive checks with `./run uv run python analysis/33_rf_chain/passives.py`
 (writes `passives.csv`, `passives.json` and `sim/passives.net` and `sim/passives.asc`). Writes the report and deck to
-`reports/17_rf_chain.pdf`, `.pptx` and `_ppt.pdf` (gitignored). The report build needs no simulator; the stored LTspice
+`reports/33_rf_chain.pdf`, `.pptx` and `_ppt.pdf` (gitignored). The report build needs no simulator; the stored LTspice
 result of the passive benches (`sim/passives_ac.json`) is rerun only through its own step, below.
 
 The build runs `figures.py` first. It reruns the level model for the target set (`FMCW_TARGETS`, set by
@@ -26,7 +37,7 @@ writes every table of the report as `build/*.csv` and the numbers of `writeup.md
 `deck.yaml` (never edit it: edit `figures.py` or `findings.py`, where the findings, their ranking and the decisions
 with their recommendations live). `writeup.md` is the report text, with `{{fact:KEY}}` and `{{table:F.csv}}`
 placeholders filled from those files. The deck is 19 slides (limit 20) on `reports/templates/CPSL@Duke_Template.pptx`
-(not committed; keep a copy at that path). Check without building: `./run tools/build_report.py analysis/17_rf_chain --check`.
+(not committed; keep a copy at that path). Check without building: `./run tools/build_report.py analysis/33_rf_chain --check`.
 
 ## Simulations and models
 
@@ -66,10 +77,10 @@ trace, checked by a test:
   simulated in LTspice, each a 1 V AC source with 50 ohm behind it, the part, and 50 ohm load(s): `dc18` (18 pF DC
   block), `sh05` (0.5 pF shunt), `chk99` (9.9 nH choke), `split` (R9 R11 R12), `pad3` and `pad6` (ideal T-pads of U12
   and U3). S21 = 2 V(out), S11 = 2 V(in) - 1. Commands:
-  - make the netlist and the schematic: `./run uv run python analysis/17_rf_chain/passives.py`
-  - run both in LTspice and store the result: `./run --sim sh -c "xvfb-run -a python3 analysis/17_rf_chain/passives_sim.py"`
+  - make the netlist and the schematic: `./run uv run python analysis/33_rf_chain/passives.py`
+  - run both in LTspice and store the result: `./run --sim sh -c "xvfb-run -a python3 analysis/33_rf_chain/passives_sim.py"`
     (writes `sim/passives_ac.json` and LTspice's own netlist of the schematic, `sim/passives_from_asc.net`; about 2 minutes)
-  - open the schematic in the LTspice GUI: `./run --sim-gui ltspice analysis/17_rf_chain/sim/passives.asc`, then Run
+  - open the schematic in the LTspice GUI: `./run --sim-gui ltspice analysis/33_rf_chain/sim/passives.asc`, then Run
     (the `.ac list` directive is on the sheet) and probe: `V(dc18_out)` (S21 of the 18 pF block is twice this),
     `V(sh05_in)` (twice it is S21 of the 0.5 pF shunt), `V(chk99_in)`, `V(split_tx)` and `V(split_pll)`, `V(pad3_out)`,
     `V(pad6_out)`; the match is `2*V(<bench>_in) - 1`. The netlist opens the same way: `sim/passives.net`.
@@ -118,7 +129,7 @@ trace, checked by a test:
   json also holds the fitted models and the splitter load sensitivity. `sim/passives.net`, `sim/passives.asc` (the
   circuits), `sim/passives_ac.json` (the LTspice result), `sim/passives_from_asc.net` (LTspice's netlist of the schematic).
 - `rfdata.py`, `findings.py`, `figures.py`, `writeup.md`, `deck.yaml` (step 5; `deck.yaml` is written by `figures.py`), and
-  `reports/17_rf_chain.pdf`, `.pptx`, `_ppt.pdf` (built, not committed). `build/` (git-ignored): `block_diagram.png`,
+  `reports/33_rf_chain.pdf`, `.pptx`, `_ppt.pdf` (built, not committed). `build/` (git-ignored): `block_diagram.png`,
   `margins.png`, `ifband.png`, `sch_*.png` (six sheet crops, 2-RX and 1-RX), the tables (`levels_txlo.csv`, `levels_rx.csv`,
   `checks.csv`, `findings.csv`, `decisions.csv`, `compare.csv`, `assumptions.csv`, `passives_deck.csv`), `facts.json`,
   `build/geom/` (the PDF export and renders, a cache).

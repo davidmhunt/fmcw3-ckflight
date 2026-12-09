@@ -1,4 +1,9 @@
 {
+ "ambient_c": {
+  "max": 70,
+  "min": 0,
+  "note": "the requirements' ambient; stages.csv holds the rated range and ana-01's local temperature per stage"
+ },
  "assumed": {
   "f_ref_hz": {
    "value": 700000.0,

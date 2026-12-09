@@ -1,12 +1,12 @@
 """rf-01: the RF level plan.
 
-Step 2 (second half of this file): analysis/17_rf_chain/stages.csv, written by build_stages.py, has a row
+Step 2 (second half of this file): analysis/33_rf_chain/stages.csv, written by build_stages.py, has a row
 for every stage of both chain files with gain or loss, NF, output P1dB and maximum input at 5.8 GHz, each
 with a source cell (par-02 manifest id, PDF page, condition). The tests check the file is current, covers
 every stage, that every number has a source naming a manifest entry that exists, and the hand-worked and
 S-parameter numbers against the vendor files.
 
-Step 1: analysis/17_rf_chain/chain.yaml (2-RX, kicad/) and chain_1rx.yaml (1-RX,
+Step 1: analysis/33_rf_chain/chain.yaml (2-RX, kicad/) and chain_1rx.yaml (1-RX,
 kicad-1rx/) are the chain traced from the netlist. The netlist is exported headless with kicad-cli
 (nothing is written under kicad/ or kicad-1rx/) and every claim of the chain files is checked against it:
   - every refdes exists, and the Value and MPN fields of the stage's primary part match;
@@ -24,7 +24,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-DIR = ROOT / "analysis" / "17_rf_chain"
+DIR = ROOT / "analysis" / "33_rf_chain"
 
 BOARDS = {
     "2rx": (DIR / "chain.yaml", ROOT / "kicad" / "fmcw3.kicad_sch"),
@@ -159,7 +159,7 @@ def test_board_specific_parts(board):
     st = chain["stages"]
     assert comps["U14"]["mpn"] == "QPA9501TR13"
     if name == "2rx":
-        assert comps["U8"]["mpn"] == "AD9238BSTZ-65"          # par-16 applied
+        assert comps["U8"]["mpn"] == "LTC2292IUP#PBF"         # par-20: the LTC2292 again (par-16's AD9238 undone)
         assert comps["U45"]["value"] == "LT6232"
         assert comps["U26"]["mpn"] == comps["U27"]["mpn"] == comps["U28"]["mpn"] == "5400BL15B0050001E"
         assert set(chain["paths"]) == {"tx", "lo", "pll", "rx_p1", "rx_p2"}
@@ -667,7 +667,7 @@ def test_corner_numbers_are_in_the_stage_sources(lp, rows):
     assert "min 29.5, max 36" in by["pa"]["gain_src"] and "min +29.5 dBm" in by["pa"]["op1db_src"]
     assert "min -1 dBm" in by["vco"]["out_level_src"]
     assert "typ 0 dBm" in by["mixer_lo"]["min_in_src"]
-    c = lp.CORNERS
+    c = lp.corners(lp.load_rows("2rx"))
     assert (c["low"]["vco"], c["low"]["pa_gain"], c["low"]["pa_p1db"], c["high"]["pa_gain"], c["high"]["pa_p1db"]) == (-1.0, 29.5, 29.5, 36.0, 29.5)
 
 

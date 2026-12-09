@@ -95,7 +95,7 @@ limits:
     unit: dBm/Hz
     status: derived
     formula: 10 log10(k T0 / 1 mW), k = 1.380649e-23 J/K, T0 = 290 K
-    source: CODATA 2019 k; T0 as analysis/17_rf_chain/level_plan.py
+    source: CODATA 2019 k; T0 as analysis/33_rf_chain/level_plan.py
     verifies: [ana-03, ana-04]
     value: -173.97518719422808
     value_goal: null

@@ -1,4 +1,4 @@
-"""rf-01 step 4: the passive checks (analysis/17_rf_chain/passives.py).
+"""rf-01 step 4: the passive checks (analysis/33_rf_chain/passives.py).
 
 Hand-worked numbers for the stand-in capacitor model, the choke fit, the star splitter and the ideal pads; every
 refdes and value the checks name against the schematic netlist (both boards); the netlist and the LTspice schematic
@@ -19,7 +19,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-DIR = ROOT / "analysis" / "17_rf_chain"
+DIR = ROOT / "analysis" / "33_rf_chain"
 sys.path.insert(0, str(DIR))
 
 import passives  # noqa: E402

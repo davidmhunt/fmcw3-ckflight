@@ -48,7 +48,7 @@ Two things to know about these:
 
 - The sampling frequency and the sample count are parsed (`helloworld.c` lines 249-250) and stored but used by nothing in
   the application; the output rate is fixed by the FPGA (section 3). The host script uses them to cut the stream into chirps.
-- The ADF4158 start of 5.20 GHz is below the HMC431LP4 VCO's band as recorded in `analysis/17_rf_chain/stages.csv`
+- The ADF4158 start of 5.20 GHz is below the HMC431LP4 VCO's band as recorded in `analysis/33_rf_chain/stages.csv`
   (5.5 to 6.1 GHz; `chain.yaml` calls the part "5.6-6.1 GHz class"). The script's 800 MHz sweep from 5.2 GHz therefore asks
   the loop for frequencies the VCO does not cover; the real swept bandwidth on the bench is not known from the code.
   Nothing in this repo measures it.
@@ -61,9 +61,9 @@ Two things to know about these:
 | ADC sample rate per channel | 40 MSPS (the 40 MHz clock; the two channels share one 12-bit bus, A on the rising edge, B on the falling edge) | `adc.vhd` lines 52-66; `analysis/11_board_1rx/data_path.py` | abbc5c0 / 9c67a04 |
 | ADC word | 12 bit two's complement, sign-extended to 16 bit | `adc.vhd` lines 99-100 | 97003a1 (2026-05-21) |
 | Decimation | **20**, so the output rate is **2 MSPS** per channel (Nyquist 1 MHz) | `fir_compiler_0.xci` lines 18, 21, 31, 32 (`Filter_Type` Decimation, `Decimation_Rate` 20, `Sample_Frequency` 40.0, `Clock_Frequency` 40) | eb52e55 (2025-09-30), b0d6c16 |
-| Filter file | **`fir_hpf_400khz_gain16.coe`**, 121 taps, symmetric, 16-bit coefficients, 16-bit data in and out, convergent rounding | `fir_compiler_0.xci` lines 15, 35-43; the coefficient file `fir_hpf_400khz_gain16.coe` (copy in `analysis/17_rf_chain/data/`, identical) | 5e7131a (2026-05-21) |
+| Filter file | **`fir_hpf_400khz_gain16.coe`**, 121 taps, symmetric, 16-bit coefficients, 16-bit data in and out, convergent rounding | `fir_compiler_0.xci` lines 15, 35-43; the coefficient file `fir_hpf_400khz_gain16.coe` (copy in `analysis/33_rf_chain/data/`, identical) | 5e7131a (2026-05-21) |
 | Filter design | Hamming-window high-pass, cut-off 400 kHz, gain 16, designed at 40 MHz | `fir_generator.py` lines 9-22, 53 | 5e7131a |
-| Filter response (rf-01 model of that file) | -3 dB corner 534 kHz (relative to its 10 MHz gain), about 22 dB down at DC, flat from 1 MHz to 20 MHz: **no low-pass**, so 1 to 20 MHz folds into 0 to 1 MHz | `analysis/17_rf_chain/level_plan.py` | |
+| Filter response (rf-01 model of that file) | -3 dB corner 534 kHz (relative to its 10 MHz gain), about 22 dB down at DC, flat from 1 MHz to 20 MHz: **no low-pass**, so 1 to 20 MHz folds into 0 to 1 MHz | `analysis/33_rf_chain/level_plan.py` | |
 | Filter enable | on by default (`GPIO_SetPin(FIR_ENABLE)`); host sends `FIR_ENABLE = 1` | `helloworld.c` lines 193, 274-281; `FMCW3_record.py` line 42 | 656759a (line 193) |
 | Output with the filter off | a valid pulse every 20 clocks still: still 2 MSPS, the raw sample, no anti-alias filter | `adc.vhd` lines 123-138 | d08f63f |
 | Low-pass in the repo, not loaded | `fir20.coe`, 120 taps (copy in `analysis/30_requirements/data/`) | `fir20.coe` | 899d044 (2025-10-05) |
@@ -79,7 +79,7 @@ sample is the 32-bit word `adc_data_a & adc_data_b` (line 295), only while the r
 |---|---|---|---|
 | Reference | 40 MHz (`FREQ_REF`) | `helloworld.c` line 107 | 1b354b5 (2026-08-04) |
 | PFD | **40 MHz** (`FREQ_PFD = FREQ_REF / 1`); R counter field 1 | `helloworld.c` lines 108, 603 | 1b354b5 (2026-08-04) |
-| Datasheet limit | 32 MHz (adi-adf4158-datasheet p4 Table 1, p25, as cited in `analysis/17_rf_chain/README.md`), so 8 MHz over; the code's own comment says "max pfd is 32mhz" (line 603) | | |
+| Datasheet limit | 32 MHz (adi-adf4158-datasheet p4 Table 1, p25, as cited in `analysis/33_rf_chain/README.md`), so 8 MHz over; the code's own comment says "max pfd is 32mhz" (line 603) | | |
 | History | commit fa60e8b (2026-08-02, "pfd is corrected") had `FREQ_PFD = FREQ_REF / 2` and R counter 2 (20 MHz); `1b354b5` (2026-08-04, "xc7a100t commit") put it back to /1 and 1 | `helloworld.c` lines 107-108, 603 | 1b354b5 |
 | Prescaler | 8/9 (R2 bit 22) | `helloworld.c` line 602 | bc40b99 (2026-05-10) |
 | Charge-pump current code | **14** (R2 bits 27:24). 4.69 mA with RSET 5.1 k (0.3125 mA x 15, as rf-01 reads the datasheet); 4.36 mA with the RSET 5.49 k the review found fitted (4.69 x 5.1 / 5.49, review R2) | `helloworld.c` line 601 | bc40b99 |
@@ -122,7 +122,7 @@ chirps are in `firmware_chirp_registers.csv`. These words are what the code comp
 
 ## 6. Known differences from what other documents say
 
-- `analysis/17_rf_chain` and the 2026-12-03 review quote "the firmware runs 250 us"; at this commit the host script's
+- `analysis/33_rf_chain` and the 2026-12-03 review quote "the firmware runs 250 us"; at this commit the host script's
   default for a real ramp is 100 us at 800 MHz (250 us only in `TEST_MUX = 1`). The default target set (`analysis/targets/default.yaml`)
   assumes 300 MHz in 1 ms. Which is the intended chirp is the user's requirement (spec-01 step 2), not something the code settles.
 - The 20 MHz PFD that the plan treats as decided (rf-01, par-20 follow-up) is not what this commit programs; the 20 MHz

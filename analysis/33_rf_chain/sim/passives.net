@@ -1,4 +1,4 @@
-* rf-01 step 4: passive checks at 5.8 GHz (analysis/17_rf_chain/passives.py generates this file and passives.asc)
+* rf-01 step 4: passive checks at 5.8 GHz (analysis/33_rf_chain/passives.py generates this file and passives.asc)
 * Each bench: 1 V AC source, 50 ohm source resistor, the element, 50 ohm load(s). S21 = 2 V(out), S11 = 2 V(in) - 1.
 * dc18: 18 pF DC block, stand-in RLC (Murata 0402 C0G ESL and ESR)
 Vdc18 dc18_s 0 AC 1

@@ -21,8 +21,10 @@ board: 2rx
 project: kicad
 schematic: kicad/fmcw3.kicad_sch
 adc_status: >-
-  U8 is the AD9238BSTZ-65 as applied by par-16 (kicad/ netlist value AD9238, MPN AD9238BSTZ-65,
-  commit 4e30259, parts/adc2rx_changes.csv); not planned numbers.
+  U8 is the LTC2292IUP#PBF again (par-20, commit e732cd8, undoing the AD9238 of par-16); the kicad/
+  netlist value is LTC2292. The ADC is out of this analysis (ana-04); the stage table still holds the
+  AD9238's full scale and SNR for it (stated in its part and source cells), which enter only the IF
+  noise referral, until ana-04 replaces them.
 pa_status: >-
   U14 carries MPN QPA9501TR13 (par-07, accepted 2026-11-21) but its Value field still reads TQP5525;
   the symbol and footprint are the TQP5525's (same pinout, enable and detector).
@@ -370,16 +372,16 @@ stages:
     role: ADC input series resistors, channel A (R97 R99 49.9 ohm)
     ports:
       in: {R97.2: /ADC2+, R99.2: /ADC2-}
-      out: {R97.1: /fpga/adc/VIN+_A, R99.1: /fpga/adc/VIN-_A}
+      out: {R97.1: Net-(U8-AINA+), R99.1: Net-(U8-AINA-)}
   adc_a:
     refdes: [U8]
-    value: AD9238
-    mpn: AD9238BSTZ-65
+    value: LTC2292
+    mpn: LTC2292IUP#PBF
     sheet: /fpga/adc/
-    role: ADC (AD9238BSTZ-65, 12 bit dual, par-16); channel A is IF2 / RX1 (P1)
+    role: ADC (LTC2292IUP#PBF, 12 bit dual, restored by par-20); channel A is IF2 / RX1 (P1)
     ports:
-      in: {U8.2: /fpga/adc/VIN+_A, U8.3: /fpga/adc/VIN-_A}
-      bias: {U8.6: /fpga/adc/REFHA, U8.7: /fpga/adc/REFLA, U8.8: /fpga/adc/VREF, U8.18: /ADC_CLK}
+      in: {U8.1: Net-(U8-AINA+), U8.2: Net-(U8-AINA-)}
+      bias: {U8.61: /ADC_VCMA, U8.8: /ADC_CLK}
   if1_filter:
     refdes: [R55, R56, L14, L15, C36, C37, C38]
     value: "0"
@@ -416,15 +418,16 @@ stages:
     role: ADC input series resistors, channel B (R98 R100 49.9 ohm)
     ports:
       in: {R98.2: /ADC1-, R100.2: /ADC1+}
-      out: {R98.1: /fpga/adc/VIN-_B, R100.1: /fpga/adc/VIN+_B}
+      out: {R98.1: Net-(U8-AINB-), R100.1: Net-(U8-AINB+)}
   adc_b:
     refdes: [U8]
-    value: AD9238
-    mpn: AD9238BSTZ-65
+    value: LTC2292
+    mpn: LTC2292IUP#PBF
     sheet: /fpga/adc/
     role: ADC channel B is IF1 / RX2 (P2)
     ports:
-      in: {U8.15: /fpga/adc/VIN+_B, U8.14: /fpga/adc/VIN-_B}
+      in: {U8.16: Net-(U8-AINB+), U8.15: Net-(U8-AINB-)}
+      bias: {U8.20: /ADC_VCMB}
 
 paths:
   tx: [vco, split_in, split_tx, pad_tx, dcblock_pa, pa, coupler, tx_out]

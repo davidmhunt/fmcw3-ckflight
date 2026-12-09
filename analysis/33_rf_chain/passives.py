@@ -27,7 +27,7 @@ Writes passives.csv and passives.json here, and the circuit-level simulation as 
 schematic in sim/ (passives.net, passives.asc; see passives_sim.py, which runs it). The model of every
 simulated circuit is defined here once, so the netlist, the schematic and the hand calculation use the same numbers.
 
-Run:  ./run uv run python analysis/17_rf_chain/passives.py
+Run:  ./run uv run python analysis/33_rf_chain/passives.py
 """
 import cmath
 import csv
@@ -345,7 +345,7 @@ def fmt_value(v):
 
 
 def netlist_text(m):
-    L = ["* rf-01 step 4: passive checks at 5.8 GHz (analysis/17_rf_chain/passives.py generates this file and passives.asc)",
+    L = ["* rf-01 step 4: passive checks at 5.8 GHz (analysis/33_rf_chain/passives.py generates this file and passives.asc)",
          "* Each bench: 1 V AC source, 50 ohm source resistor, the element, 50 ohm load(s). S21 = 2 V(out), S11 = 2 V(in) - 1."]
     for b in benches(m):
         L.append("* %s: %s" % (b["tag"], b["title"]))

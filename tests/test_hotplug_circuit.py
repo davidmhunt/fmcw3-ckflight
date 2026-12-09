@@ -29,7 +29,7 @@ def hp():
     finally:
         sys.path.remove(str(HERE))
         sys.path.remove(str(ROOT / "tools"))
-        sys.path[:] = [p for p in sys.path if p != str(ROOT / "analysis" / "17_rf_chain")]
+        sys.path[:] = [p for p in sys.path if p != str(ROOT / "analysis" / "33_rf_chain")]
     yield mod
     for n in names:
         sys.modules.pop(n, None)

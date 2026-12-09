@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """rf-01 step 3: the RF level plan, re-runnable for any target set.
 
-    ./run uv run python analysis/17_rf_chain/level_plan.py [--targets NAME] [--out DIR] [--print]
+    ./run uv run python analysis/33_rf_chain/level_plan.py [--targets NAME] [--out DIR] [--print]
 
 Reads the chain files (chain.yaml 2-RX, chain_1rx.yaml 1-RX), stages.csv (step 2: every stage number
 with its source) and a target set (analysis/targets/NAME.yaml via tools/targets.py), and writes
@@ -11,7 +11,7 @@ with its source) and a target set (analysis/targets/NAME.yaml via tools/targets.
     level_plan.json  the checks (each with an explicit pass / marginal / fail), the open decisions and the
                      headline numbers
 
-to analysis/17_rf_chain/ for the default set, or to analysis/17_rf_chain/build/NAME/ (git-ignored) for
+to analysis/33_rf_chain/ for the default set, or to analysis/33_rf_chain/build/NAME/ (git-ignored) for
 another set. Nothing here reads KiCad; every board fact comes from the chain files.
 
 Conventions (the reviewer can check each against a hand calculation in tests/test_level_plan.py)
@@ -62,14 +62,19 @@ CHAINS = {"2rx": HERE / "chain.yaml", "1rx": HERE / "chain_1rx.yaml"}
 
 # ---- numbers that stages.csv does not carry (each with its source) ----------------------------------------
 # TX and LO corners: [VCO output dBm, PA gain dB, PA P1dB dBm]; None = the typical row of stages.csv.
-CORNER_SRC = ("adi-hmc431lp4-datasheet p1 Electrical Specifications: Power Output typ +2 dBm, min -1 dBm (Vcc 3 V, 25 C); "
-              "qorvo-qpa9501-datasheet p2 Electrical Specifications, 5800 MHz: Small Signal Gain min 29.5 / max 36 dB, "
-              "P1dB min +29.5 dBm (the cells of stages.csv row 'pa' quote the same values)")
-CORNERS = {
-    "typ": dict(vco=None, pa_gain=None, pa_p1db=None),
-    "low": dict(vco=-1.0, pa_gain=29.5, pa_p1db=29.5),
-    "high": dict(vco=None, pa_gain=36.0, pa_p1db=29.5),
-}
+CORNER_SRC = ("the minimum and maximum columns of stages.csv (rows vco and pa): adi-hmc431lp4-datasheet p1 Power Output min -1 dBm "
+              "(typ +2 dBm, Vcc 3 V, 25 C); qorvo-qpa9501-datasheet p2 Electrical Specifications, 5800 MHz: Small Signal Gain "
+              "min 29.5 / max 36 dB, P1dB min +29.5 dBm")
+
+
+def corners(rows: dict) -> dict:
+    """TX and LO corners from the minimum and maximum columns of the stage table (no number typed here)."""
+    vco, pa = rows["vco"], rows["pa"]
+    return {
+        "typ": dict(vco=None, pa_gain=None, pa_p1db=None),
+        "low": dict(vco=num(vco["out_level_min_dbm"]), pa_gain=num(pa["gain_min_db"]), pa_p1db=num(pa["op1db_min_dbm"])),
+        "high": dict(vco=None, pa_gain=num(pa["gain_max_db"]), pa_p1db=num(pa["op1db_min_dbm"])),
+    }
 LO_TYP_DBM = 0.0     # adi-adl5802-datasheet p3 Table 1 LO Interface: LO Power typ 0 dBm; the 5.5 GHz figures use it
 # IF circuit values (netlist, sheets mixer and opamp_amp; tests check each against the schematic export)
 IF_VALUES = {
@@ -265,7 +270,7 @@ def worst_margin(rows: list[dict]) -> dict:
 # ---- TX, LO, PLL ------------------------------------------------------------------------------------------------
 def tx_plan(board, chain, rows):
     res = {}
-    for name, corner in CORNERS.items():
+    for name, corner in corners(rows).items():
         st = build_stages(board, chain, rows, "tx", corner)
         tab = cascade(st, vco_dbm(rows, corner))
         pa_out = next(r for r in tab if r["stage"] == "pa")["p_out_dbm"]
@@ -280,7 +285,7 @@ def lo_plan(board, chain, rows, tx):
     lo_row = rows["mixer_lo"]
     lo_min, lo_max = num(lo_row["min_in_dbm"]), num(lo_row["max_in_dbm"])
     res = {"limits": dict(min_dbm=lo_min, max_dbm=lo_max, typ_dbm=LO_TYP_DBM), "on": {}}
-    for name, corner in CORNERS.items():
+    for name, corner in corners(rows).items():
         st = build_stages(board, chain, rows, "lo", corner)
         tab = cascade(st, vco_dbm(rows, corner))
         p_pins = tab[-1]["p_out_dbm"]
@@ -310,7 +315,7 @@ def pll_plan(board, chain, rows):
     pll = rows["pll"]
     lo_min, hi = num(pll["min_in_dbm"]), num(pll["max_in_dbm"])
     out = {"limits": dict(min_dbm=lo_min, max_dbm=hi), "corners": {}}
-    for name, corner in CORNERS.items():
+    for name, corner in corners(rows).items():
         if name == "high":
             continue                       # the PA is not in the PLL path; high = typ
         st = [stage_from_row(rows[s]) for s in chain["paths"]["pll"] if s not in ("vco", "split_in", "pll")]
@@ -664,6 +669,8 @@ def run(target_name="default", out_dir: Path | None = None, write=True):
     summary = dict(target_set=ts["name"], description=tgt.describe(ts), targets={k: v["value"] for k, v in tgt.params(ts).items()},
                    assumed={k: dict(value=v[0], why=v[1]) for k, v in ASSUMED.items()},
                    margin_ok_db=MARGIN_OK_DB, mixer_balun_addback_db=mixer_addback_db(),
+                   ambient_c=dict(min=tgt.params(ts)["ambient_min_c"]["value"], max=tgt.params(ts)["ambient_max_c"]["value"],
+                                  note="the requirements' ambient; stages.csv holds the rated range and ana-01's local temperature per stage"),
                    boards={b: _clean(r) for b, r in res.items()})
     if write:
         out_dir.mkdir(parents=True, exist_ok=True)
