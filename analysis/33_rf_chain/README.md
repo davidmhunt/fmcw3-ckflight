@@ -74,6 +74,23 @@ if the mask openings are closed), `--set loss_per_mm=0.04` (a lossier track), `-
 `--show mask_thin` prints one case. To change the geometry or the mask, edit `coupler_sim.py`'s `CASES` and rerun the
 sim line above (only the new case runs).
 
+Done (ana-03 step 4, finding R8): `rx_path.py` takes the receive path to the mixer output. Datasheet readings (ADL5802
+Fig. 54, 55, 57, 60, 61 and TRF37A73 Fig. 1, 2, 4, 8 at 5.8 GHz, each with its page) are in `rxdata.py`, the one source of those
+constants. Per chain and case (`typ`; `tol_low`/`tol_high`: sheet min and max, supply at the pin, ambient 0 to 70 C; `temp_low`/
+`temp_high`: the part's local temperature clamped at its rating) it gives the front-end gain and noise figure, the mixer's core gain,
+noise figure and 1 dB point, and the noise figure to the mixer output with both sidebands of the front-end noise
+(F = 2 F_fe + (F_ssb - 2) / G_fe; about 2.8 dB over the single count, 4.6 dB typical). It also gives the mixer output DC point
+through R51 to R54 (3.45 V at 45 mA per leg against the 4.75 V the sheet asks for; power in the pull-ups against their rating),
+the Thevenin source the IF network sees (71.7 ohm differential, 2.2 dB more voltage than level_plan's scaling), the ADC clip
+level against the mixer's 1 dB point, and U9 and U13 on their 3.0 V rail (gain -0.18 dB, NF -0.08 dB, OP1dB -0.3 dB at the lowest
+pin voltage, extrapolated below 3.0 V). The mixer's VSET is unknown (R49 sets it; finding R11), so its figures are bounds over
+the sheet's plotted span of 2 to 5 V. `build_stages.py` carries the mixer and TRF37A73 noise figure and gain bounds into
+`stages.csv`; step 1 had said the TRF37A73 noise figure over temperature is unpublished (it is: p7 Fig. 8) and had read the 25 C
+Fig. 54 curve as the highest mixer gain (corrected). Run `./run --native uv run python analysis/33_rf_chain/rx_path.py [--show]
+[--check] [--verbose] [--set NAME=VALUE]` (R51..R54, R49, `ambient`, `vset`, `leg_ma`, `r_out`, `f_beat_khz`); the `handover` block
+of `rx_path.json` is what ana-04 and ana-06 read. Tests: `tests/test_rf_chain.py` (a direct noise count, Ohm's law, the Thevenin
+source by hand, the cross-check of the sheet's voltage conversion gain).
+
 ## Rebuild everything
 
 ```

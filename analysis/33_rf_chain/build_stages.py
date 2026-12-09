@@ -71,6 +71,7 @@ def _load(name, path):
     return mod
 
 
+RX = _load("rfchain_rxdata", HERE / "rxdata.py")                                  # the mixer and gain-block curves (ana-03 step 4)
 N = _load("ana01_netlist", ROOT / "analysis" / "31_power" / "netlist.py")        # the 2-RX netlist, one source of values
 SP = _load("rfchain_splitter", HERE / "splitter.py")                              # the splitter bound (ana-03 step 2)
 LOCAL_T_CSV = ROOT / "analysis" / "31_power" / "local_temperature.csv"
@@ -501,11 +502,20 @@ VALUES_AT = {
     "pa": "25 C only (p2: specifications are not guaranteed over all recommended operating conditions)",
     "pad_lo": "typical and tolerance as published; temperature not stated",
     "balun_lo": "min and max over the operating temperature range (p1 note 1), typical at 25 C",
-    "mixer": "25 C only (p4 Table 1, TA = 25 C); temperature curves on p7 to p11 are at VSET 4 V",
+    "mixer": "typical at 25 C (p4 Table 1, TA = 25 C); min and max from the temperature curves of p18 and p19 (-40, 25, 85 C), VSET 2 to 5 V (read from the graphs)",
     "lna": "25 C (p3 Table 4)",
     "gain": "typical at 25 C (p5); min and max from the temperature curves, -40 to 85 C, VCC 3.3 V (p6 Fig. 2 and Fig. 4, read from the graph)",
     "amp": "resistor tolerance only (computed); the op amp at 25 C",
 }
+
+
+def _floor1(x):
+    """x rounded down to 0.1 (a bound read from a graph is quoted outward)."""
+    return math.floor(round(x * 10, 6)) / 10
+
+
+def _ceil1(x):
+    return math.ceil(round(x * 10, 6)) / 10
 
 
 def _kind(stage_id):
@@ -574,19 +584,33 @@ def annotate(rows, vendor):
             out.update(gain_min_db=-r2(dc_loss[k]), gain_max_db=0.0, nf_min_db=0.0, nf_max_db=r2(dc_loss[k]),
                        minmax_src=PASSIVE_LOSS_SRC.format(id="dc" + k, loss=dc_loss[k]))
         elif sid == "mixer":
-            out.update(gain_max_db=-2.3,
-                       minmax_src=("adi-adl5802-datasheet p18 Fig. 54 (read from the graph): about -2.3 dB at 5.8 GHz, the highest gain on record, 25 C; "
-                                   "unpublished: Table 1 (p4) gives typical values only, so no minimum gain, no noise figure or P1dB bound (ana-03 step 4)"))
+            # ana-03 step 4 (finding R8): the sheet's curves over the radar band, the requirements' temperature range (the hot end
+            # clamped at the rated 85 C) and VSET 2 to 5 V (R49 sets VSET, the sheet gives no voltage for it); rxdata.py holds the readings
+            b = RX.adl_bounds(amb_lo, RATED["mixer"][1])
+            p_pub = RX.adl_bounds(amb_lo, RATED["mixer"][1], RX.P60_VSET)
+            g_lo, g_hi = _floor1(b["gain_incl_min_db"]), _ceil1(b["gain_incl_max_db"])
+            out.update(gain_min_db=g_lo, gain_max_db=g_hi, nf_min_db=_floor1(b["nf_min_db"]), nf_max_db=_ceil1(b["nf_max_db"]),
+                       op1db_min_dbm=r2(_floor1(p_pub["ip1db_min_dbm"]) + g_lo - 1), op1db_max_dbm=r2(_ceil1(b["ip1db_max_dbm"]) + g_hi - 1),
+                       minmax_src=("adi-adl5802-datasheet p18 Fig. 54 and 55 (gain through the test circuit against RF frequency and temperature, "
+                                   "VSET 4.8 V, and against VSET, read from the graphs, +-0.2 dB), p18 Fig. 57 (noise figure against VSET, 25 C) and p19 Fig. 61 "
+                                   f"(against temperature, VSET 2 V), over 5.6 to 5.9 GHz, {amb_lo:g} to {RATED['mixer'][1]:g} C and VSET {RX.ADL_VSET_SPAN_V[0]:g} to "
+                                   f"{RX.ADL_VSET_SPAN_V[1]:g} V, the span the sheet plots (the board's VSET is set by R49 to 5VF; the sheet gives no VSET for it); "
+                                   "the input 1 dB point is published at VSET 5 V only (p19 Fig. 60): the op1db bounds use it (input 1 dB point + gain - 1), and below 5 V it "
+                                   "falls (p24: the V-to-I bias sets IP3 and P1dB; derived by following IIP3, p18 Fig. 57, "
+                                   f"{RX.adl_bounds(amb_lo, RATED['mixer'][1])['ip1db_min_dbm']:.1f} dBm at VSET 2 V, in rx_path.py); "
+                                   "the Table 1 NF of 14 dB at VSET 4.8 V disagrees with Fig. 57 (about 18.6 dB at 4.8 V; 13.5 dB at 2 V), finding R12"))
         elif re.fullmatch(r"p[12]_lna", sid):
             out.update(gain_min_db=11, gain_max_db=16, nf_min_db=0.8, nf_max_db=1.5, op1db_min_dbm=5, op1db_max_dbm=13,
                        minmax_src=("skyworks-sky65404-datasheet p3 Table 4, 4900-5900 MHz: gain min 11, max 16 dB; noise figure min 0.8, max 1.5 dB; "
                                    "input P1dB min -5, max -2 dBm, so output P1dB = -5 + 11 - 1 = +5 dBm and -2 + 16 - 1 = +13 dBm (derived)"))
         elif re.fullmatch(r"p[12]_gain", sid):
             out.update(gain_min_db=10.1, gain_max_db=11.2, op1db_min_dbm=9.0, op1db_max_dbm=10.0,
+                       nf_min_db=_floor1(RX.TRF_NF_T_DB[-40]), nf_max_db=_ceil1(RX.TRF_NF_T_DB[85]),
                        minmax_src=("ti-trf37a73-datasheet p6 Fig. 2 (gain vs temperature, VCC 3.3 V, read from the graph at 5.8 GHz, +-0.2 dB): about 11.2 dB at -40 C, "
-                                   "10.8 dB at 25 C, 10.1 dB at 85 C; Fig. 1: the 3.0 to 3.45 V curves lie within 0.1 dB at 5.8 GHz; "
+                                   "10.8 dB at 25 C, 10.1 dB at 85 C; Fig. 1: the 3.0 to 3.45 V curves lie within 0.2 dB at 5.8 GHz (3.0 V: -0.13 dB); "
                                    "p6 Fig. 4 (OP1dB vs temperature, +-0.3 dB): about 10.0 dBm at -40 C, 9.0 dBm at 85 C; "
-                                   "unpublished: noise figure over temperature at 5.8 GHz"))
+                                   "p7 Fig. 8 (NF vs temperature, VCC 3.3 V, +-0.1 dB): about 5.15 dB at -40 C, 5.7 dB at 25 C, 6.25 dB at 85 C; the curves stop at 85 C "
+                                   "(rx_path.py adds the supply: the pin sits at 2.93 to 3.06 V, below the sheet's 3.0 V at the low end, finding R13)"))
         elif sid in ("if2_amp", "if1_amp"):
             pass                          # filled from the computed corners by add()
         return out

@@ -1,0 +1,1180 @@
+{
+ "clip": {
+  "adc_note": "full scale of the stage table's ADC row (the AD9238 stand-in; the LTC2292 is ana-04's)",
+  "f_beat_hz": 700000.0,
+  "fs_vpp": 2.0,
+  "ip1db_derived_min_dbm": 4.0846,
+  "ip1db_published_min_dbm": 11.8846,
+  "ip1db_typ_dbm": 13.0,
+  "level_model_clip_dbm": -5.145,
+  "margin_level_model_db": 18.145,
+  "margin_thevenin_db": 21.7533,
+  "margin_worst_derived_db": 15.0871,
+  "margin_worst_published_db": 22.8871,
+  "thevenin_clip_dbm": -8.7533,
+  "thevenin_high_gain_clip_dbm": -11.0025
+ },
+ "cross_check": {
+  "core_gain_max_db": -0.0208,
+  "core_gain_typ_db": -2.27,
+  "note": "the voltage conversion gain (p4 footnote 4) with every test-circuit loss removed gives the highest core gain the sheet supports",
+  "vcg_core_gain_db": -0.3506
+ },
+ "dc": {
+  "bias_range_v": [
+   4.75,
+   5.25
+  ],
+  "cases": {
+   "max_alone": {
+    "below_bias_min_v": 1.6775,
+    "drop_v": 2.2455,
+    "i_leg_for_bias_min_a": 0.0114,
+    "i_pullup_a": 0.045,
+    "over_rating": true,
+    "p_pullup_w": 0.101,
+    "r_dc_ohm": 49.9,
+    "v_5vf": 5.318,
+    "v_out": 3.0725
+   },
+   "max_shared": {
+    "below_bias_min_v": 0.93,
+    "drop_v": 1.498,
+    "i_leg_for_bias_min_a": 0.0171,
+    "i_pullup_a": 0.03,
+    "over_rating": false,
+    "p_pullup_w": 0.045,
+    "r_dc_ohm": 33.2889,
+    "v_5vf": 5.318,
+    "v_out": 3.82
+   },
+   "min_alone": {
+    "below_bias_min_v": 2.3495,
+    "drop_v": 2.2455,
+    "i_leg_for_bias_min_a": 0.0,
+    "i_pullup_a": 0.045,
+    "over_rating": true,
+    "p_pullup_w": 0.101,
+    "r_dc_ohm": 49.9,
+    "v_5vf": 4.646,
+    "v_out": 2.4005
+   },
+   "min_shared": {
+    "below_bias_min_v": 1.602,
+    "drop_v": 1.498,
+    "i_leg_for_bias_min_a": 0.0,
+    "i_pullup_a": 0.03,
+    "over_rating": false,
+    "p_pullup_w": 0.045,
+    "r_dc_ohm": 33.2889,
+    "v_5vf": 4.646,
+    "v_out": 3.148
+   },
+   "typ_alone": {
+    "below_bias_min_v": 2.0495,
+    "drop_v": 2.2455,
+    "i_leg_for_bias_min_a": 0.0039,
+    "i_pullup_a": 0.045,
+    "over_rating": true,
+    "p_pullup_w": 0.101,
+    "r_dc_ohm": 49.9,
+    "v_5vf": 4.946,
+    "v_out": 2.7005
+   },
+   "typ_shared": {
+    "below_bias_min_v": 1.302,
+    "drop_v": 1.498,
+    "i_leg_for_bias_min_a": 0.0059,
+    "i_pullup_a": 0.03,
+    "over_rating": false,
+    "p_pullup_w": 0.045,
+    "r_dc_ohm": 33.2889,
+    "v_5vf": 4.946,
+    "v_out": 3.448
+   }
+  },
+  "i_for_rating_a": 0.0354,
+  "leg_current_ma": 45.0,
+  "leg_current_source": "adi-adl5802-datasheet p26 IF Port: chokes must carry at least 45 mA",
+  "pin_5vf_v": {
+   "max": 5.318,
+   "min": 4.646,
+   "typ": 4.946
+  },
+  "r_int_leg_ohm": 100.0,
+  "r_pull_ohm": 49.9,
+  "rating_70c_w": 0.0625,
+  "vset_pin_model": {
+   "note": "indicative only: the sheet gives neither the open-pin voltage nor the internal source (p24), so VSET is bounded by the plotted span 2 to 5 V, not by this",
+   "r49_ohm": 2000.0,
+   "v_open_assumed_v": 2.0,
+   "v_s": 4.946,
+   "vset_v": 2.7434
+  }
+ },
+ "gain_blocks": {
+  "U13": {
+   "abs_max_v": 3.6,
+   "at_3v3_25c": {
+    "gain_db": 10.8,
+    "icc_ma": 54.9,
+    "nf_db": 5.7,
+    "op1db_dbm": 9.3
+   },
+   "at_pin_25c": {
+    "max": {
+     "gain_db": 10.71,
+     "icc_ma": 53.04,
+     "nf_db": 5.642,
+     "op1db_dbm": 9.24
+    },
+    "min": {
+     "gain_db": 10.622,
+     "icc_ma": 52.072,
+     "nf_db": 5.6156,
+     "op1db_dbm": 9.04
+    },
+    "typ": {
+     "gain_db": 10.662,
+     "icc_ma": 52.512,
+     "nf_db": 5.6276,
+     "op1db_dbm": 9.1733
+    }
+   },
+   "bead_drop_mv": 12.0,
+   "below_sheet_range": true,
+   "curves_at_5p8ghz": {
+    "d_gain_db": [
+     -0.13,
+     -0.03,
+     0.0,
+     0.02
+    ],
+    "d_nf_db": [
+     -0.07,
+     -0.04,
+     0.0,
+     0.03
+    ],
+    "d_op1db_db": [
+     -0.1,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "icc_ma": [
+     52.6,
+     53.7,
+     54.9,
+     55.6
+    ],
+    "vcc": [
+     3.0,
+     3.15,
+     3.3,
+     3.45
+    ]
+   },
+   "delta_at_min_pin": {
+    "gain_db": -0.178,
+    "icc_ma": -2.828,
+    "nf_db": -0.0844,
+    "op1db_db": -0.26
+   },
+   "extrapolated_below_v": 3.0,
+   "margin_low_mv": -72.0,
+   "pin_v": {
+    "max": 3.06,
+    "min": 2.928,
+    "typ": 2.988
+   },
+   "rail_v": 3.0,
+   "rec_max_v": 3.45,
+   "rec_min_v": 3.0
+  },
+  "U9": {
+   "abs_max_v": 3.6,
+   "at_3v3_25c": {
+    "gain_db": 10.8,
+    "icc_ma": 54.9,
+    "nf_db": 5.7,
+    "op1db_dbm": 9.3
+   },
+   "at_pin_25c": {
+    "max": {
+     "gain_db": 10.71,
+     "icc_ma": 53.04,
+     "nf_db": 5.642,
+     "op1db_dbm": 9.24
+    },
+    "min": {
+     "gain_db": 10.622,
+     "icc_ma": 52.072,
+     "nf_db": 5.6156,
+     "op1db_dbm": 9.04
+    },
+    "typ": {
+     "gain_db": 10.662,
+     "icc_ma": 52.512,
+     "nf_db": 5.6276,
+     "op1db_dbm": 9.1733
+    }
+   },
+   "bead_drop_mv": 12.0,
+   "below_sheet_range": true,
+   "curves_at_5p8ghz": {
+    "d_gain_db": [
+     -0.13,
+     -0.03,
+     0.0,
+     0.02
+    ],
+    "d_nf_db": [
+     -0.07,
+     -0.04,
+     0.0,
+     0.03
+    ],
+    "d_op1db_db": [
+     -0.1,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "icc_ma": [
+     52.6,
+     53.7,
+     54.9,
+     55.6
+    ],
+    "vcc": [
+     3.0,
+     3.15,
+     3.3,
+     3.45
+    ]
+   },
+   "delta_at_min_pin": {
+    "gain_db": -0.178,
+    "icc_ma": -2.828,
+    "nf_db": -0.0844,
+    "op1db_db": -0.26
+   },
+   "extrapolated_below_v": 3.0,
+   "margin_low_mv": -72.0,
+   "pin_v": {
+    "max": 3.06,
+    "min": 2.928,
+    "typ": 2.988
+   },
+   "rail_v": 3.0,
+   "rec_max_v": 3.45,
+   "rec_min_v": 3.0
+  }
+ },
+ "handover": {
+  "rx_p1": {
+   "temp_high": {
+    "emf_dbv_per_dbm_in": 15.9759,
+    "g_core_db": -0.0208,
+    "g_pre_db": 26.8638,
+    "gain_to_mixer_output_db": 26.8431,
+    "ip1db_mixer_max_dbm": 13.7,
+    "ip1db_mixer_min_dbm": 4.0846,
+    "ip1db_mixer_published_min_dbm": 11.8846,
+    "nf_single_count_db": 1.1222,
+    "nf_to_mixer_output_db": 4.0784,
+    "v_noise_oc_nv_rthz": 20.1353
+   },
+   "temp_low": {
+    "emf_dbv_per_dbm_in": 5.8449,
+    "g_core_db": -2.69,
+    "g_pre_db": 19.402,
+    "gain_to_mixer_output_db": 16.712,
+    "ip1db_mixer_max_dbm": 13.7,
+    "ip1db_mixer_min_dbm": 4.0846,
+    "ip1db_mixer_published_min_dbm": 11.8846,
+    "nf_single_count_db": 3.9457,
+    "nf_to_mixer_output_db": 6.1852,
+    "v_noise_oc_nv_rthz": 7.9936
+   },
+   "tol_high": {
+    "emf_dbv_per_dbm_in": 15.9759,
+    "g_core_db": -0.0208,
+    "g_pre_db": 26.8638,
+    "gain_to_mixer_output_db": 26.8431,
+    "ip1db_mixer_max_dbm": 13.525,
+    "ip1db_mixer_min_dbm": 4.0846,
+    "ip1db_mixer_published_min_dbm": 11.8846,
+    "nf_single_count_db": 1.1222,
+    "nf_to_mixer_output_db": 4.0784,
+    "v_noise_oc_nv_rthz": 20.1353
+   },
+   "tol_low": {
+    "emf_dbv_per_dbm_in": 6.1949,
+    "g_core_db": -2.515,
+    "g_pre_db": 19.577,
+    "gain_to_mixer_output_db": 17.062,
+    "ip1db_mixer_max_dbm": 13.525,
+    "ip1db_mixer_min_dbm": 4.0846,
+    "ip1db_mixer_published_min_dbm": 11.8846,
+    "nf_single_count_db": 3.8708,
+    "nf_to_mixer_output_db": 6.1295,
+    "v_noise_oc_nv_rthz": 8.2691
+   },
+   "typ": {
+    "emf_dbv_per_dbm_in": 9.6329,
+    "g_core_db": -2.27,
+    "g_pre_db": 22.77,
+    "gain_to_mixer_output_db": 20.5,
+    "ip1db_mixer_max_dbm": 13.0,
+    "ip1db_mixer_min_dbm": 13.0,
+    "ip1db_mixer_published_min_dbm": 13.0,
+    "nf_single_count_db": 1.782,
+    "nf_to_mixer_output_db": 4.6275,
+    "v_noise_oc_nv_rthz": 10.3338
+   }
+  },
+  "rx_p2": {
+   "temp_high": {
+    "emf_dbv_per_dbm_in": 15.9759,
+    "g_core_db": -0.0208,
+    "g_pre_db": 26.8638,
+    "gain_to_mixer_output_db": 26.8431,
+    "ip1db_mixer_max_dbm": 13.7,
+    "ip1db_mixer_min_dbm": 4.0846,
+    "ip1db_mixer_published_min_dbm": 11.8846,
+    "nf_single_count_db": 1.1222,
+    "nf_to_mixer_output_db": 4.0784,
+    "v_noise_oc_nv_rthz": 20.1353
+   },
+   "temp_low": {
+    "emf_dbv_per_dbm_in": 5.8449,
+    "g_core_db": -2.69,
+    "g_pre_db": 19.402,
+    "gain_to_mixer_output_db": 16.712,
+    "ip1db_mixer_max_dbm": 13.7,
+    "ip1db_mixer_min_dbm": 4.0846,
+    "ip1db_mixer_published_min_dbm": 11.8846,
+    "nf_single_count_db": 3.9457,
+    "nf_to_mixer_output_db": 6.1852,
+    "v_noise_oc_nv_rthz": 7.9936
+   },
+   "tol_high": {
+    "emf_dbv_per_dbm_in": 15.9759,
+    "g_core_db": -0.0208,
+    "g_pre_db": 26.8638,
+    "gain_to_mixer_output_db": 26.8431,
+    "ip1db_mixer_max_dbm": 13.525,
+    "ip1db_mixer_min_dbm": 4.0846,
+    "ip1db_mixer_published_min_dbm": 11.8846,
+    "nf_single_count_db": 1.1222,
+    "nf_to_mixer_output_db": 4.0784,
+    "v_noise_oc_nv_rthz": 20.1353
+   },
+   "tol_low": {
+    "emf_dbv_per_dbm_in": 6.1949,
+    "g_core_db": -2.515,
+    "g_pre_db": 19.577,
+    "gain_to_mixer_output_db": 17.062,
+    "ip1db_mixer_max_dbm": 13.525,
+    "ip1db_mixer_min_dbm": 4.0846,
+    "ip1db_mixer_published_min_dbm": 11.8846,
+    "nf_single_count_db": 3.8708,
+    "nf_to_mixer_output_db": 6.1295,
+    "v_noise_oc_nv_rthz": 8.2691
+   },
+   "typ": {
+    "emf_dbv_per_dbm_in": 9.6329,
+    "g_core_db": -2.27,
+    "g_pre_db": 22.77,
+    "gain_to_mixer_output_db": 20.5,
+    "ip1db_mixer_max_dbm": 13.0,
+    "ip1db_mixer_min_dbm": 13.0,
+    "ip1db_mixer_published_min_dbm": 13.0,
+    "nf_single_count_db": 1.782,
+    "nf_to_mixer_output_db": 4.6275,
+    "v_noise_oc_nv_rthz": 10.3338
+   }
+  },
+  "source": {
+   "note": "differential Thevenin source at the mixer pins: EMF = open-circuit voltage, series resistance r_th_diff_ohm (the pull-ups in parallel with the mixer's output resistance); the level model's IF scaling uses rho_old (2 R_pull / 200) and R_pull per leg",
+   "r_th_diff_ohm": 71.7277,
+   "rho": 0.6399
+  }
+ },
+ "inputs": {
+  "ambient_cold_c": 0,
+  "ambient_hot_c": 70,
+  "cases": "typ: sheet typical; tol: min/max, supply, ambient range; temp: local temperature clamped at the rated maximum; low: least gain, most noise; high: most gain, least noise",
+  "f_beat_hz": 700000.0,
+  "figures_at_25c_only": "LNA (U11, U16), DC blocks, balun: the same figures in all cases (stage table)",
+  "gain_block_local_max_c": 200.3,
+  "gain_block_rated_max_c": 125.0,
+  "mixer_balun_addback_db": 0.73,
+  "mixer_local_max_c": 199.8,
+  "mixer_rated_max_c": 85.0,
+  "r_out_diff_ohm": 255.0,
+  "r_pull_ohm": 49.9,
+  "t_hot_gain_block_clamped_c": 85,
+  "t_hot_mixer_clamped_c": 85.0,
+  "vset_span_v": [
+   2.0,
+   5.0
+  ],
+  "vset_v": null
+ },
+ "mixer_bounds": {
+  "temp_high": {
+   "basis": "Fig. 54, 55, 57, 60, 61 over 5.6 to 5.9 GHz, 0 to 85 C, VSET 2 to 5 V",
+   "gain_core_db": -0.0208,
+   "gain_incl_db": -0.7508,
+   "ip1db_max_dbm": 13.7,
+   "ip1db_min_dbm": 4.0846,
+   "ip1db_published_min_dbm": 11.8846,
+   "nf_core_db": 11.9238,
+   "nf_ssb_db": 12.6538
+  },
+  "temp_low": {
+   "basis": "Fig. 54, 55, 57, 60, 61 over 5.6 to 5.9 GHz, 0 to 85 C, VSET 2 to 5 V",
+   "gain_core_db": -2.69,
+   "gain_incl_db": -3.42,
+   "ip1db_max_dbm": 13.7,
+   "ip1db_min_dbm": 4.0846,
+   "ip1db_published_min_dbm": 11.8846,
+   "nf_core_db": 18.47,
+   "nf_ssb_db": 19.2
+  },
+  "tol_high": {
+   "basis": "Fig. 54, 55, 57, 60, 61 over 5.6 to 5.9 GHz, 0 to 70 C, VSET 2 to 5 V",
+   "gain_core_db": -0.0208,
+   "gain_incl_db": -0.7508,
+   "ip1db_max_dbm": 13.525,
+   "ip1db_min_dbm": 4.0846,
+   "ip1db_published_min_dbm": 11.8846,
+   "nf_core_db": 11.9238,
+   "nf_ssb_db": 12.6538
+  },
+  "tol_low": {
+   "basis": "Fig. 54, 55, 57, 60, 61 over 5.6 to 5.9 GHz, 0 to 70 C, VSET 2 to 5 V",
+   "gain_core_db": -2.515,
+   "gain_incl_db": -3.245,
+   "ip1db_max_dbm": 13.525,
+   "ip1db_min_dbm": 4.0846,
+   "ip1db_published_min_dbm": 11.8846,
+   "nf_core_db": 18.47,
+   "nf_ssb_db": 19.2
+  },
+  "typ": {
+   "basis": "Table 1 at 5500 MHz, VSET 4.8 V, 25 C",
+   "gain_core_db": -2.27,
+   "gain_incl_db": -3.0,
+   "ip1db_max_dbm": 13.0,
+   "ip1db_min_dbm": 13.0,
+   "ip1db_published_min_dbm": 13.0,
+   "nf_core_db": 13.27,
+   "nf_ssb_db": 14.0
+  }
+ },
+ "paths": {
+  "rx_p1": {
+   "temp_high": {
+    "both_minus_single_db": 2.9562,
+    "emf_dbv_per_dbm_in": 15.9759,
+    "g_core_db": -0.0208,
+    "g_pre_db": 26.8638,
+    "gain_to_mixer_output_db": 26.8431,
+    "ip1db_mixer_max_dbm": 13.7,
+    "ip1db_mixer_min_dbm": 4.0846,
+    "ip1db_mixer_published_min_dbm": 11.8846,
+    "mixer_basis": "Fig. 54, 55, 57, 60, 61 over 5.6 to 5.9 GHz, 0 to 85 C, VSET 2 to 5 V",
+    "nf_both_sidebands_db": 4.0784,
+    "nf_core_ssb_db": 11.9238,
+    "nf_fe_db": 1.0204,
+    "nf_fe_to_mixer_pins_db": 1.0204,
+    "nf_single_count_db": 1.1222,
+    "stages": [
+     {
+      "basis": "25 C (p3 Table 4)",
+      "gain_db": 16.0,
+      "nf_db": 0.8,
+      "op1db_dbm": 8.0,
+      "refdes": "U11",
+      "stage": "p1_lna"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": 0.0,
+      "nf_db": 0.0,
+      "op1db_dbm": null,
+      "refdes": "C46",
+      "stage": "p1_dc1"
+     },
+     {
+      "basis": "sheet curves at the case's supply and temperature",
+      "gain_db": 10.8638,
+      "nf_db": 5.4305,
+      "op1db_dbm": 9.5092,
+      "refdes": "U9",
+      "stage": "p1_gain",
+      "t_c": 0,
+      "vcc": 3.06
+     },
+     {
+      "basis": "stage table",
+      "gain_db": 0.0,
+      "nf_db": 0.0,
+      "op1db_dbm": null,
+      "refdes": "C42",
+      "stage": "p1_dc2"
+     },
+     {
+      "basis": "min and max over the operating temperature range (p1 note 1), typical at 25 C",
+      "gain_db": 0.0,
+      "nf_db": 0.0,
+      "op1db_dbm": null,
+      "refdes": "U27",
+      "stage": "p1_balun"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": 0.0,
+      "nf_db": 0.0,
+      "op1db_dbm": null,
+      "refdes": "C111,C112",
+      "stage": "p1_dc3"
+     }
+    ],
+    "v_noise_oc_nv_rthz": 20.1353
+   },
+   "temp_low": {
+    "both_minus_single_db": 2.2395,
+    "emf_dbv_per_dbm_in": 5.8449,
+    "g_core_db": -2.69,
+    "g_pre_db": 19.402,
+    "gain_to_mixer_output_db": 16.712,
+    "ip1db_mixer_max_dbm": 13.7,
+    "ip1db_mixer_min_dbm": 4.0846,
+    "ip1db_mixer_published_min_dbm": 11.8846,
+    "mixer_basis": "Fig. 54, 55, 57, 60, 61 over 5.6 to 5.9 GHz, 0 to 85 C, VSET 2 to 5 V",
+    "nf_both_sidebands_db": 6.1852,
+    "nf_core_ssb_db": 18.47,
+    "nf_fe_db": 2.2668,
+    "nf_fe_to_mixer_pins_db": 2.2668,
+    "nf_single_count_db": 3.9457,
+    "stages": [
+     {
+      "basis": "25 C (p3 Table 4)",
+      "gain_db": 11.0,
+      "nf_db": 1.5,
+      "op1db_dbm": 8.0,
+      "refdes": "U11",
+      "stage": "p1_lna"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": -0.18,
+      "nf_db": 0.18,
+      "op1db_dbm": null,
+      "refdes": "C46",
+      "stage": "p1_dc1"
+     },
+     {
+      "basis": "sheet curves at the case's supply and temperature",
+      "gain_db": 9.922,
+      "nf_db": 6.25,
+      "op1db_dbm": 8.74,
+      "refdes": "U9",
+      "stage": "p1_gain",
+      "t_c": 85,
+      "vcc": 2.928
+     },
+     {
+      "basis": "stage table",
+      "gain_db": -0.18,
+      "nf_db": 0.18,
+      "op1db_dbm": null,
+      "refdes": "C42",
+      "stage": "p1_dc2"
+     },
+     {
+      "basis": "min and max over the operating temperature range (p1 note 1), typical at 25 C",
+      "gain_db": -1.0,
+      "nf_db": 1.0,
+      "op1db_dbm": null,
+      "refdes": "U27",
+      "stage": "p1_balun"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": -0.16,
+      "nf_db": 0.16,
+      "op1db_dbm": null,
+      "refdes": "C111,C112",
+      "stage": "p1_dc3"
+     }
+    ],
+    "v_noise_oc_nv_rthz": 7.9936
+   },
+   "tol_high": {
+    "both_minus_single_db": 2.9562,
+    "emf_dbv_per_dbm_in": 15.9759,
+    "g_core_db": -0.0208,
+    "g_pre_db": 26.8638,
+    "gain_to_mixer_output_db": 26.8431,
+    "ip1db_mixer_max_dbm": 13.525,
+    "ip1db_mixer_min_dbm": 4.0846,
+    "ip1db_mixer_published_min_dbm": 11.8846,
+    "mixer_basis": "Fig. 54, 55, 57, 60, 61 over 5.6 to 5.9 GHz, 0 to 70 C, VSET 2 to 5 V",
+    "nf_both_sidebands_db": 4.0784,
+    "nf_core_ssb_db": 11.9238,
+    "nf_fe_db": 1.0204,
+    "nf_fe_to_mixer_pins_db": 1.0204,
+    "nf_single_count_db": 1.1222,
+    "stages": [
+     {
+      "basis": "25 C (p3 Table 4)",
+      "gain_db": 16.0,
+      "nf_db": 0.8,
+      "op1db_dbm": 8.0,
+      "refdes": "U11",
+      "stage": "p1_lna"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": 0.0,
+      "nf_db": 0.0,
+      "op1db_dbm": null,
+      "refdes": "C46",
+      "stage": "p1_dc1"
+     },
+     {
+      "basis": "sheet curves at the case's supply and temperature",
+      "gain_db": 10.8638,
+      "nf_db": 5.4305,
+      "op1db_dbm": 9.5092,
+      "refdes": "U9",
+      "stage": "p1_gain",
+      "t_c": 0,
+      "vcc": 3.06
+     },
+     {
+      "basis": "stage table",
+      "gain_db": 0.0,
+      "nf_db": 0.0,
+      "op1db_dbm": null,
+      "refdes": "C42",
+      "stage": "p1_dc2"
+     },
+     {
+      "basis": "min and max over the operating temperature range (p1 note 1), typical at 25 C",
+      "gain_db": 0.0,
+      "nf_db": 0.0,
+      "op1db_dbm": null,
+      "refdes": "U27",
+      "stage": "p1_balun"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": 0.0,
+      "nf_db": 0.0,
+      "op1db_dbm": null,
+      "refdes": "C111,C112",
+      "stage": "p1_dc3"
+     }
+    ],
+    "v_noise_oc_nv_rthz": 20.1353
+   },
+   "tol_low": {
+    "both_minus_single_db": 2.2587,
+    "emf_dbv_per_dbm_in": 6.1949,
+    "g_core_db": -2.515,
+    "g_pre_db": 19.577,
+    "gain_to_mixer_output_db": 17.062,
+    "ip1db_mixer_max_dbm": 13.525,
+    "ip1db_mixer_min_dbm": 4.0846,
+    "ip1db_mixer_published_min_dbm": 11.8846,
+    "mixer_basis": "Fig. 54, 55, 57, 60, 61 over 5.6 to 5.9 GHz, 0 to 70 C, VSET 2 to 5 V",
+    "nf_both_sidebands_db": 6.1295,
+    "nf_core_ssb_db": 18.47,
+    "nf_fe_db": 2.2383,
+    "nf_fe_to_mixer_pins_db": 2.2383,
+    "nf_single_count_db": 3.8708,
+    "stages": [
+     {
+      "basis": "25 C (p3 Table 4)",
+      "gain_db": 11.0,
+      "nf_db": 1.5,
+      "op1db_dbm": 8.0,
+      "refdes": "U11",
+      "stage": "p1_lna"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": -0.18,
+      "nf_db": 0.18,
+      "op1db_dbm": null,
+      "refdes": "C46",
+      "stage": "p1_dc1"
+     },
+     {
+      "basis": "sheet curves at the case's supply and temperature",
+      "gain_db": 10.097,
+      "nf_db": 6.1125,
+      "op1db_dbm": 8.815,
+      "refdes": "U9",
+      "stage": "p1_gain",
+      "t_c": 70,
+      "vcc": 2.928
+     },
+     {
+      "basis": "stage table",
+      "gain_db": -0.18,
+      "nf_db": 0.18,
+      "op1db_dbm": null,
+      "refdes": "C42",
+      "stage": "p1_dc2"
+     },
+     {
+      "basis": "min and max over the operating temperature range (p1 note 1), typical at 25 C",
+      "gain_db": -1.0,
+      "nf_db": 1.0,
+      "op1db_dbm": null,
+      "refdes": "U27",
+      "stage": "p1_balun"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": -0.16,
+      "nf_db": 0.16,
+      "op1db_dbm": null,
+      "refdes": "C111,C112",
+      "stage": "p1_dc3"
+     }
+    ],
+    "v_noise_oc_nv_rthz": 8.2691
+   },
+   "typ": {
+    "both_minus_single_db": 2.8456,
+    "emf_dbv_per_dbm_in": 9.6329,
+    "g_core_db": -2.27,
+    "g_pre_db": 22.77,
+    "gain_to_mixer_output_db": 20.5,
+    "ip1db_mixer_max_dbm": 13.0,
+    "ip1db_mixer_min_dbm": 13.0,
+    "ip1db_mixer_published_min_dbm": 13.0,
+    "mixer_basis": "Table 1 at 5500 MHz, VSET 4.8 V, 25 C",
+    "nf_both_sidebands_db": 4.6275,
+    "nf_core_ssb_db": 13.27,
+    "nf_fe_db": 1.4624,
+    "nf_fe_to_mixer_pins_db": 1.4624,
+    "nf_single_count_db": 1.782,
+    "stages": [
+     {
+      "basis": "25 C (p3 Table 4)",
+      "gain_db": 13.0,
+      "nf_db": 1.0,
+      "op1db_dbm": 8.0,
+      "refdes": "U11",
+      "stage": "p1_lna"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": -0.1,
+      "nf_db": 0.1,
+      "op1db_dbm": null,
+      "refdes": "C46",
+      "stage": "p1_dc1"
+     },
+     {
+      "basis": "typical at 25 C (p5); min and max from the temperature curves, -40 to 85 C, VCC 3.3 V (p6 Fig. 2 and Fig. 4, read from the graph)",
+      "gain_db": 10.8,
+      "nf_db": 5.7,
+      "op1db_dbm": 9.3,
+      "refdes": "U9",
+      "stage": "p1_gain"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": -0.1,
+      "nf_db": 0.1,
+      "op1db_dbm": null,
+      "refdes": "C42",
+      "stage": "p1_dc2"
+     },
+     {
+      "basis": "min and max over the operating temperature range (p1 note 1), typical at 25 C",
+      "gain_db": -0.73,
+      "nf_db": 0.73,
+      "op1db_dbm": null,
+      "refdes": "U27",
+      "stage": "p1_balun"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": -0.1,
+      "nf_db": 0.1,
+      "op1db_dbm": null,
+      "refdes": "C111,C112",
+      "stage": "p1_dc3"
+     }
+    ],
+    "v_noise_oc_nv_rthz": 10.3338
+   }
+  },
+  "rx_p2": {
+   "temp_high": {
+    "both_minus_single_db": 2.9562,
+    "emf_dbv_per_dbm_in": 15.9759,
+    "g_core_db": -0.0208,
+    "g_pre_db": 26.8638,
+    "gain_to_mixer_output_db": 26.8431,
+    "ip1db_mixer_max_dbm": 13.7,
+    "ip1db_mixer_min_dbm": 4.0846,
+    "ip1db_mixer_published_min_dbm": 11.8846,
+    "mixer_basis": "Fig. 54, 55, 57, 60, 61 over 5.6 to 5.9 GHz, 0 to 85 C, VSET 2 to 5 V",
+    "nf_both_sidebands_db": 4.0784,
+    "nf_core_ssb_db": 11.9238,
+    "nf_fe_db": 1.0204,
+    "nf_fe_to_mixer_pins_db": 1.0204,
+    "nf_single_count_db": 1.1222,
+    "stages": [
+     {
+      "basis": "25 C (p3 Table 4)",
+      "gain_db": 16.0,
+      "nf_db": 0.8,
+      "op1db_dbm": 8.0,
+      "refdes": "U16",
+      "stage": "p2_lna"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": 0.0,
+      "nf_db": 0.0,
+      "op1db_dbm": null,
+      "refdes": "C55",
+      "stage": "p2_dc1"
+     },
+     {
+      "basis": "sheet curves at the case's supply and temperature",
+      "gain_db": 10.8638,
+      "nf_db": 5.4305,
+      "op1db_dbm": 9.5092,
+      "refdes": "U13",
+      "stage": "p2_gain",
+      "t_c": 0,
+      "vcc": 3.06
+     },
+     {
+      "basis": "stage table",
+      "gain_db": 0.0,
+      "nf_db": 0.0,
+      "op1db_dbm": null,
+      "refdes": "C52",
+      "stage": "p2_dc2"
+     },
+     {
+      "basis": "min and max over the operating temperature range (p1 note 1), typical at 25 C",
+      "gain_db": 0.0,
+      "nf_db": 0.0,
+      "op1db_dbm": null,
+      "refdes": "U28",
+      "stage": "p2_balun"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": 0.0,
+      "nf_db": 0.0,
+      "op1db_dbm": null,
+      "refdes": "C113,C114",
+      "stage": "p2_dc3"
+     }
+    ],
+    "v_noise_oc_nv_rthz": 20.1353
+   },
+   "temp_low": {
+    "both_minus_single_db": 2.2395,
+    "emf_dbv_per_dbm_in": 5.8449,
+    "g_core_db": -2.69,
+    "g_pre_db": 19.402,
+    "gain_to_mixer_output_db": 16.712,
+    "ip1db_mixer_max_dbm": 13.7,
+    "ip1db_mixer_min_dbm": 4.0846,
+    "ip1db_mixer_published_min_dbm": 11.8846,
+    "mixer_basis": "Fig. 54, 55, 57, 60, 61 over 5.6 to 5.9 GHz, 0 to 85 C, VSET 2 to 5 V",
+    "nf_both_sidebands_db": 6.1852,
+    "nf_core_ssb_db": 18.47,
+    "nf_fe_db": 2.2668,
+    "nf_fe_to_mixer_pins_db": 2.2668,
+    "nf_single_count_db": 3.9457,
+    "stages": [
+     {
+      "basis": "25 C (p3 Table 4)",
+      "gain_db": 11.0,
+      "nf_db": 1.5,
+      "op1db_dbm": 8.0,
+      "refdes": "U16",
+      "stage": "p2_lna"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": -0.18,
+      "nf_db": 0.18,
+      "op1db_dbm": null,
+      "refdes": "C55",
+      "stage": "p2_dc1"
+     },
+     {
+      "basis": "sheet curves at the case's supply and temperature",
+      "gain_db": 9.922,
+      "nf_db": 6.25,
+      "op1db_dbm": 8.74,
+      "refdes": "U13",
+      "stage": "p2_gain",
+      "t_c": 85,
+      "vcc": 2.928
+     },
+     {
+      "basis": "stage table",
+      "gain_db": -0.18,
+      "nf_db": 0.18,
+      "op1db_dbm": null,
+      "refdes": "C52",
+      "stage": "p2_dc2"
+     },
+     {
+      "basis": "min and max over the operating temperature range (p1 note 1), typical at 25 C",
+      "gain_db": -1.0,
+      "nf_db": 1.0,
+      "op1db_dbm": null,
+      "refdes": "U28",
+      "stage": "p2_balun"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": -0.16,
+      "nf_db": 0.16,
+      "op1db_dbm": null,
+      "refdes": "C113,C114",
+      "stage": "p2_dc3"
+     }
+    ],
+    "v_noise_oc_nv_rthz": 7.9936
+   },
+   "tol_high": {
+    "both_minus_single_db": 2.9562,
+    "emf_dbv_per_dbm_in": 15.9759,
+    "g_core_db": -0.0208,
+    "g_pre_db": 26.8638,
+    "gain_to_mixer_output_db": 26.8431,
+    "ip1db_mixer_max_dbm": 13.525,
+    "ip1db_mixer_min_dbm": 4.0846,
+    "ip1db_mixer_published_min_dbm": 11.8846,
+    "mixer_basis": "Fig. 54, 55, 57, 60, 61 over 5.6 to 5.9 GHz, 0 to 70 C, VSET 2 to 5 V",
+    "nf_both_sidebands_db": 4.0784,
+    "nf_core_ssb_db": 11.9238,
+    "nf_fe_db": 1.0204,
+    "nf_fe_to_mixer_pins_db": 1.0204,
+    "nf_single_count_db": 1.1222,
+    "stages": [
+     {
+      "basis": "25 C (p3 Table 4)",
+      "gain_db": 16.0,
+      "nf_db": 0.8,
+      "op1db_dbm": 8.0,
+      "refdes": "U16",
+      "stage": "p2_lna"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": 0.0,
+      "nf_db": 0.0,
+      "op1db_dbm": null,
+      "refdes": "C55",
+      "stage": "p2_dc1"
+     },
+     {
+      "basis": "sheet curves at the case's supply and temperature",
+      "gain_db": 10.8638,
+      "nf_db": 5.4305,
+      "op1db_dbm": 9.5092,
+      "refdes": "U13",
+      "stage": "p2_gain",
+      "t_c": 0,
+      "vcc": 3.06
+     },
+     {
+      "basis": "stage table",
+      "gain_db": 0.0,
+      "nf_db": 0.0,
+      "op1db_dbm": null,
+      "refdes": "C52",
+      "stage": "p2_dc2"
+     },
+     {
+      "basis": "min and max over the operating temperature range (p1 note 1), typical at 25 C",
+      "gain_db": 0.0,
+      "nf_db": 0.0,
+      "op1db_dbm": null,
+      "refdes": "U28",
+      "stage": "p2_balun"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": 0.0,
+      "nf_db": 0.0,
+      "op1db_dbm": null,
+      "refdes": "C113,C114",
+      "stage": "p2_dc3"
+     }
+    ],
+    "v_noise_oc_nv_rthz": 20.1353
+   },
+   "tol_low": {
+    "both_minus_single_db": 2.2587,
+    "emf_dbv_per_dbm_in": 6.1949,
+    "g_core_db": -2.515,
+    "g_pre_db": 19.577,
+    "gain_to_mixer_output_db": 17.062,
+    "ip1db_mixer_max_dbm": 13.525,
+    "ip1db_mixer_min_dbm": 4.0846,
+    "ip1db_mixer_published_min_dbm": 11.8846,
+    "mixer_basis": "Fig. 54, 55, 57, 60, 61 over 5.6 to 5.9 GHz, 0 to 70 C, VSET 2 to 5 V",
+    "nf_both_sidebands_db": 6.1295,
+    "nf_core_ssb_db": 18.47,
+    "nf_fe_db": 2.2383,
+    "nf_fe_to_mixer_pins_db": 2.2383,
+    "nf_single_count_db": 3.8708,
+    "stages": [
+     {
+      "basis": "25 C (p3 Table 4)",
+      "gain_db": 11.0,
+      "nf_db": 1.5,
+      "op1db_dbm": 8.0,
+      "refdes": "U16",
+      "stage": "p2_lna"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": -0.18,
+      "nf_db": 0.18,
+      "op1db_dbm": null,
+      "refdes": "C55",
+      "stage": "p2_dc1"
+     },
+     {
+      "basis": "sheet curves at the case's supply and temperature",
+      "gain_db": 10.097,
+      "nf_db": 6.1125,
+      "op1db_dbm": 8.815,
+      "refdes": "U13",
+      "stage": "p2_gain",
+      "t_c": 70,
+      "vcc": 2.928
+     },
+     {
+      "basis": "stage table",
+      "gain_db": -0.18,
+      "nf_db": 0.18,
+      "op1db_dbm": null,
+      "refdes": "C52",
+      "stage": "p2_dc2"
+     },
+     {
+      "basis": "min and max over the operating temperature range (p1 note 1), typical at 25 C",
+      "gain_db": -1.0,
+      "nf_db": 1.0,
+      "op1db_dbm": null,
+      "refdes": "U28",
+      "stage": "p2_balun"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": -0.16,
+      "nf_db": 0.16,
+      "op1db_dbm": null,
+      "refdes": "C113,C114",
+      "stage": "p2_dc3"
+     }
+    ],
+    "v_noise_oc_nv_rthz": 8.2691
+   },
+   "typ": {
+    "both_minus_single_db": 2.8456,
+    "emf_dbv_per_dbm_in": 9.6329,
+    "g_core_db": -2.27,
+    "g_pre_db": 22.77,
+    "gain_to_mixer_output_db": 20.5,
+    "ip1db_mixer_max_dbm": 13.0,
+    "ip1db_mixer_min_dbm": 13.0,
+    "ip1db_mixer_published_min_dbm": 13.0,
+    "mixer_basis": "Table 1 at 5500 MHz, VSET 4.8 V, 25 C",
+    "nf_both_sidebands_db": 4.6275,
+    "nf_core_ssb_db": 13.27,
+    "nf_fe_db": 1.4624,
+    "nf_fe_to_mixer_pins_db": 1.4624,
+    "nf_single_count_db": 1.782,
+    "stages": [
+     {
+      "basis": "25 C (p3 Table 4)",
+      "gain_db": 13.0,
+      "nf_db": 1.0,
+      "op1db_dbm": 8.0,
+      "refdes": "U16",
+      "stage": "p2_lna"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": -0.1,
+      "nf_db": 0.1,
+      "op1db_dbm": null,
+      "refdes": "C55",
+      "stage": "p2_dc1"
+     },
+     {
+      "basis": "typical at 25 C (p5); min and max from the temperature curves, -40 to 85 C, VCC 3.3 V (p6 Fig. 2 and Fig. 4, read from the graph)",
+      "gain_db": 10.8,
+      "nf_db": 5.7,
+      "op1db_dbm": 9.3,
+      "refdes": "U13",
+      "stage": "p2_gain"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": -0.1,
+      "nf_db": 0.1,
+      "op1db_dbm": null,
+      "refdes": "C52",
+      "stage": "p2_dc2"
+     },
+     {
+      "basis": "min and max over the operating temperature range (p1 note 1), typical at 25 C",
+      "gain_db": -0.73,
+      "nf_db": 0.73,
+      "op1db_dbm": null,
+      "refdes": "U28",
+      "stage": "p2_balun"
+     },
+     {
+      "basis": "stage table",
+      "gain_db": -0.1,
+      "nf_db": 0.1,
+      "op1db_dbm": null,
+      "refdes": "C113,C114",
+      "stage": "p2_dc3"
+     }
+    ],
+    "v_noise_oc_nv_rthz": 10.3338
+   }
+  }
+ },
+ "thevenin": {
+  "r_th_diff_ohm": 71.7277,
+  "r_th_leg_ohm": 35.8639,
+  "rho": 0.6399,
+  "rho_db": -3.8774,
+  "rho_old": 0.499,
+  "rho_old_db": -6.038,
+  "step_db": 2.1606
+ }
+}

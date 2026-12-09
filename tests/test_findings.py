@@ -36,9 +36,10 @@ def test_all_23_review_findings_and_the_added_ones_are_rows_once():
     # P14 to P17 by ana-12 step 3 (rail voltages outside a load's recommended supply range)
     # P18 to P22 by ana-12 step 5 (what the power analysis cannot show, each naming what settles it)
     # P23 to P25 by ana-02 step 7 (the 3V3D ramp, the LTC2292 logic-pin clamp current, the 12 V removal order); renumbered at the merge
-    # R10 by ana-03 step 2 (the unpublished ADF4158 input impedance)
+    # R10 by ana-03 step 2 (the unpublished ADF4158 input impedance); R11 to R13 by ana-03 step 4 (VSET, the mixer noise figure
+    # table against its figure, the gain blocks on the 3.0 V rail)
     assert sorted(set(ids) - set(REVIEW_IDS)) == (
-        [f"N{i}" for i in range(1, 8)] + [f"P{i}" for i in range(10, 26)] + ["R10"] + [f"T{i}" for i in range(1, 7)])
+        [f"N{i}" for i in range(1, 8)] + [f"P{i}" for i in range(10, 26)] + ["R10", "R11", "R12", "R13"] + [f"T{i}" for i in range(1, 7)])
 
 
 def test_every_row_is_well_formed():
@@ -114,8 +115,8 @@ def test_findings_md_is_the_rendered_register():
     assert out.is_file(), "docs/findings.md is missing: run analysis/30_requirements/render_findings.py"
     assert out.read_text() == rf.render(F), "docs/findings.md is stale: run analysis/30_requirements/render_findings.py"
     rows = [line for line in out.read_text().splitlines() if line.startswith("| ") and not line.startswith("| ID")]
-    assert len(rows) == len(F) == 53
-    assert "53 findings: 43 open, 4 confirmed, 3 corrected, 3 closed." in out.read_text()
+    assert len(rows) == len(F) == 56
+    assert "56 findings: 46 open, 4 confirmed, 3 corrected, 3 closed." in out.read_text()
 
 
 def test_ana_03_step_2_corrects_r5_and_raises_r10():

@@ -113,7 +113,9 @@ def test_datasheet_bounds_of_the_active_stages(by):
     # the TRF37A73 range is from the temperature curves (read from the graph): the table value at 5.8 GHz lies inside
     g = by["p1_gain"]
     assert f(g["gain_min_db"]) <= 10.5 <= f(g["gain_max_db"]) and f(g["gain_min_db"]) < f(g["gain_db"]) < f(g["gain_max_db"])
-    assert "unpublished" in g["minmax_src"]            # noise figure over temperature
+    # step 4: the sheet does publish the noise figure against temperature (p7 Fig. 8: 5.15 / 5.7 / 6.25 dB at 5.8 GHz), which step 1 had
+    # called unpublished; the table now carries it, outward-rounded to 0.1 dB
+    assert (f(g["nf_min_db"]), f(g["nf_db"]), f(g["nf_max_db"])) == (5.1, 5.7, 6.3) and "Fig. 8" in g["minmax_src"]
 
 
 def _nodal_s(ra, rb, rc, z0=50.0):
@@ -428,7 +430,7 @@ def test_parts_with_no_rating_are_marked_for_a_finding(by):
 
 def test_active_parts_say_what_temperature_their_figures_hold_at(by):
     assert "25 C only" in by["pa"]["values_at"] and "not guaranteed" in by["pa"]["values_at"]
-    assert "25 C only" in by["mixer"]["values_at"] and "25 C" in by["vco"]["values_at"]
+    assert "typical at 25 C" in by["mixer"]["values_at"] and "VSET 2 to 5 V" in by["mixer"]["values_at"] and "25 C" in by["vco"]["values_at"]
     assert "-40 to 85" in by["p1_gain"]["values_at"] and "operating temperature range" in by["balun_lo"]["values_at"]
 
 
@@ -616,3 +618,89 @@ def test_the_as_built_case_is_the_bare_one_because_the_board_opens_the_mask(cres
     geo = json.loads((DIR / "data" / "coupler_geometry.json").read_text())
     assert geo["mask_openings_over_coupler"]["share_of_copper_under_an_opening"] > 0.95
     assert cres["as_built_case"] == "bare"
+
+
+# ---- the receive path to the mixer output (step 4, finding R8) -------------------------------------------------
+@pytest.fixture(scope="module")
+def rxp():
+    return _load("rx_path_rfchain", DIR / "rx_path.py")
+
+
+@pytest.fixture(scope="module")
+def rxr():
+    return json.loads((DIR / "rx_path.json").read_text())
+
+
+def test_rx_path_files_are_current(rxp, rxr):
+    assert json.loads(json.dumps(rxp._round(rxp.build()))) == rxr
+
+
+def test_both_sidebands_noise_against_a_direct_noise_count():
+    """Independent count: front end F_fe, G_fe; mixer core with F_ssb. Noise power at the output per Hz in units of kT0 G_m:
+    both sidebands carry the front end's output noise F_fe G_fe, plus the mixer's own noise (F_ssb - 2); the signal is one
+    sideband: G_fe. F = (2 F_fe G_fe + F_ssb - 2) / G_fe (equal to the closed form)."""
+    rxp = _load("rx_path_rfchain2", DIR / "rx_path.py")
+    for f_fe, g_fe, f_ssb in ((1.4, 190.0, 21.0), (2.0, 90.0, 70.0), (1.0, 1.0, 2.0)):
+        direct = (2 * f_fe * g_fe + (f_ssb - 2)) / g_fe
+        assert rxp.nf_both_sidebands(f_fe, g_fe, f_ssb) == pytest.approx(direct, rel=1e-12)
+    # a noiseless mixer (F_ssb = 2 is the ideal real-IF mixer) keeps twice the front end's noise factor: 3 dB worse
+    assert rxp.nf_both_sidebands(1.4, 190.0, 2.0) == pytest.approx(2.8, rel=1e-12)
+
+
+def test_rx_typical_noise_figure_rise_over_the_single_count(rxr):
+    p = rxr["paths"]["rx_p1"]
+    assert 2.0 < p["typ"]["both_minus_single_db"] < 3.5            # about 2.8 dB at the typical figures
+    for c, r in p.items():
+        assert r["nf_both_sidebands_db"] > r["nf_single_count_db"]
+    assert p["tol_low"]["nf_both_sidebands_db"] > p["typ"]["nf_both_sidebands_db"] > p["tol_high"]["nf_both_sidebands_db"]
+    assert p["temp_low"]["nf_both_sidebands_db"] >= p["tol_low"]["nf_both_sidebands_db"]
+    q = rxr["paths"]["rx_p2"]                                      # the two chains have the same figures (same parts and rails)
+    for c in p:
+        assert {k: v for k, v in p[c].items() if k != "stages"} == {k: v for k, v in q[c].items() if k != "stages"}
+
+
+def test_gain_blocks_on_the_3v0_rail_use_the_sheets_curves(rxr):
+    for ref in ("U9", "U13"):
+        g = rxr["gain_blocks"][ref]
+        assert g["below_sheet_range"] is True and g["pin_v"]["min"] == pytest.approx(2.928, abs=0.002)
+        # 3.0 V curves of the sheet: gain -0.13 dB, NF -0.07 dB at 5.8 GHz; the pin is a little lower: still under 0.3 dB
+        assert -0.3 < g["delta_at_min_pin"]["gain_db"] < -0.1 and -0.2 < g["delta_at_min_pin"]["nf_db"] <= 0.0
+        assert -0.5 < g["delta_at_min_pin"]["op1db_db"] < 0.0
+
+
+def test_mixer_output_dc_point_is_ohms_law(rxr):
+    d = rxr["dc"]
+    assert d["r_pull_ohm"] == 49.9 and d["leg_current_ma"] == 45.0
+    alone = d["cases"]["typ_alone"]
+    assert alone["v_out"] == pytest.approx(d["pin_5vf_v"]["typ"] - 0.045 * 49.9, abs=1e-3)
+    sh = d["cases"]["typ_shared"]
+    assert sh["r_dc_ohm"] == pytest.approx(49.9 * 100 / 149.9, abs=1e-3)
+    assert sh["i_pullup_a"] == pytest.approx(0.045 * 100 / 149.9, abs=1e-4)
+    for c in d["cases"].values():
+        assert c["v_out"] < 4.75 - 0.8                              # far below the sheet's 4.75 to 5.25 V
+    assert alone["p_pullup_w"] > d["rating_70c_w"] > sh["p_pullup_w"] * 1.3 and d["rating_70c_w"] == pytest.approx(0.0625)
+
+
+def test_mixer_thevenin_source_against_a_direct_calculation(rxr):
+    th = rxr["thevenin"]
+    r_pu = 2 * 49.9
+    r_th = 1 / (1 / r_pu + 1 / 255.0)
+    assert th["r_th_diff_ohm"] == pytest.approx(r_th, abs=0.01)
+    rho = r_th / (1 / (1 / 255.0 + 1 / 200.0))
+    assert th["rho"] == pytest.approx(rho, abs=1e-3) and th["step_db"] == pytest.approx(20 * math.log10(rho / (r_pu / 200)), abs=0.01)
+
+
+def test_mixer_bounds_are_the_sheets_plotted_span_and_are_cross_checked(rxr):
+    m = rxr["mixer_bounds"]
+    assert m["temp_low"]["nf_ssb_db"] == pytest.approx(19.2, abs=0.6) and m["temp_high"]["nf_ssb_db"] == pytest.approx(12.7, abs=0.6)
+    assert m["tol_low"]["ip1db_published_min_dbm"] > m["tol_low"]["ip1db_min_dbm"]            # VSET 5 V only is published
+    cc = rxr["cross_check"]
+    assert cc["vcg_core_gain_db"] == pytest.approx(-0.35, abs=0.05) and abs(cc["core_gain_max_db"] - cc["vcg_core_gain_db"]) < 1.0
+
+
+def test_rx_path_check_and_what_if_run(tmp_path):
+    out = subprocess.run(["python3", str(DIR / "rx_path.py"), "--check"], capture_output=True, text=True)
+    assert out.returncode == 0, out.stdout + out.stderr
+    out = subprocess.run(["python3", str(DIR / "rx_path.py"), "--set", "R51=33", "--set", "R52=33", "--set", "R53=33", "--set", "R54=33"],
+                         capture_output=True, text=True)
+    assert out.returncode == 0 and "IF source resistance" in out.stdout, out.stdout + out.stderr
