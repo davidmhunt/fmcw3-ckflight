@@ -808,12 +808,12 @@ items:
         sources:
           - "docs/board-changes.md (open design findings; DC bias curve in samsung-cl21a106kaynnne-sheet)"
       - id: fu-9-fallback
-        slide_title: "Fallbacks not named for 23 lines"
-        outline: "No fallback named for 23 lines (items 4, 9, 10, 12, 15, 17)"
+        slide_title: "Fallbacks not named for 12 lines"
+        outline: "No fallback named for 12 lines (items 4, 9; 2-RX)"
         closes_short: "user, before the order"
-        issue: "The record names no fallback for 23 changed lines of parts/final_parts.csv. The list is built into report section 1.5 (build/no_fallback.csv)."
-        known: "Item 4: R19 (10 nF 0402), both boards. Item 9: J2, U3, U10, U22-U24 and U25, both boards. Item 10: U6 (PL133-37TC-R), 1-RX. Item 12: U26 and U27 (HHM1907B1), 1-RX. Item 15: U8 (AD9237BCPZ-40), C217, C218, C220, C992-C995, R93, R990-R992, 1-RX. Item 17: R993 and R996, 1-RX. The L5-L7 lines now carry the alternatives on record (item 5)."
-        ways: "Name a fallback for each line, or accept that it has none. Under the sourcing rule of 2026-12-03 a fallback may be a part bought through JLC global sourcing. The 1-RX lines are shelved (2026-12-08)."
+        issue: "The record names no fallback for 12 changed lines on the 2-RX of parts/final_parts.csv. The list is built into report section 1.5 (build/no_fallback.csv)."
+        known: "Item 4: C308 (10 nF 0402; R19 on the PCB until Update PCB). Item 9: J2, U3, U10, U22-U24, U25, R306-R308, C309, U50 and U51. The L5-L7 lines now carry the alternatives on record (item 5)."
+        ways: "Name a fallback for each line, or accept that it has none. Under the sourcing rule of 2026-12-03 a fallback may be a part bought through JLC global sourcing."
         closes: "The user names a fallback in the fallback column of parts/final_parts.csv, or accepts none; no directive closes it."
         decision: "A fallback for each of these lines, or none."
         sources:
@@ -1728,7 +1728,7 @@ review:
       upstream: "Generic values or codes that cannot be ordered: LDOs, VCO, 6 dB attenuator, LEDs, DC jack, header."
       now: "An exact orderable part for each. Nothing on the board moves."
       why: "A part without an orderable number cannot be bought or placed."
-      fallback: "None named for 23 lines of the board."
+      fallback: "None named for 12 lines of the board."
       open: "Four choices: the 6 dB attenuator is rated to 3 GHz, through-hole parts, X5R on 12 V, fallbacks."
       pill: "Decision needed"
       status: "Decided 2026-11-24; part numbers written into the schematic."
@@ -1851,7 +1851,7 @@ review:
     - [ "6 dB attenuator rated to 3 GHz carries the 5.8 GHz LO", "Analysis", "The RF level plan", "Before order" ]
     - [ "DC jack and header are through-hole", "You", "Use the JLC through-hole service or solder them by hand", "Before order" ]
     - [ "X5R capacitors on the 12 V rail lose about 80 % of their capacitance", "Analysis", "The power rail simulations", "Before order" ]
-    - [ "No fallback named for 23 lines", "You", "Name a fallback for each, or none", "Before order" ]
+    - [ "No fallback named for 12 lines", "You", "Name a fallback for each, or none", "Before order" ]
     - [ "IF op-amp: three for three boards", "You", "Buy one more from DigiKey, or accept", "Before order" ]
     - [ "Mixer: a single source, 3 in JLC stock", "You", "Accept, or buy from DigiKey", "Before order" ]
     - [ "Buck inductors: short-circuit saturation", "You", "Accept the residual risk, or choose the APS1040", "Before order" ]

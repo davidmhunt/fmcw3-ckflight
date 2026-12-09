@@ -309,7 +309,7 @@ slides:
   - - Decision
     - 'Four choices: the 6 dB attenuator is rated to 3 GHz, through-hole parts, X5R on 12 V, fallbacks.'
   - - Fallback
-    - None named for 23 lines of the board.
+    - None named for 12 lines of the board.
   - - Sourcing
     - JLC stock, 9 lines of the 2-RX (checked 2026-12-08).
   - - Status
@@ -681,7 +681,7 @@ slides:
     - Analysis
     - The power rail simulations
     - Before order
-  - - No fallback named for 23 lines
+  - - No fallback named for 12 lines
     - You
     - Name a fallback for each, or none
     - Before order
@@ -1324,7 +1324,7 @@ slides:
   - 2.5
   size: 11
   max_h: 4.4
-  note: The 1-RX board (kicad-1rx/) is on hold; the parts work is 2-RX only. Its sections stay in this report as the record, marked shelved; rx1-04, rx1-06 and rx1-07 are blocked in the goal rx1-shelved. Its record stays in the register; nothing is bought for it.
+  note: The 1-RX board (kicad-1rx/) is on hold; the parts work is 2-RX only. Its items stay in report 13 as the record, in appendix A2 only; rx1-04, rx1-06 and rx1-07 are blocked in the goal rx1-shelved. Its record stays in the register; nothing is bought for it.
   sources:
   - analysis/13_parts_final/decisions.yaml
   - docs/directives/rx1-07.md
