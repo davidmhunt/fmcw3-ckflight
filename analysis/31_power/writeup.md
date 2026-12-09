@@ -28,8 +28,10 @@ requirement without cooling, and four parts of it have no margin at the worst ca
   the worst case against {{fact:ton_min}} ns, and folds back inside the input range at the worst case (P1 confirmed). The
   33 uH inductors give {{fact:k_lo}} to {{fact:k_hi}} % ripple against the {{fact:k_rec_lo}} to {{fact:k_rec_hi}} % the datasheet asks (P2
   confirmed); the peak current of {{fact:peak_max}} A is well inside the {{fact:isat}} A saturation current.
-- **Regulators.** The 5 V regulator U22 is {{fact:u22_head}} mV short of headroom at the worst case and U24 has
-  {{fact:u24_head}} mV (new finding P10). U21 keeps {{fact:u21_cmin}} uF against its {{fact:u21_clo}} uF minimum (P11). U20's output
+- **Regulators.** The 5 V regulator U22 is {{fact:u22_head}} mV short of headroom at the worst case and U24 is
+  {{fact:u24_head}} mV short (new finding P10), with the sheet's maximum dropout as a bound and the divider temperature clamped at
+  its rating; out of regulation U22 gives {{fact:u22_dropout}} V against the {{fact:u22_floor}} V the mixer needs and U24
+  {{fact:u24_dropout}} V against the {{fact:u24_floor}} V the IF amplifier needs, so nothing fails. U21 keeps {{fact:u21_cmin}} uF against its {{fact:u21_clo}} uF minimum (P11). U20's output
   capacitance is inside the LP5907's 10 uF maximum by {{fact:u20_cmargin}} uF once derated (P6 corrected). Every regulator
   load is inside its rating ({{fact:load_pct_max}} % at most).
 - **12 V input.** The board draws at least {{fact:i12_min}} A at {{fact:v_min}} V ({{fact:i12_typ}} A typical at 12 V) against the
@@ -114,7 +116,9 @@ for every check above.
 
 # 5. The linear regulators U20 to U25 and U39
 
-Headroom is the lowest input less the highest output less the dropout scaled to the load; the capacitance is derated
+Headroom is the lowest input less the highest output less the sheet's maximum dropout at its rated current (at every load:
+no sheet gives a maximum at a lighter one, so for a light load this is a bound), at the ambient range alone and with the local
+temperature of the board on top, the dividers' temperature clamped at their rated 155 C; the capacitance is derated
 for DC bias, tolerance and class and compared with the stable range of each sheet.
 
 {{table:regs.csv}}

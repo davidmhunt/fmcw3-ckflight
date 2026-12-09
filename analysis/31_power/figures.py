@@ -201,7 +201,16 @@ F = {
     "ilim_over_isat": f2(ilim_max / isat),
     # the regulators
     "u22_head": f0(-u22["headroom_worst_mv"]), "u22_vin": g(u22["vin_min_v"], 4), "u22_vout": g(u22["vout_max_v"], 4),
-    "u24_head": f0(u24["headroom_worst_mv"]), "u21_cmin": f2(u21["c_min_shown_uF"]), "u21_clo": g(u21["c_range_uF"][0]),
+    "u24_head": f0(-u24["headroom_worst_mv"]),
+    # what a regulator out of regulation gives against the lowest supply of the parts on its output (regulators.py)
+    "u22_dropout": g(regs["regulators"]["U22"]["headroom"]["cases"]["local_worst"]["dropout_output_v"], 4),
+    "u22_floor": g(regs["regulators"]["U22"]["headroom"]["load_floor"]["v"], 3),
+    "u22_floor_margin": f0(1000 * regs["regulators"]["U22"]["headroom"]["cases"]["local_worst"]["load_margin_v"]),
+    "u24_dropout": g(regs["regulators"]["U24"]["headroom"]["cases"]["local_worst"]["dropout_output_v"], 4),
+    "u24_floor": g(regs["regulators"]["U24"]["headroom"]["load_floor"]["v"], 3),
+    "u24_floor_margin": f0(1000 * regs["regulators"]["U24"]["headroom"]["cases"]["local_worst"]["load_margin_v"]),
+    "vdo_max_ld": f0(1000 * regs["regulators"]["U22"]["headroom"]["vdo_max_at_max_load_v"]),
+    "u21_cmin": f2(u21["c_min_shown_uF"]), "u21_clo": g(u21["c_range_uF"][0]),
     "u21_ctyp": f2(u21["c_typ_uF"]), "u20_cmax": f1(u20["c_max_uF"]), "u20_chi": f0(u20["c_range_uF"][1]),
     "u20_cmargin": f1(u20["c_range_uF"][1] - u20["c_max_uF"]),
     "u21_keep_pct": f0(100 * (1 + regs["regulators"]["U21"]["capacitance"]["bias_change_at_typ"])),
@@ -776,10 +785,12 @@ def deck():
         "ripple.png", "Ripple current range per rail for the fitted inductor and three smaller values.",
         "ti-lmr51420-datasheet p.18 (ripple ratio), p.5; coilank-aps1040m330a-datasheet p.6; sim/bucks.json; docs/findings.md P2")
     item2("head", "The 5 V regulator has no headroom at the worst case", TAG_12V, GAP, [
-        ["Finding", f"U22 (5 V from the 5.6 V buck) is short by {F['u22_head']} mV at the worst case: the buck can give {F['u22_vin']} V "
-                    f"while 5 V can be {F['u22_vout']} V."],
+        ["Finding", f"U22 (5 V from the 5.6 V buck) is short by {F['u22_head']} mV at the worst case, with the sheet's {F['vdo_max_ld']} mV "
+                    f"dropout taken at every load (a bound): the buck can give {F['u22_vin']} V while 5 V can be {F['u22_vout']} V."],
         ["Why", f"Typical headroom is {regs['regulators']['U22']['headroom']['margin_typ_v'] * 1000:.0f} mV, so a unit at the corners drops "
-                f"out. U24 (3.3 V) has {F['u24_head']} mV at the worst case."],
+                f"out, and its output follows the input at {F['u22_dropout']} V, {F['u22_floor_margin']} mV above the {F['u22_floor']} V "
+                f"the mixer needs: nothing fails. U24 (3.3 V) is short by {F['u24_head']} mV and then gives {F['u24_dropout']} V, "
+                f"{F['u24_floor_margin']} mV above the {F['u24_floor']} V of the IF amplifier."],
         ["Evidence", "Output set by the reference (+/-2 %) and the divider (+/-1 %, drift); input from the buck reference and divider less half its ripple. "
                      "The PA current is at its 22 dBm floor, so the load is a lower bound."],
         ["Options", "Raise the 5.6 V buck output; lower the 5 V set point; accept after the PA current is known."],
@@ -896,7 +907,7 @@ def deck():
         ("ton", "1.0 V buck minimum on-time", "Folds back inside the input range at the worst case", f"{F['ton_typ']} / {F['ton_worst']} ns against {F['ton_min']} ns", GAP),
         ("ripple", "Buck inductor ripple ratio", "Inherited; a loop measurement is needed", f"{F['k_lo']} to {F['k_hi']} % against {F['k_rec_lo']} to {F['k_rec_hi']} %", GAP),
         ("rest", "Buck peak current and saturation", "Normal operation only; a fault saturates", f"{F['peak_max']} A against {F['isat']} A", MEETS),
-        ("head", "Regulator input headroom", "5 V regulator short; 3.3 V analog thin", f"{F['u22_head']} mV short; {F['u24_head']} mV", GAP),
+        ("head", "Regulator input headroom", "5 V regulator short; 3.3 V analog thin", f"{F['u22_head']} mV short; {F['u24_head']} mV short", GAP),
         ("caps", "Regulator output capacitors", "U21 short; U20 inside by a few percent", f"{F['u21_cmin']} uF against {F['u21_clo']} uF", GAP),
         ("rest", "Regulator load against rating", "Every regulator inside its rating", f"{F['load_pct_max']} % at most", MEETS),
         ("hot", "12 V input protection", "No reverse, hot-plug or over-voltage protection", f"about {F['hp_central']} V against {F['buck_v']} V", GAP),

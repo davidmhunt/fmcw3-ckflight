@@ -22,8 +22,11 @@ supply range and the ambient of analysis/targets/limits.yaml (REQ-06, REQ-05). T
 
 Temperature. Each check is at both ends of the ambient (limits.yaml ambient_cold_c, ambient_hot_c). The part's
 local temperature (ambient plus board and self heating) is read from analysis/31_power/local_temperature.csv
-(columns refdes, t_local_min_c, t_local_max_c) when step 5 of ana-01 has written it; until then every part is
-taken at the ambient and the output says so (`local_temperature: "ambient only"`). A resistor takes its TCR (the
+(columns refdes, t_local_min_c, t_local_max_c, t_local_typ_max_c) when step 5 of ana-01 has written it; until then every
+part is taken at the ambient and the output says so (`local_temperature: "ambient only"`). Three cases besides typical
+(CASES, ana-12 step 2): the ambient alone, the local temperature of the typical board and that of the worst-case board; the
+local temperature of a resistor is clamped at its rated maximum (R_T_MAX_C), so an electrical corner never uses a
+temperature above the part's rating. A resistor takes its TCR (the
 dividers, 100 ppm/C, dk-0402wgf6802tce p6) from 25 C; a ceramic capacitor takes the X5R class limit +-15 %
 (samsung-cl21a106kaynnne-sheet, the specification sheet p1, "From -55 C to 85 C"); the LMR51420's fsw, Vfb and
 current limits are given over its junction range -40 to 150 C (p5) so they already include temperature; the
@@ -138,15 +141,31 @@ def check_expected(nl=NL):
 
 
 # ---- temperature ---------------------------------------------------------------------------------------------------
+# The three temperature cases of every electrical check (the goal's audit rule, ana-12 step 2), besides the typical value:
+#   ambient      the part at the ambient range alone (0 and 70 C): worst over tolerance, supply and ambient
+#   local_typ    the local temperature of the typical board (typical powers, all GND fills; t_local_typ_max_c)
+#   local_worst  the local temperature of the worst-case board (maximum powers, L2 and L5 planes only; t_local_max_c),
+#                CLAMPED at the part's rated maximum: a part hotter than its rating is a thermal finding of this analysis
+#                (temperature_audit.py), not an electrical corner. This is the headline case: the worst of the three.
+CASES = ("ambient", "local_typ", "local_worst")
+CASE_TEXT = {"typ": "typical", "ambient": "worst over tolerance, supply and ambient",
+             "local_typ": "worst, at the typical board's local temperature",
+             "local_worst": "worst, at the worst-case board's local temperature (clamped at the rated maximum)"}
+R_T_MAX_C = 155.0            # dk-0402wgf6802tce p5 Table 7: operating range -55 to +155 C (the series of every divider resistor)
+R_T_MAX_SRC = ["dk-0402wgf6802tce", 5, "operating temperature range -55 to +155 C (Table 7); same figure in "
+                                       "temperature_audit.R_RANGE"]
+
+
 def _local_table():
     if not LOCAL_T.exists():
         return None
     with LOCAL_T.open() as f:
-        return {r["refdes"]: (float(r["t_local_min_c"]), float(r["t_local_max_c"])) for r in csv.DictReader(f)}
+        return {r["refdes"]: (float(r["t_local_min_c"]), float(r["t_local_max_c"]), float(r["t_local_typ_max_c"]))
+                for r in csv.DictReader(f)}
 
 
 LOCAL = _local_table()
-LOCAL_NOTE = ("local_temperature.csv" if LOCAL else
+LOCAL_NOTE = ("local_temperature.csv, clamped at the rated maximum of each resistor" if LOCAL else
               "ambient only: analysis/31_power/local_temperature.csv does not exist yet (ana-01 step 5); the part "
               "temperature is the ambient, so every temperature-dependent figure here is optimistic by the board "
               "and self heating")
@@ -170,11 +189,24 @@ def plate_hot(ref):
     return T_HOT
 
 
-def part_temps(ref):
-    """(cold, hot) temperature of a part, C: the local temperature of step 5 when it exists, else the ambient."""
-    if LOCAL and ref in LOCAL:
-        return LOCAL[ref]
-    return (T_COLD, T_HOT)
+def rated_max_c(ref):
+    """Rated maximum temperature of a part whose temperature enters an electrical corner (the divider resistors), else None."""
+    return R_T_MAX_C if re.fullmatch(r"R\d+", ref) else None
+
+
+def part_temps(ref, case="local_worst", clamp=True):
+    """(cold, hot) temperature of a part, C, for one case (CASES): the ambient range alone, or the local temperature of
+    step 5 (typical or worst-case board) clamped at the part's rated maximum (`clamp=False` returns it unclamped, for the
+    thermal findings); the ambient range when local_temperature.csv does not exist."""
+    assert case in CASES, case
+    if case == "ambient" or not (LOCAL and ref in LOCAL):
+        return (T_COLD, T_HOT)
+    cold, hot_worst, hot_typ = LOCAL[ref]
+    hot = hot_worst if case == "local_worst" else hot_typ
+    tmax = rated_max_c(ref)
+    if clamp and tmax is not None:
+        hot = min(hot, tmax)
+    return (cold, hot)
 
 
 # ---- capacitor derating --------------------------------------------------------------------------------------------
@@ -233,20 +265,28 @@ def divider_pair(rail):
     return top, bot, NL.r(top), NL.r(bot), tol
 
 
-def vout_corners(rail):
+def vout_corners(rail, case="local_worst"):
     """Output voltage min / typ / max, V: Vfb from p5, the divider resistors +-1 % with the TCR from 25 C at both
-    ends of the divider's temperature (the worst of the two ends is used)."""
+    ends of the divider's temperature (the worst of the two ends is used), at the temperatures of one case (CASES)."""
     top, bot, rt, rb, tol = divider_pair(rail)
     out = dict(typ=VFB["typ"] * (1 + rt / rb))
     for which, vfb, s in (("min", VFB["min"], -1), ("max", VFB["max"], +1)):
         vals = []
-        for ref_t in (part_temps(top), part_temps(bot)):
+        for ref_t in (part_temps(top, case), part_temps(bot, case)):
             for t in ref_t:
                 dt = t - 25.0
                 vals.append(vfb * (1 + (rt * (1 + s * tol) * (1 + s * R_TCR * abs(dt)))
                                    / (rb * (1 - s * tol) * (1 - s * R_TCR * abs(dt)))))
         out[which] = min(vals) if which == "min" else max(vals)
     return out
+
+
+def divider_temps(rail, case):
+    """The temperatures the divider of a rail is evaluated at in a case: per resistor the local temperature before the clamp
+    (`raw_c`, cold and hot), the rated maximum and what is used (`used_c`)."""
+    top, bot = DIVIDERS[rail]
+    return {r: dict(raw_c=part_temps(r, case, clamp=False), used_c=part_temps(r, case), rated_max_c=rated_max_c(r))
+            for r in (top, bot)}
 
 
 # ---- the checks ----------------------------------------------------------------------------------------------------
@@ -267,20 +307,23 @@ def rail_loads(rail):
                 known_typ=d["dc_typ_a"], known_max=d["dc_max_a"], complete=d["complete"])
 
 
-def evaluate(rail, l_nom_uh=None, variant="Y", vin=(VIN_MIN, VIN_TYP, VIN_MAX), extra_load_a=None, row=None):
+def evaluate(rail, l_nom_uh=None, variant="Y", vin=(VIN_MIN, VIN_TYP, VIN_MAX), extra_load_a=None, row=None,
+             case="local_worst"):
     """Every check of the step for one buck at one set of choices. `vin` is the (min, typ, max) input voltage,
-    `extra_load_a` an added (typ, max) load on the rail (U17 fed from 5V6 loads U19), `row` the inductor row."""
+    `extra_load_a` an added (typ, max) load on the rail (U17 fed from 5V6 loads U19), `row` the inductor row, `case`
+    the temperature case of the dividers (CASES; the worst columns are those of that case, the typical ones do not move)."""
     l_nom = l_nom_uh if l_nom_uh is not None else _loads.L_NOM_UH
     ind = row if row is not None else APS0650[l_nom]
     _, dcr, irms, isat = ind
     f = FSW[variant]
-    vo = vout_corners(rail)
+    vo = vout_corners(rail, case)
     v_lo, v_typ, v_hi = vin
     loads = rail_loads(rail)
     i_typ = loads["typ"] + (extra_load_a[0] if extra_load_a else 0.0)
     i_max = loads["max"] + (extra_load_a[1] if extra_load_a else 0.0)
     res = dict(rail=rail, l_nom_uh=l_nom, variant=variant, fsw_hz=dict(min=f["min"], typ=f["typ"], max=f["max"]),
-               vin_v=dict(min=v_lo, typ=v_typ, max=v_hi), vout_v=vo, load_a=dict(typ=i_typ, max=i_max))
+               vin_v=dict(min=v_lo, typ=v_typ, max=v_hi), vout_v=vo, load_a=dict(typ=i_typ, max=i_max), case=case,
+               divider_temps_c=divider_temps(rail, case))
 
     # --- P1: duty, on-time, foldback
     ton = lambda v, vi, fs: v / (vi * fs)
@@ -418,6 +461,24 @@ CANNOT_SHOW = [
 ]
 
 
+def case_summary(r):
+    """The figures of one evaluation that move with the temperature case: the worst-column result of each check."""
+    o, rp, pk, ov = r["on_time"], r["ripple"], r["peak"], r["output_ripple"]
+    return dict(vout_min_v=r["vout_v"]["min"], vout_max_v=r["vout_v"]["max"], t_on_worst_s=o["t_on_worst_s"],
+                vin_foldback_worst_v=o["vin_foldback_worst_v"], k_max=rp["k_max"], k_min=rp["k_min"],
+                peak_max_a=pk["peak_max_a"], dv_worst_v=ov["dv_worst_v"])
+
+
+def by_case(rail, l_nom, variant):
+    """Typical and the three temperature cases of one buck (CASE_TEXT)."""
+    typ = evaluate(rail, l_nom, variant, case="ambient")
+    out = {"typ": dict(vout_v=typ["vout_v"]["typ"], t_on_typ_s=typ["on_time"]["t_on_typ_s"], k_typ=typ["ripple"]["k_typ"],
+                       peak_typ_a=typ["peak"]["peak_typ_a"], dv_typ_v=typ["output_ripple"]["dv_typ_v"])}
+    for c in CASES:
+        out[c] = case_summary(evaluate(rail, l_nom, variant, case=c))
+    return out
+
+
 def build():
     bad = check_expected()
     assert not bad, bad
@@ -439,8 +500,13 @@ def build():
                                  "by read_dcbias.py, reading error about +-2 % of nominal",
                           csv="analysis/31_power/dcbias_cl21a106.csv"),
            "rails": {}, "options": {}}
+    out["corners"] = dict(
+        cases=CASE_TEXT, headline_case="local_worst", rated_max_c=R_T_MAX_C, rated_max_src=R_T_MAX_SRC,
+        rule="A local temperature used for an electrical corner is clamped at the part's rated maximum (the goal's audit "
+             "rule): a divider resistor above its 155 C is a thermal finding (temperature_audit.py), not a corner.")
     for rail in BUCKS:
         out["rails"][rail] = evaluate(rail, l_nom, var[BUCKS[rail]])
+        out["rails"][rail]["by_case"] = by_case(rail, l_nom, var[BUCKS[rail]])
 
     # --- options, each recomputed for every check
     opts = {}
@@ -511,6 +577,11 @@ def check(d):
         assert ov["c_min_uF"] <= ov["c_typ_uF"] <= ov["c_max_uF"], rail
         assert ov["dv_worst_v"] >= ov["dv_typ_v"] > 0, rail
         assert r["vout_v"]["min"] < r["vout_v"]["typ"] < r["vout_v"]["max"], rail
+        bc = r["by_case"]       # the spread widens from the ambient alone to the clamped local temperature
+        assert bc["ambient"]["vout_max_v"] <= bc["local_typ"]["vout_max_v"] <= bc["local_worst"]["vout_max_v"], rail
+        assert bc["ambient"]["vout_min_v"] >= bc["local_typ"]["vout_min_v"] >= bc["local_worst"]["vout_min_v"], rail
+        for x in r["divider_temps_c"].values():           # no electrical corner above the part's rating
+            assert x["used_c"][1] <= x["rated_max_c"], rail
     # an option set exists for every rail and covers the whole APS0650 list
     for rail, o in d["options"].items():
         assert set(o["inductor"]) == {f"{l:g} uH" for l in APS0650}, rail
@@ -524,6 +595,12 @@ def show(d):
         print(f"{rail} {BUCKS[rail]} Vout {r['vout_v']['min']:.3f}/{r['vout_v']['typ']:.3f}/{r['vout_v']['max']:.3f} V"
               f"  fsw {r['fsw_hz']['min'] / 1e6:g}-{r['fsw_hz']['max'] / 1e6:g} MHz  load typ/max "
               f"{r['load_a']['typ']:.3f}/{r['load_a']['max']:.3f} A")
+        bc = r["by_case"]
+        print("   Vout: typ {:.3f} V; worst over tolerance, supply, ambient {:.3f}-{:.3f}; at the typical board {:.3f}-{:.3f}; "
+              "at the worst board, clamped at {:g} C, {:.3f}-{:.3f}".format(
+                  bc["typ"]["vout_v"], bc["ambient"]["vout_min_v"], bc["ambient"]["vout_max_v"],
+                  bc["local_typ"]["vout_min_v"], bc["local_typ"]["vout_max_v"], R_T_MAX_C,
+                  bc["local_worst"]["vout_min_v"], bc["local_worst"]["vout_max_v"]))
         print(f"   t_on typ {o['t_on_typ_s'] * 1e9:.1f} ns, worst {o['t_on_worst_s'] * 1e9:.1f} ns vs {TON_MIN * 1e9:.0f}"
               f" ns; foldback above VIN {o['vin_foldback_v']['typ']:.2f} V (fsw typ), "
               f"{o['vin_foldback_v']['max']:.2f} V (fsw max), {o['vin_foldback_worst_v']:.2f} V (worst); "

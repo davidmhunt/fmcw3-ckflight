@@ -299,10 +299,18 @@ RAIL_REFS = {"1V0": ("R32", "R33"), "3V8": ("R34", "R35"), "5V6": ("R36", "R37")
 REG_REFS = {"U22": ("R43", "R44"), "U23": ("R45", "R46"), "U24": ("R47", "R48"), "U21": ("R306", "R307")}
 
 
-def _dt(mods, *refs):
+def _dt(mods, *refs, case="local_worst"):
     """Temperature step from 25 C of the divider parts `refs`: the largest over both ends of every part (the models take the
-    worst of the four ends of a divider, step 5's local_temperature.csv, ambient 0 and 70 C plus the heating)."""
-    return max(max(abs(c - 25.0), abs(h - 25.0)) for c, h in (mods["bucks"].part_temps(r) for r in refs))
+    worst of the four ends of a divider). Case "ambient" is the ambient range alone, written here (0 and 70 C: 45 K); the
+    local cases read step 5's local_temperature.csv, the hot end clamped at the resistors' rated maximum, 155 C
+    (dk-0402wgf6802tce p5), written here."""
+    if case == "ambient":
+        return max(abs(0.0 - 25.0), abs(70.0 - 25.0))
+    csv_col = {"local_worst": "t_local_max_c", "local_typ": "t_local_typ_max_c"}[case]
+    import csv
+    with (HERE / "local_temperature.csv").open() as f:
+        rows = {r["refdes"]: r for r in csv.DictReader(f)}
+    return max(max(abs(float(rows[r]["t_local_min_c"]) - 25.0), abs(min(float(rows[r][csv_col]), 155.0) - 25.0)) for r in refs)
 
 
 def test_buck_model_depends_on_the_netlist_and_fails_when_it_differs(mods, nl):
@@ -549,13 +557,13 @@ def _adj(top, bot, vref, tol_ref, ifb, sign, dt):
     return vref * (1 + sign * tol_ref) * (1 + rt / rb) + sign * ifb * rt
 
 
-def _ldo_inputs(mods, bk, loads):
+def _ldo_inputs(mods, bk, loads, case="local_worst"):
     """Input voltage corners of the source rails, worked here: buck Vfb corners less / plus half the ripple; the 12 V
     less the FB11 drop (0.020 ohm max, tdk sheet p1) at the 12 V current at the lowest supply."""
     out = {}
     for rail, (top, bot) in (("3V8", (100e3, 18.7e3)), ("5V6", (100e3, 12e3))):
-        dt = _dt(mods, *RAIL_REFS[rail])
-        dv = bk["rails"][rail]["output_ripple"]["dv_worst_v"]
+        dt = _dt(mods, *RAIL_REFS[rail], case=case)
+        dv = bk["rails"][rail]["by_case"][case]["dv_worst_v"]
         out[rail] = dict(min=_vout_hand(top, bot, 0.591, -1, dt) - dv / 2, typ=0.6 * (1 + top / bot),
                          max=_vout_hand(top, bot, 0.609, +1, dt) + dv / 2)
     i12 = loads["fb11"]["i12_max_at_min_supply_mA"] / 1000
@@ -604,44 +612,148 @@ def test_regulator_output_voltage_corners_hand(mods, rg):
         assert (v["min"], v["typ"], v["max"]) == pytest.approx((nom * 0.98, nom, nom * 1.02))
 
 
-def test_headroom_hand_u24_u22_u25_u21(mods, bk, loads, rg):
-    """Vin_min - Vout_max - Vdo, with Vdo the sheet's maximum scaled to the load (and unscaled at the rated current)."""
-    vin = _ldo_inputs(mods, bk, loads)
-    ld = loads["ldo_loads_mA"]
-    cases = {  # ref: (rail, vout_max, vdo_max_V, rated_A)
-        "U24": ("3V8", _adj(18.7e3, 3.3e3, 0.5, 0.02, 100e-9, +1, _dt(mods, *REG_REFS["U24"])), 0.250, 2.0),
-        "U22": ("5V6", _adj(18e3, 2e3, 0.5, 0.02, 100e-9, +1, _dt(mods, *REG_REFS["U22"])), 0.250, 2.0),
-        "U25": ("3V8", 3.3 * 1.02, 0.250, 2.0),
-        "U20": ("3V8", 3.0 * 1.02, 0.250, 0.250),
-        "U21": ("12V", _adj(150e3, 20e3, 1.188, 0.025, 100e-9, +1, _dt(mods, *REG_REFS["U21"])), 0.600, 0.150),
-    }
-    for ref, (rail, vmax, vdo, rated) in cases.items():
-        i = ld[ref]["max_with_floor"] / 1000
+HEADROOM = {  # ref: (input rail, the highest set point at a divider temperature step, divider refs, Vdo typ V, Vdo max V)
+    # dropout (ana-12 step 2): the sheet's figure at the rated current at every load: LD39200 p6 (Table 5: 135 typ, 250 max
+    # mV at 2 A; Table 6, p7: 130 typ for the fixed 3.3 V), LP5907 p5 (250 mV max, no typical for SOT-23), TPS7A49 p6
+    # (333 typ, 600 max mV at 150 mA)
+    "U24": ("3V8", lambda dt: _adj(18.7e3, 3.3e3, 0.5, 0.02, 100e-9, +1, dt), "U24", 0.135, 0.250),
+    "U22": ("5V6", lambda dt: _adj(18e3, 2e3, 0.5, 0.02, 100e-9, +1, dt), "U22", 0.135, 0.250),
+    "U25": ("3V8", lambda dt: 3.3 * 1.02, None, 0.130, 0.250),
+    "U20": ("3V8", lambda dt: 3.0 * 1.02, None, 0.250, 0.250),
+    "U21": ("12V", lambda dt: _adj(150e3, 20e3, 1.188, 0.025, 100e-9, +1, dt), "U21", 0.333, 0.600),
+}
+
+
+def test_headroom_hand_in_the_typical_and_the_three_temperature_cases(mods, bk, loads, rg):
+    """Vin_min - Vout_max - Vdo with the sheet's dropout at every load, at typical, over tolerance/supply/ambient, and with
+    the local temperature of the typical and of the worst-case board on top (the divider clamped at 155 C)."""
+    for ref, (rail, vmax, div, vdo_typ, vdo_max) in HEADROOM.items():
         h = rg["regulators"][ref]["headroom"]
-        assert h["margin_worst_v"] == pytest.approx(vin[rail]["min"] - vmax - vdo * min(1.0, i / rated), rel=1e-9)
-        assert h["margin_at_rated_current_v"] == pytest.approx(vin[rail]["min"] - vmax - vdo, rel=1e-9)
-    # the readings the report quotes: U22 and U24 pass at the real load and fail on the sheet's dropout at the rated
-    # current; U25 passes both; U20 and U21 pass both
-    h = {r: rg["regulators"][r]["headroom"] for r in cases}
-    assert h["U24"]["ok_worst"] and not h["U24"]["ok_at_rated_current"]
-    # U22 passes at the 70 C ambient alone; at its local temperature (step 5, about 190 C on the worst-case board) the 100 ppm/C
-    # divider moves the output up and the margin is negative (-0.26 V), which the hand formula above reproduces
-    assert not h["U22"]["ok_worst"] and not h["U22"]["ok_at_rated_current"] and h["U22"]["margin_worst_v"] < 0
-    # U25 passes at the real load (+0.15 V) and, at the local temperature, no longer at the sheet's rated-current dropout
-    assert h["U25"]["ok_worst"] and not h["U25"]["ok_at_rated_current"]
-    # U20 passes both; U21 (150k/20k divider at about 190 C) passes at its real load only
-    assert h["U20"]["ok_worst"] and h["U20"]["ok_at_rated_current"]
-    assert h["U21"]["ok_worst"] and not h["U21"]["ok_at_rated_current"]
-    # the typical column: 3V8 typ 3.809 V into 3.3 V less 130 mV x 104 mA / 2 A
-    assert h["U25"]["margin_typ_v"] == pytest.approx(0.6 * (1 + 100 / 18.7) - 3.3 - 0.130 * ld["U25"]["typ_with_floor"] / 2000,
-                                                     rel=1e-9)
-    # the 3V8 and 12 V inputs are far below the operating maximum of every sheet; the 5V6 into the LD39200 is 6.0 V max
-    assert h["U22"]["vin_max_margin_v"] == pytest.approx(6.0 - vin["5V6"]["max"], rel=1e-9) and 0.0 < h["U22"]["vin_max_margin_v"] < 0.1   # 5V6 reaches 5.98 V at the local temperature
+        for case in ("ambient", "local_typ", "local_worst"):
+            vin = _ldo_inputs(mods, bk, loads, case)
+            dt = _dt(mods, *REG_REFS[div], case=case) if div else 0.0
+            hand = vin[rail]["min"] - vmax(dt) - vdo_max
+            assert h["cases"][case]["margin_v"] == pytest.approx(hand, rel=1e-9), (ref, case)
+            assert h["cases"][case]["ok"] == (hand >= 0)
+        # the headline is the worst case, the over-tolerance figure is the ambient case
+        assert h["margin_worst_v"] == pytest.approx(h["cases"]["local_worst"]["margin_v"], rel=1e-12)
+        assert h["margin_tol_v"] == pytest.approx(h["cases"]["ambient"]["margin_v"], rel=1e-12)
+        # nothing is scaled with the load: the dropout used is the sheet's maximum, whatever the current
+        assert h["vdo_max_at_max_load_v"] == vdo_max
+        # each case is at least as bad as the one before it
+        hc = h["cases"]
+        assert hc["typ"]["margin_v"] >= hc["ambient"]["margin_v"] >= hc["local_typ"]["margin_v"] >= hc["local_worst"]["margin_v"]
+    # the typical case: typical input and set point and the typical dropout; 3V8 typ 3.809 V into 3.3 V less 130 mV (U25)
+    assert rg["regulators"]["U25"]["headroom"]["cases"]["typ"]["margin_v"] == pytest.approx(0.6 * (1 + 100 / 18.7) - 3.3 - 0.130,
+                                                                                         rel=1e-9)
+    assert rg["regulators"]["U25"]["headroom"]["margin_typ_v"] == pytest.approx(
+        rg["regulators"]["U25"]["headroom"]["cases"]["typ"]["margin_v"], rel=1e-12)
+    # the 3V8 and 12 V inputs are far below the operating maximum of every sheet; the 5V6 into the LD39200 is 6.0 V max (p6)
+    vin = _ldo_inputs(mods, bk, loads)
+    h = {r: rg["regulators"][r]["headroom"] for r in HEADROOM}
+    assert h["U22"]["vin_max_margin_v"] == pytest.approx(6.0 - vin["5V6"]["max"], rel=1e-9)
     assert h["U20"]["vin_max_margin_v"] == pytest.approx(5.5 - vin["3V8"]["max"], rel=1e-9)
     assert h["U21"]["vin_max_margin_v"] == pytest.approx(35 - 12.6)
     # the sheets specify the accuracy band for VIN >= VOUT + 1 V: only U21 and U23 (and none of the 3V8 to 3V0 and 3V3
     # rails) have that margin at the lowest input
     assert [r for r in rg["regulators"] if rg["regulators"][r]["headroom"]["accuracy_condition_met"]] == ["U21", "U23"]
+
+
+def test_the_output_of_a_regulator_out_of_regulation_follows_its_input_hand(mods, bk, loads, rg):
+    """When the margin is negative the output is Vin_min - Vdo, against the lowest supply of the loads on the output:
+    ADL5802 4.75 V (adi-adl5802 p3; QPA9501 3.15 V p2, ADF4158 VP 3.3 V p4) on 5 V, LT6232 3.0 V (p4; ADF4158 2.7 V p4) on 3V3A."""
+    for ref, floor in (("U22", 4.75), ("U24", 3.0)):
+        h = rg["regulators"][ref]["headroom"]
+        rail = HEADROOM[ref][0]
+        assert h["load_floor"]["v"] == floor
+        for case in ("ambient", "local_typ", "local_worst"):
+            c = h["cases"][case]
+            vin_min = _ldo_inputs(mods, bk, loads, case)[rail]["min"]
+            assert c["dropout_output_v"] == pytest.approx(vin_min - 0.250, rel=1e-9)
+            if c["margin_v"] < 0:          # a unit with the highest set point cannot hold it; its output is the input less dropout
+                assert c["dropout_output_v"] < c["vout_v"]
+                assert c["load_margin_v"] == pytest.approx(vin_min - 0.250 - floor, rel=1e-9)
+                assert c["load_ok"] == (c["load_margin_v"] >= 0)
+            else:
+                assert c["load_margin_v"] is None
+    # an output whose loads are not on file has no judgement (U25: step 3 lists its loads)
+    assert rg["regulators"]["U25"]["headroom"]["load_floor"] is None
+
+
+def test_dropout_curve_of_the_sheet_beside_the_bound_hand(mods, bk, loads, rg):
+    """Where the sheet prints a typical dropout curve down to the load, the margin with it: TPS7A49 Figure 10 at 10 mA
+    (125 mV at 125 C, p8) for U21's few mA; LD39200 Figure 9 at 1 A (85 mV at 125 C, p11) for loads up to 1 A; the LP5907
+    has no curve."""
+    vin = _ldo_inputs(mods, bk, loads)
+    for ref, vdo in (("U21", 0.125), ("U22", 0.085), ("U24", 0.085), ("U25", 0.085)):
+        rail, vmax, div, _t, _m = HEADROOM[ref]
+        h = rg["regulators"][ref]["headroom"]
+        dt = _dt(mods, *REG_REFS[div]) if div else 0.0
+        assert h["margin_curve_v"] == pytest.approx(vin[rail]["min"] - vmax(dt) - vdo, rel=1e-9)
+        assert h["margin_curve_v"] > h["margin_worst_v"]           # the curve is below the sheet's maximum
+    assert rg["regulators"]["U20"]["headroom"]["margin_curve_v"] is None
+    # a load above the curve's current has no curve margin (U23 is at 288 mA of the 1 A the curve covers: it has one;
+    # a load above 1 A would not)
+    assert rg["regulators"]["U23"]["headroom"]["dropout_curve"]["upto_a"] == 1.0
+
+
+def test_electrical_corners_clamp_the_local_temperature_at_the_rated_maximum(mods):
+    """The divider resistors are rated to 155 C (dk-0402wgf6802tce p5): a hotter local temperature is a thermal finding, not
+    an electrical corner. Typical case and worst case are clamped; the ambient case never reaches it."""
+    import csv
+    with (HERE / "local_temperature.csv").open() as f:
+        rows = {r["refdes"]: r for r in csv.DictReader(f)}
+    B = mods["bucks"]
+    assert B.R_T_MAX_C == 155.0
+    for ref in [r for pair in list(RAIL_REFS.values()) + list(REG_REFS.values()) for r in pair]:
+        raw_worst, raw_typ = float(rows[ref]["t_local_max_c"]), float(rows[ref]["t_local_typ_max_c"])
+        assert B.part_temps(ref, "local_worst") == (0.0, min(raw_worst, 155.0))
+        assert B.part_temps(ref, "local_typ") == (0.0, min(raw_typ, 155.0))
+        assert B.part_temps(ref, "local_worst", clamp=False) == (0.0, raw_worst)
+        assert B.part_temps(ref, "ambient") == (0.0, 70.0)
+        assert B.part_temps(ref, "local_worst")[1] <= 155.0
+    # a part with no rated maximum in an electrical corner (a capacitor) is not clamped
+    assert B.part_temps("C76", "local_worst") == B.part_temps("C76", "local_worst", clamp=False)
+    # the clamp bites: the output corner of a divider above the rating equals the one computed at exactly 155 C
+    top, bot = "R43", "R44"
+    if float(rows[top]["t_local_max_c"]) > 155.0 and float(rows[bot]["t_local_max_c"]) > 155.0:
+        assert mods["regulators"].vout_corners("U22", "local_worst")["max"] == pytest.approx(
+            _adj(18e3, 2e3, 0.5, 0.02, 100e-9, +1, 155.0 - 25.0), rel=1e-9)
+
+
+def test_regulator_power_does_not_depend_on_the_local_temperature(mods, monkeypatch):
+    """The loop regulators.json -> thermal.json -> local_temperature.csv -> regulators.json is broken at the power: the
+    dissipation thermal.py reads is the ambient case, so a hotter board changes the worst-board output voltages and
+    headroom but not the power (run.py then reaches its fixed point)."""
+    B, G = mods["bucks"], mods["regulators"]
+    base = {r: G.evaluate(r) for r in ("U22", "U24", "U21")}
+    hotter = {k: (v[0], v[1] + 10.0, v[2] + 10.0) for k, v in B.LOCAL.items()}
+    monkeypatch.setattr(B, "LOCAL", hotter)
+    for ref, r0 in base.items():
+        r1 = G.evaluate(ref)
+        assert r1["dissipation"]["p_worst_w"] == r0["dissipation"]["p_worst_w"], ref
+        assert r1["dissipation"]["p_typ_w"] == r0["dissipation"]["p_typ_w"], ref
+        assert r1["headroom"]["cases"]["ambient"]["margin_v"] == r0["headroom"]["cases"]["ambient"]["margin_v"], ref
+    # while the local case does move (U24's divider is below the clamp at the typical board: 10 K more moves its output)
+    assert G.evaluate("U24")["headroom"]["cases"]["local_typ"]["margin_v"] != base["U24"]["headroom"]["cases"]["local_typ"]["margin_v"]
+
+
+def test_run_driver_orders_the_models_and_names_the_loop():
+    """analysis/31_power/run.py: every model it names exists, the loop is the five-file cycle, and its help works."""
+    import subprocess
+    sys.path.insert(0, str(HERE))
+    try:
+        run = importlib.import_module("run")
+    finally:
+        sys.path.remove(str(HERE))
+        sys.modules.pop("run", None)
+    for name in run.PRE + run.LOOP + run.POST:
+        assert (HERE / f"{name}.py").exists(), name
+    assert run.LOOP == ["bucks", "regulators", "thermal", "temperature_audit"]
+    assert {p.name for p in run.LOOP_FILES} == {"bucks.json", "regulators.json", "thermal.json", "local_temperature.csv",
+                                                "temperature_audit.csv"}
+    out = subprocess.run([sys.executable, str(HERE / "run.py"), "--help"], capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0 and "--max-iter" in out.stdout and "--from" in out.stdout
 
 
 def test_regulator_loads_against_ratings_hand(table, loads, rg):
@@ -666,8 +778,10 @@ def test_regulator_loads_against_ratings_hand(table, loads, rg):
 
 
 def test_dissipation_hand(mods, bk, loads, rg):
-    dt = _dt(mods, *REG_REFS["U23"])
-    vin = _ldo_inputs(mods, bk, loads)
+    # the power is the ambient case (highest input, lowest set point, no local temperature: it is what makes the local
+    # temperature, ana-12 step 2), not the worst-board case
+    dt = _dt(mods, *REG_REFS["U23"], case="ambient")
+    vin = _ldo_inputs(mods, bk, loads, "ambient")
     ld = loads["ldo_loads_mA"]
     # U23, 3V8 to 1.8 V in a DFN8 (40 C/W): pass element plus the maximum quiescent current at the load (linear
     # between 0.3 mA at 0 A and 3 mA at 2 A, p7)
@@ -1308,7 +1422,8 @@ def test_faults_forward_and_reverse_hand(inp, rg):
 def test_options_hand(inp, rg):
     o = inp["options"]
     # the series drop a Schottky may have is the U21 worst-case headroom (regulators model, tested above)
-    assert o["series_schottky"]["allowed_vf_v"] == pytest.approx(rg["regulators"]["U21"]["headroom"]["margin_worst_v"])
+    # (with the sheet's typical dropout curve for U21's few mA, regulators.py; the maximum at the rated current is a bound)
+    assert o["series_schottky"]["allowed_vf_v"] == pytest.approx(rg["regulators"]["U21"]["headroom"]["margin_curve_v"])
     assert 0.3 < o["series_schottky"]["allowed_vf_v"] < 0.6
     i12 = 1021.2 / 1000.0
     assert o["series_schottky"]["i_max_a"] == pytest.approx(i12, abs=1e-3)

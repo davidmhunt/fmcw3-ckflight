@@ -21,9 +21,30 @@ them).
 ./run python3 analysis/31_power/hotplug_circuit.py --check
 ```
 
-Order matters: each step reads the `sim/` file of the one before. `temperature_audit.py` writes `local_temperature.csv`, which
-`bucks.py` and `regulators.py` read for the part temperatures, and those feed `thermal.py` and the audit: after a change that
-moves a power, run the four last lines twice (the second pass is the fixed point; `--check` of each fails if it is not).
+Or all of it, in order, in one command (about 3 minutes), which iterates the one loop to its fixed point and stops on the
+first failure:
+
+```
+./run python3 analysis/31_power/run.py [--from NAME] [--max-iter N]
+```
+
+Order matters: each step reads the `sim/` file of the one before. The loop (ana-12 step 2) is `regulators.json` (dissipation of
+each regulator) -> `thermal.json` -> `local_temperature.csv` (written by `temperature_audit.py`) -> `bucks.py` and
+`regulators.py` (the temperature of their divider resistors) -> `regulators.json`. It is broken at the power: the dissipation
+`thermal.py` reads is the worst over tolerance, supply and ambient (no local temperature in it), so the temperatures do not move
+the powers that make them. `run.py` states the iteration and proves it: pass 1 gives `thermal.json` and the new
+`local_temperature.csv`; pass 2 gives `bucks.json` and `regulators.json` their divider temperatures and changes neither
+`thermal.json` nor the temperatures; pass 3 changes nothing, the fixed point (a pass over a committed state at the fixed
+point changes nothing and the command stops after it). It fails after `--max-iter` passes (default 5) if a model makes a power
+depend on the local temperature again. The `--check` runs above are for the committed state afterwards.
+
+Corners (ana-12 step 2, the goal's audit rule). Every electrical check of `bucks.py` and `regulators.py` reports four columns:
+typical; worst over tolerance, supply and the ambient range (`ambient`, the divider at 0 and 70 C); worst with the local
+temperature of the typical board on top (`local_typ`); and worst with the local temperature of the worst-case board on top
+(`local_worst`, the headline). The local temperature of a divider resistor is clamped at its rated maximum, 155 C
+(`dk-0402wgf6802tce` p5, `bucks.R_T_MAX_C`): a resistor hotter than that is a thermal finding of the temperature audit, not an
+electrical corner. `bucks.part_temps(ref, case, clamp=True)` is the one function; `by_case` of each rail in `sim/bucks.json` and
+`headroom.cases` of each regulator in `sim/regulators.json` hold the columns.
 Then the report and deck:
 
 ```
@@ -101,7 +122,10 @@ SPICE netlist and an LTspice schematic (`sim/hotplug_jack.cir`, `.asc`, `sim/hot
    (`regulators.py`, step 3; finding P6). Per regulator, typical and worst case: the output voltage corners (reference
    accuracy over -40 to 125 C, divider +-1 % and TCR, feedback current); the input headroom `Vin_min - Vout_max - Vdo`
    with Vin_min from the source rail (the 3V8 and 5V6 buck corners of `bucks.py` less half their ripple, the 12 V less
-   the FB11 drop) and the dropout scaled to the load, with the margin at the rated current beside it; the input
+   the FB11 drop) and the sheet's dropout at its rated current at every load (no scaling with the load; where the sheet prints
+   a typical curve down to the load, TPS7A49 Figure 10 and LD39200 Figure 9, the margin with it beside), in the four columns
+   of the corner rule, and, when the margin is negative, the output the regulator then gives (Vin minus dropout) against the
+   lowest supply of the parts on it (`LOAD_RANGES`: U22's mixer, PA and PLL; U24's PLL and IF amplifier); the input
    maximum against the sheet's operating range; the load against the rating and the current limit (the QPA9501 floor
    keeps U22 marked incomplete); the dissipation `(Vin - Vout) Iout + Vin Iq` and a junction-temperature bound from
    the sheet's RthJA (step 4 replaces it with the board path); and the output capacitance derated for DC bias,
@@ -250,8 +274,9 @@ against the model.
   point at Isat); only the 10 uF 0805 capacitors have a DC-bias curve, so the capacitance minimum of the 1V0 rail
   (about 15 uF of 180 uF fitted) is a bound; the part temperatures are the ambient until step 5; loop stability is
   not demonstrated (no loop model for the Y variant, the XF model is encrypted).
-- Regulator checks: the LD39200 and LP5907 sheets give dropout at one rated current, so the dropout at the real load is
-  that value scaled linearly (stated in the output); the LD39200 stability area (Figure 20) is read from the plot (about
+- Regulator checks: the LD39200, LP5907 and TPS7A49 sheets give a maximum dropout at one rated current only, so that figure
+  is used at every load (a bound for a light load; the typical curves of the TPS7A49 and LD39200 are read from plots, about 5 mV,
+  and only the 125 C point is used); the loads' recommended supply ranges are on file for U22 and U24 only until step 3; the LD39200 stability area (Figure 20) is read from the plot (about
   10 % reading error) and its 22 uF right edge is the plot's edge, not a stated maximum; the TPS7A49 has no maximum
   ground current at 100 mA (the typical is used); only the 10 uF 0805 part has a DC-bias curve, so U39's 1 uF and 100 nF
   capacitors are not counted in the capacitance that can be shown; the junction temperature is a bound from the sheet's

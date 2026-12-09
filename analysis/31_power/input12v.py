@@ -465,7 +465,11 @@ def options(hp, inp):
     regs = json.loads(REGS.read_text())["regulators"]
     loads = json.loads(LOADS.read_text())
     i_max = loads["fb11"]["i12_max_at_min_supply_mA"] / 1000.0
-    head = regs["U21"]["headroom"]["margin_worst_v"]
+    h21 = regs["U21"]["headroom"]
+    # U21 carries 2.4 mA: the sheet's typical dropout curve at 125 C for that load (regulators.py), with the maximum at the
+    # rated current (a bound, h21["margin_worst_v"]) beside it
+    head = h21["margin_curve_v"] if h21["margin_curve_v"] is not None else h21["margin_worst_v"]
+    head_bound = h21["margin_worst_v"]
     peak = hp["headline"]
     ipk = hp["nodes"]["jack"]["central"]["i_peak"]
     out = {}
@@ -473,7 +477,10 @@ def options(hp, inp):
         what="a series Schottky diode in the 12 V path (reverse polarity only)",
         i_max_a=i_max, allowed_vf_v=head,
         sizing=f"forward drop at {i_max:.2f} A and the part's hottest local temperature at most {head * 1e3:.0f} mV (the whole "
-               f"U21 worst-case headroom, regulators.py), so a 0.45 V part leaves {head * 1e3 - 450:.0f} mV; reverse rating "
+               f"U21 worst-case headroom with the sheet's typical dropout curve at 125 C for its load, regulators.py), so a "
+               f"0.45 V part leaves {head * 1e3 - 450:.0f} mV; with the sheet's maximum dropout at the rated current, a bound "
+               f"for a {regs['U21']['load_check']['max_a'] * 1e3:.1f} mA load, the headroom is already "
+               f"{head_bound * 1e3:.0f} mV; reverse rating "
                f"at least {1.5 * VIN_MAX:.1f} V (1.5 x the 12.6 V input)",
         dissipation_w_per_vf_v=i_max, effect_on_headroom="U21 headroom falls by the drop; it is the closest check to its limit",
         reverse="blocks a reversed adapter", over_voltage="none", hot_plug="none (the peak is at the jack, before it)")

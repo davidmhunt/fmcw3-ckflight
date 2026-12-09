@@ -544,7 +544,7 @@ def group_regulators(C, pic, pos):
         ["Parts included", f"{fam} (boxed; U39 is on the ADC sheet), with their dividers and output capacitors."],
         ["Inputs", "Netlist; dropout, accuracy, ground current and capacitor tables with page (LP5907, TPS7A49, LD39200); source corners from the bucks; DC-bias curve."],
         ["Conditions", "Reference and divider tolerance with drift; junction -40 to 125 C figures; input 11.4 to 12.6 V less the bead drop; capacitor tolerance, class and bias at the output voltage."],
-        ["Limits of the model", "Dropout is given at one current and scaled linearly; the LD39200 stability area is read from a plot (about 10 %); only the 10 uF part has a bias curve; the PA current is a floor."]],
+        ["Limits of the model", "Dropout is the sheet's maximum at its rated current at every load (a bound for a light load; the sheet's typical curve beside it where it exists); the LD39200 stability area is read from a plot (about 10 %); only the 10 uF part has a bias curve; the PA current is a floor."]],
         "m_sch_regs.png", "The regulators on the power sheet of the schematic.",
         "analysis/31_power/regulators.py; sim/regulators.json; st-ld39200, ti-lp5907, ti-tps7a49 datasheets")]
     heads = ", ".join(f"{r} {rs[r]['headroom_worst_mv']:.0f}" for r in C.REG_ORDER)
@@ -553,7 +553,7 @@ def group_regulators(C, pic, pos):
                     "Output: reference (+-2 to 2.5 %), divider (+-1 %, drift), feedback current",
                     "Load, typical and maximum, from method 1; the rated current of each sheet",
                     "Output capacitors on the net and behind the beads; tolerance, X5R class, DC-bias curve"]),
-        ("Equations", ["Headroom = Vin min - Vout max - dropout(load); dropout scaled with the current from the sheet's rated-current value",
+        ("Equations", ["Headroom = Vin min - Vout max - dropout; dropout the sheet's maximum at its rated current, at every load; divider temperature clamped at 155 C",
                        "Dissipation = (Vin - Vout) Iout + Vin Iq; junction bound from the sheet's RthJA (the board path is method 4)",
                        "Derated C = sum of C (1 + tolerance) (1 + bias at Vout) (1 + class change), against the stable range",
                        "Load = maximum current / rated current"]),

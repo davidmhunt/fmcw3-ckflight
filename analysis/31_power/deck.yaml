@@ -63,7 +63,7 @@ slides:
       text: Slide 6
   - n: 2
     title: Power amplifier junction
-    why: 'Needs a heat path: 729 W/m2K'
+    why: 'Needs a heat path: 661 W/m2K'
     boards:
       text: above 175 C against 170 C
     change: Gap
@@ -105,7 +105,7 @@ slides:
     title: Regulator input headroom
     why: 5 V regulator short; 3.3 V analog thin
     boards:
-      text: 261 mV short; 14 mV
+      text: 274 mV short; 179 mV short
     change: Gap
     bought:
       text: Slide 11
@@ -216,7 +216,7 @@ slides:
   - - Why
     - The board dissipates 6.6 W typical (11.5 W worst case) and in still air that lifts the whole board by 67 C (116 C worst case) before any part heats itself.
   - - Evidence
-    - Film coefficient 10 W/m2K (range 7 to 15). The regulators, buck converters and ADC meet their limit at 17 to 62 W/m2K, the FPGA at 143 (forced air), the PA at 729 (a heat sink or a conduction path).
+    - Film coefficient 10 W/m2K (range 7 to 15). The regulators, buck converters and ADC meet their limit at 17 to 48 W/m2K, the FPGA at 142 (forced air), the PA at 661 (a heat sink or a conduction path).
   - - Options
     - Airflow over the board; a heat path from the PA and FPGA to the housing; lower dissipation (1.0 V buck from 5.6 V, a switching stage for the PA supply); a lower maximum ambient. None is a part swap.
   - - Recommendation
@@ -240,7 +240,7 @@ slides:
   - - Why
     - It dissipates 2.4 W typical in a 4 mm package, and the TX power requirement sets its current.
   - - Evidence
-    - Each 100 mA adds 29.3 C; the limit is reached at 102 mA. Still air holds it only below -90 C ambient. A film coefficient of 729 W/m2K (a heat sink or a metal heat path) is needed.
+    - Each 100 mA adds 29.0 C; the limit is reached at 104 mA. Still air holds it only below -89 C ambient. A film coefficient of 661 W/m2K (a heat sink or a metal heat path) is needed.
   - - Options
     - A copper or metal heat path under the PA to the housing; a lower PA supply voltage; accept a lower power (a finding of the RF analysis).
   - - Recommendation
@@ -330,9 +330,10 @@ slides:
   tag: Requirement 6
   rows:
   - - Finding
-    - 'U22 (5 V from the 5.6 V buck) is short by 261 mV at the worst case: the buck can give 5.242 V while 5 V can be 5.383 V.'
+    - 'U22 (5 V from the 5.6 V buck) is short by 274 mV at the worst case, with the sheet''s 250 mV dropout taken at every load (a bound): the buck can give 5.294 V while 5 V can be 5.318 V.'
   - - Why
-    - Typical headroom is 550 mV, so a unit at the corners drops out. U24 (3.3 V) has 14 mV at the worst case.
+    - 'Typical headroom is 465 mV, so a unit at the corners drops out, and its output follows the input at 5.044 V, 294 mV above the 4.75 V the mixer needs: nothing fails. U24 (3.3 V) is short by 179 mV
+      and then gives 3.359 V, 359 mV above the 3 V of the IF amplifier.'
   - - Evidence
     - Output set by the reference (+/-2 %) and the divider (+/-1 %, drift); input from the buck reference and divider less half its ripple. The PA current is at its 22 dBm floor, so the load is a lower
       bound.
@@ -667,7 +668,8 @@ slides:
   - - Conditions
     - Reference and divider tolerance with drift; junction -40 to 125 C figures; input 11.4 to 12.6 V less the bead drop; capacitor tolerance, class and bias at the output voltage.
   - - Limits of the model
-    - Dropout is given at one current and scaled linearly; the LD39200 stability area is read from a plot (about 10 %); only the 10 uF part has a bias curve; the PA current is a floor.
+    - Dropout is the sheet's maximum at its rated current at every load (a bound for a light load; the sheet's typical curve beside it where it exists); the LD39200 stability area is read from a plot (about
+      10 %); only the 10 uF part has a bias curve; the PA current is a floor.
   size: 11
   val_w: 5.0
   fig_h: 4.95

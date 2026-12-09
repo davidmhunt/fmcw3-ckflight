@@ -10,11 +10,20 @@ for the 12 V input (REQ-06). The checks, each at typical and at the worst case:
   headroom      Vin_min - (Vout_max + Vdo_max)  >= 0, with Vin_min the lowest voltage of the source rail (a buck at its
                 Vfb and divider minimum, less half its output ripple; the 12 V less the FB11 drop), Vout_max the highest
                 set point (reference accuracy over -40 to 125 C, divider +-1 % and TCR, feedback-pin current) and Vdo_max
-                the datasheet dropout. The sheets give dropout at one rated current (LP5907 250 mA, TPS7A49 150 mA,
-                LD39200 2 A); the figure at the real load is that value scaled linearly with the current (a PMOS or
-                bipolar pass element is resistive to first order; the LD39200 curves at 1 A and 2 A, p10 and p11, are
-                consistent with it), and the margin at the rated current is reported beside it as the bound that needs no
-                scaling. The input voltage maximum against the operating range of the sheet is checked too.
+                the datasheet dropout. The sheets give a maximum dropout at one rated current only (LP5907 250 mA,
+                TPS7A49 150 mA, LD39200 2 A) and the curves they print (LD39200 Figures 4 to 10, p10 and p11) are typical
+                values at 1 A and 2 A: the dropout is that fixed figure at every load (ana-12 step 2: it was scaled linearly
+                to zero at light load, which no sheet states); where a sheet prints a typical curve down to the load
+                (TPS7A49 Figure 10 at 10 mA, LD39200 Figure 9 at 1 A) the margin with that curve at 125 C is given beside
+                the bound. The input voltage maximum against the operating range of the
+                sheet is checked too. What happens when the headroom is negative: the unit with the highest set point
+                leaves regulation and its output follows the input, Vin_min - Vdo_max; that output is compared with the
+                lowest recommended supply of the parts on it (LOAD_RANGES, with the sheet and page).
+  cases         every check at typical, worst over tolerance, supply and ambient ("ambient"), and worst with the local
+                temperature of the board on top ("local_typ" typical board, "local_worst" worst-case board), the local
+                temperature of a divider resistor clamped at the resistor's rated maximum (bucks.py: 155 C). The headline
+                is the worst of them, local_worst. The dissipation that thermal.py takes is the "ambient" case, so that the
+                power does not depend on local_temperature.csv, which it feeds (the loop of ana-12 step 2; run.py).
   load          maximum and typical output current (loads.py, with the QPA9501 floor where its current is unknown)
                 against the rating of the sheet and against the current limit.
   dissipation   P = (Vin - Vout) Iout + Vin Iq; worst case at the highest input, lowest set point, maximum load and
@@ -28,8 +37,9 @@ for the 12 V input (REQ-06). The checks, each at typical and at the worst case:
                 ESR under 200 mohm (p5, p14), LD39200 1 to 22 uF with the ESR window of Figure 20 (p13, read from the plot).
 
 Temperature. The datasheet minima and maxima used here are over the junction range (-40 to 125 C), so they already
-include temperature; the dividers take their TCR from 25 C at the part temperature of bucks.part_temps (the local
-temperature of step 5 when local_temperature.csv exists, else the ambient, which the output says).
+include temperature; the dividers take their TCR from 25 C at the part temperature of bucks.part_temps for the case
+(the local temperature of step 5 when local_temperature.csv exists, clamped at the rated maximum, else the ambient,
+which the output says).
 
 Run: ./run python3 analysis/31_power/regulators.py [--check] [--show]   (writes sim/regulators.json)
 """
@@ -118,7 +128,10 @@ FAM = {
                           "TJ -40 to 125 C, IOUT 1 to 150 mA, VIN >= VOUT + 1 V"],
         accuracy_vin_margin=1.0,
         vdo=dict(rated_a=0.150, typ=0.333, max=0.600, src=[TPS, 6, "6.5 VDO at IOUT 150 mA: 333 typ / 600 max mV (260 mV typ at "
-                                                               "100 mA)"]),
+                                                               "100 mA)"],
+                 curve=dict(upto_a=0.010, v=0.125, src=[TPS, 8, "Figure 10 dropout vs temperature at IOUT 10 mA, typical: 125 mV "
+                                                                 "at 125 C (read from the plot, about +-5 mV); Figure 9 (same "
+                                                                 "page) is steeper below 10 mA but never above this at 125 C"])),
         iq=dict(points=[(0.0, 49e-6, 100e-6), (0.100, 800e-6, 800e-6)],
                 src=[TPS, 6, "6.5 IGND 49 typ / 100 max uA at IOUT 0; 800 uA typ at 100 mA (no maximum is given, the typical "
                              "is used for both); linear between"]),
@@ -138,7 +151,11 @@ FAM = {
         accuracy_vin_margin=1.0,
         vdo=dict(rated_a=2.0, typ=0.135, typ_fixed=0.130, max=0.250,
                  src=[LD, 6, "Table 5 VDROP at IOUT 2 A: 135 typ (VIN 2.5 V) / 110 typ (VIN 5.3 V) / 250 max mV over TJ -40 to "
-                             "125 C; Table 6 (p7) fixed 3.3 V: 130 typ / 250 max"]),
+                             "125 C; Table 6 (p7) fixed 3.3 V: 130 typ / 250 max"],
+                 curve=dict(upto_a=1.0, v=0.085, src=[LD, 11, "Figure 9 dropout vs temperature at VIN 2.5 V, IOUT 1 A, typical: "
+                                                              "85 mV at 125 C (read from the plot, about +-5 mV); Figure 10 at "
+                                                              "2 A reads 170 mV, twice, so the sheet's curves are proportional "
+                                                              "between 1 and 2 A; below 1 A the sheet has no curve"])),
         iq=dict(points=[(0.0, 100e-6, 300e-6), (2.0, 1e-3, 3e-3)],
                 src=[LD, 7, "Table 5 IQ at IOUT 0: 100 typ / 300 max uA; at 2 A: 1 typ / 3 max mA, TJ -40 to 125 C; linear "
                             "between"]),
@@ -152,7 +169,20 @@ FAM = {
         esr_edge=[(1.0, 0.050), (2.3, 0.038), (3.2, 0.036), (4.8, 0.021), (7.0, 0.016), (10.0, 0.010), (22.0, 0.010)],
     ),
 }
-MLCC_ESR = (0.003, 0.010)      # ohm: the Samsung ESR plot reads 3 to 5 mohm near 1 MHz (bucks.py); 10 mohm is a bound
+# The recommended supply range of the parts on an output, for the question "what does the load get when the regulator drops
+# out": (part, v_min, v_max, sheet, PDF page, what the sheet says). A part is listed only when its range is on file in a sheet
+# of the manifest; the other outputs have none yet (the rail-voltage table of ana-12 step 3 completes the list).
+LOAD_RANGES = {
+    "U22": [("U29 ADL5802 (mixer)", 4.75, 5.25, "adi-adl5802-datasheet", 3, "Power interface, supply voltage 4.75 / 5 / 5.25 V"),
+            ("U14 QPA9501 (PA)", 3.15, 5.5, "qorvo-qpa9501-datasheet", 2, "Recommended operating conditions, VCC1 to VCC3 "
+                                                                         "+3.15 / +5 / +5.5 V"),
+            ("U1 ADF4158 (charge pump VP)", 3.3, 5.5, "adi-adf4158-datasheet", 4, "VP = AVDD to 5.5 V, AVDD 2.7 to 3.3 V: the "
+                                                                                  "lowest VP that holds for every AVDD is 3.3 V")],
+    "U24": [("U1 ADF4158 (AVDD, DVDD)", 2.7, 3.3, "adi-adf4158-datasheet", 4, "AVDD = DVDD 2.7 to 3.3 V"),
+            ("U45 LT6232 (IF amplifier)", 3.0, None, "adi-lt6232-datasheet", 4, "Minimum supply voltage 3 V (electrical "
+                                                                             "characteristics, 25 C; p5 over temperature)")],
+}
+MLCC_ESR = (0.003, 0.010)     # ohm: the Samsung ESR plot reads 3 to 5 mohm near 1 MHz (bucks.py); 10 mohm is a bound
 CURVE_READ_ERR = 0.02          # fraction of nominal, read_dcbias.py
 
 
@@ -216,8 +246,8 @@ def _loads():
     return json.load(LOADS.open())
 
 
-def input_rail(rail):
-    """Input voltage of a source rail: min / typ / max V and what they are made of."""
+def input_rail(rail, case="local_worst"):
+    """Input voltage of a source rail at one temperature case: min / typ / max V and what they are made of."""
     if rail == "12V":
         i12 = _loads()["fb11"]["i12_max_at_min_supply_mA"] / 1000
         drop = i12 * FB11_DCR_MAX
@@ -225,8 +255,8 @@ def input_rail(rail):
                     how=f"REQ-06 supply 11.4 to 12.6 V less the drop of FB11 at {i12 * 1e3:.0f} mA x {FB11_DCR_MAX * 1e3:.0f} "
                         f"mohm max ({TDK} p1) on the low side",
                     ripple_v=0.0)
-    vo = B.vout_corners(rail)
-    ev = B.evaluate(rail, B._loads.L_NOM_UH, "Y")
+    vo = B.vout_corners(rail, case)
+    ev = B.evaluate(rail, B._loads.L_NOM_UH, "Y", case=case)
     dv = ev["output_ripple"]["dv_worst_v"]
     return dict(min=vo["min"] - dv / 2, typ=vo["typ"], max=vo["max"] + dv / 2,
                 how=f"the {rail} buck at Vfb and divider minimum / maximum (bucks.py), less / plus half its output ripple "
@@ -235,7 +265,7 @@ def input_rail(rail):
 
 
 # ---- output voltage ------------------------------------------------------------------------------------------------
-def vout_corners(ref):
+def vout_corners(ref, case="local_worst"):
     r = REGS[ref]
     fam = FAM[r["family"]]
     if "fixed_v" in r:
@@ -250,7 +280,7 @@ def vout_corners(ref):
     out = dict(typ=vref * (1 + rt / rb))
     for which, s in (("min", -1), ("max", +1)):
         vals = []
-        for t in B.part_temps(top) + B.part_temps(bot):
+        for t in B.part_temps(top, case) + B.part_temps(bot, case):
             dt = abs(t - 25.0)
             k = 1 + s * B.R_TCR * dt
             rt_s = rt * (1 + s * tol) * k
@@ -349,6 +379,62 @@ def esr_edge(fam, c_uf):
     return pts[-1][1]
 
 
+# ---- headroom and dropout ------------------------------------------------------------------------------------------
+def dropout_figures(ref):
+    """(typical, maximum) dropout, V, at every load: the sheet's figure at its rated current (no scaling with the load)."""
+    r = REGS[ref]
+    vdo = FAM[r["family"]]["vdo"]
+    typ = vdo["typ_fixed"] if ("fixed_v" in r and "typ_fixed" in vdo) else (vdo["typ"] if vdo["typ"] is not None else vdo["max"])
+    return typ, vdo["max"]
+
+
+def dropout_curve(ref):
+    """The sheet's typical dropout at the hottest curve point (125 C) for the load of this regulator, V, with its source; None
+    when the sheet has no curve reaching down to the load (then only the fixed maximum applies)."""
+    c = FAM[REGS[ref]["family"]]["vdo"].get("curve")
+    if c is None or ldo_load(ref)["max_a"] > c["upto_a"]:
+        return None
+    return dict(v=c["v"], upto_a=c["upto_a"], src=c["src"])
+
+
+def load_floor(ref):
+    """The binding lower limit of the recommended supply of the parts on the output (the highest of their minima), with the
+    part and the sheet page; None when no part of the output has its range on file (LOAD_RANGES)."""
+    lr = LOAD_RANGES.get(ref)
+    if not lr:
+        return None
+    part, vmin, _vmax, sheet, page, text = max(lr, key=lambda x: x[1])
+    return dict(v=vmin, part=part, src=[sheet, page, text], all=[dict(part=p[0], v_min=p[1], src=[p[3], p[4], p[5]]) for p in lr])
+
+
+def headroom_cases(ref):
+    """The headroom in the typical case and in each temperature case: the inputs and set points, the dropout, the margin, and
+    what the output is when the margin is negative against the lowest supply the loads accept."""
+    vdo_typ, vdo_max = dropout_figures(ref)
+    floor = load_floor(ref)
+    curve = dropout_curve(ref)
+    out = {}
+    vi, vo = input_rail(REGS[ref]["in_rail"], "ambient"), vout_corners(ref, "ambient")
+    margin_typ = vi["typ"] - vo["typ"] - vdo_typ
+    out["typ"] = dict(vin_v=vi["typ"], vout_v=vo["typ"], vdo_v=vdo_typ, margin_v=margin_typ, ok=margin_typ >= 0,
+                      dropout_output_v=None, load_margin_v=None, load_ok=None)
+    for c in B.CASES:
+        vi, vo = input_rail(REGS[ref]["in_rail"], c), vout_corners(ref, c)
+        margin = vi["min"] - vo["max"] - vdo_max
+        dropped = vi["min"] - vdo_max      # the output of the unit with the highest set point when it is out of regulation
+        # against the loads' lowest supply, only when out of regulation: the set-point minimum against the same limit is the
+        # rail-voltage table (ana-12 step 3)
+        judged = floor is not None and margin < 0
+        out[c] = dict(vin_v=vi["min"], vout_v=vo["max"], vout_min_v=vo["min"], vdo_v=vdo_max, margin_v=margin, ok=margin >= 0,
+                      dropout_output_v=dropped, load_margin_v=dropped - floor["v"] if judged else None,
+                      load_ok=(dropped >= floor["v"]) if judged else None, vin_max_v=vi["max"],
+                      # the same with the sheet's typical dropout curve at 125 C for this load, where the sheet has one: what
+                      # the bound above leaves out
+                      vdo_curve_v=None if curve is None else curve["v"],
+                      margin_curve_v=None if curve is None else vi["min"] - vo["max"] - curve["v"])
+    return out
+
+
 # ---- the checks ----------------------------------------------------------------------------------------------------
 def evaluate(ref, extra_c_uf=0.0, extra_c_curve=False):
     r = REGS[ref]
@@ -361,31 +447,39 @@ def evaluate(ref, extra_c_uf=0.0, extra_c_curve=False):
                vout_how=vo["how"], vout_src=vo["src"], vin_v=dict(min=vin["min"], typ=vin["typ"], max=vin["max"]),
                vin_how=vin["how"], load=ld)
 
-    # --- headroom
+    # --- headroom: the fixed dropout of the sheet at every load, in the typical case and in the three temperature cases
     vdo = fam["vdo"]
-    vdo_typ_rated = vdo["typ_fixed"] if ("fixed_v" in r and "typ_fixed" in vdo) else (vdo["typ"] if vdo["typ"] is not None
-                                                                                      else vdo["max"])
-    scale = lambda i: min(1.0, i / vdo["rated_a"])
-    vdo_max_load = vdo["max"] * scale(ld["max_a"])
-    vdo_typ_load = vdo_typ_rated * scale(ld["typ_a"])
-    head_worst = vin["min"] - vo["max"] - vdo_max_load
-    head_bound = vin["min"] - vo["max"] - vdo["max"]
-    head_typ = vin["typ"] - vo["typ"] - vdo_typ_load
+    vdo_typ, vdo_max = dropout_figures(ref)
+    head_worst = vin["min"] - vo["max"] - vdo_max
+    head_typ = vin["typ"] - vo["typ"] - vdo_typ
     vin_op = fam["vin_op"]
+    cases = headroom_cases(ref)
+    floor = load_floor(ref)
     res["headroom"] = dict(
-        vdo_max_rated_v=vdo["max"], vdo_max_at_max_load_v=vdo_max_load, vdo_typ_at_typ_load_v=vdo_typ_load,
+        vdo_max_rated_v=vdo["max"], vdo_max_at_max_load_v=vdo_max, vdo_typ_at_typ_load_v=vdo_typ,
         vdo_typ_is_max=vdo["typ"] is None and "typ_fixed" not in vdo,
-        margin_typ_v=head_typ, margin_worst_v=head_worst, margin_at_rated_current_v=head_bound,
-        ok_worst=head_worst >= 0, ok_at_rated_current=head_bound >= 0,
+        margin_typ_v=head_typ, margin_worst_v=head_worst,
+        margin_at_rated_current_v=head_worst,          # kept for readers of earlier output: equal now that nothing is scaled
+        ok_worst=head_worst >= 0, ok_at_rated_current=head_worst >= 0,
+        margin_tol_v=cases["ambient"]["margin_v"], ok_tol=cases["ambient"]["ok"],
+        cases=cases, load_floor=floor, dropout_curve=dropout_curve(ref),
+        margin_curve_v=cases["local_worst"]["margin_curve_v"],
         vin_over_vout_min_v=vin["min"] - vo["max"],
         vin_op_range_v=vin_op, vin_max_margin_v=vin_op[1] - vin["max"], vin_min_margin_v=vin["min"] - vin_op[0],
         accuracy_needs_vin_above_vout_plus_v=fam["accuracy_vin_margin"],
         accuracy_condition_met=vin["min"] >= vo["typ"] + fam["accuracy_vin_margin"],
         src=[vdo["src"], fam["vin_src"]],
-        note="Dropout at the real load is the datasheet value at the rated current scaled linearly with the current; the "
-             "margin at the rated current is the bound with no scaling. The sheet's output accuracy band is specified "
-             "for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is not "
-             "guaranteed.")
+        note="Dropout is the datasheet figure at the rated current (maximum for the worst case, typical for the typical "
+             "case) at every load: the sheets give no maximum at a lighter load and print only typical curves, so nothing "
+             "is scaled with the current; the margin is therefore a bound for a lightly loaded regulator. Where the sheet "
+             "prints a typical curve down to the load (TPS7A49 at 10 mA, LD39200 at 1 A) the margin with that curve's "
+             "dropout at 125 C is given beside it ('margin_curve_v'). 'cases' holds typical and the three temperature cases (bucks.CASE_TEXT); the "
+             "headline is the worst, local_worst, with the divider temperature clamped at the resistor's rated maximum. "
+             "When the margin is negative the unit with the highest set point leaves regulation and its output is Vin "
+             "minus the dropout: 'dropout_output_v' in each case, against the lowest recommended supply of the parts on "
+             "the output ('load_floor', where the sheets of the parts are on file). The sheet's output accuracy band is "
+             "specified for VIN >= VOUT + 1 V; below that the regulator still regulates above dropout but the band is "
+             "not guaranteed.")
 
     # --- load against rating
     il = fam["ilim"]
@@ -401,14 +495,19 @@ def evaluate(ref, extra_c_uf=0.0, extra_c_curve=False):
     # --- dissipation
     iq_typ, _ = interp_iq(fam["iq"]["points"], ld["typ_a"])
     _, iq_max = interp_iq(fam["iq"]["points"], ld["max_a"])
+    # the power thermal.py reads is the worst over tolerance, supply and ambient (no local temperature): the local
+    # temperature is computed from this power, so the power must not depend on it (the loop of ana-12 step 2)
+    vo_a, vin_a = vout_corners(ref, "ambient"), input_rail(r["in_rail"], "ambient")
     p_typ = (vin["typ"] - vo["typ"]) * ld["typ_a"] + vin["typ"] * iq_typ
-    p_worst = (vin["max"] - vo["min"]) * ld["max_a"] + vin["max"] * iq_max
+    p_worst = (vin_a["max"] - vo_a["min"]) * ld["max_a"] + vin_a["max"] * iq_max
     rj = rth(ref)
     t_hot = B.plate_hot(ref)       # the board under the part: the local temperature of a hot part already holds its own rise
     tj_hot = t_hot + p_worst * rj
     res["dissipation"] = dict(
-        p_typ_w=p_typ, p_worst_w=p_worst, p_pass_worst_w=(vin["max"] - vo["min"]) * ld["max_a"],
-        p_quiescent_worst_w=vin["max"] * iq_max, iq_typ_a=iq_typ, iq_max_a=iq_max, iq_src=fam["iq"]["src"],
+        p_typ_w=p_typ, p_worst_w=p_worst, p_pass_worst_w=(vin_a["max"] - vo_a["min"]) * ld["max_a"],
+        p_case="ambient: highest input, lowest set point, maximum load and quiescent current; independent of "
+               "local_temperature.csv",
+        p_quiescent_worst_w=vin_a["max"] * iq_max, iq_typ_a=iq_typ, iq_max_a=iq_max, iq_src=fam["iq"]["src"],
         rth_ja_c_per_w=rj, rth_src=fam["rth_src"], t_part_hot_c=t_hot, t_ambient_hot_c=B.T_HOT,
         t_ambient_hot_goal_c=B.T_HOT_GOAL,
         tj_hot_c=tj_hot, tj_hot_goal_c=B.T_HOT_GOAL - B.T_HOT + t_hot + p_worst * rj,
@@ -505,6 +604,8 @@ def build():
     assert not bad, bad
     out = {"source": "analysis/31_power/regulators.py; loads from sim/loads.json (step 1), source rails from bucks.py (step 2)",
            "local_temperature": B.LOCAL_NOTE, "ambient_c": dict(cold=B.T_COLD, hot=B.T_HOT, hot_goal=B.T_HOT_GOAL),
+           "corners": dict(cases=B.CASE_TEXT, headline_case="local_worst", divider_rated_max_c=B.R_T_MAX_C,
+                           divider_rated_max_src=B.R_T_MAX_SRC),
            "fb11": dict(dcr_max_ohm=FB11_DCR_MAX, src=[TDK, 1, "MPZ2012S101AT000 DC resistance 0.020 ohm max, rated 4 A"]),
            "mlcc_esr_ohm": MLCC_ESR, "curve_reading_error": CURVE_READ_ERR, "regulators": {}, "options": options()}
     for ref in REGS:
@@ -521,6 +622,8 @@ def summary(d):
             vout_v=round(r["vout_v"]["typ"], 3), vout_max_v=round(r["vout_v"]["max"], 3),
             vin_min_v=round(r["vin_v"]["min"], 3),
             headroom_worst_mv=round(h["margin_worst_v"] * 1e3), headroom_at_rated_mv=round(h["margin_at_rated_current_v"] * 1e3),
+            headroom_tol_mv=round(h["margin_tol_v"] * 1e3),
+            headroom_local_typ_mv=round(h["cases"]["local_typ"]["margin_v"] * 1e3),
             headroom_ok=h["ok_worst"], accuracy_condition_met=h["accuracy_condition_met"],
             load_max_ma=round(lc["max_a"] * 1e3, 1), load_pct=round(lc["max_fraction"] * 100), load_ok=lc["ok"],
             load_complete=lc["complete"],
@@ -538,6 +641,9 @@ def check(d):
         assert r["vout_v"]["min"] < r["vout_v"]["typ"] < r["vout_v"]["max"], ref
         assert r["vin_v"]["min"] <= r["vin_v"]["typ"] <= r["vin_v"]["max"], ref
         assert h["margin_worst_v"] >= h["margin_at_rated_current_v"] or h["vdo_max_at_max_load_v"] >= h["vdo_max_rated_v"], ref
+        hc = h["cases"]       # each case is at least as bad as the one before; the headline is the worst
+        assert hc["typ"]["margin_v"] >= hc["ambient"]["margin_v"] >= hc["local_typ"]["margin_v"] >= hc["local_worst"]["margin_v"], ref
+        assert h["margin_worst_v"] == hc["local_worst"]["margin_v"], ref
         assert di["p_worst_w"] >= di["p_typ_w"] > 0, ref
         assert ca["c_min_shown_uF"] <= ca["c_min_upper_uF"], ref
         assert ca["c_min_shown_uF"] <= ca["c_typ_uF"] + 1e-9 or ca["n_curve_caps"] == 0, ref
@@ -552,10 +658,23 @@ def show(d):
         v, vi = r["vout_v"], r["vin_v"]
         print(f"{ref} {r['mpn']} {r['in_rail']} -> {r['out_net']}  Vout {v['min']:.3f}/{v['typ']:.3f}/{v['max']:.3f} V  "
               f"Vin {vi['min']:.3f}/{vi['typ']:.3f}/{vi['max']:.3f} V")
-        print(f"   headroom: Vin_min - Vout_max - Vdo = {h['margin_worst_v'] * 1e3:+.0f} mV at the load "
-              f"(Vdo {h['vdo_max_at_max_load_v'] * 1e3:.0f} mV), {h['margin_at_rated_current_v'] * 1e3:+.0f} mV at the rated "
-              f"current (Vdo {h['vdo_max_rated_v'] * 1e3:.0f} mV); typ {h['margin_typ_v'] * 1e3:+.0f} mV; accuracy band "
-              f"(VIN >= VOUT + 1 V) met: {h['accuracy_condition_met']}; Vin max margin {h['vin_max_margin_v']:.2f} V")
+        hc = h["cases"]
+        print(f"   headroom Vin_min - Vout_max - Vdo (Vdo {h['vdo_max_rated_v'] * 1e3:.0f} mV at every load, typ "
+              f"{h['vdo_typ_at_typ_load_v'] * 1e3:.0f}): typ {hc['typ']['margin_v'] * 1e3:+.0f} mV; worst over tolerance, "
+              f"supply, ambient {hc['ambient']['margin_v'] * 1e3:+.0f}; typical board {hc['local_typ']['margin_v'] * 1e3:+.0f}; "
+              f"worst board {hc['local_worst']['margin_v'] * 1e3:+.0f} mV; accuracy band (VIN >= VOUT + 1 V) met: "
+              f"{h['accuracy_condition_met']}; Vin max margin {h['vin_max_margin_v']:.2f} V")
+        if h["margin_curve_v"] is not None:
+            print(f"   with the sheet's typical dropout curve at 125 C for this load ({h['dropout_curve']['v'] * 1e3:.0f} mV, "
+                  f"p{h['dropout_curve']['src'][1]}): worst board {h['margin_curve_v'] * 1e3:+.0f} mV")
+        fl = h["load_floor"]
+        for c in B.CASES:
+            x = hc[c]
+            if not x["ok"]:
+                print(f"   out of regulation at {c}: output {x['dropout_output_v']:.3f} V (Vin_min {x['vin_v']:.3f} less "
+                      f"{x['vdo_v'] * 1e3:.0f} mV)" + (f" against the loads' lowest supply {fl['v']:.2f} V ({fl['part']}): "
+                      f"{x['load_margin_v'] * 1e3:+.0f} mV, {'inside' if x['load_ok'] else 'BELOW'}" if fl else
+                      "; the loads' range of this output is not on file yet"))
         print(f"   load: typ {lc['typ_a'] * 1e3:.1f} / max {lc['max_a'] * 1e3:.1f} mA of {lc['rating_a'] * 1e3:.0f} mA "
               f"({lc['max_fraction'] * 100:.0f} %), complete {lc['complete']}, ILIM min {lc['ilim_min_a']}")
         print(f"   dissipation: typ {di['p_typ_w'] * 1e3:.0f} mW, worst {di['p_worst_w'] * 1e3:.0f} mW "
