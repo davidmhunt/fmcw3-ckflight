@@ -300,12 +300,20 @@ def build() -> dict:
     harm = {f"h{n}": harmonics(rows, p_fund, split[0], pa_edge, n) for n in (2, 3)}
     bcases = bound_cases(rows, temps, floss)
     def verdict(v):
-        """pass / fail against the minimum requirement; a linear level past the PA's 1 dB input point is not a prediction: unsettled."""
+        """pass / fail against the minimum requirement (REQ-04 is a minimum only). Past its 1 dB input point the PA still delivers at
+        least its 1 dB output power, so a compressed case is judged on the port level at the PA's minimum 1 dB point (the exact level
+        stays unsettled; the LO maximum and the leakage keep their own "unsettled")."""
         if v["linear_overstated"]:
-            return "unsettled"
+            return "pass" if v["sma_at_pa_op1db_dbm"][0] >= req else "fail"
         return "pass" if v["sma_dbm"] >= req else "fail"
+
+    def label(v):
+        if not v["linear_overstated"]:
+            return ""
+        return f"PA compressed: at least {v['sma_at_pa_op1db_dbm'][0]:.1f} dBm, exact level unsettled"
     judged = {c: dict(sma_dbm=v["sma_dbm"], margin_db=v["sma_dbm"] - req, status=verdict(v), linear_overstated=v["linear_overstated"],
-                      **({"pa_past_p1db_db": v["pa_past_p1db_db"], "sma_at_pa_op1db_dbm": v["sma_at_pa_op1db_dbm"]} if v["linear_overstated"] else {}))
+                      **({"pa_past_p1db_db": v["pa_past_p1db_db"], "sma_at_pa_op1db_dbm": v["sma_at_pa_op1db_dbm"], "label": label(v),
+                          "margin_at_pa_op1db_db": v["sma_at_pa_op1db_dbm"][0] - req} if v["linear_overstated"] else {}))
               for c, v in {**cases, **bcases}.items()}
     three = three_cases(judged)
     needs = {f"{lim:g}": filter_needs(harm, lim) for lim in sorted({*TD.LIMITS_DBC, limit_h})}
@@ -415,8 +423,8 @@ def check(d: dict) -> None:
     b = d["bound_cases"]
     assert b["bound_temp_low"]["sma_dbm"] <= c["temp_low"]["sma_dbm"] and b["bound_tol_high"]["sma_dbm"] >= c["tol_high"]["sma_dbm"]
     assert d["three_cases"]["worst_local"]["margin_db"] <= d["three_cases"]["worst_ambient"]["margin_db"] + 1e-9
-    for k, j in d["judged"].items():      # a linear level past the PA's 1 dB point is never a pass
-        assert not (j["linear_overstated"] and j["status"] == "pass"), k
+    for k, j in d["judged"].items():      # a linear level past the PA's 1 dB point passes only on its 1 dB-point floor, and says so
+        assert not (j["linear_overstated"] and j["status"] == "pass" and not j.get("label", "").startswith("PA compressed")), k
     for h in d["harmonics"].values():
         assert abs(h["no_rolloff_dbc"] - h["vco_harmonic_dbc"]) < 1e-9, "the limiting case must return the VCO's own dBc"
     assert not d["pin9"]["board"]["pin9_fed"]

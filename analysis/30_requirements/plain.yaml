@@ -358,7 +358,7 @@ findings:
   R1: {impact: likely, line: "The power amplifier's third-stage supply pin (U14 pin 9) has no DC feed"}
   R2: {impact: possible, line: "The PLL loop is very wide and lightly damped"}
   R3: {impact: firmware, line: "Phase noise on the TX leakage probably sets the receive noise floor"}
-  R4: {impact: possible, line: "Receive overload margin needs 41 to 49 dB of isolation"}
+  R4: {impact: possible, line: "Receive overload margin needs 41 to 50 dB of isolation"}
   R5: {impact: likely, line: "The open PLL splitter arm: at the worst case the PLL input is at its minimum"}
   R6: {impact: record, line: "The directional coupler was computed: 21 dB, not 15; the mixer LO level is lower"}
   R7: {impact: likely, line: "The impedance result assumes solder mask over RF traces; the board has openings"}

@@ -304,18 +304,20 @@ findings:
   - id: R4
     board: 2-RX
     severity: B
-    what: Receive overload margin is thinner than rf-01's 2.17 dB; the isolation the receiver tolerates is about 41 dB typical, 49 dB at the worst case and 56 dB with the mixer's derived 1 dB point
+    what: Receive overload margin is thinner than rf-01's 2.17 dB; the isolation the receiver tolerates is about 41 dB typical, 50 dB at the worst case and 57 dB with the mixer's derived 1 dB point
     evidence: >-
-      ana-03 step 5 (analysis/33_rf_chain/overload.py, overload.json, overdata.py). TX power at the SMA is 18.3 / 24.4 / 29.3 dBm
-      (low / typical / high; 0.86 W at the high). At the target set's 40 dB placeholder the leakage at the RX port is -15.6 dBm
-      typical and -10.7 dBm at the worst case, and the second gain block U9 is first to leave its 1 dB point: margin +2.2 dB typical
-      (rf-01's figure), -5.9 dB at the worst case (gain blocks at the pin's 3.06 V and 0 to 70 C, input 1 dB point -0.6 dBm). The
-      isolation for the 3 dB margin criterion (limits.yaml tx_rx_isolation_min_db) is 40.8 dB typical and 48.9 dB at the worst case
-      (U9), the same at the 85 C clamp; the mixer U29 sets 55.9 dB if its 1 dB point is the lowest derived over the VSET span (3.35
+      ana-03 step 5 (analysis/33_rf_chain/overload.py, overload.json, overdata.py). TX power at the SMA is 18.3 / 24.4 / 30.2 dBm
+      (low / typical / high; the high is tx.py's maxima at the 0 C ambient, the highest over temperature, 1.0 W, a linear level:
+      the PA is inside its 1 dB input point there and compression would only lower it). At the target set's 40 dB placeholder
+      the leakage at the RX port is -15.6 dBm typical and -9.8 dBm at the worst case, and the second gain block U9 is first to
+      leave its 1 dB point: margin +2 dB typical (rf-01's figure), -7 dB at the worst case (gain blocks at the pin's 3.06 V and 0
+      to 70 C, input 1 dB point -0.6 dBm). Isolation and its margins are quoted to whole dB (the gain block's graph readings,
+      +-0.5 dB). The isolation for the 3 dB margin criterion (limits.yaml tx_rx_isolation_min_db) is 41 dB typical and 50 dB at
+      the worst case (U9), the same at the 85 C clamp; the mixer U29 sets 57 dB if its 1 dB point is the lowest derived over the VSET span (3.35
       dBm at the balun output; published at 5 V only, R11), and the small-signal margin there is overstated once U9 compresses, so
       the first stage to compress is the headline. The LNA's absolute maximum input (+1 dBm, enabled: the enable pin is tied to the
-      LNA supply through R22/R23, so it applies whenever the board is powered) is reached at 28.3 dB of attenuation at the high TX
-      power (31.3 dB with the margin); the first stage past its absolute maximum is U9 at 35.3 dB. A linear LNA needs 37.3 dB. The
+      LNA supply through R22/R23, so it applies whenever the board is powered) is reached at 29 dB of attenuation at the high TX
+      power (32 dB with the margin); the first stage past its absolute maximum is U9 at 36 dB. A linear LNA needs 38 dB. The
       LO at the mixer with the PA on is -3.9 dBm typical with the Z1 coupler (3.1 dBm with the stage table's 15 dB coupler; the
       mixer needs -10 to +10); with the PA off at most -35.9 dBm (-28.9 dBm), 26 dB (19 dB) under the minimum, so the mixer has no LO
       in the gap; the PA's off-state isolation is unpublished, so this is an upper bound. The leakage beat is 300 Hz (target-set
@@ -323,9 +325,9 @@ findings:
       ports: R14
     answered_by: ana-03 (step 5); the user's antenna design sets the isolation (BP-22); R15 names what the board's bring-up measures
     options: >-
-      Treat 49 dB (56 dB if VSET is low) as the isolation the receiver tolerates at full TX power, or reduce the drive: each dB off
-      the PA is a dB of margin; as a bring-up rule keep the TX to a rated 50 ohm load (0.9 W) before the PA is enabled and never
-      connect an antenna with less than 28 dB of TX-to-RX attenuation to a powered board; an attenuator at the RX port is a user
+      Treat 50 dB (57 dB if VSET is low) as the isolation the receiver tolerates at full TX power, or reduce the drive: each dB off
+      the PA is a dB of margin; as a bring-up rule keep the TX to a rated 50 ohm load (1.0 W) before the PA is enabled and never
+      connect an antenna with less than 29 dB of TX-to-RX attenuation to a powered board; an attenuator at the RX port is a user
       decision (a 3 dB pad costs 3 dB of noise figure)
     status: corrected
   - id: R5
@@ -348,8 +350,8 @@ findings:
       Carried into the levels with every other extreme at once (the bound on each stage's datasheet minimum or maximum, at 25 C, at
       the 0 and 70 C ambients and at the PA's local temperature clamped at its 85 C rating, the VCO and PA moved by their curves): TX
       at the SMA 7.6 dBm at the worst case (8.3 dBm at 70 C, 10.5 dBm at 25 C) to a linear 37.2 dBm against 24.4 typical (the PA is
-      then 6.8 dB past its 1 dB input point and compresses first, so the upper figure is overstated and unsettled; with the PA
-      output at its 1 dB point the port gets 29.4 to 32.9 dBm); LO at the mixer, with the computed Z1 of step 3 (R6),
+      then 6.8 dB past its 1 dB input point and compresses first, so the upper figure is overstated; the port still gets at
+      least the PA's 1 dB output power, 29.4 to 32.9 dBm, which meets the 24.4 dBm minimum, with the exact level unsettled); LO at the mixer, with the computed Z1 of step 3 (R6),
       -21.8 dBm at the worst case against its -10 to +10 dBm range (typical -3.9): 11.8 dB under the minimum. At the cold high end
       the cascade gives a linear +10.9 dBm, 0.9 dB over the maximum, but there the PA is 6.8 dB past its 1 dB input point and
       compresses first (with the PA output at its 1 dB point, 29.5 dBm minimum to 33 dBm typical, the LO is +3.1 to +6.6 dBm),
@@ -564,7 +566,8 @@ findings:
       dBm) down; on top of the minima it gives the worst case with every extreme at once, 8.3 dBm at the 70 C ambient and 7.6 dBm
       at the clamped 85 C (16.8 dB short); the up end gives a linear 36.4 dBm at 25 C and 37.2 dBm at 0 C, but the PA is
       then 6.0 and 6.8 dB past its 1 dB input point and compresses first (29.4 to 32.9 dBm at the port with the PA output at its
-      1 dB point), so those cases are unsettled, not a pass; the requirement is judged at the low end. Model range: 5.6 to 5.9 GHz, the sheets'
+      1 dB point). REQ-04 is a minimum and a compressed PA still delivers at least its 1 dB output power, so those cases meet it
+      (PA compressed: at least 29.4 dBm, exact level unsettled); the requirement is judged at the low end. Model range: 5.6 to 5.9 GHz, the sheets'
       curves from -40 to 85 C (no reading above 85 C); no measured TX power exists to anchor it (the survey has none), the S-parameter
       file is the anchor that does not come from the table
     answered_by: >-

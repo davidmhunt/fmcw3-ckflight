@@ -951,10 +951,11 @@ def test_the_pa_is_inside_its_input_limits_and_the_high_corner_reaches_its_minim
     assert tx["cases"]["tol_high"]["pa_compressed"] is True and tx["cases"]["typ"]["pa_compressed"] is False
 
 
-def test_no_case_with_the_pa_past_its_1db_point_reports_pass(tx):
-    """A linear level past the PA's 1 dB input point is not a prediction: its status is "unsettled", never "pass", in tx.json and in the
-    level plan's LO corners. The past-ness is worked here by hand from the stage table (input 1 dB point = OP1dB - gain + 1), and the
-    level at the PA's 1 dB output point is OP1dB (minimum, typical) + the coupler's through gain."""
+def test_no_case_with_the_pa_past_its_1db_point_reports_a_plain_pass(tx):
+    """A linear level past the PA's 1 dB input point is not a prediction. TX (REQ-04, a minimum): a compressed PA still gives at least
+    its 1 dB output power, so the case passes on that floor and says so ("PA compressed: at least ... dBm, exact level unsettled"),
+    never as a plain linear pass. The LO corners past it stay "unsettled". The past-ness is worked here by hand from the stage table
+    (input 1 dB point = OP1dB - gain + 1), and the port level at the PA's 1 dB output point is OP1dB (minimum, typical) + the coupler."""
     import csv as _csv
     by = {r["stage_id"]: r for r in _csv.DictReader((DIR / "stages.csv").open())}
     op1_min, op1_typ = float(by["pa"]["op1db_min_dbm"]), float(by["pa"]["op1db_dbm"])
@@ -967,16 +968,20 @@ def test_no_case_with_the_pa_past_its_1db_point_reports_pass(tx):
         assert j["linear_overstated"] == (past > 0), c
         if past > 0:
             seen += 1
-            assert j["status"] == "unsettled", c
-            assert j["sma_at_pa_op1db_dbm"] == pytest.approx([op1_min + v["coupler_db"], op1_typ + v["coupler_db"]], abs=1e-3), c
-        assert not (past > 0 and j["status"] == "pass"), c
+            floor = op1_min + v["coupler_db"]
+            assert j["sma_at_pa_op1db_dbm"] == pytest.approx([floor, op1_typ + v["coupler_db"]], abs=1e-3), c
+            assert j["status"] == ("pass" if floor >= tx["inputs"]["requirement_dbm"] else "fail"), c
+            assert j["label"] == f"PA compressed: at least {floor:.1f} dBm, exact level unsettled", c
+        assert not (past > 0 and j["status"] == "pass" and not j.get("label", "").startswith("PA compressed")), c
     assert seen >= 2                                                     # the splitter bound on the maxima, 25 C and cold
-    assert tx["judged"]["bound_max_25"]["status"] == tx["judged"]["bound_tol_high"]["status"] == "unsettled"
+    assert tx["judged"]["bound_max_25"]["status"] == tx["judged"]["bound_tol_high"]["status"] == "pass"
+    assert tx["judged"]["bound_tol_high"]["sma_at_pa_op1db_dbm"][0] - tx["inputs"]["requirement_dbm"] > 4.5      # 29.4 against 24.4
     # the requirement verdict is still the worst (low) case
     assert tx["requirement_status"] == tx["three_cases"]["worst_local"]["status"] == "fail"
     lo = json.loads((DIR / "level_plan.json").read_text())["boards"]["2rx"]["lo"]["on"]
     for c, v in lo.items():
         assert not (v.get("linear_overstated") and v["status"] == "pass"), c
+    assert lo["bound_high_cold"]["status"] == "unsettled"
 
 
 def test_harmonic_ceiling_by_hand_and_the_limiting_case(tx):

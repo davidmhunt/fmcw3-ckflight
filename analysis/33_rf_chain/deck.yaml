@@ -434,8 +434,8 @@ slides:
   - - Conditions
     - Typical; worst with the highest TX power and the lowest 1 dB points over 0 to 70 C; the same at the local temperature clamp.
   - - Limits of the model
-    - 'Small-signal levels: once a stage compresses the levels after it are overstated; the isolation, the PA''s off-state gain and the leakage delay are not on the board. The splitter bound is left out:
-      the PA output is taken at most at the no-bound high corner (29.5 dBm), since with the bound the PA is past its 1 dB point.'
+    - 'Small-signal levels: once a stage compresses the levels after it are overstated; the isolation, the PA''s off-state gain and the leakage delay are not on the board. TX is the maxima at 0 C, linear
+      (PA output 30.3 dBm, inside its 1 dB input point); the splitter bound is left out, since with it the PA is past its 1 dB point.'
   size: 11
   val_w: 5.0
   fig_h: 4.95
@@ -454,7 +454,7 @@ slides:
   tag: 'Method 5: Overload'
   figure: m_overload.png
   bullets:
-  - The gain block U9 compresses first; at the worst case its margin is -5.9 dB, past its 1 dB point (item on slide 39). Stages after a compressing one show a small-signal level that is overstated.
+  - The gain block U9 compresses first; at the worst case its margin is -7 dB, past its 1 dB point (item on slide 39). Stages after a compressing one show a small-signal level that is overstated.
   sources: analysis/33_rf_chain/overload.json (rx.rx_p1)
   width: 12.0
 - layout: steps
@@ -569,7 +569,7 @@ slides:
     title: Isolation the receiver tolerates
     why: 'Dependents: the LNA''s absolute maximum at bring-up'
     boards:
-      text: 48.9 dB needed, 40 dB placeholder
+      text: 50 dB needed, 40 dB placeholder
     change: Gap
     bought:
       text: The gain block compresses on the TX leakage
@@ -679,8 +679,8 @@ slides:
     - Before the order
     - Slide 38
   - - 2. What TX-to-RX isolation must the antennas give?
-    - '48.9 dB: the antenna and cable design carries it. Less: the receiver compresses at full power. A 3 dB pad at each receive port: two parts, 3 dB of noise figure.'
-    - 48.9 dB as the antenna requirement
+    - '50 dB: the antenna and cable design carries it. Less: the receiver compresses at full power. A 3 dB pad at each receive port: two parts, 3 dB of noise figure.'
+    - 50 dB as the antenna requirement
     - Before the antenna design
     - Slide 39
   - - 3. Add a 51 ohm shunt at the PLL input?
@@ -748,27 +748,27 @@ slides:
   figure: tx_cases.png
   caption: Power at the TX antenna port in each case against the 24.4 dBm requirement; the bar on the typical case is its uncertainty.
 - layout: summary
-  title: The receiver needs 48.9 dB of isolation, not 40
+  title: The receiver needs 50 dB of isolation, not 40
   pills:
   - 'Result: Gap'
   tag: Isolation target
   rows:
   - - Finding
-    - At the 40 dB isolation placeholder the gain block U9 is 2.2 dB inside its 1 dB point typical and 5.9 dB past it at the worst case.
+    - At the 40 dB isolation placeholder the gain block U9 is 2 dB inside its 1 dB point typical and 7 dB past it at the worst case.
   - - Why it matters
     - 'A compressed receiver loses dynamic range and makes spurious products from the leakage: near targets and the noise floor suffer.'
   - - Result
-    - Leakage at the antenna port -15.6 dBm typical, -10.7 dBm worst; isolation for a 3 dB margin 40.8 dB typical, 48.9 dB worst.
+    - Leakage at the antenna port -15.6 dBm typical, -9.8 dBm worst; isolation for a 3 dB margin 41 dB typical, 50 dB worst.
   - - Limit
     - A 3 dB margin to the input 1 dB point of every stage (U9 down to -0.6 dBm on its curves at 3.06 V, 0 to 70 C).
   - - Margin
-    - -5.9 dB at the worst case; 55.9 dB of isolation if the mixer's 1 dB point is the lowest derived (its bias is unknown).
+    - -7 dB at the worst case; 57 dB of isolation if the mixer's 1 dB point is the lowest derived (its bias is unknown).
   - - How obtained
-    - 'Method 5: Overload, slide 26. Without the splitter bound: the PA output taken at most 29.5 dBm (with the bound it is 6.8 dB past compression).'
+    - 'Method 5: Overload, slide 26. TX at its maximum over the ambient (0 C, linear), without the splitter bound: PA output at most 30.3 dBm (with the bound it is 6.8 dB past compression).'
   - - Options
-    - Antennas with 48.9 dB (or 55.9) of isolation; less PA drive (each dB is a dB of margin); a 3 dB pad at each receive port (3 dB of noise figure).
+    - Antennas with 50 dB (or 57) of isolation; less PA drive (each dB is a dB of margin); a 3 dB pad at each receive port (3 dB of noise figure).
   - - Recommendation
-    - Make 48.9 dB the isolation the antenna design must reach; at bring-up keep the TX on a rated 50 ohm load first.
+    - Make 50 dB the isolation the antenna design must reach; at bring-up keep the TX on a rated 50 ohm load first.
   - - Status
     - 'Open: your decision (decision 2).'
   size: 12
@@ -982,9 +982,9 @@ slides:
     - +5 dBm (PA datasheet)
     - 11.5 dB
   - - LNA input against its absolute maximum
-    - -10.7 dBm worst at the placeholder isolation
+    - -9.8 dBm worst at the placeholder isolation
     - +1 dBm (LNA datasheet)
-    - 11.7 dB
+    - 10.8 dB
   - - Mixer pull-up dissipation
     - 45 mW worst
     - 62.5 mW at 70 C (resistor rating)
@@ -1031,7 +1031,7 @@ slides:
   - - Isolation the antennas give
     - '2'
     - You
-    - Set 48.9 dB in the antenna design; measure at low drive first
+    - Set 50 dB in the antenna design; measure at low drive first
   - - PA off-state gain and the leakage delay
     - '2'
     - Layout
@@ -1103,7 +1103,7 @@ slides:
   - 1.1
   note: 'The level model takes the same six cases as the TX analysis (minimum and maximum figures at 25 C, 70 C, the clamped local temperature and 0 C), and each of the five non-typical ones again with
     the splitter bound on top; the worst case is the worst row. The pads, balun, DC blocks and Z1 are 25 C figures; its TX column keeps the stage table''s 0.5 dB coupler loss. ''(linear)'': the PA is past
-    its 1 dB point, the level is overstated and unsettled. The TX analysis of record is the next slide.'
+    its 1 dB point and the level is overstated (TX: at least the PA''s 1 dB output power; LO: unsettled). The TX analysis of record is the next slide.'
   sources: analysis/33_rf_chain/level_plan.json (boards.2rx tx, lo, pll, three_cases)
 - layout: table
   title: TX power at the port in every case
@@ -1118,8 +1118,8 @@ slides:
   - 3.0
   - 1.3
   - 2.0
-  note: 'The ''maximum + bound'' rows put the PA up to 6.8 dB past its 1 dB input point: their level is linear and overstated, the PA compresses first (at its 1 dB output point the port gets 29.4 to 32.9
-    dBm), so they are unsettled; the low end sets the result.'
+  note: 'The ''maximum + bound'' rows put the PA up to 6.8 dB past its 1 dB input point: their linear level is overstated, but a compressed PA still gives at least its 1 dB output power (29.4 to 32.9 dBm
+    at the port), so they meet the minimum; the exact level is unsettled. The low end sets the result.'
   sources: analysis/33_rf_chain/tx.json (cases, bound_cases, judged, three_cases)
 - layout: table
   title: Receive gain and noise figure in every case

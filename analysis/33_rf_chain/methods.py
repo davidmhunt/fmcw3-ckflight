@@ -485,7 +485,7 @@ def group_overload(C, pos):
         ["Parts included", "The antenna ports P1, P2 (receive) and U15 (TX), LNAs U11 and U16, gain blocks U9 and U13, baluns, mixer U29 (red on the board)."],
         ["Inputs", f"TX power per case (method 6); isolation {F['iso_placeholder']} dB, the target set's placeholder; 1 dB points over supply and temperature; ESD ratings and the netlist of each port."],
         ["Conditions", "Typical; worst with the highest TX power and the lowest 1 dB points over 0 to 70 C; the same at the local temperature clamp."],
-        ["Limits of the model", f"Small-signal levels: once a stage compresses the levels after it are overstated; the isolation, the PA's off-state gain and the leakage delay are not on the board. The splitter bound is left out: the PA output is taken at most at the no-bound high corner ({F['ov_pa_out_high']} dBm), since with the bound the PA is past its 1 dB point."]],
+        ["Limits of the model", f"Small-signal levels: once a stage compresses the levels after it are overstated; the isolation, the PA's off-state gain and the leakage delay are not on the board. TX is the maxima at {F['ov_tx_max_t']} C, linear (PA output {F['ov_pa_out_high']} dBm, inside its 1 dB input point); the splitter bound is left out, since with it the PA is past its 1 dB point."]],
         "m_board_ports.png", "The antenna ports and the parts behind them on the board.",
         "analysis/33_rf_chain/overload.py, overdata.py; overload.json")]
     block_diagram(C.BUILD / "m_calc_overload.png", [
@@ -533,10 +533,10 @@ def group_tx(C, pos):
                     f"PA gain {c['typ']['pa_gain_db']:g} dB typical, {c['min_25']['pa_gain_db']:g} to {c['max_25']['pa_gain_db']:g}; {c['temp_low']['pa_gain_db']:g} dB at {F['tx_clamp']} C",
                     f"Splitter {c['typ']['split_db']:.2f} dB, pad {c['typ']['pad_db']:g} dB, DC block {c['typ']['dcblock_db']:g} dB, Z1 through {c['typ']['coupler_db']:g} dB",
                     "Sources that disagree: PA table, graph and vendor file; coupler assumed and simulated"]),
-        ("Equations", ["SMA = VCO + splitter + pad + DC block + PA gain + Z1 through", "PA past its 1 dB input point: the level is linear, overstated and unsettled; the port level at the PA's 1 dB output point is given beside it",
+        ("Equations", ["SMA = VCO + splitter + pad + DC block + PA gain + Z1 through", "PA past its 1 dB input point: the linear level is overstated; judged on the PA's 1 dB output power, a floor (exact level unsettled)",
                        "Uncertainty = root sum of squares of the disagreements", "Harmonic ceiling = VCO harmonic + passives (lossless) + PA gain at the curve's end + its reading error"]),
         ("Values used", [f"Typical {F['tx_typ']} dBm +-{F['tx_unc']} dB; requirement {F['tx_req']} dBm", f"Minimum at 25 C {F['tx_min25']} dBm; hot {F['tx_tol_low']} and {F['tx_temp_low']} dBm; with the splitter bound {F['tx_worst']} dBm",
-                         f"Maximum {F['tx_tol_high']} dBm ({F['tx_max_w']} W) at {F['t_cold']} C; with the bound {F['tx_bound_high_lin']} dBm linear, the PA compresses first ({F['tx_at_pa_p1db_lo']} to {F['tx_at_pa_p1db_hi']} dBm at its 1 dB point)",
+                         f"Maximum {F['tx_tol_high']} dBm ({F['tx_max_w']} W) at {F['t_cold']} C; with the bound {F['tx_bound_high_lin']} dBm linear, the PA compresses first: at least {F['tx_at_pa_p1db_lo']} dBm ({F['tx_at_pa_p1db_lo']} to {F['tx_at_pa_p1db_hi']} at its 1 dB point)",
                          f"Harmonic ceiling {F['h2_dbc']} dBc (2 f0), {F['h3_dbc']} dBc (3 f0)"])])
     out.append(fig_slide(t, "TX: the calculation", "m_calc_tx.png", [
         "The cascade, the hot case, the quadrature and the harmonic ceiling are each worked by hand in the test."],

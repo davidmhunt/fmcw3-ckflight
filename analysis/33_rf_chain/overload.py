@@ -6,7 +6,9 @@ What it computes (2-RX, 5.8 GHz):
 
   1. The TX power at the SMA in three cases: typ (the stage table's typical figures), low (every stage at its minimum: the
      VCO's -1 dBm, the PA's 29.5 dB, the pad's 3.5 dB) and high (every stage at its maximum: the PA's 36 dB, the pad's 2.5 dB,
-     the lossless blocks and coupler; the PA is then 1.0 dB inside its 1 dB input point, so the level is a linear one).
+     the lossless blocks and coupler; the PA is then 1.0 dB inside its 1 dB input point, so the level is a linear one). The
+     overload cases (tol_high, temp_high) take the highest TX power over temperature from tx.json instead: tx.py's maxima at the
+     cold ambient, where the PA gain is higher; the linear level is used (compression only lowers it, so it bounds the leakage).
      The splitter's bound for the unterminated ADF4158 input (finding R5) is NOT in this case: it drives the PA past its 1 dB
      point and the PA's saturated power is unpublished, so no level can be given for it.
   2. The leakage at the receive antenna port, TX power less the isolation (the target set's 40 dB is a placeholder: the
@@ -163,6 +165,30 @@ def pa_past_p1db_with_bound() -> dict:
            for scen in ("tx_bound_high", "tx_bound_high_cold")}
     out["source"] = f"{path.relative_to(ROOT)}: the PA (U14) and the TX splitter arm rows of tx_bound_high and tx_bound_high_cold"
     return out
+
+
+def tx_max_over_temperature(rows: dict) -> dict:
+    """The highest TX power at the SMA over the cases of tx.py (written before this model runs: run.py order rx_path, tx, overload),
+    without the splitter bound: the maxima at the cold ambient. The level is the linear cascade. At that case the PA is inside its
+    1 dB input point at its minimum 1 dB point and below its typical 1 dB point, and compression only lowers the output, so the
+    linear level bounds the leakage from above; no cap is applied."""
+    path = HERE / "tx.json"
+    if (DATA / "tx.json").exists():                     # a what-if's own TX result, when its scratch copy has the cases
+        scratch = json.loads((DATA / "tx.json").read_text())
+        if "cases" in scratch:
+            path = DATA / "tx.json"
+    t = json.loads(path.read_text())
+    name = max(t["cases"], key=lambda c: t["cases"][c]["sma_dbm"])
+    c = t["cases"][name]
+    pa = rows["pa"]
+    return dict(case=name, t_c=c["t_c"], sma_dbm=c["sma_dbm"], sma_w=c["sma_w"], pa_out_dbm=c["pa_out_dbm"], pa_gain_db=c["pa_gain_db"],
+                pa_past_p1db_db=c["pa_past_p1db_db"], pa_out_minus_op1db_min_db=c["pa_out_dbm"] - fnum(pa["op1db_min_dbm"]),
+                pa_out_minus_op1db_typ_db=c["pa_out_dbm"] - fnum(pa["op1db_dbm"]),
+                source=f"{path.relative_to(ROOT)} cases.{name}",
+                compression_note=(f"linear level used: at the minimum 1 dB point the PA's input is {-c['pa_past_p1db_db']:.1f} dB inside its 1 dB input "
+                                  f"point (its linear output {c['pa_out_dbm'] - fnum(pa['op1db_min_dbm']):.1f} dB above the minimum output 1 dB point, so "
+                                  f"compressed by under 1 dB), and {fnum(pa['op1db_dbm']) - c['pa_out_dbm']:.1f} dB under the typical 1 dB point (no "
+                                  f"compression); compression only lowers the output, so the linear level is the upper bound of the leakage"))
 
 
 def tx_power(rows: dict, split: tuple) -> dict:
@@ -430,7 +456,10 @@ def build() -> dict:
     split = split_range()
     tx = tx_power(rows, split)
     bound_pa = pa_past_p1db_with_bound()
-    p_tx = {"typ": tx["typ"]["sma_dbm"], "tol_high": tx["high"]["sma_dbm"], "temp_high": tx["high"]["sma_dbm"], "tol_low": tx["low"]["sma_dbm"]}
+    tx_max = tx_max_over_temperature(rows)
+    # the overload cases take the highest TX power over the ambient (tx.py's maxima at the cold ambient); the local temperature only
+    # heats the PA and lowers its gain, so temp_high keeps the same TX power with the receive parts at their clamped local temperature
+    p_tx = {"typ": tx["typ"]["sma_dbm"], "tol_high": tx_max["sma_dbm"], "temp_high": tx_max["sma_dbm"], "tol_low": tx["low"]["sma_dbm"]}
 
     rx = {}
     for path, pref in PATHS.items():
@@ -473,8 +502,8 @@ def build() -> dict:
         attenuation_for_lna_linear_db=worst_tx - (p1["tol_high"]["stages"][0]["ip1db_in_dbm"] - margin_db),
         attenuation_for_linear_db=max(iso_rows["tol_high"]["at_margin_db"], iso_rows["temp_high"]["at_margin_db"]),
         attenuation_for_linear_derived_db=max(iso_rows["tol_high"]["derived_at_margin_db"], iso_rows["temp_high"]["derived_at_margin_db"]),
-        tx_load_w=tx["high"]["sma_w"], tx_load_dbm=worst_tx,
-        tx_load_basis="the PA's enable must follow a rated 50 ohm load at the TX connector (tol_high TX power, 25 C figures: the hot gain and P1dB are not on file)",
+        tx_load_w=tx_max["sma_w"], tx_load_dbm=worst_tx,
+        tx_load_basis=f"the PA's enable must follow a rated 50 ohm load at the TX connector (the highest TX power over the ambient, tx.py case {tx_max['case']} at {tx_max['t_c']:g} C)",
         lo_needs_pa=True, pa_mode_note="the host script runs PA mode 1 (PA on during the ramp, off in the gap: docs/firmware-asbuilt.md section 2), so the LO is absent in the gap")
     coupler = json.loads(COUPLER_JSON.read_text())
     z1_drop = coupler["lo_drop_from_pa_output_db"]["5.80"]
@@ -511,11 +540,12 @@ def build() -> dict:
                           "gain block's pin and the ambient 0 to 70 C; temp_high: the same with the local temperature clamped at the rated maximum; tol_low: the lowest gains (handover only)",
                     figures_at_25c_only="TX chain (VCO, PA, pad, coupler), LNA, balun, DC blocks: the same figures in tol and temp (stage table)",
                     uncertainty_db=unc, uncertainty_basis=f"the gain block's output 1 dB point read from its graph (+-{READ_OP1DB_DB} dB, stages.csv) and its gain (+-{RX.READ_DB} dB): "
-                                                           "isolation and margins are quoted to 1 dB and 0.5 dB"),
+                                                           "isolation and its margins are quoted to whole dB"),
         tx=tx, leakage_p_tx_dbm=p_tx, rx=rx, isolation=iso_rows, rules=rules, lo=lo, esd=esd, dc_return=dc_return, options=opts, handover=handover,
+        tx_max=tx_max,
         splitter_bound=bound_pa,
         splitter_bound_note=f"the overload worst case leaves out the splitter bound of finding R5 and assumes the PA output does not exceed the no-bound high "
-                            f"corner ({tx['high']['pa_out_dbm']:.1f} dBm): with the bound (TX arm up to {bound_pa['tx_bound_high']['split_tx_db']:+.1f} dB) the PA would be "
+                            f"corner over temperature ({tx_max['pa_out_dbm']:.1f} dBm, {tx_max['t_c']:g} C): with the bound (TX arm up to {bound_pa['tx_bound_high']['split_tx_db']:+.1f} dB) the PA would be "
                             f"{bound_pa['tx_bound_high']['pa_past_p1db_db']:.1f} dB past its 1 dB input point at 25 C and "
                             f"{bound_pa['tx_bound_high_cold']['pa_past_p1db_db']:.1f} dB cold (level plan); the PA's saturated power is unpublished, "
                             f"so no leakage level is given for it")
@@ -552,10 +582,9 @@ def build_files(d: dict) -> dict:
 
 
 def headlines(snap: dict) -> list:
-    """The numbers the table shows (label, value, unit), rounded to the uncertainty behind them (the gain block's readings: isolation to
-    1 dB, margins to 0.5 dB; the table-only levels to 0.1 dB)."""
+    """The numbers the table shows (label, value, unit), rounded to the uncertainty behind them (the gain block's readings: isolation and its
+    margins to whole dB; the table-only levels to 0.1 dB)."""
     r1 = lambda x: round(x, 1) + 0.0   # noqa: E731
-    r5 = lambda x: round(x * 2) / 2 + 0.0   # noqa: E731
     r0 = lambda x: round(x) + 0.0   # noqa: E731
     p1 = snap["rx"]["rx_p1"]
     rows = []
@@ -568,7 +597,7 @@ def headlines(snap: dict) -> list:
         rows.append((f"leakage at the RX port, {c}, at the target-set isolation", r1(ch["p_ant_dbm"]), "dBm"))
     for c in CASES:
         lim = p1[c]["limiting_p1db"]
-        rows.append((f"margin to the 1 dB point at the target-set isolation, {c}", r5(lim["margin_db"]), "dB"))
+        rows.append((f"margin to the 1 dB point at the target-set isolation, {c}", r0(lim["margin_db"]), "dB"))
         rows.append((f"stage that limits the margin at the target-set isolation, {c}", lim["refdes"], ""))
     for c in CASES:
         i = snap["isolation"][c]
@@ -588,8 +617,8 @@ def headlines(snap: dict) -> list:
     rows.append(("same with the mixer's derived 1 dB point (until VSET is measured)", r0(ru["attenuation_for_linear_derived_db"]), "dB"))
     rows.append(("TX load rating the PA needs before it is enabled", r1(ru["tx_load_w"]), "W"))
     mx = p1["tol_high"]["stages"][-1]
-    rows.append(("mixer margin to its published 1 dB point, tol_high, small signal (overstated after U9)", r5(mx["margin_p1db_db"]), "dB"))
-    rows.append(("mixer margin to its derived 1 dB point, tol_high, small signal (overstated after U9)", r5(mx["margin_p1db_derived_db"]), "dB"))
+    rows.append(("mixer margin to its published 1 dB point, tol_high, small signal (overstated after U9)", r0(mx["margin_p1db_db"]), "dB"))
+    rows.append(("mixer margin to its derived 1 dB point, tol_high, small signal (overstated after U9)", r0(mx["margin_p1db_derived_db"]), "dB"))
     lo = snap["lo"]
     for v in ("z1_computed", "assumed_15db"):
         rows.append((f"LO at the mixer, PA on, typ, {v.replace('_', ' ')}", r1(lo[v]["on_typ"]["pins_dbm"]), "dBm"))

@@ -395,7 +395,9 @@
  },
  "judged": {
   "bound_max_25": {
+   "label": "PA compressed: at least 29.4 dBm, exact level unsettled",
    "linear_overstated": true,
+   "margin_at_pa_op1db_db": 4.96,
    "margin_db": 11.97,
    "pa_past_p1db_db": 6.01,
    "sma_at_pa_op1db_dbm": [
@@ -403,7 +405,7 @@
     32.86
    ],
    "sma_dbm": 36.37,
-   "status": "unsettled"
+   "status": "pass"
   },
   "bound_min_25": {
    "linear_overstated": false,
@@ -418,7 +420,9 @@
    "status": "fail"
   },
   "bound_tol_high": {
+   "label": "PA compressed: at least 29.4 dBm, exact level unsettled",
    "linear_overstated": true,
+   "margin_at_pa_op1db_db": 4.96,
    "margin_db": 12.7777,
    "pa_past_p1db_db": 6.8177,
    "sma_at_pa_op1db_dbm": [
@@ -426,7 +430,7 @@
     32.86
    ],
    "sma_dbm": 37.1777,
-   "status": "unsettled"
+   "status": "pass"
   },
   "bound_tol_low": {
    "linear_overstated": false,

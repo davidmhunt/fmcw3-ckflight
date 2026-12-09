@@ -203,6 +203,45 @@ def test_no_level_fact_is_quoted_finer_than_its_uncertainty(built):
     assert J("tx.json")["uncertainty"]["rss_db"] >= 0.1         # so no TX level carries two decimals
 
 
+def _isolation_figures(text):
+    """Numbers in dB inside a clause that names an isolation or a TX-to-RX attenuation (to the clause's end), not an uncertainty
+    (+-x dB) and not the coupler's own isolation."""
+    out = []
+    for m in re.finditer(r"(isolation|attenuation)", text, re.I):
+        clause = re.split(r"[.;](?:\s|$)|\|", text[m.start():])[0]
+        if "coupler" in clause.lower() or "Z1" in clause:
+            continue
+        out += [n.group(1) for n in re.finditer(r"(?<!\+-)(?<![\d.])(\d+(?:\.\d+)?) dB\b", clause)]
+    return out
+
+
+def test_isolation_and_its_margins_are_quoted_to_whole_db(built):
+    """overload.json says isolation and its margins are quoted to whole dB (the gain block's graph readings, +-0.5 dB): the facts,
+    and every isolation figure in the deck, the writeup, the findings register (R4) and the board parameters (BP-22), carry no
+    decimal (docs/design-review-decks.md: not finer than the uncertainty)."""
+    facts, deck = built
+    assert "whole dB" in J("overload.json")["inputs"]["uncertainty_basis"]
+    for k in ("iso_typ", "iso_worst", "iso_derived", "u9_m_typ", "u9_m_worst", "att_absmax", "att_absmax_m"):
+        assert _decimals(facts[k]) == 0, (k, facts[k])
+    texts = {"deck": " | ".join(_all_strings(deck["slides"]))}          # each deck string its own clause
+    wu = (DIR / "writeup.md").read_text()
+    texts["writeup"] = re.sub(r"\{\{fact:(\w+)\}\}", lambda m: str(facts.get(m.group(1), "")), wu)
+    reg = {x["id"]: x for x in yaml.safe_load((ROOT / "analysis/30_requirements/findings_register.yaml").read_text())["findings"]}
+    texts["R4"] = " ".join(" ".join(str(reg["R4"][k]).split()) for k in ("what", "evidence", "options"))
+    texts["BP-22"] = next(l for l in (ROOT / "docs/board-parameters.md").read_text().splitlines() if l.startswith("| BP-22 |"))
+    seen = 0
+    for name, t in texts.items():
+        nums = _isolation_figures(t)
+        seen += len(nums)
+        fine = [n for n in nums if "." in n]
+        assert not fine, f"{name}: isolation figures finer than whole dB: {fine[:6]}"
+    assert seen >= 8
+    # and they are the model's numbers
+    iso = J("overload.json")["isolation"]
+    assert f"{round(iso['tol_high']['at_margin_db']):.0f} worst case" in texts["BP-22"]
+    assert f"{round(iso['tol_high']['at_margin_db']):.0f} dB at the worst case" in " ".join(reg["R4"]["what"].split())
+
+
 def test_no_dbm_level_on_the_deck_or_in_the_report_has_two_decimals(built):
     facts, deck = built
     texts = list(_all_strings(deck["slides"]))

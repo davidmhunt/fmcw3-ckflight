@@ -93,8 +93,9 @@ against the 0.5 dB the cascade assumes. The PA's gain falls from {{fact:pa_gain_
 {{fact:tx_clamp}} C (its datasheet's curve), so a hot unit is short even with typical parts. At the maximum corner the PA
 reaches its 1 dB point and the port sees {{fact:tx_tol_high}} dBm ({{fact:tx_max_w}} W). With the splitter bound on the
 maximum the cascade gives a linear {{fact:tx_bound_high_lin}} dBm, but the PA is then {{fact:tx_bound_high_past}} dB past its 1 dB
-input point and compresses first (with its output at its 1 dB point the port gets {{fact:tx_at_pa_p1db_lo}} to
-{{fact:tx_at_pa_p1db_hi}} dBm): that row is unsettled, not a pass, and the low end sets the result. The PA input stays
+input point and compresses first. A compressed PA still delivers at least its 1 dB output power, so the port gets at least
+{{fact:tx_at_pa_p1db_lo}} dBm ({{fact:tx_at_pa_p1db_lo}} to {{fact:tx_at_pa_p1db_hi}} dBm at the PA's minimum and typical 1 dB
+point): those rows meet the minimum requirement, with the exact level unsettled, and the low end sets the result. The PA input stays
 {{fact:pa_abs_margin}} dB under its +5 dBm maximum in every case.
 
 ![Power at the TX antenna port in each case](build/tx_cases.png){width=70%}
@@ -140,7 +141,9 @@ the datasheet gives none and none is assumed (`rx_path.json` handover `lo_assump
 # 6. Overload and the antenna ports
 
 The leakage at the antenna port is {{fact:leak_typ}} dBm typical and {{fact:leak_high}} dBm at the worst case. That worst
-case leaves the splitter bound out: it assumes the PA output does not exceed the no-bound high corner
+case takes the highest TX power over the ambient, the maxima at {{fact:ov_tx_max_t}} C, as a linear level: there the PA is
+inside its 1 dB input point at its minimum 1 dB point and below its typical one, and compression would only lower it. It
+leaves the splitter bound out: it assumes the PA output does not exceed that no-bound high corner
 ({{fact:ov_pa_out_high}} dBm), because with the bound the PA would be up to {{fact:ov_bound_pa_past}} dB past its 1 dB point
 and its saturated power is unpublished. The LNA's
 absolute maximum (+{{fact:lna_absmax}} dBm) is reached at {{fact:att_absmax}} dB of attenuation between the TX port and a

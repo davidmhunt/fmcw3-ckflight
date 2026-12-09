@@ -8,7 +8,8 @@ The order (each model reads the files of the ones before it):
     build_stages, level_plan, passives      the loop: the stage table reads the passive checks (the DC-block loss), and the passive checks
                                             read the stage table and the levels (the power each part carries); repeated until none of
                                             the seven files of the loop changes
-    rx_path, overload, tx                   what reads the stage table and the levels, once
+    rx_path, tx, overload                   what reads the stage table and the levels, once (overload reads tx.json: the highest TX
+                                            power over temperature is tx.py's case)
 
 No flag     run every model, writing the committed data, and print each model's table.
 --check     run every model's own `--check` (build in memory, the model's checks, compare with the committed files); writes
@@ -46,7 +47,7 @@ import whatif  # noqa: E402
 
 PRE = ["coupler", "splitter"]
 LOOP = ["build_stages", "level_plan", "passives"]
-POST = ["rx_path", "overload", "tx"]
+POST = ["rx_path", "tx", "overload"]
 LOOP_FILES = [HERE / "stages.csv", HERE / "levels.csv", HERE / "level_plan.json", HERE / "passives.csv", HERE / "passives.json",
               HERE / "sim" / "passives.net", HERE / "sim" / "passives.asc"]
 # the inputs each model owns: the name of `--set` -> the models that read it

@@ -30,7 +30,7 @@ The passive parts at 5.8 GHz (`passives.py`, LTspice benches) feed the stage tab
 
 `run.py` runs `coupler.py` and `splitter.py`, then the loop `build_stages.py`, `level_plan.py`, `passives.py` until none of
 its seven files changes (the stage table reads the passive checks' DC-block loss; the passive checks read the power each part
-carries), then `rx_path.py`, `overload.py`, `tx.py`. `--from NAME` starts at a model; `--show` prints each model's tables
+carries), then `rx_path.py`, `tx.py`, `overload.py` (overload reads tx.json for the highest TX power over temperature). `--from NAME` starts at a model; `--show` prints each model's tables
 from the committed data. A whole run also writes `freshness.sha256.json`, the hash of every input named in `freshness.yaml`;
 `tools/build_report.py` compares it with the inputs now and names stale data. About two minutes.
 

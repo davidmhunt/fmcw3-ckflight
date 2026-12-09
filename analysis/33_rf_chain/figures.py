@@ -85,6 +85,12 @@ def L(name, file, path, unc, scale=1.0, neg=False):
     return R.V(name, file, path, "{:.%df}" % decimals_for(unc), scale, neg)
 
 
+def ISO(file, name, path):
+    """An isolation or a margin of the overload model: whole dB, as overload.json's uncertainty basis states (+-0.5 dB readings)."""
+    UNC[name] = U_OV
+    return R.V(name, file, path, "{:.0f}")
+
+
 def g(x, nd=1):
     return f"{float(x):.{nd}f}"
 
@@ -247,16 +253,18 @@ def facts():
     # overload
     o = "overload.json"
     R.V("iso_placeholder", o, ("inputs", "isolation_db"), "{:.0f}")
-    L("iso_typ", o, ("isolation", "typ", "at_margin_db"), U_OV)
-    L("iso_worst", o, ("isolation", "tol_high", "at_margin_db"), U_OV)
-    L("iso_derived", o, ("isolation", "tol_high", "derived_at_margin_db"), U_OV)
+    # isolation and its margins to 1 dB (overload.json inputs.uncertainty_basis: the gain block's graph readings, +-U_OV dB)
+    ISO(o, "iso_typ", ("isolation", "typ", "at_margin_db"))
+    ISO(o, "iso_worst", ("isolation", "tol_high", "at_margin_db"))
+    ISO(o, "iso_derived", ("isolation", "tol_high", "derived_at_margin_db"))
     L("leak_typ", o, ("handover", "leak_at_antenna_port_dbm", "typ"), U_OV)
     L("leak_high", o, ("handover", "leak_at_antenna_port_dbm", "high"), U_OV)
     L("ov_tx_high", o, ("leakage_p_tx_dbm", "tol_high"), U_TX)
-    R.V("ov_pa_out_high", o, ("tx", "high", "pa_out_dbm"), "{:.1f}")
+    R.V("ov_pa_out_high", o, ("tx_max", "pa_out_dbm"), "{:.1f}")
+    R.V("ov_tx_max_t", o, ("tx_max", "t_c"), "{:.0f}")
     R.V("ov_bound_pa_past", o, ("splitter_bound", "tx_bound_high_cold", "pa_past_p1db_db"), "{:.1f}")
-    L("u9_m_typ", o, ("rx", "rx_p1", "typ", "limiting_p1db", "margin_db"), U_OV)
-    L("u9_m_worst", o, ("rx", "rx_p1", "tol_high", "limiting_p1db", "margin_db"), U_OV)
+    ISO(o, "u9_m_typ", ("rx", "rx_p1", "typ", "limiting_p1db", "margin_db"))
+    ISO(o, "u9_m_worst", ("rx", "rx_p1", "tol_high", "limiting_p1db", "margin_db"))
     u9 = next(s_ for s_ in OVJ["rx"]["rx_p1"]["tol_high"]["stages"] if s_["refdes"] == "U9")
     UNC["u9_ip1_worst"] = U_OV
     R.D("u9_ip1_worst", g(u9["ip1db_in_dbm"]), "rx.rx_p1.tol_high.stages[U9].ip1db_in_dbm", o)
@@ -594,7 +602,8 @@ def tables():
     write("tx_cases.csv", ["Case", "VCO (dBm)", "PA gain (dB)", "PA input (dBm)", "At the port (dBm)", "Margin (dB)", "Result"],
           [[names[c], g(v["vco_dbm"]), g(v["pa_gain_db"]), g(v["pa_in_dbm"]), tx_port(v),
             g(TXJ["judged"][c]["margin_db"]) + (" (linear)" if v.get("linear_overstated") else ""),
-            {"pass": MEETS, "fail": GAP, "unsettled": UNSETTLED}.get(TXJ["judged"][c]["status"], TXJ["judged"][c]["status"])]
+            {"pass": MEETS, "fail": GAP, "unsettled": UNSETTLED}.get(TXJ["judged"][c]["status"], TXJ["judged"][c]["status"])
+            + (f" ({TXJ['judged'][c]['label']})" if TXJ["judged"][c].get("label") else "")]
            for c, v in {**TXJ["cases"], **TXJ["bound_cases"]}.items()])
     p = RXJ["paths"]["rx_p1"]
     write("rx_cases.csv", ["Case", "Front-end gain (dB)", "Mixer core gain (dB)", "Gain to the mixer output (dB)", "NF both sidebands (dB)", "NF counted once (dB)"],
@@ -687,7 +696,7 @@ def deck():
         f"Leakage at the antenna port {F['leak_typ']} dBm typical, {F['leak_high']} dBm worst; isolation for a 3 dB margin {F['iso_typ']} dB typical, {F['iso_worst']} dB worst.",
         f"A 3 dB margin to the input 1 dB point of every stage (U9 down to {F['u9_ip1_worst']} dBm on its curves at 3.06 V, 0 to 70 C).",
         f"{F['u9_m_worst']} dB at the worst case; {F['iso_derived']} dB of isolation if the mixer's 1 dB point is the lowest derived (its bias is unknown).",
-        f"Method 5: Overload, slide @@m5@@. Without the splitter bound: the PA output taken at most {F['ov_pa_out_high']} dBm (with the bound it is {F['ov_bound_pa_past']} dB past compression).",
+        f"Method 5: Overload, slide @@m5@@. TX at its maximum over the ambient ({F['ov_tx_max_t']} C, linear), without the splitter bound: PA output at most {F['ov_pa_out_high']} dBm (with the bound it is {F['ov_bound_pa_past']} dB past compression).",
         f"Antennas with {F['iso_worst']} dB (or {F['iso_derived']}) of isolation; less PA drive (each dB is a dB of margin); a 3 dB pad at each receive port (3 dB of noise figure).",
         f"Make {F['iso_worst']} dB the isolation the antenna design must reach; at bring-up keep the TX on a rated 50 ohm load first.",
         f"Open: your decision (decision {D['overload']})."),
@@ -920,11 +929,11 @@ def deck():
                      "widths": [1.6, 3.6, 1.4, 1.9, 1.0, 1.6, 1.5], "sources": "analysis/33_rf_chain/stages.csv"})
     add("b_levels", {"layout": "table", "title": "TX, LO and PLL input at every level-model corner", "size": 10, "max_h": 4.6, "table": "levels_deck.csv",
                      "widths": [2.8, 1.5, 1.5, 1.3, 1.1, 1.5, 1.4, 1.1],
-                     "note": "The level model takes the same six cases as the TX analysis (minimum and maximum figures at 25 C, 70 C, the clamped local temperature and 0 C), and each of the five non-typical ones again with the splitter bound on top; the worst case is the worst row. The pads, balun, DC blocks and Z1 are 25 C figures; its TX column keeps the stage table's 0.5 dB coupler loss. '(linear)': the PA is past its 1 dB point, the level is overstated and unsettled. The TX analysis of record is the next slide.",
+                     "note": "The level model takes the same six cases as the TX analysis (minimum and maximum figures at 25 C, 70 C, the clamped local temperature and 0 C), and each of the five non-typical ones again with the splitter bound on top; the worst case is the worst row. The pads, balun, DC blocks and Z1 are 25 C figures; its TX column keeps the stage table's 0.5 dB coupler loss. '(linear)': the PA is past its 1 dB point and the level is overstated (TX: at least the PA's 1 dB output power; LO: unsettled). The TX analysis of record is the next slide.",
                      "sources": "analysis/33_rf_chain/level_plan.json (boards.2rx tx, lo, pll, three_cases)"})
     add("b_tx", {"layout": "table", "title": "TX power at the port in every case", "size": 10, "max_h": 4.6, "table": "tx_cases.csv",
                  "widths": [2.4, 0.9, 1.1, 1.1, 3.0, 1.3, 2.0],
-                 "note": f"The 'maximum + bound' rows put the PA up to {F['tx_bound_high_past']} dB past its 1 dB input point: their level is linear and overstated, the PA compresses first (at its 1 dB output point the port gets {F['tx_at_pa_p1db_lo']} to {F['tx_at_pa_p1db_hi']} dBm), so they are unsettled; the low end sets the result.",
+                 "note": f"The 'maximum + bound' rows put the PA up to {F['tx_bound_high_past']} dB past its 1 dB input point: their linear level is overstated, but a compressed PA still gives at least its 1 dB output power ({F['tx_at_pa_p1db_lo']} to {F['tx_at_pa_p1db_hi']} dBm at the port), so they meet the minimum; the exact level is unsettled. The low end sets the result.",
                  "sources": "analysis/33_rf_chain/tx.json (cases, bound_cases, judged, three_cases)"})
     add("b_rx", {"layout": "table", "title": "Receive gain and noise figure in every case", "size": 11, "max_h": 4.0, "table": "rx_cases.csv",
                  "widths": [1.8, 2.0, 2.0, 2.4, 2.2, 2.0], "sources": "analysis/33_rf_chain/rx_path.json (paths.rx_p1)"})
