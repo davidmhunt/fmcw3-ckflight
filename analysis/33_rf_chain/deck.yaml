@@ -100,7 +100,7 @@ slides:
     - 'Method 2: Splitter'
     - TX, LO, PLL input
   - - Coupler Z1, coupled port
-    - -21.61 to -19.84 dB with line loss, over mesh, mask and band
+    - -21.6 to -19.8 dB with line loss, over mesh, mask and band
     - 'Method 3: Coupler'
     - LO
   - - Gain block
@@ -655,7 +655,7 @@ slides:
     title: Everything else checked
     why: PA input, LNA maximum at the placeholder, pull-up power, Z1 through loss
     boards:
-      text: PA input 11.5 dB under its maximum
+      text: PA input 4.5 dB under its maximum
     change: Meets
     bought:
       text: No action
@@ -978,15 +978,15 @@ slides:
   - Margin
   rows:
   - - PA input against its maximum
-    - -6.5 dBm worst (highest corner)
+    - +0.5 dBm worst (maximum corner with the splitter bound)
     - +5 dBm (PA datasheet)
-    - 11.5 dB
+    - 4.5 dB
   - - LNA input against its absolute maximum
-    - -9.8 dBm worst at the placeholder isolation
+    - '-9.8 dBm worst at the placeholder isolation (no splitter bound: the PA compresses first)'
     - +1 dBm (LNA datasheet)
     - 10.8 dB
   - - Mixer pull-up dissipation
-    - 45 mW worst
+    - 45 mW worst (the mixer's own 100 ohm loads share the current)
     - 62.5 mW at 70 C (resistor rating)
     - 18 mW
   - - Coupler Z1 through loss

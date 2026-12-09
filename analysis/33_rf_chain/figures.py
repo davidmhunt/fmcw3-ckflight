@@ -99,6 +99,7 @@ def g(x, nd=1):
 U_TX = TXJ["uncertainty"]["rss_db"]                                   # source disagreements of the TX cascade, in quadrature
 U_OV = OVJ["inputs"]["uncertainty_db"]                                # the gain block's graph readings (overload)
 U_CPL = CPJ["uncertainty"]["mesh_spread_coupling_db_5p8"]             # mesh spread of the field solve
+U_DIR = CPJ["uncertainty"]["mesh_spread_directivity_db_5p8"]          # mesh spread of Z1's directivity (and so of its isolation)
 U_LO = math.hypot(U_TX, U_CPL)                                        # LO = TX path to the PA output + Z1 coupling
 U_RX = 0.5                                                            # receive gains and noise figures: graph readings of +-0.2 to 0.5 dB (stages.csv)
 
@@ -136,8 +137,13 @@ def facts():
     L("tx_z1", t, ("variants", "z1_openems", "sma_dbm"), U_TX)
     R.V("pa_gain_typ", t, ("cases", "typ", "pa_gain_db"), "{:.1f}")
     R.V("pa_gain_hot", t, ("cases", "temp_low", "pa_gain_db"), "{:.1f}")
-    R.V("pa_in_worst", t, ("cases", "max_25", "pa_in_dbm"), "{:.1f}")
-    R.D("pa_abs_margin", g(min(c["pa_margin_abs_in_db"] for c in TXJ["cases"].values())), "lowest PA input margin to +5 dBm over the cases", t)
+    # the PA input at its worst case: the highest over every case, the splitter bound included (the input is ahead of the PA, so the
+    # linear cascade holds there even where the PA itself compresses)
+    all_tx = {**TXJ["cases"], **TXJ["bound_cases"]}
+    pa_hi = max(all_tx, key=lambda k: all_tx[k]["pa_in_dbm"])
+    UNC.update(pa_in_worst=U_TX, pa_abs_margin=U_TX)
+    R.D("pa_in_worst", f"{all_tx[pa_hi]['pa_in_dbm']:+.1f}", f"highest pa_in_dbm over cases and bound_cases ({pa_hi})", t)
+    R.D("pa_abs_margin", g(min(c["pa_margin_abs_in_db"] for c in all_tx.values())), "lowest PA input margin to +5 dBm over cases and bound_cases", t)
     R.V("h2_dbc", t, ("harmonics", "h2", "ceiling_dbc"), "{:.0f}")
     R.V("h3_dbc", t, ("harmonics", "h3", "ceiling_dbc"), "{:.0f}")
     R.V("h2_vco", t, ("harmonics", "h2", "vco_harmonic_dbc"), "{:.0f}")
@@ -220,6 +226,10 @@ def facts():
     R.V("z1_drop", c, ("lo_drop_from_pa_output_db", "5.80"), "{:.0f}")
     R.V("lo_route", c, ("lo_path", "total_db"), "{:.1f}")
     R.V("line_loss", c, ("line_loss", "db"), "{:.2f}")
+    # Z1's coupled port with its line loss (stage table): typical and the range over mesh, mask and band, rounded to the mesh spread
+    for k, col in (("z1_cpl_stage", "gain_db"), ("z1_cpl_stage_lo", "gain_min_db"), ("z1_cpl_stage_hi", "gain_max_db")):
+        UNC[k] = U_CPL
+        R.D(k, g(ST["coupler_cpl"][col], decimals_for(U_CPL)), f"stages.csv coupler_cpl {col}, to the coupler's mesh spread", "stages.csv")
     R.D("z1_vs_name", g(CPJ["lo_drop_from_pa_output_db"]["5.80"] - CPJ["nominal_coupling_db"], 0), "LO drop at 5.8 GHz - nominal coupling", c)
     # the receive path
     rp = "rx_path.json"
@@ -572,11 +582,17 @@ def tables():
              "coupler_cpl": "coupler Z1, coupled port", "lo_vias": "LO track and vias to the mixer sheet", "pad_lo": "6 dB pad on the LO",
              "balun_lo": "LO balun", "p1_lna": "LNA, receive path 1", "p1_gain": "gain block, receive path 1", "p1_balun": "RF balun, receive path 1",
              "mixer": "mixer, RF to IF"}
+    # computed rows are rounded to what their model allows: the coupler's coupled port and the LO route to its mesh spread, the splitter's
+    # bound to 0.1 dB as quoted elsewhere (its matched figure stays at 0.01 dB, set by the 1 % resistors)
+    nd_of = {"coupler_cpl": decimals_for(U_CPL), "lo_vias": decimals_for(U_CPL)}
+    nd_rng = {"split_tx": 1, "split_pll": 1, **nd_of}
     for sid, name in names.items():
         r = ST[sid]
-        typ = r["gain_db"] or r["out_level_dbm"]
-        rng = f"{r['gain_min_db'] or r['out_level_min_dbm'] or '-'} to {r['gain_max_db'] or r['out_level_max_dbm'] or '-'}"
-        rows.append([r["refdes"], name, typ, rng, r["nf_db"] or "-", r["op1db_dbm"] or "-", r["data_basis"]])
+        rnd = lambda x, nd: g(x, nd) if (x and nd is not None) else x  # noqa: E731
+        typ = rnd(r["gain_db"] or r["out_level_dbm"], nd_of.get(sid))
+        lo_, hi_ = (rnd(r[a] or r[b], nd_rng.get(sid)) for a, b in (("gain_min_db", "out_level_min_dbm"), ("gain_max_db", "out_level_max_dbm")))
+        rng = f"{lo_ or '-'} to {hi_ or '-'}"
+        rows.append([r["refdes"], name, typ, rng, rnd(r["nf_db"], nd_of.get(sid)) or "-", r["op1db_dbm"] or "-", r["data_basis"]])
     write("stages_deck.csv", ["Refdes", "Stage", "Typical (dB or dBm)", "Minimum to maximum", "NF (dB)", "Output 1 dB point (dBm)", "Basis"], rows)
     rows = []
     for c, w in (("typ", "typical, 25 C"), ("low", "minimum, 25 C"), ("low_hot", f"minimum, {F['t_hot']} C"), ("low_local", f"minimum, {F['tx_clamp']} C local"),
@@ -591,7 +607,9 @@ def tables():
     write("levels_deck.csv", ["Corner", "TX at the port (dBm)", "LO at the mixer (dBm)", "LO margin (dB)", "LO", "PLL input (dBm)", "PLL margin (dB)", "PLL"], rows)
     hc = CPJ["cases"][CPJ["headline_case"]]
     write("coupler_spots.csv", ["Frequency (GHz)", "Coupling (dB)", "With line loss (dB)", "Directivity (dB)", "Isolation (dB)", "Through loss (dB)", "LO drop from the PA (dB)"],
-          [[k, g(v["coupling_db"]), g(v["coupling_with_line_loss_db"]), g(v["directivity_db"]), g(v["isolation_db"]), f"{v['through_loss_db']:.2f}",
+          # directivity and isolation to whole dB: the directivity's mesh spread is over 1 dB (coupler.json uncertainty)
+          [[k, g(v["coupling_db"]), g(v["coupling_with_line_loss_db"]), g(v["directivity_db"], decimals_for(U_DIR)), g(v["isolation_db"], decimals_for(U_DIR)),
+            f"{v['through_loss_db']:.2f}",
             g(CPJ["lo_drop_from_pa_output_db"][k])] for k, v in hc["spots"].items()])
     names = {"typ": "typical", "min_25": "minimum, 25 C", "max_25": "maximum, 25 C", "tol_low": f"minimum, {F['t_hot']} C",
              "temp_low": f"minimum, {F['tx_clamp']} C local", "tol_high": f"maximum, {F['t_cold']} C"}
@@ -816,7 +834,7 @@ def deck():
         ["PA gain", f"{ST['pa']['gain_min_db']} to {ST['pa']['gain_max_db']} dB, typical {ST['pa']['gain_db']}; {F['pa_gain_hot']} dB at {F['tx_clamp']} C", "PA datasheet, pages 2 and 5", "TX, LO, leakage"],
         ["Pads", f"3 dB pad {ST['pad_tx']['gain_min_db']} to {ST['pad_tx']['gain_max_db']} dB; 6 dB pad {ST['pad_lo']['gain_min_db']} to {ST['pad_lo']['gain_max_db']} dB", "pad datasheets", "TX, LO"],
         ["Splitter arm", f"{F['split_tx_lo']} to {F['split_tx_hi']} dB with any load at the PLL pin", "Method 2: Splitter", "TX, LO, PLL input"],
-        ["Coupler Z1, coupled port", f"{ST['coupler_cpl']['gain_min_db']} to {ST['coupler_cpl']['gain_max_db']} dB with line loss, over mesh, mask and band", "Method 3: Coupler", "LO"],
+        ["Coupler Z1, coupled port", f"{F['z1_cpl_stage_lo']} to {F['z1_cpl_stage_hi']} dB with line loss, over mesh, mask and band", "Method 3: Coupler", "LO"],
         ["Gain block", f"supply {F['gb_pin_lo']} to {F['gb_pin_hi']} V at the pin; 1 dB point down to {F['u9_ip1_worst']} dBm in", "gain block datasheet curves", "overload, receive gain"],
         ["Mixer bias", "VSET over the plotted 2 to 5 V; outputs below the asked bias", "mixer datasheet curves", "receive gain, noise, overload"],
         ["Ambient and local", f"{F['t_cold']} to {F['t_hot']} C; local temperature clamped at {F['tx_clamp']} C", "requirements; power analysis", "every check"],
@@ -902,9 +920,9 @@ def deck():
     for key in ORDER[:-1]:
         add(key, keys_items[key])
     rest_rows = [
-        ["PA input against its maximum", f"{F['pa_in_worst']} dBm worst (highest corner)", "+5 dBm (PA datasheet)", f"{F['pa_abs_margin']} dB"],
-        ["LNA input against its absolute maximum", f"{F['leak_high']} dBm worst at the placeholder isolation", f"+{F['lna_absmax']} dBm (LNA datasheet)", f"{F['lna_abs_margin']} dB"],
-        ["Mixer pull-up dissipation", f"{F['pullup_mw']} mW worst", f"{F['pullup_rating_mw']} mW at {F['t_hot']} C (resistor rating)", f"{float(F['pullup_rating_mw']) - float(F['pullup_mw']):.0f} mW"],
+        ["PA input against its maximum", f"{F['pa_in_worst']} dBm worst (maximum corner with the splitter bound)", "+5 dBm (PA datasheet)", f"{F['pa_abs_margin']} dB"],
+        ["LNA input against its absolute maximum", f"{F['leak_high']} dBm worst at the placeholder isolation (no splitter bound: the PA compresses first)", f"+{F['lna_absmax']} dBm (LNA datasheet)", f"{F['lna_abs_margin']} dB"],
+        ["Mixer pull-up dissipation", f"{F['pullup_mw']} mW worst (the mixer's own 100 ohm loads share the current)",f"{F['pullup_rating_mw']} mW at {F['t_hot']} C (resistor rating)", f"{float(F['pullup_rating_mw']) - float(F['pullup_mw']):.0f} mW"],
         ["Coupler Z1 through loss", f"{F['z1_through']} dB with its line loss", "0.5 dB the TX cascade assumes", f"{0.5 - float(F['z1_through']):.1f} dB"]]
     add("rest", {"layout": "table", "title": "The rest meets its limits", "tag": TAG_TX, "size": 12, "max_h": 4.6,
                  "head": ["Check", "Result", "Limit", "Margin"], "rows": rest_rows, "widths": [3.2, 3.8, 3.0, 2.6],

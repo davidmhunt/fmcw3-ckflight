@@ -817,7 +817,7 @@ def test_lna_absolute_maximum_rule_is_tx_power_less_the_rating(ov):
     p_hi = ov["leakage_p_tx_dbm"]["tol_high"]
     assert r["attenuation_for_abs_max_db"] == pytest.approx(p_hi - 1.0, abs=1e-9)
     assert r["attenuation_for_abs_max_with_margin_db"] == pytest.approx(p_hi - 1.0 + 3.0, abs=1e-9)
-    # the PA's 0.86 W: 10^(dBm/10) mW
+    # the TX load in watts at the highest TX over temperature (about 1 W): 10^(dBm/10) mW
     assert r["tx_load_w"] == pytest.approx(10 ** (p_hi / 10) / 1000, rel=1e-3)
     # the attenuation that keeps the LNA linear exceeds the one that only protects it
     assert r["attenuation_for_lna_linear_db"] > r["attenuation_for_any_abs_max_db"] > r["attenuation_for_abs_max_db"]

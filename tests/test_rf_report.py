@@ -242,6 +242,153 @@ def test_isolation_and_its_margins_are_quoted_to_whole_db(built):
     assert f"{round(iso['tol_high']['at_margin_db']):.0f} dB at the worst case" in " ".join(reg["R4"]["what"].split())
 
 
+def _equals_at_quoted_decimals(text, x):
+    """A quoted fact equals the model's number at the decimals it is quoted to."""
+    d = _decimals(text)
+    return abs(float(text) - x) <= 0.5 * 10 ** -d + 1e-9
+
+
+def _worst_case_spec():
+    """Each fact the report calls a worst case (or the end of a range over the cases), with the set it is the extreme of.
+    ALL: the extreme over every computed case (datasheet corners, temperature cases, the splitter bound). EXCLUDED: an extreme over a
+    stated subset, with the reason and the words of the writeup that state it."""
+    tx = J("tx.json")
+    all_tx = {**tx["cases"], **tx["bound_cases"]}
+    lp = J("level_plan.json")["boards"]["2rx"]
+    lo, pll = lp["lo"]["on"], lp["pll"]["corners"]
+    rx = J("rx_path.json")
+    p = rx["paths"]["rx_p1"]
+    ov = J("overload.json")
+    ovc = ov["rx"]["rx_p1"]
+    t_lo, t_hi = tx["inputs"]["ambient_cold_c"], tx["inputs"]["ambient_hot_c"]
+    amb = {k: v for k, v in tx["cases"].items() if t_lo <= v["t_c"] <= t_hi}            # no bound, over the ambient
+    stage = lambda c, ref: next(s for s in ovc[c]["stages"] if s["refdes"] == ref)  # noqa: E731
+    shared = {k: v for k, v in rx["dc"]["cases"].items() if k.endswith("_shared")}
+    ALL = {
+        "tx_worst": min(v["sma_dbm"] for v in tx["judged"].values()),
+        "tx_margin_worst": -min(v["margin_db"] for v in tx["judged"].values()),
+        "pa_in_worst": max(v["pa_in_dbm"] for v in all_tx.values()),
+        "pa_abs_margin": min(v["pa_margin_abs_in_db"] for v in all_tx.values()),
+        "lo_worst": min(v["p_mixer_pins_dbm"] for v in lo.values()),
+        "lo_worst_margin": min(v["margin_db"] for v in lo.values()),
+        "lo_bound_high_cold": max(v["p_mixer_pins_dbm"] for v in lo.values()),      # the top of the LO span
+        "rfin_worst": min(v["rfin_dbm"] for v in pll.values()),
+        "rfin_worst_margin": min(v["margin_db"] for v in pll.values()),
+        "rfin_bound_high": max(v["rfin_dbm"] for v in pll.values()),                # the top of the PLL input span
+        "rx_gain_lo": min(v["gain_to_mixer_output_db"] for v in p.values()),
+        "rx_gain_hi": max(v["gain_to_mixer_output_db"] for v in p.values()),
+        "rx_nf_hi": max(v["nf_both_sidebands_db"] for v in p.values()),
+        "mix_nf_hi": max(v["nf_ssb_db"] for v in rx["mixer_bounds"].values()),
+        "split_tx_lo": J("splitter.json")["tx"]["min_db"],
+        "split_tx_hi": J("splitter.json")["tx"]["max_db"],
+    }
+    bound_out = "leaves the splitter bound out"
+    amb_words = "the worst over tolerance, supply, the splitter bound and the ambient"
+    iso_ph = ov["inputs"]["isolation_db"]
+    EXCLUDED = {
+        # overload and the LNA's maximum: the splitter bound's high end has the PA past compression (its saturated power unpublished)
+        "iso_worst": (max(v["at_margin_db"] for v in ov["isolation"].values()), bound_out),
+        # (the low case tol_low carries the stages only: the lowest TX and gain, the far side of every margin)
+        "u9_m_worst": (min(v["limiting_p1db"]["margin_db"] for v in ovc.values() if "limiting_p1db" in v), bound_out),
+        "u9_ip1_worst": (min(stage(c, "U9")["ip1db_in_dbm"] for c in ovc), bound_out),
+        "lna_abs_margin": (min(stage(c, "U11")["margin_abs_db"] for c in ovc), bound_out),
+        "ov_tx_high": (max(v["sma_dbm"] for v in tx["cases"].values()), bound_out),
+        # the handover: over the ambient, without the bound
+        "ho_tx_low": (min(v["sma_dbm"] for v in amb.values()), "over the ambient and without the splitter bound"),
+        "ho_tx_high": (max(v["sma_dbm"] for v in amb.values()), "over the ambient and without the splitter bound"),
+        # named subsets: the worst over the ambient (the local-temperature worst is quoted beside it), the LO without the bound
+        "tx_worst_amb": (min(v["sma_dbm"] for k, v in tx["judged"].items() if all_tx[k]["t_c"] <= t_hi), amb_words),
+        "tx_margin_worst_amb": (-min(v["margin_db"] for k, v in tx["judged"].items() if all_tx[k]["t_c"] <= t_hi), amb_words),
+        "lo_worst_amb": (min(v["p_mixer_pins_dbm"] for k, v in lo.items() if not k.endswith("_local")), amb_words),
+        "lo_worst_amb_margin": (min(v["margin_db"] for k, v in lo.items() if not k.endswith("_local")), amb_words),
+        "rfin_worst_amb": (min(v["rfin_dbm"] for k, v in pll.items() if not k.endswith("_local")), amb_words),
+        "rfin_worst_amb_margin": (min(v["margin_db"] for k, v in pll.items() if not k.endswith("_local")), amb_words),
+        "leak_high": (max(v["sma_dbm"] for v in amb.values()) - iso_ph, "over the ambient and without the splitter bound"),
+        "leak_low": (min(v["sma_dbm"] for v in amb.values()) - iso_ph, "over the ambient and without the splitter bound"),
+        "rx_lo_worst_nb": (min(v["p_mixer_pins_dbm"] for k, v in lo.items() if not k.startswith("bound")), "without the splitter bound"),
+        # the mixer's DC point: the pull-up-alone rows leave out the mixer's own 100 ohm loads the datasheet states
+        "mix_dc_lo": (min(v["v_out"] for v in shared.values()), "pull-up-alone rows leave those loads out"),
+        "pullup_mw": (1000 * max(v["p_pullup_w"] for v in shared.values()), "pull-up-alone rows leave those loads out"),
+        # the maximum corner by name; the bound's high end is quoted beside it as compressed
+        "tx_max_w": (max(v["sma_w"] for v in tx["cases"].values()), "With the splitter bound on the\nmaximum"),
+    }
+    # the facts named like a worst case or a range end that are neither: a named corner, the words of a verdict, an input range
+    NOT_EXTREMES = {"tx_at_pa_p1db_lo", "tx_at_pa_p1db_hi", "lo_at_pa_p1db_lo", "lo_at_pa_p1db_hi", "rfin_worst_verdict", "lo_worst_verdict",
+                    "split_pll_lo", "split_pll_hi", "z1_band_lo", "z1_band_hi", "gb_pin_lo", "gb_pin_hi", "delay_lo", "delay_hi",
+                    "z1_cpl_stage_lo", "z1_cpl_stage_hi", "ov_tx_max_t"}
+    return ALL, EXCLUDED, NOT_EXTREMES
+
+
+def test_every_worst_case_the_report_quotes_is_the_extreme_over_all_computed_cases(built):
+    """Audit rule: a worst case is the extreme over every computed case (cases, bound_cases and the temperature cases). A fact
+    named like a worst case or a range end is either checked against that extreme, or on the exclusion list with its reason
+    stated in the writeup, or listed as not an extreme (a named corner, the words of a verdict)."""
+    facts, _ = built
+    ALL, EXCLUDED, NOT_EXTREMES = _worst_case_spec()
+    for k, x in ALL.items():
+        assert _equals_at_quoted_decimals(facts[k], x), f"{k} = {facts[k]}, the extreme over all cases is {x:.3f}"
+    wu = (DIR / "writeup.md").read_text()
+    for k, (x, words) in EXCLUDED.items():
+        assert _equals_at_quoted_decimals(facts[k], x), f"{k} = {facts[k]}, the extreme over its stated subset is {x:.3f}"
+        assert words in wu, f"{k}: the exclusion ({words!r}) is not stated in the writeup"
+    named = re.compile(r"worst|abs_margin|_lo$|_hi$|^leak_(high|low)$|^ho_tx_|^ov_tx_|^pullup_mw$|^mix_dc_lo$|_max_w$")
+    unclassified = sorted(k for k in facts if named.search(k) and k not in ALL and k not in EXCLUDED and k not in NOT_EXTREMES)
+    assert not unclassified, f"worst-case facts not checked against the extreme over the cases nor excluded with a reason: {unclassified}"
+
+
+def test_the_pa_input_is_judged_at_the_splitter_bound_maximum(built):
+    """The PA input's worst case is the maximum corner with the splitter bound (the pad ahead of the PA is linear), not the
+    no-bound maximum, and its margin to the +5 dBm absolute maximum is the one the deck and the writeup quote."""
+    facts, deck = built
+    tx = J("tx.json")
+    b = tx["bound_cases"]
+    hi = max({**tx["cases"], **b}.values(), key=lambda v: v["pa_in_dbm"])
+    assert hi is b["bound_max_25"] or hi is b["bound_tol_high"]
+    assert hi["pa_margin_abs_in_db"] == pytest.approx(5.0 - hi["pa_in_dbm"], abs=1e-3)
+    assert float(facts["pa_in_worst"]) == pytest.approx(hi["pa_in_dbm"], abs=0.05)
+    assert float(facts["pa_abs_margin"]) == pytest.approx(5.0 - hi["pa_in_dbm"], abs=0.05)
+    deck_text = " | ".join(_all_strings(deck["slides"]))
+    assert f"PA input {facts['pa_abs_margin']} dB under its maximum" in deck_text
+    assert f"{facts['pa_in_worst']} dBm worst (maximum corner with the splitter bound)" in deck_text
+    assert "in every case" not in re.sub(r"\s+", " ", (DIR / "writeup.md").read_text()).split("pa_abs_margin")[1][:40]
+
+
+def _coupler_spread():
+    u = J("coupler.json")["uncertainty"]
+    return u["mesh_spread_coupling_db_5p8"], u["mesh_spread_directivity_db_5p8"]
+
+
+def test_coupler_figures_are_quoted_to_their_mesh_spread(built):
+    """The coupler's coupling carries the decimals of its mesh spread (0.5 dB: one), its directivity and isolation those of the
+    directivity's spread (over 1 dB: none), in the facts, the corners row, the stage table and both coupler tables."""
+    facts, deck = built
+    u_cpl, u_dir = _coupler_spread()
+    n_cpl, n_dir = (max(0, -math.floor(math.log10(u))) for u in (u_cpl, u_dir))
+    unc = json.loads((BUILD / "uncertainty.json").read_text())
+    for k in ("z1_cpl", "z1_mask_thick", "z1_mask_thin", "z1_cpl_stage", "z1_cpl_stage_lo", "z1_cpl_stage_hi"):
+        assert k in unc and _decimals(facts[k]) <= n_cpl, (k, facts[k])
+    for k in ("z1_dir", "z1_dir_mask"):
+        assert _decimals(facts[k]) <= n_dir, (k, facts[k])
+    st = stages()["coupler_cpl"]
+    assert _equals_at_quoted_decimals(facts["z1_cpl_stage_lo"], float(st["gain_min_db"]))
+    assert _equals_at_quoted_decimals(facts["z1_cpl_stage_hi"], float(st["gain_max_db"]))
+    corner = next(r for s in deck["slides"] if s.get("rows") for r in s["rows"] if isinstance(r, list) and r and r[0] == "Coupler Z1, coupled port")
+    for n in re.findall(r"-?\d+\.\d+", corner[1]):
+        assert _decimals(n) <= n_cpl, corner[1]
+    row = next(r for r in csv.reader((BUILD / "stages_deck.csv").open()) if r[1] == "coupler Z1, coupled port")
+    for n in re.findall(r"-?\d+\.\d+", row[2] + " " + row[3]):
+        assert _decimals(n) <= n_cpl, row
+    for t, cpl_cols, dir_cols in (("coupler_spots.csv", ("Coupling (dB)", "With line loss (dB)"), ("Directivity (dB)", "Isolation (dB)")),
+                                  ("m_coupler.csv", ("Coupling at 5.8 GHz (dB)",), ("Directivity (dB)",))):
+        rows = list(csv.DictReader((BUILD / t).open()))
+        assert rows
+        for r in rows:
+            for c in cpl_cols:
+                assert _decimals(r[c]) <= n_cpl, (t, c, r[c])
+            for c in dir_cols:
+                assert _decimals(r[c]) <= n_dir, (t, c, r[c])
+
+
 def test_no_dbm_level_on_the_deck_or_in_the_report_has_two_decimals(built):
     facts, deck = built
     texts = list(_all_strings(deck["slides"]))

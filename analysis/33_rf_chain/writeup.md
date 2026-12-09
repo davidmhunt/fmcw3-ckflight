@@ -95,8 +95,9 @@ reaches its 1 dB point and the port sees {{fact:tx_tol_high}} dBm ({{fact:tx_max
 maximum the cascade gives a linear {{fact:tx_bound_high_lin}} dBm, but the PA is then {{fact:tx_bound_high_past}} dB past its 1 dB
 input point and compresses first. A compressed PA still delivers at least its 1 dB output power, so the port gets at least
 {{fact:tx_at_pa_p1db_lo}} dBm ({{fact:tx_at_pa_p1db_lo}} to {{fact:tx_at_pa_p1db_hi}} dBm at the PA's minimum and typical 1 dB
-point): those rows meet the minimum requirement, with the exact level unsettled, and the low end sets the result. The PA input stays
-{{fact:pa_abs_margin}} dB under its +5 dBm maximum in every case.
+point): those rows meet the minimum requirement, with the exact level unsettled, and the low end sets the result. The PA input is at
+most {{fact:pa_in_worst}} dBm (the maximum corner with the splitter bound; the pad ahead of the PA is linear, so this level holds
+even where the PA compresses), {{fact:pa_abs_margin}} dB under its +5 dBm maximum.
 
 ![Power at the TX antenna port in each case](build/tx_cases.png){width=70%}
 
@@ -131,7 +132,9 @@ The noise figure counts the front end's noise at both the signal and the image s
 (F = 2 F_fe + (F_mixer - 2) / G_fe), {{fact:rx_bsb_add}} dB above the single count at the typical case. The gain blocks run at
 {{fact:gb_pin_lo}} to {{fact:gb_pin_hi}} V, below their 3.0 V minimum at the low end; the sheet's curves give
 {{fact:gb_dgain}} dB of gain there (R13). The mixer outputs sit at {{fact:mix_dc_typ}} V typical ({{fact:mix_dc_lo}} V at the
-lowest 5 V) against {{fact:mix_dc_min}} V; the pull-ups dissipate {{fact:pullup_mw}} mW against {{fact:pullup_rating_mw}} mW. The IF
+lowest 5 V) against {{fact:mix_dc_min}} V; the pull-ups dissipate at most {{fact:pullup_mw}} mW against {{fact:pullup_rating_mw}} mW.
+Both figures count the mixer's own 100 ohm loads to the supply (its datasheet, p24), which share the {{fact:leg_ma}} mA leg current; the
+model's pull-up-alone rows leave those loads out, a case the datasheet rules out, and are not used. The IF
 network sees a {{fact:thev_ohm}} ohm differential source. Every gain and noise figure here, and in the handover, is at the
 mixer's LO of {{fact:rx_lo_assumed}} dBm (its Table 1); below its {{fact:lo_min}} dBm minimum, where the worst-case LO lies,
 the datasheet gives none and none is assumed (`rx_path.json` handover `lo_assumption`).
@@ -177,7 +180,10 @@ third-stage supply.
 
 The data files are the `handover` blocks of `rx_path.json` (gain and noise figure to the mixer output and the Thevenin source)
 and `overload.json` (leakage level and delay, with their bounds: the lowest and highest TX power over {{fact:t_cold}} to
-{{fact:t_hot}} C, {{fact:ho_tx_low}} and {{fact:ho_tx_high}} dBm, with the receive gains of the same direction); the delay is assumed ({{fact:delay_lo}} to {{fact:delay_hi}}
+{{fact:t_hot}} C, {{fact:ho_tx_low}} and {{fact:ho_tx_high}} dBm, with the receive gains of the same direction). These bounds
+are over the ambient and without the splitter bound: the PA at its clamped local temperature
+({{fact:tx_temp_low}} dBm) and the bound (down to {{fact:tx_worst}} dBm) would take the low end lower, and at the bound's high end
+the PA compresses, so no level is given for it. The delay is assumed ({{fact:delay_lo}} to {{fact:delay_hi}}
 ns, {{fact:delay_typ}} ns typical).
 
 # 9. Findings

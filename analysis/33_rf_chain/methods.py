@@ -313,7 +313,7 @@ def group_stage_table(C, pos):
         ("Inputs", [f"VCO U10 {C.ST['vco']['out_level_dbm']} dBm typical ({C.ST['vco']['out_level_min_dbm']} minimum, maximum unpublished)",
                     f"PA U14 gain {C.ST['pa']['gain_db']} dB ({C.ST['pa']['gain_min_db']} to {C.ST['pa']['gain_max_db']}); vendor file {C.ST['pa']['vendor_gain_db']} dB",
                     f"Pad U12 {C.ST['pad_tx']['gain_db']} dB ({C.ST['pad_tx']['gain_min_db']} to {C.ST['pad_tx']['gain_max_db']}); LO pad U3 {C.ST['pad_lo']['gain_db']} dB",
-                    f"Splitter arm {C.ST['split_tx']['gain_db']} dB (bound {C.ST['split_tx']['gain_min_db']} to {C.ST['split_tx']['gain_max_db']}); Z1 coupled {C.ST['coupler_cpl']['gain_db']} dB"]),
+                    f"Splitter arm {F['split_typ']} dB (bound {F['split_tx_lo']} to {F['split_tx_hi']}); Z1 coupled {F['z1_cpl_stage']} dB"]),
         ("Calculation", ["Level out = level in + gain, node by node, for each corner",
                          "Margin = input 1 dB point (or maximum input) - level in; Meets at 3 dB or more",
                          "Noise: Friis over the receive stages (method 4 adds the mixer's both sidebands)",
@@ -411,7 +411,8 @@ def group_coupler(C, pos):
     rows = []
     for case in ("bare", "bare_coarse", "bare_fine", "mask_thin", "mask_thick"):
         sp = cp["cases"][case]["spots"]["5.80"]
-        rows.append([case.replace("_", " "), f"{cp['cases'][case]['setup']['mesh_step_mm']:g}", d1(sp["coupling_db"]), d1(sp["directivity_db"]),
+        # directivity to whole dB: its mesh spread is over 1 dB (coupler.json uncertainty.mesh_spread_directivity_db_5p8)
+        rows.append([case.replace("_", " "), f"{cp['cases'][case]['setup']['mesh_step_mm']:g}", d1(sp["coupling_db"]), f"{sp['directivity_db']:.0f}",
                      f"{sp['through_loss_db']:.2f}"])
     write_csv(C.BUILD / "m_coupler.csv", ["Case", "Mesh (mm)", "Coupling at 5.8 GHz (dB)", "Directivity (dB)", "Through loss with line (dB)"], rows)
     out.append(fig_slide(t, "Coupler: coupling against frequency, every case", "m_coupler_s.png", [
