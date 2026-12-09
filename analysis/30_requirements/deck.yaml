@@ -2,6 +2,7 @@
 template: reports/templates/CPSL@Duke_Template.pptx
 targets: false
 standard: design-review
+methods: 'none: the requirements are agreed, not evaluated; each analysis deck carries its own methods'
 slides:
 - layout: title
   title: Requirements for the FMCW3 2-RX radar board

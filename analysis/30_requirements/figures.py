@@ -454,6 +454,7 @@ def main():
          "why": "Then render_findings.py rewrites docs/findings.md from the register. Runbook: analysis/30_requirements/README.md."},
     ], "sources": "analysis/30_requirements/README.md; MANUAL.md; tests/test_limits.py; tests/test_findings.py; tests/test_requirements_deck.py"})
     deck = {"template": "reports/templates/CPSL@Duke_Template.pptx", "targets": False, "standard": "design-review",
+            "methods": "none: the requirements are agreed, not evaluated; each analysis deck carries its own methods",
             "slides": slides}
     (HERE / "deck.yaml").write_text("# Written by figures.py from plain.yaml and the records; edit those, not this file.\n"
                                     + yaml.safe_dump(deck, sort_keys=False, width=200, allow_unicode=True))
