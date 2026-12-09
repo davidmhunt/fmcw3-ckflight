@@ -630,7 +630,7 @@ def deck():
         f"Open: your decision (decision {D['split']})."),
         "split_options.png", "Left: TX arm range with and without the shunt, by the pin's impedance. Right: the PLL input with each option against its minimum.",
         "analysis/33_rf_chain/splitter.json, level_plan.json (pll.termination_option); adi-adf4158-datasheet p4, p11; docs/findings.md R5, R10"))
-    items.append(item("lo", f"LO drive falls {F['lo_low_local_margin'].lstrip('-')} dB under the mixer minimum at the worst case", TAG_BAND, STATUS_BY["lo"], Rw(
+    items.append(item("lo", f"LO drive falls {F['lo_low_local_margin'].lstrip('-')} dB under the mixer minimum", TAG_BAND, STATUS_BY["lo"], Rw(
         f"The coupler Z1 couples {F['z1_cpl']} dB (field solve), not the {F['z1_nominal']} dB of its name: the LO is {F['z1_vs_name']} dB lower than the plan assumed.",
         "Below the LO minimum the mixer's gain and noise figure degrade; the LO sets every receive figure.",
         f"Typical {F['lo_typ']} dBm (with {F['z1_nominal']} dB assumed it was {F['lo_15db_typ']}); {F['lo_low']} dBm at the datasheet minimums, {F['lo_low_hot']} dBm at {F['t_hot']} C, {F['lo_low_local']} dBm at the clamped local temperature of {F['tx_clamp']} C; {F['lo_high_cold']} dBm at the maximums and {F['t_cold']} C.",

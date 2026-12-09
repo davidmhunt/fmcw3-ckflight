@@ -301,10 +301,10 @@ def group_stage_table(C, pos):
     t = tag(1)
     F = C.F
     out = [what(t, "Stage table: what was done", [
-        ["Question", "What level reaches each node of the TX, LO, PLL and receive paths, typical and over the datasheet minimum and maximum, and what limit applies there?"],
-        ["Method", "A stage table with typical, minimum and maximum of every gain, noise figure and 1 dB point, each with its datasheet page; a Python cascade in dB node by node (level_plan.py), Friis for noise."],
+        ["Question", "What level reaches each node of the TX, LO, PLL and receive paths, typical and at the datasheet minimum and maximum, against which limit?"],
+        ["Method", "A stage table (typical, minimum, maximum of each gain, noise figure and 1 dB point, with datasheet page); a dB cascade node by node (level_plan.py); Friis for noise."],
         ["Parts included", "VCO U10, splitter R9 R11 R12, pad U12, DC block C300, PA U14, coupler Z1, LO pad U3, LO balun U26, PLL U1 (boxed); the receive stages of methods 4 and 5."],
-        ["Inputs", "The netlist (chain files checked against it); datasheets and vendor S-parameter files by manifest id; the splitter bound (method 2); Z1 from the field solve (method 3); the target set."],
+        ["Inputs", "The netlist; datasheets and vendor S-parameter files; the splitter bound (method 2); Z1 from the field solve (method 3); the target set."],
         ["Conditions", f"Typical at 25 C; every stage at its datasheet minimum and maximum at 25 C; the minima at {F['t_hot']} C and at the local temperature clamped at {F['tx_clamp']} C (the VCO and PA curves of tx.py); the maxima at {F['t_cold']} C; the splitter bound as two more corners."],
         ["Limits of the model", "Matched 50 ohm stages except at the splitter; corners stack every extreme at once (bounds, not a distribution); the VCO's maximum power is unpublished, so the high corner keeps the typical VCO."]],
         "m_sch_m1.png", "The TX, PLL and LO parts on the TX sheet of the schematic.",
