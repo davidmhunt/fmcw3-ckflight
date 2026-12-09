@@ -308,7 +308,7 @@ sheet_values:
   BP-28: "0 to 70 C required; -40 to 85 C goal; not met in still air, cooling needed"
   BP-20: "20 kHz required (as built: firmware high-pass -3 dB at 534 kHz)"
   BP-21: "2 MSPS and 8.0 MB/s as built; at least 5 and 20 required; goal 8 and 32"
-  BP-27: "11.4 to 12.6 V; at least 1.02 A worst case, 0.56 A typical (lower bounds)"
+  BP-27: "11.4 to 12.6 V; at least 1.12 A worst case, 0.61 A typical (lower bounds)"
 
 # What the user is left to decide on their own (default.yaml performance group and the "Not specified" table
 # of docs/requirements.md). {key} items are read from the target set.
@@ -336,6 +336,15 @@ findings:
   P11: {impact: likely, line: "U21 is below its minimum output capacitance; one more 10 uF capacitor fixes it"}
   P12: {impact: record, line: "PA supply current at the required TX power is not known; totals are bounds"}
   P13: {impact: record, line: "What the header J2 may draw from 3.3 V digital is not set; 100 mA is assumed"}
+  P14: {impact: possible, line: "The 5 V rail (U22) leaves the mixer's supply range at both ends"}
+  P15: {impact: possible, line: "The analog 3.3 V rail (U24) is above the ADF4158's 3.3 V maximum"}
+  P16: {impact: possible, line: "The 1.8 V rail (U23) can exceed the FPGA's 1.89 V maximum"}
+  P17: {impact: possible, line: "The 3.0 V rail (U20) is at or below the gain blocks' 3.0 V minimum"}
+  P18: {impact: record, line: "Loop stability of the three bucks with 33 uH needs a bench measurement"}
+  P19: {impact: record, line: "The load step when the PA is enabled is not modelled yet"}
+  P20: {impact: record, line: "A buck's output over-voltage on a fault is not shown"}
+  P21: {impact: record, line: "The RMS ripple current of the 12 V input capacitors is not checked"}
+  P22: {impact: record, line: "The hot-plug peak depends on an adapter cable that is not on file"}
   R1: {impact: likely, line: "The power amplifier's third-stage supply pin (U14 pin 9) has no DC feed"}
   R2: {impact: possible, line: "The PLL loop is very wide and lightly damped"}
   R3: {impact: firmware, line: "Phase noise on the TX leakage probably sets the receive noise floor"}
