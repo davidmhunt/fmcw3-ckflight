@@ -151,7 +151,7 @@ slides:
   title: 2. Sheet power, before and after
   figure: sch_l5l7.png
   bullets:
-  - 'Evidence: coilank-aps1040m330a-datasheet p.1 (APS series land pattern, APS0650 row: F 8.4, G 3.5, H 3.6 mm) and p.6 (Isat
+  - 'Evidence: coilank-aps-series-datasheet p.1 (APS series land pattern, APS0650 row: F 8.4, G 3.5, H 3.6 mm) and p.6 (Isat
     3.53 A, Irms 2.32 A); ti-lmr51420-datasheet p.5 (current limit), p.18 (inductor selection).'
   - 'Covered by: par-11 (analysis/12_rail_loads): passes on every rail (aps0650_ok = 1), worst-case peak 1.282 A (3V8) against
     the 2.1 A mark (60 % of Isat); in a fault the 5.1 A regulator limit can exceed Isat (stated, not scored). tests/test_par03_changes.py

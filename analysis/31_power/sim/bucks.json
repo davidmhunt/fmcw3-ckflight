@@ -32,7 +32,7 @@
   "source": "samsung-cl21a106kaynnne-sheet (one-page characteristics sheet), DC-bias plot read by read_dcbias.py, reading error about +-2 % of nominal"
  },
  "inductor": {
-  "manifest_id": "coilank-aps1040m330a-datasheet",
+  "manifest_id": "coilank-aps-series-datasheet",
   "pages": "p1 (Isat, Irms, temperature), p2 (tolerance), p6 (table)",
   "part": "APS0650M330A",
   "rows": {

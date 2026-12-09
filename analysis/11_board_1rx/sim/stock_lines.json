@@ -118,7 +118,7 @@
      "vout": 5.6
     }
    },
-   "source": "coilank-aps1040m330a-datasheet p.8 (Isat 5.05 A typ, 40 percent drop)",
+   "source": "coilank-aps-series-datasheet p.8 (Isat 5.05 A typ, 40 percent drop)",
    "worst_peak_at_2a": 2.051
   },
   {
@@ -2104,7 +2104,7 @@
      "check": "inductor_check: Isat 5.05 A above the 3.5 A typ and below the 5.1 A max high-side peak limit (p.5); p.18 asks for Isat above the peak limit; well above the 2 A full-load peak",
      "cites": [
       [
-       "coilank-aps1040m330a-datasheet",
+       "coilank-aps-series-datasheet",
        8
       ],
       [

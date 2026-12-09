@@ -49,6 +49,9 @@ import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import datasheet as DS  # noqa: E402
+
 RPT = HERE / "sim" / "fw_power_routed.rpt"
 OUT = HERE / "sim" / "vccint.json"
 THERMAL = HERE / "sim" / "thermal.json"
@@ -59,11 +62,11 @@ UTIL_PATH = "FMCW3.runs/impl_1/top_module_utilization_placed.rpt"
 FW_COMMIT = "1b354b58e57edc47f4b8c0ef2fc1b0c727c780cc"   # last commit that touched the power report (2026-08-04)
 
 # DS181 v1.27.1 (manifest id amd-ds181-artix7-datasheet), XC7A100T, -1 speed grade, 1.0 V; mA
-ICCINTQ, ICCBRAMQ = 155, 4            # Table 5, PDF pages 5 and 7
-ICCINT_ON, ICCBRAM_ON = 170, 60       # Table 6, PDF page 8: added to ICCINTQ / ICCBRAMQ at power-on
+ICCINTQ, ICCBRAMQ = int(DS.FPGA_ICCINTQ), int(DS.FPGA_ICCBRAMQ)            # Table 5, PDF pages 5 and 7
+ICCINT_ON, ICCBRAM_ON = int(DS.FPGA_ICCINT_ON), int(DS.FPGA_ICCBRAM_ON)       # Table 6, PDF page 8: added to ICCINTQ / ICCBRAMQ at power-on
 K_TOGGLE = 4.0
-DS181_TJ_C = 85.0                     # Table 5 note 1: "typical values ... at nominal voltage, 85 C junction temperature", p7
-TJ_LIMIT_C = 100.0                    # DS181 p3: Tj operating range of the industrial grade (MPN XC7A100T-1FTG256I), -40 to 100 C
+DS181_TJ_C = DS.FPGA_STATIC_TJ_C                     # Table 5 note 1: "typical values ... at nominal voltage, 85 C junction temperature", p7
+TJ_LIMIT_C = DS.FPGA_TJ_MAX                    # DS181 p3: Tj operating range of the industrial grade (MPN XC7A100T-1FTG256I), -40 to 100 C
 # Process spread: DS181 Table 5 gives typical-process static only ("typical", notes 1 to 3, p7) and says to use XPE for any other
 # condition. XPE (Process = maximum) cannot be run here (not installed, and the Vivado project is not in this repository), so
 # the maximum-process static current is BOUNDED, not computed: the typical-process figure at the model's junction times this

@@ -787,7 +787,7 @@ def deck():
         ["Recommendation", "Choose the value on a bench loop measurement; the encrypted TI model needed to show stability is not available."],
         ["Status", "Open: your decision."]],
         "ripple.png", "Ripple current range per rail for the fitted inductor and three smaller values.",
-        "ti-lmr51420-datasheet p.18 (ripple ratio), p.5; coilank-aps1040m330a-datasheet p.6; sim/bucks.json; docs/findings.md P2")
+        "ti-lmr51420-datasheet p.18 (ripple ratio), p.5; coilank-aps-series-datasheet p.6; sim/bucks.json; docs/findings.md P2")
     item2("head", "The 5 V regulator has no headroom at the worst case", TAG_12V, GAP, [
         ["Finding", f"U22 (5 V from the 5.6 V buck) is short by {F['u22_head']} mV at the worst case, with the sheet's {F['vdo_max_ld']} mV "
                     f"dropout taken at every load (a bound): the buck can give {F['u22_vin']} V while 5 V can be {F['u22_vout']} V."],

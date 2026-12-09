@@ -124,7 +124,7 @@ twice the input because the 10 uF ceramics keep 18 % of their capacitance at 12 
    is carried as a floor and every total is reported with and without it.
    - `./run python3 analysis/31_power/currents.py --check` (`--show`). Writes `sim/currents.json`.
 5. **Rail loads and the 12 V budget** (`loads.py`). DC load per rail, inductor ripple (`ti-lmr51420-datasheet` eq. 10)
-   and peak against the APS0650M330A pass marks (`coilank-aps1040m330a-datasheet` p.6), buck efficiency from the
+   and peak against the APS0650M330A pass marks (`coilank-aps-series-datasheet` p.6), buck efficiency from the
    datasheet's 1.1 MHz curves (p.7, read from graphs; the fitted converters are the 1.1 MHz variant) with the fitted
    inductor's copper loss I^2 x 0.178 ohm added once to the input power (the graph does not contain it; the converter's own
    loss for the thermal model is the graph's loss with nothing subtracted), the 12 V current at 12 V and at the lowest
@@ -266,8 +266,11 @@ Schematic Editor on the host.
 - `sim/fw_power_routed.rpt`: copy of FMCW3.runs/impl_1/top_module_power_routed.rpt of the firmware repo
   `davidmhunt/fmcw3-ckflight-fw` (read only).
 - Datasheets by manifest id and page, per row in `currents.py`, and for the model `ti-lmr51420-datasheet`,
-  `coilank-aps1040m330a-datasheet`, `st-ld39200-datasheet`, `ti-lp5907-datasheet`, `ti-tps7a49-datasheet`,
-  `ti-tps3808-datasheet`, `tdk-mpz2012s101a-datasheet`.
+  `coilank-aps-series-datasheet`, `st-ld39200-datasheet`, `ti-lp5907-datasheet`, `ti-tps7a49-datasheet`,
+  `ti-tps3808-datasheet`, `tdk-mpz2012s101a-datasheet`. The figures the models and tests share are defined once in
+  `datasheet.py` (name, value, manifest id, PDF page, what the sheet says); the models import them and so do
+  `tests/test_power.py` and `tests/test_power_constants.py`. The APS series sheet's manifest id is
+  `coilank-aps-series-datasheet` (renamed by ana-12 step 6: the file is the series sheet and holds the APS0650 rows on p6).
 
 ## Outputs
 

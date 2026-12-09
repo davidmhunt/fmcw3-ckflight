@@ -3,7 +3,7 @@
   (generator "pcbnew")
   (generator_version "9.0")
   (layer "F.Cu")
-  (descr "Coilank APS0650 molded inductor, 7.7 x 6.6 mm body; land pattern from coilank-aps1040m330a-datasheet p.1: F 8.4, G 3.5, H 3.6 mm")
+  (descr "Coilank APS0650 molded inductor, 7.7 x 6.6 mm body; land pattern from coilank-aps-series-datasheet p.1: F 8.4, G 3.5, H 3.6 mm")
   (attr smd)
   (property "Reference" "REF**"
     (at 0 -5.45 0)

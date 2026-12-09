@@ -36,6 +36,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
+import datasheet as DS  # noqa: E402
 import limits as _limits  # noqa: E402
 import netlist  # noqa: E402
 import vccint as _vccint  # noqa: E402
@@ -51,7 +52,7 @@ def rk(ref):
     return NL.r(ref) / 1e3
 
 
-VREF_LMR, VREF_LD, VREF_TPS7A = 0.6, 0.5, 1.185      # ti-lmr51420 p5 Vfb, st-ld39200 p9 VADJ, ti-tps7a49 p6 VFB
+VREF_LMR, VREF_LD, VREF_TPS7A = DS.LMR_VFB["typ"], DS.LD_VADJ, DS.TPS_VFB      # datasheet.py: lmr p5, ld39200 p6, tps7a49 p6
 # The one TPS7A49 reference of the analysis (ana-12 step 4, audit item 6): VFB 1.185 V typ, the "feedback voltage" row of
 # ti-tps7a49-datasheet p6 (table 6.5), the figure the sheet's divider equation uses (p14 equation 2, VFB(nom), and p17
 # equation 5: 1.185 V). The sheet's other figures are not the divider's reference: VREF 1.188 V typ (1.176 to 1.212 V) is the
@@ -276,7 +277,7 @@ row("U40", ["3V8", "U25"], "W25Q128JV flash", "datasheet", 0.01, 25.0,
 row("R91", ["3V8", "U39"], "R91 + R92 MODE divider", "computed", div(3.0, rk("R91") + rk("R92")),
     div(3.0, rk("R91") + rk("R92")),
     why="3V0 / (R91+R92), a standing divider (sets MODE to 2/3 VDD)")
-row("U8", ["3V8", "U39"], "LTC2292 VDD (pins 7, 10, 18, 63) + SENSE/MODE leakage", "datasheet", 78, 95,
+row("U8", ["3V8", "U39"], "LTC2292 VDD (pins 7, 10, 18, 63) + SENSE/MODE leakage", "datasheet", DS.LTC_IVDD["typ"], DS.LTC_IVDD["max"],
     src=[("adi-ltc2293-2292-2291-datasheet", 5, "IVDD supply current, both ADCs at fS(MAX) 40 MHz: 78 typ / 95 max mA"),
          ("adi-ltc2293-2292-2291-datasheet", 3, "input leakage 1 to 3 uA (MODE, analog inputs)")],
     note="pin leakage is microamps and not added")
@@ -302,7 +303,7 @@ row("U1", ["5V6", "U22"], "ADF4158 VP, charge-pump supply (pin 22)", "bound", 0.
     why="the sheet lists no VP current; the pump sources at most ICP, 5 mA, only while correcting phase error "
         "(about 0 mA locked). typ 0, max 5 mA")
 row("U14", ["5V6", "U22"], "QPA9501 PA, VCC1+VCC2+VCC3, at the required TX power", "unknown", None, None,
-    floor=dict(typ=520.0, max=650.0, at_dbm=22.0,
+    floor=dict(typ=DS.QPA_FLOOR["typ_mA"], max=DS.QPA_FLOOR["max_mA"], at_dbm=DS.QPA_FLOOR["at_dbm"],
                src=[["qorvo-qpa9501-datasheet", 2, "Icc operating current at Pout = 22 dBm average: 450 min / 520 typ / "
                                                     "650 max mA, VCC 5.0 V, 25 C; Icq 250 / 350 / 450 mA with no RF"]]),
     src=[("qorvo-qpa9501-datasheet", 2, "Icc 450 / 520 / 650 mA at Pout = 22 dBm average (20 MHz LTE, PAR 9.5 dB); "

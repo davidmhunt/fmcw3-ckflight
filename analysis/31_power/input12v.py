@@ -46,6 +46,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
 import bucks as B  # noqa: E402
+import datasheet as DS  # noqa: E402
 import netlist  # noqa: E402
 
 NL = B.NL
@@ -69,16 +70,16 @@ CONSUMERS = ("U17", "U18", "U19", "U21")
 RAIL_OF = {"U17": "1V0", "U18": "3V8", "U19": "5V6"}
 RATED_V = {"CL21A106KAYNNNE": (25.0, CL21, 1), "CL10A105KB8NNNC": (50.0, CL10, 1)}
 # recommended input capacitance (uF): (value, source, page, text)
-REC = {r: (4.7, LMR, 19, "9.2.2.6: high frequency decoupling capacitor 4.7 uF or higher, X5R or X7R, voltage rating above the "
+REC = {r: (DS.LMR_CIN_REC_UF, LMR, 19, "9.2.2.6: high frequency decoupling capacitor 4.7 uF or higher, X5R or X7R, voltage rating above the "
                          "maximum input voltage and, to allow for derating, twice the maximum input voltage")
        for r in ("U17", "U18", "U19")}
-REC["U21"] = (2.2, TPS, 5, "6.3 recommended operating conditions: CIN 2.2 uF minimum, 10 uF nominal")
-ABS = {"LMR": dict(vin_op_max=36.0, vin_abs_max=38.0, vin_abs_min=-0.3, src=[LMR, 4, "7.1 VIN -0.3 to 38 V; recommended VIN 4.5 to 36 V"]),
-       "TPS": dict(vin_op_max=35.0, vin_abs_max=36.0, vin_abs_min=-0.3, src=[TPS, 5, "6.1 IN pin to GND -0.3 to 36 V; 6.3 VIN 3 to 35 V"])}
-JACK = dict(v_rated=24.0, i_rated=5.0, r_contact=(0.030, 0.050), src=[CUI, 1, "rated input voltage 24 Vdc, rated current 5 A, "
+REC["U21"] = (DS.TPS_CIN_MIN, TPS, 5, "6.3 recommended operating conditions: CIN 2.2 uF minimum, 10 uF nominal")
+ABS = {"LMR": dict(vin_op_max=DS.LMR_VIN_OP_MAX, vin_abs_max=DS.LMR_VIN_ABS_MAX, vin_abs_min=DS.LMR_VIN_ABS_MIN, src=[LMR, 4, "7.1 VIN -0.3 to 38 V; recommended VIN 4.5 to 36 V"]),
+       "TPS": dict(vin_op_max=DS.TPS_VIN_OP[1], vin_abs_max=DS.TPS_VIN_ABS_MAX, vin_abs_min=DS.TPS_VIN_ABS_MIN, src=[TPS, 5, "6.1 IN pin to GND -0.3 to 36 V; 6.3 VIN 3 to 35 V"])}
+JACK = dict(v_rated=DS.JACK_V_RATED, i_rated=5.0, r_contact=(0.030, 0.050), src=[CUI, 1, "rated input voltage 24 Vdc, rated current 5 A, "
                                                                                "contact resistance 30 mohm (closed circuit) to 50 mohm (to the plug)"])
 LED = dict(vr=5.0, if_dc=25e-3, vf_max=2.4, src=[KT, 3, "VR 5 V, DC forward current 25 mA; VF 1.8 to 2.4 V at 20 mA (p1, p2)"])
-FB11 = dict(i_rated=4.0, dcr_max=0.020, src=[TDK, 1, "MPZ2012S101AT000: rated current 4 A, DC resistance 0.020 ohm max; no rated "
+FB11 = dict(i_rated=DS.FB11_I_RATED, dcr_max=DS.FB11_DCR_MAX, src=[TDK, 1, "MPZ2012S101AT000: rated current 4 A, DC resistance 0.020 ohm max; no rated "
                                                       "voltage in the sheet"])
 # the cable of the adapter is not on file: assumed ranges (an estimate; the R = 0 bound does not use them)
 ASSUME = dict(

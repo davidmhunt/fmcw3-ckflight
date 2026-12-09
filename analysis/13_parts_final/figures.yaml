@@ -94,7 +94,7 @@ previews:
     size: [11.5, 5.0]
     title: "L5-L7 today (red) with the APS0650 body, 6.6 x 7.7 mm max (blue dashed, preview) and a 0.25 mm courtyard (dotted)"
     body: {w: 6.6, h: 7.7, courtyard: 0.25, label: APS0650 body}
-    sources: ["coilank-aps1040m330a-datasheet p.1", "decisions.yaml (item 5, follow-up fu-5-fit)"]
+    sources: ["coilank-aps-series-datasheet p.1", "decisions.yaml (item 5, follow-up fu-5-fit)"]
   fu_U21:
     refs: [U21]
     extra: [C85, C102, C88, C89, C95, C98]
@@ -301,7 +301,7 @@ charts:
     sources: ["analysis/02_pa (requirements.csv, comparison.csv)", "adi-hmc431lp4-datasheet p.1", "qorvo-qpa9501-datasheet p.2",
               "analysis/targets/default.yaml (tx_power_dbm)"]
   inductor_peaks:
-    sources: ["analysis/12_rail_loads (summary.csv, facts.json)", "coilank-aps1040m330a-datasheet p.6",
+    sources: ["analysis/12_rail_loads (summary.csv, facts.json)", "coilank-aps-series-datasheet p.6",
               "analysis/01_parts (choice inductor)"]
   inductor_options:
     # name, rated A (first), second rating or null, body size, stock text

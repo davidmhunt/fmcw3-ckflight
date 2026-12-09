@@ -40,6 +40,13 @@ def power_path():
 
 
 @pytest.fixture(scope="module")
+def ds():
+    """analysis/31_power/datasheet.py: the datasheet constants, defined once with sheet and page (ana-12 step 6)."""
+    with power_path():
+        return importlib.import_module("datasheet")
+
+
+@pytest.fixture(scope="module")
 def ta():
     """(module, netlist): imported once; every call that imports lazily runs inside power_path()."""
     with power_path():
@@ -163,7 +170,7 @@ def test_resistor_power_tcr_and_the_dividers_from_the_uniroyal_sheet(by_ref, loc
         assert ref + ":" in by_ref[ref]["tcr_sets"], ref
 
 
-def test_bead_and_inductor_current_rating_at_temperature(ta, by_ref):
+def test_bead_and_inductor_current_rating_at_temperature(ta, by_ref, ds):
     mod, _ = ta
     # murata-blm18pg181sn1d p1/p4: 1500 mA at 85 C, 1000 mA at 125 C, linear: 1.25 A at 105 C
     assert mod.RATED_I["BLM18PG181SN1D"](105.0) == pytest.approx(1.25)
@@ -173,14 +180,14 @@ def test_bead_and_inductor_current_rating_at_temperature(ta, by_ref):
     # dk-lqw15an9n9j80d p6/p8: 1400 mA, 100 % to 85 C, 50 % at 125 C: 1.05 A at 105 C
     assert mod.RATED_I["LQW15AN9N9J80D"](105.0) == pytest.approx(1.05)
     # coilank p6/p1: Irms 2.32 A for a 40 C rise, rated to 125 C with the rise: at 105 C the rise allowed is 20 C, I x sqrt(20/40)
-    assert mod.RATED_I["APS0650M330A"](105.0) == pytest.approx(2.32 * math.sqrt(0.5))
-    assert mod.RATED_I["APS0650M330A"](85.0) == 2.32 and mod.RATED_I["APS0650M330A"](125.0) == 0.0
+    assert mod.RATED_I["APS0650M330A"](105.0) == pytest.approx(ds.IND_IRMS * math.sqrt(0.5))
+    assert mod.RATED_I["APS0650M330A"](85.0) == ds.IND_IRMS and mod.RATED_I["APS0650M330A"](125.0) == 0.0
     r = by_ref["FB11"]                                  # the 12 V bead: 4 A at 70 C against the 12 V current at the lowest supply
     i12 = json.loads((HERE / "sim" / "loads.json").read_text())["fb11"]["i12_max_at_min_supply_mA"] / 1000
-    assert num(r["i_rated_70c_a"]) == 4.0 and num(r["i_applied_a"]) == pytest.approx(i12, abs=0.001) and 1.0 < i12 < 1.2
-    assert num(r["i_ratio_70c"]) == pytest.approx(num(r["i_applied_a"]) / 4.0, abs=1e-3)
+    assert num(r["i_rated_70c_a"]) == ds.FB11_I_RATED and num(r["i_applied_a"]) == pytest.approx(i12, abs=0.001) and 1.0 < i12 < 1.2
+    assert num(r["i_ratio_70c"]) == pytest.approx(num(r["i_applied_a"]) / ds.FB11_I_RATED, abs=1e-3)
     r = by_ref["L5"]                                    # the buck inductors: the DC load of the rails at 2.32 A
-    assert num(r["i_rated_70c_a"]) == 2.32 and num(r["i_applied_a"]) < 2.32
+    assert num(r["i_rated_70c_a"]) == ds.IND_IRMS and num(r["i_applied_a"]) < ds.IND_IRMS
     r = by_ref["FB4"]
     assert r["flags"] == "NO_RATING;NO_CURRENT_RATING" and r["finding"] == "T3" and num(r["i_applied_a"]) == pytest.approx(0.65)
 

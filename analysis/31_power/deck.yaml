@@ -318,7 +318,7 @@ slides:
   - - Status
     - 'Open: your decision.'
   size: 12
-  sources: ti-lmr51420-datasheet p.18 (ripple ratio), p.5; coilank-aps1040m330a-datasheet p.6; sim/bucks.json; docs/findings.md P2
+  sources: ti-lmr51420-datasheet p.18 (ripple ratio), p.5; coilank-aps-series-datasheet p.6; sim/bucks.json; docs/findings.md P2
   val_w: 5.0
   fig_h: 4.95
   figure: ripple.png
@@ -613,7 +613,7 @@ slides:
   fig_h: 4.95
   figure: m_sch_bucks.png
   caption: The converters and inductors on the power sheet of the schematic.
-  sources: analysis/31_power/bucks.py; sim/bucks.json; ti-lmr51420-datasheet; coilank-aps1040m330a-datasheet
+  sources: analysis/31_power/bucks.py; sim/bucks.json; ti-lmr51420-datasheet; coilank-aps-series-datasheet
 - layout: figure
   title: 'Bucks: the calculation'
   tag: Method 2

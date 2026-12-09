@@ -84,6 +84,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
 import bucks as B  # noqa: E402
+import datasheet as DS  # noqa: E402
 import limits as _limits  # noqa: E402
 import plate_physics as PL  # noqa: E402
 
@@ -107,42 +108,42 @@ MODEL_TJ_MAX_C = 175.0                            # the model's stated range (do
 H_FORCED_MAX = 200.0                              # W/m^2 K, forced air over the board
 H_SEARCH_MAX = 5000.0
 
-QPA, LTC, DS181, UG475 = "qorvo-qpa9501-datasheet", "adi-ltc2292-datasheet", "amd-ds181-artix7-datasheet", "amd-ug475-pkg-pinout"
-LD, LP, TPS, LMR = "st-ld39200-datasheet", "ti-lp5907-datasheet", "ti-tps7a49-datasheet", "ti-lmr51420-datasheet"
+QPA, LTC, DS181, UG475 = DS.QPA, DS.LTC_THERMAL, DS.DS181, DS.UG475
+LD, LP, TPS, LMR = DS.LD, DS.LP, DS.TPS, DS.LMR
 
 # the hot parts: refdes -> how its junction reaches the board, its limit and the sources of the numbers
 PARTS = {
-    "U14": dict(name="QPA9501 PA", method="ep", theta=(17.0, QPA, 2, "thermal resistance junction to backside paddle, 17 C/W"),
-                tj_limit=(170.0, QPA, 2, "absolute maximum Tj for more than 10^6 hours MTTF: 170 C"), body_mm=(4.0, 4.0)),
-    "U8": dict(name="LTC2292 ADC", method="corr", theta=(20.0, LTC, 2, "64-lead 9 x 9 mm QFN, TJMAX 125 C, thetaJA 20 C/W"),
-               tj_limit=(125.0, LTC, 2, "TJMAX 125 C"), body_mm=(9.0, 9.0)),
-    "U30": dict(name="XC7A100T FPGA", method="jb", theta=(6.9, UG475, 310, "Table 5-1 FT/FTG256 17 x 17 XC7A100T: thetaJB 6.9 "
+    "U14": dict(name="QPA9501 PA", method="ep", theta=(DS.QPA_THETA_JC, QPA, 2, "thermal resistance junction to backside paddle, 17 C/W"),
+                tj_limit=(DS.QPA_TJ_MAX, QPA, 2, "absolute maximum Tj for more than 10^6 hours MTTF: 170 C"), body_mm=(4.0, 4.0)),
+    "U8": dict(name="LTC2292 ADC", method="corr", theta=(DS.LTC_THETA_JA, LTC, 2, "64-lead 9 x 9 mm QFN, TJMAX 125 C, thetaJA 20 C/W"),
+               tj_limit=(DS.LTC_TJ_MAX, LTC, 2, "TJMAX 125 C"), body_mm=(9.0, 9.0)),
+    "U30": dict(name="XC7A100T FPGA", method="jb", theta=(DS.FPGA_THETA_JB, UG475, 310, "Table 5-1 FT/FTG256 17 x 17 XC7A100T: thetaJB 6.9 "
                                                                            "(used), thetaJA 18.2, thetaJC 3.34 C/W (JEDEC four-layer board)"),
-                tj_limit=(100.0, DS181, 3, "Tj operating range, industrial (I) grade -40 to 100 C (MPN XC7A100T-1FTG256I; the "
+                tj_limit=(DS.FPGA_TJ_MAX, DS181, 3, "Tj operating range, industrial (I) grade -40 to 100 C (MPN XC7A100T-1FTG256I; the "
                                            "schematic value reads -1FTG256C, commercial 0 to 85 C); absolute maximum 125 C, p2"),
                 tj_limit_c_grade=(85.0, DS181, 3, "commercial (C) grade 0 to 85 C"), body_mm=(17.0, 17.0)),
-    "U39": dict(name="LP5907-3.0 (ADC 3.0 V)", method="lead", theta=(45.8, LP, 5, "DBV thetaJB 45.8 C/W"),
-                tj_limit=(125.0, LP, 4, "TJ -40 to 125 C"), body_mm=(2.9, 1.6)),
-    "U20": dict(name="LP5907-3.0 (3.0 V)", method="lead", theta=(45.8, LP, 5, "DBV thetaJB 45.8 C/W"),
-                tj_limit=(125.0, LP, 4, "TJ -40 to 125 C"), body_mm=(2.9, 1.6)),
-    "U22": dict(name="LD39200 5.0 V", method="ep", theta=(4.0, LD, 5, "Table 4 RthJC DFN8 4 x 4 mm: 4 C/W"),
-                tj_limit=(125.0, LD, 5, "Table 3 TJ-OP -40 to 125 C"), body_mm=(4.0, 4.0)),
-    "U23": dict(name="LD39200 1.8 V", method="ep", theta=(4.0, LD, 5, "Table 4 RthJC DFN8 4 x 4 mm: 4 C/W"),
-                tj_limit=(125.0, LD, 5, "Table 3 TJ-OP -40 to 125 C"), body_mm=(4.0, 4.0)),
-    "U24": dict(name="LD39200 3.3 V analog", method="ep", theta=(4.0, LD, 5, "Table 4 RthJC DFN8 4 x 4 mm: 4 C/W"),
-                tj_limit=(125.0, LD, 5, "Table 3 TJ-OP -40 to 125 C"), body_mm=(4.0, 4.0)),
-    "U25": dict(name="LD39200 3.3 V digital", method="ep", theta=(10.0, LD, 5, "Table 4 RthJC DFN6 3 x 3 mm: 10 C/W"),
-                tj_limit=(125.0, LD, 5, "Table 3 TJ-OP -40 to 125 C"), body_mm=(3.0, 3.0)),
-    "U21": dict(name="TPS7A4901 10 V", method="jb", theta=(37.4, TPS, 6, "DGN RthJB 37.4 C/W (used; psiJB 37.1; RthJA 63.4 is not "
+    "U39": dict(name="LP5907-3.0 (ADC 3.0 V)", method="lead", theta=(DS.LP_THETA_JB, LP, 5, "DBV thetaJB 45.8 C/W"),
+                tj_limit=(DS.LP_TJ_MAX, LP, 4, "TJ -40 to 125 C"), body_mm=(2.9, 1.6)),
+    "U20": dict(name="LP5907-3.0 (3.0 V)", method="lead", theta=(DS.LP_THETA_JB, LP, 5, "DBV thetaJB 45.8 C/W"),
+                tj_limit=(DS.LP_TJ_MAX, LP, 4, "TJ -40 to 125 C"), body_mm=(2.9, 1.6)),
+    "U22": dict(name="LD39200 5.0 V", method="ep", theta=(DS.LD_RTH_JC["DFN8 4x4"], LD, 5, "Table 4 RthJC DFN8 4 x 4 mm: 4 C/W"),
+                tj_limit=(DS.LD_TJ_MAX, LD, 5, "Table 3 TJ-OP -40 to 125 C"), body_mm=(4.0, 4.0)),
+    "U23": dict(name="LD39200 1.8 V", method="ep", theta=(DS.LD_RTH_JC["DFN8 4x4"], LD, 5, "Table 4 RthJC DFN8 4 x 4 mm: 4 C/W"),
+                tj_limit=(DS.LD_TJ_MAX, LD, 5, "Table 3 TJ-OP -40 to 125 C"), body_mm=(4.0, 4.0)),
+    "U24": dict(name="LD39200 3.3 V analog", method="ep", theta=(DS.LD_RTH_JC["DFN8 4x4"], LD, 5, "Table 4 RthJC DFN8 4 x 4 mm: 4 C/W"),
+                tj_limit=(DS.LD_TJ_MAX, LD, 5, "Table 3 TJ-OP -40 to 125 C"), body_mm=(4.0, 4.0)),
+    "U25": dict(name="LD39200 3.3 V digital", method="ep", theta=(DS.LD_RTH_JC["DFN6 3x3"], LD, 5, "Table 4 RthJC DFN6 3 x 3 mm: 10 C/W"),
+                tj_limit=(DS.LD_TJ_MAX, LD, 5, "Table 3 TJ-OP -40 to 125 C"), body_mm=(3.0, 3.0)),
+    "U21": dict(name="TPS7A4901 10 V", method="jb", theta=(DS.TPS_THETA_JB, TPS, 6, "DGN RthJB 37.4 C/W (used; psiJB 37.1; RthJA 63.4 is not "
                                                                          "used)"),
-                tj_limit=(125.0, TPS, 5, "TJ -40 to 125 C"), body_mm=(3.0, 3.0)),
-    "U17": dict(name="LMR51420 1.0 V buck", method="jb", theta=(23.3, LMR, 5, "RthJB 23.3 C/W (used; psiJB 23.0; RthJA 107.8 is "
+                tj_limit=(DS.TPS_TJ_MAX, TPS, 5, "TJ -40 to 125 C"), body_mm=(3.0, 3.0)),
+    "U17": dict(name="LMR51420 1.0 V buck", method="jb", theta=(DS.LMR_THETA_JB, LMR, 5, "RthJB 23.3 C/W (used; psiJB 23.0; RthJA 107.8 is "
                                                                               "for comparison only, not design)"),
-                tj_limit=(150.0, LMR, 4, "TJ -40 to 150 C"), body_mm=(2.9, 1.6)),
-    "U18": dict(name="LMR51420 3.8 V buck", method="jb", theta=(23.3, LMR, 5, "RthJB 23.3 C/W (used; psiJB 23.0)"),
-                tj_limit=(150.0, LMR, 4, "TJ -40 to 150 C"), body_mm=(2.9, 1.6)),
-    "U19": dict(name="LMR51420 5.6 V buck", method="jb", theta=(23.3, LMR, 5, "RthJB 23.3 C/W (used; psiJB 23.0)"),
-                tj_limit=(150.0, LMR, 4, "TJ -40 to 150 C"), body_mm=(2.9, 1.6)),
+                tj_limit=(DS.LMR_TJ_MAX, LMR, 4, "TJ -40 to 150 C"), body_mm=(2.9, 1.6)),
+    "U18": dict(name="LMR51420 3.8 V buck", method="jb", theta=(DS.LMR_THETA_JB, LMR, 5, "RthJB 23.3 C/W (used; psiJB 23.0)"),
+                tj_limit=(DS.LMR_TJ_MAX, LMR, 4, "TJ -40 to 150 C"), body_mm=(2.9, 1.6)),
+    "U19": dict(name="LMR51420 5.6 V buck", method="jb", theta=(DS.LMR_THETA_JB, LMR, 5, "RthJB 23.3 C/W (used; psiJB 23.0)"),
+                tj_limit=(DS.LMR_TJ_MAX, LMR, 4, "TJ -40 to 150 C"), body_mm=(2.9, 1.6)),
 }
 BUCK_OF = {"U17": "1V0", "U18": "3V8", "U19": "5V6"}
 EXPECTED_MPN = {"U14": "QPA9501TR13", "U8": "LTC2292IUP#PBF", "U30": "XC7A100T-1FTG256I", "U39": "LP5907MFX-3.0/NOPB",

@@ -218,7 +218,7 @@ def pads(path):
 
 
 def test_aps0650_pads_match_the_datasheet():
-    # coilank-aps1040m330a-datasheet p.1, APS0650 row: F 8.4, G 3.5, H 3.6 mm
+    # coilank-aps-series-datasheet p.1, APS0650 row: F 8.4, G 3.5, H 3.6 mm
     F, G, H = 8.4, 3.5, 3.6
     _, p = pads(ROOT / "kicad" / "fmcw3.pretty" / "APS0650.kicad_mod")
     assert set(p) == {"1", "2"}

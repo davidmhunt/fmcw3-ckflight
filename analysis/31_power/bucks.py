@@ -9,7 +9,7 @@ supply range and the ambient of analysis/targets/limits.yaml (REQ-06, REQ-05). T
                   starts, VIN_MAX = Vout / (fsw tON_MIN) (ti-lmr51420 eq. 4 to 7, p13; tON_MIN 70 ns typical,
                   p5, with no minimum or maximum in the sheet).
   P2 ripple       dIL = Vout (VIN - Vout) / (VIN L fsw) (eq. 10, p18), K_IND = dIL / 2 A against the 20 to 60 %
-                  the sheet asks (p18), L = 33 uH +-20 % (coilank-aps1040m330a-datasheet p2, "M"), fsw 0.95 to
+                  the sheet asks (p18), L = 33 uH +-20 % (coilank-aps-series-datasheet p2, "M"), fsw 0.95 to
                   1.25 MHz (p5, over TJ -40 to 150 C).
   peak current    I_load + dIL / 2 against the inductor Isat (the current for a 40 % drop of L, p1 and p6; typical
                   only) and against the converter's peak current limit IHS_PK(OC) 2.7 / 3.5 / 5.1 A (p5); the
@@ -49,6 +49,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
+import datasheet as DS  # noqa: E402
 import limits as _limits  # noqa: E402
 import loads as _loads  # noqa: E402
 import netlist  # noqa: E402
@@ -60,8 +61,7 @@ LOCAL_T = HERE / "local_temperature.csv"
 NL = netlist.read()
 LIM = _limits.load()
 
-LMR = "ti-lmr51420-datasheet"
-IND = "coilank-aps1040m330a-datasheet"
+LMR, IND = DS.LMR, DS.IND
 BUCKS = {"1V0": "U17", "3V8": "U18", "5V6": "U19"}
 OUT_NET = {"1V0": "/1V0", "3V8": "/3V8", "5V6": "/power/5V6"}
 INDUCTOR_OF = {"1V0": "L5", "3V8": "L6", "5V6": "L7"}
@@ -74,37 +74,22 @@ T_COLD = _limits.value(LIM, "ambient_cold_c")                # 0 C, REQ-05
 T_HOT = _limits.value(LIM, "ambient_hot_c")                  # 70 C
 T_HOT_GOAL = _limits.value(LIM, "ambient_hot_c", goal=True)  # 85 C goal
 
-# ---- datasheet numbers (ti-lmr51420-datasheet SLUSEF6C) ------------------------------------------------------------
-VFB = dict(min=0.591, typ=0.6, max=0.609)                    # p5 Vfb
-FSW = {"Y": dict(label="1.1 MHz", min=0.95e6, typ=1.10e6, max=1.25e6, src="p5 fSW2(CCM) 0.95 / 1.1 / 1.25 MHz"),
-       "X": dict(label="500 kHz", min=0.45e6, typ=0.50e6, max=0.56e6, src="p5 fSW1(CCM) 450 / 500 / 560 kHz")}
-TON_MIN = 70e-9              # p5 tON(min) typical at VIN 12 V, IOUT 2 A; no minimum or maximum is given
-TOFF_MIN = 150e-9            # p5 tOFF(min) typical at VIN 4.5 V
-RDS_HS, RDS_LS = 0.12, 0.07  # p5 at TJ = 25 C (no temperature figure in the sheet)
-I_RATING = 2.0               # p1, p4: 2 A converter
-K_RANGE = (0.2, 0.6)         # p18 "A reasonable value of KIND must be 20% to 60% of maximum IOUT"
-ILIM = dict(min=2.7, typ=3.5, max=5.1)                      # p5 IHS_PK(OC)
-ILS = dict(min=1.7, typ=2.5, max=3.4)                       # p5/6 ILS_V(OC)
-# Tables 9-1 and 9-2 (p16): the validated L and COUT pairs, ceramic COUT, rated 16 V (3.3 and 5 V rows)
-TABLE_9 = {"X": {3.3: (8.2, 2 * 22.0), 5.0: (10.0, 2 * 22.0)},        # 500 kHz
-           "Y": {3.3: (3.3, 2 * 10.0), 5.0: (4.7, 2 * 10.0)}}         # 1100 kHz
+# ---- datasheet numbers: analysis/31_power/datasheet.py (one definition, sheet and page, shared with the tests) ----------
+VFB, FSW = DS.LMR_VFB, DS.LMR_FSW
+TON_MIN, TOFF_MIN = DS.LMR_TON_MIN, DS.LMR_TOFF_MIN
+RDS_HS, RDS_LS = DS.LMR_RDS_HS, DS.LMR_RDS_LS
+I_RATING, K_RANGE = DS.LMR_I_RATING, DS.LMR_K_RANGE
+ILIM, ILS = DS.LMR_ILIM, DS.LMR_ILS
+TABLE_9 = DS.LMR_TABLE_9
 EXAMPLE_RIPPLE_FRAC = 0.005   # p17 Table 9-3 "Output voltage ripple 0.5 %": a design example, not a system limit
 
 # ---- resistors, inductor, capacitors -------------------------------------------------------------------------------
-R_TCR = 100e-6               # dk-0402wgf6802tce p6: 0402, R > 10 ohm, 100 ppm/C
+R_TCR = DS.R_TCR
 TOL_LETTER = {"F": 0.01, "J": 0.05, "G": 0.02, "D": 0.005}        # 0402WGF...: 7th code F = +-1 % (p1 2.3)
-L_TOL = 0.20                 # coilank p2: part number code M = +-20 %
-L_AT_ISAT = 0.60             # coilank p1: L drops about 40 % at Isat
-# APS0650 rows of coilank p6: L uH -> (part number, DCR max ohm, Irms A typ, Isat A typ)
-APS0650 = {2.2: ("APS0650M2R2A", 0.0123, 10.1, 14.14), 3.3: ("APS0650M3R3A", 0.0217, 8.58, 12.12),
-           4.7: ("APS0650M4R7A", 0.0247, 7.07, 10.1), 6.8: ("APS0650M6R8A", 0.041, 5.5, 7.07),
-           8.2: ("APS0650M8R2A", 0.048, 5.05, 6.7), 10.0: ("APS0650M100A", 0.0543, 4.55, 6.55),
-           15.0: ("APS0650M150A", 0.085, 3.1, 4.5), 22.0: ("APS0650M220A", 0.138, 2.52, 4.04),
-           33.0: ("APS0650M330A", 0.178, 2.32, 3.53)}
-X5R_TCC = 0.15               # samsung specification sheet p1: X5R, -55 to 85 C, within +-15 %
-X5R_MAX_C = 85.0
+L_TOL, L_AT_ISAT, APS0650 = DS.IND_TOL, DS.IND_L_AT_ISAT, DS.APS0650
+X5R_TCC, X5R_MAX_C = DS.X5R_TCC, DS.X5R_MAX_C
 ESR_BOUND = 0.010            # ohm per capacitor at about 1 MHz: the sheet's ESR plot reads 3 to 5 mohm; 10 mohm is a bound
-CAP_TOL_LETTER = {"K": 0.10, "M": 0.20, "J": 0.05}      # Samsung part number, field 5 (the specification sheet p1)
+CAP_TOL_LETTER = DS.CAP_TOL_LETTER
 BIAS_CURVE_MPN = "CL21A106KAYNNNE"                      # the only capacitor with a DC-bias curve on file
 
 # what the model depends on, from the netlist: checked when this builds (tests/test_power.py repeats it)
@@ -151,7 +136,7 @@ CASES = ("ambient", "local_typ", "local_worst")
 CASE_TEXT = {"typ": "typical", "ambient": "worst over tolerance, supply and ambient",
              "local_typ": "worst, at the typical board's local temperature",
              "local_worst": "worst, at the worst-case board's local temperature (clamped at the rated maximum)"}
-R_T_MAX_C = 155.0            # dk-0402wgf6802tce p5 Table 7: operating range -55 to +155 C (the series of every divider resistor)
+R_T_MAX_C = DS.R_T_MAX_C     # dk-0402wgf6802tce p5 Table 7: operating range -55 to +155 C (the series of every divider resistor)
 R_T_MAX_SRC = ["dk-0402wgf6802tce", 5, "operating temperature range -55 to +155 C (Table 7); same figure in "
                                        "temperature_audit.R_RANGE"]
 

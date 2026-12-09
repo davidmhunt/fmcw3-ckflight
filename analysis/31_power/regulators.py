@@ -54,6 +54,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
 import bucks as B  # noqa: E402
 import currents as _currents  # noqa: E402
+import datasheet as DS  # noqa: E402
 import limits as _limits  # noqa: E402
 
 OUT = HERE / "sim" / "regulators.json"
@@ -61,9 +62,9 @@ LOADS = HERE / "sim" / "loads.json"
 NL = B.NL
 LIM = B.LIM
 
-LP, LD, TPS = "ti-lp5907-datasheet", "st-ld39200-datasheet", "ti-tps7a49-datasheet"
-TDK = "tdk-mpz2012s101a-datasheet"
-FB11_DCR_MAX = 0.020          # ohm, tdk-mpz2012s101a-datasheet p1: MPZ2012S101AT000 DC resistance 0.020 max
+LP, LD, TPS = DS.LP, DS.LD, DS.TPS
+TDK = DS.TDK
+FB11_DCR_MAX = DS.FB11_DCR_MAX          # ohm, tdk-mpz2012s101a-datasheet p1: MPZ2012S101AT000 DC resistance 0.020 max
 VIN_12_TYP = B.VIN_TYP
 
 # ---- the regulators of the netlist ---------------------------------------------------------------------------------
@@ -105,31 +106,31 @@ EXPECTED_DIV = {"U21": ("150k", "20k"), "U22": ("18k", "2k"), "U23": ("49.9k", "
 # ---- datasheet figures (id, pdf page) ------------------------------------------------------------------------------
 FAM = {
     "LP5907": dict(
-        sheet=LP, rating_a=0.250, rating_src=[LP, 4, "5.3 IOUT 0 to 250 mA (recommended operating)"],
-        vin_op=(2.2, 5.5), vin_src=[LP, 4, "5.3 VIN 2.2 to 5.5 V"],
-        vref_tol=0.02, vref_src=[LP, 5, "5.5 output voltage tolerance -2 to 2 % of VOUT, IOUT 1 to 250 mA, TJ -40 to 125 C, "
+        sheet=LP, rating_a=DS.LP_IOUT_MAX, rating_src=[LP, 4, "5.3 IOUT 0 to 250 mA (recommended operating)"],
+        vin_op=DS.LP_VIN_OP, vin_src=[LP, 4, "5.3 VIN 2.2 to 5.5 V"],
+        vref_tol=DS.LP_VOUT_TOL, vref_src=[LP, 5, "5.5 output voltage tolerance -2 to 2 % of VOUT, IOUT 1 to 250 mA, TJ -40 to 125 C, "
                                        "VIN = VOUT(NOM) + 1 V to 5.5 V"],
         accuracy_vin_margin=1.0,
-        vdo=dict(rated_a=0.250, typ=None, max=0.250, src=[LP, 5, "5.5 VDO at IOUT 250 mA, SOT-23: 250 mV (maximum column; no "
+        vdo=dict(rated_a=DS.LP_IOUT_MAX, typ=None, max=DS.LP_VDO_MAX, src=[LP, 5, "5.5 VDO at IOUT 250 mA, SOT-23: 250 mV (maximum column; no "
                                                               "typical is given for SOT-23), DSBGA 120 typ / 200 max"]),
-        iq=dict(points=[(0.0, 12e-6, 25e-6), (0.250, 250e-6, 425e-6)],
+        iq=dict(points=DS.LP_IQ,
                 src=[LP, 5, "5.5 IQ at IOUT 0: 12 typ / 25 max uA; at 250 mA: 250 typ / 425 max uA; linear between"]),
-        ilim=dict(min=0.250, typ=0.500, src=[LP, 5, "5.5 ISC 250 min / 500 typ mA, TA = 25 C only"]),
-        rth_ja=193.4, rth_src=[LP, 5, "5.4 RthJA 193.4 C/W (DBV, SOT-23), JEDEC board"],
-        tj_max=125.0, tj_src=[LP, 4, "5.3 TJ -40 to 125 C"],
-        cout=dict(lo=0.7, hi=10.0, hi_stated=True, esr_lo=0.005, esr_hi=0.5,
+        ilim=dict(min=DS.LP_ISC_MIN, typ=0.500, src=[LP, 5, "5.5 ISC 250 min / 500 typ mA, TA = 25 C only"]),
+        rth_ja=DS.LP_RTH_JA, rth_src=[LP, 5, "5.4 RthJA 193.4 C/W (DBV, SOT-23), JEDEC board"],
+        tj_max=DS.LP_TJ_MAX, tj_src=[LP, 4, "5.3 TJ -40 to 125 C"],
+        cout=dict(lo=DS.LP_COUT[0], hi=DS.LP_COUT[1], hi_stated=True, esr_lo=0.005, esr_hi=0.5,
                   src=[LP, 6, "5.6 COUT 0.7 min / 1 typ / 10 max uF, ESR 5 to 500 mohm; the minimum is over the full range "
                               "of operating conditions, tolerance 30 % or better (footnote 1)"]),
     ),
     "TPS7A49": dict(
-        sheet=TPS, rating_a=0.150, rating_src=[TPS, 5, "6.3 IOUT 0 to 150 mA (recommended operating)"],
-        vin_op=(3.0, 35.0), vin_src=[TPS, 5, "6.3 VIN 3 to 35 V"],
-        vref_typ=_currents.VREF_TPS7A, vref_tol=0.025, i_fb=100e-9,
+        sheet=TPS, rating_a=DS.TPS_IOUT_MAX, rating_src=[TPS, 5, "6.3 IOUT 0 to 150 mA (recommended operating)"],
+        vin_op=DS.TPS_VIN_OP, vin_src=[TPS, 5, "6.3 VIN 3 to 35 V"],
+        vref_typ=DS.TPS_VFB, vref_tol=DS.TPS_VOUT_TOL, i_fb=100e-9,
         vref_src=[TPS, 6, "6.5 VFB 1.185 V typ, the divider's reference (equation 2, p14), the one value used throughout "
                           "(currents.VREF_TPS7A); overall accuracy -2.5 to 2.5 % of VOUT over TJ -40 to 125 C, IOUT 1 to "
                           "150 mA, VIN >= VOUT + 1 V"],
         accuracy_vin_margin=1.0,
-        vdo=dict(rated_a=0.150, typ=0.333, max=0.600, src=[TPS, 6, "6.5 VDO at IOUT 150 mA: 333 typ / 600 max mV (260 mV typ at "
+        vdo=dict(rated_a=DS.TPS_IOUT_MAX, typ=DS.TPS_VDO["typ"], max=DS.TPS_VDO["max"], src=[TPS, 6, "6.5 VDO at IOUT 150 mA: 333 typ / 600 max mV (260 mV typ at "
                                                                "100 mA)"],
                  curve=dict(upto_a=0.010, v=0.125, src=[TPS, 8, "Figure 10 dropout vs temperature at IOUT 10 mA, typical: 125 mV "
                                                                  "at 125 C (read from the plot, about +-5 mV); Figure 9 (same "
@@ -139,32 +140,32 @@ FAM = {
                              "is used for both); linear between"]),
         ilim=dict(min=0.220, typ=0.309, src=[TPS, 6, "6.5 ILIM 220 min / 309 typ / 500 max mA at VOUT = 90 % VOUT(nom)"]),
         rth_ja=63.4, rth_src=[TPS, 6, "6.4 RthJA 63.4 C/W (DGN, HVSSOP PowerPAD), JEDEC board"],
-        tj_max=125.0, tj_src=[TPS, 5, "6.1 / 6.3 TJ -40 to 125 C"],
-        cout=dict(lo=2.2, hi=10.0, hi_stated=True, esr_lo=None, esr_hi=0.2,
+        tj_max=DS.TPS_TJ_MAX, tj_src=[TPS, 5, "6.1 / 6.3 TJ -40 to 125 C"],
+        cout=dict(lo=DS.TPS_COUT_MIN, hi=10.0, hi_stated=True, esr_lo=None, esr_hi=0.2,
                   src=[TPS, 5, "6.3 COUT 2.2 to 10 uF; p14 9.1.2: maximum ESR 200 mohm for stability; p4: a capacitor >= 2.2 "
                                "uF must be tied to OUT"]),
     ),
     "LD39200": dict(
-        sheet=LD, rating_a=2.0, rating_src=[LD, 1, "Features: 2 A guaranteed output current"],
-        vin_op=(1.25, 6.0), vin_src=[LD, 6, "Table 5 VIN 1.25 to 6.0 V (absolute maximum 7 V, Table 3, p5)"],
-        vref_typ=0.5, vref_tol=0.02, i_fb=100e-9,
+        sheet=LD, rating_a=DS.LD_IOUT_MAX, rating_src=[LD, 1, "Features: 2 A guaranteed output current"],
+        vin_op=DS.LD_VIN_OP, vin_src=[LD, 6, "Table 5 VIN 1.25 to 6.0 V (absolute maximum 7 V, Table 3, p5)"],
+        vref_typ=DS.LD_VADJ, vref_tol=DS.LD_VOUT_TOL, i_fb=100e-9,
         vref_src=[LD, 6, "Table 5 VADJ 0.5 V typ, +-2 % over TJ -40 to 125 C (+-1 % at 25 C); IADJ 100 nA, TJ -40 to 125 C"],
         fixed_src=[LD, 7, "Table 6 VOUT accuracy +-2 % over TJ -40 to 125 C"],
         accuracy_vin_margin=1.0,
-        vdo=dict(rated_a=2.0, typ=0.135, typ_fixed=0.130, max=0.250,
+        vdo=dict(rated_a=DS.LD_IOUT_MAX, typ=DS.LD_VDO["typ"], typ_fixed=DS.LD_VDO["typ_fixed"], max=DS.LD_VDO["max"],
                  src=[LD, 6, "Table 5 VDROP at IOUT 2 A: 135 typ (VIN 2.5 V) / 110 typ (VIN 5.3 V) / 250 max mV over TJ -40 to "
                              "125 C; Table 6 (p7) fixed 3.3 V: 130 typ / 250 max"],
                  curve=dict(upto_a=1.0, v=0.085, src=[LD, 11, "Figure 9 dropout vs temperature at VIN 2.5 V, IOUT 1 A, typical: "
                                                               "85 mV at 125 C (read from the plot, about +-5 mV); Figure 10 at "
                                                               "2 A reads 170 mV, twice, so the sheet's curves are proportional "
                                                               "between 1 and 2 A; below 1 A the sheet has no curve"])),
-        iq=dict(points=[(0.0, 100e-6, 300e-6), (2.0, 1e-3, 3e-3)],
+        iq=dict(points=DS.LD_IQ,
                 src=[LD, 7, "Table 5 IQ at IOUT 0: 100 typ / 300 max uA; at 2 A: 1 typ / 3 max mA, TJ -40 to 125 C; linear "
                             "between"]),
         ilim=dict(min=None, typ=3.5, src=[LD, 7, "Table 5 ISC 3.5 A typ (no minimum)"]),
-        rth_ja={"DFN8 4x4": 40.0, "DFN6 3x3": 55.0}, rth_src=[LD, 5, "Table 4 RthJA 40 C/W (DFN8 4x4), 55 C/W (DFN6 3x3)"],
-        tj_max=125.0, tj_src=[LD, 5, "Table 3 TJ-OP -40 to 125 C (TJ-MAX 150 C)"],
-        cout=dict(lo=1.0, hi=22.0, hi_stated=False, esr_lo=None, esr_hi=3.3,
+        rth_ja=DS.LD_RTH_JA, rth_src=[LD, 5, "Table 4 RthJA 40 C/W (DFN8 4x4), 55 C/W (DFN6 3x3)"],
+        tj_max=DS.LD_TJ_MAX, tj_src=[LD, 5, "Table 3 TJ-OP -40 to 125 C (TJ-MAX 150 C)"],
+        cout=dict(lo=DS.LD_COUT[0], hi=DS.LD_COUT[1], hi_stated=False, esr_lo=None, esr_hi=3.3,
                   src=[LD, 13, "Figure 20 stability plan: shaded COUT 1 to 22 uF (nominal), ESR at 100 kHz from the lower edge "
                                "(0.05 ohm at 1 uF to 0.01 ohm at 10 uF and above) to about 3.3 ohm; read from the plot, "
                                "reading error about 10 %. p1: stable with a 10 uF ceramic output capacitor"]),

@@ -491,7 +491,7 @@ def group_bucks(C, pic, pos):
         ["Conditions", f"Input {C.F['v_min']} to {C.F['v_max']} V; frequency {lmr['fsw']['Y']['min'] / 1e6:g} to {lmr['fsw']['Y']['max'] / 1e6:g} MHz; reference {lmr['vfb']['min']} to {lmr['vfb']['max']} V; dividers 1 % with drift; inductor 33 uH +-20 %."],
         ["Limits of the model", "The minimum on-time is a typical value only; the inductor's saturation has no tolerance; loop stability cannot be shown (the TI model is encrypted); only the 10 uF capacitors have a bias curve."]],
         "m_sch_bucks.png", "The converters and inductors on the power sheet of the schematic.",
-        "analysis/31_power/bucks.py; sim/bucks.json; ti-lmr51420-datasheet; coilank-aps1040m330a-datasheet")]
+        "analysis/31_power/bucks.py; sim/bucks.json; ti-lmr51420-datasheet; coilank-aps-series-datasheet")]
     block_diagram(C.BUILD / "m_calc_bucks.png", [
         ("Inputs", [f"Input voltage {C.F['v_min']}, 12.0 and {C.F['v_max']} V",
                     f"Switching frequency {lmr['fsw']['Y']['min'] / 1e6:g}, {lmr['fsw']['Y']['typ'] / 1e6:g} and {lmr['fsw']['Y']['max'] / 1e6:g} MHz (the 1.1 MHz variant)",

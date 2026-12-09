@@ -52,6 +52,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
+import datasheet as DSH  # noqa: E402   (the constants of datasheet.py; DS below is the string "datasheet")
 import netlist as N  # noqa: E402
 
 PCB = ROOT / "kicad" / "fmcw3.kicad_pcb"
@@ -132,7 +133,7 @@ RATINGS = {
                          "operating temperature range; rated current 1000 mA (p2); no derating curve in the sheet"),
     "CMI201209U2R2KT": (-40, 85, "operating", "dk-cmi201209u2r2kt", 7, DS, "industrial",
                         "operating temperature (reliability table); the rated current 50 mA is the JLC attribute (C1043)"),
-    "APS0650M330A": (-40, 125, "operating", "coilank-aps1040m330a-datasheet", 1, DS, "industrial",
+    "APS0650M330A": (-40, 125, "operating", "coilank-aps-series-datasheet", 1, DS, "industrial",
                      "operating temperature range including the self temperature rise; Irms 2.32 A (rise 40 C) and Isat 3.53 A "
                      "typical (p6)"),
 }
@@ -156,7 +157,7 @@ CAP_SHEET = {
 # resistors (Uniroyal thick film, the sheet of each MPN is the same document): range -55 to +155 C (p5 table 7), power rating at
 # 70 C by size (p4: 0402 1/16 W, 0603 1/10 W) derated linearly to zero at 155 C (p5 figure 1), TCR by value (p6: 1 to 10 ohm
 # +-200 ppm/C, above 10 ohm +-100 ppm/C); 0 ohm jumper: 1 A rated current (p5)
-R_RANGE = (-55.0, 155.0)
+R_RANGE = (-55.0, DSH.R_T_MAX_C)
 R_P70 = {"0402": 1 / 16, "0603": 1 / 10}
 R_TCR_PPM = lambda ohm: None if ohm == 0 else (200.0 if ohm <= 10 else 100.0)  # noqa: E731
 R_I_JUMPER = 1.0
@@ -467,7 +468,7 @@ RATED_I = {
     "CMI201209U2R2KT": lambda t: 0.050 if t <= 85.0 else 0.0,
     # Irms 2.32 A is the current for a 40 C self rise; the part is rated to 125 C including that rise, so above 85 C ambient the
     # allowed rise shrinks to 125 - T and the current as the square root (the heating is I^2 R)
-    "APS0650M330A": lambda t: 2.32 if t <= 85.0 else (2.32 * math.sqrt((125.0 - t) / 40.0) if t < 125.0 else 0.0),
+    "APS0650M330A": lambda t: DSH.IND_IRMS if t <= 85.0 else (DSH.IND_IRMS * math.sqrt((125.0 - t) / 40.0) if t < 125.0 else 0.0),
 }
 I_BASIS = {
     "BLM18PG181SN1D": "murata-blm18pg181sn1d-datasheet p1: 1500 mA at 85 C, 1000 mA at 125 C, linear (p4 diagram)",
@@ -475,7 +476,7 @@ I_BASIS = {
     "LQW15AN9N9J80D": "dk-lqw15an9n9j80d p6 1400 mA; p8 derating 100 % to 85 C, 50 % at 125 C",
     "MLG1005S0N6BT000": "dk-mlg1005s0n6bt000 p2 1000 mA; no derating curve on file, rated to 125 C",
     "CMI201209U2R2KT": "jlc C1043 50 mA; sheet dk-cmi201209u2r2kt p7 operating range to 85 C",
-    "APS0650M330A": "coilank-aps1040m330a-datasheet p6 Irms 2.32 A (40 C rise), p1 range to 125 C with the rise: I scales as sqrt((125 - T)/40)",
+    "APS0650M330A": "coilank-aps-series-datasheet p6 Irms 2.32 A (40 C rise), p1 range to 125 C with the rise: I scales as sqrt((125 - T)/40)",
 }
 # the part whose supply current each bead or inductor carries (the downstream pin of the netlist); the DC current is that part's
 # maximum row of currents.json. Checked against the netlist by the tests.

@@ -46,10 +46,16 @@ def test_12v_current_and_power_agree(facts):
     assert float(facts["i12_min"]) < float(facts["i_goal"])                  # far under the 3 A goal
 
 
-def test_hot_parts_are_over_their_limit_at_the_worst_case(facts):
-    assert int(facts["n_parts"]) == 13
-    assert float(facts["pa_tj_worst"]) > float(facts["pa_lim"]) == 170.0
-    assert int(facts["n_over_typ"]) == 11
+def test_hot_part_counts_follow_the_thermal_model(facts):
+    """The counts and limits of the deck are the model's (sim/thermal.json), recounted here: a part is over its limit when its
+    junction exceeds the limit its sheet gives. No count is pinned (ana-12 step 6: tests of the physics, not of the conclusion)."""
+    th = json.loads((SIM / "thermal.json").read_text())
+    assert int(facts["n_parts"]) == len(th["parts"])
+    typ = th["cases"]["typ"]["by_ambient"]["required"]
+    assert int(facts["n_over_typ"]) == sum(v["tj_c"] > th["parts"][ref]["tj_limit"][0] for ref, v in typ.items())
+    assert float(facts["pa_lim"]) == th["parts"]["U14"]["tj_limit"][0]
+    worst = facts["pa_tj_worst"]                      # "above 175" when the junction is beyond the model's range
+    assert worst.startswith("above ") or float(worst) == pytest.approx(th["cases"]["worst"]["by_ambient"]["required"]["U14"]["tj_c"], abs=0.51)
 
 
 def test_bp27_and_bp28_carry_the_analysis_value_and_source():

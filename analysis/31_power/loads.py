@@ -21,7 +21,7 @@ dividers (netlist values, 0.6 V reference, ti-lmr51420 p5 Vfb), L = the inductor
 as `mpn`); both frequencies are still reported here and ana-01 step 2 judges each rail at the ones its part
 allows. The ripple does not depend on the load in continuous conduction. The peak is DC + ripple / 2.
 
-Pass marks (APS0650M330A, manifest coilank-aps1040m330a-datasheet, PDF page 6 row APS0650M330A:
+Pass marks (APS0650M330A, manifest coilank-aps-series-datasheet, PDF page 6 row APS0650M330A:
 33 uH, DCR 178 mohm max, Irms 2.32 A, Isat 3.53 A; page 1: Isat is the current at which L drops about
 40 %, Irms the current for about a 40 C rise):
     peak     <= 0.60 * Isat  (2.118 A)
@@ -60,6 +60,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
 import currents  # noqa: E402
+import datasheet as DS  # noqa: E402
 import limits as _limits  # noqa: E402
 import netlist  # noqa: E402
 
@@ -78,13 +79,13 @@ assert all(round(netlist.henries(NL.value(r)) * 1e6, 6) == L_NOM_UH for r in ("L
 L_DROP = 0.20                  # inductance 20 % low
 FSW = {"500 kHz": 500e3, "1.1 MHz": 1.1e6}
 
-# APS0650M330A, coilank-aps1040m330a-datasheet PDF page 6
-INDUCTOR = dict(part="APS0650M330A", manifest_id="coilank-aps1040m330a-datasheet", page=6,
-                L_uH=33.0, dcr_ohm=0.178, irms_a=2.32, isat_a=3.53)
-PEAK_FRAC, DC_FRAC = 0.60, 2.0 / 3.0
-LMR_RATING_A = 2.0             # ti-lmr51420 p1: 2 A converter
-LMR_ILIM = dict(min=2.7, typ=3.5, max=5.1)       # IHS_PK(OC), p5
-LMR_ILS_VALLEY = dict(min=1.7, typ=2.5, max=3.4)  # ILS_V(OC), p5/6
+# APS0650M330A, coilank-aps-series-datasheet PDF page 6 (datasheet.py)
+INDUCTOR = dict(part="APS0650M330A", manifest_id=DS.IND, page=6,
+                L_uH=DS.IND_L_UH, dcr_ohm=DS.IND_DCR_MAX, irms_a=DS.IND_IRMS, isat_a=DS.IND_ISAT)
+PEAK_FRAC, DC_FRAC = DS.PEAK_FRAC, DS.DC_FRAC
+LMR_RATING_A = DS.LMR_I_RATING             # ti-lmr51420 p1: 2 A converter
+LMR_ILIM = DS.LMR_ILIM                     # IHS_PK(OC), p5
+LMR_ILS_VALLEY = DS.LMR_ILS                # ILS_V(OC), p5/6
 PEAK_LIMIT_A = PEAK_FRAC * INDUCTOR["isat_a"]
 DC_LIMIT_A = min(DC_FRAC * INDUCTOR["irms_a"], LMR_RATING_A)
 LMR = "ti-lmr51420-datasheet"
