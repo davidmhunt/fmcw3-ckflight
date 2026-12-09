@@ -1,0 +1,30 @@
+# Read by tools/build_report.py before it builds: the report and deck are not built from data older than what computes it.
+#
+# data:    the files the runs write (the committed results the report and deck read)
+# inputs:  what they are computed from: the model sources, the datasheet constants, the local temperatures and loads of
+#          analysis/31_power. The schematic is not listed (KiCad rewrites unchanged sheets): the check below exports it again
+#          and compares the board facts with sim/startup_inputs.json.
+# check:   `startup.py --inputs --check` (the board facts against the export of kicad/, writes nothing), `timing.py --check`
+#          and the facts against the stored runs (run.py --check).
+# rerun:   the whole set in the sim image (about 15 minutes cold); the native `startup.py --inputs` comes first when the
+#          board facts are stale.
+data:
+  - sim/startup_inputs.json
+  - sim/startup.json
+  - sim/powerup.json
+  - sim/options.json
+  - sim/port.json
+  - sim/timing.json
+  - sim/facts.json
+  - sim/netlist.json
+inputs:
+  - "*.py"
+  - bat54c_curves.csv
+  - ld39200_fig23.csv
+  - ld39200_fig24.csv
+  - ../31_power/local_temperature.csv
+  - ../31_power/sim/currents.json
+  - ../31_power/datasheet.py
+  - ../31_power/dcbias_cl21a106.csv
+check: python3 analysis/32_sequencing/run.py --check
+rerun: --sim-batch python3 -u analysis/32_sequencing/run.py --full

@@ -17,11 +17,11 @@ slides:
   - - Not covered
     - Steady-state noise and ripple (separate analysis); the 1-RX board (shelved).
   - - Decision 1
-    - '1V8 ramp: 52.0 ms against 50 ms at the slow end. Recommendation: C97 at 100 nF.'
+    - '1V8 ramp: 60.8 ms against 50 ms at the slow end. Recommendation: C97 at 100 nF.'
   - - Decision 2
     - 'Pins over the limit as built. Recommendation: take the clock divider, the five clamp diodes and the enables from 3V0 to the first change list.'
   - - Decision 3
-    - '3V3D ramp 0.08 ms against 0.2 ms, and the 12 V removal order. Recommendation: accept both and record them.'
+    - '3V3D ramp 0.14 ms against 0.2 ms, and the 12 V removal order. Recommendation: accept both and record them.'
   - - Decision 4
     - 'A limit for the clamp current of the converter''s logic pins. Recommendation: 10 mA, as the FPGA side.'
   sources: analysis/32_sequencing (README); docs/findings.md
@@ -50,9 +50,9 @@ slides:
   rows:
   - n: 1
     title: Power-up order 1V0, 1V8, 3V3D
-    why: In order in 40 of 40 cases
+    why: In order in 48 of 48 cases
     boards:
-      text: gaps 11.9 and 12.1 ms at least
+      text: gaps 23.0 and 12.8 ms at least
     change: Meets
     bought:
       text: Slide 14
@@ -60,7 +60,7 @@ slides:
     title: 1V8 ramp against 50 ms
     why: Slow corner over; C97 100 nF fixes it
     boards:
-      text: 52.0 ms against 50 ms
+      text: 60.8 ms against 50 ms
     change: Gap
     bought:
       text: Slide 5
@@ -68,7 +68,7 @@ slides:
     title: 3V3D ramp against 0.2 ms
     why: Fixed regulator, no bypass capacitor
     boards:
-      text: 0.08 ms against 0.2 ms
+      text: 0.14 ms against 0.2 ms
     change: Gap
     bought:
       text: Slide 6
@@ -76,7 +76,7 @@ slides:
     title: Supervisors and VCCO minus VCCAUX
     why: The order follows; the limit is never near
     boards:
-      text: 1.56 V against 2.62 V
+      text: 1.61 V against 2.62 V
     change: Meets
     bought:
       text: Slide 14
@@ -92,7 +92,7 @@ slides:
     title: 12 V removal order
     why: No circuit forces it; a recommendation
     boards:
-      text: 1V8 4.9 ms after 1V0
+      text: 1V8 4.2 ms after 1V0
     change: Gap
     bought:
       text: Slide 11
@@ -116,7 +116,7 @@ slides:
     lines:
     - Every regulator as built, with its bypass capacitor
     - Whole tree, 12 V applied and removed
-    - '40 cases: corners, IF drive, supervisor ends'
+    - '48 cases: corners, IF drive, supervisor ends'
   - head: Judge at the worst case
     lines:
     - 12 V from 11.4 to 12.6 V
@@ -144,19 +144,19 @@ slides:
     - nothing
   sources: analysis/32_sequencing/README.md; analysis/32_sequencing/limits.py; docs/design-review-decks.md
 - layout: summary
-  title: 1V8 ramp is 4 % over its limit at the slow end
+  title: 1V8 ramp is 22 % over its limit at the slow end
   pills:
   - 'Result: Gap'
   tag: Requirement 5
   rows:
   - - Finding
-    - With the 470 nF bypass capacitor on C97, 1V8 takes 35.0 to 52.0 ms from 1 % to 90 % over the corners; the FPGA allows 0.2 to 50 ms. The slow end is 4 % over.
+    - With the 470 nF bypass capacitor on C97, 1V8 takes 11.2 to 60.8 ms from 1 % to 90 % over the corners; the FPGA allows 0.2 to 50 ms. The slow end is 22 % over.
   - - Why
-    - 'The capacitor charges through the 49.9 k divider resistor: time constant 23.5 ms typical, so 90 % comes at 42.9 ms typical and 51.7 ms at the slow corner. The earlier report assumed 0.1 to 0.3 ms.'
+    - 'The capacitor charges through the 49.9 k divider resistor: time constant 23.5 ms typical, so 90 % comes at 42.9 ms typical and 60.3 ms at the slow corner. The earlier report assumed 0.1 to 0.3 ms.'
   - - Evidence
     - 'By hand and simulated, within 1 ms. The model reproduces the datasheet''s Figure 24 (56.65 ms against 56.67 ms read from it). The fast end is a bound: no DC-bias curve is on file for this capacitor.'
   - - Options
-    - 'C97 at 100 nF: ramp 7.5 to 11.2 ms, 39 ms inside the limit.'
+    - 'C97 at 100 nF: ramp 2.4 to 13.0 ms, 37 ms inside the limit.'
   - - Recommendation
     - 'Take the 100 nF option for C97 (the part number is yours). It moves the noise-filter corner of 1V8 from 6.8 Hz to 32 Hz: check it in the noise analysis.'
   - - Status
@@ -174,7 +174,7 @@ slides:
   tag: Requirement 5
   rows:
   - - Finding
-    - 3V3D (U25, no bypass capacitor) rises in 0.08 to 0.25 ms; the FPGA's I/O supply is specified from 0.2 ms.
+    - 3V3D (U25, no bypass capacitor) rises in 0.14 to 0.15 ms; the FPGA's I/O supply is specified from 0.2 ms.
   - - Why
     - 'The fixed LD39200 has no ADJ pin, so nothing slows its start: the datasheet''s Figure 23 gives 0.18 ms to 90 % typically.'
   - - Evidence
@@ -198,12 +198,12 @@ slides:
   tag: Requirement 6
   rows:
   - - Finding
-    - 'While 3V0 (the converter''s supply) is down, nine pins are driven: at power-up the analog inputs go 0.51 V over VDD + 0.3 V for 1.3 ms; at 12 V removal they go 0.48 V, CLK 0.49 V and OE and SHDN
+    - 'While 3V0 (the converter''s supply) is down, nine pins are driven: at power-up the analog inputs go 0.51 V over VDD + 0.3 V for 1.2 ms; at 12 V removal they go 0.49 V, CLK 0.49 V and OE and SHDN
       0.31 V over.'
   - - Why
     - The IF amplifier (3V3A) comes up before 3V0, the clock (3V3D) and the FPGA pins stay up while 3V0 falls first.
   - - Evidence
-    - 'Analog clamp current 16 mA at power-up and 12.7 mA at removal against 100 mA the sheet gives: the current passes, the voltage limit does not. CLK 13 mA and OE, SHDN 0.17 mA: no limit on file.'
+    - 'Analog clamp current 16 mA at power-up and 13.7 mA at removal against 100 mA the sheet gives: the current passes, the voltage limit does not. CLK 13 mA and OE, SHDN 0.17 mA: no limit on file.'
   - - Options
     - The three fixes on the next slides, alone or together.
   - - Recommendation
@@ -223,9 +223,9 @@ slides:
   tag: Requirement 6
   rows:
   - - Finding
-    - 'R15 33 ohm to 68 ohm and one 680 ohm shunt to ground: the CLK high level is 2.76 to 3.09 V; margin inside the limit 0.243 V at +-2 % supplies, 0.065 V at +-5 %.'
+    - 'R15 33 ohm to 68 ohm and one 680 ohm shunt to ground: the CLK high level is 2.76 to 3.08 V; margin inside the limit 0.246 V at +-2 % supplies, 0.068 V at +-5 %.'
   - - Why
-    - 'As built the 3.3 V level reaches the pin: 0.000 V margin nominal, -0.126 V at +-2 %, -0.299 V at +-5 %.'
+    - 'As built the 3.3 V level reaches the pin: 0.000 V margin nominal, -0.126 V at +-2 %, -0.298 V at +-5 %.'
   - - Evidence
     - High level 2.92 V by hand; shortest pulse 12.3 ns against 5 ns; the buffer drives 4.3 mA against 12 mA. It does not help at removal (-0.44 V alone).
   - - Options
@@ -271,11 +271,11 @@ slides:
   tag: Requirement 6
   rows:
   - - Finding
-    - As built 3V3A starts -1.3 to -0.3 ms against the moment 3V0 passes 0.5 V (before it); with the enables from 3V0 it starts 0.02 to 0.18 ms after.
+    - As built 3V3A starts -1.2 to -0.5 ms against the moment 3V0 passes 0.5 V (before it); with the enables from 3V0 it starts 0.09 to 0.12 ms after.
   - - Why
     - 'The IF amplifier no longer drives the pins before the converter has a supply: analog margin at power-up -0.51 V as built, 0.30 V with the fix.'
   - - Evidence
-    - 1V8 and 3V3D are held by the 20 ms of the two supervisors and move by under 0.1 ms; the order and the ramps are unchanged. 12 V removal is not changed (-0.48 V).
+    - 1V8 and 3V3D are held by the 20 ms of the two supervisors and move by under 0.1 ms; the order and the ramps are unchanged. 12 V removal is not changed (-0.49 V).
   - - Options
     - A new 10k (R310) from 3V0 to U24 EN, and R308 moved from 3V8 to 3V0. Not applied.
   - - Recommendation
@@ -295,11 +295,11 @@ slides:
   tag: Requirement 6
   rows:
   - - Finding
-    - '1V0, then 1V8, then 3V3D at power-up in 40 of 40 cases (gaps at least 11.9 and 12.1 ms). At 12 V removal 1V0 falls first in 40 of 40 cases: 1V8 follows by up to 4.9 ms, 3V3D by up to 3.6 ms.'
+    - '1V0, then 1V8, then 3V3D at power-up in 48 of 48 cases (gaps at least 23.0 and 12.8 ms). At 12 V removal 1V0 falls first in 48 of 48 cases: 1V8 follows by up to 4.2 ms, 3V3D by up to 3.0 ms.'
   - - Why
     - The two supervisors hold the order at power-up (12 to 28 ms delay); nothing holds it at removal, as in the earlier analysis.
   - - Evidence
-    - 'VCCO minus VCCAUX peaks at 1.56 V against 2.62 V: 0 ms over, 300 ms allowed.'
+    - 'VCCO minus VCCAUX peaks at 1.61 V against 2.62 V: 0 ms over, 300 ms allowed.'
   - - Options
     - 'None found: no circuit forces the removal order at a sudden 12 V loss.'
   - - Recommendation
@@ -319,11 +319,11 @@ slides:
   tag: Requirement 5
   rows:
   - - Finding
-    - 'C97 at 100 nF: 1V8 ramp 7.5 to 11.2 ms, 90 % at 36.2 ms at most (as built 77.1 ms).'
+    - 'C97 at 100 nF: 1V8 ramp 2.4 to 13.0 ms, 90 % at 38.0 ms at most (as built 85.8 ms).'
   - - Why
     - 'Only C97 matters for 1V8. The same change on C96 (5 V) or C99 (3V3A) has no sequencing benefit: those rails have no ramp limit.'
   - - Evidence
-    - 'Hand 90 % times for C97 at 100 nF: 7.4 / 9.1 / 11.0 ms (fast bound, typical, slow). The pin margins and the order are unchanged; 3V3A starts earlier with C99 and drives the pins sooner.'
+    - 'Hand 90 % times for C97 at 100 nF: 2.4 / 9.1 / 12.8 ms (fast bound, typical, slow). The pin margins and the order are unchanged; 3V3A starts earlier with C99 and drives the pins sooner.'
   - - Options
     - C97 alone; all three; none.
   - - Recommendation
@@ -362,8 +362,8 @@ slides:
   - Margin
   rows:
   - - Power-up order of the three FPGA rails
-    - in order in 40 of 40 cases
-    - gaps of at least 11.9 and 12.1 ms
+    - in order in 48 of 48 cases
+    - gaps of at least 23.0 and 12.8 ms
   - - Ramp of 1V0
     - 2.9 to 4.8 ms
     - inside 0.2 to 50 ms
@@ -371,7 +371,7 @@ slides:
     - 12 to 28 ms after the threshold
     - as the sheet; the order follows
   - - VCCO minus VCCAUX
-    - 1.56 V peak, 0 ms over 2.625 V
+    - 1.61 V peak, 0 ms over 2.625 V
     - 300 ms allowed
   - - Analog clamp current as built
     - 16 mA at most
@@ -485,7 +485,7 @@ slides:
   - - Question
     - In what order and how fast do the rails come up and go down, and what do the converter's pins see?
   - - Method
-    - 'One LTspice transient of the whole tree per case: 40 cases for the board as built and the fixes, 24 for each fix set.'
+    - 'One LTspice transient of the whole tree per case: 48 cases for the board as built and the fixes, 24 for each fix set.'
   - - Parts included
     - The three bucks, seven regulators, two supervisors, the IF amplifier, the clock and the nine pins of the converter.
   - - Inputs

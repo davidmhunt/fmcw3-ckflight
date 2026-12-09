@@ -109,14 +109,16 @@ register = {f["id"]: f for f in rf.load()}
 
 
 def t90_range(fix, k):
-    t = [s["t_up90_ms"][k] for tg, s in MAIN.items() if tg.endswith("_" + fix)]
+    """Over the cases where the rail comes up (3V3D never does in the cases V.worst_case lists in never_up)."""
+    t = [s["t_up90_ms"][k] for tg, s in MAIN.items() if tg.endswith("_" + fix) and s["t_up90_ms"][k] is not None]
     return min(t), max(t)
 
 
 def gap_min(fix):
     """Smallest time between the 90 % points of 1V0 and 1V8, and of 1V8 and 3V3D, over the cases (positive: in order)."""
     a = [s["t_up90_ms"]["1V8"] - s["t_up90_ms"]["1V0"] for t, s in MAIN.items() if t.endswith("_" + fix)]
-    b = [s["t_up90_ms"]["3V3D"] - s["t_up90_ms"]["1V8"] for t, s in MAIN.items() if t.endswith("_" + fix)]
+    b = [s["t_up90_ms"]["3V3D"] - s["t_up90_ms"]["1V8"] for t, s in MAIN.items()
+         if t.endswith("_" + fix) and s["t_up90_ms"]["3V3D"] is not None]
     return min(a), min(b)
 
 
@@ -176,7 +178,7 @@ F = {
     "u50_lo": f0(WN["t_u50_ms"]["min"]), "u50_hi": f0(WN["t_u50_ms"]["max"]),
     "vcco_max": f2(WN["vcco_minus_vccaux_max_v"]), "vcco_lim": g(LIM.VCCO_MINUS_VCCAUX_V), "vcco_ms": f0(WN["vcco_vccaux_above_ms"]["max"]),
     "vcco_ms_lim": f0(WN["vcco_vccaux_above_ms"]["limit_ms"]),
-    "off_1v8_1v0": f1(off[("1V8", "1V0")]), "off_3v3d_1v0": f1(off[("3V3D", "1V0")]), "off_3v3d_1v8": f2(off[("3V3D", "1V8")]),
+    "off_1v8_1v0": f1(off[("1V8", "1V0")]), "off_3v3d_1v0": f1(off[("3V3D", "1V0")]), "off_3v3d_1v8": f2(off.get(("3V3D", "1V8"), 0.0)),
     "n_off_bad": n_off_bad,
     "ain_up_over": f2(pa["ainpa"]["up"]["over_v"]), "ain_dn_over": f2(pa["ainpa"]["down"]["over_v"]),
     "ain_up_ma": f0(pa["ainpa"]["up"]["i_ma"]), "ain_dn_ma": f1(pa["ainpa"]["down"]["i_ma"]),
@@ -485,14 +487,14 @@ def chart_model_tree():
         if kind != "X":
             continue
         model = value.split()[0]
-        if model == "TPS3808":
+        if model in ("TPS3808", "TPS3808S"):
             vdd, sense, rst = nodes
             if sense in pos and rst in pos:
                 ax.annotate("", xy=(pos[rst][0] - 0.8, pos[rst][1]), xytext=(pos[sense][0] + 0.8, pos[sense][1]),
                             arrowprops=dict(arrowstyle="->", color=AMBER, ls="--", lw=1.4))
                 ax.text((pos[rst][0] + pos[sense][0]) / 2 + 0.2, (pos[rst][1] + pos[sense][1]) / 2 + 0.15, n[1:], fontsize=7.5, color="#8a6d00")
             continue
-        if model in ("BUCK", "TPS7A49"):
+        if model in ("BUCK", "BUCKD", "TPS7A49"):
             a, b_ = nodes[0], nodes[1]
         elif model == "LP5907_3P0_TRANS":
             a, b_ = nodes[0], nodes[2]
@@ -870,7 +872,9 @@ def main():
         {"template": "reports/templates/CPSL@Duke_Template.pptx", "targets": False, "standard": "design-review", "slides": slides},
         sort_keys=False, width=200))
     (BUILD / "facts.json").write_text(json.dumps({k: str(v) for k, v in F.items()}, indent=1))
-    print(f"32_sequencing: {len(slides)} slides, {len(F)} facts")
+    import where                          # tools/where.py: build/sources.csv, every number of every slide to its data key
+    src = where.build_sources(HERE)
+    print(f"32_sequencing: {len(slides)} slides, {len(F)} facts; {src.relative_to(REPO)}")
 
 
 if __name__ == "__main__":

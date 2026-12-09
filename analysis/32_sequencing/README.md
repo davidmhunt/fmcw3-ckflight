@@ -15,7 +15,61 @@ The report and deck rebuild from the stored results in a minute and need no simu
 
 It reads `sim/*.json` (the stored results of the runs below), `limits.py`, `port_rows.csv` and the findings register, and writes
 `build/` (figures, tables, `facts.json`), `deck.yaml`, and `reports/32_sequencing.pdf`, `.pptx` and `32_sequencing_ppt.pdf`
-(not committed). The runs themselves need the simulator image and take from minutes to about an hour each; they are listed next.
+(not committed). It stops when the data is stale (`freshness.yaml`: an input's sha256 differs from `freshness.sha256.json`, or
+`run.py --check` fails).
+
+## Rerun everything
+
+Prerequisites: the datasheets and model files are fetched (`./run python3 tools/fetch_sources.py`; the runs need
+`datasheets/files/ti/snvmap8.zip`, the TI LP5907 model), and the `fmcw3-sim` image is built (`./run --sim-batch` runs it with
+Xvfb; spicelib sets up Wine before it is imported, in `simcache.py`). Then, from the repo root:
+
+```
+./run --native python3 analysis/32_sequencing/startup.py --inputs          the board facts from kicad/ (kicad-cli) -> sim/startup_inputs.json
+./run --sim-batch python3 -u analysis/32_sequencing/run.py --full          every simulation (about 15 min cold, 3 jobs)
+./run --native python3 analysis/32_sequencing/circuits.py                  the .cir / .asc pairs
+./run --native python3 analysis/32_sequencing/port.py --rows               port_rows.csv
+./run tools/build_report.py analysis/32_sequencing
+```
+
+`startup.py --inputs --check` compares the committed board facts with the export and writes nothing (`run.py --check` runs it
+with the other checks). Every LTspice case is cached by the sha256 of its netlist in `build/cache/sim/` (gitignored): a case two
+scripts share (the board as built in powerup.py, options.py and port.py) is simulated once, and a rerun simulates only what
+changed. `run.py --full --cold` empties the cache first. Measured: see `build/runtime.json` after a run.
+
+One script at a time (each takes `--jobs N`, default 3, never above 4, and prints an estimate first):
+
+```
+./run --sim-batch python3 -u analysis/32_sequencing/startup.py          the focused check of each regulator -> sim/startup.json
+./run --sim-batch python3 -u analysis/32_sequencing/powerup.py          the corner set -> sim/powerup.json
+./run --sim-batch python3 -u analysis/32_sequencing/options.py          the 100 nF bypass option -> sim/options.json
+./run --sim-batch python3 -u analysis/32_sequencing/port.py             the fixes -> sim/port.json
+./run --native python3 analysis/32_sequencing/timing.py                  the analytic engine against the runs -> sim/timing.json
+./run --native python3 analysis/32_sequencing/verdicts.py --facts        every verdict number -> sim/facts.json
+./run --native python3 analysis/32_sequencing/options.py --print         the option tables (no simulator)
+./run --native python3 analysis/32_sequencing/port.py --print            the fix tables (no simulator)
+```
+
+## Review and what if
+
+```
+./run --sim-batch python3 analysis/32_sequencing/run.py --review                       two extreme corners, IF off, about 15 s
+./run --sim-batch python3 analysis/32_sequencing/run.py --case u17s_u18s_ldos           one case, under a minute
+./run --sim-batch python3 analysis/32_sequencing/run.py --case u17s_u18s_ldos --set tr12=10 --set U50.td=28 --set C97=100n
+./run --native python3 analysis/32_sequencing/run.py --case u17s_u18s_ldos --show       the stored case and the analytic times
+./run --native python3 analysis/32_sequencing/timing.py --show                          the analytic pre-screen only
+```
+
+The analytic pre-screen (`timing.py`: R x C x ln for each ramp, the supervisor releases, the shift from the 12 V ramp, the U51
+release margin, the 3V3D ramp, the slow 12 V fall, ADJ below ground) prints first; LTspice then confirms it. `--review` and
+`--case` never write `sim/`: the review goes to `build/review/`, a what-if to `build/whatif/<tag>/` (tools/whatif.py).
+
+`--set` names of `run.py --case`: `tr12` (12 V rise, ms), `tss17` `tss18` `tss19` (buck soft start, ms), `uvr` `uvf` (buck UVLO,
+V), `ton` (LP5907 turn-on, us), `von` (LD39200 EN threshold, V), `U50.td` `U51.td` (supervisor delays, ms, separate), `U50.vit`
+`U51.vit` (thresholds, V), `U50.hys` `U51.hys` (hysteresis, fraction), `capk` (rail capacitance min / typ / max), `adjk` (divider
+corner typ / fast / slow / vf_min / vf_max), `if` (IF envelope, peak mixer V, or `fs`), `u39` (nosink / ti), `fix` (none, chosen,
+f3a, f4e, en, ...), `pon` (1: DS181 Table 6 power-on currents), `adapter` (adapter bulk capacitance, uF), `t_off` `tstop` (ms),
+and any part value by refdes (`C97=100n`, `R45=47k`, `R15=68`).
 
 ## Simulations and models
 
@@ -35,13 +89,23 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
 
 ```
 ./run --native python3 analysis/32_sequencing/startup.py --inputs
-./run --sim sh -c "xvfb-run -a python3 -u analysis/32_sequencing/startup.py"
+./run --sim-batch python3 -u analysis/32_sequencing/startup.py
 ```
 
-- `powerup.py`: the whole tree through power-up and 12 V removal, over the corner set (40 cases). Writes `sim/powerup.json`. It builds on the shared models of `powerup_sim.py` (BUCK, LD39, TPS3808, the LP5907 wrapper), copied here from the 1-RX analysis (which keeps its copy as the record), and `bat54c.py` (the BAT54C diode fitted to `bat54c_curves.csv`).
+  Its corners: every sign combination of R1 and R2 tolerance and TCR, VADJ, IADJ, CBYP (bounded minimum or physical maximum)
+  and the board cold or hot, in the three temperature cases of analysis/31_power (ambient, local typical, local worst,
+  resistors clamped at 155 C). `seqdata.py` holds every datasheet number with its sheet and page and every assumption with its
+  reason (the bounded DC-bias loss of a capacitor with no curve, the physical maximum, the adapter's bulk capacitance).
+- `timing.py`: the analytic engine (see Review and what if); `simcache.py`: the LTspice cache.
+- `powerup.py`: the whole tree through power-up and 12 V removal, over the corner set: eight power corners x IF off / IF envelope x
+  two U39 models x two fix sets, the supervisor ends (U50 and U51 each early or late), mixed corners, the power-on currents, the
+  slow 12 V fall and the lowest final 1V8. Writes `sim/powerup.json`. It builds on the shared models of `powerup_sim.py` (LD39,
+  the LP5907 wrapper), copied here from the 1-RX analysis (which keeps its copy as the record), its own BUCKD (with the maximum
+  duty cycle) and TPS3808S (a smooth timer stop), and `bat54c.py` (the BAT54C diode fitted to `bat54c_curves.csv`). The IF is
+  its peak envelope, not the 200 kHz sine (the docstring gives the reason); the step is 20 us.
 
 ```
-./run --sim sh -c "xvfb-run -a python3 -u analysis/32_sequencing/powerup.py"
+./run --sim-batch python3 -u analysis/32_sequencing/powerup.py [--review] [--jobs N]
 ```
 
 - `verdicts.py`: the worst case over the corner set against `limits.py`: rail order, ramp window, supervisor release, VCCO minus VCCAUX, pin margins. `passcheck.py` is the pass check on a waveform. `sequence.py` (with `sequence.csv`, `fixes.csv`, `place_fix.csv`) is the 1-RX order map, kept as the record.
@@ -53,13 +117,14 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
 - `options.py`: C97, C96, C99 at 100 nF over the corner set. Writes `sim/options.json`.
 
 ```
-./run --sim sh -c "xvfb-run -a python3 -u analysis/32_sequencing/options.py"
+./run --sim-batch python3 -u analysis/32_sequencing/options.py [--jobs N]
+./run --native python3 analysis/32_sequencing/options.py --print
 ```
 
 - `port.py` and `port_rows.py`: the clock divider (F3a), the clamp diodes (F4e) and the enables from 3V0 sized for the LTC2292 and simulated with and without each; `port_rows.csv` holds the rows for the first change list. `chosen_sim.py` is the 1-RX run of the same fixes, kept for the record.
 
 ```
-./run --sim sh -c "xvfb-run -a python3 -u analysis/32_sequencing/port.py"
+./run --sim-batch python3 -u analysis/32_sequencing/port.py [--jobs N]
 ./run --native python3 analysis/32_sequencing/port_rows.py
 ```
 
@@ -77,8 +142,13 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
 ./run --sim-gui ltspice analysis/32_sequencing/sim/ldo_u23.asc
 ```
 
-  Open the schematic with the second command and run the transient (the stop time is on the `.tran` line): the node `out` reaches 90 % of its final value at 42.9 ms (typical corner, by hand), and the
-  other schematics open the same way (`sim/powerup_case.asc`: probe `v1v8`, `v1v0`, `v3v3d` for the order; the pins of U8 for the margins).
+  The board schematics include the TI LP5907 model as `lp5907.lib`, which is not committed: write it beside them first with
+  `./run --native python3 analysis/32_sequencing/circuits.py --lib` (from the fetched snvmap8.zip; gitignored).
+  Open the schematic with the second command and run the transient (the stop time is on the `.tran` line): at the typical corner
+  the node `out` of `ldo_u23.asc` reaches 1.62 V, 90 % of the nominal 1.8 V (what DS181 Table 7 judges), 42.9 ms after the
+  reference settles (by hand: 23.45 ms x ln(1.334 / 0.214)), and 1.651 V, 90 % of its final value 1.834 V (VADJ (1 + R45 / R46)),
+  at 46.4 ms (23.45 ms x ln(1.334 / 0.183)); the two figures are the same run read at two levels. The other schematics open the
+  same way (`sim/powerup_case.asc`: probe `v1v8`, `v1v0`, `v3v3d` for the order; the pins of U8 for the margins).
 - `figures.py`: the tables, charts, `facts.json` and `deck.yaml`; it runs no simulator.
 
 ## Inputs and sources
@@ -90,7 +160,7 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
 
 ## Outputs
 
-- `sim/startup_inputs.json`, `sim/startup.json`, `sim/powerup.json`, `sim/options.json`, `sim/port.json`, `sim/netlist.json`: stored results (committed). `port_rows.csv`: the three change-list rows.
+- `sim/startup_inputs.json`, `sim/startup.json`, `sim/powerup.json`, `sim/options.json`, `sim/port.json`, `sim/timing.json`, `sim/facts.json`, `sim/netlist.json`: stored results (committed); `sim/facts.json` holds every verdict number with its unit and source. `freshness.sha256.json`: the inputs they were computed from. `port_rows.csv`: the three change-list rows.
 - `sim/*.cir`, `sim/*.asc`, `sim/*.asy`: the circuits, as above.
 - `build/`: figures, tables and `facts.json` (generated, gitignored). `writeup.md` and `deck.yaml`: the report text and the deck (25 slides, with Methods and a How to reproduce slide).
 - `reports/32_sequencing.pdf`, `.pptx`, `32_sequencing_ppt.pdf`: built, not committed. `docs/findings.md`: P3, P23 to P25 and N4 to N6 end here.
@@ -104,7 +174,11 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
 
 ## Known gaps
 
-- The 0402 470 nF bypass capacitors have no DC-bias curve on file, so the fast end of the 1V8 ramp is a bound (35.0 ms), not a result.
+- The 0402 470 nF bypass capacitors have no DC-bias curve on file: their minimum takes the bounded loss of `seqdata.CAP_BIAS_RULE`
+  (an assumption with its reason), so the fast end of the 1V8 ramp rests on that bound.
+- The LD39200 sheet gives the start-up of Figure 23 and ISC as typical only, and IADJ with no maximum (100 nA is taken): the 3V3D
+  ramp and the U51 release margin have no published spread. The ADJ pin's protection diode is assumed (the sheet shows none).
+- Runs are not windowed: with the IF as its envelope a whole 0 to 185 ms case takes a few seconds, so windows would save little.
 - The clamp current the LTC2292's logic pins tolerate is in no datasheet on file (finding P24); the runs report it and judge the voltage only. This is the user's decision.
 - The clamp diodes inside the LTC2292 are not specified: weak, typical and strong diodes bracket them.
 - The real ramp of 3V3D and the order at a sudden 12 V loss are not measured; they need the bench.
