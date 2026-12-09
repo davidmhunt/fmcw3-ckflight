@@ -10,7 +10,7 @@ page links to those and does not repeat them.
 them REQ-01 to REQ-11 (band 5.60-5.90 GHz, IF band 20 kHz to 2 MHz with 3 MHz as the goal, TX power
 24.4 dBm, ambient 0 to 70 C with -40 to 85 C as the goal, 12 V +/-5 %, the board grows 10-20 mm per
 edge, 3 boards). What the board gives the user's own link budget is
-[`docs/board-parameters.md`](docs/board-parameters.md) (provisional until ana-09); the 59 findings
+[`docs/board-parameters.md`](docs/board-parameters.md) (provisional until ana-09); the 67 findings
 are [`docs/findings.md`](docs/findings.md); the limits derived from the requirements are
 `analysis/targets/limits.yaml`.
 
@@ -32,7 +32,7 @@ decisions). The work now runs in this order (`PLAN.md`, "Order of work"):
 | 0 | Repo, tools, report pipeline | `foundation` | **done** (PR #1 merged) | 9/9 |
 | 1 | Parts, sourcing and the schematic baseline | `parts` | **running**; par-16 and par-17 accepted 2026-12-08; par-20 and par-21 dispatched 2026-12-08 (tmux `friday-parts`, laptop node) | par-21 takes "already bought" from your JLC library export of 2026-12-08 |
 | 2 | RF level plan and impedance, first pass | `rf-review` | run 2026-12-03 | rf-01, rf-02 awaiting review; reworked by ana-03 and lay-04 |
-| 3 | Requirements, then one analysis per subsystem | `analysis` | **approved 2026-12-03**; requirements set 2026-12-08 | spec-01 awaiting your review; ana-01 (power tree) built, then corrected after the audit of 2026-12-08 by ana-12 (thermal model, corners, rail voltages at every load, loads, what-if runs, the deck with its Methods section): cooling, 12 V protection, U17, U22 and the four rails outside a load's range are yours to decide; ana-02 (power sequencing) done 2026-12-09 and audited the same day (corners searched, 48 cases, LTspice read-back, the items first left out), awaiting your review: C97 at 100 nF (1V8 up to 60.8 ms, 22 % over 50 ms), the three ported fixes (F3a, F4e, 3V0 enables, evaluated and not applied) and what they add (P32), the 3V3D ramp (P23), the removal order (P25), a clamp-current criterion for the converter's pins (P24: the sheet's 100 mA is a latch-up test, not a rating), the U51 release margin (P26) and the ADJ pins below ground (P27) are yours; ana-03 .. ana-09 not started |
+| 3 | Requirements, then one analysis per subsystem | `analysis` | **approved 2026-12-03**; requirements set 2026-12-08 | spec-01 awaiting your review; ana-01 (power tree) built, then corrected after the audit of 2026-12-08 by ana-12 (thermal model, corners, rail voltages at every load, loads, what-if runs, the deck with its Methods section): cooling, 12 V protection, U17, U22 and the four rails outside a load's range are yours to decide; ana-02 (power sequencing) done 2026-12-09 and audited the same day (corners searched, 48 cases, LTspice read-back, the items first left out), awaiting your review: C97 at 100 nF (1V8 up to 60.8 ms, 22 % over 50 ms), the three ported fixes (F3a, F4e, 3V0 enables, evaluated and not applied) and what they add (P32), the 3V3D ramp (P23), the removal order (P25), a clamp-current criterion for the converter's pins (P24: the sheet's 100 mA is a latch-up test, not a rating), the U51 release margin (P26) and the ADJ pins below ground (P27) are yours; ana-03 (RF chain, 2-RX, with worst cases) built 2026-12-09, before its review: the TX power has no margin at the typical case and is 9 dB short at the worst (R16), the receive overload needs 49 dB of TX-to-RX isolation (R4), the splitter arm into the PLL has no termination and its impedance is unpublished (R5, R10), the coupler Z1 computes to 20.9 dB, not 15, so the LO is -3.9 dBm typical and 0.1 dB above the mixer's minimum at the low corner (R6), the mixer outputs sit at 3.45 V against the 4.75 V asked (R8), PA pin 9 has no feed (R1), and the antenna ports have no ESD part (R14); the choices are yours (deck `reports/33_rf_chain_ppt.pdf`); ana-04 .. ana-09 not started |
 | 4 | Layout, impedance and testability on today's boards | `layout-review` | proposed; refreshed while `analysis` runs; 2-RX only | lay-01 .. lay-03; lay-04 to come |
 | 5 | Change passes (schematic), iterative | `changes` | not planned; after ana-09; 2-RX only | — |
 | 6 | Layout once per board on the resized outline, checks, BOMs, fab packages | `build` | proposed as a holder; rewritten after the first change pass; 2-RX only | par-18, par-05, par-19 |
@@ -46,7 +46,7 @@ decisions). The work now runs in this order (`PLAN.md`, "Order of work"):
    - spec-01: `docs/requirements.md` against what you said in the session, `reports/30_requirements_ppt.pdf`
      (the capability slides and the derived-limits table) and `docs/findings.md`.
    - rf-01, with a note that its margins are typical-case and ana-03 reworks them:
-     `reports/17_rf_chain_ppt.pdf`.
+     `reports/33_rf_chain_ppt.pdf` (the rework, which replaces the former 17_rf_chain).
    - rf-02, with a note that its 0.15 mm recommendation and fab text are withdrawn until lay-04:
      `reports/18_impedance_ppt.pdf`.
 2. **Purchases** (list of 2026-12-03 in `docs/par-03-choices.md`, bottom; stock from the check of

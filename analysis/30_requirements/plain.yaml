@@ -360,7 +360,7 @@ findings:
   R3: {impact: firmware, line: "Phase noise on the TX leakage probably sets the receive noise floor"}
   R4: {impact: possible, line: "Receive overload margin needs 41 to 49 dB of isolation"}
   R5: {impact: likely, line: "The splitter arm into the ADF4158 has no termination"}
-  R6: {impact: record, line: "The directional coupler was never computed; the mixer LO level depends on it"}
+  R6: {impact: record, line: "The directional coupler was computed: 21 dB, not 15; the mixer LO level is lower"}
   R7: {impact: likely, line: "The impedance result assumes solder mask over RF traces; the board has openings"}
   R8: {impact: record, line: "Mixer IF outputs are biased through 49.9 ohm where the datasheet asks for chokes"}
   R9: {impact: possible, line: "No harmonic filter at the TX output"}
@@ -370,6 +370,8 @@ findings:
   R13: {impact: record, line: "The gain blocks run just under their 3.0 V minimum; under 0.3 dB"}
   R14: {impact: possible, line: "The antenna ports have no ESD protection or DC return; the LNA is rated 150 V"}
   R15: {impact: record, line: "Overload figures rest on isolation, PA off-state gain and leakage delay"}
+  R16: {impact: likely, line: "The TX power requirement has no margin and is missed at the worst case"}
+  R17: {impact: record, line: "PA harmonics, the open pin 9 and power above 85 C need a bench measurement"}
   I1: {impact: firmware, line: "The firmware filter has no low-pass, so 1 to 20 MHz folds into the output"}
   I2: {impact: closed, line: "The AD9238 firmware note probably swaps the two receive channels"}
   I3: {impact: possible, line: "IF amplifier and ADC noise are well above the mixer's output noise"}

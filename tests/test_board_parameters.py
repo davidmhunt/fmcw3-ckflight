@@ -57,7 +57,7 @@ def test_sheet_agrees_with_the_requirements_and_limits():
     lims = lm.load("default")
     ts = tg.load("default")
     r = {x[0]: x for x in rows()}
-    assert r["BP-01"][2] == "24.43"                                          # rf-01 typical, against tx_power_dbm 24.4
+    assert r["BP-01"][2].startswith("24.43")                                          # rf-01 typical, against tx_power_dbm 24.4
     assert lm.value(lims, "tx_power_min_dbm") == tg.value(ts, "tx_power_dbm") == 24.4
     assert r["BP-03"][2] == "5.60 to 5.90"
     assert r["BP-04"][2].startswith("300 MHz; 0.4996")

@@ -309,7 +309,7 @@ findings:
       ana-03 step 5 (analysis/33_rf_chain/overload.py, overload.json, overdata.py). TX power at the SMA is 18.3 / 24.4 / 29.3 dBm
       (low / typical / high; 0.86 W at the high). At the target set's 40 dB placeholder the leakage at the RX port is -15.6 dBm
       typical and -10.7 dBm at the worst case, and the second gain block U9 is first to leave its 1 dB point: margin +2.2 dB typical
-      (rf-01's figure), -5.8 dB at the worst case (gain blocks at the pin's 3.06 V and 0 to 70 C, input 1 dB point -0.5 dBm). The
+      (rf-01's figure), -5.9 dB at the worst case (gain blocks at the pin's 3.06 V and 0 to 70 C, input 1 dB point -0.6 dBm). The
       isolation for the 3 dB margin criterion (limits.yaml tx_rx_isolation_min_db) is 40.8 dB typical and 48.9 dB at the worst case
       (U9), the same at the 85 C clamp; the mixer U29 sets 55.9 dB if its 1 dB point is the lowest derived over the VSET span (3.35
       dBm at the balun output; published at 5 V only, R11), and the small-signal margin there is overstated once U9 compresses, so
@@ -344,7 +344,9 @@ findings:
       its worst phase at once, the TX arm gain is -14.7 to +0.2 dB (typical -6.05) and the PLL level -8.5 to -3.5 dB (a bound,
       not a prediction; good to 0.1 dB). Carried into the levels: TX at the SMA 10.3 dBm to a linear 34.7 dBm against 24.43 typical
       (the PA is then 4.7 dB past its 1 dB input point, so the upper figure is overstated); LO at the mixer -11.0 to +13.3 dBm
-      against its -10 to +10 dBm range (typical +3.1, datasheet-spread high corner +7.1): outside at both ends; ADF4158 RFIN
+      against its -10 to +10 dBm range (typical +3.1, datasheet-spread high corner +7.1; with the 15 dB coupler of step 2; with the
+      computed Z1 of step 3 (R6) the bound is -18.5 to +7.7 dBm, 8.5 dB under the minimum at the bottom and 2.4 dB inside at the top,
+      typical -3.9): outside at both ends in step 2, outside at the bottom only with Z1; ADF4158 RFIN
       -9.6 to -1.6 dBm against -10 to 0 dBm (typical -4.15): 0.4 dB inside at the bottom. The upstream board ran with this
       split, so the typical case is workable; the bound says what a first board can show. Checked; inherited
     answered_by: ana-03 (step 2)
@@ -360,10 +362,24 @@ findings:
     board: 2-RX
     severity: C
     what: The coupler Z1 was never computed and the mixer LO level depends on it dB for dB
-    evidence: Taken as 15 dB from the footprint name; the reviewer's closed form is about 19 dB, which puts the LO at about -2 to +1 dBm instead of +3.1 dBm, still inside the mixer's range
-    answered_by: ana-03 (an openEMS run of Z1 on the JLC stackup)
-    options: none; compute it
-    status: open
+    evidence: >-
+      ana-03 step 3 (analysis/33_rf_chain/coupler_sim.py, coupler.py, coupler.json; openEMS, the footprint geometry read from the board
+      file on JLC06161H-3313, 0.17 mm tracks, as built with the mask openings over the coupler copper, R7). The coupling is 20.9 dB at
+      5.8 GHz (20.8 to 21.0 dB over 5.6 to 5.9 GHz; 20.8 to 21.3 dB at 5.8 GHz over the three mesh steps, so 0.5 dB from the mesh), not the 15 dB of
+      the footprint name and 1.9 dB more than the reviewer's closed form of 19 dB. With 15 um or 30 um of solder mask on the line the
+      coupling is 20.3 or 19.8 dB (1.1 dB of spread) and the directivity rises from 5 dB bare to 13 dB; the through loss of Z1 is
+      0.3 dB (the stage table assumed 0.5). The LO drop from the PA output to the mixer pins, with the 0.85 dB of the
+      board route (/LO and Net-(U3-Pad2) with two vias, analysis 18's loss data), is 22.0 dB (21.8 to 22.1 over the band), 7.0 dB more
+      than the 15 dB case. The LO at the mixer is then -3.9 dBm typical (was +3.1 dBm with 15 dB; the reviewer's closed form gave -2 to
+      +1 dBm), -9.9 dBm at the datasheet low corner, 0.1 dB above the mixer's -10 dBm minimum, and +1.4 dBm at the high corner, inside
+      the -10 to +10 dBm range at all three; with the splitter bound of R5 the range is -18.5 to +7.7 dBm. No measured S-parameters of
+      Z1 exist; the model is lossless, zero-thickness copper, without the ground pour, board edge or SMA launch
+    answered_by: ana-03 (step 3, the openEMS run recorded with friday result write ana-03); lay-04 for the mask openings (R7); lay-03 (bring-up, LO level at the mixer)
+    options: >-
+      Record it: the LO level carries 22 dB of drop and only 0.1 dB at the low corner, so no further loss may be added in the LO path
+      (the mask over Z1 moves the coupling by 1.1 dB); measure the LO at the mixer on the first
+      board; a different coupler value is the user's decision
+    status: corrected
   - id: R7
     board: 2-RX
     severity: B
@@ -391,12 +407,13 @@ findings:
       step 1 claim that the ADC clips about 20 dB before the mixer compresses is recomputed: the clip is 21.8 dB below the typical
       1 dB point (18.1 dB with the level model's scaling), and 15.1 dB below the derived worst; it holds as 15 to 22 dB. Both
       sidebands of the front end's noise fold onto the beat: the noise figure to the mixer output is 4.6 dB typical (4.1 to 6.2
-      dB), 2.8 dB over the single count of the level model
+      dB), 2.8 dB over the single count of the level model. Answered for the 2-RX; the DC point and the bounds are the result,
+      the board's real values need the bench (R11)
     answered_by: ana-03 (step 4, DC point and the bounds on gain, noise figure and compression); ana-04 reads the Thevenin source
     options: >-
       Record it and measure the DC level at the mixer outputs, the IF gain and the compression at bring-up (before power on, measure
       the 5VF rail and the pull-up temperature); or, a user decision, chokes in series with the pull-ups on a revision
-    status: open
+    status: confirmed
   - id: R9
     board: 2-RX
     severity: C

@@ -121,7 +121,7 @@ def test_findings_md_is_the_rendered_register():
     assert out.read_text() == rf.render(F), "docs/findings.md is stale: run analysis/30_requirements/render_findings.py"
     rows = [line for line in out.read_text().splitlines() if line.startswith("| ") and not line.startswith("| ID")]
     assert len(rows) == len(F) == 67
-    assert "67 findings: 54 open, 5 confirmed, 5 corrected, 3 closed." in out.read_text()
+    assert "67 findings: 52 open, 6 confirmed, 6 corrected, 3 closed." in out.read_text()
 
 
 def test_ana_03_step_2_corrects_r5_and_raises_r10():
