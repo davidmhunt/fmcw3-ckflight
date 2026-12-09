@@ -68,7 +68,9 @@ def test_bp27_and_bp28_carry_the_analysis_value_and_source():
     assert "ana-01" in bp27[-1] and "ana-01" in bp28[-1]
     assert "1.12 A" in bp27[2] and "11.4 to 12.6 V" in bp27[2]
     assert bp27[5] == "provisional" and bp28[5] == "verified"               # BP-27 is a lower bound (P12)
-    assert "not met in still air" in bp28[2] and "-84 C" in bp28[2]
+    assert "not met in still air" in bp28[2]
+    # the headline is the cooling each part needs, not a temperature above the model's range (ana-12 step 1)
+    assert "above 175" not in bp28[2] and "-84 C" not in bp28[2]
 
 
 def test_bp_values_match_the_facts(facts):
@@ -76,3 +78,9 @@ def test_bp_values_match_the_facts(facts):
     assert f"{facts['i12_min']} A" in text and f"{facts['i12_typ']} A" in text
     thermal = json.loads((SIM / "thermal.json").read_text())
     assert thermal                                                           # the source file of BP-28 exists and loads
+    # BP-28 quotes the cooling each part needs (ana-12 step 9): the film coefficients of the thermal model
+    row = next(l for l in text.splitlines() if l.startswith("| BP-28"))
+    for ref, key in (("U14", "h_pa"), ("U30", "h_fpga")):
+        assert f"{round(thermal['cooling'][ref]['h_required'])}" == facts[key]
+        assert f"{facts[key]} (" in row
+    assert f"{facts['h_reg_lo']} to {facts['h_reg_hi']} W/m^2 K" in row

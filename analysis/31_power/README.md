@@ -195,12 +195,12 @@ twice the input because the 10 uF ceramics keep 18 % of their capacitance at 12 
      "open air", taken here from the directive) with a PA enabled for a fraction of the time that the host sets: in
      `control.vhd` /PA_EN is high in the ramp and, in the gap, only when `pa_mode` = 0 (host packet byte 19); the sweep
      delay is also the host's, and neither is on file. Run at a 25 C room, still air, typical powers and copper: with the
-     PA on all the time (h = 10) the board averages 92 C, the PA is at 160 C (limit 170) and the FPGA at 95 C (the
-     commercial-grade 85 C of the schematic's MPN is crossed, the industrial 100 C of the part fitted is not); with the PA on
-     half the time the board averages 77 C, the PA 111 C and the FPGA 80 C. At h = 7 the full-time case crosses five
-     limits; at h = 15 nothing does. A hand estimate of the film coefficient at a 65 K rise (free convection on a 0.1 m
-     plate 1.42 (dT/L)^0.25 = 7 plus radiation 4 eps sigma T^3 = 7 W/m^2 K) is about 14, so h = 10 is the pessimistic end
-     for a hot board. Believable as a hot board that works (a PA near 110 to 160 C, a FPGA near 80 to 95 C), not as a
+     PA on all the time (h = 10) the board averages 97 C, the PA is at 166 C (limit 170) and the FPGA at 104 C (over the
+     industrial 100 C of the part fitted); with the PA on half the time the board averages 82 C, the PA 116 C and the FPGA
+     88 C. At h = 7 the full-time case crosses ten limits; at h = 15 nothing does. A hand estimate of the film coefficient
+     at the board's 72 K rise (free convection on a 0.1 m plate 1.42 (dT/L)^0.25 plus radiation 4 eps sigma T^3) is about
+     15 W/m^2 K, so h = 10 is the pessimistic end for a hot board. Believable as a hot board that works (a PA near 116 to
+     166 C, an FPGA near 88 to 104 C), not as a
      validation: no temperature of that board was measured, so the absolute numbers are unconfirmed; a thermocouple or
      infrared reading of the PA and FPGA on the upstream board settles it.
    - `./run --native python3 -I analysis/31_power/thermal.py --geom` reads `kicad/fmcw3.kicad_pcb` with pcbnew (read
@@ -351,8 +351,12 @@ stamps STALE) when a data file is older than its inputs or `run.py --check` fail
   `regulators.json`, `thermal.json`, `thermal_geom.json`, `input12v.json`, `fw_power_routed.rpt`, `sim/hotplug_jack.cir`, `sim/hotplug_jack.asc`, `sim/hotplug_input.cir`, `sim/hotplug_input.asc`, `sim/hotplug_ltspice.json`; `dcbias_cl21a106.csv` (the DC-bias curve read from the vendor plot).
 - `temperature_audit.csv`, `local_temperature.csv`, `figures.py`, `writeup.md`, `deck.yaml` (committed).
 - `build/` (generated): `*.png`, the tables, `facts.json`; `reports/31_power.pdf`, `.pptx`, `_ppt.pdf` (built, not committed).
-- Findings: `analysis/30_requirements/findings_register.yaml` (P1, P2, P4, P6, P9 answered; P10 to P12, T1 to T6 added),
-  rendered to `docs/findings.md`; parameter sheet rows BP-27 and BP-28 of `docs/board-parameters.md`.
+- Findings: `analysis/30_requirements/findings_register.yaml` (P1, P2, P4, P6, P9 answered; P10 to P12, T1 to T6 added by
+  ana-01; P14 to P17 (rails outside a load's range) and P18 to P22 (what the analysis cannot show) added by ana-12; the
+  numbers of P4, P9 to P12 and T1 restated by ana-12 step 9), rendered to `docs/findings.md`
+  (`./run uv run python analysis/30_requirements/render_findings.py`); parameter sheet rows BP-27 and BP-28 of
+  `docs/board-parameters.md` (`figures.py` writes the two values it quotes as `bp27_value` and `bp28_value` in
+  `build/facts.json`, and `tests/test_power_report.py` compares them).
 
 ## Tests
 

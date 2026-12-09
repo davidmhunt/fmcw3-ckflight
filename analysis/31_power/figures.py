@@ -244,7 +244,9 @@ F = {
     "u17_fix_500_fold": f0(U17_FIX_500["on_time"]["vin_foldback_worst_v"]),
 }
 F["bp28_value"] = (f"0 to {F['t_hot']} required; {F['t_cold_goal']} to {F['t_hot_goal']} goal: not met in still air; "
-                   f"the PA passes its 170 C limit above {F['pa_ta_max']} C ambient")
+                   f"at {F['t_hot']} C the cooling that holds every junction limit is a film coefficient of {F['h_reg_lo']} to "
+                   f"{F['h_reg_hi']} W/m^2 K (regulators, converters, ADC), {F['h_fpga']} (FPGA) and {F['h_pa']} (PA), against "
+                   f"{F['h_main']} in still air")
 F["bp27_value"] = (f"{F['v_min']} to {F['v_max']} V; at least {F['i12_min']} A at {F['v_min']} V worst case, "
                    f"{F['i12_typ']} A typical at 12 V")
 
