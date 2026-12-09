@@ -103,6 +103,82 @@ def test_part_not_named_is_needs_replacement_and_says_so():
     assert rec["route"] == "needs-replacement" and "not named yet" in rec["note"]
 
 
+# ---------------------------------------------------------------- global-sourcing stock (par-22)
+
+def g(mpn="UNCACHED", stock=59, date="2026-12-08"):
+    return {mpn: {"date": date, "mpn": mpn, "stock": stock, "where_seen": "JLC global sourcing", "who": "the user"}}
+
+
+def evg(glob, boards=3, spares=None, **kw):
+    kw.setdefault("lcsc", "C3")
+    return sr.evaluate(row(**kw), boards, spares or {}, jlc, dk, {}, [], "2026-12-08", glob)
+
+
+def test_global_stock_covers_a_line_digikey_has_no_answer_for():
+    rec = evg(g(), chosen_mpn="UNCACHED", original_mpn="UNCACHED")
+    assert rec["route"] == "global-sourcing" and rec["global_stock"] == 59
+    assert (rec["global_date"], rec["global_who"]) == ("2026-12-08", "the user")
+    assert "seen 2026-12-08 by the user" in rec["note"] and "older than" not in rec["note"]
+
+
+def test_global_stock_short_of_buy_qty_does_not_cover():
+    rec = evg(g(stock=5), spares={("2rx", "UNCACHED"): 3}, chosen_mpn="UNCACHED", original_mpn="UNCACHED")
+    assert rec["route"] == "needs-replacement"
+    rec = evg(g(stock=6), spares={("2rx", "UNCACHED"): 3}, chosen_mpn="UNCACHED", original_mpn="UNCACHED")
+    assert rec["route"] == "global-sourcing"
+
+
+def test_jlc_stock_comes_before_global_stock_and_global_before_digikey():
+    assert sr.route_for(False, 10, 500, 10, 99) == "jlc-stock"
+    assert sr.route_for(False, 0, None, 10, 10) == "global-sourcing"
+    assert sr.route_for(False, 0, 0, 10, 9) == "needs-replacement"
+    assert sr.route_for(True, 0, None, 10, 99) == "digikey-direct"
+    # DigiKey also covers it: still global-sourcing, and the row is named in the note
+    rec = evg(g("STOCKED"), chosen_mpn="STOCKED", original_mpn="STOCKED")
+    assert rec["route"] == "global-sourcing" and "global-sourcing stock 59" in rec["note"]
+
+
+def test_a_global_row_older_than_the_stock_check_shows_its_age():
+    rec = evg(g(date="2026-12-05"), chosen_mpn="UNCACHED", original_mpn="UNCACHED")
+    assert "3 days older than the stock check" in rec["note"]
+    rec = evg(g(date="2026-12-07"), chosen_mpn="UNCACHED", original_mpn="UNCACHED")
+    assert "1 day older than the stock check" in rec["note"]
+
+
+def test_global_stock_is_not_summed_with_other_sources():
+    # buy 6: JLC 5 + global 2 would make 7, but each source stands alone
+    rec = evg(g(stock=2), spares={("2rx", "UNCACHED"): 3}, chosen_mpn="UNCACHED", original_mpn="UNCACHED", lcsc="C2")
+    assert rec["route"] == "needs-replacement"
+
+
+def test_loader_reads_the_committed_file_and_keeps_the_newest_row(tmp_path):
+    got = sr.load_global_stock()
+    u30 = got["XC7A100T-1FTG256I"]
+    assert (u30["stock"], u30["where_seen"], u30["who"], u30["date"]) == (59, "JLC global sourcing", "the user", "2026-12-08")
+    f = tmp_path / "g.csv"
+    f.write_text("# c\ndate,mpn,stock,where_seen,who\n2026-12-01,A,5,x,me\n2026-12-03,A,2,x,me\n2026-12-02,A,9,x,me\n")
+    assert sr.load_global_stock(f)["A"]["stock"] == 2
+    assert sr.load_global_stock(tmp_path / "none.csv") == {}
+
+
+def test_committed_global_stock_is_well_formed_and_names_fitted_parts():
+    assert sr.check_global_stock() == []
+    mpns = {r["chosen_mpn"].strip() for r in fp.load_parts() if r["fitted"] == "yes"}
+    assert set(sr.load_global_stock()) <= mpns
+
+
+def test_check_global_stock_flags_bad_rows(tmp_path):
+    f = tmp_path / "g.csv"
+    f.write_text("date,mpn,stock,where_seen,who\nyesterday,A,5,x,me\n2026-12-01,B,-1,x,me\n2026-12-01,C,2,,\n")
+    assert len(sr.check_global_stock(f)) == 4
+
+
+def test_global_age_days():
+    assert sr.global_age_days("2026-12-05", "2026-12-08") == 3
+    assert sr.global_age_days("2026-12-08", "2026-12-08") == 0
+    assert sr.global_age_days("bad", "2026-12-08") is None
+
+
 # ---------------------------------------------------------------- at risk
 
 def test_not_for_new_designs_is_at_risk_whatever_the_route():

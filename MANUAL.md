@@ -323,8 +323,11 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   shelved), written to `parts/out/routes.csv`: need (refs x `board_quantity`), spares, JLC stock
   (plus what you hold in the JLC library, `parts/inventory.csv`), DigiKey stock, lifecycle, lead
   weeks and the date of each stock figure. Rules, in order: a hand-soldered line (the SMAs) is
-  `digikey-direct`; JLC stock at or above need plus spares is `jlc-stock`; else DigiKey stock at
-  or above need plus spares is `global-sourcing` (ordered through JLC global sourcing); else
+  `digikey-direct`; JLC stock at or above need plus spares is `jlc-stock`; else the stock you saw
+  in JLC global sourcing, hand-kept in `parts/global_stock.csv` (`date,mpn,stock,where_seen,who`;
+  one row per sighting, the newest of an MPN is used, the note shows its date and who and its age
+  in days when older than the stock check; first row: U30, 59, 2026-12-08), or else DigiKey stock,
+  at or above need plus spares is `global-sourcing` (ordered through JLC global sourcing); else
   `needs-replacement`, with the candidates of `parts/watch.csv` and their stock. A line is flagged
   `at risk` whatever its route when DigiKey calls it not for new designs or obsolete, or when
   DigiKey stock is known and under twice the need. Spares are yours: `parts/spares.csv`
@@ -332,7 +335,7 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   with no row has none, and the tool never adds a default. DigiKey answers come from the cache
   under `parts/cache/digikey/`; `--live` asks DigiKey (keys in `.env`) for every line the cache has
   no answer for, and caches it (so each line carries DigiKey stock, lifecycle and lead weeks). `--check` validates
-  `parts/spares.csv` only. It also writes the purchase list `parts/out/purchase_list.csv` (per
+  `parts/spares.csv` and `parts/global_stock.csv` only. It also writes the purchase list `parts/out/purchase_list.csv` (per
   line: refs, need, spares, what you hold, quantity to buy, route and source, stock, unit and
   extended price, a `buy now` mark for global-sourcing lines and for JLC-stock lines where JLC is
   the only source and holds under 5 x need plus spares; lines already bought in full are left

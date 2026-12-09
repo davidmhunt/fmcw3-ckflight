@@ -1,0 +1,10 @@
+# Hand-kept stock seen in JLC global sourcing (par-22). parts/sourcing_routes.py reads it as a third
+# stock source, between JLC stock and DigiKey: a line JLC cannot cover whose MPN has a row here with
+# stock >= need + spares is routed global-sourcing, and the route's note names the row.
+# Each row is one sighting by a person, not a feed: it carries its date and who saw it. The newest
+# row of an MPN is the one used. A row dated before the stock check (the JLC database date of the
+# run) is shown in the note with its age in days; it is never refreshed by itself. Keep one row per
+# sighting, add a new one when the stock is looked at again.
+# Columns: date (YYYY-MM-DD), mpn, stock (whole number), where_seen, who. Lines starting # are comments.
+date,mpn,stock,where_seen,who
+2026-12-08,XC7A100T-1FTG256I,59,JLC global sourcing,the user

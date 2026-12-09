@@ -23,8 +23,12 @@ Route, first rule that holds:
                        bought from DigiKey by the user, whatever the stock
   jlc-stock            JLC stock (database stock plus what is held in the JLC parts library) is at
                        or above need + spares
-  global-sourcing      otherwise DigiKey stock is at or above need + spares: ordered through JLC
-                       global sourcing
+  global-sourcing      otherwise the hand-kept global-sourcing stock (parts/global_stock.csv, by MPN,
+                       newest row) or else DigiKey stock is at or above need + spares: ordered
+                       through JLC global sourcing. A global_stock.csv row is one sighting by a
+                       person; it carries its date and who, the note repeats them, and a row older
+                       than the stock check (the JLC database date) is shown with its age in days.
+                       Sources are compared one at a time, never summed
   needs-replacement    otherwise: neither source has the build; the candidates are the substitute
                        rows of parts/watch.csv for the same refs, with their drop_in verdict. A
                        line with no DigiKey answer in the cache is also here, and says so in `note`
@@ -67,12 +71,14 @@ import final_parts as fp  # noqa: E402
 
 SPARES = HERE / "spares.csv"
 WATCH = HERE / "watch.csv"
+GLOBAL_STOCK = HERE / "global_stock.csv"
 SPARES_COLS = ["board", "mpn", "spares", "source"]
 ROUTES = ("jlc-stock", "global-sourcing", "needs-replacement", "digikey-direct")
 THIN_FACTOR = 5           # JLC stock under this many times buy_qty: DigiKey is asked live too
 RISK_FACTOR = 2          # DigiKey stock under this many times the need is at risk
 COLS = ["board", "refs", "role", "mpn", "lcsc", "per_board", "boards", "need", "spares", "buy_qty",
         "jlc_stock", "held", "jlc_library", "jlc_unit_price", "jlc_db_date",
+        "global_stock", "global_date", "global_who",
         "dk_stock", "dk_unit_price", "dk_pn", "lifecycle", "lead_weeks", "dk_checked",
         "route", "at_risk", "risk", "candidates", "note"]
 
@@ -87,13 +93,16 @@ def buy_qty(per_board: int, boards: int, spares: int) -> int:
     return need_qty(per_board, boards) + spares
 
 
-def route_for(hand_soldered: bool, jlc_stock: int, dk_stock, buy: int) -> str:
-    """The route of one line. `jlc_stock` counts what JLC holds for the user; `dk_stock` is None
-    when DigiKey has no answer (then it cannot cover the line)."""
+def route_for(hand_soldered: bool, jlc_stock: int, dk_stock, buy: int, global_stock: int = 0) -> str:
+    """The route of one line. `jlc_stock` counts what JLC holds for the user; `global_stock` is
+    the hand-kept global-sourcing stock (parts/global_stock.csv); `dk_stock` is None when DigiKey
+    has no answer (then it cannot cover the line). Each source is compared alone, never summed."""
     if hand_soldered:
         return "digikey-direct"
     if jlc_stock >= buy:
         return "jlc-stock"
+    if global_stock >= buy:
+        return "global-sourcing"
     if dk_stock is not None and dk_stock >= buy:
         return "global-sourcing"
     return "needs-replacement"
@@ -111,6 +120,56 @@ def risk_for(lifecycle: str, dk_stock, need: int) -> str:
 
 
 # ---------------------------------------------------------------- inputs
+
+def load_global_stock(path: Path = GLOBAL_STOCK) -> dict[str, dict]:
+    """parts/global_stock.csv -> {mpn: newest row}. Lines starting # are comments."""
+    p = Path(path)
+    if not p.is_file():
+        return {}
+    with p.open(newline="") as fh:
+        lines = [ln for ln in fh if ln.strip() and not ln.lstrip().startswith("#")]
+    out: dict[str, dict] = {}
+    for r in csv.DictReader(lines):
+        r = {k: (v or "").strip() for k, v in r.items()}
+        r["stock"] = int(r["stock"])
+        if r["mpn"] not in out or r["date"] >= out[r["mpn"]]["date"]:
+            out[r["mpn"]] = r
+    return out
+
+
+def check_global_stock(path: Path = GLOBAL_STOCK) -> list[str]:
+    """Problems of global_stock.csv: a bad date or stock, or a row with no who or where."""
+    p = Path(path)
+    if not p.is_file():
+        return []
+    with p.open(newline="") as fh:
+        lines = [ln for ln in fh if ln.strip() and not ln.lstrip().startswith("#")]
+    problems = []
+    for i, r in enumerate(csv.DictReader(lines), start=1):
+        where = f"global_stock.csv row {i} ({r.get('mpn')})"
+        try:
+            dt.date.fromisoformat((r.get("date") or "").strip())
+        except ValueError:
+            problems.append(f"{where}: date {r.get('date')!r} is not YYYY-MM-DD")
+        try:
+            if int(r.get("stock", "")) < 0:
+                raise ValueError
+        except ValueError:
+            problems.append(f"{where}: stock {r.get('stock')!r} is not a whole number")
+        for c in ("mpn", "where_seen", "who"):
+            if not (r.get(c) or "").strip():
+                problems.append(f"{where}: no {c}")
+    return problems
+
+
+def global_age_days(row_date: str, check_date: str):
+    """Days the row is older than the stock check (JLC database date); None when either is
+    missing or malformed, 0 or negative when the row is not older."""
+    try:
+        return (dt.date.fromisoformat(check_date) - dt.date.fromisoformat(row_date)).days
+    except ValueError:
+        return None
+
 
 def load_spares(path: Path = SPARES) -> dict[tuple[str, str], int]:
     with Path(path).open(newline="") as fh:
@@ -169,7 +228,7 @@ def candidates(row: dict, watch: list[dict]) -> str:
 # ---------------------------------------------------------------- one line
 
 def evaluate(row: dict, boards: int, spares: dict, jlc, dk, inv: dict, watch: list[dict],
-             jlc_db_date: str = "") -> dict:
+             jlc_db_date: str = "", glob: dict | None = None) -> dict:
     """One fitted final_parts row -> a routes.csv record.
 
     `jlc(lcsc) -> {'stock','library','price'} | None`; `dk(mpn_or_pn, need) -> dict | None`
@@ -199,10 +258,20 @@ def evaluate(row: dict, boards: int, spares: dict, jlc, dk, inv: dict, watch: li
     dstock = d["stock"] if d else None
     if d and dstock is None:
         out["note"] = "not listed at DigiKey"
-    out["route"] = route_for(hand, jstock, dstock, buy)
+    g = (glob or {}).get(mpn)
+    gnote = ""
+    if g:
+        out.update(global_stock=g["stock"], global_date=g["date"], global_who=g["who"])
+        gnote = f"global-sourcing stock {g['stock']} seen {g['date']} by {g['who']} ({g['where_seen']})"
+        age = global_age_days(g["date"], jlc_db_date)
+        if age is not None and age > 0:
+            gnote += f", {age} day{'s' if age != 1 else ''} older than the stock check"
+    out["route"] = route_for(hand, jstock, dstock, buy, g["stock"] if g else 0)
     out["risk"] = risk_for(out["lifecycle"], dstock, need)
     out["at_risk"] = "at risk" if out["risk"] else ""
     notes = [out["note"]] if out["note"] else []
+    if gnote and out["route"] != "jlc-stock":
+        notes.append(gnote)
     if not lcsc:
         notes.append("not in the JLC library (no LCSC number)")
     elif j is None:
@@ -424,6 +493,8 @@ def main(argv=None) -> int:
     ap.add_argument("--parts", type=Path, default=fp.PARTS)
     ap.add_argument("--inventory", type=Path, default=fp.INVENTORY)
     ap.add_argument("--spares", type=Path, default=SPARES)
+    ap.add_argument("--global-stock", type=Path, default=GLOBAL_STOCK, dest="global_stock",
+                    help="hand-kept global-sourcing stock (default parts/global_stock.csv)")
     ap.add_argument("--watch", type=Path, default=WATCH)
     ap.add_argument("--out", type=Path, default=None, help="default: <project>/parts/out/routes.csv")
     ap.add_argument("--cache", type=Path, default=None, help="JLCPCB database cache directory")
@@ -458,7 +529,7 @@ def main(argv=None) -> int:
              if r["board"] == board and r["fitted"] == "yes" and r["route"]]
     with a.spares.open(newline="") as fh:
         spare_rows = list(csv.DictReader(fh))
-    problems = check_spares(spare_rows, fp.load_parts(a.parts))
+    problems = check_spares(spare_rows, fp.load_parts(a.parts)) + check_global_stock(a.global_stock)
     for p in problems:
         print(f"input: {p}", file=sys.stderr)
     if a.check:
@@ -492,12 +563,13 @@ def main(argv=None) -> int:
             inv[r["lcsc"].strip()] = inv.get(r["lcsc"].strip(), 0) + int(r["qty"])
     spares = load_spares(a.spares)
     watch = _load_watch(a.watch, proj.parts_out / "watch.csv")
+    glob = load_global_stock(a.global_stock)
 
     recs = []
     for r in parts:
         # every line gets a DigiKey answer (stock, lifecycle, lead time): cached, else live
         recs.append(evaluate(r, boards, spares, jlc,
-                             lambda term, buy: look(term, buy, live=True), inv, watch, db_date))
+                             lambda term, buy: look(term, buy, live=True), inv, watch, db_date, glob))
     recs.sort(key=sort_key)
     out = a.out or proj.parts_out / "routes.csv"
     write_csv(out, recs)
