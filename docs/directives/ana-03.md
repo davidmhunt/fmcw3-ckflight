@@ -1,5 +1,5 @@
 # ana-03: RF chain: TX, LO and receive levels to the mixer output, with corners
-Status: approved
+Status: blocked: friday parse gave invalid JSON (exit 0)
 Goal: analysis
 Node: any
 Deliverable: slides
@@ -84,3 +84,10 @@ and not assumed, and findings R1, R4, R5, R6, R8 and R9 are answered in `docs/fi
   step.
 - 2026-12-08: the slide cap left the Acceptance (the user lifted it: "expanding it as needed");
   the deck is graded against docs/design-review-decks.md with its Methods section.
+
+### 2026-12-09
+Commits:
+- (none)
+Verify: not run
+Independent review: not recorded
+Blocked: friday parse gave invalid JSON (exit 0)
