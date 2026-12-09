@@ -1,17 +1,24 @@
-"""Tables, charts, facts and deck.yaml of the power-sequencing report (ana-02 step 7).
+"""Tables, charts, facts and deck.yaml of the power-sequencing report (ana-02, rebuilt to the design-review standard by the
+ana-02 audit).
 
-Run by tools/build_report.py with this folder as the working directory (env FMCW_TARGETS names the target set). Reads
-the stored results of the runs (sim/*.json, port_rows.csv), the limits of limits.py and the findings register, and
-writes build/*.csv, build/*.png, build/facts.json (the numbers the report text quotes) and deck.yaml. Nothing in the deck
-or the report is typed in as a result: every number comes from the files of the runs; only the commentary is written
-here and in writeup.md. No simulator runs here (the runs are the scripts of this folder, rebuilt by README.md).
+Run by tools/build_report.py with this folder as the working directory. Reads the facts of the stored runs
+(sim/facts.json, written by verdicts.py --facts from sim/*.json, limits.py and seqdata.py), the stored waveforms
+(sim/traces.json), the start-up runs (sim/startup.json), the change record and the findings register, and writes
+build/*.csv, build/*.png, build/facts.json (the numbers writeup.md quotes) and deck.yaml. Every number printed comes from
+one fact and is only formatted here; every status follows from a fact and its limit (or its uncertainty); the commentary is
+the only text written here. tests/test_sequencing.py searches this file and the deck_*.py modules for typed-in numbers.
+No simulator runs here.
+
+The deck: title, purpose, how it was checked, the system picture (the enable chain and the two timing diagrams), the
+corners (what varies, the worst case of each result, the anchor), the Methods (deck_methods.py), the results and decisions
+(the bottom line by root cause, the decision table, one slide per item, risks and actions) and the Backup.
 """
 import csv
 import importlib.util
 import json
-import os
 import re
 import sys
+import types
 from pathlib import Path
 
 import yaml
@@ -25,11 +32,12 @@ sys.path.insert(0, str(REPO / "analysis" / "30_requirements"))
 sys.path.insert(0, str(HERE))
 import render_findings as rf  # noqa: E402
 
-import matplotlib  # noqa: E402
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.patches import FancyBboxPatch, Rectangle  # noqa: E402
+MEETS, MARGINAL, GAP, NOTYET, INFO, DECIDE = "Meets", "Marginal", "Gap", "Not checked yet", "Information", "Decision needed"
+MARGINAL_FRAC = 0.10                      # docs/design-review-decks.md: Marginal inside 10 % of a limit
+# where powerup.py measures a rail (fractions of its final value): the ramp runs from 1 % to 90 %, a fall ends at 10 %
+RAMP_START_FRAC, RAMP_END_FRAC, FALL_FRAC = 0.01, 0.9, 0.1
+ZOOM_MS = 10.0                            # the zoom window of the timing diagram (traces.py stores 10.5 ms)
+CURRENT_FLOOR_MA = 1e-3                   # the clamp-current charts draw a current below this at it ("under 0.001 mA")
 
 
 def _load(name, alias=None):
@@ -40,16 +48,14 @@ def _load(name, alias=None):
     return m
 
 
-V = _load("verdicts")                      # worst case over the corner set (limits.py underneath)
-LIM = V.LIM
-sys.modules["powerup_board"] = _load("powerup_board", "powerup_board")
-PT = _load("port")                         # pin_summary, order_summary, steady_by_band
+LIM = _load("limits")
 CIR = _load("circuits")
-
-NAVY, TEAL, RED, AMBER, GREEN, GREY = "#012169", "#007a87", "#c0392b", "#f9a825", "#2e7d32", "#7f8c8d"
-OUTLINE_X = [0.3, 0.85, 6.55, 8.95, 11.0]
-OUTLINE_W = [0.45, 5.65, 2.4, 1.9, 1.9]
-MEETS, MARGINAL, GAP, NOTYET, INFO, DECIDE = "Meets", "Marginal", "Gap", "Not checked yet", "Information", "Decision needed"
+CH = _load("deck_charts")
+SYS = _load("deck_system")
+MET = _load("deck_methods")
+M31 = importlib.util.spec_from_file_location("ana01_methods", REPO / "analysis" / "31_power" / "methods.py")
+_m31 = importlib.util.module_from_spec(M31)
+M31.loader.exec_module(_m31)
 
 
 def req_numbers():
@@ -62,7 +68,7 @@ def req_numbers():
 
 
 REQ = req_numbers()
-TAG_AMBIENT, TAG_12V = f"Requirement {REQ['ambient']}", f"Requirement {REQ['12 v input']}"
+TAG_12V = f"Requirement {REQ['12 v input']}"
 
 
 def J(name):
@@ -70,832 +76,685 @@ def J(name):
 
 
 def write(name, head, rows):
-    with open(BUILD / name, "w", newline="") as f:
-        w = csv.writer(f)
+    with open(BUILD / name, "w", newline="") as fh:
+        w = csv.writer(fh)
         w.writerow(head)
         w.writerows(rows)
 
 
-def g(x, nd=3):
-    return f"{x:.{nd}g}"
-
-
-def f0(x):
-    return f"{x:.0f}"
-
-
-def f1(x):
-    return f"{x:.1f}"
-
-
-def f2(x):
-    return f"{x:.2f}"
-
-
-def f3(x):
-    return f"{x:.3f}"
-
-
 # ---------------------------------------------------------------------------------------------------- the data
-pu, port, opt, su, inp = J("powerup.json"), J("port.json"), J("options.json"), J("startup.json"), J("startup_inputs.json")
-MAIN = pu["sets"]["main"]
-WN, WC = V.worst_case(MAIN, "none"), V.worst_case(MAIN, "chosen")
-SETS = port["sets"]
-PS = {vn: PT.pin_summary(SETS, vn) for vn in PT.VARIANTS}
-OS = {vn: PT.order_summary(SETS, vn) for vn in PT.VARIANTS}
-ROWS = list(csv.DictReader((HERE / "port_rows.csv").open()))
-RAILS = V.RAILS
+FACTS = J("facts.json")
+S = {k: v["value"] for k, v in FACTS.items()}
+su, TR, pu = J("startup.json"), J("traces.json"), J("powerup.json")
 register = {f["id"]: f for f in rf.load()}
+CASE_RAILS, CASE_PINS, CASE_DOWN = TR["roles"]["rails_up"], TR["roles"]["pins_up"], TR["roles"]["down"]
+VARIANT_NAMES = (("none", "as built"), ("f3a", "clock divider"), ("f4e", "clamp diodes"), ("en", "enables from 3V0"),
+                 ("chosen", "divider and diodes"), ("all", "all three"))
 
 
-def t90_range(fix, k):
-    """Over the cases where the rail comes up (3V3D never does in the cases V.worst_case lists in never_up)."""
-    t = [s["t_up90_ms"][k] for tg, s in MAIN.items() if tg.endswith("_" + fix) and s["t_up90_ms"][k] is not None]
-    return min(t), max(t)
+def f(key, nd=1):
+    """A fact, formatted with nd decimals."""
+    return f"{S[key]:.{nd}f}"
 
 
-def gap_min(fix):
-    """Smallest time between the 90 % points of 1V0 and 1V8, and of 1V8 and 3V3D, over the cases (positive: in order)."""
-    a = [s["t_up90_ms"]["1V8"] - s["t_up90_ms"]["1V0"] for t, s in MAIN.items() if t.endswith("_" + fix)]
-    b = [s["t_up90_ms"]["3V3D"] - s["t_up90_ms"]["1V8"] for t, s in MAIN.items()
-         if t.endswith("_" + fix) and s["t_up90_ms"]["3V3D"] is not None]
-    return min(a), min(b)
+def fa(key, nd=1):
+    """The size of a fact (an excess quoted as 'over' is stored as a negative margin)."""
+    return f"{abs(S[key]):.{nd}f}"
 
 
-def off_pairs(fix):
-    pairs = {}
-    for t, s in MAIN.items():
-        if t.endswith("_" + fix):
-            for a, b, dt in V.order_off_violations(s["t_fall10_ms"]):
-                pairs[(a, b)] = max(pairs.get((a, b), 0.0), dt)
-    return pairs
+def fs(key, nd=2):
+    return f"{S[key]:+.{nd}f}"
 
 
-def opt_w(vn):
-    return V.worst_case(opt["sets"][vn], "none")
+PINLIM = f"VDD + {f('lim_pin_over_v')} V"
+PIN_TYPE = LIM.LIMIT_TYPE["abs_over_v"]
 
 
-OB, OC = opt_w("base"), opt_w("c97")
-H = opt["hand"]
-BYP = {r: H["base"][r] for r in ("U22", "U23", "U24")}
-off = off_pairs("none")
-n_off_bad = len(WN["order_off_bad"])
-g_up = gap_min("none")
-pa, pc = WN["pins"], WC["pins"]
-band = {fx: PT.steady_by_band(port["steady"], fx) for fx in ("before", "f3a", "f3a_bat", "bat")}
-fig24, fig23 = su["fig24"], su["fig23"]
-n_runs_check = len(pu.get("checks", [])) + len(port["checks"]) + len(opt["checks"])
-sup_en = OS["en"]
-none_o = OS["none"]
-c97_t90 = {vn: [s["t_up90_ms"]["1V8"] for s in opt["sets"][vn].values()] for vn in opt["sets"]}
+def judge(margin, uncertainty=0.0, scale=None):
+    """The status of a result: Gap outside the limit, Marginal within the model's uncertainty of it (either side) or inside
+    the marginal fraction of the limit's scale, Meets otherwise."""
+    if abs(margin) <= uncertainty:
+        return MARGINAL
+    if margin < 0:
+        return GAP
+    if scale is not None and margin < MARGINAL_FRAC * scale:
+        return MARGINAL
+    return MEETS
 
 
-def pin_row(vn, grp, ph):
-    return PS[vn][grp][ph]
+def words(tag):
+    """A case of the corner set in words."""
+    p = tag.split("_")
+    out = []
+    sup = {"supE": "both supervisors early", "supL": "both supervisors late", "supEL": "U50 early, U51 late", "supLE": "U50 late, U51 early"}
+    if p[0] in sup:
+        out.append(sup[p.pop(0)])
+    sp = {"f": "fast", "s": "slow"}
+    out.append(f"U17 {sp[p[0][-1]]}, U18 and U19 {sp[p[1][-1]]}, regulators {sp[p[2][-1]]}")
+    out.append({"if0": "IF off", "iffs": "IF at full scale"}[p[3]])
+    out.append({"ti": "U39 sinks", "nosink": "U39 does not sink"}[p[4]])
+    return "; ".join(out)
 
 
-F = {
-    "n_cases": WN["cases"], "n_cases_fix": OS["none"]["cases"], "n_variants": len(PT.VARIANTS),
-    "n_checks_sim": n_runs_check,
-    "t90_1v0": f"{f1(t90_range('none', '1V0')[0])} to {f1(t90_range('none', '1V0')[1])}",
-    "t90_1v8": f"{f0(t90_range('none', '1V8')[0])} to {f0(t90_range('none', '1V8')[1])}",
-    "t90_3v3d": f"{f0(t90_range('none', '3V3D')[0])} to {f0(t90_range('none', '3V3D')[1])}",
-    "gap_1v0_1v8_min": f1(g_up[0]), "gap_1v8_3v3d_min": f1(g_up[1]),
-    "ramp_1v0": f"{f1(WN['ramp_ms']['1V0']['min'])} to {f1(WN['ramp_ms']['1V0']['max'])}",
-    "ramp_1v8_hi": f1(WN["ramp_ms"]["1V8"]["max"]), "ramp_1v8_lo_bound": f1(OB["ramp_ms"]["1V8"]["min"]),
-    "ramp_1v8_over_pct": f0(100 * (WN["ramp_ms"]["1V8"]["max"] / LIM.RAIL_RAMP_MS["1V8"][1] - 1)),
-    "ramp_3v3d_lo": f2(WN["ramp_ms"]["3V3D"]["min"]), "ramp_3v3d_hi": f2(WN["ramp_ms"]["3V3D"]["max"]),
-    "win_lo": g(LIM.RAIL_RAMP_MS["1V8"][0]), "win_hi": f0(LIM.RAIL_RAMP_MS["1V8"][1]),
-    "t90_hand_fast": f1(BYP["U23"]["t90_ms"]["fast"]), "t90_hand_typ": f1(BYP["U23"]["t90_ms"]["typ"]),
-    "t90_hand_slow": f1(BYP["U23"]["t90_ms"]["slow"]),
-    "tau_u23": f"{f1(BYP['U23']['tau_ms']['fast'])} / {f1(BYP['U23']['tau_ms']['typ'])} / {f1(BYP['U23']['tau_ms']['slow'])}",
-    "tau_u22": f"{f1(BYP['U22']['tau_ms']['fast'])} / {f1(BYP['U22']['tau_ms']['typ'])} / {f1(BYP['U22']['tau_ms']['slow'])}",
-    "tau_u24": f"{f1(BYP['U24']['tau_ms']['fast'])} / {f1(BYP['U24']['tau_ms']['typ'])} / {f1(BYP['U24']['tau_ms']['slow'])}",
-    "t90_u22": f"{f1(BYP['U22']['t90_ms']['fast'])} / {f1(BYP['U22']['t90_ms']['typ'])} / {f1(BYP['U22']['t90_ms']['slow'])}",
-    "t90_u24": f"{f1(BYP['U24']['t90_ms']['fast'])} / {f1(BYP['U24']['t90_ms']['typ'])} / {f1(BYP['U24']['t90_ms']['slow'])}",
-    "fig24_model": f2(fig24["t90_ms"]), "fig24_figure": f2(fig24["t90_figure_ms"]), "fig24_hand": f2(fig24["t90_hand_ms"]),
-    "fig24_rms_mv": f0(fig24["rms_vs_figure_v"] * 1000), "fig23_t90": f2(fig23["t90_ms"]),
-    "u50_lo": f0(WN["t_u50_ms"]["min"]), "u50_hi": f0(WN["t_u50_ms"]["max"]),
-    "vcco_max": f2(WN["vcco_minus_vccaux_max_v"]), "vcco_lim": g(LIM.VCCO_MINUS_VCCAUX_V), "vcco_ms": f0(WN["vcco_vccaux_above_ms"]["max"]),
-    "vcco_ms_lim": f0(WN["vcco_vccaux_above_ms"]["limit_ms"]),
-    "off_1v8_1v0": f1(off[("1V8", "1V0")]), "off_3v3d_1v0": f1(off[("3V3D", "1V0")]), "off_3v3d_1v8": f2(off.get(("3V3D", "1V8"), 0.0)),
-    "n_off_bad": n_off_bad,
-    "ain_up_over": f2(pa["ainpa"]["up"]["over_v"]), "ain_dn_over": f2(pa["ainpa"]["down"]["over_v"]),
-    "ain_up_ma": f0(pa["ainpa"]["up"]["i_ma"]), "ain_dn_ma": f1(pa["ainpa"]["down"]["i_ma"]),
-    "ain_up_ms": f1(pa["ainpa"]["up"]["t_over_us"] / 1000), "ain_dn_ms": f1(pa["ainpa"]["down"]["t_over_us"] / 1000),
-    "clk_dn_over": f2(pa["clka"]["down"]["over_v"]), "clk_dn_ma": f0(pa["clka"]["down"]["i_ma"]),
-    "clk_dn_ms": f1(pa["clka"]["down"]["t_over_us"] / 1000),
-    "ctl_dn_over": f2(pa["oea"]["down"]["over_v"]), "ctl_dn_ma": f2(pa["oea"]["down"]["i_ma"]),
-    "ctl_dn_ms": f1(pa["oea"]["down"]["t_over_us"] / 1000), "mux_dn_over": f2(pa["mux"]["down"]["over_v"]),
-    "clamp_lim_ma": f0(pa["ainpa"]["i_limit_ma"]),
-    "all_ain_up": f2(PS["all"]["analog"]["up"]["margin_v"]), "all_ain_dn": f2(PS["all"]["analog"]["down"]["margin_v"]),
-    "all_clk_dn": f2(PS["all"]["clock"]["down"]["margin_v"]), "all_ctl_dn": f2(PS["all"]["control"]["down"]["margin_v"]),
-    "none_ain_up": f2(PS["none"]["analog"]["up"]["margin_v"]), "none_ain_dn": f2(PS["none"]["analog"]["down"]["margin_v"]),
-    "none_clk_dn": f2(PS["none"]["clock"]["down"]["margin_v"]), "none_ctl_dn": f2(PS["none"]["control"]["down"]["margin_v"]),
-    "f4e_ain_up": f2(PS["f4e"]["analog"]["up"]["margin_v"]), "f4e_ain_dn": f2(PS["f4e"]["analog"]["down"]["margin_v"]),
-    "f4e_clk_dn": f2(PS["f4e"]["clock"]["down"]["margin_v"]), "f4e_ctl_dn": f2(PS["f4e"]["control"]["down"]["margin_v"]),
-    "f4e_ctl_up": f2(PS["f4e"]["control"]["up"]["margin_v"]),
-    "en_ain_up": f2(PS["en"]["analog"]["up"]["margin_v"]), "en_ain_dn": f2(PS["en"]["analog"]["down"]["margin_v"]),
-    "f3a_clk_dn": f2(PS["f3a"]["clock"]["down"]["margin_v"]), "f3a_clk_dn_ma": f1(PS["f3a"]["clock"]["down"]["i_adc_ma"]),
-    "bat_up_ma": f0(PS["f4e"]["bat_ma"]["up"]), "bat_dn_ma": f0(PS["f4e"]["bat_ma"]["down"]),
-    "bat_dn_ma_f3a": f0(PS["chosen"]["bat_ma"]["down"]),
-    "clk_nom_before": f3(band["before"]["nom"]["margin_v"]), "clk_2_before": f3(band["before"]["2pct"]["margin_v"]),
-    "clk_5_before": f3(band["before"]["5pct"]["margin_v"]),
-    "clk_nom_f3a": f3(band["f3a"]["nom"]["margin_v"]), "clk_2_f3a": f3(band["f3a"]["2pct"]["margin_v"]),
-    "clk_5_f3a": f3(band["f3a"]["5pct"]["margin_v"]), "clk_5_f3a_bat": f3(band["f3a_bat"]["5pct"]["margin_v"]),
-    "clk_hi_lo": f2(band["f3a"]["5pct"]["hi_v_min"]), "clk_hi_hi": f2(band["f3a"]["5pct"]["hi_v_max"]),
-    "clk_pw": f1(band["f3a"]["5pct"]["pw_min_ns"]), "clk_pw_lim": f0(LIM.LTC2292["clk_pw_min_ns"][0]),
-    "u6_ma": f1(PT.u6_load_ma(3.3, 68.0, 680.0)), "clk_hand": f2(3.3 * 680.0 / (680.0 + 68.0 + 20.0)),
-    "en_start_none": f"{f1(none_o['3V3A_start_minus_3V0_vil_ms'][0])} to {f1(none_o['3V3A_start_minus_3V0_vil_ms'][1])}",
-    "en_start_en": f"{f2(sup_en['3V3A_start_minus_3V0_vil_ms'][0])} to {f2(sup_en['3V3A_start_minus_3V0_vil_ms'][1])}",
-    "u50_start": f"{f0(none_o['1V8_start_minus_3V0_vil_ms'][0])} to {f0(none_o['1V8_start_minus_3V0_vil_ms'][1])}",
-    "c97_ramp_lo": f1(OC["ramp_ms"]["1V8"]["min"]), "c97_ramp_hi": f1(OC["ramp_ms"]["1V8"]["max"]),
-    "c97_t90_hi": f1(max(c97_t90["c97"])), "base_t90_hi": f1(max(c97_t90["base"])),
-    "c97_margin": f0(LIM.RAIL_RAMP_MS["1V8"][1] - OC["ramp_ms"]["1V8"]["max"]),
-    "c97_t90_hand": f"{f1(H['c97']['U23']['t90_ms']['fast'])} / {f1(H['c97']['U23']['t90_ms']['typ'])} / {f1(H['c97']['U23']['t90_ms']['slow'])}",
-    "c_opt_nf": f0(opt["c_option_nf"]),
-    "c_min_for_02": f1(0.2e-3 / (1.83 * 49.9e3) * 1e9),
-    "noise_u23_nom": f1(1 / (2 * 3.14159265 * 49.9e3 * 470e-9)), "noise_u23_opt": f1(1 / (2 * 3.14159265 * 49.9e3 * 100e-9)),
-    "logic_prop_ma": f0(LIM.LOGIC_CLAMP_PROPOSED_A * 1e3),
-    "n_pins": len(pa), "id_parts": "R309, R310 and D8 to D12",
+# ---------------------------------------------------------------------------------------------------- statuses
+LEFT_A = [S["left_bat_weak_analog_down_v"], S["left_bat_strong_analog_down_v"], S["left_clamp_weak_analog_down_v"], S["left_clamp_strong_analog_down_v"]]
+LEFT_C = [S["left_bat_weak_clock_down_v"], S["left_bat_strong_clock_down_v"], S["left_clamp_weak_clock_down_v"], S["left_clamp_strong_clock_down_v"]]
+LEFT_LO, LEFT_HI = min(LEFT_A + LEFT_C), max(LEFT_A + LEFT_C)
+LEFT_TYP = -min(S["port_all_analog_down_margin_v"], S["port_all_clock_down_margin_v"])
+ST = {
+    "pins": judge(S["port_none_analog_up_margin_v"]),
+    # the margin of what the fixes leave against the spread of the diode models
+    "leftover": judge(-LEFT_TYP, uncertainty=max(LEFT_HI - LEFT_TYP, LEFT_TYP - LEFT_LO)),
+    "f3a": judge(S["clk_before_2pct_margin_v"]),
+    "criterion": DECIDE,
+    "ramp": judge(S["margin_ramp_1v8_none_ms"]),
+    "u51": judge(S["u51_margin_local_worst_mv"], uncertainty=S["u51_iadj_shift_mv"]),
+    "adj": judge(S["margin_adj_v"]),
+    "r3v3d": DECIDE,                      # a typical-only start-up against a specification: accept or change, the user's
+    "order": DECIDE,                      # a recommendation of the FPGA's datasheet
+    "notyet": NOTYET,
+    "rest": MEETS,
 }
-F["tau_ms_u23_typ"] = f1(BYP["U23"]["tau_ms"]["typ"])
-# the audit's items the first pass did not cover (uncovered.py: hand items, and sim/uncovered.json for the runs)
-UC = _load("uncovered").hand()
-UW = J("uncovered.json")["worst"]
-F.update({
-    "usb_vth": f"{f2(UC['usb']['vth_v'][0])} to {f2(UC['usb']['vth_v'][2])}", "usb_rth_k": f1(UC["usb"]["rth_ohm"] / 1e3),
-    "usb_i_ma": f1(UC["usb"]["i_into_3v3d_max_ma"]),
-    "usb_load_ma": f"{f2(UC['usb']['load_below_which_3v3d_passes_2v625_ma'][0])} to {f2(UC['usb']['load_below_which_3v3d_passes_2v625_ma'][2])}",
-    "bo_u50": f3(UC["brownout"]["u50_vit_min_v"]), "bo_u51": f3(UC["brownout"]["u51_vit_min_v"]),
-    "bo_tau": f1(UC["brownout"]["tau_ms"]), "bo_res": f2(UC["brownout"]["v_residual_v"]),
-    "bo_short": f0(UC["brownout"]["ramp_shorter_pct"]), "bo_ramp_lo": f1(UC["brownout"]["ramp_1v8_lo_after_ms"]),
-    "flash_ready": f3(UC["flash"]["ready_after_3v3d_start_ms"]), "flash_margin": f1(UC["flash"]["margin_ms"]),
-    "pa_en_v": f2(UC["pa_en"]["v_max"]),
-    "inrush_j": f2(UC["inrush"]["int_q_dv_j"] * 1e3),
-    "inrush_a": " / ".join(f0(x) for x in UC["inrush"]["i_peak_bound_a"].values()),
-    "dip_i": f2(UC["dip3v8"]["i_avg_a"]), "dip_us": f1(UC["dip3v8"]["t_slew_us"]), "dip_v": f2(UC["dip3v8"]["dip_bound_v"]),
-    "dip_c": f1(UC["dip3v8"]["c3v8_min_uf"]),
-    "bat_fdm": f"{f2(UC['bat54']['f_dm_mhz'])} to {f2(UC['bat54']['f_dm_with_mhz'])}",
-    "bat_leak85": f1(UC["bat54"]["leak_offset_mv"][85]), "bat_leak125": f0(UC["bat54"]["leak_offset_mv"][125]),
-    "bat_clk_rc": f2(UC["bat54"]["clk_rc_ns"]),
-    "ovdd_dn_max": f2(max(w["ovdd_minus_vdd_down_max_v"] for w in UW.values())),
-    "ovdd_dn_ms": f1(max(w["ovdd_above_vdd_05_down_ms"] for w in UW.values())),
-    "vdd_up_max": f1(max(w["vdd_minus_ovdd_up_max_v"] for w in UW.values())),
-    "ovdd_steady": f2(min(w["ovdd_minus_vdd_steady_v"] for w in UW.values())),
-    "u39_back": f2(0.3 - max(w["v3v0_minus_v3v8_max_v"] for w in UW.values())),
-    "uc_cases": sum(w["cases"] for w in UW.values()),
-})
+ST_FIX = {"en": DECIDE, "f4e": DECIDE}
+C_NS = None
 
 
-# ---------------------------------------------------------------------------------------------------- charts
-def style(ax):
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.tick_params(labelsize=9)
-
-
-def save(fig, name):
-    fig.tight_layout()
-    fig.savefig(BUILD / name, dpi=170)
-    plt.close(fig)
-
-
-def chart_rise():
-    """The 1V8 rise of U23 (R45 x C97) at the typical and slow corner and the model of Figure 24 against the figure."""
-    fig, (a, b) = plt.subplots(1, 2, figsize=(10.4, 4.2))
-    for corner, col in (("typ", TEAL), ("slow", RED)):
-        d = su["board"]["U23"][corner]
-        a.plot(d["trace_t_ms"], d["trace_v"], color=col, lw=2, label=f"{corner} corner (simulated)")
-        a.axvline(d["t90_hand_ms"], color=col, ls=":", lw=1.2)
-    a.axvline(LIM.RAIL_RAMP_MS["1V8"][1], color="black", lw=2, label="50 ms (DS181 Table 7)")
-    a.axhline(0.9 * 1.8, color=GREY, lw=0.8)
-    a.set_xlabel("time from enable (ms)")
-    a.set_ylabel("1V8 (V)")
-    a.set_title("1V8 with C97 470 nF: dotted = 90 % by hand", fontsize=10)
-    a.legend(fontsize=8, frameon=False, loc="lower right")
-    style(a)
-    rows = list(csv.DictReader(open(HERE / "ld39200_fig24.csv")))
-    b.plot([float(r["t_ms"]) for r in rows], [float(r["vout_v"]) for r in rows], color=GREY, lw=4, alpha=0.6, label="datasheet Figure 24")
-    b.plot(fig24["trace_t_ms"], fig24["trace_v"], color=NAVY, lw=1.6, label="model")
-    b.axvline(fig24["t90_hand_ms"], color=RED, ls=":", lw=1.4, label="90 % by hand")
-    b.set_xlabel("time (ms)")
-    b.set_ylabel("output (V)")
-    b.set_title("The model against the datasheet's Figure 24", fontsize=10)
-    b.legend(fontsize=8, frameon=False, loc="lower right")
-    style(b)
-    save(fig, "rise.png")
-
-
-def chart_ramps():
-    fig, ax = plt.subplots(figsize=(5.8, 4.4))
-    items = [("1V0 (U17)", WN["ramp_ms"]["1V0"]["min"], WN["ramp_ms"]["1V0"]["max"], TEAL),
-             ("1V8 as built", OB["ramp_ms"]["1V8"]["min"], OB["ramp_ms"]["1V8"]["max"], RED),
-             ("1V8, C97 100 nF", OC["ramp_ms"]["1V8"]["min"], OC["ramp_ms"]["1V8"]["max"], GREEN),
-             ("3V3D (U25)", WN["ramp_ms"]["3V3D"]["min"], WN["ramp_ms"]["3V3D"]["max"], RED)]
-    for i, (n, lo, hi, c) in enumerate(items):
-        ax.barh(i, hi - lo, left=lo, color=c, height=0.5)
-        ax.text(hi * 1.15, i, f"{lo:.2g} to {hi:.3g} ms", va="center", fontsize=8)
-    ax.axvspan(0.001, LIM.RAIL_RAMP_MS["1V8"][0], color="#f2d7d5")
-    ax.axvspan(LIM.RAIL_RAMP_MS["1V8"][1], 500, color="#f2d7d5")
-    ax.set_xscale("log")
-    ax.set_xlim(0.05, 300)
-    ax.set_yticks(range(len(items)))
-    ax.set_yticklabels([x[0] for x in items], fontsize=9)
-    ax.invert_yaxis()
-    ax.set_xlabel("ramp time, 1 % to 90 % (ms); pink is outside the 0.2 to 50 ms window")
-    style(ax)
-    save(fig, "ramps.png")
-
-
-def chart_pins():
-    fig, axs = plt.subplots(1, 2, figsize=(10.4, 4.2), sharey=True)
-    vs = ("none", "f3a", "f4e", "en", "all")
-    lab = {"none": "as built", "f3a": "F3a", "f4e": "F4e", "en": "EN", "all": "all three"}
-    cols = {"analog": NAVY, "clock": TEAL, "control": AMBER}
-    for ax, ph, ttl in ((axs[0], "up", "12 V applied (power-up)"), (axs[1], "down", "12 V removed")):
-        for j, grp in enumerate(("analog", "clock", "control")):
-            ax.bar([i + 0.27 * (j - 1) for i in range(len(vs))], [PS[v][grp][ph]["margin_v"] for v in vs], width=0.26, color=cols[grp],
-                   label={"analog": "analog inputs", "clock": "CLK and MUX", "control": "OE and SHDN"}[grp])
-        ax.axhline(0, color="black", lw=1.5)
-        ax.set_xticks(range(len(vs)))
-        ax.set_xticklabels([lab[v] for v in vs], fontsize=9)
-        ax.set_title(ttl, fontsize=10)
-        style(ax)
-    axs[0].set_ylabel("margin inside VDD + 0.3 V (V)\n(negative: over the limit)")
-    axs[0].legend(fontsize=8, frameon=False, loc="lower right")
-    save(fig, "pins.png")
-
-
-def chart_clamp():
-    fig, ax = plt.subplots(figsize=(5.8, 4.4))
-    vs = ("none", "f4e", "chosen", "all")
-    lab = {"none": "as built", "f4e": "F4e", "chosen": "F3a + F4e", "all": "all three"}
-    for j, (ph, col) in enumerate((("up", NAVY), ("down", TEAL))):
-        ax.bar([i + 0.2 * (2 * j - 1) for i in range(len(vs))], [max(PS[v]["analog"][ph]["i_adc_ma"], 1e-7) for v in vs], width=0.38,
-               color=col, label="power-up" if ph == "up" else "12 V removal")
-    ax.axhline(pa["ainpa"]["i_limit_ma"], color=RED, lw=2)
-    ax.text(3.45, pa["ainpa"]["i_limit_ma"] * 1.2, "100 mA: latch-up test (Note 3), not a rating", color=RED, fontsize=8, ha="right")
-    ax.set_yscale("log")
-    ax.set_ylim(1e-7, 500)
-    ax.set_xticks(range(len(vs)))
-    ax.set_xticklabels([lab[v] for v in vs], fontsize=9)
-    ax.set_ylabel("clamp current of an analog pin in the LTC2292 (mA)")
-    ax.legend(fontsize=8, frameon=False, loc="center left")
-    style(ax)
-    save(fig, "clamp.png")
-
-
-def chart_clk():
-    fig, ax = plt.subplots(figsize=(5.8, 4.4))
-    names = (("before", "R15 33 ohm as built"), ("f3a", "F3a"), ("f3a_bat", "F3a and BAT54C"))
-    for j, (bd, lab_, col) in enumerate((("nom", "nominal", GREEN), ("2pct", "supplies +-2 %", AMBER), ("5pct", "supplies +-5 %", RED))):
-        ax.bar([i + 0.27 * (j - 1) for i in range(3)], [band[fx][bd]["margin_v"] for fx, _ in names], width=0.26, color=col, label=lab_)
-    ax.axhline(0, color="black", lw=1.5)
-    ax.set_xticks(range(3))
-    ax.set_xticklabels([n for _, n in names], fontsize=8.5)
-    ax.set_ylabel("CLK high level, margin inside VDD + 0.3 V (V)")
-    ax.legend(fontsize=8, frameon=False)
-    style(ax)
-    save(fig, "clk.png")
-
-
-def chart_en():
-    fig, ax = plt.subplots(figsize=(5.8, 4.4))
-    for i, (vn, lab_, col) in enumerate((("none", "EN on 3V8 (as built)", RED), ("en", "EN on 3V0 (fix)", GREEN))):
-        lo, hi = OS[vn]["3V3A_start_minus_3V0_vil_ms"]
-        ax.barh(i, hi - lo, left=lo, color=col, height=0.45)
-        ax.text(max(hi, 0) + 0.05, i, f"{lo:.2f} to {hi:.2f} ms", va="center", fontsize=8.5)
-    ax.axvline(0, color="black", lw=1.5)
-    ax.set_yticks([0, 1])
-    ax.set_yticklabels(["EN on 3V8 (as built)", "EN on 3V0 (fix)"], fontsize=9)
-    ax.invert_yaxis()
-    ax.set_xlim(-1.6, 0.8)
-    ax.set_xlabel("3V3A starts minus the time 3V0 passes 0.5 V (ms); negative: 3V3A first")
-    style(ax)
-    save(fig, "en.png")
-
-
-def chart_order():
-    fig, ax = plt.subplots(figsize=(10.4, 4.0))
-    cols = {"1V0": TEAL, "1V8": NAVY, "3V3D": AMBER}
-    for i, k in enumerate(RAILS):
-        lo, hi = t90_range("none", k)
-        ax.barh(i, hi - lo, left=lo, color=cols[k], height=0.5)
-        ax.text(hi + 1.5, i, f"{lo:.0f} to {hi:.0f} ms", va="center", fontsize=9)
-    ax.set_yticks(range(3))
-    ax.set_yticklabels(["1V0 reaches 90 %", "1V8 reaches 90 %", "3V3D reaches 90 %"], fontsize=9)
-    ax.invert_yaxis()
-    ax.axvline(pu["t_off_ms"], color=RED, lw=1.8)
-    ax.text(pu["t_off_ms"] + 1, 2.45, "12 V removed", color=RED, fontsize=9)
-    ax.set_xlim(0, 175)
-    ax.set_xlabel("time after 12 V is applied (ms), over the 40 cases of the corner set")
-    style(ax)
-    save(fig, "order.png")
-
-
-def chart_options():
-    fig, ax = plt.subplots(figsize=(5.8, 4.4))
-    names = (("base", "as built"), ("c97", "C97 100 nF"), ("c96", "C96 100 nF"), ("c99", "C99 100 nF"), ("all3", "all three"))
-    for i, (vn, lab_) in enumerate(names):
-        w = opt_w(vn)["ramp_ms"]["1V8"]
-        ax.barh(i, w["max"] - w["min"], left=w["min"], color=GREEN if w["ok"] else RED, height=0.5)
-        ax.text(w["max"] + 1, i, f"{w['min']:.0f} to {w['max']:.0f} ms", va="center", fontsize=8.5)
-    ax.axvline(LIM.RAIL_RAMP_MS["1V8"][1], color="black", lw=2)
-    ax.set_yticks(range(len(names)))
-    ax.set_yticklabels([n for _, n in names], fontsize=9)
-    ax.invert_yaxis()
-    ax.set_xlim(0, 75)
-    ax.set_xlabel("1V8 ramp, 1 % to 90 % (ms); the line is the 50 ms limit")
-    style(ax)
-    save(fig, "options.png")
-
-
-def chart_sheets():
-    """KiCad sheet crops (the headless PDF export of kicad/, as in analysis/31_power) with the parts of a model boxed."""
-    p13 = REPO / "analysis" / "13_parts_final"
-    spec = importlib.util.spec_from_file_location("par13_sch_geom", p13 / "sch_geom.py")
-    sg = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = sg
-    spec.loader.exec_module(sg)
-    proj = sg.Project(REPO / "kicad" / "fmcw3.kicad_sch", BUILD / "geom" / "pdf_2rx")
-    for fname, sheet, refs in (("sch_power.png", "power", POWER_REFS), ("sch_adc.png", "adc", ADC_REFS)):
-        inst = next(i for i in proj.instances if i.name == sheet)
-        boxes = [b for b in proj.placed() if b.instance.path == inst.path and b.ref in refs]
-        missing = sorted(set(refs) - {b.ref for b in boxes})
-        if missing:
-            raise SystemExit(f"error: 32_sequencing/figures.py: {missing} are not on the {sheet} sheet")
-        page = proj.pdf_page(inst)
-        img = plt.imread(str(proj.render(page)))
-        h, w = img.shape[:2]
-        pw, ph = proj.paper_mm(inst)
-        k = w / pw
-        m = 12.0
-        x0, y0 = max(min(b.box[0] for b in boxes) - m, 0.0), max(min(b.box[1] for b in boxes) - m, 0.0)
-        x1, y1 = min(max(b.box[2] for b in boxes) + m, pw), min(max(b.box[3] for b in boxes) + m, ph)
-        fig, ax = plt.subplots(figsize=(11.0, max(3.0, min(7.0, 11.0 * (y1 - y0) / (x1 - x0)))))
-        ax.imshow(img[int(y0 * k):int(y1 * k), int(x0 * k):int(x1 * k)])
-        for b in boxes:
-            a, b_, c, d_ = b.box
-            ax.add_patch(Rectangle(((a - x0) * k - 5, (b_ - y0) * k - 5), (c - a) * k + 10, (d_ - b_) * k + 10, fill=False, ec=RED, lw=1.6))
-        ax.set_title(f"{sheet} sheet of the 2-RX schematic, boxed: " + ", ".join(sorted(refs)), fontsize=9, color="#333333")
-        ax.axis("off")
-        save(fig, fname)
-
-
-POWER_REFS = ["U17", "U18", "U19", "U20", "U21", "U22", "U23", "U24", "U25", "U50", "U51", "R43", "R44", "R45", "R46", "R47", "R48",
-              "R104", "R308", "C96", "C97", "C99"]
-ADC_REFS = ["U8", "U39", "R91", "R92", "R97", "R98", "R99", "R100"]
-
-
-def _box(ax, x, y, w, h, text, fc="#e8eef7", ec=NAVY, fs=8):
-    ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.02,rounding_size=0.1", fc=fc, ec=ec, lw=1.4))
-    ax.text(x, y, text, ha="center", va="center", fontsize=fs)
-
-
-def chart_model_ldo():
-    """U23 alone as simulated (ldo_u23.cir): the regulator model, its divider R45 / R46, the bypass capacitor C97 from OUT to
-    ADJ, the output capacitance and the load; values read from the committed netlist."""
-    els, _ = CIR.cir_elements((SIM / "ldo_u23.cir").read_text())
-    def val(n):
-        s = str(els[n][2]).strip().lower()
-        mult = {"u": 1e-6, "n": 1e-9, "p": 1e-12, "k": 1e3, "m": 1e-3, "meg": 1e6}
-        for suf in ("meg", "u", "n", "p", "k", "m"):
-            if s.endswith(suf):
-                return float(s[:-len(suf)]) * mult[suf]
-        return float(s)
-    fig, ax = plt.subplots(figsize=(9.0, 4.6))
-    ax.set_xlim(0, 10)
-    ax.set_ylim(0, 5.6)
-    ax.axis("off")
-    _box(ax, 1.6, 3.6, 2.0, 1.5, "U23\nLD39200 adjustable\n(model LD39ADJ)\nIN, EN, OUT, ADJ", fs=8.5)
-    ax.annotate("", xy=(0.6, 4.1), xytext=(0.0, 4.1), arrowprops=dict(arrowstyle="->", color=NAVY))
-    ax.text(0.0, 4.35, "3V8 (3.81 V)", fontsize=8)
-    ax.annotate("", xy=(0.6, 3.1), xytext=(0.0, 3.1), arrowprops=dict(arrowstyle="->", color=NAVY))
-    ax.text(0.0, 3.35, "EN steps at 10 us", fontsize=8)
-    ax.plot([2.6, 8.8], [4.1, 4.1], color=NAVY, lw=1.6)
-    ax.text(8.9, 4.1, "1V8", fontsize=9, va="center")
-    # divider and bypass from OUT to ADJ to GND
-    ax.plot([4.2, 4.2], [4.1, 1.0], color=NAVY, lw=1.4)
-    _box(ax, 4.2, 3.2, 1.3, 0.55, f"R45  {float(val('R45')) / 1e3:g}k", fs=8)
-    _box(ax, 4.2, 1.9, 1.3, 0.55, f"R46  {float(val('R46')) / 1e3:g}k", fs=8)
-    ax.plot([4.2, 5.3, 5.3, 4.2], [2.55, 2.55, 3.8, 3.8], color=TEAL, lw=1.4, ls="-")
-    _box(ax, 5.3, 3.2, 1.2, 0.55, f"C97 {float(val('C97')) * 1e9:g} nF" if "C97" in els else "C97", fc="#d9f0ef", ec=TEAL, fs=8)
-    ax.text(5.45, 2.2, "OUT to ADJ: sets the\nrise time R45 x C97", fontsize=8, color=TEAL)
-    ax.plot([2.6, 2.6, 3.4, 3.4, 4.2], [3.3, 2.55, 2.55, 2.55, 2.55], color=NAVY, lw=1.0, ls="--")
-    ax.text(2.7, 2.35, "ADJ", fontsize=8)
-    _box(ax, 7.0, 3.0, 1.3, 0.55, f"Cout {float(val('Cout')) * 1e6:.1f} uF", fs=8)
-    _box(ax, 8.4, 3.0, 1.2, 0.55, f"Rload {float(val('Rload')):.1f}", fs=8)
-    ax.plot([7.0, 7.0], [4.1, 3.3], color=NAVY, lw=1.2)
-    ax.plot([8.4, 8.4], [4.1, 3.3], color=NAVY, lw=1.2)
-    ax.plot([0.8, 8.8], [0.9, 0.9], color=NAVY, lw=1.2)
-    ax.text(0.8, 0.55, "GND", fontsize=8)
-    for x in (4.2, 7.0, 8.4):
-        ax.plot([x, x], [0.9, 2.7 if x != 4.2 else 1.6], color=NAVY, lw=1.1)
-    ax.text(0.0, 5.3, "The simulated circuit of U23 (netlist and schematic: sim/ldo_u23); every part is the board's part", fontsize=9)
-    save(fig, "model_ldo.png")
-
-
-def chart_model_tree():
-    """The whole tree as simulated (powerup_case.cir): rails as boxes, regulators as arrows (from the X lines of the netlist)."""
-    els, _ = CIR.cir_elements((SIM / "port_all_case.cir").read_text())
-    pos = {"v12": (0.7, 5.0), "v1v0": (3.4, 8.2), "v3v8": (3.4, 5.0), "v5v6": (3.4, 1.9), "v10": (3.4, 9.6),
-           "v3v0": (7.0, 7.2), "v3v0r": (7.0, 9.0), "v3v3a": (7.0, 5.6), "v1v8": (7.0, 4.2), "v3v3d": (7.0, 2.8),
-           "v5v": (7.0, 1.2), "en23": (5.2, 3.7), "pg23": (5.2, 2.2), "en24": (5.2, 6.5)}
-    name = {"v12": "12 V", "v1v0": "1V0", "v3v8": "3V8", "v5v6": "5V6", "v10": "10V", "v3v0": "3V0 (ADC)", "v3v0r": "3V0 (RF)",
-            "v3v3a": "3V3A", "v1v8": "1V8", "v3v3d": "3V3D", "v5v": "5V", "en23": "U23 EN", "pg23": "U25 EN", "en24": "U24 EN"}
-    fig, ax = plt.subplots(figsize=(10.4, 5.6))
-    ax.set_xlim(-0.5, 12.6)
-    ax.set_ylim(0.2, 10.4)
-    ax.axis("off")
-    for k, (x, y) in pos.items():
-        _box(ax, x, y, 1.6, 0.6, name[k], fc="#e8eef7" if not k.startswith(("en", "pg")) else "#fdf3d6", ec=NAVY if not k.startswith(("en", "pg")) else AMBER, fs=8.5)
-    for n, (kind, nodes, value) in sorted(els.items()):
-        if kind != "X":
-            continue
-        model = value.split()[0]
-        if model in ("TPS3808", "TPS3808S"):
-            vdd, sense, rst = nodes
-            if sense in pos and rst in pos:
-                ax.annotate("", xy=(pos[rst][0] - 0.8, pos[rst][1]), xytext=(pos[sense][0] + 0.8, pos[sense][1]),
-                            arrowprops=dict(arrowstyle="->", color=AMBER, ls="--", lw=1.4))
-                ax.text((pos[rst][0] + pos[sense][0]) / 2 + 0.2, (pos[rst][1] + pos[sense][1]) / 2 + 0.15, n[1:], fontsize=7.5, color="#8a6d00")
-            continue
-        if model in ("BUCK", "BUCKD", "TPS7A49"):
-            a, b_ = nodes[0], nodes[1]
-        elif model == "LP5907_3P0_TRANS":
-            a, b_ = nodes[0], nodes[2]
-            b_ = {"v20i": "v3v0r", "v39i": "v3v0"}.get(b_, b_)
-        else:
-            a, b_ = nodes[0], nodes[2]
-            en = nodes[1]
-            if en in pos and en != a:
-                ax.annotate("", xy=(pos[b_][0] - 0.8, pos[b_][1]), xytext=(pos[en][0] + 0.8, pos[en][1]),
-                            arrowprops=dict(arrowstyle="->", color=AMBER, ls=":", lw=1.2))
-        if a in pos and b_ in pos:
-            ax.annotate("", xy=(pos[b_][0] - 0.8, pos[b_][1]), xytext=(pos[a][0] + 0.8, pos[a][1]),
-                        arrowprops=dict(arrowstyle="->", color=NAVY, lw=1.4))
-            ax.text((pos[a][0] + pos[b_][0]) / 2 + 0.1, (pos[a][1] + pos[b_][1]) / 2 + 0.12, n[1:], fontsize=8, color=NAVY)
-    if "Ren24" in els:
-        ax.annotate("", xy=(pos["en24"][0] - 0.8, pos["en24"][1]), xytext=(pos["v3v0"][0] - 0.2, pos["v3v0"][1] - 0.3),
-                    arrowprops=dict(arrowstyle="->", color=GREEN, lw=1.6))
-        ax.text(5.9, 6.95, "R310 (new)", fontsize=8, color=GREEN)
-    _box(ax, 10.6, 7.2, 2.4, 1.8, "LTC2292 (U8)\nvoltage limit\nVDD + 0.3 V\nclamps in the part", fc="#f6e3e0", ec=RED, fs=8.5)
-    ax.annotate("", xy=(9.4, 7.2), xytext=(7.8, 7.2), arrowprops=dict(arrowstyle="->", color=RED, lw=1.4))
-    _box(ax, 10.6, 4.4, 2.4, 1.6, "9 pins driven from\n3V3A (IF amplifier),\n3V3D (clock) and\nthe FPGA (U30)", fc="#f6e3e0", ec=RED, fs=8.5)
-    ax.annotate("", xy=(10.6, 6.1), xytext=(10.6, 5.3), arrowprops=dict(arrowstyle="->", color=RED, lw=1.4))
-    ax.annotate("", xy=(9.4, 4.4), xytext=(7.8, 4.4), arrowprops=dict(arrowstyle="-", color=RED, lw=1.0))
-    ax.text(0.0, 10.2, "Solid: regulators (X lines of the netlist, refdes on the arrows). Dashed: supervisors. Dotted: enables from another rail.", fontsize=8.5)
-    save(fig, "model_tree.png")
-
-
-def charts():
-    chart_rise(), chart_ramps(), chart_pins(), chart_clamp(), chart_clk(), chart_en(), chart_order(), chart_options()
-    chart_model_ldo(), chart_model_tree()
-    chart_sheets()
+# ---------------------------------------------------------------------------------------------------- the report's facts
+def report_facts():
+    """The numbers writeup.md quotes ({{fact:key}}), each one fact of sim/facts.json formatted."""
+    F = {
+        "n_cases": S["n_cases_main"], "n_cases_fix": S["n_cases_port_none"],
+        "t90_1v0": f"{f('t90_1v0_none_lo_ms')} to {f('t90_1v0_none_hi_ms')}",
+        "t90_1v8": f"{f('t90_1v8_none_lo_ms', 0)} to {f('t90_1v8_none_hi_ms', 0)}",
+        "t90_3v3d": f"{f('t90_3v3d_none_lo_ms', 0)} to {f('t90_3v3d_none_hi_ms', 0)}",
+        "gap_1v0_1v8_min": f("gap_1v0_1v8_min_none_ms"), "gap_1v8_3v3d_min": f("gap_1v8_3v3d_min_none_ms"),
+        "ramp_1v0": f"{f('ramp_1v0_none_lo_ms')} to {f('ramp_1v0_none_hi_ms')}",
+        "ramp_1v8_hi": f("ramp_1v8_none_hi_ms"), "ramp_1v8_lo_bound": f("ramp_1v8_none_lo_ms"),
+        "ramp_1v8_over_pct": f("ramp_1v8_none_over_pct", 0),
+        "ramp_3v3d_lo": f("ramp_3v3d_none_lo_ms", 3), "ramp_3v3d_hi": f("ramp_3v3d_none_hi_ms", 3),
+        "win_lo": f"{S['lim_ramp_lo_ms']:g}", "win_hi": f("lim_ramp_hi_ms", 0),
+        "t90_hand_fast": f("hand_base_u23_t90_fast_ms"), "t90_hand_typ": f("u23_t90_typ_ms"), "t90_hand_slow": f("hand_base_u23_t90_slow_ms"),
+        "tau_u23": " / ".join(f(f"hand_base_u23_tau_{c}_ms") for c in ("fast", "typ", "slow")),
+        "fig24_model": f("fig24_model_ms", 2), "fig24_figure": f("fig24_figure_ms", 2), "fig24_hand": f("fig24_hand_ms", 2),
+        "fig24_rms_mv": f("fig24_rms_mv", 0), "fig23_t90": f("fig23_model_ms", 2),
+        "u50_lo": f("u50_release_none_lo_ms", 0), "u50_hi": f("u50_release_none_hi_ms", 0),
+        "vcco_max": f("vcco_minus_vccaux_max_none_v", 2), "vcco_lim": f"{S['lim_vcco_vccaux_v']:g}",
+        "off_1v8_1v0": f("off_1v8_after_1v0_none_ms"), "n_off_bad": S["n_off_bad_none"],
+        "ain_up_over": fa("port_none_analog_up_margin_v", 2), "ain_dn_over": fa("port_none_analog_down_margin_v", 2),
+        "ain_up_ma": f("port_none_analog_up_i_ma", 0), "ain_dn_ma": f("port_none_analog_down_i_ma", 1),
+        "ain_up_ms": f"{S['pin_ainpa_up_tover_none_us'] / 1000:.1f}",
+        "clk_dn_over": fa("port_none_clock_down_margin_v", 2), "clk_dn_ma": f("port_none_clock_down_i_ma", 0),
+        "ctl_dn_over": fa("port_none_control_down_margin_v", 2), "ctl_dn_ma": f("port_none_control_down_i_ma", 2),
+        "clamp_lim_ma": f("lim_clamp_latchup_ma", 0),
+        "all_ain_up": f("port_all_analog_up_margin_v", 2), "all_ain_dn": f("port_all_analog_down_margin_v", 2),
+        "bat_dn_ma": f("port_f4e_bat_down_ma", 0),
+        "clk_nom_before": f("clk_before_nom_margin_v", 3), "clk_2_before": f("clk_before_2pct_margin_v", 3),
+        "clk_2_f3a": f("clk_f3a_2pct_margin_v", 3),
+        "clk_hi_lo": f("clk_f3a_hi_min_v", 2), "clk_hi_hi": f("clk_f3a_hi_max_v", 2),
+        "clk_pw": f("clk_f3a_pw_min_ns"), "clk_pw_lim": f("lim_clk_pw_ns", 0),
+        "u6_ma": f("clk_u6_ma"), "clk_hand": f("clk_hand_v", 2),
+        "en_start_en": f"{f('port_en_en_start_lo_ms', 2)} to {f('port_en_en_start_hi_ms', 2)}",
+        "c97_ramp_lo": f("opt_c97_ramp_1v8_lo_ms"), "c97_ramp_hi": f("opt_c97_ramp_1v8_hi_ms"),
+        "c_min_for_02": f("c97_min_for_lo_nf"),
+        "noise_u23_nom": f("noise_corner_base_hz"), "noise_u23_opt": f("noise_corner_c97_hz"),
+        "usb_vth": f"{f('usb_vth_lo_v', 2)} to {f('usb_vth_hi_v', 2)}", "usb_rth_k": f("usb_rth_kohm"),
+        "usb_i_ma": f("usb_i_ma"), "usb_load_ma": f"{f('usb_load_lo_ma', 2)} to {f('usb_load_hi_ma', 2)}",
+        "bo_u50": f("bo_u50_vit_min_v", 3), "bo_u51": f("bo_u51_vit_min_v", 3), "bo_tau": f("bo_tau_ms"),
+        "bo_res": f("bo_v_residual_v", 2), "bo_short": f("bo_ramp_shorter_pct", 0), "bo_ramp_lo": f("bo_ramp_1v8_lo_after_ms"),
+        "flash_ready": f("flash_ready_ms", 3), "flash_margin": f("flash_margin_ms"), "pa_en_v": f("pa_en_v", 2),
+        "inrush_j": f("inrush_mj", 2), "inrush_a": " / ".join(f(k, 0) for k in ("inrush_0p5uh_a", "inrush_1p0uh_a", "inrush_2p0uh_a")),
+        "dip_i": f("dip_i_avg_a", 2), "dip_us": f("dip_t_slew_us"), "dip_v": f("dip_dip_bound_v", 2), "dip_c": f("dip_c3v8_min_uf"),
+        "bat_fdm": f"{f('bat_fdm_mhz', 2)} to {f('bat_fdm_with_mhz', 2)}", "bat_leak85": f("bat_leak85_mv"),
+        "bat_leak125": f("bat_leak125_mv", 0), "bat_clk_rc": f("bat_clk_rc_ns", 2),
+        "ovdd_dn_max": f("ovdd_dn_max_v", 2), "ovdd_dn_ms": f("ovdd_dn_ms"), "vdd_up_max": f("vdd_up_max_v"),
+        "ovdd_steady": f("ovdd_steady_v", 2), "u39_back": f("u39_back_v", 2), "uc_cases": S["n_cases_uncovered"],
+    }
+    return F
 
 
 # ---------------------------------------------------------------------------------------------------- tables
-def judge(margin, scale, tight=0.10):
-    return GAP if margin < 0 else (MARGINAL if margin < tight * scale else MEETS)
-
-
-def checks():
-    """One row per check: the limit, the typical value, the worst case over the corner set, the result, the source."""
-    lo, hi = LIM.RAIL_RAMP_MS["1V8"]
-    rows = []
-    rows.append(["Power-up order 1V0, then 1V8, then 3V3D (90 % points)", "in this order", "in order", f"in order in {WN['cases']} of {WN['cases']} cases; "
-                 f"smallest gap {F['gap_1v0_1v8_min']} ms (1V0 to 1V8), {F['gap_1v8_3v3d_min']} ms (1V8 to 3V3D)",
-                 MEETS if not WN["order_up_bad"] else GAP, "DS181 p.8"])
-    rows.append(["Ramp time of 1V0 (U17)", f"{lo} to {hi:.0f} ms", "3.2 ms soft start (sheet typical)",
-                 f"{F['ramp_1v0']} ms", MEETS if WN["ramp_ms"]["1V0"]["ok"] else GAP, "DS181 Table 7 p.9"])
-    rows.append(["Ramp time of 1V8 (U23, R45 x C97), slow end", f"at most {hi:.0f} ms", f"{F['t90_hand_typ']} ms (hand, 90 %)",
-                 f"{F['ramp_1v8_hi']} ms ({F['ramp_1v8_over_pct']} % over)", GAP, "DS181 Table 7 p.9"])
-    rows.append(["Ramp time of 1V8, fast end", f"at least {lo} ms", f"{F['t90_hand_typ']} ms",
-                 f"{F['ramp_1v8_lo_bound']} ms at the no-DC-bias bound; fails only if C97 keeps under {F['c_min_for_02']} nF", MEETS, "DS181 Table 7 p.9"])
-    rows.append(["Ramp time of 3V3D (U25, no bypass), fast end", f"at least {lo} ms", f"{F['fig23_t90']} ms (Figure 23, 90 %)",
-                 f"{F['ramp_3v3d_lo']} to {F['ramp_3v3d_hi']} ms", GAP, "DS181 Table 7 p.9"])
-    rows.append(["Supervisor release after the threshold (U50, U51)", "12 to 28 ms", "20 ms", f"{F['u50_lo']} to {F['u50_hi']} ms",
-                 INFO, "TPS3808 p.6"])
-    rows.append(["VCCO minus VCCAUX above 2.625 V", f"at most {F['vcco_ms_lim']} ms", f"{F['vcco_max']} V peak", f"{F['vcco_ms']} ms (peak {F['vcco_max']} V)",
-                 MEETS, "DS181 p.8, Table 7"])
-    rows.append(["12 V removal: rails fall in reverse order", "3V3D, 1V8, 1V0", "wrong order", f"out of order in {n_off_bad} of {WN['cases']} cases, "
-                 f"1V8 after 1V0 by up to {F['off_1v8_1v0']} ms", GAP, "DS181 p.8 (a recommendation)"])
-    lim_ma = pa["ainpa"]["i_limit_ma"]
-    rows.append(["Analog pins inside VDD + 0.3 V, power-up", "-0.3 V to VDD + 0.3 V", "n/a", f"{F['ain_up_over']} V over for {F['ain_up_ms']} ms", GAP,
-                 "LTC2292 p.2"])
-    rows.append(["Analog pins inside VDD + 0.3 V, 12 V removal", "-0.3 V to VDD + 0.3 V", "n/a", f"{F['ain_dn_over']} V over for {F['ain_dn_ms']} ms", GAP,
-                 "LTC2292 p.2"])
-    rows.append(["Analog pin clamp current", f"no continuous rating ({lim_ma:.0f} mA is a latch-up test)", "n/a",
-                 f"{F['ain_up_ma']} mA (power-up), {F['ain_dn_ma']} mA (removal); the size rests on an assumed internal diode", DECIDE,
-                 "LTC2292 p.5 Note 3 (latch-up test); criterion yours"])
-    rows.append(["CLK and MUX inside VDD + 0.3 V, 12 V removal", "-0.3 V to VDD + 0.3 V", "n/a", f"{F['clk_dn_over']} V over for {F['clk_dn_ms']} ms", GAP,
-                 "LTC2292 p.2"])
-    rows.append(["CLK and MUX clamp current", "no rating on file", "n/a", f"{F['clk_dn_ma']} mA at removal", DECIDE, "criterion yours"])
-    rows.append(["OE and SHDN inside VDD + 0.3 V, 12 V removal", "-0.3 V to VDD + 0.3 V", "n/a", f"{F['ctl_dn_over']} V over for {F['ctl_dn_ms']} ms", GAP,
-                 "LTC2292 p.2"])
-    rows.append(["CLK high level inside VDD + 0.3 V, steady state", "at least 0 V margin", f"{F['clk_nom_before']} V", f"{F['clk_2_before']} V (supplies +-2 %)", GAP,
-                 "LTC2292 p.2"])
-    write("checks.csv", ["Check", "Limit", "Typical", "Worst case", "Result", "Source"], rows)
+def checks(F):
+    """One row per check: the limit with its type, the worst case over the corner set, the status, the source."""
+    lo, hi = S["lim_ramp_lo_ms"], S["lim_ramp_hi_ms"]
+    rt = LIM.LIMIT_TYPE["ramp_ms"]
+    rows = [
+        ["Power-up order 1V0, then 1V8, then 3V3D (90 % points)", f"in this order ({LIM.LIMIT_TYPE['power_on_order']})",
+         f"in order in every case; gaps of at least {f('gap_1v0_1v8_min_none_ms')} and {f('gap_1v8_3v3d_min_none_ms')} ms",
+         MEETS if not S["order_up_bad_none"] else GAP, "DS181 p.8"],
+        ["Ramp time of 1V0 (U17)", f"{lo:g} to {hi:.0f} ms ({rt})", f"{f('ramp_1v0_none_lo_ms')} to {f('ramp_1v0_none_hi_ms')} ms",
+         MEETS if S["ramp_1v0_none_ok"] else GAP, "DS181 Table 7 p.9"],
+        ["Ramp time of 1V8 (U23, C97 charging through R45)", f"{lo:g} to {hi:.0f} ms ({rt})",
+         f"{f('ramp_1v8_none_lo_ms')} to {f('ramp_1v8_none_hi_ms')} ms ({f('ramp_1v8_none_over_pct', 0)} % over)", ST["ramp"], "DS181 Table 7 p.9"],
+        ["Ramp time of 3V3D (U25, no bypass)", f"{lo:g} to {hi:.0f} ms ({rt})", f"{f('ramp_3v3d_none_lo_ms', 3)} to {f('ramp_3v3d_none_hi_ms', 3)} ms",
+         ST["r3v3d"], "DS181 Table 7 p.9"],
+        ["U51 release below the lowest final 1V8", "release level under the rail (TPS3808 maximum)",
+         f"{fs('u51_margin_local_worst_mv', 1)} mV, +-{f('u51_iadj_shift_mv', 1)} mV with the ADJ current", ST["u51"], "TPS3808 p.3, p.6"],
+        ["Supervisor release after the threshold (U50, U51)", f"{f('sup_td_lo_ms', 0)} to {f('sup_td_hi_ms', 0)} ms (datasheet)",
+         f"{f('u50_release_none_lo_ms')} to {f('u50_release_none_hi_ms')} ms into the run", INFO, "TPS3808 p.7"],
+        ["VCCO minus VCCAUX", f"at most {S['lim_vcco_vccaux_v']:g} V ({LIM.LIMIT_TYPE['vcco_minus_vccaux_v']})",
+         f"{f('vcco_minus_vccaux_max_none_v', 2)} V peak", judge(S["margin_vcco_v"]), "DS181 p.8"],
+        ["12 V removal: rails fall in the reverse order", f"3V3D, 1V8, 1V0 ({LIM.LIMIT_TYPE['power_on_order']})",
+         f"wrong in {S['n_off_bad_none']} of {S['n_cases_main']} cases; 1V8 up to {f('off_1v8_after_1v0_none_ms')} ms after 1V0", ST["order"], "DS181 p.8"],
+        ["Analog pins inside the limit, power-up", f"{PINLIM} ({PIN_TYPE})", f"{fa('port_none_analog_up_margin_v', 2)} V over", ST["pins"], "LTC2292 p.2"],
+        ["Analog pins inside the limit, 12 V removal", f"{PINLIM} ({PIN_TYPE})", f"{fa('port_none_analog_down_margin_v', 2)} V over", ST["pins"], "LTC2292 p.2"],
+        ["Clock and MUX inside the limit, 12 V removal", f"{PINLIM} ({PIN_TYPE})", f"{fa('port_none_clock_down_margin_v', 2)} V over", ST["pins"], "LTC2292 p.2"],
+        ["Output enable and shutdown inside the limit, 12 V removal", f"{PINLIM} ({PIN_TYPE})", f"{fa('port_none_control_down_margin_v', 2)} V over",
+         ST["pins"], "LTC2292 p.2"],
+        ["Analog pin clamp current", f"none ({f('lim_clamp_latchup_ma', 0)} mA is a {LIM.LIMIT_TYPE['i_clamp_analog_a']})",
+         f"analog {f('port_none_analog_up_i_ma', 0)} mA, clock {f('port_none_clock_down_i_ma', 0)} mA", DECIDE, "LTC2292 p.5 Note 3"],
+        ["Clock high level, steady state", f"{PINLIM} ({PIN_TYPE})", f"{fs('clk_before_2pct_margin_v')} V at supplies +-2 %", ST["f3a"], "LTC2292 p.2"],
+        ["ADJ pins of U22, U23, U24 at removal", f"at least {f('lim_adj_v', 1)} V (absolute maximum)", f"down to {f('adj_u24_min_v', 2)} V", ST["adj"], "LD39200 p.5"],
+        ["With the three fixes: pins at removal", f"{PINLIM} ({PIN_TYPE})", f"{LEFT_TYP:.2f} V over ({LEFT_LO:+.2f} to {LEFT_HI:+.2f} V over the diode models)",
+         ST["leftover"], "LTC2292 p.2"],
+    ]
+    write("checks.csv", ["Check", "Limit", "Worst case", "Result", "Source"], rows)
+    half = (len(rows) + 1) // 2               # the deck shows it on two Backup slides
+    write("checks_a.csv", ["Check", "Limit", "Worst case", "Result", "Source"], rows[:half])
+    write("checks_b.csv", ["Check", "Limit", "Worst case", "Result", "Source"], rows[half:])
     F["n_checks"] = len(rows)
-    F["n_checks_gap"] = sum(r[4] == GAP for r in rows)
-    F["n_checks_meets"] = sum(r[4] == MEETS for r in rows)
-    F["n_checks_info"] = sum(r[4] in (INFO, NOTYET) for r in rows)
-    F["n_checks_decide"] = sum(r[4] == DECIDE for r in rows)
+    F["n_checks_gap"] = sum(r[3] == GAP for r in rows)
+    F["n_checks_meets"] = sum(r[3] == MEETS for r in rows)
+    F["n_checks_info"] = sum(r[3] in (INFO, NOTYET, MARGINAL) for r in rows)
+    F["n_checks_decide"] = sum(r[3] == DECIDE for r in rows)
     return rows
 
 
-def margin_cell(vn_with, vn_without):
-    return None
+def correction_rows():
+    """The correction note of docs/board-changes.md: each statement of the single-receiver analysis, old and new."""
+    text = (REPO / "docs" / "board-changes.md").read_text()
+    note = text.split("## Correction note, 2026-12-09 (ana-02)", 1)[1].split("\n## ", 1)[0]
+    rows = []
+    for ln in note.splitlines():
+        if ln.startswith("| ") and not ln.startswith("| Row above") and not ln.startswith("|---"):
+            rows.append([c.strip() for c in ln.strip().strip("|").split("|")])
+    return rows
 
 
-def tables():
-    checks()
-    rows = [[a, b, c, d, e, t] for a, b, c, d, e, t in LIM.table()]
-    write("limits_used.csv", ["Limit", "Value", "Unit", "Source", "Status", "Type"], rows)
-    # the three bypass networks, by hand against the simulated ramp
+def tables(F):
+    checks(F)
+    lt = [list(r) for r in LIM.table()]
+    write("limits_used.csv", ["Limit", "Value", "Unit", "Source", "Status", "Type"], lt)
+    half = (len(lt) + 1) // 2                 # the deck shows it on two Backup slides, without the status column
+    for name, part in (("limits_a.csv", lt[:half]), ("limits_b.csv", lt[half:])):
+        write(name, ["Limit", "Value", "Unit", "Source", "Type"], [[r[0], r[1], r[2], r[3], r[5]] for r in part])
     br = []
-    for reg in ("U22", "U23", "U24"):
-        h = BYP[reg]
-        sim_ramp = {"U22": None, "U23": (OB["ramp_ms"]["1V8"]["min"], OB["ramp_ms"]["1V8"]["max"]), "U24": None}[reg]
-        br.append([f"{reg} {h['rail']}", f"{h['r_top_ohm'] / 1e3:g}k", " / ".join(f"{h['c_nf'][c]:.0f}" for c in ("fast", "typ", "slow")),
-                   " / ".join(f"{h['tau_ms'][c]:.1f}" for c in ("fast", "typ", "slow")), " / ".join(f"{h['t90_ms'][c]:.1f}" for c in ("fast", "typ", "slow")),
-                   " / ".join(f"{H['all3'][reg]['t90_ms'][c]:.1f}" for c in ("fast", "typ", "slow"))])
+    for reg, rail in (("u22", "5V"), ("u23", "1V8"), ("u24", "3V3A")):
+        br.append([f"{reg.upper()} {rail}", f"{S[f'hand_base_{reg}_rtop_ohm'] / 1e3:g}k",
+                   " / ".join(f(f"hand_base_{reg}_c_{c}_nf", 0) for c in ("fast", "typ", "slow")),
+                   " / ".join(f(f"hand_base_{reg}_tau_{c}_ms") for c in ("fast", "typ", "slow")),
+                   " / ".join(f(f"hand_base_{reg}_t90_{c}_ms") for c in ("fast", "typ", "slow")),
+                   " / ".join(f(f"hand_c97_{reg}_t90_{c}_ms") for c in ("fast", "typ", "slow")) if reg == "u23" else "unchanged"])
     write("bypass.csv", ["Regulator, rail", "R1 (ohm)", "CBYP fast / typ / slow (nF)", "tau fast / typ / slow (ms)", "90 % as built (ms)",
-                         "90 % with 100 nF (ms)"], br)
-    # the options of step 5
+                         f"90 % with C97 at {f('opt_c_nf', 0)} nF (ms)"], br)
     orows = []
-    for vn, lab in (("base", "as built (470 nF)"), ("c97", "C97 at 100 nF"), ("c96", "C96 at 100 nF"), ("c99", "C99 at 100 nF"), ("all3", "all three")):
-        w = opt_w(vn)
-        t1 = [s["t_up90_ms"]["1V8"] for s in opt["sets"][vn].values()]
-        orows.append([lab, f"{w['ramp_ms']['1V8']['min']:.1f} to {w['ramp_ms']['1V8']['max']:.1f}", "inside" if w["ramp_ms"]["1V8"]["ok"] else "outside",
-                      f"{min(t1):.1f} to {max(t1):.1f}", f"{w['pins']['ainpa']['up']['over_v']:.2f} / {w['pins']['ainpa']['down']['over_v']:.2f}",
-                      "none" if not w["order_up_bad"] else "violations"])
-    write("options.csv", ["Option", "1V8 ramp (ms)", "against 0.2 to 50 ms", "1V8 90 % point (ms)", "Analog pin over, up / down (V)", "Order violations"], orows)
-    # the three fixes with part numbers, margins with and without
+    for vn, lab in (("base", "as built"), ("c97", "C97 smaller"), ("c96", "C96 smaller"), ("c99", "C99 smaller"), ("all3", "all three smaller")):
+        lo, hi = S[f"opt_{vn}_ramp_1v8_lo_ms"], S[f"opt_{vn}_ramp_1v8_hi_ms"]
+        orows.append([lab, f"{lo:.1f} to {hi:.1f}", "inside" if S["lim_ramp_lo_ms"] <= lo and hi <= S["lim_ramp_hi_ms"] else "outside",
+                      f(f"opt_{vn}_t90_1v8_hi_ms")])
+    write("options.csv", ["Option", "1V8 ramp (ms)", "against the window", "1V8 at 90 %, latest (ms)"], orows)
     frows = []
-    for r in ROWS:
+    for r in csv.DictReader((HERE / "port_rows.csv").open()):
         frows.append([r["fix"], r["parts"][:120], r["pins_nets"][:100], r["margin_without"][:150], r["margin_with"][:150]])
     write("fixes.csv", ["Fix", "Parts", "Pins and nets", "Margin without", "Margin with"], frows)
-    # model part -> KiCad refdes
     write("model_parts.csv", ["Model part", "KiCad refdes", "Sheet", "What it stands for"], [list(x) for x in CIR.MODEL_PARTS])
-    # pin margins per variant
     prow = []
-    for vn, lab in (("none", "as built"), ("f3a", "F3a"), ("f4e", "F4e"), ("en", "EN"), ("chosen", "F3a + F4e"), ("all", "all three")):
-        s = PS[vn]
-        prow.append([lab] + [f"{s[grp][ph]['margin_v']:+.2f}" for grp in ("analog", "clock", "control") for ph in ("up", "down")] +
-                    [f"{max(s['analog']['up']['i_adc_ma'], s['analog']['down']['i_adc_ma']):.3g}"])
-    write("pins.csv", ["Variant", "Analog up", "Analog removal", "CLK up", "CLK removal", "OE SHDN up", "OE SHDN removal", "Analog clamp (mA)"], prow)
-    write("corrections.csv", ["Row of the change record", "Statement (1-RX, rx1-05)", "Was", "Now on the 2-RX"], corrections())
+    for vn, lab in VARIANT_NAMES:
+        prow.append([lab] + [fs(f"port_{vn}_{g}_{ph}_margin_v") for g in ("analog", "clock", "control") for ph in ("up", "down")]
+                    + [f"{max(S[f'port_{vn}_analog_up_i_ma'], S[f'port_{vn}_analog_down_i_ma']):.3g}"])
+    write("pins.csv", ["Fix set", "Analog up", "Analog removal", "Clock up", "Clock removal", "Enable up", "Enable removal", "Analog clamp (mA)"], prow)
+    write("corrections.csv", ["Row of the change record", "Statement (single-receiver analysis)", "Was", "Now on the 2-RX"], correction_rows())
     write("findings.csv", ["ID", "Status", "Sev", "What"], [[i, register[i]["status"], register[i]["severity"], register[i]["what"]]
                                                            for i in ["P3"] + ["P%d" % n for n in range(23, 33)] + ["N4", "N5", "N6"]
                                                            if i in register])
-
-
-def corrections():
-    """Each rx1-05 statement of the change-record rows the port uses that changes on the 2-RX: old (quoted from docs/board-changes.md,
-    1-RX AD9237, no bypass capacitors) and new (this analysis, LTC2292, as built). The new values are read from the runs."""
-    return [
-        ["U24, U23 enables from 3V0", "Rail ramps of 1V8 and 3V3D", "0.10 to 0.30 ms (LD39200 Figure 23, no bypass capacitor)",
-         f"1V8 {F['ramp_1v8_lo_bound']} to {F['ramp_1v8_hi']} ms (C97 470 nF); 3V3D {F['ramp_3v3d_lo']} to {F['ramp_3v3d_hi']} ms"],
-        ["U24, U23 enables from 3V0", "Start after the 3V0 enable", "3V3A, 1V8 and 3V3D start 2.19 to 3.52 ms after the 3V0 enable fires",
-         f"3V3A {F['en_start_en']} ms after 3V0 passes 0.5 V with the fix; 1V8 {F['u50_start']} ms after (U50 delay); 3V3D 90 % at {F['t90_3v3d']} ms"],
-        ["U24, U23 enables from 3V0", "12 V removal, clock pin", "CLK 0.58 V over, 27.4 mA into the clamp for 1.3 ms",
-         f"CLK {F['clk_dn_over']} V over, {F['clk_dn_ma']} mA for {F['clk_dn_ms']} ms (LTC2292)"],
-        ["U24, U23 enables from 3V0", "12 V removal, analog pins", "VIN 0.48 V over, 11.8 mA", f"{F['ain_dn_over']} V over, {F['ain_dn_ma']} mA (LTC2292)"],
-        ["U24, U23 enables from 3V0", "12 V removal, power-down pin", "PDWN 0.29 V over, 0.09 mA", f"OE and SHDN {F['ctl_dn_over']} V over, {F['ctl_dn_ma']} mA"],
-        ["R15, R997 (CLK divider, F3a)", "CLK level at the tolerance limits", "2.98 V (0.26 V inside) at +-2 %, 3.07 V (0.08 V inside) at +-5 %",
-         f"{F['clk_hi_lo']} to {F['clk_hi_hi']} V; {F['clk_2_f3a']} V inside at +-2 %, {F['clk_5_f3a']} V at +-5 %"],
-        ["R15, R997 (CLK divider, F3a)", "Shortest CLK pulse against its limit", "10.94 ns against 8.8 ns (AD9237)",
-         f"{F['clk_pw']} ns against {F['clk_pw_lim']} ns (LTC2292)"],
-        ["D8, D9 (BAT54C, F4e)", "Pins over the limit at removal with the clamps", "at most 0.039 V over; BAT54C up to 18.6 mA",
-         f"{-float(F['all_ain_dn']):.2f} V (analog) and {-float(F['all_clk_dn']):.2f} V (CLK) over; BAT54C up to {F['bat_dn_ma']} mA"],
-        ["D8, D9 (BAT54C, F4e)", "Clamp current into the converter with the clamps", "at most 4.97 nA", "under 0.001 mA (8.5e-5 mA analog with F4e alone)"],
-        ["U50 and U51 (F1c, F1d)", "Time of 3V3D at 90 % and the 1V8 ramp", "3V3D at 90 % by 61.9 ms; 1V8 and 3V3D ramps 0.10 to 0.30 ms",
-         f"3V3D at 90 % at {F['t90_3v3d']} ms; 1V8 ramp {F['ramp_1v8_lo_bound']} to {F['ramp_1v8_hi']} ms"],
-        ["R15, R315 and D8-D12 (par-16)", "AD9238 rows, reverted by par-20", "ramps 0.1 to 0.3 ms assumed", "kept as the AD9238 record; the LTC2292 values are the rows above"],
-    ]
+    corner_rows = [[f"{S['n_cases_main']} as built", f"{S['n_power_corners']} power corners x IF off and full scale x U39 two ways, and {S['n_cases_sup']} supervisor-end cases"]]
+    write("case_counts.csv", ["Set", "Made of"], corner_rows)
 
 
 # ---------------------------------------------------------------------------------------------------- the deck
-def outline_rows(items, nslide):
-    out = []
-    for n, (key, title, why, num, status) in enumerate(items, 1):
-        out.append({"n": n, "title": title, "why": why, "boards": {"text": num}, "change": status, "bought": {"text": f"Slide {nslide[key]}"}})
-    return out
+class Pos(dict):
+    """Slide numbers by key: a placeholder until the slide list is assembled."""
+    def __missing__(self, key):
+        return f"@@{key}@@"
+
+
+def _subst(x, table):
+    if isinstance(x, str):
+        return re.sub(r"@@(\w+)@@", lambda m: str(table[m.group(1)]), x)
+    if isinstance(x, list):
+        return [_subst(v, table) for v in x]
+    if isinstance(x, dict):
+        return {k: _subst(v, table) for k, v in x.items()}
+    return x
+
+
+def namespace():
+    return types.SimpleNamespace(S=S, f=f, TR=TR, su=su, HERE=HERE, REPO=REPO, BUILD=BUILD, CASE_RAILS=CASE_RAILS, CASE_PINS=CASE_PINS,
+                                 CASE_DOWN=CASE_DOWN, RAMP_START_FRAC=RAMP_START_FRAC, RAMP_END_FRAC=RAMP_END_FRAC, FALL_FRAC=FALL_FRAC,
+                                 ZOOM_MS=ZOOM_MS, CURRENT_FLOOR_MA=CURRENT_FLOOR_MA, VARIANT_NAMES=VARIANT_NAMES,
+                                 block_diagram=_m31.block_diagram)
 
 
 def deck():
-    sl, pos = [], {}
-    off_ = 3                                   # title, purpose and the bottom line come before
+    C = namespace()
+    P = Pos()
+    ORDER = ["pins", "leftover", "f3a", "criterion", "ramp", "u51", "adj", "r3v3d", "order", "notyet", "rest"]
+    N = {k: i for i, k in enumerate(ORDER, 1)}
+    DEC = ["en", "f4e", "leftover", "f3a", "criterion", "ramp", "u51", "adj", "r3v3d", "order"]
+    D = {k: i for i, k in enumerate(DEC, 1)}
+    floor = f"{CURRENT_FLOOR_MA:g}"
+    n = S["n_cases_main"]
+    slides = []
 
     def add(key, s):
-        sl.append(s)
-        pos[key] = len(sl) + off_
+        slides.append((key, s))
 
-    def item(key, title, tag, status, rows, figure, caption, sources, val_w=5.0):
-        s = {"layout": "summary", "title": title, "pills": [f"Result: {status}"], "tag": tag, "rows": rows, "size": 12, "sources": sources, "val_w": val_w}
-        if figure:
-            s.update({"fig_h": 4.95, "figure": figure, "caption": caption})
-        add(key, s)
+    def item(key, title, status, rows, figure, caption, sources):
+        return {"layout": "summary", "title": title, "pills": [f"Result: {status}"], "tag": TAG_12V, "rows": rows, "size": 12,
+                "gap": 0.08, "val_w": 6.2, "fig_h": 4.6, "figure": figure, "caption": caption, "sources": sources}
 
+    def R(finding, why, result, limit, margin, how, options, rec, status):
+        return [["Finding", finding], ["Why it matters", why], ["Result", result], ["Limit", limit], ["Margin", margin],
+                ["How obtained", how], ["Options", options], ["Recommendation", rec], ["Status", status]]
+
+    def mref(k):
+        return f"Method {k}: {MET.EVALS[k - 1][0]}, slide @@m{k}@@"
+
+    # ---- opening
+    add("title", {"layout": "title", "title": "Power sequencing of the FMCW3 2-RX radar board", "subtitle": "Prepared by: David Hunt", "subtitle_pt": 22})
+    add("purpose", {"layout": "summary", "title": "Purpose and scope of the sequencing review", "val_w": 10.0, "size": 12.5, "rows": [
+        ["This review", "How the 2-RX board's rails come up and go down: the order and ramp of the FPGA's rails, the supervisors, and what the ADC's pins see while its supply is absent, with every regulator as fitted."],
+        ["Not covered", "Steady-state ripple and noise (the supply-noise analysis); the shelved single-receiver board."],
+        ["Evaluations", [f"{i}. {nm}: {w}." for i, (nm, w) in enumerate(MET.EVALS, 1)]],
+        ["Reading order", "How it was checked, the system picture and the corners; the methods one by one; then the results and the decisions asked of you."]],
+        "sources": "analysis/32_sequencing (runbook README.md); docs/design-review-decks.md"})
     add("method", {"layout": "method", "title": "How it was checked", "steps": [
-        {"head": "Read the board", "lines": ["Part values and nets from today's netlist", "Loads from the power analysis", "Limits from the datasheets, with page"]},
-        {"head": "Simulate the tree", "lines": ["Every regulator as built, with its bypass capacitor", "Whole tree, 12 V applied and removed", f"{F['n_cases']} cases: corners, IF drive, supervisor ends"]},
-        {"head": "Judge at the worst case", "lines": ["12 V from 11.4 to 12.6 V", "Capacitors derated, local temperature of each part", "Typical and worst case beside each limit"]}],
+        {"head": "Read the board", "lines": ["Part values, enables and pull-ups from today's netlist", "Load of each rail from the power analysis",
+                                             "Limits from the datasheets, each with its type"]},
+        {"head": "Model it", "lines": ["Each regulator alone, by hand and in LTspice", "The whole tree through power-up and 12 V removal",
+                                       "Each proposed fix added to the netlist"]},
+        {"head": "Judge at the corners", "lines": [f"{n} cases as built: power corners, IF drive, U39, supervisor ends",
+                                                   f"12 V applied in {f('asm_tr12_ms')} ms, removed at once (assumed)", "The worst case over the cases beside each limit"]}],
         "rule_head": ["Status", "Means", "What follows"], "rules": [
-        [MEETS, "inside its limit at the worst case", "nothing"], [MARGINAL, "inside 10 % of a limit", "watch it, check on the bench"],
-        [GAP, "outside a limit at the worst case", "a finding with options"], [NOTYET, "no limit or no data on file", "named in the findings"],
-        [INFO, "no limit applies", "nothing"]],
-        "sources": "analysis/32_sequencing/README.md; analysis/32_sequencing/limits.py; docs/design-review-decks.md"})
-    item("ramp1v8", f"1V8 ramp is {F['ramp_1v8_over_pct']} % over its limit at the slow end", TAG_AMBIENT, GAP, [
-        ["Finding", f"With the 470 nF bypass capacitor on C97, 1V8 takes {F['ramp_1v8_lo_bound']} to {F['ramp_1v8_hi']} ms from 1 % to 90 % over the corners; the FPGA allows "
-                    f"{F['win_lo']} to {F['win_hi']} ms. The slow end is {F['ramp_1v8_over_pct']} % over."],
-        ["Why", f"The capacitor charges through the 49.9 k divider resistor: time constant {F['tau_ms_u23_typ']} ms typical, so 90 % comes at {F['t90_hand_typ']} ms typical "
-                f"and {F['t90_hand_slow']} ms at the slow corner. The earlier report assumed 0.1 to 0.3 ms."],
-        ["Evidence", f"By hand and simulated, within 1 ms. The model reproduces the datasheet's Figure 24 ({F['fig24_model']} ms against {F['fig24_figure']} ms read from it). "
-                     f"The fast end is a bound: no DC-bias curve is on file for this capacitor."],
-        ["Options", f"C97 at {F['c_opt_nf']} nF: ramp {F['c97_ramp_lo']} to {F['c97_ramp_hi']} ms, {F['c97_margin']} ms inside the limit."],
-        ["Recommendation", "Take the 100 nF option for C97 (the part number is yours). It moves the noise-filter corner of 1V8 from 6.8 Hz to 32 Hz: check it in the noise analysis."],
-        ["Status", "Open: your decision."]],
-        "rise.png", "1V8 rise at the typical and slow corners, and the model against the datasheet's Figure 24.",
-        "analysis/32_sequencing/sim/startup.json, options.json; st-ld39200-datasheet Figures 23, 24; amd-ds181-artix7-datasheet Table 7 p.9; docs/findings.md P3", val_w=5.0)
-    item("ramp3v3d", "3V3D ramp is under the 0.2 ms minimum", TAG_AMBIENT, GAP, [
-        ["Finding", f"3V3D (U25, no bypass capacitor) rises in {F['ramp_3v3d_lo']} to {F['ramp_3v3d_hi']} ms; the FPGA's I/O supply is specified from {F['win_lo']} ms."],
-        ["Why", f"The fixed LD39200 has no ADJ pin, so nothing slows its start: the datasheet's Figure 23 gives 0.18 ms to 90 % typically."],
-        ["Evidence", "The 1V0 rail (2.9 to 4.8 ms) and 1V8 are inside the window; only 3V3D is faster than the minimum. U25's own start-up sets the time ({F['ramp_3v3d_lo']} to {F['ramp_3v3d_hi']} ms over the corners), not its current limit or the capacitors."],
-        ["Options", "Accept (the sheet states no failure for a fast ramp); or an adjustable LD39200 with a bypass capacitor as on U23 (a part change)."],
-        ["Recommendation", "Accept, and record it. The first power-up with a scope on 3V3D shows the real ramp."],
-        ["Status", "Open: new finding."]],
-        "ramps.png", "Ramp time of each FPGA rail against the 0.2 to 50 ms window.",
-        "amd-ds181-artix7-datasheet Table 7 p.9; st-ld39200-datasheet p.13 Figure 23; analysis/32_sequencing/sim/powerup.json; docs/findings.md P23", val_w=5.0)
-    item("pins", f"ADC pins go {F['ain_up_over']} V over their limit as built", TAG_12V, GAP, [
-        ["Finding", f"While 3V0 (the converter's supply) is down, nine pins are driven: at power-up the analog inputs go {F['ain_up_over']} V over VDD + 0.3 V for {F['ain_up_ms']} ms; "
-                    f"at 12 V removal they go {F['ain_dn_over']} V, CLK {F['clk_dn_over']} V and OE and SHDN {F['ctl_dn_over']} V over."],
-        ["Why", "The IF amplifier (3V3A) comes up before 3V0, the clock (3V3D) and the FPGA pins stay up while 3V0 falls first."],
-        ["Evidence", f"The voltage limit, an absolute maximum, is exceeded. Clamp current {F['ain_up_ma']} mA (analog, power-up), {F['ain_dn_ma']} mA (removal), "
-                     f"CLK {F['clk_dn_ma']} mA, OE and SHDN {F['ctl_dn_ma']} mA: the sheet rates none of them; its {F['clamp_lim_ma']} mA (Note 3) is a latch-up test, "
-                     f"and the size rests on an assumed internal diode."],
-        ["Options", "The three fixes on the next slides, alone or together."],
-        ["Recommendation", "Take all three to the change list: the table of pin margins is in the backup."],
-        ["Status", "Open: your decision."]],
-        "pins.png", "Pin margin inside the limit per fix set (negative: over the limit); worst of the 24 cases.",
-        "analysis/32_sequencing/sim/port.json, powerup.json; adi-ltc2293-2292-2291-datasheet p.2, p.5; docs/findings.md N4 to N6", val_w=5.0)
-    item("f3a", "A clock divider gives the CLK pin margin", TAG_12V, "Meets, thin margin", [
-        ["Finding", f"R15 33 ohm to 68 ohm and one 680 ohm shunt to ground: the CLK high level is {F['clk_hi_lo']} to {F['clk_hi_hi']} V; margin inside the limit "
-                    f"{F['clk_2_f3a']} V at +-2 % supplies, {F['clk_5_f3a']} V at +-5 %."],
-        ["Why", f"As built the 3.3 V level reaches the pin: {F['clk_nom_before']} V margin nominal, {F['clk_2_before']} V at +-2 %, {F['clk_5_before']} V at +-5 %."],
-        ["Evidence", f"High level {F['clk_hand']} V by hand; shortest pulse {F['clk_pw']} ns against {F['clk_pw_lim']} ns; the buffer drives {F['u6_ma']} mA against 12 mA. "
-                     f"It does not help at removal ({F['f3a_clk_dn']} V alone)."],
-        ["Options", "R15 68 ohm and a new R309 680 ohm; part numbers in the change-list row. Not applied."],
-        ["Recommendation", "Take it: the steady-state level is the only check with no margin at all."],
-        ["Status", "Proposed: a row of the first change list."]],
-        "clk.png", "CLK level margin with and without the divider, at the tolerance bands.",
-        "analysis/32_sequencing/port_rows.csv, sim/port.json; microchip-pl133-37-datasheet p.3; docs/findings.md N4", val_w=5.0)
-    item("f4e", "Clamp diodes take the current off the pins", TAG_12V, GAP, [
-        ["Finding", f"BAT54C clamps from nine pins to 3V0 cut the analog clamp current from {F['ain_up_ma']} mA to under 0.001 mA; the pins end {-float(F['all_ain_dn']):.2f} V over at removal "
-                    f"(the diode drop) and inside at power-up with the enable fix."],
-        ["Why", "A Schottky holds the pin at 3V0 plus its forward drop; at 22 mA that is 0.04 to 0.05 V above the limit."],
-        ["Evidence", f"With all three fixes: analog {F['all_ain_up']} / {F['all_ain_dn']} V, CLK {F['all_clk_dn']} V, OE and SHDN {F['all_ctl_dn']} V. The diodes carry up to {F['bat_dn_ma']} mA against 200 mA."],
-        ["Options", "D8 to D12, five BAT54C; series resistance instead (costs IF gain). Not applied."],
-        ["Recommendation", "Take it. What is left is a diode drop, not a clamp current."],
-        ["Status", "Proposed: a row of the first change list."]],
-        "clamp.png", "Clamp current in an analog pin of the converter; the line is the 100 mA latch-up test of Note 3, not a continuous rating.",
-        "analysis/32_sequencing/port_rows.csv; nexperia-bat54-datasheet p.2, p.3; docs/findings.md N5", val_w=5.0)
-    item("en", "Enables from 3V0 start 3V3A after 3V0", TAG_12V, MEETS, [
-        ["Finding", f"As built 3V3A starts {F['en_start_none']} ms against the moment 3V0 passes 0.5 V (before it); with the enables from 3V0 it starts {F['en_start_en']} ms after."],
-        ["Why", f"The IF amplifier no longer drives the pins before the converter has a supply: analog margin at power-up {F['none_ain_up']} V as built, {F['en_ain_up']} V with the fix."],
-        ["Evidence", f"1V8 and 3V3D are held by the 20 ms of the two supervisors and move by under 0.1 ms; the order and the ramps are unchanged. 12 V removal is not changed ({F['en_ain_dn']} V)."],
-        ["Options", "A new 10k (R310) from 3V0 to U24 EN, and R308 moved from 3V8 to 3V0. Not applied."],
-        ["Recommendation", "Take it. A fault that pulls 3V0 down also turns off 3V3A, 1V8 and 3V3D."],
-        ["Status", "Proposed: a row of the first change list."]],
-        "en.png", "Start of 3V3A against the moment 3V0 passes the enable threshold.",
-        "analysis/32_sequencing/port_rows.csv, sim/port.json; st-ld39200-datasheet p.7; docs/findings.md N6", val_w=5.0)
-    item("order", "Power-up order holds; removal order does not", TAG_12V, GAP, [
-        ["Finding", f"1V0, then 1V8, then 3V3D at power-up in {WN['cases']} of {WN['cases']} cases (gaps at least {F['gap_1v0_1v8_min']} and {F['gap_1v8_3v3d_min']} ms). "
-                    f"At 12 V removal 1V0 falls first in {n_off_bad} of {WN['cases']} cases: 1V8 follows by up to {F['off_1v8_1v0']} ms, 3V3D by up to {F['off_3v3d_1v0']} ms."],
-        ["Why", f"The two supervisors hold the order at power-up ({F['u50_lo']} to {F['u50_hi']} ms delay); nothing holds it at removal, as in the earlier analysis."],
-        ["Evidence", f"VCCO minus VCCAUX peaks at {F['vcco_max']} V against {F['vcco_lim']} V: {F['vcco_ms']} ms over, {F['vcco_ms_lim']} ms allowed."],
-        ["Options", "None found: no circuit forces the removal order at a sudden 12 V loss."],
-        ["Recommendation", "Accept: the order is the sheet's recommendation, not an absolute rating."],
-        ["Status", "Open: new finding."]],
-        "order.png", "Time each FPGA rail reaches 90 %, over the corner set; the line is the 12 V removal.",
-        "amd-ds181-artix7-datasheet p.8, p.9; analysis/32_sequencing/sim/powerup.json; docs/findings.md P24", val_w=5.0)
-    item("c97", "A 100 nF bypass brings 1V8 inside its window", TAG_AMBIENT, MEETS, [
-        ["Finding", f"C97 at {F['c_opt_nf']} nF: 1V8 ramp {F['c97_ramp_lo']} to {F['c97_ramp_hi']} ms, 90 % at {F['c97_t90_hi']} ms at most (as built {F['base_t90_hi']} ms)."],
-        ["Why", "Only C97 matters for 1V8. The same change on C96 (5 V) or C99 (3V3A) has no sequencing benefit: those rails have no ramp limit."],
-        ["Evidence", f"Hand 90 % times for C97 at 100 nF: {F['c97_t90_hand']} ms (fast bound, typical, slow). The pin margins and the order are unchanged; 3V3A starts earlier with C99 and drives the pins sooner."],
-        ["Options", "C97 alone; all three; none."],
-        ["Recommendation", "C97 alone. The bypass capacitor sets the regulator's output noise: the noise analysis checks the new corner."],
-        ["Status", "Open: your decision."]],
-        "options.png", "1V8 ramp over the corners for each bypass option against the 50 ms limit.",
-        "analysis/32_sequencing/sim/options.json; st-ld39200-datasheet Figure 24; docs/findings.md P3", val_w=5.0)
-    add("corr", {"layout": "table", "title": "Earlier power-up numbers that change", "size": 12, "max_h": 5.0, "table": "corrections.csv",
-                 "widths": [2.5, 2.9, 3.2, 4.0], "note": f"{TAG_12V}. Rows of the change record that the port to the 2-RX uses; the earlier numbers are the 1-RX analysis (AD9237, no bypass capacitor).",
-                 "sources": "docs/board-changes.md (correction note); analysis/32_sequencing/figures.py"})
-    add("rest", {"layout": "table", "title": "The rest meets its limits", "size": 12, "max_h": 5.0, "widths": [4.2, 3.6, 4.8], "head": ["Check", "Result", "Margin"], "rows": [
-        ["Power-up order of the three FPGA rails", f"in order in {WN['cases']} of {WN['cases']} cases", f"gaps of at least {F['gap_1v0_1v8_min']} and {F['gap_1v8_3v3d_min']} ms"],
-        ["Ramp of 1V0", f"{F['ramp_1v0']} ms", "inside 0.2 to 50 ms"],
-        ["Supervisor release", f"{F['u50_lo']} to {F['u50_hi']} ms after the threshold", "as the sheet; the order follows"],
-        ["VCCO minus VCCAUX", f"{F['vcco_max']} V peak, {F['vcco_ms']} ms over 2.625 V", f"{F['vcco_ms_lim']} ms allowed"],
-        ["Clock buffer load with the divider", f"{F['u6_ma']} mA", "12 mA short-circuit rating"],
-        ["Model against the datasheet's Figure 24", f"{F['fig24_model']} ms against {F['fig24_figure']} ms", f"{F['fig24_rms_mv']} mV rms over the curve"]],
-        "tag": TAG_12V, "sources": "analysis/32_sequencing/sim/powerup.json, startup.json; datasheets named in the backup table"})
-    add("risks", {"layout": "table", "title": "Risks and actions: open items and who owns them", "size": 12, "max_h": 5.2, "widths": [4.6, 1.3, 6.7],
-                  "head": ["Item", "Owner", "What closes it, and when"], "fill": {1: {"you": "orange", "analysis": "neutral"}}, "rows": [
-        ["1V8 ramp over the limit at the slow end", "You", "C97 at 100 nF or accept; before the order"],
-        ["3V3D ramp under the minimum", "You", "Accept or an adjustable part with a bypass; before the order"],
-        ["Pins over VDD + 0.3 V as built", "You", "The three fixes on the first change list; before the order"],
-        ["Clamp current the converter's pins tolerate (no pin is rated)", "You", "State a criterion (10 mA proposed); before the next run"],
-        ["12 V removal order", "You", "Accept as a recommendation; at the design review"],
-        ["Bypass capacitor DC-bias curve", "Analysis", "Fetch the vendor curve for the 0402 470 nF part; with the next parts review"],
-        ["Noise of 1V8 with a 100 nF bypass", "Analysis", "Checked in the supply-noise analysis"],
-        ["Ramp of 3V3D on the bench", "You", "Scope capture at first power-up (bring-up procedure)"]],
-        "sources": "docs/findings.md; analysis/32_sequencing/README.md"})
-    add("methods", {"layout": "bullet", "title": "Methods", "bullets": ["Two evaluations: the start-up of each regulator, and the whole tree through power-up and 12 V removal."]})
-    ldo_src = "analysis/32_sequencing/startup.py; sim/ldo_u23.cir and .asc; st-ld39200-datasheet p.13"
-    add("m1a", {"layout": "summary", "title": "Regulator start-up with the bypass capacitor", "tag": "Method 1", "size": 12, "val_w": 5.0, "fig_h": 4.95,
-                "rows": [["Question", "How long does each rail take to rise, with the bypass capacitor from OUT to ADJ?"],
-                         ["Method", "Rise from the divider and capacitor by hand, then simulated in LTspice with the datasheet's Figure 23 as the reference ramp."],
-                         ["Parts included", "U22, U23, U24 with their dividers and bypass capacitors C96, C97, C99; U25; U21 and its soft-start capacitor."],
-                         ["Inputs", "Today's netlist; capacitor curves; the temperature of each part from the power analysis."],
-                         ["Conditions", "Fast, typical and slow corner: tolerance, class, DC bias, local temperature."],
-                         ["Limits of the model", "No DC-bias curve for the 0402 bypass capacitor: the fast end is a bound."]],
-                "figure": "sch_power.png", "caption": "The power sheet with the parts of the start-up models boxed.", "sources": ldo_src})
-    add("m1b", {"layout": "figure", "title": "The simulated start-up circuit of the 1V8 regulator", "tag": "Method 1", "figure": "model_ldo.png",
-                "caption": "Time to 90 % = tau ln((Vf - 0.5 V) / (Vf - 0.9 Vout)), tau = R45 x C97, Vf = 0.5 V (1 + R45 / R46). Results: slide 5.",
-                "sources": ldo_src})
-    add("m1c", {"layout": "steps", "title": "How to run Method 1 and view its results", "tag": "Method 1", "steps": [
-        {"n": 1, "head": "Rebuild the inputs and the runs", "cmd": "./run --native python3 analysis/32_sequencing/startup.py --inputs",
-         "why": "Writes the start-up inputs from the netlist; the simulation is ./run --sim sh -c \"xvfb-run -a python3 -u analysis/32_sequencing/startup.py\"."},
-        {"n": 2, "head": "Open the circuit", "cmd": "./run --sim-gui ltspice analysis/32_sequencing/sim/ldo_u23.asc",
-         "why": "Needs the simulator image and a desktop session. Probe the output node: 90 % of 1.8 V comes at the hand time."},
-        {"n": 3, "head": "Check the headline number", "cmd": "./run uv run pytest tests/test_sequencing.py -q",
-         "why": "The time constants and rise times are worked again by hand in the test."}],
-        "sources": "analysis/32_sequencing/README.md; tests/test_sequencing.py"})
-    pw_src = "analysis/32_sequencing/powerup.py, port.py; sim/powerup_case.cir and .asc; amd-ds181-artix7-datasheet p.8, p.9"
-    add("m2a", {"layout": "summary", "title": "Power-up and 12 V removal of the whole tree", "tag": "Method 2", "size": 12, "val_w": 5.0, "fig_h": 4.95,
-                "rows": [["Question", "In what order and how fast do the rails come up and go down, and what do the converter's pins see?"],
-                         ["Method", f"One LTspice transient of the whole tree per case: {F['n_cases']} cases for the board as built and the fixes, {F['n_cases_fix']} for each fix set."],
-                         ["Parts included", "The three bucks, seven regulators, two supervisors, the IF amplifier, the clock and the nine pins of the converter."],
-                         ["Inputs", "Today's netlist; the load of each rail from the power analysis; the converter's limits from its datasheet."],
-                         ["Conditions", "Soft-start and regulator corners, supervisor ends, IF off and full scale, regulator output able or not able to sink."],
-                         ["Limits of the model", "Clamp diodes of the converter are assumed (weak, typical, strong): the sheet says they exist, not their current against voltage, "
-                                                 "so the size of the over-voltage and clamp current cannot be checked against the part; no pin has a continuous clamp-current rating."]],
-                "figure": "sch_adc.png", "caption": "The converter sheet with its supply and the parts of the model boxed.", "sources": pw_src})
-    add("m2b", {"layout": "figure", "title": "The simulated tree of rails, regulators and pins", "tag": "Method 2", "figure": "model_tree.png",
-                "caption": "Drawn from the committed netlist with all three fixes; the schematic file draws every part with its net names. Results: slides 7 to 11.",
-                "sources": pw_src})
-    add("m2c", {"layout": "steps", "title": "How to run Method 2 and view its results", "tag": "Method 2", "steps": [
-        {"n": 1, "head": "Run the cases", "cmd": "./run --sim sh -c \"xvfb-run -a python3 -u analysis/32_sequencing/powerup.py\"",
-         "why": "The tree at every corner (about an hour); the same for the fixes with port.py and the option with options.py."},
-        {"n": 2, "head": "Print the verdicts", "cmd": "./run --native python3 analysis/32_sequencing/verdicts.py",
-         "why": "Rail order, ramps, supervisor release and pin margins against the limits, worst case over the cases."},
-        {"n": 3, "head": "Open the circuit and test it", "cmd": "./run uv run pytest tests/test_sequencing.py -q",
-         "why": "The test shows the netlist and the schematic describe one circuit; open the schematic with ./run --sim-gui ltspice."}],
-        "sources": "analysis/32_sequencing/README.md; tests/test_sequencing.py"})
-    add("backup", {"layout": "bullet", "title": "Backup", "bullets": ["Every check against its limit, the pin margins of each fix set, the bypass networks, and how to rebuild this deck."]})
-    add("checks", {"layout": "table", "title": "Every check against its limit", "size": 10, "max_h": 5.3, "table": "checks.csv",
-                   "widths": [3.3, 1.8, 1.7, 3.3, 0.9, 1.6], "sources": "analysis/32_sequencing/sim/*.json; limits.py"})
+        [MEETS, "inside its limit at the worst case", "nothing"],
+        [MARGINAL, f"within {MARGINAL_FRAC:.0%} or the uncertainty of a limit", "the uncertainty is shown"],
+        [GAP, "outside a limit at the worst case", "a decision with options"],
+        [DECIDE, "a recommendation, a missing limit, or a proposed fix", "a row of the decision table"],
+        [NOTYET, "a number is missing", "named in Risks and actions"]],
+        "sources": "analysis/32_sequencing/README.md; limits.py; seqdata.py; docs/design-review-decks.md"})
+    # ---- the system picture: the enable chain as built, then the two timing diagrams
+    marks = {"u8": [(N["pins"], ST["pins"]), (N["leftover"], ST["leftover"]), (N["criterion"], ST["criterion"])],
+             "r_u25": [(N["f3a"], ST["f3a"]), (N["notyet"], ST["notyet"])], "u23": [(N["ramp"], ST["ramp"])], "u51": [(N["u51"], ST["u51"])],
+             "u22": [(N["adj"], ST["adj"])], "u25": [(N["r3v3d"], ST["r3v3d"])], "u17": [(N["order"], ST["order"])]}
+    SYS.draw(C, marks, BUILD / "system.png")
+    add("system", {"layout": "figure", "title": "System picture: the enable chain as built", "figure": "system.png",
+                   "bullets": [f"Drawn from the netlist, no fix applied. Numbers are the rows of the bottom line (slide @@bottom@@); currents are the typical load of each rail. "
+                               f"The ADC's analog pins are driven from 3V3A, its clock and enable pins from 3V3D, while its own supply 3V0 comes from U39."],
+                   "sources": "analysis/32_sequencing/powerup.py (the as-built netlist), sim/powerup_asbuilt.cir; sim/facts.json (loads)"})
+    add("timing_up", {"layout": "figure", "title": "System picture: timing at power-up", "figure": "timing_up.png",
+                      "bullets": [f"1V8 takes longer than its {f('lim_ramp_hi_ms', 0)} ms ramp limit at the slow corner; 3V3A comes up before 3V0 and the analog inputs go "
+                                  f"{fa('port_none_analog_up_margin_v', 2)} V over for {S['pin_ainpa_up_tover_none_us'] / 1000:.1f} ms (red); with the fixes they stay {f('port_all_analog_up_margin_v', 2)} V inside."],
+                      "sources": "analysis/32_sequencing/sim/traces.json (traces.py); the cases are the slow power corner and the worst power-up case of sim/powerup.json"})
+    add("timing_down", {"layout": "figure", "title": "System picture: timing at 12 V removal", "figure": "timing_down.png",
+                        "bullets": [f"1V0 falls first and 1V8 stays up {f('off_1v8_after_1v0_none_ms')} ms longer; the analog, clock and enable pins go up to "
+                                    f"{fa('port_none_analog_down_margin_v', 2)} V over as built, and with all three fixes still {LEFT_TYP:.2f} V over (amber): a diode drop."],
+                        "sources": "analysis/32_sequencing/sim/traces.json (traces.py); the worst removal case of sim/powerup.json"})
+    # ---- the corners
+    n_wall = sum(1 for t in pu["sets"]["x_wall"] if t.endswith("_none"))
+    n_sweep = sum(1 for t in pu["sets"]["sweep_bat_weak"] if t.endswith("_chosen"))
+    corner_rows = [
+        ["Buck soft start, U17 and U18 with U19", f"{f('lmr_tss_lo_ms')} or {f('lmr_tss_hi_ms')} ms each", "converter datasheet, minimum and maximum",
+         f"{S['n_power_corners']} power corners"],
+        ["Regulator corner", f"fast: input start {f('lmr_uvlo_lo_v', 2)} V, enable {f('ld_en_lo_v')} V, start-up {f('ld_t90_fast_ms')} ms; slow: {f('lmr_uvlo_hi_v', 2)} V, {f('ld_en_hi_v')} V, {f('ld_t90_slow_ms')} ms",
+         "regulator datasheets", "with the soft starts"],
+        ["Bypass capacitor and divider", f"C97 {f('c97_min_nF', 0)} to {f('c97_max_nF', 0)} nF; every sign of resistor, reference and ADJ current",
+         "tolerance, class, a bounded DC-bias loss", "fast with fast, slow with slow"],
+        ["IF drive", "off, or a full-scale envelope", "the IF chain at full scale", f"{S['n_cases_if0']} off, {S['n_cases_iffs']} at full scale"],
+        ["U39 output", "able to sink, or not", "the regulator's model and datasheet", f"{S['n_cases_ti']} each way"],
+        ["Supervisor ends", f"each early ({f('sup_td_lo_ms', 0)} ms, lowest threshold) or late ({f('sup_td_hi_ms', 0)} ms, highest, {f('sup_hys_max_pct')} % hysteresis)",
+         "supervisor datasheet", f"{S['n_cases_sup']} cases, {S['n_sup_ends']} combinations"],
+        ["12 V edge", f"{f('asm_v12_v', 0)} V, rises in {f('asm_tr12_ms')} ms; removed at once at {f('asm_t_off_ms', 0)} ms", "assumed: no adapter figure", "every case"],
+        ["Adapter left on the jack", f"{f('asm_adapter_uf', 0)} uF discharged by the board", "assumed", f"{n_wall} extra cases"],
+        ["Clamp diodes", "the ADC's: weak, typical, strong; the proposed clamp: its datasheet's ends", "assumed; fitted", f"{n_sweep} cases per end"],
+        ["Loads and temperature", "typical rail loads; the FPGA's power-on currents; parts at their local temperature", "power analysis; FPGA datasheet", "every case; two extra cases"]]
+    add("corners", {"layout": "table", "title": f"Corners: what varies across the {n} cases as built", "size": 12, "max_h": 5.3,
+                    "head": ["Parameter varied", "Range", "Source", "Cases"], "rows": corner_rows, "widths": [2.6, 5.6, 2.6, 1.8],
+                    "sources": "analysis/32_sequencing/powerup.py (jobs_of, corners, sup_kw); powerup_sim.py; seqdata.py; sim/powerup.json"})
+    wr = [["Longest 1V8 ramp", words(S["worst_ramp_1v8_hi_case"]), f"{f('ramp_1v8_none_hi_ms')} ms against {f('lim_ramp_hi_ms', 0)} ms"],
+          ["Shortest 1V8 ramp", words(S["worst_ramp_1v8_lo_case"]), f"{f('ramp_1v8_none_lo_ms')} ms against {S['lim_ramp_lo_ms']:g} ms"],
+          ["Shortest 3V3D ramp", words(S["worst_ramp_3v3d_lo_case"]), f"{f('ramp_3v3d_none_lo_ms', 3)} ms against {S['lim_ramp_lo_ms']:g} ms"],
+          ["Longest 1V0 ramp", words(S["worst_ramp_1v0_hi_case"]), f"{f('ramp_1v0_none_hi_ms')} ms"],
+          ["Smallest gap, 1V0 to 1V8", words(S["worst_gap_up_case"]), f"{f('gap_1v0_1v8_min_none_ms')} ms"],
+          ["1V8 longest up after 1V0", words(S["worst_off_1v8_case"]), f"{f('off_1v8_after_1v0_none_ms')} ms"],
+          ["Largest VCCO minus VCCAUX", words(S["worst_vcco_case"]), f"{f('vcco_minus_vccaux_max_none_v', 2)} V against {S['lim_vcco_vccaux_v']:g} V"],
+          ["Analog pins, power-up", words(S["worst_pin_up_case"]), f"{fa('port_none_analog_up_margin_v', 2)} V over"],
+          ["Pins at removal", words(S["worst_pin_down_case"]), f"{fa('port_none_analog_down_margin_v', 2)} V over"],
+          ["Lowest ADJ", words(S["worst_adj_case"]), f"{f('adj_u24_min_v', 2)} V against {f('lim_adj_v')} V"],
+          ["3V3D never comes up", words(S["worst_never_up_case"]), f"{S['never_up_none']} of {n} cases"]]
+    add("worst", {"layout": "table", "title": "Corners: the worst case of each result", "size": 12, "max_h": 5.3,
+                  "head": ["Result", "Worst case", "Value"], "rows": wr, "widths": [2.9, 6.9, 2.8],
+                  "note": "The slow corner is worst for the ramps and the removal order, the fast corner for the short ramps; the supervisor ends move only the releases.",
+                  "sources": "analysis/32_sequencing/verdicts.py (worst case per result, sim/facts.json worst_*)"})
+    add("anchor", {"layout": "summary", "title": "Corners: the anchor and the validity range", "size": 12, "gap": 0.1, "val_w": 6.0,
+                   "fig_h": 4.6, "figure": "anchor.png", "caption": "The start-up model against the LD39200's Figure 24, the vendor's only start-up curve with a bypass capacitor.",
+                   "rows": [
+                       ["Compared", "The bypass-capacitor model run for the datasheet's own example (Figure 24), and the tree model's as-built pins against the upstream board, which is built the same way."],
+                       ["Predicted", f"Figure 24: {f('fig24_model_ms', 1)} ms to 90 % against {f('fig24_figure_ms', 1)} ms read from the figure, {f('fig24_hand_ms', 1)} ms by hand, {f('fig24_rms_mv', 0)} mV rms over the curve."],
+                       ["Upstream board", f"It ran with the analog pins about {fa('port_none_analog_up_margin_v', 1)} V over their limit at every power-up, as the model predicts: consistent, not a validation; nothing of it was measured."],
+                       ["Validity range", f"12 V applied in {f('asm_tr12_ms')} ms and removed at once; one 12 V level; typical loads; behavioural bucks and regulators; pin currents only to the bracket of the assumed diodes."],
+                       ["Believable?", f"Start-up: yes, it reproduces the vendor's curve. Tree: its times agree with the hand engine within {max(S['agree_t90_1v0_ms'], S['agree_t90_1v8_ms'], S['agree_t90_3v3d_ms']):.2f} ms."],
+                       ["What settles it", "A scope on 1V8, 3V3D and one analog input of the first board at power-up and removal."]],
+                   "sources": "analysis/32_sequencing/sim/startup.json (fig24), timing.json (agreement); st-ld39200-datasheet p.13 Figure 24"})
+    # ---- Methods
+    for s in MET.build(C, P):
+        add("methods_" + str(s.get("title")), s)
+    add("results", {"layout": "bullet", "title": "Results and decisions", "bullets": [
+        "The bottom line by root cause, the decisions asked of you, one slide per item, and the risks and actions."]})
+
+    # ---- the bottom line
+    def row(key, title, deps, number, consequence, evid):
+        return {"n": N[key], "title": title, "why": deps, "boards": {"text": number}, "change": ST[key], "bought": {"text": consequence, "small": evid}}
+
+    rows = [
+        row("pins", "ADC pins driven while its supply is absent",
+            f"Dependents: analog inputs at power-up and removal; clock, MUX and enable pins at removal; clamp current up to {f('port_none_analog_up_i_ma', 0)} mA",
+            f"{fa('port_none_analog_up_margin_v', 2)} V over {PINLIM}", "An absolute maximum of the ADC is passed at every power cycle", "Slides @@pins@@, @@en@@, @@f4e@@"),
+        row("leftover", "The fixes leave a diode drop at removal", f"Dependents: analog and clock pins; the clamp diodes carry up to {f('port_all_bat_down_ma', 0)} mA",
+            f"{LEFT_TYP:.2f} V over ({LEFT_LO:+.2f} to {LEFT_HI:+.2f} V over the diode models)", "The fixes do not close the item", "Slide @@leftover@@"),
+        row("f3a", "Clock high level at the pin limit as built", f"Dependent: with the divider {f('clk_f3a_5pct_margin_v', 2)} V inside at supplies +-5 %",
+            f"{fs('clk_before_2pct_margin_v')} V at supplies +-2 %", "The clock pin sits at an absolute maximum in steady state", "Slide @@f3a@@"),
+        row("criterion", "No clamp-current rating for the ADC's pins", f"Dependents: analog {f('port_none_analog_up_i_ma', 0)} mA and clock {f('port_none_clock_down_i_ma', 0)} mA as built",
+            f"{f('lim_clamp_proposed_ma', 0)} mA proposed", "The current is bracketed, never judged", "Slide @@criterion@@"),
+        row("ramp", "1V8 ramps too slowly at the slow corner", f"Dependent: 3V3D waits for 1V8 (90 % as late as {f('t90_3v3d_none_hi_ms', 0)} ms)",
+            f"{f('ramp_1v8_none_hi_ms')} ms against {f('lim_ramp_hi_ms', 0)} ms", "VCCAUX ramps outside the FPGA's window", "Slide @@ramp@@"),
+        row("u51", "U51 may not release at the lowest 1V8", f"Dependent: 3V3D never comes up in {S['never_up_none']} of {n} cases",
+            f"{fs('u51_margin_local_worst_mv', 1)} mV, +-{f('u51_iadj_shift_mv', 1)} mV", "On a unit at that corner the FPGA never configures", "Slide @@u51@@"),
+        row("adj", "ADJ pins below their minimum at removal", "Dependents: U22, U23 and U24",
+            f"{f('adj_u24_min_v', 2)} V against {f('lim_adj_v')} V", "An absolute maximum of three regulators passed at every removal", "Slide @@adj@@"),
+        row("r3v3d", "3V3D ramps faster than the FPGA's minimum", "Dependents: none; the regulator's start-up is a typical figure",
+            f"{f('ramp_3v3d_none_lo_ms', 3)} ms against {S['lim_ramp_lo_ms']:g} ms", "VCCO outside its window; no failure stated", "Slide @@r3v3d@@"),
+        row("order", "FPGA rails fall in the wrong order at removal", f"Dependents: 3V3D also after 1V0, by up to {f('off_3v3d_after_1v0_none_ms')} ms; every case",
+            f"1V8 {f('off_1v8_after_1v0_none_ms')} ms after 1V0", "I/Os not held 3-stated as recommended", "Slide @@order@@"),
+        row("notyet", "Four results wait for data", "Dependents: ADC output supply above VDD, USB back-power, RF enables before configuration, plug-in current",
+            f"output supply {f('ovdd_dn_max_v', 2)} V above VDD", "Each needs a vendor figure or a bench reading", "Slide @@notyet@@"),
+        row("rest", "Everything else checked", "Power-up order, 1V0 ramp, VCCO minus VCCAUX, flash ready, U39 not back-powered, clamp-diode current",
+            f"order kept, gaps of at least {f('gap_1v8_3v3d_min_none_ms')} ms", "No action", "Slide @@rest@@")]
+    cnt = {s: sum(r["change"] == s for r in rows) for s in (GAP, MARGINAL, DECIDE, NOTYET)}
+    common = {"layout": "outline", "heads": ["#", "Root cause and what depends on it", "Key number", "Status", "Consequence"],
+              "col_x": [0.3, 0.85, 6.1, 8.6, 10.5], "col_w": [0.45, 5.2, 2.4, 1.85, 2.7], "row_h": 0.8,
+              "sources": "analysis/32_sequencing/sim/facts.json; docs/findings.md P3, P23 to P32, N4 to N6"}
+    add("bottom", dict(common, title=f"Bottom line: {cnt[GAP]} gaps, {cnt[MARGINAL]} marginal, {cnt[DECIDE]} to decide", rows=rows[:6]))
+    add("bottom2", dict(common, title="Bottom line (2 of 2)", rows=rows[6:], start=7))
+
+    # ---- the decision table
+    def drow(key, q, options, rec, gate):
+        return [f"{D[key]}. {q}", options, rec, gate, f"Slide @@{key}@@"]
+
+    dec = [
+        drow("en", "Enable U24 and U23 from 3V0 instead of 3V8?",
+             f"Yes: one new resistor and one moved, a schematic and layout change; the analog pins stay {f('port_en_analog_up_margin_v', 2)} V inside at power-up, and a fault on 3V0 then also turns off 3V3A, 1V8 and 3V3D. "
+             f"No: {fa('port_none_analog_up_margin_v', 2)} V over at every power-up.", "Yes", "Before the layout"),
+        drow("f4e", "Fit the five clamp diodes from the ADC's pins to 3V0?",
+             f"Yes: five parts at the ADC; the analog clamp current falls from {f('port_none_analog_down_i_ma', 0)} mA to under {floor} mA, a diode drop stays (decision {D['leftover']}), "
+             f"the IF input pole moves from {f('bat_fdm_mhz', 2)} to {f('bat_fdm_with_mhz', 2)} MHz. Series resistance instead costs IF gain. No: {fa('port_none_analog_down_margin_v', 2)} V over at removal.",
+             "Yes", "Before the layout"),
+        drow("leftover", "Accept the diode drop the fixes leave at removal?",
+             f"Accept: {LEFT_TYP:.2f} V over with the typical diode, {LEFT_LO:+.2f} to {LEFT_HI:+.2f} V over its spread, no cost. Ask Analog Devices whether it is allowed with no current: a question, no board change. "
+             "Lower-drop clamps or a series resistor: a part or IF-gain cost.", "Ask the vendor; accept meanwhile", "Before the order"),
+        drow("f3a", "Fit the clock divider?",
+             f"Yes: R15 to {f('f3a_r15_ohm', 0)} ohm and a new {f('f3a_rsh_ohm', 0)} ohm shunt; the clock high level is {f('clk_f3a_hi_min_v', 2)} to {f('clk_f3a_hi_max_v', 2)} V, "
+             f"{f('clk_f3a_5pct_margin_v', 2)} V inside at supplies +-5 %. No: {fs('clk_before_2pct_margin_v')} V at +-2 %.", "Yes", "Before the layout"),
+    ]
+    dec2 = [
+        drow("criterion", "Which clamp-current criterion judges the ADC's pins?",
+             f"{f('lim_clamp_proposed_ma', 0)} mA (the FPGA's input current, no ADC source): the as-built analog and clock currents fail it, the fixes pass. A rating from Analog Devices: a question. "
+             "The voltage only, as now: no judgement of the current.", f"{f('lim_clamp_proposed_ma', 0)} mA until the vendor answers", "Before the order"),
+        drow("ramp", f"Bypass capacitor C97 at {f('opt_c_nf', 0)} nF instead of {f('hand_base_u23_c_typ_nf', 0)} nF?",
+             f"Yes: a value change, same footprint; the 1V8 ramp is {f('opt_c97_ramp_1v8_lo_ms')} to {f('opt_c97_ramp_1v8_hi_ms')} ms; the reference noise corner moves from "
+             f"{f('noise_corner_base_hz')} to {f('noise_corner_c97_hz')} Hz. No: {f('ramp_1v8_none_hi_ms')} ms against {f('lim_ramp_hi_ms', 0)} ms.", "Yes; the noise analysis checks it", "Before the order"),
+        drow("u51", "How is U51 made to release at the lowest 1V8?",
+             "Raise the 1V8 set point a little: a resistor value, but 1V8 nears its maximum. A supervisor with a lower threshold: a part change. Accept and check on the first boards: bench time.",
+             "Bench check; set the divider with the rail-voltage result", "Before the order"),
+    ]
+    dec3 = [
+        drow("adj", "Clamp the ADJ pins of U22, U23 and U24?",
+             f"A small Schottky from ground to each ADJ: three parts and layout. Ask ST whether ADJ is clamped: a question. Accept: {f('adj_u24_min_v', 2)} V against {f('lim_adj_v')} V at each removal.",
+             "Ask ST; add the diodes if ADJ has no clamp", "Before the layout"),
+        drow("r3v3d", "Accept the 3V3D ramp faster than the FPGA's minimum?",
+             "Accept: no cost; the regulator's start-up is a typical figure and the datasheet states no failure. An adjustable regulator with a bypass capacitor as on 1V8: a part, two resistors and layout.",
+             "Accept; measure at bring-up", "Before the layout"),
+        drow("order", "Accept the wrong order at 12 V removal?",
+             "Accept: the order is the FPGA's recommendation for 3-stated I/Os, not an absolute rating, and no circuit holds it at a sudden 12 V loss. A hold-up capacitor so that 1V0 falls last: a design and layout change, not sized.",
+             "Accept and record it", "Before the layout"),
+    ]
+    head = ["Decision", "Options, with the cost and consequence of each", "Recommendation", "Needed by", "Evidence"]
+    dcom = {"layout": "table", "size": 12, "max_h": 5.3, "head": head, "widths": [2.3, 6.0, 1.9, 1.3, 1.1],
+            "sources": "docs/findings.md N4 to N6, P3, P23 to P27; analysis/32_sequencing/sim/facts.json"}
+    add("decisions", dict(dcom, title="Decisions: options, cost and consequence (1 of 3)", rows=dec))
+    add("decisions2", dict(dcom, title="Decisions: options, cost and consequence (2 of 3)", rows=dec2))
+    add("decisions3", dict(dcom, title="Decisions: options, cost and consequence (3 of 3)", rows=dec3))
+
+    # ---- the item slides, in the order of the bottom line
+    add("pins", item("pins", f"The ADC's pins go {fa('port_none_analog_up_margin_v', 2)} V over their limit as built", ST["pins"], R(
+        f"While 3V0, the ADC's supply, is down, other rails drive its pins: the analog inputs at power-up (3V3A comes up first) and at removal; the clock, MUX and enable pins at removal (3V3D stays up).",
+        "An absolute maximum of the ADC is passed at every power cycle; its internal diodes conduct a current the datasheet does not rate.",
+        f"Analog {fa('port_none_analog_up_margin_v', 2)} V over for {S['pin_ainpa_up_tover_none_us'] / 1000:.1f} ms at power-up, {fa('port_none_analog_down_margin_v', 2)} V at removal; clock {fa('port_none_clock_down_margin_v', 2)} V, enable pins {fa('port_none_control_down_margin_v', 2)} V at removal; worst of {n} cases.",
+        f"{PINLIM} on every pin: {PIN_TYPE} (ADC datasheet).",
+        f"{fa('port_none_analog_up_margin_v', 2)} V over; the size rests on the assumed internal diodes, the sign does not.",
+        f"{mref(3)}; the fixes in {mref(4)}.",
+        "The enables from 3V0 (power-up) and the clamp diodes (removal), on the next slides, each with its cost.",
+        "Take both; the clock divider is its own item.",
+        f"Open: your decisions (decision {D['en']}, decision {D['f4e']})."),
+        "pins.png", "Margin of each pin group inside its limit, per fix set; below zero is over.",
+        "analysis/32_sequencing/sim/port.json, powerup.json; adi-ltc2293-2292-2291-datasheet p.2; docs/findings.md N4 to N6"))
+    add("en", item("en", f"Enables from 3V0 start 3V3A {f('port_en_en_start_lo_ms', 2)} ms after 3V0", ST_FIX["en"], R(
+        f"As built 3V3A, the IF amplifier's supply, starts {fa('port_none_en_start_hi_ms')} to {fa('port_none_en_start_lo_ms')} ms before 3V0 reaches its enable level; enabled from 3V0 it starts {f('port_en_en_start_lo_ms', 2)} to {f('port_en_en_start_hi_ms', 2)} ms after.",
+        "The IF amplifier no longer drives the analog inputs before the ADC has a supply.",
+        f"Left at every condition: analog {fs('port_en_analog_up_margin_v')} V at power-up (inside); at removal analog {fs('port_en_analog_down_margin_v')}, clock {fs('port_en_clock_down_margin_v')}, enable {fs('port_en_control_down_margin_v')} V, unchanged.",
+        f"{PINLIM}: {PIN_TYPE}.",
+        "Closes power-up; does not change removal (the clamp diodes, next slide).",
+        mref(4),
+        "A new pull-up R310 from 3V0 to U24's enable and R308 moved from 3V8 to 3V0: a schematic and layout change. A fault on 3V0 then also turns off 3V3A, 1V8 and 3V3D.",
+        "Take it.",
+        f"Open: your decision (decision {D['en']})."),
+        "en.png", "Start of 3V3A against the moment 3V0 reaches its enable level.",
+        "analysis/32_sequencing/port_rows.csv, sim/port.json; st-ld39200-datasheet p.7; docs/findings.md N6, P32"))
+    add("f4e", item("f4e", "Clamp diodes take the clamp current off the ADC", ST_FIX["f4e"], R(
+        f"Five dual Schottky diodes from the driven pins to 3V0 carry the clamp current instead of the ADC: analog from {f('port_none_analog_down_i_ma', 0)} mA to under {floor} mA.",
+        f"The current flows in a part rated for it ({f('lim_bat_if_ma', 0)} mA continuous), not in the ADC's unrated internal diodes.",
+        f"With all three fixes, power-up / removal: analog {fs('port_all_analog_up_margin_v')} / {fs('port_all_analog_down_margin_v')} V, clock {fs('port_all_clock_up_margin_v')} / {fs('port_all_clock_down_margin_v')} V, enable {fs('port_all_control_up_margin_v')} / {fs('port_all_control_down_margin_v')} V.",
+        f"{PINLIM}: {PIN_TYPE}; diode {f('lim_bat_if_ma', 0)} mA continuous, a rating.",
+        f"Diodes carry up to {f('port_f4e_bat_down_ma', 0)} mA. Does not close the item: a diode drop stays over the limit at removal.",
+        mref(4),
+        f"Five diodes at the ADC, layout area at its supply pins; the IF input pole moves from {f('bat_fdm_mhz', 2)} to {f('bat_fdm_with_mhz', 2)} MHz. Series resistance instead costs IF gain.",
+        "Take it.",
+        f"Open: your decision (decision {D['f4e']})."),
+        "clamp.png", "Clamp current in an analog pin per fix set, with the proposed criterion and the latch-up test.",
+        "analysis/32_sequencing/port_rows.csv, sim/port.json; nexperia-bat54-datasheet p.2, p.3; docs/findings.md N5"))
+    add("leftover", item("leftover", f"With the fixes the pins still end {LEFT_TYP:.2f} V over", ST["leftover"], R(
+        f"With the fixes the analog and clock pins end a diode drop above {PINLIM} while 3V0 falls.",
+        "Over the absolute maximum with almost no current in the ADC: the datasheet does not say whether that is allowed.",
+        f"Typical diode: analog {fa('port_all_analog_down_margin_v', 2)} V, clock {fa('port_all_clock_down_margin_v', 2)} V over; weakest clamp diode {f('left_bat_weak_analog_down_v', 2)} / {f('left_bat_weak_clock_down_v', 2)} V; strongest {fs('left_bat_strong_analog_down_v')} / {fs('left_bat_strong_clock_down_v')} V.",
+        f"{PINLIM}: {PIN_TYPE}.",
+        f"{-LEFT_TYP:+.2f} V typical; the clamp diode's spread ({LEFT_LO:+.2f} to {LEFT_HI:+.2f} V over) is larger and spans the limit, so the status is Marginal.",
+        mref(4),
+        "Accept; ask Analog Devices; lower-drop clamps or a series resistor (a part or IF-gain cost).",
+        "Ask the vendor; accept meanwhile.",
+        f"Open: your decision (decision {D['leftover']})."),
+        "leftover.png", "What the fixes leave over the limit at removal, for each end of the diode models.",
+        "analysis/32_sequencing/sim/powerup.json (sweep_bat_*, sweep_clamp_*), port.json; docs/findings.md N5"))
+    add("f3a", item("f3a", f"Clock pin at its limit: {fs('clk_before_2pct_margin_v')} V at +-2 % supply", ST["f3a"], R(
+        f"The clock buffer U6 drives the clock pin to 3V3D: margin {fs('clk_before_nom_margin_v')} V nominal, {fs('clk_before_2pct_margin_v')} V at supplies +-2 %, {fs('clk_before_5pct_margin_v')} V at +-5 %.",
+        "In steady state the clock pin is at or past the ADC's absolute maximum, every time the board runs.",
+        f"With the divider (R15 {f('f3a_r15_ohm', 0)} ohm, shunt {f('f3a_rsh_ohm', 0)} ohm): {f('clk_f3a_hi_min_v', 2)} to {f('clk_f3a_hi_max_v', 2)} V, {fs('clk_f3a_2pct_margin_v')} V at +-2 %, {fs('clk_f3a_5pct_margin_v')} V at +-5 %; shortest pulse {f('clk_f3a_pw_min_ns')} ns.",
+        f"{PINLIM}: {PIN_TYPE}; pulse at least {f('lim_clk_pw_ns', 0)} ns, {LIM.LIMIT_TYPE['clk_pw_min_ns']}.",
+        f"As built {fs('clk_before_2pct_margin_v')} V; with the divider {fs('clk_f3a_5pct_margin_v')} V at +-5 %, within {MARGINAL_FRAC:.0%} of the limit: thin. It does not help at removal.",
+        mref(4),
+        f"The divider: one value change, one new resistor; U6 then drives {f('clk_u6_ma')} mA (its {f('lim_u6_short_ma', 0)} mA is a short-circuit figure, not a load rating).",
+        "Take the divider.",
+        f"Open: your decision (decision {D['f3a']})."),
+        "clk.png", "Clock high level inside its limit, as built and with the divider, at the supply bands.",
+        "analysis/32_sequencing/sim/port.json (steady); microchip-pl133-37-datasheet p.3; docs/findings.md N4"))
+    add("criterion", item("criterion", f"No clamp-current rating: {f('lim_clamp_proposed_ma', 0)} mA is proposed", ST["criterion"], R(
+        f"The ADC's datasheet gives its clamp diodes no current rating; its {f('lim_clamp_latchup_ma', 0)} mA is a {LIM.LIMIT_TYPE['i_clamp_analog_a']} on the analog inputs only.",
+        "Without a criterion the as-built current can only be bracketed, never judged, and the fixes cannot be shown to be enough.",
+        f"As built: analog {f('port_none_analog_up_i_ma', 0)} mA at power-up, {f('port_none_analog_down_i_ma', 0)} mA at removal; clock {f('port_none_clock_down_i_ma', 0)} mA; enable {f('port_none_control_down_i_ma', 2)} mA. With the clamp diodes: under {floor} mA.",
+        f"None for the current. {f('lim_clamp_latchup_ma', 0)} mA: a {LIM.LIMIT_TYPE['i_clamp_analog_a']}, not a rating; {f('lim_clamp_proposed_ma', 0)} mA: the FPGA's recommended input current, proposed.",
+        "Against the proposal: analog and clock fail as built; every pin passes with the clamp diodes.",
+        f"{mref(3)}; {mref(4)}.",
+        f"{f('lim_clamp_proposed_ma', 0)} mA, no cost; a rating from Analog Devices, a question; the voltage only, as now.",
+        f"{f('lim_clamp_proposed_ma', 0)} mA until the vendor answers.",
+        f"Open: your decision (decision {D['criterion']})."),
+        "criterion.png", "Clamp current of each pin group as built against the options for a criterion.",
+        "adi-ltc2293-2292-2291-datasheet p.2, p.5 Note 3; amd-ds181-artix7-datasheet Table 2; docs/findings.md P24"))
+    add("ramp", item("ramp", f"1V8 ramp is {f('ramp_1v8_none_over_pct', 0)} % over its limit at the slow corner", ST["ramp"], R(
+        f"With C97 at {f('hand_base_u23_c_typ_nf', 0)} nF, 1V8 ramps in {f('ramp_1v8_none_lo_ms')} to {f('ramp_1v8_none_hi_ms')} ms over the corners; the FPGA allows {S['lim_ramp_lo_ms']:g} to {f('lim_ramp_hi_ms', 0)} ms.",
+        "VCCAUX ramping outside its window is outside the FPGA's specified power-on; 3V3D then also waits longer.",
+        f"Slowest {f('ramp_1v8_none_hi_ms')} ms ({words(S['worst_ramp_1v8_hi_case'])}); 90 % by hand at {f('hand_base_u23_t90_fast_ms')} / {f('hand_base_u23_t90_typ_ms')} / {f('hand_base_u23_t90_slow_ms')} ms.",
+        f"{S['lim_ramp_lo_ms']:g} to {f('lim_ramp_hi_ms', 0)} ms ramp, FPGA datasheet: {LIM.LIMIT_TYPE['ramp_ms']}.",
+        f"{f('margin_ramp_1v8_none_ms')} ms; the corners already hold the capacitor's tolerance and the slowest divider.",
+        f"{mref(1)}; {mref(5)}.",
+        f"C97 at {f('opt_c_nf', 0)} nF: a value change, ramp {f('opt_c97_ramp_1v8_lo_ms')} to {f('opt_c97_ramp_1v8_hi_ms')} ms; the noise corner moves from {f('noise_corner_base_hz')} to {f('noise_corner_c97_hz')} Hz. Keep it: the ramp stays over.",
+        f"C97 at {f('opt_c_nf', 0)} nF; the supply-noise analysis checks the new corner.",
+        f"Open: your decision (decision {D['ramp']})."),
+        "options.png", "1V8 ramp over the corners for each bypass option against the limit.",
+        "analysis/32_sequencing/sim/powerup.json, options.json, startup.json; amd-ds181-artix7-datasheet Table 7 p.9; docs/findings.md P3"))
+    add("u51", item("u51", "U51 may hold 3V3D off on a unit at the lowest 1V8", ST["u51"], R(
+        f"U51, the 1V8 supervisor, releases U25 at up to {f('u51_release_max_v', 3)} V; the lowest final 1V8 is {f('v1v8_final_min_local_worst_v', 3)} V on the worst board.",
+        "If U51 never releases, 3V3D (VCCO) never comes up and the FPGA never configures.",
+        f"Margin {fs('u51_margin_local_worst_mv', 1)} mV (worst board), {fs('u51_margin_local_typ_mv', 1)} mV (typical), {fs('u51_margin_ambient_mv', 1)} mV (ambient only); 3V3D held off in {S['never_up_none']} of {n} cases.",
+        f"The release level: threshold +-{f('sup_vit_tol_pct')} % and hysteresis up to {f('sup_hys_max_pct')} %, the supervisor's datasheet maximum.",
+        f"{fs('u51_margin_local_worst_mv', 1)} mV against an uncertainty of {f('u51_iadj_shift_mv', 1)} mV from the ADJ current, whose maximum is not published: Marginal.",
+        f"{mref(2)}; {mref(3)}.",
+        "Raise 1V8 a little (a resistor value; 1V8 nears its maximum); a supervisor with a lower threshold (a part); accept and check on the first boards.",
+        "Check the release on the first boards; set the divider with the rail-voltage result.",
+        f"Open: your decision (decision {D['u51']})."),
+        "u51.png", "Lowest final 1V8 minus U51's release level on each board condition.",
+        "analysis/32_sequencing/sim/timing.json (u51_margin), powerup.json; ti-tps3808-datasheet p.3, p.6; docs/findings.md P26"))
+    adj_min = min(S["adj_u22_min_v"], S["adj_u23_min_v"], S["adj_u24_min_v"])
+    add("adj", item("adj", f"The ADJ pins fall to {adj_min:.2f} V at removal, below {f('lim_adj_v')} V", ST["adj"], R(
+        f"At 12 V removal each bypass capacitor pulls its ADJ pin below ground: U22 {f('adj_u22_min_v', 2)} V, U23 {f('adj_u23_min_v', 2)} V, U24 {f('adj_u24_min_v', 2)} V.",
+        "An absolute maximum of the 5V, 1V8 and 3V3A regulators is passed at every removal.",
+        f"Below the limit for up to {max(S['adj_u22_below_us'], S['adj_u23_below_us'], S['adj_u24_below_us']) / 1000:.1f} ms, through an assumed protection diode carrying up to {max(S['adj_u22_clamp_ma'], S['adj_u23_clamp_ma'], S['adj_u24_clamp_ma']):.2f} mA.",
+        f"{f('lim_adj_v')} V on ADJ: absolute maximum of the LD39200.",
+        f"{fs('margin_adj_v')} V; the datasheet shows no diode on ADJ, and without one the excursion is larger.",
+        mref(3),
+        "Ask ST whether ADJ is clamped; a small Schottky from ground to each ADJ (three parts, layout); accept as a power-off excursion.",
+        "Ask ST; add the diodes if ADJ has no clamp.",
+        f"Open: your decision (decision {D['adj']})."),
+        "adj.png", "Lowest ADJ voltage of each adjustable regulator at removal against its absolute minimum.",
+        "analysis/32_sequencing/sim/powerup.json (adj); st-ld39200-datasheet p.5 Table 3; docs/findings.md P27"))
+    add("r3v3d", item("r3v3d", f"3V3D ramps in {f('ramp_3v3d_none_lo_ms', 2)} ms, under the {S['lim_ramp_lo_ms']:g} ms minimum", ST["r3v3d"], R(
+        f"3V3D (U25, fixed output, no bypass capacitor) ramps in {f('ramp_3v3d_none_lo_ms', 3)} to {f('ramp_3v3d_none_hi_ms', 3)} ms over the corners.",
+        "VCCO ramps outside its window: the FPGA's datasheet specifies the window but states no failure for a fast ramp.",
+        f"{f('ramp_3v3d_none_lo_ms', 3)} to {f('ramp_3v3d_none_hi_ms', 3)} ms; by hand {f('ramp_3v3d_hand_typ_ms', 3)} ms from the regulator's typical start-up.",
+        f"At least {S['lim_ramp_lo_ms']:g} ms, FPGA datasheet: {LIM.LIMIT_TYPE['ramp_ms']}.",
+        f"{f('margin_ramp_3v3d_none_ms', 3)} ms; the start-up is a typical figure with no spread published, so the real ramp is not bounded.",
+        f"{mref(2)}; {mref(3)}.",
+        "Accept and measure at bring-up; an adjustable regulator with a bypass capacitor as on 1V8 (a part, two resistors, layout).",
+        "Accept; a scope reading of 3V3D at the first power-up.",
+        f"Open: your decision (decision {D['r3v3d']})."),
+        "ramps.png", "Ramp time of each FPGA rail over the corners against the window.",
+        "amd-ds181-artix7-datasheet Table 7 p.9; st-ld39200-datasheet p.13 Figure 23; analysis/32_sequencing/sim/powerup.json; docs/findings.md P23"))
+    add("order", item("order", f"1V0 falls first: 1V8 stays up {f('off_1v8_after_1v0_none_ms')} ms longer", ST["order"], R(
+        f"1V0 falls before 1V8 and 3V3D in {S['n_off_bad_none']} of {n} cases, with and without the fixes: 1V8 by up to {f('off_1v8_after_1v0_none_ms')} ms, 3V3D by up to {f('off_3v3d_after_1v0_none_ms')} ms.",
+        "With VCCINT down first the FPGA's I/Os are not held 3-stated as its datasheet recommends: pins may drive while the core is off.",
+        f"With the fixes {f('off_1v8_after_1v0_chosen_ms')} and {f('off_3v3d_after_1v0_chosen_ms')} ms; an adapter's {f('asm_adapter_uf', 0)} uF left on 12 V slows the fall, the order stays wrong. VCCO minus VCCAUX peaks at {f('vcco_minus_vccaux_max_none_v', 2)} V against {S['lim_vcco_vccaux_v']:g} V.",
+        f"The reverse of the power-up order: a {LIM.LIMIT_TYPE['power_on_order']} of the FPGA's datasheet, not an absolute rating.",
+        f"{f('off_1v8_after_1v0_none_ms')} ms the wrong way; no corner reverses it.",
+        mref(3),
+        "Accept; a hold-up capacitor so that 1V0 falls last (a design and layout change, not sized).",
+        "Accept and record it.",
+        f"Open: your decision (decision {D['order']})."),
+        "order_off.png", "How long 1V8 and 3V3D stay up after 1V0 has fallen.",
+        "amd-ds181-artix7-datasheet p.8; analysis/32_sequencing/sim/powerup.json; docs/findings.md P25"))
+    add("notyet", {"layout": "table", "title": "Four results wait for data", "tag": TAG_12V, "size": 12, "max_h": 4.6,
+                   "head": ["Item", "What is known", "What settles it"], "widths": [3.0, 5.6, 4.0], "rows": [
+                       ["ADC output supply above VDD at removal", f"3V3D stays up while 3V0 falls: up to {f('ovdd_dn_max_v', 2)} V above, over half a volt for {f('ovdd_dn_ms')} ms; the datasheet rates neither direction",
+                        "Ask Analog Devices; or feed it from 3V0 (a circuit change)"],
+                       ["USB back-power into 3V3D", f"With USB in and 12 V absent, at most {f('usb_i_ma')} mA could reach 3V3D if the USB bridge has a clamp, which its datasheet does not state",
+                        "A reading at bring-up with USB only"],
+                       ["RF enables before configuration", "The FPGA's pull-ups drive the mixer and PLL enables high from VCCO-up to the end of configuration",
+                        "The RF chain analysis; or swap the pull-up select resistors"],
+                       ["Plug-in current", f"A lossless bound gives {f('inrush_0p5uh_a', 0)} to {f('inrush_2p0uh_a', 0)} A through the jack (rated {f('inrush_con2_a', 0)} A continuous, no pulse rating)",
+                        "A reading with the real adapter; vendor pulse ratings"]],
+                   "note": "Result: Not checked yet. Each is a bound or a missing figure, not a failure: they are rows of Risks and actions.",
+                   "sources": "analysis/32_sequencing/uncovered.py, sim/uncovered.json; ftdi-ft2232h p.47-48; docs/findings.md P28 to P31"})
+    add("rest", {"layout": "table", "title": "The rest meets its limits", "tag": TAG_12V, "size": 12, "max_h": 4.8,
+                 "head": ["Check", "Result", "Limit", "Margin"], "widths": [3.2, 3.4, 3.2, 2.8], "rows": [
+                     ["Power-up order of the FPGA rails", f"1V0, 1V8, 3V3D in every case", LIM.LIMIT_TYPE["power_on_order"],
+                      f"gaps of at least {f('gap_1v0_1v8_min_none_ms')} and {f('gap_1v8_3v3d_min_none_ms')} ms"],
+                     ["Ramp of 1V0", f"{f('ramp_1v0_none_lo_ms')} to {f('ramp_1v0_none_hi_ms')} ms", f"{S['lim_ramp_lo_ms']:g} to {f('lim_ramp_hi_ms', 0)} ms",
+                      f"inside at both ends"],
+                     ["VCCO minus VCCAUX", f"{f('vcco_minus_vccaux_max_none_v', 2)} V peak", f"{S['lim_vcco_vccaux_v']:g} V, {LIM.LIMIT_TYPE['vcco_minus_vccaux_v']}", f"{f('margin_vcco_v', 2)} V"],
+                     ["Configuration flash ready", f"{f('flash_ready_ms', 2)} ms after 3V3D starts", f"{f('lim_tpor_ms', 0)} ms power-on reset, minimum", f"{f('flash_margin_ms')} ms"],
+                     ["U39 not back-powered by the clamps", "3V0 below 3V8 at every instant", "3V8 plus its absolute maximum", f"{f('u39_back_v', 2)} V"],
+                     ["Clamp-diode current", f"{f('port_f4e_bat_down_ma', 0)} mA at most", f"{f('lim_bat_if_ma', 0)} mA continuous, a rating", f"{S['lim_bat_if_ma'] - S['port_f4e_bat_down_ma']:.0f} mA"],
+                     ["Brown-out trip of the supervisors", f"{f('bo_u50_vit_min_v', 2)} and {f('bo_u51_vit_min_v', 2)} V", f"above retention {f('bo_vdrint_v', 2)} and {f('bo_vdri_v', 2)} V",
+                      f"trips before data is lost"]],
+                 "note": "Result: Meets. Each is the worst case over the corner set, with the condition named.",
+                 "sources": "analysis/32_sequencing/sim/facts.json; uncovered.py; datasheets named in the Backup tables"})
+    # ---- risks and actions: every Gap and Not-checked-yet row of the bottom line has its row
+    risks = [
+        ["Decide the enables from 3V0 and the clamp diodes", N["pins"], "You", f"Decisions {D['en']} and {D['f4e']}; before the layout"],
+        ["Place the clamp diodes, the divider and the enable resistors", N["pins"], "Layout", "After those decisions; before the layout"],
+        ["Whether a diode drop over the limit is allowed", N["leftover"], "Analysis", "Ask Analog Devices; before the order"],
+        ["Clock divider", N["f3a"], "You", f"Decision {D['f3a']}; before the layout"],
+        ["Clamp-current criterion", N["criterion"], "You", f"Decision {D['criterion']}; before the order"],
+        ["C97 value; the noise corner of 1V8", N["ramp"], "You", f"Decision {D['ramp']}; the supply-noise analysis checks the corner; before the order"],
+        ["DC-bias curve of the bypass capacitor", N["ramp"], "Analysis", "The vendor's curve; with the next parts review"],
+        ["U51 release at the lowest 1V8", N["u51"], "You", "Bench check on the first boards; the divider with the rail-voltage result; before the order"],
+        ["ADJ clamp of the LD39200", N["adj"], "Analysis", "Ask ST; before the layout"],
+        ["3V3D ramp and the removal order", f"{N['r3v3d']}, {N['order']}", "You", f"Decisions {D['r3v3d']} and {D['order']}; a scope reading at bring-up"],
+        ["ADC output supply, USB back-power, RF enables, plug-in current", N["notyet"], "Analysis", "Ask Analog Devices; readings at bring-up; the RF question to the RF chain analysis; before the order"]]
+    add("risks", {"layout": "table", "title": "Risks and actions: open items and who owns them", "size": 12, "max_h": 5.3,
+                  "head": ["Item", "Row", "Owner", "What closes it, and when"], "widths": [4.4, 0.9, 1.3, 6.0],
+                  "fill": {2: {"you": "orange", "analysis": "neutral", "layout": "lavender"}}, "rows": [[str(c) for c in r] for r in risks],
+                  "sources": "docs/findings.md; analysis/32_sequencing/README.md"})
+    # ---- Backup
+    add("backup", {"layout": "bullet", "title": "Backup", "bullets": ["Earlier analyses and change records, the full tables, and how to reproduce the deck."]})
+    add("history", {"layout": "summary", "title": "Earlier analyses and change records", "val_w": 10.0, "size": 12, "rows": [
+        ["Shelved board", "The single-receiver board is shelved. Its power-up analysis (AD9237 converter, regulators without bypass capacitors) found the fixes ported here; it stays the record of that board."],
+        ["AD9238 rows", "The fixes were re-sized for the AD9238 on this board and reverted with it; the rows are kept as that record."],
+        ["First pass", "The first pass of this analysis: its 1V8 and 3V3D numbers were corrected by the audit (every sign combination of the corners, the local temperature); the change record carries a correction note."],
+        ["Change record", "Each statement of the single-receiver analysis that changes on this board, old and new, is the table on the next slide."]],
+        "sources": "docs/board-changes.md (correction note); analysis/15_rx1_powerup; analysis/20_adc_2rx_apply; docs/findings.md"})
+    add("corr", {"layout": "table", "title": "Earlier power-up numbers that change on the 2-RX", "size": 10.5, "max_h": 5.3, "table": "corrections.csv",
+                 "widths": [2.4, 2.7, 3.4, 4.1], "sources": "docs/board-changes.md (correction note, read by figures.py)"})
+    for k, part in (("a", "1 of 2"), ("b", "2 of 2")):
+        add("checks_" + k, {"layout": "table", "title": f"Every check against its limit ({part})", "size": 10.5, "max_h": 5.3, "table": f"checks_{k}.csv",
+                            "widths": [3.3, 2.9, 3.4, 1.3, 1.7], "sources": "analysis/32_sequencing/sim/facts.json; limits.py"})
+    for k, part in (("a", "1 of 2"), ("b", "2 of 2")):
+        add("limits_" + k, {"layout": "table", "title": f"Limits used, with source and type ({part})", "size": 10, "max_h": 5.3,
+                            "table": f"limits_{k}.csv", "widths": [3.2, 1.6, 0.8, 4.4, 2.6], "sources": "analysis/32_sequencing/limits.py"})
+    add("findings", {"layout": "table", "title": "Findings of this analysis in the register", "size": 9.5, "max_h": 5.3, "table": "findings.csv",
+                     "widths": [0.7, 1.1, 0.6, 10.2], "sources": "analysis/30_requirements/findings_register.yaml"})
     add("repro", {"layout": "steps", "title": "How to reproduce", "steps": [
         {"n": 1, "head": "Rebuild this report and deck", "cmd": "./run tools/build_report.py analysis/32_sequencing",
-         "why": "Reads the stored results, draws the charts, writes the report and the deck. About a minute."},
-        {"n": 2, "head": "Rerun the models", "cmd": "./run --native python3 analysis/32_sequencing/verdicts.py",
-         "why": "The runs themselves are in the runbook; each takes minutes to an hour in the simulator image."},
+         "why": "Reads the stored results and facts, draws the charts, writes the report and the deck; no simulator."},
+        {"n": 2, "head": "Rerun the models", "cmd": "./run --sim-batch python3 -u analysis/32_sequencing/run.py --full",
+         "why": "Every simulation (cached by netlist), then traces.py and verdicts.py --facts; the runbook is analysis/32_sequencing/README.md."},
         {"n": 3, "head": "Run the tests", "cmd": "./run uv run pytest tests/test_sequencing.py -q",
-         "why": "Each headline number against a hand calculation written in the test. Runbook: analysis/32_sequencing/README.md."}],
+         "why": "Each headline number against a hand calculation written in the test, and a search for typed-in numbers in the deck code."}],
         "sources": "analysis/32_sequencing/README.md; MANUAL.md; tests/test_sequencing.py"})
 
-    items = [
-        ("rest", "Power-up order 1V0, 1V8, 3V3D", f"In order in {WN['cases']} of {WN['cases']} cases", f"gaps {F['gap_1v0_1v8_min']} and {F['gap_1v8_3v3d_min']} ms at least", MEETS),
-        ("ramp1v8", "1V8 ramp against 50 ms", "Slow corner over; C97 100 nF fixes it", f"{F['ramp_1v8_hi']} ms against 50 ms", GAP),
-        ("ramp3v3d", "3V3D ramp against 0.2 ms", "Fixed regulator, no bypass capacitor", f"{F['ramp_3v3d_lo']} ms against 0.2 ms", GAP),
-        ("rest", "Supervisors and VCCO minus VCCAUX", "The order follows; the limit is never near", f"{F['vcco_max']} V against {F['vcco_lim']} V", MEETS),
-        ("pins", "ADC pins inside VDD + 0.3 V", "Three fixes bring them to a diode drop", f"{F['ain_up_over']} V over as built", GAP),
-        ("order", "12 V removal order", "No circuit forces it; a recommendation", f"1V8 {F['off_1v8_1v0']} ms after 1V0", GAP),
-        ("pins", "Clamp current of the converter's pins", "No pin rated (100 mA is a latch-up test); 10 mA proposed", f"{F['ain_up_ma']} mA analog, {F['clk_dn_ma']} mA CLK", NOTYET)]
-    rows = outline_rows(items, pos)
-    common = {"layout": "outline", "heads": ["#", "Check", "Key number", "Status", "Evidence"], "col_x": OUTLINE_X, "col_w": OUTLINE_W, "row_h": 0.66,
-              "sources": "analysis/32_sequencing sim results; docs/findings.md"}
-    n_gap, n_meets = sum(i[4] == GAP for i in items), sum(i[4] == MEETS for i in items)
-    b1 = dict(common, title=f"Bottom line: {n_gap} gaps, {n_meets} checks met", rows=rows)
-    opening = [
-        {"layout": "title", "title": "Power sequencing of the FMCW3 2-RX radar board", "subtitle": "Prepared by: David Hunt", "subtitle_pt": 22},
-        {"layout": "summary", "title": "Purpose and decisions needed", "val_w": 10.0, "size": 13.5, "rows": [
-            ["This review", "How the 2-RX power rails come up and go down: order, ramp times, supervisors and what the converter's pins see, with every regulator as fitted."],
-            ["Not covered", "Steady-state noise and ripple (separate analysis); the 1-RX board (shelved)."],
-            ["Decision 1", f"1V8 ramp: {F['ramp_1v8_hi']} ms against 50 ms at the slow end. Recommendation: C97 at 100 nF."],
-            ["Decision 2", "Pins over the limit as built. Recommendation: take the clock divider, the five clamp diodes and the enables from 3V0 to the first change list."],
-            ["Decision 3", f"3V3D ramp {F['ramp_3v3d_lo']} ms against 0.2 ms, and the 12 V removal order. Recommendation: accept both and record them."],
-            ["Decision 4", "A limit for the clamp current of the converter's pins (the sheet rates none; its 100 mA is a latch-up test). Proposal: 10 mA, as the FPGA side."]],
-         "sources": "analysis/32_sequencing (README); docs/findings.md"},
-        b1]
-    return opening + sl
+    # ---- slide numbers
+    table = {key: i for i, (key, _) in enumerate(slides, 1)}
+    names = [str(s.get("title")) for _, s in slides]
+    m_a, m_b = names.index("Methods"), names.index("Results and decisions")
+    for i, (_, s) in enumerate(slides, 1):
+        m = re.match(r"Method (\d+):", str(s.get("tag", "")))
+        if m and m_a < i - 1 < m_b:
+            table.setdefault(f"m{m.group(1)}", i)
+    return [_subst(s, table) for _, s in slides]
 
 
 def main():
+    global C_NS
     BUILD.mkdir(exist_ok=True)
-    tables()
-    charts()
+    C_NS = namespace()
+    F = report_facts()
+    tables(F)
+    CH.all_charts(C_NS)
     slides = deck()
     header = "# Written by figures.py from the model results; edit figures.py, not this file.\n"
     (HERE / "deck.yaml").write_text(header + yaml.safe_dump(
