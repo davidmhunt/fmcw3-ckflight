@@ -11,8 +11,9 @@ Functions (all return a dict that says what was drawn, so a test can check it):
         cropped around them, each placed unit boxed in red
     board_picture(pcb, refs, out, cache_dir, title="", zoom=None)         PNG of the board (top view), the
         footprints `refs` red and labelled; `zoom` = half width in mm of a close-up around them
-    circuit_diagram(path, out, labels=None, title="")                     PNG of a ladder circuit read from a
-        `.cir` or `.asc`; `labels` maps an element name to the KiCad refdes (or the words) it stands for
+    circuit_diagram(path, out, labels=None, title="", group_parallel=False)   PNG of a ladder circuit read from a
+        `.cir` or `.asc`; `labels` maps an element name to the KiCad refdes (or the words) it stands for;
+        `group_parallel` draws parallel parts of one value as one symbol naming them all
 
 Command line (through ./run; the board picture needs pcbnew, so `./run --native` or the tools image):
     ./run uv run python tools/pictures.py sch    kicad/fmcw3.kicad_sch OUT.png REF [REF ...] [--cache DIR]
@@ -233,10 +234,12 @@ def _symbol(ax, kind: str, c: tuple, vertical: bool, plus_first: bool = True):
                     zorder=4)
 
 
-def circuit_diagram(path, out, labels: dict | None = None, title: str = "") -> dict:
+def circuit_diagram(path, out, labels: dict | None = None, title: str = "", group_parallel: bool = False) -> dict:
     """Draw a ladder circuit from a `.cir` or `.asc`: series parts (neither terminal on node 0) along the top rail,
     shunt parts (one terminal on node 0) hanging from it to the ground rail. Each part is labelled with the KiCad
     refdes (or words) of `labels[name]`, else its own name, and its value; each named net is printed on the rail.
+    With `group_parallel`, shunt parts of one net with the same kind and value are drawn as one symbol whose label
+    lists every name ("C60, C61 (2 in parallel)"): the picture stays as wide as a slide when a circuit has many.
     Returns {"elements": names drawn, "texts": every text on the figure, "nets": the nets in order}. Circuits that
     are not a ladder (a series part between nets that are not neighbours, or between two shunted ends) raise."""
     els = parse_circuit(path)
@@ -262,6 +265,15 @@ def circuit_diagram(path, out, labels: dict | None = None, title: str = "") -> d
     if live - set(order):
         raise ValueError(f"not a ladder: shunt parts on nets {sorted(live - set(order))} off the rail")
     by_net = {n: [k for k, e in shunt.items() if n in e[1:3]] for n in order}
+    if group_parallel:          # one symbol per (kind, value, polarity) on a net
+        for n in order:
+            groups: dict = {}
+            for k in by_net[n]:
+                kind, a, b, val = els[k]
+                groups.setdefault((kind, val, a != "0"), []).append(k)
+            by_net[n] = list(groups.values())
+    else:
+        by_net = {n: [[k] for k in v] for n, v in by_net.items()}
     # x positions
     SH, GAP = 5.6, 5.2
     xs, cur = {}, 0.0
@@ -271,7 +283,7 @@ def circuit_diagram(path, out, labels: dict | None = None, title: str = "") -> d
         if i < len(order) - 1:
             cur += GAP
     yg = -4.6
-    fig, ax = plt.subplots(figsize=(max(7.0, 0.95 * (cur + 5)), 4.6))
+    fig, ax = plt.subplots(figsize=((0.6 * (cur + 7.7) if group_parallel else max(7.0, 0.95 * (cur + 5))), 4.6))
     drawn = []
     ax.plot([0, cur], [0, 0], color="black", lw=1.6, zorder=1)
     ax.plot([0, cur], [yg, yg], color="black", lw=1.6, zorder=1)
@@ -279,18 +291,23 @@ def circuit_diagram(path, out, labels: dict | None = None, title: str = "") -> d
     for i, n in enumerate(order):
         ax.plot(xs[n], 0, "o", color="black", ms=4, zorder=3)
         ax.text(xs[n], 0.28, f"net {n}", ha="center", va="bottom", fontsize=8, color="#555555")
-        for j, k in enumerate(by_net[n]):
+        for j, names in enumerate(by_net[n]):
             x = xs[n] + j * SH
-            kind, a, b, val = els[k]
+            kind, a, b, val = els[names[0]]
             if j:
                 ax.plot(x, 0, "o", color="black", ms=4, zorder=3)
             ax.plot([x, x], [0, yg], color="black", lw=1.6, zorder=1)
             ax.add_patch(Rectangle((x - 0.7, yg / 2 - 0.75), 1.4, 1.5,color="white", zorder=2))
             ax.plot(x, yg, "o", color="black", ms=4, zorder=3)
             _symbol(ax, kind, (x, (yg) / 2), True, plus_first=(a != "0"))
-            ax.text(x + 0.55, yg / 2, f"{labels.get(k, k)}\n{format_value(kind, val)}", ha="left", va="center",
+            name_text = ", ".join(str(labels.get(k, k)) for k in names)
+            if len(names) > 1:
+                name_text = f"{', '.join(str(labels.get(k, k)) for k in names[:3])},\n{', '.join(str(labels.get(k, k)) for k in names[3:])}" \
+                    if len(names) > 3 else name_text
+                name_text += f"\n({len(names)} in parallel)"
+            ax.text(x + 0.55, yg / 2, f"{name_text}\n{format_value(kind, val)}", ha="left", va="center",
                     fontsize=9, bbox=dict(boxstyle="round,pad=0.2", fc="#f4f6fa", ec="#9aa3b2"))
-            drawn.append(k)
+            drawn.extend(names)
     xe = [xs[n] + max(len(by_net[n]) - 1, 0) * SH for n in order]
     for k, (kind, a, b, val) in series.items():
         ia, ib = order.index(a), order.index(b)
@@ -335,13 +352,14 @@ def main():
     c.add_argument("netlist")
     c.add_argument("out")
     c.add_argument("labels", nargs="*", help="NAME=LABEL, the refdes an element stands for")
+    c.add_argument("--group", action="store_true", help="draw parallel parts of one value as one symbol")
     a = ap.parse_args()
     if a.cmd == "sch":
         r = sch_crop(a.root, a.refs, a.out, a.cache, a.margin)
     elif a.cmd == "board":
         r = board_picture(a.pcb, a.refs, a.out, a.cache, zoom=a.zoom)
     else:
-        r = circuit_diagram(a.netlist, a.out, dict(x.split("=", 1) for x in a.labels))
+        r = circuit_diagram(a.netlist, a.out, dict(x.split("=", 1) for x in a.labels), group_parallel=a.group)
         r.pop("texts")
     print(json.dumps(r, default=str))
 

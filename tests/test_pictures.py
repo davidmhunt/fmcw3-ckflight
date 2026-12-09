@@ -40,6 +40,19 @@ def test_every_netlist_element_is_in_the_picture_with_its_value(tmp_path, path, 
         assert pic.format_value(kind, val) in text, f"value of {name} not printed"
 
 
+def test_parallel_parts_are_drawn_as_one_symbol_that_names_them_all(tmp_path):
+    path, expect = CIRCUITS[1]
+    plain = pic.circuit_diagram(path.with_suffix(".cir"), tmp_path / "p.png", LABELS)
+    grouped = pic.circuit_diagram(path.with_suffix(".cir"), tmp_path / "g.png", LABELS, group_parallel=True)
+    assert sorted(grouped["elements"]) == sorted(expect) == sorted(plain["elements"])
+    text = "\n".join(grouped["texts"])
+    for name in expect:
+        assert LABELS.get(name, name) in text
+    assert "6 in parallel" in text and "C89" in text
+    from PIL import Image
+    assert Image.open(tmp_path / "g.png").width < 0.7 * Image.open(tmp_path / "p.png").width
+
+
 def test_values_are_printed_with_units():
     assert pic.format_value("L", "1e-06") == "1 uH"
     assert pic.format_value("R", "0.1") == "100 mohm"

@@ -30,8 +30,26 @@ Then the report and deck:
 ./run tools/build_report.py analysis/31_power
 ```
 
-`figures.py` reads the `sim/` files, `temperature_audit.csv` and the limits, and writes `build/` (seven charts, the
-tables, `facts.json`) and `deck.yaml` (at most 25 slides, `standard: design-review`); `writeup.md` is the report.
+`figures.py` reads the `sim/` files, `temperature_audit.csv` and the limits, and writes `build/` (the charts, the
+tables, `facts.json`) and `deck.yaml` (`standard: design-review`, no slide cap); `writeup.md` is the report. The deck's
+"Methods" section (ana-10) comes from `methods.py`, which `figures.py` calls: six groups of slides, each tagged "Method N",
+one per evaluation, each with what was done (the schematic crop or board picture of the parts, from `tools/pictures.py`),
+the model (a block diagram with the values used, or the circuit drawn from the committed netlist), the results and how to
+run it. The command that reruns each evaluation alone:
+
+| Method | Evaluation | Rerun alone | Writes | Test of its headline |
+|---|---|---|---|---|
+| 1 | Rail loads | `./run python3 analysis/31_power/loads.py --show` (after `consumers.py`, `vccint.py`, `currents.py` when the netlist changed) | `sim/loads.json` | `tests/test_power.py -k "hand_sum or rail_membership or pass_through"` |
+| 2 | Bucks U17 to U19 | `./run python3 analysis/31_power/bucks.py --show` | `sim/bucks.json` | `tests/test_power.py -k "p1_ or p2_ or peak_current or output_capacitance_and_ripple"` |
+| 3 | Regulators U20 to U25, U39 | `./run python3 analysis/31_power/regulators.py --show` | `sim/regulators.json` | `tests/test_power.py -k "headroom or dissipation or output_capacitance_u2 or regulator_loads"` |
+| 4 | Thermal model | `./run --native python3 -I analysis/31_power/thermal.py --geom` (only when the board changes), then `./run python3 analysis/31_power/thermal.py --show` | `sim/thermal_geom.json`, `sim/thermal.json` | `tests/test_power.py -k "thermal or plate or ep_path or corr_path or junction or pa_current"` |
+| 5 | Temperature audit | `./run python3 analysis/31_power/temperature_audit.py --show` | `temperature_audit.csv`, `local_temperature.csv` | `tests/test_temperature_audit.py` |
+| 6 | 12 V input and hot plug | `./run python3 analysis/31_power/input12v.py --show`, then `./run python3 analysis/31_power/hotplug_circuit.py`; open `./run --sim-gui ltspice analysis/31_power/sim/hotplug_input.asc` | `sim/input12v.json`, `sim/hotplug_*.cir`, `.asc` | `tests/test_hotplug_circuit.py`, `tests/test_power.py -k "input or hot_plug or faults"` |
+
+The pictures and charts of the section are written to `build/m_*.png` (`m_sch_*` schematic crops, `m_board_*` board pictures,
+`m_calc_*` block diagrams, `m_circuit_*` the hot-plug circuits drawn from `sim/hotplug_*.cir`, `m_waveforms.png` the same
+netlists integrated again in Python). `tests/test_power_methods.py` checks the groups, that every command names files and
+tests that exist, and that the waveforms peak where the model does.
 
 ## Simulations and models
 

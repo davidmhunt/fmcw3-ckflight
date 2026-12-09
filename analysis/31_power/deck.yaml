@@ -156,7 +156,7 @@ slides:
       text: 1.02 A against 3 A
     change: Meets
     bought:
-      text: Slide 14
+      text: Slide 16
   - n: 13
     title: PA supply current at the required power
     why: Not on file; settles the PA and 5 V results
@@ -397,25 +397,25 @@ slides:
   figure: hotplug.png
   caption: Peak voltage of a hot plug against the ratings on the 12 V input.
 - layout: summary
-  title: The 12 V draw is 1.02 A at the worst case, goal 3 A
+  title: The 12 V input holds 7.3 uF against 16.3 uF asked
   pills:
-  - 'Result: Meets'
+  - 'Result: Gap'
   tag: Requirement 6
   rows:
   - - Finding
-    - At 11.4 V the board draws at least 1.02 A (0.56 A and 6.8 W typical at 12 V; 11.7 W at the worst case).
+    - The derated capacitance on the 12 V rail is 7.3 uF at the worst case (12.3 uF typical) against the 16.3 uF the datasheets ask for (4.7 uF or more at each buck, 2.2 uF at the 10 V regulator).
   - - Why
-    - The goal is 3 A and the report limit 5 A. The bead FB11 is rated 4.0 A.
+    - A 10 uF 25 V ceramic keeps only 1.88 uF at 12 V of bias (1.21 uF at 12.6 V), as the review said.
   - - Evidence
-    - The PA row is its 22 dBm floor (650 mA), so these are lower bounds; the margin to 3 A is large.
-  - - Input capacitance
-    - 'The derated capacitance on the 12 V rail is 7.3 uF at the worst case against the datasheets'' 16.3 uF (12.3 uF typical): Gap.'
+    - Only the capacitors within 8 mm of a converter count for it, and only the 10 uF part has a DC-bias curve, so the others count nothing in the minimum.
   - - Options
-    - Four more 10 uF ceramics per buck reach 4.7 uF each at the worst case; or a bulk capacitor.
+    - Four more 10 uF ceramics per buck reach 4.7 uF each at the worst case; or a bulk capacitor at the jack, which the hot-plug damping needs anyway.
+  - - Recommendation
+    - 'Settle it with the input protection decision: one bulk capacitor answers both.'
   - - Status
-    - The parameter sheet row for the 12 V input is set; the PA current settles the rest.
+    - 'Open: your decision. The parameter sheet row for the 12 V input is set; the PA current settles the 12 V current.'
   size: 12
-  sources: analysis/31_power/sim/loads.json; sim/input12v.json; ti-lmr51420-datasheet p.19; docs/findings.md
+  sources: analysis/31_power/sim/input12v.json; ti-lmr51420-datasheet p.19; ti-tps7a49-datasheet p.5; docs/findings.md P4
   val_w: 10.0
 - layout: table
   title: Parts outside their range, beyond the cooling
@@ -460,6 +460,9 @@ slides:
   - - Output ripple of the bucks
     - 1.2 mV worst case
     - the loads' view is the supply-noise analysis
+  - - 12 V input current
+    - 1.02 A at the worst case (0.56 A typical)
+    - goal 3 A, report limit 5 A; the PA row is its 22 dBm floor, so a lower bound
   - - FB11 bead current
     - 1.02 A at the worst case
     - rated 4.0 A
@@ -520,9 +523,396 @@ slides:
     - Fetch the two sheets; with the next parts review
   sources: docs/findings.md; analysis/31_power/README.md
 - layout: bullet
+  title: Methods
+  bullets:
+  - 'One group per evaluation: what was done and with which parts, the model, the results, and how to run it.'
+- layout: summary
+  title: 'Rail loads: what was done'
+  tag: Method 1
+  rows:
+  - - Question
+    - What current does every rail carry, typical and maximum, and does each source (bead, buck, regulator) carry it?
+  - - Method
+    - Walk the netlist from each source through beads and 0 ohm links to every part it feeds; one row per part and supply path, each with a datasheet page or its calculation; sum per rail.
+  - - Parts included
+    - The bead FB11, the bucks U17 to U19 and the regulators U20 to U25 and U39 as sources (boxed); 58 load rows for every part they feed.
+  - - Inputs
+    - Today's netlist; datasheet current per part and page; the FPGA core from the firmware's routed power report; the buck efficiency curves.
+  - - Conditions
+    - Typical and maximum column per row; 12 V input 11.4 to 12.6 V; the PA at its 22 dBm current (650 mA).
+  - - Limits of the model
+    - The PA current at the required power is not on file, so the 5.6 V rail, the 12 V current and one regulator are lower bounds; the maximum column has every part at its maximum at once.
+  size: 11
+  val_w: 5.0
+  fig_h: 4.95
+  figure: m_sch_sources.png
+  caption: The sources of the rails on the power sheet of the schematic.
+  sources: analysis/31_power/consumers.py, currents.py, loads.py; sim/consumers.json, currents.json, loads.json
+- layout: figure
+  title: 'Rail loads: the calculation'
+  tag: Method 1
+  figure: m_calc_loads.png
+  bullets:
+  - Every number is a stored model value; the buck input power uses the datasheet efficiency curves, read from graphs.
+  sources: analysis/31_power/sim/loads.json, currents.json
+- layout: table
+  title: 'Rail loads: results'
+  tag: Method 1
+  size: 11
+  max_h: 4.6
+  table: m_rails.csv
+  widths:
+  - 1.0
+  - 2.3
+  - 2.2
+  - 1.0
+  - 1.0
+  - 1.3
+  - 1.5
+  - 2.3
+  note: Every rail is inside its limit; the 5.6 V rail and the 12 V current rest on the PA floor (columns without it leave the PA out). The load against each regulator's rating and the 12 V current are
+    on slide 16.
+  sources: analysis/31_power/sim/loads.json, currents.json, consumers.json
+- layout: steps
+  title: 'Rail loads: how to run it and view the results'
+  tag: Method 1
+  steps:
+  - n: 1
+    head: Rerun the loads
+    cmd: ./run python3 analysis/31_power/loads.py --show
+    why: Reads sim/currents.json and writes sim/loads.json. After a netlist change run consumers.py, vccint.py and currents.py first, the same way (each with --show).
+  - n: 2
+    head: View the results
+    cmd: ./run python3 -m json.tool analysis/31_power/sim/loads.json
+    why: The per-part rows are in sim/currents.json (rows) and the per-rail sums in sim/loads.json (rails, budget); the Backup table and this slide's table are drawn from them.
+  - n: 3
+    head: Check the headline
+    cmd: ./run uv run pytest tests/test_power.py -q -k "hand_sum or rail_membership or pass_through"
+    why: The 5.6 V rail, the 12 V direct loads and the 3.8 V pass-through each against a sum written in the test.
+  sources: analysis/31_power/README.md; tests/test_power.py
+- layout: summary
+  title: 'Bucks: what was done'
+  tag: Method 2
+  rows:
+  - - Question
+    - Do the three buck converters keep their on-time, ripple, peak current and output ripple inside the sheet's limits over the input and frequency range?
+  - - Method
+    - 'The LMR51420 datasheet equations at every corner: on-time, fold-back input voltage, inductor ripple ratio, peak against saturation and the current limit, output ripple.'
+  - - Parts included
+    - Converters U17 (1.0 V), U18 (3.8 V) and U19 (5.6 V), their inductors L5 to L7 (33 uH) and output capacitors (boxed).
+  - - Inputs
+    - Netlist (dividers, inductor, capacitors); sheet limits with page; the loads of method 1; the DC-bias curve of the 10 uF capacitor; the local temperature of each part.
+  - - Conditions
+    - Input 11.4 to 12.6 V; frequency 0.95 to 1.25 MHz; reference 0.591 to 0.609 V; dividers 1 % with drift; inductor 33 uH +-20 %.
+  - - Limits of the model
+    - The minimum on-time is a typical value only; the inductor's saturation has no tolerance; loop stability cannot be shown (the TI model is encrypted); only the 10 uF capacitors have a bias curve.
+  size: 11
+  val_w: 5.0
+  fig_h: 4.95
+  figure: m_sch_bucks.png
+  caption: The converters and inductors on the power sheet of the schematic.
+  sources: analysis/31_power/bucks.py; sim/bucks.json; ti-lmr51420-datasheet; coilank-aps1040m330a-datasheet
+- layout: figure
+  title: 'Bucks: the calculation'
+  tag: Method 2
+  figure: m_calc_bucks.png
+  bullets:
+  - The equations are the datasheet's (sections 8.3 and 9.2 of the LMR51420 sheet); the corners are the product of the input and frequency ranges.
+  sources: analysis/31_power/sim/bucks.json; ti-lmr51420-datasheet p.5, p.18
+- layout: figure
+  title: 'Bucks: on-time at the input and frequency corners'
+  tag: Method 2
+  figure: m_ontime_corners.png
+  bullets:
+  - 'Only the 1.0 V converter comes near the 70 ns minimum: below the line it folds back (item on slide 9); the 3.8 V and 5.6 V converters have on-times of 150 to 400 ns.'
+  sources: analysis/31_power/sim/bucks.json (rails, on_time)
+- layout: figure
+  title: 'Bucks: peak current and output ripple'
+  tag: Method 2
+  figure: m_peak_output.png
+  bullets:
+  - Peak current is far below saturation in normal operation; in a fault the highest current limit passes it. The ripple ratio is the item on slide 10.
+  - Output ripple is at most 1.2 mV; the ripple that reaches the loads is the supply-noise analysis.
+  sources: analysis/31_power/sim/bucks.json (peak, output_ripple)
+- layout: steps
+  title: 'Bucks: how to run it and view the results'
+  tag: Method 2
+  steps:
+  - n: 1
+    head: Rerun the buck model
+    cmd: ./run python3 analysis/31_power/bucks.py --show
+    why: Reads sim/loads.json, local_temperature.csv and the netlist; writes sim/bucks.json and prints a table per rail; add --check for the model's own checks.
+  - n: 2
+    head: View the results
+    cmd: ./run python3 -m json.tool analysis/31_power/sim/bucks.json
+    why: rails[rail] holds on_time, ripple, peak and output_ripple; options holds the inductor and variant options; cannot_show lists what the sheet does not allow. The charts of this section are drawn
+      by methods.py.
+  - n: 3
+    head: Check the headline
+    cmd: ./run uv run pytest tests/test_power.py -q -k "p1_ or p2_ or peak_current or output_capacitance_and_ripple"
+    why: On-time and fold-back voltage, the ripple ratio, the peak and the derated output capacitance, each worked in the test from datasheet figures.
+  sources: analysis/31_power/README.md; tests/test_power.py
+- layout: summary
+  title: 'Regulators: what was done'
+  tag: Method 3
+  rows:
+  - - Question
+    - Does each linear regulator keep its output with the lowest input its source can give, inside its load rating, junction limit and output-capacitance range?
+  - - Method
+    - 'Per regulator: output voltage corners, input headroom (input minimum less output maximum less dropout), load against rating, dissipation, derated output capacitance against the sheet''s range.'
+  - - Parts included
+    - U20 3 V, U39 3 V, U21 10.1 V, U22 5 V, U23 1.83 V, U24 3.33 V, U25 3.3 V (boxed; U39 is on the ADC sheet), with their dividers and output capacitors.
+  - - Inputs
+    - Netlist; dropout, accuracy, ground current and capacitor tables with page (LP5907, TPS7A49, LD39200); source corners from the bucks; DC-bias curve.
+  - - Conditions
+    - Reference and divider tolerance with drift; junction -40 to 125 C figures; input 11.4 to 12.6 V less the bead drop; capacitor tolerance, class and bias at the output voltage.
+  - - Limits of the model
+    - Dropout is given at one current and scaled linearly; the LD39200 stability area is read from a plot (about 10 %); only the 10 uF part has a bias curve; the PA current is a floor.
+  size: 11
+  val_w: 5.0
+  fig_h: 4.95
+  figure: m_sch_regs.png
+  caption: The regulators on the power sheet of the schematic.
+  sources: analysis/31_power/regulators.py; sim/regulators.json; st-ld39200, ti-lp5907, ti-tps7a49 datasheets
+- layout: figure
+  title: 'Regulators: the calculation'
+  tag: Method 3
+  figure: m_calc_regs.png
+  bullets:
+  - Dropout, accuracy and capacitor ranges are read from the datasheets with their page; the stored output has them per regulator.
+  sources: analysis/31_power/sim/regulators.json
+- layout: figure
+  title: 'Regulators: dissipation and load'
+  tag: Method 3
+  figure: m_reg_diss.png
+  bullets:
+  - Every regulator is inside its rating (80 % at most), see slide 16; the dissipation feeds the thermal model of method 4.
+  - 'Headroom is on slide 11 and the output capacitance on slide 12: not drawn again here.'
+  sources: analysis/31_power/sim/regulators.json (summary, dissipation)
+- layout: steps
+  title: 'Regulators: how to run it and view the results'
+  tag: Method 3
+  steps:
+  - n: 1
+    head: Rerun the regulator model
+    cmd: ./run python3 analysis/31_power/regulators.py --show
+    why: Reads sim/bucks.json, sim/loads.json, local_temperature.csv, the DC-bias CSV and the netlist; writes sim/regulators.json and prints a table per regulator.
+  - n: 2
+    head: View the results
+    cmd: ./run python3 -m json.tool analysis/31_power/sim/regulators.json
+    why: summary holds the figures of the Backup table; regulators[ref] holds headroom, load_check, dissipation and capacitance with each source page; options holds the U21 capacitor options.
+  - n: 3
+    head: Check the headline
+    cmd: ./run uv run pytest tests/test_power.py -q -k "headroom or dissipation or output_capacitance_u2 or regulator_loads"
+    why: Headroom, load, dissipation and the derated capacitance of U20, U21 and U24 each worked in the test from datasheet figures and the DC-bias CSV.
+  sources: analysis/31_power/README.md; tests/test_power.py
+- layout: summary
+  title: 'Thermal model: what was done'
+  tag: Method 4
+  rows:
+  - - Question
+    - How hot does each power part run at 70 C and at 85 C ambient in still air, with the board's own heating?
+  - - Method
+    - 'Every hot part is a heat source on one copper plate of the board''s area: the plate spreads each part''s heat, the film coefficient sets the board''s rise, and each part adds its package path.'
+  - - Parts included
+    - 'The 13 parts marked on the board: PA U14, ADC U8, FPGA U30, regulators U20 to U25 and U39, converters U17 to U19.'
+  - - Inputs
+    - Powers from methods 1 to 3 (the PA at its 22 dBm current less the RF leaving at the SMA); board outline and copper fills read from the PCB (pcbnew, read only); theta and junction limits per part.
+  - - Conditions
+    - 'Typical: all ground fills, h = 10 W/m2K. Worst: maximum powers, the L2 and L5 planes only, h = 7 to 15; ambient 70 and 85 C.'
+  - - Limits of the model
+    - Still air, no enclosure or airflow; the plate is a circle of the board's area with each coupling taken from the centre; junctions above about 150 C are not predictions; heat leaves only through the
+      copper and the two faces.
+  size: 11
+  val_w: 5.0
+  fig_h: 4.95
+  figure: m_board_hot.png
+  caption: 'Top view of the board: the parts of the model in red.'
+  sources: analysis/31_power/thermal.py; sim/thermal.json, thermal_geom.json; kicad/fmcw3.kicad_pcb (read only)
+- layout: figure
+  title: 'Thermal model: the calculation'
+  tag: Method 4
+  figure: m_calc_thermal.png
+  bullets:
+  - The board's rise is worked by hand above (power over twice the film coefficient and the area); the tests check the plate against a second solver and the package paths by hand.
+  sources: analysis/31_power/sim/thermal.json; analysis/20_adc_2rx_apply/thermal.py (the plate model, imported)
+- layout: figure
+  title: 'Thermal model: what each part dissipates'
+  tag: Method 4
+  figure: m_dissipation.png
+  width: 7.4
+  bullets:
+  - 'The PA dissipates 2.3 W at its 22 dBm current (the supply power less the RF at the SMA): the largest by far.'
+  - 'Regulators dissipate the drop between their input and output: U22 and U23 carry the most.'
+  sources: analysis/31_power/sim/thermal.json (powers)
+- layout: figure
+  title: 'Thermal model: junctions against the film coefficient'
+  tag: Method 4
+  figure: m_thermal_h.png
+  bullets:
+  - 'At every film coefficient from 7 to 15 W/m2K the worst case is over the limit: the film coefficient that meets each limit is the useful number (item on slide 6; the PA on slide 7).'
+  - 'The still-air film coefficient is a stated assumption: a housing or airflow changes every result.'
+  sources: analysis/31_power/sim/thermal.json (cases worst_h7, worst, worst_h15)
+  width: 9.6
+- layout: steps
+  title: 'Thermal model: how to run it and view the results'
+  tag: Method 4
+  steps:
+  - n: 1
+    head: Read the board (only when the board changes)
+    cmd: ./run --native python3 -I analysis/31_power/thermal.py --geom
+    why: Reads kicad/fmcw3.kicad_pcb with pcbnew, read only, into sim/thermal_geom.json (outline, copper fills, part positions).
+  - n: 2
+    head: Rerun the model and view the table
+    cmd: ./run python3 analysis/31_power/thermal.py --show
+    why: 'About 30 s. Writes sim/thermal.json (cases, cooling, powers, pa_current_limit_ma) and prints Tj and margin per part. The board picture of this section: ./run --native uv run python tools/pictures.py
+      board kicad/fmcw3.kicad_pcb OUT.png U14 U22'
+  - n: 3
+    head: Check the headline
+    cmd: ./run uv run pytest tests/test_power.py -q -k "thermal or plate or ep_path or corr_path or junction or pa_current"
+    why: The plate against a second solver, the board rise, the part powers, the via and JEDEC corrections, the film coefficient that meets U22's limit and the PA current limit, each by hand.
+  sources: analysis/31_power/README.md; tests/test_power.py
+- layout: summary
+  title: 'Temperature audit: what was done'
+  tag: Method 5
+  rows:
+  - - Question
+    - Is every fitted part used inside the temperature range of its datasheet, at the temperature it will actually have?
+  - - Method
+    - 'One row per BOM line: its rated range and where it comes from, its local temperature, the class limits (capacitor dielectric, resistor power and drift, bead and inductor current at temperature),
+      then a verdict at four conditions.'
+  - - Parts included
+    - All 91 fitted BOM lines (369 parts, 10 classes). The board picture marks the lines outside the goal range (-40 to 85 C) or with no rating.
+  - - Inputs
+    - The final parts list and decisions, the netlist, the datasheet of each line (id and page), the thermal results and the part positions read from the board.
+  - - Conditions
+    - Ambient 0 and 70 C (required), -40 and 85 C (goal); local temperature typical and worst case.
+  - - Limits of the model
+    - 3 lines are rated from the JLC page only and 1 has no rating on file (each a finding); the local temperature has the limits of the thermal model (still air).
+  size: 11
+  val_w: 5.0
+  fig_h: 4.95
+  figure: m_board_audit.png
+  caption: 'Top view: the parts of the lines outside the goal range or without a rating.'
+  sources: analysis/31_power/temperature_audit.py; temperature_audit.csv, local_temperature.csv; parts/final_parts.csv
+- layout: figure
+  title: 'Temperature audit: the calculation'
+  tag: Method 5
+  figure: m_calc_audit.png
+  bullets:
+  - A line is outside when its local temperature leaves its rated range at the condition; the rating and its page are in the audit table.
+  sources: analysis/31_power/temperature_audit.csv
+- layout: figure
+  title: 'Temperature audit: lines outside, by class'
+  tag: Method 5
+  figure: m_audit.png
+  width: 8.2
+  bullets:
+  - Held to the ambient alone almost every line is inside; at the local temperature most are outside, which is the cooling decision (item on slide 8).
+  - 'The lines outside the goal range are individual parts: the jack, the card socket, the switches, U45 and Y1 (slide 15).'
+  sources: analysis/31_power/temperature_audit.csv
+- layout: steps
+  title: 'Temperature audit: how to run it and view the results'
+  tag: Method 5
+  steps:
+  - n: 1
+    head: Rerun the audit
+    cmd: ./run python3 analysis/31_power/temperature_audit.py --show
+    why: 'Writes temperature_audit.csv and local_temperature.csv (which bucks.py and regulators.py read) and prints a line per BOM line. The part positions: add --geom with ./run --native -I.'
+  - n: 2
+    head: View the results
+    cmd: libreoffice --calc analysis/31_power/temperature_audit.csv
+    why: 'One row per BOM line: rating, source page, local temperatures, class checks, verdicts and finding id. The charts of this section: methods.py; the Backup table groups it by class.'
+  - n: 3
+    head: Check the headline
+    cmd: ./run uv run pytest tests/test_temperature_audit.py -q
+    why: Every fitted line has a row; classes, resistor power and drift, bead current and IC ranges are checked per part against their datasheets; the verdicts follow from each row's numbers.
+  sources: analysis/31_power/README.md; tests/test_temperature_audit.py
+- layout: summary
+  title: '12 V input: what was done'
+  tag: Method 6
+  rows:
+  - - Question
+    - 'What does the 12 V input survive: a hot plug of the adapter, and a reversed adapter?'
+  - - Method
+    - The adapter's step into the input capacitors through an assumed lead (an RLC ring with the ceramics as charge-voltage curves of the vendor plot); the zero-resistance bound by energy balance; each
+      part's limit on the net.
+  - - Parts included
+    - The jack CON2, the bead FB11, the capacitors C64, C60 to C62, C70, C71 (10 uF 25 V X5R) and C89 (1 uF 50 V), boxed; converters and U21 as the limits.
+  - - Inputs
+    - Netlist; the DC-bias curve of the 10 uF part; the ratings of the jack (24 V), the capacitors (25 V), the TPS7A49 (36 V) and the LMR51420 (38 V) with page.
+  - - Conditions
+    - Adapter stepped to 12.6 V; lead 0.5 to 2.0 uH (central 1) and 0.03 to 0.4 ohm (central 0.1); the least-capacitance corner (-10 %, X5R).
+  - - Limits of the model
+    - 'The lead and the adapter are not on file (assumed); above 25 V the curve is held flat, so peaks there are good to tens of percent; the bead is ignored in the lumped node. The netlists were not run
+      in LTspice here: the waveforms are the committed netlists integrated in Python.'
+  size: 11
+  val_w: 5.0
+  fig_h: 4.95
+  figure: m_sch_input.png
+  caption: The jack, the bead and the input capacitors on the power sheet of the schematic.
+  sources: analysis/31_power/input12v.py, hotplug_circuit.py; sim/input12v.json; sim/hotplug_jack.cir, hotplug_input.cir
+- layout: figure
+  title: '12 V input: the circuit of the jack node'
+  tag: Method 6
+  figure: m_circuit_jack.png
+  bullets:
+  - The adapter V1 is a step to 12.6 V behind CON2; the lead (1 uH) and the contact (0.1 ohm) are assumed, not on file. C64 sits on the jack side of the bead FB11.
+  - Committed as sim/hotplug_jack.cir and .asc, drawn here from the netlist; each model part is labelled with the refdes it stands for.
+  sources: analysis/31_power/sim/hotplug_jack.cir, hotplug_jack.asc
+- layout: figure
+  title: '12 V input: the circuit of the whole input'
+  tag: Method 6
+  figure: m_circuit_input.png
+  bullets:
+  - 'The six 10 uF capacitors share one charge table of the vendor curve (the least-capacitance corner); C89 is constant. The bead FB11 is ignored: the two circuits bracket it.'
+  - Committed as sim/hotplug_input.cir and .asc; a test reads both back and compares them.
+  sources: analysis/31_power/sim/hotplug_input.cir, hotplug_input.asc
+- layout: figure
+  title: '12 V input: waveforms against the ratings'
+  tag: Method 6
+  figure: m_waveforms.png
+  bullets:
+  - Without protection the ring passes the jack's 24 V and the capacitors' 25 V in both circuits, and the jack node reaches the converters' 38 V (item on slide 13).
+  - 'Grey: the corners of the lead. The peaks are estimates: the capacitance above 25 V is the curve held flat.'
+  sources: analysis/31_power/sim/hotplug_jack.cir, hotplug_input.cir integrated in methods.py; sim/input12v.json (limits)
+- layout: table
+  title: '12 V input: peaks against the ratings'
+  tag: Method 6
+  size: 11
+  max_h: 4.4
+  table: m_hotplug.csv
+  widths:
+  - 2.3
+  - 1.7
+  - 1.9
+  - 1.4
+  - 2.0
+  - 3.2
+  note: 'The bound with no lead resistance is 49 V; 0.45 ohm in series holds the peak at 24 V. Limits: jack 24 V, capacitors 25 V, TPS7A49 36 V, LMR51420 38 V.'
+  sources: analysis/31_power/sim/input12v.json (hot_plug)
+- layout: steps
+  title: '12 V input: how to run it and view the results'
+  tag: Method 6
+  steps:
+  - n: 1
+    head: Rerun the model and rewrite the circuits
+    cmd: ./run python3 analysis/31_power/input12v.py --show && ./run python3 analysis/31_power/hotplug_circuit.py
+    why: input12v.py writes sim/input12v.json (the peaks, the bound, the options); hotplug_circuit.py writes sim/hotplug_jack and hotplug_input as .cir and .asc (--check compares them to what the model
+      writes).
+  - n: 2
+    head: Open the circuit in LTspice
+    cmd: ./run --sim-gui ltspice analysis/31_power/sim/hotplug_input.asc
+    why: Starts LTspice through tools/sim_gui_ltspice.sh on your X11 desktop; press Run for the transient and probe the node. The .cir beside it is the same circuit; hotplug_jack.asc is the jack node.
+  - n: 3
+    head: Check the headline
+    cmd: ./run uv run pytest tests/test_hotplug_circuit.py tests/test_pictures.py -q
+    why: The .cir and .asc compared, the values and refdes against the model and the KiCad netlist, the netlist integrated with a second method, and every element drawn in the picture.
+  sources: analysis/31_power/README.md; tests/test_hotplug_circuit.py
+- layout: bullet
   title: Backup
   bullets:
-  - Load on every rail, the checks per rail, the options, what the sheets let one say, and how to rebuild this deck.
+  - Full tables, the options, and how to rebuild this deck.
 - layout: table
   title: Load on every rail, with the 22 dBm PA floor
   size: 11
