@@ -21,13 +21,13 @@ It reads `sim/*.json` (the stored results of the runs below), `limits.py`, `port
 ## Rerun everything
 
 Prerequisites: the datasheets and model files are fetched (`./run python3 tools/fetch_sources.py`; the runs need
-`datasheets/files/ti/snvmap8.zip`, the TI LP5907 model), and the `fmcw3-sim` image is built (`./run --sim-batch` runs it with
+`datasheets/files/ti/snvmap8.zip`, the TI LP5907 model), and the `fmcw3-sim` image is built (the `--sim-batch` mode of `./run` runs it with
 Xvfb; spicelib sets up Wine before it is imported, in `simcache.py`). Then, from the repo root:
 
 ```
 ./run --native python3 analysis/32_sequencing/startup.py --inputs          the board facts from kicad/ (kicad-cli) -> sim/startup_inputs.json
 ./run --sim-batch python3 -u analysis/32_sequencing/run.py --full          every simulation (about 15 min cold, 3 jobs)
-./run --native python3 analysis/32_sequencing/circuits.py                  the .cir / .asc pairs
+./run --native python3 analysis/32_sequencing/circuits.py                  the netlist and schematic pairs in sim/
 ./run --native python3 analysis/32_sequencing/port.py --rows               port_rows.csv
 ./run tools/build_report.py analysis/32_sequencing
 ```
@@ -145,7 +145,7 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
   The board schematics include the TI LP5907 model as `lp5907.lib`, which is not committed: write it beside them first with
   `./run --native python3 analysis/32_sequencing/circuits.py --lib` (from the fetched snvmap8.zip; gitignored).
   Open the schematic with the second command and run the transient (the stop time is on the `.tran` line): at the typical corner
-  the node `out` of `ldo_u23.asc` reaches 1.62 V, 90 % of the nominal 1.8 V (what DS181 Table 7 judges), 42.9 ms after the
+  the node `out` of `sim/ldo_u23.asc` reaches 1.62 V, 90 % of the nominal 1.8 V (what DS181 Table 7 judges), 42.9 ms after the
   reference settles (by hand: 23.45 ms x ln(1.334 / 0.214)), and 1.651 V, 90 % of its final value 1.834 V (VADJ (1 + R45 / R46)),
   at 46.4 ms (23.45 ms x ln(1.334 / 0.183)); the two figures are the same run read at two levels. The other schematics open the
   same way (`sim/powerup_case.asc`: probe `v1v8`, `v1v0`, `v3v3d` for the order; the pins of U8 for the margins).
