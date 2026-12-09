@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 POWER = ROOT / "analysis" / "31_power"
 sys.path.insert(0, str(ROOT / "tools"))
 import build_report as br  # noqa: E402
+import freshness as fr  # noqa: E402
 import where  # noqa: E402
 
 
@@ -77,31 +78,22 @@ def test_sources_csv_lists_every_slide_number_with_a_model_line(tmp_path):
 
 
 # ---- build_report: stale data and a missing template -------------------------------------------------------------------------
-def tree(tmp_path, check="true", data_age=0, tol_ok=True):
+def tree(tmp_path, check="true", repo=None):
+    """An analysis folder with its record written as if `repo` (default: tmp_path) were the repository root."""
     a = tmp_path / "an"
     (a / "sim").mkdir(parents=True)
     (a / "model.py").write_text("x = 1\n")
     (a / "sim" / "out.json").write_text("{}")
     (a / "freshness.yaml").write_text(yaml.safe_dump({"data": ["sim/*.json"], "inputs": ["model.py"], "check": check}))
-    now = time.time()
-    os.utime(a / "model.py", (now, now))
-    os.utime(a / "sim" / "out.json", (now - data_age, now - data_age))
+    fr.write_record(a, repo or tmp_path)
     return a
-
-
-def test_data_older_than_its_inputs_is_stale_and_names_the_files(tmp_path, monkeypatch):
-    monkeypatch.setattr(br, "REPO", tmp_path)
-    a = tree(tmp_path, data_age=br.MTIME_TOLERANCE_S + 60)
-    probs = br.freshness_problems(a, run_check=False)
-    assert len(probs) == 1 and "sim/out.json is older than its input" in probs[0] and "model.py" in probs[0]
-    assert br.freshness_problems(tree(tmp_path / "b", data_age=5), run_check=False) == []     # inside the tolerance of a fresh clone
 
 
 def test_a_failing_model_check_is_stale_and_shows_its_output(tmp_path, monkeypatch):
     monkeypatch.setattr(br, "REPO", tmp_path)
-    ok = br.freshness_problems(tree(tmp_path / "ok", check="python3 -c pass"))
+    ok = br.freshness_problems(tree(tmp_path / "ok", check="python3 -c pass", repo=tmp_path))
     assert ok == []
-    bad = br.freshness_problems(tree(tmp_path / "bad", check="python3 -c \"import sys; print('thermal.json differs'); sys.exit(1)\""))
+    bad = br.freshness_problems(tree(tmp_path / "bad", check="python3 -c \"import sys; print('thermal.json differs'); sys.exit(1)\"", repo=tmp_path))
     assert len(bad) == 1 and "model check failed" in bad[0] and "thermal.json differs" in bad[0]
     assert br.freshness_problems(tmp_path) == []                                            # no freshness.yaml: nothing to check
 

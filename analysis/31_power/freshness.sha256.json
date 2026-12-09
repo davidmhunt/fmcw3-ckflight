@@ -1,0 +1,22 @@
+{
+ "inputs": {
+  "analysis/31_power/bucks.py": "c3df88acb6b12d9e7ff3fcdfebd545e58ef4bb87c6e10c860af04d76fccf1e38",
+  "analysis/31_power/consumers.py": "ab7bc2528a94ec44c73609035bb353553cd3494948d8f08673f674cc43a14fa1",
+  "analysis/31_power/currents.py": "6ab0bcf5831a027fdecefed4db02fb58dd881a63e0c0db8876e6715e43b4240f",
+  "analysis/31_power/datasheet.py": "9ead5d36866165064834281b61d82e54e047ce7b41b358c75d09e084b673f782",
+  "analysis/31_power/hotplug_circuit.py": "c2fc333ba26201f32a5e3a2acf369f84553fc02e11940f8cdfc758bbc6053ad6",
+  "analysis/31_power/input12v.py": "600e5d0652aa1dd4b01c1347d216a9fea43f47032703579bf66569f61a88fa92",
+  "analysis/31_power/loads.py": "1960416a8144d58b7db642d14ef58f1695b026908bc6e9976c4261cd6822e636",
+  "analysis/31_power/netlist.py": "19c3726ce97f7c82aecc48ad9a32d882111cca9d7fed1e27f5bb0bc5506391a7",
+  "analysis/31_power/plate_physics.py": "77ca283f01bddfa0116f5d323753909409149b6a28415a323add574ae936f216",
+  "analysis/31_power/rail_voltage.py": "b635049e0cb2b190bb28d54a815b12f60f23187b87f5b9edd6f7191436b4c162",
+  "analysis/31_power/regulators.py": "fdae6d3e2a4a2451f81150bec0933ce09c743ae8df4c90383d8bf1b6f20f2d31",
+  "analysis/31_power/temperature_audit.py": "f7dca0df383c5fa75cfde856e7cb043005ac748088a3ae53b7ff8ef71867dfcd",
+  "analysis/31_power/thermal.py": "313b1731b269245bed7b6bcb3e55237f0aaecedc2743f9b74debb775b53bc0cf",
+  "analysis/31_power/vccint.py": "227c2e38aafec7b72641fc55e1cef12be44abb4e45b7c3f4ed0fd56482204eed",
+  "analysis/targets/default.yaml": "0536b5403f96fa1ac0edf8ed29a30ee3a0cbebe289338222c5500604b4a281bb",
+  "analysis/targets/limits.yaml": "81af547b543d499c48a2f296e5af5713994be469a6707ce2349dba6fe24c14a3",
+  "tools/limits.py": "0b0e2408f6d75faf091794abd13eee8cfed8957d97c012db59bd5ec4ddb700c4",
+  "tools/targets.py": "c231ec5b079026afd26706a696308629827c4f20a46cbf8ac6581be9a5932748"
+ }
+}

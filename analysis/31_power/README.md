@@ -329,7 +329,7 @@ holds it, the model line that writes it and the inputs it reads (`--slide N` doe
 input files and the overrides). The hot-plug circuits run in LTspice with `./run --sim-batch python3 -u
 analysis/31_power/hotplug_ltspice.py ltspice analysis/31_power/build/hotplug_ltspice`, and open with `./run --sim-gui ltspice
 analysis/31_power/sim/hotplug_input.asc`. `tools/build_report.py` reads `freshness.yaml` and stops (or, with `--allow-stale`,
-stamps STALE) when a data file is older than its inputs or `run.py --check` fails.
+stamps STALE) when an input's sha256 differs from `freshness.sha256.json` (written by `run.py`) or `run.py --check` fails.
 
 ## Inputs and sources
 

@@ -3,8 +3,8 @@
 
 usage: build_report.py <analysis dir> [--targets NAME] [--check] [--out DIR] [--no-template] [--allow-stale] [--no-model-check]
 
-An analysis with a `freshness.yaml` (data, inputs, check; ana-12 step 7) is built only from fresh data: a data file older than
-its inputs, or a failing model check, stops the build and names what to rerun; --allow-stale builds anyway with STALE on the
+An analysis with a `freshness.yaml` (data, inputs, check; ana-12 step 7) is built only from fresh data: an input whose sha256 differs from
+the record written with the data (or a missing record), or a failing model check, stops the build and names what to rerun; --allow-stale builds anyway with STALE on the
 title slide and the first page of the report. A deck template that is not in the clone (it is not committed) stops the build
 with the path to put it at; --no-template draws the deck on the default layout instead.
 
@@ -41,6 +41,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import deck_template as dt  # noqa: E402
+import freshness as fr  # noqa: E402
 import targets as tg  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
@@ -98,8 +99,7 @@ def load_template(adir: Path) -> Path | None:
 
 
 # ------------------------------------------------------------------------------------------------ freshness (ana-12 step 7)
-FRESHNESS = "freshness.yaml"
-MTIME_TOLERANCE_S = 120.0       # a fresh clone writes every file within seconds; a real edit-then-build gap is longer
+FRESHNESS = fr.FRESHNESS
 
 
 def freshness_problems(adir: Path, run_check: bool = True) -> list[str]:
@@ -110,20 +110,13 @@ def freshness_problems(adir: Path, run_check: bool = True) -> list[str]:
         check:   a command (run from the repository root) that rebuilds in memory and compares: it fails when a model's
                  own check fails or a data file differs from what its model computes now
 
-    A data file older than the newest input by more than MTIME_TOLERANCE_S is stale (the model or its input changed after the
-    data was written: rerun the models, which rewrites the files); a failing check is stale or wrong data. No file: no check."""
+    The data is stale when the sha256 of an input differs from the record `freshness.sha256.json` written with the data, or the
+    record is missing (tools/freshness.py; file dates are not compared). A failing check is stale or wrong data. No file: no check."""
     f = adir / FRESHNESS
     if not f.is_file():
         return []
     cfg = yaml.safe_load(f.read_text()) or {}
-    glob = lambda pats: sorted({p.resolve() for g in pats for p in adir.glob(g) if p.is_file()})  # noqa: E731
-    data, inputs = glob(cfg.get("data", [])), glob(cfg.get("inputs", []))
-    out: list[str] = []
-    if data and inputs:
-        newest = max(inputs, key=lambda p: p.stat().st_mtime)
-        for d in data:
-            if d.stat().st_mtime + MTIME_TOLERANCE_S < newest.stat().st_mtime:
-                out.append(f"{d.relative_to(REPO)} is older than its input {newest.relative_to(REPO)}")
+    out: list[str] = fr.problems(adir, REPO)
     cmd = cfg.get("check")
     if run_check and cmd:
         argv = [sys.executable if a == "python3" else a for a in shlex.split(cmd)]
@@ -348,9 +341,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=str(REPO / "reports"), help="output directory")
     ap.add_argument("--no-template", action="store_true", help="draw the deck on the default layout, not on the template named in deck.yaml")
     ap.add_argument("--allow-stale", action="store_true",
-                    help="build even when a data file is older than its inputs or a model check fails, with STALE on the title slide and "
+                    help="build even when an input differs from the record of the data or a model check fails, with STALE on the title slide and "
                          "the first page of the report (without it the build stops)")
-    ap.add_argument("--no-model-check", action="store_true", help="skip the model check of freshness.yaml (the file dates are still compared)")
+    ap.add_argument("--no-model-check", action="store_true", help="skip the model check of freshness.yaml (the input hashes are still compared)")
     a = ap.parse_args(argv)
 
     adir = Path(a.analysis_dir).resolve()

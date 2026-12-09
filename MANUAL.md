@@ -88,8 +88,10 @@ Convention: [`analysis/README.md`](analysis/README.md).
   `analysis/31_power/build/whatif/` and printed beside the committed result; `--check` never writes. See that runbook's "What if".
 - `tools/where.py ANALYSIS NUMBER` (or `--slide N`, `--build`) traces a printed number or a slide to its data key, the model line that writes it and
   its inputs; `--build` writes `build/sources.csv` (`figures.py` does it with the deck). Tested by `tests/test_where.py`.
-- `build_report.py` reads an analysis's `freshness.yaml` (data, inputs, check): stale data (a data file older than its inputs, or a failing check)
-  stops the build; `--allow-stale` stamps STALE on the title slide and the report, `--no-model-check` skips the check, `--no-template`
+- `build_report.py` reads an analysis's `freshness.yaml` (data, inputs, check): stale data (an input whose sha256 differs from the record
+  `freshness.sha256.json` written with the data, or no record, or a failing check; file dates are not compared, so a checkout or
+  `touch` is no false alarm; the shared helper is `tools/freshness.py write|check ANALYSIS`, and an analysis's full run writes the
+  record) stops the build; `--allow-stale` stamps STALE on the title slide and the report, `--no-model-check` skips the check, `--no-template`
   draws the deck on the default layout when the template (untracked, `reports/templates/`) is missing.
 - `./run tools/build_report.py analysis/NN_name [--targets NAME] [--check]` builds three files:
   `reports/NN_name.pdf`, `reports/NN_name.pptx` and `reports/NN_name_ppt.pdf` (the slides as a

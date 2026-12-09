@@ -37,6 +37,9 @@ moved) and a few when an input moves the powers (the FPGA's static current follo
 steps shrink by the junction's rounding to 0.1 C). If a change to a model makes a power depend on the local temperature again,
 the passes continue up to --max-iter (default 8) and the command fails when the files are still changing, printing which.
 
+A whole run (no --from, no --set) also writes `freshness.sha256.json`: the sha256 of every input named in freshness.yaml, which
+tools/build_report.py compares with the inputs now (content, not file dates) to tell stale data.
+
 Each model is run as the runbook runs it: `python3 analysis/31_power/NAME.py`, which writes its output. The footprint
 positions and the board geometry (`thermal.py --geom`, `temperature_audit.py --geom`) need pcbnew and are read only when
 the board changes; this command does not run them.
@@ -52,6 +55,7 @@ import time
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+import freshness  # noqa: E402
 import whatif  # noqa: E402
 
 PRE = ["consumers", "currents"]
@@ -141,6 +145,9 @@ def main(argv=None):
         for name in EVALUATIONS:
             if name in last:
                 print(f"\n== {name}\n{last[name].rstrip()}")
+    if not sets and not skip:
+        # the record of the inputs' sha256 the data was just computed from (tools/freshness.py; the build compares content, not dates)
+        print(f"  {freshness.write_record(HERE).relative_to(ROOT)} written")
     print("run: done")
     return 0
 
