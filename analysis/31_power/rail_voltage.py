@@ -45,12 +45,17 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT / "tools"))
+import whatif  # noqa: E402
+
+whatif.early(__doc__)
 import consumers as _consumers  # noqa: E402
 import netlist  # noqa: E402
 
-OUT = HERE / "sim" / "rail_voltage.json"
-CSV = HERE / "rail_voltage.csv"
-SIM = HERE / "sim"
+DATA = whatif.data_dir(HERE)                 # HERE, or the scratch folder of a `--set` run (tools/whatif.py)
+OUT = DATA / "sim" / "rail_voltage.json"
+CSV = DATA / "rail_voltage.csv"
+SIM = DATA / "sim"
 CASES = ("ambient", "local_typ", "local_worst")
 ALL_CASES = ("typ",) + CASES
 
@@ -446,12 +451,33 @@ def build():
     return evaluate()
 
 
+def csv_text(d):
+    import io  # noqa: PLC0415
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=CSV_FIELDS, lineterminator="\n")
+    w.writeheader()
+    w.writerows(csv_rows(d))
+    return buf.getvalue()
+
+
+def headlines(d):
+    out = []
+    for n, rc in d["rails"].items():
+        c = rc["cases"]
+        out += [(f"{n}: typical", rc["typ"], "V"), (f"{n}: lowest, worst board", c["local_worst"]["min"], "V"),
+                (f"{n}: highest, worst board", c["local_worst"]["max"], "V")]
+    out.append(("rows of the table", len(d["rows"]), "rows"))
+    out.append(("rows with a crossing", len(d["crossings"]), "rows"))
+    for c in d["crossings"]:
+        out.append((f"crossing: {c['rail']} {c['ref']}", c["verdict"], ""))
+    return out
+
+
+def main(argv=None):
+    a = whatif.parser(__doc__).parse_args(argv)
+    return whatif.run(a, name="rail_voltage", here=HERE, build=build, check=check, headlines=headlines,
+                      files=lambda d: {OUT: whatif.dumps(d), CSV: csv_text(d)}, show=show)
+
+
 if __name__ == "__main__":
-    d = build()
-    OUT.write_text(json.dumps(d, indent=1, sort_keys=True, default=str) + "\n")
-    write_csv(d)
-    if "--show" in sys.argv:
-        show(d)
-    if "--check" in sys.argv:
-        check(d)
-        print("rail_voltage: check ok")
+    sys.exit(main())

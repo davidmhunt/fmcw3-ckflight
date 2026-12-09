@@ -45,16 +45,20 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
+import whatif  # noqa: E402
+
+whatif.early(__doc__)
 import bucks as B  # noqa: E402
 import datasheet as DS  # noqa: E402
 import netlist  # noqa: E402
 
 NL = B.NL
-OUT = HERE / "sim" / "input12v.json"
-LOADS = HERE / "sim" / "loads.json"
-REGS = HERE / "sim" / "regulators.json"
-POS = HERE / "sim" / "part_positions.json"
-AUDIT = HERE / "temperature_audit.csv"
+DATA = whatif.data_dir(HERE)                 # HERE, or the scratch folder of a `--set` run (tools/whatif.py)
+OUT = DATA / "sim" / "input12v.json"
+LOADS = DATA / "sim" / "loads.json"
+REGS = DATA / "sim" / "regulators.json"
+POS = DATA / "sim" / "part_positions.json"
+AUDIT = DATA / "temperature_audit.csv"
 
 RAIL = "/power/12V"
 VIN_MIN, VIN_TYP, VIN_MAX = B.VIN_MIN, B.VIN_TYP, B.VIN_MAX
@@ -611,25 +615,29 @@ def show(d):
     print("reverse:", fa["reverse"]["verdict"])
 
 
+def headlines(d):
+    s = d["summary"]
+    out = []
+    for r, c in s["input_c"].items():
+        out += [(f"{r}: input capacitance, minimum shown", c["min_uF"], "uF"), (f"{r}: recommended", c["rec_uF"], "uF"),
+                (f"{r}: meets the recommendation at the worst case", c["meets_worst"], "")]
+    t = s["rail_total_uF"]
+    h = s["hot_plug"]
+    out += [("rail input capacitance, typical", t["typ"], "uF"), ("rail input capacitance, minimum shown", t["min"], "uF"),
+            ("hot plug: energy bound (R = 0)", h["bound_v"], "V"), ("hot plug: constant-capacitance bound", h["bound_linear_v"], "V"),
+            ("hot plug: central estimate", h["estimate_central_v"], "V"), ("hot plug: estimate, lowest cable", h["estimate_range_v"][0], "V"),
+            ("hot plug: estimate, highest cable", h["estimate_range_v"][1], "V"),
+            ("series resistance that holds the peak at 24 V", h["r_for_24v_ohm"], "ohm"),
+            ("rating short of twice the maximum input", s["rating_vs_twice"]["short_by_v"], "V"),
+            ("lowest over-voltage limit on the 12 V net", s["lowest_forward_limit"]["v"], "V"), ("  part", s["lowest_forward_limit"]["part"], ""),
+            ("reversed adapter: excess over the LMR51420 minimum", s["reverse_excess_v"], "V")]
+    return out
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true", help="fail when sim/input12v.json is not what this run computes")
-    ap.add_argument("--show", action="store_true")
-    args = ap.parse_args(argv)
-    d = build()
-    text = json.dumps(d, indent=1, sort_keys=True, default=str) + "\n"
-    if args.check:
-        check(d)
-        if not OUT.exists() or OUT.read_text() != text:
-            print(f"{OUT.relative_to(ROOT)} is stale: run without --check")
-            return 1
-        print(f"{OUT.relative_to(ROOT)} up to date; input12v: check ok")
-    else:
-        OUT.write_text(text)
-        print(f"wrote {OUT.relative_to(ROOT)}")
-    if args.show:
-        show(d)
-    return 0
+    a = whatif.parser(__doc__).parse_args(argv)
+    return whatif.run(a, name="input12v", here=HERE, build=build, check=check, headlines=headlines,
+                      files=lambda d: {OUT: whatif.dumps(d)}, show=show)
 
 
 if __name__ == "__main__":

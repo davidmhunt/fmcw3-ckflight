@@ -59,13 +59,17 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
+import whatif  # noqa: E402
+
+whatif.early(__doc__)
 import currents  # noqa: E402
 import datasheet as DS  # noqa: E402
 import limits as _limits  # noqa: E402
 import netlist  # noqa: E402
 
-OUT = HERE / "sim" / "loads.json"
-VCCINT = HERE / "sim" / "vccint.json"
+DATA = whatif.data_dir(HERE)                 # HERE, or the scratch folder of a `--set` run (tools/whatif.py)
+OUT = DATA / "sim" / "loads.json"
+VCCINT = DATA / "sim" / "vccint.json"
 
 NL = netlist.read()
 VIN = currents.V12_TYP                         # V, /power/12V nominal (REQ-06 12 V +-5 %)
@@ -75,13 +79,18 @@ VREF = currents.VREF_LMR                       # V, ti-lmr51420 p5 Vfb typ
 # feedback dividers (top, bottom) of the three bucks, from the netlist
 DIVIDERS = {"1V0": ("R32", "R33"), "3V8": ("R34", "R35"), "5V6": ("R36", "R37")}
 L_NOM_UH = round(netlist.henries(NL.value("L5")) * 1e6, 6)      # "33u (APS0650M330A)"
-assert all(round(netlist.henries(NL.value(r)) * 1e6, 6) == L_NOM_UH for r in ("L5", "L6", "L7"))
+assert all(round(netlist.henries(NL.value(r)) * 1e6, 6) == L_NOM_UH for r in ("L5", "L6", "L7")), \
+    "the three bucks share one inductor value in this model: set L5, L6 and L7 together (`--set L5..L7=4.7u`)"
 L_DROP = 0.20                  # inductance 20 % low
 FSW = {"500 kHz": 500e3, "1.1 MHz": 1.1e6}
 
-# APS0650M330A, coilank-aps-series-datasheet PDF page 6 (datasheet.py)
-INDUCTOR = dict(part="APS0650M330A", manifest_id=DS.IND, page=6,
-                L_uH=DS.IND_L_UH, dcr_ohm=DS.IND_DCR_MAX, irms_a=DS.IND_IRMS, isat_a=DS.IND_ISAT)
+# The APS0650 row of the netlist's inductance, coilank-aps-series-datasheet PDF page 6 (datasheet.py; 33 uH is the APS0650M330A
+# fitted today). A value with no row of the sheet stops the build: the inductor's DCR, Irms and Isat come from that row, not
+# from the 33 uH part (ana-12 step 7: `--set L5..L7=4.7u` takes the APS0650M4R7A row).
+if L_NOM_UH not in DS.APS0650:
+    raise SystemExit(f"loads: no APS0650 row for {L_NOM_UH:g} uH (coilank p6 lists {sorted(DS.APS0650)} uH)")
+_ROW = DS.APS0650[L_NOM_UH]
+INDUCTOR = dict(part=_ROW[0], manifest_id=DS.IND, page=6, L_uH=L_NOM_UH, dcr_ohm=_ROW[1], irms_a=_ROW[2], isat_a=_ROW[3])
 PEAK_FRAC, DC_FRAC = DS.PEAK_FRAC, DS.DC_FRAC
 LMR_RATING_A = DS.LMR_I_RATING             # ti-lmr51420 p1: 2 A converter
 LMR_ILIM = DS.LMR_ILIM                     # IHS_PK(OC), p5
@@ -278,7 +287,9 @@ def check(d):
         assert r["dc_typ_a"] <= r["dc_max_a"], rail
         assert r["dc_typ_with_floor_a"] >= r["dc_typ_a"] and r["dc_max_with_floor_a"] >= r["dc_max_a"], rail
         assert r["peak_worst_a"] >= r["dc_max_with_floor_a"], rail
-    assert abs(d["limits"]["peak_a"] - 2.118) < 1e-3 and abs(d["limits"]["dc_a"] - 1.5467) < 1e-3
+    ind = d["inductor"]       # the pass marks follow the inductor row of the sheet (33 uH today: 2.118 A and 1.547 A)
+    assert abs(d["limits"]["peak_a"] - PEAK_FRAC * ind["isat_a"]) < 1e-9
+    assert abs(d["limits"]["dc_a"] - min(DC_FRAC * ind["irms_a"], LMR_RATING_A)) < 1e-9
     assert d["peak_max_a"] == max(r["peak_worst_a"] for r in d["rails"].values())
     for x in d["budget"].values():
         for w in x.values():
@@ -310,11 +321,28 @@ def show(d):
     print(f"aps0650_ok = {d['aps0650_ok']}  peak_max_a = {d['peak_max_a']:.3f}  dc_max_a = {d['dc_max_a']:.3f}")
 
 
+def headlines(d):
+    out = [("inductor (APS0650 row)", d["inductor"]["part"], ""), ("peak limit, 60 % of Isat", d["limits"]["peak_a"], "A"),
+           ("DC limit", d["limits"]["dc_a"], "A")]
+    for rail, r in d["rails"].items():
+        out += [(f"{rail}: DC load, typical", r["dc_typ_with_floor_a"], "A"), (f"{rail}: DC load, maximum", r["dc_max_with_floor_a"], "A"),
+                (f"{rail}: inductor ripple, 1.1 MHz", r["ripple_pp_a"]["1.1 MHz"], "A pp"), (f"{rail}: peak, worst", r["peak_worst_a"], "A"),
+                (f"{rail}: peak within the pass mark", r["peak_ok"], ""), (f"{rail}: DC within the pass mark", r["dc_ok"], "")]
+    for w in ("typ", "max"):
+        b = d["budget"]["with_floor"][w]
+        out += [(f"12 V input, {w}: current at 12 V", b["i12_mA"], "mA"), (f"12 V input, {w}: current at {d['vin_min_v']} V", b["i12_at_min_supply_mA"], "mA"),
+                (f"12 V input, {w}: power", b["p12_W"], "W"), (f"12 V input, {w}: buck input power", b["p_bucks_in_W"], "W")]
+    out += [("FB11 margin at the lowest input", d["fb11"]["margin_mA"], "mA"), ("all three inductors pass", bool(d["aps0650_ok"]), "")]
+    for ldo, v in d["ldo_loads_mA"].items():
+        out.append((f"{ldo}: load, maximum with the PA floor", v["max_with_floor"], "mA"))
+    return out
+
+
+def main(argv=None):
+    a = whatif.parser(__doc__).parse_args(argv)
+    return whatif.run(a, name="loads", here=HERE, build=build, check=check, headlines=headlines,
+                      files=lambda d: {OUT: whatif.dumps(d)}, show=show)
+
+
 if __name__ == "__main__":
-    d = build()
-    OUT.write_text(json.dumps(d, indent=1, sort_keys=True) + "\n")
-    if "--show" in sys.argv:
-        show(d)
-    if "--check" in sys.argv:
-        check(d)
-        print("loads: check ok")
+    sys.exit(main())

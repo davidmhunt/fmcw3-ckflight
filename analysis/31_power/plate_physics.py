@@ -23,11 +23,16 @@ Constants (each with its source):
   JEDEC_HIGHK JESD51-7 high-K board: 76.2 x 114.3 mm, 1.6 mm FR-4, two 35 um internal planes
 """
 import math
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools"))
+import whatif  # noqa: E402  (`--set h=7`: the film coefficient of one run, ana-12 step 7)
 
 K_CU = 385.0
 K_FR4 = 0.3
 T_PLATING = 18e-6
-H_AIR = 10.0
+H_AIR = whatif.number("h", 10.0)
 H_SENS = (7.0, 15.0)
 H_JEDEC = 10.0
 LOCAL_R_MM = (3, 5)    # the F.Cu fill of a pad's own net around the pad, clipped to these radii

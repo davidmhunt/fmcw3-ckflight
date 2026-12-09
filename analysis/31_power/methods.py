@@ -379,7 +379,7 @@ def make_pictures(C):
             refs += [x for x in r["line_refs"].split(";")[:3] if x in g["by_ref"] and g["by_ref"][x]["pads"]]
     refs = list(dict.fromkeys(refs))[:14]
     out["m5"] = pic.board_picture(pcb, refs, C.BUILD / "m_board_audit.png", C.BUILD / "geom",
-                                  title="Top view: parts of the lines outside the goal range (-40 to 85 C) or with no rating")
+                                  title=f"Top view: parts of the lines outside the goal range ({C.AMB_GOAL_RANGE}) or with no rating")
     out["m5_refs"] = refs
     labels = {"V1": "adapter behind CON2", "Lcable": "lead of CON2", "Rcable": "contact of CON2"}
     out["jack"] = pic.circuit_diagram(C.HERE / "sim" / "hotplug_jack.cir", C.BUILD / "m_circuit_jack.png", labels,
@@ -444,7 +444,7 @@ def group_rail_loads(C, pic, pos):
         ["Method", "Walk the netlist from each source through beads and 0 ohm links to every part it feeds; one row per part and supply path, each with a datasheet page or its calculation; sum per rail."],
         ["Parts included", f"The bead FB11, the bucks U17 to U19 and the regulators U20 to U25 and U39 as sources (boxed); {len(unk)} load rows for every part they feed."],
         ["Inputs", "Today's netlist; datasheet current per part and page; the FPGA core from the firmware's routed power report; the buck efficiency curves."],
-        ["Conditions", f"Typical and maximum column per row; 12 V input {C.F['v_min']} to {C.F['v_max']} V; the PA at its 22 dBm current ({C.F['pa_floor_ma']} mA)."],
+        ["Conditions", f"Typical and maximum column per row; 12 V input {C.F['v_min']} to {C.F['v_max']} V; the PA at its {C.PA_DBM} current ({C.F['pa_floor_ma']} mA)."],
         ["Limits of the model", "The PA current at the required power is not on file, so the 5.6 V rail, the 12 V current and one regulator are lower bounds; the maximum column has every part at its maximum at once."]],
         "m_sch_sources.png", "The sources of the rails on the power sheet of the schematic.",
         "analysis/31_power/consumers.py, currents.py, loads.py; sim/consumers.json, currents.json, loads.json")]
@@ -455,7 +455,7 @@ def group_rail_loads(C, pic, pos):
         ("Inputs", ["Netlist: every part on each rail, found by walking through beads and 0 ohm links",
                     f"Datasheet current per part, typical and maximum, with its page ({n_how['datasheet']} rows); computed (Ohm's law, C V f) {n_how['computed']}; stated allowance {n_how['bound']}",
                     "FPGA core: the report's dynamic current plus the datasheet static current carried to the model's junction; the worst case 4 times the dynamic and 2 times the static (XPE not run)",
-                    f"PA at its 22 dBm current, {C.F['pa_floor_ma']} mA (the current at the required power is not on file)"]),
+                    f"PA at its {C.PA_DBM} current, {C.F['pa_floor_ma']} mA (the current at the required power is not on file)"]),
         ("Calculation", ["Per rail: typical and maximum = sum of the load rows",
                          "A regulator passes its load plus its ground current back to its input rail",
                          "Buck input power = output power / efficiency (the 1.1 MHz curves of the sheet, p.7) + inductor current squared x its resistance, once",
@@ -469,8 +469,8 @@ def group_rail_loads(C, pic, pos):
                 "note": f"Every rail is inside its limit; the 5.6 V rail and the 12 V current rest on the PA floor (columns without it leave the PA out). The load against each regulator's rating and the 12 V current are on slide {pos['rest']}.",
                 "sources": "analysis/31_power/sim/loads.json, currents.json, consumers.json"})
     out.append(steps(tag, "Rail loads: how to run it and view the results", [
-        {"head": "Rerun the loads", "cmd": "./run python3 analysis/31_power/loads.py --show",
-         "why": "Reads sim/currents.json and writes sim/loads.json. After a netlist change run consumers.py, vccint.py and currents.py first, the same way (each with --show)."},
+        {"head": "Rerun the loads", "cmd": "./run python3 analysis/31_power/loads.py",
+         "why": "Reads sim/currents.json, writes sim/loads.json, prints its table; --set load.U14=+20% is a what-if (committed data untouched). After a netlist change run run.py."},
         {"head": "View the results", "cmd": "./run python3 -m json.tool analysis/31_power/sim/loads.json",
          "why": "The per-part rows are in sim/currents.json (rows) and the per-rail sums in sim/loads.json (rails, budget); the Backup table and this slide's table are drawn from them."},
         {"head": "Check the headline", "cmd": f"{TEST_POWER} -k \"hand_sum or rail_membership or pass_through\"",
@@ -486,7 +486,7 @@ def group_bucks(C, pic, pos):
     out = [what(tag, "Bucks: what was done", [
         ["Question", "Do the three buck converters keep their on-time, ripple, peak current and output ripple inside the sheet's limits over the input and frequency range?"],
         ["Method", "The LMR51420 datasheet equations at every corner: on-time, fold-back input voltage, inductor ripple ratio, peak against saturation and the current limit, output ripple."],
-        ["Parts included", "Converters U17 (1.0 V), U18 (3.8 V) and U19 (5.6 V), their inductors L5 to L7 (33 uH) and output capacitors (boxed)."],
+        ["Parts included", f"Converters U17 (1.0 V), U18 (3.8 V) and U19 (5.6 V), their inductors L5 to L7 ({C.L_FIT}) and output capacitors (boxed)."],
         ["Inputs", "Netlist (dividers, inductor, capacitors); sheet limits with page; the loads of method 1; the DC-bias curve of the 10 uF capacitor; the local temperature of each part."],
         ["Conditions", f"Input {C.F['v_min']} to {C.F['v_max']} V; frequency {lmr['fsw']['Y']['min'] / 1e6:g} to {lmr['fsw']['Y']['max'] / 1e6:g} MHz; reference {lmr['vfb']['min']} to {lmr['vfb']['max']} V; dividers 1 % with drift; inductor 33 uH +-20 %."],
         ["Limits of the model", "The minimum on-time is a typical value only; the inductor's saturation has no tolerance; loop stability cannot be shown (the TI model is encrypted); only the 10 uF capacitors have a bias curve."]],
@@ -496,7 +496,7 @@ def group_bucks(C, pic, pos):
         ("Inputs", [f"Input voltage {C.F['v_min']}, 12.0 and {C.F['v_max']} V",
                     f"Switching frequency {lmr['fsw']['Y']['min'] / 1e6:g}, {lmr['fsw']['Y']['typ'] / 1e6:g} and {lmr['fsw']['Y']['max'] / 1e6:g} MHz (the 1.1 MHz variant)",
                     f"Output voltage from the reference and the divider: {bs['1V0']['vout_v']:.3f}, {bs['3V8']['vout_v']:.3f} and {bs['5V6']['vout_v']:.3f} V",
-                    f"Inductor 33 uH +-20 %, saturation {C.isat:.2f} A; output capacitors derated for DC bias, tolerance and class"]),
+                    f"Inductor {C.L_FIT} +-20 %, saturation {C.isat:.2f} A; output capacitors derated for DC bias, tolerance and class"]),
         ("Equations", [f"On-time = Vout / (Vin fsw), against the {lmr['ton_min_s'] * 1e9:.0f} ns minimum; fold-back at Vin = Vout / (tON_MIN fsw)",
                        "Ripple current = (Vin - Vout) Vout / (L fsw Vin); ratio = ripple / 2 A, asked 20 to 60 %",
                        f"Peak = load + ripple / 2, against the {C.isat:.2f} A saturation and the {lmr['ilim']['min']:.1f} to {lmr['ilim']['max']:.1f} A current limit",
@@ -518,7 +518,7 @@ def group_bucks(C, pic, pos):
         f"Output ripple is at most {max(bs[r]['dv_worst_mv'] for r in C.RAILS):.1f} mV; the ripple that reaches the loads is the supply-noise analysis."],
         "analysis/31_power/sim/bucks.json (peak, output_ripple)"))
     out.append(steps(tag, "Bucks: how to run it and view the results", [
-        {"head": "Rerun the buck model", "cmd": "./run python3 analysis/31_power/bucks.py --show",
+        {"head": "Rerun the buck model", "cmd": "./run python3 analysis/31_power/bucks.py",
          "why": "Reads sim/loads.json, local_temperature.csv and the netlist; writes sim/bucks.json and prints a table per rail; add --check for the model's own checks."},
         {"head": "View the results", "cmd": "./run python3 -m json.tool analysis/31_power/sim/bucks.json",
          "why": "rails[rail] holds on_time, ripple, peak and output_ripple; options holds the inductor and variant options; cannot_show lists what the sheet does not allow. The charts of this section are drawn by methods.py."},
@@ -569,7 +569,7 @@ def group_regulators(C, pic, pos):
         f"Headroom is on slide {pos['head']} and the output capacitance on slide {pos['caps']}: not drawn again here."],
         "analysis/31_power/sim/regulators.json (summary, dissipation)"))
     out.append(steps(tag, "Regulators: how to run it and view the results", [
-        {"head": "Rerun the regulator model", "cmd": "./run python3 analysis/31_power/regulators.py --show",
+        {"head": "Rerun the regulator model", "cmd": "./run python3 analysis/31_power/regulators.py",
          "why": "Reads sim/bucks.json, sim/loads.json, local_temperature.csv, the DC-bias CSV and the netlist; writes sim/regulators.json and prints a table per regulator."},
         {"head": "View the results", "cmd": "./run python3 -m json.tool analysis/31_power/sim/regulators.json",
          "why": "summary holds the figures of the Backup table; regulators[ref] holds headroom, load_check, dissipation and capacitance with each source page; options holds the U21 capacitor options."},
@@ -588,7 +588,7 @@ def group_thermal(C, pic, pos):
         ["Question", f"How hot does each power part run at {C.F['t_hot']} C and at {C.F['t_hot_goal']} C ambient in still air, with the board's own heating?"],
         ["Method", "Every hot part is a heat source on one copper plate of the board's area: the plate spreads each part's heat, the film coefficient sets the board's rise, and each part adds its package path."],
         ["Parts included", f"The {C.F['n_parts']} parts marked on the board: PA U14, ADC U8, FPGA U30, regulators U20 to U25 and U39, converters U17 to U19."],
-        ["Inputs", "Powers from methods 1 to 3 (the PA at its 22 dBm current less the RF leaving at the SMA); board outline and copper fills read from the PCB (pcbnew, read only); theta and junction limits per part."],
+        ["Inputs", f"Powers from methods 1 to 3 (the PA at its {C.PA_DBM} current less the RF leaving at the SMA); board outline and copper fills read from the PCB (pcbnew, read only); theta and junction limits per part."],
         ["Conditions", f"Typical: all ground fills, h = {C.F['h_main']} W/m2K. Worst: maximum powers, the L2 and L5 planes only, h = {C.F['h_sens_lo']} to {C.F['h_sens_hi']}; ambient {C.F['t_hot']} and {C.F['t_hot_goal']} C."],
         ["Limits of the model", "Still air, no enclosure or airflow; the plate is a circle of the board's area with each coupling taken from the centre; junctions above about 150 C are not predictions; heat leaves only through the copper and the two faces."]],
         "m_board_hot.png", "Top view of the board: the parts of the model in red.",
@@ -611,7 +611,7 @@ def group_thermal(C, pic, pos):
         "analysis/31_power/sim/thermal.json; analysis/31_power/plate_physics.py (the plate model)"))
     chart_dissipation(C)
     out.append({"layout": "figure", "title": "Thermal model: what each part dissipates", "tag": tag, "figure": "m_dissipation.png", "width": 7.4,
-                "bullets": [f"The PA dissipates {th['powers']['typ']['p_w']['U14']:.1f} W at its 22 dBm current (the supply power less the RF at the SMA): the largest by far.",
+                "bullets": [f"The PA dissipates {th['powers']['typ']['p_w']['U14']:.1f} W at its {C.PA_DBM} current (the supply power less the RF at the SMA): the largest by far.",
                             "Regulators dissipate the drop between their input and output: "
                             + " and ".join(sorted(C.REG_ORDER, key=lambda r: -th["powers"]["max"]["p_w"][r])[:2]) + " carry the most."],
                 "sources": "analysis/31_power/sim/thermal.json (powers)"})
@@ -623,7 +623,7 @@ def group_thermal(C, pic, pos):
     out.append(steps(tag, "Thermal model: how to run it and view the results", [
         {"head": "Read the board (only when the board changes)", "cmd": "./run --native python3 -I analysis/31_power/thermal.py --geom",
          "why": "Reads kicad/fmcw3.kicad_pcb with pcbnew, read only, into sim/thermal_geom.json (outline, copper fills, part positions)."},
-        {"head": "Rerun the model and view the table", "cmd": "./run python3 analysis/31_power/thermal.py --show",
+        {"head": "Rerun the model and view the table", "cmd": "./run python3 analysis/31_power/thermal.py",
          "why": "About 30 s. Writes sim/thermal.json (cases, cooling, powers, pa_current_limit_ma) and prints Tj and margin per part. The board picture of this section: ./run --native uv run python tools/pictures.py board kicad/fmcw3.kicad_pcb OUT.png U14 U22"},
         {"head": "Check the headline", "cmd": f"{TEST_POWER} -k \"thermal or plate or ep_path or corr_path or junction or pa_current\"",
          "why": "The plate against a second solver, the board rise, the part powers, the via and JEDEC corrections, the film coefficient that meets U22's limit and the PA current limit, each by hand."}],
@@ -639,7 +639,7 @@ def group_audit(C, pic, pos, refs):
     out = [what(tag, "Temperature audit: what was done", [
         ["Question", "Is every fitted part used inside the temperature range of its datasheet, at the temperature it will actually have?"],
         ["Method", "One row per BOM line: its rated range and where it comes from, its local temperature, the class limits (capacitor dielectric, resistor power and drift, bead and inductor current at temperature), then a verdict at four conditions."],
-        ["Parts included", f"All {C.n_lines} fitted BOM lines ({n_parts} parts, {len(cls)} classes). The board picture marks the lines outside the goal range (-40 to 85 C) or with no rating."],
+        ["Parts included", f"All {C.n_lines} fitted BOM lines ({n_parts} parts, {len(cls)} classes). The board picture marks the lines outside the goal range ({C.AMB_GOAL_RANGE}) or with no rating."],
         ["Inputs", "The final parts list and decisions, the netlist, the datasheet of each line (id and page), the thermal results and the part positions read from the board."],
         ["Conditions", f"Ambient {C.F['t_cold']} and {C.F['t_hot']} C (required), {C.F['t_cold_goal']} and {C.F['t_hot_goal']} C (goal); local temperature typical and worst case."],
         ["Limits of the model", f"{basis['jlc']} lines are rated from the JLC page only and {basis['none']} has no rating on file (each a finding); the local temperature has the limits of the thermal model (still air)."]],
@@ -667,7 +667,7 @@ def group_audit(C, pic, pos, refs):
                             f"The lines outside the goal range are individual parts: the jack, the card socket, the switches, U45 and Y1 (slide {pos['outside']})."],
                 "sources": "analysis/31_power/temperature_audit.csv"})
     out.append(steps(tag, "Temperature audit: how to run it and view the results", [
-        {"head": "Rerun the audit", "cmd": "./run python3 analysis/31_power/temperature_audit.py --show",
+        {"head": "Rerun the audit", "cmd": "./run python3 analysis/31_power/temperature_audit.py",
          "why": "Writes temperature_audit.csv and local_temperature.csv (which bucks.py and regulators.py read) and prints a line per BOM line. The part positions: add --geom with ./run --native -I."},
         {"head": "View the results", "cmd": "libreoffice --calc analysis/31_power/temperature_audit.csv",
          "why": "One row per BOM line: rating, source page, local temperatures, class checks, verdicts and finding id. The charts of this section: methods.py; the Backup table groups it by class."},
@@ -719,7 +719,7 @@ def group_hotplug(C, pic, pos, peaks):
                 "note": f"The bound with no lead resistance is {hp['headline']['bound_v']:.0f} V; {hp['headline']['r_for_24v_ohm']:.2f} ohm in series holds the peak at 24 V. Limits: jack {lim['jack_v']:.0f} V, capacitors {lim['cap_v']:.0f} V, TPS7A49 {lim['u21_v']:.0f} V, LMR51420 {lim['buck_v']:.0f} V.",
                 "sources": "analysis/31_power/sim/input12v.json (hot_plug)"})
     out.append(steps(tag, "12 V input: how to run it and view the results", [
-        {"head": "Rerun the model and rewrite the circuits", "cmd": "./run python3 analysis/31_power/input12v.py --show && ./run python3 analysis/31_power/hotplug_circuit.py",
+        {"head": "Rerun the model and rewrite the circuits", "cmd": "./run python3 analysis/31_power/input12v.py && ./run python3 analysis/31_power/hotplug_circuit.py",
          "why": "input12v.py writes sim/input12v.json (the peaks, the bound, the options); hotplug_circuit.py writes sim/hotplug_jack and hotplug_input as .cir and .asc (--check compares them to what the model writes)."},
         {"head": "Open the circuit in LTspice", "cmd": "./run --sim-gui ltspice analysis/31_power/sim/hotplug_input.asc",
          "why": "Starts LTspice through tools/sim_gui_ltspice.sh on your X11 desktop; press Run for the transient and probe the node. The .cir beside it is the same circuit; hotplug_jack.asc is the jack node."},

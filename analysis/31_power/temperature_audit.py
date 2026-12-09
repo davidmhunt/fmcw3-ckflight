@@ -52,17 +52,26 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
+import whatif  # noqa: E402
+
+whatif.early(__doc__, extra=(("--geom", "read the footprint positions with pcbnew (needs ./run --native python3 -I)"),))
 import datasheet as DSH  # noqa: E402   (the constants of datasheet.py; DS below is the string "datasheet")
+import limits as _limits  # noqa: E402
 import netlist as N  # noqa: E402
 
 PCB = ROOT / "kicad" / "fmcw3.kicad_pcb"
-POS = HERE / "sim" / "part_positions.json"
-OUT_AUDIT = HERE / "temperature_audit.csv"
-OUT_LOCAL = HERE / "local_temperature.csv"
+DATA = whatif.data_dir(HERE)                 # HERE, or the scratch folder of a `--set` run (tools/whatif.py)
+POS = DATA / "sim" / "part_positions.json"
+OUT_AUDIT = DATA / "temperature_audit.csv"
+OUT_LOCAL = DATA / "local_temperature.csv"
 FINAL = ROOT / "parts" / "final_parts.csv"
 DECISIONS = ROOT / "parts" / "decisions.csv"
 
-T_COLD, T_HOT, T_COLD_GOAL, T_HOT_GOAL = 0.0, 70.0, -40.0, 85.0       # limits.yaml ambient_cold_c / ambient_hot_c
+# The ambient range is read from the limits (REQ-05: ambient_cold_c, ambient_hot_c and their goal values), never typed: it was
+# typed here (0, 70, -40, 85) until ana-12 step 7, so a changed requirement or `--set ambient=85` left the audit behind.
+_LIM = _limits.load()
+T_COLD, T_HOT = float(_limits.value(_LIM, "ambient_cold_c")), float(_limits.value(_LIM, "ambient_hot_c"))
+T_COLD_GOAL, T_HOT_GOAL = float(_limits.value(_LIM, "ambient_cold_c", True)), float(_limits.value(_LIM, "ambient_hot_c", True))
 
 # ------------------------------------------------------------------------------------------------ ratings (datasheets)
 # mpn -> (t_min, t_max, kind, source id, PDF page, basis, grade, what the number is). kind: ambient (TA), junction (TJ),
@@ -238,7 +247,7 @@ BUCK_INDUCTOR = {"U17": "L5", "U18": "L6", "U19": "L7"}
 
 
 def _sim(name):
-    return json.loads((HERE / "sim" / name).read_text())
+    return json.loads((DATA / "sim" / name).read_text())
 
 
 def rail_max_voltages():
@@ -800,31 +809,56 @@ def _csv(cols, rows):
     return buf.getvalue()
 
 
+def snapshot(texts):
+    """The two CSV files as lists of rows (strings), for the table and the committed-beside-new comparison."""
+    return {"audit": list(csv.DictReader(io.StringIO(texts[OUT_AUDIT.name]))),
+            "local": list(csv.DictReader(io.StringIO(texts[OUT_LOCAL.name])))}
+
+
+def headlines(s):
+    audit, local = s["audit"], s["local"]
+    rated = [r for r in audit if r["rated_min_c"] != ""]
+    n = lambda col, val: sum(r[col] == val for r in audit)          # noqa: E731
+    flags = lambda f: sum(f in r["flags"].split(";") for r in audit)  # noqa: E731
+    hot = max(local, key=lambda r: float(r["t_local_max_c"]))
+    hottest_typ = max(local, key=lambda r: float(r["t_local_typ_max_c"]))
+    out = [("fitted BOM lines", len(audit), "lines"), ("lines with a rated range", len(rated), "lines"),
+           ("lines outside their range at the ambient alone", n("ambient_only_70c", "outside"), "lines"),
+           ("lines outside their range at the goal ambient", n("ambient_only_goal", "outside"), "lines"),
+           ("lines outside their range, typical board", n("typical_70c", "outside"), "lines"),
+           ("lines outside their range, worst board", n("worst_70c", "outside"), "lines"),
+           ("hottest local temperature, worst board", float(hot["t_local_max_c"]), "C"), ("  part", hot["refdes"], ""),
+           ("hottest local temperature, typical board", float(hottest_typ["t_local_typ_max_c"]), "C"), ("  part", hottest_typ["refdes"], "")]
+    for f in ("OUT_AMBIENT", "OUT_TYP", "OUT_WORST", "COMMERCIAL", "NO_RATING", "POWER_OVER_RATING_70C", "POWER_OVER_AT_TYP_LOCAL",
+              "CURRENT_OVER_RATING_70C", "OVER_VOLTAGE", "POWER_UNKNOWN"):
+        out.append((f"lines flagged {f}", flags(f), "lines"))
+    return out
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser()
+    ap = whatif.parser(__doc__, extra=(("--geom", "read the footprint positions with pcbnew (needs ./run --native python3 -I)"),))
     ap.add_argument("--geom", action="store_true", help="read the footprint positions with pcbnew (sim/part_positions.json)")
-    ap.add_argument("--check", action="store_true", help="fail when the CSV files are not what this run computes")
-    ap.add_argument("--show", action="store_true")
     a = ap.parse_args(argv)
     if a.geom:
         POS.write_text(json.dumps(read_positions(), indent=1, sort_keys=True) + "\n")
         print(f"wrote {POS.relative_to(ROOT)}")
         return 0
-    rows, loc = build()
-    t_audit, t_local = _csv(AUDIT_COLS, rows), _csv(LOCAL_COLS, loc)
-    if a.check:
-        ok = OUT_AUDIT.exists() and OUT_AUDIT.read_text() == t_audit and OUT_LOCAL.exists() and OUT_LOCAL.read_text() == t_local
-        print("temperature_audit.csv and local_temperature.csv up to date" if ok else "stale: run without --check")
-        return 0 if ok else 1
-    OUT_AUDIT.write_text(t_audit)
-    OUT_LOCAL.write_text(t_local)
-    print(f"wrote {OUT_AUDIT.relative_to(ROOT)} ({len(rows)} lines) and {OUT_LOCAL.relative_to(ROOT)} ({len(loc)} refdes)")
-    if a.show:
-        for r in rows:
+
+    def show(d):
+        for r in d[0]:
             print(r["line_refs"][:22].ljust(22), r["mpn"][:22].ljust(22), r["rated_min_c"], r["rated_max_c"], "|", r["t_local_min_c"],
                   r["t_local_typ_max_c"], r["t_local_max_c"], "|", r["ambient_only_70c"], r["typical_70c"], r["worst_70c"], "|",
                   r["flags"], r["finding"])
-    return 0
+
+    def check(d):
+        rows, loc = d
+        assert rows and {r["refdes"] for r in loc} == set(N.read().comps), "local_temperature.csv does not cover every refdes"
+        assert all(float(r["t_local_min_c"]) <= float(r["t_local_max_c"]) for r in loc), "a part colder at its hot end than its cold end"
+        assert all(float(r["t_local_typ_max_c"]) <= float(r["t_local_max_c"]) + 0.05 for r in loc), "typical board hotter than the worst"
+        return True
+
+    return whatif.run(a, name="temperature_audit", here=HERE, build=build, check=check, headlines=headlines, snapshot=snapshot,
+                      files=lambda d: {OUT_AUDIT: _csv(AUDIT_COLS, d[0]), OUT_LOCAL: _csv(LOCAL_COLS, d[1])}, show=show)
 
 
 if __name__ == "__main__":

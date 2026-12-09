@@ -49,12 +49,18 @@ import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT / "tools"))
+import whatif  # noqa: E402
+
+whatif.early(__doc__, extra=(("--fetch", "refresh the report copy from the firmware repo with gh"),))
 import datasheet as DS  # noqa: E402
 
-RPT = HERE / "sim" / "fw_power_routed.rpt"
-OUT = HERE / "sim" / "vccint.json"
-THERMAL = HERE / "sim" / "thermal.json"
+DATA = whatif.data_dir(HERE)                 # HERE, or the scratch folder of a `--set` run (tools/whatif.py)
+RPT = DATA / "sim" / "fw_power_routed.rpt"
+OUT = DATA / "sim" / "vccint.json"
+THERMAL = DATA / "sim" / "thermal.json"
 
 REPO = "davidmhunt/fmcw3-ckflight-fw"
 RPT_PATH = "FMCW3.runs/impl_1/top_module_power_routed.rpt"
@@ -225,13 +231,24 @@ def fetch():
     print("fetched", RPT_PATH, "last commit", c, "(FW_COMMIT in this file:", FW_COMMIT + ")")
 
 
-if __name__ == "__main__":
-    if "--fetch" in sys.argv:
+def headlines(d):
+    e = d["estimate"]
+    return [("core current, typical (1V0 rail)", e["typ_mA"], "mA"), ("core current, maximum process", e["max_mA"], "mA"),
+            ("junction used, typical board", e["tj_c"]["typ"], "C"), ("junction used, worst board", e["tj_c"]["max"], "C"),
+            ("static current doubles every", e["static_law"]["doubling_c"], "C"),
+            ("static, typical process, at 100 C", e["static_law"]["typical_process_mA"]["100 C"], "mA"),
+            ("power-on minimum", e["power_on_min_mA"], "mA")]
+
+
+def main(argv=None):
+    ap = whatif.parser(__doc__, extra=(("--fetch", "refresh the report copy from the firmware repo with gh"),))
+    ap.add_argument("--fetch", action="store_true", help="refresh the report copy from the firmware repo (gh; needs a login)")
+    a = ap.parse_args(argv)
+    if a.fetch:
         fetch()
-    d = build()
-    OUT.write_text(json.dumps(d, indent=1, sort_keys=True) + "\n")
-    if "--show" in sys.argv:
-        show(d)
-    if "--check" in sys.argv:
-        check(d)
-        print("vccint: check ok")
+    return whatif.run(a, name="vccint", here=HERE, build=build, check=check, headlines=headlines,
+                      files=lambda d: {OUT: whatif.dumps(d)}, show=show)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

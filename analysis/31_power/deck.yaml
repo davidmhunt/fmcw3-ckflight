@@ -581,8 +581,8 @@ slides:
   steps:
   - n: 1
     head: Rerun the loads
-    cmd: ./run python3 analysis/31_power/loads.py --show
-    why: Reads sim/currents.json and writes sim/loads.json. After a netlist change run consumers.py, vccint.py and currents.py first, the same way (each with --show).
+    cmd: ./run python3 analysis/31_power/loads.py
+    why: Reads sim/currents.json, writes sim/loads.json, prints its table; --set load.U14=+20% is a what-if (committed data untouched). After a netlist change run run.py.
   - n: 2
     head: View the results
     cmd: ./run python3 -m json.tool analysis/31_power/sim/loads.json
@@ -642,7 +642,7 @@ slides:
   steps:
   - n: 1
     head: Rerun the buck model
-    cmd: ./run python3 analysis/31_power/bucks.py --show
+    cmd: ./run python3 analysis/31_power/bucks.py
     why: Reads sim/loads.json, local_temperature.csv and the netlist; writes sim/bucks.json and prints a table per rail; add --check for the model's own checks.
   - n: 2
     head: View the results
@@ -698,7 +698,7 @@ slides:
   steps:
   - n: 1
     head: Rerun the regulator model
-    cmd: ./run python3 analysis/31_power/regulators.py --show
+    cmd: ./run python3 analysis/31_power/regulators.py
     why: Reads sim/bucks.json, sim/loads.json, local_temperature.csv, the DC-bias CSV and the netlist; writes sim/regulators.json and prints a table per regulator.
   - n: 2
     head: View the results
@@ -767,7 +767,7 @@ slides:
     why: Reads kicad/fmcw3.kicad_pcb with pcbnew, read only, into sim/thermal_geom.json (outline, copper fills, part positions).
   - n: 2
     head: Rerun the model and view the table
-    cmd: ./run python3 analysis/31_power/thermal.py --show
+    cmd: ./run python3 analysis/31_power/thermal.py
     why: 'About 30 s. Writes sim/thermal.json (cases, cooling, powers, pa_current_limit_ma) and prints Tj and margin per part. The board picture of this section: ./run --native uv run python tools/pictures.py
       board kicad/fmcw3.kicad_pcb OUT.png U14 U22'
   - n: 3
@@ -820,7 +820,7 @@ slides:
   steps:
   - n: 1
     head: Rerun the audit
-    cmd: ./run python3 analysis/31_power/temperature_audit.py --show
+    cmd: ./run python3 analysis/31_power/temperature_audit.py
     why: 'Writes temperature_audit.csv and local_temperature.csv (which bucks.py and regulators.py read) and prints a line per BOM line. The part positions: add --geom with ./run --native -I.'
   - n: 2
     head: View the results
@@ -900,7 +900,7 @@ slides:
   steps:
   - n: 1
     head: Rerun the model and rewrite the circuits
-    cmd: ./run python3 analysis/31_power/input12v.py --show && ./run python3 analysis/31_power/hotplug_circuit.py
+    cmd: ./run python3 analysis/31_power/input12v.py && ./run python3 analysis/31_power/hotplug_circuit.py
     why: input12v.py writes sim/input12v.json (the peaks, the bound, the options); hotplug_circuit.py writes sim/hotplug_jack and hotplug_input as .cir and .asc (--check compares them to what the model
       writes).
   - n: 2

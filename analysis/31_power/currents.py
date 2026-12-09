@@ -36,13 +36,17 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
+import whatif  # noqa: E402
+
+whatif.early(__doc__)
 import datasheet as DS  # noqa: E402
 import limits as _limits  # noqa: E402
 import netlist  # noqa: E402
 import vccint as _vccint  # noqa: E402
 
-CONSUMERS = HERE / "sim" / "consumers.json"
-OUT = HERE / "sim" / "currents.json"
+DATA = whatif.data_dir(HERE)                 # HERE, or the scratch folder of a `--set` run (tools/whatif.py)
+CONSUMERS = DATA / "sim" / "consumers.json"
+OUT = DATA / "sim" / "currents.json"
 
 NL = netlist.read()
 
@@ -352,6 +356,7 @@ def table(data):
         for h in hits:
             if id(h) not in used:
                 problems.append(f"row {h['ref']} {h['path']} matches no consumer of the netlist")
+    whatif.scale_rows(rows)                 # `--set load.U14=+20%` for one run (ana-12 step 7); a no-op otherwise
     return rows, problems
 
 
@@ -427,11 +432,25 @@ def build():
     return data, out
 
 
+def headlines(d):
+    out = []
+    for rail, w in d["totals_mA"].items():
+        out += [(f"{rail}: typical, known rows", w["typ"]["known"], "mA"), (f"{rail}: typical, PA at its floor", w["typ"]["with_floor"], "mA"),
+                (f"{rail}: maximum, known rows", w["max"]["known"], "mA"), (f"{rail}: maximum, PA at its floor", w["max"]["with_floor"], "mA")]
+    return out
+
+
+def main(argv=None):
+    a = whatif.parser(__doc__).parse_args(argv)
+    cons = {}
+
+    def build_():
+        cons["data"], out = build()
+        return out
+
+    return whatif.run(a, name="currents", here=HERE, build=build_, check=lambda d: check(cons["data"]), headlines=headlines,
+                      files=lambda d: {OUT: whatif.dumps(d)}, show=lambda d: show(cons["data"]))
+
+
 if __name__ == "__main__":
-    cons, out = build()
-    OUT.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
-    if "--show" in sys.argv:
-        show(cons)
-    if "--check" in sys.argv:
-        check(cons)
-        print("currents: check ok")
+    sys.exit(main())

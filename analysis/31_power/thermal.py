@@ -83,18 +83,23 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
+import whatif  # noqa: E402
+
+whatif.early(__doc__, extra=(("--geom", "read the board with pcbnew (needs ./run --native python3 -I)"),))
 import bucks as B  # noqa: E402
 import datasheet as DS  # noqa: E402
 import limits as _limits  # noqa: E402
 import plate_physics as PL  # noqa: E402
 
 PCB = ROOT / "kicad" / "fmcw3.kicad_pcb"
-GEOM = HERE / "sim" / "thermal_geom.json"
-OUT = HERE / "sim" / "thermal.json"
-LOADS = HERE / "sim" / "loads.json"
-REGS = HERE / "sim" / "regulators.json"
-CURRENTS = HERE / "sim" / "currents.json"
-VCCINT = HERE / "sim" / "vccint.json"
+DATA = whatif.data_dir(HERE)                 # HERE, or the scratch folder of a `--set` run (tools/whatif.py)
+GEOM = DATA / "sim" / "thermal_geom.json"
+OUT = DATA / "sim" / "thermal.json"
+LOADS = DATA / "sim" / "loads.json"
+REGS = DATA / "sim" / "regulators.json"
+CURRENTS = DATA / "sim" / "currents.json"
+VCCINT = DATA / "sim" / "vccint.json"
+CACHE = HERE / "build" / "cache"             # the solve cache (ana-12 step 7): keyed by the hash of its inputs
 NL = B.NL
 
 
@@ -488,6 +493,18 @@ class Plate:
         return t
 
 
+_PLATES = {}
+
+
+def plate(geom, case, h):
+    """The Plate of a (copper case, film coefficient) built once per geometry: the bisections and the anchor ask for the
+    same few plates again and again, and each costs the Bessel functions of every part."""
+    key = (id(geom), case, h, H_JEDEC, PL.K_CU, PL.T_PLATING)
+    if key not in _PLATES:
+        _PLATES[key] = (geom, Plate(geom, case, h))      # the geometry is held, so its id cannot be reused while cached
+    return _PLATES[key][1]
+
+
 def pa_with_current(pw, i_ma):
     """Powers with the PA at i_ma while enabled (the duty of the powers `pw` applies): the PA, U22 (the extra current
     across its drop) and the 5V6 buck (its loss at its efficiency) change; the extra input power is the board's extra heat."""
@@ -527,7 +544,7 @@ def compute(geom):
     runs = (("typ", "typ", "typ", H_MAIN), ("worst", "max", "worst", H_MAIN),
             ("worst_h7", "max", "worst", H_SENS[0]), ("worst_h15", "max", "worst", H_SENS[1]))
     for name, pk, cu, h in runs:
-        pl = Plate(geom, cu, h)
+        pl = plate(geom, cu, h)
         pw = pws[pk]
         rec = dict(copper=cu, copper_t_um=pl.t_um, h=h, board_avg_rise_c=round(pw["total_w"] * pl.avg, 1),
                    board_total_w=round(pw["total_w"], 3), by_ambient={}, packages={r: {k: v for k, v in x.items() if k != "leads"}
@@ -547,16 +564,16 @@ def compute(geom):
     out["cooling"] = cooling(geom, pws["max"])
     out["pa_current_limit_ma"] = pa_current_limit(geom, pws["max"])
     out["anchor"] = anchor(geom)
-    cold = Plate(geom, "worst", H_MAIN)
+    cold = plate(geom, "worst", H_MAIN)
     sol0 = cold.solve(pws["max"]["p_w"], pws["max"]["total_w"], B.T_COLD)
     out["cold_ambient"] = {r: round(v["tj_c"], 1) for r, v in sol0.items()}
-    out["board_rise"] = {k: dict(avg_c=round(pws[pk]["total_w"] * Plate(geom, cu, H_MAIN).avg, 1))
+    out["board_rise"] = {k: dict(avg_c=round(pws[pk]["total_w"] * plate(geom, cu, H_MAIN).avg, 1))
                          for k, pk, cu in (("typ", "typ", "typ"), ("worst", "max", "worst"))}
     return out
 
 
 def tj_at_h(geom, pw, h, ta, case="worst"):
-    pl = Plate(geom, case, h)
+    pl = plate(geom, case, h)
     return pl.solve(pw["p_w"], pw["total_w"], ta)
 
 
@@ -607,7 +624,7 @@ def anchor(geom):
         pw["which"] = "typ"
         rec = dict(board_w=round(pw["total_w"], 3), pa_w=round(pw["p_w"]["U14"], 3), by_h={})
         for h in (H_MAIN,) + tuple(H_SENS):
-            pl = Plate(geom, "typ", h)
+            pl = plate(geom, "typ", h)
             sol = pl.solve(pw["p_w"], pw["total_w"], T_ROOM)
             rec["by_h"][f"{h:g}"] = dict(
                 board_avg_c=round(T_ROOM + pw["total_w"] * pl.avg, 1),
@@ -620,7 +637,7 @@ def anchor(geom):
 
 
 def pa_current_limit(geom, pw):
-    pl = Plate(geom, "worst", H_MAIN)
+    pl = plate(geom, "worst", H_MAIN)
     lim = PARTS["U14"]["tj_limit"][0]
 
     def tj(i_ma):
@@ -652,31 +669,51 @@ def check(res):
     return True
 
 
+def cache_inputs():
+    """Everything the solve reads: its sources, the model files it imports, its input data, the limits and the schematic."""
+    return ([GEOM, LOADS, REGS, CURRENTS, VCCINT] + [HERE / f"{m}.py" for m in ("thermal", "plate_physics", "datasheet", "bucks", "loads",
+                                                                           "currents", "netlist")]
+            + [ROOT / "analysis" / "targets" / "limits.yaml", ROOT / "analysis" / "targets" / "default.yaml",
+               ROOT / "tools" / "limits.py", ROOT / "tools" / "targets.py", ROOT / "tools" / "whatif.py"]
+            + sorted((ROOT / "kicad").glob("*.kicad_sch")))
+
+
+def build():
+    """The thermal result, cached on disk by the hash of its inputs and of the active overrides (about 30 s to solve; a
+    rerun of unchanged inputs, as the second pass of run.py, returns the cached result)."""
+    geom = json.loads(GEOM.read_text())
+    return whatif.cached(CACHE, "thermal", cache_inputs(), lambda: compute(geom))
+
+
+def headlines(d):
+    amb = d["inputs"]["ambient_c"]
+    out = [("required ambient", amb["required"], "C"), ("goal ambient", amb["goal"], "C"),
+           ("board dissipation, typical", d["powers"]["typ"]["total_w"], "W"), ("board dissipation, worst", d["powers"]["max"]["total_w"], "W"),
+           ("board average rise, worst", d["cases"]["worst"]["board_avg_rise_c"], "C")]
+    for ref in d["parts"]:
+        v = d["cases"]["worst"]["by_ambient"]["required"][ref]
+        c = d["cooling"][ref]
+        out += [(f"{ref}: dissipation, worst", v["p_w"], "W"), (f"{ref}: Tj at the required ambient, still air", v["tj_report"], "C"),
+                (f"{ref}: junction limit", c["limit_c"], "C"), (f"{ref}: film coefficient it needs", c["h_required"], "W/m2K"),
+                (f"{ref}: Tj at that cooling", c["tj_at_need_c"], "C"), (f"{ref}: highest ambient in still air", c["ta_max_c"], "C")]
+    out.append(("PA supply current at its Tj limit", d["pa_current_limit_ma"].get("limit_ma"), "mA"))
+    for duty, rec in d["anchor"]["duties"].items():
+        x = rec["by_h"][f"{H_MAIN:g}"]
+        out += [(f"anchor, PA on {duty} of the time: PA Tj", x["tj_c"]["U14"], "C"), (f"anchor, PA on {duty} of the time: FPGA Tj", x["tj_c"]["U30"], "C")]
+    return out
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser()
+    ap = whatif.parser(__doc__, extra=(("--geom", "read the board with pcbnew (needs ./run --native python3 -I)"),))
     ap.add_argument("--geom", action="store_true", help="read the board with pcbnew (sim/thermal_geom.json)")
-    ap.add_argument("--check", action="store_true", help="fail when sim/thermal.json is not what this run computes")
-    ap.add_argument("--show", action="store_true")
-    args = ap.parse_args(argv)
-    if args.geom:
+    a = ap.parse_args(argv)
+    if a.geom:
         GEOM.parent.mkdir(parents=True, exist_ok=True)
         GEOM.write_text(json.dumps(read_geometry(), indent=1, sort_keys=True) + "\n")
         print(f"wrote {GEOM.relative_to(ROOT)}")
         return 0
-    res = compute(json.loads(GEOM.read_text()))
-    text = json.dumps(res, indent=1, sort_keys=True, default=str) + "\n"
-    if args.check:
-        check(res)
-        if not OUT.exists() or OUT.read_text() != text:
-            print(f"{OUT.relative_to(ROOT)} is stale: run without --check")
-            return 1
-        print(f"{OUT.relative_to(ROOT)} up to date; thermal: check ok")
-    else:
-        OUT.write_text(text)
-        print(f"wrote {OUT.relative_to(ROOT)}")
-    if args.show:
-        show(res)
-    return 0
+    return whatif.run(a, name="thermal", here=HERE, build=build, check=check, headlines=headlines,
+                      files=lambda d: {OUT: whatif.dumps(d)}, show=show)
 
 
 def show(res):

@@ -52,13 +52,17 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
+import whatif  # noqa: E402
+
+whatif.early(__doc__)
 import bucks as B  # noqa: E402
 import currents as _currents  # noqa: E402
 import datasheet as DS  # noqa: E402
 import limits as _limits  # noqa: E402
 
-OUT = HERE / "sim" / "regulators.json"
-LOADS = HERE / "sim" / "loads.json"
+DATA = whatif.data_dir(HERE)                 # HERE, or the scratch folder of a `--set` run (tools/whatif.py)
+OUT = DATA / "sim" / "regulators.json"
+LOADS = DATA / "sim" / "loads.json"
 NL = B.NL
 LIM = B.LIM
 
@@ -693,11 +697,23 @@ def show(d):
                   f"demonstrated {e['min_demonstrated']}")
 
 
+def headlines(d):
+    out = []
+    for ref, s in d["summary"].items():
+        out += [(f"{ref}: output, typical", s["vout_v"], "V"), (f"{ref}: output, highest", s["vout_max_v"], "V"),
+                (f"{ref}: input, lowest", s["vin_min_v"], "V"), (f"{ref}: headroom, worst board", s["headroom_worst_mv"], "mV"),
+                (f"{ref}: headroom met", s["headroom_ok"], ""), (f"{ref}: load, maximum", s["load_max_ma"], "mA"),
+                (f"{ref}: load of its rating", s["load_pct"], "%"), (f"{ref}: dissipation, worst", s["p_worst_w"], "W"),
+                (f"{ref}: junction bound from the sheet's RthJA", s["tj_hot_c"], "C"),
+                (f"{ref}: output capacitance, minimum shown", s["c_min_shown_uF"], "uF")]
+    return out
+
+
+def main(argv=None):
+    a = whatif.parser(__doc__).parse_args(argv)
+    return whatif.run(a, name="regulators", here=HERE, build=build, check=check, headlines=headlines,
+                      files=lambda d: {OUT: whatif.dumps(d)}, show=show)
+
+
 if __name__ == "__main__":
-    d = build()
-    OUT.write_text(json.dumps(d, indent=1, sort_keys=True, default=str) + "\n")
-    if "--show" in sys.argv:
-        show(d)
-    if "--check" in sys.argv:
-        check(d)
-        print("regulators: check ok")
+    sys.exit(main())

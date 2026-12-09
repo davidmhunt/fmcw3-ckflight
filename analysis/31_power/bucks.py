@@ -49,15 +49,19 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
+import whatif  # noqa: E402
+
+whatif.early(__doc__)
 import datasheet as DS  # noqa: E402
 import limits as _limits  # noqa: E402
 import loads as _loads  # noqa: E402
 import netlist  # noqa: E402
 
-OUT = HERE / "sim" / "bucks.json"
-LOADS = HERE / "sim" / "loads.json"
+DATA = whatif.data_dir(HERE)                 # HERE, or the scratch folder of a `--set` run (tools/whatif.py)
+OUT = DATA / "sim" / "bucks.json"
+LOADS = DATA / "sim" / "loads.json"
 DCBIAS = HERE / "dcbias_cl21a106.csv"
-LOCAL_T = HERE / "local_temperature.csv"
+LOCAL_T = DATA / "local_temperature.csv"
 NL = netlist.read()
 LIM = _limits.load()
 
@@ -471,14 +475,14 @@ def build():
     var = {u: re.match(r"LMR51420([XY])", NL.comps[u]["mpn"]).group(1) for u in BUCKS.values()}
     assert set(var.values()) == {"Y"}, var
     l_nom = _loads.L_NOM_UH
-    assert l_nom == 33.0
+    assert l_nom in APS0650, f"{l_nom:g} uH is not a row of the APS0650 table (p6); loads.py stops the build first"
     out = {"source": "analysis/31_power/bucks.py; loads from sim/loads.json (step 1); netlist from kicad/",
            "vin_v": dict(min=VIN_MIN, typ=VIN_TYP, max=VIN_MAX),
            "ambient_c": dict(cold=T_COLD, hot=T_HOT, hot_goal=T_HOT_GOAL), "local_temperature": LOCAL_NOTE,
            "variant_of": var, "mpn": {u: NL.comps[u]["mpn"] for u in BUCKS.values()},
            "lmr": dict(ton_min_s=TON_MIN, toff_min_s=TOFF_MIN, vfb=VFB, ilim=ILIM, ils=ILS, fsw=FSW,
                        k_range=K_RANGE, rating_a=I_RATING),
-           "inductor": dict(part="APS0650M330A", manifest_id=IND, pages="p1 (Isat, Irms, temperature), p2 (tolerance), "
+           "inductor": dict(part=APS0650[l_nom][0], manifest_id=IND, pages="p1 (Isat, Irms, temperature), p2 (tolerance), "
                             "p6 (table)", tol=L_TOL, rows={str(k): v for k, v in APS0650.items()}),
            "stability_statements": STABILITY_STATEMENTS, "cannot_show": CANNOT_SHOW,
            "dcbias": dict(source="samsung-cl21a106kaynnne-sheet (one-page characteristics sheet), DC-bias plot read "
@@ -606,11 +610,26 @@ def show(d):
           {k: round(v, 3) for k, v in f["added_load_on_5v6_a"].items()})
 
 
+def headlines(d):
+    out = []
+    for rail, s in d["summary"].items():
+        bc = d["rails"][rail]["by_case"]
+        out += [(f"{rail}: output, typical", s["vout_v"], "V"),
+                (f"{rail}: output low, worst board", bc["local_worst"]["vout_min_v"], "V"),
+                (f"{rail}: output high, worst board", bc["local_worst"]["vout_max_v"], "V"),
+                (f"{rail}: on-time at worst", s["t_on_worst_ns"], "ns"), (f"{rail}: on-time within the part", s["on_time_ok_worst"], ""),
+                (f"{rail}: ripple ratio K, typical", s["k_typ"], ""), (f"{rail}: ripple ratio K, max", s["k_max"], ""),
+                (f"{rail}: K inside 0.2 to 0.6", s["k_in_range"], ""),
+                (f"{rail}: peak current, maximum", s["peak_max_a"], "A"), (f"{rail}: inductor Isat", s["isat_a"], "A"),
+                (f"{rail}: output ripple, worst", s["dv_worst_mv"], "mV"), (f"{rail}: output capacitance, minimum", s["c_min_uF"], "uF")]
+    return out
+
+
+def main(argv=None):
+    a = whatif.parser(__doc__).parse_args(argv)
+    return whatif.run(a, name="bucks", here=HERE, build=build, check=check, headlines=headlines,
+                      files=lambda d: {OUT: whatif.dumps(d)}, show=show)
+
+
 if __name__ == "__main__":
-    d = build()
-    OUT.write_text(json.dumps(d, indent=1, sort_keys=True, default=str) + "\n")
-    if "--show" in sys.argv:
-        show(d)
-    if "--check" in sys.argv:
-        check(d)
-        print("bucks: check ok")
+    sys.exit(main())

@@ -28,6 +28,7 @@ sys.path.insert(0, str(HERE))
 import limits as lm  # noqa: E402
 import methods  # noqa: E402  (the Methods section of the deck, ana-10)
 import render_findings as rf  # noqa: E402
+import where  # noqa: E402  (tools/where.py: build/sources.csv, ana-12 step 7)
 
 import matplotlib  # noqa: E402
 
@@ -103,6 +104,11 @@ register = {f["id"]: f for f in rf.load()}
 bs = bucks["summary"]
 rs = regs["summary"]
 RAILS = ["1V0", "3V8", "5V6"]
+# Labels are built from the data they name, never typed (ana-12 step 7: the deck said "33 uH" and "70 C" in words over files that
+# a what-if or a changed requirement had moved).
+L_FIT = f"{loads['l_nom_uh']:g} uH"                                   # the inductor of the netlist
+PA_DBM = f"{th['inputs']['rf_at_icc_dbm']:g} dBm"                     # the output level the PA's supply current is specified for
+AMB_HOT, AMB_GOAL_RANGE = f"{T_HOT:g} C", f"{T_COLD_GOAL:g} to {T_HOT_GOAL:g} C"
 
 
 def pname(p):
@@ -171,8 +177,8 @@ p12_max, p12_typ = bw["p12_W"], bt["p12_W"]
 rail_worst_uf, rail_rec_uf, rail_typ_uf = (ic["all_consumers"]["rail_worst_with_jack_uF"],
                                            ic["all_consumers"]["recommended_total_uF"],
                                            ic["all_consumers"]["rail_typ_with_jack_uF"])
-U17_FIX_500 = bucks["options"]["1V0"]["variant_500khz"]["33 uH"]
-U17_FIX_5V6 = bucks["options"]["1V0"]["fed_from_5v6"]["u17"]["33 uH"]
+U17_FIX_500 = bucks["options"]["1V0"]["variant_500khz"][L_FIT]
+U17_FIX_5V6 = bucks["options"]["1V0"]["fed_from_5v6"]["u17"][L_FIT]
 
 F = {
     "v_min": g(V_MIN), "v_max": g(V_MAX), "t_cold": f0(T_COLD), "t_hot": f0(T_HOT), "t_hot_goal": f0(T_HOT_GOAL),
@@ -283,7 +289,7 @@ def chart_pa():
     ax.annotate(f"limit reached at {F['pa_limit_ma']} mA", (lim_ma, LIM["U14"]), (lim_ma + 40, LIM["U14"] - 55), fontsize=9,
                 arrowprops=dict(arrowstyle="->", color=NAVY))
     ax.plot([floor], [tj_floor], "o", color=RED)
-    ax.annotate(f"{F['pa_floor_ma']} mA (22 dBm, the floor)\n{F['pa_tj_worst']} C", (floor, tj_floor), (floor - 330, tj_floor - 5), fontsize=9)
+    ax.annotate(f"{F['pa_floor_ma']} mA ({PA_DBM}, the floor)\n{F['pa_tj_worst']} C", (floor, tj_floor), (floor - 330, tj_floor - 5), fontsize=9)
     ax.set_xlabel("PA supply current, worst case board (mA)", fontsize=9)
     ax.set_ylabel(f"PA junction at {F['t_hot']} C ambient (C)", fontsize=9)
     ax.set_xlim(0, floor * 1.05)
@@ -315,7 +321,7 @@ def chart_ontime():
 
 def chart_ripple():
     opts = bucks["options"]
-    series = [("33 uH fitted", {r: bucks["rails"][r]["ripple"] for r in RAILS}, NAVY)]
+    series = [(f"{L_FIT} fitted", {r: bucks["rails"][r]["ripple"] for r in RAILS}, NAVY)]
     for L, col in (("10 uH", TEAL), ("6.8 uH", AMBER), ("4.7 uH", GREEN)):
         series.append((L, {r: opts[r]["inductor"][L]["ripple"] for r in RAILS}, col))
     fig, ax = plt.subplots(figsize=(5.8, 4.5))
@@ -612,7 +618,7 @@ def tables():
         ["T3", "FB4, the PA supply bead", "No temperature or current rating on file", "Fetch the Murata sheet, or use a bead with a sheet"],
         ["T4", "Y1 crystal, J2 header, R306, R307", "Rating from JLC only, or in conflict with the sheet",
          "Ask for the crystal's -40 to 85 C option; record the others"],
-        ["T5", "R25 and three more resistors", f"R25 dissipates {float(r25['p_ratio_70c']):.1f} times its rating at 70 C",
+        ["T5", "R25 and three more resistors", f"R25 dissipates {float(r25['p_ratio_70c']):.1f} times its rating at {AMB_HOT}",
          "R25 to a larger value or a 0603 part"],
         ["T6", "R51 to R54 and R302", "The current through them is not on file", "Measure it on the first board"]])
     # the checks and where their limits come from
@@ -638,13 +644,13 @@ def tables():
         return [name, rail, ok, f"{pct(s['ripple']['k_min'])} to {pct(s['ripple']['k_max'])} %", f2(s["peak"]["peak_max_a"]),
                 "saturates" if s["peak"]["fault_saturates_at_ilim_max"] else "holds", how]
 
-    orows = [opt("Fitted 33 uH", bucks["rails"]["1V0"], "1V0", "")]
+    orows = [opt(f"Fitted {L_FIT}", bucks["rails"]["1V0"], "1V0", "")]
     for L in ("10 uH", "6.8 uH", "4.7 uH"):
         for r in RAILS:
             orows.append(opt(f"L {L}", o[r]["inductor"][L], r, ""))
-    orows.append(opt("U17 500 kHz variant, 33 uH", U17_FIX_500, "1V0", "different part: 0.45 to 0.56 MHz"))
+    orows.append(opt(f"U17 500 kHz variant, {L_FIT}", U17_FIX_500, "1V0", "different part: 0.45 to 0.56 MHz"))
     orows.append(opt("U17 500 kHz variant, 10 uH", o["1V0"]["variant_500khz"]["10 uH"], "1V0", "different part: 0.45 to 0.56 MHz"))
-    orows.append(opt("U17 fed from 5V6, 33 uH", U17_FIX_5V6, "1V0",
+    orows.append(opt(f"U17 fed from 5V6, {L_FIT}", U17_FIX_5V6, "1V0",
                      f"adds {o['1V0']['fed_from_5v6']['added_load_on_5v6_a']['max'] * 1000:.0f} mA to 5V6; enable pin moves too"))
     write("options_bucks.csv", ["Option", "Rail", "On-time at worst", "Ripple", "Peak max (A)", "Fault at current limit max", "Note"], orows)
     write("hotplug_parts.csv", ["Model part (hotplug_input.asc)", "Stands for", "Value"], [
@@ -744,7 +750,7 @@ def deck():
         "tj.png", f"Junction temperature at {t_hot} C against each limit (still air, copper plane model).",
         "analysis/31_power/sim/thermal.json; datasheet theta values per part (thermal table); docs/findings.md P9")
     item2("pa", f"The PA reaches {F['pa_tj_worst']} C against {F['pa_lim']} C at {t_hot} C", TAG_AMBIENT, GAP, [
-        ["Finding", f"With the amplifier at its 22 dBm supply current ({F['pa_floor_ma']} mA) its junction is {F['pa_tj_worst']} C at the worst case "
+        ["Finding", f"With the amplifier at its {PA_DBM} supply current ({F['pa_floor_ma']} mA) its junction is {F['pa_tj_worst']} C at the worst case "
                     f"({F['pa_tj_typ']} C typical); the limit is {F['pa_lim']} C."],
         ["Why", f"It dissipates {th['powers']['typ']['p_w']['U14']:.1f} W typical in a 4 mm package, and the TX power requirement sets its current."],
         ["Evidence", f"Each 100 mA adds {F['pa_sens']} C; the limit is reached at {F['pa_limit_ma']} mA. Still air holds it only below {F['pa_ta_max']} C ambient. "
@@ -777,7 +783,7 @@ def deck():
         "ontime.png", "On-time of the 1.0 V buck against input voltage at the three frequencies of the datasheet.",
         "ti-lmr51420-datasheet p.5 (tON_MIN, fsw), p.12; analysis/31_power/sim/bucks.json; docs/findings.md P1")
     item2("ripple", f"Buck ripple is {F['k_lo']} to {F['k_hi']} % against {F['k_rec_lo']} to {F['k_rec_hi']} % asked", TAG_12V, GAP, [
-        ["Finding", f"The 33 uH inductors give {F['k_lo']} to {F['k_hi']} % ripple current of the 2 A rating ({F['k_typ_lo']} to {F['k_typ_hi']} % typical); "
+        ["Finding", f"The {L_FIT} inductors give {F['k_lo']} to {F['k_hi']} % ripple current of the 2 A rating ({F['k_typ_lo']} to {F['k_typ_hi']} % typical); "
                     f"the datasheet asks for {F['k_rec_lo']} to {F['k_rec_hi']} %."],
         ["Why", "At that ratio the loop's validated compensation may not hold. The datasheet's table lists 3.3 to 8.2 uH at 1.1 MHz."],
         ["Evidence", f"Peak current {F['peak_max']} A against {F['isat']} A saturation: fine. In a fault the current limit ({F['ilim_max']} A at most) "
@@ -796,7 +802,7 @@ def deck():
                 f"the mixer needs: nothing fails. U24 (3.3 V) is short by {F['u24_head']} mV and then gives {F['u24_dropout']} V, "
                 f"{F['u24_floor_margin']} mV above the {F['u24_floor']} V of the IF amplifier."],
         ["Evidence", "Output set by the reference (+/-2 %) and the divider (+/-1 %, drift); input from the buck reference and divider less half its ripple. "
-                     "The PA current is at its 22 dBm floor, so the load is a lower bound."],
+                     f"The PA current is at its {PA_DBM} floor, so the load is a lower bound."],
         ["Options", "Raise the 5.6 V buck output; lower the 5 V set point; accept after the PA current is known."],
         ["Recommendation", "Wait for the PA current at the required power, then recompute."],
         ["Status", "Open: new finding."]],
@@ -849,7 +855,7 @@ def deck():
                                                           f"{inp['hot_plug']['limits']['buck_op_v']:.0f} V (converters)"],
         ["Output ripple of the bucks", f"{max(bs[r]['dv_worst_mv'] for r in RAILS):.1f} mV worst case", "the loads' view is the supply-noise analysis"],
         ["12 V input current", f"{i12_min_w:.2f} A at the worst case ({F['i12_typ']} A typical)",
-         f"goal {F['i_goal']} A, report limit {F['i_report']} A; the PA row is its 22 dBm floor, so a lower bound"],
+         f"goal {F['i_goal']} A, report limit {F['i_report']} A; the PA row is its {PA_DBM} floor, so a lower bound"],
         ["FB11 bead current", f"{i12_min_w:.2f} A at the worst case", f"rated {F['fb11_rating']} A"],
         ["12 V jack current", f"{i12_min_w:.2f} A", "rated 5 A"],
         ["Capacitor voltage on the 12 V rail (DC)", f"{V_MAX:.1f} V applied", f"{F['cap_v']} V rated; the converter sheet asks for twice the input, {2 * V_MAX:.1f} V"]],
@@ -872,9 +878,9 @@ def deck():
     sl.extend(msl)
     add2("backup", {"layout": "bullet", "title": "Backup", "bullets": [
         "Full tables and options."]})
-    add2("loads", {"layout": "table", "title": "Load on every rail, with the 22 dBm PA floor", "size": 11, "max_h": 5.0,
+    add2("loads", {"layout": "table", "title": f"Load on every rail, with the {PA_DBM} PA floor", "size": 11, "max_h": 5.0,
                    "table": "rails.csv", "widths": [1.3, 1.5, 1.7, 1.9, 2.6, 1.6, 2.0],
-                   "note": "The PA current at the required TX power is not on file: its row is the 22 dBm figure of the datasheet (a lower bound). "
+                   "note": f"The PA current at the required TX power is not on file: its row is the {PA_DBM} figure of the datasheet (a lower bound). "
                            f"{F['n_load_rows']} load rows, each with a datasheet page ({F['n_load_how']}).",
                    "sources": "analysis/31_power/sim/loads.json, currents.json; qorvo-qpa9501-datasheet p.2"})
     add2("bucks", {"layout": "table", "title": "Buck checks per rail at the worst case", "size": 11, "max_h": 4.2, "table": "bucks.csv",
@@ -907,7 +913,7 @@ def deck():
 
     # the bottom line (two slides), built now that the positions are known
     items = [
-        ("tj", "Junction temperatures at 70 C ambient", f"{F['n_over_typ']} of {F['n_parts']} over their limit at typical, all at worst case", f"{F['tj_worst_lo']} to {F['tj_worst_hi']} C against {F['lim_lo']} to {F['lim_hi']} C", GAP),
+        ("tj", f"Junction temperatures at {AMB_HOT} ambient", f"{F['n_over_typ']} of {F['n_parts']} over their limit at typical, all at worst case", f"{F['tj_worst_lo']} to {F['tj_worst_hi']} C against {F['lim_lo']} to {F['lim_hi']} C", GAP),
         ("pa", "Power amplifier junction", f"Needs a heat path: {F['h_pa']} W/m2K", f"{F['pa_tj_worst']} C against {F['pa_lim']} C", GAP),
         ("parts", "Parts inside their rated range", "At the ambient alone, almost all are inside", f"{F['typ_outside']} of {F['n_rated']} outside, typical", GAP),
         ("ton", "1.0 V buck minimum on-time", "Folds back inside the input range at the worst case", f"{F['ton_typ']} / {F['ton_worst']} ns against {F['ton_min']} ns", GAP),
@@ -942,7 +948,8 @@ def main():
         {"template": "reports/templates/CPSL@Duke_Template.pptx", "targets": False, "standard": "design-review", "slides": slides},
         sort_keys=False, width=200))
     (BUILD / "facts.json").write_text(json.dumps({k: str(v) for k, v in F.items()}, indent=1))
-    print(f"31_power: {len(slides)} slides, {len(F)} facts")
+    src = where.build_sources(HERE)       # build/sources.csv: every number of every slide to its data key, model line and inputs
+    print(f"31_power: {len(slides)} slides, {len(F)} facts; {src.relative_to(HERE)} (trace one with tools/where.py)")
 
 
 if __name__ == "__main__":

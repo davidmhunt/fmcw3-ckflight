@@ -22,11 +22,16 @@ them).
 ./run python3 analysis/31_power/rail_voltage.py --check
 ```
 
-Or all of it, in order, in one command (about 3 minutes), which iterates the one loop to its fixed point and stops on the
-first failure:
+Each evaluation runs alone, prints its table, and takes the same flags (ana-12 step 7; `--help` prints them and runs nothing):
+no flag writes the committed data and prints the table; `--show` prints the table and writes nothing; `--check` rebuilds in
+memory, runs the model's checks and compares with the committed files, and **never writes** (exit 1 when they differ);
+`--verbose` adds the model's detailed text; `--set NAME=VALUE` changes one input for the run (see "What if" below).
+
+Or all of it, in order, in one command (about 3 minutes; `--check` of every model about 1 minute, the thermal solve cached),
+which iterates the one loop to its fixed point and stops on the first failure:
 
 ```
-./run python3 analysis/31_power/run.py [--from NAME] [--max-iter N]
+./run python3 analysis/31_power/run.py [--from NAME] [--max-iter N] [--check] [--show] [--set NAME=VALUE ...]
 ```
 
 Order matters: each step reads the `sim/` file of the one before. The FPGA core current is in the loop (ana-12 step 4): the
@@ -37,11 +42,14 @@ junctions; `run.py` runs `vccint, loads, bucks, regulators, thermal, temperature
 each regulator) -> `thermal.json` -> `local_temperature.csv` (written by `temperature_audit.py`) -> `bucks.py` and
 `regulators.py` (the temperature of their divider resistors) -> `regulators.json`. It is broken at the power: the dissipation
 `thermal.py` reads is the worst over tolerance, supply and ambient (no local temperature in it), so the temperatures do not move
-the powers that make them. `run.py` states the iteration and proves it: pass 1 gives `thermal.json` and the new
-`local_temperature.csv`; pass 2 gives `bucks.json` and `regulators.json` their divider temperatures and changes neither
-`thermal.json` nor the temperatures; pass 3 changes nothing, the fixed point (a pass over a committed state at the fixed
-point changes nothing and the command stops after it). It fails after `--max-iter` passes (default 5) if a model makes a power
-depend on the local temperature again. The `--check` runs above are for the committed state afterwards.
+the powers that make them. `run.py` states the iteration and proves it, and does not assume two passes: it repeats the loop until a whole pass changes none
+of its seven files (a sha256 of each before and after), and that pass is the fixed point. From a committed state at the fixed
+point that is one pass; when an input changes it is as many as it takes (the trial of the audit showed that "the second pass is
+the fixed point" does not hold: the FPGA's static current follows its junction, which follows the powers). The what-if runs of
+the section below took three passes: pass 1 gives `thermal.json` and the new `local_temperature.csv`; pass 2 gives `bucks.json`,
+`regulators.json` and `vccint.json` their new divider and junction temperatures and changes neither the powers nor
+`thermal.json`; pass 3 changes nothing. It fails after `--max-iter` passes (default 8) and says which files still change. The
+`--check` runs above are for the committed state afterwards, and `run.py --check` is all of them in one command.
 
 Corners (ana-12 step 2, the goal's audit rule). Every electrical check of `bucks.py` and `regulators.py` reports four columns:
 typical; worst over tolerance, supply and the ambient range (`ambient`, the divider at 0 and 70 C); worst with the local
@@ -65,12 +73,12 @@ run it. The command that reruns each evaluation alone:
 
 | Method | Evaluation | Rerun alone | Writes | Test of its headline |
 |---|---|---|---|---|
-| 1 | Rail loads | `./run python3 analysis/31_power/loads.py --show` (after `consumers.py`, `vccint.py`, `currents.py` when the netlist changed) | `sim/loads.json` | `tests/test_power.py -k "hand_sum or rail_membership or pass_through"` |
-| 2 | Bucks U17 to U19 | `./run python3 analysis/31_power/bucks.py --show` | `sim/bucks.json` | `tests/test_power.py -k "p1_ or p2_ or peak_current or output_capacitance_and_ripple"` |
-| 3 | Regulators U20 to U25, U39 | `./run python3 analysis/31_power/regulators.py --show` | `sim/regulators.json` | `tests/test_power.py -k "headroom or dissipation or output_capacitance_u2 or regulator_loads"` |
-| 4 | Thermal model | `./run --native python3 -I analysis/31_power/thermal.py --geom` (only when the board changes), then `./run python3 analysis/31_power/thermal.py --show` | `sim/thermal_geom.json`, `sim/thermal.json` | `tests/test_power.py -k "thermal or plate or ep_path or corr_path or junction or pa_current"` |
-| 5 | Temperature audit | `./run python3 analysis/31_power/temperature_audit.py --show` | `temperature_audit.csv`, `local_temperature.csv` | `tests/test_temperature_audit.py` |
-| 6 | 12 V input and hot plug | `./run python3 analysis/31_power/input12v.py --show`, then `./run python3 analysis/31_power/hotplug_circuit.py`; open `./run --sim-gui ltspice analysis/31_power/sim/hotplug_input.asc` | `sim/input12v.json`, `sim/hotplug_*.cir`, `.asc` | `tests/test_hotplug_circuit.py`, `tests/test_power.py -k "input or hot_plug or faults"` |
+| 1 | Rail loads | `./run python3 analysis/31_power/loads.py` (after `consumers.py`, `vccint.py`, `currents.py` when the netlist changed) | `sim/loads.json` | `tests/test_power.py -k "hand_sum or rail_membership or pass_through"` |
+| 2 | Bucks U17 to U19 | `./run python3 analysis/31_power/bucks.py` | `sim/bucks.json` | `tests/test_power.py -k "p1_ or p2_ or peak_current or output_capacitance_and_ripple"` |
+| 3 | Regulators U20 to U25, U39 | `./run python3 analysis/31_power/regulators.py` | `sim/regulators.json` | `tests/test_power.py -k "headroom or dissipation or output_capacitance_u2 or regulator_loads"` |
+| 4 | Thermal model | `./run --native python3 -I analysis/31_power/thermal.py --geom` (only when the board changes), then `./run python3 analysis/31_power/thermal.py` | `sim/thermal_geom.json`, `sim/thermal.json` | `tests/test_power.py -k "thermal or plate or ep_path or corr_path or junction or pa_current"` |
+| 5 | Temperature audit | `./run python3 analysis/31_power/temperature_audit.py` | `temperature_audit.csv`, `local_temperature.csv` | `tests/test_temperature_audit.py` |
+| 6 | 12 V input and hot plug | `./run python3 analysis/31_power/input12v.py`, then `./run python3 analysis/31_power/hotplug_circuit.py`; open `./run --sim-gui ltspice analysis/31_power/sim/hotplug_input.asc`; run the circuits in LTspice with `./run --sim-batch python3 -u analysis/31_power/hotplug_ltspice.py ltspice analysis/31_power/build/hotplug_ltspice` | `sim/input12v.json`, `sim/hotplug_*.cir`, `.asc` | `tests/test_hotplug_circuit.py`, `tests/test_power.py -k "input or hot_plug or faults"` |
 
 The pictures and charts of the section are written to `build/m_*.png` (`m_sch_*` schematic crops, `m_board_*` board pictures,
 `m_calc_*` block diagrams, `m_circuit_*` the hot-plug circuits drawn from `sim/hotplug_*.cir`, `m_waveforms.png` the same
@@ -86,13 +94,14 @@ SPICE netlist and an LTspice schematic (`sim/hotplug_jack.cir`, `.asc`, `sim/hot
 
 ```
 ./run python3 analysis/31_power/hotplug_ltspice.py nets analysis/31_power/build/hotplug_ltspice
-./run --sim sh -c "xvfb-run -a python3 -u analysis/31_power/hotplug_ltspice.py ltspice analysis/31_power/build/hotplug_ltspice"
+./run --sim-batch python3 -u analysis/31_power/hotplug_ltspice.py ltspice analysis/31_power/build/hotplug_ltspice
 ./run python3 analysis/31_power/hotplug_ltspice.py collect analysis/31_power/build/hotplug_ltspice
 ./run python3 analysis/31_power/hotplug_ltspice.py check
 ```
 
-(The `sh -c` form matters: `./run --sim xvfb-run ...` directly hangs here, with no python started; about 8 minutes for the 24
-runs.) `collect` writes `sim/hotplug_ltspice.json`: for each circuit (jack, input) and cable (L 0.5, 1, 2 uH; R 0.03, 0.1,
+(`--sim-batch` runs the command that follows in the sim image under a virtual display, which Wine needs; it wraps the command in `sh -c`,
+because `xvfb-run` as the container's own process hangs here. About 8 minutes for the 24 runs. The schematics open in the
+LTspice GUI with `./run --sim-gui ltspice analysis/31_power/sim/hotplug_input.asc`.) `collect` writes `sim/hotplug_ltspice.json`: for each circuit (jack, input) and cable (L 0.5, 1, 2 uH; R 0.03, 0.1,
 0.2, 0.4 ohm) the LTspice peak, the model's and the closed form of a constant capacitance. Result: LTspice and the model agree to
 0.7 % at every cable (the integrator is not the uncertainty), the peak runs from 12.6 to 47.7 V over the cables (the cable is),
 and the constant-capacitance closed form stays at 12.6 to 24.1 V, under twice the 12.6 V input: the peak of the real circuit passes
@@ -231,7 +240,7 @@ twice the input because the 10 uF ceramics keep 18 % of their capacitance at 12 
       circuit (the adapter V1, the lead Lcable and Rcable, the capacitors C64, C60, C61, C62, C70, C71 as charge tables of the
       vendor curve and C89 constant). `tests/test_hotplug_circuit.py` compares the two files, the model's values and the KiCad
       refdes, and integrates the netlist again. The schematics `sim/hotplug_jack.asc` and `sim/hotplug_input.asc` open in
-      LTspice on the host (no `./run` mode opens them from this runbook).
+      LTspice (`./run --sim-gui ltspice analysis/31_power/sim/hotplug_input.asc`).
     - The ring above 25 V uses the DC-bias curve held at its 25 V value (the curve ends at the rated voltage), and the charge
       is its integral: the peaks above 25 V are estimates good to tens of percent; that they exceed 25 V is not sensitive to it.
 
@@ -257,6 +266,70 @@ twice the input because the 10 uF ceramics keep 18 % of their capacitance at 12 
 
 No GUI: these are tables and equations. To see the parts a rail feeds, open `kicad/fmcw3.kicad_sch` in the KiCad
 Schematic Editor on the host.
+
+## What if
+
+`--set NAME=VALUE` (repeatable) changes one input for one run, on any evaluation or on `run.py` (the whole chain). The run
+writes into `build/whatif/<tag>/` (gitignored, a copy of `sim/` and the CSVs), never into the committed data, and prints the
+committed result beside the new one, the changed rows only (`--all` prints every row). A name that no evaluation reads is an
+error before anything is written. Names:
+
+| name | changes |
+| --- | --- |
+| `ambient=85`, `ambient_cold=-10`, `ambient_goal=95` | the hot, cold and goal ambient (limit ids `ambient_hot_c`, `ambient_cold_c`, `ambient_hot_c@goal`) |
+| `h=7` | the film coefficient of the plate in W/m2K (the JEDEC condition does not move) |
+| `load.U14=+20%` (or `*1.2`, `-10%`) | the typical and maximum current, and the floor, of a consumer row |
+| `L5..L7=4.7u` (or `L5,L6=...`) | a netlist value by refdes; the model takes the APS0650 row of that value (no row: it stops) |
+| any limit id or target key | `tx_power_dbm=20` and the like |
+
+`./run python3 analysis/31_power/run.py --help` lists them. Three worked examples (outputs trimmed to the rows that matter):
+
+1. Ambient 85 C, thermal only (the powers do not depend on the ambient except through the loop, so `run.py --set ambient=85`
+   is the full answer; this is the quick one):
+
+   ```
+   ./run python3 analysis/31_power/thermal.py --set ambient=85
+   ```
+
+   16 of 88 thermal results change (the ambient-dependent rows: highest ambient in still air, margins to each junction limit).
+
+2. The PA current up 20 % (U14, the QPA9501 floor row):
+
+   ```
+   ./run python3 analysis/31_power/run.py --set load.U14=+20%
+   ```
+
+   The loop reaches its fixed point after 3 passes. 12 V input, maximum: current at 12 V 1063.3 -> 1134.8 mA; U14
+   dissipation 3.2982 -> 3.9895 W; the thermal, audit and rail-voltage tables follow.
+
+3. L5 to L7 at 4.7 uH instead of the fitted 33 uH:
+
+   ```
+   ./run python3 analysis/31_power/run.py --set L5..L7=4.7u
+   ```
+
+   Output (quoted; columns are the committed value, the what-if value, the change):
+
+   > loop pass 3: ... changed in pass 3: nothing: fixed point<br>
+   > loads: peak limit, 60 % of Isat 2.118 -> 6.06 A (+186.1 %)<br>
+   > loads: 1V0 inductor ripple, 1.1 MHz 0.031795 -> 0.22324 A pp (+602.1 %)<br>
+   > loads: 5V6 inductor ripple, 1.1 MHz 0.10285 -> 0.72211 A pp (+602.1 %)<br>
+   > loads: 12 V input, max: power 12.76 -> 12.283 W (-3.7 %)<br>
+   > bucks: 5V6 ripple ratio K, max 0.063 -> 0.439 (+596.8 %)<br>
+   > bucks: 5V6 K inside 0.2 to 0.6: no -> yes<br>
+   > bucks: 5V6 output ripple, worst 1.22 -> 8.55 mV (+600.8 %)<br>
+   > thermal: board dissipation, worst 12.602 -> 12.125 W (-3.8 %)
+
+   The smaller inductor has 6 times the ripple and moves the 5V6 buck into the 0.2 to 0.6 ripple-ratio window the datasheet
+   asks for; less ripple loss, so the board dissipates 0.48 W less at the worst corner. Its output ripple rises to 8.55 mV.
+
+Other commands of this step: `./run python3 tools/where.py analysis/31_power 12.76` traces a printed number to the key that
+holds it, the model line that writes it and the inputs it reads (`--slide N` does the same for a slide; `--build` writes
+`build/sources.csv`, which `figures.py` refreshes with the deck). The thermal solve is cached in `build/cache/` (keyed by its
+input files and the overrides). The hot-plug circuits run in LTspice with `./run --sim-batch python3 -u
+analysis/31_power/hotplug_ltspice.py ltspice analysis/31_power/build/hotplug_ltspice`, and open with `./run --sim-gui ltspice
+analysis/31_power/sim/hotplug_input.asc`. `tools/build_report.py` reads `freshness.yaml` and stops (or, with `--allow-stale`,
+stamps STALE) when a data file is older than its inputs or `run.py --check` fails.
 
 ## Inputs and sources
 
