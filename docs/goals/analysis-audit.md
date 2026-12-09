@@ -1,5 +1,5 @@
 # analysis-audit: Finished analyses brought up to the audit of 2026-12-08
-Status: running
+Status: done
 Base: friday/analysis
 Land: pr
 
@@ -28,3 +28,4 @@ It holds when each listed directive is done and its branch is merged into `frida
   Read, Grep, Edit and Write, and put scripts in files.
 
 ## Log
+- 2026-12-09: Landed: 1 directive(s) reverified on friday/analysis-audit; PR into friday/analysis.
