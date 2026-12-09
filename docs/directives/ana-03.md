@@ -1,5 +1,5 @@
 # ana-03: RF chain: TX, LO and receive levels to the mixer output, with corners
-Status: blocked: friday parse gave invalid JSON (exit 0)
+Status: approved
 Goal: analysis
 Node: any
 Deliverable: slides
@@ -91,3 +91,6 @@ Commits:
 Verify: not run
 Independent review: not recorded
 Blocked: friday parse gave invalid JSON (exit 0)
+
+### 2026-12-09
+Unblocked: was blocked: friday parse gave invalid JSON (exit 0)
