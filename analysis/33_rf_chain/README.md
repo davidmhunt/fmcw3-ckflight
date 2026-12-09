@@ -105,6 +105,23 @@ ana-04 and ana-06. Run `./run --native uv run python analysis/33_rf_chain/overlo
 Tests: `tests/test_rf_chain.py` (the typical margin by hand, the susceptance formulas, the HBM current and energy, the beat as slope
 times delay).
 
+Done (ana-03 step 6, findings R9 and R1 answered, new R16 and R17): `tx.py` takes the TX output. Constants (the PA's gain against
+temperature from p5, the VCO's power against temperature from p2, the VCO's harmonics, the Qorvo evaluation schematics) are in
+`txdata.py` with sheet and page. Power at the SMA in six cases (`typ`; `min_25`/`max_25`: every stage at its datasheet minimum or
+maximum; `tol_low`: minima at the 70 C ambient; `temp_low`: the same with the local temperature clamped at 85 C, the end of the PA's
+curves; `tol_high`: maxima at 0 C) is judged against `tx_power_min_dbm` (24.4 dBm): typical 24.4 dBm +-0.6 dB (the disagreement of the
+sources for each stage: the PA's table, graph and S-parameter file; the assumed and the simulated coupler loss), 18.3 dBm at the
+datasheet minimum, 16.1 and 15.4 dBm at the hot cases. The PA's temperature curve (the stage table had called it 25 C only) takes
+1.9 dB off at 70 C and 2.5 dB at 85 C, so even a typical unit is 2 to 3 dB short when hot (R16). Harmonics: the VCO's -15 and -30 dBc
+pass a chain whose only published roll-off is the PA's curve (0 dB at 7.8 GHz, falling): the ceiling for the VCO-sourced part is
+-42 dBc at 2 f0 and -55 dBc at 3 f0; the PA's own harmonics are unpublished (R9, R17). The filter rows give the rejection and ideal
+Chebyshev order for candidate limits (what-if values; the project has no limit) and say a filter sits after Z1 so the LO does not
+change. Pin 9 (R1): the netlist shows the pin-9 net with no feed, the two evaluation schematics feed it; the options are a tie in
+the layout, a bench bridge, or leaving it. Run `./run --native uv run python analysis/33_rf_chain/tx.py [--show] [--check] [--verbose]
+[--set NAME=VALUE]`; what-ifs: `--set filter_loss_db=1`, `--set ambient=85`, `--set harmonic_limit_dbc=-50`. Tests:
+`tests/test_rf_chain.py` (the cascade and the temperature case by hand, the quadrature, the harmonic ceiling and the limiting case, the Chebyshev
+order against the polynomial, the pin-9 net).
+
 ## Rebuild everything
 
 ```

@@ -1,0 +1,497 @@
+{
+ "anchor": {
+  "limiting_case": "every stage lossless and the PA at its small-signal minimum would give the PA's own bound; no measured TX power exists (the survey has none)",
+  "minus_table_db": -1.06,
+  "source": "the PA's S-parameter file (qorvo-qpa9501-sparams, 30.94 dB at 5.8 GHz; bias not stated), not the table",
+  "typ_sma_dbm": 23.3691
+ },
+ "cases": {
+  "max_25": {
+   "coupler_db": -0.14,
+   "dcblock_db": 0.0,
+   "pa_compressed": false,
+   "pa_gain_db": 36.0,
+   "pa_in_dbm": -6.5144,
+   "pa_margin_abs_in_db": 11.5144,
+   "pa_margin_p1db_out_db": 0.0144,
+   "pa_out_dbm": 29.4856,
+   "pa_p1db_dbm": 29.5,
+   "pad_db": -2.5,
+   "sma_dbm": 29.3456,
+   "sma_w": 0.8601,
+   "split_db": -6.0144,
+   "t_c": 25.0,
+   "vco_dbm": 2.0
+  },
+  "min_25": {
+   "coupler_db": -0.5,
+   "dcblock_db": -0.16,
+   "pa_compressed": false,
+   "pa_gain_db": 29.5,
+   "pa_in_dbm": -10.7475,
+   "pa_margin_abs_in_db": 15.7475,
+   "pa_margin_p1db_out_db": 10.7475,
+   "pa_out_dbm": 18.7525,
+   "pa_p1db_dbm": 29.5,
+   "pad_db": -3.5,
+   "sma_dbm": 18.2525,
+   "sma_w": 0.0669,
+   "split_db": -6.0875,
+   "t_c": 25.0,
+   "vco_dbm": -1.0
+  },
+  "temp_low": {
+   "coupler_db": -0.5,
+   "dcblock_db": -0.16,
+   "pa_compressed": false,
+   "pa_gain_db": 27.0,
+   "pa_in_dbm": -11.1475,
+   "pa_margin_abs_in_db": 16.1475,
+   "pa_margin_p1db_out_db": 13.6475,
+   "pa_out_dbm": 15.8525,
+   "pa_p1db_dbm": 29.5,
+   "pad_db": -3.5,
+   "sma_dbm": 15.3525,
+   "sma_w": 0.0343,
+   "split_db": -6.0875,
+   "t_c": 85,
+   "vco_dbm": -1.4
+  },
+  "tol_high": {
+   "coupler_db": -0.14,
+   "dcblock_db": 0.0,
+   "pa_compressed": true,
+   "pa_gain_db": 36.8462,
+   "pa_in_dbm": -6.5528,
+   "pa_margin_abs_in_db": 11.5528,
+   "pa_margin_p1db_out_db": -0.7933,
+   "pa_out_dbm": 30.2933,
+   "pa_p1db_dbm": 29.5,
+   "pad_db": -2.5,
+   "sma_dbm": 30.1533,
+   "sma_w": 1.0359,
+   "split_db": -6.0144,
+   "t_c": 0,
+   "vco_dbm": 1.9615
+  },
+  "tol_low": {
+   "coupler_db": -0.5,
+   "dcblock_db": -0.16,
+   "pa_compressed": false,
+   "pa_gain_db": 27.625,
+   "pa_in_dbm": -11.0475,
+   "pa_margin_abs_in_db": 16.0475,
+   "pa_margin_p1db_out_db": 12.9225,
+   "pa_out_dbm": 16.5775,
+   "pa_p1db_dbm": 29.5,
+   "pad_db": -3.5,
+   "sma_dbm": 16.0775,
+   "sma_w": 0.0405,
+   "split_db": -6.0875,
+   "t_c": 70,
+   "vco_dbm": -1.3
+  },
+  "typ": {
+   "coupler_db": -0.5,
+   "dcblock_db": -0.1,
+   "pa_compressed": false,
+   "pa_gain_db": 32.0,
+   "pa_in_dbm": -7.0709,
+   "pa_margin_abs_in_db": 12.0709,
+   "pa_margin_p1db_out_db": 8.0709,
+   "pa_out_dbm": 24.9291,
+   "pa_p1db_dbm": 33.0,
+   "pad_db": -2.92,
+   "sma_dbm": 24.4291,
+   "sma_w": 0.2773,
+   "split_db": -6.0509,
+   "t_c": 25.0,
+   "vco_dbm": 2.0
+  }
+ },
+ "filter": {
+  "location": "between Z1 pad 2 and U15 pad 1 (net Net-(U15-Pad1) holds only those two pins): the coupled port, and so the LO drive, is ahead of it and does not change",
+  "loss_budget_db": 0.0291,
+  "loss_note": "each dB of passband loss is a dB off the TX power; the typical margin to the requirement is the loss budget at 25 C and the worst cases have none",
+  "needs": {
+   "-20": {
+    "h2": {
+     "edge_ghz": 6.195,
+     "limit_dbc": -20.0,
+     "order": null,
+     "rejection_db": 0.0,
+     "stop_ghz": 11.2
+    },
+    "h3": {
+     "edge_ghz": 6.195,
+     "limit_dbc": -20.0,
+     "order": null,
+     "rejection_db": 0.0,
+     "stop_ghz": 16.8
+    }
+   },
+   "-30": {
+    "h2": {
+     "edge_ghz": 6.195,
+     "limit_dbc": -30.0,
+     "order": null,
+     "rejection_db": 0.0,
+     "stop_ghz": 11.2
+    },
+    "h3": {
+     "edge_ghz": 6.195,
+     "limit_dbc": -30.0,
+     "order": null,
+     "rejection_db": 0.0,
+     "stop_ghz": 16.8
+    }
+   },
+   "-40": {
+    "h2": {
+     "edge_ghz": 6.195,
+     "limit_dbc": -40.0,
+     "order": null,
+     "rejection_db": 0.0,
+     "stop_ghz": 11.2
+    },
+    "h3": {
+     "edge_ghz": 6.195,
+     "limit_dbc": -40.0,
+     "order": null,
+     "rejection_db": 0.0,
+     "stop_ghz": 16.8
+    }
+   },
+   "-50": {
+    "h2": {
+     "edge_ghz": 6.195,
+     "limit_dbc": -50.0,
+     "order": 3,
+     "rejection_db": 7.88,
+     "stop_ghz": 11.2
+    },
+    "h3": {
+     "edge_ghz": 6.195,
+     "limit_dbc": -50.0,
+     "order": null,
+     "rejection_db": 0.0,
+     "stop_ghz": 16.8
+    }
+   },
+   "-60": {
+    "h2": {
+     "edge_ghz": 6.195,
+     "limit_dbc": -60.0,
+     "order": 4,
+     "rejection_db": 17.88,
+     "stop_ghz": 11.2
+    },
+    "h3": {
+     "edge_ghz": 6.195,
+     "limit_dbc": -60.0,
+     "order": 2,
+     "rejection_db": 5.38,
+     "stop_ghz": 16.8
+    }
+   }
+  },
+  "order_basis": "ideal Chebyshev, 0.1 dB ripple, cutoff 1.05 x 5.9 GHz; lumped parts at 6 GHz and above are limited by their self-resonance, so a distributed (printed) filter or a ceramic part is the practical form: a user choice",
+  "sibling": {
+   "dbm_per_mhz": -45.0,
+   "source": "qorvo-tqp5525-datasheet p3 Electrical Specifications: 2nd and 3rd harmonics -45 dBm/MHz typ at Pout +22 to +27.5 dBm, 11ac VHT20 MCS0 (the TQP5525 is the part this board was drawn for; the QPA9501 sheet gives no harmonic figure)"
+  }
+ },
+ "harmonics": {
+  "h2": {
+   "ceiling_dbc": -42.12,
+   "ceiling_dbm": -17.6909,
+   "coupler_db": -0.14,
+   "dcblock_db": 0.0,
+   "freq_ghz": [
+    11.2,
+    11.6,
+    11.8
+   ],
+   "no_rolloff_dbc": -15.0,
+   "no_rolloff_dbm": 9.4291,
+   "order": 2,
+   "pa_gain_ceiling_db": 4.0,
+   "pad_db": -2.5,
+   "pad_published": true,
+   "split_db": -6.0509,
+   "unpublished": [
+    "the PA's gain at 11.2 to 11.8 GHz (the sheet's curve ends at 7.8 GHz)",
+    "the PA's own harmonic generation (QPA9501 rev. J has no harmonic row)",
+    "the splitter's, DC block's and coupler's loss at the harmonic (no data above the band)"
+   ],
+   "vco_harmonic_dbc": -15.0,
+   "vco_harmonic_dbm": -13.0
+  },
+  "h3": {
+   "ceiling_dbc": -54.62,
+   "ceiling_dbm": -30.1909,
+   "coupler_db": -0.14,
+   "dcblock_db": 0.0,
+   "freq_ghz": [
+    16.8,
+    17.4,
+    17.7
+   ],
+   "no_rolloff_dbc": -30.0,
+   "no_rolloff_dbm": -5.5709,
+   "order": 3,
+   "pa_gain_ceiling_db": 4.0,
+   "pad_db": 0.0,
+   "pad_published": false,
+   "split_db": -6.0509,
+   "unpublished": [
+    "the PA's gain at 16.8 to 17.7 GHz (the sheet's curve ends at 7.8 GHz)",
+    "the PA's own harmonic generation (QPA9501 rev. J has no harmonic row)",
+    "the splitter's, DC block's and coupler's loss at the harmonic (no data above the band); the pad's attenuation above 15 GHz"
+   ],
+   "vco_harmonic_dbc": -30.0,
+   "vco_harmonic_dbm": -28.0
+  }
+ },
+ "inputs": {
+  "ambient_cold_c": 0,
+  "ambient_hot_c": 70,
+  "cases": "typ: stage-table typicals at 25 C; min_25 / max_25: every stage at its datasheet minimum / maximum at 25 C; tol_low: minima at the hot ambient, the PA gain and VCO power moved by the sheets' curves; temp_low: the same at the local temperature clamped at 85 C (the end of the curves); tol_high: maxima at the cold ambient",
+  "figures_at_25c_only": "pad, DC block, coupler and splitter: their sheets give no temperature curve (the stage table's figures apply at every temperature)",
+  "filter_loss_db": 0.0,
+  "harmonic_limit_dbc": -40.0,
+  "pa_curve_range_c": [
+   -40,
+   85
+  ],
+  "pa_edge_gain_ceiling_db": 4.0,
+  "pa_local_clamped_c": 85,
+  "requirement_dbm": 24.4,
+  "requirement_source": "analysis/targets/limits.yaml tx_power_min_dbm (REQ-04, the user, 2026-12-08)",
+  "split_tx_db": {
+   "high": -6.0144,
+   "low": -6.0875,
+   "typ": -6.0509
+  },
+  "temperature_basis": "qorvo-qpa9501-datasheet p5 Wideband Gain vs. Frequency (read from the graph at 5.8 GHz, +-0.3 dB); adi-hmc431lp4-datasheet p2 Output Power vs. Tuning Voltage (read from the graph near 5.8 GHz, +-0.3 dB); linear between the -40, 25 and 85 C readings; the 70 C and 0 C ambients are interpolated",
+  "z1_through_loss_db": 0.3
+ },
+ "judged": {
+  "max_25": {
+   "margin_db": 4.9456,
+   "sma_dbm": 29.3456,
+   "status": "pass"
+  },
+  "min_25": {
+   "margin_db": -6.1475,
+   "sma_dbm": 18.2525,
+   "status": "fail"
+  },
+  "temp_low": {
+   "margin_db": -9.0475,
+   "sma_dbm": 15.3525,
+   "status": "fail"
+  },
+  "tol_high": {
+   "margin_db": 5.7533,
+   "sma_dbm": 30.1533,
+   "status": "pass"
+  },
+  "tol_low": {
+   "margin_db": -8.3225,
+   "sma_dbm": 16.0775,
+   "status": "fail"
+  },
+  "typ": {
+   "margin_db": 0.0291,
+   "sma_dbm": 24.4291,
+   "status": "pass"
+  }
+ },
+ "pin9": {
+  "board": {
+   "c307_other_pad_net": "Net-(C307-Pad1)",
+   "pin18_19_members": [
+    "C302.2",
+    "C303.2",
+    "C304.2",
+    "FB4.2",
+    "R302.2",
+    "U14.18",
+    "U14.19"
+   ],
+   "pin18_19_net": "Net-(U14-VCC2)",
+   "pin9_fed": false,
+   "pin9_members": [
+    "C306.2",
+    "C307.2",
+    "U14.9"
+   ],
+   "pin9_net": "Net-(C306-Pad2)",
+   "r302_value": "27",
+   "r303_value": "2",
+   "r305_value": "2",
+   "supply_net": "/5V behind FB4 (U14 pins 18 and 19)"
+  },
+  "evaluation": {
+   "QPA9501PCB401": {
+    "decoupling": "C8 10 uF, C9 220 pF + R5 2 ohm on Vcc3; C6 0.1 uF on Vcc1; C7 0.1 uF on Vcc2",
+    "pin9": "wired to the Vcc3 node: the same net as pin 18, which R3 (0 ohm) feeds from J3-8; C8 10 uF and C9 220 pF with R5 2 ohm decouple that node",
+    "pin9_fed": true,
+    "source": "qorvo-qpa9501-datasheet p4 Evaluation Board (schematic and BOM)",
+    "vcc1_series": "R7 27 ohm (the note beside it: 'Only for 5V operation')"
+   },
+   "TQP5525PCK401": {
+    "decoupling": "C8 10 uF, C9 220 pF + R5 2 ohm on VCC3; C11, C10 + R6 at pin 9; C6, C7 0.1 uF",
+    "pin9": "wired to the VCC3 line by a conductor that goes round the package from the pin-9 side (the VCC3 label at pin 9 with C11 10 uF and C10 220 pF + R6 2 ohm)",
+    "pin9_fed": true,
+    "source": "qorvo-tqp5525-datasheet p4 Evaluation Board Schematic and Layout",
+    "vcc1_series": "R7 27 ohm"
+   }
+  },
+  "internal_tie_published": false,
+  "options": [
+   {
+    "changes": "schematic and layout",
+    "cost": "one short track (the pin-9 and C306 pad sit on the opposite edge from pin 18); a schematic net change, so a user decision; removes the question",
+    "id": "tie_layout",
+    "what": "tie pin 9's net to the pin 18/19 net (a track, or a net tie in the schematic)"
+   },
+   {
+    "changes": "none",
+    "cost": "minutes, no board change; settles whether the open pin costs power",
+    "id": "bench_bodge",
+    "what": "bridge C306 pad 2 to a pad of the pin 18/19 net (C303 pad 2) with a wire on the first board and compare the TX power and the PA current"
+   },
+   {
+    "changes": "none",
+    "cost": "none; the open pin's effect stays unmeasured",
+    "id": "leave",
+    "what": "leave as inherited (the TQP5525 board worked this way)"
+   }
+  ],
+  "pin_function": {
+   "9": "VCC3 (third stage), per p6 Pin Configuration",
+   "18": "VCC3 (third stage)",
+   "19": "VCC2",
+   "20": "VCC1"
+  },
+  "verdict": "confirmed: pin 9's net holds the chip pin, C306 (10 uF) and C307 (220 pF) and no feed; both evaluation schematics wire pin 9 to the VCC3 node that pin 18 uses; no sheet says the package joins pins 9 and 18, so the effect on gain and power cannot be given from the sheets"
+ },
+ "requirement_status": "fail",
+ "uncertainty": {
+  "parts_db": {
+   "coupler": 0.1,
+   "dcblock": 0.08,
+   "pa_gain": 0.53,
+   "pad": 0.035,
+   "splitter": 0.04
+  },
+  "rss_db": 0.5478
+ },
+ "variants": {
+  "pa_graph_gain": {
+   "coupler_db": -0.5,
+   "dcblock_db": -0.1,
+   "pa_compressed": false,
+   "pa_gain_db": 31.5,
+   "pa_in_dbm": -7.0709,
+   "pa_margin_abs_in_db": 12.0709,
+   "pa_margin_p1db_out_db": 8.5709,
+   "pa_out_dbm": 24.4291,
+   "pa_p1db_dbm": 33.0,
+   "pad_db": -2.92,
+   "sma_dbm": 23.9291,
+   "sma_w": 0.2471,
+   "split_db": -6.0509,
+   "t_c": 25.0,
+   "vco_dbm": 2.0
+  },
+  "pa_s2p_gain": {
+   "coupler_db": -0.5,
+   "dcblock_db": -0.1,
+   "pa_compressed": false,
+   "pa_gain_db": 30.94,
+   "pa_in_dbm": -7.0709,
+   "pa_margin_abs_in_db": 12.0709,
+   "pa_margin_p1db_out_db": 9.1309,
+   "pa_out_dbm": 23.8691,
+   "pa_p1db_dbm": 33.0,
+   "pad_db": -2.92,
+   "sma_dbm": 23.3691,
+   "sma_w": 0.2172,
+   "split_db": -6.0509,
+   "t_c": 25.0,
+   "vco_dbm": 2.0
+  },
+  "splitter_bound_high": {
+   "coupler_db": -0.5,
+   "dcblock_db": -0.1,
+   "note": "the PA input is past its 1 dB point and its saturated power is unpublished: the level is not a prediction",
+   "pa_compressed": false,
+   "pa_gain_db": 32.0,
+   "pa_in_dbm": -0.83,
+   "pa_margin_abs_in_db": 5.83,
+   "pa_margin_p1db_out_db": 1.83,
+   "pa_out_dbm": 31.17,
+   "pa_p1db_dbm": 33.0,
+   "pad_db": -2.92,
+   "sma_dbm": 30.67,
+   "sma_w": 1.1668,
+   "split_db": 0.19,
+   "t_c": 25.0,
+   "vco_dbm": 2.0
+  },
+  "splitter_bound_low": {
+   "coupler_db": -0.5,
+   "dcblock_db": -0.1,
+   "pa_compressed": false,
+   "pa_gain_db": 32.0,
+   "pa_in_dbm": -15.68,
+   "pa_margin_abs_in_db": 20.68,
+   "pa_margin_p1db_out_db": 16.68,
+   "pa_out_dbm": 16.32,
+   "pa_p1db_dbm": 33.0,
+   "pad_db": -2.92,
+   "sma_dbm": 15.82,
+   "sma_w": 0.0382,
+   "split_db": -14.66,
+   "t_c": 25.0,
+   "vco_dbm": 2.0
+  },
+  "table": {
+   "coupler_db": -0.5,
+   "dcblock_db": -0.1,
+   "pa_compressed": false,
+   "pa_gain_db": 32.0,
+   "pa_in_dbm": -7.0709,
+   "pa_margin_abs_in_db": 12.0709,
+   "pa_margin_p1db_out_db": 8.0709,
+   "pa_out_dbm": 24.9291,
+   "pa_p1db_dbm": 33.0,
+   "pad_db": -2.92,
+   "sma_dbm": 24.4291,
+   "sma_w": 0.2773,
+   "split_db": -6.0509,
+   "t_c": 25.0,
+   "vco_dbm": 2.0
+  },
+  "z1_openems": {
+   "coupler_db": -0.3,
+   "dcblock_db": -0.1,
+   "pa_compressed": false,
+   "pa_gain_db": 32.0,
+   "pa_in_dbm": -7.0709,
+   "pa_margin_abs_in_db": 12.0709,
+   "pa_margin_p1db_out_db": 8.0709,
+   "pa_out_dbm": 24.9291,
+   "pa_p1db_dbm": 33.0,
+   "pad_db": -2.92,
+   "sma_dbm": 24.6291,
+   "sma_w": 0.2903,
+   "split_db": -6.0509,
+   "t_c": 25.0,
+   "vco_dbm": 2.0
+  }
+ }
+}

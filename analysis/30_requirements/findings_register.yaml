@@ -217,10 +217,20 @@ findings:
     board: 2-RX
     severity: B
     what: PA U14 pin 9 (third-stage supply) has no DC feed
-    evidence: Its net holds only U14.9, C306 and C307; both Qorvo evaluation schematics wire pin 9 to the supply; nothing confirms the QPA9501 joins pins 9 and 18 inside; checked; inherited (worked with the TQP5525)
-    answered_by: ana-03 (against both evaluation schematics, as an option)
-    options: Tie pin 9 to the pin 18/19 net in the layout pass (cheap, removes the question)
-    status: open
+    evidence: >-
+      ana-03 step 6 (analysis/33_rf_chain/tx.py, tx.json, txdata.py). The netlist confirms it: the pin-9 net (Net-(C306-Pad2)) holds
+      only U14.9, C306 (10 uF) and C307 (220 pF, in series with R305 to ground), while pins 18 and 19 share the net behind FB4 from
+      /5V (with C302, C303, C304 and R302, 27 ohm, to VCC1 at pin 20, which is the evaluation board's R7 'only for 5V operation'). Both Qorvo
+      evaluation schematics wire pin 9 to the VCC3 node of pin 18 (QPA9501PCB401, qorvo-qpa9501-datasheet p4; TQP5525PCK401,
+      qorvo-tqp5525-datasheet p4; read from the schematic drawings). The sheets list pin 9 as 'Supply voltage for third stage PA' (p6) and none says
+      the package joins pins 9 and 18, so the effect of the open pin on gain and power cannot be given from the sheets. Inherited (worked with the TQP5525; no measured
+      TX power is on file)
+    answered_by: ana-03 (against both evaluation schematics, as an option); lay-03 (bench A/B, R17)
+    options: >-
+      Tie pin 9's net to the pin 18/19 net (a track or a net tie; the pin-9 side of the package is opposite pin 18, so it is a short
+      routed track and a schematic net change, the user's decision); a bench A/B on the first board that bridges C306 pad 2 to C303 pad 2 with a
+      wire and compares TX power and PA current (minutes, no change to the board); or leave it as inherited
+    status: confirmed
   - id: R2
     board: 2-RX
     severity: B
@@ -337,10 +347,25 @@ findings:
     board: 2-RX
     severity: C
     what: No harmonic filter at the TX output
-    evidence: VCO second harmonic about -15 dBc; the QPA9501 datasheet gives no harmonic figure; already an open decision
-    answered_by: ana-03 (levels at the SMA), ana-08 (against the emission text), then the user's decision
-    options: A filter footprint before the TX SMA
-    status: open
+    evidence: >-
+      ana-03 step 6 (tx.py). The VCO's second and third harmonics are -15 and -30 dBc typical (adi-hmc431lp4-datasheet p1; no
+      minimum or maximum), -13 and -28 dBm at its +2 dBm output. The QPA9501 datasheet has no harmonic row and no gain above 7.8 GHz
+      (its curve, p5, has fallen to 0 dB there at 25 C and is still falling), and the splitter, DC block and coupler have no data above the band, so
+      what can be given is a ceiling for the VCO-sourced part: -17.7 dBm (-42 dBc under the typical fundamental) at 2 f0 (11.2 to 11.8 GHz)
+      and -30.2 dBm (-55 dBc) at 3 f0, taking the PA's gain at the highest point its curve reaches plus its reading uncertainty (4 dB) and the passives
+      lossless. If the harmonic met the stages as the fundamental does the answer would be the VCO's own -15 dBc (the limiting case, not the
+      board). Unpublished and so not in any number: the PA's own harmonic generation (the sibling TQP5525 sheet gives -45 dBm/MHz for a modulated signal at
+      22 to 27.5 dBm output, qorvo-tqp5525-datasheet p3: a different part, not applied), the PA's gain at the harmonic, the passives' loss
+      there. A filter after Z1 would need, for a candidate limit of -50 dBc, 8 dB at 11.2 GHz for the VCO part alone (an ideal Chebyshev of order 3
+      with a cutoff of 6.2 GHz), 18 dB for -60 dBc (order 4); nothing for -40 dBc or looser. The project has no harmonic limit (the regulatory position is open, REQ list),
+      so these are what-if values, not requirements. Any passband loss comes off the TX power, which has no margin (R16)
+    answered_by: ana-03 (levels at the SMA, step 6), ana-08 (against the emission text), then the user's decision; R17 names the measurement
+    options: >-
+      No filter (the VCO-sourced ceiling needs none for a limit of -40 dBc or looser; the PA's own harmonics are not known); a filter footprint
+      between Z1 pad 2 and U15 pad 1 (net Net-(U15-Pad1), only those two pins: the LO coupling is ahead of it and does not change), populated
+      with 0 ohm if unused; its passband loss at 5.6 to 5.9 GHz is a dB off the TX power for each dB, so a part with under 0.5 dB loss is the only kind that does
+      not by itself end the requirement; measure the harmonics at the SMA on the first board before deciding
+    status: corrected
   - id: R10
     board: 2-RX
     severity: B
@@ -425,6 +450,43 @@ findings:
       with the PA off, and the leakage beat on the ADC); ana-03 reruns overload.py --set tx_rx_isolation_db=V --set
       pa_off_gain_db=V --set leak_delay_ns=V
     options: Measure them on the first board, then rerun overload.py with the measured values
+    status: open
+  - id: R16
+    board: 2-RX
+    severity: B
+    what: The TX power requirement of 24.4 dBm has no margin at the typical case and is not met at any worst case
+    evidence: >-
+      ana-03 step 6 (tx.py, tx.json). Typical 24.4 dBm at 25 C, +-0.6 dB (the typical figure's source disagreements: the PA's table gain 32 dB, its graph
+      31.5 dB and its S-parameter file 30.94 dB, which alone gives 23.4 dBm; the coupler's assumed 0.5 dB loss against the 0.29 dB of the openEMS run, +0.2 dB), against 24.4
+      dBm (REQ-04): margin 0.0 dB. With every stage at its datasheet minimum at 25 C 18.3 dBm (6.1 dB short); at the 70 C ambient 16.1 dBm and with the local
+      temperature clamped at 85 C 15.4 dBm (9 dB short; these stack the VCO's minimum, the PA's minimum gain and the pad's maximum loss, so they are bounds and not a
+      distribution). The part that is new is the PA's temperature curve (qorvo-qpa9501-datasheet p5, which the stage table had marked as 25 C only): its gain
+      falls from 31.5 dB at 25 C to 29.0 dB at 85 C (-1.9 dB at 70 C, +-0.3 dB), and the VCO's power by 0.4 dB at 85 C (adi-hmc431lp4-datasheet p2), so even a typical unit
+      is at 22.3 dBm at the 70 C ambient and 21.5 dBm at 85 C: 2 to 3 dB under the requirement. The highest case, 29.3 dBm at 25 C and 30.2 dBm at 0 C, puts the PA at its minimum 1 dB
+      point (29.5 dBm) or past it (the small-signal level is then an overstatement). The splitter bound of R5 moves the typical level by -8.6 dB (15.8 dBm) down; the up end
+      puts the PA past its 1 dB input point and has no usable level. Model range: 5.6 to 5.9 GHz, the sheets' curves from -40 to 85 C (no reading above 85 C); no measured TX
+      power exists to anchor it (the survey has none), the S-parameter file is the anchor that does not come from the table
+    answered_by: >-
+      ana-03 (step 6); the user decides how the requirement is met; lay-03 (bring-up, TX power at the SMA at 5.6, 5.8 and 5.9 GHz
+      over temperature, R17)
+    options: >-
+      More drive to the PA (the pad U12 from 3 dB to 0 dB adds 3 dB while the PA input stays 12 dB under its +5 dBm limit and 9 dB under its 1 dB input point at the typical case; a
+      part change in the schematic); a lower splitter loss; a PA with more gain or output (a part choice); lower the requirement or state it as a typical value at 25 C; accept
+      the datasheet-typical unit; each dB of filter loss (R9) is a dB more. The choice is the user's
+    status: open
+  - id: R17
+    board: 2-RX
+    severity: C
+    what: The TX analysis cannot show the PA's harmonics, the effect of the open pin 9, or the power at temperature above 85 C, and each needs a bench measurement
+    evidence: >-
+      ana-03 step 6. Unpublished or not on file: the QPA9501's harmonic output and its gain at 11.2 to 17.7 GHz (R9), the effect of the unfed pin 9 on
+      gain and power (R1), the VCO's maximum output power (the sheet gives a minimum and a typical value, so the high case uses the typical VCO), the loss of the
+      splitter, DC block and coupler above the band, the PA's gain above 85 C (the curves stop there; the part is rated to 105 C), and the temperature behaviour of the pad, DC block and coupler
+    answered_by: >-
+      lay-03 (bring-up list): a spectrum analyser that reaches 18 GHz at the TX SMA through an attenuator rated for 0.9 W, at 5.6, 5.8 and 5.9 GHz, reading the fundamental, the second
+      (11.2 to 11.8 GHz) and the third (16.8 to 17.7 GHz) harmonics; the same with C306 pad 2 bridged to C303 pad 2 (pin 9 fed) for R1; the TX power at 0, 25 and 70 C ambient
+      (a heated or cooled enclosure); ana-03 reruns tx.py with --set pa_edge_gain_db=V once a gain figure exists
+    options: Measure on the first board; or take the PA vendor's evaluation board data (Qorvo support) for the harmonics and the pin 9 question
     status: open
   - id: I1
     board: 2-RX

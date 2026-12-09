@@ -834,3 +834,138 @@ def test_leakage_beat_is_slope_times_delay(ov):
         for k in ("min", "typ", "max"):
             assert h["beat_hz"][chirp][k] == pytest.approx(slope * h["delay_ns"][k] * 1e-9, rel=1e-3)
     assert h["delay_ns"]["min"] == pytest.approx(0.1 / 299792458 * 1e9, rel=1e-3) and h["delay_ns"]["max"] == pytest.approx(10.0, abs=0.05)
+
+
+# ---- TX power, harmonics and the PA's pin 9 (step 6, findings R9, R1, R16, R17) -----------------------------------------------
+@pytest.fixture(scope="module")
+def tx():
+    return json.loads((DIR / "tx.json").read_text())
+
+
+def test_tx_files_are_current_and_what_if_runs():
+    out = subprocess.run(["python3", str(DIR / "tx.py"), "--check"], capture_output=True, text=True)
+    assert out.returncode == 0, out.stdout + out.stderr
+    out = subprocess.run(["python3", str(DIR / "tx.py"), "--set", "filter_loss_db=1", "--show"], capture_output=True, text=True)
+    assert out.returncode == 0 and "TX power at the SMA, typ" in out.stdout, out.stdout + out.stderr
+    assert subprocess.run(["python3", str(DIR / "tx.py"), "--set", "no_such_name=1"], capture_output=True, text=True).returncode != 0
+
+
+def test_typical_tx_power_by_hand_and_against_the_requirement(tx):
+    """VCO +2 dBm, the 3 x 16.9 ohm star -6.05 dB, the pad 2.92, the DC block 0.1, the PA 32 dB (p2), the coupler 0.5 dB: the datasheet's
+    own figures added here, not the model's cascade."""
+    hand = 2.0 - 6.05 - 2.92 - 0.1 + 32.0 - 0.5
+    assert tx["cases"]["typ"]["sma_dbm"] == pytest.approx(hand, abs=0.02)
+    assert hand == pytest.approx(24.43, abs=0.01)                                  # rf-01's figure
+    lim = yaml.safe_load((ROOT / "analysis" / "targets" / "limits.yaml").read_text())["limits"]
+    req = next(x for x in lim if x["id"] == "tx_power_min_dbm")["value"]
+    assert tx["inputs"]["requirement_dbm"] == req == 24.4
+    assert tx["judged"]["typ"]["margin_db"] == pytest.approx(hand - 24.4, abs=0.02)
+    # the worst cases are judged against the requirement and fail
+    for c in ("min_25", "tol_low", "temp_low"):
+        assert tx["judged"][c]["status"] == "fail" and tx["judged"][c]["margin_db"] == pytest.approx(tx["cases"][c]["sma_dbm"] - 24.4, abs=1e-6)
+    assert tx["requirement_status"] == "fail"
+
+
+def test_datasheet_minimum_and_maximum_stack_by_hand(tx):
+    low = -1.0 - 6.09 - 3.5 - 0.16 + 29.5 - 0.5          # VCO min, star at -1 %, pad max loss, DC block conservative, PA min gain, assumed coupler
+    high = 2.0 - 6.01 - 2.5 - 0.0 + 36.0 - 0.14          # star at +1 %, pad min loss, lossless DC block, PA max gain, lossless coupler
+    assert tx["cases"]["min_25"]["sma_dbm"] == pytest.approx(low, abs=0.05)
+    assert tx["cases"]["max_25"]["sma_dbm"] == pytest.approx(high, abs=0.05)
+    assert 18.0 < low < 18.6 and 29.0 < high < 29.6                                # BP-02's low and high corner
+
+
+def test_hot_case_follows_the_pa_and_vco_curves_by_hand(tx):
+    """The PA's gain falls from 31.5 dB (25 C) to 29.0 dB (85 C) on the p5 graph, the VCO's power by 0.4 dB (p2): linear in between."""
+    t = 70.0
+    pa = 29.5 + (29.0 - 31.5) * (t - 25) / 60
+    vco = -1.0 - 0.4 * (t - 25) / 60
+    hand = vco - 6.09 - 3.5 - 0.16 + pa - 0.5
+    assert tx["cases"]["tol_low"]["sma_dbm"] == pytest.approx(hand, abs=0.05)
+    assert tx["cases"]["tol_low"]["t_c"] == 70.0 and tx["cases"]["temp_low"]["t_c"] == 85.0     # clamped at the end of the curves, not the 105 C rating
+    assert tx["cases"]["temp_low"]["pa_gain_db"] == pytest.approx(29.5 + (29.0 - 31.5), abs=1e-6)
+    # cold: the curve is above the 25 C one
+    assert tx["cases"]["tol_high"]["pa_gain_db"] > tx["cases"]["max_25"]["pa_gain_db"]
+
+
+def test_uncertainty_is_the_quadrature_of_the_source_disagreements(tx, by):
+    s2p = float(by["pa"]["sparam_s21_db"])
+    parts = [(32.0 - s2p) / 2, (0.5 - 0.29) / 2, 0.035, 0.08, 0.04]
+    assert tx["uncertainty"]["rss_db"] == pytest.approx(math.sqrt(sum(p * p for p in parts)), abs=0.03)
+    assert 0.4 < tx["uncertainty"]["rss_db"] < 0.7
+    # the S-parameter anchor is an independent source for the PA gain: it lowers the typical figure by the vendor-minus-table difference
+    assert tx["variants"]["pa_s2p_gain"]["sma_dbm"] == pytest.approx(tx["cases"]["typ"]["sma_dbm"] + (s2p - 32.0), abs=0.01)
+    assert tx["anchor"]["typ_sma_dbm"] < 24.4
+
+
+def test_the_pa_is_inside_its_input_limits_and_the_high_corner_reaches_its_minimum_1db_point(tx):
+    for c, v in tx["cases"].items():
+        assert v["pa_margin_abs_in_db"] > 10.0                                     # +5 dBm CW absolute maximum at the input (p2)
+    assert tx["cases"]["max_25"]["pa_margin_p1db_out_db"] == pytest.approx(29.5 - tx["cases"]["max_25"]["pa_out_dbm"], abs=1e-6)
+    assert tx["cases"]["tol_high"]["pa_compressed"] is True and tx["cases"]["typ"]["pa_compressed"] is False
+
+
+def test_harmonic_ceiling_by_hand_and_the_limiting_case(tx):
+    vco = 2.0
+    h2 = vco - 15.0 - 6.05 - 2.5 + 0.0 + 4.0 - 0.14      # VCO -15 dBc, star, pad least loss (5-15 GHz sheet range), PA curve edge 3 dB + 1 dB reading, lossless coupler
+    h3 = vco - 30.0 - 6.05 - 0.0 + 0.0 + 4.0 - 0.14      # the pad's sheet stops at 15 GHz: 0 dB
+    assert tx["harmonics"]["h2"]["ceiling_dbm"] == pytest.approx(h2, abs=0.05)
+    assert tx["harmonics"]["h3"]["ceiling_dbm"] == pytest.approx(h3, abs=0.05)
+    assert tx["harmonics"]["h2"]["pad_published"] is True and tx["harmonics"]["h3"]["pad_published"] is False
+    assert tx["harmonics"]["h2"]["ceiling_dbc"] == pytest.approx(h2 - 24.43, abs=0.05)
+    # the limiting case: if the harmonic met the same stages as the fundamental, its level under the fundamental is the VCO's own dBc
+    assert tx["harmonics"]["h2"]["no_rolloff_dbc"] == pytest.approx(-15.0, abs=1e-6) and tx["harmonics"]["h3"]["no_rolloff_dbc"] == pytest.approx(-30.0, abs=1e-6)
+    for h in tx["harmonics"].values():
+        assert any("PA's own harmonic" in u for u in h["unpublished"]) and h["ceiling_dbc"] < h["no_rolloff_dbc"]
+    # the PA datasheet has no harmonic row: the pdf's text is searched for it
+    txt = subprocess.run(["pdftotext", "-layout", str(ROOT / "datasheets/files/qorvo/qpa9501.pdf"), "-"], capture_output=True, text=True).stdout if shutil.which("pdftotext") else ""
+    if txt:
+        assert "armonic" not in txt.replace("non-harmonically", "")
+
+
+def test_filter_order_by_the_chebyshev_polynomial(tx):
+    """The order from the closed form against the attenuation of the Chebyshev polynomial built by its recurrence."""
+    def attenuation(n, omega, ripple_db=0.1):
+        t0, t1 = 1.0, omega
+        for _ in range(n - 1):
+            t0, t1 = t1, 2 * omega * t1 - t0
+        tn = t1 if n > 1 else omega
+        return 10 * math.log10(1 + (10 ** (ripple_db / 10) - 1) * tn * tn)
+    f_edge = 5.9 * 1.05
+    for lim, per in tx["filter"]["needs"].items():
+        for k, n in per.items():
+            h = tx["harmonics"][k]
+            assert n["rejection_db"] == pytest.approx(max(0.0, h["ceiling_dbc"] - float(lim)), abs=1e-3)
+            if n["order"] is None:
+                assert n["rejection_db"] == 0.0
+                continue
+            omega = h["freq_ghz"][0] / f_edge
+            assert attenuation(n["order"], omega) >= n["rejection_db"] - 1e-6
+            if n["order"] > 1:
+                assert attenuation(n["order"] - 1, omega) < n["rejection_db"]
+    assert tx["filter"]["needs"]["-60"]["h2"]["order"] >= 3 and tx["filter"]["needs"]["-40"]["h2"]["order"] is None
+
+
+def test_pin_9_has_no_feed_and_both_evaluation_schematics_feed_it(tx):
+    p = tx["pin9"]
+    assert p["board"]["pin9_members"] == ["C306.2", "C307.2", "U14.9"] and p["board"]["pin9_fed"] is False
+    assert "U14.18" in p["board"]["pin18_19_members"] and "FB4.2" in p["board"]["pin18_19_members"]
+    assert all(e["pin9_fed"] for e in p["evaluation"].values()) and set(p["evaluation"]) == {"QPA9501PCB401", "TQP5525PCK401"}
+    assert p["internal_tie_published"] is False and p["verdict"].startswith("confirmed")
+    assert {o["id"] for o in p["options"]} == {"tie_layout", "bench_bodge", "leave"}
+
+
+@needs_kicad
+def test_tx_model_depends_on_the_netlist_and_the_pin_9_net_is_what_it_says():
+    m = _load("tx_rfchain", DIR / "tx.py")
+    nl = m.NET.read()
+    m.check_netlist(nl)                                                             # raises SystemExit when the schematic differs
+    assert set(nl.nets["Net-(C306-Pad2)"]) == {("C306", "2"), ("C307", "2"), ("U14", "9")}
+    assert nl.byref["U14"]["9"] != nl.byref["U14"]["18"]                            # independent of the model: the two third-stage pins are on different nets
+    assert nl.byref["FB4"]["1"] == "/5V" and nl.comps["U14"]["mpn"] == "QPA9501TR13"
+    real = nl.comps["C306"]["value"]
+    nl.comps["C306"]["value"] = "1u"
+    try:
+        with pytest.raises(SystemExit, match="differs"):
+            m.check_netlist(nl)
+    finally:
+        nl.comps["C306"]["value"] = real

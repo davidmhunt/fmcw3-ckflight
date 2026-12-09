@@ -38,9 +38,11 @@ def test_all_23_review_findings_and_the_added_ones_are_rows_once():
     # P23 to P25 by ana-02 step 7 (the 3V3D ramp, the LTC2292 logic-pin clamp current, the 12 V removal order); renumbered at the merge
     # R10 by ana-03 step 2 (the unpublished ADF4158 input impedance); R11 to R13 by ana-03 step 4 (VSET, the mixer noise figure
     # table against its figure, the gain blocks on the 3.0 V rail); R14 and R15 by ana-03 step 5 (no ESD or DC return at the
-    # antenna ports; the three unknowns under the overload figures)
+    # antenna ports; the three unknowns under the overload figures); R16 and R17 by ana-03 step 6 (the TX power against its
+    # requirement; what the TX analysis cannot show)
     assert sorted(set(ids) - set(REVIEW_IDS)) == (
-        [f"N{i}" for i in range(1, 8)] + [f"P{i}" for i in range(10, 26)] + ["R10", "R11", "R12", "R13", "R14", "R15"] + [f"T{i}" for i in range(1, 7)])
+        [f"N{i}" for i in range(1, 8)] + [f"P{i}" for i in range(10, 26)] + ["R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17"]
+        + [f"T{i}" for i in range(1, 7)])
 
 
 def test_every_row_is_well_formed():
@@ -116,8 +118,8 @@ def test_findings_md_is_the_rendered_register():
     assert out.is_file(), "docs/findings.md is missing: run analysis/30_requirements/render_findings.py"
     assert out.read_text() == rf.render(F), "docs/findings.md is stale: run analysis/30_requirements/render_findings.py"
     rows = [line for line in out.read_text().splitlines() if line.startswith("| ") and not line.startswith("| ID")]
-    assert len(rows) == len(F) == 58
-    assert "58 findings: 47 open, 4 confirmed, 4 corrected, 3 closed." in out.read_text()
+    assert len(rows) == len(F) == 60
+    assert "60 findings: 47 open, 5 confirmed, 5 corrected, 3 closed." in out.read_text()
 
 
 def test_ana_03_step_2_corrects_r5_and_raises_r10():
