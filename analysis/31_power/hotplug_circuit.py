@@ -15,9 +15,10 @@ Two circuits, the two nodes of the model:
 Model part -> KiCad refdes (sheet `power`): adapter = the supply behind CON2 (V1); Lcable and Rcable = the adapter's lead and
 the jack contact of CON2 (assumed, not on file: `ASSUME` of input12v.py); Cxx = the capacitor of that refdes.
 
-LTspice is not installed here, so the .asc has been checked by its geometry (the reader below) and not opened in LTspice, and
-the .cir has not been run in LTspice; the numbers of the report come from the model of input12v.py, which the test re-derives
-from the committed .cir. Open the schematic with `./run --sim-gui ltspice analysis/31_power/sim/hotplug_input.asc`.
+The .asc has been checked by its geometry (the reader below), not opened in LTspice. The .cir has been run in LTspice (Wine,
+the fmcw3-sim image) over the assumed cable range by hotplug_ltspice.py (ana-12 step 5): its peaks agree with the model of
+input12v.py to 0.7 % (sim/hotplug_ltspice.json); the test re-derives the model from the committed .cir. Open the schematic
+with `./run --sim-gui ltspice analysis/31_power/sim/hotplug_input.asc`.
 
 Run: ./run python3 analysis/31_power/hotplug_circuit.py [--check]     (writes sim/hotplug_*.cir and sim/hotplug_*.asc)
 """

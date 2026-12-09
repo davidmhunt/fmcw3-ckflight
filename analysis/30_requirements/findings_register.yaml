@@ -146,6 +146,47 @@ findings:
     answered_by: "ana-01 (rail voltage at every load, ana-12 step 3); the user chooses the option at the design review (ana-09)"
     options: "A 3.3 V LP5907 (a different part number) at U20 puts the gain blocks at the 3.3 V of their tables (3.23 to 3.37 V) but takes the HMC431 VCO (U10, 3.25 V stated maximum, 3.5 V absolute) about 120 mV over its stated range, so U10 would need the lower rail; or keep 3.0 V and accept the gain blocks at the edge of their range (their gain and current at 3.0 V: the sheet's curves, p6). The user's choice"
     status: open
+  # P18 to P22: ana-12 step 5, what the power analysis cannot show, each with what settles it
+  - id: P18
+    board: 2-RX
+    severity: B
+    what: Loop stability of the three bucks with the 33 uH inductors and the fitted output capacitance cannot be shown by the analysis
+    evidence: "ana-12 step 5. The LMR51420 loop is compensated internally for the inductor and output capacitance of the sheet's validated range (3.3 to 8.2 uH at 1.1 MHz, p18 of ti-lmr51420-datasheet); the board has 33 uH (4 to 10 times that) and 22 to 178 uF typical on the rails (P2). The sheet gives no loop model or phase margin for the Y variant, and the TI simulation model of the XF variant is encrypted; the ripple ratio of 0.9 to 6.3 % (P2) says the current ramp is small against the sheet's, not that the loop is unstable. A stability margin cannot be derived from the sheets; the analysis neither confirms nor excludes it. Inherited value (upstream ran with it on hardware, so a gross instability is unlikely)"
+    answered_by: "lay-03 (bring-up list: a bench measurement); ana-09 (the design review takes the inductor options of P2)"
+    options: "A bench measurement on each rail with the fitted 33 uH: a load step (for example 10 to 90 % of the rated current at 1 A per microsecond) read as overshoot, settling time and ringing at the output, or a Bode plot of the loop (injection through a resistor in the feedback path, a network analyser) for the phase margin and crossover; a pass limit of at least 45 degrees of phase margin or the output returning to 1 % in under 100 us without ringing, set by the user. Or L5 to L7 at 10, 6.8 or 4.7 uH (P2), which brings the loop to the sheet's validated range"
+    status: open
+  - id: P19
+    board: 2-RX
+    severity: C
+    what: "The load step when the PA is enabled is not modelled: the response of the 5V6 buck and the 5 V regulator (U22) to the PA turning on is not shown"
+    evidence: "ana-12 step 5. The analysis is static (DC loads, corners, derated capacitance). The QPA9501 draws 520 mA typical and 650 mA maximum at 22 dBm average (qorvo-qpa9501-datasheet p2; the current at the required 24.4 dBm is not on file, P12), switched by its enable and the chirp, so the 5.6 V buck (U19, 964.6 mA maximum with the floor) and U22 see a step of up to 0.65 A. Whether the 5 V and 5.6 V rails stay inside the mixer's 4.75 to 5.25 V range (P14) and the PA's 3.15 to 5.5 V during the step needs the transient with the board's capacitance, which is a circuit simulation, not a datasheet figure"
+    answered_by: "ana-05 (supply noise to the clock and the 5.6 V and 5 V response to the PA step, simulated); ana-12 step 5 hands it over"
+    options: "ana-05 simulates the 5V6 and 5 V rails with the PA step (a current source of 0 to 0.65 A with the chirp's edges) and the fitted capacitance, and reports the undershoot against 4.75 V at the mixer; a bench scope capture of the 5 V rail at the PA enable settles it on the first board"
+    status: open
+  - id: P20
+    board: 2-RX
+    severity: C
+    what: "A buck's output over-voltage on a fault is not shown: a failed high-side switch of an LMR51420 passes the 12 V input to a rail that has no clamp"
+    evidence: "ana-12 step 5. The 1V0, 3V8 and 5V6 rails have no crowbar or clamp on the board (the netlist has none); the loads' absolute maxima are VCCINT 1.1 V (amd-ds181-artix7-datasheet p1), the LP5907 6 V, the LD39200 7 V, the ADL5802 5.5 V and the QPA9501 6 V (rail_voltage.csv, with pages). A shorted high-side switch or an open feedback divider (R of the divider failing open drives the output towards the input) would put up to the 12 V input on the rail, past every one of them. The sheet gives no figure for the output in a switch failure, so the analysis cannot give its size or duration; the fold-back, the current limit and the over-voltage protection features of the sheet are not described by its numbers"
+    answered_by: "ana-09 (the design review decides whether to protect); a bench fault test is not planned"
+    options: "Read the sheet's protection section for an output over-voltage comparator or latch; a clamp or crowbar on the 1V0 rail (the one whose load, the FPGA, has the least margin: 1.1 V absolute maximum) and a TVS on the others; or accept it as a single-point failure that destroys the board anyway (the user's decision, with the failure rate of the part)"
+    status: open
+  - id: P21
+    board: 2-RX
+    severity: C
+    what: The RMS ripple current of the 12 V input capacitors against their rating is not shown
+    evidence: "ana-12 step 5. A buck's input capacitor carries Iout sqrt(D (1 - D)) RMS: at the maximum rail currents (loads.json, with the QPA9501 floor) the 1V0 buck needs 0.24 to 0.25 A, the 3V8 buck 0.54 to 0.56 A and the 5V6 buck 0.48 A (Iout 0.884, 1.184 and 0.965 A, input 11.4 to 12.6 V), at most about 1.3 A RMS in all (their sum, if the three converters switch in phase and the capacitors share it). The files on file for the CL21A106KAYNNNE (the vendor DC-bias plot and the DigiKey record, dk-cl21a106kaynnne) carry capacitance and voltage and no ripple-current rating, so the ratio cannot be formed; the capacitors that carry it are also the ones that lose 80 % of their capacitance at 12 V (P4), and a ceramic's heating rises with the ESR at the switching frequency, which the data on file does not give"
+    answered_by: "lay-03 (bring-up list: a current-probe or thermal measurement); ana-09 (the part choice at the design review)"
+    options: "The vendor's ripple-current or ESR data for the part (Samsung's ESR plot at 1.1 MHz, which gives the heating by I^2 R against the part's temperature rise limit); a bench measurement of the capacitor's temperature rise at full load (a thermal camera or a thermocouple); more or higher-voltage ceramics at each buck (P4) split the current. The user's choice"
+    status: open
+  - id: P22
+    board: 2-RX
+    severity: B
+    what: "The hot-plug estimate depends on an adapter cable that is not on file: over the assumed cables the peak runs from 12.6 to 47.7 V, and the analysis cannot say where in that range the real one lies"
+    evidence: "ana-12 step 5. The committed LTspice circuits (sim/hotplug_jack.cir, hotplug_input.cir; the capacitors as charge curves of the vendor DC-bias plot) were run in LTspice over the assumed cable grid, L 0.5 to 2 uH and R 0.03 to 0.4 ohm (hotplug_ltspice.py, sim/hotplug_ltspice.json, 24 runs). LTspice and the model of input12v.py agree to 0.7 % at every cable (jack node 20.2 to 47.7 V, whole input 12.6 to 42.5 V; central cable 1 uH and 0.1 ohm: 42.3 V at the jack, 31.4 V on the whole input), so the integrator is not the uncertainty; the cable is. The closed form of a constant capacitance (the zero-bias value of the same parts, Vin (1 + exp(-pi z / sqrt(1 - z^2)))) gives only 12.6 to 24.1 V, under twice the input: the real peak passes it because the ceramics keep 18 % of their 10 uF at 12 V, so the same energy sits at a higher voltage (the zero-resistance bound is 49 V). The jack node passes the jack's 24 V and the capacitors' 25 V for every assumed cable except the 0.5 uH, 0.4 ohm one; it passes the converters' 38 V for every cable of 0.1 ohm or less. P4 states 42 V as the central estimate: it holds only for that assumed cable"
+    answered_by: "ana-12 step 5 (the LTspice sweep); the user measures the adapter's lead (L and R) or captures a hot plug on a scope; ana-09"
+    options: "Measure the adapter lead's inductance and resistance with an LCR meter at 100 kHz (or the ring of a real plug-in with a scope across C64 and a 12 V supply: the first peak and the ring period give L and C); then re-run hotplug_ltspice.py with the measured values. Or protect for the worst assumed cable (TVS, P4) and do not rely on the estimate"
+    status: open
   - id: R1
     board: 2-RX
     severity: B

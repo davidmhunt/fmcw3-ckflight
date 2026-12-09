@@ -699,7 +699,7 @@ def group_hotplug(C, pic, pos, peaks):
         ["Parts included", "The jack CON2, the bead FB11, the capacitors C64, C60 to C62, C70, C71 (10 uF 25 V X5R) and C89 (1 uF 50 V), boxed; converters and U21 as the limits."],
         ["Inputs", "Netlist; the DC-bias curve of the 10 uF part; the ratings of the jack (24 V), the capacitors (25 V), the TPS7A49 (36 V) and the LMR51420 (38 V) with page."],
         ["Conditions", f"Adapter stepped to {C.F['v_max']} V; lead {asm['l_uh'][0]} to {asm['l_uh'][-1]} uH (central {asm['l_central_uh']:g}) and {asm['r_ohm'][0]} to {asm['r_ohm'][-1]} ohm (central {asm['r_central_ohm']:g}); the least-capacitance corner (-10 %, X5R)."],
-        ["Limits of the model", "The lead and the adapter are not on file (assumed); above 25 V the curve is held flat, so peaks there are good to tens of percent; the bead is ignored in the lumped node. The netlists were not run in LTspice here: the waveforms are the committed netlists integrated in Python."]],
+        ["Limits of the model", f"The lead and the adapter are not on file (assumed); above 25 V the curve is held flat, so peaks there are good to tens of percent; the bead is ignored in the lumped node. LTspice agrees with the model to {C.F['hp_lt_dev']} %; the lead sets the peak ({C.F['hp_lt_lo']} to {C.F['hp_lt_hi']} V)."]],
         "m_sch_input.png", "The jack, the bead and the input capacitors on the power sheet of the schematic.",
         "analysis/31_power/input12v.py, hotplug_circuit.py; sim/input12v.json; sim/hotplug_jack.cir, hotplug_input.cir")]
     out.append(fig_slide(tag, "12 V input: the circuit of the jack node", "m_circuit_jack.png", [

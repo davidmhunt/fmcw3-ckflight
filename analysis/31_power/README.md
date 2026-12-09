@@ -81,7 +81,22 @@ tests that exist, and that the waveforms peak where the model does.
 
 Each step is a Python model. The one simulated circuit, the hot plug of the 12 V input (step 10), is also committed as a
 SPICE netlist and an LTspice schematic (`sim/hotplug_jack.cir`, `.asc`, `sim/hotplug_input.cir`, `.asc`), written by
-`hotplug_circuit.py`; LTspice is not installed here, so they have not been run in it.
+`hotplug_circuit.py`. LTspice (Wine, in the `fmcw3-sim` image) runs the netlists over the assumed cable range
+(ana-12 step 5, `hotplug_ltspice.py`; the model is in the tools image and LTspice in the sim image, hence three commands):
+
+```
+./run python3 analysis/31_power/hotplug_ltspice.py nets analysis/31_power/build/hotplug_ltspice
+./run --sim sh -c "xvfb-run -a python3 -u analysis/31_power/hotplug_ltspice.py ltspice analysis/31_power/build/hotplug_ltspice"
+./run python3 analysis/31_power/hotplug_ltspice.py collect analysis/31_power/build/hotplug_ltspice
+./run python3 analysis/31_power/hotplug_ltspice.py check
+```
+
+(The `sh -c` form matters: `./run --sim xvfb-run ...` directly hangs here, with no python started; about 8 minutes for the 24
+runs.) `collect` writes `sim/hotplug_ltspice.json`: for each circuit (jack, input) and cable (L 0.5, 1, 2 uH; R 0.03, 0.1,
+0.2, 0.4 ohm) the LTspice peak, the model's and the closed form of a constant capacitance. Result: LTspice and the model agree to
+0.7 % at every cable (the integrator is not the uncertainty), the peak runs from 12.6 to 47.7 V over the cables (the cable is),
+and the constant-capacitance closed form stays at 12.6 to 24.1 V, under twice the 12.6 V input: the peak of the real circuit passes
+twice the input because the 10 uF ceramics keep 18 % of their capacitance at 12 V, so the same energy sits at a higher voltage.
 
 1. **Netlist** (`netlist.py`). `kicad-cli sch export netlist` of `kicad/fmcw3.kicad_sch`, headless, parsed into parts
    (value, MPN, LCSC number, sheet) and nets. Every other module reads its part values and connections from it.
@@ -257,7 +272,7 @@ Schematic Editor on the host.
 ## Outputs
 
 - `sim/` (committed): `consumers.json`, `currents.json`, `vccint.json`, `loads.json`, `bucks.json`,
-  `regulators.json`, `thermal.json`, `thermal_geom.json`, `input12v.json`, `fw_power_routed.rpt`, `sim/hotplug_jack.cir`, `sim/hotplug_jack.asc`, `sim/hotplug_input.cir`, `sim/hotplug_input.asc`; `dcbias_cl21a106.csv` (the DC-bias curve read from the vendor plot).
+  `regulators.json`, `thermal.json`, `thermal_geom.json`, `input12v.json`, `fw_power_routed.rpt`, `sim/hotplug_jack.cir`, `sim/hotplug_jack.asc`, `sim/hotplug_input.cir`, `sim/hotplug_input.asc`, `sim/hotplug_ltspice.json`; `dcbias_cl21a106.csv` (the DC-bias curve read from the vendor plot).
 - `temperature_audit.csv`, `local_temperature.csv`, `figures.py`, `writeup.md`, `deck.yaml` (committed).
 - `build/` (generated): `*.png`, the tables, `facts.json`; `reports/31_power.pdf`, `.pptx`, `_ppt.pdf` (built, not committed).
 - Findings: `analysis/30_requirements/findings_register.yaml` (P1, P2, P4, P6, P9 answered; P10 to P12, T1 to T6 added),
@@ -294,6 +309,14 @@ Schematic Editor on the host.
 `./run uv run pytest tests/test_temperature_audit.py tests/test_power_report.py -q`: every fitted BOM line of the 2-RX has
 a row, a part per class hand-checked from its datasheet; the report facts and deck against the models; BP-27 and BP-28
 against the model.
+
+## What the analysis cannot show
+
+Each is a row of `docs/findings.md` that names what settles it (ana-12 step 5): P18 buck loop stability with the 33 uH (a
+bench load step or Bode measurement; on lay-03's bring-up list), P19 the load step when the PA is enabled (ana-05 simulates the
+5V6 and 5 V response), P20 a buck's output over-voltage on a fault, P21 the input capacitors' RMS current against their rating
+(a ripple-current rating of the part and a bench measurement), P22 the assumed cable of the hot-plug estimate (the LTspice sweep
+above shows the peak runs from 12.6 to 47.7 V over the assumed cables: a measurement of the real adapter lead settles it).
 
 ## Known gaps
 

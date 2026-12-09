@@ -384,7 +384,8 @@ slides:
   - - Why
     - A reversed adapter puts 12.3 V past the converters' absolute minimum. The input capacitors keep 1.88 uF each at 12 V (1.21 uF at 12.6 V), as the review said.
   - - Evidence
-    - Even with no cable resistance the bound is 49 V. 0.45 ohm in series holds the peak at 24 V.
+    - 'Bound with no cable resistance 49 V; 0.45 ohm in series holds 24 V. A constant capacitance would stay under twice the input (25.2 V; 24.1 V here); the ceramics keep 1.88 uF of 10 uF at 12 V, so the
+      charge sits at a higher voltage. LTspice over the assumed cables: 12.6 to 47.7 V.'
   - - Options
     - A series P-channel MOSFET or Schottky (reverse); a TVS across the jack; a fuse; a bulk electrolytic at the jack (18 V peak with it); more ceramics (do not lower the peak).
   - - Recommendation
@@ -846,8 +847,8 @@ slides:
   - - Conditions
     - Adapter stepped to 12.6 V; lead 0.5 to 2.0 uH (central 1) and 0.03 to 0.4 ohm (central 0.1); the least-capacitance corner (-10 %, X5R).
   - - Limits of the model
-    - 'The lead and the adapter are not on file (assumed); above 25 V the curve is held flat, so peaks there are good to tens of percent; the bead is ignored in the lumped node. The netlists were not run
-      in LTspice here: the waveforms are the committed netlists integrated in Python.'
+    - The lead and the adapter are not on file (assumed); above 25 V the curve is held flat, so peaks there are good to tens of percent; the bead is ignored in the lumped node. LTspice agrees with the model
+      to 0.7 %; the lead sets the peak (12.6 to 47.7 V).
   size: 11
   val_w: 5.0
   fig_h: 4.95

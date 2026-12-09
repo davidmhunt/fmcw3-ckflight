@@ -164,8 +164,9 @@ The lines that are a finding beyond the cooling of T1:
 
 The hot plug is a simulated circuit: the adapter, its lead and the capacitors behind the jack. It is committed as a netlist and
 an LTspice schematic that describe the same circuit (`sim/hotplug_input.cir` and `.asc` for the whole input, `hotplug_jack.cir` and
-`.asc` for C64 alone), and a test compares the two and integrates the netlist again (LTspice itself is not installed here, so
-neither file has been run in it). The model parts stand for these parts of the power sheet:
+`.asc` for C64 alone), and a test compares the two and integrates the netlist again. LTspice (Wine, the `fmcw3-sim` image) ran
+the netlists over the assumed cables: its peaks agree with the model to {{fact:hp_lt_dev}} % and run from {{fact:hp_lt_lo}} to
+{{fact:hp_lt_hi}} V with the cable. The model parts stand for these parts of the power sheet:
 
 ![The power sheet of the 2-RX schematic, with the parts of the hot-plug circuit boxed](build/sch_power.png){width=90%}
 
@@ -179,7 +180,9 @@ The derated capacitance on the 12 V rail is {{fact:rail_worst_uf}} uF at the wor
 from the DC-bias curve, rings to an estimated {{fact:hp_central}} V ({{fact:hp_lo}} to {{fact:hp_hi}} V over cable inductances of 0.5 to 2 uH and
 resistances of 0.03 to 0.4 ohm; {{fact:hp_bound}} V with no resistance at all). {{fact:hp_r24}} ohm in series holds it at {{fact:jack_v}} V.
 No adapter or cable data is on file, so the estimate is good to tens of percent; that it passes {{fact:cap_v}} V is not sensitive to
-it.
+it. The peak passes twice the {{fact:v_max}} V input ({{fact:hp_twice}} V) because the ceramics lose capacitance with voltage: with a
+constant capacitance (the zero-bias value of the same parts) the ring peaks at {{fact:hp_lin_hi}} V at most, under twice the input;
+each 10 uF part keeps {{fact:ic_typ_each}} uF at 12 V, so the same charge sits at a higher voltage.
 
 Options for the register (each a sizing window; the part choice is yours):
 
@@ -187,7 +190,9 @@ Options for the register (each a sizing window; the part choice is yours):
 
 # 9. Findings
 
-The five seeded findings P1, P2, P4, P6 and P9 are answered; P10 to P13 are new; T1 to T6 come from the temperature audit.
+The five seeded findings P1, P2, P4, P6 and P9 are answered; P10 to P13 are new; P18 to P22 are what the analysis cannot show (loop stability, the PA load step, a
+buck's over-voltage on a fault, the input capacitors' RMS current, the assumed cable), each naming what settles it; T1 to T6
+come from the temperature audit.
 The full text, evidence and options of each are in `docs/findings.md`.
 
 {{table:findings.csv}}

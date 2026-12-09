@@ -131,6 +131,7 @@ budget = loads["budget"]
 bw, bt = budget["with_floor"]["max"], budget["with_floor"]["typ"]
 bwk, btk = budget["known"]["max"], budget["known"]["typ"]
 hp = inp["hot_plug"]["headline"]
+hp_lt = J("hotplug_ltspice.json")        # the committed circuits run in LTspice over the assumed cables (ana-12 step 5)
 ic = inp["input_capacitance"]
 rated = [r for r in audit if r["rated_min_c"] != ""]  # the lines that carry a temperature rating (not mechanical, not unrated)
 n_lines = len(audit)
@@ -220,6 +221,9 @@ F = {
     "i12_min_known": f2(bwk["i12_at_min_supply_mA"] / 1000), "fb11_rating": f1(loads["fb11"]["rating_mA"] / 1000),
     "hp_central": f0(hp["estimate_central_v"]), "hp_lo": f0(hp["estimate_range_v"][0]), "hp_hi": f0(hp["estimate_range_v"][1]),
     "hp_bound": f0(hp["bound_v"]), "hp_r24": f2(hp["r_for_24v_ohm"]),
+    "hp_lin_hi": f1(hp_lt["linear_range_v"][1]), "hp_twice": f1(2 * hp_lt["vin_v"]),
+    "hp_lt_lo": f1(hp_lt["ltspice_range_v"][0]), "hp_lt_hi": f1(hp_lt["ltspice_range_v"][1]),
+    "hp_lt_dev": f1(hp_lt["worst_ltspice_vs_model_pct"]),
     "jack_v": f0(inp["hot_plug"]["limits"]["jack_v"]), "cap_v": f0(inp["hot_plug"]["limits"]["cap_v"]),
     "buck_v": f0(inp["hot_plug"]["limits"]["buck_v"]), "u21_v": f0(inp["hot_plug"]["limits"]["u21_v"]),
     "ic_typ_each": f2(ic["claim_check"]["typ_uF_each_at_12v"]), "ic_min_each": f2(ic["claim_check"]["min_uF_each_at_12p6v"]),
@@ -664,7 +668,7 @@ def tables():
     write("cannot_show.csv", ["What cannot be shown", "Why"],
           [[c.split(":")[0][:100], c.split(":", 1)[-1].strip()[:240]] if ":" in c else [c[:100], ""] for c in cs])
     # findings of this analysis
-    ids = ["P1", "P2", "P4", "P6", "P9", "P10", "P11", "P12", "P13", "T1", "T2", "T3", "T4", "T5", "T6"]
+    ids = ["P1", "P2", "P4", "P6", "P9", "P10", "P11", "P12", "P13", "P18", "P19", "P20", "P21", "P22", "T1", "T2", "T3", "T4", "T5", "T6"]
     write("findings.csv", ["ID", "Status", "Sev", "What"], [[i, register[i]["status"], register[i]["severity"], register[i]["what"]]
                                                            for i in ids if i in register])
 
@@ -813,7 +817,9 @@ def deck():
                     f"assumed cables); the limits are {F['jack_v']} V (jack), {F['cap_v']} V (capacitors) and {F['buck_v']} V (converters)."],
         ["Why", f"A reversed adapter puts {F['reverse_excess']} V past the converters' absolute minimum. The input capacitors keep "
                 f"{F['ic_typ_each']} uF each at 12 V ({F['ic_min_each']} uF at 12.6 V), as the review said."],
-        ["Evidence", f"Even with no cable resistance the bound is {F['hp_bound']} V. {F['hp_r24']} ohm in series holds the peak at {F['jack_v']} V."],
+        ["Evidence", f"Bound with no cable resistance {F['hp_bound']} V; {F['hp_r24']} ohm in series holds {F['jack_v']} V. A constant capacitance would stay under "
+                     f"twice the input ({F['hp_twice']} V; {F['hp_lin_hi']} V here); the ceramics keep {F['ic_typ_each']} uF of 10 uF at 12 V, so the charge sits at a higher "
+                     f"voltage. LTspice over the assumed cables: {F['hp_lt_lo']} to {F['hp_lt_hi']} V."],
         ["Options", "A series P-channel MOSFET or Schottky (reverse); a TVS across the jack; a fuse; a bulk electrolytic at the jack "
                     f"({F['damper_peak']} V peak with it); more ceramics (do not lower the peak)."],
         ["Recommendation", "Reverse protection plus a TVS and a damping capacitor; parts are your choice."],
