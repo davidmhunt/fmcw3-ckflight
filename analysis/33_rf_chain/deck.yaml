@@ -728,7 +728,8 @@ slides:
   - - Why it matters
     - 'The radar''s range scales with TX power: a low or hot unit loses the range the requirement promised.'
   - - Result
-    - Typical 24.4 dBm (+-0.5 dB); minimum 18.3 dBm at 25 C, 16.1 at 70 C, 15.4 at 85 C local; with the splitter bound 8.3 dBm at 70 C and 7.6 dBm at 85 C local; maximum 30.2 dBm.
+    - Typical 24.4 dBm (+-0.5 dB); minimum 18.3 dBm at 25 C, 16.1 at 70 C, 15.4 at 85 C local; with the splitter bound 8.3 dBm at 70 C and 7.6 dBm at 85 C local; maximum 30.2 dBm without the splitter bound,
+      at least 32.9 dBm with it (the PA at its typical 1 dB output point).
   - - Limit
     - At least 24.4 dBm at the TX antenna port (the requirement).
   - - Margin

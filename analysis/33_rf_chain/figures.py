@@ -714,7 +714,7 @@ def deck():
     items.append(item("tx", f"TX power {F['tx_typ']} dBm typical, {F['tx_worst']} dBm at the worst case", TAG_TX, STATUS_BY["tx"], Rw(
         f"The typical unit just reaches the requirement at 25 C; with every stage at its datasheet minimum it is {F['tx_margin_min25']} dB short, hot {F['tx_margin_hot']} dB, and with the splitter bound on top {F['tx_margin_worst']} dB.",
         "The radar's range scales with TX power: a low or hot unit loses the range the requirement promised.",
-        f"Typical {F['tx_typ']} dBm (+-{F['tx_unc']} dB); minimum {F['tx_min25']} dBm at 25 C, {F['tx_tol_low']} at {F['t_hot']} C, {F['tx_temp_low']} at {F['tx_clamp']} C local; with the splitter bound {F['tx_worst_amb']} dBm at {F['t_hot']} C and {F['tx_worst']} dBm at {F['tx_clamp']} C local; maximum {F['tx_tol_high']} dBm.",
+        f"Typical {F['tx_typ']} dBm (+-{F['tx_unc']} dB); minimum {F['tx_min25']} dBm at 25 C, {F['tx_tol_low']} at {F['t_hot']} C, {F['tx_temp_low']} at {F['tx_clamp']} C local; with the splitter bound {F['tx_worst_amb']} dBm at {F['t_hot']} C and {F['tx_worst']} dBm at {F['tx_clamp']} C local; maximum {F['tx_tol_high']} dBm without the splitter bound, at least {F['ov_tx_high']} dBm with it (the PA at its typical 1 dB output point).",
         f"At least {F['tx_req']} dBm at the TX antenna port (the requirement).",
         f"{F['tx_margin_typ']} dB typical, -{F['tx_margin_worst_amb']} dB worst over the ambient, -{F['tx_margin_worst']} dB with the local temperature (every extreme at once); -{F['tx_margin_hot']} dB hot with a matched splitter; the PA's vendor file alone gives {F['tx_s2p']} dBm typical.",
         "Method 6: TX, slide @@m6@@.",
