@@ -9,6 +9,7 @@
   "bound_max_25": {
    "coupler_db": -0.14,
    "dcblock_db": 0.0,
+   "linear_overstated": true,
    "pa_compressed": true,
    "pa_gain_db": 36.0,
    "pa_in_dbm": 0.51,
@@ -16,7 +17,12 @@
    "pa_margin_p1db_out_db": -7.01,
    "pa_out_dbm": 36.51,
    "pa_p1db_dbm": 29.5,
+   "pa_past_p1db_db": 6.01,
    "pad_db": -2.5,
+   "sma_at_pa_op1db_dbm": [
+    29.36,
+    32.86
+   ],
    "sma_dbm": 36.37,
    "sma_w": 4.3351,
    "split_db": 1.01,
@@ -26,6 +32,7 @@
   "bound_min_25": {
    "coupler_db": -0.5,
    "dcblock_db": -0.16,
+   "linear_overstated": false,
    "pa_compressed": false,
    "pa_gain_db": 29.5,
    "pa_in_dbm": -18.51,
@@ -33,6 +40,7 @@
    "pa_margin_p1db_out_db": 18.51,
    "pa_out_dbm": 10.99,
    "pa_p1db_dbm": 29.5,
+   "pa_past_p1db_db": -19.51,
    "pad_db": -3.5,
    "sma_dbm": 10.49,
    "sma_w": 0.0112,
@@ -43,6 +51,7 @@
   "bound_temp_low": {
    "coupler_db": -0.5,
    "dcblock_db": -0.16,
+   "linear_overstated": false,
    "pa_compressed": false,
    "pa_gain_db": 27.0,
    "pa_in_dbm": -18.91,
@@ -50,6 +59,7 @@
    "pa_margin_p1db_out_db": 21.41,
    "pa_out_dbm": 8.09,
    "pa_p1db_dbm": 29.5,
+   "pa_past_p1db_db": -22.41,
    "pad_db": -3.5,
    "sma_dbm": 7.59,
    "sma_w": 0.0057,
@@ -60,6 +70,7 @@
   "bound_tol_high": {
    "coupler_db": -0.14,
    "dcblock_db": 0.0,
+   "linear_overstated": true,
    "pa_compressed": true,
    "pa_gain_db": 36.8462,
    "pa_in_dbm": 0.4715,
@@ -67,7 +78,12 @@
    "pa_margin_p1db_out_db": -7.8177,
    "pa_out_dbm": 37.3177,
    "pa_p1db_dbm": 29.5,
+   "pa_past_p1db_db": 6.8177,
    "pad_db": -2.5,
+   "sma_at_pa_op1db_dbm": [
+    29.36,
+    32.86
+   ],
    "sma_dbm": 37.1777,
    "sma_w": 5.2212,
    "split_db": 1.01,
@@ -77,6 +93,7 @@
   "bound_tol_low": {
    "coupler_db": -0.5,
    "dcblock_db": -0.16,
+   "linear_overstated": false,
    "pa_compressed": false,
    "pa_gain_db": 27.625,
    "pa_in_dbm": -18.81,
@@ -84,6 +101,7 @@
    "pa_margin_p1db_out_db": 20.685,
    "pa_out_dbm": 8.815,
    "pa_p1db_dbm": 29.5,
+   "pa_past_p1db_db": -21.685,
    "pad_db": -3.5,
    "sma_dbm": 8.315,
    "sma_w": 0.0068,
@@ -96,6 +114,7 @@
   "max_25": {
    "coupler_db": -0.14,
    "dcblock_db": 0.0,
+   "linear_overstated": false,
    "pa_compressed": false,
    "pa_gain_db": 36.0,
    "pa_in_dbm": -6.5144,
@@ -103,6 +122,7 @@
    "pa_margin_p1db_out_db": 0.0144,
    "pa_out_dbm": 29.4856,
    "pa_p1db_dbm": 29.5,
+   "pa_past_p1db_db": -1.0144,
    "pad_db": -2.5,
    "sma_dbm": 29.3456,
    "sma_w": 0.8601,
@@ -113,6 +133,7 @@
   "min_25": {
    "coupler_db": -0.5,
    "dcblock_db": -0.16,
+   "linear_overstated": false,
    "pa_compressed": false,
    "pa_gain_db": 29.5,
    "pa_in_dbm": -10.7475,
@@ -120,6 +141,7 @@
    "pa_margin_p1db_out_db": 10.7475,
    "pa_out_dbm": 18.7525,
    "pa_p1db_dbm": 29.5,
+   "pa_past_p1db_db": -11.7475,
    "pad_db": -3.5,
    "sma_dbm": 18.2525,
    "sma_w": 0.0669,
@@ -130,6 +152,7 @@
   "temp_low": {
    "coupler_db": -0.5,
    "dcblock_db": -0.16,
+   "linear_overstated": false,
    "pa_compressed": false,
    "pa_gain_db": 27.0,
    "pa_in_dbm": -11.1475,
@@ -137,6 +160,7 @@
    "pa_margin_p1db_out_db": 13.6475,
    "pa_out_dbm": 15.8525,
    "pa_p1db_dbm": 29.5,
+   "pa_past_p1db_db": -14.6475,
    "pad_db": -3.5,
    "sma_dbm": 15.3525,
    "sma_w": 0.0343,
@@ -147,6 +171,7 @@
   "tol_high": {
    "coupler_db": -0.14,
    "dcblock_db": 0.0,
+   "linear_overstated": false,
    "pa_compressed": true,
    "pa_gain_db": 36.8462,
    "pa_in_dbm": -6.5528,
@@ -154,6 +179,7 @@
    "pa_margin_p1db_out_db": -0.7933,
    "pa_out_dbm": 30.2933,
    "pa_p1db_dbm": 29.5,
+   "pa_past_p1db_db": -0.2067,
    "pad_db": -2.5,
    "sma_dbm": 30.1533,
    "sma_w": 1.0359,
@@ -164,6 +190,7 @@
   "tol_low": {
    "coupler_db": -0.5,
    "dcblock_db": -0.16,
+   "linear_overstated": false,
    "pa_compressed": false,
    "pa_gain_db": 27.625,
    "pa_in_dbm": -11.0475,
@@ -171,6 +198,7 @@
    "pa_margin_p1db_out_db": 12.9225,
    "pa_out_dbm": 16.5775,
    "pa_p1db_dbm": 29.5,
+   "pa_past_p1db_db": -13.9225,
    "pad_db": -3.5,
    "sma_dbm": 16.0775,
    "sma_w": 0.0405,
@@ -181,6 +209,7 @@
   "typ": {
    "coupler_db": -0.5,
    "dcblock_db": -0.1,
+   "linear_overstated": false,
    "pa_compressed": false,
    "pa_gain_db": 32.0,
    "pa_in_dbm": -7.0709,
@@ -188,6 +217,7 @@
    "pa_margin_p1db_out_db": 8.0709,
    "pa_out_dbm": 24.9291,
    "pa_p1db_dbm": 33.0,
+   "pa_past_p1db_db": -9.0709,
    "pad_db": -2.92,
    "sma_dbm": 24.4291,
    "sma_w": 0.2773,
@@ -365,56 +395,77 @@
  },
  "judged": {
   "bound_max_25": {
+   "linear_overstated": true,
    "margin_db": 11.97,
+   "pa_past_p1db_db": 6.01,
+   "sma_at_pa_op1db_dbm": [
+    29.36,
+    32.86
+   ],
    "sma_dbm": 36.37,
-   "status": "pass"
+   "status": "unsettled"
   },
   "bound_min_25": {
+   "linear_overstated": false,
    "margin_db": -13.91,
    "sma_dbm": 10.49,
    "status": "fail"
   },
   "bound_temp_low": {
+   "linear_overstated": false,
    "margin_db": -16.81,
    "sma_dbm": 7.59,
    "status": "fail"
   },
   "bound_tol_high": {
+   "linear_overstated": true,
    "margin_db": 12.7777,
+   "pa_past_p1db_db": 6.8177,
+   "sma_at_pa_op1db_dbm": [
+    29.36,
+    32.86
+   ],
    "sma_dbm": 37.1777,
-   "status": "pass"
+   "status": "unsettled"
   },
   "bound_tol_low": {
+   "linear_overstated": false,
    "margin_db": -16.085,
    "sma_dbm": 8.315,
    "status": "fail"
   },
   "max_25": {
+   "linear_overstated": false,
    "margin_db": 4.9456,
    "sma_dbm": 29.3456,
    "status": "pass"
   },
   "min_25": {
+   "linear_overstated": false,
    "margin_db": -6.1475,
    "sma_dbm": 18.2525,
    "status": "fail"
   },
   "temp_low": {
+   "linear_overstated": false,
    "margin_db": -9.0475,
    "sma_dbm": 15.3525,
    "status": "fail"
   },
   "tol_high": {
+   "linear_overstated": false,
    "margin_db": 5.7533,
    "sma_dbm": 30.1533,
    "status": "pass"
   },
   "tol_low": {
+   "linear_overstated": false,
    "margin_db": -8.3225,
    "sma_dbm": 16.0775,
    "status": "fail"
   },
   "typ": {
+   "linear_overstated": false,
    "margin_db": 0.0291,
    "sma_dbm": 24.4291,
    "status": "pass"
@@ -494,18 +545,21 @@
  "three_cases": {
   "typical": {
    "case": "typ",
+   "linear_overstated": false,
    "margin_db": 0.0291,
    "sma_dbm": 24.4291,
    "status": "pass"
   },
   "worst_ambient": {
    "case": "bound_tol_low",
+   "linear_overstated": false,
    "margin_db": -16.085,
    "sma_dbm": 8.315,
    "status": "fail"
   },
   "worst_local": {
    "case": "bound_temp_low",
+   "linear_overstated": false,
    "margin_db": -16.81,
    "sma_dbm": 7.59,
    "status": "fail"
@@ -525,6 +579,7 @@
   "pa_graph_gain": {
    "coupler_db": -0.5,
    "dcblock_db": -0.1,
+   "linear_overstated": false,
    "pa_compressed": false,
    "pa_gain_db": 31.5,
    "pa_in_dbm": -7.0709,
@@ -532,6 +587,7 @@
    "pa_margin_p1db_out_db": 8.5709,
    "pa_out_dbm": 24.4291,
    "pa_p1db_dbm": 33.0,
+   "pa_past_p1db_db": -9.5709,
    "pad_db": -2.92,
    "sma_dbm": 23.9291,
    "sma_w": 0.2471,
@@ -542,6 +598,7 @@
   "pa_s2p_gain": {
    "coupler_db": -0.5,
    "dcblock_db": -0.1,
+   "linear_overstated": false,
    "pa_compressed": false,
    "pa_gain_db": 30.94,
    "pa_in_dbm": -7.0709,
@@ -549,6 +606,7 @@
    "pa_margin_p1db_out_db": 9.1309,
    "pa_out_dbm": 23.8691,
    "pa_p1db_dbm": 33.0,
+   "pa_past_p1db_db": -10.1309,
    "pad_db": -2.92,
    "sma_dbm": 23.3691,
    "sma_w": 0.2172,
@@ -559,6 +617,7 @@
   "splitter_bound_high": {
    "coupler_db": -0.5,
    "dcblock_db": -0.1,
+   "linear_overstated": false,
    "note": "the PA input is past its 1 dB point and its saturated power is unpublished: the level is not a prediction",
    "pa_compressed": false,
    "pa_gain_db": 32.0,
@@ -567,6 +626,7 @@
    "pa_margin_p1db_out_db": 1.01,
    "pa_out_dbm": 31.99,
    "pa_p1db_dbm": 33.0,
+   "pa_past_p1db_db": -2.01,
    "pad_db": -2.92,
    "sma_dbm": 31.49,
    "sma_w": 1.4093,
@@ -577,6 +637,7 @@
   "splitter_bound_low": {
    "coupler_db": -0.5,
    "dcblock_db": -0.1,
+   "linear_overstated": false,
    "pa_compressed": false,
    "pa_gain_db": 32.0,
    "pa_in_dbm": -14.87,
@@ -584,6 +645,7 @@
    "pa_margin_p1db_out_db": 15.87,
    "pa_out_dbm": 17.13,
    "pa_p1db_dbm": 33.0,
+   "pa_past_p1db_db": -16.87,
    "pad_db": -2.92,
    "sma_dbm": 16.63,
    "sma_w": 0.046,
@@ -594,6 +656,7 @@
   "table": {
    "coupler_db": -0.5,
    "dcblock_db": -0.1,
+   "linear_overstated": false,
    "pa_compressed": false,
    "pa_gain_db": 32.0,
    "pa_in_dbm": -7.0709,
@@ -601,6 +664,7 @@
    "pa_margin_p1db_out_db": 8.0709,
    "pa_out_dbm": 24.9291,
    "pa_p1db_dbm": 33.0,
+   "pa_past_p1db_db": -9.0709,
    "pad_db": -2.92,
    "sma_dbm": 24.4291,
    "sma_w": 0.2773,
@@ -611,6 +675,7 @@
   "z1_openems": {
    "coupler_db": -0.3,
    "dcblock_db": -0.1,
+   "linear_overstated": false,
    "pa_compressed": false,
    "pa_gain_db": 32.0,
    "pa_in_dbm": -7.0709,
@@ -618,6 +683,7 @@
    "pa_margin_p1db_out_db": 8.0709,
    "pa_out_dbm": 24.9291,
    "pa_p1db_dbm": 33.0,
+   "pa_past_p1db_db": -9.0709,
    "pad_db": -2.92,
    "sma_dbm": 24.6291,
    "sma_w": 0.2903,

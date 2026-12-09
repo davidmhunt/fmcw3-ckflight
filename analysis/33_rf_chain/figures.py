@@ -42,6 +42,7 @@ import where  # noqa: E402  (tools/where.py: build/sources.csv)
 
 NAVY, TEAL, RED, AMBER, GREEN, GREY, BLUE = "#012169", "#007a87", "#c0392b", "#f9a825", "#2e7d32", "#7f8c8d", "#1f5fbf"
 MEETS, MARGINAL, GAP, NOTYET, DECIDE, INFO = "Meets", "Marginal", "Gap", "Not checked yet", "Decision needed", "Information"
+UNSETTLED = "Unsettled: PA compresses first"     # a table cell for a linear level past the PA's 1 dB point (not a deck status)
 STATUS_COL = {MEETS: GREEN, MARGINAL: AMBER, GAP: RED, NOTYET: GREY, DECIDE: BLUE, INFO: GREY}
 TEMPLATE = "reports/templates/CPSL@Duke_Template.pptx"
 
@@ -112,6 +113,13 @@ def facts():
     # the three cases of the audit rule: every extreme at once (datasheet corner, temperature, the splitter bound of R5)
     for k, c in (("tx_bound_min25", "bound_min_25"), ("tx_bound_tol_low", "bound_tol_low"), ("tx_bound_temp_low", "bound_temp_low")):
         L(k, t, ("judged", c, "sma_dbm"), U_TX)
+    # the bound's high end: a linear level past the PA's 1 dB point (status unsettled), with the level at the PA's 1 dB output point
+    bth = TXJ["judged"]["bound_tol_high"]
+    L("tx_bound_high_lin", t, ("judged", "bound_tol_high", "sma_dbm"), U_TX)
+    R.D("tx_bound_high_past", g(bth.get("pa_past_p1db_db", 0.0)), "judged.bound_tol_high.pa_past_p1db_db", t)
+    if bth.get("linear_overstated"):
+        R.D("tx_at_pa_p1db_lo", g(bth["sma_at_pa_op1db_dbm"][0]), "judged.bound_tol_high.sma_at_pa_op1db_dbm[0]", t)
+        R.D("tx_at_pa_p1db_hi", g(bth["sma_at_pa_op1db_dbm"][1]), "judged.bound_tol_high.sma_at_pa_op1db_dbm[1]", t)
     L("tx_worst_amb", t, ("three_cases", "worst_ambient", "sma_dbm"), U_TX)
     L("tx_worst", t, ("three_cases", "worst_local", "sma_dbm"), U_TX)
     L("tx_margin_worst_amb", t, ("three_cases", "worst_ambient", "margin_db"), U_TX, neg=True)
@@ -565,8 +573,9 @@ def tables():
                  ("bound_low_hot", f"minimum + bound, {F['t_hot']} C"), ("bound_low_local", f"minimum + bound, {F['tx_clamp']} C local"),
                  ("bound_high", "maximum + bound, 25 C"), ("bound_high_cold", f"maximum + bound, {F['t_cold']} C")):
         lo_c, pl = LP["lo"]["on"][c], LP["pll"]["corners"].get(c)
-        word = {"pass": MEETS, "marginal": MARGINAL, "fail": GAP}
-        rows.append([w, g(LP["tx"][f"{c}_sma_dbm"]), g(lo_c["p_mixer_pins_dbm"]), g(lo_c["margin_db"]), word.get(lo_c["status"], lo_c["status"])]
+        word = {"pass": MEETS, "marginal": MARGINAL, "fail": GAP, "unsettled": UNSETTLED}
+        lin = " (linear)" if lo_c.get("linear_overstated") else ""      # the PA past its 1 dB point: TX and LO after it are overstated
+        rows.append([w, g(LP["tx"][f"{c}_sma_dbm"]) + lin, g(lo_c["p_mixer_pins_dbm"]) + lin, g(lo_c["margin_db"]) + lin, word.get(lo_c["status"], lo_c["status"])]
                     + ([g(pl["rfin_dbm"]), g(pl["margin_db"]), word.get(pl["status"], pl["status"])] if pl else ["-", "-", "-"]))
     write("levels_deck.csv", ["Corner", "TX at the port (dBm)", "LO at the mixer (dBm)", "LO margin (dB)", "LO", "PLL input (dBm)", "PLL margin (dB)", "PLL"], rows)
     hc = CPJ["cases"][CPJ["headline_case"]]
@@ -576,9 +585,16 @@ def tables():
     names = {"typ": "typical", "min_25": "minimum, 25 C", "max_25": "maximum, 25 C", "tol_low": f"minimum, {F['t_hot']} C",
              "temp_low": f"minimum, {F['tx_clamp']} C local", "tol_high": f"maximum, {F['t_cold']} C"}
     names.update({f"bound_{c}": n.replace("minimum", "minimum + bound").replace("maximum", "maximum + bound") for c, n in names.items() if c != "typ"})
+    def tx_port(v):
+        """The port level; a linear one past the PA's 1 dB point says so, with the level at the PA's 1 dB output point beside it."""
+        if not v.get("linear_overstated"):
+            return g(v["sma_dbm"])
+        a, b = v["sma_at_pa_op1db_dbm"]
+        return f"{g(v['sma_dbm'])} linear ({g(a)} to {g(b)} at the PA's 1 dB point)"
     write("tx_cases.csv", ["Case", "VCO (dBm)", "PA gain (dB)", "PA input (dBm)", "At the port (dBm)", "Margin (dB)", "Result"],
-          [[names[c], g(v["vco_dbm"]), g(v["pa_gain_db"]), g(v["pa_in_dbm"]), g(v["sma_dbm"]), g(TXJ["judged"][c]["margin_db"]),
-            {"pass": MEETS, "fail": GAP}.get(TXJ["judged"][c]["status"], TXJ["judged"][c]["status"])]
+          [[names[c], g(v["vco_dbm"]), g(v["pa_gain_db"]), g(v["pa_in_dbm"]), tx_port(v),
+            g(TXJ["judged"][c]["margin_db"]) + (" (linear)" if v.get("linear_overstated") else ""),
+            {"pass": MEETS, "fail": GAP, "unsettled": UNSETTLED}.get(TXJ["judged"][c]["status"], TXJ["judged"][c]["status"])]
            for c, v in {**TXJ["cases"], **TXJ["bound_cases"]}.items()])
     p = RXJ["paths"]["rx_p1"]
     write("rx_cases.csv", ["Case", "Front-end gain (dB)", "Mixer core gain (dB)", "Gain to the mixer output (dB)", "NF both sidebands (dB)", "NF counted once (dB)"],
@@ -904,11 +920,11 @@ def deck():
                      "widths": [1.6, 3.6, 1.4, 1.9, 1.0, 1.6, 1.5], "sources": "analysis/33_rf_chain/stages.csv"})
     add("b_levels", {"layout": "table", "title": "TX, LO and PLL input at every level-model corner", "size": 10, "max_h": 4.6, "table": "levels_deck.csv",
                      "widths": [2.8, 1.5, 1.5, 1.3, 1.1, 1.5, 1.4, 1.1],
-                     "note": "The level model takes the same six cases as the TX analysis (minimum and maximum figures at 25 C, 70 C, the clamped local temperature and 0 C), and each of the five non-typical ones again with the splitter bound on top; the worst case is the worst row. The pads, balun, DC blocks and Z1 are 25 C figures; its TX column keeps the stage table's 0.5 dB coupler loss. The TX analysis of record is the next slide.",
+                     "note": "The level model takes the same six cases as the TX analysis (minimum and maximum figures at 25 C, 70 C, the clamped local temperature and 0 C), and each of the five non-typical ones again with the splitter bound on top; the worst case is the worst row. The pads, balun, DC blocks and Z1 are 25 C figures; its TX column keeps the stage table's 0.5 dB coupler loss. '(linear)': the PA is past its 1 dB point, the level is overstated and unsettled. The TX analysis of record is the next slide.",
                      "sources": "analysis/33_rf_chain/level_plan.json (boards.2rx tx, lo, pll, three_cases)"})
     add("b_tx", {"layout": "table", "title": "TX power at the port in every case", "size": 10, "max_h": 4.6, "table": "tx_cases.csv",
-                 "widths": [3.0, 1.3, 1.5, 1.5, 1.5, 1.5, 1.5],
-                 "note": "The 'maximum + bound' rows put the PA past its 1 dB input point: their level is a linear overstatement, not a prediction; the requirement is a minimum, so they do not set the result.",
+                 "widths": [2.4, 0.9, 1.1, 1.1, 3.0, 1.3, 2.0],
+                 "note": f"The 'maximum + bound' rows put the PA up to {F['tx_bound_high_past']} dB past its 1 dB input point: their level is linear and overstated, the PA compresses first (at its 1 dB output point the port gets {F['tx_at_pa_p1db_lo']} to {F['tx_at_pa_p1db_hi']} dBm), so they are unsettled; the low end sets the result.",
                  "sources": "analysis/33_rf_chain/tx.json (cases, bound_cases, judged, three_cases)"})
     add("b_rx", {"layout": "table", "title": "Receive gain and noise figure in every case", "size": 11, "max_h": 4.0, "table": "rx_cases.csv",
                  "widths": [1.8, 2.0, 2.0, 2.4, 2.2, 2.0], "sources": "analysis/33_rf_chain/rx_path.json (paths.rx_p1)"})

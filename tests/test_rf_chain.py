@@ -951,6 +951,34 @@ def test_the_pa_is_inside_its_input_limits_and_the_high_corner_reaches_its_minim
     assert tx["cases"]["tol_high"]["pa_compressed"] is True and tx["cases"]["typ"]["pa_compressed"] is False
 
 
+def test_no_case_with_the_pa_past_its_1db_point_reports_pass(tx):
+    """A linear level past the PA's 1 dB input point is not a prediction: its status is "unsettled", never "pass", in tx.json and in the
+    level plan's LO corners. The past-ness is worked here by hand from the stage table (input 1 dB point = OP1dB - gain + 1), and the
+    level at the PA's 1 dB output point is OP1dB (minimum, typical) + the coupler's through gain."""
+    import csv as _csv
+    by = {r["stage_id"]: r for r in _csv.DictReader((DIR / "stages.csv").open())}
+    op1_min, op1_typ = float(by["pa"]["op1db_min_dbm"]), float(by["pa"]["op1db_dbm"])
+    seen = 0
+    for c, v in {**tx["cases"], **tx["bound_cases"]}.items():
+        p1 = op1_typ if c == "typ" else op1_min
+        past = v["pa_in_dbm"] - (p1 - v["pa_gain_db"] + 1)
+        assert v["pa_past_p1db_db"] == pytest.approx(past, abs=1e-3), c
+        j = tx["judged"][c]
+        assert j["linear_overstated"] == (past > 0), c
+        if past > 0:
+            seen += 1
+            assert j["status"] == "unsettled", c
+            assert j["sma_at_pa_op1db_dbm"] == pytest.approx([op1_min + v["coupler_db"], op1_typ + v["coupler_db"]], abs=1e-3), c
+        assert not (past > 0 and j["status"] == "pass"), c
+    assert seen >= 2                                                     # the splitter bound on the maxima, 25 C and cold
+    assert tx["judged"]["bound_max_25"]["status"] == tx["judged"]["bound_tol_high"]["status"] == "unsettled"
+    # the requirement verdict is still the worst (low) case
+    assert tx["requirement_status"] == tx["three_cases"]["worst_local"]["status"] == "fail"
+    lo = json.loads((DIR / "level_plan.json").read_text())["boards"]["2rx"]["lo"]["on"]
+    for c, v in lo.items():
+        assert not (v.get("linear_overstated") and v["status"] == "pass"), c
+
+
 def test_harmonic_ceiling_by_hand_and_the_limiting_case(tx):
     vco = 2.0
     h2 = vco - 15.0 - 6.05 - 2.5 + 0.0 + 4.0 - 0.14      # VCO -15 dBc, star, pad least loss (5-15 GHz sheet range), PA curve edge 3 dB + 1 dB reading, lossless coupler

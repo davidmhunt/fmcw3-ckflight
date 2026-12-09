@@ -1101,9 +1101,9 @@ slides:
   - 1.5
   - 1.4
   - 1.1
-  note: The level model takes the same six cases as the TX analysis (minimum and maximum figures at 25 C, 70 C, the clamped local temperature and 0 C), and each of the five non-typical ones again with the
-    splitter bound on top; the worst case is the worst row. The pads, balun, DC blocks and Z1 are 25 C figures; its TX column keeps the stage table's 0.5 dB coupler loss. The TX analysis of record is the
-    next slide.
+  note: 'The level model takes the same six cases as the TX analysis (minimum and maximum figures at 25 C, 70 C, the clamped local temperature and 0 C), and each of the five non-typical ones again with
+    the splitter bound on top; the worst case is the worst row. The pads, balun, DC blocks and Z1 are 25 C figures; its TX column keeps the stage table''s 0.5 dB coupler loss. ''(linear)'': the PA is past
+    its 1 dB point, the level is overstated and unsettled. The TX analysis of record is the next slide.'
   sources: analysis/33_rf_chain/level_plan.json (boards.2rx tx, lo, pll, three_cases)
 - layout: table
   title: TX power at the port in every case
@@ -1111,14 +1111,15 @@ slides:
   max_h: 4.6
   table: tx_cases.csv
   widths:
+  - 2.4
+  - 0.9
+  - 1.1
+  - 1.1
   - 3.0
   - 1.3
-  - 1.5
-  - 1.5
-  - 1.5
-  - 1.5
-  - 1.5
-  note: 'The ''maximum + bound'' rows put the PA past its 1 dB input point: their level is a linear overstatement, not a prediction; the requirement is a minimum, so they do not set the result.'
+  - 2.0
+  note: 'The ''maximum + bound'' rows put the PA up to 6.8 dB past its 1 dB input point: their level is linear and overstated, the PA compresses first (at its 1 dB output point the port gets 29.4 to 32.9
+    dBm), so they are unsettled; the low end sets the result.'
   sources: analysis/33_rf_chain/tx.json (cases, bound_cases, judged, three_cases)
 - layout: table
   title: Receive gain and noise figure in every case

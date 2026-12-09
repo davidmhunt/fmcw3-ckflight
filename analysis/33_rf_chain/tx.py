@@ -140,10 +140,17 @@ def cascade(rows: dict, k: int, split: float, t_c: float, *, filter_loss_db: flo
     pa_out = pa_in + g_pa
     sma = pa_out + g_cpl
     p1db = fnum(pa["op1db_dbm"]) if k == 0 else fnum(pa["op1db_min_dbm"])
-    return dict(vco_dbm=p0, split_db=split, pad_db=g_pad, dcblock_db=g_dc, pa_gain_db=g_pa, coupler_db=g_cpl, pa_in_dbm=pa_in, pa_out_dbm=pa_out,
-                sma_dbm=sma, sma_w=undb(sma) * 1e-3, t_c=t_c, pa_p1db_dbm=p1db, pa_margin_p1db_out_db=p1db - pa_out,
-                pa_compressed=p1db - pa_out < 0,         # past the PA's (minimum) 1 dB point: the small-signal level is then an overstatement
-                pa_margin_abs_in_db=fnum(pa["max_in_dbm"]) - pa_in)
+    # past the PA's 1 dB input point (output 1 dB point - gain + 1, as level_plan.py and overload.py take it): the cascade is linear, so
+    # the level after the PA is then an overstatement, capped by the PA's saturated power (unpublished)
+    past = pa_in - (p1db - g_pa + 1)
+    out = dict(vco_dbm=p0, split_db=split, pad_db=g_pad, dcblock_db=g_dc, pa_gain_db=g_pa, coupler_db=g_cpl, pa_in_dbm=pa_in, pa_out_dbm=pa_out,
+               sma_dbm=sma, sma_w=undb(sma) * 1e-3, t_c=t_c, pa_p1db_dbm=p1db, pa_margin_p1db_out_db=p1db - pa_out,
+               pa_compressed=p1db - pa_out < 0,         # the linear output at or above the PA's (minimum) 1 dB output point
+               pa_past_p1db_db=past, linear_overstated=past > 0,
+               pa_margin_abs_in_db=fnum(pa["max_in_dbm"]) - pa_in)
+    if past > 0:     # the TX with the PA output at its 1 dB output point (minimum, typical): where the cap begins
+        out["sma_at_pa_op1db_dbm"] = [fnum(pa["op1db_min_dbm"]) + g_cpl, fnum(pa["op1db_dbm"]) + g_cpl]
+    return out
 
 
 def case_spec(rows: dict, temps: dict) -> dict:
@@ -292,7 +299,13 @@ def build() -> dict:
     p_fund = cases["typ"]["sma_dbm"]
     harm = {f"h{n}": harmonics(rows, p_fund, split[0], pa_edge, n) for n in (2, 3)}
     bcases = bound_cases(rows, temps, floss)
-    judged = {c: dict(sma_dbm=v["sma_dbm"], margin_db=v["sma_dbm"] - req, status="pass" if v["sma_dbm"] >= req else "fail")
+    def verdict(v):
+        """pass / fail against the minimum requirement; a linear level past the PA's 1 dB input point is not a prediction: unsettled."""
+        if v["linear_overstated"]:
+            return "unsettled"
+        return "pass" if v["sma_dbm"] >= req else "fail"
+    judged = {c: dict(sma_dbm=v["sma_dbm"], margin_db=v["sma_dbm"] - req, status=verdict(v), linear_overstated=v["linear_overstated"],
+                      **({"pa_past_p1db_db": v["pa_past_p1db_db"], "sma_at_pa_op1db_dbm": v["sma_at_pa_op1db_dbm"]} if v["linear_overstated"] else {}))
               for c, v in {**cases, **bcases}.items()}
     three = three_cases(judged)
     needs = {f"{lim:g}": filter_needs(harm, lim) for lim in sorted({*TD.LIMITS_DBC, limit_h})}
@@ -332,7 +345,7 @@ def _round(o, n=4):
 
 
 CSV_COLUMNS = ["case", "t_c", "vco_dbm", "split_db", "pad_db", "dcblock_db", "pa_gain_db", "coupler_db", "pa_in_dbm", "pa_out_dbm", "sma_dbm",
-               "margin_to_requirement_db", "pa_margin_p1db_out_db", "status"]
+               "margin_to_requirement_db", "pa_margin_p1db_out_db", "pa_past_p1db_db", "linear_overstated", "status"]
 
 
 def csv_text(d: dict) -> str:
@@ -362,7 +375,12 @@ def headlines(snap: dict) -> list:
     for c in CASES:
         rows.append((f"margin to the requirement, {c}", r5(snap["judged"][c]["margin_db"]), "dB"))
     for c in snap["bound_cases"]:
-        rows.append((f"TX power at the SMA, {c.replace('_', ' ')} (splitter bound on top)", r1(snap["bound_cases"][c]["sma_dbm"]), "dBm"))
+        b = snap["bound_cases"][c]
+        rows.append((f"TX power at the SMA, {c.replace('_', ' ')} (splitter bound on top{', linear: PA past its 1 dB point' if b['linear_overstated'] else ''})",
+                     r1(b["sma_dbm"]), "dBm"))
+        if b["linear_overstated"]:
+            rows.append((f"  {c.replace('_', ' ')}: PA past its 1 dB input point; TX with the PA at its 1 dB output point (min / typ)",
+                         f"{r1(b['pa_past_p1db_db'])}; {r1(b['sma_at_pa_op1db_dbm'][0])} / {r1(b['sma_at_pa_op1db_dbm'][1])}", "dB; dBm"))
     for k, v in snap["three_cases"].items():
         rows.append((f"margin to the requirement, {k.replace('_', ' ')} ({v['case'].replace('_', ' ')})", r5(v["margin_db"]), "dB"))
     rows.append(("worst case with the local temperature judged", snap["requirement_status"], ""))
@@ -397,6 +415,8 @@ def check(d: dict) -> None:
     b = d["bound_cases"]
     assert b["bound_temp_low"]["sma_dbm"] <= c["temp_low"]["sma_dbm"] and b["bound_tol_high"]["sma_dbm"] >= c["tol_high"]["sma_dbm"]
     assert d["three_cases"]["worst_local"]["margin_db"] <= d["three_cases"]["worst_ambient"]["margin_db"] + 1e-9
+    for k, j in d["judged"].items():      # a linear level past the PA's 1 dB point is never a pass
+        assert not (j["linear_overstated"] and j["status"] == "pass"), k
     for h in d["harmonics"].values():
         assert abs(h["no_rolloff_dbc"] - h["vco_harmonic_dbc"]) < 1e-9, "the limiting case must return the VCO's own dBc"
     assert not d["pin9"]["board"]["pin9_fed"]

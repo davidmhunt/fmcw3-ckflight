@@ -533,10 +533,11 @@ def group_tx(C, pos):
                     f"PA gain {c['typ']['pa_gain_db']:g} dB typical, {c['min_25']['pa_gain_db']:g} to {c['max_25']['pa_gain_db']:g}; {c['temp_low']['pa_gain_db']:g} dB at {F['tx_clamp']} C",
                     f"Splitter {c['typ']['split_db']:.2f} dB, pad {c['typ']['pad_db']:g} dB, DC block {c['typ']['dcblock_db']:g} dB, Z1 through {c['typ']['coupler_db']:g} dB",
                     "Sources that disagree: PA table, graph and vendor file; coupler assumed and simulated"]),
-        ("Equations", ["SMA = VCO + splitter + pad + DC block + PA gain + Z1 through", "PA past its output 1 dB point: output held at the 1 dB point",
+        ("Equations", ["SMA = VCO + splitter + pad + DC block + PA gain + Z1 through", "PA past its 1 dB input point: the level is linear, overstated and unsettled; the port level at the PA's 1 dB output point is given beside it",
                        "Uncertainty = root sum of squares of the disagreements", "Harmonic ceiling = VCO harmonic + passives (lossless) + PA gain at the curve's end + its reading error"]),
         ("Values used", [f"Typical {F['tx_typ']} dBm +-{F['tx_unc']} dB; requirement {F['tx_req']} dBm", f"Minimum at 25 C {F['tx_min25']} dBm; hot {F['tx_tol_low']} and {F['tx_temp_low']} dBm; with the splitter bound {F['tx_worst']} dBm",
-                         f"Maximum {F['tx_tol_high']} dBm ({F['tx_max_w']} W) at {F['t_cold']} C", f"Harmonic ceiling {F['h2_dbc']} dBc (2 f0), {F['h3_dbc']} dBc (3 f0)"])])
+                         f"Maximum {F['tx_tol_high']} dBm ({F['tx_max_w']} W) at {F['t_cold']} C; with the bound {F['tx_bound_high_lin']} dBm linear, the PA compresses first ({F['tx_at_pa_p1db_lo']} to {F['tx_at_pa_p1db_hi']} dBm at its 1 dB point)",
+                         f"Harmonic ceiling {F['h2_dbc']} dBc (2 f0), {F['h3_dbc']} dBc (3 f0)"])])
     out.append(fig_slide(t, "TX: the calculation", "m_calc_tx.png", [
         "The cascade, the hot case, the quadrature and the harmonic ceiling are each worked by hand in the test."],
         "analysis/33_rf_chain/tx.json (cases, uncertainty, harmonics)"))

@@ -91,7 +91,10 @@ The typical {{fact:tx_typ}} dBm carries +-{{fact:tx_unc}} dB: the PA's table gai
 its S-parameter file ({{fact:tx_s2p}} dBm) disagree, and the field-solved through loss of Z1 would give {{fact:tx_z1}} dBm
 against the 0.5 dB the cascade assumes. The PA's gain falls from {{fact:pa_gain_typ}} dB at 25 C to {{fact:pa_gain_hot}} dB at
 {{fact:tx_clamp}} C (its datasheet's curve), so a hot unit is short even with typical parts. At the maximum corner the PA
-reaches its 1 dB point and the port sees {{fact:tx_tol_high}} dBm ({{fact:tx_max_w}} W). The PA input stays
+reaches its 1 dB point and the port sees {{fact:tx_tol_high}} dBm ({{fact:tx_max_w}} W). With the splitter bound on the
+maximum the cascade gives a linear {{fact:tx_bound_high_lin}} dBm, but the PA is then {{fact:tx_bound_high_past}} dB past its 1 dB
+input point and compresses first (with its output at its 1 dB point the port gets {{fact:tx_at_pa_p1db_lo}} to
+{{fact:tx_at_pa_p1db_hi}} dBm): that row is unsettled, not a pass, and the low end sets the result. The PA input stays
 {{fact:pa_abs_margin}} dB under its +5 dBm maximum in every case.
 
 ![Power at the TX antenna port in each case](build/tx_cases.png){width=70%}

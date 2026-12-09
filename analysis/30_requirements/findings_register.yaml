@@ -348,7 +348,8 @@ findings:
       Carried into the levels with every other extreme at once (the bound on each stage's datasheet minimum or maximum, at 25 C, at
       the 0 and 70 C ambients and at the PA's local temperature clamped at its 85 C rating, the VCO and PA moved by their curves): TX
       at the SMA 7.6 dBm at the worst case (8.3 dBm at 70 C, 10.5 dBm at 25 C) to a linear 37.2 dBm against 24.4 typical (the PA is
-      then past its 1 dB input point, so the upper figure is overstated); LO at the mixer, with the computed Z1 of step 3 (R6),
+      then 6.8 dB past its 1 dB input point and compresses first, so the upper figure is overstated and unsettled; with the PA
+      output at its 1 dB point the port gets 29.4 to 32.9 dBm); LO at the mixer, with the computed Z1 of step 3 (R6),
       -21.8 dBm at the worst case against its -10 to +10 dBm range (typical -3.9): 11.8 dB under the minimum. At the cold high end
       the cascade gives a linear +10.9 dBm, 0.9 dB over the maximum, but there the PA is 6.8 dB past its 1 dB input point and
       compresses first (with the PA output at its 1 dB point, 29.5 dBm minimum to 33 dBm typical, the LO is +3.1 to +6.6 dBm),
@@ -561,7 +562,9 @@ findings:
       under the requirement. The highest case, 29.3 dBm at 25 C and 30.2 dBm at 0 C, puts the PA at its minimum 1 dB point (29.5 dBm)
       or past it (the small-signal level is then an overstatement). The splitter bound of R5 moves the typical level by -7.8 dB (16.6
       dBm) down; on top of the minima it gives the worst case with every extreme at once, 8.3 dBm at the 70 C ambient and 7.6 dBm
-      at the clamped 85 C (16.8 dB short); the up end puts the PA past its 1 dB input point and has no usable level. Model range: 5.6 to 5.9 GHz, the sheets'
+      at the clamped 85 C (16.8 dB short); the up end gives a linear 36.4 dBm at 25 C and 37.2 dBm at 0 C, but the PA is
+      then 6.0 and 6.8 dB past its 1 dB input point and compresses first (29.4 to 32.9 dBm at the port with the PA output at its
+      1 dB point), so those cases are unsettled, not a pass; the requirement is judged at the low end. Model range: 5.6 to 5.9 GHz, the sheets'
       curves from -40 to 85 C (no reading above 85 C); no measured TX power exists to anchor it (the survey has none), the S-parameter
       file is the anchor that does not come from the table
     answered_by: >-
