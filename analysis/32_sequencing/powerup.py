@@ -53,6 +53,7 @@ os.environ.setdefault("RX1_PU_WORK", "/tmp/ana02_sequencing_sim")
 sys.path.insert(0, str(HERE))
 import powerup_sim as P  # noqa: E402
 import powerup_board as B  # noqa: E402
+import startup as S  # noqa: E402
 import bat54c  # noqa: E402
 
 CURRENTS = ROOT / "analysis" / "31_power" / "sim" / "currents.json"
@@ -86,7 +87,10 @@ V_THR = 0.5 * (VIH_MIN + VIL_MAX)         # the sheet gives no threshold: the mi
 CLK_PW_MIN_NS = LIMITS["clk_pw_min_ns"][0]
 F_CLK_MHZ = 40.0                          # Y2 40 MHz (netlist value of Y2, analysis/31_power currents.F_ADC)
 RO_FPGA_HIGH = 40.0                       # an LVCMOS33 output driving high (assumed)
-T_OFF_MS, T_STOP_MS = 80.0, 115.0         # U50 td 28 ms + U51 td 28 ms in series (as rx1-05 F1d)
+# Removal time and end of the run. U50 (td up to 28 ms) releases U23, the 1V8 rise takes R45 x C97 (up to 52 ms to 90 %,
+# startup.py), then U51 (td up to 28 ms) releases U25: 3V3D is up at about 115 ms in the slowest corner, so the 12 V is
+# removed at 150 ms (rx1-05 removed it at 80 ms, with no bypass capacitor on U23).
+T_OFF_MS, T_STOP_MS = 150.0, 185.0
 F3A = dict(r15=68.0, rsh=680.0)
 FIXSETS = ("none", "chosen")
 PINS = {k: (v[0], v[2]) for k, v in B.ADC_PINS.items()}     # key -> (label, kind)
@@ -137,8 +141,13 @@ def load_table(nl=None, which="typ") -> dict:
     out["3V3A"] = tot(lambda r: r["path"][-1] == "U24" and r["ref"] != "U45")
     out["3V3D"] = tot(lambda r: r["path"][-1] == "U25")
     out["3V0"] = tot(lambda r: r["path"][-1] == "U39")
-    out["3V8"] = tot(lambda r: r["rail"] == "3V8" and r["path"][-1] in ("3V8", "U20") and r["ref"] not in ("R104", "R308"))
-    out["5V6"] = tot(lambda r: r["rail"] == "5V6")
+    # step 2: every regulator is a model now, so each rail carries its own loads: U20 (3V0RF), U22 (5V), U21 (10V)
+    out["3V0RF"] = tot(lambda r: r["path"][-1] == "U20")
+    out["3V8"] = tot(lambda r: r["rail"] == "3V8" and r["path"][-1] == "3V8" and r["ref"] not in ("R104", "R308"))
+    out["5V"] = tot(lambda r: r["path"][-1] == "U22")
+    out["5V6"] = tot(lambda r: r["rail"] == "5V6" and r["path"][-1] == "5V6")
+    out["10V"] = tot(lambda r: r["path"][-1] == "U21")
+    out["12V"] = tot(lambda r: r["path"] == ["12V"])
     return out
 
 
@@ -160,7 +169,7 @@ def params(**kw) -> dict:
     p = dict(tss17=3.2, tss18=3.2, tss19=3.2, uvr=P.UVLO_RISE[0], uvf=P.UVLO_FALL[0], tr12=1.0, ton=80.0,
              ld_t90=P.T90_LD_MS[0], von=P.EN_VIL, vpgmin=1.25, if_amp=0.0, diode="typ", ro=P.RO_U6, ipu=P.IRPU[1],
              ty2=0.0, y2_vstart=P.U6_VDD_MIN, t_off=T_OFF_MS, tstop=T_STOP_MS, maxstep_us=5.0, fix="none",
-             bat="typ", u39="nosink", iavdd="typ", ctl="pullup",
+             bat="typ", u39="nosink", iavdd="typ", ctl="pullup", corner="typ",
              tps=dict(vit=P.TPS_VIT[1], hys=P.TPS_HYS[1], td_ms=P.TPS_TD_MS[1]),
              tps2=dict(vit=1.67, hys=P.TPS_HYS[1], td_ms=P.TPS_TD_MS[1]), timeout_s=400, opts="method=gear")
     p.update(kw)
@@ -169,8 +178,13 @@ def params(**kw) -> dict:
 
 def corners():
     """The eight power corners of rx1-05: U17 and U18 soft start fast / slow, the LDOs and the LP5907 turn-on fast /
-    slow (powerup_sim.power_cases)."""
-    return [(nm, dict(kw)) for nm, kw in P.power_cases()]
+    slow (powerup_sim.power_cases). Step 2 adds the as-built part of each corner: the fast side takes the smallest
+    capacitances (rails, bypass and soft-start capacitors) and the smallest R1 of the dividers, the slow side the
+    largest (startup.py)."""
+    return [(nm, dict(kw, corner="fast" if nm.endswith("f") else "slow")) for nm, kw in P.power_cases()]
+
+
+CAPK = {"fast": "min", "typ": "typ", "slow": "max"}      # rail capacitance corner of each start-up corner
 
 
 def pin_block(L, name, node, cpf):
@@ -197,37 +211,60 @@ def if_chain(L, tag, vcm, ia, ib, v):
           "XU45%s %s inv%s out%s v3v3a 0 LT6231" % (ib, vcm, ib, ib)]
 
 
-def netlist(p: dict, loads: dict, fit: dict, cap: dict, ia: dict, v: dict, vcm_c: dict):
+def lp5907_lines(ref: str, vout: str, mode: str) -> list:
+    """U20 or U39: LP5907-3.0 with IN and EN on 3V8 (pins 1 and 3 of both, powerup_board.EXPECT_PINS). `ti` is the
+    model as supplied; `nosink` follows it with a one-way element and the pass device's body diode (A3)."""
+    if mode == "ti":
+        return ["X%s v3v8 v3v8 %s nc%s 0 LP5907_3P0_TRANS" % (ref, vout, ref[1:])]
+    i = "v%si" % ref[1:]
+    return ["* %s 'nosink': the TI model drives %s; a real LDO cannot sink current, and the body diode takes the output "
+            "down to 3V8 + Vf (Is, Rs assumed, A3)" % (ref, i),
+            "X%s v3v8 v3v8 %s nc%s 0 LP5907_3P0_TRANS" % (ref, i, ref[1:]), "C%si %s 0 1n" % (ref[1:], i),
+            "Bidl%s %s %s I=max(0,V(%s)-V(%s))/50m" % (ref[1:], i, vout, i, vout),
+            "Dbody%s %s v3v8 DBODY" % (ref[1:], vout), ".model DBODY D(Is=1e-11 N=1 Rs=0.3 Cjo=0)"]
+
+
+def netlist(p: dict, loads: dict, fit: dict, inp: dict, ia: dict, v: dict, vcm_c: dict):
+    """The whole tree as built. `inp` is startup.load_inputs() (derated capacitances, divider and bypass values of the
+    adjustable LD39200, TPS7A4901); p["corner"] (fast / typ / slow) picks the capacitance, the R1 x CBYP of each
+    adjustable LD39200 and the soft-start time of U21."""
+    corner = p["corner"]
+    cap = S.rail_caps_uF(inp, CAPK[corner])
     k = p["ld_t90"] * 1e3 / fit["t90_us"]
     td, tau = fit["td_us"] * k, fit["tau_us"] * k
     is_, rs_ = P.DIODES[p["diode"]]
     ld = lambda vo: "PARAMS: vnom=%g td=%gu tau=%gu von=%g voff=%g vdo=%g ilim=%g vpgmin=%g" % (
         vo, td, tau, p["von"], P.EN_VIL, P.VDO, P.ILIM_LDO, p["vpgmin"])
     iav = ia[p["iavdd"]] * 1e-3
-    L = ["* ana-02 step 1: 2-RX power-up / 12 V removal, LTC2292 on U8, LP5907-3.0 on U39",
-         P.BUCK, P.LD39, P.TPS3808, ".include lp5907.lib", ".lib LTC2.lib",
+    adj = lambda reg, vin, en, out, pg: S.ldo_adj_lines(reg, inp["ldo_adj"][reg], corner, fit, p, vin, en, out, pg,
+                                                       ld_t90_ms=p["ld_t90"])
+    tps = inp["tps"]
+    L = ["* ana-02 step 2: 2-RX power-up / 12 V removal as built, LTC2292 on U8, LP5907-3.0 on U20 and U39, corner " + corner,
+         P.BUCK, P.LD39, S.LD39ADJ, S.TPS7A49, P.TPS3808, ".include lp5907.lib", ".lib LTC2.lib",
          "Vs v12s 0 PWL(0 0 %gm 12)" % p["tr12"], "Rs12 v12s v12x 50m", "S12 v12x v12 toff 0 SW12",
          "Vtoff toff 0 PWL(0 1 %gm 1 %gm 0)" % (p["t_off"], p["t_off"] + 0.001),
-         ".model SW12 SW(Ron=1m Roff=1G Vt=0.5 Vh=0.1)", "C12 v12 0 %gu" % cap["12V"], "Rl12 v12 0 1G",
+         ".model SW12 SW(Ron=1m Roff=1G Vt=0.5 Vh=0.1)", "C12 v12 0 %gu" % cap["12V"],
+         "* 12 V direct load: R25 and D3 (the LED branch)", "Rl12 v12 0 %g" % (12.0 / loads["12V"]),
+         "* U21 (10V): TPS7A4901, IN and EN on 12 V; the output ramps with the NR/SS capacitor C95 (tSS = 1.4 ms/nF)",
+         "XU21 v12 v10 TPS7A49 PARAMS: vset=%g tss=%gm vinmin=%g vdo=%g ilim=%g" % (
+             tps["vout_typ_v"], tps["tss_s"][corner] * 1e3, S.VIN_MIN_TPS, S.VDO_TPS[0], S.ILIM_TPS),
+         "C10v v10 0 %gu" % cap["10V"], "R10v v10 0 %g" % (tps["vout_typ_v"] / loads["10V"]),
          "XU17 v12 v1v0 BUCK PARAMS: vset=%g tss=%gm uvr=%g uvf=%g ilim=%g" % (P.NOM["1V0"], p["tss17"], p["uvr"], p["uvf"], P.ILIM_BUCK),
          "XU18 v12 v3v8 BUCK PARAMS: vset=%g tss=%gm uvr=%g uvf=%g ilim=%g" % (P.NOM["3V8"], p["tss18"], p["uvr"], p["uvf"], P.ILIM_BUCK),
          "XU19 v12 v5v6 BUCK PARAMS: vset=%g tss=%gm uvr=%g uvf=%g ilim=%g" % (P.NOM["5V6"], p["tss19"], p["uvr"], p["uvf"], P.ILIM_BUCK),
          "C1v0 v1v0 0 %gu" % cap["1V0"], "C3v8 v3v8 0 %gu" % cap["3V8"], "C5v6 v5v6 0 %gu" % cap["5V6"],
          "R1v0 v1v0 0 %g" % (P.NOM["1V0"] / loads["1V0"]), "R3v8 v3v8 0 %g" % (P.NOM["3V8"] / loads["3V8"]),
          "R5v6 v5v6 0 %g" % (P.NOM["5V6"] / loads["5V6"]),
-         "* U39 (3V0): LP5907-3.0, IN and EN on 3V8 (U39.1, U39.3)"]
-    if p["u39"] == "ti":
-        L += ["XU39 v3v8 v3v8 v3v0 nc39 0 LP5907_3P0_TRANS"]
-    else:
-        L += ["* the TI model drives v39i; a real LDO cannot sink current, and the body diode takes the output down "
-              "to 3V8 + Vf (Is, Rs assumed, A3)",
-              "XU39 v3v8 v3v8 v39i nc39 0 LP5907_3P0_TRANS", "C39i v39i 0 1n",
-              "Bidl v39i v3v0 I=max(0,V(v39i)-V(v3v0))/50m", "Dbody v3v0 v3v8 DBODY",
-              ".model DBODY D(Is=1e-11 N=1 Rs=0.3 Cjo=0)"]
+         "* U22 (5V): LD39200 adjustable, IN and EN on 5V6 (R43 / R44 divider, C96 OUT to ADJ); FB13 feeds 5VF",
+         "C5v v5v 0 %gu" % cap["5V"], "R5v v5v 0 %g" % (5.0 / loads["5V"])] + adj("U22", "v5v6", "v5v6", "v5v", "pg22") + [
+         "* U20 (3V0 of the RF chain) and U39 (3V0 of the ADC): LP5907-3.0, IN and EN on 3V8"]
+    L += lp5907_lines("U20", "v3v0r", p["u39"]) + ["C3v0r v3v0r 0 %gu" % cap["3V0RF"], "R3v0r v3v0r 0 %g" % (3.0 / loads["3V0RF"])]
+    L += lp5907_lines("U39", "v3v0", p["u39"])
     L += ["C3v0 v3v0 0 %gu" % cap["3V0"],
           "* U24 3V3A (EN on 3V8), U23 1V8 (EN: R308 to 3V8, U50 RESET), U25 3V3D (EN: R104 to 3V8, U23 PG, U51 RESET)",
-          "R308 v3v8 en23 %g" % v["R308"], "R104 v3v8 pg23 %g" % v["R104"],
-          "XU24 v3v8 v3v8 v3v3a pg24 LD39 " + ld(3.3), "XU23 v3v8 en23 v1v8 pg23 LD39 " + ld(1.8),
+          "R308 v3v8 en23 %g" % v["R308"], "R104 v3v8 pg23 %g" % v["R104"]]
+    L += adj("U24", "v3v8", "v3v8", "v3v3a", "pg24") + adj("U23", "v3v8", "en23", "v1v8", "pg23")
+    L += ["* U25 (3V3D): fixed LD39200PU33R, SENSE on OUT, no bypass capacitor; the start-up of Figure 23",
           "XU25 v3v8 pg23 v3v3d pg25 LD39 " + ld(3.3),
           "XU50 v3v8 v1v0 en23 TPS3808 PARAMS: vit=%g hys=%g td=%gm vpor=%g" % (p["tps"]["vit"], p["tps"]["hys"], p["tps"]["td_ms"], P.TPS_VPOR),
           "XU51 v3v8 v1v8 pg23 TPS3808 PARAMS: vit=%g hys=%g td=%gm vpor=%g" % (p["tps2"]["vit"], p["tps2"]["hys"], p["tps2"]["td_ms"], P.TPS_VPOR),
@@ -241,7 +278,7 @@ def netlist(p: dict, loads: dict, fit: dict, cap: dict, ia: dict, v: dict, vcm_c
           "Rvcma vcmx vcma %g" % LIMITS["vcm_rout_ohm"][0], "Rvcmb vcmx vcmb %g" % LIMITS["vcm_rout_ohm"][0]]
     for nm, cs in vcm_c.items():
         L += ["CV%s%d vcm%s 0 %g" % (nm, i, nm, c) for i, c in enumerate(cs)]
-    L += ["Bv5f v5f 0 V=min(max(V(v5v6)-%g,0),5)" % P.VDO,
+    L += ["* 5VF: the 5V rail of U22 through FB13 (BLM18PG181, DCR ignored)", "Bv5f v5f 0 V=min(max(V(v5v),0),5)",
           "Bctl ctl 0 V=%g*sin(2*pi*%g*time)*min(V(v5f)/5,1)" % (p["if_amp"], P.F_IF)]
     # chain 2 -> channel A (U45 A out /ADC2- via R41, R99 to AINA-; U45 B out /ADC2+ via R42, R97 to AINA+)
     if_chain(L, "2", "vcmb", "A", "B", v)
@@ -276,6 +313,7 @@ def netlist(p: dict, loads: dict, fit: dict, cap: dict, ia: dict, v: dict, vcm_c
         L += ["Db%s %s v3v0 DBAT" % (n, n) for n in bat]
     pins = {nm: NODE_OF[nm] for nm in PINS}
     save = (".save V(v12) V(v3v8) V(v5v6) V(v1v0) V(v3v0) V(v3v3a) V(v1v8) V(v3v3d) V(pg23) V(en23) V(vcma) V(vcmb) "
+            "V(v5v) V(v10) V(v3v0r) "
             + " ".join("V(%s)" % n for n in sorted(set(pins.values())))
             + " " + " ".join("I(D%s%s)" % (n, s) for n in pins for s in ("u", "d"))
             + "".join(" I(Db%s)" % n for n in bat))
@@ -305,11 +343,15 @@ def pin_metrics(t, vv_all, avdd, iu, idn, t_off):
     return out
 
 
-def case_result(tag, p, loads, fit, cap, ia, v, vcm_c, save_traces=False) -> dict:
-    text, pins, bat = netlist(p, loads, fit, cap, ia, v, vcm_c)
+NODE_ALL = dict(P.NODE, **{"5V": "v5v", "10V": "v10", "3V0RF": "v3v0r"})       # rail -> node, with the step-2 rails
+
+
+def case_result(tag, p, loads, fit, inp, ia, v, vcm_c, save_traces=False) -> dict:
+    text, pins, bat = netlist(p, loads, fit, inp, ia, v, vcm_c)
     raw, log = P.run(text, tag, ton_us=p["ton"], timeout=p["timeout_s"])
     t = P.time_axis(raw)
-    names = ("v12", "v3v8", "v5v6", "v1v0", "v3v0", "v3v3a", "v1v8", "v3v3d", "pg23", "en23", "vcma", "vcmb")
+    names = ("v12", "v3v8", "v5v6", "v1v0", "v3v0", "v3v3a", "v1v8", "v3v3d", "pg23", "en23", "vcma", "vcmb",
+             "v5v", "v10", "v3v0r")
     w = {n: P.wave(raw, "V(%s)" % n) for n in names + tuple(sorted(set(pins.values())))}
     t_off = p["t_off"] * 1e-3
     res = {"params": dict(p), "pins": {}, "bat_ma": {}, "rails": {}, "falls": {}}
@@ -322,8 +364,8 @@ def case_result(tag, p, loads, fit, cap, ia, v, vcm_c, save_traces=False) -> dic
         res["bat_ma"][n] = {ph: {"peak_ma": float(i[m].max() * 1e3), "min_ma": float(i[m].min() * 1e3),
                                  "t_above_1ma_us": float(dt[m][i[m] > 1e-3].sum() * 1e6)}
                             for ph, m in (("up", t < t_off), ("down", t >= t_off))}
-    for r, node in P.NODE.items():
-        y, vr = w[node], P.NOM[r]
+    for r, node in NODE_ALL.items():
+        y, vr = w[node], S.NOM[r]
         res["rails"][r] = {"t_start_ms": P._ms(P.first_cross(t, y, 0.1 * vr)), "t_up90_ms": P._ms(P.first_cross(t, y, 0.9 * vr)),
                            "v_settled": float(np.interp(t_off - 1e-3, t, y))}
         res["falls"][r] = {"t_fall90_ms": P._ms(P.first_cross(t, y, 0.9 * vr, False, t_off)),
@@ -460,23 +502,22 @@ def build_inputs():
     bad = B.verify(nl)
     if bad:
         raise SystemExit("the netlist differs from what the model expects:\n  " + "\n  ".join(bad))
-    caps = {k: v["uF"] for k, v in B.caps_per_rail(nl).items()}
-    cap = {k: caps[k] for k in ("12V", "3V8", "5V6", "1V0", "3V3A", "1V8", "3V3D", "3V0")}
+    inp = S.load_inputs()           # derated capacitances, dividers and bypass capacitors (startup.py)
     vcm_c = {"a": caps_on_net(nl, "/ADC_VCMA"), "b": caps_on_net(nl, "/ADC_VCMB")}
     v = vals(nl)
-    return nl, cap, vcm_c, v
+    return nl, inp, vcm_c, v
 
 
 def main_netlist_only() -> int:
-    nl, cap, vcm_c, v = build_inputs()
+    nl, inp, vcm_c, v = build_inputs()
     loads, ia, fit = load_table(nl), avdd_ma(), P.fit_ld39200()
     p = params(if_amp=amp_fs_v(v), fix="chosen")
-    text, pins, bat = netlist(p, loads, fit, cap, ia, v, vcm_c)
+    text, pins, bat = netlist(p, loads, fit, inp, ia, v, vcm_c)
     f = HERE / "sim" / "powerup_case.cir"
     f.parent.mkdir(exist_ok=True)
     f.write_text(text)
     print("loads A:", {k: round(x, 4) for k, x in loads.items()})
-    print("caps uF:", cap)
+    print("caps uF (typ):", {k: round(x, 3) for k, x in S.rail_caps_uF(inp, "typ").items()})
     print("VCM caps F:", vcm_c, " IF full scale at the mixer: %.4f V" % amp_fs_v(v))
     print("wrote %s: %d lines, %d pins, %d BAT54C" % (f.relative_to(ROOT), len(text.splitlines()), len(pins), len(bat)))
     return 0
@@ -489,7 +530,7 @@ def main() -> int:
     jobs = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 10
     P.setup_wine()
     P.WORK.mkdir(parents=True, exist_ok=True)
-    nl, cap, vcm_c, v = build_inputs()
+    nl, inp, vcm_c, v = build_inputs()
     loads, ia, fit = load_table(nl), avdd_ma(), P.fit_ld39200()
     amp_fs = amp_fs_v(v)
     cs = corners()
@@ -519,7 +560,7 @@ def main() -> int:
 
     def one(job):
         sname, tag, p, tr = job
-        c = case_result("a02_%s_%s" % (sname, tag), p, loads, fit, cap, ia, v, vcm_c, save_traces=tr)
+        c = case_result("a02_%s_%s" % (sname, tag), p, loads, fit, inp, ia, v, vcm_c, save_traces=tr)
         s = summary(c)
         worst = lambda ph: max(s[ph][n]["i_adc_ma"] for n in c["pins"] if n in PINS and PINS[n][1] == "analog")
         wover = lambda ph: max(s[ph][n]["over_v"] for n in c["pins"])
@@ -545,7 +586,7 @@ def main() -> int:
         clk = list(ex.map(one_ss, SJ))
     steady = {"clk": clk}
     res = {"source": "analysis/32_sequencing/powerup.py", "board": B.facts(nl), "fit": fit, "loads_a": loads,
-           "caps_uf": cap, "avdd_ma": ia, "if_amp_fs_v": amp_fs, "t_off_ms": T_OFF_MS, "tstop_ms": T_STOP_MS,
+           "caps_uf": {k: S.rail_caps_uF(inp, k) for k in ("min", "typ", "max")}, "avdd_ma": ia, "if_amp_fs_v": amp_fs, "t_off_ms": T_OFF_MS, "tstop_ms": T_STOP_MS,
            "f3a": F3A, "fixsets": list(FIXSETS),
            "limits": {k: {"value": x[0], "source": x[1], "page": x[2], "what": x[3]} for k, x in LIMITS.items()},
            "bat54c": P.bat_models(), "adc_clamp": {k: {"Is": x[0], "Rs": x[1]} for k, x in P.DIODES.items()},

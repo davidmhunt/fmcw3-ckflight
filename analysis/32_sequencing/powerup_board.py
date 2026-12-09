@@ -32,7 +32,8 @@ NLM = _netlist_module()
 
 # rail name -> net name in the export (the sheet path is part of a net name)
 RAILS = {"12V": "/power/12V", "3V8": "/3V8", "5V6": "/power/5V6", "1V0": "/1V0", "3V0": "/fpga/adc/3V0",
-         "3V3A": "/3V3A", "1V8": "/1V8", "3V3D": "/3V3D", "5V": "/5V", "5VF": "/mixer/5VF"}
+         "3V3A": "/3V3A", "1V8": "/1V8", "3V3D": "/3V3D", "5V": "/5V", "5VF": "/mixer/5VF", "10V": "/10V",
+         "3V0RF": "/3V0"}
 
 # LTC2292 pins (adi-ltc2293-2292-2291-datasheet p.11 and p.12, the pin functions): key -> (label, pin, kind)
 #   analog = the four sampling inputs, clock = a CLK or the MUX pin tied to the clock, control = OE / SHDN
@@ -62,7 +63,13 @@ EXPECT_PARTS = {
     "L12": ("2.2u", ""), "L13": ("2.2u", ""), "L14": ("2.2u", ""), "L15": ("2.2u", ""),
     "C163": ("100p", ""), "C164": ("100p", ""), "C165": ("100p", ""), "C166": ("100p", ""),
     "C167": ("100p", ""), "C168": ("100p", ""),
-    "C96": ("", ""), "C97": ("", ""), "C99": ("", ""), "FB1": ("BLM18PG181SN1D", ""),
+    "C96": ("470n", "CL05A474KP5NNNC"), "C97": ("470n", "CL05A474KP5NNNC"), "C99": ("470n", "CL05A474KP5NNNC"),
+    "FB1": ("BLM18PG181SN1D", ""),
+    # ana-02 step 2: the adjustable LD39200 dividers, the TPS7A4901 and its capacitors, U20 and its capacitor
+    "R43": ("18k", ""), "R44": ("2k", ""), "R45": ("49.9k", ""), "R46": ("18.7k", ""), "R47": ("18.7k", ""),
+    "R48": ("3.3k", ""), "R306": ("150k", ""), "R307": ("20k", ""), "R25": ("1k", ""),
+    "U21": ("TPS7A4901DGNR", "TPS7A4901DGNR"), "U20": ("LP5907-3.0", "LP5907MFX-3.0"),
+    "C95": ("10n", "CL05B103KB5NNNC"), "C309": ("10n", "CL05B103KB5NNNC"), "C93": ("10u", "CL21A106KAYNNNE"),
 }
 EXPECT_PINS = {
     ("U39", "1"): "/3V8", ("U39", "3"): "/3V8", ("U39", "5"): "/fpga/adc/3V0",
@@ -91,6 +98,22 @@ EXPECT_PINS = {
     ("U45", "16"): "Net-(C40-Pad1)", ("U45", "3"): "/ADC_VCMB", ("U45", "5"): "/ADC_VCMB",
     ("U45", "12"): "/ADC_VCMA", ("U45", "14"): "/ADC_VCMA", ("U45", "4"): "/3V3A",
     ("R70", "2"): "GND", ("R91", "1"): "/fpga/adc/3V0", ("R93", "2"): "/fpga/adc/3V0", ("R20", "2"): "/fpga/adc/3V0",
+    # ana-02 step 2. LD39200 DFN8: ADJ pin 3, EN pin 6, IN 7 8 (U22 EN 6 and IN 6 7 8 on 5V6), OUT 1 2
+    ("U22", "3"): "Net-(U22-ADJ)", ("U23", "3"): "Net-(U23-ADJ)", ("U24", "3"): "Net-(U24-ADJ)",
+    ("U22", "2"): "/5V", ("U23", "2"): "/1V8", ("U24", "2"): "/3V3A", ("U24", "7"): "/3V8", ("U23", "7"): "/3V8",
+    ("U22", "7"): "/power/5V6",
+    ("R43", "1"): "/5V", ("R43", "2"): "Net-(U22-ADJ)", ("R44", "1"): "Net-(U22-ADJ)", ("R44", "2"): "GND",
+    ("R45", "1"): "/1V8", ("R45", "2"): "Net-(U23-ADJ)", ("R46", "1"): "Net-(U23-ADJ)", ("R46", "2"): "GND",
+    ("R47", "1"): "/3V3A", ("R47", "2"): "Net-(U24-ADJ)", ("R48", "1"): "Net-(U24-ADJ)", ("R48", "2"): "GND",
+    ("C96", "1"): "/5V", ("C96", "2"): "Net-(U22-ADJ)", ("C97", "1"): "/1V8", ("C97", "2"): "Net-(U23-ADJ)",
+    ("C99", "1"): "/3V3A", ("C99", "2"): "Net-(U24-ADJ)",
+    # TPS7A4901 (HVSSOP-8): OUT 1, FB 2, NR/SS 6, EN 5, IN 8; the divider R306 (OUT to FB) and R307 (FB to GND)
+    ("U21", "1"): "/10V", ("U21", "2"): "Net-(U21-FB)", ("U21", "6"): "Net-(U21-NR{slash}SS)", ("U21", "5"): "/power/12V",
+    ("U21", "8"): "/power/12V", ("R306", "1"): "Net-(U21-FB)", ("R306", "2"): "/10V", ("R307", "1"): "GND",
+    ("R307", "2"): "Net-(U21-FB)", ("C95", "1"): "Net-(U21-NR{slash}SS)", ("C95", "2"): "GND",
+    ("C309", "1"): "Net-(U21-FB)", ("C309", "2"): "/10V",
+    ("U20", "1"): "/3V8", ("U20", "3"): "/3V8", ("U20", "5"): "/3V0", ("C93", "1"): "/3V0",
+    ("FB13", "1"): "/5V", ("FB13", "2"): "/mixer/5VF",
 }
 # parts that may be absent (an option of step 5 fits them); they are listed so the report names them
 OPTIONAL = {"C96", "C97", "C99"}

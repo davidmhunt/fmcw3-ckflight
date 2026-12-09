@@ -6,6 +6,7 @@ ana-02 add the start-up time constants, the supervisor times and the netlist / .
 """
 import importlib.util
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -141,11 +142,10 @@ def test_loads_are_the_ana01_rows_summed_by_hand(U, nl):
 
 def _text(U, nl, **kw):
     v = U.vals(nl)
-    cap = {k: x["uF"] for k, x in U.B.caps_per_rail(nl).items()}
     vcm = {"a": U.caps_on_net(nl, "/ADC_VCMA"), "b": U.caps_on_net(nl, "/ADC_VCMB")}
     P = U.P
     p = U.params(if_amp=0.1, **kw)
-    t, pins, bat = U.netlist(p, U.load_table(nl), P.fit_ld39200(), cap, U.avdd_ma(), v, vcm)
+    t, pins, bat = U.netlist(p, U.load_table(nl), P.fit_ld39200(), U.S.load_inputs(), U.avdd_ma(), v, vcm)
     return t, pins, bat
 
 
@@ -184,3 +184,157 @@ def test_the_1rx_models_are_kept_only_as_a_source(U):
     assert "shelved" in head and "step 6" in head
     src = (HERE / "powerup.py").read_text()
     assert "AD9238" not in src.split('"""', 2)[2] and "RT9013" not in src.split('"""', 2)[2]
+
+
+# ---- step 2: the start-up as built ---------------------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def S(B):
+    sys.modules["powerup_board"] = B
+    return _load("startup")
+
+
+@pytest.fixture(scope="module")
+def inp(S):
+    return S.load_inputs()
+
+
+@pytest.fixture(scope="module")
+def sim():
+    return json.loads((HERE / "sim" / "startup.json").read_text())
+
+
+def _fig24():
+    import csv
+    rows = list(csv.DictReader(open(HERE / "ld39200_fig24.csv")))
+    return [float(r["t_ms"]) for r in rows], [float(r["vout_v"]) for r in rows]
+
+
+def test_the_startup_inputs_are_the_current_export(S, nl, inp):
+    """sim/startup_inputs.json (which the sim image reads) is what a fresh read of the export gives."""
+    assert json.loads(json.dumps(S.inputs(nl), default=float)) == inp
+
+
+# the board values, written here from the schematic (the model reads them from the export; verify() ties the two)
+BYPASS = {"U22": ("R43", 18e3, "R44", 2e3, "C96", 5.0), "U23": ("R45", 49.9e3, "R46", 18.7e3, "C97", 1.8),
+          "U24": ("R47", 18.7e3, "R48", 3.3e3, "C99", 3.3)}
+
+
+def test_bypass_time_constants_by_hand(inp, nl):
+    """tau = R1 x CBYP, with the divider and the capacitor read from the netlist and multiplied here: U22 18 kohm x
+    470 nF = 8.46 ms, U23 49.9 kohm x 470 nF = 23.45 ms, U24 18.7 kohm x 470 nF = 8.79 ms."""
+    for reg, (r1, r1v, r2, r2v, cb, vnom) in BYPASS.items():
+        assert nl.comps[r1]["value"] and abs(inp["ldo_adj"][reg]["top"]["ohm"] - r1v) < 1e-6
+        assert abs(inp["ldo_adj"][reg]["bot"]["ohm"] - r2v) < 1e-6
+        assert nl.comps[cb]["value"] == "470n"
+        tau = r1v * 470e-9
+        assert inp["ldo_adj"][reg]["tau_s"]["typ"] == pytest.approx(tau, rel=1e-9)
+    assert BYPASS["U22"][1] * 470e-9 * 1e3 == pytest.approx(8.46, abs=0.005)
+    assert BYPASS["U23"][1] * 470e-9 * 1e3 == pytest.approx(23.453, abs=0.001)
+    assert BYPASS["U24"][1] * 470e-9 * 1e3 == pytest.approx(8.789, abs=0.001)
+
+
+def test_rise_times_by_hand(inp):
+    """Enable to 90 % of the output: t = tau ln((Vf - VREF) / (Vf - 0.9 Vnom)), Vf = VREF (1 + R1 / R2), VREF 0.5 V.
+    U22: Vf 5.0 V, ln 9 = 2.197; U23: Vf 1.834 V; U24: Vf 3.333 V."""
+    for reg, (r1, r1v, r2, r2v, cb, vnom) in BYPASS.items():
+        vf = 0.5 * (1 + r1v / r2v)
+        t = r1v * 470e-9 * math.log((vf - 0.5) / (vf - 0.9 * vnom))
+        assert inp["ldo_adj"][reg]["t90_s"]["typ"] == pytest.approx(t, rel=1e-9)
+    assert 0.5 * (1 + 18e3 / 2e3) == 5.0 and math.log(9.0) == pytest.approx(2.1972, abs=1e-4)
+    assert 18e3 * 470e-9 * math.log(9.0) * 1e3 == pytest.approx(18.59, abs=0.01)
+
+
+def test_figure_24_time_scale(sim):
+    """Figure 24 of the sheet (CBYP 470 nF, VOUT 3.3 V; the sheet's own test divider R2 10 kohm, R1 56 kohm, p.6): hand
+    tau = 26.3 ms, t90 = 56.3 ms; the figure read from the PDF gives 56.7 ms; the model (LTspice, no fitting to the
+    figure) 56.65 ms."""
+    t, v = _fig24()
+    i = next(k for k, x in enumerate(v) if x >= 0.9 * 3.3)
+    t90_fig = t[i - 1] + (t[i] - t[i - 1]) * (0.9 * 3.3 - v[i - 1]) / (v[i] - v[i - 1])
+    tau = 56e3 * 470e-9
+    t90_hand = tau * math.log((3.3 - 0.5) / (3.3 - 0.9 * 3.3))
+    assert tau * 1e3 == pytest.approx(26.32, abs=0.01) and t90_hand * 1e3 == pytest.approx(56.28, abs=0.02)
+    assert abs(t90_fig - t90_hand * 1e3) < 1.5                                  # figure against the hand solution
+    assert abs(sim["fig24"]["t90_ms"] - t90_fig) < 1.5                            # the model against the figure
+    assert sim["fig24"]["rms_vs_figure_v"] < 0.05
+    # Figure 23 (no CBYP): 0.18 ms, the time scale the earlier 0.1 / 0.3 ms corners were scaled from
+    assert sim["fig23"]["t90_ms"] == pytest.approx(0.18, abs=0.02)
+
+
+def test_simulated_startup_of_each_adjustable_ldo_against_the_hand_time(inp, sim):
+    """The stored LTspice runs of U22, U23, U24 at the typical and slow corners against t90 worked out above. The
+    simulation also carries the reference ramp of Figure 23 (about 0.2 ms), so it is later by that much and no more."""
+    for reg, (r1, r1v, r2, r2v, cb, vnom) in BYPASS.items():
+        for corner, cf, rf in (("typ", 1.0, 1.0), ("slow", 1.10 * 1.15, None)):
+            r_top = r1v if rf else inp["ldo_adj"][reg]["r_top_ohm"]["slow"]
+            vf = 0.5 * (1 + r_top / r2v)
+            hand = r_top * 470e-9 * cf * math.log((vf - 0.5) / (vf - 0.9 * vnom)) * 1e3
+            s = sim["board"][reg][corner]["t90_ms"]
+            assert 0.0 <= s - hand < 0.5, (reg, corner, s, hand)
+    # fast corner: no capacitance can be shown for the 0402 470 nF part (no DC-bias curve on file), so the model has no
+    # bypass and rises as Figure 23 does
+    for reg in BYPASS:
+        assert sim["board"][reg]["fast"]["t90_ms"] < 0.25
+
+
+def test_bypass_capacitor_corners(inp):
+    """470 nF, +-10 % (K), X5R +-15 %: maximum 470 x 1.10 x 1.15 = 594.6 nF; with no curve on file the minimum that can
+    be shown is zero and the bound (no DC bias) is 470 x 0.9 x 0.85 = 359.6 nF."""
+    for reg in BYPASS:
+        c = inp["ldo_adj"][reg]["cbyp"]
+        assert c["has_curve"] is False
+        assert c["min_f"] == 0.0 and c["typ_f"] == pytest.approx(470e-9)
+        assert c["max_f"] == pytest.approx(470e-9 * 1.10 * 1.15, rel=1e-12)
+        assert c["bound_min_f"] == pytest.approx(470e-9 * 0.90 * 0.85, rel=1e-12)
+        assert c["bound_min_f"] * 1e9 == pytest.approx(359.55, abs=0.01)
+
+
+def test_rail_capacitance_with_the_dc_bias_curve(inp, nl):
+    """3V8: eight CL21A106KAYNNNE 10 uF; typical = 80 uF x (1 + bias(3.809 V)) with the bias read from the vendor curve
+    by interpolating the CSV here; minimum = that x 0.90 x 0.85 (K tolerance, X5R class)."""
+    import csv
+    rows = [(float(r["dc_volts"]), float(r["delta_c_percent"])) for r in
+            csv.DictReader(open(ROOT / "analysis" / "31_power" / "dcbias_cl21a106.csv"))]
+    xs, ys = zip(*rows)
+    bias = float(__import__("numpy").interp(3.809, xs, ys)) / 100.0
+    r = inp["rails"]["3V8"]
+    assert r["curve_refs"] == r["refs"] and len(r["refs"]) == 8
+    assert r["uF"]["typ"] == pytest.approx(80.0 * (1 + bias), rel=1e-9)
+    assert r["uF"]["min"] == pytest.approx(80.0 * (1 + bias) * 0.90 * 0.85, rel=1e-9)
+    assert r["uF"]["max"] == pytest.approx(80.0 * 1.10 * 1.15, rel=1e-9)
+    assert bias < -0.3                                   # a 10 uF 0805 X5R part at 3.8 V keeps well under 70 % of its value
+    # a rail whose capacitors have no curve counts nothing in the minimum: 3V0 (100 nF and 1 uF CL05 / CL10 parts)
+    assert inp["rails"]["3V0"]["uF"]["min"] == 0.0 and inp["rails"]["3V0"]["uF"]["typ"] == pytest.approx(2.4)
+
+
+def test_tps7a49_soft_start_by_hand(inp, nl, sim):
+    """tSS = 1.4 ms per nF (ti-tps7a49-datasheet p.12, equation 1): C95 10 nF -> 14 ms; Vout = 1.185 (1 + 150k / 20k) =
+    10.07 V; the cap R306 x C309 = 1.5 ms is far below tSS. The simulated 10 to 90 % ramp is 0.8 tSS."""
+    t = inp["tps"]
+    assert nl.comps["C95"]["value"] == "10n" and nl.comps["R306"]["value"] == "150k"
+    assert t["tss_s"]["typ"] == pytest.approx(1.4e-3 * 10.0, rel=1e-9)
+    assert t["vout_typ_v"] == pytest.approx(1.185 * (1 + 150.0 / 20.0), rel=1e-9)
+    assert t["tau_cff_s"] == pytest.approx(150e3 * 10e-9, rel=1e-9)
+    for corner in ("fast", "typ", "slow"):
+        assert sim["tps"][corner]["ramp_10_90_ms"] == pytest.approx(0.8 * t["tss_s"][corner] * 1e3, rel=0.02)
+    assert t["tss_s"]["slow"] == pytest.approx(1.4e-3 * 10.0 * 1.10 * 1.15, rel=1e-9)
+
+
+def test_netlist_carries_the_bypass_networks_and_every_regulator(U, nl):
+    t, _, _ = _text(U, nl)
+    lines = {ln.split()[0]: ln.split() for ln in t.splitlines() if ln and ln[0] not in "*.+ "}
+    for reg, (r1, r1v, r2, r2v, cb, vnom) in BYPASS.items():
+        out = {"U22": "v5v", "U23": "v1v8", "U24": "v3v3a"}[reg]
+        adj = "adj" + reg[1:]
+        assert lines[r1][1:3] == [out, adj] and float(lines[r1][3]) == pytest.approx(r1v)
+        assert lines[r2][1:3] == [adj, "0"] and float(lines[r2][3]) == pytest.approx(r2v)
+        assert lines[cb][1:3] == [out, adj] and float(lines[cb][3]) == pytest.approx(470e-9)
+        assert "LD39ADJ" in lines["X" + reg]
+    assert "LD39" in lines["XU25"] and "adj25" not in t                      # the fixed part has no ADJ, no bypass
+    assert "TPS7A49" in lines["XU21"] and "XU20" in lines and "XU39" in lines
+    # the fast corner has no bypass capacitor to show: the lines are absent
+    tf, _, _ = _text(U, nl, corner="fast")
+    assert "\nC96 " not in tf and "\nC97 " not in tf and "\nC99 " not in tf
+    ts, _, _ = _text(U, nl, corner="slow")
+    c97 = next(ln.split() for ln in ts.splitlines() if ln.startswith("C97 "))
+    assert float(c97[3]) == pytest.approx(470e-9 * 1.10 * 1.15, rel=1e-5)
