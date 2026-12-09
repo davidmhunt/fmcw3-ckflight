@@ -549,7 +549,7 @@ def local_rises(nl):
                     r = max(math.hypot(gj["x_mm"] - x, gj["y_mm"] - y) * 1e-3, TH.body_radius_m(j))
                     key = (j, round(r * 1e6))
                     if key not in memo:
-                        memo[key] = TH.T20.plate_coupling(pl.kt, pl.h, key[1] * 1e-6, pl.b)
+                        memo[key] = TH.PL.plate_coupling(pl.kt, pl.h, key[1] * 1e-6, pl.b)
                     t += p[j] * memo[key]
             d["plate_" + name], d["tj_" + name] = t, t
     return res

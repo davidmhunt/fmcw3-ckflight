@@ -877,14 +877,14 @@
    "what": "a series P-channel MOSFET (reverse polarity only), gate to ground with a Zener or divider to hold Vgs inside its limit"
   },
   "series_schottky": {
-   "allowed_vf_v": 0.5169902038124787,
+   "allowed_vf_v": 0.5148713467135915,
    "dissipation_w_per_vf_v": 1.0212,
    "effect_on_headroom": "U21 headroom falls by the drop; it is the closest check to its limit",
    "hot_plug": "none (the peak is at the jack, before it)",
    "i_max_a": 1.0212,
    "over_voltage": "none",
    "reverse": "blocks a reversed adapter",
-   "sizing": "forward drop at 1.02 A and the part's hottest local temperature at most 517 mV (the whole U21 worst-case headroom, regulators.py), so a 0.45 V part leaves 67 mV; reverse rating at least 18.9 V (1.5 x the 12.6 V input)",
+   "sizing": "forward drop at 1.02 A and the part's hottest local temperature at most 515 mV (the whole U21 worst-case headroom, regulators.py), so a 0.45 V part leaves 65 mV; reverse rating at least 18.9 V (1.5 x the 12.6 V input)",
    "what": "a series Schottky diode in the 12 V path (reverse polarity only)"
   },
   "tvs": {

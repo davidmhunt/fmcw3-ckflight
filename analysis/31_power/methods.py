@@ -608,7 +608,7 @@ def group_thermal(C, pic, pos):
                          f"PA: each 100 mA adds {C.F['pa_sens']} C; the limit is reached at {C.F['pa_limit_ma']} mA"])])
     out.append(fig_slide(tag, "Thermal model: the calculation", "m_calc_thermal.png", [
         "The board's rise is worked by hand above (power over twice the film coefficient and the area); the tests check the plate against a second solver and the package paths by hand."],
-        "analysis/31_power/sim/thermal.json; analysis/20_adc_2rx_apply/thermal.py (the plate model, imported)"))
+        "analysis/31_power/sim/thermal.json; analysis/31_power/plate_physics.py (the plate model)"))
     chart_dissipation(C)
     out.append({"layout": "figure", "title": "Thermal model: what each part dissipates", "tag": tag, "figure": "m_dissipation.png", "width": 7.4,
                 "bullets": [f"The PA dissipates {th['powers']['typ']['p_w']['U14']:.1f} W at its 22 dBm current (the supply power less the RF at the SMA): the largest by far.",

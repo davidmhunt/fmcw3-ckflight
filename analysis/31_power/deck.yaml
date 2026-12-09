@@ -55,17 +55,17 @@ slides:
   rows:
   - n: 1
     title: Junction temperatures at 70 C ambient
-    why: 11 of 13 over their limit at typical, all at worst case
+    why: 10 of 13 over their limit at typical, all at worst case
     boards:
-      text: 197 to 324 C against 100 to 170 C
+      text: above 175 to above 175 C against 100 to 170 C
     change: Gap
     bought:
       text: Slide 6
   - n: 2
     title: Power amplifier junction
-    why: 'Needs a heat path: 556 W/m2K'
+    why: 'Needs a heat path: 729 W/m2K'
     boards:
-      text: 324 C against 170 C
+      text: above 175 C against 170 C
     change: Gap
     bought:
       text: Slide 7
@@ -73,7 +73,7 @@ slides:
     title: Parts inside their rated range
     why: At the ambient alone, almost all are inside
     boards:
-      text: 59 of 85 outside, typical
+      text: 58 of 85 outside, typical
     change: Gap
     bought:
       text: Slide 8
@@ -105,7 +105,7 @@ slides:
     title: Regulator input headroom
     why: 5 V regulator short; 3.3 V analog thin
     boards:
-      text: 258 mV short; 16 mV
+      text: 261 mV short; 14 mV
     change: Gap
     bought:
       text: Slide 11
@@ -212,11 +212,11 @@ slides:
   tag: Requirement 5
   rows:
   - - Finding
-    - 'At the worst case all 13 hot parts exceed their junction limit at 70 C (11 of 13 at the typical case): 138 to 200 C typical, 197 to 324 C worst case, against 100 to 170 C.'
+    - 'At the worst case all 13 hot parts exceed their junction limit at 70 C (10 of 13 at the typical case): 139 to above 175 C typical, above 175 to above 175 C worst case, against 100 to 170 C.'
   - - Why
-    - The board dissipates 6.5 W typical (11.4 W worst case) and in still air that lifts the whole board by 65 C (115 C worst case) before any part heats itself.
+    - The board dissipates 6.6 W typical (11.5 W worst case) and in still air that lifts the whole board by 67 C (116 C worst case) before any part heats itself.
   - - Evidence
-    - Film coefficient 10 W/m2K (range 7 to 15). The regulators, buck converters and ADC meet their limit at 19 to 61 W/m2K, the PA at 556, and the FPGA only with a heat sink.
+    - Film coefficient 10 W/m2K (range 7 to 15). The regulators, buck converters and ADC meet their limit at 17 to 62 W/m2K, the FPGA at 143 (forced air), the PA at 729 (a heat sink or a conduction path).
   - - Options
     - Airflow over the board; a heat path from the PA and FPGA to the housing; lower dissipation (1.0 V buck from 5.6 V, a switching stage for the PA supply); a lower maximum ambient. None is a part swap.
   - - Recommendation
@@ -230,17 +230,17 @@ slides:
   figure: tj.png
   caption: Junction temperature at 70 C against each limit (still air, copper plane model).
 - layout: summary
-  title: The PA reaches 324 C against 170 C at 70 C
+  title: The PA reaches above 175 C against 170 C at 70 C
   pills:
   - 'Result: Gap'
   tag: Requirement 5
   rows:
   - - Finding
-    - With the amplifier at its 22 dBm supply current (650 mA) its junction is 324 C at the worst case (200 C typical); the limit is 170 C.
+    - With the amplifier at its 22 dBm supply current (650 mA) its junction is above 175 C at the worst case (above 175 C typical); the limit is 170 C.
   - - Why
-    - It dissipates 2.3 W typical in a 4 mm package, and the TX power requirement sets its current.
+    - It dissipates 2.4 W typical in a 4 mm package, and the TX power requirement sets its current.
   - - Evidence
-    - Each 100 mA adds 29.3 C; the limit is reached at 124 mA. Still air holds it only below -84 C ambient. A film coefficient of 556 W/m2K (a heat sink or a metal heat path) is needed.
+    - Each 100 mA adds 29.3 C; the limit is reached at 102 mA. Still air holds it only below -90 C ambient. A film coefficient of 729 W/m2K (a heat sink or a metal heat path) is needed.
   - - Options
     - A copper or metal heat path under the PA to the housing; a lower PA supply voltage; accept a lower power (a finding of the RF analysis).
   - - Recommendation
@@ -260,7 +260,7 @@ slides:
   tag: Requirement 5
   rows:
   - - Finding
-    - 59 of 85 rated BOM lines are outside their range at the typical local temperature and all 85 at the worst case. At the ambient alone, 84 of 85 are inside 0 to 70 C.
+    - 58 of 85 rated BOM lines are outside their range at the typical local temperature and all 85 at the worst case. At the ambient alone, 84 of 85 are inside 0 to 70 C.
   - - Why
     - The local temperature is the ambient plus the board's heating plus the part's own; X5R ends at 85 C, most ICs at 85 to 125 C.
   - - Evidence
@@ -330,9 +330,9 @@ slides:
   tag: Requirement 6
   rows:
   - - Finding
-    - 'U22 (5 V from the 5.6 V buck) is short by 258 mV at the worst case: the buck can give 5.243 V while 5 V can be 5.382 V.'
+    - 'U22 (5 V from the 5.6 V buck) is short by 261 mV at the worst case: the buck can give 5.242 V while 5 V can be 5.383 V.'
   - - Why
-    - Typical headroom is 550 mV, so a unit at the corners drops out. U24 (3.3 V) has 16 mV at the worst case.
+    - Typical headroom is 550 mV, so a unit at the corners drops out. U24 (3.3 V) has 14 mV at the worst case.
   - - Evidence
     - Output set by the reference (+/-2 %) and the divider (+/-1 %, drift); input from the buck reference and divider less half its ripple. The PA current is at its 22 dBm floor, so the load is a lower
       bound.
@@ -735,14 +735,14 @@ slides:
   figure: m_calc_thermal.png
   bullets:
   - The board's rise is worked by hand above (power over twice the film coefficient and the area); the tests check the plate against a second solver and the package paths by hand.
-  sources: analysis/31_power/sim/thermal.json; analysis/20_adc_2rx_apply/thermal.py (the plate model, imported)
+  sources: analysis/31_power/sim/thermal.json; analysis/31_power/plate_physics.py (the plate model)
 - layout: figure
   title: 'Thermal model: what each part dissipates'
   tag: Method 4
   figure: m_dissipation.png
   width: 7.4
   bullets:
-  - 'The PA dissipates 2.3 W at its 22 dBm current (the supply power less the RF at the SMA): the largest by far.'
+  - 'The PA dissipates 2.4 W at its 22 dBm current (the supply power less the RF at the SMA): the largest by far.'
   - 'Regulators dissipate the drop between their input and output: U22 and U23 carry the most.'
   sources: analysis/31_power/sim/thermal.json (powers)
 - layout: figure

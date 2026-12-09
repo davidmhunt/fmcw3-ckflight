@@ -212,11 +212,14 @@ def test_verdicts_follow_from_the_numbers_of_the_row(rows):
             assert (r["worst_70c"] == "inside") == (lo <= 0 and num(r["t_local_max_c"]) <= hi), r["line_refs"]
         if r["worst_70c"] == "inside":
             assert r["typical_70c"] == "inside"
-    # 85 rated lines: the worst case leaves none inside in still air, the typical case 26 (resistors and the SMA connectors)
+    # 85 rated lines: the worst case leaves none inside in still air, the typical case 27 (resistors, the SMA connectors,
+    # and the three LMR51420 bucks: their package term is the sheet's theta JB 23.3 C/W since ana-12 step 1, not
+    # theta JA 107.8 less a plate resistance that grew with the film coefficient, so they are now 145.6 C of 150 C)
     rated = [r for r in rows if r["class"] != "mechanical" and r["rating_basis"] != "none"]
     assert len(rated) == 85 and sum(r["worst_70c"] == "inside" for r in rated) == 0
     inside_typ = {r["class"] for r in rated if r["typical_70c"] == "inside"}
-    assert inside_typ == {"resistor", "connector"} and sum(r["typical_70c"] == "inside" for r in rated) == 26
+    assert inside_typ == {"resistor", "connector", "ic"} and sum(r["typical_70c"] == "inside" for r in rated) == 27
+    assert [r["line_refs"] for r in rated if r["typical_70c"] == "inside" and r["class"] == "ic"] == ["U17;U18;U19"]
     assert [r["mpn"] for r in rated if r["ambient_only_70c"] == "outside"] == ["ABM10-167-12.000MHZ-T3"]
 
 

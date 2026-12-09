@@ -120,7 +120,12 @@ TJ_WORST = {p: tj("worst", "required", p) for p in PARTS}
 H_REQ = {p: th["cooling"][p]["h_required"] for p in PARTS}
 n_over_typ = sum(TJ_TYP[p] > LIM[p] for p in PARTS)
 n_over_worst = sum(TJ_WORST[p] > LIM[p] for p in PARTS)
-h_reg = [H_REQ[p] for p in PARTS if isinstance(H_REQ[p], (int, float)) and p != "U14"]
+h_reg = [H_REQ[p] for p in PARTS if isinstance(H_REQ[p], (int, float)) and p not in ("U14", "U30")]
+
+
+def tj_rep(case, p):
+    """A junction temperature as headlined: the number inside the thermal model's range, else 'above <top of range>'."""
+    return th["cases"][case]["by_ambient"]["required"][p]["tj_report"]
 pa = th["pa_current_limit_ma"]
 budget = loads["budget"]
 bw, bt = budget["with_floor"]["max"], budget["with_floor"]["typ"]
@@ -174,15 +179,15 @@ F = {
     "n_parts": len(PARTS), "n_over_typ": n_over_typ, "n_over_worst": n_over_worst,
     "rise_typ": f0(th["board_rise"]["typ"]["avg_c"]), "rise_worst": f0(th["board_rise"]["worst"]["avg_c"]),
     "board_w_typ": f1(th["cases"]["typ"]["board_total_w"]), "board_w_worst": f1(th["cases"]["worst"]["board_total_w"]),
-    "tj_typ_lo": f0(min(TJ_TYP.values())), "tj_typ_hi": f0(max(TJ_TYP.values())),
-    "tj_worst_lo": f0(min(TJ_WORST.values())), "tj_worst_hi": f0(max(TJ_WORST.values())),
+    "tj_typ_lo": f0(min(TJ_TYP.values())), "tj_typ_hi": tj_rep("typ", max(TJ_TYP, key=TJ_TYP.get)),
+    "tj_worst_lo": tj_rep("worst", min(TJ_WORST, key=TJ_WORST.get)), "tj_worst_hi": tj_rep("worst", max(TJ_WORST, key=TJ_WORST.get)),
     "lim_lo": f0(min(LIM.values())), "lim_hi": f0(max(LIM.values())),
     "h_reg_lo": f0(min(h_reg)), "h_reg_hi": f0(max(h_reg)), "h_pa": f0(H_REQ["U14"]),
     "h_main": f0(th["inputs"]["h_main"]), "h_sens_lo": f0(th["inputs"]["h_sens"][0]), "h_sens_hi": f0(th["inputs"]["h_sens"][1]),
-    "pa_tj_typ": f0(TJ_TYP["U14"]), "pa_tj_worst": f0(TJ_WORST["U14"]), "pa_lim": f0(LIM["U14"]),
+    "pa_tj_typ": tj_rep("typ", "U14"), "pa_tj_worst": tj_rep("worst", "U14"), "pa_lim": f0(LIM["U14"]),
     "pa_floor_ma": f0(pa["floor_ma"]), "pa_limit_ma": f0(pa["limit_ma"]), "pa_sens": f1(pa["sensitivity_c_per_100ma"]),
     "pa_ta_max": f0(th["cooling"]["U14"]["ta_max_c"]), "pa_tj_h15": f0(tj("worst_h15", "required", "U14")),
-    "fpga_tj_worst": f0(TJ_WORST["U30"]), "fpga_lim": f0(LIM["U30"]), "fpga_h5000": f0(th["cooling"]["U30"]["tj_at_h5000_c"]),
+    "fpga_tj_worst": tj_rep("worst", "U30"), "fpga_lim": f0(LIM["U30"]), "h_fpga": f0(H_REQ["U30"]),
     "n_lines": n_lines, "n_rated": n_rated, "amb_inside": aud["amb_inside"], "typ_outside": aud["typ_outside"],
     "worst_outside": aud["worst_outside"], "goal_outside": aud["goal_outside"], "no_rating": aud["no_rating"],
     # the bucks
@@ -555,7 +560,7 @@ def tables():
     for p in sorted(PARTS, key=lambda p: TJ_WORST[p] - LIM[p], reverse=True):
         h = H_REQ[p]
         tr.append([f"{p} {pname(p)}", f"{th['powers']['typ']['p_w'][p]:.2f} / {th['powers']['max']['p_w'][p]:.2f}",
-                   f"{TJ_TYP[p]:.0f} / {TJ_WORST[p]:.0f}", f0(LIM[p]), h if isinstance(h, str) else f0(h),
+                   f"{tj_rep('typ', p)} / {tj_rep('worst', p)}", f0(LIM[p]), h if isinstance(h, str) else f0(h),
                    f0(th["cooling"][p]["ta_max_c"])])
     write("thermal.csv", ["Part", "Power typ / max (W)", f"Tj at {F['t_hot']} C typ / worst (C)", "Limit (C)", "Film coefficient that meets the limit (W/m2K)",
                           "Highest ambient in still air (C)"], tr)
@@ -718,7 +723,7 @@ def deck():
         ["Why", f"The board dissipates {F['board_w_typ']} W typical ({F['board_w_worst']} W worst case) and in still air that lifts the whole board "
                 f"by {F['rise_typ']} C ({F['rise_worst']} C worst case) before any part heats itself."],
         ["Evidence", f"Film coefficient {F['h_main']} W/m2K (range {F['h_sens_lo']} to {F['h_sens_hi']}). The regulators, buck converters and ADC meet their limit at "
-                     f"{F['h_reg_lo']} to {F['h_reg_hi']} W/m2K, the PA at {F['h_pa']}, and the FPGA only with a heat sink."],
+                     f"{F['h_reg_lo']} to {F['h_reg_hi']} W/m2K, the FPGA at {F['h_fpga']} (forced air), the PA at {F['h_pa']} (a heat sink or a conduction path)."],
         ["Options", "Airflow over the board; a heat path from the PA and FPGA to the housing; lower dissipation (1.0 V buck from 5.6 V, a switching stage "
                     "for the PA supply); a lower maximum ambient. None is a part swap."],
         ["Recommendation", "Decide the housing and airflow first: every later temperature result depends on it."],

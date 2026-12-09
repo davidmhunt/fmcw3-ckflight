@@ -18,8 +18,9 @@ requirement without cooling, and four parts of it have no margin at the worst ca
   case ({{fact:n_over_typ}} of {{fact:n_parts}} at the typical case). The board dissipates {{fact:board_w_typ}} W
   ({{fact:board_w_worst}} W at the worst case) and rises {{fact:rise_typ}} C ({{fact:rise_worst}} C) as a whole. The PA reaches
   {{fact:pa_tj_worst}} C against {{fact:pa_lim}} C. The film coefficient that meets each limit is {{fact:h_reg_lo}} to
-  {{fact:h_reg_hi}} W/m^2 K for the regulators, buck converters and ADC and {{fact:h_pa}} for the PA; the FPGA needs a heat sink
-  (finding P9, parameter sheet row BP-28).
+  {{fact:h_reg_hi}} W/m^2 K for the regulators, buck converters and ADC, {{fact:h_fpga}} for the FPGA (forced air) and
+  {{fact:h_pa}} for the PA (a heat sink or a conduction path); a junction above the model's range is reported as
+  "above" its top (finding P9, parameter sheet row BP-28).
 - **Ratings.** {{fact:typ_outside}} of {{fact:n_rated}} rated BOM lines are outside their rated range at the typical local
   temperature and {{fact:worst_outside}} at the worst case; at the ambient alone {{fact:amb_inside}} of {{fact:n_rated}} are
   inside {{fact:t_cold}} to {{fact:t_hot}} C. U45 is a commercial-grade (0 to 70 C) part (findings T1 to T6).

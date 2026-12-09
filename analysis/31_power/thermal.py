@@ -2,10 +2,10 @@
 junction temperature of the PA (U14), the ADC (U8), the FPGA (U30), U39, U20, the LD39200s (U22 to U25), U21 and the
 bucks (U17 to U19) at the required ambient (finding P9). The cooling the requirement implies, or the margin.
 
-Method: the board-copper method of analysis/20_adc_2rx_apply/thermal.py (the AD9238 fallback record), imported and not
-written again: the board is a circular plate of the board's area, losing heat on both faces to the air with a film
-coefficient h (annular-fin / Bessel solution, Incropera & DeWitt sec. 3.6.3), conductance k t of the GND copper. What
-this step adds to that file is every source on the same plate at once (superposition):
+Method: the board-copper method, whose physics is `plate_physics.py` of this folder (moved here from the retired
+analysis/20_adc_2rx_apply/thermal.py in ana-12 step 1): the board is a circular plate of the board's area, losing heat
+on both faces to the air with a film coefficient h (annular-fin / Bessel solution, Incropera & DeWitt sec. 3.6.3),
+conductance k t of the GND copper. This file puts every source on the same plate at once (superposition):
 
   T_plate under part i = Ta + P_board / (2 h A)                      the board's own average heating (A = board area)
                          + sum over j != i of P_j z(r_ij)            the hot spots of the other parts, above the average
@@ -20,17 +20,21 @@ this step adds to that file is every source on the same plate at once (superposi
   P_board     input power at 12 V (loads.py, with the QPA9501 floor) less the RF power that leaves at the SMA
               (tx_power_min_dbm, limits.yaml). P_i the listed hot spots; the rest is spread uniformly (it is in P_board).
 
-theta_i is one of three, by what the datasheet gives:
+theta_i is one of four, by what the datasheet gives:
   ep      junction to the exposed pad (theta JC) plus the pad's own copper: the pad straight through the prepreg and the
-          F.Cu copper around it as an annular fin (top_copper_conductance of the 20 file) in parallel with the GND vias
-          under the pad (each: barrel to L2 GND, via_resistance of the 20 file). U14 (QPA9501, theta JC 17 C/W to the
+          F.Cu copper around it as an annular fin (top_copper_conductance) in parallel with the GND vias
+          under the pad (each: barrel to L2 GND, via_resistance). U14 (QPA9501, theta JC 17 C/W to the
           paddle) and the LD39200s (U22 to U24 DFN8: 4 C/W; U25 DFN6: 10 C/W).
-  lead    junction to board (theta JB) plus the GND lead's path to L2 (lead_conductances of the 20 file, pin 2): U39 and
+  lead    junction to board (theta JB) plus the GND lead's path to L2 (lead_conductances, pin 2): U39 and
           U20, LP5907 (theta JB 45.8 C/W).
-  corr    the datasheet's theta JA (a JEDEC board) less the plate resistance of the JEDEC board (76.2 x 114.3 mm, two 35 um
-          planes) for the same body and h: the package and the sheet board's lead path are kept, the spreading is this
-          board's. U8 (theta JA 20 C/W), U30 (18.2 C/W), U21 (63.4), U17 to U19 (107.8; the sheet says this value is for
-          comparison only).
+  jb      the sheet gives theta JB (junction to the board under the package) and it is used as the package term, a
+          constant: U30 (UG475 Table 5-1, theta JB 6.9 C/W), U17 to U19 (LMR51420 p5, 23.3 C/W; psi JB 23.0), U21
+          (TPS7A49 DGN p6, 37.4 C/W; psi JB 37.1). The sheet's theta JA is not used for these parts.
+  corr    only where no theta JB is on file: the datasheet's theta JA (a JEDEC board) less the plate resistance of the
+          JEDEC board (76.2 x 114.3 mm, two 35 um planes) for the same body at the JEDEC still-air condition,
+          h = H_JEDEC, FIXED (it is a property of the sheet's test, not of the cooling of this board; ana-12 audit
+          item 1 found it computed at the swept h, so the package term grew with the cooling). The package and the sheet
+          board's lead path are kept, the spreading is this board's. U8 (LTC2292 theta JA 20 C/W).
 
 Cases (each at ambient 70 C required, and 85 C goal; the junction limit of each part is in PARTS):
   typ     typical powers, every GND fill weighted by its area as the plate's copper, h = 10 W/m^2 K
@@ -41,12 +45,26 @@ Cases (each at ambient 70 C required, and 85 C goal; the junction limit of each 
 The headline is the worst case at h = 10; its uncertainty is the h = 7 to 15 spread and the copper case.
 
 The cooling the requirement implies: for each part the film coefficient h at which Tj = its limit at 70 C (`h_required`,
-bisection), and the highest ambient with the board in still air (`ta_max`). A part whose limit is not reached at any h
-(the package path alone is too hot) says so.
+bisection) and the junction temperature at that cooling (its limit, `tj_at_need_c`), and the highest ambient with the
+board in still air (`ta_max`). A part whose limit is not reached at any h up to H_SEARCH_MAX (the package path alone is
+too hot) says so. The headline of a part is that cooling, not its still-air temperature: a still-air junction above
+MODEL_TJ_MAX_C is reported as "above 175 C" (`tj_report`), because the model (a constant film coefficient, set for plate
+temperatures of 25 to 85 C, and constant conductivities) is not stated beyond the hottest junction limit of the table
+(the PA's 170 C) and a number above it would only look exact. A film coefficient above H_FORCED_MAX (200 W/m^2 K, forced
+air over the board) is reported as needing a heat sink or a conduction path.
+
+The PA is on for a fraction PA_DUTY of the time (the firmware enables /PA_EN in the ramp, and in the gap only when
+pa_mode = 0, control.vhd; the host sets pa_mode and the sweep delay, which are not on file). Committed results use 1.0, the
+whole-time bound; the anchor below uses the stated duty and 1.0.
+
+The anchor (`anchor` in thermal.json): the upstream board ran on hardware on the bench. Its condition is run through
+the model as typical powers, the typical copper, still air (h 7, 10 and 15) at a 25 C room, the duty as above.
 
 The QPA9501 current at the required TX power is not on file (loads.py: unknown, the 22 dBm floor is a lower bound), so
 the PA, U22 and the 5V6 buck are lower bounds; `pa_current_limit_ma` is the PA supply current at which U14 reaches its
-junction limit with everything else unchanged but the heat that current adds.
+junction limit with everything else unchanged but the heat that current adds. The RF power subtracted from the PA's
+dissipation is the output level its supply current is specified for (22 dBm, qorvo p2), not the 24.4 dBm required at the
+SMA: the current and the RF it delivers are one operating point.
 
 Run:
   ./run --native python3 -I analysis/31_power/thermal.py --geom   reads kicad/fmcw3.kicad_pcb with pcbnew
@@ -55,7 +73,6 @@ Run:
                                                                   regulators.json and currents.json
 """
 import argparse
-import importlib.util
 import json
 import math
 import pathlib
@@ -68,6 +85,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
 import bucks as B  # noqa: E402
 import limits as _limits  # noqa: E402
+import plate_physics as PL  # noqa: E402
 
 PCB = ROOT / "kicad" / "fmcw3.kicad_pcb"
 GEOM = HERE / "sim" / "thermal_geom.json"
@@ -79,21 +97,15 @@ VCCINT = HERE / "sim" / "vccint.json"
 NL = B.NL
 
 
-def _import_20():
-    spec = importlib.util.spec_from_file_location("thermal20", ROOT / "analysis" / "20_adc_2rx_apply" / "thermal.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
-T20 = _import_20()
-# The 20 file integrates K_nu with 4000 Simpson steps; 300 give the same value to 1e-13 (the integrand is smooth, checked
-# in tests/test_power.py) and this step solves the plate hundreds of times (the film coefficient bisection).
-T20.bessel_k.__defaults__ = (300,)
-
 T_AMB = {"required": B.T_HOT, "goal": B.T_HOT_GOAL}
-H_MAIN, H_SENS = T20.H_AIR, T20.H_SENS            # 10, (7, 15) W/m^2 K
-P_RF_W = 10 ** (_limits.value(B.LIM, "tx_power_min_dbm") / 10) * 1e-3    # RF power leaving at the SMA, W
+T_ROOM = 25.0                                     # C, the room of the anchor
+H_MAIN, H_SENS = PL.H_AIR, PL.H_SENS              # 10, (7, 15) W/m^2 K
+H_JEDEC = PL.H_JEDEC                              # the sheet's still-air condition, fixed
+PA_DUTY = 1.0                                     # fraction of time /PA_EN is high in the committed cases (whole-time bound)
+ANCHOR_DUTIES = (1.0, 0.5)                        # pa_mode = 0 (PA on in the gaps) and a gap as long as the ramp
+MODEL_TJ_MAX_C = 175.0                            # the model's stated range (docstring)
+H_FORCED_MAX = 200.0                              # W/m^2 K, forced air over the board
+H_SEARCH_MAX = 5000.0
 
 QPA, LTC, DS181, UG475 = "qorvo-qpa9501-datasheet", "adi-ltc2292-datasheet", "amd-ds181-artix7-datasheet", "amd-ug475-pkg-pinout"
 LD, LP, TPS, LMR = "st-ld39200-datasheet", "ti-lp5907-datasheet", "ti-tps7a49-datasheet", "ti-lmr51420-datasheet"
@@ -104,8 +116,8 @@ PARTS = {
                 tj_limit=(170.0, QPA, 2, "absolute maximum Tj for more than 10^6 hours MTTF: 170 C"), body_mm=(4.0, 4.0)),
     "U8": dict(name="LTC2292 ADC", method="corr", theta=(20.0, LTC, 2, "64-lead 9 x 9 mm QFN, TJMAX 125 C, thetaJA 20 C/W"),
                tj_limit=(125.0, LTC, 2, "TJMAX 125 C"), body_mm=(9.0, 9.0)),
-    "U30": dict(name="XC7A100T FPGA", method="corr", theta=(18.2, UG475, 310, "Table 5-1 FT/FTG256 17 x 17 XC7A100T: thetaJB 6.9, "
-                                                                           "thetaJA 18.2, thetaJC 3.34 C/W (JEDEC four-layer board)"),
+    "U30": dict(name="XC7A100T FPGA", method="jb", theta=(6.9, UG475, 310, "Table 5-1 FT/FTG256 17 x 17 XC7A100T: thetaJB 6.9 "
+                                                                           "(used), thetaJA 18.2, thetaJC 3.34 C/W (JEDEC four-layer board)"),
                 tj_limit=(100.0, DS181, 3, "Tj operating range, industrial (I) grade -40 to 100 C (MPN XC7A100T-1FTG256I; the "
                                            "schematic value reads -1FTG256C, commercial 0 to 85 C); absolute maximum 125 C, p2"),
                 tj_limit_c_grade=(85.0, DS181, 3, "commercial (C) grade 0 to 85 C"), body_mm=(17.0, 17.0)),
@@ -121,14 +133,15 @@ PARTS = {
                 tj_limit=(125.0, LD, 5, "Table 3 TJ-OP -40 to 125 C"), body_mm=(4.0, 4.0)),
     "U25": dict(name="LD39200 3.3 V digital", method="ep", theta=(10.0, LD, 5, "Table 4 RthJC DFN6 3 x 3 mm: 10 C/W"),
                 tj_limit=(125.0, LD, 5, "Table 3 TJ-OP -40 to 125 C"), body_mm=(3.0, 3.0)),
-    "U21": dict(name="TPS7A4901 10 V", method="corr", theta=(63.4, TPS, 6, "RthJA 63.4 C/W (DGN HVSSOP PowerPAD, JEDEC)"),
+    "U21": dict(name="TPS7A4901 10 V", method="jb", theta=(37.4, TPS, 6, "DGN RthJB 37.4 C/W (used; psiJB 37.1; RthJA 63.4 is not "
+                                                                         "used)"),
                 tj_limit=(125.0, TPS, 5, "TJ -40 to 125 C"), body_mm=(3.0, 3.0)),
-    "U17": dict(name="LMR51420 1.0 V buck", method="corr", theta=(107.8, LMR, 5, "RthJA 107.8 C/W, simulated 4-layer JEDEC (the "
-                                                                                    "sheet: for comparison, not design)"),
+    "U17": dict(name="LMR51420 1.0 V buck", method="jb", theta=(23.3, LMR, 5, "RthJB 23.3 C/W (used; psiJB 23.0; RthJA 107.8 is "
+                                                                              "for comparison only, not design)"),
                 tj_limit=(150.0, LMR, 4, "TJ -40 to 150 C"), body_mm=(2.9, 1.6)),
-    "U18": dict(name="LMR51420 3.8 V buck", method="corr", theta=(107.8, LMR, 5, "RthJA 107.8 C/W"),
+    "U18": dict(name="LMR51420 3.8 V buck", method="jb", theta=(23.3, LMR, 5, "RthJB 23.3 C/W (used; psiJB 23.0)"),
                 tj_limit=(150.0, LMR, 4, "TJ -40 to 150 C"), body_mm=(2.9, 1.6)),
-    "U19": dict(name="LMR51420 5.6 V buck", method="corr", theta=(107.8, LMR, 5, "RthJA 107.8 C/W"),
+    "U19": dict(name="LMR51420 5.6 V buck", method="jb", theta=(23.3, LMR, 5, "RthJB 23.3 C/W (used; psiJB 23.0)"),
                 tj_limit=(150.0, LMR, 4, "TJ -40 to 150 C"), body_mm=(2.9, 1.6)),
 }
 BUCK_OF = {"U17": "1V0", "U18": "3V8", "U19": "5V6"}
@@ -161,9 +174,9 @@ def check_expected(nl=NL):
 
 # ---------------------------------------------------------------- geometry (pcbnew)
 def read_geometry():
-    """The board as read by analysis/20_adc_2rx_apply/thermal.py read_geometry, for every part of PARTS: the stack-up,
-    the board area, the GND fills, the centre of each part, and the pads the path methods need (every pad of a `lead`
-    part; the exposed pad with the GND vias under it of an `ep` part)."""
+    """The board as read by pcbnew, for every part of PARTS: the stack-up, the board area, the GND fills, the centre
+    of each part, and the pads the path methods need (every pad of a `lead` part; the exposed pad with the GND vias under
+    it of an `ep` part)."""
     import pcbnew  # noqa: PLC0415  (system KiCad Python, ./run --native python3 -I)
 
     text = PCB.read_text()
@@ -224,7 +237,7 @@ def read_geometry():
         rec = dict(number=pad.GetNumber(), net=net, x_mm=round(mm(p.x), 3), y_mm=round(mm(p.y), 3),
                    w_mm=round(mm(min(s.x, s.y)), 3), l_mm=round(mm(max(s.x, s.y)), 3), vias=[], track_w_mm=0.0,
                    track_area_mm2=0.0, zones_at_pad=zones_at(net, p) if net else [],
-                   fcu_fill_local_mm2={str(r): local_fcu_fill(net, p, r) for r in T20.LOCAL_R_MM} if net else {})
+                   fcu_fill_local_mm2={str(r): local_fcu_fill(net, p, r) for r in PL.LOCAL_R_MM} if net else {})
         if not net:
             return rec
         for t in tracks:
@@ -282,9 +295,12 @@ def _regs():
     return json.loads(REGS.read_text())["regulators"]
 
 
-def part_powers():
+def part_powers(duty=None):
     """Dissipation of every hot part, W: {'typ': {ref: W}, 'max': {ref: W}}, the rest of the board and the total, with
-    what each is made of. Input power at 12 V (loads.py, floor included) less the RF leaving at the SMA."""
+    what each is made of. Input power at 12 V (loads.py, floor included) less the RF leaving at the SMA at the output
+    level the PA's supply current is specified for (22 dBm, not the 24.4 dBm required). `duty` is the fraction of the
+    time the PA is enabled (PA_DUTY): the PA's current, the heat it adds in U22 and the 5V6 buck, and its RF, scale with it."""
+    duty = PA_DUTY if duty is None else duty
     loads, regs = _loads(), _regs()
     cur = json.loads(CURRENTS.read_text())
     v3 = json.loads(VCCINT.read_text())["estimate"]
@@ -333,19 +349,38 @@ def part_powers():
         u14 = next(r for r in cur["rows"] if r["ref"] == "U14")
         i_pa = u14["floor"][ext] / 1000.0
         v_pa = regs["U22"]["vout_v"][vcase]
-        p["U14"] = v_pa * i_pa - P_RF_W
+        p_rf = rf_at_icc_w(u14)
+        p["U14"] = v_pa * i_pa - p_rf
         why["U14"] = (f"floor {u14['floor'][ext]:g} mA (22 dBm, qorvo p2; the current at the required power is not on file) x "
-                      f"{v_pa:.3f} V less the {P_RF_W * 1e3:.0f} mW leaving at the SMA")
-        total = bud["p12_W"] - P_RF_W
+                      f"{v_pa:.3f} V less the {p_rf * 1e3:.0f} mW of RF at {u14['floor']['at_dbm']:g} dBm, the level that "
+                      f"current is specified for")
+        total, p12 = bud["p12_W"] - p_rf, bud["p12_W"]
+        if duty != 1.0:
+            # the PA enabled a fraction `duty` of the time: the average current falls by (1 - duty) of its floor, and
+            # with it the heat in the PA, in U22 (the drop it carries) and in the 5V6 buck (its loss at its efficiency)
+            d_i = (duty - 1.0) * i_pa
+            eff = loads["budget"]["with_floor"]["max"]["buck_eff"]["5V6"]
+            v56 = loads["rails"]["5V6"]["vout_v"]
+            p["U14"] = duty * (v_pa * i_pa - p_rf)
+            p["U22"] += (regs["U22"]["vin_v"][which] - v_pa) * d_i
+            p["U19"] += v56 * d_i * (1.0 / eff - 1.0)
+            p12 = bud["p12_W"] + v56 * d_i / eff
+            total = p12 - duty * p_rf
+            why["U14"] += f"; enabled {duty:g} of the time"
         rest = total - sum(p.values())
-        out[which] = dict(p_w=p, why=why, total_w=total, p12_w=bud["p12_W"], rest_w=rest, pa_floor_ma=u14["floor"][ext],
-                          pa_v=v_pa)
+        out[which] = dict(p_w=p, why=why, total_w=total, p12_w=p12, rest_w=rest, pa_floor_ma=u14["floor"][ext],
+                          pa_v=v_pa, p_rf_w=p_rf, rf_dbm=u14["floor"]["at_dbm"], duty=duty)
     return out
+
+
+def rf_at_icc_w(u14_row):
+    """RF power the PA delivers at the output level its supply current is specified for, W (22 dBm: 158 mW)."""
+    return 10 ** (u14_row["floor"]["at_dbm"] / 10) * 1e-3
 
 
 # ---------------------------------------------------------------- the board-copper model
 def copper_cases(geom):
-    b, plates = T20.plate_cases(geom)
+    b, plates = PL.plate_cases(geom)
     return b, {"typ": plates["all GND fills"], "worst": plates["L2+L5"]}
 
 
@@ -363,9 +398,9 @@ def package_to_plate(ref, geom):
     if spec["method"] == "ep":
         ep = g["ep"]
         a_pad = ep["w_mm"] * ep["l_mm"]
-        extra = ep["fcu_fill_local_mm2"].get(str(T20.LOCAL_R_MM[-1]), 0.0) + ep["track_area_mm2"]
-        g_top = T20.top_copper_conductance(stack, a_pad, extra)
-        r_via = [T20.via_resistance(T20.depth_to(stack, "In1.Cu"), v["drill_mm"] * 1e-3) for v in ep["vias"]]
+        extra = ep["fcu_fill_local_mm2"].get(str(PL.LOCAL_R_MM[-1]), 0.0) + ep["track_area_mm2"]
+        g_top = PL.top_copper_conductance(stack, a_pad, extra)
+        r_via = [PL.via_resistance(PL.depth_to(stack, "In1.Cu"), v["drill_mm"] * 1e-3) for v in ep["vias"]]
         g_via = sum(1.0 / r for r in r_via)
         r_leads = 1.0 / (g_top + g_via)
         return dict(method="ep", theta_pkg_C_W=th, r_leads_C_W=r_leads, total_C_W=th + r_leads, n_vias=len(ep["vias"]),
@@ -373,18 +408,25 @@ def package_to_plate(ref, geom):
                     note=f"theta JC {th} C/W + the {a_pad:.1f} mm^2 pad through the prepreg and its F.Cu copper in parallel "
                          f"with {len(ep['vias'])} GND vias to L2")
     if spec["method"] == "lead":
-        res = T20.lead_conductances(dict(stackup=stack, u39=dict(pads=g["pads"])))
+        res = PL.lead_conductances(stack, g["pads"])
         r_gnd = res["2"]["R_C_W"]
         return dict(method="lead", theta_pkg_C_W=th, r_leads_C_W=r_gnd, total_C_W=th + r_gnd, leads=res,
                     note=f"theta JB {th} C/W + the GND lead (pin 2) to L2: {r_gnd} C/W")
-    return dict(method="corr", theta_pkg_C_W=th, r_leads_C_W=None, total_C_W=None,
-                note=f"theta JA {th} C/W of a JEDEC board less that board's plate resistance for this body")
+    if spec["method"] == "jb":
+        return dict(method="jb", theta_pkg_C_W=th, r_leads_C_W=None, total_C_W=th,
+                    note=f"theta JB {th} C/W of the sheet, junction to the board under the package (constant)")
+    # corr: theta JA less the JEDEC board's plate resistance at the JEDEC still-air condition: a constant of the sheet
+    jedec = jedec_plate_resistance(ref)
+    assert th > jedec, (ref, th, jedec)
+    return dict(method="corr", theta_pkg_C_W=th, r_leads_C_W=None, jedec_plane_C_W=jedec, h_jedec=H_JEDEC, total_C_W=th - jedec,
+                note=f"theta JA {th} C/W of a JEDEC board less that board's plate resistance for this body at "
+                     f"h = {H_JEDEC:g} W/m^2 K (the JEDEC still-air condition, fixed): {jedec:.2f} C/W")
 
 
-def jedec_plate_resistance(ref, h):
-    kt = T20.K_CU * sum(T20.JEDEC_HIGHK["plane_um"]) * 1e-6
-    b = math.sqrt(T20.JEDEC_HIGHK["w_mm"] * T20.JEDEC_HIGHK["l_mm"] * 1e-6 / math.pi)
-    return T20.plate_resistance(kt, h, body_radius_m(ref), b)
+def jedec_plate_resistance(ref, h=None):
+    """The JEDEC board's plate resistance under this part's body at the JEDEC still-air film coefficient, C/W. The
+    default is the fixed H_JEDEC: it does not depend on the film coefficient being swept on the board."""
+    return PL.jedec_plate_resistance(body_radius_m(ref), H_JEDEC if h is None else h)
 
 
 class Plate:
@@ -397,14 +439,10 @@ class Plate:
         self.t_um = cases[case]["t_um"]
         self.area = geom["board_area_mm2"] * 1e-6
         self.avg = 1.0 / (2.0 * h * self.area)                    # C/W, the average rise per watt
-        self.r_plane = {ref: T20.plate_resistance(self.kt, h, body_radius_m(ref), self.b) for ref in PARTS}
-        self.pkg = {}
-        for ref, spec in PARTS.items():
-            p = package_to_plate(ref, geom)
-            if spec["method"] == "corr":
-                p["jedec_plane_C_W"] = jedec_plate_resistance(ref, h)
-                p["total_C_W"] = spec["theta"][0] - p["jedec_plane_C_W"]
-            self.pkg[ref] = p
+        self.r_plane = {ref: PL.plate_resistance(self.kt, h, body_radius_m(ref), self.b) for ref in PARTS}
+        # the package term of a part does not depend on h: the sheet's own numbers, the pad and vias, or the JEDEC board's
+        # plate at the JEDEC condition (package_to_plate never sees the swept h)
+        self.pkg = {ref: package_to_plate(ref, geom) for ref in PARTS}
         self._z = {}
 
     def dist_m(self, i, j):
@@ -416,7 +454,7 @@ class Plate:
         key = (i, j)
         if key not in self._z:
             r = max(self.dist_m(i, j), body_radius_m(j))
-            self._z[key] = T20.plate_coupling(self.kt, self.h, r, self.b)
+            self._z[key] = PL.plate_coupling(self.kt, self.h, r, self.b)
         return self._z[key]
 
     def solve(self, p, p_total, ta):
@@ -439,15 +477,15 @@ class Plate:
         for j in PARTS:
             gj = self.geom["parts"][j]
             r = max(math.hypot(gj["x_mm"] - x_mm, gj["y_mm"] - y_mm) * 1e-3, body_radius_m(j))
-            t += p[j] * T20.plate_coupling(self.kt, self.h, r, self.b)
+            t += p[j] * PL.plate_coupling(self.kt, self.h, r, self.b)
         return t
 
 
 def pa_with_current(pw, i_ma):
-    """Powers with the PA at i_ma: the PA, U22 (the extra current across its drop) and the 5V6 buck (its loss at its
-    efficiency) change; the extra input power is the board's extra heat."""
+    """Powers with the PA at i_ma while enabled (the duty of the powers `pw` applies): the PA, U22 (the extra current
+    across its drop) and the 5V6 buck (its loss at its efficiency) change; the extra input power is the board's extra heat."""
     loads, regs = _loads(), _regs()
-    d_i = (i_ma - pw["pa_floor_ma"]) / 1000.0
+    d_i = pw.get("duty", 1.0) * (i_ma - pw["pa_floor_ma"]) / 1000.0
     p = dict(pw["p_w"])
     p["U14"] += pw["pa_v"] * d_i
     ri = regs["U22"]
@@ -465,15 +503,18 @@ def compute(geom):
     pws = part_powers()
     pws["typ"]["which"], pws["max"]["which"] = "typ", "max"
     out = dict(
-        step="ana-01 step 4", method=__doc__.split("Method:")[1].split("Run:")[0].strip(),
+        step="ana-01 step 4, ana-12 step 1", method=__doc__.split("Method:")[1].split("Run:")[0].strip(),
         inputs=dict(geom=str(GEOM.relative_to(ROOT)), board_area_mm2=geom["board_area_mm2"], board_bbox_mm=geom["board_bbox_mm"],
-                    h_main=H_MAIN, h_sens=list(H_SENS), p_rf_w=P_RF_W, tx_power_min_dbm=_limits.value(B.LIM, "tx_power_min_dbm"),
-                    ambient_c=T_AMB, k_cu=T20.K_CU, k_fr4=T20.K_FR4, via_plating_um=T20.T_PLATING * 1e6),
+                    h_main=H_MAIN, h_sens=list(H_SENS), h_jedec=H_JEDEC, p_rf_w=pws["max"]["p_rf_w"],
+                    rf_at_icc_dbm=pws["max"]["rf_dbm"], tx_power_min_dbm=_limits.value(B.LIM, "tx_power_min_dbm"),
+                    pa_duty=PA_DUTY, ambient_c=T_AMB, room_c=T_ROOM, model_tj_max_c=MODEL_TJ_MAX_C, h_forced_max=H_FORCED_MAX,
+                    k_cu=PL.K_CU, k_fr4=PL.K_FR4, via_plating_um=PL.T_PLATING * 1e6),
         parts={ref: dict(name=s["name"], method=s["method"], theta=list(s["theta"]), tj_limit=list(s["tj_limit"]),
                          body_mm=list(s["body_mm"]), x_mm=geom["parts"][ref]["x_mm"], y_mm=geom["parts"][ref]["y_mm"])
                for ref, s in PARTS.items()},
         powers={k: dict(p_w={r: round(v, 4) for r, v in x["p_w"].items()}, why=x["why"], total_w=round(x["total_w"], 3),
-                        p12_w=x["p12_w"], rest_w=round(x["rest_w"], 3), pa_floor_ma=x["pa_floor_ma"], pa_v=round(x["pa_v"], 3))
+                        p12_w=round(x["p12_w"], 4), rest_w=round(x["rest_w"], 3), pa_floor_ma=x["pa_floor_ma"], pa_v=round(x["pa_v"], 3),
+                        p_rf_w=round(x["p_rf_w"], 4), duty=x["duty"])
                 for k, x in pws.items()},
         cases={})
     runs = (("typ", "typ", "typ", H_MAIN), ("worst", "max", "worst", H_MAIN),
@@ -489,6 +530,7 @@ def compute(geom):
             sol = pl.solve(pw["p_w"], pw["total_w"], ta)
             rec["by_ambient"][aname] = {r: dict(p_w=round(v["p_w"], 4), t_plate_c=round(v["t_plate_c"], 1), tj_c=round(v["tj_c"], 1),
                                                 margin_c=round(PARTS[r]["tj_limit"][0] - v["tj_c"], 1),
+                                                in_range=v["tj_c"] <= MODEL_TJ_MAX_C, tj_report=tj_report(v["tj_c"]),
                                                 rise_avg_c=round(v["rise_avg_c"], 1), rise_neighbours_c=round(v["rise_neighbours_c"], 1),
                                                 rise_spreading_c=round(v["rise_spreading_c"], 1),
                                                 rise_package_c=round(v["rise_package_c"], 1))
@@ -497,6 +539,7 @@ def compute(geom):
     # the cooling the requirement implies, and the highest still-air ambient (worst case)
     out["cooling"] = cooling(geom, pws["max"])
     out["pa_current_limit_ma"] = pa_current_limit(geom, pws["max"])
+    out["anchor"] = anchor(geom)
     cold = Plate(geom, "worst", H_MAIN)
     sol0 = cold.solve(pws["max"]["p_w"], pws["max"]["total_w"], B.T_COLD)
     out["cold_ambient"] = {r: round(v["tj_c"], 1) for r, v in sol0.items()}
@@ -510,34 +553,63 @@ def tj_at_h(geom, pw, h, ta, case="worst"):
     return pl.solve(pw["p_w"], pw["total_w"], ta)
 
 
-def cooling(geom, pw):
-    """Per part: the film coefficient at which Tj = its limit at the required ambient, and the highest ambient in still
-    air (h = 10)."""
+def tj_report(tj):
+    """A junction temperature as it may be headlined: the number inside the model's range, otherwise 'above' its top."""
+    return f"{tj:.0f}" if tj <= MODEL_TJ_MAX_C else f"above {MODEL_TJ_MAX_C:g}"
+
+
+def cooling(geom, pw, ta=None):
+    """Per part: the film coefficient at which Tj = its limit at the ambient (default the required 70 C), the junction
+    temperature at that cooling (its limit), and the highest ambient in still air (h = 10). The package term is
+    independent of h, so Tj falls monotonically as h rises and the bisection is on a single crossing."""
+    ta = T_AMB["required"] if ta is None else ta
     res = {}
-    sol_main = tj_at_h(geom, pw, H_MAIN, T_AMB["required"])
-    h_hi = 5000.0
-    sol_hi = tj_at_h(geom, pw, h_hi, T_AMB["required"])
+    sol_main = tj_at_h(geom, pw, H_MAIN, ta)
+    sol_hi = tj_at_h(geom, pw, H_SEARCH_MAX, ta)
     for ref, spec in PARTS.items():
         lim = spec["tj_limit"][0]
-        rise = sol_main[ref]["tj_c"] - T_AMB["required"]
-        rec = dict(limit_c=lim, tj_still_air_c=round(sol_main[ref]["tj_c"], 1), ta_max_c=round(lim - rise, 1),
-                   ok_still_air=sol_main[ref]["tj_c"] <= lim)
-        if sol_main[ref]["tj_c"] <= lim:
-            rec["h_required"] = None
+        tj_air = sol_main[ref]["tj_c"]
+        rec = dict(limit_c=lim, tj_still_air_c=round(tj_air, 1), tj_still_air_report=tj_report(tj_air),
+                   ta_max_c=round(lim - (tj_air - ta), 1), ok_still_air=tj_air <= lim)
+        if tj_air <= lim:
+            rec.update(h_required=None, tj_at_need_c=round(tj_air, 1), beyond_forced_air=False)
         elif sol_hi[ref]["tj_c"] > lim:
-            rec["h_required"] = "not reachable"
-            rec["tj_at_h5000_c"] = round(sol_hi[ref]["tj_c"], 1)
+            # even a film coefficient of H_SEARCH_MAX leaves it above its limit: the part's own path is too hot
+            rec.update(h_required="not reachable", tj_at_hmax_c=round(sol_hi[ref]["tj_c"], 1), h_search_max=H_SEARCH_MAX,
+                       tj_at_need_c=None, beyond_forced_air=True)
         else:
-            lo, hi = H_MAIN, h_hi
+            lo, hi = H_MAIN, H_SEARCH_MAX
             for _ in range(40):
                 mid = math.sqrt(lo * hi)
-                if tj_at_h(geom, pw, mid, T_AMB["required"])[ref]["tj_c"] > lim:
+                if tj_at_h(geom, pw, mid, ta)[ref]["tj_c"] > lim:
                     lo = mid
                 else:
                     hi = mid
-            rec["h_required"] = round(hi, 1)
+            rec.update(h_required=round(hi, 1), tj_at_need_c=round(tj_at_h(geom, pw, hi, ta)[ref]["tj_c"], 1),
+                       beyond_forced_air=hi > H_FORCED_MAX)
         res[ref] = rec
     return res
+
+
+def anchor(geom):
+    """What the model predicts for the upstream board's condition (a room at T_ROOM, still air, typical powers and the
+    typical copper), for each duty of the PA in ANCHOR_DUTIES, at h = 7, 10 and 15."""
+    out = dict(ambient_c=T_ROOM, copper="typ", duties={}, parts_limits={r: s["tj_limit"][0] for r, s in PARTS.items()})
+    for duty in ANCHOR_DUTIES:
+        pw = part_powers(duty)["typ"]
+        pw["which"] = "typ"
+        rec = dict(board_w=round(pw["total_w"], 3), pa_w=round(pw["p_w"]["U14"], 3), by_h={})
+        for h in (H_MAIN,) + tuple(H_SENS):
+            pl = Plate(geom, "typ", h)
+            sol = pl.solve(pw["p_w"], pw["total_w"], T_ROOM)
+            rec["by_h"][f"{h:g}"] = dict(
+                board_avg_c=round(T_ROOM + pw["total_w"] * pl.avg, 1),
+                tj_c={r: round(v["tj_c"], 1) for r, v in sol.items()},
+                over_limit=sorted(r for r, v in sol.items() if v["tj_c"] > PARTS[r]["tj_limit"][0]),
+                u30_over_c_grade_limit=sol["U30"]["tj_c"] > PARTS["U30"]["tj_limit_c_grade"][0],
+                least_margin=list(min((round(PARTS[r]["tj_limit"][0] - v["tj_c"], 1), r) for r, v in sol.items())[::-1]))
+        out["duties"][f"{duty:g}"] = rec
+    return out
 
 
 def pa_current_limit(geom, pw):
@@ -609,12 +681,23 @@ def show(res):
         print(f"case {name}: copper {c['copper']} ({c['copper_t_um']} um), h {c['h']}, board average rise {c['board_avg_rise_c']} C")
         for aname, parts in c["by_ambient"].items():
             print(f"  ambient {aname} {T_AMB[aname]} C: " + "; ".join(
-                f"{r} {v['tj_c']:.0f} C ({v['margin_c']:+.0f})" for r, v in parts.items()))
-    print("cooling at 70 C:")
+                f"{r} {v['tj_report']} C ({'beyond range' if not v['in_range'] else format(v['margin_c'], '+.0f')})"
+                for r, v in parts.items()))
+    print(f"cooling each part needs at 70 C (model range up to {MODEL_TJ_MAX_C:g} C; forced air up to h {H_FORCED_MAX:g}):")
     for r, v in res["cooling"].items():
-        print(f"  {r} limit {v['limit_c']}: Tj still air {v['tj_still_air_c']} Ta max {v['ta_max_c']} h_req {v['h_required']}")
+        need = ("none, still air meets it" if v["h_required"] is None else
+                "not reachable below h %g" % v["h_search_max"] if v["h_required"] == "not reachable" else
+                f"h {v['h_required']} W/m2K (Tj {v['tj_at_need_c']} C)" + (", beyond forced air" if v["beyond_forced_air"] else ""))
+        print(f"  {r} limit {v['limit_c']}: still air Tj {v['tj_still_air_report']}; Ta max in still air {v['ta_max_c']}; needs {need}")
     print("PA current limit:", res["pa_current_limit_ma"])
     print("cold ambient Tj:", res["cold_ambient"])
+    a = res["anchor"]
+    print(f"anchor: room {a['ambient_c']} C, typical powers and copper")
+    for duty, rec in a["duties"].items():
+        for h, x in rec["by_h"].items():
+            print(f"  PA enabled {duty} of the time, board {rec['board_w']} W, PA {rec['pa_w']} W, h {h}: board average {x['board_avg_c']} C; "
+                  f"over limit {x['over_limit'] or 'none'}; U30 over its commercial-grade 85 C: {x['u30_over_c_grade_limit']}; least margin {x['least_margin'][0]} {x['least_margin'][1]:+.0f} C; "
+                  + ", ".join(f"{r} {t:.0f}" for r, t in x["tj_c"].items()))
 
 
 if __name__ == "__main__":

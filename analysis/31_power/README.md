@@ -115,20 +115,40 @@ SPICE netlist and an LTspice schematic (`sim/hotplug_jack.cir`, `.asc`, `sim/hot
 8. **Thermal** (`thermal.py`, step 4; finding P9). The dissipation of every hot part (the PA U14, ADC U8, FPGA U30, the
    LDOs U20 to U25 and U39, U21, the bucks U17 to U19; typical and maximum, from `currents.json`, `regulators.json` and
    `loads.json`, the PA at its 22 dBm floor current less the RF leaving at the SMA), the board's total (12 V input power less
-   that RF), and each junction temperature on the board copper: the plate model of `analysis/20_adc_2rx_apply/thermal.py`
-   (imported, not copied) with every part a source on the same plate, so the board's own heating, the neighbours' hot
-   spots, each part's spreading and its package path add up. The package path is theta JC plus the pad copper and GND vias
-   (`ep`: U14, U22 to U25), theta JB plus the GND lead (`lead`: U20, U39) or the sheet's theta JA less the JEDEC board's
-   plate resistance (`corr`: U8, U30, U21, U17 to U19). Cases: typical (all GND fills, h = 10 W/m^2 K) and worst (maximum
+   that RF), and each junction temperature on the board copper: the plate model of `plate_physics.py` (this folder; moved
+   out of the retired `analysis/20_adc_2rx_apply/thermal.py` in ana-12 step 1) with every part a source on the same
+   plate, so the board's own heating, the neighbours' hot spots, each part's spreading and its package path add up. The
+   package path is theta JC plus the pad copper and GND vias (`ep`: U14, U22 to U25), theta JB plus the GND lead (`lead`:
+   U20, U39), the sheet's theta JB alone (`jb`: U30 6.9 C/W, UG475 Table 5-1; U17 to U19 23.3 C/W, LMR51420 p5; U21 37.4
+   C/W, TPS7A49 DGN p6; psi JB is within 0.3 C/W of each) or, where no theta JB is on file, the sheet's theta JA less the
+   JEDEC board's plate resistance at the JEDEC still-air condition (`corr`: U8 only). That plate resistance is taken at a
+   fixed `H_JEDEC` = 10 W/m^2 K, not at the film coefficient being swept: the package term of every part is independent of
+   the cooling (ana-12 audit item 1: it was computed at the swept h, so the FPGA "could not be cooled"; its h_required is now
+   143 W/m^2 K). The PA's dissipation subtracts the RF at the level its supply current is specified for (22 dBm, qorvo p2:
+   158 mW), not the 24.4 dBm required at the SMA. Cases: typical (all GND fills, h = 10 W/m^2 K) and worst (maximum
    powers, the L2 and L5 planes only), each at 70 C (required) and 85 C (goal), and the worst case at h = 7 and 15. Output:
-   Tj and margin per part, the film coefficient `h_required` at which each part meets its limit at 70 C, the still-air
-   ambient `ta_max`, and the PA supply current at which U14 reaches its 170 C (`pa_current_limit_ma`).
+   Tj and margin per part, the film coefficient `h_required` at which each part meets its limit at 70 C with the junction
+   temperature at that cooling (`tj_at_need_c`), the still-air ambient `ta_max`, the PA supply current at which U14
+   reaches its 170 C (`pa_current_limit_ma`) and the `anchor`. A junction above the model's range (`MODEL_TJ_MAX_C`, 175 C:
+   the PA's 170 C limit is the highest in the table) is reported as "above 175", never as a number (`tj_report`).
+   - Anchor. The upstream board ran on the bench (the survey records the hardware history in the xdc log; it does not say
+     "open air", taken here from the directive) with a PA enabled for a fraction of the time that the host sets: in
+     `control.vhd` /PA_EN is high in the ramp and, in the gap, only when `pa_mode` = 0 (host packet byte 19); the sweep
+     delay is also the host's, and neither is on file. Run at a 25 C room, still air, typical powers and copper: with the
+     PA on all the time (h = 10) the board averages 92 C, the PA is at 160 C (limit 170) and the FPGA at 95 C (the
+     commercial-grade 85 C of the schematic's MPN is crossed, the industrial 100 C of the part fitted is not); with the PA on
+     half the time the board averages 77 C, the PA 111 C and the FPGA 80 C. At h = 7 the full-time case crosses five
+     limits; at h = 15 nothing does. A hand estimate of the film coefficient at a 65 K rise (free convection on a 0.1 m
+     plate 1.42 (dT/L)^0.25 = 7 plus radiation 4 eps sigma T^3 = 7 W/m^2 K) is about 14, so h = 10 is the pessimistic end
+     for a hot board. Believable as a hot board that works (a PA near 110 to 160 C, a FPGA near 80 to 95 C), not as a
+     validation: no temperature of that board was measured, so the absolute numbers are unconfirmed; a thermocouple or
+     infrared reading of the PA and FPGA on the upstream board settles it.
    - `./run --native python3 -I analysis/31_power/thermal.py --geom` reads `kicad/fmcw3.kicad_pcb` with pcbnew (read
      only) into `sim/thermal_geom.json`; `./run python3 analysis/31_power/thermal.py [--check] [--show]` writes
      `sim/thermal.json` (about 30 s).
-   - The Tj above about 150 C are not predictions (radiation and convection rise with the temperature, so the real board
-     is cooler than the constant-h model); the verdict "over the limit" holds, and the h that meets the limit is the useful
-     number. A part's limit and the page of its theta are in `PARTS`; the FPGA is judged at the industrial 100 C of its MPN
+   - The Tj above the model's range are not predictions (radiation and convection rise with the temperature, so the real
+     board is cooler than the constant-h model); the verdict "over the limit" holds, and the h that meets the limit is the
+     useful number. A part's limit and the page of its theta are in `PARTS`; the FPGA is judged at the industrial 100 C of its MPN
      (the schematic value says commercial, 85 C).
 9. **Temperature audit** (`temperature_audit.py`, step 5; findings T1 to T6). One row per fitted BOM line of the 2-RX
    (`parts/final_parts.csv`, `parts/decisions.csv`, the netlist): the rated range with its datasheet id and page (the JLC
