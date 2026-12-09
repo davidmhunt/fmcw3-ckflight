@@ -141,3 +141,50 @@ What does not:
    name.
 
 Each is now in the goal's what-if rule and in ana-12 step 7.
+
+## ana-02
+
+Audit of `analysis/32_sequencing` (directive ana-02, finished), 2026-12-09: an engineering review, a deck
+review and a rerun-and-modify trial. The fixes ran as the follow-up `ana-02-audit`, decided by the user
+(trailers `Directive: ana-02-audit`); the ana-02 Log records each item as corrected or rejected.
+
+Engineering. Agreed on recomputation: the typical 1V8 and 3V3D times, the supervisor delays, the TPS7A49
+soft start, the F3a clock level and the Figure 24 anchor. Nine errors: the slow corner was not the worst
+(sign search now: U23 90 % at 60.3 ms by hand, ramp 60.8 ms, 22 % over 50 ms, was 51.7 / 52.0 ms and 4 %);
+VREF +-2 % was never applied and U51's release level can sit above the lowest 1V8 (margin -3.5 mV, 3V3D
+never up in 4 of 48 cases); a capacitor with no bias curve counted as 0 uF (now a bounded minimum, C97
+145 nF; 3V3D ramp 0.08 to 0.25 ms became 0.143 to 0.149 ms, set by U25's start-up, not its current limit);
+C97 maximum 594.6 -> 517 nF; no power-on currents (added); no mixed corners, dropout or slow 12 V fall
+(added; P25 now 48 cases, 4.2 / 3.0 ms, 1.61 V); no ADJ clamp (ADJ reaches -0.65 V against -0.3 V); the
+100 mA of LTC2292 Note 3 is a latch-up figure, not a clamp rating (every limit now carries a type); the
+Log wrongly said LTspice had read the .asc files (it now has, all nine equal their .cir). All nine
+corrected; one detail not taken: the audit's reading of the 3V3D ramp as current-limited.
+
+Not covered, now covered or registered. USB with 12 V absent (P28), RF enables with PUDC_B low (P30,
+handed to ana-07 step 3), plug-in current (P31), OVDD above VDD (P29) and the side effects of the fixes
+(P32) are findings that name what settles them; brown-out, fast cycling, flash timing and the BAT54C
+back-power are covered by hand or on the tree model; the monotonic ramp is a stated limit of the model;
+INIT_B and PROGRAM_B stay with ana-07.
+
+Tests and runtime. The by-hand tests repeated the model's constants and could not catch the worst-corner
+error: they now read facts, and a test searches every sign combination; the netlist is compared with the
+export of kicad/, not its twin. A full sweep took hours; the cache by netlist hash, an analytic pre-screen
+and the IF as its peak envelope bring it to 682 s cold at 3 jobs, the review set to about 16 s, one case
+under a minute. Windowing, `.step` and ngspice were not done.
+
+Deck. 27 slides, none answering a decision (no cost, gate or evidence, "40 cases" unlisted, mixed statuses,
+no system picture, timing diagram or corners slide, illegible crops, history in the body). Rebuilt to 63
+slides to the design-review standard: purpose, system picture, timing diagrams of power-up and removal,
+corners and anchor, six Methods groups, a ten-row decision table, one slide per status, risks, Backup.
+Every number is a fact of sim/facts.json and a test searches the deck code for literals. Chart-legibility
+comments were fixed by redrawing and need a reviewer's look on the slides. The 25-slide cap was already
+waived.
+
+Rerun trial. A what-if needed a code edit and 43 to 85 minutes; a limit change built with wrong text; the
+tracked inputs rewrote themselves; 32 had no freshness guard. Now `run.py --review`, `--case` with `--set`
+(writing to build/whatif/), freshness.yaml, build/sources.csv, facts-driven text and a runbook with the
+fetch prerequisite and batch commands. Not changed: the candidates `tools/where.py` returns.
+
+Outcome. Corrected: errors 1 to 9, the tests and runtime paragraphs, the deck, the standard's items (type
+of limit, uncertainty, what a fix leaves). Rejected: one reading of the 3V3D ramp, windowing the pins.
+Registered: P26 to P32 (new), P3, P23, P24, P25 restated; 59 findings, 50 open.

@@ -84,6 +84,182 @@ rows the 2-RX port uses, and finding P3 is answered in `docs/findings.md`.
   the orchestrating session, as for ana-01's 2b4f8eb, 2f20a30, 2edc45d). The Acceptance bullet
   "no more than 25 slides" is waived by the user's decision of 2026-12-08 (slide cap lifted); the
   deck has 25 slides and nothing was cut for it.
+- 2026-12-09: audit follow-up. ana-02 was finished (Verify passed, independent review done) when the
+  user ordered an audit of it (engineering and deck reviews, plus a rerun-and-modify trial) and decided
+  that the fixes run as a follow-up under the directive id `ana-02-audit`, not as a reopening of ana-02.
+  The commits 783693b, 1be9911, 30a1e1d, c9867f1, 47629f7 (sweep, corners, run.py), aa3208c, e8d81a9,
+  68d5914, 3a1129d (A8, A9, the uncovered items, the register) and 798db7a, db9f4be, a60e959, 58a844d,
+  b40e2f9, 04b604d (deck) carry `Directive: ana-02-audit`, not `Directive: ana-02`. Steps, Acceptance
+  and Verify of this file are unchanged. Each audit item below is recorded as corrected (old -> new) or
+  rejected (reason). The audit is /tmp/claude-1000/s/755532589850/scratchpad/audit_ana02.md with the
+  addendum audit_ana02_rerun.md (condensed in docs/analysis-audit-2026-12-08.md, section "ana-02").
+- 2026-12-09 audit A1: corrected. The slow corner searched every sign combination of R1, R2, VREF, IADJ
+  and C97 (startup.py; the worst is R1 -1 %, R2 +1 %, VREF -2 %, not R1 at its maximum). U23 90 % time,
+  slow, by hand 51.7 -> 60.3 ms (local-worst board; 56.8 ms with the ambient only); simulated ramp 52.0 ->
+  60.8 ms against 50 ms: 4 % over -> 22 % over (P3). The audit's own figures (62.7 ms, 65.1 ms with the
+  60 C rise, 55.7 ms at 517 nF) were not reproduced to the digit: this analysis clamps the resistor
+  temperature at 155 C (the goal's corner rule) and bounds C97, so it gives 60.3 / 56.8 ms; the direction
+  and the sign pattern of the worst corner agree with the audit.
+- 2026-12-09 audit A2: corrected, and worse than the audit estimated. VREF +-2 % is applied (it was never
+  applied before). U51's release level at its extreme, 1.737 V, against the lowest final 1V8 over every
+  sign combination 1.734 V (local-worst board), 1.736 V (local typical), 1.755 V (ambient only): margin
+  -3.5, -1.0, +17.8 mV (the audit expected +19 to +35 mV). On the tree model 3V3D never comes up in 4 of
+  the 48 cases, so the removal run at T_OFF = 150 ms starts with 3V3D down. Registered as new finding
+  P26 (decision needed, with P16's choice of divider); a bench check of the release settles it.
+- 2026-12-09 audit A3: corrected, in part. A capacitor with no DC-bias curve no longer counts as 0 uF: it
+  takes a bounded minimum (class limit and a stated DC-bias loss, seqdata.CAP_BIAS_RULE, with its source),
+  so C97 minimum is 145 nF, and the fast 1V8 t90 is 11.1 ms (was 34.7 by hand, "0.08 ms" in the sim).
+  T90_LD_MS (0.1, 0.3) is removed; Figure 23's typical 0.18 ms is the only datasheet number. 3V3D ramp
+  0.08 to 0.25 ms -> 0.143 to 0.149 ms (hand 0.141 ms), still under the 0.2 ms minimum at every corner
+  (P23). Not taken from the audit: the reading that the ramp is current-limited (3.3 A needed against
+  3.5 A ISC). ISC 3.5 A typical would allow 0.012 to 0.074 ms, so U25's own start-up sets the ramp, not
+  its current limit; P23 and the writeup say so.
+- 2026-12-09 audit A4: corrected. C97 maximum 594.6 nF (+10 %/+15 % with no bias loss) -> 517 nF (a
+  physical maximum with the DC-bias loss at C97's 1.33 V).
+- 2026-12-09 audit A5: corrected. The power-on currents of DS181 Table 6 (ICCINT +170 mA, ICCBRAM +60
+  mA, ICCAUX +40 mA, VCCO +40 mA per bank) are an option of the corner set (`pon`); with them ADJ of
+  U23 reaches -0.59 V against -0.57 V without. I did not tabulate whether it changes any other
+  verdict: the numbers are in sim/powerup.json and sim/facts.json.
+- 2026-12-09 audit A6: corrected. The buck model gets a maximum duty cycle (BUCKD); the capacitance
+  corner is separate from the regulator speed flag, so the mixed corners run (1V0 at minimum C with 1V8
+  and 3V3D at maximum, and the reverse); a slowly falling 12 V (an adapter switched off at the wall, 1000
+  uF assumed) runs. 1V8 ramp, mixed corner 60.8 ms (the worst); wall-off 12 V fall about 170 ms to 10 %.
+  P25: 40 -> 48 cases, 1V8 follows 1V0 by 4.9 -> 4.2 ms and 3V3D by 3.6 -> 3.0 ms, VCCO - VCCAUX 1.56 ->
+  1.61 V; the order is still wrong at the wall-off fall. Instant disconnect is kept as one case, not the
+  only one.
+- 2026-12-09 audit A7: corrected. An ADJ clamp is modelled for U22, U23, U24 (an assumed protection
+  diode, since the sheet shows none): ADJ reaches -0.64 V (U22), -0.57 V (U23), -0.65 V (U24) against the
+  -0.3 V absolute maximum (st-ld39200 p.5), for up to 3.8, 10.4 and 4.0 ms, with 0.55, 0.04 and 0.73 mA
+  in the diode (the audit estimated -0.4 to -1.2 V, under 1 mA: agrees). Without a diode the bound is
+  -4.5, -1.3 and -2.8 V. New finding P27 (decision needed; a question to ST).
+- 2026-12-09 audit A8: corrected. Checked against the sheet text (adi-ltc2293 p.5, Note 3): the 100 mA is
+  a latch-up statement for the analog inputs only. limits.LIMIT_TYPE gives every limit a type and
+  limits_used.csv a Type column; the analog clamp-current check is Decision needed, not Meets; the report
+  says no LTC2292 pin has a continuous rating and that the over-voltage magnitudes rest on assumed
+  diodes. The 10 mA criterion stays the user's decision; no source for it was found. P24 restated: "the
+  logic pins' clamp current is in no datasheet" -> "no pin has a continuous clamp rating".
+- 2026-12-09 audit A9: corrected. The step 7 note that LTspice read the .asc files back was wrong (only
+  the Python re-reader had been run). `circuits.py --ltspice` now has LTspice 26.1.1 write each netlist
+  and compares it with the .cir (elements, nodes, values; its X§, micro sign, ;§pnba and default diode
+  model output normalised): all nine equal, recorded in sim/ltspice_readback.json with the sha256 of the
+  files; a test fails if a file changed since, and a teeth test shows a changed value, node or missing
+  part is still reported. The writeup, README and runbook say what was done.
+- 2026-12-09 audit, not covered anywhere (68d5914, uncovered.py, sim/uncovered.json, report 8.1):
+  USB with 12 V absent: covered by hand and registered as P28 (R82/R83 Thevenin 3.23 to 3.57 V behind
+  3.2 kohm, at most 1.1 mA into 3V3D if the FT2232H clamps to VCCIO; 3V3D passes 2.625 V only if it draws
+  under 0.19 to 0.30 mA; a meter on 3V3D at bring-up, lay-03, settles it). Fast power cycling and
+  brown-out: covered by hand, not a finding (U50 at 0.827 V above VDRINT 0.75 V; C97 keeps 0.26 V after
+  12 ms, so the next ramp is about 12 % shorter). RF bias order with PUDC_B low (R70 fitted, R69 DNP,
+  cited from parts/final_parts.csv): registered as P30 and handed to ana-07 step 3 with the question
+  stated; PA_EN stays low (at most 0.33 V), MIX_ENBL and ADF_CE go high. Plug-in inrush: registered as
+  P31 (lossless bound 98 / 69 / 49 A at 0.5 / 1 / 2 uH; no pulse rating for CON2 or FB11 on file; a
+  current probe at bring-up settles it). Monotonic ramp: not a result; the bucks are ideal sources, so the
+  model is monotonic by construction (README Known gaps). Flash ready: covered (0.169 ms after 3V3D
+  against TPOR 10 ms); INIT_B and PROGRAM_B wiring stays with ana-07. OVDD up while VDD is down: judged
+  and registered as P29 (up to 2.33 V for up to 4.7 ms at removal, fixes do not change it; no OVDD > VDD
+  rating in the sheet). Side effects of the fixes: BAT54C never back-powers U39 (3V0 stays at least 0.3
+  V inside 3V8 + 0.3 V, 96 cases); the clamp capacitance moves the IF input pole 10.49 -> 10.16 MHz
+  (distortion to ana-04); hot leakage about 1 mV at 85 C; the 68 / 680 ohm divider with the diode gives
+  a 0.80 ns edge constant against 5 ns, jitter to ana-06; the dependence of 3V3A, 1V8, 3V3D on 3V0 stated
+  as a consequence the user decides. All of it registered as P32. Not done: ana-07 owns INIT_B and
+  PROGRAM_B timing against VCCO; the 3V8 dip at U25's start is bounded by hand (0.20 V), not simulated.
+- 2026-12-09 audit, Tests: corrected. test_sequencing.py gains a search over every sign combination for
+  the worst corner, a U51 margin by hand, the IF envelope, physics bounds, and a check of the committed
+  netlists (refdes, value, nets) against the export of kicad/ rather than against the twin file; the
+  hand tests read their corner constants from sim/facts.json instead of repeating the model's; the two
+  tests that froze 0 uF and the one asserting a 0.1 to 0.3 ms corner moved to the new convention (none
+  weakened: each asserts the new, bounded number); a literal-search test covers the deck code (b40e2f9).
+- 2026-12-09 audit, Runtime: corrected. Old: about 424 whole-tree transients, hours per sweep (the
+  addendum measured 43 to 85 minutes per script at 3 jobs). New: measured 682 s cold at 3 jobs for
+  `run.py --full` (build/runtime.json), `run.py --review` about 16 s, one case (`--case`) under a
+  minute; the target of 15 minutes cold is met. Done: every case cached by the sha256 of its netlist
+  across powerup.py, options.py and port.py (simcache.py), jobs default 3 and never above 4 with a
+  printed estimate, ramps and supervisor releases and the order pre-screened analytically (timing.py,
+  checked against the runs), the IF drive as its peak envelope at a 20 us step (was a 0.4 us step), a
+  smooth timer stop in TPS3808S. Rejected: windowing the pins (README Known gaps: with the envelope a
+  whole 0 to 185 ms case takes seconds, so windows save little); `.step` in one process or ngspice and
+  `.meas` with a short `.save` list were not done (the cache and envelope reached the target without
+  them).
+- 2026-12-09 audit B (deck): old 27 slides -> 63 rebuilt to docs/design-review-decks.md, the Methods
+  standard and the audit's section C (58a844d, b40e2f9, 04b604d; the 25-slide Acceptance bullet was
+  already waived by the user, see above). Every comment was taken as a defect list of the old deck, and
+  the old deck was replaced, not patched: purpose, how it was checked, system picture, timing diagrams of
+  power-up and removal, corners (cases, worst case per result, anchor and validity), six Methods groups
+  (start-up, timing, whole tree, fixes, bypass options, added checks: what was done, model, results, how to
+  run), a Results and decisions divider, the bottom line by root cause, a ten-row decision table (cost,
+  consequence, one gate each) over three slides, one slide per status (titles carry the result and the
+  number), risks and actions, and Backup (earlier analyses and change records, every check, limits with
+  type, findings, how to reproduce). Checked against the built deck.yaml: decisions (old 2) are rows of
+  the decision table, slides 38 to 40, one decision per row, the leftover after the fixes (44) and the
+  clamp criterion (46) are separate items; evidence moves with the slide titles (slides 41 to 51, one per
+  item); the steady-state clock item has its own slide (45); history, the earlier-analysis comparison and
+  the 13/14 change records are Backup (56, 57); the 40 and 24 cases are now 48 and the corners slides (7 to
+  9) list them; statuses are the standard vocabulary (the legend gains Decision needed, a60e959);
+  the old pair 51.7 / 52.0 ms is gone (one fact, 60.8 ms; no test or deck code holds 51.7); Marginal
+  is in figures.py and deck_system.py (whether each Marginal row sits within the model's uncertainty
+  was not re-read by me); the 1V8 ramp slide (47) states the slow corner and the bound; ids are in the Sources lines
+  only. Not checkable from the YAML and not re-read by me: the chart legibility comments (clipped axes,
+  overprinted labels, dashed against dotted lines, legend over bars, the two side-by-side charts, a
+  missing bar): the charts were redrawn (deck_charts.py, deck_system.py) and the deck builds, but whether
+  each of those comments is gone is for the reviewer to look at on the slides. Not addressed: the
+  question "what drives OE and SHDN before configuration" appears as P30 and the hand-over to ana-07,
+  not as an answer.
+- 2026-12-09 audit B, the "must add" list: 1. timing diagrams of power-up (slide 5) and removal (6),
+  as built and with the fixes, limits drawn and over-voltage windows shaded, from sim/traces.json
+  (traces.py): done. 2. The system picture with the enable, power-good and supervisor chain, rail roles
+  (VCCINT, VCCAUX, VCCO), load currents, numbered gaps (slide 4, deck_system.py): done. 3. The decision
+  table, one decision per row, with the leftover after the fixes and the clamp criterion as rows (38 to
+  40): done. 4. The corners slides (7 to 9): done, with the anchor. 5. Each Methods group complete (10 to
+  34): done. 6. Every number one fact (sim/facts.json, a test searches the deck code for literals), the
+  status vocabulary only, no ids in the body, history in Backup: done. Questions the deck could not
+  answer: how 12 V removal is modelled (the instant disconnect and the wall-off fall, in figures.py,
+  the README and the Methods slides), the case counts (48; the corners slides list them), an anchor for
+  the tree model (the corners slide carries the Figure 24 anchor of the start-up model; no hardware
+  anchor for the tree model was added, and the upstream board's 0.5 V over on the ADC pins was not
+  compared: open), where
+  10 mA comes from (DS181 Table 2 IIN, no LTC2292 source), what drives OE and SHDN (P30), what the FPGA
+  risks when VCCINT falls first (the order slide, a recommendation of DS181 p.8).
+- 2026-12-09 audit C (standard): applied in the deck. The Limit row states the limit's type (limits.LIMIT_TYPE:
+  absolute maximum, recommended operating, specification, lifetime requirement, latch-up test,
+  characteristic, recommendation, open); a margin smaller than the model's uncertainty shows the
+  uncertainty and the status Marginal; the fix slides (44 and 46 with the fix variants) show what is
+  left at every condition and say the fixes do not close the removal gap (0.05 V over); the timing
+  analysis has its system picture and diagrams; comparisons with earlier analyses are in Backup.
+- 2026-12-09 audit addendum, findings 1 to 9. 1: corrected: `startup.py --inputs --check` compares the
+  board facts with the export and writes nothing, `run.py --check` runs it, and the tracked
+  sim/startup_inputs.json is regenerated (the stale local temperatures are replaced); the by-hand test
+  no longer hard-codes 51.7. 2: corrected: freshness.yaml and freshness.sha256.json added, so the
+  stale-data guard of tools/build_report.py runs. 3: corrected: see Runtime (cache, jobs 3, estimate
+  printed; 682 s cold). 4: corrected: `run.py --case` runs one case, `--review` and `--case` never write
+  sim/ (they write build/review/ and build/whatif/); the fetch prerequisite and the snvmap8.zip need are in
+  the README; traces.py stores the rails from 0 ms to the removal (sim/traces.json) so the order plot
+  comes from stored data. Results still print text; the numbers are in sim/facts.json. 5: corrected: the
+  12 V ramp (tr12) is a `--set` name and is stated in the deck assumptions; U50 and U51 delays are
+  separate (`U50.td`, `U51.td`); `options.py --print` is in the runbook. Not changed: a 10 ms 12 V ramp
+  was not rerun (the slow corner stalled LTspice before). 6: corrected: figures.py and the deck modules
+  take every verdict, status and number from sim/facts.json, a test searches the deck code for
+  literals; the build no longer passes with a changed limit and old text. 7: corrected in the runbook:
+  the batch commands, `circuits.py --lib` for the uncommitted lp5907.lib, and what 42.9 and 46.4 ms
+  measure (90 % of the nominal 1.8 V against 90 % of the final 1.834 V, one run read at two levels);
+  setup_wine runs in simcache.py before spicelib is imported. 8: partly: build/sources.csv now maps each
+  derived number to its model key; tools/where.py still returns many candidates (not touched, outside
+  this directive). 9: corrected: run.py has argparse, `--set`, `--show` and a "Review and what if"
+  section in the README, the sources index and the freshness guard exist. Not checked: whether `--help`
+  of the older scripts (powerup.py, options.py, port.py) still runs the model.
+- 2026-12-09 audit addendum, changes 1 to 6: 1 done (run.py --case CORNER --set ..., build/whatif/, U50 and
+  U51 delays separate, --quick not used by it). 2 done (--review, cache by netlist hash, --jobs 3 default
+  with an estimate; the full-scale IF is the envelope, not the 0.4 us sine). 3 done (timing.py prints
+  first, LTspice confirms). 4 done (facts, literal-search test, assumptions in the deck). 5 done
+  (freshness.yaml, build/sources.csv). 6 done (README: fetch prerequisite, options.py --print, --jobs, batch
+  commands, lp5907.lib, the 42.9 ms measure, traces over the whole power-up).
+- 2026-12-09 register: P3 evidence and options restated (hand 11.1 / 42.9 / 60.3 ms, ramp 11.2 to 60.8 ms,
+  22 % over; was 35.0 to 52.0 ms, 4 %). P23: 0.08 to 0.25 ms -> 0.143 to 0.149 ms, every corner. P24: the
+  logic pins' clamp-current criterion open -> no pin has a continuous rating (Note 3 is a latch-up
+  test). P25: 40 -> 48 cases, 4.9 / 3.6 ms -> 4.2 / 3.0 ms, 1.56 -> 1.61 V. N4 and N6 numbers follow the
+  rerun (F3a CLK margin 0.243 / 0.065 -> 0.246 / 0.068 V; 3V3A after 3V0 0.02 to 0.18 ms -> 0.09 to
+  0.12 ms). Added: P26 U51 release margin, P27 ADJ below ground, P28 USB back-power, P29 OVDD above VDD,
+  P30 RF enables with PUDC_B low (to ana-07 step 3), P31 plug-in current, P32 what the fixes add.
+  docs/findings.md re-rendered (59 findings, 50 open).
 
 ### 2026-12-09
 Commits:
