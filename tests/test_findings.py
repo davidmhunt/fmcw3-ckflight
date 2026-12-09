@@ -36,7 +36,9 @@ def test_all_23_review_findings_and_the_added_ones_are_rows_once():
     # P14 to P17 by ana-12 step 3 (rail voltages outside a load's recommended supply range)
     # P18 to P22 by ana-12 step 5 (what the power analysis cannot show, each naming what settles it)
     # P23 to P25 by ana-02 step 7 (the 3V3D ramp, the LTC2292 logic-pin clamp current, the 12 V removal order); renumbered at the merge
-    assert sorted(set(ids) - set(REVIEW_IDS)) == [f"N{i}" for i in range(1, 8)] + [f"P{i}" for i in range(10, 26)] + [f"T{i}" for i in range(1, 7)]
+    # P26 to P32 by the ana-02 audit (U51 release margin, ADJ below ground, USB back-power, OVDD above VDD, the RF enables during
+    # configuration, the plug-in current, what the ported fixes add)
+    assert sorted(set(ids) - set(REVIEW_IDS)) == [f"N{i}" for i in range(1, 8)] + [f"P{i}" for i in range(10, 33)] + [f"T{i}" for i in range(1, 7)]
 
 
 def test_every_row_is_well_formed():
@@ -112,19 +114,44 @@ def test_findings_md_is_the_rendered_register():
     assert out.is_file(), "docs/findings.md is missing: run analysis/30_requirements/render_findings.py"
     assert out.read_text() == rf.render(F), "docs/findings.md is stale: run analysis/30_requirements/render_findings.py"
     rows = [line for line in out.read_text().splitlines() if line.startswith("| ") and not line.startswith("| ID")]
-    assert len(rows) == len(F) == 52
-    assert "52 findings: 43 open, 4 confirmed, 2 corrected, 3 closed." in out.read_text()
+    assert len(rows) == len(F) == 59
+    assert "59 findings: 50 open, 4 confirmed, 2 corrected, 3 closed." in out.read_text()
 
 
 def test_ana_02_ends_p3_confirmed_and_raises_p23_to_p25():
-    """ana-02 step 7: P3 is confirmed with its hand and simulated numbers, and the three new rows are open."""
+    """ana-02 step 7 and its audit: P3 is confirmed with the hand and simulated numbers of the audit (sim/facts.json), and the
+    three rows of step 7 are open with the audit's numbers."""
+    import json
+    sf = {k: v["value"] for k, v in json.loads((ROOT / "analysis/32_sequencing/sim/facts.json").read_text()).items()}
     assert BY["P3"]["status"] == "confirmed" and "ana-02" in BY["P3"]["evidence"]
-    assert "34.7 / 42.9 / 51.7" in BY["P3"]["evidence"] and "C97" in BY["P3"]["options"]
+    hand = "%.1f / %.1f / %.1f" % (sf["u23_t90_local_worst_fast_ms"], sf["u23_t90_typ_ms"], sf["u23_t90_local_worst_slow_ms"])
+    assert hand == "11.1 / 42.9 / 60.3" and hand in BY["P3"]["evidence"] and "C97" in BY["P3"]["options"]
+    ramp = "%.1f (a bound) to %.1f ms" % (sf["ramp_1v8_none_lo_ms"], sf["ramp_1v8_none_hi_ms"])
+    assert ramp in BY["P3"]["evidence"] and "%.0f %% over" % sf["ramp_1v8_none_over_pct"] in BY["P3"]["evidence"]
+    assert "%.3f to %.3f ms" % (sf["ramp_3v3d_none_lo_ms"], sf["ramp_3v3d_none_hi_ms"]) in BY["P23"]["evidence"]
+    assert "up to %.1f ms" % sf["off_1v8_after_1v0_none_ms"] in BY["P25"]["evidence"]
+    assert "%.2f V against 2.625 V" % sf["vcco_minus_vccaux_max_none_v"] in BY["P25"]["evidence"]
     for i in ("P23", "P24", "P25"):
-        assert BY[i]["status"] == "open" and "ana-02" in BY[i]["answered_by"] or i == "P24", i
-    assert "10 mA" in BY["P24"]["evidence"]
+        assert BY[i]["status"] == "open" and "ana-02" in BY[i]["answered_by"], i
+    # P24: the 100 mA of Note 3 is a latch-up test, not a rating (audit A8); the 10 mA proposal stays the user's
+    assert "10 mA" in BY["P24"]["options"] and "latch-up test" in BY["P24"]["evidence"] and "decision needed" in BY["P24"]["answered_by"]
     for i in ("N4", "N5", "N6"):
         assert "ana-02 steps 6 and 7" in BY[i]["evidence"], i
+
+
+def test_the_ana_02_audit_rows_each_name_what_settles_them():
+    """P26 to P32: each is open, cites the audit, and names who or what settles it; the electrical choices are the user's."""
+    for i in [f"P{n}" for n in range(26, 33)]:
+        f = BY[i]
+        assert f["status"] == "open" and "ana-02 audit" in f["evidence"], i
+        assert DIRECTIVE.search(f["answered_by"]), i
+    for i in ("P26", "P27", "P29", "P31", "P32"):
+        assert "decision needed" in BY[i]["answered_by"] + BY[i]["options"], i
+    assert "ana-07" in BY["P30"]["answered_by"] and "step 3" in BY["P30"]["answered_by"] and "R70" in BY["P30"]["evidence"]
+    assert "lay-03" in BY["P28"]["answered_by"] and "lay-03" in BY["P31"]["answered_by"]
+    assert "ana-04" in BY["P32"]["answered_by"] and "ana-06" in BY["P32"]["answered_by"]
+    assert "OVDD = VDD" in BY["P29"]["evidence"]
+    assert "1.737 V" in BY["P26"]["evidence"] and "-3.5" in BY["P26"]["evidence"]
 
 
 def test_the_unshown_rows_of_ana_12_step_5_each_name_what_settles_them():

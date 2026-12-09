@@ -325,7 +325,7 @@ left_open:
 findings:
   P1: {impact: possible, line: "The 1.0 V buck (U17) may fold back in frequency at its minimum on-time"}
   P2: {impact: likely, line: "The three 33 uH buck inductors are far above the datasheet's range"}
-  P3: {impact: likely, line: "The 1.8 V rail rises 4 % slower than the FPGA's 50 ms limit allows"}
+  P3: {impact: likely, line: "The 1.8 V rail can take 61 ms to rise, 22 % over the FPGA's 50 ms limit"}
   P4: {impact: possible, line: "No reverse-polarity protection, TVS or fuse on the 12 V input"}
   P5: {impact: possible, line: "The TCXO and clock buffer share one bead on the digital 3.3 V rail"}
   P6: {impact: record, line: "The LP5907 U20 is inside its 10 uF maximum by 0.3 uF once derated"}
@@ -345,9 +345,16 @@ findings:
   P20: {impact: record, line: "A buck's output over-voltage on a fault is not shown"}
   P21: {impact: record, line: "The RMS ripple current of the 12 V input capacitors is not checked"}
   P22: {impact: record, line: "The hot-plug peak depends on an adapter cable that is not on file"}
-  P23: {impact: possible, line: "The 3.3 V digital rail can rise faster than the FPGA's 0.2 ms minimum"}
-  P24: {impact: record, line: "No datasheet gives the clamp current the ADC's clock and control pins tolerate"}
+  P23: {impact: possible, line: "The 3.3 V digital rail rises in 0.15 ms, faster than the FPGA's 0.2 ms minimum"}
+  P24: {impact: record, line: "No ADC pin has a clamp-current rating; the 100 mA is a latch-up test"}
   P25: {impact: possible, line: "When 12 V is lost the FPGA rails fall in the wrong order; nothing forces it"}
+  P26: {impact: possible, line: "On some units the 1.8 V supervisor may never release, so 3.3 V never starts"}
+  P27: {impact: possible, line: "The regulators' ADJ pins go below their -0.3 V limit when 12 V is lost"}
+  P28: {impact: record, line: "USB with 12 V off may back-power 3.3 V digital; a meter check settles it"}
+  P29: {impact: record, line: "The ADC's output supply stays up while its core supply falls; no rating"}
+  P30: {impact: possible, line: "The mixer and PLL are enabled during FPGA configuration, before any LO"}
+  P31: {impact: record, line: "The 12 V plug-in current has no rating to check against; tens of amps"}
+  P32: {impact: record, line: "The ported ADC fixes add capacitance, leakage and a 3.0 V dependence"}
   R1: {impact: likely, line: "The power amplifier's third-stage supply pin (U14 pin 9) has no DC feed"}
   R2: {impact: possible, line: "The PLL loop is very wide and lightly damped"}
   R3: {impact: firmware, line: "Phase noise on the TX leakage probably sets the receive noise floor"}

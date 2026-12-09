@@ -647,7 +647,8 @@ def tables():
     write("pins.csv", ["Variant", "Analog up", "Analog removal", "CLK up", "CLK removal", "OE SHDN up", "OE SHDN removal", "Analog clamp (mA)"], prow)
     write("corrections.csv", ["Row of the change record", "Statement (1-RX, rx1-05)", "Was", "Now on the 2-RX"], corrections())
     write("findings.csv", ["ID", "Status", "Sev", "What"], [[i, register[i]["status"], register[i]["severity"], register[i]["what"]]
-                                                           for i in ("P3", "P23", "P24", "N4", "N5", "N6") if i in register])
+                                                           for i in ["P3"] + ["P%d" % n for n in range(23, 33)] + ["N4", "N5", "N6"]
+                                                           if i in register])
 
 
 def corrections():

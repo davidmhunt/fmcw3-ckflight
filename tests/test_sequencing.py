@@ -1168,7 +1168,12 @@ def test_findings_p3_confirmed_and_new_rows_and_options_each_have_a_result():
     reg = (ROOT / "analysis" / "30_requirements" / "findings_register.yaml").read_text()
     import yaml
     by = {f["id"]: f for f in yaml.safe_load(reg)["findings"]}
-    assert by["P3"]["status"] == "confirmed" and "52.0" in by["P3"]["evidence"]
+    sf = json.loads((HERE / "sim" / "facts.json").read_text())
+    hi = "%.1f ms" % sf["ramp_1v8_none_hi_ms"]["value"]
+    assert by["P3"]["status"] == "confirmed" and hi == "60.8 ms" and hi in by["P3"]["evidence"]
+    assert "52.0" not in by["P3"]["evidence"].split("first pass")[0]          # the old end is quoted only as the first pass's
+    assert "%.3f to %.3f ms" % (sf["ramp_3v3d_none_lo_ms"]["value"], sf["ramp_3v3d_none_hi_ms"]["value"]) in by["P23"]["evidence"]
+    assert "0.08 to 0.25 ms" not in by["P23"]["what"]
     for opt in ("C97 at 100 nF", "C96 and C99 at 100 nF"):
         assert opt in by["P3"]["evidence"] or opt.replace(" at 100 nF", "") in by["P3"]["evidence"]
     assert {"P23", "P24", "P25"} <= set(by)
@@ -1184,7 +1189,14 @@ def test_the_correction_note_lists_each_statement_with_old_and_new_value():
     for ln in rows:
         cells = [c.strip() for c in ln.strip("|").split("|")]
         assert len(cells) == 4 and all(cells), ln
-    assert "0.10 to 0.30 ms" in note and "35.0 to 52.0 ms" in note
+    sf = json.loads((HERE / "sim" / "facts.json").read_text())
+    ramp = "%.1f to %.1f ms" % (sf["ramp_1v8_none_lo_ms"]["value"], sf["ramp_1v8_none_hi_ms"]["value"])
+    t90 = "%.1f to %.1f ms" % (sf["t90_3v3d_none_lo_ms"]["value"], sf["t90_3v3d_none_hi_ms"]["value"])
+    r3 = "%.3f to %.3f ms" % (sf["ramp_3v3d_none_lo_ms"]["value"], sf["ramp_3v3d_none_hi_ms"]["value"])
+    assert "0.10 to 0.30 ms" in note and ramp == "11.2 to 60.8 ms" and ramp in note and t90 in note and r3 in note
+    # the first pass's numbers appear only in the sentence that says the audit corrected them, never in a "Now" cell
+    now = [ln.strip("|").split("|")[3] for ln in rows]
+    assert not any(old in c for c in now for old in ("35.0 to 52.0", "0.08 to 0.25", "27 to 133"))
     # the rows named in the note are rows of the part-changes table
     table = text.split("## Part changes", 1)[1].split("## Correction note", 1)[0]
     for ref in ("U24, U23 enables from 3V0", "U50 and U51", "D8, D9", "R15, R997"):

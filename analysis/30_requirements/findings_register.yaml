@@ -30,9 +30,9 @@ findings:
     board: 2-RX
     severity: B
     what: The adjustable LD39200 regulators start in tens of milliseconds, not the 0.1 to 0.3 ms of the accepted power-up report
-    evidence: "ana-02 step 7 confirms it. C96, C97, C99 (470 nF, OUT to ADJ) follow the datasheet's Figure 24 (40 ms per division), not Figure 23 (200 us) that rx1-05 fitted. By hand the 1V8 rail of U23 has tau = R45 x C97 = 17.4 / 23.5 / 30.5 ms (fast / typical / slow) and reaches 90 % at 34.7 / 42.9 / 51.7 ms; the model reproduces the datasheet figure (90 % at 56.65 ms against 56.67 ms read from it). Ramp time, 1 % to 90 %, over the corner set: 35.0 (a bound, no DC-bias curve for the 0402 part) to 52.0 ms against the FPGA's 0.2 to 50 ms (DS181 Table 7): 4 % over at the slow end. U22 and U24 reach 90 % in 14.8 to 21.9 ms, inside. Options of step 5: C97 at 100 nF gives 7.5 to 11.2 ms (inside); C96 and C99 at 100 nF change nothing for the FPGA, which only 1V8 feeds"
-    answered_by: ana-02 (start-up modelled with the bypass capacitors; step 5 options, step 7 ends it)
-    options: "C97 to 100 nF (alone; C96 and C99 give no sequencing benefit); the noise corner of 1V8 moves from 6.8 Hz to 32 Hz, to be checked in the noise analysis; or accept the 4 % at the slow end"
+    evidence: "ana-02 step 7 confirms it; the ana-02 audit (2026-12-09) corrects its numbers. C96, C97, C99 (470 nF, OUT to ADJ) follow the datasheet's Figure 24 (40 ms per division), not Figure 23 (200 us) that rx1-05 fitted. The audit searches every sign combination of the divider, VADJ, IADJ and C97 (145 to 517 nF: tolerance, a bounded DC-bias loss for the 0402 part, which has no curve on file, and the local temperature): by hand the 1V8 rail of U23 reaches 90 % at 11.1 / 42.9 / 60.3 ms (fast / typical / slow, local-worst board; 56.8 ms slow with the ambient only); the model reproduces the datasheet figure (90 % at 56.65 ms against 56.67 ms read from it). Ramp time, 1 % to 90 %, over the 48 cases: 11.2 (a bound) to 60.8 ms against the FPGA's 0.2 to 50 ms (DS181 Table 7, a specification): 22 % over at the slow end (the first pass gave 35.0 to 52.0 ms and 4 %). U22 and U24 reach 90 % in 2.3 to 27.7 ms (no limit applies to their rails). Options of step 5: C97 at 100 nF gives 2.4 to 13.0 ms (inside); C96 and C99 at 100 nF change nothing for the FPGA, which only 1V8 feeds"
+    answered_by: ana-02 (start-up modelled with the bypass capacitors; step 5 options, step 7 ends it, the audit corrects the numbers); the user chooses at ana-09 (decision needed)
+    options: "C97 to 100 nF (alone; C96 and C99 give no sequencing benefit); the noise corner of 1V8 moves from 6.8 Hz to 32 Hz, to be checked in the noise analysis; or accept 22 % over at the slow end. C97 does not move the final 1V8 value, so it does not change the U51 margin (P26)"
     status: confirmed
   - id: P4
     board: 2-RX
@@ -190,28 +190,82 @@ findings:
   - id: P23
     board: 2-RX
     severity: C
-    what: The fixed LD39200 U25 makes 3V3D in 0.08 to 0.25 ms, under the FPGA's 0.2 ms minimum ramp time at the fast end
-    evidence: "ana-02 step 7. U25 has no ADJ pin, so no bypass capacitor slows its start: the datasheet's Figure 23 gives 0.18 ms to 90 %. Ramp over the corner set 0.08 to 0.25 ms against 0.2 to 50 ms (DS181 Table 7, p.9); the 0.08 ms end is the corner with the smallest capacitors. 1V0 (2.9 to 4.8 ms) is inside. The sheet states no failure for a fast ramp. A bench scope on 3V3D at first power-up shows the real ramp"
-    answered_by: ana-02 (step 7)
+    what: The fixed LD39200 U25 makes 3V3D in 0.14 to 0.15 ms, under the FPGA's 0.2 ms minimum ramp time at every corner
+    evidence: "ana-02 step 7; the ana-02 audit (2026-12-09) corrects the numbers. U25 has no ADJ pin, so no bypass capacitor slows its start: its own start-up (the datasheet's Figure 23, 0.18 ms to 90 %, typical only, no spread published) sets the ramp, not its current limit (ISC 3.5 A typical would allow 0.012 to 0.074 ms) or the capacitors. Ramp, 1 % to 90 %, over the 48 cases 0.143 to 0.149 ms (by hand 0.141 ms) against 0.2 to 50 ms (DS181 Table 7, p.9, a specification); the first pass gave 0.08 to 0.25 ms. 1V0 (2.9 to 4.8 ms) is inside. The sheet states no failure for a fast ramp. A bench scope on 3V3D at first power-up shows the real ramp"
+    answered_by: ana-02 (step 7, audit); lay-03 (a scope capture at bring-up); the user decides at ana-09 (decision needed)
     options: "Accept and record it; or an adjustable LD39200 with a bypass capacitor as on U23 (a part change, the user's decision)"
-    status: open
     status: open
   - id: P24
     board: 2-RX
     severity: C
-    what: The clamp current the LTC2292's logic pins (CLK, MUX, OE, SHDN) tolerate is in no datasheet on file, so their pass limit is not set
-    evidence: "ana-02 step 3 and step 7. Note 3 (p.5) gives 100 mA for the analog inputs only. The runs report the clamp current of the logic pins (13 mA on CLK at 12 V removal as built, 0.17 mA on OE and SHDN) without a pass or fail; the voltage limit (-0.3 V to VDD + 0.3 V, p.2) is judged. The proposal, not applied, is the 10 mA that DS181 Table 2 gives the FPGA side of the same signals"
-    answered_by: the user sets the criterion (a requirement for limits.yaml); ana-02 reports the current without it
-    options: "Judge against 10 mA (proposed); another current from the vendor; or judge the voltage only"
-    status: open
+    what: No LTC2292 pin has a continuous clamp-current rating on file, so no pass limit is set for the clamp current of any pin (analog, CLK, MUX, OE, SHDN)
+    evidence: "ana-02 step 3 and step 7; restated by the ana-02 audit (2026-12-09, item A8), checked against the sheet's text. Note 3 (adi-ltc2293-2292-2291-datasheet p.5): 'When these pin voltages are taken below GND or above VDD, they will be clamped by internal diodes. This product can handle input currents of greater than 100mA below GND or above VDD without latchup.' It is attached to the analog input row of the absolute maximum table (p.2) only, and it is a latch-up test figure: it says the part does not latch up at 100 mA, not that it may carry it; the first pass judged the analog current 'inside' it, which is withdrawn. The sheet gives the diodes no current against voltage, so the runs bracket them with assumed weak, typical and strong diodes, and the size of every over-voltage and clamp current rests on that assumption. As built the analog inputs carry up to 16 mA at power-up and 13.7 mA at 12 V removal, CLK 13 mA and OE and SHDN 0.17 mA at removal; with the BAT54C (N5) the analog current falls under 0.001 mA. The voltage limit (-0.3 V to VDD + 0.3 V, p.2, an absolute maximum) is judged and decides the pin verdict. No source for 10 mA on the LTC2292 was found"
+    answered_by: the user sets the criterion (decision needed; a requirement for limits.yaml); ana-02 reports the current without it, ana-09 takes it
+    options: "Judge every pin against 10 mA (proposed: the recommended-operating IIN of DS181 Table 2 that the FPGA side of the same signals carries, no LTC2292 source); ask ADI for a continuous clamp rating; or judge the voltage only (as now)"
     status: open
   - id: P25
     board: 2-RX
     severity: C
     what: At a sudden loss of 12 V the FPGA rails fall in the wrong order in every case, and no circuit forces the recommended order
-    evidence: "ana-02 step 7. Power-up order 1V0, 1V8, 3V3D holds in all 40 cases (gaps of at least 11.9 and 12.1 ms; the supervisors U50 and U51 release 12 to 28 ms after the threshold). At removal 1V0 falls first: 1V8 follows by up to 4.9 ms and 3V3D by up to 3.6 ms, in all 40 cases. DS181 p.8 recommends the reverse order; it is a recommendation to hold the I/Os 3-stated, not an absolute rating. VCCO minus VCCAUX peaks at 1.56 V against 2.625 V, so the time limit of Table 7 is never reached"
-    answered_by: ana-02 (step 7)
+    evidence: "ana-02 step 7; the ana-02 audit (2026-12-09) corrects the numbers. Power-up order 1V0, 1V8, 3V3D holds in all 48 cases (gaps of at least 23.0 and 12.8 ms; the supervisors U50 and U51 release 12 to 28 ms after the threshold). At removal 1V0 falls first: 1V8 follows by up to 4.2 ms and 3V3D by up to 3.0 ms, in all 48 cases (with the fixes 4.1 and 3.0 ms); with an adapter's bulk capacitance on 12 V (1000 uF, assumed) the fall is slower and the order is still wrong. DS181 p.8 recommends the reverse order; it is a recommendation to hold the I/Os 3-stated, not an absolute rating. VCCO minus VCCAUX peaks at 1.61 V against 2.625 V (a lifetime requirement of p.8), so the time limit is never reached (the first pass gave 40 cases, 4.9 / 3.6 ms and 1.56 V)"
+    answered_by: ana-02 (step 7, audit); the user decides at ana-09 (decision needed)
     options: "Accept: no circuit can hold the order at a sudden 12 V loss; or a hold-up capacitor on 3V3D (a layout and design change, the user's decision)"
+    status: open
+  - id: P26
+    board: 2-RX
+    severity: B
+    what: "U51's release level can sit above the lowest final 1V8, so on a unit at that corner 3V3D (VCCO) never comes up"
+    evidence: "ana-02 audit (2026-12-09). U51 (TPS3808G18) releases U25 at up to 1.67 V x 1.015 x 1.025 = 1.737 V (ti-tps3808-datasheet p.3, p.6: VIT +-1.5 %, VHYS 2.5 % maximum). The lowest final 1V8 over every sign combination of R45, R46, VADJ and IADJ (100 nA taken; the sheet gives no maximum) is 1.734 V on the local-worst board, 1.736 V on the local-typical board and 1.755 V with the ambient only: margins -3.5, -1.0 and +17.8 mV (+1.3 and +3.9 mV with IADJ 0). In the tree model 3V3D never comes up in 4 of the 48 cases (as built and with the fixes). Re-centring 1V8 lower (an option of P16) shrinks this margin further"
+    answered_by: "ana-02 (audit: timing.u51_margin, sim/facts.json); the user decides at ana-09 (decision needed), together with P16"
+    options: "Raise the 1V8 set point a little (it then presses P16's 1.89 V maximum: the two need one choice of divider and tolerance, for example 0.1 % resistors); a supervisor with a lower threshold for U51 (another TPS3808 voltage option or the adjustable version with a divider, a part change); or accept with a bench check of the release on the first boards"
+    status: open
+  - id: P27
+    board: 2-RX
+    severity: C
+    what: "The ADJ pins of U22, U23 and U24 go below their -0.3 V absolute minimum at 12 V removal"
+    evidence: "ana-02 audit (2026-12-09). When the output falls, the bypass capacitor (OUT to ADJ) pulls ADJ below ground: in the model to -0.64 V (U22), -0.57 V (U23, -0.59 V with the power-on currents) and -0.65 V (U24), below -0.3 V for up to 3.8, 10.4 and 4.0 ms, through an assumed protection diode carrying up to 0.55, 0.04 and 0.73 mA (sim/facts.json). The limit is st-ld39200-datasheet p.5 (Table 3, absolute maximum VADJ -0.3 to 2 V); the sheet shows no diode on ADJ, so without one the bound is -(VOUT - 0.5 V): -4.5, -1.3 and -2.8 V"
+    answered_by: "ana-02 (audit); a question to ST on the ADJ input; the user decides at ana-09 (decision needed)"
+    options: "Ask ST whether ADJ has a clamp and what current it takes; a small Schottky from GND to each ADJ (a circuit change); or accept as an abs-max excursion at power-off only"
+    status: open
+  - id: P28
+    board: 2-RX
+    severity: C
+    what: "With USB plugged and 12 V absent, VBUS reaches the FT2232H (U33) through R82, and a back-power path into 3V3D is not excluded by its sheet"
+    evidence: "ana-02 audit (2026-12-09, uncovered.py). R82 4.7k runs from J1 VBUS (/fpga/usb/USB_5V, its only other load) to U33 BCBUS7 with R83 10k to GND: 3.23 to 3.57 V behind 3.20 kohm for VBUS 4.75 to 5.25 V (assumed: the USB specification is not on file). U33 is powered from 3V3D only (VCCIO, VREGIN). Its CBUS pins are 5 V tolerant (ftdi-ft2232h p.47-48, -0.3 to 5.8 V) and the sheet states no clamp to VCCIO, so the path is not shown; if one exists at most 1.1 mA reaches 3V3D, and 3V3D (VCCO, with VCCAUX at 0 V) passes 2.625 V only if all of 3V3D draws under 0.19 to 0.30 mA"
+    answered_by: "lay-03 (bring-up: a meter on 3V3D with USB plugged and 12 V off settles it); ana-02 (audit)"
+    options: "Measure at bring-up; if 3V3D rises, take R82 to a point switched by 3V3D or add a series diode (a circuit change, decision needed); or accept"
+    status: open
+  - id: P29
+    board: 2-RX
+    severity: C
+    what: "The LTC2292's OVDD (3V3D) stays up while VDD (3V0) falls at 12 V removal, and its sheet gives no rating for OVDD above VDD"
+    evidence: "ana-02 audit (2026-12-09, uncovered.py --runs, 96 cases). OVDD (U8 pins 32, 49 on 3V3D) exceeds VDD (pins 7, 10, 18, 63 on 3V0) at removal by up to 2.33 V, above 0.5 V for up to 4.7 ms, with or without the fixes (worst with U39 able to sink); at power-up VDD leads OVDD by up to 3.0 V until 3V3D comes up; running, OVDD - VDD = 0.29 V, which the recommended range allows (OVDD 0.5 to 3.6 V, p.5, p.22). The absolute maximum table (p.2) is headed 'OVDD = VDD (Notes 1, 2)', so neither direction can be judged against the sheet"
+    answered_by: "ana-02 (audit); a question to ADI; the user decides at ana-09 (decision needed)"
+    options: "Ask ADI whether OVDD may exceed VDD while VDD is down; feed OVDD from 3V0 (its outputs then swing 3.0 V, inside the FPGA's LVCMOS33 input levels; a circuit change); or accept"
+    status: open
+  - id: P30
+    board: 2-RX
+    severity: C
+    what: "With PUDC_B low the FPGA's pull-ups drive the mixer ENBL and the PLL CE high from VCCO-up to the end of configuration, before any LO exists"
+    evidence: "ana-02 audit (2026-12-09). R70 (0 ohm) is fitted and R69 is DNP (parts/final_parts.csv lines 43 and 12; the netlist ties PUDC_B, U30.L15, to GND through R70), so the SelectIO pull-ups are on after power-up and during configuration (UG470 p.22). /MIX_ENBL (U29.7 to U30.J4) and /ADF_CE (U1.13 to U30.R3) have no resistor, so both go high. PA_EN (U30.T2) holds at most 330 uA x R300 1k = 0.33 V (DS181 p.3 pull-up 90 to 330 uA), low. Stated question for ana-07 step 3: does enabling the ADL5802 with no LO and the ADF4158 before its registers are written draw current or stress anything, and should PUDC_B go high (R69 fitted, R70 removed) or pull-downs be added?"
+    answered_by: "ana-07 (step 3, the overstress of FPGA-driven pins with the configuration pull-ups); ana-02 (audit) hands it over"
+    options: "Swap R69 and R70 (PUDC_B high: the pull-ups off during configuration; check every other pin that relies on them); pull-downs on MIX_ENBL and ADF_CE; or accept (decision needed after ana-07)"
+    status: open
+  - id: P31
+    board: 2-RX
+    severity: C
+    what: "The 12 V plug-in current is not bounded by any rating on file: a lossless bound gives tens of amperes through CON2 and FB11"
+    evidence: "ana-02 audit (2026-12-09, uncovered.py). With no loss the peak is sqrt(2 x integral(Q dV) / L): the integral to 12.6 V over the input node of analysis/31_power/sim/hotplug_input.cir (six 10 uF charge tables and C89 0.765 uF) is 2.39 mJ, so 98 / 69 / 49 A at the assumed cable inductances 0.5 / 1 / 2 uH (P22); the cable's resistance caps it at 12.6 V / R too (126 to 32 A for 0.1 to 0.4 ohm). CON2 (PJ-102AH) is rated 5 A continuous (parts/final_parts.csv); no pulse rating for CON2 or FB11 (MPZ2012S101AT000) is on file. The bucks' soft starts draw little (about 66 mA into 1V0)"
+    answered_by: "lay-03 (bring-up: a current probe at plug-in, with P22's cable measurement); ana-09 (decision needed with P4)"
+    options: "Measure the plug-in current with the real adapter; ask the vendors for pulse ratings; or limit it (an NTC or a soft-start switch on the input, which also answers P4's TVS question; a circuit change)"
+    status: open
+  - id: P32
+    board: 2-RX
+    severity: C
+    what: "What the ported fixes (N4 to N6) add: diode capacitance and hot leakage on the IF inputs, a softer clock edge, and FPGA rails that now depend on U39"
+    evidence: "ana-02 audit (2026-12-09, uncovered.py). The BAT54C (nexperia-bat54-datasheet p.3: Cd 10 pF at 1 V) moves the differential input pole from 10.49 to 10.16 MHz (49.9 ohm, 100 pF, 4 pF) and its capacitance varies with the signal; its leakage (Fig. 2, typical) through the 49.9 ohm resistors gives about 1 mV at 85 C (2 LSB) and 10 mV at 125 C. It never back-powers U39: 3V0 stays at least 0.3 V inside 3V8 + 0.3 V (LP5907 absolute maximum, 96 cases). The 68 / 680 ohm divider with the diode gives an edge time constant of 0.80 ns against the 5 ns high time. With N6, a fault that pulls 3V0 down turns off 3V3A, 1V8 and 3V3D: a consequence, not a benefit"
+    answered_by: "ana-04 (the distortion of the varying capacitance); ana-06 (the clock jitter of the softer edge); the user weighs the 3V0 dependence at ana-09 (decision needed)"
+    options: "Take the fixes and accept the side effects; a lower-capacitance clamp; or leave N6 out (the analog pins then end 0.05 V over at power-up, a diode drop, as with F4e alone, instead of 0.30 V inside)"
     status: open
   - id: R1
     board: 2-RX
@@ -353,7 +407,7 @@ findings:
     board: 2-RX
     severity: B
     what: F3a, the ADC clock divider (R15 68 ohm and a shunt to ground at the pins), is on the 1-RX only; par-20 removes the AD9238 version from the 2-RX
-    evidence: "The user's intent, 2026-12-08: port the 1-RX sequencing fixes to the 2-RX; docs/board-changes.md rows R15, R997 and par16-005, par16-006; the LTC2292 clock pins must stay inside AVDD + 0.3 V. Sized and simulated in ana-02 steps 6 and 7 (not applied): R15 68 ohm (C25131) and a new R309 680 ohm (C25130); CLK high 2.76 to 3.09 V, margin 0.243 V at +-2 % supplies and 0.065 V at +-5 % (as built 0.000, -0.126 and -0.299 V); shortest pulse 12.3 ns against 5 ns; it does not help at 12 V removal (-0.44 V alone)"
+    evidence: "The user's intent, 2026-12-08: port the 1-RX sequencing fixes to the 2-RX; docs/board-changes.md rows R15, R997 and par16-005, par16-006; the LTC2292 clock pins must stay inside AVDD + 0.3 V. Sized and simulated in ana-02 steps 6 and 7 (not applied): R15 68 ohm (C25131) and a new R309 680 ohm (C25130); CLK high 2.76 to 3.08 V, margin 0.246 V at +-2 % supplies and 0.068 V at +-5 % (as built 0.000, -0.126 and -0.298 V; numbers of the ana-02 audit rerun); shortest pulse 12.3 ns against 5 ns; it does not help at 12 V removal (-0.44 V alone)"
     answered_by: ana-02 (step 6, sized for the LTC2292 and simulated), then the first change list of ana-09
     options: Port as on the 1-RX; leave out
     status: open
@@ -369,7 +423,7 @@ findings:
     board: 2-RX
     severity: B
     what: The 3V0 enable order (U24 and U23 enabled from 3V0) was a 1-RX change only, so the 2-RX lets 3V3A, 1V8 and 3V3D race the ADC supply
-    evidence: "board-changes row U24, U23 enables from 3V0 (rx1-03); never on the 2-RX; the user's intent, 2026-12-08. Sized and simulated in ana-02 steps 6 and 7 (not applied): R310 10k (C25744) from 3V0 to U24 EN and R308 moved to 3V0; 3V3A starts 0.02 to 0.18 ms after 3V0 passes 0.5 V (as built 1.29 to 0.32 ms before); analog margin at power-up -0.51 V as built, +0.30 V with it; 12 V removal is unchanged (-0.48 V)"
+    evidence: "board-changes row U24, U23 enables from 3V0 (rx1-03); never on the 2-RX; the user's intent, 2026-12-08. Sized and simulated in ana-02 steps 6 and 7 (not applied): R310 10k (C25744) from 3V0 to U24 EN and R308 moved to 3V0; 3V3A starts 0.09 to 0.12 ms after 3V0 passes 0.5 V (as built 1.2 to 0.5 ms before); analog margin at power-up -0.51 V as built, +0.30 V with it; 12 V removal is unchanged (-0.49 V); numbers of the ana-02 audit rerun. A 3V0 fault then also turns off 3V3A, 1V8 and 3V3D (P32)"
     answered_by: ana-02 (step 6), then ana-09
     options: Enable U24 and U23 from 3V0 as on the 1-RX; leave out
     status: open
