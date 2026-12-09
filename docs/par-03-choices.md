@@ -121,19 +121,18 @@ Purchase list for the 2-RX, 3 boards, from the stock check (JLC parts database o
 |  | U9,U13 | TRF37A73IDSGR (C2151364) | 3 | 6 | 0 |  | 6 | jlc-stock: JLC parts library, with the assembly order | 3463 / 3224 | 1.238 | 7.43 |  |
 |  | Y1 | ABM10-167-12.000MHZ-T3 (C1985295) | 3 | 3 | 0 |  | 3 | jlc-stock: JLC parts library, with the assembly order | 3624 / 9079 | 0.634 | 1.90 |  |
 |  | Y2 | X1G0054210307 (C3007519) | 3 | 3 | 0 |  | 3 | jlc-stock: JLC parts library, with the assembly order | 4753 / n/a | 0.428 | 1.28 |  |
-|  | U30 | XC7A100T-1FTG256I (C1521781) | 3 | 3 | 0 |  | 3 | needs-replacement: none: needs a replacement | 0 / 0 |  |  | at risk |
 |  | P1,P2,U15 | CONSMA003.062 | 3 | 9 | 3 |  | 12 | digikey-direct: DigiKey, bought by the user | 0 / 4884 | 3.97 | 47.64 |  |
 
 | Route | Lines | Units to buy | Extended USD | Lines without a price |
 |---|---|---|---|---|
 | jlc-stock | 76 | 996 | 529.66 | 0 |
 | global-sourcing | 4 | 25 | 270.53 | 0 |
-| needs-replacement | 1 | 3 | 0.00 | 1 |
+| needs-replacement | 0 | 0 | 0.00 | 0 |
 | digikey-direct | 1 | 12 | 47.64 | 0 |
-| all | 82 | 1036 | 847.83 | 1 |
+| all | 81 | 1033 | 847.83 | 0 |
 
-- Already bought in full, left out (`parts/inventory.csv`): USB4105-GF-A J1 (held 6 for 3); YAT-3A+ U12 (held 10 for 7); QPA9501TR13 U14 (held 8 for 5); LT6232CGN#PBF U45 (held 3 for 3).
-- Needs a replacement, nothing to buy until the user decides: XC7A100T-1FTG256I U30.
+- Already bought in full, left out (`parts/inventory.csv`): XC7A100T-1FTG256I U30 (held 4 for 3); USB4105-GF-A J1 (held 6 for 3); YAT-3A+ U12 (held 10 for 7); QPA9501TR13 U14 (held 8 for 5); LT6232CGN#PBF U45 (held 3 for 3).
+- Needs a replacement, nothing to buy until the user decides: none.
 - Everything with route jlc-stock and no buy-now mark is bought with the assembly order.
 
 <!-- purchase-list:end -->

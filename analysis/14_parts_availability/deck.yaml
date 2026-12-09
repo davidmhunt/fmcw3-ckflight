@@ -7,7 +7,7 @@ slides:
   subtitle: 'Stock check of 2026-12-08, 15:40 to 15:46 -05:00: what is in JLC stock, what to buy now through JLC global sourcing, what needs a replacement, and the purchase list for 3 boards'
   subtitle_pt: 22
 - layout: table
-  title: In JLC stock 80, to source 4, to replace 1
+  title: In JLC stock 81, to source 4, to replace 0
   head:
   - Route
   - Lines
@@ -17,7 +17,7 @@ slides:
   - What it means
   rows:
   - - JLC stock
-    - '80'
+    - '81'
     - '76'
     - '996'
     - '529.66'
@@ -29,10 +29,10 @@ slides:
     - '270.53'
     - 'JLC is short or does not list it, DigiKey has the need plus the spares: ordered through JLC global sourcing'
   - - Needs a replacement
-    - '1'
-    - '1'
-    - '3'
-    - 0.00 + 1 unpriced
+    - '0'
+    - '0'
+    - '0'
+    - '0.00'
     - neither JLC nor DigiKey has the need plus the spares
   - - DigiKey, hand-solder
     - '1'
@@ -42,8 +42,8 @@ slides:
     - 'hand-soldered by the user (the SMA connectors): bought from DigiKey'
   - - All
     - '86'
-    - '82'
-    - '1036'
+    - '81'
+    - '1033'
     - '847.83'
     - every fitted line of the 2-RX is in one route
   widths:
@@ -170,7 +170,7 @@ slides:
     - The user buys from DigiKey
   sources: parts/sourcing_routes.py (header comment gives the rules); parts/spares.csv
 - layout: table
-  title: 'Route 1, JLC stock: 80 lines'
+  title: 'Route 1, JLC stock: 81 lines'
   head:
   - Refs
   - Part
@@ -182,6 +182,15 @@ slides:
   - Stock / buy qty
   - JLC library
   rows:
+  - - U30
+    - XC7A100T-1FTG256I
+    - '3'
+    - '0'
+    - '3'
+    - '4'
+    - '4'
+    - 1.3 ×
+    - Extended
   - - U45
     - LT6232CGN#PBF
     - '3'
@@ -281,15 +290,6 @@ slides:
     - '-'
     - 110.0 ×
     - Extended
-  - - U50
-    - TPS3808G09DBVR
-    - '3'
-    - '0'
-    - '3'
-    - '333'
-    - '-'
-    - 111.0 ×
-    - Extended
   widths:
   - 2.1
   - 2.6
@@ -302,7 +302,7 @@ slides:
   - 1.4
   size: 11
   max_h: 4.6
-  note: The 12 JLC-stock lines with the least stock against the buy quantity (the rest have more). 4 lines are already held in full; 76 go with the assembly order. JLC database of 2026-12-08.
+  note: The 12 JLC-stock lines with the least stock against the buy quantity (the rest have more). 5 lines are already held in full; 76 go with the assembly order. JLC database of 2026-12-08.
   sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
 - layout: table
   title: 'Route 2, global sourcing: 4 lines'
@@ -374,7 +374,7 @@ slides:
   note: 'JLC is short or does not list the part; DigiKey holds the buy quantity (2026-12-08 20:45 UTC to 21:39 UTC). JLC global sourcing: 9 to 20 business days after review, supplier and price in Parts Manager (par-09).'
   sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
 - layout: table
-  title: 'Route 3, needs a replacement: 1 lines'
+  title: 'Route 3, needs a replacement: 0 lines'
   head:
   - Refs
   - Part
@@ -383,14 +383,7 @@ slides:
   - DigiKey stock
   - Candidates (parts/watch.csv)
   - Note
-  rows:
-  - - U30
-    - XC7A100T-1FTG256I
-    - '3'
-    - '0'
-    - '0'
-    - XC7A100T-1FTG256C [self] JLC 0 DigiKey 0
-    - '-'
+  rows: []
   widths:
   - 1.0
   - 2.6
@@ -522,18 +515,18 @@ slides:
     - 8,226
     - '0'
     - Active
+  - - U30
+    - XC7A100T-1FTG256I
+    - JLC stock
+    - DigiKey stock 0 under 2 x need 3
+    - '4'
+    - '0'
+    - Active
   - - U33
     - FT2232HL-REEL
     - JLC stock
     - DigiKey stock 0 under 2 x need 3
     - '315'
-    - '0'
-    - Active
-  - - U30
-    - XC7A100T-1FTG256I
-    - Needs a replacement
-    - DigiKey stock 0 under 2 x need 3
-    - '0'
     - '0'
     - Active
   widths:
@@ -552,14 +545,14 @@ slides:
   sources: parts/out/routes.csv and parts/out/purchase_list.csv (parts/sourcing_routes.py); JLC database 2026-12-08; DigiKey answers 2026-12-08 20:45 UTC to 21:39 UTC; stock check 2026-12-08, 15:40 to 15:46 -05:00
 - layout: followup
   title: '1. FPGA: follow-up, no stock'
-  tag: At risk, replace
+  tag: At risk
   fields:
   - - Issue
-    - 'XC7A100T-1FTG256I (LCSC C1521781): JLC holds 0 and DigiKey 0 for a need of 3. JLC held 59 on 2026-12-01.'
+    - 'XC7A100T-1FTG256I (LCSC C1521781): JLC holds 4 and DigiKey 0 for a need of 3. JLC held 59 on 2026-12-01.'
   - - Why it matters
     - The board cannot be assembled without the FPGA.
   - - What is known
-    - 'Route Needs a replacement: need 3 for 3 boards, spares 0 (parts/spares.csv), buy quantity 3, none held in the JLC library. Stock: JLC 0 (database of 2026-12-08), DigiKey 0 (2026-12-08 20:45 UTC to 21:39 UTC). DigiKey lists it as Active, lead time 52 weeks. The only candidate in parts/watch.csv is the commercial grade (XC7A100T-1FTG256C [self] JLC 0 DigiKey 0), also without stock. The 35T and the -2 speed grade of par-03 (choice fpga) were not stock-checked.'
+    - 'Route JLC stock: need 3 for 3 boards, spares 0 (parts/spares.csv), buy quantity 3, 4 held in the JLC library. Stock: JLC 4 (database of 2026-12-08), DigiKey 0 (2026-12-08 20:45 UTC to 21:39 UTC). DigiKey lists it as Active, lead time 52 weeks. The only candidate in parts/watch.csv is the commercial grade (none), also without stock. The 35T and the -2 speed grade of par-03 (choice fpga) were not stock-checked.'
   - - Ways to close it
     - 'Wait for a restock (a 52-week lead time is not a plan), or take a stocked Artix-7 in FTG256: the -2 grade or the 35T of the production build (stock and firmware fit not checked).'
   - - Where it closes
@@ -970,7 +963,7 @@ slides:
     - '59'
     - '0'
     - -100 %
-    - Needs a replacement
+    - JLC stock
   - - U33
     - FT2232HL-REEL
     - changed
@@ -1017,7 +1010,6 @@ slides:
   title: Open decisions and next actions
   bullets:
   - 'Buy now, 5 lines, about 610.11 USD (U10, U26, U27, U28, U29, U6, U8): the global-sourcing orders and the VCO, whose only source is JLC with a thin stock.'
-  - 'Decide the 1 lines that need a replacement: U30 (FPGA). The FPGA is the real one; part choice is the user''s.'
   - The other 75 JLC-stock lines (190.08 USD) go with the assembly order.
   - 'Spares and quantities are the user''s: change any in parts/spares.csv and rerun ./run parts/sourcing_routes.py --purchase-only'
   - 'Check each buy-now and at-risk line on the JLC page first: the database is daily and has no pre-order status.'

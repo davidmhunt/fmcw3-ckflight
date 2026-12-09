@@ -79,5 +79,4 @@ board,refs,role,mpn,lcsc,boards,need,spares,held,buy_qty,route,source,jlc_db_sto
 2rx,U9;U13,amplifier (TRF37A73),TRF37A73IDSGR,C2151364,3,6,0,,6,jlc-stock,"JLC parts library, with the assembly order",3463,3224,1.238,7.43,,,2026-12-08,2026-12-08T21:39+00:00,
 2rx,Y1,crystal,ABM10-167-12.000MHZ-T3,C1985295,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",3624,9079,0.634,1.90,,,2026-12-08,2026-12-08T21:39+00:00,
 2rx,Y2,40 MHz clock oscillator,X1G0054210307,C3007519,3,3,0,,3,jlc-stock,"JLC parts library, with the assembly order",4753,,0.428,1.28,,,2026-12-08,2026-12-08T21:39+00:00,not listed at DigiKey
-2rx,U30,FPGA,XC7A100T-1FTG256I,C1521781,3,3,0,,3,needs-replacement,none: needs a replacement,0,0,,,,at risk,2026-12-08,2026-12-08T20:45+00:00,
 2rx,P1;P2;U15,SMA edge-launch connectors,CONSMA003.062,,3,9,3,,12,digikey-direct,"DigiKey, bought by the user",0,4884,3.97,47.64,,,2026-12-08,2026-12-08T20:45+00:00,not in the JLC library (no LCSC number)
