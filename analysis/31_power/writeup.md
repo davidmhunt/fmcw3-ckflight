@@ -40,7 +40,8 @@ requirement without cooling, and four parts of it have no margin at the worst ca
   the PA, U22, the 5.6 V rail and the 12 V current are lower bounds (P12).
 
 **Decisions asked of you.** The cooling and housing; the 12 V input protection; the U17 option (500 kHz variant or the 5.6 V
-feed); the inductor value; the U22 headroom and the U21 capacitor. Each has its options in section 9 and the register.
+feed); the inductor value; the U22 headroom and the U21 capacitor; and the load the header J2 may draw from 3V3D, which no document sets (the
+model carries a 100 mA allowance of its own, finding P13). Each has its options in section 9 and the register.
 
 ## 1.1 Every check against its limit
 
@@ -57,8 +58,9 @@ with `kicad-cli`) and the stored datasheet figures of the models; a test stops t
 model depends on differs. The worst case of every check is over the 12 V range ({{fact:v_min}} to {{fact:v_max}} V), the switching
 frequency, the reference and divider tolerances and their temperature coefficient, the inductor tolerance (+-20 %), the
 capacitor tolerance, class and DC bias (the vendor's curve for the 10 uF part; capacitors with no curve count nothing in a
-minimum), and the part's own temperature: the local temperature of `local_temperature.csv`, the ambient plus the board's
-heating plus the part's own. Limits are cited with their datasheet and page; the system limits are those of the
+minimum), and the part's own temperature: the local temperature of `local_temperature.csv`: at the hot end the ambient plus the board's
+heating plus the part's own; at the cold end the ambient minimum itself (0 C, goal -40 C), because the board is switched on at
+that temperature and has not yet heated. Limits are cited with their datasheet and page; the system limits are those of the
 requirements.
 
 {{table:limits_used.csv}}
@@ -74,6 +76,8 @@ tens of percent; the buck efficiency is read from graphs; tON_MIN of the LMR5142
 Every load row is a part of today's netlist with a datasheet page, typical and maximum ({{fact:n_load_rows}} rows: {{fact:n_load_how}}).
 The QPA9501 (U14) is the exception: its sheet gives the supply current only at 22 dBm average, not at the required
 TX power (24.4 dBm), so its row is unknown and the 22 dBm figure is carried as a floor. Totals are reported with and without it.
+The header J2 (pins 13 and 15 are 3V3D) has no datasheet load: the model carries a 100 mA allowance, which enters the 3V3D, U25
+and 3V8 loads and the dissipation. It is a number the analysis chose, not a limit: please set it (finding P13).
 
 {{table:rails.csv}}
 
@@ -153,6 +157,15 @@ The lines that are a finding beyond the cooling of T1:
 
 # 8. The 12 V input
 
+The hot plug is a simulated circuit: the adapter, its lead and the capacitors behind the jack. It is committed as a netlist and
+an LTspice schematic that describe the same circuit (`sim/hotplug_input.cir` and `.asc` for the whole input, `hotplug_jack.cir` and
+`.asc` for C64 alone), and a test compares the two and integrates the netlist again (LTspice itself is not installed here, so
+neither file has been run in it). The model parts stand for these parts of the power sheet:
+
+![The power sheet of the 2-RX schematic, with the parts of the hot-plug circuit boxed](build/sch_power.png){width=90%}
+
+{{table:hotplug_parts.csv}}
+
 ![A hot plug's peak against the ratings on the 12 V input](build/hotplug.png){width=70%}
 
 The derated capacitance on the 12 V rail is {{fact:rail_worst_uf}} uF at the worst case ({{fact:rail_typ_uf}} uF typical) against the
@@ -169,7 +182,7 @@ Options for the register (each a sizing window; the part choice is yours):
 
 # 9. Findings
 
-The five seeded findings P1, P2, P4, P6 and P9 are answered; P10 to P12 are new; T1 to T6 come from the temperature audit.
+The five seeded findings P1, P2, P4, P6 and P9 are answered; P10 to P13 are new; T1 to T6 come from the temperature audit.
 The full text, evidence and options of each are in `docs/findings.md`.
 
 {{table:findings.csv}}

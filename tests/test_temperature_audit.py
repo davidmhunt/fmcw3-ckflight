@@ -229,6 +229,7 @@ def test_local_temperature_has_every_refdes_and_the_columns_the_models_read(loc,
         assert c in r
     for ref, v in loc.items():
         assert num(v["t_local_min_c"]) < num(v["t_local_typ_max_c"]) <= num(v["t_local_max_c"]) + 1e-9, ref
+        assert num(v["t_local_min_c"]) == 0.0 <= num(v["t_local_typ_min_c"]), ref
 
 
 def test_local_temperature_against_the_thermal_files(loc):
@@ -240,7 +241,8 @@ def test_local_temperature_against_the_thermal_files(loc):
         t = tj["cases"]["typ"]["by_ambient"]["required"][ref]["tj_c"]
         assert num(loc[ref]["t_local_max_c"]) == pytest.approx(w, abs=0.06), ref
         assert num(loc[ref]["t_local_typ_max_c"]) == pytest.approx(t, abs=0.06), ref
-        assert num(loc[ref]["t_local_min_c"]) == pytest.approx(0.0 + (t - 70.0), abs=0.06), ref
+        assert num(loc[ref]["t_local_typ_min_c"]) == pytest.approx(0.0 + (t - 70.0), abs=0.06), ref
+        assert num(loc[ref]["t_local_min_c"]) == 0.0, ref                # the cold corner is the ambient minimum, no heating
         assert loc[ref]["hot"] == "yes"
     # a part that is not in the hot list sits at least at the board average above the ambient and below the hottest plate
     avg_w = tj["cases"]["worst"]["board_avg_rise_c"]
@@ -255,6 +257,8 @@ def test_local_temperature_against_the_thermal_files(loc):
     for ref in ("C1", "U14"):
         assert num(loc[ref]["t_goal_max_c"]) - num(loc[ref]["t_local_max_c"]) == pytest.approx(85 - 70, abs=0.15)
         assert num(loc[ref]["t_local_min_c"]) - num(loc[ref]["t_goal_min_c"]) == pytest.approx(0 - (-40), abs=0.15)
+        assert num(loc[ref]["t_local_typ_min_c"]) - num(loc[ref]["t_goal_typ_min_c"]) == pytest.approx(0 - (-40), abs=0.15)
+        assert num(loc[ref]["t_goal_min_c"]) == -40.0
 
 
 def test_local_temperature_of_a_cold_part_matches_the_plate_function_of_the_thermal_model(ta, loc):

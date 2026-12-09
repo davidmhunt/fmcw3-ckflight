@@ -124,7 +124,7 @@ bw, bt = budget["with_floor"]["max"], budget["with_floor"]["typ"]
 bwk, btk = budget["known"]["max"], budget["known"]["typ"]
 hp = inp["hot_plug"]["headline"]
 ic = inp["input_capacitance"]
-rated = [r for r in audit if r["ambient_only_70c"] != "n/a"]  # the lines that carry a temperature rating
+rated = [r for r in audit if r["rated_min_c"] != ""]  # the lines that carry a temperature rating (not mechanical, not unrated)
 n_lines = len(audit)
 n_rated = len(rated)
 aud = {
@@ -388,6 +388,45 @@ def chart_hotplug():
     save(fig, "hotplug.png")
 
 
+HOTPLUG_REFS = ["CON2", "FB11", "C64", "C60", "C61", "C62", "C70", "C71", "C89"]
+
+
+def chart_sheet():
+    """The power sheet of the KiCad schematic with the parts of the hot-plug circuit boxed (the circuit of
+    sim/hotplug_input.asc: each capacitor is the refdes boxed, the adapter lead and contact sit behind CON2). The crop is made
+    from the headless PDF export (kicad-cli sch export pdf), as in analysis/17_rf_chain."""
+    import importlib.util
+    from matplotlib.patches import Rectangle
+    p13 = REPO / "analysis" / "13_parts_final"
+    spec = importlib.util.spec_from_file_location("par13_sch_geom", p13 / "sch_geom.py")
+    sg = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = sg
+    spec.loader.exec_module(sg)
+    proj = sg.Project(REPO / "kicad" / "fmcw3.kicad_sch", BUILD / "geom" / "pdf_2rx")
+    inst = next(i for i in proj.instances if i.name == "power")
+    boxes = [b for b in proj.placed() if b.instance.path == inst.path and b.ref in HOTPLUG_REFS]
+    missing = sorted(set(HOTPLUG_REFS) - {b.ref for b in boxes})
+    if missing:
+        raise SystemExit(f"error: 31_power/figures.py: {missing} are not on the power sheet")
+    page = proj.pdf_page(inst)
+    img = plt.imread(str(proj.render(page)))
+    h, w = img.shape[:2]
+    pw, ph = proj.paper_mm(inst)
+    k = w / pw
+    m = 12.0
+    x0, y0 = max(min(b.box[0] for b in boxes) - m, 0.0), max(min(b.box[1] for b in boxes) - m, 0.0)
+    x1, y1 = min(max(b.box[2] for b in boxes) + m, pw), min(max(b.box[3] for b in boxes) + m, ph)
+    fig, ax = plt.subplots(figsize=(11.0, max(3.0, min(7.0, 11.0 * (y1 - y0) / (x1 - x0)))))
+    ax.imshow(img[int(y0 * k):int(y1 * k), int(x0 * k):int(x1 * k)])
+    for b in boxes:
+        a, b_, c, d_ = b.box
+        ax.add_patch(Rectangle(((a - x0) * k - 5, (b_ - y0) * k - 5), (c - a) * k + 10, (d_ - b_) * k + 10, fill=False, ec=RED, lw=1.6))
+    ax.set_title("Power sheet of the 2-RX schematic, boxed: " + ", ".join(HOTPLUG_REFS), fontsize=10, color="#333333")
+    ax.axis("off")
+    fig.tight_layout()
+    save(fig, "sch_power.png")
+
+
 # --------------------------------------------------------------------------------------------- tables
 def judge(margin, scale, tight=0.10):
     """Result word: Gap below the limit, Marginal inside `tight` of it (of `scale`), Meets otherwise."""
@@ -587,6 +626,13 @@ def tables():
     orows.append(opt("U17 fed from 5V6, 33 uH", U17_FIX_5V6, "1V0",
                      f"adds {o['1V0']['fed_from_5v6']['added_load_on_5v6_a']['max'] * 1000:.0f} mA to 5V6; enable pin moves too"))
     write("options_bucks.csv", ["Option", "Rail", "On-time at worst", "Ripple", "Peak max (A)", "Fault at current limit max", "Note"], orows)
+    write("hotplug_parts.csv", ["Model part (hotplug_input.asc)", "Stands for", "Value"], [
+        ["V1", "The adapter behind the jack CON2, stepped to its highest voltage", f"{F['v_max']} V"],
+        ["Lcable", "The adapter's lead (assumed, not on file)", "1 uH (0.5 to 2 uH)"],
+        ["Rcable", "The lead and the jack contact of CON2 (assumed, not on file)", "0.1 ohm (0.03 to 0.4 ohm)"],
+        ["C64", "10 uF 25 V X5R at the jack, before the bead FB11 (the jack node alone)", "charge table of the vendor curve"],
+        ["C60, C61, C62, C70, C71", "10 uF 25 V X5R behind FB11 (the bead is ignored in the lumped input)", "charge table each"],
+        ["C89", "1 uF 50 V X5R behind FB11", "constant"]])
     ip = inp["options"]
     write("options_input.csv", ["Option", "Reverse", "Over-voltage", "Hot plug", "Cost to the U21 headroom", "Sizing"],
           [[ip[k]["what"][:80], ip[k]["reverse"][:60], ip[k]["over_voltage"][:60],
@@ -601,7 +647,7 @@ def tables():
     write("cannot_show.csv", ["What cannot be shown", "Why"],
           [[c.split(":")[0][:100], c.split(":", 1)[-1].strip()[:240]] if ":" in c else [c[:100], ""] for c in cs])
     # findings of this analysis
-    ids = ["P1", "P2", "P4", "P6", "P9", "P10", "P11", "P12", "T1", "T2", "T3", "T4", "T5", "T6"]
+    ids = ["P1", "P2", "P4", "P6", "P9", "P10", "P11", "P12", "P13", "T1", "T2", "T3", "T4", "T5", "T6"]
     write("findings.csv", ["ID", "Status", "Sev", "What"], [[i, register[i]["status"], register[i]["severity"], register[i]["what"]]
                                                            for i in ids if i in register])
 
@@ -630,7 +676,8 @@ def deck():
                        "destroys them. Recommendation: reverse protection, a TVS and a bulk capacitor at the jack."],
         ["Decision 3", "The 1.0 V buck folds back at its minimum on-time. Recommendation: the 500 kHz variant for that converter, or feed it from 5.6 V."],
         ["Decision 4", "Regulator margins: the 5 V regulator has no headroom at the worst case and U21 lacks capacitance. "
-                       "Recommendation: settle after the PA current at the required power is measured."],
+                       "Recommendation: settle after the PA current at the required power is measured. Also state what the 16-pin header may "
+                       "draw from 3.3 V digital: 100 mA is assumed here (P13)."],
         ["Recommendation", "Hold the findings as they stand; the design review takes them with the options, and no schematic changes in this analysis."]],
         "sources": "analysis/31_power (README); docs/findings.md"})
 
@@ -691,7 +738,7 @@ def deck():
                     f"{F['worst_outside']} at the worst case. At the ambient alone, {F['amb_inside']} of {F['n_rated']} are inside {F['t_cold']} to {t_hot} C."],
         ["Why", "The local temperature is the ambient plus the board's heating plus the part's own; X5R ends at 85 C, most ICs at 85 to 125 C."],
         ["Evidence", f"The goal range ({F['t_cold_goal']} to {F['t_hot_goal']} C) fails on {F['goal_outside']} lines alone: the DC jack, "
-                     "the switches, the IF amplifier U45 and the crystal Y1 (the lines of the audit). U45 is commercial grade (0 to 70 C)."],
+                     "the SD card socket, the switches, the IF amplifier U45 and the crystal Y1 (the lines of the audit). U45 is commercial grade (0 to 70 C)."],
         ["Options", "Cooling (the first item) fixes the count. For U45 the industrial grade of the same op-amp; for the crystal a sheet option rated -40 to 85 C."],
         ["Recommendation", "Take the cooling decision; order the industrial U45 and ask for the crystal's -40 to 85 C option."],
         ["Status", "Open: findings T1 to T6."]],
@@ -779,7 +826,7 @@ def deck():
         ["Output ripple of the bucks", f"{max(bs[r]['dv_worst_mv'] for r in RAILS):.1f} mV worst case", "the loads' view is the supply-noise analysis"],
         ["FB11 bead current", f"{i12_min_w:.2f} A at the worst case", f"rated {F['fb11_rating']} A"],
         ["12 V jack current", f"{i12_min_w:.2f} A", "rated 5 A"],
-        ["Capacitor voltage on the 12 V rail (DC)", f"{V_MAX} V applied", f"{F['cap_v']} V rated; the converter sheet asks for twice the input, {2 * V_MAX:.1f} V"]],
+        ["Capacitor voltage on the 12 V rail (DC)", f"{V_MAX:.1f} V applied", f"{F['cap_v']} V rated; the converter sheet asks for twice the input, {2 * V_MAX:.1f} V"]],
         "tag": TAG_12V, "sources": "analysis/31_power/sim/{bucks,regulators,loads,input12v}.json; datasheets named in the backup tables"})
     add2("risks", {"layout": "table", "title": "Risks and actions: open items and who owns them", "size": 12, "max_h": 5.2,
                    "widths": [4.4, 1.3, 6.9], "head": ["Item", "Owner", "What closes it, and when"], "fill": {1: {"you": "orange", "analysis": "neutral"}}, "rows": [
@@ -858,7 +905,7 @@ def deck():
 
 def main():
     BUILD.mkdir(exist_ok=True)
-    chart_tj(), chart_pa(), chart_ontime(), chart_ripple(), chart_headroom(), chart_caps(), chart_hotplug()
+    chart_tj(), chart_pa(), chart_ontime(), chart_ripple(), chart_headroom(), chart_caps(), chart_hotplug(), chart_sheet()
     tables()
     slides = deck()
     header = "# Written by figures.py from the model results; edit figures.py, not this file.\n"

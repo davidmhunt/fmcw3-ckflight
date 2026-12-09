@@ -25,7 +25,8 @@ slides:
   - - Decision 3
     - 'The 1.0 V buck folds back at its minimum on-time. Recommendation: the 500 kHz variant for that converter, or feed it from 5.6 V.'
   - - Decision 4
-    - 'Regulator margins: the 5 V regulator has no headroom at the worst case and U21 lacks capacitance. Recommendation: settle after the PA current at the required power is measured.'
+    - 'Regulator margins: the 5 V regulator has no headroom at the worst case and U21 lacks capacitance. Recommendation: settle after the PA current at the required power is measured. Also state what the
+      16-pin header may draw from 3.3 V digital: 100 mA is assumed here (P13).'
   - - Recommendation
     - Hold the findings as they stand; the design review takes them with the options, and no schematic changes in this analysis.
   sources: analysis/31_power (README); docs/findings.md
@@ -72,7 +73,7 @@ slides:
     title: Parts inside their rated range
     why: At the ambient alone, almost all are inside
     boards:
-      text: 59 of 86 outside, typical
+      text: 59 of 85 outside, typical
     change: Gap
     bought:
       text: Slide 8
@@ -259,11 +260,12 @@ slides:
   tag: Requirement 5
   rows:
   - - Finding
-    - 59 of 86 rated BOM lines are outside their range at the typical local temperature and all 85 at the worst case. At the ambient alone, 84 of 86 are inside 0 to 70 C.
+    - 59 of 85 rated BOM lines are outside their range at the typical local temperature and all 85 at the worst case. At the ambient alone, 84 of 85 are inside 0 to 70 C.
   - - Why
     - The local temperature is the ambient plus the board's heating plus the part's own; X5R ends at 85 C, most ICs at 85 to 125 C.
   - - Evidence
-    - 'The goal range (-40 to 85 C) fails on 5 lines alone: the DC jack, the switches, the IF amplifier U45 and the crystal Y1 (the lines of the audit). U45 is commercial grade (0 to 70 C).'
+    - 'The goal range (-40 to 85 C) fails on 5 lines alone: the DC jack, the SD card socket, the switches, the IF amplifier U45 and the crystal Y1 (the lines of the audit). U45 is commercial grade (0 to
+      70 C).'
   - - Options
     - Cooling (the first item) fixes the count. For U45 the industrial grade of the same op-amp; for the crystal a sheet option rated -40 to 85 C.
   - - Recommendation
@@ -465,7 +467,7 @@ slides:
     - 1.02 A
     - rated 5 A
   - - Capacitor voltage on the 12 V rail (DC)
-    - 12.600000000000001 V applied
+    - 12.6 V applied
     - 25 V rated; the converter sheet asks for twice the input, 25.2 V
   tag: Requirement 6
   sources: analysis/31_power/sim/{bucks,regulators,loads,input12v}.json; datasheets named in the backup tables

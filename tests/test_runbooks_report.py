@@ -48,6 +48,10 @@ def test_every_run_command_is_in_its_runbook():
         script = re.findall(r"[\w/.-]+\.(?:py|sh)\b", r["command"])
         assert script, r
         key = script[0].replace("pytest ", "")
+        if not (ROOT / key).exists() and r["folder"] == "12_rail_loads":
+            # the command was recorded by par-19; ana-01 retired the folder and removed its test file: the runbook says so
+            assert Path(key).stem in text and "removed" in text, f"{r['folder']}: {r['command']}"
+            continue
         assert key in text or Path(key).name in text, f"{r['folder']}: {r['command']}"
 
 

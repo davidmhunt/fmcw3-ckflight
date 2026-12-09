@@ -192,6 +192,9 @@ def parse_asc(text):
     for s, kind, pa, pb in pins:
         val = s["value"]
         if kind != "V":
-            val = float(val)
+            try:
+                val = float(val)
+            except ValueError:                  # an expression (a charge table, ana-01 hotplug_circuit.py): kept as text
+                pass
         elems[s["name"]] = (kind, net(pa), net(pb), val)
     return elems, directive

@@ -1,0 +1,147 @@
+"""ana-01 (review fix): the hot-plug circuit of input12v.py as a netlist (.cir) and an LTspice schematic (.asc).
+
+The two files describe the same circuit (compared by reading the .asc back from its geometry); the values are the model's
+(input12v.py: Vin, the assumed cable L and R, the least-capacitance corner); the capacitor refdes are parts of the KiCad
+netlist with the values the model depends on; and the .cir, integrated here with a second method (voltage and current as
+states, the capacitance read from the charge table of the file), gives the first peak of the model's RK4.
+"""
+import importlib
+import math
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+HERE = ROOT / "analysis" / "31_power"
+
+
+@pytest.fixture(scope="module")
+def hp():
+    names = ("netlist", "limits", "bucks", "loads", "currents", "consumers", "vccint", "input12v", "passives_asc", "hotplug_circuit")
+    saved = {n: sys.modules.pop(n) for n in names if n in sys.modules}
+    sys.path.insert(0, str(HERE))
+    sys.path.insert(0, str(ROOT / "tools"))
+    try:
+        mod = importlib.import_module("hotplug_circuit")
+    finally:
+        sys.path.remove(str(HERE))
+        sys.path.remove(str(ROOT / "tools"))
+        sys.path[:] = [p for p in sys.path if p != str(ROOT / "analysis" / "17_rf_chain")]
+    yield mod
+    for n in names:
+        sys.modules.pop(n, None)
+    sys.modules.update(saved)
+
+
+def _files(hp, key):
+    cir, asc = hp.paths(key)
+    return cir.read_text(), asc.read_text()
+
+
+@pytest.mark.parametrize("key", ["jack", "input"])
+def test_the_committed_files_are_what_the_generator_writes(hp, key):
+    cir, asc = _files(hp, key)
+    assert cir == hp.cir_text(key) and asc == hp.asc_text(key)
+
+
+@pytest.mark.parametrize("key", ["jack", "input"])
+def test_netlist_and_schematic_describe_the_same_circuit(hp, key):
+    cir, asc = _files(hp, key)
+    from passives_asc import parse_asc
+    from_cir, tran_cir = hp.parse_cir(cir)
+    from_asc, tran_asc = parse_asc(asc)
+    assert set(from_cir) == set(from_asc) and len(from_cir) >= 4
+    for name, (kind, n1, n2, val) in from_cir.items():
+        k2, m1, m2, v2 = from_asc[name]
+        assert k2 == kind, name
+        # a resistor, inductor or capacitor has no polarity here; the source and the grounded capacitors are read in order
+        assert {n1, n2} == {m1, m2}, name
+        assert str(v2) == val or (isinstance(v2, float) and v2 == pytest.approx(float(val), rel=1e-5)), name
+    assert tran_cir.split() == tran_asc.split() and tran_cir.startswith(".tran")
+    # the topology: source - L - R - node, every capacitor from the node to ground
+    assert from_cir["V1"][1:3] == ("src", "0") and {from_cir["Lcable"][1], from_cir["Lcable"][2]} == {"src", "a"}
+    assert {from_cir["Rcable"][1], from_cir["Rcable"][2]} == {"a", "node"}
+    assert all(v[1:3] == ("node", "0") for k, v in from_cir.items() if k[0] == "C")
+
+
+def test_the_values_are_the_models_and_the_refdes_are_parts_of_the_kicad_netlist(hp):
+    I = hp.I
+    assert I.check_expected() == []
+    for key, spec in hp.CIRCUITS.items():
+        els, _ = hp.parse_cir(hp.paths(key)[0].read_text())
+        assert float(re.search(r"PULSE\(0 (\S+) ", els["V1"][3]).group(1)) == pytest.approx(I.VIN_MAX, rel=1e-5)
+        assert float(els["Lcable"][3]) == pytest.approx(I.ASSUME["l_central_uh"] * 1e-6, rel=1e-5)
+        assert float(els["Rcable"][3]) == pytest.approx(I.ASSUME["r_central_ohm"], rel=1e-5)
+        caps = {k for k in els if k[0] == "C"}
+        assert caps == set(spec["curve"]) | set(spec["flat"])
+        for ref in caps:
+            assert ref in I.NL.comps and I.NL.comps[ref]["value"] in ("10u", "1u")
+        for ref in spec["curve"]:
+            assert I.NL.comps[ref]["mpn"] == I.B.BIAS_CURVE_MPN and I.NL.comps[ref]["value"] == "10u"
+        for ref in spec["flat"]:
+            assert float(els[ref][3]) == pytest.approx(1e-6 * 0.9 * (1 - I.B.X5R_TCC), rel=1e-4)
+    # the jack node is C64 alone, the one on the jack side of FB11
+    assert hp.CIRCUITS["jack"]["curve"] == ["C64"] and I.NL.byref["C64"]["1"] == I.NL.byref["FB11"]["1"]
+
+
+def _table(text):
+    nums = [float(x) for x in re.search(r"Q=table\(x,([^)]*)\)", text).group(1).split(",")]
+    return nums[0::2], nums[1::2]
+
+
+def _slope(xs, qs, v):
+    """dQ/dv of the piecewise-linear table (what LTspice's table() gives for the capacitance of Q=...)."""
+    if v >= xs[-1]:
+        return (qs[-1] - qs[-2]) / (xs[-1] - xs[-2])
+    k = max(1, next(i for i, x in enumerate(xs) if x > v))
+    return (qs[k] - qs[k - 1]) / (xs[k] - xs[k - 1])
+
+
+def _peak_from_cir(text):
+    """Second method: integrate the file as written (semi-implicit Euler on i and v, C(v) the sum of the slopes of the Q tables
+    and of the plain capacitors), returning the first peak of the node voltage."""
+    from_cir = {}
+    for line in text.splitlines():
+        t = line.split(None, 3)
+        if t and not t[0].startswith(("*", ".")):
+            from_cir[t[0]] = t
+    vin = float(re.search(r"PULSE\(0 (\S+)", from_cir["V1"][3]).group(1))
+    l, r = float(from_cir["Lcable"][3]), float(from_cir["Rcable"][3])
+    tabs = [_table(v[3]) for k, v in from_cir.items() if k[0] == "C" and "table" in v[3]]
+    flat = sum(float(v[3]) for k, v in from_cir.items() if k[0] == "C" and "table" not in v[3])
+    c0 = sum(_slope(*t, 0.0) for t in tabs) + flat
+    dt = 2 * math.pi * math.sqrt(l * c0) / 4000
+    v = i = peak = 0.0
+    for _ in range(2_000_000):
+        i += dt * (vin - r * i - v) / l
+        c = sum(_slope(*t, v) for t in tabs) + flat
+        v += dt * i / c
+        if v > peak:
+            peak = v
+        elif v < 0.98 * peak and peak > vin:
+            break
+    return peak
+
+
+@pytest.mark.parametrize("key", ["jack", "input"])
+def test_integrating_the_netlist_gives_the_first_peak_of_the_model(hp, key):
+    I = hp.I
+    spec = hp.CIRCUITS[key]
+    node = I.Node(10.0 * len(spec["curve"]), 1.0 * len(spec["flat"]), hp.corner_scale())
+    want = I.hot_plug(node, I.VIN_MAX, I.ASSUME["l_central_uh"] * 1e-6, I.ASSUME["r_central_ohm"])["v_peak"]
+    got = _peak_from_cir(hp.paths(key)[0].read_text())
+    assert got == pytest.approx(want, rel=0.03), (key, got, want)
+    assert got > 25.0                       # the headline: past the 25 V of the capacitors
+
+
+def test_the_charge_table_is_the_models_curve(hp):
+    I = hp.I
+    xs, qs = _table(hp.paths("jack")[0].read_text())
+    node = I.Node(10.0, 0.0, hp.corner_scale())
+    assert xs == [float(v) for v in hp.Q_GRID_V]
+    for x, q in zip(xs, qs):
+        assert q == pytest.approx(node.q_of_v(x), rel=1e-5, abs=1e-12)
+    # the small-signal capacitance at 12 V is the curve's: about 18 % of 10 uF (the 82 % loss of the review) at the corner
+    assert (qs[13] - qs[11]) / 2 == pytest.approx(10e-6 * 0.9 * 0.85 * (1 + I.B.bias_change(12.0)), rel=0.1)

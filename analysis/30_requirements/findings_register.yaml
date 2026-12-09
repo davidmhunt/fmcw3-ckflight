@@ -106,6 +106,14 @@ findings:
     answered_by: ana-01 (loads, step 1); ana-03 (power at the SMA)
     options: "Qorvo's evaluation-board data or a bench measurement at 24.4 dBm; then recompute the 5V6 rail, U22, the PA junction and the 12 V current"
     status: open
+  - id: P13
+    board: 2-RX
+    severity: C
+    what: What the 2x8 header J2 may draw from 3V3D (pins 13 and 15) is not specified; the analysis carries a 100 mA allowance that the user has not set
+    evidence: "ana-01 step 1 (currents.py, row J2). A header pin has no datasheet load and the design does not say what is plugged in, so the agent used a stated allowance of 100 mA (about 5 % of the 2 A rating of U25, the LD39200 that makes 3V3D). It adds 100 mA to the 3V3D load, to U25's dissipation and to the 3V8 buck load, and so to the worst-case rail sums, the thermal model and the 12 V current. The limit is the user's to set, not the analysis's"
+    answered_by: the user sets the J2 load limit (a requirement for limits.yaml), then ana-01's models are rerun
+    options: "Keep 100 mA; state a different current (0 mA if the header is only for programming or test); or state what is plugged in and use its datasheet"
+    status: open
   - id: R1
     board: 2-RX
     severity: B

@@ -19,7 +19,10 @@ Outputs
 Local temperature (the user, 2026-12-03): ambient plus the board's heating plus the part's own heating.
   t_local_max_c = ambient maximum (70 C) + the rise at the part in the WORST case of thermal.py (maximum powers, L2 and L5 copper
                   only, h = 10 W/m^2 K).
-  t_local_min_c = ambient minimum (0 C) + the rise at the part in the TYPICAL case (the lowest power the model has).
+  t_local_min_c = ambient minimum (0 C): the board is switched on at that temperature and no heating has built up yet, so the
+                  part is at the ambient (t_goal_min_c = -40 C likewise). The cold corner of every later check is this number.
+  t_local_typ_min_c = 0 C + the rise at the part in the TYPICAL case (steady state at the cold ambient; informational, t_goal_typ_min_c
+                  at -40 C).
   The rise is linear in the ambient (constant film coefficient), so the ambient enters as an addend.
   A part of the hot list of thermal.py (PARTS) takes its junction temperature (self heating included); every other part takes the
   plate temperature at its position (board average plus every hot part's coupling at its distance): the self heating of a part
@@ -557,14 +560,16 @@ def local_rows(nl, rises):
     for ref in sorted(nl.comps, key=lambda r: (_fam(r), int(re.sub(r"\D", "", r) or 0), r)):
         d = rises[ref]
         hot = d["hot"]
-        t_min = T_COLD + (d["tj_typ"] if hot else d["plate_typ"])
+        t_typ_min = T_COLD + (d["tj_typ"] if hot else d["plate_typ"])      # steady state at the cold ambient, typical rise
         t_max = T_HOT + (d["tj_worst"] if hot else d["plate_worst"])
         rows.append(dict(refdes=ref, hot="yes" if hot else "no", x_mm=d["x"], y_mm=d["y"],
-                         t_local_min_c=round(t_min, 1), t_local_max_c=round(t_max, 1),
+                         t_local_min_c=T_COLD, t_local_max_c=round(t_max, 1),       # cold: the board switched on at the minimum ambient
+                         t_local_typ_min_c=round(t_typ_min, 1),
+                         t_goal_typ_min_c=round(T_COLD_GOAL + (d["tj_typ"] if hot else d["plate_typ"]), 1),
                          t_local_typ_max_c=round(T_HOT + (d["tj_typ"] if hot else d["plate_typ"]), 1),
                          t_plate_min_c=round(T_COLD + d["plate_typ"], 1), t_plate_typ_max_c=round(T_HOT + d["plate_typ"], 1),
                          t_plate_worst_max_c=round(T_HOT + d["plate_worst"], 1),
-                         t_goal_min_c=round(T_COLD_GOAL + (d["tj_typ"] if hot else d["plate_typ"]), 1),
+                         t_goal_min_c=T_COLD_GOAL,
                          t_goal_max_c=round(T_HOT_GOAL + (d["tj_worst"] if hot else d["plate_worst"]), 1)))
     return rows
 
@@ -580,7 +585,7 @@ AUDIT_COLS = ["board", "line_refs", "n", "class", "role", "mpn", "manufacturer",
               "i_ratio_70c", "i_ratio_worst",
               "i_basis", "flags", "finding"]
 LOCAL_COLS = ["refdes", "hot", "x_mm", "y_mm", "t_local_min_c", "t_local_max_c", "t_local_typ_max_c", "t_plate_min_c",
-              "t_plate_typ_max_c", "t_plate_worst_max_c", "t_goal_min_c", "t_goal_max_c"]
+              "t_plate_typ_max_c", "t_plate_worst_max_c", "t_goal_min_c", "t_goal_max_c", "t_local_typ_min_c", "t_goal_typ_min_c"]
 DIEL_DC_CURVE = {"CL21A106KAYNNNE"}           # the only vendor DC-bias curve on file (dcbias_cl21a106.csv)
 
 
@@ -635,7 +640,6 @@ def build(nl=None):
         t_min = T_COLD
         t_typ = max(judged(r, "typ_max") for r in refs)
         t_max = judged(hottest, "max")
-        t_local_min = T_COLD + min(rises[r]["tj_typ" if rises[r]["hot"] else "plate_typ"] for r in refs)
         hot_refs = [r for r in refs if r in TH.PARTS]
         tj_limit = TH.PARTS[hot_refs[0]]["tj_limit"][0] if hot_refs else None
         tj_worst = max((T_HOT + rises[r]["tj_worst"] for r in hot_refs), default=None)
@@ -646,8 +650,8 @@ def build(nl=None):
                    lcsc=ln["lcsc"], rated_min_c=lo, rated_max_c=hi, rated_kind=kind, rating_source=src, rating_page=page,
                    rating_basis=basis, grade=grade, rating_note=note, hottest_ref=hottest, tj_limit_c=tj_limit)
         row["class"] = ln["class"]
-        row.update(t_local_min_c=round(t_local_min, 1), t_local_typ_max_c=round(t_typ, 1), t_local_max_c=round(t_max, 1),
-                   t_goal_min_c=round(T_COLD_GOAL + (t_local_min - T_COLD), 1),
+        row.update(t_local_min_c=T_COLD, t_local_typ_max_c=round(t_typ, 1), t_local_max_c=round(t_max, 1),
+                   t_goal_min_c=T_COLD_GOAL,
                    t_goal_max_c=round(T_HOT_GOAL + (t_max - T_HOT), 1))
         flags = []
         if ln["class"] == "mechanical":

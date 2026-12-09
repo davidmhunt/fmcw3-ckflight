@@ -18,6 +18,7 @@ them).
 ./run python3 analysis/31_power/thermal.py --check
 ./run python3 analysis/31_power/temperature_audit.py --check
 ./run python3 analysis/31_power/input12v.py --check
+./run python3 analysis/31_power/hotplug_circuit.py --check
 ```
 
 Order matters: each step reads the `sim/` file of the one before. `temperature_audit.py` writes `local_temperature.csv`, which
@@ -34,7 +35,9 @@ tables, `facts.json`) and `deck.yaml` (at most 25 slides, `standard: design-revi
 
 ## Simulations and models
 
-There is no circuit simulation and no `.asc`, `.cir` or `.net` file here: each step is a Python model.
+Each step is a Python model. The one simulated circuit, the hot plug of the 12 V input (step 10), is also committed as a
+SPICE netlist and an LTspice schematic (`sim/hotplug_jack.cir`, `.asc`, `sim/hotplug_input.cir`, `.asc`), written by
+`hotplug_circuit.py`; LTspice is not installed here, so they have not been run in it.
 
 1. **Netlist** (`netlist.py`). `kicad-cli sch export netlist` of `kicad/fmcw3.kicad_sch`, headless, parsed into parts
    (value, MPN, LCSC number, sheet) and nets. Every other module reads its part values and connections from it.
@@ -115,7 +118,8 @@ There is no circuit simulation and no `.asc`, `.cir` or `.net` file here: each s
    change with the rated against the applied voltage, the resistor power against its rating at the local temperature and the
    TCR of the dividers and current-setting resistors, the bead and inductor current rating at temperature, and the verdicts
    (ambient only, typical, worst case, goal ambient). Writes `temperature_audit.csv`, `local_temperature.csv` (every refdes:
-   ambient + board rise + hot-part coupling + junction rise, min and max, typical and worst) and, with `--geom`
+   ambient + board rise + hot-part coupling + junction rise at the hot end; the cold end `t_local_min_c` is the ambient
+   minimum, 0 C, with no heating (switch-on), and `t_local_typ_min_c` the steady state at 0 C) and, with `--geom`
    (`./run --native python3 -I analysis/31_power/temperature_audit.py --geom`, pcbnew read only),
    `sim/part_positions.json`. The junction of a regulator is the board under it (`bucks.plate_hot`) plus p x theta, since the
    local temperature of a hot part already holds its own rise. Lines outside the range, commercial parts and lines with no
@@ -134,6 +138,11 @@ There is no circuit simulation and no `.asc`, `.cir` or `.net` file here: each s
     (series Schottky, series P-FET, TVS, fuse, an electrolytic damper by Middlebrook's rule, more ceramics), each as a
     sizing window with its effect on the checks and on the U21 headroom; the part choice is the user's.
     - `./run python3 analysis/31_power/input12v.py --check` (`--show`). Writes `sim/input12v.json` (about 3 s; no numpy).
+    - `./run python3 analysis/31_power/hotplug_circuit.py [--check]` writes the netlist and the LTspice schematic of the hot-plug
+      circuit (the adapter V1, the lead Lcable and Rcable, the capacitors C64, C60, C61, C62, C70, C71 as charge tables of the
+      vendor curve and C89 constant). `tests/test_hotplug_circuit.py` compares the two files, the model's values and the KiCad
+      refdes, and integrates the netlist again. The schematics `sim/hotplug_jack.asc` and `sim/hotplug_input.asc` open in
+      LTspice on the host (no `./run` mode opens them from this runbook).
     - The ring above 25 V uses the DC-bias curve held at its 25 V value (the curve ends at the rated voltage), and the charge
       is its integral: the peaks above 25 V are estimates good to tens of percent; that they exceed 25 V is not sensitive to it.
 
