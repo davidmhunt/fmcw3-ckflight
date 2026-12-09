@@ -17,6 +17,7 @@ data:
   - sim/timing.json
   - sim/facts.json
   - sim/netlist.json
+  - sim/ltspice_readback.json
 inputs:
   - "*.py"
   - bat54c_curves.csv

@@ -133,12 +133,14 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
   `sim/powerup_case.cir` with `sim/powerup_case.asc` (the board with the chosen fixes), `sim/port_all_case.cir` with `sim/port_all_case.asc` (the board with all three fixes),
   `sim/ldo_u22.cir` with `sim/ldo_u22.asc`, `sim/ldo_u23.cir` with `sim/ldo_u23.asc` and `sim/ldo_u24.cir` with `sim/ldo_u24.asc` (each adjustable regulator alone), `sim/tps_u21.cir` with `sim/tps_u21.asc` (U21 alone),
   `sim/ldo_fig23.cir` with `sim/ldo_fig23.asc` and `sim/ldo_fig24.cir` with `sim/ldo_fig24.asc` (the datasheet's test circuits), with the symbols `sim/seq_*.asy`. The test compares each pair element by element and node by node
-  with a Python re-reader of the schematic geometry; LTspice itself has not been asked to read the schematics back.
-  `circuits.py` writes the schematic from the netlist, and `--check` fails if a committed file differs. LTspice names a subcircuit instance `X` followed by the schematic's name, so a netlist LTspice
-  writes from the schematic differs from the committed one only by that prefix.
+  with a Python re-reader of the schematic geometry, and LTspice itself reads every `.asc` back: `circuits.py --ltspice` (sim image) has LTspice write the netlist of each schematic and compares it with the
+  `.cir` (elements, nodes, values, directives) into `sim/ltspice_readback.json`, with the sha256 of the files it read; the test fails when a file changed since. LTspice writes `X§` before a subcircuit
+  instance name, `µ` for `u`, a `;§pnba` pin comment and, for a diode symbol, `.model D D` with its `standard.dio` library: these are normalised before the comparison.
+  `circuits.py` writes the schematic from the netlist, and `--check` fails if a committed file differs.
 
 ```
 ./run uv run python analysis/32_sequencing/circuits.py --check
+./run --sim-batch python3 -u analysis/32_sequencing/circuits.py --ltspice       LTspice writes each netlist -> sim/ltspice_readback.json
 ./run --sim-gui ltspice analysis/32_sequencing/sim/ldo_u23.asc
 ```
 
@@ -160,7 +162,7 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
 
 ## Outputs
 
-- `sim/startup_inputs.json`, `sim/startup.json`, `sim/powerup.json`, `sim/options.json`, `sim/port.json`, `sim/timing.json`, `sim/facts.json`, `sim/netlist.json`: stored results (committed); `sim/facts.json` holds every verdict number with its unit and source. `freshness.sha256.json`: the inputs they were computed from. `port_rows.csv`: the three change-list rows.
+- `sim/startup_inputs.json`, `sim/startup.json`, `sim/powerup.json`, `sim/options.json`, `sim/port.json`, `sim/timing.json`, `sim/facts.json`, `sim/netlist.json`, `sim/ltspice_readback.json`: stored results (committed); `sim/facts.json` holds every verdict number with its unit and source. `freshness.sha256.json`: the inputs they were computed from. `port_rows.csv`: the three change-list rows.
 - `sim/*.cir`, `sim/*.asc`, `sim/*.asy`: the circuits, as above.
 - `build/`: figures, tables and `facts.json` (generated, gitignored). `writeup.md` and `deck.yaml`: the report text and the deck (25 slides, with Methods and a How to reproduce slide).
 - `reports/32_sequencing.pdf`, `.pptx`, `32_sequencing_ppt.pdf`: built, not committed. `docs/findings.md`: P3, P23 to P25 and N4 to N6 end here.
@@ -183,5 +185,5 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
 - The clamp diodes inside the LTC2292 are not specified: weak, typical and strong diodes bracket them.
 - The real ramp of 3V3D and the order at a sudden 12 V loss are not measured; they need the bench.
 - The LP5907 and LT6231 models are the vendor's files; their schematic symbols are drawn here as boxes.
-- The `.asc` files have not been opened in LTspice: the agreement with the `.cir` is shown by the Python re-reader of `circuits.py` (`read_asc`), not by LTspice writing the netlist back.
+- LTspice has read every `.asc` back (`sim/ltspice_readback.json`, 2026-12-09); before that the agreement rested on the Python re-reader alone, and the step 7 Log note saying LTspice had read them was wrong (audit A9).
 - `powerup_sim.py`, `chosen_sim.py`, `sequence.py`, `bat54c.py` and `passcheck.py` are also in `analysis/15_rx1_powerup` (copied, not moved; see that README); a test fails if the copies diverge.

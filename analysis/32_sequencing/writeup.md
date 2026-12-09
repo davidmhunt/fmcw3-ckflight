@@ -59,8 +59,10 @@ because it is inside the window either way (it would fail only if C97 kept under
 
 ## 2.1 The simulated circuits and their schematics
 
-Every simulated circuit has a netlist (`.cir`) and an LTspice schematic (`.asc`) that describe the same circuit; `tests/test_sequencing.py` compares them element by element and node by node,
-after a second reader of the schematic geometry (a Python re-reader of the `.asc` that joins pins and net labels as LTspice does; LTspice itself has not yet been asked to read these schematics back). Nine circuits are committed: the tree as built, with F3a and F4e, with all three fixes; U22, U23, U24 and U21 each alone; and the datasheet's Figures 23 and 24. The other runs are these circuits with other element values (corners, options, fix variants). The model part names are tied to the refdes of the KiCad schematic:
+Every simulated circuit has a netlist (`.cir`) and an LTspice schematic (`.asc`) that describe the same circuit, shown two ways. A Python re-reader of the `.asc` joins pins and net labels as LTspice does,
+and `tests/test_sequencing.py` compares its result with the `.cir` element by element and node by node. LTspice itself then read each committed `.asc` and wrote its netlist (`circuits.py --ltspice`, 2026-12-09):
+all nine equal their `.cir` in every element, node and value, once LTspice's own naming (`X§` before a subcircuit instance, `µ` for `u`) is normalised (`sim/ltspice_readback.json`, which the test checks against
+the files). Until then only the re-reader had been run; the step 7 note of the directive's Log that LTspice had read the schematics back was wrong. Nine circuits are committed: the tree as built, with F3a and F4e, with all three fixes; U22, U23, U24 and U21 each alone; and the datasheet's Figures 23 and 24. The other runs are these circuits with other element values (corners, options, fix variants). The model part names are tied to the refdes of the KiCad schematic:
 
 {{table:model_parts.csv}}
 
