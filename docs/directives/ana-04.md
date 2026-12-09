@@ -46,6 +46,17 @@ are answered in `docs/findings.md`.
    rate; ana-07 gives the stream), BP-24, BP-25 and BP-26 of `docs/board-parameters.md` set to
    this analysis's worst-case value with its source, and the moved models' old folders updated as the goal rule says
    (`11_board_1rx` keeps its change-list tools; `16_adc_2rx` keeps its routing study).
+   Of this step do here only the tests and the retiring of superseded folders; the deck, the
+   runbook and the records are steps 8 to 10 (split 2026-12-09 to keep each agent small).
+8. Review data and deck: `analysis/NN_name/review.yaml` for `tools/deckkit.py` (evaluations,
+   system picture, corners and anchor, checks with their three cases and limit types, decisions
+   with cost and consequence, risks), the chart functions, the writeup; iterate with
+   `--deck-only`, build the PDF once.
+9. Runbook and what-if: `run.py` on `tools/analysis_kit.py`, the README from the template with
+   three worked what-if examples and their output, the batch and GUI command of each simulated
+   circuit, `freshness.yaml`, the MANUAL index row.
+10. Records: `docs/findings.md` through its register file, the rows of
+   `docs/board-parameters.md` this directive names, and what it cannot show as findings.
 
 ## Acceptance
 - The IF gain and both corners are stated with one source-impedance model, and a test reproduces
@@ -76,3 +87,5 @@ are answered in `docs/findings.md`.
   records step.
 - 2026-12-08: the slide cap left the Acceptance (the user lifted it: "expanding it as needed");
   the deck is graded against docs/design-review-decks.md with its Methods section.
+- 2026-12-09: the final step split into four (tests; review data and deck through the kit;
+  runbook and what-if; records) so each agent stays small (the user's efficiency plan).

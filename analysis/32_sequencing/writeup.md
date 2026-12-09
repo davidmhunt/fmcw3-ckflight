@@ -6,75 +6,97 @@ title: "Power sequencing of the FMCW3 2-RX radar board: start-up of every rail, 
 
 This report checks how the rails of the 2-RX board (`kicad/`) come up and go down: the start-up time of each regulator with
 its bypass capacitor, the order and ramp time of the three FPGA rails against the Artix-7 datasheet (DS181), the two
-supervisors, and what the nine driven pins of the LTC2292 (U8) see while its supply 3V0 is down. The model reads the part values and nets of today's
+supervisors, and what the eleven driven pins of the LTC2292 (U8: four analog inputs, two clocks, MUX, two output enables and two shutdowns) see while its supply 3V0 is down. The model reads the part values and nets of today's
 netlist; each check gives its typical value and its worst case over {{fact:n_cases}} corner cases ({{fact:n_cases_fix}} for each fix set) against a limit with its datasheet
 page. The 1-RX board is shelved and is not covered. Nothing under `kicad/` was changed: the three fixes are sized and simulated, not applied, and each is a row
 for the first change list of ana-09.
 
-**The answer.** The order at power-up is right and the supervisors hold it. Four things are not: one ramp time, one ramp
-under its minimum, nine pins over their limit and the order at removal.
+**The answer.** The order at power-up is right in every case where all three FPGA rails come up, and the supervisors hold it (in {{fact:never_up}} cases 3V3D never comes up: U51's release, below). Grouped by root cause, as in the deck's
+bottom line: four are gaps (the converter's pins over their limit as built, the clock pin at its limit in steady state,
+the 1V8 ramp, the ADJ pins at removal); two are marginal (what the three fixes leave at removal, and U51's release at
+the lowest 1V8, where the margin is smaller than its uncertainty); three need your decision (a clamp-current criterion,
+the 3V3D ramp under its minimum, the order at removal); four results wait for a vendor figure or a bench reading.
 
 - **1V8 ramp.** With the 470 nF bypass capacitor C97 the 1V8 rail needs {{fact:ramp_1v8_lo_bound}} to {{fact:ramp_1v8_hi}} ms from 1 % to 90 %; DS181 Table 7
   allows {{fact:win_lo}} to {{fact:win_hi}} ms. The slow end is {{fact:ramp_1v8_over_pct}} % over (finding P3 confirmed). By hand the time constant is
   {{fact:tau_u23}} ms (fast / typical / slow) and 90 % comes at {{fact:t90_hand_fast}} / {{fact:t90_hand_typ}} / {{fact:t90_hand_slow}} ms. The earlier report assumed 0.1 to 0.3 ms. C97 at 100 nF gives {{fact:c97_ramp_lo}} to
   {{fact:c97_ramp_hi}} ms; C96 and C99 at 100 nF change nothing for the FPGA.
-- **3V3D ramp.** U25 has no bypass capacitor and rises in {{fact:ramp_3v3d_lo}} to {{fact:ramp_3v3d_hi}} ms, under the {{fact:win_lo}} ms minimum at the fast end (P23, new). 1V0 takes {{fact:ramp_1v0}} ms, inside.
-- **Order.** 1V0, 1V8, 3V3D in {{fact:n_cases}} of {{fact:n_cases}} cases, with gaps of at least {{fact:gap_1v0_1v8_min}} and {{fact:gap_1v8_3v3d_min}} ms; VCCO minus VCCAUX peaks at
-  {{fact:vcco_max}} V against {{fact:vcco_lim}} V. At 12 V removal the rails fall in the wrong order in {{fact:n_off_bad}} of {{fact:n_cases}} cases: 1V8 follows 1V0 by up to {{fact:off_1v8_1v0}} ms (P25, new).
+- **3V3D ramp.** U25 has no bypass capacitor and rises in {{fact:ramp_3v3d_lo}} to {{fact:ramp_3v3d_hi}} ms, under the {{fact:win_lo}} ms minimum at every corner (P23, new). 1V0 takes {{fact:ramp_1v0}} ms, inside.
+- **Order.** 1V0, 1V8, 3V3D in {{fact:order_up_ok}} of the {{fact:n_all_up}} cases where every rail came up, with gaps of at least {{fact:gap_1v0_1v8_min}} and {{fact:gap_1v8_3v3d_min}} ms; in the other
+  {{fact:never_up}} of the {{fact:n_cases}} cases 3V3D never comes up, because U51 does not release at the lowest final 1V8 (P26). VCCO minus VCCAUX peaks at
+  {{fact:vcco_max}} V against {{fact:vcco_lim}} V. At 12 V removal the rails fall in the wrong order in {{fact:n_off_bad}} of {{fact:n_cases}} cases: 1V8 follows 1V0 in {{fact:n_off_1v8}} of {{fact:n_both_1v8}}, by up to {{fact:off_1v8_1v0}} ms,
+  and 3V3D follows 1V0 in {{fact:n_off_3v3d}} of the {{fact:n_both_3v3d}} cases where it came up, by up to {{fact:off_3v3d_1v0}} ms (P25, new).
 - **Converter pins.** As built the analog inputs go {{fact:ain_up_over}} V over VDD + 0.3 V at power-up for {{fact:ain_up_ms}} ms and {{fact:ain_dn_over}} V at removal; CLK goes
-  {{fact:clk_dn_over}} V and OE and SHDN {{fact:ctl_dn_over}} V over at removal. The analog clamp current ({{fact:ain_up_ma}} mA) is inside the {{fact:clamp_lim_ma}} mA of the sheet; the logic pins have no limit
-  on file (P24, new, your decision).
+  {{fact:clk_dn_over}} V and OE and SHDN {{fact:ctl_dn_over}} V over at removal. The voltage limit is an absolute maximum and decides the verdict. No pin has a continuous clamp-current
+  rating: the {{fact:clamp_lim_ma}} mA of Note 3 is a latch-up test (the part did not latch up at it), so the analog clamp current ({{fact:ain_up_ma}} mA) is not judged against it, and its size rests on an assumed
+  internal diode (P24, your decision).
 - **The three fixes** (N4 to N6, not applied): the clock divider keeps CLK {{fact:clk_2_f3a}} V inside at +-2 % supplies; the five clamp diodes cut the analog clamp current to
   under 0.001 mA and leave the pins a diode drop over at removal; the enables from 3V0 start 3V3A {{fact:en_start_en}} ms after 3V0 instead of before it. With all three the
-  analog pins are {{fact:all_ain_up}} V inside at power-up and {{fact:all_ain_dn}} V at removal.
+  analog pins are {{fact:all_ain_up}} V inside at power-up but still over at removal (margin {{fact:all_ain_dn}} V): the fixes do not close the item. The spread of the clamp
+  diodes spans the limit, so what is left is Marginal and is a decision of its own.
 
-**Decisions asked of you.** C97 at 100 nF; the three fixes for the first change list; accepting the 3V3D ramp and the removal order; and a clamp-current criterion for the logic pins (10 mA is proposed).
+**Decisions asked of you** (the deck's decision table, one gate each): the enables from 3V0; the five clamp diodes; accepting the diode drop
+they leave or asking Analog Devices; the clock divider; a clamp-current criterion for the converter's pins (10 mA is proposed; the sheet rates none);
+C97 at 100 nF; how U51 is made to release at the lowest 1V8; clamping the ADJ pins; accepting the 3V3D ramp; accepting the order at removal.
 Each has its options in section 8 and in `docs/findings.md`.
 
 ## 1.1 Every check against its limit
 
-{{fact:n_checks}} checks: {{fact:n_checks_gap}} gaps, {{fact:n_checks_meets}} meet their limit and {{fact:n_checks_info}} are information or not yet checked. Gap: outside the limit at the worst
-case. Meets: inside it. Not checked yet: no limit is on file.
+{{fact:n_checks}} checks: {{fact:n_checks_gap}} gaps, {{fact:n_checks_meets}} meet their limit, {{fact:n_checks_decide}} need a criterion from you and {{fact:n_checks_info}} are information or not yet checked.
+Gap: outside the limit at the worst case. Meets: inside it. Decision needed: the sheet gives no rating to judge against. The type of each limit (absolute maximum, recommended operating,
+latch-up test, characteristic) is in the table of section 2.
 
 {{table:checks.csv}}
 
 # 2. How it was checked
 
 Each model is a script of `analysis/32_sequencing` that reads the netlist of `kicad/fmcw3.kicad_sch` (exported headless with `kicad-cli`); a test stops the build when a refdes, value or net a model
-depends on differs from the netlist. Limits are written first in `limits.py` with the datasheet and page, and the runs are judged against them. Two models:
+depends on differs from the netlist. Limits are written first in `limits.py` with the datasheet and page, and the runs are judged against them. Six evaluations, the six Methods of the deck:
 
-1. The start-up of each regulator (Method 1). The adjustable LD39200 (U22, U23, U24) charges its bypass capacitor through the top divider resistor, so its output is an RC rise to
+1. Start-up of each regulator (Method 1). The adjustable LD39200 (U22, U23, U24) charges its bypass capacitor through the top divider resistor, so its output is an RC rise to
    Vf = 0.5 V (1 + R1 / R2) and reaches a voltage V at t = tau ln((Vf - 0.5 V) / (Vf - V)), tau = R1 x CBYP. This is worked by hand in `tests/test_sequencing.py` and compared with the simulation and with the
    datasheet's Figure 24.
-2. The whole tree (Method 2): three bucks, seven regulators, two supervisors, the IF amplifier, the clock and the nine pins of U8, as one LTspice transient for power-up and for 12 V removal.
+2. Timing (Method 2): the supervisors' releases, U51's release against the lowest final 1V8 and the 3V3D ramp, by the datasheet equations in an analytic engine run before the simulator.
+3. The whole tree (Method 3): three bucks, seven regulators, two supervisors, the IF amplifier, the clock and the eleven driven pins of U8, as one LTspice transient for power-up and for 12 V removal.
+4. The three ported fixes (Method 4), each on the same corner set with and without it.
+5. The bypass-capacitor options (Method 5).
+6. The checks the audit added (Method 6, section 8.1).
 
-The worst case is over 11.4 to 12.6 V, the soft-start and regulator corners, the tolerance, class and DC bias of the capacitors (derated at the local temperature of each part), the supervisor
-delay ends (12 to 28 ms), the IF amplifier on and at full scale, and whether a regulator output can sink current. The clamp diodes inside the LTC2292 are not in a datasheet: the runs use a weak, a typical
-and a strong diode and the worst of them decides.
+The input is one 12 V level, applied in 1.0 ms and removed at once (no adapter figure is on file; the validity range of the model). The worst case is over the soft-start and regulator corners, the tolerance, class and DC bias of the capacitors (derated at the local temperature of each part), the supervisor
+delay ends (12 to 28 ms), the IF amplifier on and at full scale, and whether a regulator output can sink current. The clamp diodes inside the LTC2292 are not in a datasheet: Note 3 says the pins
+"will be clamped by internal diodes" and gives no current against voltage, so the runs use a weak, a typical and a strong diode of assumed Is and Rs and the worst of them decides. The size of each
+over-voltage and clamp current therefore rests on that assumption; that the voltage limit is exceeded holds for all three.
 
 {{table:limits_used.csv}}
 
 Uncertainties. The fast end of the 1V8 ramp ({{fact:ramp_1v8_lo_bound}} ms) is a bound: the 0402 470 nF capacitor has no DC-bias curve on file, so its capacitance at 1.8 V is bounded rather than known; the figure only matters
-because it is inside the window either way (it would fail only if C97 kept under {{fact:c_min_for_02}} nF). The "0.08 ms" end of the 3V3D ramp is the corner with the smallest capacitors.
+because it is inside the window either way (it would fail only if C97 kept under {{fact:c_min_for_02}} nF). The 3V3D ramp ({{fact:ramp_3v3d_lo}} to {{fact:ramp_3v3d_hi}} ms) is set by U25's own start-up (Figure 23, typical only: the sheet gives no spread).
+The current limit binds only briefly at the start: Figure 23's curve is steepest there and asks {{fact:r3v3d_icap}} A of the {{fact:r3v3d_c_typ}} uF rail against {{fact:r3v3d_iavail}} A available
+(ISC {{fact:isc}} A typical less the load), so the output lags the curve for {{fact:r3v3d_tilim}} ms ({{fact:r3v3d_tilim_max}} ms at the largest capacitance) and the 1 % to 90 % time is the same as with no limit
+({{fact:r3v3d_noilim}} ms by hand). ISC and Figure 23 are both typical only: a lower real ISC lengthens the ramp, and only the bench shows the real one.
 
 ## 2.1 The simulated circuits and their schematics
 
-Every simulated circuit has a netlist (`.cir`) and an LTspice schematic (`.asc`) that describe the same circuit; `tests/test_sequencing.py` compares them element by element and node by node,
-after a second reader of the schematic geometry (a Python re-reader of the `.asc` that joins pins and net labels as LTspice does; LTspice itself has not yet been asked to read these schematics back). Nine circuits are committed: the tree as built, with F3a and F4e, with all three fixes; U22, U23, U24 and U21 each alone; and the datasheet's Figures 23 and 24. The other runs are these circuits with other element values (corners, options, fix variants). The model part names are tied to the refdes of the KiCad schematic:
+Every simulated circuit has a netlist (`.cir`) and an LTspice schematic (`.asc`) that describe the same circuit, shown two ways. A Python re-reader of the `.asc` joins pins and net labels as LTspice does,
+and `tests/test_sequencing.py` compares its result with the `.cir` element by element and node by node. LTspice itself then read each committed `.asc` and wrote its netlist (`circuits.py --ltspice`, 2026-12-09):
+all nine equal their `.cir` in every element, node and value, once LTspice's own naming (`X§` before a subcircuit instance, `µ` for `u`) is normalised (`sim/ltspice_readback.json`, which the test checks against
+the files). Until then only the re-reader had been run; the step 7 note of the directive's Log that LTspice had read the schematics back was wrong. Nine circuits are committed: the tree as built, with F3a and F4e, with all three fixes; U22, U23, U24 and U21 each alone; and the datasheet's Figures 23 and 24. The other runs are these circuits with other element values (corners, options, fix variants). The model part names are tied to the refdes of the KiCad schematic:
 
 {{table:model_parts.csv}}
 
-![The power sheet of the 2-RX schematic, with the parts of the start-up models boxed](build/sch_power.png){width=90%}
+![The power sheet of the 2-RX schematic, with U23, R45, R46 and C97 boxed](build/m_sch_m1.png){width=90%}
 
 # 3. Start-up of each regulator
 
-![The simulated circuit of the 1V8 regulator](build/model_ldo.png){width=70%}
+![The start-up calculation of the 1V8 regulator: inputs, equations and values used](build/m_calc_startup.png){width=90%}
 
 The three adjustable regulators, by hand against the simulation (typical corner within 1 ms; the table gives the hand values):
 
 {{table:bypass.csv}}
 
-![The 1V8 rise at the typical and slow corner, and the model against the datasheet's Figure 24](build/rise.png){width=90%}
+![The 1V8 rise at the fast, typical and slow corner against the ramp limit](build/rise.png){width=80%}
+
+![The anchor: the start-up model against the datasheet's Figure 24](build/anchor.png){width=65%}
 
 The model of Figure 24 reaches 90 % at {{fact:fig24_model}} ms; the figure gives {{fact:fig24_figure}} ms and the hand value is {{fact:fig24_hand}} ms ({{fact:fig24_rms_mv}} mV rms over the curve). The fixed U25 follows Figure 23: 90 % at {{fact:fig23_t90}} ms.
 
@@ -82,13 +104,18 @@ The model of Figure 24 reaches 90 % at {{fact:fig24_model}} ms; the figure gives
 
 # 4. Power-up of the whole tree
 
-![The simulated tree](build/model_tree.png){width=90%}
+![The tree as built: the enable, power-good and supervisor chain, rail roles and loads; numbers are the rows of the deck's bottom line](build/system.png){width=100%}
 
 ![Time each FPGA rail reaches 90 %](build/order.png){width=85%}
 
+![Timing at power-up: the rails at the slow power corner and the first milliseconds of the worst analog case, as built (solid) and with all three fixes (dashed); shaded where a pin is over its limit](build/timing_up.png){width=100%}
+
+![Timing at 12 V removal: the rails and the driven pins of the ADC at the widest wrong order, as built and with all three fixes](build/timing_down.png){width=100%}
+
 The 90 % points are 1V0 {{fact:t90_1v0}} ms, 1V8 {{fact:t90_1v8}} ms and 3V3D {{fact:t90_3v3d}} ms after 12 V. The two supervisors release {{fact:u50_lo}} to {{fact:u50_hi}} ms after their threshold, which is
-what holds the order; VCCO minus VCCAUX stays at or under {{fact:vcco_max}} V, so the time limit of Table 7 is never reached. At 12 V removal 1V0 falls first and 1V8 and 3V3D follow, the
-reverse of the sheet's recommendation, in {{fact:n_off_bad}} of {{fact:n_cases}} cases. The sheet words the order as a recommendation to keep the I/Os 3-stated, not as a rating.
+what holds the order in the {{fact:n_all_up}} cases where every rail came up (in the other {{fact:never_up}} 3V3D never comes up, P26); VCCO minus VCCAUX stays at or under {{fact:vcco_max}} V, so the time limit of Table 7 is never reached.
+At 12 V removal 1V0 falls first, the reverse of the sheet's recommendation: 1V8 follows it in {{fact:n_off_1v8}} of {{fact:n_both_1v8}} cases and 3V3D in {{fact:n_off_3v3d}} of the {{fact:n_both_3v3d}}
+cases where it came up (a rail that never came up has no fall and is not counted). The sheet words the order as a recommendation to keep the I/Os 3-stated, not as a rating.
 
 # 5. The pins of the converter
 
@@ -99,8 +126,10 @@ reverse of the sheet's recommendation, in {{fact:n_off_bad}} of {{fact:n_cases}}
 ![Clamp current in an analog pin](build/clamp.png){width=65%}
 
 As built, the analog pins are driven by the IF amplifier on 3V3A before 3V0 exists ({{fact:ain_up_over}} V over, {{fact:ain_up_ma}} mA for {{fact:ain_up_ms}} ms) and at removal 3V0 falls before 3V3A, 3V3D and the FPGA pins ({{fact:ain_dn_over}} V over,
-{{fact:ain_dn_ma}} mA). The 100 mA of Note 3 is inside; the voltage limit of the same page is not. CLK carries {{fact:clk_dn_ma}} mA and OE and SHDN {{fact:ctl_dn_ma}} mA at removal: no limit is on file (finding P24); the
-voltage limit decides.
+{{fact:ain_dn_ma}} mA). The voltage limit (-0.3 V to VDD + 0.3 V, p.2, an absolute maximum) is exceeded and decides. Note 3 (p.5) reads: "When these pin voltages are taken below GND or above VDD, they will
+be clamped by internal diodes. This product can handle input currents of greater than 100mA below GND or above VDD without latchup." That is a latch-up test figure, not a current the part may carry
+in use, and no pin has such a rating; CLK carries {{fact:clk_dn_ma}} mA and OE and SHDN {{fact:ctl_dn_ma}} mA at removal, and Note 3 does not name them. The currents are reported, not judged, and their size rests on
+the assumed diode. A clamp-current criterion is yours to set (finding P24; 10 mA, the FPGA's IIN of DS181 Table 2, is proposed, with no LTC2292 source).
 
 # 6. The three ported fixes (N4, N5, N6)
 
@@ -114,6 +143,10 @@ F3a, the clock divider: R15 68 ohm and R309 680 ohm to ground give a CLK high le
 stays {{fact:clk_pw}} ns against {{fact:clk_pw_lim}} ns. It is the only check with no margin at all as built ({{fact:clk_nom_before}} V nominal, {{fact:clk_2_before}} V at +-2 %). It does not help at removal.
 
 F4e, five BAT54C to 3V0: the diodes carry up to {{fact:bat_dn_ma}} mA at removal against 200 mA, and the pins end a diode drop over the limit.
+It does not close the item: over the spread of the diode models the leftover runs from just inside to well over the limit, so it is Marginal and a
+decision of its own (accept, ask Analog Devices, or lower-drop clamps or a series resistor).
+
+![What the three fixes leave over the limit at removal, for each end of the diode models](build/leftover.png){width=60%}
 
 ![Start of 3V3A against 3V0](build/en.png){width=60%}
 
@@ -137,12 +170,48 @@ Findings this analysis ends or raises:
 
 {{table:findings.csv}}
 
-Decisions: C97 at 100 nF (recommended); the three fixes to the first change list (recommended); accept the 3V3D ramp and the removal order (recommended); a criterion for the logic pins' clamp current (10 mA proposed).
+Decisions, as in the deck's decision table (recommendations only): the enables from 3V0, the clamp diodes and the clock divider for the first change list
+(recommended); the diode drop the fixes leave (ask the vendor, accept meanwhile); a criterion for the clamp current of the converter's pins (10 mA proposed;
+none is rated); C97 at 100 nF (recommended); U51's release (check on the first boards); the ADJ pins (ask ST, add diodes if unclamped); accept the 3V3D
+ramp and the removal order (recommended).
+
+## 8.1 Further checks the audit added
+
+Each is worked by hand in `uncovered.py` (checked again in `tests/test_sequencing.py`) or run on the tree model ({{fact:uc_cases}} cases, `uncovered.py --runs`, `sim/uncovered.json`).
+
+- **USB plugged, 12 V absent** (P28). VBUS reaches U33 (FT2232H, powered from 3V3D only) through R82 4.7k with R83 10k to ground: {{fact:usb_vth}} V behind {{fact:usb_rth_k}} kohm (VBUS 4.75 to 5.25 V
+  assumed). The CBUS pins are 5 V tolerant and the sheet states no clamp to VCCIO, so a path into 3V3D is not shown. If one exists, at most {{fact:usb_i_ma}} mA flows, and 3V3D (VCCO, with VCCAUX at 0 V) could pass 2.625 V
+  only if all of 3V3D drew under {{fact:usb_load_ma}} mA. A meter on 3V3D with USB plugged and 12 V off settles it.
+- **Brown-out and fast power cycling** (covered). U50 trips at {{fact:bo_u50}} V at the lowest, above VCCINT's data-retention level of 0.75 V (DS181 Table 2), and U51 at {{fact:bo_u51}} V, above VCCAUX's 1.5 V. So a dip deep
+  enough to lose the configuration restarts the chain first. U50 then holds U23 off for at least 12 ms. In that time C97 discharges through R45 and R46 in parallel (time constant {{fact:bo_tau}} ms) to at most {{fact:bo_res}} V,
+  which shortens the next 1V8 ramp by about {{fact:bo_short}} % (the shortest becomes {{fact:bo_ramp_lo}} ms, still far above 0.2 ms).
+- **Monotonic ramp** (covered, with a model limit). UG470 asks that the supplies rise monotonically. In the model no FPGA rail falls back before 90 %, but the bucks are modelled as sources with no inductor or loop, so
+  that is true by construction. By hand: when U25 starts 3V3D it draws about {{fact:dip_i}} A on average from 3V8, and L6 (33 uH) needs {{fact:dip_us}} us to slew to that current. A step to that current therefore dips 3V8 by at most
+  {{fact:dip_v}} V on its smallest capacitance ({{fact:dip_c}} uF). 3V3D is still near 0 V at that moment, so no FPGA rail turns back; 3V0 and 3V3A see the brief dip. The buck's loop is not modelled, so this is a bound.
+- **Flash and configuration timing** (covered). The flash (U40) and its select pull-up (R118) are on 3V3D. The flash is ready {{fact:flash_ready}} ms after 3V3D starts, against the FPGA's power-on reset of at least 10 ms
+  (DS181 p.58): a margin of {{fact:flash_margin}} ms. INIT_B (R117) and PROGRAM_B (R112) pull up to the same rail.
+- **The RF enables with PUDC_B low** (P30, to ana-07 step 3). R70 (0 ohm) is fitted and R69 is not (`parts/final_parts.csv`), so PUDC_B is low. That turns on the SelectIO pull-ups from the moment VCCO comes up until
+  configuration ends (UG470 p.22). PA_EN holds at most {{fact:pa_en_v}} V (330 uA into R300 1k). The mixer's ENBL (U29) and the PLL's CE (U1) have no resistor, so both go high while the PLL makes no LO.
+- **Inrush at 12 V plug-in** (P31). With no loss, the peak current is the square root of 2 x (the integral of Q dV) / L. The integral is {{fact:inrush_j}} mJ to 12.6 V on the input capacitors (their charge curves,
+  `analysis/31_power`), so the peak is {{fact:inrush_a}} A at 0.5 / 1 / 2 uH. CON2 is rated 5 A continuous; no pulse rating for CON2 or FB11 is on file.
+- **OVDD up while VDD is down** (P29). OVDD (3V3D) stays up while VDD (3V0) falls at 12 V removal: it is up to {{fact:ovdd_dn_max}} V above VDD, for up to {{fact:ovdd_dn_ms}} ms above 0.5 V, with or without the fixes. At power-up
+  VDD leads OVDD by up to {{fact:vdd_up_max}} V. Running, OVDD sits {{fact:ovdd_steady}} V above VDD, which the recommended range allows (OVDD 0.5 to 3.6 V). The absolute maximum table is stated at OVDD = VDD and
+  gives nothing for OVDD above VDD, so the sheet cannot judge this; a question to ADI decides it.
+- **What the ported fixes add** (P32).
+  - The BAT54C never back-powers U39: 3V0 stays at least {{fact:u39_back}} V inside 3V8 + 0.3 V (LP5907 absolute maximum).
+  - Each diode adds up to 10 pF, which moves the differential input pole from {{fact:bat_fdm}} MHz. The distortion from that varying capacitance is for ana-04.
+  - Hot leakage through the 49.9 ohm resistors gives about {{fact:bat_leak85}} mV at 85 C (2 LSB) and {{fact:bat_leak125}} mV at 125 C (Fig. 2, typical).
+  - The CLK divider with the diode has an edge time constant of {{fact:bat_clk_rc}} ns against the 5 ns high time. Its jitter is for ana-06.
+  - The enables from 3V0 make 3V3A, 1V8 and 3V3D depend on U39: a 3V0 fault turns off the FPGA rails. This is a consequence for you to weigh, not a benefit.
+- **Two findings from part one of the audit.** U51's release (up to 1.737 V) is above the lowest final 1V8 (1.734 V at the local-worst corner), so 3V3D may never come up on a unit at that corner (P26). The margin, -3.5 mV, is smaller than its 4.9 mV uncertainty from the
+  unpublished ADJ current, so the result is Marginal, not a Gap. The ADJ pins of U22,
+  U23 and U24 go below their -0.3 V absolute minimum at removal (P27). Their numbers are in `docs/findings.md`.
 
 # 9. What this report does not cover
 
-The 1-RX board; supply noise and ripple (a separate analysis); the DC-bias curve of the 0402 470 nF capacitor, which is not on file; the clamp current the logic pins tolerate (P24); the real 3V3D ramp on the
-bench; and any change to `kicad/`, none of which was made.
+The 1-RX board; supply noise and ripple (a separate analysis); the DC-bias curve of the 0402 470 nF capacitor, which is not on file; the clamp current the converter's pins tolerate in use (P24; the sheet gives a latch-up figure only); the real 3V3D ramp on the
+bench; the bucks' control loops (the 3V8 dip above is a bound); a back-power path through the FT2232H (P28) and the LTC2292 with OVDD above VDD (P29), which the sheets do not settle; the pulse ratings of CON2 and FB11 (P31);
+and any change to `kicad/`, none of which was made.
 
 # 10. How to reproduce
 

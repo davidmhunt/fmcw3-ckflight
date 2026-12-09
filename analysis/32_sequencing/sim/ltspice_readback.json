@@ -1,0 +1,69 @@
+{
+ "circuits": {
+  "board_all": {
+   "asc": "port_all_case.asc",
+   "asc_sha256": "843c51379d08693f159177b564cf2f0cba5915999c5b390189c5495824146b0d",
+   "cir_sha256": "6692f141188aa1f393128d3be2dde5f66ad7fe66f866e64bbd5dc05836f8c34e",
+   "differences": [],
+   "elements": 177
+  },
+  "board_asbuilt": {
+   "asc": "powerup_asbuilt.asc",
+   "asc_sha256": "d1894d17926a090ad75b6e2062c9cdda4780e1a7c20a73f740864096393f57d2",
+   "cir_sha256": "909173bc142b9a50414fb9480984cd0ababada18696610bba9bf135e500e5900",
+   "differences": [],
+   "elements": 166
+  },
+  "board_chosen": {
+   "asc": "powerup_case.asc",
+   "asc_sha256": "4c2b064fdf93360995ee0b94041245d50e8a58c2a2440ae83f0dce8b8fd39857",
+   "cir_sha256": "969d25e4bb3b763ad92fbafb168e41447a1fa6c58d861b75da8cb7a3f897345a",
+   "differences": [],
+   "elements": 176
+  },
+  "ldo_fig23": {
+   "asc": "ldo_fig23.asc",
+   "asc_sha256": "4b2aa3883c7cb2ee93857f1a837c07ebdb7dd2dfa57330713ea43c94293810ed",
+   "cir_sha256": "50e649c0dd46b4b5859a7e3831ff38924ab7fa23344807089d17dbc99164a196",
+   "differences": [],
+   "elements": 8
+  },
+  "ldo_fig24": {
+   "asc": "ldo_fig24.asc",
+   "asc_sha256": "9e161fd10bb3710cb1e2ce717c9d93f398122132665b0e1985396fd1ae47b449",
+   "cir_sha256": "c18d4503cebdc5e14e01f0234cccc81032febac3b32e753ad01d134a64fb0bc3",
+   "differences": [],
+   "elements": 9
+  },
+  "ldo_u22": {
+   "asc": "ldo_u22.asc",
+   "asc_sha256": "d5b30ca19e5f2e7fd37ecf7ff2a6f22c0b0c4d73814ae8c4c9acb5a937e87901",
+   "cir_sha256": "f6744b555924bb1b21e985be491db2f5476f61fb500fabcc6dcbe956ad03dba0",
+   "differences": [],
+   "elements": 9
+  },
+  "ldo_u23": {
+   "asc": "ldo_u23.asc",
+   "asc_sha256": "767434968d04872d2ec08459d826725b8e92f8c91262d2b7af878975771df972",
+   "cir_sha256": "7ef4d146c23dc413d4d209051769600acfb15d2c28116894b0ded11a50130b8c",
+   "differences": [],
+   "elements": 9
+  },
+  "ldo_u24": {
+   "asc": "ldo_u24.asc",
+   "asc_sha256": "b2c4de8f47b56bfc6aff6227f252e18838b77090e4c0ef32f4266e4daa12fdae",
+   "cir_sha256": "0950350513582f54fa032a3cdb692a45326678e548988db47643dc4c637c1ca2",
+   "differences": [],
+   "elements": 9
+  },
+  "tps_u21": {
+   "asc": "tps_u21.asc",
+   "asc_sha256": "dd52140c54707b9c7ddd3263b48d4739d6f9b259248c93751310831459fe639e",
+   "cir_sha256": "57f7e19234529701ee9fd9fee1e31f7c81d11a8f181149ff2964b6616b2c0d48",
+   "differences": [],
+   "elements": 4
+  }
+ },
+ "ltspice": "LTspice 26.1.1",
+ "source": "circuits.py --ltspice (LTspice -netlist through spicelib, in the fmcw3-sim image)"
+}

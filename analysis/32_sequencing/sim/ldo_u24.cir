@@ -15,7 +15,7 @@ Spg2 x 0 in 0 SWV
 .model SWV SW(Ron=0.1 Roff=1G Vt={vpgmin} Vh=0.01)
 .ends
 
-.subckt LD39ADJ in en out adj pg params: vref=0.5 vnom=3.3 td=30u tau=55u von=1.2 voff=0.5 vdo=0.25 ilim=3.5 vpgmin=1.25 vinmin=1.25 gm=1000
+.subckt LD39ADJ in en out adj pg params: vref=0.5 vnom=3.3 td=30u tau=55u von=1.2 voff=0.5 vdo=0.25 ilim=3.5 vpgmin=1.25 vinmin=1.25 gm=1000 iadj=0
 Vone one 0 1
 Sen one enb en 0 SWEN
 Ren enb 0 1k
@@ -24,21 +24,25 @@ Bd d 0 V=delay(V(enb)*limit((V(in)-vinmin)*20,0,1),{td})
 Rt d r {tau/1u}
 Cr r 0 1u
 Cadj adj 0 1p
+Biadj adj 0 I={iadj}
 Bo in out I=limit({gm}*(vref*V(r)-V(adj)),0,{ilim})*limit((V(in)-vdo-V(out))/20m,0,1)
 Spg pg x 0 out SWPG
 Spg2 x 0 in 0 SWV
 .model SWPG SW(Ron=66.6667 Roff=1G Vt={-0.86*vnom} Vh={0.06*vnom})
 .model SWV SW(Ron=0.1 Roff=1G Vt={vpgmin} Vh=0.01)
 .ends
+.model DADJ D(Is=1e-14 N=1 Rs=5 Cjo=0)
 
 Vin vin 0 3.81
 Ven en 0 PWL(0 0 10u 0 11u 2)
 Cout out 0 7.35002u
 Rload out 0 91.6667
-XU24 vin en out adj24 pg LD39ADJ PARAMS: vref=0.5 vnom=3.3 td=35.2623u tau=62.8588u von=0.5 voff=0.5 vdo=0.25 ilim=3.5 vpgmin=1.25
+XU24 vin en out adj24 pg LD39ADJ PARAMS: vref=0.5 vnom=3.3 td=34.5u tau=61.5u von=0.5 voff=0.5 vdo=0.25 ilim=3.5 vpgmin=1.25 iadj=0
 R47 out adj24 18700
 R48 adj24 0 3300
+DadjU24 0 adj24 DADJ
 C99 out adj24 4.7e-07
 .options plotwinsize=0 gmin=1e-12 abstol=1e-10 method=gear
-.tran 0 73.9078m 0 20u
+.save V(out) V(adj24)
+.tran 0 84.8644m 0 20u
 .end

@@ -5,6 +5,10 @@ Each limit has a value, a unit, the datasheet id with its PDF page, and a status
   open       no datasheet on file gives it; no value is chosen here; it is raised for the user (the goal rule: an
              analysis that needs a limit that does not exist stops and raises it) and the runs report the quantity
              without a pass or fail until the user sets it
+and a type (LIMIT_TYPE, ana-02 audit A8 and the deck standard): absolute maximum, recommended operating, specification
+(DS181 Table 7 ramp), lifetime requirement (VCCO - VCCAUX time per cycle, based on 240,000 cycles), latch-up test,
+characteristic, recommendation, open. A latch-up test figure says what the part survived without latching up in a test;
+it is not a current the part may carry in use, so nothing here is judged "inside" it as if it were a rating.
 Nothing is read from a result. powerup.py takes the LTC2292 figures from here, tests/test_sequencing.py works each
 of them again by hand.
 
@@ -97,6 +101,10 @@ LTC2292 = {
     "vdd_abs_max_v": (4.0, ADI, 2, "supply voltage VDD 4 V"),
     "i_clamp_analog_a": (0.100, ADI, 5, "Note 3: the analog inputs are clamped by internal diodes and take more than "
                                         "100 mA below GND or above VDD without latch-up (not a lifetime rating)"),
+    # Note 3 in full (p.5): "When these pin voltages are taken below GND or above VDD, they will be clamped by internal
+    # diodes. This product can handle input currents of greater than 100mA below GND or above VDD without latchup." It is
+    # attached to the Analog Input Voltage row of p.2 only. A latch-up immunity statement: the part does not latch up at
+    # 100 mA; it is not a continuous clamp current the part may carry, and the sheet gives none for any pin.
     "i_clamp_logic_a": (None, ADI, 5, "Note 3 names the analog inputs only; no clamp current is stated for CLK, MUX, "
                                       "OE, SHDN. Open: the criterion for these pins is raised for the user (ana-02 step 3)"),
     "i_logic_in_a": (10e-6, ADI, 4, "logic input current -10 to +10 uA for VIN 0 V to VDD (in range, not a clamp figure)"),
@@ -110,12 +118,32 @@ LTC2292 = {
     "full_scale_diff_peak_v": (1.0, ADI, 12, "SENSE tied to VDD (R93, R20): +/-1 V input range"),
 }
 
-# The clamp current a logic pin of the LTC2292 (CLKA, CLKB, MUX, OEA, OEB, SHDNA, SHDNB) tolerates is in no
-# datasheet on file. No value is chosen. Criterion until the user sets one: the voltage limit above (-0.3 V to
-# VDD + 0.3 V, p.2) is the pass limit; the clamp current of each logic pin is reported, not judged. Proposal for the
-# user (not applied): judge it against the 10 mA of DS181 Table 2 (IIN), the figure the FPGA side of the same
-# signals carries, which is two orders under the 100 mA that Note 3 gives the analog pins. Source of the proposal:
-# the DS181 figure and the analog Note 3 ratio, no LTC2292 figure; hence open.
+# The type of each limit (see the module docstring). The absolute maximum table of the LTC2292 (p.2) is headed
+# "OVDD = VDD (Notes 1, 2)": its ratings are stated for OVDD equal to VDD, and the sheet gives none for OVDD above VDD.
+LIMIT_TYPE = {
+    "abs_over_v": "absolute maximum", "abs_under_v": "absolute maximum", "vdd_abs_max_v": "absolute maximum",
+    "i_clamp_analog_a": "latch-up test", "i_clamp_logic_a": "open",
+    "i_logic_in_a": "characteristic", "vih_min_v": "characteristic", "vil_max_v": "characteristic",
+    "c_ain_f": "characteristic", "c_logic_f": "characteristic", "clk_pw_min_ns": "recommended operating",
+    "vcm_v": "characteristic", "vcm_rout_ohm": "characteristic", "full_scale_diff_peak_v": "characteristic",
+    "power_on_order": "recommendation", "ramp_ms": "specification (Table 7)", "vcco_minus_vccaux_v": "lifetime requirement",
+    "tvcco2vccaux_ms": "lifetime requirement", "fpga_pin_abs_v": "absolute maximum", "fpga_pin_i_clamp_a": "recommended operating",
+}
+
+# The over-voltage of a pin while VDD is down rests on the clamp diodes inside the LTC2292: Note 3 says the pins "will be
+# clamped by internal diodes" and gives no current against voltage for them, so the runs bracket them with a weak, a
+# typical and a strong diode of assumed Is and Rs (powerup_sim.DIODES, assumption A1) and report the worst. The magnitudes of the
+# over-voltage and of the clamp current therefore cannot be checked against the part; the voltage limit (p.2, an absolute
+# maximum) is exceeded by every bracket, which is what the verdict rests on.
+ADC_DIODE_BASIS = "assumed (weak / typical / strong Is and Rs); Note 3 p.5 states the diodes exist, not their I-V"
+
+# The clamp current a pin of the LTC2292 may carry in use is in no datasheet on file, for the analog inputs (Note 3 is a
+# latch-up test figure, above) and for the logic pins (CLKA, CLKB, MUX, OEA, OEB, SHDNA, SHDNB, which Note 3 does not
+# name). No value is chosen. Criterion until the user sets one: the voltage limit above (-0.3 V to VDD + 0.3 V, p.2) is
+# the pass limit; the clamp current of each pin is reported, not judged, and the analog current is shown beside the
+# 100 mA latch-up figure for scale only. Proposal for the user (not applied, finding P24): judge every pin against the
+# 10 mA of DS181 Table 2 (IIN), the recommended-operating figure the FPGA side of the same signals carries. Source of the
+# proposal: that DS181 figure only, no LTC2292 figure; hence open.
 LOGIC_CLAMP_STATUS = "open"
 LOGIC_CLAMP_PROPOSED_A = FPGA_PIN_I_CLAMP_A
 
@@ -136,29 +164,34 @@ def pin_margin_v(v_pin: float, vdd_v: float) -> float:
 
 
 def clamp_limit_a(kind: str):
-    """Clamp current the pin kind tolerates, A; None where no datasheet on file gives it (reported, not judged)."""
+    """The current figure the sheet gives for a pin kind, A: for the analog inputs the 100 mA latch-up test figure of Note 3
+    (not a continuous rating, LIMIT_TYPE); None where the sheet gives nothing (reported, not judged)."""
     return LTC2292[PIN_KIND_CLAMP_KEY[kind]][0]
 
 
 def clamp_ok(kind: str, i_a: float):
+    """True when the current is under the sheet's figure for the pin kind. For the analog inputs that figure is the latch-up
+    test of Note 3, so True means "under the current the part was shown not to latch up at", not "inside a rating"."""
     lim = clamp_limit_a(kind)
     return None if lim is None else abs(i_a) <= lim
 
 
 def table() -> list:
+    """(limit, value, unit, source, status, type) rows."""
     rows = []
     for t, i in enumerate(POWER_ON_ORDER):
-        rows.append(("power-on order %d" % (t + 1), i, "", "%s p.%d" % ORDER_SOURCE, "datasheet"))
+        rows.append(("power-on order %d" % (t + 1), i, "", "%s p.%d" % ORDER_SOURCE, "datasheet", LIMIT_TYPE["power_on_order"]))
     for rail, (lo, hi) in RAIL_RAMP_MS.items():
-        rows.append(("ramp time to 90 %% %s" % rail, "%.1f to %.0f" % (lo, hi), "ms", "%s p.%d" % RAMP_SOURCE, "datasheet"))
-    rows.append(("VCCO - VCCAUX above", VCCO_MINUS_VCCAUX_V, "V", "%s p.8" % AMD, "datasheet"))
+        rows.append(("ramp time to 90 %% %s" % rail, "%.1f to %.0f" % (lo, hi), "ms", "%s p.%d" % RAMP_SOURCE, "datasheet",
+                     LIMIT_TYPE["ramp_ms"]))
+    rows.append(("VCCO - VCCAUX above", VCCO_MINUS_VCCAUX_V, "V", "%s p.8" % AMD, "datasheet", LIMIT_TYPE["vcco_minus_vccaux_v"]))
     for tj, ms in TVCCO2VCCAUX_MS:
-        rows.append(("  allowed time at Tj %.0f C" % tj, ms, "ms", "%s p.9" % AMD, "datasheet"))
+        rows.append(("  allowed time at Tj %.0f C" % tj, ms, "ms", "%s p.9" % AMD, "datasheet", LIMIT_TYPE["tvcco2vccaux_ms"]))
     for k, (v, ds, p, what) in LTC2292.items():
-        rows.append((k, "open" if v is None else v, "", "%s p.%d" % (ds, p), "open" if v is None else "datasheet"))
+        rows.append((k, "open" if v is None else v, "", "%s p.%d" % (ds, p), "open" if v is None else "datasheet", LIMIT_TYPE[k]))
     return rows
 
 
 if __name__ == "__main__":
     for r in table():
-        print("%-34s %-14s %-3s %-46s %s" % r)
+        print("%-34s %-14s %-3s %-46s %-9s %s" % r)

@@ -17,18 +17,14 @@ ID = re.compile(r"\b(?:spec|ana|lay|par|rf|rx1|sim|fnd)-\d\d\b|\bREQ-\d\d\b|\bBP
 DECISION_COLUMNS = ("decision", "options", "cost", "consequence", "recommendation", "needed by", "evidence")
 # Decks built before the system picture, the corners slides and the decision table (ana-12 step 8) and the
 # directive that adds theirs; it removes its entry.
-SYSTEM_PENDING: dict[str, str] = {
-    "32_sequencing": "2026-12-09: the audit fix of ana-02 adds the system picture, corners and decision table",
-}
+SYSTEM_PENDING: dict[str, str] = {}
 TOPIC_TITLES = ("Level table", "Route ", "Table", "Outline")
 # Decks built before the methods rule (the user, 2026-12-08) and the directive that adds theirs;
 # that directive removes its entry (ana-10 removed 31_power).
 METHODS_PENDING: dict[str, str] = {}
 # Decks built before the order "methods first, then results and decisions" and the named method
 # tags (the user, 2026-12-08) and the directive that reorders them; it removes its entry.
-ORDER_PENDING: dict[str, str] = {
-    "32_sequencing": "the audit fix of ana-02 reorders the sequencing deck",
-}
+ORDER_PENDING: dict[str, str] = {}
 RESULTS = "Results and decisions"
 
 
@@ -179,9 +175,10 @@ def test_system_picture_corners_and_decisions(path):
     assert max(i for i, t in enumerate(titles) if t.startswith(("System picture", "Corners"))) < titles.index("Methods")
     dec = [x for x in s if str(x.get("title", "")).startswith("Decisions")]
     assert dec, "a decision table titled 'Decisions'"
-    head = " | ".join(str(h) for h in dec[0]["head"]).lower()
-    for col in DECISION_COLUMNS:
-        assert col in head, f"decision table: no {col!r} column in {head!r}"
+    for d in dec:
+        head = " | ".join(str(h) for h in d["head"]).lower()
+        for col in DECISION_COLUMNS:
+            assert col in head, f"decision table {d['title']!r}: no {col!r} column in {head!r}"
     assert titles.index("Bottom line (2 of 2)") < titles.index(dec[0]["title"]) if "Bottom line (2 of 2)" in titles else True
 
 
@@ -219,14 +216,15 @@ def slide_status(sl):
 
 
 def _decision_table(deck):
-    """{number: row} of the 'Decisions' table; the first cell reads '3. The question'."""
-    s = deck["slides"]
-    dec = next((x for x in s if str(x.get("title", "")).startswith("Decisions")), None)
+    """{number: row} of the 'Decisions' table, over every slide of it (a long table runs on 'Decisions ... (2 of 3)');
+    the first cell reads '3. The question'."""
     out = {}
-    for r in (dec or {}).get("rows", []) or []:
-        m = re.match(r"(\d+)\.", str(r[0]))
-        if m:
-            out[int(m.group(1))] = r
+    for dec in (x for x in deck["slides"] if str(x.get("title", "")).startswith("Decisions")):
+        for r in dec.get("rows", []) or []:
+            m = re.match(r"(\d+)\.", str(r[0]))
+            if m:
+                assert int(m.group(1)) not in out, f"decision {m.group(1)} is numbered twice"
+                out[int(m.group(1))] = r
     return out
 
 

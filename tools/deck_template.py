@@ -253,11 +253,12 @@ CHIPS: dict[str, tuple[RGBColor, RGBColor]] = {  # label: (fill, text)
     "Planning value": _GREYCHIP, "Deliverable": (RGBColor(0xEE, 0xDD, 0xF3), T_INK),
     "Meets": _GREENCHIP, "Meets, thin margin": _ORANGECHIP, "Gap": _REDCHIP,
     "Not checked yet": _GREYCHIP, "Not applicable": _GREYCHIP,
-    "Decision needed": (RGBColor(0x1F, 0x5F, 0xBF), T_WHITE),   # blue, docs/design-review-decks.md status vocabulary
     "You": (T_NAVY, T_WHITE), "Analysis": (RGBColor(0x00, 0x7A, 0x87), T_WHITE),
     "Firmware": (RGBColor(0xC8, 0x6B, 0x00), T_WHITE),
     # RF level plan (33_rf_chain): the result of a check against its limit
     "Pass": _GREENCHIP, "Marginal": _ORANGECHIP, "Fail": _REDCHIP, "Information": _GREYCHIP,
+    # design-review decks (docs/design-review-decks.md): a result the user has to settle, not a pass or fail
+    "Decision needed": (RGBColor(0xD6, 0xE4, 0xF5), T_INK), "Gap / Fails": _REDCHIP, "Fails": _REDCHIP,
 }
 
 # Table cell colours, named in deck.yaml (`fill`, `fill_sign`).

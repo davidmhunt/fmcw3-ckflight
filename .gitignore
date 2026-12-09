@@ -14,6 +14,8 @@ runs/
 
 # generated analysis figures and tables
 analysis/*/build/
+# the TI LP5907 model written beside the LTspice schematics (circuits.py --lib, from the fetched snvmap8.zip)
+analysis/32_sequencing/sim/lp5907.lib
 
 # built reports and decks: rebuilt locally, never committed (tools/build_all.py)
 reports/*.pdf

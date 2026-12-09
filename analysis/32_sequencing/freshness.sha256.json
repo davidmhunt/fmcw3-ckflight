@@ -1,0 +1,32 @@
+{
+ "inputs": {
+  "analysis/31_power/datasheet.py": "9ead5d36866165064834281b61d82e54e047ce7b41b358c75d09e084b673f782",
+  "analysis/31_power/dcbias_cl21a106.csv": "aa6798e3bde0d55f0817430c46edc930462f230e331d71520b2b42fc46e7df39",
+  "analysis/31_power/local_temperature.csv": "3ec47a033a1b3337ec63b92179ba20c457bf57948bcfa62d9311112a52545f2b",
+  "analysis/31_power/sim/currents.json": "a24fc88c04e1442ff12848deee49d05f65ceb6b014b4bffcb137bd1c43fbc2d8",
+  "analysis/32_sequencing/bat54c.py": "d7bd1d5617ffc09f62d2ce41916fc5ecbf8033918bbe45dfafcf7e9094cb393c",
+  "analysis/32_sequencing/bat54c_curves.csv": "2ddbb8b0964c0b755352491318a8a55aa5c21eaff47c2eaeba567f7dc49fed26",
+  "analysis/32_sequencing/chosen_sim.py": "3f6d74b444c373e71e238f90c5c1ba3bcdd15fbed8146149d1de74da19931885",
+  "analysis/32_sequencing/circuits.py": "e0fa03d5cb15846ac1e797a1d314178c7fd24f352fef4c673774fd448f801cbc",
+  "analysis/32_sequencing/ld39200_fig23.csv": "14404dc9c151c7a4d5cdc792e4ea94d4fb3f043b188c27c7ebb2263e7e6e08eb",
+  "analysis/32_sequencing/ld39200_fig24.csv": "8e463bfe3e44524715050c877527016501f03bc56a9ba2d2041f4640dadc4148",
+  "analysis/32_sequencing/limits.py": "e1c184b520147a074324379db2bde70d55c9c24d02d02ad3c6542337d27f085f",
+  "analysis/32_sequencing/options.py": "946969fd189049358967bcc225ce092913a6d9fa48fadc4d1190fe26f40dcfce",
+  "analysis/32_sequencing/passcheck.py": "b3c84440f91d6688fbb6b929c2d6a752c2035d9a1e223ec74e2e953d7a2edc68",
+  "analysis/32_sequencing/port.py": "5b81c831a4a5048907f1bea824ddb6edd13c80988033b96a0fb88e0593366fda",
+  "analysis/32_sequencing/port_rows.py": "8dad6d62bf9671eb177ff91d58f1bbae3b116f50098297e8ea6f452f02e37892",
+  "analysis/32_sequencing/powerup.py": "7e96fa08bc1dd51fa6113c7857dd2ac919da42a11d8eef33b7cbf0c13ef9d5dc",
+  "analysis/32_sequencing/powerup_board.py": "95c3f22d12a09a2242dd7501f5568aa7bbd31113ffd629b92b9606ddafad78d8",
+  "analysis/32_sequencing/powerup_sim.py": "4babe4ef73d57aea4b8142ac181c023179b0439e365a3923c6fca2b254c4122c",
+  "analysis/32_sequencing/read_fig24.py": "32735166aec8f8509347d53bf438a181581e00eef3a1d493d4709b886ea6b9c0",
+  "analysis/32_sequencing/run.py": "7866159d3df42279d8debd15021694fdc65c186e6965f154e99dfcc08acc01de",
+  "analysis/32_sequencing/seqdata.py": "6afb0cb0ab54102c0b2cce9731b9552d8aa1605f0fc8f3c4878a239f4a8fdfee",
+  "analysis/32_sequencing/sequence.py": "19c9cc0e023354693445fe145831def56f0aa89360fb51b935fa3e33139e483e",
+  "analysis/32_sequencing/simcache.py": "78e3b30fae8d37af6fed200070014608855191d691f5d655eb15aa979b3008e7",
+  "analysis/32_sequencing/startup.py": "bc86db2f3732020da34cb3e58e1f8e0a28480dcb45e1bd8775c56ce22bb9ae8b",
+  "analysis/32_sequencing/timing.py": "a79fe4fbad4746ecb84727c89f78ee505459c1472d4b244729006bfd518ebbd4",
+  "analysis/32_sequencing/traces.py": "fa1212d85b7dc8efaccc37888a0bee9560ec2a2815008049d8a420c1a48121cd",
+  "analysis/32_sequencing/uncovered.py": "9ef3b59966cfe9892fe482dc2744d78ce8f9885f511ca642d198956363193d4e",
+  "analysis/32_sequencing/verdicts.py": "4c64a5a8178141f96134416f066bb20d4550afec8c3cfbf470433bf245cf3135"
+ }
+}

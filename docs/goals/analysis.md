@@ -20,14 +20,16 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
    model, the results and how to run it
 4. ana-02: Power sequencing, up and down, with the regulator start-up modelled as built
 5. ana-03: RF chain: TX, LO and receive levels to the mixer output, with corners
-6. ana-04: IF chain and ADC to the decimated output: response, noise, aliasing and range
-7. ana-05: Supply noise from the bucks to the VCO, PLL, mixer, IF amplifier, ADC and clock
-8. ana-06: Clock distribution and the PLL: loop, phase noise, chirp and spurs at the 20 MHz PFD
-9. ana-07: FPGA I/O and digital interfaces: levels, timing, overstress and the firmware hand-off
-10. ana-08: Frequency plan and spur budget
-11. ana-11: Archive the superseded analyses and reports, so analysis/ holds only the current
+6. ana-13: Shared analysis kit: decks built from review data, and the helpers every analysis
+   repeats
+7. ana-04: IF chain and ADC to the decimated output: response, noise, aliasing and range
+8. ana-05: Supply noise from the bucks to the VCO, PLL, mixer, IF amplifier, ADC and clock
+9. ana-06: Clock distribution and the PLL: loop, phase noise, chirp and spurs at the 20 MHz PFD
+10. ana-07: FPGA I/O and digital interfaces: levels, timing, overstress and the firmware hand-off
+11. ana-08: Frequency plan and spur budget
+12. ana-11: Archive the superseded analyses and reports, so analysis/ holds only the current
     2-RX set
-12. ana-09: Coverage check, firmware requirements, design review and the first change list
+13. ana-09: Coverage check, firmware requirements, design review and the first change list
 
 ## Notes
 - Written 2026-12-03 after the design, analysis and plan review of that day
@@ -132,6 +134,12 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
     electrical corner is clamped at the part's rated maximum: a part hotter than its rating is a
     thermal finding of ana-01, not an electrical corner, and a result that exists only above the
     rating is reported as such and is not the headline.
+    The worst corner is found, not assumed: where a result depends on several tolerances the
+    model evaluates every sign combination (or the monotonic direction is proved in a test); a
+    tolerance that is defined is applied. A part with no derating curve takes a bounded,
+    physical range with its source (never zero, never above what the dielectric class allows);
+    corners of independent parts are not tied to one flag, so mixed cases run. (Audit of
+    ana-02: the reported worst case of the 1V8 ramp was 52 ms where the true corner gives 63 ms.)
   - Model validity. Every modelled headline states its range of validity and is compared with an
     anchor that does not come from the model: the upstream board's behaviour on hardware
     (`docs/surveys/upstream-survey.md`, the firmware as built), a vendor evaluation-board figure,
@@ -156,6 +164,12 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
     changed against the committed result, and the runbook has a "What if" section with three
     worked examples. Every number in the writeup and the deck comes from a data file through a
     fact or a table, so a rerun changes the slides.
+    Run time is a requirement: the whole analysis reruns cold in about 15 minutes and one
+    what-if case in about a minute. A sweep is designed for that (what can be computed
+    analytically is; a simulation runs once per distinct corner, only over the time window that
+    matters; every case is cached by the hash of its netlist and shared between scripts; at most
+    4 parallel jobs), and a long run that cannot be avoided is recorded with
+    `friday result write` and not rerun by Verify. (Audit of ana-02: about 500 transients, hours.)
     From the rerun-and-modify trial of 2026-12-08 (audit section 4), each analysis folder also has:
     one driver `run.py` that runs its models in order, iterates any loop between them until it
     converges and stops on the first failure (`--from NAME`, `--set`, `--whatif NAME` writing to
@@ -171,27 +185,32 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
     branch has them (`tools/whatif.py`, the staleness guard in `tools/build_report.py`: ana-12
     builds them); an analysis that starts before they land keeps the same interface inside its
     own folder and ana-09 folds it onto the shared tool.
-- Audit after each analysis (the user, 2026-12-08: "do the same sort of evaluations as possible
-  for each of the remaining analyses. Modify each as needed to suit that analysis"). When an
-  analysis directive finishes, and before the next one starts, the orchestrating session runs
-  three independent reviews of it, adapted to the subsystem: (1) a sceptical engineer of that
-  field recomputes the headline numbers by hand, checks method, constants and corners, and lists
-  errors and what a competent audit of the subsystem would cover that this one does not; (2) a
-  rerun-and-modify trial from the runbook alone, with three what-ifs a reviewer would ask of this
-  subsystem, timed; (3) an audience reading of the built deck, slide by slide. The orchestrator
-  checks the main findings itself, appends them to `docs/analysis-audit-2026-12-08.md` under the
-  analysis's name, and the analysis's session fixes them as commits with the trailer
-  `Directive: <id>-audit` and a dated line in the directive's Log by `friday finish`'s rules
-  (a correction too large for that becomes a directive of the goal `analysis-audit`). A lesson
-  that holds for every analysis is added to these rules or to `docs/design-review-decks.md`.
+- Review of each analysis (the user, 2026-12-08: "do the same sort of evaluations as possible
+  for each of the remaining analyses"; made leaner on 2026-12-09 at the user's word after the
+  cost of ana-01 to ana-03 was measured: one review, not two). The directive's independent
+  reviewer applies `docs/analysis-review-checklist.md` in full (engineering, the rerun and
+  what-if trial it performs itself, the deck read slide by slide), and the orchestrating session
+  adds one outside engineering review of the subsystem before the next analysis starts. Gaps are
+  fixed inside the directive; findings found after it is finished are commits with the trailer
+  `Directive: <id>-audit`. The record of each is appended to
+  `docs/analysis-audit-2026-12-08.md`, and a lesson that holds for every analysis is added to
+  these rules, the checklist or `docs/design-review-decks.md`.
+- Efficiency (the user, 2026-12-09: get through every analysis at this depth). Each analysis is
+  started with `tools/new_analysis.py` and uses `tools/analysis_kit.py` (driver, corner search,
+  cached simulation runner, constants) and `tools/deckkit.py`: it writes its models, its tests
+  and `review.yaml`; it does not write slide layout. Each step has its own implementer, and an
+  implementer that passes about 120 tool calls commits what is finished, reports what remains
+  and is continued by a fresh one. Iterate with `tools/build_report.py --deck-only`; build the
+  PDF once at the end. Search with one `grep` instead of opening files in turn. One analysis
+  runs at a time.
 - Archive (the user, 2026-12-08): a superseded analysis folder goes to `analysis/archive/` and its
   report to `reports/archive/` (ana-11 for the folders that exist now; a later directive that
   supersedes a folder archives it the same way).
 - The firmware repo `davidmhunt/fmcw3-ckflight-fw` is read only (clone in `runs/fnd-01/fw`).
   Firmware-facing results go into `docs/firmware-requirements.md`, each with the firmware file,
   line and commit it concerns.
-- A hook denies file reading and writing through Bash (`cat`, `head`, `sed`, heredocs, `cp`): use
-  Read, Grep, Edit and Write, and put scripts in files.
+- Bash may read and search files (`grep`, `cat`, `head`, `sed -n`; the user, 2026-12-09); files are
+  created and changed only with Edit and Write.
 
 ## Log
 - 2026-12-08: amended to the 2-RX only (the user shelved the 1-RX, goal rx1-shelved); the title,
@@ -215,3 +234,10 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
   rule changed (decks 31 and 32 are pending: ana-12 and the audit fix of ana-02).
 - 2026-12-08: the user asked for the audit of ana-01 to be repeated for every analysis and for
   the rules to follow what it teaches; the "Audit after each analysis" rule added.
+- 2026-12-09: lessons of the ana-02 audit added to the Audit rules (the worst corner searched, bounded
+  derating, mixed corners, run time) and to the deck standard (the limit's type, margin against
+  uncertainty, what a fix leaves, the timing diagram, history in Backup).
+- 2026-12-09: the user took the efficiency plan after the cost breakdown of ana-01 to ana-03:
+  ana-13 (the shared kit) added before ana-04; one review per analysis by the checklist plus one
+  outside engineering review; small agents; the final step of ana-04 to ana-08 split; one analysis
+  at a time; Bash may read files.

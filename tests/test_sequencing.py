@@ -83,6 +83,41 @@ def test_snapshot_for_the_sim_image_is_the_current_export(B, nl):
     assert {k: [tuple(x) for x in v] for k, v in snap["nets"].items()} == nl.nets
 
 
+def test_snapshot_writes_the_board_value_under_a_what_if(B, nl, tmp_path, monkeypatch):
+    """A `--set REF=VALUE` override (whatif.Overridden) is put back to the value it replaced in the snapshot."""
+    fake = B.NLM.Netlist({k: dict(v) for k, v in nl.comps.items()}, nl.nets)
+    board = fake.comps["C97"]["value"]
+    fake.comps["C97"]["value"] = B.NLM.whatif.Overridden("100n", board)
+    monkeypatch.setattr(B, "SNAPSHOT", tmp_path / "netlist.json")
+    snap = json.loads(B.snapshot(fake).read_text())
+    assert snap["comps"]["C97"]["value"] == board != "100n"
+    assert snap["comps"] == nl.comps
+
+
+def _tree_digest(d: Path) -> dict:
+    import hashlib
+    return {str(p.relative_to(d)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(d.rglob("*")) if p.is_file()}
+
+
+def test_a_what_if_case_leaves_the_committed_sim_folder_unchanged():
+    """`run.py --case C --set C97=100n --show` (the override path, native): sim/ is byte for byte what it was, and the
+    committed block prints the committed analytic row, not the what-if one."""
+    import shutil
+    import subprocess
+    if not shutil.which("kicad-cli"):
+        pytest.skip("needs kicad-cli (the native override path re-exports the netlist)")
+    before = _tree_digest(HERE / "sim")
+    r = subprocess.run([sys.executable, str(HERE / "run.py"), "--case", "u17s_u18s_ldos", "--set", "C97=100n", "--show"],
+                       cwd=ROOT, capture_output=True, text=True, timeout=600)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert _tree_digest(HERE / "sim") == before
+    what_if, committed = r.stdout.split("committed ", 1)
+    row = lambda text: [ln for ln in text.splitlines() if ln.startswith("analytic")][0].split()
+    assert row(what_if)[3] != row(committed)[3]          # the 1V8 90 % time moves with C97; the committed row does not
+    pw = json.loads((HERE / "sim" / "powerup.json").read_text())["sets"]["main"]["u17s_u18s_ldos_if0_nosink_none"]
+    assert abs(float(row(committed)[3]) - pw["t_up90_ms"]["1V8"]) < 1.0
+
+
 def test_the_u8_pins_of_the_model_are_ltc2292_pins(B, nl):
     """Pin numbers against adi-ltc2293-2292-2291-datasheet p.11 and p.12 (the pin functions)."""
     sheet = {"AINA+": 1, "AINA-": 2, "AINB-": 15, "AINB+": 16, "CLKA": 8, "CLKB": 9, "MUX": 21, "SHDNB": 22,
@@ -125,6 +160,29 @@ def test_no_clamp_current_is_assumed_for_the_logic_pins(U):
     assert U.I_CLAMP["clock"] is None and U.I_CLAMP["control"] is None
     assert U.clamp_ok("analog", 0.05) is True and U.clamp_ok("analog", 0.2) is False
     assert U.clamp_ok("control", 1e-3) is None
+
+
+def test_the_100_ma_of_note_3_is_typed_a_latch_up_test_and_judges_nothing():
+    """ana-02 audit A8. Note 3 (p.5): "This product can handle input currents of greater than 100mA below GND or above VDD
+    without latchup": a latch-up immunity figure, not a continuous clamp rating. Every limit carries its type; the 100 mA is
+    typed a latch-up test; the check row of the analog clamp current is a decision for the user, never "Meets"; the voltage
+    limit it sits beside is an absolute maximum."""
+    Lm = _load("limits")
+    assert Lm.LIMIT_TYPE["i_clamp_analog_a"] == "latch-up test"
+    assert Lm.LIMIT_TYPE["abs_over_v"] == Lm.LIMIT_TYPE["abs_under_v"] == "absolute maximum"
+    assert Lm.LIMIT_TYPE["fpga_pin_i_clamp_a"] == "recommended operating"      # DS181 Table 2 (IIN) is a recommended figure
+    assert set(Lm.LTC2292) <= set(Lm.LIMIT_TYPE)
+    assert all(len(r) == 6 and r[5] for r in Lm.table())
+    assert "assumed" in Lm.ADC_DIODE_BASIS
+    import csv
+    f = HERE / "build" / "checks.csv"
+    if not f.is_file():
+        pytest.skip("build/checks.csv is written by the report build")
+    rows = {r["Check"]: r for r in csv.DictReader(f.open())}
+    r = rows["Analog pin clamp current"]
+    assert r["Result"] == "Decision needed" and "latch-up" in r["Limit"], r
+    lim = {r["Limit"]: r for r in csv.DictReader((HERE / "build" / "limits_used.csv").open())}
+    assert lim["i_clamp_analog_a"]["Type"] == "latch-up test"
 
 
 def test_mode_divider_selects_the_duty_cycle_stabilizer_on(U, nl):
@@ -189,6 +247,42 @@ def test_chosen_fix_set_adds_f3a_and_nine_bat54c(U, nl):
     assert all(lines["Db%s" % n][2] == "v3v0" for n in bat)               # cathodes on 3V0
     # F3a at the CLK pin: 3V3D * 680 / (680 + 68 + 20 ohm) = 2.92 V (hand), inside VDD + 0.3 V at 3.0 V
     assert 3.3 * 680.0 / (680.0 + 68.0 + 20.0) == pytest.approx(2.922, abs=1e-3)
+
+
+def test_if_envelope_is_the_peak_current_into_each_inverting_input(U, nl):
+    """The 200 kHz IF is replaced by its peak envelope (powerup.py docstring): each LT6232 section takes half the differential
+    peak over R26 (1 kohm) + the mixer source (49.9 // 120 ohm = 35.24 ohm), scaled by 5VF; one section of a chain takes it
+    in, the other out. At 0.1 V peak: 0.05 / 1035.24 = 48.3 uA. No 200 kHz source remains."""
+    t, _, _ = _text(U, nl)
+    lines = {ln.split()[0]: ln for ln in t.splitlines() if ln and ln[0] not in "*.+ "}
+    i = 0.5 * 0.1 / (1000.0 + 1 / (1 / 49.9 + 1 / 120.0))
+    assert i * 1e6 == pytest.approx(48.30, abs=0.01)
+    assert lines["BenvA"].split()[1:3] == ["0", "invA"] and lines["BenvB"].split()[1:3] == ["invB", "0"]
+    assert float(lines["BenvA"].split("I=")[1].split("*")[0]) == pytest.approx(i, rel=1e-4)
+    assert "sin(" not in t and lines["Bctl"].endswith("V=0")
+
+
+def test_committed_netlist_parts_and_nets_are_the_kicad_export(B, nl):
+    """sim/powerup_asbuilt.cir against the kicad-cli export of kicad/fmcw3.kicad_sch: every two-pin board part of the netlist
+    (refdes as in KiCad) has the board's value and sits between the nets KiCad gives it (the model's node names mapped to
+    the export's net names here)."""
+    node = {"0": "GND", "v1v8": "/1V8", "v5v": "/5V", "v3v3a": "/3V3A", "v3v8": "/3V8", "v3v0": "/fpga/adc/3V0",
+            "adj22": "Net-(U22-ADJ)", "adj23": "Net-(U23-ADJ)", "adj24": "Net-(U24-ADJ)", "en23": "Net-(U23-EN)",
+            "pg23": "Net-(U23-PG)", "mode": "Net-(U8-MODE)", "clk": "/ADC_CLK", "mux": "Net-(U8-MUX)",
+            "u6o": "Net-(U6-CLK2)", "pinpa": "Net-(U8-AINA+)", "pinna": "Net-(U8-AINA-)", "pinpb": "Net-(U8-AINB+)",
+            "pinnb": "Net-(U8-AINB-)", "adcA+": "/ADC2+", "adcA-": "/ADC2-", "adcB+": "/ADC1+", "adcB-": "/ADC1-"}
+    checked = []
+    for ln in (HERE / "sim" / "powerup_asbuilt.cir").read_text().splitlines():
+        f = ln.split()
+        if len(f) < 4 or f[0] not in nl.comps or f[0][0] not in "RC" or f[1] not in node or f[2] not in node:
+            continue
+        ref = f[0]
+        assert {node[f[1]], node[f[2]]} == set(nl.byref[ref].values()), (ref, f[1:3], nl.byref[ref])
+        want = B.NLM.ohms(nl.comps[ref]["value"]) if ref[0] == "R" else B.NLM.farads(nl.comps[ref]["value"])
+        assert float(f[3]) == pytest.approx(want, rel=1e-4), (ref, f[3], nl.comps[ref]["value"])
+        checked.append(ref)
+    assert {"R43", "R44", "R45", "R46", "R47", "R48", "C96", "C97", "C99", "R308", "R104", "R91", "R92", "R15", "R21",
+            "R97", "R98", "R99", "R100", "C163", "C165", "C166", "C168"} <= set(checked)
 
 
 def test_the_1rx_models_are_kept_only_as_a_source(U):
@@ -275,31 +369,96 @@ def test_figure_24_time_scale(sim):
 
 
 def test_simulated_startup_of_each_adjustable_ldo_against_the_hand_time(inp, sim):
-    """The stored LTspice runs of U22, U23, U24 at the typical and slow corners against t90 worked out above. The
-    simulation also carries the reference ramp of Figure 23 (about 0.2 ms), so it is later by that much and no more."""
+    """The stored LTspice runs of U22, U23, U24 at the fast, typical and slow corners against t90 worked out here from the
+    corner's own R1, R2, VADJ, IADJ and CBYP. The simulation also carries the reference ramp of Figure 23 (about 0.2 ms),
+    so it is later by that much (td + tau = 0.1 ms) and by the model's load regulation, a static error of the final value of
+    a few mV; near the slow corner the final value sits only 0.11 V above the 90 % level, so 1 mV there moves t90 by
+    tau / (Vf - 0.9 VNOM) = 0.25 ms. The model's static error of the final value is known: its EN switch (1 ohm against
+    1 kohm) scales the reference by 0.999 (0.1 % of the output), and the error amplifier (gm 1000 A/V) needs ILOAD / gm at
+    ADJ, times 1 + R1 / R2 at the output. The run may be later than the hand time by the reference's 0.1 ms plus 0.05 ms plus
+    that error (and 1 mV more) mapped through the sensitivity (U23 typical: 0.50 ms in all, the 0.5 ms the test held
+    before). The fast corner has a bypass capacitor too (its bounded minimum)."""
+    load = {"U22": 0.220, "U23": 0.097, "U24": 0.036}          # startup.LOAD_A, the bench loads (ana-01)
     for reg, (r1, r1v, r2, r2v, cb, vnom) in BYPASS.items():
-        for corner, cf, rf in (("typ", 1.0, 1.0), ("slow", 1.10 * 1.15, None)):
-            r_top = r1v if rf else inp["ldo_adj"][reg]["r_top_ohm"]["slow"]
-            vf = 0.5 * (1 + r_top / r2v)
-            hand = r_top * 470e-9 * cf * math.log((vf - 0.5) / (vf - 0.9 * vnom)) * 1e3
+        for corner in ("fast", "typ", "slow"):
+            c = inp["ldo_adj"][reg]["corners"][corner]
+            vf = c["vref"] * (1 + c["r1"] / c["r2"]) + c["iadj"] * c["r1"]
+            tau = c["r1"] * c["c"] * 1e3
+            hand = tau * math.log((vf - c["vref"]) / (vf - 0.9 * vnom))
             s = sim["board"][reg][corner]["t90_ms"]
-            assert 0.0 <= s - hand < 0.5, (reg, corner, s, hand)
-    # fast corner: no capacitance can be shown for the 0402 470 nF part (no DC-bias curve on file), so the model has no
-    # bypass and rises as Figure 23 does
-    for reg in BYPASS:
-        assert sim["board"][reg]["fast"]["t90_ms"] < 0.25
+            dv = 1e-3 * vf + load[reg] / 1000.0 * (1 + c["r1"] / c["r2"]) + 1e-3
+            allowed = 0.1 + 0.05 + dv * tau / (vf - 0.9 * vnom)
+            assert 0.0 <= s - hand < allowed, (reg, corner, s, hand, allowed)
+            assert c["c"] > 0.0
+
+
+def _bias_loss(v, rated):
+    """The bounded DC-bias loss written again: twice the CL21A106 curve's loss at the same fraction of the rating, at most 80 %."""
+    import csv
+    import numpy as np
+    rows = [(float(r["dc_volts"]), float(r["delta_c_percent"])) for r in
+            csv.DictReader(open(ROOT / "analysis" / "31_power" / "dcbias_cl21a106.csv"))]
+    xs, ys = zip(*rows)
+    return min(0.80, 2.0 * -float(np.interp(v / rated * 25.0, xs, ys)) / 100.0)
 
 
 def test_bypass_capacitor_corners(inp):
-    """470 nF, +-10 % (K), X5R +-15 %: maximum 470 x 1.10 x 1.15 = 594.6 nF; with no curve on file the minimum that can
-    be shown is zero and the bound (no DC bias) is 470 x 0.9 x 0.85 = 359.6 nF."""
-    for reg in BYPASS:
+    """470 nF 10 V, +-10 % (K), X5R +-15 %. The physical maximum is the nominal plus tolerance, 470 x 1.10 = 517 nF (a
+    class II capacitor does not rise above its nominal with temperature or bias: no +15 %). With no DC-bias curve on file the
+    minimum is never zero: 470 x 0.90 x 0.85 x (1 - loss), the loss bounded at twice the 25 V curve's at the same fraction of
+    the rating (the bias across CBYP is VOUT - 0.5 V: 4.5, 1.3 and 2.8 V)."""
+    for reg, (r1, r1v, r2, r2v, cb, vnom) in BYPASS.items():
         c = inp["ldo_adj"][reg]["cbyp"]
-        assert c["has_curve"] is False
-        assert c["min_f"] == 0.0 and c["typ_f"] == pytest.approx(470e-9)
-        assert c["max_f"] == pytest.approx(470e-9 * 1.10 * 1.15, rel=1e-12)
-        assert c["bound_min_f"] == pytest.approx(470e-9 * 0.90 * 0.85, rel=1e-12)
-        assert c["bound_min_f"] * 1e9 == pytest.approx(359.55, abs=0.01)
+        assert c["has_curve"] is False and c["rated_v"] == 10.0
+        assert c["typ_f"] == pytest.approx(470e-9)
+        assert c["max_f"] == pytest.approx(470e-9 * 1.10, rel=1e-12)
+        loss = _bias_loss(vnom - 0.5, 10.0)
+        assert c["min_f"] == pytest.approx(470e-9 * 0.90 * 0.85 * (1 - loss), rel=1e-9)
+        assert c["min_f"] > 0.0
+    assert inp["ldo_adj"]["U23"]["cbyp"]["max_f"] * 1e9 == pytest.approx(517.0)
+
+
+def test_worst_corner_is_searched_over_every_sign(inp):
+    """The audit rule: the worst corner is found, not assumed. Every sign of R1 and R2 tolerance (1 %) and TCR (100 ppm/C,
+    either sign), VADJ (+-2 %), IADJ (+-100 nA), C97 at its minimum or maximum and the board cold or hot (each resistor at its
+    own local temperature, clamped at 155 C, the worst-case board) is enumerated here, independently of startup.adj_corners
+    and of its constants; the slowest t90 and the lowest final 1V8 match the model's corners. The corner the old analysis
+    assumed (R1 high, C high, nothing else) is not the slowest."""
+    import itertools
+    rec = inp["ldo_adj"]["U23"]
+    r1n, r2n = 49.9e3, 18.7e3
+    t1 = inp["part_temps"]["R45"]["local_worst"]
+    t2 = inp["part_temps"]["R46"]["local_worst"]
+    cs = (rec["cbyp"]["min_f"], rec["cbyp"]["max_f"])
+    best_t, best_v = 0.0, 9.0
+    for s1, k1, s2, k2, sv, si in itertools.product((-1, 1), repeat=6):
+        for c in cs:
+            for b in (0, 1):
+                r1 = r1n * (1 + 0.01 * s1) * (1 + k1 * 100e-6 * (t1[b] - 25.0))
+                r2 = r2n * (1 + 0.01 * s2) * (1 + k2 * 100e-6 * (t2[b] - 25.0))
+                vref = 0.5 * (1 + 0.02 * sv)
+                vf = vref * (1 + r1 / r2) + si * 100e-9 * r1
+                if vf > 1.62:
+                    best_t = max(best_t, r1 * c * math.log((vf - vref) / (vf - 1.62)))
+                best_v = min(best_v, vf)
+    assert rec["corners"]["slow"]["t90_s"] == pytest.approx(best_t, rel=1e-9)
+    assert rec["corners"]["vf_min"]["vf"] == pytest.approx(best_v, rel=1e-9)
+    assert t1[1] <= 155.0 and t2[1] <= 155.0
+    r1o = r1n * 1.01 * (1 + 100e-6 * (max(t1) - 25.0))
+    vfo = 0.5 * (1 + r1o / r2n)
+    old = r1o * cs[1] * math.log((vfo - 0.5) / (vfo - 1.62))
+    assert old < best_t - 2e-3                                   # the old corner misses the slowest by more than 2 ms
+    assert best_t * 1e3 > 50.0
+
+
+def test_u51_release_margin_by_hand(inp):
+    """U51 (TPS3808G18) releases 3V3D when 1V8 passes VIT + VHYS: at most 1.67 x 1.015 x 1.025 = 1.7375 V (p.3, p.6). The
+    lowest final 1V8 of the sign search is below it on the worst-case board (with IADJ), so 3V3D may never come up; at the
+    ambient alone it is above it."""
+    rel = 1.67 * 1.015 * 1.025
+    assert rel == pytest.approx(1.7375, abs=1e-4)
+    by = inp["ldo_adj"]["U23"]["by_case"]
+    assert by["local_worst"]["vf_min"]["vf"] < rel < by["ambient"]["vf_min"]["vf"]
 
 
 def test_rail_capacitance_with_the_dc_bias_curve(inp, nl):
@@ -314,10 +473,15 @@ def test_rail_capacitance_with_the_dc_bias_curve(inp, nl):
     assert r["curve_refs"] == r["refs"] and len(r["refs"]) == 8
     assert r["uF"]["typ"] == pytest.approx(80.0 * (1 + bias), rel=1e-9)
     assert r["uF"]["min"] == pytest.approx(80.0 * (1 + bias) * 0.90 * 0.85, rel=1e-9)
-    assert r["uF"]["max"] == pytest.approx(80.0 * 1.10 * 1.15, rel=1e-9)
+    assert r["uF"]["max"] == pytest.approx(80.0 * 1.10, rel=1e-9)            # physical maximum: nominal + tolerance
     assert bias < -0.3                                   # a 10 uF 0805 X5R part at 3.8 V keeps well under 70 % of its value
-    # a rail whose capacitors have no curve counts nothing in the minimum: 3V0 (100 nF and 1 uF CL05 / CL10 parts)
-    assert inp["rails"]["3V0"]["uF"]["min"] == 0.0 and inp["rails"]["3V0"]["uF"]["typ"] == pytest.approx(2.4)
+    # a rail whose capacitors have no curve takes the bounded loss, never zero: 3V0 is 4 x 100 nF X7R 16 V (CL05B104KO5)
+    # and 2 x 1 uF X5R 50 V (CL10A105KB8), at 3.0 V
+    caps = inp["rails"]["3V0"]["caps"]
+    want = sum(c["nominal_f"] * 0.90 * 0.85 * (1 - _bias_loss(3.0, c["rated_v"])) for c in caps) * 1e6
+    assert {c["mpn"] for c in caps} == {"CL05B104KO5NNNC", "CL10A105KB8NNNC"}
+    assert inp["rails"]["3V0"]["uF"]["min"] == pytest.approx(want, rel=1e-9) and want > 1.0
+    assert inp["rails"]["3V0"]["uF"]["typ"] == pytest.approx(2.4)
 
 
 def test_tps7a49_soft_start_by_hand(inp, nl, sim):
@@ -330,7 +494,7 @@ def test_tps7a49_soft_start_by_hand(inp, nl, sim):
     assert t["tau_cff_s"] == pytest.approx(150e3 * 10e-9, rel=1e-9)
     for corner in ("fast", "typ", "slow"):
         assert sim["tps"][corner]["ramp_10_90_ms"] == pytest.approx(0.8 * t["tss_s"][corner] * 1e3, rel=0.02)
-    assert t["tss_s"]["slow"] == pytest.approx(1.4e-3 * 10.0 * 1.10 * 1.15, rel=1e-9)
+    assert t["tss_s"]["slow"] == pytest.approx(1.4e-3 * 10.0 * 1.10, rel=1e-9)        # C95 at its physical maximum
 
 
 def test_netlist_carries_the_bypass_networks_and_every_regulator(U, nl):
@@ -343,14 +507,16 @@ def test_netlist_carries_the_bypass_networks_and_every_regulator(U, nl):
         assert lines[r2][1:3] == [adj, "0"] and float(lines[r2][3]) == pytest.approx(r2v)
         assert lines[cb][1:3] == [out, adj] and float(lines[cb][3]) == pytest.approx(470e-9)
         assert "LD39ADJ" in lines["X" + reg]
+        assert lines["Dadj" + reg][1:4] == ["0", adj, "DADJ"]               # the ADJ pin's ESD diode (assumed)
     assert "LD39" in lines["XU25"] and "adj25" not in t                      # the fixed part has no ADJ, no bypass
     assert "TPS7A49" in lines["XU21"] and "XU20" in lines and "XU39" in lines
-    # the fast corner has no bypass capacitor to show: the lines are absent
+    # every corner has the bypass capacitors: the fast corner at the bounded minimum, the slow at the physical maximum
     tf, _, _ = _text(U, nl, corner="fast")
-    assert "\nC96 " not in tf and "\nC97 " not in tf and "\nC99 " not in tf
+    c97f = next(ln.split() for ln in tf.splitlines() if ln.startswith("C97 "))
+    assert 0.0 < float(c97f[3]) < 470e-9 * 0.90 * 0.85
     ts, _, _ = _text(U, nl, corner="slow")
     c97 = next(ln.split() for ln in ts.splitlines() if ln.startswith("C97 "))
-    assert float(c97[3]) == pytest.approx(470e-9 * 1.10 * 1.15, rel=1e-5)
+    assert float(c97[3]) == pytest.approx(470e-9 * 1.10, rel=1e-5)
 
 
 # ---- step 3: the limits, written before any result ------------------------------------------------------------------
@@ -489,13 +655,13 @@ def run4():
 
 
 def test_stored_runs_slowest_1v8_ramp_by_hand(V, run4, inp):
-    """Slowest corner, U23 (1V8): R45 at +1 % (51.31 kohm), C97 470 nF at +10 % and +15 % (K, X5R): tau = R1 x C = 30.5 ms;
-    the divider's Vf = 0.5 (1 + R1 / R2) = 1.872 V; t90 = tau ln((Vf - 0.5) / (Vf - 1.62)) = 51.7 ms. The run gives the ramp
-    (1 % to 90 %) within 1 ms of that, and so above the 50 ms of DS181 Table 7."""
-    r = inp["ldo_adj"]["U23"]["r_top_ohm"]["slow"]
-    vf = 0.5 * (1 + r / 18.7e3)
-    hand = r * 470e-9 * 1.10 * 1.15 * math.log((vf - 0.5) / (vf - 0.9 * 1.8)) * 1e3
-    assert hand == pytest.approx(51.7, abs=0.1)
+    """Slowest corner of U23 (1V8), the one the sign search finds (test_worst_corner_is_searched_over_every_sign): R1, R2,
+    VADJ, IADJ and C97 of that corner; Vf = VADJ (1 + R1 / R2) + IADJ R1, t90 = R1 C ln((Vf - VADJ) / (Vf - 1.62)), worked
+    here. The run gives the ramp (1 % to 90 %) within 1 ms of that, and so above the 50 ms of DS181 Table 7."""
+    c = inp["ldo_adj"]["U23"]["corners"]["slow"]
+    vf = c["vref"] * (1 + c["r1"] / c["r2"]) + c["iadj"] * c["r1"]
+    hand = c["r1"] * c["c"] * math.log((vf - c["vref"]) / (vf - 0.9 * 1.8)) * 1e3
+    assert 55.0 < hand < 65.0
     row = V.case_row(run4["sets"]["main"]["u17s_u18s_ldos_if0_nosink_none"])
     assert abs(row["ramp_ms"]["1V8"] - hand) < 1.0
     assert row["ramp_ms"]["1V8"] > 50.0
@@ -511,14 +677,20 @@ def test_stored_runs_supervisor_release_is_the_sheet_delay(V, run4):
     assert typ["t_u50_ms"] == pytest.approx(20.0, abs=0.1)
 
 
-def test_stored_runs_3v3d_ramp_is_the_fixed_ldo_without_bypass(V, run4):
-    """U25 has no bypass capacitor, so its ramp is the LD39200 start-up of Figure 23: t90 0.1 to 0.3 ms over the corners
-    (limits of the corner set), a 1 % to 90 % ramp between half of that and all of it; the lower end is under the 0.2 ms
-    minimum of Table 7."""
+def test_stored_runs_3v3d_ramp_is_the_fixed_ldo_without_bypass(V, run4, inp):
+    """U25 has no bypass capacitor, so its ramp is the reference of Figure 23 (exponential, tau 61.5 us after the delay; the
+    sheet gives no spread) unless the current limit is slower: 1 % to 90 % of an exponential takes tau ln(0.99 / 0.10) =
+    0.141 ms; the current limit (ISC 3.5 A typical, the only figure) charges the largest 3V3D capacitance to 90 % no
+    faster than C x 2.97 V / 3.5 A. Every run lies between the two bounds, and below the 0.2 ms minimum of Table 7."""
+    tau = 61.5e-3
+    lo = tau * math.log(0.99 / 0.10)
+    cmax = inp["rails"]["3V3D"]["uF"]["max"] * 1e-6
+    hi = lo + cmax * 2.97 / 3.5 * 1e3
+    assert lo == pytest.approx(0.141, abs=0.001)
     w = V.worst_case(run4["sets"]["main"], "none")
     r = w["ramp_ms"]["3V3D"]
-    assert 0.5 * 0.1 < r["min"] < 0.1 and 0.5 * 0.3 < r["max"] < 0.3
-    assert r["ok"] is False and r["min"] < 0.2
+    assert 0.95 * lo < r["min"] and r["max"] < hi
+    assert r["ok"] is False and r["max"] < 0.2
 
 
 def test_stored_runs_no_rail_is_out_of_order_at_power_up_and_vcco_vccaux_never_reaches_2v625(V, run4):
@@ -645,10 +817,14 @@ def test_f3a_clock_stays_inside_the_ltc2292_clock_limits_over_the_corners(PT, ru
         assert b[band]["vih_ok"] and b[band]["vil_ok"] and b[band]["pw_ok"]
     assert b["2pct"]["margin_v"] > 0.2 and b["5pct"]["margin_v"] > 0.05
     assert PT.steady_by_band(run6["steady"], "before")["2pct"]["margin_v"] < -0.1
-    # the resistor spans: 68 ohm at 1 % and 100 ppm/C over the local temperature of R15 (0 to 205.7 C): +-1 % +- 1.8 %
+    # the resistor spans: 68 ohm at 1 % and 100 ppm/C over the local temperature of R15 on the worst-case board, clamped at
+    # the resistor's rated 155 C as ana-12 does (205.7 C unclamped): +-1 % +- 1.3 %
+    t_lo, t_hi = PT.S.load_inputs()["part_temps"]["R15"]["local_worst"]
+    assert t_hi == pytest.approx(155.0)
+    dt = max(abs(t_lo - 25.0), t_hi - 25.0)
     lo, nom, hi = run6["r_spans_ohm"]["R15_68"]
-    assert nom == 68.0 and lo == pytest.approx(68 * 0.99 * (1 - 100e-6 * 180.7), rel=2e-3)
-    assert hi == pytest.approx(68 * 1.01 * (1 + 100e-6 * 180.7), rel=2e-3)
+    assert nom == 68.0 and lo == pytest.approx(68 * 0.99 * (1 - 100e-6 * dt), rel=1e-9)
+    assert hi == pytest.approx(68 * 1.01 * (1 + 100e-6 * dt), rel=1e-9)
 
 
 def test_every_variant_ran_the_corner_set_and_every_check_passed(PT, run6):
@@ -794,6 +970,142 @@ def test_a_changed_schematic_is_reported(CI):
     assert any(m.startswith("R46: nodes") for m in bad), bad
 
 
+def test_ltspice_itself_read_every_committed_schematic_back(CI):
+    """ana-02 audit A9: LTspice (circuits.py --ltspice, in the sim image) wrote the netlist of every committed .asc and it is
+    the committed .cir, element by element, node by node and value by value. The record names the sha256 of the files LTspice
+    read, so a schematic or netlist changed since makes this fail until the read-back is run again."""
+    import hashlib
+    rec = json.loads((HERE / "sim" / "ltspice_readback.json").read_text())
+    assert rec["ltspice"].startswith("LTspice ")
+    assert set(rec["circuits"]) == set(CI.CIRCUITS)
+    for k, r in rec["circuits"].items():
+        base = CI.CIRCUITS[k]["cir"]
+        assert r["asc_sha256"] == hashlib.sha256((HERE / "sim" / (base + ".asc")).read_bytes()).hexdigest(), base
+        assert r["cir_sha256"] == hashlib.sha256((HERE / "sim" / (base + ".cir")).read_bytes()).hexdigest(), base
+        assert r["differences"] == [], (k, r["differences"])
+        assert r["elements"] == len(CI.cir_elements((HERE / "sim" / (base + ".cir")).read_text())[0]) > 3
+
+
+def test_the_ltspice_readback_comparison_has_teeth(CI):
+    """What LTspice writes (X§ names, µ, the ;§pnba comment, its diode default model) normalises to the committed netlist, and a
+    changed value, node or missing part is still reported."""
+    cir = (HERE / "sim" / "ldo_u23.cir").read_text()
+    body = cir.replace("C97 out adj23 4.7e-07", "C97 out adj23 0.47µ").replace("XU23 ", "X§U23 ", 1)
+    head, tail = body.rsplit("\n.end", 1)
+    lt = ("* Z:\\work\\ldo_u23.asc\n* Generated by LTspice 26.1.1 for Windows.\n" + head +
+          "\n.model D D\n.lib C:\\lib\\cmp\\standard.dio\n.backanno\n.end" + tail)
+    lt = re.sub(r"^(X§U23 .*)$", r"\1 ;§pnba in)en)out)adj)pg", lt, count=1, flags=re.M)
+    assert CI.readback_diff(cir.replace("4.7e-07", "0.47u"), lt) == []
+    assert any(m.startswith("C97: value") for m in CI.readback_diff(cir.replace("4.7e-07", "0.47u"), lt.replace("0.47µ", "0.1µ")))
+    assert any(m.startswith("R46: nodes") for m in CI.readback_diff(cir, lt.replace("R46 adj23 0 ", "R46 adj23 out ")))
+    assert any("R45" in m for m in CI.readback_diff(cir, re.sub(r"^R45 .*\n", "", lt, flags=re.M)))
+
+
+# ---- ana-02 audit: the items the first pass did not cover (uncovered.py) -------------------------------------------------------
+@pytest.fixture(scope="module")
+def UC():
+    sys.path.insert(0, str(HERE))
+    return _load("uncovered")
+
+
+def test_uncovered_items_read_the_parts_the_board_has(UC, nl):
+    """Every refdes, value and net the hand items rest on, against today's export."""
+    by, comps = nl.byref, nl.comps
+    usb = by["R82"]["1"]
+    assert comps["R82"]["value"] == "4.7k" and comps["R83"]["value"] == "10k"
+    assert {by["J1"][p] for p in ("A4", "A9", "B4", "B9")} == {usb}
+    assert by["R82"]["2"] == by["R83"]["1"] == by["U33"]["59"] and by["R83"]["2"] == "GND"
+    assert sum(1 for r, pins in by.items() for n in pins.values() if n == usb) == 5      # J1 VBUS x4 and R82 only
+    assert by["U33"]["50"] == by["U33"]["20"] == "/3V3D"                                    # FT2232H VREGIN, VCCIO
+    pudc = by["U30"]["L15"]
+    assert "PUDC_B" in pudc and by["R70"]["1"] == pudc and by["R70"]["2"] == "GND" and comps["R70"]["value"] == "0"
+    assert by["R69"]["2"] == pudc and by["R69"]["1"] == "/3V3D" and comps["R69"]["value"] == "DNP"
+    assert by["U30"]["T2"] == "/PA_EN" and comps["R300"]["value"] == "1k" and set(by["R300"].values()) == {"/PA_EN", "GND"}
+    assert by["R118"]["1"] == "/3V3D" and by["R118"]["2"] == by["U40"]["1"] == "/fpga/SPI_CS" and by["U40"]["8"] == "/3V3D"
+    assert comps["L6"]["value"].split()[0] == "33u" and by["L6"]["2"] == "/3V8"
+    assert by["U8"]["32"] == by["U8"]["49"] == "/3V3D" and by["U8"]["7"] == "/fpga/adc/3V0"   # OVDD on 3V3D, VDD on 3V0
+    assert (comps["R45"]["value"], comps["R46"]["value"]) == ("49.9k", "18.7k")
+    assert (UC.R82, UC.R83, UC.R300, UC.R45, UC.R46, UC.L6_H) == (4.7e3, 10e3, 1e3, 49.9e3, 18.7e3, 33e-6)
+
+
+def test_usb_with_12v_absent_by_hand(UC):
+    """Thevenin of R82 / R83 from VBUS: 10 / 14.7 of 4.75 to 5.25 V = 3.231 to 3.571 V behind 3.197 kohm; at most 5.25 / 4.7k
+    = 1.117 mA can reach 3V3D through any path, and 3V3D passes 2.625 V only if all of 3V3D draws under 0.19 to 0.30 mA."""
+    h = UC.hand()["usb"]
+    assert h["rth_ohm"] == pytest.approx(4700 * 10000 / 14700)
+    assert h["vth_v"][0] == pytest.approx(3.2313, abs=1e-4) and h["vth_v"][2] == pytest.approx(3.5714, abs=1e-4)
+    assert h["i_into_3v3d_max_ma"] == pytest.approx(1.117, abs=1e-3)
+    lo, _, hi = h["load_below_which_3v3d_passes_2v625_ma"]
+    assert lo == pytest.approx((3.2313 - 2.625) / 3.1973, abs=2e-3) and hi == pytest.approx(0.296, abs=1e-3)
+
+
+def test_brownout_trips_the_supervisor_before_configuration_is_lost(UC):
+    """U50 trips at 0.84 V x 0.985 = 0.827 V, above VDRINT 0.75 V; U51 at 1.645 V, above VDRI 1.5 V. C97 (517 nF max) through
+    49.9k || 18.7k = 13.60 kohm: tau 7.03 ms, so after U50's 12 ms at most 1.43 V x e^(-12 / 7.03) = 0.26 V is left, and the
+    next 1V8 ramp is about 12 % shorter, still far above 0.2 ms."""
+    h = UC.hand()["brownout"]
+    assert h["u50_vit_min_v"] == pytest.approx(0.8274) and h["u50_above_vdrint_v"] > 0.07
+    assert h["u51_above_vdri_v"] == pytest.approx(1.67 * 0.985 - 1.5)
+    assert h["tau_ms"] == pytest.approx(517e-9 * (49.9e3 * 18.7e3 / 68.6e3) * 1e3, rel=1e-3)
+    assert h["v_residual_v"] == pytest.approx(h["vc97_max_v"] * math.exp(-12 / h["tau_ms"]))
+    assert 0.2 < h["v_residual_v"] < 0.3 and 5 < h["ramp_shorter_pct"] < 15
+    assert h["ramp_1v8_lo_after_ms"] > 0.2 * 40
+
+
+def test_flash_is_ready_long_before_the_power_on_reset_ends(UC):
+    """3V3D ramps in at most 0.149 ms; the flash needs tVSL 20 us after VCC min: ready by 0.169 ms against TPOR 10 ms min."""
+    h = UC.hand()["flash"]
+    assert h["ready_after_3v3d_start_ms"] == pytest.approx(0.1693, abs=1e-3) and h["margin_ms"] > 9.8
+
+
+def test_inrush_bound_from_the_charge_tables(UC):
+    """Lossless LC charge to 12.6 V: (1/2) L I^2 = integral of Q dV (the source gives V Q, the capacitors keep integral V dQ). Six
+    10 uF tables and C89 0.765 uF; integral = 2.39 mJ, so 98 / 69 / 49 A at 0.5 / 1 / 2 uH, against the 5 A continuous of CON2.
+    A linear 1 F capacitor integrates to V^2 / 2: the integrator is exact on a straight table."""
+    assert UC.int_q_dv([(0, 0.0), (10, 10.0)], 4.0) == pytest.approx(8.0)
+    h = UC.hand()["inrush"]
+    assert h["n_tables"] == 6 and h["c_linear_f"] == pytest.approx(0.765e-6)
+    assert h["int_q_dv_j"] == pytest.approx(2.39e-3, rel=0.01)
+    assert h["i_peak_bound_a"]["1.0 uH"] == pytest.approx(math.sqrt(2 * h["int_q_dv_j"] / 1e-6))
+    assert min(h["i_peak_bound_a"].values()) > 9 * h["con2_a"]
+
+
+def test_3v8_dip_and_bat54_side_effects_by_hand(UC):
+    """3V8: 1.86 A average into the largest 3V3D capacitance, L6 slews at (11.4 - 3.8) / 33 uH = 0.23 A/us, 8.1 us to follow,
+    7.5 uC short, 0.195 V on the smallest 38.5 uF. BAT54C: 10 pF per side moves the differential pole 10.49 -> 10.16 MHz
+    (1 / (2 pi x 99.8 ohm x (100 pF + 104 pF / 2))); hot leakage 20 uA x 49.9 ohm = 1.0 mV at 85 C (2 LSB); the CLK divider
+    61.8 ohm x 13 pF = 0.80 ns against the 5 ns high time."""
+    h = UC.hand()
+    d = h["dip3v8"]
+    assert d["slew_a_per_us"] == pytest.approx(7.6 / 33)
+    assert d["dip_bound_v"] == pytest.approx(0.5 * d["i_avg_a"] ** 2 / (d["slew_a_per_us"] * 1e6) / (d["c3v8_min_uf"] * 1e-6))
+    assert 0.15 < d["dip_bound_v"] < 0.25
+    b = h["bat54"]
+    assert b["f_dm_mhz"] == pytest.approx(1e-6 / (2 * math.pi * 99.8 * (100e-12 + 52e-12)), rel=1e-6)
+    assert b["f_dm_with_mhz"] == pytest.approx(1e-6 / (2 * math.pi * 99.8 * (100e-12 + 57e-12)), rel=1e-6)
+    assert b["leak_offset_mv"][85] == pytest.approx(0.998) and b["leak_offset_mv"][85] / b["lsb_mv"] == pytest.approx(2.04, abs=0.01)
+    assert b["clk_rc_ns"] == pytest.approx(68 * 680 / 748 * 13e-3, rel=1e-6) and b["clk_rc_ns"] < b["clk_pw_min_ns"] / 5
+    assert h["pa_en"]["v_max"] == pytest.approx(0.33)
+
+
+def test_ovdd_against_vdd_and_the_bat54_back_power_runs():
+    """sim/uncovered.json (uncovered.py --runs, 96 cases): OVDD rises above VDD at 12 V removal by up to 2.33 V (U39 able to
+    sink) for up to 4.7 ms over 0.5 V, unchanged by the fixes; VDD is above OVDD by up to 3.0 V at power-up until 3V3D comes
+    up; in steady state OVDD - VDD = 0.29 V. 3V0 never exceeds 3V8 (LP5907 VOUT abs max VIN + 0.3 V), with or without the
+    BAT54C. The absolute maximum table of the LTC2292 is stated at OVDD = VDD, so none of this can be judged on the sheet."""
+    d = json.loads((HERE / "sim" / "uncovered.json").read_text())
+    assert {w["cases"] for w in d["worst"].values()} == {32} and len(d["cases"]) == 96
+    for fx, w in d["worst"].items():
+        assert 2.2 < w["ovdd_minus_vdd_down_max_v"] < 2.4, fx
+        assert 4.0 < w["ovdd_above_vdd_05_down_ms"] < 5.0, fx
+        assert 2.9 < w["vdd_minus_ovdd_up_max_v"] < 3.1
+        assert w["ovdd_minus_vdd_steady_v"] == pytest.approx(3.29 - 2.99, abs=0.03)
+        assert w["v3v0_minus_v3v8_max_v"] < 0.3 - 0.29                       # at least 0.29 V inside VIN + 0.3 V
+    assert "OVDD = VDD" in d["ltc2292_abs_max_header"]
+    t = [k for k in d["cases"] if k.endswith("_ti_none")]
+    assert max(d["cases"][k]["ovdd_minus_vdd_down_max_v"] for k in t) == d["worst"]["none"]["ovdd_minus_vdd_down_max_v"]
+
+
 def _expand(tokens):
     out = []
     for t in tokens:
@@ -860,16 +1172,71 @@ def test_every_rail_ramp_is_stated_against_the_table_7_window(CI):
     assert "DS181 Table 7" in " ".join(r["Source"] for r in rows)
 
 
-def test_the_deck_is_at_most_25_slides_with_methods_and_runbook_slide():
+def test_the_deck_has_its_six_methods_timing_diagrams_and_runbook_slide():
+    """No slide cap (the user, 2026-12-08); the six evaluations of the Purpose slide are the six Methods groups, the system
+    picture holds the enable chain and the two timing diagrams, and the deck ends on How to reproduce."""
     import yaml
     deck = yaml.safe_load((HERE / "deck.yaml").read_text())
     slides = deck["slides"]
-    assert len(slides) <= 25
     titles = [s["title"] for s in slides]
     assert "Methods" in titles and any(t.lower().startswith("how to reproduce") for t in titles)
-    tags = {s.get("tag") for s in slides}
-    assert {"Method 1", "Method 2"} <= tags
+    tags = {str(s.get("tag")) for s in slides if str(s.get("tag", "")).startswith("Method ")}
+    assert tags == {"Method 1: Start-up", "Method 2: Timing", "Method 3: Whole tree", "Method 4: Fixes", "Method 5: Bypass options",
+                    "Method 6: Added checks"}
+    purpose = " ".join(str(c) for r in slides[1]["rows"] for c in (r[1] if isinstance(r[1], list) else [r[1]]))
+    for t in tags:
+        assert t.split(": ")[1] in purpose, t
+    sysp = [s for s in slides if s["title"].startswith("System picture")]
+    assert [s["figure"] for s in sysp] == ["system.png", "timing_up.png", "timing_down.png"]
     assert any(t.startswith("Bottom line") for t in titles)
+
+
+# Typed-in numbers the deck code may carry: names that contain a number (the 12 V input, the supply bands of port.py's clock
+# sweep) and the 90 % point that defines a rail's ramp and rise; anything else with a unit must be a fact.
+LITERAL_NAMES = ("12 V", "+-2 %", "+-5 %", "90 %")
+RAIL_NAMES = re.compile(r"\b(?:5V|10V)\b")          # the 5 V and 10 V rails by their net names (1V0, 3V3D carry no unit)
+LITERAL = re.compile(r"(?<![\w.+-])[+-]?\d+(?:\.\d+)?\s?(?:ms|us|ns|s|mA|uA|A|mV|V|nF|uF|pF|F|Hz|kHz|MHz|ohm|kohm|k|%|C|W|dB|cases)(?![\w])")
+
+
+def _string_literals(path):
+    """Every string constant of a module (the constant parts of f-strings included), with its line."""
+    import ast
+    tree = ast.parse(path.read_text())
+    out = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            out.append((node.lineno, node.value))
+    return out
+
+
+def test_the_deck_code_types_in_no_number():
+    """The audit (rerun item 6): with the ramp limit changed the build printed '1V8 ramp is -13 % over' and kept '52.0 ms
+    against 50 ms'. Every number of the report and deck is a fact of sim/facts.json, formatted in figures.py and the deck
+    modules; a number with a unit typed into their text is a defect. Docstrings and comments are not printed."""
+    import ast
+    bad = []
+    for name in ("figures.py", "deck_charts.py", "deck_system.py", "deck_methods.py"):
+        path = HERE / name
+        tree = ast.parse(path.read_text())
+        docs = {id(n.body[0].value) for n in ast.walk(tree)
+                if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef)) and n.body and isinstance(n.body[0], ast.Expr)
+                and isinstance(n.body[0].value, ast.Constant)}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in docs:
+                text = node.value
+                for nm in LITERAL_NAMES:
+                    text = text.replace(nm, "")
+                for m in LITERAL.finditer(RAIL_NAMES.sub("", text)):
+                    bad.append(f"{name}:{node.lineno}: {m.group(0)!r} in {node.value[:70]!r}")
+    assert not bad, "typed-in numbers (use a fact of sim/facts.json):\n" + "\n".join(bad)
+
+
+def test_the_literal_search_finds_a_typed_in_number():
+    """The search above catches the audit's example and leaves names and formatted facts alone."""
+    for s in ("52.0 ms against 50 ms", "C97 at 100 nF", "10 mA proposed", "0.04 to 0.05 V"):
+        assert LITERAL.search(s), s
+    for s in ("{S['lim_ramp_hi_ms']:.0f} ms", "1V8 and 3V3D", "Figure 24", "p.9", "decision 3", "R15 and R309"):
+        assert not LITERAL.search(s), s
 
 
 def test_the_report_text_has_every_fact_it_quotes():
@@ -879,15 +1246,24 @@ def test_the_report_text_has_every_fact_it_quotes():
     text = (HERE / "writeup.md").read_text()
     used = set(re.findall(r"\{\{fact:(\w+)\}\}", text))
     assert used and used <= set(facts), sorted(used - set(facts))
-    # the headline numbers follow the stored runs: 1V8 slow end 52.0 ms is 4 % over 50 ms, 90 % by hand 42.9 ms typical
-    assert facts["ramp_1v8_hi"] == "52.0" and facts["ramp_1v8_over_pct"] == "4" and facts["t90_hand_typ"] == "42.9"
+    # the headline numbers follow the stored runs (sim/facts.json, verdicts.py --facts): the 1V8 slow end and its excess over
+    # 50 ms, and the typical 90 % time by hand (42.9 ms, which the audit did not move)
+    sf = json.loads((HERE / "sim" / "facts.json").read_text())
+    hi = sf["ramp_1v8_none_hi_ms"]["value"]
+    assert facts["ramp_1v8_hi"] == "%.1f" % hi and facts["ramp_1v8_over_pct"] == "%.0f" % (100 * (hi / 50.0 - 1))
+    assert facts["t90_hand_typ"] == "%.1f" % sf["u23_t90_typ_ms"]["value"] == "42.9"
 
 
 def test_findings_p3_confirmed_and_new_rows_and_options_each_have_a_result():
     reg = (ROOT / "analysis" / "30_requirements" / "findings_register.yaml").read_text()
     import yaml
     by = {f["id"]: f for f in yaml.safe_load(reg)["findings"]}
-    assert by["P3"]["status"] == "confirmed" and "52.0" in by["P3"]["evidence"]
+    sf = json.loads((HERE / "sim" / "facts.json").read_text())
+    hi = "%.1f ms" % sf["ramp_1v8_none_hi_ms"]["value"]
+    assert by["P3"]["status"] == "confirmed" and hi == "60.8 ms" and hi in by["P3"]["evidence"]
+    assert "52.0" not in by["P3"]["evidence"].split("first pass")[0]          # the old end is quoted only as the first pass's
+    assert "%.3f to %.3f ms" % (sf["ramp_3v3d_none_lo_ms"]["value"], sf["ramp_3v3d_none_hi_ms"]["value"]) in by["P23"]["evidence"]
+    assert "0.08 to 0.25 ms" not in by["P23"]["what"]
     for opt in ("C97 at 100 nF", "C96 and C99 at 100 nF"):
         assert opt in by["P3"]["evidence"] or opt.replace(" at 100 nF", "") in by["P3"]["evidence"]
     assert {"P23", "P24", "P25"} <= set(by)
@@ -903,7 +1279,14 @@ def test_the_correction_note_lists_each_statement_with_old_and_new_value():
     for ln in rows:
         cells = [c.strip() for c in ln.strip("|").split("|")]
         assert len(cells) == 4 and all(cells), ln
-    assert "0.10 to 0.30 ms" in note and "35.0 to 52.0 ms" in note
+    sf = json.loads((HERE / "sim" / "facts.json").read_text())
+    ramp = "%.1f to %.1f ms" % (sf["ramp_1v8_none_lo_ms"]["value"], sf["ramp_1v8_none_hi_ms"]["value"])
+    t90 = "%.1f to %.1f ms" % (sf["t90_3v3d_none_lo_ms"]["value"], sf["t90_3v3d_none_hi_ms"]["value"])
+    r3 = "%.3f to %.3f ms" % (sf["ramp_3v3d_none_lo_ms"]["value"], sf["ramp_3v3d_none_hi_ms"]["value"])
+    assert "0.10 to 0.30 ms" in note and ramp == "11.2 to 60.8 ms" and ramp in note and t90 in note and r3 in note
+    # the first pass's numbers appear only in the sentence that says the audit corrected them, never in a "Now" cell
+    now = [ln.strip("|").split("|")[3] for ln in rows]
+    assert not any(old in c for c in now for old in ("35.0 to 52.0", "0.08 to 0.25", "27 to 133"))
     # the rows named in the note are rows of the part-changes table
     table = text.split("## Part changes", 1)[1].split("## Correction note", 1)[0]
     for ref in ("U24, U23 enables from 3V0", "U50 and U51", "D8, D9", "R15, R997"):
@@ -918,3 +1301,72 @@ def test_the_runbook_is_in_the_manual_and_the_old_power_up_analyses_are_retired(
     assert deck15["archive"] is True and deck15["fallback"] is True
     assert "analysis/32_sequencing" in (ROOT / "analysis" / "15_rx1_powerup" / "README.md").read_text()
     assert "analysis/32_sequencing" in (ROOT / "analysis" / "20_adc_2rx_apply" / "README.md").read_text()
+
+
+def test_the_timing_diagram_traces_are_the_stored_cases():
+    """sim/traces.json (traces.py, the deck's timing diagram) holds the waveforms of cases the corner set already summarises:
+    as built from sim/powerup.json main, with all three fixes from sim/port.json all. The analog and control pins' largest
+    excess over VDD + 0.3 V in each 10 ms window equals the stored figure wherever that is over the limit, the clock pin's (a
+    40 MHz edge sampled every 25 us) never exceeds it, and 1V8 reaches 90 % when the stored case says."""
+    tr = json.loads((HERE / "sim" / "traces.json").read_text())["cases"]
+    pu = json.loads((HERE / "sim" / "powerup.json").read_text())["sets"]["main"]
+    port = json.loads((HERE / "sim" / "port.json").read_text())["sets"]["all"]
+    assert len(tr) == 6 and {k.rsplit("_", 1)[1] for k in tr} == {"none", "all"}
+    for name, c in tr.items():
+        s = pu[name] if name.endswith("_none") else port[name]
+        for w in ("up", "down"):
+            x = c[w]
+            for pin in ("ainpa", "oea", "clka"):
+                over = max(a - b for a, b in zip(x[pin], x["v3v0"])) - 0.3
+                if s[w][pin]["over_v"] > 0:         # every peak over the limit falls in the window drawn
+                    if pin == "clka":
+                        assert over <= s[w][pin]["over_v"] + 0.01, (name, w, pin)
+                    else:
+                        assert abs(over - s[w][pin]["over_v"]) < 0.01, (name, w, pin, over)
+        r = c["rails"]
+        t90 = next(t for t, v in zip(r["t_ms"], r["v1v8"]) if v >= 0.9 * 1.8)
+        assert abs(t90 - s["t_up90_ms"]["1V8"]) < 0.3, (name, t90)
+
+
+def test_order_is_counted_only_where_the_rails_came_up():
+    """The power-up order is counted over the cases where every FPGA rail reached 90 % (a case where 3V3D never comes up
+    neither holds nor breaks it), and each removal pair over the cases where both rails came up: a rail that was never up has
+    no fall (its stored 10 % time is the removal instant), so its fall facts are empty. Counted again here from powerup.json."""
+    sf = {k: v["value"] for k, v in json.loads((HERE / "sim" / "facts.json").read_text()).items()}
+    pu = json.loads((HERE / "sim" / "powerup.json").read_text())
+    rails = ("1V0", "1V8", "3V3D")
+    for fix in ("none", "chosen"):
+        sub = [s for t, s in pu["sets"]["main"].items() if t.endswith("_" + fix)]
+        up = [s for s in sub if all(s["t_up90_ms"][k] is not None for k in rails)]
+        assert sf["n_all_up_%s" % fix] == len(up) == len(sub) - sf["never_up_%s" % fix]
+        assert sf["order_up_ok_%s" % fix] == sum(1 for s in up if s["t_up90_ms"]["1V0"] < s["t_up90_ms"]["1V8"] < s["t_up90_ms"]["3V3D"])
+        both = [s for s in sub if s["t_up90_ms"]["3V3D"] is not None]
+        assert sf["n_both_up_3v3d_1v0_%s" % fix] == len(both)
+        assert sf["n_off_3v3d_after_1v0_%s" % fix] == sum(1 for s in both if s["t_fall10_ms"]["3V3D"] > s["t_fall10_ms"]["1V0"])
+        assert sf["n_off_1v8_after_1v0_%s" % fix] == sum(1 for s in sub if s["t_fall10_ms"]["1V8"] > s["t_fall10_ms"]["1V0"])
+    assert sf["never_up_none"] > 0 and sf["n_all_up_none"] < sf["n_cases_main"]       # the case the counts exist for
+    # x_vfmin: 3V3D never came up, so no fall time is stated for it (it would be the removal instant, T_OFF)
+    assert sf["vfmin_u17s_u18s_ldos_t90_3v3d_ms"] is None and sf["vfmin_u17s_u18s_ldos_fall10_3v3d_ms"] is None
+    # the register and the deck state the count over the cases where every rail came up, never "all 48"
+    reg = (ROOT / "analysis" / "30_requirements" / "findings_register.yaml").read_text()
+    p25 = reg.split("- id: P25", 1)[1].split("- id: P26", 1)[0]
+    assert "%d of the %d cases where every rail came up" % (sf["order_up_ok_none"], sf["n_all_up_none"]) in p25
+    assert "in all 48 cases" not in p25 and "holds in all" not in p25
+    deck = (HERE / "deck.yaml").read_text()
+    assert "3V3D in every case" not in deck and "of %d cases, with and without" % sf["n_cases_main"] not in deck
+
+
+def test_the_deck_quotes_figure_23_typical_and_the_largest_agreement_difference():
+    """The LD39200 start-up the tree uses is Figure 23's typical time at every corner (powerup.LD_T90_MS), so no start-up
+    corners are quoted; the tree's agreement with the analytic engine is the largest absolute difference."""
+    import yaml
+    sf = {k: v["value"] for k, v in json.loads((HERE / "sim" / "facts.json").read_text()).items()}
+    assert "ld_t90_fast_ms" not in sf and "ld_t90_slow_ms" not in sf
+    assert abs(sf["ld_t90_tree_ms"] - sf["ld_fig23_t90_ms"]) < 1e-9
+    for f in ("figures.py", "deck_methods.py", "verdicts.py"):
+        assert "T90_LD_MS[" not in (HERE / f).read_text(), f
+    slides = yaml.safe_load((HERE / "deck.yaml").read_text())["slides"]
+    text = json.dumps(slides)
+    assert "start-up %.2f ms to 90 %%" % sf["ld_t90_tree_ms"] in text and "no spread published" in text
+    worst = max(abs(sf["agree_t90_%s_ms" % r]) for r in ("1v0", "1v8", "3v3d"))
+    assert "within %.2f ms" % worst in text

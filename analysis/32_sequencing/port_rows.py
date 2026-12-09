@@ -164,8 +164,9 @@ def rows():
         pins_nets="AINA+ U8.1, AINA- U8.2, AINB+ U8.16, AINB- U8.15 (Net-(U8-AINA+), -AINA-, -AINB+, -AINB-, the converter side of "
                   "R97, R99, R100, R98), /ADC_CLK (U8.8, U8.9; U8.21 MUX is behind R21 and follows), /fpga/ADC_OE1 (U8.58), "
                   "/fpga/ADC_OE2 (U8.23), /fpga/ADC_SHDN1 (U8.59), /fpga/ADC_SHDN2 (U8.22)",
-        margin_without="no clamp (variant none, worst over %d cases): %s. The analog clamp current is under the 100 mA of Note 3 "
-                       "(%s p.5); the voltage limit -0.3 V to VDD + 0.3 V (p.2) is exceeded on every pin" % (
+        margin_without="no clamp (variant none, worst over %d cases): %s. The voltage limit -0.3 V to VDD + 0.3 V (p.2, an absolute "
+                       "maximum) is exceeded on every pin; the clamp current has no continuous rating on any pin (the 100 mA of "
+                       "Note 3, %s p.5, is a latch-up test) and its size rests on an assumed internal diode" % (
                            n, pin_line(ps, "none"), LTC),
         margin_with="with F4e (variant f4e): %s; BAT54C peak %.3g mA at power-up and %.3g mA at removal against IF %.0f mA and IFRM "
                     "%.0f mA (%s p.2). With all three fixes (variant all): %s" % (
@@ -190,10 +191,10 @@ def rows():
                          BAT_CD_PF, BAT, BAT_IR_UA, BAT, ps["f4e"]["bat_ma"]["down"], ps["chosen"]["bat_ma"]["down"]),
         open_items="a Schottky to 3V0 leaves the analog and CLK pins %.2f and %.2f V over VDD + 0.3 V at removal with all three fixes "
                    "(VF at 22 mA; CLK %.2f V over with F4e alone, 36 mA through the diode) with nA in the LTC2292's own clamp: "
-                   "the voltage limit is not met by this clamp, the clamp current is. The clamp " % (
+                   "the voltage limit is not met by this clamp, the LTC2292's own clamp current falls to nA. The clamp " % (
                        ps["all"]["analog"]["down"]["over_v"], ps["all"]["clock"]["down"]["over_v"],
                        ps["f4e"]["clock"]["down"]["over_v"]) +
-                   "current a logic pin tolerates is in no datasheet on file (limits.LOGIC_CLAMP_STATUS); the BAT54C model is "
+                   "current any LTC2292 pin tolerates in use is in no datasheet on file (limits.LOGIC_CLAMP_STATUS, finding P24); the BAT54C model is "
                    "fitted to the Nexperia curves with weak and strong ends and the LTC2292 clamp is assumed; IF distortion by "
                    "the diode capacitance is not simulated here",
         status=STATUS, covered_by="ana-02 (analysis/32_sequencing); the added capacitance to ana-04 and ana-05"))

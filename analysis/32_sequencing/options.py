@@ -3,17 +3,12 @@
 Evaluated and not applied: nothing under kicad/ changes. The option is a value change of the capacitor from OUT to ADJ
 of the adjustable LD39200. Its part number is the user's choice; the evaluation takes the same family as the fitted
 part (Samsung CL05, X5R, 10 V, 0402, tolerance K, so CL05A104KP5NNNC for 100 nF), with the same limits on what is
-on file: no DC-bias curve for it, so the minimum that can be shown counts no capacitance and the bound is the
-nominal less tolerance (10 %) and class (15 %), as startup.py does for the 470 nF part.
+on file: no DC-bias curve for it, so its minimum takes the bounded loss of seqdata.CAP_BIAS_RULE and its maximum the
+nominal plus tolerance, as startup.py does for the 470 nF part (ana-02 audit: no "no bypass" corner any more).
 
-Corner of the fast side. As built, the fast corner of C97 is "no bypass" (min_f = 0), the same for 470 nF and 100 nF,
-and gives the 0.08 ms 1V8 ramp of step 4. That figure is a bound on the unknown, not a result, so the comparison
-here is made at the no-bias bound (nominal less tolerance and class: 360 nF as built, 76.5 nF at 100 nF) on the fast
-side, and the typical and slow corners as in step 4.
-
-Variants, each over the eight power corners of powerup.corners(), IF amplifier off (and at full scale for base and
+Variants, each over the eight power corners of powerup.corners(), IF amplifier off (and the IF envelope for base and
 all3 at the two extreme corners; U39 nosink, board as built apart from the capacitor):
-  base       C96, C97, C99 at 470 nF (as built), fast side at the bound
+  base       C96, C97, C99 at 470 nF (as built): the same netlists as powerup.py's, so the cache shares them
   c97        C97 only at 100 nF
   c96        C96 only
   c99        C99 only
@@ -22,20 +17,21 @@ The whole-tree run answers: rail order, ramp time of 1V0, 1V8, 3V3D against DS18
 VCCO - VCCAUX, and the LTC2292 pins. The hand time constants (tau = R1 x CBYP, t90) are written beside them.
 
 Commands, from the repo root
-    ./run --sim sh -c "xvfb-run -a python3 -u analysis/32_sequencing/options.py"      the runs -> sim/options.json
-    ./run --native python3 analysis/32_sequencing/options.py --print                   the tables (no simulator)
+    ./run --sim-batch python3 -u analysis/32_sequencing/options.py [--jobs N]           the runs -> sim/options.json
+    ./run --native python3 analysis/32_sequencing/options.py --print                    the tables (no simulator)
+--jobs N: parallel LTspice runs, default 3, at most 4.
 """
 from __future__ import annotations
 
 import copy
 import json
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import powerup as PU  # noqa: E402
+import simcache  # noqa: E402
 import powerup_sim as P  # noqa: E402
 import startup as S  # noqa: E402
 import verdicts as V  # noqa: E402
@@ -48,21 +44,23 @@ REG_OF ={"C96": "U22", "C97": "U23", "C99": "U24"}
 
 
 def variant_inputs(inp: dict, changed: tuple) -> dict:
-    """The start-up inputs with the bypass capacitor of each regulator in `changed` at 100 nF and the fast corner at
-    the no-bias bound (so that 470 nF and 100 nF are compared on the same footing). The capacitance records scale with
-    the nominal value (tolerance and class are fractions of it; no DC-bias curve, so min_f stays 0)."""
+    """The start-up inputs with the bypass capacitor of each regulator in `changed` at 100 nF (the same part family in
+    0402, so its records scale with the nominal value: tolerance, class and the bounded DC-bias loss are fractions of it);
+    every corner of startup.adj_corners keeps its signs and takes the scaled capacitor, and its t90 is worked again."""
     d = copy.deepcopy(inp)
     for reg, rec in d["ldo_adj"].items():
         cb = rec["cbyp"]
         k = C_OPTION_F / cb["nominal_f"] if reg in changed else 1.0
         for key in ("nominal_f", "bound_min_f", "typ_f", "max_f", "min_f"):
             cb[key] *= k
-        rt, rb = rec["top"], rec["bot"]
-        rec["c_f"] = dict(fast=cb["bound_min_f"], typ=cb["typ_f"], slow=cb["max_f"], bound_min=cb["bound_min_f"])
-        rec["tau_s"] = dict(fast=rt["min_ohm"] * cb["bound_min_f"], typ=rt["ohm"] * cb["typ_f"],
-                            slow=rt["max_ohm"] * cb["max_f"], bound_min=rt["min_ohm"] * cb["bound_min_f"])
-        rec["t90_s"] = {c: S.rise_90(rec["vnom_v"], S.VREF_LD, rec["r_top_ohm"][c if c != "bound_min" else "fast"],
-                                     rb["ohm"], rec["c_f"][c]) for c in ("fast", "typ", "slow", "bound_min")}
+        for ks in [rec["corners"]] + list(rec["by_case"].values()):
+            for cc in ks.values():
+                if isinstance(cc, dict) and "c" in cc:
+                    cc["c"] *= k
+                    cc["t90_s"] = S.t_to_level(0.9 * rec["vnom_v"], cc["vref"], cc["vf"], cc["r1"] * cc["c"])
+        rec["c_f"] = {c: rec["corners"][c]["c"] for c in ("fast", "typ", "slow")}
+        rec["tau_s"] = {c: rec["corners"][c]["r1"] * rec["corners"][c]["c"] for c in ("fast", "typ", "slow")}
+        rec["t90_s"] = {c: rec["corners"][c]["t90_s"] for c in ("fast", "typ", "slow")}
     return d
 
 
@@ -79,9 +77,7 @@ def hand_table(inp: dict) -> dict:
     return out
 
 
-def run_all(jobs: int = 10) -> dict:
-    P.setup_wine()
-    P.WORK.mkdir(parents=True, exist_ok=True)
+def run_all(jobs: int = 3) -> dict:
     nl, inp, vcm_c, v = PU.build_inputs()
     loads, ia, fit = PU.load_table(nl), PU.avdd_ma(), P.fit_ld39200()
     amp_fs = PU.amp_fs_v(v)
@@ -90,11 +86,10 @@ def run_all(jobs: int = 10) -> dict:
         vi = variant_inputs(inp, changed)
         for nm, kw in PU.corners():
             for ifn, amp in (("if0", 0.0), ("iffs", amp_fs)):
-                # the full-scale IF drive needs a 0.4 us step (slow runs): the two extreme corners, base and all3
+                # the IF envelope: the two extreme corners, base and all3
                 if ifn == "iffs" and (vn not in ("base", "all3") or nm not in TWO):
                     continue
-                p = PU.params(**kw, if_amp=amp, maxstep_us=0.4 if amp else 5.0, u39="nosink", fix="none",
-                              timeout_s=1500)
+                p = PU.params(**kw, if_amp=amp, u39="nosink", fix="none")
                 J.append((vn, "%s_%s_%s_none" % (nm, ifn, "nosink"), p, vi))
 
     def one(job):
@@ -105,8 +100,7 @@ def run_all(jobs: int = 10) -> dict:
                                                               V.ramp_ms(s, "1V8") or -1), flush=True)
         return vn, tag, s
 
-    with ThreadPoolExecutor(max_workers=jobs) as ex:
-        done = list(ex.map(one, J))
+    done = simcache.pmap(one, J, jobs, label="options", est_s=PU.EST_CASE_S)
     res = {"source": "analysis/32_sequencing/options.py", "c_option_nf": C_OPTION_F * 1e9, "variants": {k: list(x) for k, x in VARIANTS.items()},
            "hand": hand_table(inp), "sets": {}}
     for vn, tag, s in done:
@@ -139,15 +133,24 @@ def checks(res: dict) -> list:
                 if corner is None or "_if0_" not in tag:
                     continue
                 hand = res["hand"][vn][reg]["t90_ms"][corner]
+                # U22 and U24 start while their input (5V6, 3V8) is still in its soft start: with a small bypass capacitor
+                # the output follows VIN - VDO, so the ramp is the input's, from VIN = 1.25 V (the model's minimum input) to
+                # 0.9 VOUT + VDO, over the buck's soft start (tSS 3.2 ms fast, 5.4 ms slow)
+                vin_rail = S.LDO_ADJ[reg][4]
+                tss = PU.P.TSS_MS[0 if corner == "fast" else 1]
+                vnom = S.NOM[rail]
+                t_in = tss * (0.9 * vnom + PU.P.VDO - 1.25) / S.NOM[vin_rail] if reg != "U23" else 0.0
+                want = max(hand, t_in)
                 r = V.ramp_ms({"t_up01_ms": s["t_up01_ms"], "t_up90_ms": s["t_up90_ms"]}, rail) if rail in s["t_up90_ms"] else None
                 if r is not None:
-                    out.append({"what": "%s %s %s: simulated ramp %.2f ms against hand t90 %.2f ms" % (vn, reg, corner, r, hand),
-                                "ok": bool(abs(r - hand) <= 0.1 * hand + 1.0)})
+                    out.append({"what": "%s %s %s: simulated ramp %.2f ms against the larger of hand t90 %.2f ms and the input's "
+                                        "soft start %.2f ms" % (vn, reg, corner, r, hand, t_in),
+                                "ok": bool(abs(r - want) <= 0.1 * want + 1.0)})
     return out
 
 
 def report(d: dict) -> str:
-    out = ["bypass capacitor option: C96 / C97 / C99 from 470 nF to %g nF (fast corner at the no-bias bound)" % d["c_option_nf"]]
+    out = ["bypass capacitor option: C96 / C97 / C99 from 470 nF to %g nF (bounded minimum, physical maximum)" % d["c_option_nf"]]
     out.append("hand: tau = R1 x CBYP and t90 (ms), fast / typ / slow")
     for vn in VARIANTS:
         for reg, h in d["hand"][vn].items():
@@ -184,8 +187,8 @@ def main() -> int:
     if "--print" in sys.argv:
         print(report(json.loads(OUT.read_text())))
         return 0
-    jobs = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 10
-    return run_all(jobs)
+    jobs = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 3
+    return run_all(min(simcache.MAX_JOBS, jobs))
 
 
 if __name__ == "__main__":
