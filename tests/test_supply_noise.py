@@ -309,6 +309,128 @@ def test_step2_typical_is_below_every_worst_case_and_every_tap_has_all_four_case
             assert len(tap["tf_typ_db"]) == len(tap["tf_worst_db"]) == 101
 
 
+# ---- step 3: the effects ----------------------------------------------------------------------------------------------------
+EFFECTS_JSON = FOLDER / "sim" / "effects.json"
+
+
+@pytest.fixture(scope="module")
+def eff_mod():
+    for p in (ROOT / "analysis" / "34_if_adc", ROOT / "analysis" / "31_power", FOLDER):
+        sys.path.insert(0, str(p))
+    import effects
+    return effects
+
+
+@pytest.fixture(scope="module")
+def effects():
+    import json
+    return json.loads(EFFECTS_JSON.read_text())
+
+
+def test_step3_effects_depend_on_the_netlist():
+    """The tune-line amplifier gain (R5, R6 to ground), the pull-ups of the IF legs, the IF amplifier's resistors and the clock rail's regulator."""
+    nl = _netlist()
+    assert (nl.comps["R5"]["value"], nl.comps["R6"]["value"], nl.comps["R7"]["value"]) == ("4.7k", "4.7k", "0")
+    assert nl.byref["R5"]["2"] == "GND" and nl.byref["R5"]["1"] == nl.byref["U7"]["3"]          # U7 pin 3 (the - input) on R5 / R6
+    assert nl.byref["U7"]["5"] == "/10V" and nl.byref["R6"]["1"] == nl.byref["U7"]["4"]
+    assert nl.byref["U7"]["1"] == "Net-(U1-CP)"                                                  # the + input is the charge-pump node
+    for ref in ("R51", "R52", "R53", "R54"):
+        assert nl.comps[ref]["value"] == "49.9" and "/mixer/5VF" in nl.byref[ref].values(), ref
+    assert (nl.comps["R30"]["value"], nl.comps["R28"]["value"]) == ("10k", "1k")
+    assert nl.comps["U25"]["mpn"] == "LD39200PU33R"
+    assert ("U45", "4") in nl.nets["/3V3A"] or any(r == "U45" for r, _ in nl.nets["/3V3A"])
+
+
+def test_step3_fm_sideband_by_hand(eff_mod):
+    """beta = K v / fm and the sideband 20 log10(beta / 2): 12 MHz/V, 1 uV at 1 MHz gives beta = 12e-6 and -104.4 dBc (hand)."""
+    beta = 12e6 * 1e-6 / 1e6
+    assert beta == pytest.approx(1.2e-5)
+    assert eff_mod.sideband_dbc(beta) == pytest.approx(20 * __import__("math").log10(beta / 2), abs=1e-6)
+    assert eff_mod.sideband_dbc(beta) == pytest.approx(-104.437, abs=1e-3)
+    # large index: the exact ratio J1 / J0 (beta = 1: 0.4401 / 0.7652 = 0.5752 -> -4.80 dB)
+    assert eff_mod.sideband_dbc(1.0) == pytest.approx(20 * __import__("math").log10(0.44005 / 0.76520), abs=2e-3)
+
+
+def test_step3_leakage_beat_sideband_against_a_numerical_mixer(eff_mod):
+    """Second method: the mixer product of the delayed leakage and the LO, both frequency modulated by the supply ripple, built in time
+    and demodulated at the beat +- fm, against the closed form 2 beta sin(pi fm tau)."""
+    import numpy as np
+    fs, n = 200e6, 200000
+    t = np.arange(n) / fs                        # 1 ms: whole cycles of every tone below
+    fb, fm, tau, beta = 100e3, 1.1e6, 1e-9, 0.2
+    phi = lambda x: beta * np.sin(2 * np.pi * fm * x)
+    z = np.exp(1j * (2 * np.pi * fb * t + phi(t) - phi(t - tau)))          # the beat of the leakage with the LO (the LO is undelayed)
+    car = abs(np.mean(z * np.exp(-2j * np.pi * fb * t)))
+    sb = abs(np.mean(z * np.exp(-2j * np.pi * (fb + fm) * t)))
+    assert 20 * np.log10(sb / car) == pytest.approx(eff_mod.beat_sideband_db(beta, fm, tau), abs=0.05)
+    # and the small-index form, by hand: 20 log10(beta |sin(pi fm tau)|)
+    assert eff_mod.beat_sideband_db(1e-3, fm, tau) == pytest.approx(20 * np.log10(1e-3 * np.sin(np.pi * fm * tau)), abs=1e-3)
+
+
+def test_step3_tune_line_one_tone_by_hand(eff_mod, effects, result):
+    """Worst-case tune-line tone: the 10 V rail ripple of step 2 through the TLV172 (PSRR from Fig. 6 p11 less the 20 dB of its minimum, gain 2)
+    and the tuning gain, worked here from the sheet figures (PSRR at 1.25 MHz by the -20 dB/dec slope past the 18 dB at 1 MHz)."""
+    import math
+    row = max(effects["effects"]["tune"]["cases"]["ambient"]["rows"], key=lambda r: r["spur_dbfs"])
+    f, v = row["f_hz"], row["v_ripple_v"]
+    psrr = 18.0 - 20 * math.log10(f / 1e6) - 20.0 if f > 1e6 else None
+    if psrr is None:                                 # below 1 MHz read the straight line between the 100 kHz (40 dB) and 1 MHz (18 dB) readings
+        psrr = 40.0 + (18.0 - 40.0) * (math.log10(f) - 5) - 20.0
+    dev_v = v * 10 ** (-psrr / 20) * 2.0
+    assert row["v_deviation_source_v"] == pytest.approx(dev_v, rel=1e-6)
+    kv = max(__import__("numpy").interp([2.2, 3.0, 4.0, 5.0, 5.2], [0, 1, 2, 3, 4, 5, 6], [455, 215, 140, 120, 108, 98, 90])) * 1e6 * 1.10
+    assert effects["inputs"]["kv_worst_hz_per_v"] == pytest.approx(kv, rel=0.02)
+    beta = effects["inputs"]["kv_worst_hz_per_v"] * dev_v / f
+    assert row["beta"] == pytest.approx(beta, rel=1e-6)
+    # the tone is the 12 V input ripple through the regulator: it is the largest of the /10V tones of step 2
+    top = max(r["level_v"] for c in ("typ", "ambient") for r in result["paths"]["10V"]["taps"]["/10V"]["cases"][c]["tones"])
+    assert v == pytest.approx(top, rel=1e-6)
+
+
+def test_step3_adc_and_ifamp_levels_by_hand(eff_mod, effects):
+    """ADC: no rejection credited, dBFS = 20 log10(v / 1 V peak). IF amplifier: the ripple through the PSRR match of the sheet's curve (at the
+    worst case lowered to 79 dB at low frequency) and the noise gain 11 of R30 / R28."""
+    import math
+    for c in ("typ", "ambient"):
+        r = effects["effects"]["adc"]["cases"][c]["worst"]
+        assert r["level_dbfs"] == pytest.approx(20 * math.log10(r["v_ripple_v"] / 1.0), abs=1e-9)
+    r = effects["effects"]["ifamp"]["cases"]["ambient"]["rows"][0]
+    f = r["f_hz"]
+    curve = {1e5: 78.0, 1e6: 58.0}                                     # LT6232 p13, positive supply
+    psrr = curve[1e5] + (curve[1e6] - curve[1e5]) * (math.log10(f) - 5)  # straight between the two readings (f between 100 kHz and 1 MHz)
+    if 1e5 < f < 1e6:
+        assert r["psrr_match_db"] == pytest.approx(psrr - 31.0, abs=0.05)
+    v_out = r["v_ripple_v"] * 10 ** (-r["psrr_match_db"] / 20) * 11.0
+    assert r["v_pins_v"] == pytest.approx(v_out, rel=1e-9)
+    assert r["level_dbfs"] == pytest.approx(20 * math.log10(v_out), abs=1e-6)
+
+
+def test_step3_mixer_pull_up_path_against_a_direct_nodal_solve(eff_mod, effects):
+    """Second method: inject the ripple's current v / R_pull at the IF node of the ana-04 model and solve its system directly; the voltage at the
+    ADC pins (both legs driven together, differential) must equal the no-credit bound of the table, the headline being 2 x 1 % of it."""
+    import numpy as np
+    M = eff_mod.M
+    nl = M.netlist()
+    vals = M.values("a", None, 25.0, nl)
+    r = effects["effects"]["mixer"]["cases"]["typ"]["worst"]
+    f = r["f_hz"]
+    Y, idx, I = M.system(vals, f, "a")
+    I = np.zeros_like(I)
+    I[:, idx["m"]] = r["v_ripple_v"] / vals[M.CH["a"]["p"]["pull"]]
+    x = np.linalg.solve(Y, I[..., None])[..., 0]
+    assert abs(2 * x[0, idx["pin"]]) == pytest.approx(r["v_pins_bound_v"], rel=1e-6)
+    assert r["v_pins_v"] == pytest.approx(0.02 * r["v_pins_bound_v"], rel=1e-9)
+
+
+def test_step3_worst_is_never_below_typical_and_limits_stay_open(effects):
+    for name, e in effects["effects"].items():
+        key = {"clock": "v_ripple_v", "vco": "spur_dbfs", "tune": "spur_dbfs"}.get(name, "level_dbfs")
+        v = [e["cases"][c]["worst"][key] for c in ("typ", "ambient", "local_worst")]
+        assert v[0] <= min(v[1:]) + 1e-9, (name, v)
+    for k in ("spur_limit_dbm", "vco_supply_ripple_max_uv", "adc_headroom_db"):
+        assert effects["limits"][k]["status"] == "open"            # the analysis chooses none: it reports levels and asks (limits.yaml)
+
+
 @pytest.mark.skip(reason="stub: a model input never comes from a stored output of the model itself")
 def test_no_input_is_typed_into_the_model():
     # search the model sources for the literals of the ambient, part values and constants that are read from the targets,
