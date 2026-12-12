@@ -55,14 +55,14 @@ RULES = ("margin", "choice", "unpublished", "information")
 KINDS_NEEDED = "the limit's kind (absolute maximum, recommended operating range, the requirement, a recommendation)"
 
 SCHEMA = """title, board, template, facts{name:{value,source}}, allow{phrase:reason}, status_rule{tight,unit},
-purpose{covers,not_covered,reading_order,sources}, how{steps[{head,lines[]}],sources}, system{figure,bullet,sources},
+purpose{covers,not_covered,reading_order,sources}, how{steps[{head,lines[]}],sources}, system{figure,bullet,sources}, decisions_per,
 corners[{parameter,range,source,used_in}], worst_combination, anchors[{model,anchor,how_close,settles}], anchor_note,
 evaluations[{key,name,about,question,method,parts,inputs,conditions,limits,picture{file,caption,sch_crop|board},sources,
   diagram{figure,title,bullets,width,sources}, figures[{title,figure|table,bullets|note,width,widths,size,max_h,sources}],
-  run[{head,cmd,why}], test{head,cmd,why}}],
+  run[{head,cmd,why}], test{head,cmd,why}, run_sources}],
 checks[{id,item,requirement|tag,rule,gap_if{fact,below},root,title,finding,why,result{typ,worst,worst_temp},result_text,
   limit{fact|lo,hi,type,unit,kind,source},margin{unit,tight,uncertainty,relative,judged[],facts[],text},method,figure,caption,
-  options[{text,cost}],recommendation,status_note,sources,bottom{title,dependents,number,consequence},rest{result,limit,margin}}],
+  options[{text,cost}],recommendation,status_note,how_extra,sources,bottom{title,dependents,number,consequence},rest{result,limit,margin}}],
 rest{title,dependents,number,consequence,note,sources}, decisions[{id,check,question,options[{text,cost,consequence}],
   recommendation,gate}], risks[{item,check,owner,closes}], backup[{key,title,table|figure,size,widths,max_h,note,sources}],
 reproduce[{head,cmd,why}]"""
@@ -221,7 +221,8 @@ class Builder:
         return [self.t(x, where) for x in (items or [])]
 
     def raw(self, x) -> str:
-        return str(x)
+        """A command: written as it is, with `{fact}` references filled (a what-if value), no number refused."""
+        return REF.sub(lambda m: self.F.text(m.group(1), m.group(2)), str(x))
 
     # ----------------------------------------------------------------------------------------------- checks
     def evaluate(self, c: dict) -> dict:
@@ -345,8 +346,11 @@ class Builder:
             if not c.get(k):
                 raise DeckError(f"{self.where}: {k} is missing")
         self.F.used |= ev["used"]
-        opts = "; ".join(f"{self.t(o['text'])} ({self.t(o['cost'])})" for o in c.get("options") or []) or "None needed."
+        opts = "; ".join(f"{self.t(o['text'])} ({self.t(o['cost'])})" for o in c.get("options") or [])
+        opts = opts + "." if opts else "None needed."
         how = self.method_ref(c["method"]) + "." if c.get("method") else "Read from the stored results."
+        if c.get("how_extra"):
+            how += " " + self.t(c["how_extra"])
         d = [x for x in self.dec if x.get("check") == c["id"]]
         note = c.get("status_note")
         if note:
@@ -517,7 +521,7 @@ class Builder:
                 raise DeckError(f"{self.where}: run (the command that reruns it alone) and test are missing")
             self.add(f"m{n}_run", {"layout": "steps", "title": f"{e['name']}: how to run it and view the results", "tag": tag,
                                    "steps": [{"n": i, "head": self.t(s["head"]), "cmd": self.raw(s["cmd"]), "why": self.t(s["why"])} for i, s in enumerate(steps, 1)],
-                                   "sources": e.get("sources", "")})
+                                   "sources": e.get("run_sources", e.get("sources", ""))})
 
     # ----------------------------------------------------------------------------------------------- Results
     def results(self, main, group, gstat, rest_ids, by_id):
@@ -595,7 +599,7 @@ class Builder:
         if rows:
             self.table_slides("decisions", "Decisions: options, cost and consequence",
                               ["Decision", "Options, with the cost and consequence of each", "Recommendation", "Needed by", "Evidence"], rows,
-                              [2.4, 5.7, 2.0, 1.4, 1.1], self.r.get("decisions_sources", ""), max_h=5.3, per=6)
+                              [2.4, 5.7, 2.0, 1.4, 1.1], self.r.get("decisions_sources", ""), max_h=5.3, per=int(self.r.get("decisions_per", 6)))
 
     def risks(self):
         rows = []

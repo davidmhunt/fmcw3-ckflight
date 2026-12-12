@@ -485,6 +485,8 @@ def test_the_parts_the_deck_names_are_on_the_schematic_through_the_chain_file(bu
     drawn = {x for sid in ("vco", "split_in", "split_tx", "split_pll", "pad_tx", "pa", "coupler", "tx_out", "pll", "pad_lo", "balun_lo",
                            "p1_sma", "p1_lna", "p1_gain", "p1_balun", "mixer") for x in re.split(r"[ ,]+", st[sid]["refdes"]) if x}
     cropped = {r for _, rs, _ in methods.SCH.values() for r in rs}
+    for e in yaml.safe_load((DIR / "review.yaml").read_text())["evaluations"]:          # the six evaluations' crops moved to review.yaml (ana-13)
+        cropped |= set(e["picture"].get("sch_crop") or [])          # (the board pictures name footprints of the board file, as before)
     for r in sorted(drawn | cropped):
         assert r in refs, f"{r} is not on kicad/*.kicad_sch"
     for r in sorted(drawn):

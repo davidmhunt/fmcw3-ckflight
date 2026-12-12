@@ -37,9 +37,11 @@ from the committed data. A whole run also writes `freshness.sha256.json`, the ha
 The field solve and the LTspice benches are not rerun by `run.py` (they need the simulator images); their stored results are
 inputs. Rerun them by their own commands under "Simulations and models" when the board file or a bench changes.
 
-The report build runs `figures.py` (with `methods.py` for the Methods section): it reads the committed results through
-`rfdata.py`, which records where each number comes from, and writes the charts, schematic crops and board pictures, the
-tables, `build/facts.json` and `deck.yaml` (never edit `deck.yaml`; edit `figures.py` or `methods.py`). `writeup.md` is the
+The report build runs `figures.py` (with `methods.py` for the method diagrams and charts): it reads the committed results through
+`rfdata.py`, which records where each number comes from, and writes the charts, the tables and `build/facts.json`; then
+`tools/deckkit.py` lays out `deck.yaml` and `build/sources.csv` from `review.yaml` (the deck's words, its checks with their
+limits, decisions, risks and the schematic crops and board pictures of the six evaluations; never edit `deck.yaml`, edit
+`review.yaml`; a status is derived from the facts, a number in prose must be a fact). `writeup.md` is the
 report text with `{{fact:KEY}}` and `{{table:F.csv}}` placeholders. The deck is a design review
 (`docs/design-review-decks.md`): purpose, the system picture and corners, then Methods (one group per evaluation: what was
 done with the parts pictured, the model, the results, how to run it), then "Results and decisions" (the bottom line by root
@@ -159,7 +161,7 @@ the default: `./run uv run python analysis/33_rf_chain/level_plan.py --targets N
   `data/coupler_geometry.json`, `data/coupler_sim.json`, `rx_path.json`, `rx_path.csv`, `overload.json`, `overload.csv`,
   `tx.json`, `tx.csv`, `passives.csv`, `passives.json`, `sim/passives_ac.json`, `freshness.sha256.json`. The `handover` blocks of
   `rx_path.json` and `overload.json` are what the IF (ana-04) and phase-noise (ana-06) analyses read.
-- `deck.yaml` (written by `figures.py`), `writeup.md`.
+- `review.yaml` (the deck's data), `deck.yaml` (written by `tools/deckkit.py` through `figures.py`), `writeup.md`.
 - Built, git-ignored, in `build/`: `facts.json` (the numbers of the report), `facts_sources.csv` (each fact to its file and
   key), `uncertainty.json` (the level facts with the uncertainty that sets their rounding), `sources.csv` (every number of every
   slide to its data key and model line: `./run uv run python tools/where.py analysis/33_rf_chain` traces one), the charts

@@ -1,4 +1,4 @@
-# Written by figures.py and methods.py from the model results; edit those, not this file.
+# Written by tools/deckkit.py from review.yaml; edit that file, not this one.
 template: reports/templates/CPSL@Duke_Template.pptx
 targets: false
 standard: design-review
@@ -54,7 +54,7 @@ slides:
     - inside its limit at the worst case
     - nothing
   - - Marginal
-    - inside 3 dB of a limit
+    - inside 3 dB of a limit, or within the uncertainty
     - watch it, check on the bench
   - - Gap
     - outside a limit at the worst case
@@ -121,7 +121,7 @@ slides:
     - overload
   - - Worst case
     - every parameter at its unfavourable end at once (datasheet corner, temperature, splitter bound), for each check on its own; reported without and with the local temperature
-    - the goal's audit rule
+    - the audit rule
     - typical and worst columns
   widths:
   - 2.5
@@ -138,11 +138,6 @@ slides:
   - Anchor
   - How close
   - What settles it
-  widths:
-  - 2.0
-  - 4.4
-  - 3.4
-  - 2.8
   rows:
   - - TX power
     - The PA's vendor S-parameter file in place of its table gain
@@ -164,8 +159,13 @@ slides:
     - No measured TX power, LO or isolation exists for it
     - none
     - The first board
-  note: 'No anchor is a measurement of this board: every model is checked by a second method in the tests, and the bring-up list names the readings.'
+  widths:
+  - 2.0
+  - 4.4
+  - 3.4
+  - 2.8
   sources: analysis/33_rf_chain/tx.json (anchor, variants); coupler.json (anchors); rx_path.json (cross_check)
+  note: 'No anchor is a measurement of this board: every model is checked by a second method in the tests, and the bring-up list names the readings.'
 - layout: bullet
   title: Methods
   bullets:
@@ -266,7 +266,7 @@ slides:
 - layout: table
   title: 'Splitter: the shunt termination option'
   tag: 'Method 2: Splitter'
-  size: 12
+  size: 12.0
   max_h: 4.0
   table: m_termination.csv
   widths:
@@ -274,8 +274,8 @@ slides:
   - 3.0
   - 3.2
   - 3.0
-  note: A 51 ohm shunt narrows the TX arm only when the pin is well above 50 ohm, and it takes 5.9 dB off the PLL drive (slide 40).
   sources: analysis/33_rf_chain/splitter.json (termination); splitter_cases.csv
+  note: A 51 ohm shunt narrows the TX arm only when the pin is well above 50 ohm, and it takes 5.9 dB off the PLL drive (slide 40).
 - layout: steps
   title: 'Splitter: how to run it and view the results'
   tag: 'Method 2: Splitter'
@@ -335,7 +335,7 @@ slides:
 - layout: table
   title: 'Coupler: the five field-solve cases at 5.8 GHz'
   tag: 'Method 3: Coupler'
-  size: 12
+  size: 12.0
   max_h: 3.6
   table: m_coupler.csv
   widths:
@@ -344,8 +344,8 @@ slides:
   - 2.9
   - 2.4
   - 2.9
-  note: The coupled power reaches the LO pad 22 dB below the PA output (coupling with its line loss, then 0.8 dB of route and vias).
   sources: analysis/33_rf_chain/coupler.json (cases.*.spots, lo_path, lo_drop_from_pa_output_db)
+  note: The coupled power reaches the LO pad 22 dB below the PA output (coupling with its line loss, then 0.8 dB of route and vias).
 - layout: steps
   title: 'Coupler: how to run it and view the results'
   tag: 'Method 3: Coupler'
@@ -554,7 +554,7 @@ slides:
   - 2.7
   row_h: 0.82
   sources: analysis/33_rf_chain model results; docs/findings.md
-  title: 'Bottom line: 4 gaps, 0 marginal, 3 decisions'
+  title: 'Bottom line: 4 gaps, 3 decisions, 1 not checked yet'
   rows:
   - n: 1
     title: TX power at the worst case
@@ -673,30 +673,30 @@ slides:
   - Evidence
   rows:
   - - 1. How is the 24.4 dBm TX power met?
-    - 'State it as typical at 25 C: no cost, a hot unit stays 9.0 dB short (16.8 with the splitter bound). The pad U12 from 3 to 0 dB: one part, +3 dB, the PA input still under its limit, leakage and LO
+    - 'State it as typical at 25 C: no cost; a hot unit stays 9.0 dB short (16.8 with the splitter bound). The pad U12 from 3 to 0 dB: one part, +3 dB; the PA input still under its limit, leakage and LO
       up 3 dB. A PA with more gain: a part and layout change.'
     - 'Decide the basis; worst case: the 0 dB pad'
     - Before the order
     - Slide 38
   - - 2. What TX-to-RX isolation must the antennas give?
-    - 'At least 52 dB (a lower bound: the PA''s saturated power is unpublished): the antenna and cable design carries it. Less: the receiver compresses at full power. A 3 dB pad at each receive port: two
-      parts, 3 dB of noise figure.'
+    - 'At least 52 dB (a lower bound: the PA''s saturated power is unpublished): the antenna and cable design carries it. Less: no cost; the receiver compresses at full power. A 3 dB pad at each receive
+      port: two parts, 3 dB of noise figure.'
     - At least 52 dB as the antenna requirement
     - Before the antenna design
     - Slide 39
   - - 3. Add a 51 ohm shunt at the PLL input?
-    - 'Shunt: one part; the TX arm narrows only for a pin above 50 ohm, and the PLL input falls to -10.1 dBm, under its minimum. None: no cost, the bound stays until the pin is measured, and the worst case
+    - 'Shunt: one part; the TX arm narrows only for a pin above 50 ohm, and the PLL input falls to -10.1 dBm, under its minimum. None: no cost; the bound stays until the pin is measured, and the worst case
       sits -0.1 dB at the PLL minimum (Gap, within the uncertainty).'
     - No shunt; measure the pin
     - Before the order
     - Slide 40
   - - 4. Chokes at the mixer's IF outputs?
-    - 'Chokes in series with R51 to R54: four parts and layout, the outputs reach the asked bias. Keep the 49.9 ohm pull-ups: no cost, the receive figures stay bounds until measured.'
+    - 'Chokes in series with R51 to R54: four parts and layout; the outputs reach the asked bias. Keep the 49.9 ohm pull-ups: no cost; the receive figures stay bounds until measured.'
     - Keep; measure at bring-up
     - Bring-up
     - Slide 42
   - - 5. Feed the PA's pin 9?
-    - 'Tie it to the pin-18 net: a short track and a schematic change. A bench test with a wire first: minutes, no board change. Leave it: no cost, the effect stays unknown.'
+    - 'Tie it to the pin-18 net: a short track and a schematic change. A bench test with a wire first: minutes, no board change. Leave it: no cost; the effect stays unknown.'
     - Bench test, then tie if it matters
     - Bring-up
     - Slide 43
@@ -706,7 +706,7 @@ slides:
     - Before the layout
     - Slide 44
   - - 7. A harmonic filter footprint after Z1?
-    - 'A footprint between Z1 and the TX port: layout area; fitted, its loss comes off the TX power. None: no cost, harmonics unknown until measured.'
+    - 'A footprint between Z1 and the TX port: layout area; fitted, its loss comes off the TX power. None: no cost; harmonics unknown until measured.'
     - Decide with the emission limit
     - Before the layout
     - Slide 45
@@ -731,7 +731,7 @@ slides:
     - Typical 24.4 dBm (+-0.5 dB); minimum 18.3 dBm at 25 C, 16.1 at 70 C, 15.4 at 85 C local; with the splitter bound 8.3 dBm at 70 C and 7.6 dBm at 85 C local; maximum 30.2 dBm without the splitter bound,
       at least 32.9 dBm with it (the PA at its typical 1 dB output point).
   - - Limit
-    - At least 24.4 dBm at the TX antenna port (the requirement).
+    - At least 24.4 dBm (the requirement; at the TX antenna port).
   - - Margin
     - 0.0 dB typical, -16.1 dB worst over the ambient, -16.8 dB with the local temperature (every extreme at once); -9.0 dB hot with a matched splitter; the PA's vendor file alone gives 23.4 dBm typical.
   - - How obtained
@@ -766,9 +766,9 @@ slides:
   - - Margin
     - -9 dB at the worst case; 59 dB of isolation if the mixer's 1 dB point is the lowest derived (its bias is unknown).
   - - How obtained
-    - 'Method 5, slide 26. TX maximum at 0 C with the splitter bound: the PA compressed, at its typical 1 dB output point (33.0 dBm); saturated power unpublished, so a lower bound.'
+    - 'Method 5: Overload, slide 26. TX maximum at 0 C with the splitter bound: the PA compressed, at its typical 1 dB output point (33.0 dBm); saturated power unpublished, so a lower bound.'
   - - Options
-    - Antennas with at least 52 dB (or 59); less PA drive (a dB of margin per dB); a 3 dB pad at each receive port (3 dB of noise figure).
+    - Antennas with at least 52 dB (or 59) (carried by the antenna and cable design); less PA drive (a dB of margin per dB); a 3 dB pad at each receive port (3 dB of noise figure).
   - - Recommendation
     - Make at least 52 dB the antenna requirement; at bring-up keep the TX on a rated 50 ohm load first.
   - - Status
@@ -799,7 +799,7 @@ slides:
   - - How obtained
     - 'Method 2: Splitter, slide 12.'
   - - Options
-    - A 51 ohm shunt at the PLL pin (one part; TX spread 1.9 dB against 6.7 for a pin of 100 ohm or more, but the PLL input falls to -10.1 dBm); or measure the pin.
+    - A 51 ohm shunt at the PLL pin (one part; TX spread 1.9 dB against 6.7 for a pin of 100 ohm or more, but the PLL input falls to -10.1 dBm); measure the pin (a bench reading).
   - - Recommendation
     - 'No shunt: it starves the PLL input. Measure the pin''s impedance, the PLL input level and the TX power on the first board, then narrow the bound.'
   - - Status
@@ -830,9 +830,9 @@ slides:
       linear figure 0.9 dB over the maximum, but the PA is 6.8 dB past its 1 dB point and compresses first (with the PA at its 1 dB output point the LO is 3.1 to 6.6 dBm); unsettled until the PA''s saturated
       power or the bench gives it.'
   - - How obtained
-    - 'Method 3: Coupler, slide 17; Method 1: Stage table.'
+    - 'Method 3: Coupler, slide 17. Method 1: Stage table, slide 8.'
   - - Options
-    - More TX drive raises the LO with it (the TX power decision); a closed solder mask over Z1 adds about 1 dB of coupling.
+    - More TX drive raises the LO with it (the TX power decision); a closed solder mask over Z1 (adds about 1 dB of coupling).
   - - Recommendation
     - Accept; it follows the TX power decision. Read the LO at the mixer on the first board.
   - - Status
@@ -863,7 +863,7 @@ slides:
   - - How obtained
     - 'Method 4: Receive path, slide 22.'
   - - Options
-    - Chokes in series with the pull-ups on a revision (four parts and layout); or keep it and measure the DC, the gain and the compression at bring-up.
+    - Chokes in series with the pull-ups on a revision (four parts and layout); keep it and measure the DC, the gain and the compression at bring-up (no cost).
   - - Recommendation
     - Keep it for this board; measure at bring-up and decide the revision on the result.
   - - Status
@@ -894,7 +894,7 @@ slides:
   - - How obtained
     - 'Method 6: TX, slide 30.'
   - - Options
-    - Tie pin 9 to the pin-18 net (one short track, a schematic change); a bench test with a wire from C306 to C303 on the first board (minutes); leave it as inherited.
+    - Tie pin 9 to the pin-18 net (one short track, a schematic change); a bench test with a wire from C306 to C303 on the first board (minutes); leave it as inherited (no cost).
   - - Recommendation
     - Bench test first; tie it on the next board if the TX power or the PA current changes.
   - - Status
@@ -925,7 +925,7 @@ slides:
   - - How obtained
     - 'Method 5: Overload, slide 26.'
   - - Options
-    - A stub or inductor footprint at each port (layout area, almost no loss, a DC return); a low-capacitance diode (a part); none, with ESD handling.
+    - A stub or inductor footprint at each port (layout area, almost no loss, a DC return); a low-capacitance diode (a part); none, with ESD handling (no cost).
   - - Recommendation
     - Set an ESD level; add a stub or inductor at each port either way, since it costs no loss.
   - - Status
@@ -956,7 +956,7 @@ slides:
   - - How obtained
     - 'Method 6: TX, slide 30.'
   - - Options
-    - A filter footprint between Z1 and the TX port (layout; fitted, its loss needs more drive, see decision 1); no filter.
+    - A filter footprint between Z1 and the TX port (layout area; fitted, its loss needs more drive, see decision 1); no filter (no cost).
   - - Recommendation
     - Measure the harmonics on the first board; decide the footprint with the emission limit.
   - - Status
@@ -970,7 +970,6 @@ slides:
   caption: Filter rejection the VCO ceiling would need for each candidate limit; the PA's own harmonics would add to it.
 - layout: table
   title: The rest meets its limits
-  tag: Requirement 4
   size: 12
   max_h: 4.6
   head:
@@ -1000,8 +999,9 @@ slides:
   - 3.8
   - 3.0
   - 2.6
-  note: 'Result: Meets. Each is a worst-case figure with its condition named.'
   sources: analysis/33_rf_chain/tx.json, overload.json, level_plan.json, rx_path.json, coupler.json
+  tag: Requirement 4
+  note: 'Result: Meets. Each is a worst-case figure with its condition named.'
 - layout: table
   title: 'Risks and actions: open items and who owns them'
   size: 12
@@ -1011,16 +1011,6 @@ slides:
   - Row
   - Owner
   - What closes it, and when
-  widths:
-  - 4.2
-  - 0.7
-  - 1.3
-  - 6.4
-  fill:
-    2:
-      you: orange
-      analysis: neutral
-      layout: lavender
   rows:
   - - TX power basis and drive
     - '1'
@@ -1070,7 +1060,18 @@ slides:
     - '8'
     - Analysis
     - The emission review sets it; before the layout
+  widths:
+  - 4.2
+  - 0.7
+  - 1.3
+  - 6.4
   sources: docs/findings.md R1, R4, R5, R8 to R17; analysis/33_rf_chain/README.md
+  fill:
+    2:
+      you: orange
+      analysis: neutral
+      layout: lavender
+      firmware: neutral
 - layout: bullet
   title: Backup
   bullets:
@@ -1091,7 +1092,7 @@ slides:
   sources: analysis/33_rf_chain/stages.csv
 - layout: table
   title: TX, LO and PLL input at every level-model corner
-  size: 10
+  size: 10.0
   max_h: 4.6
   table: levels_deck.csv
   widths:
@@ -1103,13 +1104,13 @@ slides:
   - 1.5
   - 1.4
   - 1.1
+  sources: analysis/33_rf_chain/level_plan.json (boards.2rx tx, lo, pll, three_cases)
   note: 'The level model takes the same six cases as the TX analysis (minimum and maximum figures at 25 C, 70 C, the clamped local temperature and 0 C), and each of the five non-typical ones again with
     the splitter bound on top; the worst case is the worst row. The pads, balun, DC blocks and Z1 are 25 C figures; its TX column keeps the stage table''s 0.5 dB coupler loss. ''(linear)'': the PA is past
     its 1 dB point and the level is overstated (TX: at least the PA''s 1 dB output power; LO: unsettled). The TX analysis of record is the next slide.'
-  sources: analysis/33_rf_chain/level_plan.json (boards.2rx tx, lo, pll, three_cases)
 - layout: table
   title: TX power at the port in every case
-  size: 10
+  size: 10.0
   max_h: 4.6
   table: tx_cases.csv
   widths:
@@ -1120,12 +1121,12 @@ slides:
   - 3.0
   - 1.3
   - 2.0
+  sources: analysis/33_rf_chain/tx.json (cases, bound_cases, judged, three_cases)
   note: 'The ''maximum + bound'' rows put the PA up to 6.8 dB past its 1 dB input point: their linear level is overstated, but a compressed PA still gives at least its 1 dB output power (29.4 to 32.9 dBm
     at the port), so they meet the minimum; the exact level is unsettled. The low end sets the result.'
-  sources: analysis/33_rf_chain/tx.json (cases, bound_cases, judged, three_cases)
 - layout: table
   title: Receive gain and noise figure in every case
-  size: 11
+  size: 11.0
   max_h: 4.0
   table: rx_cases.csv
   widths:
@@ -1138,7 +1139,7 @@ slides:
   sources: analysis/33_rf_chain/rx_path.json (paths.rx_p1)
 - layout: table
   title: Handover to the IF and phase-noise analyses
-  size: 11
+  size: 11.0
   max_h: 3.6
   table: handover.csv
   widths:
@@ -1147,11 +1148,11 @@ slides:
   - 1.3
   - 1.3
   - 5.0
-  note: The data files are the handover blocks of rx_path.json and overload.json; the leakage holds at the placeholder isolation.
   sources: analysis/33_rf_chain/rx_path.json (handover); overload.json (handover)
+  note: The data files are the handover blocks of rx_path.json and overload.json; the leakage holds at the placeholder isolation.
 - layout: table
   title: Coupler Z1, as built, at the three frequencies
-  size: 11
+  size: 11.0
   max_h: 3.0
   table: coupler_spots.csv
   widths:
@@ -1165,7 +1166,7 @@ slides:
   sources: analysis/33_rf_chain/coupler.json (cases.bare.spots, lo_drop_from_pa_output_db)
 - layout: table
   title: Passive parts at 5.8 GHz
-  size: 11
+  size: 11.0
   max_h: 4.4
   table: passives_deck.csv
   widths:
@@ -1174,8 +1175,8 @@ slides:
   - 1.4
   - 1.4
   - 1.6
-  note: The DC blocks and the shunt are judged against the 0.1 dB the cascade assumes; their losses are in the stage table's bounds.
   sources: analysis/33_rf_chain/passives.json (checks)
+  note: The DC blocks and the shunt are judged against the 0.1 dB the cascade assumes; their losses are in the stage table's bounds.
 - layout: steps
   title: How to reproduce
   steps:

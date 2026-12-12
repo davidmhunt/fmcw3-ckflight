@@ -1,0 +1,736 @@
+# The review data of the RF chain deck (ana-13 step 3): words and references to facts. tools/deckkit.py lays out the slides in the
+# order of docs/design-review-decks.md; figures.py draws the charts and writes the facts. A number in prose is a {fact}; a literal
+# one is a part or datasheet value named in words and is listed under allow: with its reason.
+title: "RF chain of the FMCW3 2-RX radar board: levels and margins"
+board: 2-RX
+kicad: kicad
+
+status_rule: {tight: 3, unit: dB}
+
+purpose:
+  title: "Purpose and scope of the RF chain review"
+  covers: "The RF chain of the 2-RX board from the VCO to the mixer output: TX power, LO drive, the PLL input, receive gain and noise figure, and the margin to overload, each typical and at its worst case over the datasheets and {t_cold} to {t_hot} C."
+  not_covered: "The IF stage, the ADC and the range figure; phase noise; trace impedance and the mask openings; any schematic or layout change."
+  sources: "analysis/33_rf_chain (runbook); docs/design-review-decks.md"
+
+how:
+  steps:
+    - head: "Read the board"
+      lines: ["Parts and nets from today's netlist", "Every gain, noise figure and limit with its datasheet page", "The coupler's copper from the board file"]
+    - head: "Model each block"
+      lines: ["A cascade in dB, node by node", "A field solve of the coupler Z1", "Circuit bounds for the splitter"]
+    - head: "Judge at the corners"
+      lines: ["Typical; datasheet minimum and maximum", "Ambient {t_cold} to {t_hot} C, local temperature clamped", "Every check at its worst case"]
+  sources: "analysis/33_rf_chain/README.md; docs/design-review-decks.md"
+
+system:
+  title: "the RF chain, its levels and findings"
+  figure: rf_chain.png
+  width: 12.6
+  bullet: "Drawn from the netlist's chain: levels in dBm, typical with the datasheet range; the numbers are the rows of the bottom line (slide @@bottom@@), coloured by status."
+  sources: "analysis/33_rf_chain/stages.csv, levels.csv, tx.json, overload.json, rx_path.json; chain.yaml (checked against kicad/fmcw3.kicad_sch)"
+
+corners:
+  - {parameter: "VCO output", range: "{vco_min} to {vco_typ} dBm (maximum unpublished); falls when hot", source: "VCO datasheet, pages 1 and 2", used_in: "TX, LO, PLL input"}
+  - {parameter: "PA gain", range: "{pa_gain_min} to {pa_gain_max} dB, typical {pa_gain_st}; at {tx_clamp} C {pa_gain_curve_hot} on the typical curve, {pa_gain_hot} for a minimum unit", source: "PA datasheet, pages 2 and 5", used_in: "TX, LO, leakage"}
+  - {parameter: "Pads", range: "3 dB pad {pad3_min} to {pad3_max} dB; 6 dB pad {pad6_min} to {pad6_max} dB", source: "pad datasheets", used_in: "TX, LO"}
+  - {parameter: "Splitter arm", range: "{split_tx_lo} to {split_tx_hi} dB with any load at the PLL pin", source: "Method 2: Splitter", used_in: "TX, LO, PLL input"}
+  - {parameter: "Coupler Z1, coupled port", range: "{z1_cpl_stage_lo} to {z1_cpl_stage_hi} dB with line loss, over mesh, mask and band", source: "Method 3: Coupler", used_in: "LO"}
+  - {parameter: "Gain block", range: "supply {gb_pin_lo} to {gb_pin_hi} V at the pin; 1 dB point down to {u9_ip1_worst} dBm in", source: "gain block datasheet curves", used_in: "overload, receive gain"}
+  - {parameter: "Mixer bias", range: "VSET over the plotted 2 to 5 V; outputs below the asked bias", source: "mixer datasheet curves", used_in: "receive gain, noise, overload"}
+  - {parameter: "Ambient and local", range: "{t_cold} to {t_hot} C; local temperature clamped at {tx_clamp} C", source: "requirements; power analysis", used_in: "every check"}
+  - {parameter: "TX-to-RX isolation", range: "{iso_placeholder} dB (a placeholder)", source: "the targets", used_in: "overload"}
+worst_combination: "every parameter at its unfavourable end at once (datasheet corner, temperature, splitter bound), for each check on its own; reported without and with the local temperature"
+corners_sources: "analysis/33_rf_chain/stages.csv (minimum, maximum, minmax_src); splitter.json; coupler.json; rx_path.json"
+
+anchors:
+  - {model: "TX power", anchor: "The PA's vendor S-parameter file in place of its table gain", how_close: "{anchor_typ} dBm against {tx_typ}: {anchor_minus} dB lower, carried in the uncertainty", settles: "TX power at the port on the first board"}
+  - {model: "Coupler Z1", anchor: "A closed form of about {z1_closed_form} dB; a quarter-wave coupling law", how_close: "{z1_cpl} dB, {z1_vs_closed} dB weaker than the closed form; the law fits the solve", settles: "A network analyser on Z1"}
+  - {model: "Mixer gain", anchor: "The datasheet's voltage conversion gain with the test losses removed", how_close: "{vcg_core} dB against a highest core gain of {core_gain_max} dB", settles: "IF gain at bring-up"}
+  - {model: "Harmonics", anchor: "The limiting case: the harmonic meets the chain as the fundamental does", how_close: "{h2_vco} dBc, against a ceiling of {h2_dbc} dBc through the roll-off", settles: "A spectrum analyser to 18 GHz"}
+  - {model: "Upstream board", anchor: "No measured TX power, LO or isolation exists for it", how_close: "none", settles: "The first board"}
+anchor_note: "No anchor is a measurement of this board: every model is checked by a second method in the tests, and the bring-up list names the readings."
+anchor_sources: "analysis/33_rf_chain/tx.json (anchor, variants); coupler.json (anchors); rx_path.json (cross_check)"
+
+allow:
+  "3.06 V, 0 to 70 C": "the supply maximum and the rated range of the gain block's datasheet curves"
+  "0 to 70 C": "the rated range of the datasheet curves"
+  "0, 25 and 70 C": "the three ambient temperatures of the bench measurement the action names"
+  "25 C, 70 C": "the temperature columns of the level-model table"
+  "pages 1 and 2": "datasheet page numbers, cited in the Source column"
+  "pages 2 and 5": "datasheet page numbers, cited in the Source column"
+  "page 4": "datasheet page number"
+  "methods 4 and 5": "the numbers of the methods of this deck"
+  "(method 2)": "the number of a method of this deck"
+  "(method 3)": "the number of a method of this deck"
+  "(method 6)": "the number of a method of this deck"
+  "in method 1": "the number of a method of this deck"
+  "At most 4 jobs": "the job limit of the simulation runner"
+  "JLC06161H-3313": "the name of the stackup"
+  "chain 2": "the name of the second receive chain"
+  "Receive sheet 1": "the name of the schematic sheet"
+  "receive sheet 1": "the name of the schematic sheet"
+  "layer-2": "the name of the copper layer"
+  "Port 1": "the number of a coupler port"
+  "port 1": "the number of a coupler port"
+  "port 2": "the number of a coupler port"
+  "port 3": "the number of a coupler port"
+  "port 4": "the number of a coupler port"
+  "Pin 9": "the PA pin's name"
+  "pin-18": "the PA pin's name"
+  "5.6, 5.8 and 5.9 GHz": "the three spot frequencies of the coupler tables"
+  "7.8 GHz": "the upper end of the PA's published gain"
+  "0.5 dB coupler loss": "the coupler loss the stage table assumes, quoted in the level-table note"
+  "0.1 dB": "the loss the cascade assumes for a DC block"
+  "+5 dBm": "the PA input absolute maximum, from its datasheet"
+  "4.75 V": "the mixer datasheet's bias limit"
+  "3.5 V": "the value of the VSET what-if"
+  "3.0 V and 5 V rails": "the names of the rails"
+  "lowest 5 V": "the name of the rail"
+  "5 V rail": "the name of the rail"
+  "0 dB pad": "the option: the pad U12 value"
+  "reports/33_rf_chain": "the name of the report file"
+  "25 C": "the datasheet reference temperature"
+  "70 C": "the upper rated temperature of the datasheet curves"
+  "0 C": "the lower rated temperature of the datasheet curves"
+  "11 to 18 GHz": "the band of the second and third harmonics of the 5.8 GHz carrier, named in words"
+  "5.8 GHz": "the carrier of the board, from the requirements"
+  "18 GHz": "the upper end of the spectrum analyser named as the bring-up instrument"
+  "3.06 V": "the supply at the gain block pin, the maximum of the corner row"
+  "3 dB pad": "the part's name, a 3 dB attenuator"
+  "6 dB pad": "the part's name, a 6 dB attenuator"
+  "3 to 0 dB": "the option: the pad U12 value, a part change"
+  "+3 dB": "the gain the option buys, a dB figure of the part change"
+  "3 dB": "the margin asked of a stage and the size of the named pad"
+  "6 dB": "the size of the named LO pad"
+  "0.5 pF": "the value of the shunt capacitor C48, from the netlist"
+  "0.1 pF": "a candidate diode capacitance named as an option"
+  "22 nH": "the value of the option inductor named in words"
+  "51 ohm": "the shunt termination of the option, a part value"
+  "49.9 ohm": "the pull-up value of R51 to R54, from the netlist"
+  "50 ohm": "the system impedance"
+  "100 ohm": "the pin impedance the splitter option is quoted for"
+  "5.25 V": "the datasheet's upper end of the IF output range"
+  "2 to 5 V": "the plotted VSET range of the mixer datasheet"
+  "15 dB": "the footprint name of the coupler"
+  "15 degree": "the phase step of the splitter scan"
+  "0.1 to 3 m": "the assumed leakage path"
+  "4.5 to 7.5 GHz": "the span of the field solve"
+  "15 and 30 um": "the two mask thicknesses of the field-solve cases"
+  "0.18 and 0.09 mm": "the coarse and fine mesh steps of the spread cases"
+  "-40 dB": "the energy end criterion of the solver"
+  "pin-9": "the PA pin's name"
+  "pin 9": "the PA pin's name"
+  "pin 18": "the PA pin's name"
+  "pins 9 and 18": "the PA pins' names"
+  "pins 18 and 19": "the PA pins' names"
+  "1 dB": "the compression definition and the filter loss of the what-if"
+  "1 %": "the tolerance class of the resistors"
+  "0 to 500 ohm": "the pin impedances scanned"
+  "0.01 dB": "the bound under which a loss is quoted as under"
+  "2 f0": "the harmonic's name"
+  "3 f0": "the harmonic's name"
+  "10 pF": "the value of the DC blocks C109 to C112, from the netlist"
+
+evaluations:
+  - key: stage_table
+    name: "Stage table"
+    about: "the level at every node of the TX, LO, PLL and receive paths, typical and at the datasheet minimum and maximum, at 25 C and over the temperature range"
+    question: "What level reaches each node of the TX, LO, PLL and receive paths, typical and at the datasheet minimum and maximum, against which limit?"
+    method: "A stage table (typical, minimum, maximum of each gain, noise figure and 1 dB point, with datasheet page); a dB cascade node by node (level_plan.py); Friis for noise."
+    parts: "VCO U10, splitter R9 R11 R12, pad U12, DC block C300, PA U14, coupler Z1, LO pad U3, LO balun U26, PLL U1 (boxed); the receive stages of methods 4 and 5."
+    inputs: "The netlist; datasheets and vendor S-parameter files; the splitter bound (method 2); Z1 from the field solve (method 3); the target set."
+    conditions: "Typical at 25 C; every stage at its datasheet minimum and maximum at 25 C; the minima at {t_hot} C and at the local temperature clamped at {tx_clamp} C (the VCO and PA curves of tx.py); the maxima at {t_cold} C; each again with the splitter bound."
+    limits: "Matched 50 ohm stages except at the splitter; corners stack every extreme at once (bounds, not a distribution); the VCO's maximum power is unpublished, so the high corner keeps the typical VCO."
+    picture:
+      file: m_sch_m1.png
+      sch_crop: [U10, R9, R11, R12, U12, C300, U14, Z1, U3, U15, U1, C11]
+      title: "TX sheet, boxed: VCO U10, splitter R9 R11 R12, pad U12, PA U14, coupler Z1, LO pad U3, PLL U1"
+      caption: "The TX, PLL and LO parts on the TX sheet of the schematic."
+    sources: "analysis/33_rf_chain/build_stages.py, level_plan.py; stages.csv, levels.csv, level_plan.json"
+    run_sources: "analysis/33_rf_chain/README.md; tests/test_rf_chain.py; tests/test_level_plan.py"
+    diagram:
+      figure: m_calc_stages.png
+      bullets: ["Every input is a row of the stage table with its datasheet page and condition; the corners are read from its minimum and maximum columns, never typed in the model."]
+      sources: "analysis/33_rf_chain/stages.csv (gain_min_db, gain_max_db, minmax_src); level_plan.json"
+    figures:
+      - title: "Stage table: the level at every node and corner"
+        figure: m_levels.png
+        width: 12.0
+        bullets: ["The datasheet corners at 25 C span about {lp_span} dB at the SMA; the splitter bound widens it further. The LO's lower edge is under the mixer minimum (item on slide @@lo@@); TX power is the item on slide @@tx@@."]
+        sources: "analysis/33_rf_chain/levels.csv (scenarios tx_*, lo_pa_on_*)"
+    run:
+      - head: "Rebuild the stage table and the levels"
+        cmd: './run --native python3 analysis/33_rf_chain/run.py --from build_stages'
+        why: "build_stages.py reads the netlist, the datasheet constants and the vendor files; level_plan.py the table; iterated with passives.py to a fixed point. Writes stages.csv, levels.csv, level_plan.json."
+      - head: "View the results"
+        cmd: './run --native uv run python analysis/33_rf_chain/level_plan.py --show'
+        why: "Prints every scenario's node table; levels.csv opens in a spreadsheet (one row per scenario and stage, margins negative past the point)."
+    test:
+      head: "Check the headline"
+      cmd: './run uv run pytest tests/test_rf_chain.py -q -k "corners or bounds"'
+      why: "Minimum, typical and maximum against the datasheet pages and a nodal second method; tests/test_level_plan.py works the cascade, the LO and the PLL input by hand."
+
+  - key: splitter
+    name: "Splitter"
+    about: "how far the unterminated PLL arm moves the TX, LO and PLL levels"
+    question: "The PLL arm of the resistive splitter ends at a pin of unknown impedance: how far can that move the TX arm and the level at the PLL input?"
+    method: "A complex nodal solve of the three-resistor star with a reflection at each port, every phase in 15 degree steps; the extremes over all phases and magnitudes (splitter.py)."
+    parts: "VCO U10, the star R9, R11, R12 ({split_arm_ohm} ohm each), the PLL arm C11 to U1, the TX arm to the pad U12 and the PA U14 (boxed)."
+    inputs: "Any passive load at the PLL pin (|Gamma| up to {gamma_load}; the datasheet gives no input impedance); pad VSWR and PA S11 (|Gamma| {split_gamma_tx}); VCO return loss (|Gamma| {split_gamma_vco}); 1 % resistors."
+    conditions: "Each reflection alone, then all together at their worst phases; the option of a 51 ohm shunt at the pin for pin impedances from 0 to 500 ohm."
+    limits: "Lumped resistors, no pad parasitics; the PLL level is a generator level referred to 50 ohm, as the datasheet states its limits."
+    picture:
+      file: m_sch_m2.png
+      sch_crop: [R9, R11, R12, U12]
+      title: "TX sheet, boxed: the star R9 R11 R12 and the TX arm to the pad U12 (the PLL arm runs left to U1)"
+      caption: "The splitter and the PLL arm on the TX sheet."
+    sources: "analysis/33_rf_chain/splitter.py; splitter.json, splitter_cases.csv"
+    run_sources: "analysis/33_rf_chain/README.md; tests/test_rf_chain.py"
+    diagram:
+      figure: m_calc_splitter.png
+      bullets:
+        - "The solver is checked against modified nodal analysis and the closed form of an ideal star; the scan against a finer independent scan."
+        - "The TX arm is the wave toward the pad, not the power the arm absorbs: a TX-arm reflection alone leaves it at the matched split (tested), so its mismatch is not counted twice."
+      sources: "analysis/33_rf_chain/splitter.json (inputs, tx, pll, termination)"
+    figures:
+      - title: "Splitter: each reflection and all together"
+        figure: m_splitter.png
+        width: 12.0
+        bullets: ["The PLL pin's reflection dominates the TX arm; together the arm spans {split_tx_lo} to {split_tx_hi} dB. What it does to TX, LO and the PLL input is the item on slide @@split@@."]
+        sources: "analysis/33_rf_chain/splitter.json (contributions)"
+      - title: "Splitter: the shunt termination option"
+        table: m_termination.csv
+        widths: [3.2, 3.0, 3.2, 3.0]
+        size: 12
+        max_h: 4.0
+        note: "A 51 ohm shunt narrows the TX arm only when the pin is well above 50 ohm, and it takes {term_drive_db} dB off the PLL drive (slide @@split@@)."
+        sources: "analysis/33_rf_chain/splitter.json (termination); splitter_cases.csv"
+    run:
+      - head: "Rerun the splitter bound"
+        cmd: './run --native uv run python analysis/33_rf_chain/splitter.py'
+        why: "Writes splitter.json and splitter_cases.csv and prints the bound; then run.py --from build_stages carries it into the levels."
+      - head: "What if the pin reflects less"
+        cmd: './run --native python3 analysis/33_rf_chain/run.py --set gamma_load=0.5'
+        why: "Runs splitter.py alone in build/whatif/ and prints what changes beside the committed values; nothing committed is written."
+    test:
+      head: "Check the headline"
+      cmd: './run uv run pytest tests/test_rf_chain.py -q -k "splitter or star or termination"'
+      why: "The bound against an independent nodal solve and the closed form of an ideal star; the termination divider by hand."
+
+  - key: coupler
+    name: "Coupler"
+    about: "the printed coupler Z1 by a field solve: coupling, directivity, through loss"
+    question: "What do the printed coupler Z1 and the route to the mixer take from the PA output to the LO, and what does Z1 cost the TX power?"
+    method: "An openEMS field solve (FDTD) of Z1's copper as placed on the board, four ports, 4.5 to 7.5 GHz; five cases: bare at three mesh steps, and 15 and 30 um of mask."
+    parts: "Coupler Z1 between the PA U14 and the SMA U15, its coupled port to the LO pad U3 and its isolated port to the termination R17 (red)."
+    inputs: "Footprint copper from the board file; stackup JLC06161H-3313 ({z1_sub_mm} mm prepreg, Er {z1_er}) of the impedance analysis; its line loss per mm and via loss for the route."
+    conditions: "Mesh {z1_mesh_step} mm (0.18 and 0.09 mm for the spread); ports of the board's {z1_track_mm} mm track, port 1 driven; PML at the x ends, Mur elsewhere; -40 dB energy end criterion."
+    limits: "Zero-thickness lossless copper (line loss added after); ground pour, board edge and the SMA launch not modelled; no measurement exists (a network analyser on the first board settles it)."
+    picture:
+      file: m_board_z1.png
+      board: [Z1, U3, R17, U14, U15]
+      zoom: 7.0
+      title: "Top view of the 2-RX board, red: coupler Z1, LO pad U3, termination R17, PA U14, SMA U15"
+      caption: "Z1 and its neighbours on the board."
+    sources: "analysis/33_rf_chain/coupler_geometry.py, coupler_sim.py, coupler.py; data/coupler_sim.json; coupler.json"
+    run_sources: "analysis/33_rf_chain/README.md; tests/test_rf_chain.py; friday result ana-03 (the recorded run)"
+    diagram:
+      figure: m_coupler_geom.png
+      title: "the field-solve model, its ports and mesh"
+      width: 12.0
+      bullets:
+        - "Port 1 is the PA output (driven), port 2 the SMA, port 3 the coupled pad toward the LO pad U3, port 4 the isolated pad at R17; each port is a {z1_track_mm} mm microstrip of the board."
+        - "{z1_cells_x} x {z1_cells_y} x {z1_cells_z} cells; the domain floor is the layer-2 plane, which covers all of the coupler."
+      sources: "analysis/33_rf_chain/data/coupler_geometry.json; coupler.json (cases.*.setup)"
+    figures:
+      - title: "Coupler: coupling against frequency, every case"
+        figure: m_coupler_s.png
+        width: 12.0
+        bullets: ["Bare (as built: the board opens the mask over Z1) {z1_cpl} dB at 5.8 GHz, {z1_band_lo} to {z1_band_hi} dB over the band, {z1_mesh} dB of mesh spread; under mask {z1_mask_thick} dB. The LO result is the item on slide @@lo@@."]
+        sources: "analysis/33_rf_chain/data/coupler_sim.json (s31); coupler.json (cases, uncertainty)"
+      - title: "Coupler: the five field-solve cases at 5.8 GHz"
+        table: m_coupler.csv
+        widths: [2.6, 1.8, 2.9, 2.4, 2.9]
+        size: 12
+        max_h: 3.6
+        note: "The coupled power reaches the LO pad {z1_drop} dB below the PA output (coupling with its line loss, then {lo_route} dB of route and vias)."
+        sources: "analysis/33_rf_chain/coupler.json (cases.*.spots, lo_path, lo_drop_from_pa_output_db)"
+    run:
+      - head: "Read the board, then run the field solve"
+        cmd: './run --sim-batch python3 analysis/33_rf_chain/coupler_sim.py'
+        why: "After coupler_geometry.py (./run --native). At most 4 jobs in parallel, each case cached by its geometry, mask, frequencies and mesh; writes data/coupler_sim.json and sim/coupler_<case>.xml (open in AppCSXCAD)."
+      - head: "Reduce and view"
+        cmd: './run --native uv run python analysis/33_rf_chain/coupler.py --show'
+        why: "Writes coupler.json: coupling, directivity and through loss at 5.6, 5.8 and 5.9 GHz per case, the line and route loss; --set case=mask_thick is the what-if of a closed mask."
+    test:
+      head: "Check the headline"
+      cmd: './run uv run pytest tests/test_rf_chain.py -q -k "coupler or quarter_wave or lo_route"'
+      why: "Power conservation, the quarter-wave law against a closed form, the ideal through loss, the line loss and the route by a second method."
+
+  - key: receive
+    name: "Receive path"
+    about: "gain and noise figure to the mixer output; the mixer's bias"
+    question: "What gain and noise figure does the receive path have to the mixer output, and where does the mixer sit with its outputs biased through {pullup_ohm} ohm?"
+    method: "A cascade of the datasheet figures per case, the front-end noise at both sidebands of the mixer, the mixer's DC point by Ohm's law and its Thevenin source (rx_path.py)."
+    parts: "Antenna port and 0.5 pF shunt C48, LNA U11, gain block U9 (boxed here), RF balun U27, mixer U29, its VSET resistor R49 and the pull-ups R51 to R54; chain 2 is the same."
+    inputs: "Datasheet curves of the gain block (supply and temperature) and the mixer (VSET, temperature), each with its page; the 3.0 V and 5 V rails of the power analysis."
+    conditions: "Typical; low and high over the sheets' minimum and maximum and {t_cold} to {t_hot} C; the same at the local temperature clamped at the rating; mixer VSET over the plotted 2 to 5 V."
+    limits: "Mixer figures are bounds from curves (outputs under 4.75 V, VSET unknown) at LO {rx_lo_assumed} dBm: unspecified at the worst-case LO, {lo_worst} dBm ({rx_lo_worst_nb} without the bound; slide @@lo@@)."
+    picture:
+      file: m_sch_m4.png
+      sch_crop: [P1, C48, U11, C46, U9, C42]
+      title: "Receive sheet 1, boxed: antenna port P1 and its 0.5 pF shunt C48, LNA U11, gain block U9"
+      caption: "The receive front end on receive sheet 1."
+    sources: "analysis/33_rf_chain/rx_path.py, rxdata.py; rx_path.json"
+    run_sources: "analysis/33_rf_chain/README.md; tests/test_rf_chain.py"
+    diagram:
+      figure: m_calc_rx.png
+      bullets: ["The both-sideband formula is checked against a direct noise count in the test; the DC point is Ohm's law on the netlist values."]
+      sources: "analysis/33_rf_chain/rx_path.json (paths, dc, thevenin)"
+    figures:
+      - title: "Receive path: gain and noise figure in every case"
+        figure: m_rx.png
+        width: 12.0
+        bullets:
+          - "Counting the image sideband's front-end noise adds {rx_bsb_add} dB typical; the mixer's bias is the item on slide @@mixer@@."
+          - "Every case takes the mixer at LO {rx_lo_assumed} dBm (its datasheet): valid for an LO within {lo_min} to +{lo_max} dBm, unspecified at the worst-case LO of slide @@lo@@."
+        sources: "analysis/33_rf_chain/rx_path.json (paths.rx_p1)"
+    run:
+      - head: "Rerun the receive model"
+        cmd: './run --native uv run python analysis/33_rf_chain/rx_path.py --show'
+        why: "Writes rx_path.json and rx_path.csv; the handover block is what the IF analysis and the phase-noise analysis read."
+      - head: "What if VSET is measured"
+        cmd: './run --native python3 analysis/33_rf_chain/run.py --set vset=3.5'
+        why: "Runs rx_path.py and overload.py alone in build/whatif/ with the mixer at VSET 3.5 V and prints what changes."
+    test:
+      head: "Check the headline"
+      cmd: './run uv run pytest tests/test_rf_chain.py -q -k "sidebands or dc_point or thevenin"'
+      why: "Both-sideband noise by a direct count, the DC point by Ohm's law, the Thevenin source by hand, the mixer bounds against the sheet's curves."
+
+  - key: overload
+    name: "Overload"
+    about: "TX leakage against each receive stage; the antenna ports' protection"
+    question: "Which receive stage compresses first on the TX leakage, what TX-to-RX isolation keeps a 3 dB margin, and what protects the antenna ports?"
+    method: "The TX power at the SMA less the isolation, carried through the receive gains to each stage's input 1 dB point and absolute maximum; ESD as what-ifs on the standard network (overload.py)."
+    parts: "The antenna ports P1, P2 (receive) and U15 (TX), LNAs U11 and U16, gain blocks U9 and U13, baluns, mixer U29 (red on the board)."
+    inputs: "TX power per case (method 6); isolation {iso_placeholder} dB, the target set's placeholder; 1 dB points over supply and temperature; ESD ratings and the netlist of each port."
+    conditions: "Typical; worst with the highest TX power and the lowest 1 dB points over 0 to 70 C; the same at the local temperature clamp."
+    limits: "Small-signal levels: once a stage compresses the levels after it are overstated; the isolation, the PA's off-state gain and the leakage delay are not on the board. TX is the maxima at {ov_tx_max_t} C with the splitter bound: the PA is then past its 1 dB point and is taken at its typical 1 dB output point ({ov_pa_out_high} dBm); its saturated power is unpublished, so the worst case is a lower bound."
+    picture:
+      file: m_board_ports.png
+      board: [P1, P2, U15, U11, U16, U14]
+      title: "Top view, red: the antenna ports P1, P2 (receive) and U15 (TX), the LNAs U11 and U16, the PA U14"
+      caption: "The antenna ports and the parts behind them on the board."
+    sources: "analysis/33_rf_chain/overload.py, overdata.py; overload.json"
+    run_sources: "analysis/33_rf_chain/README.md; tests/test_rf_chain.py"
+    diagram:
+      figure: m_calc_overload.png
+      bullets: ["The typical margin and isolation are worked by hand in the test; the worst case takes the lowest 1 dB point over the gain block's curves."]
+      sources: "analysis/33_rf_chain/overload.json (isolation, rx, rules)"
+    figures:
+      - title: "Overload: margin of each stage to compression"
+        figure: m_overload.png
+        width: 12.0
+        bullets: ["The gain block U9 compresses first; at the worst case its margin is {u9_m_worst} dB, past its 1 dB point (item on slide @@overload@@). Stages after a compressing one show a small-signal level that is overstated."]
+        sources: "analysis/33_rf_chain/overload.json (rx.rx_p1)"
+    run:
+      - head: "Rerun the overload model"
+        cmd: './run --native uv run python analysis/33_rf_chain/overload.py --show'
+        why: "Writes overload.json and overload.csv; the handover block carries the leakage level and delay with their bounds."
+      - head: "What if the antennas give {iso_whatif} dB"
+        cmd: './run --native python3 analysis/33_rf_chain/run.py --set tx_rx_isolation_db={iso_whatif}'
+        why: "Runs level_plan.py and overload.py alone in build/whatif/ and prints each margin beside the committed one."
+    test:
+      head: "Check the headline"
+      cmd: './run uv run pytest tests/test_rf_chain.py -q -k "leakage or isolation or esd"'
+      why: "The typical margin and isolation by hand, the worst-case 1 dB point from the curves, the LNA rule, the ESD network, the shunt options."
+
+  - key: tx
+    name: "TX"
+    about: "power at the antenna port over temperature, harmonics, the PA's supply pins"
+    question: "What power reaches the TX SMA, with its uncertainty and over temperature, against the {tx_req} dBm requirement; what harmonics leave; is the PA fed as Qorvo feeds it?"
+    method: "The cascade VCO to SMA in six cases with the PA's and VCO's temperature curves; the source disagreements in quadrature; a harmonic ceiling through the published roll-off; the netlist against both evaluation schematics (tx.py)."
+    parts: "Pad U12, DC block C300, PA U14 with its pin-9 network C306, C307, R305 and supply FB4, R302, coupler Z1, SMA U15 (boxed); VCO and splitter as in method 1."
+    inputs: "Stage table; PA gain against temperature (p5) and VCO power against temperature (p2), read from graphs; VCO harmonics (p1); Qorvo evaluation schematics; the netlist."
+    conditions: "Typical at 25 C; minimum and maximum at 25 C; minima at {t_hot} C; minima at the local temperature clamped at {tx_clamp} C; maxima at {t_cold} C."
+    limits: "The PA's harmonics and its gain above 7.8 GHz are unpublished; the curves end at {tx_clamp} C; the effect of the open pin 9 cannot be given from the sheets."
+    picture:
+      file: m_sch_m6.png
+      sch_crop: [U12, C300, U14, C306, C307, R302, R305, FB4, Z1, U15]
+      title: "TX sheet, boxed: pad U12, PA U14 with its pin-9 network C306 C307 R305, supply FB4 and R302, coupler Z1, SMA U15"
+      caption: "The PA, its supply and pin-9 network, Z1 and the SMA on the TX sheet."
+    sources: "analysis/33_rf_chain/tx.py, txdata.py; tx.json"
+    run_sources: "analysis/33_rf_chain/README.md; tests/test_rf_chain.py"
+    diagram:
+      figure: m_calc_tx.png
+      bullets: ["The cascade, the hot case, the quadrature and the harmonic ceiling are each worked by hand in the test."]
+      sources: "analysis/33_rf_chain/tx.json (cases, uncertainty, harmonics)"
+    figures:
+      - title: "TX: harmonics at the SMA from the VCO"
+        figure: m_harmonics.png
+        width: 12.0
+        bullets: ["Through the PA's published roll-off the VCO's harmonics stay under {h2_dbc} dBc; the power against the requirement is the item on slide @@tx@@, the harmonics on slide @@harm@@."]
+        sources: "analysis/33_rf_chain/tx.json (harmonics, filter)"
+    run:
+      - head: "Rerun the TX model"
+        cmd: './run --native uv run python analysis/33_rf_chain/tx.py --show'
+        why: "Writes tx.json and tx.csv: power per case, the uncertainty, harmonics, filter needs and the pin-9 check against the netlist."
+      - head: "What if a 1 dB filter is added"
+        cmd: './run --native python3 analysis/33_rf_chain/run.py --set filter_loss_db=1'
+        why: "Runs tx.py alone in build/whatif/ and prints the SMA power in every case beside the committed one."
+    test:
+      head: "Check the headline"
+      cmd: './run uv run pytest tests/test_rf_chain.py -q -k "tx_power or hot_case or harmonic"'
+      why: "The cascade and the hot case by hand, the quadrature, the harmonic ceiling and its limiting case, the pin-9 net."
+
+checks:
+  - id: tx
+    item: "TX power at the worst case"
+    requirement: "tx power"
+    title: "TX power {tx_typ} dBm typical, {tx_worst} dBm at the worst case"
+    finding: "The typical unit just reaches the requirement at 25 C; with every stage at its datasheet minimum it is {tx_margin_min25} dB short, hot {tx_margin_hot} dB, and with the splitter bound on top {tx_margin_worst} dB."
+    why: "The radar's range scales with TX power: a low or hot unit loses the range the requirement promised."
+    result: {typ: tx_typ, worst: tx_worst_amb, worst_temp: tx_worst}
+    result_text: "Typical {tx_typ} dBm (+-{tx_unc} dB); minimum {tx_min25} dBm at 25 C, {tx_tol_low} at {t_hot} C, {tx_temp_low} at {tx_clamp} C local; with the splitter bound {tx_worst_amb} dBm at {t_hot} C and {tx_worst} dBm at {tx_clamp} C local; maximum {tx_tol_high} dBm without the splitter bound, at least {ov_tx_high} dBm with it (the PA at its typical 1 dB output point)."
+    limit: {fact: tx_req, type: min, unit: dBm, kind: "the requirement", source: "at the TX antenna port"}
+    margin:
+      text: "{tx_margin_typ} dB typical, -{tx_margin_worst_amb} dB worst over the ambient, -{tx_margin_worst} dB with the local temperature (every extreme at once); -{tx_margin_hot} dB hot with a matched splitter; the PA's vendor file alone gives {tx_s2p} dBm typical."
+    method: tx
+    figure: tx_cases.png
+    caption: "Power at the TX antenna port in each case against the {tx_req} dBm requirement; the bar on the typical case is its uncertainty."
+    options:
+      - {text: "The pad U12 from 3 to 0 dB", cost: "a part, +3 dB"}
+      - {text: "a PA with more gain", cost: "a part choice"}
+      - {text: "state the requirement as typical at 25 C", cost: "no cost"}
+    recommendation: "Decide the requirement's basis first; for a worst-case requirement take the 0 dB pad and confirm on the bench."
+    sources: "analysis/33_rf_chain/tx.json (judged, cases, uncertainty, variants); qorvo-qpa9501-datasheet p2, p5; adi-hmc431lp4-datasheet p1, p2; docs/findings.md R16"
+    bottom:
+      title: "TX power at the worst case"
+      dependents: "Dependents: LO drive and leakage move with it"
+      number: "{tx_worst} dBm worst ({tx_temp_low} matched), {tx_typ} typical; {tx_req} asked"
+      consequence: "Range falls short on a low unit or when hot"
+
+  - id: overload
+    item: "Isolation the receiver tolerates"
+    tag: "Isolation target"
+    title: "The receiver needs {iso_worst} dB of isolation, not {iso_placeholder}"
+    finding: "At the {iso_placeholder} dB isolation placeholder the gain block U9 is {u9_m_typ} dB inside its 1 dB point typical and {u9_m_worst|abs} dB past it at the worst case."
+    why: "A compressed receiver loses dynamic range and makes spurious products from the leakage: near targets and the noise floor suffer."
+    result_text: "Leakage at the antenna port {leak_typ} dBm typical, {leak_high} dBm worst; isolation for a 3 dB margin {iso_typ} dB typical, {iso_worst} dB worst."
+    limit_text: "A 3 dB margin to the input 1 dB point of every stage (U9 down to {u9_ip1_worst} dBm on its curves at 3.06 V, 0 to 70 C)."
+    margin:
+      facts: [u9_m_typ, u9_m_worst]
+      text: "{u9_m_worst} dB at the worst case; {iso_derived} dB of isolation if the mixer's 1 dB point is the lowest derived (its bias is unknown)."
+    method: overload
+    how_extra: "TX maximum at {ov_tx_max_t} C with the splitter bound: the PA compressed, at its typical 1 dB output point ({ov_pa_out_high} dBm); saturated power unpublished, so a lower bound."
+    figure: iso.png
+    caption: "TX-to-RX isolation that keeps a 3 dB margin to compression, against the {iso_placeholder} dB placeholder of the targets."
+    options:
+      - {text: "Antennas with at least {iso_worst} dB (or {iso_derived})", cost: "carried by the antenna and cable design"}
+      - {text: "less PA drive", cost: "a dB of margin per dB"}
+      - {text: "a 3 dB pad at each receive port", cost: "3 dB of noise figure"}
+    recommendation: "Make at least {iso_worst} dB the antenna requirement; at bring-up keep the TX on a rated 50 ohm load first."
+    sources: "analysis/33_rf_chain/overload.json (isolation, rx, handover); ti-trf37a73-datasheet p6; docs/findings.md R4, R15"
+    bottom:
+      title: "Isolation the receiver tolerates"
+      dependents: "Dependents: the LNA's absolute maximum at bring-up"
+      number: "{iso_worst} dB needed, {iso_placeholder} dB placeholder"
+      consequence: "The gain block compresses on the TX leakage"
+
+  - id: split
+    item: "Unterminated PLL arm of the splitter"
+    requirement: "band and chirp bandwidth"
+    rule: choice
+    gap_if: {fact: rfin_worst_margin, below: 0}
+    title: "The open PLL arm moves the TX arm over {split_spread} dB"
+    finding: "The splitter arm into the PLL input has no termination and the PLL's input impedance is unpublished, so every passive load is possible."
+    why: "TX power, LO drive and the PLL input all hang on the splitter: the bound decides whether the LO stays inside the mixer's range."
+    result_text: "TX arm {split_tx_lo} to {split_tx_hi} dB (matched {split_typ}); every extreme at once: LO at the mixer down to {lo_worst} dBm (up to {lo_bound_high_cold} dBm, {lo_high_label}), PLL input {rfin_worst} to {rfin_bound_high} dBm."
+    limit_text: "Mixer LO {lo_min} to +{lo_max} dBm; PLL input {rfin_min} to {rfin_max} dBm (their datasheets)."
+    margin:
+      text: "PLL input {rfin_worst_margin} dB at the worst case (bound on the VCO minimum, {tx_clamp} C local): {rfin_worst_verdict} of +-{lo_unc} dB; {rfin_worst_amb_margin} dB at {t_hot} C. LO {lo_worst_margin|abs} dB under its minimum."
+    method: splitter
+    figure: split_options.png
+    caption: "Left: TX arm range with and without the shunt, by the pin's impedance. Right: the PLL input with each option against its minimum."
+    options:
+      - {text: "A 51 ohm shunt at the PLL pin", cost: "one part; TX spread {term_spread_100} dB against {bare_spread_100} for a pin of 100 ohm or more, but the PLL input falls to {rfin_term_typ} dBm"}
+      - {text: "measure the pin", cost: "a bench reading"}
+    recommendation: "No shunt: it starves the PLL input. Measure the pin's impedance, the PLL input level and the TX power on the first board, then narrow the bound."
+    sources: "analysis/33_rf_chain/splitter.json, level_plan.json (pll.termination_option); adi-adf4158-datasheet p4, p11; docs/findings.md R5, R10"
+    bottom:
+      title: "Unterminated PLL arm of the splitter"
+      dependents: "Dependents: the PLL input ({rfin_worst_margin} dB at the worst case: {rfin_worst_verdict}); the LO under its minimum"
+      number: "TX arm {split_tx_lo} to {split_tx_hi} dB"
+      consequence: "TX, LO and the PLL input uncertain by up to {split_spread} dB"
+
+  - id: lo
+    item: "LO drive under the mixer minimum at the worst case"
+    requirement: "band and chirp bandwidth"
+    margin:
+      facts: [lo_worst_margin]
+      text: "{lo_worst_margin} dB at the worst case ({lo_worst} dBm: minimums, splitter bound, {tx_clamp} C local), {lo_worst_amb_margin} dB at {t_hot} C; {lo_low_local_margin} dB with a matched splitter, {lo_typ_margin} dB typical. At the maximums with the bound, {t_cold} C, {lo_bound_high_cold} dBm is {lo_high_words}."
+    title: "LO drive falls up to {lo_worst_margin|abs} dB under the mixer minimum"
+    finding: "The coupler Z1 couples {z1_cpl} dB (field solve), not the {z1_nominal} dB of its name: the LO is {z1_vs_name} dB lower than the plan assumed."
+    why: "Below the LO minimum the mixer's gain and noise figure degrade; the LO sets every receive figure."
+    result_text: "Typical {lo_typ} dBm (with {z1_nominal} dB assumed it was {lo_15db_typ}); {lo_low} dBm at the datasheet minimums, {lo_low_hot} dBm at {t_hot} C, {lo_low_local} dBm at the clamped local temperature of {tx_clamp} C; {lo_high_cold} dBm at the maximums and {t_cold} C."
+    limit_text: "{lo_min} to +{lo_max} dBm at the mixer's LO pins (mixer datasheet)."
+    method: coupler
+    how_extra: "Method 1: Stage table, slide @@m1@@."
+    figure: lo.png
+    caption: "LO at the mixer pins at each corner against the mixer's range; the cross is the level with the 15 dB once assumed; hollow: a linear level with the PA past its 1 dB point."
+    options:
+      - {text: "More TX drive raises the LO with it", cost: "the TX power decision"}
+      - {text: "a closed solder mask over Z1", cost: "adds about 1 dB of coupling"}
+    recommendation: "Accept; it follows the TX power decision. Read the LO at the mixer on the first board."
+    status_note: "Open: follows the TX power decision (slide @@tx@@)."
+    sources: "analysis/33_rf_chain/level_plan.json (lo); coupler.json; overload.json (lo.assumed_15db); adi-adl5802-datasheet p3; docs/findings.md R6"
+    bottom:
+      title: "LO drive under the mixer minimum at the worst case"
+      dependents: "Dependents: none beyond the TX power"
+      number: "{lo_worst} dBm against {lo_min} dBm"
+      consequence: "The mixer runs below its LO range on a low unit, and hot"
+
+  - id: mixer
+    item: "Mixer outputs below the asked bias"
+    requirement: "band and chirp bandwidth"
+    rule: choice
+    title: "The mixer outputs sit at {mix_dc_typ} V, not {mix_dc_min} V or more"
+    finding: "The IF outputs are biased through {pullup_ohm} ohm pull-ups (R51 to R54) where the datasheet asks for chokes and at least {mix_dc_min} V."
+    why: "The mixer's gain, noise figure and compression are specified only at that bias: below it the receive figures are bounds, not guarantees."
+    result_text: "{mix_dc_typ} V typical, {mix_dc_lo} V at the lowest 5 V; pull-ups {pullup_mw} mW of {pullup_rating_mw} mW; mixer noise figure {mix_nf_typ} to {mix_nf_hi} dB over its bias."
+    limit_text: "{mix_dc_min} to 5.25 V at the IF outputs; at least {leg_ma} mA per leg (mixer datasheet)."
+    margin: {text: "{mix_dc_short} V under the range typical."}
+    method: receive
+    figure: mixer_dc.png
+    caption: "DC at the mixer's IF outputs against the datasheet's range; with chokes the outputs would sit near the 5 V rail."
+    options:
+      - {text: "Chokes in series with the pull-ups on a revision", cost: "four parts and layout"}
+      - {text: "keep it and measure the DC, the gain and the compression at bring-up", cost: "no cost"}
+    recommendation: "Keep it for this board; measure at bring-up and decide the revision on the result."
+    sources: "analysis/33_rf_chain/rx_path.json (dc, mixer_bounds); adi-adl5802-datasheet p4, p26; docs/findings.md R8, R11, R12"
+    bottom:
+      title: "Mixer outputs below the asked bias"
+      dependents: "Dependents: the mixer's unknown bias setting, its noise figure"
+      number: "{mix_dc_typ} V against {mix_dc_min} V"
+      consequence: "Receive gain and noise are bounds, not guarantees"
+
+  - id: pin9
+    item: "PA pin 9 without a supply feed"
+    requirement: "tx power"
+    rule: choice
+    title: "The PA's third-stage pin 9 has no supply feed"
+    finding: "Pin 9 of the PA U14 holds only its decoupling (C306, C307 with R305); both Qorvo evaluation boards feed it from the third-stage supply of pin 18."
+    why: "If the package does not join pins 9 and 18 inside, the third stage runs short of supply and the TX power falls; the sheets do not say."
+    result_text: "Confirmed from the netlist: no feed on pin 9; pins 18 and 19 are fed behind the bead FB4."
+    limit_text: "Both evaluation schematics (PA and sibling PA datasheets, page 4) wire pin 9 to the pin-18 supply."
+    margin: {text: "Not a number: the effect of the open pin is unpublished."}
+    method: tx
+    figure: m_sch_m6.png
+    caption: "The PA's supply and pin-9 network on the TX sheet."
+    options:
+      - {text: "Tie pin 9 to the pin-18 net", cost: "one short track, a schematic change"}
+      - {text: "a bench test with a wire from C306 to C303 on the first board", cost: "minutes"}
+      - {text: "leave it as inherited", cost: "no cost"}
+    recommendation: "Bench test first; tie it on the next board if the TX power or the PA current changes."
+    sources: "analysis/33_rf_chain/tx.json (pin9); qorvo-qpa9501-datasheet p4, p6; qorvo-tqp5525-datasheet p4; docs/findings.md R1"
+    bottom:
+      title: "PA pin 9 without a supply feed"
+      dependents: "Dependents: TX power, PA current"
+      number: "no feed; the evaluation boards feed it"
+      consequence: "TX power may be lower than the cascade says"
+
+  - id: esd
+    item: "Antenna ports without ESD part or DC return"
+    tag: "Board protection"
+    rule: choice
+    title: "The antenna ports have no ESD part and no DC return"
+    finding: "The two receive ports and the TX port hold only the connector, the shunt capacitor and the chip pin; nothing returns a static charge to ground."
+    why: "The LNAs are rated for {esd_lna_v} V (human body model): a {esd_kv} kV touch at a receive port is {esd_ratio} times that and can end the receiver."
+    result_text: "LNA rated {esd_lna_v} V, PA at least {esd_pa_v} V; a quarter-wave stub ({stub_mm} mm) or a 22 nH inductor costs {l22_loss} dB."
+    limit_text: "No ESD requirement is set for the project: the kilovolt levels are what-ifs."
+    margin: {text: "Shunt options: stub {stub_loss} dB, 22 nH {l22_loss} dB, a 0.1 pF diode {c01_loss} dB, a 0.5 pF diode {c05_loss} dB."}
+    method: overload
+    figure: esd_options.png
+    caption: "Loss of each shunt option over the band; the teal options also return DC to ground."
+    options:
+      - {text: "A stub or inductor footprint at each port", cost: "layout area, almost no loss, a DC return"}
+      - {text: "a low-capacitance diode", cost: "a part"}
+      - {text: "none, with ESD handling", cost: "no cost"}
+    recommendation: "Set an ESD level; add a stub or inductor at each port either way, since it costs no loss."
+    sources: "analysis/33_rf_chain/overload.json (esd, options, dc_return); skyworks-sky65404-datasheet p2; qorvo-qpa9501-datasheet p10; docs/findings.md R14"
+    bottom:
+      title: "Antenna ports without ESD part or DC return"
+      dependents: "Dependents: both receivers, the PA output"
+      number: "LNA rated {esd_lna_v} V"
+      consequence: "A static discharge can end a receiver"
+
+  - id: harm
+    item: "Harmonics at the TX port"
+    requirement: "tx power"
+    rule: unpublished
+    title: "The PA's harmonics at the TX port are not published"
+    finding: "Through the PA's published roll-off the VCO's harmonics reach the TX port at {h2_dbc} dBc (second) and {h3_dbc} dBc (third) at most; the PA's own harmonics are unpublished."
+    why: "Emissions at 11 to 18 GHz may break the emission rules the board is used under; there is no filter after the PA."
+    result_text: "VCO harmonics {h2_vco} and {h3_vco} dBc at its output; ceiling at the TX port {h2_dbc} and {h3_dbc} dBc."
+    limit_text: "None set for the project yet (the emission review); the chart shows candidate limits."
+    margin: {text: "None to spare for a filter: the TX power has {filter_budget} dB in hand typical, so a filter's passband loss is a TX shortfall."}
+    method: tx
+    figure: harm_filter.png
+    caption: "Filter rejection the VCO ceiling would need for each candidate limit; the PA's own harmonics would add to it."
+    options:
+      - {text: "A filter footprint between Z1 and the TX port", cost: "layout area; fitted, its loss needs more drive, see decision @@d.tx@@"}
+      - {text: "no filter", cost: "no cost"}
+    recommendation: "Measure the harmonics on the first board; decide the footprint with the emission limit."
+    status_note: "Open: waiting for data and the limit (decision @@d.harm@@)."
+    sources: "analysis/33_rf_chain/tx.json (harmonics, filter); adi-hmc431lp4-datasheet p1; qorvo-qpa9501-datasheet p5; docs/findings.md R9, R17"
+    bottom:
+      title: "Harmonics at the TX port"
+      dependents: "Dependents: a filter footprint and its loss off the TX power"
+      number: "VCO ceiling {h2_dbc} dBc; PA unpublished"
+      consequence: "Emissions not known until measured"
+
+  - id: pa_input
+    item: "PA input against its maximum"
+    requirement: "tx power"
+    margin: {facts: [pa_abs_margin]}
+    rest: {result: "{pa_in_worst} dBm worst (maximum corner with the splitter bound)", limit: "+5 dBm (PA datasheet)", margin: "{pa_abs_margin} dB"}
+  - id: lna_input
+    item: "LNA input against its absolute maximum"
+    requirement: "tx power"
+    margin: {facts: [lna_abs_margin]}
+    rest: {result: "{leak_high} dBm worst at the placeholder isolation (with the splitter bound, the PA at its typical 1 dB output point: a lower bound)", limit: "+{lna_absmax} dBm (LNA datasheet)", margin: "{lna_abs_margin} dB"}
+  - id: pullup
+    item: "Mixer pull-up dissipation"
+    requirement: "tx power"
+    margin: {facts: [pullup_margin_mw], unit: mW, tight: 5}
+    rest: {result: "{pullup_mw} mW worst (the mixer's own 100 ohm loads share the current)", limit: "{pullup_rating_mw} mW at {t_hot} C (resistor rating)", margin: "{pullup_margin_mw} mW"}
+  - id: z1_through
+    item: "Coupler Z1 through loss"
+    requirement: "tx power"
+    margin: {facts: [z1_through_margin], tight: 0.1}
+    rest: {result: "{z1_through} dB with its line loss", limit: "{z1_through_assumed} dB the TX cascade assumes", margin: "{z1_through_margin} dB"}
+
+rest:
+  title: "Everything else checked"
+  dependents: "PA input, LNA maximum at the placeholder, pull-up power, Z1 through loss"
+  number: "PA input {pa_abs_margin} dB under its maximum"
+  consequence: "No action"
+  sources: "analysis/33_rf_chain/tx.json, overload.json, level_plan.json, rx_path.json, coupler.json"
+
+bottom_sources: "analysis/33_rf_chain model results; docs/findings.md"
+
+decisions:
+  - id: tx
+    check: tx
+    question: "How is the {tx_req} dBm TX power met?"
+    options:
+      - {text: "State it as typical at 25 C", cost: "no cost", consequence: "a hot unit stays {tx_margin_hot} dB short ({tx_margin_worst} with the splitter bound)"}
+      - {text: "The pad U12 from 3 to 0 dB", cost: "one part, +3 dB", consequence: "the PA input still under its limit, leakage and LO up 3 dB"}
+      - {text: "A PA with more gain", cost: "a part and layout change"}
+    recommendation: "Decide the basis; worst case: the 0 dB pad"
+    gate: "Before the order"
+  - id: overload
+    check: overload
+    question: "What TX-to-RX isolation must the antennas give?"
+    options:
+      - {text: "At least {iso_worst} dB (a lower bound: the PA's saturated power is unpublished)", cost: "the antenna and cable design carries it"}
+      - {text: "Less", cost: "no cost", consequence: "the receiver compresses at full power"}
+      - {text: "A 3 dB pad at each receive port", cost: "two parts, 3 dB of noise figure"}
+    recommendation: "At least {iso_worst} dB as the antenna requirement"
+    gate: "Before the antenna design"
+  - id: split
+    check: split
+    question: "Add a 51 ohm shunt at the PLL input?"
+    options:
+      - {text: "Shunt", cost: "one part", consequence: "the TX arm narrows only for a pin above 50 ohm, and the PLL input falls to {rfin_term_typ} dBm, under its minimum"}
+      - {text: "None", cost: "no cost", consequence: "the bound stays until the pin is measured, and the worst case sits {rfin_worst_margin} dB at the PLL minimum ({rfin_worst_verdict})"}
+    recommendation: "No shunt; measure the pin"
+    gate: "Before the order"
+  - id: mixer
+    check: mixer
+    question: "Chokes at the mixer's IF outputs?"
+    options:
+      - {text: "Chokes in series with R51 to R54", cost: "four parts and layout", consequence: "the outputs reach the asked bias"}
+      - {text: "Keep the {pullup_ohm} ohm pull-ups", cost: "no cost", consequence: "the receive figures stay bounds until measured"}
+    recommendation: "Keep; measure at bring-up"
+    gate: "Bring-up"
+  - id: pin9
+    check: pin9
+    question: "Feed the PA's pin 9?"
+    options:
+      - {text: "Tie it to the pin-18 net", cost: "a short track and a schematic change"}
+      - {text: "A bench test with a wire first", cost: "minutes, no board change"}
+      - {text: "Leave it", cost: "no cost", consequence: "the effect stays unknown"}
+    recommendation: "Bench test, then tie if it matters"
+    gate: "Bring-up"
+  - id: esd
+    check: esd
+    question: "Protect the antenna ports?"
+    options:
+      - {text: "A stub or 22 nH inductor at each port", cost: "layout area, {l22_loss} dB of loss, a DC return"}
+      - {text: "A 0.1 pF diode", cost: "a part, {c01_loss} dB"}
+      - {text: "None", cost: "handling care only"}
+    recommendation: "Stub or inductor at each port"
+    gate: "Before the layout"
+  - id: harm
+    check: harm
+    question: "A harmonic filter footprint after Z1?"
+    options:
+      - {text: "A footprint between Z1 and the TX port", cost: "layout area", consequence: "fitted, its loss comes off the TX power"}
+      - {text: "None", cost: "no cost", consequence: "harmonics unknown until measured"}
+    recommendation: "Decide with the emission limit"
+    gate: "Before the layout"
+decisions_per: 7
+decisions_sources: "docs/findings.md R1, R4, R5, R8, R9, R14, R16; analysis/33_rf_chain model results"
+
+risks:
+  - {item: "TX power basis and drive", check: tx, owner: You, closes: "Decide the requirement's basis; before the order"}
+  - {item: "TX power over temperature and frequency", check: tx, owner: Layout, closes: "Measure at the port at 0, 25 and 70 C on the first board"}
+  - {item: "Isolation the antennas give", check: overload, owner: You, closes: "Set {iso_worst} dB in the antenna design; measure at low drive first"}
+  - {item: "PA off-state gain and the leakage delay", check: overload, owner: Layout, closes: "Measure the LO with the PA off and the leakage beat at bring-up"}
+  - {item: "LO drive under the mixer minimum at the worst case", check: lo, owner: Layout, closes: "Read the LO at the mixer pins on the first board at 0, 25 and 70 C ambient; bring-up"}
+  - {item: "Loss in the LO path (pad, coupler)", check: lo, owner: You, closes: "Decide whether to take loss out (a smaller LO pad, a stronger coupler) or to accept and measure; before the order"}
+  - {item: "PLL input impedance and level (worst case at its minimum)", check: split, owner: Layout, closes: "Network analyser at the PLL pin and the PLL input level hot, then rerun the splitter bound; bring-up"}
+  - {item: "Mixer bias voltage and output DC", check: mixer, owner: Layout, closes: "Measure at the mixer at bring-up, then rerun the receive model"}
+  - {item: "Pin 9 bench test", check: pin9, owner: Layout, closes: "Wire from C306 to C303, compare TX power and PA current; bring-up"}
+  - {item: "ESD level and port footprints", check: esd, owner: You, closes: "Set a level; before the layout"}
+  - {item: "Harmonics at the TX port", check: harm, owner: Layout, closes: "Spectrum analyser to 18 GHz through a rated attenuator; bring-up"}
+  - {item: "Emission limit for the harmonics", check: harm, owner: Analysis, closes: "The emission review sets it; before the layout"}
+risks_sources: "docs/findings.md R1, R4, R5, R8 to R17; analysis/33_rf_chain/README.md"
+
+backup_text: "Full tables, the handover to the IF and phase-noise analyses, and how to reproduce."
+backup:
+  - {key: b_stages, title: "Stage table: the TX, LO and receive stages", table: stages_deck.csv, size: 10.5, max_h: 5.3, widths: [1.6, 3.6, 1.4, 1.9, 1.0, 1.6, 1.5], sources: "analysis/33_rf_chain/stages.csv"}
+  - key: b_levels
+    title: "TX, LO and PLL input at every level-model corner"
+    table: levels_deck.csv
+    size: 10
+    max_h: 4.6
+    widths: [2.8, 1.5, 1.5, 1.3, 1.1, 1.5, 1.4, 1.1]
+    note: "The level model takes the same six cases as the TX analysis (minimum and maximum figures at 25 C, 70 C, the clamped local temperature and 0 C), and each of the five non-typical ones again with the splitter bound on top; the worst case is the worst row. The pads, balun, DC blocks and Z1 are 25 C figures; its TX column keeps the stage table's 0.5 dB coupler loss. '(linear)': the PA is past its 1 dB point and the level is overstated (TX: at least the PA's 1 dB output power; LO: unsettled). The TX analysis of record is the next slide."
+    sources: "analysis/33_rf_chain/level_plan.json (boards.2rx tx, lo, pll, three_cases)"
+  - key: b_tx
+    title: "TX power at the port in every case"
+    table: tx_cases.csv
+    size: 10
+    max_h: 4.6
+    widths: [2.4, 0.9, 1.1, 1.1, 3.0, 1.3, 2.0]
+    note: "The 'maximum + bound' rows put the PA up to {tx_bound_high_past} dB past its 1 dB input point: their linear level is overstated, but a compressed PA still gives at least its 1 dB output power ({tx_at_pa_p1db_lo} to {tx_at_pa_p1db_hi} dBm at the port), so they meet the minimum; the exact level is unsettled. The low end sets the result."
+    sources: "analysis/33_rf_chain/tx.json (cases, bound_cases, judged, three_cases)"
+  - {key: b_rx, title: "Receive gain and noise figure in every case", table: rx_cases.csv, size: 11, max_h: 4.0, widths: [1.8, 2.0, 2.0, 2.4, 2.2, 2.0], sources: "analysis/33_rf_chain/rx_path.json (paths.rx_p1)"}
+  - {key: b_handover, title: "Handover to the IF and phase-noise analyses", table: handover.csv, size: 11, max_h: 3.6, widths: [3.6, 1.3, 1.3, 1.3, 5.0], note: "The data files are the handover blocks of rx_path.json and overload.json; the leakage holds at the placeholder isolation.", sources: "analysis/33_rf_chain/rx_path.json (handover); overload.json (handover)"}
+  - {key: b_coupler, title: "Coupler Z1, as built, at the three frequencies", table: coupler_spots.csv, size: 11, max_h: 3.0, widths: [1.6, 1.6, 1.8, 1.8, 1.6, 1.8, 2.2], sources: "analysis/33_rf_chain/coupler.json (cases.bare.spots, lo_drop_from_pa_output_db)"}
+  - {key: b_passives, title: "Passive parts at 5.8 GHz", table: passives_deck.csv, size: 11, max_h: 4.4, widths: [3.8, 3.2, 1.4, 1.4, 1.6], note: "The DC blocks and the shunt are judged against the 0.1 dB the cascade assumes; their losses are in the stage table's bounds.", sources: "analysis/33_rf_chain/passives.json (checks)"}
+
+reproduce:
+  - head: "Rebuild this report and deck"
+    cmd: './run tools/build_report.py analysis/33_rf_chain'
+    why: "Reads the stored model results, draws the charts and crops, writes reports/33_rf_chain.pdf, .pptx and _ppt.pdf. About a minute."
+  - head: "Rerun the models, to their fixed point"
+    cmd: './run --native python3 analysis/33_rf_chain/run.py'
+    why: "Every evaluation in order, the stage-table loop until no file changes; --check compares with the committed data; --set NAME=VALUE is a what-if."
+  - head: "Run the tests"
+    cmd: './run uv run pytest tests/test_rf_chain.py tests/test_level_plan.py tests/test_rf_report.py -q'
+    why: "Each headline number against a hand calculation or a second method written in the test."
+reproduce_sources: "analysis/33_rf_chain/README.md; MANUAL.md"
