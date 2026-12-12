@@ -10,6 +10,11 @@ Every placement, pin map and route is a proposal; `kicad/` is read, never writte
 `analysis/31_power`. The power files (`power.py`, `sim/power.json`, `power_rails.csv`) stay as the record of the AD9238
 what-if and because other analyses read them; nothing in them is updated. The routing and input-stage parts are not affected.
 
+**The input-stage model (`adc_input.py`, `sim/adc_input.json`) is superseded by `analysis/34_if_adc` (ana-04).** The
+canonical IF and ADC input model for the 2-RX board (the LTC2292 after par-20) is `analysis/34_if_adc`; this folder's
+AD9238 input stage is kept as the record of that what-if and is not updated. This folder keeps its routing study
+(`route.py`, the A1 and A2 results); its tests stay.
+
 ## Rebuild everything
 
 ```

@@ -5,6 +5,12 @@ chain 2 not fitted, every placed line in JLC stock for `board_quantity` boards; 
 check and its layout work; and whether the board can stream raw or decimated samples to the PC. Archived report
 (`archive: true`). Its scripts are also used by later analyses (15, 16, 12).
 
+**The LTC2292 input-stage models are superseded by `analysis/34_if_adc` (ana-04).** `adc_input_sim.py` and the LTC2292
+numbers of `adc_numbers.py` moved there (2-RX netlist, one source-impedance model, worst-case corners, tests in
+`tests/test_if_adc.py`). This folder keeps its change-list tools (`rx1_changes.py`, `rx2_dnp.py`, `stock_lines.py`,
+`data_path.py` and the cap, place and route spaces); the 1-RX AD9237, the 3V0 load and the U39 figures stay here as the
+record of the shelved 1-RX. The old copies are not updated; its report stays in `reports/archive/`.
+
 ## Rebuild everything
 
 ```
