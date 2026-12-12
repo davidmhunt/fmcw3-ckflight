@@ -208,3 +208,120 @@ def test_no_part_value_is_typed_into_the_model():
     src = (AN_DIR / "if_model.py").read_text()
     body = src.split("def elements")[1]
     assert not re.search(r"\b(2\.2e-6|2\.2e-9|10e-9|10000\.0|49\.9)\b", body)
+
+
+# ---- step 2: noise, the decimation filter and the floor at the output ---------------------------------------------------------
+import csv  # noqa: E402
+import noise as NZ  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def nz():
+    return json.loads((AN_DIR / "sim" / "noise.json").read_text())
+
+
+def test_noise_json_is_current():
+    r = subprocess.run([sys.executable, str(AN_DIR / "noise.py"), "--check"], capture_output=True, text=True, cwd=ROOT)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_mixer_noise_at_v200_by_hand_and_against_ana03_open_circuit_figure(nz):
+    rows = {r["case"]: r for r in csv.DictReader((ROOT / "analysis/33_rf_chain/rx_path.csv").open()) if r["path"] == "rx_p2"}
+    rx = json.loads((ROOT / "analysis/33_rf_chain/rx_path.json").read_text())
+    rho = rx["handover"]["source"]["rho"]
+    for c, r in rows.items():
+        hand = math.sqrt(1.380649e-23 * 290 * 10 ** ((float(r["nf_both_sidebands_db"]) + float(r["gain_to_mixer_output_db"])) / 10) * 200) * 1e9
+        assert nz["mixer"][c]["v200_nv"] == pytest.approx(hand, rel=1e-6)
+        # ana-03 states the open-circuit noise behind the Thevenin source: V200 noise times rho
+        assert nz["mixer"][c]["v200_nv"] * rho == pytest.approx(float(r["v_noise_oc_nv_rthz"]), rel=2e-3)
+
+
+def test_adc_noise_density_from_its_snr_by_hand(nz):
+    snr = 71.4 + 1.0          # LTC2292 typ SNR (p3) is relative to a -1 dBFS signal
+    vn = (1.0 / math.sqrt(2)) * 10 ** (-snr / 20)
+    assert nz["adc_pins_nv"]["typ"] == pytest.approx(vn / math.sqrt(20e6) * 1e9, rel=1e-6)
+    ch = json.loads((AN_DIR / "sim" / "if_chain.json").read_text())
+    # at 100 kHz the band-limited floor of the ADC alone is its density against 0.5 V^2
+    fl = nz["floors"]["typical"]["band-limited, as built (2 MSPS)"]["points_dbfs_per_hz"]["100 kHz"]
+    assert fl["ADC"] == pytest.approx(10 * math.log10((vn / math.sqrt(20e6)) ** 2 / 0.5), abs=1e-6)
+    # the IF stage alone is the LTspice pins noise (70.2 nV at 100 kHz, 0.6 % of it the mixer's leg resistance)
+    direct = 10 * math.log10((ch["noise"]["typ"]["density_nv"]["100000.0"] * 1e-9) ** 2 / 0.5)
+    assert fl["IF stage"] == pytest.approx(direct, abs=0.1)
+    assert fl["IF stage"] < direct
+
+
+def test_noise_figure_sum_at_100_kHz_by_hand(nz):
+    r = nz["nf_analog"]["typical"]["100 kHz"]
+    f_mixer = 10 ** (r["nf_mixer_chain_both_db"] / 10)
+    ex = (r["if_v200_nv"] ** 2 + r["adc_v200_nv"] ** 2) / r["mixer_v200_nv"] ** 2
+    assert r["nf_both_db"] == pytest.approx(10 * math.log10(f_mixer * (1 + ex)), abs=1e-9)
+    # the same from the pins: mixer noise through the gain, IF stage and ADC added in power, over the mixer's noise through the gain
+    g = nz["gain_lin"]["typ"]["100 kHz"]
+    pins = {"m": r["mixer_v200_nv"] * g, "i": r["if_v200_nv"] * g, "a": r["adc_v200_nv"] * g}
+    assert 10 * math.log10(sum(v ** 2 for v in pins.values()) / pins["m"] ** 2) == pytest.approx(r["if_adc_added_db"], abs=1e-9)
+    assert r["adc_v200_nv"] * g == pytest.approx(nz["adc_pins_nv"]["typ"], rel=1e-9)
+    # the IF stage is the larger of the two added sources, and the worst case is worse than the typical
+    assert r["if_v200_nv"] > r["adc_v200_nv"]
+    assert nz["nf_analog"]["worst over tolerance"]["100 kHz"]["nf_both_db"] > r["nf_both_db"]
+    assert nz["nf_analog"]["worst with the local temperature"]["100 kHz"]["nf_both_db"] >= nz["nf_analog"]["worst over tolerance"]["100 kHz"]["nf_both_db"] - 0.01
+
+
+def test_fir_file_is_the_firmware_file_at_the_documented_commit():
+    doc = (ROOT / "docs" / "firmware-asbuilt.md").read_text()
+    assert NZ.FW_COMMIT in doc
+    h = NZ.load_coe()
+    assert len(h) == 121 and np.allclose(h, h[::-1])           # symmetric, 121 taps (docs/firmware-asbuilt.md section 3)
+    assert "fir_hpf_400khz_gain16.coe" in doc and "Decimation_Rate" in doc
+    if NZ.FW_COE_PATH.exists():
+        assert np.allclose(NZ.load_coe(NZ.FW_COE_PATH), h, atol=0, rtol=0)
+        xci = list(NZ.FW_COE_PATH.parent.rglob("fir_compiler_0.xci"))
+        if xci:
+            assert re.search(r'Decimation_Rate"[^>]*>20<', xci[0].read_text()) or "Decimation_Rate" in xci[0].read_text()
+
+
+def test_filter_response_against_an_fft_of_the_coefficients():
+    h = NZ.load_coe()
+    n_fft = 40000                                              # bin spacing 1 kHz at 40 MSPS
+    spec = np.abs(np.fft.rfft(h, n_fft)) ** 2
+    f = np.arange(n_fft // 2 + 1) * NZ.FS_ADC / n_fft
+    sel = np.array([1e5, 4e5, 1e6, 5e6, 13e6, 20e6])
+    idx = np.rint(sel / (NZ.FS_ADC / n_fft)).astype(int)
+    assert np.allclose(NZ.fir_power(h, f[idx]), spec[idx], rtol=1e-9, atol=1e-12)
+    # properties of the design: high-pass 400 kHz cut-off, gain 16 (24 dB) in the pass band, DC gain well below it
+    assert 10 * math.log10(spec[np.rint(10e6 / 1e3).astype(int)]) == pytest.approx(24.0, abs=1.0)
+    assert 10 * math.log10(spec[0] if spec[0] > 0 else 1e-30) < 10 * math.log10(spec[10000]) - 15
+
+
+def test_fold_factor_by_hand_for_white_noise(nz):
+    h = NZ.load_coe()
+    n_fft = 40000
+    spec = np.abs(np.fft.rfft(h, n_fft)) ** 2
+    df = NZ.FS_ADC / n_fft
+    for k, v in nz["fold_factor"]["points"].items():
+        fo = float(k.split()[0]) * 1e3
+        # images of the output frequency inside 0 to 20 MHz at the 2 MHz output rate: m*2 MHz +- fo; the unit white noise of
+        # every image adds, the band-limited decimator keeps only the one at fo
+        tot = 0.0
+        for m in range(0, 11):
+            for s in (1, -1):
+                fi = m * 2e6 + s * fo
+                if 0 < fi <= 20e6 and not (m == 0 and s == -1):
+                    tot += spec[int(round(fi / df))]
+        gain = spec[int(round(fo / df))]
+        assert 10 * math.log10(tot / gain) == pytest.approx(v["folded_over_signal_db"], abs=1e-6)
+        assert v["fold_factor_db_vs_bandlimited"] == pytest.approx(10 * math.log10(tot / gain), abs=1e-6)
+    # far from the corner nearly every image counts at unit power: 19 images beside the wanted one, about 13 dB (the "13 dB of
+    # decimation gain" of analyses 11 and 16 is this, a loss)
+    assert nz["fold_factor"]["points"]["900 kHz"]["fold_factor_db_vs_bandlimited"] == pytest.approx(10 * math.log10(19), abs=0.8)
+
+
+def test_the_band_limited_floor_is_the_sampled_density_and_the_as_built_is_worse(nz):
+    for case, fl in nz["floors"].items():
+        ab = fl["as-built FIR (121 taps, decimate 20)"]["band_integrated_dbfs"]["total"]
+        bl = fl["band-limited, as built (2 MSPS)"]["band_integrated_dbfs"]["total"]
+        assert ab > bl + 10                                    # the fold costs more than 10 dB integrated
+        for dn, r in fl.items():
+            tot = 10 * math.log10(sum(10 ** (r["band_integrated_dbfs"][c] / 10) for c in ("mixer", "IF stage", "ADC")))
+            assert r["band_integrated_dbfs"]["total"] == pytest.approx(tot, abs=1e-6)
+    assert nz["floors"]["worst over tolerance"]["band-limited, required (5 MSPS)"]["band_integrated_dbfs"]["total"] > \
+        nz["floors"]["typical"]["band-limited, required (5 MSPS)"]["band_integrated_dbfs"]["total"]
