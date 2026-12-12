@@ -98,7 +98,9 @@ BEAD_TOL = 0.25                 # murata-blm18pg181sn1d-datasheet, the impedance
 BEAD_SCALES = (1 - BEAD_TOL, 1.0, 1 + BEAD_TOL)
 RINJ = 1.0                      # ohm: the injected current is 1 A, so the transfer impedance is V(tap) / 1 A (a scale kept for the formulas)
 ESR_RANGE = RG.MLCC_ESR         # ohm per part, bucks.py: the Samsung plot reads 3 to 5 mohm near 1 MHz, 10 mohm is a bound
-HOLD = 1.25                     # the last reading of a rejection graph is held up to this factor above its last frequency
+TIE_RES = 1e-6                  # relative resolution of the figure of merit when corners are ranked: levels closer than this are a tie (the model's
+                                # inputs are good to percent; 1e-6 is far below that and far above the 1e-16 of floating-point order)
+HOLD = 1.25                    # the last reading of a rejection graph is held up to this factor above its last frequency
 GRID = np.logspace(3, 8, 101)   # Hz, the transfer-function plot grid: 1 kHz to 100 MHz, 20 per decade
 HARMONICS = S.HARMONICS
 STATES = ("min", "typ", "max")
@@ -497,10 +499,55 @@ def beyond_curve(topo, f_hz):
     return f_hz > CURVES[RG.REGS[topo["reg"]]["family"]]["points"][-1][0] * HOLD
 
 
+def tone_total(src, topo, case, H, freqs):
+    """The second figure of merit of a corner, for ties: the sum of the levels of every tone at the tap (V peak; `levels` keeps the largest
+    one only). Two corners that tie on the largest tone but differ at the others (the two regulator-curve flavours differ at the tones
+    inside the graph and agree beyond it) are told apart by this: the corner that is worse at the other tones is the worse corner."""
+    fi = {round(f, 3): i for i, f in enumerate(freqs)}
+    tot = np.zeros(H.shape[0])
+    if topo["rail"] in B.OUT_NET:
+        for f0, ih in tone_set(src, topo, case):
+            for n in HARMONICS:
+                tot = tot + ih[n] * np.abs(H[:, fi[round(n * f0, 3)]]) * RINJ
+    else:
+        for fl, v1, ref in tone_set(src, topo, case):
+            for f in fl:
+                tot = tot + v1 * np.abs(H[:, fi[round(f, 3)]])
+    return tot
+
+
+def _key(x):
+    x = np.asarray(x, dtype=float)
+    return np.round(x / max(float(np.max(x)), 1e-300) / TIE_RES).astype(np.int64)
+
+
+def rank(lv, sec=None):
+    """Corner indices from the worst down, deterministic and independent of the numpy version. The order of corners is by the level `lv`
+    rounded to `TIE_RES` of the largest; corners that tie are ordered by `sec` (the sum of all tone levels, `tone_total`) rounded the same
+    way, larger first; corners that still tie keep the order of the list (a fixed order: `corner_list`, or the order the candidates were
+    made). Rounding makes 1e-16 differences of floating-point order (numpy 1.x against 2.x) irrelevant."""
+    keys = [np.arange(len(lv))]
+    if sec is not None:
+        keys.append(-_key(sec))
+    keys.append(-_key(lv))
+    return np.lexsort(tuple(keys))
+
+
+def beats(new, old):
+    """True when `new` is larger than `old` by more than the tie resolution (a tie keeps the earlier corner)."""
+    return new - old > TIE_RES * abs(old)
+
+
+def better(v, s, bv, bs):
+    """A corner with largest-tone level `v` and tone sum `s` is worse than the held one (`bv`, `bs`) when it beats it on the level, or ties
+    on the level and beats it on the sum."""
+    return beats(v, bv) or (not beats(bv, v) and beats(s, bs))
+
+
 def refine(topo, src, case, tap, corner, freqs, steps=30, k=13):
     """Continuous search around a corner: the capacitors of each net (position 0 to 1), ESR, ESL and the scale of each bead take k values
     across their range, one flag at a time; the best single change is adopted until none improves. A resonance can sit between the three
-    states of the grid search, so the worst corner of a tap is looked for between them. Returns (corner, level)."""
+    states of the grid search, so the worst corner of a tap is looked for between them. Returns (corner, level, tone sum)."""
     beads = [r for r, _, _ in topo["edges"] if r.startswith("FB")]
     cur = dict(corner, cap=dict(corner["cap"]), bead={r: (corner["bead"][r] if isinstance(corner["bead"], dict) else corner["bead"])
                                                       for r in beads})
@@ -508,9 +555,9 @@ def refine(topo, src, case, tap, corner, freqs, steps=30, k=13):
 
     def level(cs):
         V, _ = solve(topo, cs, freqs)
-        return levels(src, topo, case, V[node], freqs)[0]
+        return levels(src, topo, case, V[node], freqs)[0], tone_total(src, topo, case, V[node], freqs)
 
-    best = float(level([cur])[0])
+    best, best_s = (float(x[0]) for x in level([cur]))
     ranges = [("cap", n, np.linspace(0, 1, k)) for n in cur["cap"]] + [("esr", None, np.linspace(*ESR_RANGE, k)),
                                                                        ("esl", None, np.linspace(*ESL_RANGE, k))]
     ranges += [("bead", r, np.linspace(BEAD_SCALES[0], BEAD_SCALES[-1], k)) for r in beads]
@@ -526,12 +573,12 @@ def refine(topo, src, case, tap, corner, freqs, steps=30, k=13):
                 else:
                     c[kind] = float(v)
                 cand.append(c)
-        lv = level(cand)
-        i = int(np.argmax(lv))
-        if lv[i] <= best * (1 + 1e-6):
+        lv, sec = level(cand)
+        i = int(rank(lv, sec)[0])
+        if not beats(lv[i], best):
             break
-        best, cur = float(lv[i]), cand[i]
-    return cur, best
+        best, best_s, cur = float(lv[i]), float(sec[i]), cand[i]
+    return cur, best, best_s
 
 
 def search(topo, src, case, tap, starts, freqs, n_random=300, seed=11):
@@ -545,13 +592,14 @@ def search(topo, src, case, tap, starts, freqs, n_random=300, seed=11):
             for _ in range(n_random)]
     V, _ = solve(topo, rand, freqs)
     lv = levels(src, topo, case, V[node_of(tap)], freqs)[0]
-    pool = list(starts) + [rand[i] for i in np.argsort(lv)[::-1][:3]]
+    sec = tone_total(src, topo, case, V[node_of(tap)], freqs)
+    pool = list(starts) + [rand[i] for i in rank(lv, sec)[:3]]
     best = None
     for s in pool:
-        c, v = refine(topo, src, case, tap, s, freqs)
-        if best is None or v > best[1]:
-            best = (c, v)
-    return best
+        c, v, vs = refine(topo, src, case, tap, s, freqs)
+        if best is None or better(v, vs, best[1], best[2]):
+            best = (c, v, vs)
+    return best[:2]
 
 
 # ---- the whole analysis ------------------------------------------------------------------------------------------------------------
@@ -720,8 +768,8 @@ def build_path(key, src):
                 k, Hc, corner = 0, Hn, nom
             else:
                 lv, _d = levels(src, topo, case, Hs[tn], freqs)
-                k = int(np.argmax(lv))
-                order_ = np.argsort(lv)[::-1]
+                order_ = rank(lv, tone_total(src, topo, case, Hs[tn], freqs))
+                k = int(order_[0])
                 starts = ([tap_best[tn]] if tn in tap_best else []) + [corners[i] for i in order_[:2]]
                 corner, _lv = search(topo, src, case, tn, starts, freqs)
                 tap_best.setdefault(tn, corner)
@@ -788,8 +836,24 @@ def resonance(topo, corners, nom, worst):
     return out, grid
 
 
+def _round(x, sig=14):
+    if isinstance(x, float):
+        return float(f"{x:.{sig}g}")
+    if isinstance(x, dict):
+        return {k: _round(v, sig) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_round(v, sig) for v in x]
+    return x
+
+
+def dumps(d):
+    """The committed JSON of a model: whatif.dumps with every float rounded to 14 significant digits, so the last digits of a sum
+    (which differ between numpy/BLAS versions by 1e-16 relative) do not make the committed data differ from one interpreter to another."""
+    return whatif.dumps(_round(d))
+
+
 def files(d):
-    out = {OUT: whatif.dumps(d)}
+    out = {OUT: dumps(d)}
     for key in PATHS:
         topo = topology(key)
         out[DATA / "sim" / f"paths_{key}.cir"] = netlist_text(topo, nominal_corner(topo), f"{key} typical corner")

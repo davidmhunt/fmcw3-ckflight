@@ -292,7 +292,7 @@ def check(d):
 
 
 def files(d):
-    return {OUT: whatif.dumps(d)}
+    return {OUT: P.dumps(d)}
 
 
 def show(d):

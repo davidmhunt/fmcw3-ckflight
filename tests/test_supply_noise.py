@@ -717,3 +717,40 @@ def test_step5_fb4_options_match_the_committed_model_and_the_bead_files(opts):
     assert other["model"].endswith("blm18pg181sn1d.mod") and fitted["model"].endswith("blm18kg221sn1d.mod")
     # both beads resonate with the capacitors behind them against an ideal regulator and both are damped by half an ohm of regulator output resistance
     assert fitted["resonates"] and other["resonates"] and fitted["zout_damps_ohm"] == other["zout_damps_ohm"] == 0.5
+
+
+def test_step8_fix_ties_between_corners_resolve_by_the_fixed_order_not_by_float_noise(paths_mod):
+    """The worst-corner search must not depend on the numpy version: levels within TIE_RES (relative) are a tie, and a tie goes to the corner
+    earlier in the list (corner_list order, or the order candidates were made)."""
+    import numpy as np
+    P = paths_mod
+    assert P.TIE_RES == 1e-6
+    base = np.array([1.0, 3.0, 2.0, 3.0, 3.0, 0.5])
+    # exact tie: the three corners at 3.0 come out in list order, then the rest by level
+    assert list(P.rank(base)) == [1, 3, 4, 2, 0, 5]
+    # float-order noise (1e-12 relative, up or down) changes nothing: the earlier corner still wins
+    for noise in (+1e-12, -1e-12):
+        lv = base.copy()
+        lv[3] *= 1 + noise
+        lv[4] *= 1 - noise
+        assert list(P.rank(lv)) == [1, 3, 4, 2, 0, 5]
+    lv = base.copy()
+    lv[1] *= 1 - 1e-12                          # the first of the tied corners a hair lower: still first
+    assert int(P.rank(lv)[0]) == 1
+    # a real difference (1e-3, far above the resolution) is not a tie
+    lv = base.copy()
+    lv[4] *= 1.001
+    assert int(P.rank(lv)[0]) == 4
+    # corners tied on the largest tone are told apart by the second figure of merit (the sum of the tones): the worse one first, whatever
+    # the list order; a tie on both keeps the list order
+    sec = np.array([5.0, 5.0, 6.0, 6.0, 7.0, 1.0])
+    assert list(P.rank(base, sec)) == [4, 3, 1, 2, 0, 5]
+    tie2 = np.array([3.0, 3.0, 3.0 * (1 + 1e-12), 1.0])
+    assert list(P.rank(tie2, np.array([1.0, 2.0, 2.0 * (1 - 1e-12), 0.5]))) == [1, 2, 0, 3]
+    assert P.better(3.0, 2.0, 3.0 * (1 + 1e-12), 1.0) and not P.better(3.0, 1.0, 3.0, 1.0 * (1 + 1e-12))
+    assert not P.better(2.0, 9.0, 3.0, 1.0)             # a lower level never wins on the sum
+    # beats(): a tie keeps the earlier corner, a real excess replaces it
+    assert not P.beats(3.0 * (1 + 1e-12), 3.0) and not P.beats(3.0, 3.0)
+    assert P.beats(3.0 * (1 + 1e-3), 3.0)
+    # the same for the 5 V dropped levels (negative numbers sorted by sign in loadstep: the magnitude is compared)
+    assert not P.beats(0.05 * (1 + 1e-12), 0.05) and P.beats(0.0501, 0.05)

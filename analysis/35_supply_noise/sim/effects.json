@@ -13,155 +13,155 @@
        "f_hz": 950000.0,
        "f_out_hz": 950000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -156.75203146460143,
-       "level_dbfs": -118.41500828335305,
+       "level_antenna_dbm": -156.7520314646015,
+       "level_dbfs": -118.41500828335312,
        "p_fs_dbm": -38.337023181248384,
-       "v_ripple_v": 1.2001888446612104e-06
+       "v_ripple_v": 1.2001888446612e-06
       },
       {
        "f_hz": 1100000.0,
        "f_out_hz": 1100000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -156.4135235088542,
-       "level_dbfs": -118.61603292910786,
+       "level_antenna_dbm": -156.41352350885433,
+       "level_dbfs": -118.61603292910797,
        "p_fs_dbm": -37.79749057974634,
-       "v_ripple_v": 1.1727308598267135e-06
+       "v_ripple_v": 1.1727308598267e-06
       },
       {
        "f_hz": 1250000.0,
        "f_out_hz": 1250000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -156.78687274427165,
-       "level_dbfs": -119.6807348339771,
+       "level_antenna_dbm": -156.7868727442715,
+       "level_dbfs": -119.68073483397696,
        "p_fs_dbm": -37.10613791029455,
-       "v_ripple_v": 1.0374406437054833e-06
+       "v_ripple_v": 1.0374406437055e-06
       },
       {
        "f_hz": 1900000.0,
        "f_out_hz": 1900000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -155.34533335969246,
-       "level_dbfs": -122.33959944874378,
+       "level_antenna_dbm": -155.34533335969252,
+       "level_dbfs": -122.33959944874384,
        "p_fs_dbm": -33.00573391094869,
-       "v_ripple_v": 7.638710088050545e-07
+       "v_ripple_v": 7.6387100880505e-07
       },
       {
        "f_hz": 2200000.0,
        "f_out_hz": 2200000.0,
        "in_if_band": false,
-       "level_antenna_dbm": -151.64105111699484,
-       "level_dbfs": -120.70167177690585,
+       "level_antenna_dbm": -151.6410511169949,
+       "level_dbfs": -120.7016717769059,
        "p_fs_dbm": -30.939379340089005,
-       "v_ripple_v": 9.223938765234641e-07
+       "v_ripple_v": 9.2239387652346e-07
       },
       {
        "f_hz": 2500000.0,
        "f_out_hz": 2500000.0,
        "in_if_band": false,
-       "level_antenna_dbm": -144.55258689570175,
-       "level_dbfs": -115.71353364051598,
+       "level_antenna_dbm": -144.55258689570172,
+       "level_dbfs": -115.71353364051595,
        "p_fs_dbm": -28.839053255185775,
-       "v_ripple_v": 1.6380355312548958e-06
+       "v_ripple_v": 1.6380355312549e-06
       },
       {
        "f_hz": 2850000.0,
        "f_out_hz": 2150000.0,
        "in_if_band": false,
-       "level_antenna_dbm": -154.67086317735712,
-       "level_dbfs": -128.24139286977265,
+       "level_antenna_dbm": -154.67086317735718,
+       "level_dbfs": -128.2413928697727,
        "p_fs_dbm": -26.42947030758446,
-       "v_ripple_v": 3.871955492418935e-07
+       "v_ripple_v": 3.8719554924189e-07
       },
       {
        "f_hz": 3300000.0,
        "f_out_hz": 1700000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -145.6725537548971,
-       "level_dbfs": -122.20388459763893,
+       "level_antenna_dbm": -145.67255375489714,
+       "level_dbfs": -122.20388459763895,
        "p_fs_dbm": -23.468669157258184,
-       "v_ripple_v": 7.759000326049518e-07
+       "v_ripple_v": 7.7590003260495e-07
       },
       {
        "f_hz": 3750000.0,
        "f_out_hz": 1250000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -144.6911029022834,
-       "level_dbfs": -123.99828777497966,
+       "level_antenna_dbm": -144.69110290228332,
+       "level_dbfs": -123.99828777497959,
        "p_fs_dbm": -20.69281512730374,
-       "v_ripple_v": 6.310817355887953e-07
+       "v_ripple_v": 6.310817355888e-07
       },
       {
        "f_hz": 3800000.0,
        "f_out_hz": 1200000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -134.8650341650761,
-       "level_dbfs": -114.46907037620535,
+       "level_antenna_dbm": -134.86503416507637,
+       "level_dbfs": -114.4690703762056,
        "p_fs_dbm": -20.395963788870766,
-       "v_ripple_v": 1.8903685406349496e-06
+       "v_ripple_v": 1.8903685406349e-06
       },
       {
        "f_hz": 4400000.0,
        "f_out_hz": 600000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -133.48912827587463,
-       "level_dbfs": -116.48349823020689,
+       "level_antenna_dbm": -133.48912827587486,
+       "level_dbfs": -116.4834982302071,
        "p_fs_dbm": -17.005630045667743,
-       "v_ripple_v": 1.4990809610929357e-06
+       "v_ripple_v": 1.4990809610929e-06
       },
       {
        "f_hz": 4750000.0,
        "f_out_hz": 250000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -131.00842602755498,
-       "level_dbfs": -115.84371095286329,
+       "level_antenna_dbm": -131.00842602755492,
+       "level_dbfs": -115.84371095286322,
        "p_fs_dbm": -15.164715074691692,
-       "v_ripple_v": 1.6136689868242838e-06
+       "v_ripple_v": 1.6136689868243e-06
       },
       {
        "f_hz": 5000000.0,
        "f_out_hz": 0.0,
        "in_if_band": false,
-       "level_antenna_dbm": -130.3953468717759,
-       "level_dbfs": -116.48950602319857,
+       "level_antenna_dbm": -130.39534687177604,
+       "level_dbfs": -116.48950602319871,
        "p_fs_dbm": -13.905840848577327,
-       "v_ripple_v": 1.4980444461791246e-06
+       "v_ripple_v": 1.4980444461791e-06
       },
       {
        "f_hz": 5500000.0,
        "f_out_hz": 500000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -127.35961163429886,
-       "level_dbfs": -115.8438944059898,
+       "level_antenna_dbm": -127.35961163429896,
+       "level_dbfs": -115.8438944059899,
        "p_fs_dbm": -11.515717228309057,
-       "v_ripple_v": 1.61363490516922e-06
+       "v_ripple_v": 1.6136349051692e-06
       },
       {
        "f_hz": 6250000.0,
        "f_out_hz": 1250000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -113.85038378280862,
-       "level_dbfs": -105.63913234355745,
+       "level_antenna_dbm": -113.85038378280856,
+       "level_dbfs": -105.6391323435574,
        "p_fs_dbm": -8.211251439251164,
-       "v_ripple_v": 5.224483751397782e-06
+       "v_ripple_v": 5.2244837513978e-06
       }
      ],
      "worst": {
       "f_hz": 6250000.0,
       "f_out_hz": 1250000.0,
       "in_if_band": true,
-      "level_antenna_dbm": -113.85038378280862,
-      "level_dbfs": -105.63913234355745,
+      "level_antenna_dbm": -113.85038378280856,
+      "level_dbfs": -105.6391323435574,
       "p_fs_dbm": -8.211251439251164,
-      "v_ripple_v": 5.224483751397782e-06
+      "v_ripple_v": 5.2244837513978e-06
      },
      "worst_in_band": {
       "f_hz": 6250000.0,
       "f_out_hz": 1250000.0,
       "in_if_band": true,
-      "level_antenna_dbm": -113.85038378280862,
-      "level_dbfs": -105.63913234355745,
+      "level_antenna_dbm": -113.85038378280856,
+      "level_dbfs": -105.6391323435574,
       "p_fs_dbm": -8.211251439251164,
-      "v_ripple_v": 5.224483751397782e-06
+      "v_ripple_v": 5.2244837513978e-06
      }
     },
     "local_worst": {
@@ -170,73 +170,73 @@
        "f_hz": 950000.0,
        "f_out_hz": 950000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -156.83372000590558,
-       "level_dbfs": -118.33417070999808,
+       "level_antenna_dbm": -156.83372000590538,
+       "level_dbfs": -118.33417070999788,
        "p_fs_dbm": -38.4995492959075,
-       "v_ripple_v": 1.2114108650551712e-06
+       "v_ripple_v": 1.2114108650552e-06
       },
       {
        "f_hz": 1100000.0,
        "f_out_hz": 1100000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -156.56988080901772,
-       "level_dbfs": -118.61603292910786,
+       "level_antenna_dbm": -156.56988080901783,
+       "level_dbfs": -118.61603292910797,
        "p_fs_dbm": -37.95384787990987,
-       "v_ripple_v": 1.1727308598267135e-06
+       "v_ripple_v": 1.1727308598267e-06
       },
       {
        "f_hz": 1250000.0,
        "f_out_hz": 1250000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -156.8575948480268,
-       "level_dbfs": -119.59989726062216,
+       "level_antenna_dbm": -156.85759484802702,
+       "level_dbfs": -119.59989726062238,
        "p_fs_dbm": -37.25769758740465,
-       "v_ripple_v": 1.0471409338831289e-06
+       "v_ripple_v": 1.0471409338831e-06
       },
       {
        "f_hz": 1900000.0,
        "f_out_hz": 1900000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -155.60052077393593,
-       "level_dbfs": -122.45050260707428,
+       "level_antenna_dbm": -155.6005207739359,
+       "level_dbfs": -122.45050260707424,
        "p_fs_dbm": -33.15001816686164,
-       "v_ripple_v": 7.541797541409971e-07
+       "v_ripple_v": 7.54179754141e-07
       },
       {
        "f_hz": 2200000.0,
        "f_out_hz": 2200000.0,
        "in_if_band": false,
-       "level_antenna_dbm": -151.89708388724048,
-       "level_dbfs": -120.81257493523636,
+       "level_antenna_dbm": -151.8970838872405,
+       "level_dbfs": -120.81257493523637,
        "p_fs_dbm": -31.08450895200413,
-       "v_ripple_v": 9.106914374271827e-07
+       "v_ripple_v": 9.1069143742718e-07
       },
       {
        "f_hz": 2500000.0,
        "f_out_hz": 2500000.0,
        "in_if_band": false,
-       "level_antenna_dbm": -144.8104870395975,
-       "level_dbfs": -115.82443679884648,
+       "level_antenna_dbm": -144.8104870395977,
+       "level_dbfs": -115.82443679884668,
        "p_fs_dbm": -28.986050240751013,
-       "v_ripple_v": 1.6172537247729362e-06
+       "v_ripple_v": 1.6172537247729e-06
       },
       {
        "f_hz": 2850000.0,
        "f_out_hz": 2150000.0,
        "in_if_band": false,
-       "level_antenna_dbm": -157.19630708229056,
-       "level_dbfs": -130.6174479600787,
+       "level_antenna_dbm": -157.19630708229047,
+       "level_dbfs": -130.6174479600786,
        "p_fs_dbm": -26.57885912221186,
-       "v_ripple_v": 2.9452868745372594e-07
+       "v_ripple_v": 2.9452868745373e-07
       },
       {
        "f_hz": 3300000.0,
        "f_out_hz": 1700000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -148.20075609951792,
-       "level_dbfs": -124.579939687945,
+       "level_antenna_dbm": -148.20075609951795,
+       "level_dbfs": -124.57993968794504,
        "p_fs_dbm": -23.620816411572918,
-       "v_ripple_v": 5.90205178354653e-07
+       "v_ripple_v": 5.9020517835465e-07
       },
       {
        "f_hz": 3750000.0,
@@ -245,80 +245,80 @@
        "level_antenna_dbm": -147.22163923384377,
        "level_dbfs": -126.37434286528574,
        "p_fs_dbm": -20.847296368558034,
-       "v_ripple_v": 4.800460016209203e-07
+       "v_ripple_v": 4.8004600162092e-07
       },
       {
        "f_hz": 3800000.0,
        "f_out_hz": 1200000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -134.57138560628428,
-       "level_dbfs": -114.02070102184182,
+       "level_antenna_dbm": -134.57138560628405,
+       "level_dbfs": -114.0207010218416,
        "p_fs_dbm": -20.550684584442457,
-       "v_ripple_v": 1.9905126819634513e-06
+       "v_ripple_v": 1.9905126819635e-06
       },
       {
        "f_hz": 4400000.0,
        "f_out_hz": 600000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -133.19817533658622,
-       "level_dbfs": -116.03512887584336,
+       "level_antenna_dbm": -133.19817533658616,
+       "level_dbfs": -116.03512887584331,
        "p_fs_dbm": -17.163046460742855,
-       "v_ripple_v": 1.5784962562607938e-06
+       "v_ripple_v": 1.5784962562608e-06
       },
       {
        "f_hz": 4750000.0,
        "f_out_hz": 250000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -131.3344157515006,
-       "level_dbfs": -116.0107898824447,
+       "level_antenna_dbm": -131.33441575150067,
+       "level_dbfs": -116.0107898824448,
        "p_fs_dbm": -15.323625869055881,
-       "v_ripple_v": 1.5829256111582187e-06
+       "v_ripple_v": 1.5829256111582e-06
       },
       {
        "f_hz": 5000000.0,
        "f_out_hz": 0.0,
        "in_if_band": false,
-       "level_antenna_dbm": -130.106948092421,
-       "level_dbfs": -116.04113666883504,
+       "level_antenna_dbm": -130.1069480924212,
+       "level_dbfs": -116.04113666883522,
        "p_fs_dbm": -14.065811423585963,
-       "v_ripple_v": 1.5774048309452349e-06
+       "v_ripple_v": 1.5774048309452e-06
       },
       {
        "f_hz": 5500000.0,
        "f_out_hz": 500000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -127.68879358596783,
-       "level_dbfs": -116.0109733355712,
+       "level_antenna_dbm": -127.68879358596757,
+       "level_dbfs": -116.01097333557094,
        "p_fs_dbm": -11.677820250396636,
-       "v_ripple_v": 1.582892178821655e-06
+       "v_ripple_v": 1.5828921788217e-06
       },
       {
        "f_hz": 6250000.0,
        "f_out_hz": 1250000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -114.18283565582426,
-       "level_dbfs": -105.80621127313884,
+       "level_antenna_dbm": -114.18283565582432,
+       "level_dbfs": -105.8062112731389,
        "p_fs_dbm": -8.37662438268542,
-       "v_ripple_v": 5.124947683008334e-06
+       "v_ripple_v": 5.1249476830083e-06
       }
      ],
      "worst": {
       "f_hz": 6250000.0,
       "f_out_hz": 1250000.0,
       "in_if_band": true,
-      "level_antenna_dbm": -114.18283565582426,
-      "level_dbfs": -105.80621127313884,
+      "level_antenna_dbm": -114.18283565582432,
+      "level_dbfs": -105.8062112731389,
       "p_fs_dbm": -8.37662438268542,
-      "v_ripple_v": 5.124947683008334e-06
+      "v_ripple_v": 5.1249476830083e-06
      },
      "worst_in_band": {
       "f_hz": 6250000.0,
       "f_out_hz": 1250000.0,
       "in_if_band": true,
-      "level_antenna_dbm": -114.18283565582426,
-      "level_dbfs": -105.80621127313884,
+      "level_antenna_dbm": -114.18283565582432,
+      "level_dbfs": -105.8062112731389,
       "p_fs_dbm": -8.37662438268542,
-      "v_ripple_v": 5.124947683008334e-06
+      "v_ripple_v": 5.1249476830083e-06
      }
     },
     "typ": {
@@ -327,65 +327,65 @@
        "f_hz": 1100000.0,
        "f_out_hz": 1100000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -148.6568672831399,
-       "level_dbfs": -118.61603292910786,
+       "level_antenna_dbm": -148.65686728314,
+       "level_dbfs": -118.61603292910797,
        "p_fs_dbm": -30.040834354032015,
-       "v_ripple_v": 1.1727308598267135e-06
+       "v_ripple_v": 1.1727308598267e-06
       },
       {
        "f_hz": 2200000.0,
        "f_out_hz": 2200000.0,
        "in_if_band": false,
-       "level_antenna_dbm": -151.41764210976828,
-       "level_dbfs": -128.5645015749318,
+       "level_antenna_dbm": -151.41764210976817,
+       "level_dbfs": -128.56450157493168,
        "p_fs_dbm": -22.8531405348365,
-       "v_ripple_v": 3.730567661798251e-07
+       "v_ripple_v": 3.7305676617983e-07
       },
       {
        "f_hz": 3300000.0,
        "f_out_hz": 1700000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -149.94249291665824,
-       "level_dbfs": -134.77694313731908,
+       "level_antenna_dbm": -149.94249291665847,
+       "level_dbfs": -134.7769431373193,
        "p_fs_dbm": -15.165549779339159,
-       "v_ripple_v": 1.8245377067821471e-07
+       "v_ripple_v": 1.8245377067821e-07
       },
       {
        "f_hz": 4400000.0,
        "f_out_hz": 600000.0,
        "in_if_band": true,
        "level_antenna_dbm": -134.0438573629187,
-       "level_dbfs": -125.43001038103654,
+       "level_dbfs": -125.43001038103655,
        "p_fs_dbm": -8.613846981882133,
-       "v_ripple_v": 5.351795141452217e-07
+       "v_ripple_v": 5.3517951414522e-07
       },
       {
        "f_hz": 5500000.0,
        "f_out_hz": 500000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -127.18722592430308,
-       "level_dbfs": -124.12323956684975,
+       "level_antenna_dbm": -127.18722592430305,
+       "level_dbfs": -124.12323956684973,
        "p_fs_dbm": -3.0639863574533237,
-       "v_ripple_v": 6.220682297832885e-07
+       "v_ripple_v": 6.2206822978329e-07
       }
      ],
      "worst": {
       "f_hz": 1100000.0,
       "f_out_hz": 1100000.0,
       "in_if_band": true,
-      "level_antenna_dbm": -148.6568672831399,
-      "level_dbfs": -118.61603292910786,
+      "level_antenna_dbm": -148.65686728314,
+      "level_dbfs": -118.61603292910797,
       "p_fs_dbm": -30.040834354032015,
-      "v_ripple_v": 1.1727308598267135e-06
+      "v_ripple_v": 1.1727308598267e-06
      },
      "worst_in_band": {
       "f_hz": 1100000.0,
       "f_out_hz": 1100000.0,
       "in_if_band": true,
-      "level_antenna_dbm": -148.6568672831399,
-      "level_dbfs": -118.61603292910786,
+      "level_antenna_dbm": -148.65686728314,
+      "level_dbfs": -118.61603292910797,
       "p_fs_dbm": -30.040834354032015,
-      "v_ripple_v": 1.1727308598267135e-06
+      "v_ripple_v": 1.1727308598267e-06
      }
     }
    },
@@ -399,278 +399,278 @@
      "rows": [
       {
        "f_hz": 950000.0,
-       "ref_deviation_hz": 2.081464752465369e-06,
-       "ref_phase_rad": 2.1910155289109147e-12,
-       "ref_sideband_dbc": -239.20769080025428,
-       "v_ripple_v": 8.586042103919647e-08
+       "ref_deviation_hz": 2.0814647524653573e-06,
+       "ref_phase_rad": 2.1910155289109026e-12,
+       "ref_sideband_dbc": -239.20769080025434,
+       "v_ripple_v": 8.5860421039196e-08
       },
       {
        "f_hz": 1100000.0,
-       "ref_deviation_hz": 1.1720236218544297e-06,
-       "ref_phase_rad": 1.0654760198676633e-12,
-       "ref_sideband_dbc": -245.4697263190203,
-       "v_ripple_v": 4.8345974401495225e-08
+       "ref_deviation_hz": 1.1720236218544241e-06,
+       "ref_phase_rad": 1.0654760198676583e-12,
+       "ref_sideband_dbc": -245.46972631902034,
+       "v_ripple_v": 4.8345974401495e-08
       },
       {
        "f_hz": 1250000.0,
-       "ref_deviation_hz": 6.934843060029954e-07,
-       "ref_phase_rad": 5.547874448023963e-13,
-       "ref_sideband_dbc": -251.1380674303137,
-       "v_ripple_v": 2.860622762262356e-08
+       "ref_deviation_hz": 6.934843060030061e-07,
+       "ref_phase_rad": 5.547874448024048e-13,
+       "ref_sideband_dbc": -251.13806743031353,
+       "v_ripple_v": 2.8606227622624e-08
       },
       {
        "f_hz": 1900000.0,
-       "ref_deviation_hz": 6.487950007862549e-06,
-       "ref_phase_rad": 3.414710530453973e-12,
+       "ref_deviation_hz": 6.487950007862545e-06,
+       "ref_phase_rad": 3.414710530453971e-12,
        "ref_sideband_dbc": -235.35352203611973,
-       "v_ripple_v": 2.6762793782433014e-07
+       "v_ripple_v": 2.6762793782433e-07
       },
       {
        "f_hz": 2200000.0,
-       "ref_deviation_hz": 3.5748554286542143e-06,
-       "ref_phase_rad": 1.6249342857519156e-12,
-       "ref_sideband_dbc": -241.80388386744204,
-       "v_ripple_v": 1.4746278643198635e-07
+       "ref_deviation_hz": 3.574855428654303e-06,
+       "ref_phase_rad": 1.6249342857519558e-12,
+       "ref_sideband_dbc": -241.80388386744184,
+       "v_ripple_v": 1.4746278643199e-07
       },
       {
        "f_hz": 2500000.0,
-       "ref_deviation_hz": 2.1413272493069645e-06,
-       "ref_phase_rad": 8.565308997227858e-13,
-       "ref_sideband_dbc": -247.36573921437017,
-       "v_ripple_v": 8.832974903391229e-08
+       "ref_deviation_hz": 2.1413272493069573e-06,
+       "ref_phase_rad": 8.565308997227829e-13,
+       "ref_sideband_dbc": -247.3657392143702,
+       "v_ripple_v": 8.8329749033912e-08
       },
       {
        "f_hz": 2850000.0,
-       "ref_deviation_hz": 1.6534896697227563e-07,
-       "ref_phase_rad": 5.801718139378092e-14,
+       "ref_deviation_hz": 1.6534896697227637e-07,
+       "ref_phase_rad": 5.801718139378119e-14,
        "ref_sideband_dbc": -270.74946739390947,
-       "v_ripple_v": 6.82064488760637e-09
+       "v_ripple_v": 6.8206448876064e-09
       },
       {
        "f_hz": 3300000.0,
-       "ref_deviation_hz": 9.63600395833787e-08,
-       "ref_phase_rad": 2.9200011994963245e-14,
-       "ref_sideband_dbc": -276.71293931626656,
-       "v_ripple_v": 3.974851632814371e-09
+       "ref_deviation_hz": 9.63600395833794e-08,
+       "ref_phase_rad": 2.9200011994963453e-14,
+       "ref_sideband_dbc": -276.7129393162665,
+       "v_ripple_v": 3.9748516328144e-09
       },
       {
        "f_hz": 3750000.0,
-       "ref_deviation_hz": 6.26922540381042e-08,
-       "ref_phase_rad": 1.6717934410161118e-14,
+       "ref_deviation_hz": 6.269225403810425e-08,
+       "ref_phase_rad": 1.6717934410161134e-14,
        "ref_sideband_dbc": -281.55694757285335,
-       "v_ripple_v": 2.586055479071798e-09
+       "v_ripple_v": 2.5860554790718e-09
       },
       {
        "f_hz": 3800000.0,
-       "ref_deviation_hz": 1.8392525577671007e-07,
-       "ref_phase_rad": 4.840138309913423e-14,
+       "ref_deviation_hz": 1.8392525577671029e-07,
+       "ref_phase_rad": 4.8401383099134286e-14,
        "ref_sideband_dbc": -272.32344447223454,
-       "v_ripple_v": 7.586916800789291e-09
+       "v_ripple_v": 7.5869168007893e-09
       },
       {
        "f_hz": 4400000.0,
-       "ref_deviation_hz": 1.195523439701071e-07,
-       "ref_phase_rad": 2.7170987265933435e-14,
-       "ref_sideband_dbc": -277.33849153479497,
-       "v_ripple_v": 4.931534188766918e-09
+       "ref_deviation_hz": 1.1955234397010666e-07,
+       "ref_phase_rad": 2.717098726593333e-14,
+       "ref_sideband_dbc": -277.338491534795,
+       "v_ripple_v": 4.9315341887669e-09
       },
       {
        "f_hz": 4750000.0,
-       "ref_deviation_hz": 1.0514394371949147e-07,
-       "ref_phase_rad": 2.213556709884031e-14,
+       "ref_deviation_hz": 1.0514394371949092e-07,
+       "ref_phase_rad": 2.2135567098840192e-14,
        "ref_sideband_dbc": -279.11878685728533,
-       "v_ripple_v": 4.3371876784290235e-09
+       "v_ripple_v": 4.337187678429e-09
       },
       {
        "f_hz": 5000000.0,
-       "ref_deviation_hz": 8.580577569079827e-08,
-       "ref_phase_rad": 1.7161155138159654e-14,
-       "ref_sideband_dbc": -281.3296695655851,
-       "v_ripple_v": 3.5394882472454286e-09
+       "ref_deviation_hz": 8.580577569079757e-08,
+       "ref_phase_rad": 1.7161155138159515e-14,
+       "ref_sideband_dbc": -281.32966956558516,
+       "v_ripple_v": 3.5394882472454e-09
       },
       {
        "f_hz": 5500000.0,
-       "ref_deviation_hz": 7.346690385558245e-08,
-       "ref_phase_rad": 1.3357618882833172e-14,
-       "ref_sideband_dbc": -283.50601895140267,
-       "v_ripple_v": 3.0305097840427757e-09
+       "ref_deviation_hz": 7.346690385558303e-08,
+       "ref_phase_rad": 1.3357618882833278e-14,
+       "ref_sideband_dbc": -283.50601895140255,
+       "v_ripple_v": 3.0305097840428e-09
       },
       {
        "f_hz": 6250000.0,
-       "ref_deviation_hz": 5.4537132633843036e-08,
-       "ref_phase_rad": 8.725941221414886e-15,
-       "ref_sideband_dbc": -287.20435424886125,
-       "v_ripple_v": 2.2496567211460254e-09
+       "ref_deviation_hz": 5.453713263384243e-08,
+       "ref_phase_rad": 8.725941221414789e-15,
+       "ref_sideband_dbc": -287.20435424886136,
+       "v_ripple_v": 2.249656721146e-09
       }
      ],
      "worst": {
       "f_hz": 1900000.0,
-      "ref_deviation_hz": 6.487950007862549e-06,
-      "ref_phase_rad": 3.414710530453973e-12,
+      "ref_deviation_hz": 6.487950007862545e-06,
+      "ref_phase_rad": 3.414710530453971e-12,
       "ref_sideband_dbc": -235.35352203611973,
-      "v_ripple_v": 2.6762793782433014e-07
+      "v_ripple_v": 2.6762793782433e-07
      }
     },
     "local_worst": {
      "rows": [
       {
        "f_hz": 950000.0,
-       "ref_deviation_hz": 2.1009268896160196e-06,
-       "ref_phase_rad": 2.2115019890694944e-12,
+       "ref_deviation_hz": 2.1009268896160243e-06,
+       "ref_phase_rad": 2.2115019890694992e-12,
        "ref_sideband_dbc": -239.1268532268993,
-       "v_ripple_v": 8.66632341966608e-08
+       "v_ripple_v": 8.6663234196661e-08
       },
       {
        "f_hz": 1100000.0,
-       "ref_deviation_hz": 1.1829822914381047e-06,
-       "ref_phase_rad": 1.0754384467619133e-12,
-       "ref_sideband_dbc": -245.38888874566535,
-       "v_ripple_v": 4.8798019521821815e-08
+       "ref_deviation_hz": 1.1829822914381091e-06,
+       "ref_phase_rad": 1.0754384467619173e-12,
+       "ref_sideband_dbc": -245.38888874566533,
+       "v_ripple_v": 4.8798019521822e-08
       },
       {
        "f_hz": 1250000.0,
-       "ref_deviation_hz": 6.999685314309149e-07,
-       "ref_phase_rad": 5.599748251447319e-13,
-       "ref_sideband_dbc": -251.0572298569587,
-       "v_ripple_v": 2.887370192152524e-08
+       "ref_deviation_hz": 6.999685314309091e-07,
+       "ref_phase_rad": 5.599748251447273e-13,
+       "ref_sideband_dbc": -251.05722985695877,
+       "v_ripple_v": 2.8873701921525e-08
       },
       {
        "f_hz": 1900000.0,
-       "ref_deviation_hz": 6.40563718927263e-06,
-       "ref_phase_rad": 3.3713879943540156e-12,
-       "ref_sideband_dbc": -235.4644251944502,
-       "v_ripple_v": 2.6423253405749597e-07
+       "ref_deviation_hz": 6.405637189272727e-06,
+       "ref_phase_rad": 3.371387994354067e-12,
+       "ref_sideband_dbc": -235.4644251944501,
+       "v_ripple_v": 2.642325340575e-07
       },
       {
        "f_hz": 2200000.0,
-       "ref_deviation_hz": 3.5295011293720986e-06,
-       "ref_phase_rad": 1.6043186951691358e-12,
-       "ref_sideband_dbc": -241.91478702577257,
-       "v_ripple_v": 1.4559192158659906e-07
+       "ref_deviation_hz": 3.529501129372121e-06,
+       "ref_phase_rad": 1.604318695169146e-12,
+       "ref_sideband_dbc": -241.9147870257725,
+       "v_ripple_v": 1.455919215866e-07
       },
       {
        "f_hz": 2500000.0,
-       "ref_deviation_hz": 2.114160165528536e-06,
-       "ref_phase_rad": 8.456640662114145e-13,
+       "ref_deviation_hz": 2.114160165528533e-06,
+       "ref_phase_rad": 8.456640662114133e-13,
        "ref_sideband_dbc": -247.4766423727007,
-       "v_ripple_v": 8.720910682805211e-08
+       "v_ripple_v": 8.7209106828052e-08
       },
       {
        "f_hz": 2850000.0,
-       "ref_deviation_hz": 1.257762758624825e-07,
-       "ref_phase_rad": 4.4132026618414915e-14,
+       "ref_deviation_hz": 1.2577627586248242e-07,
+       "ref_phase_rad": 4.4132026618414883e-14,
        "ref_sideband_dbc": -273.1255224842156,
-       "v_ripple_v": 5.188271379327403e-09
+       "v_ripple_v": 5.1882713793274e-09
       },
       {
        "f_hz": 3300000.0,
-       "ref_deviation_hz": 7.329835282727179e-08,
-       "ref_phase_rad": 2.221162206887024e-14,
-       "ref_sideband_dbc": -279.0889944065726,
-       "v_ripple_v": 3.0235570541249613e-09
+       "ref_deviation_hz": 7.329835282727273e-08,
+       "ref_phase_rad": 2.2211622068870525e-14,
+       "ref_sideband_dbc": -279.0889944065725,
+       "v_ripple_v": 3.023557054125e-09
       },
       {
        "f_hz": 3750000.0,
-       "ref_deviation_hz": 4.768822196306524e-08,
-       "ref_phase_rad": 1.2716859190150731e-14,
-       "ref_sideband_dbc": -283.9330026631594,
-       "v_ripple_v": 1.967139155976441e-09
+       "ref_deviation_hz": 4.7688221963064236e-08,
+       "ref_phase_rad": 1.2716859190150463e-14,
+       "ref_sideband_dbc": -283.93300266315964,
+       "v_ripple_v": 1.9671391559764e-09
       },
       {
        "f_hz": 3800000.0,
-       "ref_deviation_hz": 1.9366887793950646e-07,
-       "ref_phase_rad": 5.096549419460696e-14,
+       "ref_deviation_hz": 1.9366887793950546e-07,
+       "ref_phase_rad": 5.0965494194606697e-14,
        "ref_sideband_dbc": -271.875075117871,
-       "v_ripple_v": 7.988841215004641e-09
+       "v_ripple_v": 7.9888412150046e-09
       },
       {
        "f_hz": 4400000.0,
-       "ref_deviation_hz": 1.2588574752255657e-07,
-       "ref_phase_rad": 2.8610397164217404e-14,
-       "ref_sideband_dbc": -276.8901221804314,
-       "v_ripple_v": 5.192787085305459e-09
+       "ref_deviation_hz": 1.2588574752255758e-07,
+       "ref_phase_rad": 2.861039716421763e-14,
+       "ref_sideband_dbc": -276.8901221804313,
+       "v_ripple_v": 5.1927870853055e-09
       },
       {
        "f_hz": 4750000.0,
-       "ref_deviation_hz": 1.031407573242807e-07,
-       "ref_phase_rad": 2.171384364721699e-14,
+       "ref_deviation_hz": 1.031407573242812e-07,
+       "ref_phase_rad": 2.1713843647217095e-14,
        "ref_sideband_dbc": -279.2858657868667,
-       "v_ripple_v": 4.254556239626579e-09
+       "v_ripple_v": 4.2545562396266e-09
       },
       {
        "f_hz": 5000000.0,
-       "ref_deviation_hz": 9.035142144339569e-08,
-       "ref_phase_rad": 1.8070284288679137e-14,
-       "ref_sideband_dbc": -280.88130021122157,
-       "v_ripple_v": 3.726996134540073e-09
+       "ref_deviation_hz": 9.035142144339635e-08,
+       "ref_phase_rad": 1.807028428867927e-14,
+       "ref_sideband_dbc": -280.8813002112215,
+       "v_ripple_v": 3.7269961345401e-09
       },
       {
        "f_hz": 5500000.0,
-       "ref_deviation_hz": 7.206722359730358e-08,
-       "ref_phase_rad": 1.3103131563146105e-14,
-       "ref_sideband_dbc": -283.673097880984,
-       "v_ripple_v": 2.9727729733887725e-09
+       "ref_deviation_hz": 7.206722359730424e-08,
+       "ref_phase_rad": 1.3103131563146227e-14,
+       "ref_sideband_dbc": -283.67309788098396,
+       "v_ripple_v": 2.9727729733888e-09
       },
       {
        "f_hz": 6250000.0,
-       "ref_deviation_hz": 5.349809949259645e-08,
-       "ref_phase_rad": 8.559695918815432e-15,
-       "ref_sideband_dbc": -287.3714331784426,
-       "v_ripple_v": 2.2067966040696037e-09
+       "ref_deviation_hz": 5.349809949259636e-08,
+       "ref_phase_rad": 8.559695918815418e-15,
+       "ref_sideband_dbc": -287.37143317844266,
+       "v_ripple_v": 2.2067966040696e-09
       }
      ],
      "worst": {
       "f_hz": 1900000.0,
-      "ref_deviation_hz": 6.40563718927263e-06,
-      "ref_phase_rad": 3.3713879943540156e-12,
-      "ref_sideband_dbc": -235.4644251944502,
-      "v_ripple_v": 2.6423253405749597e-07
+      "ref_deviation_hz": 6.405637189272727e-06,
+      "ref_phase_rad": 3.371387994354067e-12,
+      "ref_sideband_dbc": -235.4644251944501,
+      "v_ripple_v": 2.642325340575e-07
      }
     },
     "typ": {
      "rows": [
       {
        "f_hz": 1100000.0,
-       "ref_deviation_hz": 1.8883632366242555e-07,
-       "ref_phase_rad": 1.7166938514765958e-13,
-       "ref_sideband_dbc": -261.32674287982616,
-       "v_ripple_v": 7.789498351075054e-09
+       "ref_deviation_hz": 1.8883632366242666e-07,
+       "ref_phase_rad": 1.716693851476606e-13,
+       "ref_sideband_dbc": -261.3267428798261,
+       "v_ripple_v": 7.7894983510751e-09
       },
       {
        "f_hz": 2200000.0,
-       "ref_deviation_hz": 4.6545310417984623e-07,
-       "ref_phase_rad": 2.11569592809021e-13,
-       "ref_sideband_dbc": -259.5115349091716,
-       "v_ripple_v": 1.9199940547418657e-08
+       "ref_deviation_hz": 4.654531041798546e-07,
+       "ref_phase_rad": 2.1156959280902482e-13,
+       "ref_sideband_dbc": -259.5115349091715,
+       "v_ripple_v": 1.9199940547419e-08
       },
       {
        "f_hz": 3300000.0,
-       "ref_deviation_hz": 1.2868226644656623e-08,
-       "ref_phase_rad": 3.899462619592916e-15,
-       "ref_sideband_dbc": -294.20050468262525,
-       "v_ripple_v": 5.308143490920857e-10
+       "ref_deviation_hz": 1.2868226644656726e-08,
+       "ref_phase_rad": 3.899462619592947e-15,
+       "ref_sideband_dbc": -294.2005046826252,
+       "v_ripple_v": 5.3081434909209e-10
       },
       {
        "f_hz": 4400000.0,
-       "ref_deviation_hz": 2.8063076279713707e-08,
-       "ref_phase_rad": 6.377971881753115e-15,
-       "ref_sideband_dbc": -289.9269479081053,
-       "v_ripple_v": 1.1576018965381904e-09
+       "ref_deviation_hz": 2.806307627971394e-08,
+       "ref_phase_rad": 6.377971881753168e-15,
+       "ref_sideband_dbc": -289.92694790810526,
+       "v_ripple_v": 1.1576018965382e-09
       },
       {
        "f_hz": 5500000.0,
-       "ref_deviation_hz": 1.5302943976047784e-08,
-       "ref_phase_rad": 2.782353450190506e-15,
-       "ref_sideband_dbc": -297.1323539370599,
-       "v_ripple_v": 6.31246439011971e-10
+       "ref_deviation_hz": 1.5302943976047758e-08,
+       "ref_phase_rad": 2.7823534501905013e-15,
+       "ref_sideband_dbc": -297.13235393706,
+       "v_ripple_v": 6.3124643901197e-10
       }
      ],
      "worst": {
       "f_hz": 2200000.0,
-      "ref_deviation_hz": 4.6545310417984623e-07,
-      "ref_phase_rad": 2.11569592809021e-13,
-      "ref_sideband_dbc": -259.5115349091716,
-      "v_ripple_v": 1.9199940547418657e-08
+      "ref_deviation_hz": 4.654531041798546e-07,
+      "ref_phase_rad": 2.1156959280902482e-13,
+      "ref_sideband_dbc": -259.5115349091715,
+      "v_ripple_v": 1.9199940547419e-08
      }
     }
    },
@@ -687,189 +687,189 @@
        "f_hz": 950000.0,
        "f_out_hz": 950000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -159.16257489521337,
-       "level_dbfs": -120.825551713965,
+       "level_antenna_dbm": -159.16257489521354,
+       "level_dbfs": -120.82555171396514,
        "p_fs_dbm": -38.337023181248384,
        "psrr_match_db": 27.445527894223048,
-       "v_pins_v": 9.093318740212025e-07,
-       "v_ripple_v": 1.9480770223399324e-06
+       "v_pins_v": 9.093318740211872e-07,
+       "v_ripple_v": 1.9480770223399e-06
       },
       {
        "f_hz": 1100000.0,
        "f_out_hz": 1100000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -159.44782765313875,
-       "level_dbfs": -121.6503370733924,
+       "level_antenna_dbm": -159.4478276531388,
+       "level_dbfs": -121.65033707339248,
        "p_fs_dbm": -37.79749057974634,
        "psrr_match_db": 25.92379018588614,
-       "v_pins_v": 8.269574162018109e-07,
-       "v_ripple_v": 1.4868938681805145e-06
+       "v_pins_v": 8.269574162018028e-07,
+       "v_ripple_v": 1.4868938681805e-06
       },
       {
        "f_hz": 1250000.0,
        "f_out_hz": 1250000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -159.58819301668785,
-       "level_dbfs": -122.48205510639332,
+       "level_antenna_dbm": -159.58819301668808,
+       "level_dbfs": -122.48205510639355,
        "p_fs_dbm": -37.10613791029455,
        "psrr_match_db": 24.480339661790538,
-       "v_pins_v": 7.514450789229713e-07,
-       "v_ripple_v": 1.1442516375201307e-06
+       "v_pins_v": 7.514450789229512e-07,
+       "v_ripple_v": 1.1442516375201e-06
       },
       {
        "f_hz": 1900000.0,
        "f_out_hz": 1900000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -123.94677272118486,
-       "level_dbfs": -90.94103881023617,
+       "level_antenna_dbm": -123.94677272118481,
+       "level_dbfs": -90.94103881023612,
        "p_fs_dbm": -33.00573391094869,
        "psrr_match_db": 19.75240637522645,
-       "v_pins_v": 2.8375796408628673e-05,
-       "v_ripple_v": 2.5071233003540843e-05
+       "v_pins_v": 2.837579640862885e-05,
+       "v_ripple_v": 2.5071233003541e-05
       },
       {
        "f_hz": 2200000.0,
        "f_out_hz": 2200000.0,
        "in_if_band": false,
-       "level_antenna_dbm": -122.83188341511995,
-       "level_dbfs": -91.89250407503094,
+       "level_antenna_dbm": -122.83188341511988,
+       "level_dbfs": -91.89250407503087,
        "p_fs_dbm": -30.939379340089005,
        "psrr_match_db": 18.097010298622628,
-       "v_pins_v": 2.5431665121327847e-05,
-       "v_ripple_v": 1.857088608528485e-05
+       "v_pins_v": 2.543166512132805e-05,
+       "v_ripple_v": 1.8570886085285e-05
       },
       {
        "f_hz": 2500000.0,
        "f_out_hz": 2500000.0,
        "in_if_band": false,
-       "level_antenna_dbm": -121.50144081341809,
-       "level_dbfs": -92.66238755823231,
+       "level_antenna_dbm": -121.50144081341818,
+       "level_dbfs": -92.66238755823241,
        "p_fs_dbm": -28.839053255185775,
        "psrr_match_db": 16.653559774527025,
-       "v_pins_v": 2.327451405007232e-05,
-       "v_ripple_v": 1.4393483877042177e-05
+       "v_pins_v": 2.327451405007203e-05,
+       "v_ripple_v": 1.4393483877042e-05
       },
       {
        "f_hz": 2850000.0,
        "f_out_hz": 2150000.0,
        "in_if_band": false,
-       "level_antenna_dbm": -137.5635074418054,
-       "level_dbfs": -111.13403713422095,
+       "level_antenna_dbm": -137.56350744180514,
+       "level_dbfs": -111.13403713422068,
        "p_fs_dbm": -26.42947030758446,
        "psrr_match_db": 15.174033639778735,
-       "v_pins_v": 2.7752246433738853e-06,
-       "v_ripple_v": 1.4474618968052572e-06
+       "v_pins_v": 2.7752246433739674e-06,
+       "v_ripple_v": 1.4474618968053e-06
       },
       {
        "f_hz": 3300000.0,
        "f_out_hz": 1700000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -135.06453751655974,
-       "level_dbfs": -111.59586835930155,
+       "level_antenna_dbm": -135.06453751655982,
+       "level_dbfs": -111.59586835930165,
        "p_fs_dbm": -23.468669157258184,
        "psrr_match_db": 13.518637563174934,
-       "v_pins_v": 2.6315194362252438e-06,
-       "v_ripple_v": 1.1343466035800143e-06
+       "v_pins_v": 2.6315194362252107e-06,
+       "v_ripple_v": 1.13434660358e-06
       },
       {
        "f_hz": 3750000.0,
        "f_out_hz": 1250000.0,
        "in_if_band": true,
        "level_antenna_dbm": -132.32368279945842,
-       "level_dbfs": -111.63086767215468,
+       "level_dbfs": -111.6308676721547,
        "p_fs_dbm": -20.69281512730374,
        "psrr_match_db": 12.07518703907931,
-       "v_pins_v": 2.6209372084809123e-06,
-       "v_ripple_v": 9.568046629971215e-07
+       "v_pins_v": 2.620937208480908e-06,
+       "v_ripple_v": 9.5680466299712e-07
       },
       {
        "f_hz": 3800000.0,
        "f_out_hz": 1200000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -122.29405797069609,
-       "level_dbfs": -101.89809418182531,
+       "level_antenna_dbm": -122.29405797069612,
+       "level_dbfs": -101.89809418182536,
        "p_fs_dbm": -20.395963788870766,
        "psrr_match_db": 11.925626487962937,
-       "v_pins_v": 8.037024475555249e-06,
-       "v_ripple_v": 2.883924789590019e-06
+       "v_pins_v": 8.037024475555195e-06,
+       "v_ripple_v": 2.88392478959e-06
       },
       {
        "f_hz": 4400000.0,
        "f_out_hz": 600000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -118.37344696386958,
-       "level_dbfs": -101.36781691820184,
+       "level_antenna_dbm": -118.37344696386943,
+       "level_dbfs": -101.36781691820168,
        "p_fs_dbm": -17.005630045667743,
        "psrr_match_db": 10.270230411359115,
-       "v_pins_v": 8.542975366591747e-06,
-       "v_ripple_v": 2.5335413073124565e-06
+       "v_pins_v": 8.542975366591895e-06,
+       "v_ripple_v": 2.5335413073125e-06
       },
       {
        "f_hz": 4750000.0,
        "f_out_hz": 250000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -115.39809336732586,
-       "level_dbfs": -100.23337829263417,
+       "level_antenna_dbm": -115.39809336732588,
+       "level_dbfs": -100.2333782926342,
        "p_fs_dbm": -15.164715074691692,
        "psrr_match_db": 9.405966149753475,
-       "v_pins_v": 9.734890825385902e-06,
-       "v_ripple_v": 2.6135854738868104e-06
+       "v_pins_v": 9.734890825385863e-06,
+       "v_ripple_v": 2.6135854738868e-06
       },
       {
        "f_hz": 5000000.0,
        "f_out_hz": 0.0,
        "in_if_band": false,
-       "level_antenna_dbm": -114.38605543969258,
-       "level_dbfs": -100.48021459111526,
+       "level_antenna_dbm": -114.38605543969273,
+       "level_dbfs": -100.4802145911154,
        "p_fs_dbm": -13.905840848577327,
        "psrr_match_db": 8.826779887263513,
-       "v_pins_v": 9.46213784188792e-06,
-       "v_ripple_v": 2.3764877481150377e-06
+       "v_pins_v": 9.462137841887771e-06,
+       "v_ripple_v": 2.376487748115e-06
       },
       {
        "f_hz": 5500000.0,
        "f_out_hz": 500000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -110.49221141739724,
-       "level_dbfs": -98.97649418908819,
+       "level_antenna_dbm": -110.49221141739719,
+       "level_dbfs": -98.97649418908813,
        "p_fs_dbm": -11.515717228309057,
        "psrr_match_db": 7.750570073149653,
-       "v_pins_v": 1.125058980214995e-05,
-       "v_ripple_v": 2.496382382692384e-06
+       "v_pins_v": 1.1250589802150023e-05,
+       "v_ripple_v": 2.4963823826924e-06
       },
       {
        "f_hz": 6250000.0,
        "f_out_hz": 1250000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -105.86138172501163,
-       "level_dbfs": -97.65013028576047,
+       "level_antenna_dbm": -105.86138172501151,
+       "level_dbfs": -97.65013028576035,
        "p_fs_dbm": -8.211251439251164,
        "psrr_match_db": 6.30711954905405,
-       "v_pins_v": 1.310670382552825e-05,
-       "v_ripple_v": 2.4629567068766662e-06
+       "v_pins_v": 1.3106703825528433e-05,
+       "v_ripple_v": 2.4629567068767e-06
       }
      ],
      "worst": {
       "f_hz": 1900000.0,
       "f_out_hz": 1900000.0,
       "in_if_band": true,
-      "level_antenna_dbm": -123.94677272118486,
-      "level_dbfs": -90.94103881023617,
+      "level_antenna_dbm": -123.94677272118481,
+      "level_dbfs": -90.94103881023612,
       "p_fs_dbm": -33.00573391094869,
       "psrr_match_db": 19.75240637522645,
-      "v_pins_v": 2.8375796408628673e-05,
-      "v_ripple_v": 2.5071233003540843e-05
+      "v_pins_v": 2.837579640862885e-05,
+      "v_ripple_v": 2.5071233003541e-05
      },
      "worst_in_band": {
       "f_hz": 1900000.0,
       "f_out_hz": 1900000.0,
       "in_if_band": true,
-      "level_antenna_dbm": -123.94677272118486,
-      "level_dbfs": -90.94103881023617,
+      "level_antenna_dbm": -123.94677272118481,
+      "level_dbfs": -90.94103881023612,
       "p_fs_dbm": -33.00573391094869,
       "psrr_match_db": 19.75240637522645,
-      "v_pins_v": 2.8375796408628673e-05,
-      "v_ripple_v": 2.5071233003540843e-05
+      "v_pins_v": 2.837579640862885e-05,
+      "v_ripple_v": 2.5071233003541e-05
      }
     },
     "local_worst": {
@@ -878,189 +878,189 @@
        "f_hz": 950000.0,
        "f_out_hz": 950000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -159.24426343651754,
-       "level_dbfs": -120.74471414061006,
+       "level_antenna_dbm": -159.24426343651766,
+       "level_dbfs": -120.74471414061014,
        "p_fs_dbm": -38.4995492959075,
        "psrr_match_db": 27.445527894223048,
-       "v_pins_v": 9.178343200158787e-07,
-       "v_ripple_v": 1.9662919559072217e-06
+       "v_pins_v": 9.178343200158685e-07,
+       "v_ripple_v": 1.9662919559072e-06
       },
       {
        "f_hz": 1100000.0,
        "f_out_hz": 1100000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -159.52334737994732,
-       "level_dbfs": -121.56949950003744,
+       "level_antenna_dbm": -159.5233473799472,
+       "level_dbfs": -121.56949950003734,
        "p_fs_dbm": -37.95384787990987,
        "psrr_match_db": 25.92379018588614,
-       "v_pins_v": 8.346896435348967e-07,
-       "v_ripple_v": 1.5007966413870823e-06
+       "v_pins_v": 8.346896435349066e-07,
+       "v_ripple_v": 1.5007966413871e-06
       },
       {
        "f_hz": 1250000.0,
        "f_out_hz": 1250000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -159.658915120443,
-       "level_dbfs": -122.40121753303836,
+       "level_antenna_dbm": -159.6589151204429,
+       "level_dbfs": -122.40121753303826,
        "p_fs_dbm": -37.25769758740465,
        "psrr_match_db": 24.480339661790538,
-       "v_pins_v": 7.584712498777561e-07,
-       "v_ripple_v": 1.1549506331566875e-06
+       "v_pins_v": 7.584712498777643e-07,
+       "v_ripple_v": 1.1549506331567e-06
       },
       {
        "f_hz": 1900000.0,
        "f_out_hz": 1900000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -124.20196013542831,
-       "level_dbfs": -91.05194196856667,
+       "level_antenna_dbm": -124.20196013542835,
+       "level_dbfs": -91.05194196856671,
        "p_fs_dbm": -33.15001816686164,
        "psrr_match_db": 19.75240637522645,
-       "v_pins_v": 2.8015791818689266e-05,
-       "v_ripple_v": 2.475315350978008e-05
+       "v_pins_v": 2.8015791818689177e-05,
+       "v_ripple_v": 2.475315350978e-05
       },
       {
        "f_hz": 2200000.0,
        "f_out_hz": 2200000.0,
        "in_if_band": false,
-       "level_antenna_dbm": -123.08791618536556,
-       "level_dbfs": -92.00340723336143,
+       "level_antenna_dbm": -123.08791618536569,
+       "level_dbfs": -92.00340723336156,
        "p_fs_dbm": -31.08450895200413,
        "psrr_match_db": 18.097010298622628,
-       "v_pins_v": 2.510901281435344e-05,
-       "v_ripple_v": 1.833527669009228e-05
+       "v_pins_v": 2.510901281435306e-05,
+       "v_ripple_v": 1.8335276690092e-05
       },
       {
        "f_hz": 2500000.0,
        "f_out_hz": 2500000.0,
        "in_if_band": false,
-       "level_antenna_dbm": -121.75934095731382,
-       "level_dbfs": -92.77329071656281,
+       "level_antenna_dbm": -121.75934095731397,
+       "level_dbfs": -92.77329071656295,
        "p_fs_dbm": -28.986050240751013,
        "psrr_match_db": 16.653559774527025,
-       "v_pins_v": 2.297922958418549e-05,
-       "v_ripple_v": 1.4210873310405236e-05
+       "v_pins_v": 2.2979229584185106e-05,
+       "v_ripple_v": 1.4210873310405e-05
       },
       {
        "f_hz": 2850000.0,
        "f_out_hz": 2150000.0,
        "in_if_band": false,
-       "level_antenna_dbm": -140.08895134673887,
-       "level_dbfs": -113.51009222452701,
+       "level_antenna_dbm": -140.08895134673912,
+       "level_dbfs": -113.51009222452726,
        "p_fs_dbm": -26.57885912221186,
        "psrr_match_db": 15.174033639778735,
-       "v_pins_v": 2.1110347812688813e-06,
-       "v_ripple_v": 1.10104326725873e-06
+       "v_pins_v": 2.1110347812688237e-06,
+       "v_ripple_v": 1.1010432672587e-06
       },
       {
        "f_hz": 3300000.0,
        "f_out_hz": 1700000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -137.59273986118055,
-       "level_dbfs": -113.97192344960763,
+       "level_antenna_dbm": -137.59273986118058,
+       "level_dbfs": -113.97192344960766,
        "p_fs_dbm": -23.620816411572918,
        "psrr_match_db": 13.518637563174934,
-       "v_pins_v": 2.0017223004704174e-06,
-       "v_ripple_v": 8.628653323215036e-07
+       "v_pins_v": 2.001722300470409e-06,
+       "v_ripple_v": 8.628653323215e-07
       },
       {
        "f_hz": 3750000.0,
        "f_out_hz": 1250000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -134.8542191310188,
-       "level_dbfs": -114.00692276246076,
+       "level_antenna_dbm": -134.85421913101874,
+       "level_dbfs": -114.0069227624607,
        "p_fs_dbm": -20.847296368558034,
        "psrr_match_db": 12.07518703907931,
-       "v_pins_v": 1.9936726995543507e-06,
-       "v_ripple_v": 7.27814206784937e-07
+       "v_pins_v": 1.993672699554359e-06,
+       "v_ripple_v": 7.2781420678494e-07
       },
       {
        "f_hz": 3800000.0,
        "f_out_hz": 1200000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -122.0004094119042,
-       "level_dbfs": -101.44972482746175,
+       "level_antenna_dbm": -122.00040941190431,
+       "level_dbfs": -101.44972482746186,
        "p_fs_dbm": -20.550684584442457,
        "psrr_match_db": 11.925626487962937,
-       "v_pins_v": 8.46279378859634e-06,
-       "v_ripple_v": 3.0367035549478397e-06
+       "v_pins_v": 8.462793788596228e-06,
+       "v_ripple_v": 3.0367035549478e-06
       },
       {
        "f_hz": 4400000.0,
        "f_out_hz": 600000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -118.08249402458114,
-       "level_dbfs": -100.91944756383828,
+       "level_antenna_dbm": -118.08249402458111,
+       "level_dbfs": -100.91944756383825,
        "p_fs_dbm": -17.163046460742855,
        "psrr_match_db": 10.270230411359115,
-       "v_pins_v": 8.995547928019645e-06,
-       "v_ripple_v": 2.6677581614798855e-06
+       "v_pins_v": 8.995547928019693e-06,
+       "v_ripple_v": 2.6677581614799e-06
       },
       {
        "f_hz": 4750000.0,
        "f_out_hz": 250000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -115.72408309127144,
-       "level_dbfs": -100.40045722221556,
+       "level_antenna_dbm": -115.72408309127155,
+       "level_dbfs": -100.40045722221566,
        "p_fs_dbm": -15.323625869055881,
        "psrr_match_db": 9.405966149753475,
-       "v_pins_v": 9.549423168662845e-06,
-       "v_ripple_v": 2.5637918416641304e-06
+       "v_pins_v": 9.549423168662734e-06,
+       "v_ripple_v": 2.5637918416641e-06
       },
       {
        "f_hz": 5000000.0,
        "f_out_hz": 0.0,
        "in_if_band": false,
-       "level_antenna_dbm": -114.09765666033769,
-       "level_dbfs": -100.03184523675172,
+       "level_antenna_dbm": -114.09765666033766,
+       "level_dbfs": -100.0318452367517,
        "p_fs_dbm": -14.065811423585963,
        "psrr_match_db": 8.826779887263513,
-       "v_pins_v": 9.96340394367647e-06,
-       "v_ripple_v": 2.5023845347980977e-06
+       "v_pins_v": 9.96340394367648e-06,
+       "v_ripple_v": 2.5023845347981e-06
       },
       {
        "f_hz": 5500000.0,
        "f_out_hz": 500000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -110.82139336906621,
-       "level_dbfs": -99.14357311866958,
+       "level_antenna_dbm": -110.82139336906614,
+       "level_dbfs": -99.14357311866951,
        "p_fs_dbm": -11.677820250396636,
        "psrr_match_db": 7.750570073149653,
-       "v_pins_v": 1.1036245279465044e-05,
-       "v_ripple_v": 2.4488216859051847e-06
+       "v_pins_v": 1.1036245279465113e-05,
+       "v_ripple_v": 2.4488216859052e-06
       },
       {
        "f_hz": 6250000.0,
        "f_out_hz": 1250000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -106.19383359802728,
-       "level_dbfs": -97.81720921534186,
+       "level_antenna_dbm": -106.19383359802735,
+       "level_dbfs": -97.81720921534193,
        "p_fs_dbm": -8.37662438268542,
        "psrr_match_db": 6.30711954905405,
-       "v_pins_v": 1.2856996901281628e-05,
-       "v_ripple_v": 2.416032830972117e-06
+       "v_pins_v": 1.2856996901281536e-05,
+       "v_ripple_v": 2.4160328309721e-06
       }
      ],
      "worst": {
       "f_hz": 1900000.0,
       "f_out_hz": 1900000.0,
       "in_if_band": true,
-      "level_antenna_dbm": -124.20196013542831,
-      "level_dbfs": -91.05194196856667,
+      "level_antenna_dbm": -124.20196013542835,
+      "level_dbfs": -91.05194196856671,
       "p_fs_dbm": -33.15001816686164,
       "psrr_match_db": 19.75240637522645,
-      "v_pins_v": 2.8015791818689266e-05,
-      "v_ripple_v": 2.475315350978008e-05
+      "v_pins_v": 2.8015791818689177e-05,
+      "v_ripple_v": 2.475315350978e-05
      },
      "worst_in_band": {
       "f_hz": 1900000.0,
       "f_out_hz": 1900000.0,
       "in_if_band": true,
-      "level_antenna_dbm": -124.20196013542831,
-      "level_dbfs": -91.05194196856667,
+      "level_antenna_dbm": -124.20196013542835,
+      "level_dbfs": -91.05194196856671,
       "p_fs_dbm": -33.15001816686164,
       "psrr_match_db": 19.75240637522645,
-      "v_pins_v": 2.8015791818689266e-05,
-      "v_ripple_v": 2.475315350978008e-05
+      "v_pins_v": 2.8015791818689177e-05,
+      "v_ripple_v": 2.475315350978e-05
      }
     },
     "typ": {
@@ -1073,8 +1073,8 @@
        "level_dbfs": -160.11196941182953,
        "p_fs_dbm": -30.040834354032015,
        "psrr_match_db": 56.92379018588614,
-       "v_pins_v": 9.871917775501952e-09,
-       "v_ripple_v": 6.297937603115712e-07
+       "v_pins_v": 9.87191777550193e-09,
+       "v_ripple_v": 6.2979376031157e-07
       },
       {
        "f_hz": 2200000.0,
@@ -1084,64 +1084,64 @@
        "level_dbfs": -131.93365817038992,
        "p_fs_dbm": -22.8531405348365,
        "psrr_match_db": 49.09701029862263,
-       "v_pins_v": 2.5311453874218273e-07,
-       "v_ripple_v": 6.5580529861458085e-06
+       "v_pins_v": 2.531145387421824e-07,
+       "v_ripple_v": 6.5580529861458e-06
       },
       {
        "f_hz": 3300000.0,
        "f_out_hz": 1700000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -165.83327677666867,
-       "level_dbfs": -150.6677269973295,
+       "level_antenna_dbm": -165.83327677666858,
+       "level_dbfs": -150.66772699732942,
        "p_fs_dbm": -15.165549779339159,
        "psrr_match_db": 44.518637563174934,
-       "v_pins_v": 2.9282870719298718e-08,
-       "v_ripple_v": 4.4787089758416567e-07
+       "v_pins_v": 2.9282870719299002e-08,
+       "v_ripple_v": 4.4787089758417e-07
       },
       {
        "f_hz": 4400000.0,
        "f_out_hz": 600000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -142.7862340711133,
-       "level_dbfs": -134.17238708923117,
+       "level_antenna_dbm": -142.7862340711132,
+       "level_dbfs": -134.17238708923105,
        "p_fs_dbm": -8.613846981882133,
        "psrr_match_db": 41.270230411359115,
-       "v_pins_v": 1.9560531240993364e-07,
-       "v_ripple_v": 2.058256430592774e-06
+       "v_pins_v": 1.956053124099361e-07,
+       "v_ripple_v": 2.0582564305928e-06
       },
       {
        "f_hz": 5500000.0,
        "f_out_hz": 500000.0,
        "in_if_band": true,
-       "level_antenna_dbm": -133.40994229428824,
-       "level_dbfs": -130.3459559368349,
+       "level_antenna_dbm": -133.40994229428836,
+       "level_dbfs": -130.34595593683503,
        "p_fs_dbm": -3.0639863574533237,
        "psrr_match_db": 38.75057007314965,
-       "v_pins_v": 3.0388005977339973e-07,
-       "v_ripple_v": 2.3924232904615344e-06
+       "v_pins_v": 3.0388005977339534e-07,
+       "v_ripple_v": 2.3924232904615e-06
       }
      ],
      "worst": {
       "f_hz": 5500000.0,
       "f_out_hz": 500000.0,
       "in_if_band": true,
-      "level_antenna_dbm": -133.40994229428824,
-      "level_dbfs": -130.3459559368349,
+      "level_antenna_dbm": -133.40994229428836,
+      "level_dbfs": -130.34595593683503,
       "p_fs_dbm": -3.0639863574533237,
       "psrr_match_db": 38.75057007314965,
-      "v_pins_v": 3.0388005977339973e-07,
-      "v_ripple_v": 2.3924232904615344e-06
+      "v_pins_v": 3.0388005977339534e-07,
+      "v_ripple_v": 2.3924232904615e-06
      },
      "worst_in_band": {
       "f_hz": 5500000.0,
       "f_out_hz": 500000.0,
       "in_if_band": true,
-      "level_antenna_dbm": -133.40994229428824,
-      "level_dbfs": -130.3459559368349,
+      "level_antenna_dbm": -133.40994229428836,
+      "level_dbfs": -130.34595593683503,
       "p_fs_dbm": -3.0639863574533237,
       "psrr_match_db": 38.75057007314965,
-      "v_pins_v": 3.0388005977339973e-07,
-      "v_ripple_v": 2.3924232904615344e-06
+      "v_pins_v": 3.0388005977339534e-07,
+      "v_ripple_v": 2.3924232904615e-06
      }
     }
    },
@@ -1157,56 +1157,56 @@
        "f_out_hz": 950000.0,
        "if_gain_db": 15.47342326796876,
        "in_if_band": true,
-       "level_antenna_dbm": -225.54151060510716,
-       "level_dbfs": -187.20448742385878,
-       "level_dbfs_bound": -153.2250873371384,
+       "level_antenna_dbm": -225.54151060510736,
+       "level_dbfs": -187.20448742385898,
+       "level_dbfs_bound": -153.22508733713863,
        "p_fs_dbm": -38.337023181248384,
-       "v200_equivalent_v": 3.6734528486794753e-09,
-       "v_pins_bound_v": 2.18145185833964e-08,
-       "v_pins_v": 4.36290371667928e-10,
-       "v_ripple_v": 1.6353707882910419e-09
+       "v200_equivalent_v": 3.6734528486793814e-09,
+       "v_pins_bound_v": 2.1814518583395844e-08,
+       "v_pins_v": 4.362903716679169e-10,
+       "v_ripple_v": 1.635370788291e-09
       },
       {
        "f_hz": 1100000.0,
        "f_out_hz": 1100000.0,
        "if_gain_db": 14.933890666466718,
        "in_if_band": true,
-       "level_antenna_dbm": -217.37791195790442,
-       "level_dbfs": -179.5804213781581,
-       "level_dbfs_bound": -145.60102129143772,
+       "level_antenna_dbm": -217.37791195790447,
+       "level_dbfs": -179.58042137815812,
+       "level_dbfs_bound": -145.60102129143775,
        "p_fs_dbm": -37.79749057974634,
-       "v200_equivalent_v": 9.402739452895993e-09,
-       "v_pins_bound_v": 5.247457567422809e-08,
-       "v_pins_v": 1.049491513484562e-09,
-       "v_ripple_v": 4.185970547221118e-09
+       "v200_equivalent_v": 9.402739452895951e-09,
+       "v_pins_bound_v": 5.247457567422786e-08,
+       "v_pins_v": 1.0494915134845572e-09,
+       "v_ripple_v": 4.1859705472211e-09
       },
       {
        "f_hz": 1250000.0,
        "f_out_hz": 1250000.0,
        "if_gain_db": 14.242537997014928,
        "in_if_band": true,
-       "level_antenna_dbm": -239.47238023989746,
-       "level_dbfs": -202.36624232960293,
-       "level_dbfs_bound": -168.38684224288255,
+       "level_antenna_dbm": -239.4723802398974,
+       "level_dbfs": -202.36624232960287,
+       "level_dbfs_bound": -168.3868422428825,
        "p_fs_dbm": -37.10613791029455,
-       "v200_equivalent_v": 7.388069768515881e-10,
-       "v_pins_bound_v": 3.807657599186278e-09,
-       "v_pins_v": 7.615315198372556e-11,
-       "v_ripple_v": 3.289067256064094e-10
+       "v200_equivalent_v": 7.388069768515893e-10,
+       "v_pins_bound_v": 3.8076575991862835e-09,
+       "v_pins_v": 7.615315198372567e-11,
+       "v_ripple_v": 3.2890672560641e-10
       },
       {
        "f_hz": 1900000.0,
        "f_out_hz": 1900000.0,
        "if_gain_db": 10.14213399766907,
        "in_if_band": true,
-       "level_antenna_dbm": -235.1379929664338,
-       "level_dbfs": -202.13225905548512,
-       "level_dbfs_bound": -168.15285896876475,
+       "level_antenna_dbm": -235.13799296643376,
+       "level_dbfs": -202.13225905548506,
+       "level_dbfs_bound": -168.1528589687647,
        "p_fs_dbm": -33.00573391094869,
-       "v200_equivalent_v": 1.2168872805243122e-09,
-       "v_pins_bound_v": 3.911623544773722e-09,
-       "v_pins_v": 7.823247089547444e-11,
-       "v_ripple_v": 5.417415149149851e-10
+       "v200_equivalent_v": 1.216887280524323e-09,
+       "v_pins_bound_v": 3.911623544773757e-09,
+       "v_pins_v": 7.823247089547514e-11,
+       "v_ripple_v": 5.4174151491499e-10
       },
       {
        "f_hz": 2200000.0,
@@ -1217,108 +1217,108 @@
        "level_dbfs": -194.65801150509762,
        "level_dbfs_bound": -160.67861141837724,
        "p_fs_dbm": -30.939379340089005,
-       "v200_equivalent_v": 3.649895730045501e-09,
-       "v_pins_bound_v": 9.248460138930932e-09,
-       "v_pins_v": 1.8496920277861865e-10,
-       "v_ripple_v": 1.6248834824081975e-09
+       "v200_equivalent_v": 3.6498957300455067e-09,
+       "v_pins_bound_v": 9.248460138930947e-09,
+       "v_pins_v": 1.8496920277861893e-10,
+       "v_ripple_v": 1.6248834824082e-09
       },
       {
        "f_hz": 2500000.0,
        "f_out_hz": 2500000.0,
        "if_gain_db": 5.975453341906158,
        "in_if_band": false,
-       "level_antenna_dbm": -227.569215617519,
-       "level_dbfs": -198.73016236233323,
-       "level_dbfs_bound": -164.75076227561286,
+       "level_antenna_dbm": -227.56921561751875,
+       "level_dbfs": -198.73016236233298,
+       "level_dbfs_bound": -164.7507622756126,
        "p_fs_dbm": -28.839053255185775,
-       "v200_equivalent_v": 2.908634955693921e-09,
-       "v_pins_bound_v": 5.787111982965818e-09,
-       "v_pins_v": 1.1574223965931635e-10,
-       "v_ripple_v": 1.2948843598343651e-09
+       "v200_equivalent_v": 2.9086349556939995e-09,
+       "v_pins_bound_v": 5.787111982965974e-09,
+       "v_pins_v": 1.1574223965931948e-10,
+       "v_ripple_v": 1.2948843598344e-09
       },
       {
        "f_hz": 2850000.0,
        "f_out_hz": 2150000.0,
        "if_gain_db": 3.5658703943048398,
        "in_if_band": false,
-       "level_antenna_dbm": -215.94454040056561,
-       "level_dbfs": -189.51507009298115,
-       "level_dbfs_bound": -155.53567000626077,
+       "level_antenna_dbm": -215.9445404005657,
+       "level_dbfs": -189.51507009298123,
+       "level_dbfs_bound": -155.53567000626086,
        "p_fs_dbm": -26.42947030758446,
-       "v200_equivalent_v": 1.1089781259088264e-08,
-       "v_pins_bound_v": 1.6719238756181215e-08,
-       "v_pins_v": 3.3438477512362427e-10,
-       "v_ripple_v": 4.937018403862146e-09
+       "v200_equivalent_v": 1.108978125908816e-08,
+       "v_pins_bound_v": 1.6719238756181056e-08,
+       "v_pins_v": 3.343847751236211e-10,
+       "v_ripple_v": 4.9370184038621e-09
       },
       {
        "f_hz": 3300000.0,
        "f_out_hz": 1700000.0,
        "if_gain_db": 0.6050692439785581,
        "in_if_band": true,
-       "level_antenna_dbm": -213.18427792509974,
-       "level_dbfs": -189.71560876784156,
-       "level_dbfs_bound": -155.73620868112118,
+       "level_antenna_dbm": -213.1842779250997,
+       "level_dbfs": -189.71560876784153,
+       "level_dbfs_bound": -155.73620868112113,
        "p_fs_dbm": -23.468669157258184,
-       "v200_equivalent_v": 1.523828541646105e-08,
-       "v_pins_bound_v": 1.6337649171337263e-08,
-       "v_pins_v": 3.267529834267453e-10,
-       "v_ripple_v": 6.78387551447137e-09
+       "v200_equivalent_v": 1.5238285416461118e-08,
+       "v_pins_bound_v": 1.633764917133734e-08,
+       "v_pins_v": 3.267529834267468e-10,
+       "v_ripple_v": 6.7838755144714e-09
       },
       {
        "f_hz": 3750000.0,
        "f_out_hz": 1250000.0,
        "if_gain_db": -2.170784785975881,
        "in_if_band": true,
-       "level_antenna_dbm": -210.92946347584666,
-       "level_dbfs": -190.23664834854293,
-       "level_dbfs_bound": -156.25724826182255,
+       "level_antenna_dbm": -210.92946347584663,
+       "level_dbfs": -190.2366483485429,
+       "level_dbfs_bound": -156.25724826182253,
        "p_fs_dbm": -20.69281512730374,
-       "v200_equivalent_v": 1.975499054723981e-08,
-       "v_pins_bound_v": 1.5386420134506547e-08,
-       "v_pins_v": 3.0772840269013093e-10,
-       "v_ripple_v": 8.794650644702083e-09
+       "v200_equivalent_v": 1.975499054723985e-08,
+       "v_pins_bound_v": 1.5386420134506577e-08,
+       "v_pins_v": 3.0772840269013155e-10,
+       "v_ripple_v": 8.7946506447021e-09
       },
       {
        "f_hz": 3800000.0,
        "f_out_hz": 1200000.0,
        "if_gain_db": -2.4676361244088536,
        "in_if_band": true,
-       "level_antenna_dbm": -219.60896192193044,
-       "level_dbfs": -199.21299813305967,
-       "level_dbfs_bound": -165.2335980463393,
+       "level_antenna_dbm": -219.60896192193053,
+       "level_dbfs": -199.21299813305976,
+       "level_dbfs_bound": -165.23359804633938,
        "p_fs_dbm": -20.395963788870766,
-       "v200_equivalent_v": 7.2728043397335914e-09,
-       "v_pins_bound_v": 5.474192908058832e-09,
-       "v_pins_v": 1.0948385816117664e-10,
-       "v_ripple_v": 3.2377526692447316e-09
+       "v200_equivalent_v": 7.272804339733521e-09,
+       "v_pins_bound_v": 5.474192908058779e-09,
+       "v_pins_v": 1.0948385816117558e-10,
+       "v_ripple_v": 3.2377526692447e-09
       },
       {
        "f_hz": 4400000.0,
        "f_out_hz": 600000.0,
        "if_gain_db": -5.857969867611877,
        "in_if_band": true,
-       "level_antenna_dbm": -216.72012256443335,
-       "level_dbfs": -199.7144925187656,
-       "level_dbfs_bound": -165.73509243204524,
+       "level_antenna_dbm": -216.7201225644334,
+       "level_dbfs": -199.71449251876567,
+       "level_dbfs_bound": -165.7350924320453,
        "p_fs_dbm": -17.005630045667743,
-       "v200_equivalent_v": 1.0142473269127918e-08,
-       "v_pins_bound_v": 5.167082293606695e-09,
-       "v_pins_v": 1.0334164587213391e-10,
-       "v_ripple_v": 4.515289888998329e-09
+       "v200_equivalent_v": 1.0142473269127852e-08,
+       "v_pins_bound_v": 5.167082293606661e-09,
+       "v_pins_v": 1.0334164587213323e-10,
+       "v_ripple_v": 4.5152898889983e-09
       },
       {
        "f_hz": 4750000.0,
        "f_out_hz": 250000.0,
        "if_gain_db": -7.698884838587937,
        "in_if_band": true,
-       "level_antenna_dbm": -211.38338253436055,
-       "level_dbfs": -196.21866745966886,
-       "level_dbfs_bound": -162.2392673729485,
+       "level_antenna_dbm": -211.38338253436058,
+       "level_dbfs": -196.2186674596689,
+       "level_dbfs_bound": -162.23926737294852,
        "p_fs_dbm": -15.164715074691692,
-       "v200_equivalent_v": 1.8749119334479867e-08,
-       "v_pins_bound_v": 7.72745760984053e-09,
-       "v_pins_v": 1.545491521968106e-10,
-       "v_ripple_v": 8.346850586856825e-09
+       "v200_equivalent_v": 1.874911933447981e-08,
+       "v_pins_bound_v": 7.727457609840507e-09,
+       "v_pins_v": 1.5454915219681013e-10,
+       "v_ripple_v": 8.3468505868568e-09
       },
       {
        "f_hz": 5000000.0,
@@ -1327,40 +1327,40 @@
        "in_if_band": false,
        "level_antenna_dbm": -213.31188570781677,
        "level_dbfs": -199.40604485923944,
-       "level_dbfs_bound": -165.42664477251904,
+       "level_dbfs_bound": -165.42664477251907,
        "p_fs_dbm": -13.905840848577327,
-       "v200_equivalent_v": 1.5016050307465373e-08,
-       "v_pins_bound_v": 5.353869256847114e-09,
-       "v_pins_v": 1.0707738513694229e-10,
-       "v_ripple_v": 6.684939494232305e-09
+       "v200_equivalent_v": 1.5016050307465363e-08,
+       "v_pins_bound_v": 5.353869256847111e-09,
+       "v_pins_v": 1.0707738513694222e-10,
+       "v_ripple_v": 6.6849394942323e-09
       },
       {
        "f_hz": 5500000.0,
        "f_out_hz": 500000.0,
        "if_gain_db": -11.347882684970562,
        "in_if_band": true,
-       "level_antenna_dbm": -205.93784615128453,
-       "level_dbfs": -194.42212892297547,
-       "level_dbfs_bound": -160.4427288362551,
+       "level_antenna_dbm": -205.93784615128462,
+       "level_dbfs": -194.42212892297556,
+       "level_dbfs_bound": -160.44272883625518,
        "p_fs_dbm": -11.515717228309057,
-       "v200_equivalent_v": 3.5096005740761133e-08,
-       "v_pins_bound_v": 9.50306190117454e-09,
-       "v_pins_v": 1.9006123802349078e-10,
-       "v_ripple_v": 1.5624260045904138e-08
+       "v200_equivalent_v": 3.5096005740760816e-08,
+       "v_pins_bound_v": 9.503061901174453e-09,
+       "v_pins_v": 1.9006123802348908e-10,
+       "v_ripple_v": 1.5624260045904e-08
       },
       {
        "f_hz": 6250000.0,
        "f_out_hz": 1250000.0,
        "if_gain_db": -14.652348474028463,
        "in_if_band": true,
-       "level_antenna_dbm": -198.24498295384544,
-       "level_dbfs": -190.03373151459428,
-       "level_dbfs_bound": -156.05433142787388,
+       "level_antenna_dbm": -198.24498295384552,
+       "level_dbfs": -190.03373151459436,
+       "level_dbfs_bound": -156.054331427874,
        "p_fs_dbm": -8.211251439251164,
-       "v200_equivalent_v": 8.50943748972885e-08,
-       "v_pins_bound_v": 1.5750104100379117e-08,
-       "v_pins_v": 3.1500208200758235e-10,
-       "v_ripple_v": 3.788284774226444e-08
+       "v200_equivalent_v": 8.50943748972875e-08,
+       "v_pins_bound_v": 1.5750104100378935e-08,
+       "v_pins_v": 3.1500208200757873e-10,
+       "v_ripple_v": 3.7882847742264e-08
       }
      ],
      "worst": {
@@ -1368,28 +1368,28 @@
       "f_out_hz": 1100000.0,
       "if_gain_db": 14.933890666466718,
       "in_if_band": true,
-      "level_antenna_dbm": -217.37791195790442,
-      "level_dbfs": -179.5804213781581,
-      "level_dbfs_bound": -145.60102129143772,
+      "level_antenna_dbm": -217.37791195790447,
+      "level_dbfs": -179.58042137815812,
+      "level_dbfs_bound": -145.60102129143775,
       "p_fs_dbm": -37.79749057974634,
-      "v200_equivalent_v": 9.402739452895993e-09,
-      "v_pins_bound_v": 5.247457567422809e-08,
-      "v_pins_v": 1.049491513484562e-09,
-      "v_ripple_v": 4.185970547221118e-09
+      "v200_equivalent_v": 9.402739452895951e-09,
+      "v_pins_bound_v": 5.247457567422786e-08,
+      "v_pins_v": 1.0494915134845572e-09,
+      "v_ripple_v": 4.1859705472211e-09
      },
      "worst_in_band": {
       "f_hz": 1100000.0,
       "f_out_hz": 1100000.0,
       "if_gain_db": 14.933890666466718,
       "in_if_band": true,
-      "level_antenna_dbm": -217.37791195790442,
-      "level_dbfs": -179.5804213781581,
-      "level_dbfs_bound": -145.60102129143772,
+      "level_antenna_dbm": -217.37791195790447,
+      "level_dbfs": -179.58042137815812,
+      "level_dbfs_bound": -145.60102129143775,
       "p_fs_dbm": -37.79749057974634,
-      "v200_equivalent_v": 9.402739452895993e-09,
-      "v_pins_bound_v": 5.247457567422809e-08,
-      "v_pins_v": 1.049491513484562e-09,
-      "v_ripple_v": 4.185970547221118e-09
+      "v200_equivalent_v": 9.402739452895951e-09,
+      "v_pins_bound_v": 5.247457567422786e-08,
+      "v_pins_v": 1.0494915134845572e-09,
+      "v_ripple_v": 4.1859705472211e-09
      }
     },
     "local_worst": {
@@ -1399,42 +1399,42 @@
        "f_out_hz": 950000.0,
        "if_gain_db": 15.635949382627881,
        "in_if_band": true,
-       "level_antenna_dbm": -225.52102754347567,
-       "level_dbfs": -187.02147824756818,
-       "level_dbfs_bound": -153.0420781608478,
+       "level_antenna_dbm": -225.52102754347544,
+       "level_dbfs": -187.02147824756793,
+       "level_dbfs_bound": -153.04207816084755,
        "p_fs_dbm": -38.4995492959075,
-       "v200_equivalent_v": 3.6821258060492027e-09,
-       "v_pins_bound_v": 2.2279020440950404e-08,
-       "v_pins_v": 4.4558040881900807e-10,
-       "v_ripple_v": 1.6392318698714532e-09
+       "v200_equivalent_v": 3.6821258060493078e-09,
+       "v_pins_bound_v": 2.227902044095104e-08,
+       "v_pins_v": 4.455804088190208e-10,
+       "v_ripple_v": 1.6392318698715e-09
       },
       {
        "f_hz": 1100000.0,
        "f_out_hz": 1100000.0,
        "if_gain_db": 15.090247966630251,
        "in_if_band": true,
-       "level_antenna_dbm": -217.37791195790442,
-       "level_dbfs": -179.42406407799456,
-       "level_dbfs_bound": -145.44466399127418,
+       "level_antenna_dbm": -217.37791195790447,
+       "level_dbfs": -179.42406407799461,
+       "level_dbfs_bound": -145.44466399127424,
        "p_fs_dbm": -37.95384787990987,
-       "v200_equivalent_v": 9.402739452895993e-09,
-       "v_pins_bound_v": 5.34277395786587e-08,
-       "v_pins_v": 1.0685547915731739e-09,
-       "v_ripple_v": 4.185970547221118e-09
+       "v200_equivalent_v": 9.402739452895951e-09,
+       "v_pins_bound_v": 5.342773957865846e-08,
+       "v_pins_v": 1.0685547915731691e-09,
+       "v_ripple_v": 4.1859705472211e-09
       },
       {
        "f_hz": 1250000.0,
        "f_out_hz": 1250000.0,
        "if_gain_db": 14.394097674125025,
        "in_if_band": true,
-       "level_antenna_dbm": -239.451897178266,
-       "level_dbfs": -202.19419959086133,
-       "level_dbfs_bound": -168.21479950414096,
+       "level_antenna_dbm": -239.45189717826594,
+       "level_dbfs": -202.19419959086127,
+       "level_dbfs_bound": -168.2147995041409,
        "p_fs_dbm": -37.25769758740465,
-       "v200_equivalent_v": 7.405512870901133e-10,
-       "v_pins_bound_v": 3.883828325387513e-09,
-       "v_pins_v": 7.767656650775026e-11,
-       "v_ripple_v": 3.296832685830877e-10
+       "v200_equivalent_v": 7.405512870901183e-10,
+       "v_pins_bound_v": 3.88382832538754e-09,
+       "v_pins_v": 7.767656650775079e-11,
+       "v_ripple_v": 3.2968326858309e-10
       },
       {
        "f_hz": 1900000.0,
@@ -1442,13 +1442,13 @@
        "if_gain_db": 10.28641825358202,
        "in_if_band": true,
        "level_antenna_dbm": -236.96202391255787,
-       "level_dbfs": -203.81200574569624,
-       "level_dbfs_bound": -169.83260565897587,
+       "level_dbfs": -203.8120057456962,
+       "level_dbfs_bound": -169.83260565897584,
        "p_fs_dbm": -33.15001816686164,
-       "v200_equivalent_v": 9.863903262191617e-10,
-       "v_pins_bound_v": 3.2238120706745403e-09,
-       "v_pins_v": 6.447624141349081e-11,
-       "v_ripple_v": 4.391274345420187e-10
+       "v200_equivalent_v": 9.863903262191646e-10,
+       "v_pins_bound_v": 3.22381207067455e-09,
+       "v_pins_v": 6.4476241413491e-11,
+       "v_ripple_v": 4.3912743454202e-10
       },
       {
        "f_hz": 2200000.0,
@@ -1456,41 +1456,41 @@
        "if_gain_db": 8.220909038724503,
        "in_if_band": false,
        "level_antenna_dbm": -225.59739084518662,
-       "level_dbfs": -194.5128818931825,
-       "level_dbfs_bound": -160.53348180646213,
+       "level_dbfs": -194.51288189318248,
+       "level_dbfs_bound": -160.5334818064621,
        "p_fs_dbm": -31.08450895200413,
-       "v200_equivalent_v": 3.649895730045501e-09,
-       "v_pins_bound_v": 9.404287762750128e-09,
-       "v_pins_v": 1.8808575525500257e-10,
-       "v_ripple_v": 1.6248834824081975e-09
+       "v200_equivalent_v": 3.6498957300455067e-09,
+       "v_pins_bound_v": 9.404287762750143e-09,
+       "v_pins_v": 1.8808575525500286e-10,
+       "v_ripple_v": 1.6248834824082e-09
       },
       {
        "f_hz": 2500000.0,
        "f_out_hz": 2500000.0,
        "if_gain_db": 6.1224503274713875,
        "in_if_band": false,
-       "level_antenna_dbm": -229.3932465636431,
-       "level_dbfs": -200.40719632289208,
-       "level_dbfs_bound": -166.4277962361717,
+       "level_antenna_dbm": -229.3932465636428,
+       "level_dbfs": -200.4071963228918,
+       "level_dbfs_bound": -166.42779623617142,
        "p_fs_dbm": -28.986050240751013,
-       "v200_equivalent_v": 2.3576952678502937e-09,
-       "v_pins_bound_v": 4.771008476879239e-09,
-       "v_pins_v": 9.542016953758479e-11,
-       "v_ripple_v": 1.0496135727236665e-09
+       "v200_equivalent_v": 2.357695267850369e-09,
+       "v_pins_bound_v": 4.7710084768793916e-09,
+       "v_pins_v": 9.542016953758784e-11,
+       "v_ripple_v": 1.0496135727237e-09
       },
       {
        "f_hz": 2850000.0,
        "f_out_hz": 2150000.0,
        "if_gain_db": 3.715259208932241,
        "in_if_band": false,
-       "level_antenna_dbm": -215.7544529775059,
-       "level_dbfs": -189.17559385529404,
-       "level_dbfs_bound": -155.19619376857366,
+       "level_antenna_dbm": -215.75445297750588,
+       "level_dbfs": -189.175593855294,
+       "level_dbfs_bound": -155.1961937685736,
        "p_fs_dbm": -26.57885912221186,
-       "v200_equivalent_v": 1.133515207574923e-08,
-       "v_pins_bound_v": 1.738562514871779e-08,
-       "v_pins_v": 3.4771250297435583e-10,
-       "v_ripple_v": 5.04625412360487e-09
+       "v200_equivalent_v": 1.1335152075749299e-08,
+       "v_pins_bound_v": 1.7385625148717896e-08,
+       "v_pins_v": 3.4771250297435795e-10,
+       "v_ripple_v": 5.0462541236049e-09
       },
       {
        "f_hz": 3300000.0,
@@ -1499,110 +1499,110 @@
        "in_if_band": true,
        "level_antenna_dbm": -212.99419050204,
        "level_dbfs": -189.37337409046708,
-       "level_dbfs_bound": -155.39397400374673,
+       "level_dbfs_bound": -155.3939740037467,
        "p_fs_dbm": -23.620816411572918,
-       "v200_equivalent_v": 1.5575445406346856e-08,
-       "v_pins_bound_v": 1.69942224912972e-08,
-       "v_pins_v": 3.3988444982594397e-10,
-       "v_ripple_v": 6.9339745142823945e-09
+       "v200_equivalent_v": 1.5575445406346866e-08,
+       "v_pins_bound_v": 1.699422249129721e-08,
+       "v_pins_v": 3.398844498259442e-10,
+       "v_ripple_v": 6.9339745142824e-09
       },
       {
        "f_hz": 3750000.0,
        "f_out_hz": 1250000.0,
        "if_gain_db": -2.016303544721595,
        "in_if_band": true,
-       "level_antenna_dbm": -210.73937605278695,
-       "level_dbfs": -189.89207968422892,
+       "level_antenna_dbm": -210.73937605278692,
+       "level_dbfs": -189.8920796842289,
        "level_dbfs_bound": -155.91267959750854,
        "p_fs_dbm": -20.847296368558034,
-       "v200_equivalent_v": 2.0192086469193504e-08,
-       "v_pins_bound_v": 1.600906692338624e-08,
-       "v_pins_v": 3.201813384677248e-10,
-       "v_ripple_v": 8.989239749800075e-09
+       "v200_equivalent_v": 2.0192086469193556e-08,
+       "v_pins_bound_v": 1.6009066923386283e-08,
+       "v_pins_v": 3.2018133846772567e-10,
+       "v_ripple_v": 8.9892397498001e-09
       },
       {
        "f_hz": 3800000.0,
        "f_out_hz": 1200000.0,
        "if_gain_db": -2.3129153288371676,
        "in_if_band": true,
-       "level_antenna_dbm": -221.35012613934015,
-       "level_dbfs": -200.7994415548977,
-       "level_dbfs_bound": -166.82004146817732,
+       "level_antenna_dbm": -221.35012613934026,
+       "level_dbfs": -200.7994415548978,
+       "level_dbfs_bound": -166.82004146817744,
        "p_fs_dbm": -20.550684584442457,
-       "v200_equivalent_v": 5.9517364657307845e-09,
-       "v_pins_bound_v": 4.560347387448911e-09,
-       "v_pins_v": 9.120694774897822e-11,
-       "v_ripple_v": 2.649631384042835e-09
+       "v200_equivalent_v": 5.951736465730707e-09,
+       "v_pins_bound_v": 4.560347387448852e-09,
+       "v_pins_v": 9.120694774897703e-11,
+       "v_ripple_v": 2.6496313840428e-09
       },
       {
        "f_hz": 4400000.0,
        "f_out_hz": 600000.0,
        "if_gain_db": -5.7005534525367665,
        "in_if_band": true,
-       "level_antenna_dbm": -218.46128678184309,
-       "level_dbfs": -201.29824032110022,
-       "level_dbfs_bound": -167.31884023437985,
+       "level_antenna_dbm": -218.461286781843,
+       "level_dbfs": -201.29824032110014,
+       "level_dbfs_bound": -167.31884023437973,
        "p_fs_dbm": -17.163046460742855,
-       "v200_equivalent_v": 8.300144646924404e-09,
-       "v_pins_bound_v": 4.305840995133738e-09,
-       "v_pins_v": 8.611681990267476e-11,
-       "v_ripple_v": 3.695110473256767e-09
+       "v200_equivalent_v": 8.300144646924478e-09,
+       "v_pins_bound_v": 4.305840995133777e-09,
+       "v_pins_v": 8.611681990267554e-11,
+       "v_ripple_v": 3.6951104732568e-09
       },
       {
        "f_hz": 4750000.0,
        "f_out_hz": 250000.0,
        "if_gain_db": -7.539974044223742,
        "in_if_band": true,
-       "level_antenna_dbm": -210.8195337080201,
-       "level_dbfs": -195.4959078389642,
+       "level_antenna_dbm": -210.81953370802012,
+       "level_dbfs": -195.49590783896423,
        "level_dbfs_bound": -161.51650775224383,
        "p_fs_dbm": -15.323625869055881,
-       "v200_equivalent_v": 2.000660117001263e-08,
-       "v_pins_bound_v": 8.397975675612147e-09,
-       "v_pins_v": 1.6795951351224295e-10,
-       "v_ripple_v": 8.906664240481406e-09
+       "v200_equivalent_v": 2.000660117001262e-08,
+       "v_pins_bound_v": 8.397975675612144e-09,
+       "v_pins_v": 1.6795951351224287e-10,
+       "v_ripple_v": 8.9066642404814e-09
       },
       {
        "f_hz": 5000000.0,
        "f_out_hz": 0.0,
        "if_gain_db": -8.797788489693659,
        "in_if_band": false,
-       "level_antenna_dbm": -215.05304992522645,
-       "level_dbfs": -200.9872385016405,
-       "level_dbfs_bound": -167.00783841492012,
+       "level_antenna_dbm": -215.05304992522647,
+       "level_dbfs": -200.98723850164052,
+       "level_dbfs_bound": -167.00783841492014,
        "p_fs_dbm": -14.065811423585963,
-       "v200_equivalent_v": 1.2288461233299638e-08,
-       "v_pins_bound_v": 4.462806729201692e-09,
-       "v_pins_v": 8.925613458403385e-11,
-       "v_ripple_v": 5.470654275910816e-09
+       "v200_equivalent_v": 1.2288461233299603e-08,
+       "v_pins_bound_v": 4.462806729201679e-09,
+       "v_pins_v": 8.925613458403357e-11,
+       "v_ripple_v": 5.4706542759108e-09
       },
       {
        "f_hz": 5500000.0,
        "f_out_hz": 500000.0,
        "if_gain_db": -11.18577966288299,
        "in_if_band": true,
-       "level_antenna_dbm": -205.37399732494407,
-       "level_dbfs": -193.69617707454745,
-       "level_dbfs_bound": -159.71677698782707,
+       "level_antenna_dbm": -205.37399732494418,
+       "level_dbfs": -193.69617707454756,
+       "level_dbfs_bound": -159.7167769878272,
        "p_fs_dbm": -11.677820250396636,
-       "v200_equivalent_v": 3.744985441660803e-08,
-       "v_pins_bound_v": 1.033144696403836e-08,
-       "v_pins_v": 2.066289392807672e-10,
-       "v_ripple_v": 1.667216116866425e-08
+       "v200_equivalent_v": 3.744985441660746e-08,
+       "v_pins_bound_v": 1.0331446964038202e-08,
+       "v_pins_v": 2.0662893928076405e-10,
+       "v_ripple_v": 1.6672161168664e-08
       },
       {
        "f_hz": 6250000.0,
        "f_out_hz": 1250000.0,
        "if_gain_db": -14.486975530594199,
        "in_if_band": true,
-       "level_antenna_dbm": -197.68113412750495,
-       "level_dbfs": -189.30450974481954,
-       "level_dbfs_bound": -155.32510965809917,
+       "level_antenna_dbm": -197.681134127505,
+       "level_dbfs": -189.3045097448196,
+       "level_dbfs_bound": -155.32510965809922,
        "p_fs_dbm": -8.37662438268542,
-       "v200_equivalent_v": 9.08015565963549e-08,
-       "v_pins_bound_v": 1.7129493324193776e-08,
-       "v_pins_v": 3.4258986648387555e-10,
-       "v_ripple_v": 4.042360670082234e-08
+       "v200_equivalent_v": 9.080155659635413e-08,
+       "v_pins_bound_v": 1.712949332419363e-08,
+       "v_pins_v": 3.425898664838726e-10,
+       "v_ripple_v": 4.0423606700822e-08
       }
      ],
      "worst": {
@@ -1610,28 +1610,28 @@
       "f_out_hz": 1100000.0,
       "if_gain_db": 15.090247966630251,
       "in_if_band": true,
-      "level_antenna_dbm": -217.37791195790442,
-      "level_dbfs": -179.42406407799456,
-      "level_dbfs_bound": -145.44466399127418,
+      "level_antenna_dbm": -217.37791195790447,
+      "level_dbfs": -179.42406407799461,
+      "level_dbfs_bound": -145.44466399127424,
       "p_fs_dbm": -37.95384787990987,
-      "v200_equivalent_v": 9.402739452895993e-09,
-      "v_pins_bound_v": 5.34277395786587e-08,
-      "v_pins_v": 1.0685547915731739e-09,
-      "v_ripple_v": 4.185970547221118e-09
+      "v200_equivalent_v": 9.402739452895951e-09,
+      "v_pins_bound_v": 5.342773957865846e-08,
+      "v_pins_v": 1.0685547915731691e-09,
+      "v_ripple_v": 4.1859705472211e-09
      },
      "worst_in_band": {
       "f_hz": 1100000.0,
       "f_out_hz": 1100000.0,
       "if_gain_db": 15.090247966630251,
       "in_if_band": true,
-      "level_antenna_dbm": -217.37791195790442,
-      "level_dbfs": -179.42406407799456,
-      "level_dbfs_bound": -145.44466399127418,
+      "level_antenna_dbm": -217.37791195790447,
+      "level_dbfs": -179.42406407799461,
+      "level_dbfs_bound": -145.44466399127424,
       "p_fs_dbm": -37.95384787990987,
-      "v200_equivalent_v": 9.402739452895993e-09,
-      "v_pins_bound_v": 5.34277395786587e-08,
-      "v_pins_v": 1.0685547915731739e-09,
-      "v_ripple_v": 4.185970547221118e-09
+      "v200_equivalent_v": 9.402739452895951e-09,
+      "v_pins_bound_v": 5.342773957865846e-08,
+      "v_pins_v": 1.0685547915731691e-09,
+      "v_ripple_v": 4.1859705472211e-09
      }
     },
     "typ": {
@@ -1641,14 +1641,14 @@
        "f_out_hz": 1100000.0,
        "if_gain_db": 13.520234440752386,
        "in_if_band": true,
-       "level_antenna_dbm": -211.03491195790446,
-       "level_dbfs": -180.99407760387243,
-       "level_dbfs_bound": -147.01467751715205,
+       "level_antenna_dbm": -211.0349119579045,
+       "level_dbfs": -180.99407760387248,
+       "level_dbfs_bound": -147.01467751715208,
        "p_fs_dbm": -30.040834354032015,
-       "v200_equivalent_v": 9.402739452895993e-09,
-       "v_pins_bound_v": 4.4592941841625455e-08,
-       "v_pins_v": 8.918588368325091e-10,
-       "v_ripple_v": 4.185970547221118e-09
+       "v200_equivalent_v": 9.402739452895951e-09,
+       "v_pins_bound_v": 4.459294184162526e-08,
+       "v_pins_v": 8.918588368325053e-10,
+       "v_ripple_v": 4.1859705472211e-09
       },
       {
        "f_hz": 2200000.0,
@@ -1659,24 +1659,24 @@
        "level_dbfs": -196.40125031035012,
        "level_dbfs_bound": -162.42185022362975,
        "p_fs_dbm": -22.8531405348365,
-       "v200_equivalent_v": 3.649895730045501e-09,
-       "v_pins_bound_v": 7.56671695531729e-09,
-       "v_pins_v": 1.513343391063458e-10,
-       "v_ripple_v": 1.6248834824081975e-09
+       "v200_equivalent_v": 3.6498957300455067e-09,
+       "v_pins_bound_v": 7.566716955317301e-09,
+       "v_pins_v": 1.5133433910634602e-10,
+       "v_ripple_v": 1.6248834824082e-09
       },
       {
        "f_hz": 3300000.0,
        "f_out_hz": 1700000.0,
        "if_gain_db": -1.355050133940464,
        "in_if_band": true,
-       "level_antenna_dbm": -225.30080843959828,
-       "level_dbfs": -210.13525866025913,
-       "level_dbfs_bound": -176.15585857353875,
+       "level_antenna_dbm": -225.3008084395983,
+       "level_dbfs": -210.13525866025915,
+       "level_dbfs_bound": -176.15585857353878,
        "p_fs_dbm": -15.165549779339159,
-       "v200_equivalent_v": 1.8195314977462896e-09,
-       "v_pins_bound_v": 1.5567076918867547e-09,
-       "v_pins_v": 3.1134153837735095e-11,
-       "v_ripple_v": 8.100304488349142e-10
+       "v200_equivalent_v": 1.81953149774628e-09,
+       "v_pins_bound_v": 1.5567076918867464e-09,
+       "v_pins_v": 3.1134153837734927e-11,
+       "v_ripple_v": 8.1003044883491e-10
       },
       {
        "f_hz": 4400000.0,
@@ -1684,27 +1684,27 @@
        "if_gain_db": -7.906752931397486,
        "in_if_band": true,
        "level_antenna_dbm": -230.4613549436727,
-       "level_dbfs": -221.84750796179057,
-       "level_dbfs_bound": -187.8681078750702,
+       "level_dbfs": -221.84750796179054,
+       "level_dbfs_bound": -187.86810787507017,
        "p_fs_dbm": -8.613846981882133,
-       "v200_equivalent_v": 1.0044590888118021e-09,
-       "v_pins_bound_v": 4.0419841507522e-10,
-       "v_pins_v": 8.0839683015044e-12,
-       "v_ripple_v": 4.471713996456384e-10
+       "v200_equivalent_v": 1.0044590888118059e-09,
+       "v_pins_bound_v": 4.041984150752215e-10,
+       "v_pins_v": 8.083968301504431e-12,
+       "v_ripple_v": 4.4717139964564e-10
       },
       {
        "f_hz": 5500000.0,
        "f_out_hz": 500000.0,
        "if_gain_db": -13.4566135558263,
        "in_if_band": true,
-       "level_antenna_dbm": -220.3272799871418,
-       "level_dbfs": -217.26329362968846,
-       "level_dbfs_bound": -183.2838935429681,
+       "level_antenna_dbm": -220.32727998714196,
+       "level_dbfs": -217.26329362968863,
+       "level_dbfs_bound": -183.28389354296826,
        "p_fs_dbm": -3.0639863574533237,
-       "v200_equivalent_v": 3.2257893269407155e-09,
-       "v_pins_bound_v": 6.851810178804334e-10,
-       "v_pins_v": 1.3703620357608669e-11,
-       "v_ripple_v": 1.4360771328142249e-09
+       "v200_equivalent_v": 3.22578932694066e-09,
+       "v_pins_bound_v": 6.851810178804216e-10,
+       "v_pins_v": 1.3703620357608433e-11,
+       "v_ripple_v": 1.4360771328142e-09
       }
      ],
      "worst": {
@@ -1712,28 +1712,28 @@
       "f_out_hz": 1100000.0,
       "if_gain_db": 13.520234440752386,
       "in_if_band": true,
-      "level_antenna_dbm": -211.03491195790446,
-      "level_dbfs": -180.99407760387243,
-      "level_dbfs_bound": -147.01467751715205,
+      "level_antenna_dbm": -211.0349119579045,
+      "level_dbfs": -180.99407760387248,
+      "level_dbfs_bound": -147.01467751715208,
       "p_fs_dbm": -30.040834354032015,
-      "v200_equivalent_v": 9.402739452895993e-09,
-      "v_pins_bound_v": 4.4592941841625455e-08,
-      "v_pins_v": 8.918588368325091e-10,
-      "v_ripple_v": 4.185970547221118e-09
+      "v200_equivalent_v": 9.402739452895951e-09,
+      "v_pins_bound_v": 4.459294184162526e-08,
+      "v_pins_v": 8.918588368325053e-10,
+      "v_ripple_v": 4.1859705472211e-09
      },
      "worst_in_band": {
       "f_hz": 1100000.0,
       "f_out_hz": 1100000.0,
       "if_gain_db": 13.520234440752386,
       "in_if_band": true,
-      "level_antenna_dbm": -211.03491195790446,
-      "level_dbfs": -180.99407760387243,
-      "level_dbfs_bound": -147.01467751715205,
+      "level_antenna_dbm": -211.0349119579045,
+      "level_dbfs": -180.99407760387248,
+      "level_dbfs_bound": -147.01467751715208,
       "p_fs_dbm": -30.040834354032015,
-      "v200_equivalent_v": 9.402739452895993e-09,
-      "v_pins_bound_v": 4.4592941841625455e-08,
-      "v_pins_v": 8.918588368325091e-10,
-      "v_ripple_v": 4.185970547221118e-09
+      "v200_equivalent_v": 9.402739452895951e-09,
+      "v_pins_bound_v": 4.459294184162526e-08,
+      "v_pins_v": 8.918588368325053e-10,
+      "v_ripple_v": 4.1859705472211e-09
      }
     }
    },
@@ -1752,212 +1752,212 @@
     "ambient": {
      "rows": [
       {
-       "beta": 0.908171163401409,
-       "deviation_hz": 862762.6052313385,
+       "beta": 0.9081711634014047,
+       "deviation_hz": 862762.6052313345,
        "f_hz": 950000.0,
        "f_out_hz": 950000.0,
        "if_gain_db": 15.47342326796876,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -5.875897993541929,
-       "spur_antenna_dbm": -38.47128137796546,
-       "spur_dbc_of_leak": -31.331281377965464,
-       "spur_dbfs": -0.13425819671707728,
-       "v_deviation_source_v": 0.005767129714113225,
-       "v_ripple_v": 0.002423448294017511
+       "sideband_dbc": -5.875897993541983,
+       "spur_antenna_dbm": -38.471281377965504,
+       "spur_dbc_of_leak": -31.331281377965503,
+       "spur_dbfs": -0.13425819671711992,
+       "v_deviation_source_v": 0.0057671297141131984,
+       "v_ripple_v": 0.0024234482940175
       },
       {
-       "beta": 1.066771709893596,
-       "deviation_hz": 1173448.8808829556,
+       "beta": 1.0667717098935938,
+       "deviation_hz": 1173448.8808829533,
        "f_hz": 1100000.0,
        "f_out_hz": 1100000.0,
        "if_gain_db": 14.933890666466718,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -4.052508833319844,
-       "spur_antenna_dbm": -35.797547793259184,
-       "spur_dbc_of_leak": -28.657547793259184,
-       "spur_dbfs": 1.9999427864871535,
-       "v_deviation_source_v": 0.00784390963157056,
-       "v_ripple_v": 0.0028321085868101056
+       "sideband_dbc": -4.052508833319869,
+       "spur_antenna_dbm": -35.7975477932592,
+       "spur_dbc_of_leak": -28.6575477932592,
+       "spur_dbfs": 1.9999427864871393,
+       "v_deviation_source_v": 0.007843909631570544,
+       "v_ripple_v": 0.0028321085868101
       },
       {
-       "beta": 1.1862538439816046,
-       "deviation_hz": 1482817.3049770058,
+       "beta": 1.1862538439815866,
+       "deviation_hz": 1482817.3049769832,
        "f_hz": 1250000.0,
        "f_out_hz": 1250000.0,
        "if_gain_db": 14.242537997014928,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -2.7365663198627805,
-       "spur_antenna_dbm": -33.76205286516699,
-       "spur_dbc_of_leak": -26.622052865166992,
-       "spur_dbfs": 3.3440850451275566,
-       "v_deviation_source_v": 0.009911880380862338,
-       "v_ripple_v": 0.003149314578291448
+       "sideband_dbc": -2.7365663198629777,
+       "spur_antenna_dbm": -33.76205286516713,
+       "spur_dbc_of_leak": -26.622052865167127,
+       "spur_dbfs": 3.3440850451274216,
+       "v_deviation_source_v": 0.009911880380862187,
+       "v_ripple_v": 0.0031493145782914
       }
      ],
      "worst": {
-      "beta": 1.1862538439816046,
-      "deviation_hz": 1482817.3049770058,
+      "beta": 1.1862538439815866,
+      "deviation_hz": 1482817.3049769832,
       "f_hz": 1250000.0,
       "f_out_hz": 1250000.0,
       "if_gain_db": 14.242537997014928,
       "in_if_band": true,
       "in_stretch_band": true,
-      "sideband_dbc": -2.7365663198627805,
-      "spur_antenna_dbm": -33.76205286516699,
-      "spur_dbc_of_leak": -26.622052865166992,
-      "spur_dbfs": 3.3440850451275566,
-      "v_deviation_source_v": 0.009911880380862338,
-      "v_ripple_v": 0.003149314578291448
+      "sideband_dbc": -2.7365663198629777,
+      "spur_antenna_dbm": -33.76205286516713,
+      "spur_dbc_of_leak": -26.622052865167127,
+      "spur_dbfs": 3.3440850451274216,
+      "v_deviation_source_v": 0.009911880380862187,
+      "v_ripple_v": 0.0031493145782914
      },
      "worst_in_band": {
-      "beta": 1.1862538439816046,
-      "deviation_hz": 1482817.3049770058,
+      "beta": 1.1862538439815866,
+      "deviation_hz": 1482817.3049769832,
       "f_hz": 1250000.0,
       "f_out_hz": 1250000.0,
       "if_gain_db": 14.242537997014928,
       "in_if_band": true,
       "in_stretch_band": true,
-      "sideband_dbc": -2.7365663198627805,
-      "spur_antenna_dbm": -33.76205286516699,
-      "spur_dbc_of_leak": -26.622052865166992,
-      "spur_dbfs": 3.3440850451275566,
-      "v_deviation_source_v": 0.009911880380862338,
-      "v_ripple_v": 0.003149314578291448
+      "sideband_dbc": -2.7365663198629777,
+      "spur_antenna_dbm": -33.76205286516713,
+      "spur_dbc_of_leak": -26.622052865167127,
+      "spur_dbfs": 3.3440850451274216,
+      "v_deviation_source_v": 0.009911880380862187,
+      "v_ripple_v": 0.0031493145782914
      },
-     "worst_sideband_dbc": -2.7365663198627805
+     "worst_sideband_dbc": -2.7365663198629777
     },
     "local_worst": {
      "rows": [
       {
-       "beta": 0.9155301897760422,
-       "deviation_hz": 869753.6802872401,
+       "beta": 0.9155301897760316,
+       "deviation_hz": 869753.6802872301,
        "f_hz": 950000.0,
        "f_out_hz": 950000.0,
        "if_gain_db": 15.635949382627881,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -5.788241278972924,
-       "spur_antenna_dbm": -38.40113013483006,
-       "spur_dbc_of_leak": -31.261130134830065,
-       "spur_dbfs": 0.09841916107743742,
-       "v_deviation_source_v": 0.005813861499246257,
-       "v_ripple_v": 0.002443085803588328
+       "sideband_dbc": -5.788241278973048,
+       "spur_antenna_dbm": -38.40113013483016,
+       "spur_dbc_of_leak": -31.26113013483016,
+       "spur_dbfs": 0.09841916107733795,
+       "v_deviation_source_v": 0.00581386149924619,
+       "v_ripple_v": 0.0024430858035883
       },
       {
-       "beta": 1.0754158966561633,
-       "deviation_hz": 1182957.4863217797,
+       "beta": 1.0754158966561593,
+       "deviation_hz": 1182957.4863217752,
        "f_hz": 1100000.0,
        "f_out_hz": 1100000.0,
        "if_gain_db": 15.090247966630251,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -3.9561999576238636,
-       "spur_antenna_dbm": -35.727352310968826,
-       "spur_dbc_of_leak": -28.587352310968825,
-       "spur_dbfs": 2.226495568941047,
-       "v_deviation_source_v": 0.007907469828354143,
-       "v_ripple_v": 0.002855057522678211
+       "sideband_dbc": -3.9561999576239093,
+       "spur_antenna_dbm": -35.727352310968854,
+       "spur_dbc_of_leak": -28.587352310968853,
+       "spur_dbfs": 2.2264955689410186,
+       "v_deviation_source_v": 0.007907469828354113,
+       "v_ripple_v": 0.0028550575226782
       },
       {
-       "beta": 1.195866209664055,
-       "deviation_hz": 1494832.762080069,
+       "beta": 1.1958662096640686,
+       "deviation_hz": 1494832.762080086,
        "f_hz": 1250000.0,
        "f_out_hz": 1250000.0,
        "if_gain_db": 14.394097674125025,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -2.6316441080676487,
-       "spur_antenna_dbm": -33.6917998586448,
-       "spur_dbc_of_leak": -26.551799858644802,
-       "spur_dbfs": 3.5658977287598503,
-       "v_deviation_source_v": 0.009992197607487091,
-       "v_ripple_v": 0.003174833874628564
+       "sideband_dbc": -2.6316441080675013,
+       "spur_antenna_dbm": -33.69179985864471,
+       "spur_dbc_of_leak": -26.551799858644706,
+       "spur_dbfs": 3.5658977287599427,
+       "v_deviation_source_v": 0.009992197607487206,
+       "v_ripple_v": 0.0031748338746286
       }
      ],
      "worst": {
-      "beta": 1.195866209664055,
-      "deviation_hz": 1494832.762080069,
+      "beta": 1.1958662096640686,
+      "deviation_hz": 1494832.762080086,
       "f_hz": 1250000.0,
       "f_out_hz": 1250000.0,
       "if_gain_db": 14.394097674125025,
       "in_if_band": true,
       "in_stretch_band": true,
-      "sideband_dbc": -2.6316441080676487,
-      "spur_antenna_dbm": -33.6917998586448,
-      "spur_dbc_of_leak": -26.551799858644802,
-      "spur_dbfs": 3.5658977287598503,
-      "v_deviation_source_v": 0.009992197607487091,
-      "v_ripple_v": 0.003174833874628564
+      "sideband_dbc": -2.6316441080675013,
+      "spur_antenna_dbm": -33.69179985864471,
+      "spur_dbc_of_leak": -26.551799858644706,
+      "spur_dbfs": 3.5658977287599427,
+      "v_deviation_source_v": 0.009992197607487206,
+      "v_ripple_v": 0.0031748338746286
      },
      "worst_in_band": {
-      "beta": 1.195866209664055,
-      "deviation_hz": 1494832.762080069,
+      "beta": 1.1958662096640686,
+      "deviation_hz": 1494832.762080086,
       "f_hz": 1250000.0,
       "f_out_hz": 1250000.0,
       "if_gain_db": 14.394097674125025,
       "in_if_band": true,
       "in_stretch_band": true,
-      "sideband_dbc": -2.6316441080676487,
-      "spur_antenna_dbm": -33.6917998586448,
-      "spur_dbc_of_leak": -26.551799858644802,
-      "spur_dbfs": 3.5658977287598503,
-      "v_deviation_source_v": 0.009992197607487091,
-      "v_ripple_v": 0.003174833874628564
+      "sideband_dbc": -2.6316441080675013,
+      "spur_antenna_dbm": -33.69179985864471,
+      "spur_dbc_of_leak": -26.551799858644706,
+      "spur_dbfs": 3.5658977287599427,
+      "v_deviation_source_v": 0.009992197607487206,
+      "v_ripple_v": 0.0031748338746286
      },
-     "worst_sideband_dbc": -2.6316441080676487
+     "worst_sideband_dbc": -2.6316441080675013
     },
     "typ": {
      "rows": [
       {
-       "beta": 0.021491610226460605,
-       "deviation_hz": 23640.771249106667,
+       "beta": 0.021491610226460494,
+       "deviation_hz": 23640.771249106543,
        "f_hz": 1100000.0,
        "f_out_hz": 1100000.0,
        "if_gain_db": 13.520234440752386,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -39.374719287821684,
-       "spur_antenna_dbm": -98.15468699575872,
-       "spur_dbc_of_leak": -82.58378699575873,
-       "spur_dbfs": -68.11385264172671,
-       "v_deviation_source_v": 0.000218896030084321,
-       "v_ripple_v": 0.0007903422598410542
+       "sideband_dbc": -39.374719287821726,
+       "spur_antenna_dbm": -98.15468699575878,
+       "spur_dbc_of_leak": -82.58378699575879,
+       "spur_dbfs": -68.11385264172677,
+       "v_deviation_source_v": 0.00021889603008431983,
+       "v_ripple_v": 0.00079034225984105
       }
      ],
      "worst": {
-      "beta": 0.021491610226460605,
-      "deviation_hz": 23640.771249106667,
+      "beta": 0.021491610226460494,
+      "deviation_hz": 23640.771249106543,
       "f_hz": 1100000.0,
       "f_out_hz": 1100000.0,
       "if_gain_db": 13.520234440752386,
       "in_if_band": true,
       "in_stretch_band": true,
-      "sideband_dbc": -39.374719287821684,
-      "spur_antenna_dbm": -98.15468699575872,
-      "spur_dbc_of_leak": -82.58378699575873,
-      "spur_dbfs": -68.11385264172671,
-      "v_deviation_source_v": 0.000218896030084321,
-      "v_ripple_v": 0.0007903422598410542
+      "sideband_dbc": -39.374719287821726,
+      "spur_antenna_dbm": -98.15468699575878,
+      "spur_dbc_of_leak": -82.58378699575879,
+      "spur_dbfs": -68.11385264172677,
+      "v_deviation_source_v": 0.00021889603008431983,
+      "v_ripple_v": 0.00079034225984105
      },
      "worst_in_band": {
-      "beta": 0.021491610226460605,
-      "deviation_hz": 23640.771249106667,
+      "beta": 0.021491610226460494,
+      "deviation_hz": 23640.771249106543,
       "f_hz": 1100000.0,
       "f_out_hz": 1100000.0,
       "if_gain_db": 13.520234440752386,
       "in_if_band": true,
       "in_stretch_band": true,
-      "sideband_dbc": -39.374719287821684,
-      "spur_antenna_dbm": -98.15468699575872,
-      "spur_dbc_of_leak": -82.58378699575873,
-      "spur_dbfs": -68.11385264172671,
-      "v_deviation_source_v": 0.000218896030084321,
-      "v_ripple_v": 0.0007903422598410542
+      "sideband_dbc": -39.374719287821726,
+      "spur_antenna_dbm": -98.15468699575878,
+      "spur_dbc_of_leak": -82.58378699575879,
+      "spur_dbfs": -68.11385264172677,
+      "v_deviation_source_v": 0.00021889603008431983,
+      "v_ripple_v": 0.00079034225984105
      },
-     "worst_sideband_dbc": -39.374719287821684
+     "worst_sideband_dbc": -39.374719287821726
     }
    },
    "path": "10V",
@@ -1968,83 +1968,83 @@
     "ambient": {
      "rows": [
       {
-       "beta": 3.8129509787496207e-07,
-       "deviation_hz": 0.362230342981214,
+       "beta": 3.812950978749726e-07,
+       "deviation_hz": 0.362230342981224,
        "f_hz": 950000.0,
        "f_out_hz": 950000.0,
        "if_gain_db": 15.47342326796876,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -134.3953754773334,
-       "spur_antenna_dbm": -166.0126060920884,
-       "spur_dbc_of_leak": -158.8726060920884,
-       "spur_dbfs": -127.67558291084,
-       "v_deviation_source_v": 1.5092930957550583e-08,
-       "v_ripple_v": 1.5092930957550583e-08
+       "sideband_dbc": -134.39537547733318,
+       "spur_antenna_dbm": -166.01260609208816,
+       "spur_dbc_of_leak": -158.87260609208818,
+       "spur_dbfs": -127.67558291083978,
+       "v_deviation_source_v": 1.5092930957551e-08,
+       "v_ripple_v": 1.5092930957551e-08
       },
       {
-       "beta": 2.1344037082391483e-07,
-       "deviation_hz": 0.2347844079063063,
+       "beta": 2.1344037082391562e-07,
+       "deviation_hz": 0.2347844079063072,
        "f_hz": 1100000.0,
        "f_out_hz": 1100000.0,
        "if_gain_db": 14.933890666466718,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -139.43506857797325,
-       "spur_antenna_dbm": -169.77935757973017,
-       "spur_dbc_of_leak": -162.6393575797302,
+       "sideband_dbc": -139.43506857797323,
+       "spur_antenna_dbm": -169.77935757973015,
+       "spur_dbc_of_leak": -162.63935757973016,
        "spur_dbfs": -131.98186699998382,
-       "v_deviation_source_v": 9.782683662762763e-09,
-       "v_ripple_v": 9.782683662762763e-09
+       "v_deviation_source_v": 9.7826836627628e-09,
+       "v_ripple_v": 9.7826836627628e-09
       },
       {
-       "beta": 1.328197741466509e-07,
-       "deviation_hz": 0.16602471768331364,
+       "beta": 1.3281977414665155e-07,
+       "deviation_hz": 0.16602471768331442,
        "f_hz": 1250000.0,
        "f_out_hz": 1250000.0,
        "if_gain_db": 14.242537997014928,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -143.55534516512924,
-       "spur_antenna_dbm": -172.78979199320696,
-       "spur_dbc_of_leak": -165.64979199320697,
-       "spur_dbfs": -135.68365408291243,
-       "v_deviation_source_v": 6.917696570138069e-09,
-       "v_ripple_v": 6.917696570138069e-09
+       "sideband_dbc": -143.55534516512918,
+       "spur_antenna_dbm": -172.7897919932069,
+       "spur_dbc_of_leak": -165.64979199320692,
+       "spur_dbfs": -135.68365408291237,
+       "v_deviation_source_v": 6.9176965701381e-09,
+       "v_ripple_v": 6.9176965701381e-09
       },
       {
-       "beta": 1.9407456527530415e-08,
-       "deviation_hz": 0.03687416740230779,
+       "beta": 1.9407456527530107e-08,
+       "deviation_hz": 0.0368741674023072,
        "f_hz": 1900000.0,
        "f_out_hz": 1900000.0,
        "if_gain_db": 10.14213399766907,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -160.26122747283722,
-       "spur_antenna_dbm": -185.86173248959668,
-       "spur_dbc_of_leak": -178.7217324895967,
-       "spur_dbfs": -152.85599857864798,
-       "v_deviation_source_v": 1.5364236417628245e-09,
-       "v_ripple_v": 1.5364236417628245e-09
+       "sideband_dbc": -160.26122747283736,
+       "spur_antenna_dbm": -185.86173248959682,
+       "spur_dbc_of_leak": -178.72173248959683,
+       "spur_dbfs": -152.85599857864813,
+       "v_deviation_source_v": 1.5364236417628e-09,
+       "v_ripple_v": 1.5364236417628e-09
       },
       {
-       "beta": 1.2414636748017987e-08,
-       "deviation_hz": 0.027312200845639574,
+       "beta": 1.2414636748017819e-08,
+       "deviation_hz": 0.0273122008456392,
        "f_hz": 2200000.0,
        "f_out_hz": 2200000.0,
        "if_gain_db": 8.075779426809381,
        "in_if_band": false,
        "in_stretch_band": true,
-       "sideband_dbc": -164.1419195806783,
-       "spur_antenna_dbm": -188.47080330521243,
-       "spur_dbc_of_leak": -181.33080330521244,
-       "spur_dbfs": -157.53142396512342,
-       "v_deviation_source_v": 1.1380083685683157e-09,
-       "v_ripple_v": 1.1380083685683157e-09
+       "sideband_dbc": -164.1419195806784,
+       "spur_antenna_dbm": -188.47080330521254,
+       "spur_dbc_of_leak": -181.33080330521256,
+       "spur_dbfs": -157.53142396512354,
+       "v_deviation_source_v": 1.1380083685683e-09,
+       "v_ripple_v": 1.1380083685683e-09
       },
       {
-       "beta": 1.2594095698122243e-08,
-       "deviation_hz": 0.03148523924530561,
+       "beta": 1.259409569812224e-08,
+       "deviation_hz": 0.0314852392453056,
        "f_hz": 2500000.0,
        "f_out_hz": 2500000.0,
        "if_gain_db": 5.975453341906158,
@@ -2054,27 +2054,27 @@
        "spur_antenna_dbm": -187.23781538662377,
        "spur_dbc_of_leak": -180.09781538662378,
        "spur_dbfs": -158.398762131438,
-       "v_deviation_source_v": 1.3118849685544004e-09,
-       "v_ripple_v": 1.3118849685544004e-09
+       "v_deviation_source_v": 1.3118849685544e-09,
+       "v_ripple_v": 1.3118849685544e-09
       },
       {
-       "beta": 1.7106381332699367e-09,
-       "deviation_hz": 0.00487531867981932,
+       "beta": 1.7106381332698947e-09,
+       "deviation_hz": 0.0048753186798192,
        "f_hz": 2850000.0,
        "f_out_hz": 2150000.0,
        "if_gain_db": 3.5658703943048398,
        "in_if_band": false,
        "in_stretch_band": true,
-       "sideband_dbc": -181.3574369328056,
-       "spur_antenna_dbm": -203.44257549746624,
-       "spur_dbc_of_leak": -196.30257549746625,
-       "spur_dbfs": -177.01310518988177,
-       "v_deviation_source_v": 2.03138278325805e-10,
-       "v_ripple_v": 2.03138278325805e-10
+       "sideband_dbc": -181.3574369328058,
+       "spur_antenna_dbm": -203.44257549746644,
+       "spur_dbc_of_leak": -196.30257549746645,
+       "spur_dbfs": -177.01310518988197,
+       "v_deviation_source_v": 2.031382783258e-10,
+       "v_ripple_v": 2.031382783258e-10
       },
       {
-       "beta": 1.9583955859666208e-09,
-       "deviation_hz": 0.006462705433689849,
+       "beta": 1.9583955859666183e-09,
+       "deviation_hz": 0.00646270543368984,
        "f_hz": 3300000.0,
        "f_out_hz": 1700000.0,
        "if_gain_db": 0.6050692439785581,
@@ -2084,102 +2084,102 @@
        "spur_antenna_dbm": -200.9983105146075,
        "spur_dbc_of_leak": -193.85831051460752,
        "spur_dbfs": -177.52964135734933,
-       "v_deviation_source_v": 2.6927939307041037e-10,
-       "v_ripple_v": 2.6927939307041037e-10
+       "v_deviation_source_v": 2.6927939307041e-10,
+       "v_ripple_v": 2.6927939307041e-10
       },
       {
-       "beta": 1.0595066980910075e-09,
-       "deviation_hz": 0.003973150117841278,
+       "beta": 1.059506698091008e-09,
+       "deviation_hz": 0.00397315011784128,
        "f_hz": 3750000.0,
        "f_out_hz": 1250000.0,
        "if_gain_db": -2.170784785975881,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -185.51852578088005,
+       "sideband_dbc": -185.51852578088003,
        "spur_antenna_dbm": -205.22844102827816,
        "spur_dbc_of_leak": -198.08844102827817,
        "spur_dbfs": -184.53562590097442,
-       "v_deviation_source_v": 1.6554792157671993e-10,
-       "v_ripple_v": 1.6554792157671993e-10
+       "v_deviation_source_v": 1.6554792157672e-10,
+       "v_ripple_v": 1.6554792157672e-10
       },
       {
-       "beta": 3.0577193216354274e-09,
-       "deviation_hz": 0.011619333422214623,
+       "beta": 3.0577193216354522e-09,
+       "deviation_hz": 0.011619333422214719,
        "f_hz": 3800000.0,
        "f_out_hz": 1200000.0,
        "if_gain_db": -2.4676361244088536,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -176.3126475622534,
-       "spur_antenna_dbm": -195.90805684555005,
-       "spur_dbc_of_leak": -188.76805684555006,
-       "spur_dbfs": -175.51209305667928,
-       "v_deviation_source_v": 4.84138892592276e-10,
-       "v_ripple_v": 4.84138892592276e-10
+       "sideband_dbc": -176.31264756225335,
+       "spur_antenna_dbm": -195.90805684554996,
+       "spur_dbc_of_leak": -188.76805684554998,
+       "spur_dbfs": -175.5120930566792,
+       "v_deviation_source_v": 4.8413889259228e-10,
+       "v_ripple_v": 4.8413889259228e-10
       },
       {
-       "beta": 1.71280843710036e-09,
-       "deviation_hz": 0.007536357123241584,
+       "beta": 1.712808437100382e-09,
+       "deviation_hz": 0.00753635712324168,
        "f_hz": 4400000.0,
        "f_out_hz": 600000.0,
        "if_gain_db": -5.857969867611877,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -181.34642404173806,
-       "spur_antenna_dbm": -199.67549883880665,
-       "spur_dbc_of_leak": -192.53549883880666,
-       "spur_dbfs": -182.6698687931389,
-       "v_deviation_source_v": 3.14014880135066e-10,
-       "v_ripple_v": 3.14014880135066e-10
+       "sideband_dbc": -181.34642404173798,
+       "spur_antenna_dbm": -199.67549883880653,
+       "spur_dbc_of_leak": -192.53549883880655,
+       "spur_dbfs": -182.6698687931388,
+       "v_deviation_source_v": 3.1401488013507e-10,
+       "v_ripple_v": 3.1401488013507e-10
       },
       {
-       "beta": 1.6064730243644555e-09,
-       "deviation_hz": 0.007630746865731164,
+       "beta": 1.6064730243644464e-09,
+       "deviation_hz": 0.00763074686573112,
        "f_hz": 4750000.0,
        "f_out_hz": 250000.0,
        "if_gain_db": -7.698884838587937,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -181.90313116636017,
-       "spur_antenna_dbm": -199.57197559886478,
-       "spur_dbc_of_leak": -192.4319755988648,
-       "spur_dbfs": -184.4072605241731,
-       "v_deviation_source_v": 3.1794778607213183e-10,
-       "v_ripple_v": 3.1794778607213183e-10
+       "sideband_dbc": -181.90313116636023,
+       "spur_antenna_dbm": -199.5719755988648,
+       "spur_dbc_of_leak": -192.43197559886482,
+       "spur_dbfs": -184.40726052417313,
+       "v_deviation_source_v": 3.1794778607213e-10,
+       "v_ripple_v": 3.1794778607213e-10
       },
       {
-       "beta": 1.3794586004704822e-09,
-       "deviation_hz": 0.006897293002352411,
+       "beta": 1.37945860047048e-09,
+       "deviation_hz": 0.0068972930023524,
        "f_hz": 5000000.0,
        "f_out_hz": 0.0,
        "if_gain_db": -8.957759064702293,
        "in_if_band": false,
        "in_stretch_band": false,
        "sideband_dbc": -183.22642648905986,
-       "spur_antenna_dbm": -200.45323594249933,
-       "spur_dbc_of_leak": -193.31323594249935,
-       "spur_dbfs": -186.547395093922,
-       "v_deviation_source_v": 2.8738720843135046e-10,
-       "v_ripple_v": 2.8738720843135046e-10
+       "spur_antenna_dbm": -200.45323594249936,
+       "spur_dbc_of_leak": -193.31323594249938,
+       "spur_dbfs": -186.54739509392203,
+       "v_deviation_source_v": 2.8738720843135e-10,
+       "v_ripple_v": 2.8738720843135e-10
       },
       {
-       "beta": 1.3180937715106365e-09,
-       "deviation_hz": 0.007249515743308501,
+       "beta": 1.3180937715106473e-09,
+       "deviation_hz": 0.00724951574330856,
        "f_hz": 5500000.0,
        "f_out_hz": 500000.0,
        "if_gain_db": -11.347882684970562,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -183.6216737566632,
-       "spur_antenna_dbm": -200.02815462046306,
-       "spur_dbc_of_leak": -192.88815462046307,
-       "spur_dbfs": -188.512437392154,
-       "v_deviation_source_v": 3.0206315597118757e-10,
-       "v_ripple_v": 3.0206315597118757e-10
+       "sideband_dbc": -183.62167375666314,
+       "spur_antenna_dbm": -200.028154620463,
+       "spur_dbc_of_leak": -192.888154620463,
+       "spur_dbfs": -188.51243739215394,
+       "v_deviation_source_v": 3.0206315597119e-10,
+       "v_ripple_v": 3.0206315597119e-10
       },
       {
-       "beta": 3.775812040494448e-09,
-       "deviation_hz": 0.0235988252530903,
+       "beta": 3.775812040494451e-09,
+       "deviation_hz": 0.02359882525309032,
        "f_hz": 6250000.0,
        "f_out_hz": 1250000.0,
        "if_gain_db": -14.652348474028463,
@@ -2189,242 +2189,242 @@
        "spur_antenna_dbm": -189.78916419590578,
        "spur_dbc_of_leak": -182.6491641959058,
        "spur_dbfs": -181.57791275665463,
-       "v_deviation_source_v": 9.832843855454292e-10,
-       "v_ripple_v": 9.832843855454292e-10
+       "v_deviation_source_v": 9.8328438554543e-10,
+       "v_ripple_v": 9.8328438554543e-10
       }
      ],
      "worst": {
-      "beta": 3.8129509787496207e-07,
-      "deviation_hz": 0.362230342981214,
+      "beta": 3.812950978749726e-07,
+      "deviation_hz": 0.362230342981224,
       "f_hz": 950000.0,
       "f_out_hz": 950000.0,
       "if_gain_db": 15.47342326796876,
       "in_if_band": true,
       "in_stretch_band": true,
-      "sideband_dbc": -134.3953754773334,
-      "spur_antenna_dbm": -166.0126060920884,
-      "spur_dbc_of_leak": -158.8726060920884,
-      "spur_dbfs": -127.67558291084,
-      "v_deviation_source_v": 1.5092930957550583e-08,
-      "v_ripple_v": 1.5092930957550583e-08
+      "sideband_dbc": -134.39537547733318,
+      "spur_antenna_dbm": -166.01260609208816,
+      "spur_dbc_of_leak": -158.87260609208818,
+      "spur_dbfs": -127.67558291083978,
+      "v_deviation_source_v": 1.5092930957551e-08,
+      "v_ripple_v": 1.5092930957551e-08
      },
      "worst_in_band": {
-      "beta": 3.8129509787496207e-07,
-      "deviation_hz": 0.362230342981214,
+      "beta": 3.812950978749726e-07,
+      "deviation_hz": 0.362230342981224,
       "f_hz": 950000.0,
       "f_out_hz": 950000.0,
       "if_gain_db": 15.47342326796876,
       "in_if_band": true,
       "in_stretch_band": true,
-      "sideband_dbc": -134.3953754773334,
-      "spur_antenna_dbm": -166.0126060920884,
-      "spur_dbc_of_leak": -158.8726060920884,
-      "spur_dbfs": -127.67558291084,
-      "v_deviation_source_v": 1.5092930957550583e-08,
-      "v_ripple_v": 1.5092930957550583e-08
+      "sideband_dbc": -134.39537547733318,
+      "spur_antenna_dbm": -166.01260609208816,
+      "spur_dbc_of_leak": -158.87260609208818,
+      "spur_dbfs": -127.67558291083978,
+      "v_deviation_source_v": 1.5092930957551e-08,
+      "v_ripple_v": 1.5092930957551e-08
      },
-     "worst_sideband_dbc": -134.3953754773334
+     "worst_sideband_dbc": -134.39537547733318
     },
     "local_worst": {
      "rows": [
       {
-       "beta": 3.8486028795609305e-07,
-       "deviation_hz": 0.3656172735582884,
+       "beta": 3.8486028795610104e-07,
+       "deviation_hz": 0.365617273558296,
        "f_hz": 950000.0,
        "f_out_hz": 950000.0,
        "if_gain_db": 15.635949382627881,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -134.31453790397845,
-       "spur_antenna_dbm": -165.93176851873346,
-       "spur_dbc_of_leak": -158.79176851873348,
-       "spur_dbfs": -127.43221922282596,
-       "v_deviation_source_v": 1.523405306492868e-08,
-       "v_ripple_v": 1.523405306492868e-08
+       "sideband_dbc": -134.31453790397828,
+       "spur_antenna_dbm": -165.93176851873326,
+       "spur_dbc_of_leak": -158.79176851873328,
+       "spur_dbfs": -127.43221922282576,
+       "v_deviation_source_v": 1.5234053064929e-08,
+       "v_ripple_v": 1.5234053064929e-08
       },
       {
-       "beta": 2.1543608358606496e-07,
-       "deviation_hz": 0.23697969194467144,
+       "beta": 2.1543608358606547e-07,
+       "deviation_hz": 0.236979691944672,
        "f_hz": 1100000.0,
        "f_out_hz": 1100000.0,
        "if_gain_db": 15.090247966630251,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -139.3542310046183,
-       "spur_antenna_dbm": -169.69852000637525,
-       "spur_dbc_of_leak": -162.55852000637526,
-       "spur_dbfs": -131.7446721264654,
-       "v_deviation_source_v": 9.874153831027977e-09,
-       "v_ripple_v": 9.874153831027977e-09
+       "sideband_dbc": -139.35423100461827,
+       "spur_antenna_dbm": -169.6985200063752,
+       "spur_dbc_of_leak": -162.5585200063752,
+       "spur_dbfs": -131.74467212646533,
+       "v_deviation_source_v": 9.874153831028e-09,
+       "v_ripple_v": 9.874153831028e-09
       },
       {
-       "beta": 1.3406166722108268e-07,
-       "deviation_hz": 0.16757708402635335,
+       "beta": 1.340616672210835e-07,
+       "deviation_hz": 0.16757708402635438,
        "f_hz": 1250000.0,
        "f_out_hz": 1250000.0,
        "if_gain_db": 14.394097674125025,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -143.47450759177428,
-       "spur_antenna_dbm": -172.708954419852,
-       "spur_dbc_of_leak": -165.56895441985202,
-       "spur_dbfs": -135.45125683244737,
-       "v_deviation_source_v": 6.982378501098057e-09,
-       "v_ripple_v": 6.982378501098057e-09
+       "sideband_dbc": -143.47450759177423,
+       "spur_antenna_dbm": -172.70895441985192,
+       "spur_dbc_of_leak": -165.56895441985193,
+       "spur_dbfs": -135.45125683244726,
+       "v_deviation_source_v": 6.9823785010981e-09,
+       "v_ripple_v": 6.9823785010981e-09
       },
       {
-       "beta": 1.9161233537756075e-08,
-       "deviation_hz": 0.036406343721736546,
+       "beta": 1.916123353775621e-08,
+       "deviation_hz": 0.0364063437217368,
        "f_hz": 1900000.0,
        "f_out_hz": 1900000.0,
        "if_gain_db": 10.28641825358202,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -160.37213063116775,
-       "spur_antenna_dbm": -185.97263564792715,
-       "spur_dbc_of_leak": -178.83263564792716,
+       "sideband_dbc": -160.37213063116766,
+       "spur_antenna_dbm": -185.97263564792712,
+       "spur_dbc_of_leak": -178.83263564792713,
        "spur_dbfs": -152.8226174810655,
-       "v_deviation_source_v": 1.5169309884056893e-09,
-       "v_ripple_v": 1.5169309884056893e-09
+       "v_deviation_source_v": 1.5169309884057e-09,
+       "v_ripple_v": 1.5169309884057e-09
       },
       {
-       "beta": 1.2257131874943911e-08,
-       "deviation_hz": 0.026965690124876603,
+       "beta": 1.2257131874944363e-08,
+       "deviation_hz": 0.0269656901248776,
        "f_hz": 2200000.0,
        "f_out_hz": 2200000.0,
        "if_gain_db": 8.220909038724502,
        "in_if_band": false,
        "in_stretch_band": true,
-       "sideband_dbc": -164.25282273900876,
-       "spur_antenna_dbm": -188.58170646354296,
-       "spur_dbc_of_leak": -181.44170646354297,
-       "spur_dbfs": -157.49719751153884,
-       "v_deviation_source_v": 1.1235704218698584e-09,
-       "v_ripple_v": 1.1235704218698584e-09
+       "sideband_dbc": -164.25282273900845,
+       "spur_antenna_dbm": -188.58170646354264,
+       "spur_dbc_of_leak": -181.44170646354266,
+       "spur_dbfs": -157.4971975115385,
+       "v_deviation_source_v": 1.1235704218699e-09,
+       "v_ripple_v": 1.1235704218699e-09
       },
       {
-       "beta": 1.2434314023903524e-08,
-       "deviation_hz": 0.03108578505975881,
+       "beta": 1.243431402390336e-08,
+       "deviation_hz": 0.0310857850597584,
        "f_hz": 2500000.0,
        "f_out_hz": 2500000.0,
        "if_gain_db": 6.1224503274713875,
        "in_if_band": false,
        "in_stretch_band": true,
-       "sideband_dbc": -164.12816329100525,
-       "spur_antenna_dbm": -187.34871854495424,
-       "spur_dbc_of_leak": -180.20871854495425,
-       "spur_dbfs": -158.36266830420323,
-       "v_deviation_source_v": 1.2952410441566172e-09,
-       "v_ripple_v": 1.2952410441566172e-09
+       "sideband_dbc": -164.1281632910054,
+       "spur_antenna_dbm": -187.34871854495438,
+       "spur_dbc_of_leak": -180.2087185449544,
+       "spur_dbfs": -158.36266830420337,
+       "v_deviation_source_v": 1.2952410441566e-09,
+       "v_ripple_v": 1.2952410441566e-09
       },
       {
-       "beta": 1.3012339761827333e-09,
-       "deviation_hz": 0.00370851683212079,
+       "beta": 1.3012339761827366e-09,
+       "deviation_hz": 0.0037085168321207996,
        "f_hz": 2850000.0,
        "f_out_hz": 2150000.0,
        "if_gain_db": 3.715259208932241,
        "in_if_band": false,
        "in_stretch_band": true,
-       "sideband_dbc": -183.7334920231117,
-       "spur_antenna_dbm": -205.8186305877723,
-       "spur_dbc_of_leak": -198.67863058777232,
-       "spur_dbfs": -179.23977146556044,
-       "v_deviation_source_v": 1.5452153467169958e-10,
-       "v_ripple_v": 1.5452153467169958e-10
+       "sideband_dbc": -183.73349202311164,
+       "spur_antenna_dbm": -205.81863058777228,
+       "spur_dbc_of_leak": -198.6786305877723,
+       "spur_dbfs": -179.2397714655604,
+       "v_deviation_source_v": 1.545215346717e-10,
+       "v_ripple_v": 1.545215346717e-10
       },
       {
-       "beta": 1.4896960530131802e-09,
-       "deviation_hz": 0.004915996974943495,
+       "beta": 1.4896960530131637e-09,
+       "deviation_hz": 0.00491599697494344,
        "f_hz": 3300000.0,
        "f_out_hz": 1700000.0,
        "if_gain_db": 0.7572164982932967,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -182.55864657140563,
-       "spur_antenna_dbm": -203.37436560491358,
-       "spur_dbc_of_leak": -196.2343656049136,
-       "spur_dbfs": -179.75354919334066,
-       "v_deviation_source_v": 2.048332072893123e-10,
-       "v_ripple_v": 2.048332072893123e-10
+       "sideband_dbc": -182.55864657140575,
+       "spur_antenna_dbm": -203.37436560491366,
+       "spur_dbc_of_leak": -196.23436560491368,
+       "spur_dbfs": -179.75354919334075,
+       "v_deviation_source_v": 2.0483320728931e-10,
+       "v_ripple_v": 2.0483320728931e-10
       },
       {
-       "beta": 8.059367359675527e-10,
-       "deviation_hz": 0.0030222627598783225,
+       "beta": 8.05936735967552e-10,
+       "deviation_hz": 0.00302226275987832,
        "f_hz": 3750000.0,
        "f_out_hz": 1250000.0,
        "if_gain_db": -2.016303544721595,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -187.89458087118612,
+       "sideband_dbc": -187.89458087118615,
        "spur_antenna_dbm": -207.60449611858422,
        "spur_dbc_of_leak": -200.46449611858424,
        "spur_dbfs": -186.7571997500262,
-       "v_deviation_source_v": 1.259276149949301e-10,
-       "v_ripple_v": 1.259276149949301e-10
+       "v_deviation_source_v": 1.2592761499493e-10,
+       "v_ripple_v": 1.2592761499493e-10
       },
       {
-       "beta": 3.2197050240561285e-09,
-       "deviation_hz": 0.012234879091413289,
+       "beta": 3.219705024056148e-09,
+       "deviation_hz": 0.012234879091413362,
        "f_hz": 3800000.0,
        "f_out_hz": 1200000.0,
        "if_gain_db": -2.3129153288371676,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -175.86427820788987,
-       "spur_antenna_dbm": -195.45968749118651,
-       "spur_dbc_of_leak": -188.31968749118653,
-       "spur_dbfs": -174.90900290674406,
-       "v_deviation_source_v": 5.09786628808887e-10,
-       "v_ripple_v": 5.09786628808887e-10
+       "sideband_dbc": -175.86427820788984,
+       "spur_antenna_dbm": -195.45968749118646,
+       "spur_dbc_of_leak": -188.31968749118647,
+       "spur_dbfs": -174.909002906744,
+       "v_deviation_source_v": 5.0978662880889e-10,
+       "v_ripple_v": 5.0978662880889e-10
       },
       {
-       "beta": 1.80354615649555e-09,
-       "deviation_hz": 0.00793560308858042,
+       "beta": 1.8035461564955452e-09,
+       "deviation_hz": 0.0079356030885804,
        "f_hz": 4400000.0,
        "f_out_hz": 600000.0,
        "if_gain_db": -5.7005534525367665,
        "in_if_band": true,
        "in_stretch_band": true,
        "sideband_dbc": -180.89805468737453,
-       "spur_antenna_dbm": -199.2271294844431,
-       "spur_dbc_of_leak": -192.08712948444312,
-       "spur_dbfs": -182.06408302370025,
-       "v_deviation_source_v": 3.3065012869085087e-10,
-       "v_ripple_v": 3.3065012869085087e-10
+       "spur_antenna_dbm": -199.22712948444314,
+       "spur_dbc_of_leak": -192.08712948444315,
+       "spur_dbfs": -182.06408302370028,
+       "v_deviation_source_v": 3.3065012869085e-10,
+       "v_ripple_v": 3.3065012869085e-10
       },
       {
-       "beta": 1.5758667450787434e-09,
-       "deviation_hz": 0.007485367039124031,
+       "beta": 1.5758667450787202e-09,
+       "deviation_hz": 0.007485367039123921,
        "f_hz": 4750000.0,
        "f_out_hz": 250000.0,
        "if_gain_db": -7.539974044223742,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -182.07021009594158,
-       "spur_antenna_dbm": -199.7390545284462,
-       "spur_dbc_of_leak": -192.5990545284462,
-       "spur_dbfs": -184.4154286593903,
-       "v_deviation_source_v": 3.118902932968346e-10,
-       "v_ripple_v": 3.118902932968346e-10
+       "sideband_dbc": -182.07021009594172,
+       "spur_antenna_dbm": -199.7390545284463,
+       "spur_dbc_of_leak": -192.59905452844632,
+       "spur_dbfs": -184.41542865939041,
+       "v_deviation_source_v": 3.1189029329683e-10,
+       "v_ripple_v": 3.1189029329683e-10
       },
       {
-       "beta": 1.4525367828845485e-09,
-       "deviation_hz": 0.007262683914422743,
+       "beta": 1.452536782884528e-09,
+       "deviation_hz": 0.00726268391442264,
        "f_hz": 5000000.0,
        "f_out_hz": 0.0,
        "if_gain_db": -8.797788489693659,
        "in_if_band": false,
        "in_stretch_band": false,
-       "sideband_dbc": -182.77805713469633,
-       "spur_antenna_dbm": -200.00486658813577,
-       "spur_dbc_of_leak": -192.86486658813578,
-       "spur_dbfs": -185.9390551645498,
-       "v_deviation_source_v": 3.026118297676143e-10,
-       "v_ripple_v": 3.026118297676143e-10
+       "sideband_dbc": -182.77805713469644,
+       "spur_antenna_dbm": -200.00486658813594,
+       "spur_dbc_of_leak": -192.86486658813595,
+       "spur_dbfs": -185.93905516454998,
+       "v_deviation_source_v": 3.0261182976761e-10,
+       "v_ripple_v": 3.0261182976761e-10
       },
       {
-       "beta": 1.292981649810634e-09,
-       "deviation_hz": 0.007111399073958488,
+       "beta": 1.2929816498106326e-09,
+       "deviation_hz": 0.00711139907395848,
        "f_hz": 5500000.0,
        "f_out_hz": 500000.0,
        "if_gain_db": -11.18577966288299,
@@ -2434,166 +2434,166 @@
        "spur_antenna_dbm": -200.19523355004446,
        "spur_dbc_of_leak": -193.05523355004448,
        "spur_dbfs": -188.51741329964784,
-       "v_deviation_source_v": 2.963082947482703e-10,
-       "v_ripple_v": 2.963082947482703e-10
+       "v_deviation_source_v": 2.9630829474827e-10,
+       "v_ripple_v": 2.9630829474827e-10
       },
       {
-       "beta": 3.7038758448104626e-09,
-       "deviation_hz": 0.02314922403006539,
+       "beta": 3.7038758448104448e-09,
+       "deviation_hz": 0.02314922403006528,
        "f_hz": 6250000.0,
        "f_out_hz": 1250000.0,
        "if_gain_db": -14.486975530594199,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -174.64747150220379,
-       "spur_antenna_dbm": -189.95624312548722,
-       "spur_dbc_of_leak": -182.81624312548723,
+       "sideband_dbc": -174.6474715022038,
+       "spur_antenna_dbm": -189.95624312548725,
+       "spur_dbc_of_leak": -182.81624312548726,
        "spur_dbfs": -181.5796187428018,
-       "v_deviation_source_v": 9.645510012527246e-10,
-       "v_ripple_v": 9.645510012527246e-10
+       "v_deviation_source_v": 9.6455100125272e-10,
+       "v_ripple_v": 9.6455100125272e-10
       }
      ],
      "worst": {
-      "beta": 3.8486028795609305e-07,
-      "deviation_hz": 0.3656172735582884,
+      "beta": 3.8486028795610104e-07,
+      "deviation_hz": 0.365617273558296,
       "f_hz": 950000.0,
       "f_out_hz": 950000.0,
       "if_gain_db": 15.635949382627881,
       "in_if_band": true,
       "in_stretch_band": true,
-      "sideband_dbc": -134.31453790397845,
-      "spur_antenna_dbm": -165.93176851873346,
-      "spur_dbc_of_leak": -158.79176851873348,
-      "spur_dbfs": -127.43221922282596,
-      "v_deviation_source_v": 1.523405306492868e-08,
-      "v_ripple_v": 1.523405306492868e-08
+      "sideband_dbc": -134.31453790397828,
+      "spur_antenna_dbm": -165.93176851873326,
+      "spur_dbc_of_leak": -158.79176851873328,
+      "spur_dbfs": -127.43221922282576,
+      "v_deviation_source_v": 1.5234053064929e-08,
+      "v_ripple_v": 1.5234053064929e-08
      },
      "worst_in_band": {
-      "beta": 3.8486028795609305e-07,
-      "deviation_hz": 0.3656172735582884,
+      "beta": 3.8486028795610104e-07,
+      "deviation_hz": 0.365617273558296,
       "f_hz": 950000.0,
       "f_out_hz": 950000.0,
       "if_gain_db": 15.635949382627881,
       "in_if_band": true,
       "in_stretch_band": true,
-      "sideband_dbc": -134.31453790397845,
-      "spur_antenna_dbm": -165.93176851873346,
-      "spur_dbc_of_leak": -158.79176851873348,
-      "spur_dbfs": -127.43221922282596,
-      "v_deviation_source_v": 1.523405306492868e-08,
-      "v_ripple_v": 1.523405306492868e-08
+      "sideband_dbc": -134.31453790397828,
+      "spur_antenna_dbm": -165.93176851873326,
+      "spur_dbc_of_leak": -158.79176851873328,
+      "spur_dbfs": -127.43221922282576,
+      "v_deviation_source_v": 1.5234053064929e-08,
+      "v_ripple_v": 1.5234053064929e-08
      },
-     "worst_sideband_dbc": -134.31453790397845
+     "worst_sideband_dbc": -134.31453790397828
     },
     "typ": {
      "rows": [
       {
-       "beta": 2.234828815879801e-08,
-       "deviation_hz": 0.02458311697467781,
+       "beta": 2.2348288158798546e-08,
+       "deviation_hz": 0.0245831169746784,
        "f_hz": 1100000.0,
        "f_out_hz": 1100000.0,
        "if_gain_db": 13.520234440752386,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -159.03571466294554,
-       "spur_antenna_dbm": -217.81518088076166,
-       "spur_dbc_of_leak": -202.24428088076166,
-       "spur_dbfs": -187.77434652672963,
-       "v_deviation_source_v": 2.0485930812231507e-09,
-       "v_ripple_v": 2.0485930812231507e-09
+       "sideband_dbc": -159.0357146629453,
+       "spur_antenna_dbm": -217.8151808807615,
+       "spur_dbc_of_leak": -202.2442808807615,
+       "spur_dbfs": -187.77434652672946,
+       "v_deviation_source_v": 2.0485930812232e-09,
+       "v_ripple_v": 2.0485930812232e-09
       },
       {
-       "beta": 6.461405942484016e-10,
-       "deviation_hz": 0.0014215093073464836,
+       "beta": 6.461405942484e-10,
+       "deviation_hz": 0.00142150930734648,
        "f_hz": 2200000.0,
        "f_out_hz": 2200000.0,
        "if_gain_db": 6.332540621556881,
        "in_if_band": false,
        "in_stretch_band": true,
-       "sideband_dbc": -189.8140593780586,
+       "sideband_dbc": -189.81405937805863,
        "spur_antenna_dbm": -242.5729775471066,
        "spur_dbc_of_leak": -227.0020775471066,
        "spur_dbfs": -219.7198370122701,
-       "v_deviation_source_v": 1.184591089455403e-10,
-       "v_ripple_v": 1.184591089455403e-10
+       "v_deviation_source_v": 1.1845910894554e-10,
+       "v_ripple_v": 1.1845910894554e-10
       },
       {
-       "beta": 1.7150868449235165e-10,
-       "deviation_hz": 0.0005659786588247604,
+       "beta": 1.7150868449235274e-10,
+       "deviation_hz": 0.000565978658824764,
        "f_hz": 3300000.0,
        "f_out_hz": 1700000.0,
        "if_gain_db": -1.355050133940464,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -201.33487759694407,
-       "spur_antenna_dbm": -250.57205702600618,
-       "spur_dbc_of_leak": -235.00115702600618,
-       "spur_dbfs": -235.40650724666702,
-       "v_deviation_source_v": 4.7164888235396706e-11,
-       "v_ripple_v": 4.7164888235396706e-11
+       "sideband_dbc": -201.334877596944,
+       "spur_antenna_dbm": -250.5720570260061,
+       "spur_dbc_of_leak": -235.0011570260061,
+       "spur_dbfs": -235.40650724666693,
+       "v_deviation_source_v": 4.7164888235397e-11,
+       "v_ripple_v": 4.7164888235397e-11
       },
       {
-       "beta": 4.689554578029239e-10,
-       "deviation_hz": 0.0020634040143328648,
+       "beta": 4.689554578029273e-10,
+       "deviation_hz": 0.00206340401433288,
        "f_hz": 4400000.0,
        "f_out_hz": 600000.0,
        "if_gain_db": -7.906752931397486,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -192.5979680205582,
-       "spur_antenna_dbm": -239.33649373561119,
-       "spur_dbc_of_leak": -223.7655937356112,
-       "spur_dbfs": -230.72264675372907,
-       "v_deviation_source_v": 1.7195033452773873e-10,
-       "v_ripple_v": 1.7195033452773873e-10
+       "sideband_dbc": -192.59796802055814,
+       "spur_antenna_dbm": -239.3364937356111,
+       "spur_dbc_of_leak": -223.7655937356111,
+       "spur_dbfs": -230.72264675372895,
+       "v_deviation_source_v": 1.7195033452774e-10,
+       "v_ripple_v": 1.7195033452774e-10
       },
       {
-       "beta": 5.051998353994218e-10,
-       "deviation_hz": 0.00277859909469682,
+       "beta": 5.051998353994254e-10,
+       "deviation_hz": 0.00277859909469684,
        "f_hz": 5500000.0,
        "f_out_hz": 500000.0,
        "if_gain_db": -13.4566135558263,
        "in_if_band": true,
        "in_stretch_band": true,
-       "sideband_dbc": -191.9513359055874,
-       "spur_antenna_dbm": -236.75181695624346,
-       "spur_dbc_of_leak": -221.18091695624346,
-       "spur_dbfs": -233.68783059879013,
-       "v_deviation_source_v": 2.3154992455806833e-10,
-       "v_ripple_v": 2.3154992455806833e-10
+       "sideband_dbc": -191.95133590558737,
+       "spur_antenna_dbm": -236.7518169562434,
+       "spur_dbc_of_leak": -221.1809169562434,
+       "spur_dbfs": -233.68783059879007,
+       "v_deviation_source_v": 2.3154992455807e-10,
+       "v_ripple_v": 2.3154992455807e-10
       }
      ],
      "worst": {
-      "beta": 2.234828815879801e-08,
-      "deviation_hz": 0.02458311697467781,
+      "beta": 2.2348288158798546e-08,
+      "deviation_hz": 0.0245831169746784,
       "f_hz": 1100000.0,
       "f_out_hz": 1100000.0,
       "if_gain_db": 13.520234440752386,
       "in_if_band": true,
       "in_stretch_band": true,
-      "sideband_dbc": -159.03571466294554,
-      "spur_antenna_dbm": -217.81518088076166,
-      "spur_dbc_of_leak": -202.24428088076166,
-      "spur_dbfs": -187.77434652672963,
-      "v_deviation_source_v": 2.0485930812231507e-09,
-      "v_ripple_v": 2.0485930812231507e-09
+      "sideband_dbc": -159.0357146629453,
+      "spur_antenna_dbm": -217.8151808807615,
+      "spur_dbc_of_leak": -202.2442808807615,
+      "spur_dbfs": -187.77434652672946,
+      "v_deviation_source_v": 2.0485930812232e-09,
+      "v_ripple_v": 2.0485930812232e-09
      },
      "worst_in_band": {
-      "beta": 2.234828815879801e-08,
-      "deviation_hz": 0.02458311697467781,
+      "beta": 2.2348288158798546e-08,
+      "deviation_hz": 0.0245831169746784,
       "f_hz": 1100000.0,
       "f_out_hz": 1100000.0,
       "if_gain_db": 13.520234440752386,
       "in_if_band": true,
       "in_stretch_band": true,
-      "sideband_dbc": -159.03571466294554,
-      "spur_antenna_dbm": -217.81518088076166,
-      "spur_dbc_of_leak": -202.24428088076166,
-      "spur_dbfs": -187.77434652672963,
-      "v_deviation_source_v": 2.0485930812231507e-09,
-      "v_ripple_v": 2.0485930812231507e-09
+      "sideband_dbc": -159.0357146629453,
+      "spur_antenna_dbm": -217.8151808807615,
+      "spur_dbc_of_leak": -202.2442808807615,
+      "spur_dbfs": -187.77434652672946,
+      "v_deviation_source_v": 2.0485930812232e-09,
+      "v_ripple_v": 2.0485930812232e-09
      },
-     "worst_sideband_dbc": -159.03571466294554
+     "worst_sideband_dbc": -159.0357146629453
     }
    },
    "path": "3V0",

@@ -457,10 +457,10 @@ def build():
         for k in NETS:
             for d, key, sign in (("dip", "dip_v", -1), ("over", "over_v", 1)):
                 cur = best[(k, c["state"], d)]
-                if cur is None or sign * m[k][key] > sign * cur[0][k][key]:
+                if cur is None or P.beats(sign * m[k][key], sign * cur[0][k][key]):   # a tie (P.TIE_RES) keeps the earlier corner
                     best[(k, c["state"], d)] = (m, c)
         lv = tone_peak_dbfs(m["mixer"]["h_v"] * i_max, ts, "ambient")
-        if best_tone[c["state"]] is None or lv > best_tone[c["state"]][0]:
+        if best_tone[c["state"]] is None or lv - best_tone[c["state"]][0] > P.TIE_RES:   # dB; a tie keeps the earlier corner
             best_tone[c["state"]] = (lv, c, m)
     out = dict(source="analysis/35_supply_noise/loadstep.py (ana-05 step 4); chirp from analysis/30_requirements/capability.py ASBUILT",
                case_text=CASE_TEXT, inputs=dict(i_pa_typ_a=i_typ, i_pa_max_a=i_max, t_on_s=T_ON_S, t_gap_s=T_GAP_S, f0_hz=F0_HZ, edge_s=EDGE_S,
@@ -556,7 +556,7 @@ def check(d):
 
 
 def files(d):
-    out = {OUT: whatif.dumps(d)}
+    out = {OUT: P.dumps(d)}
     cases = {}
     for name, (corner, ipa) in sim_cases(d).items():
         el = elements(corner, ipa)
@@ -565,7 +565,7 @@ def files(d):
         out[DATA / "sim" / f"loadstep_{name}.asc"] = asc
         cases[name] = dict(corner=corner, i_pa_a=ipa, sha=hashlib.sha256(cir.encode()).hexdigest()[:16])
     meta = dict(period_s=PERIOD_S, samples=SAMPLES, start_periods=TRAN_START_PERIODS, nodes=[NODES[k] for k in NETS])
-    out[CASES_OUT] = whatif.dumps(dict(meta=meta, cases=cases))
+    out[CASES_OUT] = P.dumps(dict(meta=meta, cases=cases))
     return out
 
 

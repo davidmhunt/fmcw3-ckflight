@@ -7,9 +7,15 @@ directive ana-05; it answers finding P5 and the FB4 resonance question.
 ## Rebuild everything
 
 ```
-./run --native python3 analysis/35_supply_noise/run.py
+./run uv run python analysis/35_supply_noise/run.py
 ./run tools/build_report.py analysis/35_supply_noise
 ```
+
+Both commands use the same interpreter as the Verify check (`./run uv run ...` and `tools/build_report.py` run the venv Python). The data
+does not depend on it: the worst corner is chosen by `paths.rank` and `paths.beats` (levels within `paths.TIE_RES`, 1e-6 relative, are a
+tie, and a tie goes to the corner earlier in the fixed order of `corner_list`), and every float is written to 14 significant digits
+(`paths.dumps`), so the venv Python (numpy 2.x) and `./run --native python3` (numpy 1.26) write byte-identical `sim/*.json` (checked
+in ana-05 step 8 fix).
 
 The first command runs the six models in order (`sources`, `paths`, `effects`, `loadstep`, `compare`, `options`; no loop) and writes
 `sim/*.json` and the committed circuits. It reads the netlist of `kicad/` (through `kicad-cli`), the targets and limits, and the committed
