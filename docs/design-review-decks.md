@@ -119,6 +119,19 @@ decisions on slide 2 and the bottom line on slide 3 (test).
 8. **Backup**, after a divider slide titled "Backup": full tables, per-line data, "How to
    reproduce" for the whole deck. Anything a reviewer only needs on request goes here.
 
+## How decks are built
+
+A deck is not laid out by hand (ana-13). Each analysis writes `analysis/NN_name/review.yaml`: the
+title, purpose, evaluations (Methods), system picture, corners, anchors, checks, decisions, risks and
+backup, in words and fact references (`{name}`; a number that is not a fact is refused). Its
+`figures.py` keeps only the facts, the charts and the tables. `tools/deckkit.py` lays the slides out
+in the order above, derives every status from the numbers and each check's stated rule, resolves
+slide references (`@@key@@`) and writes `deck.yaml` and `build/sources.csv`;
+`tools/build_report.py analysis/NN_name --deck-only` renders it. To change a check, edit its entry
+in `review.yaml` (or the fact behind it), rebuild with `--deck-only`, and build the PDF once at the
+end. `tools/new_analysis.py NN name` scaffolds the folder with every section commented. The
+31_power and 32_sequencing decks were built before the kit and stay as built.
+
 ## Writing rules
 
 - Words, not identifiers, in titles and body: no directive ids, parameter names (`if_max_hz`),
