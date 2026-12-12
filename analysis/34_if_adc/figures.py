@@ -1,0 +1,585 @@
+"""Facts, tables, charts and deck.yaml of the IF chain and ADC report (ana-04 step 8).
+
+Run by tools/build_report.py with this folder as the working directory. Reads the committed results of the models (sim/*.json) through
+ifdata.py and writes:
+
+    build/facts.json            the numbers of writeup.md ({{fact:NAME}}) and of review.yaml ({NAME})
+    build/facts_sources.csv     every fact to its data file, key, model and model line
+    build/*.png, build/*.csv    the charts, calculation diagrams and tables of the deck and the report
+    build/sources.csv           every number of every slide to its data key (written by tools/deckkit.py)
+    deck.yaml                   the deck, built by tools/deckkit.py from review.yaml (edit that file, never deck.yaml)
+
+Nothing here computes a result of the analysis: every number is read from the files of the models (rebuilt by the three commands
+of README.md); the deck's words are in review.yaml, the report's in writeup.md.
+"""
+from __future__ import annotations
+
+import csv
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+import matplotlib
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent.parent
+BUILD = HERE / "build"
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(REPO / "tools"))
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.patches import Circle, FancyBboxPatch  # noqa: E402
+
+import deckkit  # noqa: E402
+import ifdata as R  # noqa: E402
+
+NAVY, TEAL, RED, AMBER, GREEN, GREY, BLUE = "#012169", "#007a87", "#c0392b", "#f9a825", "#2e7d32", "#7f8c8d", "#1f5fbf"
+MEETS, MARGINAL, GAP, NOTYET, DECIDE, INFO = "Meets", "Marginal", "Gap", "Not checked yet", "Decision needed", "Information"
+STATUS_COL = {MEETS: GREEN, MARGINAL: AMBER, GAP: RED, NOTYET: GREY, DECIDE: BLUE, INFO: GREY}
+F = R.F
+T, W, WT = "typical", "worst over tolerance", "worst with the local temperature"
+A_ASB, A_B2, A_B5, A_B8 = ("as-built FIR (121 taps, decimate 20)", "band-limited, as built (2 MSPS)", "band-limited, required (5 MSPS)",
+                           "band-limited, stretch (8 MSPS)")
+DEC_ASB, DEC_B5, DEC_B8 = "as built", "band-limited, required rate", "band-limited, stretch rate"
+
+
+def _power_methods():
+    spec = importlib.util.spec_from_file_location("power_methods", REPO / "analysis" / "31_power" / "methods.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+block_diagram = _power_methods().block_diagram
+
+
+def r10(x: float) -> str:
+    """A range rounded to 10 m: the model's uncertainty (losses, antenna gain and cross-section are placeholders) is larger."""
+    return f"{round(float(x), -1):.0f}"
+
+
+# --------------------------------------------------------------------------------------------- the facts
+def facts():
+    ic, nz, dc, hd, rg, op = ("if_chain.json", "noise.json", "decimator.json", "headroom.json", "range.json", "options.json")
+    R.V("t_cold", hd, ("inputs", "ambient_c", 0), "{:.0f}")
+    R.V("t_hot", hd, ("inputs", "ambient_c", 1), "{:.0f}")
+    # IF response (if_chain.json: LTspice AC with the corner search; V200 reference)
+    for tag, key in (("100", "100 kHz"), ("1m", "1 MHz"), ("max", "if_max"), ("str", "if_max_stretch")):
+        R.V(f"g{tag}_typ", ic, ("probes", key, "typ_db"))
+        R.V(f"g{tag}_lo", ic, ("probes", key, "worst_lo_db"))
+        R.V(f"g{tag}_hi", ic, ("probes", key, "worst_hi_db"))
+    R.V("ro_typ", ic, ("probes", "if_max", "rolloff_typ_db"), neg=True)
+    R.V("ro_lo", ic, ("probes", "if_max", "rolloff_worst_lo_db"), neg=True)
+    R.V("f3lo", ic, ("response", "f_minus3db_low_hz"), "{:.1f}", 1e-3)
+    R.V("f3hi", ic, ("response", "f_minus3db_high_hz"), "{:.2f}", 1e-6)
+    R.V("f_peak", ic, ("response", "peak_hz"), "{:.0f}", 1e-3)
+    R.V("model_vs_analytic", ic, ("model_vs_analytic", "max_diff_db_to_1MHz"), "{:.1f}")
+    R.V("model_vs_analytic_max", ic, ("model_vs_analytic", "max_diff_db_to_if_max_stretch"), "{:.1f}")
+    for k, p in (("cm_typ", ("common_mode", "sim_pin_cm_v", "vcm_typ")), ("cm_hi", ("common_mode", "worst_hi_v")), ("cm_lo", ("common_mode", "worst_lo_v")),
+                 ("cm_lim_lo", ("common_mode", "limit_lo_v")), ("cm_lim_hi", ("common_mode", "limit_hi_v")), ("cm_m_lo", ("common_mode", "margin_lo_v")),
+                 ("cm_m_hi", ("common_mode", "margin_hi_v"))):
+        R.V(k, ic, p, "{:.2f}")
+    R.V("fs_over", ic, ("swing", "fs_hi", "over_fs_db"), "{:.1f}")
+    R.V("x3_pin_hi", ic, ("swing", "x3_hi", "pin_max_v"), "{:.2f}")
+    R.V("pin_abs_vdd_min", ic, ("swing_meta", "abs_max_high_v"), "{:.1f}")
+    R.V("settle_keep", ic, ("settling", 0, "nonlin_resid_lsb_max"), "{:.2f}")
+    R.V("settle_reset", ic, ("settling", 1, "nonlin_resid_lsb_max"), "{:.2f}")
+    R.V("settle_r200", ic, ("settling", 3, "nonlin_resid_lsb_max"), "{:.2f}")
+    R.V("ron_nom", ic, ("settling", 0, "ron_ohm"), "{:.0f}")
+    R.V("ron_high", ic, ("settling", 3, "ron_ohm"), "{:.0f}")
+    R.V("pin_noise_nv", nz, ("adc_pins_nv", "typ"), "{:.0f}")
+    # noise (noise.json)
+    for tag, key in (("100", "100 kHz"), ("max", "if_max")):
+        for c, ck in (("typ", T), ("w", W), ("wt", WT)):
+            R.V(f"nf{tag}_{c}", nz, ("nf_analog", ck, key, "nf_both_db"))
+    R.V("nfc_typ", nz, ("nf_analog", T, "100 kHz", "nf_mixer_chain_both_db"))
+    R.V("nfc_w", nz, ("nf_analog", W, "100 kHz", "nf_mixer_chain_both_db"))
+    R.V("nfs_typ", nz, ("nf_analog", T, "100 kHz", "nf_single_db"))
+    R.V("nfadd_typ", nz, ("nf_analog", T, "100 kHz", "if_adc_added_db"))
+    R.V("nfadd_wt", nz, ("nf_analog", WT, "100 kHz", "if_adc_added_db"))
+    R.V("mix_nv", nz, ("mixer", "typ", "v200_nv"), "{:.0f}")
+    R.V("mix_nv_lo", nz, ("mixer", "tol_low", "v200_nv"), "{:.0f}")
+    R.V("mix_nv_hi", nz, ("mixer", "tol_high", "v200_nv"), "{:.0f}")
+    R.V("if_nv", nz, ("if_stage_v200_nv", "typ", "100 kHz"), "{:.0f}")
+    R.V("adc_nv", nz, ("adc_v200_nv", "typ", "100 kHz"), "{:.0f}")
+    for tag, key in (("asb", A_ASB), ("b2", A_B2), ("b5", A_B5), ("b8", A_B8)):
+        for c, ck in (("typ", T), ("w", W), ("wt", WT)):
+            R.V(f"fl_{tag}_{c}", nz, ("floors", ck, key, "band_integrated_dbfs", "total"))
+    for c, ck in (("typ", T), ("w", W), ("wt", WT)):
+        a = R.get(nz, ("floors", ck, A_ASB, "band_integrated_dbfs", "total"))
+        b = R.get(nz, ("floors", ck, A_B2, "band_integrated_dbfs", "total"))
+        R.D(f"excess_{c}", f"{a - b:.1f}", f"floors.{ck}: as-built FIR minus band-limited 2 MSPS integrated floor", nz)
+    for src, key in (("mix", "mixer"), ("if", "IF stage"), ("adc", "ADC")):
+        R.V(f"fl_{src}_typ", nz, ("floors", T, A_B5, "band_integrated_dbfs", key))
+        R.V(f"fl_{src}_w", nz, ("floors", W, A_B5, "band_integrated_dbfs", key))
+    R.V("dens_typ", nz, ("floors", T, A_B5, "points_dbfs_per_hz", "100 kHz", "total"))
+    R.V("dens_w", nz, ("floors", W, A_B5, "points_dbfs_per_hz", "100 kHz", "total"))
+    R.V("dens_asb_typ", nz, ("floors", T, A_ASB, "points_dbfs_per_hz", "100 kHz", "total"))
+    R.V("dens_asb_w", nz, ("floors", W, A_ASB, "points_dbfs_per_hz", "100 kHz", "total"))
+    R.V("fold100", nz, ("fold_factor", "points", "100 kHz", "fold_factor_db_vs_bandlimited"))
+    R.V("fold900", nz, ("fold_factor", "points", "900 kHz", "fold_factor_db_vs_bandlimited"))
+    R.V("fir_pb", nz, ("fir", "gain_5MHz_db"), "{:.0f}")
+    R.V("fir_100", nz, ("fir", "gain_100kHz_db"), "{:.1f}")
+    # decimator (decimator.json)
+    R.V("need_nc", dc, ("requirement", "required 5 MSPS", "typical", "flat_no_credit_db"))
+    R.V("need8_nc", dc, ("requirement", "stretch 8 MSPS", "typical", "flat_no_credit_db"))
+    R.V("need_cr_typ", dc, ("requirement", "required 5 MSPS", "typical", "flat_with_credit_db"))
+    R.V("need_cr_w", dc, ("requirement", "required 5 MSPS", "worst over tolerance", "flat_with_credit_db"))
+    R.V("asb_need", dc, ("requirement", "as built 2 MSPS", "typical", "flat_no_credit_db"))
+    asb = "as built (fir_hpf_400khz_gain16, 121 taps)"
+    R.V("asb_rej", dc, ("filters", asb, "metrics", "stop_rejection_db"))
+    R.V("asb_ripple", dc, ("filters", asb, "metrics", "pass_ripple_db"))
+    R.V("asb_droop", dc, ("filters", asb, "metrics", "pass_droop_at_w_db"))
+    R.V("asb_taps", dc, ("filters", asb, "taps"), "{:.0f}")
+    R.V("asb_dec", dc, ("filters", asb, "decimation"), "{:.0f}")
+    R.V("cand_taps", dc, ("filters", "candidate, required rate", "taps"), "{:.0f}")
+    R.V("cand_rej", dc, ("filters", "candidate, required rate", "metrics", "stop_rejection_db"))
+    R.V("cand_ripple", dc, ("filters", "candidate, required rate", "metrics", "pass_ripple_db"), "{:.2f}")
+    R.V("cand_droop", dc, ("filters", "candidate, required rate", "metrics", "pass_droop_at_w_db"), "{:.2f}", neg=True)
+    R.V("cand_dec", dc, ("filters", "candidate, required rate", "decimation"), "{:.0f}")
+    R.V("cand_excess", dc, ("filters", "candidate, required rate", "excess_noise_db", "typical", "integrated_db"), "{:.3f}")
+    R.V("cand8_taps", dc, ("filters", "candidate, stretch rate", "taps"), "{:.0f}")
+    R.V("cand8_rej", dc, ("filters", "candidate, stretch rate", "metrics", "stop_rejection_db"))
+    R.V("cand8_dec", dc, ("filters", "candidate, stretch rate", "decimation"), "{:.0f}")
+    R.V("fir20_taps", dc, ("filters", "fir20.coe at the required rate", "taps"), "{:.0f}")
+    R.V("fir20_ripple", dc, ("filters", "fir20.coe at the required rate", "metrics", "pass_ripple_db"), "{:.0f}")
+    R.V("fir20_rej2", dc, ("filters", "fir20.coe at 2 MSPS (120 taps)", "metrics", "stop_rejection_db"))
+    R.V("fir20_excess5", dc, ("filters", "fir20.coe at the required rate", "excess_noise_db", "typical", "integrated_db"), "{:.0f}")
+    R.V("allow_db", dc, ("allowance_db",))
+    R.V("alias_lim5", dc, ("limits", "alias_rejection_db", 0))
+    R.V("alias_lim8", dc, ("limits", "alias_rejection_db", 1))
+    R.V("buck_lo", dc, ("tones", "fsw_hz", "min"), "{:.2f}", 1e-6)
+    R.V("buck_typ", dc, ("tones", "fsw_hz", "typ"), "{:.2f}", 1e-6)
+    R.V("buck_hi", dc, ("tones", "fsw_hz", "max"), "{:.2f}", 1e-6)
+    R.V("fold_lo", dc, ("tones", "fold_back", "f_hz", 0), "{:.2f}", 1e-6)
+    R.V("fold_hi", dc, ("tones", "fold_back", "f_hz", 2), "{:.2f}", 1e-6)
+    R.V("fold_vin", dc, ("tones", "fold_back", "vin_v"), "{:.1f}")
+    # headroom and consistency (headroom.json)
+    R.V("fs_typ", hd, ("cases", "typical", "p_full_scale_dbm", "151953"))
+    R.V("fs_w", hd, ("cases", W, "p_full_scale_dbm", "151953"))
+    R.V("fs2_typ", hd, ("cases", "typical", "p_full_scale_dbm", "2e+06"))
+    R.V("fs2_w", hd, ("cases", W, "p_full_scale_dbm", "2e+06"))
+    for i, rr in enumerate(("10", "30", "100")):
+        R.V(f"hr{rr}_typ", hd, ("cases", "typical", "returns", i, "headroom_db"))
+        R.V(f"hr{rr}_w", hd, ("cases", W, "returns", i, "headroom_db"))
+    R.V("hr_range", hd, ("cases", "typical", "returns", 0, "range_m"), "{:.0f}")
+    R.V("leak_typ", hd, ("cases", "typical", "leakage", "target_set max", "level_dbfs"))
+    R.V("leak_w", hd, ("cases", W, "leakage", "target_set max", "level_dbfs"))
+    R.V("isoneed_typ", hd, ("cases", "typical", "leakage", "target_set max", "isolation_for_full_scale_db"), "{:.0f}")
+    R.V("isoneed_w", hd, ("cases", W, "leakage", "target_set max", "isolation_for_full_scale_db"), "{:.0f}")
+    R.V("leakb_typ", hd, ("cases", "typical", "leakage", "as_built typ", "level_dbfs"), "{:.0f}")
+    R.V("leakb_w", hd, ("cases", W, "leakage", "as_built max", "level_dbfs"), "{:.0f}")
+    R.V("iso_ph", hd, ("inputs", "isolation_db"), "{:.0f}")
+    R.V("flat_typ", hd, ("consistency", "flatness", "typ", "spread_over_band_db"))
+    R.V("flat_lo", hd, ("consistency", "flatness", "lo", "spread_over_band_db"))
+    R.V("flat_hi", hd, ("consistency", "flatness", "hi", "spread_over_band_db"))
+    R.V("flat_lim", hd, ("consistency", "flatness_limit_db"))
+    R.V("within_typ", hd, ("consistency", "flatness", "typ", "highest_f_within_2db_hz"), "{:.2f}", 1e-6)
+    R.V("within_lo", hd, ("consistency", "flatness", "lo", "highest_f_within_2db_hz"), "{:.0f}", 1e-3)
+    R.V("spread100", hd, ("consistency", "corner_spread_db", "100000"), "{:.1f}")
+    R.V("spread2m", hd, ("consistency", "corner_spread_db", "2e+06"), "{:.1f}")
+    R.V("ramp_min", hd, ("consistency", "ramp", "ramp_min_for_max_range_s"), "{:.1f}", 1e3)
+    R.V("beat_max", hd, ("consistency", "ramp", "beat_at_max_range_hz"), "{:.1f}", 1e-6)
+    R.V("nyq", hd, ("consistency", "required_rate", "nyquist_hz"), "{:.1f}", 1e-6)
+    R.V("ifmax", hd, ("inputs", "if_max_hz"), "{:.1f}", 1e-6)
+    R.V("ifstr", hd, ("inputs", "if_max_stretch_hz"), "{:.1f}", 1e-6)
+    R.V("fs_req", hd, ("inputs", "sample_rate_hz"), "{:.1f}", 1e-6)
+    R.V("fs_asb", hd, ("consistency", "as_built", "fs_hz"), "{:.1f}", 1e-6)
+    R.V("nyq_asb", hd, ("consistency", "as_built", "nyquist_hz"), "{:.1f}", 1e-6)
+    R.V("hp_asb", hd, ("consistency", "as_built", "fir_highpass_3db_hz"), "{:.0f}", 1e-3)
+    R.D("nyq_margin", f"{float(F['nyq']) - float(F['ifmax']):.1f}", "nyq - ifmax", hd)
+    R.V("if_min", hd, ("inputs", "if_min_hz"), "{:.0f}", 1e-3)
+    # range (range.json)
+    R.V("bw_mhz", rg, ("chirp", "bandwidth_hz"), "{:.0f}", 1e-6)
+    R.V("ramp_ms", rg, ("chirp", "ramp_s"), "{:.0f}", 1e3)
+    R.V("res_m", rg, ("chirp", "resolution_m"), "{:.2f}")
+    R.V("ant_gain", rg, ("antenna_gain_dbi",), "{:.0f}")
+    R.V("rcs", rg, ("rcs_m2",), "{:.0f}")
+    R.V("snr_det", rg, ("snr_detect_db",), "{:.0f}")
+    R.V("loss_tot", rg, ("loss_total_db",))
+    R.V("loss_hann", rg, ("losses_db", "window (Hann)"), "{:.1f}")
+    R.V("loss_scal", rg, ("losses_db", "scalloping (Hann, worst)"), "{:.1f}")
+    R.V("kt0", rg, ("kt0_dbm_hz",))
+    R.V("rg_lim", rg, ("limits", "max_range_m_open"), "{:.0f}")
+    for c, ck in (("typ", "typical"), ("w", W), ("wt", WT)):
+        R.D(f"rg_asb_{c}", r10(R.get(rg, ("cases", ck, "decimators", DEC_ASB, "ramps", "1", "quoted_range_m"))), f"cases.{ck} as built, ramp 1 ms, rounded to 10 m", rg)
+        R.D(f"rg_b5_{c}", r10(R.get(rg, ("cases", ck, "decimators", DEC_B5, "ramps", "1", "quoted_range_m"))), f"cases.{ck} band-limited required, ramp 1 ms, rounded to 10 m", rg)
+        R.V(f"txr_{c}", rg, ("cases", ck, "tx_dbm"))
+    R.D("rg_req_b5", r10(R.get(rg, ("worst_at_required_tx", "decimators", DEC_B5, "quoted_range_m"))), "worst_at_required_tx band-limited, rounded to 10 m", rg)
+    R.D("rg_req_asb", r10(R.get(rg, ("worst_at_required_tx", "decimators", DEC_ASB, "quoted_range_m"))), "worst_at_required_tx as built, rounded to 10 m", rg)
+    R.D("rg_top", r10(R.get(rg, ("limits", "range_per_ms_at_if_max_m"))), "range whose beat is if_max, per ms of ramp, rounded to 10 m", rg)
+    R.V("tx_req", rg, ("limits", "tx_power_dbm_required"))
+    R.V("snr_top_typ", rg, ("cases", "typical", "decimators", DEC_B5, "ramps", "1", "snr_at_band_top_db"), "{:.0f}")
+    R.V("nf_ant", rg, ("cases", "typical", "decimators", DEC_B5, "nf_antenna_db", "100 kHz"), "{:.0f}")
+    R.V("win_top_asb", rg, ("cases", "typical", "decimators", DEC_ASB, "window_hz", 1), "{:.0f}", 1e-3)
+    R.V("win_bot_asb", rg, ("cases", "typical", "decimators", DEC_ASB, "window_hz", 0), "{:.0f}", 1e-3)
+    # options (options.json)
+    ob = ("options", "as built")
+    R.V("ob_ro", op, (*ob, "rolloff_if_max_vs_100k_db", "typ"), neg=True)
+    R.V("k_imp", op, ("options", "impedance k=0.25", "parameter"), "{:.2f}")
+    R.V("imp_nf_typ", op, ("options", "impedance k=0.25", "delta_vs_as_built", "nf_100k_typ_db"), neg=True)
+    R.V("imp_nf_w", op, ("options", "impedance k=0.25", "delta_vs_as_built", "nf_100k_worst_db"), neg=True)
+    R.V("imp_nfmax_w", op, ("options", "impedance k=0.25", "delta_vs_as_built", "nf_if_max_worst_db"), neg=True)
+    R.V("imp_gain", op, ("options", "impedance k=0.25", "delta_vs_as_built", "gain_100k_typ_db"), neg=True)
+    R.V("imp_fs", op, ("options", "impedance k=0.25", "delta_vs_as_built", "full_scale_at_antenna_port_shift_db"))
+    R.V("imp_floor_typ", op, ("options", "impedance k=0.25", "delta_vs_as_built", "floor_typ_db"), neg=True)
+    R.V("imp_floor_w", op, ("options", "impedance k=0.25", "delta_vs_as_built", "floor_worst_db"), neg=True)
+    R.V("imp_load", op, ("options", "impedance k=0.25", "amp_load_ohm_per_leg"), "{:.0f}")
+    R.V("ob_load", op, ("options", "as built", "amp_load_ohm_per_leg"), "{:.0f}")
+    R.V("g2_nf_w", op, ("options", "gain Rf x2", "delta_vs_as_built", "nf_100k_worst_db"), neg=True)
+    R.V("g2_fs", op, ("options", "gain Rf x2", "delta_vs_as_built", "full_scale_at_antenna_port_shift_db"), neg=True)
+    R.V("g05_nf_w", op, ("options", "gain Rf x0.5", "delta_vs_as_built", "nf_100k_worst_db"))
+    R.V("g05_fs", op, ("options", "gain Rf x0.5", "delta_vs_as_built", "full_scale_at_antenna_port_shift_db"))
+    R.V("cf2_ro", op, ("options", "alias Cf x2", "rolloff_if_max_vs_100k_db", "typ"), neg=True)
+    R.V("cf2_nf", op, ("options", "alias Cf x2", "delta_vs_as_built", "nf_if_max_worst_db"))
+    R.V("l2_ro", op, ("options", "alias L x2", "rolloff_if_max_vs_100k_db", "typ"), neg=True)
+    R.V("l2_nf", op, ("options", "alias L x2", "delta_vs_as_built", "nf_if_max_worst_db"))
+    R.V("en_typ", op, ("lt6232", "en_typ"), "{:.1f}", 1e9)
+    R.S("lt6232_sheet", R.get(op, ("lt6232", "sheet")), "options.json lt6232.sheet")
+    R.S("fw_commit", R.get(nz, ("fw_commit",))[:7], "noise.json fw_commit")
+
+
+# --------------------------------------------------------------------------------------------- charts
+def style(ax):
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.tick_params(labelsize=10)
+
+
+def save(fig, name):
+    fig.tight_layout()
+    fig.savefig(BUILD / name, dpi=170)
+    plt.close(fig)
+
+
+def write_csv(name, head, rows):
+    with open(BUILD / name, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(head)
+        w.writerows(rows)
+
+
+def chart_gain():
+    """Gain of the IF chain against frequency: typical, the envelope of the corner curves, the band and the fold bands."""
+    s = R.J("if_sim.json")["corners"]
+    f = np.array(s["typ"]["f"])
+    curves = np.array([s[k]["gain_db"] for k in s if k.startswith("c")])
+    fig, ax = plt.subplots(figsize=(11, 4.6))
+    ax.fill_between(f / 1e6, curves.min(0), curves.max(0), color=TEAL, alpha=0.25, label="corner envelope (tolerance, supply, 70 C)")
+    ax.plot(f / 1e6, s["typ"]["gain_db"], color=NAVY, lw=2, label="typical, 25 C")
+    ax.axvspan(float(F["if_min"]) / 1e3, float(F["ifmax"]), color=GREEN, alpha=0.08, label="IF band of the requirement")
+    ax.axvline(float(F["ifstr"]), color=GREY, ls=":", label="goal band edge")
+    ax.set_xscale("log")
+    ax.set_xlim(0.01, 30)
+    ax.set_ylim(-45, 20)
+    ax.set_xlabel("Frequency (MHz)", fontsize=10)
+    ax.set_ylabel("Gain re the mixer's V200 (dB)", fontsize=10)
+    ax.legend(fontsize=9, frameon=False, loc="lower left")
+    style(ax)
+    save(fig, "m_gain.png")
+
+
+def chart_floors():
+    """Integrated noise floor, 20 kHz to the band edge, for each decimator, typical and worst; the source split at the required rate."""
+    fig, (a, b) = plt.subplots(1, 2, figsize=(12.2, 4.6), gridspec_kw={"width_ratios": [1.3, 1]})
+    names = [("as-built FIR", "asb"), ("band-limited 2 MSPS", "b2"), ("band-limited 5 MSPS", "b5"), ("band-limited 8 MSPS", "b8")]
+    x = np.arange(len(names))
+    a.plot(x - 0.08, [float(F[f"fl_{t}_typ"]) for _, t in names], "o", ms=10, color=NAVY, label="typical")
+    a.plot(x + 0.08, [float(F[f"fl_{t}_wt"]) for _, t in names], "s", ms=10, color=RED, label="worst with the local temperature")
+    a.grid(axis="y", alpha=0.3)
+    a.set_xticks(x, [n.replace(" ", "\n", 1) if "band" in n else n for n, _ in names], fontsize=9)
+    a.set_xlim(-0.5, 3.5)
+    a.set_ylim(-80, -50)
+    a.set_ylabel("Noise floor, band integrated (dBFS)", fontsize=10)
+    a.legend(fontsize=9, frameon=False, loc="upper right")
+    style(a)
+    src = [("mixer", "mix"), ("IF stage", "if"), ("ADC", "adc")]
+    xs = np.arange(len(src))
+    b.plot(xs - 0.08, [float(F[f"fl_{k}_typ"]) for _, k in src], "o", ms=10, color=NAVY, label="typical")
+    b.plot(xs + 0.08, [float(F[f"fl_{k}_w"]) for _, k in src], "s", ms=10, color=RED, label="worst over tolerance")
+    b.grid(axis="y", alpha=0.3)
+    b.set_xlim(-0.5, 2.5)
+    b.set_xticks(xs, [n for n, _ in src], fontsize=10)
+    b.set_ylim(-90, -60)
+    b.set_ylabel("By source at the required rate (dBFS)", fontsize=10)
+    style(b)
+    save(fig, "m_floors.png")
+
+
+def chart_range():
+    r = R.J("range.json")
+    fig, ax = plt.subplots(figsize=(11, 4.6))
+    ramps = sorted(r["cases"]["typical"]["decimators"][DEC_B5]["ramps"], key=float)
+    x = [float(k) for k in ramps]
+    for case, col, ls in (("typical", NAVY, "-"), (WT, RED, "-")):
+        for dec, mk, lab in ((DEC_B5, "o", "band-limited 5 MSPS"), (DEC_ASB, "s", "as-built decimator")):
+            y = [r["cases"][case]["decimators"][dec]["ramps"][k]["quoted_range_m"] or np.nan for k in ramps]
+            ax.plot(x, y, color=col, ls=ls, marker=mk, alpha=1.0 if dec == DEC_B5 else 0.5, label=f"{'typical' if case == 'typical' else 'worst'}, {lab}")
+    ax.axhline(float(F["rg_lim"]), color=GREEN, ls="--", label="range placeholder of the targets")
+    ax.set_xscale("log")
+    ax.set_xticks(x, [f"{v:g}" for v in x])
+    ax.minorticks_off()
+    ax.set_ylim(0, 2000)
+    ax.set_xlabel("Ramp time (ms)", fontsize=10)
+    ax.set_ylabel("Range at the detection SNR (m)", fontsize=10)
+    ax.legend(fontsize=8.5, frameon=False, ncol=2, loc="upper left")
+    style(ax)
+    save(fig, "m_range.png")
+
+
+def chart_alias():
+    fig, ax = plt.subplots(figsize=(11, 4.4))
+    names = ["as-built FIR\n(2 MSPS)", "firmware repo's fir20.coe\n(2 MSPS)", "candidate, 59 taps\n(5 MSPS)", "candidate, 31 taps\n(8 MSPS)"]
+    vals = [float(F["asb_rej"]), float(F["fir20_rej2"]), float(F["cand_rej"]), float(F["cand8_rej"])]
+    ax.bar(names, vals, color=[RED, AMBER, GREEN, GREEN])
+    ax.axhline(float(F["need_nc"]), color=NAVY, ls="--", label="required at 5 MSPS, no credit for the analog roll-off")
+    ax.axhline(float(F["need_cr_typ"]), color=TEAL, ls="--", label="with the credit, typical")
+    ax.axhline(float(F["need_cr_w"]), color=GREY, ls="--", label="with the credit, worst corner")
+    ax.axhline(0, color="black", lw=0.8)
+    ax.set_ylabel("Stop-band rejection (dB)", fontsize=10)
+    ax.legend(fontsize=9, frameon=False, loc="upper left")
+    style(ax)
+    save(fig, "m_alias.png")
+
+
+def chart_headroom():
+    h = R.J("headroom.json")
+    fig, ax = plt.subplots(figsize=(11, 4.4))
+    for case, col, lab in (("typical", NAVY, "typical"), (W, RED, "worst (highest gain, highest TX power)")):
+        rr = h["cases"][case]["returns"]
+        ax.plot([r["range_m"] for r in rr], [r["headroom_db"] for r in rr], marker="o", color=col, label=lab)
+    ax.axhline(0, color="black", lw=1)
+    ax.set_xscale("log")
+    ax.set_xlabel(f"Range of a {F['rcs']} square metre target (m)", fontsize=10)
+    ax.set_ylabel("Headroom below ADC full scale (dB)", fontsize=10)
+    ax.legend(fontsize=9, frameon=False)
+    style(ax)
+    save(fig, "m_headroom.png")
+
+
+def chart_options():
+    o = R.J("options.json")["options"]
+    names = [("impedance k=0.25", "network impedance x0.25"), ("impedance k=0.5", "network impedance x0.5"), ("gain Rf x2", "gain +6 dB"),
+             ("gain Rf x0.5", "gain -6 dB"), ("alias Cf x2", "alias Cf x2"), ("alias L x2", "alias L x2")]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(12.2, 4.4))
+    y = np.arange(len(names))
+    a.barh(y, [o[k]["delta_vs_as_built"]["nf_100k_worst_db"] for k, _ in names], color=TEAL)
+    a.set_yticks(y, [n for _, n in names], fontsize=9)
+    a.set_xlabel("Change of the worst noise figure at 100 kHz (dB)", fontsize=10)
+    a.axvline(0, color="black", lw=0.8)
+    a.invert_yaxis()
+    style(a)
+    b.barh(y, [o[k]["delta_vs_as_built"]["gain_if_max_typ_db"] - o[k]["delta_vs_as_built"]["gain_100k_typ_db"] for k, _ in names], color=AMBER)
+    b.set_yticks(y, [])
+    b.set_xlabel("Change of the roll-off from 100 kHz to the band edge (dB)", fontsize=10)
+    b.axvline(0, color="black", lw=0.8)
+    b.invert_yaxis()
+    style(b)
+    save(fig, "m_options.png")
+
+
+def chart_system(marks, status, legend):
+    """The receive path from the mixer to the decimated output as one diagram: parts (refdes), the typical figure on each link and the
+    bottom-line row numbers where the findings sit."""
+    fig, ax = plt.subplots(figsize=(13.0, 4.2))
+    ax.set_xlim(0, 13)
+    ax.set_ylim(0.6, 5.4)
+    ax.axis("off")
+
+    def box(key, x, y, w, title, ref):
+        ax.add_patch(FancyBboxPatch((x - w / 2, y - 0.4), w, 0.8, boxstyle="round,pad=0.02,rounding_size=0.08", fc="#f4f6fa", ec=NAVY, lw=1.6))
+        ax.text(x, y + 0.13, title, ha="center", va="center", fontsize=10, weight="bold", color=NAVY)
+        ax.text(x, y - 0.17, ref, ha="center", va="center", fontsize=8.6, color="#333333")
+        for k, n in enumerate(marks.get(key, [])):
+            cx, cy = x + w / 2 - 0.05 - 0.32 * k, y + 0.55
+            ax.add_patch(Circle((cx, cy), 0.15, color=STATUS_COL[status[n]], zorder=5))
+            ax.text(cx, cy, str(n), ha="center", va="center", fontsize=9, color="white", weight="bold", zorder=6)
+
+    def arrow(x0, x1, y, label=""):
+        ax.annotate("", xy=(x1, y), xytext=(x0, y), arrowprops=dict(arrowstyle="-|>", color="#222222", lw=1.2))
+        if label:
+            ax.text((x0 + x1) / 2, y - 0.5, label, ha="center", va="top", fontsize=8.6, color="#222222")
+
+    y = 3.9
+    ax.text(0.1, 5.15, "Receive path 1 (path 2 the same): from the mixer output to the decimated samples", fontsize=10, weight="bold", color=NAVY)
+    box("mixer", 0.95, y, 1.6, "Mixer", "U29, pull-ups R51-R54")
+    box("net", 3.15, y, 2.1, "IF filter", "L12-L15, C9 C13 C16 C36-C38")
+    box("amp", 5.65, y, 1.7, "IF amplifier", "U45, R26-R31, C33-C40")
+    box("adc", 8.0, y, 1.6, "ADC", "U8, 40 MSPS")
+    box("fir", 10.15, y, 1.7, "Decimator", "FPGA U30, FIR")
+    box("out", 12.15, y, 1.4, "Output", "to the host")
+    arrow(1.75, 2.2, y)
+    arrow(4.1, 4.8, y)
+    arrow(6.5, 7.2, y)
+    arrow(8.8, 9.3, y)
+    arrow(11.0, 11.45, y)
+    for x, lines in ((3.15, [f"corners {F['f3lo']} kHz, {F['f3hi']} MHz", f"{F['ro_typ']} dB down at {F['ifmax']} MHz"]),
+                     (5.65, [f"gain {F['g100_typ']} dB at 100 kHz", f"noise figure {F['nf100_typ']} dB"]),
+                     (8.0, [f"common mode {F['cm_lo']} to {F['cm_hi']} V", f"floor {F['fl_b5_typ']} dBFS band-limited"]),
+                     (10.15, [f"as built {F['fs_asb']} MSPS", f"needed {F['fs_req']} MSPS"])):
+        for k, t in enumerate(lines):
+            ax.text(x, y - 0.68 - 0.3 * k, t, ha="center", fontsize=8.8, color="#222222")
+    for i, (n, text) in enumerate(legend):
+        cx, cy = 0.15 + (i % 3) * 4.35, 2.15 - (i // 3) * 0.32
+        ax.add_patch(Circle((cx + 0.1, cy), 0.1, color=STATUS_COL[status[n]]))
+        ax.text(cx + 0.1, cy, str(n), ha="center", va="center", fontsize=7.5, color="white", weight="bold")
+        ax.text(cx + 0.28, cy, text, va="center", fontsize=8.6, color="#333333")
+    fig.tight_layout(pad=0.2)
+    fig.savefig(BUILD / "if_chain.png", dpi=170)
+    plt.close(fig)
+
+
+# --------------------------------------------------------------------------------------------- calculation diagrams (methods)
+def diagrams():
+    block_diagram(BUILD / "m_calc_response.png", [
+        ("Inputs", ["Netlist values of L12 to L15, C9 C16 C37 C38, C13 C36, R26 R28 R31 R38, R29 R30 R39 R40, C33 C34 C39 C40, the pull-ups R51 to R54",
+                    "Mixer output: current source, leg resistance in parallel with the pull-up; reference V200 (the mixer's voltage into 200 ohm)",
+                    f"U45 (LT6232) vendor model; ADC input network of U8; tolerances, temperature {F['t_cold']} to {F['t_hot']} C"]),
+        ("Calculation", ["LTspice AC from 1 kHz to 100 MHz at the typical values and at every corner the search found",
+                         "A second method: a nodal solve of the same circuit with a single-pole amplifier (tests)",
+                         "Every sign combination of the tolerances searched, not assumed"]),
+        ("Values used", [f"Gain {F['g100_typ']} dB at 100 kHz ({F['g100_lo']} to {F['g100_hi']} dB over the corners)",
+                         f"{F['g1m_typ']} dB at 1 MHz; {F['gmax_typ']} dB at {F['ifmax']} MHz ({F['gmax_lo']} to {F['gmax_hi']})",
+                         f"Corners at {F['f3lo']} kHz and {F['f3hi']} MHz; pin common mode {F['cm_lo']} to {F['cm_hi']} V"])])
+    block_diagram(BUILD / "m_calc_noise.png", [
+        ("Inputs", [f"Mixer chain at V200: {F['mix_nv']} nV per root hertz typical ({F['mix_nv_lo']} to {F['mix_nv_hi']} over the corners), from the RF chain analysis",
+                    f"IF stage: {F['if_nv']} nV (resistor and amplifier noise, LTspice)", f"ADC: {F['adc_nv']} nV re V200 ({F['pin_noise_nv']} nV at the pins, its SNR)",
+                    "Firmware FIR: the coefficient file of the as-built commit"]),
+        ("Calculation", ["Sum of powers at V200, one-sided; noise figure = both sidebands counted as in the RF chain analysis",
+                         "Floor at the ADC output = noise through the analog gain, the ADC's flat noise, then the decimator's fold",
+                         "Fold factor from the coefficient file: images of the noise over a band-limited decimator"]),
+        ("Values used", [f"Noise figure {F['nf100_typ']} dB typical, {F['nf100_w']} worst at 100 kHz; mixer chain alone {F['nfc_typ']} / {F['nfc_w']} dB",
+                         f"Floor {F['fl_asb_typ']} dBFS as built, {F['fl_b5_typ']} dBFS band-limited at {F['fs_req']} MSPS (typical)",
+                         f"Fold factor {F['fold100']} dB at 100 kHz, {F['fold900']} dB at 900 kHz"])])
+    block_diagram(BUILD / "m_calc_range.png", [
+        ("Inputs", [f"Chirp {F['bw_mhz']} MHz in {F['ramp_ms']} ms; antennas {F['ant_gain']} dBi each; cross-section {F['rcs']} square metre; detection SNR {F['snr_det']} dB",
+                    f"TX power {F['txr_typ']} dBm typical, {F['txr_w']} worst, {F['txr_wt']} hot (RF chain analysis); noise figure from the noise method",
+                    f"Losses {F['loss_tot']} dB: Hann window {F['loss_hann']}, scalloping {F['loss_scal']}; atmosphere, polarisation: none taken"]),
+        ("Calculation", ["Received power from the radar equation at the carrier; floor = thermal density + noise figure at the beat frequency",
+                         "Range = the largest where the SNR at its beat frequency stays above the detection SNR",
+                         "Cut at the band top of the decimator: a beat above the alias limit is never quoted as range"]),
+        ("Values used", [f"Band-limited: {F['rg_b5_typ']} m typical, {F['rg_b5_wt']} m worst with the local temperature",
+                         f"As built: {F['rg_asb_typ']} m typical (cut at the band top), {F['rg_asb_wt']} m worst",
+                         f"At the required TX power, worst: {F['rg_req_b5']} m band-limited"])])
+    block_diagram(BUILD / "m_calc_alias.png", [
+        ("Inputs", [f"Output rate {F['fs_req']} MSPS (as built {F['fs_asb']}); band to {F['ifmax']} MHz; alias limit from the rate",
+                    f"Allowance {F['allow_db']} dB of added noise (the user's); analog gain at each image band from the IF response",
+                    f"Firmware filter: {F['asb_taps']} taps, decimate {F['asb_dec']} (coefficient file of commit {F['fw_commit']})"]),
+        ("Calculation", ["Required stop band = rejection that holds the folded noise of all image bands to the allowance, with and without credit for the analog roll-off",
+                         "Each filter: passband ripple and droop, stop-band rejection over the image bands, excess noise",
+                         "Least-squares low-pass candidates with 16-bit coefficients"]),
+        ("Values used", [f"Required {F['need_nc']} dB (no credit), {F['need_cr_typ']} typical and {F['need_cr_w']} worst with credit",
+                         f"As built {F['asb_rej']} dB; candidate {F['cand_rej']} dB with {F['cand_taps']} taps",
+                         f"Buck tone {F['buck_lo']} to {F['buck_hi']} MHz lands in band"])])
+    block_diagram(BUILD / "m_calc_headroom.png", [
+        ("Inputs", [f"ADC full scale one volt peak per side; IF gain curve and the highest-gain corner",
+                    f"Receive gain to the mixer output and TX power per case from the RF chain analysis; antennas {F['ant_gain']} dBi",
+                    f"Return of a {F['rcs']} square metre target at {F['hr_range']} m and beyond; leakage at {F['iso_ph']} dB isolation (placeholder)"]),
+        ("Calculation", ["Power at the antenna port that fills the converter = full scale less the gain to the pins, at each beat frequency",
+                         "Return and leakage levels through the same gain, in dB below full scale",
+                         "Isolation for full scale = TX power less the leakage the converter can take"]),
+        ("Values used", [f"Full scale at the antenna port {F['fs_typ']} dBm typical, {F['fs_w']} dBm worst",
+                         f"Headroom at {F['hr_range']} m {F['hr10_typ']} dB typical, {F['hr10_w']} dB worst",
+                         f"Leakage {F['leak_typ']} / {F['leak_w']} dBFS; isolation for full scale {F['isoneed_typ']} / {F['isoneed_w']} dB"])])
+    block_diagram(BUILD / "m_calc_options.png", [
+        ("Inputs", ["The same nodal model with its own noise solve (pull-up, input, feedback and series resistors; amplifier voltage and current noise)",
+                    f"Amplifier noise from the datasheet ({F['lt6232_sheet']}): {F['en_typ']} nV per root hertz typical"]),
+        ("Variants", ["Network impedance scaled with the capacitors the other way, so the corners stay",
+                      "Feedback resistor scaled for gain; alias capacitors and inductors scaled for the roll-off",
+                      "Each variant's tolerance envelope searched again"]),
+        ("Deltas against the as-built row", [f"Impedance x{F['k_imp']}: noise figure {F['imp_nf_typ']} dB lower typical, {F['imp_nf_w']} dB worst at 100 kHz",
+                                             f"Gain x2: {F['g2_fs']} dB less headroom, {F['g2_nf_w']} dB lower noise figure",
+                                             f"Alias capacitors x2: {F['cf2_ro']} dB roll-off at the band edge against {F['ob_ro']} dB"])])
+
+
+# --------------------------------------------------------------------------------------------- tables
+def tables():
+    nz, dc, op, rg = (R.J(n) for n in ("noise.json", "decimator.json", "options.json", "range.json"))
+    ic = R.J("if_chain.json")
+    write_csv("gain.csv", ["Frequency", "Typical (dB)", "Lowest corner (dB)", "Highest corner (dB)"],
+              [[lab, f"{ic['probes'][k]['typ_db']:.1f}", f"{ic['probes'][k]['worst_lo_db']:.1f}", f"{ic['probes'][k]['worst_hi_db']:.1f}"]
+               for k, lab in (("100 kHz", "100 kHz"), ("1 MHz", "1 MHz"), ("if_max", f"{F['ifmax']} MHz (requirement)"),
+                              ("if_max_stretch", f"{F['ifstr']} MHz (goal)"))])
+    rows = []
+    for ck, lab in ((T, "typical"), (W, "worst over tolerance"), (WT, "worst with the local temperature")):
+        for key, nm in ((A_ASB, "as-built FIR"), (A_B2, "band-limited, 2 MSPS"), (A_B5, "band-limited, 5 MSPS"), (A_B8, "band-limited, 8 MSPS")):
+            fl = nz["floors"][ck][key]["band_integrated_dbfs"]
+            rows.append([lab, nm, f"{fl['mixer']:.1f}", f"{fl['IF stage']:.1f}", f"{fl['ADC']:.1f}", f"{fl['total']:.1f}"])
+    write_csv("floors.csv", ["Case", "Decimator", "Mixer (dBFS)", "IF stage (dBFS)", "ADC (dBFS)", "Total (dBFS)"], rows)
+    rows = []
+    for ck, lab in (("typical", "typical"), (W, "worst over tolerance"), (WT, "worst with the local temperature")):
+        c = rg["cases"][ck]
+        for dec, nm in ((DEC_ASB, "as built, 2 MSPS"), (DEC_B5, "band-limited, 5 MSPS"), (DEC_B8, "band-limited, 8 MSPS")):
+            d = c["decimators"][dec]["ramps"]["1"]
+            rows.append([lab, f"{c['tx_dbm']:.1f}", nm, r10(d["quoted_range_m"] or 0) if d["quoted_range_m"] else "none", f"{d['snr_at_band_top_db']:.0f}",
+                         d["limited_by"].split(" (")[0]])
+    write_csv("ranges.csv", ["Case", "TX power (dBm)", "Decimator", "Range, 1 ms ramp (m)", "SNR at the band top (dB)", "Limited by"], rows)
+    rows = []
+    for k, v in dc["filters"].items():
+        m = v["metrics"]
+        rows.append([k.replace("fir_hpf_400khz_gain16, ", ""), v["rate"], f"{v['taps']}", f"{m['pass_ripple_db']:.2f}", f"{m['pass_droop_at_w_db']:.2f}",
+                     f"{m['stop_rejection_db']:.1f}", f"{v['excess_noise_db']['typical']['integrated_db']:.2f}",
+                     "yes" if v["meets_credit_requirement"] else "no"])
+    write_csv("filters.csv", ["Filter", "Rate", "Taps", "Ripple (dB)", "Droop at the edge (dB)", "Stop band (dB)", "Excess noise (dB)", "Meets the requirement"], rows)
+    rows = []
+    for k, v in op["options"].items():
+        if k == "as built":
+            continue
+        d = v["delta_vs_as_built"]
+        rows.append([k, f"{d['gain_100k_typ_db']:+.1f}", f"{d['nf_100k_typ_db']:+.1f}", f"{d['nf_100k_worst_db']:+.1f}", f"{d['nf_if_max_worst_db']:+.1f}",
+                     f"{d['floor_worst_db']:+.1f}", f"{d['full_scale_at_antenna_port_shift_db']:+.1f}"])
+    write_csv("options.csv", ["Option", "Gain 100 kHz (dB)", "NF 100 kHz typ (dB)", "NF 100 kHz worst (dB)", "NF band edge worst (dB)", "Floor worst (dB)",
+                              "Full scale at the port (dB)"], rows)
+    rows = []
+    for r_ in dc["tones"]["rows"]:
+        if r_["harmonic"] != 1:
+            continue
+        rt = r_["rates"]
+        rows.append([r_["case"], f"{r_['f_hz'] / 1e6:.2f}", f"{r_['analog_gain_db']:.1f}", f"{rt['as built 2 MSPS']['lands_hz'] / 1e6:.2f}",
+                     "yes" if rt["as built 2 MSPS"]["in_band"] else "no", f"{rt['required 5 MSPS']['lands_hz'] / 1e6:.2f}",
+                     "yes" if rt["required 5 MSPS"]["in_band"] else "no"])
+    write_csv("tones.csv", ["Tone", "Frequency (MHz)", "Analog gain (dB)", "Lands at 2 MSPS (MHz)", "In band", "Lands at 5 MSPS (MHz)", "In band"], rows)
+    h = R.J("headroom.json")["cases"]
+    write_csv("headroom.csv", ["Range (m)", "Headroom typical (dB)", "Headroom worst (dB)"],
+              [[f"{a['range_m']:.0f}", f"{a['headroom_db']:.1f}", f"{b['headroom_db']:.1f}"] for a, b in zip(h["typical"]["returns"], h[W]["returns"])])
+
+
+# --------------------------------------------------------------------------------------------- the deck
+CHECK_MARKS = {"net": ["flat"], "amp": ["imp", "nf"], "adc": ["cm", "settle", "headroom", "leak"], "fir": ["decim", "rate", "floor", "buck"],
+               "out": ["range", "nyq"]}
+LEGEND = [("decim", "Decimator rejection"), ("flat", "IF flatness"), ("headroom", "Headroom at the ADC"), ("leak", "TX leakage at the ADC"),
+          ("range", "Range to set"), ("imp", "IF network impedance"), ("buck", "Buck tone in band"), ("settle", "ADC settling"),
+          ("nf", "Receive noise figure (information)")]
+
+
+def system_hook(rows: dict, status: dict) -> None:
+    legend = []
+    seen = set()
+    for cid, text in LEGEND:
+        n = rows[cid]
+        if n not in seen:
+            seen.add(n)
+            legend.append((n, text))
+    chart_system({part: sorted({rows[c] for c in ids}) for part, ids in CHECK_MARKS.items()}, status, legend)
+
+
+def main():
+    BUILD.mkdir(exist_ok=True)
+    facts()
+    chart_gain(), chart_floors(), chart_range(), chart_alias(), chart_headroom(), chart_options()
+    tables()
+    diagrams()
+    R.write_sources(BUILD / "facts_sources.csv")
+    (BUILD / "facts.json").write_text(json.dumps({k: str(v) for k, v in F.items()}, indent=1))
+    try:
+        deck, builder = deckkit.write_deck(HERE, hooks={"system": system_hook})
+    except deckkit.DeckError as e:
+        raise SystemExit(f"34_if_adc: review.yaml: {e}")
+    F["n_slides"] = str(len(deck["slides"]))
+    (BUILD / "facts.json").write_text(json.dumps({k: str(v) for k, v in F.items()}, indent=1))
+    print(f"34_if_adc: {len(deck['slides'])} slides, {len(F)} facts; build/sources.csv")
+
+
+if __name__ == "__main__":
+    main()

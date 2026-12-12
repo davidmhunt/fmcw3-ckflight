@@ -1,0 +1,127 @@
+---
+title: "IF chain and ADC of the FMCW3 2-RX radar board: response, noise, aliasing, headroom and range"
+---
+
+# 1. Summary
+
+This report checks the receive path of the 2-RX board (`kicad/`) from the mixer output to the decimated samples: the IF
+response, the noise of the IF amplifier and the converter against the mixer's, what aliases into the output band, the
+headroom at the converter, and the range the thermal floor allows for the required chirp. Every check gives its typical
+value and its worst case over tolerance, supply and the ambient of {{fact:t_cold}} to {{fact:t_hot}} C, and is judged at the
+worst case. The converter's amplifier U45 is rated to the ambient maximum, so the worst case with the local temperature equals
+the worst case over tolerance. The 1-RX board is shelved and is not covered. Nothing under `kicad/` was changed: a change a
+check wants is a row of `docs/findings.md` with its options, and the choice is yours.
+
+**The answer.** The analog chain does what its parts say; the as-built decimator and the output rate do not meet the
+requirements, and three quantities rest on a number only you can set.
+
+- **Decimator (REQ-10).** The firmware's {{fact:asb_taps}}-tap filter (decimate {{fact:asb_dec}}) rejects {{fact:asb_rej}} dB
+  over its image bands where {{fact:need_nc}} dB is needed at {{fact:fs_req}} MSPS ({{fact:need_cr_typ}} dB typical and
+  {{fact:need_cr_w}} dB worst with credit for the analog roll-off). Its integrated floor is {{fact:excess_typ}} dB (typical) to
+  {{fact:excess_w}} dB (worst) above a band-limited decimator at the same rate. A {{fact:cand_taps}}-tap low-pass gives
+  {{fact:cand_rej}} dB with {{fact:cand_ripple}} dB ripple. The firmware repository's own `fir20.coe` is not usable at the
+  required rate (passband ripple {{fact:fir20_ripple}} dB). Gap.
+- **Output rate (REQ-03).** {{fact:fs_asb}} MSPS as built, {{fact:fs_req}} required; the as-built Nyquist frequency is
+  {{fact:nyq_asb}} MHz, under the {{fact:ifmax}} MHz IF band. Gap.
+- **IF flatness (REQ-02).** The gain is {{fact:g100_typ}} dB at 100 kHz ({{fact:g100_lo}} to {{fact:g100_hi}} over the corners),
+  {{fact:gmax_typ}} dB at {{fact:ifmax}} MHz: {{fact:ro_typ}} dB down. The spread over the band is {{fact:flat_typ}} dB typical
+  and {{fact:flat_lo}} dB at the low corner against {{fact:flat_lim}} dB peak to peak. Gap; the shape can be equalised in
+  firmware, the corner spread cannot.
+- **Headroom.** Full scale is reached by {{fact:fs_typ}} dBm at the antenna port typical and {{fact:fs_w}} dBm at the
+  highest-gain corner. A one square metre target at {{fact:hr_range}} m has {{fact:hr10_typ}} dB of headroom typical and
+  {{fact:hr10_w}} dB at the worst case. The TX leakage at {{fact:iso_ph}} dB of isolation (a placeholder) is
+  {{fact:leak_typ}} dBFS typical and {{fact:leak_w}} dBFS worst: full scale needs {{fact:isoneed_typ}} to {{fact:isoneed_w}} dB.
+  Both are Gap.
+- **Noise.** The receive noise figure at 100 kHz is {{fact:nf100_typ}} dB typical, {{fact:nf100_w}} dB worst (the mixer chain
+  alone {{fact:nfc_typ}} and {{fact:nfc_w}} dB); the IF stage and converter add {{fact:nfadd_typ}} dB typical. The uncertainty
+  is about one decibel (the IF stage is that far under LTspice in the second method). The band-limited floor is
+  {{fact:fl_b5_typ}} dBFS typical and {{fact:fl_b5_wt}} dBFS worst at the required rate, integrated over the band.
+- **Range.** With the required chirp ({{fact:bw_mhz}} MHz in {{fact:ramp_ms}} ms), antennas of {{fact:ant_gain}} dBi and a
+  {{fact:rcs}} square metre target the band-limited decimator allows {{fact:rg_b5_typ}} m typical and {{fact:rg_b5_wt}} m worst;
+  the as-built decimator is cut at {{fact:rg_asb_typ}} m by its band top. The range requirement is open: the placeholder is
+  {{fact:rg_lim}} m, which at this ramp has a beat above the alias limit (it needs {{fact:ramp_min}} ms).
+- **Open.** The buck tone at {{fact:buck_lo}} to {{fact:buck_hi}} MHz is in the output band at both rates and no decimator
+  removes it; its amplitude is the supply-spur analysis's. The converter's sampling switch resistance is on no sheet: the
+  settling residual is {{fact:settle_keep}} to {{fact:settle_reset}} LSB at {{fact:ron_nom}} ohm and {{fact:settle_r200}} LSB at
+  {{fact:ron_high}} ohm.
+
+Within the converter's range: the common mode is {{fact:cm_lo}} to {{fact:cm_hi}} V against {{fact:cm_lim_lo}} to
+{{fact:cm_lim_hi}} V, and the IF band is under the Nyquist frequency at the required rate.
+
+![The receive path with its findings](build/if_chain.png)
+
+# 2. Method
+
+Each evaluation runs alone (README.md): the IF model (LTspice AC and noise of the netlist's parts, a nodal solve as the second
+method, every tolerance sign combination searched), the noise sums, the decimator study from the firmware's coefficient file
+(commit {{fact:fw_commit}}), the radar equation for the range, the headroom at full scale, and the options. The model is checked
+against the nodal solve to {{fact:model_vs_analytic}} dB to 1 MHz and {{fact:model_vs_analytic_max}} dB to the goal band edge.
+No anchor is a measurement of this board; the bring-up list names the readings that settle each.
+
+# 3. Results
+
+## 3.1 IF response
+
+{{table:gain.csv}}
+
+![Gain against frequency](build/m_gain.png)
+
+Corners at {{fact:f3lo}} kHz and {{fact:f3hi}} MHz. Over the band the gain stays within two decibels only to
+{{fact:within_typ}} MHz typical ({{fact:within_lo}} kHz at the low corner).
+
+## 3.2 Noise
+
+{{table:floors.csv}}
+
+![The floor for each decimator](build/m_floors.png)
+
+At the mixer's reference the sources are {{fact:mix_nv}} nV per root hertz (mixer chain, {{fact:mix_nv_lo}} to
+{{fact:mix_nv_hi}} over the corners), {{fact:if_nv}} nV (IF stage) and {{fact:adc_nv}} nV (converter). The fold factor of the
+as-built filter is {{fact:fold100}} dB at 100 kHz and {{fact:fold900}} dB at 900 kHz.
+
+## 3.3 Range
+
+{{table:ranges.csv}}
+
+![Range against ramp time](build/m_range.png)
+
+Losses: Hann window {{fact:loss_hann}} dB and scalloping {{fact:loss_scal}} dB ({{fact:loss_tot}} dB in all); atmosphere and
+polarisation are taken as zero. Phase noise on the leakage is not in the floor: the phase-noise analysis adds it.
+
+## 3.4 Aliasing and the decimator
+
+{{table:filters.csv}}
+
+![Stop band against the requirement](build/m_alias.png)
+
+{{table:tones.csv}}
+
+## 3.5 Headroom
+
+{{table:headroom.csv}}
+
+![Headroom against range](build/m_headroom.png)
+
+## 3.6 Options (evaluated, not applied)
+
+{{table:options.csv}}
+
+![The options against the as-built row](build/m_options.png)
+
+Scaling the IF network impedance to {{fact:k_imp}} lowers the worst noise figure at 100 kHz by {{fact:imp_nf_w}} dB, costs
+{{fact:imp_gain}} dB of gain and moves full scale at the antenna port by {{fact:imp_fs}} dB. Doubling the gain costs
+{{fact:g2_fs}} dB of headroom for {{fact:g2_nf_w}} dB of noise figure. The alias capacitors and inductors steepen the roll-off
+({{fact:cf2_ro}} dB against {{fact:ob_ro}} dB at the band edge) and worsen the flatness; the decimator is the place for alias
+rejection.
+
+# 4. What this analysis cannot show
+
+The converter's sampling switch and its charge state (bench or vendor); the mixer's DC offset and LO self-mixing product
+(bench); compression ahead of the converter (the RF chain analysis); channel gain mismatch beyond the corner spread;
+the buck tone's amplitude (supply-spur analysis); the amplifier's gain-bandwidth at 3.3 V and the inductors' value against
+temperature and current (not on their sheets). Each is a row of `docs/findings.md`.
+
+# 5. Reproducing
+
+`./run tools/build_report.py analysis/34_if_adc` builds this report and the deck from the stored results; README.md
+(step nine of the directive) names the command that reruns the models.
