@@ -15,10 +15,23 @@ ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "analysis" / "35_supply_noise"
 sys.path.insert(0, str(ROOT / "tools"))
 
-# {refdes: {"value": text, "mpn": text}}: what the model depends on (fill in; only the keys given are compared)
-EXPECTED = {}
+# {refdes: {"value": text, "mpn": text}}: what the model depends on (only the keys given are compared)
+EXPECTED = {
+    "U7": {"mpn": "TLV172IDCKT"}, "R5": {"value": "4.7k"}, "R6": {"value": "4.7k"}, "R7": {"value": "0"}, "C29": {"value": "DNP"},
+    "R28": {"value": "1k"}, "R30": {"value": "10k"}, "U45": {"mpn": "LT6232CGN#PBF"},
+    **{r: {"value": "49.9"} for r in ("R51", "R52", "R53", "R54")},
+    "U21": {"mpn": "TPS7A4901DGNR"}, "U22": {"mpn": "LD39200DPUR"}, "U24": {"mpn": "LD39200DPUR"}, "U25": {"mpn": "LD39200PU33R"},
+    "U20": {"mpn": "LP5907MFX-3.0/NOPB"}, "U39": {"mpn": "LP5907MFX-3.0/NOPB"}, "U8": {"value": "LTC2292"},
+    "FB4": {"mpn": "BLM18KG221SN1D"}, "FB13": {"mpn": "BLM18PG181SN1D"},
+}
 # the nets the model depends on: {net name: [(refdes, pin), ...]} (each pin is on that net)
-EXPECTED_NETS = {}
+EXPECTED_NETS = {
+    "/10V": [("U7", "5")],                                  # the tune-line amplifier's positive supply
+    "Net-(U10-VTUNE)": [("R7", "1"), ("U10", "22")],        # the VCO's tune pin: R7 (0 ohm) from U7's output
+    "Net-(R6-Pad1)": [("R7", "2"), ("U7", "4"), ("R6", "1")],   # U7's output (pin 4) and the feedback resistor R6
+    "Net-(U1-CP)": [("U7", "1")],                           # the charge-pump node on U7's + input
+    "/mixer/5VF": [("R51", "2")],                           # a pull-up's supply end (the other three are checked on the net by the step 3 test)
+}
 
 
 def _netlist():
@@ -28,7 +41,6 @@ def _netlist():
     return mod.read()
 
 
-@pytest.mark.skip(reason="stub: list the refdes, values and nets the model depends on in EXPECTED and EXPECTED_NETS")
 def test_the_model_depends_on_the_netlist_and_fails_when_it_differs():
     nl = _netlist()
     for ref, want in EXPECTED.items():
@@ -39,6 +51,21 @@ def test_the_model_depends_on_the_netlist_and_fails_when_it_differs():
         assert net in nl.nets, f"net {net} is not in the netlist export"
         for ref, pin in pins:
             assert (ref, pin) in nl.nets[net], f"{ref} pin {pin} is not on {net}"
+
+
+def test_there_is_no_filter_after_u7_and_the_model_relies_on_it():
+    """The effects model takes U7's output as the tune pin's voltage with nothing between them: U7's output (pin 4) reaches U10's tune pin (pin 22)
+    through R7 (0 ohm) alone, and C29, the only part that could make a filter on that pin, is not fitted. A fitted C29 or a non-zero R7 makes the
+    model (effects.py, `tune`) overestimate the ripple at the tune pin, and this test fails first."""
+    nl = _netlist()
+    assert nl.comps["R7"]["value"] == "0" and nl.comps["C29"]["value"] == "DNP"
+    out, tune = nl.byref["U7"]["4"], nl.byref["U10"]["22"]
+    assert nl.byref["R7"]["2"] == out and nl.byref["R7"]["1"] == tune
+    # nothing else is on either of the two nets but R6 (the feedback) and C29 (not fitted) on the tune side: no other filter part
+    assert {r for r, _ in nl.nets[out]} == {"U7", "R6", "R7"}
+    assert {r for r, _ in nl.nets[tune]} == {"R7", "U10", "C29"}
+    # a part marked DNP is not in the bill: the export value says so, and the model's gain uses R5 and R6 only
+    assert [r for r, c in nl.comps.items() if c["value"] == "DNP" and any(rr == r for rr, _ in nl.nets[tune])] == ["C29"]
 
 
 SOURCES = FOLDER / "sim" / "sources.json"
@@ -119,8 +146,20 @@ def test_step1_input_ripple_charge_balance_by_hand():
 PATHS_JSON = FOLDER / "sim" / "paths.json"
 
 
+# The vendor files of the path and load-step models (gitignored, fetched by tools/fetch_sources.py): the 10 nF capacitor's S-parameters and the two
+# bead models. Without them (a clean clone) the tests that solve the networks skip with this message; with them they never skip.
+VENDOR_FILES = ("murata/grm1555c1h103je01d.s2p", "murata/blm18pg181sn1d.mod", "murata/blm18kg221sn1d.mod")
+
+
+def _require_vendor_files():
+    missing = [p for p in VENDOR_FILES if not (ROOT / "datasheets" / "files" / p).exists()]
+    if missing:
+        pytest.skip(f"vendor model files missing under datasheets/files/ ({', '.join(missing)}): run ./run tools/fetch_sources.py")
+
+
 @pytest.fixture(scope="module")
 def paths_mod():
+    _require_vendor_files()
     for p in (ROOT / "analysis" / "31_power", ROOT / "analysis" / "20_adc_2rx_apply", FOLDER):
         sys.path.insert(0, str(p))
     import paths
@@ -481,9 +520,10 @@ def test_step3_adc_and_ifamp_levels_by_hand(eff_mod, effects):
     curve = {1e5: 78.0, 1e6: 58.0}                                     # LT6232 p13, positive supply
     psrr = curve[1e5] + (curve[1e6] - curve[1e5]) * (math.log10(f) - 5)  # straight between the two readings (f between 100 kHz and 1 MHz)
     if 1e5 < f < 1e6:
-        # worst: the 5 dB reading error of the graph and the gain-bandwidth spread 20 log10(215 / 150) of the sheet's p7 table
-        assert r["psrr_match_db"] == pytest.approx(psrr - 5.0 - 20 * math.log10(215.0 / 150.0), abs=0.05)
-        assert effects["inputs"]["lt_worst_shift_db"] == pytest.approx(5.0 + 20 * math.log10(215.0 / 150.0), abs=1e-9)
+        # worst: the 5 dB reading error of the graph, the gain-bandwidth spread 20 log10(215 / 150) of the sheet's p7 table and the 6 dB
+        # (20 log10 2) of two amplifiers whose rejection errors at the frequency are equal and of opposite sign
+        assert r["psrr_match_db"] == pytest.approx(psrr - 5.0 - 20 * math.log10(215.0 / 150.0) - 20 * math.log10(2.0), abs=0.05)
+        assert effects["inputs"]["lt_worst_shift_db"] == pytest.approx(5.0 + 20 * math.log10(215.0 / 150.0) + 20 * math.log10(2.0), abs=1e-9)
     v_out = r["v_ripple_v"] * 10 ** (-r["psrr_match_db"] / 20) * 11.0
     assert r["v_pins_v"] == pytest.approx(v_out, rel=1e-9)
     assert r["level_dbfs"] == pytest.approx(20 * math.log10(v_out), abs=1e-6)
@@ -508,18 +548,68 @@ def test_step3_mixer_pull_up_path_against_a_direct_nodal_solve(eff_mod, effects)
 
 def test_step3_worst_is_never_below_typical_and_limits_stay_open(effects):
     for name, e in effects["effects"].items():
-        key = {"clock": "v_ripple_v", "vco": "spur_dbfs", "tune": "spur_dbfs"}.get(name, "level_dbfs")
+        # the level the checks compare (at the antenna port): the worst of a case is never below the typical, and the worst row is the largest of the rows
+        key = {"clock": "v_ripple_v", "vco": "spur_antenna_dbm", "tune": "spur_antenna_dbm"}.get(name, "level_antenna_dbm")
         v = [e["cases"][c]["worst"][key] for c in ("typ", "ambient", "local_worst")]
         assert v[0] <= min(v[1:]) + 1e-9, (name, v)
+        for c in ("typ", "ambient", "local_worst"):
+            assert e["cases"][c]["worst"][key] == max(r[key] for r in e["cases"][c]["rows"]), (name, c)
     for k in ("spur_limit_dbm", "vco_supply_ripple_max_uv", "adc_headroom_db"):
         assert effects["limits"][k]["status"] == "open"            # the analysis chooses none: it reports levels and asks (limits.yaml)
 
 
-@pytest.mark.skip(reason="stub: a model input never comes from a stored output of the model itself")
+MODEL_FILES = ("sources.py", "paths.py", "effects.py", "loadstep.py", "compare.py", "options.py")
+
+
+def _code_numbers(path):
+    """Every numeric literal of the code of a file (docstrings and comments are not code), with its line."""
+    import ast
+    tree = ast.parse(path.read_text())
+    return [(n.value, n.lineno) for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)) and not isinstance(n.value, bool)]
+
+
+def _code_strings(path):
+    import ast
+    tree = ast.parse(path.read_text())
+    doc = {id(n.body[0].value) for n in ast.walk(tree) if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef)) and n.body
+           and isinstance(n.body[0], ast.Expr) and isinstance(getattr(n.body[0], "value", None), ast.Constant)}
+    return [(n.value, n.lineno) for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in doc]
+
+
 def test_no_input_is_typed_into_the_model():
-    # search the model sources for the literals of the ambient, part values and constants that are read from the targets,
-    # the netlist or the datasheet table (see tests/test_power_constants.py)
-    assert FOLDER.is_dir()
+    """The goal's literal search: a value the model must read from the netlist, the targets or the limits is not a literal of its code. The part values
+    of the netlist export (the pull-ups, the tune-line gain resistors, the IF amplifier's resistors) and the ambient range and the output rate of the
+    targets and limits are looked up in every numeric and string literal of the model files, docstrings and comments excluded."""
+    nl = _netlist()
+    sys.path.insert(0, str(ROOT / "tools"))
+    import targets as T
+    import limits as LIM
+    sys.path.insert(0, str(ROOT / "analysis" / "30_requirements"))
+    ts = T.load("default")
+    lims = LIM.load("default")
+    ohms = {"4.7k": 4700.0, "49.9": 49.9, "1k": 1000.0, "10k": 10000.0}
+    for ref in ("R5", "R6", "R28", "R30", "R51", "R54"):
+        assert nl.comps[ref]["value"] in ohms, ref                    # the table above covers every value the netlist gives these parts
+    import ast
+    typed = {49.9: "a pull-up (R51 to R54)", 4700.0: "R5 / R6 of the tune-line gain"}      # output_rate_hz (5 MHz) is also a frequency of a rejection graph: only an assignment by name is looked for
+    amb = (float(T.value(ts, "ambient_min_c")), float(T.value(ts, "ambient_max_c")))       # 0 and 70 are common numbers: look for the pair and for a name
+    found = []
+    for name in MODEL_FILES:
+        p = FOLDER / name
+        for v, line in _code_numbers(p):
+            if float(v) in typed:
+                found.append((name, line, v, typed[float(v)]))
+        for n in ast.walk(ast.parse(p.read_text())):
+            if isinstance(n, (ast.Tuple, ast.List)) and tuple(getattr(e, "value", None) for e in n.elts) == amb:
+                found.append((name, n.lineno, amb, "the ambient range of the target set as a literal pair"))
+            if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, (int, float)):
+                tg = [t.id for t in n.targets if isinstance(t, ast.Name)]
+                if any("ambient" in t.lower() or "output_rate" in t.lower() for t in tg):
+                    found.append((name, n.lineno, n.value.value, f"{tg} assigned a literal"))
+        for s, line in _code_strings(p):
+            if s.strip() in ("4.7k", "49.9", "10k", "1k", "4700", "0402WGF499JTCE", "0402WGF4701TCE"):
+                found.append((name, line, s, "a part value or MPN of the netlist"))
+    assert not found, f"values that belong to the netlist, the targets or the limits are typed in the model: {found}"
 
 
 # ---- step 4: the comparison with the limits, the sweep, and the load step of the PA --------------------------------------------------
@@ -528,6 +618,7 @@ SIM = FOLDER / "sim"
 
 @pytest.fixture(scope="module")
 def ls_mod():
+    _require_vendor_files()
     for p in (ROOT / "analysis" / "30_requirements", ROOT / "analysis" / "34_if_adc", ROOT / "analysis" / "31_power", FOLDER):
         sys.path.insert(0, str(p))
     import loadstep
@@ -542,10 +633,25 @@ def ls():
 
 @pytest.fixture(scope="module")
 def cmp_mod():
+    _require_vendor_files()
     for p in (ROOT / "analysis" / "30_requirements", ROOT / "analysis" / "34_if_adc", ROOT / "analysis" / "31_power", FOLDER):
         sys.path.insert(0, str(p))
     import compare
     return compare
+
+
+def test_step4_fit_uncertainty_is_computed_by_the_model_and_is_zero_only_in_dropout(ls):
+    """U22's output impedance is a +-20 % fit: every case carries the change of its excursion when the fit moves, computed (loadstep.py), never typed."""
+    for k, n in ls["nodes"].items():
+        for c, r in n["cases"].items():
+            for side in ("low", "high"):
+                u = r[f"fit_unc_{side}_v"]
+                assert 0.0 <= u < 0.1, (k, c, side, u)                       # a fit moved by 20 % moves an excursion of a few hundred mV by far less than it
+                state = r.get(f"state_{side}", "regulated")
+                if c == "typ" or state == "regulated":
+                    assert u > 0.0, (k, c, side)
+                else:
+                    assert u == 0.0, (k, c, side)                            # in dropout the pass element replaces the fit
 
 
 def test_step4_loadstep_depends_on_the_netlist_and_the_firmware(ls_mod):

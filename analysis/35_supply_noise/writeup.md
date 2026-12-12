@@ -12,19 +12,25 @@ yet (`limits.yaml`), so each effect is compared with a **reference floor** of {{
 {{fact:ramp_us}} microsecond ramp. It is a reference, not a limit; the spur criterion you set replaces it. The 1-RX board is shelved and
 is not covered. Nothing under `kicad/` was changed: a change a check wants is a row of `docs/findings.md` with its options.
 
-**The answer.** The VCO supply and the mixer pull-ups are far under the floor. Three effects are above it at the worst case, and the
-supply pins of the PA step are outside their recommended ranges; the clock supply cannot be judged on published data.
+**The answer.** The VCO supply and the mixer pull-ups are far under the reference floor. Three effects (tune line, IF amplifier
+supply, PA keying tone) are above it at the worst case, the ADC supply is just under it, and the
+supply pins of the PA step are outside their recommended ranges; the clock supply cannot be judged on published data. A comparison with the
+reference floor is neither a Gap nor a Meets (no spur criterion is set): the deck calls it Above or Below reference floor; Gap and Meets are kept
+for the checks against a real limit, the rail ranges of the load step.
 
 - **Tune line.** The buck tones on the 12 V node ({{fact:tune_vnode_w}} mV at the worst tone, every capacitor of the netlist on the net)
   pass U21 ({{fact:tune_u21_w}} dB) and reach the tune-line amplifier U7, whose own supply rejection is only {{fact:tune_u7_w}} dB at the
   worst tone: {{fact:tune_v_mv}} mV of ripple on the 10 V rail, a modulation index of {{fact:tune_beta}} and a spur of
   {{fact:tune_dbm_w}} dBm at the antenna port, {{fact:margin_tune_w}} dB above the floor ({{fact:margin_tune_typ}} dB typical), with
   an uncertainty of {{fact:unc_tune}} dB. If the layout isolates the converters' local capacitors from the rest of the node the spur is
-  {{fact:tune_bound_dbm_w}} dBm ({{fact:tune_bound_above}} dB higher; an upper bound, index {{fact:tune_bound_beta}}). Gap. A
-  filter on the 10 V pin of U7 is the real option; the LP2985A-10 is {{fact:lp_delta}} dB worse.
+  {{fact:tune_bound_dbm_w}} dBm ({{fact:tune_bound_above}} dB higher; an upper bound, index {{fact:tune_bound_beta}}). Above the reference
+  floor. A filter on the 10 V pin of U7 is the real option; the LP2985A-10 is {{fact:lp_delta}} dB worse.
 - **ADC supply.** {{fact:adc_dbm_w}} dBm worst, {{fact:adc_dbm_typ}} dBm typical, with {{fact:adc_credit}} dB of supply rejection credited
-  (the converter's sheet gives none): a bound. Gap at the worst case.
-- **IF amplifier supply.** {{fact:ifamp_dbm_w}} dBm worst, {{fact:ifamp_dbm_typ}} dBm typical: {{fact:margin_ifamp_w}} dB under the floor at the worst case.
+  (the converter's sheet gives none): a bound. {{fact:margin_adc_w}} dB under the reference floor at the worst case, which is inside the
+  uncertainty of the floor itself; it was above the floor before the selection of the worst was corrected.
+- **IF amplifier supply.** {{fact:ifamp_dbm_w}} dBm worst ({{fact:lt_match}} dB of opposite-sign match between the two amplifiers included),
+  {{fact:ifamp_dbm_typ}} dBm typical: {{fact:margin_ifamp_w}} dB above the reference floor at the worst case (it was under it before the
+  selection of the worst was corrected and the 6 dB match term added).
 - **PA keying.** The firmware keys the PA with the ramp ({{fact:pa_f0}} kHz). The harmonics land in the IF band: {{fact:pa_step_dbm_w}} dBm
   worst at {{fact:pa_f_w_khz}} kHz. The supply pins swing past their recommended ranges: U22's input to {{fact:rail_hi_wt}} V (top
   {{fact:rail_rmax}} V), the PA to {{fact:pa_hi_wt}} V (top {{fact:pa_rmax}} V), the mixer {{fact:mixer_lo_wt}} to {{fact:mixer_hi_wt}} V (range
@@ -33,7 +39,7 @@ supply pins of the PA step are outside their recommended ranges; the clock suppl
   supply noise is unpublished: not checked yet.
 - **FB4.** The bead resonates with its capacitors ({{fact:fb4_peak}} dB at {{fact:fb4_f}} kHz) but not in the tone band
   ({{fact:fb4_band}} dB); the schematic's original part does the same. No swap gains.
-- **VCO supply and mixer pull-ups.** {{fact:vco_dbm_w}} and {{fact:mixer_dbm_w}} dBm worst: they meet.
+- **VCO supply and mixer pull-ups.** {{fact:vco_dbm_w}} and {{fact:mixer_dbm_w}} dBm worst: both below the reference floor.
 
 ![The supply paths and their findings](build/supply_tree.png)
 
@@ -51,7 +57,9 @@ measurement of this board; the bring-up list names the readings that settle each
 ![Ripple at the bucks](build/m_sources.png)
 
 The 5.6 V buck gives {{fact:pp_5V6_w}} mV peak to peak at the worst case, the 3.8 V buck {{fact:pp_3V8_w}} mV and the 1.0 V buck
-{{fact:pp_1V0_w}} mV; the three tones add to {{fact:pp12_w}} mV at the 12 V input. The fold-back of the 1.0 V buck moves its tone to
+{{fact:pp_1V0_w}} mV; the three tones add to {{fact:pp12_w}} mV peak to peak at the 12 V input. That figure is ana-01's: it counts the
+converters' local capacitors only, so it is a bound, and the node model of this analysis (every capacitor the netlist puts on the 12 V net)
+gives {{fact:tune_vnode_w}} mV at its worst tone. The fold-back of the 1.0 V buck moves its tone to
 {{fact:fold_f_lo}} to {{fact:fold_f_hi}} MHz.
 
 ## 3.2 Paths
@@ -73,6 +81,15 @@ The 5.6 V buck gives {{fact:pp_5V6_w}} mV peak to peak at the worst case, the 3.
 ![Voltage at each node](build/m_loadstep.png)
 
 {{table:loadstep.csv}}
+
+Why a local-temperature figure can equal or sit below the worst-over-tolerance figure, and what was fixed. For the static rails the worst case puts every
+part at the ends of the ambient range and the local case puts each at its own self-heated temperature, inside that range: the mixer supply top is
+{{fact:mixer_hi_w}} V worst (U22 in dropout) and {{fact:mixer_hi_wt}} V with the local temperature (U22 regulating), so the local value is the lower
+there; where the corner is the same the two are equal. For the levels in dBm the cause was the choice of the worst, a defect now fixed: a ripple that
+enters after the mixer (the mixer pull-ups, the ADC and IF amplifier supplies) is a fixed voltage at the ADC, which refers to the antenna port largest at the
+LOW gain, but the first version took the HIGH gain and chose the worst tone by dBFS, so the pull-ups' "worst" in dBm fell below their typical
+({{fact:mixer_dbm_typ}} dBm). The worst cases now evaluate both ends of the gain, choose the tone by dBm (the level the checks compare) and refer the full
+scale at the folded output frequency; the worst is never below the typical in dBm (`check` of effects.py).
 
 ## 3.5 Options (evaluated, not applied)
 

@@ -48,6 +48,10 @@ about 2 % on a 100 ns edge: an overestimate.
 Not shown: the PA's gain change with its supply (an amplitude modulation of the leakage at the chirp rate: needs the PA's gain against VCC, unpublished),
 the 12 V reflection of the step (0.34 A at the 12 V input, through U21 and U7: bounded below as a number), the real buck loop (bench).
 
+Fit uncertainty.  The closed-loop impedance of U22 is a fit to one scope picture (+-20 %). Each case's worst corner of each direction is solved
+again with R_hf (and the inductance L1 = R_hf tau_r with it) scaled by 1 -+ 20 %; the larger change of the excursion is `fit_unc_high_v` /
+`fit_unc_low_v` of the node's case, the uncertainty the checks carry (0 in dropout, where the fit is not used).
+
 Validity.  Small signal around the average; the regulators' closed-loop impedance is a fit to one scope picture (+-20 %) at 0.4 V headroom and
 10 uF; the 5V6 buck is the sheet's design rule; the bead models are at 0 A and 25 C.
 """
@@ -419,26 +423,30 @@ def tone_setup():
     return dict(k=k, f=f, chain=chain, i_d=i_d, r_pull=r_pull, mismatch=mismatch, v_fs=v_fs, if_min=if_min, if_max=if_max)
 
 
-def tone_peak_dbfs(h_v, ts, case):
-    """The largest credited level (dBFS) of the in-band harmonics: the vectorised form of `tone_levels` used in the corner search."""
-    ifk = E.CASE_KEYS[case][1]
-    kk = ts.setdefault("gain_" + ifk, np.array([10 ** (ts["chain"].gain_db(ifk, f) / 20) for f in ts["f"]]))
-    v = np.asarray(h_v)[np.array(ts["k"]) - 1] / ts["r_pull"] / ts["i_d"] * kk * ts["mismatch"]
-    return E.level_dbfs_peak(float(v.max()), ts["v_fs"])
+def tone_peak_rank_db(h_v, ts):
+    """The size (dB, volts of the pull-up node equivalent) of the largest credited in-band harmonic, to rank the corners of the search. The level at the antenna
+    port is this plus a constant of the case (the IF gain that refers the ADC level to the antenna port cancels), so the ranking by it is the ranking by dBm."""
+    v = np.asarray(h_v)[np.array(ts["k"]) - 1] / ts["r_pull"] / ts["i_d"] * ts["mismatch"]
+    return 20 * math.log10(float(v.max()))
 
 
 def tone_levels(h_v, ts, case):
-    """dBFS (credited, bound) of every in-band harmonic of the mixer node (V peak `h_v` over all harmonics) in a case."""
-    ifk = E.CASE_KEYS[case][1]
+    """dBFS (credited, bound) of every in-band harmonic of the mixer node (V peak `h_v` over all harmonics) in a case. In a worst case both ends of the
+    receive and IF gains are evaluated (effects.CASE_KEYS_LOW: referred to the antenna port the tone is largest at the low gain) and the larger level
+    at the antenna port is the row of that harmonic."""
     rows = []
     for n, f in zip(ts["k"], ts["f"]):
         v = float(h_v[n - 1])
-        g = 10 ** (ts["chain"].gain_db(ifk, f) / 20)
-        v_bound = (v / ts["r_pull"]) / ts["i_d"] * g
-        lv = E.level_dbfs_peak(v_bound * ts["mismatch"], ts["v_fs"])
-        pf = E.pfs_dbm(20 * math.log10(g), E.rx_gain_db(E.CASE_KEYS[case][0]), ts["v_fs"], M.V200_LOAD_OHM)
-        rows.append(dict(n=n, f_hz=f, v_mixer_v=v, if_gain_db=20 * math.log10(g), level_dbfs=lv, level_dbfs_bound=E.level_dbfs_peak(v_bound, ts["v_fs"]),
-                         p_fs_dbm=pf, level_antenna_dbm=lv + pf))
+        cand = []
+        for keys in ((E.CASE_KEYS[case],) if case == "typ" else (E.CASE_KEYS[case], E.CASE_KEYS_LOW[case])):
+            rxk, ifk = keys[0], keys[1]
+            g = 10 ** (ts["chain"].gain_db(ifk, f) / 20)
+            v_bound = (v / ts["r_pull"]) / ts["i_d"] * g
+            lv = E.level_dbfs_peak(v_bound * ts["mismatch"], ts["v_fs"])
+            pf = E.pfs_dbm(20 * math.log10(g), E.rx_gain_db(rxk), ts["v_fs"], M.V200_LOAD_OHM)
+            cand.append(dict(n=n, f_hz=f, v_mixer_v=v, if_gain_db=20 * math.log10(g), level_dbfs=lv, level_dbfs_bound=E.level_dbfs_peak(v_bound, ts["v_fs"]),
+                             p_fs_dbm=pf, level_antenna_dbm=lv + pf, gain_corner="low" if keys is E.CASE_KEYS_LOW[case] and case != "typ" else "as case"))
+        rows.append(max(cand, key=lambda r: r["level_antenna_dbm"]))
     return rows
 
 
@@ -459,7 +467,7 @@ def build():
                 cur = best[(k, c["state"], d)]
                 if cur is None or P.beats(sign * m[k][key], sign * cur[0][k][key]):   # a tie (P.TIE_RES) keeps the earlier corner
                     best[(k, c["state"], d)] = (m, c)
-        lv = tone_peak_dbfs(m["mixer"]["h_v"] * i_max, ts, "ambient")
+        lv = tone_peak_rank_db(m["mixer"]["h_v"] * i_max, ts)
         if best_tone[c["state"]] is None or lv - best_tone[c["state"]][0] > P.TIE_RES:   # dB; a tie keeps the earlier corner
             best_tone[c["state"]] = (lv, c, m)
     out = dict(source="analysis/35_supply_noise/loadstep.py (ana-05 step 4); chirp from analysis/30_requirements/capability.py ASBUILT",
@@ -495,6 +503,17 @@ def build():
                 hi = max(cand_hi, key=lambda x: x[0])
                 res = dict(static_low_v=lo[2], static_high_v=hi[2], dip_v=lo[3], over_v=hi[3], low_v=lo[0], high_v=hi[0], state_low=lo[1],
                            state_high=hi[1], corner_low=lo[4], corner_high=hi[4])
+            # the uncertainty of the U22 fit: the worst corner of each direction solved again with R_hf (and so the inductance L1 = R_hf tau_r)
+            # scaled by 1 -+ LD_DIP_ERR (the reading error of the one scope picture the fit rests on); a corner in dropout has no fit
+            ipa = i_typ if case == "typ" else i_max
+            for side, ck, mk, sign in (("low", "corner_low", "dip_v", -1), ("high", "corner_high", "over_v", 1)):
+                c = nom if case == "typ" else res[ck]
+                base = res["dip_v"] if side == "low" else res["over_v"]
+                if c["state"] != "regulated":
+                    res[f"fit_unc_{side}_v"] = 0.0
+                    continue
+                moved = [metrics(dict(c, rhf=c["rhf"] * s), 1.0)[k][mk] * ipa for s in (1 - LD_DIP_ERR, 1 + LD_DIP_ERR)]
+                res[f"fit_unc_{side}_v"] = max(abs(m - base) for m in moved)
             if lo_r is not None:
                 res.update(margin_low_v=res["low_v"] - lo_r, margin_high_v=hi_r - res["high_v"])
             if abs_r is not None:
@@ -511,10 +530,10 @@ def build():
             for s in STATES:
                 lv, c, m = best_tone[s]
                 rows_s = tone_levels(m["mixer"]["h_v"] * i_max, ts, case)
-                lvs.append((max(r["level_dbfs"] for r in rows_s), s, c, rows_s))
+                lvs.append((max(r["level_antenna_dbm"] for r in rows_s), s, c, rows_s))
             _, s, corner, rows = max(lvs, key=lambda x: x[0])
             corner = dict(corner, state=s)
-        w = max(rows, key=lambda r: r["level_dbfs"])
+        w = max(rows, key=lambda r: r["level_antenna_dbm"])
         out["tones"][case] = dict(rows=rows, worst=w, worst_bound_dbfs=max(r["level_dbfs_bound"] for r in rows), corner=corner)
     # sensitivity at the worst corner of the PA node (regulated): edge time, switching cycles, recovery time
     sens = {}
@@ -551,7 +570,7 @@ def check(d):
         for c in CASES:
             r = n["cases"][c]
             assert r["dip_v"] <= 1e-12 and r["over_v"] >= -1e-12, (k, c, "dip above zero or overshoot below")
-    assert d["tones"]["typ"]["worst"]["level_dbfs"] <= max(d["tones"]["ambient"]["worst"]["level_dbfs"], d["tones"]["local_worst"]["worst"]["level_dbfs"]) + 1e-9
+    assert d["tones"]["typ"]["worst"]["level_antenna_dbm"] <= max(d["tones"]["ambient"]["worst"]["level_antenna_dbm"], d["tones"]["local_worst"]["worst"]["level_antenna_dbm"]) + 1e-9
     return True
 
 
@@ -578,7 +597,8 @@ def show(d):
             mh = r.get("margin_high_v")
             print(f"   {CASE_TEXT[c]:44s} static {r['static_low_v']:.3f} to {r['static_high_v']:.3f} V, dip {r['dip_v'] * 1e3:7.1f} mV, overshoot "
                   f"{r['over_v'] * 1e3:6.1f} mV, total {r['low_v']:.3f} to {r['high_v']:.3f} V"
-                  + (f", margin {ml * 1e3:+.0f} / {mh * 1e3:+.0f} mV" if ml is not None else ""))
+                  + (f", margin {ml * 1e3:+.0f} / {mh * 1e3:+.0f} mV" if ml is not None else "")
+                  + f"; fit uncertainty low {r['fit_unc_low_v'] * 1e3:.0f} / high {r['fit_unc_high_v'] * 1e3:.0f} mV")
     for c in CASES:
         w = d["tones"][c]["worst"]
         print(f"chirp-rate tone in the IF band, {CASE_TEXT[c]}: {w['level_dbfs']:.1f} dBFS (bound {d['tones'][c]['worst_bound_dbfs']:.1f}) at "

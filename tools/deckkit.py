@@ -23,7 +23,9 @@ Rules the builder enforces (a DeckError names the field):
     limit (value, type min, max or band, kind and source); the margin is computed and judged: Gap below the limit, Marginal
     inside the tight margin (3 dB, 10 %) or inside the stated uncertainty on either side, Meets otherwise. A check whose
     answer is a choice (`rule: choice`) is Decision needed (Gap when its `gap_if` fact is under its bound), one whose number is
-    unpublished (`rule: unpublished`) is Not checked yet.
+    unpublished (`rule: unpublished`) is Not checked yet. A check against a reference that is not a limit (`rule: reference`: a
+    floor the user has not yet turned into a criterion) is computed like a margin but is never a Gap or a Meets: it is Above
+    reference floor (margin below zero at the worst case) or Below reference floor, counted apart in the bottom line.
   * A slide reference is a key: `@@tx@@` (the item slide of check tx), `@@m1@@` or `@@m.key@@` (the first slide of a method),
     `@@d.key@@` (a decision's number), `@@row.key@@` (a check's row of the bottom line), `@@bottom@@`. The build fills the
     slide number; an unknown key is an error.
@@ -47,11 +49,12 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 MEETS, MARGINAL, GAP, NOTYET, DECIDE, INFO = "Meets", "Marginal", "Gap", "Not checked yet", "Decision needed", "Information"
-SEVERITY = {GAP: 0, MARGINAL: 1, DECIDE: 2, NOTYET: 3, MEETS: 4, INFO: 5}
+ABOVE_REF, BELOW_REF = "Above reference floor", "Below reference floor"      # a comparison with a reference that is not a limit (rule: reference)
+SEVERITY = {GAP: 0, ABOVE_REF: 1, MARGINAL: 2, DECIDE: 3, NOTYET: 4, BELOW_REF: 5, MEETS: 6, INFO: 7}
 TEMPLATE = "reports/templates/CPSL@Duke_Template.pptx"
 ROWS_PER_SLIDE = 12
 BOTTOM_PER_SLIDE = 5
-RULES = ("margin", "choice", "unpublished", "information")
+RULES = ("margin", "reference", "choice", "unpublished", "information")
 KINDS_NEEDED = "the limit's kind (absolute maximum, recommended operating range, the requirement, a recommendation)"
 
 SCHEMA = """title, board, template, facts{name:{value,source}}, allow{phrase:reason}, status_rule{tight,unit},
@@ -277,7 +280,10 @@ class Builder:
                 nd = self.F.decimals(*names, *(lim[x] for x in ("fact", "lo", "hi") if x in lim))
             worst_k = min(ms, key=ms.get)
             out.update(margins=ms, worst=ms[worst_k], worst_case=worst_k, nd=0 if mg.get("relative") else nd)
-            out["status"] = judge(ms[worst_k], tight, unc)
+            if rule == "reference":
+                out["status"] = ABOVE_REF if ms[worst_k] < 0 else BELOW_REF
+            else:
+                out["status"] = judge(ms[worst_k], tight, unc)
         out["used"] = self.F.take()
         return out
 
@@ -359,6 +365,8 @@ class Builder:
             status = f"Open: your decision (decision @@d.{d[0]['id']}@@)."
         elif ev["status"] == NOTYET:
             status = "Open: waiting for data."
+        elif ev["status"] in (ABOVE_REF, BELOW_REF):
+            status = "Open: compared with a reference floor until your criterion is set."
         else:
             status = "Open."
         rows = [["Finding", self.t(c["finding"])], ["Why it matters", self.t(c["why"])], ["Result", self.result_text(c)],
@@ -432,6 +440,8 @@ class Builder:
         rules = h.get("rules") or [[MEETS, "inside its limit at the worst case", "nothing"], [MARGINAL, f"inside {tight} of a limit, or within the uncertainty", "watch it, check on the bench"],
                                    ["Gap", "outside a limit at the worst case", "a decision with options"], [DECIDE, "the answer is a choice", "a row of the decision table"],
                                    [NOTYET, "a number is missing", "named in Risks and actions"]]
+        if any(c.get("rule") == "reference" for c in self.checks):       # one row of the legend (the slide holds five): Meets and Gap are for limits only
+            rules[0] = [MEETS, "inside a limit (not a reference floor)", "nothing"]
         self.add("method", {"layout": "method", "title": "How it was checked", "steps": steps, "rule_head": ["Status", "Means", "What follows"],
                             "rules": rules, "sources": h.get("sources", "")})
         sy = r["system"]
@@ -549,8 +559,11 @@ class Builder:
                     raise DeckError(f"rest.{k} is missing (the row of the checks that meet their limits)")
             rows.append({"n": len(main) + 1, "title": self.t(rs["title"]), "why": self.t(rs.get("dependents", "")), "boards": {"text": self.t(rs["number"])},
                          "change": MEETS, "bought": {"text": self.t(rs["consequence"]), "small": "Slide @@rest@@"}})
-        counts = {s: sum(1 for x in rows if x["change"] == s) for s in (GAP, MARGINAL, DECIDE, NOTYET)}
-        words = {GAP: "gap", MARGINAL: "marginal", DECIDE: "decision", NOTYET: "not checked yet"}
+        counts = {s: sum(1 for x in rows if x["change"] == s) for s in (GAP, ABOVE_REF, MARGINAL, DECIDE, NOTYET, BELOW_REF)}
+        words = {GAP: "gap", ABOVE_REF: "above", MARGINAL: "marginal", DECIDE: "decision", NOTYET: "not checked yet",
+                 BELOW_REF: "below"}      # above and below the reference floor (the title is one line; the status chips of the rows say so in full)
+        if counts[ABOVE_REF] or counts[BELOW_REF]:
+            words[NOTYET] = "unchecked"                                       # the title must stay on one line
         parts = [f"{v} {words[s]}{'s' if v != 1 and s in (GAP, DECIDE) else ''}" for s, v in counts.items() if v]
         btitle = "Bottom line: " + (", ".join(parts) if parts else "everything meets its limits")
         common = {"layout": "outline", "heads": ["#", "Root cause and what depends on it", "Key number", "Status", "Consequence"],

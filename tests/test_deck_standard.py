@@ -209,7 +209,7 @@ def slide_status(sl):
     if sl.get("status"):
         return str(sl["status"])
     for t in list(sl.get("pills") or []) + [sl.get("note", "")]:
-        m = re.match(r"\s*Result:\s*(Meets|Marginal|Gap|Not checked yet|Decision needed|Information)", str(t))
+        m = re.match(r"\s*Result:\s*(Meets|Marginal|Gap|Not checked yet|Decision needed|Information|Above reference floor|Below reference floor)", str(t))
         if m:
             return m.group(1)
     return None

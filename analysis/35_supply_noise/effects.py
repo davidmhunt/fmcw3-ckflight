@@ -41,8 +41,9 @@ opposite ends of their tolerance: 2 x tolerance of the MPN). The headline credit
 
 IF amplifier supply (U45, LT6232 on /3V3A).  The positive-supply rejection curve of the sheet (p13) applied to the difference of the two
 amplifiers of a channel (the worst curve is lowered by the reading error of the graph, 5 dB, and the spread of the gain-bandwidth product,
-20 log10(215 / 150) = 3.1 dB, p7; the sheet's DC match gap, 115 dB typical against 84 minimum, is not carried to 1 MHz; limit: the match
-of the two channels at frequency is taken as the single-amplifier curve, no extra factor for opposite-sign errors, up to 6 dB); the offset is multiplied by the noise gain 1 + R30 / R28 (an upper
+20 log10(215 / 150) = 3.1 dB, p7; the sheet's DC match gap, 115 dB typical against 84 minimum, is not carried to 1 MHz). The match of the two
+channels at frequency is not on the sheet: the typical case takes it as the single-amplifier curve, the worst cases add the one-sided corner of
+opposite-sign errors, 20 log10(2) = 6.0 dB (`LT_MATCH_DB`). The offset is multiplied by the noise gain 1 + R30 / R28 (an upper
 bound: the source impedance of the mixer adds to R28), and the differential output reaches the ADC pins unchanged.
 
 Clock supply (Y2, U6 on the FB1 side of /3V3D).  Handed to ana-06: the tones at the pin and the one published sensitivity (the TCXO's
@@ -60,10 +61,19 @@ Validity.  Small-signal; single tones at the frequencies of step 1; the pushing 
 maximum is on the sheet, the worst case multiplies it by PUSH_WORST, assumed); the tuning-gain curve is read from a graph (+-10 %);
 the leakage delay and the isolation are placeholders of the user's antenna design; the PLL loop and the decimation filter are not credited.
 
+Which row is the worst.  The checks compare a level at the ANTENNA PORT with a floor at the antenna port, so within a case the worst tone is the one with the
+largest level in dBm, not in dBFS (the two orders differ: the IF gain that refers a level at the ADC to the antenna port changes with frequency). A ripple that
+enters after the mixer (ADC supply, mixer pull-ups, IF amplifier supply) is a fixed voltage at the ADC, so referred to the antenna port it is largest at the LOW
+end of the receive and IF gains: the worst cases are evaluated at both ends of the gain and the larger level is the worst (`gain_corner` of each row). The worst
+case is then never below the typical in dBm, which `check` enforces. For the same effects the full scale is referred to the antenna port with the IF gain at
+the FOLDED output frequency (a target's beat at that frequency is what the same ADC level would be equivalent to), not at the tone's own frequency; the
+tone's own frequency would refer a 6 MHz ripple through the IF filter's roll-off and overstate it by tens of decibels.
+
 Sources of each constant are beside it below (sheet and page).
 """
 from __future__ import annotations
 
+import functools
 import json
 import math
 import pathlib
@@ -96,6 +106,10 @@ CASE_TEXT = {"typ": "typical", "ambient": "worst over tolerance, supply and ambi
 # case -> (receive gain case of rx_path.csv, IF gain curve, leak case of the ana-03 handover, PSRR state)
 CASE_KEYS = {"typ": ("typ", "typ", "typ", "typ"), "ambient": ("tol_high", "hi", "high", "worst"),
              "local_worst": ("temp_high", "hi_wt", "high", "worst")}
+# The same with the receive and IF gains at their LOW ends. A ripple that enters after the mixer (the ADC supply, the pull-up rail, the IF amplifier
+# supply) is a fixed voltage at the ADC; referred to the antenna port it is largest when the gain in front of it is lowest, so for those effects the
+# worst direction of the check (a level at the antenna port against a floor at the antenna port) is the low gain, not the high one.
+CASE_KEYS_LOW = {"typ": CASE_KEYS["typ"], "ambient": ("tol_low", "lo", "high", "worst"), "local_worst": ("temp_low", "lo_wt", "high", "worst")}
 
 # ---- constants, each with its source ---------------------------------------------------------------------------------------
 HMC = "adi-hmc431lp4-datasheet"
@@ -124,6 +138,10 @@ LT_PSRR = [(1e3, 110.0), (3e3, 108.0), (1e4, 98.0), (1e5, 78.0), (1e6, 58.0), (1
 LT_PSRR_READ_ERR_DB = 5.0
 LT_GBW_TYP_MHZ, LT_GBW_MIN_MHZ = 215.0, 150.0      # p7 electrical characteristics: GBW at 1 MHz 150 min, 215 typ (the 5 V, 0 V table on p4 gives typ 200 only)
 LT_GBW_SPREAD_DB = 20 * math.log10(LT_GBW_TYP_MHZ / LT_GBW_MIN_MHZ)
+# The curve is the rejection of ONE amplifier; the output sees the difference of the two amplifiers of a channel. Two amplifiers whose rejections at the tone
+# frequency are equal in size and of opposite sign add to twice the single-amplifier error, +6 dB: a known one-sided term (the match of the two channels
+# at frequency is not on the sheet), a corner of the worst cases and not of the typical one.
+LT_MATCH_DB = 20 * math.log10(2.0)
 TUNE_KV_READ_ERR_DB = 20 * math.log10(1 + KV_READ_ERR)     # the tuning-gain curve's +-10 % as a level in dB
 U21_READ_ERR_DB = 3.0           # the TPS7A4901 rejection curve (Fig. 18 p9), read +-3 dB: paths.py TPS7A49 unc_db, the worst curve applies it
 EPSON_FV_PPM = 0.1              # epson tg2520smn p2: frequency / voltage coefficient +-0.1 ppm for Vcc +-5 % (static)
@@ -166,7 +184,7 @@ def tlv_psrr_db(f_hz, state):
 
 def lt_psrr_match_db(f_hz, state):
     v = interp_log(LT_PSRR, f_hz)
-    return v if state == "typ" else v - (LT_PSRR_READ_ERR_DB + LT_GBW_SPREAD_DB)
+    return v if state == "typ" else v - (LT_PSRR_READ_ERR_DB + LT_GBW_SPREAD_DB + LT_MATCH_DB)
 
 
 def uncertainty(tune):
@@ -183,7 +201,8 @@ def uncertainty(tune):
                               "lower if the layout isolates the local capacitors); the assumed gain-bandwidth spread of U7 is a corner of the "
                               "worst case, not part of this"),
                 ifamp=dict(curve_db=LT_PSRR_READ_ERR_DB, total_db=LT_PSRR_READ_ERR_DB,
-                           how="the reading error of the LT6232 curve (p13); the gain-bandwidth spread is a corner of the worst case"))
+                           how="the reading error of the LT6232 curve (p13); the gain-bandwidth spread and the 6 dB of opposite-sign match are corners "
+                               "of the worst case"))
 
 
 def kv_hz_per_v(state):
@@ -203,6 +222,7 @@ def level_dbfs_peak(v_pk, v_fs_pk):
 
 
 # ---- the receiver side: full scale at the antenna port, IF gain, leakage -----------------------------------------------------
+@functools.lru_cache(maxsize=None)
 def rx_gain_db(case):
     import csv
     r = [r for r in csv.DictReader(RX_CSV.open()) if r["path"] == "rx_p2" and r["case"] == case][0]
@@ -226,9 +246,9 @@ class Chain:
         self.vals = M.values("a", None, 25.0, self.nl)
         self.g = {"typ": M.db(M.gain(self.vals, self.f, "a"))}
         env = M.envelope(self.f, "a", temps=ambient, nl=self.nl)
-        self.g["hi"] = env["hi_db"]
+        self.g["hi"], self.g["lo"] = env["hi_db"], env["lo_db"]
         envl = M.envelope(self.f, "a", temps=ambient, nl=self.nl, local=M.local_temps(self.nl))
-        self.g["hi_wt"] = envl["hi_db"]
+        self.g["hi_wt"], self.g["lo_wt"] = envl["hi_db"], envl["lo_db"]
 
     def gain_db(self, kind, f):
         return float(self.g[kind][int(np.argmin(np.abs(self.f - f)))])
@@ -289,7 +309,7 @@ def build():
     g_tune = 1 + gain_ref["R6"] / gain_ref["R5"]
     g_noise_if = 1 + M.nominal("R30", nl) / M.nominal("R28", nl)
     freqs = all_freqs(paths, PICKS.values())
-    chain = Chain(freqs, ambient)
+    chain = Chain(freqs + [max(fold(f, fs_out), if_min) for f in freqs], ambient)      # the tones and where each lands in the output band
     i_d = chain.pull_current_per_v200()
     r_pull = M.nominal("R54", nl)
     pull_tol = M.tolerance("R54", nl)[0]
@@ -303,17 +323,24 @@ def build():
                            u21_read_err_db=U21_READ_ERR_DB, u7_read_err_db=TLV_PSRR_READ_ERR_DB, u7_gbw_spread_db=TLV_GBW_SPREAD_DB,
                            u7_gbw_spread_assumed=True, u7_worst_shift_db=TLV_PSRR_READ_ERR_DB + TLV_GBW_SPREAD_DB,
                            lt_read_err_db=LT_PSRR_READ_ERR_DB, lt_gbw_spread_db=LT_GBW_SPREAD_DB,
-                           lt_worst_shift_db=LT_PSRR_READ_ERR_DB + LT_GBW_SPREAD_DB, kv_read_err=KV_READ_ERR,
+                           lt_match_db=LT_MATCH_DB, lt_worst_shift_db=LT_PSRR_READ_ERR_DB + LT_GBW_SPREAD_DB + LT_MATCH_DB, kv_read_err=KV_READ_ERR,
                            bank_12v_refs=sorted(r for x in paths["paths"]["10V"]["lumps"][paths["paths"]["10V"]["in_net"]] for r in x["refs"])),
                limits={k: dict(id=k, status=lims[k]["status"], settles=lims[k].get("settles")) for k in
                        ("spur_limit_dbm", "vco_supply_ripple_max_uv", "adc_headroom_db")},
                effects={})
 
-    def common(f, case):
-        rxk, ifk, lk, _ps = CASE_KEYS[case]
+    def directions(case):
+        """The gain states a post-mixer effect is evaluated in: the case's own, and for the worst cases also the low-gain one (see CASE_KEYS_LOW)."""
+        return (False,) if case == "typ" else (False, True)
+
+    def common(f, case, low=False, at_output=False):
+        """(IF gain at f, full scale at the antenna port, the folded frequency, in band, in the stretch band). `at_output`: a ripple that enters after the
+        mixer lands at the folded output frequency, where a target's beat would be amplified by the IF gain of THAT frequency, so the full scale is referred
+        to the antenna port with the IF gain at the folded frequency (kept inside the IF band: below its minimum the band's gain is taken)."""
+        rxk, ifk, lk, _ps = (CASE_KEYS_LOW if low else CASE_KEYS)[case]
         g_if = chain.gain_db(ifk, f)
-        pf = pfs_dbm(g_if, rx_gain_db(rxk), v_fs, r200)
         fo = fold(f, fs_out)
+        pf = pfs_dbm(chain.gain_db(ifk, max(fo, if_min)) if at_output else g_if, rx_gain_db(rxk), v_fs, r200)
         return g_if, pf, fo, (if_min <= fo <= if_max), (if_min <= fo <= if_str)
 
     # -- FM effects (VCO supply, tune line) -----------------------------------------------------------------------------------
@@ -343,9 +370,9 @@ def build():
                                      "i_input_a": trow[f]["i_a"], "z_node_ohm": trow[f]["z_node_ohm"], "v_node_v": trow[f]["v_node_v"],
                                      "u21_gain_db": trow[f]["gain_db"], "v_local_bound_v": trow[f]["v_local_bound_v"]}
                                     if name == "tune" else {})))
-            best = max(rows, key=lambda r: r["spur_dbfs"])
+            best = max(rows, key=lambda r: r["spur_antenna_dbm"])        # the check is the level at the antenna port, so the worst tone is by that
             ins = [r for r in rows if r["in_if_band"]]
-            res[case] = dict(rows=rows, worst=best, worst_in_band=max(ins, key=lambda r: r["spur_dbfs"]) if ins else None,
+            res[case] = dict(rows=rows, worst=best, worst_in_band=max(ins, key=lambda r: r["spur_antenna_dbm"]) if ins else None,
                              worst_sideband_dbc=max(r["sideband_dbc"] for r in rows))
         return dict(path=key, tap=tap, cases=res)
 
@@ -366,31 +393,34 @@ def build():
     for case in CASES:
         rows = []
         for f, v in tones(paths, key, tap, case):
-            _g, pf, fo, _ib, _is = common(f, case)
-            lv = level_dbfs_peak(v, v_fs)
-            rows.append(dict(f_hz=f, v_ripple_v=v, level_dbfs=lv, p_fs_dbm=pf, level_antenna_dbm=lv + pf, f_out_hz=fo,
-                             in_if_band=if_min <= fo <= if_max))
-        res[case] = dict(rows=rows, worst=max(rows, key=lambda r: r["level_dbfs"]),
-                         worst_in_band=max([r for r in rows if r["in_if_band"]], key=lambda r: r["level_dbfs"], default=None))
+            for low in directions(case):
+                _g, pf, fo, _ib, _is = common(f, case, low, at_output=True)
+                lv = level_dbfs_peak(v, v_fs)
+                rows.append(dict(f_hz=f, v_ripple_v=v, level_dbfs=lv, p_fs_dbm=pf, level_antenna_dbm=lv + pf, f_out_hz=fo,
+                                 in_if_band=if_min <= fo <= if_max, gain_corner="low" if low else "as case"))
+        res[case] = dict(rows=rows, worst=max(rows, key=lambda r: r["level_antenna_dbm"]),
+                         worst_in_band=max([r for r in rows if r["in_if_band"]], key=lambda r: r["level_antenna_dbm"], default=None))
     out["effects"]["adc"] = dict(path=key, tap=tap, credit_db=0.0, cases=res)
 
     # -- mixer pull-up rail ------------------------------------------------------------------------------------------------------
     key, tap = PICKS["mixer"]
     res = {}
     for case in CASES:
-        _rx, ifk, _lk, _ps = CASE_KEYS[case]
         rows = []
         for f, v in tones(paths, key, tap, case):
-            g = 10 ** (chain.gain_db(ifk, f) / 20)
-            v200_eq = (v / r_pull) / i_d                  # the V200 that gives the same node current as the ripple through the pull-up
-            v_nocredit = v200_eq * g
-            v_diff = v_nocredit * mismatch
-            _g, pf, fo, _ib, _is = common(f, case)
-            rows.append(dict(f_hz=f, v_ripple_v=v, v200_equivalent_v=v200_eq, if_gain_db=20 * math.log10(g), v_pins_bound_v=v_nocredit,
-                             v_pins_v=v_diff, level_dbfs=level_dbfs_peak(v_diff, v_fs), level_dbfs_bound=level_dbfs_peak(v_nocredit, v_fs),
-                             p_fs_dbm=pf, level_antenna_dbm=level_dbfs_peak(v_diff, v_fs) + pf, f_out_hz=fo, in_if_band=if_min <= fo <= if_max))
-        res[case] = dict(rows=rows, worst=max(rows, key=lambda r: r["level_dbfs"]),
-                         worst_in_band=max([r for r in rows if r["in_if_band"]], key=lambda r: r["level_dbfs"], default=None))
+            for low in directions(case):
+                ifk = (CASE_KEYS_LOW if low else CASE_KEYS)[case][1]
+                g = 10 ** (chain.gain_db(ifk, f) / 20)
+                v200_eq = (v / r_pull) / i_d                  # the V200 that gives the same node current as the ripple through the pull-up
+                v_nocredit = v200_eq * g
+                v_diff = v_nocredit * mismatch
+                _g, pf, fo, _ib, _is = common(f, case, low, at_output=True)
+                rows.append(dict(f_hz=f, v_ripple_v=v, v200_equivalent_v=v200_eq, if_gain_db=20 * math.log10(g), v_pins_bound_v=v_nocredit,
+                                 v_pins_v=v_diff, level_dbfs=level_dbfs_peak(v_diff, v_fs), level_dbfs_bound=level_dbfs_peak(v_nocredit, v_fs),
+                                 p_fs_dbm=pf, level_antenna_dbm=level_dbfs_peak(v_diff, v_fs) + pf, f_out_hz=fo, in_if_band=if_min <= fo <= if_max,
+                                 gain_corner="low" if low else "as case"))
+        res[case] = dict(rows=rows, worst=max(rows, key=lambda r: r["level_antenna_dbm"]),
+                         worst_in_band=max([r for r in rows if r["in_if_band"]], key=lambda r: r["level_antenna_dbm"], default=None))
     out["effects"]["mixer"] = dict(path=key, tap=tap, refs=list(PULLUP_REFS), mismatch=mismatch, cases=res)
 
     # -- IF amplifier supply -------------------------------------------------------------------------------------------------------
@@ -402,11 +432,13 @@ def build():
         for f, v in tones(paths, key, tap, case):
             eps = v * 10 ** (-lt_psrr_match_db(f, ps) / 20)
             v_pins = eps * g_noise_if
-            _g, pf, fo, _ib, _is = common(f, case)
-            rows.append(dict(f_hz=f, v_ripple_v=v, psrr_match_db=lt_psrr_match_db(f, ps), v_pins_v=v_pins, level_dbfs=level_dbfs_peak(v_pins, v_fs),
-                             p_fs_dbm=pf, level_antenna_dbm=level_dbfs_peak(v_pins, v_fs) + pf, f_out_hz=fo, in_if_band=if_min <= fo <= if_max))
-        res[case] = dict(rows=rows, worst=max(rows, key=lambda r: r["level_dbfs"]),
-                         worst_in_band=max([r for r in rows if r["in_if_band"]], key=lambda r: r["level_dbfs"], default=None))
+            for low in directions(case):
+                _g, pf, fo, _ib, _is = common(f, case, low, at_output=True)
+                rows.append(dict(f_hz=f, v_ripple_v=v, psrr_match_db=lt_psrr_match_db(f, ps), v_pins_v=v_pins, level_dbfs=level_dbfs_peak(v_pins, v_fs),
+                                 p_fs_dbm=pf, level_antenna_dbm=level_dbfs_peak(v_pins, v_fs) + pf, f_out_hz=fo, in_if_band=if_min <= fo <= if_max,
+                                 gain_corner="low" if low else "as case"))
+        res[case] = dict(rows=rows, worst=max(rows, key=lambda r: r["level_antenna_dbm"]),
+                         worst_in_band=max([r for r in rows if r["in_if_band"]], key=lambda r: r["level_antenna_dbm"], default=None))
     out["effects"]["ifamp"] = dict(path=key, tap=tap, cases=res)
 
     # -- clock supply (handed to ana-06) ------------------------------------------------------------------------------------------
@@ -433,7 +465,7 @@ def check(d):
         lv = []
         for c in CASES:
             w = e["cases"][c]["worst"]
-            lv.append(w.get("spur_dbfs", w.get("level_dbfs", w.get("ref_sideband_dbc"))) if name != "clock" else w["v_ripple_v"])
+            lv.append(w.get("spur_antenna_dbm", w.get("level_antenna_dbm")) if name != "clock" else w["v_ripple_v"])      # the level the check compares
         assert lv[0] <= min(lv[1:]) + 1e-9, (name, "typical above a worst case", lv)
     return True
 

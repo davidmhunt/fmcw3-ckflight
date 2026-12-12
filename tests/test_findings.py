@@ -142,7 +142,9 @@ def test_ana_05_answers_p5_p19_i8_and_raises_p33_to_p35():
     # -12.0 dBFS (local capacitors only), the IF-amplifier supply now 17.2 dB under the reference floor
     assert "-27.5 dBFS" in BY["P33"]["evidence"] and "-12.0 dBFS" in BY["P33"]["evidence"] and "-65.4 (tune line;" in BY["I8"]["evidence"]
     assert "0.669 A" in BY["P33"]["evidence"] and "12.0 mV on the 12 V node" in BY["P33"]["evidence"] and "U7" in BY["P33"]["what"]
-    assert "15.7 dB" in BY["P34"]["what"] and "17.2 dB" in BY["P34"]["what"]
+    # the review fix after it (worst of a post-mixer ripple at the low gain, chosen by dBm; the 6 dB match term): the ADC supply is 0.5 dB under the
+    # reference floor, the IF amplifier supply 4.7 dB above it
+    assert "0.5 dB under" in BY["P34"]["what"] and "4.7 dB above" in BY["P34"]["what"]
     assert "lay-03" in BY["P35"]["answered_by"] and "bench" in BY["P35"]["options"].lower()
 
 

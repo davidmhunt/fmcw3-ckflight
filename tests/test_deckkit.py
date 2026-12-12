@@ -123,6 +123,25 @@ def test_statuses_are_derived_by_hand():
     assert b.ev["lo"]["status"] == deckkit.DECIDE
 
 
+def test_a_reference_is_never_a_gap_or_a_meets():
+    """rule: reference compares with a floor that is not a limit: Above or Below reference floor by the sign of the worst margin, counted apart."""
+    r = copy.deepcopy(REVIEW)
+    lim = {"fact": "i_lim", "type": "max", "unit": "mA", "kind": "the reference floor, not a limit"}
+    r["checks"].append(check("ref_hi", rule="reference", result={"typ": "i_b", "worst": "i_lim_hi"}, limit=lim, margin={"unit": "mA", "tight": 3}))
+    r["checks"].append(check("ref_lo", rule="reference", result={"typ": "i_b", "worst": "i_a"}, limit=lim, margin={"unit": "mA", "tight": 3}))
+    f = dict(FACTS, i_lim_hi="25.0")
+    deck, b = build(r, f)
+    assert b.ev["ref_hi"]["status"] == deckkit.ABOVE_REF and b.ev["ref_hi"]["worst"] == pytest.approx(-5.0)
+    assert b.ev["ref_lo"]["status"] == deckkit.BELOW_REF and b.ev["ref_lo"]["worst"] == pytest.approx(10.0)      # 10 mA of room is a Meets under a limit
+    bottom = [s for s in deck["slides"] if str(s["title"]).startswith("Bottom line")][0]
+    assert "1 above," in bottom["title"] and "1 below" in bottom["title"]
+    rows = {x["title"]: x["change"] for s in deck["slides"] if str(s["title"]).startswith("Bottom line") for x in s["rows"]}      # five rows to a slide
+    assert rows["Row ref_hi"] == deckkit.ABOVE_REF and rows["Row ref_lo"] == deckkit.BELOW_REF
+    assert "Item ref_lo" not in str(deck["slides"][[s["title"] for s in deck["slides"]].index("The rest meets its limits")]["rows"])
+    how = [s for s in deck["slides"] if s["title"] == "How it was checked"][0]
+    assert "not a reference floor" in how["rules"][0][1]          # Meets is for limits: the legend says so (the slide holds five rows)
+
+
 def test_judge_rule():
     j = deckkit.judge
     assert j(-0.1, 3) == deckkit.GAP and j(0.0, 3) == deckkit.MARGINAL and j(2.99, 3) == deckkit.MARGINAL and j(3.0, 3) == deckkit.MEETS

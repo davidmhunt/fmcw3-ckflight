@@ -37,7 +37,8 @@ import supplydata as R  # noqa: E402
 
 NAVY, TEAL, RED, AMBER, GREEN, GREY, BLUE = "#012169", "#007a87", "#c0392b", "#f9a825", "#2e7d32", "#7f8c8d", "#1f5fbf"
 MEETS, MARGINAL, GAP, NOTYET, DECIDE, INFO = "Meets", "Marginal", "Gap", "Not checked yet", "Decision needed", "Information"
-STATUS_COL = {MEETS: GREEN, MARGINAL: AMBER, GAP: RED, NOTYET: GREY, DECIDE: BLUE, INFO: GREY}
+STATUS_COL = {MEETS: GREEN, MARGINAL: AMBER, GAP: RED, NOTYET: GREY, DECIDE: BLUE, INFO: GREY,
+              deckkit.ABOVE_REF: "#e67e22", deckkit.BELOW_REF: "#8fa9c7"}
 F = R.F
 CASES = R.CASES
 CASE_LABEL = {"typ": "typical", "ambient": "worst over tolerance and supply", "local_worst": "worst with the local temperature"}
@@ -140,6 +141,7 @@ def facts():
     R.V("lt_read", ef, ("inputs", "lt_read_err_db"), "{:.0f}")
     R.V("lt_gbw", ef, ("inputs", "lt_gbw_spread_db"), "{:.1f}")
     R.V("lt_shift", ef, ("inputs", "lt_worst_shift_db"), "{:.1f}")
+    R.V("lt_match", ef, ("inputs", "lt_match_db"), "{:.0f}")
     R.D("n_bank12", f"{len(R.J(ef)['inputs']['bank_12v_refs'])}", "number of capacitors the netlist puts on /power/12V", ef)
     R.D("bank12", ", ".join(R.J(ef)["inputs"]["bank_12v_refs"]), "the capacitors of /power/12V in the model", ef)
     R.V("unc_tune", ef, ("uncertainty", "tune", "total_db"), "{:.0f}")
@@ -174,6 +176,12 @@ def facts():
         R.D(f"{n}_hi_mm_w", f"{-R.get(ls, (*nd, 'cases', 'ambient', 'margin_high_v')) * 1000:.0f}", "minus margin_high_v (worst high over the recommended maximum), mV", ls)
         R.D(f"{n}_hi_mm_wt", f"{-R.get(ls, (*nd, 'cases', 'local_worst', 'margin_high_v')) * 1000:.0f}", "minus margin_high_v with the local temperature, mV", ls)
         R.D(f"{n}_lo_mm_wt", f"{-R.get(ls, (*nd, 'cases', 'local_worst', 'margin_low_v')) * 1000:.0f}", "minus margin_low_v with the local temperature, mV", ls)
+        R.D(f"{n}_hi_room_wt", f"{R.get(ls, (*nd, 'cases', 'local_worst', 'margin_high_v')) * 1000:.0f}", "margin_high_v with the local temperature, mV (positive: inside the top)", ls)
+        # the uncertainty of the U22 fit (loadstep.py `fit_unc_*`): mV for prose, V for the margin of a check
+        R.V(f"{n}_unc_hi_wt_mv", ls, (*nd, "cases", "local_worst", "fit_unc_high_v"), "{:.0f}", 1e3)
+        R.V(f"{n}_unc_lo_wt_mv", ls, (*nd, "cases", "local_worst", "fit_unc_low_v"), "{:.0f}", 1e3)
+        R.V(f"{n}_unc_hi_wt", ls, (*nd, "cases", "local_worst", "fit_unc_high_v"), "{:.3f}")
+        R.V(f"{n}_unc_lo_wt", ls, (*nd, "cases", "local_worst", "fit_unc_low_v"), "{:.3f}")
     R.V("rail_abs", ls, ("nodes", "rail", "abs_max_v"), "{:.0f}")
     # options (options.json)
     cl = R.J(op)["clock"]["variants"]
@@ -276,7 +284,7 @@ def chart_sources():
     a.legend(fontsize=9, frameon=False)
     style(a)
     b.bar([0 - 0.18, 0 + 0.18], [float(F["pp12_typ"]), float(F["pp12_w"])], 0.36, color=[NAVY, RED])
-    b.set_xticks([0], ["12 V input, three bucks in phase"], fontsize=10)
+    b.set_xticks([0], ["12 V input, three bucks in phase\n(local capacitors only: a bound)"], fontsize=10)
     b.set_xlim(-0.8, 0.8)
     b.set_ylabel("Ripple at the 12 V input (mV peak to peak)", fontsize=10)
     style(b)
@@ -374,7 +382,7 @@ def chart_system(marks, status, legend):
     ys = {"vco": 5.3, "if": 4.45, "clk": 3.6, "adc": 2.75, "pa": 1.9, "tune": 0.55}
     box("b18", 1.2, 3.95, 1.9, 3.0, "3.8 V buck", f"U18, {F['pp_3V8_w']} mV peak to peak")
     box("b19", 1.2, 1.9, 1.9, 0.9, "5.6 V buck", f"U19, {F['pp_5V6_w']} mV peak to peak")
-    box("b21", 1.2, 0.55, 1.9, 0.9, "12 V input", f"{F['pp12_w']} mV in phase")
+    box("b21", 1.2, 0.55, 1.9, 0.9, "12 V input", f"{F['pp12_w']} mV, local caps only")
     rows = [("vco", "U20, LP5907", "VCO, LNAs, gain blocks", "U9 to U16 (beads FB3 to FB8)"),
             ("if", "U24, LD39200", "PLL and IF amplifier", "U1, U45"),
             ("clk", "U25, LD39200", "TCXO and clock buffer", "Y2, U6 (bead FB1)"),
@@ -415,7 +423,7 @@ def diagrams():
                     "Minimum on-time of the 1.0 V buck for the fold-back case"]),
         ("Calculation", ["Inductor ripple current through the capacitor impedance at each harmonic",
                          "Fold-back: the buck skips pulses when the on-time would be under its minimum",
-                         f"Three input tones in phase at the 12 V rail ({F['pp12_w']} mV worst)"]),
+                         f"Three input tones in phase at the 12 V rail ({F['pp12_w']} mV worst; the converters' local capacitors alone, a bound)"]),
         ("Values used", [f"3.8 V buck {F['pp_3V8_typ']} mV typical, {F['pp_3V8_w']} mV worst peak to peak",
                          f"5.6 V buck {F['pp_5V6_typ']} / {F['pp_5V6_w']} mV; 1.0 V buck {F['pp_1V0_typ']} / {F['pp_1V0_w']} mV",
                          f"Fold-back of the 1.0 V buck moves its tone to {F['fold_f_lo']} to {F['fold_f_hi']} MHz"])])

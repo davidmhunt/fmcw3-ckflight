@@ -259,6 +259,8 @@ CHIPS: dict[str, tuple[RGBColor, RGBColor]] = {  # label: (fill, text)
     "Pass": _GREENCHIP, "Marginal": _ORANGECHIP, "Fail": _REDCHIP, "Information": _GREYCHIP,
     # design-review decks (docs/design-review-decks.md): a result the user has to settle, not a pass or fail
     "Decision needed": (RGBColor(0xD6, 0xE4, 0xF5), T_INK), "Gap / Fails": _REDCHIP, "Fails": _REDCHIP,
+    # a comparison with a reference that is not a limit (tools/deckkit.py rule: reference): neither a Gap nor a Meets
+    "Above reference floor": _ORANGECHIP, "Below reference floor": (RGBColor(0xD6, 0xE4, 0xF5), T_INK),
 }
 
 # Table cell colours, named in deck.yaml (`fill`, `fill_sign`).

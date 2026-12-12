@@ -94,7 +94,8 @@ Convention: [`analysis/README.md`](analysis/README.md).
 - `tools/deckkit.py ANALYSIS [--check] [--no-pictures]` builds an analysis's `deck.yaml` and `build/sources.csv` from its review data
   file `ANALYSIS/review.yaml` (words and fact references: title, purpose, evaluations, system picture, corners and anchors, checks,
   decisions, risks, backup, reproduce) and the facts in `build/facts.json` and `build/facts_sources.csv`, in the order of
-  `docs/design-review-decks.md`. Statuses are derived from the facts and each check's limit and rule (never typed), slide references
+  `docs/design-review-decks.md`. Statuses are derived from the facts and each check's limit and rule (never typed; `rule: reference`
+  compares with a reference that is not a limit and gives Above or Below reference floor, never Gap or Meets), slide references
   are keys (`@@tx@@`, `@@m1@@`, `@@d.key@@`) filled at the build, tables over 12 rows are split, and a number in prose that is not a
   fact (`{name}`), a stated constant (`facts:`) or an allowed phrase (`allow:`, with its reason) is refused. `--check` prints the
   outline and writes nothing. Tested by `tests/test_deckkit.py`.

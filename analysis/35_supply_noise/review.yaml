@@ -39,7 +39,8 @@ corners:
   - {parameter: "12 V node capacitors", range: "all {n_bank12} capacitors the netlist puts on the 12 V input net ({bank12}), each derated for DC bias at 12 V, at its tolerance and class band, with series resistance and inductance at both ends of their ranges; driven by the input current of each converter at each frequency of its range. The converters' local capacitors alone are reported beside it as an upper bound that holds if the layout isolates them from the rest of the node", source: "netlist of the board; vendor DC-bias curve; the supply-noise sources and paths data (input currents of the converters)", used_in: "sources, paths, effects"}
   - {parameter: "Regulators", range: "rejection and output impedance from the datasheet curves, at the reading error of each curve; for U21 (TPS7A4901, Figure 18, page 9) the worst takes {u21_unc} dB less rejection: {tune_u21_typ} dB at the typical tone, {tune_u21_w} dB at the worst tone", source: "datasheets of U20, U21, U22, U24, U25, U39", used_in: "paths"}
   - {parameter: "U7 supply rejection (TLV172)", range: "typical: the read curve ({tune_u7_typ} dB at the typical tone); worst: {u7_shift} dB less, the reading error of the graph ({u7_read} dB) and a gain-bandwidth spread ({u7_gbw} dB, ASSUMED: the sheet gives the gain-bandwidth product typical only); the sheet's DC typical-to-minimum gap is not carried to the tone frequency, where the rejection follows the gain-bandwidth product; {tune_u7_w} dB at the worst tone", source: "TLV172 datasheet, Figure 6, page 11 (curve), page 9 (gain-bandwidth product)", used_in: "effects"}
-  - {parameter: "U45 supply rejection (LT6232)", range: "typical: the read curve; worst: {lt_shift} dB less, the reading error of the graph ({lt_read} dB) and the spread of the gain-bandwidth product ({lt_gbw} dB, the sheet's minimum against typical)", source: "LT6232 datasheet, rejection graph page 13, gain-bandwidth product page 7", used_in: "effects"}
+  - {parameter: "U45 supply rejection (LT6232)", range: "typical: the read curve; worst: {lt_shift} dB less, the reading error of the graph ({lt_read} dB), the spread of the gain-bandwidth product ({lt_gbw} dB, the sheet's minimum against typical) and the match of the two amplifiers of a channel at frequency ({lt_match} dB: opposite-sign errors add to twice the single-amplifier error; the match at frequency is not on the sheet)", source: "LT6232 datasheet, rejection graph page 13, gain-bandwidth product page 7", used_in: "effects"}
+  - {parameter: "Gain behind a post-mixer ripple", range: "the ADC supply, the mixer pull-ups and the IF amplifier supply put a fixed voltage at the ADC; referred to the antenna port it is largest at the LOW end of the receive and IF gains, so the worst cases are evaluated at both ends and the larger level is the worst; the full scale is referred with the IF gain at the folded output frequency", source: "the receive gain cases of the RF chain analysis, the IF gain envelope of the IF analysis", used_in: "effects, load step tone"}
   - {parameter: "Bucks", range: "switching frequency {fsw_lo} to {fsw_hi} MHz, inductor 20 %, 12 V input 11.4 to 12.6 V, fold-back of the 1.0 V buck", source: "LMR51420 datasheet, page 5", used_in: "sources, effects"}
   - {parameter: "Sensitivities", range: "VCO pushing {push} MHz per volt typical (worst taken twice), tuning gain {kv_typ} MHz per volt typical at the centre of the band and {kv_w} worst (the largest over the band plus the reading error of the curve), pull-up mismatch {pull_up_mm} %", source: "HMC431 datasheet, tuning-sensitivity graph, page 2; the mixer's datasheet; the tune-line amplifier and IF amplifier sheets", used_in: "effects"}
   - {parameter: "PA keying", range: "current {pa_i_typ} A typical, {pa_i_max} A maximum, {pa_ton} microseconds on, {pa_toff} off, edge {pa_edge} ns, {ls_ncorner} corners", source: "QPA9501 datasheet, page 2; as-built firmware", used_in: "load step"}
@@ -92,6 +93,7 @@ allow:
   "LT6232": "a part name"
   "Figure 18": "the figure of the datasheet that gives the rejection of U21"
   "Figure 6": "the figure of the datasheet that gives the rejection of U7"
+  "Figure 26": "the figure of the LD39200 datasheet (load transient) that U22's output impedance is fitted to"
   "page 7": "datasheet page"
   "page 9": "datasheet page"
   "page 11": "datasheet page"
@@ -121,7 +123,7 @@ evaluations:
       - title: "Sources: ripple at the bucks and the input"
         figure: m_sources.png
         width: 12.2
-        bullets: ["The 5.6 V buck is the largest source: {pp_5V6_typ} mV typical, {pp_5V6_w} mV worst peak to peak, then the 3.8 V buck ({pp_3V8_w} mV worst) and the 1.0 V buck ({pp_1V0_w} mV). The three tones add to {pp12_w} mV at the 12 V input in the worst case."]
+        bullets: ["The 5.6 V buck is the largest source: {pp_5V6_typ} mV typical, {pp_5V6_w} mV worst peak to peak, then the 3.8 V buck ({pp_3V8_w} mV worst) and the 1.0 V buck ({pp_1V0_w} mV). The three tones add to {pp12_w} mV peak to peak at the 12 V input in the worst case: the power analysis's figure, which counts the converters' local capacitors only (a bound); the node model of this analysis, every capacitor on the net, gives {tune_vnode_w} mV at its worst tone."]
         sources: "analysis/35_supply_noise/sim/sources.json (summary)"
     run:
       - head: "Rerun the sources"
@@ -206,7 +208,7 @@ evaluations:
       - title: "Effects: margin under the reference floor"
         figure: m_effects.png
         width: 11.5
-        bullets: ["The tune line is {margin_tune_w} dB above the floor at the worst case and {margin_tune_typ} dB typical; the ADC supply {margin_adc_w} dB and the PA keying tone {margin_pa_w} dB are above it; the IF amplifier supply is {margin_ifamp_w} dB below it, as are the VCO supply and the mixer pull-ups."]
+        bullets: ["The tune line is {margin_tune_w} dB above the floor at the worst case and {margin_tune_typ} dB typical; the IF amplifier supply {margin_ifamp_w} dB and the PA keying tone {margin_pa_w} dB are above it; the ADC supply is {margin_adc_w} dB under it at the worst case (a bound with no supply rejection credited, inside the model's error of the floor), and the VCO supply and the mixer pull-ups are well below it."]
         sources: "analysis/35_supply_noise/sim/compare.json (rows)"
       - title: "Effects: every level and margin"
         table: effects.csv
@@ -313,6 +315,7 @@ checks:
   - id: tune
     item: "Tune-line ripple from the 12 V input"
     tag: "Spur criterion"
+    rule: reference
     title: "Tune line: a spur far above the floor"
     finding: "The 12 V tones reach the tune-line amplifier U7 through U21 ({tune_u21_w} dB at the worst tone) and U7's own supply rejection ({tune_u7_w} dB): {tune_vnode_w} mV on the 12 V node, {tune_v_mv} mV on the 10 V rail, the tune line moves {tune_dev_mv} mV, modulation index {tune_beta}, sideband {tune_sb_w} dBc ({tune_sb_typ} typical); {tune_bound_sb_w} dBc if the layout isolates the converters' local capacitors."
     why: "A spur in the IF band at the buck frequency is a false target: {margin_tune_w} dB above the floor at the worst case, {margin_tune_typ} dB typical; the PLL loop is not credited."
@@ -336,9 +339,10 @@ checks:
   - id: adc
     item: "ADC supply ripple"
     tag: "Spur criterion"
-    title: "ADC supply ripple is above the floor"
+    rule: reference
+    title: "ADC supply ripple against the floor"
     finding: "The ADC supply from U39 gives {adc_dbm_w} dBm at the antenna port at the worst case (the fifth harmonic at {adc_f_w} MHz folds into the band), {adc_dbm_typ} dBm typical, with {adc_credit} dB of supply rejection credited because the converter's sheet gives none."
-    why: "A spur at the ADC in the band is a false target; the credit of zero decibels makes this a bound."
+    why: "A spur at the ADC in the band is a false target; the credit of zero decibels makes this a bound. The worst case is within {margin_adc_w} dB of the floor, closer than the floor itself is known, so the answer waits for the spur criterion and the converter's rejection figure."
     result: {typ: adc_dbm_typ, worst: adc_dbm_w, worst_temp: adc_dbm_wt}
     limit: {fact: floor, type: max, unit: dBm, kind: "the reference floor of the open spur criterion, not a limit", source: "the spur limit of the targets is open; floor of its own formula at the as-built ramp"}
     method: effects
@@ -357,7 +361,8 @@ checks:
   - id: ifamp
     item: "IF amplifier supply ripple"
     tag: "Spur criterion"
-    title: "IF amplifier supply is under the floor"
+    rule: reference
+    title: "IF amplifier supply ripple against the floor"
     finding: "The 3V3A rail from U24 carries the buck tones to U45; with the amplifier's supply rejection read from its graph the level at the antenna port is {ifamp_dbm_w} dBm at the worst case ({ifamp_f_w} MHz), {ifamp_dbm_typ} dBm typical."
     why: "The tone is inside the IF band and goes through the full IF gain."
     result: {typ: ifamp_dbm_typ, worst: ifamp_dbm_w, worst_temp: ifamp_dbm_wt}
@@ -379,6 +384,7 @@ checks:
   - id: patone
     item: "PA keying tone in the IF band"
     tag: "Transmit power"
+    rule: reference
     title: "PA keying: a tone {margin_pa_w} dB over the floor"
     finding: "The firmware keys the PA with the ramp ({pa_f0} kHz); the harmonics from the {ls_first_h}rd on land in the IF band: {pa_step_dbm_w} dBm at the antenna port at {pa_f_w_khz} kHz worst, {pa_step_dbm_typ} dBm typical."
     why: "A stationary line at fixed beat frequencies, zero Doppler: a false target that follows the keying."
@@ -404,10 +410,10 @@ checks:
     tag: "Supply operating range"
     title: "U22 input overshoots its top by {rail_hi_mm_w} mV"
     finding: "With the load step the 5V6 input of U22 reaches {rail_hi_w} V at the worst case and {rail_hi_wt} V with the local temperature; the recommended range ends at {rail_rmax} V and the absolute maximum is {rail_abs} V."
-    why: "An overshoot above the recommended range is outside the part's guarantee; it is {rail_hi_mm_wt} mV over with the local temperature and inside the absolute maximum."
+    why: "An overshoot above the recommended range is outside the part's guarantee; it is {rail_hi_mm_wt} mV over with the local temperature and inside the absolute maximum. The model carries an uncertainty of +-{rail_unc_hi_wt_mv} mV on the overshoot: U22's output impedance is a fit to one scope picture (Figure 26, +-20 %), and the overshoot is recomputed with the fit moved by that much. It is {rail_hi_mm_w} mV over at the worst case, so the result does not depend on the fit."
     result: {typ: rail_hi_typ, worst: rail_hi_w, worst_temp: rail_hi_wt}
     limit: {fact: rail_rmax, type: max, unit: V, kind: "recommended operating range", source: "LD39200 datasheet, page 6"}
-    margin: {unit: V, tight: 0.1}
+    margin: {unit: V, tight: 0.1, uncertainty: rail_unc_hi_wt}
     method: loadstep
     figure: m_loadstep.png
     caption: "Voltage at each node against its recommended range."
@@ -427,10 +433,10 @@ checks:
     tag: "Transmit power"
     title: "PA supply rises to {pa_hi_wt} V, over its top"
     finding: "The PA supply pin reaches {pa_hi_w} V at the worst case ({pa_hi_wt} V with the local temperature) with a dip to {pa_lo_wt} V; the recommended range is {pa_rmin} to {pa_rmax} V. The overshoot is {pa_over_w} mV at a {pa_edge} ns edge."
-    why: "The overshoot is {pa_hi_mm_wt} mV over the recommended top; the edge is an assumption and the bead's impedance at load is lower than modelled."
+    why: "The overshoot is {pa_hi_mm_wt} mV over the recommended top; the edge is an assumption and the bead's impedance at load is lower than modelled. The uncertainty of the model's fit of U22's output impedance (one scope picture, +-20 %) is +-{pa_unc_hi_wt_mv} mV on the overshoot."
     result: {typ: pa_hi_typ, worst: pa_hi_w, worst_temp: pa_hi_wt}
     limit: {fact: pa_rmax, type: max, unit: V, kind: "recommended operating range", source: "QPA9501 datasheet, page 2"}
-    margin: {unit: V, tight: 0.1}
+    margin: {unit: V, tight: 0.1, uncertainty: pa_unc_hi_wt}
     method: loadstep
     recommendation: "Measure the PA supply with the PA keyed; the dip of {pa_dip_w} mV is inside the range."
     sources: "analysis/35_supply_noise/sim/loadstep.json (nodes.pa)"
@@ -445,10 +451,10 @@ checks:
     tag: "Supply operating range"
     title: "The mixer supply reaches {mixer_hi_wt} V, over its range"
     finding: "The mixer U29 supply reaches {mixer_hi_w} V at the worst case and {mixer_hi_wt} V with the local temperature; the recommended range is {mixer_rmin} to {mixer_rmax} V. The static corners were already out of range before the step."
-    why: "The overshoot adds to a rail that was already above the range."
+    why: "The overshoot adds to a rail that was already above the range. The uncertainty of the model's fit of U22's output impedance (+-20 %) is +-{mixer_unc_hi_wt_mv} mV on the overshoot."
     result: {typ: mixer_hi_typ, worst: mixer_hi_w, worst_temp: mixer_hi_wt}
     limit: {fact: mixer_rmax, type: max, unit: V, kind: "recommended operating range", source: "ADL5802 datasheet, page 3"}
-    margin: {unit: V, tight: 0.05}
+    margin: {unit: V, tight: 0.05, uncertainty: mixer_unc_hi_wt}
     method: loadstep
     recommendation: "The static rail question is the power analysis's; measure the mixer supply with the PA keyed."
     sources: "analysis/35_supply_noise/sim/loadstep.json (nodes.mixer)"
@@ -463,10 +469,10 @@ checks:
     tag: "Supply operating range"
     title: "The mixer supply falls to {mixer_lo_wt} V, under its range"
     finding: "The mixer supply falls to {mixer_lo_w} V at the worst case and {mixer_lo_wt} V with the local temperature; the recommended range is {mixer_rmin} to {mixer_rmax} V; the step's dip is {mixer_dip_w} mV."
-    why: "A supply under the range lowers the mixer's gain and linearity."
+    why: "A supply under the range lowers the mixer's gain and linearity. The uncertainty of the model's fit of U22's output impedance (+-20 %) is +-{mixer_unc_lo_wt_mv} mV on the dip."
     result: {typ: mixer_lo_typ, worst: mixer_lo_w, worst_temp: mixer_lo_wt}
     limit: {fact: mixer_rmin, type: min, unit: V, kind: "recommended operating range", source: "ADL5802 datasheet, page 3"}
-    margin: {unit: V, tight: 0.05}
+    margin: {unit: V, tight: 0.05, uncertainty: mixer_unc_lo_wt}
     method: loadstep
     recommendation: "As for the top: measure; the static rail is the power analysis's."
     sources: "analysis/35_supply_noise/sim/loadstep.json (nodes.mixer)"
@@ -523,6 +529,7 @@ checks:
   - id: vco
     item: "VCO supply ripple"
     tag: "Spur criterion"
+    rule: reference
     title: "The VCO supply ripple is under the floor"
     finding: "The ripple at the VCO supply pin gives a spur at {vco_dbm_w} dBm at the antenna port at the worst case, {vco_dbm_typ} dBm typical."
     why: "The pushing figure is taken at twice its typical value in the worst case."
@@ -531,11 +538,15 @@ checks:
     method: effects
     recommendation: "None."
     sources: "analysis/35_supply_noise/sim/compare.json (rows); effects.json (effects.vco)"
-    rest: {result: "{vco_dbm_w} dBm worst", limit: "{floor} dBm (reference floor)", margin: "{vco_m_w} dB"}
+    bottom:
+      title: "VCO supply ripple"
+      number: "{vco_dbm_w} dBm against {floor} dBm"
+      consequence: "No spur seen at this floor"
 
   - id: mixer
     item: "Mixer pull-up rail ripple"
     tag: "Spur criterion"
+    rule: reference
     title: "The mixer pull-up ripple is under the floor"
     finding: "The ripple on the mixer's pull-up rail gives {mixer_dbm_w} dBm at the antenna port at the worst case, {mixer_dbm_typ} dBm typical, with a {pull_up_mm} % pull-up mismatch."
     why: "The differential mixer rejects the common-mode ripple; the bound with no mismatch credit is {mixer_bound} dBFS."
@@ -544,26 +555,29 @@ checks:
     method: effects
     recommendation: "None."
     sources: "analysis/35_supply_noise/sim/compare.json (rows); effects.json (effects.mixer)"
-    rest: {result: "{mixer_dbm_w} dBm worst", limit: "{floor} dBm (reference floor)", margin: "{mixer_m_w} dB"}
+    bottom:
+      title: "Mixer pull-up rail ripple"
+      number: "{mixer_dbm_w} dBm against {floor} dBm"
+      consequence: "No spur seen at this floor"
 
   - id: vp
     item: "PLL pump supply under the load step"
     tag: "Supply operating range"
     title: "The PLL pump supply stays inside its range"
-    finding: "The charge-pump supply of U1 reaches {vp_hi_w} V at the worst case against a top of {vp_rmax} V."
+    finding: "The charge-pump supply of U1 reaches {vp_hi_w} V at the worst case and {vp_hi_wt} V with the local temperature, the worst of the three cases, against a top of {vp_rmax} V."
     why: "The pump holds its range through the step."
     result: {typ: vp_hi_typ, worst: vp_hi_w, worst_temp: vp_hi_wt}
     limit: {fact: vp_rmax, type: max, unit: V, kind: "recommended operating range", source: "ADF4158 datasheet, page 4"}
-    margin: {unit: V, tight: 0.1}
+    margin: {unit: V, tight: 0.1, uncertainty: vp_unc_hi_wt}
     method: loadstep
     recommendation: "None."
     sources: "analysis/35_supply_noise/sim/loadstep.json (nodes.vp)"
-    rest: {result: "{vp_hi_w} V worst", limit: "{vp_rmax} V (ADF4158 datasheet, page 4)", margin: "{vp_hi_mm_w} mV"}
+    rest: {result: "{vp_hi_wt} V worst, with the local temperature", limit: "{vp_rmax} V (ADF4158 datasheet, page 4)", margin: "{vp_hi_room_wt|plus} mV with the local temperature, the worst of the three cases"}
 
 rest:
-  title: "Everything else checked"
-  dependents: "VCO supply, mixer pull-up rail, PLL pump supply"
-  number: "{vco_m_w} dB at the VCO supply"
+  title: "Checks against a limit that are met"
+  dependents: "PLL pump supply"
+  number: "{vp_hi_room_wt|plus} mV inside the top"
   consequence: "No action"
   note: "Result: Meets. Each is a worst-case figure with its condition named."
   sources: "analysis/35_supply_noise/sim/compare.json, loadstep.json"

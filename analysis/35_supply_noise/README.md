@@ -95,9 +95,10 @@ effect in the model that reads the part. Names:
 Three worked examples, with the numbers they change (committed value, new value):
 
 - A limit set, the user's spur criterion tried at -120 dBm instead of the reference floor (about -130 dBm):
-  `./run --native python3 analysis/35_supply_noise/run.py --set spur_limit_dbm=-120` moves every margin by +9.9 dB, for example the ADC
-  supply, worst over tolerance, supply and ambient, from -16.0 dB to -6.1 dB, and the tune line from -65.3 dB to -55.4 dB
-  (a negative margin is a level above the floor; both are still above it at -120 dBm; the IF amplifier supply, +16.9 dB, stays under).
+  `./run --native python3 analysis/35_supply_noise/run.py --set spur_limit_dbm=-120` (output of the run, 18 of 18 compare results change) moves every
+  margin by +9.8972 dB, for example the ADC supply, worst over tolerance, supply and ambient, from +0.88341 dB to +10.781 dB, the IF amplifier
+  supply from -4.2735 dB to +5.6237 dB (it crosses from above the floor to under it), and the tune line from -65.328 dB to -55.431 dB
+  (a negative margin is a level above the floor; the tune line and the PA keying tone, -72.935 dB to -63.038 dB, stay above it at -120 dBm).
 - A component value changed, the 10 uF capacitor C162 on the mixer pull-up rail 5VF reduced to 1 uF:
   `./run --native python3 analysis/35_supply_noise/run.py --set C162=1u` (about 45 s) raises the ripple at `/mixer/5VF`, worst over
   tolerance, supply and ambient, from 0.038 uV to 0.243 uV, the peak gain behind FB13 from 20.7 dB to 25.7 dB, and the mixer pull-up

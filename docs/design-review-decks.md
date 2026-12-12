@@ -45,7 +45,10 @@ decisions on slide 2 and the bottom line on slide 3 (test).
    (slide number). The status vocabulary is the same in every deck:
    **Meets** (green), **Marginal** (amber, inside 3 dB or 10 % of a limit), **Gap / Fails** (red),
    **Not checked yet** (grey), **Decision needed** (blue), **Information** (no limit applies).
-   No other status words are used anywhere in the deck. Rows that share a root cause are one row
+   One more pair exists for a comparison with a reference that is not a limit (a floor the user has not
+   yet turned into a criterion): **Above reference floor** (orange) and **Below reference floor** (blue-grey);
+   such a check is never a Gap or a Meets, and the bottom line counts it apart. No other status words are
+   used anywhere in the deck. Rows that share a root cause are one row
    with its dependents listed under it, worst first, and each row says the consequence in a few
    words (what stops working, or what is at risk). The key number is one the analysis stands
    behind: the limit that is crossed first, or the quantity needed to meet it.
