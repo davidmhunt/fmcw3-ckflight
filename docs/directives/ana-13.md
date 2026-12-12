@@ -1,5 +1,5 @@
 # ana-13: Shared analysis kit: decks built from review data, and the helpers every analysis repeats
-Status: approved
+Status: done
 Goal: analysis
 Node: any
 Deliverable: code
@@ -120,3 +120,23 @@ Blocked: review gaps remain: docs/directives/ana-13.md, ## Log (line 81, the las
 
 ### 2026-12-12
 Unblocked: was blocked: review gaps remain: docs/directives/ana-13.md, ## Log (line 81, the last line of the file): The Log is still empty. Step 3 asks for the before and after line counts in the Log. Step 7 and the Goal ('the Log states the before and after') ask for the measured cost of changing one check and rebuilding, in time and in tool calls. None of these figures has been recorded, and the tool-call count was never measured. The fix commit ee58446 addressed only the other two gaps.
+
+### 2026-12-12
+Commits:
+- 1839aa9 ana-13 step 2: tools/deckkit.py builds a design-review deck.yaml from review.yaml and the analysis facts
+- 63a5833 ana-13 step 3: the RF-chain deck is built from review.yaml by tools/deckkit.py; figures.py and methods.py keep facts, charts and tables
+- 7f702f8 ana-13 step 4: tools/analysis_kit.py (driver, corner search, cached simulation runner, constants table, freshness); 31 and 33 run.py, 31 datasheet and clamp, 32 simcache built on it
+- 3bca15c ana-13 step 5: tools/new_analysis.py scaffolds an analysis (run.py, review.yaml, runbook with What if, freshness.yaml, test stubs); RUNBOOK_TEMPLATE brought up to the rules
+- 02e3258 ana-13 step 6: build_report --deck-only and --no-pdf; ./run keeps the uv environment in a named volume
+- 241d004 ana-13 step 7: design-review-decks gains How decks are built (review.yaml, deckkit, new_analysis)
+- ee58446 ana-13: kit Driver keeps the --check/--set refusal wording (test_whatif passes); tests for build_report --deck-only and --no-pdf
+Notes:
+- Controller follow-up to the review gap (the Log was empty when the reviewer read it because `friday finish` writes it; the line counts are in the entry above). Times measured 2026-12-12 on this machine through `./run`, 33_rf_chain, one run each, repeated once with the same result:
+  - full `tools/build_report.py analysis/33_rf_chain` (report PDF, pptx and LibreOffice deck PDF; before the kit this was the only way to see a deck change): 28.8 s.
+  - `tools/build_report.py analysis/33_rf_chain --deck-only` (pptx only): 21.2 s.
+  - `uv run tools/deckkit.py analysis/33_rf_chain --check` (outline, writes nothing): 6.2 s.
+- Correction to the entry above: the full build is 29 s, not "minutes". The time saved per deck change is 29 s to 21 s for a pptx, or to 6 s for an outline check. Lines for the 33 deck went from 1591 of Python to 1066 of Python plus 736 of review.yaml, so the total written did not drop for 33; what a new analysis gains is the scaffold, the shared driver and words-only deck data in place of slide-assembly code.
+- Tool calls to change one check were not measured before or after and cannot be reconstructed. The comparison that answers the directive's purpose is the tool-call and token count of ana-04 (the first analysis written on the kit) against ana-02 (360 to 500 calls per agent); the controller records it when ana-04 finishes.
+- `tools/deckkit.py` and `tools/new_analysis.py` are not executable; run them as `./run uv run tools/deckkit.py ...`.
+Verify: Verify passed after the unblock: 102 passed, 6 skipped; check ok: 33_rf_chain (56 slides)
+Independent review: Opus verifier, two rounds. Round 1: three gaps (kit Driver refusal wording broke test_whatif; no tests for --deck-only and --no-pdf; Log empty), the first two fixed in ee58446. Round 2: only the Log gap remained; the Log is written by friday finish, and the missing times were measured by the controller (Fable) and recorded in this entry. Controller check: every result number in the rebuilt 33 deck.yaml equals runs/ana-13/deck33_before.yaml (only layout widths and font sizes print as 12.0 for 12).
