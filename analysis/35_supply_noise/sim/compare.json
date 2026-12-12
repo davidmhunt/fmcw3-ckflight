@@ -1,0 +1,983 @@
+{
+ "case_text": {
+  "ambient": "worst over tolerance, supply and ambient",
+  "local_worst": "worst with the local temperature",
+  "typ": "typical"
+ },
+ "limits": {
+  "adc_headroom_db": {
+   "id": "adc_headroom_db",
+   "settles": "the strongest target, range and antenna gain (the user's link budget); the board reports the ADC full scale referred to the antenna port",
+   "status": "open",
+   "value": null
+  },
+  "spur_limit_dbm": {
+   "id": "spur_limit_dbm",
+   "settles": "the spur criterion (a spur under the range-bin noise floor of the user's chirp, which needs the ramp time) and the noise figure of ana-04",
+   "status": "open",
+   "value": null
+  },
+  "vco_supply_ripple_max_uv": {
+   "id": "vco_supply_ripple_max_uv",
+   "settles": "the spur limit above and the HMC431 pushing figure with the supply-to-spur transfer of ana-05",
+   "status": "open",
+   "value": null
+  }
+ },
+ "reference": {
+  "floor_dbm": -129.89718719422808,
+  "kt0_dbm_hz": -173.97518719422808,
+  "nf_cases": {
+   "temp_high": 4.078,
+   "temp_low": 6.185,
+   "tol_high": 4.078,
+   "tol_low": 6.13,
+   "typ": 4.628
+  },
+  "nf_db": 4.078,
+  "ramp_s": 0.0001,
+  "src": "limits.yaml spur_limit_dbm formula, evaluated for the as-built ramp (capability.py ASBUILT) and ana-04's lowest mixer NF (noise.json)"
+ },
+ "rows": [
+  {
+   "case": "typ",
+   "effect": "vco",
+   "f_hz": 1100000.0,
+   "in_if_band": true,
+   "level_dbfs": -187.77434652672963,
+   "level_dbm": -217.81518088076166,
+   "limit": "spur_limit_dbm",
+   "limit_dbm": null,
+   "limit_status": "open",
+   "margin_db": 87.91799368653358,
+   "reference_floor_dbm": -129.89718719422808,
+   "text": "VCO supply ripple, spur in the IF band",
+   "verdict": "below the reference floor"
+  },
+  {
+   "case": "ambient",
+   "effect": "vco",
+   "f_hz": 950000.0,
+   "in_if_band": true,
+   "level_dbfs": -127.67558291084,
+   "level_dbm": -166.0126060920884,
+   "limit": "spur_limit_dbm",
+   "limit_dbm": null,
+   "limit_status": "open",
+   "margin_db": 36.11541889786031,
+   "reference_floor_dbm": -129.89718719422808,
+   "text": "VCO supply ripple, spur in the IF band",
+   "verdict": "below the reference floor"
+  },
+  {
+   "case": "local_worst",
+   "effect": "vco",
+   "f_hz": 950000.0,
+   "in_if_band": true,
+   "level_dbfs": -127.43221922282596,
+   "level_dbm": -165.93176851873346,
+   "limit": "spur_limit_dbm",
+   "limit_dbm": null,
+   "limit_status": "open",
+   "margin_db": 36.03458132450538,
+   "reference_floor_dbm": -129.89718719422808,
+   "text": "VCO supply ripple, spur in the IF band",
+   "verdict": "below the reference floor"
+  },
+  {
+   "case": "typ",
+   "effect": "tune",
+   "f_hz": 1100000.0,
+   "in_if_band": true,
+   "level_dbfs": -68.11385264172671,
+   "level_dbm": -98.15468699575872,
+   "limit": "spur_limit_dbm",
+   "limit_dbm": null,
+   "limit_status": "open",
+   "margin_db": -31.742500198469358,
+   "reference_floor_dbm": -129.89718719422808,
+   "text": "tune-line ripple, spur in the IF band",
+   "verdict": "above the reference floor"
+  },
+  {
+   "case": "ambient",
+   "effect": "tune",
+   "f_hz": 1250000.0,
+   "in_if_band": true,
+   "level_dbfs": 3.3440850451275566,
+   "level_dbm": -33.76205286516699,
+   "limit": "spur_limit_dbm",
+   "limit_dbm": null,
+   "limit_status": "open",
+   "margin_db": -96.13513432906109,
+   "reference_floor_dbm": -129.89718719422808,
+   "text": "tune-line ripple, spur in the IF band",
+   "verdict": "above the reference floor"
+  },
+  {
+   "case": "local_worst",
+   "effect": "tune",
+   "f_hz": 1250000.0,
+   "in_if_band": true,
+   "level_dbfs": 3.5658977287598503,
+   "level_dbm": -33.6917998586448,
+   "limit": "spur_limit_dbm",
+   "limit_dbm": null,
+   "limit_status": "open",
+   "margin_db": -96.20538733558328,
+   "reference_floor_dbm": -129.89718719422808,
+   "text": "tune-line ripple, spur in the IF band",
+   "verdict": "above the reference floor"
+  },
+  {
+   "case": "typ",
+   "effect": "adc",
+   "f_hz": 1100000.0,
+   "in_if_band": true,
+   "level_dbfs": -118.61603292910786,
+   "level_dbm": -148.6568672831399,
+   "limit": "spur_limit_dbm",
+   "limit_dbm": null,
+   "limit_status": "open",
+   "margin_db": 18.759680088911807,
+   "reference_floor_dbm": -129.89718719422808,
+   "text": "ADC supply ripple",
+   "verdict": "below the reference floor"
+  },
+  {
+   "case": "ambient",
+   "effect": "adc",
+   "f_hz": 6250000.0,
+   "in_if_band": true,
+   "level_dbfs": -105.63913234355745,
+   "level_dbm": -113.85038378280862,
+   "limit": "spur_limit_dbm",
+   "limit_dbm": null,
+   "limit_status": "open",
+   "margin_db": -16.04680341141946,
+   "reference_floor_dbm": -129.89718719422808,
+   "text": "ADC supply ripple",
+   "verdict": "above the reference floor"
+  },
+  {
+   "case": "local_worst",
+   "effect": "adc",
+   "f_hz": 6250000.0,
+   "in_if_band": true,
+   "level_dbfs": -105.80621127313884,
+   "level_dbm": -114.18283565582426,
+   "limit": "spur_limit_dbm",
+   "limit_dbm": null,
+   "limit_status": "open",
+   "margin_db": -15.714351538403818,
+   "reference_floor_dbm": -129.89718719422808,
+   "text": "ADC supply ripple",
+   "verdict": "above the reference floor"
+  },
+  {
+   "case": "typ",
+   "effect": "mixer",
+   "f_hz": 1100000.0,
+   "in_if_band": true,
+   "level_dbfs": -180.99407760387243,
+   "level_dbm": -211.03491195790446,
+   "limit": "spur_limit_dbm",
+   "limit_dbm": null,
+   "limit_status": "open",
+   "margin_db": 81.13772476367637,
+   "reference_floor_dbm": -129.89718719422808,
+   "text": "mixer pull-up rail ripple",
+   "verdict": "below the reference floor"
+  },
+  {
+   "case": "ambient",
+   "effect": "mixer",
+   "f_hz": 1100000.0,
+   "in_if_band": true,
+   "level_dbfs": -179.5804213781581,
+   "level_dbm": -217.37791195790442,
+   "limit": "spur_limit_dbm",
+   "limit_dbm": null,
+   "limit_status": "open",
+   "margin_db": 87.48072476367633,
+   "reference_floor_dbm": -129.89718719422808,
+   "text": "mixer pull-up rail ripple",
+   "verdict": "below the reference floor"
+  },
+  {
+   "case": "local_worst",
+   "effect": "mixer",
+   "f_hz": 1100000.0,
+   "in_if_band": true,
+   "level_dbfs": -179.42406407799456,
+   "level_dbm": -217.37791195790442,
+   "limit": "spur_limit_dbm",
+   "limit_dbm": null,
+   "limit_status": "open",
+   "margin_db": 87.48072476367633,
+   "reference_floor_dbm": -129.89718719422808,
+   "text": "mixer pull-up rail ripple",
+   "verdict": "below the reference floor"
+  },
+  {
+   "case": "typ",
+   "effect": "ifamp",
+   "f_hz": 5500000.0,
+   "in_if_band": true,
+   "level_dbfs": -130.3459559368349,
+   "level_dbm": -133.40994229428824,
+   "limit": "spur_limit_dbm",
+   "limit_dbm": null,
+   "limit_status": "open",
+   "margin_db": 3.5127551000601613,
+   "reference_floor_dbm": -129.89718719422808,
+   "text": "IF amplifier supply ripple",
+   "verdict": "below the reference floor"
+  },
+  {
+   "case": "ambient",
+   "effect": "ifamp",
+   "f_hz": 1900000.0,
+   "in_if_band": true,
+   "level_dbfs": -90.94103881023617,
+   "level_dbm": -123.94677272118486,
+   "limit": "spur_limit_dbm",
+   "limit_dbm": null,
+   "limit_status": "open",
+   "margin_db": -5.9504144730432245,
+   "reference_floor_dbm": -129.89718719422808,
+   "text": "IF amplifier supply ripple",
+   "verdict": "above the reference floor"
+  },
+  {
+   "case": "local_worst",
+   "effect": "ifamp",
+   "f_hz": 1900000.0,
+   "in_if_band": true,
+   "level_dbfs": -91.05194196856667,
+   "level_dbm": -124.20196013542831,
+   "limit": "spur_limit_dbm",
+   "limit_dbm": null,
+   "limit_status": "open",
+   "margin_db": -5.695227058799773,
+   "reference_floor_dbm": -129.89718719422808,
+   "text": "IF amplifier supply ripple",
+   "verdict": "above the reference floor"
+  },
+  {
+   "case": "typ",
+   "effect": "pa_step",
+   "f_hz": 54545.454545454544,
+   "in_if_band": true,
+   "level_dbfs": -42.809874133670924,
+   "level_dbm": -74.81119203395319,
+   "limit": "spur_limit_dbm",
+   "limit_dbm": null,
+   "limit_status": "open",
+   "margin_db": -55.08599516027489,
+   "reference_floor_dbm": -129.89718719422808,
+   "text": "chirp-rate tone from the PA load step, in the IF band",
+   "verdict": "above the reference floor"
+  },
+  {
+   "case": "ambient",
+   "effect": "pa_step",
+   "f_hz": 63636.36363636363,
+   "in_if_band": true,
+   "level_dbfs": -27.60104933360403,
+   "level_dbm": -66.74323898024502,
+   "limit": "spur_limit_dbm",
+   "limit_dbm": null,
+   "limit_status": "open",
+   "margin_db": -63.15394821398306,
+   "reference_floor_dbm": -129.89718719422808,
+   "text": "chirp-rate tone from the PA load step, in the IF band",
+   "verdict": "above the reference floor"
+  },
+  {
+   "case": "local_worst",
+   "effect": "pa_step",
+   "f_hz": 63636.36363636363,
+   "in_if_band": true,
+   "level_dbfs": -27.412500496825327,
+   "level_dbm": -66.74323898024504,
+   "limit": "spur_limit_dbm",
+   "limit_dbm": null,
+   "limit_status": "open",
+   "margin_db": -63.15394821398304,
+   "reference_floor_dbm": -129.89718719422808,
+   "text": "chirp-rate tone from the PA load step, in the IF band",
+   "verdict": "above the reference floor"
+  }
+ ],
+ "source": "analysis/35_supply_noise/compare.py (ana-05 step 4); effects.json (step 3), loadstep.json, paths.json (step 2)",
+ "sweep": {
+  "10V": {
+   "taps": {
+    "/10V": {
+     "nominal_v": 0.004803470855910468,
+     "refs": [
+      "U7"
+     ],
+     "step2_worst_db": 2.999999999999998,
+     "step2_worst_v": 0.006785082928474731,
+     "variants": {
+      "ESL at its lower end": {
+       "delta_db": 0.0,
+       "level_v": 0.004803470855910468
+      },
+      "ESL at its upper end": {
+       "delta_db": 0.0,
+       "level_v": 0.004803470855910468
+      },
+      "ESR at its lower end": {
+       "delta_db": 0.0,
+       "level_v": 0.004803470855910468
+      },
+      "ESR at its upper end": {
+       "delta_db": 0.0,
+       "level_v": 0.004803470855910468
+      },
+      "capacitors at maximum": {
+       "delta_db": 0.0,
+       "level_v": 0.004803470855910468
+      },
+      "capacitors at minimum": {
+       "delta_db": 0.0,
+       "level_v": 0.004803470855910468
+      },
+      "nominal": {
+       "delta_db": 0.0,
+       "level_v": 0.004803470855910468
+      },
+      "regulator rejection at its reading error": {
+       "delta_db": 2.999999999999998,
+       "level_v": 0.006785082928474731
+      }
+     }
+    }
+   },
+   "title": "12 V, U21 (TPS7A4901) and 10 V to the tune-line amplifier U7"
+  },
+  "3V0": {
+   "taps": {
+    "Net-(U10-VCC)": {
+     "nominal_v": 4.397517929346477e-09,
+     "refs": [
+      "U10"
+     ],
+     "step2_worst_db": 10.711319331141434,
+     "step2_worst_v": 1.5092930957550583e-08,
+     "variants": {
+      "ESL at its lower end": {
+       "delta_db": 0.791070103114151,
+       "level_v": 4.8168278362154395e-09
+      },
+      "ESL at its upper end": {
+       "delta_db": -0.8263014696307464,
+       "level_v": 3.99845806269224e-09
+      },
+      "ESR at its lower end": {
+       "delta_db": -0.38666991256779387,
+       "level_v": 4.206047017788378e-09
+      },
+      "ESR at its upper end": {
+       "delta_db": 1.1746390768094173,
+       "level_v": 5.034305570414264e-09
+      },
+      "beads at 0.75 of their impedance": {
+       "delta_db": 2.505352532750332,
+       "level_v": 5.867799225348501e-09
+      },
+      "beads at 1.25 of their impedance": {
+       "delta_db": -1.9421449011824052,
+       "level_v": 3.5164170225804608e-09
+      },
+      "capacitors at maximum": {
+       "delta_db": -8.756432089903655,
+       "level_v": 1.604671038097846e-09
+      },
+      "capacitors at minimum": {
+       "delta_db": 5.5082450745365374,
+       "level_v": 8.291247369941015e-09
+      },
+      "nominal": {
+       "delta_db": 0.0,
+       "level_v": 4.397517929346477e-09
+      },
+      "regulator rejection at its reading error": {
+       "delta_db": 1.5000000000000036,
+       "level_v": 5.226459854222516e-09
+      }
+     }
+    },
+    "Net-(U11-VCC)": {
+     "nominal_v": 4.5149288994687545e-07,
+     "refs": [
+      "U11"
+     ],
+     "step2_worst_db": 16.153487826550016,
+     "step2_worst_v": 2.899514646148905e-06,
+     "variants": {
+      "ESL at its lower end": {
+       "delta_db": 0.3711349882889574,
+       "level_v": 4.7120258564445093e-07
+      },
+      "ESL at its upper end": {
+       "delta_db": -0.38618036444599146,
+       "level_v": 4.318589229171849e-07
+      },
+      "ESR at its lower end": {
+       "delta_db": -0.15959602589005664,
+       "level_v": 4.432728317957876e-07
+      },
+      "ESR at its upper end": {
+       "delta_db": 0.49362984583673936,
+       "level_v": 4.778949131385622e-07
+      },
+      "beads at 0.75 of their impedance": {
+       "delta_db": 3.2474844245745444,
+       "level_v": 6.561832447164067e-07
+      },
+      "beads at 1.25 of their impedance": {
+       "delta_db": -2.3586889064248258,
+       "level_v": 3.4412519473939256e-07
+      },
+      "capacitors at maximum": {
+       "delta_db": -8.943089152531451,
+       "level_v": 1.6124878757135695e-07
+      },
+      "capacitors at minimum": {
+       "delta_db": 9.87599885962078,
+       "level_v": 1.4075079562296617e-06
+      },
+      "nominal": {
+       "delta_db": 0.0,
+       "level_v": 4.5149288994687545e-07
+      },
+      "regulator rejection at its reading error": {
+       "delta_db": 1.5000000000000018,
+       "level_v": 5.366003053738382e-07
+      }
+     }
+    },
+    "Net-(U13-VCC)": {
+     "nominal_v": 7.95548810727483e-06,
+     "refs": [
+      "U13"
+     ],
+     "step2_worst_db": 10.396489053674966,
+     "step2_worst_v": 2.633245092820549e-05,
+     "variants": {
+      "ESL at its lower end": {
+       "delta_db": 0.6487907041084034,
+       "level_v": 8.572477739743683e-06
+      },
+      "ESL at its upper end": {
+       "delta_db": -0.6951431895953117,
+       "level_v": 7.343611129687753e-06
+      },
+      "ESR at its lower end": {
+       "delta_db": -0.32256175621823613,
+       "level_v": 7.66546920098985e-06
+      },
+      "ESR at its upper end": {
+       "delta_db": 0.9332607166923222,
+       "level_v": 8.85788151321015e-06
+      },
+      "beads at 0.75 of their impedance": {
+       "delta_db": -6.523970289461683,
+       "level_v": 3.753775680845448e-06
+      },
+      "beads at 1.25 of their impedance": {
+       "delta_db": 1.0490498376388948,
+       "level_v": 8.976753975955165e-06
+      },
+      "capacitors at maximum": {
+       "delta_db": -5.758242608063114,
+       "level_v": 4.099724756517777e-06
+      },
+      "capacitors at minimum": {
+       "delta_db": -6.352822337105858,
+       "level_v": 3.8284741052413614e-06
+      },
+      "nominal": {
+       "delta_db": 0.0,
+       "level_v": 7.95548810727483e-06
+      },
+      "regulator rejection at its reading error": {
+       "delta_db": 1.499999999999999,
+       "level_v": 9.455115335844843e-06
+      }
+     }
+    },
+    "Net-(U16-VCC)": {
+     "nominal_v": 4.5149288994687545e-07,
+     "refs": [
+      "U16"
+     ],
+     "step2_worst_db": 16.153487826547636,
+     "step2_worst_v": 2.89951464614811e-06,
+     "variants": {
+      "ESL at its lower end": {
+       "delta_db": 0.3711349882889574,
+       "level_v": 4.7120258564445093e-07
+      },
+      "ESL at its upper end": {
+       "delta_db": -0.38618036444599146,
+       "level_v": 4.318589229171849e-07
+      },
+      "ESR at its lower end": {
+       "delta_db": -0.15959602589005664,
+       "level_v": 4.432728317957876e-07
+      },
+      "ESR at its upper end": {
+       "delta_db": 0.49362984583673936,
+       "level_v": 4.778949131385622e-07
+      },
+      "beads at 0.75 of their impedance": {
+       "delta_db": 3.247484424573428,
+       "level_v": 6.561832447163224e-07
+      },
+      "beads at 1.25 of their impedance": {
+       "delta_db": -2.3586889064248258,
+       "level_v": 3.4412519473939256e-07
+      },
+      "capacitors at maximum": {
+       "delta_db": -8.943089152531451,
+       "level_v": 1.6124878757135695e-07
+      },
+      "capacitors at minimum": {
+       "delta_db": 9.87599885962078,
+       "level_v": 1.4075079562296617e-06
+      },
+      "nominal": {
+       "delta_db": 0.0,
+       "level_v": 4.5149288994687545e-07
+      },
+      "regulator rejection at its reading error": {
+       "delta_db": 1.5000000000000018,
+       "level_v": 5.366003053738382e-07
+      }
+     }
+    },
+    "Net-(U9-VCC)": {
+     "nominal_v": 7.955488107274828e-06,
+     "refs": [
+      "U9"
+     ],
+     "step2_worst_db": 10.394283199475094,
+     "step2_worst_v": 2.6325764431500775e-05,
+     "variants": {
+      "ESL at its lower end": {
+       "delta_db": 0.6487907041084071,
+       "level_v": 8.572477739743685e-06
+      },
+      "ESL at its upper end": {
+       "delta_db": -0.6951431895953126,
+       "level_v": 7.343611129687751e-06
+      },
+      "ESR at its lower end": {
+       "delta_db": -0.32256175621823413,
+       "level_v": 7.66546920098985e-06
+      },
+      "ESR at its upper end": {
+       "delta_db": 0.9332607166923274,
+       "level_v": 8.857881513210153e-06
+      },
+      "beads at 0.75 of their impedance": {
+       "delta_db": -6.523970289461689,
+       "level_v": 3.753775680845444e-06
+      },
+      "beads at 1.25 of their impedance": {
+       "delta_db": 1.049049837638893,
+       "level_v": 8.97675397595516e-06
+      },
+      "capacitors at maximum": {
+       "delta_db": -5.758242608063114,
+       "level_v": 4.099724756517776e-06
+      },
+      "capacitors at minimum": {
+       "delta_db": -6.352822337105856,
+       "level_v": 3.8284741052413614e-06
+      },
+      "nominal": {
+       "delta_db": 0.0,
+       "level_v": 7.955488107274828e-06
+      },
+      "regulator rejection at its reading error": {
+       "delta_db": 1.5000000000000018,
+       "level_v": 9.455115335844845e-06
+      }
+     }
+    }
+   },
+   "title": "3V8, U20 (LP5907-3.0), 3V0 and the beads to the VCO, LNAs and gain blocks"
+  },
+  "3V3A": {
+   "taps": {
+    "/3V3A": {
+     "nominal_v": 1.2962394789334201e-05,
+     "refs": [
+      "U1",
+      "U45"
+     ],
+     "step2_worst_db": 5.729808973551372,
+     "step2_worst_v": 2.507123300354085e-05,
+     "variants": {
+      "ESL at its lower end": {
+       "delta_db": 1.5615496643596867,
+       "level_v": 1.5515391107628966e-05
+      },
+      "ESL at its upper end": {
+       "delta_db": -1.6658576784077292,
+       "level_v": 1.0700211462402177e-05
+      },
+      "ESR at its lower end": {
+       "delta_db": -1.3503209184591345,
+       "level_v": 1.1096070272176246e-05
+      },
+      "ESR at its upper end": {
+       "delta_db": 2.766376435492683,
+       "level_v": 1.7823954554835527e-05
+      },
+      "capacitors at maximum": {
+       "delta_db": -4.17165542518371,
+       "level_v": 8.018672441765104e-06
+      },
+      "capacitors at minimum": {
+       "delta_db": 3.3377906926745733,
+       "level_v": 1.903595980261482e-05
+      },
+      "nominal": {
+       "delta_db": 0.0,
+       "level_v": 1.2962394789334201e-05
+      },
+      "regulator rejection at its reading error": {
+       "delta_db": 0.0,
+       "level_v": 1.2962394789334201e-05
+      }
+     }
+    }
+   },
+   "title": "3V8, U24 (LD39200) and 3V3A to the ADF4158 and the LT6232"
+  },
+  "3V3D": {
+   "taps": {
+    "/3V3D": {
+     "nominal_v": 1.2962394789334201e-05,
+     "refs": [
+      "U30",
+      "U32",
+      "U33",
+      "U40",
+      "U8"
+     ],
+     "step2_worst_db": 5.729808973551372,
+     "step2_worst_v": 2.507123300354085e-05,
+     "variants": {
+      "ESL at its lower end": {
+       "delta_db": 1.5615496643596867,
+       "level_v": 1.5515391107628966e-05
+      },
+      "ESL at its upper end": {
+       "delta_db": -1.6658576784077292,
+       "level_v": 1.0700211462402177e-05
+      },
+      "ESR at its lower end": {
+       "delta_db": -1.3503209184591345,
+       "level_v": 1.1096070272176246e-05
+      },
+      "ESR at its upper end": {
+       "delta_db": 2.766376435492683,
+       "level_v": 1.7823954554835527e-05
+      },
+      "beads at 0.75 of their impedance": {
+       "delta_db": 0.0,
+       "level_v": 1.2962394789334201e-05
+      },
+      "beads at 1.25 of their impedance": {
+       "delta_db": 0.0,
+       "level_v": 1.2962394789334201e-05
+      },
+      "capacitors at maximum": {
+       "delta_db": -4.17165542518371,
+       "level_v": 8.018672441765104e-06
+      },
+      "capacitors at minimum": {
+       "delta_db": 3.3377906926745733,
+       "level_v": 1.903595980261482e-05
+      },
+      "nominal": {
+       "delta_db": 0.0,
+       "level_v": 1.2962394789334201e-05
+      },
+      "regulator rejection at its reading error": {
+       "delta_db": 0.0,
+       "level_v": 1.2962394789334201e-05
+      }
+     }
+    },
+    "Net-(U6-VDD)": {
+     "nominal_v": 5.176099805772289e-08,
+     "refs": [
+      "U6",
+      "Y2"
+     ],
+     "step2_worst_db": 14.270576117421589,
+     "step2_worst_v": 2.6762793782433014e-07,
+     "variants": {
+      "ESL at its lower end": {
+       "delta_db": 1.7619478454513802,
+       "level_v": 6.340157317357824e-08
+      },
+      "ESL at its upper end": {
+       "delta_db": -1.8723620461460029,
+       "level_v": 4.172386576573554e-08
+      },
+      "ESR at its lower end": {
+       "delta_db": -1.3646282612279994,
+       "level_v": 4.423552935880293e-08
+      },
+      "ESR at its upper end": {
+       "delta_db": 2.813934997218066,
+       "level_v": 7.156478842887396e-08
+      },
+      "beads at 0.75 of their impedance": {
+       "delta_db": 2.510030328856944,
+       "level_v": 6.910415459351537e-08
+      },
+      "beads at 1.25 of their impedance": {
+       "delta_db": -1.944947017804501,
+       "level_v": 4.1376646684534587e-08
+      },
+      "capacitors at maximum": {
+       "delta_db": -6.3711950433416416,
+       "level_v": 2.4856666740362946e-08
+      },
+      "capacitors at minimum": {
+       "delta_db": 9.243288747080474,
+       "level_v": 1.5002618962915775e-07
+      },
+      "nominal": {
+       "delta_db": 0.0,
+       "level_v": 5.176099805772289e-08
+      },
+      "regulator rejection at its reading error": {
+       "delta_db": 0.0,
+       "level_v": 5.176099805772289e-08
+      }
+     }
+    }
+   },
+   "title": "3V8, U25 (LD39200 3.3 V), 3V3D and FB1 to the TCXO and the clock buffer (P5)"
+  },
+  "5V": {
+   "taps": {
+    "/mixer/5VF": {
+     "nominal_v": 1.0083652445018125e-08,
+     "refs": [
+      "U29",
+      "R51",
+      "R52",
+      "R53",
+      "R54"
+     ],
+     "step2_worst_db": 11.49649500260946,
+     "step2_worst_v": 3.788284774226444e-08,
+     "variants": {
+      "ESL at its lower end": {
+       "delta_db": 0.5110922236847559,
+       "level_v": 1.0694795374346103e-08
+      },
+      "ESL at its upper end": {
+       "delta_db": -0.5280213226246133,
+       "level_v": 9.488920372852021e-09
+      },
+      "ESR at its lower end": {
+       "delta_db": -0.16961112732642292,
+       "level_v": 9.888656974246205e-09
+      },
+      "ESR at its upper end": {
+       "delta_db": 0.5421142024534519,
+       "level_v": 1.0733060526905089e-08
+      },
+      "beads at 0.75 of their impedance": {
+       "delta_db": 2.5080348166566333,
+       "level_v": 1.3459211234920839e-08
+      },
+      "beads at 1.25 of their impedance": {
+       "delta_db": -1.9437518856424991,
+       "level_v": 8.061767593907145e-09
+      },
+      "capacitors at maximum": {
+       "delta_db": -4.453755836373425,
+       "level_v": 6.038513986275518e-09
+      },
+      "capacitors at minimum": {
+       "delta_db": 6.532399164132409,
+       "level_v": 2.1391331921781265e-08
+      },
+      "nominal": {
+       "delta_db": 0.0,
+       "level_v": 1.0083652445018125e-08
+      },
+      "regulator rejection at its reading error": {
+       "delta_db": 1.5000000000000069,
+       "level_v": 1.1984443391604787e-08
+      }
+     }
+    },
+    "Net-(U1-VP)": {
+     "nominal_v": 7.629572127018006e-07,
+     "refs": [
+      "U1"
+     ],
+     "step2_worst_db": 25.724860755089786,
+     "step2_worst_v": 1.4748342708297254e-05,
+     "variants": {
+      "ESL at its lower end": {
+       "delta_db": 0.2633450512524304,
+       "level_v": 7.864433339007885e-07
+      },
+      "ESL at its upper end": {
+       "delta_db": -0.27094995786694087,
+       "level_v": 7.395247020400859e-07
+      },
+      "ESR at its lower end": {
+       "delta_db": -0.07517652519039984,
+       "level_v": 7.563822988573568e-07
+      },
+      "ESR at its upper end": {
+       "delta_db": 0.24206288537166054,
+       "level_v": 7.845187492978428e-07
+      },
+      "beads at 0.75 of their impedance": {
+       "delta_db": 3.2473874640578533,
+       "level_v": 1.1088417158975378e-06
+      },
+      "beads at 1.25 of their impedance": {
+       "delta_db": -2.35863793109229,
+       "level_v": 5.815248614247794e-07
+      },
+      "capacitors at maximum": {
+       "delta_db": -12.159941625734326,
+       "level_v": 1.881495143856171e-07
+      },
+      "capacitors at minimum": {
+       "delta_db": 16.984021006636326,
+       "level_v": 5.3913960157982746e-06
+      },
+      "nominal": {
+       "delta_db": 0.0,
+       "level_v": 7.629572127018006e-07
+      },
+      "regulator rejection at its reading error": {
+       "delta_db": 1.5000000000000053,
+       "level_v": 9.067763467352297e-07
+      }
+     }
+    },
+    "Net-(U14-VCC2)": {
+     "nominal_v": 1.2523930466771167e-08,
+     "refs": [
+      "U14"
+     ],
+     "step2_worst_db": 10.782431367024582,
+     "step2_worst_v": 4.333733648949178e-08,
+     "variants": {
+      "ESL at its lower end": {
+       "delta_db": 0.5395393634802486,
+       "level_v": 1.3326546404941031e-08
+      },
+      "ESL at its upper end": {
+       "delta_db": -0.5566248455001275,
+       "level_v": 1.1746524949491205e-08
+      },
+      "ESR at its lower end": {
+       "delta_db": -0.17107530739192192,
+       "level_v": 1.227967527322954e-08
+      },
+      "ESR at its upper end": {
+       "delta_db": 0.5469944211785212,
+       "level_v": 1.3337989426277897e-08
+      },
+      "beads at 0.75 of their impedance": {
+       "delta_db": 2.51029794324126,
+       "level_v": 1.672074196558891e-08
+      },
+      "beads at 1.25 of their impedance": {
+       "delta_db": -1.9451073074701002,
+       "level_v": 1.00111802846188e-08
+      },
+      "capacitors at maximum": {
+       "delta_db": -11.400397509976898,
+       "level_v": 3.370705209381489e-09
+      },
+      "capacitors at minimum": {
+       "delta_db": 6.112891460794039,
+       "level_v": 2.531542488202354e-08
+      },
+      "nominal": {
+       "delta_db": 0.0,
+       "level_v": 1.2523930466771167e-08
+      },
+      "regulator rejection at its reading error": {
+       "delta_db": 1.5000000000000069,
+       "level_v": 1.4884719256023881e-08
+      }
+     }
+    }
+   },
+   "title": "5V6, U22 (LD39200), 5 V and the beads to the PLL charge pump, the mixer and the PA"
+  },
+  "ADC3V0": {
+   "taps": {
+    "/fpga/adc/3V0": {
+     "nominal_v": 3.339196510142362e-06,
+     "refs": [
+      "U8"
+     ],
+     "step2_worst_db": 3.8880280997983214,
+     "step2_worst_v": 5.224483751397782e-06,
+     "variants": {
+      "ESL at its lower end": {
+       "delta_db": -3.906954552606992,
+       "level_v": 2.1295814256496524e-06
+      },
+      "ESL at its upper end": {
+       "delta_db": 2.7932489374447083,
+       "level_v": 4.605793098719001e-06
+      },
+      "ESR at its lower end": {
+       "delta_db": -0.3008129440010821,
+       "level_v": 3.2255318203607912e-06
+      },
+      "ESR at its upper end": {
+       "delta_db": 0.8745057537309681,
+       "level_v": 3.6928976017895985e-06
+      },
+      "capacitors at maximum": {
+       "delta_db": 0.9059202067195653,
+       "level_v": 3.706277969803712e-06
+      },
+      "capacitors at minimum": {
+       "delta_db": -0.7113100812680807,
+       "level_v": 3.0766385242008043e-06
+      },
+      "nominal": {
+       "delta_db": 0.0,
+       "level_v": 3.339196510142362e-06
+      },
+      "regulator rejection at its reading error": {
+       "delta_db": 0.0,
+       "level_v": 3.339196510142362e-06
+      }
+     }
+    }
+   },
+   "title": "3V8, U39 (LP5907-3.0) and the ADC supply of the LTC2292"
+  }
+ },
+ "sweep_case": "ambient"
+}

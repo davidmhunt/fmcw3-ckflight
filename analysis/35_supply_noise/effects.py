@@ -301,8 +301,10 @@ def build():
     for case in CASES:
         rows = []
         for f, v in tones(paths, key, tap, case):
-            fo = fold(f, fs_out)
-            rows.append(dict(f_hz=f, v_ripple_v=v, level_dbfs=level_dbfs_peak(v, v_fs), f_out_hz=fo, in_if_band=if_min <= fo <= if_max))
+            _g, pf, fo, _ib, _is = common(f, case)
+            lv = level_dbfs_peak(v, v_fs)
+            rows.append(dict(f_hz=f, v_ripple_v=v, level_dbfs=lv, p_fs_dbm=pf, level_antenna_dbm=lv + pf, f_out_hz=fo,
+                             in_if_band=if_min <= fo <= if_max))
         res[case] = dict(rows=rows, worst=max(rows, key=lambda r: r["level_dbfs"]),
                          worst_in_band=max([r for r in rows if r["in_if_band"]], key=lambda r: r["level_dbfs"], default=None))
     out["effects"]["adc"] = dict(path=key, tap=tap, credit_db=0.0, cases=res)
@@ -318,10 +320,10 @@ def build():
             v200_eq = (v / r_pull) / i_d                  # the V200 that gives the same node current as the ripple through the pull-up
             v_nocredit = v200_eq * g
             v_diff = v_nocredit * mismatch
-            fo = fold(f, fs_out)
+            _g, pf, fo, _ib, _is = common(f, case)
             rows.append(dict(f_hz=f, v_ripple_v=v, v200_equivalent_v=v200_eq, if_gain_db=20 * math.log10(g), v_pins_bound_v=v_nocredit,
                              v_pins_v=v_diff, level_dbfs=level_dbfs_peak(v_diff, v_fs), level_dbfs_bound=level_dbfs_peak(v_nocredit, v_fs),
-                             f_out_hz=fo, in_if_band=if_min <= fo <= if_max))
+                             p_fs_dbm=pf, level_antenna_dbm=level_dbfs_peak(v_diff, v_fs) + pf, f_out_hz=fo, in_if_band=if_min <= fo <= if_max))
         res[case] = dict(rows=rows, worst=max(rows, key=lambda r: r["level_dbfs"]),
                          worst_in_band=max([r for r in rows if r["in_if_band"]], key=lambda r: r["level_dbfs"], default=None))
     out["effects"]["mixer"] = dict(path=key, tap=tap, refs=list(PULLUP_REFS), mismatch=mismatch, cases=res)
@@ -335,9 +337,9 @@ def build():
         for f, v in tones(paths, key, tap, case):
             eps = v * 10 ** (-lt_psrr_match_db(f, ps) / 20)
             v_pins = eps * g_noise_if
-            fo = fold(f, fs_out)
+            _g, pf, fo, _ib, _is = common(f, case)
             rows.append(dict(f_hz=f, v_ripple_v=v, psrr_match_db=lt_psrr_match_db(f, ps), v_pins_v=v_pins, level_dbfs=level_dbfs_peak(v_pins, v_fs),
-                             f_out_hz=fo, in_if_band=if_min <= fo <= if_max))
+                             p_fs_dbm=pf, level_antenna_dbm=level_dbfs_peak(v_pins, v_fs) + pf, f_out_hz=fo, in_if_band=if_min <= fo <= if_max))
         res[case] = dict(rows=rows, worst=max(rows, key=lambda r: r["level_dbfs"]),
                          worst_in_band=max([r for r in rows if r["in_if_band"]], key=lambda r: r["level_dbfs"], default=None))
     out["effects"]["ifamp"] = dict(path=key, tap=tap, cases=res)

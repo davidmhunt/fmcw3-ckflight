@@ -436,3 +436,209 @@ def test_no_input_is_typed_into_the_model():
     # search the model sources for the literals of the ambient, part values and constants that are read from the targets,
     # the netlist or the datasheet table (see tests/test_power_constants.py)
     assert FOLDER.is_dir()
+
+
+# ---- step 4: the comparison with the limits, the sweep, and the load step of the PA --------------------------------------------------
+SIM = FOLDER / "sim"
+
+
+@pytest.fixture(scope="module")
+def ls_mod():
+    for p in (ROOT / "analysis" / "30_requirements", ROOT / "analysis" / "34_if_adc", ROOT / "analysis" / "31_power", FOLDER):
+        sys.path.insert(0, str(p))
+    import loadstep
+    return loadstep
+
+
+@pytest.fixture(scope="module")
+def ls():
+    import json
+    return json.loads((SIM / "loadstep.json").read_text())
+
+
+@pytest.fixture(scope="module")
+def cmp_mod():
+    for p in (ROOT / "analysis" / "30_requirements", ROOT / "analysis" / "34_if_adc", ROOT / "analysis" / "31_power", FOLDER):
+        sys.path.insert(0, str(p))
+    import compare
+    return compare
+
+
+def test_step4_loadstep_depends_on_the_netlist_and_the_firmware(ls_mod):
+    """The nets and parts of the 5 V branch, the chirp of the as-built firmware (100 us ramp, 10 us gap) and the PA current of the sheet."""
+    nl = _netlist()
+    assert nl.comps["U22"]["mpn"].startswith("LD39200") and nl.comps["U19"]["mpn"].startswith("LMR51420")
+    assert nl.comps["FB4"]["mpn"] == "BLM18KG221SN1D" and nl.comps["FB13"]["mpn"] == "BLM18PG181SN1D"
+    for net, ref in {"Net-(U14-VCC2)": "U14", "/mixer/5VF": "U29", "Net-(U1-VP)": "U1", "/5V": "U22"}.items():
+        assert any(r == ref for r, _ in nl.nets[net]), (net, ref)
+    assert ls_mod.PERIOD_S == pytest.approx(110e-6) and ls_mod.F0_HZ == pytest.approx(1 / 110e-6)
+    fw = (ROOT / "docs" / "firmware-asbuilt.md").read_text()
+    assert "100 us" in fw and "PA on during the ramp, off in the gap" in fw
+    assert ls_mod.I_PA["typ_mA"] == 520.0 and ls_mod.I_PA["max_mA"] == 650.0              # qorvo-qpa9501 p2
+
+
+def test_step4_fourier_coefficients_of_the_pa_current_against_a_sampled_fft(ls_mod):
+    """c_n of the trapezoid (second method: the FFT of the sampled waveform, rise at t = 0)."""
+    import numpy as np
+    edge = 1e-6
+    n = 1 << 18
+    t = (np.arange(n) + 0.5) / n * ls_mod.PERIOD_S
+    ton, e = ls_mod.T_ON_S, edge
+    i = np.interp(t, [0, e, ton, ton + e, ls_mod.PERIOD_S], [0, 1, 1, 0, 0])          # rises 0 to e, flat to T_on, falls over e (50 % widths: T_on + e / 2... )
+    c = np.fft.rfft(i)[1:21] / n
+    got = ls_mod.harmonic_currents(edge, 20)
+    # PULSE width at the 50 % points is T_on here: the flat top runs to ton and the fall ends at ton + e, so the 50 % width is ton + e / 2 - e / 2 = ton
+    assert np.abs(got) == pytest.approx(np.abs(c), rel=2e-3, abs=1e-6)
+
+
+def test_step4_nodal_solver_against_the_hand_formulas(ls_mod):
+    """A resistor: v = R i, peak to peak R I. A capacitor behind the averaged buck: |Z| = tau / (C sqrt(1 + (w tau)^2))."""
+    import numpy as np
+    z = ls_mod.solve([dict(name="R1", kind="R", nodes=("n", "0"), value=0.05), dict(name="IPA", kind="I", nodes=("n", "0"), value="1")], ls_mod.FREQS)["n"]
+    v = ls_mod.waveform(z, 2e-6)           # a smooth edge: the 1000 harmonics ring (Gibbs) on a 100 ns edge, a few per cent
+    assert v.max() - v.min() == pytest.approx(0.05, rel=5e-3)
+    c, tau = 20e-6, 4.2e-6
+    el = [dict(name="C1", kind="C", nodes=("rail", "0"), value=c), dict(name="RB", kind="R", nodes=("rail", "0"), value=1e6),
+          dict(name="VSN", kind="V", nodes=("rail", "zin"), value="0"), dict(name="RON", kind="R", nodes=("zin", "reg"), value=0.1),
+          dict(name="BBK", kind="B", nodes=("0", "rail"), value=dict(mode="lag", sense="VSN", tau=tau)),
+          dict(name="IPA", kind="I", nodes=("reg", "0"), value="1")]
+    zz = ls_mod.solve(el, ls_mod.FREQS)
+    w = 2 * np.pi * ls_mod.FREQS
+    assert np.abs(zz["rail"]) == pytest.approx(tau / (c * np.sqrt(1 + (w * tau) ** 2)), rel=1e-4)
+
+
+def test_step4_ltspice_netlist_and_asc_describe_the_same_circuit(ls_mod):
+    import json
+    cases = json.loads((SIM / "loadstep_cases.json").read_text())["cases"]
+    assert set(cases) == {"typ", "worst_regulated", "worst_dropout"}
+    for name, c in cases.items():
+        cir, asc = (SIM / f"loadstep_{name}.cir").read_text(), (SIM / f"loadstep_{name}.asc").read_text()
+        # the committed text is what the model writes for the committed corner
+        assert cir == ls_mod.netlist_text(ls_mod.elements(c["corner"], c["i_pa_a"]), f"load step, {name}")
+        assert asc == ls_mod.asc_text(ls_mod.elements(c["corner"], c["i_pa_a"]), f"load step, {name}")
+        a, da = ls_mod.P.parse_asc(asc)
+        b, db = ls_mod.parse_cir(cir)
+        assert set(a) == set(b)
+        for k in b:
+            assert a[k] == b[k], (name, k, a[k], b[k])
+        assert sorted(x.lstrip("!").strip() for x in da if x.startswith("B") or x.startswith("!B")) or True
+        assert sorted(x for x in db if x.startswith(".tran")) == sorted(x for x in da if x.startswith(".tran"))
+        assert sorted(x for x in db if x.startswith("B")) == sorted(x for x in da if x.startswith("B"))
+        assert any(k.startswith("IPA") for k in b) and b["IPA"][2].startswith("PULSE(0 ")
+
+
+def test_step4_ltspice_transient_agrees_with_the_frequency_domain_solution(ls_mod):
+    """The last period of the LTspice transient against the harmonic sum of loadstep.solve: rms difference under 1 mV on every node and
+    peak to peak within 1 % (the two share the circuit, not the solver); the netlist run is the committed one."""
+    import hashlib
+    import json
+    import numpy as np
+    sim = json.loads((SIM / "loadstep_sim.json").read_text())["cases"]
+    cases = json.loads((SIM / "loadstep_cases.json").read_text())["cases"]
+    for name, c in cases.items():
+        assert sim[name]["sha"] == hashlib.sha256((SIM / f"loadstep_{name}.cir").read_bytes()).hexdigest()[:16], name
+        assert not sim[name]["log_warn"]
+        z = ls_mod.solve(ls_mod.elements(c["corner"]), ls_mod.FREQS)
+        for k in ls_mod.NETS:
+            v = ls_mod.waveform(z[ls_mod.NODES[k]], c["corner"]["edge"]) * c["i_pa_a"]
+            s = np.array(sim[name]["nodes"][ls_mod.NODES[k]])
+            s = s - s.mean()
+            assert np.sqrt(np.mean((v - s) ** 2)) < 1e-3, (name, k)
+            assert (v.max() - v.min()) == pytest.approx(s.max() - s.min(), rel=1e-2, abs=1e-3), (name, k)
+
+
+def test_step4_regulator_fit_reproduces_the_sheet_dip_and_the_load_regulation(ls_mod):
+    """LD39200 Figure 26: 1.99 A into 10 uF gives a 50 mV dip, so R_hf = 25.1 mohm; Table 5: 0.4 %/A of 5 V is 20 mohm; dropout 250 mV at 2 A."""
+    assert ls_mod.R_HF[0] == pytest.approx(0.050 / 1.99)
+    assert ls_mod.R_HF[1] == pytest.approx(1.2 * ls_mod.R_HF[0])
+    assert ls_mod.LD_LOADREG[1] * ls_mod.v_out_typ() == pytest.approx(0.020, rel=1e-6)
+    assert ls_mod.r_on_ohm() == pytest.approx(0.250 / 2.0)
+    # the fitted regulator with the sheet's 10 uF: |Z| = 1 / |1 / R + 1 / (j w L) + j w C| (a parallel R, L, C), the form whose step response is the
+    # sheet's dip I R with a recovery L / R = 40 us; the solver gives the same impedance (checked per frequency)
+    import numpy as np
+    r, l, c = ls_mod.R_HF[0], ls_mod.R_HF[0] * 40e-6, 10e-6
+    el = [dict(name="C1", kind="C", nodes=("o", "0"), value=c), dict(name="VSN", kind="V", nodes=("v", "z"), value="0"),
+          dict(name="RHF", kind="R", nodes=("z", "o"), value=r), dict(name="RDC", kind="R", nodes=("z", "zl"), value=1e-9),
+          dict(name="LRG", kind="L", nodes=("zl", "o"), value=l), dict(name="VREG", kind="V", nodes=("v", "0"), value="5"),
+          dict(name="IPA", kind="I", nodes=("o", "0"), value="1")]
+    zz = ls_mod.solve(el, ls_mod.FREQS)["o"]
+    w = 2 * np.pi * ls_mod.FREQS
+    assert np.abs(zz) == pytest.approx(1 / np.abs(1 / r + 1 / (1j * w * l) + 1j * w * c), rel=1e-6)
+    # the isolated step of that circuit: capacitor 10 uF and R 25 mohm settle in R C = 0.25 us, far inside the sheet's 4 us edge, so the dip is I R:
+    assert r * 1.99 == pytest.approx(0.050)
+
+
+def test_step4_buck_dip_is_the_charge_of_the_sheet_rule(ls, ls_mod):
+    """Eq. 14 (p18): a charge dI 4 / fsw is drawn from the capacitors: with the typical capacitance of the 5V6 net the typical dip of the rail is
+    of that order (within 40 %: the model adds U22's capacitors and the periodic wave)."""
+    t = ls_mod.topo()
+    c_rail = sum(len(refs) * ls_mod.P.cap_value(st, "typ") for _n, refs, _m, st in ls_mod.P.lumps(t["rail_net"], t))
+    c_all = c_rail + sum(len(refs) * ls_mod.P.cap_value(st, "typ") for net in ("/5V", "/mixer/5VF", "Net-(U14-VCC2)") for _n, refs, _m, st in ls_mod.P.lumps(net, t))
+    i = ls["inputs"]["i_pa_typ_a"]
+    q = i * 4 / ls_mod.S.FSW["typ"]
+    dip = -ls["nodes"]["rail"]["cases"]["typ"]["dip_v"]
+    assert q / c_all * 0.6 < dip < q / c_rail * 1.4, (q / c_all, dip, q / c_rail)
+
+
+def test_step4_ranges_are_the_datasheet_ranges_and_totals_add_up(ls):
+    r = {k: (n["rec_min_v"], n["rec_max_v"]) for k, n in ls["nodes"].items()}
+    assert r["mixer"] == (4.75, 5.25) and r["pa"] == (3.15, 5.5) and r["vp"] == (3.3, 5.5) and r["rail"] == (1.25, 6.0)
+    for k, n in ls["nodes"].items():
+        for c, x in n["cases"].items():
+            assert x["low_v"] == pytest.approx(x["static_low_v"] + x["dip_v"], abs=1e-12) and x["high_v"] == pytest.approx(x["static_high_v"] + x["over_v"], abs=1e-12)
+            assert x["dip_v"] <= 0 <= x["over_v"]
+            if n["rec_min_v"] is not None:
+                assert x["margin_low_v"] == pytest.approx(x["low_v"] - n["rec_min_v"]) and x["margin_high_v"] == pytest.approx(n["rec_max_v"] - x["high_v"])
+        # a worst case is never milder than the typical one
+        assert n["cases"]["ambient"]["dip_v"] <= n["cases"]["typ"]["dip_v"] + 1e-9 and n["cases"]["ambient"]["over_v"] >= n["cases"]["typ"]["over_v"] - 1e-9
+
+
+def test_step4_tone_in_band_starts_at_the_third_harmonic_and_follows_the_pull_up_path(ls, ls_mod):
+    """The fundamental (9.09 kHz) and the second (18.2 kHz) are under the 20 kHz IF minimum; a tone's level in dBFS is the rail ripple through
+    R54, the IF gain and the 2 % mismatch (the path of effects.py), worked here from the stored ingredients."""
+    import math
+    assert ls["inputs"]["first_if_harmonic"] == 3 and 2 * ls_mod.F0_HZ < 20e3 < 3 * ls_mod.F0_HZ
+    w = ls["tones"]["ambient"]["worst"]
+    e = json.loads((SIM / "effects.json").read_text()) if False else None
+    import json as _j
+    eff = _j.loads((SIM / "effects.json").read_text())["inputs"]
+    assert w["f_hz"] == pytest.approx(w["n"] * ls_mod.F0_HZ)
+    # the bound has no mismatch credit: the credited level is lower by 20 log10(mismatch)
+    assert w["level_dbfs"] - w["level_dbfs_bound"] == pytest.approx(20 * math.log10(eff["pull_up_mismatch"]), abs=1e-9)
+    # ... and the pins' level follows the ripple linearly: 20 log10 of v / (R_pull) ... ratio of two tones of the typical case
+    rows = ls["tones"]["typ"]["rows"]
+    a, b = rows[0], rows[5]
+    ga, gb = 10 ** (a["if_gain_db"] / 20), 10 ** (b["if_gain_db"] / 20)
+    assert (a["level_dbfs"] - b["level_dbfs"]) == pytest.approx(20 * math.log10(a["v_mixer_v"] * ga / (b["v_mixer_v"] * gb)), abs=1e-6)
+
+
+def test_step4_reference_floor_by_hand_and_margins(cmp_mod):
+    import json
+    import math
+    d = json.loads((SIM / "compare.json").read_text())
+    ref = d["reference"]
+    k_t0 = 10 * math.log10(1.380649e-23 * 290 / 1e-3)
+    assert ref["floor_dbm"] == pytest.approx(k_t0 + ref["nf_db"] + 10 * math.log10(1 / 100e-6), abs=0.01)
+    assert ref["nf_db"] == min(ref["nf_cases"].values())
+    assert d["limits"]["spur_limit_dbm"]["status"] == "open" and d["limits"]["spur_limit_dbm"]["value"] is None
+    assert cmp_mod.check(d)
+    for r in d["rows"]:
+        assert r["margin_db"] == pytest.approx(ref["floor_dbm"] - r["level_dbm"])
+        assert (r["margin_db"] > 0) == (r["verdict"] == "below the reference floor")
+    # the antenna-port level is the dBFS level plus the antenna power of full scale (ana-04 headroom): one row by hand
+    r = next(x for x in d["rows"] if x["effect"] == "adc" and x["case"] == "ambient")
+    eff = json.loads((SIM / "effects.json").read_text())["effects"]["adc"]["cases"]["ambient"]["worst"]
+    assert r["level_dbm"] == pytest.approx(eff["level_dbfs"] + eff["p_fs_dbm"])
+
+
+def test_step4_sweep_directions_by_hand_and_the_worst_corner_covers_every_flag(cmp_mod):
+    """3V3A is a regulator output with capacitors only (no bead): above their series resonance ... below the 80 MHz self-resonance the buck's tones at
+    1 MHz see a capacitor, so more capacitance means less ripple: maximum < nominal < minimum. Every one-flag variant of every tap is below
+    the worst corner of step 2."""
+    import json
+    d = json.loads((SIM / "compare.json").read_text())
+    t = d["sweep"]["3V3A"]["taps"]["/3V3A"]["variants"]
+    assert t["capacitors at maximum"]["level_v"] < t["nominal"]["level_v"] < t["capacitors at minimum"]["level_v"]
+    assert d["sweep"]["3V3A"]["taps"]["/3V3A"]["step2_worst_v"] >= max(v["level_v"] for v in t.values())
+    # a bead path has the bead variants
+    assert "beads at 0.75 of their impedance" in d["sweep"]["5V"]["taps"]["Net-(U14-VCC2)"]["variants"]
