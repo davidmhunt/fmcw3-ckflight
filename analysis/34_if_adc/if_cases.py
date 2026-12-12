@@ -151,8 +151,16 @@ def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true", help="build in memory and compare with the files on disk; writes nothing")
+    ap.add_argument("--show", action="store_true", help="print the corner list and the number of LTspice netlists; writes nothing")
     a = ap.parse_args(argv)
     cases, committed = build()
+    if a.show:
+        print("LTspice cases of the IF chain: %d netlists, %d AC corners" % (len(cases["jobs"]), len(cases["corners"])))
+        print("%-6s %8s  %s" % ("corner", "T (C)", "why"))
+        for k, c in cases["corners"].items():
+            print("%-6s %8.1f  %s" % (k, c["T_c"], c["why"]))
+        print("netlists: " + ", ".join(sorted(cases["jobs"])))
+        return 0
     if a.check:
         bad = [n for n, t in committed.items() if (HERE / "sim" / n).read_text() != t]
         if bad:

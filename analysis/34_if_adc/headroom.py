@@ -45,6 +45,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
+import whatif  # noqa: E402
+whatif.early(__doc__)           # --help, and the relaunch with the --set overrides (a part value is read at import)
 import adc_numbers as AN  # noqa: E402
 import if_model as M  # noqa: E402
 import noise as N  # noqa: E402
@@ -240,8 +242,12 @@ def parse_set(items):
     over = {}
     for it in items:
         k, _, val = it.partition("=")
+        if whatif.REFDES.match(k):
+            if k not in M.netlist().comps:
+                raise SystemExit("--set: %s is not a part of the netlist" % k)
+            continue                         # a part value: applied to the netlist when it is read (tools/whatif.py)
         if k not in OVERRIDES:
-            raise SystemExit("--set: unknown name %r (one of %s)" % (k, ", ".join(OVERRIDES)))
+            raise SystemExit("--set: unknown name %r (one of %s, or a refdes of the netlist)" % (k, ", ".join(OVERRIDES)))
         over[k] = float(val)
     return over
 
@@ -258,8 +264,17 @@ def main(argv=None):
         return 0
     over = parse_set(a.set)
     d = derive(over)
-    if over:
-        print(show(d))
+    if a.set:
+        old, new = show(json.loads(OUT.read_text())).splitlines(), show(d).splitlines()
+        print("what if %s (committed data untouched)" % ", ".join(a.set))
+        print("\n".join(new))
+        print("\nwhat changed against the committed result (committed line, then what-if line):")
+        n = 0
+        for x, y in zip(old, new):
+            if x != y:
+                n += 1
+                print("  was  " + x + "\n  now  " + y)
+        print("%d of %d lines change" % (n, len(new)))
         return 0
     text = json.dumps(d, indent=1) + "\n"
     if a.check:

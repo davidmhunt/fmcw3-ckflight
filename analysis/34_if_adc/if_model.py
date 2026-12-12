@@ -41,6 +41,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
+import whatif  # noqa: E402
+whatif.early(__doc__)           # --help, and the relaunch with the --set overrides read at import (the netlist values)
 import adc_numbers as AN  # noqa: E402
 
 
@@ -496,11 +498,24 @@ def main(argv=None):
     ap.add_argument("--show", action="store_true", help="print the gain table")
     ap.add_argument("--set", action="append", default=[], metavar="REF=VALUE", help="what-if: a netlist part value for this run")
     a = ap.parse_args(argv)
-    if a.set:
-        import whatif
-        whatif.apply_cli(a.set) if hasattr(whatif, "apply_cli") else None
     check_netlist()
     print("netlist: the IF chain of both channels matches the model (values, MPN codes, nets)")
+    if a.set:
+        sets = whatif.sets()
+        nl = netlist()
+        bad = sorted(k for k in sets if k not in nl.comps)
+        if bad:
+            raise SystemExit(f"--set: {', '.join(bad)} is not a part of the netlist (this model takes a refdes, for example C13=22p)")
+        committed = table(NET.export())          # the netlist as committed (the cached one carries the overrides)
+        new = table(nl)
+        print("what if " + ", ".join(f"{k}={v} (committed {getattr(nl.comps[k]['value'], 'committed', '?')})" for k, v in sets.items()))
+        print("\ncommitted\n" + committed + "\n\nwhat if\n" + new)
+        print("\nchange, dB (what if minus committed)")
+        for x, y in zip(committed.splitlines()[2:], new.splitlines()[2:]):
+            u = [float(t) for t in x[22:].split()]
+            w = [float(t) for t in y[22:].split()]
+            print("%-22s" % x[:22].strip() + "".join("%10.2f" % (q - r) for q, r in zip(w, u)))
+        return 0
     if a.show or not a.check:
         print(table())
     return 0

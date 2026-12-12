@@ -1,0 +1,31 @@
+{
+ "inputs": {
+  "analysis/31_power/local_temperature.csv": "3ec47a033a1b3337ec63b92179ba20c457bf57948bcfa62d9311112a52545f2b",
+  "analysis/31_power/netlist.py": "19c3726ce97f7c82aecc48ad9a32d882111cca9d7fed1e27f5bb0bc5506391a7",
+  "analysis/31_power/rail_voltage.csv": "606f67d54b9c3cde82cddafd739d75700fd2ccbca9de0f392a95eda45842df70",
+  "analysis/31_power/sim/bucks.json": "1996d294ca12ed5c40f765b175d0aede09b0195592914ff3e771038b5efe069a",
+  "analysis/33_rf_chain/data/fir_hpf_400khz_gain16.coe": "7fd499573138b1ce411b6d1fb36dc82ae2fd7eed805336ef2503ba72e7e9516e",
+  "analysis/33_rf_chain/overload.json": "5b934532a5ff3ac81a913dff845fa070974e34871a972756987373bc4b436af4",
+  "analysis/33_rf_chain/rx_path.csv": "29be882a0dd7486a2c3b422ab65ba6fb77110dec97242877cde03b328eff84f4",
+  "analysis/33_rf_chain/rx_path.json": "10d4b408567591901bd29d89ff1b0250565edf718171f7baa9df57dc15e4e55d",
+  "analysis/33_rf_chain/rxdata.py": "b824741cd745196c43e461b81bb9325034ec8c1b01140213c142df6f0d8ec229",
+  "analysis/33_rf_chain/tx.csv": "bd2623523fb1be489323eefcd4f1ad89b9b67ba0748f826881d3c1f1ce144c55",
+  "analysis/34_if_adc/adc_input_sim.py": "84bf790136fe855be0d8060cf62fa28eec2ae93ab287896a0647fd7ad55cf39a",
+  "analysis/34_if_adc/adc_numbers.py": "faaaf618d398c8d45fd9737340d03adec13376155aa3fae733e24104abdf6e11",
+  "analysis/34_if_adc/data/fir_lp_5msps_x8.coe": "dd78dcec82953b4e520c9143fc62c75b2cab964082431e448700012847285219",
+  "analysis/34_if_adc/data/fir_lp_8msps_x5.coe": "e57e0d95d5ec20ce8dd12aec88ae822097cb54fdb66f18638f5c6d5c13a959ce",
+  "analysis/34_if_adc/decimator.py": "416bf5a19ba104299ba666542ff92560c7770c9e1c26072f7b05c2d5191ddc7e",
+  "analysis/34_if_adc/headroom.py": "9dc172c1ea063bcd23c09b523bc88c1f6df904a20b96217e18aba69bb30f617d",
+  "analysis/34_if_adc/if_cases.py": "b8a470dba35f678a38359712bb28cb7282fa1584165e57d8934c2bcb10f92cc3",
+  "analysis/34_if_adc/if_chain.py": "ba47401a7bbbab2a2f7e4e04f7bd5fb736222b703bf4f1b429eb681bae7ad3ff",
+  "analysis/34_if_adc/if_model.py": "d1d13bf53e4b3f6a8dd3f6463cf1db6650faf38b34a9ffbfdda27e682a93ff5e",
+  "analysis/34_if_adc/noise.py": "c942af0ed3ae02c4820653e3e8de3c0882a600547efac81950452dced7b73237",
+  "analysis/34_if_adc/options.py": "65b504d759945a157da8fb3e0835e303eeaa979c1b030a9d14c774adde212cb6",
+  "analysis/34_if_adc/range_model.py": "951bc970406f9a708fab337f9a6c06473a5c26e21ab8ed5c4531bb19bdddea0a",
+  "analysis/targets/default.yaml": "0536b5403f96fa1ac0edf8ed29a30ee3a0cbebe289338222c5500604b4a281bb",
+  "analysis/targets/limits.yaml": "9f12b9f01c969dd1811920ca6446b1ec54c1450d3d8d51ae02f85c3f0d0c32f2",
+  "tools/analysis_kit.py": "bb7ddcbc438e3d3bd091306284f90342577d8906ad8c58065226045bbe03d9d6",
+  "tools/limits.py": "0b0e2408f6d75faf091794abd13eee8cfed8957d97c012db59bd5ec4ddb700c4",
+  "tools/targets.py": "c231ec5b079026afd26706a696308629827c4f20a46cbf8ac6581be9a5932748"
+ }
+}

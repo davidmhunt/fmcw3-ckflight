@@ -1,0 +1,169 @@
+# 34_if_adc: runbook
+
+The receive path of the 2-RX board from the mixer output to the decimated samples (directive ana-04): the IF response and its
+corners, the noise of the IF amplifier and the ADC against the mixer's, the range the thermal floor allows for the required chirp,
+what aliases into the output band and the decimation filter the firmware needs, the headroom at the ADC, and three options for the
+IF stage (evaluated, not applied). It replaces the IF and ADC input models of `analysis/16_adc_2rx` and `analysis/11_board_1rx`
+(moved here); the 1-RX board is shelved and not analysed. Findings I1 and I3 of `docs/findings.md`.
+
+| # | Evaluation | Script | Writes |
+|---|---|---|---|
+| 1 | IF chain: netlist check, corners, LTspice AC, noise, settling, swing | `if_model.py`, `if_cases.py`, `adc_input_sim.py`, `if_chain.py` | `sim/if_chain.net`, `sim/if_chain.asc`, `sim/if_sim.json`, `sim/if_chain.json` |
+| 2 | Noise to the decimated output | `noise.py` | `sim/noise.json` |
+| 3 | Range for the required chirp | `range_model.py` | `sim/range.json` |
+| 4 | Aliasing and the decimator | `decimator.py` | `sim/decimator.json` |
+| 5 | Headroom and the consistency of the IF band | `headroom.py` | `sim/headroom.json` |
+| 6 | Options for the IF stage | `options.py` | `sim/options.json` |
+
+## Rebuild everything
+
+```
+./run --native python3 analysis/34_if_adc/run.py           # every model in order; no simulation runs, under a minute
+./run --native python3 analysis/34_if_adc/run.py --check   # each model checked against the committed data, nothing written
+./run tools/build_report.py analysis/34_if_adc             # the report and deck from the committed data
+./run tools/build_report.py analysis/34_if_adc --check     # the deck against the template and the standard, nothing built
+```
+
+`run.py` runs `if_model.py` (the netlist check), `if_cases.py`, `if_chain.py`, `noise.py`, `decimator.py`, `range_model.py`,
+`headroom.py` and `options.py` in that order and stops on the first failure; no loop is between them (each model reads the files of
+the ones before it). `--from NAME` starts at a model; `--show` prints each model's tables from the committed data. A whole run
+also writes `freshness.sha256.json`, the hash of every input named in `freshness.yaml`; `tools/build_report.py` compares it with
+the inputs now and names stale data.
+
+The LTspice stage (`adc_input_sim.py`, 24 netlists, cached by their hash in `build/cache/sim/`) is not in `run.py`: it needs the
+simulator image and `run.py` runs natively (the sim image has no `kicad-cli`). It is needed only when a part value, a target or
+the netlist changed the circuit; its stored result `sim/if_sim.json` is an input of everything after it. The order then is the
+three commands under "Simulations and models" (the cases, the batch run, then `run.py --from if_chain`).
+
+The report build runs `figures.py`: it reads the committed results through `ifdata.py`, which records where each number comes
+from, and writes the charts, the tables and `build/facts.json`; then `tools/deckkit.py` lays out `deck.yaml` and `build/sources.csv`
+(per slide, each number with its data file, key, model and input) from `review.yaml` (the deck's words, its checks with their limits,
+decisions and risks; never edit `deck.yaml`). `writeup.md` is the report text with `{{fact:KEY}}` and `{{table:F.csv}}`
+placeholders. The deck is a design review (`docs/design-review-decks.md`). The template `reports/templates/CPSL@Duke_Template.pptx`
+is not committed; keep a copy at that path. `./run python3 tools/where.py` finds a number's source in `build/sources.csv`.
+
+## Simulations and models
+
+In the order they run. Each runs alone and prints its table (`--show` reads the committed file, `--check` writes nothing).
+
+1. Netlist check and analytic gain, `if_model.py`: the IF chain of both channels (U29 IF port, R53/R54 pull-ups, L12 to L15,
+   C13, C36, C9, C16, C37, C38, U45 LT6232, R97/R99 and C163/C165 into U8 LTC2292) read from `kicad/` by
+   `analysis/31_power/netlist.py`; fails when a refdes, value, MPN code or net differs from the model. Nodal complex solve of the
+   half circuit and the envelope over every sign combination of the 11 tolerance groups at both ends of the ambient range (the
+   second method the tests compare LTspice with). Source: `adi-adl5802-datasheet`, `adi-lt6232-datasheet`, the part sheets named in the file.
+   `./run --native python3 analysis/34_if_adc/if_model.py --show`
+2. The circuit and its corners, `if_cases.py`: writes `build/cases.json` (every netlist of the LTspice stage) and the committed
+   circuit `sim/if_chain.net` with its schematic `sim/if_chain.asc` (typical corner, channel A, one set of elements written both ways;
+   `tests/test_if_adc.py` reads the schematic back and compares them).
+   `./run --native python3 analysis/34_if_adc/if_cases.py --show`
+3. LTspice, `adc_input_sim.py` (LTspice through the kit's cached runner; the netlists are those of step 2): AC corners, noise, the
+   DC operating point at the ADC's bias-output corners, and the transients (settling into the switched sampling load, swing, clip). Batch:
+   `./run --sim-batch python3 -u analysis/34_if_adc/adc_input_sim.py [--cold] [--jobs N]` (4 jobs at most; cold, a few minutes; cached, seconds).
+   Open the schematic in the GUI: `./run --sim-gui ltspice analysis/34_if_adc/sim/if_chain.asc`; run the `.ac` line and plot
+   `V(pinp)-V(pinn)`: the sources (`VSP`, `VSN`, 1.1375 V each) are the Thevenin voltage that puts 1 V differential (`V200`) into
+   the mixer's 200 ohm reference load, so the trace is the gain itself: 4.97 V (13.96 dB) at 1 MHz at the typical corner, the
+   typical row of the table of `if_model.py --show`. Writes `sim/if_sim.json`; the test `test_ltspice_agrees_with_the_analytic_model` compares it.
+4. `if_chain.py`: the three cases of every figure (typical; worst over tolerance and the ambient range; worst with the local
+   temperature, clamped at U45's rating) from `sim/if_sim.json`, the analytic model and the datasheet figures; writes `sim/if_chain.json`.
+   `./run --native python3 analysis/34_if_adc/if_chain.py --show`
+5. `noise.py`: mixer, IF stage and ADC noise kept apart, referred to the mixer's `V200`, folded at 40 MSPS, passed through the
+   firmware's filter as built (`../33_rf_chain/data/fir_hpf_400khz_gain16.coe`, response by a direct DFT sum) and an ideal band-limited
+   decimator; dBFS per hertz at the ADC input; writes `sim/noise.json`.
+   `./run --native python3 analysis/34_if_adc/noise.py --show`
+6. `range_model.py`: the radar equation of the target set's chirp against that floor, with the losses named and the usable window;
+   no range beyond the alias limit is quoted; writes `sim/range.json`.
+   `./run --native python3 analysis/34_if_adc/range_model.py --show`
+7. `decimator.py`: the stop band the filter needs for the alias limit (with and without credit for the analog roll-off), the
+   as-built filter, the firmware repo's `fir20.coe` (`data/fir_lp_5msps_x8.coe` and `data/fir_lp_8msps_x5.coe` are the candidates it
+   writes), and where the buck tone lands; writes `sim/decimator.json` (and the candidates' `.coe`).
+   `./run --native python3 analysis/34_if_adc/decimator.py --show`
+8. `headroom.py`: the strongest return and the TX leakage against full scale at three cases, the consistency of `if_max_hz`, the
+   output rate and the analog response; writes `sim/headroom.json`.
+   `./run --native python3 analysis/34_if_adc/headroom.py --show`
+9. `options.py`: the IF network impedance scaled for noise, a gain change and a steeper analog alias filter, each on the nodal model
+   with its own noise solve; evaluated, nothing applied, nothing under `kicad/` changes; writes `sim/options.json`.
+   `./run --native python3 analysis/34_if_adc/options.py --show`
+
+Every simulated circuit has a batch command (step 3, run in the sim image) and a GUI command (`./run --sim-gui ltspice
+analysis/34_if_adc/sim/if_chain.asc`). The other cases of the batch run (the corners, the noise run, the transients) are the netlists
+of `build/cases.json`, written by step 2; only the typical AC bench is committed as an `.asc`.
+
+## What if
+
+An analysis is opened, run and modified live in a design review. `run.py --set NAME=VALUE` (repeatable) overrides one input for
+one run without editing a tracked file, writes nothing, and prints the committed result beside the new one. Each model that owns
+the input runs alone (`tools/whatif.py`); the models after it read the committed files. One case runs in 2 to 5 seconds.
+
+The names:
+
+- `if_model.py` and `headroom.py`: any part of the netlist by refdes (`C13=47p`, `R28=2k`, `L12..L15=4.7u`): the analytic IF gain
+  and everything `headroom.py` derives from it. A part that is not in the netlist is an error.
+- `headroom.py`: `isolation_db` (TX to RX), `rcs_m2` (target cross-section), `ramp_s` (chirp time), `antenna_gain_dbi`.
+- `noise.py`, `decimator.py`, `range_model.py`, `options.py` read the LTspice results: a part change reaches them through the LTspice
+  stage (step 3 above), not through `--set`. The what-if says so: `run.py --set` with a name no model owns stops and lists the names.
+
+Three worked cases (committed value, new value; the whole command prints a table before the lines shown):
+
+- A target changed, the isolation between TX and RX antennas 40 dB (the target set's placeholder) to 30 dB:
+  `./run --native python3 analysis/34_if_adc/run.py --set isolation_db=30`
+  gives, for the worst-over-tolerance case, a leakage at the antenna port of -7.14 dBm committed and +2.86 dBm now, and the as-built
+  strongest leakage at the ADC (80 kHz beat) from 32.1 dBFS to 42.1 dBFS: 22 of 60 lines change, all in the leakage rows.
+- A component changed, the filter capacitor C13 (2.2 n) to 47 p:
+  `./run --native python3 analysis/34_if_adc/run.py --set C13=47p`
+  gives, from `if_model.py`, a typical gain at 2 MHz of 7.80 dB committed and 14.07 dB now (+6.27 dB), at 5 MHz -11.04 and +10.29 dB,
+  and, from `headroom.py`, a flatness spread over 20 kHz to 2 MHz of 7.9 dB committed and 2.0 dB now against the 2 dB limit; the
+  noise, which that part also changes (a wider noise bandwidth into the ADC), is not in this what-if: it needs the LTspice stage. An
+  evaluation for the user, not a recommendation: this is not an option of `options.py`.
+- A load changed, a target of 10 m^2 in place of the 1 m^2 default:
+  `./run --native python3 analysis/34_if_adc/run.py --set rcs_m2=10`
+  gives the return at 10 m of -38.3 dBm committed against -28.3 dBm now, the level at the ADC at that range from -8.0 dBFS to +2.0 dBFS
+  (it clips by 2.0 dB; the largest cross-section that reaches full scale at 10 m is 6.24 m^2), and 19 of 60 lines change.
+
+## Inputs and sources
+
+- Netlist: `kicad/fmcw3.kicad_sch`, exported by `kicad-cli sch export netlist` through `analysis/31_power/netlist.py` when a model runs.
+- Datasheets by id (`datasheets/`, `adi-adl5802-datasheet`, `adi-lt6232-datasheet`, `adi-ltc2293-2292-2291-datasheet`, the 0402 resistor, capacitor and inductor
+  sheets): each constant is written once with its sheet and page in `adc_numbers.py` (the ADC) and at the top of `if_model.py`
+  (the others), and imported everywhere else.
+- Targets and limits: `analysis/targets/default.yaml`, `analysis/targets/limits.yaml`, read through `tools/targets.py` and `tools/limits.py`.
+- Other analyses: `analysis/33_rf_chain/rx_path.csv`, `rx_path.json` (gain and noise figure to the mixer output), `tx.csv`, `overload.json`
+  (TX power and the leakage delay, the handover of ana-03), `data/fir_hpf_400khz_gain16.coe` (the firmware's filter, identical to
+  `runs/fnd-01/fw/fir_hpf_400khz_gain16.coe` at the commit `docs/firmware-asbuilt.md` names), `analysis/31_power/rail_voltage.csv`,
+  `local_temperature.csv`, `analysis/31_power/sim/bucks.json` (the switching tone).
+- The firmware repo's `fir20.coe` (`runs/fnd-01/fw/fir20.coe`, read only).
+- The anchors that do not come from the model: the LTspice stage against the analytic model, and the earlier models'
+  figures (`analysis/16_adc_2rx`) in `sim/if_chain.json` under `anchor_analysis16`.
+
+## Outputs
+
+- `sim/if_sim.json`, `sim/if_chain.json`, `sim/noise.json`, `sim/range.json`, `sim/decimator.json`, `sim/headroom.json`,
+  `sim/options.json`, `sim/if_chain.net`, `sim/if_chain.asc` (committed), `data/fir_lp_5msps_x8.coe`, `data/fir_lp_8msps_x5.coe`
+  (candidate filters), `freshness.sha256.json` (written by a whole `run.py`).
+- `build/` (generated, gitignored): `cases.json`, the charts and tables, `facts.json`, `facts_sources.csv`, `sources.csv`,
+  `writeup.expanded.md`, `build/cache/sim/` (the LTspice runs by hash).
+- `writeup.md`, `review.yaml`, `deck.yaml` (built from `review.yaml`), `figures.py`, `ifdata.py`; the built `reports/34_if_adc.pdf`, `.pptx`
+  and `34_if_adc_ppt.pdf` (not committed).
+- `docs/firmware-requirements.md` (the decimation filter the firmware needs), `docs/findings.md` (I1, I3, and what the analysis cannot show).
+
+## Tests
+
+`./run uv run pytest tests/test_if_adc.py -q` (53 tests). Each headline against an independent calculation:
+
+- Gain and corners, against a hand calculation and LTspice: `./run uv run pytest tests/test_if_adc.py -q -k "gain or corner or netlist or asc"`
+- Netlist and `.asc` agree: `-k "schematic or ltspice"`; a changed value or net fails: `-k "changed_value or expects"`.
+- Noise sum, the fold factor and the filter response against a direct DFT: `-k "noise or floor or fold or filter"`
+- Range by the radar equation: `-k range`; aliasing, `fir20.coe` and the tone landing: `-k "decimat or alias or fir or tone"`
+- Headroom and the leakage: `-k "headroom or leak"`; the options: `-k option`
+- The committed data is current: `-k current`; no part value typed into a model: `-k typed`.
+
+The what-if has its own test: `./run uv run pytest tests/test_if_adc_whatif.py -q`.
+
+## Known gaps
+
+- The LTspice stage is not in `run.py` (see above); a part change reaches the noise, decimator and range only through it.
+- The mixer's own noise above 100 MHz, the amplifier's 1/f noise and its 3.3 V noise figures, the FIR's rounding noise and the
+  mixer's DC offset and LO self-mixing product are not on the datasheets; each is a row of `docs/findings.md` with the bench
+  measurement that settles it (bring-up list of lay-03). The loop stability of the inverting stage with the ADC's switched load is
+  checked by the transient only, not by a phase-margin measurement.
+- Phase noise on the leakage (ana-06) and supply-borne spurs (ana-05) are not in the floor; the report says so.
+- `tools/whatif.py` runs `if_model.py` and `headroom.py` with a part value; the other models' `--set` is "not available" by design.
