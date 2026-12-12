@@ -423,3 +423,106 @@ def test_window_edges_against_a_direct_dft_and_the_gain_curve(rg):
     w_ab = rg["cases"]["typical"]["decimators"]["as built"]["window_hz"]
     w_bl = rg["cases"]["typical"]["decimators"]["band-limited, required rate"]["window_hz"]
     assert w_ab == [fc, 1e6] and w_bl == [20e3, 2e6]
+
+
+# ---- ana-04 step 4: aliasing and the decimator ---------------------------------------------------------------------------------------
+import decimator as DC  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def dcm():
+    return json.loads((AN_DIR / "sim" / "decimator.json").read_text())
+
+
+def test_decimator_file_is_current():
+    assert DC.main(["--check"]) == 0
+
+
+def test_flat_requirement_is_the_limit_and_the_hand_formula(dcm):
+    eps = 10 ** 0.05 - 1
+    for rn, m in (("required 5 MSPS", 8), ("stretch 8 MSPS", 5), ("as built 2 MSPS", 20)):
+        r = dcm["requirement"][rn]
+        assert r["ratio"] == m == 40 // (r["fs_out_hz"] / 1e6)
+        assert r["typical"]["flat_no_credit_db"] == pytest.approx(10 * math.log10((m - 1) / eps), abs=1e-6)
+    assert dcm["limits"]["alias_rejection_db"][0] == pytest.approx(dcm["requirement"]["required 5 MSPS"]["typical"]["flat_no_credit_db"], abs=1e-5)
+    assert dcm["limits"]["alias_rejection_db"][1] == pytest.approx(dcm["requirement"]["stretch 8 MSPS"]["typical"]["flat_no_credit_db"], abs=1e-5)
+    assert dcm["limits"]["alias_stopband_edge_hz"] == [3e6, 5e6]
+
+
+def test_analog_credit_is_a_relief_and_the_worst_noise_needs_less(dcm):
+    # the analog roll-off removes image noise, so the credited requirement is lower than the limit (which gives no credit)
+    for rn, r in dcm["requirement"].items():
+        assert r["typical"]["flat_with_credit_db"] < r["typical"]["flat_no_credit_db"]
+        assert r["worst over tolerance"]["flat_with_credit_db"] <= r["typical"]["flat_with_credit_db"] + 1e-9   # worst: mixer at its highest, in-band reference higher
+        # the image bands (k fs +- w, clipped at 20 MHz) lie inside 0 to 20 MHz outside the output band: their widths in output-band widths
+        # cannot exceed (20 MHz - w)/(w - 20 kHz), the limit's own M - 1 strips of equal width
+        assert sum(b["width_ratio"] for b in r["typical"]["bands"]) <= (20e6 - r["w_hz"]) / (r["w_hz"] - 20e3) + 1e-9
+
+
+def test_candidate_against_freqz_of_the_file_it_writes(dcm):
+    # an independent response: the coefficients of the written .coe quantised to 16 bits, np.fft (FFT of the zero-padded coefficients, not the direct sum)
+    for rn, w, edge in (("required 5 MSPS", 2e6, 3e6), ("stretch 8 MSPS", 3e6, 5e6)):
+        c = dcm["candidate_coefficients"][rn]
+        text = (ROOT / c["file"]).read_text()
+        h = np.array([float(x) for x in re.search(r"CoefData=\s*([^;]+);", text, re.S).group(1).replace("\n", " ").split(",")])
+        assert len(h) == c["taps"] and np.allclose(h, h[::-1])                                   # symmetric: linear phase
+        full = 2 ** 15 - 1
+        hq = np.round(h * full / np.abs(h).max()) / (full / np.abs(h).max())
+        hh = np.fft.rfft(hq, 16384)
+        f = np.fft.rfftfreq(16384, 1 / 40e6)
+        db = 20 * np.log10(np.abs(hh))
+        ref = 20 * np.log10(np.mean(np.abs(hh[(f >= 20e3) & (f <= w)]) ** 2) ** 0.5)
+        flat = dcm["requirement"][rn]["typical"]["flat_no_credit_db"]
+        assert (ref - db[f >= edge].max()) >= flat + 3 - 0.2                                  # stop band over the limit with the design margin
+        band = (f >= 20e3) & (f <= w)
+        assert (db[band].max() - db[band].min()) / 2 <= 0.25 + 0.02
+        assert dcm["filters"]["candidate, " + ("required" if "5" in rn else "stretch") + " rate"]["passes_noise_allowance"]
+
+
+def test_excess_noise_of_white_noise_against_a_direct_sum(dcm):
+    # white input: excess at f = sum over images of |H(k fs +- f)|^2 / |H(f)|^2 (the in-band term is the reference); fir20 at 2 MSPS, 500 kHz
+    h = DC.N.load_coe(DC.FIR20)
+    def p(f):
+        return abs(np.sum(h * np.exp(-2j * math.pi * f * np.arange(len(h)) / 40e6))) ** 2
+    f0, fs = 5e5, 2e6
+    images = [k * fs + s * f0 for k in range(1, 11) for s in (1, -1) if 0 < k * fs + s * f0 <= 20e6]
+    want = 10 * math.log10(1 + sum(p(x) for x in images) / p(f0))
+    f_grid = np.arange(DC.N.DF, 20e6 + DC.N.DF / 2, DC.N.DF)
+    hp = DC.N.fir_power(h, f_grid)
+    f_o, tot, _ = DC.N.to_output(np.ones_like(f_grid), f_grid, hp, fs, 1e6, "fir")
+    i = int(np.argmin(abs(f_o - f0)))
+    assert 10 * math.log10(tot[i]) == pytest.approx(want, abs=0.05)
+
+
+def test_as_built_excess_agrees_with_the_noise_floors(dcm):
+    # noise.json (step 2) gives the as-built floor against the band-limited one at the same rate; the two methods agree to 0.3 dB
+    nz = json.loads((AN_DIR / "sim" / "noise.json").read_text())
+    fl = nz["floors"]["typical"]
+    a = fl["as-built FIR (121 taps, decimate 20)"]["band_integrated_dbfs"]["total"]
+    b = fl["band-limited, as built (2 MSPS)"]["band_integrated_dbfs"]["total"]
+    got = dcm["filters"]["as built (fir_hpf_400khz_gain16, 121 taps)"]["excess_noise_db"]["typical"]["integrated_db"]
+    assert got == pytest.approx(a - b, abs=0.3)
+    assert got > 14 and dcm["filters"]["as built (fir_hpf_400khz_gain16, 121 taps)"]["passes_noise_allowance"] is False
+
+
+def test_fir20_is_the_firmware_file_and_needs_its_own_rate(dcm):
+    fw = ROOT / "runs" / "fnd-01" / "fw" / "fir20.coe"
+    if fw.exists():
+        assert fw.read_bytes() == DC.FIR20.read_bytes()
+    f2 = dcm["filters"]["fir20.coe at 2 MSPS (120 taps)"]
+    assert f2["passes_noise_allowance"] and f2["metrics"]["pass_droop_at_w_db"] < -6              # alias-free at 2 MSPS but 8 dB down at 1 MHz
+    f5 = dcm["filters"]["fir20.coe at the required rate"]
+    assert not f5["passes_noise_allowance"] and f5["metrics"]["pass_ripple_db"] > 20           # its stop band sits on the 2 MHz band edge
+
+
+def test_tone_landing_and_fold_back_by_hand(dcm):
+    rows = {(r["case"], r["harmonic"]): r for r in dcm["tones"]["rows"]}
+    assert rows[("fsw typ", 1)]["rates"]["as built 2 MSPS"]["lands_hz"] == pytest.approx(0.9e6)    # 2 MHz - 1.1 MHz (finding I1)
+    assert rows[("fsw typ", 1)]["rates"]["required 5 MSPS"]["lands_hz"] == pytest.approx(1.1e6)    # below Nyquist: no fold
+    assert rows[("fsw typ", 3)]["rates"]["required 5 MSPS"]["lands_hz"] == pytest.approx(1.7e6)    # 5 - 3.3
+    assert rows[("fsw typ", 2)]["rates"]["stretch 8 MSPS"]["lands_hz"] == pytest.approx(2.2e6)
+    # fold-back: Vout / (Vin t_on_min), t_on_min 70 ns (lmr51420 p5), at 12.6 V; bounded by the sheet's 1.25 MHz maximum
+    fb = dcm["tones"]["fold_back"]
+    for f, v in zip(fb["f_hz"], (fb["vout_min_v"], 1.008, fb["vout_max_v"])):
+        assert f == pytest.approx(min(1.25e6, v / (12.6 * 70e-9)), rel=2e-3)
+    assert 1.0e6 < min(fb["f_hz"]) and max(fb["f_hz"]) <= 1.25e6
