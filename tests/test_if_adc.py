@@ -325,3 +325,101 @@ def test_the_band_limited_floor_is_the_sampled_density_and_the_as_built_is_worse
             assert r["band_integrated_dbfs"]["total"] == pytest.approx(tot, abs=1e-6)
     assert nz["floors"]["worst over tolerance"]["band-limited, required (5 MSPS)"]["band_integrated_dbfs"]["total"] > \
         nz["floors"]["typical"]["band-limited, required (5 MSPS)"]["band_integrated_dbfs"]["total"]
+
+
+# ---- step 3: range ----------------------------------------------------------------------------------------------------------------------
+import range_model as RM  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def rg():
+    return json.loads((AN_DIR / "sim" / "range.json").read_text())
+
+
+def test_range_file_is_current():
+    assert RM.main(["--check"]) == 0
+
+
+def test_radar_equation_against_a_hand_calculation():
+    # 24.4 dBm, 18 dBi twice, 1 m2, 100 m, 5.8 GHz, no loss: linear form written out here
+    lam = 299792458.0 / 5.8e9
+    p = 10 ** 2.44 * 1e-3 * (10 ** 1.8) ** 2 * lam ** 2 * 1.0 / ((4 * math.pi) ** 3 * 100.0 ** 4)
+    assert RM.pr_dbm(24.4, 18, 1.0, 100.0, 0.0) == pytest.approx(10 * math.log10(p / 1e-3), abs=1e-9)
+    assert RM.pr_dbm(24.4, 18, 1.0, 200.0, 3.0) == pytest.approx(RM.pr_dbm(24.4, 18, 1.0, 100.0, 0.0) - 12.0412 - 3.0, abs=1e-3)   # R^4 and the loss
+
+
+def test_beat_frequency_and_the_limits_file(rg):
+    import yaml
+    lim = {x["id"]: x for x in yaml.safe_load((ROOT / "analysis" / "targets" / "limits.yaml").read_text())["limits"]}
+    assert RM.range_of_beat(2e6, 300e6, 1e-3) == pytest.approx(lim["range_per_ms_at_if_max_m"]["value"], rel=1e-9)
+    assert RM.range_of_beat(2e4, 300e6, 1e-3) == pytest.approx(lim["range_per_ms_at_if_min_m"]["value"], rel=1e-9)
+    assert RM.beat_hz(RM.range_of_beat(1.234e6, 300e6, 1e-3), 300e6, 1e-3) == pytest.approx(1.234e6, rel=1e-12)
+    assert rg["limits"]["range_per_ms_at_if_max_m"] == pytest.approx(lim["range_per_ms_at_if_max_m"]["value"], rel=1e-9)
+
+
+def test_floor_at_the_antenna_port_is_kt0_plus_the_noise_figure(rg, nz):
+    # band-limited at the required rate: no fold, so the antenna-port floor at 1 MHz is kT0 plus the analog noise figure of noise.py (both sidebands)
+    kt0 = 10 * math.log10(1.380649e-23 * 290 * 1000)
+    assert rg["kt0_dbm_hz"] == pytest.approx(kt0, abs=1e-9) and kt0 == pytest.approx(-173.975, abs=1e-3)
+    got = rg["cases"]["typical"]["decimators"]["band-limited, required rate"]["floor_dbm_hz"]["1000 kHz"]
+    assert got == pytest.approx(kt0 + nz["nf_analog"]["typical"]["1 MHz"]["nf_both_db"], abs=0.15)
+    # worst: the lowest IF gain at every frequency (an envelope of the corners) takes the noise of the worst corner, so the range model
+    # is the more pessimistic of the two by a bounded amount (the IF noise of corner c3 over the envelope gain instead of its own gain)
+    got = rg["cases"]["worst over tolerance"]["decimators"]["band-limited, required rate"]["floor_dbm_hz"]["1000 kHz"]
+    ref = kt0 + nz["nf_analog"]["worst over tolerance"]["1 MHz"]["nf_both_db"]
+    assert ref - 0.01 <= got <= ref + 1.5
+    # the as-built floor is above the band-limited one by the fold (BP-12 against BP-13: 7.7 dB at 25 C)
+    ab = rg["cases"]["typical"]["decimators"]["as built"]["floor_dbm_hz"]["1000 kHz"]
+    bl = rg["cases"]["typical"]["decimators"]["band-limited, required rate"]["floor_dbm_hz"]["1000 kHz"]
+    assert 5 < ab - bl < 12
+
+
+def test_quoted_range_solves_the_radar_equation_by_hand(rg, nz):
+    # band-limited, required rate, typical, 1 ms: R^4 = Pt G^2 lambda^2 sigma / ((4 pi)^3 L SNR kT0 F / T); F at the beat frequency of the answer
+    c = rg["cases"]["typical"]
+    r = c["decimators"]["band-limited, required rate"]["ramps"]["1"]
+    f_beat = 2 * r["range_snr_limited_m"] * 300e6 / (299792458.0 * 1e-3)
+    assert r["f_at_snr_range_hz"] == pytest.approx(f_beat, rel=1e-3)
+    nf1, nf2 = nz["nf_analog"]["typical"]["1 MHz"]["nf_both_db"], nz["nf_analog"]["typical"]["if_max"]["nf_both_db"]
+    nf = nf1 + (nf2 - nf1) * (f_beat - 1e6) / 1e6                   # between the two probes of noise.py
+    lam = 299792458.0 / 5.8e9
+    pt = 10 ** (c["tx_dbm"] / 10) * 1e-3
+    loss = 10 ** (sum(rg["losses_db"].values()) / 10)
+    noise_w = 1.380649e-23 * 290 * 10 ** (nf / 10) / 1e-3
+    r4 = pt * (10 ** 1.8) ** 2 * lam ** 2 / ((4 * math.pi) ** 3 * loss * 10 ** 1.3 * noise_w)
+    assert r["range_snr_limited_m"] == pytest.approx(r4 ** 0.25, rel=0.04)
+
+
+def test_no_range_beyond_the_band_top_and_the_cases_are_ordered(rg):
+    for cn, c in rg["cases"].items():
+        for dn, d in c["decimators"].items():
+            for tk, q in d["ramps"].items():
+                if q["quoted_range_m"] is not None:
+                    assert q["quoted_range_m"] <= q["range_at_band_top_m"] * (1 + 1e-9), (cn, dn, tk)
+                    assert q["quoted_range_m"] <= q["range_snr_limited_m"] * (1 + 1e-9)
+                    # the SNR at the quoted range's beat frequency is at least the detection level
+    for dn in rg["cases"]["typical"]["decimators"]:
+        for tk in ("0.5", "1", "2"):
+            typ = rg["cases"]["typical"]["decimators"][dn]["ramps"][tk]["quoted_range_m"] or 0
+            wc = rg["cases"]["worst over tolerance"]["decimators"][dn]["ramps"][tk]["quoted_range_m"] or 0
+            wt = rg["cases"]["worst with the local temperature"]["decimators"][dn]["ramps"][tk]["quoted_range_m"] or 0
+            assert typ >= wc >= wt - 1e-9, (dn, tk)
+
+
+def test_window_edges_against_a_direct_dft_and_the_gain_curve(rg):
+    h = NZ.load_coe()
+    n = np.arange(len(h))
+
+    def gdb(f):
+        return 20 * math.log10(abs(np.sum(h * np.exp(-2j * math.pi * f * n / 40e6))))
+    pb = np.mean([gdb(f) for f in np.arange(1e6, 20e6, 1e4)])
+    assert rg["fir"]["passband_db"] == pytest.approx(pb, abs=0.05)
+    fc = rg["fir"]["low_3db_hz"]
+    assert gdb(fc) == pytest.approx(pb - 3, abs=0.15) and gdb(fc - 5e3) < pb - 3 + 0.01 < gdb(fc + 5e3) + 0.2
+    assert 5.2e5 < fc < 5.5e5                                   # BP-20 of docs/board-parameters.md: 534 kHz
+    a = rg["analog"]["typ"]
+    assert a["low_3db_hz"] < 20e3 < a["high_3db_hz"]
+    # the as-built window starts at the filter's corner, not at if_min; the band-limited one at if_min
+    w_ab = rg["cases"]["typical"]["decimators"]["as built"]["window_hz"]
+    w_bl = rg["cases"]["typical"]["decimators"]["band-limited, required rate"]["window_hz"]
+    assert w_ab == [fc, 1e6] and w_bl == [20e3, 2e6]

@@ -1,0 +1,780 @@
+{
+ "source": "analysis/34_if_adc/range_model.py",
+ "chirp": {
+  "bandwidth_hz": 300000000,
+  "ramp_s": 0.001,
+  "resolution_m": 0.49965409666666666
+ },
+ "antenna_gain_dbi": 18,
+ "rcs_m2": 1.0,
+ "snr_detect_db": 13.0,
+ "losses_db": {
+  "antenna feed": 0.0,
+  "window (Hann)": 1.76,
+  "scalloping (Hann, worst)": 1.42,
+  "atmosphere (not applied)": 0.0,
+  "polarisation and radome": 0.0
+ },
+ "loss_total_db": 3.1799999999999997,
+ "kt0_dbm_hz": -173.97518719422808,
+ "f_rf_hz": 5800000000.0,
+ "analog": {
+  "typ": {
+   "peak_db": 15.7428,
+   "f_peak_hz": 162181.01,
+   "low_3db_hz": 15139.779284495335,
+   "high_3db_hz": 1274997.8101276574,
+   "high_10db_hz": 2324727.608764335,
+   "gain_at_if_max_db": 8.05530795341063,
+   "gain_at_if_max_stretch_db": 1.0914144240061736
+  },
+  "lo": {
+   "peak_db": 15.33524,
+   "f_peak_hz": 154881.662,
+   "low_3db_hz": 15687.482899635148,
+   "high_3db_hz": 1219190.588393437,
+   "high_10db_hz": 2239216.7643361776,
+   "gain_at_if_max_db": 7.158359744170885,
+   "gain_at_if_max_stretch_db": -0.200197474993569
+  },
+  "hi": {
+   "peak_db": 16.46844,
+   "f_peak_hz": 204173.794,
+   "low_3db_hz": 14741.498409251351,
+   "high_3db_hz": 1414080.2727869656,
+   "high_10db_hz": 2481457.746734588,
+   "gain_at_if_max_db": 9.726226914716307,
+   "gain_at_if_max_stretch_db": 3.0277571965471686
+  }
+ },
+ "fir": {
+  "passband_db": 24.08031917682674,
+  "low_3db_hz": 535000.0,
+  "gain_at_20khz_db": 2.310038999565368,
+  "gain_at_100khz_db": 5.098183467947754
+ },
+ "limits": {
+  "if_min_hz": 20000,
+  "if_max_hz": 2000000,
+  "if_max_stretch_hz": 3000000,
+  "sample_rate_hz": 5000000,
+  "max_range_m_open": 1500,
+  "tx_power_dbm_required": 24.4,
+  "range_per_ms_at_if_max_m": 999.3081933333333
+ },
+ "cases": {
+  "typical": {
+   "tx_dbm": 24.43,
+   "tx_case": "typ",
+   "mixer_case": "typ",
+   "decimators": {
+    "as built": {
+     "fs_out_hz": 2000000.0,
+     "band_top_hz": 1000000.0,
+     "alias_limit_hz": 1000000.0,
+     "window_hz": [
+      535000.0,
+      1000000.0
+     ],
+     "window_range_m_at_1ms": [
+      267.3149417166667,
+      499.65409666666665
+     ],
+     "nf_antenna_db": {
+      "100 kHz": 30.45071695757112,
+      "500 kHz": 16.036317451164436,
+      "1000 kHz": 14.437301596096052
+     },
+     "floor_dbm_hz": {
+      "100 kHz": -143.52447023665695,
+      "500 kHz": -157.93886974306366,
+      "1000 kHz": -159.53788559813202
+     },
+     "ramps": {
+      "0.1": {
+       "ramp_s": 0.0001,
+       "range_snr_limited_m": 49.965409666666666,
+       "f_at_snr_range_hz": 1000000.0,
+       "range_at_band_top_m": 49.965409666666666,
+       "range_at_window_bottom_m": 26.731494171666668,
+       "snr_at_band_top_db": 50.13266576299762,
+       "quoted_range_m": 49.965409666666666,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "0.2": {
+       "ramp_s": 0.0002,
+       "range_snr_limited_m": 99.93081933333333,
+       "f_at_snr_range_hz": 1000000.0,
+       "range_at_band_top_m": 99.93081933333333,
+       "range_at_window_bottom_m": 53.462988343333336,
+       "snr_at_band_top_db": 41.10176589307818,
+       "quoted_range_m": 99.93081933333333,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "0.5": {
+       "ramp_s": 0.0005,
+       "range_snr_limited_m": 249.82704833333332,
+       "f_at_snr_range_hz": 1000000.0,
+       "range_at_band_top_m": 249.82704833333332,
+       "range_at_window_bottom_m": 133.65747085833334,
+       "snr_at_band_top_db": 29.163565632917056,
+       "quoted_range_m": 249.82704833333332,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "1": {
+       "ramp_s": 0.001,
+       "range_snr_limited_m": 499.65409666666665,
+       "f_at_snr_range_hz": 1000000.0,
+       "range_at_band_top_m": 499.65409666666665,
+       "range_at_window_bottom_m": 267.3149417166667,
+       "snr_at_band_top_db": 20.13266576299762,
+       "quoted_range_m": 499.65409666666665,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "2": {
+       "ramp_s": 0.002,
+       "range_snr_limited_m": 910.5042323962575,
+       "f_at_snr_range_hz": 911134.5613600368,
+       "range_at_band_top_m": 999.3081933333333,
+       "range_at_window_bottom_m": 534.6298834333334,
+       "snr_at_band_top_db": 11.101765893078179,
+       "quoted_range_m": 910.5042323962575,
+       "limited_by": "thermal noise"
+      }
+     }
+    },
+    "band-limited, required rate": {
+     "fs_out_hz": 5000000,
+     "band_top_hz": 2000000,
+     "alias_limit_hz": 3000000,
+     "window_hz": [
+      20000.0,
+      2000000.0
+     ],
+     "window_range_m_at_1ms": [
+      9.993081933333333,
+      999.3081933333333
+     ],
+     "nf_antenna_db": {
+      "100 kHz": 6.815244710048006,
+      "500 kHz": 6.913686128009276,
+      "1000 kHz": 7.420853714686086
+     },
+     "floor_dbm_hz": {
+      "100 kHz": -167.15994248418008,
+      "500 kHz": -167.0615010662188,
+      "1000 kHz": -166.554333479542
+     },
+     "ramps": {
+      "0.1": {
+       "ramp_s": 0.0001,
+       "range_snr_limited_m": 99.93081933333333,
+       "f_at_snr_range_hz": 2000000.0,
+       "range_at_band_top_m": 99.93081933333333,
+       "range_at_window_bottom_m": 0.9993081933333333,
+       "snr_at_band_top_db": 41.91983241210241,
+       "quoted_range_m": 99.93081933333333,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "0.2": {
+       "ramp_s": 0.0002,
+       "range_snr_limited_m": 199.86163866666666,
+       "f_at_snr_range_hz": 2000000.0,
+       "range_at_band_top_m": 199.86163866666666,
+       "range_at_window_bottom_m": 1.9986163866666666,
+       "snr_at_band_top_db": 32.888932542182964,
+       "quoted_range_m": 199.86163866666666,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "0.5": {
+       "ramp_s": 0.0005,
+       "range_snr_limited_m": 499.65409666666665,
+       "f_at_snr_range_hz": 2000000.0,
+       "range_at_band_top_m": 499.65409666666665,
+       "range_at_window_bottom_m": 4.996540966666666,
+       "snr_at_band_top_db": 20.95073228202184,
+       "quoted_range_m": 499.65409666666665,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "1": {
+       "ramp_s": 0.001,
+       "range_snr_limited_m": 958.726975250452,
+       "f_at_snr_range_hz": 1918781.376248869,
+       "range_at_band_top_m": 999.3081933333333,
+       "range_at_window_bottom_m": 9.993081933333333,
+       "snr_at_band_top_db": 11.919832412102402,
+       "quoted_range_m": 958.726975250452,
+       "limited_by": "thermal noise"
+      },
+      "2": {
+       "ramp_s": 0.002,
+       "range_snr_limited_m": 1294.7392298957798,
+       "f_at_snr_range_hz": 1295635.559213214,
+       "range_at_band_top_m": 1998.6163866666666,
+       "range_at_window_bottom_m": 19.986163866666665,
+       "snr_at_band_top_db": 2.888932542182965,
+       "quoted_range_m": 1294.7392298957798,
+       "limited_by": "thermal noise"
+      }
+     }
+    },
+    "band-limited, stretch rate": {
+     "fs_out_hz": 8000000.0,
+     "band_top_hz": 3000000,
+     "alias_limit_hz": 5000000.0,
+     "window_hz": [
+      20000.0,
+      3000000.0
+     ],
+     "window_range_m_at_1ms": [
+      9.993081933333333,
+      1498.96229
+     ],
+     "nf_antenna_db": {
+      "100 kHz": 6.815244710048006,
+      "500 kHz": 6.913686128009276,
+      "1000 kHz": 7.420853714686086
+     },
+     "floor_dbm_hz": {
+      "100 kHz": -167.15994248418008,
+      "500 kHz": -167.0615010662188,
+      "1000 kHz": -166.554333479542
+     },
+     "ramps": {
+      "0.1": {
+       "ramp_s": 0.0001,
+       "range_snr_limited_m": 149.896229,
+       "f_at_snr_range_hz": 3000000.0,
+       "range_at_band_top_m": 149.896229,
+       "range_at_window_bottom_m": 0.9993081933333333,
+       "snr_at_band_top_db": 29.809767584792468,
+       "quoted_range_m": 149.896229,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "0.2": {
+       "ramp_s": 0.0002,
+       "range_snr_limited_m": 299.792458,
+       "f_at_snr_range_hz": 3000000.0,
+       "range_at_band_top_m": 299.792458,
+       "range_at_window_bottom_m": 1.9986163866666666,
+       "snr_at_band_top_db": 20.77886771487303,
+       "quoted_range_m": 299.792458,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "0.5": {
+       "ramp_s": 0.0005,
+       "range_snr_limited_m": 657.9125801175252,
+       "f_at_snr_range_hz": 2633472.1740766084,
+       "range_at_band_top_m": 749.481145,
+       "range_at_window_bottom_m": 4.996540966666666,
+       "snr_at_band_top_db": 8.840667454711905,
+       "quoted_range_m": 657.9125801175252,
+       "limited_by": "thermal noise"
+      },
+      "1": {
+       "ramp_s": 0.001,
+       "range_snr_limited_m": 958.3540802254882,
+       "f_at_snr_range_hz": 1918035.0698992335,
+       "range_at_band_top_m": 1498.96229,
+       "range_at_window_bottom_m": 9.993081933333333,
+       "snr_at_band_top_db": -0.19023241520753315,
+       "quoted_range_m": 958.3540802254882,
+       "limited_by": "thermal noise"
+      },
+      "2": {
+       "ramp_s": 0.002,
+       "range_snr_limited_m": 1294.8941547282332,
+       "f_at_snr_range_hz": 1295790.591297897,
+       "range_at_band_top_m": 2997.92458,
+       "range_at_window_bottom_m": 19.986163866666665,
+       "snr_at_band_top_db": -9.22113228512697,
+       "quoted_range_m": 1294.8941547282332,
+       "limited_by": "thermal noise"
+      }
+     }
+    }
+   }
+  },
+  "worst over tolerance": {
+   "tx_dbm": 16.08,
+   "tx_case": "tol_low",
+   "mixer_case": "tol_low",
+   "decimators": {
+    "as built": {
+     "fs_out_hz": 2000000.0,
+     "band_top_hz": 1000000.0,
+     "alias_limit_hz": 1000000.0,
+     "window_hz": [
+      535000.0,
+      1000000.0
+     ],
+     "window_range_m_at_1ms": [
+      267.3149417166667,
+      499.65409666666665
+     ],
+     "nf_antenna_db": {
+      "100 kHz": 35.53942919751294,
+      "500 kHz": 20.97021969749013,
+      "1000 kHz": 19.316800223448677
+     },
+     "floor_dbm_hz": {
+      "100 kHz": -138.43575799671515,
+      "500 kHz": -153.00496749673795,
+      "1000 kHz": -154.65838697077942
+     },
+     "ramps": {
+      "0.1": {
+       "ramp_s": 0.0001,
+       "range_snr_limited_m": 49.965409666666666,
+       "f_at_snr_range_hz": 1000000.0,
+       "range_at_band_top_m": 49.965409666666666,
+       "range_at_window_bottom_m": 26.731494171666668,
+       "snr_at_band_top_db": 36.903167135645006,
+       "quoted_range_m": 49.965409666666666,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "0.2": {
+       "ramp_s": 0.0002,
+       "range_snr_limited_m": 99.93081933333333,
+       "f_at_snr_range_hz": 1000000.0,
+       "range_at_band_top_m": 99.93081933333333,
+       "range_at_window_bottom_m": 53.462988343333336,
+       "snr_at_band_top_db": 27.87226726572556,
+       "quoted_range_m": 99.93081933333333,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "0.5": {
+       "ramp_s": 0.0005,
+       "range_snr_limited_m": 249.82704833333332,
+       "f_at_snr_range_hz": 1000000.0,
+       "range_at_band_top_m": 249.82704833333332,
+       "range_at_window_bottom_m": 133.65747085833334,
+       "snr_at_band_top_db": 15.934067005564444,
+       "quoted_range_m": 249.82704833333332,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "1": {
+       "ramp_s": 0.001,
+       "range_snr_limited_m": 358.1933564807093,
+       "f_at_snr_range_hz": 716882.6571628617,
+       "range_at_band_top_m": 499.65409666666665,
+       "range_at_window_bottom_m": 267.3149417166667,
+       "snr_at_band_top_db": 6.903167135645003,
+       "quoted_range_m": 358.1933564807093,
+       "limited_by": "thermal noise"
+      },
+      "2": {
+       "ramp_s": 0.002,
+       "range_snr_limited_m": null,
+       "f_at_snr_range_hz": null,
+       "range_at_band_top_m": 999.3081933333333,
+       "range_at_window_bottom_m": 534.6298834333334,
+       "snr_at_band_top_db": -2.1277327342744354,
+       "quoted_range_m": null,
+       "limited_by": "thermal noise"
+      }
+     }
+    },
+    "band-limited, required rate": {
+     "fs_out_hz": 5000000,
+     "band_top_hz": 2000000,
+     "alias_limit_hz": 3000000,
+     "window_hz": [
+      20000.0,
+      2000000.0
+     ],
+     "window_range_m_at_1ms": [
+      9.993081933333333,
+      999.3081933333333
+     ],
+     "nf_antenna_db": {
+      "100 kHz": 9.902390603611742,
+      "500 kHz": 10.100327968184201,
+      "1000 kHz": 10.956385826939064
+     },
+     "floor_dbm_hz": {
+      "100 kHz": -164.07279659061635,
+      "500 kHz": -163.8748592260439,
+      "1000 kHz": -163.01880136728903
+     },
+     "ramps": {
+      "0.1": {
+       "ramp_s": 0.0001,
+       "range_snr_limited_m": 99.93081933333333,
+       "f_at_snr_range_hz": 2000000.0,
+       "range_at_band_top_m": 99.93081933333333,
+       "range_at_window_bottom_m": 0.9993081933333333,
+       "snr_at_band_top_db": 28.883133127858844,
+       "quoted_range_m": 99.93081933333333,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "0.2": {
+       "ramp_s": 0.0002,
+       "range_snr_limited_m": 199.86163866666666,
+       "f_at_snr_range_hz": 2000000.0,
+       "range_at_band_top_m": 199.86163866666666,
+       "range_at_window_bottom_m": 1.9986163866666666,
+       "snr_at_band_top_db": 19.85223325793941,
+       "quoted_range_m": 199.86163866666666,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "0.5": {
+       "ramp_s": 0.0005,
+       "range_snr_limited_m": 415.57503252629175,
+       "f_at_snr_range_hz": 1663450.9165389014,
+       "range_at_band_top_m": 499.65409666666665,
+       "range_at_window_bottom_m": 4.996540966666666,
+       "snr_at_band_top_db": 7.9140329977782855,
+       "quoted_range_m": 415.57503252629175,
+       "limited_by": "thermal noise"
+      },
+      "1": {
+       "ramp_s": 0.001,
+       "range_snr_limited_m": 558.6455033893426,
+       "f_at_snr_range_hz": 1118064.4912474935,
+       "range_at_band_top_m": 999.3081933333333,
+       "range_at_window_bottom_m": 9.993081933333333,
+       "snr_at_band_top_db": -1.1168668721411532,
+       "quoted_range_m": 558.6455033893426,
+       "limited_by": "thermal noise"
+      },
+      "2": {
+       "ramp_s": 0.002,
+       "range_snr_limited_m": 700.0282078516242,
+       "f_at_snr_range_hz": 700512.8272956328,
+       "range_at_band_top_m": 1998.6163866666666,
+       "range_at_window_bottom_m": 19.986163866666665,
+       "snr_at_band_top_db": -10.147766742060591,
+       "quoted_range_m": 700.0282078516242,
+       "limited_by": "thermal noise"
+      }
+     }
+    },
+    "band-limited, stretch rate": {
+     "fs_out_hz": 8000000.0,
+     "band_top_hz": 3000000,
+     "alias_limit_hz": 5000000.0,
+     "window_hz": [
+      20000.0,
+      3000000.0
+     ],
+     "window_range_m_at_1ms": [
+      9.993081933333333,
+      1498.96229
+     ],
+     "nf_antenna_db": {
+      "100 kHz": 9.902390603611742,
+      "500 kHz": 10.100327968184201,
+      "1000 kHz": 10.956385826939064
+     },
+     "floor_dbm_hz": {
+      "100 kHz": -164.07279659061635,
+      "500 kHz": -163.8748592260439,
+      "1000 kHz": -163.01880136728903
+     },
+     "ramps": {
+      "0.1": {
+       "ramp_s": 0.0001,
+       "range_snr_limited_m": 149.896229,
+       "f_at_snr_range_hz": 3000000.0,
+       "range_at_band_top_m": 149.896229,
+       "range_at_window_bottom_m": 0.9993081933333333,
+       "snr_at_band_top_db": 15.7706105218629,
+       "quoted_range_m": 149.896229,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "0.2": {
+       "ramp_s": 0.0002,
+       "range_snr_limited_m": 249.04922376554765,
+       "f_at_snr_range_hz": 2492216.36955471,
+       "range_at_band_top_m": 299.792458,
+       "range_at_window_bottom_m": 1.9986163866666666,
+       "snr_at_band_top_db": 6.7397106519434615,
+       "quoted_range_m": 249.04922376554765,
+       "limited_by": "thermal noise"
+      },
+      "0.5": {
+       "ramp_s": 0.0005,
+       "range_snr_limited_m": 415.3955991396074,
+       "f_at_snr_range_hz": 1662732.686115569,
+       "range_at_band_top_m": 749.481145,
+       "range_at_window_bottom_m": 4.996540966666666,
+       "snr_at_band_top_db": -5.198489608217662,
+       "quoted_range_m": 415.3955991396074,
+       "limited_by": "thermal noise"
+      },
+      "1": {
+       "ramp_s": 0.001,
+       "range_snr_limited_m": 558.4618747803605,
+       "f_at_snr_range_hz": 1117696.979782648,
+       "range_at_band_top_m": 1498.96229,
+       "range_at_window_bottom_m": 9.993081933333333,
+       "snr_at_band_top_db": -14.2293894781371,
+       "quoted_range_m": 558.4618747803605,
+       "limited_by": "thermal noise"
+      },
+      "2": {
+       "ramp_s": 0.002,
+       "range_snr_limited_m": 699.9262359812328,
+       "f_at_snr_range_hz": 700410.7848315845,
+       "range_at_band_top_m": 2997.92458,
+       "range_at_window_bottom_m": 19.986163866666665,
+       "snr_at_band_top_db": -23.26028934805654,
+       "quoted_range_m": 699.9262359812328,
+       "limited_by": "thermal noise"
+      }
+     }
+    }
+   }
+  },
+  "worst with the local temperature": {
+   "tx_dbm": 15.35,
+   "tx_case": "temp_low",
+   "mixer_case": "temp_low",
+   "decimators": {
+    "as built": {
+     "fs_out_hz": 2000000.0,
+     "band_top_hz": 1000000.0,
+     "alias_limit_hz": 1000000.0,
+     "window_hz": [
+      535000.0,
+      1000000.0
+     ],
+     "window_range_m_at_1ms": [
+      267.3149417166667,
+      499.65409666666665
+     ],
+     "nf_antenna_db": {
+      "100 kHz": 35.88065455432804,
+      "500 kHz": 21.300602842220467,
+      "1000 kHz": 19.638028189201975
+     },
+     "floor_dbm_hz": {
+      "100 kHz": -138.09453263990005,
+      "500 kHz": -152.67458435200763,
+      "1000 kHz": -154.3371590050261
+     },
+     "ramps": {
+      "0.1": {
+       "ramp_s": 0.0001,
+       "range_snr_limited_m": 49.965409666666666,
+       "f_at_snr_range_hz": 1000000.0,
+       "range_at_band_top_m": 49.965409666666666,
+       "range_at_window_bottom_m": 26.731494171666668,
+       "snr_at_band_top_db": 35.85193916989168,
+       "quoted_range_m": 49.965409666666666,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "0.2": {
+       "ramp_s": 0.0002,
+       "range_snr_limited_m": 99.93081933333333,
+       "f_at_snr_range_hz": 1000000.0,
+       "range_at_band_top_m": 99.93081933333333,
+       "range_at_window_bottom_m": 53.462988343333336,
+       "snr_at_band_top_db": 26.82103929997224,
+       "quoted_range_m": 99.93081933333333,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "0.5": {
+       "ramp_s": 0.0005,
+       "range_snr_limited_m": 249.82704833333332,
+       "f_at_snr_range_hz": 1000000.0,
+       "range_at_band_top_m": 249.82704833333332,
+       "range_at_window_bottom_m": 133.65747085833334,
+       "snr_at_band_top_db": 14.882839039811117,
+       "quoted_range_m": 249.82704833333332,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "1": {
+       "ramp_s": 0.001,
+       "range_snr_limited_m": 332.7018818108069,
+       "f_at_snr_range_hz": 665864.4130616661,
+       "range_at_band_top_m": 499.65409666666665,
+       "range_at_window_bottom_m": 267.3149417166667,
+       "snr_at_band_top_db": 5.85193916989168,
+       "quoted_range_m": 332.7018818108069,
+       "limited_by": "thermal noise"
+      },
+      "2": {
+       "ramp_s": 0.002,
+       "range_snr_limited_m": null,
+       "f_at_snr_range_hz": null,
+       "range_at_band_top_m": 999.3081933333333,
+       "range_at_window_bottom_m": 534.6298834333334,
+       "snr_at_band_top_db": -3.1789607000277584,
+       "quoted_range_m": null,
+       "limited_by": "thermal noise"
+      }
+     }
+    },
+    "band-limited, required rate": {
+     "fs_out_hz": 5000000,
+     "band_top_hz": 2000000,
+     "alias_limit_hz": 3000000,
+     "window_hz": [
+      20000.0,
+      2000000.0
+     ],
+     "window_range_m_at_1ms": [
+      9.993081933333333,
+      999.3081933333333
+     ],
+     "nf_antenna_db": {
+      "100 kHz": 10.13106042674628,
+      "500 kHz": 10.334476266548958,
+      "1000 kHz": 11.211488683365335
+     },
+     "floor_dbm_hz": {
+      "100 kHz": -163.8441267674818,
+      "500 kHz": -163.64071092767912,
+      "1000 kHz": -162.76369851086275
+     },
+     "ramps": {
+      "0.1": {
+       "ramp_s": 0.0001,
+       "range_snr_limited_m": 99.93081933333333,
+       "f_at_snr_range_hz": 2000000.0,
+       "range_at_band_top_m": 99.93081933333333,
+       "range_at_window_bottom_m": 0.9993081933333333,
+       "snr_at_band_top_db": 27.83783284195532,
+       "quoted_range_m": 99.93081933333333,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "0.2": {
+       "ramp_s": 0.0002,
+       "range_snr_limited_m": 199.86163866666666,
+       "f_at_snr_range_hz": 2000000.0,
+       "range_at_band_top_m": 199.86163866666666,
+       "range_at_window_bottom_m": 1.9986163866666666,
+       "snr_at_band_top_db": 18.806932972035913,
+       "quoted_range_m": 199.86163866666666,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "0.5": {
+       "ramp_s": 0.0005,
+       "range_snr_limited_m": 399.61814221211665,
+       "f_at_snr_range_hz": 1599579.1683810137,
+       "range_at_band_top_m": 499.65409666666665,
+       "range_at_window_bottom_m": 4.996540966666666,
+       "snr_at_band_top_db": 6.868732711874754,
+       "quoted_range_m": 399.61814221211665,
+       "limited_by": "thermal noise"
+      },
+      "1": {
+       "ramp_s": 0.001,
+       "range_snr_limited_m": 532.268856660264,
+       "f_at_snr_range_hz": 1065274.6774442152,
+       "range_at_band_top_m": 999.3081933333333,
+       "range_at_window_bottom_m": 9.993081933333333,
+       "snr_at_band_top_db": -2.162167158044684,
+       "quoted_range_m": 532.268856660264,
+       "limited_by": "thermal noise"
+      },
+      "2": {
+       "ramp_s": 0.002,
+       "range_snr_limited_m": 664.6758719891301,
+       "f_at_snr_range_hz": 665136.0175202907,
+       "range_at_band_top_m": 1998.6163866666666,
+       "range_at_window_bottom_m": 19.986163866666665,
+       "snr_at_band_top_db": -11.193067027964087,
+       "quoted_range_m": 664.6758719891301,
+       "limited_by": "thermal noise"
+      }
+     }
+    },
+    "band-limited, stretch rate": {
+     "fs_out_hz": 8000000.0,
+     "band_top_hz": 3000000,
+     "alias_limit_hz": 5000000.0,
+     "window_hz": [
+      20000.0,
+      3000000.0
+     ],
+     "window_range_m_at_1ms": [
+      9.993081933333333,
+      1498.96229
+     ],
+     "nf_antenna_db": {
+      "100 kHz": 10.13106042674628,
+      "500 kHz": 10.334476266548958,
+      "1000 kHz": 11.211488683365335
+     },
+     "floor_dbm_hz": {
+      "100 kHz": -163.8441267674818,
+      "500 kHz": -163.64071092767912,
+      "1000 kHz": -162.76369851086275
+     },
+     "ramps": {
+      "0.1": {
+       "ramp_s": 0.0001,
+       "range_snr_limited_m": 149.896229,
+       "f_at_snr_range_hz": 3000000.0,
+       "range_at_band_top_m": 149.896229,
+       "range_at_window_bottom_m": 0.9993081933333333,
+       "snr_at_band_top_db": 14.699163796961582,
+       "quoted_range_m": 149.896229,
+       "limited_by": "band top (beat above the band: aliases or is cut)"
+      },
+      "0.2": {
+       "ramp_s": 0.0002,
+       "range_snr_limited_m": 241.06661088214472,
+       "f_at_snr_range_hz": 2412334.978241628,
+       "range_at_band_top_m": 299.792458,
+       "range_at_window_bottom_m": 1.9986163866666666,
+       "snr_at_band_top_db": 5.66826392704214,
+       "quoted_range_m": 241.06661088214472,
+       "limited_by": "thermal noise"
+      },
+      "0.5": {
+       "ramp_s": 0.0005,
+       "range_snr_limited_m": 399.57008557613733,
+       "f_at_snr_range_hz": 1599386.8087614293,
+       "range_at_band_top_m": 749.481145,
+       "range_at_window_bottom_m": 4.996540966666666,
+       "snr_at_band_top_db": -6.269936333118983,
+       "quoted_range_m": 399.57008557613733,
+       "limited_by": "thermal noise"
+      },
+      "1": {
+       "ramp_s": 0.001,
+       "range_snr_limited_m": 531.8281665633655,
+       "f_at_snr_range_hz": 1064392.6870836066,
+       "range_at_band_top_m": 1498.96229,
+       "range_at_window_bottom_m": 9.993081933333333,
+       "snr_at_band_top_db": -15.300836203038422,
+       "quoted_range_m": 531.8281665633655,
+       "limited_by": "thermal noise"
+      },
+      "2": {
+       "ramp_s": 0.002,
+       "range_snr_limited_m": 664.0451376313418,
+       "f_at_snr_range_hz": 664504.8465141928,
+       "range_at_band_top_m": 2997.92458,
+       "range_at_window_bottom_m": 19.986163866666665,
+       "snr_at_band_top_db": -24.331736072957856,
+       "quoted_range_m": 664.0451376313418,
+       "limited_by": "thermal noise"
+      }
+     }
+    }
+   }
+  }
+ },
+ "worst_at_required_tx": {
+  "tx_dbm": 24.4,
+  "decimators": {
+   "as built": {
+    "range_snr_limited_m": 499.65409666666665,
+    "quoted_range_m": 499.65409666666665
+   },
+   "band-limited, required rate": {
+    "range_snr_limited_m": 808.4933320319948,
+    "quoted_range_m": 808.4933320319948
+   },
+   "band-limited, stretch rate": {
+    "range_snr_limited_m": 809.2161671548406,
+    "quoted_range_m": 809.2161671548406
+   }
+  }
+ }
+}
