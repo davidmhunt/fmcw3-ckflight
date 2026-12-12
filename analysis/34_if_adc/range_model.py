@@ -1,6 +1,6 @@
 """ana-04 step 3: range of the receive path for the required chirp (analysis/34_if_adc).
 
-    ./run --native python3 analysis/34_if_adc/range_model.py [--check] [--show]
+    ./run --native python3 analysis/34_if_adc/range_model.py [--check] [--show] [--set NAME=VALUE ...]
 
 The radar equation  Pr = Pt Gt Gr lambda^2 sigma / ((4 pi)^3 R^4 L)  against the noise of the whole receive path to the decimated
 output (noise.py, step 2), for the chirp of the target set (bandwidth B, ramp T, the beat frequency 2 R B / (c T)).
@@ -48,6 +48,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
+import whatif  # noqa: E402
+whatif.early(__doc__)           # --help, and the relaunch with the --set overrides (the targets are read at import)
+import ifwhatif  # noqa: E402
 import noise as N  # noqa: E402
 import targets as T  # noqa: E402
 
@@ -59,6 +62,7 @@ KT0_DBM_HZ = 10 * math.log10(N.K_B * N.T0 * 1000)
 RCS_M2, SNR_DETECT_DB = 1.0, 13.0                # level_plan.ASSUMED rcs_m2 and snr_detect_db (not in the target set)
 LOSSES_DB = {"antenna feed": 0.0, "window (Hann)": 1.76, "scalloping (Hann, worst)": 1.42, "atmosphere (not applied)": 0.0,
              "polarisation and radome": 0.0}
+OWN_INPUTS = ("rcs_m2", "snr_detect_db", "extra_loss_db")        # beside every target of the set (chirp, antenna gain, TX power, IF band, rate)
 RAMPS_S = (0.1e-3, 0.2e-3, 0.5e-3, 1e-3, 2e-3)
 # case: (mixer case, tx.csv case, IF noise corner (None = the simulated worst), ADC SNR, IF gain curve)
 CASES = {"typical": ("typ", "typ", "typ", "typ", "typ"),
@@ -137,23 +141,26 @@ def floors_ant(case, ac, mixers, h, f_grid, hp, kind, fs_out, w):
     return f_o, floor, nf
 
 
-def sweep(f_o, floor_w_hz, pt, g_dbi, t, b, loss, f_lo, f_hi):
+def sweep(f_o, floor_w_hz, pt, g_dbi, t, b, loss, f_lo, f_hi, rcs=RCS_M2):
     """SNR (dB) against range for the beat frequencies inside [f_lo, f_hi]; returns r, snr arrays."""
     r = np.geomspace(range_of_beat(f_lo, b, t), range_of_beat(f_hi, b, t), 4000)
     f = beat_hz(r, b, t)
     fl = np.interp(f, f_o, floor_w_hz)
-    p_w = 10 ** ((pt + 2 * g_dbi + 20 * math.log10(wavelength()) + db(RCS_M2) - 30 * math.log10(4 * math.pi) - 40 * np.log10(r) - loss) / 10) * 1e-3
+    p_w = 10 ** ((pt + 2 * g_dbi + 20 * math.log10(wavelength()) + db(rcs) - 30 * math.log10(4 * math.pi) - 40 * np.log10(r) - loss) / 10) * 1e-3
     return r, 10 * np.log10(p_w / (fl / t)), f
 
 
-def derive():
+def derive(over=None):
+    over = over or {}
+    rcs_m2, snr_detect = over.get("rcs_m2", RCS_M2), over.get("snr_detect_db", SNR_DETECT_DB)
     ts = T.load("default")
     p = T.params(ts)
     v = {k: p[k]["value"] for k in p}
     b, t0 = v["chirp_bandwidth_hz"], v["chirp_duration_s"]
     g_dbi = v["antenna_gain_dbi"]
     if_min, if_max, if_str, fs_req = v["if_min_hz"], v["if_max_hz"], v["if_max_stretch_hz"], v["sample_rate_hz"]
-    loss = sum(LOSSES_DB.values())
+    losses = dict(LOSSES_DB, **({"extra loss (what-if)": over["extra_loss_db"]} if "extra_loss_db" in over else {}))
+    loss = sum(losses.values())
     h = N.load_coe()
     f_grid = np.arange(N.DF, N.FS_ADC / 2 + N.DF / 2, N.DF)
     hp = N.fir_power(h, f_grid)
@@ -180,7 +187,7 @@ def derive():
            "gain_at_100khz_db": float(np.interp(1e5, ff, fir_db))}
 
     out = {"source": "analysis/34_if_adc/range_model.py", "chirp": {"bandwidth_hz": b, "ramp_s": t0, "resolution_m": C / (2 * b)},
-           "antenna_gain_dbi": g_dbi, "rcs_m2": RCS_M2, "snr_detect_db": SNR_DETECT_DB, "losses_db": LOSSES_DB, "loss_total_db": loss,
+           "antenna_gain_dbi": g_dbi, "rcs_m2": rcs_m2, "snr_detect_db": snr_detect, "losses_db": losses, "loss_total_db": loss,
            "kt0_dbm_hz": KT0_DBM_HZ, "f_rf_hz": F_RF, "analog": analog, "fir": fir,
            "limits": {"if_min_hz": if_min, "if_max_hz": if_max, "if_max_stretch_hz": if_str, "sample_rate_hz": fs_req,
                       "max_range_m_open": v["max_range_m"], "tx_power_dbm_required": v["tx_power_dbm"],
@@ -199,8 +206,8 @@ def derive():
                    "floor_dbm_hz": {"%.0f kHz" % (fq / 1e3): float(KT0_DBM_HZ + np.interp(fq, f_o, nf)) for fq in (1e5, 5e5, 1e6) if fq <= f_o[-1]},
                    "ramps": {}}
             for t in sorted({t0, *RAMPS_S}):
-                r, snr, fb = sweep(f_o, floor, pt, g_dbi, t, b, loss, f_lo, f_hi)
-                ok = snr >= SNR_DETECT_DB
+                r, snr, fb = sweep(f_o, floor, pt, g_dbi, t, b, loss, f_lo, f_hi, rcs_m2)
+                ok = snr >= snr_detect
                 r_snr = float(r[ok].max()) if ok.any() else None
                 r_edge = range_of_beat(f_hi, b, t)
                 row["ramps"]["%g" % (t * 1e3)] = {
@@ -216,8 +223,8 @@ def derive():
     for dn, (kind, fo, w) in dec.items():
         f_o, floor, nf = floors_ant(case, ac, mixers, h, f_grid, hp, kind, fo, w)
         f_lo = max(if_min, analog["lo"]["low_3db_hz"], fir_corner if kind == "fir" else 0.0)
-        r, snr, fb = sweep(f_o, floor, v["tx_power_dbm"], g_dbi, t0, b, loss, f_lo, w)
-        ok = snr >= SNR_DETECT_DB
+        r, snr, fb = sweep(f_o, floor, v["tx_power_dbm"], g_dbi, t0, b, loss, f_lo, w, rcs_m2)
+        ok = snr >= snr_detect
         r_snr = float(r[ok].max()) if ok.any() else None
         req[dn] = {"range_snr_limited_m": r_snr, "quoted_range_m": min(r_snr, range_of_beat(w, b, t0)) if r_snr else None}
     out["worst_at_required_tx"] = {"tx_dbm": v["tx_power_dbm"], "decimators": req}
@@ -253,9 +260,18 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true", help="rebuild in memory and compare with sim/range.json; writes nothing")
     ap.add_argument("--show", action="store_true", help="print the tables of the committed file")
+    ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE",
+                    help="override for one run, nothing written: a target of the set (chirp_duration_s, antenna_gain_dbi, tx_power_dbm, ...) or "
+                         + ", ".join(OWN_INPUTS))
     a = ap.parse_args(argv)
     if a.show:
         print(show(json.loads(OUT.read_text())))
+        return 0
+    if a.set:
+        own = ifwhatif.TargetNames(OWN_INPUTS)
+        ifwhatif.check_names(a.set, own, "range_model")
+        over = {k: float(v) for k, _, v in (it.partition("=") for it in a.set) if k in OWN_INPUTS}
+        ifwhatif.compare(a.set, show(json.loads(OUT.read_text())), show(derive(over)))
         return 0
     d = derive()
     text = json.dumps(d, indent=1) + "\n"

@@ -8,8 +8,8 @@ This report checks the receive path of the 2-RX board (`kicad/`) from the mixer 
 response, the noise of the IF amplifier and the converter against the mixer's, what aliases into the output band, the
 headroom at the converter, and the range the thermal floor allows for the required chirp. Every check gives its typical
 value and its worst case over tolerance, supply and the ambient of {{fact:t_cold}} to {{fact:t_hot}} C, and is judged at the
-worst case. The converter's amplifier U45 is rated to the ambient maximum, so the worst case with the local temperature equals
-the worst case over tolerance. The 1-RX board is shelved and is not covered. Nothing under `kicad/` was changed: a change a
+worst case. The converter's amplifier U45 is rated to the ambient maximum, so it is clamped there; the passives of the
+network take their own local temperature, clamped at their ratings, in the gain rows of the third case. The 1-RX board is shelved and is not covered. Nothing under `kicad/` was changed: a change a
 check wants is a row of `docs/findings.md` with its options, and the choice is yours.
 
 **The answer.** The analog chain does what its parts say; the as-built decimator and the output rate do not meet the
@@ -66,6 +66,12 @@ No anchor is a measurement of this board; the bring-up list names the readings t
 
 ![Gain against frequency](build/m_gain.png)
 
+The two right-hand columns put each passive of the network at its own local temperature (the hot end clamped at the part's rated
+maximum, as the power analysis's temperature audit gives it) with its temperature coefficient on top of the tolerance; at
+100 kHz the gain spans {{fact:g100_wtlo}} to {{fact:g100_wthi}} dB against {{fact:g100_lo}} to {{fact:g100_hi}} dB at the ambient ends.
+The amplifier is the 0 to 70 C grade and is clamped at the ambient maximum. The noise and range rows keep the ambient-end corners of the
+network: the same shift of the analog gain moves the floor by at most that many decibels.
+
 Corners at {{fact:f3lo}} kHz and {{fact:f3hi}} MHz. Over the band the gain stays within two decibels only to
 {{fact:within_typ}} MHz typical ({{fact:within_lo}} kHz at the low corner).
 
@@ -74,6 +80,12 @@ Corners at {{fact:f3lo}} kHz and {{fact:f3hi}} MHz. Over the band the gain stays
 {{table:floors.csv}}
 
 ![The floor for each decimator](build/m_floors.png)
+
+The same floors as a density at 100 kHz at the decimator output, by source, in dBFS per hertz (typical
+{{fact:dens_typ}} and worst {{fact:dens_w}} dBFS/Hz band-limited at the required rate; {{fact:dens_asb_typ}} and
+{{fact:dens_asb_w}} dBFS/Hz with the as-built filter):
+
+{{table:floors_density.csv}}
 
 At the mixer's reference the sources are {{fact:mix_nv}} nV per root hertz (mixer chain, {{fact:mix_nv_lo}} to
 {{fact:mix_nv_hi}} over the corners), {{fact:if_nv}} nV (IF stage) and {{fact:adc_nv}} nV (converter). The fold factor of the

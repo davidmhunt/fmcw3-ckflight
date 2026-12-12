@@ -1,6 +1,6 @@
 """ana-04 step 2: noise of the receive path to the decimated output (analysis/34_if_adc).
 
-    ./run --native python3 analysis/34_if_adc/noise.py [--check] [--show]
+    ./run --native python3 analysis/34_if_adc/noise.py [--check] [--show] [--set NAME=VALUE ...]
 
 Three noise sources are kept apart, all differential, one-sided densities, referred to the mixer's V200 (the voltage into its 200 ohm
 reference load, adl5802 p4 fn 4, the reference of if_chain.py):
@@ -37,7 +37,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
+import whatif  # noqa: E402
+whatif.early(__doc__)           # --help, and the relaunch with the --set overrides (the targets are read at import)
 import adc_numbers as AN  # noqa: E402
+import ifwhatif  # noqa: E402
 import if_chain as IC  # noqa: E402
 import if_model as M  # noqa: E402
 import targets as T  # noqa: E402
@@ -303,9 +306,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true", help="rebuild in memory and compare with sim/noise.json; writes nothing")
     ap.add_argument("--show", action="store_true", help="print the tables of the committed file")
+    ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE",
+                    help="override for one run, nothing written: a target of the set (sample_rate_hz, if_max_hz, ...)")
     a = ap.parse_args(argv)
     if a.show:
         print(show(json.loads(OUT.read_text())))
+        return 0
+    if a.set:
+        ifwhatif.check_names(a.set, ifwhatif.TargetNames(), "noise")
+        ifwhatif.compare(a.set, show(json.loads(OUT.read_text())), show(derive()))
         return 0
     d = derive()
     text = json.dumps(d, indent=1) + "\n"

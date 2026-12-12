@@ -28,8 +28,11 @@ No flag     run every model, writing the committed data (the whole chain takes u
 --from N    skip the models before N.
 --set N=V   a what-if (tools/whatif.py): each model that owns the input N runs alone, nothing is written, and the run prints what
             changes against the committed result. if_model and headroom take a part of the netlist by refdes (the analytic gain:
-            `--set C13=47p`, `--set R28=2k`); headroom also takes isolation_db, rcs_m2, ramp_s, antenna_gain_dbi. The noise, decimator
-            and range read the LTspice results, so a part change reaches them only through the LTspice stage above.
+            `--set C13=47p`, `--set R28=2k`); headroom also takes isolation_db, rcs_m2, ramp_s, antenna_gain_dbi.
+            noise, decimator and range_model take every target of analysis/targets/default.yaml (`--set sample_rate_hz=8e6`,
+            `--set chirp_duration_s=1e-3`, `--set antenna_gain_dbi=10`, `--set tx_power_dbm=27`), and range_model also rcs_m2,
+            snr_detect_db and extra_loss_db (an atmosphere or polarisation loss in dB); they are analytic given the LTspice results, so
+            the range table is recomputed in about a second. A part value reaches them only through the LTspice stage.
             `--whatif LABEL` copies the scratch folder to `build/whatif/LABEL/` (these models write nothing, so it is empty).
 
 A whole run (no --from, no --set) also writes `freshness.sha256.json`: the sha256 of every input named in freshness.yaml, which
@@ -43,6 +46,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import analysis_kit  # noqa: E402
+sys.path.insert(0, str(HERE))
+import ifwhatif  # noqa: E402
 
 PRE = ["if_model", "if_cases", "if_chain"]
 LOOP = []
@@ -61,6 +66,9 @@ class Refdes:
 
 OWNS = {
     "if_model": Refdes(),
+    "noise": ifwhatif.TargetNames(),
+    "decimator": ifwhatif.TargetNames(),
+    "range_model": ifwhatif.TargetNames(("rcs_m2", "snr_detect_db", "extra_loss_db")),
     "headroom": set(("isolation_db", "rcs_m2", "ramp_s", "antenna_gain_dbi")),
 }
 

@@ -9,8 +9,10 @@ memory and compares with the committed file (writes nothing); `--show` prints th
 Gain reference: V200, the voltage the mixer gives into its 200 ohm differential reference load (if_model docstring). Three cases are
 reported for every figure, as the audit rules say: typical (nominal parts, 25 C); the worst over tolerance and the ambient range
 (the corners if_cases.py found and LTspice ran, every part at the end of its tolerance and tempco at 0 and 70 C ambient); and the worst
-with the local temperature of the part on top, clamped at the part's rated maximum (U45 is the C grade, 0 to 70 C, so the clamp is
-the ambient maximum and the second case equals the first: stated, not hidden).
+with the local temperature of the part on top. The passives take their own local temperature (analysis/31_power/local_temperature.csv)
+clamped at their rated maximum (if_model.local_temps) and their tempco there; the analytic shift against the ambient-only envelope is
+added to the LTspice corners at every probe (probes[...].wt_lo_db, wt_hi_db). The amplifier U45 is the C grade, 0 to 70 C, so it is
+clamped at the ambient maximum and its own corners do not move.
 """
 from __future__ import annotations
 
@@ -92,6 +94,22 @@ def derive():
         rows[n] = {"f_hz": f0, "typ_db": gl["typ"], "worst_lo_db": min(gl.values()), "worst_hi_db": max(gl.values()),
                    "analytic_typ_db": ana_typ}
     out["probes"] = rows
+    # ---- the third case: each passive at its own local temperature (ana-01), clamped at its rating, on top of tolerance. The analytic model
+    # gives the shift against the ambient-only envelope at every probe; it is added to the LTspice corners (LTspice and the analytic model agree
+    # to the tolerances of test_ltspice_agrees_with_the_analytic_model).
+    loc = M.local_temps(nl)
+    fp = np.array([probes[n] for n in names], float)
+    env_a = M.envelope(fp, "a", nl=nl)
+    env_l = M.envelope(fp, "a", nl=nl, local=loc)
+    for i, n in enumerate(names):
+        rows[n]["local_shift_lo_db"] = float(env_l["lo_db"][i] - env_a["lo_db"][i])
+        rows[n]["local_shift_hi_db"] = float(env_l["hi_db"][i] - env_a["hi_db"][i])
+        rows[n]["wt_lo_db"] = rows[n]["worst_lo_db"] + rows[n]["local_shift_lo_db"]
+        rows[n]["wt_hi_db"] = rows[n]["worst_hi_db"] + rows[n]["local_shift_hi_db"]
+    out["local_temperature"] = {
+        "parts": {r: {"cold_c": v[0], "hot_c": v[1], "rated_max_c": v[2], "hotter_than_rating": bool(v[3])} for r, v in sorted(loc.items())},
+        "note": "hot end = the part's local temperature clamped at its rated maximum; a part hotter than its rating is a thermal finding of the power analysis, not an electrical corner",
+        "n_clamped": sum(1 for v in loc.values() if v[3]), "n_parts": len(loc)}
     ref = rows["100 kHz"]
     for n in base:
         for k in ("typ", "worst_lo", "worst_hi"):

@@ -1,6 +1,6 @@
 """ana-04 step 4: aliasing and the decimator (analysis/34_if_adc).
 
-    ./run --native python3 analysis/34_if_adc/decimator.py [--check] [--show]
+    ./run --native python3 analysis/34_if_adc/decimator.py [--check] [--show] [--set NAME=VALUE ...]
 
 What the decimation filter has to do so that what folds into the output band costs at most the noise-figure allowance of
 limits.yaml (alias_rejection_db), given the analog roll-off of the IF chain, and whether a candidate does it:
@@ -35,6 +35,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
+import whatif  # noqa: E402
+whatif.early(__doc__)           # --help, and the relaunch with the --set overrides (the targets are read at import)
+import ifwhatif  # noqa: E402
 import limits as L  # noqa: E402
 import noise as N  # noqa: E402
 import targets as T  # noqa: E402
@@ -332,9 +335,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true", help="rebuild in memory and compare with sim/decimator.json; writes nothing")
     ap.add_argument("--show", action="store_true", help="print the tables of the committed file")
+    ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE",
+                    help="override for one run, nothing written: a target of the set (sample_rate_hz, if_max_hz, if_min_hz, ...)")
     a = ap.parse_args(argv)
     if a.show:
         print(show(json.loads(OUT.read_text())))
+        return 0
+    if a.set:
+        ifwhatif.check_names(a.set, ifwhatif.TargetNames(), "decimator")
+        ifwhatif.compare(a.set, show(json.loads(OUT.read_text())), show(rounded(derive())))
         return 0
     d = rounded(derive())
     text = json.dumps(d, indent=1) + "\n"

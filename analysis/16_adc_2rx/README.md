@@ -13,7 +13,8 @@ what-if and because other analyses read them; nothing in them is updated. The ro
 **The input-stage model (`adc_input.py`, `sim/adc_input.json`) is superseded by `analysis/34_if_adc` (ana-04).** The
 canonical IF and ADC input model for the 2-RX board (the LTC2292 after par-20) is `analysis/34_if_adc`; this folder's
 AD9238 input stage is kept as the record of that what-if and is not updated. This folder keeps its routing study
-(`route.py`, the A1 and A2 results); its tests stay.
+(`route.py`, the A1 and A2 results); its tests stay. `adc_input.py` is kept, not deleted, until ana-11 archives this folder as a whole:
+this folder's `figures.py` and `power.py` read its results and `tests/test_par15_adc.py` tests them; both move to the archive folder with the folder (ana-11).
 
 ## Rebuild everything
 

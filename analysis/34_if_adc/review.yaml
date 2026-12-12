@@ -36,12 +36,12 @@ system:
 corners:
   - {parameter: "IF network and amplifier parts", range: "resistors 1 % with their temperature coefficient, capacitors by class, inductors 10 %; every sign combination searched", source: "part datasheets in the netlist; the corner table of the IF model", used_in: "response, noise, headroom"}
   - {parameter: "Mixer output", range: "gain {mix_nv_lo} to {mix_nv_hi} nV per root hertz at the reference; leg resistance of the mixer's datasheet", source: "RF chain analysis, mixer datasheet page 10", used_in: "response, noise, range"}
-  - {parameter: "Amplifier U45", range: "datasheet noise (voltage {en_typ} nV per root hertz typical) and supply of the analog supply rail; commercial grade, so the local temperature equals the ambient range", source: "LT6232 datasheet, page 3", used_in: "noise, options"}
+  - {parameter: "Amplifier U45", range: "datasheet noise (voltage {en_typ} nV per root hertz typical) and supply of the analog supply rail; commercial grade, so it is clamped at the ambient range; the passives take their local temperature", source: "LT6232 datasheet, page 3", used_in: "noise, options"}
   - {parameter: "Converter U8", range: "common mode {cm_lim_lo} to {cm_lim_hi} V; its minimum signal-to-noise ratio", source: "LTC2292 datasheet, pages 3 and 4", used_in: "noise, common mode, headroom"}
   - {parameter: "Ambient", range: "{t_cold} to {t_hot} C; local temperature clamped at the part's rating", source: "requirements; power analysis", used_in: "every check"}
   - {parameter: "Decimator", range: "the as-built filter ({asb_taps} taps, decimate {asb_dec}) and candidates; output rate {fs_asb} as built, {fs_req} required", source: "firmware coefficient file; requirements", used_in: "alias, noise, range"}
   - {parameter: "Radar link", range: "TX power {txr_w} to {txr_typ} dBm, antennas {ant_gain} dBi, cross-section {rcs} square metre, detection SNR {snr_det} dB (placeholders of the targets)", source: "RF chain analysis; targets", used_in: "range, headroom"}
-worst_combination: "every tolerance sign combination searched, the highest gain corner for headroom and the lowest for noise; reported without and with the local temperature (equal here: U45 is rated to the ambient maximum)"
+worst_combination: "every tolerance sign combination searched, the highest gain corner for headroom and the lowest for noise; reported without and with the local temperature (the passives of the network at their own local temperature, clamped at their ratings; U45 is clamped at the ambient maximum)"
 corners_sources: "analysis/34_if_adc/sim/if_chain.json (corner_table); analysis/targets/limits.yaml"
 
 anchors:
@@ -108,8 +108,8 @@ evaluations:
         sources: "analysis/34_if_adc/sim/if_sim.json (corners); if_chain.json (probes)"
       - title: "IF response: gain at the probe frequencies"
         table: gain.csv
-        widths: [3.6, 2.6, 3.0, 3.0]
-        size: 12
+        widths: [3.0, 1.7, 1.9, 1.9, 1.9, 1.9]
+        size: 11
         max_h: 3.2
         note: "Reference V200: the mixer's voltage into a 200 ohm differential load. Corners at {f3lo} kHz and {f3hi} MHz; the common mode at the pins is {cm_lo} to {cm_hi} V (slide @@rest@@)."
         sources: "analysis/34_if_adc/sim/if_chain.json (probes, response)"
@@ -157,6 +157,13 @@ evaluations:
         max_h: 4.8
         note: "Integrated from the IF minimum to the band edge of each rate, referred to the converter input; 0 dBFS is a full-scale sine."
         sources: "analysis/34_if_adc/sim/noise.json (floors)"
+      - title: "Noise: density per hertz for every case"
+        table: floors_density.csv
+        widths: [2.7, 2.7, 1.7, 1.7, 1.7, 1.7]
+        size: 10.5
+        max_h: 4.8
+        note: "Noise density at 100 kHz at the decimator output, by source, referred to the converter input; 0 dBFS is a full-scale sine. Band-limited at the required rate: {dens_typ} dBFS/Hz typical, {dens_w} worst; as built {dens_asb_typ} and {dens_asb_w}."
+        sources: "analysis/34_if_adc/sim/noise.json (floors, points_dbfs_per_hz)"
     run:
       - head: "Rerun the noise model"
         cmd: './run --native python3 analysis/34_if_adc/noise.py --show'

@@ -70,6 +70,8 @@ def facts():
         R.V(f"g{tag}_typ", ic, ("probes", key, "typ_db"))
         R.V(f"g{tag}_lo", ic, ("probes", key, "worst_lo_db"))
         R.V(f"g{tag}_hi", ic, ("probes", key, "worst_hi_db"))
+        R.V(f"g{tag}_wtlo", ic, ("probes", key, "wt_lo_db"))
+        R.V(f"g{tag}_wthi", ic, ("probes", key, "wt_hi_db"))
     R.V("ro_typ", ic, ("probes", "if_max", "rolloff_typ_db"), neg=True)
     R.V("ro_lo", ic, ("probes", "if_max", "rolloff_worst_lo_db"), neg=True)
     R.V("f3lo", ic, ("response", "f_minus3db_low_hz"), "{:.1f}", 1e-3)
@@ -497,8 +499,9 @@ def diagrams():
 def tables():
     nz, dc, op, rg = (R.J(n) for n in ("noise.json", "decimator.json", "options.json", "range.json"))
     ic = R.J("if_chain.json")
-    write_csv("gain.csv", ["Frequency", "Typical (dB)", "Lowest corner (dB)", "Highest corner (dB)"],
-              [[lab, f"{ic['probes'][k]['typ_db']:.1f}", f"{ic['probes'][k]['worst_lo_db']:.1f}", f"{ic['probes'][k]['worst_hi_db']:.1f}"]
+    write_csv("gain.csv", ["Frequency", "Typical (dB)", "Lowest corner (dB)", "Highest corner (dB)", "Lowest, local temperature (dB)", "Highest, local temperature (dB)"],
+              [[lab, f"{ic['probes'][k]['typ_db']:.1f}", f"{ic['probes'][k]['worst_lo_db']:.1f}", f"{ic['probes'][k]['worst_hi_db']:.1f}",
+                f"{ic['probes'][k]['wt_lo_db']:.1f}", f"{ic['probes'][k]['wt_hi_db']:.1f}"]
                for k, lab in (("100 kHz", "100 kHz"), ("1 MHz", "1 MHz"), ("if_max", f"{F['ifmax']} MHz (requirement)"),
                               ("if_max_stretch", f"{F['ifstr']} MHz (goal)"))])
     rows = []
@@ -507,6 +510,12 @@ def tables():
             fl = nz["floors"][ck][key]["band_integrated_dbfs"]
             rows.append([lab, nm, f"{fl['mixer']:.1f}", f"{fl['IF stage']:.1f}", f"{fl['ADC']:.1f}", f"{fl['total']:.1f}"])
     write_csv("floors.csv", ["Case", "Decimator", "Mixer (dBFS)", "IF stage (dBFS)", "ADC (dBFS)", "Total (dBFS)"], rows)
+    rows = []
+    for ck, lab in ((T, "typical"), (W, "worst over tolerance"), (WT, "worst with the local temperature")):
+        for key, nm in ((A_ASB, "as-built FIR"), (A_B2, "band-limited, 2 MSPS"), (A_B5, "band-limited, 5 MSPS"), (A_B8, "band-limited, 8 MSPS")):
+            pt = nz["floors"][ck][key]["points_dbfs_per_hz"]["100 kHz"]
+            rows.append([lab, nm, f"{pt['mixer']:.1f}", f"{pt['IF stage']:.1f}", f"{pt['ADC']:.1f}", f"{pt['total']:.1f}"])
+    write_csv("floors_density.csv", ["Case", "Decimator", "Mixer (dBFS/Hz)", "IF stage (dBFS/Hz)", "ADC (dBFS/Hz)", "Total (dBFS/Hz)"], rows)
     rows = []
     for ck, lab in (("typical", "typical"), (W, "worst over tolerance"), (WT, "worst with the local temperature")):
         c = rg["cases"][ck]

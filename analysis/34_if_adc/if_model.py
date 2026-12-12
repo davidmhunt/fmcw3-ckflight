@@ -214,9 +214,34 @@ def nominal(ref, nl=None):
     return {"R": NET.ohms, "C": NET.farads, "L": NET.henries}[t](val)
 
 
-def values(ch="a", signs=None, temp_c=25.0, nl=None, rint_leg=None):
+def local_temps(nl=None, ch="a"):
+    """{ref: (cold_c, hot_c, rated_max_c, clamped)} of the passives of channel `ch`: the local temperature of the part at the two ends
+    of the ambient range (analysis/31_power/local_temperature.csv, t_local_min_c and the worst t_local_max_c), the hot end clamped at the
+    part's rated maximum (analysis/31_power/temperature_audit.csv, rated_max_c). A part hotter than its rating is a thermal finding of
+    ana-01, not an electrical corner: it takes its tempco at the rating."""
+    import csv
+    nl = nl or netlist()
+    pw = ROOT / "analysis" / "31_power"
+    loc = {r["refdes"]: r for r in csv.DictReader(open(pw / "local_temperature.csv"))}
+    rated = {}
+    for r in csv.DictReader(open(pw / "temperature_audit.csv")):
+        if r["board"] == "2-RX":
+            for ref in r["line_refs"].split(";"):
+                if r["rated_max_c"]:
+                    rated[ref] = float(r["rated_max_c"])
+    out = {}
+    for ref in leg_refs(ch):
+        if ref[0] not in "RCL" or ref not in loc or ref in CH[ch]["vcm_caps"]:
+            continue
+        hot, rmax = float(loc[ref]["t_local_max_c"]), rated[ref]
+        out[ref] = (float(loc[ref]["t_local_min_c"]), min(hot, rmax), rmax, hot > rmax)
+    return out
+
+
+def values(ch="a", signs=None, temp_c=25.0, nl=None, rint_leg=None, part_c=None):
     """{ref: value} of channel `ch` at a corner. `signs` maps a group to +1 / -1 (missing or 0: nominal); `temp_c` applies each part's
-    temperature coefficient on top of its tolerance in the direction of the sign (the sign the part is pushed to)."""
+    temperature coefficient on top of its tolerance in the direction of the sign (the sign the part is pushed to). `part_c` {ref: C}
+    gives a part its own temperature instead of `temp_c` (the local temperature, see local_temps)."""
     nl = nl or netlist()
     signs = signs or {}
     out = {}
@@ -232,7 +257,7 @@ def values(ch="a", signs=None, temp_c=25.0, nl=None, rint_leg=None):
             continue
         s = signs.get(grp, 0)
         rel, ab, tc = tolerance(ref, nl)
-        d = abs(temp_c - 25.0)
+        d = abs((part_c or {}).get(ref, temp_c) - 25.0)
         out[ref] = base * (1 + s * (rel + tc * d)) + s * ab
     out["rint_leg"] = {1: R_INT_LEG_HIGH, -1: R_INT_LEG_LOW}.get(signs.get("rint", 0), rint_leg or R_INT_LEG_TYP)
     return out
@@ -309,18 +334,20 @@ def db(x):
     return 20 * np.log10(np.abs(x))
 
 
-def envelope(f, ch="a", temps=(0.0, 70.0), nl=None, keep=False):
+def envelope(f, ch="a", temps=(0.0, 70.0), nl=None, keep=False, local=None):
     """Lowest and highest |gain| over every sign combination of the tolerance groups and both temperature ends, and the combination
-    that gives each at every frequency of `f`. 2**11 groups x 2 temperatures, solved in one pass per combination."""
+    that gives each at every frequency of `f`. 2**11 groups x 2 temperatures, solved in one pass per combination. `local` (local_temps())
+    gives every passive its own temperature at each end instead of the ambient: temps[0] takes the cold column, temps[1] the hot one."""
     nl = nl or netlist()
     f = np.asarray(f, float)
     combos = list(itertools.product((-1, 1), repeat=len(GROUPS)))
     best = {"lo": (np.full(len(f), np.inf), [None] * len(f)), "hi": (np.full(len(f), -np.inf), [None] * len(f))}
     allg = [] if keep else None
-    for T in temps:
+    for ti, T in enumerate(temps):
+        part_c = {r: v[0 if ti == 0 else 1] for r, v in local.items()} if local else None
         for c in combos:
             sg = dict(zip(GROUPS, c))
-            g = db(gain(values(ch, sg, T, nl), f, ch))
+            g = db(gain(values(ch, sg, T, nl, part_c=part_c), f, ch))
             if keep:
                 allg.append((T, c, g))
             for tag, cmp in (("lo", g < best["lo"][0]), ("hi", g > best["hi"][0])):

@@ -139,6 +139,68 @@ def test_rolloff_and_the_corners_of_the_response(chain):
     assert p["if_max"]["rolloff_typ_db"] < p["1 MHz"]["rolloff_typ_db"] < 0
 
 
+def _corner_by_hand(vals, side, lo=1e3, hi=1e8):
+    """The -3 dB frequency of the hand_gain() response (second method, no matrix), by bisection on a log axis from the peak."""
+    grid = np.logspace(3, 8, 2000)
+    g = np.array([float(M.db(hand_gain(vals, f))) for f in grid])
+    pk = int(np.argmax(g))
+    thr = g[pk] - 3.0
+    idx = np.nonzero(g[:pk] < thr)[0] if side == "low" else np.nonzero(g[pk:] < thr)[0] + pk
+    i = idx[-1] if side == "low" else idx[0]
+    a, b = (grid[i], grid[i + 1]) if side == "low" else (grid[i - 1], grid[i])
+    for _ in range(60):
+        m = math.sqrt(a * b)
+        gm = float(M.db(hand_gain(vals, m)))
+        if (gm < thr) == (side == "low"):
+            a = m
+        else:
+            b = m
+    return math.sqrt(a * b)
+
+
+def test_both_corners_by_the_hand_calculation(chain, nl):
+    """-3 dB points of the typical response from hand_gain() (the closed form, solved for the corners), not the model's matrix or a bound."""
+    typ = M.values("a", None, 25.0, nl)
+    r = chain["response"]
+    lo, hi = _corner_by_hand(typ, "low"), _corner_by_hand(typ, "high")
+    assert r["f_minus3db_low_hz"] == pytest.approx(lo, rel=0.03)
+    assert r["f_minus3db_high_hz"] == pytest.approx(hi, rel=0.08)       # the LTspice amplifier has more poles than the ideal one of the hand method
+    # the low corner is the DC block's: 1 / (2 pi C (Rin + Zs)) with the source impedance of one leg, the shunt capacitor across is far above it
+    rc = 1 / (2 * math.pi * typ["C16"] * (typ["R28"] + 1 / (1 / typ["R54"] + 1 / M.R_INT_LEG_TYP)))
+    assert lo == pytest.approx(rc, rel=0.06)
+    # the high corner is the second order low-pass of the input network: L13 into the 2 C13 across the pair, 1 / (2 pi sqrt(L 2 C)), damped by the source resistance
+    f0 = 1 / (2 * math.pi * math.sqrt(typ["L13"] * 2 * typ["C13"]))
+    assert 0.5 * f0 < hi < 1.2 * f0
+
+
+def test_gain_corners_by_the_hand_calculation(chain, nl):
+    """The highest and lowest gain at 100 kHz: the hand_gain() of the combination the search names, against the model and LTspice."""
+    f = np.array([1e5])
+    env = M.envelope(f, "a", nl=nl)
+    for tag, key in (("hi_at", "hi_db"), ("lo_at", "lo_db")):
+        T_c, c = env[tag][0]
+        vals = M.values("a", dict(zip(M.GROUPS, c)), T_c, nl)
+        h = float(M.db(hand_gain(vals, 1e5)))
+        assert h == pytest.approx(float(env[key][0]), abs=0.15), tag
+    # LTspice's corner gains at 100 kHz are the same corners: within the hand method's and the amplifier model's difference
+    p = chain["probes"]["100 kHz"]
+    assert p["worst_hi_db"] == pytest.approx(float(env["hi_db"][0]), abs=0.15)
+    assert p["worst_lo_db"] == pytest.approx(float(env["lo_db"][0]), abs=0.15)
+
+
+def test_local_temperature_case_differs_from_the_ambient_case(chain, nl):
+    """The third case: every passive at its own local temperature, clamped at its rating, widens the gain corners (tempco over more kelvin)."""
+    loc = M.local_temps(nl)
+    assert loc and all(v[1] <= v[2] for v in loc.values())           # never above the rating
+    assert loc["R28"][1] == 155.0 and loc["C13"][1] == 125.0          # the 142 C parts are clamped at the 0402 resistor and C0G ratings
+    for n, r in chain["probes"].items():
+        assert r["wt_lo_db"] <= r["worst_lo_db"] + 1e-9 and r["wt_hi_db"] >= r["worst_hi_db"] - 1e-9, n
+    # by hand: the resistors' tempco alone over (155 - 25) K against (70 - 25) K moves the gain ratio Rf / Rin by
+    # 2 * 100 ppm * (130 - 45) K = 1.7 % at most, 0.15 dB; the other groups add to it
+    extra = chain["probes"]["100 kHz"]["wt_hi_db"] - chain["probes"]["100 kHz"]["worst_hi_db"]
+    assert 0.05 < extra < 0.5
+
+
 def test_source_impedance_is_one_model(chain):
     c = chain["source_cases"]
     this = next(x for x in c if x["case"].startswith("this model"))

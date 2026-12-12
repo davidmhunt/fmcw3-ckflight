@@ -99,8 +99,13 @@ The names:
 - `if_model.py` and `headroom.py`: any part of the netlist by refdes (`C13=47p`, `R28=2k`, `L12..L15=4.7u`): the analytic IF gain
   and everything `headroom.py` derives from it. A part that is not in the netlist is an error.
 - `headroom.py`: `isolation_db` (TX to RX), `rcs_m2` (target cross-section), `ramp_s` (chirp time), `antenna_gain_dbi`.
-- `noise.py`, `decimator.py`, `range_model.py`, `options.py` read the LTspice results: a part change reaches them through the LTspice
-  stage (step 3 above), not through `--set`. The what-if says so: `run.py --set` with a name no model owns stops and lists the names.
+- `range_model.py`: `rcs_m2`, `snr_detect_db`, `extra_loss_db` (an atmosphere or polarisation loss, dB) and every target of
+  `analysis/targets/default.yaml` (`chirp_duration_s`, `chirp_bandwidth_hz`, `antenna_gain_dbi`, `tx_power_dbm`, `if_max_hz`,
+  `sample_rate_hz`): the range table is recomputed (analytic, about a second).
+- `noise.py`, `decimator.py`: every target of the set (`sample_rate_hz`, `if_max_hz`, `if_min_hz`); the floors and the filter
+  requirement are recomputed. The ambient and a part value reach them only through the LTspice stage (step 3 above), because the
+  mixer cases and the IF noise are read from the RF chain analysis and the LTspice results; `options.py` has no `--set`.
+  `run.py --set` with a name no model owns stops and lists the names.
 
 Three worked cases (committed value, new value; the whole command prints a table before the lines shown):
 
@@ -117,7 +122,9 @@ Three worked cases (committed value, new value; the whole command prints a table
 - A load changed, a target of 10 m^2 in place of the 1 m^2 default:
   `./run --native python3 analysis/34_if_adc/run.py --set rcs_m2=10`
   gives the return at 10 m of -38.3 dBm committed against -28.3 dBm now, the level at the ADC at that range from -8.0 dBFS to +2.0 dBFS
-  (it clips by 2.0 dB; the largest cross-section that reaches full scale at 10 m is 6.24 m^2), and 19 of 60 lines change.
+  (it clips by 2.0 dB; the largest cross-section that reaches full scale at 10 m is 6.24 m^2), and 19 of 60 lines of
+  `headroom.py` change. `range_model.py` takes the same name: its range table is recomputed too (the worst case at the required TX power,
+  band-limited at the required rate, quoted 808 m committed and 999 m now; 48 of 62 lines change).
 
 ## Inputs and sources
 

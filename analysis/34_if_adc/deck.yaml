@@ -71,7 +71,7 @@ slides:
   figure: if_chain.png
   width: 12.6
   bullets:
-  - Drawn from the netlist's parts with the typical figures; the numbers are the rows of the bottom line (slide 39), coloured by status.
+  - Drawn from the netlist's parts with the typical figures; the numbers are the rows of the bottom line (slide 40), coloured by status.
   sources: analysis/34_if_adc/sim/if_chain.json, noise.json, headroom.json, decimator.json
 - layout: table
   title: 'Corners: what varies, its range and the worst case'
@@ -92,7 +92,7 @@ slides:
     - RF chain analysis, mixer datasheet page 10
     - response, noise, range
   - - Amplifier U45
-    - datasheet noise (voltage 1.1 nV per root hertz typical) and supply of the analog supply rail; commercial grade, so the local temperature equals the ambient range
+    - datasheet noise (voltage 1.1 nV per root hertz typical) and supply of the analog supply rail; commercial grade, so it is clamped at the ambient range; the passives take their local temperature
     - LT6232 datasheet, page 3
     - noise, options
   - - Converter U8
@@ -112,8 +112,8 @@ slides:
     - RF chain analysis; targets
     - range, headroom
   - - Worst case
-    - 'every tolerance sign combination searched, the highest gain corner for headroom and the lowest for noise; reported without and with the local temperature (equal here: U45 is rated to the ambient
-      maximum)'
+    - every tolerance sign combination searched, the highest gain corner for headroom and the lowest for noise; reported without and with the local temperature (the passives of the network at their own
+      local temperature, clamped at their ratings; U45 is clamped at the ambient maximum)
     - the audit rule
     - typical and worst columns
   widths:
@@ -197,22 +197,24 @@ slides:
   tag: 'Method 1: IF response'
   figure: m_gain.png
   bullets:
-  - 'Gain 15.7 dB at 100 kHz (15.3 to 16.4 over the corners), 14.0 dB at 1 MHz, 8.1 dB at 2.0 MHz: 7.6 dB down on the peak. The flatness is the item on slide 45.'
+  - 'Gain 15.7 dB at 100 kHz (15.3 to 16.4 over the corners), 14.0 dB at 1 MHz, 8.1 dB at 2.0 MHz: 7.6 dB down on the peak. The flatness is the item on slide 46.'
   sources: analysis/34_if_adc/sim/if_sim.json (corners); if_chain.json (probes)
   width: 11.5
 - layout: table
   title: 'IF response: gain at the probe frequencies'
   tag: 'Method 1: IF response'
-  size: 12.0
+  size: 11.0
   max_h: 3.2
   table: gain.csv
   widths:
-  - 3.6
-  - 2.6
   - 3.0
-  - 3.0
+  - 1.7
+  - 1.9
+  - 1.9
+  - 1.9
+  - 1.9
   sources: analysis/34_if_adc/sim/if_chain.json (probes, response)
-  note: 'Reference V200: the mixer''s voltage into a 200 ohm differential load. Corners at 15.5 kHz and 1.26 MHz; the common mode at the pins is 1.48 to 1.63 V (slide 53).'
+  note: 'Reference V200: the mixer''s voltage into a 200 ohm differential load. Corners at 15.5 kHz and 1.26 MHz; the common mode at the pins is 1.48 to 1.63 V (slide 54).'
 - layout: steps
   title: 'IF response: how to run it and view the results'
   tag: 'Method 1: IF response'
@@ -283,6 +285,22 @@ slides:
   - 1.7
   sources: analysis/34_if_adc/sim/noise.json (floors)
   note: Integrated from the IF minimum to the band edge of each rate, referred to the converter input; 0 dBFS is a full-scale sine.
+- layout: table
+  title: 'Noise: density per hertz for every case'
+  tag: 'Method 2: Noise'
+  size: 10.5
+  max_h: 4.8
+  table: floors_density.csv
+  widths:
+  - 2.7
+  - 2.7
+  - 1.7
+  - 1.7
+  - 1.7
+  - 1.7
+  sources: analysis/34_if_adc/sim/noise.json (floors, points_dbfs_per_hz)
+  note: 'Noise density at 100 kHz at the decimator output, by source, referred to the converter input; 0 dBFS is a full-scale sine. Band-limited at the required rate: -134.9 dBFS/Hz typical, -129.9 worst;
+    as built -111.3 and -108.9.'
 - layout: steps
   title: 'Noise: how to run it and view the results'
   tag: 'Method 2: Noise'
@@ -594,7 +612,7 @@ slides:
     change: Gap
     bought:
       text: Noise floor 14.9 to 17.5 dB too high; rate 2.0 MSPS
-      small: Slides 42, 43, 44
+      small: Slides 43, 44, 45
   - n: 2
     title: IF response not flat
     why: 'Dependents: none'
@@ -603,7 +621,7 @@ slides:
     change: Gap
     bought:
       text: Amplitude depends on beat frequency
-      small: Slide 45
+      small: Slide 46
   - n: 3
     title: Headroom at the converter
     why: 'Dependents: none'
@@ -612,7 +630,7 @@ slides:
     change: Gap
     bought:
       text: Clipping on near targets at high gain
-      small: Slide 46
+      small: Slide 47
   - n: 4
     title: TX leakage fills the converter
     why: 'Dependents: none'
@@ -621,7 +639,7 @@ slides:
     change: Gap
     bought:
       text: Needs 58 dB isolation
-      small: Slide 47
+      small: Slide 48
   - n: 5
     title: Range to set
     why: 'Dependents: none'
@@ -630,7 +648,7 @@ slides:
     change: Decision needed
     bought:
       text: Range requirement open
-      small: Slide 48
+      small: Slide 49
 - layout: outline
   heads:
   - '#'
@@ -662,7 +680,7 @@ slides:
     change: Decision needed
     bought:
       text: A schematic change for a small gain
-      small: Slide 49
+      small: Slide 50
   - n: 7
     title: Buck tone in the output band
     why: 'Dependents: none'
@@ -671,7 +689,7 @@ slides:
     change: Not checked yet
     bought:
       text: Amplitude open
-      small: Slide 50
+      small: Slide 51
   - n: 8
     title: ADC settling
     why: 'Dependents: none'
@@ -680,7 +698,7 @@ slides:
     change: Not checked yet
     bought:
       text: Linearity unknown
-      small: Slide 51
+      small: Slide 52
   - n: 9
     title: Receive noise figure
     why: 'Dependents: none'
@@ -689,7 +707,7 @@ slides:
     change: Information
     bought:
       text: For information; sets the range
-      small: Slide 52
+      small: Slide 53
   - n: 10
     title: Everything else checked
     why: IF band against the Nyquist frequency, the converter's common mode
@@ -698,7 +716,7 @@ slides:
     change: Meets
     bought:
       text: No action
-      small: Slide 53
+      small: Slide 54
   start: 6
 - layout: table
   title: 'Decisions: options, cost and consequence'
@@ -716,29 +734,29 @@ slides:
       stays high and the IF band is limited to 1.0 MHz.'
     - The candidate
     - Before the firmware freeze
-    - Slide 42
+    - Slide 43
   - - 2. How is the +-1 dB flatness met?
     - 'Equalise in firmware: firmware work; the shape is removed, the corner spread of 1.1 to 2.6 dB remains. Change the analog network: a schematic change; a steeper roll-off, not a flatter one. Relax
       the requirement: no cost; amplitude depends on beat frequency.'
     - Equalise in firmware
     - Before the firmware freeze
-    - Slide 45
+    - Slide 46
   - - 3. What nearest target range and isolation must the converter handle?
     - 'Set the nearest range and at least 58 dB of isolation: the antenna design carries it; the converter holds its headroom. Halve the feedback resistor: a schematic change; 6.0 dB more headroom, 1.8
       dB worse noise figure.'
     - Set the range and the isolation
     - Before the antenna design
-    - Slide 46
+    - Slide 47
   - - 4. What range and ramp does the radar need?
     - 'Set the range: your decision; the floor and the band top give the ramp. Keep the placeholder of 1500 m: no cost; needs a ramp of 1.5 ms or more.'
     - Set the range
     - Before the chirp is fixed
-    - Slide 48
+    - Slide 49
   - - 5. Scale the IF network impedance?
     - 'Scale by 0.25 with the capacitors: twelve parts, a schematic change; 1.2 dB lower worst noise figure, 0.8 dB less gain. Keep the network: no cost.'
     - Keep for this board
     - Next schematic revision
-    - Slide 49
+    - Slide 50
   widths:
   - 2.4
   - 5.7
@@ -763,7 +781,7 @@ slides:
   - - Margin
     - -20.8 dB worst over tolerance and supply; -20.8 dB worst with the local temperature
   - - How obtained
-    - 'Method 4: Aliasing, slide 23.'
+    - 'Method 4: Aliasing, slide 24.'
   - - Options
     - A 59-tap band-limited low-pass at 5.0 MSPS (candidate file in the folder) (a firmware change to the coefficient file and the decimation ratio); The repository's fir20.coe (not usable at the required
       rate (ripple 41 dB)); Keep the filter (no cost; the floor stays 14.9 to 17.5 dB high).
@@ -795,7 +813,7 @@ slides:
   - - Margin
     - -3.0 MSPS typical
   - - How obtained
-    - 'Method 4: Aliasing, slide 23.'
+    - 'Method 4: Aliasing, slide 24.'
   - - Options
     - Decimate by eight to 5.0 MSPS with the candidate filter (a firmware change; the host stream rises to twenty megabytes per second); Keep 2.0 MSPS (no cost; the IF band is limited to 1.0 MHz).
   - - Recommendation
@@ -887,7 +905,7 @@ slides:
   - - Margin
     - -7.6 dB worst over tolerance and supply; -7.6 dB worst with the local temperature
   - - How obtained
-    - 'Method 5: Headroom, slide 29.'
+    - 'Method 5: Headroom, slide 30.'
   - - Options
     - 'Lower the IF gain (feedback resistor halved) (6.0 dB more headroom, 1.8 dB worse worst noise figure); Accept: the nearest target is further away or smaller (no cost; set the minimum range).'
   - - Recommendation
@@ -918,7 +936,7 @@ slides:
   - - Margin
     - -18.2 dB worst over tolerance and supply; -18.2 dB worst with the local temperature
   - - How obtained
-    - 'Method 5: Headroom, slide 29.'
+    - 'Method 5: Headroom, slide 30.'
   - - Options
     - At least 58 dB of isolation from the antennas (the antenna design carries it (the same item as the receive overload)); A high-pass in the analog path (a schematic change).
   - - Recommendation
@@ -947,7 +965,7 @@ slides:
   - - Margin
     - 'Not a number: the range is the user''s to set; a ramp of 1.5 ms or more would be needed for the placeholder.'
   - - How obtained
-    - 'Method 3: Range, slide 18.'
+    - 'Method 3: Range, slide 19.'
   - - Options
     - Set the range and the ramp together (your decision); A longer ramp (the beat stays within the band; the range is limited by the floor).
   - - Recommendation
@@ -979,7 +997,7 @@ slides:
   - - Margin
     - Gain falls 0.8 dB; full scale at the port rises 0.8 dB; the amplifier load falls from 11000 to 2750 ohm per leg.
   - - How obtained
-    - 'Method 6: Options, slide 33.'
+    - 'Method 6: Options, slide 34.'
   - - Options
     - Scale the input and feedback resistors by 0.25 and the capacitors the other way (twelve parts changed, a schematic change); Keep the network (no cost).
   - - Recommendation
@@ -1011,7 +1029,7 @@ slides:
   - - Margin
     - 'Not a number: no limit applies yet.'
   - - How obtained
-    - 'Method 4: Aliasing, slide 23.'
+    - 'Method 4: Aliasing, slide 24.'
   - - Options
     - Measure it at bring-up (a bench reading); Move the buck frequency or filter its input (a schematic change).
   - - Recommendation
@@ -1065,7 +1083,7 @@ slides:
   - - Result
     - 6.8 dB typical; 9.5 dB worst over tolerance; 9.7 dB with the local temperature, all at 100 kHz (uncertainty about one decibel).
   - - Limit
-    - 'No limit applies: the floor sets the range (slide 48).'
+    - 'No limit applies: the floor sets the range (slide 49).'
   - - Margin
     - 'Not a number: no noise figure requirement is set.'
   - - How obtained

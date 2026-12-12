@@ -9,7 +9,10 @@ check and its layout work; and whether the board can stream raw or decimated sam
 numbers of `adc_numbers.py` moved there (2-RX netlist, one source-impedance model, worst-case corners, tests in
 `tests/test_if_adc.py`). This folder keeps its change-list tools (`rx1_changes.py`, `rx2_dnp.py`, `stock_lines.py`,
 `data_path.py` and the cap, place and route spaces); the 1-RX AD9237, the 3V0 load and the U39 figures stay here as the
-record of the shelved 1-RX. The old copies are not updated; its report stays in `reports/archive/`.
+record of the shelved 1-RX. The old copies are not updated; its report stays in `reports/archive/`. The old copies are kept, not deleted, until ana-11 archives this folder
+as a whole: this folder's `figures.py` and `rx1_changes.py` import `adc_numbers.py`, the 2-RX input study (adc_input of analysis 16) imports
+`adc_input_sim.py`, and `tests/test_rx1_adc_numbers.py` tests the 1-RX numbers of the shelved board, so they stay with the folder (they move
+to the archive folder with it, ana-11).
 
 ## Rebuild everything
 

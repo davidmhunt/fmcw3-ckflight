@@ -67,6 +67,28 @@ def test_cross_section_what_if_moves_the_return_by_the_same_ratio():
         assert b["return_dbm"] - a["return_dbm"] == pytest.approx(10.0, abs=1e-9)    # 10 log10(10 / 1)
 
 
+def test_range_what_if_moves_the_snr_by_the_radar_equation():
+    import range_model as RM
+    base, new = RM.derive(), RM.derive({"rcs_m2": 10.0, "extra_loss_db": 3.0})
+    for case, c in base["cases"].items():
+        for dn, row in c["decimators"].items():
+            for tk, q in row["ramps"].items():
+                # the SNR at the band top (a fixed range, a fixed floor): +10 dB for ten times the cross-section, -3 dB for 3 dB more loss
+                assert new["cases"][case]["decimators"][dn]["ramps"][tk]["snr_at_band_top_db"] - q["snr_at_band_top_db"] == pytest.approx(7.0, abs=1e-6)
+
+
+def test_range_what_if_runs_through_the_driver_and_writes_nothing():
+    before = committed_hashes()
+    r = run(str(AN_DIR / "run.py"), "--set", "rcs_m2=10", "--set", "chirp_duration_s=1e-3")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "== range_model" in r.stdout and "lines change" in r.stdout
+    assert committed_hashes() == before
+    r = run(str(AN_DIR / "noise.py"), "--set", "sample_rate_hz=8e6")
+    assert r.returncode == 0 and "committed data untouched" in r.stdout
+    r = run(str(AN_DIR / "decimator.py"), "--set", "not_a_target=1")
+    assert r.returncode != 0
+
+
 def test_a_name_no_model_owns_stops_the_run_and_lists_the_names():
     before = committed_hashes()
     r = run(str(AN_DIR / "run.py"), "--set", "not_an_input=1")
