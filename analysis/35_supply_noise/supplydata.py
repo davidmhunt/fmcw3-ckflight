@@ -1,0 +1,28 @@
+"""The stored results of the models of this folder and the facts of the report and deck (ana-05 step 7).
+
+Nothing here computes a result: `J(name)` reads a committed JSON of `sim/` written by a model (sources.json, paths.json, effects.json,
+loadstep.json, compare.json, options.json), `V(...)` turns one stored number into the text a slide or the report prints and records
+where it came from, `D(...)` a fact derived from stored numbers, `S(...)` a word. The record is `build/facts_sources.csv`.
+The lookup is the one of 34_if_adc/ifdata.py, pointed at this folder.
+"""
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent.parent
+
+_spec = importlib.util.spec_from_file_location("ifdata_kit", REPO / "analysis" / "34_if_adc" / "ifdata.py")
+_mod = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_mod)
+_mod.HERE = HERE
+_mod.SIM = HERE / "sim"
+_mod._cache.clear()
+_mod.MODEL.clear()
+_mod.MODEL.update({"sources.json": "sources.py", "paths.json": "paths.py", "effects.json": "effects.py", "loadstep.json": "loadstep.py",
+                   "compare.json": "compare.py", "options.json": "options.py"})
+
+F, SRC, J, get, V, D, S, write_sources = _mod.F, _mod.SRC, _mod.J, _mod.get, _mod.V, _mod.D, _mod.S, _mod.write_sources
+
+CASES = {"typ": "typ", "w": "ambient", "wt": "local_worst"}      # fact suffix -> key in the stored files
