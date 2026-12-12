@@ -12,8 +12,9 @@ of the LTC2292 at SENSE = VDD is 2 V p-p differential (adc_numbers.py), so a sin
 is the strongest single tone the ADC takes at beat frequency f.  Three cases (audit rules).  typical: typical gain, the typical TX;
 worst over tolerance: the highest receive gain (rx_path tol_high), the highest IF gain over every sign combination of the tolerance groups
 and both ambient ends (if_model.envelope), the highest TX power (ana-03 handover: the PA at its typical 1 dB output point, a lower
-bound on the highest power, see overload.py); worst with the local temperature: the same with the temp_high receive case (U45 is the
-C grade, 0 to 70 C = the ambient range, so the clamp changes nothing in the IF stage).
+bound on the highest power, see overload.py); worst with the local temperature: the same with the temp_high receive case and the IF gain
+envelope with every passive of the network at its own local temperature (clamped at its rating, if_model.local_temps; U45 is the C grade,
+0 to 70 C = the ambient range, so the clamp changes nothing in the amplifier).
 
 Returns.  The strongest return of a target of cross-section sigma at range R is the radar equation (range_model.pr_dbm, no processing
 loss: a peak, not a floor), at the beat frequency 2 R B / (c T) of the chirp of the target set.  The cross-section and the range of the
@@ -60,7 +61,7 @@ V_PEAK_FS = AN.v(AN.LTC2292, "span_vpp") / 2          # 1 V peak differential at
 RANGES_M = (10.0, 30.0, 100.0, 300.0, 1000.0)
 CASES = {"typical": ("typ", "typ", "typ"),
          "worst over tolerance": ("tol_high", "high", "hi"),
-         "worst with the local temperature": ("temp_high", "high", "hi")}
+         "worst with the local temperature": ("temp_high", "high", "hi_wt")}
 OVERRIDES = ("isolation_db", "rcs_m2", "ramp_s", "antenna_gain_dbi")
 
 
@@ -116,7 +117,8 @@ def derive(over: dict | None = None):
     g_typ = M.db(M.gain(typ_vals, grid, "a"))
     env = M.envelope(grid, "a", temps=t_amb, nl=nl)
     g_hi, g_lo = env["hi_db"], env["lo_db"]
-    curves = {"typ": g_typ, "hi": g_hi, "lo": g_lo}
+    env_l = M.envelope(grid, "a", temps=t_amb, nl=nl, local=M.local_temps(nl))      # every passive at its own local temperature
+    curves = {"typ": g_typ, "hi": g_hi, "lo": g_lo, "hi_wt": env_l["hi_db"], "lo_wt": env_l["lo_db"]}
 
     def at(kind, f):
         return float(np.interp(math.log10(f), np.log10(grid), curves[kind]))
@@ -128,8 +130,9 @@ def derive(over: dict | None = None):
                       "ambient_c": list(t_amb)},
            "overrides": over,
            "if_gain_db": {"f_peak_hz": float(grid[pk]), "peak_typ_db": float(g_typ[pk]), "peak_hi_db": float(g_hi.max()),
-                          "peak_lo_db": float(g_lo.max()),
-                          "at": {("%g" % f): {"typ": at("typ", f), "lo": at("lo", f), "hi": at("hi", f)} for f in named}},
+                          "peak_lo_db": float(g_lo.max()), "peak_hi_local_temperature_db": float(env_l["hi_db"].max()),
+                          "at": {("%g" % f): {"typ": at("typ", f), "lo": at("lo", f), "hi": at("hi", f), "lo_wt": at("lo_wt", f),
+                                              "hi_wt": at("hi_wt", f)} for f in named}},
            "cases": {}}
 
     # ---- full scale at the antenna port, per case, at named beat frequencies ---------------------------------------------------

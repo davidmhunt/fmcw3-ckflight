@@ -67,7 +67,7 @@ RAMPS_S = (0.1e-3, 0.2e-3, 0.5e-3, 1e-3, 2e-3)
 # case: (mixer case, tx.csv case, IF noise corner (None = the simulated worst), ADC SNR, IF gain curve)
 CASES = {"typical": ("typ", "typ", "typ", "typ", "typ"),
          "worst over tolerance": ("tol_low", "tol_low", None, "min", "lo"),
-         "worst with the local temperature": ("temp_low", "temp_low", None, "min", "lo")}
+         "worst with the local temperature": ("temp_low", "temp_low", None, "min", "lo_wt")}
 
 
 def db(x):
@@ -173,7 +173,7 @@ def derive(over=None):
     # ---- the analog corners and the decimator's own corner --------------------------------------------------------------------
     gf = ac["gain"]["f"]
     analog = {}
-    for k in ("typ", "lo", "hi"):
+    for k in ("typ", "lo", "hi", "lo_wt", "hi_wt"):
         gdb = 20 * np.log10(ac["gain"][k])
         analog[k] = {"peak_db": float(gdb.max()), "f_peak_hz": float(gf[int(np.argmax(gdb))]),
                      "low_3db_hz": corner_hz(gf, gdb, 3, "low"), "high_3db_hz": corner_hz(gf, gdb, 3, "high"),
@@ -198,7 +198,7 @@ def derive(over=None):
         cres = {"tx_dbm": pt, "tx_case": txc, "mixer_case": mc, "decimators": {}}
         for dn, (kind, fo, w) in dec.items():
             f_o, floor, nf = floors_ant(case, ac, mixers, h, f_grid, hp, kind, fo, w)
-            f_lo = max(if_min, analog["lo" if gk == "lo" else "typ"]["low_3db_hz"], fir_corner if kind == "fir" else 0.0)
+            f_lo = max(if_min, analog[gk]["low_3db_hz"], fir_corner if kind == "fir" else 0.0)
             f_hi = w
             row = {"fs_out_hz": fo, "band_top_hz": w, "alias_limit_hz": fo - w,
                    "window_hz": [float(f_lo), float(f_hi)], "window_range_m_at_1ms": [range_of_beat(f_lo, b, 1e-3), range_of_beat(f_hi, b, 1e-3)],

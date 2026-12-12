@@ -29,8 +29,9 @@ requirements, and three quantities rest on a number only you can set.
   firmware, the corner spread cannot.
 - **Headroom.** Full scale is reached by {{fact:fs_typ}} dBm at the antenna port typical and {{fact:fs_w}} dBm at the
   highest-gain corner. A one square metre target at {{fact:hr_range}} m has {{fact:hr10_typ}} dB of headroom typical and
-  {{fact:hr10_w}} dB at the worst case. The TX leakage at {{fact:iso_ph}} dB of isolation (a placeholder) is
-  {{fact:leak_typ}} dBFS typical and {{fact:leak_w}} dBFS worst: full scale needs {{fact:isoneed_typ}} to {{fact:isoneed_w}} dB.
+  {{fact:hr10_w}} dB at the worst case ({{fact:hr10_wt}} dB with the local temperature). The TX leakage at {{fact:iso_ph}} dB of
+  isolation (a placeholder) is {{fact:leak_typ}} dBFS typical and {{fact:leak_w}} dBFS worst ({{fact:leak_wt}} dBFS with the local
+  temperature): full scale needs {{fact:isoneed_typ}} to {{fact:isoneed_w}} dB ({{fact:isoneed_wt}} dB with the local temperature).
   Both are Gap.
 - **Noise.** The receive noise figure at 100 kHz is {{fact:nf100_typ}} dB typical, {{fact:nf100_w}} dB worst (the mixer chain
   alone {{fact:nfc_typ}} and {{fact:nfc_w}} dB); the IF stage and converter add {{fact:nfadd_typ}} dB typical. The uncertainty
@@ -69,8 +70,11 @@ No anchor is a measurement of this board; the bring-up list names the readings t
 The two right-hand columns put each passive of the network at its own local temperature (the hot end clamped at the part's rated
 maximum, as the power analysis's temperature audit gives it) with its temperature coefficient on top of the tolerance; at
 100 kHz the gain spans {{fact:g100_wtlo}} to {{fact:g100_wthi}} dB against {{fact:g100_lo}} to {{fact:g100_hi}} dB at the ambient ends.
-The amplifier is the 0 to 70 C grade and is clamped at the ambient maximum. The noise and range rows keep the ambient-end corners of the
-network: the same shift of the analog gain moves the floor by at most that many decibels.
+The amplifier is the 0 to 70 C grade and is clamped at the ambient maximum. The headroom, noise and range rows of the third case use these corners as well: the highest-gain curve
+for the full-scale level and the mixer's noise at the pins, the lowest-gain curve for the ADC's noise referred to the mixer output, and the
+lowest-gain curve for the lower edge of the range window. The analytic shift of each corner against its ambient-end value is added to the
+simulated corner curves. The IF stage's own noise density is the simulated worst corner's in both worst cases (its passives' thermal noise at
+their local temperature is not recomputed; against the mixer's and the amplifier's noise this is a small term, and it is stated as a limit).
 
 Corners at {{fact:f3lo}} kHz and {{fact:f3hi}} MHz. Over the band the gain stays within two decibels only to
 {{fact:within_typ}} MHz typical ({{fact:within_lo}} kHz at the low corner).

@@ -428,7 +428,7 @@ checks:
     title: "A near target overloads the converter"
     finding: "Full scale at the antenna port is {fs_typ} dBm typical and {fs_w} dBm at the highest-gain corner; a one square metre target at {hr_range} m is {hr10_typ} dB under full scale typical and {hr10_w} dB at the worst case (over full scale)."
     why: "A clipped converter produces harmonics across the band and loses the target; gain spread between corners eats the headroom."
-    result: {typ: hr10_typ, worst: hr10_w, worst_temp: hr10_w}
+    result: {typ: hr10_typ, worst: hr10_w, worst_temp: hr10_wt}
     limit: {fact: fs_zero, type: min, unit: dB, kind: "full scale of the converter", source: "LTC2292 datasheet, page 3"}
     method: headroom
     figure: m_headroom.png
@@ -449,7 +449,7 @@ checks:
     title: "TX leakage reaches {leak_w} dBFS at the placeholder"
     finding: "At {iso_ph} dB of TX-to-RX isolation (a placeholder) the leakage is {leak_typ} dBFS typical and {leak_w} dBFS at the worst case; full scale needs {isoneed_typ} to {isoneed_w} dB of isolation. With the as-built chirp it is {leakb_typ} to {leakb_w} dBFS."
     why: "Leakage is the strongest signal at the converter; it sets the headroom the targets can use."
-    result: {typ: leak_typ, worst: leak_w, worst_temp: leak_w}
+    result: {typ: leak_typ, worst: leak_w, worst_temp: leak_wt}
     limit: {fact: fs_zero, type: max, unit: dBFS, kind: "full scale of the converter", source: "LTC2292 datasheet, page 3"}
     method: headroom
     options:
@@ -667,7 +667,7 @@ backup:
   - {key: b_filters, title: "Decimation filters against the requirement", table: filters.csv, size: 10, max_h: 4.6, widths: [3.3, 1.8, 0.8, 1.2, 1.5, 1.3, 1.3, 1.4], sources: "analysis/34_if_adc/sim/decimator.json"}
   - {key: b_floors, title: "Noise floor in every case", table: floors.csv, size: 10, max_h: 4.8, widths: [2.7, 2.7, 1.7, 1.7, 1.7, 1.7], sources: "analysis/34_if_adc/sim/noise.json"}
   - {key: b_ranges, title: "Range in every case", table: ranges.csv, size: 10, max_h: 4.8, widths: [2.6, 1.5, 2.6, 2.2, 1.7, 1.9], sources: "analysis/34_if_adc/sim/range.json"}
-  - {key: b_headroom, title: "Headroom against range", table: headroom.csv, size: 11, max_h: 3.6, widths: [3.0, 3.4, 3.4], sources: "analysis/34_if_adc/sim/headroom.json"}
+  - {key: b_headroom, title: "Headroom against range", table: headroom.csv, size: 11, max_h: 3.6, widths: [2.2, 2.6, 2.6, 3.4], sources: "analysis/34_if_adc/sim/headroom.json"}
 
 reproduce:
   - head: "Rebuild this report and deck"

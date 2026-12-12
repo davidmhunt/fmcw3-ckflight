@@ -166,6 +166,10 @@ def facts():
     for i, rr in enumerate(("10", "30", "100")):
         R.V(f"hr{rr}_typ", hd, ("cases", "typical", "returns", i, "headroom_db"))
         R.V(f"hr{rr}_w", hd, ("cases", W, "returns", i, "headroom_db"))
+        R.V(f"hr{rr}_wt", hd, ("cases", WT, "returns", i, "headroom_db"))
+    R.V("fs_wt", hd, ("cases", WT, "p_full_scale_dbm", "151953"))
+    R.V("leak_wt", hd, ("cases", WT, "leakage", "target_set max", "level_dbfs"))
+    R.V("isoneed_wt", hd, ("cases", WT, "leakage", "target_set max", "isolation_for_full_scale_db"), "{:.0f}")
     R.V("hr_range", hd, ("cases", "typical", "returns", 0, "range_m"), "{:.0f}")
     R.V("leak_typ", hd, ("cases", "typical", "leakage", "target_set max", "level_dbfs"))
     R.V("leak_w", hd, ("cases", W, "leakage", "target_set max", "level_dbfs"))
@@ -348,7 +352,8 @@ def chart_alias():
 def chart_headroom():
     h = R.J("headroom.json")
     fig, ax = plt.subplots(figsize=(11, 4.4))
-    for case, col, lab in (("typical", NAVY, "typical"), (W, RED, "worst (highest gain, highest TX power)")):
+    for case, col, lab in (("typical", NAVY, "typical"), (W, RED, "worst (highest gain, highest TX power)"),
+                           (WT, AMBER, "worst with the local temperature")):
         rr = h["cases"][case]["returns"]
         ax.plot([r["range_m"] for r in rr], [r["headroom_db"] for r in rr], marker="o", color=col, label=lab)
     ax.axhline(0, color="black", lw=1)
@@ -550,8 +555,9 @@ def tables():
                      "yes" if rt["required 5 MSPS"]["in_band"] else "no"])
     write_csv("tones.csv", ["Tone", "Frequency (MHz)", "Analog gain (dB)", "Lands at 2 MSPS (MHz)", "In band", "Lands at 5 MSPS (MHz)", "In band"], rows)
     h = R.J("headroom.json")["cases"]
-    write_csv("headroom.csv", ["Range (m)", "Headroom typical (dB)", "Headroom worst (dB)"],
-              [[f"{a['range_m']:.0f}", f"{a['headroom_db']:.1f}", f"{b['headroom_db']:.1f}"] for a, b in zip(h["typical"]["returns"], h[W]["returns"])])
+    write_csv("headroom.csv", ["Range (m)", "Headroom typical (dB)", "Headroom worst (dB)", "Headroom worst, local temperature (dB)"],
+              [[f"{a['range_m']:.0f}", f"{a['headroom_db']:.1f}", f"{b['headroom_db']:.1f}", f"{c['headroom_db']:.1f}"]
+               for a, b, c in zip(h["typical"]["returns"], h[W]["returns"], h[WT]["returns"])])
 
 
 # --------------------------------------------------------------------------------------------- the deck

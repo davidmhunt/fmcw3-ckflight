@@ -20,7 +20,10 @@ Validity: the mixer noise is taken white to 100 MHz (the sheet gives one NF figu
 dropped (the IF gain there is below -20 dB); the ADC noise is white (its SNR is for a 5 MHz input at -1 dBFS and holds over the band
 as a density by assumption); the FIR's own 16 bit rounding noise is not added. Cases (audit rules): typical; worst over tolerance and
 supply (the mixer's tol cases; the IF's worst corner is simulated at 70 C, so its tolerance and ambient cannot be split: stated); worst
-with the local temperature (the mixer's temp cases; U45 is the C grade 0 to 70 C = the ambient range, so the clamp changes nothing).
+with the local temperature (the mixer's temp cases, and the gain curves of the IF network with every passive at its own local temperature,
+clamped at its rating: the analytic shift of the corner envelope against the ambient-only one added to the simulated corners; U45 is the C
+grade 0 to 70 C = the ambient range, so the clamp changes nothing there; the IF stage's own noise density is the simulated worst corner's in
+both worst cases, the thermal noise of its passives at their local temperature is not recomputed: stated).
 """
 from __future__ import annotations
 
@@ -107,6 +110,12 @@ def analog_curves():
     fg = np.asarray(cors["typ"]["f"], float)
     allg = np.array([10 ** (np.asarray(c["gain_db"], float) / 20) for c in cors.values()])
     out["gain"] = {"f": fg, "typ": 10 ** (np.asarray(cors["typ"]["gain_db"], float) / 20), "hi": allg.max(0), "lo": allg.min(0)}
+    # the third case: every passive at its own local temperature (clamped at its rating). As in if_chain.py the analytic model gives the shift
+    # of the corner envelope against the ambient-only envelope at each frequency and it is added to the simulated corner curves.
+    env_a = M.envelope(fg, "a", nl=nl)
+    env_l = M.envelope(fg, "a", nl=nl, local=M.local_temps(nl))
+    out["gain"]["hi_wt"] = out["gain"]["hi"] * 10 ** ((env_l["hi_db"] - env_a["hi_db"]) / 20)
+    out["gain"]["lo_wt"] = out["gain"]["lo"] * 10 ** ((env_l["lo_db"] - env_a["lo_db"]) / 20)
     out["noise_corner"] = raw["meta"]["noise_corner"]
     return out
 
@@ -185,28 +194,31 @@ def derive():
     for k, d in ac["if"].items():
         ifref[k] = {name: float(interp(d["f"], d["pins_nv"] / d["gain"], f)) for name, f in probes.items()}
     g_lo = {name: float(interp(ac["gain"]["f"], ac["gain"]["lo"], f)) for name, f in probes.items()}
+    g_lo_wt = {name: float(interp(ac["gain"]["f"], ac["gain"]["lo_wt"], f)) for name, f in probes.items()}
     g_typ = {name: float(interp(ac["gain"]["f"], ac["gain"]["typ"], f)) for name, f in probes.items()}
+    g_ref = {"typ": g_typ, "lo": g_lo, "lo_wt": g_lo_wt}
     adc_pins = {w: AN.adc_noise(FS_ADC)[w]["density_nv_rthz"] for w in ("typ", "min")}
     adc_ref = {"typ": {n: adc_pins["typ"] / g_typ[n] for n in probes}, "min_at_lowest_gain": {n: adc_pins["min"] / g_lo[n] for n in probes}}
     out = {"source": "analysis/34_if_adc/noise.py", "reference": "V200 (adl5802 p4 fn 4), differential, one-sided densities",
            "fw_commit": FW_COMMIT, "coe": str(COE.relative_to(ROOT)), "taps": len(h), "decimation": DECIM, "fs_adc_hz": FS_ADC,
            "probes_hz": probes, "rho": rho,
            "mixer": {c: {k: v for k, v in m.items() if k not in ("f_both", "f_single", "g", "kt_g_200")} for c, m in mixers.items()},
-           "if_stage_v200_nv": ifref, "adc_pins_nv": adc_pins, "adc_v200_nv": adc_ref, "gain_lin": {"typ": g_typ, "lowest": g_lo}}
+           "if_stage_v200_nv": ifref, "adc_pins_nv": adc_pins, "adc_v200_nv": adc_ref, "gain_lin": {"typ": g_typ, "lowest": g_lo, "lowest_local_temperature": g_lo_wt}}
 
     # ---- cases: (name, mixer case for the floor, mixer case for the figure, IF corner, ADC SNR, gain envelope for the mixer's noise at the pins)
-    cases = {"typical": ("typ", "typ", "typ", "typ", "typ"),
-             "worst over tolerance": ("tol_high", "tol_low", ncor, "min", "hi"),
-             "worst with the local temperature": ("temp_high", "temp_low", ncor, "min", "hi")}
+    # (last: the lowest-gain curve the ADC noise is referred through)
+    cases = {"typical": ("typ", "typ", "typ", "typ", "typ", "typ"),
+             "worst over tolerance": ("tol_high", "tol_low", ncor, "min", "hi", "lo"),
+             "worst with the local temperature": ("temp_high", "temp_low", ncor, "min", "hi_wt", "lo_wt")}
     # ---- the receive noise figure (analog, before the decimator) -----------------------------------------------------------------------
     nf = {}
-    for name, (mf, mn, ik, adc, gk) in cases.items():
+    for name, (mf, mn, ik, adc, gk, gl) in cases.items():
         m = mixers[mn]
         row = {}
         for pn, f in probes.items():
             v_m = m["v200_nv"]
             v_if = ifref[ik][pn]
-            gg = g_typ[pn] if gk == "typ" and ik == "typ" else g_lo[pn]
+            gg = g_ref[gl][pn]
             v_adc = (adc_pins["typ"] if adc == "typ" else adc_pins["min"]) / gg
             ex = (v_if ** 2 + v_adc ** 2) / v_m ** 2
             row[pn] = {"mixer_v200_nv": v_m, "if_v200_nv": v_if, "adc_v200_nv": v_adc, "excess_ratio": ex,
@@ -222,10 +234,10 @@ def derive():
     for rn, (fo, w) in rates.items():
         dec["band-limited, %s" % rn] = ("bandlimited", (fo, w))
     floors = {}
-    for name, (mf, mn, ik, adc, gk) in cases.items():
+    for name, (mf, mn, ik, adc, gk, gl) in cases.items():
         m = mixers[mf]
         d_if = ac["if"][ik]
-        gcur = ac["gain"][gk if gk != "typ" else "typ"]
+        gcur = ac["gain"][gk]
         gf = ac["gain"]["f"]
 
         def s_mixer(ff, m=m, gcur=gcur):

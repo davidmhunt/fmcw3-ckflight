@@ -767,3 +767,55 @@ def test_option_physics_impedance_gain_alias(opt):
 def test_options_json_is_current_and_changes_nothing_under_kicad():
     r = subprocess.run([sys.executable, str(AN_DIR / "options.py"), "--check"], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+# ---- the third case ("worst with the local temperature") is computed, not copied from the ambient-end worst case --------------
+WT = "worst with the local temperature"
+W = "worst over tolerance"
+
+
+def test_third_case_headroom_uses_the_local_temperature_gain_curve(hrd, chain, nl):
+    loc = M.local_temps(nl)
+    f = np.array([1e5, 1e6, 2e6])
+    env_a, env_l = M.envelope(f, "a", nl=nl), M.envelope(f, "a", nl=nl, local=loc)
+    assert hrd["cases"][WT]["gain_curve"] == "hi_wt"
+    for i, k in enumerate(("100000", "1e+06", "2e+06")):
+        at = hrd["if_gain_db"]["at"][k]
+        assert at["hi_wt"] == pytest.approx(float(env_l["hi_db"][i]), abs=0.02)        # the model, evaluated again here
+        assert at["hi"] == pytest.approx(float(env_a["hi_db"][i]), abs=0.02)
+        assert at["hi_wt"] > at["hi"] and at["lo_wt"] < at["lo"]                         # the tempco over more kelvin widens both corners
+    # the shift is the one the gain table carries (if_chain.py), by the same model
+    at = hrd["if_gain_db"]["at"]["100000"]
+    assert at["hi_wt"] - at["hi"] == pytest.approx(chain["probes"]["100 kHz"]["local_shift_hi_db"], abs=0.02)
+    # where the gain differs the case differs: every return and leakage row has more gain and less headroom than the ambient-end worst case
+    w, wt = hrd["cases"][W], hrd["cases"][WT]
+    for a, b in zip(w["returns"], wt["returns"]):
+        assert b["if_gain_db"] > a["if_gain_db"] and b["headroom_db"] < a["headroom_db"], a["range_m"]
+    for k in w["leakage"]:
+        assert wt["leakage"][k]["if_gain_db"] > w["leakage"][k]["if_gain_db"]
+        assert wt["leakage"][k]["level_dbfs"] > w["leakage"][k]["level_dbfs"]
+    for k in w["p_full_scale_dbm"]:
+        assert wt["p_full_scale_dbm"][k] < w["p_full_scale_dbm"][k]
+
+
+def test_third_case_noise_uses_the_local_temperature_gain_curves(nz):
+    gl = nz["gain_lin"]
+    for k in gl["lowest"]:
+        assert gl["lowest_local_temperature"][k] < gl["lowest"][k], k
+    for pn, r in nz["nf_analog"][WT].items():
+        # the ADC's noise referred to V200 goes through the lower gain: more of it than in the ambient-end worst case
+        assert r["adc_v200_nv"] > nz["nf_analog"][W][pn]["adc_v200_nv"], pn
+    for dn, fl in nz["floors"][WT].items():
+        a, b = nz["floors"][W][dn]["band_integrated_dbfs"], fl["band_integrated_dbfs"]
+        assert b["mixer"] > a["mixer"], dn                       # the mixer's noise at the pins follows the highest-gain curve
+        assert b["total"] > a["total"], dn
+
+
+def test_third_case_range_uses_the_local_temperature_corner(rg):
+    assert RM.CASES[WT][4] == "lo_wt"
+    an = rg["analog"]
+    assert an["lo_wt"]["gain_at_if_max_db"] < an["lo"]["gain_at_if_max_db"]
+    assert an["hi_wt"]["peak_db"] > an["hi"]["peak_db"]
+    for dn, a in rg["cases"][W]["decimators"].items():
+        b = rg["cases"][WT]["decimators"][dn]
+        assert b["nf_antenna_db"]["100 kHz"] != a["nf_antenna_db"]["100 kHz"], dn

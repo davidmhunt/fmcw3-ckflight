@@ -835,11 +835,11 @@ slides:
   - - Why it matters
     - 'The noise floor sets the range: every decibel of excess costs range.'
   - - Result
-    - Typical 17.5 dB; worst over tolerance and supply 14.9 dB; worst with the local temperature 14.9 dB.
+    - Typical 17.5 dB; worst over tolerance and supply 14.9 dB; worst with the local temperature 14.8 dB.
   - - Limit
     - At most 0.5 dB (the allowance of added noise (the user's); limits of the targets).
   - - Margin
-    - -14.4 dB worst over tolerance and supply; -14.4 dB worst with the local temperature
+    - -14.4 dB worst over tolerance and supply; -14.3 dB worst with the local temperature
   - - How obtained
     - 'Method 2: Noise, slide 13.'
   - - Options
@@ -899,11 +899,11 @@ slides:
   - - Why it matters
     - A clipped converter produces harmonics across the band and loses the target; gain spread between corners eats the headroom.
   - - Result
-    - Typical 8.0 dB; worst over tolerance and supply -7.6 dB; worst with the local temperature -7.6 dB.
+    - Typical 8.0 dB; worst over tolerance and supply -7.6 dB; worst with the local temperature -7.8 dB.
   - - Limit
     - At least 0.0 dB (full scale of the converter; LTC2292 datasheet, page 3).
   - - Margin
-    - -7.6 dB worst over tolerance and supply; -7.6 dB worst with the local temperature
+    - -7.6 dB worst over tolerance and supply; -7.8 dB worst with the local temperature
   - - How obtained
     - 'Method 5: Headroom, slide 30.'
   - - Options
@@ -930,11 +930,11 @@ slides:
   - - Why it matters
     - Leakage is the strongest signal at the converter; it sets the headroom the targets can use.
   - - Result
-    - Typical 2.4 dBFS; worst over tolerance and supply 18.2 dBFS; worst with the local temperature 18.2 dBFS.
+    - Typical 2.4 dBFS; worst over tolerance and supply 18.2 dBFS; worst with the local temperature 18.3 dBFS.
   - - Limit
     - At most 0.0 dBFS (full scale of the converter; LTC2292 datasheet, page 3).
   - - Margin
-    - -18.2 dB worst over tolerance and supply; -18.2 dB worst with the local temperature
+    - -18.2 dB worst over tolerance and supply; -18.3 dB worst with the local temperature
   - - How obtained
     - 'Method 5: Headroom, slide 30.'
   - - Options
@@ -1233,8 +1233,9 @@ slides:
   max_h: 3.6
   table: headroom.csv
   widths:
-  - 3.0
-  - 3.4
+  - 2.2
+  - 2.6
+  - 2.6
   - 3.4
   sources: analysis/34_if_adc/sim/headroom.json
 - layout: steps
