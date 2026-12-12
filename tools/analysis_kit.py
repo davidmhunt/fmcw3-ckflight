@@ -375,7 +375,7 @@ class Driver:
         sets = whatif.sets_from(a.set)
         if sets:
             if a.check or a.show:
-                sys.exit("run: --set is a what-if run; --check and --show read the committed data")
+                sys.exit("run: --check compares with the committed data; it takes no --set (--set is a what-if run; --show reads the committed data too)")
             if self.owns is not None:
                 rc = self._owned_whatif(a, env, skip)
                 self._keep(a, sets)

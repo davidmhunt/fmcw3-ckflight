@@ -355,3 +355,29 @@ def test_full_build(fixture, tmp_path):
     assert (out / "99_fix.pdf").stat().st_size > 0
     assert (out / "99_fix.pptx").stat().st_size > 0
     assert (out / "99_fix_ppt.pdf").stat().st_size > 0
+
+
+def _spy_build(monkeypatch, fixture, tmp_path, *flags):
+    """Run br.main with the two slow exporters replaced by recorders; return which of them ran."""
+    ran = []
+    monkeypatch.setattr(br, "build_pdf", lambda adir, out, ts, stamp: ran.append("report_pdf"))
+    monkeypatch.setattr(br, "build_deck_pdf", lambda pptx, out: ran.append("deck_pdf"))
+    assert br.main([str(fixture), "--out", str(tmp_path / "out"), *flags]) == 0
+    return ran, tmp_path / "out"
+
+
+def test_deck_only_builds_the_pptx_and_skips_pandoc_and_libreoffice(fixture, tmp_path, monkeypatch):
+    ran, out = _spy_build(monkeypatch, fixture, tmp_path, "--deck-only")
+    assert ran == []
+    assert (out / "99_fix.pptx").stat().st_size > 0
+
+
+def test_no_pdf_skips_only_the_deck_pdf(fixture, tmp_path, monkeypatch):
+    ran, out = _spy_build(monkeypatch, fixture, tmp_path, "--no-pdf")
+    assert ran == ["report_pdf"]
+    assert (out / "99_fix.pptx").stat().st_size > 0
+
+
+def test_default_build_runs_both_exporters(fixture, tmp_path, monkeypatch):
+    ran, _ = _spy_build(monkeypatch, fixture, tmp_path)
+    assert ran == ["report_pdf", "deck_pdf"]
