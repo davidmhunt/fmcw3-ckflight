@@ -13,14 +13,15 @@ temperature_audit.py (its own table of one sheet per part class, ~100 rows, with
 (PROCESS_MAX, the cable of input12v.py), which are not datasheet figures.
 """
 
-SRC = {}
+import pathlib
+import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools"))
+import analysis_kit  # noqa: E402
 
-def const(name, value, sheet, page, what):
-    """Register `name` with its source and return `value`."""
-    assert isinstance(page, int) and page >= 1, name
-    SRC[name] = (sheet, page, what)
-    return value
+TABLE = analysis_kit.Constants()     # the table, value + sheet + page (tools/analysis_kit.py; lookup(name) for the tests)
+SRC = TABLE.src
+const = TABLE.const
 
 
 # ---- sheets ------------------------------------------------------------------------------------------------------------

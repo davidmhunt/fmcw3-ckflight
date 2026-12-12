@@ -95,6 +95,14 @@ Convention: [`analysis/README.md`](analysis/README.md).
   are keys (`@@tx@@`, `@@m1@@`, `@@d.key@@`) filled at the build, tables over 12 rows are split, and a number in prose that is not a
   fact (`{name}`), a stated constant (`facts:`) or an allowed phrase (`allow:`, with its reason) is refused. `--check` prints the
   outline and writes nothing. Tested by `tests/test_deckkit.py`.
+- `tools/analysis_kit.py` (a module, no command line) is what the analysis folders share: `Driver` behind each `run.py`
+  (models in order, the loop repeated to its fixed point, `--from`, `--check` that never writes, `--show`, `--set`, `--whatif LABEL`,
+  `--case` hook; a whole run writes `freshness.sha256.json`; `analysis/31_power/run.py` and `analysis/33_rf_chain/run.py` are
+  built on it), the corner search (`sign_combinations`, `worst_case`, `three_cases` for typical / worst / worst with the local
+  temperature, `clamp_temperature` at the rated maximum, `assert_monotonic`), `SimRunner` (LTspice cases cached by the hash of the
+  netlist, at most 4 jobs, a printed estimate, `.meas` results and a short `.save` list; run under `./run --sim-batch`;
+  `analysis/32_sequencing/simcache.py` is built on it) and `Constants` (datasheet constants with sheet and page, `lookup(name)`;
+  `analysis/31_power/datasheet.py` is built on it). Tested by `tests/test_analysis_kit.py`.
 - `build_report.py` reads an analysis's `freshness.yaml` (data, inputs, check): stale data (an input whose sha256 differs from the record
   `freshness.sha256.json` written with the data, or no record, or a failing check; file dates are not compared, so a checkout or
   `touch` is no false alarm; the shared helper is `tools/freshness.py write|check ANALYSIS`, and an analysis's full run writes the

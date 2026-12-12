@@ -50,6 +50,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
 import whatif  # noqa: E402
+import analysis_kit  # noqa: E402
 
 whatif.early(__doc__)
 import datasheet as DS  # noqa: E402
@@ -192,9 +193,8 @@ def part_temps(ref, case="local_worst", clamp=True):
         return (T_COLD, T_HOT)
     cold, hot_worst, hot_typ = LOCAL[ref]
     hot = hot_worst if case == "local_worst" else hot_typ
-    tmax = rated_max_c(ref)
-    if clamp and tmax is not None:
-        hot = min(hot, tmax)
+    if clamp:
+        hot = analysis_kit.clamp_temperature(hot, rated_max_c(ref))
     return (cold, hot)
 
 
