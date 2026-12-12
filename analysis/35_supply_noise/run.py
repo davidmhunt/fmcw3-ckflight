@@ -22,7 +22,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import analysis_kit  # noqa: E402
 
-PRE = ["sources", "paths", "effects", "loadstep", "compare"]       # models run once, first: names of NAME.py files in this folder (paths_sim.py is the LTspice stage: ./run --sim-batch)
+PRE = ["sources", "paths", "effects", "loadstep", "compare", "options"]       # models run once, first: names of NAME.py files in this folder (paths_sim.py is the LTspice stage: ./run --sim-batch)
 LOOP = []        # models that feed each other, repeated until LOOP_FILES stop changing
 POST = []        # models that read the files of the ones before, once
 LOOP_FILES = []  # paths under HERE

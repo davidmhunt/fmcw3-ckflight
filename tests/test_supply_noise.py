@@ -642,3 +642,78 @@ def test_step4_sweep_directions_by_hand_and_the_worst_corner_covers_every_flag(c
     assert d["sweep"]["3V3A"]["taps"]["/3V3A"]["step2_worst_v"] >= max(v["level_v"] for v in t.values())
     # a bead path has the bead variants
     assert "beads at 0.75 of their impedance" in d["sweep"]["5V"]["taps"]["Net-(U14-VCC2)"]["variants"]
+
+
+# ---- step 5: the options (evaluated, not applied) -----------------------------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def opts():
+    import json
+    return json.loads((SIM / "options.json").read_text())
+
+
+def test_step5_options_are_not_applied_and_the_netlist_is_unchanged(opts):
+    nl = _netlist()
+    assert opts["applied"] is False
+    assert nl.comps["FB4"]["value"] == "BLM18PG181SN1D" and nl.comps["FB4"]["mpn"] == "BLM18KG221SN1D"     # the two parts of the FB4 option
+    assert nl.comps["FB1"]["mpn"] == "BLM18PG181SN1D" and nl.comps["U21"]["mpn"] == "TPS7A4901DGNR"
+    fb4 = {v["mpn"] for v in opts["fb4"]["variants"]}
+    assert fb4 == {nl.comps["FB4"]["value"], nl.comps["FB4"]["mpn"]}
+
+
+def test_step5_clock_rc_corner_drop_and_scaling_by_hand(opts):
+    import json
+    import math
+    cur = {r["ref"]: r for r in json.loads((ROOT / "analysis" / "31_power" / "sim" / "currents.json").read_text())["rows"]}
+    i_max = (cur["U6"]["max"] + cur["Y2"]["max"]) * 1e-3
+    c = 2 * 100e-9 + 1e-6                                   # C1, C17 (100 nF) and C12 (1 uF) at their nominal values
+    v = {x["name"]: x for x in opts["clock"]["variants"]}
+    for r in (1.0, 4.7, 22.0):
+        x = v[f"RC, {r:g} ohm"]
+        assert x["rc_corner_hz"] == pytest.approx(1 / (2 * math.pi * r * c), rel=0.02)
+        assert x["dc_drop_v"] == pytest.approx(r * i_max)
+    # above the corner an RC follows 1 / R: the ripple of 22 ohm to that of 10 ohm is 10 / 22 (the capacitors' ESR and ESL move it a little)
+    assert v["RC, 22 ohm"]["cases"]["ambient"]["level_v"] / v["RC, 10 ohm"]["cases"]["ambient"]["level_v"] == pytest.approx(10 / 22, rel=0.05)
+    # U6's rail room, from the sheet minimum of 2.97 V against the lowest 3V3D rail of ana-01 (3.234 V), plus the bead drop it already carries
+    assert opts["clock"]["allowed_drop_v"] == pytest.approx(3.234 - 2.97, abs=0.005) and opts["clock"]["limited_by"] == "U6"
+
+
+def test_step5_a_clock_fed_without_a_bead_sees_the_rails_own_ripple(opts):
+    import json
+    paths = json.loads((SIM / "paths.json").read_text())["paths"]["3V3D"]["taps"]
+    v = {x["name"]: x for x in opts["clock"]["variants"]}
+    for c in ("typ", "ambient", "local_worst"):
+        assert v["fed from 3V3A, no bead"]["cases"][c]["level_v"] == pytest.approx(paths["/3V3D"]["cases"][c]["level_v"], rel=0.01)
+        assert v["as built"]["cases"][c]["level_v"] == pytest.approx(paths["Net-(U6-VDD)"]["cases"][c]["level_v"], rel=1e-9)
+    # P5's feed from 3V3A with FB1 kept is the as-built network in this model (ideal sources): the result says so
+    assert v["fed from 3V3A, FB1 kept"]["cases"] == v["as built"]["cases"]
+
+
+def test_step5_lp2985_tune_line_ripple_by_hand(opts):
+    """The 10 V path has one node behind an ideal regulator: ripple = the regulator's rejection times the tones of the 12 V input. At the worst case the
+    LP2985's 28 dB at 1 MHz (Figs. 5-20, 5-22, 5-24 p11) less its 4 dB reading error holds to 1.25 MHz: -24 dB on the sum of the three bucks' tones."""
+    import json
+    src = json.loads((SIM / "sources.json").read_text())["input_12v"]["cases"]["ambient"]["tones"]
+    v1 = sum(t["v1_v"] for t in src.values())
+    lp = {x["name"]: x for x in opts["tune"]["variants"]}["LP2985A-10"]
+    assert lp["cases"]["ambient"]["level_v"] == pytest.approx(v1 * 10 ** (-24 / 20), rel=0.01)
+    tps = {x["name"]: x for x in opts["tune"]["variants"]}["as built"]
+    paths = json.loads((SIM / "paths.json").read_text())["paths"]["10V"]["taps"]["/10V"]
+    assert tps["cases"]["ambient"]["level_v"] == pytest.approx(paths["cases"]["ambient"]["level_v"], rel=1e-9)
+    # the LP2985 passes more of the buck tone than the TPS7A4901 (28 against 34 dB at 1 MHz) and neither moves the finding: the spur stays far above the floor
+    assert lp["cases"]["ambient"]["level_v"] > tps["cases"]["ambient"]["level_v"]
+    assert lp["cases"]["ambient"]["margin_db"] < 0 and tps["cases"]["ambient"]["margin_db"] < 0
+    assert lp["noise_v_rms"] == 30e-6 and tps["noise_v_rms"] == 21.15e-6          # the two sheets' figures
+
+
+def test_step5_fb4_options_match_the_committed_model_and_the_bead_files(opts):
+    import json
+    paths = json.loads((SIM / "paths.json").read_text())["paths"]["5V"]
+    ls = json.loads((SIM / "loadstep.json").read_text())
+    fitted = opts["fb4"]["variants"][0]
+    fb4 = [r for r in paths["resonance"] if r["bead"] == "FB4"][0]
+    assert fitted["peak_gain_db"] == fb4["peak_gain_db"] and fitted["mpn"] == "BLM18KG221SN1D"
+    assert fitted["load_step"]["pa"]["local_worst"]["low_v"] == pytest.approx(ls["nodes"]["pa"]["cases"]["local_worst"]["low_v"], rel=1e-9)
+    other = opts["fb4"]["variants"][1]
+    assert other["model"].endswith("blm18pg181sn1d.mod") and fitted["model"].endswith("blm18kg221sn1d.mod")
+    # both beads resonate with the capacitors behind them against an ideal regulator and both are damped by half an ohm of regulator output resistance
+    assert fitted["resonates"] and other["resonates"] and fitted["zout_damps_ohm"] == other["zout_damps_ohm"] == 0.5

@@ -679,64 +679,74 @@ def build():
                esr_ohm=list(ESR_RANGE), bead_scales=list(BEAD_SCALES), bead_tol=BEAD_TOL, rinj_ohm=RINJ, hold=HOLD,
                regulators={k: dict(points=v["points"], unc_db=v["unc_db"], src=v["src"], note=v["note"]) for k, v in CURVES.items()},
                grid_hz=GRID.tolist(), paths={}, sim_cases={})
-    for key, p in PATHS.items():
-        topo = topology(key)
-        corners = corner_list(topo)
-        nom = nominal_corner(topo)
-        taps = topo["taps"]
-        cap_nets = corner_space(topo)
-        res = dict(title=p["title"], regulator=p["reg"], family=RG.REGS[p["reg"]]["family"], rail=p["rail"], in_net=topo["in_net"],
-                   out_net=topo["start"], nets=topo["order"], series=[(r, a, b) for r, a, b in topo["edges"]],
-                   taps={}, n_corners=len(corners), cap_nets=cap_nets,
-                   lumps={n: [dict(name=x[0], refs=x[1], mpn=x[2], c_f=x[3]) for x in lumps(n, topo)]
-                          for n in sorted(set(cap_nets) | {topo["start"]})}, cases={})
-        freqs = np.array(sorted(set(sum((tone_freqs(src, topo, c) for c in CASES), []))))
-        Hs = {tn: [] for tn in taps}
-        for i in range(0, len(corners), 150):
-            V, _ = solve(topo, corners[i:i + 150], freqs)
-            for tn in taps:
-                Hs[tn].append(V[node_of(tn)])
-        Hs = {tn: np.concatenate(v, axis=0) for tn, v in Hs.items()}
-        Vn, _ = solve(topo, [nom], freqs)
-        sc = RINJ if topo["rail"] in B.OUT_NET else 1.0
-        unit = "ohm (V per A of ripple current)" if topo["rail"] in B.OUT_NET else "V/V"
-        tap_best = {}
-        for tn, ics in taps.items():
-            Hn = Vn[node_of(tn)][0]
-            tap = dict(net=tn, refs=ics, tf_unit=unit, cases={})
-            for case in ("typ", "ambient", "local_typ", "local_worst"):
-                if case == "typ":
-                    lv, _d = levels(src, topo, case, Hn[None, :], freqs)
-                    k, Hc, corner = 0, Hn, nom
-                else:
-                    lv, _d = levels(src, topo, case, Hs[tn], freqs)
-                    k = int(np.argmax(lv))
-                    order_ = np.argsort(lv)[::-1]
-                    starts = ([tap_best[tn]] if tn in tap_best else []) + [corners[i] for i in order_[:2]]
-                    corner, _lv = search(topo, src, case, tn, starts, freqs)
-                    tap_best.setdefault(tn, corner)
-                    Vc, _ = solve(topo, [corner], freqs)
-                    Hc = Vc[node_of(tn)][0]
-                    lv, k = np.array([_lv]), 0
-                rows = tone_table(src, topo, case, Hc, freqs, corner["psrr"])
-                tap["cases"][case] = dict(level_v=float(lv[k]), corner=corner, corner_index=k, tones=rows,
-                                          beyond_curve=[r["f_hz"] for r in rows if beyond_curve(topo, r["f_hz"])])
-            res["taps"][tn] = tap
-        res["resonance"], grid = resonance(topo, corners, nom, {tn: t["cases"]["ambient"]["corner"] for tn, t in res["taps"].items()})
-        for tn, tap in res["taps"].items():
-            g = grid
-            tap["tf_typ_db"] = [round(20 * math.log10(abs(x) * sc), 3) for x in g["nom"][node_of(tn)]]
-            tap["tf_worst_db"] = [round(20 * math.log10(abs(x) * sc), 3) for x in g["worst"][tn][node_of(tn)]]
-            tap["tf_tied_max_db"] = [round(float(x), 3) for x in 20 * np.log10(np.max(np.abs(g["tied"][node_of(tn)]), axis=0) * sc)]
-            tap["tf_tied_min_db"] = [round(float(x), 3) for x in 20 * np.log10(np.min(np.abs(g["tied"][node_of(tn)]), axis=0) * sc)]
+    for key in PATHS:
+        res, sim_cases = build_path(key, src)
         out["paths"][key] = res
-        cases = {"typ": nom}
-        for tn in taps:
-            cases["worst_" + node_of(tn)] = res["taps"][tn]["cases"]["ambient"]["corner"]
-        for name, c in cases.items():
-            out["sim_cases"][f"{key}.{name}"] = dict(path=key, corner=c, sha=sha(netlist_text(topo, c, f"{key}.{name}")),
-                                                     taps=[node_of(t) for t in taps])
+        out["sim_cases"].update(sim_cases)
     return out
+
+
+def build_path(key, src):
+    """One path of the module docstring solved over every corner: (result dict, {sim case name: ...}). `build` calls it for each path;
+    tools that evaluate an option (options.py) call it with the module's elements or regulator curves replaced."""
+    p = PATHS[key]
+    topo = topology(key)
+    corners = corner_list(topo)
+    nom = nominal_corner(topo)
+    taps = topo["taps"]
+    cap_nets = corner_space(topo)
+    res = dict(title=p["title"], regulator=p["reg"], family=RG.REGS[p["reg"]]["family"], rail=p["rail"], in_net=topo["in_net"],
+               out_net=topo["start"], nets=topo["order"], series=[(r, a, b) for r, a, b in topo["edges"]],
+               taps={}, n_corners=len(corners), cap_nets=cap_nets,
+               lumps={n: [dict(name=x[0], refs=x[1], mpn=x[2], c_f=x[3]) for x in lumps(n, topo)]
+                      for n in sorted(set(cap_nets) | {topo["start"]})}, cases={})
+    freqs = np.array(sorted(set(sum((tone_freqs(src, topo, c) for c in CASES), []))))
+    Hs = {tn: [] for tn in taps}
+    for i in range(0, len(corners), 150):
+        V, _ = solve(topo, corners[i:i + 150], freqs)
+        for tn in taps:
+            Hs[tn].append(V[node_of(tn)])
+    Hs = {tn: np.concatenate(v, axis=0) for tn, v in Hs.items()}
+    Vn, _ = solve(topo, [nom], freqs)
+    sc = RINJ if topo["rail"] in B.OUT_NET else 1.0
+    unit = "ohm (V per A of ripple current)" if topo["rail"] in B.OUT_NET else "V/V"
+    tap_best = {}
+    for tn, ics in taps.items():
+        Hn = Vn[node_of(tn)][0]
+        tap = dict(net=tn, refs=ics, tf_unit=unit, cases={})
+        for case in ("typ", "ambient", "local_typ", "local_worst"):
+            if case == "typ":
+                lv, _d = levels(src, topo, case, Hn[None, :], freqs)
+                k, Hc, corner = 0, Hn, nom
+            else:
+                lv, _d = levels(src, topo, case, Hs[tn], freqs)
+                k = int(np.argmax(lv))
+                order_ = np.argsort(lv)[::-1]
+                starts = ([tap_best[tn]] if tn in tap_best else []) + [corners[i] for i in order_[:2]]
+                corner, _lv = search(topo, src, case, tn, starts, freqs)
+                tap_best.setdefault(tn, corner)
+                Vc, _ = solve(topo, [corner], freqs)
+                Hc = Vc[node_of(tn)][0]
+                lv, k = np.array([_lv]), 0
+            rows = tone_table(src, topo, case, Hc, freqs, corner["psrr"])
+            tap["cases"][case] = dict(level_v=float(lv[k]), corner=corner, corner_index=k, tones=rows,
+                                      beyond_curve=[r["f_hz"] for r in rows if beyond_curve(topo, r["f_hz"])])
+        res["taps"][tn] = tap
+    res["resonance"], grid = resonance(topo, corners, nom, {tn: t["cases"]["ambient"]["corner"] for tn, t in res["taps"].items()})
+    for tn, tap in res["taps"].items():
+        g = grid
+        tap["tf_typ_db"] = [round(20 * math.log10(abs(x) * sc), 3) for x in g["nom"][node_of(tn)]]
+        tap["tf_worst_db"] = [round(20 * math.log10(abs(x) * sc), 3) for x in g["worst"][tn][node_of(tn)]]
+        tap["tf_tied_max_db"] = [round(float(x), 3) for x in 20 * np.log10(np.max(np.abs(g["tied"][node_of(tn)]), axis=0) * sc)]
+        tap["tf_tied_min_db"] = [round(float(x), 3) for x in 20 * np.log10(np.min(np.abs(g["tied"][node_of(tn)]), axis=0) * sc)]
+    sim_cases = {}
+    cases = {"typ": nom}
+    for tn in taps:
+        cases["worst_" + node_of(tn)] = res["taps"][tn]["cases"]["ambient"]["corner"]
+    for name, c in cases.items():
+        sim_cases[f"{key}.{name}"] = dict(path=key, corner=c, sha=sha(netlist_text(topo, c, f"{key}.{name}")),
+                                           taps=[node_of(t) for t in taps])
+    return res, sim_cases
 
 
 def resonance(topo, corners, nom, worst):
