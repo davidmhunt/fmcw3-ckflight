@@ -88,6 +88,13 @@ Convention: [`analysis/README.md`](analysis/README.md).
   `analysis/31_power/build/whatif/` and printed beside the committed result; `--check` never writes. See that runbook's "What if".
 - `tools/where.py ANALYSIS NUMBER` (or `--slide N`, `--build`) traces a printed number or a slide to its data key, the model line that writes it and
   its inputs; `--build` writes `build/sources.csv` (`figures.py` does it with the deck). Tested by `tests/test_where.py`.
+- `tools/deckkit.py ANALYSIS [--check] [--no-pictures]` builds an analysis's `deck.yaml` and `build/sources.csv` from its review data
+  file `ANALYSIS/review.yaml` (words and fact references: title, purpose, evaluations, system picture, corners and anchors, checks,
+  decisions, risks, backup, reproduce) and the facts in `build/facts.json` and `build/facts_sources.csv`, in the order of
+  `docs/design-review-decks.md`. Statuses are derived from the facts and each check's limit and rule (never typed), slide references
+  are keys (`@@tx@@`, `@@m1@@`, `@@d.key@@`) filled at the build, tables over 12 rows are split, and a number in prose that is not a
+  fact (`{name}`), a stated constant (`facts:`) or an allowed phrase (`allow:`, with its reason) is refused. `--check` prints the
+  outline and writes nothing. Tested by `tests/test_deckkit.py`.
 - `build_report.py` reads an analysis's `freshness.yaml` (data, inputs, check): stale data (an input whose sha256 differs from the record
   `freshness.sha256.json` written with the data, or no record, or a failing check; file dates are not compared, so a checkout or
   `touch` is no false alarm; the shared helper is `tools/freshness.py write|check ANALYSIS`, and an analysis's full run writes the
