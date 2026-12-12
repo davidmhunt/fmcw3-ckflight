@@ -1,0 +1,210 @@
+"""ana-04 step 1: the IF chain model (analysis/34_if_adc). Gain against a hand calculation, the corners, the netlist the model reads,
+the LTspice results against the analytic second method, and the schematic against the netlist. Later steps of ana-04 add the noise
+sum, the filter response against a DFT and the range tests to this file."""
+import importlib.util
+import json
+import math
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+AN_DIR = ROOT / "analysis" / "34_if_adc"
+sys.path.insert(0, str(AN_DIR))
+sys.path.insert(0, str(ROOT / "tools"))
+import adc_numbers as AN  # noqa: E402
+import if_model as M  # noqa: E402
+
+pytestmark = pytest.mark.skipif(not subprocess.run(["which", "kicad-cli"], capture_output=True).returncode == 0,
+                                reason="kicad-cli needed to export the netlist")
+
+
+@pytest.fixture(scope="module")
+def nl():
+    return M.netlist()
+
+
+@pytest.fixture(scope="module")
+def chain():
+    return json.loads((AN_DIR / "sim" / "if_chain.json").read_text())
+
+
+@pytest.fixture(scope="module")
+def sim():
+    return json.loads((AN_DIR / "sim" / "if_sim.json").read_text())
+
+
+def hand_gain(vals, f, rint_leg=None, ron=M.RON):
+    """Gain V(pins diff) / V200 of channel A by a second method: the ideal-amplifier closed form, nested impedances, no matrix."""
+    L = M.CH["a"]["p"]
+    s = 2j * math.pi * f
+    rint = rint_leg or vals["rint_leg"]
+    zs = 1 / (1 / vals[L["pull"]] + 1 / rint)                       # the source impedance of one leg
+    i_d = 1 / (2 * rint * M.V200_LOAD_OHM / (2 * rint + M.V200_LOAD_OHM))
+    vm = i_d * zs
+    z_in = 1 / (s * vals[L["cdc"]]) + vals[L["rin"]]                # DC block and input resistor to the virtual ground
+    z_sh = 1 / (s * 2 * vals[M.CH["a"]["cdiff"]])                   # the across capacitor counts twice in the half circuit
+    z_f = 1 / (1 / z_in + 1 / z_sh)
+    vf = vm * z_f / (z_f + zs + s * vals[L["l"]] + vals[L["zin"]])        # Thevenin: the source impedance is in series
+    zf = 1 / (1 / vals[L["rf"]] + s * vals[L["cf"]])
+    vo = -vf / z_in * zf                                            # ideal amplifier
+    zc = AN.v(AN.LTC2292, "rin_ohm") + 1 / (s * AN.v(AN.LTC2292, "cpar_pf") * 1e-12 + 1 / (ron + 1 / (s * AN.v(AN.LTC2292, "csample_pf") * 1e-12)))
+    zl = 1 / (1 / zc + s * (vals[L["cg"]] + 2 * vals[M.CH["a"]["cx"]]))
+    pin = vo * zl / (zl + vals[L["rser"]] + vals[L["zout"]])
+    return 2 * pin
+
+
+def test_the_netlist_is_what_the_model_expects(nl):
+    assert M.check_netlist(nl)
+
+
+def test_a_changed_value_or_net_fails_the_model(nl):
+    import copy
+    bad = copy.deepcopy(nl)
+    bad.comps["R28"]["value"] = "1.2k"
+    with pytest.raises(AssertionError, match="R28"):
+        M.check_netlist(bad)
+    bad = copy.deepcopy(nl)
+    bad.comps["C9"]["mpn"] = "CL05B104KO5NNNC"
+    with pytest.raises(AssertionError, match="C9"):
+        M.check_netlist(bad)
+    bad = copy.deepcopy(nl)
+    pin = next(p for p, n in bad.byref["R28"].items() if n.startswith("Net-(U45B"))
+    bad.byref["R28"][pin] = "Net-(U45A--)"
+    with pytest.raises(AssertionError):
+        M.check_netlist(bad)
+
+
+def test_the_two_channels_have_the_same_values(nl):
+    va, vb = M.values("a", None, 25.0, nl), M.values("b", None, 25.0, nl)
+    for ra, rb in zip(M.leg_refs("a"), M.leg_refs("b")):
+        assert va[ra] == vb[rb], (ra, rb)
+
+
+def test_gain_against_the_hand_calculation(nl):
+    typ = M.values("a", None, 25.0, nl)
+    for f, tol in ((1e5, 0.12), (2e5, 0.15)):             # the ideal amplifier of the hand method leaves 1/loop gain, 0.1 dB at 100 kHz
+        a = float(M.db(M.gain(typ, f, "a"))[0])
+        h = float(M.db(hand_gain(typ, f)))
+        assert abs(a - h) < tol, (f, a, h)
+    # the passband closed form: Rf / (Rin + Zs + 1/(j w Cdc)) shunted by 2 C13, with the V200 conversion, 15.7 dB
+    assert abs(float(M.db(M.gain(typ, 1e5, "a"))[0]) - 15.70) < 0.05
+
+
+def test_ltspice_agrees_with_the_analytic_model(sim, nl):
+    typ = M.values("a", None, 25.0, nl)
+    c = sim["corners"]["typ"]
+    f, g = np.array(c["f"]), np.array(c["gain_db"])
+    for fx, tol in ((1e5, 0.05), (1e6, 0.15), (2e6, 0.35)):     # the LTspice amplifier model has more poles than one
+        a = float(M.db(M.gain(typ, fx, "a"))[0])
+        l = float(np.interp(math.log10(fx), np.log10(f), g))
+        assert abs(a - l) < tol, (fx, a, l)
+    b = sim["corners"]["b"]
+    assert np.max(np.abs(np.array(b["gain_db"]) - g)) < 0.01      # channel B is the same circuit
+
+
+def test_corners_are_the_ends_of_the_tolerances(nl):
+    f = np.array([1e5])
+    env = M.envelope(f, "a", nl=nl)
+    (T_hi, c_hi), (T_lo, c_lo) = env["hi_at"][0], env["lo_at"][0]
+    hi, lo = dict(zip(M.GROUPS, c_hi)), dict(zip(M.GROUPS, c_lo))
+    # in the passband the gain is Rf / (Rin + ...): highest with Rf up and Rin down, and the reverse
+    assert (hi["rf"], hi["rin"]) == (1, -1) and (lo["rf"], lo["rin"]) == (-1, 1)
+    typ = float(M.db(M.gain(M.values("a", None, 25.0, nl), f, "a"))[0])
+    tol_f, tol_i = M.tolerance("R30", nl)[0], M.tolerance("R28", nl)[0]
+    bound = 20 * math.log10((1 + tol_f + 45e-6 * 100) / (1 - tol_i - 45e-6 * 100))   # rf/rin alone, tolerance and tempco over 45 K
+    assert env["hi_db"][0] - typ > bound * 0.5 and env["hi_db"][0] - typ < 3 * bound
+    assert env["lo_db"][0] < typ < env["hi_db"][0]
+    # brute force over the whole space: no combination beats the reported extremes
+    for _, c, g in M.envelope(f, "a", nl=nl, keep=True)["all"][::97]:
+        assert env["lo_db"][0] - 1e-9 <= g[0] <= env["hi_db"][0] + 1e-9
+
+
+def test_simulated_corners_bracket_the_typical_gain(chain):
+    for n, r in chain["probes"].items():
+        assert r["worst_lo_db"] <= r["typ_db"] <= r["worst_hi_db"], n
+
+
+def test_rolloff_and_the_corners_of_the_response(chain):
+    r = chain["response"]
+    assert 14e3 < r["f_minus3db_low_hz"] < 17e3          # high-pass: 1 / (2 pi (Rin + Zs) Cdc) with the shunt, about 15 kHz
+    hp = 1 / (2 * math.pi * (1000 + 36) * 10e-9)
+    assert 0.7 < r["f_minus3db_low_hz"] / hp < 1.4
+    assert 1.0e6 < r["f_minus3db_high_hz"] < 1.5e6
+    p = chain["probes"]
+    assert p["if_max"]["rolloff_typ_db"] < p["1 MHz"]["rolloff_typ_db"] < 0
+
+
+def test_source_impedance_is_one_model(chain):
+    c = chain["source_cases"]
+    this = next(x for x in c if x["case"].startswith("this model"))
+    assert abs(this["source_ohm"] - 1 / (1 / 49.9 + 1 / 127.5)) < 0.01
+    ideal = next(x for x in c if x["case"].startswith("ideal"))
+    # an ideal current source into the 49.9 ohm pull-up alone gives the lowest gain at every frequency
+    assert all(i < t for i, t in zip(ideal["gain_db"], this["gain_db"]))
+
+
+def test_common_mode_against_the_hand_value(chain, nl):
+    cm = chain["common_mode"]
+    for k in cm["sim_pin_cm_v"]:
+        assert abs(cm["sim_pin_cm_v"][k] - cm["hand_pin_cm_v"][k]) < 0.005, k
+    assert cm["limit_lo_v"] < cm["worst_lo_v"] and cm["worst_hi_v"] < cm["limit_hi_v"]
+
+
+def test_the_ltc2292_numbers_by_hand():
+    assert AN.lsb_v(2.0) == pytest.approx(2 / 4096)
+    s = AN.snr_dbfs(71.4, -1.0)
+    assert s == pytest.approx(72.4)
+    vfs, vn, dens = AN.noise_from_snr(2.0, s, 40e6)
+    assert vfs == pytest.approx(2.0 / 2 / math.sqrt(2))
+    assert vn == pytest.approx(vfs * 10 ** (-72.4 / 20))
+    assert dens == pytest.approx(vn / math.sqrt(20e6))
+
+
+def test_the_settling_judgement(chain):
+    # the linear part of the error (a gain and a delay) is removed; what is left is below half an LSB at the assumed switch resistance
+    assert chain["settled_half_lsb"]
+    s = {x["case"]: x for x in chain["settling"]}
+    assert s["keep"]["err_lsb_max"] < 1.0 and s["reset"]["err_lsb_max"] > s["keep"]["err_lsb_max"]
+
+
+def test_schematic_and_netlist_describe_the_same_circuit(nl):
+    typ = M.values("a", None, 25.0, nl)
+    el = M.elements("a", vals=typ)
+    asc, direc = M.parse_asc((AN_DIR / "sim" / "if_chain.asc").read_text())
+    assert asc == M.element_map(el)
+    assert direc == [".ac dec 100 1k 100Meg"]
+    # the netlist file: every line of the element list, in the same nodes and values
+    net = (AN_DIR / "sim" / "if_chain.net").read_text()
+    for e in el:
+        pre = e["name"] if e["kind"] != "V" or e["name"][0] == "V" else "V" + e["name"]
+        line = [l for l in net.splitlines() if l.split()[:1] == [pre]]
+        assert line, e["name"]
+        toks = line[0].split()
+        assert tuple(toks[1:1 + len(e["nodes"])]) == tuple(e["nodes"]), e["name"]
+        assert " ".join(toks[1 + len(e["nodes"]):]) == e["value"], e["name"]
+    assert net == M.netlist_text(el, [".ac dec 100 1k 100Meg"], "ana-04 IF chain AC bench, channel A, typical corner",
+                                 extra=[".options plotwinsize=0"])
+
+
+def test_kicad_refdes_name_the_schematic_parts(nl):
+    asc, _ = M.parse_asc((AN_DIR / "sim" / "if_chain.asc").read_text())
+    for ref in M.leg_refs("a"):
+        assert ref in asc, ref
+    assert {"XU45A", "XU45B"} <= set(asc)
+
+
+def test_the_committed_results_are_current():
+    for script in ("if_cases.py", "if_chain.py"):
+        r = subprocess.run([sys.executable, str(AN_DIR / script), "--check"], capture_output=True, text=True, cwd=ROOT)
+        assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_no_part_value_is_typed_into_the_model():
+    src = (AN_DIR / "if_model.py").read_text()
+    body = src.split("def elements")[1]
+    assert not re.search(r"\b(2\.2e-6|2\.2e-9|10e-9|10000\.0|49\.9)\b", body)
