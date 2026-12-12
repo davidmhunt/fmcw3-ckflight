@@ -526,3 +526,85 @@ def test_tone_landing_and_fold_back_by_hand(dcm):
     for f, v in zip(fb["f_hz"], (fb["vout_min_v"], 1.008, fb["vout_max_v"])):
         assert f == pytest.approx(min(1.25e6, v / (12.6 * 70e-9)), rel=2e-3)
     assert 1.0e6 < min(fb["f_hz"]) and max(fb["f_hz"]) <= 1.25e6
+
+
+# ---- step 5: headroom and the consistency of the band, the rate and the response -------------------------------------------------
+import headroom as HR  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def hrd():
+    return json.loads((AN_DIR / "sim" / "headroom.json").read_text())
+
+
+def test_headroom_json_is_current():
+    assert HR.main(["--check"]) == 0
+
+
+def test_full_scale_power_by_hand_from_the_ltspice_peak_gain(hrd, chain):
+    # second method: the LTspice peak gain (not the analytic model's) and the rx gain from rx_path.csv, worked out in watts by hand
+    rows = list(csv.DictReader((ROOT / "analysis" / "33_rf_chain" / "rx_path.csv").open()))
+    g_rx = float([r for r in rows if r["path"] == "rx_p2" and r["case"] == "typ"][0]["gain_to_mixer_output_db"])
+    g_if = chain["response"]["peak_db"]
+    v200_rms = 1.0 / math.sqrt(2) / 10 ** (g_if / 20)             # the rms V200 that puts 1 V peak at the pins
+    p_w = v200_rms ** 2 / 200 / 10 ** (g_rx / 10)
+    want = 10 * math.log10(p_w / 1e-3)
+    got = hrd["cases"]["typical"]["p_full_scale_dbm"]["%g" % hrd["if_gain_db"]["f_peak_hz"]]
+    assert got == pytest.approx(want, abs=0.15)
+    assert -34 < got < -31                                          # about -32 dBm at the antenna port
+    # the 0.163 V peak of V200 that step 1 found for full scale at 160 kHz is the same statement
+    assert math.sqrt(2) * v200_rms == pytest.approx(chain["swing_meta"]["v200_peak_fs_v"], rel=0.03)
+
+
+def test_worst_case_is_the_highest_gain_and_highest_tx(hrd):
+    t, w = hrd["cases"]["typical"], hrd["cases"]["worst over tolerance"]
+    assert w["tx_dbm"] > t["tx_dbm"] and w["rx_gain_to_mixer_output_db"] > t["rx_gain_to_mixer_output_db"]
+    for k in t["p_full_scale_dbm"]:
+        assert w["p_full_scale_dbm"][k] < t["p_full_scale_dbm"][k]      # full scale is reached by a weaker tone at the worst case
+    for k in t["leakage"]:
+        assert w["leakage"][k]["level_dbfs"] > t["leakage"][k]["level_dbfs"]
+
+
+def test_return_level_by_the_radar_equation_by_hand(hrd):
+    i = hrd["inputs"]
+    lam = 299792458.0 / 5.8e9
+    r = [x for x in hrd["cases"]["typical"]["returns"] if x["range_m"] == 10.0][0]
+    pr_w = 10 ** (hrd["cases"]["typical"]["tx_dbm"] / 10) * 1e-3 * (10 ** (i["antenna_gain_dbi"] / 10)) ** 2 * lam ** 2 * i["rcs_m2"] / ((4 * math.pi) ** 3 * 10.0 ** 4)
+    assert r["return_dbm"] == pytest.approx(10 * math.log10(pr_w / 1e-3), abs=0.01)
+    assert r["beat_hz"] == pytest.approx(2 * 10.0 * i["chirp_bandwidth_hz"] / (299792458.0 * i["ramp_s"]), rel=1e-9)
+    # the cross-section that reaches full scale puts the return exactly at 0 dBFS
+    assert r["headroom_db"] == pytest.approx(10 * math.log10(r["sigma_full_scale_m2"] / i["rcs_m2"]), abs=1e-6)
+
+
+def test_leakage_isolation_for_full_scale_is_consistent(hrd):
+    c = hrd["cases"]["worst over tolerance"]
+    for k, r in c["leakage"].items():
+        # level at the isolation of the target set and the isolation that gives 0 dBFS differ by exactly the level
+        assert r["isolation_for_full_scale_db"] - hrd["inputs"]["isolation_db"] == pytest.approx(r["level_dbfs"], abs=1e-6)
+    # at the as-built chirp the leakage beat is inside the analog pass band and overdrives the ADC by tens of dB (small signal)
+    assert c["leakage"]["as_built max"]["level_dbfs"] > 20 and c["leakage"]["as_built max"]["if_gain_db"] > 15
+
+
+def test_analytic_gain_agrees_with_ltspice_where_the_headroom_uses_it(hrd, chain):
+    at = hrd["if_gain_db"]["at"]
+    p = chain["probes"]
+    assert at["1e+06"]["typ"] == pytest.approx(p["1 MHz"]["typ_db"], abs=0.3)
+    assert at["2e+06"]["typ"] == pytest.approx(p["if_max"]["typ_db"], abs=0.5)
+    assert hrd["if_gain_db"]["peak_typ_db"] == pytest.approx(chain["response"]["peak_db"], abs=0.1)
+    # the envelope brackets the typical curve
+    for f, g in at.items():
+        assert g["lo"] <= g["typ"] + 1e-9 <= g["hi"] + 2e-9
+
+
+def test_consistency_figures_by_hand(hrd):
+    c = hrd["consistency"]
+    i = hrd["inputs"]
+    assert c["ramp"]["ramp_min_for_max_range_s"] == pytest.approx(2 * 1500 * i["chirp_bandwidth_hz"] / (299792458.0 * 2e6), rel=1e-9)
+    assert c["ramp"]["beat_over_if_max"] is True and c["ramp"]["range_at_if_max_m"] < 1500        # 1 ms ramp: 999 m for 2 MHz
+    assert c["required_rate"]["alias_limit_hz"] == 3e6 and c["required_rate"]["if_max_below_nyquist"]
+    assert c["as_built"]["if_max_below_nyquist"] is False and c["as_built"]["alias_limit_hz"] == 0.0
+    assert c["as_built"]["fir_highpass_above_if_min"] is True and 500e3 < c["as_built"]["fir_highpass_3db_hz"] < 560e3
+    # the analog response misses the plus or minus 1 dB flatness (a 2 dB window) over 20 kHz to if_max at every corner
+    for k in ("typ", "lo", "hi"):
+        assert c["flatness"][k]["spread_over_band_db"] > c["flatness_limit_db"]
+        assert c["flatness"][k]["spread_over_band_db"] >= c["flatness"][k]["gain_at_if_min_db"] - c["flatness"][k]["gain_at_if_max_db"]
