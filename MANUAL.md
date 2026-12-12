@@ -103,6 +103,11 @@ Convention: [`analysis/README.md`](analysis/README.md).
   netlist, at most 4 jobs, a printed estimate, `.meas` results and a short `.save` list; run under `./run --sim-batch`;
   `analysis/32_sequencing/simcache.py` is built on it) and `Constants` (datasheet constants with sheet and page, `lookup(name)`;
   `analysis/31_power/datasheet.py` is built on it). Tested by `tests/test_analysis_kit.py`.
+- `tools/new_analysis.py NN name [--out DIR] [--dry-run]` starts an analysis from the kit: it writes `analysis/NN_name/` (`run.py`
+  on `analysis_kit.Driver`, `review.yaml` with every section of `tools/deckkit.py` and a comment per field, `README.md` from
+  `analysis/RUNBOOK_TEMPLATE.md` with its "What if" section, `freshness.yaml`) and `tests/test_name.py` (stubs for the netlist
+  dependency and the second method, skipped until filled). It never overwrites and refuses a number already used. Tested by
+  `tests/test_new_analysis.py`.
 - `build_report.py` reads an analysis's `freshness.yaml` (data, inputs, check): stale data (an input whose sha256 differs from the record
   `freshness.sha256.json` written with the data, or no record, or a failing check; file dates are not compared, so a checkout or
   `touch` is no false alarm; the shared helper is `tools/freshness.py write|check ANALYSIS`, and an analysis's full run writes the
