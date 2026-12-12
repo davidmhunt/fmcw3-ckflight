@@ -115,6 +115,200 @@ def test_step1_input_ripple_charge_balance_by_hand():
     assert s["i1_a"] == pytest.approx(2 * s["iout_a"] * abs(__import__("math").sin(__import__("math").pi * d)) / __import__("math").pi, rel=1e-9)
 
 
+# ---- step 2: the paths -------------------------------------------------------------------------------------------------------
+PATHS_JSON = FOLDER / "sim" / "paths.json"
+
+
+@pytest.fixture(scope="module")
+def paths_mod():
+    for p in (ROOT / "analysis" / "31_power", ROOT / "analysis" / "20_adc_2rx_apply", FOLDER):
+        sys.path.insert(0, str(p))
+    import paths
+    return paths
+
+
+@pytest.fixture(scope="module")
+def result():
+    import json
+    return json.loads(PATHS_JSON.read_text())
+
+
+def test_step2_paths_depend_on_the_netlist(paths_mod):
+    """Each regulator, series part and tap the paths use is in the netlist export as the model expects; FB4's value and MPN differ."""
+    nl = _netlist()
+    assert paths_mod.check_expected() == []
+    expect = {"U20": "LP5907MFX-3.0/NOPB", "U39": "LP5907MFX-3.0/NOPB", "U21": "TPS7A4901DGNR", "U22": "LD39200DPUR",
+              "U24": "LD39200DPUR", "U25": "LD39200PU33R"}
+    for ref, mpn in expect.items():
+        assert nl.comps[ref]["mpn"] == mpn
+    for ref in ("FB1", "FB2", "FB3", "FB5", "FB6", "FB7", "FB8", "FB13"):
+        assert nl.comps[ref]["mpn"] == "BLM18PG181SN1D", ref
+    # the netlist's value field of FB4 says PG181; its MPN field (the part ordered) says KG221: the model follows the MPN
+    assert nl.comps["FB4"]["value"] == "BLM18PG181SN1D" and nl.comps["FB4"]["mpn"] == "BLM18KG221SN1D"
+    assert (nl.comps["L2"]["value"], nl.comps["L4"]["value"]) == ("0.6n", "0.6n")
+    for net, refs in {"Net-(U6-VDD)": {"U6", "Y2"}, "/fpga/adc/3V0": {"U8"}, "/3V3A": {"U1", "U45"}, "Net-(U10-VCC)": {"U10"},
+                      "/10V": {"U7"}, "/mixer/5VF": {"U29"}, "Net-(U14-VCC2)": {"U14"}}.items():
+        assert refs <= {r for r, _ in nl.nets[net]}, net
+
+
+def _bias_change(volts):
+    """DC-bias change of the 10 uF 0805 from the vendor curve file, interpolated here (not by the model's function)."""
+    import csv
+    rows = [(float(r["dc_volts"]), float(r["delta_c_percent"]) / 100) for r in csv.DictReader(open(ROOT / "analysis/31_power/dcbias_cl21a106.csv"))]
+    xs, ys = zip(*rows)
+    import numpy as np
+    return float(np.interp(volts, xs, ys))
+
+
+@pytest.mark.parametrize("path, tap, psrr_db", [("3V3A", "/3V3A", -41.0), ("ADC3V0", "/fpga/adc/3V0", -35.6)])
+def test_step2_one_path_attenuation_by_hand(result, path, tap, psrr_db):
+    """The typical tone at the switching frequency: the transfer impedance at the tap is the 3V8 bank's |ESR + j w ESL + 1 / (j w C)| times
+    the regulator's rejection at 1.1 MHz (LD39200 Fig. 17 reads -41 dB at 1 MHz and holds; LP5907 Fig. 5-20 reads -35.6 dB at 1.1 MHz)."""
+    import cmath
+    import math
+    p = result["paths"][path]
+    row = next(r for r in p["taps"][tap]["cases"]["typ"]["tones"] if r["n"] == 1)
+    f = row["f_hz"]
+    assert f == pytest.approx(1.1e6)
+    bank = p["lumps"]["/3V8"][0]
+    n = len(bank["refs"])
+    assert n == 8                                            # eight 10 uF parts on /3V8 in the netlist
+    c = n * 10e-6 * (1 + _bias_change(3.809))                # typical: the one curve part, at the typical 3V8 voltage
+    esr = math.sqrt(0.003 * 0.010) / n                       # typical ESR: the middle of the 3 to 10 mohm band, in parallel
+    esl = 1.5 * result["esl_h"]["lo"] / n                    # typical ESL: the middle of the two ends
+    z = abs(esr + 1j * 2 * cmath.pi * f * esl + 1 / (1j * 2 * cmath.pi * f * c))
+    assert row["z_ohm"] == pytest.approx(z * 10 ** (psrr_db / 20), rel=0.01)
+    assert row["level_v"] == pytest.approx(row["i_a"] * row["z_ohm"], rel=1e-9)
+
+
+def test_step2_bead_and_capacitor_resonance_frequency_by_hand(paths_mod, result):
+    """FB1 into the 1.2 uF behind it: the model's low-frequency inductance is the three inductors of the vendor file in series
+    (the parallel resistors short them), so f0 = 1 / (2 pi sqrt(L C)); the gain peak found on the grid is within one grid step."""
+    import math
+    import numpy as np
+    parts, _ports = paths_mod.read_subckt("murata/blm18pg181sn1d.mod")
+    l_low = sum(v for k, name, a, b, v in parts if k == "L")
+    nl = _netlist()
+    c = sum(paths_mod.B.netlist.farads(nl.comps[r]["value"]) for r in ("C1", "C12", "C17"))      # the three capacitors of Net-(U6-VDD)
+    f0 = 1 / (2 * math.pi * math.sqrt(l_low * c))
+    topo = paths_mod.topology("3V3D")
+    nom = dict(paths_mod.nominal_corner(topo))
+    grid = np.logspace(4.5, 6.5, 4001)
+    V, _ = paths_mod.solve(topo, [nom], grid)
+    r = np.abs(V["net_u6_vdd"][0] / V["3v3d"][0])
+    f_peak = grid[int(np.argmax(r))]
+    assert f_peak == pytest.approx(f0, rel=0.04)
+    # Q from the series resistance at f0: the DC resistance R4 and each R || L pair's series equivalent R X^2 / (R^2 + X^2), plus the ESR
+    w = 2 * math.pi * f0
+    r_ser = sum(v for k, name, a, b, v in parts if name == "R4")
+    for k, name, a, b, v in parts:
+        if k == "R" and name != "R4":
+            x = w * next(vv for kk, nn, aa, bb, vv in parts if kk == "L" and nn == "L" + name[1:])
+            r_ser += v * x * x / (v * v + x * x)
+    r_ser += nom["esr"] / 3                                  # three capacitor parts in parallel
+    q = math.sqrt(l_low / c) / r_ser
+    assert 20 * math.log10(r.max()) == pytest.approx(20 * math.log10(q), abs=2.5)
+
+
+def test_step2_fb4_resonance_is_answered_with_the_kg221_model(result):
+    r = next(x for x in result["paths"]["5V"]["resonance"] if x["bead"] == "FB4")
+    assert r["mpn"] == "BLM18KG221SN1D" and r["model"].endswith("blm18kg221sn1d.mod")
+    assert r["resonates"] is True and r["peak_gain_db"] > 6
+    assert r["band_peak_db"] <= r["peak_gain_db"]
+
+
+def test_step2_netlist_and_asc_describe_the_same_circuit(paths_mod):
+    for key in paths_mod.PATHS:
+        cir = (FOLDER / "sim" / f"paths_{key}.cir").read_text()
+        asc = (FOLDER / "sim" / f"paths_{key}.asc").read_text()
+        a, da = paths_mod.parse_cir(cir)
+        b, db = paths_mod.parse_asc(asc)
+        assert a.keys() == b.keys(), key
+        for name in a:
+            ka, na, va = a[name]
+            kb, nb, vb = b[name]
+            assert (ka, na) == (kb, nb), (key, name)
+            if ka in "VI":
+                assert va == vb
+            else:
+                assert va.split()[1:] == vb.split()[1:] and float(va.split()[0]) == pytest.approx(float(vb.split()[0]), rel=1e-5), (key, name)
+        assert da == db, key
+        topo = paths_mod.topology(key)
+        assert cir == paths_mod.netlist_text(topo, paths_mod.nominal_corner(topo), f"{key} typical corner"), key
+
+
+def test_step2_ltspice_agrees_with_the_nodal_solution(paths_mod, result):
+    """LTspice (paths_sim.py) against the numpy nodal solution at every frequency of its sweep, every tap, the typical and the worst
+    corners: within 0.6 % (0.05 dB) above a floor of 1 nV; and the LTspice runs are of the netlists the model writes now."""
+    import json
+    import numpy as np
+    sim = json.loads((FOLDER / "sim" / "paths_sim.json").read_text())
+    cases = json.loads((FOLDER / "sim" / "paths_cases.json").read_text())
+    assert sim["cases"].keys() == cases.keys() == result["sim_cases"].keys()
+    worst = 0.0
+    for name, sc in result["sim_cases"].items():
+        s = sim["cases"][name]
+        assert s["sha"] == paths_mod.sha(cases[name]) and not s["log_warn"]
+        topo = paths_mod.topology(sc["path"])
+        f = np.array(s["f_hz"])
+        V, _ = paths_mod.solve(topo, [sc["corner"]], f)
+        for node, w in s["nodes"].items():
+            node = node[2:-1]
+            if node not in V:
+                continue
+            h = np.array(w["re"]) + 1j * np.array(w["im"])
+            v = V[node][0]
+            # LTspice's linear solve has a floor near 1e-9 V (gmin, 1e-12 S): compare to 0.6 % (0.05 dB) of the value plus that floor
+            worst = max(worst, float(np.max(np.abs(h - v) / (1e-9 + 6e-3 * np.abs(v)))))
+    assert worst < 1.0, worst           # every point within 1 nV + 0.6 % of the nodal solution
+
+
+def test_step2_ideal_regulator_output_is_the_bound(paths_mod):
+    """An output resistance in the regulator can only lower the ripple that reaches a tap behind a bead (the model uses none)."""
+    import numpy as np
+    for key in ("3V0", "5V", "3V3D"):
+        topo = paths_mod.topology(key)
+        nom = paths_mod.nominal_corner(topo)
+        f = np.array([1.1e6, 2.2e6, 3.3e6])
+        base, _ = paths_mod.solve(topo, [nom], f)
+        for z in (0.01, 0.1, 1.0):
+            damped, _ = paths_mod.solve(topo, [dict(nom, zout=z)], f)
+            for tn in topo["taps"]:
+                if tn != topo["start"]:
+                    n = paths_mod.node_of(tn)
+                    assert np.all(np.abs(damped[n]) <= np.abs(base[n]) * (1 + 1e-9)), (key, tn, z)
+
+
+def test_step2_tied_bead_scale_is_the_worst_of_independent_scales(paths_mod, result):
+    """The beads of the 3V0 path take one scale per corner in the model; 300 random independent scales in the same range never give a
+    larger level at the gain blocks than the tied search (at the worst corner of the other flags)."""
+    import numpy as np
+    topo = paths_mod.topology("3V0")
+    tap = "Net-(U9-VCC)"
+    worst = result["paths"]["3V0"]["taps"][tap]["cases"]["ambient"]
+    src = paths_mod.load_sources()
+    freqs = np.array(sorted(set(sum((paths_mod.tone_freqs(src, topo, c) for c in paths_mod.CASES), []))))
+    orig = paths_mod.bead_elements
+    paths_mod.bead_elements = lambda ref, a, b, scale: orig(ref, a, b, scale[ref] if isinstance(scale, dict) else scale)
+    try:
+        rng = np.random.default_rng(5)
+        corners = [dict(worst["corner"], bead={r: float(rng.uniform(0.75, 1.25)) for r in ("FB3", "FB5", "FB6", "FB7", "FB8")})
+                   for _ in range(300)]
+        V, _ = paths_mod.solve(topo, corners, freqs)
+        lv, _ = paths_mod.levels(src, topo, "ambient", V[paths_mod.node_of(tap)], freqs)
+    finally:
+        paths_mod.bead_elements = orig
+    assert lv.max() <= worst["level_v"] * 1.001
+
+
+def test_step2_typical_is_below_every_worst_case_and_every_tap_has_all_four_cases(result):
+    for key, p in result["paths"].items():
+        for tn, tap in p["taps"].items():
+            v = [tap["cases"][c]["level_v"] for c in ("typ", "ambient", "local_typ", "local_worst")]
+            assert 0 < v[0] <= min(v[1:]) * (1 + 1e-9), (key, tn, v)         # the three worst cases need not be ordered: their tones differ
+            assert len(tap["tf_typ_db"]) == len(tap["tf_worst_db"]) == 101
+
+
 @pytest.mark.skip(reason="stub: a model input never comes from a stored output of the model itself")
 def test_no_input_is_typed_into_the_model():
     # search the model sources for the literals of the ambient, part values and constants that are read from the targets,

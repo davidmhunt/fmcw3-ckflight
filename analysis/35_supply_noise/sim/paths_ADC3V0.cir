@@ -1,0 +1,9 @@
+* ana-05 ADC3V0 typical corner
+* every R, L, C is named for the part it stands for; EREG is the regulator's supply-rejection curve
+C77x8 3v8 c77x8_a 5.02991e-05
+RC77x8 c77x8_a c77x8_b 0.000684653
+LC77x8 c77x8_b 0 6.65162e-11 Rser=0
+IINJ 0 3v8 AC 1
+EREG fpga_adc_3v0 0 FREQ {V(3v8)} = (1,-82,0) (1000,-82,0) (10000,-65,0) (100000,-60,0) (950000,-37,0) (1.1e+06,-35.6,0) (1.25e+06,-34.1,0) (2.2e+06,-24.9,0) (3.3e+06,-7.8,0) (4.4e+06,-11.7,0) (5.5e+06,-11.7,0) (5.72e+06,0,0) (1e+10,0,0)
+.ac dec 40 1k 100Meg
+.end

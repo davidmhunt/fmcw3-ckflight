@@ -1,0 +1,81 @@
+* ana-05 3V0 typical corner
+* every R, L, C is named for the part it stands for; EREG is the regulator's supply-rejection curve
+C77x8 3v8 c77x8_a 5.02991e-05
+RC77x8 c77x8_a c77x8_b 0.000684653
+LC77x8 c77x8_b 0 6.65162e-11 Rser=0
+IINJ 0 3v8 AC 1
+EREG 3v0 0 FREQ {V(3v8)} = (1,-82,0) (1000,-82,0) (10000,-65,0) (100000,-60,0) (950000,-37,0) (1.1e+06,-35.6,0) (1.25e+06,-34.1,0) (2.2e+06,-24.9,0) (3.3e+06,-7.8,0) (4.4e+06,-11.7,0) (5.5e+06,-11.7,0) (5.72e+06,0,0) (1e+10,0,0)
+C26x1 net_u10_vcc c26x1_a 7.37e-06
+RC26x1 c26x1_a c26x1_b 0.00547723
+LC26x1 c26x1_b 0 5.32129e-10 Rser=0
+C28x1 net_u10_vcc c28x1_a 1e-08
+RC28x1 c28x1_a c28x1_b 0.00547723
+LC28x1 c28x1_b 0 5.32129e-10 Rser=0
+C44x1 net_u9_vcc c44x1_a 1e-11
+RC44x1 c44x1_a c44x1_b 0.00547723
+LC44x1 c44x1_b 0 5.32129e-10 Rser=0
+C179x1 net_u9_vcc c179x1_a 1e-08
+RC179x1 c179x1_a c179x1_b 0.00547723
+LC179x1 c179x1_b 0 5.32129e-10 Rser=0
+C180x1 net_u9_vcc c180x1_a 1e-10
+RC180x1 c180x1_a c180x1_b 0.00547723
+LC180x1 c180x1_b 0 5.32129e-10 Rser=0
+C49x1 net_c49_pad1 c49x1_a 1e-07
+RC49x1 c49x1_a c49x1_b 0.00547723
+LC49x1 c49x1_b 0 5.32129e-10 Rser=0
+C53x1 net_u13_vcc c53x1_a 1e-11
+RC53x1 c53x1_a c53x1_b 0.00547723
+LC53x1 c53x1_b 0 5.32129e-10 Rser=0
+C206x1 net_u13_vcc c206x1_a 1e-08
+RC206x1 c206x1_a c206x1_b 0.00547723
+LC206x1 c206x1_b 0 5.32129e-10 Rser=0
+C213x1 net_u13_vcc c213x1_a 1e-10
+RC213x1 c213x1_a c213x1_b 0.00547723
+LC213x1 c213x1_b 0 5.32129e-10 Rser=0
+C58x1 net_c58_pad1 c58x1_a 1e-07
+RC58x1 c58x1_a c58x1_b 0.00547723
+LC58x1 c58x1_b 0 5.32129e-10 Rser=0
+RFB3_1 3v0 fb3_1 49.51
+LFB3_1 3v0 fb3_1 9.643e-07 Rser=0
+CFB3_1 3v0 fb3_2 5.236e-13
+RFB3_2 fb3_1 fb3_2 136.3
+LFB3_2 fb3_1 fb3_2 2.258e-07 Rser=0
+RFB3_3 fb3_2 fb3_3 41.88
+LFB3_3 fb3_2 fb3_3 2.175e-07 Rser=0
+RFB3_4 fb3_3 net_u10_vcc 0.055
+RFB5_1 3v0 fb5_1 49.51
+LFB5_1 3v0 fb5_1 9.643e-07 Rser=0
+CFB5_1 3v0 fb5_2 5.236e-13
+RFB5_2 fb5_1 fb5_2 136.3
+LFB5_2 fb5_1 fb5_2 2.258e-07 Rser=0
+RFB5_3 fb5_2 fb5_3 41.88
+LFB5_3 fb5_2 fb5_3 2.175e-07 Rser=0
+RFB5_4 fb5_3 net_u9_vcc 0.055
+RFB6_1 3v0 fb6_1 49.51
+LFB6_1 3v0 fb6_1 9.643e-07 Rser=0
+CFB6_1 3v0 fb6_2 5.236e-13
+RFB6_2 fb6_1 fb6_2 136.3
+LFB6_2 fb6_1 fb6_2 2.258e-07 Rser=0
+RFB6_3 fb6_2 fb6_3 41.88
+LFB6_3 fb6_2 fb6_3 2.175e-07 Rser=0
+RFB6_4 fb6_3 net_c49_pad1 0.055
+RFB7_1 3v0 fb7_1 49.51
+LFB7_1 3v0 fb7_1 9.643e-07 Rser=0
+CFB7_1 3v0 fb7_2 5.236e-13
+RFB7_2 fb7_1 fb7_2 136.3
+LFB7_2 fb7_1 fb7_2 2.258e-07 Rser=0
+RFB7_3 fb7_2 fb7_3 41.88
+LFB7_3 fb7_2 fb7_3 2.175e-07 Rser=0
+RFB7_4 fb7_3 net_u13_vcc 0.055
+RFB8_1 3v0 fb8_1 49.51
+LFB8_1 3v0 fb8_1 9.643e-07 Rser=0
+CFB8_1 3v0 fb8_2 5.236e-13
+RFB8_2 fb8_1 fb8_2 136.3
+LFB8_2 fb8_1 fb8_2 2.258e-07 Rser=0
+RFB8_3 fb8_2 fb8_3 41.88
+LFB8_3 fb8_2 fb8_3 2.175e-07 Rser=0
+RFB8_4 fb8_3 net_c58_pad1 0.055
+L2 net_c49_pad1 net_u11_vcc 6e-10 Rser=0
+L4 net_c58_pad1 net_u16_vcc 6e-10 Rser=0
+.ac dec 40 1k 100Meg
+.end
