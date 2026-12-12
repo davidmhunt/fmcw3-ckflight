@@ -1,0 +1,13 @@
+# Read by tools/build_report.py before it builds: the report and deck are not built from data older than what computes it.
+#
+# data:    the files the models write (the committed results the report and deck read)
+# inputs:  what they are computed from: the model sources, the datasheet constants, the targets and limits, the committed outputs of
+#          other analyses, the vendor files. The schematic is not listed: the netlist test and each model's --check catch a change.
+# check:   every model in memory, its own checks, and a comparison with the committed files; writes nothing.
+#          The fix for a stale answer is the one command `./run --native python3 analysis/35_supply_noise/run.py`, which rewrites the files.
+data: []
+inputs:
+  - ../targets/*.yaml
+  - ../../tools/limits.py
+  - ../../tools/targets.py
+check: python3 analysis/35_supply_noise/run.py --check

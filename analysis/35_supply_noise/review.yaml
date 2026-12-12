@@ -1,0 +1,105 @@
+# The review data of the 35_supply_noise deck (tools/deckkit.py builds deck.yaml from it, in the order of docs/design-review-decks.md).
+# Words and references to facts only. A number in prose is a {fact} (facts come from build/facts.json, written by this analysis's
+# facts step); a literal number is a constant under `facts:` or a phrase under `allow:` with its reason. A status is never typed:
+# it is derived from each check's result, limit and rule. Fill every section; delete the comments you have answered.
+title: "TITLE of the analysis: what it decides"          # the title slide
+board: 2-RX                                                # the board (the 1-RX is shelved)
+kicad: kicad                                               # the project the netlist and pictures come from
+
+status_rule: {tight: 3, unit: dB}                          # inside `tight` of a limit is Marginal; unit of the margins
+
+facts: {}                                                 # constants with no fact: {name: {value: "51", source: "datasheet id, page"}}
+allow: {}                                                 # phrases that keep a digit string: {"pin 9": "the part's pin name"}
+
+purpose:
+  title: "Purpose and scope of the REVIEW"                 # slide title
+  covers: "What the analysis covers, with the corners in words and facts."
+  not_covered: "What it does not cover, so nobody reads a gap as a pass."
+  sources: "analysis/35_supply_noise (runbook); docs/design-review-decks.md"   # the Sources line of the slide
+
+how:                                                       # three steps: how it was checked
+  steps:
+    - {head: "Read the board", lines: ["Parts and nets from the netlist", "Limits with their datasheet page"]}
+    - {head: "Model", lines: ["The model and its equations", "Its anchor that is not the model"]}
+    - {head: "Judge at the corners", lines: ["Typical, worst, worst with the local temperature"]}
+  sources: "analysis/35_supply_noise/README.md"
+
+system:                                                    # the system picture, with the findings coloured by status
+  title: "the subsystem, its levels and findings"
+  figure: system.png                                       # drawn by this analysis's figures step into build/
+  width: 12.6
+  bullet: "What the picture shows; the numbers are the rows of the bottom line (slide @@bottom@@)."
+  sources: "the data files the figure reads"
+
+corners:                                                   # the corner table: every varied parameter, its range, its source
+  - {parameter: "NAME", range: "LOW to HIGH, as facts", source: "datasheet, page", used_in: "checks that use it"}
+worst_combination: "which combination of the corners forms the worst case, and that it is found, not assumed"   # the combination that forms the worst case
+corners_sources: "the data files"   # Sources line of the corner slide
+
+anchors:                                                   # every headline compared with something that is not the model
+  - {model: "MODEL", anchor: "the upstream board, a vendor evaluation figure or a limiting case", how_close: "how near, as facts", settles: "the bench reading that settles it"}
+anchor_note: "What no anchor can show, and where the bring-up list names the reading."   # the note under the anchor table
+anchor_sources: "the data files"   # Sources line of the anchor slide
+
+evaluations:                                               # one Methods group per model, simulation or audit ("Method N: name")
+  - key: method1                                           # reference as @@m.method1@@
+    name: "Name"                                           # one or two words
+    about: "what it computes, one line"
+    question: "The question this evaluation answers."
+    method: "What was done, in words."
+    parts: "The refdes the model stands for (drawn highlighted in the picture)."
+    inputs: "Where each input comes from (netlist, datasheet, target)."
+    conditions: "The corners the evaluation runs at."
+    limits: "The range of validity of the model."
+    picture: {file: method1_sch.png, caption: "The sheet it comes from", sch_crop: null}   # sch_crop or board: what to draw
+    sources: "files"
+    diagram: {figure: method1_model.png, title: "The circuit or calculation", bullets: ["what each part of the diagram stands for"]}
+    figures:                                               # result slides: a figure or a table each
+      - {title: "Result", figure: method1_result.png, bullets: ["the reading"]}
+    run:                                                   # how to run it and view the results
+      - {head: "Run it", cmd: "./run --native python3 analysis/35_supply_noise/run.py --show", why: "prints the result table"}
+    test: {head: "Check the headline", cmd: "./run uv run pytest tests/test_NAME.py -q", why: "against a second method"}
+    run_sources: "files"
+
+checks:                                                    # one item slide per check; the status is derived
+  - id: check1                                             # reference as @@check1@@
+    item: "Item in words"
+    requirement: "the requirement it checks (number from docs/requirements.md)"
+    rule: margin                                           # margin | choice | unpublished | information
+    title: "Slide title: the answer first"
+    finding: "What was found."
+    why: "What it costs the radar."
+    result: {typ: FACT, worst: FACT, worst_temp: FACT}     # the three cases, as fact names
+    limit: {fact: FACT, type: min, unit: dB, kind: "the requirement | absolute maximum | recommended operating range", source: "where the limit is written"}
+    margin: {uncertainty: FACT}                           # a headline is not quoted finer than its uncertainty
+    method: method1                                        # the evaluation key
+    figure: check1.png
+    caption: "caption"
+    options: [{text: "an option", cost: "what it costs"}]
+    recommendation: "what to do"
+    sources: "files"
+    bottom: {title: "Row of the bottom line", number: "{FACT} dB", consequence: "what it means for the radar"}
+
+# the checks that meet their limits, one table slide (title, number of items, what depends on them, note, Sources line)
+rest: {title: "The rest meets its limits", number: "{FACT} items", dependents: "none", note: "each is a worst-case figure", sources: "files"}
+
+decisions_per: 6                                           # decisions per slide of the decision table
+decisions:                                                 # what the user must decide
+  - id: key
+    check: check1
+    question: "The decision, as a question."
+    options: [{text: "option", cost: "cost", consequence: "consequence"}]
+    recommendation: "your recommendation"
+    gate: "what it blocks"
+decisions_sources: "files"   # Sources line of the decision table
+
+risks:                                                     # what the analysis cannot show: each is a row of docs/findings.md
+  - {item: "what cannot be shown", check: check1, owner: "who", closes: "the bench measurement or data that settles it"}
+risks_sources: "docs/findings.md"   # Sources line of the risk table
+
+backup:                                                    # full tables and figures after the deck's How to reproduce
+  - {key: table1, title: "Full table", table: build/table1.csv, widths: [3, 3, 3], size: 11, sources: "files"}
+reproduce:                                                 # the commands of the runbook, in order
+  - {head: "Rebuild everything", cmd: "./run --native python3 analysis/35_supply_noise/run.py", why: "writes the data"}
+  - {head: "Build the deck", cmd: "./run tools/build_report.py analysis/35_supply_noise", why: "report and deck"}
+reproduce_sources: "analysis/35_supply_noise/README.md"   # Sources line of the How to reproduce slide
