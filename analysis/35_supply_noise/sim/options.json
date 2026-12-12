@@ -620,27 +620,27 @@
     "cases": {
      "ambient": {
       "f_hz": 1250000.0,
-      "level_v": 0.0067850829284747,
-      "margin_db": -96.135134329063,
-      "sideband_dbc": -2.736566319863,
-      "spur_antenna_dbm": -33.762052865167,
-      "spur_dbfs": 3.3440850451274
+      "level_v": 0.00041693588778534,
+      "margin_db": -65.327852891543,
+      "sideband_dbc": -35.098640279692,
+      "spur_antenna_dbm": -64.569334302687,
+      "spur_dbfs": -27.463196392393
      },
      "local_worst": {
       "f_hz": 1250000.0,
-      "level_v": 0.0068162313080886,
-      "margin_db": -96.205387335585,
-      "sideband_dbc": -2.6316441080675,
-      "spur_antenna_dbm": -33.691799858645,
-      "spur_dbfs": 3.5658977287599
+      "level_v": 0.00042031437228076,
+      "margin_db": -65.39795225757,
+      "sideband_dbc": -35.028519197126,
+      "spur_antenna_dbm": -64.49923493666,
+      "spur_dbfs": -27.241537349255
      },
      "typ": {
       "f_hz": 1100000.0,
-      "level_v": 0.0013247339753611,
-      "margin_db": -31.742500198471,
-      "sideband_dbc": -39.374719287822,
-      "spur_antenna_dbm": -98.154686995759,
-      "spur_dbfs": -68.113852641727
+      "level_v": 0.00013556497137219,
+      "margin_db": -16.429145820693,
+      "sideband_dbc": -54.688560401827,
+      "spur_antenna_dbm": -113.46804137354,
+      "spur_dbfs": -83.427207019505
      }
     },
     "curve": "ti-tps7a49-datasheet Fig. 18 p9",
@@ -651,11 +651,11 @@
     ],
     "noise_phase_dbc": {
      "typ": -66.804057880497,
-     "worst": -43.973901119667
+     "worst": -56.973901119667
     },
     "noise_phase_rms_rad": {
      "typ": 0.0004568746966822,
-     "worst": 0.0063285606133016
+     "worst": 0.0014167882421709
     },
     "noise_src": "ti-tps7a49-datasheet p6: 21.15 uVrms, 10 Hz to 100 kHz, 5 V out, CNR = CFF = 10 nF",
     "noise_v_rms": 2.115e-05,
@@ -669,31 +669,31 @@
     },
     "cases": {
      "ambient": {
-      "delta_db": 5.3903595255632,
-      "f_hz": 1250000.0,
-      "level_v": 0.012620400475502,
-      "margin_db": -101.5487892351,
-      "sideband_dbc": 14.317030825682,
-      "spur_antenna_dbm": -28.348397959133,
-      "spur_dbfs": 8.7577399511615
+      "delta_db": 6.9369005217413,
+      "f_hz": 1100000.0,
+      "level_v": 0.00092664695879935,
+      "margin_db": -70.765425471604,
+      "sideband_dbc": -28.20106892246,
+      "spur_antenna_dbm": -59.131761722626,
+      "spur_dbfs": -21.334271142879
      },
      "local_worst": {
-      "delta_db": 5.3903595255632,
-      "f_hz": 1250000.0,
-      "level_v": 0.012678337132877,
-      "margin_db": -101.61942286311,
-      "sideband_dbc": 15.120654062289,
-      "spur_antenna_dbm": -28.277764331115,
-      "spur_dbfs": 8.9799332562893
+      "delta_db": 6.9369005217414,
+      "f_hz": 1100000.0,
+      "level_v": 0.00093415569689255,
+      "margin_db": -70.835525156634,
+      "sideband_dbc": -28.130862775957,
+      "spur_antenna_dbm": -59.061662037596,
+      "spur_dbfs": -21.107814157686
      },
      "typ": {
-      "delta_db": 5.3124823812505,
+      "delta_db": 5.3124823812506,
       "f_hz": 1100000.0,
-      "level_v": 0.0024420401154852,
-      "margin_db": -37.054982637172,
-      "sideband_dbc": -34.061033981565,
-      "spur_antenna_dbm": -92.842204557058,
-      "spur_dbfs": -62.801370203026
+      "level_v": 0.00024990307828049,
+      "margin_db": -21.741628203634,
+      "sideband_dbc": -49.376042636007,
+      "spur_antenna_dbm": -108.1555589906,
+      "spur_dbfs": -78.114724636564
      }
     },
     "curve": "ti-lp2985-datasheet Fig. 5-18 p10 and Figs. 5-20, 5-22, 5-24 p11 (legacy chip, 5 V to 3.3 V, lowest load curve), +-3 dB read, +1 dB for the fall at the graph's end; the board runs 12 V to 10 V at 2 mA (not the graph's)",
@@ -704,11 +704,11 @@
     ],
     "noise_phase_dbc": {
      "typ": -63.768499882588,
-     "worst": -40.938343121758
+     "worst": -53.938343121758
     },
     "noise_phase_rms_rad": {
      "typ": 0.000648,
-     "worst": 0.008976
+     "worst": 0.0020094760939789
     },
     "noise_src": "ti-lp2985-datasheet p7: 30 uVrms, 300 Hz to 50 kHz, legacy chip, 3.3 V out, 10 nF bypass, 2.2 uF",
     "noise_v_rms": 3e-05,

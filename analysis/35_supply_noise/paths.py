@@ -16,8 +16,11 @@ tests/test_supply_noise.py compares each with the netlist export):
 
 The source. For a buck path the rail node carries the buck's output capacitors (every capacitor of the net, derated) and a current
 source injects 1 A (`IINJ`); the result at a tap is a transfer impedance
-(ohm, V per A of ripple current) that step 1's harmonic currents multiply. For the 12 V path the source is a voltage, the tones of
-`sim/sources.json` (input_12v), and the result is a gain.
+(ohm, V per A of ripple current) that step 1's harmonic currents multiply. For the 12 V path the source is the same: a current (the input-current fundamental of each buck at each frequency of
+its range, `sim/sources.json` input_12v `currents`) injected into the /power/12V node, which carries every capacitor the netlist puts on that net
+(derated, ESR and ESL, at the tolerance corner), and the result at the tap is a transfer impedance. The model value therefore includes
+the node's whole capacitance; `level_bound_v` of a tone row is the ripple of the local capacitors only (sources.py `v1_local_v`) carried the
+same way to the tap: an upper bound that holds if the layout isolates those capacitors from the rest of the node.
 
 The regulator. U20, U39 (LP5907), U22, U24, U25 (LD39200) and U21 (TPS7A4901) are an ideal voltage source, the input rail through the
 sheet's supply-rejection curve (a frequency-dependent gain, LTspice `E ... FREQ`), with the output capacitors of the sheet's own
@@ -279,6 +282,8 @@ def rail_voltage(net, topo):
     if net == topo["rail_net"] and topo["rail"] in B.OUT_NET:
         v = B.vout_corners(topo["rail"], "local_worst")
         return v["max"], v["typ"]
+    if net == topo["rail_net"]:                         # the 12 V input node: the input range of the requirements
+        return B.VIN_MAX, B.VIN_TYP
     v = RG.vout_corners(topo["reg"], "local_worst")
     return v["max"], v["typ"]
 
@@ -306,8 +311,7 @@ def _lumps(net, topo):
 
 def corner_space(topo):
     """The independent flags of a path: the cap nets (3 states each), ESR, ESL (2), bead scale (3), regulator curve (2)."""
-    cap_nets = ([topo["rail_net"]] if topo["rail"] in B.OUT_NET else []) + [n for n in topo["order"] if shunt_caps(n) and
-                                                                           (n != topo["start"])]
+    cap_nets = [topo["rail_net"]] + [n for n in topo["order"] if shunt_caps(n) and (n != topo["start"])]
     return cap_nets
 
 
@@ -327,11 +331,8 @@ def elements(topo, corner):
             add("L" + name, "L", m2, "0", esl / n, ",".join(refs))
 
     rail_node = node_of(topo["in_net"])
-    if topo["rail"] in B.OUT_NET:                       # a buck: its bank on the net, a current injected into it
-        lump_set(topo["rail_net"], "bank")
-        add("IINJ", "I", "0", rail_node, "AC 1", "injection")
-    else:                                               # the 12 V input: a voltage
-        add("VSRC", "V", rail_node, "0", "AC 1", "12 V tones")
+    lump_set(topo["rail_net"], "bank")                  # a buck, or the 12 V node: its bank on the net, a current injected into it
+    add("IINJ", "I", "0", rail_node, "AC 1", "injection")
     zout = corner.get("zout", 0.0)
     out_node = node_of(topo["start"])
     if zout > 0:                                        # a what-if: the regulator's output resistance and the capacitors at its pin
@@ -422,8 +423,9 @@ def load_sources():
 
 
 def tone_set(src, topo, case):
-    """[(fundamental Hz, {n: current A})] for a buck path (the worst points of the case at the three nominal frequencies), or
-    [(fsw Hz, v1 V, label)] for the 12 V path."""
+    """[(fundamental Hz, {n: current A}, source label, row of the source)] of a path: for a buck the worst points of the case at the three
+    nominal frequencies (harmonics 1 to 5); for the 12 V node the input-current fundamental of each converter at each frequency of its range
+    (sources.py `currents`; one frequency per row: source, path and effect are evaluated at the same one)."""
     out = []
     if topo["rail"] in B.OUT_NET:
         c = src["rails"][topo["rail"]]["cases"][case]
@@ -434,63 +436,58 @@ def tone_set(src, topo, case):
             for k in kinds:
                 f = src["fsw_hz"][k]
                 di = pt["di_pp_a"] * pt["f_hz"] / f
-                out.append((f, {n: S.current_harmonic(di, pt["duty"], n) for n in HARMONICS}))
+                out.append((f, {n: S.current_harmonic(di, pt["duty"], n) for n in HARMONICS}, None, None))
     else:
-        for ref, t in src["input_12v"]["cases"][case]["tones"].items():
-            kinds = ("typ",) if case == "typ" else ("min", "typ", "max")
-            out.append(([src["fsw_hz"][k] for k in kinds], t["v1_v"], ref))
+        for ref, rows in src["input_12v"]["cases"][case]["currents"].items():
+            for r in rows:
+                out.append((r["f_hz"], {1: r["i1_a"]}, ref, r))
     return out
+
+
+def harmonics(topo):
+    """The harmonics of each tone that are evaluated: five for a buck output, the fundamental of the input current for the 12 V node."""
+    return HARMONICS if topo["rail"] in B.OUT_NET else (1,)
 
 
 def tone_freqs(src, topo, case):
     """Every frequency at which the tones of the case are evaluated."""
     f = set()
     for t in tone_set(src, topo, case):
-        if topo["rail"] in B.OUT_NET:
-            f |= {n * t[0] for n in HARMONICS}
-        else:
-            f |= set(t[0])
+        f |= {n * t[0] for n in harmonics(topo)}
     return sorted(f)
 
 
 def levels(src, topo, case, H, freqs):
-    """Level at a tap for every corner, V peak: `H` (corners, freqs) the transfer from the source node (1 V) to the tap, `freqs` the
-    frequencies of H. Returns the level per corner and the per-tone detail of the corner with the largest."""
+    """Level at a tap for every corner, V peak: `H` (corners, freqs) the transfer impedance from the injection node (1 A) to the tap,
+    `freqs` the frequencies of H. The largest single tone (source and path at the same frequency). Returns the level per corner and the
+    tones."""
     fi = {round(f, 3): i for i, f in enumerate(freqs)}
-    tones = tone_set(src, topo, case)
     best = None
-    tot = np.zeros(H.shape[0])
     detail = []
-    if topo["rail"] in B.OUT_NET:
-        for f0, ih in tones:
-            lv = np.max([ih[n] * np.abs(H[:, fi[round(n * f0, 3)]]) * RINJ for n in HARMONICS], axis=0)
-            if best is None:
-                best = lv
-            best = np.maximum(best, lv)
-            detail.append((f0, ih))
-        return best, detail
-    per_ref = {}
-    for fl, v1, ref in tones:
-        lv = np.max([v1 * np.abs(H[:, fi[round(f, 3)]]) for f in fl], axis=0)
-        per_ref[ref] = lv
-    return sum(per_ref.values()), per_ref
+    for f0, ih, _ref, _row in tone_set(src, topo, case):
+        lv = np.max([ih[n] * np.abs(H[:, fi[round(n * f0, 3)]]) * RINJ for n in harmonics(topo)], axis=0)
+        best = lv if best is None else np.maximum(best, lv)
+        detail.append((f0, ih))
+    return best, detail
 
 
-def tone_table(src, topo, case, Hc, freqs, psrr_state):
-    """The per-tone levels of one corner (Hc: (freqs,)): the table the report reads."""
+def tone_table(src, topo, case, Hc, freqs, psrr_state, Hr=None):
+    """The per-tone levels of one corner (Hc: (freqs,), the transfer impedance to the tap): the table the report reads. For the 12 V node
+    `Hr` is the same solution at the injection node itself: each row then also gives the ripple on the node (current x |Hr|, every capacitor
+    of the net), the gain from the node to the tap, and `level_bound_v`, the ripple of the local capacitors only (sources.py v1_local_v)
+    carried to the tap by that gain: the upper bound that holds if the layout isolates those capacitors from the rest of the node."""
     fi = {round(f, 3): i for i, f in enumerate(freqs)}
     rows = []
-    if topo["rail"] in B.OUT_NET:
-        for f0, ih in tone_set(src, topo, case):
-            for n in HARMONICS:
-                f = n * f0
-                rows.append(dict(n=n, f_hz=f, i_a=ih[n], z_ohm=abs(Hc[fi[round(f, 3)]]) * RINJ,
-                                 level_v=ih[n] * abs(Hc[fi[round(f, 3)]]) * RINJ))
-    else:
-        for fl, v1, ref in tone_set(src, topo, case):
-            for f in fl:
-                rows.append(dict(source=ref, f_hz=f, v_in_v=v1, gain_db=20 * math.log10(abs(Hc[fi[round(f, 3)]])),
-                                 level_v=v1 * abs(Hc[fi[round(f, 3)]])))
+    for f0, ih, ref, srow in tone_set(src, topo, case):
+        for n in harmonics(topo):
+            f = n * f0
+            i = fi[round(f, 3)]
+            r = dict(n=n, f_hz=f, i_a=ih[n], z_ohm=abs(Hc[i]) * RINJ, level_v=ih[n] * abs(Hc[i]) * RINJ)
+            if ref is not None:
+                g = abs(Hc[i] / Hr[i])
+                r.update(source=ref, z_node_ohm=abs(Hr[i]) * RINJ, v_node_v=ih[n] * abs(Hr[i]) * RINJ, gain_db=20 * math.log10(g),
+                         v_local_bound_v=srow["v1_local_v"], level_bound_v=srow["v1_local_v"] * g)
+            rows.append(r)
     return rows
 
 
@@ -505,14 +502,9 @@ def tone_total(src, topo, case, H, freqs):
     inside the graph and agree beyond it) are told apart by this: the corner that is worse at the other tones is the worse corner."""
     fi = {round(f, 3): i for i, f in enumerate(freqs)}
     tot = np.zeros(H.shape[0])
-    if topo["rail"] in B.OUT_NET:
-        for f0, ih in tone_set(src, topo, case):
-            for n in HARMONICS:
-                tot = tot + ih[n] * np.abs(H[:, fi[round(n * f0, 3)]]) * RINJ
-    else:
-        for fl, v1, ref in tone_set(src, topo, case):
-            for f in fl:
-                tot = tot + v1 * np.abs(H[:, fi[round(f, 3)]])
+    for f0, ih, _ref, _row in tone_set(src, topo, case):
+        for n in harmonics(topo):
+            tot = tot + ih[n] * np.abs(H[:, fi[round(n * f0, 3)]]) * RINJ
     return tot
 
 
@@ -714,6 +706,14 @@ def check_expected():
             bad.append(f"{p['reg']}: MPN {NL.comps[p['reg']]['mpn']!r} differs from analysis 31's {reg['mpn']!r}")
         if not t["taps"]:
             bad.append(f"{key}: no integrated circuit on any net of the path")
+        if p["rail"] not in B.OUT_NET:                  # the 12 V node: every capacitor the netlist puts on it is in the model (and no other)
+            have = {r: NL.comps[r]["value"] for r, _m, _c in shunt_caps(t["rail_net"])}
+            if have != S.I12.EXPECTED_RAIL_CAPS:
+                bad.append(f"{key}: capacitors to ground on {t['rail_net']}: {sorted(have.items())} differ from analysis 31's "
+                           f"{sorted(S.I12.EXPECTED_RAIL_CAPS.items())}")
+            lumped = sorted(r for _n, refs, _m, _s in lumps(t["rail_net"], t) for r in refs)
+            if lumped != sorted(have):
+                bad.append(f"{key}: the model's capacitor lumps {lumped} are not the netlist's {sorted(have)} on {t['rail_net']}")
     return bad
 
 
@@ -756,8 +756,10 @@ def build_path(key, src):
             Hs[tn].append(V[node_of(tn)])
     Hs = {tn: np.concatenate(v, axis=0) for tn, v in Hs.items()}
     Vn, _ = solve(topo, [nom], freqs)
-    sc = RINJ if topo["rail"] in B.OUT_NET else 1.0
-    unit = "ohm (V per A of ripple current)" if topo["rail"] in B.OUT_NET else "V/V"
+    is_buck = topo["rail"] in B.OUT_NET
+    rail_n = node_of(topo["rail_net"])
+    sc = RINJ
+    unit = "ohm (V per A of ripple current)" if is_buck else "ohm (V per A of input current); tf_*_db are V/V from the 12 V node"
     tap_best = {}
     for tn, ics in taps.items():
         Hn = Vn[node_of(tn)][0]
@@ -766,6 +768,7 @@ def build_path(key, src):
             if case == "typ":
                 lv, _d = levels(src, topo, case, Hn[None, :], freqs)
                 k, Hc, corner = 0, Hn, nom
+                Hr = Vn[rail_n][0]
             else:
                 lv, _d = levels(src, topo, case, Hs[tn], freqs)
                 order_ = rank(lv, tone_total(src, topo, case, Hs[tn], freqs))
@@ -775,18 +778,21 @@ def build_path(key, src):
                 tap_best.setdefault(tn, corner)
                 Vc, _ = solve(topo, [corner], freqs)
                 Hc = Vc[node_of(tn)][0]
+                Hr = Vc[rail_n][0]
                 lv, k = np.array([_lv]), 0
-            rows = tone_table(src, topo, case, Hc, freqs, corner["psrr"])
+            rows = tone_table(src, topo, case, Hc, freqs, corner["psrr"], Hr)
             tap["cases"][case] = dict(level_v=float(lv[k]), corner=corner, corner_index=k, tones=rows,
                                       beyond_curve=[r["f_hz"] for r in rows if beyond_curve(topo, r["f_hz"])])
         res["taps"][tn] = tap
     res["resonance"], grid = resonance(topo, corners, nom, {tn: t["cases"]["ambient"]["corner"] for tn, t in res["taps"].items()})
     for tn, tap in res["taps"].items():
         g = grid
-        tap["tf_typ_db"] = [round(20 * math.log10(abs(x) * sc), 3) for x in g["nom"][node_of(tn)]]
-        tap["tf_worst_db"] = [round(20 * math.log10(abs(x) * sc), 3) for x in g["worst"][tn][node_of(tn)]]
-        tap["tf_tied_max_db"] = [round(float(x), 3) for x in 20 * np.log10(np.max(np.abs(g["tied"][node_of(tn)]), axis=0) * sc)]
-        tap["tf_tied_min_db"] = [round(float(x), 3) for x in 20 * np.log10(np.min(np.abs(g["tied"][node_of(tn)]), axis=0) * sc)]
+        one = lambda d: 1.0 if is_buck else d[rail_n]        # noqa: E731  the 12 V path's plot is the gain from its node to the tap
+        nn = node_of(tn)
+        tap["tf_typ_db"] = [round(20 * math.log10(abs(x) * sc), 3) for x in g["nom"][nn] / one(g["nom"])]
+        tap["tf_worst_db"] = [round(20 * math.log10(abs(x) * sc), 3) for x in g["worst"][tn][nn] / one(g["worst"][tn])]
+        tap["tf_tied_max_db"] = [round(float(x), 3) for x in 20 * np.log10(np.max(np.abs(g["tied"][nn] / one(g["tied"])), axis=0) * sc)]
+        tap["tf_tied_min_db"] = [round(float(x), 3) for x in 20 * np.log10(np.min(np.abs(g["tied"][nn] / one(g["tied"])), axis=0) * sc)]
     sim_cases = {}
     cases = {"typ": nom}
     for tn in taps:

@@ -89,12 +89,12 @@
    "effect": "tune",
    "f_hz": 1100000.0,
    "in_if_band": true,
-   "level_dbfs": -68.113852641727,
-   "level_dbm": -98.154686995759,
+   "level_dbfs": -83.427207019505,
+   "level_dbm": -113.46804137354,
    "limit": "spur_limit_dbm",
    "limit_dbm": null,
    "limit_status": "open",
-   "margin_db": -31.742500198469,
+   "margin_db": -16.429145820691,
    "reference_floor_dbm": -129.89718719423,
    "text": "tune-line ripple, spur in the IF band",
    "verdict": "above the reference floor"
@@ -104,12 +104,12 @@
    "effect": "tune",
    "f_hz": 1250000.0,
    "in_if_band": true,
-   "level_dbfs": 3.3440850451274,
-   "level_dbm": -33.762052865167,
+   "level_dbfs": -27.463196392393,
+   "level_dbm": -64.569334302687,
    "limit": "spur_limit_dbm",
    "limit_dbm": null,
    "limit_status": "open",
-   "margin_db": -96.135134329061,
+   "margin_db": -65.327852891541,
    "reference_floor_dbm": -129.89718719423,
    "text": "tune-line ripple, spur in the IF band",
    "verdict": "above the reference floor"
@@ -119,12 +119,12 @@
    "effect": "tune",
    "f_hz": 1250000.0,
    "in_if_band": true,
-   "level_dbfs": 3.5658977287599,
-   "level_dbm": -33.691799858645,
+   "level_dbfs": -27.241537349255,
+   "level_dbm": -64.49923493666,
    "limit": "spur_limit_dbm",
    "limit_dbm": null,
    "limit_status": "open",
-   "margin_db": -96.205387335583,
+   "margin_db": -65.397952257568,
    "reference_floor_dbm": -129.89718719423,
    "text": "tune-line ripple, spur in the IF band",
    "verdict": "above the reference floor"
@@ -239,30 +239,30 @@
    "effect": "ifamp",
    "f_hz": 1900000.0,
    "in_if_band": true,
-   "level_dbfs": -90.941038810236,
-   "level_dbm": -123.94677272118,
+   "level_dbfs": -113.81409479304,
+   "level_dbm": -146.81982870399,
    "limit": "spur_limit_dbm",
    "limit_dbm": null,
    "limit_status": "open",
-   "margin_db": -5.9504144730433,
+   "margin_db": 16.922641509758,
    "reference_floor_dbm": -129.89718719423,
    "text": "IF amplifier supply ripple",
-   "verdict": "above the reference floor"
+   "verdict": "below the reference floor"
   },
   {
    "case": "local_worst",
    "effect": "ifamp",
    "f_hz": 1900000.0,
    "in_if_band": true,
-   "level_dbfs": -91.051941968567,
-   "level_dbm": -124.20196013543,
+   "level_dbfs": -113.92499795137,
+   "level_dbm": -147.07501611823,
    "limit": "spur_limit_dbm",
    "limit_dbm": null,
    "limit_status": "open",
-   "margin_db": -5.6952270587997,
+   "margin_db": 17.177828924002,
    "reference_floor_dbm": -129.89718719423,
    "text": "IF amplifier supply ripple",
-   "verdict": "above the reference floor"
+   "verdict": "below the reference floor"
   },
   {
    "case": "typ",
@@ -315,44 +315,44 @@
   "10V": {
    "taps": {
     "/10V": {
-     "nominal_v": 0.0048034708559105,
+     "nominal_v": 0.00019271846434695,
      "refs": [
       "U7"
      ],
-     "step2_worst_db": 3.0,
-     "step2_worst_v": 0.0067850829284747,
+     "step2_worst_db": 6.7029190456016,
+     "step2_worst_v": 0.00041693588778534,
      "variants": {
       "ESL at its lower end": {
-       "delta_db": 0.0,
-       "level_v": 0.0048034708559105
+       "delta_db": 0.11813910357321,
+       "level_v": 0.00019535758664297
       },
       "ESL at its upper end": {
-       "delta_db": 0.0,
-       "level_v": 0.0048034708559105
+       "delta_db": -0.10238793576712,
+       "level_v": 0.00019046006560723
       },
       "ESR at its lower end": {
-       "delta_db": 0.0,
-       "level_v": 0.0048034708559105
+       "delta_db": -0.011709429560516,
+       "level_v": 0.00019245883603184
       },
       "ESR at its upper end": {
-       "delta_db": 0.0,
-       "level_v": 0.0048034708559105
+       "delta_db": 0.038788364269456,
+       "level_v": 0.00019358100694956
       },
       "capacitors at maximum": {
-       "delta_db": 0.0,
-       "level_v": 0.0048034708559105
+       "delta_db": -16.789385880238,
+       "level_v": 2.789035436996e-05
       },
       "capacitors at minimum": {
-       "delta_db": 0.0,
-       "level_v": 0.0048034708559105
+       "delta_db": 3.5736735194562,
+       "level_v": 0.00029080843709119
       },
       "nominal": {
        "delta_db": 0.0,
-       "level_v": 0.0048034708559105
+       "level_v": 0.00019271846434695
       },
       "regulator rejection at its reading error": {
        "delta_db": 3.0,
-       "level_v": 0.0067850829284747
+       "level_v": 0.00027222206643211
       }
      }
     }
@@ -979,5 +979,43 @@
    "title": "3V8, U39 (LP5907-3.0) and the ADC supply of the LTC2292"
   }
  },
- "sweep_case": "ambient"
+ "sweep_case": "ambient",
+ "tune_bound": {
+  "cases": {
+   "ambient": {
+    "above_model_db": 15.430842773911,
+    "beta": 0.20221532013899,
+    "deviation_hz": 252769.15017373,
+    "f_hz": 1250000.0,
+    "level_dbfs": -12.032353618482,
+    "level_dbm": -49.138491528776,
+    "margin_db": -80.758695665452,
+    "model_margin_db": -65.327852891541,
+    "sideband_dbc": -19.678400475073
+   },
+   "local_worst": {
+    "above_model_db": 15.430847106537,
+    "beta": 0.20385389658165,
+    "deviation_hz": 254817.37072706,
+    "f_hz": 1250000.0,
+    "level_dbfs": -11.810690242718,
+    "level_dbm": -49.068387830122,
+    "margin_db": -80.828799364106,
+    "model_margin_db": -65.397952257568,
+    "sideband_dbc": -19.60754154667
+   },
+   "typ": {
+    "above_model_db": 15.313354377778,
+    "beta": 0.02149161022646,
+    "deviation_hz": 23640.771249107,
+    "f_hz": 1100000.0,
+    "level_dbfs": -68.113852641727,
+    "level_dbm": -98.154686995759,
+    "margin_db": -31.742500198469,
+    "model_margin_db": -16.429145820691,
+    "sideband_dbc": -39.374719287822
+   }
+  },
+  "label": "upper bound if the layout isolates each converter's local input capacitors from the other 12 V capacitors (track inductance between them is not modelled: a question for layout-review)"
+ }
 }

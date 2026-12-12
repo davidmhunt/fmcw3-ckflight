@@ -91,17 +91,34 @@ slides:
     - vendor model scaled over its spread at every bead
     - Murata models of the netlist's beads
     - paths, load step
+  - - 12 V node capacitors
+    - all 6 capacitors the netlist puts on the 12 V input net (C60, C61, C62, C70, C71, C89), each derated for DC bias at 12 V, at its tolerance and class band, with series resistance and inductance at
+      both ends of their ranges; driven by the input current of each converter at each frequency of its range. The converters' local capacitors alone are reported beside it as an upper bound that holds
+      if the layout isolates them from the rest of the node
+    - netlist of the board; vendor DC-bias curve; the supply-noise sources and paths data (input currents of the converters)
+    - sources, paths, effects
   - - Regulators
-    - rejection and output impedance from the datasheet curves, at the reading error of each curve
+    - 'rejection and output impedance from the datasheet curves, at the reading error of each curve; for U21 (TPS7A4901, Figure 18, page 9) the worst takes 3 dB less rejection: -33.3 dB at the typical tone,
+      -29.4 dB at the worst tone'
     - datasheets of U20, U21, U22, U24, U25, U39
     - paths
+  - - U7 supply rejection (TLV172)
+    - 'typical: the read curve (17.2 dB at the typical tone); worst: 7 dB less, the reading error of the graph (4 dB) and a gain-bandwidth spread (3 dB, ASSUMED: the sheet gives the gain-bandwidth product
+      typical only); the sheet''s DC typical-to-minimum gap is not carried to the tone frequency, where the rejection follows the gain-bandwidth product; 9.1 dB at the worst tone'
+    - TLV172 datasheet, Figure 6, page 11 (curve), page 9 (gain-bandwidth product)
+    - effects
+  - - U45 supply rejection (LT6232)
+    - 'typical: the read curve; worst: 8.1 dB less, the reading error of the graph (5 dB) and the spread of the gain-bandwidth product (3.1 dB, the sheet''s minimum against typical)'
+    - LT6232 datasheet, rejection graph page 13, gain-bandwidth product page 7
+    - effects
   - - Bucks
     - switching frequency 0.95 to 1.25 MHz, inductor 20 %, 12 V input 11.4 to 12.6 V, fold-back of the 1.0 V buck
     - LMR51420 datasheet, page 5
     - sources, effects
   - - Sensitivities
-    - VCO pushing 12 MHz per volt typical (worst taken twice), tuning gain 108 to 150 MHz per volt, pull-up mismatch 2 %
-    - HMC431 datasheet; the mixer's datasheet; the tune-line amplifier and IF amplifier sheets
+    - VCO pushing 12 MHz per volt typical (worst taken twice), tuning gain 108 MHz per volt typical at the centre of the band and 150 worst (the largest over the band plus the reading error of the curve),
+      pull-up mismatch 2 %
+    - HMC431 datasheet, tuning-sensitivity graph, page 2; the mixer's datasheet; the tune-line amplifier and IF amplifier sheets
     - effects
   - - PA keying
     - current 0.52 A typical, 0.65 A maximum, 100 microseconds on, 10 off, edge 100 ns, 5376 corners
@@ -112,7 +129,7 @@ slides:
     - requirements; power analysis
     - every check
   - - Worst case
-    - every capacitor, bead and regulator corner solved at each tone (19824 corners over six paths) and the worst taken at each tap, not assumed; reported without and with the local temperature
+    - every capacitor, bead and regulator corner solved at each tone (19872 corners over six paths) and the worst taken at each tap, not assumed; reported without and with the local temperature
     - the audit rule
     - typical and worst columns
   widths:
@@ -223,7 +240,7 @@ slides:
   - - Inputs
     - Capacitors and beads from the netlist; the capacitors' vendor curves and models; the regulators' rejection and output-impedance curves from their datasheets (graph readings with their reading error).
   - - Conditions
-    - 19824 corners over six paths; typical; worst; worst with the local temperature; the model is held beyond the last point of a curve at its last value up to 1.25 times the curve's end.
+    - 19872 corners over six paths; typical; worst; worst with the local temperature; the model is held beyond the last point of a curve at its last value up to 1.25 times the curve's end.
   - - Limits of the model
     - Small signal and at zero current for the beads (no DC-bias derating, so the impedance at load is lower); the output impedance of three regulators is unpublished, so an ideal source is the bound; the
       models stop at 1.25 times the last curve point.
@@ -328,8 +345,8 @@ slides:
   tag: 'Method 3: Effects'
   figure: m_effects.png
   bullets:
-  - The tune line is 96 dB above the floor at the worst case and 32 dB typical; the ADC supply 16 dB, the IF amplifier supply 6 dB and the PA keying tone 63 dB are above it; the VCO supply and the mixer
-    pull-ups are below.
+  - The tune line is 65 dB above the floor at the worst case and 16 dB typical; the ADC supply 16 dB and the PA keying tone 63 dB are above it; the IF amplifier supply is 17 dB below it, as are the VCO
+    supply and the mixer pull-ups.
   sources: analysis/35_supply_noise/sim/compare.json (rows)
   width: 11.5
 - layout: table
@@ -465,7 +482,7 @@ slides:
   tag: 'Method 5: Options'
   figure: m_options.png
   bullets:
-  - A bead is worth 39 dB at the clock; a resistor needs about 10 ohm to match it. Putting the schematic's part at FB4 does not remove its resonance. The LP2985A-10 is 5.4 dB worse at the tune line.
+  - A bead is worth 39 dB at the clock; a resistor needs about 10 ohm to match it. Putting the schematic's part at FB4 does not remove its resonance. The LP2985A-10 is 6.9 dB worse at the tune line.
   sources: analysis/35_supply_noise/sim/options.json
   width: 12.6
 - layout: table
@@ -519,13 +536,13 @@ slides:
   - 2.7
   row_h: 0.82
   sources: analysis/35_supply_noise model results; docs/findings.md
-  title: 'Bottom line: 4 gaps, 1 not checked yet'
+  title: 'Bottom line: 3 gaps, 1 not checked yet'
   rows:
   - n: 1
     title: Tune-line ripple
     why: 'Dependents: none'
     boards:
-      text: -33.8 dBm against -129.9 dBm
+      text: -64.6 dBm against -129.9 dBm
     change: Gap
     bought:
       text: A spur at the buck frequency in the IF band
@@ -540,15 +557,6 @@ slides:
       text: 'A bound: supply rejection unpublished'
       small: Slide 38
   - n: 3
-    title: IF amplifier supply ripple
-    why: 'Dependents: none'
-    boards:
-      text: -123.9 dBm against -129.9 dBm
-    change: Gap
-    bought:
-      text: A tone in the IF band
-      small: Slide 39
-  - n: 4
     title: PA keying tone
     why: 'Dependents: 5V6 input of the 5 V regulator under the PA step; PA supply under the load step; Mixer supply, top, under the load step; Mixer supply, bottom, under the load step'
     boards:
@@ -556,8 +564,8 @@ slides:
     change: Gap
     bought:
       text: A stationary line in the IF band
-      small: Slides 40, 41, 42, 43, 44
-  - n: 5
+      small: Slides 39, 40, 41, 42, 43
+  - n: 4
     title: Clock supply noise
     why: 'Dependents: none'
     boards:
@@ -565,6 +573,15 @@ slides:
     change: Not checked yet
     bought:
       text: Dynamic sensitivity unpublished
+      small: Slide 44
+  - n: 5
+    title: FB4 resonance
+    why: 'Dependents: none'
+    boards:
+      text: 20.5 dB at 63 kHz
+    change: Information
+    bought:
+      text: 'Information: no swap gains'
       small: Slide 45
 - layout: outline
   heads:
@@ -590,15 +607,6 @@ slides:
   title: Bottom line (2 of 2)
   rows:
   - n: 6
-    title: FB4 resonance
-    why: 'Dependents: none'
-    boards:
-      text: 20.5 dB at 63 kHz
-    change: Information
-    bought:
-      text: 'Information: no swap gains'
-      small: Slide 46
-  - n: 7
     title: Everything else checked
     why: VCO supply, mixer pull-up rail, PLL pump supply
     boards:
@@ -606,7 +614,7 @@ slides:
     change: Meets
     bought:
       text: No action
-      small: Slide 47
+      small: Slide 46
   start: 6
 - layout: table
   title: 'Decisions: options, cost and consequence'
@@ -621,7 +629,7 @@ slides:
   rows:
   - - 1. How is the tune line protected from the 12 V buck tones?
     - 'Measure the ripple at 1 MHz first, then filter the 10 V pin of U7 if needed: a bench reading, then a schematic change; the filter closes the gap by the attenuation it adds. Replace the 10 V regulator
-      with the LP2985A-10: a part change; 5.4 dB worse: no gain. Keep as built: no cost; a spur at the buck frequency in the IF band.'
+      with the LP2985A-10: a part change; 6.9 dB worse: no gain. Keep as built: no cost; a spur at the buck frequency in the IF band.'
     - Measure first, filter if the reading agrees
     - Before the next schematic revision
     - Slide 37
@@ -630,12 +638,12 @@ slides:
       evaluated here. Keep the keying and measure: a bench reading; the tone stays above the reference floor.'
     - Measure, then decide on the firmware option
     - Before the firmware freeze
-    - Slide 40
+    - Slide 39
   - - 3. Does the clock supply stay as built?
     - 'Keep the bead FB1: no cost; worth 39 dB over no filter. A resistor of 22 ohm: a schematic change; -5.1 dB against the bead, 217 mV of drop.'
     - Keep the bead
     - Before the next schematic revision
-    - Slide 45
+    - Slide 44
   widths:
   - 2.4
   - 5.7
@@ -650,19 +658,20 @@ slides:
   tag: Spur criterion
   rows:
   - - Finding
-    - 'The 12 V tones reach the tune-line amplifier U7 through U21, which rejects only about 18 dB at 1 MHz: 3.1 mV of ripple, the tune line moves 10 mV, modulation index 1.2, sideband -3 dBc (-39 typical).'
+    - 'The 12 V tones reach the tune-line amplifier U7 through U21 (-29.4 dB at the worst tone) and U7''s own supply rejection (9.1 dB): 12.0 mV on the 12 V node, 0.4 mV on the 10 V rail, the tune line
+      moves 0 mV, modulation index 0.0, sideband -35 dBc (-55 typical); -20 dBc if the layout isolates the converters'' local capacitors.'
   - - Why it matters
-    - 'A spur in the IF band at the buck frequency is a false target: 96 dB above the floor at the worst case, 32 dB typical; the PLL loop is not credited.'
+    - 'A spur in the IF band at the buck frequency is a false target: 65 dB above the floor at the worst case, 16 dB typical; the PLL loop is not credited.'
   - - Result
-    - Typical -98.2 dBm; worst over tolerance and supply -33.8 dBm; worst with the local temperature -33.7 dBm.
+    - Typical -113.5 dBm; worst over tolerance and supply -64.6 dBm; worst with the local temperature -64.5 dBm.
   - - Limit
     - At most -129.9 dBm (the reference floor of the open spur criterion, not a limit; the spur limit of the targets is open; floor of its own formula at the as-built ramp).
   - - Margin
-    - -96.1 dB worst over tolerance and supply; -96.2 dB worst with the local temperature; the model's uncertainty is +-4 dB
+    - -65.3 dB worst over tolerance and supply; -65.4 dB worst with the local temperature; the model's uncertainty is +-20 dB
   - - How obtained
     - 'Method 3: Effects, slide 18.'
   - - Options
-    - 'A filter on the 10 V pin of U7 (a schematic change, not evaluated here); The LP2985A-10 at 10 V (no gain: 5.4 dB worse); Measure the ripple at 1 MHz first (a bench reading).'
+    - 'A filter on the 10 V pin of U7 (a schematic change, not evaluated here); The LP2985A-10 at 10 V (no gain: 6.9 dB worse); Measure the ripple at 1 MHz first (a bench reading).'
   - - Recommendation
     - Measure at bring-up; a filter on the 10 V pin of U7 is the fix.
   - - Status
@@ -702,38 +711,6 @@ slides:
   size: 12
   gap: 0.08
   sources: analysis/35_supply_noise/sim/effects.json (effects.adc); compare.json
-  val_w: 5.6
-  fig_h: 4.95
-  figure: m_effects.png
-  caption: Margin of every effect under the reference floor.
-- layout: summary
-  title: IF amplifier supply is above the floor
-  pills:
-  - 'Result: Gap'
-  tag: Spur criterion
-  rows:
-  - - Finding
-    - The 3V3A rail from U24 carries the buck tones to U45; with the amplifier's supply rejection read from its graph the level at the antenna port is -123.9 dBm at the worst case (1.9 MHz), -133.4 dBm
-      typical.
-  - - Why it matters
-    - The tone is inside the IF band and goes through the full IF gain.
-  - - Result
-    - Typical -133.4 dBm; worst over tolerance and supply -123.9 dBm; worst with the local temperature -124.2 dBm.
-  - - Limit
-    - At most -129.9 dBm (the reference floor of the open spur criterion, not a limit; the spur limit of the targets is open; floor of its own formula at the as-built ramp).
-  - - Margin
-    - -6.0 dB worst over tolerance and supply; -5.7 dB worst with the local temperature; the model's uncertainty is +-5 dB
-  - - How obtained
-    - 'Method 3: Effects, slide 18.'
-  - - Options
-    - An RC filter in the supply of U45 (a schematic change, not evaluated here); Measure at bring-up (a bench reading).
-  - - Recommendation
-    - Measure at bring-up; the supply rejection is a graph reading with its reading error.
-  - - Status
-    - Open.
-  size: 12
-  gap: 0.08
-  sources: analysis/35_supply_noise/sim/effects.json (effects.ifamp); compare.json
   val_w: 5.6
   fig_h: 4.95
   figure: m_effects.png
@@ -958,6 +935,10 @@ slides:
   - Limit
   - Margin
   rows:
+  - - IF amplifier supply ripple
+    - -147.1 dBm worst
+    - At most -129.9 dBm (the reference floor of the open spur criterion, not a limit; the spur limit of the targets is open; floor of its own formula at the as-built ramp).
+    - +16.9 dB
   - - VCO supply ripple
     - -166.0 dBm worst
     - -129.9 dBm (reference floor)
@@ -997,35 +978,35 @@ slides:
     - Analysis
     - Ask the converter's vendor, or measure the spectrum with the input terminated
   - - IF amplifier supply rejection
-    - '3'
+    - '6'
     - You
     - Measure the IF output spectrum at bring-up
   - - PA keying tone and the supply excursions
-    - '4'
+    - '3'
     - You
     - Scope the 5V6 and PA supply with the PA keyed; the PA current at the required power
   - - Oscillator and buffer supply sensitivity
-    - '5'
+    - '4'
     - Analysis
     - Reference phase noise at bring-up; the phase-noise analysis takes the supply term
   - - 5V6 overshoot at the input of U22
-    - '4'
+    - '3'
     - You
     - Scope the 5V6 peak with the PA keyed
   - - PA supply top under the step
-    - '4'
+    - '3'
     - You
     - Scope the PA supply with the PA keyed; the PA's current at the required power and the edge time
   - - Mixer supply top under the step
-    - '4'
+    - '3'
     - You
     - Measure the mixer supply with the PA keyed
   - - Mixer supply bottom under the step
-    - '4'
+    - '3'
     - You
     - Measure the mixer supply with the PA keyed
   - - Loop stability of the bucks
-    - '4'
+    - '3'
     - You
     - Step response of the 5V6 buck on the bench
   widths:

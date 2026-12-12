@@ -94,6 +94,21 @@ def limit_rows(eff, ls, ref, lims):
     return rows
 
 
+def tune_bound(eff, ref):
+    """The tune line with the 12 V ripple of the local capacitors only (effects.py `local_capacitor_bound`), beside the model value of
+    `rows`: an upper bound that holds if the layout isolates those capacitors from the rest of the 12 V node. Not a row of `rows`."""
+    t = eff["effects"]["tune"]
+    out = dict(label=t["local_capacitor_bound"]["label"], cases={})
+    for case in CASES:
+        b, m = t["local_capacitor_bound"]["cases"][case], t["cases"][case]
+        w = b["worst"]
+        out["cases"][case] = dict(f_hz=w["f_hz"], level_dbm=w["spur_antenna_dbm"], level_dbfs=w["spur_dbfs"], sideband_dbc=b["worst_sideband_dbc"],
+                                  deviation_hz=w["deviation_hz"], beta=w["beta"], margin_db=ref["floor_dbm"] - w["spur_antenna_dbm"],
+                                  model_margin_db=ref["floor_dbm"] - m["worst"]["spur_antenna_dbm"],
+                                  above_model_db=w["spur_antenna_dbm"] - m["worst"]["spur_antenna_dbm"])
+    return out
+
+
 # ---- the sweep ------------------------------------------------------------------------------------------------------------------
 def variants(topo):
     nom = P.nominal_corner(topo)
@@ -142,7 +157,7 @@ def build():
                 case_text=CASE_TEXT, reference=ref,
                 limits={k: dict(id=k, status=lims[k]["status"], value=lims[k].get("value"), settles=lims[k].get("settles"))
                         for k in ("spur_limit_dbm", "vco_supply_ripple_max_uv", "adc_headroom_db")},
-                rows=limit_rows(eff, ls, ref, lims), sweep=sweep(paths), sweep_case=SWEEP_CASE)
+                rows=limit_rows(eff, ls, ref, lims), tune_bound=tune_bound(eff, ref), sweep=sweep(paths), sweep_case=SWEEP_CASE)
 
 
 def check(d):

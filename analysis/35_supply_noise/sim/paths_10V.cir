@@ -1,6 +1,12 @@
 * ana-05 10V typical corner
 * every R, L, C is named for the part it stands for; EREG is the regulator's supply-rejection curve
-VSRC power_12v 0 AC 1
+C60x5 power_12v c60x5_a 9.4e-06
+RC60x5 c60x5_a c60x5_b 0.00109545
+LC60x5 c60x5_b 0 1.06426e-10 Rser=0
+C89x1 power_12v c89x1_a 1e-06
+RC89x1 c89x1_a c89x1_b 0.00547723
+LC89x1 c89x1_b 0 5.32129e-10 Rser=0
+IINJ 0 power_12v AC 1
 EREG 10v 0 FREQ {V(power_12v)} = (1,-68,0) (1000,-68,0) (10000,-59,0) (100000,-52,0) (250000,-62,0) (400000,-48,0) (500000,-43,0) (1e+06,-34,0) (2e+06,-29,0) (3e+06,-23.7,0) (4e+06,-19.7,0) (5e+06,-15.5,0) (6.3e+06,-8,0) (1e+07,-1.5,0) (1.25e+07,-1.5,0) (1.3e+07,0,0) (1e+10,0,0)
 .ac dec 40 1k 100Meg
 .end

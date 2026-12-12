@@ -138,8 +138,11 @@ def test_ana_05_answers_p5_p19_i8_and_raises_p33_to_p35():
         assert "ana-05" in BY[i]["evidence"], i
     assert "0.27 uV" in BY["P5"]["evidence"] and "C308" in BY["P5"]["evidence"] and "25 uV" in BY["P5"]["evidence"]
     assert "5.81 to 5.87 V" in BY["P19"]["options"]
-    assert "+3.3 dBFS" in BY["P33"]["evidence"] and "-96.2 (tune line)" in BY["I8"]["evidence"]
-    assert "15.7 dB" in BY["P34"]["what"] and "5.7 dB" in BY["P34"]["what"]
+    # the review fix of ana-05: the tune line's worst spur -27.5 dBFS (all of /power/12V's capacitors, one frequency per tone), its upper bound
+    # -12.0 dBFS (local capacitors only), the IF-amplifier supply now 17.2 dB under the reference floor
+    assert "-27.5 dBFS" in BY["P33"]["evidence"] and "-12.0 dBFS" in BY["P33"]["evidence"] and "-65.4 (tune line;" in BY["I8"]["evidence"]
+    assert "0.669 A" in BY["P33"]["evidence"] and "12.0 mV on the 12 V node" in BY["P33"]["evidence"] and "U7" in BY["P33"]["what"]
+    assert "15.7 dB" in BY["P34"]["what"] and "17.2 dB" in BY["P34"]["what"]
     assert "lay-03" in BY["P35"]["answered_by"] and "bench" in BY["P35"]["options"].lower()
 
 

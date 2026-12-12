@@ -367,29 +367,111 @@ def test_step3_leakage_beat_sideband_against_a_numerical_mixer(eff_mod):
     assert eff_mod.beat_sideband_db(1e-3, fm, tau) == pytest.approx(20 * np.log10(1e-3 * np.sin(np.pi * fm * tau)), abs=1e-3)
 
 
+def _corner_rows():
+    """The corners table of the deck (review.yaml `corners`): {parameter: row}."""
+    import yaml
+    return {r["parameter"]: r for r in yaml.safe_load((FOLDER / "review.yaml").read_text())["corners"]}
+
+
 def test_step3_tune_line_one_tone_by_hand(eff_mod, effects, result):
-    """Worst-case tune-line tone: the 10 V rail ripple of step 2 through the TLV172 (PSRR from Fig. 6 p11 less the 20 dB of its minimum, gain 2)
-    and the tuning gain, worked here from the sheet figures (PSRR at 1.25 MHz by the -20 dB/dec slope past the 18 dB at 1 MHz)."""
+    """The tune-line chain at its worst tone, typical and worst, reproduced by hand from the rows of the corners table (review.yaml):
+    the converter's input-current fundamental i1 = 2 Iout sin(pi D) / pi into EVERY capacitor the netlist puts on /power/12V (each derated,
+    at its ESR and ESL, at the corner's tolerance state), U21's rejection of Fig. 18 p9 at that frequency (+3 dB reading error at worst),
+    U7's rejection of Fig. 6 p11 at the same frequency (less the 4 dB reading error and the assumed 3 dB gain-bandwidth spread at worst),
+    gain 2, the tuning gain (the typical value at the centre of the band, the band's largest + 10 % at worst); one frequency throughout."""
+    import cmath
+    import json
     import math
-    row = max(effects["effects"]["tune"]["cases"]["ambient"]["rows"], key=lambda r: r["spur_dbfs"])
-    f, v = row["f_hz"], row["v_ripple_v"]
-    psrr = 18.0 - 20 * math.log10(f / 1e6) - 20.0 if f > 1e6 else None
-    if psrr is None:                                 # below 1 MHz read the straight line between the 100 kHz (40 dB) and 1 MHz (18 dB) readings
-        psrr = 40.0 + (18.0 - 40.0) * (math.log10(f) - 5) - 20.0
-    dev_v = v * 10 ** (-psrr / 20) * 2.0
-    assert row["v_deviation_source_v"] == pytest.approx(dev_v, rel=1e-6)
-    kv = max(__import__("numpy").interp([2.2, 3.0, 4.0, 5.0, 5.2], [0, 1, 2, 3, 4, 5, 6], [455, 215, 140, 120, 108, 98, 90])) * 1e6 * 1.10
-    assert effects["inputs"]["kv_worst_hz_per_v"] == pytest.approx(kv, rel=0.02)
-    beta = effects["inputs"]["kv_worst_hz_per_v"] * dev_v / f
-    assert row["beta"] == pytest.approx(beta, rel=1e-6)
-    # the tone is the 12 V input ripple through the regulator: it is the largest of the /10V tones of step 2
-    top = max(r["level_v"] for c in ("typ", "ambient") for r in result["paths"]["10V"]["taps"]["/10V"]["cases"][c]["tones"])
-    assert v == pytest.approx(top, rel=1e-6)
+    import numpy as np
+    rows = _corner_rows()
+    # every factor that separates typical from worst on this path is a row, with the facts its range quotes
+    for name, facts in (("12 V node capacitors", ("n_bank12", "bank12")), ("Regulators", ("u21_unc", "tune_u21_w")),
+                        ("U7 supply rejection (TLV172)", ("u7_read", "u7_gbw", "u7_shift")), ("Sensitivities", ("kv_typ", "kv_w")),
+                        ("U45 supply rejection (LT6232)", ("lt_read", "lt_gbw"))):
+        assert name in rows, name
+        assert all("{%s}" % f in rows[name]["range"] for f in facts), (name, facts)
+    assert "ASSUMED" in rows["U7 supply rejection (TLV172)"]["range"]
+    inp = effects["inputs"]
+    assert (inp["u21_read_err_db"], inp["u7_read_err_db"], inp["u7_gbw_spread_db"]) == (3.0, 4.0, 3.0)      # what the rows state
+    paths = result["paths"]["10V"]
+    bank = paths["lumps"]["/power/12V"]
+    nl = _netlist()
+    assert sorted(r for x in bank for r in x["refs"]) == sorted(r for r, p in nl.nets["/power/12V"] if r[0] == "C" and r in
+                                                                 {"C60", "C61", "C62", "C70", "C71", "C89"})       # every capacitor, from the netlist
+    assert inp["bank_12v_refs"] == ["C60", "C61", "C62", "C70", "C71", "C89"]
+    curve = result["regulators"]["TPS7A49"]              # the committed table of U21's Fig. 18 readings
+    assert curve["unc_db"] == inp["u21_read_err_db"]
+    for case, shift_u7, kv_state in (("typ", 0.0, "typ"), ("ambient", inp["u7_read_err_db"] + inp["u7_gbw_spread_db"], "worst")):
+        row = max(effects["effects"]["tune"]["cases"][case]["rows"], key=lambda r: r["spur_dbfs"])
+        f = row["f_hz"]
+        corner = paths["taps"]["/10V"]["cases"][row["corner_of_case"]]["corner"]
+        q = {"min": 0.0, "typ": 0.5, "max": 1.0}[corner["cap"]["/power/12V"]]
+        y = 0j
+        w = 2 * math.pi * f
+        for x in bank:                                   # the lumps: n identical parts in parallel, each ESR + j w ESL + 1 / (j w C)
+            n = len(x["refs"])
+            st = x["c_f"]
+            c1 = st["min"] + (st["typ"] - st["min"]) * q / 0.5 if q <= 0.5 else st["typ"] + (st["max"] - st["typ"]) * (q - 0.5) / 0.5
+            y += 1 / (corner["esr"] / n + 1j * w * corner["esl"] / n + 1 / (1j * w * n * c1))
+        z = abs(1 / y)
+        assert row["z_node_ohm"] == pytest.approx(z, rel=1e-6)
+        assert row["v_node_v"] == pytest.approx(row["i_input_a"] * z, rel=1e-9)
+        # U21: the sheet's table interpolated in dB against log f, the reading error added at worst (never above 0 dB)
+        xs, ys = zip(*curve["points"])
+        g21 = min(0.0, float(np.interp(math.log10(f), np.log10(xs), ys)) + (curve["unc_db"] if corner["psrr"] == "worst" else 0.0))
+        assert row["u21_gain_db"] == pytest.approx(g21, abs=1e-6)
+        v10 = row["v_node_v"] * 10 ** (g21 / 20)
+        assert row["v_ripple_v"] == pytest.approx(v10, rel=1e-6)
+        # U7: 18 dB at 1 MHz (Fig. 6), -20 dB per decade above, the worst shift lower
+        psrr = 18.0 - 20 * math.log10(f / 1e6) - shift_u7 if f >= 1e6 else 40.0 + (18.0 - 40.0) * (math.log10(f) - 5) - shift_u7
+        assert row["tlv_psrr_db"] == pytest.approx(psrr, abs=1e-6)
+        dev_v = v10 * 10 ** (-psrr / 20) * 2.0
+        assert row["v_deviation_source_v"] == pytest.approx(dev_v, rel=1e-6)
+        kv = (108.0 if kv_state == "typ" else float(np.max(np.interp(np.linspace(2.2, 5.2, 50), [0, 1, 2, 3, 4, 5, 6], [455, 215, 140, 120, 108, 98, 90]))) * 1.10) * 1e6
+        assert row["deviation_hz"] == pytest.approx(kv * dev_v, rel=1e-6)
+        beta = kv * dev_v / f
+        assert row["beta"] == pytest.approx(beta, rel=1e-6)
+        assert row["sideband_dbc"] == pytest.approx(eff_mod.sideband_dbc(beta), abs=1e-9)
+        assert row["sideband_dbc"] == pytest.approx(20 * math.log10(beta / 2), abs=0.01)         # small index
+    # the worst tone is the largest over the converters and their frequency range, not one frequency: all three are rows
+    fs = {round(r["f_hz"]) for r in effects["effects"]["tune"]["cases"]["ambient"]["rows"]}
+    assert fs == {950000, 1100000, 1250000}
+    # the local-capacitor-only figure is an upper bound reported beside the model value (never below it), at the same frequency rule
+    b = effects["effects"]["tune"]["local_capacitor_bound"]["cases"]
+    for case in ("typ", "ambient", "local_worst"):
+        assert b[case]["worst"]["spur_dbfs"] >= effects["effects"]["tune"]["cases"][case]["worst"]["spur_dbfs"] + 1.0
+    u = effects["uncertainty"]["tune"]
+    assert u["rss_db"] == pytest.approx(math.sqrt(3.0 ** 2 + 4.0 ** 2 + (20 * math.log10(1.1)) ** 2), rel=1e-9)
+    assert u["total_db"] == pytest.approx(u["rss_db"] + u["capacitor_bound_db"], rel=1e-9)
+    assert u["capacitor_bound_db"] == pytest.approx(b["ambient"]["worst"]["spur_antenna_dbm"] -
+                                                    effects["effects"]["tune"]["cases"]["ambient"]["worst"]["spur_antenna_dbm"], rel=1e-9)
+
+
+def test_step3_the_12v_node_is_every_capacitor_of_the_netlist(paths_mod, result):
+    """The model's 12 V node carries the capacitors the netlist puts on /power/12V (C60, C61, C62, C70, C71, C89): fails when the netlist
+    gains, loses or changes one, and the source currents come from ana-01's converters on that node."""
+    nl = _netlist()
+    on_node = {r: nl.comps[r]["value"] for r, p in nl.nets["/power/12V"] if r[0] == "C" and [n for k, n in nl.byref[r].items() if k != p] == ["GND"]}
+    assert on_node == {"C60": "10u", "C61": "10u", "C62": "10u", "C70": "10u", "C71": "10u", "C89": "1u"}
+    topo = paths_mod.topology("10V")
+    lumped = sorted(r for _n, refs, _m, _s in paths_mod.lumps(topo["rail_net"], topo) for r in refs)
+    assert lumped == sorted(on_node) and topo["rail_net"] == "/power/12V"
+    assert paths_mod.check_expected() == []
+    for ref in ("U17", "U18", "U19", "U21"):
+        assert "/power/12V" in nl.byref[ref].values(), ref
+    # the injected current of each converter is the pulse train's fundamental at each frequency of its range
+    import json as _j
+    src = _j.loads((SIM / "sources.json").read_text())["input_12v"]["cases"]["ambient"]["currents"]
+    assert set(src) == {"U17", "U18", "U19"}
+    for ref, rows in src.items():
+        assert [r["kind"] for r in rows] == ["min", "typ", "max"]
+        for r in rows:
+            assert r["i1_a"] == pytest.approx(2 * r["iout_a"] * abs(__import__("math").sin(__import__("math").pi * r["duty"])) / __import__("math").pi, rel=1e-9)
 
 
 def test_step3_adc_and_ifamp_levels_by_hand(eff_mod, effects):
     """ADC: no rejection credited, dBFS = 20 log10(v / 1 V peak). IF amplifier: the ripple through the PSRR match of the sheet's curve (at the
-    worst case lowered to 79 dB at low frequency) and the noise gain 11 of R30 / R28."""
+    worst case lowered by the reading error and the gain-bandwidth spread) and the noise gain 11 of R30 / R28."""
     import math
     for c in ("typ", "ambient"):
         r = effects["effects"]["adc"]["cases"][c]["worst"]
@@ -399,7 +481,9 @@ def test_step3_adc_and_ifamp_levels_by_hand(eff_mod, effects):
     curve = {1e5: 78.0, 1e6: 58.0}                                     # LT6232 p13, positive supply
     psrr = curve[1e5] + (curve[1e6] - curve[1e5]) * (math.log10(f) - 5)  # straight between the two readings (f between 100 kHz and 1 MHz)
     if 1e5 < f < 1e6:
-        assert r["psrr_match_db"] == pytest.approx(psrr - 31.0, abs=0.05)
+        # worst: the 5 dB reading error of the graph and the gain-bandwidth spread 20 log10(215 / 150) of the sheet's p7 table
+        assert r["psrr_match_db"] == pytest.approx(psrr - 5.0 - 20 * math.log10(215.0 / 150.0), abs=0.05)
+        assert effects["inputs"]["lt_worst_shift_db"] == pytest.approx(5.0 + 20 * math.log10(215.0 / 150.0), abs=1e-9)
     v_out = r["v_ripple_v"] * 10 ** (-r["psrr_match_db"] / 20) * 11.0
     assert r["v_pins_v"] == pytest.approx(v_out, rel=1e-9)
     assert r["level_dbfs"] == pytest.approx(20 * math.log10(v_out), abs=1e-6)
@@ -689,15 +773,19 @@ def test_step5_a_clock_fed_without_a_bead_sees_the_rails_own_ripple(opts):
 
 
 def test_step5_lp2985_tune_line_ripple_by_hand(opts):
-    """The 10 V path has one node behind an ideal regulator: ripple = the regulator's rejection times the tones of the 12 V input. At the worst case the
-    LP2985's 28 dB at 1 MHz (Figs. 5-20, 5-22, 5-24 p11) less its 4 dB reading error holds to 1.25 MHz: -24 dB on the sum of the three bucks' tones."""
+    """The 10 V path has one node behind an ideal regulator: ripple = the regulator's rejection times the ripple of the 12 V node. At the worst case the
+    LP2985's 28 dB at 1 MHz (Figs. 5-20, 5-22, 5-24 p11) holds to 1.25 MHz at the typical case, and less its 4 dB reading error at the worst: -24 dB.
+    Typical: the largest 12 V node tone of the committed model (it does not depend on the regulator) times -28 dB; worst: the search over the corners
+    finds at least the as-built worst corner's node tone times -24 dB (the capacitor corner that maximises the node ripple is a different search)."""
     import json
-    src = json.loads((SIM / "sources.json").read_text())["input_12v"]["cases"]["ambient"]["tones"]
-    v1 = sum(t["v1_v"] for t in src.values())
-    lp = {x["name"]: x for x in opts["tune"]["variants"]}["LP2985A-10"]
-    assert lp["cases"]["ambient"]["level_v"] == pytest.approx(v1 * 10 ** (-24 / 20), rel=0.01)
-    tps = {x["name"]: x for x in opts["tune"]["variants"]}["as built"]
     paths = json.loads((SIM / "paths.json").read_text())["paths"]["10V"]["taps"]["/10V"]
+    lp = {x["name"]: x for x in opts["tune"]["variants"]}["LP2985A-10"]
+    top_typ = max(r["v_node_v"] for r in paths["cases"]["typ"]["tones"])
+    assert lp["cases"]["typ"]["level_v"] == pytest.approx(top_typ * 10 ** (-28 / 20), rel=0.01)
+    top_w = max(r["v_node_v"] for r in paths["cases"]["ambient"]["tones"] if round(r["f_hz"]) == 1250000)      # where the -24 dB holds
+    assert lp["cases"]["ambient"]["level_v"] >= top_w * 10 ** (-24 / 20) * 0.99
+    assert lp["cases"]["ambient"]["level_v"] <= max(r["v_node_v"] for r in paths["cases"]["ambient"]["tones"]) * 1.4 * 10 ** (-24 / 20)
+    tps = {x["name"]: x for x in opts["tune"]["variants"]}["as built"]
     assert tps["cases"]["ambient"]["level_v"] == pytest.approx(paths["cases"]["ambient"]["level_v"], rel=1e-9)
     # the LP2985 passes more of the buck tone than the TPS7A4901 (28 against 34 dB at 1 MHz) and neither moves the finding: the spur stays far above the floor
     assert lp["cases"]["ambient"]["level_v"] > tps["cases"]["ambient"]["level_v"]

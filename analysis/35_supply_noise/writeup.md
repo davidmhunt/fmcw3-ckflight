@@ -12,16 +12,19 @@ yet (`limits.yaml`), so each effect is compared with a **reference floor** of {{
 {{fact:ramp_us}} microsecond ramp. It is a reference, not a limit; the spur criterion you set replaces it. The 1-RX board is shelved and
 is not covered. Nothing under `kicad/` was changed: a change a check wants is a row of `docs/findings.md` with its options.
 
-**The answer.** The VCO supply and the mixer pull-ups are far under the floor. Four effects are above it at the worst case, and the
+**The answer.** The VCO supply and the mixer pull-ups are far under the floor. Three effects are above it at the worst case, and the
 supply pins of the PA step are outside their recommended ranges; the clock supply cannot be judged on published data.
 
-- **Tune line.** The buck tones on the 12 V input pass U21 and reach the tune-line amplifier U7, whose supply rejection is only about
-  18 dB at 1 MHz: {{fact:tune_v_mv}} mV of ripple at the worst case, a modulation index of {{fact:tune_beta}} and a spur of
-  {{fact:tune_dbm_w}} dBm at the antenna port, {{fact:margin_tune_w}} dB above the floor ({{fact:margin_tune_typ}} dB typical). Gap. A
+- **Tune line.** The buck tones on the 12 V node ({{fact:tune_vnode_w}} mV at the worst tone, every capacitor of the netlist on the net)
+  pass U21 ({{fact:tune_u21_w}} dB) and reach the tune-line amplifier U7, whose own supply rejection is only {{fact:tune_u7_w}} dB at the
+  worst tone: {{fact:tune_v_mv}} mV of ripple on the 10 V rail, a modulation index of {{fact:tune_beta}} and a spur of
+  {{fact:tune_dbm_w}} dBm at the antenna port, {{fact:margin_tune_w}} dB above the floor ({{fact:margin_tune_typ}} dB typical), with
+  an uncertainty of {{fact:unc_tune}} dB. If the layout isolates the converters' local capacitors from the rest of the node the spur is
+  {{fact:tune_bound_dbm_w}} dBm ({{fact:tune_bound_above}} dB higher; an upper bound, index {{fact:tune_bound_beta}}). Gap. A
   filter on the 10 V pin of U7 is the real option; the LP2985A-10 is {{fact:lp_delta}} dB worse.
 - **ADC supply.** {{fact:adc_dbm_w}} dBm worst, {{fact:adc_dbm_typ}} dBm typical, with {{fact:adc_credit}} dB of supply rejection credited
   (the converter's sheet gives none): a bound. Gap at the worst case.
-- **IF amplifier supply.** {{fact:ifamp_dbm_w}} dBm worst, {{fact:ifamp_dbm_typ}} dBm typical. Gap at the worst case.
+- **IF amplifier supply.** {{fact:ifamp_dbm_w}} dBm worst, {{fact:ifamp_dbm_typ}} dBm typical: {{fact:margin_ifamp_w}} dB under the floor at the worst case.
 - **PA keying.** The firmware keys the PA with the ramp ({{fact:pa_f0}} kHz). The harmonics land in the IF band: {{fact:pa_step_dbm_w}} dBm
   worst at {{fact:pa_f_w_khz}} kHz. The supply pins swing past their recommended ranges: U22's input to {{fact:rail_hi_wt}} V (top
   {{fact:rail_rmax}} V), the PA to {{fact:pa_hi_wt}} V (top {{fact:pa_rmax}} V), the mixer {{fact:mixer_lo_wt}} to {{fact:mixer_hi_wt}} V (range

@@ -172,6 +172,140 @@
   "cap_rated_v": 25.0,
   "cases": {
    "ambient": {
+    "currents": {
+     "U17": [
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.0908162827353607,
+       "esr_local_ohm": 0.01,
+       "f_hz": 950000.0,
+       "f_nominal_hz": 950000.0,
+       "folded": false,
+       "i1_a": 0.158395148753664,
+       "iout_a": 0.884008,
+       "kind": "min",
+       "v1_local_v": 0.021983696361477,
+       "vin_v": 11.399999999999999,
+       "vout_v": 1.035305623183112
+      },
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.0908162827353607,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1100000.0,
+       "f_nominal_hz": 1100000.0,
+       "folded": false,
+       "i1_a": 0.158395148753664,
+       "iout_a": 0.884008,
+       "kind": "typ",
+       "v1_local_v": 0.01900270337158369,
+       "vin_v": 11.399999999999999,
+       "vout_v": 1.035305623183112
+      },
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.0908162827353607,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1250000.0,
+       "f_nominal_hz": 1250000.0,
+       "folded": false,
+       "i1_a": 0.158395148753664,
+       "iout_a": 0.884008,
+       "kind": "max",
+       "v1_local_v": 0.016739294091388263,
+       "vin_v": 11.399999999999999,
+       "vout_v": 1.035305623183112
+      }
+     ],
+     "U18": [
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.34750118871039104,
+       "esr_local_ohm": 0.01,
+       "f_hz": 950000.0,
+       "f_nominal_hz": 950000.0,
+       "folded": false,
+       "i1_a": 0.66892153699721,
+       "iout_a": 1.184045,
+       "kind": "min",
+       "v1_local_v": 0.09283976229517575,
+       "vin_v": 11.399999999999999,
+       "vout_v": 3.961513551298457
+      },
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.34750118871039104,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1100000.0,
+       "f_nominal_hz": 1100000.0,
+       "folded": false,
+       "i1_a": 0.66892153699721,
+       "iout_a": 1.184045,
+       "kind": "typ",
+       "v1_local_v": 0.08025067463518379,
+       "vin_v": 11.399999999999999,
+       "vout_v": 3.961513551298457
+      },
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.34750118871039104,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1250000.0,
+       "f_nominal_hz": 1250000.0,
+       "folded": false,
+       "i1_a": 0.66892153699721,
+       "iout_a": 1.184045,
+       "kind": "max",
+       "v1_local_v": 0.07069202825948757,
+       "vin_v": 11.399999999999999,
+       "vout_v": 3.961513551298457
+      }
+     ],
+     "U19": [
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.4912280701754387,
+       "esr_local_ohm": 0.01,
+       "f_hz": 950000.0,
+       "f_nominal_hz": 950000.0,
+       "folded": false,
+       "i1_a": 0.6138502692603832,
+       "iout_a": 0.9646,
+       "kind": "min",
+       "v1_local_v": 0.08519640934090794,
+       "vin_v": 11.399999999999999,
+       "vout_v": 5.6000000000000005
+      },
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.4912280701754387,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1100000.0,
+       "f_nominal_hz": 1100000.0,
+       "folded": false,
+       "i1_a": 0.6138502692603832,
+       "iout_a": 0.9646,
+       "kind": "typ",
+       "v1_local_v": 0.07364376164994137,
+       "vin_v": 11.399999999999999,
+       "vout_v": 5.6000000000000005
+      },
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.4912280701754387,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1250000.0,
+       "f_nominal_hz": 1250000.0,
+       "folded": false,
+       "i1_a": 0.6138502692603832,
+       "iout_a": 0.9646,
+       "kind": "max",
+       "v1_local_v": 0.06487206373477859,
+       "vin_v": 11.399999999999999,
+       "vout_v": 5.6000000000000005
+      }
+     ]
+    },
     "pp_sum_v": 0.5066826257616202,
     "tones": {
      "U17": {
@@ -230,6 +364,140 @@
     "v1_sum_v": 0.2000198679975607
    },
    "local_typ": {
+    "currents": {
+     "U17": [
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.09137920280774157,
+       "esr_local_ohm": 0.01,
+       "f_hz": 950000.0,
+       "f_nominal_hz": 950000.0,
+       "folded": false,
+       "i1_a": 0.15934991928874362,
+       "iout_a": 0.884008,
+       "kind": "min",
+       "v1_local_v": 0.022116209166971556,
+       "vin_v": 11.399999999999999,
+       "vout_v": 1.0417229120082538
+      },
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.09137920280774157,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1100000.0,
+       "f_nominal_hz": 1100000.0,
+       "folded": false,
+       "i1_a": 0.15934991928874362,
+       "iout_a": 0.884008,
+       "kind": "typ",
+       "v1_local_v": 0.01911724741796899,
+       "vin_v": 11.399999999999999,
+       "vout_v": 1.0417229120082538
+      },
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.09137920280774157,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1250000.0,
+       "f_nominal_hz": 1250000.0,
+       "folded": false,
+       "i1_a": 0.15934991928874362,
+       "iout_a": 0.884008,
+       "kind": "max",
+       "v1_local_v": 0.01684019481279448,
+       "vin_v": 11.399999999999999,
+       "vout_v": 1.0417229120082538
+      }
+     ],
+     "U18": [
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.3519220821381422,
+       "esr_local_ohm": 0.01,
+       "f_hz": 950000.0,
+       "f_nominal_hz": 950000.0,
+       "folded": false,
+       "i1_a": 0.6736828071668075,
+       "iout_a": 1.184045,
+       "kind": "min",
+       "v1_local_v": 0.09350057999399411,
+       "vin_v": 11.399999999999999,
+       "vout_v": 4.01191173637482
+      },
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.3519220821381422,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1100000.0,
+       "f_nominal_hz": 1100000.0,
+       "folded": false,
+       "i1_a": 0.6736828071668075,
+       "iout_a": 1.184045,
+       "kind": "typ",
+       "v1_local_v": 0.08082188534092037,
+       "vin_v": 11.399999999999999,
+       "vout_v": 4.01191173637482
+      },
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.3519220821381422,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1250000.0,
+       "f_nominal_hz": 1250000.0,
+       "folded": false,
+       "i1_a": 0.6736828071668075,
+       "iout_a": 1.184045,
+       "kind": "max",
+       "v1_local_v": 0.07119520213977729,
+       "vin_v": 11.399999999999999,
+       "vout_v": 4.01191173637482
+      }
+     ],
+     "U19": [
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.4928857835340452,
+       "esr_local_ohm": 0.01,
+       "f_hz": 950000.0,
+       "f_nominal_hz": 950000.0,
+       "folded": false,
+       "i1_a": 0.6139300649736291,
+       "iout_a": 0.9646,
+       "kind": "min",
+       "v1_local_v": 0.08520748420490945,
+       "vin_v": 12.0,
+       "vout_v": 5.914629402408543
+      },
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.4928857835340452,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1100000.0,
+       "f_nominal_hz": 1100000.0,
+       "folded": false,
+       "i1_a": 0.6139300649736291,
+       "iout_a": 0.9646,
+       "kind": "typ",
+       "v1_local_v": 0.07365333476048842,
+       "vin_v": 12.0,
+       "vout_v": 5.914629402408543
+      },
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.4928857835340452,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1250000.0,
+       "f_nominal_hz": 1250000.0,
+       "folded": false,
+       "i1_a": 0.6139300649736291,
+       "iout_a": 0.9646,
+       "kind": "max",
+       "v1_local_v": 0.06488049659349786,
+       "vin_v": 12.0,
+       "vout_v": 5.914629402408543
+      }
+     ]
+    },
     "pp_sum_v": 0.5084271771725704,
     "tones": {
      "U17": {
@@ -288,6 +556,140 @@
     "v1_sum_v": 0.2008242733658751
    },
    "local_worst": {
+    "currents": {
+     "U17": [
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.0914574894144883,
+       "esr_local_ohm": 0.01,
+       "f_hz": 950000.0,
+       "f_nominal_hz": 950000.0,
+       "folded": false,
+       "i1_a": 0.15948266204705197,
+       "iout_a": 0.884008,
+       "kind": "min",
+       "v1_local_v": 0.022134632562610862,
+       "vin_v": 11.399999999999999,
+       "vout_v": 1.0426153793251665
+      },
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.0914574894144883,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1100000.0,
+       "f_nominal_hz": 1100000.0,
+       "folded": false,
+       "i1_a": 0.15948266204705197,
+       "iout_a": 0.884008,
+       "kind": "typ",
+       "v1_local_v": 0.0191331725980058,
+       "vin_v": 11.399999999999999,
+       "vout_v": 1.0426153793251665
+      },
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.0914574894144883,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1250000.0,
+       "f_nominal_hz": 1250000.0,
+       "folded": false,
+       "i1_a": 0.15948266204705197,
+       "iout_a": 0.884008,
+       "kind": "max",
+       "v1_local_v": 0.016854223146915252,
+       "vin_v": 11.399999999999999,
+       "vout_v": 1.0426153793251665
+      }
+     ],
+     "U18": [
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.352543707420108,
+       "esr_local_ohm": 0.01,
+       "f_hz": 950000.0,
+       "f_nominal_hz": 950000.0,
+       "folded": false,
+       "i1_a": 0.674341893238082,
+       "iout_a": 1.184045,
+       "kind": "min",
+       "v1_local_v": 0.09359205468991116,
+       "vin_v": 11.399999999999999,
+       "vout_v": 4.01899826458923
+      },
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.352543707420108,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1100000.0,
+       "f_nominal_hz": 1100000.0,
+       "folded": false,
+       "i1_a": 0.674341893238082,
+       "iout_a": 1.184045,
+       "kind": "typ",
+       "v1_local_v": 0.08090095605241197,
+       "vin_v": 11.399999999999999,
+       "vout_v": 4.01899826458923
+      },
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.352543707420108,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1250000.0,
+       "f_nominal_hz": 1250000.0,
+       "folded": false,
+       "i1_a": 0.674341893238082,
+       "iout_a": 1.184045,
+       "kind": "max",
+       "v1_local_v": 0.07126485475013443,
+       "vin_v": 11.399999999999999,
+       "vout_v": 4.01899826458923
+      }
+     ],
+     "U19": [
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.49357616352651806,
+       "esr_local_ohm": 0.01,
+       "f_hz": 950000.0,
+       "f_nominal_hz": 950000.0,
+       "folded": false,
+       "i1_a": 0.6139583859822746,
+       "iout_a": 0.9646,
+       "kind": "min",
+       "v1_local_v": 0.08521141488371882,
+       "vin_v": 12.0,
+       "vout_v": 5.9229139623182165
+      },
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.49357616352651806,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1100000.0,
+       "f_nominal_hz": 1100000.0,
+       "folded": false,
+       "i1_a": 0.6139583859822746,
+       "iout_a": 0.9646,
+       "kind": "typ",
+       "v1_local_v": 0.07365673243857837,
+       "vin_v": 12.0,
+       "vout_v": 5.9229139623182165
+      },
+      {
+       "c_local_uf": 1.2102299999999995,
+       "duty": 0.49357616352651806,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1250000.0,
+       "f_nominal_hz": 1250000.0,
+       "folded": false,
+       "i1_a": 0.6139583859822746,
+       "iout_a": 0.9646,
+       "kind": "max",
+       "v1_local_v": 0.06488348957463655,
+       "vin_v": 12.0,
+       "vout_v": 5.9229139623182165
+      }
+     ]
+    },
     "pp_sum_v": 0.5086734034079263,
     "tones": {
      "U17": {
@@ -346,6 +748,56 @@
     "v1_sum_v": 0.20093810213624086
    },
    "typ": {
+    "currents": {
+     "U17": [
+      {
+       "c_local_uf": 1.8799999999999994,
+       "duty": 0.084,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1100000.0,
+       "f_nominal_hz": 1100000.0,
+       "folded": false,
+       "i1_a": 0.060279636651221866,
+       "iout_a": 0.363006,
+       "kind": "typ",
+       "v1_local_v": 0.004678167951354107,
+       "vin_v": 12.0,
+       "vout_v": 1.008
+      }
+     ],
+     "U18": [
+      {
+       "c_local_uf": 1.8799999999999994,
+       "duty": 0.31737967914438503,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1100000.0,
+       "f_nominal_hz": 1100000.0,
+       "folded": false,
+       "i1_a": 0.25856465955685337,
+       "iout_a": 0.483579,
+       "kind": "typ",
+       "v1_local_v": 0.020066625661505844,
+       "vin_v": 12.0,
+       "vout_v": 3.8085561497326204
+      }
+     ],
+     "U19": [
+      {
+       "c_local_uf": 1.8799999999999994,
+       "duty": 0.46666666666666673,
+       "esr_local_ohm": 0.01,
+       "f_hz": 1100000.0,
+       "f_nominal_hz": 1100000.0,
+       "folded": false,
+       "i1_a": 0.4715569390091959,
+       "iout_a": 0.7447999999999999,
+       "kind": "typ",
+       "v1_local_v": 0.03659648070003334,
+       "vin_v": 12.0,
+       "vout_v": 5.6000000000000005
+      }
+     ]
+    },
     "pp_sum_v": 0.1538060351284431,
     "tones": {
      "U17": {
@@ -404,7 +856,7 @@
     "v1_sum_v": 0.06134127431289329
    }
   },
-  "note": "Per converter: the local derated capacitance of input12v.py (the netlist does not say which capacitor serves which converter; those within 8 mm on the board), the ESR bound of ana-01 over the capacitors counted, ESL and the board's inductance left out. The three tones are at the frequencies of the converters, each between 0.95 and 1.25 MHz; the sum of the amplitudes is the bound in phase.",
+  "note": "`tones`: per converter, the voltage on the local derated capacitance of input12v.py only (the netlist does not say which capacitor serves which converter; those within 8 mm on the board), the ESR bound of ana-01 over the capacitors counted, ESL and the board's inductance left out: an upper bound on the 12 V ripple that holds when the layout isolates those capacitors from the rest of the node. `currents`: the input-current fundamental of each converter at each frequency of its range (0.95 to 1.25 MHz), which paths.py drives into every capacitor the netlist puts on /power/12V (the model value). The three converters are separate tones (each at its own frequency).",
   "rail_net": "/power/12V"
  },
  "l_nom_uh": 33.0,

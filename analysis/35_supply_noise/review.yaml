@@ -8,8 +8,6 @@ kicad: kicad
 status_rule: {tight: 3, unit: dB}
 
 facts:
-  unc_tune: {value: "4", source: "TLV172 supply rejection read from its datasheet graph, +-4 dB (effects.py)"}
-  unc_ifamp: {value: "5", source: "LT6232 supply rejection read from its datasheet graph, +-5 dB (effects.py)"}
   zero: {value: "0", source: "the reference: the converter's full scale, the bound of a load-step excursion"}
 
 purpose:
@@ -38,9 +36,12 @@ system:
 corners:
   - {parameter: "Capacitors", range: "derated for DC bias from the vendor curve, tolerance and temperature coefficient; minimum, typical and maximum at every tap, series resistance and inductance bounded", source: "vendor curves and models cited in the path model; sheets of the netlist's parts", used_in: "paths, effects, load step"}
   - {parameter: "Beads", range: "vendor model scaled over its spread at every bead", source: "Murata models of the netlist's beads", used_in: "paths, load step"}
-  - {parameter: "Regulators", range: "rejection and output impedance from the datasheet curves, at the reading error of each curve", source: "datasheets of U20, U21, U22, U24, U25, U39", used_in: "paths"}
+  - {parameter: "12 V node capacitors", range: "all {n_bank12} capacitors the netlist puts on the 12 V input net ({bank12}), each derated for DC bias at 12 V, at its tolerance and class band, with series resistance and inductance at both ends of their ranges; driven by the input current of each converter at each frequency of its range. The converters' local capacitors alone are reported beside it as an upper bound that holds if the layout isolates them from the rest of the node", source: "netlist of the board; vendor DC-bias curve; the supply-noise sources and paths data (input currents of the converters)", used_in: "sources, paths, effects"}
+  - {parameter: "Regulators", range: "rejection and output impedance from the datasheet curves, at the reading error of each curve; for U21 (TPS7A4901, Figure 18, page 9) the worst takes {u21_unc} dB less rejection: {tune_u21_typ} dB at the typical tone, {tune_u21_w} dB at the worst tone", source: "datasheets of U20, U21, U22, U24, U25, U39", used_in: "paths"}
+  - {parameter: "U7 supply rejection (TLV172)", range: "typical: the read curve ({tune_u7_typ} dB at the typical tone); worst: {u7_shift} dB less, the reading error of the graph ({u7_read} dB) and a gain-bandwidth spread ({u7_gbw} dB, ASSUMED: the sheet gives the gain-bandwidth product typical only); the sheet's DC typical-to-minimum gap is not carried to the tone frequency, where the rejection follows the gain-bandwidth product; {tune_u7_w} dB at the worst tone", source: "TLV172 datasheet, Figure 6, page 11 (curve), page 9 (gain-bandwidth product)", used_in: "effects"}
+  - {parameter: "U45 supply rejection (LT6232)", range: "typical: the read curve; worst: {lt_shift} dB less, the reading error of the graph ({lt_read} dB) and the spread of the gain-bandwidth product ({lt_gbw} dB, the sheet's minimum against typical)", source: "LT6232 datasheet, rejection graph page 13, gain-bandwidth product page 7", used_in: "effects"}
   - {parameter: "Bucks", range: "switching frequency {fsw_lo} to {fsw_hi} MHz, inductor 20 %, 12 V input 11.4 to 12.6 V, fold-back of the 1.0 V buck", source: "LMR51420 datasheet, page 5", used_in: "sources, effects"}
-  - {parameter: "Sensitivities", range: "VCO pushing {push} MHz per volt typical (worst taken twice), tuning gain {kv_typ} to {kv_w} MHz per volt, pull-up mismatch {pull_up_mm} %", source: "HMC431 datasheet; the mixer's datasheet; the tune-line amplifier and IF amplifier sheets", used_in: "effects"}
+  - {parameter: "Sensitivities", range: "VCO pushing {push} MHz per volt typical (worst taken twice), tuning gain {kv_typ} MHz per volt typical at the centre of the band and {kv_w} worst (the largest over the band plus the reading error of the curve), pull-up mismatch {pull_up_mm} %", source: "HMC431 datasheet, tuning-sensitivity graph, page 2; the mixer's datasheet; the tune-line amplifier and IF amplifier sheets", used_in: "effects"}
   - {parameter: "PA keying", range: "current {pa_i_typ} A typical, {pa_i_max} A maximum, {pa_ton} microseconds on, {pa_toff} off, edge {pa_edge} ns, {ls_ncorner} corners", source: "QPA9501 datasheet, page 2; as-built firmware", used_in: "load step"}
   - {parameter: "Ambient", range: "{t_cold} to {t_hot} C; the local temperature of each part from the power analysis, clamped at its rating", source: "requirements; power analysis", used_in: "every check"}
 worst_combination: "every capacitor, bead and regulator corner solved at each tone ({ncorner_total} corners over six paths) and the worst taken at each tap, not assumed; reported without and with the local temperature"
@@ -80,7 +81,6 @@ allow:
   "page 3": "datasheet page"
   "page 4": "datasheet page"
   "1 MHz": "the frequency of the supply-rejection reading"
-  "18 dB": "the supply rejection of the tune-line amplifier at 1 MHz, read from its datasheet graph"
   "10 ohm": "the resistor of the clock-supply option that matches the bead"
   "22 ohm": "the resistor of the clock-supply option with the largest attenuation"
   "TPS7A4901": "a part name"
@@ -88,6 +88,14 @@ allow:
   "LD39200": "a part name"
   "LP5907": "a part name"
   "LMR51420": "a part name"
+  "TLV172": "a part name"
+  "LT6232": "a part name"
+  "Figure 18": "the figure of the datasheet that gives the rejection of U21"
+  "Figure 6": "the figure of the datasheet that gives the rejection of U7"
+  "page 7": "datasheet page"
+  "page 9": "datasheet page"
+  "page 11": "datasheet page"
+  "page 13": "datasheet page"
 
 evaluations:
   - key: sources
@@ -198,7 +206,7 @@ evaluations:
       - title: "Effects: margin under the reference floor"
         figure: m_effects.png
         width: 11.5
-        bullets: ["The tune line is {margin_tune_w} dB above the floor at the worst case and {margin_tune_typ} dB typical; the ADC supply {margin_adc_w} dB, the IF amplifier supply {margin_ifamp_w} dB and the PA keying tone {margin_pa_w} dB are above it; the VCO supply and the mixer pull-ups are below."]
+        bullets: ["The tune line is {margin_tune_w} dB above the floor at the worst case and {margin_tune_typ} dB typical; the ADC supply {margin_adc_w} dB and the PA keying tone {margin_pa_w} dB are above it; the IF amplifier supply is {margin_ifamp_w} dB below it, as are the VCO supply and the mixer pull-ups."]
         sources: "analysis/35_supply_noise/sim/compare.json (rows)"
       - title: "Effects: every level and margin"
         table: effects.csv
@@ -306,7 +314,7 @@ checks:
     item: "Tune-line ripple from the 12 V input"
     tag: "Spur criterion"
     title: "Tune line: a spur far above the floor"
-    finding: "The 12 V tones reach the tune-line amplifier U7 through U21, which rejects only about 18 dB at 1 MHz: {tune_v_mv} mV of ripple, the tune line moves {tune_dev_mv} mV, modulation index {tune_beta}, sideband {tune_sb_w} dBc ({tune_sb_typ} typical)."
+    finding: "The 12 V tones reach the tune-line amplifier U7 through U21 ({tune_u21_w} dB at the worst tone) and U7's own supply rejection ({tune_u7_w} dB): {tune_vnode_w} mV on the 12 V node, {tune_v_mv} mV on the 10 V rail, the tune line moves {tune_dev_mv} mV, modulation index {tune_beta}, sideband {tune_sb_w} dBc ({tune_sb_typ} typical); {tune_bound_sb_w} dBc if the layout isolates the converters' local capacitors."
     why: "A spur in the IF band at the buck frequency is a false target: {margin_tune_w} dB above the floor at the worst case, {margin_tune_typ} dB typical; the PLL loop is not credited."
     result: {typ: tune_dbm_typ, worst: tune_dbm_w, worst_temp: tune_dbm_wt}
     limit: {fact: floor, type: max, unit: dBm, kind: "the reference floor of the open spur criterion, not a limit", source: "the spur limit of the targets is open; floor of its own formula at the as-built ramp"}
@@ -349,7 +357,7 @@ checks:
   - id: ifamp
     item: "IF amplifier supply ripple"
     tag: "Spur criterion"
-    title: "IF amplifier supply is above the floor"
+    title: "IF amplifier supply is under the floor"
     finding: "The 3V3A rail from U24 carries the buck tones to U45; with the amplifier's supply rejection read from its graph the level at the antenna port is {ifamp_dbm_w} dBm at the worst case ({ifamp_f_w} MHz), {ifamp_dbm_typ} dBm typical."
     why: "The tone is inside the IF band and goes through the full IF gain."
     result: {typ: ifamp_dbm_typ, worst: ifamp_dbm_w, worst_temp: ifamp_dbm_wt}

@@ -49,7 +49,8 @@ Every model has the same command line: `--check` (compare, write nothing), `--sh
     `./run --sim-gui ltspice analysis/35_supply_noise/sim/paths_3V3A.asc`
   - `sim/paths_5V.cir`, `sim/paths_5V.asc`: 5V6, U22, 5 V and FB2, FB13, FB4 to the mixer pull-ups and the PA (the FB4 question).
     `./run --sim-gui ltspice analysis/35_supply_noise/sim/paths_5V.asc`
-  - `sim/paths_10V.cir`, `sim/paths_10V.asc`: 12 V, U21, 10 V to U7 and the tune line.
+  - `sim/paths_10V.cir`, `sim/paths_10V.asc`: 12 V, U21, 10 V to U7 and the tune line; the source is the input current of each buck
+    (1 A injected in the circuit) into the six capacitors the netlist puts on /power/12V, then U21's rejection curve.
     `./run --sim-gui ltspice analysis/35_supply_noise/sim/paths_10V.asc`
   - `sim/paths_ADC3V0.cir`, `sim/paths_ADC3V0.asc`: 3V8, U39, ADC supply of the LTC2292.
     `./run --sim-gui ltspice analysis/35_supply_noise/sim/paths_ADC3V0.asc`
@@ -95,8 +96,8 @@ Three worked examples, with the numbers they change (committed value, new value)
 
 - A limit set, the user's spur criterion tried at -120 dBm instead of the reference floor (about -130 dBm):
   `./run --native python3 analysis/35_supply_noise/run.py --set spur_limit_dbm=-120` moves every margin by +9.9 dB, for example the ADC
-  supply, worst over tolerance, supply and ambient, from -16.0 dB to -6.1 dB, and the IF amplifier supply from -6.0 dB to +3.9 dB
-  (a negative margin is a level above the floor; the ADC supply is still above it at -120 dBm, the IF amplifier supply is not).
+  supply, worst over tolerance, supply and ambient, from -16.0 dB to -6.1 dB, and the tune line from -65.3 dB to -55.4 dB
+  (a negative margin is a level above the floor; both are still above it at -120 dBm; the IF amplifier supply, +16.9 dB, stays under).
 - A component value changed, the 10 uF capacitor C162 on the mixer pull-up rail 5VF reduced to 1 uF:
   `./run --native python3 analysis/35_supply_noise/run.py --set C162=1u` (about 45 s) raises the ripple at `/mixer/5VF`, worst over
   tolerance, supply and ambient, from 0.038 uV to 0.243 uV, the peak gain behind FB13 from 20.7 dB to 25.7 dB, and the mixer pull-up

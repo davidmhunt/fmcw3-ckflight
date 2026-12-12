@@ -197,18 +197,57 @@ def input_tones(case, inp):
     return out
 
 
+def input_currents(case, inp):
+    """The input-current fundamental of each buck at each frequency of its range (ana-05 review fix). Per converter and per switching
+    frequency (the sheet's minimum, typical and maximum; the typical case only the typical one) the corner of the case (Vout, VIN, and
+    the maximum rail current) that gives the largest fundamental i1 = 2 Iout sin(pi D) / pi of the pulse train drawn from the 12 V node
+    (the fold-back moves the frequency of a converter that folds: the row carries its own frequency). `v1_local_v` is the voltage that
+    current makes across the local capacitors only (input12v.py's `local`, ana-01's ESR bound over them, no ESL): the upper bound used
+    when the layout isolates those capacitors from the rest of the 12 V node (paths.py gives the model value on every capacitor of the
+    netlist's /power/12V net)."""
+    out = {}
+    kinds = ("typ",) if case == "typ" else ("min", "typ", "max")
+    for ref, rail in I12.RAIL_OF.items():
+        c = inp["consumers"][ref]
+        loads = B.rail_loads(rail)
+        vo = B.vout_corners(rail, "ambient" if case == "typ" else case)
+        esr = B.ESR_BOUND / max(len(c["local"]), 1)
+        rows = []
+        for k in kinds:
+            if case == "typ":
+                pts = [(vo["typ"], B.VIN_TYP, loads["typ"], c["typ_uF"])]
+            else:
+                pts = [(v, vin, loads["max"], cc) for v in (vo["min"], vo["typ"], vo["max"]) for vin in (B.VIN_MIN, B.VIN_TYP, B.VIN_MAX)
+                       for cc in (c["min_shown_uF"], c["typ_uF"]) if cc > 0]
+            best = None
+            for v, vin, iout, c_uf in pts:
+                f = fold(v, vin, FSW[k])
+                d = v / vin
+                i1 = 2 * iout * abs(math.sin(math.pi * d)) / math.pi
+                r = dict(kind=k, f_nominal_hz=FSW[k], f_hz=f, folded=f < FSW[k], vout_v=v, vin_v=vin, iout_a=iout, duty=d, i1_a=i1,
+                         c_local_uf=c_uf, esr_local_ohm=esr, v1_local_v=i1 * z_cap(c_uf * 1e-6, esr, f))
+                if best is None or (round(i1, 12), r["v1_local_v"]) > (round(best["i1_a"], 12), best["v1_local_v"]):
+                    best = r
+            rows.append(best)
+        out[ref] = rows
+    return out
+
+
 def input_12v(inp):
     res = {}
     for case in CASES:
         t = input_tones(case, inp)
         v1 = [x["v1_v"] for x in t.values()]
         pp = [x["pp_v"] for x in t.values()]
-        res[case] = dict(tones=t, v1_sum_v=sum(v1), v1_rss_v=math.sqrt(sum(x * x for x in v1)), pp_sum_v=sum(pp))
+        res[case] = dict(tones=t, v1_sum_v=sum(v1), v1_rss_v=math.sqrt(sum(x * x for x in v1)), pp_sum_v=sum(pp),
+                         currents=input_currents(case, inp))
     return dict(cases=res, rail_net=I12.RAIL, cap_rated_v=25.0,
-                note="Per converter: the local derated capacitance of input12v.py (the netlist does not say which capacitor serves "
-                     "which converter; those within 8 mm on the board), the ESR bound of ana-01 over the capacitors counted, ESL "
-                     "and the board's inductance left out. The three tones are at the frequencies of the converters, each between "
-                     "0.95 and 1.25 MHz; the sum of the amplitudes is the bound in phase.")
+                note="`tones`: per converter, the voltage on the local derated capacitance of input12v.py only (the netlist does not say "
+                     "which capacitor serves which converter; those within 8 mm on the board), the ESR bound of ana-01 over the capacitors "
+                     "counted, ESL and the board's inductance left out: an upper bound on the 12 V ripple that holds when the layout "
+                     "isolates those capacitors from the rest of the node. `currents`: the input-current fundamental of each converter at "
+                     "each frequency of its range (0.95 to 1.25 MHz), which paths.py drives into every capacitor the netlist puts on "
+                     "/power/12V (the model value). The three converters are separate tones (each at its own frequency).")
 
 
 # ---- build ------------------------------------------------------------------------------------------------------------------

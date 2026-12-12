@@ -21,6 +21,14 @@ in dBFS it is that level less the full scale of the ADC referred to the antenna 
 Tune line.  The TLV172 (U7, non-inverting, gain 1 + R6 / R5) takes the 10 V rail as its positive supply: the ripple is an input-referred
 offset of v 10^(-PSRR(fm)/20), multiplied by the gain, with the PSRR curve of the sheet (Fig. 6 p11). The charge-pump loop around the
 tune line is not credited (the open-loop bound; the loop attenuates what is inside its bandwidth, above it nothing).
+Every tone is one frequency: the current a converter draws at that frequency, the 12 V node's impedance at it (every capacitor the netlist
+puts on /power/12V), U21's rejection at it, U7's rejection at it, the sideband at it; the worst is the largest over the frequencies of the
+converters' range (0.95, 1.1, 1.25 MHz) and the three converters. The worst case lowers U7's rejection by the reading error of the graph
+(4 dB) and an assumed gain-bandwidth spread (3 dB: the sheet gives GBP 10 MHz typical, no minimum): the sheet's DC typ-to-min gap (120 and
+100 dB) is not carried to 1 MHz, where the rejection is set by the gain-bandwidth product. `local_capacitor_bound` repeats the effect with
+the 12 V ripple of the converters' local capacitors alone (sources.py `v1_local_v`), the figure that holds if the layout isolates them from the
+other 12 V capacitors (an upper bound, reported beside the model value; the track inductance between them is not modelled). `uncertainty`
+stacks the reading errors (see `uncertainty()`).
 
 ADC supply (U8, LTC2292).  The sheet gives no supply rejection figure: 0 dB is credited, so the ripple reaches the conversion as an
 input-referred error of the same size (an upper bound). dBFS = 20 log10(v / V_peak of full scale).
@@ -32,8 +40,9 @@ opposite ends of their tolerance: 2 x tolerance of the MPN). The headline credit
 (the whole ripple differential) as the bound.
 
 IF amplifier supply (U45, LT6232 on /3V3A).  The positive-supply rejection curve of the sheet (p13) applied to the difference of the two
-amplifiers of a channel (PSRR match: the sheet gives 84 dB minimum at 25 C and 79 dB over 0 to 70 C against a typical PSRR of 115 dB, so the worst
-curve is lowered by the gap from the graph's low-frequency 110 dB to 79 dB); the offset is multiplied by the noise gain 1 + R30 / R28 (an upper
+amplifiers of a channel (the worst curve is lowered by the reading error of the graph, 5 dB, and the spread of the gain-bandwidth product,
+20 log10(215 / 150) = 3.1 dB, p7; the sheet's DC match gap, 115 dB typical against 84 minimum, is not carried to 1 MHz; limit: the match
+of the two channels at frequency is taken as the single-amplifier curve, no extra factor for opposite-sign errors, up to 6 dB); the offset is multiplied by the noise gain 1 + R30 / R28 (an upper
 bound: the source impedance of the mixer adds to R28), and the differential output reaches the ADC pins unchanged.
 
 Clock supply (Y2, U6 on the FB1 side of /3V3D).  Handed to ana-06: the tones at the pin and the one published sensitivity (the TCXO's
@@ -102,12 +111,21 @@ VTUNE_CENTRE = 4.0
 TLV = "ti-tlv172-datasheet"
 # TLV172 p11 Fig. 6, +PSRR referred to input, read on a 110 dpi render (+-4 dB): (Hz, dB); above 1 MHz the slope -20 dB/dec holds
 TLV_PSRR = [(1.0, 120.0), (10.0, 118.0), (100.0, 100.0), (1e3, 80.0), (1e4, 60.0), (1e5, 40.0), (1e6, 18.0)]
-TLV_PSRR_TYP_DC, TLV_PSRR_MIN_DC = 120.0, 100.0      # p6 table: PSRR 120 dB typ, 100 dB min (VS = 4 to 36 V, -40 to 125 C)
+TLV_PSRR_READ_ERR_DB = 4.0   # the reading error of Fig. 6 above
+# The worst case of an amplifier's supply rejection AT A TONE FREQUENCY. The sheets' typ-to-min gap is a DC figure (TLV172 p6: PSRR 120 dB typ,
+# 100 dB min; LT6232 p4: PSRR match 115 typ, 84 / 79 min); at 1 MHz the rejection of an amplifier is set by its open-loop gain, which falls
+# with frequency in proportion to its gain-bandwidth product, so the DC gap does not carry there. The worst curve is the read curve lowered by
+# the reading error of the graph and by the spread of the gain-bandwidth product (20 log10(GBW typ / GBW min)):
+# TLV172: GBP 10 MHz typical (p9), no minimum on the sheet: ASSUMED spread of 3 dB (the LT6232's is 3.1 dB, below); a bench item
+TLV_GBW_SPREAD_DB = 3.0
 LT = "adi-lt6232-datasheet"
 # LT6232 p13 "Power Supply Rejection Ratio vs Frequency", positive supply, VS = 5 V, 0 V, read on a 100 dpi render (+-5 dB): (Hz, dB)
 LT_PSRR = [(1e3, 110.0), (3e3, 108.0), (1e4, 98.0), (1e5, 78.0), (1e6, 58.0), (1e7, 32.0), (1e8, 8.0)]
-LT_PSRR_GRAPH_DC = 110.0
-LT_PSRR_MATCH_MIN_DB = 79.0     # p4 table: PSRR match 84 dB min at 25 C, 79 dB over the temperature range of the grade (0 to 70 C is C grade)
+LT_PSRR_READ_ERR_DB = 5.0
+LT_GBW_TYP_MHZ, LT_GBW_MIN_MHZ = 215.0, 150.0      # p7 electrical characteristics: GBW at 1 MHz 150 min, 215 typ (the 5 V, 0 V table on p4 gives typ 200 only)
+LT_GBW_SPREAD_DB = 20 * math.log10(LT_GBW_TYP_MHZ / LT_GBW_MIN_MHZ)
+TUNE_KV_READ_ERR_DB = 20 * math.log10(1 + KV_READ_ERR)     # the tuning-gain curve's +-10 % as a level in dB
+U21_READ_ERR_DB = 3.0           # the TPS7A4901 rejection curve (Fig. 18 p9), read +-3 dB: paths.py TPS7A49 unc_db, the worst curve applies it
 EPSON_FV_PPM = 0.1              # epson tg2520smn p2: frequency / voltage coefficient +-0.1 ppm for Vcc +-5 % (static)
 EPSON_VCC_BAND = 0.05
 XO_VCC_V = 3.3                  # the 3V3D rail (U25 = LD39200PU33R, a fixed 3.3 V part; the test compares the MPN)
@@ -143,12 +161,29 @@ def interp_log(table, f_hz, tail_db_per_dec=None, floor=0.0):
 
 def tlv_psrr_db(f_hz, state):
     v = interp_log(TLV_PSRR, f_hz, tail_db_per_dec=20.0)
-    return v if state == "typ" else v - (TLV_PSRR_TYP_DC - TLV_PSRR_MIN_DC)
+    return v if state == "typ" else v - (TLV_PSRR_READ_ERR_DB + TLV_GBW_SPREAD_DB)
 
 
 def lt_psrr_match_db(f_hz, state):
     v = interp_log(LT_PSRR, f_hz)
-    return v if state == "typ" else v - (LT_PSRR_GRAPH_DC - LT_PSRR_MATCH_MIN_DB)
+    return v if state == "typ" else v - (LT_PSRR_READ_ERR_DB + LT_GBW_SPREAD_DB)
+
+
+def uncertainty(tune):
+    """The uncertainty of the tune-line margin, dB (the margin moves one for one with the level of the spur, which for a small index moves
+    as the tone at the tune line). The independent readings add in root-sum-square: U21's rejection curve (+-3 dB, Fig. 18 p9), U7's
+    (+-4 dB, Fig. 6 p11) and the tuning gain (+-10 %, 0.83 dB). The one-sided term is separate and added: the capacitor bound, how much
+    lower the margin is if the layout isolates the local capacitors from the rest of the 12 V node (the worst case of the local-capacitor
+    bound against the model value). The total is the root-sum-square plus that term."""
+    rss = math.sqrt(U21_READ_ERR_DB ** 2 + TLV_PSRR_READ_ERR_DB ** 2 + TUNE_KV_READ_ERR_DB ** 2)
+    cap = max(0.0, tune["local_capacitor_bound"]["cases"]["ambient"]["worst"]["spur_antenna_dbm"] - tune["cases"]["ambient"]["worst"]["spur_antenna_dbm"])
+    return dict(tune=dict(u21_curve_db=U21_READ_ERR_DB, u7_curve_db=TLV_PSRR_READ_ERR_DB, tuning_gain_db=TUNE_KV_READ_ERR_DB, rss_db=rss,
+                          capacitor_bound_db=cap, total_db=rss + cap,
+                          how="root-sum-square of the three reading errors, plus the one-sided capacitor bound (the margin is up to that much "
+                              "lower if the layout isolates the local capacitors); the assumed gain-bandwidth spread of U7 is a corner of the "
+                              "worst case, not part of this"),
+                ifamp=dict(curve_db=LT_PSRR_READ_ERR_DB, total_db=LT_PSRR_READ_ERR_DB,
+                           how="the reading error of the LT6232 curve (p13); the gain-bandwidth spread is a corner of the worst case"))
 
 
 def kv_hz_per_v(state):
@@ -204,17 +239,24 @@ class Chain:
         return 1.0 / (2 * r_int * M.V200_LOAD_OHM / (2 * r_int + M.V200_LOAD_OHM))
 
 
-def tones(paths, key, tap, case):
-    """(f, V peak) of the tones of one tap in one case. Step 2 picked each worst corner for the largest level at the tap; an effect weights the
-    tones differently (the IF gain falls with frequency, the sideband falls as 1 / fm), so a worst case also takes the typical corner's level
-    at a frequency where that is larger (both are states of the board): the worst is never below the typical."""
+def tone_rows(paths, key, tap, case, field="level_v"):
+    """{f: row of paths.json} the largest tone (by `field`) at each frequency of one tap in one case. Step 2 picked each worst corner for the
+    largest level at the tap; an effect weights the tones differently (the IF gain falls with frequency, the sideband falls as 1 / fm), so a
+    worst case also takes the typical corner's level at a frequency where that is larger (both are states of the board): the worst is never
+    below the typical."""
     cases = paths["paths"][key]["taps"][tap]["cases"]
     best = {}
     for c in ((case,) if case == "typ" else ("typ", case)):
         for r in cases[c]["tones"]:
             f = round(r["f_hz"], 3)
-            best[f] = max(best.get(f, 0.0), r["level_v"])
-    return sorted(best.items())
+            if f not in best or r[field] > best[f][field]:
+                best[f] = dict(r, from_case=c)
+    return best
+
+
+def tones(paths, key, tap, case, field="level_v"):
+    """(f, V peak) of the tones of one tap in one case (`tone_rows`), sorted by frequency."""
+    return [(f, r[field]) for f, r in sorted(tone_rows(paths, key, tap, case, field).items())]
 
 
 def all_freqs(paths, picks):
@@ -257,7 +299,12 @@ def build():
                            v_peak_full_scale_v=v_fs, r200_ohm=r200, tune_gain=g_tune, if_noise_gain=g_noise_if, pull_up_ohm=r_pull,
                            pull_up_mismatch=mismatch, leak_at_antenna_dbm=leak, delay_s=delays,
                            push_hz_per_v=PUSH_HZ_PER_V, push_worst=PUSH_WORST, kv_typ_hz_per_v=kv_hz_per_v("typ"),
-                           kv_worst_hz_per_v=kv_hz_per_v("worst"), vtune_band_v=list(VTUNE_BAND)),
+                           kv_worst_hz_per_v=kv_hz_per_v("worst"), vtune_band_v=list(VTUNE_BAND),
+                           u21_read_err_db=U21_READ_ERR_DB, u7_read_err_db=TLV_PSRR_READ_ERR_DB, u7_gbw_spread_db=TLV_GBW_SPREAD_DB,
+                           u7_gbw_spread_assumed=True, u7_worst_shift_db=TLV_PSRR_READ_ERR_DB + TLV_GBW_SPREAD_DB,
+                           lt_read_err_db=LT_PSRR_READ_ERR_DB, lt_gbw_spread_db=LT_GBW_SPREAD_DB,
+                           lt_worst_shift_db=LT_PSRR_READ_ERR_DB + LT_GBW_SPREAD_DB, kv_read_err=KV_READ_ERR,
+                           bank_12v_refs=sorted(r for x in paths["paths"]["10V"]["lumps"][paths["paths"]["10V"]["in_net"]] for r in x["refs"])),
                limits={k: dict(id=k, status=lims[k]["status"], settles=lims[k].get("settles")) for k in
                        ("spur_limit_dbm", "vco_supply_ripple_max_uv", "adc_headroom_db")},
                effects={})
@@ -270,14 +317,17 @@ def build():
         return g_if, pf, fo, (if_min <= fo <= if_max), (if_min <= fo <= if_str)
 
     # -- FM effects (VCO supply, tune line) -----------------------------------------------------------------------------------
-    for name, k_of in (("vco", lambda case: PUSH_HZ_PER_V * (1 if case == "typ" else PUSH_WORST)),
-                       ("tune", lambda case: kv_hz_per_v("typ" if case == "typ" else "worst"))):
+    def fm_cases(name, k_of, field="level_v"):
+        """The FM effect of the tones of a tap in each case; `field` is the level carried by the tones of paths.json (the model value, or
+        `level_bound_v` the local-capacitor upper bound of the 12 V node). Every row is one frequency: the ripple at that frequency, the
+        U7 rejection at that frequency, the sideband at that frequency."""
         key, tap = PICKS[name]
         res = {}
         for case in CASES:
             rxk, ifk, lk, ps = CASE_KEYS[case]
             rows = []
-            for f, v in tones(paths, key, tap, case):
+            trow = tone_rows(paths, key, tap, case, field)
+            for f, v in tones(paths, key, tap, case, field):
                 v_eff = v
                 if name == "tune":
                     v_eff = v * 10 ** (-tlv_psrr_db(f, ps) / 20) * g_tune      # input-referred offset times the amplifier gain
@@ -288,12 +338,27 @@ def build():
                 p_ant = leak[lk] + sb_beat
                 rows.append(dict(f_hz=f, v_ripple_v=v, v_deviation_source_v=v_eff, beta=beta, deviation_hz=k_of(case) * v_eff,
                                  sideband_dbc=sideband_dbc(beta), spur_dbc_of_leak=sb_beat, spur_antenna_dbm=p_ant,
-                                 spur_dbfs=p_ant - pf, f_out_hz=fo, in_if_band=inband, in_stretch_band=instr, if_gain_db=g_if))
+                                 spur_dbfs=p_ant - pf, f_out_hz=fo, in_if_band=inband, in_stretch_band=instr, if_gain_db=g_if,
+                                 **({"tlv_psrr_db": tlv_psrr_db(f, ps), "u7_gain": g_tune, "source": trow[f]["source"], "corner_of_case": trow[f]["from_case"],
+                                     "i_input_a": trow[f]["i_a"], "z_node_ohm": trow[f]["z_node_ohm"], "v_node_v": trow[f]["v_node_v"],
+                                     "u21_gain_db": trow[f]["gain_db"], "v_local_bound_v": trow[f]["v_local_bound_v"]}
+                                    if name == "tune" else {})))
             best = max(rows, key=lambda r: r["spur_dbfs"])
             ins = [r for r in rows if r["in_if_band"]]
             res[case] = dict(rows=rows, worst=best, worst_in_band=max(ins, key=lambda r: r["spur_dbfs"]) if ins else None,
                              worst_sideband_dbc=max(r["sideband_dbc"] for r in rows))
-        out["effects"][name] = dict(path=key, tap=tap, cases=res)
+        return dict(path=key, tap=tap, cases=res)
+
+    k_vco = lambda case: PUSH_HZ_PER_V * (1 if case == "typ" else PUSH_WORST)       # noqa: E731
+    k_tune = lambda case: kv_hz_per_v("typ" if case == "typ" else "worst")          # noqa: E731
+    out["effects"]["vco"] = fm_cases("vco", k_vco)
+    out["effects"]["tune"] = fm_cases("tune", k_tune)
+    # the upper bound of the 12 V node ripple: only the local capacitors of each converter, as if the layout isolated them from the others
+    bound = fm_cases("tune", k_tune, "level_bound_v")
+    out["effects"]["tune"]["local_capacitor_bound"] = dict(
+        label="upper bound if the layout isolates each converter's local input capacitors from the other 12 V capacitors (track inductance "
+              "between them is not modelled: a question for layout-review)", cases=bound["cases"])
+    out["uncertainty"] = uncertainty(out["effects"]["tune"])
 
     # -- ADC supply -------------------------------------------------------------------------------------------------------------
     key, tap = PICKS["adc"]
@@ -396,6 +461,14 @@ def show(d):
             else:
                 print(f"   {CASE_TEXT[c]:44s} {w['level_dbfs']:7.1f} dBFS at {w['f_hz'] / 1e6:.3f} MHz (folds to {w['f_out_hz'] / 1e6:.3f} MHz), in band worst "
                       + (f"{wi['level_dbfs']:.1f} dBFS" if wi else "none"))
+        if name == "tune":
+            for c in CASES:
+                w = e["local_capacitor_bound"]["cases"][c]["worst"]
+                print(f"   upper bound, local capacitors only, {CASE_TEXT[c]:25s} sideband {e['local_capacitor_bound']['cases'][c]['worst_sideband_dbc']:7.1f} dBc, "
+                      f"spur {w['spur_dbfs']:7.1f} dBFS at {w['f_hz'] / 1e6:.3f} MHz")
+    u = d["uncertainty"]["tune"]
+    print(f"tune-line margin uncertainty: +-{u['rss_db']:.1f} dB (rss of {u['u21_curve_db']:g}, {u['u7_curve_db']:g}, {u['tuning_gain_db']:.2f}) "
+          f"plus {u['capacitor_bound_db']:.1f} dB one-sided capacitor bound = {u['total_db']:.1f} dB")
 
 
 def headlines(d):
@@ -410,6 +483,12 @@ def headlines(d):
                 out.append((f"{name}: largest ripple, {CASE_TEXT[c]}", w["v_ripple_v"] * 1e6, "uV"))
             else:
                 out.append((f"{name}: worst level, {CASE_TEXT[c]}", w["level_dbfs"], "dBFS"))
+        if name == "tune":
+            for c in CASES:
+                b = e["local_capacitor_bound"]["cases"][c]
+                out += [(f"tune, local-capacitor upper bound: worst FM sideband, {CASE_TEXT[c]}", b["worst_sideband_dbc"], "dBc"),
+                        (f"tune, local-capacitor upper bound: worst spur, {CASE_TEXT[c]}", b["worst"]["spur_dbfs"], "dBFS")]
+    out.append(("tune-line margin uncertainty", d["uncertainty"]["tune"]["total_db"], "dB"))
     return out
 
 
