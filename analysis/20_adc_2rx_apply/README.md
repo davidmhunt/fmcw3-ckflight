@@ -22,6 +22,14 @@ capacitors fitted, derated capacitors and a corner set. `analysis/32_sequencing/
 from this folder's files for the LTC2292 board (about 600 lines of the AD9238 / RT9013 model replaced), so they are a new model, not
 a copy; the originals stay here with their own tests (`tests/test_par16_powerup.py`) as the fallback record. Do not read a number of this folder's power-up runs as the board's.
 
+**The supply-rejection part is retired and superseded by `analysis/35_supply_noise` (ana-05).** `psrr.py` and `sim/psrr.json` (the
+RT9013-30 and AD9238 DC-PSRR check) describe the AD9238 fallback only. The 2-RX as designed (LP5907-3.0 at U39 feeding the LTC2292)
+has its supply path, from the 3V8 buck through the regulator and its capacitors to the ADC supply pins, as a netlist-driven model with
+the LTC2292 supply rejection and a level in dBFS in `analysis/35_supply_noise` (`paths.py`, `effects.py`). `psrr.py` was not copied:
+that model is new (frequency-dependent, derated capacitors, worst-case corners). The originals stay here with their own test
+(`tests/test_par16_psrr.py`) as the fallback record; do not read a number of this folder's supply-rejection check as the board's.
+The folder itself is archived by ana-11.
+
 par-16: the AD9238BSTZ-65 (U8, option A2) and the RT9013-30GB(Z00) (U39) in the 2-RX schematic, with the thermal,
 supply-rejection and power-up checks, and the report and deck. Placement, routing and Update PCB are not part of it
 (par-18).
