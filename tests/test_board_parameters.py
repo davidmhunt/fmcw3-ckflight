@@ -61,13 +61,17 @@ def test_sheet_agrees_with_the_requirements_and_limits():
     assert lm.value(lims, "tx_power_min_dbm") == tg.value(ts, "tx_power_dbm") == 24.4
     assert r["BP-03"][2] == "5.60 to 5.90"
     assert r["BP-04"][2].startswith("300 MHz; 0.4996")
-    # noise in the whole IF band, band-limited: -111.0 dBm at NF 0 plus 6.33 dB = -104.7
-    assert round(lm.value(lims, "if_band_noise_dbm_at_nf_0") + 6.33, 1) == -104.7 and r["BP-14"][2].startswith("-104.7")
-    # a bin of 1 ms: kT0 + 30 dB + NF: as built 14.06, band-limited 6.33
-    assert round(lm.value(lims, "noise_density_dbm_hz") + 30 + 14.06, 1) == -129.9 and r["BP-15"][2].startswith("-129.9 and -137.6")
-    assert round(lm.value(lims, "noise_density_dbm_hz") + 30 + 6.33, 1) == -137.6
-    # dynamic range = clip level - floor: -29.5 + 129.9 = 100.4 and -29.5 + 137.6 = 108.1
-    assert round(-29.5 + 129.9, 1) == 100.4 and round(-29.5 + 137.6, 1) == 108.1 and r["BP-25"][2].startswith("100.4 as built; 108.1")
+    # noise in the whole IF band, band-limited (ana-04 step 10): -111.0 dBm at NF 0 plus 6.8 dB typical = -104.2, and plus the
+    # 14.2 dB of the band top = -96.8 as the worst bound (noise figures of analysis/34_if_adc/sim/noise.json, nf_analog)
+    assert round(lm.value(lims, "if_band_noise_dbm_at_nf_0") + 6.8, 1) == -104.2 and r["BP-14"][2].startswith("-104.2 typical; -96.8 worst")
+    assert round(lm.value(lims, "if_band_noise_dbm_at_nf_0") + 14.2, 1) == -96.8
+    # a bin of 1 ms: kT0 + 30 dB + NF at 100 kHz (ana-04 step 10): as built 30.4, band-limited 6.8 typical; 30.5 and 9.5 worst
+    kt0 = lm.value(lims, "noise_density_dbm_hz")
+    assert round(kt0 + 30 + 30.4, 1) == -113.6 and round(kt0 + 30 + 6.8, 1) == -137.2 and round(kt0 + 30 + 9.5, 1) == -134.5
+    assert r["BP-15"][2].startswith("as built -113.6 typical, -113.5 worst; band-limited -137.2 typical, -134.5 worst")
+    # dynamic range = -(floor in dBFS/Hz) - 30 dB for a 1 kHz bin, and clip level - floor: -32.3 + 137.2 = 104.9
+    assert round(134.9 - 30, 1) == 104.9 and round(129.9 - 30, 1) == 99.9 and round(111.3 - 30, 1) == 81.3 and round(108.9 - 30, 1) == 78.9
+    assert round(-32.3 + 137.2, 1) == 104.9 and r["BP-25"][2].startswith("band-limited 104.9 typical, 99.9 worst; as built 81.3")
     # the longest ramp: 1048575 steps of 25 ns (PFD 40 MHz) = 26.2 ms, 52.4 ms at 20 MHz
     assert round(1048575 * 25e-9 * 1e3, 1) == 26.2 and round(1048575 * 50e-9 * 1e3, 1) == 52.4 and r["BP-05"][2] == "26.2"
     # requirements quoted on the sheet
