@@ -1,6 +1,6 @@
 # Project status
 
-**As of 2026-12-09.** A hand-kept overview across every goal and directive: where we
+**As of 2026-12-12.** A hand-kept overview across every goal and directive: where we
 are, what is waiting on whom, and what comes next. Live directive states come from
 `friday status`; the change record is `docs/board-changes.md`; part choices and the purchase list
 are `docs/par-03-choices.md`. The plan itself (order of work, gates, scope) is `PLAN.md`. This
@@ -21,7 +21,7 @@ holds rx1-07, rx1-06 and rx1-04, `kicad-1rx/` is frozen as it is, and all work g
 
 | Board | Project | What it is | State |
 |---|---|---|---|
-| **2-RX** | `kicad/` | The full upstream design, two receive chains, **LTC2292 ADC** (decided 2026-12-03; the AD9238 change of par-16 is undone by par-20 and kept as the fallback) | Schematic changes of par-04, par-12 and par-17 applied. par-20 (ADC back) dispatched 2026-12-08. The PCB is not updated; layout waits for the change pass |
+| **2-RX** | `kicad/` | The full upstream design, two receive chains, **LTC2292 ADC** (decided 2026-12-03; the AD9238 change of par-16 is undone by par-20 and kept as the fallback) | Schematic changes of par-04, par-12 and par-17 applied. par-20 (ADC back) awaits your review. The PCB is not updated; layout waits for the change pass |
 | 1-RX | `kicad-1rx/` | Shelved 2026-12-08; frozen. Its power-sequencing fixes (F3a, F4e, the 3V0 enable order) are carried to the 2-RX through ana-02 step 6 | Schematic changes of rx1-03 and par-17 applied; nothing further planned |
 
 The plan was revised on 2026-12-03 (design, analysis and plan review of that day, then your
@@ -30,9 +30,9 @@ decisions). The work now runs in this order (`PLAN.md`, "Order of work"):
 | # | Step | Goal | State | Directives |
 |---|---|---|---|---|
 | 0 | Repo, tools, report pipeline | `foundation` | **done** (PR #1 merged) | 9/9 |
-| 1 | Parts, sourcing and the schematic baseline | `parts` | **running**; par-16 and par-17 accepted 2026-12-08; par-20 and par-21 dispatched 2026-12-08 (tmux `friday-parts`, laptop node) | par-21 takes "already bought" from your JLC library export of 2026-12-08 |
-| 2 | RF level plan and impedance, first pass | `rf-review` | run 2026-12-03 | rf-01, rf-02 awaiting review; reworked by ana-03 and lay-04 |
-| 3 | Requirements, then one analysis per subsystem | `analysis` | **approved 2026-12-03**; requirements set 2026-12-08 | spec-01 awaiting your review; ana-01 (power tree) built, then corrected after the audit of 2026-12-08 by ana-12 (thermal model, corners, rail voltages at every load, loads, what-if runs, the deck with its Methods section): cooling, 12 V protection, U17, U22 and the four rails outside a load's range are yours to decide; ana-02 (power sequencing) done 2026-12-09 and audited the same day (corners searched, 48 cases, LTspice read-back, the items first left out), awaiting your review: C97 at 100 nF (1V8 up to 60.8 ms, 22 % over 50 ms), the three ported fixes (F3a, F4e, 3V0 enables, evaluated and not applied) and what they add (P32), the 3V3D ramp (P23), the removal order (P25), a clamp-current criterion for the converter's pins (P24: the sheet's 100 mA is a latch-up test, not a rating), the U51 release margin (P26) and the ADJ pins below ground (P27) are yours; ana-03 (RF chain, 2-RX, with worst cases) built 2026-12-09, before its review: the TX power has no margin at the typical case and is 9 dB short hot with a matched splitter, 16.8 dB with every extreme at once (R16), the receive overload needs at least 52 dB of TX-to-RX isolation (R4; a lower bound, the PA's saturated power is unpublished), the splitter arm into the PLL has no termination and its impedance is unpublished, so at the worst case the PLL input is 0.1 dB under its -10 dBm minimum, within the uncertainty (R5, R10), the coupler Z1 computes to 20.9 dB, not 15, so the LO is -3.9 dBm typical and up to 11.8 dB under the mixer's minimum at the worst case (R6), the mixer outputs sit at 3.45 V against the 4.75 V asked (R8), PA pin 9 has no feed (R1), and the antenna ports have no ESD part (R14); the choices are yours (deck `reports/33_rf_chain_ppt.pdf`); ana-04 .. ana-09 not started |
+| 1 | Parts, sourcing and the schematic baseline | `parts` | **running**, 20/22; par-16 and par-17 accepted 2026-12-08; par-20 and par-21 await your review | par-21 takes "already bought" from your JLC library export of 2026-12-08 |
+| 2 | RF level plan and impedance, first pass | `rf-review` | **done**, 2/2 | rf-01, rf-02 accepted; reworked by ana-03 (done) and lay-04 |
+| 3 | Requirements, then one analysis per subsystem | `analysis` | **running**, 6/13 (spec-01, ana-01, ana-10, ana-02, ana-03, ana-13 done); approved 2026-12-03, requirements set 2026-12-08 | spec-01 accepted; ana-01 (power tree) built, then corrected after the audit of 2026-12-08 by ana-12 (thermal model, corners, rail voltages at every load, loads, what-if runs, the deck with its Methods section): cooling, 12 V protection, U17, U22 and the four rails outside a load's range are yours to decide; ana-02 (power sequencing) done 2026-12-09 and audited the same day (corners searched, 48 cases, LTspice read-back, the items first left out), done; yours to decide: C97 at 100 nF (1V8 up to 60.8 ms, 22 % over 50 ms), the three ported fixes (F3a, F4e, 3V0 enables, evaluated and not applied) and what they add (P32), the 3V3D ramp (P23), the removal order (P25), a clamp-current criterion for the converter's pins (P24: the sheet's 100 mA is a latch-up test, not a rating), the U51 release margin (P26) and the ADJ pins below ground (P27) are yours; ana-03 (RF chain, 2-RX, with worst cases; `analysis/33_rf_chain`) done after five independent review rounds: the TX power has no margin at the typical case and is 9 dB short hot with a matched splitter, 16.8 dB with every extreme at once (R16), the receive overload needs at least 52 dB of TX-to-RX isolation (R4; a lower bound, the PA's saturated power is unpublished), the splitter arm into the PLL has no termination and its impedance is unpublished, so at the worst case the PLL input is 0.1 dB under its -10 dBm minimum, within the uncertainty (R5, R10), the coupler Z1 computes to 20.9 dB, not 15, so the LO is -3.9 dBm typical and up to 11.8 dB under the mixer's minimum at the worst case (R6), the mixer outputs sit at 3.45 V against the 4.75 V asked (R8), PA pin 9 has no feed (R1), and the antenna ports have no ESD part (R14); the choices are yours (deck `reports/33_rf_chain_ppt.pdf`); ana-13 (shared analysis kit: `tools/deckkit.py` builds decks from `analysis/NN/review.yaml`, `tools/analysis_kit.py`, `tools/new_analysis.py` scaffold, `build_report --deck-only/--no-pdf`) landed 2026-12-12 and ana-04 .. ana-08 are written on it; ana-04 .. ana-09 and ana-11 approved, not started |
 | 4 | Layout, impedance and testability on today's boards | `layout-review` | proposed; refreshed while `analysis` runs; 2-RX only | lay-01 .. lay-03; lay-04 to come |
 | 5 | Change passes (schematic), iterative | `changes` | not planned; after ana-09; 2-RX only | — |
 | 6 | Layout once per board on the resized outline, checks, BOMs, fab packages | `build` | proposed as a holder; rewritten after the first change pass; 2-RX only | par-18, par-05, par-19 |
@@ -43,12 +43,8 @@ decisions). The work now runs in this order (`PLAN.md`, "Order of work"):
 ## Waiting on you (the user)
 
 1. **Reviews**, `friday accept <id>` each:
-   - spec-01: `docs/requirements.md` against what you said in the session, `reports/30_requirements_ppt.pdf`
-     (the capability slides and the derived-limits table) and `docs/findings.md`.
-   - rf-01, with a note that its margins are typical-case and ana-03 reworks them:
-     `reports/33_rf_chain_ppt.pdf` (the rework, which replaces the former 17_rf_chain).
-   - rf-02, with a note that its 0.15 mm recommendation and fab text are withdrawn until lay-04:
-     `reports/18_impedance_ppt.pdf`.
+   - par-20: the 2-RX ADC back to the LTC2292IUP#PBF in `kicad/` (schematic changes).
+   - par-21: the sourcing report by route for the 2-RX (in JLC stock, buy now, purchase list).
 2. **Purchases** (list of 2026-12-03 in `docs/par-03-choices.md`, bottom; stock from the check of
    2026-12-03 03:32). Buy now: HMC431LP4E (JLC is the only source), and through JLC global
    sourcing the LTC2292IUP#PBF, the Johanson baluns, the ADL5802 for the 2-RX and the
@@ -59,15 +55,17 @@ decisions). The work now runs in this order (`PLAN.md`, "Order of work"):
 
 ## What comes next
 
-1. **par-20, par-21** (running; schematic baseline, then the stock check, routes, purchase list and
+1. **par-20, par-21** (awaiting your review; schematic baseline, then the stock check, routes, purchase list and
    parts reports). The schematics are frozen after that until a change pass.
-2. **spec-01 review** (yours), then **ana-01 .. ana-08**: one analysis per subsystem, 2-RX only, at the cold and hot ends of the
+2. **ana-04** (IF chain and ADC), **ana-05** (supply noise), **ana-06** (clock and PLL), **ana-07** (FPGA I/O)
+   and **ana-08** (spurs), in that order from 2026-12-12 in the main checkout; then **ana-11** (archive the
+   superseded analyses), which stops for your acceptance. One analysis per subsystem, 2-RX only, at the cold and hot ends of the
    required ambient (0 and 70 C, the -40 and 85 C goal reported too), with a temperature audit of
    every fitted part in ana-01. ana-02 step 6 sizes the carried-over sequencing fixes (F3a, F4e,
    the 3V0 enable order) against the LTC2292's pin limits. Reviewed independently; they do not
    wait for you one by one. TI's encrypted models cannot be run (PSpice for TI is not available
    to you); they are covered by datasheet equations and LTspice.
-3. **ana-09**: the design review: compliance against the requirements, the findings, the firmware
+3. **ana-09** (after ana-11; stops for your acceptance): the design review: compliance against the requirements, the findings, the firmware
    requirements and the first change list. **Yours to review and decide.**
 4. **layout-review** (refreshed, with lay-04 and a room study for the resize).
 5. **Change passes** (`changes`), then **`build`**: outline resize, Update PCB and layout once on
@@ -82,9 +80,9 @@ wait with `rx1-shelved`.
 
 | Decision | Board | Options | Where |
 |---|---|---|---|
-| ~~Requirements and capabilities~~ **Done 2026-12-08**: use, band, IF band, TX power, ambient, 12 V, growth, speed, quantity set; range, antennas and the chirp are your link budget | 2-RX | [`docs/requirements.md`](docs/requirements.md); open items listed there; spec-01 awaits your review | `docs/directives/spec-01.md` |
+| ~~Requirements and capabilities~~ **Done 2026-12-08**: use, band, IF band, TX power, ambient, 12 V, growth, speed, quantity set; range, antennas and the chirp are your link budget | 2-RX | [`docs/requirements.md`](docs/requirements.md); open items listed there; spec-01 accepted | `docs/directives/spec-01.md` |
 | ~~Whether the 1-RX stays a separate design~~ **Decided 2026-12-08: shelved** (goal `rx1-shelved`; `kicad-1rx/` frozen) | 1-RX | The sequencing fixes go to the 2-RX via ana-02 step 6 | `PLAN.md` |
-| Buy the FPGA now (XC7A100T-1FTG256I: JLC 59, DigiKey 0; 6 needed) | 2-RX | Now / at the assembly order | Purchase list |
+| ~~Buy the FPGA now~~ **Done 2026-12-08**: U30 XC7A100T-1FTG256I bought by you (par-21's records may still say needs-replacement) | 2-RX | Bought | Purchase list |
 | rf-01 decisions 2-7 and rf-02 decisions (LO with the PA off, range target, RX compression margin, trace widths) | 2-RX | Reworked in ana-03 and lay-04 | rf-01, rf-02 |
 | Controlled-impedance stackup | 2-RX | After lay-04 | `layout-review` |
 | Test pads and RF taps | 2-RX | Before the layout pass | lay-03 |
