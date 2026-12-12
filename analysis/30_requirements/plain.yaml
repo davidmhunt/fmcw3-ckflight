@@ -327,7 +327,7 @@ findings:
   P2: {impact: likely, line: "The three 33 uH buck inductors are far above the datasheet's range"}
   P3: {impact: likely, line: "The 1.8 V rail can take 61 ms to rise, 22 % over the FPGA's 50 ms limit"}
   P4: {impact: possible, line: "No reverse-polarity protection, TVS or fuse on the 12 V input"}
-  P5: {impact: possible, line: "The TCXO and clock buffer share one bead on the digital 3.3 V rail"}
+  P5: {impact: record, line: "The clock supply is clean (0.27 uV) because of the bead; keep it"}
   P6: {impact: record, line: "The LP5907 U20 is inside its 10 uF maximum by 0.3 uF once derated"}
   P7: {impact: possible, line: "No ESD protection on the USB lines"}
   P8: {impact: closed, line: "The RT9013 choice for the ADC supply was made with its criterion unresolved"}
@@ -341,7 +341,7 @@ findings:
   P16: {impact: possible, line: "The 1.8 V rail (U23) can exceed the FPGA's 1.89 V maximum"}
   P17: {impact: possible, line: "The 3.0 V rail (U20) is at or below the gain blocks' 3.0 V minimum"}
   P18: {impact: record, line: "Loop stability of the three bucks with 33 uH needs a bench measurement"}
-  P19: {impact: record, line: "The load step when the PA is enabled is not modelled yet"}
+  P19: {impact: possible, line: "Keying the PA each chirp takes the 5 V, 5.6 V and PA rails out of range"}
   P20: {impact: record, line: "A buck's output over-voltage on a fault is not shown"}
   P21: {impact: record, line: "The RMS ripple current of the 12 V input capacitors is not checked"}
   P22: {impact: record, line: "The hot-plug peak depends on an adapter cable that is not on file"}
@@ -383,6 +383,9 @@ findings:
   I9: {impact: likely, line: "At 40 dB isolation the TX leakage is over full scale at the worst case"}
   I10: {impact: record, line: "The maximum range is not set; 1500 m is beyond the alias limit at 1 ms"}
   I11: {impact: record, line: "Amplifier bandwidth at 3.3 V, inductors and channel mismatch need a bench check"}
+  P33: {impact: likely, line: "Buck tones reach the tune line; the spur is above full scale at the worst case"}
+  P34: {impact: possible, line: "Ripple at the ADC and IF amplifier supplies is above the reference floor"}
+  P35: {impact: record, line: "Clock sensitivity, the real PA step and the bead under current need the bench"}
   N1: {impact: firmware, line: "The host script's chirp starts at 5.20 GHz and spans 800 MHz, outside the band"}
   N2: {impact: firmware, line: "The PLL comparison rate is 40 MHz, over the ADF4158's 32 MHz limit"}
   N3: {impact: likely, line: "The IF band and data path as built are below the new requirements"}

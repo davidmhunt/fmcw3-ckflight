@@ -44,8 +44,9 @@ def test_all_23_review_findings_and_the_added_ones_are_rows_once():
     # requirement; what the TX analysis cannot show)
     # I6 to I11 by ana-04 step 10 (the converter's switch, the offset and compression, the buck tone, the leakage headroom, the
     # range requirement, three figures not on a sheet)
+    # P33 to P35 by ana-05 step 9 (the tune line, the ADC and IF-amplifier supplies, what the supply-noise analysis cannot show)
     assert sorted(set(ids) - set(REVIEW_IDS)) == sorted(
-        [f"N{i}" for i in range(1, 8)] + [f"P{i}" for i in range(10, 33)] + ["R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17"]
+        [f"N{i}" for i in range(1, 8)] + [f"P{i}" for i in range(10, 36)] + ["R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17"]
         + [f"T{i}" for i in range(1, 7)] + [f"I{i}" for i in range(6, 12)])
 
 
@@ -122,8 +123,24 @@ def test_findings_md_is_the_rendered_register():
     assert out.is_file(), "docs/findings.md is missing: run analysis/30_requirements/render_findings.py"
     assert out.read_text() == rf.render(F), "docs/findings.md is stale: run analysis/30_requirements/render_findings.py"
     rows = [line for line in out.read_text().splitlines() if line.startswith("| ") and not line.startswith("| ID")]
-    assert len(rows) == len(F) == 73
-    assert "73 findings: 55 open, 8 confirmed, 7 corrected, 3 closed." in out.read_text()
+    assert len(rows) == len(F) == 76
+    assert "76 findings: 55 open, 10 confirmed, 8 corrected, 3 closed." in out.read_text()
+
+
+def test_ana_05_answers_p5_p19_i8_and_raises_p33_to_p35():
+    """ana-05 step 9: P5 corrected (the bead keeps the clock supply clean), P19 and I8 confirmed with the analysis's numbers;
+    the tune line, the ADC and IF-amplifier supplies and what the analysis cannot show are rows that name what settles them."""
+    assert {i: BY[i]["status"] for i in ("P5", "P19", "I8", "P33", "P34", "P35")} == {
+        "P5": "corrected", "P19": "confirmed", "I8": "confirmed", "P33": "open", "P34": "open", "P35": "open"}
+    for i in ("P5", "P19", "I8", "P33", "P34"):
+        assert "ana-05" in BY[i]["answered_by"], i
+    for i in ("P5", "I8", "P33", "P34", "P35"):
+        assert "ana-05" in BY[i]["evidence"], i
+    assert "0.27 uV" in BY["P5"]["evidence"] and "C308" in BY["P5"]["evidence"] and "25 uV" in BY["P5"]["evidence"]
+    assert "5.81 to 5.87 V" in BY["P19"]["options"]
+    assert "+3.3 dBFS" in BY["P33"]["evidence"] and "-96.2 (tune line)" in BY["I8"]["evidence"]
+    assert "15.7 dB" in BY["P34"]["what"] and "5.7 dB" in BY["P34"]["what"]
+    assert "lay-03" in BY["P35"]["answered_by"] and "bench" in BY["P35"]["options"].lower()
 
 
 def test_ana_03_step_2_corrects_r5_and_raises_r10():
@@ -201,7 +218,8 @@ def test_the_ana_02_audit_rows_each_name_what_settles_them():
 def test_the_unshown_rows_of_ana_12_step_5_each_name_what_settles_them():
     """P18 to P22: stability, the PA load step, a buck's over-voltage, the input capacitors' RMS current, the assumed cable."""
     for i in ("P18", "P19", "P20", "P21", "P22"):
-        assert BY[i]["status"] == "open" and "ana-12" in BY[i]["evidence"], i
+        # P19 was answered by ana-05 step 4 (confirmed); the others wait for the bench
+        assert BY[i]["status"] == ("confirmed" if i == "P19" else "open") and "ana-12" in BY[i]["evidence"], i
         assert re.search(r"bench|measure|simulat", BY[i]["answered_by"] + BY[i]["options"]), i
     assert "lay-03" in BY["P18"]["answered_by"] and "bench" in BY["P18"]["options"]
     assert "ana-05" in BY["P19"]["answered_by"]
