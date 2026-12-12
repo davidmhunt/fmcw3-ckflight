@@ -224,7 +224,10 @@ def data_dir(here) -> Path:
     s = _spec()
     if not s:
         return Path(here)
-    return prepare(Path(here), Path(s["dir"]))
+    d = Path(s["dir"])
+    if Path(here).resolve() not in d.resolve().parents:
+        return Path(here)       # a module of another analysis folder imported here: its committed data, not this scratch folder
+    return prepare(Path(here), d)
 
 
 def fresh(here: Path, sets_: dict) -> Path:

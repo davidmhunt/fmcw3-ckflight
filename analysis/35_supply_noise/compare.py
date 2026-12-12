@@ -64,8 +64,12 @@ def reference_floor(lims):
     nf = min(nfs.values())
     t = CAP.ASBUILT["t_s"]
     ktb = float(LIM.value(lims, "noise_density_dbm_hz"))
-    return dict(floor_dbm=ktb + nf + 10 * math.log10(1.0 / t), kt0_dbm_hz=ktb, nf_db=nf, nf_cases=nfs, ramp_s=t,
-                src="limits.yaml spur_limit_dbm formula, evaluated for the as-built ramp (capability.py ASBUILT) and ana-04's lowest mixer NF (noise.json)")
+    floor = ktb + nf + 10 * math.log10(1.0 / t)
+    src = "limits.yaml spur_limit_dbm formula, evaluated for the as-built ramp (capability.py ASBUILT) and ana-04's lowest mixer NF (noise.json)"
+    ov = whatif.limit_override("spur_limit_dbm")            # a what-if: `--set spur_limit_dbm=-120` judges the effects against that limit
+    if ov is not None:
+        floor, src = ov, "what-if: spur_limit_dbm set for this run (the committed floor is the formula above)"
+    return dict(floor_dbm=floor, kt0_dbm_hz=ktb, nf_db=nf, nf_cases=nfs, ramp_s=t, src=src)
 
 
 def limit_rows(eff, ls, ref, lims):

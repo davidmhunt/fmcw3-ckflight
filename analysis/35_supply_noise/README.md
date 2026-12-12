@@ -1,78 +1,143 @@
 # 35_supply_noise: runbook
 
-Start a new analysis with `./run python3 tools/new_analysis.py NN name`: it writes this runbook (with `35_supply_noise` filled in), the
-driver `run.py`, `review.yaml` (the data of the deck), `freshness.yaml` and the test stubs. Or copy this file to
-`analysis/35_supply_noise/README.md` and fill every section. `tests/test_runbooks.py` checks the sections below, in this order ("What if" sits
-after "Simulations and models"), and that the paths and commands named exist. The reviewer runs the commands.
-
-One or two lines first: what the analysis answers and which directive made it.
+The ripple and noise that reach each sensitive supply pin of the 2-RX board (VCO and tune line, ADC, mixer pull-ups, IF amplifier,
+reference clock), what each does to the radar output in dBFS and at the antenna port, and the PA load step on 5V6 and 5 V. Made by
+directive ana-05; it answers finding P5 and the FB4 resonance question.
 
 ## Rebuild everything
-
-The one command that rebuilds the analysis from its inputs to the report and deck, in a fenced block, and what it reads and
-writes. Say how long it takes (the whole analysis reruns cold in about 15 minutes) and whether it needs a simulator. The data
-comes from `run.py` (models in order, a loop iterated to convergence, stops on the first failure); the deck from `review.yaml`
-through `tools/deckkit.py`; a deck built from stale data is refused or marked STALE (`freshness.yaml`).
 
 ```
 ./run --native python3 analysis/35_supply_noise/run.py
 ./run tools/build_report.py analysis/35_supply_noise
 ```
 
+The first command runs the six models in order (`sources`, `paths`, `effects`, `loadstep`, `compare`, `options`; no loop) and writes
+`sim/*.json` and the committed circuits. It reads the netlist of `kicad/` (through `kicad-cli`), the targets and limits, and the committed
+data of ana-01, ana-03 and ana-04. About four minutes (`paths` 45 s, `loadstep` 85 s, `options` 100 s, the rest seconds); no simulator
+is needed. The LTspice stage is separate (next section) and its results are committed. The second command builds the report and deck
+from `review.yaml` through `tools/deckkit.py`; it stops (or marks the deck STALE with `--allow-stale`) when a data file is older than
+its inputs (`freshness.yaml`, record `freshness.sha256.json`).
+
 `run.py --check` compares the committed data with what the models give now and writes nothing; `--show` prints each result table;
 `--from NAME` restarts at one model. `build/sources.csv` lists, per slide, each number with its data file, key, model line and input.
 
 ## Simulations and models
 
-One entry per simulation or model step, in the order they run. Every `.asc`, `.cir`, `.net` or
-openEMS script in the folder is listed here by file name. For each entry:
+Every model has the same command line: `--check` (compare, write nothing), `--show` (print the table), `--verbose`, `--set NAME=VALUE`.
 
-- What it computes, with the tool or model (LTspice through spicelib, ngspice, Freerouting, a
-  Python model and its equations, kicad-cli) and the source of the model.
-- The exact command, which runs this evaluation alone and prints its result table, for example
-  `./run --native python3 analysis/35_supply_noise/step.py --show`.
-- The batch command and the command that opens it in a GUI where one exists, for example
-  `./run --sim-gui ltspice analysis/35_supply_noise/sim/model.asc`, and what to probe (nets, values to
-  read, the number it should show).
-- The output it writes (for example `sim/result.json`) and the test that checks its numbers.
-
-A simulation is committed as a netlist and an `.asc` that describe the same circuit, with a test that compares them. A simulation
-with no openable schematic is named here and listed under "Known gaps".
+- `sources.py`: ripple of each buck (U17 1V0, U18 3V8, U19 5V6) at its output, at the switching frequency and in the fold-back case of the
+  1.0 V buck, and the ripple on the 12 V input; Python model on ana-01's buck and input models. Writes `sim/sources.json`.
+  `./run --native python3 analysis/35_supply_noise/sources.py --show`
+- `paths.py`: the transfer function of each path of step 2 (3V0, 3V3A, 5V, 10V, ADC3V0, 3V3D) as a nodal AC model in numpy: regulators by
+  their supply-rejection and output-impedance curves, beads from the vendor models, capacitors with ESR, ESL and DC-bias derating; typical,
+  worst and worst-with-local-temperature at every tap, the corner searched, not assumed. Writes `sim/paths.json`, `sim/paths_cases.json`
+  and the circuits below. `./run --native python3 analysis/35_supply_noise/paths.py --show`
+- `paths_sim.py`: the LTspice stage of the same circuits, a second method. Batch (cached by netlist hash in `build/cache/sim/`, 4 jobs at
+  most): `./run --sim-batch python3 -u analysis/35_supply_noise/paths_sim.py [--cold] [--jobs N]`; writes `sim/paths_sim.json`.
+  GUI, one path at a time (probe the tap nets named in `sim/paths_cases.json`, for example `Net-(U6-VDD)` for the clock; the AC sweep
+  is 1 kHz to 100 MHz and the tap magnitude is the figure of `paths.json`):
+  `./run --sim-gui ltspice analysis/35_supply_noise/sim/paths_3V0.asc`
+  - `sim/paths_3V0.cir`, `sim/paths_3V0.asc`: 3V8, U20, 3V0 and the beads FB3, FB5 to FB8 to the VCO, LNAs and gain blocks.
+    `./run --sim-gui ltspice analysis/35_supply_noise/sim/paths_3V0.asc`
+  - `sim/paths_3V3A.cir`, `sim/paths_3V3A.asc`: 3V8, U24, 3V3A to the ADF4158 and U45.
+    `./run --sim-gui ltspice analysis/35_supply_noise/sim/paths_3V3A.asc`
+  - `sim/paths_5V.cir`, `sim/paths_5V.asc`: 5V6, U22, 5 V and FB2, FB13, FB4 to the mixer pull-ups and the PA (the FB4 question).
+    `./run --sim-gui ltspice analysis/35_supply_noise/sim/paths_5V.asc`
+  - `sim/paths_10V.cir`, `sim/paths_10V.asc`: 12 V, U21, 10 V to U7 and the tune line.
+    `./run --sim-gui ltspice analysis/35_supply_noise/sim/paths_10V.asc`
+  - `sim/paths_ADC3V0.cir`, `sim/paths_ADC3V0.asc`: 3V8, U39, ADC supply of the LTC2292.
+    `./run --sim-gui ltspice analysis/35_supply_noise/sim/paths_ADC3V0.asc`
+  - `sim/paths_3V3D.cir`, `sim/paths_3V3D.asc`: 3V3D through FB1 to the TCXO Y2 and the buffer U6 (P5).
+    `./run --sim-gui ltspice analysis/35_supply_noise/sim/paths_3V3D.asc`
+  Tests: `test_step2_netlist_and_asc_describe_the_same_circuit`, `test_step2_ltspice_agrees_with_the_nodal_solution`.
+- `effects.py`: ripple at the VCO supply through the pushing figure and at the tune line through the tuning gain to FM sidebands and the
+  leakage spur in the IF band; ADC supply, mixer pull-up rail and IF amplifier supply in dBFS through ana-04's IF gain; the clock supply
+  tones handed to ana-06. Python model, writes `sim/effects.json`. `./run --native python3 analysis/35_supply_noise/effects.py --show`
+- `loadstep.py`: the PA enabled and disabled each chirp (100 us on, 10 us off, as built): U19 and U22 by their output impedance
+  (U22 fitted to the load transient of its sheet), the beads from vendor models; dip, overshoot and the chirp-rate tone in the IF
+  band against the operating ranges. Writes `sim/loadstep.json` and `sim/loadstep_cases.json` and the circuits below.
+  `./run --native python3 analysis/35_supply_noise/loadstep.py --show`
+- `loadstep_sim.py`: the LTspice transient of the same circuits, twelve chirp periods, a second method. Writes `sim/loadstep_sim.json`.
+  Batch: `./run --sim-batch python3 -u analysis/35_supply_noise/loadstep_sim.py [--cold] [--jobs N]`. GUI (probe the five rail nets of the
+  last period; the dip at 5V and 5V6 is the number of `loadstep.json`): `./run --sim-gui ltspice analysis/35_supply_noise/sim/loadstep_typ.asc`
+  - `sim/loadstep_typ.cir`, `sim/loadstep_typ.asc`: the typical corner.
+    `./run --sim-gui ltspice analysis/35_supply_noise/sim/loadstep_typ.asc`
+  - `sim/loadstep_worst_regulated.cir`, `sim/loadstep_worst_regulated.asc`: the worst corner with U22 regulating.
+    `./run --sim-gui ltspice analysis/35_supply_noise/sim/loadstep_worst_regulated.asc`
+  - `sim/loadstep_worst_dropout.cir`, `sim/loadstep_worst_dropout.asc`: the worst corner with U22 in dropout.
+    `./run --sim-gui ltspice analysis/35_supply_noise/sim/loadstep_worst_dropout.asc`
+- `compare.py`: every effect against the reference floor (the formula of the open limit `spur_limit_dbm`, as-built ramp, ana-04's lowest
+  noise figure; not a limit, which is the user's), and the sweep of capacitors, ESR, ESL, beads and regulator curve one flag at a time.
+  Writes `sim/compare.json`. `./run --native python3 analysis/35_supply_noise/compare.py --show`
+- `options.py`: the options evaluated and not applied: the clock supply from 3V3A or through an RC in place of FB1, FB4 back to the part
+  the schematic names, the 10 V rail with the LP2985A-10. Writes `sim/options.json`. `./run --native python3 analysis/35_supply_noise/options.py --show`
+- `supplydata.py` and `figures.py`: the stored results and the facts of the report and deck; no model, nothing computed.
 
 ## What if
 
-An analysis is opened, run and modified live in a design review. `run.py --set NAME=VALUE` (repeatable; a netlist value by
-refdes, for example `--set R12=20k`) overrides a target, a load, the ambient or a component value for one run, in a scratch folder
-(`build/whatif/<tag>/`), without editing a tracked file, and prints what changed against the committed result. `--whatif LABEL` keeps
-the scratch folder. One case runs in about a minute. List the names each model owns, and give three worked examples, each with the
-exact command and the number it changes (committed value and new value):
+The analysis is opened, run and modified live in a design review. `run.py --set NAME=VALUE` (repeatable) overrides one input for one run,
+in `build/whatif/<tag>/`, never in a tracked file, and prints each affected model's result beside the committed one; `--whatif LABEL`
+keeps the folder. Each model that owns the name runs alone and the later models read the committed files, so a part value shows its
+effect in the model that reads the part. Names:
 
-- A target changed: `./run --native python3 analysis/35_supply_noise/run.py --set NAME=VALUE` gives ...
-- A component value changed: `./run --native python3 analysis/35_supply_noise/run.py --set REFDES=VALUE` gives ...
-- A corner changed (ambient, supply, tolerance): `./run --native python3 analysis/35_supply_noise/run.py --set NAME=VALUE` gives ...
+- A part of the netlist by refdes (`C162=1u`, `L5=4.7u` is ana-01's): `paths` and `effects` (about 45 s).
+- Any target of `analysis/targets/default.yaml` (`ambient_max_c`, `if_min_hz`, `tx_power_dbm`, ...): `effects` and `loadstep` (about 90 s).
+- `output_rate_hz` (`effects`); `spur_limit_dbm` and `noise_density_dbm_hz` (`compare`, a second).
+- `options.py --set REFDES=VALUE` and `sources.py --set REFDES=VALUE` run alone from their own command line.
+
+Three worked examples, with the numbers they change (committed value, new value):
+
+- A limit set, the user's spur criterion tried at -120 dBm instead of the reference floor (about -130 dBm):
+  `./run --native python3 analysis/35_supply_noise/run.py --set spur_limit_dbm=-120` moves every margin by +9.9 dB, for example the ADC
+  supply, worst over tolerance, supply and ambient, from -16.0 dB to -6.1 dB, and the IF amplifier supply from -6.0 dB to +3.9 dB
+  (a negative margin is a level above the floor; the ADC supply is still above it at -120 dBm, the IF amplifier supply is not).
+- A component value changed, the 10 uF capacitor C162 on the mixer pull-up rail 5VF reduced to 1 uF:
+  `./run --native python3 analysis/35_supply_noise/run.py --set C162=1u` (about 45 s) raises the ripple at `/mixer/5VF`, worst over
+  tolerance, supply and ambient, from 0.038 uV to 0.243 uV, the peak gain behind FB13 from 20.7 dB to 25.7 dB, and the mixer pull-up
+  tone at the ADC, worst, from -179.6 dBFS to -143.8 dBFS.
+- A corner changed, the upper end of the ambient range from 70 to 85 degrees C:
+  `./run --native python3 analysis/35_supply_noise/run.py --set ambient_max_c=85` (about 85 s) moves the VCO-supply spur, worst, from
+  -127.68 dBFS to -127.65 dBFS and the chirp-rate tone of the PA load step from -27.60 dBFS to -27.57 dBFS: the supply-noise answer is not
+  sensitive to the ambient end.
 
 ## Inputs and sources
 
-Each input file, with where it came from: repo paths, datasheet ids with page numbers, the target
-set and `analysis/targets/limits.yaml`, other analyses it reads. Component values, nets and part numbers are read from the netlist
-export (`kicad-cli sch export netlist` of `kicad/`) when the analysis builds, never typed in; a datasheet constant is written once, with
-its sheet and page, and imported everywhere else.
+- The netlist of the 2-RX `kicad/fmcw3.kicad_sch`, exported with `kicad-cli sch export netlist` through ana-01's `analysis/31_power/netlist.py`
+  when a model builds; no part value, net or part number is typed in (a test fails when one differs).
+- Targets `analysis/targets/default.yaml` and limits `analysis/targets/limits.yaml` (`spur_limit_dbm`, `vco_supply_ripple_max_uv` and
+  `adc_headroom_db` are open: the report gives the levels and a reference floor, and chooses no limit).
+- Other analyses (committed outputs only): ana-01 `analysis/31_power` (buck, regulator, current and input models, local temperature,
+  DC-bias curve `dcbias_cl21a106.csv`, `rail_voltage.csv`); `analysis/20_adc_2rx_apply/psrr.py` (method of the ADC supply path);
+  ana-03 `analysis/33_rf_chain` (`overload.json`, `rx_path.csv`); ana-04 `analysis/34_if_adc` (`analysis/34_if_adc/if_model.py`, `analysis/34_if_adc/sim/noise.json`).
+- Vendor models in `datasheets/files/` (Murata bead and capacitor models, regulator sheets); each datasheet constant is written once
+  with its sheet and page beside it in the model that owns it and imported elsewhere.
 
 ## Outputs
 
-Each output file: `sim/` results (committed), `build/` figures and tables (generated, gitignored),
-`writeup.md`, `review.yaml`, `deck.yaml` (built from `review.yaml`), `freshness.sha256.json`, and the built `reports/35_supply_noise.*`
-(not committed).
+- `sim/` (committed): `sources.json`, `paths.json`, `paths_cases.json`, `paths_sim.json`, `effects.json`, `loadstep.json`, `loadstep_cases.json`,
+  `loadstep_sim.json`, `compare.json`, `options.json` and the circuits listed above.
+- `build/` (generated, gitignored): figures, `facts.json`, `sources.csv`, `facts_sources.csv`, the CSV tables, the LTspice cache and the what-if folders.
+- `writeup.md`, `review.yaml`, `deck.yaml` (built from `review.yaml`), `freshness.sha256.json` (written by a whole `run.py` run), and the
+  built `reports/35_supply_noise.pdf`, `.pptx` and `_ppt.pdf` (not committed).
 
 ## Tests
 
-Each headline number of the report and the test that checks it, as a command, for example
-`./run uv run pytest tests/test_name.py -q`. Each headline has a test against an independent calculation (a hand calculation or a
-second method written in the test), and a test fails when a refdes, value or net the model depends on is missing or differs from the
-netlist.
+`./run uv run pytest tests/test_supply_noise.py -q` covers: the model fails when a refdes, value or net differs from the netlist (steps 1 to
+5); the buck ripple, duty and fold-back by hand and against a numerical Fourier series (step 1); one path's attenuation, the bead and
+capacitor resonance frequencies by hand, the FB4 answer with the KG221 model, LTspice against the nodal solution and the netlist against
+the `.asc` (step 2); the FM sideband by hand, the leakage beat against a numerical mixer, the ADC and IF amplifier levels by hand and the
+mixer pull-up path against a direct nodal solve (step 3); the Fourier coefficients of the PA current against a sampled FFT, the nodal
+solver against hand formulas, the fit of U22 to its sheet and the LTspice transient against the frequency-domain solution (step 4); the
+reference floor and the sweep directions by hand, and the options not applied (step 5). `./run uv run pytest tests/test_runbooks.py -q`
+checks this runbook.
 
 ## Known gaps
 
-What the analysis does not cover or cannot reproduce: simulations with no openable schematic,
-models without a vendor source, results that need hardware, unresolved criteria. Each item it cannot show is a row of
-`docs/findings.md` that names the bench measurement or the data that settles it. Write "None" if there are none.
+- The pushing figure of the VCO is a typical value at 5 V of the tune line with no minimum or maximum on the sheet (the worst case
+  multiplies it by an assumed factor); the dynamic supply sensitivity of the TCXO and the clock buffer is not published; the closed-loop
+  stability and output impedance of the regulators and the transient of the real board are bench items. Each is a row of `docs/findings.md`
+  (step 9 of the directive).
+- The comparison limits `spur_limit_dbm`, `vco_supply_ripple_max_uv` and `adc_headroom_db` are open (they wait for the user's ramp, antennas
+  and spur criterion): the answer is levels against a reference floor, not a pass or fail against a limit.
+- A what-if of a part value runs the model that reads the part only; the later models read the committed files (run the whole chain with
+  `run.py` after a change to see every consequence).
