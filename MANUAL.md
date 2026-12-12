@@ -42,6 +42,9 @@ Every command goes through `./run`, so it runs the same way on any machine.
 - Text is scaled with `SIM_GUI_DPI` (default 144, which is 150 %), for example
   `SIM_GUI_DPI=192 ./run --sim-gui ltspice`.
 - `--print` shows the docker command without running it.
+- The Docker modes keep the uv cache and virtualenv in the named volume `fmcw3-tools-uv` (`fmcw3-sim-uv` for the sim
+  image), mounted at `/uvenv`, so `./run uv run ...` installs its packages once, not in every container. `./run` prints
+  nothing extra. To reset it: `docker volume rm fmcw3-tools-uv`.
 - An LTspice netlist (`.net`) opens as text. After a run, right-click the plot and use Add
   Traces. A schematic (`.asc`) opens as a drawing you can probe.
 
@@ -116,6 +119,9 @@ Convention: [`analysis/README.md`](analysis/README.md).
 - `./run tools/build_report.py analysis/NN_name [--targets NAME] [--check]` builds three files:
   `reports/NN_name.pdf`, `reports/NN_name.pptx` and `reports/NN_name_ppt.pdf` (the slides as a
   PDF).
+- `./run tools/build_report.py analysis/NN_name --deck-only` builds only `reports/NN_name.pptx` (no pandoc report, no
+  LibreOffice): use it while iterating on slides and build the three files once at the end. `--no-pdf` skips only the
+  LibreOffice export (`NN_name_ppt.pdf`). `--check` is unchanged.
 - `./run tools/build_all.py [--check]` rebuilds every analysis.
 - `archive: true` as a top-level key in `deck.yaml` (next to `slides:`) makes both tools write that
   analysis to `reports/archive/` instead of `reports/`. The sources stay in place. Archived:

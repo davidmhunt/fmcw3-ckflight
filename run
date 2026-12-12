@@ -65,7 +65,16 @@ if [ "$print_only" = 0 ] && ! docker image inspect "$IMAGE" >/dev/null 2>&1; the
   docker build -t "$IMAGE" -f "${DOCKERFILE:-$ROOT/docker/Dockerfile}" "$ROOT/docker" >&2
 fi
 
+# The uv cache and virtualenv live in a named volume per image, so `./run uv run ...` does not reinstall its
+# packages in every container. The volume is created on first use and made world-writable (the container runs
+# as the caller's uid); uv keeps the environment in step with uv.lock, so a changed lock file still updates it.
+UVVOL="$IMAGE-uv"
+if [ "$print_only" = 0 ] && ! docker volume inspect "$UVVOL" >/dev/null 2>&1; then
+  docker volume create "$UVVOL" >/dev/null
+  docker run --rm -u 0:0 -v "$UVVOL:/uvenv" "$IMAGE" chmod 1777 /uvenv >/dev/null 2>&1 || true
+fi
 args=(--rm -u "$(id -u):$(id -g)" -v "$ROOT:/work" -w /work
+      -v "$UVVOL:/uvenv" -e UV_CACHE_DIR=/uvenv/cache -e UV_PROJECT_ENVIRONMENT=/uvenv/venv
       -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/work)
 # In a git worktree, .git is a file pointing at a directory outside the mount; mount that
 # common git dir read-only at the same path so git (log, archive, ...) works in /work.

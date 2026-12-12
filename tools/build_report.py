@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --quiet
 """Turn an analysis folder into reports/NN_name.pdf and reports/NN_name.pptx.
 
-usage: build_report.py <analysis dir> [--targets NAME] [--check] [--out DIR] [--no-template] [--allow-stale] [--no-model-check]
+usage: build_report.py <analysis dir> [--targets NAME] [--check] [--out DIR] [--no-template] [--allow-stale] [--no-model-check] [--deck-only] [--no-pdf]
 
 An analysis with a `freshness.yaml` (data, inputs, check; ana-12 step 7) is built only from fresh data: an input whose sha256 differs from
 the record written with the data (or a missing record), or a failing model check, stops the build and names what to rerun; --allow-stale builds anyway with STALE on the
@@ -17,6 +17,8 @@ A slide with `targets: true` stands in for the standard design-targets slide; a 
 `targets: false` in deck.yaml leaves the target slides out (the deck's own order is kept).
 
 Runs <dir>/figures.py (cwd = the analysis dir, env FMCW_TARGETS = target set name), then
+--deck-only: build only the .pptx (skips pandoc and LibreOffice) while iterating on slides; --no-pdf: skip only the
+LibreOffice deck PDF. --check is unchanged.
 --check: validates deck.yaml and writeup.md references and text fit, builds nothing;
 otherwise: builds the PDF with pandoc, the deck with python-pptx and the deck as a PDF
 (reports/NN_name_ppt.pdf) with LibreOffice Impress headless. A targets slide (design targets
@@ -344,6 +346,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="build even when an input differs from the record of the data or a model check fails, with STALE on the title slide and "
                          "the first page of the report (without it the build stops)")
     ap.add_argument("--no-model-check", action="store_true", help="skip the model check of freshness.yaml (the input hashes are still compared)")
+    ap.add_argument("--deck-only", action="store_true",
+                    help="build only reports/NN_name.pptx (no report PDF, no LibreOffice deck PDF); for iterating on slides")
+    ap.add_argument("--no-pdf", action="store_true",
+                    help="skip the LibreOffice export of the deck (NN_name_ppt.pdf); the report PDF and the pptx are built")
     a = ap.parse_args(argv)
 
     adir = Path(a.analysis_dir).resolve()
@@ -383,11 +389,16 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     out = output_dir(adir, Path(a.out))
     out.mkdir(parents=True, exist_ok=True)
-    build_pdf(adir, out / f"{adir.name}.pdf", ts, stamp)
+    built = []
+    if not a.deck_only:
+        build_pdf(adir, out / f"{adir.name}.pdf", ts, stamp)
+        built.append(out / f"{adir.name}.pdf")
     build_pptx(slides, build, out / f"{adir.name}.pptx", template)
-    build_deck_pdf(out / f"{adir.name}.pptx", out / f"{adir.name}_ppt.pdf")
-    print(f"built {out / (adir.name + '.pdf')}, {out / (adir.name + '.pptx')} "
-          f"and {out / (adir.name + '_ppt.pdf')}")
+    built.append(out / f"{adir.name}.pptx")
+    if not (a.deck_only or a.no_pdf):
+        build_deck_pdf(out / f"{adir.name}.pptx", out / f"{adir.name}_ppt.pdf")
+        built.append(out / f"{adir.name}_ppt.pdf")
+    print("built " + ", ".join(str(b) for b in built))
     return 0
 
 

@@ -39,3 +39,11 @@ uv venv point at `/tmp` so an arbitrary uid works.
 - `pdflatex --version`: `pdfTeX 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian)`
 - `java -version`: `openjdk version "25.0.5.1" 2026-11-17`
 - `freerouting --help`: `Freerouting v2.5.0 (build-date: 2026-10-05)`
+
+## Python environment volume
+
+`./run` mounts the named volume `<image>-uv` (`fmcw3-tools-uv`, `fmcw3-sim-uv`) at `/uvenv` and points
+`UV_CACHE_DIR` and `UV_PROJECT_ENVIRONMENT` there, overriding the `/tmp` values baked in the image (which are
+lost with each `--rm` container). The volume is created on first use and made world-writable with
+`chmod 1777` from a root container, because the container runs as the caller's uid. uv still syncs against
+`uv.lock` on each call, so a changed lock file updates the environment. Reset: `docker volume rm fmcw3-tools-uv`.
