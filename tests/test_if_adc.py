@@ -608,3 +608,100 @@ def test_consistency_figures_by_hand(hrd):
     for k in ("typ", "lo", "hi"):
         assert c["flatness"][k]["spread_over_band_db"] > c["flatness_limit_db"]
         assert c["flatness"][k]["spread_over_band_db"] >= c["flatness"][k]["gain_at_if_min_db"] - c["flatness"][k]["gain_at_if_max_db"]
+
+
+# ---- step 6: options (analysis/34_if_adc/options.py) -------------------------------------------------------------------------------
+import options as OPT  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def opt():
+    return json.loads((AN_DIR / "sim" / "options.json").read_text())["options"]
+
+
+def test_noise_solve_against_the_closed_form_of_an_ideal_amplifier(nl):
+    """Limit with a known answer: no capacitors, a stiff DC block, an ideal amplifier at low frequency. One leg of the pair: the
+    pull-up, Rin and Rf thermal noise, e_n and i_n, each by the inverting-amplifier formulae; two uncorrelated legs."""
+    v = M.values("a", None, 25.0, nl)
+    L_ = M.CH["a"]["p"]
+    for r in (M.CH["a"]["cdiff"], M.CH["a"]["cx"], L_["cf"], L_["cg"]):
+        v[r] = 1e-21
+    v[L_["cdc"]] = 1e3
+    v[L_["l"]] = 1e-9
+    f = np.array([1e4])
+    en, in_ = 1.1e-9, 1.0e-12
+    got = OPT.if_noise_v200(v, f, 25.0, en, in_)[0]
+    kt4 = 4 * OPT.K_B * 298.15
+    rint = v["rint_leg"]
+    zs = 1 / (1 / v[L_["pull"]] + 1 / rint)
+    rt = v[L_["rin"]] + zs + v[L_["zin"]]
+    rf = v[L_["rf"]]
+    rin_ = v[L_["rin"]]
+    leg = (kt4 * rin_ * (rf / rt) ** 2 + (kt4 / v[L_["pull"]]) * (zs * rf / rt) ** 2 + kt4 * rf + (en * (1 + rf / rt)) ** 2 + (in_ * rf) ** 2)
+    out_diff = math.sqrt(2 * leg)
+    i_d = 1 / (2 * rint * M.V200_LOAD_OHM / (2 * rint + M.V200_LOAD_OHM))
+    g = 2 * i_d * zs * rf / rt
+    assert got == pytest.approx(out_diff / g, rel=0.01)
+
+
+def test_unchanged_network_noise_is_near_the_ltspice_stage(opt):
+    n = json.loads((AN_DIR / "sim" / "noise.json").read_text())
+    ref = n["if_stage_v200_nv"]["typ"]["100 kHz"]
+    mine = opt["as built"]["noise"]["typical"]["100 kHz"]["if_v200_nv"]
+    # the analytic stage has no 1/f and the datasheet's e_n and i_n; the LTspice vendor model is the reference, within 1.2 dB
+    assert abs(20 * math.log10(mine / ref)) < 1.2
+
+
+def test_as_built_row_reproduces_the_alias_requirement_and_floor_of_steps_2_and_4(opt):
+    d = json.loads((AN_DIR / "sim" / "decimator.json").read_text())["requirement"]["required 5 MSPS"]
+    b = opt["as built"]["alias_requirement"]
+    assert b["typical"]["required"]["flat_with_credit_db"] == pytest.approx(d["typical"]["flat_with_credit_db"], abs=0.5)
+    assert b["worst"]["required"]["flat_with_credit_db"] == pytest.approx(d["worst over tolerance"]["flat_with_credit_db"], abs=0.5)
+    fl = json.loads((AN_DIR / "sim" / "noise.json").read_text())["floors"]
+    key = [k for k in fl["typical"] if k.startswith("band-limited, required")][0]
+    assert opt["as built"]["floor_integrated_dbfs_bandlimited_required"]["typical"] == pytest.approx(fl["typical"][key]["band_integrated_dbfs"]["total"], abs=0.7)
+    assert opt["as built"]["floor_integrated_dbfs_bandlimited_required"]["worst"] == pytest.approx(fl["worst over tolerance"][key]["band_integrated_dbfs"]["total"], abs=0.7)
+
+
+def test_option_gain_against_the_hand_gain_of_the_scaled_network(nl, opt):
+    for name in ("impedance k=0.25", "gain Rf x2", "alias Cf x4", "alias L x2"):
+        v = OPT.scaled(M.values("a", None, 25.0, nl), OPT.OPTIONS[name][2], nl)
+        for k, f in (("100 kHz", 1e5), ("1 MHz", 1e6)):
+            assert opt[name]["gain_db"]["typ"][k] == pytest.approx(20 * math.log10(abs(hand_gain(v, f))), abs=0.4)
+
+
+def test_noise_figure_and_adc_term_by_hand(opt):
+    mx = {c: v for c, v in json.loads((AN_DIR / "sim" / "noise.json").read_text())["mixer"].items()}
+    for name, r in opt.items():
+        row = r["noise"]["typical"]["100 kHz"]
+        ex = (row["if_v200_nv"] ** 2 + row["adc_v200_nv"] ** 2) / row["mixer_v200_nv"] ** 2
+        f_both = 10 ** (mx["typ"]["nf_both_db"] / 10)
+        assert row["nf_both_db"] == pytest.approx(10 * math.log10(f_both * (1 + ex)), abs=1e-6)
+        # the ADC's noise referred to V200 is the pin density over the gain of the variant at that frequency
+        adc = AN.adc_noise(40e6)["typ"]["density_nv_rthz"]
+        assert row["adc_v200_nv"] == pytest.approx(adc / 10 ** (r["gain_db"]["typ"]["100 kHz"] / 20), rel=1e-6)
+
+
+def test_option_physics_impedance_gain_alias(opt):
+    base = opt["as built"]
+    # lower impedance: the resistor and current noise fall, the IF stage noise at V200 drops monotonically with k
+    ks = [opt[n]["noise"]["typical"]["100 kHz"]["if_v200_nv"] for n in ("impedance k=2", "as built", "impedance k=0.5", "impedance k=0.25", "impedance k=0.1")]
+    assert all(a > b for a, b in zip(ks, ks[1:]))
+    # the amplifier's own voltage noise (two legs, noise gain about 1 + Rf/Rin = 11) over the gain bounds it from below
+    assert ks[-1] > math.sqrt(2) * OPT.EN_TYP * 11 * 1e9 / 10 ** (opt["impedance k=0.1"]["gain_db"]["typ"]["100 kHz"] / 20) * 0.9
+    # more gain: the ADC term at V200 falls by exactly the gain it gains; the full-scale input at the antenna port falls by the same
+    up = opt["gain Rf x2"]
+    d_g = up["gain_db"]["typ"]["100 kHz"] - base["gain_db"]["typ"]["100 kHz"]
+    assert up["noise"]["typical"]["100 kHz"]["adc_v200_nv"] == pytest.approx(base["noise"]["typical"]["100 kHz"]["adc_v200_nv"] * 10 ** (-d_g / 20), rel=1e-6)
+    assert up["delta_vs_as_built"]["full_scale_at_antenna_port_shift_db"] < -2.0
+    # steeper analog roll-off: the fold band falls and the band edge pays, but the alias requirement with credit is not relieved by more than 1 dB
+    for n in ("alias Cf x2", "alias Cf x4", "alias Cdiff x2", "alias Cdiff x4", "alias L x2"):
+        r = opt[n]
+        assert r["required_fold_band_gain_db"]["re_typ_peak_db"] < base["required_fold_band_gain_db"]["re_typ_peak_db"] - 3
+        assert r["rolloff_if_max_vs_100k_db"]["typ"] < base["rolloff_if_max_vs_100k_db"]["typ"] - 2
+        assert r["alias_requirement"]["worst"]["required"]["flat_with_credit_db"] > base["alias_requirement"]["worst"]["required"]["flat_with_credit_db"] - 1.0
+
+
+def test_options_json_is_current_and_changes_nothing_under_kicad():
+    r = subprocess.run([sys.executable, str(AN_DIR / "options.py"), "--check"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr

@@ -241,11 +241,9 @@ def amp_poles(avol=LT_AVOL_TYP):
 
 
 # ---- the analytic second method: nodal solve of the differential half circuit -------------------------------------------------
-def gain(vals, f, ch="a", ron=RON, cpar=None, avol=LT_AVOL_TYP, rint_leg=None, ret_nodes=False):
-    """Complex gain V(ADC pins differential) / V200 of channel `ch` at frequencies `f` (Hz), by a nodal solve of one leg (the
-    differential half circuit: the other leg is its mirror, the cross-coupling capacitors count twice, the virtual ground is
-    the reference). The mixer is a Norton source: the current that gives V200 into 200 ohm differential, its leg resistance
-    `rint_leg` (default vals["rint_leg"]; 1e12 is an ideal current source) in parallel with the pull-up."""
+def system(vals, f, ch="a", ron=RON, cpar=None, avol=LT_AVOL_TYP, rint_leg=None):
+    """The nodal system of gain(): (Y, node index, excitation current, input matrix) per frequency; the amplifier row is the
+    ideal-output amplifier v_o = -A(s) v_x. options.py uses it for the noise (adjoint solve)."""
     f = np.atleast_1d(np.asarray(f, float))
     s = 2j * np.pi * f
     m = CH[ch]["p"]
@@ -291,6 +289,15 @@ def gain(vals, f, ch="a", ron=RON, cpar=None, avol=LT_AVOL_TYP, rint_leg=None, r
     I = np.zeros((len(f), n), complex)
     i_d = 1.0 / (2 * r_int * V200_LOAD_OHM / (2 * r_int + V200_LOAD_OHM))          # V200 = 1 V into R_int_diff || 200
     I[:, idx["m"]] = i_d
+    return Y, idx, I
+
+
+def gain(vals, f, ch="a", ron=RON, cpar=None, avol=LT_AVOL_TYP, rint_leg=None, ret_nodes=False):
+    """Complex gain V(ADC pins differential) / V200 of channel `ch` at frequencies `f` (Hz), by a nodal solve of one leg (the
+    differential half circuit: the other leg is its mirror, the cross-coupling capacitors count twice, the virtual ground is
+    the reference). The mixer is a Norton source: the current that gives V200 into 200 ohm differential, its leg resistance
+    `rint_leg` (default vals["rint_leg"]; 1e12 is an ideal current source) in parallel with the pull-up."""
+    Y, idx, I = system(vals, f, ch, ron, cpar, avol, rint_leg)
     x = np.linalg.solve(Y, I[..., None])[..., 0]
     out = 2 * x[:, idx["pin"]]
     return (out, {k: x[:, i] for k, i in idx.items()}) if ret_nodes else out

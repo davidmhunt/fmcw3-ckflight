@@ -1,0 +1,2076 @@
+{
+ "source": "analysis/34_if_adc/options.py",
+ "reference": "V200; analytic nodal model with its own noise solve (second method of step 1)",
+ "lt6232": {
+  "en_typ": 1.1e-09,
+  "en_max": 1.7e-09,
+  "in_balanced": 1e-12,
+  "in_unbalanced": 2.4e-12,
+  "sheet": "adi-lt6232-datasheet p3"
+ },
+ "options": {
+  "as built": {
+   "factors": {},
+   "parts": {},
+   "gain_db": {
+    "typ": {
+     "100 kHz": 15.700430124907992,
+     "1 MHz": 13.964431399158377,
+     "if_max": 7.796636567204698
+    },
+    "lowest": {
+     "100 kHz": 15.295006571816053,
+     "1 MHz": 13.297049661498493,
+     "if_max": 6.904669883010799
+    },
+    "highest": {
+     "100 kHz": 16.410646123697877,
+     "1 MHz": 15.310240785777914,
+     "if_max": 9.462680846044256
+    }
+   },
+   "rolloff_if_max_vs_100k_db": {
+    "typ": -7.9037935577032945,
+    "lowest": -8.390336688805254
+   },
+   "peak_gain_typ_db": 15.738118992738539,
+   "peak_gain_highest_db": 16.462638899341176,
+   "noise": {
+    "typical": {
+     "100 kHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 10.206458308325137,
+      "adc_v200_nv": 6.222264924917012,
+      "nf_both_db": 6.525373471267622,
+      "if_adc_added_db": 1.8973734712676227
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 11.857667094715394,
+      "adc_v200_nv": 7.5988598452545135,
+      "nf_both_db": 7.084425134303803,
+      "if_adc_added_db": 2.456425134303804
+     },
+     "if_max": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 20.685671556093073,
+      "adc_v200_nv": 15.457461589109057,
+      "nf_both_db": 10.138646056746888,
+      "if_adc_added_db": 5.510646056746888
+     }
+    },
+    "worst": {
+     "100 kHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 12.726957736725382,
+      "adc_v200_nv": 8.02083672440564,
+      "nf_both_db": 9.850207060302827,
+      "if_adc_added_db": 3.720207060302827
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 15.166392655708968,
+      "adc_v200_nv": 10.095260295916015,
+      "nf_both_db": 10.883298644830399,
+      "if_adc_added_db": 4.753298644830398
+     },
+     "if_max": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 25.855648729839878,
+      "adc_v200_nv": 21.07349216966555,
+      "nf_both_db": 14.973645319704483,
+      "if_adc_added_db": 8.843645319704482
+     }
+    }
+   },
+   "floor_integrated_dbfs_bandlimited_required": {
+    "typical": -73.59899746375848,
+    "worst": -68.26464052723334
+   },
+   "alias_requirement": {
+    "typical": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 9.71120364924254
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 7.8915443527905
+     }
+    },
+    "worst": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 6.351757472531395
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 4.6724967664779635
+     }
+    }
+   },
+   "required_fold_band_gain_db": {
+    "highest": 1.9997366892007071,
+    "typ": 0.06555982091903541,
+    "re_typ_peak_db": -13.738382303537831
+   },
+   "amp_load_ohm_per_leg": 11000.0,
+   "amp_output_current_ma_at_full_scale": 0.045454545454545456,
+   "kind": "base",
+   "parameter": 1.0,
+   "delta_vs_as_built": {
+    "gain_100k_typ_db": 0.0,
+    "gain_if_max_typ_db": 0.0,
+    "nf_100k_typ_db": 0.0,
+    "nf_100k_worst_db": 0.0,
+    "nf_if_max_worst_db": 0.0,
+    "floor_typ_db": 0.0,
+    "floor_worst_db": 0.0,
+    "alias_flat_with_credit_worst_required_db": 0.0,
+    "full_scale_at_antenna_port_shift_db": -0.0
+   }
+  },
+  "impedance k=0.5": {
+   "factors": {
+    "rin": 0.5,
+    "rf": 0.5,
+    "cf": 2.0,
+    "cdc": 2.0
+   },
+   "parts": {
+    "rin": {
+     "ref_pos_leg": "R28",
+     "from": 1000.0,
+     "to": 500.0,
+     "all_refs": [
+      "R28",
+      "R26",
+      "R38",
+      "R31"
+     ]
+    },
+    "rf": {
+     "ref_pos_leg": "R30",
+     "from": 10000.0,
+     "to": 5000.0,
+     "all_refs": [
+      "R30",
+      "R29",
+      "R40",
+      "R39"
+     ]
+    },
+    "cf": {
+     "ref_pos_leg": "C34",
+     "from": 5e-12,
+     "to": 1e-11,
+     "all_refs": [
+      "C34",
+      "C33",
+      "C40",
+      "C39"
+     ]
+    },
+    "cdc": {
+     "ref_pos_leg": "C16",
+     "from": 1e-08,
+     "to": 2e-08,
+     "all_refs": [
+      "C16",
+      "C9",
+      "C38",
+      "C37"
+     ]
+    }
+   },
+   "gain_db": {
+    "typ": {
+     "100 kHz": 15.408975166598713,
+     "1 MHz": 13.748012048677952,
+     "if_max": 7.732070096282987
+    },
+    "lowest": {
+     "100 kHz": 15.0079529971174,
+     "1 MHz": 13.095116076904317,
+     "if_max": 6.846546102272415
+    },
+    "highest": {
+     "100 kHz": 16.132427256848484,
+     "1 MHz": 15.072206370914811,
+     "if_max": 9.387079102895584
+    }
+   },
+   "rolloff_if_max_vs_100k_db": {
+    "typ": -7.676905070315726,
+    "lowest": -8.161406894844985
+   },
+   "peak_gain_typ_db": 15.443781367288587,
+   "peak_gain_highest_db": 16.18031759280605,
+   "noise": {
+    "typical": {
+     "100 kHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 7.473998292412291,
+      "adc_v200_nv": 6.434595427373239,
+      "nf_both_db": 6.004528809269214,
+      "if_adc_added_db": 1.376528809269215
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 8.660355552985639,
+      "adc_v200_nv": 7.7905730091232375,
+      "nf_both_db": 6.447286311148171,
+      "if_adc_added_db": 1.8192863111481716
+     },
+     "if_max": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 15.020533642685473,
+      "adc_v200_nv": 15.572792595049027,
+      "nf_both_db": 9.091748554264061,
+      "if_adc_added_db": 4.463748554264061
+     }
+    },
+    "worst": {
+     "100 kHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 9.167663329918515,
+      "adc_v200_nv": 8.290340237827076,
+      "nf_both_db": 8.951315942730297,
+      "if_adc_added_db": 2.821315942730296
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 10.907290337066687,
+      "adc_v200_nv": 10.33270904666378,
+      "nf_both_db": 9.843848594537443,
+      "if_adc_added_db": 3.7138485945374433
+     },
+     "if_max": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 18.511021923570528,
+      "adc_v200_nv": 21.214983543628243,
+      "nf_both_db": 13.724384557925259,
+      "if_adc_added_db": 7.594384557925257
+     }
+    }
+   },
+   "floor_integrated_dbfs_bandlimited_required": {
+    "typical": -74.4706457000936,
+    "worst": -68.7870286869997
+   },
+   "alias_requirement": {
+    "typical": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 10.198343165749469
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 8.565981837656157
+     }
+    },
+    "worst": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 6.462429178512777
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 4.952272202917255
+     }
+    }
+   },
+   "required_fold_band_gain_db": {
+    "highest": 1.9842753400012474,
+    "typ": 0.05324581414528531,
+    "re_typ_peak_db": -13.45950602728734
+   },
+   "amp_load_ohm_per_leg": 5500.0,
+   "amp_output_current_ma_at_full_scale": 0.09090909090909091,
+   "kind": "impedance",
+   "parameter": 0.5,
+   "delta_vs_as_built": {
+    "gain_100k_typ_db": -0.2914549583092789,
+    "gain_if_max_typ_db": -0.06456647092171064,
+    "nf_100k_typ_db": -0.5208446619984084,
+    "nf_100k_worst_db": -0.8988911175725303,
+    "nf_if_max_worst_db": -1.2492607617792242,
+    "floor_typ_db": -0.871648236335119,
+    "floor_worst_db": -0.5223881597663649,
+    "alias_flat_with_credit_worst_required_db": 0.11067170598138176,
+    "full_scale_at_antenna_port_shift_db": 0.28232130653512755
+   }
+  },
+  "impedance k=0.25": {
+   "factors": {
+    "rin": 0.25,
+    "rf": 0.25,
+    "cf": 4.0,
+    "cdc": 4.0
+   },
+   "parts": {
+    "rin": {
+     "ref_pos_leg": "R28",
+     "from": 1000.0,
+     "to": 250.0,
+     "all_refs": [
+      "R28",
+      "R26",
+      "R38",
+      "R31"
+     ]
+    },
+    "rf": {
+     "ref_pos_leg": "R30",
+     "from": 10000.0,
+     "to": 2500.0,
+     "all_refs": [
+      "R30",
+      "R29",
+      "R40",
+      "R39"
+     ]
+    },
+    "cf": {
+     "ref_pos_leg": "C34",
+     "from": 5e-12,
+     "to": 2e-11,
+     "all_refs": [
+      "C34",
+      "C33",
+      "C40",
+      "C39"
+     ]
+    },
+    "cdc": {
+     "ref_pos_leg": "C16",
+     "from": 1e-08,
+     "to": 4e-08,
+     "all_refs": [
+      "C16",
+      "C9",
+      "C38",
+      "C37"
+     ]
+    }
+   },
+   "gain_db": {
+    "typ": {
+     "100 kHz": 14.853667621358152,
+     "1 MHz": 13.322551684951163,
+     "if_max": 7.594869489225561
+    },
+    "lowest": {
+     "100 kHz": 14.460640304516204,
+     "1 MHz": 12.696808535633844,
+     "if_max": 6.721980111226823
+    },
+    "highest": {
+     "100 kHz": 15.60116249691709,
+     "1 MHz": 14.607934588836722,
+     "if_max": 9.228208432392433
+    }
+   },
+   "rolloff_if_max_vs_100k_db": {
+    "typ": -7.258798132132592,
+    "lowest": -7.738660193289381
+   },
+   "peak_gain_typ_db": 14.8834379451986,
+   "peak_gain_highest_db": 15.642035383526897,
+   "noise": {
+    "typical": {
+     "100 kHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 5.721681778648122,
+      "adc_v200_nv": 6.8594078049843725,
+      "nf_both_db": 5.787223163581908,
+      "if_adc_added_db": 1.1592231635819086
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 6.600247091303349,
+      "adc_v200_nv": 8.181678692959633,
+      "nf_both_db": 6.162199227992936,
+      "if_adc_added_db": 1.5341992279929364
+     },
+     "if_max": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 11.33776072127352,
+      "adc_v200_nv": 15.820730402104275,
+      "nf_both_db": 8.524260656827668,
+      "if_adc_added_db": 3.8962606568276676
+     }
+    },
+    "worst": {
+     "100 kHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 7.146347815614283,
+      "adc_v200_nv": 8.829538185470543,
+      "nf_both_db": 8.616230318470642,
+      "if_adc_added_db": 2.486230318470642
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 8.475259785967864,
+      "adc_v200_nv": 10.81756659688805,
+      "nf_both_db": 9.415529819965329,
+      "if_adc_added_db": 3.285529819965329
+     },
+     "if_max": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 14.29008146159226,
+      "adc_v200_nv": 21.52142375367786,
+      "nf_both_db": 13.11650585066059,
+      "if_adc_added_db": 6.986505850660589
+     }
+    }
+   },
+   "floor_integrated_dbfs_bandlimited_required": {
+    "typical": -75.20073598341612,
+    "worst": -69.34568909410484
+   },
+   "alias_requirement": {
+    "typical": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 10.730601056393938
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 9.171760544024853
+     }
+    },
+    "worst": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 6.8320785527703105
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 5.375685954166319
+     }
+    }
+   },
+   "required_fold_band_gain_db": {
+    "highest": 1.9489102563515261,
+    "typ": 0.02452584676861056,
+    "re_typ_peak_db": -12.934527688847073
+   },
+   "amp_load_ohm_per_leg": 2750.0,
+   "amp_output_current_ma_at_full_scale": 0.18181818181818182,
+   "kind": "impedance",
+   "parameter": 0.25,
+   "delta_vs_as_built": {
+    "gain_100k_typ_db": -0.8467625035498401,
+    "gain_if_max_typ_db": -0.20176707797913718,
+    "nf_100k_typ_db": -0.7381503076857143,
+    "nf_100k_worst_db": -1.2339767418321852,
+    "nf_if_max_worst_db": -1.8571394690438936,
+    "floor_typ_db": -1.6017385196576441,
+    "floor_worst_db": -1.0810485668715017,
+    "alias_flat_with_credit_worst_required_db": 0.48032108023891507,
+    "full_scale_at_antenna_port_shift_db": 0.8206035158142786
+   }
+  },
+  "impedance k=0.1": {
+   "factors": {
+    "rin": 0.1,
+    "rf": 0.1,
+    "cf": 10.0,
+    "cdc": 10.0
+   },
+   "parts": {
+    "rin": {
+     "ref_pos_leg": "R28",
+     "from": 1000.0,
+     "to": 100.0,
+     "all_refs": [
+      "R28",
+      "R26",
+      "R38",
+      "R31"
+     ]
+    },
+    "rf": {
+     "ref_pos_leg": "R30",
+     "from": 10000.0,
+     "to": 1000.0,
+     "all_refs": [
+      "R30",
+      "R29",
+      "R40",
+      "R39"
+     ]
+    },
+    "cf": {
+     "ref_pos_leg": "C34",
+     "from": 5e-12,
+     "to": 4.9999999999999995e-11,
+     "all_refs": [
+      "C34",
+      "C33",
+      "C40",
+      "C39"
+     ]
+    },
+    "cdc": {
+     "ref_pos_leg": "C16",
+     "from": 1e-08,
+     "to": 1e-07,
+     "all_refs": [
+      "C16",
+      "C9",
+      "C38",
+      "C37"
+     ]
+    }
+   },
+   "gain_db": {
+    "typ": {
+     "100 kHz": 13.372493172986408,
+     "1 MHz": 12.112452200902045,
+     "if_max": 7.128722999364725
+    },
+    "lowest": {
+     "100 kHz": 12.99848358531384,
+     "1 MHz": 11.556076565337632,
+     "if_max": 6.291589827465827
+    },
+    "highest": {
+     "100 kHz": 14.177179454082733,
+     "1 MHz": 13.308064378890638,
+     "if_max": 8.701281921329324
+    }
+   },
+   "rolloff_if_max_vs_100k_db": {
+    "typ": -6.243770173621683,
+    "lowest": -6.706893757848014
+   },
+   "peak_gain_typ_db": 13.391312475132276,
+   "peak_gain_highest_db": 14.202779734210843,
+   "noise": {
+    "typical": {
+     "100 kHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 4.411734295167771,
+      "adc_v200_nv": 8.134771261526287,
+      "nf_both_db": 5.8611690209196246,
+      "if_adc_added_db": 1.2331690209196247
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 5.045827951278942,
+      "adc_v200_nv": 9.40475300580273,
+      "nf_both_db": 6.201862953115881,
+      "if_adc_added_db": 1.5738629531158808
+     },
+     "if_max": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 8.496861618970543,
+      "adc_v200_nv": 16.69297928190586,
+      "nf_both_db": 8.3299484935018,
+      "if_adc_added_db": 3.7019484935018006
+     }
+    },
+    "worst": {
+     "100 kHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 5.813669992678077,
+      "adc_v200_nv": 10.448304598647892,
+      "nf_both_db": 8.815997425233459,
+      "if_adc_added_db": 2.6859974252334577
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 6.8528960439763535,
+      "adc_v200_nv": 12.335767520095148,
+      "nf_both_db": 9.539256370301482,
+      "if_adc_added_db": 3.4092563703014815
+     },
+     "if_max": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 11.416094968225872,
+      "adc_v200_nv": 22.614683444472664,
+      "nf_both_db": 12.981025524102348,
+      "if_adc_added_db": 6.851025524102347
+     }
+    }
+   },
+   "floor_integrated_dbfs_bandlimited_required": {
+    "typical": -76.38011800316679,
+    "worst": -70.56531286762561
+   },
+   "alias_requirement": {
+    "typical": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 11.788879385899945
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 10.177131303676193
+     }
+    },
+    "worst": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 7.942556241562144
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 6.433770516053832
+     }
+    }
+   },
+   "required_fold_band_gain_db": {
+    "highest": 1.808945673384499,
+    "typ": -0.09329061115830989,
+    "re_typ_peak_db": -11.582366801747776
+   },
+   "amp_load_ohm_per_leg": 1100.0,
+   "amp_output_current_ma_at_full_scale": 0.45454545454545453,
+   "kind": "impedance",
+   "parameter": 0.1,
+   "delta_vs_as_built": {
+    "gain_100k_typ_db": -2.3279369519215845,
+    "gain_if_max_typ_db": -0.6679135678399728,
+    "nf_100k_typ_db": -0.6642044503479978,
+    "nf_100k_worst_db": -1.0342096350693684,
+    "nf_if_max_worst_db": -1.9926197956021348,
+    "floor_typ_db": -2.781120539408306,
+    "floor_worst_db": -2.3006723403922678,
+    "alias_flat_with_credit_worst_required_db": 1.5907987690307488,
+    "full_scale_at_antenna_port_shift_db": 2.259859165130333
+   }
+  },
+  "impedance k=2": {
+   "factors": {
+    "rin": 2.0,
+    "rf": 2.0,
+    "cf": 0.5,
+    "cdc": 0.5
+   },
+   "parts": {
+    "rin": {
+     "ref_pos_leg": "R28",
+     "from": 1000.0,
+     "to": 2000.0,
+     "all_refs": [
+      "R28",
+      "R26",
+      "R38",
+      "R31"
+     ]
+    },
+    "rf": {
+     "ref_pos_leg": "R30",
+     "from": 10000.0,
+     "to": 20000.0,
+     "all_refs": [
+      "R30",
+      "R29",
+      "R40",
+      "R39"
+     ]
+    },
+    "cf": {
+     "ref_pos_leg": "C34",
+     "from": 5e-12,
+     "to": 2.5e-12,
+     "all_refs": [
+      "C34",
+      "C33",
+      "C40",
+      "C39"
+     ]
+    },
+    "cdc": {
+     "ref_pos_leg": "C16",
+     "from": 1e-08,
+     "to": 5e-09,
+     "all_refs": [
+      "C16",
+      "C9",
+      "C38",
+      "C37"
+     ]
+    }
+   },
+   "gain_db": {
+    "typ": {
+     "100 kHz": 15.849878860154977,
+     "1 MHz": 14.073486344457162,
+     "if_max": 7.827850252394995
+    },
+    "lowest": {
+     "100 kHz": 15.442141616631837,
+     "1 MHz": 13.398589011446344,
+     "if_max": 6.9326531505238
+    },
+    "highest": {
+     "100 kHz": 16.553137046949157,
+     "1 MHz": 15.430708980640336,
+     "if_max": 9.499439126226498
+    }
+   },
+   "rolloff_if_max_vs_100k_db": {
+    "typ": -8.022028607759982,
+    "lowest": -8.509488466108037
+   },
+   "peak_gain_typ_db": 15.88911462947517,
+   "peak_gain_highest_db": 16.607314541787265,
+   "noise": {
+    "typical": {
+     "100 kHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 14.436523263850571,
+      "adc_v200_nv": 6.116120894603159,
+      "nf_both_db": 7.511730724076911,
+      "if_adc_added_db": 2.8837307240769117
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 16.791058327122585,
+      "adc_v200_nv": 7.504049447056686,
+      "nf_both_db": 8.239536908004212,
+      "if_adc_added_db": 3.611536908004212
+     },
+     "if_max": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 29.38698718584751,
+      "adc_v200_nv": 15.402013216216705,
+      "nf_both_db": 11.805444039877596,
+      "if_adc_added_db": 7.177444039877596
+     }
+    },
+    "worst": {
+     "100 kHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 19.08715230402305,
+      "adc_v200_nv": 7.8861116875664345,
+      "nf_both_db": 11.637154056835772,
+      "if_adc_added_db": 5.507154056835772
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 22.74782783722122,
+      "adc_v200_nv": 9.977932318996258,
+      "nf_both_db": 12.846163123107806,
+      "if_adc_added_db": 6.716163123107806
+     },
+     "if_max": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 38.89464254218814,
+      "adc_v200_nv": 21.00570909985666,
+      "nf_both_db": 17.168357470727152,
+      "if_adc_added_db": 11.03835747072715
+     }
+    }
+   },
+   "floor_integrated_dbfs_bandlimited_required": {
+    "typical": -72.31873593724053,
+    "worst": -67.45843274510433
+   },
+   "alias_requirement": {
+    "typical": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 9.158649586902598
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 7.010893203551855
+     }
+    },
+    "worst": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 6.456480548761581
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 4.412091501211889
+     }
+    }
+   },
+   "required_fold_band_gain_db": {
+    "highest": 2.0069047657548307,
+    "typ": 0.0711999726091519,
+    "re_typ_peak_db": -13.88220986372034
+   },
+   "amp_load_ohm_per_leg": 22000.0,
+   "amp_output_current_ma_at_full_scale": 0.022727272727272728,
+   "kind": "impedance",
+   "parameter": 2.0,
+   "delta_vs_as_built": {
+    "gain_100k_typ_db": 0.14944873524698465,
+    "gain_if_max_typ_db": 0.031213685190297547,
+    "nf_100k_typ_db": 0.986357252809289,
+    "nf_100k_worst_db": 1.7869469965329454,
+    "nf_if_max_worst_db": 2.194712151022669,
+    "floor_typ_db": 1.280261526517947,
+    "floor_worst_db": 0.8062077821290075,
+    "alias_flat_with_credit_worst_required_db": 0.10472307623018562,
+    "full_scale_at_antenna_port_shift_db": -0.14467564244608866
+   }
+  },
+  "gain Rf x0.5": {
+   "factors": {
+    "rf": 0.5,
+    "cf": 2.0
+   },
+   "parts": {
+    "rf": {
+     "ref_pos_leg": "R30",
+     "from": 10000.0,
+     "to": 5000.0,
+     "all_refs": [
+      "R30",
+      "R29",
+      "R40",
+      "R39"
+     ]
+    },
+    "cf": {
+     "ref_pos_leg": "C34",
+     "from": 5e-12,
+     "to": 1e-11,
+     "all_refs": [
+      "C34",
+      "C33",
+      "C40",
+      "C39"
+     ]
+    }
+   },
+   "gain_db": {
+    "typ": {
+     "100 kHz": 9.678656213670557,
+     "1 MHz": 8.005498416244098,
+     "if_max": 1.9744373081187228
+    },
+    "lowest": {
+     "100 kHz": 9.273164677937908,
+     "1 MHz": 7.338044356844171,
+     "if_max": 1.0790764158632629
+    },
+    "highest": {
+     "100 kHz": 10.388930950855,
+     "1 MHz": 9.351436699816686,
+     "if_max": 3.643442668776352
+    }
+   },
+   "rolloff_if_max_vs_100k_db": {
+    "typ": -7.704218905551834,
+    "lowest": -8.194088262074645
+   },
+   "peak_gain_typ_db": 9.717331464738344,
+   "peak_gain_highest_db": 10.443037985901174,
+   "noise": {
+    "typical": {
+     "100 kHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 10.70469219706302,
+      "adc_v200_nv": 12.446211984955214,
+      "nf_both_db": 7.710110414430982,
+      "if_adc_added_db": 3.082110414430982
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 12.423813534059018,
+      "adc_v200_nv": 15.090203048294773,
+      "nf_both_db": 8.546102526518188,
+      "if_adc_added_db": 3.918102526518188
+     },
+     "if_max": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 21.66539184612211,
+      "adc_v200_nv": 30.21677696071803,
+      "nf_both_db": 12.621910509647861,
+      "if_adc_added_db": 7.993910509647862
+     }
+    },
+    "worst": {
+     "100 kHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 13.297531222033072,
+      "adc_v200_nv": 16.043967384435526,
+      "nf_both_db": 11.693302538685039,
+      "if_adc_added_db": 5.56330253868504
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 15.836444443946785,
+      "adc_v200_nv": 20.047849181361624,
+      "nf_both_db": 13.03947490406069,
+      "if_adc_added_db": 6.90947490406069
+     },
+     "if_max": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 27.001024949185666,
+      "adc_v200_nv": 41.211287577903114,
+      "nf_both_db": 18.043296057105557,
+      "if_adc_added_db": 11.913296057105555
+     }
+    }
+   },
+   "floor_integrated_dbfs_bandlimited_required": {
+    "typical": -78.04948014694367,
+    "worst": -73.49899883983863
+   },
+   "alias_requirement": {
+    "typical": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 13.556981347111794
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 11.661802413209534
+     }
+    },
+    "worst": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 10.864882999028671
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 9.272575153939703
+     }
+    }
+   },
+   "required_fold_band_gain_db": {
+    "highest": -3.6782972643083895,
+    "typ": -5.622478369001693,
+    "re_typ_peak_db": -13.395628729046733
+   },
+   "amp_load_ohm_per_leg": 6000.0,
+   "amp_output_current_ma_at_full_scale": 0.08333333333333333,
+   "kind": "gain",
+   "parameter": 0.5,
+   "delta_vs_as_built": {
+    "gain_100k_typ_db": -6.021773911237435,
+    "gain_if_max_typ_db": -5.822199259085975,
+    "nf_100k_typ_db": 1.1847369431633599,
+    "nf_100k_worst_db": 1.843095478382212,
+    "nf_if_max_worst_db": 3.0696507374010746,
+    "floor_typ_db": -4.450482683185186,
+    "floor_worst_db": -5.234358312605295,
+    "alias_flat_with_credit_worst_required_db": 4.513125526497276,
+    "full_scale_at_antenna_port_shift_db": 6.0196009134400015
+   }
+  },
+  "gain Rf x0.7": {
+   "factors": {
+    "rf": 0.7,
+    "cf": 1.4285714285714286
+   },
+   "parts": {
+    "rf": {
+     "ref_pos_leg": "R30",
+     "from": 10000.0,
+     "to": 7000.0,
+     "all_refs": [
+      "R30",
+      "R29",
+      "R40",
+      "R39"
+     ]
+    },
+    "cf": {
+     "ref_pos_leg": "C34",
+     "from": 5e-12,
+     "to": 7.1428571428571424e-12,
+     "all_refs": [
+      "C34",
+      "C33",
+      "C40",
+      "C39"
+     ]
+    }
+   },
+   "gain_db": {
+    "typ": {
+     "100 kHz": 12.601692435254181,
+     "1 MHz": 10.903838876953218,
+     "if_max": 4.8182705383739375
+    },
+    "lowest": {
+     "100 kHz": 12.196227747670601,
+     "1 MHz": 10.23642713899312,
+     "if_max": 3.924178306941788
+    },
+    "highest": {
+     "100 kHz": 13.311944067585124,
+     "1 MHz": 12.249694316775383,
+     "if_max": 6.486193770152572
+    }
+   },
+   "rolloff_if_max_vs_100k_db": {
+    "typ": -7.7834218968802436,
+    "lowest": -8.272049440728814
+   },
+   "peak_gain_typ_db": 12.639981915334173,
+   "peak_gain_highest_db": 13.365224795618246,
+   "noise": {
+    "typical": {
+     "100 kHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 10.421618516081688,
+      "adc_v200_nv": 8.889664740840551,
+      "nf_both_db": 6.981916024902474,
+      "if_adc_added_db": 2.353916024902474
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 12.10195378824136,
+      "adc_v200_nv": 10.808814423068892,
+      "nf_both_db": 7.658945721573871,
+      "if_adc_added_db": 3.0309457215738704
+     },
+     "if_max": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 21.10766924881391,
+      "adc_v200_nv": 21.77992988986671,
+      "nf_both_db": 11.18628751395831,
+      "if_adc_added_db": 6.558287513958312
+     }
+    },
+    "worst": {
+     "100 kHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 12.972414203348926,
+      "adc_v200_nv": 11.459313924369061,
+      "nf_both_db": 10.5923104593595,
+      "if_adc_added_db": 4.462310459359498
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 15.454366311662922,
+      "adc_v200_nv": 14.359808470899866,
+      "nf_both_db": 11.770682037012536,
+      "if_adc_added_db": 5.640682037012535
+     },
+     "if_max": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 26.346689046694244,
+      "adc_v200_nv": 29.70031729389115,
+      "nf_both_db": 16.316496117619433,
+      "if_adc_added_db": 10.186496117619434
+     }
+    }
+   },
+   "floor_integrated_dbfs_bandlimited_required": {
+    "typical": -76.06641457317544,
+    "worst": -71.0575876250614
+   },
+   "alias_requirement": {
+    "typical": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 11.790782963817385
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 9.980207829292919
+     }
+    },
+    "worst": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 8.683957313052451
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 7.1088963344574925
+     }
+    }
+   },
+   "required_fold_band_gain_db": {
+    "highest": -0.8928963073147576,
+    "typ": -2.8331577294431396,
+    "re_typ_peak_db": -13.53287822264893
+   },
+   "amp_load_ohm_per_leg": 8000.0,
+   "amp_output_current_ma_at_full_scale": 0.0625,
+   "kind": "gain",
+   "parameter": 0.7,
+   "delta_vs_as_built": {
+    "gain_100k_typ_db": -3.0987376896538112,
+    "gain_if_max_typ_db": -2.9783660288307603,
+    "nf_100k_typ_db": 0.4565425536348515,
+    "nf_100k_worst_db": 0.7421033990566723,
+    "nf_if_max_worst_db": 1.3428507979149504,
+    "floor_typ_db": -2.4674171094169566,
+    "floor_worst_db": -2.792947097828062,
+    "alias_flat_with_credit_worst_required_db": 2.3321998405210556,
+    "full_scale_at_antenna_port_shift_db": 3.0974141037229295
+   }
+  },
+  "gain Rf x1.4": {
+   "factors": {
+    "rf": 1.4,
+    "cf": 0.7142857142857143
+   },
+   "parts": {
+    "rf": {
+     "ref_pos_leg": "R30",
+     "from": 10000.0,
+     "to": 14000.0,
+     "all_refs": [
+      "R30",
+      "R29",
+      "R40",
+      "R39"
+     ]
+    },
+    "cf": {
+     "ref_pos_leg": "C34",
+     "from": 5e-12,
+     "to": 3.5714285714285712e-12,
+     "all_refs": [
+      "C34",
+      "C33",
+      "C40",
+      "C39"
+     ]
+    }
+   },
+   "gain_db": {
+    "typ": {
+     "100 kHz": 18.623894570544866,
+     "1 MHz": 16.835037230160395,
+     "if_max": 10.55704984328393
+    },
+    "lowest": {
+     "100 kHz": 18.21852747303578,
+     "1 MHz": 16.167768927178685,
+     "if_max": 9.668289182483365
+    },
+    "highest": {
+     "100 kHz": 19.334061235449372,
+     "1 MHz": 18.18066769784317,
+     "if_max": 12.220159929884378
+    }
+   },
+   "rolloff_if_max_vs_100k_db": {
+    "typ": -8.066844727260936,
+    "lowest": -8.550238290552416
+   },
+   "peak_gain_typ_db": 18.660741646935108,
+   "peak_gain_highest_db": 19.384312580948894,
+   "noise": {
+    "typical": {
+     "100 kHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 10.061571620943353,
+      "adc_v200_nv": 4.444012540585775,
+      "nf_both_db": 6.283095033914734,
+      "if_adc_added_db": 1.655095033914734
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 11.693346051039027,
+      "adc_v200_nv": 5.4603205998842705,
+      "nf_both_db": 6.772741173368839,
+      "if_adc_added_db": 2.1447411733688386
+     },
+     "if_max": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 20.402465760579737,
+      "adc_v200_nv": 11.24909312749457,
+      "nf_both_db": 9.515313111606345,
+      "if_adc_added_db": 4.8873131116063435
+     }
+    },
+    "worst": {
+     "100 kHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 12.562504141998774,
+      "adc_v200_nv": 5.7285357889215485,
+      "nf_both_db": 9.437234375886291,
+      "if_adc_added_db": 3.3072343758862925
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 14.973697531598171,
+      "adc_v200_nv": 7.254066924573227,
+      "nf_both_db": 10.375064614407162,
+      "if_adc_added_db": 4.24506461440716
+     },
+     "if_max": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 25.528143266055245,
+      "adc_v200_nv": 15.3304726685538,
+      "nf_both_db": 14.130087922311912,
+      "if_adc_added_db": 8.000087922311911
+     }
+    }
+   },
+   "floor_integrated_dbfs_bandlimited_required": {
+    "typical": -71.04659190692983,
+    "worst": -65.52569104549876
+   },
+   "alias_requirement": {
+    "typical": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 7.734957864131466
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 5.796101723388296
+     }
+    },
+    "worst": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 4.284199669951765
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 2.38971519549892
+     }
+    }
+   },
+   "required_fold_band_gain_db": {
+    "highest": 4.649623455341569,
+    "typ": 2.7238395619825724,
+    "re_typ_peak_db": -14.011118191593539
+   },
+   "amp_load_ohm_per_leg": 15000.0,
+   "amp_output_current_ma_at_full_scale": 0.03333333333333333,
+   "kind": "gain",
+   "parameter": 1.4,
+   "delta_vs_as_built": {
+    "gain_100k_typ_db": 2.923464445636874,
+    "gain_if_max_typ_db": 2.760413276079233,
+    "nf_100k_typ_db": -0.2422784373528888,
+    "nf_100k_worst_db": -0.4129726844165358,
+    "nf_if_max_worst_db": -0.843557397392571,
+    "floor_typ_db": 2.5524055568286457,
+    "floor_worst_db": 2.738949481734579,
+    "alias_flat_with_credit_worst_required_db": -2.06755780257963,
+    "full_scale_at_antenna_port_shift_db": -2.921673681607718
+   }
+  },
+  "gain Rf x2": {
+   "factors": {
+    "rf": 2.0,
+    "cf": 0.5
+   },
+   "parts": {
+    "rf": {
+     "ref_pos_leg": "R30",
+     "from": 10000.0,
+     "to": 20000.0,
+     "all_refs": [
+      "R30",
+      "R29",
+      "R40",
+      "R39"
+     ]
+    },
+    "cf": {
+     "ref_pos_leg": "C34",
+     "from": 5e-12,
+     "to": 2.5e-12,
+     "all_refs": [
+      "C34",
+      "C33",
+      "C40",
+      "C39"
+     ]
+    }
+   },
+   "gain_db": {
+    "typ": {
+     "100 kHz": 21.72323021174236,
+     "1 MHz": 19.850984317416128,
+     "if_max": 13.407395341415473
+    },
+    "lowest": {
+     "100 kHz": 21.31795124667189,
+     "1 MHz": 19.184194852859633,
+     "if_max": 12.524114845669267
+    },
+    "highest": {
+     "100 kHz": 22.43331897020168,
+     "1 MHz": 21.196030741258056,
+     "if_max": 15.065326240340038
+    }
+   },
+   "rolloff_if_max_vs_100k_db": {
+    "typ": -8.315834870326889,
+    "lowest": -8.793836401002622
+   },
+   "peak_gain_typ_db": 21.758726831786714,
+   "peak_gain_highest_db": 22.481258287807115,
+   "noise": {
+    "typical": {
+     "100 kHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 9.952111288491196,
+      "adc_v200_nv": 3.1103444989004223,
+      "nf_both_db": 6.1412782174594005,
+      "if_adc_added_db": 1.5132782174594008
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 11.56930164985967,
+      "adc_v200_nv": 3.8585202912346013,
+      "nf_both_db": 6.587841323388942,
+      "if_adc_added_db": 1.959841323388942
+     },
+     "if_max": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 20.189032754551636,
+      "adc_v200_nv": 8.10214921621032,
+      "nf_both_db": 9.122108647611768,
+      "if_adc_added_db": 4.4941086476117675
+     }
+    },
+    "worst": {
+     "100 kHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 12.438717179128568,
+      "adc_v200_nv": 4.009335893261913,
+      "nf_both_db": 9.189412486826198,
+      "if_adc_added_db": 3.059412486826197
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 14.828786234917711,
+      "adc_v200_nv": 5.125783534780215,
+      "nf_both_db": 10.064117862186768,
+      "if_adc_added_db": 3.9341178621867687
+     },
+     "if_max": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 25.282434700391324,
+      "adc_v200_nv": 11.034794812708654,
+      "nf_both_db": 13.578208832012264,
+      "if_adc_added_db": 7.448208832012262
+     }
+    }
+   },
+   "floor_integrated_dbfs_bandlimited_required": {
+    "typical": -68.21087507940894,
+    "worst": -62.575705000956816
+   },
+   "alias_requirement": {
+    "typical": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 5.777690518827953
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 3.606925872096855
+     }
+    },
+    "worst": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 2.3306564291817358
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 0.10619165317145714
+     }
+    }
+   },
+   "required_fold_band_gain_db": {
+    "highest": 7.342701581642897,
+    "typ": 5.429844952235102,
+    "re_typ_peak_db": -14.416025250143816
+   },
+   "amp_load_ohm_per_leg": 21000.0,
+   "amp_output_current_ma_at_full_scale": 0.023809523809523808,
+   "kind": "gain",
+   "parameter": 2.0,
+   "delta_vs_as_built": {
+    "gain_100k_typ_db": 6.022800086834369,
+    "gain_if_max_typ_db": 5.610758774210775,
+    "nf_100k_typ_db": -0.38409525380822185,
+    "nf_100k_worst_db": -0.660794573476629,
+    "nf_if_max_worst_db": -1.3954364876922192,
+    "floor_typ_db": 5.388122384349543,
+    "floor_worst_db": 5.6889355262765235,
+    "alias_flat_with_credit_worst_required_db": -4.02110104334966,
+    "full_scale_at_antenna_port_shift_db": -6.01861938846594
+   }
+  },
+  "alias Cf x2": {
+   "factors": {
+    "cf": 2.0
+   },
+   "parts": {
+    "cf": {
+     "ref_pos_leg": "C34",
+     "from": 5e-12,
+     "to": 1e-11,
+     "all_refs": [
+      "C34",
+      "C33",
+      "C40",
+      "C39"
+     ]
+    }
+   },
+   "gain_db": {
+    "typ": {
+     "100 kHz": 15.686301820281109,
+     "1 MHz": 12.861041972525872,
+     "if_max": 5.107062476898224
+    },
+    "lowest": {
+     "100 kHz": 15.279930096693647,
+     "1 MHz": 12.135289031502172,
+     "if_max": 4.122045841942728
+    },
+    "highest": {
+     "100 kHz": 16.397470681854273,
+     "1 MHz": 14.267387434096786,
+     "if_max": 6.872460477111893
+    }
+   },
+   "rolloff_if_max_vs_100k_db": {
+    "typ": -10.579239343382884,
+    "lowest": -11.157884254750918
+   },
+   "peak_gain_typ_db": 15.707559283737588,
+   "peak_gain_highest_db": 16.425584213260077,
+   "noise": {
+    "typical": {
+     "100 kHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 10.206768932645476,
+      "adc_v200_nv": 6.232394179742389,
+      "nf_both_db": 6.526798656541457,
+      "if_adc_added_db": 1.8987986565414565
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 11.86029316201448,
+      "adc_v200_nv": 8.628154351352554,
+      "nf_both_db": 7.240170372554839,
+      "if_adc_added_db": 2.6121703725548393
+     },
+     "if_max": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 20.700539886435998,
+      "adc_v200_nv": 21.067688116544584,
+      "nf_both_db": 11.0078074501358,
+      "if_adc_added_db": 6.3798074501358
+     }
+    },
+    "worst": {
+     "100 kHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 12.727633357509161,
+      "adc_v200_nv": 8.034770927962143,
+      "nf_both_db": 9.852866509903981,
+      "if_adc_added_db": 3.7228665099039797
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 15.171432061971679,
+      "adc_v200_nv": 11.539993196050537,
+      "nf_both_db": 11.148445789289623,
+      "if_adc_added_db": 5.018445789289623
+     },
+     "if_max": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 25.88264800815955,
+      "adc_v200_nv": 29.03138212759979,
+      "nf_both_db": 16.155283624763587,
+      "if_adc_added_db": 10.025283624763588
+     }
+    }
+   },
+   "floor_integrated_dbfs_bandlimited_required": {
+    "typical": -74.30862603909713,
+    "worst": -68.99092843314128
+   },
+   "alias_requirement": {
+    "typical": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 9.86469038121306
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 8.410079512830281
+     }
+    },
+    "worst": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 6.430131610361548
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 5.144080141226885
+     }
+    }
+   },
+   "required_fold_band_gain_db": {
+    "highest": -1.6676953808054396,
+    "typ": -3.696929426976034,
+    "re_typ_peak_db": -17.37525466454303
+   },
+   "amp_load_ohm_per_leg": 11000.0,
+   "amp_output_current_ma_at_full_scale": 0.045454545454545456,
+   "kind": "alias",
+   "parameter": 2.0,
+   "delta_vs_as_built": {
+    "gain_100k_typ_db": -0.014128304626883192,
+    "gain_if_max_typ_db": -2.6895740903064738,
+    "nf_100k_typ_db": 0.0014251852738347282,
+    "nf_100k_worst_db": 0.0026594496011540514,
+    "nf_if_max_worst_db": 1.1816383050591046,
+    "floor_typ_db": -0.7096285753386553,
+    "floor_worst_db": -0.7262879059079381,
+    "alias_flat_with_credit_worst_required_db": 0.07837413783015279,
+    "full_scale_at_antenna_port_shift_db": 0.037054686081098964
+   }
+  },
+  "alias Cf x4": {
+   "factors": {
+    "cf": 4.0
+   },
+   "parts": {
+    "cf": {
+     "ref_pos_leg": "C34",
+     "from": 5e-12,
+     "to": 2e-11,
+     "all_refs": [
+      "C34",
+      "C33",
+      "C40",
+      "C39"
+     ]
+    }
+   },
+   "gain_db": {
+    "typ": {
+     "100 kHz": 15.632798821791233,
+     "1 MHz": 10.176611681634476,
+     "if_max": 0.6997678542668146
+    },
+    "lowest": {
+     "100 kHz": 15.222708310027313,
+     "1 MHz": 9.353662791819922,
+     "if_max": -0.36107048318803453
+    },
+    "highest": {
+     "100 kHz": 16.347706771795654,
+     "1 MHz": 11.687167165381972,
+     "if_max": 2.549006414557036
+    }
+   },
+   "rolloff_if_max_vs_100k_db": {
+    "typ": -14.933030967524418,
+    "lowest": -15.583778793215348
+   },
+   "peak_gain_typ_db": 15.633598829839737,
+   "peak_gain_highest_db": 16.349297699552842,
+   "noise": {
+    "typical": {
+     "100 kHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 10.207421855422055,
+      "adc_v200_nv": 6.270902714131278,
+      "nf_both_db": 6.532116896363411,
+      "if_adc_added_db": 1.9041168963634116
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 11.869113688421217,
+      "adc_v200_nv": 11.752747893239317,
+      "nf_both_db": 7.78725753978641,
+      "if_adc_added_db": 3.159257539786409
+     },
+     "if_max": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 20.75459741935363,
+      "adc_v200_nv": 34.99303503824788,
+      "nf_both_db": 13.288996485473746,
+      "if_adc_added_db": 8.660996485473744
+     }
+    },
+    "worst": {
+     "100 kHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 12.729041256291435,
+      "adc_v200_nv": 8.087877948446408,
+      "nf_both_db": 9.862699639230508,
+      "if_adc_added_db": 3.732699639230508
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 15.188072093224214,
+      "adc_v200_nv": 15.895963787712219,
+      "nf_both_db": 12.03440677074758,
+      "if_adc_added_db": 5.904406770747579
+     },
+     "if_max": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 25.980473326751053,
+      "adc_v200_nv": 48.643355817854804,
+      "nf_both_db": 18.965446164125165,
+      "if_adc_added_db": 12.835446164125166
+     }
+    }
+   },
+   "floor_integrated_dbfs_bandlimited_required": {
+    "typical": -75.5768830547803,
+    "worst": -70.36670577863933
+   },
+   "alias_requirement": {
+    "typical": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 10.89540743496594
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 9.605500526505233
+     }
+    },
+    "worst": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 7.514503446927732
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 6.449002402384901
+     }
+    }
+   },
+   "required_fold_band_gain_db": {
+    "highest": -6.671276595879076,
+    "typ": -8.75809612030508,
+    "re_typ_peak_db": -22.304875425718812
+   },
+   "amp_load_ohm_per_leg": 11000.0,
+   "amp_output_current_ma_at_full_scale": 0.045454545454545456,
+   "kind": "alias",
+   "parameter": 4.0,
+   "delta_vs_as_built": {
+    "gain_100k_typ_db": -0.0676313031167588,
+    "gain_if_max_typ_db": -7.096868712937884,
+    "nf_100k_typ_db": 0.0067434250957889574,
+    "nf_100k_worst_db": 0.012492578927680853,
+    "nf_if_max_worst_db": 3.9918008444206823,
+    "floor_typ_db": -1.977885591021817,
+    "floor_worst_db": -2.102065251405989,
+    "alias_flat_with_credit_worst_required_db": 1.1627459743963362,
+    "full_scale_at_antenna_port_shift_db": 0.11334119978833357
+   }
+  },
+  "alias Cdiff x2": {
+   "factors": {
+    "cdiff": 2.0
+   },
+   "parts": {
+    "cdiff": {
+     "ref_pos_leg": "C13",
+     "from": 2.2000000000000003e-09,
+     "to": 4.4000000000000005e-09,
+     "all_refs": [
+      "C13"
+     ]
+    }
+   },
+   "gain_db": {
+    "typ": {
+     "100 kHz": 15.608234712484965,
+     "1 MHz": 9.449691209895033,
+     "if_max": 1.0925186726150817
+    },
+    "lowest": {
+     "100 kHz": 15.195139855210936,
+     "1 MHz": 8.808286197816466,
+     "if_max": 0.10614043338438155
+    },
+    "highest": {
+     "100 kHz": 16.339661454039994,
+     "1 MHz": 10.922897824954823,
+     "if_max": 2.8075466606066057
+    }
+   },
+   "rolloff_if_max_vs_100k_db": {
+    "typ": -14.515716039869883,
+    "lowest": -15.088999421826555
+   },
+   "peak_gain_typ_db": 15.608234712484965,
+   "peak_gain_highest_db": 16.340682190568906,
+   "noise": {
+    "typical": {
+     "100 kHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 10.315199019817902,
+      "adc_v200_nv": 6.288662226009935,
+      "nf_both_db": 6.5581929507029715,
+      "if_adc_added_db": 1.9301929507029714
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 20.1300108961701,
+      "adc_v200_nv": 12.778663788641978,
+      "nf_both_db": 9.6520761718981,
+      "if_adc_added_db": 5.024076171898101
+     },
+     "if_max": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 44.894047172955624,
+      "adc_v200_nv": 33.445991164935,
+      "nf_both_db": 15.773172466453225,
+      "if_adc_added_db": 11.145172466453225
+     }
+    },
+    "worst": {
+     "100 kHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 12.874188003307243,
+      "adc_v200_nv": 8.113589133878921,
+      "nf_both_db": 9.90796651353069,
+      "if_adc_added_db": 3.7779665135306906
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 25.621318512502583,
+      "adc_v200_nv": 16.926052922514536,
+      "nf_both_db": 14.355887086890872,
+      "if_adc_added_db": 8.225887086890872
+     },
+     "if_max": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 55.34519284511218,
+      "adc_v200_nv": 46.0959725872891,
+      "nf_both_db": 21.1904228357956,
+      "if_adc_added_db": 15.060422835795602
+     }
+    }
+   },
+   "floor_integrated_dbfs_bandlimited_required": {
+    "typical": -74.78593252008349,
+    "worst": -70.10766344679655
+   },
+   "alias_requirement": {
+    "typical": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 10.868537657516285
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 8.978908632648109
+     }
+    },
+    "worst": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 8.080202297528107
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 6.501182430755737
+     }
+    }
+   },
+   "required_fold_band_gain_db": {
+    "highest": -4.772223543591332,
+    "typ": -6.651388917561834,
+    "re_typ_peak_db": -20.380458256076295
+   },
+   "amp_load_ohm_per_leg": 11000.0,
+   "amp_output_current_ma_at_full_scale": 0.045454545454545456,
+   "kind": "alias",
+   "parameter": 2.0,
+   "delta_vs_as_built": {
+    "gain_100k_typ_db": -0.09219541242302753,
+    "gain_if_max_typ_db": -6.704117894589616,
+    "nf_100k_typ_db": 0.03281947943534913,
+    "nf_100k_worst_db": 0.05775945322786313,
+    "nf_if_max_worst_db": 6.216777516091119,
+    "floor_typ_db": -1.1869350563250123,
+    "floor_worst_db": -1.8430229195632108,
+    "alias_flat_with_credit_worst_required_db": 1.7284448249967115,
+    "full_scale_at_antenna_port_shift_db": 0.12195670877227016
+   }
+  },
+  "alias Cdiff x4": {
+   "factors": {
+    "cdiff": 4.0
+   },
+   "parts": {
+    "cdiff": {
+     "ref_pos_leg": "C13",
+     "from": 2.2000000000000003e-09,
+     "to": 8.800000000000001e-09,
+     "all_refs": [
+      "C13"
+     ]
+    }
+   },
+   "gain_db": {
+    "typ": {
+     "100 kHz": 15.210161274948707,
+     "1 MHz": 3.469935204133219,
+     "if_max": -5.392888600954543
+    },
+    "lowest": {
+     "100 kHz": 14.77462904209403,
+     "1 MHz": 2.799354272465929,
+     "if_max": -6.3983811085849975
+    },
+    "highest": {
+     "100 kHz": 16.01213202447325,
+     "1 MHz": 4.968064797301306,
+     "if_max": -3.6957130332733024
+    }
+   },
+   "rolloff_if_max_vs_100k_db": {
+    "typ": -20.60304987590325,
+    "lowest": -21.173010150679026
+   },
+   "peak_gain_typ_db": 15.352854333113495,
+   "peak_gain_highest_db": 16.11185890539452,
+   "noise": {
+    "typical": {
+     "100 kHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 10.809325591596277,
+      "adc_v200_nv": 6.583577322134121,
+      "nf_both_db": 6.707576415143546,
+      "if_adc_added_db": 2.0795764151435456
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 40.2158379118923,
+      "adc_v200_nv": 25.437430742212445,
+      "nf_both_db": 14.487808440824777,
+      "if_adc_added_db": 9.859808440824777
+     },
+     "if_max": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 94.76601319101262,
+      "adc_v200_nv": 70.56907654769154,
+      "nf_both_db": 21.99430893472622,
+      "if_adc_added_db": 17.36630893472622
+     }
+    },
+    "worst": {
+     "100 kHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 13.524668779217393,
+      "adc_v200_nv": 8.516056855262201,
+      "nf_both_db": 10.16051590914139,
+      "if_adc_added_db": 4.03051590914139
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 50.789816330873236,
+      "adc_v200_nv": 33.806661935427364,
+      "nf_both_db": 19.801818113832535,
+      "if_adc_added_db": 13.671818113832536
+     },
+     "if_max": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 116.2395129988878,
+      "adc_v200_nv": 97.47406090754416,
+      "nf_both_db": 27.553986880319698,
+      "if_adc_added_db": 21.423986880319692
+     }
+    }
+   },
+   "floor_integrated_dbfs_bandlimited_required": {
+    "typical": -75.74331975640104,
+    "worst": -71.87497855301677
+   },
+   "alias_requirement": {
+    "typical": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 11.819432390391018
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 9.774346824090994
+     }
+    },
+    "worst": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 9.822698080709253
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 8.096977346383166
+     }
+    }
+   },
+   "required_fold_band_gain_db": {
+    "highest": -11.177587494005255,
+    "typ": -13.024501728726678,
+    "re_typ_peak_db": -26.53044182711875
+   },
+   "amp_load_ohm_per_leg": 11000.0,
+   "amp_output_current_ma_at_full_scale": 0.045454545454545456,
+   "kind": "alias",
+   "parameter": 4.0,
+   "delta_vs_as_built": {
+    "gain_100k_typ_db": -0.49026884995928555,
+    "gain_if_max_typ_db": -13.189525168159241,
+    "nf_100k_typ_db": 0.1822029438759234,
+    "nf_100k_worst_db": 0.310308848838563,
+    "nf_if_max_worst_db": 12.580341560615215,
+    "floor_typ_db": -2.1443222926425562,
+    "floor_worst_db": -3.6103380257834345,
+    "alias_flat_with_credit_worst_required_db": 3.470940608177858,
+    "full_scale_at_antenna_port_shift_db": 0.3507799939466558
+   }
+  },
+  "alias L x2": {
+   "factors": {
+    "l": 2.0
+   },
+   "parts": {
+    "l": {
+     "ref_pos_leg": "L13",
+     "from": 2.2e-06,
+     "to": 4.4e-06,
+     "all_refs": [
+      "L13",
+      "L12",
+      "L15",
+      "L14"
+     ]
+    }
+   },
+   "gain_db": {
+    "typ": {
+     "100 kHz": 15.732911975435751,
+     "1 MHz": 15.0798396821794,
+     "if_max": 4.9620517779141915
+    },
+    "lowest": {
+     "100 kHz": 15.324879009531331,
+     "1 MHz": 14.368173621001672,
+     "if_max": 3.575373193276868
+    },
+    "highest": {
+     "100 kHz": 16.44579375894219,
+     "1 MHz": 16.577309311091362,
+     "if_max": 6.950478866362544
+    }
+   },
+   "rolloff_if_max_vs_100k_db": {
+    "typ": -10.77086019752156,
+    "lowest": -11.749505816254462
+   },
+   "peak_gain_typ_db": 16.113518886296013,
+   "peak_gain_highest_db": 17.32551094724191,
+   "noise": {
+    "typical": {
+     "100 kHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 10.16856025042282,
+      "adc_v200_nv": 6.1990395271059375,
+      "nf_both_db": 6.51394772907098,
+      "if_adc_added_db": 1.8859477290709805
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 10.383355612525179,
+      "adc_v200_nv": 6.683100933400183,
+      "nf_both_db": 6.627332463371568,
+      "if_adc_added_db": 1.9993324633715681
+     },
+     "if_max": {
+      "mixer_v200_nv": 16.149371982065766,
+      "if_v200_nv": 28.733314446723494,
+      "adc_v200_nv": 21.42236503831593,
+      "nf_both_db": 12.355080761271953,
+      "if_adc_added_db": 7.727080761271953
+     }
+    },
+    "worst": {
+     "100 kHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 12.683440716252928,
+      "adc_v200_nv": 7.99329891205868,
+      "nf_both_db": 9.833093671770303,
+      "if_adc_added_db": 3.703093671770303
+     },
+     "1 MHz": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 13.362851994315614,
+      "adc_v200_nv": 8.924036199428091,
+      "nf_both_db": 10.188842653866166,
+      "if_adc_added_db": 4.058842653866166
+     },
+     "if_max": {
+      "mixer_v200_nv": 12.922770693844976,
+      "if_v200_nv": 33.92737027072989,
+      "adc_v200_nv": 30.917284665549044,
+      "nf_both_db": 17.470682878391834,
+      "if_adc_added_db": 11.340682878391835
+     }
+    }
+   },
+   "floor_integrated_dbfs_bandlimited_required": {
+    "typical": -73.37239380926593,
+    "worst": -67.85051424149285
+   },
+   "alias_requirement": {
+    "typical": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 9.458796234264375
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 7.766028910642081
+     }
+    },
+    "worst": {
+     "required": {
+      "flat_no_credit_db": 17.5867252085256,
+      "flat_with_credit_db": 5.838103682928852
+     },
+     "stretch": {
+      "flat_no_credit_db": 15.156344721662654,
+      "flat_with_credit_db": 4.4038084529048565
+     }
+    }
+   },
+   "required_fold_band_gain_db": {
+    "highest": -2.6284834019050285,
+    "typ": -4.67050036023557,
+    "re_typ_peak_db": -18.742002288201043
+   },
+   "amp_load_ohm_per_leg": 11000.0,
+   "amp_output_current_ma_at_full_scale": 0.045454545454545456,
+   "kind": "alias",
+   "parameter": 2.0,
+   "delta_vs_as_built": {
+    "gain_100k_typ_db": 0.03248185052775909,
+    "gain_if_max_typ_db": -2.8345847892905063,
+    "nf_100k_typ_db": -0.011425742196641941,
+    "nf_100k_worst_db": -0.017113388532523643,
+    "nf_if_max_worst_db": 2.497037558687351,
+    "floor_typ_db": 0.22660365449254982,
+    "floor_worst_db": 0.4141262857404939,
+    "alias_flat_with_credit_worst_required_db": -0.513653789602543,
+    "full_scale_at_antenna_port_shift_db": -0.8628720479007335
+   }
+  }
+ },
+ "validity": "e_n and i_n are the sheet's 10 kHz, 5 V figures held flat to 100 MHz (the 3.3 V figure is not on the sheet); the legs of a group move together in the corner search (as step 1); no LTspice run of any variant; nothing here is applied. The impedance option holds the pull-up, the L-C filter and the series resistor (set by the mixer and the ADC); the part values to buy are in 'parts'."
+}
