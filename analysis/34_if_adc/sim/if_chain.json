@@ -1962,6 +1962,7 @@
    "vcm_max": 1.5749600410461426
   },
   "worst_hi_v": 1.626,
+  "worst_hi_local_temperature_v": 1.62685,
   "worst_lo_v": 1.475,
   "limit_lo_v": 1.0,
   "limit_hi_v": 1.9,

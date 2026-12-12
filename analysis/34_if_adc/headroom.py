@@ -170,7 +170,7 @@ def derive(over: dict | None = None):
 
     # ---- consistency -----------------------------------------------------------------------------------------------------------
     flat = {}
-    for k in ("typ", "lo", "hi"):
+    for k in ("typ", "lo", "hi", "lo_wt", "hi_wt"):
         edge, spread = spread_edge(grid, curves[k], if_min)
         m = (grid >= if_min) & (grid <= if_max)
         flat[k] = {"highest_f_within_2db_hz": edge, "spread_over_band_db": float(curves[k][m].max() - curves[k][m].min()),

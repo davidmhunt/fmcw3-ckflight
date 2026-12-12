@@ -811,6 +811,21 @@ def test_third_case_noise_uses_the_local_temperature_gain_curves(nz):
         assert b["total"] > a["total"], dn
 
 
+def test_third_case_flatness_and_common_mode_are_computed(hrd, chain):
+    fl = hrd["consistency"]["flatness"]
+    assert fl["lo_wt"]["spread_over_band_db"] != fl["lo"]["spread_over_band_db"]
+    assert fl["lo_wt"]["gain_at_if_max_db"] < fl["lo"]["gain_at_if_max_db"]          # the lowest corner is lower at the local temperature
+    cm = chain["common_mode"]
+    assert cm["worst_hi_local_temperature_v"] > cm["worst_hi_v"]                    # the feedback resistor's tempco over more kelvin
+    assert cm["worst_hi_local_temperature_v"] - cm["worst_hi_v"] < 0.005
+
+
+def test_as_built_stop_band_rejection_is_one_number_for_all_cases(dcm):
+    # it comes from the coefficient file and the ratio alone (writeup): the result file holds no per-case value to copy
+    asb = [k for k in dcm["filters"] if "as" in k.lower() and "built" in k.lower()][0]
+    m = dcm["filters"][asb]["metrics"]["stop_rejection_db"]
+    assert isinstance(m, float)                 # one scalar, not a dict of cases
+
 def test_third_case_range_uses_the_local_temperature_corner(rg):
     assert RM.CASES[WT][4] == "lo_wt"
     an = rg["analog"]

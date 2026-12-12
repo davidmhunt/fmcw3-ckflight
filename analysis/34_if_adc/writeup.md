@@ -25,7 +25,7 @@ requirements, and three quantities rest on a number only you can set.
   {{fact:nyq_asb}} MHz, under the {{fact:ifmax}} MHz IF band. Gap.
 - **IF flatness (REQ-02).** The gain is {{fact:g100_typ}} dB at 100 kHz ({{fact:g100_lo}} to {{fact:g100_hi}} over the corners),
   {{fact:gmax_typ}} dB at {{fact:ifmax}} MHz: {{fact:ro_typ}} dB down. The spread over the band is {{fact:flat_typ}} dB typical
-  and {{fact:flat_lo}} dB at the low corner against {{fact:flat_lim}} dB peak to peak. Gap; the shape can be equalised in
+  and {{fact:flat_lo}} dB at the low corner ({{fact:flat_lo_wt}} dB with the local temperature) against {{fact:flat_lim}} dB peak to peak. Gap; the shape can be equalised in
   firmware, the corner spread cannot.
 - **Headroom.** Full scale is reached by {{fact:fs_typ}} dBm at the antenna port typical and {{fact:fs_w}} dBm at the
   highest-gain corner. A one square metre target at {{fact:hr_range}} m has {{fact:hr10_typ}} dB of headroom typical and
@@ -46,7 +46,10 @@ requirements, and three quantities rest on a number only you can set.
   settling residual is {{fact:settle_keep}} to {{fact:settle_reset}} LSB at {{fact:ron_nom}} ohm and {{fact:settle_r200}} LSB at
   {{fact:ron_high}} ohm.
 
-Within the converter's range: the common mode is {{fact:cm_lo}} to {{fact:cm_hi}} V against {{fact:cm_lim_lo}} to
+The as-built decimator's stop-band rejection is a property of the firmware's coefficients and its decimation ratio alone, so it is the
+same in all three cases (no temperature enters it).
+
+Within the converter's range (the high end with the feedback resistor at its local temperature is {{fact:cm_hi_wt}} V): the common mode is {{fact:cm_lo}} to {{fact:cm_hi}} V against {{fact:cm_lim_lo}} to
 {{fact:cm_lim_hi}} V, and the IF band is under the Nyquist frequency at the required rate.
 
 ![The receive path with its findings](build/if_chain.png)

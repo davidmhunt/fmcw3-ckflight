@@ -406,7 +406,7 @@ checks:
     title: "The IF response is not flat to +-1 dB"
     finding: "The gain falls {ro_typ} dB from its peak to {ifmax} MHz; the spread over {if_min} kHz to {ifmax} MHz is {flat_typ} dB typical and {flat_lo} dB at the low corner."
     why: "Amplitude would depend on the target's beat frequency."
-    result: {typ: flat_typ, worst: flat_lo, worst_temp: flat_lo}
+    result: {typ: flat_typ, worst: flat_lo, worst_temp: flat_lo_wt}
     limit: {fact: flat_lim, type: max, unit: dB, kind: "the requirement", source: "IF flatness of the requirements, peak to peak"}
     method: response
     figure: m_gain.png
@@ -513,7 +513,7 @@ checks:
     tag: "Receive noise"
     rule: information
     title: "IF stage and ADC add {nfadd_typ} dB of noise"
-    finding: "The receive noise figure at 100 kHz is {nf100_typ} dB typical and {nf100_wt} dB at the worst with the local temperature (mixer chain alone {nfc_typ} and {nfc_w} dB); at the band edge it is {nfmax_typ} and {nfmax_wt} dB, as the analog gain has rolled off."
+    finding: "The receive noise figure at 100 kHz is {nf100_typ} dB typical and {nf100_wt} dB at the worst with the local temperature (mixer chain alone {nfc_typ} typical and {nfc_wt} dB at the same case); at the band edge it is {nfmax_typ} and {nfmax_wt} dB, as the analog gain has rolled off."
     why: "The earlier estimate of an IF stage far below the mixer's noise and of a noise figure in the mid twenties does not hold: the mixer chain is the larger source at 100 kHz, the IF stage is the larger of the two added."
     result_text: "{nf100_typ} dB typical; {nf100_w} dB worst over tolerance; {nf100_wt} dB with the local temperature, all at 100 kHz (uncertainty about one decibel)."
     limit_text: "No limit applies: the floor sets the range (slide @@range@@)."
@@ -587,7 +587,7 @@ checks:
     title: "The converter's common mode holds"
     finding: "The common mode at the converter pins is {cm_typ} V typical, {cm_lo} to {cm_hi} V over the corners."
     why: "Outside its common-mode range the converter's input stage loses linearity."
-    result: {typ: cm_typ, worst: cm_hi, worst_temp: cm_hi}
+    result: {typ: cm_typ, worst: cm_hi, worst_temp: cm_hi_wt}
     limit: {lo: cm_lim_lo, hi: cm_lim_hi, type: band, unit: V, kind: "recommended operating range", source: "LTC2292 datasheet, page 3"}
     margin: {unit: V, tight: 0.1}
     method: response

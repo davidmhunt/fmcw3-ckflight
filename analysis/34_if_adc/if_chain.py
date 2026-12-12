@@ -196,9 +196,16 @@ def derive():
     cm = {k: v["pin_cm"] for k, v in ops.items()}
     cm_hand = {k: v["vcm"] + ib_typ * rf for k, v in ops.items()}
     cm_worst_hi = AN.v(AN.LTC2292, "vcm_max_v") + ib_max * rf * (1 + M.tolerance("R30", nl)[0])
+    # third case: the feedback resistor at its local temperature (hot end, clamped at its rating) against the ambient maximum, its tempco on top
+    # of the +tolerance; the bias current is the maximum. The low side has no passive in it (the converter's own VCM).
+    rf_ref = M.CH["a"]["p"]["rf"]
+    hot = {r: v[1] for r, v in loc.items()}
+    rf_amb = M.values("a", {"rf": 1}, t_amb[1], nl)[rf_ref]
+    rf_loc = M.values("a", {"rf": 1}, t_amb[1], nl, part_c=hot)[rf_ref]
+    cm_worst_hi_wt = cm_worst_hi + ib_max * (rf_loc - rf_amb)
     cm_worst_lo = AN.v(AN.LTC2292, "vcm_min_v") + 0.0
     lim_lo, lim_hi = AN.v(AN.LTC2292, "vcm_in_min_v"), AN.v(AN.LTC2292, "vcm_in_max_v")
-    out["common_mode"] = {"sim_pin_cm_v": cm, "hand_pin_cm_v": cm_hand, "worst_hi_v": cm_worst_hi, "worst_lo_v": cm_worst_lo,
+    out["common_mode"] = {"sim_pin_cm_v": cm, "hand_pin_cm_v": cm_hand, "worst_hi_v": cm_worst_hi, "worst_hi_local_temperature_v": cm_worst_hi_wt, "worst_lo_v": cm_worst_lo,
                           "limit_lo_v": lim_lo, "limit_hi_v": lim_hi, "margin_lo_v": cm_worst_lo - lim_lo, "margin_hi_v": lim_hi - cm_worst_hi,
                           "pin_diff_dc_mv_sim": max(abs(v["pin_diff_mv"]) for v in ops.values()),
                           "ib_typ_a": ib_typ, "ib_max_a": ib_max,

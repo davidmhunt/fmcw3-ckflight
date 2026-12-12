@@ -1075,8 +1075,8 @@ slides:
   tag: Receive noise
   rows:
   - - Finding
-    - The receive noise figure at 100 kHz is 6.8 dB typical and 9.7 dB at the worst with the local temperature (mixer chain alone 4.6 and 6.1 dB); at the band edge it is 10.6 and 14.5 dB, as the analog
-      gain has rolled off.
+    - The receive noise figure at 100 kHz is 6.8 dB typical and 9.7 dB at the worst with the local temperature (mixer chain alone 4.6 typical and 6.2 dB at the same case); at the band edge it is 10.6 and
+      14.5 dB, as the analog gain has rolled off.
   - - Why it matters
     - 'The earlier estimate of an IF stage far below the mixer''s noise and of a noise figure in the mid twenties does not hold: the mixer chain is the larger source at 100 kHz, the IF stage is the larger
       of the two added.'

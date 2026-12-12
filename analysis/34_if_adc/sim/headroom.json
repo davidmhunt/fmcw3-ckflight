@@ -421,6 +421,18 @@
     "spread_over_band_db": 6.999550129469499,
     "gain_at_if_min_db": 14.602914547263769,
     "gain_at_if_max_db": 9.462680846044256
+   },
+   "lo_wt": {
+    "highest_f_within_2db_hz": 100000.0,
+    "spread_over_band_db": 8.377062566414176,
+    "gain_at_if_min_db": 13.102770615095327,
+    "gain_at_if_max_db": 6.757260882062742
+   },
+   "hi_wt": {
+    "highest_f_within_2db_hz": 1041277.5442906127,
+    "spread_over_band_db": 7.0448758709039545,
+    "gain_at_if_min_db": 14.774044791955351,
+    "gain_at_if_max_db": 9.607053063622569
    }
   },
   "flatness_limit_db": 2.0,

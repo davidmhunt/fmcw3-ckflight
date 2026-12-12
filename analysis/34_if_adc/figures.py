@@ -79,7 +79,7 @@ def facts():
     R.V("f_peak", ic, ("response", "peak_hz"), "{:.0f}", 1e-3)
     R.V("model_vs_analytic", ic, ("model_vs_analytic", "max_diff_db_to_1MHz"), "{:.1f}")
     R.V("model_vs_analytic_max", ic, ("model_vs_analytic", "max_diff_db_to_if_max_stretch"), "{:.1f}")
-    for k, p in (("cm_typ", ("common_mode", "sim_pin_cm_v", "vcm_typ")), ("cm_hi", ("common_mode", "worst_hi_v")), ("cm_lo", ("common_mode", "worst_lo_v")),
+    for k, p in (("cm_typ", ("common_mode", "sim_pin_cm_v", "vcm_typ")), ("cm_hi", ("common_mode", "worst_hi_v")), ("cm_hi_wt", ("common_mode", "worst_hi_local_temperature_v")),("cm_lo", ("common_mode", "worst_lo_v")),
                  ("cm_lim_lo", ("common_mode", "limit_lo_v")), ("cm_lim_hi", ("common_mode", "limit_hi_v")), ("cm_m_lo", ("common_mode", "margin_lo_v")),
                  ("cm_m_hi", ("common_mode", "margin_hi_v"))):
         R.V(k, ic, p, "{:.2f}")
@@ -98,6 +98,7 @@ def facts():
             R.V(f"nf{tag}_{c}", nz, ("nf_analog", ck, key, "nf_both_db"))
     R.V("nfc_typ", nz, ("nf_analog", T, "100 kHz", "nf_mixer_chain_both_db"))
     R.V("nfc_w", nz, ("nf_analog", W, "100 kHz", "nf_mixer_chain_both_db"))
+    R.V("nfc_wt", nz, ("nf_analog", WT, "100 kHz", "nf_mixer_chain_both_db"))
     R.V("nfs_typ", nz, ("nf_analog", T, "100 kHz", "nf_single_db"))
     R.V("nfadd_typ", nz, ("nf_analog", T, "100 kHz", "if_adc_added_db"))
     R.V("nfadd_wt", nz, ("nf_analog", WT, "100 kHz", "if_adc_added_db"))
@@ -180,6 +181,7 @@ def facts():
     R.V("iso_ph", hd, ("inputs", "isolation_db"), "{:.0f}")
     R.V("flat_typ", hd, ("consistency", "flatness", "typ", "spread_over_band_db"))
     R.V("flat_lo", hd, ("consistency", "flatness", "lo", "spread_over_band_db"))
+    R.V("flat_lo_wt", hd, ("consistency", "flatness", "lo_wt", "spread_over_band_db"))
     R.V("flat_hi", hd, ("consistency", "flatness", "hi", "spread_over_band_db"))
     R.V("flat_lim", hd, ("consistency", "flatness_limit_db"))
     R.V("within_typ", hd, ("consistency", "flatness", "typ", "highest_f_within_2db_hz"), "{:.2f}", 1e-6)
