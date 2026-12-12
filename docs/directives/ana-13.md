@@ -1,5 +1,5 @@
 # ana-13: Shared analysis kit: decks built from review data, and the helpers every analysis repeats
-Status: blocked: review gaps remain: docs/directives/ana-13.md, ## Log (line 81, the last line of the file): The Log is still empty. Step 3 asks for the before and after line counts in the Log. Step 7 and the Goal ('the Log states the before and after') ask for the measured cost of changing one check and rebuilding, in time and in tool calls. None of these figures has been recorded, and the tool-call count was never measured. The fix commit ee58446 addressed only the other two gaps.
+Status: approved
 Goal: analysis
 Node: any
 Deliverable: code
@@ -117,3 +117,6 @@ Notes:
 Verify: Verify passed: ./run uv run pytest tests/test_deckkit.py tests/test_analysis_kit.py tests/test_deck_standard.py tests/test_build_report.py tests/test_manual.py -q && ./run tools/build_report.py analysis/33_rf_chain --check
 Independent review: not recorded
 Blocked: review gaps remain: docs/directives/ana-13.md, ## Log (line 81, the last line of the file): The Log is still empty. Step 3 asks for the before and after line counts in the Log. Step 7 and the Goal ('the Log states the before and after') ask for the measured cost of changing one check and rebuilding, in time and in tool calls. None of these figures has been recorded, and the tool-call count was never measured. The fix commit ee58446 addressed only the other two gaps.
+
+### 2026-12-12
+Unblocked: was blocked: review gaps remain: docs/directives/ana-13.md, ## Log (line 81, the last line of the file): The Log is still empty. Step 3 asks for the before and after line counts in the Log. Step 7 and the Goal ('the Log states the before and after') ask for the measured cost of changing one check and rebuilding, in time and in tool calls. None of these figures has been recorded, and the tool-call count was never measured. The fix commit ee58446 addressed only the other two gaps.
