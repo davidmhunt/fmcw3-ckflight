@@ -74,7 +74,7 @@ slides:
   - Drawn from the netlist's parts with the typical figures; the numbers are the rows of the bottom line (slide 40), coloured by status.
   sources: analysis/34_if_adc/sim/if_chain.json, noise.json, headroom.json, decimator.json
 - layout: table
-  title: 'Corners: what varies, its range and the worst case'
+  title: 'Corners: what varies and the worst case'
   size: 12
   max_h: 5.3
   head:

@@ -447,7 +447,7 @@ class Builder:
             rows.append(["Worst case", self.t(r["worst_combination"]), "the audit rule", "typical and worst columns"])
         if not rows:
             raise DeckError("review.yaml: corners is missing")
-        self.table_slides("corners", "Corners: what varies, its range and the worst case", ["Parameter varied", "Range", "Source", "Used in"], rows,
+        self.table_slides("corners", "Corners: what varies and the worst case", ["Parameter varied", "Range", "Source", "Used in"], rows,
                           [2.5, 5.2, 2.6, 2.3], r.get("corners_sources", ""), max_h=5.3)
         self.where = "anchors"
         an = [[self.t(a["model"]), self.t(a["anchor"]), self.t(a["how_close"]), self.t(a["settles"])] for a in r.get("anchors") or []]
