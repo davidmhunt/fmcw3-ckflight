@@ -180,8 +180,10 @@ def _draw_mini_verdict_table(deck: DT.TemplateDeck, slide, x: float, y: float, w
     return y + sum(hs) + 0.14
 
 
-def _draw_table_slide(deck: DT.TemplateDeck, title: str, tbl: dict, note: str, source: str, slide_num_fn, short: str = ""):
-    """Render a budget/summary table onto one or more slides (the template deck pages a long table itself)."""
+def _draw_table_slide(deck: DT.TemplateDeck, title: str, tbl: dict, note: str, source: str, slide_num_fn, short: str = "",
+                      full: str = ""):
+    """Render a budget/summary table onto one or more slides (the template deck pages a long table itself). `full` is the part
+    of `title` that `short` replaces when the title is too long (default: the whole title)."""
     headers = tbl.get("headers", [])
     rows = tbl.get("rows", [])
     spec = {"layout": "table", "title": title, "head": headers, "rows": rows, "sources": source}
@@ -189,7 +191,7 @@ def _draw_table_slide(deck: DT.TemplateDeck, title: str, tbl: dict, note: str, s
         spec["note"] = note
     num = slide_num_fn()
     deck.where = f"slide {num}"
-    deck.title_subs = (title, short) if short else None
+    deck.title_subs = (full or title, short) if short else None
     deck.render(spec, num)
     deck.title_subs = None
 
@@ -207,18 +209,18 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
 
     A layout problem is text that the estimate says does not fit its box (or a title that fits on no line count); nothing is cut
     off to hide it, so `--check` reports every one as an error."""
+    svgs = SC.svg_problems(bundle)
+    if svgs:
+        raise ValueError("; ".join(svgs))
     tpl = template_path or DEFAULT_TEMPLATE
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig_base = out_path.parent / "fig"
     deck = CardDeck(tpl, fig_base)
 
-    n = 1
-
     def next_n():
-        nonlocal n
-        n += 1
-        return n
+        """The number of the slide about to be added (a long table spreads over several slides, so count the slides, not calls)."""
+        return len(deck.prs.slides) + 1
 
     def new_slide(title: str):
         num = next_n()
@@ -339,14 +341,21 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
         badge_col = "#8a5300" if deep else ("#1f5fa8" if is_table else "#2c4a75")
 
         # Table-first / budget card
+        src_cmd = c["commands"][-1] if c["commands"] else f"analysis/{bundle['analysis_name']}"
+        vis_tbl = (c["visual"] or {}).get("table") if (c["visual"] or {}).get("type") == "table" else None
+        vis_tbl = vis_tbl if vis_tbl and vis_tbl.get("headers") else None
+        res_tbl = c["result_table"] if c["result_table"] and c["result_table"].get("headers") else None
         if is_table:
-            tbl = (c["visual"] or {}).get("table") or c["result_table"]
-            if tbl and tbl.get("headers"):
+            first = vis_tbl or res_tbl
+            if first:
                 note = _fit_sentences(c["question"] + (" " + c["result_note"] if c["result_note"] else ""), 12.5, 0.9, 11, limit=3)
-                src = (c["commands"][-1] if c["commands"] else f"analysis/{bundle['analysis_name']}")
-                _draw_table_slide(deck, full, tbl, note, src, next_n, short=short)
+                _draw_table_slide(deck, full, first, note, src_cmd, next_n, short=short)
+            if vis_tbl and res_tbl:                       # both: the HTML and the report show both, so the deck does too
+                _draw_table_slide(deck, f"{full}: result table", res_tbl, "", src_cmd, next_n, short=short, full=full)
             if not c["result_figure"] and not c["rows"]:
                 continue
+        elif vis_tbl:
+            _draw_table_slide(deck, f"{full}: budget table", vis_tbl, "", src_cmd, next_n, short=short, full=full)
 
         # Slide A: What was checked + visual (when visual is an image/circuit/formula)
         vis1 = c["visual"]
@@ -362,7 +371,8 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
             pics = [vis1["png"]] + ([c["visual2"]["png"]] if c["visual2"] and c["visual2"].get("png") else [])
             sizes = [Image.open(pp).size for pp in pics]
             aspect = sum(w for w, _ in sizes) / len(sizes) / max(sum(h for _, h in sizes), 1)
-            legend = VIS.roles_note(vis1, c["visual2"], max_names=10) or (c["visual_note"] or "See diagram.")
+            roles = VIS.roles_note(vis1, c["visual2"], max_names=10)
+            legend = roles or (c["visual_note"] or "See diagram.")
 
             if aspect > 1.45:
                 y = 1.42
@@ -375,7 +385,7 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
                 bw, bh = 4.05, 6.95 - ytxt
                 items = [("Question. ", _fit_sentences(c["question"], bw, bh, 10.5, "Question. ")),
                          ("What was run. ", _fit_sentences(c["model"], bw, bh, 10.5, "What was run. ")),
-                         ("Diagram notes. ", legend)]
+                         ("Diagram notes. ", legend if roles else _fit_sentences(legend, bw, bh, 10.5, "Diagram notes. "))]
                 for k, (h_, t_) in enumerate(items):
                     deck.text(s, 0.4 + k * 4.2, ytxt, bw, bh, [[(h_, True, DT.T_NAVY, 10.5), (t_, False, DT.T_INK, 10.5)]], 10.5)
             else:
@@ -388,9 +398,14 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
                 bw, bh = 4.2, 5.4              # the card badge owns the top right corner (y 1.04 to 1.34): the text starts below it
                 paras = [[("Question. ", True, DT.T_NAVY, 11.5), (_fit_sentences(c["question"], bw, bh / 3, 11.5, "Question. "), False, DT.T_INK, 11.5)],
                          [("What was run. ", True, DT.T_NAVY, 11.5), (_fit_sentences(c["model"], bw, bh / 4, 11.5, "What was run. "), False, DT.T_INK, 11.5)],
-                         [("Diagram notes. ", True, DT.T_NAVY, 11.5), (legend, False, DT.T_INK, 11.5)]]
+                         [("Diagram notes. ", True, DT.T_NAVY, 11.5), (legend if roles else _fit_sentences(legend, bw, bh / 3, 11.5, "Diagram notes. "), False, DT.T_INK, 11.5)]]
                 deck.text(s, 8.85, 1.45, bw, bh, paras, 11.5)
             deck.sources(s, c["open_tool"] or (c["commands"][-1] if c["commands"] else ""))
+
+        # A result table of a card that is not a table card has its own slide before the verdict
+        if res_tbl and not is_table:
+            _draw_table_slide(deck, f"{full}: result table", res_tbl, _fit_sentences(c["result_note"], 12.5, 0.9, 11, limit=3) if c["result_note"] else "",
+                              src_cmd, next_n, short=short, full=full)
 
         # Slide B: Result & verdict
         if c["result_figure"] or c["rows"] or (deep and c["dd_verdict"]):
@@ -478,7 +493,8 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
                     size = 9
                     scaled = [[(t, b, col, min(sz, size) if sz > 9 else sz) for t, b, col, sz in q] for q in pp]
                     keep = list(scaled)
-                    while len(keep) > keep_head + 1 and need(keep, w, size) > avail:
+                    more = [[("(and 99 more in the HTML and the report)", False, DT.T_GREY, 9)]]    # the line that reports what was dropped
+                    while len(keep) > keep_head + 1 and need(keep + more, w, size) > avail:
                         keep.pop()
                     return keep, size, len(scaled) - len(keep)
                 for pp, x_, w_ in ((left, 0.45, lw_), (right, 6.85, rw_)):
