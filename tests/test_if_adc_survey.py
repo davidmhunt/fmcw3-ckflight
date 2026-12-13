@@ -26,6 +26,122 @@ def rail(r, p):
     return next(x for x in csv.DictReader(open(ROOT / "analysis/31_power/rail_voltage.csv")) if x["rail"] == r and x["part"] == p)
 
 
+# ---------------------------------------------------------------------------------------------- a hand model of the IF chain
+# Written here, not imported (gap 4 of the audit's independent check): the differential half circuit of channel A from the
+# netlist's values, an ideal inverting amplifier (its gain-bandwidth is 200 MHz, far above the band), the mixer as the Norton
+# source the reference V200 implies. Every value is read from the netlist by tools/coverage.py's reader; the datasheet figures
+# are typed with their page. The checker of 2026-12-13 reproduced 13.80 / 15.70 dB at 20 / 100 kHz the same way.
+R_INT_LEG = (127.5, 100.0, 132.5)    # adi-adl5802-datasheet p10 Fig 23 (255 +- 10 ohm differential) and p24 (100 ohm): typ, lo, hi
+R_LINK = 0.05                        # dk-0402wgf0000tce p5: a 0 ohm link is under 50 mohm
+KB = 1.380649e-23
+SI = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "k": 1e3, "M": 1e6}
+HAND_PARTS = {"pull": "R54", "l": "L13", "cdiff": "C13", "cdc": "C16", "rin": "R28", "rf": "R30", "cf": "C34", "rser": "R97",
+              "cg": "C163", "cx": "C164"}
+# tolerance (relative; cf absolute in F) and temperature coefficient per kelvin, from the MPN letters and the part sheets:
+# 0402WGF 1 % and 100 ppm/C (dk-0402wgf1001tce, dk-0402wgf499jtce p6); C0G 30 ppm/C (dk-0402cg101j500nt p5); C13 G 2 %,
+# C16 J 5 %, C163/C164 J 5 %, C34 C +-0.25 pF; L13 K 10 % with no tempco on its sheet (dk-cmi201209u2r2kt p3)
+HAND_TOL = {"pull": (0.01, 100e-6), "rin": (0.01, 100e-6), "rf": (0.01, 100e-6), "rser": (0.01, 100e-6), "cdiff": (0.02, 30e-6),
+            "cdc": (0.05, 30e-6), "cg": (0.05, 30e-6), "cx": (0.05, 30e-6), "cf": (0.25e-12, 30e-6), "l": (0.10, 0.0)}
+
+
+def _si(s):
+    return float(s[:-1]) * SI[s[-1]] if s[-1] in SI else float(s)
+
+
+def hand_values():
+    import coverage
+    nl = coverage.read_netlist("kicad")
+    v = {k: _si(nl.comps[r]["value"]) for k, r in HAND_PARTS.items()}
+    v["rint"] = R_INT_LEG[0]
+    return v
+
+
+def hand_h(f, v):
+    """(V(pinp) - V(pinn)) / V200 of the half circuit, complex; f a number or an array."""
+    import numpy as np
+    s = 2j * np.pi * np.asarray(f, float)
+    i = 1 / (2 * (v["rint"] * 100.0 / (v["rint"] + 100.0)))        # Norton current per leg for 1 V into 200 ohm differential
+    zs = 1 / (1 / v["rint"] + 1 / v["pull"])
+    zbr = 1 / (s * v["cdc"]) + v["rin"]                             # DC block and input resistor to the virtual ground
+    zf_node = 1 / (s * 2 * v["cdiff"] + 1 / zbr)                     # half of the differential capacitor in parallel
+    zser = R_LINK + s * v["l"] + zf_node
+    vf = i * (zs * zser / (zs + zser)) * zf_node / zser
+    q = -(vf / zbr) / (1 / v["rf"] + s * v["cf"])
+    zl = 1 / (s * (v["cg"] + 2 * v["cx"]))
+    return 2 * q * zl / (R_LINK + v["rser"] + zl)
+
+
+def hand_gain(f, v):
+    """|V(pinp) - V(pinn)| / V200 (linear)."""
+    return float(abs(hand_h(f, v)))
+
+
+def hand_corner(f, t_c, pick=max):
+    """The highest (or lowest) gain over every sign combination of the 11 groups, the tempco at t_c in the sign's direction."""
+    import itertools
+    nom = hand_values()
+    keys = list(HAND_TOL) + ["rint"]
+    out = []
+    for sg in itertools.product((-1, 1), repeat=len(keys)):
+        v = dict(nom)
+        for k, s in zip(keys, sg):
+            if k == "rint":
+                v[k] = R_INT_LEG[2] if s > 0 else R_INT_LEG[1]
+            elif k == "cf":
+                v[k] = (nom[k] + s * HAND_TOL[k][0]) * (1 + s * HAND_TOL[k][1] * abs(t_c - 25))
+            else:
+                v[k] = nom[k] * (1 + s * (HAND_TOL[k][0] + HAND_TOL[k][1] * abs(t_c - 25)))
+        out.append((hand_gain(f, v), v))
+    return pick(out, key=lambda x: x[0])
+
+
+def hand_if_noise_v200(f, v, en, i_n, t_k=298.15):
+    """Input-referred IF noise of both legs at V200 (V/rtHz): U45's voltage and current noise, the thermal noise of the input
+    and feedback resistors and of the pull-up, each leg alone; the mixer's own leg resistance is the mixer's noise."""
+    s = 2j * math.pi * f
+    zs = 1 / (1 / v["rint"] + 1 / v["pull"])
+    zcd = 1 / (s * 2 * v["cdiff"])
+    zf = 1 / (1 / v["rf"] + s * v["cf"])
+    zbr = v["rin"] + 1 / (s * v["cdc"])
+    zback = zbr + 1 / (1 / zcd + 1 / (s * v["l"] + R_LINK + zs))
+    out2 = (en * abs(1 + zf / zback)) ** 2 + (i_n * abs(zf)) ** 2 + 4 * KB * t_k / v["rf"] * abs(zf) ** 2 \
+        + 4 * KB * t_k * v["rin"] * abs(zf / zback) ** 2
+    zfn = 1 / (1 / zcd + 1 / zbr)
+    zm = 1 / (1 / zs + 1 / (s * v["l"] + R_LINK + zfn))
+    out2 += 4 * KB * t_k / v["pull"] * abs(zm * zfn / (s * v["l"] + R_LINK + zfn) / zbr * zf) ** 2
+    return math.sqrt(2 * out2) / hand_gain(f, v)
+
+
+def cascade():
+    """ana-03's figures of record, read from its files (not through this analysis's models)."""
+    s = json.loads((ROOT / "analysis/33_rf_chain/sim/survey_cascade.json").read_text())["summary"]
+    core = json.loads((ROOT / "analysis/33_rf_chain/rx_path.json").read_text())["paths"]["rx_p2"]
+    return s, core
+
+
+def local_hot_c():
+    """The hottest local temperature of the hand model's parts, each clamped at its rating (analysis/31_power files, the rule of
+    the third case: a part over its rating is a thermal finding and takes its tempco at the rating)."""
+    loc = {r["refdes"]: r for r in csv.DictReader(open(ROOT / "analysis/31_power/local_temperature.csv"))}
+    rated = {}
+    for r in csv.DictReader(open(ROOT / "analysis/31_power/temperature_audit.csv")):
+        if r["board"] == "2-RX" and r["rated_max_c"]:
+            for ref in r["line_refs"].split(";"):
+                rated[ref] = float(r["rated_max_c"])
+    return max(min(float(loc[r]["t_local_max_c"]), rated[r]) for r in HAND_PARTS.values())
+
+
+def dbfs(p_mixer_dbm, g_if_lin):
+    """A tone of p_mixer_dbm into the 200 ohm reference through the IF gain, against 1 V peak (full scale, LTC2292 p3)."""
+    return 20 * math.log10(math.sqrt(2 * 10 ** (p_mixer_dbm / 10) * 1e-3 * 200.0) * g_if_lin / 1.0)
+
+
+def test_hand_gain_reproduces_the_checker_at_20_and_100_khz():
+    v = hand_values()
+    assert 20 * math.log10(hand_gain(20e3, v)) == pytest.approx(13.80, abs=0.01)
+    assert 20 * math.log10(hand_gain(100e3, v)) == pytest.approx(15.70, abs=0.01)
+
+
 # ---------------------------------------------------------------------------------------------- the corner table
 def test_corner_rows_are_well_formed():
     for k, row in CORNERS.items():
@@ -82,18 +198,30 @@ def test_every_rf_input_is_a_corner_row():
 
 
 # ---------------------------------------------------------------------------------------------- headlines by hand
-def test_restart_peak_by_hand_from_the_cascade_and_the_passband_gain():
-    # worst leakage at the mixer output: TX high - 40 dB + front-end gain high + mixer core tol_high (ana-03 keys), into 200 ohm
-    s = json.loads((ROOT / "analysis/33_rf_chain/sim/survey_cascade.json").read_text())["summary"]
-    core = json.loads((ROOT / "analysis/33_rf_chain/rx_path.json").read_text())["paths"]["rx_p2"]["tol_high"]["g_core_db"]
-    p_dbm = s["tx_high_max_dbm"] - 40.0 + max(s["rx1_gain_high_max_db"], s["rx2_gain_high_max_db"]) + core
-    v200 = math.sqrt(2 * 10 ** (p_dbm / 10) * 1e-3 * 200.0)
-    # a step passes the high-pass at the passband: 1 V200 gives Rf / Rin = 10 times the mixer-node divider, about 6 V/V at the pins
-    peak_gain = 10 ** (J("if_chain.json")["response"]["peak_db"] / 20)
-    hand = 20 * math.log10(v200 * peak_gain / 1.0)
-    got = J("large_signal.json")["chirp"]["as_built typ"]["tol_high"]["linear_peak_dbfs"]
-    assert got == pytest.approx(hand, abs=1.0)
-    assert got > 30.0                               # the audit's estimate, about +32 dBFS, against +18.5 dBFS steady
+def test_restart_peak_by_hand_from_the_cascade_and_the_gated_beat():
+    # worst leakage at the mixer output: TX high - 40 dB + front-end gain high + mixer core tol_high (ana-03 keys), into 200 ohm.
+    # The as-built chirp: a beat of cos phase restarting every 110 us (100 us ramp, 10 us gap with the PA off). Its steady
+    # periodic response through the hand model (an FFT of one period on a 40 MHz grid), sampled at 2 MSPS from the ramp start
+    # as large_signal.py samples LTspice: within 0.1 dB at each of the three delays (the hand model's peak gain alone, the
+    # earlier form, is 0.3 dB under: the step rings in the inductor and C13 above the passband gain).
+    import numpy as np
+    s, core = cascade()
+    p_dbm = s["tx_high_max_dbm"] - _target("tx_rx_isolation_db") + max(s["rx1_gain_high_max_db"], s["rx2_gain_high_max_db"]) \
+        + core["tol_high"]["g_core_db"]
+    v = hand_values()
+    ho = json.loads((ROOT / "analysis/33_rf_chain/overload.json").read_text())["handover"]["beat_hz"]["as_built"]
+    fs, n_per, n_ramp = 40e6, 4400, 4000
+    n = np.arange(n_per)
+    f = np.fft.rfftfreq(n_per, 1 / fs)
+    h = np.zeros(len(f), complex)
+    h[1:] = hand_h(f[1:], v)
+    ls = J("large_signal.json")["chirp"]
+    for key in ("typ", "min", "max"):
+        x = np.where(n < n_ramp, np.cos(2 * np.pi * ho[key] * n / fs), 0.0)
+        y = np.fft.irfft(np.fft.rfft(x) * h, n_per)
+        hand = dbfs(p_dbm, float(np.abs(y[0:n_ramp:20]).max()))
+        assert ls["as_built " + key]["tol_high"]["linear_peak_dbfs"] == pytest.approx(hand, abs=0.1), key
+    assert ls["as_built typ"]["tol_high"]["linear_peak_dbfs"] > 30.0     # the audit's estimate, about +32 dBFS, against +18.5 steady
 
 
 def test_restart_spoils_the_ramp_and_the_firmware_discards_nothing():
@@ -144,53 +272,147 @@ def test_worst_if_noise_is_not_better_than_typical_with_the_lowest_gain_corner()
     assert n["nf_worst_local_db_now"] == pytest.approx(n["nf_worst_local_db_with_lowest_gain_noise"])
 
 
+def _f_both(nf_fe_db, g_fe_db, nf_ssb_db):
+    # the RF chain analysis's both-sideband count: F = 2 F_fe + (F_mixer,SSB - 2) / G_fe
+    return 2 * 10 ** (nf_fe_db / 10) + (10 ** (nf_ssb_db / 10) - 2) / 10 ** (g_fe_db / 10)
+
+
+def _nf_hand(f_both, g_db, g_if, v, snr_dbfs, en, i_n, f=1e5):
+    """F = F_both (1 + (e_IF^2 + e_ADC^2) / e_mixer^2), every e at V200: e_mixer from F kT G into 200 ohm, e_ADC from the
+    converter's SNR (2 V p-p, white over 20 MHz) through the IF gain, e_IF the hand model's with the sheet's noise."""
+    kt = KB * 290
+    e_m = math.sqrt(f_both * kt * 10 ** (g_db / 10) * 200)
+    e_adc = (1 / math.sqrt(2)) * 10 ** (-snr_dbfs / 20) / math.sqrt(20e6) / g_if
+    e_if = hand_if_noise_v200(f, v, en, i_n)
+    return 10 * math.log10(f_both * (1 + (e_if ** 2 + e_adc ** 2) / e_m ** 2))
+
+
+# LT6232 noise (adi-lt6232-datasheet p3, 10 kHz, VS = 5 V): voltage 1.1 nV/rtHz typical, 1.7 maximum; current 1.0 pA/rtHz
+# balanced, 2.4 unbalanced. LTC2292 SNR (adi-ltc2293-2292-2291-datasheet p3): 71.4 dBc typical, 69.6 minimum, at -1 dBFS.
+LT_EN, LT_IN = (1.1e-9, 1.7e-9), (1.0e-12, 2.4e-12)
+ADC_SNR_DBFS = (71.4 + 1.0, 69.6 + 1.0)
+
+
 def test_noise_figure_by_friis_from_the_cascade_and_the_part_noise():
-    # F = F_both(mixer chain) * (1 + (e_IF^2 + e_ADC^2) / e_mixer^2), every e at V200; e_mixer from kTG at 200 ohm, e_ADC from the
-    # LTC2292 SNR (72.4 dBFS at 40 MSPS, 2 V p-p) over the IF gain, e_IF the LTspice noise: computed here, not read from noise.py
-    s = json.loads((ROOT / "analysis/33_rf_chain/sim/survey_cascade.json").read_text())["summary"]
-    core = json.loads((ROOT / "analysis/33_rf_chain/rx_path.json").read_text())["paths"]["rx_p2"]["typ"]
-    g_db = s["rx1_gain_typ_5p8_db"] + core["g_core_db"]
-    f_fe, f_ssb, g_fe = 10 ** (s["rx1_nf_fe_typ_db"] / 10), 10 ** (core["nf_core_ssb_db"] / 10), 10 ** (s["rx1_gain_typ_5p8_db"] / 10)
-    f_both = 2 * f_fe + (f_ssb - 2) / g_fe
-    kt = 1.380649e-23 * 290
-    e_m = math.sqrt(f_both * kt * 10 ** (g_db / 10) * 200) * 1e9      # F kT G into 200 ohm (both sidebands in F_both), nV/rtHz
-    nz = J("noise.json")
-    e_if = nz["if_stage_v200_nv"]["typ"]["100 kHz"]
-    snr = 71.4 + 1.0                                                     # dBFS: the sheet's 71.4 dBc at -1 dBFS (LTC2292 p3)
-    vn = (2.0 / 2 / math.sqrt(2)) * 10 ** (-snr / 20)
-    e_adc = vn / math.sqrt(20e6) * 1e9 / nz["gain_lin"]["typ"]["100 kHz"]
-    nf = 10 * math.log10(f_both * (1 + (e_if ** 2 + e_adc ** 2) / e_m ** 2))
-    assert nz["nf_analog"]["typical"]["100 kHz"]["nf_both_db"] == pytest.approx(nf, abs=0.3)
+    # typical, every term computed here from ana-03's files, the netlist and the sheets (nothing from noise.json's components).
+    # The hand IF noise has no flicker and takes the sheet's 10 kHz figures: with the typical figures it is about 1 dB under
+    # the LTspice vendor model (the anchor of the deck), with the maximum figures above it, so the model's noise figure lies
+    # between the two hand values (0.6 dB apart) and within 0.4 dB of either.
+    s, core = cascade()
+    fb = _f_both(s["rx1_nf_fe_typ_db"], s["rx1_gain_typ_5p8_db"], core["typ"]["nf_core_ssb_db"])
+    g_db = s["rx1_gain_typ_5p8_db"] + core["typ"]["g_core_db"]
+    v = hand_values()
+    g = hand_gain(1e5, v)
+    lo = _nf_hand(fb, g_db, g, v, ADC_SNR_DBFS[0], LT_EN[0], LT_IN[0])
+    hi = _nf_hand(fb, g_db, g, v, ADC_SNR_DBFS[0], LT_EN[1], LT_IN[1])
+    got = J("noise.json")["nf_analog"]["typical"]["100 kHz"]["nf_both_db"]
+    assert lo - 0.05 <= got <= hi + 0.05
+    assert got == pytest.approx(0.5 * (lo + hi), abs=0.4)
+
+
+def test_worst_noise_figure_11p7_db_by_hand():
+    # the worst with the local temperature: ana-03's worst front end (NF high, gain low) and mixer core (temp_low: lowest gain,
+    # highest SSB NF), the lowest-gain IF corner of the hand model at the local temperature, the converter at its minimum SNR,
+    # U45 at the sheet's maximum noise. The model takes the lowest-gain corner's own LTspice noise (between the sheet's typical
+    # and maximum); with the maximum figures the hand value is within 0.2 dB, with the typical ones it is a lower bound.
+    s, core = cascade()
+    g_fe = min(s["rx1_gain_low_min_db"], s["rx2_gain_low_min_db"])
+    nf_fe = max(s["rx1_nf_fe_worst_db"], s["rx2_nf_fe_worst_db"])
+    fb = _f_both(nf_fe, g_fe, core["temp_low"]["nf_core_ssb_db"])
+    g_db = g_fe + core["temp_low"]["g_core_db"]
+    g, v = hand_corner(1e5, local_hot_c(), pick=min)
+    hi = _nf_hand(fb, g_db, g, v, ADC_SNR_DBFS[1], LT_EN[1], LT_IN[1])
+    lo = _nf_hand(fb, g_db, g, v, ADC_SNR_DBFS[1], LT_EN[0], LT_IN[0])
+    got = J("noise.json")["nf_analog"]["worst with the local temperature"]["100 kHz"]["nf_both_db"]
+    assert got == pytest.approx(hi, abs=0.2)
+    assert got >= lo
+    assert round(got, 1) == 11.7                     # the one figure of every slide, the register and BP-10
+
+
+def _return_dbm(tx_dbm, r_m):
+    # 1 m^2 at r_m, Pr = Pt G^2 lambda^2 sigma / ((4 pi)^3 R^4), the antennas of the target set
+    t = yaml.safe_load((ROOT / "analysis/targets/default.yaml").read_text())["performance"]
+    lam = 299792458.0 / 5.8e9
+    g = t["antenna_gain_dbi"]["value"]
+    return tx_dbm + 2 * g + 10 * math.log10(lam ** 2 * 1.0 / ((4 * math.pi) ** 3 * r_m ** 4))
+
+
+def _target(name):
+    t = yaml.safe_load((ROOT / "analysis/targets/default.yaml").read_text())
+    return next(g[name]["value"] for g in t.values() if isinstance(g, dict) and isinstance(g.get(name), dict))
+
+
+def _beat_hz(r_m):
+    # the target set's chirp: 300 MHz in 1 ms; beat = 2 R B / (c T)
+    return 2 * r_m * _target("chirp_bandwidth_hz") / (299792458.0 * _target("chirp_duration_s"))
 
 
 def test_headroom_by_the_radar_equation_and_the_netlist_gain():
-    # 1 m^2 at the nearest range, Pr = Pt G^2 lambda^2 sigma / ((4 pi)^3 R^4); into 200 ohm through the cascade's gain; the IF chain
-    # at the netlist's passband (Rf/Rin = 10 k / 1 k into the mixer node divider), full scale 1 V peak at the pins
-    import coverage
-    nl = coverage.read_netlist("kicad")
-    assert (nl.comps["R30"]["value"], nl.comps["R28"]["value"]) == ("10k", "1k")
-    hr = J("headroom.json")["cases"]["typical"]
-    t = yaml.safe_load((ROOT / "analysis/targets/default.yaml").read_text())["performance"]
-    lam = 299792458.0 / 5.8e9
-    r = hr["returns"][0]["range_m"]
-    g = t["antenna_gain_dbi"]["value"]
-    pr = hr["tx_dbm"] + 2 * g + 10 * math.log10(lam ** 2 * 1.0 / ((4 * math.pi) ** 3 * r ** 4))
-    v200 = math.sqrt(2 * 10 ** ((pr + hr["rx_gain_to_mixer_output_db"]) / 10) * 1e-3 * 200)
-    g_if = 10 ** (hr["returns"][0]["if_gain_db"] / 20)          # the IF gain at the return's beat    assert hr["returns"][0]["headroom_db"] == pytest.approx(-20 * math.log10(v200 * g_if), abs=1.0)
+    # typical: ana-03's TX and receive gain, the radar equation, the hand model's IF gain at the return's beat (20 kHz at 10 m);
+    # within 0.05 dB (the hand model against LTspice at 20 kHz differs by 0.004 dB)
+    s, core = cascade()
+    hr = J("headroom.json")["cases"]["typical"]["returns"][0]
+    r = hr["range_m"]
+    assert r == 10.0
+    g_if = hand_gain(_beat_hz(r), hand_values())
+    p = _return_dbm(s["tx_typ_5p8_dbm"], r) + s["rx1_gain_typ_5p8_db"] + core["typ"]["g_core_db"]
+    assert hr["headroom_db"] == pytest.approx(-dbfs(p, g_if), abs=0.05)
+
+
+def test_worst_headroom_minus_8p0_db_by_hand():
+    # the worst with the local temperature: ana-03's highest TX and receive gain, the hand model's highest-gain corner at the
+    # local temperature (every sign combination, tempco at the hottest clamped part); within 0.1 dB (one temperature for every
+    # part against the model's own per part; the reference tolerance is the row's uncertainty, not in the headline)
+    s, core = cascade()
+    r = 10.0
+    g_if, _ = hand_corner(_beat_hz(r), local_hot_c(), pick=max)
+    p = _return_dbm(s["tx_high_max_dbm"], r) + max(s["rx1_gain_high_max_db"], s["rx2_gain_high_max_db"]) + core["tol_high"]["g_core_db"]
+    hand = -dbfs(p, g_if)
+    got = J("headroom.json")["cases"]["worst with the local temperature"]["returns"][0]["headroom_db"]
+    assert got == pytest.approx(hand, abs=0.1)
+    assert round(got, 1) == -8.0
+
+
+def test_worst_steady_leakage_18p5_dbfs_by_hand():
+    # TX high - isolation (the 40 dB placeholder) + the receive gain high, at the beat of the longest leakage delay (ana-03's
+    # 10 ns: 3.0 kHz on the target set's slope), through the hand model's highest-gain corner at the local temperature;
+    # within 0.1 dB
+    s, core = cascade()
+    t = yaml.safe_load((ROOT / "analysis/targets/default.yaml").read_text())
+    ho = json.loads((ROOT / "analysis/33_rf_chain/overload.json").read_text())["handover"]
+    fb = ho["delay_ns"]["max"] * 1e-9 * _target("chirp_bandwidth_hz") / _target("chirp_duration_s")
+    g_if, _ = hand_corner(fb, local_hot_c(), pick=max)
+    p = s["tx_high_max_dbm"] - t["performance"]["tx_rx_isolation_db"]["value"] + max(s["rx1_gain_high_max_db"], s["rx2_gain_high_max_db"]) \
+        + core["tol_high"]["g_core_db"]
+    hand = dbfs(p, g_if)
+    got = J("headroom.json")["cases"]["worst with the local temperature"]["leakage"]["target_set max"]["level_dbfs"]
+    assert got == pytest.approx(hand, abs=0.1)
+    assert round(got, 1) == 18.5
 
 
 def test_restart_step_by_a_first_order_high_pass():
     # a step of height A through a first-order high-pass of corner f_c at passband gain G: G A exp(-t / tau); the samples until it
-    # falls below 1 LSB, N = 2 MSPS * tau * ln(G A / LSB); against restart_options.py's count at the pins (the network is not
-    # first order: inside a factor of two)
-    ro = J("restart_options.json")
-    fc = ro["dc_block"]["x1"]["low_3db_hz"]
+    # falls below 1 LSB, N = 2 MSPS * tau * ln(G A / LSB). f_c and G from the hand model; A is the typical leakage (ana-03's
+    # typical TX and gain) at the isolation that keeps the worst step under full scale. The network is not first order (the
+    # inductor and C13 add a second pole pair), so the count is inside a factor of two of restart_options.py's at the pins.
+    import numpy as np
+    v = hand_values()
+    f = np.geomspace(1e3, 1e6, 3000)
+    g = np.array([hand_gain(x, v) for x in f])
+    peak = g.max()
+    fc = float(f[np.argmax(g >= peak / math.sqrt(2))])
     tau = 1 / (2 * math.pi * fc)
-    a = ro["levels_v200_peak"]["typ"] * 10 ** ((ro["isolation_db_placeholder"] - ro["iso_no_clip_db"]) / 20)
-    g = 10 ** (J("if_chain.json")["response"]["peak_db"] / 20)
-    n_hand = 2e6 * tau * math.log(g * a / (2.0 / 4096))
-    n_model = ro["discard"]["no_clip"]["typ"]["n_pins"]
-    assert 0.5 < n_model / n_hand < 2.0
+    s, core = cascade()
+    t = yaml.safe_load((ROOT / "analysis/targets/default.yaml").read_text())["performance"]
+    p_w = s["tx_high_max_dbm"] - t["tx_rx_isolation_db"]["value"] + max(s["rx1_gain_high_max_db"], s["rx2_gain_high_max_db"]) \
+        + core["tol_high"]["g_core_db"]
+    iso_hand = t["tx_rx_isolation_db"]["value"] + dbfs(p_w, peak)                  # dB of isolation for the worst step at 0 dBFS
+    p_t = s["tx_typ_5p8_dbm"] - iso_hand + s["rx1_gain_typ_5p8_db"] + core["typ"]["g_core_db"]
+    a = math.sqrt(2 * 10 ** (p_t / 10) * 1e-3 * 200.0)
+    n_hand = 2e6 * tau * math.log(peak * a / (2.0 / 4096))
+    ro = J("restart_options.json")
+    assert ro["iso_no_clip_db"] == pytest.approx(iso_hand, abs=1.0)
+    assert 0.5 < ro["discard"]["no_clip"]["typ"]["n_pins"] / n_hand < 2.0
 
 
 def test_fir_output_word_from_the_core_settings():
@@ -239,13 +461,28 @@ def test_survey_json_is_current():
 
 
 def test_loop_gain_crossover_by_hand_and_circuit_current():
-    # an integrator op-amp: |L| = GBW * beta / f; at high frequency the feedback is capacitive, beta = Cf / (Cf + C_in), so the
-    # crossover sits under the 215 MHz gain-bandwidth (LT6232 p3, typical) by the high-frequency noise gain; the margins are LTspice's
+    # Hand estimate: a single-pole amplifier of gain-bandwidth GBW has |L| = GBW |beta(f)| / f with the feedback fraction
+    # beta = Z_in / (Z_in + Z_f), Z_f = R30 || C34 and Z_in = R28 (C16 and C13 are short circuits there); with the sheet's
+    # 200 MHz (adi-lt6232-datasheet p4, VS = 5 V; the 3.3 V figure is not on the sheet) the crossover is about 196 MHz, an
+    # upper bound: the vendor model's further poles and the converter driver load (R97 into C163, C164) only lower it. The
+    # LTspice crossover is about a quarter of it; the window is the bound and a fifth of it (the lower edge is a stated
+    # allowance, not derived: no output resistance or second pole is on the sheet). The margins are LTspice's.
     import loop_gain
     assert loop_gain.main(["--check"]) == 0
+    v = hand_values()
+
+    def l_mag(f):
+        zf = 1 / (1 / v["rf"] + 2j * math.pi * f * v["cf"])
+        return 200e6 * abs(v["rin"] / (v["rin"] + zf)) / f
+    lo, hi = 1e6, 1e9
+    for _ in range(60):
+        mid = math.sqrt(lo * hi)
+        lo, hi = (mid, hi) if l_mag(mid) > 1 else (lo, mid)
+    f_bound = math.sqrt(lo * hi)
+    assert f_bound == pytest.approx(196e6, rel=0.02)
     lg = J("loop_gain.json")
     fc = lg["corners"]["typ"]["crossover_hz"]
-    assert 215e6 / 10 < fc < 215e6                                  # noise gain between 1 and 10 at the crossover
+    assert f_bound / 5 < fc < f_bound
     sv = J("survey.json")["loop_gain"]
     assert sv["phase_margin_worst_deg"] == lg["worst_phase_margin_deg"] and sv["phase_margin_worst_deg"] > 0
 
