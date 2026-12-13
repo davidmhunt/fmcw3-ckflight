@@ -59,7 +59,7 @@ Every flagged row has a deep dive or a finding that names what settles it. They 
 
 {{table:flags_by_cause.csv}}
 
-- **Still air** (tj_u14). The film coefficient is computed for open still air at the board's own rise (plate correlations
+- **Still air** (tj_u14, and tj_u17 to tj_u8: one junction row per hot part). The film coefficient is computed for open still air at the board's own rise (plate correlations
   plus radiation): {{fact:h_typ}} W/m^2 K typical, {{fact:h_worst}} worst. The board rises {{fact:rise_typ1}} C typical and
   {{fact:rise_worst1}} C worst; {{fact:n_over_typ}} of {{fact:n_parts}} hot parts are over their limit at the typical case
   ({{fact:over_typ_list}}), {{fact:n_over_worst}} at the worst. An enclosure is the user's housing decision (P9, T1).

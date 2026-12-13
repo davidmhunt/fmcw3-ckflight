@@ -30,7 +30,7 @@ import limits as lm  # noqa: E402
 import methods  # noqa: E402  (the Methods section of the deck, ana-10)
 import system  # noqa: E402  (the system picture, the corners and the anchor, ana-12 step 8)
 import render_findings as rf  # noqa: E402
-import where  # noqa: E402  (tools/where.py: build/sources.csv, ana-12 step 7)
+import deck_index  # noqa: E402  (build/sources.csv in deckkit's format: the exact index tools/where.py reads)
 
 import matplotlib  # noqa: E402
 
@@ -676,6 +676,11 @@ def rail_out(rail):
 
 
 def deck():
+    """(slides, pools, survey numbers): the deck's slides, the fact names read while each was built and the coverage.Num of
+    each Survey slide (deck_index.write_index turns them into build/sources.csv)."""
+    global F
+    F = deck_index.Tracked(F)       # records the facts read while each slide is built
+    F.take()
     t_hot = F["t_hot"]
     P = Pos()
     C = types.SimpleNamespace(**globals())
@@ -707,7 +712,10 @@ def deck():
     def mv(x):
         return f"{1000 * x:+.0f} mV"
 
+    item_pools = {}
+
     def item(key, title, tag, status, rows, figure, caption, sources, val_w=5.7, fig_h=4.95):
+        item_pools[key] = F.take()
         s = {"layout": "summary", "title": title, "pills": [f"Result: {status}"], "tag": tag, "rows": rows, "size": 12, "gap": 0.1,
              "sources": sources, "val_w": val_w}
         if figure:
@@ -867,9 +875,16 @@ def deck():
 
     # ---- the slides, in order
     slides = []     # (key, slide)
+    pools, nums = [], []    # per slide: the facts read while it was built; the Survey numbers it prints
+    F.take()                # what the item slides did not take is read by none of them
 
-    def add(key, s):
+    def add(key, s, pool=None, survey_nums=()):
         slides.append((key, s))
+        got = F.take() | (pool or set())
+        if key in item_pools and s is keys_items.get(key):
+            got |= item_pools[key]
+        pools.append(got)
+        nums.append(list(survey_nums))
 
     add("title", {"layout": "title", "title": "Power tree of the FMCW3 2-RX radar board", "subtitle": "Prepared by: David Hunt", "subtitle_pt": 22})
     add("purpose", {"layout": "summary", "title": "Purpose and scope of the power review", "val_w": 10.0, "size": 12.5, "rows": [
@@ -878,8 +893,8 @@ def deck():
         ["Evaluations", [f"{i}. {n}: {w}." for i, (n, w) in enumerate(EVALS, 1)]],
         ["Reading order", "How it was checked, the methods one by one, then the results and the decisions asked of you."]],
         "sources": "analysis/31_power (runbook); docs/design-review-decks.md"})
-    for key, s in survey_slides():      # the Survey section follows the purpose (ana-01 audit; docs/design-review-decks.md)
-        add(key, s)
+    for key, s, used in survey_slides():      # the Survey section follows the purpose (ana-01 audit; docs/design-review-decks.md)
+        add(key, s, survey_nums=used)
     add("method", {"layout": "method", "title": "How it was checked", "steps": [
         {"head": "Read the board", "lines": ["Part values and nets from today's netlist", "Current per part, typical and maximum, with its datasheet page",
                                              "Limits from the requirements and the datasheets"]},
@@ -939,8 +954,9 @@ def deck():
                    "sources": "analysis/31_power/sim/thermal.json (anchor); the PA duty is set by the host, not in the repository"})
     # Methods section
     msl, _ = methods.build(C, P)
+    mpool = F.take()        # methods.build reads its facts for all its slides at once: each slide keeps those it prints
     for s in msl:
-        add("methods_" + str(s.get("title")), s)
+        add("methods_" + str(s.get("title")), s, pool=mpool)
     add("results", {"layout": "bullet", "title": "Results and decisions", "bullets": [
         "The bottom line by root cause, the decisions asked of you, the item slides, and the risks and actions."]})
 
@@ -1109,7 +1125,7 @@ def deck():
         table.setdefault("n" + k[0], N[k[0]])
     table.setdefault("m7", table.get("m7", 0))
     out = [_subst(s, table) for _, s in slides]
-    return out
+    return out, pools, nums
 
 
 def survey_slides():
@@ -1145,13 +1161,24 @@ def survey_slides():
         if key.startswith("survey_flags"):
             s["sources"] = ("analysis/31_power/coverage.yaml (each row's finding or deep dive); tools/coverage.py; "
                             "analysis/30_requirements/findings_register.yaml")
-    return st.slides
+    # the numbers of each page of the survey table (the exact index): deckkit puts the rows in survey order, SURVEY_PER a page
+    out = []
+    for key, s in st.slides:
+        m = re.fullmatch(r"survey_table(?:_(\d+))?", key)
+        nums = []
+        if m:
+            page = int(m.group(1) or 1) - 1
+            for r in st.survey.rows[page * deckkit.SURVEY_PER:(page + 1) * deckkit.SURVEY_PER]:
+                nums += [n for n in (r.typ, r.worst, r.limit, r.lo, r.hi, r.uncertainty) if n is not None]
+        out.append((key, s, nums))
+    return out
 
 
 # The root cause of each flagged survey row (ana-01 audit): the bottom line and the deep dives read by cause. A flagged row not
 # in this table stops the build (a new flag must be given its cause).
 CAUSES = [
-    ("Still air", "the film coefficient of open still air at 70 C (thermal.py, P9, T1)", ["tj_u14"]),
+    ("Still air", "the film coefficient of open still air at 70 C (thermal.py, P9, T1)",
+     ["tj_u14", "tj_u17", "tj_u18", "tj_u19", "tj_u20", "tj_u21", "tj_u22", "tj_u23", "tj_u24", "tj_u25", "tj_u30", "tj_u39", "tj_u8"]),
     ("Hot plug", "the unprotected 12 V input and the assumed adapter lead (sv_hotplug_fb11; P4, P22, P31)",
      ["con2_hotplug", "fb11_plugin", "caps_12v"]),
     ("Buck loop", "33 uH against the sheet's range and the fitted loop (deep dive buck_loop.py; P18, P10, P19)",
@@ -1201,13 +1228,14 @@ def main():
     chart_sheet()
     tables()
     system.rail_table(C)
-    slides = deck()
+    slides, pools, nums = deck()
     header = "# Written by figures.py from the model results; edit figures.py, not this file.\n"
     (HERE / "deck.yaml").write_text(header + yaml.safe_dump(
         {"template": "reports/templates/CPSL@Duke_Template.pptx", "targets": False, "standard": "design-review", "slides": slides},
         sort_keys=False, width=200))
     (BUILD / "facts.json").write_text(json.dumps({k: str(v) for k, v in F.items()}, indent=1))
-    src = where.build_sources(HERE)       # build/sources.csv: every number of every slide to its data key, model line and inputs
+    # build/sources.csv in deckkit's format: every fact printed on a slide to its data key, model line and inputs
+    src = deck_index.write_index(HERE, slides, pools, nums, F)
     print(f"31_power: {len(slides)} slides, {len(F)} facts; {src.relative_to(HERE)} (trace one with tools/where.py)")
 
 
