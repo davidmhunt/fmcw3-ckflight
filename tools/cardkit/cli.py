@@ -52,13 +52,18 @@ def _repo_relative_images(text: str, md_path: Path) -> str:
     """The report links its images relative to its own folder; the PDF build runs from the repository root, so for it the links
     are rewritten relative to the root (or absolute when the report is outside the repository)."""
     def fix(m: re.Match) -> str:
-        p = (md_path.parent / m.group(2)).resolve()
+        target = m.group(2)
+        if re.match(r"(https?:|mailto:|#)", target):
+            return m.group(0)
+        p = Path(target) if target.startswith("/") else (md_path.parent / target)
+        p = p.resolve()
         try:
             q = p.relative_to(REPO_ROOT)
         except ValueError:
             q = p
         return f"{m.group(1)}({q.as_posix()})"
-    return re.sub(r"(!\[[^\]]*\])\(((?!https?:|/)[^)\s]+)\)", fix, text).replace(str(REPO_ROOT) + "/", "")
+    # only the target of a Markdown image is rewritten (spaces allowed inside it); prose and code blocks are left alone
+    return re.sub(r"(!\[[^\]]*\])\(([^)\n]+)\)", fix, text)
 
 
 def md_to_pdf(md_path: Path, pdf_path: Path) -> Path:
@@ -172,9 +177,11 @@ def _main_run(args, fig_dir: Path | None) -> int:
         print(f"[cardkit] {len(bundle['warnings'])} warning(s):", file=sys.stderr)
         for w in bundle["warnings"]:
             print(f"  - {w}", file=sys.stderr)
+    svg_errs = SC.svg_problems(bundle)
     if args.check:
+        errs += svg_errs
         try:
-            errs += [f"layout: {p}" for p in layout_problems(bundle)]
+            errs += [f"layout: {p}" for p in ([] if svg_errs else layout_problems(bundle))]
         except Exception as exc:                    # a deck that cannot be laid out is itself the finding
             errs.append(f"layout: the deck could not be laid out ({type(exc).__name__}: {exc})")
     if errs:
@@ -201,14 +208,18 @@ def _main_run(args, fig_dir: Path | None) -> int:
     if do_all or args.md:
         mp = render_md.render_md(bundle, out_dir / f"{stem}.md")
         print("wrote", mp, f"({mp.stat().st_size // 1024} kB)")
-        if not args.no_pdf:
+        if svg_errs and not args.no_pdf:
+            failures += [f"report PDF: {m}" for m in svg_errs]
+        elif not args.no_pdf:
             tpdf = out_dir / f"{stem}.pdf"
             try:
                 md_to_pdf(mp, tpdf)
                 print("wrote", tpdf, f"({tpdf.stat().st_size // 1024} kB)")
             except PdfError as exc:
                 failures.append(f"report PDF: {exc}")
-    if do_all or args.pptx:
+    if (do_all or args.pptx) and svg_errs:
+        failures += [f"deck: {m}" for m in svg_errs]
+    elif do_all or args.pptx:
         pp, probs = render_pptx.render_pptx(bundle, out_dir / f"{stem}.pptx")
         print("wrote", pp, f"({pp.stat().st_size // 1024} kB)")
         for pr in probs:

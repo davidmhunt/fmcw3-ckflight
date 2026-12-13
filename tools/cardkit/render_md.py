@@ -116,7 +116,7 @@ def render_md(bundle: dict, out_path: Path) -> Path:
                 r.members_text(),
                 r.method,
                 f"{r.typ.text} {u}".strip() if r.typ else "",
-                f"{r.worst.text} {u} ({corner})".strip() if r.worst else "",
+                (f"{r.worst.text} {u}".strip() + (f" ({corner})" if corner else "")) if r.worst else "",
                 SC.CH.limit_text(r),
                 SC.COV.margin_text(r),
                 f"**{r.status}**",

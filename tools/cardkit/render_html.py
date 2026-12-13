@@ -74,27 +74,37 @@ a{color:#1a5fb4}
 """
 
 JS = """
+var activeStatus='all', activeQuery='';
+function applyRows(){
+  document.querySelectorAll('#survey tbody tr').forEach(tr=>{
+    var ok = activeStatus==='all' || (activeStatus==='flagged' ? tr.dataset.flagged==='1' : tr.dataset.status===activeStatus);
+    if(ok && activeQuery) ok = tr.innerText.toLowerCase().includes(activeQuery);
+    tr.style.display = ok ? '' : 'none';
+  });
+}
 function filt(s,btn){
   document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('on'));
   btn.classList.add('on');
-  document.querySelectorAll('#survey tbody tr').forEach(tr=>{
-    if(s==='all') tr.style.display='';
-    else if(s==='flagged') tr.style.display=(tr.dataset.flagged==='1')?'':'none';
-    else tr.style.display=(tr.dataset.status===s)?'':'none';
-  });
+  activeStatus=s;
+  applyRows();
 }
 function searchAll(q){
-  q=(q||'').trim().toLowerCase();
-  document.querySelectorAll('#survey tbody tr').forEach(tr=>{
-    tr.style.display=(!q || tr.innerText.toLowerCase().includes(q))?'':'none';
-  });
+  activeQuery=(q||'').trim().toLowerCase();
+  applyRows();
   document.querySelectorAll('nav.sidebar a.card-link').forEach(a=>{
-    a.style.display=(!q || a.dataset.search.includes(q))?'flex':'none';
+    a.style.display=(!activeQuery || a.dataset.search.includes(activeQuery))?'flex':'none';
   });
 }
 function copyCmd(btn){
   const text=btn.previousElementSibling.innerText;
-  if(navigator.clipboard){navigator.clipboard.writeText(text).then(()=>{btn.innerText='Copied';setTimeout(()=>btn.innerText='Copy',1200);});}
+  const done=()=>{btn.innerText='Copied';setTimeout(()=>btn.innerText='Copy',1200);};
+  const fallback=()=>{
+    const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done();}catch(e){}
+    document.body.removeChild(ta);
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback);}else{fallback();}
 }
 window.addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(d=>d.open=true));
 """
@@ -121,13 +131,22 @@ def _chip(status: str) -> str:
     return f"<span class='chip' style='background:{fill};border-color:{edge};color:#1d232b'>{_esc(status)}</span>"
 
 
+_MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp"}
+
+
 def _img64(p: Path) -> str:
+    """An image file as an inline element: an SVG is inlined (its XML prolog stripped), a raster is a data URI of its own type."""
+    p = Path(p)
+    if p.suffix.lower() == ".svg":
+        t = p.read_text()
+        return f"<div class='fig'>{t[t.find('<svg'):]}</div>"
     from PIL import Image
 
     w = Image.open(p).size[0]
     style = " style='max-width:min(100%,860px)'" if w < 1500 else ""
-    b64 = base64.b64encode(Path(p).read_bytes()).decode()
-    return f"<img class='fig'{style} alt='' src='data:image/png;base64,{b64}'>"
+    mime = _MIME.get(p.suffix.lower(), "image/png")
+    b64 = base64.b64encode(p.read_bytes()).decode()
+    return f"<img class='fig'{style} alt='' src='data:{mime};base64,{b64}'>"
 
 
 def _sheet_badge(sh: dict | None) -> str:
@@ -336,7 +355,8 @@ def render_html(bundle: dict, out_path: Path) -> Path:
         col = "#b86b00" if c["kind"] == "deep_dive" else SC.STATUS_EDGE.get(st, "#8fa6c7")
         cls = "card-link deep" if c["kind"] == "deep_dive" else "card-link"
         prefix = "&#8627; " if c["kind"] == "deep_dive" else ""
-        search_txt = _esc((c["short"] + " " + c["title"] + " " + " ".join(c["rows"])).lower())
+        members = " ".join(rows[r].members_text() for r in c["rows"] if r in rows)
+        search_txt = _esc((c["short"] + " " + c["title"] + " " + " ".join(c["rows"]) + " " + members).lower())
         nav.append(
             f"<a class='{cls}' href='#{_esc(c['id'])}' data-search='{search_txt}'>"
             f"<span class='dot' style='background:{col}'></span>{prefix}{_esc(c['short'])}</a>"
@@ -421,7 +441,7 @@ def render_html(bundle: dict, out_path: Path) -> Path:
         cname = next(c["short"] for c in cards if c["id"] == cid)
         flagged = "1" if getattr(r, "flagged", False) else "0"
         typ_s = f"{r.typ.text} {u}".strip() if r.typ else ""
-        worst_s = f"{r.worst.text} {u} ({corner})".strip() if r.worst else ""
+        worst_s = (f"{r.worst.text} {u}".strip() + (f" ({corner})" if corner else "")) if r.worst else ""
         trs.append(
             f"<tr data-status='{_esc(r.status)}' data-flagged='{flagged}'>"
             f"<td><a href='#{_esc(cid)}'>{_esc(rid)}</a></td>"

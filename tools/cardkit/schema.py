@@ -672,7 +672,7 @@ def _resolve_visual(spec: dict | None, analysis_dir: Path, resolver: Resolver, f
         if not p.is_file():
             resolver.errors.append(f"card '{card_id}': visual file not found: {spec['file']}")
             return None
-        svg = p.read_text() if p.suffix.lower() == ".svg" else None
+        svg = (lambda t: t[t.find("<svg"):])(p.read_text()) if p.suffix.lower() == ".svg" else None
         return dict(type=vtype, png=p, svg=svg, board=spec.get("board", []), assumed=spec.get("assumed", []), model=[], stepped=False,
                     file=p)
     if vtype == "table":
@@ -1190,3 +1190,24 @@ def audit_summary(bundle: dict) -> dict:
         rows=row_records,
         cards=card_records,
     )
+
+
+def svg_problems(bundle: dict) -> list[str]:
+    """One message per SVG image file the cards use. The HTML inlines an SVG; the PPTX and the PDF of the Markdown report take
+    raster images only, so each message names the card and the file and says to convert it."""
+    out: list[str] = []
+
+    def add(where: str, f) -> None:
+        if f and Path(f).suffix.lower() == ".svg":
+            out.append(f"{where}: {Path(f).name} is an SVG, which the PPTX and the report PDF cannot embed; convert it to PNG "
+                       f"and point the card at the PNG")
+
+    for c in bundle["cards"]:
+        if not c.get("result_chart"):
+            add(f"card '{c['id']}' result.figure", c.get("result_figure"))
+        for k in ("visual", "visual2"):
+            v = c.get(k)
+            if v and v.get("type") in ("image", "kicad"):
+                add(f"card '{c['id']}' {k}", v.get("file"))
+    add("context.system_figure", (bundle.get("context") or {}).get("system_figure"))
+    return out
