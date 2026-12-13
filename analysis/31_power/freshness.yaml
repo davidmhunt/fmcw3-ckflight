@@ -22,11 +22,13 @@ data:
   - local_temperature.csv
   - temperature_audit.csv
   - rail_voltage.csv
-  # the whole-board survey and its deep dives (read by cards.yaml). run.py --check does not rebuild these: their own checks are
+  # the whole-board survey and its deep dives (read by cards.yaml; survey_tables.json is written by survey.py --tables and compared by
+  # survey.py --check). run.py --check does not rebuild these: their own checks are
   # survey.py --check, survey_circuits.py --check and buck_loop.py --check; survey_ltspice.json and hotplug_ltspice.json come
   # from LTspice runs (survey_ltspice.py, hotplug_ltspice.py) and are only hash-guarded through the inputs below.
   - sim/survey.json
   - sim/survey_fit.json
+  - sim/survey_tables.json
   - sim/survey_ltspice.json
   - sim/buck_loop.json
   - sim/hotplug_ltspice.json

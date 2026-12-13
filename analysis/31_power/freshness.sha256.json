@@ -13,7 +13,7 @@
   "analysis/31_power/plate_physics.py": "fdd8c5b8ed5b74c95d8a6b3539e71c0f0dac15a39f24084413beb8e4ab54d097",
   "analysis/31_power/rail_voltage.py": "b635049e0cb2b190bb28d54a815b12f60f23187b87f5b9edd6f7191436b4c162",
   "analysis/31_power/regulators.py": "36af02e0328eb9a03b2aa5a18fd7906e55bcc557223b53399b37a3b2770c4ed7",
-  "analysis/31_power/survey.py": "890d275e288216a6a38de21682a6572ef19c567b39474aa69434a9011a04bb1d",
+  "analysis/31_power/survey.py": "e00dadc261da06be57e480803805e562459b6db7e4a68852a1f012d69b5f30e5",
   "analysis/31_power/survey_circuits.py": "0721d56c29909931f749d9b260605c3ae406be8d50fd810e795bf930b056075d",
   "analysis/31_power/survey_ltspice.py": "f37b38328bbe4dfc60419d28b0f2d05bf2b050829f0b36d729e5a6ed7b5a680d",
   "analysis/31_power/survey_spice.py": "59fa16c5e7e62edb1df7eaf0f0a631268cae79e59c54658f1d52a162b1e8bbd4",

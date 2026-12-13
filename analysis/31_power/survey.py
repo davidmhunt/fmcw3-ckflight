@@ -18,6 +18,11 @@ that is withdrawn. The step circuits of survey_ltspice.py still model the pass d
 the response at the lowest input (a behavioural element, not a headroom figure).
 
 Run: ./run python3 analysis/31_power/survey.py [--check]      (writes sim/survey.json; --check compares and writes nothing)
+     ./run python3 analysis/31_power/survey.py --tables [--check]   (sim/survey_tables.json: the tables and curves of cards.yaml
+                                                               that exist only here: limits and worst cases of every row, the
+                                                               LD39200 Figure 20 points, the on-time curves, the audit classes,
+                                                               the PA curve, the anchors; --check on its own compares it, and the
+                                                               plain --check compares both files)
      ./run python3 analysis/31_power/survey.py --thermal-note  the board rise with a film coefficient that depends on
                                                                temperature (notes only: the thermal model is unchanged)
 """
@@ -137,7 +142,8 @@ def rail_rows():
         worst = c["min"] if side == "lo" else c["max"]
         typ = t["min"] if side == "lo" else t["max"]
         rec = dict(ref=r["ref"], rail=r["rail"], what=r["what"], typ=typ, worst=worst, lo=lo, hi=hi, abs_max=r["abs"]["max"],
-                   margin=min(m_lo, m_hi), margin_rel=min(m_lo, m_hi) / max(hi - lo, 1e-9), side=side, verdict=r["headline"])
+                   margin=min(m_lo, m_hi), margin_rel=min(m_lo, m_hi) / max(hi - lo, 1e-9), side=side, verdict=r["headline"],
+                   src=r["rec"]["src"])
         for key, store in ((r["ref"], per_ref), (r["rail"], per_rail)):
             if key not in store or rec["margin_rel"] < store[key]["margin_rel"]:
                 store[key] = rec
@@ -354,6 +360,217 @@ def cap_ratings(au):
     return out
 
 
+# ---- the tables and curves of cards.yaml (sim/survey_tables.json) ---------------------------------------------------------------
+TABLES = SIM / "survey_tables.json"
+LD_FIG20_ESR_FLOOR = 0.01       # ohm: the lowest ESR the plot of Figure 20 (st-ld39200-datasheet p13) shows; below it the plot says nothing
+ONTIME_VIN = [round(10.0 + 0.1 * i, 1) for i in range(101)]        # 10 to 20 V, the input range 11.4 to 12.6 V inside it
+H_HAND_L_M = 0.1                # m: the plate length of the hand estimate of the film coefficient (the anchor, system.anchor_numbers)
+
+
+def _what_short(what: str) -> str:
+    return what.split(":")[0].strip()
+
+
+def _rows_tables(sv, rec_src):
+    """Every row's limit with its source, and every row's result with its corner, from the evaluated survey."""
+    import coverage as COV  # noqa: PLC0415
+    limits, worst = [], []
+    for r in sv.rows:
+        sp = r.spec
+        lim = sp.get("limit") or {}
+        has = r.limit is not None or (r.lo is not None and r.hi is not None)
+        if has:
+            if lim.get("sheet"):
+                src = "%s p%s" % (lim["sheet"], lim.get("page"))
+            elif r.id in rec_src:
+                src = "%s p%s" % tuple(rec_src[r.id][:2])
+            else:
+                src = ("design guidance, not a sheet figure" if lim.get("role") == "reference"
+                       else "computed in survey.py: %s" % lim.get("kind", ""))
+            limits.append(dict(row=r.id, item=_what_short(sp["what"]), limit=COV.limit_text(r), unit=sp.get("unit", ""),
+                               kind=lim.get("kind", ""), type=lim.get("type", ""), source=src))
+        if r.typ is not None or r.worst is not None:
+            res = sp.get("result") or {}
+            worst.append(dict(row=r.id, item=_what_short(sp["what"]), typ=r.typ.text if r.typ else "", worst=r.worst.text if r.worst else "",
+                              unit=sp.get("unit", ""), corner=res.get("corner", ""),
+                              limit=COV.limit_text(r) if has else "no limit"))
+    return limits, worst
+
+
+def _ld39200(fit):
+    import survey_circuits as S  # noqa: PLC0415
+    fig = [dict(c_uf=c * 1e6, esr_ohm=e, pm_deg=pm) for (c, e), pm in zip(S.FIG20["points"], fit["ld39200"]["pm_on_edge_deg"])]
+    board = {}
+    for ref in ("U22", "U23", "U24", "U25"):
+        _, corners = S.ldo_params(ref, fit)
+        by = {c["ckey"]: c for c in corners}
+        ks = [k for k in ("min", "typ", "max") if k in by]
+        board[ref] = dict(case=ks, c_uf=[by[k]["cout"] * 1e6 for k in ks], esr_ohm=[by[k]["esr"] for k in ks])
+    return dict(edge=dict(c_uf=[p["c_uf"] for p in fig], esr_ohm=[p["esr_ohm"] for p in fig], pm_deg=[p["pm_deg"] for p in fig]),
+                esr_floor_ohm=LD_FIG20_ESR_FLOOR, rms_deg=fit["ld39200"]["rms_deg"],
+                sheet_case=dict(c_uf=S.CHECK20["c"] * 1e6, esr_ohm=S.CHECK20["esr"], pm_deg=fit["ld39200"]["pm_check20_deg"]),
+                board=board, source="survey_circuits.FIG20 and CHECK20 (st-ld39200-datasheet p13, p14, p1), survey_fit.json, ldo_params")
+
+
+def _ontime():
+    b = j("bucks.json")
+    out = {}
+    for u, rail in (("U17", "1V0"), ("U18", "3V8"), ("U19", "5V6")):
+        r = b["rails"][rail]
+        vo, fs = r["vout_v"], r["fsw_hz"]
+        out[u] = dict(rail=rail, vin_v=ONTIME_VIN,
+                      typ_ns=[1e9 * vo["typ"] / (v * fs["typ"]) for v in ONTIME_VIN],
+                      worst_ns=[1e9 * vo["min"] / (v * fs["max"]) for v in ONTIME_VIN],
+                      foldback_typ_v=r["on_time"]["vin_foldback_v"]["typ"], foldback_worst_v=r["on_time"]["vin_foldback_worst_v"],
+                      min_ns=b["lmr"]["ton_min_s"] * 1e9, vin_min_v=r["vin_v"]["min"], vin_max_v=r["vin_v"]["max"],
+                      vin_typ_v=r["vin_v"]["typ"])
+    return out
+
+
+def _audit():
+    from collections import Counter  # noqa: PLC0415
+    rows = list(csv.DictReader((HERE / "temperature_audit.csv").open()))
+    cl = {}
+    for r in rows:
+        c = cl.setdefault(r["class"], Counter())
+        c["lines"] += 1
+        c["parts"] += int(r["n"])
+        if r["ambient_only_70c"] in ("outside", "no rating"):
+            c["amb"] += 1
+        if r["typical_70c"] == "outside":
+            c["typ"] += 1
+        if r["worst_70c"] == "outside":
+            c["worst"] += 1
+        if r["ambient_only_goal"] == "outside":
+            c["goal"] += 1
+        if r["rating_basis"] == "jlc":
+            c["jlc"] += 1
+    classes = [dict(cls=k, lines=v["lines"], parts=v["parts"], outside_ambient=v["amb"], outside_typ=v["typ"],
+                    outside_worst=v["worst"], outside_goal=v["goal"], jlc_only=v["jlc"]) for k, v in sorted(cl.items())]
+    tot = {k: sum(c[k] for c in classes) for k in ("lines", "parts", "outside_ambient", "outside_typ", "outside_worst", "outside_goal", "jlc_only")}
+    rated = [r for r in rows if r["ambient_only_70c"] != "no rating"]
+    tot.update(cls="all lines", n_rated=len(rated),
+               rated_outside_typ=sum(r["typical_70c"] == "outside" for r in rated),
+               rated_outside_worst=sum(r["worst_70c"] == "outside" for r in rated),
+               rated_inside_ambient=sum(r["ambient_only_70c"] == "inside" for r in rated))
+    outside = []
+    for r in rows:
+        fnd = [x for x in r["finding"].split(";") if x and x != "T1"]
+        if fnd:
+            outside.append(dict(finding=", ".join(fnd), part=r["line_refs"].split(";")[0] + (" ..." if ";" in r["line_refs"] else ""),
+                                mpn=r["mpn"], rating=("%s to %s C (%s)" % (r["rated_min_c"], r["rated_max_c"], r["rating_basis"]))
+                                if r["rated_max_c"] else "no rating on file", note=r["rating_note"]))
+    return classes, tot, outside
+
+
+def _pa_curve():
+    t = j("thermal.json")
+    pa, top = t["pa_current_limit_ma"], t["inputs"]["model_tj_max_c"]
+    slope = pa["sensitivity_c_per_100ma"] / 100
+    x_top = pa["floor_ma"] - (pa["tj_at_floor_c"] - top) / slope
+    xs = [0.0, x_top]
+    return dict(current_ma=xs, tj_c=[pa["tj_at_floor_c"] - slope * (pa["floor_ma"] - x) for x in xs], limit_ma=pa["limit_ma"],
+                limit_c=pa["limit_c"], floor_ma=pa["floor_ma"], model_top_c=top, source="thermal.json pa_current_limit_ma, as charts.chart_pa")
+
+
+def _anchors(fit, lt):
+    import survey_circuits as S  # noqa: PLC0415
+    t = j("thermal.json")
+    h = j("hotplug_ltspice.json")
+    obs, fig = fit["buck"]["observed"], S.FIG96
+    st = lt["sv_buck_anchor_step"]["steps"][0]
+    ap = [s["pm_deg"] for s in lt["sv_buck_anchor_loop"]["steps"]]
+    d1 = t["anchor"]["duties"]["1"]
+    room = t["anchor"]["ambient_c"]
+    dt = d1["by_h"]["still"]["board_avg_c"] - room
+    t_mean = room + dt / 2 + 273.15
+    h_hand = 1.42 * (dt / H_HAND_L_M) ** 0.25 + 4 * 0.9 * 5.67e-8 * t_mean ** 3
+    f = lambda x, n=0: ("%.*f" % (n, x))     # noqa: E731
+    recs = [
+        dict(check="LMR51420 load step, overshoot (12 V to 5 V, 10 uH, 0.5 to 1.5 A)", model="%s mV (fitted Python step)" % f(obs["over_mv"]),
+             reference="%s mV, reading error %s mV" % (f(fig["over_mv"][0]), f(fig["over_mv"][1])), source="ti-lmr51420-datasheet p20, Figure 9-6",
+             shows="the network is fitted to this figure, so it agrees by construction"),
+        dict(check="LMR51420 load step, undershoot", model="%s mV (fitted Python step)" % f(obs["under_mv"]),
+             reference="%s mV, reading error %s mV" % (f(fig["under_mv"][0]), f(fig["under_mv"][1])), source="ti-lmr51420-datasheet p20, Figure 9-6",
+             shows="fitted, agrees by construction"),
+        dict(check="LMR51420 load step, recovery to a fifth of the peak", model="%s us (fitted Python step)" % f(obs["recover_us"]),
+             reference="%s us, reading error %s us" % (f(fig["recover_us"][0]), f(fig["recover_us"][1])), source="ti-lmr51420-datasheet p20, Figure 9-6",
+             shows="fitted, agrees by construction"),
+        dict(check="The same step in LTspice (sv_buck_anchor_step): peak deviation", model="%s mV" % f(st["dev1_abs_mv"]),
+             reference="%s mV overshoot, %s mV undershoot" % (f(fig["over_mv"][0]), f(fig["under_mv"][0])),
+             source="ti-lmr51420-datasheet p20, Figure 9-6", shows="the LTspice circuit, not fitted again, reproduces the sheet's figure within its reading error"),
+        dict(check="Loop phase margin on the sheet's own three designs (sv_buck_anchor_loop)", model="%s, %s and %s deg" % tuple(f(x) for x in ap),
+             reference="%s deg design guidance (the sheet gives none)" % f(PM_RULE_DEG), source="ti-lmr51420-datasheet p16, p17",
+             shows="the model puts designs that follow the sheet's tables at or above the guidance, so the board's low margin is its inductor, not the model"),
+        dict(check="LD39200 Figure 20: model phase margin on the lower edge of the stable area (5 points)",
+             model="rms %s deg from 0" % f(fit["ld39200"]["rms_deg"], 2), reference="0 deg on the edge of stability",
+             source="st-ld39200-datasheet p13, Figure 20", shows="fitted to the edge"),
+        dict(check="LD39200 sheet's own stable case (10 uF ceramic, 5 mohm; p1, Figure 27)", model="%s deg" % f(fit["ld39200"]["pm_check20_deg"], 1),
+             reference="stable (the sheet shows no ringing)", source="st-ld39200-datasheet p1, p14",
+             shows="the fitted model scores a stable case near 0 deg, so it cannot decide pass or fail for the board (P36)"),
+        dict(check="Hot plug: LTspice against the Python model, worst of %d runs" % len(h["rows"]), model="%s %% apart (LTspice against model)" % f(abs(h["worst_ltspice_vs_model_pct"]), 2),
+             reference="0 %", source="hotplug_ltspice.py: the same circuits, two integrators", shows="the two integrations agree; the lead is the uncertainty, not the solver"),
+        dict(check="Thermal anchor: film coefficient of the upstream board in open air, the model against a hand estimate",
+             model="%s W/m2K (plate correlations and radiation)" % f(d1["h_still"], 0),
+             reference="%s W/m2K (free convection on a %s m plate plus radiation, emissivity 0.9, board rise %s C)" % (f(h_hand, 0), f(H_HAND_L_M, 1), f(dt, 0)),
+             source="thermal.json anchor; plate_physics.still_air_h", shows="the model's h is within a few W/m2K of the hand figure; no temperature of the upstream board was measured"),
+        dict(check="Thermal anchor: junctions of the upstream board, PA on all the time / half the time",
+             model="PA %s / %s C, FPGA %s / %s C" % (f(d1["by_h"]["still"]["tj_c"]["U14"]), f(t["anchor"]["duties"]["0.5"]["by_h"]["still"]["tj_c"]["U14"]),
+                                                  f(d1["by_h"]["still"]["tj_c"]["U30"]), f(t["anchor"]["duties"]["0.5"]["by_h"]["still"]["tj_c"]["U30"])),
+             reference="not measured (limits %s C PA, %s C FPGA)" % (f(t["anchor"]["parts_limits"]["U14"]), f(t["anchor"]["parts_limits"]["U30"])),
+             source="thermal.json anchor", shows="plausible for a hot board that works; not a validation"),
+    ]
+    return recs
+
+
+def table_data() -> dict:
+    """The tables and curves of cards.yaml that exist only in the old flow's scripts or in this folder's code (cards.yaml reads
+    them as sim/survey_tables.json): the limit and the worst case of every coverage row, the LD39200 Figure 20 points and the
+    board's points, the on-time curves of the bucks, the audit classes, the PA's junction line and the anchor comparisons."""
+    import coverage as COV  # noqa: PLC0415
+    sv = COV.evaluate(HERE)
+    per_ref, per_rail = rail_rows()
+    rec_src = {}
+    for r in sv.rows:
+        if r.id.startswith("pin_"):
+            k = r.id[4:].upper()
+            if k in per_ref:
+                rec_src[r.id] = per_ref[k]["src"]
+        elif r.id.startswith("rail_"):
+            k = r.id[5:].upper().replace("_", " ")
+            if k in per_rail:
+                rec_src[r.id] = per_rail[k]["src"]
+    th, rg = j("thermal.json")["parts"], j("regulators.json")["regulators"]
+    dropout = {"LD39200": ("st-ld39200-datasheet", 6), "LP5907": ("ti-lp5907-datasheet", 5), "TPS7A49": ("ti-tps7a49-datasheet", 6)}
+    for ref, p in th.items():
+        rec_src["tj_" + ref.lower()] = p["tj_limit"][1:3]
+    for ref, p in rg.items():
+        rec_src[ref.lower() + "_headroom"] = dropout[p["family"]]
+    for rid, ref in (("caps_3v0", "U20"), ("caps_adc_3v0", "U39"), ("caps_10v", "U21")):
+        rec_src[rid] = rg[ref]["capacitance"]["limit_src"][:2]
+    for rid, rail in (("u17_feedback", "rail_1v0"), ("caps_1v0", "rail_1v0"), ("u18_feedback", "rail_3v8"), ("u19_feedback", "rail_5v6")):
+        rec_src[rid] = rec_src[rail]
+    limits, worst = _rows_tables(sv, rec_src)
+    fit = j("survey_fit.json")
+    lt = j("survey_ltspice.json")["circuits"]
+    classes, tot, outside = _audit()
+    return dict(source="analysis/31_power/survey.py --tables (coverage rows, survey_circuits.py constants, bucks.json, thermal.json, "
+                       "temperature_audit.csv)",
+                limits=limits, worst=worst, ld39200=_ld39200(fit), ontime=_ontime(), audit_classes=classes, audit_total=tot,
+                audit_outside=outside, pa_curve=_pa_curve(), anchors=_anchors(fit, lt))
+
+
+def tables(check: bool = False) -> int:
+    text = json.dumps(table_data(), indent=1, sort_keys=True, default=float) + "\n"
+    if check:
+        ok = TABLES.exists() and TABLES.read_text() == text
+        print(("ok   " if ok else "FAIL ") + "survey.py --tables --check (sim/survey_tables.json)")
+        return 0 if ok else 1
+    TABLES.write_text(text)
+    print("wrote", TABLES.relative_to(ROOT))
+    return 0
+
+
 def thermal_note():
     """Board rise in open still air at 25 and 70 C ambient, by the film coefficient of record (plate_physics.still_air_h,
     the function thermal.py uses: both orientations, the worse taken), beside the former fixed h = 10. At 70 C it gives
@@ -380,12 +597,14 @@ def main(argv=None):
     if "--thermal-note" in argv:
         print(json.dumps(thermal_note(), indent=1))
         return 0
+    if "--tables" in argv:
+        return tables("--check" in argv)
     data = build()
     text = json.dumps(data, indent=1, sort_keys=True) + "\n"
     if "--check" in argv:
         same = OUT.exists() and OUT.read_text() == text
         print("survey: check " + ("ok" if same else "differs from sim/survey.json"))
-        return 0 if same else 1
+        return (0 if same else 1) or tables(True)
     OUT.write_text(text)
     print("wrote", OUT.relative_to(ROOT), "-", len(data["rows"]), "rows")
     return 0
