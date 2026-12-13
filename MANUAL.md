@@ -278,6 +278,40 @@ Convention: [`analysis/README.md`](analysis/README.md).
   `decisions: [P3, {findings: [P24, P32]}, P26]` (a `{findings: [...]}` group is one row for one decision that spans findings) and
   `proposed_changes: [...]` likewise; the register text may use the templates above and is resolved against the listing analysis.
   An inline dict entry is still accepted and is subject to the typed-number rule. `tests/test_cardkit.py`.
+  *Built-in result charts.* A card's `result:` takes `figure: build/x.png` (an image made elsewhere) or `chart:` (drawn by the
+  kit into the output `fig/` folder and used by HTML, PPTX and Markdown like a figure; `--check` draws it, so a missing file or
+  key is a validation error). All numbers on a chart come from data; the manifest holds labels only (titles and labels go through
+  the template resolver and the typed-number rule; a label may use `{v:.1f}`-style placeholders for the plotted value). One chart is
+  `type: waveform | bars | bode | xy`; `panels: [ {type: ...}, ... ]` with `cols:`, `widths:`, `size: [w, h]`, `wspace:` and a
+  top `title:` puts several side by side. Common: `title`, `x:`/`y:` axis `{label, unit, scale, range, log}` (the unit is added to
+  the label; `scale` multiplies data into the shown unit), `limit:`/`limits:` (`{row: id, label}` takes the row's limit, a band
+  gives two lines, `optional: true` skips a row without one; `{value: <ref>, label, source, scale, style: dashed|dotted, axis}`;
+  a label may use `{v}`, `{text}`, `{unit}`, `{src}`; each line is labelled with value and source). A data reference `<ref>` is
+  `"file.json#a.b.c"`, `{data: file#a.*.c}` (`*` walks a list or dict), `{data, where: {k: v}, field, match: {k: <ref list>}}`
+  (a column of a list of records), `{row: id.field}`, `{fact: n}`, `{expr: "..."}`, `{csv: file, col: c}`, `{cir: file.cir,
+  param: p}` (a `table(case, ...)` list or a scalar `.param`), with optional `index`, `scale`, `offset`.
+  `waveform`: `raw:` (an LTspice `.raw`, `.step` runs split), `trace: "V(out)"` (an expression over `V()`, `I()`, `+ - * /`),
+  or `samples: {x: <ref>, y: <ref>}` (lists per step) when there is no raw; `x: {window: [t0, t1], zero: window|<number>|<ref>,
+  range}`, `y: {focus: typical}`, `detrend: mean`, `baseline: <ref list per step>`, `use_steps: [i, ...]`, `colour: by_step`
+  with `step_labels: [..]` or `{cir, template: "case {n}: L {lc*1e6:.1f} uH"}`; `highlight: {typical: <step>, worst: <step>}`
+  where a step is an index, `{rule: max_peak|min_dip|max_final|min_final|max_pp}`, `{from: <ref list>, pick: argmax|argmin}` or
+  `{cir, match: {param: "expr"}}`, plus `label`, `value: <ref list per step>` (the recorded measurement shown in the label) and
+  `others_label`; `mark: peak|dip`; `check: {value: <ref list>, tol}` fails the chart when the plotted peaks differ from the
+  recorded measurement. `bode`: `raw:` + `response: "-V(out)/V(fbx)"` (an AC `.raw`) or `curves: {freq, gain_db, phase_deg}`;
+  crossover, phase margin (180 + phase at 0 dB) and gain margin (at -180 degrees) are computed and marked; `highlight` as above
+  (`rule: min_pm`; labels may use `{pm}`, `{fc}`, `{gm}`, `{f180}`, `{step}`), `pm_limit:`, `gm_limit:`, `phase: margin|raw`,
+  `stack:`, `check: {pm_deg: <ref list>, fc_hz: <ref list>, tol_deg}`. `bars`: `rows: [ids]` (typical and worst of coverage rows,
+  coloured by row status, `labels:`, `extra: [{label, values: "file#rows.{id}.key", kind: marker}]`), or `items: [{label, typ, worst,
+  limit, role}]`, or `categories: [..] | {cir, template}` with `series: [{label, role: typical|worst|other|neutral, kind: bar|marker,
+  marker, values: <ref> | [<ref>, ..], fmt, label_pos}]`; `normalise: margin|percent` plots value minus limit (positive is inside)
+  or that as % of the limit so rows with different limits and units share a chart (the limit is the zero line); without it equal
+  limits give one line and different limits one tick per row (rows of different units are an error); `orient: v|h`,
+  `style: dumbbell`, `fmt`, `value_axis`. `xy`: `series: [{x, y, label, role, style: line|marker|both|step}]` with columns of `source:`
+  (CSV or JSON) or refs, or `{points: {data: <dict>, key: "regex with groups", x: 1, group: 2}, label: "f {g}"}` for keys that carry
+  coordinates; `marks: [{role: typical|worst, x: <ref>, y: <ref>|limit, label: "{x:.2f}", offset}]`. A raw file is checked
+  against `build/<run>/ltspice.json` (the hash of its `.cir`; a mismatch is a validation error), and a missing raw (build/ is
+  gitignored) is an error that names the card's rerun command unless `samples:`/`curves:` are given. What each chart marked is
+  in the audit JSON (`cards[].chart`).
 - **Findings register**: edit `analysis/30_requirements/findings_register.yaml`, then
   `./run uv run python analysis/30_requirements/render_findings.py` rewrites
   [`docs/findings.md`](docs/findings.md) (`--check` fails when it is stale).

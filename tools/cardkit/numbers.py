@@ -75,9 +75,30 @@ def _texts(card: dict) -> Iterator[tuple[str, Any]]:
         yield f"corners[{i}]", cn
     res = card.get("result") or {}
     yield "result.note", res.get("note")
+    yield from _chart_texts(res.get("chart"), "result.chart")
     for key in ("corner_table",):
         yield from _table_texts(card.get(key), key)
     yield from _table_texts(res.get("table"), "result.table")
+
+
+_CHART_TEXT_KEYS = {"title", "label", "xlabel", "ylabel", "category_label", "note", "text", "template", "gain_title", "phase_title",
+                    "others_label", "source"}
+
+
+def _chart_texts(node: Any, where: str) -> Iterator[tuple[str, Any]]:
+    """The label texts of a `result.chart` spec (titles, axis and series labels, mark labels), at any depth."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k in _CHART_TEXT_KEYS and isinstance(v, str):
+                yield f"{where}.{k}", v
+            else:
+                yield from _chart_texts(v, f"{where}.{k}")
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            if isinstance(v, str) and where.endswith(("categories", "labels", "step_labels")):
+                yield f"{where}[{i}]", v
+            else:
+                yield from _chart_texts(v, f"{where}[{i}]")
 
 
 def _table_texts(tbl: Any, where: str) -> Iterator[tuple[str, Any]]:

@@ -21,6 +21,7 @@ if str(REPO_ROOT / "tools") not in sys.path:
 import coverage as COV  # noqa: E402
 from . import expr as EX  # noqa: E402
 from . import numbers as NUM  # noqa: E402
+from . import charts as CH  # noqa: E402
 from . import visuals as VIS  # noqa: E402
 
 STATUS_ORDER = [
@@ -639,6 +640,18 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
                 res_fig = rp
             else:
                 resolver.errors.append(f"{where}: result figure not found: {res_spec['figure']}")
+        res_chart = None
+        if res_spec.get("chart"):
+            if res_fig:
+                resolver.errors.append(f"{where}: result has both `figure` and `chart`; use one")
+            else:
+                try:
+                    cctx = CH.Ctx(resolver, analysis_dir, rows, STATUS_EDGE, list(c.get("commands", [])), where,
+                                  limit_source=row_limit_source_text)
+                    res_chart = CH.build_chart(res_spec["chart"], cctx, fig_dir / f"chart_{cid}.png")
+                    res_fig = Path(res_chart["file"])
+                except CH.ChartError as exc:
+                    resolver.errors.append(f"{where}: chart: {exc}")
         res_table = load_table(res_spec["table"], resolver, f"{where}.result.table") if res_spec.get("table") else None
 
         # Netlists (.cir files)
@@ -712,6 +725,7 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
                 open_tool=open_tool,
                 netlist=netlist_text,
                 result_figure=res_fig,
+                result_chart=res_chart,
                 result_table=res_table,
                 result_note=resolver.expand(res_spec.get("note", ""), where),
                 moved=resolver.expand(c.get("moved", ""), where),
@@ -890,6 +904,7 @@ def audit_summary(bundle: dict) -> dict:
             moved=c["moved"] or None,
             dd_verdict=c["dd_verdict"] or None,
             has_result_figure=bool(c["result_figure"]),
+            chart=c.get("result_chart"),
             has_result_table=bool(c["result_table"]),
             deep=c["deep"],
         )

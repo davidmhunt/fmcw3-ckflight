@@ -184,3 +184,235 @@ def test_example_decisions_and_changes_come_from_the_register():
     assert [c["finding"] for c in b["proposed_changes"]] == ["P3", "P24, P32", "P27"]
     assert "59.2" in b["proposed_changes"][0]["effect"] and "{" not in b["proposed_changes"][0]["effect"]
     assert b["typed_number_warnings"] == [] and b["validation_errors"] == []
+
+
+# --- built-in charts (tools/cardkit/charts.py) ------------------------------------------------------------------------------
+import hashlib  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+from cardkit import charts as CH, ltraw  # noqa: E402
+
+
+def _write_raw(path, names, steps, complex_=False):
+    """A tiny binary LTspice .raw: `steps` is a list of {name: array}; the first variable is time or frequency."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    npts = sum(len(s[names[0]]) for s in steps)
+    hdr = (f"Title: t\nDate: x\nPlotname: t\nFlags: {'complex forward' if complex_ else 'real forward'} stepped\n"
+           f"No. Variables: {len(names)}\nNo. Points: {npts}\nVariables:\n"
+           + "".join(f"\t{i}\t{n}\t{'time' if i == 0 else 'voltage'}\n" for i, n in enumerate(names)) + "Binary:\n")
+    body = b""
+    for st in steps:
+        n = len(st[names[0]])
+        for k in range(n):
+            if complex_:
+                body += np.array([st[nm][k] for nm in names], dtype=np.complex128).tobytes()
+            else:
+                body += np.float64(st[names[0]][k]).tobytes()
+                body += np.array([st[nm][k] for nm in names[1:]], dtype=np.float32).tobytes()
+    path.write_bytes(hdr.encode("utf-16-le") + body)
+
+
+class FakeCovRow:
+    def __init__(self, rid, typ, worst, limit, unit="V", status="Meets", ltype="max", what=None):
+        mk = lambda v: type("N", (), {"value": v, "text": f"{v:g}"})()  # noqa: E731
+        self.id, self.status = rid, status
+        self.typ, self.worst, self.limit = mk(typ), mk(worst), mk(limit)
+        self.lo = self.hi = None
+        self.spec = {"unit": unit, "what": what or rid, "limit": {"type": ltype, "kind": "absolute maximum"}}
+
+
+@pytest.fixture
+def cctx(tmp_path):
+    (tmp_path / "d.json").write_text(json.dumps({"lim": 12.5, "peaks": [3.0, 9.0, 4.5], "pm": [41.0, 12.0],
+                                                  "grid": {"VIN 11 V, f 1 MHz": 70.0, "VIN 12 V, f 1 MHz": 60.0,
+                                                           "VIN 11 V, f 2 MHz": 50.0, "VIN 12 V, f 2 MHz": 40.0}}))
+    rows = {"a": FakeCovRow("a", 5.0, 9.0, 12.0), "b": FakeCovRow("b", 100.0, 130.0, 120.0, unit="mV", status="Gap")}
+    res = SC.Resolver(tmp_path, tmp_path, rows, {})
+    return CH.Ctx(res, tmp_path, rows, SC.STATUS_EDGE, ["./run python3 rerun_me.py"], "card:t", limit_source=lambda r: "src p1")
+
+
+def _build(cctx, spec, tmp_path):
+    return CH.build_chart(spec, cctx, tmp_path / "fig" / "c.png")["panels"][0]
+
+
+def test_waveform_from_raw_marks_worst_typical_and_limit_from_data(cctx, tmp_path):
+    t = np.linspace(0, 1e-3, 50)
+    steps = [{"time": t, "V(out)": np.sin(np.pi * t / 1e-3) * pk} for pk in (3.0, 9.0, 4.5)]
+    _write_raw(tmp_path / "build/run/out_c/c.raw", ["time", "V(out)"], steps)
+    spec = dict(type="waveform", raw="build/run/out_c/c.raw", trace="V(out)", x={"scale": 1000, "unit": "ms"}, y={"unit": "V"},
+                highlight={"typical": {"index": 0}, "worst": {"rule": "max_peak", "label": "worst {v:.2f} V"}},
+                limit={"value": "d.json#lim", "label": "limit {v:.1f} V"},
+                check={"value": "d.json#peaks", "tol": 0.01})
+    m = _build(cctx, spec, tmp_path)
+    assert m["marked"]["worst"]["step"] == 2 and m["marked"]["typical"]["step"] == 1
+    assert m["marked"]["worst"]["trace_value"] == pytest.approx(9.0, rel=1e-3)
+    assert m["marked"]["typical"]["trace_value"] == pytest.approx(3.0, rel=1e-3)
+    assert m["limits"][0]["value"] == 12.5 and "12.5" in m["limits"][0]["label"]
+    assert (tmp_path / "fig/c.png").stat().st_size > 1000 and m["steps"] == 3
+
+
+def test_waveform_worst_selected_from_a_json_list_and_check_catches_disagreement(cctx, tmp_path):
+    t = np.linspace(0, 1e-3, 20)
+    steps = [{"time": t, "V(out)": t * 0 + v} for v in (3.0, 9.0, 4.5)]
+    _write_raw(tmp_path / "build/run/out_c/c.raw", ["time", "V(out)"], steps)
+    base = dict(type="waveform", raw="build/run/out_c/c.raw", trace="V(out)",
+                highlight={"worst": {"from": "d.json#peaks", "pick": "argmin"}})
+    assert _build(cctx, base, tmp_path)["marked"]["worst"]["step"] == 1
+    bad = dict(base, check={"value": {"data": "d.json#peaks", "scale": 2.0}})
+    with pytest.raises(CH.ChartError, match="disagree"):
+        _build(cctx, bad, tmp_path)
+
+
+def test_waveform_missing_raw_names_the_rerun_command_and_falls_back_to_samples(cctx, tmp_path):
+    spec = dict(type="waveform", raw="build/none/out_c/c.raw", trace="V(out)")
+    with pytest.raises(CH.ChartError, match="rerun: ./run python3 rerun_me.py"):
+        _build(cctx, spec, tmp_path)
+    (tmp_path / "s.json").write_text(json.dumps({"t": [[0, 1, 2], [0, 1, 2]], "v": [[0, 2, 1], [0, 7, 1]]}))
+    m = _build(cctx, dict(spec, samples={"x": "s.json#t", "y": "s.json#v"},
+                          highlight={"worst": {"rule": "max_peak"}}), tmp_path)
+    assert m["marked"]["worst"]["trace_value"] == 7.0 and m["raw"]["state"] == "samples"
+
+
+def test_waveform_raw_hash_is_checked_against_the_cir(cctx, tmp_path):
+    t = np.linspace(0, 1, 5)
+    _write_raw(tmp_path / "build/run/out_c/c.raw", ["time", "V(out)"], [{"time": t, "V(out)": t}])
+    (tmp_path / "sim").mkdir()
+    (tmp_path / "sim/c.cir").write_text("* c\n.end\n")
+    sha = hashlib.sha256((tmp_path / "sim/c.cir").read_bytes()).hexdigest()
+    (tmp_path / "build/run/ltspice.json").write_text(json.dumps({"c": {"sha": sha}}))
+    spec = dict(type="waveform", raw="build/run/out_c/c.raw", trace="V(out)")
+    assert _build(cctx, spec, tmp_path)["raw"]["state"] == "verified"
+    (tmp_path / "sim/c.cir").write_text("* c changed\n.end\n")
+    with pytest.raises(CH.ChartError, match="not of the committed c.cir"):
+        _build(cctx, spec, tmp_path)
+
+
+def test_bode_margins_from_an_ac_raw_equal_the_analytic_values(cctx, tmp_path):
+    f = np.logspace(1, 6, 600)
+    f1, f2, k = 1e3, 4e4, 100.0
+    T = k / ((1 + 1j * f / f1) * (1 + 1j * f / f2))
+    st = {"frequency": f.astype(complex), "V(out)": T, "V(fbx)": -np.ones_like(f, dtype=complex)}
+    _write_raw(tmp_path / "build/run/out_c/c.raw", ["frequency", "V(out)", "V(fbx)"], [st], complex_=True)
+    lo, hi = 1e3, 1e6                          # the crossover |T| = 1 by bisection
+    for _ in range(80):
+        mid = (lo * hi) ** 0.5
+        lo, hi = (mid, hi) if abs(k / ((1 + 1j * mid / f1) * (1 + 1j * mid / f2))) > 1 else (lo, mid)
+    fc = (lo * hi) ** 0.5
+    pm = 180 - np.degrees(np.arctan(fc / f1) + np.arctan(fc / f2))
+    spec = dict(type="bode", raw="build/run/out_c/c.raw", response="-V(out)/V(fbx)", highlight={"typical": {"index": 0}},
+                pm_limit={"value": {"data": "d.json#lim", "scale": 3.6}, "label": "PM ref {v:.0f}"})
+    m = _build(cctx, spec, tmp_path)
+    assert m["marked"]["typical"]["pm"] == pytest.approx(pm, abs=0.3)
+    assert m["marked"]["typical"]["fc"] == pytest.approx(fc, rel=0.01)
+    assert m["marked"]["typical"]["gm"] is None or isinstance(m["marked"]["typical"]["gm"], float)
+    assert m["limits"][0]["value"] == pytest.approx(45.0)
+    with pytest.raises(CH.ChartError, match="recorded"):
+        _build(cctx, dict(spec, check={"pm_deg": "d.json#pm", "tol_deg": 0.5}), tmp_path)
+
+
+def test_bode_from_json_arrays(cctx, tmp_path):
+    f = list(np.logspace(1, 5, 80))
+    (tmp_path / "b.json").write_text(json.dumps({"f": f, "g": list(40 - 20 * np.log10(np.array(f) / 10)),
+                                                  "p": list(-90 * np.ones(80) + 0 * np.array(f))}))
+    spec = dict(type="bode", curves={"freq": "b.json#f", "gain_db": "b.json#g", "phase_deg": "b.json#p"},
+                highlight={"typical": {"index": 0}})
+    m = _build(cctx, spec, tmp_path)
+    assert m["marked"]["typical"]["fc"] == pytest.approx(1000.0, rel=0.02)
+    assert m["marked"]["typical"]["pm"] == pytest.approx(90.0, abs=0.1)
+
+
+def test_bars_rows_mark_typical_worst_limit_and_status(cctx, tmp_path):
+    m = _build(cctx, dict(type="bars", rows=["a"], orient="v", limit={"row": "a", "label": "lim {text} {unit} ({src})"}), tmp_path)
+    assert m["marked"]["typical"]["values"] == [5.0] and m["marked"]["worst"]["values"] == [9.0]
+    assert m["limits"][0]["value"] == 12.0 and "12 V (src p1)" in m["limits"][0]["label"]
+    assert m["status"] == ["Meets"]
+
+
+def test_bars_normalised_margin_shares_rows_with_different_units(cctx, tmp_path):
+    m = _build(cctx, dict(type="bars", rows=["a", "b"], normalise="percent"), tmp_path)
+    assert m["marked"]["worst"]["values"] == pytest.approx([100 * (12 - 9) / 12, 100 * (120 - 130) / 120])
+    assert m["marked"]["typical"]["values"] == pytest.approx([100 * 7 / 12, 100 * 20 / 120])
+    with pytest.raises(CH.ChartError, match="different units"):
+        _build(cctx, dict(type="bars", rows=["a", "b"]), tmp_path)
+    m2 = _build(cctx, dict(type="bars", rows=["a", "b"], normalise="margin"), tmp_path)
+    assert m2["marked"]["worst"]["values"] == pytest.approx([3.0, -10.0])
+
+
+def test_bars_series_and_items_forms(cctx, tmp_path):
+    m = _build(cctx, dict(type="bars", categories=["x", "y", "z"], series=[{"label": "p", "role": "worst", "values": "d.json#peaks"}],
+                          limit={"value": "d.json#lim", "label": "lim {v:.1f}"}), tmp_path)
+    assert m["marked"]["worst"]["values"] == [3.0, 9.0, 4.5] and m["limits"][0]["value"] == 12.5
+    m = _build(cctx, dict(type="bars", style="dumbbell", orient="h", items=[
+        {"label": "one", "typ": {"data": "d.json#peaks", "index": 0}, "worst": {"data": "d.json#peaks", "index": 1}}]), tmp_path)
+    assert m["marked"]["typical"]["values"] == [3.0] and m["marked"]["worst"]["values"] == [9.0]
+    with pytest.raises(CH.ChartError, match="3 categories"):
+        _build(cctx, dict(type="bars", categories=["x", "y", "z"], series=[{"label": "p", "values": "d.json#pm"}]), tmp_path)
+
+
+def test_xy_from_csv_json_points_and_marks(cctx, tmp_path):
+    (tmp_path / "t.csv").write_text("x,y1,y2\n1,10,5\n2,20,6\n3,30,7\n")
+    spec = dict(type="xy", source="t.csv", x={"label": "x", "column": "x"},
+                series=[{"y": "y1", "label": "one"}, {"y": "y2", "label": "two", "style": "both"}],
+                limit={"value": "d.json#lim", "label": "L {v:.1f}"},
+                marks=[{"role": "worst", "x": {"csv": "t.csv", "col": "x", "index": 2}, "y": {"csv": "t.csv", "col": "y1", "index": 2},
+                        "label": "w {x:.0f}, {y:.0f}"}])
+    m = _build(cctx, spec, tmp_path)
+    assert m["series"][0]["y"] == [10.0, 20.0, 30.0] and m["marked"]["worst"]["x"] == 3.0 and m["marked"]["worst"]["y"] == 30.0
+    assert m["limits"][0]["value"] == 12.5
+    spec = dict(type="xy", series=[{"points": {"data": "d.json#grid", "key": r"VIN ([0-9.]+) V, f ([0-9.]+) MHz", "x": 1, "group": 2},
+                                    "label": "f {g}"}], limit={"value": "d.json#lim", "label": "L"},
+                marks=[{"role": "typical", "x": {"data": "d.json#lim"}, "y": "limit"}])
+    m = _build(cctx, spec, tmp_path)
+    assert [s["y"] for s in m["series"]] == [[70.0, 60.0], [50.0, 40.0]] and m["marked"]["typical"]["y"] == 12.5
+
+
+def test_chart_validation_errors(cctx, tmp_path):
+    for spec, msg in [
+        (dict(type="pie"), "type must be one of"),
+        (dict(type="bars", rows=["nope"]), "unknown coverage row"),
+        (dict(type="bars", rows=["a"], limit={"row": "nope"}), "unknown coverage row"),
+        (dict(type="bars"), "give `rows:`"),
+        (dict(type="xy", series=[{"y": 5}]), "data reference"),
+        (dict(type="xy", series=[{"x": "t.csv", "y": "d.json#nokey"}]), "cannot resolve|data file not found|no column"),
+        (dict(type="waveform", trace="V(x)"), "give `raw:`"),
+        (dict(type="bars", categories=["a"], series=[{"label": "p", "values": {"data": "d.json#nokey"}}]), "cannot resolve"),
+    ]:
+        with pytest.raises(CH.ChartError, match=msg):
+            _build(cctx, spec, tmp_path)
+
+
+def test_chart_text_is_subject_to_the_typed_number_rule():
+    raw = {"cards": [{"id": "c", "result": {"chart": {"type": "bars", "title": "peak 24 V against the limit",
+                                                         "panels": [{"label": "ok {row: a.worst} V"}, {"label": "also 3.3 ms"}]}}}]}
+    hits = [w["text"] for w in NUM.typed_numbers(raw)]
+    assert "24 V" in hits and "3.3 ms" in hits and len(hits) == 2
+
+
+def _need_raws(name):
+    if name == "31_power" and not (ROOT / "analysis/31_power/build/survey_ltspice/out_sv_board_12v/sv_board_12v.raw").is_file():
+        pytest.skip("analysis/31_power stored .raw files are not present (build/ is gitignored; rerun survey_ltspice.py)")
+
+
+def test_31_example_charts_agree_with_the_coverage_and_the_sim_json():
+    _need_build("31_power")
+    _need_raws("31_power")
+    b = SC.load_bundle(ROOT / "tools/cardkit/examples/31_power/cards.yaml", strict_numbers=True)
+    assert b["validation_errors"] == []
+    ch = {c["id"]: c["result_chart"] for c in b["cards"] if c.get("result_chart")}
+    assert {"hotplug_dd", "board12v", "loop_u17", "loop_u18", "loop_u19", "buckloop_dd", "ontime_dd", "peak", "ld39200"} <= set(ch)
+    rows = b["rows"]
+    pk = ch["peak"]["panels"][0]
+    assert pk["marked"]["worst"]["values"] == pytest.approx([rows[i].worst.value for i in ("l5_peak", "l6_peak", "l7_peak")])
+    assert pk["marked"]["typical"]["values"] == pytest.approx([rows[i].typ.value for i in ("l5_peak", "l6_peak", "l7_peak")])
+    assert pk["limits"][0]["value"] == pytest.approx(rows["l5_peak"].limit.value)
+    sim = json.loads((ROOT / "analysis/31_power/sim/survey_ltspice.json").read_text())["circuits"]
+    u17 = ch["loop_u17"]["panels"][0]["panels"][0] if "panels" in ch["loop_u17"]["panels"][0] else ch["loop_u17"]["panels"][0]
+    steps = sim["sv_buck_u17_loop"]["steps"]
+    assert u17["marked"]["typical"]["pm"] == pytest.approx(steps[0]["pm_deg"], abs=0.5)
+    assert u17["marked"]["worst"]["pm"] == pytest.approx(min(s["pm_deg"] for s in steps), abs=0.5)
+    brd = ch["board12v"]["panels"][0]
+    assert brd["marked"]["worst"]["trace_value"] == pytest.approx(max(sim["sv_board_12v"]["meas"]["vmax_o17"]), rel=1e-3)
+    assert brd["limits"][0]["value"] == pytest.approx(rows["u17_feedback"].limit.value)
+    audit = SC.audit_summary(b)
+    assert [c["chart"] is not None for c in audit["cards"] if c["id"] == "peak"] == [True]

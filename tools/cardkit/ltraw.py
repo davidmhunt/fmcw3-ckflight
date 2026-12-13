@@ -61,3 +61,49 @@ def verified_raw(sim_dir: Path, raw_dir: Path, name: str, cache_file: str = "lts
                 f"{name}: stored .raw output does not match committed {name}.cir (sha mismatch); rerun LTspice first"
             )
     return read_raw(raw_dir / f"out_{name}" / f"{name}.raw")
+
+
+def check_against_cir(raw_path: Path, cir_path: Path) -> tuple[str, str]:
+    """Compare the hash recorded for a stored run with the committed `.cir` of the circuit.
+
+    LTspice runs of `analysis/NN/survey_*.py` are stored as `<run>/out_<name>/<name>.raw` beside `<run>/ltspice.json`,
+    which holds {name: {sha: <sha256 of the .cir at the time of the run>, ...}}. Returns (state, message): state is
+    `verified` (hash equal), `mismatch` (the .cir changed since the run: message says so), or `unchecked` (no record of
+    the run, or no .cir to compare with; message says why)."""
+    raw_path, cir_path = Path(raw_path), Path(cir_path)
+    name = raw_path.stem
+    cache = raw_path.parent.parent / "ltspice.json"
+    if not cache.is_file():
+        return "unchecked", f"no ltspice.json beside {raw_path.parent.parent.name}/ records this run"
+    if not cir_path.is_file():
+        return "unchecked", f"{cir_path} not found"
+    rec = json.loads(cache.read_text()).get(name, {})
+    got = str(rec.get("sha", ""))[:64]
+    if not got:
+        return "unchecked", f"{cache.name} has no hash for {name}"
+    if got != sha256_file(cir_path):
+        return "mismatch", f"{name}: the stored .raw is not of the committed {cir_path.name} (hash differs); rerun LTspice first"
+    return "verified", ""
+
+
+def cir_case_tables(cir_path: Path) -> dict[str, list[float]]:
+    """{param: [value of case 1, case 2, ...]} of the `.param name=table(case, 1,v1, 2,v2, ...)` lines of a `.cir`."""
+    out: dict[str, list[float]] = {}
+    for m in re.finditer(r"\.param\s+(\w+)=table\(case,([^)]*)\)", Path(cir_path).read_text()):
+        vals = [float(x) for x in m.group(2).split(",")]
+        out[m.group(1)] = vals[1::2]
+    return out
+
+
+def cir_param_value(cir_path: Path, name: str) -> float:
+    """A scalar `.param` of a `.cir` (`.param t1=0.0055 t2=...` or `name=value` anywhere), with SPICE suffixes (k, m, u, n, meg)."""
+    text = Path(cir_path).read_text()
+    m = re.search(rf"(?<![\w.]){re.escape(name)}=([^\s,)]+)", text)
+    if not m:
+        raise ValueError(f"{cir_path}: no parameter '{name}'")
+    tok = m.group(1).lower()
+    mult = {"meg": 1e6, "k": 1e3, "m": 1e-3, "u": 1e-6, "n": 1e-9, "p": 1e-12, "f": 1e-15, "g": 1e9, "t": 1e12}
+    mm = re.fullmatch(r"([0-9.]+(?:e[+-]?\d+)?)(meg|[kmunpfgt])?[a-z]*", tok)
+    if not mm:
+        raise ValueError(f"{cir_path}: parameter {name}={m.group(1)} is not a plain number")
+    return float(mm.group(1)) * mult.get(mm.group(2), 1.0)
