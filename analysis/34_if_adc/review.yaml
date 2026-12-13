@@ -302,7 +302,7 @@ evaluations:
       - title: "Headroom: a one square metre target against range"
         figure: m_headroom.png
         width: 11.5
-        bullets: ["Full scale is reached by {fs_typ} dBm at the antenna port typical and {fs_w} dBm at the highest gain. A one square metre target at {hr_range} m has {hr10_typ} dB of headroom typical and {hr10_w} dB worst."]
+        bullets: ["Full scale is reached by {fs_typ} dBm at the antenna port typical and {fs_wt} dBm at the highest gain with the local temperature (the survey's worst case; {fs_w} dBm over tolerance and supply alone). A one square metre target at {hr_range} m has {hr10_typ} dB of headroom typical, {hr10_w} dB over tolerance and supply alone and {hr10_wt} dB with the local temperature, the survey's worst case."]
         sources: "analysis/34_if_adc/sim/headroom.json (cases)"
     run:
       - head: "Rerun the headroom model"

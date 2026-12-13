@@ -510,8 +510,8 @@ def diagrams():
         ("Calculation", ["Power at the antenna port that fills the converter = full scale less the gain to the pins, at each beat frequency",
                          "Return and leakage levels through the same gain, in dB below full scale",
                          "Isolation for full scale = TX power less the leakage the converter can take"]),
-        ("Values used", [f"Full scale at the antenna port {F['fs_typ']} dBm typical, {F['fs_w']} dBm worst",
-                         f"Headroom at {F['hr_range']} m {F['hr10_typ']} dB typical, {F['hr10_wt']} dB worst",
+        ("Values used", [f"Full scale at the antenna port {F['fs_typ']} dBm typical, {F['fs_wt']} dBm worst with the local temperature ({F['fs_w']} dBm over tolerance and supply alone)",
+                         f"Headroom at {F['hr_range']} m {F['hr10_typ']} dB typical, {F['hr10_wt']} dB worst with the local temperature ({F['hr10_w']} dB over tolerance and supply alone)",
                          f"Steady leakage {F['leak_typ']} dBFS typical (1 ns), {F['leak_wt']} dBFS worst (10 ns); isolation for full scale {F['isoneed_typ']} / {F['isoneed_wt']} dB"])])
     block_diagram(BUILD / "m_calc_options.png", [
         ("Inputs", ["The same nodal model with its own noise solve (pull-up, input, feedback and series resistors; amplifier voltage and current noise)",

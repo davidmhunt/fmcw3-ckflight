@@ -955,7 +955,8 @@ slides:
   tag: 'Method 5: Headroom'
   figure: m_headroom.png
   bullets:
-  - Full scale is reached by -32.6 dBm at the antenna port typical and -39.9 dBm at the highest gain. A one square metre target at 10 m has 8.4 dB of headroom typical and -7.9 dB worst.
+  - Full scale is reached by -32.6 dBm at the antenna port typical and -40.0 dBm at the highest gain with the local temperature (the survey's worst case; -39.9 dBm over tolerance and supply alone). A one
+    square metre target at 10 m has 8.4 dB of headroom typical, -7.9 dB over tolerance and supply alone and -8.0 dB with the local temperature, the survey's worst case.
   sources: analysis/34_if_adc/sim/headroom.json (cases)
   width: 11.5
 - layout: steps
