@@ -45,6 +45,16 @@ def f(facts, key):
     return float(facts[key])
 
 
+def survey():
+    """The survey cascade's data file (sim/survey_cascade.json): the headlines of record are its summary, judged over REQ-01."""
+    return J("sim/survey_cascade.json")
+
+
+def band_vals(f_ghz, vals, lo=5.6, hi=5.9):
+    """The vector's values over REQ-01's band (the file sweeps 5.4 to 6.0 GHz)."""
+    return [v for fr, v in zip(f_ghz, vals) if lo - 1e-9 <= fr <= hi + 1e-9]
+
+
 def levels(scenario):
     return {r["stage_id"]: r for r in csv.DictReader((DIR / "levels.csv").open()) if r["board"] == "2rx" and r["scenario"] == scenario}
 
@@ -98,8 +108,16 @@ def test_tx_power_agrees_between_the_tx_model_and_the_level_model(built):
     TX uncertainty, and the margin is the power minus the requirement."""
     facts, _ = built
     tx = J("tx.json")
-    assert f(facts, "tx_typ") == pytest.approx(tx["judged"]["typ"]["sma_dbm"], abs=0.05)
-    assert f(facts, "tx_typ") == pytest.approx(float(levels("tx_typ")["tx_out"]["p_out_dbm"]), abs=tx["uncertainty"]["rss_db"])
+    # the typical of record is the survey cascade's value at 5.8 GHz (the data file's vector), checked by hand from datasheet
+    # constants: HMC431 +2 dBm, the ideal star -6.05 dB (3 x 16.9 ohm against 50 ohm), the pad's typical loss 2.98 dB (YAT-3A+ at
+    # 5.8 GHz), the DC block 0.1 dB, the PA's S-parameter gain 30.94 dB (qorvo-qpa9501-sparams), 0.5 dB from the PA to the SMA
+    # (the coupler's through loss and routes); the network adds only mismatch, inside the TX uncertainty
+    sv = survey()
+    typ_vec = dict(zip(sv["tx"]["f_ghz"], sv["tx"]["typ"]["tx_dbm"]))
+    assert f(facts, "tx_typ") == pytest.approx(typ_vec[5.8], abs=0.05)
+    by_hand = 2.0 - 6.05 - 2.98 - 0.1 + 30.94 - 0.5
+    assert f(facts, "tx_typ") == pytest.approx(by_hand, abs=tx["uncertainty"]["rss_db"])
+    assert f(facts, "tx_table") - f(facts, "tx_typ") == pytest.approx(32.0 - 30.94, abs=0.1)     # the table gain's typical, one-sided
     assert f(facts, "tx_margin_typ") == pytest.approx(f(facts, "tx_typ") - f(facts, "tx_req"), abs=0.11)
     assert f(facts, "tx_temp_low") < f(facts, "tx_tol_low") < f(facts, "tx_min25") < f(facts, "tx_typ")   # hotter and lower is worse
     # hot with a matched splitter, and the worst case with every extreme at once (the splitter bound of R5 on top of the hot minima)
@@ -109,14 +127,21 @@ def test_tx_power_agrees_between_the_tx_model_and_the_level_model(built):
 
 
 def test_lo_drive_by_hand_from_the_pa_output_and_the_coupler(built):
-    """LO at the mixer = PA output - the field-solved drop from the PA output to the LO pad (coupler.json) + the gains of the LO
-    pad, the balun and the DC block (stages.csv)."""
+    """The typical LO of record (the survey cascade at 5.8 GHz) by hand: the PA output (typical TX of record plus the output
+    section's loss) - Z1's coupling with 35 um copper (coupler_lines.json) + the gains of the LO pad, the balun and the DC block
+    (stages.csv) - the /LO route's loss (analysis 18's segment, in the survey file). The network adds what a matched hand cascade
+    leaves out: the 28.9 ohm balanced legs against 25 ohm, the mixer port's return loss and the star's reflections (about 1 dB,
+    the audit's notes), so the hand figure holds within 2 dB; the vector at 5.8 GHz is the fact exactly."""
     facts, _ = built
     st = stages()
-    pa_out = float(levels("lo_pa_on_typ")["pa"]["p_out_dbm"])
-    drop = J("coupler.json")["lo_drop_from_pa_output_db"]["5.80"]
-    lo = pa_out - drop + sum(float(st[k]["gain_db"]) for k in ("pad_lo", "balun_lo", "dcblock_lo"))
-    assert f(facts, "lo_typ") == pytest.approx(lo, abs=0.15)
+    sv = survey()
+    lo_vec = dict(zip(sv["tx"]["f_ghz"], sv["tx"]["typ"]["lo_dbm"]))
+    assert f(facts, "lo_typ") == pytest.approx(lo_vec[5.8], abs=0.05)
+    pa_out = f(facts, "tx_typ") + sv["summary"]["pa_out_section_loss_5p8_db"]
+    cpl = J("sim/coupler_lines.json")["record_5p8"]["coupling_db"]
+    lo = pa_out - cpl + sum(float(st[k]["gain_db"]) for k in ("pad_lo", "balun_lo", "dcblock_lo")) - sv["routes_5p8"]["/LO"]["loss_db"]
+    assert f(facts, "lo_typ") == pytest.approx(lo, abs=2.0)
+    assert f(facts, "lo_typ") < lo                                       # the mismatches only lose
     assert f(facts, "lo_low_margin") == pytest.approx(f(facts, "lo_low") - f(facts, "lo_min"), abs=0.11)
 
 
@@ -135,9 +160,18 @@ def test_splitter_and_receive_facts_match_their_files(built):
     assert f(facts, "split_tx_hi") == pytest.approx(sp["tx"]["max_db"], abs=0.05)
     assert f(facts, "split_tx_lo") < f(facts, "split_typ") < f(facts, "split_tx_hi")
     typ = rx["paths"]["rx_p1"]["typ"]
-    assert f(facts, "rx_gain_typ") == pytest.approx(typ["gain_to_mixer_output_db"], abs=0.05)
-    # both sidebands of the front-end noise count: higher than counted once, by the stored difference
-    assert f(facts, "rx_nf_typ") - f(facts, "rx_nf_single") == pytest.approx(typ["both_minus_single_db"], abs=0.11)
+    # the receive gain of record: the network's front end to the mixer pins (survey file, RX1 at 5.8 GHz) plus rx_path's core gain
+    sv = survey()
+    fe = dict(zip(sv["rx"]["rx1"]["f_ghz"], sv["rx"]["rx1"]["gain_typ_db"]))[5.8]
+    assert f(facts, "rx_gain_typ") == pytest.approx(fe + typ["g_core_db"], abs=0.05)
+    # by hand from datasheet constants (the matched cascade of the stage table: 22.8 dB to the pins): within the mismatches
+    assert fe == pytest.approx(22.8, abs=0.5)
+    # both sidebands of the front-end noise count: F = 2 F_fe + (F_mixer - 2) / G_fe against the single count F_fe + (F_mixer - 1) / G_fe
+    u = lambda x: 10 ** (x / 10)      # noqa: E731
+    f_fe, g_fe, f_m = u(sv["summary"]["rx1_nf_fe_typ_db"]), u(fe), u(typ["nf_core_ssb_db"])
+    assert f(facts, "rx_nf_typ") == pytest.approx(10 * math.log10(2 * f_fe + (f_m - 2) / g_fe), abs=0.06)
+    assert f(facts, "rx_nf_single") == pytest.approx(10 * math.log10(f_fe + (f_m - 1) / g_fe), abs=0.06)
+    assert f(facts, "rx_nf_typ") > f(facts, "rx_nf_single")
     assert f(facts, "mix_dc_typ") < f(facts, "mix_dc_min")                # the finding: below the asked bias
 
 
@@ -264,20 +298,33 @@ def _worst_case_spec():
     amb = {k: v for k, v in tx["cases"].items() if t_lo <= v["t_c"] <= t_hi}            # no bound, over the ambient
     stage = lambda c, ref: next(s for s in ovc[c]["stages"] if s["refdes"] == ref)  # noqa: E731
     shared = {k: v for k, v in rx["dc"]["cases"].items() if k.endswith("_shared")}
+    # the headlines of record are the survey cascade's extremes over REQ-01's band, taken here from its per-frequency vectors (the
+    # data file), against the limits of the stage table and the requirement
+    sv = survey()
+    ft, fr = sv["tx"]["f_ghz"], sv["rx"]["rx1"]["f_ghz"]
+    sl = lambda case, key, fn: fn(band_vals(ft, sv["tx"][case][key]))  # noqa: E731
+    st0 = stages()
+    lo_min, rf_min, req = float(st0["mixer_lo"]["min_in_dbm"]), float(st0["pll"]["min_in_dbm"]), tx["inputs"]["requirement_dbm"]
+    core = [v["g_core_db"] for v in p.values()]
+    core_nf = max(v["nf_core_ssb_db"] for v in p.values())
+    fe_lo = min(band_vals(fr, sv["rx"]["rx1"]["gain_low_db"]))
+    fe_hi = max(band_vals(fr, sv["rx"]["rx1"]["gain_high_db"]))
+    nf_hi = 10 * math.log10(2 * 10 ** (sv["summary"]["rx1_nf_fe_worst_db"] / 10) + (10 ** (core_nf / 10) - 2) / 10 ** (fe_lo / 10))
     ALL = {
-        "tx_worst": min(v["sma_dbm"] for v in tx["judged"].values()),
-        "tx_margin_worst": -min(v["margin_db"] for v in tx["judged"].values()),
+        "tx_worst": sl("low_local", "tx_dbm", min),
+        "tx_margin_worst": req - sl("low_local", "tx_dbm", min),
         "pa_in_worst": max(v["pa_in_dbm"] for v in all_tx.values()),
         "pa_abs_margin": min(v["pa_margin_abs_in_db"] for v in all_tx.values()),
-        "lo_worst": min(v["p_mixer_pins_dbm"] for v in lo.values()),
-        "lo_worst_margin": min(v["margin_db"] for v in lo.values()),
-        "lo_bound_high_cold": max(v["p_mixer_pins_dbm"] for v in lo.values()),      # the top of the LO span
-        "rfin_worst": min(v["rfin_dbm"] for v in pll.values()),
-        "rfin_worst_margin": min(v["margin_db"] for v in pll.values()),
-        "rfin_bound_high": max(v["rfin_dbm"] for v in pll.values()),                # the top of the PLL input span
-        "rx_gain_lo": min(v["gain_to_mixer_output_db"] for v in p.values()),
-        "rx_gain_hi": max(v["gain_to_mixer_output_db"] for v in p.values()),
-        "rx_nf_hi": max(v["nf_both_sidebands_db"] for v in p.values()),
+        "lo_worst": sl("low_local", "lo_dbm", min),
+        "lo_worst_margin": sl("low_local", "lo_dbm", min) - lo_min,
+        "lo_bound_high_cold": sl("high", "lo_dbm", max),                            # the top of the LO span
+        "rfin_worst": sl("low_local", "pll_dbm", min),
+        "rfin_worst_margin": sl("low_local", "pll_dbm", min) - rf_min,
+        "rfin_bound_high": sl("high", "pll_dbm", max),                              # the top of the PLL input span
+        "rx_gain_lo": fe_lo + min(core),
+        "rx_gain_hi": fe_hi + max(core),
+        "rx_nf_hi": nf_hi,
+        "rx_fe_nf_worst": sv["summary"]["rx1_nf_fe_worst_db"],      # the file's own worst front-end figure (no per-frequency vector kept)
         "mix_nf_hi": max(v["nf_ssb_db"] for v in rx["mixer_bounds"].values()),
         "split_tx_lo": J("splitter.json")["tx"]["min_db"],
         "split_tx_hi": J("splitter.json")["tx"]["max_db"],
@@ -308,12 +355,12 @@ def _worst_case_spec():
         # the handover's low end: over the ambient, without the bound
         "ho_tx_low": (min(v["sma_dbm"] for v in amb.values()), "The low end is over\nthe ambient and without the splitter bound"),
         # named subsets: the worst over the ambient (the local-temperature worst is quoted beside it), the LO without the bound
-        "tx_worst_amb": (min(v["sma_dbm"] for k, v in tx["judged"].items() if all_tx[k]["t_c"] <= t_hi), amb_words),
-        "tx_margin_worst_amb": (-min(v["margin_db"] for k, v in tx["judged"].items() if all_tx[k]["t_c"] <= t_hi), amb_words),
-        "lo_worst_amb": (min(v["p_mixer_pins_dbm"] for k, v in lo.items() if not k.endswith("_local")), amb_words),
-        "lo_worst_amb_margin": (min(v["margin_db"] for k, v in lo.items() if not k.endswith("_local")), amb_words),
-        "rfin_worst_amb": (min(v["rfin_dbm"] for k, v in pll.items() if not k.endswith("_local")), amb_words),
-        "rfin_worst_amb_margin": (min(v["margin_db"] for k, v in pll.items() if not k.endswith("_local")), amb_words),
+        "tx_worst_amb": (sl("low", "tx_dbm", min), amb_words),
+        "tx_margin_worst_amb": (req - sl("low", "tx_dbm", min), amb_words),
+        "lo_worst_amb": (sl("low", "lo_dbm", min), amb_words),
+        "lo_worst_amb_margin": (sl("low", "lo_dbm", min) - lo_min, amb_words),
+        "rfin_worst_amb": (sl("low", "pll_dbm", min), amb_words),
+        "rfin_worst_amb_margin": (sl("low", "pll_dbm", min) - rf_min, amb_words),
         "ov_tx_nb": (max(v["sma_dbm"] for v in amb.values()), "dBm without the bound"),            # quoted beside the worst case by name
         "leak_low": (min(v["sma_dbm"] for v in amb.values()) - iso_ph, "The low end is over\nthe ambient and without the splitter bound"),
         "rx_lo_worst_nb": (min(v["p_mixer_pins_dbm"] for k, v in lo.items() if not k.startswith("bound")), "without the splitter bound"),
@@ -327,6 +374,8 @@ def _worst_case_spec():
     NOT_EXTREMES = {"tx_at_pa_p1db_lo", "tx_at_pa_p1db_hi", "lo_at_pa_p1db_lo", "lo_at_pa_p1db_hi", "rfin_worst_verdict", "lo_worst_verdict",
                     "split_pll_lo", "split_pll_hi", "z1_band_lo", "z1_band_hi", "gb_pin_lo", "gb_pin_hi", "delay_lo", "delay_hi",
                     "z1_cpl_stage_lo", "z1_cpl_stage_hi", "ov_tx_max_t"}
+    # the placeholders' ranges (data/corners.yaml: the user's to set), inputs of the survey, not results
+    NOT_EXTREMES |= {f"{k}_{e}" for k in ("tx_rx_isolation_db", "antenna_gain_dbi", "pa_i_vcc1_ma", "split_esl_nh", "mixer_rl_db") for e in ("lo", "hi")}
     return ALL, EXCLUDED, NOT_EXTREMES
 
 

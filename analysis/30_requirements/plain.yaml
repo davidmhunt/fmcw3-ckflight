@@ -60,7 +60,7 @@ requirements:
   REQ-03: {n: 3, section: radar, title: "Output rate: 5 MSPS, 20 MB/s; goal 8 MSPS, 32 MB/s", kind: Requirement and goal, today: Gap,
            why: "Set by the IF band; today {out_msps:g} MSPS and {stream_ceil:.2f} MB/s",
            checked: IF and ADC analysis, ids: "ana-04, ana-07"}
-  REQ-04: {n: 4, section: radar, title: "TX power: at least 24.4 dBm at the SMA", kind: Requirement, today: "Meets, thin margin",
+  REQ-04: {n: 4, section: radar, title: "TX power: at least 24.4 dBm at the SMA", kind: Requirement, today: Gap,
            why: "Typical chain gives {tx_typ} dBm: a margin of {tx_margin:.2f} dB",
            checked: RF chain levels analysis, ids: "ana-03, ana-01"}
   REQ-08: {n: 5, section: radar, title: "Platform speed: 15 m/s", kind: Planning value, today: Not checked yet,
@@ -159,13 +159,13 @@ slides:
   - id: tx
     reqs: [REQ-04]
     title: "TX power: 24.4 dBm at the SMA"
-    pills: [Requirement, "Board today: Meets, thin margin"]
+    pills: [Requirement, "Board today: Gap"]
     figure: board_tx
     caption: "The power amplifier and the TX SMA on the 2-RX board (top view, the RF chain on the right)."
     rows:
       - [Requirement, "At least {tx_req:g} dBm ({tx_mw:.0f} mW) at the TX SMA, over the 0 to 70 C ambient."]
       - [Why, "You lowered it from 25 dBm to ease the requirement."]
-      - [Board today, "Meets: the typical chain gives {tx_typ} dBm, a margin of {tx_margin:.2f} dB. The corners run {tx_corners} dBm and the PA vendor file gives 23.2 to 23.4 dBm, so the worst case is probably short."]
+      - [Board today, "Gap: the typical chain, on the power amplifier's vendor S-parameter file, gives {tx_typ} dBm, a margin of {tx_margin:.2f} dB (24.7 dBm on the table gain). The corners run {tx_corners} dBm, so the worst case is short."]
       - [What it takes, "A smaller pad before the PA, a different PA drive, or accept the shortfall."]
       - [How it is checked, "RF chain levels with corners; the PA's junction temperature at 70 C."]
       - [Status, "Confirmed 2026-12-08."]
@@ -372,6 +372,13 @@ findings:
   R15: {impact: record, line: "Overload figures rest on isolation, PA off-state gain and leakage delay"}
   R16: {impact: likely, line: "The TX power requirement has no margin and is missed at the worst case"}
   R17: {impact: record, line: "PA harmonics, the open pin 9 and power above 85 C need a bench measurement"}
+  R18: {impact: possible, line: "The LO level depends on the TX port load; with the SMA open it is too low"}
+  R19: {impact: possible, line: "Copper makes Z1 couple 2.8 dB more than first modelled; the pour is unresolved"}
+  R20: {impact: possible, line: "The LNA enable pins sit close to their minimum at the worst corner"}
+  R21: {impact: record, line: "The PA's first-stage supply limit at its dip is unpublished"}
+  R22: {impact: record, line: "The PA detector is the only TX-power reading and may exceed 1 V"}
+  R23: {impact: record, line: "The mixer's balanced routes are 28.9 ohm a leg against a 25 ohm target"}
+  R24: {impact: record, line: "Five RF parts are modelled from datasheets: no S-parameter files"}
   I1: {impact: firmware, line: "The firmware filter has no low-pass, so 1 to 20 MHz folds into the output"}
   I2: {impact: closed, line: "The AD9238 firmware note probably swaps the two receive channels"}
   I3: {impact: possible, line: "The IF amplifier and ADC add only 2.2 to 3.5 dB; filter folding is the cost"}
@@ -386,13 +393,14 @@ findings:
   P33: {impact: likely, line: "Buck tones reach the tune line; the spur is above full scale at the worst case"}
   P34: {impact: possible, line: "Ripple at the ADC and IF amplifier supplies is above the reference floor"}
   P35: {impact: record, line: "Clock sensitivity, the real PA step and the bead under current need the bench"}
+  P36: {impact: possible, line: "The LD39200 regulators sit at the edge of their stable area with ceramics"}
   N1: {impact: firmware, line: "The host script's chirp starts at 5.20 GHz and spans 800 MHz, outside the band"}
   N2: {impact: firmware, line: "The PLL comparison rate is 40 MHz, over the ADF4158's 32 MHz limit"}
   N3: {impact: likely, line: "The IF band and data path as built are below the new requirements"}
   N4: {impact: likely, line: "Carry the ADC clock divider (F3a) from the 1-RX to the 2-RX"}
   N5: {impact: likely, line: "Carry the BAT54C clamps to 3V0 (F4e) from the 1-RX to the 2-RX"}
   N6: {impact: likely, line: "Carry the 3V0 enable order for the LDOs (U24, U23) to the 2-RX"}
-  N7: {impact: possible, line: "TX power margin is 0.03 dB typical; the worst case is probably short"}
+  N7: {impact: possible, line: "TX power is 0.8 dB under the requirement typical; the worst case is short"}
   T1: {impact: possible, line: "In still air at 70 C ambient, nearly every part runs beyond its rated range"}
   T2: {impact: likely, line: "The IF op-amp U45 is a 0 to 70 C commercial part; an industrial one exists"}
   T3: {impact: record, line: "The PA supply bead FB4 has no temperature or current rating on file"}

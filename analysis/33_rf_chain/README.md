@@ -6,25 +6,12 @@ each typical and at its worst case over the datasheets and 0 to 70 C. Six evalua
 command runs them in order. The 1-RX board is shelved and not analysed: `level_plan.py` writes no 1-RX result; `chain_1rx.yaml` and the 1-RX stage rows remain as data only for the older capability brief (`analysis/30_requirements`).
 This folder is the former `17_rf_chain`, moved here by ana-03.
 
-The evaluations, their findings (`docs/findings.md`) and their result files:
-
-| # | Evaluation | Script | Writes | Findings |
-|---|---|---|---|---|
-| 1 | Stage table and levels | `build_stages.py`, `level_plan.py` | `stages.csv`, `levels.csv`, `level_plan.json` | R6 |
-| 2 | Splitter | `splitter.py` | `splitter.json`, `splitter_cases.csv` | R5, R10 |
-| 3 | Coupler Z1 (openEMS) | `coupler_geometry.py`, `coupler_sim.py`, `coupler.py` | `data/coupler_geometry.json`, `data/coupler_sim.json`, `coupler.json` | R6, R7 |
-| 4 | Receive path | `rx_path.py` (constants in `rxdata.py`) | `rx_path.json`, `rx_path.csv` | R8, R11 to R13 |
-| 5 | Overload and protection | `overload.py` (constants in `overdata.py`) | `overload.json`, `overload.csv` | R4, R14, R15 |
-| 6 | TX output, harmonics, pin 9 | `tx.py` (constants in `txdata.py`) | `tx.json`, `tx.csv` | R1, R9, R16, R17 |
-
-The passive parts at 5.8 GHz (`passives.py`, LTspice benches) feed the stage table's DC-block loss and sit in the stage-table loop.
-
 ## What this answers
 
 Does the RF chain of the 2-RX board, from the VCO to the mixer outputs, give the TX power, LO drive, PLL input level, receive
 gain and bias points its parts need, typical and at the worst case, part by part over the whole chain?
 
-Status: current (survey added by the audit of 2026-12-12; the deep dives of its new flags are pending). Directive: ana-03, audit
+Status: current (survey and its headlines of record added by the audit of 2026-12-12). Directive: ana-03, audit
 ana-03-audit. Report: `reports/33_rf_chain.pdf`, deck `reports/33_rf_chain_ppt.pdf` (built, not committed).
 
 ## Survey
@@ -49,17 +36,73 @@ model whose deep dive is pending (`runs/ana-03-audit/notes.md`, untracked). The 
 
 ## Evaluation map
 
-| # | Question | Survey rows | Model | Inputs | Simulation | Results | Figure | Slides | Findings | Test |
-|---|---|---|---|---|---|---|---|---|---|---|
-| S1 | levels across the band with mismatch | tx_port_power, lo_balun, lo_into_mixer, lo_pad_tx_load, pll_input, pad_tx_drive, pa_u14, rx_gain, rx_input, splitter_star, mixer_rf_in, routes | `survey_cascade.py` | vendor S-parameter files, analysis 18 segments, `data/corners.yaml` | none (numpy network solve) | `sim/survey_cascade.json` | survey table | Survey | R5, R6, R10, R14, R16 | `tests/test_rf_survey.py` |
-| S2 | bias points | vco_supply, pa_supply, pa_enable, gain_block_supply, lna_supply, lna_enable, mixer_supply, mixer_vset, if_outputs | `bias_dc.py` | netlist values, datasheet currents | `sim/bias_dc.asc`, `sim/bias_dc.cir` | `sim/bias_dc.json`, `sim/bias_dc_op.json` | survey table | Survey | R8, R11, R13, P14 | `tests/test_rf_survey.py` |
-| S3 | Z1 by a second method | coupler_z1 | `coupler_lines.py` | `data/coupler_geometry.json`, `data/coupler_sim.json` | none (2D field solve) | `sim/coupler_lines.json` | survey table | Survey | R6 | `tests/test_rf_survey.py` |
-| 1 | stage table and levels | vco_u10, pad_tx_drive, interstage, rx_output, lo_route, lo_balun | `build_stages.py`, `level_plan.py` | netlist, datasheets | none | `stages.csv`, `levels.csv` | `rf_chain.png` | Methods 1 | R6 | `tests/test_level_plan.py` |
-| 2 | splitter | splitter_star, pll_input | `splitter.py` | netlist | none | `splitter.json` | `split_options.png` | Methods 2 | R5, R10 | `tests/test_rf_chain.py` |
-| 3 | coupler Z1 | coupler_z1, z1_coupled_line, r17_isolated, lo_pad_tx_load | `coupler.py` | board file | openEMS `sim/coupler_*.xml` | `coupler.json` | `lo.png` | Methods 3 | R6, R7 | `tests/test_rf_chain.py` |
-| 4 | receive path | rx_gain, mixer_u29, mixer_vset, if_outputs, gain_block_supply, mixer_rf_in | `rx_path.py` | datasheets | none | `rx_path.json` | `mixer_dc.png` | Methods 4 | R8, R11 to R13 | `tests/test_rf_chain.py` |
-| 5 | overload | lna, gain_block, rx_input, lo_into_mixer | `overload.py` | datasheets, targets | none | `overload.json` | `iso.png` | Methods 5 | R4, R14, R15 | `tests/test_rf_chain.py` |
-| 6 | TX | tx_port_power, tx_harmonics, pa_u14, pa_pin9, pa_supply, pa_detector | `tx.py` | datasheets | none | `tx.json` | `tx_cases.png` | Methods 6 | R1, R9, R16, R17 | `tests/test_rf_chain.py` |
+The headlines of record (TX power, LO drive, PLL input, receive gain and noise figure, Z1) come from S1, the survey's
+S-parameter cascade over 5.6 to 5.9 GHz; evaluations 1 to 6 are the matched dB cascade and the single-purpose models, the second
+method, which keep the corner breakdowns (and the tests that check them). Read one row left to right.
+
+| # | Question | Model | Inputs | Simulation | Results | Figure | Slides | Findings | Test |
+|---|---|---|---|---|---|---|---|---|---|
+| S1 | what levels does the whole chain give across the band, with every mismatch? (survey rows tx_port_power, lo_balun, lo_into_mixer, lo_pad_tx_load, pll_input, pad_tx_drive, pa_u14, rx_gain, rx_input, splitter_star, mixer_rf_in, routes) | `survey_cascade.py` | vendor S-parameter files, analysis 18 segments, `data/corners.yaml` | none (numpy network solve) | `sim/survey_cascade.json` | survey table | Survey | R5, R6, R10, R14, R16 | `tests/test_rf_survey.py`, `tests/test_rf_report.py` |
+| S2 | do the bias networks put the parts at their rated voltages? (vco_supply, pa_supply, pa_enable, gain_block_supply, lna_supply, lna_enable, mixer_supply, mixer_vset, if_outputs) | `bias_dc.py` | netlist values, datasheet currents | LTspice `sim/bias_dc.asc`, `sim/bias_dc.cir` | `sim/bias_dc.json`, `sim/bias_dc_op.json` | survey table | Survey | R8, R11, R13, P14 | `tests/test_rf_survey.py` |
+| S3 | how strongly does Z1 couple, by a second method? (coupler_z1) | `coupler_lines.py` | `data/coupler_geometry.json`, `data/coupler_sim.json` | none (2D field solve) | `sim/coupler_lines.json` | survey table | Survey | R6, R19 | `tests/test_rf_survey.py` |
+| 1 | what are the levels along the chain in dB, node by node? (vco_u10, pad_tx_drive, interstage, rx_output, lo_route, lo_balun) | `build_stages.py`, `level_plan.py` | netlist, datasheets | LTspice `sim/passives.asc` (DC blocks, choke, shunt, pads) | `stages.csv`, `levels.csv`, `passives.csv` | `rf_chain.png` | Methods 1 | R6 | `tests/test_level_plan.py`, `tests/test_passives.py` |
+| 2 | how much does the open PLL arm move the splitter's TX and PLL levels? (splitter_star, pll_input) | `splitter.py` | netlist | none (nodal solve) | `splitter.json` | `split_options.png` | Methods 2 | R5, R10 | `tests/test_rf_chain.py` |
+| 3 | what do the coupling, directivity and loss of Z1 give the LO? (coupler_z1, z1_coupled_line, r17_isolated, lo_pad_tx_load) | `coupler.py` | board file | openEMS `sim/coupler_*.xml` | `coupler.json`, `data/coupler_sim.json` | `lo.png` | Methods 3 | R6, R7 | `tests/test_rf_chain.py` |
+| 4 | what gain, noise figure and DC point does the receive path give the mixer outputs? (rx_gain, mixer_u29, mixer_vset, if_outputs, gain_block_supply, mixer_rf_in) | `rx_path.py` | datasheets | none | `rx_path.json` | `mixer_dc.png` | Methods 4 | R8, R11 to R13 | `tests/test_rf_chain.py` |
+| 5 | how much TX leakage does each receive stage take, and what protects it? (lna, gain_block, rx_input, lo_into_mixer) | `overload.py` | datasheets, targets | none | `overload.json` | `iso.png` | Methods 5 | R4, R14, R15 | `tests/test_rf_chain.py` |
+| 6 | what power and harmonics reach the TX SMA, and is pin 9 fed as Qorvo feeds it? (tx_port_power, tx_harmonics, pa_u14, pa_pin9, pa_supply, pa_detector) | `tx.py` | datasheets | none | `tx.json` | `tx_cases.png` | Methods 6 | R1, R9, R16, R17 | `tests/test_rf_chain.py` |
+
+### Reads from other analyses
+
+| Reads | From | Used for | Where |
+|---|---|---|---|
+| local temperatures of every part | `analysis/31_power/local_temperature.csv` (ana-01) | the stage table's rated-range check (`t_local_max_c`, `t_local_typ_max_c`) and the 85 C clamp of the worst case | `build_stages.py` |
+| line loss, via loss, stackup, the 50 ohm track | `analysis/18_impedance/stackups.yaml`, `analysis/18_impedance/sim_common.py`, the analysis-18 segment models | route sections of the survey cascade, the openEMS substrate, the Z1 through loss | `survey_cascade.py`, `coupler_sim.py`, `coupler.py` |
+| the PA's candidate figures (0.1 dB DC block, 0.5 dB PA to SMA) | `analysis/02_pa/candidates.yaml` | the stage table's assumptions | `build_stages.py` |
+| the TX power requirement, band, isolation placeholder, ambient | `analysis/targets/default.yaml`, `limits.yaml` through `tools/targets.py` | every margin | all models |
+| findings table | `analysis/30_requirements/findings_register.yaml` | the deck's findings slides | `figures.py` |
+
+What other analyses read from this one: `rx_path.json` and `overload.json` `handover` blocks (IF, ana-04; phase noise, ana-06),
+`sim/survey_cascade.json` summary (`analysis/30_requirements/figures.py`: the typical TX power of record, REQ-04's status).
+
+### Circuits to open and the number to expect
+
+LTspice (each from the repo root: `./run --sim-gui ltspice <file>`, Run, then probe):
+
+| Circuit | Probe | Expect (5.8 GHz or DC) |
+|---|---|---|
+| `sim/bias_dc.asc` (`.param k=0` typical, `k=1` worst) | `V(u14_vcc1)` | 4.44 V typical, 3.59 V worst (first stage behind R302, 40 mA at the low rail) |
+| | `V(u11_ven)` | 2.77 V typical, 2.64 V worst (3 mA through R22, 100 ohm) |
+| | `V(u9_rfout)` | 2.99 V typical, 2.93 V worst |
+| | `V(u29_vset)` | 2.30 V typical, 2.22 V worst |
+| `sim/passives.asc`, bench `dc18` (18 pF DC block) | `V(dc18_out)`; S21 = 2 V(out) | -0.18 dB, S11 -17.3 dB (inductive: series resonance 1.83 GHz) |
+| bench `sh05` (0.5 pF shunt on the LNA RF_IN; a shunt part, so S21 = 2 V(in)) | `V(sh05_in)` | S21 -1.22 dB, S11 -6.2 dB |
+| bench `chk99` (RF choke, TRF37A73 RFOUT/VCC; a shunt part, S21 = 2 V(in)) | `V(chk99_in)` | S21 -0.03 dB, S11 -26.5 dB |
+| bench `split` (3 x 16.9 ohm star) | `V(split_tx)`, `V(split_pll)` (S21 = 2 V(split_tx)) | -6.05 dB to each arm, S11 -49 dB |
+| bench `pad3`, `pad6` (resistor pads) | `V(pad3_out)`, `V(pad6_out)` | -3.00 dB and -6.00 dB, S11 under -85 dB (ideal resistors; the part's own figure is in `passives.csv`) |
+
+S11 of a bench is `2*V(<bench>_in) - 1`; S21 is `2*V(<bench>_out)` for a through part. The survey cascade has no GUI circuit (a numpy solve); its traces are the vectors of
+`sim/survey_cascade.json` (`tx.typ.tx_dbm` and the others, 5.4 to 6.0 GHz in 0.05 GHz steps) and the summary values the deck
+quotes: TX typical 23.6 dBm at 5.8 GHz, LO -3.3 dBm, PLL input -3.3 dBm, RX1 gain to the mixer pins 23.1 dB.
+
+openEMS (Z1, `sim/coupler_*.xml`, opened in AppCSXCAD; the data is `data/coupler_sim.json`): the case `bare` (zero-thickness copper)
+gives S31 (port 3, the coupled pad toward the LO) of -20.9 dB at 5.8 GHz, directivity 5.0 dB, through loss 0.29 dB, return loss 29.9 dB;
+the case `cu35` (35 um copper, the geometry of record) gives coupling 18.1 dB (18.1 to 18.2 dB over 5.6 to 5.9 GHz), directivity 4.3 dB;
+`mask_thin` 20.3 and `mask_thick` 19.8 dB; the mesh spread is 0.5 dB. The cross-section solve of `coupler_lines.py` gives
+18.6 dB for the same geometry (second method).
+
+The evaluations, their findings (`docs/findings.md`) and their result files:
+
+| # | Evaluation | Script | Writes | Findings |
+|---|---|---|---|---|
+| 1 | Stage table and levels | `build_stages.py`, `level_plan.py` | `stages.csv`, `levels.csv`, `level_plan.json` | R6 |
+| 2 | Splitter | `splitter.py` | `splitter.json`, `splitter_cases.csv` | R5, R10 |
+| 3 | Coupler Z1 (openEMS) | `coupler_geometry.py`, `coupler_sim.py`, `coupler.py` | `data/coupler_geometry.json`, `data/coupler_sim.json`, `coupler.json` | R6, R7 |
+| 4 | Receive path | `rx_path.py` (constants in `rxdata.py`) | `rx_path.json`, `rx_path.csv` | R8, R11 to R13 |
+| 5 | Overload and protection | `overload.py` (constants in `overdata.py`) | `overload.json`, `overload.csv` | R4, R14, R15 |
+| 6 | TX output, harmonics, pin 9 | `tx.py` (constants in `txdata.py`) | `tx.json`, `tx.csv` | R1, R9, R16, R17 |
+
+The passive parts at 5.8 GHz (`passives.py`, LTspice benches) feed the stage table's DC-block loss and sit in the stage-table loop.
 
 ## Read in this order
 
@@ -178,18 +221,22 @@ every result that changes beside the committed one; the committed data is untouc
 as `build/whatif/LABEL/`. The models after it read the committed files: a change that must reach a later model (a coupler case
 into the LO drive) is run by hand in that order. An unknown name lists the names each model owns (`tools/whatif.py`).
 
-Worked examples (outputs from the committed data):
+Worked examples (rerun 2026-12-12 against the committed data; what-if runs the matched dB models, so a TX figure here is the
+dB cascade's 24.4 dBm typical, not the survey's 23.6 dBm; a change in dB carries to the survey cascade one for one):
 
 - Antennas with 53 dB of isolation instead of the 40 dB placeholder:
-  `./run --native python3 analysis/33_rf_chain/run.py --set tx_rx_isolation_db=53` gives a leakage of -28.6 dBm typical
-  (was -15.6) and a margin to the gain block's 1 dB point of +4 dB at the worst case (was -9): the receiver meets its 3 dB margin
-  (the worst case has the PA at its typical 1 dB output point, a lower bound).
+  `./run --native python3 analysis/33_rf_chain/run.py --set tx_rx_isolation_db=53` prints 8 of 52 overload results changed:
+  leakage at the RX port -28.6 dBm typical (was -15.6) and -20.1 dBm at the worst case (was -7.1), the margin to the gain
+  block's 1 dB point +15 dB typical (was +2) and +4 dB at the worst case (was -9): the receiver meets its 3 dB margin (the worst
+  case has the PA at its typical 1 dB output point, a lower bound); the mixer's derived 1 dB point is still 3 dB short (-3, was -16).
 - A harmonic filter with 1 dB of passband loss:
-  `./run --native python3 analysis/33_rf_chain/run.py --set filter_loss_db=1` takes every TX case down 1 dB: 23.4 dBm typical,
-  a margin of -1 dB to the requirement.
+  `./run --native python3 analysis/33_rf_chain/run.py --set filter_loss_db=1` prints 30 of 48 `tx` results changed, every TX case
+  down 1 dB: 23.4 dBm typical (was 24.4), the margin to the requirement -1 dB (was 0), 15.4 down to 14.4 dBm at the clamped local
+  temperature, and the harmonic ceilings up 1 dB (2nd -41 dBc, 3rd -54 dBc).
 - The mixer's VSET measured at 3.5 V:
-  `./run --native python3 analysis/33_rf_chain/run.py --set vset=3.5` narrows the mixer's bounds (noise figure 15.2 to 16.1 dB)
-  and lowers the isolation needed with its derived 1 dB point from 56 to 51 dB.
+  `./run --native python3 analysis/33_rf_chain/run.py --set vset=3.5` prints 12 of 45 `rx_path` and 4 of 52 `overload` results
+  changed: the mixer's noise figure through the balun narrows to 15.2 to 16.1 dB (was 12.7 to 19.2), the derived 1 dB point
+  at VSET 2 V rises from 4.1 to 9.2 dBm, and the isolation needed with the derived 1 dB point falls from 59 to 54 dB.
 - A PLL pin reflecting half the voltage: `./run --native python3 analysis/33_rf_chain/run.py --set gamma_load=0.5`.
 - The coupler under 30 um of mask: `./run --native python3 analysis/33_rf_chain/run.py --set case=mask_thick`, then the stage
   table with that coupler by hand.

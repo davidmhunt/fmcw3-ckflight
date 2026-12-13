@@ -675,7 +675,7 @@ slides:
     - every check
   - - Placeholders, the user's to set
     - TX-to-RX isolation 30 to 60 dB (40 typical); antenna gain 10 to 24 dBi and VSWR 2; PA first-stage current 10 to 40 mA; resistor inductance 0 to 0.5 nH; mixer port return loss 10 to 18 dB
-    - data/corners.yaml (kind placeholder)
+    - the survey's corner table (placeholders)
     - overload, LO, TX, PA supply
   - - Worst case
     - every parameter at its unfavourable end at once (datasheet corner, temperature) and every unknown reflection at its worst phase, in the network cascade, for each check on its own, over 5.6 to 5.9

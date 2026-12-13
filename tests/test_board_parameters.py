@@ -57,7 +57,8 @@ def test_the_tx_power_figures_py_converts_is_numeric_and_matches_the_sheet():
     """analysis/30_requirements/figures.py takes the typical TX power from the RF-chain record, never from
     the prose value cell of BP-01 (which also carries the worst case), so a rewording cannot break the build."""
     import json
-    typ = json.loads((ROOT / "analysis" / "33_rf_chain" / "tx.json").read_text())["three_cases"]["typical"]["sma_dbm"]
+    # the typical of record is the survey cascade's (the PA on its S-parameter file), not the matched dB cascade's tx.json
+    typ = json.loads((ROOT / "analysis" / "33_rf_chain" / "sim" / "survey_cascade.json").read_text())["summary"]["tx_typ_5p8_dbm"]
     assert isinstance(typ, (int, float)) and not isinstance(typ, bool)
     r = {x[0]: x for x in rows()}
     assert r["BP-01"][2].startswith(f"{typ:.1f} typical")
@@ -69,7 +70,7 @@ def test_sheet_agrees_with_the_requirements_and_limits():
     lims = lm.load("default")
     ts = tg.load("default")
     r = {x[0]: x for x in rows()}
-    assert r["BP-01"][2].startswith("24.4 typical (+-0.5)")                                          # rf-01 typical, against tx_power_dbm 24.4
+    assert r["BP-01"][2].startswith("23.6 typical")                  # the survey cascade's typical of record (ana-03 audit), against tx_power_dbm 24.4
     assert lm.value(lims, "tx_power_min_dbm") == tg.value(ts, "tx_power_dbm") == 24.4
     assert r["BP-03"][2] == "5.60 to 5.90"
     assert r["BP-04"][2].startswith("300 MHz; 0.4996")

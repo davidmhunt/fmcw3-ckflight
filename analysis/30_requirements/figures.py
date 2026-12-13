@@ -202,7 +202,8 @@ def main():
         die("plain.yaml and docs/requirements.md must carry the same REQ-01 to REQ-10")
     bp = {r[0]: r for r in md_rows(BP_MD, "BP-")}
     # BP-01's value cell is prose (typical and worst case); the number comes from the RF-chain record it cites
-    tx_typ_dbm = float(json.loads((REPO / "analysis" / "33_rf_chain" / "tx.json").read_text())["three_cases"]["typical"]["sma_dbm"])
+    # (the typical of record: the RF chain's survey cascade over REQ-01, the PA on its S-parameter file; not the matched dB cascade)
+    tx_typ_dbm = float(json.loads((REPO / "analysis" / "33_rf_chain" / "sim" / "survey_cascade.json").read_text())["summary"]["tx_typ_5p8_dbm"])
     grouped = [i for g in P["sheet_groups"] for i in g["rows"]]
     if sorted(grouped) != sorted(bp) or sorted(P["sheet_labels"]) != sorted(bp):
         die("plain.yaml sheet_groups and sheet_labels must cover every row of docs/board-parameters.md once")

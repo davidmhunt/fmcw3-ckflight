@@ -1144,9 +1144,13 @@ def test_deck_and_writeup_verdicts_follow_the_worst_case_margin_sign():
     deck = yaml.safe_load((DIR / "deck.yaml").read_text())["slides"]
     text = (DIR / "deck.yaml").read_text()
     wu = (DIR / "writeup.md").read_text()
-    m_pll = lp["pll"]["three_cases"]["worst_local"]["margin_db"]
-    m_lo = lp["lo"]["three_cases"]["worst_local"]["margin_db"]
-    m_tx = txj["three_cases"]["worst_local"]["margin_db"]
+    # the headlines of record are the survey's network cascade (judged over REQ-01), against the limits of the stage table and the
+    # TX requirement: PLL pin minimum, mixer LO minimum (stages.csv) and the requirement (tx.json inputs)
+    sv = json.loads((DIR / "sim" / "survey_cascade.json").read_text())["summary"]
+    lim = {r["stage_id"]: r for r in csv.DictReader((DIR / "stages.csv").open())}
+    m_pll = sv["pll_low_local_min_dbm"] - f(lim["pll"]["min_in_dbm"])
+    m_lo = sv["lo_low_local_min_dbm"] - f(lim["mixer_lo"]["min_in_dbm"])
+    m_tx = sv["tx_low_local_min_dbm"] - txj["inputs"]["requirement_dbm"]
     word = lambda m: "Gap" if m < 0 else ("Marginal" if m < 3 else "Meets")  # noqa: E731
     item = lambda start: next(s for s in deck if str(s.get("title", "")).startswith(start))  # noqa: E731
     assert item("The open PLL arm")["pills"] == [f"Result: {word(m_pll) if m_pll < 0 else 'Decision needed'}"]
@@ -1170,5 +1174,8 @@ def test_deck_and_writeup_verdicts_follow_the_worst_case_margin_sign():
     # the findings row says the same
     reg = {x["id"]: x for x in yaml.safe_load((ROOT / "analysis" / "30_requirements" / "findings_register.yaml").read_text())["findings"]}
     ev = " ".join(reg["R5"]["evidence"].split())
-    assert ("under the minimum at the worst case" in ev) == (m_pll < 0)
-    assert ("within the +-0.7 dB uncertainty" in ev) == (abs(m_pll) < 0.7)
+    # R5's evidence still quotes the matched dB cascade (the second method: its "Amended" tail adds the survey's star figures), so it
+    # is held to that cascade's worst-case margin until the register restates it from the survey
+    m_pll_db = lp["pll"]["three_cases"]["worst_local"]["margin_db"]
+    assert ("under the minimum at the worst case" in ev) == (m_pll_db < 0)
+    assert ("within the +-0.7 dB uncertainty" in ev) == (abs(m_pll_db) < 0.7)

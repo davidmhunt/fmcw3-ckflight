@@ -28,14 +28,12 @@ slides:
     - Hold the requirements as they stand; the analyses now check the board against them, and their change list closes the gaps.
   sources: docs/requirements.md (open items); docs/design-review-decks.md
 - layout: summary
-  title: 'Bottom line: 3 gaps and 1 thin margin today'
+  title: 'Bottom line: 4 gaps and 0 thin margin today'
   val_w: 10.0
   size: 14
   rows:
-  - - Gap (3)
-    - 2 IF band; 3 Output rate; 10 Band-limited decimation filter in the FPGA. The board as built falls short; the IF chain values and the firmware filter change.
-  - - Marginal (1)
-    - 4 TX power. Meets at the typical case only; the worst case is probably short.
+  - - Gap (4)
+    - 2 IF band; 3 Output rate; 4 TX power; 10 Band-limited decimation filter in the FPGA. The board as built falls short; the IF chain values and the firmware filter change.
   - - Meets (1)
     - 1 Band. Meets on paper; the analyses confirm it over temperature.
   - - Not checked yet (6)
@@ -89,9 +87,9 @@ slides:
       small: ana-04, ana-07
   - n: 4
     title: 'TX power: at least 24.4 dBm at the SMA'
-    why: 'Typical chain gives 24.43 dBm: a margin of 0.03 dB'
+    why: 'Typical chain gives 23.64 dBm: a margin of -0.76 dB'
     boards: Requirement
-    change: Meets, thin margin
+    change: Gap
     bought:
       text: RF chain levels analysis
       small: ana-03, ana-01
@@ -289,7 +287,7 @@ slides:
   title: 'TX power: 24.4 dBm at the SMA'
   pills:
   - Requirement
-  - 'Board today: Meets, thin margin'
+  - 'Board today: Gap'
   tag: Requirement 4
   rows:
   - - Requirement
@@ -297,7 +295,8 @@ slides:
   - - Why
     - You lowered it from 25 dBm to ease the requirement.
   - - Board today
-    - 'Meets: the typical chain gives 24.43 dBm, a margin of 0.03 dB. The corners run 18.93 to 28.43 dBm and the PA vendor file gives 23.2 to 23.4 dBm, so the worst case is probably short.'
+    - 'Gap: the typical chain, on the power amplifier''s vendor S-parameter file, gives 23.64 dBm, a margin of -0.76 dB (24.7 dBm on the table gain). The corners run 18.3 to 29.3 at 25 C; 15.4 to 30.2 over
+      temperature; 7.0 low with every reflection at its worst phase dBm, so the worst case is short.'
   - - What it takes
     - A smaller pad before the PA, a different PA drive, or accept the shortfall.
   - - How it is checked
@@ -455,7 +454,7 @@ slides:
   figure: nf_filter.png
   caption: 'Receive noise figure to the ADC output: today''s filter and a band-limited one.'
 - layout: table
-  title: 'Requirement 11: transmit and chirp parameters'
+  title: 'Requirement 11: TX and chirp parameters'
   table: sheet_tx.csv
   widths:
   - 3.9
@@ -533,7 +532,7 @@ slides:
       firmware or script: lilac
       measure or record: neutral
       closed: good
-  note: 'The register has 59 findings: 56 open, 3 closed by the LTC2292 decision of 2026-12-03. These are the ones with a part, value or layout change on the table.'
+  note: 'The register has 84 findings: 81 open, 3 closed by the LTC2292 decision of 2026-12-03. These are the ones with a part, value or layout change on the table.'
   sources: docs/findings.md (rendered from analysis/30_requirements/findings_register.yaml)
 - layout: table
   title: Findings that may change the board
