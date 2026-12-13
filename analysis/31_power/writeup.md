@@ -2,6 +2,48 @@
 title: "Power tree of the FMCW3 2-RX radar board: rail loads, bucks, regulators, heating and the 12 V input"
 ---
 
+# Survey
+
+The survey comes first (`docs/goals/analysis.md`, "Survey first, then deep dives"): every converter, regulator, inductor,
+bead, capacitor group, divider, enable network, protection part, connector and every rail at every load, read from the
+netlist, in one row of `coverage.yaml`, each with its method, its typical and worst result with the corner, its limit or
+reference and its status. The subject is the power sheet, every supply rail on every sheet with its bead-filtered
+branches, and every part with a pin on one of them. {{fact:survey_parts}} parts and {{fact:survey_nets}} nets are in
+{{fact:survey_rows}} rows; {{fact:survey_excluded}} items are excluded (ground test points, parts not fitted, no-connect
+pins). {{fact:survey_simulated}} rows are simulated, {{fact:survey_behavioural}} behavioural, {{fact:survey_calculated}}
+calculated, {{fact:survey_datasheet}} judged from the datasheet and {{fact:survey_not_evaluated}} not evaluated;
+{{fact:survey_flagged}} rows are flagged.
+
+The survey's models are LTspice circuits, each a netlist and a schematic drawn with wires (`sim/sv_*.cir` and `.asc`,
+written by `survey_circuits.py`, run by `survey_ltspice.py`): the three LMR51420 bucks as a behavioural peak-current-mode
+loop (its error-amplifier network fitted to the sheet's Figure 9-6 load step, and checked first on the sheet's own designs)
+for loop gain and load step at the typical and worst corners; the three bucks switching together on the shared 12 V node
+with every 12 V capacitor and the bead FB11 (TDK's model), for the ripple of the node, the RMS current of each capacitor and
+the start-up; the hot plug of the whole input network over the assumed cables; and each linear regulator with its real
+output network (the LD39200's loop fitted to its Figure 20 stability plot, the LP5907 and TPS7A4901 to their sheets' load
+steps), for loop gain against the capacitors' ESR, load step and the output at the lowest input. `survey.py` collects every
+row's number into `sim/survey.json`. The rest of the rows take the committed results of the older evaluations (rail
+voltage at every supply pin, buck on-time and peak current, thermal, temperature audit). Every factor varied, and every
+placeholder, is a row of the one corner table below. The headline numbers of the sections after this one are the
+analysis of record until the deep dives the survey's flags lead to reconcile them with the survey's models.
+
+{{table:coverage_counts.csv}}
+
+{{table:coverage_excluded.csv}}
+
+{{table:coverage.csv}}
+
+## What the survey flags
+
+{{table:coverage_flags.csv}}
+
+## The corner table
+
+{{fact:survey_corners}} factors: each with its range, its source (a sheet and page, or "assumed" for a placeholder) and the
+rows it moves.
+
+{{table:survey_corners.csv}}
+
 # 1. Summary
 
 This report checks the power tree of the 2-RX board (`kicad/`) against the requirements of 12 V +/-5 %

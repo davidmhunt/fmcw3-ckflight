@@ -757,6 +757,8 @@ def deck():
         ["Evaluations", [f"{i}. {n}: {w}." for i, (n, w) in enumerate(EVALS, 1)]],
         ["Reading order", "How it was checked, the methods one by one, then the results and the decisions asked of you."]],
         "sources": "analysis/31_power (runbook); docs/design-review-decks.md"})
+    for key, s in survey_slides():      # the Survey section follows the purpose (ana-01 audit; docs/design-review-decks.md)
+        add(key, s)
     add("method", {"layout": "method", "title": "How it was checked", "steps": [
         {"head": "Read the board", "lines": ["Part values and nets from today's netlist", "Current per part, typical and maximum, with its datasheet page",
                                              "Limits from the requirements and the datasheets"]},
@@ -981,8 +983,55 @@ def deck():
     return out
 
 
+def survey_slides():
+    """The Survey section (coverage.yaml) as the deckkit decks draw it: tools/deckkit.Builder.survey_section, run on a small
+    stand-in for the Builder because this deck is written here, not from a review.yaml (ana-01 audit, survey stage 1). The
+    row texts are the file's own words (no fact check of the numbers in them: they are values and pages of the netlist and
+    the sheets, as in the rest of this deck)."""
+    import coverage as cov  # noqa: PLC0415
+    import deckkit  # noqa: PLC0415
+
+    class Stand:
+        evals = []
+
+        def __init__(self):
+            self.adir, self.slides, self.where = HERE, [], ""
+            self.survey = cov.evaluate(HERE, facts={k: str(v) for k, v in F.items()})
+            self.table_slides = types.MethodType(deckkit.Builder.table_slides, self)
+
+        def add(self, key, s):
+            self.slides.append((key, s))
+
+        def t(self, text, where=""):
+            return "" if text is None else str(text)
+
+        def _num_text(self, n):
+            return "" if n is None else n.text
+
+    st = Stand()
+    deckkit.Builder.survey_section(st)
+    # deckkit lists every flagged row's finding or model on the Sources line; with 40-odd flagged rows that line overflows
+    # its box, so the flag slides name the file that holds them instead
+    for key, s in st.slides:
+        if key.startswith("survey_flags"):
+            s["sources"] = ("analysis/31_power/coverage.yaml (each row's finding or deep dive); tools/coverage.py; "
+                            "analysis/30_requirements/findings_register.yaml")
+    return st.slides
+
+
+def survey_facts():
+    """The survey's facts and build/coverage*.csv for the writeup, and the corner table (build/survey_corners.csv)."""
+    import coverage as cov  # noqa: PLC0415
+    F.update(cov.for_writeup(HERE, {k: str(v) for k, v in F.items()}))
+    sv = J("survey.json")
+    write("survey_corners.csv", ["Factor", "Range (typical and worst)", "Source", "Used in"],
+          [[c["parameter"], c["range"], c["source"], c["used_in"]] for c in sv["corners"]])
+    F["survey_corners"] = len(sv["corners"])
+
+
 def main():
     BUILD.mkdir(exist_ok=True)
+    survey_facts()
     C = types.SimpleNamespace(**globals())
     charts.chart_pa(C, BUILD / "pa.png"), charts.chart_ontime(C, BUILD / "ontime.png"), charts.chart_ripple(C, BUILD / "ripple.png")
     charts.chart_headroom(C, BUILD / "headroom.png"), charts.chart_caps(C, BUILD / "caps.png"), charts.chart_hotplug(C, BUILD / "hotplug.png")

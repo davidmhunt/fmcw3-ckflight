@@ -6,6 +6,72 @@ models; one circuit (the 12 V hot plug) also committed as a SPICE netlist and LT
 this folder) and the power part of `analysis/16_adc_2rx` (a note in its README; its files stay because other analyses read
 them).
 
+## What this answers
+
+Does every part of the power tree stay inside its limits, typical and at the worst case: the load on every rail, each
+buck's loop, on-time, inductor and output, each linear regulator's headroom, loop and load step, the voltage at every
+supply pin of every load, the heating of the hot parts and the ratings of every BOM line, and what the 12 V input survives
+(ripple of the shared node, hot plug). The answer to each is a row of `coverage.yaml`; the deck and the writeup open with
+them.
+
+## Survey
+
+`coverage.yaml` (`survey: normal`; ana-01 audit, survey stage 1) puts every item of the subject in one row: the power
+sheet, every supply rail net on every sheet with its bead-filtered branches, and every part with a pin on one of them.
+`./run --native python3 tools/coverage.py analysis/31_power --show` prints the rows with their status, `--flagged` only the
+flagged ones, `--missing` the items in no row (none), `--check` exits 1 on an error. Each row's number is a key of
+`sim/survey.json`, written by `survey.py` from the LTspice results of the survey circuits and the committed results of the
+older evaluations; `sim/survey.json#corners` is the one corner table (every factor varied and every placeholder, with its
+range and source). The survey circuits:
+
+```
+./run python3 analysis/31_power/survey_circuits.py --check
+./run python3 analysis/31_power/survey_circuits.py --fit
+./run --sim-batch python3 -u analysis/31_power/survey_ltspice.py ltspice analysis/31_power/build/survey_ltspice
+./run python3 analysis/31_power/survey_ltspice.py collect analysis/31_power/build/survey_ltspice
+./run python3 analysis/31_power/survey.py --check
+./run python3 analysis/31_power/survey.py --thermal-note
+```
+
+In order: the circuits `sim/sv_*` (no flag writes them, `--check` compares); `--fit` refits `sim/survey_fit.json` from the
+sheets' figures, then writes the circuits; the LTspice run (`--skip=NAME` leaves one circuit out); `collect` writes
+`sim/survey_ltspice.json`; `survey.py` writes `sim/survey.json` (no flag) or compares (`--check`); `--thermal-note` prints
+the board rise with a film coefficient that depends on temperature (notes only, nothing written).
+
+The LTspice run takes a few minutes (the switching board circuit most of it); its results are cached by the circuits' hash.
+Open any circuit with `./run --sim-gui ltspice analysis/31_power/sim/<name>.asc`. What to plot and what to expect (the
+numbers are `sim/survey_ltspice.json`):
+
+| Circuit | Plot | Expect |
+|---|---|---|
+| `sim/sv_buck_anchor_loop` (the sheet's 500 kHz design and two Table 9-2 rows) | `-V(out)/V(fbx)`, Bode | step 1: crossover 12 kHz, phase margin 45 deg; steps 2, 3: 62 and 57 deg |
+| `sim/sv_buck_anchor_step` (Figure 9-6) | `V(out)` around t1, t2 | about 216 mV over and under for the 1 A step (sheet 236 / 226 mV) |
+| `sim/sv_buck_u17_loop`, `_u18_`, `_u19_` (8 corners each) | `-V(out)/V(fbx)` | step 1 (typical): 22, 23, 25 deg at about 13 kHz; worst step: -38, 2, -0 deg |
+| `sim/sv_buck_u17_step`, `_u18_`, `_u19_` | `V(out)` at the load step | typical dips 34, 164, 90 mV; U17's worst corner oscillates (unstable loop) |
+| `sim/sv_board_12v` (3 steps: one node; trace; staggered clocks) | `V(n12)` .. `V(n21)`, `I(C60)` .. `I(C89)` | node ripple 25 mV p-p (step 1), up to 105 mV at U21's input (step 2); C62 0.36 A RMS |
+| `sim/sv_hotplug_fb11` (9 cables) | `V(con)`, `V(n12)`, `I(Lcable)` | central (1 uH, 0.1 ohm): 39 V at C64, 33 V on the rail, 48 A; worst 47 V, 74 A |
+| `sim/sv_ldo_u22_loop` .. `_u25_` | `-V(out)/V(fbx)` | phase margin -4, 1, 0, 2 to 4 deg (at the edge of Figure 20's stable area) |
+| `sim/sv_ldo_u20_loop`, `_u39_`, `_u21_` | `-V(out)/V(fbx)` | 87 to 88, 75, 46 to 55 deg |
+| `sim/sv_ldo_*_step` | `V(out)` at the load step | U22 511 mV, U25 340 mV (ringing), U23 62 mV, U24 23 mV, U20 6 mV, U39 3 mV |
+
+## Evaluation map
+
+| Row group of coverage.yaml | Evaluation (script) | Result file |
+|---|---|---|
+| Buck loops (`u17_loop` ..), output capacitors, start-up | `survey_circuits.py`, `survey_ltspice.py` | `sim/survey_ltspice.json` -> `sim/survey.json` |
+| Buck on-time, inductor peak | `bucks.py` | `sim/bucks.json` |
+| 12 V hot plug, input capacitors, FB11, jack | `survey_circuits.py` (`sim/sv_hotplug_fb11`, `sim/sv_board_12v`) | `sim/survey_ltspice.json` |
+| Regulator headroom | `survey.py` (Ron dropout) from `regulators.py` | `sim/survey.json#headroom` |
+| Regulator loops and load steps | `survey_circuits.py` (`sim/sv_ldo_*`) | `sim/survey_ltspice.json` |
+| Every rail and every load's supply pin | `rail_voltage.py` | `sim/rail_voltage.json` |
+| PA junction, LED resistors, beads | `thermal.py`, `temperature_audit.py` | `sim/thermal.json`, `temperature_audit.csv` |
+
+## Read in this order
+
+The writeup's Survey section and its flags; then `coverage.yaml` beside `sim/survey.json`; then the evaluation of a flagged
+row (the table above); then the older sections of the writeup, which stay the analysis of record until the deep dives
+reconcile them with the survey's models.
+
 ## Rebuild everything
 
 ```
@@ -86,6 +152,22 @@ netlists integrated again in Python). `tests/test_power_methods.py` checks the g
 tests that exist, and that the waveforms peak where the model does.
 
 ## Simulations and models
+
+The survey circuits (ana-01 audit; section "Survey" above), each a netlist and a schematic drawn with wires, written by
+`survey_circuits.py`: `sim/sv_board_12v.cir`, `sim/sv_board_12v.asc`; `sim/sv_hotplug_fb11.cir`, `sim/sv_hotplug_fb11.asc`;
+`sim/sv_buck_anchor_loop.cir`, `sim/sv_buck_anchor_loop.asc`, `sim/sv_buck_anchor_step.cir`, `sim/sv_buck_anchor_step.asc`;
+`sim/sv_buck_u17_loop.cir`, `sim/sv_buck_u17_loop.asc`, `sim/sv_buck_u17_step.cir`, `sim/sv_buck_u17_step.asc`;
+`sim/sv_buck_u18_loop.cir`, `sim/sv_buck_u18_loop.asc`, `sim/sv_buck_u18_step.cir`, `sim/sv_buck_u18_step.asc`;
+`sim/sv_buck_u19_loop.cir`, `sim/sv_buck_u19_loop.asc`, `sim/sv_buck_u19_step.cir`, `sim/sv_buck_u19_step.asc`;
+`sim/sv_ldo_u20_loop.cir`, `sim/sv_ldo_u20_loop.asc`, `sim/sv_ldo_u20_step.cir`, `sim/sv_ldo_u20_step.asc`;
+`sim/sv_ldo_u21_loop.cir`, `sim/sv_ldo_u21_loop.asc`, `sim/sv_ldo_u21_step.cir`, `sim/sv_ldo_u21_step.asc`;
+`sim/sv_ldo_u22_loop.cir`, `sim/sv_ldo_u22_loop.asc`, `sim/sv_ldo_u22_step.cir`, `sim/sv_ldo_u22_step.asc`;
+`sim/sv_ldo_u23_loop.cir`, `sim/sv_ldo_u23_loop.asc`, `sim/sv_ldo_u23_step.cir`, `sim/sv_ldo_u23_step.asc`;
+`sim/sv_ldo_u24_loop.cir`, `sim/sv_ldo_u24_loop.asc`, `sim/sv_ldo_u24_step.cir`, `sim/sv_ldo_u24_step.asc`;
+`sim/sv_ldo_u25_loop.cir`, `sim/sv_ldo_u25_loop.asc`, `sim/sv_ldo_u25_step.cir`, `sim/sv_ldo_u25_step.asc`;
+`sim/sv_ldo_u39_loop.cir`, `sim/sv_ldo_u39_loop.asc`, `sim/sv_ldo_u39_step.cir`, `sim/sv_ldo_u39_step.asc`. The custom symbols are
+`sim/sv_B.asy` (a behavioural source) and `sim/sv_X_MPZ2012S101AT000_p.asy` (FB11, TDK's model, `.include`d from
+`datasheets/files/tdk/mpz2012s101at000_p.mod`, not copied here).
 
 Each step is a Python model. The one simulated circuit, the hot plug of the 12 V input (step 10), is also committed as a
 SPICE netlist and an LTspice schematic (`sim/hotplug_jack.cir`, `.asc`, `sim/hotplug_input.cir`, `.asc`), written by
