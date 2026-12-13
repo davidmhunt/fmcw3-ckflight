@@ -225,10 +225,14 @@ def test_ana_02_ends_p3_confirmed_and_raises_p23_to_p25():
     import json
     sf = {k: v["value"] for k, v in json.loads((ROOT / "analysis/32_sequencing/sim/facts.json").read_text()).items()}
     assert BY["P3"]["status"] == "confirmed" and "ana-02" in BY["P3"]["evidence"]
-    hand = "%.1f / %.1f / %.1f" % (sf["u23_t90_local_worst_fast_ms"], sf["u23_t90_typ_ms"], sf["u23_t90_local_worst_slow_ms"])
-    assert hand == "11.1 / 42.9 / 60.3" and hand in BY["P3"]["evidence"] and "C97" in BY["P3"]["options"]
-    ramp = "%.1f (a bound) to %.1f ms" % (sf["ramp_1v8_none_lo_ms"], sf["ramp_1v8_none_hi_ms"])
-    assert ramp in BY["P3"]["evidence"] and "%.0f %% over" % sf["ramp_1v8_none_over_pct"] in BY["P3"]["evidence"]
+    # one value per quantity: the hand times and the ramp at the parts' rated temperature (the local typical board); the
+    # local-worst board's, above the dividers' rating, is one labelled clause
+    hand = "%.1f / %.1f / %.1f" % (sf["u23_t90_local_typ_fast_ms"], sf["u23_t90_typ_ms"], sf["u23_t90_local_typ_slow_ms"])
+    assert hand == "11.3 / 42.9 / 58.7" and hand in BY["P3"]["evidence"] and "C97" in BY["P3"]["options"]
+    sv = json.loads((ROOT / "analysis/32_sequencing/sim/survey.json").read_text())["rows"]["t7_1v8"]
+    ramp = "%.1f (a bound) to %.1f ms" % (sv["fast"]["worst"], sv["worst"])
+    assert ramp in BY["P3"]["evidence"] and "%.0f %% over" % (100 * (sv["worst"] / 50.0 - 1)) in BY["P3"]["evidence"]
+    assert "%.1f ms only on the local-worst board" % sf["ramp_1v8_none_hi_ms"] in BY["P3"]["evidence"]
     assert "%.3f to %.3f ms" % (sf["ramp_3v3d_none_lo_ms"], sf["ramp_3v3d_none_hi_ms"]) in BY["P23"]["evidence"]
     assert "up to %.1f ms" % sf["off_1v8_after_1v0_none_ms"] in BY["P25"]["evidence"]
     assert "%.2f V against 2.625 V" % sf["vcco_minus_vccaux_max_none_v"] in BY["P25"]["evidence"]

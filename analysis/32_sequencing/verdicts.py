@@ -243,6 +243,9 @@ def facts() -> dict:
     for c, d in u23["t90_by_case_s"].items():
         put("u23_t90_%s_fast_ms" % c, d["fast"] * 1e3, "ms", "startup.adj_corners, every sign combination, case " + c)
         put("u23_t90_%s_slow_ms" % c, d["slow"] * 1e3, "ms", "startup.adj_corners, every sign combination, case " + c)
+    for e in ("fast", "slow"):          # the rated-temperature (local typical) board, the headline's by-hand time constants
+        c = u23["by_case"]["local_typ"][e]
+        put("u23_tau_local_typ_%s_ms" % e, c["r1"] * c["c"] * 1e3, "ms", "startup.adj_corners, case local_typ: R1 x CBYP")
     put("c97_max_nF", u23["cbyp"]["max_f"] * 1e9, "nF", "startup.cap_record: nominal + tolerance")
     put("c97_min_nF", u23["cbyp"]["min_f"] * 1e9, "nF", "startup.cap_record: bounded DC-bias loss")
     m = tm["u51_margin"]
@@ -251,6 +254,9 @@ def facts() -> dict:
         put("u51_margin_%s_mv" % c, x["margin_mv"], "mV", "timing.u51_margin, with IADJ 100 nA")
         put("u51_margin_%s_no_iadj_mv" % c, x["margin_no_iadj_mv"], "mV", "timing.u51_margin, IADJ 0")
         put("v1v8_final_min_%s_v" % c, x["vf_min_v"], "V", "startup.adj_corners vf_min")
+    # the typical board: nominal parts at 25 C, IADJ zero (startup.adj_corners typ), against the same release level
+    put("v1v8_final_typ_v", u23["vf_typ_v"], "V", "startup_inputs.json ldo_adj U23 vf_typ_v (nominal parts, 25 C, IADJ 0)")
+    put("u51_margin_typ_mv", (u23["vf_typ_v"] - m["release_max_v"]) * 1e3, "mV", "v1v8_final_typ_v less u51_release_max_v")
     r3 = tm["ramp_3v3d"]["cases"]
     put("ramp_3v3d_hand_typ_ms", r3["typ"]["ramp_ms"], "ms", "timing.ramp_3v3d: Figure 23 typical, ISC 3.5 A typical")
     put("ramp_3v3d_hand_max_pon_ms", r3["max_pon"]["ramp_ms"], "ms", "timing.ramp_3v3d: C max, power-on currents")

@@ -3314,6 +3314,16 @@
   "unit": "ms",
   "value": 42.89742695892386
  },
+ "u23_tau_local_typ_fast_ms": {
+  "source": "startup.adj_corners, case local_typ: R1 x CBYP",
+  "unit": "ms",
+  "value": 7.388659259681869
+ },
+ "u23_tau_local_typ_slow_ms": {
+  "source": "startup.adj_corners, case local_typ: R1 x CBYP",
+  "unit": "ms",
+  "value": 25.303813664580005
+ },
  "u39_back_v": {
   "source": "sim/uncovered.json: 3V0 inside 3V8 + 0.3 V",
   "unit": "V",
@@ -3373,6 +3383,11 @@
   "source": "timing.u51_margin, IADJ 0",
   "unit": "mV",
   "value": 1.326757639188214
+ },
+ "u51_margin_typ_mv": {
+  "source": "v1v8_final_typ_v less u51_release_max_v",
+  "unit": "mV",
+  "value": 96.79834893048178
  },
  "u51_release_chosen_hi_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
@@ -3443,6 +3458,11 @@
   "source": "startup.adj_corners vf_min",
   "unit": "V",
   "value": 1.7338771289391877
+ },
+ "v1v8_final_typ_v": {
+  "source": "startup_inputs.json ldo_adj U23 vf_typ_v (nominal parts, 25 C, IADJ 0)",
+  "unit": "V",
+  "value": 1.8342245989304813
  },
  "vcco_minus_vccaux_max_chosen_v": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
