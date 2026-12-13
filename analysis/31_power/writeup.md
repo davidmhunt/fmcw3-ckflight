@@ -135,9 +135,8 @@ Adding capacitance at U21 (the fitted 10 uF 25 V X5R 0805 part):
 
 The board is a copper plate of its own area that loses heat on both faces; every hot part is a source on the same plate, so
 the board's own heating, its neighbours' hot spots, its own spreading and its package path add up. The ambient is
-{{fact:t_hot}} C (goal {{fact:t_hot_goal}} C), the film coefficient {{fact:h_main}} W/m^2 K.
-
-![Junction temperature of every hot part at the required ambient](build/tj.png){width=70%}
+{{fact:t_hot}} C (goal {{fact:t_hot_goal}} C), the film coefficient {{fact:h_main}} W/m^2 K. The table gives the junction temperature of every hot part at the required ambient (the
+chart of it was dropped from the deck in ana-12; the table is the same data):
 
 {{table:thermal.csv}}
 
