@@ -53,6 +53,18 @@ def test_seeded_values_are_provisional_and_estimates_are_marked():
     assert r["BP-06"][2].startswith("open") and r["BP-07"][2].startswith("open") and r["BP-17"][2].startswith("open")
 
 
+def test_the_tx_power_figures_py_converts_is_numeric_and_matches_the_sheet():
+    """analysis/30_requirements/figures.py takes the typical TX power from the RF-chain record, never from
+    the prose value cell of BP-01 (which also carries the worst case), so a rewording cannot break the build."""
+    import json
+    typ = json.loads((ROOT / "analysis" / "33_rf_chain" / "tx.json").read_text())["three_cases"]["typical"]["sma_dbm"]
+    assert isinstance(typ, (int, float)) and not isinstance(typ, bool)
+    r = {x[0]: x for x in rows()}
+    assert r["BP-01"][2].startswith(f"{typ:.1f} typical")
+    src = (ROOT / "analysis" / "30_requirements" / "figures.py").read_text()
+    assert "float(bp[" not in src                       # no number is parsed out of a sheet value cell
+
+
 def test_sheet_agrees_with_the_requirements_and_limits():
     lims = lm.load("default")
     ts = tg.load("default")

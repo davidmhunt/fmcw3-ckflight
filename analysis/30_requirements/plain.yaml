@@ -261,7 +261,7 @@ slides:
 
 # Columns of the board parameter sheet slides, by group of parameter rows (docs/board-parameters.md).
 sheet_groups:
-  - {key: tx, short: "transmit and chirp", title: "Board parameters: transmit and chirp", rows: [BP-01, BP-02, BP-03, BP-04, BP-05, BP-06, BP-07, BP-08]}
+  - {key: tx, short: "TX and chirp", title: "Board parameters: transmit and chirp", rows: [BP-01, BP-02, BP-03, BP-04, BP-05, BP-06, BP-07, BP-08]}
   - {key: rxn, short: "receive noise", title: "Board parameters: receive noise", rows: [BP-09, BP-10, BP-11, BP-12, BP-13, BP-14, BP-15, BP-16, BP-17]}
   - {key: rxl, short: "receive level", title: "Board parameters: receive levels", rows: [BP-22, BP-23, BP-24, BP-25, BP-26]}
   - {key: ifs, short: "IF, sampling and power", title: "Board parameters: IF, sampling and power", rows: [BP-18, BP-19, BP-20, BP-21, BP-27, BP-28]}

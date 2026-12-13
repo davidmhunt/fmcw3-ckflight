@@ -201,6 +201,8 @@ def main():
     if len(reqs) != 11 or set(reqs) != set(P["requirements"]):
         die("plain.yaml and docs/requirements.md must carry the same REQ-01 to REQ-10")
     bp = {r[0]: r for r in md_rows(BP_MD, "BP-")}
+    # BP-01's value cell is prose (typical and worst case); the number comes from the RF-chain record it cites
+    tx_typ_dbm = float(json.loads((REPO / "analysis" / "33_rf_chain" / "tx.json").read_text())["three_cases"]["typical"]["sma_dbm"])
     grouped = [i for g in P["sheet_groups"] for i in g["rows"]]
     if sorted(grouped) != sorted(bp) or sorted(P["sheet_labels"]) != sorted(bp):
         die("plain.yaml sheet_groups and sheet_labels must cover every row of docs/board-parameters.md once")
@@ -260,8 +262,8 @@ def main():
         "range_per_ms_goal": lm.value(lims, "range_per_ms_at_if_max_m", True), "prf": lm.value(lims, "prf_min_any_beam_hz"),
         "if_hi_khz": p_if["hi3"] / 1e3, "if_db2": abs(p_if["db2"]), "flat_db": lm.value(lims, "if_flatness_db"),
         "out_msps": rate_today, "stream_ceil": ceil, "fir_khz": cap["if_edges"]["2rx"]["fir_3db_hz"] / 1e3,
-        "tx_req": tv("tx_power_dbm"), "tx_mw": 10 ** (tv("tx_power_dbm") / 10), "tx_typ": bp["BP-01"][2],
-        "tx_margin": float(bp["BP-01"][2]) - tv("tx_power_dbm"), "tx_corners": corners,
+        "tx_req": tv("tx_power_dbm"), "tx_mw": 10 ** (tv("tx_power_dbm") / 10), "tx_typ": f"{tx_typ_dbm:.2f}",
+        "tx_margin": tx_typ_dbm - tv("tx_power_dbm"), "tx_corners": corners,
         "nf_gain": nf["as_built_ltc2292"] - nf["ideal_ltc2292"],
         "stop_mhz": lm.value(lims, "alias_stopband_edge_hz") / 1e6, "rej": lm.value(lims, "alias_rejection_db"),
         "ism_in_mhz": cap["regulatory"]["sweeps"]["target"]["inside_ism_hz"] / 1e6,
