@@ -74,7 +74,7 @@ slides:
   - 'Drawn from the netlist''s chain: levels in dBm, typical with the datasheet range; the numbers are the rows of the bottom line (slide 35), coloured by status.'
   sources: analysis/33_rf_chain/stages.csv, levels.csv, tx.json, overload.json, rx_path.json; chain.yaml (checked against kicad/fmcw3.kicad_sch)
 - layout: table
-  title: 'Corners: what varies, its range and the worst case'
+  title: 'Corners: what varies and the worst case'
   size: 12
   max_h: 5.3
   head:
