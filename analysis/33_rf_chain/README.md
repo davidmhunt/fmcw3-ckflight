@@ -170,7 +170,7 @@ The command of each evaluation on its own (each takes `--show`, `--check`, `--se
 ./run --native uv run python analysis/33_rf_chain/rx_path.py --show           # 4. gain, noise figure, the mixer DC point
 ./run --native uv run python analysis/33_rf_chain/overload.py --show          # 5. leakage against every stage, ESD options
 ./run --native uv run python analysis/33_rf_chain/tx.py --show                # 6. TX power in six cases, harmonics, pin 9
-./run --native python3 analysis/33_rf_chain/survey_cascade.py --show          # S1. the cascade's summary over the judged band
+./run --native python3 analysis/33_rf_chain/survey_cascade.py --show          # S1. summary of the cascade over the judged band
 ./run --native python3 analysis/33_rf_chain/coupler_lines.py --show           # S3. Z1 by the 2D solve beside openEMS
 ```
 
