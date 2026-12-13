@@ -69,6 +69,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
+import datasheet as _DS  # noqa: E402  (the sheet figures defined once: tests/test_power_constants.py)
 import survey_spice as SP  # noqa: E402
 
 SIM = HERE / "sim"
@@ -608,7 +609,7 @@ def board_desc(comp):
         els["Rc" + tag] = ("comp" + tag, "cc" + tag, "{rc}")
         els["Cc" + tag] = ("cc" + tag, "0", "{cc}")
         els["Cp" + tag] = ("comp" + tag, "0", "{cp}")
-        els["Vclk" + tag] = ("clk" + tag, "0", "PULSE(0 1 {ph%s} 2n 2n %s %s)" % (tag, g(70e-9), g(1 / fsw)))
+        els["Vclk" + tag] = ("clk" + tag, "0", "PULSE(0 1 {ph%s} 2n 2n %s %s)" % (tag, g(_DS.LMR_TON_MIN), g(1 / fsw)))
         els["Vramp" + tag] = ("ramp" + tag, "0", "PULSE(0 %s {ph%s} %s 4n 0 %s)" % (g(se * ASSUMED_LMR["ri"] / fsw), tag, g(1 / fsw - 8e-9), g(1 / fsw)))
         # the latch: q is set by the clock when the error amplifier asks for current (else the cycle is skipped, as the
         # part does at light load), held for the 70 ns blanking (tON_MIN), then reset by the peak-current comparator or the
@@ -697,7 +698,7 @@ LDOS = {"U22": dict(family="LD39200", out="/5V", rt="R43", rb="R44", cff="C96", 
         "U25": dict(family="LD39200", out="/3V3D", rt=None, rb=None, cff=None, vref=0.5),
         "U20": dict(family="LP5907", out="/3V0", rt=None, rb=None, cff=None, vref=LP_STEP["vref"]),
         "U39": dict(family="LP5907", out="/fpga/adc/3V0", rt=None, rb=None, cff=None, vref=LP_STEP["vref"]),
-        "U21": dict(family="TPS7A49", out="/10V", rt="R306", rb="R307", cff="C309", vref=1.185)}
+        "U21": dict(family="TPS7A49", out="/10V", rt="R306", rb="R307", cff="C309", vref=_DS.TPS_VFB)}
 
 
 def ldo_params(ref, fit):

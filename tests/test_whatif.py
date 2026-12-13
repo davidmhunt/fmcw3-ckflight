@@ -124,10 +124,14 @@ def test_a_limit_and_a_target_are_replaced(monkeypatch):
 
 
 def test_h_is_the_film_coefficient_of_the_plate(monkeypatch):
-    code = "import sys; sys.path.insert(0, 'analysis/31_power'); import plate_physics as P; print(P.H_AIR, P.H_JEDEC)"
+    # ana-01 audit: the film coefficient of record is computed for open still air (plate_physics.still_air_h); `--set h=N`
+    # is H_SET, which replaces it; H_AIR is the former fixed 10, kept as a sensitivity point, and does not move
+    code = "import sys; sys.path.insert(0, 'analysis/31_power'); import plate_physics as P; print(P.H_SET, P.H_JEDEC, P.H_AIR)"
     r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True,
                        env={**os.environ, whatif.ENV: json.dumps(dict(sets={"h": "7"}, dir="x", direct=True))})
-    assert r.stdout.split() == ["7.0", "10.0"], r.stderr          # the JEDEC condition does not move with the cooling
+    assert r.stdout.split() == ["7.0", "10.0", "10.0"], r.stderr  # the JEDEC condition does not move with the cooling
+    r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True)
+    assert r.stdout.split()[0] == "None", r.stderr                # no --set: the computed still-air coefficient
 
 
 # ---- the scratch folder, the table and the cache -----------------------------------------------------------------------------

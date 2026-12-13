@@ -33,6 +33,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
+import datasheet as DS  # noqa: E402  (the sheet figures defined once: tests/test_power_constants.py)
+
 SIM = HERE / "sim"
 OUT = SIM / "survey.json"
 
@@ -230,7 +232,7 @@ def build():
         put(low + "_startup", typ=board["vmax_o%s" % tag][0], worst=max(board["vmax_o%s" % tag]),
             lim=vo["hi"], t90_ms=board["t90_o%s" % tag][0] * 1e3,
             ipk_startup_a=max(board["ipk_%s" % tag]))
-        put(b["l"].lower() + "_peak", typ=bc["typ"]["peak_typ_a"], worst=bc[CASE]["peak_max_a"], lim=3.53,
+        put(b["l"].lower() + "_peak", typ=bc["typ"]["peak_typ_a"], worst=bc[CASE]["peak_max_a"], lim=DS.IND_ISAT,
             startup_peak_sim_a=max(board["ipk_%s" % tag]))
         st = lt["sv_buck_%s_step" % low]["steps"]
         rip = board["rip_o%s" % tag]

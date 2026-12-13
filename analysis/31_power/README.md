@@ -42,7 +42,17 @@ range and source). The deep dive of the buck loops (`buck_loop.py`, `sim/buck_lo
 ./run python3 analysis/31_power/survey.py --check
 ./run python3 analysis/31_power/survey.py --thermal-note
 ./run python3 analysis/31_power/buck_loop.py --check
+./run uv run python tools/asc_draw.py --png analysis/31_power/sim/sv_buck_u17_loop.asc -o reports/temp/sv_buck_u17_loop.png
+./run --sim-batch python3 tools/asc_draw.py --readback analysis/31_power/sim/sv_buck_u17_loop.asc analysis/31_power/sim/sv_buck_u17_loop.cir
 ```
+
+The schematics (`sim/sv_*.asc`, `sim/hotplug_*.asc`) are drawn by the shared drawer `tools/asc_draw.py` from the same rows
+as the netlists (`survey_spice.drawing`: N -> start, H -> series, S -> shunt; `hotplug_circuit.drawing`): each row a
+signal path wired left to right, shunts hanging to ground, labels only for ground, a net drawn in two places and the nets
+an expression or a directive names (`V(fb)`, `.meas ... V(con)`). The drawer reads each drawing back and checks it is the
+netlist's circuit before it is written; `--png` draws a picture of one (the first command above, `reports/temp/` holds
+it), and `--readback` has LTspice write its netlist and compares (all 26 the same circuit with LTspice 26.1.1, 2026-12-12).
+The `.cir` files and `sim/*.json` did not change when the drawings moved to the shared drawer (compared before and after).
 
 In order: the circuits `sim/sv_*` (no flag writes them, `--check` compares); `--fit` refits `sim/survey_fit.json` from the
 sheets' figures, then writes the circuits; the LTspice run (`--skip=NAME` leaves one circuit out); `collect` writes
@@ -50,7 +60,8 @@ sheets' figures, then writes the circuits; the LTspice run (`--skip=NAME` leaves
 the board rise at 25 and 70 C ambient by `plate_physics.still_air_h`, the function `thermal.py` uses (a note, nothing
 written; at 70 C it gives `sim/thermal.json`'s 45.5 C and 71.7 C); `buck_loop.py` writes `sim/buck_loop.json`
 (typical and worst phase margin of U17 to U19 by both loop models, what moves it, the inductor and feed-forward options
-evaluated and not applied; `--show` prints only).
+evaluated and not applied; `--show` prints only; `--set L5..L7=4.7u`, `--set cout.U17=150u`, `--set ks=1.0` print each
+buck's phase margin committed against the changed input and write nothing: what-if 3 below).
 
 ## Evaluation map
 
@@ -220,8 +231,8 @@ tests that exist, and that the waveforms peak where the model does.
 
 ## Simulations and models
 
-The survey circuits (ana-01 audit; section "Survey" above), each a netlist and a schematic drawn with wires, written by
-`survey_circuits.py`: `sim/sv_board_12v.cir`, `sim/sv_board_12v.asc`; `sim/sv_hotplug_fb11.cir`, `sim/sv_hotplug_fb11.asc`;
+The survey circuits (ana-01 audit; section "Survey" above), each a netlist and a schematic drawn with wires by
+`tools/asc_draw.py`, written by `survey_circuits.py`: `sim/sv_board_12v.cir`, `sim/sv_board_12v.asc`; `sim/sv_hotplug_fb11.cir`, `sim/sv_hotplug_fb11.asc`;
 `sim/sv_buck_anchor_loop.cir`, `sim/sv_buck_anchor_loop.asc`, `sim/sv_buck_anchor_step.cir`, `sim/sv_buck_anchor_step.asc`;
 `sim/sv_buck_u17_loop.cir`, `sim/sv_buck_u17_loop.asc`, `sim/sv_buck_u17_step.cir`, `sim/sv_buck_u17_step.asc`;
 `sim/sv_buck_u18_loop.cir`, `sim/sv_buck_u18_loop.asc`, `sim/sv_buck_u18_step.cir`, `sim/sv_buck_u18_step.asc`;
@@ -505,8 +516,22 @@ change; output trimmed to the rows that matter):
 
    The smaller inductor has 6 times the ripple and moves the 5V6 buck into the 0.2 to 0.6 ripple-ratio window the datasheet
    asks for; less ripple loss, so the board dissipates 0.48 W less at the worst corner and its rise falls 2.2 C. The output
-   ripple rises to 8.55 mV. It does not touch the loop rows of the survey (the loop circuits are not part of this chain: run
-   `survey_circuits.py --fit` and the LTspice run after changing a buck's inductor, and `buck_loop.py` for its options).
+   ripple rises to 8.55 mV. It does not touch the loop rows of the survey (the loop circuits are not part of this chain).
+   The phase margin of the same change is `buck_loop.py`'s (both loop models, typical and the worst over the survey's grid;
+   it writes nothing):
+
+   ```
+   ./run python3 analysis/31_power/buck_loop.py --set L5..L7=4.7u
+   ```
+
+   > what if L5..L7=4.7u (buck_loop.py; sim/buck_loop.json untouched)<br>
+   > U17 1V0: L 33 -> 4.7 uH; typical 21.7 -> 44.3 deg (averaged), 34.4 -> 46.2 deg (Ridley); worst -7.9 -> 38.9 (averaged), 22.1 -> 42.3 (Ridley); crossover 13.2 -> 13.7 kHz<br>
+   > U18 3V8: L 33 -> 4.7 uH; typical 22.9 -> 44.9 deg (averaged), 34.7 -> 46.3 deg (Ridley); worst 1.5 -> 35.5 (averaged), 22.5 -> 37.6 (Ridley); crossover 12.7 -> 13.2 kHz<br>
+   > U19 5V6: L 33 -> 4.7 uH; typical 24.9 -> 53.3 deg (averaged), 39.8 -> 54.6 deg (Ridley); worst -0.2 -> 38.3 (averaged), 24.7 -> 40.2 (Ridley); crossover 16.8 -> 17.8 kHz
+
+   With 4.7 uH the typical margin reaches 44 to 53 deg (about the 45 deg guidance) and the worst corner 36 to 39 deg (it was
+   -8 to 2): the inductor is what moves the loop. To carry it into the survey rows, change the circuits' inductor and run
+   `survey_circuits.py` and the LTspice run.
 
 4. An enclosure or a fan: `h=30` replaces the computed open-air film coefficient (15.9 and 17.75 W/m2K) by a placeholder you
    set:
@@ -525,9 +550,20 @@ change; output trimmed to the rows that matter):
    100, U20, U22, U23, U25, U39 by 7 to 21 C) and the typical case has only U30, 0.2 C over; the PA needs 670 W/m2K
    (`h_required`), so a housing with airflow does not replace its heat path.
 
-Other commands of this step: `./run python3 tools/where.py analysis/31_power 12.76` traces a printed number to the key that
-holds it, the model line that writes it and the inputs it reads (`--slide N` does the same for a slide; `--build` writes
-`build/sources.csv`, which `figures.py` refreshes with the deck). The thermal solve is cached in `build/cache/` (keyed by its
+Other commands of this step: `./run python3 tools/where.py analysis/31_power 45.5` traces a printed number to the fact that
+prints it, the data key that holds it, the model line that writes it and the rerun command, labelled `exact`:
+
+    exact  slide 71  fact rise_typ1  value 45.5
+           data   sim/thermal.json : board_rise.typ.avg_c
+           model  thermal.py:601
+           rerun  ./run --native python3 analysis/31_power/thermal.py --show
+
+(`--slide N` lists the facts of a slide, `--fact NAME` one fact). The index is `build/sources.csv` in tools/deckkit.py's
+format, written by `figures.py` with the deck through `deck_index.py`: each fact's data key read from figures.py's own
+source (ast), each slide's facts the ones read while it was built and printed on it, and the survey table's numbers
+under the data key of their coverage row. A number printed by two facts lists both (39.2 V is the jack's peak and the
+capacitors' peak, rows `con2` and `c12`). Do not run `where.py --build` on this folder: it writes the older value-match
+format over the index (rebuild the deck to restore it). The thermal solve is cached in `build/cache/` (keyed by its
 input files and the overrides). The hot-plug circuits run in LTspice with `./run --sim-batch python3 -u
 analysis/31_power/hotplug_ltspice.py ltspice analysis/31_power/build/hotplug_ltspice`, and open with `./run --sim-gui ltspice
 analysis/31_power/sim/hotplug_input.asc`. `tools/build_report.py` reads `freshness.yaml` and stops (or, with `--allow-stale`,
@@ -581,8 +617,9 @@ stamps STALE) when an input's sha256 differs from `freshness.sha256.json` (writt
   `test_junction_temperature_*`, `test_the_requirement_is_not_met_*`, `test_pa_current_limit_*`): the plate resistance and
   coupling against a second method (RK4 on the fin equation) written in the test, the board average rise and the part
   powers worked from datasheet figures, the via and JEDEC corrections by hand, Tj re-added from its pieces and re-solved,
-  the film coefficient that meets U22's limit solved again, the PA current limit from the linear slope (the slope is the
-  model's own: the one headline here not recomputed independently). The still-air film coefficient and rise of the
+  the film coefficient that meets U22's limit solved again, the PA current limit from the linear slope, the slope worked in
+  the test from the thermal resistance (theta JC, the GND vias, the plate's own resistance by RK4, the board average of the
+  rest of the extra 12 V power) and the 170 C limit. The still-air film coefficient and rise of the
   board (`test_board_average_rise_and_powers_hand`): a plate correlation set written in the test (Incropera and DeWitt
   9.6 horizontal, 9.4 vertical, air tables interpolated, radiation at 0.9), the rise iterated from P / (2 h A); the model
   agrees to 0.1 %.

@@ -4,7 +4,7 @@
   "analysis/31_power/consumers.py": "ab7bc2528a94ec44c73609035bb353553cd3494948d8f08673f674cc43a14fa1",
   "analysis/31_power/currents.py": "6ab0bcf5831a027fdecefed4db02fb58dd881a63e0c0db8876e6715e43b4240f",
   "analysis/31_power/datasheet.py": "2d6a57e1dffcea7b5df130464c1061e90181e54488028a09ac648ba593a984b1",
-  "analysis/31_power/hotplug_circuit.py": "00bdb61cf8f679e1a12bc29dbd954ec4d026e685b133ed0b13e53a7f266ec44c",
+  "analysis/31_power/hotplug_circuit.py": "0d2876ea9cc0a0c7e4dbb825ef9b4703f1e192bc2684124c9836069da8a4f6ff",
   "analysis/31_power/input12v.py": "cccfe82795a31a57bc0db9cb79d0e2b292f3df844ccf2ee4b4ab00e146897e9f",
   "analysis/31_power/loads.py": "1960416a8144d58b7db642d14ef58f1695b026908bc6e9976c4261cd6822e636",
   "analysis/31_power/netlist.py": "19c3726ce97f7c82aecc48ad9a32d882111cca9d7fed1e27f5bb0bc5506391a7",
