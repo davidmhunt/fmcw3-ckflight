@@ -113,7 +113,9 @@ Convention: [`analysis/README.md`](analysis/README.md).
   survey, `ANALYSIS/coverage.yaml` (survey first, then deep dives: `docs/goals/analysis.md`), against the netlist export of
   `kicad/` (through `analysis/31_power/netlist.py`): the subject is selected from the netlist (sheet, net-name pattern, part class
   or refdes pattern, with exclusions and their reasons), and every item of it must be in exactly one row or one exclusion; a row
-  naming what the netlist no longer has is an error. Each row's numbers are references (`fact:` from `build/facts.json`,
+  naming what the netlist no longer has is an error. A row's `also: {parts: [..], nets: [..]}` names items it evaluates in a
+  second aspect (a junction temperature of a part whose own row is its electrical function): resolved against the subject (an
+  unknown or excluded one is an error), shown with the row, not counted for the one-row rule. Each row's numbers are references (`fact:` from `build/facts.json`,
   `data: file#key`; typed only from a datasheet page), its margin and status are computed, and it is flagged when the worst-case
   margin is under 3 dB or 10 %, it is out of range, not evaluated or has no runnable model, or its uncertainty exceeds its margin
   (a row whose limit has `role: reference` takes no margin rule: it is flagged only when its worst case is on the wrong side of

@@ -145,6 +145,36 @@ def test_the_subject_is_never_a_typed_list_and_an_exclusion_has_a_reason(adir):
     assert any("excludes nothing" in e for e in run(adir, s).errors)
 
 
+def test_also_names_a_second_aspect_without_counting_for_the_one_row_rule(adir):
+    s = spec()
+    s["rows"].append({"id": "tj", "what": "Junction temperatures", "kind": "part", "also": {"parts": ["U1", {"ref": "U2"}]},
+                      "method": "calculated", "evaluation": "noise"})
+    sv = run(adir, s)
+    assert sv.errors == [] and sv.missing == set()
+    tj = row(sv, "tj")
+    assert tj.members == set() and tj.also == {("part", "U1"), ("part", "U2")}
+    assert C.table_rows(sv)[-1][2] == "also U1, U2"
+    assert ("part", "U1") not in {it for r in sv.rows if r.id == "tj" for it in r.members}
+    # also beside its own members: shown after them
+    s["rows"][-1]["parts"] = ["C3"]
+    s["rows"][3]["parts"] = ["U2"]
+    assert row(run(adir, s), "tj").members_text() == "C3 (also U1, U2)"
+    # an unknown, outside or excluded item is an error; also does not cover an item that has no row of its own
+    for bad, words in ((["U99"], "U99 is not in the netlist"), (["U3"], "also: U3 is not in the subject"),
+                       (["TP1"], "also: TP1 is excluded")):
+        s = spec()
+        s["rows"].append({"id": "tj", "what": "x", "kind": "part", "also": {"parts": bad}, "method": "calculated",
+                          "evaluation": "noise"})
+        assert any(words in e for e in run(adir, s).errors), bad
+    s = spec()
+    s["rows"] = [r for r in s["rows"] if r["id"] != "adc"]
+    s["rows"].append({"id": "tj", "what": "x", "kind": "part", "also": {"parts": ["U2"]}, "method": "calculated",
+                      "evaluation": "noise"})
+    assert run(adir, s).missing == {("part", "U2")}
+    s["rows"][-1]["also"] = {"refs": ["U2"]}
+    assert any("also: a mapping" in e for e in run(adir, s).errors)
+
+
 def test_a_part_row_holds_parts_and_a_rail_row_nets(adir):
     s = spec()
     s["rows"][0]["nets"] = ["/IN"]

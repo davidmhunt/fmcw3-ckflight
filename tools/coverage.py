@@ -6,7 +6,8 @@ from the netlist by selectors (never typed as a list of parts). This tool reads 
 the way the analyses do (`analysis/31_power/netlist.py`), and reports:
 
   * items of the subject in no row and not excluded (`--missing` lists them by sheet, to help write the file);
-  * items in two rows, or in a row and an exclusion;
+  * items in two rows, or in a row and an exclusion (a row's `also:` items, evaluated there in a second aspect such as
+    a junction temperature, are shown with it and do not count for this rule);
   * rows (or exclusions) that name something the netlist, or the subject, no longer has;
   * the numbers of each row resolved from `fact:` (build/facts.json) or `data: file#key` references, the margin and the
     status computed (the status words of tools/deckkit.py), and the row FLAGGED when its worst-case margin is under 3 dB
@@ -53,7 +54,8 @@ TIGHT_DB, TIGHT_PCT = 3.0, 10.0
 PART_KEYS = {"sheet", "ref", "class", "value", "mpn", "footprint", "on_net"}
 NET_KEYS = {"net", "sheet", "of_part", "auto"}
 ROW_KEYS = {"id", "what", "kind", "parts", "nets", "result", "limit", "margin", "uncertainty", "unit", "method", "reason",
-            "finding", "evaluation", "deep_dive", "status", "out_of_range", "runnable", "note", "digits"}
+            "finding", "evaluation", "deep_dive", "status", "out_of_range", "runnable", "note", "digits", "also"}
+ALSO_KEYS = {"parts", "nets"}
 # the status words of tools/deckkit.py (kept equal by tests/test_coverage.py)
 MEETS, MARGINAL, GAP, NOTYET, DECIDE, INFO = "Meets", "Marginal", "Gap", "Not checked yet", "Decision needed", "Information"
 ABOVE_REF, BELOW_REF, AT_REF = "Above reference floor", "Below reference floor", "At reference floor"
@@ -90,6 +92,10 @@ rows:                              every item of the subject lands in exactly on
     runnable: false                the model of the row cannot be run (vendor model encrypted or not fetched; flags it)
     status: Decision needed        only for a row without a limit; every other status is computed
     digits: 2                      decimals of a `data:` number (default: three significant figures)
+    also: {parts: [..], nets: [..]}  items this row evaluates in a second aspect (e.g. the junction temperature of a
+                                   regulator whose own row is its electrical function): names or selectors, resolved
+                                   against the subject (an unknown or excluded one is an error), shown with the row
+                                   ("Items": "U20 (also ...)"), not counted for the one-row-per-item rule
     note: "anything else"          free text for the file's reader (not printed in the deck)
 REF:  {fact: NAME} (build/facts.json) | {data: "sim/x.json#key.sub.0"} (file under the folder, or a repo path) |
       {value: 3.6, sheet: MANIFEST_ID, page: N} (a typed number: results only on `datasheet` rows; a limit or an
@@ -334,6 +340,7 @@ class Row:
     id: str
     spec: dict
     members: set = field(default_factory=set)
+    also: set = field(default_factory=set)   # items evaluated in a second aspect (`also:`): shown, not counted
     typ: Num | None = None
     worst: Num | None = None
     limit: Num | None = None
@@ -356,7 +363,12 @@ class Row:
 
     def members_text(self, n: int = 3) -> str:
         names = sorted((x for _, x in self.members), key=_natural)
-        return ", ".join(names) if len(names) <= n + 1 else ", ".join(names[:n]) + f" and {len(names) - n} more"
+        text = ", ".join(names) if len(names) <= n + 1 else ", ".join(names[:n]) + f" and {len(names) - n} more"
+        if self.also:
+            extra = sorted((x for _, x in self.also), key=_natural)
+            atext = ", ".join(extra) if len(extra) <= n + 1 else ", ".join(extra[:n]) + f" and {len(extra) - n} more"
+            text = f"{text} (also {atext})" if text else f"also {atext}"
+        return text
 
 
 def _natural(s: str):
@@ -550,7 +562,28 @@ def evaluate(adir, nl=None, facts: dict | None = None, spec: dict | None = None,
             elif it not in subject:
                 errors.append(f"{w}: {it[1]} is not in the subject")
         row.members = (found & subject) - ex_items
-        if not row.members and not stale:
+        also = rs.get("also")
+        if also is not None:
+            if not isinstance(also, dict) or not also or set(also) - ALSO_KEYS:
+                errors.append(f"{w}.also: a mapping of {sorted(ALSO_KEYS)} (names or selectors)")
+            else:
+                astale = []
+                try:
+                    agot = select(also.get("parts"), "part", nl, f"{w}.also.parts", True, astale) | \
+                        select(also.get("nets"), "net", nl, f"{w}.also.nets", True, astale)
+                except CoverageError as e:
+                    errors.append(str(e))
+                    agot = set()
+                errors += astale
+                for it in sorted(agot, key=lambda t: _natural(t[1])):
+                    if it in ex_items:
+                        errors.append(f"{w}.also: {it[1]} is excluded")
+                    elif it not in subject:
+                        errors.append(f"{w}.also: {it[1]} is not in the subject")
+                row.also = (agot & subject) - ex_items
+                if not agot and not astale:
+                    errors.append(f"{w}.also: names nothing")
+        if not row.members and not row.also and not stale:
             errors.append(f"{w}: names nothing of the subject (a stale row)")
         for sel_list, kind in ((rs.get("parts") or [], "part"), (rs.get("nets") or [], "net")):
             for j, e in enumerate(sel_list):
