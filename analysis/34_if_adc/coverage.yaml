@@ -1,29 +1,145 @@
 # The survey of the IF chain and ADC analysis (tools/coverage.py; the schema is `./run --native python3 tools/coverage.py --help`).
-# WORKED EXAMPLE, INCOMPLETE (analysis audit 2026-12-12): the subject selectors and the first rows only. The ana-04-audit
-# commit finishes it: a row for every item `tools/coverage.py analysis/34_if_adc --missing` lists, a finding for each
-# not-evaluated row, `survey: normal` (or strict), and the entry of 34_if_adc removed from SURVEY_PENDING in
-# tests/test_deck_standard.py. While `survey: draft`, missing items are warnings and the deck has no Survey section.
-survey: draft
+# Stage 1 of the analysis audit of 2026-12-12 (ana-04-audit): every part, rail and net of the IF amplifier and converter sheets,
+# with their supplies, reference, clock, control and data nets up to the FPGA pins, read from the netlist, in one row. The
+# survey models: large_signal.py (LTspice, the vendor LT6232 model: overdrive, the chirp restart, both channels with part
+# tolerances, the lowest-gain noise), survey.py (the calculated rows: rails, straps, logic levels, grades, pads) and the
+# older evaluations of review.yaml where their result is the row's. Every varied factor is a row of data/corners.yaml.
+# Out of the subject by construction: the clock source (Y2, U6 PL133-37, R15 on the clock sheet; jitter: ana-06), the FPGA's
+# timing of the data bus (ana-07) and the mixer's own pull-ups and supply (analysis 33). The levels and pin limits at the
+# converter and the amplifier are in. Flagged rows name the finding that owns them; the deep dives are stage 2.
+# Deck prose (what, corner) carries no number: the numbers are the rows' references (tools/deckkit.py refuses bare numbers).
+survey: normal
 kicad: kicad
 
 subject:
-  title: "The IF filter, amplifier and converter of both receive channels, with their supplies, reference and clock"
+  title: "The IF filter, amplifier and converter of both receive channels, with their supplies, reference, clock, control and data nets to the FPGA"
   parts:
-    - {sheet: "/opamp_amp/"}                 # the IF network and the amplifier U45
-    - {sheet: "/fpga/adc/"}                  # the converter U8, its regulator U39, reference and strap parts
+    - {sheet: "/opamp_amp/"}                 # the IF network, the amplifier U45, the jumpers and probe pads
+    - {sheet: "/fpga/adc/"}                  # the converter U8, its regulator U39, reference, straps and input network
   nets:
-    - {net: "/mixer/IF.*|/ADC.*|/fpga/ADC_.*"}   # mixer outputs, converter inputs, common mode, clock, enables
+    - {net: "/mixer/IF.*|/ADC.*|/fpga/ADC_.*"}   # mixer outputs, amplifier outputs, common mode, clock, enables
+    - {net: "/fpga/D[0-9]+|/fpga/OF[AB]"}        # the multiplexed data bus and the overflow outputs to the FPGA
     - {sheet: "/fpga/adc/", auto: false}         # the named nets of the converter sheet (3V0, references)
-    - {net: "/3V3A|/3V3D|/3V8"}                  # the supplies of U45, U8 and U39
-  # the auto-named internal nodes (Net-(..)) are judged through the rows of the parts on them
+    - {net: "Net-\\(U8-(AIN[AB][+-]|MODE|SENSE[AB]|MUX)\\)"}   # the converter's own pins behind the input network and the straps
+    - {net: "/3V3A|/3V3D|/3V8"}                  # the supplies of U45, U8 (OVDD) and U39
+  # the other auto-named internal nodes (Net-(..)) are judged through the rows of the parts on them
 
-excluded:
-  - parts: [{value: "SolderPad_1_Circle"}]
-    reason: "probe pads on the IF and converter nets, no electrical function"
+excluded: []
 
 rows:
+  # ---------------------------------------------------------------- the IF network and amplifier
+  - id: mixer_if_nets
+    what: "Mixer IF outputs into the network (both channels): the TX leakage step at the start of every ramp of the as-built chirp, at the placeholder isolation"
+    kind: net
+    nets: [{net: "/mixer/IF[12][+-]"}]
+    method: simulated
+    evaluation: large_signal.py
+    result:
+      typ: {data: "sim/large_signal.json#chirp.as_built typ.typ.linear_peak_dbfs"}
+      worst: {data: "sim/large_signal.json#chirp.as_built typ.tol_high.linear_peak_dbfs"}
+      corner: "TX and receive gain at their highest (ana-03), the typical delay, the restart phase of the largest step; linear level at the pins"
+    limit: {value: 0.0, sheet: adi-ltc2293-2292-2291-datasheet, page: 3, type: max, kind: "full scale of the converter"}
+    unit: dBFS
+    digits: 1
+    finding: I9
+    note: "LTspice large-signal: the step passes the 15 kHz high-pass at the passband gain (+31.6 to +32.0 dBFS worst over the three delays, +16.5 dBFS typical); the steady tone of the old evaluation is +18.5 dBFS worst at 3 kHz"
+
+  - id: if_lc_filter
+    what: "IF filter of both channels (series inductors L12 to L15, filter capacitors C13, C36, the zero-ohm input links): flatness over the IF band"
+    kind: part
+    parts: [{sheet: "/opamp_amp/", ref: "L1[2-5]|C13|C36|R5[5-8]"}]
+    method: simulated
+    evaluation: response
+    result:
+      typ: {data: "sim/headroom.json#consistency.flatness.typ.spread_over_band_db"}
+      worst: {data: "sim/headroom.json#consistency.flatness.lo.spread_over_band_db"}
+      corner: "low-gain corner"
+    limit: {data: "sim/headroom.json#consistency.flatness_limit_db", type: max, kind: "the requirement"}
+    unit: dB
+    digits: 1
+    deep_dive: response
+
+  - id: if_dc_blocks
+    what: "DC blocks C9, C16, C37, C38 (the high-pass): samples of a ramp free of the restart transient (over an LSB) at the as-built chirp, against every sample the host uses (the firmware discards none)"
+    kind: part
+    parts: [C9, C16, C37, C38]
+    method: simulated
+    evaluation: large_signal.py
+    result:
+      typ: {data: "sim/survey.json#restart.usable_typ"}
+      worst: {data: "sim/survey.json#restart.usable_worst"}
+      corner: "worst leakage (TX and receive gain high), every delay, the placeholder isolation"
+    limit: {data: "sim/survey.json#restart.samples_per_ramp", type: min, kind: "every sample of the ramp is used (docs/firmware-asbuilt.md: none discarded)"}
+    unit: samples
+    digits: 0
+    finding: I9
+
+  - id: if_gain_net
+    what: "Gain network of both channels (input and feedback resistors, feedback capacitors, zero-ohm output links): the gain and phase difference between the channels with every part inside its tolerance"
+    kind: part
+    parts: [{sheet: "/opamp_amp/", ref: "R26|R28|R31|R38|R29|R30|R39|R40|C33|C34|C39|C40|R41|R42|R63|R64"}]
+    method: simulated
+    evaluation: large_signal.py
+    result:
+      typ: {data: "sim/survey.json#match.phase_2mhz_std_deg"}
+      worst: {data: "sim/survey.json#match.phase_2mhz_max_deg"}
+      corner: "random draws of both channels at the top of the IF band (typ: the standard deviation; worst: the largest)"
+    unit: deg
+    digits: 1
+    status: Decision needed
+    finding: I11
+    note: "30 draws at 2 MHz; the tied-leg bound is 15.2 deg; no requirement names a channel match; gain difference at most 0.40 dB at 2 MHz; 2.5 deg at 1 MHz, 0.7 deg at 100 kHz"
+
+  - id: u45_grade
+    what: "IF amplifier U45 (LT6232CGN): its local temperature against its commercial grade"
+    kind: part
+    parts: [U45]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#u45_grade.t_local_typ_c"}
+      worst: {data: "sim/survey.json#u45_grade.t_local_worst_c"}
+      corner: "the local temperature of the power analysis at the typical and the worst ambient"
+    limit: {data: "sim/survey.json#u45_grade.rated_max_c", type: max, kind: "the C grade's specified range"}
+    unit: C
+    digits: 1
+    finding: T2
+    note: "every U45 figure of this analysis (gain-bandwidth, noise, swing) is the sheet's at 25 C or over 0 to 70 C: the 'worst with the local temperature' case holds U45 at 70 C, so it is not an evaluation at 116 to 142 C"
+
+  - id: u45_supply
+    what: "U45 supply 3V3A with its decoupling C15 (C32 not fitted)"
+    kind: interface
+    parts: [C15, C32]
+    nets: ["/3V3A"]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rails.va.typ_v"}
+      worst: {data: "sim/survey.json#rails.va.min_v"}
+      corner: "lowest over the ambient and the local temperatures (power analysis)"
+    limit: {type: band, lo: {data: "sim/survey.json#rails.va.rec_min_v"}, hi: {data: "sim/survey.json#rails.va.rec_max_v"}, kind: "recommended supply"}
+    unit: V
+    digits: 3
+    finding: I11
+
+  - id: vcm_nets
+    what: "Bias of U45's + inputs: /ADC_VCMB (channel A) and /ADC_VCMA (channel B, the upstream cross), with their capacitors; U45's input common mode"
+    kind: interface
+    nets: ["/ADC_VCMA", "/ADC_VCMB"]
+    parts: [C30, C31, C41, C63, C216, C219]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#u45_cm.typ_v"}
+      worst: {data: "sim/survey.json#u45_cm.worst_v"}
+      corner: "VCM at its sheet minimum, less the drop of two input bias currents in its output resistance"
+    limit: {type: band, lo: {data: "sim/survey.json#u45_cm.limit_lo_v"}, hi: {data: "sim/survey.json#u45_cm.limit_hi_v"}, kind: "input range at 3.3 V"}
+    unit: V
+    digits: 3
+
+  # ---------------------------------------------------------------- the converter's inputs
   - id: adc_input_cm
-    what: "Converter input nets of both channels: the common mode at the converter"
+    what: "Amplifier outputs to the converter (both channels): the common mode at the converter"
     kind: net
     nets: [{net: "/ADC[12][+-]"}]
     method: simulated
@@ -37,20 +153,36 @@ rows:
     unit: V
     digits: 2
 
-  - id: if_network
-    what: "IF filter and gain network of both channels (series inductors, filter and coupling capacitors, gain resistors, links): flatness over the IF band"
+  - id: adc_driver_rc
+    what: "Anti-alias and driver network at the converter pins (R97 to R100, C163 to C168): settling into the switched sampling load"
     kind: part
-    parts: [{sheet: "/opamp_amp/", class: "[RLC]", on_net: "Net-\\(.*"}]
+    parts: [{sheet: "/fpga/adc/", ref: "R9[7-9]|R100|C16[3-8]"}]
     method: simulated
     evaluation: response
     result:
-      typ: {data: "sim/headroom.json#consistency.flatness.typ.spread_over_band_db"}
-      worst: {data: "sim/headroom.json#consistency.flatness.lo.spread_over_band_db"}
-      corner: "low-gain corner"
-    limit: {data: "sim/headroom.json#consistency.flatness_limit_db", type: max, kind: "the requirement"}
-    unit: dB
-    digits: 1
-    deep_dive: response
+      typ: {data: "sim/if_chain.json#settling.0.nonlin_resid_lsb_max"}
+      worst: {data: "sim/if_chain.json#settling.3.nonlin_resid_lsb_max"}
+      corner: "sampling capacitor reset at each track phase, switch at its highest assumed resistance (finding I6)"
+    limit: {data: "sim/survey.json#settle_limit_lsb", type: max, kind: "half an LSB at the sampling instant"}
+    unit: LSB
+    digits: 2
+    finding: I6
+
+  - id: adc_pins_overdrive
+    what: "Converter input pins behind the network: the pin voltage under overdrive against the absolute maximum on the rail U8 is on (from U39)"
+    kind: net
+    nets: [{net: "Net-\\(U8-AIN[AB][+-]\\)"}]
+    method: simulated
+    evaluation: large_signal.py
+    result:
+      typ: {data: "sim/survey.json#overdrive.pin_max_typ_v"}
+      worst: {data: "sim/survey.json#overdrive.pin_max_worst_v"}
+      corner: "U45 rail highest (it saturates there), VCM highest, the strong (typ) and the strongest (worst) tone of the steady leakage"
+    limit: {data: "sim/survey.json#overdrive.absmax_worst_v", type: max, kind: "absolute maximum, VDD + 0.3 V at the lowest 3V0"}
+    unit: V
+    digits: 2
+    finding: P24
+    note: "+18 and +32 dBFS tones; the earlier check used VDD 2.7 V and 3V3A; the clamp current at the assumed 0.6 V knee is 0.18 mA"
 
   - id: adc_headroom
     what: "Converter U8: headroom below full scale for the nearest target of the targets file"
@@ -61,17 +193,190 @@ rows:
     result:
       typ: {data: "sim/headroom.json#cases.typical.returns.0.headroom_db"}
       worst: {data: "sim/headroom.json#cases.worst with the local temperature.returns.0.headroom_db"}
-      corner: "highest-gain corner with the local temperature"
+      corner: "highest-gain corner with the local temperature; most of the spread is inherited from ana-03"
     limit: {value: 0.0, sheet: adi-ltc2292-datasheet, page: 3, type: min, kind: "full scale of the converter"}
     unit: dB
     digits: 1
     deep_dive: headroom
+    note: "15.5 of the 16.4 dB spread is inherited; U8's own local temperature, 119 C typical and 154 C worst against its I grade's 85 C, is in sim/survey.json u8_grade (proposed row of the findings register, runs/ana-04-audit/notes.md)"
 
-  - id: adc_clock
-    what: "Converter clock: the clock net and its series resistor"
+  # ---------------------------------------------------------------- supplies, reference and straps
+  - id: adc_vdd
+    what: "Converter supply (from U39) at U8 with its decoupling"
     kind: interface
-    nets: ["/ADC_CLK"]
+    nets: ["/fpga/adc/3V0"]
+    parts: [C24, C27, C222, C223, C224, C249]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rails.vdd.typ_v"}
+      worst: {data: "sim/survey.json#rails.vdd.min_v"}
+      corner: "lowest over the ambient and the local temperatures (U39 at its tolerance, power analysis)"
+    limit: {type: band, lo: {data: "sim/survey.json#rails.vdd.rec_min_v"}, hi: {data: "sim/survey.json#rails.vdd.rec_max_v"}, kind: "recommended VDD"}
+    unit: V
+    digits: 3
+    finding: P34
+
+  - id: u39_ldo
+    what: "Regulator U39 (LP5907): headroom of its input over its output against its dropout, at the converter's load"
+    kind: part
+    parts: [U39]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#u39.headroom_typ_v"}
+      worst: {data: "sim/survey.json#u39.headroom_worst_v"}
+      corner: "its input at its lowest, the output at its upper tolerance"
+    limit: {data: "sim/survey.json#u39.dropout_max_v", type: min, kind: "dropout at the rated current (the load is lower)"}
+    unit: V
+    digits: 3
+    note: "the load is at most 153 mA against 250 mA; U39's local temperature is 123 C typical and 164 C worst (sim/survey.json u39): the power analysis's thermal rows"
+
+  - id: rail_3v8
+    what: "U39 input rail with C248"
+    kind: interface
+    nets: ["/3V8"]
+    parts: [C248]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rails.vin_u39.typ_v"}
+      worst: {data: "sim/survey.json#rails.vin_u39.min_v"}
+      corner: "lowest over the ambient and the local temperatures"
+    limit: {type: band, lo: {data: "sim/survey.json#rails.vin_u39.rec_min_v"}, hi: {data: "sim/survey.json#rails.vin_u39.rec_max_v"}, kind: "recommended input"}
+    unit: V
+    digits: 3
+
+  - id: adc_ovdd
+    what: "Converter output supply OVDD with C25, C225"
+    kind: interface
+    nets: ["/3V3D"]
+    parts: [C25, C225]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rails.ovdd.typ_v"}
+      worst: {data: "sim/survey.json#rails.ovdd.max_v"}
+      corner: "highest over the ambient and the local temperatures"
+    limit: {type: band, lo: {data: "sim/survey.json#rails.ovdd.rec_min_v"}, hi: {data: "sim/survey.json#rails.ovdd.rec_max_v"}, kind: "recommended OVDD"}
+    unit: V
+    digits: 3
+    deep_dive: survey.py
+    note: "flagged by the 10 % rule (0.23 V under the 3.6 V maximum); the stage-2 deep dive and a proposed finding are in runs/ana-04-audit/notes.md"
+
+  - id: adc_reference
+    what: "Converter references REFHA, REFLA, REFHB, REFLB with their capacitors (as the sheet asks): the full-scale tolerance"
+    kind: interface
+    nets: [{net: "/fpga/adc/REF[HL][AB]"}]
+    parts: [C19, C20, C22, C23, C217, C218, C220, C221]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#reference.fs_error_typ_pct"}
+      worst: {data: "sim/survey.json#reference.fs_error_worst_pct"}
+      corner: "the sheet's gain error with the internal reference's drift to U8's worst local temperature"
+    unit: "%"
+    digits: 2
+    note: "information: 0.25 dB at the worst, an uncertainty of every dBFS figure (not yet in the headroom); 0.1 + 2.2 uF across, 1 uF to ground"
+
+  - id: adc_sense
+    what: "SENSE straps R93, R20 (zero ohm to VDD): internal reference, the widest input range"
+    kind: interface
+    parts: [R20, R93]
+    nets: [{net: "Net-\\(U8-SENSE[AB]\\)"}]
+    method: datasheet
+    evaluation: survey.py
+    result:
+      typ: {value: 2.0, sheet: adi-ltc2293-2292-2291-datasheet, page: 12}
+      worst: {value: 2.0, sheet: adi-ltc2293-2292-2291-datasheet, page: 12}
+      corner: "SENSE at VDD selects the internal reference and the widest range"
+    unit: "V p-p"
+    digits: 1
+
+  - id: adc_mode
+    what: "MODE strap R91 / R92 from VDD: two thirds of VDD selects two's complement with the clock duty-cycle stabiliser on"
+    kind: interface
+    parts: [R91, R92]
+    nets: ["Net-(U8-MODE)"]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#mode.ratio_typ"}
+      worst: {data: "sim/survey.json#mode.ratio_worst"}
+      corner: "1 % resistors at their ends and the MODE leakage"
+    limit: {type: band, lo: {data: "sim/survey.json#mode.edges.0"}, hi: {data: "sim/survey.json#mode.edges.1"}, kind: "the assumed decision points around two thirds of VDD"}
+    unit: "x VDD"
+    digits: 3
+
+  # ---------------------------------------------------------------- clock, control and data to the FPGA
+  - id: adc_clock
+    what: "Converter clock /ADC_CLK into CLKA, CLKB and through R21 into MUX: the high level against the absolute maximum (the clock source and its jitter belong to the phase-noise analysis)"
+    kind: interface
+    nets: ["/ADC_CLK", "Net-(U8-MUX)"]
     parts: [R21]
-    method: not evaluated
-    reason: "the clock level, edge and jitter at the converter were not examined by this analysis (audit of 2026-12-12)"
-    # finding: to be raised in the findings register by the ana-04-audit commit, then named here
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#logic_in.high_typ_v"}
+      worst: {data: "sim/survey.json#logic_in.high_worst_v"}
+      corner: "the digital rail at its highest (U6 drives at its level through R15)"
+    limit: {data: "sim/survey.json#logic_in.absmax_worst_v", type: max, kind: "absolute maximum, VDD + 0.3 V at the lowest 3V0"}
+    unit: V
+    digits: 3
+    finding: N4
+
+  - id: adc_ctrl
+    what: "Output enables and shutdowns OE1, OE2, SHDN1, SHDN2 from the FPGA (LVCMOS33 at VCCO, the digital rail): the high level against the absolute maximum"
+    kind: interface
+    nets: [{net: "/fpga/ADC_(OE|SHDN)[12]"}]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#logic_in.high_typ_v"}
+      worst: {data: "sim/survey.json#logic_in.high_worst_v"}
+      corner: "the digital rail at its highest"
+    limit: {data: "sim/survey.json#logic_in.absmax_worst_v", type: max, kind: "absolute maximum, VDD + 0.3 V at the lowest 3V0"}
+    unit: V
+    digits: 3
+    finding: N5
+
+  - id: adc_data_out
+    what: "Multiplexed data bus D0 to D11 into the FPGA (OVDD and VCCO on one rail): the output high against the FPGA's input maximum (timing belongs to the FPGA analysis)"
+    kind: interface
+    nets: [{net: "/fpga/D[0-9]+"}]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#logic_out.voh_minus_vcco_typ_v"}
+      worst: {data: "sim/survey.json#logic_out.voh_minus_vcco_worst_v"}
+      corner: "the same rail: VOH tracks VCCO"
+    limit: {data: "sim/survey.json#logic_out.limit_v", type: max, kind: "absolute maximum, VCCO + 0.55 V"}
+    unit: V
+    digits: 2
+
+  - id: adc_overflow
+    what: "Overflow outputs OFA, OFB into the FPGA (C2, M1): the same levels; the board's own clipping monitor, read by no firmware"
+    kind: interface
+    nets: [{net: "/fpga/OF[AB]"}]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#logic_out.voh_minus_vcco_typ_v"}
+      worst: {data: "sim/survey.json#logic_out.voh_minus_vcco_worst_v"}
+      corner: "the same rail: VOH tracks VCCO"
+    limit: {data: "sim/survey.json#logic_out.limit_v", type: max, kind: "absolute maximum, VCCO + 0.55 V"}
+    unit: V
+    digits: 2
+
+  - id: jumpers_pads
+    what: "Bridged solder jumpers JP5 to JP12 and their probe pads on the mixer outputs and the amplifier outputs: the pole an assumed pad capacitance adds"
+    kind: part
+    parts: [{class: "JP"}, {value: "SolderPad_1_Circle"}]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#pads.pole_typ_hz"}
+      worst: {data: "sim/survey.json#pads.pole_worst_hz"}
+      corner: "the high assumed pad capacitance on the mixer-output node"
+    unit: Hz
+    note: "information: 5 pF on 35.9 ohm, a pole at 0.9 GHz, 400 times the IF band edge"
