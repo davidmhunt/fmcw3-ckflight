@@ -81,8 +81,18 @@ def J(name, folder=SIM):
     return json.loads((folder / name).read_text())
 
 
+CORNERS_34 = ROOT / "analysis" / "34_if_adc" / "data" / "corners.yaml"
+FROM_34 = ("leak_delay_ns", "tx_rx_isolation_db")      # the leakage's delay and isolation: analysis 34's corner table is the record
+
+
 def corners():
-    return yaml.safe_load(CORNERS.read_text())["factors"]
+    """The corner table of this folder, with the rows FROM_34 read from analysis 34's table (typ, lo, hi): one value per quantity
+    across the analyses (the ana-05 audit, stage 2: the leakage level and delay are not held separately here)."""
+    cf = yaml.safe_load(CORNERS.read_text())["factors"]
+    c34 = yaml.safe_load(CORNERS_34.read_text())["factors"]
+    for k in FROM_34:
+        cf[k].update({e: c34[k][e] for e in ("typ", "lo", "hi")})
+    return cf
 
 
 def rail_row(rail, part):

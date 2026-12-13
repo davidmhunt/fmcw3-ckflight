@@ -1,0 +1,571 @@
+{
+ "adc_ovdd": {
+  "dc_high_v": 3.366,
+  "finding": "I13",
+  "lim_v": 3.6,
+  "margin_dc_v": 0.23399999999999999,
+  "margin_pct": 6.249303576861019,
+  "margin_v": 0.22497492876699665,
+  "ripple_v": 2.5071233003541e-05,
+  "row": "adc_ovdd",
+  "step_v": 0.009000000000000001,
+  "total_v": 3.3750250712330034
+ },
+ "adc_supply": {
+  "adc_psrr": "unpublished (adi-ltc2293-2292-2291): 0 dB credited; any rejection of the converter lowers the level dB for dB",
+  "board_3v8_h1_uv": 111.40395441588304,
+  "board_3v8_h5_uv": 3.2068075071658435,
+  "corner": {
+   "case": "local_worst",
+   "f_hz": 6250000.0,
+   "f_out_hz": 1250000.0,
+   "gain_corner": "low",
+   "p_fs_dbm": -22.32113812652748,
+   "v_ripple_v": 5.1249476830083e-06
+  },
+  "finding": "P34",
+  "hold_limit_hz": 5500000.0,
+  "lim": -129.3231336243,
+  "margin_db": -1.195784224633627,
+  "margin_held_db": 9.004215775366362,
+  "row": "adc_supply",
+  "typ": -148.96186728313998,
+  "u39_last_reading": {
+   "db": -10.2,
+   "f_hz": 4400000.0
+  },
+  "uncertainty_db": 10.2,
+  "worst": -128.12734939966637,
+  "worst_held": -138.32734939966636
+ },
+ "gain_blocks": {
+  "corner": {
+   "case": "local_worst",
+   "f_hz": 1100000.0,
+   "isolation_db": 40.0,
+   "sens_db_per_v": 0.56,
+   "tx_dbm": 32.538,
+   "v_v": 2.6578664932488e-05
+  },
+  "finding": "new",
+  "level_by_sensitivity": {
+   "0.11": -142.94047946670327,
+   "0.33": -133.39805437231,
+   "0.56": -128.80457262974375
+  },
+  "lim": -129.3231336243,
+  "margin_db": -0.5185609945562533,
+  "note": "AM is not range-correlated: the delay does not enter; the sensitivity is one curve read (Fig. 1 p6, 0.15 dB typical, 0.25 dB at most over 0.45 V); the worst stacks the curve's steepest reading, the highest TX power and the tap's worst corner",
+  "row": "gain_blocks",
+  "sensitivity_on_floor_db_per_v": 0.5275455661441661,
+  "td_difference_db": 0.002579716329933035,
+  "typ": -159.92883204478136,
+  "uncertainty_db": 4.593481742566258,
+  "worst": -128.80457262974375,
+  "worst_iso_low": -118.80457262974375
+ },
+ "ifamp": {
+  "at_1p1mhz": {
+   "curve_leg_v_per_v": 0.015674842142955055,
+   "diff_db": 14.397794127198457,
+   "model_leg_v_per_v": 0.08224185211506202
+  },
+  "cancellation": "none credited: one section's whole error at the pins (the LTspice difference with 1 % resistors is 2 % of a leg; two real sections' rejection need not match)",
+  "diff_at_worst_tone_db": 11.05045114138527,
+  "finding": "P34",
+  "lim": -129.3231336243,
+  "ltspice_minus_record_worst_db": 2.9235071241867843,
+  "ltspice_typ": -143.32391852096714,
+  "ltspice_worst": -126.00929898589715,
+  "margin_db": -0.39032751421606804,
+  "model_psrr": "LTC2.lib LT6231 (the LT6232's die): the supply enters only through the mid-supply node (G2, G4 into N008, 200 pF || 1 kohm, a pole near 0.8 MHz) and the output stage's rail-referred devices and capacitances (C2, C11, C13); no element is fitted to the sheet's rejection curve and no vendor note on file says the rejection is modelled, so the curve is the record and the model the second method",
+  "row": "ifamp",
+  "typ": -155.0917987052264,
+  "uncertainty_db": 14.397794127198457,
+  "worst": -128.93280611008393,
+  "worst_corner": {
+   "case": "local_worst",
+   "f_hz": 2500000.0,
+   "f_out_hz": 2500000.0,
+   "gain_corner": "low",
+   "shift_db": 8.12694401719848
+  }
+ },
+ "ldo_u23": {
+  "dc_over_v": 0.050000000000000044,
+  "dc_worst_v": 1.94,
+  "finding": "P16",
+  "i_aux_max_ma": 288,
+  "lim_v": 1.89,
+  "ripple_v": 2.5071233003541e-05,
+  "row": "ldo_u23",
+  "step_v": 0.00864,
+  "total_v": 1.9486650712330034
+ },
+ "pa_step": {
+  "buck_loop": [
+   {
+    "case": "typical",
+    "lag_mv_per_a": 163.4320735444331,
+    "loop_mv_per_a": 411.30565750913473,
+    "ratio_db": 8.016547848357533
+   },
+   {
+    "case": "worst margin",
+    "lag_mv_per_a": 247.36953421553554,
+    "loop_mv_per_a": 1185.343831750455,
+    "ratio_db": 13.609962655317254
+   }
+  ],
+  "dropout_share_db": 8.478674925811994,
+  "finding": "P35",
+  "lim": -129.3231336243,
+  "ltspice": {
+   "typ": {
+    "f_hz": 54545.454545454544,
+    "gain_corner": "as case",
+    "if_gain_db": 15.480717987002643,
+    "level_antenna_dbm": -75.11592742630532,
+    "level_dbfs": -42.80960952602306,
+    "level_dbfs_bound": -8.830209439302685,
+    "n": 6,
+    "p_fs_dbm": -32.30631790028227,
+    "v_mixer_v": 0.02710162893957349
+   },
+   "worst_dropout": {
+    "f_hz": 63636.36363636363,
+    "gain_corner": "low",
+    "if_gain_db": 14.985017344336992,
+    "level_antenna_dbm": -54.273241107369216,
+    "level_dbfs": -28.894623849752602,
+    "level_dbfs_bound": 5.084776236967775,
+    "n": 7,
+    "p_fs_dbm": -25.378617257616618,
+    "v_mixer_v": 0.14240646659667888
+   },
+   "worst_regulated": {
+    "f_hz": 63636.36363636363,
+    "gain_corner": "low",
+    "if_gain_db": 14.985017344336992,
+    "level_antenna_dbm": -62.75191603318121,
+    "level_dbfs": -37.37329877556459,
+    "level_dbfs_bound": -3.3938986888442186,
+    "n": 7,
+    "p_fs_dbm": -25.378617257616618,
+    "v_mixer_v": 0.05365324140224645
+   }
+  },
+  "ltspice_vs_model_db": -2.1271242189868644e-06,
+  "margin_db": -75.049894644055,
+  "note": "the buck loop scaling is a first estimate: the tone scaled by the ratio of the dips per ampere (analysis 31's loop model over this model's eight-cycle lag); the merged circuit (31's loop inside the load-step network) is not simulated",
+  "row": "pa_step",
+  "typ": -75.116192033953,
+  "typ_with_loop": -67.09964418559547,
+  "worst": -54.273238980245,
+  "worst_f_hz": 63636.363636364,
+  "worst_regulated": -62.75191603318121,
+  "worst_with_loop": -40.66327632492774
+ },
+ "reference_floor_dbm": -129.3231336243,
+ "source": "analysis/35_supply_noise/deep_dives.py (ana-05 audit, stage 2)",
+ "sup_u51": {
+  "dc_low_v": 1.734,
+  "finding": "P26",
+  "lim_v": 1.6950499999999997,
+  "margin_dc_v": 0.03895000000000026,
+  "margin_v": 0.030284928766996844,
+  "ripple_v": 2.5071233003541e-05,
+  "row": "sup_u51",
+  "step_v": 0.00864,
+  "total_v": 1.7253349287669966
+ },
+ "tune": {
+  "case2_ltspice": {
+   "typ_chain": {
+    "rows": [
+     {
+      "beta": 0.04842623867832727,
+      "f_hz": 1099999.890000011,
+      "loop_s_db": 4.978839099592226,
+      "spur_dbm": -91.88655211396625,
+      "u21_gain_db": -33.31248310259782,
+      "u7_gain": 2.0,
+      "u7_psrr_db": 17.17214716542442,
+      "v_tune_v": 0.0004932301594377248,
+      "v_u21_in_v": 0.04648460952576096
+     },
+     {
+      "beta": 0.018527583080387766,
+      "f_hz": 2199999.780000022,
+      "loop_s_db": 1.2315414252521828,
+      "spur_dbm": -94.21124349202881,
+      "u21_gain_db": -27.75416302694981,
+      "u7_gain": 2.0,
+      "u7_psrr_db": 11.151547252144796,
+      "v_tune_v": 0.0003774136916739372,
+      "v_u21_in_v": 0.01443763633521872
+     },
+     {
+      "beta": 0.005516754398090957,
+      "f_hz": 3299999.670000033,
+      "loop_s_db": 0.46139386385028547,
+      "spur_dbm": -101.21220719844564,
+      "u21_gain_db": -22.374785967828366,
+      "u7_gain": 2.0,
+      "u7_psrr_db": 7.629722071031171,
+      "v_tune_v": 0.00016856747864047583,
+      "v_u21_in_v": 0.0025287127828749548
+     },
+     {
+      "beta": 0.0004900838312211862,
+      "f_hz": 4399999.560000044,
+      "loop_s_db": 0.21151048950245288,
+      "spur_dbm": -119.74181900537175,
+      "u21_gain_db": -17.906077061960378,
+      "u7_gain": 2.0,
+      "u7_psrr_db": 5.130947338865173,
+      "v_tune_v": 1.996637631237366e-05,
+      "v_u21_in_v": 0.00013821174557947935
+     },
+     {
+      "beta": 0.0011678477577356035,
+      "f_hz": 5499999.450000055,
+      "loop_s_db": 0.10922606320891173,
+      "spur_dbm": -110.26145720604589,
+      "u21_gain_db": -12.40701278345935,
+      "u7_gain": 2.0,
+      "u7_psrr_db": 3.192747078704043,
+      "v_tune_v": 5.947372245582979e-05,
+      "v_u21_in_v": 0.0001769382860589667
+     },
+     {
+      "beta": 0.0004547663638088041,
+      "f_hz": 6599999.340000066,
+      "loop_s_db": 0.061346505701828126,
+      "spur_dbm": -116.86998038141678,
+      "u21_gain_db": -7.345549253100918,
+      "u7_gain": 2.0,
+      "u7_psrr_db": 1.6091221577515462,
+      "v_tune_v": 2.7791275009188303e-05,
+      "v_u21_in_v": 3.86851888595374e-05
+     }
+    ],
+    "worst": {
+     "beta": 0.04842623867832727,
+     "f_hz": 1099999.890000011,
+     "loop_s_db": 4.978839099592226,
+     "spur_dbm": -91.88655211396625,
+     "u21_gain_db": -33.31248310259782,
+     "u7_gain": 2.0,
+     "u7_psrr_db": 17.17214716542442,
+     "v_tune_v": 0.0004932301594377248,
+     "v_u21_in_v": 0.04648460952576096
+    }
+   },
+   "worst_chain": {
+    "rows": [
+     {
+      "beta": 0.2795585686956193,
+      "f_hz": 1099999.890000011,
+      "loop_s_db": 7.376523740171459,
+      "spur_dbm": -47.75702786841056,
+      "u21_gain_db": -30.312483102597817,
+      "u7_gain": 2.0,
+      "u7_psrr_db": 10.17214716542442,
+      "v_tune_v": 0.00205557750543945,
+      "v_u21_in_v": 0.04648460952576096
+     },
+     {
+      "beta": 0.08620883228473113,
+      "f_hz": 2199999.780000022,
+      "loop_s_db": 1.7560445273673773,
+      "spur_dbm": -51.96029510360232,
+      "u21_gain_db": -24.75416302694981,
+      "u7_gain": 2.0,
+      "u7_psrr_db": 4.1515472521447965,
+      "v_tune_v": 0.0012677768185860112,
+      "v_u21_in_v": 0.01443763633521872
+     },
+     {
+      "beta": 0.02468073011866331,
+      "f_hz": 3299999.670000033,
+      "loop_s_db": 0.6447241664667398,
+      "spur_dbm": -59.311131379898455,
+      "u21_gain_db": -19.374785967828366,
+      "u7_gain": 2.0,
+      "u7_psrr_db": 0.6297220710311713,
+      "v_tune_v": 0.0005444278158218502,
+      "v_u21_in_v": 0.0025287127828749548
+     },
+     {
+      "beta": 0.0017475907761582044,
+      "f_hz": 4399999.560000044,
+      "loop_s_db": 0.29379377497165354,
+      "spur_dbm": -79.82288044475918,
+      "u21_gain_db": -14.906077061960376,
+      "u7_gain": 2.0,
+      "u7_psrr_db": -1.8690526611348268,
+      "v_tune_v": 5.139972357056307e-05,
+      "v_u21_in_v": 0.00013821174557947935
+     },
+     {
+      "beta": 0.0033161928269689342,
+      "f_hz": 5499999.450000055,
+      "loop_s_db": 0.15139311052278706,
+      "spur_dbm": -72.33628471182818,
+      "u21_gain_db": -9.407012783459352,
+      "u7_gain": 2.0,
+      "u7_psrr_db": -3.807252921295957,
+      "v_tune_v": 0.00012191884174079724,
+      "v_u21_in_v": 0.0001769382860589667
+     },
+     {
+      "beta": 0.0010553136895193758,
+      "f_hz": 6599999.340000066,
+      "loop_s_db": 0.08495941560084438,
+      "spur_dbm": -80.7169147410158,
+      "u21_gain_db": -4.496576348539168,
+      "u7_gain": 2.0,
+      "u7_psrr_db": -5.390877842248454,
+      "v_tune_v": 4.6557952234765474e-05,
+      "v_u21_in_v": 3.86851888595374e-05
+     }
+    ],
+    "worst": {
+     "beta": 0.2795585686956193,
+     "f_hz": 1099999.890000011,
+     "loop_s_db": 7.376523740171459,
+     "spur_dbm": -47.75702786841056,
+     "u21_gain_db": -30.312483102597817,
+     "u7_gain": 2.0,
+     "u7_psrr_db": 10.17214716542442,
+     "v_tune_v": 0.00205557750543945,
+     "v_u21_in_v": 0.04648460952576096
+    }
+   }
+  },
+  "earlier": {
+   "nodal_no_trace_typ": -114.25614137353713,
+   "nodal_no_trace_worst": -64.82123493665979,
+   "survey_pp_conversion": -52.043218495825506,
+   "survey_pp_conversion_note": "the 105 mV peak to peak at U21's pin taken as one sine at 1.25 MHz"
+  },
+  "finding": "P33",
+  "grid": {
+   "cscale": [
+    0.85,
+    1.0,
+    1.15
+   ],
+   "esr": [
+    0.003,
+    0.0055,
+    0.01
+   ],
+   "fsw": [
+    950000.0,
+    975000.0,
+    1000000.0,
+    1025000.0,
+    1050000.0,
+    1075000.0,
+    1100000.0,
+    1125000.0,
+    1150000.0,
+    1175000.0,
+    1200000.0,
+    1225000.0,
+    1250000.0
+   ],
+   "ktr": [
+    0.35,
+    0.7,
+    1.0499999999999998
+   ],
+   "only": [
+    "17",
+    "18",
+    "19",
+    null
+   ]
+  },
+  "lim": -129.3231336243,
+  "loop": {
+   "c10_f": 2.2000000000000003e-09,
+   "c14_f": 2.2e-10,
+   "fc_hi_hz": 868960.429286302,
+   "fc_typ_hz": 701455.2984199714,
+   "icp_a": 0.004356830601092897,
+   "n": 145.0,
+   "pm_hi_deg": 27.864638275712224,
+   "pm_typ_deg": 34.730407601899174,
+   "r4_ohm": 1000.0,
+   "rset_ohm": 5490.0,
+   "s_db_at": {
+    "0.95": {
+     "hi": 7.49200203642461,
+     "typ": 5.916852486466491
+    },
+    "1.10": {
+     "hi": 7.3765229669976655,
+     "typ": 4.978838347198369
+    },
+    "1.25": {
+     "hi": 6.082435928263377,
+     "typ": 4.014254891791277
+    },
+    "2.20": {
+     "hi": 1.7560441136960057,
+     "typ": 1.2315411445044728
+    },
+    "3.30": {
+     "hi": 0.6447239982512549,
+     "typ": 0.4613937448360333
+    }
+   },
+   "u7_gain": 2.0
+  },
+  "margin_db": -83.97320675296095,
+  "methods_agree": {
+   "1": {
+    "diff_db_h1_h3": [
+     0.007808914985885968,
+     0.8287086335529577,
+     0.30601217112141355
+    ],
+    "h_mv_ltspice": [
+     10.647109949053728,
+     1.0730043355844836,
+     1.0084182551864056,
+     0.390802749306141,
+     0.5550089364140606
+    ],
+    "h_mv_nodal": [
+     10.65668637300582,
+     1.1804209493062763,
+     1.0445790407738689,
+     0.41957305001518447,
+     0.5629251737024707
+    ],
+    "pp_mv": 26.192786830515402
+   },
+   "2": {
+    "diff_db_h1_h3": [
+     0.014625646424399142,
+     -1.0142838523857902,
+     0.47238764253691157
+    ],
+    "h_mv_ltspice": [
+     46.48460952576096,
+     14.43763633521872,
+     2.5287127828749547,
+     0.13821174557947935,
+     0.17693828605896672
+    ],
+    "h_mv_nodal": [
+     46.5629480963391,
+     12.846413758408907,
+     2.6700468764606415,
+     0.13353592953817014,
+     0.1963000974453587
+    ],
+    "pp_mv": 105.005188570928
+   },
+   "3": {
+    "diff_db_h1_h3": [
+     0.028969037008376077,
+     1.35841650443489,
+     0.337996015265482
+    ],
+    "h_mv_ltspice": [
+     17.015637516250106,
+     4.794775604860088,
+     2.568141995784504,
+     0.11533796814285815,
+     0.19635091700404556
+    ],
+    "h_mv_nodal": [
+     17.072482533689588,
+     5.6064649608629935,
+     2.6700465532110615,
+     0.13041670496432423,
+     0.20599685298061307
+    ],
+    "pp_mv": 40.546076039994716
+   }
+  },
+  "options": {
+   "damp_12v": {
+    "c_f": 4.7e-05,
+    "change_db": -5.301328698168489,
+    "esr_ohm": 0.1,
+    "note": "a 47 uF, 0.1 ohm bulk capacitor at U21's input damps the node's resonance at the worst corner"
+   },
+   "rc_u7": {
+    "atten_db": -58.17391714400085,
+    "c_f": 1e-06,
+    "esl_h": 5e-10,
+    "note": "an RC in U7's 10 V supply pin (100 ohm, 1 uF): the ripple at U7 falls by atten_db at the worst tone; U7's supply current times 100 ohm is its DC drop (TLV172 about 0.5 mA: 0.05 V)",
+    "r_ohm": 100.0
+   }
+  },
+  "resonance_case": -31.83100249966072,
+  "resonance_case_row": {
+   "beta": 1.8289323579803214,
+   "corner": {
+    "converters": "all in phase",
+    "cscale": 0.85,
+    "esr_ohm": 0.003,
+    "fsw_hz": 1050000.0,
+    "ktr_nh_per_mm": 0.35,
+    "kv": "hi"
+   },
+   "f_hz": 1050000.0,
+   "loop_s_db": 7.655964703203768,
+   "spur_dbm": -31.83100249966072,
+   "u21_gain_db": -30.648053360543006,
+   "u7_gain": 2.0,
+   "u7_psrr_db": 10.576214018601238,
+   "v_tune_v": 0.012836757860156,
+   "v_u21_in_v": 0.30608390069587765
+  },
+  "resonance_note": "a named case, not the headline: the trace inductance moved +-50 % (an assumed range; analysis 31 gives one value) puts the node's resonance on a buck tone",
+  "row": "tune",
+  "typ": -96.00881875158939,
+  "typ_10ns": -76.00967964608515,
+  "typ_row": {
+   "beta": 0.015063989615085146,
+   "converter": "U18",
+   "f_hz": 2199999.780000022,
+   "loop_s_db": 1.2315414252521828,
+   "spur_dbm": -96.00881875158939,
+   "u21_gain_db": -27.75416302694981,
+   "u7_gain": 2.0,
+   "u7_psrr_db": 11.151547252144796,
+   "v_tune_v": 0.00030685901702879573,
+   "v_u21_in_v": 0.011738627908263514
+  },
+  "uncertainty_db": 5.448425621575757,
+  "worst": -45.34992687133905,
+  "worst_iso_low": -35.34992687133905,
+  "worst_row": {
+   "beta": 0.3245791971253709,
+   "corner": {
+    "converters": "all in phase",
+    "cscale": 1.15,
+    "esr_ohm": 0.003,
+    "fsw_hz": 1250000.0,
+    "ktr_nh_per_mm": 0.7,
+    "kv": "hi"
+   },
+   "f_hz": 1250000.0,
+   "loop_s_db": 6.082435928263377,
+   "spur_dbm": -45.34992687133905,
+   "u21_gain_db": -29.39035952556319,
+   "u7_gain": 2.0,
+   "u7_psrr_db": 9.061799739838872,
+   "v_tune_v": 0.002712058799510118,
+   "v_u21_in_v": 0.05633201319321003
+  }
+ }
+}

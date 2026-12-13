@@ -150,6 +150,7 @@ factors:
     lo: 0
     hi: 7.0
     source: "ti-tlv172-datasheet Fig. 6 p11 (read +-4 dB), GBP 10 MHz typical p9 with no minimum (3 dB assumed); effects.TLV_PSRR_READ_ERR_DB + TLV_GBW_SPREAD_DB"
+    assumed: "ASSUMPTION in part: 3 of the 7 dB are an assumed gain-bandwidth spread (the sheet gives a typical only); 4 dB is the graph's reading error. Row tune rests on it"
     code: "effects:TLV_PSRR_READ_ERR_DB+TLV_GBW_SPREAD_DB"
     worst: "high (less rejection)"
   kv_mhz_per_v:
@@ -160,6 +161,7 @@ factors:
     lo: 108
     hi: 149.6
     source: "adi-hmc431lp4-datasheet p2 sensitivity graph (read +-10 %); effects.kv_hz_per_v"
+    assumed: "149.6 MHz/V is the largest reading over the 5.6 to 5.9 GHz band plus an assumed 10 % reading error of the graph. Rows tune and the PLL loop (deep_dives.Loop) rest on it"
     code: "effects:kv_hz_per_v"
     worst: "high"
   push_mhz_per_v:
@@ -190,6 +192,7 @@ factors:
     lo: 0.0
     hi: 1.32
     source: "skyworks-sky65404-datasheet (Table 4 p3 at VCC 3 V only; no gain-vs-supply figure); survey.SENS (assumed)"
+    assumed: "ASSUMPTION: 1.32 dB/V is four times the TRF37A73 typical; the SKY65404 sheet has no gain-vs-VCC figure. Row lnas rests on it"
     code: "survey:SENS.sky65404"
     worst: "high"
   tqp5525_db_per_v:
@@ -201,6 +204,7 @@ factors:
     hi: 1.74
     source: "qorvo-tqp5525-datasheet p5 and p7 (gain vs frequency at VCC 5, 4.2, 3.3 V, 25 C: about 31.5, 31.2, 30.6 dB at 5.8 GHz); the saturated bound is physics; survey.SENS"
     code: "survey:SENS.tqp5525"
+    assumed: "ASSUMPTION: U14's MPN is QPA9501TR13 (the symbol's value is TQP5525); the QPA9501 sheet gives the gain at 5 V only, so the TQP5525's gain-vs-VCC plots (a similar Qorvo 5 GHz PA) stand in. Row pa_supply rests on it"
     worst: "high"
   hmc431_am_db_per_v:
     what: "HMC431 (U10) output power change with VCC: not on the sheet (only temperature curves); ASSUMED"
@@ -210,6 +214,7 @@ factors:
     lo: 0.0
     hi: 1.0
     source: "adi-hmc431lp4-datasheet p2 (output power vs tuning voltage at Vcc 3 V only); survey.SENS (assumed)"
+    assumed: "ASSUMPTION: 1 dB/V at the high end; the HMC431 sheet gives no output power against VCC. The VCO AM figure of row vco rests on it"
     code: "survey:SENS.hmc431_am"
     worst: "high"
   adl5802_db_per_v:
@@ -270,6 +275,7 @@ factors:
     lo: 10
     hi: 300
     source: "assumed (no FPGA design current profile; analysis 31 currents.json holds averages only); survey.SENS"
+    assumed: "ASSUMPTION: a 50 mA typical and 300 mA largest current step of the 3V3D loads; no FPGA design current profile exists. Rows digital_3v3d and adc_ovdd (its step term) rest on it"
     code: "survey:SENS.fpga_iload_ma"
     worst: "high"
   u25_zout_ohm:
@@ -282,6 +288,60 @@ factors:
     source: "loadstep.py R_hf (st-ld39200-datasheet Fig. 26 p14: 50 mV for 1.99 A), +20 % reading error"
     code: "loadstep:r_hf_ohm"
     worst: "high"
+  # ---------------------------------------------------------------- the tune-line deep dive (deep_dives.py, tune_board.py)
+  trace_l_nh_per_mm:
+    what: "inductance per millimetre of the 12 V route between the converters' input capacitors and U21 (analysis 31's board circuit)"
+    kind: placeholder
+    unit: nH/mm
+    typ: 0.7
+    lo: 0.7
+    hi: 0.7
+    named_case: [0.35, 1.05]
+    source: "analysis/31_power/sim/sv_board_12v.cir .param ktr (0.7 nH/mm, analysis 31's assumption, one value); the +-50 % of the named case is ASSUMED (the route is a layout question)"
+    code: "tune_board:params.ktr"
+    assumed: "ASSUMPTION of analysis 31: the trace inductance sets where the 12 V node resonates. The headline uses analysis 31's one value; the named case (deep_dives resonance_case) moves it +-50 % and puts the resonance on a tone"
+    worst: "analysis 31's value in the headline; the named case searches the range with the clock frequency"
+  converter_phase:
+    what: "the three free-running converters' clocks: separate lines (typical) or one frequency in phase (the worst; they drift through it)"
+    kind: placeholder
+    unit: "x"
+    typ: 0
+    lo: 0
+    hi: 1
+    source: "analysis/31_power/sim/sv_board_12v.cir cases 2 and 3; deep_dives.tune_dive (only = one converter, or all in phase)"
+    code: "deep_dives:grid.only"
+    worst: "all in phase (searched)"
+  pll_icp_ma:
+    what: "ADF4158 charge-pump current: the firmware's code 14 (4.69 mA at RSET 5.1 kohm) scaled by RSET = R1"
+    kind: inherited
+    unit: mA
+    typ: 4.357
+    lo: 4.357
+    hi: 4.357
+    source: "adi-adf4158-datasheet p18 (current table) and p8 (ICPmax = 25.5 / RSET); helloworld.c line 601 (fw cb7f097); R1 5.49k of the netlist; deep_dives.ICP_TABLE_MA, ICP_CODE"
+    code: "deep_dives:Loop.icp"
+    worst: "fixed (the sheet's 2.5 % accuracy is inside the loop model's uncertainty)"
+  pll_pfd_hz:
+    what: "phase-detector frequency of the as-built firmware (N = 5.8 GHz / PFD)"
+    kind: inherited
+    unit: Hz
+    typ: 40000000
+    lo: 40000000
+    hi: 40000000
+    source: "docs/firmware-asbuilt.md (PFD 40 MHz; the sheet's limit is 32 MHz); deep_dives.F_PFD"
+    code: "deep_dives:F_PFD"
+    worst: "fixed"
+  loop_model_unc_db:
+    what: "uncertainty of the linear PLL loop model's disturbance transfer at the buck tones"
+    kind: placeholder
+    unit: dB
+    typ: 0
+    lo: 0
+    hi: 2.0
+    source: "assumed (deep_dives.LOOP_UNC_DB): Kv along the band, Icp +-2.5 % and the loop capacitors' tolerance move the peaking by one to two decibels"
+    code: "deep_dives:LOOP_UNC_DB"
+    assumed: "ASSUMPTION: 2 dB"
+    worst: "in the tune row's uncertainty (root sum of squares)"
   # ---------------------------------------------------------------- inherited from analyses 33 and 34 (rf_inputs.py names each key)
   tx_dbm:
     what: "TX power at the TX SMA"
@@ -340,7 +400,8 @@ factors:
     typ: 1.0
     lo: 0.3336
     hi: 10.0069
-    source: "analysis/33_rf_chain/overload.json handover.delay_ns (delay_basis: assumed)"
+    source: "analysis/34_if_adc/data/corners.yaml leak_delay_ns (read by survey.corners: one value across the analyses), from analysis/33_rf_chain/overload.json handover.delay_ns (delay_basis: assumed)"
+    assumed: "ASSUMPTION of analysis 33 (board 0.1 m to a 3 m cable). Typical 1.0 ns; the 10 ns end is a named case of every FM row"
     code: "overload:delay_ns"
     worst: "long for the FM spurs (range correlation 2 sin(pi fm tau) grows with tau up to fm tau = 1/2); the AM effects do not depend on it"
   # ---------------------------------------------------------------- placeholders of the target set (the user's link budget and chirp)
@@ -351,7 +412,8 @@ factors:
     typ: 40.0
     lo: 30.0
     hi: 60.0
-    source: "analysis/targets/default.yaml tx_rx_isolation_db (open, placeholder 40 dB); range as analyses 33 and 34"
+    source: "analysis/34_if_adc/data/corners.yaml tx_rx_isolation_db (read by survey.corners), from analysis/targets/default.yaml (open, placeholder 40 dB)"
+    assumed: "PLACEHOLDER of the target set: 40 dB is the headline, 30 dB is stated beside every leakage-borne row; the verdicts of rows tune, vco, gain_blocks, lnas, pa_supply and mixer_am are conditional on it"
     code: "targets:tx_rx_isolation_db"
     worst: "low (every leakage-borne spur moves dB for dB); the headlines are at the typical 40 dB as in analysis 34, the low end is stated beside them"
   chirp_ramp_s:
@@ -387,8 +449,9 @@ factors:
 # Each headline and the combination that forms its worst case (survey.py `search` evaluates every combination of the rows the
 # effect depends on and keeps the largest level at the antenna port; sim/survey.json rows.<id>.corner names it).
 headlines:
-  tune_spur: "tones of every case (fsw, VIN, L, C, ESR, ESL at their worst for the tap), tps7a49 read, tlv172_psrr_shift_db hi, kv hi, leak_delay_ns hi, tx_dbm hi, isolation typ"
+  tune_spur: "the record (deep_dives.py): trace_l_nh_per_mm and fsw_hz searched (the node's resonance on a tone), esr_ohm and the 12 V capacitors searched, converter_phase hi, tps7a49 read, tlv172_psrr_shift_db hi, kv hi (and typ: it moves the loop), the PLL loop's |S(f)|, leak_delay_ns hi, tx_dbm hi, isolation typ; the typical at every row's typ and the largest single converter"
+  tune_spur_screen: "the survey's screen (survey.py, kept beside the record): tones of every case of paths.py (no trace inductance, fundamentals), tps7a49 read, tlv172_psrr_shift_db hi, kv hi, leak_delay_ns hi, tx_dbm hi, isolation typ, no loop"
   vco_spur: "tones of every case at U10, push hi, leak_delay_ns hi, tx_dbm hi, isolation typ"
   gain_block_am: "tones at U9 / U13, trf37a73_db_per_v hi, tx_dbm hi, isolation typ (no delay dependence: AM is not range-correlated)"
-  ifamp: "tones at 3V3A, the LTspice leg transfer (lt6232_psrr_split hi), the low receive and IF gains (effects.py p_fs_dbm)"
+  ifamp: "the record (deep_dives.py): tones at 3V3A, the LT6232 curve less its reading error and the gain-bandwidth spread, one section's whole error (no cancellation credited), the low receive and IF gains; the vendor LTspice leg as the second method"
   adc_supply: "tones at the ADC 3V0 (psrr_hold: 0 dB at the 6.25 MHz fifth harmonic), adc_psrr_db 0, the low receive and IF gains"

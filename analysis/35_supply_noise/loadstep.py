@@ -1,4 +1,5 @@
-"""ana-05 step 4 (second half): the load step when the PA is keyed with the ramp. The as-built firmware switches the QPA9501 (U14) on for the
+"""ana-05 step 4 (second half): the load step when the PA is keyed with the ramp. The as-built firmware switches the PA U14 (netlist: symbol
+value TQP5525, MPN QPA9501TR13; the fitted part is the MPN, whose sheet gives the current and the supply range used here) on for the
 ramp and off in the gap of every chirp (docs/firmware-asbuilt.md section 3: 100 us on, 10 us off, PA mode 1), so the 5V6 buck (U19), the 5 V
 regulator (U22) and the capacitors behind the beads see a current square wave of 0 to 0.52 A (typical) or 0.65 A (maximum) at 9.09 kHz. This
 model gives the dip and the overshoot at U22's input, U22's output, the PA, the mixer and the PLL charge pump against their operating ranges,

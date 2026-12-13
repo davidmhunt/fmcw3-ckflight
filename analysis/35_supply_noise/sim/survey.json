@@ -1,10 +1,11 @@
 {
  "isolation_db": {
+  "assumed": "PLACEHOLDER of the target set: 40 dB is the headline, 30 dB is stated beside every leakage-borne row; the verdicts of rows tune, vco, gain_blocks, lnas, pa_supply and mixer_am are conditional on it",
   "code": "targets:tx_rx_isolation_db",
   "hi": 60.0,
   "kind": "placeholder",
   "lo": 30.0,
-  "source": "analysis/targets/default.yaml tx_rx_isolation_db (open, placeholder 40 dB); range as analyses 33 and 34",
+  "source": "analysis/34_if_adc/data/corners.yaml tx_rx_isolation_db (read by survey.corners), from analysis/targets/default.yaml (open, placeholder 40 dB)",
   "typ": 40.0,
   "unit": "dB",
   "what": "isolation from the TX port to an RX port through the antennas",
@@ -83,6 +84,7 @@
    "at_clock_mv": 0.09607231682936289,
    "at_vphy_mv": 0.022522334062644724,
    "iload_ma": {
+    "assumed": "ASSUMPTION: a 50 mA typical and 300 mA largest current step of the 3V3D loads; no FPGA design current profile exists. Rows digital_3v3d and adc_ovdd (its step term) rest on it",
     "code": "survey:SENS.fpga_iload_ma",
     "hi": 300,
     "kind": "placeholder",

@@ -10,11 +10,16 @@ The order (each model reads the files of the ones before it; no loop):
     loadstep   the PA load step on 5V6 and 5 V, its chirp-rate tone in the IF band
     compare    every effect against the reference floor (or the limit), the capacitor and bead sweep
     options    the options evaluated and not applied (clock supply, FB4, the 10 V rail)
+    survey     the whole-board survey (coverage.yaml's numbers: every rail, regulator, bead and sensitive pin), sim/survey.json
+    deep_dives the deep dives of the survey's flagged rows (tune line, PA keying, IF amplifier and ADC supplies, gain blocks, the
+               DC rows), sim/deep_dives.json; reads sim/tune_board.json (LTspice, below)
 
 The LTspice stage is not part of this command (the committed circuits are compared with the models by the tests):
 
     ./run --sim-batch python3 -u analysis/35_supply_noise/paths_sim.py [--cold] [--jobs N]
     ./run --sim-batch python3 -u analysis/35_supply_noise/loadstep_sim.py [--cold] [--jobs N]
+    ./run --sim-batch python3 -u analysis/35_supply_noise/if_supply_sim.py
+    ./run --sim-batch python3 -u analysis/35_supply_noise/tune_board.py
 
 No flag     run every model, writing the committed data, and print each model's table. The whole chain takes about four minutes
             (paths 45 s, loadstep 85 s, options 100 s, the rest seconds); no simulator is needed.
@@ -46,7 +51,7 @@ import targets as T  # noqa: E402
 
 PRE = ["sources", "paths", "effects", "loadstep", "compare", "options"]
 LOOP = []
-POST = []
+POST = ["survey", "deep_dives"]
 LOOP_FILES = []
 
 
