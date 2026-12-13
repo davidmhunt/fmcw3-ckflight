@@ -298,6 +298,16 @@ Convention: [`analysis/README.md`](analysis/README.md).
   `decisions: [P3, {findings: [P24, P32]}, P26]` (a `{findings: [...]}` group is one row for one decision that spans findings) and
   `proposed_changes: [...]` likewise; the register text may use the templates above and is resolved against the listing analysis.
   An inline dict entry is still accepted and is subject to the typed-number rule. `tests/test_cardkit.py`.
+  *Fixes of the independent check (F1-F8)*: `literal:`/`names:` match whole tokens only ("6 dB" no longer hides "23.6 dBm"); every
+  manifest string is scanned except ids, files, refs and commands, with LaTeX units, `(3.3) V`, `1.2e3 Hz` and more units (Vpp, µm,
+  MSPS, LSB, dBm/Hz, nV/√Hz, V/µs, °C/W, ppm/°C ...); a glued "24V" needs `names:`; `{expr:}` is capped (no `9**9**9`);
+  `{row: id.field:.2f}` formats and `{row: id.typ|n/a}` defaults, a missing number is an error; a card needs `short:`;
+  `table: {data: file#path, columns: [...]}` builds a table from JSON; `--check` warns when a data file a card reads is not covered
+  by the analysis's `freshness.yaml` (`--strict-freshness`: error), dates `build/facts.json` and build tables against `sim/`, and
+  warns about a table read from `build/`; verdict text names the rule `coverage.py` applies (dB margins for dBm, zero-limit and
+  Decision needed rows); `--check` writes nothing and the CLI ends with `check passed` / `build complete` / `... FAILED`; Markdown
+  image links are relative. `tests/test_cardkit_fixes.py` runs on the synthetic analysis `tests/fixtures/cardkit/fx` (it needs no
+  gitignored data or template).
   *Built-in result charts.* A card's `result:` takes `figure: build/x.png` (an image made elsewhere) or `chart:` (drawn by the
   kit into the output `fig/` folder and used by HTML, PPTX and Markdown like a figure; `--check` draws it, so a missing file or
   key is a validation error). All numbers on a chart come from data; the manifest holds labels only (titles and labels go through

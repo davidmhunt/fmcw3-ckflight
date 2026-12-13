@@ -96,11 +96,17 @@ name lists for the note), `table` (`csv:` or `headers:` + `rows:`, `status_col`,
 
 Any text field takes:
 - `{data: sim/file.json#a.b.c:.2f}`: a JSON or YAML value (a key that contains dots, such as `1.1 MHz`, is handled).
-- `{row: row_id.field:fmt}`: `typ`, `worst`, `limit`, `limit_val`, `lo`, `hi`, `margin`, `margin_rel`, `status`, `unit`, `members`, `corner`.
-- `{fact: name}`: from `build/facts.json`.
+- `{row: row_id.field:fmt}`: `typ`, `worst`, `limit`, `limit_val`, `lo`, `hi`, `margin`, `margin_rel`, `uncertainty`, `status`, `unit`,
+  `members`, `corner`. A `:fmt` (`.2f`) applies to the numeric fields. A row with no such number is an error, not a silent "-";
+  write `{row: x.typ|n/a}` to print a default. Limits print by one rule (five significant digits, no trailing zeros: "50 ms"
+  everywhere), not by the digits of the row that carries them.
+- `{fact: name:fmt|default}` from `build/facts.json`; `{data: file#path:fmt|default}` takes the same suffixes.
 - `{expr: row(a.worst) - row(b.limit_val):.1f}`: arithmetic over `row()`, `data()` and `fact()` with `+ - * / **`, parentheses, `min`,
   `max`, `abs`, `round`. Nothing else evaluates (a name, an attribute or another call is an error), and a reference that does not
-  resolve is an error.
+  resolve is an error. Evaluation is in floats with limits: at most 400 characters and 24 levels of nesting, |exponent| <= 64, |value|
+  <= 1e100; `9**9**9` is an error, not a hang.
+- A table can be built from data: `table: {data: file#path, columns: [key | {key, label, fmt, default}]}` (a list of records, or a
+  mapping whose key is the column `_key`); a missing key without `default` is an error.
 
 ## 5. The typed-number rule and the shadow-result warnings
 
@@ -111,6 +117,14 @@ followed by a unit (V, mV, A, dB, dBm, ms, MHz, Ω, °C, % ...) that did not com
 - a string listed in the top-level `names:`: a rail or net designator such as "12 V", which is a label and not a result;
 - an `inputs:` entry with a `sheet:` (its figure is tied to the datasheet);
 - commands, tool launchers, netlists and file names (not scanned).
+
+A `literal:` or `names:` entry matches only as a whole token: "6 dB" does not hide "23.6 dBm" or "0.6 dB", "24 V" not "1.24 V",
+"5 %" not "15 %", "50 ms" not "150 ms", and the "6 dB" of "-6 dB" is another number. Every string of the manifest is scanned
+(cards, charts and their labels, inline table cells, `short_labels`, `groups[].name`, `unsettled_label` ...) except the keys listed
+in `numbers.NON_PROSE` (ids, files, refs, commands, regexes, drawing parameters). Recognised: units V, Vpp, Vrms, fs, µm, mil, MSPS,
+kSPS, LSB, bits, dBi, dBm/Hz, dBc/Hz, nV/√Hz, V/µs, mA/V, °C/W, ppm/°C and the rest of `numbers.UNITS`; scientific notation
+(`1.2e3 Hz`); a number in parentheses (`(3.3) V`); LaTeX units in formula visuals (`23.6\,\mathrm{dBm}`, `3.3\text{ V}`). A glued
+form ("24V") is a typed number unless it is itself listed in `names:`.
 
 A `literal:` is exempt everywhere in its scope, so it is held to account (warnings, never errors):
 - a literal that is a bare number and unit equal (after formatting) to the typical or worst value of a coverage row warns: it is
@@ -158,12 +172,26 @@ and finding id exists; every `.asc`, `.cir`, CSV and image file exists; every ch
   the freshness record covers the models' inputs, not a hand edit of a `sim/*.json`; a `.raw` or figure that was never recorded
   is only warned about.
 
+- *Data the cards show.* Every data file a manifest reads (`{data:}`, chart sources, `corners_source`, table `csv:`, `{fact:}` and the
+  `data:`/`fact:` references of the coverage rows on its cards) must be listed under `data:` or `inputs:` of the analysis's
+  `freshness.yaml`; otherwise a warning "data file X read by card Y is not covered by freshness.yaml" (an error with
+  `--strict-freshness`). A derived file in `build/` (`facts.json`, a table CSV) is dated like a figure: older than the `sim/*.json`
+  it derives from is an error naming the rebuild command. A table CSV read from `build/` is also a warning: it belongs to the old
+  report flow's model, so a card may show numbers that disagree with its verdict; build the table from `sim/` data.
+- *Verdict text.* Each row's verdict states its status and the rule `tools/coverage.py` applies: dB units (dBm, dBc, dBFS ...):
+  margin in dB, Marginal under 3 dB; other units: margin as a percent of the limit, Marginal under 10 %; a zero limit: the margin in
+  the unit, Gap below 0 else Meets (no tight band); a reference: the side of the reference; no limit: Information, or Decision
+  needed when the survey entry says so. A margin of two dBm values is in dB. A hand-written `visual_note` that says the assumptions
+  are none is an error when the diagram lists assumptions. A card with no `short:` is an error.
+
 **Cut-off text and overflow.** The deck is laid out in a throw-away file (a dry layout pass) with the estimate of
 `tools/deck_template.py`; every text that does not fit its box, every title that fits on no line count and every table that runs
 past the slide is a `layout:` error. Nothing is cut off to hide a problem: no text ends in "…". A slide title is the card's full
 title if it fits on one line, else the `short:`-based title, else it shrinks (to 20 pt), else it wraps to two lines (18 or 16 pt).
 A caption or note shows whole sentences that fit, never half a sentence; wide cells wrap. A multi-panel chart (wider than about
-1.95:1) is drawn across the whole slide with the verdict on the following slide.
+1.95:1) is drawn across the whole slide with the verdict on the following slide, which also carries the arithmetic behind each status,
+the inputs, corners and commands. The card badge has its own corner; bar labels wrap; a legend below one panel never touches the
+next panel's title (the gap between rows widens until it does not).
 
 **Colouring.** Section 8.
 
@@ -178,14 +206,16 @@ An `asc` circuit colours each element by its role, derived from the data:
   `D Q M J S W T`).
 
 `assumed_pat`, `board_pat` and `model_pat` (regexes on the element name) are optional per-visual overrides, in that order of
-precedence `model_pat`, `assumed_pat`, `board_pat`. The diagram note ("Blue: board parts ... Orange: assumptions ... Red: model
+precedence `model_pat`, `assumed_pat`, `board_pat`. The diagram note ("Blue: board parts ... Orange: assumptions ... Grey: model
 elements ...") is generated from the actual roles, in the deck, the HTML and the report. `--check` fails if an independent source
 is drawn as anything but an assumption (the note would hide it), and warns when a name the `.asc` lists as a board part is not a
 refdes of the board.
 
 ## 9. Outputs and the exit code
 
-Without `--check`, output goes to `reports/cards/<NN_name>/` (gitignored; never commit it) or `--out DIR`; `--html`, `--pptx`,
+`--check` writes nothing (its charts are drawn in a temporary folder) and ends with `check passed` or `check FAILED`; the line
+`validation OK` reports validation only, and a build ends with `build complete` or `build FAILED`. Markdown image links are
+relative to the Markdown file. Without `--check`, output goes to `reports/cards/<NN_name>/` (gitignored; never commit it) or `--out DIR`; `--html`, `--pptx`,
 `--md` select, `--stem` names the files.
 
 - **The PDFs are required outputs.** The report PDF is built by pandoc with `xelatex` (else `lualatex` when its font loader is

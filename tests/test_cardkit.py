@@ -85,7 +85,9 @@ def test_expr_module_is_a_whitelist():
 def test_scan_flags_numbers_with_units_but_not_refdes_ids_or_templates():
     assert NUM.scan("59.2 ms, 2.4–13.0 ms, 0.49 V, -9 dB, 24.4 dBm, 18 %, 0 to 70 °C, 4.7 µH") == [
         "59.2 ms", "2.4–13.0 ms", "0.49 V", "-9 dB", "24.4 dBm", "18 %", "0 to 70 °C", "4.7 µH"]
-    assert NUM.scan("U23, R45, P4, C97 and the 1V8, 3V3A and 5V rails; pin 9 to 5V; 5 sheets") == []
+    assert NUM.scan("U23, R45, P4, C97 and the 1V8, 3V3A rails; pin 9; 5 sheets") == []
+    assert NUM.scan("the 5V rail") == ["5V"]                      # a glued form is a typed number unless it is in `names:`
+    assert NUM.scan("the 5V rail", ["5V"]) == []
     assert NUM.scan("{row: a.worst} ms and {expr: row(a.typ) - 1:.1f} V and {data: x#y} dB") == []
 
 
@@ -110,7 +112,7 @@ def test_typed_numbers_per_card_top_level_and_sheet_exemptions():
     ]
     hits = {(w["where"], w["text"]) for w in NUM.typed_numbers(raw)}
     assert hits == {("summary", "59.2 ms"), ("conclusions[0]", "3.3 V"), ("card:a.question", "0.49 V"),
-                    ("card:a.inputs[1]", "100 mV"), ("card:b.question", "470 nF")}
+                    ("card:a.inputs[1].text", "100 mV"), ("card:b.question", "470 nF")}
 
 
 def test_inline_decision_text_is_scanned_but_ids_and_groups_are_not():
@@ -700,7 +702,7 @@ def test_role_overrides_win():
 def test_role_note_is_generated_from_the_roles_and_never_says_none_for_an_assumed_source():
     v = dict(type="asc", board=["C64", "XU45"], assumed=["V1", "Rload"], model=["Bsw"])
     note = VIS.roles_note(v)
-    assert note == "Blue: board parts C64, U45. Orange: assumptions Rload, V1. Red: model elements Bsw."
+    assert note == "Blue: board parts C64, U45. Orange: assumptions Rload, V1. Grey: model elements Bsw."
     assert "assumptions none" not in note
     assert "assumptions none" in VIS.roles_note(dict(type="asc", board=["C1"], assumed=[], model=[]))
     assert VIS.roles_note(dict(type="asc", board=[], assumed=["V1"] + [f"R{i}" for i in range(20)], model=[]), max_names=3).count("more") == 1

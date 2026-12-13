@@ -1,0 +1,6 @@
+* fixture netlist
+V1 in 0 12
+R1 in out 1k
+C3 out 0 1u
+.tran 1m
+.end

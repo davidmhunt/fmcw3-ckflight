@@ -1,0 +1,15 @@
+{
+  "rows": {
+    "amp": {"typ": 20.0, "worst": 17.5, "lim": 14.0},
+    "amp2": {"typ": 23.64, "worst": 7.0, "lim": 24.4},
+    "rail": {"typ": 3.3, "worst": 3.21, "lo": 3.0, "hi": 3.6},
+    "zero": {"worst": 1.42, "lim": 0.0},
+    "dec": {"typ": 5.0}
+  },
+  "corners": [
+    {"key": "supply", "parameter": "Supply voltage", "range": "11.4 to 12.6 V", "source": "fixture datasheet p. 1"},
+    {"key": "temp", "parameter": "Ambient temperature", "range": "0 to 70 C", "source": "requirement"}
+  ],
+  "curve": {"t_ms": [0, 1, 2, 3, 4], "v": [0.0, 1.0, 2.1, 3.0, 3.3]},
+  "tx": {"typ_dbm": 23.64, "low_dbm": 7.0}
+}

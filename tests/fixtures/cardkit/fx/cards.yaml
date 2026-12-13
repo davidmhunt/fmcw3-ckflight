@@ -1,0 +1,87 @@
+# Synthetic cards.yaml of the cardkit test fixture (tests/fixtures/cardkit/fx): every behaviour the tests need, no repository data.
+title: "Fixture analysis: gain, rail and a decision"
+subtitle: "Prepared by: Test"
+slice_only: true
+names: ["5V"]
+literal: ["12 V"]
+corners_source: "sim/survey.json#corners"
+
+summary: "The fixture gain is {row: amp.worst} dB and the TX level {row: amp2.worst} dBm."
+context:
+  in_scope: "The fixture amplifier, converter and rail."
+  out_of_scope: "Everything else."
+  conditions:
+    - "Supply 12 V."
+conclusions:
+  - "TX is {row: amp2.typ} dBm typical and {row: amp2.worst} dBm at the worst case."
+decisions: [X1]
+proposed_changes: [X1]
+
+short_labels:
+  amp: "Gain"
+  amp2: "TX level"
+
+cards:
+  - id: gain
+    short: "Gain and TX"
+    kind: survey
+    title: "Gain and TX level against their requirements"
+    rows: [amp, amp2]
+    question: "Do the gain and the TX level meet their requirements at {row: amp.limit_val} dB and {row: amp2.limit_val} dBm?"
+    visual:
+      type: asc
+      file: sim/fx.asc
+      board_pat: "R1|C3"
+    visual_note: "Fixture circuit."
+    model: "A fixture circuit; R1 and C3 are board parts, V1 the assumption."
+    inputs:
+      - "The supply is 12 V."
+      - "A test input of {data: sim/survey.json#rows.amp.typ:.1f} dB."
+    corners: [supply, temp]
+    commands:
+      - "./run python3 model.py"
+    netlist: sim/fx.cir
+    result:
+      chart:
+        type: bars
+        title: "Margin to the limit (dB, positive is inside)"
+        rows: [amp, amp2]
+        labels: ["Gain", "TX level at the port with a very long label that must wrap and never be cut off"]
+        normalise: margin
+        orient: h
+      note: "TX typical {row: amp2.typ} dBm is {expr: row(amp2.limit_val) - row(amp2.typ):.1f} dB short."
+    findings: []
+    no_follow: "The TX shortfall is the fixture's own finding."
+
+  - id: rail
+    short: "Rail and leakage"
+    kind: survey
+    title: "Analog rail and leakage"
+    rows: [rail, zero]
+    question: "Does the rail stay in its band and the leakage at zero?"
+    visual:
+      type: table
+      headers: ["Item", "Typical (V)", "Worst (V)"]
+      rows:
+        - ["rail", "{row: rail.typ}", "{row: rail.worst}"]
+        - ["leakage", "{row: zero.typ|n/a}", "{row: zero.worst:.2f}"]
+    model: "Table of the fixture numbers."
+    commands: ["./run python3 model.py"]
+    result:
+      chart:
+        type: xy
+        title: "Rail start-up"
+        source: "sim/curve.json"
+        x: {label: "time (ms)", column: t_ms}
+        series:
+          - {y: v, label: "rail"}
+    no_follow: "Leakage is a fixture value."
+
+  - id: dec
+    short: "Bypass choice"
+    kind: survey
+    title: "Bypass capacitor choice"
+    rows: [dec]
+    question: "Which bypass capacitor?"
+    model: "None."
+    commands: ["./run python3 model.py"]
