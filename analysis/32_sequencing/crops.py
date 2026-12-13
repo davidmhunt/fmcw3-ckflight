@@ -34,6 +34,9 @@ CROPS = {
     "u45": (["U45"], "Opamp sheet: U45"),
     "mixer_if": (["R51", "R52", "R53", "R54"], "Mixer sheet: the IF pull-ups R51 to R54"),
     "fpga_u30": (["U30"], "FPGA sheet: U30"),
+    "bucks": (["U17", "U18", "U19"], "Power sheet: the bucks U17 (1V0), U18 (3V8), U19 (5V6)"),
+    "u20": (["U20"], "Power sheet: U20 (3V0 RF)"),
+    "u17_u50": (["U17", "U50"], "Power sheet: U17 (1V0) and its supervisor U50"),
 }
 
 

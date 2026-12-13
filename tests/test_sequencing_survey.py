@@ -382,12 +382,12 @@ def test_a7_stored_traces_are_the_rows_worst_cases_and_resolve_the_feature():
     import numpy as np
     T = json.loads((SEQ / "sim" / "survey_traces.json").read_text())
     for rid, key in T["rows"].items():
-        base, sub = (key[:-5], "fast") if key.endswith(".fast") else (key, None)
+        base, sub = T["traces"][key]["survey_key"], ("fast" if T["traces"][key]["column"].startswith("fast.") else None)
         row = ROWS[base][sub] if sub else ROWS[base]
         tr = T["traces"][key]["cases"]
         assert tr["worst"]["case"] == row["worst_case"], rid
-    for key in ("t7_1v8", "t7_3v3d.fast"):
-        base, sub = (key[:-5], "fast") if key.endswith(".fast") else (key, None)
+    for key in ("t7_1v8", "t7_3v3d_fast"):
+        base, sub = T["traces"][key]["survey_key"], ("fast" if T["traces"][key]["column"].startswith("fast.") else None)
         row = ROWS[base][sub] if sub else ROWS[base]
         c = T["traces"][key]["cases"]["worst"]
         m = c["measured"]
@@ -395,7 +395,7 @@ def test_a7_stored_traces_are_the_rows_worst_cases_and_resolve_the_feature():
         t, v = np.array(c["t_ms"]), np.array(c[c["nodes"][0]])
         assert np.interp(m["t90_nom_ms"], t, v) == pytest.approx(0.9 * m["nominal_v"], abs=1e-4)
         assert np.interp(m["t01_ms"], t, v) == pytest.approx(0.01 * m["nominal_v"], abs=5e-4)   # 0.5 mV: float32 samples
-    c = T["traces"]["t7_3v3d.fast"]["cases"]["worst"]
+    c = T["traces"]["t7_3v3d_fast"]["cases"]["worst"]
     t = np.array(c["t_ms"])
     assert c["sampling"].startswith("simulator points") and ((t >= c["measured"]["t01_ms"]) & (t <= c["measured"]["t90_nom_ms"])).sum() >= 5
     c = T["traces"]["d3v3d_over_3v3a_down"]["cases"]["worst"]

@@ -882,9 +882,10 @@ def traces() -> int:
                                   "sim_dt_us": [float(dt.min()) if len(dt) else None, float(dt.max()) if len(dt) else None],
                                   "window_ms": [lo * 1e3, hi * 1e3], "t_ms": (tt * 1e3).round(5).tolist(),
                                   **{n: yy[n].round(5).tolist() for n in nodes}, "measured": meas}
-        out["traces"][key] = rec
+        tkey = key.replace(".", "_")      # no dot in a key: the cards address it by a dotted path
+        out["traces"][tkey] = rec
         for rid in row_ids:
-            out["rows"][rid] = key
+            out["rows"][rid] = tkey
         print("%-26s %-48s %s" % (key, rec["cases"].get("worst", {}).get("case"), ", ".join(row_ids)), flush=True)
     TRACES.write_text(json.dumps(out, separators=(",", ":"), sort_keys=True) + "\n")
     print("wrote %s: %d keys; %s" % (TRACES.relative_to(ROOT), len(out["traces"]), simcache.summary()))
