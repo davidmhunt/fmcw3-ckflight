@@ -218,6 +218,7 @@ class Ctx:
             elif "row" in r:
                 v = self.res.row_number(str(r["row"]))
             elif "fact" in r:
+                self.res.note_read(self.res.analysis_dir / "build" / "facts.json", "fact")
                 v = float(self.res.facts[str(r["fact"])])
             elif "expr" in r:
                 v = EX.evaluate(str(r["expr"]), self.res.access)
@@ -395,11 +396,16 @@ def _step_label(ctx: Ctx, sl: Any, n_steps: int) -> list[str]:
     return out
 
 
-def _pick(ctx: Ctx, sp: Any, series: list[np.ndarray], n: int, what: str) -> int | None:
+def _pick(ctx: Ctx, sp: Any, series: list[np.ndarray], n: int, what: str, allowed: list[int] | None = None) -> int | None:
     """The index of a step chosen by `sp`: an int, {index}, {rule: max_peak|min_dip|max_final|min_final|max_pp},
-    {from: <ref list>, pick: argmax|argmin} or {cir: file, match: {param: "expr"}}."""
+    {from: <ref list>, pick: argmax|argmin} or {cir: file, match: {param: "expr"}}. With `allowed` (the steps drawn), a rule or
+    a `from` picks among those steps only."""
     if sp is None:
         return None
+    ok = list(range(n)) if allowed is None else sorted(set(allowed))
+
+    def best(scores, fn):
+        return ok[int(fn([scores[i] for i in ok]))]
     if isinstance(sp, int):
         return sp % n
     if "index" in sp:
@@ -410,12 +416,12 @@ def _pick(ctx: Ctx, sp: Any, series: list[np.ndarray], n: int, what: str) -> int
               "min_final": lambda a: -a[-1], "max_pp": lambda a: np.ptp(a)}.get(rule)
         if fn is None:
             raise ChartError(f"{what}: unknown rule '{rule}' (max_peak, min_dip, max_final, min_final, max_pp)")
-        return int(np.argmax([fn(a) for a in series]))
+        return best([fn(a) for a in series], np.argmax)
     if "from" in sp:
         vals = ctx.numbers(sp["from"], f"{what} from")
         if len(vals) != n:
             raise ChartError(f"{what}: `from` has {len(vals)} values for {n} steps")
-        return int(np.argmax(vals) if sp.get("pick", "argmax") == "argmax" else np.argmin(vals))
+        return best(vals, np.argmax if sp.get("pick", "argmax") == "argmax" else np.argmin)
     if "cir" in sp:
         tabs = ltraw.cir_case_tables(ctx.path(str(sp["cir"])))
         want = {k: EX.evaluate(str(v), ctx.res.access) for k, v in (sp.get("match") or {}).items()}
@@ -568,7 +574,7 @@ def draw_waveform(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
         sp = hl.get(role)
         chosen[role] = None if sp is None else _pick(ctx, {k: v for k, v in sp.items() if k not in ("label", "value", "mark")}
                                                      if isinstance(sp, dict) else sp, [ys_raw[i] for i in range(n)], n,
-                                                     f"highlight.{role}")
+                                                     f"highlight.{role}", allowed=use)
     by_step = p.get("colour") == "by_step" or (not hl and len(use) > 1 and len(use) <= 4)
     labels = _step_label(ctx, p.get("step_labels"), n)
     handles = []
@@ -634,8 +640,12 @@ def draw_waveform(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
         ck = p["check"]
         rec = ctx.numbers(ck["value"], "check.value")
         tol = float(ck.get("tol", 0.005))
+        abs_tol = float(ck.get("abs_tol", 0.0))
         full = [np.max(y) if mark == "peak" else np.min(y) for y in ys_raw]
-        worst_d = max(abs(float(a) - float(b)) / max(1.0, abs(float(b))) for a, b in zip(full, rec))
+        if len(rec) != len(full):
+            raise ChartError(f"waveform: check.value has {len(rec)} values for {len(full)} steps")
+        # relative to the recorded value; `abs_tol` (in the unit of the data) is an absolute allowance on top, never a floor of 1
+        worst_d = max(max(0.0, abs(float(a) - float(b)) - abs_tol) / max(abs(float(b)), 1e-30) for a, b in zip(full, rec))
         meta["agreement"] = worst_d
         if worst_d > tol:
             raise ChartError(f"waveform: the plotted peaks differ from the recorded measurement {ck['value']} by "
@@ -799,7 +809,9 @@ def draw_bode(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
             if ck.get(key) is None:
                 continue
             rec = ctx.numbers(ck[key], f"check.{key}")
-            for i, c in enumerate(curves[:len(rec)]):
+            if len(rec) != len(curves):
+                raise ChartError(f"bode: check.{key} has {len(rec)} values for {len(curves)} curves")
+            for i, c in enumerate(curves):
                 got = c[field]
                 bad = got is None or abs(got - rec[i]) > (tol if field == "pm" else 0.02 * abs(rec[i]))
                 if bad:
@@ -808,8 +820,10 @@ def draw_bode(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
         meta["agreement"] = True
     a1.axhline(0, color=LIM_C, lw=1)
     a2.axhline(0, color=LIM_C, lw=1)
-    a1.set_ylabel("loop gain (dB)", fontsize=FS)
-    a2.set_ylabel("phase margin form: phase + 180 (deg)" if off else "phase (deg)", fontsize=FS)
+    ya = _axis(p.get("y"))
+    pa = _axis(p.get("phase_axis"))
+    a1.set_ylabel(_axlabel(ctx, ya, "loop gain (dB)"), fontsize=FS)
+    a2.set_ylabel(_axlabel(ctx, pa, "phase margin form: phase + 180 (deg)" if off else "phase (deg)"), fontsize=FS)
     xa = _axis(p.get("x"))
     a2.set_xlabel(_axlabel(ctx, xa, "frequency (Hz)"), fontsize=FS)
     if not stack:
@@ -817,10 +831,8 @@ def draw_bode(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
     if xa.get("range"):
         for ax_ in (a1, a2):
             ax_.set_xlim(*[_f(v) for v in xa["range"]])
-    ya = _axis(p.get("y"))
     if ya.get("range"):
         a1.set_ylim(*[_f(v) for v in ya["range"]])
-    pa = _axis(p.get("phase_axis"))
     if pa.get("range"):
         a2.set_ylim(*[_f(v) for v in pa["range"]])
     pm_lims = ctx.limits(p.get("pm_limit"), "y")
@@ -871,6 +883,7 @@ def _bars_data(ctx: Ctx, p: dict) -> dict:
         d["catlims"] = cl
         d["catlim_text"] = [None if r.limit is None else limit_num(r.limit) for r in rows]
         d["catlim_src"] = [ctx.limit_source(r) for r in rows]
+        d["catbands"] = [(r.lo.value, r.hi.value) if r.limit is None and r.lo is not None and r.hi is not None else None for r in rows]
         for role, attr in (("typical", "typ"), ("worst", "worst")):
             vals, texts = [], []
             for r in rows:
@@ -1072,6 +1085,17 @@ def draw_bars(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
                 allv.append(v)
                 meta_limits.append(dict(value=v, label=lab, source=(d.get("catlim_src") or [""] * nc)[i], row=(d["row_ids"] or [None] * nc)[i]))
             handles.append(Line2D([], [], color=LIM_C, lw=2.2, label="limit of the row"))
+    if norm == "none" and not glims and any(d.get("catbands") or []):
+        for i, band in enumerate(d["catbands"]):
+            if band is None:
+                continue
+            span = [pos[i] - 0.42, pos[i] + 0.42]
+            for v in band:
+                (ax.plot([v, v], span, color=LIM_C, lw=2.2, zorder=6) if horiz else ax.plot(span, [v, v], color=LIM_C, lw=2.2, zorder=6))
+                allv.append(v)
+                meta_limits.append(dict(value=v, label=f"band {'lower' if v == band[0] else 'upper'} limit {v:.3g} {unit}".rstrip(),
+                                        source=(d.get("catlim_src") or [""] * nc)[i], row=(d["row_ids"] or [None] * nc)[i]))
+        handles.append(Line2D([], [], color=LIM_C, lw=2.2, label="band limits of the row"))
     # axes
     if horiz:
         ax.set_yticks(pos)
@@ -1089,6 +1113,8 @@ def draw_bars(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
     (ax.set_xlabel if horiz else ax.set_ylabel)(vlab, fontsize=FS)
     if p.get("category_label"):
         (ax.set_ylabel if horiz else ax.set_xlabel)(ctx.text(p["category_label"]), fontsize=FS)
+    if not allv:
+        raise ChartError("bars: no row has a typical or worst value to draw")
     lo, hi = min(allv + [0.0]) if norm != "none" or min(allv) < 0 else 0.0, max(allv + [g["value"] for g in glims])
     span = (hi - lo) or abs(hi) or 1.0
     rng = va.get("range")
@@ -1133,7 +1159,7 @@ def draw_xy(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
                 if not m:
                     continue
                 gname = m.group(int(pts.get("group", 0))) if pts.get("group") else "all"
-                groups.setdefault(gname, []).append((float(m.group(int(pts.get("x", 1)))), float(val) * ya["scale"]))
+                groups.setdefault(gname, []).append((float(m.group(int(pts.get("x", 1)))) * xa["scale"], float(val) * ya["scale"]))
             if not groups:
                 raise ChartError(f"xy: no key of {pts['data']} matches {pts['key']}")
             for gname in sorted(groups, key=float if all(re.fullmatch(r"[0-9.]+", g) for g in groups) else str):
@@ -1206,7 +1232,8 @@ def draw_xy(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
     _draw_limits(ax, vlims, "x")
     if p.get("title"):
         ax.set_title(ctx.text(p["title"]), fontsize=10)
-    _legend(ax, handles)
+    if p.get("legend", True):
+        _legend(ax, handles, where=p.get("legend_at", "below"))
     meta.update(type="xy", marked=marked, series=series_out,
                 limits=[dict(value=l["value"], label=l["label"], source=l["source"]) for l in lims + vlims])
 
@@ -1251,19 +1278,21 @@ def build_chart(spec: dict, ctx: Ctx, out_png: Path) -> dict:
     widths = spec.get("widths") or [1] * cols
     size = spec.get("size") or [5.0 * sum(widths) + 1.0 if cols > 1 else 10.0, 4.4 * nrows + 0.4]
     fig = plt.figure(figsize=tuple(size))
-    gs = fig.add_gridspec(nrows, cols, width_ratios=widths, hspace=0.42, wspace=float(spec.get("wspace", 0.28)))
-    metas = []
-    for i, pn in enumerate(panels):
-        m: dict = {}
-        DRAW[pn["type"]](fig, gs[i // cols, i % cols], pn, ctx, m)
-        metas.append(m)
-    _separate_legends(fig, gs, 0.42)
-    if spec.get("panels") and spec.get("title"):
-        fig.suptitle(ctx.text(spec["title"]), fontsize=10.5)
-    elif spec.get("title") and not panels[0].get("title"):
-        fig.axes[0].set_title(ctx.text(spec["title"]), fontsize=10)
-    out_png = Path(out_png)
-    out_png.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_png, dpi=170, bbox_inches="tight", facecolor="white")
-    plt.close(fig)
+    try:
+        gs = fig.add_gridspec(nrows, cols, width_ratios=widths, hspace=0.42, wspace=float(spec.get("wspace", 0.28)))
+        metas = []
+        for i, pn in enumerate(panels):
+            m: dict = {}
+            DRAW[pn["type"]](fig, gs[i // cols, i % cols], pn, ctx, m)
+            metas.append(m)
+        _separate_legends(fig, gs, 0.42)
+        if spec.get("panels") and spec.get("title"):
+            fig.suptitle(ctx.text(spec["title"]), fontsize=10.5)
+        elif spec.get("title") and not panels[0].get("title"):
+            fig.axes[0].set_title(ctx.text(spec["title"]), fontsize=10)
+        out_png = Path(out_png)
+        out_png.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(out_png, dpi=170, bbox_inches="tight", facecolor="white")
+    finally:
+        plt.close(fig)
     return dict(file=str(out_png), panels=metas)

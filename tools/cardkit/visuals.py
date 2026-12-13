@@ -26,7 +26,7 @@ if str(REPO_ROOT / "tools") not in sys.path:
 
 import asc_draw as A  # noqa: E402
 
-BOARD_C, ASSUME_C, MODEL_C, WIRE_C, SYM_C = "#0b3d91", "#c05a00", "#6b6b6b", "#1a5fb4", "#8a1c2b"
+BOARD_C, ASSUME_C, MODEL_C, WIRE_C = "#0b3d91", "#c05a00", "#6b6b6b", "#1a5fb4"
 UNIT = {"L": "H", "C": "F", "R": "Ω"}
 
 
@@ -239,88 +239,90 @@ def draw_asc(
     x0, x1, y0, y1 = min(xs) - 80, max(xs) + 260, min(ys) - 40, max(ys) + 120
 
     fig, ax = plt.subplots(figsize=(max(5, (x1 - x0) * scale), max(2.2, (y1 - y0) * scale)))
-    P = lambda p: (p[0], -fy(p[1]))  # noqa: E731
-    for w in wires:
-        ax.plot([w[0], w[2]], [-fy(w[1]), -fy(w[3])], color=WIRE_C, lw=1.3)
-    ends: dict[tuple, int] = {}
-    for w in wires:
-        for p in (w[:2], w[2:]):
-            ends[p] = ends.get(p, 0) + 1
-    for p, c in ends.items():
-        if c >= 3:
-            ax.add_patch(Circle(P(p), 5, color=WIRE_C))
+    try:
+        P = lambda p: (p[0], -fy(p[1]))  # noqa: E731
+        for w in wires:
+            ax.plot([w[0], w[2]], [-fy(w[1]), -fy(w[3])], color=WIRE_C, lw=1.3)
+        ends: dict[tuple, int] = {}
+        for w in wires:
+            for p in (w[:2], w[2:]):
+                ends[p] = ends.get(p, 0) + 1
+        for p, c in ends.items():
+            if c >= 3:
+                ax.add_patch(Circle(P(p), 5, color=WIRE_C))
 
-    seen = {"board": [], "assumed": [], "model": []}
-    roles: dict[str, str] = {}
-    stepped_any = False
-    for s in syms:
-        sym = table[s["sym"]]
-        tf = lambda p: P(A._xf(s["rot"], s["org"], p))  # noqa: E731
-        name = A._netlist_name(s["name"], sym.prefix)
-        role = _role_of(name, board, assumed_pat, board_pat, model_pat)
-        seen[role].append(name)
-        roles[name] = role
-        col = {"board": BOARD_C, "assumed": ASSUME_C, "model": SYM_C}[role]
-        for kind, c in sym.shapes:
-            if kind == "LINE":
-                a, b = tf(c[0:2]), tf(c[2:4])
-                ax.plot([a[0], b[0]], [a[1], b[1]], color=col, lw=1.3)
-            elif kind == "RECTANGLE":
-                a, b = tf(c[0:2]), tf(c[2:4])
-                ax.add_patch(
-                    Rectangle((min(a[0], b[0]), min(a[1], b[1])), abs(a[0] - b[0]), abs(a[1] - b[1]), fill=False, color=col, lw=1.3)
-                )
-            elif kind in ("CIRCLE", "ARC"):
-                a, b = tf(c[0:2]), tf(c[2:4])
-                cx, cy, wd, ht = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, abs(a[0] - b[0]), abs(a[1] - b[1])
-                if kind == "CIRCLE":
-                    ax.add_patch(Arc((cx, cy), wd, ht, color=col, lw=1.3))
-                else:
-                    s1, s2 = tf(c[4:6]), tf(c[6:8])
-                    t1 = math.degrees(math.atan2((s1[1] - cy) / (ht / 2), (s1[0] - cx) / (wd / 2)))
-                    t2 = math.degrees(math.atan2((s2[1] - cy) / (ht / 2), (s2[0] - cx) / (wd / 2)))
-                    ax.add_patch(Arc((cx, cy), wd, ht, theta1=t1, theta2=t2, color=col, lw=1.3))
+        seen = {"board": [], "assumed": [], "model": []}
+        roles: dict[str, str] = {}
+        stepped_any = False
+        for s in syms:
+            sym = table[s["sym"]]
+            tf = lambda p: P(A._xf(s["rot"], s["org"], p))  # noqa: E731
+            name = A._netlist_name(s["name"], sym.prefix)
+            role = _role_of(name, board, assumed_pat, board_pat, model_pat)
+            seen[role].append(name)
+            roles[name] = role
+            col = {"board": BOARD_C, "assumed": ASSUME_C, "model": MODEL_C}[role]
+            for kind, c in sym.shapes:
+                if kind == "LINE":
+                    a, b = tf(c[0:2]), tf(c[2:4])
+                    ax.plot([a[0], b[0]], [a[1], b[1]], color=col, lw=1.3)
+                elif kind == "RECTANGLE":
+                    a, b = tf(c[0:2]), tf(c[2:4])
+                    ax.add_patch(
+                        Rectangle((min(a[0], b[0]), min(a[1], b[1])), abs(a[0] - b[0]), abs(a[1] - b[1]), fill=False, color=col, lw=1.3)
+                    )
+                elif kind in ("CIRCLE", "ARC"):
+                    a, b = tf(c[0:2]), tf(c[2:4])
+                    cx, cy, wd, ht = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, abs(a[0] - b[0]), abs(a[1] - b[1])
+                    if kind == "CIRCLE":
+                        ax.add_patch(Arc((cx, cy), wd, ht, color=col, lw=1.3))
+                    else:
+                        s1, s2 = tf(c[4:6]), tf(c[6:8])
+                        t1 = math.degrees(math.atan2((s1[1] - cy) / (ht / 2), (s1[0] - cx) / (wd / 2)))
+                        t2 = math.degrees(math.atan2((s2[1] - cy) / (ht / 2), (s2[0] - cx) / (wd / 2)))
+                        ax.add_patch(Arc((cx, cy), wd, ht, theta1=t1, theta2=t2, color=col, lw=1.3))
 
-        bx = list(A._bbox(sym, s["rot"], s["org"]))
-        bx[1], bx[3] = fy(bx[1]), fy(bx[3])
-        raw = s["value"] if s["value"] is not None else sym.value
-        val, st = value_text(sym.prefix, raw, params, value_subs=value_subs)
-        stepped_any |= st
-        ncol = {"board": BOARD_C, "assumed": ASSUME_C, "model": MODEL_C}[role]
-        weight = "bold" if role == "board" else "normal"
-        disp = name[1:] if name.startswith("X") and role == "board" else name
-        horiz = (bx[2] - bx[0]) > (bx[3] - bx[1])
-        if horiz:
-            ax.text((bx[0] + bx[2]) / 2, -bx[1] + 6, disp, ha="center", va="bottom", fontsize=font, color=ncol, fontweight=weight)
-            ax.text((bx[0] + bx[2]) / 2, -bx[3] - 6, val, ha="center", va="top", fontsize=font - 1.5, color="#333")
-        else:
-            ax.text(bx[2] + 8, -(bx[1] + bx[3]) / 2 + 4, disp, ha="left", va="bottom", fontsize=font, color=ncol, fontweight=weight)
-            ax.text(bx[2] + 8, -(bx[1] + bx[3]) / 2 - 4, val, ha="left", va="top", fontsize=font - 1.5, color="#333")
+            bx = list(A._bbox(sym, s["rot"], s["org"]))
+            bx[1], bx[3] = fy(bx[1]), fy(bx[3])
+            raw = s["value"] if s["value"] is not None else sym.value
+            val, st = value_text(sym.prefix, raw, params, value_subs=value_subs)
+            stepped_any |= st
+            ncol = {"board": BOARD_C, "assumed": ASSUME_C, "model": MODEL_C}[role]
+            weight = "bold" if role == "board" else "normal"
+            disp = name[1:] if name.startswith("X") and role == "board" else name
+            horiz = (bx[2] - bx[0]) > (bx[3] - bx[1])
+            if horiz:
+                ax.text((bx[0] + bx[2]) / 2, -bx[1] + 6, disp, ha="center", va="bottom", fontsize=font, color=ncol, fontweight=weight)
+                ax.text((bx[0] + bx[2]) / 2, -bx[3] - 6, val, ha="center", va="top", fontsize=font - 1.5, color="#333")
+            else:
+                ax.text(bx[2] + 8, -(bx[1] + bx[3]) / 2 + 4, disp, ha="left", va="bottom", fontsize=font, color=ncol, fontweight=weight)
+                ax.text(bx[2] + 8, -(bx[1] + bx[3]) / 2 - 4, val, ha="left", va="top", fontsize=font - 1.5, color="#333")
 
-    for x, y, n in flags:
-        y = fy(y)
-        if n == "0":
-            ax.add_patch(Polygon([(x - 14, -y), (x + 14, -y), (x, -y - 14)], closed=True, fill=False, color="k", lw=1.1))
-        else:
-            ax.plot([x], [-y], marker="s", color="#26a269", ms=3)
-            ax.text(x + 4, -y + 4, n, fontsize=font - 1.5, color="#26a269", ha="left", va="bottom")
-    for x, y, t in labels:
-        ax.text(x, -fy(y), textwrap.fill(t, 72), fontsize=font - 1.5, ha="left", va="top", color="#444", style="italic")
+        for x, y, n in flags:
+            y = fy(y)
+            if n == "0":
+                ax.add_patch(Polygon([(x - 14, -y), (x + 14, -y), (x, -y - 14)], closed=True, fill=False, color="k", lw=1.1))
+            else:
+                ax.plot([x], [-y], marker="s", color="#26a269", ms=3)
+                ax.text(x + 4, -y + 4, n, fontsize=font - 1.5, color="#26a269", ha="left", va="bottom")
+        for x, y, t in labels:
+            ax.text(x, -fy(y), textwrap.fill(t, 72), fontsize=font - 1.5, ha="left", va="top", color="#444", style="italic")
 
-    ax.set_xlim(x0, x1)
-    ax.set_ylim(-y1, -y0)
-    ax.set_aspect("equal")
-    ax.axis("off")
-    if title:
-        ax.set_title(title, fontsize=font + 1)
+        ax.set_xlim(x0, x1)
+        ax.set_ylim(-y1, -y0)
+        ax.set_aspect("equal")
+        ax.axis("off")
+        if title:
+            ax.set_title(title, fontsize=font + 1)
 
-    out_png = Path(out_png)
-    out_png.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_png, dpi=170, bbox_inches="tight", facecolor="white")
-    buf = io.StringIO()
-    with plt.rc_context({"svg.fonttype": "none"}):
-        fig.savefig(buf, format="svg", bbox_inches="tight", facecolor="white")
-    plt.close(fig)
+        out_png = Path(out_png)
+        out_png.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(out_png, dpi=170, bbox_inches="tight", facecolor="white")
+        buf = io.StringIO()
+        with plt.rc_context({"svg.fonttype": "none"}):
+            fig.savefig(buf, format="svg", bbox_inches="tight", facecolor="white")
+    finally:
+        plt.close(fig)
     svg = buf.getvalue()
     svg = svg[svg.find("<svg"):]
     return dict(
@@ -341,22 +343,24 @@ def draw_asc(
 
 def draw_formula(out_png: Path, title: str, equations: list[str], notes: list[str], width: float = 9.5) -> dict:
     """Render an equation + assumptions card as a crisp PNG."""
-    h = 0.75 + 0.72 * len(equations) + 0.34 * len(notes)
-    fig, ax = plt.subplots(figsize=(width, max(2.2, h)))
-    ax.axis("off")
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
-    y = 0.92
-    ax.text(0.02, y, title, fontsize=11.5, fontweight="bold", color="#0b2a5b", va="top")
-    y -= 0.14
-    for eq in equations:
-        ax.text(0.04, y, eq, fontsize=12.5, va="top", color="#111111")
-        y -= 0.25 if len(equations) == 1 else 0.23
-    for ln in notes:
-        ax.text(0.03, y, "• " + ln, fontsize=9.2, va="top", color="#333333")
-        y -= 0.11 if len(notes) <= 4 else 0.095
-    out_png = Path(out_png)
-    out_png.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_png, dpi=170, bbox_inches="tight", facecolor="white")
-    plt.close(fig)
+    H = max(2.2, 0.75 + 0.72 * len(equations) + 0.34 * len(notes))          # figure height, inches
+    fig, ax = plt.subplots(figsize=(width, H))
+    try:
+        ax.axis("off")
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
+        y = 1 - 0.18 / H                                                      # every step below is in inches, divided by H
+        ax.text(0.02, y, title, fontsize=11.5, fontweight="bold", color="#0b2a5b", va="top")
+        y -= 0.45 / H
+        for eq in equations:
+            ax.text(0.04, y, eq, fontsize=12.5, va="top", color="#111111")
+            y -= 0.62 / H
+        for ln in notes:
+            ax.text(0.03, y, "• " + ln, fontsize=9.2, va="top", color="#333333")
+            y -= 0.30 / H
+        out_png = Path(out_png)
+        out_png.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(out_png, dpi=170, bbox_inches="tight", facecolor="white")
+    finally:
+        plt.close(fig)
     return dict(type="formula", png=out_png, svg=None, board=[], assumed=[], model=[], stepped=False)

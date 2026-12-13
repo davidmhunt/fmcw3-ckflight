@@ -100,7 +100,7 @@ window.addEventListener('beforeprint',()=>document.querySelectorAll('details').f
 """
 
 
-_ROLE_COL = {"Blue": "#0b3d91", "Orange": "#c05a00", "Red": "#8a1c2b"}
+_ROLE_COL = {"Blue": "#0b3d91", "Orange": "#c05a00", "Grey": "#6b6b6b"}
 
 
 def _roles_html(note: str) -> str:
