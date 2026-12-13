@@ -17,7 +17,7 @@ rails, the converter's pins, the fixes, the bypass options).
 `coverage.yaml` (`survey: normal`; ana-02 audit) puts every item of the subject in one row: the power sheet, every supply
 rail with its bead branches, every part with a pin on a rail and every signal net of an integrated part (the subject is
 selected from the netlist; unpowered parts' nets and AC-coupled RF paths are excluded with their reasons). The numbers are
-`sim/survey.json`, written by `survey.py` from the tree over 56 cases (`sim/survey_runs.json`) and the anchors
+`sim/survey.json`, written by `survey.py` from the tree over 62 cases (56, and 6 with the U21 body-diode variant) (`sim/survey_runs.json`) and the anchors
 (`sim/survey_anchors.json`: analysis 31's buck and U21 models at start-up), with the committed results of the folder.
 
 ```
