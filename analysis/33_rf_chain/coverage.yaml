@@ -20,7 +20,7 @@ subject:
 excluded:
   - parts: [{sheet: "/tx/", class: "C|R|FB", on_net: "Net-\\(U1-(CP|RSET|SW1|VP)\\)|Net-\\(C10-Pad2\\)|/3V3A|/10V|Net-\\(R[56]-Pad1\\)|Net-\\(U10-VTUNE\\)"}, U7]
     nets: [{net: "Net-\\(U1-(CP|RSET|SW1|VP)\\)|Net-\\(C10-Pad2\\)|Net-\\(R[56]-Pad1\\)|Net-\\(U10-VTUNE\\)|unconnected-\\(U1-SW2-Pad21\\)"}]
-    reason: "the PLL loop filter, charge pump, tune-line amplifier and PLL supply belong to the phase-noise analysis (ana-06)"
+    reason: "the PLL loop filter, charge pump, tune-line amplifier and PLL supply belong to the phase-noise analysis"
 
 rows:
   # ---------------------------------------------------------------- TX path: VCO, star, pad, PA, coupler, TX port
@@ -100,7 +100,7 @@ rows:
     evaluation: survey_cascade.py
     result: {typ: {data: "sim/survey_cascade.json#pa_compression.vcc_typ_knee_typ.p1db_typ_dbm"},
              worst: {data: "sim/survey_cascade.json#pa_compression.vcc_lo_knee_hi.p1db_min_dbm"},
-             corner: "the sheet's minimum compression point at the supply dip of analysis 35 and the highest knee"}
+             corner: "the sheet's minimum compression point at the supply dip of the supply-noise analysis and the highest knee"}
     limit: {data: "sim/survey_cascade.json#pa_compression.pa_out_typ_max_dbm", type: min, role: reference}
     unit: dBm
     digits: 1
@@ -279,7 +279,7 @@ rows:
 
   # ---------------------------------------------------------------- receive chains
   - id: rx_input
-    what: "RX inputs P1, P2 with the LNA match C48, C57: the input return loss at the connector"
+    what: "RX antenna connectors with the LNA match C48, C57: the input return loss at the connector"
     kind: interface
     parts: [P1, P2, C48, C57]
     nets: ["Net-(U11-RF_IN)", "Net-(U16-RF_IN)"]
@@ -480,7 +480,7 @@ rows:
     kind: net
     nets: ["/MIX_ENBL"]
     method: not evaluated
-    reason: "the enable level and its timing at power-up belong to the sequencing analysis (ana-02)"
+    reason: "the enable level and its timing at power-up belong to the sequencing analysis"
     finding: P30
 
   # ---------------------------------------------------------------- rails
@@ -491,7 +491,7 @@ rows:
     method: calculated
     evaluation: bias_dc.py
     result: {typ: {data: "data/corners.yaml#factors.rail_3v0_v.typ"}, worst: {data: "data/corners.yaml#factors.rail_3v0_v.lo"},
-             corner: "the local worst case of analysis 31"}
+             corner: "the local worst case of the power analysis"}
     limit: {value: 3.0, sheet: ti-trf37a73-datasheet, page: 4, type: min, kind: "recommended minimum of the gain blocks"}
     unit: V
     digits: 2
@@ -504,7 +504,7 @@ rows:
     method: calculated
     evaluation: bias_dc.py
     result: {typ: {data: "data/corners.yaml#factors.rail_5v_v.typ"}, worst: {data: "data/corners.yaml#factors.rail_5v_v.lo"},
-             corner: "the local worst case of analysis 31"}
+             corner: "the local worst case of the power analysis"}
     limit: {value: 4.75, sheet: adi-adl5802-datasheet, page: 3, type: min, kind: "recommended minimum of the mixer"}
     unit: V
     digits: 2

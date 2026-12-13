@@ -230,6 +230,15 @@ factors:
     hi: 1.5
     source: "skyworks-sky65404-datasheet p3 Table 4: 0.8 / 1.0 / 1.5 dB"
     worst: "high"
+  trf_nf_db:
+    what: "gain block U9, U13 noise figure at 5.8 GHz over temperature"
+    kind: factor
+    unit: dB
+    typ: 5.7
+    lo: 5.15
+    hi: 6.25
+    source: "rxdata.py TRF_NF_T_DB (ti-trf37a73-datasheet p7 Fig. 8: 5.15 / 5.7 / 6.25 dB at -40 / 25 / 85 C)"
+    worst: "high"
   lna_rl_db:
     what: "LNA input and output return loss (phase unknown, 4 phases searched)"
     kind: factor

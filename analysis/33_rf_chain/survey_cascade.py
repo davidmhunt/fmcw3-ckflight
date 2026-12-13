@@ -370,7 +370,8 @@ def tx_case(name):
         yat_loss=K("yat_loss_db", "hi" if lo else ("lo" if hi else "typ")), yat_gamma=yat_g,
         dc_esl=K("dcblock_esl_nh", "hi" if lo else ("lo" if hi else "typ")) * 1e-9,
         pa_scale=(K("pa_gain_db", "lo" if lo else ("hi" if hi else "typ")) - K("pa_gain_db", "typ")),
-        z1="ems" if lo else "cu35",
+        # the corner row's coupling picks the model: the weak end (openEMS, zero-thickness copper) or the copper-corrected one
+        z1="ems" if K("z1_model", "hi" if lo else ("lo" if hi else "typ")) > 20.0 else "cu35",
         r17_esl=K("r17_esl_nh", "hi" if (lo or hi) else "typ"),
         pat_loss=K("pat_loss_db", "hi" if lo else ("lo" if hi else "typ")), pat_gamma=pat_g,
         bal_extra=K("balun_extra_db", "hi" if lo else "typ"),
@@ -470,7 +471,10 @@ def run_tx():
                           pa_scale=c["pa_scale"] + dg)
                 S2 = tx_network(f, c2)
                 pv = (K("vco_pout_dbm", "lo") if case != "high" else K("vco_pout_dbm", "hi")) + dp
-                for lg in (leg_gamma(K("balun_leg_ohm", "lo")), leg_gamma(K("balun_leg_ohm", "hi"))):
+                legs = (leg_gamma(K("balun_leg_ohm", "lo"), K("mixer_rl_db", "lo"), +1.0),
+                        leg_gamma(K("balun_leg_ohm", "lo"), K("mixer_rl_db", "lo"), -1.0),
+                        leg_gamma(K("balun_leg_ohm", "hi")))
+                for lg in legs:
                     t3, l3_, p3 = evaluate_tx(S2, pv, phases(K("vco_gamma", "hi")), phases(K("pll_gamma", "hi")), z0g, lg)
                     v = (t3.min(), l3_.min(), p3.min()) if case != "high" else (t3.max(), l3_.max(), p3.max())
                     if best is None:
@@ -653,6 +657,14 @@ def compute() -> dict:
         summ[f"{ch}_rl_in_worst_db"] = ext(o["rl_in_worst_db"], min)
         summ[f"{ch}_input_loss_max_db"] = ext(o["input_loss_db"], max)
         summ[f"{ch}_gain_leg50_5p8_db"] = o["gain_leg50_db"][i58]
+        # front-end noise figure to the gain block's output by Friis, with the route loss ahead of the LNA that the dB
+        # cascade leaves out (50 ohm noise figures: no part publishes noise parameters); 0.18 dB is the 18 pF block C46's
+        # stand-in loss (passives.json checks dc18)
+        for case, l_in, nf_l, g_l, nf_t in (("typ", o["input_loss_db"][i58], K("lna_nf_db"), K("lna_gain_db"), K("trf_nf_db")),
+                                             ("worst", max(o["input_loss_db"]), K("lna_nf_db", "hi"), K("lna_gain_db", "lo"),
+                                              K("trf_nf_db", "hi"))):
+            f_tot = 10 ** (l_in / 10) * (10 ** (nf_l / 10) + (10 ** (nf_t / 10) - 1) / 10 ** ((g_l - 0.18) / 10))
+            summ[f"{ch}_nf_fe_{case}_db"] = round(10 * math.log10(f_tot), 3)
     # every RF route on its own between 50 ohm ports at 5.8 GHz (its segments as above)
     f58 = 5.8e9
     routes = {}
