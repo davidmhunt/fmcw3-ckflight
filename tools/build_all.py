@@ -7,7 +7,8 @@ An analysis whose deck.yaml has `archive: true` is built into <out>/archive/ (bu
 An analysis whose deck.yaml has `fallback: true` (a record of a design that is not the board) is not built here.
 
 Built files (report PDF, deck .pptx and deck PDF NN_name_ppt.pdf) are never committed
-(reports/*.pdf and *.pptx are gitignored); run this to recreate them. --check validates every analysis and builds nothing. Exit 1 if any fails.
+(reports/*.pdf and *.pptx are gitignored); run this to recreate them. --check validates every analysis and builds nothing, and lists
+any built report older than the last commit of its analysis (from reports/NN_name.build.json; a note, not a failure). Exit 1 if any fails.
 Run through ./run so pandoc and LaTeX are available.
 """
 from __future__ import annotations
@@ -63,6 +64,13 @@ def main(argv: list[str] | None = None) -> int:
                 print(e.code, file=sys.stderr)
         if rc:
             failed.append(d.name)
+    if a.check:
+        old = [(d.name, br.stamp_problem(d, br.output_dir(d, Path(a.out)))) for d in dirs]
+        old = [(n, why) for n, why in old if why]
+        if old:
+            print("built reports older than their analysis (a note, not a failure):", file=sys.stderr)
+            for n, why in old:
+                print(f"  {n}: {why}", file=sys.stderr)
     if failed:
         print(f"failed: {', '.join(failed)}", file=sys.stderr)
         return 1

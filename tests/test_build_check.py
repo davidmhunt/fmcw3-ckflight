@@ -64,3 +64,18 @@ def test_a_stale_deck_fails_check_and_is_restored(tmp_path, capsys):
         deck.write_bytes(good)
     assert rc == 1
     assert "is behind review.yaml" in err
+
+
+def test_build_stamp_and_older_report_note(tmp_path):
+    adir = ROOT / "analysis" / "31_power"
+    assert br.stamp_problem(adir, tmp_path) == "", "nothing built, nothing to say"
+    (tmp_path / "31_power.pptx").write_bytes(b"x")
+    assert "no .build.json" in br.stamp_problem(adir, tmp_path)
+    p = br.write_stamp(adir, tmp_path, [], False)
+    s = __import__("json").loads(p.read_text())
+    assert p.name == "31_power.build.json" and len(s["commit"]) == 40 and isinstance(s["dirty"], bool)
+    assert s["freshness"] == "fresh" and s["built_utc"].endswith("Z")
+    assert br.stamp_problem(adir, tmp_path) == ""
+    first = subprocess.run(["git", "rev-list", "--max-parents=0", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.split()[0]
+    p.write_text(__import__("json").dumps({**s, "commit": first}))
+    assert "before the last commit" in br.stamp_problem(adir, tmp_path)

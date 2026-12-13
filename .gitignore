@@ -22,6 +22,9 @@ reports/*.pdf
 reports/*.pptx
 reports/archive/*.pdf
 reports/archive/*.pptx
+# the stamp of each build (commit, dirty flag, freshness, date), tools/build_report.py
+reports/*.build.json
+reports/archive/*.build.json
 # LibreOffice lock files
 .~lock*
 

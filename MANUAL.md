@@ -127,7 +127,11 @@ Convention: [`analysis/README.md`](analysis/README.md).
 - `./run tools/build_report.py analysis/NN_name --deck-only` builds only `reports/NN_name.pptx` (no pandoc report, no
   LibreOffice): use it while iterating on slides and build the three files once at the end. `--no-pdf` skips only the
   LibreOffice export (`NN_name_ppt.pdf`). `--check` is unchanged.
-- `./run tools/build_all.py [--check]` rebuilds every analysis.
+- `--check` writes no tracked file: `figures.py` rewrites the kit analyses' `deck.yaml`, and `--check` restores the committed copy
+  and fails with "deck.yaml is behind review.yaml" when they differ (regenerate it with `tools/deckkit.py` and commit). A build
+  also writes `reports/NN_name.build.json` beside the built files (commit, dirty flag, freshness, UTC date; gitignored).
+- `./run tools/build_all.py [--check]` rebuilds every analysis; with `--check` it also lists any built report older than the
+  last commit of its analysis (from the `.build.json` stamp; a note, not a failure).
 - `archive: true` as a top-level key in `deck.yaml` (next to `slides:`) makes both tools write that
   analysis to `reports/archive/` instead of `reports/`. The sources stay in place. Archived:
   `00_baseline`, `01_parts`, `02_pa`, `03_sourcing`, `11_board_1rx`, `12_rail_loads`,

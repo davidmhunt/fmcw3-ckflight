@@ -19,6 +19,8 @@ A slide with `targets: true` stands in for the standard design-targets slide; a 
 Runs <dir>/figures.py (cwd = the analysis dir, env FMCW_TARGETS = target set name), then
 --deck-only: build only the .pptx (skips pandoc and LibreOffice) while iterating on slides; --no-pdf: skip only the
 LibreOffice deck PDF. --check is unchanged.
+A build also writes reports/NN_name.build.json (commit, dirty flag, freshness, UTC date); build_all.py --check lists built
+reports older than the last commit of their analysis.
 --check: validates deck.yaml and writeup.md references and text fit, builds nothing and leaves every tracked file as it was
 (figures.py rewrites deck.yaml; --check restores the committed copy and fails when an analysis with a review.yaml has a
 deck.yaml that is behind it);
@@ -31,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import datetime
 import json
 import os
 import re
@@ -337,6 +340,50 @@ def build_deck_pdf(pptx: Path, out: Path) -> None:
         shutil.move(str(produced), str(out))
 
 
+def _git(*args: str) -> str:
+    r = subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def write_stamp(adir: Path, out: Path, stale: list[str], allow_stale: bool) -> Path:
+    """reports/NN_name.build.json beside the built files (gitignored like them): the commit the report was built at, whether the
+    working tree had uncommitted changes in the analysis or tools, the state of its data (fresh / stale and the reason) and the UTC
+    date. tools/build_all.py --check lists a built report older than the last commit of its analysis."""
+    scope = [str(adir.relative_to(REPO)) if adir.is_relative_to(REPO) else str(adir), "tools"]
+    if not (adir / FRESHNESS).is_file():
+        freshness = "no freshness.yaml"
+    elif stale:
+        freshness = "stale (built with --allow-stale): " + "; ".join(s.splitlines()[0] for s in stale)
+    else:
+        freshness = "fresh"
+    stamp = {"analysis": adir.name, "commit": _git("rev-parse", "HEAD"),
+             "dirty": bool(_git("status", "--porcelain", "--untracked-files=no", "--", *scope)),
+             "freshness": freshness,
+             "built_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    p = out / f"{adir.name}.build.json"
+    p.write_text(json.dumps(stamp, indent=1) + "\n")
+    return p
+
+
+def stamp_problem(adir: Path, out: Path) -> str:
+    """Why the built report of an analysis is older than its sources ('' when current or not built): the stamp is missing, was
+    built from a dirty tree, or the last commit that touched the analysis folder is not in the history of the stamped commit."""
+    built = [f for f in (out / f"{adir.name}.pptx", out / f"{adir.name}_ppt.pdf", out / f"{adir.name}.pdf") if f.is_file()]
+    if not built:
+        return ""
+    stamp = out / f"{adir.name}.build.json"
+    if not stamp.is_file():
+        return "built before reports were stamped (no .build.json): rebuild"
+    s = json.loads(stamp.read_text())
+    rel = str(adir.relative_to(REPO)) if adir.is_relative_to(REPO) else str(adir)
+    last = _git("log", "-1", "--format=%H", "--", rel)
+    if not last or not s.get("commit"):
+        return ""
+    if subprocess.run(["git", "merge-base", "--is-ancestor", last, s["commit"]], cwd=REPO).returncode:
+        return f"built at {s['commit'][:8]}, before the last commit of the analysis ({last[:8]}): rebuild"
+    return ""
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("analysis_dir")
@@ -416,6 +463,7 @@ def main(argv: list[str] | None = None) -> int:
     if not (a.deck_only or a.no_pdf):
         build_deck_pdf(out / f"{adir.name}.pptx", out / f"{adir.name}_ppt.pdf")
         built.append(out / f"{adir.name}_ppt.pdf")
+    built.append(write_stamp(adir, out, stale, a.allow_stale))
     print("built " + ", ".join(str(b) for b in built))
     return 0
 
