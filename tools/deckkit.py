@@ -25,7 +25,9 @@ Rules the builder enforces (a DeckError names the field):
     answer is a choice (`rule: choice`) is Decision needed (Gap when its `gap_if` fact is under its bound), one whose number is
     unpublished (`rule: unpublished`) is Not checked yet. A check against a reference that is not a limit (`rule: reference`: a
     floor the user has not yet turned into a criterion) is computed like a margin but is never a Gap or a Meets: it is Above
-    reference floor (margin below zero at the worst case) or Below reference floor, counted apart in the bottom line.
+    reference floor (margin below zero at the worst case) or Below reference floor, counted apart in the bottom line; when the check
+    states an uncertainty (`margin.uncertainty`) and the worst margin is inside it, the sign is not known and the word is At
+    reference floor.
   * A slide reference is a key: `@@tx@@` (the item slide of check tx), `@@m1@@` or `@@m.key@@` (the first slide of a method),
     `@@d.key@@` (a decision's number), `@@row.key@@` (a check's row of the bottom line), `@@bottom@@`. The build fills the
     slide number; an unknown key is an error.
@@ -50,7 +52,8 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 MEETS, MARGINAL, GAP, NOTYET, DECIDE, INFO = "Meets", "Marginal", "Gap", "Not checked yet", "Decision needed", "Information"
 ABOVE_REF, BELOW_REF = "Above reference floor", "Below reference floor"      # a comparison with a reference that is not a limit (rule: reference)
-SEVERITY = {GAP: 0, ABOVE_REF: 1, MARGINAL: 2, DECIDE: 3, NOTYET: 4, BELOW_REF: 5, MEETS: 6, INFO: 7}
+AT_REF = "At reference floor"         # the same, when the worst margin is inside the stated uncertainty of the model: the sign is not known
+SEVERITY = {GAP: 0, ABOVE_REF: 1, MARGINAL: 2, DECIDE: 3, NOTYET: 4, AT_REF: 5, BELOW_REF: 6, MEETS: 7, INFO: 8}
 TEMPLATE = "reports/templates/CPSL@Duke_Template.pptx"
 ROWS_PER_SLIDE = 12
 BOTTOM_PER_SLIDE = 5
@@ -281,7 +284,10 @@ class Builder:
             worst_k = min(ms, key=ms.get)
             out.update(margins=ms, worst=ms[worst_k], worst_case=worst_k, nd=0 if mg.get("relative") else nd)
             if rule == "reference":
-                out["status"] = ABOVE_REF if ms[worst_k] < 0 else BELOW_REF
+                if unc is not None and abs(ms[worst_k]) <= unc:
+                    out["status"] = AT_REF
+                else:
+                    out["status"] = ABOVE_REF if ms[worst_k] < 0 else BELOW_REF
             else:
                 out["status"] = judge(ms[worst_k], tight, unc)
         out["used"] = self.F.take()
@@ -365,7 +371,7 @@ class Builder:
             status = f"Open: your decision (decision @@d.{d[0]['id']}@@)."
         elif ev["status"] == NOTYET:
             status = "Open: waiting for data."
-        elif ev["status"] in (ABOVE_REF, BELOW_REF):
+        elif ev["status"] in (ABOVE_REF, BELOW_REF, AT_REF):
             status = "Open: compared with a reference floor until your criterion is set."
         else:
             status = "Open."
@@ -559,11 +565,11 @@ class Builder:
                     raise DeckError(f"rest.{k} is missing (the row of the checks that meet their limits)")
             rows.append({"n": len(main) + 1, "title": self.t(rs["title"]), "why": self.t(rs.get("dependents", "")), "boards": {"text": self.t(rs["number"])},
                          "change": MEETS, "bought": {"text": self.t(rs["consequence"]), "small": "Slide @@rest@@"}})
-        counts = {s: sum(1 for x in rows if x["change"] == s) for s in (GAP, ABOVE_REF, MARGINAL, DECIDE, NOTYET, BELOW_REF)}
+        counts = {s: sum(1 for x in rows if x["change"] == s) for s in (GAP, ABOVE_REF, MARGINAL, DECIDE, NOTYET, AT_REF, BELOW_REF)}
         words = {GAP: "gap", ABOVE_REF: "above", MARGINAL: "marginal", DECIDE: "decision", NOTYET: "not checked yet",
-                 BELOW_REF: "below"}      # above and below the reference floor (the title is one line; the status chips of the rows say so in full)
-        if counts[ABOVE_REF] or counts[BELOW_REF]:
-            words[NOTYET] = "unchecked"                                       # the title must stay on one line
+                 AT_REF: "at", BELOW_REF: "below"}      # above and below the reference floor (the title is one line; the status chips of the rows say so in full)
+        if counts[ABOVE_REF] or counts[BELOW_REF] or counts[AT_REF]:
+            words[NOTYET] = "pending" if counts[AT_REF] else "unchecked"      # the title must stay on one line
         parts = [f"{v} {words[s]}{'s' if v != 1 and s in (GAP, DECIDE) else ''}" for s, v in counts.items() if v]
         btitle = "Bottom line: " + (", ".join(parts) if parts else "everything meets its limits")
         common = {"layout": "outline", "heads": ["#", "Root cause and what depends on it", "Key number", "Status", "Consequence"],

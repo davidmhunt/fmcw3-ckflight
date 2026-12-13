@@ -248,7 +248,9 @@ def tune_options(src):
         cases = {}
         for c in CASES:
             w = effect["cases"][c]["worst"]
-            cases[c] = dict(level_v=path_res["taps"]["/10V"]["cases"][c]["level_v"], f_hz=w["f_hz"], sideband_dbc=effect["cases"][c]["worst_sideband_dbc"],
+            # every figure of a row is the one of the worst tone of effects.py (`worst`, chosen by the level at the antenna port): the ripple on the
+            # 10 V rail and the sideband at that tone's own frequency, not the largest ripple or sideband over all the tones (which can be another tone)
+            cases[c] = dict(level_v=w["v_ripple_v"], f_hz=w["f_hz"], sideband_dbc=w["sideband_dbc"],
                             spur_dbfs=w["spur_dbfs"], spur_antenna_dbm=w["spur_antenna_dbm"], margin_db=floor - w["spur_antenna_dbm"])
         phi = {}
         for st in ("typ", "worst"):

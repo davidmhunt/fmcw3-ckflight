@@ -98,6 +98,7 @@ allow:
   "page 9": "datasheet page"
   "page 11": "datasheet page"
   "page 13": "datasheet page"
+  "8 MSPS": "the output rate of the 3 MHz goal, which the model does not evaluate"
 
 evaluations:
   - key: sources
@@ -208,7 +209,7 @@ evaluations:
       - title: "Effects: margin under the reference floor"
         figure: m_effects.png
         width: 11.5
-        bullets: ["The tune line is {margin_tune_w} dB above the floor at the worst case and {margin_tune_typ} dB typical; the IF amplifier supply {margin_ifamp_w} dB and the PA keying tone {margin_pa_w} dB are above it; the ADC supply is {margin_adc_w} dB under it at the worst case (a bound with no supply rejection credited, inside the model's error of the floor), and the VCO supply and the mixer pull-ups are well below it."]
+        bullets: ["The tune line is {margin_tune_w} dB above the floor at the worst case and {margin_tune_typ} dB typical; the PA keying tone is {margin_pa_w} dB above it; the IF amplifier supply is {margin_ifamp_w} dB above it at its all-tone worst ({ifamp_in_m_w} dB in band) and the ADC supply {margin_adc_w} dB under it (a bound with no supply rejection credited): both inside the model's uncertainty, so at the floor; and the VCO supply and the mixer pull-ups are well below it."]
         sources: "analysis/35_supply_noise/sim/compare.json (rows)"
       - title: "Effects: every level and margin"
         table: effects.csv
@@ -293,7 +294,7 @@ evaluations:
       - title: "Options: clock supply, FB4 and the 10 V regulator"
         figure: m_options.png
         width: 12.6
-        bullets: ["A bead is worth {clk_nobead_db} dB at the clock; a resistor needs about 10 ohm to match it. Putting the schematic's part at FB4 does not remove its resonance. The LP2985A-10 is {lp_delta} dB worse at the tune line."]
+        bullets: ["A bead is worth {clk_nobead_db} dB at the clock; a resistor needs about 10 ohm to match it. Putting the schematic's part at FB4 does not remove its resonance. The LP2985A-10 puts {lp_delta} dB more ripple on the 10 V rail ({lp_v_mv} mV against {tps_v_mv} mV); its margin at the tune line is {lp_m_delta} dB worse, because the two worst tones are at different frequencies."]
         sources: "analysis/35_supply_noise/sim/options.json"
       - title: "Options: the clock supply variants"
         table: clock.csv
@@ -327,7 +328,7 @@ checks:
     caption: "Margin of every effect under the reference floor."
     options:
       - {text: "A filter on the 10 V pin of U7", cost: "a schematic change, not evaluated here"}
-      - {text: "The LP2985A-10 at 10 V", cost: "no gain: {lp_delta} dB worse"}
+      - {text: "The LP2985A-10 at 10 V", cost: "no gain: {lp_delta} dB more ripple, margin {lp_m_delta} dB worse"}
       - {text: "Measure the ripple at 1 MHz first", cost: "a bench reading"}
     recommendation: "Measure at bring-up; a filter on the 10 V pin of U7 is the fix."
     sources: "analysis/35_supply_noise/sim/effects.json (effects.tune); compare.json; options.json (tune)"
@@ -341,10 +342,11 @@ checks:
     tag: "Spur criterion"
     rule: reference
     title: "ADC supply ripple against the floor"
-    finding: "The ADC supply from U39 gives {adc_dbm_w} dBm at the antenna port at the worst case (the fifth harmonic at {adc_f_w} MHz folds into the band), {adc_dbm_typ} dBm typical, with {adc_credit} dB of supply rejection credited because the converter's sheet gives none."
-    why: "A spur at the ADC in the band is a false target; the credit of zero decibels makes this a bound. The worst case is within {margin_adc_w} dB of the floor, closer than the floor itself is known, so the answer waits for the spur criterion and the converter's rejection figure."
+    finding: "The ADC supply from U39 gives {adc_dbm_w} dBm at the antenna port at the worst case (the fifth harmonic at {adc_f_w} MHz folds into the band), {adc_dbm_typ} dBm typical, with {adc_credit} dB of supply rejection credited (the converter's sheet gives none)."
+    why: "A spur at the ADC in the band is a false target; with no rejection credited this is a bound. The worst case is {margin_adc_w} dB under the floor, inside the model's {unc_adc} dB uncertainty (U39's curve reading error)."
     result: {typ: adc_dbm_typ, worst: adc_dbm_w, worst_temp: adc_dbm_wt}
     limit: {fact: floor, type: max, unit: dBm, kind: "the reference floor of the open spur criterion, not a limit", source: "the spur limit of the targets is open; floor of its own formula at the as-built ramp"}
+    margin: {uncertainty: unc_adc}
     method: effects
     figure: m_effects.png
     caption: "Margin of every effect under the reference floor."
@@ -363,8 +365,8 @@ checks:
     tag: "Spur criterion"
     rule: reference
     title: "IF amplifier supply ripple against the floor"
-    finding: "The 3V3A rail from U24 carries the buck tones to U45; with the amplifier's supply rejection read from its graph the level at the antenna port is {ifamp_dbm_w} dBm at the worst case ({ifamp_f_w} MHz), {ifamp_dbm_typ} dBm typical."
-    why: "The tone is inside the IF band and goes through the full IF gain."
+    finding: "The buck tones reach U45 on 3V3A; with its supply rejection read from the graph the level at the antenna port is {ifamp_dbm_w} dBm worst, {ifamp_dbm_typ} dBm typical: the worst over all tones at the {out_rate_msps} MSPS output, {ifamp_f_w} MHz, its Nyquist edge, outside the IF band and referred with the IF gain there ({ifamp_gain_w} dB, low gain), so an upper bound. In band: {ifamp_in_f_w} MHz, {ifamp_in_dbm_w} dBm ({ifamp_in_dbm_wt} with the local temperature), margins {ifamp_in_m_w}, {ifamp_in_m_wt} dB. The {if_stretch_mhz} MHz goal at 8 MSPS is not evaluated (folding at {out_rate_msps} MSPS only)."
+    why: "In band it is a false target; both margins are inside the model's {unc_ifamp} dB uncertainty."
     result: {typ: ifamp_dbm_typ, worst: ifamp_dbm_w, worst_temp: ifamp_dbm_wt}
     limit: {fact: floor, type: max, unit: dBm, kind: "the reference floor of the open spur criterion, not a limit", source: "the spur limit of the targets is open; floor of its own formula at the as-built ramp"}
     margin: {uncertainty: unc_ifamp}
@@ -374,12 +376,12 @@ checks:
     options:
       - {text: "An RC filter in the supply of U45", cost: "a schematic change, not evaluated here"}
       - {text: "Measure at bring-up", cost: "a bench reading"}
-    recommendation: "Measure at bring-up; the supply rejection is a graph reading with its reading error."
+    recommendation: "Measure at bring-up (the rejection is a graph reading)."
     sources: "analysis/35_supply_noise/sim/effects.json (effects.ifamp); compare.json"
     bottom:
       title: "IF amplifier supply ripple"
-      number: "{ifamp_dbm_w} dBm against {floor} dBm"
-      consequence: "A tone in the IF band"
+      number: "{ifamp_dbm_w} dBm all tones (upper bound), {ifamp_in_dbm_w} dBm in band, against {floor} dBm"
+      consequence: "A tone at a buck harmonic, inside the model's uncertainty"
 
   - id: patone
     item: "PA keying tone in the IF band"
@@ -400,9 +402,9 @@ checks:
     recommendation: "Measure at bring-up; the firmware option is cheapest if the PA may stay on."
     sources: "analysis/35_supply_noise/sim/loadstep.json (tones); compare.json"
     bottom:
-      title: "PA keying tone"
-      number: "{pa_step_dbm_w} dBm against {floor} dBm"
-      consequence: "A stationary line in the IF band"
+      title: "PA keying: tone and supply excursions"
+      number: "PA supply {pa_hi_wt} V against {pa_rmax} V (a limit: the Gap); tone {pa_step_dbm_w} dBm against {floor} dBm (a reference floor)"
+      consequence: "Supplies over their range; a stationary line in the IF band"
 
   - id: u22top
     item: "5V6 input of the 5 V regulator under the PA step"
@@ -449,8 +451,8 @@ checks:
     item: "Mixer supply, top, under the load step"
     root: patone
     tag: "Supply operating range"
-    title: "The mixer supply reaches {mixer_hi_wt} V, over its range"
-    finding: "The mixer U29 supply reaches {mixer_hi_w} V at the worst case and {mixer_hi_wt} V with the local temperature; the recommended range is {mixer_rmin} to {mixer_rmax} V. The static corners were already out of range before the step."
+    title: "The mixer supply reaches {mixer_hi_max} V, over its range"
+    finding: "The mixer U29 supply reaches {mixer_hi_max} V in the worst of the three cases ({mixer_hi_max_case}), {mixer_hi_mm_max} mV over the top; with the local temperature it reaches {mixer_hi_wt} V ({mixer_hi_typ} V typical). The recommended range is {mixer_rmin} to {mixer_rmax} V. The static corners were already out of range before the step."
     why: "The overshoot adds to a rail that was already above the range. The uncertainty of the model's fit of U22's output impedance (+-20 %) is +-{mixer_unc_hi_wt_mv} mV on the overshoot."
     result: {typ: mixer_hi_typ, worst: mixer_hi_w, worst_temp: mixer_hi_wt}
     limit: {fact: mixer_rmax, type: max, unit: V, kind: "recommended operating range", source: "ADL5802 datasheet, page 3"}
@@ -460,7 +462,7 @@ checks:
     sources: "analysis/35_supply_noise/sim/loadstep.json (nodes.mixer)"
     bottom:
       title: "Mixer supply, top"
-      number: "{mixer_hi_wt} V against {mixer_rmax} V"
+      number: "{mixer_hi_max} V against {mixer_rmax} V ({mixer_hi_max_case})"
       consequence: "Over its range"
 
   - id: mixlo
@@ -590,7 +592,7 @@ decisions:
     question: "How is the tune line protected from the 12 V buck tones?"
     options:
       - {text: "Measure the ripple at 1 MHz first, then filter the 10 V pin of U7 if needed", cost: "a bench reading, then a schematic change", consequence: "the filter closes the gap by the attenuation it adds"}
-      - {text: "Replace the 10 V regulator with the LP2985A-10", cost: "a part change", consequence: "{lp_delta} dB worse: no gain"}
+      - {text: "Replace the 10 V regulator with the LP2985A-10", cost: "a part change", consequence: "margin {lp_m_delta} dB worse: no gain"}
       - {text: "Keep as built", cost: "no cost", consequence: "a spur at the buck frequency in the IF band"}
     recommendation: "Measure first, filter if the reading agrees"
     gate: "Before the next schematic revision"

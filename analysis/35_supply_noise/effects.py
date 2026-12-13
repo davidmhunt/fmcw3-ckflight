@@ -187,7 +187,7 @@ def lt_psrr_match_db(f_hz, state):
     return v if state == "typ" else v - (LT_PSRR_READ_ERR_DB + LT_GBW_SPREAD_DB + LT_MATCH_DB)
 
 
-def uncertainty(tune):
+def uncertainty(tune, lp5907_curve_db=1.5):
     """The uncertainty of the tune-line margin, dB (the margin moves one for one with the level of the spur, which for a small index moves
     as the tone at the tune line). The independent readings add in root-sum-square: U21's rejection curve (+-3 dB, Fig. 18 p9), U7's
     (+-4 dB, Fig. 6 p11) and the tuning gain (+-10 %, 0.83 dB). The one-sided term is separate and added: the capacitor bound, how much
@@ -202,7 +202,11 @@ def uncertainty(tune):
                               "worst case, not part of this"),
                 ifamp=dict(curve_db=LT_PSRR_READ_ERR_DB, total_db=LT_PSRR_READ_ERR_DB,
                            how="the reading error of the LT6232 curve (p13); the gain-bandwidth spread and the 6 dB of opposite-sign match are corners "
-                               "of the worst case"))
+                               "of the worst case"),
+                adc=dict(curve_db=lp5907_curve_db, total_db=lp5907_curve_db,
+                         how="the reading error of the LP5907 rejection curve of U39 (paths.json regulators.LP5907.unc_db, TI Fig. 5-20 p10): the one "
+                             "independent reading between the converter's supply regulator and the ADC pin; the converter's own rejection is credited "
+                             "zero, which makes the level an upper bound (the margin is only ever higher), and the gain corners are corners of the worst case"))
 
 
 def kv_hz_per_v(state):
@@ -385,7 +389,7 @@ def build():
     out["effects"]["tune"]["local_capacitor_bound"] = dict(
         label="upper bound if the layout isolates each converter's local input capacitors from the other 12 V capacitors (track inductance "
               "between them is not modelled: a question for layout-review)", cases=bound["cases"])
-    out["uncertainty"] = uncertainty(out["effects"]["tune"])
+    out["uncertainty"] = uncertainty(out["effects"]["tune"], float(paths["regulators"]["LP5907"]["unc_db"]))
 
     # -- ADC supply -------------------------------------------------------------------------------------------------------------
     key, tap = PICKS["adc"]
@@ -434,7 +438,9 @@ def build():
             v_pins = eps * g_noise_if
             for low in directions(case):
                 _g, pf, fo, _ib, _is = common(f, case, low, at_output=True)
+                ifk = (CASE_KEYS_LOW if low else CASE_KEYS)[case][1]
                 rows.append(dict(f_hz=f, v_ripple_v=v, psrr_match_db=lt_psrr_match_db(f, ps), v_pins_v=v_pins, level_dbfs=level_dbfs_peak(v_pins, v_fs),
+                                 if_gain_at_output_db=chain.gain_db(ifk, max(fo, if_min)),      # the IF gain that refers the full scale: at the folded output frequency
                                  p_fs_dbm=pf, level_antenna_dbm=level_dbfs_peak(v_pins, v_fs) + pf, f_out_hz=fo, in_if_band=if_min <= fo <= if_max,
                                  gain_corner="low" if low else "as case"))
         res[case] = dict(rows=rows, worst=max(rows, key=lambda r: r["level_antenna_dbm"]),

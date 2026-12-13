@@ -892,7 +892,14 @@ def test_step5_lp2985_tune_line_ripple_by_hand(opts):
     assert lp["cases"]["ambient"]["level_v"] >= top_w * 10 ** (-24 / 20) * 0.99
     assert lp["cases"]["ambient"]["level_v"] <= max(r["v_node_v"] for r in paths["cases"]["ambient"]["tones"]) * 1.4 * 10 ** (-24 / 20)
     tps = {x["name"]: x for x in opts["tune"]["variants"]}["as built"]
-    assert tps["cases"]["ambient"]["level_v"] == pytest.approx(paths["cases"]["ambient"]["level_v"], rel=1e-9)
+    # the as-built row is the worst tone of effects.py's own chain (review fix): its ripple, sideband and frequency are that tone's, not the
+    # largest ripple over all tones (which is at 1.10 MHz while the worst spur is at 1.25 MHz)
+    eff = json.loads((SIM / "effects.json").read_text())["effects"]["tune"]["cases"]
+    for c in ("typ", "ambient", "local_worst"):
+        w = eff[c]["worst"]
+        assert tps["cases"][c]["f_hz"] == w["f_hz"]
+        assert tps["cases"][c]["level_v"] == pytest.approx(w["v_ripple_v"], rel=1e-9) and tps["cases"][c]["sideband_dbc"] == pytest.approx(w["sideband_dbc"], abs=1e-9)
+    assert tps["cases"]["ambient"]["level_v"] <= paths["cases"]["ambient"]["level_v"]
     # the LP2985 passes more of the buck tone than the TPS7A4901 (28 against 34 dB at 1 MHz) and neither moves the finding: the spur stays far above the floor
     assert lp["cases"]["ambient"]["level_v"] > tps["cases"]["ambient"]["level_v"]
     assert lp["cases"]["ambient"]["margin_db"] < 0 and tps["cases"]["ambient"]["margin_db"] < 0
@@ -948,3 +955,104 @@ def test_step8_fix_ties_between_corners_resolve_by_the_fixed_order_not_by_float_
     assert P.beats(3.0 * (1 + 1e-3), 3.0)
     # the same for the 5 V dropped levels (negative numbers sorted by sign in loadstep: the magnitude is compared)
     assert not P.beats(0.05 * (1 + 1e-12), 0.05) and P.beats(0.0501, 0.05)
+
+
+def test_review_antenna_port_referral_of_the_adc_supply_end_to_end_from_the_physics(effects):
+    """One post-mixer effect, the ADC supply at the worst case, referred to the antenna port from first principles: the 5.22 uV tone at 6.25 MHz
+    folds to 1.25 MHz at 5 MSPS; against a full scale of 1 V peak that is -105.64 dBFS; the full scale is a sine of 1 V peak at the ADC pins,
+    which the IF gain at the folded frequency (12.06 dB, low corner) takes back to the mixer output, where 200 ohm carries V^2 / 2R, and the receive
+    gain (17.062 dB, tol_low, rx_path.csv of ana-03) takes back to the antenna port: -25.14 dBm. A ripple after the mixer is a fixed voltage at the
+    ADC, so the LOW gains give the largest level at the antenna port: -130.78 dBm, +0.88 dB under the floor. The gains are read from the IF model of
+    ana-04 and the receive-path table of ana-03; the referral is written here, not taken from effects.py."""
+    import csv
+    import json
+    import math
+    import numpy as np
+    for p in (ROOT / "analysis" / "34_if_adc", ROOT / "analysis" / "31_power", FOLDER):
+        sys.path.insert(0, str(p))
+    import if_model as M
+    paths = json.loads(PATHS_JSON.read_text())
+    cmp_ = json.loads((SIM / "compare.json").read_text())
+    # the ripple: the 6.25 MHz tone at the ADC supply tap, worst case
+    tap = paths["paths"]["ADC3V0"]["taps"]["/fpga/adc/3V0"]["cases"]["ambient"]
+    v = [t["level_v"] for t in tap["tones"] if t["f_hz"] == 6.25e6][0]
+    assert v == pytest.approx(5.22e-6, rel=2e-3)
+    fs_out = 5e6
+    f_fold = abs(6.25e6 - round(6.25e6 / fs_out) * fs_out)
+    assert f_fold == 1.25e6
+    dbfs = 20 * math.log10(v / 1.0)
+    assert dbfs == pytest.approx(-105.64, abs=0.01)
+    # the gains of the other analyses
+    rx = {r["case"]: float(r["gain_to_mixer_output_db"]) for r in csv.DictReader((ROOT / "analysis" / "33_rf_chain" / "rx_path.csv").open()) if r["path"] == "rx_p2"}
+    g_rx_low, g_rx_high = rx["tol_low"], rx["tol_high"]
+    assert g_rx_low == pytest.approx(17.062, abs=1e-3) and g_rx_high > g_rx_low
+    nl = M.netlist()
+    env = M.envelope(np.array([f_fold]), "a", temps=(0.0, 70.0), nl=nl)
+    g_if_low, g_if_high = float(env["lo_db"][0]), float(env["hi_db"][0])
+    assert g_if_low == pytest.approx(12.06, abs=0.01) and g_if_high > g_if_low
+
+    def p_fs_dbm(g_if_db, g_rx_db):
+        v_mixer = 1.0 / 10 ** (g_if_db / 20)                  # peak volts at the mixer output for 1 V peak at the ADC
+        p_mixer_w = v_mixer ** 2 / (2 * 200.0)                # a sine across the 200 ohm load: V^2 / 2R
+        return 10 * math.log10(p_mixer_w / 10 ** (g_rx_db / 10)) + 30
+    low, high = p_fs_dbm(g_if_low, g_rx_low), p_fs_dbm(g_if_high, g_rx_high)
+    assert low == pytest.approx(-25.14, abs=0.01)
+    assert low > high                                         # the low gains give the larger antenna-port level: the worst direction
+    level = dbfs + low
+    assert level == pytest.approx(-130.78, abs=0.01)
+    margin = cmp_["reference"]["floor_dbm"] - level
+    assert margin == pytest.approx(0.88, abs=0.01)
+    # what the model stored
+    row = effects["effects"]["adc"]["cases"]["ambient"]["worst"]
+    assert row["gain_corner"] == "low" and row["f_out_hz"] == f_fold
+    assert row["p_fs_dbm"] == pytest.approx(low, abs=1e-6)
+    assert row["level_antenna_dbm"] == pytest.approx(level, abs=1e-6)
+    crow = next(r for r in cmp_["rows"] if r["effect"] == "adc" and r["case"] == "ambient")
+    assert crow["level_dbm"] == pytest.approx(level, abs=1e-6) and crow["margin_db"] == pytest.approx(margin, abs=1e-6)
+    # the margin is inside the uncertainty (the reading error of the LP5907 rejection curve of U39, Fig. 5-20 p10): the deck says "At reference floor"
+    assert effects["uncertainty"]["adc"]["total_db"] == paths["regulators"]["LP5907"]["unc_db"] == 1.5
+    assert abs(margin) < effects["uncertainty"]["adc"]["total_db"]
+    # every post-mixer worst row of every effect is the low-gain one (the as-case row is never larger)
+    for eff in ("adc", "mixer", "ifamp"):
+        for case in ("ambient", "local_worst"):
+            assert effects["effects"][eff]["cases"][case]["worst"]["gain_corner"] == "low"
+
+
+def test_review_pre_mixer_effects_do_not_depend_on_the_gain(effects):
+    """The VCO supply and the tune line modulate the transmit leakage before the mixer: their level at the antenna port is the leakage at the antenna
+    port plus the sideband of the beat, with no receive or IF gain in it (the gain only refers the same level to dBFS)."""
+    import json
+    cmp_ = json.loads((SIM / "compare.json").read_text())
+    leak = effects["inputs"]["leak_at_antenna_dbm"]
+    for eff in ("vco", "tune"):
+        for case, lk in (("ambient", "high"), ("local_worst", "high"), ("typ", "typ")):
+            w = effects["effects"][eff]["cases"][case]["worst"]
+            assert "gain_corner" not in w and "p_fs_dbm" not in w
+            assert w["spur_antenna_dbm"] == pytest.approx(leak[lk] + w["spur_dbc_of_leak"], abs=1e-9)
+            crow = next(r for r in cmp_["rows"] if r["effect"] == eff and r["case"] == case)
+            assert crow["level_dbm"] == pytest.approx(w["spur_antenna_dbm"], abs=1e-9)
+
+
+def test_review_no_fact_of_the_deck_or_report_prints_a_non_zero_number_as_zero():
+    """A fact formatted to too few digits ("the tune line moves 0 mV, modulation index 0.0" for 0.286 mV and 0.034) misleads: every fact the
+    review data and the writeup use must keep its significant figures. supplydata.V refuses a format that prints a stored non-zero number as
+    zero or more than 20 % away from it; here the facts are built and every fact printed as 0 must be a stored zero."""
+    import json
+    import re
+    for p in (ROOT / "tools", FOLDER):
+        sys.path.insert(0, str(p))
+    import figures
+    figures.R.F.clear()
+    figures.R.SRC.clear()
+    figures.facts()                                          # raises when a V fact loses its meaning
+    facts = dict(figures.R.F)
+    used = set(re.findall(r"\{(\w+)(?:\|\w+)?\}", (FOLDER / "review.yaml").read_text())) | set(re.findall(r"\{\{fact:(\w+)\}\}", (FOLDER / "writeup.md").read_text()))
+    used &= set(facts)
+    assert {"tune_dev_mv", "tune_beta"} <= used
+    assert float(facts["tune_dev_mv"]) == pytest.approx(0.286, abs=0.005) and float(facts["tune_beta"]) == pytest.approx(0.034, abs=0.0005)
+    zero = re.compile(r"^[-+]?0(\.0*)?$")
+    shown_zero = {k for k in used if zero.match(facts[k].strip())}
+    eff = json.loads((SIM / "effects.json").read_text())
+    stored_zero = {"adc_credit": eff["effects"]["adc"]["credit_db"], "t_cold": eff["inputs"]["ambient_c"][0]}
+    assert all(v == 0 for v in stored_zero.values())
+    assert shown_zero <= set(stored_zero) | {"zero"}, f"printed as zero but not stored as zero: {sorted(shown_zero - set(stored_zero))}"

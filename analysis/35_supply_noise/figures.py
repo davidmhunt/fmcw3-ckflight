@@ -38,7 +38,7 @@ import supplydata as R  # noqa: E402
 NAVY, TEAL, RED, AMBER, GREEN, GREY, BLUE = "#012169", "#007a87", "#c0392b", "#f9a825", "#2e7d32", "#7f8c8d", "#1f5fbf"
 MEETS, MARGINAL, GAP, NOTYET, DECIDE, INFO = "Meets", "Marginal", "Gap", "Not checked yet", "Decision needed", "Information"
 STATUS_COL = {MEETS: GREEN, MARGINAL: AMBER, GAP: RED, NOTYET: GREY, DECIDE: BLUE, INFO: GREY,
-              deckkit.ABOVE_REF: "#e67e22", deckkit.BELOW_REF: "#8fa9c7"}
+              deckkit.ABOVE_REF: "#e67e22", deckkit.AT_REF: "#f2c14e", deckkit.BELOW_REF: "#8fa9c7"}
 F = R.F
 CASES = R.CASES
 CASE_LABEL = {"typ": "typical", "ambient": "worst over tolerance and supply", "local_worst": "worst with the local temperature"}
@@ -82,6 +82,19 @@ def facts():
     R.V("ifamp_f_w", cp, ("rows", _row("ifamp", "ambient"), "f_hz"), "{:.1f}", 1e-6)
     R.V("adc_f_w", cp, ("rows", _row("adc", "ambient"), "f_hz"), "{:.2f}", 1e-6)
     R.V("adc_credit", ef, ("effects", "adc", "credit_db"), "{:.0f}")
+    # the IF amplifier supply: the worst tone over all tones (2.5 MHz, the Nyquist edge of the 5 MSPS output, outside the IF band) and the worst in the band
+    for c, ck in (("w", "ambient"), ("wt", "local_worst")):
+        wi = ("effects", "ifamp", "cases", ck, "worst_in_band")
+        R.V(f"ifamp_in_dbm_{c}", ef, (*wi, "level_antenna_dbm"), "{:.1f}")
+        R.D(f"ifamp_in_m_{c}", f"{R.get(cp, ('reference', 'floor_dbm')) - R.get(ef, (*wi, 'level_antenna_dbm')):.1f}",
+            "reference floor minus the level at the antenna port of the worst tone inside the IF band (negative: above the floor)", cp, ef)
+    R.V("ifamp_in_f_w", ef, ("effects", "ifamp", "cases", "ambient", "worst_in_band", "f_hz"), "{:.1f}", 1e-6)
+    R.V("ifamp_gain_w", ef, ("effects", "ifamp", "cases", "ambient", "worst", "if_gain_at_output_db"), "{:.1f}")
+    R.V("ifamp_nyq", ef, ("inputs", "output_rate_hz"), "{:.1f}", 0.5e-6)
+    R.V("if_max_mhz", ef, ("inputs", "if_max_hz"), "{:.0f}", 1e-6)
+    R.V("if_min_khz", ef, ("inputs", "if_min_hz"), "{:.0f}", 1e-3)
+    R.V("if_stretch_mhz", ef, ("inputs", "if_max_stretch_hz"), "{:.0f}", 1e-6)
+    R.V("out_rate_msps", ef, ("inputs", "output_rate_hz"), "{:.0f}", 1e-6)
     # sources (sources.json)
     for r in ("1V0", "3V8", "5V6"):
         R.V(f"pp_{r}_typ", so, ("summary", r, "pp_typ_mv"), "{:.2f}")
@@ -110,11 +123,11 @@ def facts():
     # effects detail (effects.json)
     w = ("effects", "tune", "cases", "ambient", "worst")
     R.V("tune_v_mv", ef, (*w, "v_ripple_v"), "{:.1f}", 1e3)
-    R.V("tune_dev_mv", ef, (*w, "v_deviation_source_v"), "{:.0f}", 1e3)
-    R.V("tune_beta", ef, (*w, "beta"), "{:.1f}")
+    R.V("tune_dev_mv", ef, (*w, "v_deviation_source_v"), "{:.2f}", 1e3)      # 0.286 mV: whole millivolts would print 0 (supplydata.V refuses that)
+    R.V("tune_beta", ef, (*w, "beta"), "{:.3f}")                              # 0.034
     R.V("tune_sb_w", ef, (*w, "sideband_dbc"), "{:.0f}")
     R.V("tune_sb_typ", ef, ("effects", "tune", "cases", "typ", "worst", "sideband_dbc"), "{:.0f}")
-    R.V("tune_v_typ_mv", ef, ("effects", "tune", "cases", "typ", "worst", "v_ripple_v"), "{:.1f}", 1e3)
+    R.V("tune_v_typ_mv", ef, ("effects", "tune", "cases", "typ", "worst", "v_ripple_v"), "{:.2f}", 1e3)
     R.V("tune_gain", ef, ("inputs", "tune_gain"), "{:.0f}")
     R.V("tune_f_w", ef, (*w, "f_hz"), "{:.2f}", 1e-6)
     R.V("tune_i1_w", ef, (*w, "i_input_a"), "{:.3f}")
@@ -148,6 +161,7 @@ def facts():
     R.V("unc_tune_rss", ef, ("uncertainty", "tune", "rss_db"), "{:.1f}")
     R.V("unc_tune_cap", ef, ("uncertainty", "tune", "capacitor_bound_db"), "{:.0f}")
     R.V("unc_ifamp", ef, ("uncertainty", "ifamp", "total_db"), "{:.0f}")
+    R.V("unc_adc", ef, ("uncertainty", "adc", "total_db"), "{:.1f}")
     R.V("kv_typ", ef, ("inputs", "kv_typ_hz_per_v"), "{:.0f}", 1e-6)
     R.V("kv_w", ef, ("inputs", "kv_worst_hz_per_v"), "{:.0f}", 1e-6)
     R.V("push", ef, ("inputs", "push_hz_per_v"), "{:.0f}", 1e-6)
@@ -178,11 +192,18 @@ def facts():
         R.D(f"{n}_lo_mm_wt", f"{-R.get(ls, (*nd, 'cases', 'local_worst', 'margin_low_v')) * 1000:.0f}", "minus margin_low_v with the local temperature, mV", ls)
         R.D(f"{n}_hi_room_wt", f"{R.get(ls, (*nd, 'cases', 'local_worst', 'margin_high_v')) * 1000:.0f}", "margin_high_v with the local temperature, mV (positive: inside the top)", ls)
         # the uncertainty of the U22 fit (loadstep.py `fit_unc_*`): mV for prose, V for the margin of a check
-        R.V(f"{n}_unc_hi_wt_mv", ls, (*nd, "cases", "local_worst", "fit_unc_high_v"), "{:.0f}", 1e3)
-        R.V(f"{n}_unc_lo_wt_mv", ls, (*nd, "cases", "local_worst", "fit_unc_low_v"), "{:.0f}", 1e3)
-        R.V(f"{n}_unc_hi_wt", ls, (*nd, "cases", "local_worst", "fit_unc_high_v"), "{:.3f}")
-        R.V(f"{n}_unc_lo_wt", ls, (*nd, "cases", "local_worst", "fit_unc_low_v"), "{:.3f}")
+        R.V(f"{n}_unc_hi_wt_mv", ls, (*nd, "cases", "local_worst", "fit_unc_high_v"), "{:.1f}", 1e3)
+        R.V(f"{n}_unc_lo_wt_mv", ls, (*nd, "cases", "local_worst", "fit_unc_low_v"), "{:.1f}", 1e3)
+        R.V(f"{n}_unc_hi_wt", ls, (*nd, "cases", "local_worst", "fit_unc_high_v"), "{:.4f}")
+        R.V(f"{n}_unc_lo_wt", ls, (*nd, "cases", "local_worst", "fit_unc_low_v"), "{:.4f}")
     R.V("rail_abs", ls, ("nodes", "rail", "abs_max_v"), "{:.0f}")
+    # the top of the mixer supply: the worst of the three cases is not always the one with the local temperature (the worst case's regulator is in dropout)
+    top = {ck: R.get(ls, ("nodes", "mixer", "cases", ck, "high_v")) for ck in CASES.values()}
+    worst_ck = max(top, key=top.get)
+    R.D("mixer_hi_max", f"{top[worst_ck]:.2f}", "the largest high_v of the three cases of the mixer supply", ls)
+    R.D("mixer_hi_max_case", CASE_LABEL[worst_ck] + (", the regulator in dropout" if R.get(ls, ("nodes", "mixer", "cases", worst_ck, "state_high")) == "dropout" else ""),
+        "the case of that largest high_v, with the regulator state of its corner", ls)
+    R.D("mixer_hi_mm_max", f"{(top[worst_ck] - R.get(ls, ('nodes', 'mixer', 'rec_max_v'))) * 1000:.0f}", "that high_v minus the recommended maximum, mV", ls)
     # options (options.json)
     cl = R.J(op)["clock"]["variants"]
     byname = {v["name"]: i for i, v in enumerate(cl)}
@@ -213,13 +234,17 @@ def facts():
     R.V("lp_noise_rad", op, ("tune", "variants", 1, "noise_phase_rms_rad", "worst"), "{:.4f}")
     R.V("tps_noise_dbc", op, ("tune", "variants", 0, "noise_phase_dbc", "worst"), "{:.0f}")
     R.V("lp_noise_dbc", op, ("tune", "variants", 1, "noise_phase_dbc", "worst"), "{:.0f}")
+    R.D("lp_m_delta", f"{R.get(op, ('tune', 'variants', 0, 'cases', 'ambient', 'margin_db')) - R.get(op, ('tune', 'variants', 1, 'cases', 'ambient', 'margin_db')):.1f}",
+        "the as-built margin minus the LP2985A-10 margin, worst (the two worst tones are at different frequencies)", op)
+    R.V("lp_f_w", op, ("tune", "variants", 1, "cases", "ambient", "f_hz"), "{:.2f}", 1e-6)
+    R.V("tps_f_w", op, ("tune", "variants", 0, "cases", "ambient", "f_hz"), "{:.2f}", 1e-6)
     R.V("lp_unc", op, ("tune", "lp2985", "unc_db"), "{:.0f}")
     t = R.J(ef)["inputs"]["ambient_c"]
     R.D("t_cold", f"{t[0]:.0f}", "inputs.ambient_c[0]", ef)
     R.D("t_hot", f"{t[1]:.0f}", "inputs.ambient_c[1]", ef)
     R.D("margin_pa_w", f"{abs(float(F['pa_step_m_w'])):.0f}", "absolute margin of the PA tone, worst", cp)
     R.D("margin_tune_w", f"{abs(float(F['tune_m_w'])):.0f}", "absolute margin of the tune line, worst", cp)
-    R.D("margin_adc_w", f"{abs(float(F['adc_m_w'])):.0f}", "absolute margin of the ADC supply, worst", cp)
+    R.D("margin_adc_w", f"{abs(float(R.get(cp, ('rows', _row('adc', 'ambient'), 'margin_db')))):.1f}", "absolute margin of the ADC supply, worst", cp)
     R.D("margin_ifamp_w", f"{abs(float(F['ifamp_m_w'])):.0f}", "absolute margin of the IF amplifier supply, worst", cp)
     R.D("margin_tune_typ", f"{abs(float(F['tune_m_typ'])):.0f}", "absolute margin of the tune line, typical", cp)
     R.D("margin_pa_typ", f"{abs(float(F['pa_step_m_typ'])):.0f}", "absolute margin of the PA tone, typical", cp)

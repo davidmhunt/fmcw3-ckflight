@@ -23,6 +23,22 @@ _mod.MODEL.clear()
 _mod.MODEL.update({"sources.json": "sources.py", "paths.json": "paths.py", "effects.json": "effects.py", "loadstep.json": "loadstep.py",
                    "compare.json": "compare.py", "options.json": "options.py"})
 
-F, SRC, J, get, V, D, S, write_sources = _mod.F, _mod.SRC, _mod.J, _mod.get, _mod.V, _mod.D, _mod.S, _mod.write_sources
+F, SRC, J, get, D, S, write_sources = _mod.F, _mod.SRC, _mod.J, _mod.get, _mod.D, _mod.S, _mod.write_sources
+
+ROUND_LOSS = 0.2      # a printed number further than this (fraction) from the stored one has lost its meaning (1.4 printed as 1)
+
+
+def V(name: str, file: str, path: tuple, fmt: str = "{:.1f}", scale: float = 1.0, neg: bool = False) -> str:
+    """ifdata's V, refusing a format that prints a non-zero stored number as zero ("0", "0.0", "-0.0") or as a number more than
+    `ROUND_LOSS` away from it: the format of each fact is chosen to its significant figures (review fix of ana-05)."""
+    text = _mod.V(name, file, path, fmt, scale, neg)
+    raw = float(get(file, path)) * scale * (-1 if neg else 1)
+    try:
+        shown = float(text)
+    except ValueError:
+        return text
+    if raw != 0 and (shown == 0 or abs(shown - raw) > ROUND_LOSS * abs(raw)):
+        raise ValueError(f"fact {name}: the format {fmt!r} prints the stored {raw!r} ({file} {path}) as {text!r}; give it more digits")
+    return text
 
 CASES = {"typ": "typ", "w": "ambient", "wt": "local_worst"}      # fact suffix -> key in the stored files

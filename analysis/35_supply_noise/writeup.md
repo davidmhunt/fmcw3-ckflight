@@ -12,8 +12,8 @@ yet (`limits.yaml`), so each effect is compared with a **reference floor** of {{
 {{fact:ramp_us}} microsecond ramp. It is a reference, not a limit; the spur criterion you set replaces it. The 1-RX board is shelved and
 is not covered. Nothing under `kicad/` was changed: a change a check wants is a row of `docs/findings.md` with its options.
 
-**The answer.** The VCO supply and the mixer pull-ups are far under the reference floor. Three effects (tune line, IF amplifier
-supply, PA keying tone) are above it at the worst case, the ADC supply is just under it, and the
+**The answer.** The VCO supply and the mixer pull-ups are far under the reference floor. Two effects (tune line, PA keying tone) are above it at the worst case, the IF amplifier supply and the ADC supply are at it (their margins,
+{{fact:margin_ifamp_w}} dB above and {{fact:margin_adc_w}} dB under, are inside the model's uncertainty, so the sign is not known), and the
 supply pins of the PA step are outside their recommended ranges; the clock supply cannot be judged on published data. A comparison with the
 reference floor is neither a Gap nor a Meets (no spur criterion is set): the deck calls it Above or Below reference floor; Gap and Meets are kept
 for the checks against a real limit, the rail ranges of the load step.
@@ -24,16 +24,23 @@ for the checks against a real limit, the rail ranges of the load step.
   {{fact:tune_dbm_w}} dBm at the antenna port, {{fact:margin_tune_w}} dB above the floor ({{fact:margin_tune_typ}} dB typical), with
   an uncertainty of {{fact:unc_tune}} dB. If the layout isolates the converters' local capacitors from the rest of the node the spur is
   {{fact:tune_bound_dbm_w}} dBm ({{fact:tune_bound_above}} dB higher; an upper bound, index {{fact:tune_bound_beta}}). Above the reference
-  floor. A filter on the 10 V pin of U7 is the real option; the LP2985A-10 is {{fact:lp_delta}} dB worse.
+  floor. A filter on the 10 V pin of U7 is the real option; the LP2985A-10 puts {{fact:lp_delta}} dB more ripple on the 10 V rail ({{fact:lp_v_mv}} mV against {{fact:tps_v_mv}} mV), and its
+  margin is {{fact:lp_m_delta}} dB worse (the two worst tones are at different frequencies, {{fact:lp_f_w}} and {{fact:tps_f_w}} MHz).
 - **ADC supply.** {{fact:adc_dbm_w}} dBm worst, {{fact:adc_dbm_typ}} dBm typical, with {{fact:adc_credit}} dB of supply rejection credited
-  (the converter's sheet gives none): a bound. {{fact:margin_adc_w}} dB under the reference floor at the worst case, which is inside the
-  uncertainty of the floor itself; it was above the floor before the selection of the worst was corrected.
+  (the converter's sheet gives none): a bound. {{fact:margin_adc_w}} dB under the reference floor at the worst case, inside the model's
+  uncertainty of {{fact:unc_adc}} dB (the reading error of U39's rejection curve) and of the floor itself: at the floor, the sign not known; it was
+  above the floor before the selection of the worst was corrected.
 - **IF amplifier supply.** {{fact:ifamp_dbm_w}} dBm worst ({{fact:lt_match}} dB of opposite-sign match between the two amplifiers included),
   {{fact:ifamp_dbm_typ}} dBm typical: {{fact:margin_ifamp_w}} dB above the reference floor at the worst case (it was under it before the
-  selection of the worst was corrected and the 6 dB match term added).
+  selection of the worst was corrected and the 6 dB match term added). That is the worst over all tones at the {{fact:out_rate_msps}} MSPS output,
+  the tone at {{fact:ifamp_f_w}} MHz, the output's Nyquist edge, outside the IF band and referred with the IF gain at that frequency
+  ({{fact:ifamp_gain_w}} dB at the low gain): an upper bound. The worst tone inside the band is at {{fact:ifamp_in_f_w}} MHz,
+  {{fact:ifamp_in_dbm_w}} dBm worst and {{fact:ifamp_in_dbm_wt}} dBm with the local temperature, margins {{fact:ifamp_in_m_w}} and
+  {{fact:ifamp_in_m_wt}} dB. Both are inside the uncertainty of {{fact:unc_ifamp}} dB, so the IF amplifier supply is at the floor too. The
+  {{fact:if_stretch_mhz}} MHz goal at 8 MSPS is not evaluated by this model (it folds at {{fact:out_rate_msps}} MSPS only).
 - **PA keying.** The firmware keys the PA with the ramp ({{fact:pa_f0}} kHz). The harmonics land in the IF band: {{fact:pa_step_dbm_w}} dBm
   worst at {{fact:pa_f_w_khz}} kHz. The supply pins swing past their recommended ranges: U22's input to {{fact:rail_hi_wt}} V (top
-  {{fact:rail_rmax}} V), the PA to {{fact:pa_hi_wt}} V (top {{fact:pa_rmax}} V), the mixer {{fact:mixer_lo_wt}} to {{fact:mixer_hi_wt}} V (range
+  {{fact:rail_rmax}} V), the PA to {{fact:pa_hi_wt}} V (top {{fact:pa_rmax}} V), the mixer {{fact:mixer_lo_wt}} to {{fact:mixer_hi_max}} V (the worst of the three cases: {{fact:mixer_hi_max_case}}; range
   {{fact:mixer_rmin}} to {{fact:mixer_rmax}} V). Typical, every node is inside.
 - **Clock.** The bead FB1 is worth {{fact:clk_nobead_db}} dB; {{fact:clk_asb_uv}} microvolts reach Y2 and U6. How the oscillator responds to
   supply noise is unpublished: not checked yet.

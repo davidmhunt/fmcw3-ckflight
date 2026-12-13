@@ -101,11 +101,12 @@ Three worked examples, with the numbers they change (committed value, new value)
   (a negative margin is a level above the floor; the tune line and the PA keying tone, -72.935 dB to -63.038 dB, stay above it at -120 dBm).
 - A component value changed, the 10 uF capacitor C162 on the mixer pull-up rail 5VF reduced to 1 uF:
   `./run --native python3 analysis/35_supply_noise/run.py --set C162=1u` (about 45 s) raises the ripple at `/mixer/5VF`, worst over
-  tolerance, supply and ambient, from 0.038 uV to 0.243 uV, the peak gain behind FB13 from 20.7 dB to 25.7 dB, and the mixer pull-up
-  tone at the ADC, worst, from -179.6 dBFS to -143.8 dBFS.
+  tolerance, supply and ambient, from 0.0379 uV to 0.243 uV, the peak gain behind FB13 from 20.7 dB to 25.7 dB, and the mixer pull-up
+  tone at the ADC, worst, from -181.68 dBFS to -145.73 dBFS (4 of 48 results of the paths and 3 of 31 of the effects change).
 - A corner changed, the upper end of the ambient range from 70 to 85 degrees C:
-  `./run --native python3 analysis/35_supply_noise/run.py --set ambient_max_c=85` (about 85 s) moves the VCO-supply spur, worst, from
-  -127.68 dBFS to -127.65 dBFS and the chirp-rate tone of the PA load step from -27.60 dBFS to -27.57 dBFS: the supply-noise answer is not
+  `./run --native python3 analysis/35_supply_noise/run.py --set ambient_max_c=85` (about 4 minutes with the load step) moves the VCO-supply
+  spur, worst, from -127.68 dBFS to -127.65 dBFS (4 of 31 results of the effects change by 0.03 dB or less) and lowers the chirp-rate tone of
+  the PA load step, worst, from -28.729 dBFS to -28.763 dBFS (1 of 33 results of the load step changes): the supply-noise answer is not
   sensitive to the ambient end.
 
 ## Inputs and sources

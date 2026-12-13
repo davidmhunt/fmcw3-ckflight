@@ -142,6 +142,25 @@ def test_a_reference_is_never_a_gap_or_a_meets():
     assert "not a reference floor" in how["rules"][0][1]          # Meets is for limits: the legend says so (the slide holds five rows)
 
 
+def test_a_reference_margin_inside_its_uncertainty_is_at_the_floor():
+    """rule: reference with a stated uncertainty: a worst margin inside it has no known sign, so the word is At reference floor."""
+    r = copy.deepcopy(REVIEW)
+    lim = {"fact": "i_lim", "type": "max", "unit": "mA", "kind": "the reference floor, not a limit"}
+    r["checks"].append(check("ref_at", rule="reference", result={"typ": "i_b", "worst": "i_a"}, limit=lim, margin={"unit": "mA", "tight": 3, "uncertainty": "unc"}))
+    r["checks"].append(check("ref_out", rule="reference", result={"typ": "i_b", "worst": "i_a"}, limit=lim, margin={"unit": "mA", "tight": 3, "uncertainty": "unc_small"}))
+    f = dict(FACTS, unc="12.0", unc_small="2.0")           # the margin of i_a under i_lim is 10 mA
+    deck, b = build(r, f)
+    assert b.ev["ref_at"]["status"] == deckkit.AT_REF and b.ev["ref_out"]["status"] == deckkit.BELOW_REF
+    assert deckkit.AT_REF == "At reference floor"
+    assert deckkit.SEVERITY[deckkit.ABOVE_REF] < deckkit.SEVERITY[deckkit.AT_REF] < deckkit.SEVERITY[deckkit.BELOW_REF]
+    bottom = [s for s in deck["slides"] if str(s["title"]).startswith("Bottom line")][0]
+    assert "1 at" in bottom["title"] and "1 below" in bottom["title"]
+    lim2 = {"fact": "i_lim_hi", "type": "max", "unit": "mA", "kind": "the reference floor, not a limit"}
+    r["checks"].append(check("ref_neg", rule="reference", result={"typ": "i_b", "worst": "i_a"}, limit=lim2, margin={"unit": "mA", "tight": 3, "uncertainty": "unc"}))
+    _, b2 = build(r, dict(f, i_lim_hi="7.0"))                  # a margin of -3 mA inside 12 mA: still At, not Above
+    assert b2.ev["ref_neg"]["worst"] == pytest.approx(-3.0) and b2.ev["ref_neg"]["status"] == deckkit.AT_REF
+
+
 def test_judge_rule():
     j = deckkit.judge
     assert j(-0.1, 3) == deckkit.GAP and j(0.0, 3) == deckkit.MARGINAL and j(2.99, 3) == deckkit.MARGINAL and j(3.0, 3) == deckkit.MEETS
