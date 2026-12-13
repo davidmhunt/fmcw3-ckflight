@@ -25,6 +25,7 @@ data:
   - overload.csv
   - tx.json
   - tx.csv
+  - sim/survey_cascade.json
 inputs:
   - coupler.py
   - splitter.py
@@ -38,6 +39,10 @@ inputs:
   - rxdata.py
   - overdata.py
   - txdata.py
+  - survey_cascade.py
+  - data/corners.yaml
+  - sim/coupler_lines.json
+  - ../../tools/whatif.py
   - chain.yaml
   - chain_1rx.yaml
   - data/coupler_sim.json

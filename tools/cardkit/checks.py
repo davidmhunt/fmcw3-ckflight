@@ -93,6 +93,62 @@ def _figures(bundle: dict) -> list[tuple[str, Path, str]]:
     return out
 
 
+def _rebuild_command(adir: Path, bundle: dict, cards: list[str]) -> str:
+    """The command that rebuilds the derived (gitignored) files of an analysis: a figures or plots command of the cards that read
+    them, else the analysis's figures.py, else the freshness record's rerun command."""
+    for c in bundle["cards"]:
+        if f"card '{c['id']}'" in cards:
+            cmd = next((x for x in reversed(c["commands"]) if "plots" in x or "figures" in x), None)
+            if cmd:
+                return cmd
+    if (adir / "figures.py").is_file():
+        return f"./run python3 {_rel(adir)}/figures.py"
+    return FR.rerun_command(adir)
+
+
+def data_coverage(bundle: dict, has_record: bool, data_ok: bool, strict: bool = False) -> tuple[list[str], list[str]]:
+    """(errors, warnings) about the data files the manifest reads (`bundle['data_reads']`: {file: {kind: [cards]}}).
+
+      * A tracked data file (a `sim/*.json`, a YAML, a CSV outside `build/`) must be covered by the analysis's freshness record:
+        listed under `data:` (a file the models write) or under `inputs:` (what they are computed from). Otherwise the cards show
+        numbers that no hash ties to the models: a warning, an error with `strict`.
+      * A derived file in the gitignored `build/` (`facts.json`, a table CSV) is dated like a figure: it must not be older than the
+        `sim/*.json` it derives from (an error naming the rebuild command). A table CSV or chart CSV read from `build/` is also a
+        warning: it is the old report flow's model of the numbers, not the survey data, so a card may disagree with its verdict."""
+    errs: list[str] = []
+    warns: list[str] = []
+    adir = Path(bundle["analysis_dir"])
+    cfg = FR._cfg(adir) if has_record else None
+    covered: set[Path] = set()
+    if cfg:
+        covered = set(FR.data_files(adir, cfg)) | set(FR.input_files(adir, cfg))
+    build = (adir / "build").resolve()
+    sim_json = sorted((adir / "sim").glob("*.json"))
+    for fname, kinds in sorted(bundle.get("data_reads", {}).items()):
+        f = Path(fname).resolve()
+        cards = sorted({c for v in kinds.values() for c in v})
+        who = ", ".join(cards)
+        if build in f.parents:
+            if "csv" in kinds:
+                warns.append(f"{_rel(f)} is a table read from build/ (derived by the old report flow, not the survey data) by {who}; "
+                             f"build the table from sim/ data or coverage rows so one model feeds the card")
+            if f.is_file() and has_record and data_ok and sim_json:
+                newer = newer_data(sim_json, f.stat().st_mtime)
+                if newer is not None:
+                    errs.append(f"{_rel(f)} (read by {who}) is older than {_rel(newer)}; rebuild it with "
+                                f"`{_rebuild_command(adir, bundle, cards)}`")
+            continue
+        if not has_record or f in covered:
+            continue
+        inside = [b for b in (adir.resolve(), REPO_ROOT) if b in f.parents]
+        if not inside or (inside[0] == REPO_ROOT and "datasheets" in f.relative_to(REPO_ROOT).parts[:1]):
+            continue
+        msg = (f"data file {_rel(f)} read by {who} is not covered by {FR.FRESHNESS}: list it under `data:` (a model writes it) "
+               f"or `inputs:` (it feeds the models), and rewrite the record")
+        (errs if strict else warns).append(msg)
+    return errs, warns
+
+
 def freshness(bundle: dict) -> tuple[list[str], list[str]]:
     """(errors, warnings) of the stale-data checks for a loaded bundle."""
     errs: list[str] = []
@@ -106,6 +162,10 @@ def freshness(bundle: dict) -> tuple[list[str], list[str]]:
         probs = FR.problems(adir)
         errs += [f"stale data: {p}" for p in probs]
         data_ok = not probs
+
+    e2, w2 = data_coverage(bundle, has_record, data_ok, bool(bundle.get("strict_freshness")))
+    errs += e2
+    warns += w2
 
     # stored runs against their committed circuits
     for c in bundle["cards"]:
