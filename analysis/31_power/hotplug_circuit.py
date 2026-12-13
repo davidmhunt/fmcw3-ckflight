@@ -15,7 +15,8 @@ Two circuits, the two nodes of the model:
 Model part -> KiCad refdes (sheet `power`): adapter = the supply behind CON2 (V1); Lcable and Rcable = the adapter's lead and
 the jack contact of CON2 (assumed, not on file: `ASSUME` of input12v.py); Cxx = the capacitor of that refdes.
 
-The .asc has been checked by its geometry (the reader below), not opened in LTspice. The .cir has been run in LTspice (Wine,
+The .asc is drawn with wires by tools/asc_draw.py, which reads it back (asc_draw.read_asc) and checks it is the netlist's
+circuit before it is written; `./run --sim-batch python3 tools/asc_draw.py --readback` has LTspice write its netlist. The .cir has been run in LTspice (Wine,
 the fmcw3-sim image) over the assumed cable range by hotplug_ltspice.py (ana-12 step 5): its peaks agree with the model of
 input12v.py to 0.7 % (sim/hotplug_ltspice.json); the test re-derives the model from the committed .cir. Open the schematic
 with `./run --sim-gui ltspice analysis/31_power/sim/hotplug_input.asc`.
@@ -31,12 +32,10 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
-sys.path.insert(0, str(ROOT / "analysis" / "33_rf_chain"))
 import whatif  # noqa: E402
 
 whatif.early(__doc__)
 import input12v as I  # noqa: E402
-import passives_asc as PA  # noqa: E402
 
 SIM = whatif.data_dir(HERE) / "sim"            # sim/, or the scratch folder of a `--set` run (tools/whatif.py)
 Q_GRID_V = list(range(0, 51))              # volts at which the charge table is written
@@ -109,41 +108,24 @@ def parse_cir(text):
     return els, tran
 
 
+def drawing(key):
+    """The asc_draw.Drawing of one circuit: V1 at the left from the lead to ground, Lcable and Rcable in series to the right,
+    the capacitors side by side to ground (tools/asc_draw.py, ana-01 audit review: the shared drawer)."""
+    import asc_draw  # noqa: PLC0415
+    els = [dict(name=n, kind=k, nodes=(n1, n2), value=v) for n, k, n1, n2, v in circuit(key)]
+    tran = ".tran 0 %s 0 %s" % (_num(t_stop(key)), _num(t_stop(key) / 2000))
+    d = asc_draw.Drawing(els, title="hot plug of the 12 V input, %s node (hotplug_circuit.py)" % key, source="sheet /power/",
+                         directives=[tran], notes=["V1 the adapter at 12.6 V behind CON2; Lcable, Rcable the assumed lead; each "
+                                                   "Cxx a charge table of the vendor DC-bias curve (x = volts)"])
+    r = d.row("adapter, lead and the capacitors behind the jack")
+    r.start("src").shunt("V1").series("Lcable").series("Rcable")
+    r.shunt(*[e["name"] for e in els if e["kind"] == "C"])
+    return d
+
+
 def asc_text(key):
-    """The schematic: V1 at the left (+ up), Lcable and Rcable in series to the right, the capacitors side by side to ground."""
-    els = {e[0]: e for e in circuit(key)}
-    X0, Y, GAP = 64, 160, 32
-    wires, flags, syms = [], [], []
-    cur = X0
-    name, _, n1, n2, val = els["V1"]
-    org, pb = PA._place("V", "R0", (cur, Y))
-    syms.append(("voltage", org, "R0", name, val))
-    flags += [(pb[0], pb[1], "0"), (cur, Y, "src")]
-    for name, net_out in (("Lcable", "a"), ("Rcable", "node")):
-        kind = name[0]
-        pa = (cur + GAP, Y)
-        wires.append((cur, Y, pa[0], pa[1]))
-        org, pbb = PA._place(kind, "R90", pa, anchor="B")
-        syms.append((PA.SYM[kind][0], org, "R90", name, els[name][4]))
-        cur = pbb[0]
-        flags.append((cur, Y, net_out))
-    x = cur
-    for i, ref in enumerate([e[0] for e in els.values() if e[1] == "C"]):
-        if i:
-            nx = x + 96
-            wires.append((x, Y, nx, Y))
-            x = nx
-        org, pbb = PA._place("C", "R0", (x, Y))
-        syms.append(("cap", org, "R0", ref, els[ref][4]))
-        flags.append((pbb[0], pbb[1], "0"))
-    out = ["Version 4", "SHEET 1 %d 420" % (x + 200)]
-    out += ["WIRE %d %d %d %d" % w for w in wires]
-    out += ["FLAG %d %d %s" % f for f in flags]
-    for sym, org, rot, name, val in syms:
-        out += ["SYMBOL %s %d %d %s" % (sym, org[0], org[1], rot), "SYMATTR InstName %s" % name, "SYMATTR Value %s" % val]
-    out.append("TEXT 32 32 Left 2 ; hot plug of the 12 V input, %s node (hotplug_circuit.py)" % key)
-    out.append("TEXT 32 392 Left 2 !.tran 0 %s 0 %s" % (_num(t_stop(key)), _num(t_stop(key) / 2000)))
-    return "\n".join(out) + "\n"
+    """The schematic, drawn by tools/asc_draw.py (which checks it against the netlist before it returns)."""
+    return drawing(key).asc()
 
 
 def paths(key):

@@ -138,9 +138,7 @@ def cmd_ltspice(d, fresh=False, skip=()):
         try:
             net = pathlib.Path(LTspice.create_netlist(d / (name + ".asc"), timeout=300))
             text = net.read_bytes().decode("utf-8", errors="replace")
-            a, da = SP.parse_cir(cir.read_text())
-            b, db = SP.parse_cir(SP.ltspice_net_norm(text))
-            rec["readback"] = SP.compare(a, da, b, db)
+            rec["readback"] = SP.asc_draw.readback_diff(cir.read_text(), text)     # tools/asc_draw.py's comparison
         except Exception as e:      # noqa: BLE001
             rec["readback"] = ["LTspice -netlist failed: %s" % e]
         out = d / ("out_" + name)

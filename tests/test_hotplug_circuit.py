@@ -50,17 +50,17 @@ def test_the_committed_files_are_what_the_generator_writes(hp, key):
 @pytest.mark.parametrize("key", ["jack", "input"])
 def test_netlist_and_schematic_describe_the_same_circuit(hp, key):
     cir, asc = _files(hp, key)
-    from passives_asc import parse_asc
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import asc_draw  # the shared drawer's reader (ana-01 audit review)
     from_cir, tran_cir = hp.parse_cir(cir)
-    from_asc, tran_asc = parse_asc(asc)
-    assert set(from_cir) == set(from_asc) and len(from_cir) >= 4
+    from_asc, dirs, info = asc_draw.read_asc(asc)
+    assert set(from_cir) == set(from_asc) and len(from_cir) >= 4 and info["wires"] >= 4
+    assert asc_draw.check_files(asc, cir) == [] and asc_draw.layout_problems(asc) == []
     for name, (kind, n1, n2, val) in from_cir.items():
-        k2, m1, m2, v2 = from_asc[name]
+        k2, nodes, v2 = from_asc[name]
         assert k2 == kind, name
-        # a resistor, inductor or capacitor has no polarity here; the source and the grounded capacitors are read in order
-        assert {n1, n2} == {m1, m2}, name
-        assert str(v2) == val or (isinstance(v2, float) and v2 == pytest.approx(float(val), rel=1e-5)), name
-    assert tran_cir.split() == tran_asc.split() and tran_cir.startswith(".tran")
+        assert asc_draw.values_equal(v2, val), name
+    assert [d.split() for d in dirs] == [tran_cir.split()] and tran_cir.startswith(".tran")
     # the topology: source - L - R - node, every capacitor from the node to ground
     assert from_cir["V1"][1:3] == ("src", "0") and {from_cir["Lcable"][1], from_cir["Lcable"][2]} == {"src", "a"}
     assert {from_cir["Rcable"][1], from_cir["Rcable"][2]} == {"a", "node"}

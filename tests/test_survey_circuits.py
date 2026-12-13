@@ -65,12 +65,20 @@ def test_the_committed_files_are_what_the_generator_writes(mods):
 
 
 def test_every_schematic_has_wires_and_is_its_netlist(mods):
+    import asc_draw  # tools/asc_draw.py: the shared drawer's reader and comparison (ana-01 audit review)
     sc, sp, _ = mods
-    syms = {p.stem: p.read_text() for p in SIM.glob("sv_*.asy")}
+    syms = sp.symbols_of(SIM)
     for cir in sorted(SIM.glob("sv_*.cir")):
         asc = cir.with_suffix(".asc").read_text()
-        assert asc.count("\nWIRE ") >= 4, cir.name
-        assert sp.same_circuit(cir.read_text(), asc, syms) == [], cir.name
+        els, dirs, info = asc_draw.read_asc(asc, syms)
+        assert info["wires"] >= 4, cir.name
+        assert asc_draw.check_files(asc, cir.read_text(), syms) == [], cir.name
+        assert asc_draw.layout_problems(asc, syms) == [], cir.name
+        # labelled only where needed: some nets are joined by wires alone (no label), every net an expression or a
+        # directive names by V(...) is labelled (LTspice resolves it by name)
+        flagged = {line.split()[3] for line in asc.splitlines() if line.startswith("FLAG ")}
+        assert info["unnamed"], cir.name
+        assert sp.named_nets(sc.all_descs()[cir.stem]) <= flagged, cir.name
 
 
 def test_the_board_refdes_and_values_are_the_netlists(mods):

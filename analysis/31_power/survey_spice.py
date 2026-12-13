@@ -1,32 +1,34 @@
-"""ana-01 audit (survey): netlist (.cir) and wired LTspice schematic (.asc) of the survey circuits, and readers of both.
+"""ana-01 audit (survey): netlist (.cir) and wired LTspice schematic (.asc) of the survey circuits.
 
 Every survey circuit of analysis 31 (survey_circuits.py) is written twice from one description: as a SPICE netlist and as
-an LTspice schematic drawn WITH WIRES, left to right (the goal rule "a person can review it"). The description is a list
-of rows; each row is a ladder read left to right:
+an LTspice schematic drawn with wires by the shared drawer tools/asc_draw.py (the goal rule "a person can review it"). The
+description is a list of rows; each row is a ladder read left to right:
 
-    ("N", net)            start (or name) the current node: a FLAG with the net name at the current point
-    ("H", name)           a series element from the current node to its other node, drawn horizontally after a wire
-    ("S", [[a, b], [c]])  shunt chains hanging from the current node to ground, side by side, joined by wires
+    ("N", net)            start a segment of the row at `net`                       -> asc_draw row.start(net)
+    ("H", name)           a series element from the current node to its other node  -> row.series(name)
+    ("S", [[a, b], [c]])  shunt chains hanging from the current node, side by side  -> row.shunt((a, b), (c,))
 
 Every element is a two-terminal part: R, L, C, V (LTspice's stock res, ind, cap, voltage symbols) or B (a behavioural
 source) and X (a two-pin subcircuit, the bead model), drawn with a symbol written next to the schematic (sv_B.asy,
-sv_X_<model>.asy: pins at (0, 0) and (0, 96)). Controls of a behavioural source are in its expression (V(node), I(L5)),
-so they need no pins; the nodes they name carry FLAGs where the ladder draws them. Rotations as LTspice applies them
-(analysis/33_rf_chain/passives_asc.py, checked with LTspice -netlist): R0 (x, y), R90 (-y, x), R180 (-x, -y), R270 (y, -x).
+sv_X_<model>.asy: pins at (0, 0) and (0, 96)), passed to the drawer as `symbols=`. Controls of a behavioural source are in
+its expression (V(node), I(L5)), so they need no pins: every net an expression or a directive names is labelled where it
+is drawn (`labels=`), the rest is labelled by the drawer only where it needs one (ground, a net drawn in two places).
 
-`read_asc` recovers the netlist from the drawing the way LTspice does (pins and wire ends sharing a point are one net, a
-FLAG names it) and `same_circuit` compares it with the .cir; tests/test_survey_circuits.py runs both on every committed pair,
-and survey_ltspice.py has LTspice itself write the netlist of every .asc (`-netlist`) for the same comparison.
+The drawer checks each schematic against the netlist before it returns (asc_draw.read_asc and same_circuit);
+tests/test_survey_circuits.py runs the same check on every committed pair, and survey_ltspice.py has LTspice itself write
+the netlist of every .asc (`-netlist`) and compares it with asc_draw.readback_diff. The netlists are unchanged by the
+drawing (the .cir text is cir_text's, as before).
 """
 from __future__ import annotations
 
 import re
+import sys
+from pathlib import Path
 
-STOCK = {"R": ("res", [(16, 16), (16, 96)]), "L": ("ind", [(16, 16), (16, 96)]),
-         "C": ("cap", [(16, 0), (16, 64)]), "V": ("voltage", [(0, 16), (0, 96)])}
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import asc_draw  # noqa: E402
+
 CUSTOM_PINS = [(0, 0), (0, 96)]
-ROT = {"R0": lambda x, y: (x, y), "R90": lambda x, y: (-y, x), "R180": lambda x, y: (-x, -y), "R270": lambda x, y: (y, -x)}
-GAP, CHAIN_DX, ROW_H, X0, Y0 = 48, 112, 448, 64, 128
 
 
 def norm(s: str) -> str:
@@ -55,16 +57,20 @@ def parse_cir(text: str):
     return els, dirs
 
 
+def _row_names(row):
+    for op, arg in row["ops"]:
+        for n in [arg] if op == "H" else ([x for ch in arg for x in ch] if op == "S" else []):
+            yield n
+
+
 def cir_text(c: dict) -> str:
     """The netlist of a circuit description: title and notes as comments, one line per element in row order, directives."""
     out = ["* " + c["title"]] + ["* " + n for n in c.get("notes", [])]
     for row in c["rows"]:
         out.append("* -- " + row["label"])
-        for op, arg in row["ops"]:
-            names = [arg] if op == "H" else ([x for ch in arg for x in ch] if op == "S" else [])
-            for n in names:
-                n1, n2, val = c["elements"][n]
-                out.append(f"{n} {n1} {n2} {val}")
+        for n in _row_names(row):
+            n1, n2, val = c["elements"][n]
+            out.append(f"{n} {n1} {n2} {val}")
     out += c["directives"] + [".end"]
     return "\n".join(out) + "\n"
 
@@ -88,217 +94,64 @@ def asy_text(sym: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def pins_of(name: str, value: str):
-    k = name[0].upper()
-    if k in STOCK:
-        return STOCK[k]
-    sym = custom_symbol(name, value.split()[0])
-    return sym, CUSTOM_PINS
-
-
-def _place(pins, rot, idx, at):
-    """Origin so that pin `idx` lands on `at`, and the positions of all pins."""
-    r = [ROT[rot](*p) for p in pins]
-    org = (at[0] - r[idx][0], at[1] - r[idx][1])
-    return org, [(org[0] + x, org[1] + y) for x, y in r]
-
-
 # ---- the schematic ------------------------------------------------------------------------------------------------------
-def asc_and_symbols(c: dict):
-    """(asc text, {file: asy text}) of a circuit description."""
-    els = c["elements"]
-    wires, flags, syms, texts, files = [], [], [], [], {}
-    width = 0
+_VREF = re.compile(r"\bV\(\s*([^()]+?)\s*\)", re.I)
 
-    def add_sym(name, rot, org):
-        n1, n2, val = els[name]
-        sym, _ = pins_of(name, val)
-        if name[0].upper() in "BX":
-            files[sym + ".asy"] = asy_text(sym)
-        inst = name[1:] if name[0].upper() == "X" else name   # LTspice writes X + InstName for a subcircuit
-        syms.append((sym, org, rot, inst, val))
 
-    for ri, row in enumerate(c["rows"]):
-        y = Y0 + ri * ROW_H
-        x = X0
-        net = None
-        texts.append((X0 - 32, y - 96, "; " + row["label"]))
-        for k, (op, arg) in enumerate(row["ops"]):
+def named_nets(c: dict) -> set:
+    """The nets an expression or a directive names (V(fb), V(a,b)): labelled wherever they are drawn, since LTspice resolves
+    them by name."""
+    out = set()
+    texts = [v for _, _, v in c["elements"].values()] + list(c["directives"])
+    for t in texts:
+        for m in _VREF.finditer(t):
+            out |= {n.strip() for n in m.group(1).split(",") if n.strip()}
+    nets = {n for n1, n2, _ in c["elements"].values() for n in (n1, n2)}
+    return out & nets
+
+
+def elements(c: dict) -> tuple[list, dict]:
+    """(element list for asc_draw.Drawing, in netlist order; {symbol: asy text} of the custom symbols)."""
+    els, syms = [], {}
+    for row in c["rows"]:
+        for n in _row_names(row):
+            n1, n2, val = c["elements"][n]
+            e = dict(name=n, kind=n[0].upper(), nodes=(n1, n2), value=val)
+            sym = custom_symbol(n, val.split()[0])
+            if sym:
+                e["symbol"] = sym
+                syms[sym] = asy_text(sym)
+            els.append(e)
+    return els, syms
+
+
+def drawing(c: dict) -> asc_draw.Drawing:
+    """The asc_draw.Drawing of a circuit description: one drawer row per description row (N -> start, H -> series,
+    S -> shunt of chains)."""
+    els, syms = elements(c)
+    d = asc_draw.Drawing(els, title=c["title"], source=c.get("source", ""), directives=c["directives"], notes=c.get("notes", []),
+                         symbols=syms, labels=named_nets(c))
+    for row in c["rows"]:
+        r = d.row(row["label"])
+        for op, arg in row["ops"]:
             if op == "N":
-                if k:
-                    x += 2 * CHAIN_DX          # a new segment of the row: away from the last part, not joined to it
-                net = arg
-                flags.append((x, y, net))
+                r.start(arg)
             elif op == "H":
-                n1, n2, val = els[arg]
-                if net not in (n1, n2):
-                    raise ValueError(f"{arg}: neither node is the current node {net}")
-                _, pins = pins_of(arg, val)
-                idx = 0 if n1 == net else 1
-                rot = "R270" if idx == 0 else "R90"
-                a = (x + GAP, y)
-                wires.append((x, y, a[0], a[1]))
-                org, pp = _place(pins, rot, idx, a)
-                add_sym(arg, rot, org)
-                other = pp[1 - idx]
-                if other[1] != y or other[0] <= a[0]:
-                    raise ValueError(f"{arg}: horizontal placement failed {pp}")
-                x = other[0]
-                net = n2 if idx == 0 else n1
-                flags.append((x, y, net))
+                r.series(arg)
             elif op == "S":
-                for ci, chain in enumerate(arg):
-                    if ci:
-                        wires.append((x, y, x + CHAIN_DX, y))
-                        x += CHAIN_DX
-                    here, pos = net, (x, y)
-                    for name in chain:
-                        n1, n2, val = els[name]
-                        if here not in (n1, n2):
-                            raise ValueError(f"{name}: neither node is {here}")
-                        _, pins = pins_of(name, val)
-                        idx = 0 if n1 == here else 1
-                        rot = "R0" if idx == 0 else "R180"
-                        org, pp = _place(pins, rot, idx, pos)
-                        add_sym(name, rot, org)
-                        here = n2 if idx == 0 else n1
-                        pos = pp[1 - idx]
-                        flags.append((pos[0], pos[1], here))
-                    if here != "0":
-                        raise ValueError(f"shunt chain {chain} ends at {here}, not ground")
+                r.shunt(*[tuple(ch) for ch in arg])
             else:
                 raise ValueError("unknown op " + op)
-        width = max(width, x)
-    dy = Y0 + len(c["rows"]) * ROW_H - 64
-    texts.append((X0 - 32, dy, "; " + c["title"].replace("\\", "/")))
-    for n in c.get("notes", []):
-        dy += 32
-        texts.append((X0 - 32, dy, "; " + n.replace("\\", "/")))
-    for d in c["directives"]:
-        dy += 32
-        texts.append((X0 - 32, dy, "!" + d))
-    out = ["Version 4", f"SHEET 1 {max(width + 400, 1600)} {dy + 96}"]
-    out += ["WIRE %d %d %d %d" % w for w in wires]
-    out += ["FLAG %d %d %s" % f for f in flags]
-    for sym, org, rot, inst, val in syms:
-        out += [f"SYMBOL {sym} {org[0]} {org[1]} {rot}", "SYMATTR InstName " + inst, "SYMATTR Value " + val]
-    out += [f"TEXT {tx} {ty} Left 2 {t}" for tx, ty, t in texts]
-    return "\n".join(out) + "\n", files
+    return d
 
 
-def read_asy(text: str):
-    pos, cur = {}, None
-    for ln in text.splitlines():
-        t = ln.split()
-        if t and t[0] == "PIN":
-            cur = (int(t[1]), int(t[2]))
-        elif t and t[0] == "PINATTR" and t[1] == "SpiceOrder":
-            pos[int(t[2])] = cur
-    return [pos[i] for i in sorted(pos)]
+def asc_and_symbols(c: dict):
+    """(asc text, {file: asy text}) of a circuit description, drawn by tools/asc_draw.py (which checks the drawing against
+    the netlist before it returns)."""
+    d = drawing(c)
+    return d.asc(), d.symbol_files()
 
 
-def read_asc(text: str, symbols: dict):
-    """({name: (kind, (n1, n2), value)}, [directives]) that an .asc describes, from its geometry; `symbols` maps a custom
-    symbol name to its .asy text. Raises on a pin with no named net or a net with two names."""
-    parent = {}
-
-    def find(p):
-        parent.setdefault(p, p)
-        while parent[p] != p:
-            parent[p] = parent[parent[p]]
-            p = parent[p]
-        return p
-
-    syms, cur, flags, dirs, wires = [], None, [], [], 0
-    for line in text.splitlines():
-        t = line.split()
-        if not t:
-            continue
-        if t[0] == "WIRE":
-            parent[find((int(t[1]), int(t[2])))] = find((int(t[3]), int(t[4])))
-            wires += 1
-        elif t[0] == "FLAG":
-            flags.append(((int(t[1]), int(t[2])), t[3]))
-            find((int(t[1]), int(t[2])))
-        elif t[0] == "SYMBOL":
-            cur = {"sym": t[1], "org": (int(t[2]), int(t[3])), "rot": t[4]}
-            syms.append(cur)
-        elif t[0] == "SYMATTR" and cur is not None:
-            if t[1] == "InstName":
-                cur["name"] = t[2]
-            elif t[1] == "Value":
-                cur["value"] = " ".join(t[2:])
-        elif t[0] == "TEXT":
-            body = line.split(None, 5)
-            if len(body) > 5 and body[5].startswith("!"):
-                dirs.append(norm(body[5][1:]))
-    kinds = {v[0]: k for k, v in STOCK.items()}
-    placed = []
-    for s in syms:
-        if s["sym"] in kinds:
-            kind, offs = kinds[s["sym"]], STOCK[kinds[s["sym"]]][1]
-            name = s["name"]
-        else:
-            offs = read_asy(symbols[s["sym"]])
-            kind = "X" if s["sym"].startswith("sv_X_") else "B"
-            name = ("X" + s["name"]) if kind == "X" else s["name"]
-        pp = [(s["org"][0] + ROT[s["rot"]](*o)[0], s["org"][1] + ROT[s["rot"]](*o)[1]) for o in offs]
-        placed.append((name, kind, pp, s.get("value", "")))
-        for p in pp:
-            find(p)
-    names = {}
-    for p, n in flags:
-        names.setdefault(find(p), set()).add(n)
-    for ns in names.values():
-        if len(ns) > 1:
-            raise ValueError("net with two names: %s" % sorted(ns))
-    els = {}
-    for name, kind, pp, val in placed:
-        nodes = []
-        for p in pp:
-            r = find(p)
-            if r not in names:
-                raise ValueError(f"{name}: pin at {p} has no net label")
-            nodes.append(next(iter(names[r])))
-        els[name] = (kind, tuple(nodes), norm(val))
-    return els, dirs, wires
-
-
-def compare(a: dict, da: list, b: dict, db: list) -> list:
-    """Differences between two element tables (R, L, C compared as an unordered node pair)."""
-    bad = []
-    for n in sorted(set(a) | set(b)):
-        if n not in a or n not in b:
-            bad.append(f"{n} only in the {'first' if n in a else 'second'}")
-            continue
-        (ka, na, va), (kb, nb, vb) = a[n], b[n]
-        if ka != kb:
-            bad.append(f"{n}: kind {ka} against {kb}")
-        elif (sorted(na) if ka in "RLC" else list(na)) != (sorted(nb) if kb in "RLC" else list(nb)):
-            bad.append(f"{n}: nodes {na} against {nb}")
-        elif va != vb:
-            bad.append(f"{n}: value {va!r} against {vb!r}")
-    if sorted(da) != sorted(db):
-        bad.append("directives differ")
-    return bad
-
-
-def same_circuit(cir: str, asc: str, symbols: dict) -> list:
-    a, da = parse_cir(cir)
-    b, db, _ = read_asc(asc, symbols)
-    return compare(a, da, b, db)
-
-
-def ltspice_net_norm(text: str) -> str:
-    """A netlist LTspice wrote from a schematic, in the generator's form (header comments and .backanno dropped,
-    X§name -> Xname, u for µ)."""
-    out = []
-    for ln in text.replace("\r", "").splitlines():
-        s = ln.strip()
-        if s.lower() == ".backanno" or s.startswith("*") or s.startswith(";"):
-            continue
-        if ";§" in ln:
-            ln = ln.split(";§", 1)[0].rstrip()
-        ln = re.sub(r"^([XB])§", r"\1", ln)
-        out.append(ln.replace("µ", "u"))
-    return "\n".join(out) + "\n"
+def symbols_of(sim_dir: Path) -> dict:
+    """{symbol name: asy text} of the custom symbols committed beside the circuits (for asc_draw.read_asc)."""
+    return {p.stem: p.read_text() for p in Path(sim_dir).glob("sv_*.asy")}
