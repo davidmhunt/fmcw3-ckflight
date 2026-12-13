@@ -108,6 +108,48 @@ What remains for the user:
 - how the TX requirement is met (R16), since the typical of record is now short of it;
 - the bench readings named in R18 to R22.
 
+**32_sequencing.** The survey (`analysis/32_sequencing/coverage.yaml`, `survey: normal`, as 31: the deck is written by
+`figures.py`, there is no `review.yaml`) covers the power sheet, every supply rail with its bead branches, every part with a
+pin on a rail and every signal net of an integrated part, at power-up, power-down and 12 V removal: 187 parts and 366 nets in
+53 rows, none missing; 187 items excluded, each group with the reason nothing happens to it that a limit covers (reviewed:
+102 unused FPGA pins and the other no-connects, parts not fitted, ground, the nets of parts with no supply pin, the
+AC-coupled RF paths with a hand bound of 0.15 mV for a rail's ramp through the series capacitor). Rows by method: simulated
+32, behavioural 7, calculated 10, datasheet 2, not evaluated 2. By status: Gap 18, Marginal 3, Meets 24, Information 5, Not
+checked yet 2, one reference row. Every rail has a verdict row (5V, 5VF, 3V0, 10V and 3V3A were simulated and never judged
+before). The numbers are `survey.py` on the tree model over 62 cases (typical, eight power corners at 0 to 70 C ambient and
+at the local temperature typical and worst, U39 both ways, a wall-switched adapter, and the U21 body-diode variant), with
+every pair of rails the netlist joins judged at power-up and at removal. One start-up model per part across 31 and 32:
+- the bucks' typical soft start is the sheet's typical 4.0 ms (the tree used the minimum, 3.2 ms); it reproduces Figure
+  9-4 (3.20 against 3.36 +- 0.24 ms, 10 % to 90 %);
+- U21's reference is an exponential fitted to Figure 20 (tau 3.35 ms at 10 nF, 17 mV rms over the digitised points;
+  fitted, not validated), 7.36 against 7.25 ms, in place of equation 1's linear 14 ms (11.2 ms);
+- the sheet's TPS7A49 OUT-to-IN +0.3 V (p5) with no stated reverse current or body diode (p12) is a variant of the model
+  (an assumed body diode), beside the model of record with none;
+- the ADF4158 MUXOUT power-on state is a placeholder of the corner table (no register default on the sheet), judged high.
+
+31 should adopt the same two start-up models (README "Reads from other analyses"). The survey flags the following; five new
+findings record them (P37 to P41) and P3 and P26 are restated with ambient, local typical and local worst side by side:
+- the ADF4158's logic inputs and REFIN 1.06 V over AVDD at removal (P37), its VP 0.64 V below AVDD with a wall-switched
+  adapter (P38), PA_EN 1.42 V over the PA supply (P41);
+- U21's output 6.58 V above its input at removal; with a body diode 113 mA into 12 V (P39, options with a reverse diode);
+- MUXOUT into the FPGA up to 3.51 V over VCCO before configuration, if it starts high (P40);
+- the 1V8 ramp, 59.2 ms at the local typical temperature (57.3 at the ambient, 43.2 typical; 60.8 only above the dividers'
+  rating, not a headline: P3), the U51 margin +5.8 mV at the rated temperature (Marginal; -3.5 mV only above it: P26);
+- the CP-over-10V window at power-up is gone with the Figure 20 fit (10V is now up before 5V).
+
+The bottom line is grouped by root cause (ramp times, cross-rail interfaces at removal, regulator pins, ADC pins, other).
+The headline tests compute their numbers from netlist values and datasheet constants (the 1V8 ramp, the 10V-over-12V
+difference by an RC discharge, the U51 release margin, the 3V3D ramp from Figure 23, U21 against Figure 20, the buck
+against Figure 9-4); three assertions that pinned a conclusion were removed. Not in this pass: the `.asc` files keep net
+labels until the shared drawing helper in `tools/` exists.
+
+What remains for the user:
+- P37, P38, P41: series resistors, a supply order, a vendor question, or accept;
+- P39: a reverse diode, a bleed on 10V, a question to TI, or accept;
+- P40: a bench reading of MUXOUT at the first power-up;
+- whether u10_vtune (steady 10V up to 10.51 V against VTUNE's 11 V, Marginal, a deep dive and not a finding) belongs to
+  analysis 31's rail-voltage rows.
+
 | Analysis | What changed | Old value | New value | Cause | Commit |
 |---|---|---|---|---|---|
 | 31_power | Buck phase margin, U17 / U18 / U19, typical (deg) | not shown (P18: "cannot be shown", no loop model) | 21.7 / 22.9 / 24.9 (Ridley's simplified model 34.4 / 34.7 / 39.8: the stated uncertainty, 12 to 15 deg); crossover 13 to 17 kHz; rule 45 | new behavioural model: averaged peak-current-mode model fitted to Figure 9-6, checked on the sheet's own designs first (44.8, 61.6, 56.9 deg); LTspice agrees to under 0.04 deg | 2332f20, 01675d4 |
@@ -157,3 +199,11 @@ What remains for the user:
 | 33_rf_chain | mixer_rf_in, lowest of C111 to C114, typ / worst (dB) | 23.1 / 23.4 (the receive gain reused) | -0.42 / -1.00 (the legs alone) | the row evaluates its own capacitors (review S9) | 57974ec |
 | 33_rf_chain | pa_u14 row | the PA's 1 dB point against 24.4 (read as REQ-04) | compression headroom 8.6 typical, 3.0 dB worst | wording (review M1) | 57974ec |
 | 30_requirements | TX power in the regulatory table (dBm) | 24.4 "rf-01 typical" | 23.64, typical of record | `capability.py` reads `sim/survey_cascade.json`; the range and e.i.r.p. arithmetic stays at REQ-04's 24.4 (review S1) | 57974ec |
+| 32_sequencing | 1V8 ramp headline (P3), 1 % to 90 % of nominal (ms) | 60.8 (22 % over), the local-worst board | 59.2 at the local typical temperature (18 % over); 57.3 ambient, 43.2 typical; 60.8 only above the dividers' rating | a result found only above a part's rated temperature is not a headline; columns side by side | 3085428, e1550e9 |
+| 32_sequencing | U51 release margin headline (P26, mV; status) | -3.5, Gap (3V3D never up in 4 of 48 cases) | +5.8 at the local typical temperature, Marginal (IADJ unbounded); -3.5 only above the rating | new local temperatures of 31 (f2af701) and the same rule; the 4 cases are all local-worst | f2af701, 3085428, e1550e9 |
+| 32_sequencing | Buck typical soft start of the tree (ms); 1V0 typical ramp, 1 % to 90 % (ms) | 3.2 (the sheet's minimum); 2.87 | 4.0 (the sheet's typical, Figure 9-4 drawn at it); 3.59 | one start-up model per part; reproduces Figure 9-4 (3.20 against 3.36 +- 0.24 ms) | 3085428 |
+| 32_sequencing | U21 10V ramp, 10 % to 90 %, typical / slow (ms) | 11.2 / 12.3 (linear over equation 1's 14 ms) | 7.36 / 8.10 (Figure 20: 7.25) | exponential reference fitted to Figure 20, tau 3.35 ms at 10 nF | 3085428 |
+| 32_sequencing | CP over 10V + 0.5 V at power-up, worst (V) | 1.45 | 0.00 | the faster U21 start brings 10V up before 5V | 3085428 |
+| 32_sequencing | U21 OUT over IN at removal (V; status) | 6.58, Gap, owner P25 | 6.58 without a reverse path; 0.63 V and 113 mA into 12 V with an assumed body diode; P39 | the sheet's statement (p5, p12) as a model variant; its own finding with options | 3085428, e1550e9 |
+| 32_sequencing | Survey rows owned by "the nearest finding" (ADF4158 inputs, REFIN, VP, MUXOUT, PA_EN) | P25, P30 | P37, P38, P40, P41 | each row its own finding | e1550e9 |
+| 32_sequencing | u10_vtune worst (V; owner) | 10.07 (the run's peak), P33 | 10.51 (steady set point at +2.5 % and the divider), deep dive, no finding | the margin is the set point's, not a start-up effect | 3085428 |
