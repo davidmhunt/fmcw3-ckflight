@@ -102,7 +102,23 @@ Convention: [`analysis/README.md`](analysis/README.md).
   compares with a reference that is not a limit and gives Above or Below reference floor, or At reference floor when the worst margin is inside the stated `margin.uncertainty`; never Gap or Meets), slide references
   are keys (`@@tx@@`, `@@m1@@`, `@@d.key@@`) filled at the build, tables over 12 rows are split, and a number in prose that is not a
   fact (`{name}`), a stated constant (`facts:`) or an allowed phrase (`allow:`, with its reason) is refused. `--check` prints the
-  outline and writes nothing. Tested by `tests/test_deckkit.py`.
+  outline and writes nothing. Tested by `tests/test_deckkit.py`. When the folder has a `coverage.yaml` that is not a draft, the
+  deck carries the Survey section after the purpose ("Survey: what was looked at", the coverage table, "What the survey flags") and
+  `build/coverage*.csv` are written.
+- `tools/coverage.py ANALYSIS [--check] [--show [--flagged] [--method M] [--status S]] [--missing] [--build]` checks an analysis's
+  survey, `ANALYSIS/coverage.yaml` (survey first, then deep dives: `docs/goals/analysis.md`), against the netlist export of
+  `kicad/` (through `analysis/31_power/netlist.py`): the subject is selected from the netlist (sheet, net-name pattern, part class
+  or refdes pattern, with exclusions and their reasons), and every item of it must be in exactly one row or one exclusion; a row
+  naming what the netlist no longer has is an error. Each row's numbers are references (`fact:` from `build/facts.json`,
+  `data: file#key`; typed only from a datasheet page), its margin and status are computed, and it is flagged when the worst-case
+  margin is under 3 dB or 10 %, it is out of range, not evaluated or has no runnable model, or its uncertainty exceeds its margin;
+  a flagged row names its `deep_dive` or `finding`. Evaluations of `review.yaml` with no row behind them are warnings (errors with
+  `survey: strict`); `survey: draft` makes missing items warnings and keeps the section out of the deck. No flag: the counts by
+  method and status and the problems; `--check` exits 1 on an error and writes nothing; `--show` the aligned table; `--missing`
+  the items with no row, by sheet, like parts on one line; `--build` writes `build/coverage.csv`, `coverage_flags.csv`,
+  `coverage_counts.csv`, `coverage_excluded.csv` for `{{table:coverage.csv}}` in `writeup.md` and prints the `survey_*` facts
+  (an analysis's facts step calls `coverage.for_writeup(HERE)` and merges them). `--help` prints the schema. Tested by
+  `tests/test_coverage.py` (a fixture netlist, and every `analysis/*/coverage.yaml` against `kicad/`).
 - `tools/analysis_kit.py` (a module, no command line) is what the analysis folders share: `Driver` behind each `run.py`
   (models in order, the loop repeated to its fixed point, `--from`, `--check` that never writes, `--show`, `--set`, `--whatif LABEL`,
   `--case` hook; a whole run writes `freshness.sha256.json`; `analysis/31_power/run.py` and `analysis/33_rf_chain/run.py` are
@@ -112,8 +128,9 @@ Convention: [`analysis/README.md`](analysis/README.md).
   `analysis/32_sequencing/simcache.py` is built on it) and `Constants` (datasheet constants with sheet and page, `lookup(name)`;
   `analysis/31_power/datasheet.py` is built on it). Tested by `tests/test_analysis_kit.py`.
 - `tools/new_analysis.py NN name [--out DIR] [--dry-run]` starts an analysis from the kit: it writes `analysis/NN_name/` (`run.py`
-  on `analysis_kit.Driver`, `review.yaml` with every section of `tools/deckkit.py` and a comment per field, `README.md` from
-  `analysis/RUNBOOK_TEMPLATE.md` with its "What if" section, `freshness.yaml`) and `tests/test_name.py` (stubs for the netlist
+  on `analysis_kit.Driver`, `review.yaml` with every section of `tools/deckkit.py` and a comment per field, `coverage.yaml` (the
+  survey, a draft), `writeup.md` (the Survey section first), `README.md` from `analysis/RUNBOOK_TEMPLATE.md` (the survey-first
+  outline and its "What if" section), `freshness.yaml`) and `tests/test_name.py` (stubs for the netlist
   dependency and the second method, skipped until filled). It never overwrites and refuses a number already used. Tested by
   `tests/test_new_analysis.py`.
 - `build_report.py` reads an analysis's `freshness.yaml` (data, inputs, check): stale data (an input whose sha256 differs from the record
