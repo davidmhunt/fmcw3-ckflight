@@ -170,7 +170,7 @@ most likely to change the board:
 - **TX leakage at the ramp start** steps the converter to +32.0 dBFS at the 40 dB placeholder isolation and needs about
   72.5 dB or a firmware discard (I9); ana-04.
 - **Supply noise on the tune line**: the 12 V buck tones give a spur of -38.0 dBm on the TX leakage at the worst case
-  (placeholder isolation 40 dB; -38.7 to -28.0 dBm over the 12 V trace inductance), 91 dB above the reference floor (P33);
+  (placeholder isolation 40 dB; -38.7 to -28.0 dBm over the 12 V trace inductance, which must come from the layout review or a bench reading at U21's input), 91 dB above the reference floor (P33);
   ana-05.
 - **TX power**: the requirement is 24.4 dBm (lowered from 25 dBm by you, 2026-12-08); the chain gives 23.6 dBm typical
   (0.8 dB short, within the table-gain uncertainty) and 7.0 dBm at the worst case, 17.4 dB short (R16, N7); the LO at the mixer is
