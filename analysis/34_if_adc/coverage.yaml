@@ -37,7 +37,7 @@ rows:
     result:
       typ: {data: "sim/large_signal.json#chirp.as_built typ.typ.linear_peak_dbfs"}
       worst: {data: "sim/large_signal.json#chirp.as_built typ.tol_high.linear_peak_dbfs"}
-      corner: "TX and receive gain at their highest (ana-03), the typical delay, the restart phase of the largest step; linear level at the pins"
+      corner: "TX and receive gain at their highest (RF analysis), the typical delay, the restart phase of the largest step; linear level at the pins"
     limit: {value: 0.0, sheet: adi-ltc2293-2292-2291-datasheet, page: 3, type: max, kind: "full scale of the converter"}
     unit: dBFS
     digits: 1
@@ -193,7 +193,7 @@ rows:
     result:
       typ: {data: "sim/headroom.json#cases.typical.returns.0.headroom_db"}
       worst: {data: "sim/headroom.json#cases.worst with the local temperature.returns.0.headroom_db"}
-      corner: "highest-gain corner with the local temperature; most of the spread is inherited from ana-03"
+      corner: "highest-gain corner with the local temperature; most of the spread is inherited from the RF analysis"
     limit: {value: 0.0, sheet: adi-ltc2292-datasheet, page: 3, type: min, kind: "full scale of the converter"}
     unit: dB
     digits: 1

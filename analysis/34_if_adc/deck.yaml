@@ -62,7 +62,7 @@ slides:
   - - /mixer/IF1+, /mixer/IF1-, /mixer/IF2+, /mixer/IF2-
     - 'Mixer IF outputs into the network (both channels): the TX leakage step at the start of every ramp of the as-built chirp, at the placeholder isolation'
     - simulated
-    - 16.5 dBFS; 32.0 dBFS (TX and receive gain at their highest (ana-03), the typical delay, the restart phase of the largest step; linear level at the pins)
+    - 16.5 dBFS; 32.0 dBFS (TX and receive gain at their highest (RF analysis), the typical delay, the restart phase of the largest step; linear level at the pins)
     - at most 0.0 dBFS
     - -32.0 dB
     - Gap
@@ -154,7 +154,7 @@ slides:
   - - U8
     - 'Converter U8: headroom below full scale for the nearest target of the targets file'
     - calculated
-    - 8.4 dB; -8.0 dB (highest-gain corner with the local temperature; most of the spread is inherited from ana-03)
+    - 8.4 dB; -8.0 dB (highest-gain corner with the local temperature; most of the spread is inherited from the RF analysis)
     - at least 0.0 dB
     - -8.0 dB
     - Gap

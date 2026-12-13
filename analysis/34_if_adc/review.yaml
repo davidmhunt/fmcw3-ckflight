@@ -82,7 +82,6 @@ allow:
   "VCCO + 0.55 V": "the form of the FPGA's input absolute maximum (DS181)"
   "3V3A": "a rail name of the netlist"
   "3V0": "a rail name of the netlist"
-  "ana-03": "the RF-chain directive's name"
 
 evaluations:
   - key: response

@@ -16,7 +16,7 @@ Report: `reports/34_if_adc.pdf`, deck `reports/34_if_adc_ppt.pdf` (built, not co
 
 ## Survey
 
-`coverage.yaml`: the IF amplifier and converter sheets (`/opamp_amp/`, `/fpga/adc/`) with the mixer IF outputs, the amplifier
+`coverage.yaml`: the IF amplifier and converter sheets (opamp_amp, adc) with the mixer IF outputs, the amplifier
 outputs, the VCM nets, the clock, enables, data bus and overflow nets to the FPGA, the converter's own strap and input nets and
 the rails `/3V3A`, `/3V3D`, `/3V8`: 89 parts and 45 nets in 23 rows, none excluded (the clock source is on the clock sheet,
 ana-06; the bus timing is ana-07). On 2026-12-12: simulated 7, calculated 15, datasheet 1; Gap 9, Marginal 2, Decision needed 1,
@@ -141,11 +141,11 @@ In the order they run. Each runs alone and prints its table (`--show` reads the 
 10. `large_signal.py` (survey, LTspice): `--build` natively, then `./run --sim-batch python3 -u analysis/34_if_adc/large_signal.py`
     (80 netlists, about 9 minutes cold, cached by hash); `--check` compares the committed circuits. Read back each drawing:
     `./run --sim-batch python3 tools/asc_draw.py --readback analysis/34_if_adc/sim/ls_chirp.asc analysis/34_if_adc/sim/ls_chirp.cir --ignore-directive '^\.options'`
-    (likewise `ls_overdrive`, `ls_match_b`). Open and plot, expect:
+    (likewise `sim/ls_overdrive.asc` with `sim/ls_overdrive.cir`, `sim/ls_match_b.asc` with `sim/ls_match_b.cir`). Open and plot, expect:
     `./run --sim-gui ltspice analysis/34_if_adc/sim/ls_overdrive.asc`, plot `V(pinp)` and `V(qp)`: both flat at about 3.47 V
     (U45 saturated at 3V3A 3.487 V) for the 30 us burst, then the recovery to within 1 LSB about 70 us after it stops;
-    `ls_chirp.asc`, plot `V(pinp)-V(pinn)`: clipped at about +-3.3 V from each ramp start (100 us ramp, 10 us gap), the steady
-    8 kHz tone itself above full scale (+25 dBFS); `ls_match_b.asc`, run `.ac`, plot `V(pinp)-V(pinn)`: about 15.5 dB at 100 kHz
+    `sim/ls_chirp.asc`, plot `V(pinp)-V(pinn)`: clipped at about +-3.3 V from each ramp start (100 us ramp, 10 us gap), the steady
+    8 kHz tone itself above full scale (+25 dBFS); `sim/ls_match_b.asc`, run `.ac`, plot `V(pinp)-V(pinn)`: about 15.5 dB at 100 kHz
     (channel B, draw 0, within 0.2 dB of channel A).
 11. `survey.py`: the calculated rows; `./run --native python3 analysis/34_if_adc/survey.py [--check] [--show]`.
 
