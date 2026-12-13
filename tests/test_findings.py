@@ -47,8 +47,9 @@ def test_all_23_review_findings_and_the_added_ones_are_rows_once():
     # P33 to P35 by ana-05 step 9 (the tune line, the ADC and IF-amplifier supplies, what the supply-noise analysis cannot show)
     # R18 to R24 by the ana-03 audit survey (the LO against the TX-port load, Z1 with thick copper, the LNA pins, the PA at its
     # supply's low end, the PA detector, the balanced legs, the RF parts with no S-parameter file)
+    # P36 by the ana-01 audit survey (the LD39200 regulators at the edge of their stable area with ceramics)
     assert sorted(set(ids) - set(REVIEW_IDS)) == sorted(
-        [f"N{i}" for i in range(1, 8)] + [f"P{i}" for i in range(10, 36)] + [f"R{i}" for i in range(10, 25)]
+        [f"N{i}" for i in range(1, 8)] + [f"P{i}" for i in range(10, 37)] + [f"R{i}" for i in range(10, 25)]
         + [f"T{i}" for i in range(1, 7)] + [f"I{i}" for i in range(6, 12)])
 
 
@@ -125,8 +126,17 @@ def test_findings_md_is_the_rendered_register():
     assert out.is_file(), "docs/findings.md is missing: run analysis/30_requirements/render_findings.py"
     assert out.read_text() == rf.render(F), "docs/findings.md is stale: run analysis/30_requirements/render_findings.py"
     rows = [line for line in out.read_text().splitlines() if line.startswith("| ") and not line.startswith("| ID")]
-    assert len(rows) == len(F) == 83
-    assert "83 findings: 62 open, 10 confirmed, 8 corrected, 3 closed." in out.read_text()
+    assert len(rows) == len(F) == 84
+    assert "84 findings: 63 open, 10 confirmed, 8 corrected, 3 closed." in out.read_text()
+
+
+def test_ana_01_audit_p36_names_the_ld39200_rows_and_what_settles_them():
+    """The ana-01 audit survey: P36 (LD39200 stability with ceramics) names its coverage rows, its model and what settles it."""
+    f = BY["P36"]
+    assert f["status"] == "open" and f["severity"] == "B"
+    for row in ("caps_5v", "caps_1v8", "caps_3v3a", "caps_3v3d"):
+        assert row in f["evidence"], row
+    assert "Figure 20" in f["evidence"] and "st-ld39200-model" in f["answered_by"] and "bench" in f["options"]
 
 
 def test_ana_05_answers_p5_p19_i8_and_raises_p33_to_p35():
@@ -182,7 +192,13 @@ def test_tx_shortfall_agrees_with_the_model_everywhere_it_is_quoted():
     ev = " ".join(BY["R16"]["evidence"].split())
     assert f"({short} short)" in ev and f"{worst} dBm" in ev and f"{amb} dBm at the 70 C ambient" in ev
     bp = next(line for line in (ROOT / "docs/board-parameters.md").read_text().splitlines() if line.startswith("| BP-01 |"))
-    assert f"worst case {worst} " in bp and f"{short} short" in bp and f"({amb} at the 70 C ambient)" in bp
+    # BP-01's headline is the survey cascade of record (ana-03 audit): typical, worst at 85 C local and at the 70 C ambient, the
+    # shortfall against REQ-04; the matched dB cascade's figures of tx.json are quoted beside them as the second method
+    s = json.loads((ROOT / "analysis/33_rf_chain/sim/survey_cascade.json").read_text())["summary"]
+    req = t["worst_local"]["sma_dbm"] - t["worst_local"]["margin_db"]            # the requirement, 24.4 dBm (margin = power - requirement)
+    assert f"{s['tx_typ_5p8_dbm']:.1f} typical" in bp and f"worst case {s['tx_low_local_min_dbm']:.1f} " in bp
+    assert f"({s['tx_low_min_dbm']:.1f} at the 70 C ambient)" in bp and f"{req - s['tx_low_local_min_dbm']:.1f} dB short" in bp
+    assert f"{worst} worst ({amb} at 70 C)" in bp and f"{short} short" in bp
     assert f"{short} with every extreme at once (R16)" in (ROOT / "STATUS.md").read_text()
 
 
