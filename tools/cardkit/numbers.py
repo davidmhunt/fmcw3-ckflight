@@ -214,8 +214,8 @@ def literal_warnings(raw: dict, rows: dict, extra_texts: list = (), unit_of=None
         top_text = [t for _w, t in _top_texts(raw, extra_texts) if isinstance(t, str)]
         for lit in top:
             on_cards = [c.get("id") for c in raw.get("cards") or []
-                        if any(isinstance(t, str) and literal_pattern(lit).search(t) for _f, t in _texts(c))]
-            at_top = any(literal_pattern(lit).search(t) for t in top_text)
+                        if any(isinstance(t, str) and literal_pattern(lit).search(latex_plain(t)) for _f, t in _texts(c))]
+            at_top = any(literal_pattern(lit).search(latex_plain(t)) for t in top_text)
             if not on_cards and not at_top:
                 out.append(f"top-level literal '{lit}' is not used in any text: delete it")
             elif len(on_cards) == 1 and not at_top:

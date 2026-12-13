@@ -201,7 +201,7 @@ class Resolver:
                     return default
                 raise ValueError(f"row '{rid}' has no {field} (write {{row: {rid}.{field}|n/a}} to print a default)")
             if fmt:
-                return format(float(val), fmt)
+                return EX.format_value(val, fmt)
             return text
         if fmt:
             raise KeyError(f"row field '{field}' is not numeric, so the format '{fmt}' does not apply")
@@ -260,11 +260,16 @@ class Resolver:
             body = body.strip()
             try:
                 if kind == "data":
-                    val = self.lookup_data(body)
+                    try:
+                        val = self.lookup_data(body)
+                    except (KeyError, IndexError):
+                        if default is None:
+                            raise
+                        val = None
                     if val is None and default is not None:
                         return default
                     if fmt:
-                        return format(float(val), fmt)
+                        return EX.format_value(val, fmt)
                     if isinstance(val, float):
                         return fmt_num(val, 2)
                     return str(val)
@@ -272,10 +277,10 @@ class Resolver:
                     return self.lookup_row(body, fmt, default)
                 if kind == "fact":
                     self.note_read(self.analysis_dir / "build" / "facts.json", "fact")
-                    if body not in self.facts and default is not None:
+                    if default is not None and self.facts.get(body) is None:
                         return default
                     val = self.facts[body]
-                    return format(float(val), fmt) if fmt else str(val)
+                    return EX.format_value(val, fmt) if fmt else str(val)
             except Exception as exc:
                 self.errors.append(f"{where}: failed to resolve {{{kind}:{m.group(2)}}}: {exc}")
                 return m.group(0)
@@ -323,6 +328,10 @@ def load_table(spec: dict, resolver: Resolver, where: str = "") -> dict:
         body = raw_rows[1:]
         cols = spec.get("columns")
         if cols:
+            unknown = [c for c in cols if c not in headers]
+            if unknown:
+                resolver.errors.append(f"{where}: table CSV {spec['csv']} has no column {', '.join(map(repr, unknown))} "
+                                       f"(columns: {', '.join(headers)})")
             idx = [headers.index(c) for c in cols if c in headers]
             headers = [headers[i] for i in idx]
             body = [[r[i] if i < len(r) else "" for i in idx] for r in body]
@@ -393,23 +402,26 @@ def row_unit(r: Any) -> str:
     return str(r.spec.get("unit", ""))
 
 
-def row_limit_sheet(r: Any, datasheets: dict[str, dict]) -> dict | None:
-    lim = r.spec.get("limit") or {}
+def _limit_sheet_entry(lim: dict) -> dict | None:
+    """The sheet-carrying dict of a limit: the limit itself, else its `lo` or `hi` bound."""
     if "sheet" in lim:
-        return resolve_sheet(lim["sheet"], lim.get("page"), datasheets)
-    lo = lim.get("lo") if isinstance(lim.get("lo"), dict) else {}
-    if "sheet" in lo:
-        return resolve_sheet(lo["sheet"], lo.get("page"), datasheets)
+        return lim
+    for k in ("lo", "hi"):
+        if isinstance(lim.get(k), dict) and "sheet" in lim[k]:
+            return lim[k]
     return None
+
+
+def row_limit_sheet(r: Any, datasheets: dict[str, dict]) -> dict | None:
+    e = _limit_sheet_entry(r.spec.get("limit") or {})
+    return resolve_sheet(e["sheet"], e.get("page"), datasheets) if e else None
 
 
 def row_limit_source_text(r: Any) -> str:
     lim = r.spec.get("limit") or {}
-    if "sheet" in lim:
-        return f"{lim['sheet']}, p. {lim['page']}"
-    lo = lim.get("lo") if isinstance(lim.get("lo"), dict) else {}
-    if "sheet" in lo:
-        return f"{lo['sheet']}, p. {lo['page']}"
+    e = _limit_sheet_entry(lim)
+    if e:
+        return f"{e['sheet']}, p. {e['page']}" if e.get("page") is not None else str(e["sheet"])
     if "data" in lim:
         return str(lim["data"])
     return ""
@@ -418,7 +430,7 @@ def row_limit_source_text(r: Any) -> str:
 def _tx(r: Any, n: Any) -> str:
     d = r.spec.get("digits", 2)
     t = fmt_num(n.value, d)
-    return fmt_num(n.value, d + 1) if t == "0" and n.value != 0 else n.text
+    return fmt_num(n.value, d + 1) if float(t) == 0 and n.value != 0 else n.text
 
 
 def margin_unit(u: str) -> str:
@@ -719,14 +731,35 @@ def build_register_table(items: list, field: str, reg: dict, resolver: "Resolver
             continue
         ids = [str(it)] if not isinstance(it, dict) else [str(x) for x in it.get("findings", [])]
         if isinstance(it, dict) and "from" in it:
-            ids_order = [str(it["from"])] + [x for x in ids if x != str(it["from"])]
-        else:
-            ids_order = ids
-        for fid in ids_order:
-            hit = _register_entry(reg, fid, field, resolver.errors, w)
+            src = str(it["from"])
+            ids_order = [src] + [x for x in ids if x != src]
+            for fid in ids:
+                if fid not in reg:
+                    resolver.errors.append(f"{w}: finding '{fid}' not in findings_register.yaml")
+            hit = _register_entry(reg, src, field, resolver.errors, w)
             if hit is None:
                 continue
             holder, ent = hit
+            for fid in ids_order[1:]:
+                own = (reg.get(fid) or {}).get(field)
+                if not isinstance(own, dict) or "see" in own:
+                    if isinstance(own, dict):
+                        h2 = _register_entry(reg, fid, field, [], w)
+                        if h2 is not None and h2[0] != holder:
+                            resolver.errors.append(f"{w}: finding '{fid}' points (`see:`) to '{h2[0]}', not to '{holder}' "
+                                                   f"(the `from:` of its group)")
+                    continue                                    # no entry of its own: it inherits the `from:` text
+                if any(own.get(k) != ent.get(k) for k in keys):
+                    resolver.errors.append(f"{w}: finding '{fid}' has its own `{field}` text that differs from '{holder}' "
+                                           f"(the `from:` of its group); make it `see: {holder}` or take it out of the group")
+            groups = [(holder, ent, ids_order)]
+        else:
+            groups = []
+            for fid in ids:
+                hit = _register_entry(reg, fid, field, resolver.errors, w)
+                if hit is not None:
+                    groups.append((hit[0], hit[1], [fid]))
+        for holder, ent, members in groups:
             row = by_holder.get(holder)
             if row is None:
                 row = dict(findings=[], source=f"register:{holder}")
@@ -738,9 +771,9 @@ def build_register_table(items: list, field: str, reg: dict, resolver: "Resolver
                     texts.append((f"register:{holder}.{field}.{k}", v, []))
                 by_holder[holder] = row
                 rows.append(row)
-            if fid not in row["findings"]:
-                row["findings"].append(fid)
-        # a group names its members even when the text was held by one of them
+            for fid in members:
+                if fid not in row["findings"]:
+                    row["findings"].append(fid)
     return rows
 
 
@@ -894,8 +927,8 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
         row_verdicts = {}
         for rid in card_rows:
             if rid in rows:
-                for kind, ref in _row_refs(rows[rid].spec):
-                    if kind == "fact":
+                for ref_kind, ref in _row_refs(rows[rid].spec):
+                    if ref_kind == "fact":
                         resolver.note_read(analysis_dir / "build" / "facts.json", "fact")
                     else:
                         rp = resolver.resolve_path(ref.split("#", 1)[0])
@@ -1015,6 +1048,9 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
     return bundle
 
 
+CARD_KINDS = ("survey", "deep_dive", "table")
+
+
 def validate(bundle: dict) -> list[str]:
     """Validate bundle completeness, provenance, and linkage for agent-based reviewers."""
     errs = list(bundle.get("resolver_errors", []))
@@ -1028,8 +1064,16 @@ def validate(bundle: dict) -> list[str]:
     seen_rows: dict[str, str] = {}
     raised_rows: set[str] = set()
 
+    seen_ids: set[str] = set()
     for c in cards:
         cid = c["id"]
+        if cid in seen_ids:
+            errs.append(f"duplicate card id '{cid}' (ids are links and must be unique)")
+        seen_ids.add(cid)
+        if c["kind"] not in CARD_KINDS:
+            errs.append(f"card '{cid}': unknown kind '{c['kind']}' (use one of {', '.join(CARD_KINDS)})")
+        elif c["kind"] == "deep_dive" and c["rows"]:
+            errs.append(f"card '{cid}': a deep_dive has no `rows:` (use `raised_by:`); rows belong on a survey or table card")
         if c["kind"] in ("survey", "table"):
             for rid in c["rows"]:
                 if rid not in rows:

@@ -13,6 +13,7 @@ An optional `:format` (`.1f`, `.0f`, `.3g`, `.1%`, `+.1f`, `d`) ends the body; w
 from __future__ import annotations
 
 import ast
+import math
 import operator
 import re
 from typing import Any, Callable
@@ -87,7 +88,7 @@ def evaluate(text: str, access: Callable[[str, str], Any]) -> float:
 
     def walk(n: ast.AST) -> float:
         v = walk1(n)
-        if isinstance(v, float) and abs(v) > MAX_MAGNITUDE:
+        if isinstance(v, float) and (not math.isfinite(v) or abs(v) > MAX_MAGNITUDE):
             raise ExprError("a value in the expression is out of range (|x| > 1e100)")
         return v
 
@@ -105,7 +106,16 @@ def evaluate(text: str, access: Callable[[str, str], Any]) -> float:
         if isinstance(n, ast.UnaryOp) and type(n.op) in _UN:
             return _UN[type(n.op)](walk(n.operand))
         if (isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in _FUNCS and not n.keywords):
-            return _FUNCS[n.func.id](*[walk(a) for a in n.args])
+            args = [walk(a) for a in n.args]
+            if n.func.id == "round":
+                if len(args) not in (1, 2):
+                    raise ExprError("round() takes one or two arguments")
+                if len(args) == 2:
+                    nd = args[1]
+                    if not math.isfinite(nd) or nd != int(nd) or abs(nd) > 15:
+                        raise ExprError("round(x, n): n must be a whole number between -15 and 15")
+                    args[1] = int(nd)
+            return _FUNCS[n.func.id](*args)
         raise ExprError(f"'{ast.unparse(n)}' is not allowed (numbers, + - * / **, parentheses, min, max, abs, round, "
                         f"row(), data(), fact())")
 
@@ -117,11 +127,18 @@ def evaluate(text: str, access: Callable[[str, str], Any]) -> float:
         raise ExprError("overflow") from exc
 
 
+def format_value(val: float, fmt: str) -> str:
+    """format(val, fmt); the `d` form prints the nearest whole number (the values are floats)."""
+    if fmt.endswith("d"):
+        return format(int(round(float(val))), fmt)
+    return format(float(val), fmt)
+
+
 def render(body: str, access: Callable[[str, str], Any]) -> str:
     """Evaluate `expr[:format]` to text."""
     expr, fmt = split_format(body)
     val = evaluate(expr, access)
     if fmt:
-        return format(val, fmt)
+        return format_value(val, fmt)
     s = f"{val:.2f}"
     return "0" if re.fullmatch(r"-0\.?0*", s) else s

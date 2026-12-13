@@ -137,19 +137,26 @@ def render_md(bundle: dict, out_path: Path) -> Path:
         if c["question"]:
             out += ["### 1. Question", "", c["question"], ""]
 
-        if c["visual"]:
-            v = c["visual"]
-            if v["type"] == "table":
-                out += ["### 2. Budget / Summary Table", "", _md_table(v["table"]["headers"], v["table"]["rows"]), ""]
-            elif v.get("png"):
-                out += ["### 2. Diagram / Circuit", "", f"![{c['short']}]({_rel(v['png'], out_path)})", ""]
+        if c["visual"] or c["visual2"]:
+            first = True
+            for v in (c["visual"], c["visual2"]):
+                if not v:
+                    continue
+                head = "### 2. Budget / Summary Table" if v["type"] == "table" else "### 2. Diagram / Circuit"
+                if first:
+                    out += [head, ""]
+                    first = False
+                if v["type"] == "table":
+                    out += [_md_table(v["table"]["headers"], v["table"]["rows"]), ""]
+                elif v.get("png"):
+                    out += [f"![{c['short']}]({_rel(v['png'], out_path)})", ""]
             note = VIS.roles_note(c["visual"], c["visual2"])
             if note:
                 out += [f"*{note}*", ""]
             if c["visual_note"]:
                 out += [f"*{c['visual_note']}*", ""]
 
-        if c["model"] or c["inputs"] or c["corners"] or c["commands"] or c["open_tool"]:
+        if c["model"] or c["inputs"] or c["corners"] or c["commands"] or c["open_tool"] or c["corner_table"]:
             out += ["### 3. What Was Run", ""]
             if c["model"]:
                 out += [f"- **Model / method:** {c['model']}"]
