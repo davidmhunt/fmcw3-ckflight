@@ -2,6 +2,38 @@
 title: "RF chain of the FMCW3 2-RX radar board: TX, LO and receive levels to the mixer output, with corners"
 ---
 
+# Survey
+
+The survey comes first (`docs/goals/analysis.md`, "Survey first, then deep dives"): every part, rail and net of the RF
+chain, read from the netlist, in one row of `coverage.yaml`, each with its method, its typical and worst result with the
+corner, its limit or reference and its status. The subject is the TX, RX and mixer sheets with the RF, LO, bias and supply
+nets of their parts: the VCO, the star splitter and the PLL input, the TX pad, the PA with its supplies, enable and detector,
+the coupler Z1 with its load, the TX port, the LO pad, route and balun, both receive chains (connector, LNA with its supply
+and enable, DC blocks, gain block with its choke and supply, balun) and the mixer with its supply, bias pin and IF outputs.
+{{fact:survey_parts}} parts and {{fact:survey_nets}} nets are in {{fact:survey_rows}} rows; {{fact:survey_excluded}} items
+are excluded (the PLL loop, which the phase-noise analysis owns). {{fact:survey_simulated}} rows are simulated,
+{{fact:survey_behavioural}} behavioural, {{fact:survey_calculated}} calculated, {{fact:survey_datasheet}} judged from the
+datasheet and {{fact:survey_not_evaluated}} not evaluated; {{fact:survey_flagged}} rows are flagged.
+
+The survey's models: `survey_cascade.py`, the whole chain as one S-parameter network across 5.4 to 6.0 GHz (vendor files
+for the PA, the gain blocks and the baluns; Z1 from the openEMS run; every route as its segments of analysis 18; the VCO,
+the pads, the LNAs, the mixer ports and the PLL pin behavioural from their sheets), so the mismatch between stages is in it
+and the unknown reflections are searched over every phase; `bias_dc.py` with `bias_dc_sim.py`, every bias network as a DC
+operating point in LTspice and by hand; `coupler_lines.py`, Z1 by a second method (a 2D field solve of its cross-section
+and a coupled-line model). Their varied factors are the rows of the one corner table, `data/corners.yaml`. The older
+evaluations below fill the rows where their result is the row's. The headline numbers of the sections after this one are
+the analysis of record until the deep dives the survey's flags lead to reconcile them with the survey's models.
+
+{{table:coverage_counts.csv}}
+
+{{table:coverage_excluded.csv}}
+
+{{table:coverage.csv}}
+
+## What the survey flags
+
+{{table:coverage_flags.csv}}
+
 # 1. Summary
 
 This report checks the RF chain of the 2-RX board (`kicad/`) from the VCO to the mixer output: the TX power at the

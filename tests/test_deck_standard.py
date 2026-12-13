@@ -31,7 +31,6 @@ RESULTS = "Results and decisions"
 SURVEY_PENDING: dict[str, str] = {
     "31_power": "2026-12-12: survey to be written (ana-01-audit)",
     "32_sequencing": "2026-12-12: survey to be written (ana-02-audit)",
-    "33_rf_chain": "2026-12-12: survey to be written (ana-03-audit)",
     "34_if_adc": "2026-12-12: coverage.yaml is a draft (ana-04-audit)",
     "35_supply_noise": "2026-12-12: survey to be written (ana-05-audit)",
 }

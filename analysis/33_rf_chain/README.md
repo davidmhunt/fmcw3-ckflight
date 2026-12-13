@@ -19,6 +19,53 @@ The evaluations, their findings (`docs/findings.md`) and their result files:
 
 The passive parts at 5.8 GHz (`passives.py`, LTspice benches) feed the stage table's DC-block loss and sit in the stage-table loop.
 
+## What this answers
+
+Does the RF chain of the 2-RX board, from the VCO to the mixer outputs, give the TX power, LO drive, PLL input level, receive
+gain and bias points its parts need, typical and at the worst case, part by part over the whole chain?
+
+Status: current (survey added by the audit of 2026-12-12; the deep dives of its new flags are pending). Directive: ana-03, audit
+ana-03-audit. Report: `reports/33_rf_chain.pdf`, deck `reports/33_rf_chain_ppt.pdf` (built, not committed).
+
+## Survey
+
+`coverage.yaml`: the TX, RX and mixer sheets with the RF, LO, bias and supply nets of their parts (`/LO`, `/RF1`, `/RF2`,
+`/PA_EN`, `/MIX_ENBL`, `/DET_OUT`, `/5V`, `/3V0`), 113 parts and 71 nets in 36 rows; the PLL loop filter, charge pump,
+tune-line amplifier and PLL supply (28 items) are excluded to the phase-noise analysis (ana-06). By method: simulated 22,
+behavioural 4, calculated 5, datasheet 3, not evaluated 2; 23 rows flagged, each naming a finding of the register or the survey
+model whose deep dive is pending (`runs/ana-03-audit/notes.md`, untracked). The survey's own models:
+
+- `survey_cascade.py`: the whole chain as one S-parameter network, 5.4 to 6.0 GHz, mismatch between stages included, the
+  unknown reflections (VCO output, PLL pin, TX-port load) searched over every phase (`sim/survey_cascade.json`).
+- `bias_dc.py`, `bias_dc_sim.py`: every bias network as a DC operating point, LTspice and by hand (`sim/bias_dc*.json`).
+- `coupler_lines.py`: Z1 by a second method beside openEMS (`sim/coupler_lines.json`).
+- `data/corners.yaml`: the one corner table, every factor and placeholder these models vary, with its range and source.
+
+```
+./run --native python3 tools/coverage.py analysis/33_rf_chain --check
+./run --native python3 tools/coverage.py analysis/33_rf_chain --show --flagged
+./run --native python3 tools/coverage.py analysis/33_rf_chain --missing
+```
+
+## Evaluation map
+
+| # | Question | Survey rows | Model | Inputs | Simulation | Results | Figure | Slides | Findings | Test |
+|---|---|---|---|---|---|---|---|---|---|---|
+| S1 | levels across the band with mismatch | tx_port_power, lo_balun, lo_into_mixer, lo_pad_tx_load, pll_input, pad_tx_drive, pa_u14, rx_gain, rx_input, splitter_star, mixer_rf_in, routes | `survey_cascade.py` | vendor S-parameter files, analysis 18 segments, `data/corners.yaml` | none (numpy network solve) | `sim/survey_cascade.json` | survey table | Survey | R5, R6, R10, R14, R16 | `tests/test_rf_survey.py` |
+| S2 | bias points | vco_supply, pa_supply, pa_enable, gain_block_supply, lna_supply, lna_enable, mixer_supply, mixer_vset, if_outputs | `bias_dc.py` | netlist values, datasheet currents | `sim/bias_dc.asc`, `sim/bias_dc.cir` | `sim/bias_dc.json`, `sim/bias_dc_op.json` | survey table | Survey | R8, R11, R13, P14 | `tests/test_rf_survey.py` |
+| S3 | Z1 by a second method | coupler_z1 | `coupler_lines.py` | `data/coupler_geometry.json`, `data/coupler_sim.json` | none (2D field solve) | `sim/coupler_lines.json` | survey table | Survey | R6 | `tests/test_rf_survey.py` |
+| 1 | stage table and levels | vco_u10, pad_tx_drive, interstage, rx_output, lo_route, lo_balun | `build_stages.py`, `level_plan.py` | netlist, datasheets | none | `stages.csv`, `levels.csv` | `rf_chain.png` | Methods 1 | R6 | `tests/test_level_plan.py` |
+| 2 | splitter | splitter_star, pll_input | `splitter.py` | netlist | none | `splitter.json` | `split_options.png` | Methods 2 | R5, R10 | `tests/test_rf_chain.py` |
+| 3 | coupler Z1 | coupler_z1, z1_coupled_line, r17_isolated, lo_pad_tx_load | `coupler.py` | board file | openEMS `sim/coupler_*.xml` | `coupler.json` | `lo.png` | Methods 3 | R6, R7 | `tests/test_rf_chain.py` |
+| 4 | receive path | rx_gain, mixer_u29, mixer_vset, if_outputs, gain_block_supply, mixer_rf_in | `rx_path.py` | datasheets | none | `rx_path.json` | `mixer_dc.png` | Methods 4 | R8, R11 to R13 | `tests/test_rf_chain.py` |
+| 5 | overload | lna, gain_block, rx_input, lo_into_mixer | `overload.py` | datasheets, targets | none | `overload.json` | `iso.png` | Methods 5 | R4, R14, R15 | `tests/test_rf_chain.py` |
+| 6 | TX | tx_port_power, tx_harmonics, pa_u14, pa_pin9, pa_supply, pa_detector | `tx.py` | datasheets | none | `tx.json` | `tx_cases.png` | Methods 6 | R1, R9, R16, R17 | `tests/test_rf_chain.py` |
+
+## Read in this order
+
+The deck (Survey section first), this README, `coverage.yaml` with `data/corners.yaml`, the survey models S1 to S3, then the six
+evaluations in the order of the map. The review follows the same order (`docs/analysis-review-checklist.md`, section 0 first).
+
 ## Rebuild everything
 
 ```
@@ -62,6 +109,20 @@ The command of each evaluation on its own (each takes `--show`, `--check`, `--se
 
 ## Simulations and models
 
+- Survey cascade (`survey_cascade.py`, numpy): each part an S matrix at 50 ohm connected port to port, external ports terminated
+  afterwards (b = (I - S G)^-1 S a0) so the VCO, PLL-pin and TX-load reflections are searched over 24 phases in one batched
+  solve; corners from `data/corners.yaml` only. Vendor files: QPA9501, TRF37A73, Johanson 5400BL15B050; Murata-fitted RLC of
+  `passives.py`; behavioural: HMC431 (power, 6 dB return loss), YAT-3A+ and PAT1220 (loss, VSWR), SKY65404 (Table 4 gain,
+  return loss, isolation), ADL5802 ports, ADF4158 pin. Command: `./run uv run python analysis/33_rf_chain/survey_cascade.py`
+  (about 20 s; `--check` compares). Writes `sim/survey_cascade.json`; checked by `tests/test_rf_survey.py`.
+- Bias benches (`bias_dc.py`): writes the netlist `sim/bias_dc.cir`, the schematic `sim/bias_dc.asc` and the hand solution
+  `sim/bias_dc.json`; `./run --sim-batch python3 analysis/33_rf_chain/bias_dc_sim.py` runs both in LTspice at k=0 and k=1 and
+  keeps LTspice's netlist of the drawing as `sim/bias_dc_from_asc.net` and the result as `sim/bias_dc_op.json` (about 30 s).
+  GUI: `./run --sim-gui ltspice analysis/33_rf_chain/sim/bias_dc.asc`, Run, probe `V(u14_vcc1)` (4.44 V typical),
+  `V(u11_ven)` (2.77 V), `V(u9_rfout)` (2.99 V); `.param k=1` gives the worst corner (3.59, 2.64, 2.93 V).
+- Z1 second method (`coupler_lines.py`, numpy): even/odd-mode 2D solve of the cross-section with 0 or 35 um copper and the
+  pour at 0.16 mm, and the coupled-line 4-port fitted to the openEMS magnitudes (the Z1 of the cascade). Command:
+  `./run uv run python analysis/33_rf_chain/coupler_lines.py` (about 20 s). Writes `sim/coupler_lines.json`.
 - Stage table (`build_stages.py`): every gain, noise figure, 1 dB point and limit with its datasheet page or vendor file
   (`datasheets/files/`, fetched with `./run tools/fetch_sources.py`), typical, minimum and maximum, each part's rated range and
   local temperature (ana-01). A table: nothing to open in a GUI.

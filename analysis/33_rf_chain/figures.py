@@ -692,6 +692,9 @@ def main():
     tables()
     methods.draw(types.SimpleNamespace(**globals()))
     (BUILD / "uncertainty.json").write_text(json.dumps({k: {"value": F[k], "uncertainty_db": round(v, 3)} for k, v in UNC.items()}, indent=1))
+    import coverage                                                     # tools/coverage.py: the survey (coverage.yaml)
+    for k, v in coverage.for_writeup(HERE, {k: str(v) for k, v in F.items()}).items():   # survey facts, build/coverage*.csv
+        F[k] = R.D(k, v, "a count of the survey (tools/coverage.py facts)", "coverage.yaml")
     R.write_sources(BUILD / "facts_sources.csv")
     (BUILD / "facts.json").write_text(json.dumps({k: str(v) for k, v in F.items()}, indent=1))
     try:
