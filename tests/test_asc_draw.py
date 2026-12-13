@@ -130,6 +130,10 @@ def test_netlist_text_and_ltspice_form_compare():
     assert AD.readback_diff(net.replace("N001", "a1"), lt.replace("N002 0", "in 0"))      # C1 moved: one net fewer
     els, _ = AD.parse_netlist(net)
     assert els["XU1"] == ("X", ("a", "b", "c", "d", "e"), "LT6231")
+    # LTspice also names an unlabelled node P001 (the node inside a shunt chain, LTspice 26.1.1): matched by topology too
+    assert AD.readback_diff(net.replace("N001", "a1"), lt.replace("N002", "P001")) == []
+    assert AD.readback_diff(net.replace("N001", "a1"), lt.replace("N002 0", "P001 0"))    # two auto nets for one: differs
+    assert AD.readback_diff(net.replace("N001", "a1"), lt.replace("N002", "Q001"))        # not an auto name: must match by name
 
 
 def test_subcircuit_instance_names_as_ltspice_writes_them(asc):

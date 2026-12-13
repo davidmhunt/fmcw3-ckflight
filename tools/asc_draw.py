@@ -522,7 +522,9 @@ def read_asc(text: str, symbols: dict | None = None):
 
 # ---- comparing two circuits -----------------------------------------------------------------------------------------------
 def _auto(n: str) -> bool:
-    return n.startswith("?") or re.fullmatch(r"N\d{3,}", n) is not None
+    # LTspice names an unlabelled net N001, or P001 for the node inside a shunt chain (seen with LTspice 26.1.1 on the
+    # Rc-Cc node of analysis/31_power/sim/sv_buck_u17_loop.asc)
+    return n.startswith("?") or re.fullmatch(r"[NP]\d{3,}", n) is not None
 
 
 def _norm_dir(d: str) -> str:
