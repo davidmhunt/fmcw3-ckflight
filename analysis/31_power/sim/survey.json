@@ -229,14 +229,32 @@
     0.06949901580809999,
     0.0753402709961
    ],
+   "settle_ratio": [
+    0.0,
+    0.8918041401412894,
+    0.00012366600536794305
+   ],
+   "settled": [
+    true,
+    false,
+    true
+   ],
    "step_dev_mv": [
     33.82879638671875,
-    3371.191650390625
+    3371.191650390625,
+    37.13697052001953
    ],
+   "step_swing_first_mv": 3359.272242,
+   "step_swing_last_mv": 2995.812893,
+   "step_swing_pre_mv": 3309.653759,
    "typ": 33.863546,
    "worst": null,
+   "worst_pm_deg": -7.949993,
+   "worst_settled_mv": 37.174641,
+   "worst_settled_step": 3,
+   "worst_settles": false,
    "worst_sim_mv": 3371.229321,
-   "worst_text": "unstable (oscillates)"
+   "worst_text": "does not settle at the worst corner"
   },
   "caps_3v8": {
    "head_typ_mv": 340.222816,
@@ -245,7 +263,7 @@
     0.0724445283413,
     0.072523266077
    ],
-   "left_at_typ_mv": 103.004558,
+   "left_at_typ_mv": 160.599803,
    "lim": -176.282287,
    "lim_ref": "U24",
    "lim_text": "the least LDO headroom on 3V8",
@@ -254,12 +272,32 @@
     0.23078918457,
     0.230073928833
    ],
+   "settle_ratio": [
+    1.073210100194895e-06,
+    0.39484100279199374,
+    7.010973504732408e-05
+   ],
+   "settled": [
+    true,
+    false,
+    true
+   ],
    "step_dev_mv": [
     164.26205444335938,
-    237.0960693359375
+    237.0960693359375,
+    179.50082397460938
    ],
+   "step_swing_first_mv": 442.851543,
+   "step_swing_last_mv": 174.855947,
+   "step_swing_pre_mv": 6.686211,
    "typ": 164.384244,
-   "worst": 237.218259
+   "worst": null,
+   "worst_pm_deg": 1.51964,
+   "worst_settled_mv": 179.623013,
+   "worst_settled_step": 3,
+   "worst_settles": false,
+   "worst_sim_mv": 237.218259,
+   "worst_text": "does not settle at the worst corner"
   },
   "caps_5v6": {
    "head_typ_mv": 465.0,
@@ -268,7 +306,7 @@
     0.0819494128227,
     0.0818562507629
    ],
-   "left_at_typ_mv": 204.21347,
+   "left_at_typ_mv": 364.860382,
    "lim": -273.960649,
    "lim_ref": "U22",
    "lim_text": "U22's headroom",
@@ -277,12 +315,32 @@
     0.495910644531,
     0.458240509033
    ],
+   "settle_ratio": [
+    0.0,
+    1.1049720605478035,
+    0.0
+   ],
+   "settled": [
+    true,
+    false,
+    true
+   ],
    "step_dev_mv": [
     90.40498352050781,
-    260.53857421875
+    260.53857421875,
+    99.89166259765625
    ],
+   "step_swing_first_mv": 225.708485,
+   "step_swing_last_mv": 249.401569,
+   "step_swing_pre_mv": 298.883438,
    "typ": 90.640303,
-   "worst": 260.78653
+   "worst": null,
+   "worst_pm_deg": -0.22307,
+   "worst_settled_mv": 100.139618,
+   "worst_settled_step": 3,
+   "worst_settles": false,
+   "worst_sim_mv": 260.78653,
+   "worst_text": "does not settle at the worst corner"
   },
   "caps_ratings": {
    "groups": {

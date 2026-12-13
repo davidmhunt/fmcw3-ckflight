@@ -74,7 +74,10 @@ Every flagged row has a deep dive or a finding that names what settles it. They 
   under the usual {{fact:pm_rule}} deg; the two models disagree by {{fact:pm_unc_lo}} to {{fact:pm_unc_hi}} deg at 33 uH,
   which is the stated uncertainty, and agree within 2 deg at the sheet's inductor values. Per buck: {{fact:pm_by_buck}}. The
   worst corner (11.4 V, 0.95 MHz, 39.6 uH, least capacitance, steepest assumed ramp) is {{fact:pm_worst_lo}} to
-  {{fact:pm_worst_hi}} deg by the averaged model, where the 1.0 V step oscillates. It is a behavioural model: its network is
+  {{fact:pm_worst_hi}} deg by the averaged model. At that corner the 1.0 V and 5.6 V load steps oscillate (the output keeps swinging to the
+  end of the hold, also before the step) and the 3.8 V step rings with a time constant near 1 ms, longer than the 1 ms hold, so
+  the load-step rows (caps_1v0, caps_3v8, caps_5v6) give no dip for the worst corner; they give the typical dip and the dip of
+  the weakest corner that settles. It is a behavioural model: its network is
   fitted to the 500 kHz part's Figure 9-6 and the slope ramp is assumed. What moves it: the inductor (33 uH against the
   sheet's {{fact:l_eq11_lo}} to {{fact:l_eq11_hi}} uH from Equation 11), the slope ramp and the output capacitance.
   Options evaluated in the model and not applied (typical / worst, averaged model): the sheet's inductor, {{fact:opt_ind}};

@@ -405,3 +405,64 @@ def test_survey_has_a_junction_row_for_every_hot_part():
         t = th["cases"]["worst"]["by_ambient"]["required"][ref]["tj_c"]
         assert r["worst"] == pytest.approx(min(t, 175.0)) and r["worst_above_range"] == (t > 175.0), ref
         assert r["h_required_wm2k"] == th["cooling"][ref]["h_required"]
+
+
+# ---- load-step settling and the worst corner of the jack ripple (ana-01 audit) ------------------------------------------
+def _ring(t, t1, t2, level, amp, tau, f):
+    """A load step at t1 that rings: level + amp exp(-(t - t1)/tau) sin(2 pi f (t - t1)) until t2 (tau None: a sustained ring)."""
+    import numpy as np
+    env = np.ones_like(t) if tau is None else np.exp(-(t - t1) / tau)
+    return np.where((t >= t1) & (t < t2), level + amp * env * np.sin(2 * math.pi * f * (t - t1)), level)
+
+
+def test_the_settling_test_tells_a_decaying_ring_from_a_limit_cycle(mods):
+    """survey_ltspice.settling: the swing of the last quarter of the hold against the first quarter's. A ring with a 100 us
+    time constant is gone by the end of a 1 ms hold; one with 1 ms time constant (a 1.5 deg margin) and a sustained one are not."""
+    import numpy as np
+    sys.path.insert(0, str(HERE))
+    import survey_ltspice as SL
+    t = np.linspace(0, 6.9e-3, 40000)
+    t1, t2 = 5.5e-3, 6.5e-3
+    quick = SL.settling(t, _ring(t, t1, t2, 3.8, 0.2, 100e-6, 14e3), t1, t2)
+    slow = SL.settling(t, _ring(t, t1, t2, 3.8, 0.2, 1e-3, 14e3), t1, t2)
+    cycle = SL.settling(t, _ring(t, t1, t2, 3.8, 0.2, None, 14e3), t1, t2)
+    flat = SL.settling(t, np.full_like(t, 1.0), t1, t2)
+    assert quick["settled"] and quick["settle_ratio"] < 0.01
+    assert not slow["settled"] and 0.3 < slow["settle_ratio"] < 0.6          # exp(-0.75 ms / 1 ms) = 0.47 of the first swing
+    assert not cycle["settled"] and cycle["settle_ratio"] == pytest.approx(1.0, abs=0.1)
+    assert flat["settled"]
+
+
+def test_the_load_step_rows_report_the_worst_corner_that_does_not_settle(mods):
+    """caps_1v0, caps_3v8, caps_5v6: the worst corner's run does not settle, so the row gives no worst dip (only the typical
+    one and the worst settled corner's), and the 3V8 ring decays as the loop's own margin says it should."""
+    rows = _j("survey.json")["rows"]
+    lt = _j("survey_ltspice.json")["circuits"]
+    for rk, u in (("1v0", "u17"), ("3v8", "u18"), ("5v6", "u19")):
+        r, st = rows["caps_" + rk], lt["sv_buck_%s_step" % u]["steps"]
+        assert [s["settled"] for s in st] == [True, False, True], rk                 # typical, worst loop corner, weakest other
+        assert r["worst"] is None and r["worst_text"] and r["worst_settles"] is False, rk
+        assert r["worst_settled_mv"] > r["typ"] and r["worst_settled_mv"] < st[1]["dev1_abs_mv"], rk
+    # an oscillating loop (negative margin) keeps its swing: the swing before the step is as large as after
+    s17, s19 = lt["sv_buck_u17_step"]["steps"][1], lt["sv_buck_u19_step"]["steps"][1]
+    assert s17["swing_pre_mv"] > 0.5 * s17["swing_first_mv"] and s19["swing_pre_mv"] > 0.5 * s19["swing_first_mv"]
+    # 3V8 at the worst corner: a 1.5 deg margin is a damping ratio of about 0.015; its crossover (13.8 kHz) gives the decay rate
+    # zeta wn, and the swing falls by exp(-zeta wn 0.75 ms) between the middles of the first and the last quarter of the hold
+    loop = lt["sv_buck_u18_loop"]["steps"][1]
+    zeta, wn = loop["pm_deg"] / 100.0, 2 * math.pi * loop["fc_hz"]
+    assert lt["sv_buck_u18_step"]["steps"][1]["settle_ratio"] == pytest.approx(math.exp(-zeta * wn * 0.75e-3), rel=0.15)
+
+
+def test_the_jack_ripple_worst_corner_is_the_largest_of_its_three_cases():
+    """net_jack: the worst ripple at the jack is the largest of the three cases of sv_board_12v (1: one node, in phase;
+    2: trace, in phase; 3: trace, clocks a third of a period apart), and its corner text names that case."""
+    import yaml
+    rip = _j("survey_ltspice.json")["circuits"]["sv_board_12v"]["meas"]["rip_con"]
+    case = max(range(3), key=lambda i: rip[i]) + 1
+    assert case == 3 and rip[2] > rip[0] > rip[1]
+    assert _j("survey.json")["rows"]["net_jack"]["worst"] == pytest.approx(rip[2] * 1e3, abs=1e-6)
+    cov = yaml.safe_load((HERE / "coverage.yaml").read_text())["rows"]
+    row = next(r for r in cov if r["id"] == "jack_node")
+    assert "third of a period apart" in row["result"]["corner"] and "in phase, trace" not in row["result"]["corner"]
+    cir = (SIM / "sv_board_12v.cir").read_text()                     # case 3 is the staggered one (phases 0, T/3, 2T/3)
+    assert re.search(r"^\.param ph18=table\(case,1,0,2,0,3,[0-9.e-]+\)", cir, re.M)

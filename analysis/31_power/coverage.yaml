@@ -73,7 +73,7 @@ rows:
     method: simulated
     evaluation: survey_circuits.py
     result: {typ: {data: "sim/survey.json#rows.net_jack.typ"}, worst: {data: "sim/survey.json#rows.net_jack.worst"},
-             corner: "clocks in phase, trace inductance"}
+             corner: "clocks a third of a period apart, trace inductance; the largest of the three cases"}
     unit: mV
     digits: 1
     note: "conducted emission back into the adapter; no limit is set for this board"
@@ -164,17 +164,18 @@ rows:
     digits: 2
 
   - id: caps_1v0
-    what: "1V0 output capacitors: load step plus ripple against the band left to VCCINT; worst corner unstable (oscillates)"
+    what: "1V0 output capacitors: load step plus ripple against the band left to VCCINT; the worst corner does not settle (the loop oscillates), so its amplitude is not a dip"
     kind: part
     parts: [{class: "C", on_net: "/1V0", value: "(?!DNP$).*"}]
     method: behavioural
     evaluation: survey_circuits.py
-    result: {typ: {data: "sim/survey.json#rows.caps_1v0.typ"}}   # worst: sim/survey.json#rows.caps_1v0.worst_text (unstable)
+    result: {typ: {data: "sim/survey.json#rows.caps_1v0.typ"}}   # worst: none (sim/survey.json#rows.caps_1v0.worst_text)
     limit: {data: "sim/survey.json#rows.caps_1v0.lim", type: max, kind: "the VCCINT band left after the DC worst case"}
     unit: mV
     digits: 1
     finding: P18                 # the worst corner is the unstable loop of u17_loop: the step oscillates
     deep_dive: buck_loop.py
+    note: "the worst corner (11.4 V, 0.95 MHz, 39.6 uH, least capacitance, steepest ramp) does not settle: the output swings sim/survey.json#rows.caps_1v0.step_swing_pre_mv mV before the step and sim/survey.json#rows.caps_1v0.step_swing_last_mv mV at the end of its hold (the oscillation of u17_loop), so no dip is given for it; the worst corner that settles is the weakest one-at-a-time corner, a dip of sim/survey.json#rows.caps_1v0.worst_settled_mv mV; the status is judged on the typical dip"
 
   - id: rail_1v0
     what: "1V0 rail: the worst supply pin (VCCINT) against its recommended range"
@@ -250,13 +251,12 @@ rows:
     parts: [{class: "C", on_net: "/3V8", value: "(?!DNP$).*"}]
     method: behavioural
     evaluation: survey_circuits.py
-    result: {typ: {data: "sim/survey.json#rows.caps_3v8.typ"}, worst: {data: "sim/survey.json#rows.caps_3v8.worst"},
-             corner: "least capacitance, weakest loop, half the switching ripple added"}
+    result: {typ: {data: "sim/survey.json#rows.caps_3v8.typ"}}   # worst: none, the worst corner does not settle (sim/survey.json#rows.caps_3v8.worst_text)
     unit: mV
     digits: 1
     finding: P10
     deep_dive: buck_loop.py      # the dip follows the loop (u18_loop)
-    note: "no limit is left to judge the dip against: the least headroom on 3V8 (U24) is already negative at the worst case (sim/survey.json#rows.caps_3v8.lim, P10); at U24's typical headroom the dip leaves sim/survey.json#rows.caps_3v8.left_at_typ_mv"
+    note: "no limit is left to judge the dip against: the least headroom on 3V8 (U24) is already negative at the worst case (sim/survey.json#rows.caps_3v8.lim, P10); at the typical headroom of U24 the worst settled dip leaves sim/survey.json#rows.caps_3v8.left_at_typ_mv; the worst corner (11.4 V, 0.95 MHz, 39.6 uH, least capacitance, steepest ramp) does not settle (phase margin sim/survey.json#rows.caps_3v8.worst_pm_deg deg): its output still swings sim/survey.json#rows.caps_3v8.step_swing_last_mv mV peak to peak at the end of the 1 ms hold, against sim/survey.json#rows.caps_3v8.step_swing_first_mv mV in the first quarter, so no dip is given for it (the swing falls, as a margin that small gives, with a time constant near 1 ms, longer than the hold); the worst corner that settles is the weakest one-at-a-time corner, a dip of sim/survey.json#rows.caps_3v8.worst_settled_mv mV"
 
   - id: rail_3v8
     what: "3V8 rail: the worst supply pin against its recommended range"
@@ -333,13 +333,12 @@ rows:
     parts: [{class: "C", on_net: "/power/5V6", value: "(?!DNP$).*"}]
     method: behavioural
     evaluation: survey_circuits.py
-    result: {typ: {data: "sim/survey.json#rows.caps_5v6.typ"}, worst: {data: "sim/survey.json#rows.caps_5v6.worst"},
-             corner: "least capacitance, weakest loop, half the switching ripple added"}
+    result: {typ: {data: "sim/survey.json#rows.caps_5v6.typ"}}   # worst: none, the worst corner does not settle (sim/survey.json#rows.caps_5v6.worst_text)
     unit: mV
     digits: 1
     finding: P10
     deep_dive: buck_loop.py      # the dip follows the loop (u19_loop); the PA's own step is P19
-    note: "no limit is left to judge the dip against: U22's headroom is already negative at the worst case (sim/survey.json#rows.caps_5v6.lim, P10); at U22's typical headroom the dip leaves sim/survey.json#rows.caps_5v6.left_at_typ_mv"
+    note: "no limit is left to judge the dip against: U22's headroom is already negative at the worst case (sim/survey.json#rows.caps_5v6.lim, P10); at the typical headroom of U22 the worst settled dip leaves sim/survey.json#rows.caps_5v6.left_at_typ_mv; the worst corner (11.4 V, 0.95 MHz, 39.6 uH, least capacitance, steepest ramp) does not settle (phase margin sim/survey.json#rows.caps_5v6.worst_pm_deg deg): its output still swings sim/survey.json#rows.caps_5v6.step_swing_last_mv mV peak to peak at the end of the 1 ms hold, against sim/survey.json#rows.caps_5v6.step_swing_first_mv mV in the first quarter, so no dip is given for it (the swing does not fall: a limit cycle); the worst corner that settles is the weakest one-at-a-time corner, a dip of sim/survey.json#rows.caps_5v6.worst_settled_mv mV"
 
   - id: rail_5v6
     what: "5V6 rail: U22's input against its operating range"

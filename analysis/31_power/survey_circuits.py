@@ -458,6 +458,13 @@ def buck_board_cases(ref, comp):
     return typ, worst, cases
 
 
+def step_cases(cs):
+    """The corners of the load-step circuit: typical, the worst loop corner, and the weakest of the one-at-a-time ends (a
+    corner that may still settle, so the step has a worst settled value beside an unsettled worst corner)."""
+    rest = [c for c in cs[2:] if c["pm"] is not None]
+    return [cs[0], cs[1]] + ([min(rest, key=lambda c: c["pm"])] if rest else [])
+
+
 def chosen_buck_cases(ref, comp):
     """The cases LTspice runs: typical, the worst of the grid, and one-at-a-time ends of COUT, L, KS (eight at most)."""
     typ, worst, cases = buck_board_cases(ref, comp)
@@ -843,13 +850,13 @@ def all_descs():
                                                           "33 uH and derated COUT: typical, worst and one-at-a-time corners" % (ref, b["rail"]))
         r = _load("bucks.json")["rails"][b["rail"]]
         steps = []
-        for c in (cs[0], cs[1]):
+        for c in step_cases(cs):
             p = dict(c["p"], t1=LMR_TSS[1] + 1.5e-3, t2=LMR_TSS[1] + 2.5e-3, dip=r["load_a"]["max"] - r["load_a"]["typ"])
             steps.append(p)
         out["sv_buck_%s_step" % ref.lower()] = buck_desc(ref, steps, comp, True, (b["l"], b["rt"], b["rb"]),
                                                           "derated sum of the net's capacitors",
                                                           "ana-01 audit: %s (%s) start-up and load step (typical to maximum load), "
-                                                          "typical and worst-margin corners" % (ref, b["rail"]))
+                                                          "typical, worst-margin and weakest one-at-a-time corners" % (ref, b["rail"]))
     out["sv_board_12v"], _ = board_desc(comp)
     out["sv_hotplug_fb11"], _ = hotplug_desc()
     for ref in LDOS:

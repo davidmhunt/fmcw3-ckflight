@@ -237,25 +237,32 @@ def build():
         st = lt["sv_buck_%s_step" % low]["steps"]
         rip = board["rip_o%s" % tag]
         dev_t = st[0]["dev1_abs_mv"] + rip[0] * 1e3 / 2
+        # the settling test (survey_ltspice.settling) decides which runs give a dip: a run whose output keeps swinging at the end
+        # of the hold has only an amplitude, not a dip. The worst corner is step 2; the weakest one-at-a-time corner is step 3
+        settled = [bool(s["settled"]) for s in st]
         dev_w = max(s["dev1_abs_mv"] for s in st) + max(rip) * 1e3 / 2
-        extra = {}
+        ok_w = max((s["dev1_abs_mv"] for s, k in zip(st, settled) if k), default=None)
+        dev_ok = None if ok_w is None else ok_w + max(rip) * 1e3 / 2
+        n_ok = max((i for i, k in enumerate(settled) if k), key=lambda i: st[i]["dev1_abs_mv"], default=0)
+        extra = dict(settled=settled, settle_ratio=[s["settle_ratio"] for s in st], worst_unsettled_amplitude_mv=None if settled[1] else dev_w, worst_settled_mv=dev_ok,
+                     worst_settled_step=n_ok + 1, worst_pm_deg=loop["pm_worst_deg"], worst_settles=bool(settled[1]),
+                     step_swing_pre_mv=st[1]["swing_pre_mv"], step_swing_first_mv=st[1]["swing_first_mv"],
+                     step_swing_last_mv=st[1]["swing_last_mv"],
+                     worst_text=None if settled[1] else "does not settle at the worst corner")
+        if not settled[1]:
+            dev_w = None
         if rk == "1V0":
             lim = (vo["worst"] - vo["lo"]) * 1e3 if vo["side"] == "lo" else (vo["hi"] - vo["worst"]) * 1e3
             limtxt = "the band left between the DC worst case and the VCCINT range"
-            # the worst corner is the unstable loop of u17_loop: the step oscillates, so its amplitude is no prediction
-            unstable = loop["pm_worst_deg"] < 0
-            extra = dict(worst_sim_mv=dev_w, worst_text="unstable (oscillates)" if unstable else None)
-            if unstable:
-                dev_w = None
         else:
             on = ("U20", "U23", "U24", "U25", "U39") if rk == "3V8" else ("U22",)
             least = min(on, key=lambda k: hr[k]["margin_worst"])
             lim = hr[least]["margin_worst"] * 1e3
             limtxt = "the least LDO headroom on 3V8" if rk == "3V8" else "U22's headroom"
             # the worst-case headroom is already negative (P10), so the dip has no limit left to judge: the row is
-            # Information; at the typical headroom of the same regulator the dip leaves `left_at_typ_mv`
+            # Information; at the typical headroom of the same regulator the worst settled dip leaves `left_at_typ_mv`
             typ_head = hr[least]["margin_typ"] * 1e3
-            extra = dict(lim_ref=least, head_typ_mv=typ_head, left_at_typ_mv=typ_head - dev_w)
+            extra.update(lim_ref=least, head_typ_mv=typ_head, left_at_typ_mv=typ_head - (dev_w if dev_w is not None else dev_ok))
         put("caps_" + rk.lower(), typ=dev_t, worst=dev_w, lim=lim, lim_text=limtxt, ripple_pp_mv=[x * 1e3 for x in rip],
             step_dev_mv=[s["dev1_abs_mv"] for s in st], inductor_ripple_a=board["ripi_%s" % tag], **extra)
         put("net_" + rk.lower(), typ=vo["typ"], worst=vo["worst"], lo=vo["lo"], hi=vo["hi"], pin=vo["ref"] + " " + vo["what"])

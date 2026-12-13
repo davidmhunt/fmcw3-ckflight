@@ -836,7 +836,7 @@ def deck():
     # 7 inductor ripple and loop
     items.append(item("ripple", f"Buck loops: {F['pm_typ_lo']} to {F['pm_typ_hi']} deg phase margin, {F['pm_rule']} recommended", TAG_12V, MIN_BELOW_REF, R(
         f"With 33 uH a behavioural loop gives U17 to U19 {F['pm_typ_lo']} to {F['pm_typ_hi']} deg typical (Ridley's model {F['pm_rid_lo']} to {F['pm_rid_hi']}): under {F['pm_rule']} deg.",
-        "A low margin rings at a load step and on start-up; at the worst corner the 1.0 V loop oscillates in the model.",
+        "A low margin rings at a load step and on start-up; at the worst corner the 1.0 V and 5.6 V loops oscillate and the 3.8 V step rings longer than its 1 ms hold (no dip is given for them, the load-step rows say so).",
         f"Models disagree by {F['pm_unc_lo']} to {F['pm_unc_hi']} deg at 33 uH (the uncertainty), within 2 deg at the sheet's inductors.",
         f"Reference: {F['pm_rule']} deg design guidance, not a limit (no sheet figure); sheet's inductor {F['l_eq11_lo']} to {F['l_eq11_hi']} uH (Equation 11).",
         f"Worst {F['pm_worst_lo']} to {F['pm_worst_hi']} deg. Moves it: the inductor, the assumed slope ramp, the output capacitance.",

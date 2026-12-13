@@ -83,7 +83,7 @@ slides:
   - - Net-(C64-Pad1)
     - 'Jack node (CON2, C64, FB11 input): the switching ripple left at the adapter lead, three bucks running'
     - simulated
-    - 0.6 mV; 0.7 mV (clocks in phase, trace inductance)
+    - 0.6 mV; 0.7 mV (clocks a third of a period apart, trace inductance; the largest of the three cases)
     - ''
     - ''
     - Information
@@ -152,7 +152,7 @@ slides:
     - 2.63 A (74 %)
     - Meets
   - - C76, C78, C181 and 7 more
-    - '1V0 output capacitors: load step plus ripple against the band left to VCCINT; worst corner unstable (oscillates)'
+    - '1V0 output capacitors: load step plus ripple against the band left to VCCINT; the worst corner does not settle (the loop oscillates), so its amplitude is not a dip'
     - behavioural
     - 33.9 mV
     - at most 7.3 mV
@@ -218,7 +218,7 @@ slides:
   - - C77, C80, C81 and 5 more
     - '3V8 output capacitors (C77, C80, C81, C85, C87, C88, C94, C248): the load step plus ripple against the least LDO headroom on 3V8'
     - behavioural
-    - 164.4 mV; 237.2 mV (least capacitance, weakest loop, half the switching ripple added)
+    - 164.4 mV
     - ''
     - ''
     - Information
@@ -282,7 +282,7 @@ slides:
   - - C79, C82, C83 and 2 more
     - '5V6 output capacitors (C79, C82, C83, C84, C86): the load step plus ripple against U22''s headroom'
     - behavioural
-    - 90.6 mV; 260.8 mV (least capacitance, weakest loop, half the switching ripple added)
+    - 90.6 mV
     - ''
     - ''
     - Information
@@ -1055,7 +1055,7 @@ slides:
     - margin under 10 %
     - a model outside the deck (Sources line); a finding of the register (Sources line)
   - - C76, C78, C181 and 7 more
-    - '1V0 output capacitors: load step plus ripple against the band left to VCCINT; worst corner unstable (oscillates)'
+    - '1V0 output capacitors: load step plus ripple against the band left to VCCINT; the worst corner does not settle (the loop oscillates), so its amplitude is not a dip'
     - margin under 10 %
     - a model outside the deck (Sources line); a finding of the register (Sources line)
   - - /1V0
@@ -2510,7 +2510,8 @@ slides:
   - - Finding
     - 'With 33 uH a behavioural loop gives U17 to U19 22 to 25 deg typical (Ridley''s model 34 to 40): under 45 deg.'
   - - Why it matters
-    - A low margin rings at a load step and on start-up; at the worst corner the 1.0 V loop oscillates in the model.
+    - A low margin rings at a load step and on start-up; at the worst corner the 1.0 V and 5.6 V loops oscillate and the 3.8 V step rings longer than its 1 ms hold (no dip is given for them, the load-step
+      rows say so).
   - - Result
     - Models disagree by 12 to 15 deg at 33 uH (the uncertainty), within 2 deg at the sheet's inductors.
   - - Limit

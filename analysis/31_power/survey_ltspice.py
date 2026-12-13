@@ -188,6 +188,27 @@ def cmd_ltspice(d, fresh=False, skip=()):
     print("wrote", cache_p)
 
 
+SETTLE_RATIO = 0.1     # settled: the swing of the last quarter of the load-step hold is under a tenth of the first quarter's
+
+
+def settling(tt, v, t1, t2, ratio=SETTLE_RATIO):
+    """Does the output settle in the hold of a load step (t1 to t2)? The envelope test: the peak-to-peak swing of the last
+    quarter of the hold against that of the first quarter (which holds the dip itself). A loop that rings and decays has a
+    last-quarter swing that falls with the ring; one that oscillates keeps it (a ratio near 1 or above). Also gives the swing
+    over the second before the step (a loop that oscillates before the step has no quiet level for the dip to be read from)."""
+    import numpy as np
+    tt, v = np.asarray(tt), np.asarray(v)
+    q = (t2 - t1) / 4
+
+    def pp(a, b):
+        w = v[(tt >= a) & (tt < b)]
+        return float(w.max() - w.min())
+    first, last, pre = pp(t1, t1 + q), pp(t2 - q, t2), pp(t1 - 0.5e-3, t1 - 2e-6)
+    r = last / first if first > 0 else 0.0
+    return dict(swing_first_mv=first * 1e3, swing_last_mv=last * 1e3, swing_pre_mv=pre * 1e3, settle_ratio=r,
+                settled=bool(r <= ratio))
+
+
 def _step_metrics(name, tt, v):
     """Start-up (until t1) and the load step (t1 to t2, and back at t2) of an averaged buck step circuit; t1, t2 from the .cir."""
     import numpy as np
@@ -201,7 +222,8 @@ def _step_metrics(name, tt, v):
     su = tt < t1 - 0.5e-3
     return dict(v_before_step=pre, start_max=float(v[su].max()), dev1_mv=float((v[s1].min() - pre) * 1e3) if v[s1].min() < pre else
                 float((v[s1].max() - pre) * 1e3), dev1_abs_mv=float(max(pre - v[s1].min(), v[s1].max() - pre) * 1e3),
-                dev2_abs_mv=float(max(end1 - v[s2].min(), v[s2].max() - end1) * 1e3), v_after_step=end1)
+                dev2_abs_mv=float(max(end1 - v[s2].min(), v[s2].max() - end1) * 1e3), v_after_step=end1,
+                **settling(tt, v, t1, t2))
 
 
 def cmd_collect(d):
