@@ -22,6 +22,14 @@ data:
   - local_temperature.csv
   - temperature_audit.csv
   - rail_voltage.csv
+  # the whole-board survey and its deep dives (read by cards.yaml). run.py --check does not rebuild these: their own checks are
+  # survey.py --check, survey_circuits.py --check and buck_loop.py --check; survey_ltspice.json and hotplug_ltspice.json come
+  # from LTspice runs (survey_ltspice.py, hotplug_ltspice.py) and are only hash-guarded through the inputs below.
+  - sim/survey.json
+  - sim/survey_fit.json
+  - sim/survey_ltspice.json
+  - sim/buck_loop.json
+  - sim/hotplug_ltspice.json
 inputs:
   - consumers.py
   - currents.py
@@ -37,6 +45,12 @@ inputs:
   - hotplug_circuit.py
   - datasheet.py
   - netlist.py
+  - survey.py
+  - survey_circuits.py
+  - survey_spice.py
+  - survey_ltspice.py
+  - buck_loop.py
+  - hotplug_ltspice.py
   - ../targets/*.yaml
   - ../../tools/limits.py
   - ../../tools/targets.py

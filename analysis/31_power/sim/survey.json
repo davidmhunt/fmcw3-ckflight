@@ -253,8 +253,8 @@
    "worst_settled_mv": 37.174641,
    "worst_settled_step": 3,
    "worst_settles": false,
-   "worst_sim_mv": 3371.229321,
-   "worst_text": "does not settle at the worst corner"
+   "worst_text": "does not settle at the worst corner",
+   "worst_unsettled_amplitude_mv": 3371.229321
   },
   "caps_3v8": {
    "head_typ_mv": 340.222816,
@@ -296,8 +296,8 @@
    "worst_settled_mv": 179.623013,
    "worst_settled_step": 3,
    "worst_settles": false,
-   "worst_sim_mv": 237.218259,
-   "worst_text": "does not settle at the worst corner"
+   "worst_text": "does not settle at the worst corner",
+   "worst_unsettled_amplitude_mv": 237.218259
   },
   "caps_5v6": {
    "head_typ_mv": 465.0,
@@ -339,8 +339,8 @@
    "worst_settled_mv": 100.139618,
    "worst_settled_step": 3,
    "worst_settles": false,
-   "worst_sim_mv": 260.78653,
-   "worst_text": "does not settle at the worst corner"
+   "worst_text": "does not settle at the worst corner",
+   "worst_unsettled_amplitude_mv": 260.78653
   },
   "caps_ratings": {
    "groups": {
