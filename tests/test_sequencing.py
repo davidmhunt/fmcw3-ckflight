@@ -489,16 +489,35 @@ def test_tps7a49_soft_start_by_hand(inp, nl, sim):
     """tSS = 1.4 ms per nF (ti-tps7a49-datasheet p.12, equation 1): C95 10 nF -> 14 ms, where the ramp ends; the model's
     reference is exponential with tau in proportion to C95, fitted to Figure 20 (p10) at 10 nF (startup.fit_fig20; the fit
     itself is recomputed by hand in tests/test_sequencing_survey.py). Vout = 1.185 (1 + 150k / 20k) = 10.07 V; R306 x C309 =
-    1.5 ms. The simulated 10 to 90 % ramp is tau ln 9."""
+    1.5 ms. The simulated 10 to 90 % ramp is that of the reference through the divider with C309 across R306 (C95 and C309 at
+    the same end of their range in each corner): Vout / Vend = ((1 - e^(-t/tau1)) + k (1 - (tau1 e^(-t/tau1) - tau2
+    e^(-t/tau2)) / (tau1 - tau2))) / (1 + k), k = R306 / R307, tau2 = R306 x C309; tau ln 9 without C309."""
     t = inp["tps"]
-    assert nl.comps["C95"]["value"] == "10n" and nl.comps["R306"]["value"] == "150k"
+    assert nl.comps["C95"]["value"] == "10n" and nl.comps["R306"]["value"] == "150k" and nl.comps["C309"]["value"] == "10n"
     assert t["tss_s"]["typ"] == pytest.approx(1.4e-3 * 10.0, rel=1e-9)
     assert t["vout_typ_v"] == pytest.approx(1.185 * (1 + 150.0 / 20.0), rel=1e-9)
     assert t["tau_cff_s"] == pytest.approx(150e3 * 10e-9, rel=1e-9)
     k = t["fig20"]["tau_ms"] / 10.0
-    for corner, c in (("fast", t["css"]["min_f"]), ("typ", t["css"]["typ_f"]), ("slow", t["css"]["max_f"])):
+    kd = 150e3 / 20e3
+
+    def hand_ramp(tau1, tau2):
+        def v(x):
+            lp = 1 - (tau1 * math.exp(-x / tau1) - tau2 * math.exp(-x / tau2)) / (tau1 - tau2)
+            return ((1 - math.exp(-x / tau1)) + kd * lp) / (1 + kd)
+
+        def cross(f):
+            lo, hi = 0.0, 50 * tau1
+            for _ in range(80):
+                mid = (lo + hi) / 2
+                lo, hi = (mid, hi) if v(mid) < f else (lo, mid)
+            return lo
+        return cross(0.9) - cross(0.1)
+    for corner, c, cf in (("fast", t["css"]["min_f"], t["cff"]["min_f"]), ("typ", t["css"]["typ_f"], t["cff"]["typ_f"]),
+                          ("slow", t["css"]["max_f"], t["cff"]["max_f"])):
         assert t["tau_s"][corner] == pytest.approx(k * c * 1e9 * 1e-3, rel=1e-9)
-        assert sim["tps"][corner]["ramp_10_90_ms"] == pytest.approx(math.log(9.0) * t["tau_s"][corner] * 1e3, rel=0.02)
+        hand = hand_ramp(t["tau_s"][corner] * 1e3, 150e3 * cf * 1e3)
+        assert sim["tps"][corner]["ramp_10_90_ms"] == pytest.approx(hand, rel=0.02)
+        assert sim["tps"][corner]["ramp_10_90_ms"] > math.log(9.0) * t["tau_s"][corner] * 1e3   # C309 lags the reference
     assert t["css"]["max_f"] == pytest.approx(10e-9 * 1.10, rel=1e-9)        # C95 at its physical maximum
 
 
@@ -515,6 +534,9 @@ def test_netlist_carries_the_bypass_networks_and_every_regulator(U, nl):
         assert lines["Dadj" + reg][1:4] == ["0", adj, "DADJ"]               # the ADJ pin's ESD diode (assumed)
     assert "LD39" in lines["XU25"] and "adj25" not in t                      # the fixed part has no ADJ, no bypass
     assert "TPS7A49" in lines["XU21"] and "XU20" in lines and "XU39" in lines
+    assert lines["XU21"][1:4] == ["v12", "v10", "fb21"]                       # U21's FB, with the board's divider and C309
+    assert lines["R306"][1:3] == ["v10", "fb21"] and lines["R307"][1:3] == ["fb21", "0"]
+    assert lines["C309"][1:3] == ["v10", "fb21"] and float(lines["C309"][3]) == pytest.approx(10e-9)
     # every corner has the bypass capacitors: the fast corner at the bounded minimum, the slow at the physical maximum
     tf, _, _ = _text(U, nl, corner="fast")
     c97f = next(ln.split() for ln in tf.splitlines() if ln.startswith("C97 "))

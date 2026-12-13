@@ -10,7 +10,7 @@ that each pair is one circuit:
   sim/port_all_case.cir / .asc   the same with all three fixes (F3a, F4e and the 3V0 enables, variant "all")
   sim/ldo_u22.cir, ldo_u23.cir, ldo_u24.cir  / .asc   each adjustable LD39200 alone with its divider and bypass capacitor:
                                   the start-up of step 2 (the same file with another capacitor value is every case of options.py)
-  sim/tps_u21.cir       / .asc   U21 (TPS7A4901) alone with its soft-start capacitor C95
+  sim/tps_u21.cir       / .asc   U21 (TPS7A4901) alone with its soft-start capacitor C95, R306 / R307 and C309
   sim/ldo_fig23.cir, ldo_fig24.cir / .asc   the sheet's own test circuits (CBYP none / 470 nF, VOUT 3.3 V): the check of the model
 
 The other runs of the folder are these circuits with other element values (the fast and slow corners of startup.py, the
@@ -58,7 +58,7 @@ CIRCUITS = {
     "ldo_u22": dict(cir="ldo_u22", reg="U22", what="U22 (5V) alone, R43, R44, C96"),
     "ldo_u23": dict(cir="ldo_u23", reg="U23", what="U23 (1V8) alone, R45, R46, C97"),
     "ldo_u24": dict(cir="ldo_u24", reg="U24", what="U24 (3V3A) alone, R47, R48, C99"),
-    "tps_u21": dict(cir="tps_u21", what="U21 (TPS7A4901, 10 V) alone, soft start C95"),
+    "tps_u21": dict(cir="tps_u21", what="U21 (TPS7A4901, 10 V) alone, soft start C95, divider R306 / R307, feed-forward C309"),
     "ldo_fig23": dict(cir="ldo_fig23", what="the datasheet's Figure 23 test circuit (no CBYP)"),
     "ldo_fig24": dict(cir="ldo_fig24", what="the datasheet's Figure 24 test circuit"),
 }
@@ -67,7 +67,8 @@ CIRCUITS = {
 # (model element, KiCad refdes, sheet, what). A refdes with "new" is a part of a proposed fix, not on the board today.
 MODEL_PARTS = [
     ("XU17 XU18 XU19", "U17 U18 U19", "power", "LMR51420 buck converters 1V0, 3V8, 5V6 (BUCK subcircuit)"),
-    ("XU21, C10v, R10v", "U21, C95, R306, R307", "power", "TPS7A4901 10 V regulator, soft start C95 (TPS7A49 subcircuit)"),
+    ("XU21 R306 R307 C309, C10v, R10v", "U21, C95, R306, R307, C309", "power",
+     "TPS7A4901 10 V regulator, soft start C95 (TPS7A49 subcircuit), divider and feed-forward capacitor"),
     ("XU22 R43 R44 C96", "U22 R43 R44 C96", "power", "LD39200 adjustable 5 V, divider and bypass capacitor OUT to ADJ"),
     ("XU23 R45 R46 C97", "U23 R45 R46 C97", "power", "LD39200 adjustable 1V8, divider and bypass capacitor"),
     ("XU24 R47 R48 C99", "U24 R47 R48 C99", "power", "LD39200 adjustable 3V3A, divider and bypass capacitor"),

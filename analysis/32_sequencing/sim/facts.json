@@ -2,67 +2,67 @@
  "adj_u22_below_us": {
   "source": "sim/powerup.json main, every case; ESD diode assumed (startup.LD39ADJ); limit -0.3 V st-ld39200-datasheet p.5",
   "unit": "us",
-  "value": 3775.286171808806
+  "value": 3776.7252463264676
  },
  "adj_u22_clamp_ma": {
   "source": "sim/powerup.json main, every case; ESD diode assumed (startup.LD39ADJ); limit -0.3 V st-ld39200-datasheet p.5",
   "unit": "mA",
-  "value": 0.5456787184812129
+  "value": 0.5456384387798607
  },
  "adj_u22_min_v": {
   "source": "sim/powerup.json main, every case; ESD diode assumed (startup.LD39ADJ); limit -0.3 V st-ld39200-datasheet p.5",
   "unit": "V",
-  "value": -0.6421887874603271
+  "value": -0.6421875357627869
  },
  "adj_u23_below_us": {
   "source": "sim/powerup.json main, every case; ESD diode assumed (startup.LD39ADJ); limit -0.3 V st-ld39200-datasheet p.5",
   "unit": "us",
-  "value": 10427.650643079072
+  "value": 10432.00845753009
  },
  "adj_u23_clamp_ma": {
   "source": "sim/powerup.json main, every case; ESD diode assumed (startup.LD39ADJ); limit -0.3 V st-ld39200-datasheet p.5",
   "unit": "mA",
-  "value": 0.03833027585642412
+  "value": 0.03837187250610441
  },
  "adj_u23_min_v": {
   "source": "sim/powerup.json main, every case; ESD diode assumed (startup.LD39ADJ); limit -0.3 V st-ld39200-datasheet p.5",
   "unit": "V",
-  "value": -0.5709523558616638
+  "value": -0.5709800720214844
  },
  "adj_u24_below_us": {
   "source": "sim/powerup.json main, every case; ESD diode assumed (startup.LD39ADJ); limit -0.3 V st-ld39200-datasheet p.5",
   "unit": "us",
-  "value": 4020.1909798092406
+  "value": 4020.4065264762835
  },
  "adj_u24_clamp_ma": {
   "source": "sim/powerup.json main, every case; ESD diode assumed (startup.LD39ADJ); limit -0.3 V st-ld39200-datasheet p.5",
   "unit": "mA",
-  "value": 0.7285572355613112
+  "value": 0.7286438485607505
  },
  "adj_u24_min_v": {
   "source": "sim/powerup.json main, every case; ESD diode assumed (startup.LD39ADJ); limit -0.3 V st-ld39200-datasheet p.5",
   "unit": "V",
-  "value": -0.6505704522132874
+  "value": -0.6505739688873291
  },
  "agree_t90_1v0_ms": {
   "source": "timing.agreement: analytic minus LTspice, main if0 none cases",
   "unit": "ms",
-  "value": -0.05191188967045335
+  "value": -0.05180908254334149
  },
  "agree_t90_1v8_ms": {
   "source": "timing.agreement: analytic minus LTspice, main if0 none cases",
   "unit": "ms",
-  "value": -0.5008421270583909
+  "value": -0.5007426274925848
  },
  "agree_t90_3v3a_ms": {
   "source": "timing.agreement: analytic minus LTspice, main if0 none cases",
   "unit": "ms",
-  "value": -0.5672937248374854
+  "value": -0.5672614837386645
  },
  "agree_t90_3v3d_ms": {
   "source": "timing.agreement: analytic minus LTspice, main if0 none cases",
   "unit": "ms",
-  "value": -1.176975617758444
+  "value": -1.1768774003037379
  },
  "asm_adapter_uf": {
   "source": "seqdata.ADAPTER_C_UF (assumed): the output capacitance of a 12 V wall adapter switched off at the wall (not on file: a typical 12 V 2 A adapter has 680 to 2200 uF): it stays on the jack and the board discharges it",
@@ -142,7 +142,7 @@
  "bo_ramp_1v8_lo_after_ms": {
   "source": "uncovered.hand brownout",
   "unit": "ms",
-  "value": 9.85595664000272
+  "value": 9.85595663194591
  },
  "bo_ramp_shorter_pct": {
   "source": "uncovered.hand brownout",
@@ -352,32 +352,32 @@
  "flash_margin_ms": {
   "source": "uncovered.hand flash: against the 10 ms power-on reset",
   "unit": "ms",
-  "value": 9.830640034221613
+  "value": 9.830642007864423
  },
  "flash_ready_ms": {
   "source": "uncovered.hand flash",
   "unit": "ms",
-  "value": 0.1693599657783875
+  "value": 0.16935799213557742
  },
  "gap_1v0_1v8_min_chosen_ms": {
   "source": "sim/powerup.json main, fix chosen: 90 % of 1V8 minus 90 % of 1V0",
   "unit": "ms",
-  "value": 22.981270147767315
+  "value": 22.98112690814534
  },
  "gap_1v0_1v8_min_none_ms": {
   "source": "sim/powerup.json main, fix none: 90 % of 1V8 minus 90 % of 1V0",
   "unit": "ms",
-  "value": 22.98126982996569
+  "value": 22.981021843516523
  },
  "gap_1v8_3v3d_min_chosen_ms": {
   "source": "sim/powerup.json main, fix chosen: 90 % of 3V3D minus 90 % of 1V8",
   "unit": "ms",
-  "value": 12.805097701457694
+  "value": 12.805097726941359
  },
  "gap_1v8_3v3d_min_none_ms": {
   "source": "sim/powerup.json main, fix none: 90 % of 3V3D minus 90 % of 1V8",
   "unit": "ms",
-  "value": 12.80513393379568
+  "value": 12.805010153159817
  },
  "hand_base_u22_c_fast_nf": {
   "source": "sim/options.json hand base U22",
@@ -732,42 +732,42 @@
  "left_bat_strong_analog_down_v": {
   "source": "sim/powerup.json sweep_bat_strong, fix chosen: over VDD + 0.3 V at removal",
   "unit": "V",
-  "value": -0.040624649450182904
+  "value": -0.04049292132258414
  },
  "left_bat_strong_clock_down_v": {
   "source": "sim/powerup.json sweep_bat_strong, fix chosen: over VDD + 0.3 V at removal",
   "unit": "V",
-  "value": -0.027977193892002095
+  "value": -0.027632801979780186
  },
  "left_bat_weak_analog_down_v": {
   "source": "sim/powerup.json sweep_bat_weak, fix chosen: over VDD + 0.3 V at removal",
   "unit": "V",
-  "value": 0.1465819001197815
+  "value": 0.14668574817478658
  },
  "left_bat_weak_clock_down_v": {
   "source": "sim/powerup.json sweep_bat_weak, fix chosen: over VDD + 0.3 V at removal",
   "unit": "V",
-  "value": 0.15951887592673303
+  "value": 0.15945131406188012
  },
  "left_clamp_strong_analog_down_v": {
   "source": "sim/powerup.json sweep_clamp_strong, fix chosen: over VDD + 0.3 V at removal",
   "unit": "V",
-  "value": 0.04252887964248658
+  "value": 0.042486780136823665
  },
  "left_clamp_strong_clock_down_v": {
   "source": "sim/powerup.json sweep_clamp_strong, fix chosen: over VDD + 0.3 V at removal",
   "unit": "V",
-  "value": 0.05193290188908578
+  "value": 0.051969558745622646
  },
  "left_clamp_weak_analog_down_v": {
   "source": "sim/powerup.json sweep_clamp_weak, fix chosen: over VDD + 0.3 V at removal",
   "unit": "V",
-  "value": 0.04248665347695352
+  "value": 0.042443717643618595
  },
  "left_clamp_weak_clock_down_v": {
   "source": "sim/powerup.json sweep_clamp_weak, fix chosen: over VDD + 0.3 V at removal",
   "unit": "V",
-  "value": 0.05193055868148805
+  "value": 0.05196853801608087
  },
  "lim_adj_v": {
   "source": "seqdata.LD_VADJ_ABS: LD39200 p.5 Table 3, absolute maximum",
@@ -917,42 +917,42 @@
  "margin_adj_v": {
   "source": "the lowest ADJ minus the -0.3 V absolute minimum, as built",
   "unit": "V",
-  "value": -0.35057045221328736
+  "value": -0.3505739688873291
  },
  "margin_ramp_1v8_c97_ms": {
   "source": "the limit minus the longest 1V8 ramp with C97 at the option value",
   "unit": "ms",
-  "value": 37.020951973114094
+  "value": 37.02095193635114
  },
  "margin_ramp_1v8_none_ms": {
   "source": "50 ms minus the longest 1V8 ramp, as built",
   "unit": "ms",
-  "value": -10.779155750873713
+  "value": -10.77915542054481
  },
  "margin_ramp_3v3d_none_ms": {
   "source": "the shortest 3V3D ramp minus the 0.2 ms minimum, as built",
   "unit": "ms",
-  "value": -0.057064731524147316
+  "value": -0.05708490159597518
  },
  "margin_vcco_v": {
   "source": "2.625 V minus the peak, as built",
   "unit": "V",
-  "value": 1.0180362462997437
+  "value": 1.018036127090454
  },
  "mixc_u17f_u18f_ldof_fall10_1v0_ms": {
   "source": "sim/powerup.json x_mixC",
   "unit": "ms",
-  "value": 154.23796444407975
+  "value": 154.2368530305108
  },
  "mixc_u17f_u18f_ldof_fall10_1v8_ms": {
   "source": "sim/powerup.json x_mixC",
   "unit": "ms",
-  "value": 157.79378133500262
+  "value": 157.79524617657586
  },
  "mixc_u17f_u18f_ldof_fall10_3v3d_ms": {
   "source": "sim/powerup.json x_mixC",
   "unit": "ms",
-  "value": 157.3059759114407
+  "value": 157.3100444156907
  },
  "mixc_u17f_u18f_ldof_order_off_bad": {
   "source": "sim/powerup.json x_mixC",
@@ -962,47 +962,47 @@
  "mixc_u17f_u18f_ldof_ramp_1v0_ms": {
   "source": "sim/powerup.json x_mixC",
   "unit": "ms",
-  "value": 2.8705926228503023
+  "value": 2.870558480638853
  },
  "mixc_u17f_u18f_ldof_ramp_1v8_ms": {
   "source": "sim/powerup.json x_mixC",
   "unit": "ms",
-  "value": 60.779150402400816
+  "value": 60.77914343280042
  },
  "mixc_u17f_u18f_ldof_ramp_3v3d_ms": {
   "source": "sim/powerup.json x_mixC",
   "unit": "ms",
-  "value": 0.14935928431793855
+  "value": 0.1493559997503553
  },
  "mixc_u17f_u18f_ldof_t90_1v0_ms": {
   "source": "sim/powerup.json x_mixC",
   "unit": "ms",
-  "value": 3.240383394378365
+  "value": 3.239839667251084
  },
  "mixc_u17f_u18f_ldof_t90_1v8_ms": {
   "source": "sim/powerup.json x_mixC",
   "unit": "ms",
-  "value": 83.88845897951308
+  "value": 83.88790823589306
  },
  "mixc_u17f_u18f_ldof_t90_3v3d_ms": {
   "source": "sim/powerup.json x_mixC",
   "unit": "ms",
-  "value": 126.9736381942938
+  "value": 126.97309113597316
  },
  "mixc_u17s_u18s_ldos_fall10_1v0_ms": {
   "source": "sim/powerup.json x_mixC",
   "unit": "ms",
-  "value": 151.38626442018938
+  "value": 151.38629097805995
  },
  "mixc_u17s_u18s_ldos_fall10_1v8_ms": {
   "source": "sim/powerup.json x_mixC",
   "unit": "ms",
-  "value": 152.45482809625818
+  "value": 152.45490677490872
  },
  "mixc_u17s_u18s_ldos_fall10_3v3d_ms": {
   "source": "sim/powerup.json x_mixC",
   "unit": "ms",
-  "value": 151.18808570846124
+  "value": 151.1880754889639
  },
  "mixc_u17s_u18s_ldos_order_off_bad": {
   "source": "sim/powerup.json x_mixC",
@@ -1012,32 +1012,32 @@
  "mixc_u17s_u18s_ldos_ramp_1v0_ms": {
   "source": "sim/powerup.json x_mixC",
   "unit": "ms",
-  "value": 4.84402341094433
+  "value": 4.844022508423704
  },
  "mixc_u17s_u18s_ldos_ramp_1v8_ms": {
   "source": "sim/powerup.json x_mixC",
   "unit": "ms",
-  "value": 11.178719491686966
+  "value": 11.178719461321709
  },
  "mixc_u17s_u18s_ldos_ramp_3v3d_ms": {
   "source": "sim/powerup.json x_mixC",
   "unit": "ms",
-  "value": 0.1430407921617487
+  "value": 0.1430406562678428
  },
  "mixc_u17s_u18s_ldos_t90_1v0_ms": {
   "source": "sim/powerup.json x_mixC",
   "unit": "ms",
-  "value": 5.276767359427622
+  "value": 5.277946820127311
  },
  "mixc_u17s_u18s_ldos_t90_1v8_ms": {
   "source": "sim/powerup.json x_mixC",
   "unit": "ms",
-  "value": 36.19385832210001
+  "value": 36.195037833426156
  },
  "mixc_u17s_u18s_ldos_t90_3v3d_ms": {
   "source": "sim/powerup.json x_mixC",
   "unit": "ms",
-  "value": 58.13984723011822
+  "value": 58.14102663542359
  },
  "n_all_up_chosen": {
   "source": "sim/powerup.json main, fix chosen: every FPGA rail reached 90 %",
@@ -1247,202 +1247,202 @@
  "off_1v8_after_1v0_chosen_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "ms",
-  "value": 4.143295810831688
+  "value": 4.143420542095356
  },
  "off_1v8_after_1v0_none_ms": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
-  "value": 4.187711830225965
+  "value": 4.187168317309613
  },
  "off_3v3d_after_1v0_chosen_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "ms",
-  "value": 2.9729180298532754
+  "value": 2.9738866879301895
  },
  "off_3v3d_after_1v0_none_ms": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
-  "value": 2.996474306182904
+  "value": 2.9987747625976624
  },
  "off_3v3d_after_1v8_chosen_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "ms",
-  "value": 0.042888209246399356
+  "value": 0.042496445250350234
  },
  "opt_all3_ramp_1v0_hi_ms": {
   "source": "sim/options.json all3",
   "unit": "ms",
-  "value": 4.844022733870675
+  "value": 4.84402283177248
  },
  "opt_all3_ramp_1v0_lo_ms": {
   "source": "sim/options.json all3",
   "unit": "ms",
-  "value": 2.870487647474059
+  "value": 2.870487620983156
  },
  "opt_all3_ramp_1v8_hi_ms": {
   "source": "sim/options.json all3",
   "unit": "ms",
-  "value": 12.979051644958592
+  "value": 12.979049454437384
  },
  "opt_all3_ramp_1v8_lo_ms": {
   "source": "sim/options.json all3",
   "unit": "ms",
-  "value": 2.42666230728463
+  "value": 2.426662322681093
  },
  "opt_all3_ramp_3v3d_hi_ms": {
   "source": "sim/options.json all3",
   "unit": "ms",
-  "value": 0.1493161193321555
+  "value": 0.1493161519763646
  },
  "opt_all3_ramp_3v3d_lo_ms": {
   "source": "sim/options.json all3",
   "unit": "ms",
-  "value": 0.1422350271899191
+  "value": 0.1422836921596513
  },
  "opt_all3_t90_1v8_hi_ms": {
   "source": "sim/options.json all3",
   "unit": "ms",
-  "value": 38.005529100735885
+  "value": 38.005426321092095
  },
  "opt_base_ramp_1v0_hi_ms": {
   "source": "sim/options.json base",
   "unit": "ms",
-  "value": 4.8440228290716405
+  "value": 4.844022831513169
  },
  "opt_base_ramp_1v0_lo_ms": {
   "source": "sim/options.json base",
   "unit": "ms",
-  "value": 2.870487670558775
+  "value": 2.8704876182609342
  },
  "opt_base_ramp_1v8_hi_ms": {
   "source": "sim/options.json base",
   "unit": "ms",
-  "value": 60.77915281752514
+  "value": 60.7791545825734
  },
  "opt_base_ramp_1v8_lo_ms": {
   "source": "sim/options.json base",
   "unit": "ms",
-  "value": 11.17870711335662
+  "value": 11.17870704921826
  },
  "opt_base_ramp_3v3d_hi_ms": {
   "source": "sim/options.json base",
   "unit": "ms",
-  "value": 0.1493599657783875
+  "value": 0.14935799213557743
  },
  "opt_base_ramp_3v3d_lo_ms": {
   "source": "sim/options.json base",
   "unit": "ms",
-  "value": 0.1430408724864023
+  "value": 0.14304072514521238
  },
  "opt_base_t90_1v8_hi_ms": {
   "source": "sim/options.json base",
   "unit": "ms",
-  "value": 85.80561756483728
+  "value": 85.80551770442514
  },
  "opt_c96_ramp_1v0_hi_ms": {
   "source": "sim/options.json c96",
   "unit": "ms",
-  "value": 4.844022829084381
+  "value": 4.844022694219452
  },
  "opt_c96_ramp_1v0_lo_ms": {
   "source": "sim/options.json c96",
   "unit": "ms",
-  "value": 2.8704877043067345
+  "value": 2.8704876565042303
  },
  "opt_c96_ramp_1v8_hi_ms": {
   "source": "sim/options.json c96",
   "unit": "ms",
-  "value": 60.77915510286637
+  "value": 60.779148907819334
  },
  "opt_c96_ramp_1v8_lo_ms": {
   "source": "sim/options.json c96",
   "unit": "ms",
-  "value": 11.17870703732006
+  "value": 11.178707100407575
  },
  "opt_c96_ramp_3v3d_hi_ms": {
   "source": "sim/options.json c96",
   "unit": "ms",
-  "value": 0.14935528233360174
+  "value": 0.14935716459572745
  },
  "opt_c96_ramp_3v3d_lo_ms": {
   "source": "sim/options.json c96",
   "unit": "ms",
-  "value": 0.14304071989834455
+  "value": 0.14304065337300642
  },
  "opt_c96_t90_1v8_hi_ms": {
   "source": "sim/options.json c96",
   "unit": "ms",
-  "value": 85.8054813877193
+  "value": 85.8055209877151
  },
  "opt_c97_ramp_1v0_hi_ms": {
   "source": "sim/options.json c97",
   "unit": "ms",
-  "value": 4.844022829081577
+  "value": 4.844022795650998
  },
  "opt_c97_ramp_1v0_lo_ms": {
   "source": "sim/options.json c97",
   "unit": "ms",
-  "value": 2.8704876196154308
+  "value": 2.8704876183569517
  },
  "opt_c97_ramp_1v8_hi_ms": {
   "source": "sim/options.json c97",
   "unit": "ms",
-  "value": 12.97904802688591
+  "value": 12.979048063648857
  },
  "opt_c97_ramp_1v8_lo_ms": {
   "source": "sim/options.json c97",
   "unit": "ms",
-  "value": 2.4266621323985262
+  "value": 2.42666213016987
  },
  "opt_c97_ramp_3v3d_hi_ms": {
   "source": "sim/options.json c97",
   "unit": "ms",
-  "value": 0.14931963286733918
+  "value": 0.14931937124863026
  },
  "opt_c97_ramp_3v3d_lo_ms": {
   "source": "sim/options.json c97",
   "unit": "ms",
-  "value": 0.14312388474541393
+  "value": 0.14310843416349428
  },
  "opt_c97_t90_1v8_hi_ms": {
   "source": "sim/options.json c97",
   "unit": "ms",
-  "value": 38.00552796038165
+  "value": 38.005421609357995
  },
  "opt_c99_ramp_1v0_hi_ms": {
   "source": "sim/options.json c99",
   "unit": "ms",
-  "value": 4.844022829480949
+  "value": 4.844022831833057
  },
  "opt_c99_ramp_1v0_lo_ms": {
   "source": "sim/options.json c99",
   "unit": "ms",
-  "value": 2.8704876357722435
+  "value": 2.870487638345191
  },
  "opt_c99_ramp_1v8_hi_ms": {
   "source": "sim/options.json c99",
   "unit": "ms",
-  "value": 60.77915367863416
+  "value": 60.77915386881082
  },
  "opt_c99_ramp_1v8_lo_ms": {
   "source": "sim/options.json c99",
   "unit": "ms",
-  "value": 11.178706435586943
+  "value": 11.17870636761397
  },
  "opt_c99_ramp_3v3d_hi_ms": {
   "source": "sim/options.json c99",
   "unit": "ms",
-  "value": 0.14935216570040666
+  "value": 0.1493597160533966
  },
  "opt_c99_ramp_3v3d_lo_ms": {
   "source": "sim/options.json c99",
   "unit": "ms",
-  "value": 0.14227334069749276
+  "value": 0.14227338538805867
  },
  "opt_c99_t90_1v8_hi_ms": {
   "source": "sim/options.json c99",
   "unit": "ms",
-  "value": 85.8056178151582
+  "value": 85.80551720175592
  },
  "opt_c_nf": {
   "source": "sim/options.json c_option_nf",
@@ -1472,12 +1472,12 @@
  "ovdd_dn_max_v": {
   "source": "sim/uncovered.json worst",
   "unit": "V",
-  "value": 2.332157153636217
+  "value": 2.333686299622059
  },
  "ovdd_dn_ms": {
   "source": "sim/uncovered.json worst: above 0.5 V",
   "unit": "ms",
-  "value": 4.672538928200604
+  "value": 4.678251196095023
  },
  "ovdd_steady_v": {
   "source": "sim/uncovered.json worst",
@@ -1492,272 +1492,272 @@
  "pin_ainna_down_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "mA",
-  "value": 5.8245341882923185e-06
+  "value": 5.825783855328837e-06
  },
  "pin_ainna_down_i_none_ma": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "mA",
-  "value": 13.684740290045738
+  "value": 13.675900176167488
  },
  "pin_ainna_down_over_chosen_v": {
   "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.043355905264616024
+  "value": 0.043361470848321926
  },
  "pin_ainna_down_over_none_v": {
   "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.49121249169111253
+  "value": 0.49115160554647447
  },
  "pin_ainna_down_tover_chosen_us": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "us",
-  "value": 1709.9656718231327
+  "value": 1710.6486833467216
  },
  "pin_ainna_down_tover_none_us": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "us",
-  "value": 5180.641857421398
+  "value": 5179.476063066512
  },
  "pin_ainna_up_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "mA",
-  "value": 8.351808133966188e-06
+  "value": 8.351985769650128e-06
  },
  "pin_ainna_up_i_none_ma": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "mA",
-  "value": 15.966704115271568
+  "value": 15.965966507792473
  },
  "pin_ainna_up_over_chosen_v": {
   "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.05267804272007198
+  "value": 0.05267859871964903
  },
  "pin_ainna_up_over_none_v": {
   "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.5066113234963268
+  "value": 0.5066064290469512
  },
  "pin_ainna_up_tover_chosen_us": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "us",
-  "value": 988.6391760551543
+  "value": 983.345496071751
  },
  "pin_ainna_up_tover_none_us": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "us",
-  "value": 1241.8720119030518
+  "value": 1241.5626970905653
  },
  "pin_ainnb_down_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "mA",
-  "value": 5.8245341882923185e-06
+  "value": 5.825783855328837e-06
  },
  "pin_ainnb_down_i_none_ma": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "mA",
-  "value": 13.684740290045738
+  "value": 13.675900176167488
  },
  "pin_ainnb_down_over_chosen_v": {
   "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.043355905264616024
+  "value": 0.043361470848321926
  },
  "pin_ainnb_down_over_none_v": {
   "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.49121249169111253
+  "value": 0.49115160554647447
  },
  "pin_ainnb_down_tover_chosen_us": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "us",
-  "value": 1709.9656718231327
+  "value": 1710.6486833467216
  },
  "pin_ainnb_down_tover_none_us": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "us",
-  "value": 5180.641857421398
+  "value": 5179.476063066512
  },
  "pin_ainnb_up_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "mA",
-  "value": 8.351808133966188e-06
+  "value": 8.351985769650128e-06
  },
  "pin_ainnb_up_i_none_ma": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "mA",
-  "value": 15.966704115271568
+  "value": 15.965966507792473
  },
  "pin_ainnb_up_over_chosen_v": {
   "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.05267804272007198
+  "value": 0.05267859871964903
  },
  "pin_ainnb_up_over_none_v": {
   "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.5066113234963268
+  "value": 0.5066064290469512
  },
  "pin_ainnb_up_tover_chosen_us": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "us",
-  "value": 988.6391760551543
+  "value": 983.345496071751
  },
  "pin_ainnb_up_tover_none_us": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "us",
-  "value": 1241.8720119030518
+  "value": 1241.5626970905653
  },
  "pin_ainpa_down_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "mA",
-  "value": 5.8245341882923185e-06
+  "value": 5.825783855328837e-06
  },
  "pin_ainpa_down_i_none_ma": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "mA",
-  "value": 13.684740290045738
+  "value": 13.675900176167488
  },
  "pin_ainpa_down_over_chosen_v": {
   "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.043355905264616024
+  "value": 0.043361470848321926
  },
  "pin_ainpa_down_over_none_v": {
   "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.49121249169111253
+  "value": 0.49115160554647447
  },
  "pin_ainpa_down_tover_chosen_us": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "us",
-  "value": 1709.9656718231327
+  "value": 1710.6486833467216
  },
  "pin_ainpa_down_tover_none_us": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "us",
-  "value": 5180.641857421398
+  "value": 5179.476063066512
  },
  "pin_ainpa_up_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "mA",
-  "value": 8.348584046302676e-06
+  "value": 8.348060021035053e-06
  },
  "pin_ainpa_up_i_none_ma": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "mA",
-  "value": 15.961520373821259
+  "value": 15.964120626449585
  },
  "pin_ainpa_up_over_chosen_v": {
   "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.052668071165680896
+  "value": 0.052666432736441504
  },
  "pin_ainpa_up_over_none_v": {
   "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.5065770097309723
+  "value": 0.5065942283719778
  },
  "pin_ainpa_up_tover_chosen_us": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "us",
-  "value": 988.6391760551543
+  "value": 983.345496071751
  },
  "pin_ainpa_up_tover_none_us": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "us",
-  "value": 1242.600224078736
+  "value": 1241.5626970905653
  },
  "pin_ainpb_down_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "mA",
-  "value": 5.8245341882923185e-06
+  "value": 5.825783855328837e-06
  },
  "pin_ainpb_down_i_none_ma": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "mA",
-  "value": 13.684740290045738
+  "value": 13.675900176167488
  },
  "pin_ainpb_down_over_chosen_v": {
   "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.043355905264616024
+  "value": 0.043361470848321926
  },
  "pin_ainpb_down_over_none_v": {
   "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.49121249169111253
+  "value": 0.49115160554647447
  },
  "pin_ainpb_down_tover_chosen_us": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "us",
-  "value": 1709.9656718231327
+  "value": 1710.6486833467216
  },
  "pin_ainpb_down_tover_none_us": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "us",
-  "value": 5180.641857421398
+  "value": 5179.476063066512
  },
  "pin_ainpb_up_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "mA",
-  "value": 8.348584046302676e-06
+  "value": 8.348060021035053e-06
  },
  "pin_ainpb_up_i_none_ma": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "mA",
-  "value": 15.961520373821259
+  "value": 15.964120626449585
  },
  "pin_ainpb_up_over_chosen_v": {
   "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.052668071165680896
+  "value": 0.052666432736441504
  },
  "pin_ainpb_up_over_none_v": {
   "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.5065770097309723
+  "value": 0.5065942283719778
  },
  "pin_ainpb_up_tover_chosen_us": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "us",
-  "value": 988.6391760551543
+  "value": 983.345496071751
  },
  "pin_ainpb_up_tover_none_us": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "us",
-  "value": 1242.600224078736
+  "value": 1241.5626970905653
  },
  "pin_clka_down_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "mA",
-  "value": 8.214174229692617e-06
+  "value": 8.217860170134372e-06
  },
  "pin_clka_down_i_none_ma": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "mA",
-  "value": 13.213740661740303
+  "value": 13.222352601587772
  },
  "pin_clka_down_over_chosen_v": {
   "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.052248944342136394
+  "value": 0.052259844541549694
  },
  "pin_clka_down_over_none_v": {
   "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.4879515998065472
+  "value": 0.48801150992512704
  },
  "pin_clka_down_tover_chosen_us": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "us",
-  "value": 1153.52480586714
+  "value": 1154.106180879577
  },
  "pin_clka_down_tover_none_us": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "us",
-  "value": 1636.309996405766
+  "value": 1644.113277420478
  },
  "pin_clka_up_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
@@ -1792,32 +1792,32 @@
  "pin_clkb_down_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "mA",
-  "value": 8.214174229692617e-06
+  "value": 8.217860170134372e-06
  },
  "pin_clkb_down_i_none_ma": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "mA",
-  "value": 13.213740661740303
+  "value": 13.222352601587772
  },
  "pin_clkb_down_over_chosen_v": {
   "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.052248944342136394
+  "value": 0.052259844541549694
  },
  "pin_clkb_down_over_none_v": {
   "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.4879515998065472
+  "value": 0.48801150992512704
  },
  "pin_clkb_down_tover_chosen_us": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "us",
-  "value": 1153.52480586714
+  "value": 1154.106180879577
  },
  "pin_clkb_down_tover_none_us": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "us",
-  "value": 1636.309996405766
+  "value": 1644.113277420478
  },
  "pin_clkb_up_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
@@ -1852,32 +1852,32 @@
  "pin_mux_down_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "mA",
-  "value": 8.214110280846398e-06
+  "value": 8.217799774001833e-06
  },
  "pin_mux_down_i_none_ma": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "mA",
-  "value": 2.7958049904555082
+  "value": 2.797073218971491
  },
  "pin_mux_down_over_chosen_v": {
   "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.05224873572587968
+  "value": 0.05225966572761537
  },
  "pin_mux_down_over_none_v": {
   "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.395690106600523
+  "value": 0.39570817425847055
  },
  "pin_mux_down_tover_chosen_us": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "us",
-  "value": 1153.52480586714
+  "value": 1154.106180879577
  },
  "pin_mux_down_tover_none_us": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "us",
-  "value": 1636.309996405766
+  "value": 1644.113277420478
  },
  "pin_mux_up_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
@@ -1912,22 +1912,22 @@
  "pin_oea_down_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "mA",
-  "value": 9.255612769265564e-09
+  "value": 9.256606765817299e-09
  },
  "pin_oea_down_i_none_ma": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "mA",
-  "value": 0.17262602341361344
+  "value": 0.17272867262363434
  },
  "pin_oea_down_over_chosen_v": {
   "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": -0.1238006867468357
+  "value": -0.12379786670207976
  },
  "pin_oea_down_over_none_v": {
   "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.3105468384921551
+  "value": 0.31056270077824594
  },
  "pin_oea_down_tover_chosen_us": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
@@ -1937,7 +1937,7 @@
  "pin_oea_down_tover_none_us": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "us",
-  "value": 6161.142306698064
+  "value": 6163.079667232952
  },
  "pin_oea_up_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
@@ -1972,22 +1972,22 @@
  "pin_oeb_down_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "mA",
-  "value": 9.255612769265564e-09
+  "value": 9.256606765817299e-09
  },
  "pin_oeb_down_i_none_ma": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "mA",
-  "value": 0.17262602341361344
+  "value": 0.17272867262363434
  },
  "pin_oeb_down_over_chosen_v": {
   "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": -0.1238006867468357
+  "value": -0.12379786670207976
  },
  "pin_oeb_down_over_none_v": {
   "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.3105468384921551
+  "value": 0.31056270077824594
  },
  "pin_oeb_down_tover_chosen_us": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
@@ -1997,7 +1997,7 @@
  "pin_oeb_down_tover_none_us": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "us",
-  "value": 6161.142306698064
+  "value": 6163.079667232952
  },
  "pin_oeb_up_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
@@ -2032,22 +2032,22 @@
  "pin_shdna_down_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "mA",
-  "value": 9.255612769265564e-09
+  "value": 9.256606765817299e-09
  },
  "pin_shdna_down_i_none_ma": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "mA",
-  "value": 0.17262602341361344
+  "value": 0.17272867262363434
  },
  "pin_shdna_down_over_chosen_v": {
   "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": -0.1238006867468357
+  "value": -0.12379786670207976
  },
  "pin_shdna_down_over_none_v": {
   "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.3105468384921551
+  "value": 0.31056270077824594
  },
  "pin_shdna_down_tover_chosen_us": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
@@ -2057,7 +2057,7 @@
  "pin_shdna_down_tover_none_us": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "us",
-  "value": 6161.142306698064
+  "value": 6163.079667232952
  },
  "pin_shdna_up_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
@@ -2092,22 +2092,22 @@
  "pin_shdnb_down_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "mA",
-  "value": 9.255612769265564e-09
+  "value": 9.256606765817299e-09
  },
  "pin_shdnb_down_i_none_ma": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "mA",
-  "value": 0.17262602341361344
+  "value": 0.17272867262363434
  },
  "pin_shdnb_down_over_chosen_v": {
   "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": -0.1238006867468357
+  "value": -0.12379786670207976
  },
  "pin_shdnb_down_over_none_v": {
   "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
   "unit": "V",
-  "value": 0.3105468384921551
+  "value": 0.31056270077824594
  },
  "pin_shdnb_down_tover_chosen_us": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
@@ -2117,7 +2117,7 @@
  "pin_shdnb_down_tover_none_us": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "us",
-  "value": 6161.142306698064
+  "value": 6163.079667232952
  },
  "pin_shdnb_up_i_chosen_ma": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
@@ -2167,17 +2167,17 @@
  "pon_u17f_u18f_ldof_fall10_1v0_ms": {
   "source": "sim/powerup.json x_pon",
   "unit": "ms",
-  "value": 150.60179376308568
+  "value": 150.6018355547254
  },
  "pon_u17f_u18f_ldof_fall10_1v8_ms": {
   "source": "sim/powerup.json x_pon",
   "unit": "ms",
-  "value": 151.82603184010026
+  "value": 151.82884603065438
  },
  "pon_u17f_u18f_ldof_fall10_3v3d_ms": {
   "source": "sim/powerup.json x_pon",
   "unit": "ms",
-  "value": 150.5460658863116
+  "value": 150.54323031686974
  },
  "pon_u17f_u18f_ldof_order_off_bad": {
   "source": "sim/powerup.json x_pon",
@@ -2187,47 +2187,47 @@
  "pon_u17f_u18f_ldof_ramp_1v0_ms": {
   "source": "sim/powerup.json x_pon",
   "unit": "ms",
-  "value": 2.9029816666472406
+  "value": 2.902981616186018
  },
  "pon_u17f_u18f_ldof_ramp_1v8_ms": {
   "source": "sim/powerup.json x_pon",
   "unit": "ms",
-  "value": 11.181233139870063
+  "value": 11.18123317545497
  },
  "pon_u17f_u18f_ldof_ramp_3v3d_ms": {
   "source": "sim/powerup.json x_pon",
   "unit": "ms",
-  "value": 0.14644815573843317
+  "value": 0.14647293458469335
  },
  "pon_u17f_u18f_ldof_t90_1v0_ms": {
   "source": "sim/powerup.json x_pon",
   "unit": "ms",
-  "value": 3.2642443440598083
+  "value": 3.264225585890727
  },
  "pon_u17f_u18f_ldof_t90_1v8_ms": {
   "source": "sim/powerup.json x_pon",
   "unit": "ms",
-  "value": 34.31093578636904
+  "value": 34.31106072794441
  },
  "pon_u17f_u18f_ldof_t90_3v3d_ms": {
   "source": "sim/powerup.json x_pon",
   "unit": "ms",
-  "value": 56.26124792966979
+  "value": 56.26139759639233
  },
  "pon_u17s_u18s_ldos_fall10_1v0_ms": {
   "source": "sim/powerup.json x_pon",
   "unit": "ms",
-  "value": 152.15137768222775
+  "value": 152.15132053235266
  },
  "pon_u17s_u18s_ldos_fall10_1v8_ms": {
   "source": "sim/powerup.json x_pon",
   "unit": "ms",
-  "value": 155.77943447254574
+  "value": 155.78024081117468
  },
  "pon_u17s_u18s_ldos_fall10_3v3d_ms": {
   "source": "sim/powerup.json x_pon",
   "unit": "ms",
-  "value": 152.94298152846457
+  "value": 152.94268637141835
  },
  "pon_u17s_u18s_ldos_order_off_bad": {
   "source": "sim/powerup.json x_pon",
@@ -2237,57 +2237,57 @@
  "pon_u17s_u18s_ldos_ramp_1v0_ms": {
   "source": "sim/powerup.json x_pon",
   "unit": "ms",
-  "value": 4.898797697716793
+  "value": 4.89879788376908
  },
  "pon_u17s_u18s_ldos_ramp_1v8_ms": {
   "source": "sim/powerup.json x_pon",
   "unit": "ms",
-  "value": 60.80396729387465
+  "value": 60.803966831578286
  },
  "pon_u17s_u18s_ldos_ramp_3v3d_ms": {
   "source": "sim/powerup.json x_pon",
   "unit": "ms",
-  "value": 0.15246238104597865
+  "value": 0.15245601932531372
  },
  "pon_u17s_u18s_ldos_t90_1v0_ms": {
   "source": "sim/powerup.json x_pon",
   "unit": "ms",
-  "value": 5.342243847617755
+  "value": 5.342141045835497
  },
  "pon_u17s_u18s_ldos_t90_1v8_ms": {
   "source": "sim/powerup.json x_pon",
   "unit": "ms",
-  "value": 85.88218069212294
+  "value": 85.88208368843758
  },
  "pon_u17s_u18s_ldos_t90_3v3d_ms": {
   "source": "sim/powerup.json x_pon",
   "unit": "ms",
-  "value": 129.01516782825314
+  "value": 129.0150616176591
  },
  "port_all_analog_down_i_ma": {
   "source": "sim/port.json all: clamp current into U8",
   "unit": "mA",
-  "value": 5.645884204596996e-06
+  "value": 5.650407253199319e-06
  },
  "port_all_analog_down_margin_v": {
   "source": "sim/port.json all: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.04255013056099416
+  "value": -0.042570828273892414
  },
  "port_all_analog_up_i_ma": {
   "source": "sim/port.json all: clamp current into U8",
   "unit": "mA",
-  "value": 6.749462185033856e-12
+  "value": 6.749635403271569e-12
  },
  "port_all_analog_up_margin_v": {
   "source": "sim/port.json all: inside VDD + 0.3 V",
   "unit": "V",
-  "value": 0.29526111150044015
+  "value": 0.29526114868058356
  },
  "port_all_bat_down_ma": {
   "source": "sim/port.json all: BAT54C current",
   "unit": "mA",
-  "value": 21.84421755373478
+  "value": 21.906917914748192
  },
  "port_all_bat_up_ma": {
   "source": "sim/port.json all: BAT54C current",
@@ -2297,12 +2297,12 @@
  "port_all_clock_down_i_ma": {
   "source": "sim/port.json all: clamp current into U8",
   "unit": "mA",
-  "value": 8.128724360290107e-06
+  "value": 8.20362267006658e-06
  },
  "port_all_clock_down_margin_v": {
   "source": "sim/port.json all: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.05197776183485986
+  "value": -0.052214988321065914
  },
  "port_all_clock_up_i_ma": {
   "source": "sim/port.json all: clamp current into U8",
@@ -2317,12 +2317,12 @@
  "port_all_control_down_i_ma": {
   "source": "sim/port.json all: clamp current into U8",
   "unit": "mA",
-  "value": 9.227912704801167e-09
+  "value": 9.251282899469526e-09
  },
  "port_all_control_down_margin_v": {
   "source": "sim/port.json all: inside VDD + 0.3 V",
   "unit": "V",
-  "value": 0.1238793835043907
+  "value": 0.12381297275424002
  },
  "port_all_control_up_i_ma": {
   "source": "sim/port.json all: clamp current into U8",
@@ -2337,22 +2337,22 @@
  "port_all_en_start_hi_ms": {
   "source": "sim/port.json all: 3V3A_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 0.11765044577614292
+  "value": 0.11748081610600458
  },
  "port_all_en_start_lo_ms": {
   "source": "sim/port.json all: 3V3A_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 0.08609892561282484
+  "value": 0.08615122385411933
  },
  "port_all_u50_start_hi_ms": {
   "source": "sim/port.json all: 1V8_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 22.82090777614284
+  "value": 22.821121682294937
  },
  "port_all_u50_start_lo_ms": {
   "source": "sim/port.json all: 1V8_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 19.686779636033723
+  "value": 19.68677401522206
  },
  "port_checks_fail": {
   "source": "sim/port.json",
@@ -2362,42 +2362,42 @@
  "port_chosen_analog_down_i_ma": {
   "source": "sim/port.json chosen: clamp current into U8",
   "unit": "mA",
-  "value": 5.640205635870643e-06
+  "value": 5.640753197866388e-06
  },
  "port_chosen_analog_down_margin_v": {
   "source": "sim/port.json chosen: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.04252408891916276
+  "value": -0.04252658858895303
  },
  "port_chosen_analog_up_i_ma": {
   "source": "sim/port.json chosen: clamp current into U8",
   "unit": "mA",
-  "value": 8.348584046302676e-06
+  "value": 8.351985769650128e-06
  },
  "port_chosen_analog_up_margin_v": {
   "source": "sim/port.json chosen: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.052668071165680896
+  "value": -0.05267859871964903
  },
  "port_chosen_bat_down_ma": {
   "source": "sim/port.json chosen: BAT54C current",
   "unit": "mA",
-  "value": 21.846449002623558
+  "value": 21.9079852104187
  },
  "port_chosen_bat_up_ma": {
   "source": "sim/port.json chosen: BAT54C current",
   "unit": "mA",
-  "value": 22.026823833584785
+  "value": 22.029614076018333
  },
  "port_chosen_clock_down_i_ma": {
   "source": "sim/port.json chosen: clamp current into U8",
   "unit": "mA",
-  "value": 8.13138090194343e-06
+  "value": 8.204901646990947e-06
  },
  "port_chosen_clock_down_margin_v": {
   "source": "sim/port.json chosen: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.05198621824383737
+  "value": -0.052219030261039745
  },
  "port_chosen_clock_up_i_ma": {
   "source": "sim/port.json chosen: clamp current into U8",
@@ -2412,12 +2412,12 @@
  "port_chosen_control_down_i_ma": {
   "source": "sim/port.json chosen: clamp current into U8",
   "unit": "mA",
-  "value": 9.228784403347845e-09
+  "value": 9.251599486503892e-09
  },
  "port_chosen_control_down_margin_v": {
   "source": "sim/port.json chosen: inside VDD + 0.3 V",
   "unit": "V",
-  "value": 0.12387692108750342
+  "value": 0.12381208240985869
  },
  "port_chosen_control_up_i_ma": {
   "source": "sim/port.json chosen: clamp current into U8",
@@ -2432,42 +2432,42 @@
  "port_chosen_en_start_hi_ms": {
   "source": "sim/port.json chosen: 3V3A_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": -0.26068363189320776
+  "value": -0.26068503838858437
  },
  "port_chosen_en_start_lo_ms": {
   "source": "sim/port.json chosen: 3V3A_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": -1.2145590958583354
+  "value": -1.2144913001343967
  },
  "port_chosen_u50_start_hi_ms": {
   "source": "sim/port.json chosen: 1V8_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 23.242499835942095
+  "value": 23.24238242893438
  },
  "port_chosen_u50_start_lo_ms": {
   "source": "sim/port.json chosen: 1V8_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 19.685804963856143
+  "value": 19.68559205821399
  },
  "port_en_analog_down_i_ma": {
   "source": "sim/port.json en: clamp current into U8",
   "unit": "mA",
-  "value": 13.475492596626282
+  "value": 13.478623703122139
  },
  "port_en_analog_down_margin_v": {
   "source": "sim/port.json en: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.48976769745349885
+  "value": -0.48978949412703515
  },
  "port_en_analog_up_i_ma": {
   "source": "sim/port.json en: clamp current into U8",
   "unit": "mA",
-  "value": 6.7714930884754665e-12
+  "value": 6.772013590221554e-12
  },
  "port_en_analog_up_margin_v": {
   "source": "sim/port.json en: inside VDD + 0.3 V",
   "unit": "V",
-  "value": 0.2952462167129852
+  "value": 0.29524581267905886
  },
  "port_en_bat_down_ma": {
   "source": "sim/port.json en: BAT54C current",
@@ -2482,12 +2482,12 @@
  "port_en_clock_down_i_ma": {
   "source": "sim/port.json en: clamp current into U8",
   "unit": "mA",
-  "value": 13.169237412512302
+  "value": 13.188380748033524
  },
  "port_en_clock_down_margin_v": {
   "source": "sim/port.json en: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.4876418270170689
+  "value": -0.48777510672807695
  },
  "port_en_clock_up_i_ma": {
   "source": "sim/port.json en: clamp current into U8",
@@ -2502,12 +2502,12 @@
  "port_en_control_down_i_ma": {
   "source": "sim/port.json en: clamp current into U8",
   "unit": "mA",
-  "value": 0.17209743964485824
+  "value": 0.17232504615094513
  },
  "port_en_control_down_margin_v": {
   "source": "sim/port.json en: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.3104648746550083
+  "value": -0.31050022393465043
  },
  "port_en_control_up_i_ma": {
   "source": "sim/port.json en: clamp current into U8",
@@ -2522,32 +2522,32 @@
  "port_en_en_start_hi_ms": {
   "source": "sim/port.json en: 3V3A_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 0.11761984892562438
+  "value": 0.1175603913469141
  },
  "port_en_en_start_lo_ms": {
   "source": "sim/port.json en: 3V3A_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 0.08609052928060423
+  "value": 0.08607558039409824
  },
  "port_en_f3a_analog_down_i_ma": {
   "source": "sim/port.json en_f3a: clamp current into U8",
   "unit": "mA",
-  "value": 13.198317028582096
+  "value": 13.211051002144814
  },
  "port_en_f3a_analog_down_margin_v": {
   "source": "sim/port.json en_f3a: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.4878442741930485
+  "value": -0.4879328913986683
  },
  "port_en_f3a_analog_up_i_ma": {
   "source": "sim/port.json en_f3a: clamp current into U8",
   "unit": "mA",
-  "value": 6.773054170197256e-12
+  "value": 6.772013590221554e-12
  },
  "port_en_f3a_analog_up_margin_v": {
   "source": "sim/port.json en_f3a: inside VDD + 0.3 V",
   "unit": "V",
-  "value": 0.2952452364232158
+  "value": 0.2952458127081627
  },
  "port_en_f3a_bat_down_ma": {
   "source": "sim/port.json en_f3a: BAT54C current",
@@ -2562,12 +2562,12 @@
  "port_en_f3a_clock_down_i_ma": {
   "source": "sim/port.json en_f3a: clamp current into U8",
   "unit": "mA",
-  "value": 7.487545255571604
+  "value": 7.497476879507303
  },
  "port_en_f3a_clock_down_margin_v": {
   "source": "sim/port.json en_f3a: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.4446289211511612
+  "value": -0.44471287801861764
  },
  "port_en_f3a_clock_up_i_ma": {
   "source": "sim/port.json en_f3a: clamp current into U8",
@@ -2582,12 +2582,12 @@
  "port_en_f3a_control_down_i_ma": {
   "source": "sim/port.json en_f3a: clamp current into U8",
   "unit": "mA",
-  "value": 0.1722342276480049
+  "value": 0.17244828632101417
  },
  "port_en_f3a_control_down_margin_v": {
   "source": "sim/port.json en_f3a: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.31048612371087075
+  "value": -0.31051927879452706
  },
  "port_en_f3a_control_up_i_ma": {
   "source": "sim/port.json en_f3a: clamp current into U8",
@@ -2602,47 +2602,47 @@
  "port_en_f3a_en_start_hi_ms": {
   "source": "sim/port.json en_f3a: 3V3A_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 0.11761984892562438
+  "value": 0.11745318704550067
  },
  "port_en_f3a_en_start_lo_ms": {
   "source": "sim/port.json en_f3a: 3V3A_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 0.08609052928060423
+  "value": 0.08611211968569332
  },
  "port_en_f3a_u50_start_hi_ms": {
   "source": "sim/port.json en_f3a: 1V8_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 22.821221521264803
+  "value": 22.821036978533613
  },
  "port_en_f3a_u50_start_lo_ms": {
   "source": "sim/port.json en_f3a: 1V8_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 19.686735814670566
+  "value": 19.686453540688372
  },
  "port_en_f4e_analog_down_i_ma": {
   "source": "sim/port.json en_f4e: clamp current into U8",
   "unit": "mA",
-  "value": 5.905379740767103e-06
+  "value": 5.904067901241206e-06
  },
  "port_en_f4e_analog_down_margin_v": {
   "source": "sim/port.json en_f4e: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.0437124788761139
+  "value": -0.04370671585202218
  },
  "port_en_f4e_analog_up_i_ma": {
   "source": "sim/port.json en_f4e: clamp current into U8",
   "unit": "mA",
-  "value": 6.750502765009558e-12
+  "value": 6.748941683287768e-12
  },
  "port_en_f4e_analog_up_margin_v": {
   "source": "sim/port.json en_f4e: inside VDD + 0.3 V",
   "unit": "V",
-  "value": 0.29526064326346385
+  "value": 0.2952614972135052
  },
  "port_en_f4e_bat_down_ma": {
   "source": "sim/port.json en_f4e: BAT54C current",
   "unit": "mA",
-  "value": 36.18176653981209
+  "value": 36.194413900375366
  },
  "port_en_f4e_bat_up_ma": {
   "source": "sim/port.json en_f4e: BAT54C current",
@@ -2652,12 +2652,12 @@
  "port_en_f4e_clock_down_i_ma": {
   "source": "sim/port.json en_f4e: clamp current into U8",
   "unit": "mA",
-  "value": 5.6923386893004135e-05
+  "value": 5.701651772938021e-05
  },
  "port_en_f4e_clock_down_margin_v": {
   "source": "sim/port.json en_f4e: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.10232030302286149
+  "value": -0.102362197637558
  },
  "port_en_f4e_clock_up_i_ma": {
   "source": "sim/port.json en_f4e: clamp current into U8",
@@ -2672,12 +2672,12 @@
  "port_en_f4e_control_down_i_ma": {
   "source": "sim/port.json en_f4e: clamp current into U8",
   "unit": "mA",
-  "value": 9.204348221103498e-09
+  "value": 9.207373578845601e-09
  },
  "port_en_f4e_control_down_margin_v": {
   "source": "sim/port.json en_f4e: inside VDD + 0.3 V",
   "unit": "V",
-  "value": 0.12394652813673018
+  "value": 0.12393793016672133
  },
  "port_en_f4e_control_up_i_ma": {
   "source": "sim/port.json en_f4e: clamp current into U8",
@@ -2692,52 +2692,52 @@
  "port_en_f4e_en_start_hi_ms": {
   "source": "sim/port.json en_f4e: 3V3A_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 0.11764906343116266
+  "value": 0.11748081357932882
  },
  "port_en_f4e_en_start_lo_ms": {
   "source": "sim/port.json en_f4e: 3V3A_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 0.08617321847927073
+  "value": 0.08608610427440189
  },
  "port_en_f4e_u50_start_hi_ms": {
   "source": "sim/port.json en_f4e: 1V8_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 22.821082079994376
+  "value": 22.82098929059603
  },
  "port_en_f4e_u50_start_lo_ms": {
   "source": "sim/port.json en_f4e: 1V8_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 19.686779584459817
+  "value": 19.686779212287178
  },
  "port_en_u50_start_hi_ms": {
   "source": "sim/port.json en: 1V8_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 22.821221559217637
+  "value": 22.8210210476182
  },
  "port_en_u50_start_lo_ms": {
   "source": "sim/port.json en: 1V8_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 19.686735726403928
+  "value": 19.686453540688372
  },
  "port_f3a_analog_down_i_ma": {
   "source": "sim/port.json f3a: clamp current into U8",
   "unit": "mA",
-  "value": 13.19620106369257
+  "value": 13.20102158933878
  },
  "port_f3a_analog_down_margin_v": {
   "source": "sim/port.json f3a: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.4878295369446278
+  "value": -0.4878631241619587
  },
  "port_f3a_analog_up_i_ma": {
   "source": "sim/port.json f3a: clamp current into U8",
   "unit": "mA",
-  "value": 15.966704115271568
+  "value": 15.965966507792473
  },
  "port_f3a_analog_up_margin_v": {
   "source": "sim/port.json f3a: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.5066113234963268
+  "value": -0.5066064290469512
  },
  "port_f3a_bat_down_ma": {
   "source": "sim/port.json f3a: BAT54C current",
@@ -2752,12 +2752,12 @@
  "port_f3a_clock_down_i_ma": {
   "source": "sim/port.json f3a: clamp current into U8",
   "unit": "mA",
-  "value": 7.48657900840044
+  "value": 7.496473379433155
  },
  "port_f3a_clock_down_margin_v": {
   "source": "sim/port.json f3a: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.4446207441389561
+  "value": -0.44470438808202745
  },
  "port_f3a_clock_up_i_ma": {
   "source": "sim/port.json f3a: clamp current into U8",
@@ -2772,12 +2772,12 @@
  "port_f3a_control_down_i_ma": {
   "source": "sim/port.json f3a: clamp current into U8",
   "unit": "mA",
-  "value": 0.17221337475348264
+  "value": 0.17240821034647524
  },
  "port_f3a_control_down_margin_v": {
   "source": "sim/port.json f3a: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.3104828901588917
+  "value": -0.310513124614954
  },
  "port_f3a_control_up_i_ma": {
   "source": "sim/port.json f3a: clamp current into U8",
@@ -2792,62 +2792,62 @@
  "port_f3a_en_start_hi_ms": {
   "source": "sim/port.json f3a: 3V3A_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": -0.5252465728506088
+  "value": -0.5253357172198889
  },
  "port_f3a_en_start_lo_ms": {
   "source": "sim/port.json f3a: 3V3A_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": -1.2144740243115546
+  "value": -1.214513557195183
  },
  "port_f3a_u50_start_hi_ms": {
   "source": "sim/port.json f3a: 1V8_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 22.977052572488198
+  "value": 22.97701483854799
  },
  "port_f3a_u50_start_lo_ms": {
   "source": "sim/port.json f3a: 1V8_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 19.685806849932654
+  "value": 19.68580694074624
  },
  "port_f4e_analog_down_i_ma": {
   "source": "sim/port.json f4e: clamp current into U8",
   "unit": "mA",
-  "value": 5.9052589485020235e-06
+  "value": 5.9022142728792915e-06
  },
  "port_f4e_analog_down_margin_v": {
   "source": "sim/port.json f4e: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.043711938709020626
+  "value": -0.04369897283613683
  },
  "port_f4e_analog_up_i_ma": {
   "source": "sim/port.json f4e: clamp current into U8",
   "unit": "mA",
-  "value": 8.34925550918797e-06
+  "value": 8.352640357145447e-06
  },
  "port_f4e_analog_up_margin_v": {
   "source": "sim/port.json f4e: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.052670147782191645
+  "value": -0.05268061643000693
  },
  "port_f4e_bat_down_ma": {
   "source": "sim/port.json f4e: BAT54C current",
   "unit": "mA",
-  "value": 36.190781742334366
+  "value": 36.19570657610893
  },
  "port_f4e_bat_up_ma": {
   "source": "sim/port.json f4e: BAT54C current",
   "unit": "mA",
-  "value": 22.02737331390381
+  "value": 22.030150517821312
  },
  "port_f4e_clock_down_i_ma": {
   "source": "sim/port.json f4e: clamp current into U8",
   "unit": "mA",
-  "value": 5.698928262631853e-05
+  "value": 5.70259715004795e-05
  },
  "port_f4e_clock_down_margin_v": {
   "source": "sim/port.json f4e: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.10235018357634545
+  "value": -0.10236650034785272
  },
  "port_f4e_clock_up_i_ma": {
   "source": "sim/port.json f4e: clamp current into U8",
@@ -2862,12 +2862,12 @@
  "port_f4e_control_down_i_ma": {
   "source": "sim/port.json f4e: clamp current into U8",
   "unit": "mA",
-  "value": 9.206513156001517e-09
+  "value": 9.207690165879967e-09
  },
  "port_f4e_control_down_margin_v": {
   "source": "sim/port.json f4e: inside VDD + 0.3 V",
   "unit": "V",
-  "value": 0.12394037023186683
+  "value": 0.1239370323717594
  },
  "port_f4e_control_up_i_ma": {
   "source": "sim/port.json f4e: clamp current into U8",
@@ -2882,42 +2882,42 @@
  "port_f4e_en_start_hi_ms": {
   "source": "sim/port.json f4e: 3V3A_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": -0.2606837811638627
+  "value": -0.2606931984790051
  },
  "port_f4e_en_start_lo_ms": {
   "source": "sim/port.json f4e: 3V3A_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": -1.214483691677811
+  "value": -1.2144375303650525
  },
  "port_f4e_u50_start_hi_ms": {
   "source": "sim/port.json f4e: 1V8_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 23.242428859625928
+  "value": 23.242476824178826
  },
  "port_f4e_u50_start_lo_ms": {
   "source": "sim/port.json f4e: 1V8_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 19.685966372817838
+  "value": 19.68580462731183
  },
  "port_none_analog_down_i_ma": {
   "source": "sim/port.json none: clamp current into U8",
   "unit": "mA",
-  "value": 13.467392884194851
+  "value": 13.476382941007614
  },
  "port_none_analog_down_margin_v": {
   "source": "sim/port.json none: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.4897116839885712
+  "value": -0.4897739727050066
  },
  "port_none_analog_up_i_ma": {
   "source": "sim/port.json none: clamp current into U8",
   "unit": "mA",
-  "value": 15.966704115271568
+  "value": 15.965966507792473
  },
  "port_none_analog_up_margin_v": {
   "source": "sim/port.json none: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.5066113234963268
+  "value": -0.5066064290469512
  },
  "port_none_bat_down_ma": {
   "source": "sim/port.json none: BAT54C current",
@@ -2932,12 +2932,12 @@
  "port_none_clock_down_i_ma": {
   "source": "sim/port.json none: clamp current into U8",
   "unit": "mA",
-  "value": 13.175415806472301
+  "value": 13.188078068196774
  },
  "port_none_clock_down_margin_v": {
   "source": "sim/port.json none: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.4876848764717579
+  "value": -0.4877730205655098
  },
  "port_none_clock_up_i_ma": {
   "source": "sim/port.json none: clamp current into U8",
@@ -2952,12 +2952,12 @@
  "port_none_control_down_i_ma": {
   "source": "sim/port.json none: clamp current into U8",
   "unit": "mA",
-  "value": 0.17217089771293104
+  "value": 0.1723213936202228
  },
  "port_none_control_down_margin_v": {
   "source": "sim/port.json none: inside VDD + 0.3 V",
   "unit": "V",
-  "value": -0.3104762740433216
+  "value": -0.3104996278882027
  },
  "port_none_control_up_i_ma": {
   "source": "sim/port.json none: clamp current into U8",
@@ -2972,22 +2972,22 @@
  "port_none_en_start_hi_ms": {
   "source": "sim/port.json none: 3V3A_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": -0.5252465728506088
+  "value": -0.5253357172198889
  },
  "port_none_en_start_lo_ms": {
   "source": "sim/port.json none: 3V3A_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": -1.2144740243115546
+  "value": -1.214513557195183
  },
  "port_none_u50_start_hi_ms": {
   "source": "sim/port.json none: 1V8_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 22.977268010492516
+  "value": 22.97701483854799
  },
  "port_none_u50_start_lo_ms": {
   "source": "sim/port.json none: 1V8_start_minus_3V0_vil_ms",
   "unit": "ms",
-  "value": 19.685806849932654
+  "value": 19.68580694074624
  },
  "powerup_checks_fail": {
   "source": "sim/powerup.json",
@@ -2997,12 +2997,12 @@
  "ramp_1v0_chosen_hi_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "ms",
-  "value": 4.844022864792659
+  "value": 4.844022866650744
  },
  "ramp_1v0_chosen_lo_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "ms",
-  "value": 2.8704876195351146
+  "value": 2.870487618033959
  },
  "ramp_1v0_chosen_ok": {
   "source": "sim/powerup.json main, fix chosen (48 cases); DS181 Table 7 0.2 to 50 ms",
@@ -3012,12 +3012,12 @@
  "ramp_1v0_none_hi_ms": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
-  "value": 4.84402282917645
+  "value": 4.844022831657561
  },
  "ramp_1v0_none_lo_ms": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
-  "value": 2.870487619652737
+  "value": 2.8704876182609342
  },
  "ramp_1v0_none_ok": {
   "source": "sim/powerup.json main, fix none (48 cases); DS181 Table 7 0.2 to 50 ms",
@@ -3027,12 +3027,12 @@
  "ramp_1v8_chosen_hi_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "ms",
-  "value": 60.77915571995437
+  "value": 60.77915651990456
  },
  "ramp_1v8_chosen_lo_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "ms",
-  "value": 11.178308199747743
+  "value": 11.178308196926288
  },
  "ramp_1v8_chosen_ok": {
   "source": "sim/powerup.json main, fix chosen (48 cases); DS181 Table 7 0.2 to 50 ms",
@@ -3042,17 +3042,17 @@
  "ramp_1v8_chosen_over_pct": {
   "source": "sim/powerup.json main, fix chosen (48 cases); against 50 ms",
   "unit": "%",
-  "value": 21.55831143990874
+  "value": 21.55831303980913
  },
  "ramp_1v8_none_hi_ms": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
-  "value": 60.77915575087371
+  "value": 60.77915542054481
  },
  "ramp_1v8_none_lo_ms": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
-  "value": 11.178308281761272
+  "value": 11.178308272623497
  },
  "ramp_1v8_none_ok": {
   "source": "sim/powerup.json main, fix none (48 cases); DS181 Table 7 0.2 to 50 ms",
@@ -3062,17 +3062,17 @@
  "ramp_1v8_none_over_pct": {
   "source": "sim/powerup.json main, fix none (48 cases); against 50 ms",
   "unit": "%",
-  "value": 21.55831150174743
+  "value": 21.55831084108961
  },
  "ramp_3v3d_chosen_hi_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "ms",
-  "value": 0.14943169332048
+  "value": 0.14943195250626218
  },
  "ramp_3v3d_chosen_lo_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "ms",
-  "value": 0.1429369651549024
+  "value": 0.14293729702991698
  },
  "ramp_3v3d_chosen_ok": {
   "source": "sim/powerup.json main, fix chosen (48 cases); DS181 Table 7 0.2 to 50 ms",
@@ -3127,12 +3127,12 @@
  "ramp_3v3d_none_hi_ms": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
-  "value": 0.1493599657783875
+  "value": 0.14935799213557743
  },
  "ramp_3v3d_none_lo_ms": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
-  "value": 0.1429352684758527
+  "value": 0.14291509840402483
  },
  "ramp_3v3d_none_ok": {
   "source": "sim/powerup.json main, fix none (48 cases); DS181 Table 7 0.2 to 50 ms",
@@ -3167,7 +3167,7 @@
  "run_wall_s": {
   "source": "sim/powerup.json run: wall time of the last powerup.py run",
   "unit": "s",
-  "value": 255.1720633506775
+  "value": 283.3364200592041
  },
  "sup_hys_max_pct": {
   "source": "seqdata.TPS38_HYS: TPS3808 p.6, maximum",
@@ -3207,62 +3207,62 @@
  "t90_1v0_chosen_hi_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "ms",
-  "value": 5.286911927823771
+  "value": 5.286809126071432
  },
  "t90_1v0_chosen_lo_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "ms",
-  "value": 3.231431966221661
+  "value": 3.231413257876452
  },
  "t90_1v0_none_hi_ms": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
-  "value": 5.2869119279482915
+  "value": 5.286809126994009
  },
  "t90_1v0_none_lo_ms": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
-  "value": 3.231431947250879
+  "value": 3.2314132390470682
  },
  "t90_1v8_chosen_hi_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "ms",
-  "value": 93.94340296069329
+  "value": 93.94330106586179
  },
  "t90_1v8_chosen_lo_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "ms",
-  "value": 26.21270223246778
+  "value": 26.212540209059302
  },
  "t90_1v8_none_hi_ms": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
-  "value": 93.94339231374109
+  "value": 93.94329629139912
  },
  "t90_1v8_none_lo_ms": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
-  "value": 26.21270191466568
+  "value": 26.212435246781656
  },
  "t90_3v3d_chosen_hi_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "ms",
-  "value": 128.89088127997522
+  "value": 128.8907783978213
  },
  "t90_3v3d_chosen_lo_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "ms",
-  "value": 39.017799933925474
+  "value": 39.01763793600066
  },
  "t90_3v3d_none_hi_ms": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
-  "value": 128.8908029104084
+  "value": 128.89070301516225
  },
  "t90_3v3d_none_lo_ms": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
-  "value": 39.01783584846136
+  "value": 39.01744539994147
  },
  "tm_wall_uvlo_min_ms": {
   "source": "timing.wall_off",
@@ -3327,27 +3327,27 @@
  "u39_back_v": {
   "source": "sim/uncovered.json: 3V0 inside 3V8 + 0.3 V",
   "unit": "V",
-  "value": 0.29999999999986077
+  "value": 0.29999999999993526
  },
  "u50_release_chosen_hi_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "ms",
-  "value": 28.02000096750025
+  "value": 28.02000106549777
  },
  "u50_release_chosen_lo_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "ms",
-  "value": 12.019555708550254
+  "value": 12.01961552860037
  },
  "u50_release_none_hi_ms": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
-  "value": 28.02000108453328
+  "value": 28.020000969013584
  },
  "u50_release_none_lo_ms": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
-  "value": 12.019686961360064
+  "value": 12.019566512218333
  },
  "u51_iadj_shift_mv": {
   "source": "the U51 margin with the ADJ current zero minus with it: the model's uncertainty",
@@ -3392,12 +3392,12 @@
  "u51_release_chosen_hi_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "ms",
-  "value": 28.01993040837975
+  "value": 28.019930408377583
  },
  "u51_release_chosen_lo_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "ms",
-  "value": 12.019598933070633
+  "value": 12.019598933087511
  },
  "u51_release_max_v": {
   "source": "ti-tps3808-datasheet p.3 (VIT 1.67 V), p.6 (+-1.5 %, VHYS 2.5 % max)",
@@ -3407,12 +3407,12 @@
  "u51_release_none_hi_ms": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
-  "value": 28.0199304083713
+  "value": 28.01993040838378
  },
  "u51_release_none_lo_ms": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "ms",
-  "value": 12.019598354578974
+  "value": 12.01959893292825
  },
  "usb_i_ma": {
   "source": "uncovered.hand usb: the most that could reach 3V3D",
@@ -3467,12 +3467,12 @@
  "vcco_minus_vccaux_max_chosen_v": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
   "unit": "V",
-  "value": 1.60695481300354
+  "value": 1.6069546937942505
  },
  "vcco_minus_vccaux_max_none_v": {
   "source": "sim/powerup.json main, fix none (48 cases)",
   "unit": "V",
-  "value": 1.6069637537002563
+  "value": 1.606963872909546
  },
  "vcco_vccaux_above_chosen_ms": {
   "source": "sim/powerup.json main, fix chosen (48 cases)",
@@ -3487,22 +3487,22 @@
  "vdd_up_max_v": {
   "source": "sim/uncovered.json worst",
   "unit": "V",
-  "value": 2.999425049087222
+  "value": 2.9995452165985625
  },
  "vfmin_u17s_u18s_ldos_b_fall10_1v0_ms": {
   "source": "sim/powerup.json x_vfmin",
   "unit": "ms",
-  "value": 154.3145612791296
+  "value": 154.31393464139296
  },
  "vfmin_u17s_u18s_ldos_b_fall10_1v8_ms": {
   "source": "sim/powerup.json x_vfmin",
   "unit": "ms",
-  "value": 158.15043236801867
+  "value": 158.15046208823856
  },
  "vfmin_u17s_u18s_ldos_b_fall10_3v3d_ms": {
   "source": "sim/powerup.json x_vfmin",
   "unit": "ms",
-  "value": 157.306227561062
+  "value": 157.311781320222
  },
  "vfmin_u17s_u18s_ldos_b_order_off_bad": {
   "source": "sim/powerup.json x_vfmin",
@@ -3512,42 +3512,42 @@
  "vfmin_u17s_u18s_ldos_b_ramp_1v0_ms": {
   "source": "sim/powerup.json x_vfmin",
   "unit": "ms",
-  "value": 4.8439643040844444
+  "value": 4.843964651815976
  },
  "vfmin_u17s_u18s_ldos_b_ramp_1v8_ms": {
   "source": "sim/powerup.json x_vfmin",
   "unit": "ms",
-  "value": 17.119872308629024
+  "value": 17.11987191582312
  },
  "vfmin_u17s_u18s_ldos_b_ramp_3v3d_ms": {
   "source": "sim/powerup.json x_vfmin",
   "unit": "ms",
-  "value": 0.1493224167643632
+  "value": 0.14932243043050164
  },
  "vfmin_u17s_u18s_ldos_b_t90_1v0_ms": {
   "source": "sim/powerup.json x_vfmin",
   "unit": "ms",
-  "value": 5.28691170549941
+  "value": 5.286809017248105
  },
  "vfmin_u17s_u18s_ldos_b_t90_1v8_ms": {
   "source": "sim/powerup.json x_vfmin",
   "unit": "ms",
-  "value": 42.146193358482996
+  "value": 42.14624991781768
  },
  "vfmin_u17s_u18s_ldos_b_t90_3v3d_ms": {
   "source": "sim/powerup.json x_vfmin",
   "unit": "ms",
-  "value": 68.78138024928859
+  "value": 68.78143425656992
  },
  "vfmin_u17s_u18s_ldos_fall10_1v0_ms": {
   "source": "sim/powerup.json x_vfmin",
   "unit": "ms",
-  "value": 154.50666498887492
+  "value": 154.50619516462316
  },
  "vfmin_u17s_u18s_ldos_fall10_1v8_ms": {
   "source": "sim/powerup.json x_vfmin",
   "unit": "ms",
-  "value": 158.2277999487223
+  "value": 158.23029434707257
  },
  "vfmin_u17s_u18s_ldos_fall10_3v3d_ms": {
   "source": "sim/powerup.json x_vfmin; never up, so no fall (the stored time is the removal instant)",
@@ -3562,12 +3562,12 @@
  "vfmin_u17s_u18s_ldos_ramp_1v0_ms": {
   "source": "sim/powerup.json x_vfmin",
   "unit": "ms",
-  "value": 4.8439643040844444
+  "value": 4.843964651815976
  },
  "vfmin_u17s_u18s_ldos_ramp_1v8_ms": {
   "source": "sim/powerup.json x_vfmin",
   "unit": "ms",
-  "value": 17.119872308629024
+  "value": 17.11987191582312
  },
  "vfmin_u17s_u18s_ldos_ramp_3v3d_ms": {
   "source": "sim/powerup.json x_vfmin",
@@ -3577,12 +3577,12 @@
  "vfmin_u17s_u18s_ldos_t90_1v0_ms": {
   "source": "sim/powerup.json x_vfmin",
   "unit": "ms",
-  "value": 5.28691170549941
+  "value": 5.286809017248105
  },
  "vfmin_u17s_u18s_ldos_t90_1v8_ms": {
   "source": "sim/powerup.json x_vfmin",
   "unit": "ms",
-  "value": 42.146193358482996
+  "value": 42.14624991781768
  },
  "vfmin_u17s_u18s_ldos_t90_3v3d_ms": {
   "source": "sim/powerup.json x_vfmin",
@@ -3602,17 +3602,17 @@
  "wall_u17f_u18f_ldof_fall10_1v0_ms": {
   "source": "sim/powerup.json x_wall",
   "unit": "ms",
-  "value": 169.04504731542718
+  "value": 169.043353761438
  },
  "wall_u17f_u18f_ldof_fall10_1v8_ms": {
   "source": "sim/powerup.json x_wall",
   "unit": "ms",
-  "value": 170.14537887265456
+  "value": 170.14376755893034
  },
  "wall_u17f_u18f_ldof_fall10_3v3d_ms": {
   "source": "sim/powerup.json x_wall",
   "unit": "ms",
-  "value": 168.865525091573
+  "value": 168.86377471835692
  },
  "wall_u17f_u18f_ldof_order_off_bad": {
   "source": "sim/powerup.json x_wall",
@@ -3622,47 +3622,47 @@
  "wall_u17f_u18f_ldof_ramp_1v0_ms": {
   "source": "sim/powerup.json x_wall",
   "unit": "ms",
-  "value": 2.8704874409930565
+  "value": 2.870487671688313
  },
  "wall_u17f_u18f_ldof_ramp_1v8_ms": {
   "source": "sim/powerup.json x_wall",
   "unit": "ms",
-  "value": 11.178906296708366
+  "value": 11.178906300042794
  },
  "wall_u17f_u18f_ldof_ramp_3v3d_ms": {
   "source": "sim/powerup.json x_wall",
   "unit": "ms",
-  "value": 0.1430406290109687
+  "value": 0.14304084767793057
  },
  "wall_u17f_u18f_ldof_t90_1v0_ms": {
   "source": "sim/powerup.json x_wall",
   "unit": "ms",
-  "value": 3.2824006663371303
+  "value": 3.2823839888388413
  },
  "wall_u17f_u18f_ldof_t90_1v8_ms": {
   "source": "sim/powerup.json x_wall",
   "unit": "ms",
-  "value": 34.32903856111419
+  "value": 34.328878788936095
  },
  "wall_u17f_u18f_ldof_t90_3v3d_ms": {
   "source": "sim/powerup.json x_wall",
   "unit": "ms",
-  "value": 56.275027589739345
+  "value": 56.27486804898228
  },
  "wall_u17s_u18s_ldos_fall10_1v0_ms": {
   "source": "sim/powerup.json x_wall",
   "unit": "ms",
-  "value": 173.44129803038294
+  "value": 173.44031531344473
  },
  "wall_u17s_u18s_ldos_fall10_1v8_ms": {
   "source": "sim/powerup.json x_wall",
   "unit": "ms",
-  "value": 176.9359706284965
+  "value": 176.93498767727422
  },
  "wall_u17s_u18s_ldos_fall10_3v3d_ms": {
   "source": "sim/powerup.json x_wall",
   "unit": "ms",
-  "value": 176.28926667051863
+  "value": 176.28828396153855
  },
  "wall_u17s_u18s_ldos_order_off_bad": {
   "source": "sim/powerup.json x_wall",
@@ -3672,32 +3672,32 @@
  "wall_u17s_u18s_ldos_ramp_1v0_ms": {
   "source": "sim/powerup.json x_wall",
   "unit": "ms",
-  "value": 4.843961138918181
+  "value": 4.843961134399504
  },
  "wall_u17s_u18s_ldos_ramp_1v8_ms": {
   "source": "sim/powerup.json x_wall",
   "unit": "ms",
-  "value": 60.77913849137151
+  "value": 60.77915075265391
  },
  "wall_u17s_u18s_ldos_ramp_3v3d_ms": {
   "source": "sim/powerup.json x_wall",
   "unit": "ms",
-  "value": 0.14934720549413782
+  "value": 0.14935614832441502
  },
  "wall_u17s_u18s_ldos_t90_1v0_ms": {
   "source": "sim/powerup.json x_wall",
   "unit": "ms",
-  "value": 5.337885637571126
+  "value": 5.337789750741559
  },
  "wall_u17s_u18s_ldos_t90_1v8_ms": {
   "source": "sim/powerup.json x_wall",
   "unit": "ms",
-  "value": 85.85659403741091
+  "value": 85.85651023889525
  },
  "wall_u17s_u18s_ldos_t90_3v3d_ms": {
   "source": "sim/powerup.json x_wall",
   "unit": "ms",
-  "value": 128.94177237744105
+  "value": 128.94168527677567
  },
  "worst_adj_case": {
   "source": "sim/powerup.json main, fix none: the case at the worst end",
@@ -3727,17 +3727,17 @@
  "worst_pin_up_case": {
   "source": "sim/powerup.json main, fix none: the case at the worst end",
   "unit": "",
-  "value": "u17f_u18s_ldof_if0_ti_none"
+  "value": "u17s_u18s_ldof_if0_ti_none"
  },
  "worst_ramp_1v0_hi_case": {
   "source": "sim/powerup.json main, fix none: the case at the worst end",
   "unit": "",
-  "value": "u17s_u18f_ldof_iffs_ti_none"
+  "value": "u17s_u18f_ldof_iffs_nosink_none"
  },
  "worst_ramp_1v8_hi_case": {
   "source": "sim/powerup.json main, fix none: the case at the worst end",
   "unit": "",
-  "value": "u17f_u18f_ldos_iffs_nosink_none"
+  "value": "u17f_u18s_ldos_iffs_ti_none"
  },
  "worst_ramp_1v8_lo_case": {
   "source": "sim/powerup.json main, fix none: the case at the worst end",

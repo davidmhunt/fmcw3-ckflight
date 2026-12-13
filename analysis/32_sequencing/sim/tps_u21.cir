@@ -1,13 +1,16 @@
-* ana-02 step 2: TPS7A4901 alone
-.subckt TPS7A49 in out params: vset=10.07 tau=3.35m vinmin=3 vdo=0.333 ilim=0.309 gm=10
+* ana-02 step 2: TPS7A4901 alone with R306, R307 and C309
+.subckt TPS7A49 in out fb params: vset=10.07 vfb=1.185 tau=3.35m vinmin=3 vdo=0.333 ilim=0.309 gm=10
 Cr r 0 1u
 Bq 0 r I=limit((V(in)-vinmin)*10,0,1)*max(1-V(r),0)*1u/{tau}-limit((vinmin-V(in))*10,0,1)*V(r)/1
-Etgt tgt 0 VALUE={vset*min(V(r),1)}
-Bo in out I=limit({gm}*(V(tgt)-V(out)),0,{ilim})*limit((V(in)-vdo-V(out))/20m,0,1)
+Etgt tgt 0 VALUE={vfb*min(V(r),1)}
+Bo in out I=limit({gm*vset/vfb}*(V(tgt)-V(fb)),0,{ilim})*limit((V(in)-vdo-V(out))/20m,0,1)
 .ends
 
 Vin vin 0 PWL(0 0 1m 12)
-XU21 vin out TPS7A49 PARAMS: vset=10.0725 tau=3.35014m vinmin=3 vdo=0.333 ilim=0.309
+XU21 vin out fb TPS7A49 PARAMS: vset=10.0725 vfb=1.185 tau=3.35014m vinmin=3 vdo=0.333 ilim=0.309
+R306 out fb 150000
+R307 fb 0 20000
+C309 out fb 1e-08
 Cout out 0 2.36u
 Rload out 0 6067.77
 .options plotwinsize=0 gmin=1e-12 abstol=1e-10 method=gear

@@ -542,9 +542,16 @@ def build() -> dict:
                        "sheet_fig20_err_ms": TPS_FIG20_ERR_MS, "fit_tau_ms": f20["tau_ms"], "fit_ramp_ms": f20["ramp_model_ms"],
                        "fit_rms_v": f20["rms_v"], "sheet_eq1_tss_ms": D.TPS_TSS_PER_NF_MS * f20["cnr_nf"],
                        "c95_nf": INP["tps"]["css"]["typ_f"] * 1e9, "tree_tau_ms": {k: x * 1e3 for k, x in INP["tps"]["tau_s"].items()}}
+        # Figure 20 is drawn with FB on OUT (VOUT 1.2 V), no divider and no feed-forward capacitor: it is compared with the model
+        # at those conditions (startup.tps_fig20_text, sim/startup.json#tps_fig20), as the absolute difference of the 10 to 90 %
+        # times (two readings of +-0.3 ms). The board's 10V has R306, R307 and C309 (10 nF across R306), which lag it: the tree
+        # is compared with analysis 31's U21 model, which has them too (ana-02 audit review fix, 2026-12-13).
+        mf = ST.get("tps_fig20", {})
+        anch["u21"]["model_fig20_ramp_ms"] = mf.get("ramp_10_90_ms")
+        anch["u21"]["model_fig20_minus_sheet_ms"] = (abs(mf["ramp_10_90_ms"] - anch["u21"]["sheet_fig20_ramp_10_90_ms"])
+                                                     if mf else None)
+        anch["u21"]["tree_minus_model31_ms"] = abs(anch["u21"]["tree_ramp_ms"]["typ"] - anch["u21"]["model31_ramp_ms"]["typ"])
         anch["u21"]["tree_over_sheet"] = anch["u21"]["tree_ramp_ms"]["typ"] / anch["u21"]["sheet_fig20_ramp_10_90_ms"]
-        # the typical model against the figure, as the absolute difference of the 10 to 90 % times (two readings of +-0.3 ms)
-        anch["u21"]["tree_minus_sheet_ms"] = abs(anch["u21"]["tree_ramp_ms"]["typ"] - anch["u21"]["sheet_fig20_ramp_10_90_ms"])
         anch["u21"]["model31_minus_sheet_ms"] = abs(anch["u21"]["model31_ramp_ms"]["typ"] - anch["u21"]["sheet_fig20_ramp_10_90_ms"])
         anch["u23_fig24"] = {k: ST.get("fig24", {}).get(k) for k in ("t90_model_ms", "t90_fig_ms", "rms_v")} if "fig24" in ST else {}
     # ---- the existing headline facts, carried with their source ------------------------------------------------------------------

@@ -427,13 +427,27 @@ Spg2 x 0 in 0 SWV
 .model DADJ D(Is=1e-14 N=1 Rs=5 Cjo=0)
 """ % P.PG_RON
 
-TPS7A49 = """.subckt TPS7A49 in out params: vset=10.07 tau=3.35m vinmin=3 vdo=0.333 ilim=0.309 gm=10
+# The TPS7A4901 regulates its FB pin to the NR/SS reference (vfb x the normalised reference r); the divider R306 / R307 and
+# the feed-forward capacitor C309 (across R306) are board parts outside the subcircuit (ana-02 audit review fix: C309 was
+# left out until 2026-12-13). The transconductance is gm x vset / vfb at FB, so the loop gain at OUT is gm whatever the divider.
+TPS7A49 = """.subckt TPS7A49 in out fb params: vset=10.07 vfb=1.185 tau=3.35m vinmin=3 vdo=0.333 ilim=0.309 gm=10
 Cr r 0 1u
 Bq 0 r I=limit((V(in)-vinmin)*10,0,1)*max(1-V(r),0)*1u/{tau}-limit((vinmin-V(in))*10,0,1)*V(r)/1
-Etgt tgt 0 VALUE={vset*min(V(r),1)}
-Bo in out I=limit({gm}*(V(tgt)-V(out)),0,{ilim})*limit((V(in)-vdo-V(out))/20m,0,1)
+Etgt tgt 0 VALUE={vfb*min(V(r),1)}
+Bo in out I=limit({gm*vset/vfb}*(V(tgt)-V(fb)),0,{ilim})*limit((V(in)-vdo-V(out))/20m,0,1)
 .ends
 """
+
+
+def tps_lines(tp: dict, corner: str, vin: str, out: str, fb: str) -> list:
+    """U21 with its divider and feed-forward capacitor at a corner (fast / typ / slow): the reference's tau from C95 and C309
+    at the same end of their range (min / typ / max), R306 and R307 nominal (the set point is not what the start-up checks)."""
+    cff = tp["cff"][{"fast": "min_f", "typ": "typ_f", "slow": "max_f"}[corner]]
+    return ["XU21 %s %s %s TPS7A49 PARAMS: vset=%g vfb=%g tau=%gm vinmin=%g vdo=%g ilim=%g" % (
+                vin, out, fb, tp["vout_typ_v"], VFB_TPS, tp["tau_s"][corner] * 1e3, VIN_MIN_TPS, VDO_TPS[0], ILIM_TPS),
+            "%s %s %s %.6g" % (TPS_PARTS["top"], out, fb, tp["top"]["ohm"]),
+            "%s %s 0 %.6g" % (TPS_PARTS["bot"], fb, tp["bot"]["ohm"]),
+            "%s %s %s %.6g" % (TPS_PARTS["cff"], out, fb, cff)]
 
 
 def ldo_adj_lines(reg: str, rec: dict, corner: str, fit: dict, p: dict, vin: str, en: str, out: str, pg: str,
@@ -501,16 +515,31 @@ def board_ldo_text(inp: dict, fit: dict, reg: str, corner: str) -> str:
 
 
 def tps_bench_text(inp: dict, corner: str) -> str:
-    """U21 (TPS7A4901) alone: 12 V rising in 1 ms, the output follows the NR/SS reference (exponential, tau fitted to
-    Figure 20 and scaled with C95)."""
+    """U21 (TPS7A4901) alone: 12 V rising in 1 ms, FB follows the NR/SS reference (exponential, tau fitted to Figure 20 and
+    scaled with C95) through the board's R306, R307 and C309."""
     tp = inp["tps"]
     cout = inp["rails"]["10V"]["uF"]["typ"]
-    return "\n".join(["* ana-02 step 2: TPS7A4901 alone", TPS7A49, "Vin vin 0 PWL(0 0 1m 12)",
-                      "XU21 vin out TPS7A49 PARAMS: vset=%g tau=%gm vinmin=%g vdo=%g ilim=%g" % (
-                          tp["vout_typ_v"], tp["tau_s"][corner] * 1e3, VIN_MIN_TPS, VDO_TPS[0], ILIM_TPS),
-                      "Cout out 0 %gu" % cout, "Rload out 0 %g" % (tp["vout_typ_v"] / 1.66e-3),
+    return "\n".join(["* ana-02 step 2: TPS7A4901 alone with R306, R307 and C309", TPS7A49, "Vin vin 0 PWL(0 0 1m 12)"]
+                     + tps_lines(tp, corner, "vin", "out", "fb") +
+                     ["Cout out 0 %gu" % cout, "Rload out 0 %g" % (tp["vout_typ_v"] / 1.66e-3),
                       ".options plotwinsize=0 gmin=1e-12 abstol=1e-10 method=gear", ".save V(out)",
                       ".tran 0 %gm 0 20u" % (tp["tau_s"][corner] * 1e3 * 8 + 5), ".end", ""])
+
+
+def tps_fig20_text(inp: dict) -> str:
+    """The model at Figure 20's own conditions (p10: CNR/SS 10 nF, VIN 3 V, VOUT = VFB with FB on OUT, no divider and no
+    feed-forward capacitor, 100 mA, COUT 10 uF): what the figure can be compared with (the board's 10V cannot: it has C309)."""
+    f = D.TPS_FIG20
+    tau = tau_tps(f["cnr_nf"])
+    return "\n".join(["* ana-02 audit: TPS7A4901 at Figure 20's conditions (FB on OUT, no divider, no C309)", TPS7A49,
+                      "Vin vin 0 PWL(0 0 10u 3)",
+                      # the figure is drawn at VIN 3 V, the bottom of the operating range (the model's vinmin): the
+                      # input gate is set below it here so the reference ramps as the figure shows it does
+                      "XU21 vin out out TPS7A49 PARAMS: vset=%g vfb=%g tau=%gm vinmin=%g vdo=%g ilim=%g" % (
+                          VFB_TPS, VFB_TPS, tau * 1e3, 1.5, VDO_TPS[0], ILIM_TPS),
+                      "Cout out 0 10u", "Rload out 0 %g" % (VFB_TPS / 0.1),
+                      ".options plotwinsize=0 gmin=1e-12 abstol=1e-10 method=gear", ".save V(out)",
+                      ".tran 0 %gm 0 20u" % (tau * 1e3 * 8), ".end", ""])
 
 
 def fig_rec(cb: float) -> dict:
@@ -565,6 +594,13 @@ def sim_main(jobs: int) -> int:
                         "t10_ms": t10 * 1e3, "t90_ms": t90 * 1e3,
                         "ramp_10_90_ms": (t90 - t10) * 1e3, "v_end": float(y[-1])}
     res["tps"] = dict(simcache.pmap(one_tps, ("fast", "typ", "slow"), jobs))
+    # the model at Figure 20's conditions (FB on OUT, no C309): the comparison with the figure (ana-02 audit review fix)
+    r = simcache.run(tps_fig20_text(inp), ["V(out)"])
+    t, y = np.abs(np.array(r["t"], dtype=float)), np.array(r["V(out)"], dtype=float)
+    # 10 and 90 % of the settled output, as the figure is read (the 100 mA load leaves the model's loop 10 mV low)
+    t10, t90 = P.first_cross(t, y, 0.1 * float(y[-1])), P.first_cross(t, y, 0.9 * float(y[-1]))
+    res["tps_fig20"] = {"t10_ms": t10 * 1e3, "t90_ms": t90 * 1e3, "ramp_10_90_ms": (t90 - t10) * 1e3, "v_end": float(y[-1]),
+                        "tau_ms": tau_tps(D.TPS_FIG20["cnr_nf"]) * 1e3}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(res, separators=(",", ":"), default=float))
     f = res["fig24"]
@@ -572,7 +608,8 @@ def sim_main(jobs: int) -> int:
         res["fig23"]["t90_ms"], f["t90_ms"], f["t90_hand_ms"], f["t90_figure_ms"], f["rms_vs_figure_v"]))
     for reg, d in res["board"].items():
         print(reg, {k: (round(x["t90_ms"], 2), round(x["t90_hand_ms"], 2)) for k, x in d.items()})
-    print("U21", {k: (round(x["ramp_10_90_ms"], 2), round(math.log(9.0) * x["tau_hand_ms"], 2)) for k, x in res["tps"].items()})
+    print("U21", {k: (round(x["ramp_10_90_ms"], 2), round(math.log(9.0) * x["tau_hand_ms"], 2)) for k, x in res["tps"].items()},
+          "at Figure 20's conditions %.2f ms" % res["tps_fig20"]["ramp_10_90_ms"])
     print("wrote", OUT.relative_to(ROOT) if OUT.is_relative_to(ROOT) else OUT)
     return 0
 

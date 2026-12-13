@@ -47,11 +47,11 @@ Spg2 x 0 in 0 SWV
 .ends
 .model DADJ D(Is=1e-14 N=1 Rs=5 Cjo=0)
 
-.subckt TPS7A49 in out params: vset=10.07 tau=3.35m vinmin=3 vdo=0.333 ilim=0.309 gm=10
+.subckt TPS7A49 in out fb params: vset=10.07 vfb=1.185 tau=3.35m vinmin=3 vdo=0.333 ilim=0.309 gm=10
 Cr r 0 1u
 Bq 0 r I=limit((V(in)-vinmin)*10,0,1)*max(1-V(r),0)*1u/{tau}-limit((vinmin-V(in))*10,0,1)*V(r)/1
-Etgt tgt 0 VALUE={vset*min(V(r),1)}
-Bo in out I=limit({gm}*(V(tgt)-V(out)),0,{ilim})*limit((V(in)-vdo-V(out))/20m,0,1)
+Etgt tgt 0 VALUE={vfb*min(V(r),1)}
+Bo in out I=limit({gm*vset/vfb}*(V(tgt)-V(fb)),0,{ilim})*limit((V(in)-vdo-V(out))/20m,0,1)
 .ends
 
 .subckt TPS3808S vdd sense rst params: vit=0.84 hys=0.01 td=20m vpor=0.8 ron=750 tsr=20u
@@ -78,8 +78,11 @@ Vtoff toff 0 PWL(0 1 150m 1 150.001m 0)
 C12 v12 0 10.4u
 * 12 V direct load: R25 and D3 (the LED branch)
 Rl12 v12 0 1206.15
-* U21 (10V): TPS7A4901, IN and EN on 12 V; the output follows the NR/SS reference, exponential with tau in proportion to C95 (fitted to Figure 20, p10)
-XU21 v12 v10 TPS7A49 PARAMS: vset=10.0725 tau=3.35014m vinmin=3 vdo=0.333 ilim=0.309
+* U21 (10V): TPS7A4901, IN and EN on 12 V; FB follows the NR/SS reference, exponential with tau in proportion to C95 (fitted to Figure 20, p10), through the divider R306 / R307 and the feed-forward C309
+XU21 v12 v10 fb21 TPS7A49 PARAMS: vset=10.0725 vfb=1.185 tau=3.35014m vinmin=3 vdo=0.333 ilim=0.309
+R306 v10 fb21 150000
+R307 fb21 0 20000
+C309 v10 fb21 1e-08
 C10v v10 0 2.36u
 R10v v10 0 6070.7
 XU17 v12 v1v0 BUCKD PARAMS: vset=1.008 tss=4m uvr=3.89 uvf=3.58 ilim=3.5 dmax=0.98

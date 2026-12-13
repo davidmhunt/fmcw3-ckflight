@@ -227,18 +227,18 @@ rows:
     finding: P39
     note: "the sheet states no reverse current and draws no body diode (p12), so the model of record has no reverse path; with an assumed body diode (seqdata.U21_BODY) OUT stays sim/survey.json#rows.u21_body.d10v_over_12v_down_max_v above IN and sim/survey.json#rows.u21_body.peak_ma mA flow into 12 V (deep dive: survey.py, the u21body cases)"
   - id: u21_softstart
-    what: "U21's soft-start network C95 (10 nF), R306, R307, C309: the typical model's 10 % to 90 % ramp against the sheet's Figure 20 at the same 10 nF (the absolute difference)"
+    what: "U21's soft-start network C95 (10 nF), R306, R307, C309: the model at Figure 20's own conditions (FB on OUT, no divider, no feed-forward capacitor, the same 10 nF), its 10 % to 90 % ramp against the figure's (the absolute difference); the board's 10V, with R306, R307 and C309, against analysis 31's U21 model"
     kind: interface
     parts: [C95, R306, R307, C309]
     nets: ["Net-(U21-FB)", "Net-(U21-NR{slash}SS)"]
     method: behavioural
     evaluation: survey.py
-    result: {typ: {data: "sim/survey.json#anchors.u21.tree_minus_sheet_ms"}, worst: {data: "sim/survey.json#anchors.u21.tree_minus_sheet_ms"}, corner: "typical only (Figure 20 is one typical curve); analysis 31's U21 with the same reference differs from the figure by more: the feed-forward capacitor C309 (10 nF across R306, 1.5 ms with it) lags the output, which 31's model has and the tree and sim/tps_u21.cir omit; by hand the board's 10 to 90 % is then 8.4 ms (worked in the tests), so the omission is not exact: open, see the README)"}
+    result: {typ: {data: "sim/survey.json#anchors.u21.model_fig20_minus_sheet_ms"}, worst: {data: "sim/survey.json#anchors.u21.model_fig20_minus_sheet_ms"}, corner: "typical only (Figure 20 is one typical curve, drawn with no divider and no C309); the board's 10V lags it: C309 (10 nF across R306, 1.5 ms with it) is in the tree and the U21 bench, and the tree's 10 % to 90 % agrees with analysis 31's U21 model and with the hand formula worked in the tests"}
     limit: {value: 0.6, sheet: ti-tps7a49-datasheet, page: 10, type: max, kind: "agreement criterion: the difference of two readings of Figure 20, +-0.3 ms each (the model may differ from the figure by no more than the reading error)"}
     unit: ms
     digits: 2
     deep_dive: startup.py
-    note: "ana-02 audit fix: the reference is now exponential with tau = Figure 20's fit scaled with C95 (startup.fit_fig20, tps7a49_fig20.csv; fitted, not validated: the figure is the only start-up curve); 10 % to 90 % sim/survey.json#anchors.u21.tree_ramp_ms (typical, slow, fast) against the figure's sim/survey.json#anchors.u21.sheet_fig20_ramp_10_90_ms; equation 1's 14 ms (p12) is where the curve ends. Before: a linear ramp over 14 ms, 11.2 ms 10 to 90 %"
+    note: "ana-02 audit fix: the reference is now exponential with tau = Figure 20's fit scaled with C95 (startup.fit_fig20, tps7a49_fig20.csv; fitted, not validated: the figure is the only start-up curve); the model at the figure's conditions sim/survey.json#anchors.u21.model_fig20_ramp_ms against the figure's sim/survey.json#anchors.u21.sheet_fig20_ramp_10_90_ms; equation 1's 14 ms (p12) is where the curve ends. Before: a linear ramp over 14 ms, 11.2 ms 10 to 90 %. Audit review fix (2026-12-13): C309 added to the tree and sim/tps_u21.cir; the tree's 10V (typical, slow, fast) is sim/survey.json#anchors.u21.tree_ramp_ms, no longer compared with the figure"
   - id: u22_adj
     what: "U22 (LD39200, 5V) with R43, R44, C96: ADJ below ground at 12 V removal against -0.3 V"
     kind: interface

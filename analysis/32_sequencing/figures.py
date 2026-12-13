@@ -926,6 +926,8 @@ def survey_facts(F):
     a, r = sv["anchors"], sv["rows"]
     F["sv_u21_tree_ms"] = "%.2f" % a["u21"]["tree_ramp_ms"]["typ"]
     F["sv_u21_fig_ms"] = "%.2f" % a["u21"]["sheet_fig20_ramp_10_90_ms"]
+    F["sv_u21_model_fig_ms"] = "%.2f" % a["u21"]["model_fig20_ramp_ms"]
+    F["sv_u21_m31_ms"] = "%.2f" % a["u21"]["model31_ramp_ms"]["typ"]
     F["sv_u21_tau_ms"] = "%.2f" % a["u21"]["fit_tau_ms"]
     F["sv_u21_rms_mv"] = "%.0f" % (a["u21"]["fit_rms_v"] * 1e3)
     F["sv_buck_typ_ms"] = "%.2f" % a["buck"]["U17"]["tree_ramp_ms"]["typ"]

@@ -125,10 +125,11 @@ def test_buck_typical_soft_start_reproduces_figure_9_4():
         assert abs(b[ref]["tree_ramp_ms"]["typ"] - 0.8 * 4.2) <= 0.8 * 0.3
 
 
-def test_u21_tree_ramp_against_figure_20():
-    """TPS7A49 Figure 20 (p10, CNR/SS 10 nF): the digitised points (tps7a49_fig20.csv) fitted here to Vend (1 - exp(-t / tau))
-    by least squares on -ln(1 - v / Vend), 5 % to 95 %; the tree scales tau with C95 (the netlist's 10 nF, at the NR/SS pin's
-    1.19 V a C0G-like part keeps its value), so its 10 to 90 % is tau ln 9; and the figure's own 10 and 90 % crossings."""
+def test_u21_model_at_figure_20_conditions_against_figure_20():
+    """TPS7A49 Figure 20 (p10, CNR/SS 10 nF, FB on OUT: no divider and no feed-forward capacitor): the digitised points
+    (tps7a49_fig20.csv) fitted here to Vend (1 - exp(-t / tau)) by least squares on -ln(1 - v / Vend), 5 % to 95 %; the model
+    run at the figure's conditions (startup.tps_fig20_text) ramps 10 to 90 % in tau ln 9; and the figure's own 10 and 90 %
+    crossings. The board's 10V is not compared with the figure: it has R306, R307 and C309 (the next two tests)."""
     import csv
     pts = [(float(r["t_ms"]), float(r["vout_v"])) for r in csv.DictReader((SEQ / "tps7a49_fig20.csv").open())]
     s = [(t, -math.log(1 - v / 1.2)) for t, v in pts if 0.05 < v / 1.2 < 0.95]
@@ -138,8 +139,9 @@ def test_u21_tree_ramp_against_figure_20():
         return next(t0 + (t1 - t0) * (f * 1.2 - v0) / (v1 - v0) for (t0, v0), (t1, v1) in zip(pts, pts[1:]) if v0 < f * 1.2 <= v1)
     u = SV["anchors"]["u21"]
     assert u["sheet_fig20_ramp_10_90_ms"] == pytest.approx(cross(0.9) - cross(0.1), rel=1e-6)
-    assert u["tree_ramp_ms"]["typ"] == pytest.approx(tau * math.log(9.0), rel=0.03)
-    assert abs(u["tree_ramp_ms"]["typ"] - (cross(0.9) - cross(0.1))) <= 2 * u["sheet_fig20_err_ms"]
+    assert u["model_fig20_ramp_ms"] == pytest.approx(tau * math.log(9.0), rel=0.03)
+    assert abs(u["model_fig20_ramp_ms"] - (cross(0.9) - cross(0.1))) <= 2 * u["sheet_fig20_err_ms"]
+    assert u["model_fig20_minus_sheet_ms"] == pytest.approx(abs(u["model_fig20_ramp_ms"] - (cross(0.9) - cross(0.1))), abs=1e-9)
 
 
 def test_corner_table_holds_every_factor_of_the_runs():
@@ -190,10 +192,11 @@ def test_control_pins_driven_high_by_hand():
 
 
 def test_u21_c309_feed_forward_lag_by_hand():
-    """Why the two U21 models differ: with an ideal loop the board's output is Vref (1 + (R306 / R307) / (1 + s R306 C309)) / (1 +
-    R306 / R307) of its final value, and C309 (10 nF across R306 150k, tau 1.5 ms; startup_inputs) lags it. Vref rises as
-    1 - exp(-t / tau), tau = Figure 20's fit x C95; the 10 to 90 % of the board's output then is the figure of analysis 31's model
-    (it has C309), 8.4 ms, not the 7.4 ms of the tree, which has no C309 (Figure 20 is at 1.2 V with no divider and no C309)."""
+    """C309 by hand: with an ideal loop the board's output is Vref (1 + (R306 / R307) / (1 + s R306 C309)) / (1 + R306 / R307)
+    of its final value, and C309 (10 nF across R306 150k, tau 1.5 ms; startup_inputs) lags it. Vref rises as 1 - exp(-t / tau),
+    tau = Figure 20's fit x C95; the 10 to 90 % of the board's output then is 8.4 ms, the figure of analysis 31's model and of
+    the tree (both have C309 since the ana-02 audit review fix); without C309 it would be tau ln 9, 7.4 ms (Figure 20 is at
+    1.2 V with no divider and no C309)."""
     u = SV["anchors"]["u21"]
     tau1 = u["fit_tau_ms"] * 1.0              # ms, at C95 = 10 nF
     tau2 = 150e3 * 10e-9 * 1e3                # ms
@@ -211,15 +214,19 @@ def test_u21_c309_feed_forward_lag_by_hand():
         return lo
     ramp = cross(0.9) - cross(0.1)
     assert ramp == pytest.approx(u["model31_ramp_ms"]["typ"], abs=u["sheet_fig20_err_ms"])      # 31's model has C309
-    assert ramp - u["tree_ramp_ms"]["typ"] > u["sheet_fig20_err_ms"]                           # the tree's does not: not exact
+    assert ramp == pytest.approx(u["tree_ramp_ms"]["typ"], abs=u["sheet_fig20_err_ms"])         # and so has the tree
+    assert ramp - tau1 * math.log(9.0) > u["sheet_fig20_err_ms"]                                 # C309 is not negligible
 
 
-@pytest.mark.xfail(strict=True, reason="pending in analysis 32: C309 (the feed-forward capacitor, 1.5 ms with R306) is in 31's "
-                   "U21 model (8.37 ms 10 to 90 %) and not in 32's tree or sim/tps_u21.cir (7.36 ms; Figure 20, 7.25 ms, has no "
-                   "divider); 'one start-up model per part' holds for the reference and is pending for C309 (31 and 32 differ)")
 def test_one_u21_start_up_model_across_31_and_32():
-    """The two U21 start-up models agree to the figure's reading error: the tree's (analysis 32) and analysis 31's own
-    (sv_ldo_u21_step.cir with the reference ramped as the tree ramps it). Fails while they differ by more than the reading error
-    of Figure 20 (+-0.3 ms); strict, so it fails loudly when analysis 31 adopts the model and the mark is to be removed."""
+    """The two U21 start-up models agree to the figure's reading error: the tree's (analysis 32, with R306, R307 and C309 from
+    the netlist) and analysis 31's own (sv_ldo_u21_step.cir with the reference ramped as the tree ramps it), and the bench
+    sim/tps_u21.cir (startup.json tps typ) with them. The tree and the bench carry C309 as an element of the netlist."""
     u = SV["anchors"]["u21"]
     assert abs(u["model31_ramp_ms"]["typ"] - u["tree_ramp_ms"]["typ"]) <= u["sheet_fig20_err_ms"]
+    assert u["tree_minus_model31_ms"] == pytest.approx(abs(u["model31_ramp_ms"]["typ"] - u["tree_ramp_ms"]["typ"]), abs=1e-9)
+    st = json.loads((SEQ / "sim" / "startup.json").read_text())["tps"]["typ"]
+    assert abs(st["ramp_10_90_ms"] - u["model31_ramp_ms"]["typ"]) <= u["sheet_fig20_err_ms"]
+    cir = (SEQ / "sim" / "tps_u21.cir").read_text().splitlines()
+    assert any(ln.split()[:3] == ["C309", "out", "fb"] for ln in cir)
+    assert any(ln.split()[:3] == ["R306", "out", "fb"] for ln in cir)

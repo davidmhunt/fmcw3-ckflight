@@ -25,8 +25,11 @@ monotonically. One start-up model per part (the audit fix): the tree's typical b
 4.0 ms, the value Figure 9-4 is drawn at, and ramps 10 % to 90 % in {{fact:sv_buck_typ_ms}} ms against the figure's
 {{fact:sv_buck_fig_ms}} +- {{fact:sv_buck_fig_err_ms}} ms (it used the minimum, 3.2 ms, before); U21 follows an exponential
 reference fitted to Figure 20 (tau {{fact:sv_u21_tau_ms}} ms at 10 nF, {{fact:sv_u21_rms_mv}} mV rms over the figure's points;
-fitted, not validated, since the figure is the only start-up curve), {{fact:sv_u21_tree_ms}} ms against the figure's
-{{fact:sv_u21_fig_ms}} ms (equation 1's linear 14 ms gave 11.2 ms before).
+fitted, not validated, since the figure is the only start-up curve). Figure 20 is drawn with FB on OUT, no divider and no
+feed-forward capacitor, so the model is compared with it at those conditions: {{fact:sv_u21_model_fig_ms}} ms 10 % to 90 %
+against the figure's {{fact:sv_u21_fig_ms}} ms (equation 1's linear 14 ms gave 11.2 ms before). The board's 10V has R306,
+R307 and C309 (10 nF across R306), which lag it: the tree, with all three, ramps in {{fact:sv_u21_tree_ms}} ms against
+{{fact:sv_u21_m31_ms}} ms for analysis 31's U21 model, so the two analyses share one U21 start-up model.
 
 {{table:coverage_counts.csv}}
 
@@ -56,7 +59,7 @@ Every flagged row has a deep dive or a finding that names what settles it. Group
   {{fact:sv_t7_1v8_amb_ms}} ms worst at 0 to 70 C and {{fact:sv_t7_1v8_lt_ms}} ms at the local typical temperature
   ({{fact:sv_t7_1v8_lw_ms}} ms at the local worst, where the dividers are above their rating: not a headline). 3V3D (P23;
   rows rail_3v3d, u25_current): Figure 23's typical curve, no spread on the sheet. U21's soft start (row u21_softstart): the
-  model gap is closed by the Figure 20 fit above.
+  model gap is closed by the Figure 20 fit above, and C309 is in the model (it agrees with analysis 31's).
 - Cross-rail interfaces at 12 V removal. The FPGA's rails fall in the wrong order (P25). 5V and 3V3A fall before 3V3D, so
   the FPGA and U6 keep driving the ADF4158: its logic inputs and REFIN reach {{fact:sv_adf_worst_v}} V over AVDD,
   {{fact:sv_adf_over_v}} V past VDD + 0.3 V for {{fact:sv_adf_ms}} ms (rows i_fpga_adf, i_adf_refin, u6_clocks; P37); with a

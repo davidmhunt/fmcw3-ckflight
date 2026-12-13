@@ -324,11 +324,10 @@ def netlist(p: dict, loads: dict, fit: dict, inp: dict, ia: dict, v: dict, vcm_c
         L += ["* the adapter's bulk capacitance (assumed, seqdata.ADAPTER_C_UF) stays on 12 V when the mains goes: a slow fall",
               "Cadapt v12 0 %gu" % p["c_adapter_uF"]]
     L += ["* 12 V direct load: R25 and D3 (the LED branch)", "Rl12 v12 0 %g" % (12.0 / loads["12V"]),
-         "* U21 (10V): TPS7A4901, IN and EN on 12 V; the output follows the NR/SS reference, exponential with tau in "
-         "proportion to C95 (fitted to Figure 20, p10)",
-         "XU21 v12 v10 TPS7A49 PARAMS: vset=%g tau=%gm vinmin=%g vdo=%g ilim=%g" % (
-             tps["vout_typ_v"], tps["tau_s"][p["tssk"]] * 1e3, S.VIN_MIN_TPS, S.VDO_TPS[0], S.ILIM_TPS),
-         "C10v v10 0 %gu" % cap["10V"], "R10v v10 0 %g" % (tps["vout_typ_v"] / loads["10V"]),
+         "* U21 (10V): TPS7A4901, IN and EN on 12 V; FB follows the NR/SS reference, exponential with tau in "
+         "proportion to C95 (fitted to Figure 20, p10), through the divider R306 / R307 and the feed-forward C309"]
+    L += S.tps_lines(tps, p["tssk"], "v12", "v10", "fb21")
+    L += ["C10v v10 0 %gu" % cap["10V"], "R10v v10 0 %g" % (tps["vout_typ_v"] / loads["10V"]),
          bk("U17", "1V0", p["tss17"]), bk("U18", "3V8", p["tss18"]), bk("U19", "5V6", p["tss19"]),
          "C1v0 v1v0 0 %gu" % cap["1V0"], "C3v8 v3v8 0 %gu" % cap["3V8"], "C5v6 v5v6 0 %gu" % cap["5V6"],
          "R1v0 v1v0 0 %g" % (P.NOM["1V0"] / loads["1V0"]), "R3v8 v3v8 0 %g" % (P.NOM["3V8"] / loads["3V8"]),

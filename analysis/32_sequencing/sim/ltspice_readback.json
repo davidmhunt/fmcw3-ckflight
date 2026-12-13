@@ -2,24 +2,24 @@
  "circuits": {
   "board_all": {
    "asc": "port_all_case.asc",
-   "asc_sha256": "a5ab127e787b0c4fb0ecd0f5c15bf0bc198d54945804a4fbbb6f0b63b4a33822",
-   "cir_sha256": "6c8ee9a07d8189f5f3e9b3ccf123ec04dad5fce021ccc89cc38395dd74dfa422",
+   "asc_sha256": "005a631fb5480700f2b8744a000ec031dee41bad6bcbfc289846a1f73b709207",
+   "cir_sha256": "ec1312e8e563b972adb1c2450d9e18f7b465ba0fc819a17b8bd7a144f2879cbc",
    "differences": [],
-   "elements": 177
+   "elements": 180
   },
   "board_asbuilt": {
    "asc": "powerup_asbuilt.asc",
-   "asc_sha256": "11d838fe7171b129b478df5fac4e3cd2cf415ff011570478bddbd970b787b195",
-   "cir_sha256": "ca2618ee3af4b3d19866d7bd4f18e1cd453fe9cf4629a2abfd874fbd71d5c32e",
+   "asc_sha256": "4b3d165a0556c800146e3014dd9eaad02a11e7d617821fd18e19b56f33ceb753",
+   "cir_sha256": "cf34ddce1a7881a39c547f1995084a1a68c0184d3cc414eca579b14a3bd29b27",
    "differences": [],
-   "elements": 166
+   "elements": 169
   },
   "board_chosen": {
    "asc": "powerup_case.asc",
-   "asc_sha256": "3527f57d4e823065b413eda870b8fa3d3b5c5b7df2127d5b6e50280a5e6aade9",
-   "cir_sha256": "4b4733b0fb28a709611f02a4a5903244e7bdc730464532f60b2817a97228ae58",
+   "asc_sha256": "ab472b6f9084ca55ccc32f424d17609f2c078c26faa8be8a0ecc6d1aef09cd18",
+   "cir_sha256": "5e98c4210811950de80592a4868be725d9ed637bcd57fc0ebc87210fb7024cda",
    "differences": [],
-   "elements": 176
+   "elements": 179
   },
   "ldo_fig23": {
    "asc": "ldo_fig23.asc",
@@ -58,10 +58,10 @@
   },
   "tps_u21": {
    "asc": "tps_u21.asc",
-   "asc_sha256": "1e311fc125ba4ca067af226bf7c2492050f583dbea5a132d8551a3e1fe9e189b",
-   "cir_sha256": "f600807838d37f9d36190f069f92c9d3af591febc4e58bab87373ed7af569a6e",
+   "asc_sha256": "d51893bfd3f4fea90cfd81052cf2fed867507d358620979288fa622395278d31",
+   "cir_sha256": "ec1efbf8bb21e0086e9761ebe329beb2e503c65c729528f749aadb2245f5c56e",
    "differences": [],
-   "elements": 4
+   "elements": 7
   }
  },
  "ltspice": "LTspice 26.1.1",
