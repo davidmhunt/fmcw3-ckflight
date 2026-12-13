@@ -23,8 +23,10 @@ as a density by assumption); the FIR's own 16 bit rounding noise is not added. C
 supply (the mixer's tol cases; the IF's worst corner is simulated at 70 C, so its tolerance and ambient cannot be split: stated); worst
 with the local temperature (the mixer's temp cases, and the gain curves of the IF network with every passive at its own local temperature,
 clamped at its rating: the analytic shift of the corner envelope against the ambient-only one added to the simulated corners; U45 is the C
-grade 0 to 70 C = the ambient range, so the clamp changes nothing there; the IF stage's own noise density is the simulated worst corner's in
-both worst cases, the thermal noise of its passives at their local temperature is not recomputed: stated).
+grade 0 to 70 C = the ambient range, so the clamp changes nothing there; the thermal noise of the IF passives at their local temperature
+is not recomputed: stated). The IF stage's own noise referred to V200 in the noise figure of both worst cases is the larger of the
+highest-gain corner's and the lowest-gain corner's (large_signal.py's LTspice noise run; ana-04 audit: the highest-gain corner alone
+came out below the typical); the floors at the pins keep the highest-gain corner, whose noise at the pins is the highest.
 """
 from __future__ import annotations
 
@@ -195,6 +197,20 @@ def derive():
     ifref = {}
     for k, d in ac["if"].items():
         ifref[k] = {name: float(interp(d["f"], d["pins_nv"] / d["gain"], f)) for name, f in probes.items()}
+    # ana-04 audit: the worst cases took the highest-gain corner's IF noise, which referred to V200 is lower than the typical. The
+    # lowest-gain corner's own noise run (large_signal.py, LTspice, 100 kHz and 1 MHz) scales the typical curve by its ratio, held
+    # beyond 1 MHz; the worst cases use the larger of the two corners' input-referred IF noise at each probe.
+    lsn = json.loads((SIM / "large_signal.json").read_text())["noise"]
+    sim = json.loads((SIM / "if_sim.json").read_text())["corners"]
+
+    def _g(c, f):
+        return 10 ** (np.interp(np.log10(f), np.log10(sim[c]["f"]), sim[c]["gain_db"]) / 20)
+    fr = np.asarray(lsn["noise_lo"]["f"], float)
+    rat = np.array([(lsn["noise_lo"]["onoise_nv"][i] / _g(lsn["corner"], f)) / (lsn["noise_typ"]["onoise_nv"][i] / _g("typ", f))
+                    for i, f in enumerate(fr)])
+    ifref["lowest_gain"] = {name: ifref["typ"][name] * float(np.interp(np.log10(f), np.log10(fr), rat)) for name, f in probes.items()}
+    ifref["worst"] = {name: max(ifref[ncor][name], ifref["lowest_gain"][name]) for name in probes}
+    ifref_corner = {name: (ncor if ifref[ncor][name] >= ifref["lowest_gain"][name] else lsn["corner"]) for name in probes}
     g_lo = {name: float(interp(ac["gain"]["f"], ac["gain"]["lo"], f)) for name, f in probes.items()}
     g_lo_wt = {name: float(interp(ac["gain"]["f"], ac["gain"]["lo_wt"], f)) for name, f in probes.items()}
     g_typ = {name: float(interp(ac["gain"]["f"], ac["gain"]["typ"], f)) for name, f in probes.items()}
@@ -210,8 +226,9 @@ def derive():
     # ---- cases: (name, mixer case for the floor, mixer case for the figure, IF corner, ADC SNR, gain envelope for the mixer's noise at the pins)
     # (last: the lowest-gain curve the ADC noise is referred through)
     cases = {"typical": ("typ", "typ", "typ", "typ", "typ", "typ"),
-             "worst over tolerance": ("tol_high", "tol_low", ncor, "min", "hi", "lo"),
-             "worst with the local temperature": ("temp_high", "temp_low", ncor, "min", "hi_wt", "lo_wt")}
+             "worst over tolerance": ("tol_high", "tol_low", "worst", "min", "hi", "lo"),
+             "worst with the local temperature": ("temp_high", "temp_low", "worst", "min", "hi_wt", "lo_wt")}
+    out["if_worst_corner"] = ifref_corner
     # ---- the receive noise figure (analog, before the decimator) -----------------------------------------------------------------------
     nf = {}
     for name, (mf, mn, ik, adc, gk, gl) in cases.items():
@@ -238,7 +255,7 @@ def derive():
     floors = {}
     for name, (mf, mn, ik, adc, gk, gl) in cases.items():
         m = mixers[mf]
-        d_if = ac["if"][ik]
+        d_if = ac["if"][ncor if ik == "worst" else ik]     # at the pins the highest-gain corner's noise is the highest (a floor in dBFS)
         gcur = ac["gain"][gk]
         gf = ac["gain"]["f"]
 

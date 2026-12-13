@@ -42,6 +42,8 @@ def test_all_23_review_findings_and_the_added_ones_are_rows_once():
     # table against its figure, the gain blocks on the 3.0 V rail); R14 and R15 by ana-03 step 5 (no ESD or DC return at the
     # antenna ports; the three unknowns under the overload figures); R16 and R17 by ana-03 step 6 (the TX power against its
     # requirement; what the TX analysis cannot show)
+    # I12 to I14 and T7 by the ana-04 audit survey (the converter's inputs under overdrive, OVDD's margin, the FIR's output word,
+    # U8 and U39 above their rated range)
     # I6 to I11 by ana-04 step 10 (the converter's switch, the offset and compression, the buck tone, the leakage headroom, the
     # range requirement, three figures not on a sheet)
     # P33 to P35 by ana-05 step 9 (the tune line, the ADC and IF-amplifier supplies, what the supply-noise analysis cannot show)
@@ -51,7 +53,7 @@ def test_all_23_review_findings_and_the_added_ones_are_rows_once():
     # P37 to P41 by the ana-02 audit survey (the ADF4158 inputs and VP at removal, U21 OUT above IN, MUXOUT before VCCO, PA_EN)
     assert sorted(set(ids) - set(REVIEW_IDS)) == sorted(
         [f"N{i}" for i in range(1, 8)] + [f"P{i}" for i in range(10, 42)] + [f"R{i}" for i in range(10, 25)]
-        + [f"T{i}" for i in range(1, 7)] + [f"I{i}" for i in range(6, 12)])
+        + [f"T{i}" for i in range(1, 8)] + [f"I{i}" for i in range(6, 15)])
 
 
 def test_every_row_is_well_formed():
@@ -127,8 +129,8 @@ def test_findings_md_is_the_rendered_register():
     assert out.is_file(), "docs/findings.md is missing: run analysis/30_requirements/render_findings.py"
     assert out.read_text() == rf.render(F), "docs/findings.md is stale: run analysis/30_requirements/render_findings.py"
     rows = [line for line in out.read_text().splitlines() if line.startswith("| ") and not line.startswith("| ID")]
-    assert len(rows) == len(F) == 89
-    assert "89 findings: 68 open, 10 confirmed, 8 corrected, 3 closed." in out.read_text()
+    assert len(rows) == len(F) == 93
+    assert "93 findings: 72 open, 10 confirmed, 8 corrected, 3 closed." in out.read_text()
 
 
 def test_ana_01_audit_p36_names_the_ld39200_rows_and_what_settles_them():

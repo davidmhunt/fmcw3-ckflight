@@ -1,0 +1,286 @@
+{
+ "source": "analysis/34_if_adc/restart_options.py",
+ "isolation_db_placeholder": 40.0,
+ "samples_per_ramp": 200,
+ "ramp_s": 0.0001,
+ "gap_s": 1e-05,
+ "fs_out_hz": 2000000.0,
+ "levels_v200_peak": {
+  "typ": 1.05518836945399,
+  "tol_high": 6.2775473281722265
+ },
+ "beats_hz": {
+  "max": 80055.3828,
+  "min": 2668.5128,
+  "typ": 8000.0
+ },
+ "check_vs_ltspice": {
+  "max": {
+   "nodal": 6.1420158493564925,
+   "ltspice": 6.146831250135435,
+   "ratio": 0.9992166043636165
+  },
+  "min": {
+   "nodal": 5.680037029174155,
+   "ltspice": 5.677646056347534,
+   "ratio": 1.0004211204437352
+  },
+  "typ": {
+   "nodal": 5.058618487091472,
+   "ltspice": 5.054655674080613,
+   "ratio": 1.000783992672573
+  }
+ },
+ "baseline": {
+  "max": {
+   "typ": {
+    "linear_peak_dbfs": 16.53471765703705,
+    "restart_peak_dbfs": 16.23281856922455,
+    "discard_pins": 153,
+    "discard_after_fir": 104,
+    "restart_peak_after_fir_dbfs": 7.961651544160916
+   },
+   "tol_high": {
+    "linear_peak_dbfs": 32.023917657037046,
+    "restart_peak_dbfs": 31.722018569224545,
+    "discard_pins": 190,
+    "discard_after_fir": 141,
+    "restart_peak_after_fir_dbfs": 23.450851544160912
+   },
+   "iso_no_clip_db": 72.02391765703705,
+   "iso_all_clean_pins_db": 137.9486176153004,
+   "iso_all_clean_after_fir_db": 129.6774505902368
+  },
+  "min": {
+   "typ": {
+    "linear_peak_dbfs": 16.392055876345452,
+    "restart_peak_dbfs": 16.793675163008107,
+    "discard_pins": 199,
+    "discard_after_fir": 150,
+    "restart_peak_after_fir_dbfs": 6.581695563793691
+   },
+   "tol_high": {
+    "linear_peak_dbfs": 31.88125587634545,
+    "restart_peak_dbfs": 32.28287516300811,
+    "discard_pins": 200,
+    "discard_after_fir": 187,
+    "restart_peak_after_fir_dbfs": 22.070895563793687
+   },
+   "iso_no_clip_db": 71.88125587634545,
+   "iso_all_clean_pins_db": 138.50947420908398,
+   "iso_all_clean_after_fir_db": 128.29749460986955
+  },
+  "typ": {
+   "typ": {
+    "linear_peak_dbfs": 16.977297026387504,
+    "restart_peak_dbfs": 14.547238450259869,
+    "discard_pins": 194,
+    "discard_after_fir": 145,
+    "restart_peak_after_fir_dbfs": 6.365085779925863
+   },
+   "tol_high": {
+    "linear_peak_dbfs": 32.4664970263875,
+    "restart_peak_dbfs": 30.03643845025987,
+    "discard_pins": 200,
+    "discard_after_fir": 182,
+    "restart_peak_after_fir_dbfs": 21.854285779925856
+   },
+   "iso_no_clip_db": 72.4664970263875,
+   "iso_all_clean_pins_db": 136.26303749633573,
+   "iso_all_clean_after_fir_db": 128.08088482600172
+  }
+ },
+ "discard": {
+  "placeholder": {
+   "typ": {
+    "isolation_db": 40.0,
+    "n_pins": 199,
+    "n_after_fir": 150,
+    "pins_clip": true,
+    "cost_pins": {
+     "kept_fraction": 0.005,
+     "resolution_as_built_m": 37.47405725,
+     "resolution_full_m": 0.18737028625,
+     "snr_loss_db": 23.010299956639813,
+     "range_factor": 0.26591479484724945
+    },
+    "cost_after_fir": {
+     "kept_fraction": 0.25,
+     "resolution_as_built_m": 0.749481145,
+     "resolution_full_m": 0.18737028625,
+     "snr_loss_db": 6.020599913279624,
+     "range_factor": 0.7071067811865476
+    }
+   },
+   "tol_high": {
+    "isolation_db": 40.0,
+    "n_pins": 200,
+    "n_after_fir": 187,
+    "pins_clip": true,
+    "cost_pins": {
+     "kept_fraction": 0.0,
+     "resolution_as_built_m": null,
+     "resolution_full_m": 0.18737028625,
+     "snr_loss_db": null,
+     "range_factor": 0.0
+    },
+    "cost_after_fir": {
+     "kept_fraction": 0.065,
+     "resolution_as_built_m": 2.8826197884615383,
+     "resolution_full_m": 0.18737028625,
+     "snr_loss_db": 11.870866433571443,
+     "range_factor": 0.5049267032744844
+    }
+   }
+  },
+  "no_clip": {
+   "typ": {
+    "isolation_db": 72.4664970263875,
+    "n_pins": 122,
+    "n_after_fir": 73,
+    "pins_clip": false,
+    "cost_pins": {
+     "kept_fraction": 0.39,
+     "resolution_as_built_m": 0.4804366314102564,
+     "resolution_full_m": 0.18737028625,
+     "snr_loss_db": 4.089353929735008,
+     "range_factor": 0.7902529973621358
+    },
+    "cost_after_fir": {
+     "kept_fraction": 0.635,
+     "resolution_as_built_m": 0.29507131692913385,
+     "resolution_full_m": 0.18737028625,
+     "snr_loss_db": 1.9722627470802432,
+     "range_factor": 0.8926751214890338
+    }
+   },
+   "tol_high": {
+    "isolation_db": 72.4664970263875,
+    "n_pins": 159,
+    "n_after_fir": 110,
+    "pins_clip": false,
+    "cost_pins": {
+     "kept_fraction": 0.205,
+     "resolution_as_built_m": 0.9140013963414634,
+     "resolution_full_m": 0.18737028625,
+     "snr_loss_db": 6.882461389442457,
+     "range_factor": 0.672881309672717
+    },
+    "cost_after_fir": {
+     "kept_fraction": 0.45,
+     "resolution_as_built_m": 0.4163784138888889,
+     "resolution_full_m": 0.18737028625,
+     "snr_loss_db": 3.467874862246563,
+     "range_factor": 0.81903625881272
+    }
+   }
+  }
+ },
+ "pa_on": {
+  "hold_start": {
+   "max": {
+    "linear_peak_dbfs": 34.20682611635806,
+    "restart_peak_dbfs": 27.411667438655854,
+    "discard_pins": 200,
+    "discard_after_fir": 175
+   },
+   "min": {
+    "linear_peak_dbfs": 26.21443963362044,
+    "restart_peak_dbfs": 27.946989397640447,
+    "discard_pins": 200,
+    "discard_after_fir": 176
+   },
+   "typ": {
+    "linear_peak_dbfs": 26.67924357675402,
+    "restart_peak_dbfs": 19.290932959354265,
+    "discard_pins": 200,
+    "discard_after_fir": 155
+   }
+  },
+  "hold_end": {
+   "max": {
+    "linear_peak_dbfs": 34.20541503359806,
+    "restart_peak_dbfs": 27.41504551803334,
+    "discard_pins": 200,
+    "discard_after_fir": 175
+   },
+   "min": {
+    "linear_peak_dbfs": 34.689414004413656,
+    "restart_peak_dbfs": 35.24690137756152,
+    "discard_pins": 200,
+    "discard_after_fir": 194
+   },
+   "typ": {
+    "linear_peak_dbfs": 33.669785053619975,
+    "restart_peak_dbfs": 29.824010858540603,
+    "discard_pins": 200,
+    "discard_after_fir": 181
+   }
+  }
+ },
+ "dc_block": {
+  "x1": {
+   "c_dc_f": 1e-08,
+   "low_3db_hz": 15151.342924760515,
+   "gain_change_at_min_beat_db": 0.0,
+   "typ": {
+    "n_pins": 199,
+    "n_after_fir": 150,
+    "linear_peak_dbfs": 16.977297026387507
+   },
+   "tol_high": {
+    "n_pins": 200,
+    "n_after_fir": 187,
+    "linear_peak_dbfs": 32.4664970263875
+   }
+  },
+  "x2": {
+   "c_dc_f": 5e-09,
+   "low_3db_hz": 29763.51441631319,
+   "gain_change_at_min_beat_db": -5.924145758111682,
+   "typ": {
+    "n_pins": 100,
+    "n_after_fir": 76,
+    "linear_peak_dbfs": 16.171584290956446
+   },
+   "tol_high": {
+    "n_pins": 118,
+    "n_after_fir": 94,
+    "linear_peak_dbfs": 31.660784290956443
+   }
+  },
+  "x4": {
+   "c_dc_f": 2.5e-09,
+   "low_3db_hz": 58467.87276937589,
+   "gain_change_at_min_beat_db": -11.9203072661156,
+   "typ": {
+    "n_pins": 50,
+    "n_after_fir": 39,
+    "linear_peak_dbfs": 15.356299623639453
+   },
+   "tol_high": {
+    "n_pins": 59,
+    "n_after_fir": 48,
+    "linear_peak_dbfs": 30.845499623639448
+   }
+  },
+  "x10": {
+   "c_dc_f": 1e-09,
+   "low_3db_hz": 131916.99564735717,
+   "gain_change_at_min_beat_db": -19.87224869286936,
+   "typ": {
+    "n_pins": 21,
+    "n_after_fir": 7,
+    "linear_peak_dbfs": 14.190089662798133
+   },
+   "tol_high": {
+    "n_pins": 24,
+    "n_after_fir": 8,
+    "linear_peak_dbfs": 29.679289662798134
+   }
+  }
+ },
+ "iso_no_clip_db": 72.4664970263875,
+ "iso_all_clean_pins_db": 138.50947420908398,
+ "iso_all_clean_after_fir_db": 129.6774505902368
+}

@@ -794,5 +794,49 @@
     "quoted_range_m": 739.4096484813465
    }
   }
+ },
+ "split": {
+  "own worst alone (RF chain typical)": {
+   "tx_dbm": 23.641,
+   "mixer_case": "typ",
+   "decimators": {
+    "as built": {
+     "range_snr_limited_m": 499.65409666666665,
+     "range_at_window_bottom_m": 267.3149417166667,
+     "quoted_range_m": 499.65409666666665
+    },
+    "band-limited, required rate": {
+     "range_snr_limited_m": 885.495421370401,
+     "range_at_window_bottom_m": 9.993081933333333,
+     "quoted_range_m": 885.495421370401
+    },
+    "band-limited, stretch rate": {
+     "range_snr_limited_m": 885.6130110415927,
+     "range_at_window_bottom_m": 9.993081933333333,
+     "quoted_range_m": 885.6130110415927
+    }
+   }
+  },
+  "inherited worst alone (IF chain typical)": {
+   "tx_dbm": 7.034,
+   "mixer_case": "temp_low",
+   "decimators": {
+    "as built": {
+     "range_snr_limited_m": null,
+     "range_at_window_bottom_m": 267.3149417166667,
+     "quoted_range_m": null
+    },
+    "band-limited, required rate": {
+     "range_snr_limited_m": 330.81060092517805,
+     "range_at_window_bottom_m": 9.993081933333333,
+     "quoted_range_m": 330.81060092517805
+    },
+    "band-limited, stretch rate": {
+     "range_snr_limited_m": 330.77686651514534,
+     "range_at_window_bottom_m": 9.993081933333333,
+     "quoted_range_m": 330.77686651514534
+    }
+   }
+  }
  }
 }

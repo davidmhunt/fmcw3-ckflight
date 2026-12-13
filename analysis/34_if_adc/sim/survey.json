@@ -254,10 +254,11 @@
   "pins_nv_lo": 72.38329402525778,
   "pins_nv_typ": 70.24446091463687,
   "v200_ratio_lo_to_typ": 1.0796954202817306,
-  "if_v200_nv_used_worst": 11.34960839072428,
+  "if_v200_nv_used_worst": 12.39931531857432,
+  "if_v200_nv_highest_gain": 11.34960839072428,
   "if_v200_nv_typ": 11.484086239190402,
   "if_v200_nv_lowest_gain": 12.39931531857432,
-  "nf_worst_local_db_now": 11.379791359408847,
+  "nf_worst_local_db_now": 11.725190678216158,
   "nf_worst_local_db_with_lowest_gain_noise": 11.725190678216158
  },
  "headlines": {
@@ -268,7 +269,9 @@
    "inherited_db": 15.489199999999997,
    "own_db": 0.9474073956401554,
    "inherited": "TX power and the receive gain to the mixer output (ana-03 survey cascade)",
-   "own": "IF gain corner with the local temperature"
+   "own": "IF gain corner with the local temperature",
+   "own_alone_db": 7.490760237494818,
+   "inherited_alone_db": -7.051032366865023
   },
   "leakage_target_set": {
    "typ_dbfs": 1.938220393558261,
@@ -277,7 +280,9 @@
    "inherited_db": 15.489199999999997,
    "own_db": 1.0939475599872779,
    "inherited": "TX power and the receive gain",
-   "own": "IF gain corner at the beat"
+   "own": "IF gain corner at the beat",
+   "own_alone_dbfs": 3.032167953545539,
+   "inherited_alone_dbfs": 17.427420393558258
   },
   "range_bandlimited": {
    "typ_m": 935.8199976074866,
@@ -286,16 +291,67 @@
    "inherited_db": 18.67767091555904,
    "own_db": 0.42710527848947066,
    "inherited": "TX power and the mixer-chain noise figure",
-   "own": "IF and converter noise, the IF gain corner, and their interaction with the lower receive gain"
+   "own": "IF and converter noise, the IF gain corner, and their interaction with the lower receive gain",
+   "own_alone_m": 885.495421370401,
+   "inherited_alone_m": 330.81060092517805,
+   "window_bottom_m": 9.993081933333333
   },
   "nf_100khz": {
    "typ_db": 6.774824381107307,
-   "worst_db": 11.379791359408847,
-   "spread_db": 4.6049669783015394,
+   "worst_db": 11.725190678216158,
+   "spread_db": 4.950366297108851,
    "inherited_db": 2.0706709155590435,
-   "own_db": 2.534296062742496,
+   "own_db": 2.8796953815498076,
    "inherited": "the mixer-chain noise figure",
-   "own": "IF and converter noise against the lower receive gain"
+   "own": "IF and converter noise against the lower receive gain",
+   "own_alone_db": 7.223998081270889,
+   "inherited_alone_db": 11.002661045448178
+  },
+  "range_as_built": {
+   "typ_m": 499.65409666666665,
+   "worst_m": null,
+   "own_alone_m": 499.65409666666665,
+   "inherited_alone_m": null,
+   "window_bottom_m": 267.3149417166667
+  }
+ },
+ "fir_words": {
+  "coef_width": 16,
+  "coef_frac_bits": 11,
+  "data_width": 16,
+  "accum_width": 32,
+  "output_width": 16,
+  "source": "fir_compiler_0.xci (firmware cb7f097): Coefficient_Width 16, Coefficient_Fractional_Bits 11, Data_Width 16, C_ACCUM_PATH_WIDTHS 32, Output_Width 16, Convergent_Rounding_to_Even; adc.vhd line 99 (12-bit word sign-extended)",
+  "taps": 121,
+  "sum_abs_coef": 30.17568059109195,
+  "passband_gain": 15.990998701036391,
+  "acc_max": 126566400.0,
+  "acc_limit": 2147483648,
+  "acc_headroom_db": 24.592228763816163,
+  "output_lsb_input_codes": 32.0,
+  "output_lsb_input_lsb_referred": 2.0011257957219426,
+  "fullscale_output_codes": 1023.423916866329,
+  "output_headroom_db": 30.107887459532748,
+  "adc_noise_rms_lsb": {
+   "typ": 0.3473881137095068,
+   "min": 0.4273807476482271
+  },
+  "adc_noise_after_fir_input_lsb": {
+   "typ": 0.34286193300128276,
+   "min": 0.4218123288718456
+  },
+  "rounding_noise_input_lsb": 0.5776752584211838,
+  "floor_rise_over_adc_alone_db": {
+   "typ": 5.841911966214459,
+   "min": 4.587211515098842
+  },
+  "floor_rise_db": {
+   "typ": 4.182979415760788,
+   "min": 2.6777135956861633
+  },
+  "total_after_fir_input_lsb": {
+   "typ": 0.45386737810104844,
+   "min": 0.6256368111917616
   }
  },
  "match": {

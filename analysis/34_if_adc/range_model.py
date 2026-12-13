@@ -68,6 +68,11 @@ RAMPS_S = (0.1e-3, 0.2e-3, 0.5e-3, 1e-3, 2e-3)
 CASES = {"typical": ("typ", "typ", "typ", "typ", "typ"),
          "worst over tolerance": ("tol_low", "tol_low", None, "min", "lo"),
          "worst with the local temperature": ("temp_low", "temp_low", None, "min", "lo_wt")}
+# ana-04 audit: the spread split by analysis. "own" holds the RF chain (TX, mixer-chain gain and noise) at 33's typical figures and
+# takes this analysis's worst with the local temperature (IF noise corner, ADC SNR minimum, lowest IF gain with the local shift);
+# "inherited" takes 33's worst with the local temperature and holds the IF chain and converter at their typical.
+SPLIT_CASES = {"own worst alone (RF chain typical)": ("typ", "typ", None, "min", "lo_wt"),
+               "inherited worst alone (IF chain typical)": ("temp_low", "temp_low", "typ", "typ", "typ")}
 
 
 def db(x):
@@ -114,7 +119,7 @@ def corner_hz(f, g_db, rel_db, side):
 
 def floors_ant(case, ac, mixers, h, f_grid, hp, kind, fs_out, w):
     """(f_o, floor at the antenna port in W/Hz, antenna-referred noise figure dB) for one case and one decimator."""
-    mc, _tx, ik, adc, gk = CASES[case]
+    mc, _tx, ik, adc, gk = {**CASES, **SPLIT_CASES}[case]
     ik = ik or ac["noise_corner"]
     m = mixers[mc]
     gcur, gf = ac["gain"][gk], ac["gain"]["f"]
@@ -225,6 +230,19 @@ def derive(over=None):
         r_snr = float(r[ok].max()) if ok.any() else None
         req[dn] = {"range_snr_limited_m": r_snr, "quoted_range_m": min(r_snr, range_of_beat(w, b, t0)) if r_snr else None}
     out["worst_at_required_tx"] = {"tx_dbm": v["tx_power_dbm"], "decimators": req}
+    # the split of the spread: each half of the worst case alone, at the target set's ramp (the headline ramp)
+    split = {}
+    for case, (mc, txc, ik, adc, gk) in SPLIT_CASES.items():
+        split[case] = {"tx_dbm": tx_dbm(txc), "mixer_case": mc, "decimators": {}}
+        for dn, (kind, fo, w) in dec.items():
+            f_o, floor, nf = floors_ant(case, ac, mixers, h, f_grid, hp, kind, fo, w)
+            f_lo = max(if_min, analog[gk]["low_3db_hz"], fir_corner if kind == "fir" else 0.0)
+            r, snr, fb = sweep(f_o, floor, tx_dbm(txc), g_dbi, t0, b, loss, f_lo, w, rcs_m2)
+            ok = snr >= snr_detect
+            r_snr = float(r[ok].max()) if ok.any() else None
+            split[case]["decimators"][dn] = {"range_snr_limited_m": r_snr, "range_at_window_bottom_m": range_of_beat(f_lo, b, t0),
+                                             "quoted_range_m": min(r_snr, range_of_beat(w, b, t0)) if r_snr else None}
+    out["split"] = split
     return out
 
 

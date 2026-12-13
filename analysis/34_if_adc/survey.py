@@ -151,7 +151,8 @@ def derive():
     v_if_lo = nz["if_stage_v200_nv"]["typ"]["100 kHz"] * ratio  # on noise.py's reference (the mixer leg's own noise taken out)
     ex = (v_if_lo ** 2 + wt["adc_v200_nv"] ** 2) / wt["mixer_v200_nv"] ** 2
     out["noise_lo"] = {"corner": lo_c, "pins_nv_lo": ls["noise"]["noise_lo"]["onoise_nv"][0], "pins_nv_typ": ls["noise"]["noise_typ"]["onoise_nv"][0],
-                       "v200_ratio_lo_to_typ": ratio, "if_v200_nv_used_worst": wt["if_v200_nv"], "if_v200_nv_typ": nz["if_stage_v200_nv"]["typ"]["100 kHz"],
+                       "v200_ratio_lo_to_typ": ratio, "if_v200_nv_used_worst": wt["if_v200_nv"],
+                       "if_v200_nv_highest_gain": nz["if_stage_v200_nv"][sim["meta"]["noise_corner"]]["100 kHz"], "if_v200_nv_typ": nz["if_stage_v200_nv"]["typ"]["100 kHz"],
                        "if_v200_nv_lowest_gain": v_if_lo, "nf_worst_local_db_now": wt["nf_both_db"],
                        "nf_worst_local_db_with_lowest_gain_noise": 10 * math.log10(10 ** (wt["nf_mixer_chain_both_db"] / 10) * (1 + ex))}
     # ---- each headline's spread (typical to worst with the local temperature): the share inherited from ana-03 and this analysis's own
@@ -179,10 +180,74 @@ def derive():
                       "own_db": (nw["nf_both_db"] - nt["nf_both_db"]) - (nw["nf_mixer_chain_both_db"] - nt["nf_mixer_chain_both_db"]),
                       "inherited": "the mixer-chain noise figure", "own": "IF and converter noise against the lower receive gain"},
     }
+    # each half of the worst case alone (ana-04 audit, stage 2): "own alone" holds the RF chain at 33's typical figures and takes
+    # this analysis's worst; "inherited alone" takes 33's worst and holds the IF chain and converter typical. Headroom and leakage
+    # are sums in dB; the range takes range_model.py's split cases; the noise figure is Friis with the components of noise.json.
+    H = out["headlines"]
+    H["headroom_10m"].update(own_alone_db=h_t - H["headroom_10m"]["own_db"], inherited_alone_db=h_t - inh)
+    H["leakage_target_set"].update(own_alone_dbfs=l_t + H["leakage_target_set"]["own_db"], inherited_alone_dbfs=l_t + inh)
+    sp = rg["split"]
+    for key, dn, ramp in (("range_bandlimited", q, "1"), ("range_as_built", "as built", "1")):
+        ct, cw = rt["decimators"][dn]["ramps"][ramp], rw["decimators"][dn]["ramps"][ramp]
+        H.setdefault(key, {"typ_m": ct["quoted_range_m"], "worst_m": cw["quoted_range_m"]})
+        H[key].update(own_alone_m=sp["own worst alone (RF chain typical)"]["decimators"][dn]["quoted_range_m"],
+                      inherited_alone_m=sp["inherited worst alone (IF chain typical)"]["decimators"][dn]["quoted_range_m"],
+                      window_bottom_m=cw["range_at_window_bottom_m"])
+    mt = nz["mixer"]["typ"]
+    mw = nz["mixer"]["temp_low"]
+    ex_own = (nw["if_v200_nv"] ** 2 + nw["adc_v200_nv"] ** 2) / nt["mixer_v200_nv"] ** 2
+    ex_inh = (nt["if_v200_nv"] ** 2 + nt["adc_v200_nv"] ** 2) / nw["mixer_v200_nv"] ** 2
+    H["nf_100khz"].update(own_alone_db=10 * math.log10(10 ** (mt["nf_both_db"] / 10) * (1 + ex_own)),
+                          inherited_alone_db=10 * math.log10(10 ** (mw["nf_both_db"] / 10) * (1 + ex_inh)))
+    out["fir_words"] = fir_words()
     m = ls["match"]
     out["match"] ={"phase_2mhz_std_deg": m["phase_diff_deg"]["std"][2], "phase_2mhz_max_deg": m["phase_diff_deg"]["max_abs"][2],
                     "gain_2mhz_max_db": m["gain_diff_db"]["max_abs"][2], "phase_2mhz_bound_deg": m["stacked_phase_spread_deg"][2]}
     return out
+
+
+FIR_XCI = {"coef_width": 16, "coef_frac_bits": 11, "data_width": 16, "accum_width": 32, "output_width": 16,
+           "source": "fir_compiler_0.xci (firmware cb7f097): Coefficient_Width 16, Coefficient_Fractional_Bits 11, Data_Width 16, "
+                     "C_ACCUM_PATH_WIDTHS 32, Output_Width 16, Convergent_Rounding_to_Even; adc.vhd line 99 (12-bit word sign-extended)"}
+
+
+def fir_words():
+    """The FIR's word headroom: the accumulator against the largest sum a 12-bit input can make, and the output word, which
+    keeps the accumulator's top 16 bits (rounded), against the converter's LSB and its noise."""
+    import math
+    import numpy as np
+    import adc_numbers as AN
+    import noise as N
+    h = N.load_coe()
+    hq = np.round(h * 2 ** FIR_XCI["coef_frac_bits"])               # the coefficients as the core stores them (Quantize_Only)
+    acc_max = 2048 * float(np.abs(hq).sum())                        # a 12-bit input at its extremes with the signs of the taps
+    acc_lim = 2 ** (FIR_XCI["accum_width"] - 1)
+    out_lsb_codes = 2 ** (FIR_XCI["accum_width"] - FIR_XCI["output_width"]) / 2 ** FIR_XCI["coef_frac_bits"]   # in input codes
+    g_pass = float(np.sqrt(N.fir_power(h, np.array([5e6]))[0]))
+    fs_out_codes = 2048 * g_pass / out_lsb_codes                   # a full-scale sine in the pass band, output codes (peak)
+    adc = AN.adc_noise(40e6)
+    lsb_v = 2.0 / 4096
+    adc_rms_lsb = {k: adc[k]["noise_rms_uv"] * 1e-6 / lsb_v for k in ("typ", "min")}
+    # the converter's noise through the FIR (white over 0 to 20 MHz, folded by the decimation), referred to the input by g_pass
+    nb = float(np.sqrt((h ** 2).sum())) / g_pass
+    rnd_in_lsb = out_lsb_codes / g_pass / math.sqrt(12)             # the output rounding, referred to the input
+    # against the whole floor (mixer, IF and converter): noise.json's as-built totals over its converter share, both folded the
+    # same way, so the ratio holds at every output frequency
+    nz = json.loads((HERE / "sim" / "noise.json").read_text())["floors"]
+    tot = {}
+    for k, case in (("typ", "typical"), ("min", "worst with the local temperature")):
+        b = nz[case]["as-built FIR (121 taps, decimate 20)"]["band_integrated_dbfs"]
+        n_tot = adc_rms_lsb[k] * nb * 10 ** ((b["total"] - b["ADC"]) / 20)
+        tot[k] = {"total_after_fir_input_lsb": n_tot, "floor_rise_db": 10 * math.log10(1 + rnd_in_lsb ** 2 / n_tot ** 2)}
+    return {**FIR_XCI, "taps": len(h), "sum_abs_coef": float(np.abs(h).sum()), "passband_gain": g_pass,
+            "acc_max": acc_max, "acc_limit": acc_lim, "acc_headroom_db": 20 * math.log10(acc_lim / acc_max),
+            "output_lsb_input_codes": out_lsb_codes, "output_lsb_input_lsb_referred": out_lsb_codes / g_pass,
+            "fullscale_output_codes": fs_out_codes, "output_headroom_db": 20 * math.log10(2 ** 15 / fs_out_codes),
+            "adc_noise_rms_lsb": adc_rms_lsb, "adc_noise_after_fir_input_lsb": {k: v * nb for k, v in adc_rms_lsb.items()},
+            "rounding_noise_input_lsb": rnd_in_lsb,
+            "floor_rise_over_adc_alone_db": {k: 10 * math.log10(1 + rnd_in_lsb ** 2 / (v * nb) ** 2) for k, v in adc_rms_lsb.items()},
+            "floor_rise_db": {k: v["floor_rise_db"] for k, v in tot.items()},
+            "total_after_fir_input_lsb": {k: v["total_after_fir_input_lsb"] for k, v in tot.items()}}
 
 
 def main(argv=None):

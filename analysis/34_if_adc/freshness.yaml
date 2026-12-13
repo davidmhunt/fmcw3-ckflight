@@ -21,7 +21,9 @@ data:
   - sim/options.json
   - sim/large_signal.json
   - sim/survey.json
+  - sim/restart_options.json
 inputs:
+  - restart_options.py
   - large_signal.py
   - survey.py
   - data/corners.yaml

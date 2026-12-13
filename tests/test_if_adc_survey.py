@@ -138,9 +138,79 @@ def test_headroom_spread_is_mostly_inherited():
 
 def test_worst_if_noise_is_not_better_than_typical_with_the_lowest_gain_corner():
     n = J("survey.json")["noise_lo"]
-    assert n["if_v200_nv_used_worst"] < n["if_v200_nv_typ"]             # the audit's point: the worst case took a lower noise
+    assert n["if_v200_nv_highest_gain"] < n["if_v200_nv_typ"]           # the audit's point: the highest-gain corner alone is lower
     assert n["if_v200_nv_lowest_gain"] > n["if_v200_nv_typ"]            # the lowest-gain corner's own run is higher
-    assert n["nf_worst_local_db_with_lowest_gain_noise"] > n["nf_worst_local_db_now"]
+    assert n["if_v200_nv_used_worst"] >= n["if_v200_nv_typ"]            # noise.py's worst cases now take the larger
+    assert n["nf_worst_local_db_now"] == pytest.approx(n["nf_worst_local_db_with_lowest_gain_noise"])
+
+
+def test_noise_figure_by_friis_from_the_cascade_and_the_part_noise():
+    # F = F_both(mixer chain) * (1 + (e_IF^2 + e_ADC^2) / e_mixer^2), every e at V200; e_mixer from kTG at 200 ohm, e_ADC from the
+    # LTC2292 SNR (72.4 dBFS at 40 MSPS, 2 V p-p) over the IF gain, e_IF the LTspice noise: computed here, not read from noise.py
+    s = json.loads((ROOT / "analysis/33_rf_chain/sim/survey_cascade.json").read_text())["summary"]
+    core = json.loads((ROOT / "analysis/33_rf_chain/rx_path.json").read_text())["paths"]["rx_p2"]["typ"]
+    g_db = s["rx1_gain_typ_5p8_db"] + core["g_core_db"]
+    f_fe, f_ssb, g_fe = 10 ** (s["rx1_nf_fe_typ_db"] / 10), 10 ** (core["nf_core_ssb_db"] / 10), 10 ** (s["rx1_gain_typ_5p8_db"] / 10)
+    f_both = 2 * f_fe + (f_ssb - 2) / g_fe
+    kt = 1.380649e-23 * 290
+    e_m = math.sqrt(f_both * kt * 10 ** (g_db / 10) * 200) * 1e9      # F kT G into 200 ohm (both sidebands in F_both), nV/rtHz
+    nz = J("noise.json")
+    e_if = nz["if_stage_v200_nv"]["typ"]["100 kHz"]
+    snr = 71.4 + 1.0                                                     # dBFS: the sheet's 71.4 dBc at -1 dBFS (LTC2292 p3)
+    vn = (2.0 / 2 / math.sqrt(2)) * 10 ** (-snr / 20)
+    e_adc = vn / math.sqrt(20e6) * 1e9 / nz["gain_lin"]["typ"]["100 kHz"]
+    nf = 10 * math.log10(f_both * (1 + (e_if ** 2 + e_adc ** 2) / e_m ** 2))
+    assert nz["nf_analog"]["typical"]["100 kHz"]["nf_both_db"] == pytest.approx(nf, abs=0.3)
+
+
+def test_headroom_by_the_radar_equation_and_the_netlist_gain():
+    # 1 m^2 at the nearest range, Pr = Pt G^2 lambda^2 sigma / ((4 pi)^3 R^4); into 200 ohm through the cascade's gain; the IF chain
+    # at the netlist's passband (Rf/Rin = 10 k / 1 k into the mixer node divider), full scale 1 V peak at the pins
+    import coverage
+    nl = coverage.read_netlist("kicad")
+    assert (nl.comps["R30"]["value"], nl.comps["R28"]["value"]) == ("10k", "1k")
+    hr = J("headroom.json")["cases"]["typical"]
+    t = yaml.safe_load((ROOT / "analysis/targets/default.yaml").read_text())["performance"]
+    lam = 299792458.0 / 5.8e9
+    r = hr["returns"][0]["range_m"]
+    g = t["antenna_gain_dbi"]["value"]
+    pr = hr["tx_dbm"] + 2 * g + 10 * math.log10(lam ** 2 * 1.0 / ((4 * math.pi) ** 3 * r ** 4))
+    v200 = math.sqrt(2 * 10 ** ((pr + hr["rx_gain_to_mixer_output_db"]) / 10) * 1e-3 * 200)
+    g_if = 10 ** (hr["returns"][0]["if_gain_db"] / 20)          # the IF gain at the return's beat    assert hr["returns"][0]["headroom_db"] == pytest.approx(-20 * math.log10(v200 * g_if), abs=1.0)
+
+
+def test_restart_step_by_a_first_order_high_pass():
+    # a step of height A through a first-order high-pass of corner f_c at passband gain G: G A exp(-t / tau); the samples until it
+    # falls below 1 LSB, N = 2 MSPS * tau * ln(G A / LSB); against restart_options.py's count at the pins (the network is not
+    # first order: inside a factor of two)
+    ro = J("restart_options.json")
+    fc = ro["dc_block"]["x1"]["low_3db_hz"]
+    tau = 1 / (2 * math.pi * fc)
+    a = ro["levels_v200_peak"]["typ"] * 10 ** ((ro["isolation_db_placeholder"] - ro["iso_no_clip_db"]) / 20)
+    g = 10 ** (J("if_chain.json")["response"]["peak_db"] / 20)
+    n_hand = 2e6 * tau * math.log(g * a / (2.0 / 4096))
+    n_model = ro["discard"]["no_clip"]["typ"]["n_pins"]
+    assert 0.5 < n_model / n_hand < 2.0
+
+
+def test_fir_output_word_from_the_core_settings():
+    # the output keeps the accumulator's top 16 of 32 bits; coefficients carry 11 fractional bits: the output LSB is 2^16 / 2^11 = 32
+    # input codes; a full-scale sine through the passband gain of 16 makes 2048 * 16 / 32 = 1024 output codes, 30 dB under 32768
+    fw = J("survey.json")["fir_words"]
+    assert fw["output_lsb_input_codes"] == 2 ** (32 - 16) / 2 ** 11
+    assert fw["fullscale_output_codes"] == pytest.approx(2048 * 16 / 32, rel=0.01)
+    assert fw["output_headroom_db"] == pytest.approx(20 * math.log10(32768 / 1024), abs=0.1)
+    # the rounding noise, 32 / 16 / sqrt(12) = 0.577 ADC LSB, against the converter's 0.35 LSB (SNR 72.4 dBFS, 1448 LSB rms sine)
+    assert fw["rounding_noise_input_lsb"] == pytest.approx(2 / math.sqrt(12), rel=0.01)
+    assert fw["adc_noise_rms_lsb"]["typ"] == pytest.approx(2048 / math.sqrt(2) * 10 ** (-72.4 / 20), rel=0.02)
+
+
+def test_spread_split_halves_are_each_worst_case_alone():
+    h = J("survey.json")["headlines"]
+    for k in ("headroom_10m",):
+        assert h[k]["inherited_alone_db"] == pytest.approx(h[k]["typ_db"] - h[k]["inherited_db"])
+    rb = h["range_bandlimited"]
+    assert rb["worst_m"] <= min(rb["own_alone_m"], rb["inherited_alone_m"]) <= max(rb["own_alone_m"], rb["inherited_alone_m"]) <= rb["typ_m"]
 
 
 def test_channel_match_inside_its_tied_leg_bound():

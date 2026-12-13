@@ -1048,7 +1048,7 @@ slides:
     title: Receive noise figure
     why: 'Dependents: none'
     boards:
-      text: 6.8 dB, 11.2 worst
+      text: 6.8 dB, 11.6 worst
     change: Information
     bought:
       text: For information; sets the range
@@ -1336,7 +1336,7 @@ slides:
   - - Why it matters
     - The IF stage and converter add 2.0 dB typical to the mixer chain's 4.8 dB; this option recovers part of that.
   - - Result
-    - Noise figure 6.8 dB typical, 11.2 dB worst at 100 kHz; with the option 0.7 dB and 1.5 dB lower.
+    - Noise figure 6.8 dB typical, 11.6 dB worst at 100 kHz; with the option 0.7 dB and 1.5 dB lower.
   - - Limit
     - 'No limit applies: a noise figure is not a requirement; the range depends on it.'
   - - Margin
@@ -1420,13 +1420,13 @@ slides:
   tag: Receive noise
   rows:
   - - Finding
-    - The receive noise figure at 100 kHz is 6.8 dB typical and 11.4 dB at the worst with the local temperature (mixer chain alone 4.8 typical and 6.8 dB at the same case); at the band edge it is 10.4 and
-      16.6 dB, as the analog gain has rolled off.
+    - The receive noise figure at 100 kHz is 6.8 dB typical and 11.7 dB at the worst with the local temperature (mixer chain alone 4.8 typical and 6.8 dB at the same case); at the band edge it is 10.4 and
+      17.4 dB, as the analog gain has rolled off.
   - - Why it matters
     - 'The earlier estimate of an IF stage far below the mixer''s noise and of a noise figure in the mid twenties does not hold: the mixer chain is the larger source at 100 kHz, the IF stage is the larger
       of the two added.'
   - - Result
-    - 6.8 dB typical; 11.2 dB worst over tolerance; 11.4 dB with the local temperature, all at 100 kHz (uncertainty about one decibel).
+    - 6.8 dB typical; 11.6 dB worst over tolerance; 11.7 dB with the local temperature, all at 100 kHz (uncertainty about one decibel).
   - - Limit
     - 'No limit applies: the floor sets the range (slide 56).'
   - - Margin
