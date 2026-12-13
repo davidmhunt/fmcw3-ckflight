@@ -58,12 +58,12 @@ findings:
     status: confirmed
     decision:
       question: Reduce C97 from 470 nF to 100 nF so 1V8 ramp stays inside the 50 ms Artix-7 Table 7 limit?
-      recommendation: 'Change C97 to 100 nF (brings 1V8 ramp to {fact: c97_ramp_lo}–{fact: c97_ramp_hi} ms; check 1V8 noise corner shift in 35_supply_noise).'
+      recommendation: 'Change C97 to 100 nF (brings 1V8 ramp to {data: sim/facts.json#opt_c97_ramp_1v8_lo_ms.value:.1f}–{data: sim/facts.json#opt_c97_ramp_1v8_hi_ms.value:.1f} ms; check 1V8 noise corner shift in 35_supply_noise).'
       gate: before schematic change pass
     proposed_change:
       area: C97 (U23 1V8 bypass)
       change: Reduce C97 from 470 nF to 100 nF.
-      effect: 'Brings 1V8 ramp from {fact: ramp_1v8_hi} ms (Gap) to {fact: c97_ramp_lo}–{fact: c97_ramp_hi} ms (inside 50 ms DS181 Table 7 limit).'
+      effect: 'Brings 1V8 ramp from {row: rail_1v8.worst:.1f} ms (Gap) to {data: sim/facts.json#opt_c97_ramp_1v8_lo_ms.value:.1f}–{data: sim/facts.json#opt_c97_ramp_1v8_hi_ms.value:.1f} ms (inside 50 ms DS181 Table 7 limit).'
       cost: Drop-in 0402 BOM change; zero layout impact.
       owner: User / Schematic
       gate: Before schematic pass
@@ -262,7 +262,7 @@ findings:
     proposed_change:
       area: U8 (LTC2292 ADC pins)
       change: Port 1-RX fixes F3a (CLK divider), F4e (BAT54C clamps to 3V0), and 3V0 enable order.
-      effect: 'Eliminates steady-state clock over-voltage; cuts removal overshoot from {fact: ain_dn_over} V to {expr: -min(data(sim/facts.json#port_all_analog_down_margin_v.value), data(sim/facts.json#port_all_clock_down_margin_v.value)):.2f} V.'
+      effect: 'Eliminates steady-state clock over-voltage; cuts removal overshoot from {data: sim/facts.json#pin_ainpa_down_over_none_v.value:.2f} V to {expr: -min(data(sim/facts.json#port_all_analog_down_margin_v.value), data(sim/facts.json#port_all_clock_down_margin_v.value)):.2f} V.'
       cost: +2 BAT54C, +2 resistors, enable re-route.
       owner: User / Schematic
       gate: Before schematic pass
@@ -283,7 +283,7 @@ findings:
     options: "Raise the 1V8 set point a little (it then presses P16's 1.89 V maximum: the two need one choice of divider and tolerance, for example 0.1 % resistors); a supervisor with a lower threshold for U51 (another TPS3808 voltage option or the adjustable version with a divider, a part change); or accept with a bench check of the release on the first boards"
     status: open
     decision:
-      question: 'Accept U51 release margin ({fact: u51_lt_mv} mV at rated temp, {fact: u51_lw_mv} mV above divider rating) or adjust U23 divider?'
+      question: 'Accept U51 release margin ({data: sim/facts.json#u51_margin_local_typ_mv.value:.1f} mV at rated temp, {data: sim/facts.json#u51_margin_local_worst_mv.value:.1f} mV above divider rating) or adjust U23 divider?'
       recommendation: Review against thermal mitigation; raising 1V8 slightly or widening U51 margin removes risk of stuck reset.
       gate: before schematic change pass
   - id: P27

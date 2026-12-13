@@ -23,6 +23,9 @@ data:
   - sim/survey_runs.json
   - sim/survey_anchors.json
   - sim/survey.json
+  - sequence.csv
+  - port_rows.csv
+  - fixes.csv
 # The model scripts, listed by name: figures.py and the deck_*.py modules only draw the report and deck from the data, so a
 # change to them does not make the data stale (as analysis/31_power lists its models).
 inputs:
