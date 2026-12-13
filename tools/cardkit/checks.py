@@ -11,7 +11,7 @@ What is checked, and what is not guaranteed:
     the same rule when a stored run of the same name exists under the analysis's `build/`.
   * Figures: a `result.figure`, a `visual: image|kicad` file or a `context.system_figure` that lives in the analysis's
     gitignored `build/` is fresh when the analysis's freshness check passes and the file exists, and is also required to be
-    no older than the `sim/*.json` it is drawn from (an error naming the rebuild command). A data file counts only when its
+    no older than the data files it is drawn from (those `freshness.yaml` lists under `data:`, else `sim/*.json`) (an error naming the rebuild command). A data file counts only when its
     content is newer too (modified or untracked in git, or committed after the figure), so a cache rewritten with the same
     bytes does not make every figure stale. Not guaranteed: file dates change on checkout or copy, so this date test is a
     guard against forgetting to rebuild, not proof; a figure outside `build/` (committed
@@ -51,19 +51,60 @@ def _git(*args: str) -> str | None:
     return r.stdout if r.returncode == 0 else None
 
 
+def _dirty_paths(rels: list[str]) -> set[str] | None:
+    """The repository-relative paths among `rels` that are modified, added, renamed or untracked in git (None when git cannot
+    say). Read from `status --porcelain -z`, so a path with a space or a rename (`R  new\\0old`) is read correctly."""
+    txt = _git("status", "--porcelain", "-z", "--", *rels)
+    if txt is None:
+        return None
+    out: set[str] = set()
+    parts = txt.split("\0")
+    i = 0
+    while i < len(parts):
+        e = parts[i]
+        i += 1
+        if len(e) < 4:
+            continue
+        out.add(e[3:])
+        if e[0] in "RC" or e[1] in "RC":          # a rename or copy lists its source as the next entry
+            if i < len(parts):
+                out.add(parts[i])
+            i += 1
+    return out
+
+
+_TIMES: dict[tuple[str, int, int], float | None] = {}
+
+
 def _data_times(files: list[Path]) -> dict[Path, tuple[float, float | None]]:
     """{file: (mtime, changed)}: `changed` is when the content last changed according to git (its last commit), or None when
-    the file is untracked or differs from HEAD (then only the mtime speaks) or git is not available."""
-    out = {}
-    dirty_txt = _git("status", "--porcelain", "--", *[_rel(f) for f in files]) if files else ""
-    dirty = {ln[3:].strip() for ln in (dirty_txt or "").splitlines()} if dirty_txt is not None else None
+    the file is untracked or differs from HEAD (then only the mtime speaks) or git is not available. The git answer is cached
+    per (file, mtime, size) for the process, so a figure check does not run `git log` again for every file of every figure."""
+    out: dict[Path, tuple[float, float | None]] = {}
+    keys = {}
     for f in files:
-        ct = None
-        if dirty is not None and _rel(f) not in dirty:
-            t = _git("log", "-1", "--format=%ct", "--", _rel(f))
-            ct = float(t) if t and t.strip() else None
-        out[f] = (f.stat().st_mtime, ct)
+        st = f.stat()
+        keys[f] = (_rel(f), st.st_mtime_ns, st.st_size)
+    todo = [f for f in files if keys[f] not in _TIMES]
+    if todo:
+        dirty = _dirty_paths([keys[f][0] for f in todo])
+        for f in todo:
+            ct = None
+            if dirty is not None and keys[f][0] not in dirty:
+                t = _git("log", "-1", "--format=%ct", "--", keys[f][0])
+                ct = float(t) if t and t.strip() else None
+            _TIMES[keys[f]] = ct
+    for f in files:
+        out[f] = (f.stat().st_mtime, _TIMES[keys[f]])
     return out
+
+
+def data_sources(adir: Path) -> list[Path]:
+    """The data files a figure is drawn from: those the analysis's freshness.yaml lists under `data:` (any suffix, any folder),
+    else every `sim/*.json`."""
+    cfg = FR._cfg(adir) if (Path(adir) / FR.FRESHNESS).is_file() else None
+    files = FR.data_files(Path(adir), cfg) if cfg else []
+    return files or sorted((Path(adir) / "sim").glob("*.json"))
 
 
 def newer_data(files: list[Path], image_mtime: float) -> Path | None:
@@ -123,7 +164,7 @@ def data_coverage(bundle: dict, has_record: bool, data_ok: bool, strict: bool = 
     if cfg:
         covered = set(FR.data_files(adir, cfg)) | set(FR.input_files(adir, cfg))
     build = (adir / "build").resolve()
-    sim_json = sorted((adir / "sim").glob("*.json"))
+    sim_json = data_sources(adir)
     for fname, kinds in sorted(bundle.get("data_reads", {}).items()):
         f = Path(fname).resolve()
         cards = sorted({c for v in kinds.values() for c in v})
@@ -194,7 +235,7 @@ def freshness(bundle: dict) -> tuple[list[str], list[str]]:
                 errs.append(f"{where}: {f.name} is shown, but " + msg)
 
     # figures against the data they are drawn from
-    sim_json = sorted((adir / "sim").glob("*.json"))
+    sim_json = data_sources(adir)
     build = (adir / "build").resolve()
     for where, f, cmd in _figures(bundle):
         f = f.resolve()
