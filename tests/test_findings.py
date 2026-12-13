@@ -45,8 +45,10 @@ def test_all_23_review_findings_and_the_added_ones_are_rows_once():
     # I6 to I11 by ana-04 step 10 (the converter's switch, the offset and compression, the buck tone, the leakage headroom, the
     # range requirement, three figures not on a sheet)
     # P33 to P35 by ana-05 step 9 (the tune line, the ADC and IF-amplifier supplies, what the supply-noise analysis cannot show)
+    # R18 to R24 by the ana-03 audit survey (the LO against the TX-port load, Z1 with thick copper, the LNA pins, the PA at its
+    # supply's low end, the PA detector, the balanced legs, the RF parts with no S-parameter file)
     assert sorted(set(ids) - set(REVIEW_IDS)) == sorted(
-        [f"N{i}" for i in range(1, 8)] + [f"P{i}" for i in range(10, 36)] + ["R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17"]
+        [f"N{i}" for i in range(1, 8)] + [f"P{i}" for i in range(10, 36)] + [f"R{i}" for i in range(10, 25)]
         + [f"T{i}" for i in range(1, 7)] + [f"I{i}" for i in range(6, 12)])
 
 
@@ -123,8 +125,8 @@ def test_findings_md_is_the_rendered_register():
     assert out.is_file(), "docs/findings.md is missing: run analysis/30_requirements/render_findings.py"
     assert out.read_text() == rf.render(F), "docs/findings.md is stale: run analysis/30_requirements/render_findings.py"
     rows = [line for line in out.read_text().splitlines() if line.startswith("| ") and not line.startswith("| ID")]
-    assert len(rows) == len(F) == 76
-    assert "76 findings: 55 open, 10 confirmed, 8 corrected, 3 closed." in out.read_text()
+    assert len(rows) == len(F) == 83
+    assert "83 findings: 62 open, 10 confirmed, 8 corrected, 3 closed." in out.read_text()
 
 
 def test_ana_05_answers_p5_p19_i8_and_raises_p33_to_p35():

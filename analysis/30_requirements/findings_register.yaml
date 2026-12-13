@@ -364,7 +364,10 @@ findings:
       (with the 15 dB coupler of step 2 it was -11.0 to +13.3 dBm at 25 C); ADF4158 RFIN -10.1 to -1.5 dBm against -10 to 0 dBm (typical -4.2): 0.1 dB under the minimum at the
       worst case (the bound on the VCO minimum at 85 C local; 0.0 dB at 70 C, 0.3 dB inside at 25 C), a Gap within the +-0.7 dB
       uncertainty, so the PLL input level is a bring-up reading. The upstream board ran with this split, so the typical case is
-      workable; the bound says what a first board can show. Checked; inherited
+      workable; the bound says what a first board can show. Checked; inherited.
+      Amended by the ana-03 audit (survey_cascade.py star_5p8): the series inductance of the 0402 star resistors R9, R11, R12 (0.3 to
+      0.5 nH assumed; no figure is published) takes the star's match at the VCO port from -49 dB to -16 and -12 dB and the TX arm from
+      -6.05 to -6.17 and -6.36 dB
     answered_by: ana-03 (step 2)
     options: >-
       A 51 ohm shunt footprint at the pin (evaluated, step 2): for a pin of at least 100 ohm it holds the TX arm to -7.4 to
@@ -401,7 +404,12 @@ findings:
       +10 dBm maximum, but the PA is then 6.8 dB past its 1 dB input point and compresses first: with its output at its 1 dB
       point (29.5 to 33 dBm) the LO is +3.1 to +6.6 dBm, and above that only the PA's unpublished saturated power caps it, so
       the high end is unsettled (the PA's saturated power or the bench settles it), not over the maximum. No measured S-parameters of Z1 exist; the model is lossless, zero-thickness
-      copper, without the ground pour, board edge or SMA launch
+      copper, without the ground pour, board edge or SMA launch.
+      Amended by the ana-03 audit (survey_cascade.py, judged over 5.6 to 5.9 GHz, Z1 18.1 dB with 35 um copper, R19, the PA on its
+      S-parameter file): the LO at the mixer is -3.3 dBm typical; with every extreme at once, the mixer's LO-port return loss at 10
+      dB (assumed: no minimum is published) and every reflection at its worst phase it is -22.6 dBm at the 70 C ambient and -23.3 dBm
+      at the 85 C local temperature, 13.3 dB under the minimum; the high end is a linear 12.1 dBm with the PA 5 dB past its 1 dB point
+      (3.5 to 7.0 dBm with the PA at its 1 dB output point), so it stays unsettled. The LO also depends on the TX-port load (R18)
     answered_by: ana-03 (step 3, the openEMS run recorded with friday result write ana-03); lay-04 for the mask openings (R7); lay-03 (bring-up, LO level at the mixer)
     options: >-
       A typical unit has 6.1 dB of margin and a low or hot unit does not (a gap of 1.2 to 4.1 dB with a matched splitter, up to
@@ -479,7 +487,9 @@ findings:
       model therefore takes every passive load (|G| up to 1) at the C11 plane. Inside that, the TX arm gain is -13.8 to +1.0 dB
       with the other reflections stacked on it; if the pin's |Z| is at least 100 ohm the bare pin gives -5.7 to +1.0 dB and at
       least 500 ohm -4.3 to +1.0 dB (splitter_cases.csv; the TX arm as the wave incident on the pad, R5). A measured |G| replaces
-      the bound
+      the bound. Amended by the ana-03 audit (survey_cascade.py, the pin as a generator with every other reflection solved in the
+      network, judged over 5.6 to 5.9 GHz): the PLL input is -3.3 dBm typical (the TX arm's reflection returns through the star) and
+      -8.9 dBm at the worst case (85 C local, every phase), 1.1 dB inside the -10 dBm minimum
     answered_by: lay-03 (bring-up list, a measurement of the RFINA impedance or of the TX power and LO level on the first board); ana-03 reruns splitter.py with the measured value
     options: >-
       Measure S11 of the RFINA node (a network analyser at the C11 pad, board unpowered, or the evaluation board's RF input) or
@@ -534,7 +544,9 @@ findings:
       on the board's line, loss at most 0.003 dB, DC short), a shunt inductor (22 nH 0.00 dB, 10 nH 0.02 dB, 5.6 nH 0.07 dB; DC
       short), or a low-capacitance diode (0.1 pF 0.04 dB, 0.2 pF 0.15 dB, 0.5 pF 0.84 dB; clamps, no DC path unless biased). Each
       moves the effective match capacitance of the port; the part's own parasitics and the clamp's linearity (a diode on the RX
-      input conducts near the LNA's +1 dBm) are not modelled
+      input conducts near the LNA's +1 dBm) are not modelled. Amended by the ana-03 audit (survey_cascade.py): the return loss at
+      the antenna ports P1 and P2 is 14.9 and 10.9 dB typical and 3.8 and 3.4 dB at the worst phase over 5.6 to 5.9 GHz (the LNA at
+      its -6 dB S11 bound with the 132 ohm neck and the 65 ohm launch pad); the SKY65404 S-parameter file settles it (R24)
     answered_by: ana-03 (step 5, options); the user's decision on an ESD level and a part; ana-08 for the handling note
     options: >-
       Record it and handle the board with ESD precautions until a level is set; or a user decision on a shunt element at each
@@ -575,7 +587,12 @@ findings:
       1 dB point). REQ-04 is a minimum and a compressed PA still delivers at least its 1 dB output power, so those cases meet it
       (PA compressed: at least 29.4 dBm, exact level unsettled); the requirement is judged at the low end. Model range: 5.6 to 5.9 GHz, the sheets'
       curves from -40 to 85 C (no reading above 85 C); no measured TX power exists to anchor it (the survey has none), the S-parameter
-      file is the anchor that does not come from the table
+      file is the anchor that does not come from the table.
+      Amended by the ana-03 audit (survey_cascade.py, the full-chain network cascade, now the model of record, judged over 5.6 to
+      5.9 GHz; Z1 the openEMS run with 35 um copper, R19): the typical of record is on the PA's S-parameter file, 23.6 dBm at 5.8
+      GHz (23.6 at the lowest point of the band), 0.8 dB under the requirement; on the table gain it would be 24.7 dBm, and that
+      1.06 dB is the typical's uncertainty (one-sided). With every extreme at once and every reflection at its worst phase it is 7.8
+      dBm at the 70 C ambient and 7.0 dBm at the 85 C local temperature
     answered_by: >-
       ana-03 (step 6); the user decides how the requirement is met; lay-03 (bring-up, TX power at the SMA at 5.6, 5.8 and 5.9 GHz
       over temperature, R17)
@@ -597,6 +614,101 @@ findings:
       (11.2 to 11.8 GHz) and the third (16.8 to 17.7 GHz) harmonics; the same with C306 pad 2 bridged to C303 pad 2 (pin 9 fed) for R1; the TX power at 0, 25 and 70 C ambient
       (a heated or cooled enclosure); ana-03 reruns tx.py with --set pa_edge_gain_db=V once a gain figure exists
     options: Measure on the first board; or take the PA vendor's evaluation board data (Qorvo support) for the harmonics and the pin 9 question
+    status: open
+  - id: R18
+    board: 2-RX
+    severity: B
+    what: The mixer LO level depends on the load on the TX port through the coupler's 4 dB directivity, and with the TX SMA open the LO falls under the mixer's minimum
+    evidence: >-
+      ana-03 audit survey (analysis/33_rf_chain/survey_cascade.py, sim/survey_cascade.json summary lo_vswr2_swing_db,
+      lo_open_min_delta_db, lo_open_max_delta_db; coverage row lo_pad_tx_load). The full-chain network cascade with Z1 as the
+      openEMS run of record (35 um copper, directivity 4.3 dB at 5.8 GHz, R19) and typical parts, judged over 5.6 to 5.9 GHz:
+      an antenna of VSWR 2 at any phase moves the LO at the mixer by up to 2.4 dB (down to -5.5 dBm); the TX SMA open on the bench
+      moves it by -8.3 to +7.2 dB, down to -11.4 dBm, under the -10 dBm minimum, with typical parts. The reflected TX wave reaches
+      the coupled port through the coupler's finite directivity
+    answered_by: ana-03 audit (survey); lay-03 (bring-up rule and the LO reading with a matched load); the user's decision on any change
+    options: >-
+      A bring-up rule: read the LO and the receive chain only with a 50 ohm load or the antenna on U15; or a coupler with more
+      directivity, or an isolator after the PA (part and layout choices, the user's)
+    status: open
+  - id: R19
+    board: 2-RX
+    severity: B
+    what: Copper thickness strengthens Z1's coupling by 2.8 dB, to 18.1 dB, so the LO is higher than the zero-thickness run said; the ground pour as drawn is unresolved
+    evidence: >-
+      ana-03 audit (coupler_sim.py case cu35, data/coupler_sim.json; coupler_lines.py, sim/coupler_lines.json record_5p8). openEMS
+      with 35 um copper (1 oz outer of JLC06161H-3313; the board file's stackup gives 43 um plated) couples 18.1 dB at 5.8 GHz (18.1
+      to 18.2 dB over 5.6 to 5.9 GHz), 2.8 dB stronger than the zero-thickness run of record (20.9 dB); directivity 4.3 dB, through
+      loss 0.11 dB lossless. The 2D quasi-static solve (second method) gives 18.6 dB with 35 um copper and 21.1 dB with none: the two
+      methods agree within 0.5 dB, and the copper effect is 2.5 dB by the 2D solve and 2.8 dB by openEMS. This is the coupling of
+      record from the audit on, with the 0.5 dB mesh spread and, on the weak side, the 2D solve's 0.27 dB for a pour along the whole
+      length. The openEMS run with the F.Cu pour and its GND vias as drawn (cu35_pour) puts a resonance on the coupled port only (23.9
+      dB at 5.8 GHz, falling to 33 dB at 7 GHz, with the through and isolated ports unmoved), traced to pour pieces cut open at the
+      domain wall (one held by a single via); it is not taken. No measured S-parameters of Z1 exist
+    answered_by: ana-03 audit (the openEMS rerun); lay-03 (bring-up, a network analyser on Z1's coupled port, or the LO level at the mixer with a matched TX load)
+    options: Measure Z1 on the first board (network analyser at pads 1 and 3, the others terminated) or read the LO at the mixer with a matched load; or a larger openEMS domain that holds the pour pieces whole
+    status: open
+  - id: R20
+    board: 2-RX
+    severity: C
+    what: The LNA pins V_ENABLE and VCC (U11, U16) sit close to their minimums at the worst corner, V_ENABLE because R22, R23 drop up to 0.3 V
+    evidence: >-
+      ana-03 audit survey (bias_dc.py, LTspice sim/bias_dc_op.json, agreeing with the hand solution within 5 uV; coverage rows
+      lna_enable, lna_supply). V_ENABLE is tied to the LNA supply through R22, R23 (100 ohm); at the sheet's maximum enable current
+      of 3 mA (skyworks-sky65404-datasheet p3) they drop 0.3 V, so the pin sits at 2.64 V at the worst corner (3.0 V rail low, bead and
+      inductor at their maximum resistance) against the 2.5 V high-state minimum, 0.14 V inside; 2.77 V typical. VCC sits at 2.94 V
+      worst against the 2.8 V minimum (4.9 %). Analysis 31's rail table applies only the bead's drop to V_ENABLE and so shows more margin
+    answered_by: ana-03 audit (survey); lay-03 (bring-up, read V_ENABLE and VCC at U11 and U16); ana-01 to carry the drop in its rail table
+    options: Record it and read the pins at bring-up; or R22, R23 at 0 to 10 ohm (a part change, the user's)
+    status: open
+  - id: R21
+    board: 2-RX
+    severity: C
+    what: The PA's first-stage supply VCC1 sits behind R302 (27 ohm) and its compression point at the 4.05 V supply dip is unpublished, so the PA's margin at its supply's low end rests on assumptions
+    evidence: >-
+      ana-03 audit survey (bias_dc.py, sim/bias_dc.json pins u14_vcc1; survey_cascade.py pa_compression; coverage rows pa_supply,
+      pa_u14). The QPA9501 sheet gives the total current only; with an assumed first-stage current of 10 to 40 mA (a placeholder)
+      VCC1 is 4.44 V typical and 3.59 V at 40 mA with the 5 V rail at its low end. A behavioural scaling of the 1 dB point with the
+      supply (knee 0 to 0.6 V, assumed: the sheet publishes no curve against VCC) puts the minimum 1 dB output point at the 4.05 V dip
+      of the supply-noise analysis 3.0 dB over the PA output at the typical TX level (8.6 dB at 5 V typical)
+    answered_by: ana-03 audit (survey); lay-03 (bring-up, VCC1 at the pin and the TX power at the PA enable); Qorvo for the curve against VCC
+    options: Read VCC1 and the TX power through the PA enable step on the first board; ask Qorvo for the stage currents and the compression point against VCC
+    status: open
+  - id: R22
+    board: 2-RX
+    severity: C
+    what: The PA detector is the board's only TX-power reading, but its voltage is published at 22 dBm only, so whether it stays inside the XADC's 1 V range at the TX power is unknown
+    evidence: >-
+      ana-03 audit survey (coverage row pa_detector, the netlist). The detector output runs through R304, C305 and R18 to U36 and
+      U30 C7 (IO_L5P_T0_AD13P_35, an XADC auxiliary input). The sheet gives 0.68 V at 22 dBm output; the PA runs at about 24 dBm
+      typical and up to its compression point at the high corner, and the curve above 22 dBm is not published
+    answered_by: lay-03 (bring-up, the detector voltage at three TX powers); ana-03 reruns the row with the readings
+    options: Read the detector at three TX powers on the first board before relying on it; a divider before the XADC if it exceeds 1 V (a part change, the user's)
+    status: open
+  - id: R23
+    board: 2-RX
+    severity: C
+    what: The balanced LO and RF routes into the mixer are 28.9 ohm a leg against their 25 ohm target, and which leg impedance the balun's S-parameter file assumes moves the LO and the receive gain
+    evidence: >-
+      ana-03 audit survey (survey_cascade.py lo_leg50_5p8_dbm, rx1_gain_leg50_5p8_db; analysis 18 for the routes). Net-(U26-OUTP/N),
+      Net-(U29-LOIP/LOIN), Net-(U29-RF1+/-) and Net-(U29-RF2+/-) are 28.9 ohm a leg. With the mixer port as 25 ohm a leg (50 ohm
+      differential, adi-adl5802-datasheet p3) the LO is -3.3 dBm typical; read as 50 ohm a leg, as the Johanson file is measured, it is
+      -2.8 dBm (0.5 dB), and the receive gain moves by 0.35 dB
+    answered_by: ana-03 audit (survey); the vendor's mixed-mode reference for the balun file (R24)
+    options: Ask Johanson for the balun's mixed-mode data at a 50 ohm differential load; or measure the LO level at the mixer on the first board
+    status: open
+  - id: R24
+    board: 2-RX
+    severity: C
+    what: Five RF parts are modelled from their datasheets only because their S-parameter files are not on file, so the receive input match, the interstage loss and the mixer port match are behavioural
+    evidence: >-
+      ana-03 audit survey (survey_cascade.py MODELS "to fetch"; coverage rows rx_input, interstage, mixer_rf_in). Not on file:
+      the SKY65404-31 S2P (U11, U16), the ADL5802 port S-parameters (U29), the PAT1220 file (U3), the YAT-3A+ S2P (U12, not in the
+      datasheet manifest) and a 10 pF and an 18 pF 0402 C0G file (the DC blocks; Murata 220 pF and 10 nF files stand in). With the
+      LNA at its -6 dB S11 bound the RX input return loss at the antenna port is 3.8 dB (RX1) and 3.4 dB (RX2) at the worst phase over
+      5.6 to 5.9 GHz; the 18 pF stand-in loses 0.18 dB against the 0.1 dB the dB cascade assumes
+    answered_by: the user (fetch the files through a browser; the datasheet manifest); ana-03 reruns survey_cascade.py with them
+    options: Fetch the five files and rerun the survey cascade; the behavioural bounds stand until then
     status: open
   - id: I1
     board: 2-RX
