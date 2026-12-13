@@ -83,9 +83,9 @@
   }
  },
  "files_sha256": {
-  "sv_buck_u17_step.cir": "a8e5e626e2135b5afe52e97deccaf51ccf33dbab68d2f59ea909f63dd725f386",
-  "sv_buck_u18_step.cir": "ef2296dbbca1af369bd8f9f5fb3f70df06cb2a75601c6b5ef84687db238052a6",
-  "sv_buck_u19_step.cir": "43daeeac932e3d75c54a1e4825e65bbde048957af27c5546476dd2d236b9b1fb",
+  "sv_buck_u17_step.cir": "318b3ce38a5f0599c6a9e7bf45462355e83ae193a18f63c19b5a93263ae72625",
+  "sv_buck_u18_step.cir": "13abae71c512bbce86b0a7f5dfa251e14d4c09e7d951726518b255dbc6a3caf0",
+  "sv_buck_u19_step.cir": "0579dd60cfba44f9ac3a6058581cd5cbb3e7e00fac02137205df86f77d63a39b",
   "sv_ldo_u21_step.cir": "801bf6aab9da38faf81114931469813bca47395e9783a81dd2b68581313edeef"
  },
  "source": "analysis/31_power/sim/sv_buck_u1x_step.cir and sv_ldo_u21_step.cir as committed; .step -> case 1 (typical), the soft start set (tss), U21's reference ramped exponentially with the Figure 20 tau as the tree ramps it",

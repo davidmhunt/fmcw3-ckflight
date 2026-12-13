@@ -263,8 +263,10 @@ def _set(text, old, new):
 
 def buck_text(ref, tss):
     text = (P31 / ("sv_buck_%s_step.cir" % ref.lower())).read_text()
-    text = _set(text, ".step param case 1 2 1", ".param case=1")
     import re
+    # the typical case only (31's step circuits run the typical corner, the worst loop corner and one more)
+    text = re.sub(r"\.step param case 1 \d+ 1", ".param case=1", text, count=1)
+    assert ".param case=1" in text
     # the soft start, and the load step moved after it (31 places it at 5.5 ms, inside the 5.4 ms ramp)
     text = re.sub(r"\.param tss=[0-9.e+-]+ t1=[0-9.e+-]+ t2=[0-9.e+-]+ ",
                   ".param tss=%g t1=%g t2=%g " % (tss, tss + 1.5e-3, tss + 2.5e-3), text)
