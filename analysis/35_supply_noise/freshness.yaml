@@ -1,7 +1,8 @@
 # Read by tools/build_report.py before it builds: the report and deck are not built from data older than what computes it.
 #
 # data:    the files the models write (the committed results the report and deck read; the LTspice results
-#          paths_sim.json and loadstep_sim.json are written by the simulator stage, not by run.py, and are not listed)
+#          paths_sim.json, loadstep_sim.json and if_supply.json are written by the simulator stage, and the survey's survey.json and
+#          fmcw_td.json by survey.py, not by run.py; they are not listed: `survey.py --check` and the tests compare them)
 # inputs:  what they are computed from: the model sources, the datasheet constants, the targets and limits, the committed outputs of
 #          other analyses (ana-01 buck, regulator, current and temperature data; ana-03 overload and receive path; ana-04 noise
 #          and IF model), the vendor models. The schematic is not listed: the netlist test and each model's --check catch a change.
@@ -13,6 +14,7 @@ data:
   - sim/paths_cases.json
   - sim/paths_*.cir
   - sim/paths_*.asc
+  - sim/sn_e2.asy
   - sim/effects.json
   - sim/loadstep.json
   - sim/loadstep_cases.json
@@ -33,6 +35,7 @@ inputs:
   - ../../tools/targets.py
   - ../../tools/analysis_kit.py
   - ../../tools/whatif.py
+  - ../../tools/asc_draw.py
   - ../20_adc_2rx_apply/psrr.py
   - ../30_requirements/capability.py
   - ../31_power/netlist.py
@@ -48,7 +51,9 @@ inputs:
   - ../31_power/sim/currents.json
   - ../31_power/sim/input12v.json
   - ../33_rf_chain/overload.json
-  - ../33_rf_chain/rx_path.csv
+  - ../33_rf_chain/rx_path.json
+  - ../33_rf_chain/sim/survey_cascade.json
+  - ../34_if_adc/rf_inputs.py
   - ../34_if_adc/ifdata.py
   - ../34_if_adc/if_model.py
   - ../34_if_adc/sim/noise.json

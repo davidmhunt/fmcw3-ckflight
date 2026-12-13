@@ -370,18 +370,60 @@ def netlist_text(el, title):
     return "\n".join(out)
 
 
+def drawing(el, title):
+    """The circuit drawn with tools/asc_draw.py (ana-05 audit): the 5V6 rail with the averaged buck (BBK, a lagged copy of U22's current),
+    U22's input current (BIN), the DC bias and the capacitors; U22 (regulating: the set point, the current sense VSN, R_hf across
+    R_dc + L; in dropout: R_on from 5V6); the lag (BLG, RLG, CLG); then FB13, FB4 and FB2 from 5 V with their capacitors and the PA
+    current IPA. The elements come from the netlist text; returns the asc_draw.Drawing."""
+    import asc_draw as AD
+    text = netlist_text(el, title)
+    els = AD.elements_from_netlist(text)
+    dirs = AD.parse_netlist(text)[1]
+    src = {e["name"]: e for e in el}
+    for e in els:
+        refs = str(src.get(e["name"], {}).get("ref", ""))
+        if e["kind"] == "C" and "," in refs:
+            e["members"] = refs.split(",")
+    names = {e["name"] for e in els}
+    t = topo()
+    nets = net_names(t)
+
+    def chains(key):
+        return [(n, "R" + n, "L" + n) for n, _r, _m, _s in P.lumps(nets[key], t) if n in names]
+    refs = sorted({r for x in el for r in str(x.get("ref", "")).split(",") if r[:1] in "CFLRU" and r[1:2].isdigit()} | {"U19", "U22", "U14"},
+                  key=lambda r: (r.rstrip("0123456789"), int("".join(ch for ch in r if ch.isdigit()) or 0)))
+    D = AD.Drawing(els, title="ana-05 " + title, source="2-RX schematic (kicad/fmcw3.kicad_sch through analysis/31_power/netlist.py): "
+                   "5V6 (U19), U22, 5 V, FB13 to the mixer, FB4 to the PA, FB2 to the PLL charge pump",
+                   refs=refs, directives=dirs, labels=("power_5v6", "5v", "net_u14_vcc2", "mixer_5vf", "net_u1_vp", "lag"),
+                   notes=["BBK: U19 averaged, a first-order lag (RLG, CLG: tau = NCYC / 2 / fsw) of U22's current I(VSN) (behavioural).",
+                          "U22 regulating: VREG behind R_hf || (R_dc + L), fitted to st-ld39200 Fig. 26 p14; in dropout R_on = Vdo / I.",
+                          "IPA: the PA's current, 100 us on, 10 us off (the as-built chirp)."])
+    r = D.row("5V6: the averaged buck BBK, U22's input current, the DC bias and the 5V6 capacitors")
+    first = [x for x in ("BBK", "BIN") if x in names]
+    r.start(NODES["rail"] if "rail" in NODES else "power_5v6").shunt(*first, ("RBIAS", "VBIAS"), *chains("rail"))
+    if "VREG" in names:
+        r = D.row("U22 regulating: set point VREG, current sense VSN, R_hf with R_dc + L in parallel")
+        r.start("vreg").shunt("VREG").series("VSN").series("RHF").shunt(*chains("reg"))
+        r.start("zin").series("RDC").series("LRG")
+    else:
+        r = D.row("U22 in dropout: its pass element R_on from 5V6, the current sense VSN")
+        r.start("power_5v6").series("VSN").series("RON").shunt(*chains("reg"))
+    r = D.row("the lag of the averaged buck: BLG copies I(VSN), RLG and CLG delay it")
+    r.start("lagin").shunt("BLG").series("RLG").shunt("CLG")
+    for key, ref in BEADS.items():
+        node = NODES[key]
+        r = D.row("%s from 5 V to %s and its capacitors%s" % (ref, node, ", the PA current" if "IPA" in names and node == NODES.get("pa") else ""))
+        r.start("5v").series(f"R{ref}_1", across=(f"L{ref}_1",)).series(f"R{ref}_2", across=(f"L{ref}_2",))
+        r.series(f"R{ref}_3", across=(f"L{ref}_3",)).series(f"R{ref}_4")
+        extra = ["IPA"] if node == NODES.get("pa") else []
+        r.shunt(*chains(key), *extra)
+        r.start("5v").series(f"C{ref}_1")
+    return D
+
+
 def asc_text(el, title):
-    parts, direc = spice_parts(el)
-    lines = ["Version 4", "SHEET 1 3600 3200"]
-    syms, flags = [], []
-    for i, (n, k, nodes, v) in enumerate(parts):
-        x, y = 96 + (i % 10) * 280, 160 + (i // 10) * 220
-        syms += [f"SYMBOL {P.SYMS[k]} {x} {y} R0", f"SYMATTR InstName {n}", f"SYMATTR Value {v}"]
-        flags += [(x + dx, y + dy, nn) for (dx, dy), nn in zip(P.PINS[k], nodes)]
-    lines += [f"FLAG {x} {y} {nn}" for x, y, nn in flags] + syms
-    lines.append(f"TEXT 96 40 Left 2 ;ana-05 {title}: every pin is flagged with its net; instance names stand for the netlist parts")
-    lines.append("TEXT 96 %d Left 2 !%s" % (160 + (len(parts) // 10 + 1) * 220, "\\n!".join(direc + tran_directives())))
-    return "\n".join(lines) + "\n"
+    """The same circuit as a wired schematic (tools/asc_draw.py; the drawing checks itself against the netlist)."""
+    return drawing(el, title).asc()
 
 
 def parse_cir(text):

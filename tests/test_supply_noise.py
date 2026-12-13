@@ -257,23 +257,21 @@ def test_step2_fb4_resonance_is_answered_with_the_kg221_model(result):
 
 
 def test_step2_netlist_and_asc_describe_the_same_circuit(paths_mod):
+    """Each committed .asc is a wired drawing (tools/asc_draw.py, ana-05 audit) whose read-back is the committed netlist's circuit,
+    element by element, node by node and value by value; the EREG symbol is committed beside it."""
+    import sys
+    sys.path.insert(0, str(FOLDER.parents[1] / "tools"))
+    import asc_draw as AD
+    syms = {paths_mod.E2_SYMBOL: (FOLDER / "sim" / f"{paths_mod.E2_SYMBOL}.asy").read_text()}
+    assert syms[paths_mod.E2_SYMBOL] == paths_mod.E2_ASY
     for key in paths_mod.PATHS:
         cir = (FOLDER / "sim" / f"paths_{key}.cir").read_text()
         asc = (FOLDER / "sim" / f"paths_{key}.asc").read_text()
-        a, da = paths_mod.parse_cir(cir)
-        b, db = paths_mod.parse_asc(asc)
-        assert a.keys() == b.keys(), key
-        for name in a:
-            ka, na, va = a[name]
-            kb, nb, vb = b[name]
-            assert (ka, na) == (kb, nb), (key, name)
-            if ka in "VI":
-                assert va == vb
-            else:
-                assert va.split()[1:] == vb.split()[1:] and float(va.split()[0]) == pytest.approx(float(vb.split()[0]), rel=1e-5), (key, name)
-        assert da == db, key
+        assert AD.check_files(asc, cir, syms) == [], key
+        assert asc.count("WIRE") > 0 or len(AD.parse_netlist(cir)[0]) <= 6, key      # drawn with wires (a two-part path has none to draw)
         topo = paths_mod.topology(key)
         assert cir == paths_mod.netlist_text(topo, paths_mod.nominal_corner(topo), f"{key} typical corner"), key
+        assert asc == paths_mod.asc_text(topo, paths_mod.nominal_corner(topo), f"{key} typical corner"), key
 
 
 def test_step2_ltspice_agrees_with_the_nodal_solution(paths_mod, result):
@@ -706,14 +704,9 @@ def test_step4_ltspice_netlist_and_asc_describe_the_same_circuit(ls_mod):
         # the committed text is what the model writes for the committed corner
         assert cir == ls_mod.netlist_text(ls_mod.elements(c["corner"], c["i_pa_a"]), f"load step, {name}")
         assert asc == ls_mod.asc_text(ls_mod.elements(c["corner"], c["i_pa_a"]), f"load step, {name}")
-        a, da = ls_mod.P.parse_asc(asc)
-        b, db = ls_mod.parse_cir(cir)
-        assert set(a) == set(b)
-        for k in b:
-            assert a[k] == b[k], (name, k, a[k], b[k])
-        assert sorted(x.lstrip("!").strip() for x in da if x.startswith("B") or x.startswith("!B")) or True
-        assert sorted(x for x in db if x.startswith(".tran")) == sorted(x for x in da if x.startswith(".tran"))
-        assert sorted(x for x in db if x.startswith("B")) == sorted(x for x in da if x.startswith("B"))
+        import asc_draw as AD
+        assert AD.check_files(asc, cir) == [], name          # the wired drawing reads back as the netlist's circuit (ana-05 audit)
+        b, _db = ls_mod.parse_cir(cir)
         assert any(k.startswith("IPA") for k in b) and b["IPA"][2].startswith("PULSE(0 ")
 
 
@@ -961,9 +954,10 @@ def test_review_antenna_port_referral_of_the_adc_supply_end_to_end_from_the_phys
     """One post-mixer effect, the ADC supply at the worst case, referred to the antenna port from first principles: the 5.22 uV tone at 6.25 MHz
     folds to 1.25 MHz at 5 MSPS; against a full scale of 1 V peak that is -105.64 dBFS; the full scale is a sine of 1 V peak at the ADC pins,
     which the IF gain at the folded frequency (12.06 dB, low corner) takes back to the mixer output, where 200 ohm carries V^2 / 2R, and the receive
-    gain (17.062 dB, tol_low, rx_path.csv of ana-03) takes back to the antenna port: -25.14 dBm. A ripple after the mixer is a fixed voltage at the
-    ADC, so the LOW gains give the largest level at the antenna port: -130.78 dBm, +0.88 dB under the floor. The gains are read from the IF model of
-    ana-04 and the receive-path table of ana-03; the referral is written here, not taken from effects.py."""
+    gain (14.548 dB, tol_low, analysis 33's survey data through analysis/34_if_adc/rf_inputs.py, ana-05 audit; was 17.062 from rx_path.csv) takes
+    back to the antenna port: -22.63 dBm. A ripple after the mixer is a fixed voltage at the ADC, so the LOW gains give the largest level at the
+    antenna port: -128.27 dBm, 1.05 dB above the floor (-129.32 dBm with analysis 34's noise figure). The gains are read from the IF model of
+    ana-04 and the RF figures of record; the referral is written here, not taken from effects.py."""
     import csv
     import json
     import math
@@ -983,9 +977,9 @@ def test_review_antenna_port_referral_of_the_adc_supply_end_to_end_from_the_phys
     dbfs = 20 * math.log10(v / 1.0)
     assert dbfs == pytest.approx(-105.64, abs=0.01)
     # the gains of the other analyses
-    rx = {r["case"]: float(r["gain_to_mixer_output_db"]) for r in csv.DictReader((ROOT / "analysis" / "33_rf_chain" / "rx_path.csv").open()) if r["path"] == "rx_p2"}
-    g_rx_low, g_rx_high = rx["tol_low"], rx["tol_high"]
-    assert g_rx_low == pytest.approx(17.062, abs=1e-3) and g_rx_high > g_rx_low
+    import rf_inputs as RFI
+    g_rx_low, g_rx_high = (float(RFI.row(k)["gain_to_mixer_output_db"]) for k in ("tol_low", "tol_high"))
+    assert g_rx_low == pytest.approx(14.548, abs=1e-3) and g_rx_high > g_rx_low
     nl = M.netlist()
     env = M.envelope(np.array([f_fold]), "a", temps=(0.0, 70.0), nl=nl)
     g_if_low, g_if_high = float(env["lo_db"][0]), float(env["hi_db"][0])
@@ -996,12 +990,12 @@ def test_review_antenna_port_referral_of_the_adc_supply_end_to_end_from_the_phys
         p_mixer_w = v_mixer ** 2 / (2 * 200.0)                # a sine across the 200 ohm load: V^2 / 2R
         return 10 * math.log10(p_mixer_w / 10 ** (g_rx_db / 10)) + 30
     low, high = p_fs_dbm(g_if_low, g_rx_low), p_fs_dbm(g_if_high, g_rx_high)
-    assert low == pytest.approx(-25.14, abs=0.01)
+    assert low == pytest.approx(-22.63, abs=0.01)
     assert low > high                                         # the low gains give the larger antenna-port level: the worst direction
     level = dbfs + low
-    assert level == pytest.approx(-130.78, abs=0.01)
+    assert level == pytest.approx(-128.27, abs=0.01)
     margin = cmp_["reference"]["floor_dbm"] - level
-    assert margin == pytest.approx(0.88, abs=0.01)
+    assert margin == pytest.approx(-1.05, abs=0.01)
     # what the model stored
     row = effects["effects"]["adc"]["cases"]["ambient"]["worst"]
     assert row["gain_corner"] == "low" and row["f_out_hz"] == f_fold

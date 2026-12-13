@@ -1,0 +1,486 @@
+# The survey of the supply-noise analysis (tools/coverage.py; the schema is `./run --native python3 tools/coverage.py --help`).
+# Stage 1 of the analysis audit of 2026-12-12 (ana-05 audit): every rail, every regulator and converter with its filter, every
+# bead and every supply-sensitive pin of the board, read from the netlist (every part with a pin on a supply rail or a bead-filtered
+# branch of one), each with its level, its effect, the reference it is judged against, the method and the margin. The survey
+# models: survey.py (the effects at the antenna port searched on the effect over data/corners.yaml; the rail, supervisor and
+# digital rows), if_supply_sim.py (LTspice, the vendor LT6232 model: U45's supply and the pull-up rail), fmcw_td.py (an independent
+# time-domain check of the FM and AM effect chain, behavioural), and the evaluations of review.yaml (sources, paths, effects,
+# loadstep, options) whose numbers the rows read. Analysis 31's switching board circuit (sv_board_12v) is the second method for the
+# 12 V tones and the buck ripple.
+# Spurs are compared with the reference floor (compare.json: kT0 + NF + 10 log10(1/T) for the as-built 100 us ramp, the open
+# spur limit's formula): a reference, not a limit (role: reference). Rows without a reference are Information: a level other rows
+# carry to their pins. Flagged rows name their finding or deep dive; the deep dives are stage 2.
+# Deck prose (what, corner) carries no number: the numbers are the rows' references.
+survey: strict
+kicad: kicad
+
+subject:
+  title: "Supply noise on the 2-RX board: the 12 V input, the three bucks, the seven linear regulators, every bead and every supply-sensitive pin"
+  parts:
+    - {class: "U|Y|FB|L|C|R|CON|J", on_net: "/power/12V|/power/5V6|/1V0|/3V8|/3V0|/10V|/5V|/1V8|/3V3A|/3V3D|/mixer/5VF|/fpga/adc/3V0|/fpga/usb/1V8|Net-\\((U6-VDD|U1-VP|U10-VCC|U14-VCC1|U14-VCC2|U9-VCC|C49-Pad1|U13-VCC|C58-Pad1|U33-VPHY|U33-VPLL|U11-VCC|U16-VCC|C64-Pad1)\\)"}
+                                             # every part with a pin on a supply rail or a bead-filtered branch of one
+  nets:
+    - {net: "/power/12V|/power/5V6|/1V0|/3V8|/3V0|/10V|/5V|/1V8|/3V3A|/3V3D|/mixer/5VF|/fpga/adc/3V0|/fpga/usb/1V8|Net-\\((U6-VDD|U1-VP|U10-VCC|U14-VCC1|U14-VCC2|U9-VCC|C49-Pad1|U13-VCC|C58-Pad1|U33-VPHY|U33-VPLL|U11-VCC|U16-VCC|C64-Pad1)\\)"}
+
+excluded:
+  - parts: [{value: "DNP"}]
+    reason: "not fitted (C104 on 1V8, R10 and R69 on 3V3D): absent from the board"
+
+rows:
+  # ---------------------------------------------------------------- the 12 V input
+  - id: jack
+    what: "Input jack CON2, its capacitor C64 and the input bead FB11: the buck switching ripple left at the adapter lead"
+    kind: interface
+    parts: [CON2, FB11, {class: "C", on_net: "Net-\\(C64-Pad1\\)"}]
+    nets: ["Net-(C64-Pad1)"]
+    method: simulated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.jack.typ"}
+      worst: {data: "sim/survey.json#rows.jack.worst"}
+      corner: "analysis 31's switching board circuit: trace inductance, the clocks a third apart"
+    unit: mV
+    digits: 2
+    note: "Information (no conducted-emission limit is set). FB11 and C64 take the 12 V node ripple down by sim/survey.json rows.jack.attenuation_db; the adapter's own ripple into the board is not evaluated (no adapter specified)"
+
+  - id: node_12v
+    what: "12 V node and its capacitors: the three bucks' input current tones, the source of the tune-line spur"
+    kind: interface
+    parts: [{class: "C|R", on_net: "/power/12V"}]
+    nets: ["/power/12V"]
+    method: simulated
+    evaluation: sources
+    result:
+      typ: {data: "sim/survey.json#rows.node_12v.typ"}
+      worst: {data: "sim/survey.json#rows.node_12v.worst"}
+      corner: "typical: the model's three fundamentals in phase on one node; worst: analysis 31's switching circuit at U21's input pin with the board's trace inductance"
+    unit: mV
+    digits: 1
+    note: "Information. Two methods: the nodal model (paths.py, every capacitor of the node, current injection) and analysis 31's LTspice switching circuit of the three bucks (sv_board_12v); they agree at one node (ratio in rows.node_12v.ratio_model_to_sim_db); the trace inductance raises the ripple at U21's pin about four times (the tune row's board_sim)"
+
+  # ---------------------------------------------------------------- the bucks
+  - id: buck_1v0
+    what: "1.0 V buck U17 with L5 and its capacitors: ripple at the FPGA's VCCINT and VCCBRAM against the band left above the highest DC level"
+    kind: interface
+    parts: [U17, L5, R32, U30, {class: "C", on_net: "/1V0"}]
+    nets: ["/1V0"]
+    method: calculated
+    evaluation: sources
+    result:
+      typ: {data: "sim/survey.json#rows.buck_1v0.typ"}
+      worst: {data: "sim/survey.json#rows.buck_1v0.worst"}
+      corner: "every combination of VIN, fsw, L, Vout and C, and the fold-back of the minimum on-time; analysis 31's switching circuit beside it"
+    limit: {data: "sim/survey.json#rows.buck_1v0.lim", type: max, kind: "twice the room between the highest DC level (analysis 31) and the VCCINT maximum (amd-ds181 p2)"}
+    unit: mV
+    digits: 2
+    finding: P18
+    note: "U30 is evaluated here for VCCINT; its VCCAUX is the ldo_u23 row, its I/O banks the digital_3v3d row. The ripple is the model's; it holds only if the loop is stable (P18: typical phase margin 22 to 25 deg, the worst corner oscillates)"
+
+  - id: buck_3v8
+    what: "3.8 V buck U18 with L6, its capacitors and dividers: ripple into the five regulators it feeds"
+    kind: interface
+    parts: [U18, L6, R104, R24, R308, R34, {class: "C", on_net: "/3V8"}]
+    nets: ["/3V8"]
+    method: calculated
+    evaluation: sources
+    result:
+      typ: {data: "sim/survey.json#rows.buck_3v8.typ"}
+      worst: {data: "sim/survey.json#rows.buck_3v8.worst"}
+      corner: "every combination of VIN, fsw, L, Vout and C; analysis 31's switching circuit beside it"
+    unit: mV
+    digits: 2
+    note: "Information: carried through each regulator's rejection to the pins (the ldo rows)"
+
+  - id: buck_5v6
+    what: "5.6 V buck U19 with L7, its capacitors and LED divider: ripple into U22"
+    kind: interface
+    parts: [U19, L7, R27, R36, {class: "C", on_net: "/power/5V6"}]
+    nets: ["/power/5V6"]
+    method: calculated
+    evaluation: sources
+    result:
+      typ: {data: "sim/survey.json#rows.buck_5v6.typ"}
+      worst: {data: "sim/survey.json#rows.buck_5v6.worst"}
+      corner: "every combination of VIN, fsw, L, Vout and C; analysis 31's switching circuit beside it"
+    unit: mV
+    digits: 2
+    note: "Information"
+
+  # ---------------------------------------------------------------- the linear regulators (their outputs)
+  - id: ldo_u21
+    what: "10 V regulator U21 with its capacitors and divider: the 12 V tones at its output"
+    kind: interface
+    parts: [U21, R306, {class: "C", on_net: "/10V"}]
+    nets: ["/10V"]
+    method: calculated
+    evaluation: paths
+    result:
+      typ: {data: "sim/survey.json#rows.ldo_u21.typ"}
+      worst: {data: "sim/survey.json#rows.ldo_u21.worst"}
+      corner: "the worst corner of paths.py's search over the 12 V capacitors, ESR, ESL and U21's rejection reading"
+    unit: uV
+    digits: 1
+    note: "Information: behavioural regulator (the rejection curve of the sheet, ideal output); the effect is the tune row"
+
+  - id: ldo_u20
+    what: "3.0 V regulator U20 with its capacitor: ripple behind the beads to the VCO, gain blocks and LNAs"
+    kind: interface
+    parts: [U20, {class: "C", on_net: "/3V0"}]
+    nets: ["/3V0"]
+    method: calculated
+    evaluation: paths
+    result:
+      typ: {data: "sim/survey.json#rows.ldo_u20.typ"}
+      worst: {data: "sim/survey.json#rows.ldo_u20.worst"}
+      corner: "the largest at any pin behind its beads, worst corner of paths.py"
+    unit: uV
+    digits: 1
+    note: "Information; behavioural regulator (rejection curve, ideal output)"
+
+  - id: ldo_u22
+    what: "5 V regulator U22 with its capacitors and divider: ripple behind the beads to the PLL charge pump, the mixer and the PA"
+    kind: interface
+    parts: [U22, R43, {class: "C", on_net: "/5V"}]
+    nets: ["/5V"]
+    method: calculated
+    evaluation: paths
+    result:
+      typ: {data: "sim/survey.json#rows.ldo_u22.typ"}
+      worst: {data: "sim/survey.json#rows.ldo_u22.worst"}
+      corner: "the largest at any pin behind its beads, worst corner of paths.py"
+    unit: uV
+    digits: 1
+    note: "Information; the PA keying step on this rail is the pa_step row"
+
+  - id: ldo_u24
+    what: "3.3 V analog regulator U24 with its capacitors and divider (3V3A)"
+    kind: interface
+    parts: [U24, R47, {class: "C", on_net: "/3V3A"}]
+    nets: ["/3V3A"]
+    method: calculated
+    evaluation: paths
+    result:
+      typ: {data: "sim/survey.json#rows.ldo_u24.typ"}
+      worst: {data: "sim/survey.json#rows.ldo_u24.worst"}
+      corner: "worst corner of paths.py"
+    unit: uV
+    digits: 1
+    note: "Information: the effects are the pll_avdd and ifamp rows"
+
+  - id: ldo_u25
+    what: "3.3 V digital regulator U25 with its capacitors (3V3D): the buck ripple at its output"
+    kind: interface
+    parts: [U25, {class: "C", on_net: "/3V3D"}]
+    nets: ["/3V3D"]
+    method: calculated
+    evaluation: paths
+    result:
+      typ: {data: "sim/survey.json#rows.ldo_u25.typ"}
+      worst: {data: "sim/survey.json#rows.ldo_u25.worst"}
+      corner: "worst corner of paths.py"
+    unit: uV
+    digits: 1
+    note: "Information; the load-current noise on the same rail is the digital_3v3d row"
+
+  - id: ldo_u39
+    what: "3.0 V converter regulator U39 with its capacitors and the converter's straps on that rail"
+    kind: interface
+    parts: [U39, R20, R91, R93, {class: "C", on_net: "/fpga/adc/3V0"}]
+    nets: ["/fpga/adc/3V0"]
+    method: calculated
+    evaluation: paths
+    result:
+      typ: {data: "sim/survey.json#rows.ldo_u39.typ"}
+      worst: {data: "sim/survey.json#rows.ldo_u39.worst"}
+      corner: "worst corner of paths.py; the rejection is held 1.25 times past the graph's last point and 0 dB above (the 6.25 MHz fifth harmonic)"
+    unit: uV
+    digits: 1
+    note: "Information; the effect is the adc_supply row"
+
+  - id: ldo_u23
+    what: "1.8 V regulator U23 with its capacitors and divider: the FPGA's VCCAUX and VCCADC, the highest DC level plus the ripple"
+    kind: interface
+    parts: [U23, R45, {class: "C", on_net: "/1V8"}]
+    nets: ["/1V8"]
+    also: {parts: [U30]}
+    method: calculated
+    evaluation: paths
+    result:
+      typ: {data: "sim/survey.json#rows.ldo_u23.typ_v_total"}
+      worst: {data: "sim/survey.json#rows.ldo_u23.worst_v_total"}
+      corner: "analysis 31's highest DC at the local worst temperature plus the worst ripple of paths.py (3V8 tones through U23's rejection)"
+    limit: {data: "sim/survey.json#rows.ldo_u23.lim_hi_v", type: max, kind: "VCCAUX recommended maximum (amd-ds181 p2)"}
+    unit: V
+    digits: 3
+    finding: P16
+    note: "the ripple adds microvolts (rows.ldo_u23.worst, uV); the exceedance is the DC set point of analysis 31 (P16)"
+
+  # ---------------------------------------------------------------- supervisors
+  - id: sup_u50
+    what: "1V0 supervisor U50: the lowest sense level with the 1V0 ripple against its highest threshold"
+    kind: part
+    parts: [U50]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.sup_u50.typ"}
+      worst: {data: "sim/survey.json#rows.sup_u50.worst"}
+      corner: "lowest DC (analysis 31) less half the worst 1V0 ripple"
+    limit: {data: "sim/survey.json#rows.sup_u50.lim", type: min, kind: "threshold 0.84 V +1.5 % (ti-tps3808 p3, p6)"}
+    unit: V
+    digits: 3
+
+  - id: sup_u51
+    what: "1V8 supervisor U51: the lowest sense level with the 1V8 ripple against its highest threshold"
+    kind: part
+    parts: [U51]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.sup_u51.typ"}
+      worst: {data: "sim/survey.json#rows.sup_u51.worst"}
+      corner: "lowest DC (analysis 31) less the worst 1V8 ripple"
+    limit: {data: "sim/survey.json#rows.sup_u51.lim", type: min, kind: "threshold 1.67 V +1.5 % (ti-tps3808 p3, p6)"}
+    unit: V
+    digits: 3
+    finding: P26
+    note: "P26 (analysis 32) is the release level against the final 1V8; the ripple is microvolts"
+
+  # ---------------------------------------------------------------- the transmitter
+  - id: tune
+    what: "Tune-line amplifier U7 on 10V: the 12 V tones through U21 and U7's own rejection move the VCO, a spur on the TX leakage"
+    kind: part
+    parts: [U7]
+    method: calculated
+    evaluation: effects
+    result:
+      typ: {data: "sim/survey.json#rows.tune.typ"}
+      worst: {data: "sim/survey.json#rows.tune.worst"}
+      corner: "searched on the spur: the worst tone of every case, U7's rejection low, the tuning gain high, the longest delay, the highest TX power, the typical isolation"
+    limit: {data: "sim/survey.json#rows.tune.lim", type: max, role: reference, kind: "reference floor, as-built ramp (the open spur limit's formula)"}
+    uncertainty: {data: "sim/survey.json#rows.tune.uncertainty_db"}
+    unit: dBm
+    digits: 1
+    finding: P33
+    deep_dive: options
+    note: "time-domain check rows.tune.td_difference_db; with analysis 31's ripple at U21's pin (trace inductance) rows.tune.board_sim.spur_dbm; at 30 dB isolation rows.tune.worst_iso_low"
+
+  - id: vco
+    what: "VCO U10 behind FB3: supply pushing (FM) and output level (AM) on the TX leakage"
+    kind: interface
+    parts: [U10, FB3, {class: "C", on_net: "Net-\\(U10-VCC\\)"}]
+    nets: ["Net-(U10-VCC)"]
+    method: calculated
+    evaluation: effects
+    result:
+      typ: {data: "sim/survey.json#rows.vco.typ"}
+      worst: {data: "sim/survey.json#rows.vco.worst"}
+      corner: "searched: pushing at twice the typical (assumed), the longest delay, the highest TX power"
+    limit: {data: "sim/survey.json#rows.vco.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
+    unit: dBm
+    digits: 1
+    note: "AM with an assumed sensitivity: rows.vco.am_worst_dbm"
+
+  - id: pa_supply
+    what: "PA U14 behind FB4 and R302 (VCC1, VCC2, VCC3): its gain against VCC modulates the TX, an AM spur on the leakage"
+    kind: interface
+    parts: [U14, FB4, R302, {class: "C", on_net: "Net-\\(U14-VCC[12]\\)"}]
+    nets: ["Net-(U14-VCC1)", "Net-(U14-VCC2)"]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.pa_supply.typ"}
+      worst: {data: "sim/survey.json#rows.pa_supply.worst"}
+      corner: "searched: the saturated sensitivity, the highest TX power, the worst tone at VCC2"
+    limit: {data: "sim/survey.json#rows.pa_supply.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
+    unit: dBm
+    digits: 1
+
+  - id: pa_step
+    what: "PA keying with the ramp: the load step on 5V6 and 5 V, its chirp-rate tone on the mixer pull-up rail in the IF band"
+    kind: part
+    also: {parts: [U14, U19, U22]}
+    method: calculated
+    evaluation: loadstep
+    result:
+      typ: {data: "sim/survey.json#rows.pa_step.typ"}
+      worst: {data: "sim/survey.json#rows.pa_step.worst"}
+      corner: "the largest PA current, the worst network corner, both gain directions (loadstep.py)"
+    limit: {data: "sim/survey.json#rows.pa_step.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
+    unit: dBm
+    digits: 1
+    finding: P35
+    note: "an averaged buck (eight cycles) and a one-picture fit of U22's output impedance (P35: the real step response is a bench item)"
+
+  # ---------------------------------------------------------------- the PLL
+  - id: pll_avdd
+    what: "PLL U1 analog and digital supplies on 3V3A: the ripple at the pins (no supply rejection on the sheet)"
+    kind: part
+    parts: [U1]
+    method: not evaluated
+    reason: "the ADF4158 sheet gives no supply rejection; the level at the pins (sim/survey.json rows.pll_avdd) is handed to the phase-noise analysis (ana-06)"
+    finding: P35
+    unit: uV
+
+  - id: pll_vp
+    what: "PLL charge-pump supply VP behind FB2: the ripple at the pin (no supply rejection on the sheet)"
+    kind: interface
+    parts: [FB2, {class: "C", on_net: "Net-\\(U1-VP\\)"}]
+    nets: ["Net-(U1-VP)"]
+    method: not evaluated
+    reason: "no charge-pump supply rejection on the ADF4158 sheet; the level (sim/survey.json rows.pll_vp) is handed to ana-06"
+    finding: P35
+    unit: uV
+
+  # ---------------------------------------------------------------- the receivers
+  - id: gain_blocks
+    what: "RX gain blocks U9, U13 behind FB5, FB7 and the chokes L1, L3: gain against VCC, an AM spur on the TX leakage"
+    kind: interface
+    parts: [U9, U13, FB5, FB7, L1, L3, {class: "C", on_net: "Net-\\((U9|U13)-VCC\\)"}]
+    nets: ["Net-(U9-VCC)", "Net-(U13-VCC)"]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.gain_blocks.typ"}
+      worst: {data: "sim/survey.json#rows.gain_blocks.worst"}
+      corner: "searched: the sensitivity at the most the sheet's curves allow, the highest TX power, the worst tone of every case (AM has no delay dependence)"
+    limit: {data: "sim/survey.json#rows.gain_blocks.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
+    unit: dBm
+    digits: 1
+    deep_dive: survey.py
+    note: "new in the audit; time-domain check rows.gain_blocks.td_difference_db; at 30 dB isolation rows.gain_blocks.worst_iso_low"
+
+  - id: lnas
+    what: "LNAs U11, U16 behind FB6, FB8, L2, L4 and the enable resistors R22, R23: gain against VCC (assumed sensitivity), an AM spur"
+    kind: interface
+    parts: [U11, U16, FB6, FB8, L2, L4, R22, R23, {class: "C", on_net: "Net-\\((C49|C58)-Pad1\\)"}]
+    nets: ["Net-(C49-Pad1)", "Net-(C58-Pad1)", "Net-(U11-VCC)", "Net-(U16-VCC)"]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.lnas.typ"}
+      worst: {data: "sim/survey.json#rows.lnas.worst"}
+      corner: "searched: the assumed sensitivity's high end (four times the gain block's), the highest TX power"
+    limit: {data: "sim/survey.json#rows.lnas.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
+    unit: dBm
+    digits: 1
+    note: "the sensitivity is a placeholder (no curve on the SKY65404 sheet)"
+
+  - id: mixer_pullups
+    what: "Mixer U29 on 5VF behind FB13: the rail ripple through the IF pull-ups R51 to R54 and the VSET bias (R49) into the IF chain"
+    kind: interface
+    parts: [U29, FB13, R49, R51, R52, R53, R54, {class: "C", on_net: "/mixer/5VF"}]
+    nets: ["/mixer/5VF"]
+    method: simulated
+    evaluation: effects
+    result:
+      typ: {data: "sim/survey.json#rows.mixer_pullups.typ"}
+      worst: {data: "sim/survey.json#rows.mixer_pullups.worst"}
+      corner: "the larger of effects.py (2 % mismatch) and LTspice (1 % resistors opposite, the VSET current at its bound), the low gains"
+    limit: {data: "sim/survey.json#rows.mixer_pullups.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
+    unit: dBm
+    digits: 1
+
+  - id: mixer_am
+    what: "Mixer U29: conversion gain against VPOS and VSET, an AM spur on the leakage"
+    kind: part
+    also: {parts: [U29]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.mixer_am.typ"}
+      worst: {data: "sim/survey.json#rows.mixer_am.worst"}
+      corner: "searched: the sheet's largest slope, the highest TX power"
+    limit: {data: "sim/survey.json#rows.mixer_am.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
+    unit: dBm
+    digits: 1
+
+  # ---------------------------------------------------------------- the IF and converter
+  - id: ifamp
+    what: "IF amplifier U45 on 3V3A: its supply rejection through the real network to the converter (LTspice, vendor model)"
+    kind: part
+    parts: [U45]
+    method: simulated
+    evaluation: effects
+    result:
+      typ: {data: "sim/survey.json#rows.ifamp.typ"}
+      worst: {data: "sim/survey.json#rows.ifamp.worst"}
+      corner: "one section's whole supply error at the pins (the two sections' rejection uncorrelated), the low gains, the folded output frequency"
+    limit: {data: "sim/survey.json#rows.ifamp.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
+    unit: dBm
+    digits: 1
+    finding: P34
+    note: "typical: the LTspice difference with 1 % resistor mismatch; the old curve model's worst is rows.ifamp.curve_model_worst"
+
+  - id: adc_supply
+    what: "Converter U8 supply (3V0 from U39): the ripple at the converter, no rejection credited"
+    kind: part
+    parts: [U8]
+    method: calculated
+    evaluation: effects
+    result:
+      typ: {data: "sim/survey.json#rows.adc_supply.typ"}
+      worst: {data: "sim/survey.json#rows.adc_supply.worst"}
+      corner: "the 6.25 MHz fifth harmonic at 0 dB rejection past the graph, folded to 1.25 MHz, the low gains"
+    limit: {data: "sim/survey.json#rows.adc_supply.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
+    uncertainty: {value: 1.5, sheet: ti-lp5907-datasheet, page: 10}
+    unit: dBm
+    digits: 1
+    finding: P34
+
+  - id: adc_ovdd
+    what: "Converter U8 output supply OVDD on 3V3D: the highest DC level plus the ripple and the load noise against its maximum"
+    kind: part
+    also: {parts: [U8]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.adc_ovdd.typ"}
+      worst: {data: "sim/survey.json#rows.adc_ovdd.worst"}
+      corner: "analysis 31's highest 3V3D plus the buck ripple and the assumed load step through U25's output impedance"
+    limit: {data: "sim/survey.json#rows.adc_ovdd.lim", type: max, kind: "OVDD maximum (adi-ltc2293-2292-2291 p5)"}
+    unit: V
+    digits: 3
+    finding: I13
+
+  # ---------------------------------------------------------------- the digital rail, the clock, USB
+  - id: digital_3v3d
+    what: "Digital loads on 3V3D (flash, EEPROM, SD socket, header, pull-ups; the FPGA's I/O banks): their current steps through U25's output impedance"
+    kind: part
+    parts: [U32, U40, CON1, J2, R110, R111, R112, R117, R118, R14, R72, R73]
+    also: {parts: [U30]}
+    method: behavioural
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.digital_3v3d.typ"}
+      worst: {data: "sim/survey.json#rows.digital_3v3d.worst"}
+      corner: "the assumed largest current step times U25's fitted high-frequency output impedance +20 %"
+    unit: mV
+    digits: 2
+    deep_dive: survey.py
+    note: "Information; behavioural (R_hf of the LD39200 fit, loadstep.py) times an ASSUMED current step (placeholder fpga_iload_ma); carried to the clock and USB rows"
+
+  - id: clock
+    what: "TCXO Y2 and clock buffer U6 behind FB1: the ripple at the pins (P5)"
+    kind: interface
+    parts: [Y2, U6, FB1, {class: "C", on_net: "Net-\\(U6-VDD\\)"}]
+    nets: ["Net-(U6-VDD)"]
+    method: not evaluated
+    reason: "the TCXO's and the buffer's sensitivity to supply ripple at kHz to MHz is unpublished (only a static 0.1 ppm for 5 %); the level (sim/survey.json rows.clock, with the load step rows.clock.with_load_step_uv) is handed to ana-06"
+    finding: P5
+    unit: uV
+
+  - id: usb_phy
+    what: "FT2232H U33 PHY and PLL supplies behind FB12 and FB14, and its internal 1.8 V regulator output"
+    kind: interface
+    parts: [U33, FB12, FB14, {class: "C", on_net: "Net-\\(U33-VP(HY|LL)\\)|/fpga/usb/1V8"}]
+    nets: ["Net-(U33-VPHY)", "Net-(U33-VPLL)", "/fpga/usb/1V8"]
+    method: calculated
+    evaluation: paths
+    result:
+      typ: {data: "sim/survey.json#rows.usb_phy.typ"}
+      worst: {data: "sim/survey.json#rows.usb_phy.worst"}
+      corner: "worst corner of paths.py (the beads' vendor models, the capacitors at their states)"
+    unit: uV
+    digits: 2
+    note: "Information (FTDI gives no ripple limit); with the assumed load step rows.usb_phy.with_load_step_uv; the internal 1.8 V regulator's own noise is not published"

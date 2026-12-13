@@ -1,0 +1,9 @@
+* ana-05 1V8 typical corner
+* every R, L, C is named for the part it stands for; EREG is the regulator's supply-rejection curve
+C77x8 3v8 c77x8_a 5.02991e-05
+RC77x8 c77x8_a c77x8_b 0.000684653
+LC77x8 c77x8_b 0 6.65162e-11 Rser=0
+IINJ 0 3v8 AC 1
+EREG 1v8 0 FREQ {V(3v8)} = (1,-66,0) (1000,-66,0) (10000,-63.5,0) (20000,-63,0) (100000,-47.5,0) (200000,-45.5,0) (600000,-43.5,0) (1e+06,-41,0) (1.25e+06,-41,0) (1.3e+06,0,0) (1e+10,0,0)
+.ac dec 40 1k 100Meg
+.end

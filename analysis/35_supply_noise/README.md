@@ -4,6 +4,57 @@ The ripple and noise that reach each sensitive supply pin of the 2-RX board (VCO
 reference clock), what each does to the radar output in dBFS and at the antenna port, and the PA load step on 5V6 and 5 V. Made by
 directive ana-05; it answers finding P5 and the FB4 resonance question.
 
+## What this answers
+
+What do the bucks' and regulators' ripple and the board's load steps do at every supply-sensitive pin of the 2-RX board, and what
+does each do to the radar output (a spur at the antenna port against the reference floor), typical and at the worst case, part
+by part? Rails, supervisors and pin voltages are judged against their sheet limits.
+
+Status: survey added by the audit of 2026-12-12 (ana-05-audit, stage 1); the deep dives of the flagged rows are stage 2.
+Report: `reports/35_supply_noise.pdf`, deck `reports/35_supply_noise_ppt.pdf` (built, not committed).
+
+## Survey
+
+`coverage.yaml`: every part with a pin on a supply rail or on a bead-filtered branch of one (the 12 V input, the three bucks,
+the seven linear regulators, every bead, every supply-sensitive pin): 209 parts and 27 nets in 30 rows, the three DNP parts
+excluded; `survey: strict`. On 2026-12-13: simulated 4, behavioural 1, calculated 22, not evaluated 3; 11 flagged, each naming
+its finding or its deep dive. The survey's own models:
+
+- `survey.py`: every row of the survey, the effects searched on the effect over `data/corners.yaml` (`--show`, `--worst`,
+  `--set ROW=V`, `--check`); writes `sim/survey.json`.
+- `if_supply_sim.py` (LTspice, the vendor LT6232 model): U45's channel with 1 V on 3V3A and on the mixer pull-up rail, the
+  resistors 1 % apart; writes `sim/if_supply.json`; circuits `sim/ifsupply_va` and `sim/ifsupply_v5` (`.cir`/`.asc`).
+  `./run --native python3 analysis/35_supply_noise/if_supply_sim.py --build` then
+  `./run --sim-batch python3 -u analysis/35_supply_noise/if_supply_sim.py`.
+- `fmcw_td.py`: an independent time-domain check of the FM and AM effect chain (behavioural: a sampled beat, a windowed FFT);
+  writes `sim/fmcw_td.json` (run by `survey.py`; `fmcw_td.py --check` reruns the stored cases).
+- `data/corners.yaml`: the one corner table, every factor, placeholder and inherited figure with its range, source and the code
+  constant it must equal (`tests/test_supply_noise_survey.py` compares them).
+
+```
+./run --native python3 analysis/35_supply_noise/survey.py --show
+./run --native python3 tools/coverage.py analysis/35_supply_noise --check
+./run --native python3 tools/coverage.py analysis/35_supply_noise --show --flagged
+```
+
+## Evaluation map
+
+| Evaluation (review.yaml) | Survey rows | Model | Writes |
+|---|---|---|---|
+| sources | node_12v, buck_1v0, buck_3v8, buck_5v6 | `sources.py` | `sim/sources.json` |
+| paths | ldo_u20 to ldo_u25, ldo_u39, ldo_u23, usb_phy | `paths.py`, `paths_sim.py` | `sim/paths.json`, `sim/paths_sim.json` |
+| effects | tune, vco, mixer_pullups, ifamp, adc_supply | `effects.py` | `sim/effects.json` |
+| loadstep | pa_step | `loadstep.py`, `loadstep_sim.py` | `sim/loadstep.json`, `sim/loadstep_sim.json` |
+| options | tune (deep dive) | `options.py` | `sim/options.json` |
+| (survey) | jack, supervisors, gain_blocks, lnas, pa_supply, mixer_am, adc_ovdd, digital_3v3d | `survey.py` | `sim/survey.json` |
+| (survey) | ifamp, mixer_pullups (second method) | `if_supply_sim.py` | `sim/if_supply.json` |
+| (survey) | tune, vco, gain_blocks (second method) | `fmcw_td.py` | `sim/fmcw_td.json` |
+
+## Read in this order
+
+`coverage.yaml` (the survey), `data/corners.yaml`, `survey.py`, `if_supply_sim.py`, `fmcw_td.py`, then the models of
+`run.py` in its order: `sources.py`, `paths.py`, `effects.py`, `loadstep.py`, `compare.py`, `options.py`.
+
 ## Rebuild everything
 
 ```
@@ -11,10 +62,10 @@ directive ana-05; it answers finding P5 and the FB4 resonance question.
 ./run tools/build_report.py analysis/35_supply_noise
 ```
 
-Both commands use the same interpreter as the Verify check (`./run uv run ...` and `tools/build_report.py` run the venv Python). The data
+Both commands use the same interpreter as the Verify check (both run the venv Python). The data
 does not depend on it: the worst corner is chosen by `paths.rank` and `paths.beats` (levels within `paths.TIE_RES`, 1e-6 relative, are a
 tie, and a tie goes to the corner earlier in the fixed order of `corner_list`), and every float is written to 14 significant digits
-(`paths.dumps`), so the venv Python (numpy 2.x) and `./run --native python3` (numpy 1.26) write byte-identical `sim/*.json` (checked
+(`paths.dumps`), so the venv Python (numpy 2.x) and the native Python (numpy 1.26) write byte-identical `sim/*.json` (checked
 in ana-05 step 8 fix).
 
 The first command runs the six models in order (`sources`, `paths`, `effects`, `loadstep`, `compare`, `options`; no loop) and writes
@@ -54,8 +105,17 @@ Every model has the same command line: `--check` (compare, write nothing), `--sh
     `./run --sim-gui ltspice analysis/35_supply_noise/sim/paths_10V.asc`
   - `sim/paths_ADC3V0.cir`, `sim/paths_ADC3V0.asc`: 3V8, U39, ADC supply of the LTC2292.
     `./run --sim-gui ltspice analysis/35_supply_noise/sim/paths_ADC3V0.asc`
-  - `sim/paths_3V3D.cir`, `sim/paths_3V3D.asc`: 3V3D through FB1 to the TCXO Y2 and the buffer U6 (P5).
+  - `sim/paths_3V3D.cir`, `sim/paths_3V3D.asc`: 3V3D through FB1 to the TCXO Y2 and the buffer U6 (P5), and through FB12 and
+    FB14 to the FT2232H's PHY and PLL supplies.
     `./run --sim-gui ltspice analysis/35_supply_noise/sim/paths_3V3D.asc`
+  - `sim/paths_1V8.cir`, `sim/paths_1V8.asc`: 3V8 through U23 to the FPGA's 1V8 (VCCAUX).
+    `./run --sim-gui ltspice analysis/35_supply_noise/sim/paths_1V8.asc`
+  - The drawings are wired by `tools/asc_draw.py` (ana-05 audit); `sim/sn_e2.asy` is the two-pin symbol of the regulator source.
+- `if_supply_sim.py`: U45's supply rejection in LTspice (the survey section).
+  - `sim/ifsupply_va.cir`, `sim/ifsupply_va.asc`: channel A with 1 V AC on 3V3A.
+    `./run --sim-gui ltspice analysis/35_supply_noise/sim/ifsupply_va.asc`
+  - `sim/ifsupply_v5.cir`, `sim/ifsupply_v5.asc`: channel A with 1 V AC on the mixer pull-up rail.
+    `./run --sim-gui ltspice analysis/35_supply_noise/sim/ifsupply_v5.asc`
   Tests: `test_step2_netlist_and_asc_describe_the_same_circuit`, `test_step2_ltspice_agrees_with_the_nodal_solution`.
 - `effects.py`: ripple at the VCO supply through the pushing figure and at the tune line through the tuning gain to FM sidebands and the
   leakage spur in the IF band; ADC supply, mixer pull-up rail and IF amplifier supply in dBFS through ana-04's IF gain; the clock supply
@@ -138,7 +198,8 @@ the `.asc` (step 2); the FM sideband by hand, the leakage beat against a numeric
 mixer pull-up path against a direct nodal solve (step 3); the Fourier coefficients of the PA current against a sampled FFT, the nodal
 solver against hand formulas, the fit of U22 to its sheet and the LTspice transient against the frequency-domain solution (step 4); the
 reference floor and the sweep directions by hand, and the options not applied (step 5). `./run uv run pytest tests/test_runbooks.py -q`
-checks this runbook.
+checks this runbook. `./run uv run pytest tests/test_supply_noise_survey.py -q` checks the survey: the corner table against the
+code, and each headline again by hand from netlist values and datasheet constants.
 
 ## Known gaps
 

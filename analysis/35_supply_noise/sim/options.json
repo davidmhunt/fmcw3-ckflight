@@ -162,7 +162,7 @@
     "description": "FB1 replaced by 1 ohm, C1, C17 and C12 as built",
     "f_peak_hz": 1000.0,
     "name": "RC, 1 ohm",
-    "peak_gain_db": -6.8235777300731e-05,
+    "peak_gain_db": -6.8235777298802e-05,
     "r_ohm": 1.0,
     "rc_corner_hz": 132629.11924325,
     "upstream_tap_v": 2.5071233003541e-05,
@@ -200,7 +200,7 @@
     "description": "FB1 replaced by 2.2 ohm, C1, C17 and C12 as built",
     "f_peak_hz": 1000.0,
     "name": "RC, 2.2 ohm",
-    "peak_gain_db": -0.00032948888622293,
+    "peak_gain_db": -0.00032948888621618,
     "r_ohm": 2.2,
     "rc_corner_hz": 60285.963292385,
     "upstream_tap_v": 2.5071233003541e-05,
@@ -238,7 +238,7 @@
     "description": "FB1 replaced by 4.7 ohm, C1, C17 and C12 as built",
     "f_peak_hz": 1000.0,
     "name": "RC, 4.7 ohm",
-    "peak_gain_db": -0.0015020585473189,
+    "peak_gain_db": -0.001502058547317,
     "r_ohm": 4.7,
     "rc_corner_hz": 28218.961541116,
     "upstream_tap_v": 2.5071233003541e-05,
@@ -276,7 +276,7 @@
     "description": "FB1 replaced by 10 ohm, C1, C17 and C12 as built",
     "f_peak_hz": 1000.0,
     "name": "RC, 10 ohm",
-    "peak_gain_db": -0.0067923270636213,
+    "peak_gain_db": -0.0067923270636232,
     "r_ohm": 10.0,
     "rc_corner_hz": 13262.911924325,
     "upstream_tap_v": 2.5071233003541e-05,
@@ -314,7 +314,7 @@
     "description": "FB1 replaced by 22 ohm, C1, C17 and C12 as built",
     "f_peak_hz": 1000.0,
     "name": "RC, 22 ohm",
-    "peak_gain_db": -0.032769022345755,
+    "peak_gain_db": -0.032769022345753,
     "r_ohm": 22.0,
     "rc_corner_hz": 6028.5963292385,
     "upstream_tap_v": 2.5071233003541e-05,
@@ -546,7 +546,7 @@
  },
  "source": "analysis/35_supply_noise/options.py (ana-05 step 5); paths.py, effects.py, loadstep.py models with one part replaced in memory",
  "tune": {
-  "floor_dbm": -129.89718719423,
+  "floor_dbm": -129.3231336243,
   "lp2985": {
    "note": "the sheet has no graph above 1 MHz; the tones at 1.1 and 1.25 MHz hold the 1 MHz reading",
    "points": [
@@ -621,26 +621,26 @@
      "ambient": {
       "f_hz": 1250000.0,
       "level_v": 0.0004058108367786,
-      "margin_db": -65.327852891543,
+      "margin_db": -64.431799321613,
       "sideband_dbc": -35.333623732341,
-      "spur_antenna_dbm": -64.569334302687,
-      "spur_dbfs": -27.463196392393
+      "spur_antenna_dbm": -64.891334302687,
+      "spur_dbfs": -27.230996392393
      },
      "local_worst": {
       "f_hz": 1250000.0,
       "level_v": 0.00040909917357161,
-      "margin_db": -65.39795225757,
+      "margin_db": -64.50189868764,
       "sideband_dbc": -35.263503800242,
-      "spur_antenna_dbm": -64.49923493666,
-      "spur_dbfs": -27.241537349255
+      "spur_antenna_dbm": -64.82123493666,
+      "spur_dbfs": -27.03007373626
      },
      "typ": {
       "f_hz": 1100000.0,
       "level_v": 0.00013556497137219,
-      "margin_db": -16.429145820693,
+      "margin_db": -15.066992250763,
       "sideband_dbc": -54.688560401827,
-      "spur_antenna_dbm": -113.46804137354,
-      "spur_dbfs": -83.427207019505
+      "spur_antenna_dbm": -114.25614137354,
+      "spur_dbfs": -83.910307019505
      }
     },
     "curve": "ti-tps7a49-datasheet Fig. 18 p9",
@@ -672,28 +672,28 @@
       "delta_db": 6.5473951493359,
       "f_hz": 1100000.0,
       "level_v": 0.00086236951905249,
-      "margin_db": -70.765425471604,
+      "margin_db": -69.869371901674,
       "sideband_dbc": -28.781755392037,
-      "spur_antenna_dbm": -59.131761722626,
-      "spur_dbfs": -21.334271142879
+      "spur_antenna_dbm": -59.453761722626,
+      "spur_dbfs": -21.102071142879
      },
      "local_worst": {
       "delta_db": 6.547395149336,
       "f_hz": 1100000.0,
       "level_v": 0.00086935740888112,
-      "margin_db": -70.835525156634,
+      "margin_db": -69.939471586704,
       "sideband_dbc": -28.711562622748,
-      "spur_antenna_dbm": -59.061662037596,
-      "spur_dbfs": -21.107814157686
+      "spur_antenna_dbm": -59.383662037596,
+      "spur_dbfs": -20.897481124184
      },
      "typ": {
       "delta_db": 5.3124823812506,
       "f_hz": 1100000.0,
       "level_v": 0.00024990307828049,
-      "margin_db": -21.741628203634,
+      "margin_db": -20.379474633704,
       "sideband_dbc": -49.376042636007,
-      "spur_antenna_dbm": -108.1555589906,
-      "spur_dbfs": -78.114724636564
+      "spur_antenna_dbm": -108.9436589906,
+      "spur_dbfs": -78.597824636564
      }
     },
     "curve": "ti-lp2985-datasheet Fig. 5-18 p10 and Figs. 5-20, 5-22, 5-24 p11 (legacy chip, 5 V to 3.3 V, lowest load curve), +-3 dB read, +1 dB for the fall at the graph's end; the board runs 12 V to 10 V at 2 mA (not the graph's)",

@@ -12,7 +12,8 @@ tests/test_supply_noise.py compares each with the netlist export):
   5V      5V6 -> U22 -> /5V -> FB2 ADF4158 VP (charge pump), FB13 mixer U29 and its IF pull-ups R51 to R54, FB4 PA U14
   10V     12 V -> U21 -> /10V -> U7 (TLV172 of the tune line)
   ADC3V0  3V8 -> U39 (LP5907-3.0) -> /fpga/adc/3V0 -> LTC2292 U8
-  3V3D    3V8 -> U25 -> /3V3D -> FB1 -> TCXO Y2 and clock buffer U6 (finding P5)
+  3V3D    3V8 -> U25 -> /3V3D -> FB1 -> TCXO Y2 and clock buffer U6 (finding P5); FB12, FB14 -> FT2232H U33 VPHY, VPLL (ana-05 audit)
+  1V8     3V8 -> U23 -> /1V8 -> FPGA U30 VCCAUX / VCCADC, supervisor U51 (ana-05 audit)
 
 The source. For a buck path the rail node carries the buck's output capacitors (every capacitor of the net, derated) and a current
 source injects 1 A (`IINJ`); the result at a tap is a transfer impedance
@@ -93,7 +94,9 @@ PATHS = {
                title="5V6, U22 (LD39200), 5 V and the beads to the PLL charge pump, the mixer and the PA"),
     "10V": dict(rail="12V", reg="U21", series=[], title="12 V, U21 (TPS7A4901) and 10 V to the tune-line amplifier U7"),
     "ADC3V0": dict(rail="3V8", reg="U39", series=[], title="3V8, U39 (LP5907-3.0) and the ADC supply of the LTC2292"),
-    "3V3D": dict(rail="3V8", reg="U25", series=["FB1"], title="3V8, U25 (LD39200 3.3 V), 3V3D and FB1 to the TCXO and the clock buffer (P5)"),
+    "3V3D": dict(rail="3V8", reg="U25", series=["FB1", "FB12", "FB14"],
+                 title="3V8, U25 (LD39200 3.3 V), 3V3D, FB1 to the TCXO and the clock buffer (P5), FB12 and FB14 to the FT2232H's PHY and PLL"),
+    "1V8": dict(rail="3V8", reg="U23", series=[], title="3V8, U23 (LD39200) and 1V8 to the FPGA's VCCAUX and VCCADC and the supervisor U51"),
 }
 PULLUPS = "/mixer/IF"           # resistors whose other pin is on a net starting with this are the mixer's IF pull-ups
 BEAD_MPN = {"BLM18PG181SN1D": "murata/blm18pg181sn1d.mod", "BLM18KG221SN1D": "murata/blm18kg221sn1d.mod"}
@@ -616,29 +619,81 @@ PINS = {"R": ((16, 16), (16, 96)), "L": ((16, 16), (16, 96)), "C": ((16, 0), (16
 SYMS = {"R": "res", "L": "ind", "C": "cap", "V": "voltage", "I": "current"}
 
 
-def asc_text(topo, corner, title):
-    """The same circuit as a schematic: parts on a grid, a flag on each pin naming its net; the regulator source and the analysis
-    as SPICE directives."""
-    el = elements(topo, corner)
-    lines = ["Version 4", "SHEET 1 3200 2400"]
-    syms, flags, direc = [], [], []
-    k = 0
-    for e in el:
+# a two-pin E source (its FREQ table is the value; the control is V(rail) inside it, so the rail net is labelled by name)
+E2_ASY = """Version 4
+SymbolType CELL
+LINE Normal 0 16 0 24
+LINE Normal 0 88 0 96
+CIRCLE Normal -32 24 32 88
+LINE Normal -8 44 8 44
+LINE Normal 0 36 0 52
+LINE Normal -8 70 8 70
+TEXT 0 56 Center 0 E
+SYMATTR Value FREQ {V(in)} = (1,0,0)
+SYMATTR Prefix E
+PIN 0 16 NONE 0
+PINATTR PinName +
+PINATTR SpiceOrder 1
+PIN 0 96 NONE 0
+PINATTR PinName -
+PINATTR SpiceOrder 2
+"""
+E2_SYMBOL = "sn_e2"
+
+
+def drawing(topo, corner, title):
+    """The path drawn with tools/asc_draw.py (ana-05 audit): one row for the rail with its bank and the injection, one for the regulator
+    (a two-pin E source whose FREQ table is the rejection curve), then one row per bead or inductor from its source net, the bead's vendor
+    network left to right (R1 with L1 across, R2 with L2, R3 with L3, R4; C1 from the port to the second node on its own segment), the
+    capacitors of the far net hanging below as ESR-ESL chains. Returns the asc_draw.Drawing; its elements come from the netlist text."""
+    import asc_draw as AD
+    text = netlist_text(topo, corner, title)
+    els = AD.elements_from_netlist(text)
+    dirs = AD.parse_netlist(text)[1]
+    src = {e["name"]: e for e in elements(topo, corner)}
+    for e in els:
         if e["kind"] == "E":
-            tab = " ".join("(%.6g,%.6g,0)" % (f, g) for f, g in e["value"])
-            direc.append(f"{e['name']} {e['nodes'][0]} {e['nodes'][1]} FREQ {{V({e['nodes'][2]})}} = {tab}")
-            continue
-        x, y = 96 + (k % 10) * 280, 160 + (k // 10) * 220
-        k += 1
-        syms += [f"SYMBOL {SYMS[e['kind']]} {x} {y} R0", f"SYMATTR InstName {e['name']}",
-                 f"SYMATTR Value {e['value'] if e['kind'] in 'VI' else '%.6g' % e['value'] + (' Rser=0' if e['kind'] == 'L' else '')}"]
-        for (dx, dy), n in zip(PINS[e["kind"]], e["nodes"]):
-            flags.append((x + dx, y + dy, n))
-    lines += [f"FLAG {x} {y} {n}" for x, y, n in flags] + syms
-    lines.append(f"TEXT 96 40 Left 2 ;ana-05 {title}: every pin is flagged with its net; instance names stand for the netlist parts")
-    direc += [".ac dec 40 1k 100Meg"]
-    lines.append("TEXT 96 %d Left 2 !%s" % (160 + (k // 10 + 1) * 220, "\\n!".join(direc)))
-    return "\n".join(lines) + "\n"
+            e["symbol"] = E2_SYMBOL
+        refs = src.get(e["name"], {}).get("ref", "")
+        if e["kind"] == "C" and "," in refs:
+            e["members"] = refs.split(",")
+    rail = node_of(topo["in_net"])
+    refs = sorted({r for x in src.values() for r in str(x.get("ref", "")).split(",") if re.match(r"^[A-Z]+\d+$", r)},
+                  key=lambda r: (re.match(r"[A-Z]+", r).group(0), int(re.search(r"\d+", r).group(0))))
+    D = AD.Drawing(els, title="ana-05 " + title, source="2-RX schematic (kicad/fmcw3.kicad_sch through analysis/31_power/netlist.py); "
+                   + PATHS[topo["key"]]["title"], refs=refs, directives=dirs, symbols={E2_SYMBOL: E2_ASY}, labels=(rail,),
+                   notes=["IINJ injects 1 A AC into the rail node: each tap's voltage is a transfer impedance (V per A of ripple current).",
+                          "EREG is %s's supply rejection, V(out) = V(%s) x the FREQ table (dB, ideal output: the bound)." % (topo["reg"], rail),
+                          "Each capacitor lump is C, its ESR and its ESL in series; beads are the vendor's network at 0 A, 25 C."])
+    names = {e["name"] for e in els}
+
+    def chains(net):
+        return [(n, "R" + n, "L" + n) for n, _r, _m, _s in lumps(net, topo) if n in names]
+
+    r = D.row("rail %s: its capacitors and the injected current" % topo["in_net"])
+    r.start(rail).shunt("IINJ", *chains(topo["rail_net"]))
+    r = D.row("regulator %s: its output %s" % (topo["reg"], topo["start"]))
+    r.start(node_of(topo["start"])).shunt("EREG")
+    if "RZOUT" in names:
+        r.series("RZOUT").shunt(*chains(topo["start"]))
+    for ref, a, b in topo["edges"]:
+        r = D.row("%s from %s to %s%s" % (ref, a, b, " and its capacitors" if chains(b) else ""))
+        r.start(node_of(a))
+        if ref.startswith("FB"):
+            r.series(f"R{ref}_1", across=(f"L{ref}_1",)).series(f"R{ref}_2", across=(f"L{ref}_2",))
+            r.series(f"R{ref}_3", across=(f"L{ref}_3",)).series(f"R{ref}_4")
+        else:
+            r.series(ref)
+        if chains(b):
+            r.shunt(*chains(b))
+        if ref.startswith("FB"):
+            r.start(node_of(a)).series(f"C{ref}_1")
+    return D
+
+
+def asc_text(topo, corner, title):
+    """The same circuit as a wired schematic (tools/asc_draw.py; the drawing checks itself against the netlist when it is made)."""
+    return drawing(topo, corner, title).asc()
 
 
 def parse_asc(text):
@@ -864,6 +919,7 @@ def files(d):
         topo = topology(key)
         out[DATA / "sim" / f"paths_{key}.cir"] = netlist_text(topo, nominal_corner(topo), f"{key} typical corner")
         out[DATA / "sim" / f"paths_{key}.asc"] = asc_text(topo, nominal_corner(topo), f"{key} typical corner")
+    out[DATA / "sim" / f"{E2_SYMBOL}.asy"] = E2_ASY          # the symbol of EREG, beside the drawings (LTspice reads it from there)
     cases = {}
     for name, sc in d["sim_cases"].items():
         topo = topology(sc["path"])

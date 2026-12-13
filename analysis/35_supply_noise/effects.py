@@ -97,8 +97,8 @@ import limits as LIM  # noqa: E402
 DATA = whatif.data_dir(HERE)
 PATHS = DATA / "sim" / "paths.json"
 OUT = DATA / "sim" / "effects.json"
-OVERLOAD = ROOT / "analysis" / "33_rf_chain" / "overload.json"
-RX_CSV = ROOT / "analysis" / "33_rf_chain" / "rx_path.csv"
+OVERLOAD = ROOT / "analysis" / "33_rf_chain" / "overload.json"      # the leakage geometry only (delays): rf_inputs.handover()
+RX_CSV = ROOT / "analysis" / "33_rf_chain" / "rx_path.csv"           # superseded as a level source (ana-05 audit): rf_inputs.row()
 NOISE = ROOT / "analysis" / "34_if_adc" / "sim" / "noise.json"
 
 CASES = ("typ", "ambient", "local_worst")
@@ -228,9 +228,19 @@ def level_dbfs_peak(v_pk, v_fs_pk):
 # ---- the receiver side: full scale at the antenna port, IF gain, leakage -----------------------------------------------------
 @functools.lru_cache(maxsize=None)
 def rx_gain_db(case):
-    import csv
-    r = [r for r in csv.DictReader(RX_CSV.open()) if r["path"] == "rx_p2" and r["case"] == case][0]
-    return float(r["gain_to_mixer_output_db"])
+    """Gain from the antenna port to the mixer output of a case (typ, tol_low, tol_high, temp_low, temp_high): the RF figures of record,
+    analysis/33_rf_chain/sim/survey_cascade.json through analysis/34_if_adc/rf_inputs.py (one number per quantity across analyses;
+    ana-05 audit: rx_path.csv was the old copy)."""
+    import rf_inputs as RFI
+    return float(RFI.row(case)["gain_to_mixer_output_db"])
+
+
+def leak_at_antenna_dbm(ts):
+    """The TX leakage at the antenna port (dBm): the TX power of record (rf_inputs.tx_dbm: typ, and the highest for the worst cases) less the
+    target set's placeholder isolation tx_rx_isolation_db (ana-05 audit: overload.json's level was the old TX copy)."""
+    import rf_inputs as RFI
+    iso = float(T.value(ts, "tx_rx_isolation_db"))
+    return {"typ": RFI.tx_dbm("typ") - iso, "high": RFI.tx_dbm("high") - iso}
 
 
 def pfs_dbm(g_if_db, g_rx_db, v_fs_pk, r200):
@@ -304,7 +314,7 @@ def build():
     lims = LIM.load("default")
     fs_out = float(LIM.value(lims, "output_rate_hz"))
     ho = json.loads(OVERLOAD.read_text())["handover"]
-    leak = {k: float(v) for k, v in ho["leak_at_antenna_port_dbm"].items()}
+    leak = leak_at_antenna_dbm(ts)
     delays = {k: float(v) * 1e-9 for k, v in ho["delay_ns"].items()}
     v_fs = float(AN.v(AN.LTC2292, "span_vpp")) / 2
     r200 = M.V200_LOAD_OHM
