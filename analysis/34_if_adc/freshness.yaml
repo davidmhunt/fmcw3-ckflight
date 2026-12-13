@@ -35,6 +35,7 @@ inputs:
   - ../../tools/limits.py
   - ../../tools/targets.py
   - ../../tools/analysis_kit.py
+  - ../../tools/asc_draw.py
   - ../33_rf_chain/data/fir_hpf_400khz_gain16.coe
   - ../33_rf_chain/rxdata.py
   - ../33_rf_chain/rx_path.csv

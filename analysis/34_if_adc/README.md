@@ -54,7 +54,12 @@ In the order they run. Each runs alone and prints its table (`--show` reads the 
    `./run --native python3 analysis/34_if_adc/if_model.py --show`
 2. The circuit and its corners, `if_cases.py`: writes `build/cases.json` (every netlist of the LTspice stage) and the committed
    circuit `sim/if_chain.net` with its schematic `sim/if_chain.asc` (typical corner, channel A, one set of elements written both ways;
-   `tests/test_if_adc.py` reads the schematic back and compares them).
+   `tests/test_if_adc.py` reads the schematic back and compares them). The schematic is drawn by `tools/asc_draw.py` with wires:
+   a row for the supplies and the VCM source, then each leg left to right (source, pull-up above, 0 ohm link, inductor, DC block,
+   1 k, the op-amp with its 10 k || 5 p above it, 0 ohm link, 49.9 ohm, the ADC pin and its input network), labels only on ground,
+   the supplies, `fn`, `vcm` and the probe nets `pinp`, `pinn`. LTspice reads it back:
+   `./run --sim-batch python3 tools/asc_draw.py --readback analysis/34_if_adc/sim/if_chain.asc analysis/34_if_adc/sim/if_chain.net --ignore-directive '^\.options'`;
+   a picture without LTspice: `./run python3 tools/asc_draw.py --png analysis/34_if_adc/sim/if_chain.asc` (`build/if_chain.png`).
    `./run --native python3 analysis/34_if_adc/if_cases.py --show`
 3. LTspice, `adc_input_sim.py` (LTspice through the kit's cached runner; the netlists are those of step 2): AC corners, noise, the
    DC operating point at the ADC's bias-output corners, and the transients (settling into the switched sampling load, swing, clip). Batch:

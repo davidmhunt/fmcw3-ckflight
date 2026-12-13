@@ -238,7 +238,15 @@ def test_schematic_and_netlist_describe_the_same_circuit(nl):
     typ = M.values("a", None, 25.0, nl)
     el = M.elements("a", vals=typ)
     asc, direc = M.parse_asc((AN_DIR / "sim" / "if_chain.asc").read_text())
-    assert asc == M.element_map(el)
+    # the drawing (wires, labels only on supplies, ground, cross-leg nets and the probe nets) is the element list: every
+    # element with its kind and value, every node one to one, the named nets by name (tools/asc_draw.py same_circuit)
+    import asc_draw as AD
+    assert AD.same_circuit(M.element_map(el), asc) == []
+    assert set(asc) == set(M.element_map(el))
+    for e in el:                       # every named net of the drawing is the netlist's net at that pin
+        for got, want in zip(asc[e["name"]][1], e["nodes"]):
+            assert got.startswith("?") or got == want, (e["name"], got, want)
+    assert {"pinp", "pinn", "0", "v5", "va", "vcm"} <= {n for _, nodes, _ in asc.values() for n in nodes}
     assert direc == [".ac dec 100 1k 100Meg"]
     # the netlist file: every line of the element list, in the same nodes and values
     net = (AN_DIR / "sim" / "if_chain.net").read_text()

@@ -240,6 +240,19 @@ Convention: [`analysis/README.md`](analysis/README.md).
   `./run --native uv run python tools/pictures.py board kicad/fmcw3.kicad_pcb out.png U17 U18 --zoom 12`,
   `./run uv run python tools/pictures.py circuit analysis/31_power/sim/hotplug_jack.cir out.png V1="adapter (CON2)"`
   (output paths inside the repository for the Docker mode). `tests/test_pictures.py` checks that every netlist element is drawn.
+- **LTspice schematics a person can read** (`tools/asc_draw.py`, analysis audit 2026-12-12): the shared drawer of the committed
+  `.asc` files. A generator describes rows (`Drawing(elements, title=, source=, refs=, directives=, labels=)`, then per row
+  `start(net)`, `series(name)`, `shunt(*names, up=)`, `block(name, inp=, out=, feedback=)`) and `D.asc()` writes the schematic with
+  wires, left to right, shunt parts to a ground symbol, net labels only on ground, supplies, nets drawn in two places and the
+  probe nets in `labels`, engineering values (`50.2991u`), lumped parts named for their members (`C77..C84, 8 x 100n`) and a text
+  block (title, sheets, board refdes, visible directives). It refuses a drawing with a missing or overlapping part, a crossing
+  wire, or a circuit other than the netlist (`read_asc` + `same_circuit`, the check the tests share). Analysis 34 uses it
+  (`if_model.asc_text`); the module text lists the steps for 31, 32, 33 and 35. By hand:
+  `./run --native python3 tools/asc_draw.py --check analysis/34_if_adc/sim/if_chain.asc analysis/34_if_adc/sim/if_chain.net`
+  (Python read-back), `./run --sim-batch python3 tools/asc_draw.py --readback ASC NET [--ignore-directive REGEX]` (LTspice's own
+  netlist of the `.asc`, `-netlist` through spicelib), `./run python3 tools/asc_draw.py --png ASC [-o OUT]` (a matplotlib picture
+  of the schematic, default `analysis/NN/build/<stem>.png`; LTspice cannot export one headless) and `--stats ASC` (symbol, wire and
+  flag counts, layout problems). `tests/test_asc_draw.py`.
 - **Findings register**: edit `analysis/30_requirements/findings_register.yaml`, then
   `./run uv run python analysis/30_requirements/render_findings.py` rewrites
   [`docs/findings.md`](docs/findings.md) (`--check` fails when it is stale).

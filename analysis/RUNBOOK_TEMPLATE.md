@@ -76,6 +76,14 @@ openEMS script in the folder is listed here by file name. For each entry:
 A simulation is committed as a netlist and an `.asc` that describe the same circuit, with a test that compares them. A simulation
 with no openable schematic is named here and listed under "Known gaps".
 
+Draw the `.asc` with `tools/asc_draw.py`, from the same element list the netlist is written from, so a reviewer can read it in
+LTspice: one row per signal path, left to right (`start`, `series`, `shunt`, `block` with its feedback), real wires, labels only
+on ground, supplies, nets drawn in two places and the probe nets the entry names, engineering values, a lumped part named for its
+members, and a text block with the title, the source sheets and the board refdes. `Drawing.asc()` refuses an overlapping part, a
+crossing wire or a circuit other than the netlist; the test compares the committed pair with `asc_draw.read_asc` and
+`same_circuit`, and `./run --sim-batch python3 tools/asc_draw.py --readback ASC NET` has LTspice itself read the schematic back.
+Name the picture command here too (`./run python3 tools/asc_draw.py --png ASC`), for a reviewer without LTspice.
+
 ## What if
 
 An analysis is opened, run and modified live in a design review. `run.py --set NAME=VALUE` (repeatable; a netlist value by

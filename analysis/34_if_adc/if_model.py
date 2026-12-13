@@ -429,70 +429,55 @@ def netlist_text(el, directives, title="ana-04 IF chain", extra=()):
     return "\n".join(out)
 
 
-# ---- the schematic: every element on a grid, each pin flagged with its net (open it to probe: ./run --sim-gui ltspice FILE) ---
-PINS = {"R": ((16, 16), (16, 96)), "L": ((16, 16), (16, 96)), "C": ((16, 0), (16, 64)), "V": ((0, 16), (0, 96))}
-SYMS = {"R": "res", "L": "ind", "C": "cap", "V": "voltage"}
-XPINS = ((-32, 16), (-32, -16), (32, 0), (0, -32), (0, 32))        # LT6231.asy: IN+, IN-, OUT, VCC, VEE
+# ---- the schematic, drawn by tools/asc_draw.py (open it to probe: ./run --sim-gui ltspice FILE) -------------------------------
+ASC_LABELS = ("pinp", "pinn")          # the probe of the runbook: V(pinp)-V(pinn), the differential voltage at the ADC pins
 
 
-def asc_text(el, directives):
-    """Schematic text of `el`: parts in a grid, a flag on every pin naming its net, the directives as a SPICE text block."""
-    lines = ["Version 4", "SHEET 1 2400 1500"]
-    syms, flags = [], []
-    cols = 8
-    for i, e in enumerate(el):
-        x, y = 96 + (i % cols) * 280, 160 + (i // cols) * 220
-        if e["kind"] == "X":
-            syms.append("SYMBOL OpAmps\\\\LT6231 %d %d R0" % (x, y))
-            for (dx, dy), n in zip(XPINS, e["nodes"]):
-                flags.append((x + dx, y + dy, n))
-            syms += ["SYMATTR InstName %s" % e["name"]]
-            continue
-        syms += ["SYMBOL %s %d %d R0" % (SYMS[e["kind"]], x, y), "SYMATTR InstName %s" % e["name"],
-                 "SYMATTR Value %s" % e["value"]]
-        for (dx, dy), n in zip(PINS[e["kind"]], e["nodes"]):
-            flags.append((x + dx, y + dy, n))
-    for x, y, n in flags:
-        lines.append("FLAG %d %d %s" % (x, y, n))
-    lines += syms
-    lines.append("TEXT 96 40 Left 2 ;ana-04 IF chain, one channel: every pin is flagged with its net name (instance names are the KiCad refdes)")
-    lines.append("TEXT 96 %d Left 2 !%s" % (160 + (len(el) // cols + 1) * 220, "\\n!".join(directives)))
-    return "\n".join(lines) + "\n"
+def asc_text(el, directives, title="ana-04 IF chain AC bench, channel A, typical corner", nl=None):
+    """Schematic text of `el` (one channel), drawn with wires: a row for the supplies and the ADC common-mode source, then one
+    row per leg from the mixer output (its Norton source and internal resistance) through the pull-up, the 0 ohm link, the
+    inductor (C across the legs), the DC block, the inverting amplifier with its feedback above it, the 0 ohm link and the series
+    resistor to the ADC pin (C to ground, C across the pins) and the ADC's input network. Instance names are the KiCad refdes."""
+    import asc_draw as AD
+    names = {e["name"] for e in el}
+    ch = next(c for c in CH if CH[c]["cdiff"] in names)
+    m = CH[ch]
+    nl = nl or netlist()
+    refs = leg_refs(ch) + [m["p"]["amp"][:-1]]
+    sheets = sorted({nl.comps[r]["sheet"] for r in refs if r in nl.comps})
+    els = [dict(e, symbol=r"OpAmps\\LT6231") if e["kind"] == "X" else e for e in el]
+    D = AD.Drawing(els, title=title, source="2-RX schematic, sheets " + ", ".join(sheets), refs=refs, directives=directives,
+                   labels=ASC_LABELS,
+                   notes=["model parts (not on the board): V5F, VA, VCMS, RVCM (the ADC's VCM source), VSP/VSN and RINTP/RINTN",
+                          "(the mixer's Norton source), RADC, CPAR, RSW, CSMP (the LTC2292 input network)",
+                          "probe: V(pinp)-V(pinn), the ADC pins (README, step 2)"])
+    r = D.row("supplies: 5VF (mixer pull-ups), 3V3A (U45), and the ADC's VCM output with its bypass capacitors")
+    r.start("v5").shunt("V5F")
+    r.start("va").shunt("VA")
+    r.start("vcms").shunt("VCMS").series("RVCM").shunt(*m["vcm_caps"])
+    for s in "pn":
+        L, S = m[s], s.upper()
+        r = D.row("%s leg: mixer output -> %s pull-up, %s, %s -> %s -> %s -> %s with %s || %s -> %s, %s -> ADC pin"
+                  % ("positive" if s == "p" else "negative", L["pull"], L["zin"], L["l"], L["cdc"], L["rin"], L["amp"], L["rf"],
+                     L["cf"], L["zout"], L["rser"]))
+        r.start("s" + s).shunt("VS" + S).series("RINT" + S).shunt(L["pull"], up=True).series(L["zin"]).series(L["l"])
+        if s == "p":
+            r.shunt(m["cdiff"])
+        r.series(L["cdc"]).series(L["rin"]).block("X" + L["amp"], inp="IN-", out="OUT", feedback=(L["rf"], L["cf"]))
+        r.series(L["zout"]).series(L["rser"])
+        r.shunt(L["cg"], m["cx"]) if s == "p" else r.shunt(L["cg"])
+        r.series("RADC" + S).shunt("CPAR" + S)
+        if "RSW" + S in names:
+            r.series("RSW" + S).shunt("CSMP" + S)
+    return D.asc()
 
 
 def parse_asc(text):
-    """{name: (kind, nodes, value)} of an .asc written by asc_text: pins resolved by their flags, plus the directive lines."""
-    flags, cur, items, direc = {}, None, [], []
-    for line in text.splitlines():
-        t = line.split()
-        if not t:
-            continue
-        if t[0] == "FLAG":
-            flags[(int(t[1]), int(t[2]))] = t[3]
-        elif t[0] == "SYMBOL":
-            cur = {"sym": t[1], "org": (int(t[2]), int(t[3]))}
-            items.append(cur)
-        elif t[0] == "SYMATTR" and cur is not None:
-            if t[1] == "InstName":
-                cur["name"] = t[2]
-            elif t[1] == "Value":
-                cur["value"] = " ".join(t[2:])
-        elif t[0] == "TEXT":
-            body = line.split(None, 5)[5]
-            if body.startswith("!"):
-                direc += [x.lstrip("!") for x in body.split("\\n")]
-    inv = {v: k for k, v in SYMS.items()}
-    out = {}
-    for it in items:
-        ox, oy = it["org"]
-        if it["sym"].endswith("LT6231"):
-            nodes = tuple(flags[(ox + dx, oy + dy)] for dx, dy in XPINS)
-            out[it["name"]] = ("X", nodes, "LT6231")
-        else:
-            kind = inv[it["sym"]]
-            nodes = tuple(flags[(ox + dx, oy + dy)] for dx, dy in PINS[kind])
-            out[it["name"]] = (kind, nodes, it["value"])
-    return out, direc
+    """({name: (kind, nodes, value)}, [directives]) of an .asc, read by tools/asc_draw.py the way LTspice reads it (nets from
+    the wires and labels; a net with no label is named '?n'). Compare it with the elements by asc_draw.same_circuit."""
+    import asc_draw as AD
+    els, direc, _ = AD.read_asc(text)
+    return els, direc
 
 
 def element_map(el):
