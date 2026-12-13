@@ -19,7 +19,9 @@ A slide with `targets: true` stands in for the standard design-targets slide; a 
 Runs <dir>/figures.py (cwd = the analysis dir, env FMCW_TARGETS = target set name), then
 --deck-only: build only the .pptx (skips pandoc and LibreOffice) while iterating on slides; --no-pdf: skip only the
 LibreOffice deck PDF. --check is unchanged.
---check: validates deck.yaml and writeup.md references and text fit, builds nothing;
+--check: validates deck.yaml and writeup.md references and text fit, builds nothing and leaves every tracked file as it was
+(figures.py rewrites deck.yaml; --check restores the committed copy and fails when an analysis with a review.yaml has a
+deck.yaml that is behind it);
 otherwise: builds the PDF with pandoc, the deck with python-pptx and the deck as a PDF
 (reports/NN_name_ppt.pdf) with LibreOffice Impress headless. A targets slide (design targets
 first) follows the title slide of every deck. Run through ./run so pandoc, LaTeX and
@@ -370,13 +372,29 @@ def main(argv: list[str] | None = None) -> int:
                   f"pass --allow-stale to build with STALE stamped on the title slide and the report", file=sys.stderr)
             return 1
         stamp = "; ".join(s.splitlines()[0] for s in stale)
-    run_figures(adir, a.targets)
+    deck_file = adir / "deck.yaml"
+    committed = deck_file.read_bytes() if deck_file.is_file() else None
+    behind = ""
+    try:
+        run_figures(adir, a.targets)
+        fresh_slides = load_deck(adir)
+        if a.check and committed is not None:
+            # figures.py writes deck.yaml; --check must leave the tracked file as it was and say when it is behind
+            if deck_file.read_bytes() != committed and (adir / "review.yaml").is_file():
+                behind = (f"{adir.name}/deck.yaml is behind review.yaml (or tools/deckkit.py): run "
+                          f"`./run --native python3 tools/deckkit.py {adir.relative_to(REPO) if adir.is_relative_to(REPO) else adir}` "
+                          f"(or the analysis's figures.py) to regenerate it, and commit the result")
+    finally:
+        if a.check and committed is not None and deck_file.read_bytes() != committed:
+            deck_file.write_bytes(committed)
     build = adir / "build"
     template = None if a.no_template else load_template(adir)
-    slides = with_targets_slide(load_deck(adir), build, ts, wants_targets(adir), template is not None)
+    slides = with_targets_slide(fresh_slides, build, ts, wants_targets(adir), template is not None)
     if stamp:
         slides[0] = dict(slides[0], title="STALE: " + str(slides[0].get("title", "")))
     errs = check_deck(slides, build, template) + check_report(adir, ts)
+    if behind:
+        errs.append(behind)
     if a.check and not soffice_bin():
         errs.append("soffice not found: the deck PDF export needs LibreOffice Impress (run through ./run)")
     if errs:
