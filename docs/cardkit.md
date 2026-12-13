@@ -177,6 +177,9 @@ and finding id exists; every `.asc`, `.cir`, CSV and image file exists; every ch
   (error naming the rebuild command). A data file counts only when its content is newer too (modified or untracked in git, or
   committed after the figure), so a cache rewritten with the same bytes does not make every figure stale. A figure outside `build/`
   is not dated and gets a warning. Charts drawn by the kit are redrawn from the data on every render and are not dated.
+- *Which data files.* "The data it is drawn from" is the set of files `freshness.yaml` lists under `data:` (any suffix, any folder
+  of the analysis); an analysis without that record uses `sim/*.json`. The git dates of those files are looked up once per file
+  version and process.
 - *Not guaranteed.* File dates change on checkout and copy, so the date test is a guard against forgetting to rebuild, not proof;
   the freshness record covers the models' inputs, not a hand edit of a `sim/*.json`; a `.raw` or figure that was never recorded
   is only warned about.
@@ -192,6 +195,16 @@ and finding id exists; every `.asc`, `.cir`, CSV and image file exists; every ch
   the unit, Gap below 0 else Meets (no tight band); a reference: the side of the reference; no limit: Information, or Decision
   needed when the survey entry says so. A margin of two dBm values is in dB. A hand-written `visual_note` that says the assumptions
   are none is an error when the diagram lists assumptions. A card with no `short:` is an error.
+
+**Images.** `result.figure`, `context.system_figure` and `visual: image|kicad` take a PNG or JPEG (the HTML embeds it with its own
+MIME type); an SVG is inlined in the HTML (its XML prolog dropped), but the PPTX and the report PDF cannot embed it, so `--check`
+reports each one as an error naming the card and the file (convert it to PNG), and a build skips the deck and the report PDF with
+the same message. In the report PDF build only the targets of Markdown images are made relative to the repository root
+(spaces in a path are fine); prose and code blocks are left as written.
+
+**Tables in the deck.** A table card shows its `visual: table` and, when it has one too, its `result.table` on a second slide; a
+survey or deep-dive card shows its `visual: table` and its `result.table` as table slides before its verdict slide (a long table
+spreads over several slides, and the slide numbers in layout messages count them). The HTML and the report show the same tables.
 
 **Cut-off text and overflow.** The deck is laid out in a throw-away file (a dry layout pass) with the estimate of
 `tools/deck_template.py`; every text that does not fit its box, every title that fits on no line count and every table that runs

@@ -272,10 +272,12 @@ Convention: [`analysis/README.md`](analysis/README.md).
   `freshness.yaml` gets a warning; a changed model input or a missing record is an error), checks every stored LTspice `.raw` (and
   the `.asc` or `.cir` shown for it) against the hash of its `.cir`, and fails a figure in the analysis's `build/` that is older than
   the `sim/*.json` it is drawn from (the message names the rebuild command; a figure outside `build/` is only warned about; file
-  dates are unreliable after a checkout, so this is a guard, not proof). `--no-freshness` skips these (synthetic fixtures). It lays
+  dates are unreliable after a checkout, so this is a guard, not proof). The figure test compares with the data files that `freshness.yaml` lists under `data:` (any suffix or folder; without a record,
+  `sim/*.json`). `--no-freshness` skips these (synthetic fixtures). It lays
   the deck out once in a throw-away file: text that does not fit its box, a title that fits on no line count or a table past the
   slide is a `layout:` error; nothing is cut off with "…" (a title uses the full card title, else the `short:` one, else shrinks or
-  wraps), and a multi-panel chart gets the full slide width with the verdict on the next slide. Chart legends sit below the axes.
+  wraps), and a multi-panel chart gets the full slide width with the verdict on the next slide. Chart legends sit below the axes. `legend: false` hides the legend of a waveform or xy chart and `legend_at: inside` (or a matplotlib `loc`) moves it; a
+  `bode` chart takes its axis labels from `y: {label, unit}` and `phase_axis: {label}`.
   *Circuit colours come from the data*: a name that is a refdes of the board (read from the 2-RX netlist, nothing under `kicad/` is
   written) is a blue board part; independent sources and every other element not on the board are orange assumptions;
   behavioural, controlled and `.model`-only elements are red model elements. The diagram note is generated from those roles
@@ -306,7 +308,10 @@ Convention: [`analysis/README.md`](analysis/README.md).
   by the analysis's `freshness.yaml` (`--strict-freshness`: error), dates `build/facts.json` and build tables against `sim/`, and
   warns about a table read from `build/`; verdict text names the rule `coverage.py` applies (dB margins for dBm, zero-limit and
   Decision needed rows); `--check` writes nothing and the CLI ends with `check passed` / `build complete` / `... FAILED`; Markdown
-  image links are relative. `tests/test_cardkit_fixes.py` runs on the synthetic analysis `tests/fixtures/cardkit/fx` (it needs no
+  image links are relative. *Fixes of the second audit (M1-M3)*: the survey filter and search work together, the sidebar search finds refdes, a copy
+  button works on `file://`; an SVG figure is inlined in the HTML but is a named `--check` error for the PPTX and the report PDF
+  (convert it to PNG); the deck shows `result.table` and a survey card's `visual: table`; slide numbers in layout messages follow
+  long tables; `.cir` `.param` values take SPICE suffixes and signs; `tests/test_cardkit_agy2.py`. `tests/test_cardkit_fixes.py` runs on the synthetic analysis `tests/fixtures/cardkit/fx` (it needs no
   gitignored data or template).
   *Built-in result charts.* A card's `result:` takes `figure: build/x.png` (an image made elsewhere) or `chart:` (drawn by the
   kit into the output `fig/` folder and used by HTML, PPTX and Markdown like a figure; `--check` draws it, so a missing file or
@@ -326,8 +331,8 @@ Convention: [`analysis/README.md`](analysis/README.md).
   with `step_labels: [..]` or `{cir, template: "case {n}: L {lc*1e6:.1f} uH"}`; `highlight: {typical: <step>, worst: <step>}`
   where a step is an index, `{rule: max_peak|min_dip|max_final|min_final|max_pp}`, `{from: <ref list>, pick: argmax|argmin}` or
   `{cir, match: {param: "expr"}}`, plus `label`, `value: <ref list per step>` (the recorded measurement shown in the label) and
-  `others_label`; `mark: peak|dip`; `check: {value: <ref list>, tol}` fails the chart when the plotted peaks differ from the
-  recorded measurement. `bode`: `raw:` + `response: "-V(out)/V(fbx)"` (an AC `.raw`) or `curves: {freq, gain_db, phase_deg}`;
+  `others_label`; `mark: peak|dip`; `check: {value: <ref list>, tol, abs_tol}` fails the chart when the plotted peaks differ from the
+  recorded measurement (relative `tol`, default 0.005, plus an absolute `abs_tol` in the trace's unit). `bode`: `raw:` + `response: "-V(out)/V(fbx)"` (an AC `.raw`) or `curves: {freq, gain_db, phase_deg}`;
   crossover, phase margin (180 + phase at 0 dB) and gain margin (at -180 degrees) are computed and marked; `highlight` as above
   (`rule: min_pm`; labels may use `{pm}`, `{fc}`, `{gm}`, `{f180}`, `{step}`), `pm_limit:`, `gm_limit:`, `phase: margin|raw`,
   `stack:`, `check: {pm_deg: <ref list>, fc_hz: <ref list>, tol_deg}`. `bars`: `rows: [ids]` (typical and worst of coverage rows,
