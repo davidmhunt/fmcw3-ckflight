@@ -185,6 +185,60 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
     branch has them (`tools/whatif.py`, the staleness guard in `tools/build_report.py`: ana-12
     builds them); an analysis that starts before they land keeps the same interface inside its
     own folder and ana-09 folds it onto the shared tool.
+- Survey first, then deep dives (the user, 2026-12-12, after the audit of analyses 31 to 35 they
+  asked for; the record is `docs/analysis-audit-2026-12-12.md`: "each analysis should evaluate the
+  board in its entirety first (and clearly report/explain that) and then do a deep dive of specific
+  concerns that come from that not the other way around"). These rules hold for ana-06 onward, and
+  analyses 31 to 35 are brought up to them by commits with the trailer `Directive: <id>-audit`:
+  - Stage 1, the survey. Every analysis has `coverage.yaml`: one row for every part, rail and net
+    of its subject, the subject being read from the netlist (the sheets, nets or part classes the
+    file names), never typed as a list of parts. A row gives what the item is, the screening
+    result (typical, and the worst case with its corner), the limit or reference, the margin, the
+    uncertainty, the method (`simulated`, `behavioural`, `calculated`, `datasheet`, or
+    `not evaluated` with the reason and the finding that owns it), the evaluation that produced
+    it, and a status. `tools/coverage.py` checks it against the netlist and a test fails when an
+    item of the subject has no row or a row names something the netlist no longer has. The survey
+    is the first section of the writeup and the first section of the deck after the purpose, with
+    the count by method and by status, before any single concern.
+  - Simulate what can be simulated. Every core circuit of the subject (each regulator and
+    converter with its filter, each amplifier stage with its bias, each filter and matching
+    network) is simulated in the survey where a model can be run (LTspice, openEMS, an
+    S-parameter cascade). Where the vendor model cannot be run (encrypted TI models, a file not
+    fetched) a behavioural model built from the datasheet is used and the row says
+    `behavioural` with the sheet figures it is fitted to (the user, 2026-12-12: this counts as
+    simulated when labelled). A row judged from a datasheet number alone says `datasheet`.
+  - Stage 2, deep dives. A row gets a deep dive when its worst-case margin is under 3 dB or
+    10 %, when it is out of range, when it has no runnable model, or when its uncertainty exceeds
+    its margin (thresholds agreed by the user, 2026-12-12). Each deep dive names the survey row
+    it comes from; an evaluation with no survey row behind it is a gap. A seeded finding is a row
+    to confirm or correct, not the agenda. The analysis does not stop for review between the
+    stages; the survey is its own commit.
+  - One corner table holds every worst-case factor: each varied parameter, its range and source,
+    every placeholder input with the range it is given (an open target, an assumed isolation, a
+    figure taken from another analysis and the spread it brings), and the combination that forms
+    the worst case of each check. No worst-case factor exists in code that is not a row of the
+    table; a test compares the two. The worst case is searched on the effect being judged, in the
+    unit of its limit, not on an intermediate quantity. Each headline states how much of its
+    spread comes from this analysis and how much is inherited.
+  - Tests from the physics. The test of a headline computes it again from netlist values and
+    datasheet constants written in the test, without calling the model's functions; a test that
+    calls the model to check the model does not count. The reviewer reproduces the worst case of
+    two headlines by hand from the corner table before the first review round.
+  - A comparison with a reference that is not a limit (an open limit's formula, a noise floor)
+    uses the reference words of `tools/deckkit.py`, never "Gap" or "Meets".
+  - A person can review it (the user, 2026-12-12: "a human person should be able to go through
+    and review each analysis that was performed in code or in a spice simulator as well as
+    reviewing the artifacts"). `analysis/INDEX.md` lists every folder with its status (current,
+    superseded by, reference), directive, question, report and the reading order. Each README
+    opens with a generated evaluation map (question, model, inputs, simulation, results, figure,
+    slides, findings, test). Each simulated circuit's `.asc` is drawn with wires, left to right,
+    with board reference designators and engineering values, and the runbook gives the trace to
+    plot and the number to expect. A number on a slide is traced in one step through
+    `build/sources.csv`. Inputs are in `data/`, committed results in `sim/`, generated files in
+    `build/`. `tools/build_report.py --check` writes no tracked file, and every analysis rebuilds
+    at HEAD.
+  - The numbers do not move without a reason. When a fix changes a headline, the Log (or the
+    audit record) gives the old value, the new value and the cause in one line.
 - Review of each analysis (the user, 2026-12-08: "do the same sort of evaluations as possible
   for each of the remaining analyses"; made leaner on 2026-12-09 at the user's word after the
   cost of ana-01 to ana-03 was measured: one review, not two). The directive's independent
