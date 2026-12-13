@@ -240,7 +240,17 @@ def test_a_reference_takes_the_reference_words(adir):
     at = row(one(adir, dict(base, limit={"data": "sim/r.json#noise.floor", "type": "max", "role": "reference"},
                             uncertainty={"data": "sim/r.json#unc.big"})), "amp")
     assert (above.status, below.status, at.status) == ("Above reference floor", "Below reference floor", "At reference floor")
-    assert above.flagged and below.flagged       # 2 dB under the floor is still inside 3 dB
+    # a reference takes no margin rule: flagged only on its wrong side (2 dB under the floor is not flagged)
+    assert above.flagged and above.flags == ["worst case on the wrong side of the reference"]
+    assert not below.flagged and not at.flagged
+
+
+def test_a_reference_is_flagged_when_not_evaluated(adir):
+    r = dict(DB, method="not evaluated", reason="no model", finding="I1",
+             result={"worst": {"data": "sim/r.json#noise.worst"}, "corner": "hot"},
+             limit={"data": "sim/r.json#noise.floor", "type": "max", "role": "reference"})
+    got = row(one(adir, r), "amp")
+    assert got.flags == ["not evaluated"]
 
 
 def test_status_is_computed_never_typed(adir):

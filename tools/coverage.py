@@ -11,7 +11,9 @@ the way the analyses do (`analysis/31_power/netlist.py`), and reports:
   * the numbers of each row resolved from `fact:` (build/facts.json) or `data: file#key` references, the margin and the
     status computed (the status words of tools/deckkit.py), and the row FLAGGED when its worst-case margin is under 3 dB
     (a dB unit) or under 10 % of its limit (any other unit), when it is out of range, not evaluated or has no runnable
-    model, or when its uncertainty exceeds its margin. A flagged row names its `deep_dive` or a `finding`;
+    model, or when its uncertainty exceeds its margin. A row whose limit has `role: reference` takes no margin rule:
+    it is flagged only when its worst case is on the wrong side of the reference (or it is not evaluated, out of
+    range or has no runnable model). A flagged row names its `deep_dive` or a `finding`;
   * evaluations of review.yaml with no row behind them (a warning; an error with `survey: strict`).
 
     ./run --native python3 tools/coverage.py analysis/34_if_adc              counts by method and status, problems
@@ -671,7 +673,11 @@ def _numbers(row: Row, res: Resolver, errors, warnings, soft, evals, findings, a
         row.flags.append("no runnable model")
     if rs.get("out_of_range"):
         row.flags.append("out of range")
-    if row.margin is not None:
+    if row.margin is not None and lim and lim.get("role", "limit") == "reference":
+        # a reference is not a limit: no margin rule, flagged only on its wrong side
+        if row.margin < 0:
+            row.flags.append("worst case on the wrong side of the reference")
+    elif row.margin is not None:
         if is_db(unit) and row.margin < TIGHT_DB:
             row.flags.append(f"margin under {TIGHT_DB:g} dB")
         elif not is_db(unit) and row.margin_rel is not None and row.margin_rel < TIGHT_PCT:

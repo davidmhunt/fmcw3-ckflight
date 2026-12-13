@@ -111,8 +111,9 @@ Convention: [`analysis/README.md`](analysis/README.md).
   or refdes pattern, with exclusions and their reasons), and every item of it must be in exactly one row or one exclusion; a row
   naming what the netlist no longer has is an error. Each row's numbers are references (`fact:` from `build/facts.json`,
   `data: file#key`; typed only from a datasheet page), its margin and status are computed, and it is flagged when the worst-case
-  margin is under 3 dB or 10 %, it is out of range, not evaluated or has no runnable model, or its uncertainty exceeds its margin;
-  a flagged row names its `deep_dive` or `finding`. Evaluations of `review.yaml` with no row behind them are warnings (errors with
+  margin is under 3 dB or 10 %, it is out of range, not evaluated or has no runnable model, or its uncertainty exceeds its margin
+  (a row whose limit has `role: reference` takes no margin rule: it is flagged only when its worst case is on the wrong side of
+  the reference, or it is not evaluated, out of range or has no runnable model); a flagged row names its `deep_dive` or `finding`. Evaluations of `review.yaml` with no row behind them are warnings (errors with
   `survey: strict`); `survey: draft` makes missing items warnings and keeps the section out of the deck. No flag: the counts by
   method and status and the problems; `--check` exits 1 on an error and writes nothing; `--show` the aligned table; `--missing`
   the items with no row, by sheet, like parts on one line; `--build` writes `build/coverage.csv`, `coverage_flags.csv`,
