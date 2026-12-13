@@ -461,7 +461,7 @@ rows:
     note: "Information; behavioural (R_hf of the LD39200 fit, loadstep.py) times an ASSUMED current step (placeholder fpga_iload_ma); carried to the clock and USB rows"
 
   - id: clock
-    what: "TCXO Y2 and clock buffer U6 behind FB1: the ripple at the pins (P5)"
+    what: "TCXO Y2 and clock buffer U6 behind FB1: the ripple at the pins"
     kind: interface
     parts: [Y2, U6, FB1, {class: "C", on_net: "Net-\\(U6-VDD\\)"}]
     nets: ["Net-(U6-VDD)"]

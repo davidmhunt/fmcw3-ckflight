@@ -343,7 +343,7 @@ slides:
     - ''
     - Information
   - - C1, C12, C17 and 4 more
-    - 'TCXO Y2 and clock buffer U6 behind FB1: the ripple at the pins (P5)'
+    - 'TCXO Y2 and clock buffer U6 behind FB1: the ripple at the pins'
     - not evaluated
     - ''
     - ''
@@ -433,7 +433,7 @@ slides:
     - margin under 10 %
     - a finding of the register (Sources line)
   - - C1, C12, C17 and 4 more
-    - 'TCXO Y2 and clock buffer U6 behind FB1: the ripple at the pins (P5)'
+    - 'TCXO Y2 and clock buffer U6 behind FB1: the ripple at the pins'
     - not evaluated
     - a finding of the register (Sources line)
   widths:
