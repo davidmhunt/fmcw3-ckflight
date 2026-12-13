@@ -250,6 +250,73 @@ F["bp28_value"] = (f"0 to {F['t_hot']} required; {F['t_cold_goal']} to {F['t_hot
 F["bp27_value"] = (f"{F['v_min']} to {F['v_max']} V; at least {F['i12_min']} A at {F['v_min']} V worst case, "
                    f"{F['i12_typ']} A typical at 12 V")
 
+# ---- the ana-01 audit: the figures of record from the survey's circuits and the deep dives (survey.json, survey_ltspice.json,
+# buck_loop.json). The one-node figures of input12v.py (C64 alone; one local capacitor per converter) stay as the local bounds.
+SV = J("survey.json")
+SVR = SV["rows"]
+SVL = J("survey_ltspice.json")["circuits"]
+BL = J("buck_loop.json")["bucks"]
+_hpm = SVL["sv_hotplug_fb11"]["meas"]
+_bm = SVL["sv_board_12v"]["meas"]
+_loc = {u: inp["input_capacitance"]["consumers"][u]["ripple"] for u in ("U17", "U18", "U19")}
+_node = {k: _bm["rip_" + k] for k in ("n12", "n17", "n18", "n19", "n21")}
+F.update({
+    # hot plug of record: the whole input network with FB11 (sim/sv_hotplug_fb11), central cable (1 uH, 0.1 ohm) and the grid
+    "hp_local": F["hp_central"], "hp_local_lo": F["hp_lo"], "hp_local_hi": F["hp_hi"],
+    "hp_central": f1(SVR["con2"]["typ"]), "hp_lo": f1(min(_hpm["vpk_con"])), "hp_hi": f1(max(_hpm["vpk_con"])),
+    "hp_rail": f1(SVR["c12"]["n12_central"]), "hp_rail_lo": f1(min(_hpm["vpk_n12"])), "hp_rail_hi": f1(max(_hpm["vpk_n12"])),
+    "hp_ipk": f1(SVR["fb11"]["typ"]), "hp_ipk_worst": f1(SVR["fb11"]["worst"]),
+    # 12 V ripple of record: one node, all capacitors, three bucks switching (sim/sv_board_12v)
+    "rip_node": f0(1e3 * _node["n12"][0]), "rip_trace_hi": f0(1e3 * max(v[1] for v in _node.values())),
+    "rip_u19_trace": f0(1e3 * _node["n19"][1]),
+    "rip_stag_lo": f0(1e3 * min(v[2] for v in _node.values())), "rip_stag_hi": f0(1e3 * max(v[2] for v in _node.values())),
+    "rip_local_lo": f0(min(r["at_typ_mv"] for r in _loc.values())), "rip_local_hi": f0(max(r["at_worst_mv"] for r in _loc.values())),
+    "rip_jack": f1(SVR["net_jack"]["typ"]),
+    "irms_max": f2(max(max(_bm["irms_" + c]) for c in ("c60", "c61", "c62", "c70", "c71", "c89"))),
+    "irms_max_ref": max(("C60", "C61", "C62", "C70", "C71", "C89"), key=lambda c: max(_bm["irms_" + c.lower()])),
+    # buck loops (buck_loop.py): typical and worst phase margin, both models, and the options evaluated (not applied)
+    "pm_rule": f0(SV["pm_rule_deg"]),
+    "pm_typ_lo": f0(min(b["fitted"]["pm_typ_avg"] for b in BL.values())),
+    "pm_typ_hi": f0(max(b["fitted"]["pm_typ_avg"] for b in BL.values())),
+    "pm_rid_lo": f0(min(b["fitted"]["pm_typ_ridley"] for b in BL.values())),
+    "pm_rid_hi": f0(max(b["fitted"]["pm_typ_ridley"] for b in BL.values())),
+    "pm_unc_lo": f0(min(b["fitted"]["unc_typ_deg"] for b in BL.values())),
+    "pm_unc_hi": f0(max(b["fitted"]["unc_typ_deg"] for b in BL.values())),
+    "pm_worst_lo": f0(min(b["fitted"]["pm_worst_avg"] for b in BL.values())),
+    "pm_worst_hi": f0(max(b["fitted"]["pm_worst_avg"] for b in BL.values())),
+    "pm_by_buck": "; ".join(f"{u} {b['fitted']['pm_typ_avg']:.0f} / {b['fitted']['pm_typ_ridley']:.0f} deg typical, "
+                            f"{b['fitted']['pm_worst_avg']:.0f} / {b['fitted']['pm_worst_ridley']:.0f} deg worst" for u, b in BL.items()),
+    "pm_fc_lo": f0(min(b["fitted"]["fc_typ_hz"] for b in BL.values()) / 1e3),
+    "pm_fc_hi": f0(max(b["fitted"]["fc_typ_hz"] for b in BL.values()) / 1e3),
+    "opt_ind": "; ".join(f"{u} {b['options']['inductor']['l_uh']:g} uH {b['options']['inductor']['pm_typ_avg']:.0f} / "
+                         f"{b['options']['inductor']['pm_worst_avg']:.0f} deg" for u, b in BL.items()),
+    "opt_cff": "; ".join(f"{u} {b['options']['cff']['cff_pf']:g} pF {b['options']['cff']['pm_typ_avg']:.0f} / "
+                         f"{b['options']['cff']['pm_worst_avg']:.0f} deg" for u, b in BL.items()),
+    "opt_both": "; ".join(f"{u} {b['options']['both']['l_uh']:g} uH with {b['options']['both']['cff_pf']:g} pF "
+                          f"{b['options']['both']['pm_typ_avg']:.0f} / {b['options']['both']['pm_worst_avg']:.0f} deg" for u, b in BL.items()),
+    **{f"opt_{k}_rng": (f"{min(b['options'][k]['pm_typ_avg'] for b in BL.values()):.0f} to {max(b['options'][k]['pm_typ_avg'] for b in BL.values()):.0f} deg typical, "
+                        f"{min(b['options'][k]['pm_worst_avg'] for b in BL.values()):.0f} to {max(b['options'][k]['pm_worst_avg'] for b in BL.values()):.0f} worst")
+       for k in ("inductor", "cff", "both")},
+    "l_eq11_lo": f1(min(min(b["l_eq11_uh"].values()) for b in BL.values())),
+    "l_eq11_hi": f1(max(max(b["l_eq11_uh"].values()) for b in BL.values())),
+    # regulator stability (the survey's LDO loops) and headroom of U25 (the record's fixed dropout)
+    "ld_pm": ", ".join(f"{r} {SVR[r.lower() + '_loop']['worst']:.0f}" for r in ("U22", "U23", "U24", "U25")),
+    "ld_pm_lo": f0(min(SVR[r + "_loop"]["worst"] for r in ("u22", "u23", "u24", "u25"))),
+    "ld_pm_hi": f0(max(SVR[r + "_loop"]["worst"] for r in ("u22", "u23", "u24", "u25"))),
+    "ld_step_u22": f0(SVR["u22_step"]["typ"]), "ld_step_u25": f0(SVR["u25_step"]["typ"]),
+    "lp_pm_u20": f0(SVR["u20_loop"]["worst"]), "lp_pm_u39": f0(SVR["u39_loop"]["worst"]),
+    "tps_pm_lo": f0(SVR["u21_loop"]["worst"]), "tps_pm_hi": f0(SVR["u21_loop"]["typ"]),
+    "u25_head": f0(-rs["U25"]["headroom_worst_mv"]),
+    "u25_head_curve": f0(1000 * regs["regulators"]["U25"]["headroom"]["cases"]["local_worst"]["margin_curve_v"]),
+    "u24_head_curve": f0(1000 * regs["regulators"]["U24"]["headroom"]["cases"]["local_worst"]["margin_curve_v"]),
+    "u22_head_curve": f0(1000 * regs["regulators"]["U22"]["headroom"]["cases"]["local_worst"]["margin_curve_v"]),
+    "u21_head": f0(rs["U21"]["headroom_worst_mv"]), "u20_head": f0(rs["U20"]["headroom_worst_mv"]),
+    # thermal: the film coefficient of record and the parts still over at the typical case
+    "h_typ": f1(th["inputs"]["h_typ"]), "h_worst": f2(th["inputs"]["h_main"]),
+    "rise_typ1": f1(th["board_rise"]["typ"]["avg_c"]), "rise_worst1": f1(th["board_rise"]["worst"]["avg_c"]),
+    "over_typ_list": ", ".join(f"{p} ({TJ_TYP[p]:.0f} C against {LIM[p]:.0f})" for p in PARTS if TJ_TYP[p] > LIM[p]),
+})
+
 
 # --------------------------------------------------------------------------------------------- charts
 def style(ax):
@@ -339,6 +406,13 @@ def checks():
         rr = bucks["rails"][r]["output_ripple"]
         rows.append([f"{u} {r}: output ripple", "no limit (the sheet's example is 0.5 %)", f"{1000 * rr['dv_typ_v']:.2f} mV", f"{1000 * rr['dv_worst_v']:.2f} mV",
                      INFO, "LMR51420 p.18"])
+    for u, b in BL.items():
+        fl = b["fitted"]
+        rows.append([f"{u} {b['rail']}: loop phase margin (model)", f">= {SV['pm_rule_deg']:.0f} deg (design rule)",
+                     f"{fl['pm_typ_avg']:.0f} deg ({fl['pm_typ_ridley']:.0f} Ridley)", f"{fl['pm_worst_avg']:.0f} deg ({fl['pm_worst_ridley']:.0f} Ridley)",
+                     GAP, "buck_loop.py; P18"])
+    rows.append(["12 V: switching ripple of the node", "no limit (supply-noise analysis)", f"{F['rip_node']} mV p-p (all capacitors)",
+                 f"{F['rip_trace_hi']} mV (trace inductance); local bound {F['rip_local_hi']} mV", INFO, "sim/sv_board_12v"])
     for r in REG_ORDER:
         d, s = regs["regulators"][r], rs[r]
         h = d["headroom"]
@@ -355,8 +429,15 @@ def checks():
         edge = r in ("U23", "U25")
         res = (NOTYET if s["c_min_shown_uF"] <= 0 else GAP if (s["c_min_shown_uF"] < lo or (s["c_max_uF"] > hi and not edge))
                else MARGINAL if (s["c_min_shown_uF"] < lo * 1.1 or s["c_max_uF"] > hi * 0.9) and not edge else MEETS)
-        rows.append([f"{r}: output capacitance", f"{lo:g} to {hi:g} uF", f"{s['c_typ_uF']:.2f} uF",
-                     f"{s['c_min_shown_uF']:.2f} to {s['c_max_uF']:.1f} uF", res, "regulator sheet"])
+        lim_txt, src = f"{lo:g} to {hi:g} uF", "regulator sheet"
+        if r in ("U22", "U23", "U24", "U25"):
+            # ana-01 audit: the LD39200's stability is its Figure 20 (capacitance against ESR), not the capacitance range alone; the
+            # survey's loop fitted to that plot puts the board's ceramics at its edge (P36), so not Meets
+            pm = SV["rows"][r.lower() + "_loop"]["worst"]
+            res, lim_txt = GAP, f"{lo:g} to {hi:g} uF and Figure 20's ESR (phase margin {pm:.0f} deg in the fitted loop, P36)"
+            src = "LD39200 p.13 Figure 20; sim/survey_ltspice.json"
+        rows.append([f"{r}: output capacitance", lim_txt, f"{s['c_typ_uF']:.2f} uF",
+                     f"{s['c_min_shown_uF']:.2f} to {s['c_max_uF']:.1f} uF", res, src])
     for p in sorted(PARTS):
         rows.append([f"{p}: junction at {F['t_hot']} C", f"<= {LIM[p]:.0f} C", f"{TJ_TYP[p]:.0f} C", f"{TJ_WORST[p]:.0f} C",
                      judge(LIM[p] - TJ_WORST[p], LIM[p]), "per part, thermal table"])
@@ -364,8 +445,8 @@ def checks():
                  judge(I_GOAL_A - i12_min_w, I_GOAL_A), "requirements"])
     rows.append(["12 V: input capacitance on the rail", f">= {F['rail_rec_uf']} uF", f"{F['rail_typ_uf']} uF", f"{F['rail_worst_uf']} uF",
                  judge(rail_worst_uf - rail_rec_uf, rail_rec_uf), "LMR51420 p.19; TPS7A49 p.5"])
-    rows.append(["12 V: hot plug peak", f"<= {F['jack_v']} V jack, {F['cap_v']} V capacitors", "n/a", f"{F['hp_central']} V estimate ({F['hp_lo']} to {F['hp_hi']})",
-                 GAP, "CUI PJ-102AH p.1; capacitor sheet"])
+    rows.append(["12 V: hot plug peak at C64 (whole network, FB11)", f"<= {F['jack_v']} V jack, {F['cap_v']} V capacitors", f"{F['hp_central']} V central lead",
+                 f"{F['hp_hi']} V ({F['hp_lo']} to {F['hp_hi']} over the leads)", GAP, "CUI PJ-102AH p.1; capacitor sheet; sim/sv_hotplug_fb11"])
     rows.append(["12 V: reversed adapter", f"-0.3 V absolute minimum", "n/a", f"-{V_MAX} V",
                  GAP, "LMR51420 p.4; TPS7A49 p.5"])
     write("checks.csv", ["Check", "Limit", "Typical", "Worst case", "Result", "Source"], rows)
@@ -522,7 +603,8 @@ def tables():
     write("cannot_show.csv", ["What cannot be shown", "Why"],
           [[c.split(":")[0][:100], c.split(":", 1)[-1].strip()[:240]] if ":" in c else [c[:100], ""] for c in cs])
     # findings of this analysis
-    ids = ["P1", "P2", "P4", "P6", "P9", "P10", "P11", "P12", "P13", "P18", "P19", "P20", "P21", "P22", "T1", "T2", "T3", "T4", "T5", "T6"]
+    ids = ["P1", "P2", "P4", "P6", "P9", "P10", "P11", "P12", "P13", "P18", "P19", "P20", "P21", "P22", "P31", "P36",
+           "T1", "T2", "T3", "T4", "T5", "T6"]
     write("findings.csv", ["ID", "Status", "Sev", "What"], [[i, register[i]["status"], register[i]["severity"], register[i]["what"]]
                                                            for i in ids if i in register])
 
@@ -565,7 +647,9 @@ def deck():
     C = types.SimpleNamespace(**globals())
     anch = system.anchor_numbers(C)
     # ---- the bottom line: one row per root cause, worst first (the number of a row is the number drawn on the system picture)
-    ORDER = [("still", GAP), ("input", GAP), ("railv", GAP), ("head", GAP), ("rated", GAP), ("caps", GAP), ("ripple", GAP),
+    # grouped by the root cause of the survey's flags (ana-01 audit): still air, hot plug, buck loop, regulator stability, rail
+    # ranges, other; build/flags_by_cause.csv lists the flagged rows of each cause
+    ORDER = [("still", GAP), ("input", GAP), ("ripple", GAP), ("caps", GAP), ("railv", GAP), ("head", GAP), ("rated", GAP),
              ("ton", MARGINAL), ("pacur", NOTYET), ("rest", MEETS)]
     # the decision table's rows, in order; every "(decision N)" of an item slide is the number of its row here
     DEC_ORDER = ["cool", "input", "setpts", "ind", "rated", "u21", "ton", "j2", "head"]
@@ -600,12 +684,12 @@ def deck():
     h_lo, h_hi = F["h_reg_lo"], F["h_reg_hi"]
     items = []
     # 1 still air
-    items.append(item("still", f"In still air no part holds its limit at {t_hot} C", TAG_AMBIENT, GAP, R(
-        f"At the worst case all {F['n_parts']} hot parts exceed their junction limit at {t_hot} C in still air; {F['n_over_typ']} of {F['n_parts']} do at the typical case.",
-        "Without airflow the FPGA, regulators and converters run past their ratings at the top of the required ambient range.",
-        f"Cooling needed (film coefficient): regulators, converters and ADC {h_lo} to {h_hi} W/m2K, FPGA {F['h_fpga']}, PA {F['h_pa']}. Still air gives {F['h_main']} ({F['h_sens_lo']} to {F['h_sens_hi']}).",
+    items.append(item("still", f"Still air, {t_hot} C: {F['n_over_worst']} of {F['n_parts']} over at worst, {F['n_over_typ']} typical", TAG_AMBIENT, GAP, R(
+        f"At the worst case {F['n_over_worst']} of {F['n_parts']} hot parts exceed their junction limit at {t_hot} C in open still air; at the typical case {F['over_typ_list']}.",
+        "Without airflow the PA and FPGA run past their ratings even at the typical case.",
+        f"Cooling needed (film coefficient): regulators, converters and ADC {h_lo} to {h_hi} W/m2K, FPGA {F['h_fpga']}, PA {F['h_pa']}. Open still air gives {F['h_typ']} typical, {F['h_worst']} worst (computed; emissivity 0.9 assumed).",
         f"Junction limit of each part, {F['lim_lo']} C (FPGA) to {F['lim_hi']} C (PA), from its datasheet.",
-        f"Short in every case. Board dissipation (12 V power less the {F['rf_w']} W of RF leaving at the SMA): {F['board_w_typ']} W typical, {F['board_w_worst']} W worst; the board alone rises {F['rise_typ']} to {F['rise_worst']} C.",
+        f"Short at the worst case for every part. Board dissipation (12 V power less the {F['rf_w']} W of RF leaving at the SMA): {F['board_w_typ']} W typical, {F['board_w_worst']} W worst; the board alone rises {F['rise_typ1']} to {F['rise_worst1']} C.",
         "Method 4: Thermal model, slide @@m4@@.",
         "Airflow over the board; a heat path from the PA and FPGA to the housing; lower dissipation (the 1.0 V buck fed from 5.6 V, a switching stage for the PA supply); a lower maximum ambient.",
         "Decide the housing and airflow first: every later temperature result depends on it.",
@@ -640,12 +724,12 @@ def deck():
         "analysis/31_power/temperature_audit.csv; datasheets per line (audit table); docs/findings.md T1"))
     # 2 the 12 V input
     items.append(item("input", "The 12 V input has no protection against a hot plug", TAG_12V, GAP, R(
-        f"No reverse protection, TVS or fuse: a hot plug rings to an estimated {F['hp_central']} V ({F['hp_lo']} to {F['hp_hi']} V over assumed adapter leads); a reversed adapter puts {F['reverse_excess']} V past the converters' minimum.",
+        f"No reverse protection, TVS or fuse: a hot plug rings to an estimated {F['hp_central']} V at C64 and {F['hp_rail']} V on the rail ({F['hp_lo']} to {F['hp_hi']} V at C64 over assumed adapter leads); a reversed adapter puts {F['reverse_excess']} V past the converters' minimum.",
         "A plugged-in adapter can exceed the ratings of the jack, the capacitors and the converters; a reversed one destroys the converters.",
-        f"Peak {F['hp_central']} V central, {F['hp_bound']} V with no lead resistance; LTspice over the leads {F['hp_lt_lo']} to {F['hp_lt_hi']} V.",
-        f"Lowest first: jack {F['jack_v']} V, capacitors {F['cap_v']} V, TPS7A49 {F['u21_v']} V, converters {F['buck_v']} V.",
-        f"{int(F['hp_central']) - int(F['jack_v'])} V over the jack at the central estimate; {F['hp_r24']} ohm in the lead would hold {F['jack_v']} V. The peak passes twice the input ({F['hp_twice']} V) because the ceramics keep {F['ic_typ_each']} uF of 10 uF at {F['v_nom']} V.",
-        "Method 6: Hot plug, slide @@m6@@.",
+        f"Whole network with FB11, LTspice: {F['hp_ipk']} A through FB11 ({F['hp_ipk_worst']} A worst). C64 alone (local bound): {F['hp_local']} V.",
+        f"Jack {F['jack_v']} V, capacitors {F['cap_v']} V, TPS7A49 {F['u21_v']} V, converters {F['buck_v']} V.",
+        f"{float(F['hp_central']) - float(F['jack_v']):.0f} V over the jack at the central lead (a placeholder), worst {F['hp_hi']} V.",
+        "Method 6, slide @@m6@@; the survey's whole-network circuit (rows con2_hotplug, fb11_plugin, caps_12v).",
         f"A series P-channel MOSFET or Schottky (reverse); a TVS across the jack; a fuse; a bulk electrolytic ({F['damper_peak']} V peak with it); more ceramics do not lower the peak.",
         "Reverse protection plus a TVS and a damping capacitor; the parts are your choice.",
         f"Open: your decision (decision {D['input']})."),
@@ -655,9 +739,9 @@ def deck():
     items.append(item("icap", f"The 12 V rail holds {F['rail_worst_uf']} uF, {F['rail_rec_uf']} uF are asked", TAG_12V, GAP, R(
         f"The derated capacitance on the 12 V rail is {F['rail_worst_uf']} uF at the worst case ({F['rail_typ_uf']} uF typical); the datasheets ask {F['rail_rec_uf']} uF in total.",
         "Too little input capacitance risks noise and instability on the converters' supply; it is also what damps a hot plug.",
-        f"Capacitors within 8 mm of a converter, derated for {F['v_max']} V of bias, tolerance and class: a 10 uF 25 V part keeps {F['ic_min_each']} uF. The {F['rail_rec_uf']} uF is the sum of the minimums: 4.7 uF at each of three converters, 2.2 uF at U21.",
-        "4.7 uF or more at each LMR51420 (page 19), 2.2 uF at the TPS7A49 (page 5).",
-        f"{float(F['rail_rec_uf']) - float(F['rail_worst_uf']):.1f} uF short at the worst case; each converter has {F['ic_min_each']} uF against 4.7 uF.",
+        f"Every capacitor on the 12 V rail plus C64 at the jack, derated for {F['v_max']} V of bias, tolerance and class (a 10 uF 25 V part keeps {F['ic_min_each']} uF), against the sum of the sheets' recommendations: 4.7 uF at each of three converters, 2.2 uF at U21. The node's ripple with all of them: {F['rip_node']} mV p-p (up to {F['rip_trace_hi']} mV with trace inductance).",
+        "The sheets' recommendation (not a limit): 4.7 uF or more at each LMR51420 (page 19), 2.2 uF at the TPS7A49 (page 5).",
+        f"Total against total: {float(F['rail_rec_uf']) - float(F['rail_worst_uf']):.1f} uF short at the worst case. Per converter, its nearest capacitor alone keeps {F['ic_min_each']} uF against 4.7 uF.",
         "Method 6: Hot plug, slide @@m6@@ (the capacitor curve).",
         "Four more 10 uF ceramics per converter reach 4.7 uF each; or one bulk capacitor at the jack, which the hot-plug damping needs anyway.",
         "Settle it with the input protection: one bulk capacitor answers both.",
@@ -678,8 +762,8 @@ def deck():
         "railv.png", "Output range of each rail against the recommended range of its tightest load.",
         "analysis/31_power/sim/rail_voltage.json; adi-adl5802-datasheet p.3; adi-adf4158-datasheet p.4; amd-ds181-artix7-datasheet p.2; ti-trf37a73-datasheet p.4; docs/findings.md P14 to P17"))
     # 4 headroom of the 5 V and 3.3 V analog regulators
-    items.append(item("head", "Two regulators lose headroom at the worst case", TAG_12V, GAP, R(
-        f"U22 (5 V from the 5.6 V buck) is {abs(h22['cases']['local_worst']['margin_v']) * 1000:.0f} mV short at the worst case; U24 (3.3 V analog from the 3.8 V buck) is {abs(h24['cases']['local_worst']['margin_v']) * 1000:.0f} mV short, {abs(h24['cases']['local_worst']['margin_curve_v']) * 1000:.0f} mV on the datasheet's typical dropout curve.",
+    items.append(item("head", "Three regulators lose headroom (a bound)", TAG_12V, GAP, R(
+        f"With the sheet's maximum dropout at every load (a bound): U22 (5 V from the 5.6 V buck) {mv(h22['cases']['local_worst']['margin_v'])}, U24 (3.3 V analog) {mv(h24['cases']['local_worst']['margin_v'])}, U25 (3.3 V digital) -{F['u25_head']} mV; on the typical dropout curve {F['u22_head_curve']}, {F['u24_head_curve']} and +{F['u25_head_curve']} mV. Rows u22_headroom, u24_headroom, u25_headroom.",
         f"Out of headroom a regulator's output follows its input: U22 then gives {F['u22_dropout']} V and U24 {F['u24_dropout']} V, above what the mixer ({F['u22_floor']} V minimum) and the IF amplifier ({F['u24_floor']} V) need. Nothing fails.",
         f"Typical / worst over tolerance, supply and ambient / worst with local temperature: U22 {mv(h22['margin_typ_v'])} / {mv(h22['cases']['ambient']['margin_v'])} / {mv(h22['cases']['local_worst']['margin_v'])}; U24 {mv(h24['margin_typ_v'])} / {mv(h24['cases']['ambient']['margin_v'])} / {mv(h24['cases']['local_worst']['margin_v'])}.",
         f"Input at least output plus dropout: {F['vdo_max_ld']} mV maximum at the rated current (LD39200 page 6), a bound at a lighter load.",
@@ -692,31 +776,31 @@ def deck():
         "st-ld39200-datasheet p.6-7, p.11; ti-lp5907-datasheet p.4-5; analysis/31_power/sim/regulators.json; docs/findings.md P10"))
     # 5 parts rated narrower than the ambient, table slide follows
     # 6 U21 capacitance
-    items.append(item("caps", "U21 is below its minimum output capacitance", TAG_12V, GAP, R(
-        f"U21 (the 10 V regulator) keeps {F['u21_cmin']} uF at the worst case against the {F['u21_clo']} uF minimum; typical {F['u21_ctyp']} uF.",
-        "Below its minimum output capacitance the regulator's stability is not guaranteed; the 10 V rail feeds the op-amp U7.",
-        f"A 10 uF ceramic at the 10 V rail keeps only {F['u21_keep_pct']} % of its capacitance. U20 (LP5907) is inside its 10 uF maximum by {F['u20_cmargin']} uF (worst case {F['u20_cmax']} uF); U39's check cannot be shown.",
-        f"{F['u21_clo']} to 10 uF (TPS7A49 datasheet pages 5 and 14).",
-        f"{float(F['u21_clo']) - float(F['u21_cmin']):.2f} uF short at the worst case; only the 10 uF part has a DC-bias curve, so smaller parts count nothing in the minimum.",
-        "Method 3: Regulators, slide @@m3@@.",
-        "One more 10 uF 25 V ceramic gives 2.9 uF minimum and stays inside the maximum; two exceed it.",
-        "Add one capacitor at U21; U20 and U39 need no change.",
+    items.append(item("caps", "Regulator stability: LD39200 at the edge; U21 short", TAG_12V, GAP, R(
+        f"LD39200 U22 to U25 with ceramics: {F['ld_pm']} deg in a loop fitted to Figure 20. U21 {F['u21_cmin']} uF against {F['u21_clo']} uF.",
+        "A ringing regulator puts it on the mixer, PA, FPGA and digital rails; U21 feeds the tune op-amp U7.",
+        f"Load steps ring (U22 {F['ld_step_u22']}, U25 {F['ld_step_u25']} mV). Fit at an assumed test condition. LP5907 {F['lp_pm_u20']} deg and TPS7A4901 {F['tps_pm_lo']} deg rest on an assumed 45 deg at the sheets' least COUT.",
+        f"{F['pm_rule']} deg design rule; Figure 20 (LD39200 p13); {F['u21_clo']} to 10 uF (TPS7A49 p5).",
+        f"LD39200 {F['ld_pm_lo']} to {F['ld_pm_hi']} deg: not shown either way. U21 {float(F['u21_clo']) - float(F['u21_cmin']):.2f} uF short.",
+        "Method 3, slide @@m3@@; sim/sv_ldo_* (rows caps_5v .. caps_10v).",
+        "ST's model or FAE; bench step; 20 to 50 mohm or a polymer part per output. U21: one more 10 uF.",
+        "Ask ST; step each LD39200 on the first board; add one at U21.",
         f"Open: your decision (decision {D['u21']})."),
         "caps.png", "Output capacitance range per regulator after DC bias and tolerance, against the datasheet range.",
         "ti-tps7a49-datasheet p.5, p.14; ti-lp5907-datasheet p.6; st-ld39200-datasheet Figure 20; analysis/31_power/dcbias_cl21a106.csv; docs/findings.md P6, P11"))
     # 7 inductor ripple and loop
-    items.append(item("ripple", f"Buck ripple is {F['k_lo']} to {F['k_hi']} % against {F['k_rec_lo']} to {F['k_rec_hi']} %", TAG_12V, GAP, R(
-        f"The {L_FIT} inductors give {F['k_lo']} to {F['k_hi']} % ripple current of the 2 A rating ({F['k_typ_lo']} to {F['k_typ_hi']} % typical); the datasheet asks {F['k_rec_lo']} to {F['k_rec_hi']} %.",
-        "At that ratio the converters' internal loop compensation may not hold: stability cannot be shown without the encrypted TI model, so it needs a bench measurement.",
-        f"Peak current {F['peak_max']} A at most (worst case) against {F['isat']} A saturation: fine in normal operation. In a fault the current limit ({F['ilim_max']} A at most) is {F['ilim_over_isat']} times the saturation current.",
-        f"{F['k_rec_lo']} to {F['k_rec_hi']} % ripple ratio (LMR51420 datasheet page 18); the datasheet's table lists 3.3 to 8.2 uH at 1.1 MHz.",
-        f"Below the range on all three rails by a factor of {float(F['k_rec_lo']) / float(F['k_hi']):.0f} or more at the worst case.",
-        "Method 2: Bucks, slide @@m2@@.",
-        "L5 to L7 at 10, 6.8 or 4.7 uH on the same footprint, no layout cost: at 4.7 uH the 5.6 V rail is inside the range, the 3.8 V rail is at its edge, the 1.0 V rail moves toward it, and a fault no longer saturates.",
-        "Choose the value on a bench loop measurement of the first board.",
+    items.append(item("ripple", f"Buck loops: {F['pm_typ_lo']} to {F['pm_typ_hi']} deg phase margin, {F['pm_rule']} asked", TAG_12V, GAP, R(
+        f"With 33 uH a behavioural loop gives U17 to U19 {F['pm_typ_lo']} to {F['pm_typ_hi']} deg typical (Ridley's model {F['pm_rid_lo']} to {F['pm_rid_hi']}): under {F['pm_rule']} deg.",
+        "A low margin rings at a load step and on start-up; at the worst corner the 1.0 V loop oscillates in the model.",
+        f"Models disagree by {F['pm_unc_lo']} to {F['pm_unc_hi']} deg at 33 uH (the uncertainty), within 2 deg at the sheet's inductors.",
+        f"{F['pm_rule']} deg design rule (no sheet figure); sheet's inductor {F['l_eq11_lo']} to {F['l_eq11_hi']} uH (Equation 11).",
+        f"Worst {F['pm_worst_lo']} to {F['pm_worst_hi']} deg. Moves it: the inductor, the assumed slope ramp, the output capacitance.",
+        "buck_loop.py (rows u17_loop .. caps_5v6); Method 2, slide @@m2@@.",
+        f"Not applied: sheet's inductor {F['opt_inductor_rng']}; CFF with 33 uH {F['opt_cff_rng']}; both {F['opt_both_rng']}.",
+        "A bench load step or Bode measurement; choose the inductor (and CFF) on it.",
         f"Open: your decision (decision {D['ind']})."),
-        "ripple.png", "Ripple current range per rail for the fitted inductor and three smaller values.",
-        "ti-lmr51420-datasheet p.18 (ripple ratio), p.5; coilank-aps-series-datasheet p.6; sim/bucks.json; docs/findings.md P2, P18"))
+        "ripple.png", "Ripple current range per rail for the fitted inductor and three smaller values (the ripple ratio behind the loop).",
+        "sim/buck_loop.json; ti-lmr51420-datasheet p.18 (Equation 11), p.20 (Figure 9-6); coilank-aps-series-datasheet p.6; docs/findings.md P2, P18"))
     # 8 U17 on-time (marginal)
     items.append(item("ton", f"The 1.0 V buck runs {F['ton_margin_pct']} % above its minimum on-time", TAG_12V, MARGINAL, R(
         f"U17's switch on-time is {F['ton_typ']} ns typical and {F['ton_worst']} ns at the worst case against the datasheet's {F['ton_min']} ns, which is a typical value only (no minimum or maximum is given).",
@@ -773,12 +857,13 @@ def deck():
         "sources": "analysis/31_power/README.md; analysis/targets/limits.yaml; docs/design-review-decks.md"})
     marks = {"CON2": [N["input"]], "other": [N["rated"]], "U14": [N["still"], N["pacur"]],
              "U17": [N["still"], N["ripple"], N["ton"]], "U18": [N["still"], N["ripple"]], "U19": [N["still"], N["ripple"]],
-             "U21": [N["still"], N["caps"]], "U20": [N["still"], N["railv"]], "U39": [N["still"]], "U23": [N["still"], N["railv"]],
-             "U24": [N["still"], N["railv"], N["head"]], "U25": [N["still"]], "U22": [N["still"], N["railv"], N["head"], N["pacur"]]}
-    legend = [(N["still"], f"Still air at {t_hot} C, every hot part"), (N["input"], "12 V input: protection, capacitance"),
-              (N["railv"], "A rail outside a load's range"), (N["head"], "Regulator headroom (U22, U24)"),
-              (N["rated"], "Parts rated below the ambient"), (N["caps"], "U21 output capacitance"),
-              (N["ripple"], "Buck inductor ripple, loop stability"), (N["ton"], "U17 minimum on-time"), (N["pacur"], "PA current at the required power")]
+             "U21": [N["still"], N["caps"]], "U20": [N["still"], N["railv"]], "U39": [N["still"]], "U23": [N["still"], N["railv"], N["caps"]],
+             "U24": [N["still"], N["railv"], N["head"], N["caps"]], "U25": [N["still"], N["head"], N["caps"]],
+             "U22": [N["still"], N["railv"], N["head"], N["caps"], N["pacur"]]}
+    legend = [(N["still"], f"Still air at {t_hot} C"), (N["input"], "Hot plug: 12 V input protection"),
+              (N["ripple"], "Buck loop phase margin"), (N["caps"], "Regulator stability (LD39200, U21)"),
+              (N["railv"], "Rail ranges: a rail outside a load's range"), (N["head"], "Rail ranges: headroom (U22, U24, U25)"),
+              (N["rated"], "Parts rated below the ambient"), (N["ton"], "U17 minimum on-time"), (N["pacur"], "PA current at the required power")]
     system.power_tree(C, marks, STATUS, legend, BUILD / "tree.png")
     add("system", {"layout": "figure", "title": "System picture: the power tree and its findings", "figure": "tree.png",
                    "bullets": [f"Drawn from the netlist: the 12 V jack feeds three bucks and the 10 V regulator; the 3.8 V buck feeds five regulators and the 5.6 V buck the 5 V regulator. Numbers are the rows of the bottom line (slide @@bottom@@); currents are typical and maximum, the PA at its {PA_DBM} floor; the PA U14, FPGA U30 and ADC U8 are loads, hot parts of row 1."],
@@ -792,11 +877,12 @@ def deck():
         ["Switching frequency", f"{rt['fsw']['Y']['min'] / 1e6:.2f} to {rt['fsw']['Y']['max'] / 1e6:.2f} MHz (the 1.1 MHz variant)", "LMR51420 datasheet, page 5", "on-time, ripple, peak"],
         ["Reference and dividers", f"feedback {rt['vfb']['min']} to {rt['vfb']['max']} V; dividers +/-1 % with drift; regulator references +/-2 %", "datasheets", "every output voltage"],
         ["Inductor", f"{L_FIT} +/-20 %", "Coilank datasheet", "ripple, peak"],
-        ["Capacitors", "tolerance, class and DC bias (the curve of the 10 uF part only)", "Samsung curve, read from the plot", "capacitance checks"],
+        ["Capacitors", "tolerance, class and DC bias: the curve of the 10 uF part; a part with no curve loses up to twice that curve's loss at the same fraction of its rating, at most 80 %", "Samsung curve; the no-curve rule is an assumption (analysis 32's)", "capacitance checks, loops"],
+        ["Placeholders", "adapter lead 0.5 to 2 uH, 0.03 to 0.4 ohm; 12 V trace 0 to 0.7 nH/mm; buck slope ramp KS 0.5 to 1.0", "assumed (the writeup's corner table)", "hot plug, 12 V ripple, loops"],
         ["Load current", f"typical and maximum of every consumer; the PA at its {PA_DBM} floor; the FPGA core at its junction", "datasheets, the firmware's power report", "rail loads, 12 V current"],
-        ["Film coefficient, copper", f"h {F['h_main']} W/m2K ({F['h_sens_lo']} to {F['h_sens_hi']}); typical: all ground fills, worst: layers 2 and 5 only", "stated assumption", "thermal model"],
+        ["Film coefficient, copper", f"open still air computed at the board's rise: h {F['h_typ']} typical, {F['h_worst']} worst W/m2K (emissivity 0.9 assumed; {F['h_sens_lo']} and {F['h_sens_hi']} as sensitivity runs); typical: all ground fills, worst: layers 2 and 5 only", "plate correlations plus radiation", "thermal model"],
         ["Worst case", "every parameter at its unfavourable end at once, for each check on its own", "the goal's audit rule", "three columns: typical; worst over tolerance, supply and ambient; worst with local temperature"]]
-    add("corners", {"layout": "table", "title": "Corners: what varies, its range and the worst case", "size": 12, "max_h": 5.3,
+    add("corners", {"layout": "table", "title": "Corners: what varies and its range", "size": 12, "max_h": 5.3,
                     "head": ["Parameter varied", "Range", "Source", "Used in"], "rows": corner_rows, "widths": [2.5, 5.0, 2.5, 2.6],
                     "sources": "analysis/31_power/bucks.py, regulators.py, thermal.py (the corner rule); analysis/targets/limits.yaml"})
     charts_dir = BUILD
@@ -827,24 +913,25 @@ def deck():
                 "bought": {"text": consequence, "small": evid}}
 
     rows = [
-        row("still", f"Still air at {t_hot} C", f"Dependents: PA heat path, FPGA, regulators, converters, {F['typ_outside']} of {F['n_rated']} rated parts out of range",
-            f"needs {h_lo} to {h_hi} W/m2K; FPGA {F['h_fpga']}; PA {F['h_pa']} (still air {F['h_main']})", "Parts exceed their junction limits; a housing with airflow and a PA heat path is needed",
+        row("still", f"Still air at {t_hot} C", f"Dependents: PA heat path, FPGA, regulators, converters, {F['typ_outside']} of {F['n_rated']} rated parts out of range. Row tj_u14",
+            f"{F['n_over_typ']} of {F['n_parts']} over typical, {F['n_over_worst']} worst; still air {F['h_typ']} to {F['h_worst']} W/m2K", "PA and FPGA over their limits; a housing with airflow and a PA heat path is needed",
             "Slides @@still@@, @@pa@@, @@parts@@"),
-        row("input", "12 V input has no protection", f"Dependent: too little input capacitance ({F['rail_worst_uf']} against {F['rail_rec_uf']} uF)",
-            f"{F['hp_central']} V hot plug against {F['jack_v']} V jack", "A hot plug passes the jack and capacitor ratings; a reversed adapter destroys the converters",
+        row("input", "Hot plug: the 12 V input has no protection", f"Dependent: input capacitance ({F['rail_worst_uf']} against {F['rail_rec_uf']} uF asked). Rows con2_hotplug, fb11_plugin, caps_12v",
+            f"{F['hp_central']} V at C64 against {F['jack_v']} V jack", "A hot plug passes the jack and capacitor ratings; a reversed adapter destroys the converters",
             "Slides @@input@@, @@icap@@"),
-        row("railv", "Four rails outside a load's supply range", "Dependents: mixer on 5 V, ADF4158 on 3.3 V analog, FPGA on 1.8 V, gain blocks on 3.0 V",
+        row("ripple", "Buck loop: phase margin under the rule", "Dependents: load steps and start-up of 1V0, 3V8, 5V6. Rows u17_loop, u18_loop, u19_loop, caps_1v0, caps_3v8, caps_5v6, u17_feedback, u19_feedback",
+            f"{F['pm_typ_lo']} to {F['pm_typ_hi']} deg typical against {F['pm_rule']} (model)", "Not shown: a bench load step settles it; inductor and CFF options evaluated", "Slide @@ripple@@"),
+        row("caps", "Regulator stability: LD39200, U21", "Dependents: 5V, 1V8, 3V3A, 3V3D, 10V. Rows caps_5v, caps_1v8, caps_3v3a, caps_3v3d, caps_10v",
+            f"LD39200 {F['ld_pm_lo']} to {F['ld_pm_hi']} deg; U21 {F['u21_cmin']} of {F['u21_clo']} uF", "At the edge of ST's stable area: not shown; U21 below its minimum", "Slide @@caps@@"),
+        row("railv", "Rail ranges: four rails outside a load's range", "Rows rail_5v, rail_1v8, rail_3v3a, rail_3v0 and the pins on them; rows within 10 %: rail_1v0, rail_5v6, rail_3v3d, pin_u8, pin_u11, pin_u16, pin_u45",
             f"3.3 V analog {adf[0]:.2f} V against {cr['3V3A']['rec']['max']:g} V maximum", "Four loads run outside their recommended supply range", "Slide @@railv@@"),
-        row("head", "5 V and 3.3 V analog regulators lack headroom", "Dependents: none; the output follows the input inside the loads' range",
-            f"U22 {mv(h22['cases']['local_worst']['margin_v'])}, U24 {mv(h24['cases']['local_worst']['margin_v'])}", "Out of regulation at the worst case; nothing fails", "Slide @@head@@"),
-        row("rated", "Parts rated narrower than the ambient", "Dependents: U45 (0 to 70 C), crystal Y1, resistor R25 over its power rating",
+        row("head", "Rail ranges: regulator headroom (a bound)", "Rows u22_headroom, u24_headroom, u25_headroom; within 10 %: U20, U39, U21. The output follows the input inside the loads' range",
+            f"U22 {mv(h22['cases']['local_worst']['margin_v'])}, U24 {mv(h24['cases']['local_worst']['margin_v'])}, U25 -{F['u25_head']} mV", "Out of regulation at the worst case; nothing fails", "Slide @@head@@"),
+        row("rated", "Other: parts rated narrower than the ambient", "Row leds and the RF and mixer bias resistors: U45 (0 to 70 C), crystal Y1, R25 over its power rating",
             f"R25 at {float(next(r for r in audit if 'R25' in r['line_refs'].split(';'))['p_ratio_70c']):.1f} times its rating", "These parts are outside their rating even at the ambient alone", "Slide @@rated@@"),
-        row("caps", "U21 output capacitance", "Dependents: none", f"{F['u21_cmin']} uF against {F['u21_clo']} uF minimum", "Stability of the 10 V regulator is not guaranteed", "Slide @@caps@@"),
-        row("ripple", "Buck inductors far below the asked ripple ratio", "Dependents: loop stability of the three converters, unproven",
-            f"{F['k_lo']} to {F['k_hi']} % against {F['k_rec_lo']} to {F['k_rec_hi']} %", "Converter stability needs a bench measurement", "Slide @@ripple@@"),
-        row("ton", "1.0 V buck near its minimum on-time", "Dependents: none",
+        row("ton", "Other: 1.0 V buck near its minimum on-time", "Row u17_switch",
             f"{F['ton_worst']} ns worst, {F['ton_typ']} ns typical against {F['ton_min']} ns", "Switching frequency falls at high input: more ripple on the FPGA core rail", "Slide @@ton@@"),
-        row("pacur", "PA supply current at the required power", "Dependents: PA, U22, the 5.6 V buck and the 12 V current are lower bounds",
+        row("pacur", "Other: PA current; rows not evaluated", "PA, U22, the 5.6 V buck and the 12 V current are lower bounds. Not evaluated: u21_nr, supervisors_enable, j2_header",
             "not known", "Several results are lower bounds until it is measured", "Slide @@pacur@@"),
         row("rest", "Everything else checked", "Regulator loads, buck peak and saturation, 12 V current, bead and jack current, capacitor voltage",
             f"regulators {F['load_pct_max']} % of rating at most; 12 V {F['i12_min']} A against {F['i_goal']} A", "No action", "Slide @@rest@@")]
@@ -865,14 +952,14 @@ def deck():
          "Change a divider resistor on U22, U24 or U23 (a schematic change each; the 3.0 V rail is a fixed part); or read the rails on the first board and accept (bench time, parts stay outside the range for some units).",
          "Read the rails first; change after", "Before the order", "Slide @@railv@@"],
         [f"{D['ind']}. Which inductor for L5 to L7?",
-         "10, 6.8 or 4.7 uH on the same footprint: no layout cost, three part numbers; at 4.7 uH the 5.6 V rail is inside the asked range and a fault no longer saturates; ripple and output ripple rise. Keep 33 uH: stability then rests on the bench.",
+         f"The sheet's value on the same footprint (no layout cost; typical / worst margin in the model: {F['opt_ind']}); a feed-forward capacitor across the top divider resistor with 33 uH ({F['opt_cff']}; one part each, not in the sheet); both ({F['opt_both']}). Keep 33 uH: {F['pm_typ_lo']} to {F['pm_typ_hi']} deg typical in the model, the bench decides.",
          "Choose on a bench measurement", "Bring-up", "Slide @@ripple@@"],
         [f"{D['rated']}. Parts rated narrower than the ambient?",
          "U45 to the industrial grade of the same op-amp (a part number, same footprint); the crystal's -40 to 85 C option; R25 to a larger value or a 0603 part. Keep: they run outside their rating.",
          "Change all three", "Before the order", "Slide @@rated@@"],
-        [f"{D['u21']}. Add a capacitor at U21?",
-         "One more 10 uF 25 V ceramic: one part and its area, 2.9 uF minimum, inside the maximum. Two exceed the maximum. None: the 10 V regulator stays below its minimum.",
-         "Add one", "Before the layout", "Slide @@caps@@"],
+        [f"{D['u21']}. Regulator stability: the LD39200 outputs and U21?",
+         "LD39200: ST's model or an FAE answer (no cost); a bench load step; 20 to 50 mohm in series or a tantalum or polymer part per output (a schematic change); another regulator. U21: one more 10 uF 25 V ceramic, 2.9 uF minimum, inside the maximum; two exceed it.",
+         "Ask ST; bench step; add one at U21", "Before the layout", "Slide @@caps@@"],
         [f"{D['ton']}. U17 minimum on-time?",
          f"The 500 kHz variant for U17 (a part number; fold-back from {F['u17_fix_500_fold']} V); U17 from the 5.6 V rail (a schematic change, the enable pin moves, +{bucks['options']['1V0']['fed_from_5v6']['added_load_on_5v6_a']['max'] * 1000:.0f} mA there). Accept: ripple rises at high input.",
          "Accept; feed from 5.6 V if respun", "Before the order", "Slide @@ton@@"],
@@ -921,10 +1008,10 @@ def deck():
         ["Cooling: housing, airflow and a PA heat path", N["still"], "You", "Decide the housing; before the layout"],
         ["12 V input protection and a bulk capacitor", N["input"], "You", "Choose reverse protection, TVS and damper; before the layout"],
         ["Rails outside a load's supply range", N["railv"], "You", "Read the four rails on the first board; change the dividers before the order"],
-        ["Headroom of the 5 V and 3.3 V analog regulators", N["head"], "Analysis", "Recompute with the PA current; then your choice"],
+        ["Headroom of U22, U24 and U25", N["head"], "Analysis", "Recompute with the PA current; a bench reading at full load; then your choice"],
         ["U45 grade, the crystal option, R25; the FB4 rating and the current in R51 to R54", N["rated"], "You", "Order the parts; fetch the FB4 datasheet; measure the currents; before the order"],
-        ["Output capacitance at U21", N["caps"], "You", "One more 10 uF capacitor; before the layout"],
-        ["Buck inductor value and loop stability", N["ripple"], "You", "A bench load step or Bode measurement of the first board; the TI model is encrypted"],
+        ["LD39200 stability with ceramics; output capacitance at U21", N["caps"], "You", "Fetch ST's model or ask ST; a load step on the first board; one more 10 uF at U21; before the layout"],
+        ["Buck loop phase margin and inductor value", N["ripple"], "You", "A bench load step or Bode measurement of the first board; choose the inductor or CFF option"],
         ["1.0 V buck on-time", N["ton"], "You", "Accept, or the 5.6 V feed; before the order"],
         ["PA supply current at the required power", N["pacur"], "You", "Qorvo data or a bench measurement; before the order"],
         ["PA turning on: load step; a buck output on a fault; input capacitor ripple current", "", "Analysis", "The 5 V6 and 5 V response simulation of the RF-power analysis; a datasheet check and a bench reading; before the layout"],
@@ -935,6 +1022,10 @@ def deck():
                   "fill": {2: {"you": "orange", "analysis": "neutral"}}, "rows": [[str(c) for c in r] for r in risks],
                   "sources": "docs/findings.md; analysis/31_power/README.md"})
     add("backup", {"layout": "bullet", "title": "Backup", "bullets": ["Full tables and options."]})
+    add("flags_cause", {"layout": "table", "title": f"Flagged rows by root cause ({F['n_causes']} causes)", "size": 10, "max_h": 5.3,
+                        "table": "flags_by_cause.csv", "widths": [1.6, 3.4, 4.2, 1.6, 1.8],
+                        "note": "Each flagged row has a deep dive or a finding that names what settles it; the bottom line reads in this order.",
+                        "sources": "analysis/31_power/coverage.yaml; figures.py CAUSES; sim/buck_loop.json; docs/findings.md"})
     add("loads", {"layout": "table", "title": f"Load on every rail, with the {PA_DBM} PA floor", "size": 11, "max_h": 5.0,
                   "table": "rails.csv", "widths": [1.3, 1.5, 1.7, 1.9, 2.6, 1.6, 2.0],
                   "note": f"The PA current at the required TX power is not known: its row is the {PA_DBM} figure of the datasheet (a lower bound). "
@@ -1019,14 +1110,46 @@ def survey_slides():
     return st.slides
 
 
+# The root cause of each flagged survey row (ana-01 audit): the bottom line and the deep dives read by cause. A flagged row not
+# in this table stops the build (a new flag must be given its cause).
+CAUSES = [
+    ("Still air", "the film coefficient of open still air at 70 C (thermal.py, P9, T1)", ["tj_u14"]),
+    ("Hot plug", "the unprotected 12 V input and the assumed adapter lead (sv_hotplug_fb11; P4, P22, P31)",
+     ["con2_hotplug", "fb11_plugin", "caps_12v"]),
+    ("Buck loop", "33 uH against the sheet's range and the fitted loop (deep dive buck_loop.py; P18, P10, P19)",
+     ["u17_loop", "u18_loop", "u19_loop", "caps_1v0", "caps_3v8", "caps_5v6", "u17_feedback", "u19_feedback"]),
+    ("Regulator stability", "ceramics at the edge of the LD39200's Figure 20; U21's capacitance (P36, P11, P33)",
+     ["caps_5v", "caps_1v8", "caps_3v3a", "caps_3v3d", "caps_10v", "u21_nr"]),
+    ("Rail ranges", "set points and tolerances against the loads' ranges (rail_voltage.py; P14 to P17) and the dropout bound (P10)",
+     ["rail_1v0", "rail_5v6", "rail_5v", "rail_1v8", "rail_3v3a", "rail_3v3d", "rail_3v0", "pin_u30", "pin_u29", "pin_u1", "pin_u8",
+      "pin_u9", "pin_u13", "pin_u11", "pin_u16", "pin_u45", "u22_headroom", "u24_headroom", "u25_headroom", "u20_headroom",
+      "u39_headroom", "u21_headroom"]),
+    ("Other", "ratings, the on-time and the rows not evaluated (T5, T6, P1, P26, P13)",
+     ["leds", "u17_switch", "supervisors_enable", "rf_bias_feeds", "mixer_bias_resistors", "j2_header"]),
+]
+
+
 def survey_facts():
-    """The survey's facts and build/coverage*.csv for the writeup, and the corner table (build/survey_corners.csv)."""
+    """The survey's facts and build/coverage*.csv for the writeup, the corner table (build/survey_corners.csv) and the flagged
+    rows by root cause (build/flags_by_cause.csv)."""
     import coverage as cov  # noqa: PLC0415
     F.update(cov.for_writeup(HERE, {k: str(v) for k, v in F.items()}))
     sv = J("survey.json")
     write("survey_corners.csv", ["Factor", "Range (typical and worst)", "Source", "Used in"],
           [[c["parameter"], c["range"], c["source"], c["used_in"]] for c in sv["corners"]])
     F["survey_corners"] = len(sv["corners"])
+    s = cov.evaluate(HERE, facts={k: str(v) for k, v in F.items()})
+    flagged = {r.id: r for r in s.flagged}
+    named = [rid for _, _, ids in CAUSES for rid in ids]
+    missing, extra = sorted(set(flagged) - set(named)), sorted(set(named) - set(flagged))
+    assert not missing and not extra, f"flags_by_cause: flagged rows without a cause {missing}; named but not flagged {extra}"
+    rows = []
+    for cause, why, ids in CAUSES:
+        owners = sorted({str(flagged[i].spec.get("finding") or "") for i in ids} - {""}, key=lambda x: (x[0], int(x[1:])))
+        dives = sorted({str(flagged[i].spec.get("deep_dive") or "") for i in ids} - {""})
+        rows.append([cause, why, ", ".join(ids), ", ".join(owners), ", ".join(dives) or "the finding names what settles it"])
+    write("flags_by_cause.csv", ["Cause", "Why", "Flagged rows", "Findings", "Deep dive"], rows)
+    F["n_causes"] = len(CAUSES)
 
 
 def main():

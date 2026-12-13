@@ -24,8 +24,9 @@ output network (the LD39200's loop fitted to its Figure 20 stability plot, the L
 steps), for loop gain against the capacitors' ESR, load step and the output at the lowest input. `survey.py` collects every
 row's number into `sim/survey.json`. The rest of the rows take the committed results of the older evaluations (rail
 voltage at every supply pin, buck on-time and peak current, thermal, temperature audit). Every factor varied, and every
-placeholder, is a row of the one corner table below. The headline numbers of the sections after this one are the
-analysis of record until the deep dives the survey's flags lead to reconcile them with the survey's models.
+placeholder, is a row of the one corner table below. The survey's whole-network circuits are the figures of record for
+the 12 V input: the node's ripple with every capacitor and the three bucks switching, and the hot plug with FB11 and every
+capacitor. The one-node figures of section 8 (C64 alone, one local capacitor per converter) are labelled as local bounds.
 
 {{table:coverage_counts.csv}}
 
@@ -44,6 +45,56 @@ rows it moves.
 
 {{table:survey_corners.csv}}
 
+Stated assumptions of the corner table that carry a headline: the emissivity of 0.9 in the still-air film coefficient; the
+loss of a capacitor with no DC-bias curve (up to twice the CL21A106 curve's loss at the same fraction of its rated voltage,
+at most 80 %, the rule of analysis 32); the LMR51420 slope ramp (KS 0.5 to 1.0) and the 1.1 MHz part's network taken as the
+500 kHz part's; Figure 20's test condition for the LD39200 (3.3 V with CBYP 470 nF, 100 mA, error-amplifier gain 60 dB:
+the sheet states none); the 45 deg the LP5907 and TPS7A4901 are assumed to keep at their sheets' least output capacitance
+(30 to 60 deg); the 12 V trace inductance (0 to 0.7 nH/mm) and the adapter lead (0.5 to 2 uH, 0.03 to 0.4 ohm). The start-up
+peaks of the switching board circuit use a 1 ms soft start, faster than the sheet's 3.2 ms minimum: they are bounds.
+
+## Deep dives, by cause
+
+Every flagged row has a deep dive or a finding that names what settles it. They fall under {{fact:n_causes}} causes:
+
+{{table:flags_by_cause.csv}}
+
+- **Still air** (tj_u14). The film coefficient is computed for open still air at the board's own rise (plate correlations
+  plus radiation): {{fact:h_typ}} W/m^2 K typical, {{fact:h_worst}} worst. The board rises {{fact:rise_typ1}} C typical and
+  {{fact:rise_worst1}} C worst; {{fact:n_over_typ}} of {{fact:n_parts}} hot parts are over their limit at the typical case
+  ({{fact:over_typ_list}}), {{fact:n_over_worst}} at the worst. An enclosure is the user's housing decision (P9, T1).
+- **Hot plug** (con2_hotplug, fb11_plugin, caps_12v). The whole input network with FB11 (TDK's model, `sim/sv_hotplug_fb11`)
+  rings to {{fact:hp_central}} V at C64 and {{fact:hp_rail}} V on the rail at the central lead (1 uH, 0.1 ohm),
+  {{fact:hp_lo}} to {{fact:hp_hi}} V at C64 over the assumed leads ({{fact:hp_rail_lo}} to {{fact:hp_rail_hi}} V on the rail),
+  with {{fact:hp_ipk}} A through FB11 ({{fact:hp_ipk_worst}} A worst). C64 alone with the bead open, the older figure, is the
+  local bound: {{fact:hp_local}} V. The lead is a placeholder; its measurement settles the number, not the verdict (P4, P22, P31).
+- **Buck loop** (u17_loop, u18_loop, u19_loop, caps_1v0, caps_3v8, caps_5v6, u17_feedback, u19_feedback; `buck_loop.py`).
+  What is valid: the typical phase margin is {{fact:pm_typ_lo}} to {{fact:pm_typ_hi}} deg by the averaged model at
+  {{fact:pm_fc_lo}} to {{fact:pm_fc_hi}} kHz ({{fact:pm_rid_lo}} to {{fact:pm_rid_hi}} deg by Ridley's simplified model),
+  under the usual {{fact:pm_rule}} deg; the two models disagree by {{fact:pm_unc_lo}} to {{fact:pm_unc_hi}} deg at 33 uH,
+  which is the stated uncertainty, and agree within 2 deg at the sheet's inductor values. Per buck: {{fact:pm_by_buck}}. The
+  worst corner (11.4 V, 0.95 MHz, 39.6 uH, least capacitance, steepest assumed ramp) is {{fact:pm_worst_lo}} to
+  {{fact:pm_worst_hi}} deg by the averaged model, where the 1.0 V step oscillates. It is a behavioural model: its network is
+  fitted to the 500 kHz part's Figure 9-6 and the slope ramp is assumed. What moves it: the inductor (33 uH against the
+  sheet's {{fact:l_eq11_lo}} to {{fact:l_eq11_hi}} uH from Equation 11), the slope ramp and the output capacitance.
+  Options evaluated in the model and not applied (typical / worst, averaged model): the sheet's inductor, {{fact:opt_ind}};
+  a feed-forward capacitor across the top divider resistor with 33 uH kept (the sheet names none for this part),
+  {{fact:opt_cff}}; both, {{fact:opt_both}}. A bench load step or Bode measurement settles it; the choice is yours (P18).
+- **Regulator stability** (caps_5v, caps_1v8, caps_3v3a, caps_3v3d, caps_10v, u21_nr). The LD39200 loop fitted to Figure 20
+  at the assumed test condition gives {{fact:ld_pm}} deg with the board's ceramics: at the edge of ST's stable area, not
+  shown either way (P36; ST's model, an FAE statement or a bench load step settles it). The LP5907 (U20 {{fact:lp_pm_u20}},
+  U39 {{fact:lp_pm_u39}} deg) and TPS7A4901 (U21 {{fact:tps_pm_lo}} to {{fact:tps_pm_hi}} deg) margins rest on the assumed
+  45 deg at each sheet's least output capacitance: they say the board is not far from the sheets' own conditions, not that
+  the margin is known. U21 is below its minimum capacitance (P11); C95 is not evaluated (P33).
+- **Rail ranges** (the rail and pin rows, the headroom rows). Four rails leave a load's range (P14 to P17); the rows inside
+  their band by less than 10 % (rail_1v0, rail_5v6, rail_3v3d, pin_u8, pin_u11, pin_u16, pin_u45) take their margin from
+  `rail_voltage.py`, which stacks every sign combination with the local temperature; a bench reading of the rails settles
+  them. Headroom with the sheet's maximum dropout at every load is a bound (P10): U22 -{{fact:u22_head}} mV, U24
+  -{{fact:u24_head}} mV, U25 -{{fact:u25_head}} mV ({{fact:u22_head_curve}}, {{fact:u24_head_curve}} and
+  +{{fact:u25_head_curve}} mV on the typical curve); U21 +{{fact:u21_head}} mV, U20 and U39 +{{fact:u20_head}} mV.
+- **Other** (leds, u17_switch, supervisors_enable, rf_bias_feeds, mixer_bias_resistors, j2_header): R25's rating (T5), the
+  U17 on-time (P1), the U51 release margin (P26), currents not on file (T6) and the J2 load (P13).
+
 # 1. Summary
 
 This report checks the power tree of the 2-RX board (`kicad/`) against the requirements of 12 V +/-5 %
@@ -53,12 +104,15 @@ with its datasheet page, and is judged at the worst case. The 1-RX board is shel
 `kicad/` was changed: a change a check wants is a row of `docs/findings.md` with its options, and the choice is
 yours.
 
-**The answer.** The power tree is electrically sound at the typical case, but it does not meet the ambient
-requirement without cooling, and four parts of it have no margin at the worst case.
+**The answer.** The power tree is electrically sound in its DC operating points at the typical case, but it does not meet
+the ambient requirement without cooling, the buck loops and the LD39200 regulators are not shown stable, and several parts
+have no margin at the worst case.
 
-- **Heat.** In still air at {{fact:t_hot}} C every one of the {{fact:n_parts}} hot parts is over its junction limit at the worst
-  case ({{fact:n_over_typ}} of {{fact:n_parts}} at the typical case). The board dissipates {{fact:board_w_typ}} W
-  ({{fact:board_w_worst}} W at the worst case) and rises {{fact:rise_typ}} C ({{fact:rise_worst}} C) as a whole. The PA reaches
+- **Heat.** In open still air at {{fact:t_hot}} C (film coefficient computed at the board's rise, {{fact:h_typ}} W/m^2 K
+  typical and {{fact:h_worst}} worst, emissivity 0.9 assumed) {{fact:n_over_worst}} of the {{fact:n_parts}} hot parts are over
+  their junction limit at the worst case and {{fact:n_over_typ}} at the typical case ({{fact:over_typ_list}}). The board
+  dissipates {{fact:board_w_typ}} W ({{fact:board_w_worst}} W at the worst case) and rises {{fact:rise_typ1}} C
+  ({{fact:rise_worst1}} C) as a whole. The PA reaches
   {{fact:pa_tj_worst}} C against {{fact:pa_lim}} C. The film coefficient that meets each limit is {{fact:h_reg_lo}} to
   {{fact:h_reg_hi}} W/m^2 K for the regulators, buck converters and ADC, {{fact:h_fpga}} for the FPGA (forced air) and
   {{fact:h_pa}} for the PA (a heat sink or a conduction path); a junction above the model's range is reported as
@@ -69,23 +123,33 @@ requirement without cooling, and four parts of it have no margin at the worst ca
 - **Buck converters.** U17 (1.0 V) runs at the LMR51420's minimum on-time: {{fact:ton_typ}} ns typical, {{fact:ton_worst}} ns at
   the worst case against {{fact:ton_min}} ns, and folds back inside the input range at the worst case (P1 confirmed). The
   33 uH inductors give {{fact:k_lo}} to {{fact:k_hi}} % ripple against the {{fact:k_rec_lo}} to {{fact:k_rec_hi}} % the datasheet asks (P2
-  confirmed); the peak current of {{fact:peak_max}} A is well inside the {{fact:isat}} A saturation current.
-- **Regulators.** The 5 V regulator U22 is {{fact:u22_head}} mV short of headroom at the worst case and U24 is
-  {{fact:u24_head}} mV short (new finding P10), with the sheet's maximum dropout as a bound and the divider temperature clamped at
-  its rating; out of regulation U22 gives {{fact:u22_dropout}} V against the {{fact:u22_floor}} V the mixer needs and U24
-  {{fact:u24_dropout}} V against the {{fact:u24_floor}} V the IF amplifier needs, so nothing fails. U21 keeps {{fact:u21_cmin}} uF against its {{fact:u21_clo}} uF minimum (P11). U20's output
-  capacitance is inside the LP5907's 10 uF maximum by {{fact:u20_cmargin}} uF once derated (P6 corrected). Every regulator
-  load is inside its rating ({{fact:load_pct_max}} % at most).
+  confirmed); the peak current of {{fact:peak_max}} A is well inside the {{fact:isat}} A saturation current. Their loops are
+  not shown stable: a behavioural model gives {{fact:pm_typ_lo}} to {{fact:pm_typ_hi}} deg typical phase margin against the
+  usual {{fact:pm_rule}} deg, with a model-form uncertainty of {{fact:pm_unc_lo}} to {{fact:pm_unc_hi}} deg (P18; the inductor and
+  feed-forward options are evaluated in "Deep dives, by cause"); a bench load step settles it.
+- **Regulators.** With the sheet's maximum dropout at every load (a bound: no sheet gives it at a lighter load) U22 is
+  {{fact:u22_head}} mV short of headroom at the worst case, U24 {{fact:u24_head}} mV and U25 {{fact:u25_head}} mV (P10; on the
+  typical dropout curve {{fact:u22_head_curve}}, {{fact:u24_head_curve}} and +{{fact:u25_head_curve}} mV), the divider temperature
+  clamped at its rating; out of regulation U22 gives {{fact:u22_dropout}} V against the {{fact:u22_floor}} V the mixer needs and
+  U24 and U25 {{fact:u24_dropout}} V against the {{fact:u24_floor}} V the IF amplifier needs, so nothing fails. The four LD39200
+  (U22 to U25) sit at the edge of their datasheet's stable area with the board's ceramics ({{fact:ld_pm}} deg in a loop fitted
+  to Figure 20 at an assumed test condition): not shown either way (new finding P36). U21 keeps {{fact:u21_cmin}} uF against
+  its {{fact:u21_clo}} uF minimum (P11). U20's output capacitance is inside the LP5907's 10 uF maximum by
+  {{fact:u20_cmargin}} uF once derated (P6 corrected). Every regulator load is inside its rating ({{fact:load_pct_max}} % at most).
 - **12 V input.** The board draws at least {{fact:i12_min}} A at {{fact:v_min}} V ({{fact:i12_typ}} A typical at 12 V) against the
-  {{fact:i_goal}} A goal. There is no reverse, over-voltage or hot-plug protection: a hot plug is estimated to ring to
-  {{fact:hp_central}} V ({{fact:hp_lo}} to {{fact:hp_hi}} V over assumed cables) against {{fact:jack_v}} V (jack), {{fact:cap_v}} V (capacitors)
-  and {{fact:buck_v}} V (converters), and a reversed adapter puts {{fact:reverse_excess}} V past the converters' absolute minimum (P4
-  confirmed, severity raised).
+  {{fact:i_goal}} A goal. There is no reverse, over-voltage or hot-plug protection: with the whole input network and FB11 a hot
+  plug is estimated to ring to {{fact:hp_central}} V at C64 and {{fact:hp_rail}} V on the rail at the central assumed lead
+  ({{fact:hp_lo}} to {{fact:hp_hi}} V at C64 over the assumed leads) against {{fact:jack_v}} V (jack), {{fact:cap_v}} V
+  (capacitors) and {{fact:buck_v}} V (converters), and a reversed adapter puts {{fact:reverse_excess}} V past the converters'
+  absolute minimum (P4 confirmed, severity raised). The switching ripple of the 12 V node with every capacitor is
+  {{fact:rip_node}} mV p-p, up to {{fact:rip_trace_hi}} mV with an assumed trace inductance between the converters; one local
+  capacitor per converter, the older figure, is the local bound ({{fact:rip_local_lo}} to {{fact:rip_local_hi}} mV).
 - **PA current.** The QPA9501's supply current at the required TX power is not on file (the sheet gives 22 dBm only), so
   the PA, U22, the 5.6 V rail and the 12 V current are lower bounds (P12).
 
 **Decisions asked of you.** The cooling and housing; the 12 V input protection; the U17 option (500 kHz variant or the 5.6 V
-feed); the inductor value; the U22 headroom and the U21 capacitor; and the load the header J2 may draw from 3V3D, which no document sets (the
+feed); the inductor value (and a feed-forward capacitor); the LD39200 output network (ST's model or a bench step first); the
+regulator headroom and the U21 capacitor; and the load the header J2 may draw from 3V3D, which no document sets (the
 model carries a 100 mA allowance of its own, finding P13). Each has its options in section 9 and the register.
 
 ## 1.1 Every check against its limit
@@ -102,19 +166,22 @@ Each model is a Python script of `analysis/31_power` that reads the netlist of `
 with `kicad-cli`) and the stored datasheet figures of the models; a test stops the build when a refdes, value or net the
 model depends on differs. The worst case of every check is over the 12 V range ({{fact:v_min}} to {{fact:v_max}} V), the switching
 frequency, the reference and divider tolerances and their temperature coefficient, the inductor tolerance (+-20 %), the
-capacitor tolerance, class and DC bias (the vendor's curve for the 10 uF part; capacitors with no curve count nothing in a
-minimum), and the part's own temperature: the local temperature of `local_temperature.csv`: at the hot end the ambient plus the board's
+capacitor tolerance, class and DC bias (the vendor's curve for the 10 uF part; a capacitor with no curve loses up to twice
+that curve's loss at the same fraction of its rating, at most 80 %, an assumption of the corner table), and the part's own
+temperature: the local temperature of `local_temperature.csv`: at the hot end the ambient plus the board's
 heating plus the part's own; at the cold end the ambient minimum itself (0 C, goal -40 C), because the board is switched on at
 that temperature and has not yet heated. Limits are cited with their datasheet and page; the system limits are those of the
 requirements.
 
 {{table:limits_used.csv}}
 
-Uncertainties. A headline is quoted no finer than its uncertainty: the thermal results rest on a film coefficient of
-{{fact:h_main}} W/m^2 K (range {{fact:h_sens_lo}} to {{fact:h_sens_hi}}) for still air with no enclosure and are good to tens of percent; the
-junction temperatures above about 150 C are not predictions (radiation and convection grow with temperature), so the film
-coefficient that meets a limit is the number to use; the hot-plug peak is an estimate over assumed cable values, good to
-tens of percent; the buck efficiency is read from graphs; tON_MIN of the LMR51420 is a typical value only.
+Uncertainties. A headline is quoted no finer than its uncertainty: the thermal results rest on a film coefficient computed
+for open still air at the board's own rise ({{fact:h_typ}} W/m^2 K typical, {{fact:h_worst}} worst; plate correlations plus
+radiation with an assumed emissivity of 0.9; {{fact:h_sens_lo}} and {{fact:h_sens_hi}} kept as sensitivity runs for an
+enclosure) and are good to tens of percent; junctions above the model's range are not predictions, so the film coefficient
+that meets a limit is the number to use; the hot-plug peak is an estimate over assumed lead values, good to tens of percent;
+the buck loop margins carry the {{fact:pm_unc_lo}} to {{fact:pm_unc_hi}} deg disagreement of two loop models; the buck
+efficiency is read from graphs; tON_MIN of the LMR51420 is a typical value only.
 
 # 3. The load on every rail
 
@@ -146,7 +213,9 @@ limit folds back inside the {{fact:v_min}} to {{fact:v_max}} V range (finding P1
 
 ![Inductor ripple range per rail, with three smaller inductor values](build/ripple.png){width=70%}
 
-What the sheets let one say about loop stability, and what needs the encrypted TI model:
+What the sheets alone let one say about loop stability (the ana-12 table). The audit's behavioural loop now gives a number
+with its uncertainty: {{fact:pm_typ_lo}} to {{fact:pm_typ_hi}} deg typical, {{fact:pm_worst_lo}} to {{fact:pm_worst_hi}} deg worst
+(section "Deep dives, by cause", `buck_loop.py`):
 
 {{table:cannot_show.csv}}
 
@@ -160,8 +229,13 @@ for every check above.
 
 Headroom is the lowest input less the highest output less the sheet's maximum dropout at its rated current (at every load:
 no sheet gives a maximum at a lighter one, so for a light load this is a bound), at the ambient range alone and with the local
-temperature of the board on top, the dividers' temperature clamped at their rated 155 C; the capacitance is derated
-for DC bias, tolerance and class and compared with the stable range of each sheet.
+temperature of the board on top, the dividers' temperature clamped at their rated 155 C. U22, U24 and U25 are short by
+that bound (P10); on the typical dropout curve U25 keeps +{{fact:u25_head_curve}} mV, so its -{{fact:u25_head}} mV is not
+shown short. The capacitance is derated for DC bias, tolerance and class and compared with the stable range of each sheet.
+For the LD39200 the range is not the whole condition: its Figure 20 (p13) gives a stable area of capacitance against ESR,
+and the survey's loop fitted to that plot's lower edge, at a test condition the sheet does not state (assumed 3.3 V with
+CBYP 470 nF and 100 mA), puts the board's ceramics at its edge ({{fact:ld_pm}} deg): the check table marks their output
+capacitance Gap, not Meets (P36).
 
 {{table:regs.csv}}
 
@@ -177,7 +251,8 @@ Adding capacitance at U21 (the fitted 10 uF 25 V X5R 0805 part):
 
 The board is a copper plate of its own area that loses heat on both faces; every hot part is a source on the same plate, so
 the board's own heating, its neighbours' hot spots, its own spreading and its package path add up. The ambient is
-{{fact:t_hot}} C (goal {{fact:t_hot_goal}} C), the film coefficient {{fact:h_main}} W/m^2 K. The table gives the junction temperature of every hot part at the required ambient (the
+{{fact:t_hot}} C (goal {{fact:t_hot_goal}} C), the film coefficient computed for open still air at the board's rise,
+{{fact:h_typ}} W/m^2 K typical and {{fact:h_worst}} worst. The table gives the junction temperature of every hot part at the required ambient (the
 chart of it was dropped from the deck in ana-12; the table is the same data):
 
 {{table:thermal.csv}}
@@ -217,9 +292,12 @@ the netlists over the assumed cables: its peaks agree with the model to {{fact:h
 
 The derated capacitance on the 12 V rail is {{fact:rail_worst_uf}} uF at the worst case ({{fact:rail_typ_uf}} uF typical) against the
 {{fact:rail_rec_uf}} uF the converter and regulator sheets ask for. The 25 V ceramics keep {{fact:ic_typ_each}} uF each at 12 V
-({{fact:ic_min_each}} uF at 12.6 V): the review's "about 2 uF each" is confirmed. A hot plug, with the capacitor charge taken
-from the DC-bias curve, rings to an estimated {{fact:hp_central}} V ({{fact:hp_lo}} to {{fact:hp_hi}} V over cable inductances of 0.5 to 2 uH and
-resistances of 0.03 to 0.4 ohm; {{fact:hp_bound}} V with no resistance at all). {{fact:hp_r24}} ohm in series holds it at {{fact:jack_v}} V.
+({{fact:ic_min_each}} uF at 12.6 V): the review's "about 2 uF each" is confirmed. These one-node circuits are the local
+bound: C64 alone, with the capacitor charge taken from the DC-bias curve and the bead open, rings to {{fact:hp_local}} V
+({{fact:hp_local_lo}} to {{fact:hp_local_hi}} V over cable inductances of 0.5 to 2 uH and resistances of 0.03 to 0.4 ohm;
+{{fact:hp_bound}} V with no resistance at all; {{fact:hp_r24}} ohm in series holds it at {{fact:jack_v}} V). The figure of record
+is the survey's whole network with FB11: {{fact:hp_central}} V at C64 and {{fact:hp_rail}} V on the rail at the central lead,
+{{fact:hp_lo}} to {{fact:hp_hi}} V at C64 over the leads.
 No adapter or cable data is on file, so the estimate is good to tens of percent; that it passes {{fact:cap_v}} V is not sensitive to
 it. The peak passes twice the {{fact:v_max}} V input ({{fact:hp_twice}} V) because the ceramics lose capacitance with voltage: with a
 constant capacitance (the zero-bias value of the same parts) the ring peaks at {{fact:hp_lin_hi}} V at most, under twice the input;
@@ -233,7 +311,9 @@ Options for the register (each a sizing window; the part choice is yours):
 
 The five seeded findings P1, P2, P4, P6 and P9 are answered; P10 to P13 are new; P18 to P22 are what the analysis cannot show (loop stability, the PA load step, a
 buck's over-voltage on a fault, the input capacitors' RMS current, the assumed cable), each naming what settles it; T1 to T6
-come from the temperature audit.
+come from the temperature audit. The ana-01 audit added P36 (the LD39200 at the edge of its stable area) and restated P18
+(now with the model's phase margin), P9 and T1 (the still-air film coefficient), P10 (U25 added), P4, P22 and P31 (the hot
+plug of the whole network) and P21 (the capacitors' RMS current from the switching board circuit).
 The full text, evidence and options of each are in `docs/findings.md`.
 
 {{table:findings.csv}}
@@ -246,7 +326,12 @@ The full text, evidence and options of each are in `docs/findings.md`.
 # 11. What this report does not cover
 
 Start-up and shut-down order and the ripple that reaches the loads belong to the power-sequencing and supply-noise
-analyses. Layout parasitics and any change to the schematics are out of scope. The QPA9501 current at the required power,
+analyses. What the supply-noise analysis (35) reads from this one for the 12 V tones (`analysis/35_supply_noise/sources.py`,
+`sim/sources.json` `input_12v`): `input12v.input_capacitance()` (each converter's local capacitor, C60, C61, C62: 1.88 uF
+typical, 1.21 uF least), `input12v.RAIL_OF`, `RAIL` and `EXPECTED_RAIL_CAPS`, and from `bucks.py` the rail loads, the output
+voltage corners, the input range, the ESR bound and tON(min). The ana-01 audit changes none of these values (the bounded
+rule touches only C89, which 35's tones do not read), so 35's inputs are unchanged and it is not rerun; its local figure
+remains the bound of an isolated layout beside its whole-node model value, as this report now labels its own. Layout parasitics and any change to the schematics are out of scope. The QPA9501 current at the required power,
 the inductance against current and temperature, the DC-bias curves of the capacitors other than the 10 uF part, the cable
 of the adapter and the encrypted loop model of the LMR51420 are not on file.
 

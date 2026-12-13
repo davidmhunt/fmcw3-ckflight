@@ -584,7 +584,7 @@ def group_thermal(C, pic, pos):
     tag = "Method 4: Thermal model"
     th = C.th
     inp = th["inputs"]
-    rise_hand = th["cases"]["typ"]["board_total_w"] / (2 * inp["h_main"] * inp["board_area_mm2"] * 1e-6)
+    rise_hand = th["cases"]["typ"]["board_total_w"] / (2 * inp["h_typ"] * inp["board_area_mm2"] * 1e-6)   # the typical board at its own h
     out = [what(tag, "Thermal model: what was done", [
         ["Question", f"How hot does each power part run at {C.F['t_hot']} C and at {C.F['t_hot_goal']} C ambient in still air, with the board's own heating?"],
         ["Method", "Every hot part is a heat source on one copper plate of the board's area: the plate spreads each part's heat, the film coefficient sets the board's rise, and each part adds its package path."],
@@ -596,10 +596,10 @@ def group_thermal(C, pic, pos):
         "analysis/31_power/thermal.py; sim/thermal.json, thermal_geom.json; kicad/fmcw3.kicad_pcb (read only)")]
     block_diagram(C.BUILD / "m_calc_thermal.png", [
         ("Inputs", [f"Board {inp['board_bbox_mm'][0]:.0f} x {inp['board_bbox_mm'][1]:.0f} mm, area {inp['board_area_mm2']:.0f} mm2; copper by layer from the PCB; k copper {inp['k_cu']:.0f}, FR4 {inp['k_fr4']} W/mK",
-                    f"Film coefficient h = {inp['h_main']:g} W/m2K, range {inp['h_sens'][0]:g} to {inp['h_sens'][1]:g}; ambient {C.F['t_hot']} C required, {C.F['t_hot_goal']} C goal",
+                    f"Film coefficient computed for open still air (plate correlations plus radiation, emissivity 0.9 assumed): h = {inp['h_typ']:g} W/m2K typical, {inp['h_main']:g} worst; {inp['h_sens'][0]:g} and {inp['h_sens'][1]:g} as sensitivity runs; ambient {C.F['t_hot']} C required, {C.F['t_hot_goal']} C goal",
                     f"Power of each part, typical and maximum: {th['cases']['typ']['board_total_w']:.1f} W and {th['cases']['worst']['board_total_w']:.1f} W on the board",
                     "Package path per part: pad copper and vias (ep), GND lead (lead), or theta JA less the JEDEC board (corr)"]),
-        ("Equations", [f"Board rise = P / (2 h A) = {th['cases']['typ']['board_total_w']:.2f} W / (2 x {inp['h_main']:g} x {inp['board_area_mm2']:.0f} mm2) = {rise_hand:.0f} C",
+        ("Equations", [f"Board rise = P / (2 h A) = {th['cases']['typ']['board_total_w']:.2f} W / (2 x {inp['h_typ']:g} x {inp['board_area_mm2']:.0f} mm2) = {rise_hand:.0f} C",
                        "Spreading under each part: fin equation on the copper plate; neighbours add their coupling at their distance",
                        "Package: theta JC plus pad and vias, or theta JB plus the lead, or theta JA less the plate resistance of the JEDEC board",
                        "Tj = ambient + board rise + neighbours + spreading + package"]),
