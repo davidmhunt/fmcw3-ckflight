@@ -92,6 +92,17 @@ findings R2 and R3 are answered in `docs/findings.md`.
   evaluation: what was done with the parts pictured, the model, the results, how to run and view
   it); there is no slide cap.
 
+## Carried in from earlier analyses
+- From ana-03 (`analysis/33_rf_chain`, audit of 2026-12-12): its survey excludes 28 PLL-loop items (the loop filter, the
+  tune-line amplifier and the PLL supply; `analysis/33_rf_chain/README.md`). They belong to this survey: every one of them
+  gets a row in `36_clock_pll/coverage.yaml`. The hand-over data are the `handover` blocks of `rx_path.json` and
+  `overload.json`.
+- From ana-05 (`analysis/35_supply_noise`, audit of 2026-12-13): the firmware programs the PLL with cycle-slip reduction,
+  charge-pump code 14 and a 40 MHz phase detector, while the datasheet's maximum phase-detector frequency is 32 MHz and
+  cycle-slip reduction asks for the minimum charge-pump current. ana-05's loop numbers (the loop gain at the buck tones,
+  the tune-line spur of finding P33) are conditional on this. This analysis confirms or corrects the programming with the
+  datasheet page and the firmware line, and states what changes in ana-05's numbers if it is corrected.
+
 ## Out of scope
 - Any schematic or firmware change. Bench measurement.
 - The full spur list (ana-08).
@@ -107,3 +118,5 @@ findings R2 and R3 are answered in `docs/findings.md`.
   the deck is graded against docs/design-review-decks.md with its Methods section.
 - 2026-12-09: the final step split into four (tests; review data and deck through the kit;
   runbook and what-if; records) so each agent stays small (the user's efficiency plan).
+- 2026-12-13: added "Carried in from earlier analyses" (the 28 PLL-loop items excluded by ana-03 and the PLL
+  programming caveat of ana-05); the user approved adding the two notes. Steps, Verify and Acceptance unchanged.
