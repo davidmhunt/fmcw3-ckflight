@@ -258,7 +258,33 @@ def deep_facts():
     R.V("dd_tune_w", dd, ("tune", "worst"))
     R.V("dd_tune_m", dd, ("tune", "margin_db"), "{:.0f}", neg=True)
     R.V("dd_tune_unc", dd, ("tune", "uncertainty_db"), "{:.1f}")
-    R.V("dd_tune_res", dd, ("tune", "resonance_case"))
+    R.V("dd_tune_unc_up", dd, ("tune", "uncertainty_with_trace_up_db"), "{:.1f}")
+    R.V("dd_tune_unc_down", dd, ("tune", "uncertainty_with_trace_down_db"), "{:.1f}")
+    R.V("dd_tune_unc_trace", dd, ("tune", "uncertainty_with_trace_db"), "{:.1f}")
+    R.V("dd_ktr", dd, ("tune", "trace_range", "headline_nh_per_mm"), "{:.1f}")
+    R.V("dd_trace_lo", dd, ("tune", "trace_range", "lo_dbm"))
+    R.V("dd_trace_hi", dd, ("tune", "trace_range", "hi_dbm"))
+    R.V("dd_trace_lo_at", dd, ("tune", "trace_range", "lo_at_nh_per_mm"), "{:.2f}")
+    R.V("dd_trace_hi_at", dd, ("tune", "trace_range", "hi_at_nh_per_mm"), "{:.2f}")
+    R.V("dd_trace_below", dd, ("tune", "trace_range", "below_headline_db"), "{:.1f}")
+    R.V("dd_trace_above", dd, ("tune", "trace_range", "above_headline_db"), "{:.1f}")
+    R.V("dd_trace_over_min", dd, ("tune", "trace_range", "min_over_floor_db"), "{:.0f}")
+    R.V("dd_trace_typ_lo", dd, ("tune", "trace_range", "typ_lo_dbm"))
+    R.V("dd_trace_typ_hi", dd, ("tune", "trace_range", "typ_hi_dbm"))
+    R.V("dd_trace_typ_over_min", dd, ("tune", "trace_range", "typ_min_over_floor_db"), "{:.0f}")
+    R.V("dd_ladder_res", dd, ("tune", "trace_range", "resonance_at_headline_hz"), "{:.2f}", 1e-6)
+    R.V("dd_tune_load_old", dd, ("tune", "worst_typ_load"))
+    R.V("dd_tune_load_db", dd, ("tune", "load_effect_db"), "{:.1f}")
+    R.V("dd_load_17", dd, ("tune", "load_a", "17", "max"), "{:.3f}")
+    R.V("dd_load_18", dd, ("tune", "load_a", "18", "max"), "{:.2f}")
+    R.V("dd_load_19", dd, ("tune", "load_a", "19", "max"), "{:.3f}")
+    R.V("dd_load_17t", dd, ("tune", "load_a", "17", "typ"), "{:.3f}")
+    R.V("dd_load_18t", dd, ("tune", "load_a", "18", "typ"), "{:.3f}")
+    R.V("dd_load_19t", dd, ("tune", "load_a", "19", "typ"), "{:.3f}")
+    R.V("dd_tune_lt4", dd, ("tune", "case4_ltspice", "worst_chain", "worst", "spur_dbm"))
+    R.V("dd_pfd_mhz", dd, ("tune", "loop", "firmware", "f_pfd_hz"), "{:.0f}", 1e-6)
+    R.V("dd_pfd_max_mhz", dd, ("tune", "loop", "firmware", "f_pfd_max_hz"), "{:.0f}", 1e-6)
+    R.V("dd_icp_code", dd, ("tune", "loop", "firmware", "icp_code"), "{:.0f}")
     R.V("dd_tune_10ns", dd, ("tune", "typ_10ns"))
     R.V("dd_tune_iso30", dd, ("tune", "worst_iso_low"))
     R.V("dd_tune_old_w", dd, ("tune", "earlier", "nodal_no_trace_worst"))
@@ -272,17 +298,17 @@ def deep_facts():
     R.V("dd_tune_s_w", dd, ("tune", "worst_row", "loop_s_db"), "{:.1f}")
     R.V("dd_tune_lt2", dd, ("tune", "case2_ltspice", "worst_chain", "worst", "spur_dbm"))
     R.V("dd_tune_lt2_typ", dd, ("tune", "case2_ltspice", "typ_chain", "worst", "spur_dbm"))
-    R.V("dd_tune_res_beta", dd, ("tune", "resonance_case_row", "beta"), "{:.1f}")
     R.V("dd_loop_fc", dd, ("tune", "loop", "fc_typ_hz"), "{:.0f}", 1e-3)
     R.V("dd_loop_fc_hi", dd, ("tune", "loop", "fc_hi_hz"), "{:.0f}", 1e-3)
     R.V("dd_loop_pm", dd, ("tune", "loop", "pm_typ_deg"), "{:.0f}")
     R.V("dd_loop_pm_hi", dd, ("tune", "loop", "pm_hi_deg"), "{:.0f}")
     R.V("dd_loop_icp", dd, ("tune", "loop", "icp_a"), "{:.2f}", 1e3)
-    R.V("dd_loop_s_typ", dd, ("tune", "loop", "s_db_at", "1.10", "typ"), "{:.1f}")
+    R.V("dd_loop_s_typ", dd, ("tune", "loop", "s_db_at", "1.10", "typ"), "{:.1f}")             # at the 1.1 MHz fundamental
+    R.V("dd_loop_s_22", dd, ("tune", "loop", "s_db_at", "2.20", "typ"), "{:.1f}")             # at the 2.2 MHz harmonic that sets the typical result
     R.V("dd_loop_s_hi", dd, ("tune", "loop", "s_db_at", "0.95", "hi"), "{:.1f}")
     R.V("dd_opt_rc", dd, ("tune", "options", "rc_u7", "atten_db"), "{:.0f}", neg=True)
     R.V("dd_opt_damp", dd, ("tune", "options", "damp_12v", "change_db"), "{:.1f}", neg=True)
-    for c in ("1", "2", "3"):
+    for c in ("1", "2", "3", "4"):
         R.V(f"tb_pp{c}", dd, ("tune", "methods_agree", c, "pp_mv"), "{:.1f}")
         for h in range(3):
             R.V(f"tb_h{h + 1}_{c}", dd, ("tune", "methods_agree", c, "h_mv_ltspice", h), "{:.1f}")
@@ -334,6 +360,30 @@ def deep_facts():
     R.V("dd_gb_sens", dd, ("gain_blocks", "corner", "sens_db_per_v"), "{:.2f}")
     R.V("dd_gb_sens_floor", dd, ("gain_blocks", "sensitivity_on_floor_db_per_v"), "{:.2f}")
     R.V("dd_gb_iso30", dd, ("gain_blocks", "worst_iso_low"))
+    R.D("dd_gb_iso30_over", f"{R.get(dd, ('gain_blocks', 'worst_iso_low')) - R.get(dd, ('gain_blocks', 'lim')):.1f}",
+        "the gain blocks' worst at 30 dB isolation minus the floor (positive: above the floor), dB", dd)
+    # rows of the survey that have a bottom-line row of their own (survey.json)
+    sv = "survey.json"
+    for nm, row in (("pas", "pa_supply"), ("lna", "lnas"), ("mam", "mixer_am")):
+        R.V(f"sv_{nm}_typ", sv, ("rows", row, "typ"))
+        R.V(f"sv_{nm}_w", sv, ("rows", row, "worst"))
+        R.V(f"sv_{nm}_m", sv, ("rows", row, "margin_db"), "{:.0f}")
+        R.V(f"sv_{nm}_iso30", sv, ("rows", row, "worst_iso_low"))
+    R.V("sv_mpu_typ", sv, ("rows", "mixer_pullups", "typ"))
+    R.V("sv_mpu_w", sv, ("rows", "mixer_pullups", "worst"))
+    R.V("sv_pa_uv", sv, ("rows", "pll_avdd", "worst"), "{:.0f}")
+    R.V("sv_pa_typ_uv", sv, ("rows", "pll_avdd", "typ"), "{:.1f}")
+    R.V("sv_vp_uv", sv, ("rows", "pll_vp", "worst"), "{:.0f}")
+    R.V("sv_vp_typ_uv", sv, ("rows", "pll_vp", "typ"), "{:.2f}")
+    R.V("sv_b10_typ", sv, ("rows", "buck_1v0", "typ"), "{:.2f}")
+    R.V("sv_b10_w", sv, ("rows", "buck_1v0", "worst"), "{:.2f}")
+    R.V("sv_b10_lim", sv, ("rows", "buck_1v0", "lim"), "{:.0f}")
+    R.D("sv_b10_room", f"{R.get(sv, ('rows', 'buck_1v0', 'lim')) - R.get(sv, ('rows', 'buck_1v0', 'worst')):.1f}", "limit minus worst, mV", sv)
+    R.V("sv_u50_typ", sv, ("rows", "sup_u50", "typ"), "{:.3f}")
+    R.V("sv_u50_w", sv, ("rows", "sup_u50", "worst"), "{:.3f}")
+    R.V("sv_u50_lim", sv, ("rows", "sup_u50", "lim"), "{:.3f}")
+    R.D("sv_u50_room", f"{(R.get(sv, ('rows', 'sup_u50', 'worst')) - R.get(sv, ('rows', 'sup_u50', 'lim'))) * 1e3:.0f}", "worst minus the threshold, mV", sv)
+    R.D("ifamp_in_over_w", f"{abs(float(F['ifamp_in_m_w'])):.1f}", "absolute value of ifamp_in_m_w: the worst in-band tone is this far above the floor", "compare.json", "effects.json")
     R.V("dd_gb_v", dd, ("gain_blocks", "corner", "v_v"), "{:.1f}", 1e6)
     # DC rows
     R.V("dd_u23_total", dd, ("ldo_u23", "total_v"), "{:.3f}")
@@ -363,11 +413,11 @@ def chart_tuneline():
     d = R.J("deep_dives.json")["tune"]
     ag = d["methods_agree"]
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(12.6, 4.6))
-    names = {"1": "one node, no trace", "2": "trace, in phase", "3": "trace, a third apart"}
-    for j, (c, col) in enumerate((("1", GREY), ("2", RED), ("3", TEAL))):
+    names = {"1": "one node, no trace", "2": "trace, in phase", "3": "trace, a third apart", "4": "trace, in phase, maximum loads"}
+    for j, (c, col) in enumerate((("1", GREY), ("2", RED), ("3", TEAL), ("4", AMBER))):
         n = len(ag[c]["h_mv_ltspice"])
-        x = np.arange(1, n + 1) + (j - 1) * 0.22
-        a1.bar(x, ag[c]["h_mv_ltspice"], width=0.2, color=col, label=f"LTspice, {names[c]}")
+        x = np.arange(1, n + 1) + (j - 1.5) * 0.19
+        a1.bar(x, ag[c]["h_mv_ltspice"], width=0.17, color=col, label=f"LTspice, {names[c]}")
         a1.plot(x, ag[c]["h_mv_nodal"], "k_", ms=10, mew=2)
     a1.plot([], [], "k_", ms=10, mew=2, label="nodal solve (second method)")
     a1.set_yscale("log")
@@ -382,28 +432,72 @@ def chart_tuneline():
     a2.axhline(0, color=GREY, lw=0.8)
     a2.set_xlabel("Tone (MHz)", fontsize=10)
     a2.set_ylabel("Loop disturbance transfer |S| (dB)", fontsize=10)
-    a2.set_title("PLL loop at the tones: above 0 dB amplifies", fontsize=11, color=NAVY)
+    a2.set_title("PLL loop at the tones: above 0 dB amplifies (+%s dB at 1.1 MHz, +%s dB at 2.2 MHz)" % (F["dd_loop_s_typ"], F["dd_loop_s_22"]), fontsize=10, color=NAVY)
     a2.legend(fontsize=9, frameon=False)
     style(a2)
     save(fig, "m_tuneline.png")
+
+
+def chart_trace():
+    """Left: the worst-case spur and the typical against the trace inductance of the 12 V route (0.10 to 0.90 nH/mm), the headline's
+    0.7 marked, the reference floor. Right: the ladder's resonance against the switching band."""
+    d = R.J("deep_dives.json")["tune"]
+    sw = d["trace_sweep"]
+    k = np.array(sw["ktr_nh_per_mm"])
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12.6, 4.5))
+    a1.plot(k, sw["worst_dbm"], "o-", color=RED, label="worst case (searched at each point)")
+    a1.plot(k, sw["typ_dbm"], "s-", color=NAVY, label="typical")
+    a1.axhline(d["lim"], color=GREEN, lw=1.2, ls="--", label="reference floor")
+    a1.axvline(d["trace_range"]["headline_nh_per_mm"], color=GREY, lw=1.0)
+    a1.annotate("headline: analysis 31's 0.7 nH/mm\n(assumed)", (d["trace_range"]["headline_nh_per_mm"], d["worst"]), xytext=(0.5, -62), fontsize=9,
+                arrowprops=dict(arrowstyle="->", color=GREY))
+    a1.set_xlabel("Inductance of the 12 V route (nH per mm)", fontsize=10)
+    a1.set_ylabel("Spur at the antenna port (dBm)", fontsize=10)
+    a1.set_title("Tune-line spur against the trace inductance: above the floor in every case", fontsize=10, color=NAVY)
+    a1.legend(fontsize=8.5, frameon=False, loc="center right")
+    style(a1)
+    res = [np.nan if x is None else x / 1e6 for x in sw["resonance_hz"]]
+    a2.plot(k, res, "o-", color=TEAL, label="resonance of the 12 V ladder")
+    a2.axhspan(0.95, 1.25, color=GREEN, alpha=0.18, label="switching frequency 0.95 to 1.25 MHz")
+    a2.axhline(2.2, color=GREY, lw=0.8, ls=":")
+    a2.axhline(3.3, color=GREY, lw=0.8, ls=":")
+    a2.text(0.9, 2.25, "2nd harmonic", fontsize=8, ha="right")
+    a2.text(0.9, 3.35, "3rd harmonic", fontsize=8, ha="right")
+    a2.set_ylim(0, 3.8)
+    a2.set_xlabel("Inductance of the 12 V route (nH per mm)", fontsize=10)
+    a2.set_ylabel("Frequency (MHz)", fontsize=10)
+    a2.set_title("Where the ladder resonates: the tones sit on its skirt", fontsize=10, color=NAVY)
+    a2.legend(fontsize=8.5, frameon=False, loc="upper right")
+    style(a2)
+    save(fig, "m_tune_trace.png")
 
 
 def deep_tables():
     d = R.J("deep_dives.json")
     t = d["tune"]
     rows = []
-    for nm, r in (("Typical", t["typ_row"]), ("Worst (analysis 31's trace)", t["worst_row"]), ("Named case: resonance on a tone", t["resonance_case_row"])):
+    for nm, r in (("Typical (analysis 31's values)", t["typ_row"]), ("Worst, 0.7 nH/mm, loads searched (headline)", t["worst_row"]),
+                  ("Worst, 0.7 nH/mm, loads held typical (first figure)", t["worst_typ_load_row"])):
         rows.append([nm, f"{r['f_hz'] / 1e6:.2f}", f"{r['v_u21_in_v'] * 1e3:.1f}", f"{r['u21_gain_db']:.1f}", f"{r['u7_psrr_db']:.1f}", f"{r['loop_s_db']:+.1f}",
                      f"{r['v_tune_v'] * 1e3:.2f}", f"{r['beta']:.3f}", f"{r['spur_dbm']:.1f}"])
     write_csv("dd_tune.csv", ["Case", "Tone (MHz)", "At U21 (mV)", "U21 (dB)", "U7 rejection (dB)", "Loop |S| (dB)", "Tune line (mV)", "Index",
                               "Spur (dBm)"], rows)
+    sw = t["trace_sweep"]
+    full = []
+    for i, k in enumerate(sw["ktr_nh_per_mm"]):
+        fr = sw["resonance_hz"][i]
+        full.append([f"{k:.2f}", "none in range" if fr is None else f"{fr / 1e6:.2f}", f"{sw['worst_f_hz'][i] / 1e6:.2f}", f"{sw['worst_v_u21_v'][i] * 1e3:.1f}",
+                     f"{sw['worst_dbm'][i]:.1f}", f"{sw['worst_dbm'][i] - d['reference_floor_dbm']:+.1f}", f"{sw['typ_dbm'][i]:.1f}"])
+    head = ["Trace (nH/mm)", "Ladder resonance (MHz)", "Worst tone (MHz)", "At U21 (mV)", "Worst (dBm)", "Over the floor (dB)", "Typical (dBm)"]
+    write_csv("dd_trace.csv", head, full)
+    write_csv("dd_trace_deck.csv", head, [r for r in full if r[0] in ("0.10", "0.15", "0.20", "0.30", "0.35", "0.40", "0.50", "0.60", "0.70", "0.80", "0.90")])
     rows = [["IF amplifier U45 (datasheet curve, the record)", f"{d['ifamp']['typ']:.1f}", f"{d['ifamp']['worst']:.1f}", f"{-d['ifamp']['margin_db']:+.1f}",
-             f"{d['ifamp']['uncertainty_db']:.1f}", f"vendor model {d['ifamp']['ltspice_worst']:.1f}"],
+             f"+{d['ifamp']['uncertainty_db']:.1f}", f"vendor model {d['ifamp']['ltspice_worst']:.1f}"],
             ["ADC supply (U39 held 1.25 x beyond its curve)", f"{d['adc_supply']['typ']:.1f}", f"{d['adc_supply']['worst']:.1f}",
-             f"{-d['adc_supply']['margin_db']:+.1f}", f"{d['adc_supply']['uncertainty_db']:.1f}", f"last reading held {d['adc_supply']['worst_held']:.1f}"],
-            ["Gain blocks U9, U13 (AM)", f"{d['gain_blocks']['typ']:.1f}", f"{d['gain_blocks']['worst']:.1f}", f"{-d['gain_blocks']['margin_db']:+.1f}",
-             f"{d['gain_blocks']['uncertainty_db']:.1f}", f"on the floor at {d['gain_blocks']['sensitivity_on_floor_db_per_v']:.2f} dB/V"]]
-    write_csv("dd_post.csv", ["Row", "Typical (dBm)", "Worst (dBm)", "Over the floor (dB)", "Uncertainty (dB)", "Second figure (dBm)"], rows)
+             f"{-d['adc_supply']['margin_db']:+.1f}", f"-{d['adc_supply']['uncertainty_db']:.1f}", f"last reading held {d['adc_supply']['worst_held']:.1f}"],
+            ["Gain blocks U9, U13 (AM, at 40 dB isolation)", f"{d['gain_blocks']['typ']:.1f}", f"{d['gain_blocks']['worst']:.1f}", f"{-d['gain_blocks']['margin_db']:+.1f}",
+             f"-{d['gain_blocks']['uncertainty_db']:.1f}", f"on the floor at {d['gain_blocks']['sensitivity_on_floor_db_per_v']:.2f} dB/V"]]
+    write_csv("dd_post.csv", ["Row", "Typical (dBm)", "Worst (dBm)", "Over the floor (dB)", "Uncertainty (dB, + higher or - lower)", "Second figure (dBm)"], rows)
     rows = []
     for nm, k, lim in (("VCCAUX at U23 (1V8)", "ldo_u23", "at most"), ("U51 sense (1V8)", "sup_u51", "at least"), ("OVDD of U8 (3V3D)", "adc_ovdd", "at most")):
         r = d[k]
@@ -548,54 +642,98 @@ def chart_options():
 
 
 def chart_system(marks, status, legend):
-    """The supply tree: buck, regulator, loads, with the bottom-line rows where the findings sit."""
-    fig, ax = plt.subplots(figsize=(13.0, 5.6))
+    """The supply tree of the record: the 12 V input and the three bucks, the seven regulators, every supply-sensitive load, and the
+    worst case of each from the survey (survey.json) and the deep dives (deep_dives.json), with the bottom-line rows where the findings sit."""
+    sv, dd = R.J("survey.json")["rows"], R.J("deep_dives.json")
+    floor = dd["reference_floor_dbm"]
+
+    def lvl(x, short=False):
+        m = x - floor
+        dist = f"{abs(m):.0f}" if abs(m) >= 1.0 else f"{abs(m):.1f}"
+        return f"{x:.1f} dBm ({dist} dB {'above' if m > 0 else 'below'})" if short else f"{x:.1f} dBm, {dist} dB {'above' if m > 0 else 'below'} the floor"
+
+    def uv(x):
+        return f"{x:.2f}" if x < 1 else f"{x:.0f}" 
+    t, tr = dd["tune"], dd["tune"]["trace_range"]
+    u23, u51, ov = dd["ldo_u23"], dd["sup_u51"], dd["adc_ovdd"]
+    # (row key, regulator group, what is supplied, the worst case of the record)
+    rows = [("tune", "U21", "Tune-line amplifier U7 (VCO tune pin)", f"{lvl(t['worst'])}; {tr['lo_dbm']:.1f} to {tr['hi_dbm']:.1f} dBm over the trace"),
+            ("vco", "U20", "VCO U10 (bead FB3)", lvl(sv["vco"]["worst"])),
+            ("gainblocks", "U20", "Gain blocks U9, U13 (FB5, FB7)", lvl(dd["gain_blocks"]["worst"]) + " (at the floor)"),
+            ("lnas", "U20", "LNAs U11, U16 (FB6, FB8)", lvl(sv["lnas"]["worst"])),
+            ("pll_avdd", "U24", "PLL U1 analog and digital supply", f"not checked yet: {uv(sv['pll_avdd']['worst'])} uV at the pins, to ana-06"),
+            ("ifamp", "U24", "IF amplifier U45", lvl(dd["ifamp"]["worst"]) + " (at the floor)"),
+            ("clock", "U25", "TCXO Y2 and buffer U6 (FB1)", f"not checked yet: {uv(sv['clock']['worst'])} uV at the pins, to ana-06"),
+            ("ovdd", "U25", "OVDD of converter U8; USB PHY U33", f"OVDD {ov['total_v']:.3f} V, {ov['margin_v'] * 1e3:.0f} mV under its {ov['lim_v']:.1f} V maximum"),
+            ("adc", "U39", "Converter U8 supply", lvl(dd["adc_supply"]["worst"]) + " (at the floor)"),
+            ("u23", "U23", "FPGA VCCAUX, supervisor U51", f"VCCAUX {u23['total_v']:.3f} V, {(u23['total_v'] - u23['lim_v']) * 1e3:.0f} mV over {u23['lim_v']:.2f} V; "
+                                                          f"U51 {u51['margin_v'] * 1e3:.0f} mV over its threshold"),
+            ("vp", "U22", "PLL charge-pump supply VP (FB2)", f"not checked yet: {uv(sv['pll_vp']['worst'])} uV at the pin, to ana-06"),
+            ("mixer", "U22", "Mixer U29 (FB13): pull-ups and gain", f"pull-up ripple {lvl(sv['mixer_pullups']['worst'], True)}; gain change {sv['mixer_am']['worst']:.0f} dBm"),
+            ("pa", "U22", "PA U14 (FB4); the keying step", f"supply {lvl(sv['pa_supply']['worst'], True)}; keying tone {lvl(dd['pa_step']['worst'], True)}"),
+            ("vccint", "U17", "FPGA VCCINT, supervisor U50", f"{sv['buck_1v0']['worst']:.2f} mV ripple against {sv['buck_1v0']['lim']:.0f} mV room")]
+    fig, ax = plt.subplots(figsize=(13.0, 6.4))
     ax.set_xlim(0, 13)
-    ax.set_ylim(-1.5, 5.9)
+    ax.set_ylim(-1.5, 6.55)
     ax.axis("off")
+    n = len(rows)
+    ys = {r[0]: 5.7 - i * 0.40 for i, r in enumerate(rows)}
 
-    def box(key, x, y, w, h, title, ref):
-        ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.02,rounding_size=0.08", fc="#f4f6fa", ec=NAVY, lw=1.5))
-        ax.text(x, y + 0.1, title, ha="center", va="center", fontsize=9.2, weight="bold", color=NAVY)
-        ax.text(x, y - 0.17, ref, ha="center", va="center", fontsize=8, color="#333333")
-        for k, n in enumerate(marks.get(key, [])):
-            cx, cy = x + w / 2 - 0.05 - 0.3 * k, y + h / 2 + 0.02
-            ax.add_patch(Circle((cx, cy), 0.14, color=STATUS_COL[status[n]], zorder=5))
-            ax.text(cx, cy, str(n), ha="center", va="center", fontsize=8.5, color="white", weight="bold", zorder=6)
+    def box(x, y, w, h, title, sub, fs=8.6):
+        ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.02,rounding_size=0.06", fc="#f4f6fa", ec=NAVY, lw=1.2))
+        if sub:
+            ax.text(x, y + 0.075, title, ha="center", va="center", fontsize=fs, weight="bold", color=NAVY)
+            ax.text(x, y - 0.12, sub, ha="center", va="center", fontsize=fs - 1.0, color="#333333")
+        else:
+            ax.text(x, y, title, ha="center", va="center", fontsize=fs, weight="bold", color=NAVY)
 
-    def arrow(x0, x1, y0, y1=None):
-        ax.annotate("", xy=(x1, y1 if y1 is not None else y0), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color="#222222", lw=1.0))
+    def arrow(x0, y0, x1, y1):
+        ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color="#555555", lw=0.8, shrinkA=0, shrinkB=0))
 
-    ys = {"vco": 5.3, "if": 4.45, "clk": 3.6, "adc": 2.75, "pa": 1.9, "tune": 0.55}
-    box("b18", 1.2, 3.95, 1.9, 3.0, "3.8 V buck", f"U18, {F['pp_3V8_w']} mV peak to peak")
-    box("b19", 1.2, 1.9, 1.9, 0.9, "5.6 V buck", f"U19, {F['pp_5V6_w']} mV peak to peak")
-    box("b21", 1.2, 0.55, 1.9, 0.9, "12 V input", f"{F['pp12_w']} mV, local caps only")
-    rows = [("vco", "U20, LP5907", "VCO, LNAs, gain blocks", "U9 to U16 (beads FB3 to FB8)"),
-            ("if", "U24, LD39200", "PLL and IF amplifier", "U1, U45"),
-            ("clk", "U25, LD39200", "TCXO and clock buffer", "Y2, U6 (bead FB1)"),
-            ("adc", "U39, LP5907", "ADC supply", "U8"),
-            ("pa", "U22, LD39200", "PLL pump, mixer, PA", "U1 VP, U29, U14 (FB2, FB13, FB4)"),
-            ("tune", "U21, TPS7A4901", "Tune-line amplifier", "U7, to the VCO tune pin")]
-    for key, reg, what, refs in rows:
+    def mark(key, x, y):
+        for k, nr in enumerate(marks.get(key, [])):
+            cx = x - 0.2 * k
+            ax.add_patch(Circle((cx, y), 0.125, color=STATUS_COL[status[nr]], zorder=5))
+            ax.text(cx, y, str(nr), ha="center", va="center", fontsize=7.5, color="white", weight="bold", zorder=6)
+    # regulators, each centred on its loads
+    groups = {}
+    for key, g, *_ in rows:
+        groups.setdefault(g, []).append(ys[key])
+    regs = {"U21": ("U21 TPS7A4901", "10 V"), "U20": ("U20 LP5907", "3V0"), "U24": ("U24 LD39200", "3V3A"), "U25": ("U25 LD39200", "3V3D"),
+            "U39": ("U39 LP5907", "ADC 3V0"), "U23": ("U23 LD39200", "1V8"), "U22": ("U22 LD39200", "5 V"), "U17": ("U17 buck", "1.0 V")}
+    rx, ry = 4.05, {}
+    for g, yl in groups.items():
+        y = sum(yl) / len(yl)
+        ry[g] = y
+        box(rx, y, 1.75, 0.37, regs[g][0], regs[g][1] + (" (from U18)" if g in ("U20", "U24", "U25", "U39", "U23") else (" (from U19)" if g == "U22" else (" (from 12 V)" if g == "U21" else ""))), fs=8.2)
+    # sources
+    sx = 1.15
+    src = {"12": (ry["U21"], "12 V input", f"{R.J('survey.json')['rows']['node_12v']['worst']:.0f} mV p-p at U21 (31's case 2)"),
+           "U18": (sum(ry[g] for g in ("U20", "U24", "U25", "U39", "U23")) / 5, "U18 3.8 V buck", f"{sv['buck_3v8']['worst']:.2f} mV p-p"),
+           "U19": (ry["U22"], "U19 5.6 V buck", f"{sv['buck_5v6']['worst']:.2f} mV p-p"),
+           "U17": (ry["U17"] - 0.0, "U17 1.0 V buck", f"{sv['buck_1v0']['worst']:.2f} mV p-p")}
+    for k, (y, ttl, sub) in src.items():
+        box(sx, y, 2.0, 0.62, ttl, sub, fs=8.4)
+    arrow(sx + 1.0, src["12"][0], rx - 0.875, ry["U21"])
+    for g in ("U20", "U24", "U25", "U39", "U23"):
+        arrow(sx + 1.0, src["U18"][0], rx - 0.875, ry[g])
+    arrow(sx + 1.0, src["U19"][0], rx - 0.875, ry["U22"])
+    arrow(sx + 1.0, src["U17"][0], rx - 0.875, ry["U17"])
+    # loads and the record
+    lx = 7.45
+    for key, g, what, res in rows:
         y = ys[key]
-        src = 1.2
-        arrow(src + 0.95, 3.25, y if key != "tune" else 0.55)
-        box("r" + key, 4.15, y, 1.8, 0.62, reg.split(",")[0], reg.split(", ")[1])
-        arrow(5.05, 7.3, y)
-        box(key, 9.0, y, 3.3, 0.7, what, refs)
-        arrow(10.65, 11.2, y)
-    ax.text(11.35, ys["vco"], f"VCO: {F['vco_m_w']} dB", fontsize=8.6, va="center")
-    ax.text(11.35, ys["if"], f"IF amplifier: {F['ifamp_m_w']} dB", fontsize=8.6, va="center")
-    ax.text(11.35, ys["clk"], "dynamic figure unpublished", fontsize=8.6, va="center")
-    ax.text(11.35, ys["adc"], f"ADC: {F['adc_m_w']} dB", fontsize=8.6, va="center")
-    ax.text(11.35, ys["pa"], f"PA tone: {F['pa_step_m_w']} dB", fontsize=8.6, va="center")
-    ax.text(11.35, ys["tune"], f"Tune line: {F['tune_m_w']} dB", fontsize=8.6, va="center")
-    ax.text(0.1, 5.78, "Supply paths of the 2-RX board; worst-case margin under the reference floor at the antenna port on the right", fontsize=10, weight="bold", color=NAVY)
-    for i, (n, text) in enumerate(legend):
+        arrow(rx + 0.875, ry[g], lx - 1.725, y)
+        box(lx, y, 3.45, 0.31, what, "", fs=7.6)
+        ax.text(lx + 1.95, y, res, fontsize=7.6, va="center", color="#222222")
+        mark(key, lx + 1.78, y)
+    ax.text(0.1, 6.4, "Supply paths of the 2-RX board: worst case of the record, against the reference floor of %.1f dBm at the antenna port" % floor,
+            fontsize=10, weight="bold", color=NAVY)
+    for i, (nr, text) in enumerate(legend):
         cx = 0.3 + (i % 3) * 4.3
         cy = -0.55 - (i // 3) * 0.4
-        ax.add_patch(Circle((cx, cy), 0.12, color=STATUS_COL[status[n]]))
-        ax.text(cx, cy, str(n), ha="center", va="center", fontsize=8, color="white", weight="bold")
+        ax.add_patch(Circle((cx, cy), 0.12, color=STATUS_COL[status[nr]]))
+        ax.text(cx, cy, str(nr), ha="center", va="center", fontsize=8, color="white", weight="bold")
         ax.text(cx + 0.25, cy, text, va="center", fontsize=9, color="#333333")
     fig.tight_layout(pad=0.2)
     fig.savefig(BUILD / "supply_tree.png", dpi=170)
@@ -687,9 +825,11 @@ def tables():
 
 
 # --------------------------------------------------------------------------------------------- the deck
-CHECK_MARKS = {"b18": [], "rvco": [], "vco": ["vco"], "if": ["ifamp"], "clk": ["clock"], "adc": ["adc"], "pa": ["mixer", "patone", "fb4"], "tune": ["tune"]}
-LEGEND = [("tune", "Tune-line ripple"), ("adc", "ADC supply"), ("ifamp", "IF amplifier supply"), ("patone", "PA keying"), ("clock", "Clock supply"),
-          ("fb4", "FB4 resonance (information)")]
+CHECK_MARKS = {"tune": ["tune"], "vco": ["vco"], "gainblocks": ["gainblocks"], "lnas": ["lnas"], "pll_avdd": ["pllavdd"], "ifamp": ["ifamp"],
+               "clock": ["clock"], "ovdd": ["ovdd"], "adc": ["adc"], "u23": ["u23", "u51"], "vp": ["pllvp"], "mixer": ["mixer", "mixeram"],
+               "pa": ["pasupply", "patone", "u22top", "fb4"], "vccint": ["buck1v0"]}
+LEGEND = [("tune", "Tune-line ripple"), ("patone", "PA keying tone"), ("u22top", "Supply excursions at the PA step"), ("u23", "VCCAUX set point"),
+          ("u51", "U51 sense level"), ("ovdd", "OVDD of the converter"), ("clock", "Clock supply"), ("pllavdd", "PLL supplies"), ("pllvp", "PLL pump supply")]
 
 
 def system_hook(rows: dict, status: dict) -> None:
@@ -707,6 +847,7 @@ def main():
     facts()
     deep_facts()
     chart_tuneline()
+    chart_trace()
     deep_tables()
     chart_paths(), chart_sources(), chart_effects(), chart_loadstep(), chart_options()
     tables()

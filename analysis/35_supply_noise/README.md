@@ -17,8 +17,8 @@ Report: `reports/35_supply_noise.pdf`, deck `reports/35_supply_noise_ppt.pdf` (b
 ## Survey
 
 `coverage.yaml`: every part with a pin on a supply rail or on a bead-filtered branch of one (the 12 V input, the three bucks,
-the seven linear regulators, every bead, every supply-sensitive pin): 209 parts and 27 nets in 30 rows, the three DNP parts
-excluded; `survey: strict`. On 2026-12-13: simulated 4, behavioural 1, calculated 22, not evaluated 3; 11 flagged, each naming
+the seven linear regulators, every bead, every supply-sensitive pin): 209 parts and 27 nets in 31 rows, the five DNP parts
+(C104 on 1V8, C32 on 3V3A, C103 on 5 V, R10 and R69 on 3V3D) excluded; `survey: strict`. On 2026-12-13: simulated 4, behavioural 1, calculated 23, not evaluated 3; 12 flagged, each naming
 its finding or its deep dive. The survey's own models:
 
 - `survey.py`: every row of the survey, the effects searched on the effect over `data/corners.yaml` (`--show`, `--worst`,
@@ -39,9 +39,10 @@ Each flagged row of the survey has a deep dive (review.yaml evaluations dclevels
 adcsupply), with a second method, the uncertainty and options evaluated and not applied:
 
 - `tune_board.py` (LTspice): analysis 31's 12 V switching circuit (`analysis/31_power/sim/sv_board_12v.cir`, elements unchanged)
-  run once per case, the harmonics at U21's pin by FFT; and an independent nodal solve of the same ladder (`nodal()`), the second
+  run once per case (four: the converters out of phase, in phase, with the trace inductance, and with every converter at its maximum load), the harmonics at U21's pin by FFT; and an independent nodal solve of the same ladder (`nodal()`), the second
   method. Writes `sim/tune_board.json` (cache `build/cache/tune_board`).
-  `./run --sim-batch python3 -u analysis/35_supply_noise/tune_board.py` (`--check` compares, `--show` prints).
+  `./run --sim-batch python3 -u analysis/35_supply_noise/tune_board.py` (`--check` compares, `--show` prints; the JSON is written
+  to 12 significant digits so a rerun on another machine compares equal).
 - `deep_dives.py`: the tune-line chain per harmonic through U21, U7, its gain, the PLL loop's disturbance transfer (loop filter from
   the netlist, charge pump from the firmware's code and R1) and the range correlation, its worst searched over the clock frequency,
   ESR, capacitance and converter phase; the PA keying tone (LTspice FFT, analysis 31's buck loop as a scale); the IF amplifier (the
@@ -235,8 +236,11 @@ the PA tone and the buck's dip, the IF curve record, the ADC hold, the gain bloc
 
 ## Known gaps
 
-- The 12 V trace inductance is analysis 31's one assumed value (0.7 nH/mm); the tune line's headline uses it and a named case moves it
-  50 % (the resonance on a tone). The buck loop scale of the PA keying tone is a first estimate (the merged circuit is not simulated).
+- The 12 V trace inductance is analysis 31's one assumed value (0.7 nH/mm, probably high); the tune line's headline uses it and the
+  deep dive repeats the whole worst-case search for 0.10 to 0.90 nH/mm (figure and table). The number is not firm until the layout
+  review or a bench reading of the ripple at U21's input pin gives the real inductance. The tune line's loop numbers rest on the
+  firmware's PLL programming (cycle-slip reduction, charge-pump code 14, 40 MHz phase detector against the sheet's 32 MHz maximum),
+  handed to ana-06 to confirm. The buck loop scale of the PA keying tone is a first estimate (the merged circuit is not simulated).
 
 - The pushing figure of the VCO is a typical value at 5 V of the tune line with no minimum or maximum on the sheet (the worst case
   multiplies it by an assumed factor); the dynamic supply sensitivity of the TCXO and the clock buffer is not published; the closed-loop

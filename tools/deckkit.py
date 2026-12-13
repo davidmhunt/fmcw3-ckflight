@@ -87,7 +87,7 @@ checks[{id,item,requirement|tag,rule,gap_if{fact,below},root,title,finding,why,r
   options[{text,cost}],recommendation,status_note,how_extra,sources,bottom{title,dependents,number,consequence},rest{result,limit,margin}}],
 rest{title,dependents,number,consequence,note,sources}, decisions[{id,check,question,options[{text,cost,consequence}],
   recommendation,gate}], risks[{item,check,owner,closes}], backup[{key,title,table|figure,size,widths,max_h,note,sources}],
-reproduce[{head,cmd,why}]
+reproduce[{head,cmd,why}], bottom_title_short (true: shorten the bottom-line title words when six statuses do not fit one line)
 (the Survey section comes from coverage.yaml beside review.yaml: see tools/coverage.py SCHEMA; an evaluation's `rows`
 lists the survey rows it answers)"""
 SURVEY_PER = 6                       # rows per slide of the coverage table (seven columns at 12 pt; more is split again by the template)
@@ -669,6 +669,10 @@ class Builder:
             words[NOTYET] = "open"
             parts = [f"{v} {words[s]}{'s' if v != 1 and s in (GAP, DECIDE) else ''}" for s, v in counts.items() if v]
             btitle = "Bottom line: " + ", ".join(parts)
+        if len(btitle) > 53 and self.r.get("bottom_title_short"):         # review.yaml opts in; six statuses do not fit one line: the shortest words and no commas (the rows' status chips say them in full)
+            short = {GAP: "gap", ABOVE_REF: "over", MARGINAL: "near", NOTYET: "open", AT_REF: "at", BELOW_REF: "under"}
+            words.update({s: w for s, w in short.items() if s in words})
+            btitle = "Bottom line: " + " ".join(f"{v} {words[s]}{'s' if v != 1 and s in (GAP, DECIDE) else ''}" for s, v in counts.items() if v)
         common = {"layout": "outline", "heads": ["#", "Root cause and what depends on it", "Key number", "Status", "Consequence"],
                   "col_x": [0.3, 0.85, 6.1, 8.6, 10.5], "col_w": [0.45, 5.2, 2.4, 1.85, 2.7], "row_h": 0.82, "sources": self.r.get("bottom_sources", "")}
         pages = [rows[i:i + BOTTOM_PER_SLIDE] for i in range(0, len(rows), BOTTOM_PER_SLIDE)]

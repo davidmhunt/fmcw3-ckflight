@@ -393,7 +393,7 @@ findings:
   I12: {impact: possible, line: "Under overdrive the ADC inputs reach 3.47 V, 0.23 V over their maximum on 3V0"}
   I13: {impact: record, line: "OVDD of the ADC reaches 3.37 V against its 3.6 V maximum (6.5 % margin)"}
   I14: {impact: firmware, line: "The FIR keeps 16 of 32 bits: its rounding raises the as-built floor by 4 dB"}
-  P33: {impact: likely, line: "Buck tones on the tune line put a spur 84 dB over the floor at the worst case"}
+  P33: {impact: likely, line: "Buck tones on the tune line put a spur 91 dB above the floor (worst case)"}
   P34: {impact: possible, line: "Ripple at the ADC and IF amplifier supplies sits at the reference floor"}
   P35: {impact: record, line: "Clock sensitivity, the real PA step and the bead under current need the bench"}
   P36: {impact: possible, line: "The LD39200 regulators sit at the edge of their stable area with ceramics"}

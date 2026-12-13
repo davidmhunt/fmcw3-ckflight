@@ -37,7 +37,7 @@ def interp_db(points, f):
 
 
 # TPS7A4901 Fig. 18 p9 (10 nF curve), read: (Hz, dB); worst = 3 dB less rejection
-U21 = [(5e5, -43.0), (1e6, -34.0), (2e6, -29.0), (3e6, -23.7), (4e6, -19.7)]
+U21 = [(5e5, -43.0), (1e6, -34.0), (2e6, -29.0), (3e6, -23.7), (4e6, -19.7), (5e6, -15.5), (6.3e6, -8.0), (1e7, -1.5)]
 
 
 def loop_s(f, kv):
@@ -116,42 +116,166 @@ def test_loop_crossover_by_hand():
     assert DD["tune"]["loop"]["icp_a"] == pytest.approx(icp, rel=1e-6)
 
 
-def test_tune_worst_by_hand():
-    """The record's worst spur from the harmonic at U21's pin it names: U21 (Fig. 18, 3 dB less), U7 (18 dB at 1 MHz, -20 dB per
-    decade, 7 dB less), U7's gain, the loop's |S|, Kv, the small-index sideband beta |sin(pi f tau)| on the leakage (TX high less
-    the 40 dB isolation)."""
-    r = DD["tune"]["worst_row"]
-    f, v = r["f_hz"], r["v_u21_in_v"]
-    kv = 149.6e6 if r["corner"]["kv"] == "hi" else 108e6
+CIR12 = ROOT / "analysis" / "31_power" / "sim" / "sv_board_12v.cir"
+BUCKS = json.loads((ROOT / "analysis/31_power/sim/bucks.json").read_text())["rails"]
+DIVIDER = {"17": (68e3, 100e3, "1V0"), "18": (100e3, 18.7e3, "3V8"), "19": (100e3, 12e3, "5V6")}      # R32/R33, R34/R35, R36/R37 of the .cir
+RDS_DCR = 0.095 + 0.178                                                         # RDS(on) + inductor DCR of the .cir, ohm
+
+
+def board_values():
+    """The 12 V ladder's component values read from analysis 31's .cir text (written there; nothing of the analysis's solver)."""
+    import re
+    t = CIR12.read_text()
+    caps = {m.group(1): (m.group(2), float(m.group(3)), float(m.group(4))) for m in
+            re.finditer(r"^(C(?:60|61|62|70|71|89))\s+(\w+)\s+0\s+(\S+)\s+Rser=(\S+)", t, re.M)}
+    lens = {m.group(1): float(m.group(2)) for m in re.finditer(r"^Ltr(\d+)\s+\w+\s+\w+\s+\{ktr\*(\S+)\+1p\}", t, re.M)}
+    rin = float(re.search(r"^RinU21\s+n21\s+0\s+(\S+)", t, re.M).group(1))
+    return caps, lens, rin
+
+
+def ladder_v21(f, ktr, esr, cscale, inj):
+    """|V(n21)| (peak) for the node currents `inj` {'n17': A, ...} at frequency f: nodal solve of the five nodes n12 n17 n18 n19 n21
+    (numpy, written here): capacitors with ESR, trace inductances ktr [nH/mm] x length + 1 pH with 1 mohm, U21's input resistance."""
+    import numpy as np
+    caps, lens, rin = board_values()
+    nodes = ["n12", "n17", "n18", "n19", "n21"]
+    w = 2 * math.pi * f
+    Y = np.zeros((5, 5), complex)
+    for node, c, _rs in caps.values():
+        i = nodes.index(node)
+        Y[i, i] += 1 / (esr + 1 / (1j * w * c * cscale))
+    for a, b, k in (("n12", "n17", "17"), ("n17", "n18", "18"), ("n18", "n19", "19"), ("n19", "n21", "21")):
+        y = 1 / (1e-3 + 1j * w * (ktr * lens[k] + 1e-12))
+        i, j = nodes.index(a), nodes.index(b)
+        Y[i, i] += y
+        Y[j, j] += y
+        Y[i, j] -= y
+        Y[j, i] -= y
+    Y[4, 4] += 1 / rin
+    I = np.zeros(5, complex)
+    for n, a in inj.items():
+        I[nodes.index(n)] = a
+    return abs(np.linalg.solve(Y, I)[4])
+
+
+def pulse_harmonic(b, n, load):
+    """Peak (complex) amplitude of harmonic n of converter b's input-current pulse: height Io (analysis 31's load), duration D T,
+    D = (Vout + Io (RDS + DCR)) / 12 V; c_n = 2 Io (1 - exp(-j 2 pi n D)) / (j 2 pi n)."""
+    ra, rb, rail = DIVIDER[b]
+    vout = 0.6 * (1 + ra / rb)
+    io = BUCKS[rail]["load_a"][load]
+    d = (vout + io * RDS_DCR) / 12.0
+    return 2 * io * (1 - cmath.exp(-2j * math.pi * n * d)) / (2j * math.pi * n)
+
+
+def tune_chain(f, v, kv, worst):
+    """The chain from a harmonic at U21's pin to the spur, from datasheet constants written in this file (worst: 3 dB less U21
+    rejection, 7 dB less for U7 and not below 0 dB, TX high and the longest delay)."""
     s, g = loop_s(f, kv)
-    u7 = max(18.0 - 20 * math.log10(f / 1e6) - 7.0, 0.0)
-    vt = v * 10 ** ((interp_db(U21, f) + 3.0) / 20) * 10 ** (-u7 / 20) * g * s
+    u7 = 18.0 - 20 * math.log10(f / 1e6) - (7.0 if worst else 0.0)
+    if worst:
+        u7 = max(u7, 0.0)
+    vt = v * 10 ** ((interp_db(U21, f) + (3.0 if worst else 0.0)) / 20) * 10 ** (-u7 / 20) * g * s
     beta = kv * vt / f
-    tau = C34["leak_delay_ns"]["hi"] * 1e-9
-    assert 2 * beta * abs(math.sin(math.pi * f * tau)) < 0.2      # the beat's index is small: J1 / J0 = b / 2 within 0.1 dB
-    spur = CORNERS["tx_dbm"]["hi"] - C34["tx_rx_isolation_db"]["typ"] + 20 * math.log10(beta * abs(math.sin(math.pi * f * tau)))
-    assert DD["tune"]["worst"] == pytest.approx(spur, abs=0.2)
-    assert DD["tune"]["resonance_case"] >= DD["tune"]["worst"] >= DD["tune"]["typ"]
+    tau = C34["leak_delay_ns"]["hi" if worst else "typ"] * 1e-9
+    tx = CORNERS["tx_dbm"]["hi" if worst else "typ"]
+    return tx - 40.0 + 20 * math.log10(beta * abs(math.sin(math.pi * f * tau))), beta
 
 
-def test_tune_typical_by_hand():
-    r = DD["tune"]["typ_row"]
-    f, v = r["f_hz"], r["v_u21_in_v"]
-    s, g = loop_s(f, 108e6)
-    u7 = 18.0 - 20 * math.log10(f / 1e6)
-    beta = 108e6 * v * 10 ** (interp_db(U21, f) / 20) * 10 ** (-u7 / 20) * g * s / f
-    tau = C34["leak_delay_ns"]["typ"] * 1e-9
-    spur = CORNERS["tx_dbm"]["typ"] - 40.0 + 20 * math.log10(beta * abs(math.sin(math.pi * f * tau)))
-    assert DD["tune"]["typ"] == pytest.approx(spur, abs=0.2)
-    # the 10 ns named case: 20 log10(sin(pi f 10 ns) / sin(pi f 1 ns)), about 20 dB at 1.1 MHz
-    d = 20 * math.log10(math.sin(math.pi * f * C34["leak_delay_ns"]["hi"] * 1e-9) / math.sin(math.pi * f * tau))
-    assert DD["tune"]["typ_10ns"] - DD["tune"]["typ"] == pytest.approx(d, abs=0.3)
+def independent_worst(ktr, nharm=6, nf=11):
+    """The worst corner found by a search written here (fewer frequency steps than the analysis): clock frequency, ESR, capacitance,
+    one converter or all three in phase, load typical or maximum, Kv at both ends, harmonics 1 to 6."""
+    import itertools
+    fs = [CORNERS["fsw_hz"]["lo"] + i * (CORNERS["fsw_hz"]["hi"] - CORNERS["fsw_hz"]["lo"]) / (nf - 1) for i in range(nf)]
+    esrs = (CORNERS["esr_ohm"]["lo"], CORNERS["esr_ohm"]["typ"], CORNERS["esr_ohm"]["hi"])
+    best = (-1e9, None)
+    for fsw, esr, cs, only, load in itertools.product(fs, esrs, (0.85, 1.0, 1.15), ("17", "18", "19", None), ("typ", "max")):
+        for n in range(1, nharm + 1):
+            f = n * fsw
+            if only:
+                v = ladder_v21(f, ktr, esr, cs, {"n" + only: pulse_harmonic(only, n, load)})
+            else:
+                v = ladder_v21(f, ktr, esr, cs, {"n" + b: pulse_harmonic(b, n, load) for b in ("17", "18", "19")})
+            for kv in (108e6, 149.6e6):
+                sp, _ = tune_chain(f, v, kv, True)
+                if sp > best[0]:
+                    best = (sp, dict(f=f, v=v, fsw=fsw, esr=esr, cs=cs, only=only, load=load, kv=kv))
+    return best
+
+
+def test_tune_worst_found_by_an_independent_search():
+    """The headline: a nodal solve and a corner search written in this file (component values from analysis 31's .cir and rail
+    table, datasheet constants above) find the same worst corner and level as the record, within 0.3 dB; the corner is the clock at
+    the top of its range, every converter in phase at its maximum load."""
+    tr = CORNERS["trace_l_nh_per_mm"]["typ"]
+    sp, c = independent_worst(tr)
+    assert sp == pytest.approx(DD["tune"]["worst"], abs=0.3)
+    r = DD["tune"]["worst_row"]
+    assert c["only"] is None and c["load"] == "max" and r["corner"]["load"] == "max"
+    assert c["fsw"] == pytest.approx(r["corner"]["fsw_hz"]) and c["cs"] == r["corner"]["cscale"] and c["esr"] == r["corner"]["esr_ohm"]
+    assert c["v"] == pytest.approx(r["v_u21_in_v"], rel=0.01)
+
+
+def test_tune_typical_found_by_an_independent_solve():
+    """The typical: the largest of the three converters alone at typical load, ESR and capacitance typical, the clock at 1.1 MHz,
+    harmonics 1 to 6, every factor typical."""
+    best = (-1e9, None)
+    for b in ("17", "18", "19"):
+        for n in range(1, 7):
+            f = n * CORNERS["fsw_hz"]["typ"]
+            v = ladder_v21(f, CORNERS["trace_l_nh_per_mm"]["typ"], 0.005, 1.0, {"n" + b: pulse_harmonic(b, n, "typ")})      # 5 mohm: the .cir's Rser
+            sp, _ = tune_chain(f, v, 108e6, False)
+            if sp > best[0]:
+                best = (sp, (b, n))
+    assert best[0] == pytest.approx(DD["tune"]["typ"], abs=0.3)
+    assert DD["tune"]["typ_row"]["converter"] == "U" + best[1][0]
+
+
+def test_trace_sweep_matches_an_independent_search_at_its_ends():
+    """The sweep's two ends and its maximum from the search written here (within 0.3 dB, with the clock grid of 31 steps)."""
+    sw = DD["tune"]["trace_sweep"]
+    for ktr in (0.10, 0.90, sw["ktr_nh_per_mm"][sw["worst_dbm"].index(max(sw["worst_dbm"]))]):
+        i = min(range(len(sw["ktr_nh_per_mm"])), key=lambda j: abs(sw["ktr_nh_per_mm"][j] - ktr))
+        sp, _ = independent_worst(sw["ktr_nh_per_mm"][i], nf=31)
+        assert sp == pytest.approx(sw["worst_dbm"][i], abs=0.3), ktr
+    rng = DD["tune"]["trace_range"]
+    assert rng["hi_dbm"] == pytest.approx(max(sw["worst_dbm"])) and rng["lo_dbm"] == pytest.approx(min(sw["worst_dbm"]))
+    assert rng["min_over_floor_db"] > 0                                  # above the floor in every case
+
+
+def test_ladder_resonance_from_an_independent_sweep():
+    """Physics: the ladder's impedance at U21 (unit in-phase currents into n17, n18, n19) peaks where the trace inductances ring
+    against the capacitors. The highest local peak of a sweep written here is the record's resonance (within 3 %) and sits below
+    the switching tones (they are on its skirt, not on the peak)."""
+    fs = [2e5 * (5e6 / 2e5) ** (i / 1999) for i in range(2000)]
+    z = [ladder_v21(f, CORNERS["trace_l_nh_per_mm"]["typ"], CORNERS["esr_ohm"]["typ"], 1.0, {"n17": 1.0, "n18": 1.0, "n19": 1.0}) for f in fs]
+    peaks = [i for i in range(1, len(fs) - 1) if z[i] > z[i - 1] and z[i] > z[i + 1]]
+    f0 = fs[max(peaks, key=lambda i: z[i])]                       # the highest peak of the sweep
+    res = DD["tune"]["trace_range"]["resonance_at_headline_hz"]
+    assert res == pytest.approx(f0, rel=0.03)
+    assert res < CORNERS["fsw_hz"]["lo"]
+
+
+def test_load_raises_the_ripple():
+    """Physics: the input-current pulse's height is the load, so at the same corner the ripple scales with the load: the record's
+    search with the maximum loads is above the one with the loads at typical by at least the ratio of the smallest load increase."""
+    d = DD["tune"]
+    assert d["worst"] > d["worst_typ_load"] and d["load_effect_db"] == pytest.approx(d["worst"] - d["worst_typ_load"], abs=0.01)
+    assert d["load_a"]["17"]["max"] > d["load_a"]["17"]["typ"]
+    for b, rail in (("17", "1V0"), ("18", "3V8"), ("19", "5V6")):
+        assert d["load_a"][b]["typ"] == pytest.approx(BUCKS[rail]["load_a"]["typ"])
+        assert d["load_a"][b]["max"] == pytest.approx(BUCKS[rail]["load_a"]["max"])
 
 
 # ------------------------------------------------------------------------------------------------ PA keying tone (P35)
-def test_pa_tone_ltspice_equals_model():
-    """The FFT of the committed LTspice transient gives the model's tone within 0.1 dB (two solvers of one circuit)."""
-    assert abs(DD["pa_step"]["ltspice_vs_model_db"]) < 0.1
+def test_pa_tone_two_solvers_agree_consistency_check():
+    """A consistency check, not an independent derivation: the FFT of the committed LTspice transient gives the model's tone within
+    0.1 dB (two solvers of one circuit). The physics-derived tests of the tone are test_buck_dip_ratio_by_hand and the regulated
+    case: U22 regulating (no dropout) lowers the tone, and the dropout share is that difference."""
+    d = DD["pa_step"]
+    assert abs(d["ltspice_vs_model_db"]) < 0.1
+    assert d["worst"] > d["worst_regulated"]
+    assert d["dropout_share_db"] == pytest.approx(d["worst"] - d["worst_regulated"], abs=0.01)
 
 
 def test_buck_dip_ratio_by_hand():
@@ -173,24 +297,36 @@ def test_ifamp_record_by_hand():
     c = DD["ifamp"]["worst_corner"]
     row = next(r for r in eff["effects"]["ifamp"]["cases"][c["case"]]["rows"]
                if r["f_hz"] == c["f_hz"] and r["gain_corner"] == c["gain_corner"])
+    N_, nl_ = netlist()
+    gain = 1 + N_.ohms(nl_.comps["R30"]["value"]) / N_.ohms(nl_.comps["R28"]["value"])
+    assert gain == pytest.approx(11.0)                              # the noise gain from the netlist's R30 and R28
     shift = 5.0 + 20 * math.log10(215 / 150)
     psrr = interp_db(LT6232, row["f_hz"]) - shift
-    lvl = 20 * math.log10(row["v_ripple_v"] * 10 ** (-psrr / 20) * 11.0) + row["p_fs_dbm"]
+    lvl = 20 * math.log10(row["v_ripple_v"] * 10 ** (-psrr / 20) * gain) + row["p_fs_dbm"]
     assert DD["ifamp"]["worst"] == pytest.approx(lvl, abs=0.05)
     assert DD["ifamp"]["uncertainty_db"] > 10                       # the vendor model's leg is over 10 dB above the curve's at the tone
 
 
-def test_adc_held_by_hand():
-    """With U39's last reading (-11.7 dB at 4.4 MHz, Fig. 5-20 p10, 1.5 dB less) held at the fifth harmonic instead of none."""
+def test_adc_held_is_the_graph_end_not_a_better_figure():
+    """Consistency check with the datasheet constants written here, and the direction of the uncertainty: holding U39's last
+    reading (11.7 dB) credits rejection, so the level can only be lower than the record's, by the stated uncertainty.
+    With U39's last reading (-11.7 dB at 4.4 MHz, Fig. 5-20 p10, 1.5 dB less) held at the fifth harmonic instead of none."""
     d = DD["adc_supply"]
     assert d["worst_held"] == pytest.approx(d["worst"] - 11.7 + 1.5, abs=0.01)
     assert d["corner"]["f_hz"] == pytest.approx(5 * 1.25e6)
+    assert d["worst_held"] < d["worst"] and d["uncertainty_db"] == pytest.approx(d["worst"] - d["worst_held"], abs=0.01)
 
 
 # ------------------------------------------------------------------------------------------------ gain blocks
-def test_gain_block_floor_sensitivity_by_hand():
-    """AM moves dB for dB with the sensitivity: the level is on the floor at 0.56 x 10^((floor - worst) / 20) dB/V."""
+def test_gain_block_sensitivity_from_the_datasheet_curve_and_the_isolation():
+    """Datasheet constant written here: TRF37A73 Fig. 1 p6 gives 0.25 dB at most over 0.45 V, 0.56 dB per volt. An AM spur moves dB
+    for dB with the sensitivity (the level is on the floor at 0.56 x 10^((floor - worst) / 20) dB/V, a consistency check on the
+    record) and dB for dB with the isolation: at 30 dB it is 10 dB above the 40 dB figure."""
     d = DD["gain_blocks"]
+    assert round(0.25 / 0.45, 2) == 0.56
+    assert d["worst_iso_low"] == pytest.approx(d["worst"] + 10.0, abs=1e-6)
+    assert d["worst_iso_low"] > d["lim"]                                  # above the floor at 30 dB, beyond the uncertainty
+    assert d["worst_iso_low"] - d["lim"] > d["uncertainty_db"]
     assert d["sensitivity_on_floor_db_per_v"] == pytest.approx(0.56 * 10 ** ((d["lim"] - d["worst"]) / 20), rel=1e-6)
     assert d["level_by_sensitivity"]["0.56"] == pytest.approx(d["worst"], abs=0.01)
 
@@ -231,10 +367,45 @@ def test_new_corner_rows_equal_the_code():
     tb, dd = mods["tune_board"], mods["deep_dives"]
     c = CORNERS
     assert c["trace_l_nh_per_mm"]["typ"] == tb.params(tb.base_text())["ktr"][1]
-    assert c["trace_l_nh_per_mm"]["named_case"] == pytest.approx([0.5 * c["trace_l_nh_per_mm"]["typ"], 1.5 * c["trace_l_nh_per_mm"]["typ"]])
+    assert (c["trace_l_nh_per_mm"]["lo"], c["trace_l_nh_per_mm"]["hi"], c["trace_l_nh_per_mm"]["sweep_step"]) == (0.10, 0.90, 0.05)
+    assert list(dd.SWEEP_KTR) == pytest.approx([c["trace_l_nh_per_mm"]["lo"] + i * c["trace_l_nh_per_mm"]["sweep_step"] for i in range(17)])
+    rails = json.loads((ROOT / "analysis/31_power/sim/bucks.json").read_text())["rails"]
+    for k, r in (("buck_load_1v0_a", "1V0"), ("buck_load_3v8_a", "3V8"), ("buck_load_5v6_a", "5V6")):
+        assert (c[k]["typ"], c[k]["hi"]) == pytest.approx((rails[r]["load_a"]["typ"], rails[r]["load_a"]["max"]))
     assert c["pll_icp_ma"]["typ"] == pytest.approx(DD["tune"]["loop"]["icp_a"] * 1e3, abs=1e-3)
     assert c["pll_pfd_hz"]["typ"] == dd.F_PFD
     assert c["loop_model_unc_db"]["hi"] == dd.LOOP_UNC_DB
     for k in ("sky65404_db_per_v", "hmc431_am_db_per_v", "fpga_iload_ma", "tlv172_psrr_shift_db", "kv_mhz_per_v", "tqp5525_db_per_v",
               "leak_delay_ns", "tx_rx_isolation_db"):
         assert "assumed" in c[k], k                       # each assumption is named in the table with where it comes from
+
+
+# ------------------------------------------------------------------------------------------------ survey and deck agree
+def test_deck_bottom_line_counts_equal_coverage_counts():
+    """The deck's bottom-line title counts are the survey's (coverage.yaml) status counts: every row of coverage has a bottom-line row
+    of its own, and the dependents of a Gap row are not rows of other statuses."""
+    import re
+    facts = json.loads((A / "build" / "facts.json").read_text())
+    f = lambda k: int(facts[k]["value"] if isinstance(facts[k], dict) else facts[k])
+    deck = yaml.safe_load((A / "deck.yaml").read_text())["slides"]
+    title = next(s["title"] for s in deck if s.get("title", "").startswith("Bottom line:"))
+    got = {m.group(2): int(m.group(1)) for m in re.finditer(r"(\d+) (gaps?|above|over|marginal|near|open|at|below|under)", title)}
+    want = {"gaps": f("survey_gap"), "above": f("survey_above_reference_floor"), "marginal": f("survey_marginal"),
+            "open": f("survey_not_checked_yet"), "at": f("survey_at_reference_floor"), "below": f("survey_below_reference_floor")}
+    same = {"gap": "gaps", "gaps": "gaps", "over": "above", "near": "marginal", "under": "below"}          # the short words of a long title
+    got = {same.get(k, k): v for k, v in got.items()}
+    assert got == {k: v for k, v in want.items() if v}
+    rows = [r for s in deck if s.get("layout") == "outline" and s.get("title", "").startswith("Bottom line") for r in s["rows"]]
+    gap_rows = [r for r in rows if r["change"] == "Gap"]
+    assert len(gap_rows) == want["gaps"]
+    for r in gap_rows:                                   # a Gap's dependents are of its own root (never a Marginal row)
+        assert "U51" not in r["why"] and "OVDD" not in r["why"]
+
+
+def test_dnp_exclusion_count_in_the_readme_is_the_tools():
+    """README and coverage.yaml name five excluded DNP parts; the survey excludes exactly those."""
+    text = (A / "README.md").read_text()
+    assert "the five DNP parts" in text
+    facts = json.loads((A / "build" / "facts.json").read_text())
+    n = facts["survey_excluded"]
+    assert int(n["value"] if isinstance(n, dict) else n) == 5

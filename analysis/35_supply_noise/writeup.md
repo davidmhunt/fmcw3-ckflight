@@ -61,39 +61,45 @@ Not evaluated, each with the reason and the reading that would close it:
 
 # 1. Summary
 
-**The answer.** Two results are above the reference floor at the worst case:
+**The answer.** The survey's statuses are the bottom line: {{fact:survey_gap}} gaps, {{fact:survey_above_reference_floor}}
+above the reference floor, {{fact:survey_marginal}} marginal, {{fact:survey_not_checked_yet}} not checked yet,
+{{fact:survey_at_reference_floor}} at the floor and {{fact:survey_below_reference_floor}} below it (section 4 lists them).
 
-- the tune line, now {{fact:dd_tune_m}} dB above it;
-- the PA keying tone, {{fact:dd_pa_m}} dB above it.
+- Above the floor: the tune line, {{fact:dd_tune_m}} dB above it at the 40 dB placeholder isolation, and the PA keying
+  tone, {{fact:dd_pa_m}} dB above it.
+- At the floor, inside the uncertainty: the IF amplifier supply, the ADC supply and the gain blocks' AM (the gain
+  blocks at 30 dB isolation are above it).
+- Gaps: VCCAUX sits over the FPGA's maximum because of U23's set point, not because of noise; the supply pins at the PA
+  step (U22 input, the PA supply, the mixer supply) leave their recommended ranges.
+- Marginal: U51 and OVDD are inside their limits but under the survey's 10 % rule.
+- Not checked yet: the clock and the two PLL supplies (PLL analog and digital, and the charge pump), which cannot be
+  judged on published data.
+- Below the floor: the VCO supply, the PA's own supply, the LNAs, the mixer's gain change and the mixer pull-ups.
 
-Three are at the floor, within their uncertainty: the IF amplifier supply, the ADC supply and the gain blocks' AM.
-VCCAUX sits over the FPGA's maximum because of U23's set point, not because of noise. U51 and OVDD are inside their
-limits but under the survey's 10 % rule. The supply pins at the PA step leave their recommended ranges. The VCO supply,
-the PA's own supply, the LNAs and the mixer are below the floor. The clock and the PLL supplies cannot be judged on
-published data. Nothing under `kicad/` was changed. A change a check wants is a row of `docs/findings.md`, with its
-options.
+Nothing under `kicad/` was changed. A change a check wants is a row of `docs/findings.md`, with its options.
 
 **Tune line (P33).** This is the largest result, and the audit moved it. The ripple at U21's pin now comes from
-analysis 31's 12 V switching circuit, run in LTspice. In its case 2 the {{fact:tb_pp2}} mV peak to peak is mostly the
-fundamental, {{fact:tb_h1_2}} mV peak. The trace inductance resonates with the node's capacitors near the switching
-frequency, which adds {{fact:tb_gain_db}} dB over one node. An independent nodal solve of the same ladder agrees within
+analysis 31's 12 V switching circuit, run in LTspice. With the converters in phase the {{fact:tb_pp2}} mV peak to peak is
+mostly the fundamental, {{fact:tb_h1_2}} mV peak. The 12 V ladder resonates at {{fact:dd_ladder_res}} MHz and the
+switching tones sit on the skirt of that resonance, which adds {{fact:tb_gain_db}} dB over one node. An independent nodal solve of the same ladder agrees within
 {{fact:tb_agree}} dB.
 
-The PLL loop amplifies tune-line ripple at the tones: by {{fact:dd_loop_s_typ}} dB at the typical tone and by
-{{fact:dd_loop_s_hi}} dB at most. The crossover is {{fact:dd_loop_fc}} kHz with a phase margin of {{fact:dd_loop_pm}}
+The PLL loop amplifies tune-line ripple near its crossover: by {{fact:dd_loop_s_typ}} dB at the 1.1 MHz fundamental
+({{fact:dd_loop_s_hi}} dB at most) and by {{fact:dd_loop_s_22}} dB at the 2.2 MHz harmonic, which sets the typical result. The crossover is {{fact:dd_loop_fc}} kHz with a phase margin of {{fact:dd_loop_pm}}
 degrees, so "the loop is not credited" was not conservative.
 
-The spur is {{fact:dd_tune_w}} dBm at the worst case, with an uncertainty of {{fact:dd_tune_unc}} dB, and
-{{fact:dd_tune_typ}} dBm typical. The earlier figures were:
+The spur is {{fact:dd_tune_w}} dBm at the worst case at the 40 dB placeholder isolation ({{fact:dd_tune_iso30}} dBm at
+30 dB), and {{fact:dd_tune_typ}} dBm typical. This is the headline at analysis 31's assumed trace inductance of
+{{fact:dd_ktr}} nH/mm, with the converters at their maximum load. The uncertainty is +-{{fact:dd_tune_unc}} dB without the
+trace-inductance term and -{{fact:dd_tune_unc_down}} / +{{fact:dd_tune_unc_up}} dB with it. The earlier figures were:
 
 - {{fact:dd_tune_old_w}} dBm from the nodal model with no trace inductance;
 - {{fact:dd_tune_pp}} dBm from the peak to peak taken as one sine.
 
-Both understated. Two named cases sit beside the headline:
-
-- with the trace inductance moved 50 % (an assumed range), the resonance lands on a tone and the spur is
-  {{fact:dd_tune_res}} dBm;
-- at 30 dB isolation the worst case is {{fact:dd_tune_iso30}} dBm.
+Both understated, and so did the first deep-dive figure of {{fact:dd_tune_load_old}} dBm, which held the converters at
+their typical load. Over 0.10 to 0.90 nH/mm of trace the worst case runs from {{fact:dd_trace_lo}} to
+{{fact:dd_trace_hi}} dBm, above the floor in every case. The inductance must come from the layout review or from a bench
+reading of the ripple at U21's input pin before the number is firm.
 
 Two options were evaluated and not applied:
 
@@ -204,17 +210,34 @@ edge. The third harmonic folds to 1.7 MHz, inside the band. No credit is taken f
 - the converters in phase;
 - Kv high, the longest delay and TX high.
 
+The search also covers the converters' load (typical and maximum, from analysis 31's rail table) and harmonics 1 to 6.
 The result is {{fact:dd_tune_vin_w}} mV at {{fact:dd_tune_f_w}} MHz at U21's pin, {{fact:dd_tune_vt_w}} mV on the tune
-line, an index of {{fact:dd_tune_beta_w}}, and {{fact:dd_tune_w}} dBm. LTspice's own case 2 through the same chain gives
-{{fact:dd_tune_lt2}} dBm. The uncertainty, {{fact:dd_tune_unc}} dB, is the root-sum-square of four terms: the two curve
-readings, the tuning gain and the loop model.
+line, an index of {{fact:dd_tune_beta_w}}, and {{fact:dd_tune_w}} dBm. LTspice through the same chain gives
+{{fact:dd_tune_lt2}} dBm (its case with typical loads) and {{fact:dd_tune_lt4}} dBm (maximum loads). The uncertainty
+without the trace-inductance term, +-{{fact:dd_tune_unc}} dB, is the root-sum-square of four terms: the two curve
+readings, the tuning gain and the loop model. The trace-inductance term is separate: the sweep puts the worst case
+{{fact:dd_trace_below}} dB below to {{fact:dd_trace_above}} dB above the headline, so the uncertainty with it is
+-{{fact:dd_tune_unc_down}} and +{{fact:dd_tune_unc_up}} dB.
 
 The typical value is the largest single converter at analysis 31's values. It is the second harmonic,
 {{fact:dd_tune_typ}} dBm ({{fact:dd_tune_10ns}} dBm at the 10 ns delay).
 
-The trace inductance is analysis 31's one assumed value. Moving it 50 % puts the resonance on a tone, and the spur rises
-to {{fact:dd_tune_res}} dBm (index {{fact:dd_tune_res_beta}}). That is a named case, not the headline. The layout review
-sets the real inductance.
+The trace inductance is analysis 31's one assumed value, {{fact:dd_ktr}} nH/mm, and probably high because the 12 V net is
+mostly copper zones. The 12 V ladder resonates at {{fact:dd_ladder_res}} MHz at that value, and the switching tones sit
+on the skirt of the resonance. The sweep from 0.10 to 0.90 nH/mm (every 0.05 nH/mm; figure and table below) runs from
+{{fact:dd_trace_lo}} dBm at {{fact:dd_trace_lo_at}} nH/mm to {{fact:dd_trace_hi}} dBm at {{fact:dd_trace_hi_at}} nH/mm.
+The typical result runs from {{fact:dd_trace_typ_lo}} to {{fact:dd_trace_typ_hi}} dBm, {{fact:dd_trace_typ_over_min}} dB
+above the floor at its lowest. The layout review or a bench reading sets the real inductance.
+
+![The tune-line spur against the trace inductance](build/m_tune_trace.png)
+
+{{table:dd_trace.csv}}
+
+**The PLL as the firmware programs it.** The firmware turns cycle-slip reduction on with charge-pump code
+{{fact:dd_icp_code}}, no reference divide-by-2 and a {{fact:dd_pfd_mhz}} MHz phase detector. The ADF4158 sheet gives
+{{fact:dd_pfd_max_mhz}} MHz as the maximum and asks cycle-slip reduction for the minimum charge-pump current and a duty
+cycle of 45 to 55 %. The loop numbers above are conditional on the firmware as built; this is handed to ana-06 and is
+to be confirmed there.
 
 **Options (not applied).** Each is a schematic change and the user's choice:
 
@@ -271,8 +294,8 @@ and {{fact:dd_adc_typ}} dBm typical, with no rejection credited for the converte
 times past the last reading of its graph.
 
 With the last reading ({{fact:dd_adc_hold_db}} dB at {{fact:dd_adc_hold_f}} MHz) held instead, the level is
-{{fact:dd_adc_held}} dBm, {{fact:dd_adc_held_m}} dB under the floor. The {{fact:dd_adc_unc}} dB difference is the
-uncertainty.
+{{fact:dd_adc_held}} dBm, {{fact:dd_adc_held_m}} dB under the floor. The difference is the uncertainty,
+-{{fact:dd_adc_unc}} dB (the level could be that much lower).
 
 # 3. Method
 
@@ -340,35 +363,38 @@ far from the buck tones, and the schematic's original part does the same.
 
 # 4. Bottom line, decisions and risks
 
-This list agrees with the survey's statuses.
+This list agrees with `coverage.yaml`, the survey's statuses (the deck's bottom line is built from the same rows).
 
-**Above the reference floor**
+**Gap ({{fact:survey_gap}})**
 
-- Tune line: {{fact:dd_tune_w}} dBm (P33).
-- PA keying tone: {{fact:dd_pa_w}} dBm (P35).
-
-**At the floor, within the uncertainty**
-
-- IF amplifier supply (P34).
-- ADC supply (P34).
-- Gain blocks' AM (P42).
-
-**Gap**
-
+- The supply pins at the PA step: U22 input, the PA supply and the mixer supply (P35).
 - VCCAUX at {{fact:dd_u23_total}} V, from the set point (P16).
 
-**Marginal**
+**Above the reference floor ({{fact:survey_above_reference_floor}})**
+
+- Tune line: {{fact:dd_tune_w}} dBm at the 40 dB placeholder isolation ({{fact:dd_tune_iso30}} dBm at 30 dB), and
+  {{fact:dd_trace_lo}} to {{fact:dd_trace_hi}} dBm over 0.10 to 0.90 nH/mm of trace (P33).
+- PA keying tone: {{fact:dd_pa_w}} dBm (P35).
+
+**Marginal ({{fact:survey_marginal}})**
 
 - U51 sense, {{fact:dd_u51_m}} mV (P26).
 - OVDD, {{fact:dd_ovdd_m}} mV (I13).
 
-**Outside the recommended range at the PA step**
+**Not checked yet ({{fact:survey_not_checked_yet}})**
 
-- U22 input, the PA supply and the mixer supply (P35).
+- The PLL analog and digital supply, the PLL charge-pump supply and the clock (P35, P5).
 
-**Not checked yet**
+**At the floor ({{fact:survey_at_reference_floor}})**
 
-- The PLL supplies and the clock (P35, P5).
+- IF amplifier supply, uncertainty +{{fact:dd_if_unc}} dB (P34).
+- ADC supply, uncertainty -{{fact:dd_adc_unc}} dB (P34).
+- Gain blocks' AM at the 40 dB placeholder isolation, uncertainty -{{fact:dd_gb_unc}} dB; at 30 dB isolation
+  {{fact:dd_gb_iso30}} dBm, {{fact:dd_gb_iso30_over}} dB above the floor (P42).
+
+**Below the reference floor ({{fact:survey_below_reference_floor}})**
+
+- The VCO supply, the PA's own supply, the LNAs, the mixer's gain change and the mixer pull-ups.
 
 **Decisions (yours)**
 
@@ -379,7 +405,12 @@ This list agrees with the survey's statuses.
 
 **Risks**
 
-- The tune-line headline rests on analysis 31's assumed trace inductance. The verdict does not depend on it.
+- The tune-line headline rests on analysis 31's assumed trace inductance. Over 0.10 to 0.90 nH/mm it moves
+  {{fact:dd_trace_below}} dB down to {{fact:dd_trace_above}} dB up and stays above the floor, but the number is not firm
+  until the layout review or a bench reading of the ripple at U21's input pin gives the real inductance.
+- The loop numbers of the tune line rest on the firmware's PLL programming (cycle-slip reduction, charge-pump code
+  {{fact:dd_icp_code}}, {{fact:dd_pfd_mhz}} MHz phase detector against the sheet's {{fact:dd_pfd_max_mhz}} MHz maximum): to
+  be confirmed in ana-06.
 - Every leakage spur rests on the 40 dB isolation.
 - Two sensitivities are assumed: the gain blocks' (one curve reading) and the LNAs'.
 - The PA keying tone may rise by up to {{fact:dd_pa_unc}} dB with the buck's real loop.

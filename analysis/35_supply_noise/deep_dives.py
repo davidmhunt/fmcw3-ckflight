@@ -8,18 +8,21 @@ sim/if_supply.json, sim/survey.json, sim/paths.json, the corner table data/corne
 isolation from analysis 34's table), the netlist (the PLL loop filter, U7's gain, RSET), analysis 31's buck step circuit results
 (sim/survey_ltspice.json sv_buck_u19_step) and rail table, and the RF figures of record (analysis/34_if_adc/rf_inputs.py).
 
-tune (row tune, finding P33).  The 12 V node with the board's trace inductance (analysis 31's circuit) resonates near the buck
-    frequency; the ripple at U21's pin is a sum of harmonics of the switching frequency. Per harmonic n: the amplitude at U21's pin
+tune (row tune, finding P33).  The 12 V node with the board's trace inductance (analysis 31's circuit) resonates at about 0.68 MHz
+    (at 0.7 nH/mm), the switching tones sit on its skirt; the ripple at U21's pin is a sum of harmonics of the switching frequency. Per harmonic n: the amplitude at U21's pin
     (the nodal solve of the ladder, checked against LTspice case by case), U21's rejection (Fig. 18 p9), U7's rejection (Fig. 6 p11,
     -20 dB per decade above 1 MHz), U7's gain 1 + R6 / R5, the PLL loop's disturbance transfer |S(f)| = |1 / (1 + G)| (a linear
     behavioural loop: charge pump current from RSET and the firmware's code, the loop filter C14, C10, R4 of the netlist, N from the
     PFD and the VCO frequency, the tuning gain; U7's closed-loop pole), the tuning gain Kv, then the FM sideband of the leakage beat
     (range correlation 2 sin(pi f tau)) at the antenna port. Typical: the largest single converter (free-running clocks give separate
-    lines), analysis 31's trace inductance and capacitors, 1.1 MHz, every factor typical. Worst: searched over the trace inductance
-    (placeholder, +-50 %), the clock frequency (0.95 to 1.25 MHz), the capacitors' ESR and value, the three converters in phase on
-    one frequency (they drift through it), U21 and U7 at their low rejection, Kv at both ends (it moves the loop too), the delay and the
-    TX power at their worst. Both earlier figures are kept beside it (the nodal model without trace inductance; the survey's
-    peak-to-peak conversion).
+    lines), analysis 31's trace inductance, capacitors and typical loads, every factor typical. Worst (the headline): at analysis 31's
+    0.7 nH/mm (a labelled assumption), searched over the clock frequency (0.95 to 1.25 MHz, 10 kHz steps), the capacitors' ESR and
+    value, the three converters' loads (typical and maximum, analysis 31's bucks.json), the three converters in phase on one frequency
+    (they drift through it) or one alone, six harmonics, U21 and U7 at their low rejection, Kv at both ends (it moves the loop too),
+    the delay and the TX power at their worst. The same search is repeated for every trace inductance 0.10 to 0.90 nH/mm in 0.05
+    steps (trace_sweep, trace_range): the range is stated beside the headline and added to its uncertainty. Earlier figures are kept
+    beside it (the nodal model without trace inductance; the survey's peak-to-peak conversion; the stage-2 search with the loads at
+    typical).
 pa_step (row pa_step, P35).  The chirp-rate tone: loadstep.py's harmonics against the FFT of the committed LTspice transient
     (sim/loadstep_sim.json) through the same IF referral; the buck's response by analysis 31's averaged current-mode loop of U19
     against loadstep.py's eight-cycle lag (the dip per ampere of each, the ratio as the sensitivity of the tone).
@@ -58,6 +61,7 @@ ADF = "adi-adf4158-datasheet"
 ICP_CODE = 14                    # runs/fnd-01/fw .../FMCW3_App/src/helloworld.c line 601 (R2 [27:24] = 14), fw commit cb7f097
 ICP_TABLE_MA = [0.31, 0.63, 0.94, 1.25, 1.57, 1.88, 2.19, 2.5, 2.81, 3.13, 3.44, 3.75, 4.06, 4.38, 4.69, 5.0]   # adi-adf4158 p18, RSET 5.1k
 ICP_RSET_REF = 5100.0            # adi-adf4158 p8: ICPmax = 25.5 / RSET
+PFD_MAX_SHEET = 32e6             # adi-adf4158-datasheet p4 Table 1 and p25: the phase-detector frequency is at most 32 MHz
 F_PFD = 40e6                     # docs/firmware-asbuilt.md (PFD 40 MHz, helloworld.c lines 107-108)
 F_VCO = 5.8e9                    # the band centre of the as-built chirp
 TLV172_GBW = 10e6                # ti-tlv172-datasheet p9 (typical); U7's closed-loop pole at GBW / gain
@@ -117,7 +121,14 @@ class Loop:
 
 
 # ---- tune ----------------------------------------------------------------------------------------------------------------------
+LOADS = ("typ", "max")                                   # every converter at analysis 31's typical or maximum load current (bucks.json load_a)
+SWEEP_KTR = [round(0.10 + 0.05 * i, 2) for i in range(17)]    # nH/mm: the trace-inductance sweep, 0.10 to 0.90 (the headline's 0.7 is a point of it)
+NH = 6                                                   # harmonics searched (to 7.5 MHz: at a low trace inductance the fourth lands on the ladder's resonance)
+N_FSW = 31                                               # clock frequencies searched, 0.95 to 1.25 MHz in 10 kHz steps (a resonance is a narrow peak)
+
+
 def tune_dive(cx, nl):
+    import functools
     E = own("effects")
     P = own("paths")
     SV = own("survey")
@@ -129,10 +140,15 @@ def tune_dive(cx, nl):
     kv = {e: cf["kv_mhz_per_v"][e] * 1e6 for e in ("typ", "hi")}
     delays = cx.delays
 
-    def chain(f, v21, u21="typ", u7="typ", k="typ", tau="typ", tx="typ", iso=None):
+    @functools.lru_cache(maxsize=None)
+    def at_f(f, u21, u7, k):
+        """The factors of the chain that depend on the tone's frequency only (U21's rejection, U7's rejection, the loop's |S|)."""
         g21 = float(P.psrr_gain(P.psrr_points("U21", u21), [f])[0])
         u7db = E.interp_log(E.TLV_PSRR, f, tail_db_per_dec=20.0) - cf["tlv172_psrr_shift_db"][u7]
-        s = float(loop.S(f, kv[k]))
+        return g21, u7db, float(loop.S(f, kv[k]))
+
+    def chain(f, v21, u21="typ", u7="typ", k="typ", tau="typ", tx="typ", iso=None):
+        g21, u7db, s = at_f(f, u21, u7, k)
         vt = v21 * g21 * 10 ** (-max(u7db, 0.0) / 20) * loop.g * s
         beta = kv[k] * vt / f
         spur = cx.leak(tx, iso) + SV.fm_sideband_db(beta, f, delays[tau])
@@ -145,70 +161,102 @@ def tune_dive(cx, nl):
         lt, nd = rec["nodes"]["V(n21)"]["amp_v"], rec["nodal"]["n21_amp_v"]
         agree[c] = {"pp_mv": rec["nodes"]["V(n21)"]["pp_v"] * 1e3, "h_mv_ltspice": [x * 1e3 for x in lt[:5]], "h_mv_nodal": [x * 1e3 for x in nd[:5]],
                     "diff_db_h1_h3": [20 * math.log10(nd[i] / lt[i]) for i in range(3)]}
-    # LTspice case 2 (analysis 31's values, clocks in phase) through the typical and the worst chains
-    c2 = tb["cases"]["2"]["nodes"]["V(n21)"]
-    case2 = {}
-    for lab, kw in (("typ_chain", {}), ("worst_chain", dict(u21="worst", u7="hi", k="hi", tau="hi", tx="high"))):
-        rows = [chain(f, v, **kw) for f, v in zip(c2["f_hz"][:6], c2["amp_v"][:6])]
-        case2[lab] = {"rows": rows, "worst": max(rows, key=lambda r: r["spur_dbm"])}
-    # typical: analysis 31's ladder, the largest single converter at 1.1 MHz, every factor typical
-    typ_rows = []
-    for b in ("17", "18", "19"):
-        nd = TB.nodal(2, p, only=b, nharm=5)
-        typ_rows += [dict(chain(f, v), converter="U" + b) for f, v in zip(nd["f_hz"], nd["n21_amp_v"])]
-    typ = max(typ_rows, key=lambda r: r["spur_dbm"])
+    # LTspice cases 2 and 4 (analysis 31's values, clocks in phase; case 4 at the maximum loads) through the worst chain
+    case_lt = {}
+    for cname, c in (("case2_ltspice", "2"), ("case4_ltspice", "4")):
+        cn = tb["cases"][c]["nodes"]["V(n21)"]
+        res = {}
+        for lab, kw in (("typ_chain", {}), ("worst_chain", dict(u21="worst", u7="hi", k="hi", tau="hi", tx="high"))):
+            rows = [chain(f, v, **kw) for f, v in zip(cn["f_hz"][:6], cn["amp_v"][:6])]
+            res[lab] = {"rows": rows, "worst": max(rows, key=lambda r: r["spur_dbm"])}
+        case_lt[cname] = res
+    # typical: analysis 31's ladder, the largest single converter, typical loads, every factor typical
+    def typical(ktr):
+        rows = []
+        for b in ("17", "18", "19"):
+            nd = TB.nodal(2, p, ktr=ktr, only=b, nharm=NH)
+            rows += [dict(chain(f, v), converter="U" + b) for f, v in zip(nd["f_hz"], nd["n21_amp_v"])]
+        return max(rows, key=lambda r: r["spur_dbm"]), rows
+    typ, typ_rows = typical(p["ktr"][1])
     typ_10ns = max((dict(chain(r["f_hz"], r["v_u21_in_v"], tau="hi"), converter=r["converter"]) for r in typ_rows), key=lambda r: r["spur_dbm"])
-    # worst: the network corners searched, the chain's monotonic factors at their worst, Kv at both ends
-    grid = dict(ktr=(0.5 * p["ktr"][1], p["ktr"][1], 1.5 * p["ktr"][1]), fsw=tuple(np.linspace(cf["fsw_hz"]["lo"], cf["fsw_hz"]["hi"], 13)),
-                esr=(cf["esr_ohm"]["lo"], cf["esr_ohm"]["typ"], cf["esr_ohm"]["hi"]), cscale=(0.85, 1.0, 1.15), only=("17", "18", "19", None))
-    best = None
-    for ktr, fsw, esr, cs, only in itertools.product(*grid.values()):
-        nd = TB.nodal(2, p, ktr=ktr, period=1 / fsw, esr=esr, cscale=cs, only=only, nharm=3)
-        for f, v in zip(nd["f_hz"], nd["n21_amp_v"]):
-            for k in ("typ", "hi"):
-                r = chain(f, v, u21="worst", u7="hi", k=k, tau="hi", tx="high")
-                if best is None or r["spur_dbm"] > best["spur_dbm"]:
-                    best = dict(r, corner=dict(ktr_nh_per_mm=ktr, fsw_hz=fsw, esr_ohm=esr, cscale=cs, converters="all in phase" if only is None else "U" + only, kv=k))
-    worst = best
-    # the worst at 31's own trace inductance (the placeholder's typical) for the split of the spread
-    w_at31 = None
-    for fsw, esr, cs, only in itertools.product(grid["fsw"], grid["esr"], grid["cscale"], grid["only"]):
-        nd = TB.nodal(2, p, period=1 / fsw, esr=esr, cscale=cs, only=only, nharm=3)
-        for f, v in zip(nd["f_hz"], nd["n21_amp_v"]):
-            r = chain(f, v, u21="worst", u7="hi", k="hi", tau="hi", tx="high")
-            if w_at31 is None or r["spur_dbm"] > w_at31["spur_dbm"]:
-                w_at31 = dict(r, corner=dict(fsw_hz=fsw, esr_ohm=esr, cscale=cs, converters="all in phase" if only is None else "U" + only, kv="hi",
-                                              ktr_nh_per_mm=p["ktr"][1]))
+    # worst: the network corners searched (the clock frequency, ESR and capacitance, one converter or all three in phase, the load of the
+    # three converters), the chain's monotonic factors at their worst, Kv at both ends; at one trace inductance
+    grid = dict(fsw=tuple(np.linspace(cf["fsw_hz"]["lo"], cf["fsw_hz"]["hi"], N_FSW)),
+                esr=(cf["esr_ohm"]["lo"], cf["esr_ohm"]["typ"], cf["esr_ohm"]["hi"]), cscale=(0.85, 1.0, 1.15), only=("17", "18", "19", None), load=LOADS)
+
+    def worst_at(ktr, loads=LOADS):
+        best = None
+        for fsw, esr, cs, only, load in itertools.product(grid["fsw"], grid["esr"], grid["cscale"], grid["only"], loads):
+            nd = TB.nodal(2, p, ktr=ktr, period=1 / fsw, esr=esr, cscale=cs, only=only, nharm=NH, load=load)
+            for f, v in zip(nd["f_hz"], nd["n21_amp_v"]):
+                for k in ("typ", "hi"):
+                    r = chain(f, v, u21="worst", u7="hi", k=k, tau="hi", tx="high")
+                    if best is None or r["spur_dbm"] > best["spur_dbm"]:
+                        best = dict(r, corner=dict(ktr_nh_per_mm=ktr, fsw_hz=fsw, esr_ohm=esr, cscale=cs, load=load, kv=k,
+                                                   converters="all in phase" if only is None else "U" + only))
+        return best
+    ktr0 = p["ktr"][1]
+    worst = worst_at(ktr0)                              # the headline: analysis 31's 0.7 nH/mm, every corner including the load
+    worst_typ_load = worst_at(ktr0, ("typ",))           # the first stage-2 figure: the same search with the loads held at typical
+    # the trace inductance swept (the headline's value is a labelled assumption of analysis 31: 0.7 nH/mm, one value)
+    sweep = {"ktr_nh_per_mm": [], "worst_dbm": [], "worst_f_hz": [], "worst_v_u21_v": [], "worst_load": [], "worst_converters": [], "worst_fsw_hz": [],
+             "typ_dbm": [], "typ_f_hz": [], "typ_converter": [], "resonance_hz": []}
+    for ktr in SWEEP_KTR:
+        w = worst_at(ktr)
+        t, _ = typical(ktr)
+        fres, _z = TB.resonance(2, p, ktr=ktr, n=800)
+        for key, val in (("ktr_nh_per_mm", ktr), ("worst_dbm", w["spur_dbm"]), ("worst_f_hz", w["f_hz"]), ("worst_v_u21_v", w["v_u21_in_v"]),
+                         ("worst_load", w["corner"]["load"]), ("worst_converters", w["corner"]["converters"]), ("worst_fsw_hz", w["corner"]["fsw_hz"]),
+                         ("typ_dbm", t["spur_dbm"]), ("typ_f_hz", t["f_hz"]), ("typ_converter", t["converter"]), ("resonance_hz", fres)):
+            sweep[key].append(val)
+    iw = int(np.argmax(sweep["worst_dbm"]))
+    il = int(np.argmin(sweep["worst_dbm"]))
+    trace_range = {"lo_dbm": sweep["worst_dbm"][il], "lo_at_nh_per_mm": sweep["ktr_nh_per_mm"][il], "hi_dbm": sweep["worst_dbm"][iw],
+                   "hi_at_nh_per_mm": sweep["ktr_nh_per_mm"][iw], "typ_lo_dbm": min(sweep["typ_dbm"]), "typ_hi_dbm": max(sweep["typ_dbm"]),
+                   "headline_nh_per_mm": ktr0, "below_headline_db": worst["spur_dbm"] - sweep["worst_dbm"][il], "above_headline_db": sweep["worst_dbm"][iw] - worst["spur_dbm"],
+                   "resonance_at_headline_hz": TB.resonance(2, p, ktr=ktr0)[0], "min_over_floor_db": sweep["worst_dbm"][il] - cx.floor,
+                   "typ_min_over_floor_db": min(sweep["typ_dbm"]) - cx.floor}
     # the options (evaluated, not applied): an RC on U7's supply pin; a damping capacitor on the 12 V node at U21
     rc = {"r_ohm": 100.0, "c_f": 1e-6, "esl_h": 0.5e-9}
-    w = 2 * math.pi * w_at31["f_hz"]
+    w = 2 * math.pi * worst["f_hz"]
     zc = abs(1 / (1j * w * rc["c_f"]) + 1j * w * rc["esl_h"])
     rc_db = 20 * math.log10(zc / abs(rc["r_ohm"] + 1 / (1j * w * rc["c_f"]) + 1j * w * rc["esl_h"]))
     damp = {"c_f": 47e-6, "esr_ohm": 0.1}
-    cw = w_at31["corner"]
-    nd_d = TB.nodal(2, p, period=1 / cw["fsw_hz"], esr=cw["esr_ohm"], cscale=cw["cscale"],
-                    only=None if cw["converters"] == "all in phase" else cw["converters"][1:], nharm=3, extra=[("n21", damp["c_f"], damp["esr_ohm"])])
-    nd_0 = TB.nodal(2, p, period=1 / cw["fsw_hz"], esr=cw["esr_ohm"], cscale=cw["cscale"],
-                    only=None if cw["converters"] == "all in phase" else cw["converters"][1:], nharm=3)
-    i = int(np.argmin(np.abs(np.asarray(nd_0["f_hz"]) - w_at31["f_hz"])))
+    cw = worst["corner"]
+    kw = dict(period=1 / cw["fsw_hz"], esr=cw["esr_ohm"], cscale=cw["cscale"], only=None if cw["converters"] == "all in phase" else cw["converters"][1:],
+              nharm=NH, load=cw["load"], ktr=cw["ktr_nh_per_mm"])
+    nd_d = TB.nodal(2, p, extra=[("n21", damp["c_f"], damp["esr_ohm"])], **kw)
+    nd_0 = TB.nodal(2, p, **kw)
+    i = int(np.argmin(np.abs(np.asarray(nd_0["f_hz"]) - worst["f_hz"])))
     damp_db = 20 * math.log10(nd_d["n21_amp_v"][i] / nd_0["n21_amp_v"][i])
     unc = math.sqrt(cf["tps7a49_psrr_read_db"]["hi"] ** 2 + E.TLV_PSRR_READ_ERR_DB ** 2 + E.TUNE_KV_READ_ERR_DB ** 2 + LOOP_UNC_DB ** 2)
+    unc_up = math.sqrt(unc ** 2 + trace_range["above_headline_db"] ** 2)
+    unc_down = math.sqrt(unc ** 2 + trace_range["below_headline_db"] ** 2)
     fc_t, pm_t = loop.crossover(kv["typ"])
     fc_w, pm_w = loop.crossover(kv["hi"])
     old = cx.sv["rows"]["tune"]
     return {
         "row": "tune", "finding": "P33",
-        "typ": typ["spur_dbm"], "worst": w_at31["spur_dbm"], "lim": cx.floor, "margin_db": cx.floor - w_at31["spur_dbm"],
-        "typ_row": typ, "worst_row": w_at31, "typ_10ns": typ_10ns["spur_dbm"], "worst_iso_low": w_at31["spur_dbm"] + cf["tx_rx_isolation_db"]["typ"] - cf["tx_rx_isolation_db"]["lo"],
-        "resonance_case": worst["spur_dbm"], "resonance_case_row": worst, "uncertainty_db": unc,
-        "resonance_note": "a named case, not the headline: the trace inductance moved +-50 % (an assumed range; analysis 31 gives one value) puts "
-                          "the node's resonance on a buck tone",
-        "case2_ltspice": case2, "methods_agree": agree,
+        "typ": typ["spur_dbm"], "worst": worst["spur_dbm"], "lim": cx.floor, "margin_db": cx.floor - worst["spur_dbm"],
+        "typ_row": typ, "worst_row": worst, "typ_10ns": typ_10ns["spur_dbm"], "worst_iso_low": worst["spur_dbm"] + cf["tx_rx_isolation_db"]["typ"] - cf["tx_rx_isolation_db"]["lo"],
+        "uncertainty_db": unc, "uncertainty_with_trace_up_db": unc_up, "uncertainty_with_trace_down_db": unc_down,
+        "uncertainty_with_trace_db": max(unc_up, unc_down),
+        "trace_sweep": sweep, "trace_range": trace_range,
+        "worst_typ_load": worst_typ_load["spur_dbm"], "worst_typ_load_row": worst_typ_load, "load_effect_db": worst["spur_dbm"] - worst_typ_load["spur_dbm"],
+        "load_a": {b: {"typ": p["load_a"][b][0], "max": p["load_a"][b][1]} for b in p["load_a"]},
+        "trace_note": "the 12 V route's inductance per millimetre is analysis 31's one assumed value (0.7 nH/mm), the headline's labelled assumption; "
+                      "the sweep 0.10 to 0.90 nH/mm moves the worst case by trace_range; the value must come from the layout (layout review) or from a "
+                      "measurement of the ripple at U21's input pin",
+        "case2_ltspice": case_lt["case2_ltspice"], "case4_ltspice": case_lt["case4_ltspice"], "methods_agree": agree,
         "earlier": {"nodal_no_trace_worst": old["effects_py_worst"], "nodal_no_trace_typ": old["typ"], "survey_pp_conversion": old["board_sim"]["spur_dbm"],
                     "survey_pp_conversion_note": "the 105 mV peak to peak at U21's pin taken as one sine at 1.25 MHz"},
         "loop": {"icp_a": loop.icp, "rset_ohm": loop.rset, "n": loop.n, "u7_gain": loop.g, "c14_f": loop.c14, "c10_f": loop.c10, "r4_ohm": loop.r4,
                  "fc_typ_hz": fc_t, "pm_typ_deg": pm_t, "fc_hi_hz": fc_w, "pm_hi_deg": pm_w,
-                 "s_db_at": {"%.2f" % (f / 1e6): {k: 20 * math.log10(float(loop.S(f, kv[k]))) for k in kv} for f in (0.95e6, 1.1e6, 1.25e6, 2.2e6, 3.3e6)}},
+                 "s_db_at": {"%.2f" % (f / 1e6): {k: 20 * math.log10(float(loop.S(f, kv[k]))) for k in kv} for f in (0.95e6, 1.1e6, 1.25e6, 2.2e6, 3.3e6)},
+                 "firmware": {"csr": "on (R2 bit 28)", "icp_code": ICP_CODE, "rdiv2": "off (R2 bit 21 = 0)", "doubler": "off (R2 bit 20 = 0)", "f_pfd_hz": F_PFD, "f_pfd_max_hz": PFD_MAX_SHEET,
+                              "sheet": "adi-adf4158-datasheet: PFD at most 32 MHz (p4 Table 1, p25); cycle slip reduction needs the charge-pump current at its minimum "
+                                       "(R2 register text, p17) and a 45 to 55 % duty cycle at the PFD (p26), which the reference divide-by-2 can provide",
+                              "status": "to be confirmed in ana-06: the loop numbers here are conditional on the firmware's programming as built"}},
         "options": {"rc_u7": dict(rc, atten_db=rc_db, note="an RC in U7's 10 V supply pin (100 ohm, 1 uF): the ripple at U7 falls by atten_db at the worst tone; "
                                                              "U7's supply current times 100 ohm is its DC drop (TLV172 about 0.5 mA: 0.05 V)"),
                     "damp_12v": dict(damp, change_db=damp_db, note="a 47 uF, 0.1 ohm bulk capacitor at U21's input damps the node's resonance at the worst corner")},
@@ -374,11 +422,12 @@ def build():
 
 def show(d):
     t = d["tune"]
-    print("tune (P33): typ %.1f dBm, worst %.1f dBm (margin %.1f dB, +-%.1f dB); typ at 10 ns %.1f; resonance case %.1f; earlier: nodal %.1f, "
-          "p-p conversion %.1f" % (t["typ"], t["worst"], t["margin_db"], t["uncertainty_db"], t["typ_10ns"], t["resonance_case"],
-                                   t["earlier"]["nodal_no_trace_worst"], t["earlier"]["survey_pp_conversion"]))
-    print("   worst corner %s at %.3f MHz; loop fc %.0f kHz PM %.0f deg (typ Kv)" % (t["worst_row"]["corner"], t["worst_row"]["f_hz"] / 1e6,
-                                                                           t["loop"]["fc_typ_hz"] / 1e3, t["loop"]["pm_typ_deg"]))
+    tr = t["trace_range"]
+    print("tune (P33): typ %.1f dBm, worst %.1f dBm at %.2f nH/mm (margin %.1f dB; +-%.1f dB without the trace term, -%.1f / +%.1f dB with it); "
+          "trace 0.10 to 0.90 nH/mm: %.1f to %.1f dBm; typ at 10 ns %.1f; loads held typical %.1f; earlier: nodal %.1f, p-p conversion %.1f" % (
+              t["typ"], t["worst"], tr["headline_nh_per_mm"], t["margin_db"], t["uncertainty_db"], t["uncertainty_with_trace_down_db"],
+              t["uncertainty_with_trace_up_db"], tr["lo_dbm"], tr["hi_dbm"], t["typ_10ns"], t["worst_typ_load"], t["earlier"]["nodal_no_trace_worst"],
+              t["earlier"]["survey_pp_conversion"]))
     print("   LTspice case 2, worst chain: %.1f dBm at %.2f MHz" % (t["case2_ltspice"]["worst_chain"]["worst"]["spur_dbm"], t["case2_ltspice"]["worst_chain"]["worst"]["f_hz"] / 1e6))
     for k in ("pa_step", "ifamp", "adc_supply", "gain_blocks"):
         r = d[k]

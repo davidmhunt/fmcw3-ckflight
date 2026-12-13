@@ -38,7 +38,7 @@ system:
 corners:
   - {parameter: "Capacitors", range: "derated for DC bias from the vendor curve, tolerance and temperature coefficient; minimum, typical and maximum at every tap, series resistance and inductance bounded", source: "vendor curves and models cited in the path model; sheets of the netlist's parts", used_in: "paths, effects, load step"}
   - {parameter: "Beads", range: "vendor model scaled over its spread at every bead", source: "Murata models of the netlist's beads", used_in: "paths, load step"}
-  - {parameter: "12 V node capacitors", range: "all {n_bank12} capacitors the netlist puts on the 12 V input net ({bank12}), each derated for DC bias at 12 V, at its tolerance and class band, with series resistance and inductance at both ends of their ranges; driven by the input current of each converter at each frequency of its range. The converters' local capacitors alone are reported beside it as an upper bound that holds if the layout isolates them from the rest of the node", source: "netlist of the board; vendor DC-bias curve; the supply-noise sources and paths data (input currents of the converters)", used_in: "sources, paths, effects"}
+  - {parameter: "12 V node capacitors", range: "all {n_bank12} capacitors the netlist puts on the 12 V input net ({bank12}), each derated for DC bias at 12 V, at its tolerance and class band, driven by each converter's input current at typical and maximum load ({dd_load_17t} to {dd_load_17} A, {dd_load_18t} to {dd_load_18} A, {dd_load_19t} to {dd_load_19} A); trace inductance {dd_ktr} nH/mm, ASSUMED by analysis 31 and probably high, swept 0.10 to 0.90 nH/mm; PLL as the firmware programs it ({dd_pfd_mhz} MHz detector, sheet maximum {dd_pfd_max_mhz} MHz), conditional, to be confirmed in the PLL analysis", source: "netlist of the board; vendor DC-bias curve; analysis 31 (circuit, rail table); firmware as built; ADF4158 datasheet", used_in: "sources, paths, effects, tune line"}
   - {parameter: "Regulators", range: "rejection from the datasheet curves, at the reading error of each curve (output impedance unpublished for U20, U21, U24, U25 and U39: an ideal source; U22's fitted to one scope picture for the load step); for U21 (TPS7A4901, Figure 18, page 9) the worst takes {u21_unc} dB less rejection: {tune_u21_typ} dB at the typical tone, {tune_u21_w} dB at the worst tone", source: "datasheets of U20, U21, U22, U24, U25, U39", used_in: "paths"}
   - {parameter: "U7 supply rejection (TLV172)", range: "typical: the read curve ({tune_u7_typ} dB at the typical tone); worst: {u7_shift} dB less, the reading error of the graph ({u7_read} dB) and a gain-bandwidth spread ({u7_gbw} dB, ASSUMED: the sheet gives the gain-bandwidth product typical only); the sheet's DC typical-to-minimum gap is not carried to the tone frequency, where the rejection follows the gain-bandwidth product; {tune_u7_w} dB at the worst tone", source: "TLV172 datasheet, Figure 6, page 11 (curve), page 9 (gain-bandwidth product)", used_in: "effects"}
   - {parameter: "U45 supply rejection (LT6232)", range: "typical: the read curve; worst: {lt_shift} dB less, the reading error of the graph ({lt_read} dB), the spread of the gain-bandwidth product ({lt_gbw} dB, the sheet's minimum against typical) and the match of the two amplifiers of a channel at frequency ({lt_match} dB: opposite-sign errors add to twice the single-amplifier error; the match at frequency is not on the sheet)", source: "LT6232 datasheet, rejection graph page 13, gain-bandwidth product page 7", used_in: "effects"}
@@ -59,6 +59,16 @@ anchor_note: "No anchor is a measurement of this board; the bring-up list names 
 anchor_sources: "analysis/35_supply_noise/sim/loadstep.json (isolated_step); tests/test_supply_noise.py"
 
 allow:
+  "swept 0.10 to 0.90 nH/mm": "the swept range of the 12 V trace inductance, an assumption"
+  "0.10 to 0.90 nH/mm": "the swept range of the 12 V trace inductance, an assumption"
+  "0.10 to 0.90 nH per millimetre": "the swept range of the 12 V trace inductance, an assumption"
+  "0.05 nH/mm": "the step of the trace-inductance sweep"
+  "Headline row: 0.70.": "the row of the headline trace inductance in the sweep table"
+  "45 to 55 %": "the duty cycle the ADF4158 sheet asks of cycle-slip reduction"
+  "1.1 MHz fundamental": "the first harmonic of the buck frequency"
+  "2.2 MHz harmonic": "the second harmonic of the buck frequency"
+  "ana-06": "the PLL analysis directive"
+  "divide-by-2": "the ADF4158 reference divider option"
   "12 V": "the input rail of the bucks"
   "10 V": "the rail of the tune-line amplifier"
   "5 V": "the rail of the mixer and the PA"
@@ -126,226 +136,15 @@ allow:
   "10 %": "the survey's margin rule"
   "40 MHz": "the PLL's PFD frequency"
   "N is 145": "the PLL's divider"
+  "ADF4158": "a part name"
+  "F.Cu": "the copper layer"
   "100 kHz, 1 MHz and 10 MHz": "the frequencies the LT6232 curve is read at"
 
 evaluations:
-  - key: sources
-    name: "Sources"
-    about: "the ripple at each buck output and at the 12 V input, with the fold-back of the 1.0 V buck"
-    question: "What ripple does each buck put on its output and on the 12 V input, at which frequency, and what changes when the 1.0 V buck folds back?"
-    method: "The inductor ripple current through the derated output capacitors of each buck at its switching frequency and harmonics, over the inductor tolerance, the switching-frequency range and the 12 V input range; the three input tones in phase."
-    parts: "The bucks U17, U18, U19 and their inductors L5, L6, L7."
-    inputs: "Capacitor values and part numbers from the netlist with the vendor derating curves; inductors from the netlist; the datasheet's frequency, ripple and minimum on-time."
-    conditions: "Typical; worst over tolerance and supply; worst with the local temperature; switching frequency {fsw_lo} to {fsw_hi} MHz."
-    limits: "The minimum on-time of the LMR51420 is a typical figure with no minimum on its sheet; the series resistance of the capacitors is a bound; the board's own inductance is left out."
-    picture:
-      file: m_sch_sources.png
-      sch_crop: [U17, U18, U19, L5, L6, L7]
-      title: "Power sheet, boxed: the bucks U17, U18, U19 and their inductors L5, L6, L7"
-      caption: "The three bucks on the schematic."
-    sources: "analysis/35_supply_noise/sources.py; sim/sources.json"
-    run_sources: "analysis/35_supply_noise/README.md; tests/test_supply_noise.py"
-    diagram:
-      figure: m_calc_sources.png
-      sources: "analysis/35_supply_noise/sim/sources.json"
-    figures:
-      - title: "Sources: ripple at the bucks and the input"
-        figure: m_sources.png
-        width: 12.2
-        bullets: ["The 5.6 V buck is the largest source: {pp_5V6_typ} mV typical, {pp_5V6_w} mV worst peak to peak, then the 3.8 V buck ({pp_3V8_w} mV worst) and the 1.0 V buck ({pp_1V0_w} mV). The three tones add to {pp12_w} mV peak to peak at the 12 V input in the worst case: the power analysis's figure, which counts the converters' local capacitors only (a bound); the node model of this analysis, every capacitor on the net, gives {tune_vnode_w} mV at its worst tone."]
-        sources: "analysis/35_supply_noise/sim/sources.json (summary)"
-    run:
-      - head: "Rerun the sources"
-        cmd: './run --native python3 analysis/35_supply_noise/sources.py --show'
-        why: "Reads the power analysis; writes sim/sources.json in a few seconds."
-    test:
-      head: "Check the headline"
-      cmd: './run uv run pytest tests/test_supply_noise.py -q -k "source or ripple"'
-      why: "The ripple of one buck by the datasheet's equation written in the test."
-
-  - key: paths
-    name: "Paths"
-    about: "the transfer from each regulator to each sensitive pin, with the beads and capacitors between them"
-    question: "How much of the regulator's ripple reaches each sensitive pin, at every tone, and does any bead resonate with its capacitors?"
-    method: "A nodal solve of the network from each regulator's pin to each load pin at every tone and harmonic, over every capacitor, bead and regulator corner; LTspice solves the same circuits as the second method."
-    parts: "The regulators U20, U22, U24, U25, U39, U21 and the beads FB1 to FB13 with the capacitors behind them."
-    inputs: "Capacitors and beads from the netlist; the capacitors' vendor curves and models; the regulators' rejection and output-impedance curves from their datasheets (graph readings with their reading error)."
-    conditions: "{ncorner_total} corners over six paths; typical; worst; worst with the local temperature; the model is held beyond the last point of a curve at its last value up to {hold_mhz} times the curve's end."
-    limits: "Small signal and at zero current for the beads (no DC-bias derating, so the impedance at load is lower); the output impedance of three regulators is unpublished, so an ideal source is the bound; the models stop at {hold_mhz} times the last curve point."
-    picture:
-      file: m_sch_paths.png
-      sch_crop: [U20, U21, U22, U24, U25]
-      title: "Power sheet, boxed: the regulators U20, U21, U22, U24, U25"
-      caption: "The regulators of the paths; the beads are on the sheets they feed."
-    sources: "analysis/35_supply_noise/paths.py, paths_sim.py; sim/paths.json, paths_cases.json"
-    run_sources: "analysis/35_supply_noise/README.md; tests/test_supply_noise.py"
-    diagram:
-      figure: m_calc_paths.png
-      sources: "analysis/35_supply_noise/sim/paths.json"
-    figures:
-      - title: "Paths: transfer to each tap, typical and worst"
-        figure: m_paths.png
-        width: 12.6
-        bullets: ["Solid: typical; dashed: worst over the corners; green band: the buck tones. FB4 resonates at {fb4_f} kHz ({fb4_peak} dB) but is {fb4_band} dB in the tone band; FB2 reaches {fb2_band} dB inside it."]
-        sources: "analysis/35_supply_noise/sim/paths.json (taps, resonance)"
-      - title: "Paths: ripple at every tap"
-        table: taps.csv
-        widths: [1.4, 3.6, 2.2, 2.2, 3.0]
-        size: 10.5
-        max_h: 4.9
-        note: "Ripple amplitude of all the tones summed in phase at each tap, at the regulator rails of the sources method."
-        sources: "analysis/35_supply_noise/sim/paths.json (taps)"
-      - title: "Paths: bead resonances"
-        table: beads.csv
-        widths: [1.4, 1.4, 3.2, 2.4, 1.6, 2.6]
-        size: 10.5
-        max_h: 4.9
-        note: "The peak of each bead with the capacitors behind it against an ideal regulator, and its level inside the buck tone band; a regulator resistance of {zout_damp} ohm damps it."
-        sources: "analysis/35_supply_noise/sim/paths.json (resonance)"
-    run:
-      - head: "Rerun the paths"
-        cmd: './run --native python3 analysis/35_supply_noise/paths.py --show'
-        why: "Solves the corners of all six paths and writes sim/paths.json."
-      - head: "View a circuit"
-        cmd: './run --sim-gui ltspice analysis/35_supply_noise/sim/paths_5V.asc'
-        why: "Opens the simulated circuit of the 5 V path; paths_5V.cir is the same circuit as a netlist."
-    test:
-      head: "Check the headline"
-      cmd: './run uv run pytest tests/test_supply_noise.py -q -k "path or corner or netlist or asc"'
-      why: "Corner frequencies and one path's attenuation by hand; the netlist and the schematic describe the same circuit."
-
-  - key: effects
-    name: "Effects"
-    about: "what the ripple at each pin does to the radar, in dBFS and referred to the antenna port"
-    question: "What does the ripple at the VCO supply, the tune line, the ADC supply, the mixer pull-ups, the IF amplifier supply and the clock supply do to the radar's output?"
-    method: "Ripple through the pushing figure and the tuning gain to FM sidebands and a spur in the IF band through the TX leakage; ripple at the ADC, the pull-ups and the IF amplifier supply through their supply rejection and the IF gain to dBFS and to the antenna port; compared with the reference floor."
-    parts: "The tune-line amplifier U7, the VCO supply at U10, the PLL U1 and the PA U14 on the transmit sheet."
-    inputs: "Pin levels from the paths method; pushing, tuning gain and supply rejection from the sheets; the IF gain of the IF analysis; the floor from thermal density, the noise figure of {nf_ref} dB and the {ramp_us} microsecond ramp."
-    conditions: "Typical; worst over tolerance and supply; worst with the local temperature; each tone and harmonic."
-    limits: "The spur limit is open, so the floor is a reference; pushing is typical at one tuning voltage; three supply rejections are graph readings; the ADC's is unpublished (credit {adc_credit} dB)."
-    picture:
-      file: m_sch_effects.png
-      sch_crop: [U7, U10, U14, FB2, FB3, FB4]
-      title: "Transmit sheet, boxed: the tune-line amplifier U7, the VCO supply at U10, the PA U14 and the beads FB2, FB3, FB4"
-      caption: "The pins whose ripple is judged."
-    sources: "analysis/35_supply_noise/effects.py, compare.py; sim/effects.json, compare.json"
-    run_sources: "analysis/35_supply_noise/README.md; tests/test_supply_noise.py"
-    diagram:
-      figure: m_calc_effects.png
-      sources: "analysis/35_supply_noise/sim/effects.json, compare.json"
-    figures:
-      - title: "Effects: margin under the reference floor"
-        figure: m_effects.png
-        width: 11.5
-        bullets: ["This is the screen; the deep dives are the record where they cover a row. The tune line moves {tune_dev_mv} mV here (index {tune_beta}) and is {margin_tune_w} dB above the floor at the worst case and {margin_tune_typ} dB typical; the PA keying tone is {margin_pa_w} dB above it; the IF amplifier supply is {margin_ifamp_w} dB above it at its all-tone worst ({ifamp_in_m_w} dB in band) and the ADC supply {margin_adc_w} dB under it (a bound with no supply rejection credited): both inside the model's uncertainty, so at the floor; and the VCO supply and the mixer pull-ups are well below it."]
-        sources: "analysis/35_supply_noise/sim/compare.json (rows)"
-      - title: "Effects: every level and margin"
-        table: effects.csv
-        widths: [3.6, 2.6, 1.2, 1.6, 2.0, 1.6]
-        size: 10
-        max_h: 4.9
-        note: "The levels at the antenna port are the level in dBFS plus the antenna power of the converter's full scale; the floor is {floor} dBm."
-        sources: "analysis/35_supply_noise/sim/compare.json (rows)"
-    run:
-      - head: "Rerun the effects and the comparison"
-        cmd: './run --native python3 analysis/35_supply_noise/effects.py --show'
-        why: "Reads sim/paths.json and the IF model; writes sim/effects.json; compare.py then writes sim/compare.json."
-    test:
-      head: "Check the headline"
-      cmd: './run uv run pytest tests/test_supply_noise.py -q -k "effect or tune or sideband or floor"'
-      why: "The sideband and the spur level by the Bessel ratio and the radar equation written in the test."
-
-  - key: loadstep
-    name: "Load step"
-    about: "the dip and overshoot at the PA, the mixer, the PLL pump and the 5 V regulator input when the PA is keyed each chirp"
-    question: "What do the supplies do when the PA turns on and off every chirp, are they inside each part's operating range, and what tone does it put in the IF band?"
-    method: "A transient of the 5.6 V buck (averaged), the 5 V regulator, the beads and the capacitors over {ls_ncorner} corners; excursions against the periodic average added to the static corners of the power analysis; the harmonics of the keying rate through the IF model."
-    parts: "The 5.6 V buck U19, the 5 V regulator U22, the PA U14, the mixer U29 and the PLL U1 with their beads."
-    inputs: "PA current from its sheet, the keying from the as-built firmware, the buck's eight-cycle response rule, the regulator's load-transient figure, vendor bead models."
-    conditions: "Typical; worst over tolerance; worst with the local temperature; the regulator regulated and in dropout; edge {pa_edge} ns, one and four microseconds as sensitivity."
-    limits: "The PA current at the required power is unpublished (lower bound); the regulator's output impedance is a fit to one scope picture; the buck is an averaged model; the PA edge is assumed; loop stability and the real step need the bench."
-    picture:
-      file: m_board_loadstep.png
-      board: [U19, U22, U14, U29, U1]
-      title: "Top view of the 2-RX board, red: the 5.6 V buck U19, the 5 V regulator U22, the PA U14, the mixer U29 and the PLL U1"
-      caption: "The supply and the loads of the load step."
-    sources: "analysis/35_supply_noise/loadstep.py, loadstep_sim.py; sim/loadstep.json"
-    run_sources: "analysis/35_supply_noise/README.md; tests/test_supply_noise.py"
-    diagram:
-      figure: m_calc_loadstep.png
-      sources: "analysis/35_supply_noise/sim/loadstep.json"
-    figures:
-      - title: "Load step: each node against its range"
-        figure: m_loadstep.png
-        width: 12.6
-        bullets: ["The top of the PA supply is {pa_hi_wt} V with the local temperature against {pa_rmax} V recommended; the U22 input reaches {rail_hi_wt} V against {rail_rmax} V; the mixer is outside its range at both ends. Typical, every node is inside."]
-        sources: "analysis/35_supply_noise/sim/loadstep.json (nodes)"
-      - title: "Load step: every node and case"
-        table: loadstep.csv
-        widths: [1.8, 2.6, 1.1, 1.1, 2.0, 1.8, 1.8]
-        size: 10.5
-        max_h: 4.9
-        note: "A negative margin is outside the recommended range of the part; the margins are in millivolts."
-        sources: "analysis/35_supply_noise/sim/loadstep.json (nodes)"
-    run:
-      - head: "Rerun the load step"
-        cmd: './run --native python3 analysis/35_supply_noise/loadstep.py --show'
-        why: "About one and a half minutes; writes sim/loadstep.json. The LTspice transients are cached by netlist hash."
-      - head: "View a circuit"
-        cmd: './run --sim-gui ltspice analysis/35_supply_noise/sim/loadstep_typ.asc'
-        why: "Opens the transient circuit; loadstep_typ.cir is the same circuit as a netlist."
-    test:
-      head: "Check the headline"
-      cmd: './run uv run pytest tests/test_supply_noise.py -q -k "loadstep or step"'
-      why: "The isolated-step dip by the datasheet's equation; LTspice agrees with the model."
-
-  - key: options
-    rows: [tune, clock]
-    name: "Options"
-    about: "the clock supply, FB4 and the 10 V regulator, evaluated and not applied"
-    question: "Would feeding the clock from 3V3A or through a resistor, putting the original part back at FB4, or the LP2985A-10 at 10 V change the picture?"
-    method: "The path model of the same netlist solved with one part replaced in memory; the load step run again with FB4 swapped; the tune-line chain with the other regulator's rejection and noise."
-    parts: "FB1, the oscillator Y2 and the buffer U6 on the clock sheet; the bead FB4 and the regulator U21 on the transmit and power sheets."
-    inputs: "The same netlist values; the vendor model of each bead; the LP2985A-10 curves from its datasheet (legacy die, reading error {lp_unc} dB)."
-    conditions: "Typical; worst; worst with the local temperature; the resistor option checked against the supply range of U6 at its maximum current."
-    limits: "The clock model cannot tell 3V3A from 3V3D (ideal sources); the oscillator's dynamic supply sensitivity is unpublished; the LP2985A-10 has no curve above 1 MHz; nothing is applied."
-    picture:
-      file: m_sch_options.png
-      sch_crop: [FB1, U6, Y2]
-      title: "Clock sheet, boxed: the bead FB1, the oscillator Y2 and the buffer U6"
-      caption: "The clock supply the options change."
-    sources: "analysis/35_supply_noise/options.py; sim/options.json"
-    run_sources: "analysis/35_supply_noise/README.md; tests/test_supply_noise.py"
-    diagram:
-      figure: m_calc_options.png
-      sources: "analysis/35_supply_noise/sim/options.json"
-    figures:
-      - title: "Options: clock supply, FB4 and the 10 V regulator"
-        figure: m_options.png
-        width: 12.6
-        bullets: ["A bead is worth {clk_nobead_db} dB at the clock; a resistor needs about 10 ohm to match it. Putting the schematic's part at FB4 does not remove its resonance. The LP2985A-10 puts {lp_delta} dB more ripple on the 10 V rail ({lp_v_mv} mV against {tps_v_mv} mV); its margin at the tune line is {lp_m_delta} dB worse, because the two worst tones are at different frequencies."]
-        sources: "analysis/35_supply_noise/sim/options.json"
-      - title: "Options: the clock supply variants"
-        table: clock.csv
-        widths: [3.6, 3.0, 2.4, 3.0]
-        size: 11
-        max_h: 4.0
-        note: "The room at U6 for a DC drop is {clk_room} mV at {clk_imax} mA; the 22 ohm resistor leaves {clk_rc22_drop} mV of drop."
-        sources: "analysis/35_supply_noise/sim/options.json (clock)"
-    run:
-      - head: "Rerun the options"
-        cmd: './run --native python3 analysis/35_supply_noise/options.py --show'
-        why: "About ninety seconds, mostly the load step again; writes sim/options.json. Nothing under kicad/ is changed."
-    test:
-      head: "Check the headline"
-      cmd: './run uv run pytest tests/test_supply_noise.py -q -k "option"'
-      why: "The as-built row reproduces the path model; the resistor attenuation by hand."
-
-  # ------------------------------------------------------------------ the deep dives of the survey's flagged rows (deep_dives.py)
   - key: dclevels
     rows: [ldo_u23, sup_u51, adc_ovdd]
     name: "DC levels"
-    about: "the DC rows: VCCAUX, U51's sense level and OVDD, split into DC, ripple and a load step"
+    about: "VCCAUX, U51's sense level and OVDD split into DC, ripple and a load step"
     question: "How much of each DC row's margin is the set point, the ripple and a load step?"
     method: "The power analysis's DC at the worst temperature, the paths model's ripple, and a load-step bound: the largest current step through the regulator's output impedance (U23: VCCAUX's sheet maximum current; U25: the assumed FPGA I/O step)."
     parts: "The regulators U23 and U25, the supervisor U51, the FPGA U30's VCCAUX and the converter U8's OVDD."
@@ -379,13 +178,13 @@ evaluations:
   - key: tuneline
     rows: [tune, node_12v]
     name: "Tune line"
-    about: "the 12 V buck tones through U21, U7 and the PLL loop to an FM spur on the TX leakage"
-    question: "How large is the tune-line spur when the 12 V ripple at U21's pin is taken from the board circuit, and which of the two earlier figures is right?"
-    method: "Analysis 31's 12 V circuit in LTspice, its harmonics at U21's pin by FFT, a nodal solve of the same ladder as the second method; each harmonic through U21, U7, U7's gain, the PLL loop and the tuning gain to a spur on the leakage."
-    parts: "The bucks U17, U18, U19, the 12 V capacitors, the regulator U21, the tune-line amplifier U7 with R5, R6, and the loop filter R4, C10, C14."
-    inputs: "Analysis 31's circuit ({tb_pp2} mV peak to peak at U21, case 2); the loop filter and a {dd_loop_icp} mA charge pump; the corner table."
-    conditions: "Typical: one converter at analysis 31's values. Worst: clock frequency, ESR and capacitance searched, converters in phase, low rejection, Kv high, longest delay, TX high."
-    limits: "The trace inductance is analysis 31's one assumed value (moved 50 %: a named case); the loop is linear; no IF roll-off credited."
+    about: "the 12 V buck tones to an FM spur on the TX leakage"
+    question: "How large is the tune-line spur, and how far does the assumed 12 V trace inductance move it?"
+    method: "Analysis 31's 12 V circuit in LTspice and a nodal solve as the second method; each harmonic at U21's pin through U21, U7, the PLL loop and the tuning gain to a spur on the leakage; the worst case searched, and again for 0.10 to 0.90 nH per millimetre."
+    parts: "Bucks U17 to U19, the 12 V capacitors, U21, U7, R4 to R6, C10, C14."
+    inputs: "Analysis 31's circuit and buck loads; the loop filter and a {dd_loop_icp} mA charge pump as the firmware programs it."
+    conditions: "Typical: one converter, typical load. Worst: clock, ESR, capacitance and load searched, converters in phase, Kv high, TX high, at {dd_ktr} nH/mm."
+    limits: "The trace inductance is one assumed value, probably high: the layout review or a bench reading at U21's input must give it before the number is firm. The loop numbers are conditional on the firmware's PLL programming."
     picture:
       file: m_sch_tuneline.png
       sch_crop: [U7, R4, C10, C14, R5, R6]
@@ -397,26 +196,38 @@ evaluations:
       - title: "Tune line: the board circuit and the PLL loop"
         figure: m_tuneline.png
         width: 12.6
-        bullets: ["The {tb_pp2} mV peak to peak at U21 is mostly the fundamental ({tb_h1_2} mV peak; {tb_h2_2} and {tb_h3_2} mV at the second and third harmonics): the trace inductance resonates with the 12 V capacitors near the switching frequency, {tb_gain_db} dB over one node. The nodal solve agrees within {tb_agree} dB. The loop amplifies by {dd_loop_s_typ} dB at the typical tone ({dd_loop_s_hi} dB at most; crossover {dd_loop_fc} kHz, phase margin {dd_loop_pm} degrees)."]
+        bullets: ["The {tb_pp2} mV peak to peak at U21 is mostly the fundamental ({tb_h1_2} mV peak; {tb_h2_2} and {tb_h3_2} mV at the second and third harmonics). The 12 V ladder resonates at about {dd_ladder_res} MHz and the switching tones sit on its skirt, {tb_gain_db} dB over one node; at maximum loads the fundamental is {tb_h1_4} mV. The nodal solve agrees within {tb_agree} dB. The loop amplifies by {dd_loop_s_typ} dB at the 1.1 MHz fundamental ({dd_loop_s_hi} dB at most) and by {dd_loop_s_22} dB at the 2.2 MHz harmonic, which sets the typical result; crossover {dd_loop_fc} kHz, phase margin {dd_loop_pm} degrees."]
         sources: "analysis/35_supply_noise/sim/deep_dives.json (tune.methods_agree, tune.loop)"
       - title: "Tune line: the chain at the three cases"
         table: dd_tune.csv
-        widths: [3.2, 1.0, 1.1, 1.0, 1.4, 1.2, 1.3, 0.9, 1.2]
+        widths: [3.6, 0.9, 1.0, 0.9, 1.3, 1.2, 1.3, 0.8, 1.1]
         size: 10
         max_h: 3.6
-        note: "The record is the worst at analysis 31's trace inductance, {dd_tune_w} dBm ({dd_tune_unc} dB uncertainty). The earlier figures were {dd_tune_old_w} dBm (one node, no trace) and {dd_tune_pp} dBm (the peak to peak taken as one sine); the named resonance case gives {dd_tune_res} dBm; at 30 dB isolation the worst is {dd_tune_iso30} dBm."
+        note: "The record is the worst at analysis 31's assumed trace inductance, {dd_tune_w} dBm, at the 40 dB placeholder isolation ({dd_tune_iso30} dBm at 30 dB). Uncertainty without the trace-inductance term: +-{dd_tune_unc} dB; with it: -{dd_tune_unc_down} and +{dd_tune_unc_up} dB. Maximum loads add {dd_tune_load_db} dB to the first deep-dive figure. The earlier figures were {dd_tune_old_w} dBm (one node, no trace) and {dd_tune_pp} dBm (the peak to peak taken as one sine)."
         sources: "analysis/35_supply_noise/sim/deep_dives.json (tune)"
+      - title: "Tune line: the trace inductance sweeps the answer"
+        figure: m_tune_trace.png
+        width: 12.6
+        bullets: ["At the assumed {dd_ktr} nH/mm the worst case is {dd_tune_w} dBm. Over 0.10 to 0.90 nH/mm it runs from {dd_trace_lo} dBm (at {dd_trace_lo_at} nH/mm) to {dd_trace_hi} dBm (at {dd_trace_hi_at} nH/mm): {dd_trace_below} dB below to {dd_trace_above} dB above the headline. It is above the floor in every case, the lowest by {dd_trace_over_min} dB; the typical result runs from {dd_trace_typ_lo} to {dd_trace_typ_hi} dBm, {dd_trace_typ_over_min} dB above the floor at its lowest. The 12 V net is mostly copper zones, so the assumed value is probably high: the real one comes from the layout review or from a bench reading of the ripple at U21's input pin, and the number is not firm until then."]
+        sources: "analysis/35_supply_noise/sim/deep_dives.json (tune.trace_sweep, tune.trace_range)"
+      - title: "Tune line: the trace-inductance sweep"
+        table: dd_trace_deck.csv
+        widths: [1.5, 2.0, 1.7, 1.5, 1.6, 2.0, 1.7]
+        size: 10.5
+        max_h: 4.6
+        note: "Selected rows of the sweep (the report lists every 0.05 nH/mm): the worst case searched at each trace inductance, with the ladder's resonance. Headline row: 0.70."
+        sources: "analysis/35_supply_noise/sim/deep_dives.json (tune.trace_sweep)"
     run:
       - head: "Rerun the board circuit"
         cmd: './run --sim-batch python3 -u analysis/35_supply_noise/tune_board.py'
-        why: "Analysis 31's 12 V circuit, one LTspice run per case (cached); writes sim/tune_board.json."
+        why: "Analysis 31's 12 V circuit, one LTspice run per case, four cases (cached); writes sim/tune_board.json."
       - head: "Rerun the deep dives"
         cmd: './run --native python3 analysis/35_supply_noise/deep_dives.py'
-        why: "The chains, the loop and the options in about ten seconds; writes sim/deep_dives.json."
+        why: "The chains, the loop, the trace-inductance sweep and the options in about two minutes; writes sim/deep_dives.json."
     test:
       head: "Check the headline"
-      cmd: './run uv run pytest tests/test_supply_noise_deep.py -q -k "node or loop or tune"'
-      why: "The ladder's fundamental, the loop crossover and the spur chain written by hand in the test."
+      cmd: './run uv run pytest tests/test_supply_noise_deep.py -q -k "node or loop or tune or ladder or trace"'
+      why: "The ladder's harmonics and the worst corner from an independent nodal solve written in the test, the loop crossover and the spur chain by hand."
 
   - key: pakeying
     rows: [pa_step]
@@ -473,7 +284,7 @@ evaluations:
         widths: [4.0, 1.4, 1.4, 1.5, 1.5, 2.8]
         size: 10.5
         max_h: 3.0
-        note: "At {dd_gb_sens} dB per volt the worst is {dd_gb_w} dBm, {dd_gb_m} dB over the floor, inside {dd_gb_unc} dB; {dd_gb_sens_floor} dB per volt puts it on the floor; at 30 dB isolation {dd_gb_iso30} dBm."
+        note: "At {dd_gb_sens} dB per volt and the 40 dB placeholder isolation the worst is {dd_gb_w} dBm, {dd_gb_m} dB above the floor, uncertainty -{dd_gb_unc} dB; {dd_gb_sens_floor} dB per volt puts it on the floor; at 30 dB isolation {dd_gb_iso30} dBm ({dd_gb_iso30_over} dB above the floor)."
         sources: "analysis/35_supply_noise/sim/deep_dives.json (gain_blocks)"
     run:
       - head: "Rerun the deep dives"
@@ -539,7 +350,7 @@ evaluations:
       - title: "ADC supply: the record and the held reading"
         figure: m_effects.png
         width: 11.0
-        bullets: ["The fifth harmonic at {dd_adc_f} MHz folds to {dd_adc_fout} MHz: {dd_adc_w} dBm worst, {dd_adc_typ} typical. With U39's last reading ({dd_adc_hold_db} dB) held instead, {dd_adc_held} dBm ({dd_adc_held_m} dB under the floor): the difference, {dd_adc_unc} dB, is the uncertainty. The chart is the screen of the effects method."]
+        bullets: ["The fifth harmonic at {dd_adc_f} MHz folds to {dd_adc_fout} MHz: {dd_adc_w} dBm worst, {dd_adc_typ} typical. With U39's last reading ({dd_adc_hold_db} dB) held instead, {dd_adc_held} dBm ({dd_adc_held_m} dB under the floor): the difference is the uncertainty, -{dd_adc_unc} dB (the level could be that much lower). The chart is the screen of the effects method."]
         sources: "analysis/35_supply_noise/sim/deep_dives.json (adc_supply)"
     run:
       - head: "Rerun the deep dives"
@@ -550,30 +361,244 @@ evaluations:
       cmd: './run uv run pytest tests/test_supply_noise_deep.py -q -k "adc"'
       why: "The held level from the record and the curve's last reading."
 
+  - key: sources
+    name: "Sources (screen)"
+    about: "the ripple at each buck output and at the 12 V input, with the fold-back of the 1.0 V buck"
+    question: "What ripple does each buck put on its output and on the 12 V input, at which frequency, and what changes when the 1.0 V buck folds back?"
+    method: "The inductor ripple current through the derated output capacitors of each buck at its switching frequency and harmonics, over the inductor tolerance, the switching-frequency range and the 12 V input range; the three input tones in phase."
+    parts: "The bucks U17, U18, U19 and their inductors L5, L6, L7."
+    inputs: "Capacitor values and part numbers from the netlist with the vendor derating curves; inductors from the netlist; the datasheet's frequency, ripple and minimum on-time."
+    conditions: "Typical; worst over tolerance and supply; worst with the local temperature; switching frequency {fsw_lo} to {fsw_hi} MHz."
+    limits: "The minimum on-time of the LMR51420 is a typical figure with no minimum on its sheet; the series resistance of the capacitors is a bound; the board's own inductance is left out. Earlier screen; the tune-line deep dive supersedes its 12 V figures."
+    picture:
+      file: m_sch_sources.png
+      sch_crop: [U17, U18, U19, L5, L6, L7]
+      title: "Power sheet, boxed: the bucks U17, U18, U19 and their inductors L5, L6, L7"
+      caption: "The three bucks on the schematic."
+    sources: "analysis/35_supply_noise/sources.py; sim/sources.json"
+    run_sources: "analysis/35_supply_noise/README.md; tests/test_supply_noise.py"
+    diagram:
+      figure: m_calc_sources.png
+      sources: "analysis/35_supply_noise/sim/sources.json"
+    figures:
+      - title: "Sources: ripple at the bucks and the input"
+        figure: m_sources.png
+        width: 12.2
+        bullets: ["The 5.6 V buck is the largest source: {pp_5V6_typ} mV typical, {pp_5V6_w} mV worst peak to peak, then the 3.8 V buck ({pp_3V8_w} mV worst) and the 1.0 V buck ({pp_1V0_w} mV). The three tones add to {pp12_w} mV peak to peak at the 12 V input in the worst case: the power analysis's figure, which counts the converters' local capacitors only (a bound); the node model of this analysis, every capacitor on the net, gives {tune_vnode_w} mV at its worst tone."]
+        sources: "analysis/35_supply_noise/sim/sources.json (summary)"
+    run:
+      - head: "Rerun the sources"
+        cmd: './run --native python3 analysis/35_supply_noise/sources.py --show'
+        why: "Reads the power analysis; writes sim/sources.json in a few seconds."
+    test:
+      head: "Check the headline"
+      cmd: './run uv run pytest tests/test_supply_noise.py -q -k "source or ripple"'
+      why: "The ripple of one buck by the datasheet's equation written in the test."
+
+  - key: paths
+    name: "Paths (screen)"
+    about: "the transfer from each regulator to each sensitive pin through its beads and capacitors"
+    question: "How much of the regulator's ripple reaches each sensitive pin, at every tone, and does any bead resonate with its capacitors?"
+    method: "A nodal solve of the network from each regulator's pin to each load pin at every tone and harmonic, over every capacitor, bead and regulator corner; LTspice solves the same circuits as the second method."
+    parts: "The regulators U20, U22, U24, U25, U39, U21 and the beads FB1 to FB13 with the capacitors behind them."
+    inputs: "Capacitors and beads from the netlist; the capacitors' vendor curves and models; the regulators' rejection and output-impedance curves from their datasheets (graph readings with their reading error)."
+    conditions: "{ncorner_total} corners over six paths; typical; worst; worst with the local temperature; the model is held beyond the last point of a curve at its last value up to {hold_mhz} times the curve's end."
+    limits: "Small signal and at zero current for the beads (no DC-bias derating, so the impedance at load is lower); the output impedance of three regulators is unpublished, so an ideal source is the bound; the models stop at {hold_mhz} times the last curve point. An earlier screen."
+    picture:
+      file: m_sch_paths.png
+      sch_crop: [U20, U21, U22, U24, U25]
+      title: "Power sheet, boxed: the regulators U20, U21, U22, U24, U25"
+      caption: "The regulators of the paths; the beads are on the sheets they feed."
+    sources: "analysis/35_supply_noise/paths.py, paths_sim.py; sim/paths.json, paths_cases.json"
+    run_sources: "analysis/35_supply_noise/README.md; tests/test_supply_noise.py"
+    diagram:
+      figure: m_calc_paths.png
+      sources: "analysis/35_supply_noise/sim/paths.json"
+    figures:
+      - title: "Paths: transfer to each tap, typical and worst"
+        figure: m_paths.png
+        width: 12.6
+        bullets: ["Solid: typical; dashed: worst over the corners; green band: the buck tones. FB4 resonates at {fb4_f} kHz ({fb4_peak} dB) but is {fb4_band} dB in the tone band; FB2 reaches {fb2_band} dB inside it."]
+        sources: "analysis/35_supply_noise/sim/paths.json (taps, resonance)"
+      - title: "Paths: ripple at every tap"
+        table: taps.csv
+        widths: [1.4, 3.6, 2.2, 2.2, 3.0]
+        size: 10.5
+        max_h: 4.9
+        note: "Ripple amplitude of all the tones summed in phase at each tap, at the regulator rails of the sources method."
+        sources: "analysis/35_supply_noise/sim/paths.json (taps)"
+      - title: "Paths: bead resonances"
+        table: beads.csv
+        widths: [1.4, 1.4, 3.2, 2.4, 1.6, 2.6]
+        size: 10.5
+        max_h: 4.9
+        note: "The peak of each bead with the capacitors behind it against an ideal regulator, and its level inside the buck tone band; a regulator resistance of {zout_damp} ohm damps it."
+        sources: "analysis/35_supply_noise/sim/paths.json (resonance)"
+    run:
+      - head: "Rerun the paths"
+        cmd: './run --native python3 analysis/35_supply_noise/paths.py --show'
+        why: "Solves the corners of all six paths and writes sim/paths.json."
+      - head: "View a circuit"
+        cmd: './run --sim-gui ltspice analysis/35_supply_noise/sim/paths_5V.asc'
+        why: "Opens the simulated circuit of the 5 V path; paths_5V.cir is the same circuit as a netlist."
+    test:
+      head: "Check the headline"
+      cmd: './run uv run pytest tests/test_supply_noise.py -q -k "path or corner or netlist or asc"'
+      why: "Corner frequencies and one path's attenuation by hand; the netlist and the schematic describe the same circuit."
+
+  - key: effects
+    name: "Effects (screen)"
+    about: "what the ripple at each pin does to the radar, in dBFS and at the antenna port"
+    question: "What does the ripple at the VCO supply, the tune line, the ADC supply, the mixer pull-ups, the IF amplifier supply and the clock supply do to the radar's output?"
+    method: "Ripple through the pushing figure and the tuning gain to FM sidebands and a spur in the IF band through the TX leakage; ripple at the ADC, the pull-ups and the IF amplifier supply through their supply rejection and the IF gain to dBFS and to the antenna port; compared with the reference floor."
+    parts: "The tune-line amplifier U7, the VCO supply at U10, the PLL U1 and the PA U14 on the transmit sheet."
+    inputs: "Pin levels from the paths method; pushing, tuning gain and supply rejection from the sheets; the IF gain of the IF analysis; the floor from thermal density, the noise figure of {nf_ref} dB and the {ramp_us} microsecond ramp."
+    conditions: "Typical; worst over tolerance and supply; worst with the local temperature; each tone and harmonic."
+    limits: "The spur limit is open, so the floor is a reference; pushing is typical at one tuning voltage; three supply rejections are graph readings; the ADC's is unpublished (credit {adc_credit} dB). An earlier screen."
+    picture:
+      file: m_sch_effects.png
+      sch_crop: [U7, U10, U14, FB2, FB3, FB4]
+      title: "Transmit sheet, boxed: the tune-line amplifier U7, the VCO supply at U10, the PA U14 and the beads FB2, FB3, FB4"
+      caption: "The pins whose ripple is judged."
+    sources: "analysis/35_supply_noise/effects.py, compare.py; sim/effects.json, compare.json"
+    run_sources: "analysis/35_supply_noise/README.md; tests/test_supply_noise.py"
+    diagram:
+      figure: m_calc_effects.png
+      sources: "analysis/35_supply_noise/sim/effects.json, compare.json"
+    figures:
+      - title: "Effects: margin under the reference floor"
+        figure: m_effects.png
+        width: 11.5
+        bullets: ["This is the screen; the deep dives are the record where they cover a row. The tune line moves {tune_dev_mv} mV here (index {tune_beta}) and is {margin_tune_w} dB above the floor at the worst case and {margin_tune_typ} dB typical; the PA keying tone is {margin_pa_w} dB above it; the IF amplifier supply is {margin_ifamp_w} dB above it at its all-tone worst ({ifamp_in_over_w} dB above it at its worst tone in band) and the ADC supply {margin_adc_w} dB above it (a bound with no supply rejection credited): both inside the model's uncertainty, so at the floor; and the VCO supply and the mixer pull-ups are well below it."]
+        sources: "analysis/35_supply_noise/sim/compare.json (rows)"
+      - title: "Effects: every level and margin"
+        table: effects.csv
+        widths: [3.6, 2.6, 1.2, 1.6, 2.0, 1.6]
+        size: 10
+        max_h: 4.9
+        note: "The levels at the antenna port are the level in dBFS plus the antenna power of the converter's full scale; the floor is {floor} dBm."
+        sources: "analysis/35_supply_noise/sim/compare.json (rows)"
+    run:
+      - head: "Rerun the effects and the comparison"
+        cmd: './run --native python3 analysis/35_supply_noise/effects.py --show'
+        why: "Reads sim/paths.json and the IF model; writes sim/effects.json; compare.py then writes sim/compare.json."
+    test:
+      head: "Check the headline"
+      cmd: './run uv run pytest tests/test_supply_noise.py -q -k "effect or tune or sideband or floor"'
+      why: "The sideband and the spur level by the Bessel ratio and the radar equation written in the test."
+
+  - key: loadstep
+    name: "PA step (screen)"
+    about: "the dip and overshoot at the PA, mixer, PLL pump and 5 V regulator input when the PA is keyed"
+    question: "What do the supplies do when the PA turns on and off every chirp, are they inside each part's operating range, and what tone does it put in the IF band?"
+    method: "A transient of the 5.6 V buck (averaged), the 5 V regulator, the beads and the capacitors over {ls_ncorner} corners; excursions against the periodic average added to the static corners of the power analysis; the harmonics of the keying rate through the IF model."
+    parts: "The 5.6 V buck U19, the 5 V regulator U22, the PA U14, the mixer U29 and the PLL U1 with their beads."
+    inputs: "PA current from its sheet, the keying from the as-built firmware, the buck's eight-cycle response rule, the regulator's load-transient figure, vendor bead models."
+    conditions: "Typical; worst over tolerance; worst with the local temperature; the regulator regulated and in dropout; edge {pa_edge} ns, one and four microseconds as sensitivity."
+    limits: "The PA current at the required power is unpublished (lower bound); the regulator's output impedance is a fit to one scope picture; the buck is an averaged model; the PA edge is assumed; loop stability and the real step need the bench. Earlier screen; the PA keying deep dive supersedes its tone."
+    picture:
+      file: m_board_loadstep.png
+      board: [U19, U22, U14, U29, U1]
+      title: "Top view of the 2-RX board, red: the 5.6 V buck U19, the 5 V regulator U22, the PA U14, the mixer U29 and the PLL U1"
+      caption: "The supply and the loads of the load step."
+    sources: "analysis/35_supply_noise/loadstep.py, loadstep_sim.py; sim/loadstep.json"
+    run_sources: "analysis/35_supply_noise/README.md; tests/test_supply_noise.py"
+    diagram:
+      figure: m_calc_loadstep.png
+      sources: "analysis/35_supply_noise/sim/loadstep.json"
+    figures:
+      - title: "Load step: each node against its range"
+        figure: m_loadstep.png
+        width: 12.6
+        bullets: ["The top of the PA supply is {pa_hi_wt} V with the local temperature against {pa_rmax} V recommended; the U22 input reaches {rail_hi_wt} V against {rail_rmax} V; the mixer is outside its range at both ends. Typical, every node is inside."]
+        sources: "analysis/35_supply_noise/sim/loadstep.json (nodes)"
+      - title: "Load step: every node and case"
+        table: loadstep.csv
+        widths: [1.8, 2.6, 1.1, 1.1, 2.0, 1.8, 1.8]
+        size: 10.5
+        max_h: 4.9
+        note: "A negative margin is outside the recommended range of the part; the margins are in millivolts."
+        sources: "analysis/35_supply_noise/sim/loadstep.json (nodes)"
+    run:
+      - head: "Rerun the load step"
+        cmd: './run --native python3 analysis/35_supply_noise/loadstep.py --show'
+        why: "About one and a half minutes; writes sim/loadstep.json. The LTspice transients are cached by netlist hash."
+      - head: "View a circuit"
+        cmd: './run --sim-gui ltspice analysis/35_supply_noise/sim/loadstep_typ.asc'
+        why: "Opens the transient circuit; loadstep_typ.cir is the same circuit as a netlist."
+    test:
+      head: "Check the headline"
+      cmd: './run uv run pytest tests/test_supply_noise.py -q -k "loadstep or step"'
+      why: "The isolated-step dip by the datasheet's equation; LTspice agrees with the model."
+
+  - key: options
+    rows: [tune, clock]
+    name: "Options (screen)"
+    about: "the clock supply, FB4 and the 10 V regulator, evaluated and not applied"
+    question: "Would feeding the clock from 3V3A or through a resistor, putting the original part back at FB4, or the LP2985A-10 at 10 V change the picture?"
+    method: "The path model of the same netlist solved with one part replaced in memory; the load step run again with FB4 swapped; the tune-line chain with the other regulator's rejection and noise."
+    parts: "FB1, the oscillator Y2 and the buffer U6 on the clock sheet; the bead FB4 and the regulator U21 on the transmit and power sheets."
+    inputs: "The same netlist values; the vendor model of each bead; the LP2985A-10 curves from its datasheet (legacy die, reading error {lp_unc} dB)."
+    conditions: "Typical; worst; worst with the local temperature; the resistor option checked against the supply range of U6 at its maximum current."
+    limits: "The clock model cannot tell 3V3A from 3V3D (ideal sources); the oscillator's dynamic supply sensitivity is unpublished; the LP2985A-10 has no curve above 1 MHz; nothing is applied. Earlier screen of the options; the tune line's are in its deep dive."
+    picture:
+      file: m_sch_options.png
+      sch_crop: [FB1, U6, Y2]
+      title: "Clock sheet, boxed: the bead FB1, the oscillator Y2 and the buffer U6"
+      caption: "The clock supply the options change."
+    sources: "analysis/35_supply_noise/options.py; sim/options.json"
+    run_sources: "analysis/35_supply_noise/README.md; tests/test_supply_noise.py"
+    diagram:
+      figure: m_calc_options.png
+      sources: "analysis/35_supply_noise/sim/options.json"
+    figures:
+      - title: "Options: clock supply, FB4 and the 10 V regulator"
+        figure: m_options.png
+        width: 12.6
+        bullets: ["A bead is worth {clk_nobead_db} dB at the clock; a resistor needs about 10 ohm to match it. Putting the schematic's part at FB4 does not remove its resonance. The LP2985A-10 puts {lp_delta} dB more ripple on the 10 V rail ({lp_v_mv} mV against {tps_v_mv} mV); its margin at the tune line is {lp_m_delta} dB worse, because the two worst tones are at different frequencies."]
+        sources: "analysis/35_supply_noise/sim/options.json"
+      - title: "Options: the clock supply variants"
+        table: clock.csv
+        widths: [3.6, 3.0, 2.4, 3.0]
+        size: 11
+        max_h: 4.0
+        note: "The room at U6 for a DC drop is {clk_room} mV at {clk_imax} mA; the 22 ohm resistor leaves {clk_rc22_drop} mV of drop."
+        sources: "analysis/35_supply_noise/sim/options.json (clock)"
+    run:
+      - head: "Rerun the options"
+        cmd: './run --native python3 analysis/35_supply_noise/options.py --show'
+        why: "About ninety seconds, mostly the load step again; writes sim/options.json. Nothing under kicad/ is changed."
+    test:
+      head: "Check the headline"
+      cmd: './run uv run pytest tests/test_supply_noise.py -q -k "option"'
+      why: "The as-built row reproduces the path model; the resistor attenuation by hand."
+
+  # ------------------------------------------------------------------ the deep dives of the survey's flagged rows (deep_dives.py)
+
 checks:
   - id: tune
     item: "Tune-line ripple from the 12 V input"
     tag: "Spur criterion"
     rule: reference
     title: "Tune line: a spur far above the floor"
-    finding: "With analysis 31's board circuit, {dd_tune_vin_w} mV reach U21 at {dd_tune_f_w} MHz (the trace inductance resonates with the 12 V capacitors); the PLL loop adds {dd_tune_s_w} dB; the tune line moves {dd_tune_vt_w} mV. The earlier {dd_tune_old_w} and {dd_tune_pp} dBm understated it."
-    why: "A false target at the buck frequency, {dd_tune_m} dB above the floor; typical {dd_tune_typ} dBm. At 30 dB isolation {dd_tune_iso30} dBm; with the trace inductance moved 50 % (assumed) {dd_tune_res} dBm."
+    finding: "At maximum load {dd_tune_vin_w} mV reach U21 at {dd_tune_f_w} MHz and the tune line moves {dd_tune_vt_w} mV. This is the headline at the assumed {dd_ktr} nH/mm of trace; over 0.10 to 0.90 nH/mm it is {dd_trace_lo} to {dd_trace_hi} dBm, above the floor in every case. The layout review or a bench reading must give the inductance before the number is firm."
+    why: "{dd_tune_m} dB above the floor at 40 dB isolation ({dd_tune_iso30} dBm at 30 dB); typical {dd_tune_typ} dBm. Uncertainty +-{dd_tune_unc} dB without the trace term; -{dd_tune_unc_down} and +{dd_tune_unc_up} dB with it. Loop numbers conditional on the firmware's PLL programming."
     result: {typ: dd_tune_typ, worst: dd_tune_w}
     limit: {fact: floor, type: max, unit: dBm, kind: "the reference floor of the open spur criterion, not a limit", source: "the spur limit of the targets is open; floor of its own formula at the as-built ramp"}
-    margin: {uncertainty: dd_tune_unc}
+    margin: {uncertainty: dd_tune_unc_trace}
     method: tuneline
-    figure: m_effects.png
-    caption: "Margin of every effect under the reference floor."
+    figure: m_tune_trace.png
+    caption: "The tune-line spur against the trace inductance of the 12 V route."
     options:
       - {text: "An RC on U7's 10 V pin", cost: "schematic; {dd_opt_rc} dB"}
       - {text: "A damping capacitor at U21's input", cost: "schematic; {dd_opt_damp} dB"}
       - {text: "The LP2985A-10 at 10 V", cost: "no gain"}
       - {text: "Measure first", cost: "a bench reading"}
-    recommendation: "Measure at bring-up; the RC on U7's 10 V pin has the largest effect (not applied)."
+    recommendation: "Take the trace inductance from the layout review and measure at bring-up; the RC on U7's 10 V pin helps most (not applied)."
     sources: "analysis/35_supply_noise/sim/deep_dives.json (tune); options.json (tune)"
     bottom:
       title: "Tune-line ripple"
-      number: "{dd_tune_w} dBm against {floor} dBm"
+      number: "{dd_tune_w} dBm against {floor} dBm at 40 dB isolation ({dd_tune_iso30} dBm at 30 dB); trace 0.10 to 0.90 nH/mm: {dd_trace_lo} to {dd_trace_hi} dBm"
       consequence: "A spur at the buck frequency in the IF band"
 
   - id: adc
@@ -582,7 +607,7 @@ checks:
     rule: reference
     title: "ADC supply ripple against the floor"
     finding: "The ADC supply from U39 gives {dd_adc_w} dBm at the antenna port at the worst case (the fifth harmonic at {dd_adc_f} MHz folds to {dd_adc_fout} MHz), {dd_adc_typ} dBm typical, with {adc_credit} dB of supply rejection credited (the converter's sheet gives none). It rests on U39's rejection held beyond its graph: with the last reading held it is {dd_adc_held} dBm."
-    why: "A spur at the ADC in the band is a false target; with no rejection credited this is a bound. At the floor: {dd_adc_m} dB over it, within the {dd_adc_unc} dB uncertainty."
+    why: "A spur at the ADC in the band is a false target; with no rejection credited this is a bound. At the floor: {dd_adc_m} dB above it, with an uncertainty of -{dd_adc_unc} dB (the level could be that much lower)."
     result: {typ: dd_adc_typ, worst: dd_adc_w}
     limit: {fact: floor, type: max, unit: dBm, kind: "the reference floor of the open spur criterion, not a limit", source: "the spur limit of the targets is open; floor of its own formula at the as-built ramp"}
     margin: {uncertainty: dd_adc_unc}
@@ -596,7 +621,7 @@ checks:
     sources: "analysis/35_supply_noise/sim/deep_dives.json (adc_supply)"
     bottom:
       title: "ADC supply ripple"
-      number: "{dd_adc_w} dBm against {floor} dBm, within {dd_adc_unc} dB"
+      number: "{dd_adc_w} dBm against {floor} dBm, uncertainty -{dd_adc_unc} dB (could be lower)"
       consequence: "A bound: supply rejection unpublished"
 
   - id: ifamp
@@ -605,7 +630,7 @@ checks:
     rule: reference
     title: "IF amplifier supply ripple against the floor"
     finding: "The buck tones reach U45 on 3V3A; with the datasheet curve (the record) less {dd_if_shift} dB for its reading error and the gain-bandwidth spread, and no cancellation between the two sections credited, the level at the antenna port is {dd_if_w} dBm worst at {dd_if_f_w} MHz, {dd_if_typ} dBm typical. The vendor model gives {dd_if_lt_w} dBm: it has no element fitted to supply rejection, and its leg is {dd_if_unc} dB above the curve's at the switching frequency. The {if_stretch_mhz} MHz goal at 8 MSPS is not evaluated (folding at {out_rate_msps} MSPS only)."
-    why: "In band it is a false target. At the floor: {dd_if_m} dB over it, within the {dd_if_unc} dB between the curve and the vendor model."
+    why: "In band it is a false target. At the floor: {dd_if_m} dB above it, with an uncertainty of +{dd_if_unc} dB (the vendor model's leg is that much above the curve's)."
     result: {typ: dd_if_typ, worst: dd_if_w}
     limit: {fact: floor, type: max, unit: dBm, kind: "the reference floor of the open spur criterion, not a limit", source: "the spur limit of the targets is open; floor of its own formula at the as-built ramp"}
     margin: {uncertainty: dd_if_unc}
@@ -619,7 +644,7 @@ checks:
     sources: "analysis/35_supply_noise/sim/deep_dives.json (ifamp); if_supply.json"
     bottom:
       title: "IF amplifier supply ripple"
-      number: "{dd_if_w} dBm against {floor} dBm, within {dd_if_unc} dB"
+      number: "{dd_if_w} dBm against {floor} dBm, uncertainty +{dd_if_unc} dB (vendor model above the curve)"
       consequence: "A tone at a buck harmonic, at the floor"
 
   - id: patone
@@ -721,6 +746,122 @@ checks:
       number: "{mixer_lo_wt} V against {mixer_rmin} V"
       consequence: "Under its range"
 
+  - id: pasupply
+    item: "PA supply ripple (AM)"
+    tag: "Transmit power"
+    rule: reference
+    title: "The PA supply ripple is under the floor"
+    finding: "The ripple at the PA U14's supply pins gives an AM spur of {sv_pas_w} dBm at the antenna port at the worst case ({sv_pas_typ} dBm typical), at the 40 dB placeholder isolation ({sv_pas_iso30} dBm at 30 dB). The gain sensitivity is a stand-in: the PA's own sheet has no gain against supply, so a similar Qorvo part's plots are used, and the saturated bound is taken at the worst case."
+    why: "The PA's gain moves with its supply, which modulates the transmitted wave; the level is {sv_pas_m} dB under the floor."
+    result: {typ: sv_pas_typ, worst: sv_pas_w}
+    limit: {fact: floor, type: max, unit: dBm, kind: "the reference floor of the open spur criterion, not a limit", source: "the spur limit of the targets is open; floor of its own formula at the as-built ramp"}
+    recommendation: "None."
+    sources: "analysis/35_supply_noise/sim/survey.json (rows.pa_supply)"
+    bottom:
+      title: "PA supply ripple (AM)"
+      number: "{sv_pas_w} dBm against {floor} dBm at 40 dB isolation ({sv_pas_iso30} dBm at 30 dB)"
+      consequence: "No spur seen at this floor"
+
+  - id: lnas
+    item: "LNA supply ripple (AM)"
+    tag: "Spur criterion"
+    rule: reference
+    title: "The LNA supply ripple is under the floor"
+    finding: "The ripple at the LNAs U11 and U16 gives an AM spur of {sv_lna_w} dBm at the antenna port at the worst case ({sv_lna_typ} dBm typical), at the 40 dB placeholder isolation ({sv_lna_iso30} dBm at 30 dB). The sensitivity of the gain to the supply is ASSUMED, four times the gain block's: the LNA's sheet has no curve."
+    why: "The level is {sv_lna_m} dB under the floor at 40 dB isolation; the assumed sensitivity is the whole uncertainty."
+    result: {typ: sv_lna_typ, worst: sv_lna_w}
+    limit: {fact: floor, type: max, unit: dBm, kind: "the reference floor of the open spur criterion, not a limit", source: "the spur limit of the targets is open; floor of its own formula at the as-built ramp"}
+    recommendation: "None."
+    sources: "analysis/35_supply_noise/sim/survey.json (rows.lnas)"
+    bottom:
+      title: "LNA supply ripple (AM)"
+      number: "{sv_lna_w} dBm against {floor} dBm at 40 dB isolation ({sv_lna_iso30} dBm at 30 dB)"
+      consequence: "No spur seen at this floor"
+
+  - id: mixeram
+    item: "Mixer gain against its supply (AM)"
+    tag: "Spur criterion"
+    rule: reference
+    title: "Mixer gain against supply: under the floor"
+    finding: "The ripple on the mixer's supply moves its conversion gain (the sheet's largest slope) and puts an AM spur of {sv_mam_w} dBm on the leakage at the worst case ({sv_mam_typ} dBm typical), at the 40 dB placeholder isolation ({sv_mam_iso30} dBm at 30 dB)."
+    why: "The sheet's gain against supply is flat within a few hundredths of a decibel per volt (read at lower frequencies, not at the radar's); the level is {sv_mam_m} dB under the floor."
+    result: {typ: sv_mam_typ, worst: sv_mam_w}
+    limit: {fact: floor, type: max, unit: dBm, kind: "the reference floor of the open spur criterion, not a limit", source: "the spur limit of the targets is open; floor of its own formula at the as-built ramp"}
+    recommendation: "None."
+    sources: "analysis/35_supply_noise/sim/survey.json (rows.mixer_am)"
+    bottom:
+      title: "Mixer gain against its supply"
+      number: "{sv_mam_w} dBm against {floor} dBm at 40 dB isolation ({sv_mam_iso30} dBm at 30 dB)"
+      consequence: "No spur seen at this floor"
+
+  - id: pllavdd
+    item: "PLL analog and digital supply ripple"
+    tag: "Reference clock"
+    rule: unpublished
+    title: "PLL supplies: effect unpublished"
+    finding: "The PLL U1's analog and digital supplies on 3V3A carry {sv_pa_uv} microvolts at the pins at the worst case ({sv_pa_typ_uv} typical). The ADF4158 sheet gives no supply rejection, so the effect on the chirp is not evaluated here."
+    why: "Without a rejection figure the spur or phase noise this ripple adds is unknown; the level at the pins is handed to the phase-noise analysis."
+    result_text: "{sv_pa_uv} microvolts worst at the pins; no rejection figure on the sheet."
+    limit_text: "None: the sheet gives no supply rejection."
+    figure: m_paths.png
+    caption: "Ripple transfer to each tap, typical and worst."
+    options:
+      - {text: "Hand the level to the PLL analysis", cost: "no cost; the analysis takes the supply term"}
+      - {text: "Inject a tone on 3V3A at bring-up and read the reference spurs", cost: "a bench reading"}
+    recommendation: "Hand to the PLL analysis; read the reference spurs at bring-up."
+    sources: "analysis/35_supply_noise/sim/survey.json (rows.pll_avdd)"
+    bottom:
+      title: "PLL supply ripple (3V3A)"
+      number: "{sv_pa_uv} microvolts worst"
+      consequence: "Rejection unpublished"
+
+  - id: pllvp
+    item: "PLL charge-pump supply ripple"
+    tag: "Reference clock"
+    rule: unpublished
+    title: "PLL pump supply: effect unpublished"
+    finding: "The charge-pump supply VP of U1 behind FB2 carries {sv_vp_uv} microvolts at the pin at the worst case ({sv_vp_typ_uv} typical). The ADF4158 sheet gives no charge-pump supply rejection."
+    why: "Without a rejection figure the spur this ripple adds is unknown; the level is handed to the phase-noise analysis. The load-step excursion of the same pin is a separate check and is inside its range."
+    result_text: "{sv_vp_uv} microvolts worst at the pin; no rejection figure on the sheet."
+    limit_text: "None: the sheet gives no charge-pump supply rejection."
+    figure: m_paths.png
+    caption: "Ripple transfer to each tap, typical and worst."
+    options:
+      - {text: "Hand the level to the PLL analysis", cost: "no cost"}
+      - {text: "Inject a tone on the 5 V rail behind FB2 at bring-up", cost: "a bench reading"}
+    recommendation: "Hand to the PLL analysis; read the spurs at bring-up."
+    sources: "analysis/35_supply_noise/sim/survey.json (rows.pll_vp)"
+    bottom:
+      title: "PLL pump supply ripple (VP)"
+      number: "{sv_vp_uv} microvolts worst"
+      consequence: "Rejection unpublished"
+
+  - id: buck1v0
+    item: "1.0 V buck ripple at VCCINT"
+    tag: "Supply operating range"
+    title: "The 1.0 V buck's ripple stays inside its room"
+    finding: "The ripple of U17 at the FPGA's VCCINT is {sv_b10_w} mV peak to peak at the worst case ({sv_b10_typ} mV typical) against {sv_b10_lim} mV, twice the room between the highest DC level of the power analysis and the VCCINT maximum."
+    why: "The ripple holds only if the buck's loop is stable (finding P18, the power analysis)."
+    result: {typ: sv_b10_typ, worst: sv_b10_w}
+    limit: {fact: sv_b10_lim, type: max, unit: mV, kind: "twice the room left above the highest DC level", source: "AMD DS181, page 2; analysis 31's rail table"}
+    margin: {unit: mV, tight: 1.4}
+    recommendation: "None."
+    sources: "analysis/35_supply_noise/sim/survey.json (rows.buck_1v0)"
+    rest: {result: "{sv_b10_w} mV peak to peak worst", limit: "{sv_b10_lim} mV (twice the room under the VCCINT maximum)", margin: "{sv_b10_room} mV"}
+
+  - id: sup50
+    item: "1V0 supervisor U50 threshold"
+    tag: "Supply operating range"
+    title: "U50 sees the 1V0 rail above its threshold"
+    finding: "The lowest 1V0 at U50's sense pin with the ripple is {sv_u50_w} V against its highest threshold {sv_u50_lim} V."
+    why: "A sense level under the threshold resets the FPGA."
+    result: {typ: sv_u50_typ, worst: sv_u50_w}
+    limit: {fact: sv_u50_lim, type: min, unit: V, kind: "the supervisor's highest threshold", source: "TI TPS3808 datasheet (threshold and accuracy)"}
+    margin: {unit: V, tight: 0.085}
+    recommendation: "None."
+    sources: "analysis/35_supply_noise/sim/survey.json (rows.sup_u50)"
+    rest: {result: "{sv_u50_w} V worst", limit: "{sv_u50_lim} V (TPS3808 highest threshold)", margin: "{sv_u50_room} mV"}
+
   - id: clock
     item: "Clock supply noise"
     tag: "Reference clock"
@@ -788,16 +929,16 @@ checks:
     tag: "Spur criterion"
     rule: reference
     title: "The mixer pull-up ripple is under the floor"
-    finding: "The ripple on the mixer's pull-up rail gives {mixer_dbm_w} dBm at the antenna port at the worst case, {mixer_dbm_typ} dBm typical, with a {pull_up_mm} % pull-up mismatch."
+    finding: "The ripple on the mixer's pull-up rail gives {sv_mpu_w} dBm at the antenna port at the worst case, {sv_mpu_typ} dBm typical: the larger of the effects model ({mixer_dbm_w} dBm) and the LTspice stage with the pull-up resistors at opposite ends of their tolerance, with a {pull_up_mm} % pull-up mismatch."
     why: "The differential mixer rejects the common-mode ripple; the bound with no mismatch credit is {mixer_bound} dBFS."
-    result: {typ: mixer_dbm_typ, worst: mixer_dbm_w, worst_temp: mixer_dbm_wt}
+    result: {typ: sv_mpu_typ, worst: sv_mpu_w}
     limit: {fact: floor, type: max, unit: dBm, kind: "the reference floor of the open spur criterion, not a limit", source: "the spur limit of the targets is open; floor of its own formula at the as-built ramp"}
     method: effects
     recommendation: "None."
     sources: "analysis/35_supply_noise/sim/compare.json (rows); effects.json (effects.mixer)"
     bottom:
       title: "Mixer pull-up rail ripple"
-      number: "{mixer_dbm_w} dBm against {floor} dBm"
+      number: "{sv_mpu_w} dBm against {floor} dBm"
       consequence: "No spur seen at this floor"
 
   - id: vp
@@ -818,9 +959,9 @@ checks:
     item: "Gain-block supply ripple (AM)"
     tag: "Spur criterion"
     rule: reference
-    title: "Gain blocks: an AM spur at the floor"
+    title: "Gain blocks: an AM spur at the floor (at 40 dB)"
     finding: "The ripple at the gain blocks U9 and U13 ({dd_gb_v} microvolts worst) through the gain-against-VCC curve ({dd_gb_sens} dB per volt at its steepest) puts an AM sideband on the TX leakage: {dd_gb_w} dBm worst, {dd_gb_typ} dBm typical. A sensitivity of {dd_gb_sens_floor} dB per volt puts it on the floor."
-    why: "AM of the leakage is not range-correlated, so it lands at the tone's frequency at any range. At the floor: {dd_gb_m} dB over it, within {dd_gb_unc} dB. Conditional on the 40 dB isolation: at 30 dB it is {dd_gb_iso30} dBm."
+    why: "AM of the leakage is not range-correlated, so it lands at the tone's frequency at any range. At the 40 dB placeholder isolation it is {dd_gb_m} dB above the floor, with an uncertainty of -{dd_gb_unc} dB (the curve's reading); at 30 dB isolation it is {dd_gb_iso30} dBm, {dd_gb_iso30_over} dB above the floor, beyond the uncertainty."
     result: {typ: dd_gb_typ, worst: dd_gb_w}
     limit: {fact: floor, type: max, unit: dBm, kind: "the reference floor of the open spur criterion, not a limit", source: "the spur limit of the targets is open; floor of its own formula at the as-built ramp"}
     margin: {uncertainty: dd_gb_unc}
@@ -832,7 +973,7 @@ checks:
     sources: "analysis/35_supply_noise/sim/deep_dives.json (gain_blocks); survey.json"
     bottom:
       title: "Gain-block supply AM"
-      number: "{dd_gb_w} dBm against {floor} dBm, within {dd_gb_unc} dB"
+      number: "{dd_gb_w} dBm against {floor} dBm at 40 dB isolation ({dd_gb_iso30} dBm at 30 dB); uncertainty -{dd_gb_unc} dB"
       consequence: "A tone at the buck frequency, at the floor"
 
   - id: u23
@@ -848,13 +989,12 @@ checks:
     recommendation: "The set point is the power analysis's decision (the divider of U23)."
     sources: "analysis/35_supply_noise/sim/deep_dives.json (ldo_u23)"
     bottom:
-      title: "DC levels: the set points dominate"
-      number: "VCCAUX {dd_u23_total} V against {dd_u23_lim} V; U51 {dd_u51_m} mV, OVDD {dd_ovdd_m} mV inside"
-      consequence: "Set points, not the noise"
+      title: "VCCAUX set point (DC level)"
+      number: "VCCAUX {dd_u23_total} V against {dd_u23_lim} V"
+      consequence: "The set point, not the noise"
 
   - id: u51
     item: "U51 sense level on 1V8"
-    root: u23
     tag: "Supply operating range"
     title: "U51 keeps {dd_u51_m} mV over its threshold"
     finding: "The lowest 1V8 at U51's sense pin is {dd_u51_total} V with the load-step bound and the ripple against the highest threshold {dd_u51_lim} V ({dd_u51_mdc} mV from DC alone)."
@@ -865,10 +1005,13 @@ checks:
     method: dclevels
     recommendation: "The release level against the final 1V8 is the sequencing analysis's finding; the noise adds millivolts."
     sources: "analysis/35_supply_noise/sim/deep_dives.json (sup_u51)"
+    bottom:
+      title: "U51 sense level on 1V8"
+      number: "{dd_u51_m} mV over its {dd_u51_lim} V threshold"
+      consequence: "Inside, under the 10 % rule"
 
   - id: ovdd
     item: "OVDD of the converter on 3V3D"
-    root: u23
     tag: "Supply operating range"
     title: "OVDD keeps {dd_ovdd_m} mV under its maximum"
     finding: "3V3D at U8's OVDD reaches {dd_ovdd_total} V at the worst case with the ripple and an assumed FPGA I/O step of {dd_ovdd_step} mV, against {dd_ovdd_lim} V."
@@ -879,11 +1022,16 @@ checks:
     method: dclevels
     recommendation: "Accept; read 3V3D at U8 at the hottest condition at bring-up."
     sources: "analysis/35_supply_noise/sim/deep_dives.json (adc_ovdd)"
+    bottom:
+      title: "OVDD of the converter"
+      number: "{dd_ovdd_total} V against {dd_ovdd_lim} V"
+      consequence: "Inside, under the 10 % rule"
 
+bottom_title_short: true      # six statuses do not fit one title line: deckkit uses its short words (over, near, under) and no commas
 rest:
   title: "Checks against a limit that are met"
-  dependents: "PLL pump supply"
-  number: "{vp_hi_room_wt|plus} mV inside the top"
+  dependents: "PLL pump supply under the load step; 1.0 V buck ripple at VCCINT; 1V0 supervisor U50"
+  number: "{vp_hi_room_wt|plus} mV inside the PLL pump top; {sv_b10_room} mV ripple room; {sv_u50_room} mV over U50's threshold"
   consequence: "No action"
   note: "Result: Meets. Each is a worst-case figure with its condition named."
   sources: "analysis/35_supply_noise/sim/compare.json, loadstep.json"
@@ -895,7 +1043,7 @@ decisions:
     check: tune
     question: "How is the tune line protected from the 12 V buck tones?"
     options:
-      - {text: "Measure the ripple at 1 MHz first, then an RC on U7's 10 V pin if needed", cost: "a bench reading, then a schematic change", consequence: "the RC takes {dd_opt_rc} dB off the worst tone"}
+      - {text: "Take the 12 V trace inductance from the layout review or measure the ripple at 1 MHz first, then an RC on U7's 10 V pin if needed", cost: "a layout figure or a bench reading, then a schematic change", consequence: "the RC takes {dd_opt_rc} dB off the worst tone; the trace inductance moves the worst case {dd_trace_below} dB down to {dd_trace_above} dB up"}
       - {text: "A damping bulk capacitor at U21's input", cost: "a schematic change", consequence: "{dd_opt_damp} dB at the worst corner; also tames the trace resonance"}
       - {text: "Replace the 10 V regulator with the LP2985A-10", cost: "a part change", consequence: "margin {lp_m_delta} dB worse: no gain"}
       - {text: "Keep as built", cost: "no cost", consequence: "a spur at the buck frequency in the IF band"}
@@ -922,7 +1070,10 @@ decisions_per: 5
 decisions_sources: "analysis/35_supply_noise/sim/*.json; docs/findings.md"
 
 risks:
-  - {item: "Tune-line ripple at 1 MHz", check: tune, owner: You, closes: "Measure the ripple at the 10 V pin of U7 and at U21's input at bring-up; layout review sets the 12 V trace inductance"}
+  - {item: "Tune-line ripple at 1 MHz", check: tune, owner: You, closes: "The 12 V trace inductance comes from the layout review, or a bench reading of the ripple at U21's input pin and U7's 10 V pin at bring-up: the number is not firm before one of them (it moves the worst case {dd_trace_below} dB down to {dd_trace_above} dB up, above the floor in every case)"}
+  - {item: "PLL as the firmware programs it", check: tune, owner: Analysis, closes: "The PLL analysis confirms against the ADF4158 sheet: cycle-slip reduction with charge-pump code {dd_icp_code} and a {dd_pfd_mhz} MHz phase detector (the sheet's maximum is {dd_pfd_max_mhz} MHz); the loop numbers of the tune line are conditional on it"}
+  - {item: "PLL analog and digital supply ripple", check: pllavdd, owner: Analysis, closes: "The PLL analysis takes the level at the pins; reference spurs with a tone injected on 3V3A at bring-up"}
+  - {item: "PLL charge-pump supply ripple", check: pllvp, owner: Analysis, closes: "The PLL analysis takes the level at the pin; spurs with a tone injected on the 5 V rail behind FB2 at bring-up"}
   - {item: "Gain-block supply AM", check: gainblocks, owner: You, closes: "The gain blocks' output with a tone on their supply at bring-up"}
   - {item: "VCCAUX set point", check: u23, owner: You, closes: "The U23 divider decision of the power analysis"}
   - {item: "Supply rejection of the ADC", check: adc, owner: Analysis, closes: "Ask the converter's vendor, or measure the spectrum with the input terminated"}

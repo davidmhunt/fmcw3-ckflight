@@ -187,17 +187,24 @@ What remains for the user:
 - U45's grade and supply rail (T2, I12), cooling for U8 and U39 (T7), the FIR output width (I14).
 
 **35_supply_noise.** The survey (`analysis/35_supply_noise/coverage.yaml`, `survey: strict`) covers every part with a pin
-on a supply rail or a bead-filtered branch of one: 209 parts and 27 nets in 30 rows, three DNP parts excluded, none missing.
-Rows by method: simulated 4, behavioural 1, calculated 22, not evaluated 3. By status: Gap 1, Above reference floor 2,
-Marginal 2, Not checked yet 3, At reference floor 3, Below reference floor 5, Meets 2, Information 12. Eleven rows are
+on a supply rail or a bead-filtered branch of one: 209 parts and 27 nets in 31 rows, five DNP parts excluded (the first text said three), none missing.
+Rows by method: simulated 4, behavioural 1, calculated 23, not evaluated 3. By status: Gap 2, Above reference floor 2,
+Marginal 2, Not checked yet 3, At reference floor 3, Below reference floor 5, Meets 2, Information 12. Twelve rows are
 flagged; each has a deep dive (stage 2, `deep_dives.py`, `tune_board.py`) with a second method, its uncertainty and options
 not applied. A rerun on the current data of 31, 33 and 34 moved no model output. The leakage level and delay are now read
 from analysis 34's corner table. What the deep dives found:
 - tune line (P33): the 12.8 dB gap between the two stage-1 figures is the 12 V trace inductance. In analysis 31's circuit
-  it resonates with the node's capacitors near the switching frequency (105 mV p-p at U21, mostly the 46.5 mV fundamental;
-  an independent nodal solve agrees within 1.4 dB). The PLL loop, rebuilt from the netlist and the firmware's charge-pump
-  code, amplifies by +4 to +7.5 dB at the tones (crossover 701 kHz, 35 deg). The worst is -45.3 dBm, 84 dB over the floor
-  (+-5.4 dB); typical -96.0. With the trace inductance moved 50 % (assumed) it is -31.8 dBm, a named case;
+  the ladder resonates at about 0.68 MHz and the switching tones sit on its skirt (105 mV p-p at U21, mostly the 46.5 mV
+  fundamental; an independent nodal solve agrees within 1.4 dB). The PLL loop, rebuilt from the netlist and the firmware's
+  charge-pump code, amplifies by +5.0 dB at the 1.1 MHz fundamental (7.5 dB at most) and +1.2 dB at the 2.2 MHz harmonic
+  (crossover 701 kHz, 35 deg). Fix of the audit's check: the worst case now searches the converters' load (typical and
+  maximum, from analysis 31's rail table) and the trace inductance is swept from 0.10 to 0.90 nH/mm. The headline at the
+  assumed 0.7 nH/mm is -38.0 dBm, 91 dB above the floor, at the 40 dB placeholder isolation (-28.0 dBm at 30 dB); the sweep
+  runs -38.7 to -28.0 dBm, above the floor in every case; typical -96.0. Uncertainty +-5.4 dB without the trace
+  inductance, -5.5 / +11.4 dB with it. The inductance must come from the layout review or a bench reading of the ripple at
+  U21's input before the number is firm. The firmware programs the PLL with cycle-slip reduction, charge-pump code 14 and a
+  40 MHz phase detector (the sheet's maximum is 32 MHz and asks the minimum charge-pump current): the loop numbers are
+  conditional, to be confirmed in ana-06;
 - IF amplifier (P34): the datasheet curve is the record (-128.9 dBm worst, at the floor). The vendor model has no element
   fitted to supply rejection; its 14.4 dB difference at 1.1 MHz is the uncertainty;
 - ADC supply (P34): 10.2 dB of its level rests on U39's curve held beyond its last reading;
@@ -207,7 +214,7 @@ from analysis 34's corner table. What the deep dives found:
 
 What remains for the user:
 - the tune line: an RC on U7's 10 V pin (58 dB) or a damping capacitor at U21 (5.3 dB), or measure first;
-- the 12 V trace inductance (layout review);
+- the 12 V trace inductance (layout review, or a bench reading of the ripple at U21's input pin);
 - the PA keying with the ramp, the U23 set point (P16), and the 40 dB isolation every leakage spur rests on.
 
 | Analysis | What changed | Old value | New value | Cause | Commit |
@@ -322,3 +329,11 @@ What remains for the user:
 | 35_supply_noise | Gain-block AM, worst (dBm); uncertainty; register | -128.8; none; no finding | -128.8; 4.6 dB; P42 | the curve reading; new finding | this fix |
 | 35_supply_noise | Bottom line, PA row | "Gap" with a reference-floor number | PA keying tone, Above reference floor; the supply excursions their own row (Gap) | audit wording item | this fix |
 | 35_supply_noise | Register P33, P34, P35, P16, P26, I13, I8 | first-pass numbers | restated with the deep dives' record (first pass kept as a labelled clause) | stage 2 | this fix |
+| 35_supply_noise | Tune-line spur, worst (dBm; over the floor), ana-05-audit fix of P33 | -45.3; 84.0 dB (+-5.4); named case -31.8 at a 50 % trace change; -35.3 at 30 dB isolation | -38.0; 91.3 dB at 0.7 nH/mm; sweep 0.10 to 0.90 nH/mm -38.7 to -28.0 (0.7 dB below to 10.0 dB above the headline); -28.0 at 30 dB isolation | the converters' maximum load searched (+7.3 dB: 131.0 mV at U21 against 56.3, at 1.25 MHz, in phase); harmonics 1 to 6 and a finer clock grid; the named case replaced by the sweep (the independent check's range -17 to +11 dB used three harmonics and typical loads) | this fix |
+| 35_supply_noise | Tune-line uncertainty (dB) | +-5.4 (the whole) | +-5.4 without the trace inductance; -5.5 / +11.4 with it | the sweep's spread added as its own labelled term | this fix |
+| 35_supply_noise | Tune-line typical (dBm) | -96.0 | -96.0 (unchanged); sweep -96.1 to -85.2 | the typical is the 2.2 MHz harmonic of U18 at the typical loads | this fix |
+| 35_supply_noise | Tune-line LTspice second figure (dBm) | -47.8 (case 2) | -47.8 (case 2, typical loads) and -42.5 (new case 4, maximum loads) | LTspice agrees with the nodal load term (85.2 against 85.5 mV at 1.1 MHz) | this fix |
+| 35_supply_noise | PLL loop gain at the buck tones (dB) | +4.0 to +7.5 "at the tones" | +5.0 at 1.1 MHz, +1.2 at 2.2 MHz (typical), 7.5 at most | the typical result is set by the 2.2 MHz harmonic, the loop amplifies 5.0 dB only at the fundamental | this fix |
+| 35_supply_noise | ADC supply / IF amplifier / gain blocks, uncertainty wording | "within 10.2 / 14.4 / 4.6 dB" (read as a distance to the floor) | uncertainty -10.2 (lower only), +14.4 (higher only), -4.6 dB; the gain blocks at the 40 dB placeholder isolation -128.8 dBm and at 30 dB -118.8 dBm (above the floor) | wording only; the levels are unchanged | this fix |
+| 35_supply_noise | Survey rows / DNP excluded / Gap count | 30 rows, 3 DNP, Gap 1; deck title "2 gaps" (counted from dependents) | 31 rows, 5 DNP (C104, C32, C103, R10, R69), Gap 2 (the PA-step excursions row added to coverage; VCCAUX) | the deck's bottom line is generated from the survey; the row existed only in the deck | this fix |
+| 35_supply_noise | Supply picture (supply_tree.png) | drawn from superseded margins, without U17, U23, the gain blocks and the DC rows | redrawn from sim/survey.json and sim/deep_dives.json: 12 V input, U17 to U19, eight regulators, 14 load rows, status marks | audit gap B | this fix |

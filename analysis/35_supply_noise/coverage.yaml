@@ -24,7 +24,7 @@ subject:
 
 excluded:
   - parts: [{value: "DNP"}]
-    reason: "not fitted (DNP: a capacitor on the FPGA auxiliary rail and two resistors on the digital rail): absent from the board"
+    reason: "not fitted (DNP, five parts: capacitors on the FPGA auxiliary rail, on the analog rail and on the 5 V rail, and two resistors on the digital rail): absent from the board"
 
 rows:
   # ---------------------------------------------------------------- the 12 V input
@@ -254,18 +254,18 @@ rows:
     kind: part
     parts: [U7]
     method: simulated
-    evaluation: effects
+    evaluation: deep_dives.py
     result:
       typ: {data: "sim/deep_dives.json#tune.typ"}
       worst: {data: "sim/deep_dives.json#tune.worst"}
-      corner: "analysis 31's 12 V circuit with its trace inductance (LTspice, the nodal solve searching the clock frequency, ESR and capacitors), the three converters in phase, U21 and U7 at low rejection, Kv high, the PLL loop's peaking, the longest delay, the highest TX power, the typical isolation"
+      corner: "at the placeholder isolation of 40 dB and analysis 31's assumed trace inductance: its 12 V circuit (LTspice as the second method) with a numpy nodal search over the clock frequency, ESR, capacitors, loads and converter phase, datasheet curves for U21 and U7, a behavioural loop model of the PLL, the three converters in phase, Kv high, the longest delay and the highest TX power"
     limit: {data: "sim/deep_dives.json#tune.lim", type: max, role: reference, kind: "reference floor, as-built ramp (the open spur limit's formula)"}
-    uncertainty: {data: "sim/deep_dives.json#tune.uncertainty_db"}
+    uncertainty: {data: "sim/deep_dives.json#tune.uncertainty_with_trace_db"}
     unit: dBm
     digits: 1
     finding: P33
     deep_dive: tuneline
-    note: "the deep dive is the record; the survey's screen without trace inductance (rows.tune.worst of sim/survey.json) and its peak-to-peak conversion (rows.tune.board_sim.spur_dbm) are kept beside it; named cases in sim/deep_dives.json: tune.typ_10ns, tune.worst_iso_low, tune.resonance_case"
+    note: "the deep dive is the record; method simulated: LTspice (analysis 31's circuit, cases 2 and 4) is the second method of the nodal solve, the loop and the rejection curves are behavioural models from the datasheets. Uncertainty shown: with the trace-inductance term (tune.uncertainty_with_trace_db; without it tune.uncertainty_db); the trace inductance (0.7 nH/mm, assumed) swept 0.10 to 0.90 nH/mm gives tune.trace_range; at 30 dB isolation tune.worst_iso_low; the survey's screen without trace inductance (rows.tune.worst of sim/survey.json) and its peak-to-peak conversion (rows.tune.board_sim.spur_dbm) are kept beside it; the loop numbers are conditional on the firmware's PLL programming (to be confirmed in ana-06)"
 
   - id: vco
     what: "VCO U10 behind FB3: supply pushing (FM) and output level (AM) on the TX leakage"
@@ -277,7 +277,7 @@ rows:
     result:
       typ: {data: "sim/survey.json#rows.vco.typ"}
       worst: {data: "sim/survey.json#rows.vco.worst"}
-      corner: "searched: pushing at twice the typical (assumed), the longest delay, the highest TX power"
+      corner: "at the placeholder isolation of 40 dB; searched: pushing at twice the typical (assumed), the longest delay, the highest TX power"
     limit: {data: "sim/survey.json#rows.vco.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
     unit: dBm
     digits: 1
@@ -293,7 +293,7 @@ rows:
     result:
       typ: {data: "sim/survey.json#rows.pa_supply.typ"}
       worst: {data: "sim/survey.json#rows.pa_supply.worst"}
-      corner: "searched: the saturated sensitivity, the highest TX power, the worst tone at VCC2"
+      corner: "at the placeholder isolation of 40 dB; searched: the saturated sensitivity, the highest TX power, the worst tone at VCC2"
     limit: {data: "sim/survey.json#rows.pa_supply.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
     unit: dBm
     digits: 1
@@ -316,6 +316,23 @@ rows:
     finding: P35
     deep_dive: pakeying
     note: "an averaged buck (eight cycles) and a one-picture fit of U22's output impedance; analysis 31's loop model of U19 dips more (the uncertainty, one-sided upward); the real step response is a bench item (P35)"
+
+  - id: pa_rails
+    what: "Supply pins at the PA keying step: U22's 5V6 input, the PA, the mixer and the PLL pump against their recommended ranges"
+    kind: interface
+    also: {parts: [U22, U14, U29, U1]}
+    method: calculated
+    evaluation: loadstep
+    result:
+      typ: {data: "sim/loadstep.json#nodes.rail.cases.typ.high_v"}
+      worst: {data: "sim/loadstep.json#nodes.rail.cases.local_worst.high_v"}
+      corner: "U22's input, the highest voltage of the step with the local temperature; the PA supply and the mixer supply also leave their ranges, the PLL pump stays inside (loadstep.py, the three cases)"
+    limit: {data: "sim/loadstep.json#nodes.rail.rec_max_v", type: max, kind: "U22 recommended operating range, top (st-ld39200 p6)"}
+    unit: V
+    digits: 3
+    finding: P35
+    deep_dive: pakeying
+    note: "the excursions of the load step against each part's recommended range (the deck's bottom-line rows U22 input, PA supply, mixer top and bottom); the tone this step makes in the IF band is the pa_step row"
 
   # ---------------------------------------------------------------- the PLL
   - id: pll_avdd
@@ -348,7 +365,7 @@ rows:
     result:
       typ: {data: "sim/survey.json#rows.gain_blocks.typ"}
       worst: {data: "sim/survey.json#rows.gain_blocks.worst"}
-      corner: "searched: the sensitivity at the most the sheet's curves allow, the highest TX power, the worst tone of every case (AM has no delay dependence)"
+      corner: "at the placeholder isolation of 40 dB; searched: the sensitivity at the most the sheet's curves allow, the highest TX power, the worst tone of every case (AM has no delay dependence)"
     limit: {data: "sim/survey.json#rows.gain_blocks.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
     unit: dBm
     digits: 1
@@ -367,7 +384,7 @@ rows:
     result:
       typ: {data: "sim/survey.json#rows.lnas.typ"}
       worst: {data: "sim/survey.json#rows.lnas.worst"}
-      corner: "searched: the assumed sensitivity's high end (four times the gain block's), the highest TX power"
+      corner: "at the placeholder isolation of 40 dB; searched: the assumed sensitivity's high end (four times the gain block's), the highest TX power"
     limit: {data: "sim/survey.json#rows.lnas.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
     unit: dBm
     digits: 1
@@ -397,7 +414,7 @@ rows:
     result:
       typ: {data: "sim/survey.json#rows.mixer_am.typ"}
       worst: {data: "sim/survey.json#rows.mixer_am.worst"}
-      corner: "searched: the sheet's largest slope, the highest TX power"
+      corner: "at the placeholder isolation of 40 dB; searched: the sheet's largest slope, the highest TX power"
     limit: {data: "sim/survey.json#rows.mixer_am.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
     unit: dBm
     digits: 1
