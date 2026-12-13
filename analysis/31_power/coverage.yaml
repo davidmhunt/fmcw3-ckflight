@@ -148,7 +148,8 @@ rows:
     limit: {data: "sim/survey.json#rows.u17_startup.lim", type: max, kind: "recommended maximum of the worst pin (VCCINT)"}
     unit: V
     digits: 3
-    deep_dive: survey_circuits.py
+    finding: P18                 # a bound: sv_board_12v soft-starts in 1 ms (the sheet's tSS is 3.2 ms minimum); the loop of P18 sets the overshoot
+    deep_dive: buck_loop.py
 
   - id: l5_peak
     what: "L5 (33 uH, 1V0): the peak current against its saturation current"
@@ -312,7 +313,8 @@ rows:
     limit: {data: "sim/survey.json#rows.u19_startup.lim", type: max, kind: "recommended maximum of the worst pin on 5V6 (U22 input)"}
     unit: V
     digits: 2
-    deep_dive: survey_circuits.py
+    finding: P18                 # a bound (1 ms soft start); the loop of P18 sets the overshoot
+    deep_dive: buck_loop.py
 
   - id: l7_peak
     what: "L7 (33 uH, 5V6): the peak current against its saturation current"
@@ -380,7 +382,7 @@ rows:
     limit: {data: "sim/survey.json#pm_rule_deg", type: min, kind: "design rule (45 deg)"}
     unit: deg
     digits: 0
-    deep_dive: survey_circuits.py
+    finding: P36
 
   - id: u22_adj
     what: "U22 set-point divider R43, R44 and feed-forward C96: the output step for the load step of 5V"
@@ -432,7 +434,7 @@ rows:
     unit: deg
     digits: 0
     out_of_range: "the output capacitance is above the 22 uF of the sheet's stability plot (Figure 20)"
-    deep_dive: survey_circuits.py
+    finding: P36                 # ST's model, an FAE statement or a bench load step settles it
 
   - id: u23_adj
     what: "U23 set-point divider R45, R46 and feed-forward C97: the output step for the load step of 1V8"
@@ -484,7 +486,7 @@ rows:
     limit: {data: "sim/survey.json#pm_rule_deg", type: min, kind: "design rule (45 deg)"}
     unit: deg
     digits: 0
-    deep_dive: survey_circuits.py
+    finding: P36
 
   - id: u24_adj
     what: "U24 set-point divider R47, R48 and feed-forward C99: the output step for the load step of 3V3A"
@@ -537,7 +539,7 @@ rows:
     unit: deg
     digits: 0
     out_of_range: "the output capacitance is above the 22 uF of the sheet's stability plot (Figure 20)"
-    deep_dive: survey_circuits.py
+    finding: P36
 
   - id: rail_3v3d
     what: "3V3D rail: the worst supply pin against its recommended range"
