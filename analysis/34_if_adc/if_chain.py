@@ -211,7 +211,9 @@ def derive():
                           "ib_typ_a": ib_typ, "ib_max_a": ib_max,
                           "note": "the op-amp bias current flows through R_f into the + side of the pin common mode (the sim carries the typical 5 uA); "
                                   "the worst high case takes 10 uA and R_f at +tolerance; offset voltage (350 uV max) shifts the differential, not the common mode"}
-    # ---- swing, clipping and settling
+    # ---- swing (linear small-signal check at 3V3A typical, VDD at the sheet minimum: NOT the overdrive record) and settling.
+    # ana-04 audit: the overdrive record is large_signal.py (LTspice, U45 saturating at the highest 3V3A, the limit on the real
+    # 3V0 rail: pins 3.47 V against 3.24 V, finding I12); these swing rows are kept as the linear check they are
     vdd_min = AN.v(AN.LTC2292, "vdd_min_v")
     sw = raw["tran"]["swing"]
     abs_hi = vdd_min + AN.v(AN.LTC2292, "vin_absmax_over_vdd_v")
@@ -271,7 +273,7 @@ def show(d):
     L.append("pin common mode %.3f V (sim, typical bias current), worst %.3f to %.3f V, limits %.1f to %.1f V" % (
         c["sim_pin_cm_v"]["vcm_typ"], c["worst_lo_v"], c["worst_hi_v"], c["limit_lo_v"], c["limit_hi_v"]))
     for k, s in d["swing"].items():
-        L.append("swing %-6s peak %.3f V diff (%+.2f dB re full scale), pins %.2f to %.2f V" % (k, s["diff_peak_v"], s["over_fs_db"], s["pin_min_v"], s["pin_max_v"]))
+        L.append("swing %-6s (linear check, not the overdrive record: large_signal.py) peak %.3f V diff (%+.2f dB re full scale), pins %.2f to %.2f V" % (k, s["diff_peak_v"], s["over_fs_db"], s["pin_min_v"], s["pin_max_v"]))
     for s in d["settling"]:
         L.append("settling %-10s residual after the linear fit %.3f LSB, error %.2f LSB, kick %.1f mV" % (
             s["case"], s["nonlin_resid_lsb_max"], s["err_lsb_max"], s["kick_diff_mv_max"]))

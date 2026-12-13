@@ -8,7 +8,7 @@
 # timing of the data bus (ana-07) and the mixer's own pull-ups and supply (analysis 33). The levels and pin limits at the
 # converter and the amplifier are in. Flagged rows name the finding that owns them; the deep dives are stage 2.
 # Deck prose (what, corner) carries no number: the numbers are the rows' references (tools/deckkit.py refuses bare numbers).
-survey: normal
+survey: strict
 kicad: kicad
 
 subject:
@@ -42,7 +42,7 @@ rows:
     unit: dBFS
     digits: 1
     finding: I9
-    note: "LTspice large-signal: the step passes the 15 kHz high-pass at the passband gain (+31.6 to +32.0 dBFS worst over the three delays, +16.5 dBFS typical); the steady tone of the old evaluation is +18.5 dBFS worst at 3 kHz"
+    note: "LTspice large-signal: the step passes the 15 kHz high-pass at the passband gain (+31.6 to +32.0 dBFS worst over the three delays, +16.5 dBFS typical); the steady tone of the old evaluation is +18.5 dBFS worst at 3 kHz. Deep dive restart_options.py (the nodal model, within 0.1 % of LTspice): 72.5 dB of isolation keeps it under full scale; the options are in I9 and docs/firmware-requirements.md"
 
   - id: if_lc_filter
     what: "IF filter of both channels (series inductors L12 to L15, filter capacitors C13, C36, the zero-ohm input links): flatness over the IF band"
@@ -73,6 +73,7 @@ rows:
     unit: samples
     digits: 0
     finding: I9
+    note: "restart_options.py: at 72.5 dB the firmware would discard 73 (typical) to 110 (worst) of 200 samples after its FIR; DC blocks a tenth of the value cut it to 8 but cost 19.9 dB at the lowest as-built beat"
 
   - id: if_gain_net
     what: "Gain network of both channels (input and feedback resistors, feedback capacitors, zero-ohm output links): the gain and phase difference between the channels with every part inside its tolerance"
@@ -86,9 +87,8 @@ rows:
       corner: "random draws of both channels at the top of the IF band (typ: the standard deviation; worst: the largest)"
     unit: deg
     digits: 1
-    status: Decision needed
     finding: I11
-    note: "30 draws at 2 MHz; the tied-leg bound is 15.2 deg; no requirement names a channel match; gain difference at most 0.40 dB at 2 MHz; 2.5 deg at 1 MHz, 0.7 deg at 100 kHz"
+    note: "information; decision needed: is there a channel phase-match requirement (2-RX angle of arrival)? 30 draws at 2 MHz; the tied-leg bound is 15.2 deg; gain difference at most 0.40 dB at 2 MHz; 2.5 deg at 1 MHz, 0.7 deg at 100 kHz"
 
   - id: u45_grade
     what: "IF amplifier U45 (LT6232CGN): its local temperature against its commercial grade"
@@ -104,7 +104,7 @@ rows:
     unit: C
     digits: 1
     finding: T2
-    note: "every U45 figure of this analysis (gain-bandwidth, noise, swing) is the sheet's at 25 C or over 0 to 70 C: the 'worst with the local temperature' case holds U45 at 70 C, so it is not an evaluation at 116 to 142 C"
+    note: "local temperature from analysis/31_power/local_temperature.csv as committed (171f1d6; t_local_typ_max_c, t_local_max_c); T7 states U8 and U39 alike. Every U45 figure of this analysis (gain-bandwidth, noise, swing) is the sheet's at 25 C or over 0 to 70 C: the 'worst with the local temperature' case holds U45 at 70 C, so it is not an evaluation at 116 to 142 C"
 
   - id: u45_supply
     what: "U45 supply 3V3A with its decoupling C15 (C32 not fitted)"
@@ -181,8 +181,8 @@ rows:
     limit: {data: "sim/survey.json#overdrive.absmax_worst_v", type: max, kind: "absolute maximum, VDD + 0.3 V at the lowest 3V0"}
     unit: V
     digits: 2
-    finding: P24
-    note: "+18 and +32 dBFS tones; the earlier check used VDD 2.7 V and 3V3A; the clamp current at the assumed 0.6 V knee is 0.18 mA"
+    finding: I12
+    note: "+18 and +32 dBFS tones (P24 is the logic pins' clamp current; I12 the analog inputs); the earlier check used VDD 2.7 V and 3V3A; the clamp current at the assumed 0.6 V knee is 0.18 mA"
 
   - id: adc_headroom
     what: "Converter U8: headroom below full scale for the nearest target of the targets file"
@@ -198,7 +198,7 @@ rows:
     unit: dB
     digits: 1
     deep_dive: headroom
-    note: "15.5 of the 16.4 dB spread is inherited; U8's own local temperature, 119 C typical and 154 C worst against its I grade's 85 C, is in sim/survey.json u8_grade (proposed row of the findings register, runs/ana-04-audit/notes.md)"
+    note: "15.5 of the 16.4 dB spread is inherited (7.5 dB with the RF chain typical and this analysis's worst, -7.1 dB with the RF worst and the IF chain typical); U8's own local temperature, 119 C typical and 154 C worst against its I grade's 85 C, is finding T7"
 
   # ---------------------------------------------------------------- supplies, reference and straps
   - id: adc_vdd
@@ -230,7 +230,7 @@ rows:
     limit: {data: "sim/survey.json#u39.dropout_max_v", type: min, kind: "dropout at the rated current (the load is lower)"}
     unit: V
     digits: 3
-    note: "the load is at most 153 mA against 250 mA; U39's local temperature is 123 C typical and 164 C worst (sim/survey.json u39): the power analysis's thermal rows"
+    note: "the load is at most 153 mA against 250 mA; U39's local temperature is 123 C typical and 164 C worst (sim/survey.json u39): finding T7"
 
   - id: rail_3v8
     what: "U39 input rail with C248"
@@ -261,8 +261,8 @@ rows:
     limit: {type: band, lo: {data: "sim/survey.json#rails.ovdd.rec_min_v"}, hi: {data: "sim/survey.json#rails.ovdd.rec_max_v"}, kind: "recommended OVDD"}
     unit: V
     digits: 3
-    deep_dive: survey.py
-    note: "flagged by the 10 % rule (0.23 V under the 3.6 V maximum); the stage-2 deep dive and a proposed finding are in runs/ana-04-audit/notes.md"
+    finding: I13
+    note: "flagged by the 10 % rule (0.23 V under the 3.6 V maximum); inside the recommended range at every corner"
 
   - id: adc_reference
     what: "Converter references REFHA, REFLA, REFHB, REFLB with their capacitors (as the sheet asks): the full-scale tolerance"
@@ -353,6 +353,7 @@ rows:
     limit: {data: "sim/survey.json#logic_out.limit_v", type: max, kind: "absolute maximum, VCCO + 0.55 V"}
     unit: V
     digits: 2
+    note: "inside the FPGA the FIR keeps the top 16 of 32 accumulator bits: an output step of 2 converter LSBs, the as-built floor 4.2 dB higher typical (finding I14, sim/survey.json fir_words)"
 
   - id: adc_overflow
     what: "Overflow outputs OFA, OFB into the FPGA (C2, M1): the same levels; the board's own clipping monitor, read by no firmware"

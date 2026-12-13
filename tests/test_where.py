@@ -193,8 +193,10 @@ def if_adc_rows():
     return rows
 
 
-@pytest.mark.parametrize("number,unit,fact", [("24.4", "dBm", "txr_typ"), ("-80.6", "dB", "fl_adc_w"), ("1000", "m", "rg_top")])
-def test_three_numbers_of_the_if_adc_deck_resolve_to_one_exact_hit_each(if_adc_rows, number, unit, fact):
+@pytest.mark.parametrize("unit,fact", [("dBm", "txr_typ"), ("dB", "fl_adc_w"), ("m", "rg_top")])
+def test_three_numbers_of_the_if_adc_deck_resolve_to_one_exact_hit_each(if_adc_rows, unit, fact):
+    # the number is the fact's current value (build/facts.json), so a rerun that moves it does not break the lookup test
+    number = json.loads((IF_ADC / "build" / "facts.json").read_text())[fact]
     hits = where.exact_find(if_adc_rows, number, unit)
     assert [h["fact"] for h in hits] == [fact]
     assert hits[0]["file"].endswith(".json") and hits[0]["slides"]

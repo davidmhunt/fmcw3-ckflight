@@ -205,6 +205,20 @@ def test_fir_output_word_from_the_core_settings():
     assert fw["adc_noise_rms_lsb"]["typ"] == pytest.approx(2048 / math.sqrt(2) * 10 ** (-72.4 / 20), rel=0.02)
 
 
+def test_corner_table_split_equals_the_data():
+    sp = yaml.safe_load((A / "data" / "corners.yaml").read_text())["split"]
+    h = J("survey.json")["headlines"]
+    for key, hk, dig in (("headroom_10m_db", "headroom_10m", 1), ("nf_100khz_db", "nf_100khz", 1)):
+        for a, b in (("typ", "typ_db"), ("worst", "worst_db"), ("own_alone", "own_alone_db"), ("inherited_alone", "inherited_alone_db")):
+            assert sp[key][a] == round(h[hk][b], dig), (key, a)
+    for a, b in (("typ", "typ_dbfs"), ("worst", "worst_dbfs"), ("own_alone", "own_alone_dbfs"), ("inherited_alone", "inherited_alone_dbfs")):
+        assert sp["leakage_target_set_dbfs"][a] == round(h["leakage_target_set"][b], 1), a
+    for key, hk in (("range_bandlimited_m", "range_bandlimited"), ("range_as_built_m", "range_as_built")):
+        for a in ("typ", "worst", "own_alone", "inherited_alone"):
+            v = h[hk][a + "_m" if a in ("typ", "worst") else a + "_m"]
+            assert sp[key][a] == ("none" if v is None else round(v, -1)), (key, a)
+
+
 def test_spread_split_halves_are_each_worst_case_alone():
     h = J("survey.json")["headlines"]
     for k in ("headroom_10m",):

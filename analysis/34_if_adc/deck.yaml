@@ -38,7 +38,7 @@ slides:
   - - By method
     - simulated 7, calculated 15, datasheet 1.
   - - By status
-    - Gap 9, Marginal 2, Decision needed 1, Meets 8, Information 3.
+    - Gap 9, Marginal 2, Meets 8, Information 4.
   - - Excluded
     - Nothing.
   - - Flagged
@@ -86,7 +86,7 @@ slides:
     - '2.0 deg; 6.2 deg (random draws of both channels at the top of the IF band (typ: the standard deviation; worst: the largest))'
     - ''
     - ''
-    - Decision needed
+    - Information
   - - U45
     - 'IF amplifier U45 (LT6232CGN): its local temperature against its commercial grade'
     - calculated
@@ -334,7 +334,7 @@ slides:
   - 3.6
   - 3.2
   - 4.0
-  sources: analysis/34_if_adc/coverage.yaml; tools/coverage.py; the netlist export of kicad; I9, I9, T2, I11, I6, P24, survey.py, N4, N5
+  sources: analysis/34_if_adc/coverage.yaml; tools/coverage.py; the netlist export of kicad; I9, I9, T2, I11, I6, I12, I13, N4, N5
   note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
 - layout: table
   title: What the survey flags (2 of 2)
@@ -357,7 +357,7 @@ slides:
   - - /3V3D, C25, C225
     - Converter output supply OVDD with C25, C225
     - margin under 10 %
-    - a model outside the deck (Sources line)
+    - a finding of the register (Sources line)
   - - /ADC_CLK, Net-(U8-MUX), R21
     - 'Converter clock /ADC_CLK into CLKA, CLKB and through R21 into MUX: the high level against the absolute maximum (the clock source and its jitter belong to the phase-noise analysis)'
     - margin under 10 %
@@ -371,7 +371,7 @@ slides:
   - 3.6
   - 3.2
   - 4.0
-  sources: analysis/34_if_adc/coverage.yaml; tools/coverage.py; the netlist export of kicad; I9, I9, T2, I11, I6, P24, survey.py, N4, N5
+  sources: analysis/34_if_adc/coverage.yaml; tools/coverage.py; the netlist export of kicad; I9, I9, T2, I11, I6, I12, I13, N4, N5
   note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
 - layout: method
   title: How it was checked
@@ -1239,8 +1239,9 @@ slides:
   tag: Converter headroom
   rows:
   - - Finding
-    - Full scale at the antenna port is -32.6 dBm typical and -39.9 dBm at the highest-gain corner; a one square metre target at 10 m is 8.4 dB under full scale typical and -7.9 dB at the worst case (over
-      full scale).
+    - 'Full scale at the antenna port is -32.6 dBm typical and -39.9 dBm at the highest-gain corner; a one square metre target at 10 m is 8.4 dB under full scale typical and -7.9 dB at the worst case (over
+      full scale). The spread is the RF chain''s: 15.5 of its 16.4 dB is the TX power and receive gain of the RF analysis''s worst case; with the RF chain typical and this analysis''s own worst the headroom
+      is 7.5 dB, with the RF chain''s worst and the IF chain typical -7.1 dB.'
   - - Why it matters
     - A clipped converter produces harmonics across the band and loses the target; gain spread between corners eats the headroom.
   - - Result
@@ -1265,13 +1266,15 @@ slides:
   figure: m_headroom.png
   caption: Headroom below full scale against target range, typical and worst.
 - layout: summary
-  title: TX leakage reaches 18.4 dBFS at the placeholder
+  title: TX leakage reaches 18.4 dBFS; its step at each ramp start +32.0 dBFS
   pills:
   - 'Result: Gap'
   tag: Converter headroom
   rows:
   - - Finding
-    - At 40 dB of TX-to-RX isolation (a placeholder) the leakage is 1.9 dBFS typical and 18.4 dBFS at the worst case; full scale needs 42 to 58 dB of isolation. With the as-built chirp it is 10 to 32 dBFS.
+    - 'At 40 dB of TX-to-RX isolation (a placeholder) the steady leakage is 1.9 dBFS typical and 18.4 dBFS at the worst case and needs 42 to 58 dB of isolation for full scale. With the as-built chirp it
+      is 10 to 32 dBFS. The leakage restarts at every ramp (the PA is off in the gap) and the step passes the DC blocks at the full gain: +32.0 dBFS at the worst case, only 5 of 200 samples of a ramp clean
+      even typical; the step needs 72.5 dB, and at that isolation the firmware would still have to discard 73 to 110 of 200 samples (3.5 dB of SNR at the worst).'
   - - Why it matters
     - Leakage is the strongest signal at the converter; it sets the headroom the targets can use.
   - - Result
@@ -1283,9 +1286,10 @@ slides:
   - - How obtained
     - 'Method 5: Headroom, slide 37.'
   - - Options
-    - At least 58 dB of isolation from the antennas (the antenna design carries it (the same item as the receive overload)); A high-pass in the analog path (a schematic change).
+    - At least 72.5 dB of isolation from the antennas (the step, not the steady tone) (the antenna design carries it (the same item as the receive overload)); The firmware discards the first samples of
+      each ramp (73 to 110 samples at that isolation; SNR and range resolution (docs/firmware-requirements.md)); Smaller DC blocks (the step is not lower; gain lost at the lowest beats).
   - - Recommendation
-    - Set the antenna isolation at 58 dB or more; measure the leakage at bring-up.
+    - Set the antenna isolation with the step in view and decide the discard count; measure the leakage at bring-up.
   - - Status
     - Open.
   size: 12
@@ -1299,8 +1303,10 @@ slides:
   tag: Range
   rows:
   - - Finding
-    - For the required chirp (300 MHz in 1 ms), antennas of 18 dBi and a 1 square metre target the thermal floor allows 940 m typical and 310 m worst with the band-limited decimator; at the required TX
-      power the worst case is 740 m. The as-built decimator is cut at 500 m by its band top.
+    - 'For the required chirp (300 MHz in 1 ms), antennas of 18 dBi and a 1 square metre target the thermal floor allows 940 m typical and 310 m worst with the band-limited decimator; at the required TX
+      power the worst case is 740 m. The as-built decimator is cut at 500 m by its band top. The spread comes from the RF analysis: with its typical figures and this analysis''s own worst case the range
+      is 890 m (as built 500 m), with its worst case (every reflection at its worst phase, the lowest TX power) and the IF chain typical 330 m. As built at that RF worst case no range from the window''s
+      bottom (270 m) reaches the detection SNR, so the as-built worst is none; the firmware FIR''s output rounding would raise the as-built floor by a further 4.2 dB typical.'
   - - Why it matters
     - The range the radar must reach is not set; the placeholder is 1500 m, which at this ramp has a beat above the alias limit.
   - - Result
@@ -1420,8 +1426,9 @@ slides:
   tag: Receive noise
   rows:
   - - Finding
-    - The receive noise figure at 100 kHz is 6.8 dB typical and 11.7 dB at the worst with the local temperature (mixer chain alone 4.8 typical and 6.8 dB at the same case); at the band edge it is 10.4 and
-      17.4 dB, as the analog gain has rolled off.
+    - 'The receive noise figure at 100 kHz is 6.8 dB typical and 11.7 dB at the worst with the local temperature (mixer chain alone 4.8 typical and 6.8 dB at the same case); at the band edge it is 10.4
+      and 17.4 dB, as the analog gain has rolled off. The worst case takes the lowest-gain corner''s own IF noise. With the RF analysis''s typical figures and this analysis''s own worst it is 7.2 dB; with
+      the RF worst and the IF chain typical 11.0 dB: the spread is mostly inherited.'
   - - Why it matters
     - 'The earlier estimate of an IF stage far below the mixer''s noise and of a noise figure in the mid twenties does not hold: the mixer chain is the larger source at 100 kHz, the IF stage is the larger
       of the two added.'

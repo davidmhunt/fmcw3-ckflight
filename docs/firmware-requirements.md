@@ -116,6 +116,24 @@ on, i.e. how much louder or quieter than a signal of equal amplitude there.
 - The tone amplitude is not computed here: a level against the range-bin noise floor needs the
   supply-to-input transfer (ana-05) and the spur criterion (limits `spur_limit_dbm`, open).
 
+## 2a. The TX-leakage step at each ramp start and the FIR's output word (ana-04 audit; findings I9, I14)
+
+Proposals, none applied; the user decides. Source: `analysis/34_if_adc/restart_options.py`
+(`sim/restart_options.json`; `./run --native python3 analysis/34_if_adc/restart_options.py --show`) and
+`analysis/34_if_adc/survey.py` (`sim/survey.json`, `fir_words`).
+
+The PA is off in the 10 us gap (PA mode 1), so the leakage restarts with a step at every ramp; the 15 kHz
+DC blocks pass it at the full gain. At the placeholder isolation of 40 dB it reaches +32 dBFS at the worst
+case (+16.5 typical) and no sample of the 200 of a ramp is clean; at the 72.5 dB that keeps it under full
+scale the transient still spans 73 (typical) to 110 (worst) output samples after the FIR.
+
+| File and line | As built | Proposed | What it buys and costs |
+| --- | --- | --- | --- |
+| `FMCW3.srcs/sources_1/new/control.vhd` lines 273 to 306 (samples stored while the ramp runs) | every output sample of the ramp stored | discard the first N samples of each ramp (a counter from the ramp start), N set by the host | at 72.5 dB isolation: N = 73 typical, 110 worst (after the FIR); SNR 2.0 and 3.5 dB lower (fewer samples integrated) and the as-built range resolution 0.30 and 0.42 m instead of 0.19 m (less of the 800 MHz sweep kept); at 40 dB nothing usable is left (150 and 187) |
+| `control.vhd` lines 248 to 259 (`CTRL_IGNORE_FIRST_RAMP`) | the first ramp after configuration discarded | unchanged | it does not cover the step of every later ramp |
+| `FMCW3_record.py` line 41 (host) and `control.vhd` lines 313 to 317 | PA mode 1: PA on during the ramp, off in the gap | not proposed: the PA on through the gap moves the step to the frequency return (+26 to +35 dBFS linear at the worst case under both readings of the ADF4158 ramp delay) | no gain |
+| `fir_compiler_0.xci` line 43 (`Output_Width` 16; `C_ACCUM_PATH_WIDTHS` 32) | the top 16 of 32 accumulator bits: an output step of 32 input codes, 2 converter LSBs | `Output_Width` 20 (or a lower output tap of the accumulator) | the rounding noise raises the as-built output floor by 4.2 dB typical and 2.7 dB worst (finding I14); the 16-bit word has 30 dB of unused headroom at full scale |
+
 ## 3. What this analysis cannot show
 
 - The effect of removing the high-pass on the strongest returns and on the TX leakage at the ADC

@@ -50,6 +50,25 @@ The survey's own models:
 | (survey) | mixer_if_nets, if_dc_blocks, if_gain_net, adc_pins_overdrive | `large_signal.py` | `sim/large_signal.json` |
 | (survey) | the calculated rows | `survey.py` | `sim/survey.json` |
 
+| (deep dive of I9) | mixer_if_nets, if_dc_blocks | `restart_options.py` (nodal, checked against LTspice) | `sim/restart_options.json` |
+
+## Reads from other analyses
+
+- Analysis 33 (`rf_inputs.py`, the only reader): `sim/survey_cascade.json` summary keys `tx_typ_5p8_dbm` (TX typical),
+  `tx_high_max_dbm` (TX high), `tx_low_min_dbm` (TX worst over tolerance), `tx_low_local_min_dbm` (TX worst with the local
+  temperature), `rx1_gain_typ_5p8_db` and `rx1_nf_fe_typ_db` (front end typical), `rx1/rx2_gain_high_max_db` (gain high),
+  `rx1/rx2_gain_low_min_db` and `rx1/rx2_nf_fe_worst_db` (gain low, NF worst); `rx_path.json` `paths.rx_p2.<case>` `g_core_db`,
+  `nf_core_ssb_db` (the mixer core); `overload.json` `handover` (leakage delay, beat frequencies).
+- Analysis 31: `rail_voltage.csv` (3V3A at U45, ADC 3V0 and 3V3D at U8, 3V8 at U39), `local_temperature.csv`
+  (`t_local_typ_max_c`, `t_local_max_c`; commit 171f1d6), `netlist.py`.
+- The firmware checkout `runs/fnd-01/fw` (commit cb7f097): `fir_hpf_400khz_gain16.coe`, `fir_compiler_0.xci`.
+
+## Read by
+
+- Analysis 35: `sim/noise.json` (the IF-band noise, compare.py and effects.py), `if_model.py`, `ifdata.py`. The audit changed
+  `noise.json` (the mixer cases from 33's cascade; the worst cases' IF noise from the lowest-gain corner); `if_model.py` did not change.
+- Analysis 30: the findings register (I1 to I14, T2, T7) and `docs/board-parameters.md` (BP-09 to BP-26).
+
 ## Read in this order
 
 `coverage.yaml` (the survey), `data/corners.yaml`, `rf_inputs.py`, `large_signal.py`, `survey.py`, then the table below in
@@ -176,8 +195,10 @@ Three worked cases (committed value, new value; the whole command prints a table
 
 - A target changed, the isolation between TX and RX antennas 40 dB (the target set's placeholder) to 30 dB:
   `./run --native python3 analysis/34_if_adc/run.py --set isolation_db=30`
-  gives, for the worst-over-tolerance case, a leakage at the antenna port of -7.14 dBm committed and +2.86 dBm now, and the as-built
-  strongest leakage at the ADC (80 kHz beat) from 32.1 dBFS to 42.1 dBFS: 22 of 60 lines change, all in the leakage rows.
+  gives (rerun 2026-12-13 on the RF chain of record), for the worst-over-tolerance case, a leakage at the antenna port of -7.46 dBm
+  committed and +2.54 dBm now, and for the typical case the as-built leakage at the ADC (80 kHz beat) from 16.1 dBFS to 26.1 dBFS;
+  only the leakage rows change. The ramp-start step (I9) scales the same way: `restart_options.py` takes the placeholder from
+  `large_signal.json` and has no `--set` yet; its isolation for full scale, 72.5 dB, does not depend on the placeholder.
 - A component changed, the filter capacitor C13 (2.2 n) to 47 p:
   `./run --native python3 analysis/34_if_adc/run.py --set C13=47p`
   gives, from `if_model.py`, a typical gain at 2 MHz of 7.80 dB committed and 14.07 dB now (+6.27 dB), at 5 MHz -11.04 and +10.29 dB,

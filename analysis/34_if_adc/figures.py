@@ -85,9 +85,24 @@ def facts():
                  ("cm_lim_lo", ("common_mode", "limit_lo_v")), ("cm_lim_hi", ("common_mode", "limit_hi_v")), ("cm_m_lo", ("common_mode", "margin_lo_v")),
                  ("cm_m_hi", ("common_mode", "margin_hi_v"))):
         R.V(k, ic, p, "{:.2f}")
-    R.V("fs_over", ic, ("swing", "fs_hi", "over_fs_db"), "{:.1f}")
-    R.V("x3_pin_hi", ic, ("swing", "x3_hi", "pin_max_v"), "{:.2f}")
-    R.V("pin_abs_vdd_min", ic, ("swing_meta", "abs_max_high_v"), "{:.1f}")
+    # the old linear swing run (x3 tone, VDD 2.7 V) is no longer quoted: the overdrive record is large_signal.py (finding I12)
+    sv = json.loads((HERE / "sim" / "survey.json").read_text())
+    ro = json.loads((HERE / "sim" / "restart_options.json").read_text())
+    hl = sv["headlines"]
+    for k, v, fmt in (("hr_own", hl["headroom_10m"]["own_alone_db"], "{:.1f}"), ("hr_inh", hl["headroom_10m"]["inherited_alone_db"], "{:.1f}"),
+                      ("hr_inh_sh", hl["headroom_10m"]["inherited_db"], "{:.1f}"), ("hr_spread", hl["headroom_10m"]["spread_db"], "{:.1f}"),
+                      ("rg_own", hl["range_bandlimited"]["own_alone_m"], None), ("rg_inh", hl["range_bandlimited"]["inherited_alone_m"], None),
+                      ("rg_asb_own", hl["range_as_built"]["own_alone_m"], None), ("rg_asb_bot", hl["range_as_built"]["window_bottom_m"], None),
+                      ("nf_own", hl["nf_100khz"]["own_alone_db"], "{:.1f}"), ("nf_inh", hl["nf_100khz"]["inherited_alone_db"], "{:.1f}"),
+                      ("iso_step", ro["iso_no_clip_db"], "{:.1f}"),
+                      ("disc_typ", ro["discard"]["no_clip"]["typ"]["n_after_fir"], "{:d}"),
+                      ("disc_w", ro["discard"]["no_clip"]["tol_high"]["n_after_fir"], "{:d}"),
+                      ("disc_n", ro["samples_per_ramp"], "{:d}"),
+                      ("disc_snr_w", ro["discard"]["no_clip"]["tol_high"]["cost_after_fir"]["snr_loss_db"], "{:.1f}"),
+                      ("fir_rise", sv["fir_words"]["floor_rise_db"]["typ"], "{:.1f}"),
+                      ("fir_rise_w", sv["fir_words"]["floor_rise_db"]["min"], "{:.1f}")):
+        F[k] = R.D(k, r10(v) if fmt is None else fmt.format(v), "the survey's split and restart options (ana-04 audit)",
+                   "sim/survey.json; sim/restart_options.json")
     R.V("settle_keep", ic, ("settling", 0, "nonlin_resid_lsb_max"), "{:.2f}")
     R.V("settle_reset", ic, ("settling", 1, "nonlin_resid_lsb_max"), "{:.2f}")
     R.V("settle_r200", ic, ("settling", 3, "nonlin_resid_lsb_max"), "{:.2f}")

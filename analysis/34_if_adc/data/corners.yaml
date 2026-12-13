@@ -357,3 +357,13 @@ headlines:
   nf_100khz: "nf_front_db hi, g_front_db lo, nf_mixer_ssb_db hi, g_mixer_core_db lo (inherited); the IF noise corner and gain envelope lo, adc_snr_dbc lo (own)"
   restart_samples: "tx_dbm hi + g_front_db hi + g_mixer_core_db hi, every leak_delay_ns, tx_rx_isolation_db typ, the as-built chirp (100 us, 10 us gap, PA off in the gap), va_v typ, vdd_v typ"
   pin_overdrive: "va_v hi, vcm_v hi, vdd_v lo, i_leg_a (bound), a +32 dBFS tone"
+# The split of each headline's spread (ana-04 audit, stage 2; sim/survey.json headlines, sim/range.json split): typical, the
+# stacked worst (with the local temperature), "own alone" (the RF chain at ana-03's typical, this analysis's factors at their
+# worst) and "inherited alone" (ana-03's worst: TX 7.0 dBm, receive gain to the mixer output 14.4 dB, every reflection at its
+# worst phase; the IF chain and converter typical). tests/test_if_adc_survey.py compares this table with the data.
+split:
+  headroom_10m_db: {typ: 8.4, worst: -8.0, own_alone: 7.5, inherited_alone: -7.1, inherited_share: 15.5, own_share: 0.9}
+  leakage_target_set_dbfs: {typ: 1.9, worst: 18.5, own_alone: 3.0, inherited_alone: 17.4, inherited_share: 15.5, own_share: 1.1}
+  range_bandlimited_m: {typ: 940, worst: 310, own_alone: 890, inherited_alone: 330}
+  range_as_built_m: {typ: 500, worst: none, own_alone: 500, inherited_alone: none, note: "none: no range from the window's bottom (270 m) reaches 13 dB"}
+  nf_100khz_db: {typ: 6.8, worst: 11.7, own_alone: 7.2, inherited_alone: 11.0}
