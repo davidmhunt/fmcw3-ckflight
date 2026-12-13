@@ -160,7 +160,7 @@ rows:
     finding: R17
 
   - id: coupler_z1
-    what: "Coupler Z1: coupling of the openEMS run of record (35 um copper) against the second method (2D solve)"
+    what: "Coupler Z1: coupling of the openEMS run of record (35 um copper) against the second method (a field solve of the cross-section)"
     kind: part
     parts: [Z1]
     method: simulated

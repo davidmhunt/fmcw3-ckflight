@@ -37,11 +37,11 @@ slides:
   - - By method
     - simulated 22, behavioural 4, calculated 5, datasheet 3, not evaluated 2.
   - - By status
-    - Gap 9, Above reference floor 5, Marginal 5, Not checked yet 2, Below reference floor 1, Meets 7, Information 7.
+    - Gap 9, Above reference floor 4, Marginal 5, Not checked yet 2, At reference floor 1, Below reference floor 1, Meets 7, Information 7.
   - - Excluded
     - the PLL loop filter, charge pump, tune-line amplifier and PLL supply belong to the phase-noise analysis (28)
   - - Flagged
-    - 23 rows lead to a deep dive (slide 10).
+    - 22 rows lead to a deep dive (slide 10).
   size: 12.5
   val_w: 10.0
   sources: analysis/33_rf_chain/coverage.yaml; tools/coverage.py; the netlist export of kicad
@@ -89,16 +89,16 @@ slides:
   - - C300, Net-(U12-RF-IN), Net-(U12-RF-OUT) and 2 more
     - 'TX pad U12 and DC block C300 into the PA: the PA input level'
     - behavioural
-    - -7.0 dBm; 1.6 dBm (every part high, the cold ambient, the reflections at their worst phases)
+    - -6.8 dBm; 1.3 dBm (every part high, the cold ambient, the reflections at their worst phases)
     - at most 5.0 dBm
-    - 3.4 dBm
+    - 3.7 dBm
     - Meets
   - - U14
     - 'PA U14: its output at the typical TX level against its compression point at the lowest supply (behavioural)'
     - behavioural
     - 33.0 dBm; 27.4 dBm (the sheet's minimum compression point at the supply dip of the supply-noise analysis and the highest knee)
-    - reference at least 25.2 dBm
-    - 2.2 dBm
+    - reference at least 24.4 dBm
+    - 3.0 dBm
     - Below reference floor
   widths:
   - 1.7
@@ -151,12 +151,12 @@ slides:
     - 0.32 V (32 %)
     - Meets
   - - Z1
-    - 'Coupler Z1: coupling by the second method with the copper thickness, against the openEMS run'
+    - 'Coupler Z1: coupling of the openEMS run of record (35 um copper) against the second method (a field solve of the cross-section)'
     - simulated
-    - 18.6 dB; 19.0 dB (copper thickness and the ground pour along the whole length)
-    - reference at least 20.9 dB
-    - -1.9 dB
-    - Above reference floor
+    - 18.1 dB; 18.9 dB (the mesh spread and the pour (one-sided) on the weak side)
+    - reference at most 18.6 dB
+    - -0.3 dB
+    - At reference floor
   - - Net-(U14-RFOUT)
     - 'Coupler output toward the PA and the LO pad: the board routes either side of Z1'
     - simulated
@@ -189,14 +189,14 @@ slides:
   - - Net-(R17-Pad2), R17
     - 'Isolated-port load R17 with its assumed inductance: the change in the LO'
     - simulated
-    - 0.77 dB
+    - 0.73 dB
     - ''
     - ''
     - Information
   - - U15
     - 'TX port U15: power into a matched load against the requirement'
     - simulated
-    - 23.4 dBm; 7.0 dBm (every part low, the local temperature, the VCO and PLL reflections at their worst phases, over the band)
+    - 23.6 dBm; 7.0 dBm (every part low, the local temperature, the VCO and PLL reflections at their worst phases, over the band)
     - at least 24.4 dBm
     - -17.4 dBm
     - Marginal
@@ -210,9 +210,9 @@ slides:
   - - Net-(U3-Pad2), U3
     - 'LO pad U3 after the coupled port: the LO against the load on the TX port through the coupler''s directivity'
     - simulated
-    - -6.0 dBm; -12.3 dBm (an open TX port at its worst phase, typical parts)
+    - -5.5 dBm; -11.4 dBm (an open TX port at its worst phase, typical parts)
     - at least -10.0 dBm
-    - -2.3 dBm
+    - -1.4 dBm
     - Gap
   - - /LO, F1, F2
     - LO route from the pad to the balun with the two layer-change vias
@@ -224,9 +224,9 @@ slides:
   - - U26
     - 'LO balun U26: the LO at the mixer'
     - simulated
-    - -3.7 dBm; -25.1 dBm (every part low, the weak openEMS coupling, the local temperature, the reflections at their worst phases)
+    - -3.3 dBm; -23.3 dBm (every part low, the weak openEMS coupling, the local temperature, the reflections at their worst phases)
     - at least -10.0 dBm
-    - -15.1 dBm
+    - -13.3 dBm
     - Gap
   widths:
   - 1.7
@@ -253,9 +253,9 @@ slides:
   - - C109, C110, Net-(U26-OUTN) and 3 more
     - 'LO DC blocks C109, C110 and the balanced LO routes into the mixer: the highest LO'
     - simulated
-    - -2.0 dBm; 11.8 dBm (every part high, the strong coupling, the cold ambient, the reflections at their worst phases)
+    - -2.8 dBm; 12.1 dBm (every part high, the strong coupling, the cold ambient, the reflections at their worst phases)
     - at most 10.0 dBm
-    - -1.8 dBm
+    - -2.1 dBm
     - Gap
   - - C48, C57, Net-(U11-RF_IN) and 3 more
     - 'RX antenna connectors with the LNA match C48, C57: the input return loss at the connector'
@@ -338,9 +338,9 @@ slides:
   - - U27, U28
     - 'RF baluns U27, U28: receive gain from the connector to the mixer pins (chain one)'
     - simulated
-    - 23.1 dB; 17.0 dB (every part low, the LNA's poorest match at its worst phases, over the band)
+    - 23.1 dB; 17.2 dB (every part low, the LNA's poorest match at its worst phases, over the band)
     - reference at least 22.8 dB
-    - -5.7 dB
+    - -5.6 dB
     - Above reference floor
   - - C111, C112, C113 and 9 more
     - Mixer RF DC blocks C111 to C114 and the balanced RF routes
@@ -441,16 +441,12 @@ slides:
   rows:
   - - Net-(R11-Pad2), Net-(U10-RFOUT), R9 and 2 more
     - 'Star splitter R9, R11, R12 with the resistors'' inductance: the split to the TX arm'
-    - margin under 3 dB
+    - worst case on the wrong side of the reference
     - 'Method 2: Splitter, slide 23'
   - - C8, C11, Net-(C11-Pad1) and 3 more
     - 'PLL input U1 with its DC block C11 and bypass C8: the available level at RFINA'
     - margin under 3 dB
     - a finding of the register (Sources line)
-  - - U14
-    - 'PA U14: its output at the typical TX level against its compression point at the lowest supply (behavioural)'
-    - margin under 3 dB
-    - a model outside the deck (Sources line)
   - - C306, C307, Net-(C306-Pad2) and 2 more
     - PA pin 9 (third-stage supply) with C306, C307, R305 and no DC feed
     - not evaluated
@@ -460,16 +456,19 @@ slides:
     - out of range
     - a finding of the register (Sources line)
   - - Z1
-    - 'Coupler Z1: coupling by the second method with the copper thickness, against the openEMS run'
-    - margin under 3 dB
+    - 'Coupler Z1: coupling of the openEMS run of record (35 um copper) against the second method (a field solve of the cross-section)'
+    - worst case on the wrong side of the reference
+    - a finding of the register (Sources line)
+  - - U15
+    - 'TX port U15: power into a matched load against the requirement'
+    - margin under 3 dB; uncertainty exceeds margin
     - a finding of the register (Sources line)
   widths:
   - 1.8
   - 3.6
   - 3.2
   - 4.0
-  sources: analysis/33_rf_chain/coverage.yaml; tools/coverage.py; the netlist export of kicad; R10, survey_cascade.py, R1, R17, R6, R16, R9, R6, R6, R6, R14, bias_dc.py, passives.py, R4, R13, P14, R11,
-    R8, P30, P17, P14
+  sources: analysis/33_rf_chain/coverage.yaml; tools/coverage.py; the netlist export of kicad; R10, R1, R17, R19, R16, R9, R6, R6, R6, R14, R20, R24, R4, R13, P14, R11, R8, P30, P17, P14
   note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
 - layout: table
   title: What the survey flags (2 of 4)
@@ -481,10 +480,6 @@ slides:
   - Why it is flagged
   - Deep dive it leads to
   rows:
-  - - U15
-    - 'TX port U15: power into a matched load against the requirement'
-    - margin under 3 dB; uncertainty exceeds margin
-    - a finding of the register (Sources line)
   - - Net-(U15-Pad1)
     - 'TX output route to U15: the second harmonic ceiling with no filter'
     - margin under 3 dB
@@ -503,15 +498,18 @@ slides:
     - a finding of the register (Sources line)
   - - C48, C57, Net-(U11-RF_IN) and 3 more
     - 'RX antenna connectors with the LNA match C48, C57: the input return loss at the connector'
-    - no runnable model; margin under 3 dB
+    - no runnable model; worst case on the wrong side of the reference
+    - a finding of the register (Sources line)
+  - - C49, C58, FB6 and 7 more
+    - 'LNA supplies: beads FB6, FB8, inductors L2, L4 and C49, C58; the VCC pin'
+    - margin under 10 %
     - a finding of the register (Sources line)
   widths:
   - 1.8
   - 3.6
   - 3.2
   - 4.0
-  sources: analysis/33_rf_chain/coverage.yaml; tools/coverage.py; the netlist export of kicad; R10, survey_cascade.py, R1, R17, R6, R16, R9, R6, R6, R6, R14, bias_dc.py, passives.py, R4, R13, P14, R11,
-    R8, P30, P17, P14
+  sources: analysis/33_rf_chain/coverage.yaml; tools/coverage.py; the netlist export of kicad; R10, R1, R17, R19, R16, R9, R6, R6, R6, R14, R20, R24, R4, R13, P14, R11, R8, P30, P17, P14
   note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
 - layout: table
   title: What the survey flags (3 of 4)
@@ -523,14 +521,10 @@ slides:
   - Why it is flagged
   - Deep dive it leads to
   rows:
-  - - C49, C58, FB6 and 7 more
-    - 'LNA supplies: beads FB6, FB8, inductors L2, L4 and C49, C58; the VCC pin'
-    - margin under 10 %
-    - a model outside the deck (Sources line)
   - - C46, C55, Net-(U9-RFIN) and 3 more
     - 'Interstage DC blocks C46, C55 and their routes: loss of the stand-in model'
-    - margin under 3 dB
-    - a model outside the deck (Sources line)
+    - worst case on the wrong side of the reference
+    - a finding of the register (Sources line)
   - - U9, U13
     - 'Gain blocks U9, U13: the isolation the receiver needs for its margin to the TX leakage'
     - margin under 3 dB
@@ -541,10 +535,14 @@ slides:
     - a finding of the register (Sources line)
   - - U27, U28
     - 'RF baluns U27, U28: receive gain from the connector to the mixer pins (chain one)'
-    - margin under 3 dB
+    - worst case on the wrong side of the reference
     - 'Method 4: Receive path, slide 33'
   - - /mixer/5VF, C108, C115 and 10 more
     - 'Mixer supply: bead FB13 and the decoupling of the filtered rail; the VPOS pins'
+    - margin under 10 %
+    - a finding of the register (Sources line)
+  - - Net-(U29-VSET), R49, R50
+    - Mixer bias pin VSET with R49 and the unfitted R50 (behavioural pin model)
     - margin under 10 %
     - a finding of the register (Sources line)
   widths:
@@ -552,8 +550,7 @@ slides:
   - 3.6
   - 3.2
   - 4.0
-  sources: analysis/33_rf_chain/coverage.yaml; tools/coverage.py; the netlist export of kicad; R10, survey_cascade.py, R1, R17, R6, R16, R9, R6, R6, R6, R14, bias_dc.py, passives.py, R4, R13, P14, R11,
-    R8, P30, P17, P14
+  sources: analysis/33_rf_chain/coverage.yaml; tools/coverage.py; the netlist export of kicad; R10, R1, R17, R19, R16, R9, R6, R6, R6, R14, R20, R24, R4, R13, P14, R11, R8, P30, P17, P14
   note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
 - layout: table
   title: What the survey flags (4 of 4)
@@ -565,10 +562,6 @@ slides:
   - Why it is flagged
   - Deep dive it leads to
   rows:
-  - - Net-(U29-VSET), R49, R50
-    - Mixer bias pin VSET with R49 and the unfitted R50 (behavioural pin model)
-    - margin under 10 %
-    - a finding of the register (Sources line)
   - - /mixer/IF1+, /mixer/IF1-, /mixer/IF2+ and 5 more
     - 'Mixer IF outputs into the IF chain: pull-ups R51 to R54 and the outputs'' DC level'
     - margin under 10 %
@@ -590,8 +583,7 @@ slides:
   - 3.6
   - 3.2
   - 4.0
-  sources: analysis/33_rf_chain/coverage.yaml; tools/coverage.py; the netlist export of kicad; R10, survey_cascade.py, R1, R17, R6, R16, R9, R6, R6, R6, R14, bias_dc.py, passives.py, R4, R13, P14, R11,
-    R8, P30, P17, P14
+  sources: analysis/33_rf_chain/coverage.yaml; tools/coverage.py; the netlist export of kicad; R10, R1, R17, R19, R16, R9, R6, R6, R6, R14, R20, R24, R4, R13, P14, R11, R8, P30, P17, P14
   note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
 - layout: method
   title: How it was checked
@@ -603,9 +595,9 @@ slides:
     - The coupler's copper from the board file
   - head: Model each block
     lines:
-    - A cascade in dB, node by node
-    - A field solve of the coupler Z1
-    - Circuit bounds for the splitter
+    - A network cascade of the whole chain, every mismatch solved
+    - A field solve of the coupler Z1 with its copper
+    - A dB cascade and circuit bounds as the second method
   - head: Judge at the corners
     lines:
     - Typical; datasheet minimum and maximum
@@ -681,12 +673,13 @@ slides:
     - 0 to 70 C; local temperature clamped at 85 C
     - requirements; power analysis
     - every check
-  - - TX-to-RX isolation
-    - 40 dB (a placeholder)
-    - the targets
-    - overload
+  - - Placeholders, the user's to set
+    - TX-to-RX isolation 30 to 60 dB (40 typical); antenna gain 10 to 24 dBi and VSWR 2; PA first-stage current 10 to 40 mA; resistor inductance 0 to 0.5 nH; mixer port return loss 10 to 18 dB
+    - data/corners.yaml (kind placeholder)
+    - overload, LO, TX, PA supply
   - - Worst case
-    - every parameter at its unfavourable end at once (datasheet corner, temperature, splitter bound), for each check on its own; reported without and with the local temperature
+    - every parameter at its unfavourable end at once (datasheet corner, temperature) and every unknown reflection at its worst phase, in the network cascade, for each check on its own, over 5.6 to 5.9
+      GHz; reported without and with the local temperature
     - the audit rule
     - typical and worst columns
   widths:
@@ -694,7 +687,7 @@ slides:
   - 5.2
   - 2.6
   - 2.3
-  sources: analysis/33_rf_chain/stages.csv (minimum, maximum, minmax_src); splitter.json; coupler.json; rx_path.json
+  sources: analysis/33_rf_chain/data/corners.yaml (the one corner table); stages.csv; splitter.json; coupler.json; rx_path.json
 - layout: table
   title: 'Corners: the anchor each model was compared with'
   size: 12
@@ -706,12 +699,12 @@ slides:
   - What settles it
   rows:
   - - TX power
-    - The PA's vendor S-parameter file in place of its table gain
-    - '23.4 dBm against 24.4: 1.1 dB lower, carried in the uncertainty'
+    - The PA's table gain in place of its vendor S-parameter file
+    - '24.7 dBm against 23.6: 1.06 dB higher, carried as the uncertainty'
     - TX power at the port on the first board
   - - Coupler Z1
-    - A closed form of about 19 dB; a quarter-wave coupling law
-    - 20.9 dB, 2 dB weaker than the closed form; the law fits the solve
+    - A field solve of the cross-section with a coupled-line model
+    - 18.6 dB against 18.1 dB with copper; 20.9 dB with none
     - A network analyser on Z1
   - - Mixer gain
     - The datasheet's voltage conversion gain with the test losses removed
@@ -771,7 +764,7 @@ slides:
   tag: 'Method 1: Stage table'
   figure: m_levels.png
   bullets:
-  - The datasheet corners at 25 C span about 11 dB at the SMA; the splitter bound widens it further. The LO's lower edge is under the mixer minimum (item on slide 52); TX power is the item on slide 49.
+  - The datasheet corners at 25 C span about 11 dB at the SMA; the splitter bound widens it further. The LO's lower edge is under the mixer minimum (item on slide 51); TX power is the item on slide 49.
   sources: analysis/33_rf_chain/levels.csv (scenarios tx_*, lo_pa_on_*)
   width: 12.0
 - layout: steps
@@ -826,7 +819,7 @@ slides:
   tag: 'Method 2: Splitter'
   figure: m_splitter.png
   bullets:
-  - The PLL pin's reflection dominates the TX arm; together the arm spans -13.8 to +1.0 dB. What it does to TX, LO and the PLL input is the item on slide 51.
+  - The PLL pin's reflection dominates the TX arm; together the arm spans -13.8 to +1.0 dB. What it does to TX, LO and the PLL input is the item on slide 52.
   sources: analysis/33_rf_chain/splitter.json (contributions)
   width: 12.0
 - layout: table
@@ -841,7 +834,7 @@ slides:
   - 3.2
   - 3.0
   sources: analysis/33_rf_chain/splitter.json (termination); splitter_cases.csv
-  note: A 51 ohm shunt narrows the TX arm only when the pin is well above 50 ohm, and it takes 5.9 dB off the PLL drive (slide 51).
+  note: A 51 ohm shunt narrows the TX arm only when the pin is well above 50 ohm, and it takes 5.9 dB off the PLL drive (slide 52).
 - layout: steps
   title: 'Splitter: how to run it and view the results'
   tag: 'Method 2: Splitter'
@@ -895,7 +888,8 @@ slides:
   tag: 'Method 3: Coupler'
   figure: m_coupler_s.png
   bullets:
-  - 'Bare (as built: the board opens the mask over Z1) 20.9 dB at 5.8 GHz, 20.8 to 21.0 dB over the band, 0.5 dB of mesh spread; under mask 19.8 dB. The LO result is the item on slide 52.'
+  - 'Bare (as built: the board opens the mask over Z1) with its copper 18.1 dB at 5.8 GHz, 18.1 to 18.2 dB over the band, 0.5 dB of mesh spread; the cross-section solve 18.6 dB; zero-thickness copper 20.9
+    dB, under mask 19.8 dB. The LO result is the item on slide 51.'
   sources: analysis/33_rf_chain/data/coupler_sim.json (s31); coupler.json (cases, uncertainty)
   width: 12.0
 - layout: table
@@ -945,7 +939,7 @@ slides:
   - - Conditions
     - Typical; low and high over the sheets' minimum and maximum and 0 to 70 C; the same at the local temperature clamped at the rating; mixer VSET over the plotted 2 to 5 V.
   - - Limits of the model
-    - 'Mixer figures are bounds from curves (outputs under 4.75 V, VSET unknown) at LO 0 dBm: unspecified at the worst-case LO, -21.8 dBm (-14.1 without the bound; slide 52).'
+    - 'Mixer figures are bounds from curves (outputs under 4.75 V, VSET unknown) at LO 0 dBm: unspecified at the worst-case LO, -23.3 dBm (-14.1 without the bound; slide 51).'
   size: 11
   val_w: 5.0
   fig_h: 4.95
@@ -964,8 +958,8 @@ slides:
   tag: 'Method 4: Receive path'
   figure: m_rx.png
   bullets:
-  - Counting the image sideband's front-end noise adds 2.8 dB typical; the mixer's bias is the item on slide 53.
-  - 'Every case takes the mixer at LO 0 dBm (its datasheet): valid for an LO within -10 to +10 dBm, unspecified at the worst-case LO of slide 52.'
+  - Counting the image sideband's front-end noise adds 2.9 dB typical; the mixer's bias is the item on slide 53.
+  - 'Every case takes the mixer at LO 0 dBm (its datasheet): valid for an LO within -10 to +10 dBm, unspecified at the worst-case LO of slide 51.'
   sources: analysis/33_rf_chain/rx_path.json (paths.rx_p1)
   width: 12.0
 - layout: steps
@@ -1120,13 +1114,13 @@ slides:
   - 2.7
   row_h: 0.82
   sources: analysis/33_rf_chain model results; docs/findings.md
-  title: 'Bottom line: 4 gaps, 3 decisions, 1 not checked yet'
+  title: 'Bottom line: 3 gaps, 4 decisions, 1 not checked yet'
   rows:
   - n: 1
     title: TX power at the worst case
     why: 'Dependents: LO drive and leakage move with it'
     boards:
-      text: 7.6 dBm worst (15.4 matched), 24.4 typical; 24.4 asked
+      text: 7.0 dBm worst (15.4 matched), 23.6 typical; 24.4 asked
     change: Gap
     bought:
       text: Range falls short on a low unit or when hot
@@ -1141,22 +1135,22 @@ slides:
       text: The gain block compresses on the TX leakage
       small: Slide 50
   - n: 3
-    title: Unterminated PLL arm of the splitter
-    why: 'Dependents: the PLL input (-0.1 dB at the worst case: Gap, within the uncertainty); the LO under its minimum'
-    boards:
-      text: TX arm -13.8 to +1.0 dB
-    change: Gap
-    bought:
-      text: TX, LO and the PLL input uncertain by up to 15 dB
-      small: Slide 51
-  - n: 4
     title: LO drive under the mixer minimum at the worst case
     why: 'Dependents: none beyond the TX power'
     boards:
-      text: -21.8 dBm against -10 dBm
+      text: -23.3 dBm against -10 dBm
     change: Gap
     bought:
       text: The mixer runs below its LO range on a low unit, and hot
+      small: Slide 51
+  - n: 4
+    title: Unterminated PLL arm of the splitter
+    why: 'Dependents: the PLL input (1.1 dB at the worst case: Marginal); the LO under its minimum'
+    boards:
+      text: TX arm -13.8 to +1.0 dB
+    change: Decision needed
+    bought:
+      text: TX, LO and the PLL input uncertain by up to 15 dB
       small: Slide 52
   - n: 5
     title: Mixer outputs below the asked bias
@@ -1239,7 +1233,7 @@ slides:
   - Evidence
   rows:
   - - 1. How is the 24.4 dBm TX power met?
-    - 'State it as typical at 25 C: no cost; a hot unit stays 9.0 dB short (16.8 with the splitter bound). The pad U12 from 3 to 0 dB: one part, +3 dB; the PA input still under its limit, leakage and LO
+    - 'State it as typical at 25 C: no cost; a hot unit stays 9.0 dB short (17.4 with the splitter bound). The pad U12 from 3 to 0 dB: one part, +3 dB; the PA input still under its limit, leakage and LO
       up 3 dB. A PA with more gain: a part and layout change.'
     - 'Decide the basis; worst case: the 0 dB pad'
     - Before the order
@@ -1252,10 +1246,10 @@ slides:
     - Slide 50
   - - 3. Add a 51 ohm shunt at the PLL input?
     - 'Shunt: one part; the TX arm narrows only for a pin above 50 ohm, and the PLL input falls to -10.1 dBm, under its minimum. None: no cost; the bound stays until the pin is measured, and the worst case
-      sits -0.1 dB at the PLL minimum (Gap, within the uncertainty).'
+      sits 1.1 dB at the PLL minimum (Marginal).'
     - No shunt; measure the pin
     - Before the order
-    - Slide 51
+    - Slide 52
   - - 4. Chokes at the mixer's IF outputs?
     - 'Chokes in series with R51 to R54: four parts and layout; the outputs reach the asked bias. Keep the 49.9 ohm pull-ups: no cost; the receive figures stay bounds until measured.'
     - Keep; measure at bring-up
@@ -1284,22 +1278,23 @@ slides:
   - 1.1
   sources: docs/findings.md R1, R4, R5, R8, R9, R14, R16; analysis/33_rf_chain model results
 - layout: summary
-  title: TX power 24.4 dBm typical, 7.6 dBm at the worst case
+  title: TX power 23.6 dBm typical, 7.0 dBm at the worst case
   pills:
   - 'Result: Gap'
   tag: Requirement 4
   rows:
   - - Finding
-    - The typical unit just reaches the requirement at 25 C; with every stage at its datasheet minimum it is 6.1 dB short, hot 9.0 dB, and with the splitter bound on top 16.8 dB.
+    - The typical unit just reaches the requirement at 25 C; with every stage at its datasheet minimum it is 6.1 dB short, hot 9.0 dB, and with the splitter bound on top 17.4 dB.
   - - Why it matters
     - 'The radar''s range scales with TX power: a low or hot unit loses the range the requirement promised.'
   - - Result
-    - Typical 24.4 dBm (+-0.5 dB); minimum 18.3 dBm at 25 C, 16.1 at 70 C, 15.4 at 85 C local; with the splitter bound 8.3 dBm at 70 C and 7.6 dBm at 85 C local; maximum 30.2 dBm without the splitter bound,
+    - Typical 23.6 dBm (+-0.5 dB); minimum 18.3 dBm at 25 C, 16.1 at 70 C, 15.4 at 85 C local; with the splitter bound 7.8 dBm at 70 C and 7.0 dBm at 85 C local; maximum 30.2 dBm without the splitter bound,
       at least 32.9 dBm with it (the PA at its typical 1 dB output point).
   - - Limit
     - At least 24.4 dBm (the requirement; at the TX antenna port).
   - - Margin
-    - 0.0 dB typical, -16.1 dB worst over the ambient, -16.8 dB with the local temperature (every extreme at once); -9.0 dB hot with a matched splitter; the PA's vendor file alone gives 23.4 dBm typical.
+    - -0.8 dB typical, -16.6 dB worst over the ambient, -17.4 dB with the local temperature (every extreme at once); -9.0 dB hot in the matched cascade; on the PA's table gain the typical would be 24.7
+      dBm.
   - - How obtained
     - 'Method 6: TX, slide 41.'
   - - Options
@@ -1347,54 +1342,23 @@ slides:
   figure: iso.png
   caption: TX-to-RX isolation that keeps a 3 dB margin to compression, against the 40 dB placeholder of the targets.
 - layout: summary
-  title: The open PLL arm moves the TX arm over 15 dB
+  title: LO drive falls up to 13.3 dB under the mixer minimum
   pills:
   - 'Result: Gap'
   tag: Requirement 1
   rows:
   - - Finding
-    - The splitter arm into the PLL input has no termination and the PLL's input impedance is unpublished, so every passive load is possible.
-  - - Why it matters
-    - 'TX power, LO drive and the PLL input all hang on the splitter: the bound decides whether the LO stays inside the mixer''s range.'
-  - - Result
-    - 'TX arm -13.8 to +1.0 dB (matched -6.05); every extreme at once: LO at the mixer down to -21.8 dBm (up to 10.9 dBm, linear, but the PA compresses first), PLL input -10.1 to -1.5 dBm.'
-  - - Limit
-    - Mixer LO -10 to +10 dBm; PLL input -10 to 0 dBm (their datasheets).
-  - - Margin
-    - 'PLL input -0.1 dB at the worst case (bound on the VCO minimum, 85 C local): Gap, within the uncertainty of +-0.7 dB; 0.0 dB at 70 C. LO 11.8 dB under its minimum.'
-  - - How obtained
-    - 'Method 2: Splitter, slide 23.'
-  - - Options
-    - A 51 ohm shunt at the PLL pin (one part; TX spread 1.9 dB against 6.7 for a pin of 100 ohm or more, but the PLL input falls to -10.1 dBm); measure the pin (a bench reading).
-  - - Recommendation
-    - 'No shunt: it starves the PLL input. Measure the pin''s impedance, the PLL input level and the TX power on the first board, then narrow the bound.'
-  - - Status
-    - 'Open: your decision (decision 3).'
-  size: 12
-  gap: 0.08
-  sources: analysis/33_rf_chain/splitter.json, level_plan.json (pll.termination_option); adi-adf4158-datasheet p4, p11; docs/findings.md R5, R10
-  val_w: 5.6
-  fig_h: 4.95
-  figure: split_options.png
-  caption: 'Left: TX arm range with and without the shunt, by the pin''s impedance. Right: the PLL input with each option against its minimum.'
-- layout: summary
-  title: LO drive falls up to 11.8 dB under the mixer minimum
-  pills:
-  - 'Result: Gap'
-  tag: Requirement 1
-  rows:
-  - - Finding
-    - 'The coupler Z1 couples 20.9 dB (field solve), not the 15 dB of its name: the LO is 7 dB lower than the plan assumed.'
+    - 'The coupler Z1 couples 18.1 dB (field solve), not the 15 dB of its name: the LO is 7 dB lower than the plan assumed.'
   - - Why it matters
     - Below the LO minimum the mixer's gain and noise figure degrade; the LO sets every receive figure.
   - - Result
-    - Typical -3.9 dBm (with 15 dB assumed it was 3.1); -11.2 dBm at the datasheet minimums, -13.3 dBm at 70 C, -14.1 dBm at the clamped local temperature of 85 C; 3.9 dBm at the maximums and 0 C.
+    - Typical -3.3 dBm (with 15 dB assumed it was 3.1); -11.2 dBm at the datasheet minimums, -13.3 dBm at 70 C, -14.1 dBm at the clamped local temperature of 85 C; 3.9 dBm at the maximums and 0 C.
   - - Limit
     - -10 to +10 dBm at the mixer's LO pins (mixer datasheet).
   - - Margin
-    - '-11.8 dB at the worst case (-21.8 dBm: minimums, splitter bound, 85 C local), -11.1 dB at 70 C; -4.1 dB with a matched splitter, 6.1 dB typical. At the maximums with the bound, 0 C, 10.9 dBm is a
-      linear figure 0.9 dB over the maximum, but the PA is 6.8 dB past its 1 dB point and compresses first (with the PA at its 1 dB output point the LO is 3.1 to 6.6 dBm); unsettled until the PA''s saturated
-      power or the bench gives it.'
+    - '-13.3 dB at the worst case (-23.3 dBm: minimums, splitter bound, 85 C local), -12.6 dB at 70 C; -4.1 dB with a matched splitter, 6.7 dB typical. At the maximums with the bound, 0 C, 12.1 dBm is a
+      linear figure 2.1 dB over the maximum, but the PA is 5.2 dB past its typical 1 dB point and compresses first (with the PA at its 1 dB output point the LO is 3.5 to 7.0 dBm); unsettled until the PA''s
+      saturated power or the bench gives it.'
   - - How obtained
     - 'Method 3: Coupler, slide 28. Method 1: Stage table, slide 19.'
   - - Options
@@ -1410,6 +1374,37 @@ slides:
   fig_h: 4.95
   figure: lo.png
   caption: 'LO at the mixer pins at each corner against the mixer''s range; the cross is the level with the 15 dB once assumed; hollow: a linear level with the PA past its 1 dB point.'
+- layout: summary
+  title: The open PLL arm moves the TX arm over 15 dB
+  pills:
+  - 'Result: Decision needed'
+  tag: Requirement 1
+  rows:
+  - - Finding
+    - The splitter arm into the PLL input has no termination and the PLL's input impedance is unpublished, so every passive load is possible.
+  - - Why it matters
+    - 'TX power, LO drive and the PLL input all hang on the splitter: the bound decides whether the LO stays inside the mixer''s range.'
+  - - Result
+    - 'TX arm -13.8 to +1.0 dB (matched -6.05); every extreme at once: LO at the mixer down to -23.3 dBm (up to 12.1 dBm, linear, but the PA compresses first), PLL input -8.9 to -1.4 dBm.'
+  - - Limit
+    - Mixer LO -10 to +10 dBm; PLL input -10 to 0 dBm (their datasheets).
+  - - Margin
+    - 'PLL input 1.1 dB at the worst case (bound on the VCO minimum, 85 C local): Marginal of +-0.7 dB; 1.2 dB at 70 C. LO 13.3 dB under its minimum.'
+  - - How obtained
+    - 'Method 2: Splitter, slide 23.'
+  - - Options
+    - A 51 ohm shunt at the PLL pin (one part; TX spread 1.9 dB against 6.7 for a pin of 100 ohm or more, but the PLL input falls to -10.1 dBm); measure the pin (a bench reading).
+  - - Recommendation
+    - 'No shunt: it starves the PLL input. Measure the pin''s impedance, the PLL input level and the TX power on the first board, then narrow the bound.'
+  - - Status
+    - 'Open: your decision (decision 3).'
+  size: 12
+  gap: 0.08
+  sources: analysis/33_rf_chain/splitter.json, level_plan.json (pll.termination_option); adi-adf4158-datasheet p4, p11; docs/findings.md R5, R10
+  val_w: 5.6
+  fig_h: 4.95
+  figure: split_options.png
+  caption: 'Left: TX arm range with and without the shunt, by the pin''s impedance. Right: the PLL input with each option against its minimum.'
 - layout: summary
   title: The mixer outputs sit at 3.45 V, not 4.75 V or more
   pills:
@@ -1595,15 +1590,15 @@ slides:
     - Layout
     - Measure the LO with the PA off and the leakage beat at bring-up
   - - LO drive under the mixer minimum at the worst case
-    - '4'
+    - '3'
     - Layout
     - Read the LO at the mixer pins on the first board at 0, 25 and 70 C ambient; bring-up
   - - Loss in the LO path (pad, coupler)
-    - '4'
+    - '3'
     - You
     - Decide whether to take loss out (a smaller LO pad, a stronger coupler) or to accept and measure; before the order
   - - PLL input impedance and level (worst case at its minimum)
-    - '3'
+    - '4'
     - Layout
     - Network analyser at the PLL pin and the PLL input level hot, then rerun the splitter bound; bring-up
   - - Mixer bias voltage and output DC

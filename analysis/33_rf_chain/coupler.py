@@ -38,6 +38,7 @@ IMP = ROOT / "analysis" / "18_impedance" / "data"
 OUT = HERE / "coupler.json"
 SPOTS_GHZ = (5.6, 5.8, 5.9)
 HEADLINE_CASE = "bare"
+AUDIT_CASES = ("cu35", "cu35_pour")   # ana-03 audit: 35 um copper (the coupling of record, sim/coupler_lines.json record_5p8)
 LO_NETS = ("Net-(U3-Pad2)", "/LO")
 LOSS_ROW = {"layer": "F.Cu", "width_mm": "0.17", "model": "microstrip"}   # the track type of the coupler line
 
@@ -85,6 +86,8 @@ def compute(sets: dict) -> dict:
     line_db = lpm * length
     cases = {}
     for name, r in sim["cases"].items():
+        if name in AUDIT_CASES:      # the thick-copper runs of the audit: coupler_lines.py and the survey cascade read them
+            continue
         f = np.array(r["f_hz"]) / 1e9
         d = {k: np.array(v) for k, v in r["db"].items()}
         rows = {}

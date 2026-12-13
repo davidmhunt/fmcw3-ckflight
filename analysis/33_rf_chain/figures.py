@@ -685,9 +685,98 @@ def system_hook(rows: dict, status: dict) -> None:
     """The system picture of the deck: `rows` is each check's row number of the bottom line, `status` each row's derived status."""
     chart_system({part: [rows[c] for c in ids] for part, ids in CHECK_MARKS.items()}, status, [(rows[c], text) for c, text in LEGEND])
 
+def survey_headlines():
+    """The headlines the audit's survey moved, restated from the model of record (ana-03 audit, 2026-12-12): the full-chain
+    network cascade (sim/survey_cascade.json, judged over REQ-01 5.6 to 5.9 GHz; the PA on its S-parameter file, Z1 the openEMS
+    run with 35 um copper). Each replaces the matched dB cascade's figure of the same name (the dB cascade stays the second
+    method: its corner breakdowns and its tests). One source row per fact."""
+    sc, cl = "sim/survey_cascade.json", "sim/coupler_lines.json"
+    s = R.J(sc)["summary"]
+    rec = R.J(cl)["record_5p8"]
+
+    def put(name, value, how, unc=None, nd=None, src=sc):
+        R.SRC[:] = [x for x in R.SRC if x["fact"] != name]
+        if unc is not None:
+            UNC[name] = float(unc)
+        if isinstance(value, float):
+            value = f"{value:.{decimals_for(unc) if nd is None else nd}f}"
+        return R.D(name, value, how, src)
+
+    req, lo_min, rf_min = float(F["tx_req"]), float(F["lo_min"]), float(F["rfin_min"])
+    put("tx_typ", s["tx_typ_5p8_dbm"], "summary.tx_typ_5p8_dbm (the PA's S-parameter file: the typical of record)", U_TX)
+    put("tx_table", s["tx_table_gain_typ_5p8_dbm"], "summary.tx_table_gain_typ_5p8_dbm (the PA's table gain)", U_TX)
+    put("tx_unc_table", round(s["tx_table_gain_typ_5p8_dbm"] - s["tx_typ_5p8_dbm"], 2), "table-gain typical - typical of record", nd=2)
+    put("tx_margin_typ", s["tx_typ_5p8_dbm"] - req, "tx_typ - tx_req", U_TX)
+    put("tx_worst_amb", s["tx_low_min_dbm"], "summary.tx_low_min_dbm (every extreme, every phase, 70 C ambient)", U_TX)
+    put("tx_worst", s["tx_low_local_min_dbm"], "summary.tx_low_local_min_dbm (the same at the 85 C local temperature)", U_TX)
+    put("tx_margin_worst_amb", req - s["tx_low_min_dbm"], "tx_req - tx_worst_amb (the shortfall)", U_TX)
+    put("tx_margin_worst", req - s["tx_low_local_min_dbm"], "tx_req - tx_worst (the shortfall)", U_TX)
+    put("lo_typ", s["lo_typ_5p8_dbm"], "summary.lo_typ_5p8_dbm", U_LO)
+    put("lo_typ_margin", s["lo_typ_5p8_dbm"] - lo_min, "lo_typ - lo_min", U_LO)
+    put("lo_worst_amb", s["lo_low_min_dbm"], "summary.lo_low_min_dbm", U_LO)
+    put("lo_worst", s["lo_low_local_min_dbm"], "summary.lo_low_local_min_dbm", U_LO)
+    put("lo_worst_amb_margin", s["lo_low_min_dbm"] - lo_min, "lo_worst_amb - lo_min", U_LO)
+    put("lo_worst_margin", s["lo_low_local_min_dbm"] - lo_min, "lo_worst - lo_min", U_LO)
+    put("lo_worst_verdict", verdict_words(s["lo_low_local_min_dbm"] - lo_min, U_LO), "lo_worst_margin against the LO-path uncertainty")
+    put("lo_bound_high_cold", s["lo_high_max_dbm"], "summary.lo_high_max_dbm (linear: every extreme high, 0 C, every phase)", U_LO)
+    past = s["pa_out_high_dbm"] - CORNERS["pa_p1db_dbm"]["typ"]
+    at_lo = s["lo_high_max_dbm"] - (s["pa_out_high_dbm"] - CORNERS["pa_p1db_dbm"]["lo"])
+    at_hi = s["lo_high_max_dbm"] - past
+    lin = f"{abs(s['lo_high_max_dbm'] - float(F['lo_max'])):.{decimals_for(U_LO)}f} dB over the maximum"
+    if past > 0:
+        put("lo_high_label", "linear, but the PA compresses first", "summary.pa_out_high_dbm against the PA's typical 1 dB point")
+        put("lo_high_words", f"a linear figure {lin}, but the PA is {past:.1f} dB past its typical 1 dB point and compresses first (with "
+            f"the PA at its 1 dB output point the LO is {at_lo:.1f} to {at_hi:.1f} dBm); unsettled until the PA's saturated power or the "
+            "bench gives it", "summary.lo_high_max_dbm and pa_out_high_dbm against the PA's 1 dB points (data/corners.yaml)")
+    put("rfin_typ", s["pll_typ_5p8_dbm"], "summary.pll_typ_5p8_dbm", U_LO)
+    put("rfin_worst_amb", s["pll_low_min_dbm"], "summary.pll_low_min_dbm", U_LO)
+    put("rfin_worst", s["pll_low_local_min_dbm"], "summary.pll_low_local_min_dbm", U_LO)
+    put("rfin_worst_amb_margin", s["pll_low_min_dbm"] - rf_min, "rfin_worst_amb - rfin_min", U_LO)
+    put("rfin_worst_margin", s["pll_low_local_min_dbm"] - rf_min, "rfin_worst - rfin_min", U_LO)
+    put("rfin_worst_verdict", verdict_words(s["pll_low_local_min_dbm"] - rf_min, U_LO), "rfin_worst_margin against the LO-path uncertainty")
+    put("rfin_bound_high", s["pll_high_max_dbm"], "summary.pll_high_max_dbm", U_LO)
+    # Z1: the openEMS run of record
+    put("z1_cpl", rec["coupling_db"], "record_5p8.coupling_db (openEMS, 35 um copper)", U_CPL, src=cl)
+    put("z1_band_lo", rec["coupling_band_db"][0], "record_5p8.coupling_band_db[0]", nd=1, src=cl)
+    put("z1_band_hi", rec["coupling_band_db"][1], "record_5p8.coupling_band_db[1]", nd=1, src=cl)
+    put("z1_dir", rec["directivity_db"], "record_5p8.directivity_db", nd=0, src=cl)
+    put("z1_second", rec["second_method_coupling_db"], "record_5p8.second_method_coupling_db (2D solve)", U_CPL, src=cl)
+    put("z1_thin", float(F.get("z1_cpl_thin", R.J("coupler.json")["cases"]["bare"]["spots"]["5.80"]["coupling_db"])),
+        "coupler.json cases.bare (zero-thickness copper)", U_CPL, src="coupler.json")
+    # the receive front end of the network, with the mixer core of rx_path.py (its formulas, rx_path.nf_both_sidebands)
+    import rx_path
+    p = RXJ["paths"]["rx_p1"]
+    core = [v["g_core_db"] for v in p.values()]
+    fe, fe_lo, fe_hi = s["rx1_gain_typ_5p8_db"], s["rx1_gain_low_min_db"], s["rx1_gain_high_max_db"]
+    put("rx_fe_gain", fe, "summary.rx1_gain_typ_5p8_db (to the mixer pins)", U_RX)
+    put("rx_fe_nf", s["rx1_nf_fe_typ_db"], "summary.rx1_nf_fe_typ_db", U_RX)
+    put("rx_fe_nf_worst", s["rx1_nf_fe_worst_db"], "summary.rx1_nf_fe_worst_db", U_RX)
+    put("rx_gain_typ", fe + p["typ"]["g_core_db"], "front end of the network + rx_path's typical core gain", U_RX)
+    put("rx_gain_lo", fe_lo + min(core), "the network's lowest front end + rx_path's lowest core gain", U_RX)
+    put("rx_gain_hi", fe_hi + max(core), "the network's highest front end + rx_path's highest core gain", U_RX)
+    u = lambda x: 10 ** (x / 10)      # noqa: E731
+    nf = lambda f, g, c, fn: 10 * math.log10(fn(u(f), u(g), u(c)))      # noqa: E731
+    put("rx_nf_typ", nf(s["rx1_nf_fe_typ_db"], fe, p["typ"]["nf_core_ssb_db"], rx_path.nf_both_sidebands),
+        "rx_path.nf_both_sidebands on the network's front end", U_RX)
+    put("rx_nf_single", nf(s["rx1_nf_fe_typ_db"], fe, p["typ"]["nf_core_ssb_db"], rx_path.nf_single_count),
+        "rx_path.nf_single_count on the network's front end", U_RX)
+    put("rx_nf_hi", nf(s["rx1_nf_fe_worst_db"], fe_lo, max(v["nf_core_ssb_db"] for v in p.values()), rx_path.nf_both_sidebands),
+        "rx_path.nf_both_sidebands, worst front end, lowest gain, worst core", U_RX)
+    put("rx_bsb_add", float(F["rx_nf_typ"]) - float(F["rx_nf_single"]), "rx_nf_typ - rx_nf_single", U_RX)
+    # the placeholders of the corner table (the user's to set), listed once on the corners slide
+    for k in ("tx_rx_isolation_db", "antenna_gain_dbi", "pa_i_vcc1_ma", "split_esl_nh", "mixer_rl_db"):
+        put(k + "_lo", f"{CORNERS[k]['lo']:g}", f"data/corners.yaml factors.{k}.lo", src="data/corners.yaml")
+        put(k + "_hi", f"{CORNERS[k]['hi']:g}", f"data/corners.yaml factors.{k}.hi", src="data/corners.yaml")
+    put("ph_vswr", "2", "data/corners.yaml factors.ant_tx_gamma (|G| 0.333 is VSWR 2)", src="data/corners.yaml")
+
+
+CORNERS = __import__("yaml").safe_load((HERE / "data" / "corners.yaml").read_text())["factors"]
+
+
 def main():
     BUILD.mkdir(exist_ok=True)
     facts()
+    survey_headlines()
     chart_tx(), chart_iso(), chart_split(), chart_lo(), chart_mixer(), chart_esd(), chart_filter()
     tables()
     methods.draw(types.SimpleNamespace(**globals()))

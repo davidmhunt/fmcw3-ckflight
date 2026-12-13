@@ -44,36 +44,42 @@ Levels are quoted no more finely than their uncertainty (the TX cascade carries 
 between its sources). The 1-RX board is shelved and is not covered. Nothing under `kicad/` was changed: a change a check
 wants is a row of `docs/findings.md` with its options, and the choice is yours.
 
-**The answer.** The chain works at the typical case, with no margin on TX power, and four of its quantities rest on
-something the board does not pin down.
+**The answer.** The chain works at the typical case except for TX power, which is short even there, and four of its
+quantities rest on something the board does not pin down. The levels below are the full-chain network cascade
+(`survey_cascade.py`, the model of record since the audit of 2026-12-12: every mismatch between stages solved, the PA on its
+S-parameter file, Z1 the openEMS run with 35 um copper), judged over the requirement band 5.6 to 5.9 GHz; the matched dB
+cascade of the stage table is its second method (the corner breakdowns below and the tests).
 
 - **TX power (R16).** {{fact:tx_typ}} dBm typical at 25 C against the {{fact:tx_req}} dBm requirement: a margin of
-  {{fact:tx_margin_typ}} dB. With every stage at its datasheet minimum it is {{fact:tx_min25}} dBm, and hot
-  ({{fact:tx_clamp}} C local) {{fact:tx_temp_low}} dBm, {{fact:tx_margin_hot}} dB short. With the splitter bound on top
-  (every extreme at once) it is {{fact:tx_worst_amb}} dBm at {{fact:t_hot}} C and {{fact:tx_worst}} dBm at {{fact:tx_clamp}} C
-  local, {{fact:tx_margin_worst}} dB short. The PA's own S-parameter file gives {{fact:tx_s2p}} dBm typical. Gap.
+  {{fact:tx_margin_typ}} dB. On the PA's table gain it would be {{fact:tx_table}} dBm: that {{fact:tx_unc_table}} dB is the
+  typical's uncertainty. With every stage at its datasheet minimum it is {{fact:tx_min25}} dBm, and hot
+  ({{fact:tx_clamp}} C local) {{fact:tx_temp_low}} dBm, {{fact:tx_margin_hot}} dB short (the matched cascade). With every
+  extreme at once and every reflection at its worst phase it is {{fact:tx_worst_amb}} dBm at {{fact:t_hot}} C and
+  {{fact:tx_worst}} dBm at {{fact:tx_clamp}} C local, {{fact:tx_margin_worst}} dB short. Gap.
 - **Overload (R4).** At the {{fact:iso_placeholder}} dB TX-to-RX isolation placeholder the gain block U9 compresses first:
   {{fact:u9_m_typ}} dB inside its 1 dB point typical, {{fact:u9_m_worst}} dB at the worst case. A 3 dB margin needs
   {{fact:iso_typ}} dB of isolation typical and at least {{fact:iso_worst}} dB at the worst case ({{fact:iso_derived}} dB with the
   mixer's lowest derived 1 dB point). The worst case has the splitter bound driving the PA past compression, taken at its
   typical 1 dB output point; the PA's saturated power is unpublished, so it is a lower bound. Gap.
 - **Splitter (R5, R10).** The arm into the PLL input has no termination and the PLL's input impedance is unpublished: the TX
-  arm spans {{fact:split_tx_lo}} to {{fact:split_tx_hi}} dB (matched {{fact:split_typ}} dB). Carried into the levels with
-  every other extreme at once, the LO at the mixer spans {{fact:lo_worst}} to {{fact:lo_bound_high_cold}} dBm (the top
-  {{fact:lo_high_label}}) and the PLL input {{fact:rfin_worst}} to {{fact:rfin_bound_high}} dBm. The TX arm is carried as
-  the wave incident on the pad U12, because the pad's and the PA's 50 ohm gains already hold their own input mismatch. The PLL input's worst case (the bound on the VCO minimum at the
+  arm spans {{fact:split_tx_lo}} to {{fact:split_tx_hi}} dB (matched {{fact:split_typ}} dB). In the network cascade, with
+  every other extreme at once and the VCO, PLL-pin and mixer reflections at every phase, the LO at the mixer spans
+  {{fact:lo_worst}} to {{fact:lo_bound_high_cold}} dBm (the top {{fact:lo_high_label}}) and the PLL input {{fact:rfin_worst}}
+  to {{fact:rfin_bound_high}} dBm. The PLL input's worst case (the VCO minimum at the
   {{fact:tx_clamp}} C local temperature) is {{fact:rfin_worst_margin}} dB against its {{fact:rfin_min}} dBm minimum
   ({{fact:rfin_worst_amb_margin}} dB at {{fact:t_hot}} C): {{fact:rfin_worst_verdict}} of +-{{fact:lo_unc}} dB. A 51 ohm
   shunt narrows the TX arm only for a high-impedance pin and drops the PLL input to {{fact:rfin_term_typ}} dBm typical, so
   it is no fix: the decision is to measure the pin.
-- **LO drive (R6).** The coupler Z1, solved with openEMS, couples {{fact:z1_cpl}} dB at 5.8 GHz, not the {{fact:z1_nominal}}
-  dB of its footprint name: the LO is {{fact:lo_typ}} dBm typical (it was {{fact:lo_15db_typ}} dBm with 15 dB) and
-  {{fact:lo_low}} dBm with every stage at its datasheet minimum at 25 C, {{fact:lo_low_hot}} dBm at {{fact:t_hot}} C and
-  {{fact:lo_low_local}} dBm at the local temperature clamped at {{fact:tx_clamp}} C, under the mixer's {{fact:lo_min}} dBm
-  minimum already at 25 C. With the splitter bound on top it is {{fact:lo_worst_amb}} dBm at {{fact:t_hot}} C and
-  {{fact:lo_worst}} dBm at {{fact:tx_clamp}} C local: {{fact:lo_worst_margin}} dB at the worst case. At the maximums, cold,
-  with the bound the cascade gives {{fact:lo_bound_high_cold}} dBm against the +{{fact:lo_max}} dBm maximum:
-  {{fact:lo_high_words}}. Gap (the low end).
+- **LO drive (R6, R18, R19).** The coupler Z1, solved with openEMS with its 35 um copper, couples {{fact:z1_cpl}} dB at
+  5.8 GHz ({{fact:z1_second}} dB by the 2D solve; {{fact:z1_thin}} dB with zero-thickness copper), not the
+  {{fact:z1_nominal}} dB of its footprint name: the LO is {{fact:lo_typ}} dBm typical (it was {{fact:lo_15db_typ}} dBm with
+  15 dB). In the matched cascade it is {{fact:lo_low}} dBm with every stage at its datasheet minimum at 25 C,
+  {{fact:lo_low_hot}} dBm at {{fact:t_hot}} C and {{fact:lo_low_local}} dBm at the local temperature clamped at
+  {{fact:tx_clamp}} C, under the mixer's {{fact:lo_min}} dBm minimum already at 25 C. With every extreme at once and every
+  reflection at its worst phase it is {{fact:lo_worst_amb}} dBm at {{fact:t_hot}} C and {{fact:lo_worst}} dBm at
+  {{fact:tx_clamp}} C local: {{fact:lo_worst_margin}} dB at the worst case. At the maximums, cold, the cascade gives
+  {{fact:lo_bound_high_cold}} dBm against the +{{fact:lo_max}} dBm maximum: {{fact:lo_high_words}}. The LO also moves with
+  the load on the TX port (R18). Gap (the low end).
 - **Mixer bias (R8, R11, R12).** The IF outputs are pulled up through 49.9 ohm and sit at {{fact:mix_dc_typ}} V typical
   against the {{fact:mix_dc_min}} V the datasheet asks; the mixer's gain, noise figure and compression are bounds read from
   its curves. Decision needed.
@@ -85,9 +91,11 @@ something the board does not pin down.
 
 The receive path has {{fact:rx_gain_typ}} dB of gain to the mixer output ({{fact:rx_gain_lo}} to {{fact:rx_gain_hi}} dB over
 the cases) and a noise figure of {{fact:rx_nf_typ}} dB typical with the front-end noise of both sidebands counted (up to
-{{fact:rx_nf_hi}} dB); counted once it would be {{fact:rx_nf_single}} dB. These take the mixer's datasheet figures at LO
+{{fact:rx_nf_hi}} dB); counted once it would be {{fact:rx_nf_single}} dB. The front end to the mixer pins is the network's,
+{{fact:rx_fe_gain}} dB with a noise figure of {{fact:rx_fe_nf}} dB ({{fact:rx_fe_nf_worst}} dB at the worst case, the route
+ahead of the LNA included); the mixer core is `rx_path.py`'s. These take the mixer's datasheet figures at LO
 {{fact:rx_lo_assumed}} dBm: they hold for an LO within its {{fact:lo_min}} to +{{fact:lo_max}} dBm range and are unspecified at
-the worst-case LO ({{fact:lo_worst}} dBm; {{fact:rx_lo_worst_nb}} dBm without the splitter bound), the LO Gap above.
+the worst-case LO ({{fact:lo_worst}} dBm; {{fact:rx_lo_worst_nb}} dBm in the matched cascade), the LO Gap above.
 
 # 2. How it was checked
 
@@ -120,9 +128,9 @@ the local temperature on top.
 
 {{table:tx_cases.csv}}
 
-The typical {{fact:tx_typ}} dBm carries +-{{fact:tx_unc}} dB: the PA's table gain, its graph ({{fact:tx_graph}} dBm) and
-its S-parameter file ({{fact:tx_s2p}} dBm) disagree, and the field-solved through loss of Z1 would give {{fact:tx_z1}} dBm
-against the 0.5 dB the cascade assumes. On the datasheet's typical curve the PA's gain falls from {{fact:pa_gain_graph}} dB at
+The typical {{fact:tx_typ}} dBm is the network on the PA's S-parameter file; the table gain gives {{fact:tx_table}} dBm, a
+one-sided uncertainty of {{fact:tx_unc_table}} dB. The table below is the matched cascade (the second method, on the table
+gain), whose sources disagree by +-{{fact:tx_unc}} dB (its graph gives {{fact:tx_graph}} dBm). On the datasheet's typical curve the PA's gain falls from {{fact:pa_gain_graph}} dB at
 25 C to {{fact:pa_gain_curve_hot}} dB at {{fact:tx_clamp}} C (R16), so a hot unit is short even with typical parts; a minimum unit
 ({{fact:pa_gain_min}} dB at 25 C) falls the same way to {{fact:pa_gain_hot}} dB at {{fact:tx_clamp}} C. At the maximum corner the PA
 reaches its 1 dB point and the port sees {{fact:tx_tol_high}} dBm ({{fact:tx_max_w}} W). With the splitter bound on the
@@ -139,11 +147,14 @@ even where the PA compresses), {{fact:pa_abs_margin}} dB under its +5 dBm maximu
 
 {{table:coupler_spots.csv}}
 
-Z1 couples {{fact:z1_band_lo}} to {{fact:z1_band_hi}} dB over 5.6 to 5.9 GHz (bare, as built: the board opens the solder mask
-over all of it), with {{fact:z1_mesh}} dB of mesh spread; under 30 um of mask it would couple {{fact:z1_mask_thick}} dB. Its
-directivity is about {{fact:z1_dir}} dB bare. The coupled power reaches the LO pad {{fact:z1_drop}} dB below the PA output
-(coupling with {{fact:line_loss}} dB of line loss, then {{fact:lo_route}} dB of route and vias), {{fact:z1_vs_name}} dB lower
-than the 15 dB the plan assumed.
+Z1 couples {{fact:z1_band_lo}} to {{fact:z1_band_hi}} dB over 5.6 to 5.9 GHz with its 35 um copper (bare, as built: the
+board opens the solder mask over all of it), with {{fact:z1_mesh}} dB of mesh spread; its directivity is about
+{{fact:z1_dir}} dB. The second method, a 2D solve of the cross-section with a coupled-line model, gives {{fact:z1_second}}
+dB. The table below is the zero-thickness run of the first analysis (its mask cases: under 30 um of mask
+{{fact:z1_mask_thick}} dB); the copper strengthens the coupling by about 2.8 dB. The run with the ground pour as drawn put a
+resonance on the coupled port and is not taken (R19). In the zero-thickness run the coupled power reaches the LO pad
+{{fact:z1_drop}} dB below the PA output (coupling with {{fact:line_loss}} dB of line loss, then {{fact:lo_route}} dB of route
+and vias), {{fact:z1_vs_name}} dB lower than the 15 dB the plan assumed.
 
 {{table:levels_deck.csv}}
 
@@ -151,8 +162,9 @@ than the 15 dB the plan assumed.
 
 The PLL input is {{fact:rfin_typ}} dBm typical, {{fact:rfin_low}} dBm at the VCO minimum at 25 C, {{fact:rfin_low_hot}} dBm at
 {{fact:t_hot}} C and {{fact:rfin_low_local}} dBm at {{fact:tx_clamp}} C (the VCO's power falls with temperature) against
-{{fact:rfin_min}} to {{fact:rfin_max}} dBm. The splitter bound takes it to {{fact:rfin_bound_low}} dBm at 25 C,
-{{fact:rfin_worst_amb}} dBm at {{fact:t_hot}} C and {{fact:rfin_worst}} dBm at {{fact:tx_clamp}} C: {{fact:rfin_worst_margin}}
+{{fact:rfin_min}} to {{fact:rfin_max}} dBm (the matched cascade; the splitter bound takes it to {{fact:rfin_bound_low}} dBm at
+25 C). In the network with every reflection at its worst phase it is {{fact:rfin_worst_amb}} dBm at {{fact:t_hot}} C and
+{{fact:rfin_worst}} dBm at {{fact:tx_clamp}} C: {{fact:rfin_worst_margin}}
 dB at the worst case, {{fact:rfin_worst_verdict}} (+-{{fact:lo_unc}} dB). With the PA off the LO is at most
 {{fact:lo_off}} dBm (the PA's off-state gain is unpublished), so the mixer has no LO between ramps.
 

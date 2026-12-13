@@ -404,7 +404,7 @@
   },
   "via_total_db": 0.051
  },
- "model": "JLC06161H-3313 prepreg 3313 0.0994 mm Er 4.1 over a solid L2 plane, zero-thickness PEC, lossless, 4 microstrip ports of the board's own track width, port 1 excited; ground pour, board edge and SMA launch not modelled",
+ "model": "JLC06161H-3313 prepreg 3313 0.0994 mm Er 4.1 over a solid L2 plane, zero-thickness PEC, lossless, 4 microstrip ports of the board's own track width, port 1 excited; ground pour, board edge and SMA launch not modelled; cases cu35 and cu35_pour: copper 35 um thick, cu35_pour adds the F.Cu ground pour and its GND vias as drawn in the domain",
  "nominal_coupling_db": 15.0,
  "nominal_source": "footprint name Directional_Coupler_15dB_0.169mm_v2",
  "uncertainty": {
