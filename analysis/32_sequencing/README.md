@@ -39,8 +39,8 @@ are in `build/`; findings are rows of `docs/findings.md`; tests are in `tests/te
 | Ramp times | rail_1v0, rail_1v8, rail_3v3d, u25_current, u21_softstart, u17/u18/u19_startup | tree of `powerup.py` run by `survey.py`; `startup.py` (each regulator alone, Figures 23, 24, 20); 31's buck and U21 models (`survey.py --anchors`) | `sim/survey.json#rows.t7_*`, `#anchors`, `sim/startup.json` | P3 (1V8), P23 (3V3D); the U21 model gap closed by the Figure 20 fit | S `test_1v8_ramp_by_hand_*`, `test_3v3d_ramp_by_hand_from_figure_23`, `test_u21_tree_ramp_against_figure_20`, `test_buck_typical_soft_start_reproduces_figure_9_4` |
 | Cross-rail interfaces at removal | i_fpga_adf, i_adf_refin, u6_clocks, u1_vp, u14_pa_en, i_pa_en, u8_ovdd, the fall order | `survey.py` (every pair of rails the netlist joins, up and down); `powerup.py`, `uncovered.py` | `#rows.d3v3d_over_3v3a`, `d3v3a_over_5v`, `d3v3d_over_5v`, `d3v3d_over_3v0`; `sim/facts.json` | P37 (ADF4158 inputs, REFIN), P38 (VP below AVDD), P41 (PA_EN), P29, P25 | S `test_10v_over_12v_at_removal_by_rc_discharge` (the RC method these rows rest on) |
 | Regulator pins | u22_adj, u23_adj, u24_adj, u21_reverse, u51_release, u50_release, ldo_out_in | `powerup.py`, `timing.py`, `survey.py` (with the U21 body-diode variant) | `sim/facts.json#adj_*`, `#u51_margin_*`; `#rows.d10v_over_12v`, `#rows.u21_body` | P27, P39 (U21 OUT above IN), P26 | S `test_u51_release_margin_by_hand_*`, `test_10v_over_12v_at_removal_by_rc_discharge`; Q `test_u51_release_margin_by_hand` |
-| ADC pins | i_adc_analog, i_adc_clock, i_adc_control, u45_vcm, i_vcm | `port.py`, `port_rows.py` | `sim/port.json`, `port_rows.csv` | N4, N5, N6, P24, P32 | Q `test_stored_runs_pin_*`, `test_all_three_fixes_*` |
-| Other | i_adf_muxout, u10_vtune, usb_parts, i_usb, flash, rails' overshoot (rail_12v .. rail_10v) | `survey.py`, `uncovered.py` | `#rows.d3v3a_over_3v3d_up`, `#rows.v10_setpoint`, `#rows.over_*` | P40 (MUXOUT), P28, P31; u10_vtune deep dive in `survey.py` | S `test_overshoot_headroom_*`, `test_vbus_into_bcbus7_by_hand` |
+| ADC pins | i_adc_analog, i_adc_clock, i_adc_control (pulled up and driven high), u45_vcm, i_vcm | `port.py`, `port_rows.py`; `survey.py` (the driven-high sweep of `powerup.py`) | `sim/port.json`, `port_rows.csv`, `#rows.ctl_driven` | N4, N5, N6, P24, P32 | Q `test_stored_runs_pin_*` (the injected current by hand), `test_all_three_fixes_*`; S `test_control_pins_driven_high_by_hand` |
+| Other | i_adf_muxout, u10_vtune, usb_parts, i_usb, flash, rails' overshoot (rail_12v .. rail_10v) | `survey.py`, `uncovered.py` | `#rows.d3v3a_over_3v3d_up`, `#rows.v10_setpoint`, `#rows.over_*` | P40 (MUXOUT), P28, P31; u10_vtune deep dive: the set point and ripple by hand in the test | S `test_vtune_set_point_and_ripple_by_hand`, `test_overshoot_headroom_*`, `test_vbus_into_bcbus7_by_hand` |
 
 ## Reads from other analyses
 
@@ -49,10 +49,11 @@ are in `build/`; findings are rows of `docs/findings.md`; tests are in `tests/te
 | analysis 31 | `analysis/31_power/netlist.py` (the export), `analysis/31_power/sim/currents.json`, `analysis/31_power/local_temperature.csv`, `analysis/31_power/dcbias_cl21a106.csv`, `analysis/31_power/datasheet.py` (constants), `analysis/31_power/sim/sv_buck_u17_step.cir` (and U18, U19), `analysis/31_power/sim/sv_ldo_u21_step.cir`, `analysis/31_power/sim/hotplug_input.cir`, `analysis/31_power/sim/hotplug_ltspice.json` | loads per rail, divider and capacitor temperatures, rail capacitance, the start-up anchors, the plug-in bound |
 | `analysis/targets/` | the 12 V range | the 12 V edge |
 
-What 31 should adopt (one start-up model per part): the buck's typical soft start at the sheet's typical 4.0 ms (Figure 9-4
-is drawn at it), and U21's reference as an exponential with tau = `startup.fit_fig20()['tau_per_nf_ms']` x C95 instead of
-equation 1's linear ramp. 32 makes both changes in its own models (`powerup.params`, `startup.TPS7A49`) and runs 31's files
-with them only as anchors.
+One start-up model per part: the buck's typical soft start at the sheet's typical 4.0 ms (Figure 9-4 is drawn at it), and U21's
+reference as an exponential with tau = `startup.fit_fig20()['tau_per_nf_ms']` x C95 instead of equation 1's linear ramp. 32
+makes both changes in its own models (`powerup.params`, `startup.TPS7A49`) and runs 31's files with them only as anchors. This
+holds for the buck and for U21's reference; for U21 as a whole it is pending in 32 (C309, see Known gaps), where the two
+models differ by 1.0 ms.
 
 ## Read by
 
@@ -311,8 +312,17 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
   the pulse ratings of CON2 and FB11 for the plug-in current (P31).
 - The LP5907 and LT6231 models are the vendor's files; their schematic symbols are drawn here as boxes.
 - LTspice has read every `.asc` back (`sim/ltspice_readback.json`, 2026-12-09); before that the agreement rested on the Python re-reader alone, and the step 7 Log note saying LTspice had read them was wrong (audit A9).
-- The `.asc` schematics are joined by net labels, not drawn wires, until the shared drawing helper being built in `tools/`
-  is ready; LTspice reads each one back as the same circuit as its `.cir` (`sim/ltspice_readback.json`).
+- The `.asc` schematics are joined by net labels, not drawn wires. The shared drawing helper exists (`tools/asc_draw.py`);
+  adopting it for this folder's `circuits.py` is pending (another directive). LTspice reads each one back as the same circuit as
+  its `.cir` (`sim/ltspice_readback.json`).
+- C309 (10 nF across R306, the feed-forward capacitor of U21, 1.5 ms with R306) is not in `sim/tps_u21.cir` or in the tree's U21,
+  and the omission is not exact. With an ideal loop the board's output is Vref (1 + (R306 / R307) / (1 + s R306 C309)) / (1 +
+  R306 / R307), which lags the rise: by hand (`test_u21_c309_feed_forward_lag_by_hand` in `tests/test_sequencing_survey.py`) the
+  10 to 90 % time of the board's 10V is 8.4 ms against the tree's 7.4 ms (Figure 20, 7.25 ms, is at 1.2 V with no divider and no
+  C309, so the fit to it stands). Analysis 31's U21 model has C309 and gives 8.37 ms: that is the whole difference between the
+  two models (`test_one_u21_start_up_model_across_31_and_32`, xfail until C309 is added here, in the same test file). Adding it means re-running every
+  tree case (a model change of `powerup_sim.X_TPS7A49` and `startup.tps_bench_text`, then `run.py --full`); no headline depends on
+  the 10V ramp (the rail has no limit on it), so it is left open and named in the audit record.
 - The U21 start-up is fitted to Figure 20, its only start-up curve: fitted, not validated, and typical only (tau scaled with
   C95 for the corners). The sheet states no reverse current OUT to IN: the body diode of the variant (`seqdata.U21_BODY`) is
   assumed, so the reverse current at removal rests on it (P39).

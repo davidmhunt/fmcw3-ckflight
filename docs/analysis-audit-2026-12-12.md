@@ -114,11 +114,16 @@ pin on a rail and every signal net of an integrated part, at power-up, power-dow
 53 rows, none missing; 187 items excluded, each group with the reason nothing happens to it that a limit covers (reviewed:
 102 unused FPGA pins and the other no-connects, parts not fitted, ground, the nets of parts with no supply pin, the
 AC-coupled RF paths with a hand bound of 0.15 mV for a rail's ramp through the series capacitor). Rows by method: simulated
-32, behavioural 7, calculated 10, datasheet 2, not evaluated 2. By status: Gap 18, Marginal 3, Meets 24, Information 5, Not
-checked yet 2, one reference row. Every rail has a verdict row (5V, 5VF, 3V0, 10V and 3V3A were simulated and never judged
+25, behavioural 12, calculated 11, datasheet 3, not evaluated 2 (the labels follow what produced the number: the behavioural
+buck and LD39200 sources, the VCCO absolute maximum). By status: Gap 18, Marginal 3, Meets 25, Information 5, Not checked yet
+2. Every rail has a verdict row (5V, 5VF, 3V0, 10V and 3V3A were simulated and never judged
 before). The numbers are `survey.py` on the tree model over 62 cases (typical, eight power corners at 0 to 70 C ambient and
 at the local temperature typical and worst, U39 both ways, a wall-switched adapter, and the U21 body-diode variant), with
-every pair of rails the netlist joins judged at power-up and at removal. One start-up model per part across 31 and 32:
+every pair of rails the netlist joins judged at power-up and at removal. One start-up model per part: true for 32, and
+pending between 31 and 32 for U21 (31's U21 still gives 8.37 ms, 10 % to 90 %, against 32's 7.36 ms and Figure 20's 7.25 ms;
+the difference is C309, the feed-forward capacitor, which 31's model has and 32's tree and `sim/tps_u21.cir` omit: by hand the
+board's output with C309 is 8.4 ms, so the omission is not exact and adding it to 32 is open; `tests/test_sequencing_survey.py`
+marks the agreement xfail with this reason):
 - the bucks' typical soft start is the sheet's typical 4.0 ms (the tree used the minimum, 3.2 ms); it reproduces Figure
   9-4 (3.20 against 3.36 +- 0.24 ms, 10 % to 90 %);
 - U21's reference is an exponential fitted to Figure 20 (tau 3.35 ms at 10 nF, 17 mV rms over the digitised points;
@@ -149,6 +154,35 @@ What remains for the user:
 - P40: a bench reading of MUXOUT at the first power-up;
 - whether u10_vtune (steady 10V up to 10.51 V against VTUNE's 11 V, Marginal, a deep dive and not a finding) belongs to
   analysis 31's rail-voltage rows.
+
+**34_if_adc.** The survey (`analysis/34_if_adc/coverage.yaml`, `survey: strict`) covers the IF amplifier and converter sheets
+with their supplies, reference, clock, control, data and overflow nets to the FPGA pins and the converter's own strap and input
+nets: 89 parts and 45 nets in 23 rows, none excluded, none missing. Rows by method: simulated 7, calculated 15, datasheet 1. By
+status: Gap 9, Marginal 2, Meets 8, Information 4; 11 rows are flagged, each naming its finding (I6, I9, I11, I12, I13, N4, N5,
+T2) or its deep dive (response, headroom). The RF inputs now come from analysis 33's survey cascade of record through one
+module (`rf_inputs.py`), which moved every headline (table). New models:
+- `large_signal.py` (LTspice, the vendor LT6232 model; three committed circuits, each a netlist and a wired schematic LTspice
+  reads back): overdrive at +18 and +32 dBFS on the real 3V0 rail, the TX-leakage restart at each ramp of the as-built chirp,
+  the lowest-gain corner's noise, and both channels with every part drawn inside its tolerance;
+- `restart_options.py` (the nodal model's periodic response to the chirp, within 0.1 % of LTspice on the restart peak): the
+  isolation needed, the firmware discard count and its cost, the PA on through the gap, smaller DC blocks (none applied;
+  `docs/firmware-requirements.md` section 2a);
+- `survey.py`: rails, U39's dropout, straps, logic levels, U45's input range, grades at the local temperature, pads, the FIR's
+  word (`fir_compiler_0.xci`: the output keeps the top 16 of 32 accumulator bits), and each headline split into this analysis's
+  own worst case alone and the RF chain's worst case alone; one corner table, `data/corners.yaml`, tested against the code.
+Each headline's test computes it from netlist values and sheet constants (`tests/test_if_adc_survey.py`: headroom by the radar
+equation, the restart step by a first-order high-pass, noise figure by Friis, the pin overdrive from the rails, the FIR word from
+the core settings). Register: I9, I10, I11 and I3 restated; I12 (analog inputs 0.23 V over VDD + 0.3 V under overdrive), I13
+(OVDD margin 6.5 %), I14 (the FIR's output rounding raises the as-built floor 4.2 dB typical) and T7 (U8 119 / 154 C against
+85 C, U39 123 / 164 C) added; BP-10 restated. Not reached: one temperature per case (fix-list item 7), U45's loop phase margin
+in LTspice (item 11), the restatement of BP-09 and BP-12 to BP-15, BP-24 and BP-25 on the new floors, and the FIR rounding
+folded into the as-built floor.
+
+What remains for the user:
+- the TX-to-RX isolation (the step needs 72.5 dB against 58.5 dB for the steady tone) or a firmware discard count (73 to 110 of
+  200 samples at that isolation);
+- whether a channel phase-match requirement exists (6.2 deg largest of 30 draws at 2 MHz; bound 15.2 deg);
+- U45's grade and supply rail (T2, I12), cooling for U8 and U39 (T7), the FIR output width (I14).
 
 | Analysis | What changed | Old value | New value | Cause | Commit |
 |---|---|---|---|---|---|
@@ -208,3 +242,21 @@ What remains for the user:
 | 32_sequencing | U21 OUT over IN at removal (V; status) | 6.58, Gap, owner P25 | 6.58 without a reverse path; 0.63 V and 113 mA into 12 V with an assumed body diode; P39 | the sheet's statement (p5, p12) as a model variant; its own finding with options | 3085428, e1550e9 |
 | 32_sequencing | Survey rows owned by "the nearest finding" (ADF4158 inputs, REFIN, VP, MUXOUT, PA_EN) | P25, P30 | P37, P38, P40, P41 | each row its own finding | e1550e9 |
 | 32_sequencing | u10_vtune worst (V; owner) | 10.07 (the run's peak), P33 | 10.51 (steady set point at +2.5 % and the divider), deep dive, no finding | the margin is the set point's, not a start-up effect | 3085428 |
+| 32_sequencing | 1V8 ramp, report text, every slide and the check table (ms; over 50 ms) | 60.8 (22 %) in the Summary, the ramp slide's body and the decision text; 59.2 (18 %) in its title | 59.2 (18 %), with 60.8 only as the labelled above-rating clause; the by-hand times at the rated temperature 11.3 / 42.9 / 58.7 | one value per quantity (review B1, B2): the figures come from the survey row | this fix |
+| 32_sequencing | U51 margin of record, with the typical board (mV) | +5.8 at the rated temperature; the P26 text kept the old -3.5, -1.0, +17.8 | +5.8 at the rated temperature, +96.8 on the typical board at 25 C, +17.8 ambient, -3.5 only above the rating | P26 states the record once (review B2) | this fix |
+| 32_sequencing | u10_vtune worst (V; status) | 10.51, deep dive "survey.py" | 10.79 (analysis 31's set point at the rated temperature, 10.69, plus analysis 35's ripple bound, 0.09), Marginal; deep dive: the set point and ripple by hand in the test | the set point of 31, not a second formula; one value per quantity (review S3) | this fix |
+| 32_sequencing | i_adc_control worst (V over the limit; current) | 0.31, pulled up, 0.17 mA | 0.60, driven high through an assumed 40 ohm output, 31 mA (0.31 pulled up) | the driven-output case the corner "drv" claims is evaluated (review S4 item 8); Gap, now over the 10 mA proposed criterion when driven | this fix |
+| 32_sequencing | u21_softstart status | Below reference floor (a maximum-type reference) | Meets | the 0.6 ms is an agreement criterion (a limit of the model against the figure), not a reference; the word was the tool's for a maximum-type reference above its margin (review M7) | this fix |
+| 32_sequencing | Survey rows by method (simulated / behavioural / calculated / datasheet) | 32 / 7 / 10 / 2 | 25 / 12 / 11 / 3 | rail_1v0, rail_1v8, u22 to u24_adj behavioural; u10_vtune calculated; u29_enbl datasheet (review M1, S3) | this fix |
+| 32_sequencing | Bottom-line counts and corner slides in the deck | 77 slides committed (no root-cause bottom line, cross-rail or MUXOUT slides), two corner tables | 86 slides, regenerated; one corner table (the survey's, 23 factors over 4 slides) | `build_report.py --check` now compares the committed deck of every analysis whose figures.py writes it (31, 32) (review S1, S5) | this fix |
+| 34_if_adc | Headroom, 1 m2 at 10 m, typical / worst with the local temperature (dB) | +8.0 / -7.8 | +8.4 / -8.0 (own worst alone +7.5, RF worst alone -7.1; 15.5 of the 16.4 dB spread inherited) | RF inputs from 33's survey cascade (TX 24.4 -> 23.6 typical, 32.9 -> 32.5 high; receive gain to the mixer output 20.5 -> 20.8 typical, 26.8 -> 27.4 high) | 9f282dc, 922326a |
+| 34_if_adc | Steady TX leakage at 40 dB, target-set chirp, typical / worst (dBFS); isolation for full scale (dB) | 2.4 / 18.3; 58.3 | 1.9 / 18.5; 58.5 | the same RF inputs | 9f282dc |
+| 34_if_adc | TX-leakage step at each ramp start, typical / worst (dBFS); clean samples of 200; isolation for full scale (dB) | not evaluated (the steady tone only) | +16.5 / +32.0; 5 / 0; 72.5 (I9 restated; options in restart_options.py) | new: large_signal.py (LTspice) and restart_options.py | ab6e1ad, 922326a |
+| 34_if_adc | Noise figure at 100 kHz, typical / worst with the local temperature (dB) | 6.8 / 9.7 | 6.8 / 11.7 (own worst alone 7.2, RF worst alone 11.0) | RF inputs (mixer chain 4.6 / 6.2 -> 4.8 / 6.8); the worst case takes the lowest-gain corner's IF noise (12.4 against 11.35 nV/rtHz, which was below the typical 11.5) | 9f282dc, 922326a |
+| 34_if_adc | Range, band-limited, 1 ms, typical / worst with the local temperature (m) | 960 / 530 | 940 / 310 (own worst alone 890, RF worst alone 330) | RF inputs (worst TX 15.3 -> 7.0 dBm, every reflection at its worst phase in 33's cascade) | 9f282dc, 922326a |
+| 34_if_adc | Range as built (2 MSPS FIR), typical / worst (m) | 500 / 330 | 500 / none (own worst alone 500; RF worst alone none: no range from the window's bottom, 270 m, reaches 13 dB) | the same RF inputs | 9f282dc, 922326a |
+| 34_if_adc | Converter input pins under overdrive (V; limit) | linear x3 run 3.08 against VDD 2.7 + 0.3 on 3V3A | 3.47 against 3.24 (3V0 low + 0.3): 0.23 V over (I12) | LTspice large-signal with U45 saturating at the highest 3V3A; the limit on the rail U8 is on | ab6e1ad |
+| 34_if_adc | U45 / U8 / U39 local temperature, typical / worst (C) | U45 135 (T2) | 116 / 142, 119 / 154, 123 / 164 (T2, T7) | analysis 31's local temperatures (171f1d6) read by the survey | a5af0c8, 922326a |
+| 34_if_adc | Channel phase match at 2 MHz (deg) | corner bound only | 6.2 largest of 30 draws (std 2.0); tied-leg bound 15.2; Information, decision needed (I11) | new: large_signal.py Monte Carlo | ab6e1ad |
+| 34_if_adc | FIR output word | not evaluated | step 2 converter LSBs; as-built floor +4.2 dB typical, +2.7 worst (I14); 30 dB unused headroom | new: survey.py fir_words from fir_compiler_0.xci | 922326a |
+| 34_if_adc | Survey | draft | 23 rows, none missing, strict; 11 flagged, each with a finding or deep dive | stage 1 and 2 of the audit | a5af0c8, this fix |

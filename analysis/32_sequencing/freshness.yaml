@@ -60,5 +60,7 @@ inputs:
   - ../31_power/sim/sv_buck_u18_step.cir
   - ../31_power/sim/sv_buck_u19_step.cir
   - ../31_power/sim/sv_ldo_u21_step.cir
+  - ../31_power/sim/regulators.json
+  - ../35_supply_noise/sim/effects.json
 check: python3 analysis/32_sequencing/run.py --check
 rerun: --sim-batch python3 -u analysis/32_sequencing/run.py --full

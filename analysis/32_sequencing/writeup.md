@@ -66,13 +66,13 @@ Every flagged row has a deep dive or a finding that names what settles it. Group
 - Regulator pins. The ADJ pins at removal (P27). U21's output stays {{fact:sv_u21_worst_v}} V above its input
   ({{fact:sv_u21_typ_v}} V typical) against the sheet's OUT-to-IN +0.3 V (p5); the sheet states no reverse current and draws
   no body diode (p12), so the model of record has none; with an assumed body diode the output is held
-  {{fact:sv_body_v}} V above the input and up to {{fact:sv_body_ma}} mA ({{fact:sv_body_uc}} uC) flows back into 12 V (row
-  u21_reverse; P39, options for you, among them a reverse diode). U51's release margin (P26).
+  {{fact:sv_body_v}} V above the input; the current into 12 V peaks at {{fact:sv_body_ma}} mA ({{fact:sv_body_ma_case}}) and the charge is
+  largest, {{fact:sv_body_uc}} uC, in another case ({{fact:sv_body_uc_case}}) (row u21_reverse; P39, options for you, among them a reverse diode). U51's release margin (P26).
 - ADC pins. N4 to N6, P24, P32 (sections 5 and 6).
 - Other. MUXOUT into FPGA input K3 before VCCO at power-up: {{fact:sv_mux_worst_v}} V over VCCO if MUXOUT starts high; the
   sheet gives no register default (p12, p25), so the row is judged at the worse state and a bench reading settles it (row
-  i_adf_muxout; P40). VTUNE: the steady 10V at its worst set point is {{fact:sv_v10_worst_v}} V against the HMC431's 11 V
-  (row u10_vtune, Marginal; steady state, not a start-up effect). USB back-power (P28), the plug-in current (P31), VCM (P24).
+  i_adf_muxout; P40). VTUNE: the steady 10V at its worst set point at the rated temperature, with the ripple bound, is {{fact:sv_v10_worst_v}} V against the HMC431's 11 V
+  (row u10_vtune, Marginal; steady state, not a start-up effect; deep dive in tests/test_sequencing_survey.py). USB back-power (P28), the plug-in current (P31), VCM (P24).
 
 # 1. Summary
 
@@ -83,19 +83,36 @@ netlist; each check gives its typical value and its worst case over {{fact:n_cas
 page. The 1-RX board is shelved and is not covered. Nothing under `kicad/` was changed: the three fixes are sized and simulated, not applied, and each is a row
 for the first change list of ana-09.
 
-**The answer.** The order at power-up is right in every case where all three FPGA rails come up, and the supervisors hold it (in {{fact:never_up}} cases 3V3D never comes up: U51's release, below). Grouped by root cause, as in the deck's
-bottom line: four are gaps (the converter's pins over their limit as built, the clock pin at its limit in steady state,
-the 1V8 ramp, the ADJ pins at removal); two are marginal (what the three fixes leave at removal, and U51's release at
-the lowest 1V8, where the margin is smaller than its uncertainty); three need your decision (a clamp-current criterion,
-the 3V3D ramp under its minimum, the order at removal); four results wait for a vendor figure or a bench reading.
+**The answer.** The order at power-up is right in every case where all three FPGA rails come up, and the supervisors hold it.
+Three headline values are taken at the parts' rated temperature (the local typical board; a result that exists only above a
+part's rating is reported as such and is never a headline): the 1V8 ramp is {{fact:ramp_1v8_hi}} ms worst, {{fact:ramp_1v8_over_pct}} %
+over the 50 ms limit ({{fact:ramp_1v8_typ}} ms typical, {{fact:ramp_1v8_amb}} ms at 0 to 70 C ambient; {{fact:ramp_1v8_lw}} ms only on the
+local-worst board, where the dividers are above their rating); U51's release margin is {{fact:u51_lt_mv}} mV (Marginal;
+{{fact:u51_typ_mv}} mV on the typical board at 25 C, {{fact:u51_amb_mv}} mV at 0 to 70 C ambient; {{fact:u51_lw_mv}} mV only on the local-worst
+board); and 3V3D never comes up in {{fact:never_up}} of the {{fact:n_cases}} cases of the main set, all of them local-worst cases (the main set is run on the local-worst board, the dividers above their
+rating), so none is a headline (P26).
+
+The deck's bottom line has {{fact:bl_rows}} rows by root cause: {{fact:bl_gap}} gaps, {{fact:bl_marg}} marginal, {{fact:bl_dec}} for your decision;
+waiting for data: {{fact:bl_notyet}}, meeting their limit: {{fact:bl_meets}}. Every status follows from its number.
+
+- Ramp: {{fact:bl_ramp}}.
+- Removal: {{fact:bl_removal}}.
+- Regulator: {{fact:bl_regulator}}.
+- ADC: {{fact:bl_adc}}.
+- Other: {{fact:bl_other}}.
+
+The survey's cross-rail interfaces are the new findings P37 to P41: the ADF4158's logic inputs and REFIN {{fact:sv_adf_worst_v}} V over its
+AVDD at removal (P37), its VP {{fact:sv_vp_worst_v}} V below AVDD with a wall-switched adapter (P38), U21's output {{fact:sv_u21_worst_v}} V above its
+input (P39: with an assumed body diode the current into 12 V peaks at {{fact:sv_body_ma}} mA in the case of {{fact:sv_body_ma_case}}), MUXOUT {{fact:sv_mux_worst_v}} V over VCCO at
+power-up if it starts high (P40) and PA_EN {{fact:sv_pa_worst_v}} V above the PA's supply (P41). Each states only the voltage it judges and its sheet's limit.
 
 - **1V8 ramp.** With the 470 nF bypass capacitor C97 the 1V8 rail needs {{fact:ramp_1v8_lo_bound}} to {{fact:ramp_1v8_hi}} ms from 1 % to 90 %; DS181 Table 7
-  allows {{fact:win_lo}} to {{fact:win_hi}} ms. The slow end is {{fact:ramp_1v8_over_pct}} % over (finding P3 confirmed). By hand the time constant is
+  allows {{fact:win_lo}} to {{fact:win_hi}} ms. The slow end is {{fact:ramp_1v8_over_pct}} % over (finding P3 confirmed). By hand, at the rated temperature, the time constant is
   {{fact:tau_u23}} ms (fast / typical / slow) and 90 % comes at {{fact:t90_hand_fast}} / {{fact:t90_hand_typ}} / {{fact:t90_hand_slow}} ms. The earlier report assumed 0.1 to 0.3 ms. C97 at 100 nF gives {{fact:c97_ramp_lo}} to
   {{fact:c97_ramp_hi}} ms; C96 and C99 at 100 nF change nothing for the FPGA.
 - **3V3D ramp.** U25 has no bypass capacitor and rises in {{fact:ramp_3v3d_lo}} to {{fact:ramp_3v3d_hi}} ms, under the {{fact:win_lo}} ms minimum at every corner (P23, new). 1V0 takes {{fact:ramp_1v0}} ms, inside.
 - **Order.** 1V0, 1V8, 3V3D in {{fact:order_up_ok}} of the {{fact:n_all_up}} cases where every rail came up, with gaps of at least {{fact:gap_1v0_1v8_min}} and {{fact:gap_1v8_3v3d_min}} ms; in the other
-  {{fact:never_up}} of the {{fact:n_cases}} cases 3V3D never comes up, because U51 does not release at the lowest final 1V8 (P26). VCCO minus VCCAUX peaks at
+  {{fact:never_up}} of the {{fact:n_cases}} cases 3V3D never comes up, because U51 does not release at the lowest final 1V8 on the local-worst board, above the dividers' rating (P26). VCCO minus VCCAUX peaks at
   {{fact:vcco_max}} V against {{fact:vcco_lim}} V. At 12 V removal the rails fall in the wrong order in {{fact:n_off_bad}} of {{fact:n_cases}} cases: 1V8 follows 1V0 in {{fact:n_off_1v8}} of {{fact:n_both_1v8}}, by up to {{fact:off_1v8_1v0}} ms,
   and 3V3D follows 1V0 in {{fact:n_off_3v3d}} of the {{fact:n_both_3v3d}} cases where it came up, by up to {{fact:off_3v3d_1v0}} ms (P25, new).
 - **Converter pins.** As built the analog inputs go {{fact:ain_up_over}} V over VDD + 0.3 V at power-up for {{fact:ain_up_ms}} ms and {{fact:ain_dn_over}} V at removal; CLK goes
@@ -109,7 +126,8 @@ the 3V3D ramp under its minimum, the order at removal); four results wait for a 
 
 **Decisions asked of you** (the deck's decision table, one gate each): the enables from 3V0; the five clamp diodes; accepting the diode drop
 they leave or asking Analog Devices; the clock divider; a clamp-current criterion for the converter's pins (10 mA is proposed; the sheet rates none);
-C97 at 100 nF; how U51 is made to release at the lowest 1V8; clamping the ADJ pins; accepting the 3V3D ramp; accepting the order at removal.
+C97 at 100 nF; how U51 is made to release at the lowest 1V8; clamping the ADJ pins; accepting the 3V3D ramp; accepting the order at removal;
+the PLL and PA pins at removal (P37, P38, P41); U21's reverse path (P39); MUXOUT's state before programming (P40).
 Each has its options in section 8 and in `docs/findings.md`.
 
 ## 1.1 Every check against its limit

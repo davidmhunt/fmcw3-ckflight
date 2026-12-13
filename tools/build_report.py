@@ -22,8 +22,8 @@ LibreOffice deck PDF. --check is unchanged.
 A build also writes reports/NN_name.build.json (commit, dirty flag, freshness, UTC date); build_all.py --check lists built
 reports older than the last commit of their analysis.
 --check: validates deck.yaml and writeup.md references and text fit, builds nothing and leaves every tracked file as it was
-(figures.py rewrites deck.yaml; --check restores the committed copy and fails when an analysis with a review.yaml has a
-deck.yaml that is behind it);
+(figures.py rewrites deck.yaml; --check restores the committed copy and fails when an analysis with a review.yaml, or whose
+figures.py writes deck.yaml itself (31, 32), has a deck.yaml that is behind it);
 otherwise: builds the PDF with pandoc, the deck with python-pptx and the deck as a PDF
 (reports/NN_name_ppt.pdf) with LibreOffice Impress headless. A targets slide (design targets
 first) follows the title slide of every deck. Run through ./run so pandoc, LaTeX and
@@ -63,6 +63,13 @@ def run_figures(adir: Path, targets: str) -> None:
     r = subprocess.run([sys.executable, str(script)], cwd=adir, env=env)
     if r.returncode:
         raise SystemExit(f"error: figures.py failed ({r.returncode})")
+
+
+def figures_write_deck(adir: Path) -> bool:
+    """True when the analysis's figures.py writes its own deck.yaml (analyses 31 and 32), so --check can compare the committed
+    deck with the generated one."""
+    script = adir / "figures.py"
+    return script.is_file() and bool(re.search(r"deck\.yaml[\"']\)\.write_text", script.read_text()))
 
 
 def load_deck(adir: Path) -> list[dict]:
@@ -431,6 +438,10 @@ def main(argv: list[str] | None = None) -> int:
                 behind = (f"{adir.name}/deck.yaml is behind review.yaml (or tools/deckkit.py): run "
                           f"`./run --native python3 tools/deckkit.py {adir.relative_to(REPO) if adir.is_relative_to(REPO) else adir}` "
                           f"(or the analysis's figures.py) to regenerate it, and commit the result")
+            elif deck_file.read_bytes() != committed and figures_write_deck(adir):
+                behind = (f"{adir.name}/deck.yaml is behind its figures.py (which writes it): run "
+                          f"`./run tools/build_report.py {adir.relative_to(REPO) if adir.is_relative_to(REPO) else adir}` "
+                          f"to regenerate it, and commit the result")
     finally:
         if a.check and committed is not None and deck_file.read_bytes() != committed:
             deck_file.write_bytes(committed)

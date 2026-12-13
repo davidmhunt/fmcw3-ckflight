@@ -359,7 +359,7 @@ def ramp_options(C, out):
 def ramps(C, out):
     """Ramp time of each FPGA rail over the corners against the window, on a log scale."""
     S = C.S
-    items = (("1V0", S["ramp_1v0_none_lo_ms"], S["ramp_1v0_none_hi_ms"]), ("1V8", S["ramp_1v8_none_lo_ms"], S["ramp_1v8_none_hi_ms"]),
+    items = (("1V0", S["ramp_1v0_none_lo_ms"], S["ramp_1v0_none_hi_ms"]), ("1V8", *C.RAMP_1V8),   # the survey's, inside the parts' ratings
              ("1V8, C97 smaller", S["opt_c97_ramp_1v8_lo_ms"], S["opt_c97_ramp_1v8_hi_ms"]),
              ("3V3D", S["ramp_3v3d_none_lo_ms"], S["ramp_3v3d_none_hi_ms"]))
     lo_l, hi_l = S["lim_ramp_lo_ms"], S["lim_ramp_hi_ms"]
@@ -384,7 +384,7 @@ def ramps(C, out):
 def u51(C, out):
     """U51's release margin below the lowest final 1V8 on each board condition, with and without the ADJ current."""
     S = C.S
-    conds = (("ambient", "ambient only"), ("local_typ", "local, typical board"), ("local_worst", "local, worst board"))
+    conds = (("ambient", "ambient only"), ("local_typ", "local, typical board"), ("local_worst", "local, worst board\n(above the rating)"))
     fig, ax = plt.subplots(figsize=(5.9, 4.6))
     for j, (suf, col, lab) in enumerate((("", NAVY, "ADJ current at its typical value"), ("_no_iadj", TEAL, "ADJ current zero"))):
         ax.bar([i + 0.2 * (2 * j - 1) for i in range(3)], [S[f"u51_margin_{c}{suf}_mv"] for c, _ in conds], width=0.38, color=col, label=lab)

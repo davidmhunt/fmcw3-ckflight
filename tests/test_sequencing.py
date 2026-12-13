@@ -711,7 +711,19 @@ def test_stored_runs_pin_over_voltage_matches_the_diode_drop(V, run4):
     none = V.worst_case(run4["sets"]["main"], "none")
     chosen = V.worst_case(run4["sets"]["main"], "chosen")
     assert 10.0 < max(p["up"]["i_ma"] for n, p in none["pins"].items() if p["kind"] == "analog") < 20.0
-    assert all(p["i_ok"] for p in none["pins"].values() if p["kind"] == "analog")
+    # the injected current by hand, from the clamp and the series resistance (audit review fix: the physics, not the status):
+    # an analog pin sits at its clamped level and the source behind R97 (49.9 ohm, the netlist) drives it, so the current is
+    # (V source - V pin) / R, and the V source it implies is a rail level: not above 3V3A plus 5 % (3.465 V)
+    raw = run4["sets"]["main"]
+    tag, c = max(((t, c) for t, c in raw.items() if t.endswith("_none")), key=lambda tc: tc[1]["up"]["ainpa"]["i_adc_ma"])
+    pin = c["up"]["ainpa"]
+    v_source = pin["peak_v"] + pin["i_adc_ma"] * 1e-3 * 49.9
+    assert pin["peak_v"] < v_source <= 3.3 * 1.05, (tag, v_source)
+    # the status comes from the data: a pin's i_ok is its largest current against the latch-up figure, 100 mA (Note 3, p.5)
+    for p in none["pins"].values():
+        if p["kind"] == "analog":
+            assert p["i_limit_ma"] == pytest.approx(100.0)
+            assert p["i_ok"] == (max(p["up"]["i_ma"], p["down"]["i_ma"]) <= p["i_limit_ma"])
     assert max(max(p["up"]["over_v"], p["down"]["over_v"]) for p in chosen["pins"].values()) < 0.06
     assert max(p["down"]["over_v"] for p in none["pins"].values()) > 0.3                 # as built: 0.3 to 0.5 V over
     ctl = [p for n, p in none["pins"].items() if n in V.CTL]
@@ -1252,8 +1264,12 @@ def test_the_report_text_has_every_fact_it_quotes():
     # the headline numbers follow the stored runs (sim/facts.json, verdicts.py --facts): the 1V8 slow end and its excess over
     # 50 ms, and the typical 90 % time by hand (42.9 ms, which the audit did not move)
     sf = json.loads((HERE / "sim" / "facts.json").read_text())
-    hi = sf["ramp_1v8_none_hi_ms"]["value"]
+    # one value per quantity (audit review fix): the report quotes the survey's 1V8 ramp at the parts' rated temperature
+    # (59.2 ms, 18 % over); the 48-case set's 60.8 ms exists only on the local-worst board, above the dividers' rating
+    hi = json.loads((HERE / "sim" / "survey.json").read_text())["rows"]["t7_1v8"]["worst"]
     assert facts["ramp_1v8_hi"] == "%.1f" % hi and facts["ramp_1v8_over_pct"] == "%.0f" % (100 * (hi / 50.0 - 1))
+    assert facts["ramp_1v8_hi"] == "59.2" and facts["ramp_1v8_over_pct"] == "18"
+    assert facts["ramp_1v8_lw"] == "%.1f" % sf["ramp_1v8_none_hi_ms"]["value"] == "60.8"     # the labelled above-rating figure
     assert facts["t90_hand_typ"] == "%.1f" % sf["u23_t90_typ_ms"]["value"] == "42.9"
 
 
@@ -1263,7 +1279,13 @@ def test_findings_p3_confirmed_and_new_rows_and_options_each_have_a_result():
     by = {f["id"]: f for f in yaml.safe_load(reg)["findings"]}
     sf = json.loads((HERE / "sim" / "facts.json").read_text())
     hi = "%.1f ms" % sf["ramp_1v8_none_hi_ms"]["value"]
-    assert by["P3"]["status"] == "confirmed" and hi == "60.8 ms" and hi in by["P3"]["evidence"]
+    sv = json.loads((HERE / "sim" / "survey.json").read_text())["rows"]["t7_1v8"]
+    head = "%.1f ms" % sv["worst"]
+    ev = by["P3"]["evidence"]
+    # the headline (rated temperature) once; the local-worst 60.8 ms only as a labelled clause
+    assert by["P3"]["status"] == "confirmed" and head == "59.2 ms" and head in ev and hi == "60.8 ms"
+    assert ev.count(hi) == 1 and ("only on the local-worst board" in ev.split(hi)[0][-200:] or "local-worst" in ev.split(hi)[1][:120])
+    assert "%.0f %% over" % (100 * (sv["worst"] / 50.0 - 1)) in ev and "22 %" not in ev and "22 %" not in by["P3"]["options"]
     assert "52.0" not in by["P3"]["evidence"].split("first pass")[0]          # the old end is quoted only as the first pass's
     assert "%.3f to %.3f ms" % (sf["ramp_3v3d_none_lo_ms"]["value"], sf["ramp_3v3d_none_hi_ms"]["value"]) in by["P23"]["evidence"]
     assert "0.08 to 0.25 ms" not in by["P23"]["what"]

@@ -44,7 +44,9 @@ def test_u51_release_margin_by_hand_at_the_local_typical_temperature():
 def test_3v3d_ramp_by_hand_from_figure_23():
     """P23: U25 has no bypass capacitor, so 3V3D follows the LD39200's own start-up, Figure 23 (st-ld39200 p13, the digitised
     points of ld39200_fig23.csv). DS181 Table 7 reads 1 % to 90 % of the nominal 3.3 V: the time between those two levels on
-    the figure's own points, worked here, against the survey's typical."""
+    the figure's own points, worked here, against the survey's typical. Fitted, not validated: the tree's U25 is fitted to this
+    same figure, which is the only start-up curve on the sheet, so this reproduces the fitted curve and is not an independent
+    check of the 3V3D ramp on the board (no spread is published either)."""
     import csv
     pts = [(float(r["t_us"]), float(r["vout_v"])) for r in csv.DictReader((SEQ / "ld39200_fig23.csv").open())]
 
@@ -147,3 +149,77 @@ def test_corner_table_holds_every_factor_of_the_runs():
             "adapter", "loads", "drv", "u21_body", "muxout"} <= keys
     temps = {m["temp_case"] for m in json.loads((SEQ / "sim" / "survey_runs.json").read_text())["cases"].values()}
     assert temps == {"typ", "ambient", "local_typ", "local_worst"}
+    # one corner table (audit review fix): the factors the deck's old 48-case slide held that the survey's lacked
+    assert {"if", "clamp", "cases"} <= keys
+
+
+def test_vtune_set_point_and_ripple_by_hand():
+    """u10_vtune deep dive: VTUNE is U7's output from 10V, so it can be no higher than 10V plus the ripple on it. 10V is U21's
+    VFB (1.185 V +-2.5 %, ti-tps7a49 p6) x (1 + R306 / R307) + IFB x R306 (150k and 20k, +-1 %, 100 ppm/C of opposite sign at
+    the dividers' local typical 117.6 C, the rated range; IFB 100 nA max), worked here; the ripple is analysis 35's bound at
+    the tune line (the largest v_local_bound_v of sim/effects.json, the local capacitors' bound). Against the HMC431's 11 V
+    absolute maximum (adi-hmc431lp4 p3): typical and worst."""
+    typ = 1.185 * (1 + 150e3 / 20e3)
+    dt = 117.6 - 25.0
+    r1, r2 = 150e3 * 1.01 * (1 + 100e-6 * dt), 20e3 * 0.99 * (1 - 100e-6 * dt)
+    setpoint = 1.185 * 1.025 * (1 + r1 / r2) + 100e-9 * r1
+    tune = json.loads((ROOT / "analysis" / "35_supply_noise" / "sim" / "effects.json").read_text())["effects"]["tune"]["cases"]
+    ripple = max(r["v_local_bound_v"] for c in tune.values() for r in c["rows"])
+    row = ROWS["v10_setpoint"]
+    assert row["typ"] == pytest.approx(typ, abs=1e-3) and typ == pytest.approx(10.0725, abs=1e-4)
+    assert row["set_local_typ_v"] == pytest.approx(setpoint, abs=0.02)          # analysis 31's figure, with its own temperatures
+    assert row["ripple_bound_v"] == pytest.approx(ripple, rel=1e-9)
+    worst = setpoint + ripple
+    assert row["worst"] == pytest.approx(worst, abs=0.02) and worst < 11.0
+    margin = 11.0 - row["worst"]
+    assert 0.0 < margin < 0.1 * 11.0                                            # Marginal: inside 10 % of the maximum
+    assert row["local_worst"] > row["worst"]                                    # the local-worst board only is further up
+
+
+def test_control_pins_driven_high_by_hand():
+    """i_adc_control: the FPGA's control pins into U8 judged driven as well as pulled up. Pulled up the current is the pull-up's
+    (at most 330 uA, amd-ds181 p3); driven high through the LVCMOS output (40 ohm assumed) it is the output's, at most
+    3.3 V / 40 ohm = 82 mA, and a diode carrying that much more current stands higher by at least n Vt ln(I2 / I1)."""
+    r = ROWS["ctl_driven"]
+    assert r["pullup_i_ma"] <= 0.330 and r["ro_ohm"] == 40.0
+    assert r["driven_i_ma"] <= 3.3 / r["ro_ohm"] * 1e3
+    assert r["driven_i_ma"] > 10.0 > r["pullup_i_ma"]                           # over the 10 mA proposed (P24) only when driven
+    dv = r["driven_over_v"] - r["pullup_over_v"]
+    assert dv >= 0.02585 * math.log(r["driven_i_ma"] / r["pullup_i_ma"]) - 0.01
+    assert r["worst"] == -r["driven_over_v"] and r["typ"] == -r["pullup_over_v"]
+
+
+def test_u21_c309_feed_forward_lag_by_hand():
+    """Why the two U21 models differ: with an ideal loop the board's output is Vref (1 + (R306 / R307) / (1 + s R306 C309)) / (1 +
+    R306 / R307) of its final value, and C309 (10 nF across R306 150k, tau 1.5 ms; startup_inputs) lags it. Vref rises as
+    1 - exp(-t / tau), tau = Figure 20's fit x C95; the 10 to 90 % of the board's output then is the figure of analysis 31's model
+    (it has C309), 8.4 ms, not the 7.4 ms of the tree, which has no C309 (Figure 20 is at 1.2 V with no divider and no C309)."""
+    u = SV["anchors"]["u21"]
+    tau1 = u["fit_tau_ms"] * 1.0              # ms, at C95 = 10 nF
+    tau2 = 150e3 * 10e-9 * 1e3                # ms
+    k = 150e3 / 20e3
+
+    def vout(t):
+        lp = 1 - (tau1 * math.exp(-t / tau1) - tau2 * math.exp(-t / tau2)) / (tau1 - tau2)
+        return ((1 - math.exp(-t / tau1)) + k * lp) / (1 + k)
+
+    def cross(f):
+        lo, hi = 0.0, 200.0
+        for _ in range(80):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if vout(mid) < f else (lo, mid)
+        return lo
+    ramp = cross(0.9) - cross(0.1)
+    assert ramp == pytest.approx(u["model31_ramp_ms"]["typ"], abs=u["sheet_fig20_err_ms"])      # 31's model has C309
+    assert ramp - u["tree_ramp_ms"]["typ"] > u["sheet_fig20_err_ms"]                           # the tree's does not: not exact
+
+
+@pytest.mark.xfail(strict=True, reason="pending in analysis 32: C309 (the feed-forward capacitor, 1.5 ms with R306) is in 31's "
+                   "U21 model (8.37 ms 10 to 90 %) and not in 32's tree or sim/tps_u21.cir (7.36 ms; Figure 20, 7.25 ms, has no "
+                   "divider); 'one start-up model per part' holds for the reference and is pending for C309 (31 and 32 differ)")
+def test_one_u21_start_up_model_across_31_and_32():
+    """The two U21 start-up models agree to the figure's reading error: the tree's (analysis 32) and analysis 31's own
+    (sv_ldo_u21_step.cir with the reference ramped as the tree ramps it). Fails while they differ by more than the reading error
+    of Figure 20 (+-0.3 ms); strict, so it fails loudly when analysis 31 adopts the model and the mark is to be removed."""
+    u = SV["anchors"]["u21"]
+    assert abs(u["model31_ramp_ms"]["typ"] - u["tree_ramp_ms"]["typ"]) <= u["sheet_fig20_err_ms"]

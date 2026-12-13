@@ -66,6 +66,34 @@ def test_a_stale_deck_fails_check_and_is_restored(tmp_path, capsys):
     assert "is behind review.yaml" in err
 
 
+def test_figures_that_write_their_deck_are_compared():
+    """Analyses 31 and 32 write deck.yaml from figures.py (no review.yaml): --check compares their committed deck too."""
+    for n in ("31_power", "32_sequencing"):
+        assert br.figures_write_deck(ROOT / "analysis" / n), n
+    for n in KIT:
+        assert not br.figures_write_deck(ROOT / "analysis" / n), n
+
+
+@needs
+def test_a_stale_deck_of_a_figures_analysis_fails_check_and_is_restored(capsys):
+    """analysis/32_sequencing has no review.yaml: its committed deck.yaml must still equal what figures.py writes now (the audit
+    of 2026-12-12 found it 5 slides behind)."""
+    src = ROOT / "analysis" / "32_sequencing"
+    deck = src / "deck.yaml"
+    good = deck.read_bytes()
+    stale = good.replace(b"Purpose and scope of the sequencing review", b"Purpose, stale", 1)
+    assert stale != good, "the purpose title is not in this deck.yaml"
+    try:
+        deck.write_bytes(stale)
+        rc = br.main([str(src), "--check", "--no-model-check"])
+        err = capsys.readouterr().err
+        assert deck.read_bytes() == stale, "--check must restore the file it found"
+    finally:
+        deck.write_bytes(good)
+    assert rc == 1
+    assert "is behind its figures.py" in err
+
+
 def test_build_stamp_and_older_report_note(tmp_path):
     adir = ROOT / "analysis" / "31_power"
     assert br.stamp_problem(adir, tmp_path) == "", "nothing built, nothing to say"

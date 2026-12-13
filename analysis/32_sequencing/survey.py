@@ -389,6 +389,7 @@ def build() -> dict:
         k = rail.lower()
         rail_row("ramp_" + k, rail, "ramp_10_90_final_ms", max)
         rows["ramp_" + k]["fast"] = _cols(R, lambda m, r=rail: m["rails"][r]["ramp_10_90_final_ms"], min, wall=False)
+        rows["ramp_" + k]["fast"]["corner"] = corner_words(rows["ramp_" + k]["fast"].get("worst_case"))
         rail_row("mono_" + k, rail, "mono_drop_mv", max)
         rail_row("over_" + k, rail, "overshoot_pct", max)
         rail_row("fall_" + k, rail, "fall_10_ms", max, wall=None)
@@ -397,6 +398,7 @@ def build() -> dict:
     for rail in ("1V0", "1V8", "3V3D"):
         rail_row("t7_" + rail.lower(), rail, "ramp_01_90_nom_ms", max)
         rows["t7_" + rail.lower()]["fast"] = _cols(R, lambda m, r=rail: m["rails"][r]["ramp_01_90_nom_ms"], min, wall=False)
+        rows["t7_" + rail.lower()]["fast"]["corner"] = corner_words(rows["t7_" + rail.lower()]["fast"].get("worst_case"))
     # ---- every interface: the largest difference, up and down, and the time above the offset ------------------------------------
     for pid, (a, b, off, src) in PAIRS.items():
         for ph in ("up", "down"):
@@ -437,10 +439,23 @@ def build() -> dict:
     # the deep dive of u10_vtune: the steady 10V at its worst set point (ti-tps7a49 p6: overall accuracy +-2.5 % of VOUT; R306,
     # R307 +-1 %, which move VOUT by 2 % x R306 / (R306 + R307)); U7's output can come no higher than its supply, so VTUNE
     # is bounded by the 10V maximum (the TLV172's swing from the rail, p7, only lowers it)
-    r306, r307 = 150e3, 20e3
-    vset = D.TPS_VFB * (1 + r306 / r307)
-    rows["v10_setpoint"] = {"typ": vset, "worst": vset * (1 + TPS_ACC) * (1 + 0.02 * r306 / (r306 + r307)),
-                            "corner": "TPS7A4901 overall accuracy +2.5 %, R306 +1 %, R307 -1 % (steady state, not a start-up effect)"}
+    # (ana-02 audit review fix: one value per quantity. The set point is analysis 31's U21 output at each temperature case,
+    # sim/regulators.json: reference +-2.5 %, R306 and R307 +-1 % with 100 ppm/C at the local temperature of the dividers, the
+    # feedback-pin current; the ripple on 10V is analysis 35's bound at the tune line, sim/effects.json (the 12 V ripple through
+    # U21's rejection and U7, with the local capacitors' bound). Judged at the rated temperature (local typical); the local-worst
+    # board is above the dividers' rating and is shown beside it. A test recomputes the set point by hand.)
+    u21c = json.loads((ROOT / "analysis" / "31_power" / "sim" / "regulators.json").read_text())["regulators"]["U21"]["headroom"]["cases"]
+    tune = json.loads((ROOT / "analysis" / "35_supply_noise" / "sim" / "effects.json").read_text())["effects"]["tune"]["cases"]
+    trows = [r for c in tune.values() for r in c["rows"]]
+    rip_typ, rip_bound = max(r["v_ripple_v"] for r in trows), max(r["v_local_bound_v"] for r in trows)
+    rows["v10_setpoint"] = {
+        "typ": u21c["typ"]["vout_v"], "typ_set_v": u21c["typ"]["vout_v"], "ripple_typ_v": rip_typ, "ripple_bound_v": rip_bound,
+        "ambient": u21c["ambient"]["vout_v"] + rip_bound, "local_typ": u21c["local_typ"]["vout_v"] + rip_bound,
+        "local_worst": u21c["local_worst"]["vout_v"] + rip_bound,
+        "set_local_typ_v": u21c["local_typ"]["vout_v"], "set_local_worst_v": u21c["local_worst"]["vout_v"],
+        "worst": u21c["local_typ"]["vout_v"] + rip_bound,
+        "corner": "reference +2.5 %, R306 +1 %, R307 -1 % at the local typical temperature (analysis 31), plus the ripple bound at the "
+                  "tune line (analysis 35); steady state, not a start-up effect"}
     # ---- U21 with a reverse path (seqdata.U21_BODY, assumed) beside the model with none ----------------------------------------
     body = {k: m for k, m in R["cases"].items() if m.get("u21_body")}
     if body:
@@ -448,11 +463,37 @@ def build() -> dict:
         rows["u21_body"] = {
             "cases": sorted(body), "d10v_over_12v_down_max_v": max(m["pairs"]["d10v_over_12v"]["down"]["max_v"] for m in body.values()),
             "peak_ma": pick_i[1]["u21_body_i"]["peak_ma"], "peak_case": pick_i[0], "corner": corner_words(pick_i[0]),
+            # each maximum with its own case (they come from different cases: the peak from the typical case, the charge from the
+            # larger-capacitance slow case, the time over 1 mA from the slow wall-switched case)
             "charge_uc": max(m["u21_body_i"]["charge_uc"] for m in body.values()),
+            "charge_case": max(body.items(), key=lambda kv: kv[1]["u21_body_i"]["charge_uc"])[0],
+            "charge_corner": corner_words(max(body.items(), key=lambda kv: kv[1]["u21_body_i"]["charge_uc"])[0]),
             "t_over_1ma_ms": max(m["u21_body_i"]["t_over_1ma_ms"] for m in body.values()),
+            "t_over_case": max(body.items(), key=lambda kv: kv[1]["u21_body_i"]["t_over_1ma_ms"])[0],
+            "t_over_corner": corner_words(max(body.items(), key=lambda kv: kv[1]["u21_body_i"]["t_over_1ma_ms"])[0]),
             "fall_10v_ms": max(m["rails"]["10V"]["fall_10_ms"] or 0 for m in body.values()),
             "fall_12v_ms": max(m["rails"]["12V"]["fall_10_ms"] or 0 for m in body.values()),
             "c10v_uf": INP["rails"]["10V"]["uF"]}
+    # ---- the FPGA's control pins into U8 (OEA, OEB, SHDNA, SHDNB), driven high through an LVCMOS output (powerup.RO_FPGA_HIGH, 40
+    # ohm, assumed) beside the pulled-up case (90 to 330 uA before configuration): the clamp holds the pin at VDD plus a diode drop
+    # either way, so the over-voltage differs only by the drop at the current, but the current is the output's, not the pull-up's
+    # (powerup.json sweep_ctl_high against main, the cases as built, the four control pins)
+    PUJ = json.loads((SIM / "powerup.json").read_text())["sets"]
+
+    def ctl_worst(setname):
+        best = None
+        for tag, c in PUJ[setname].items():
+            if not tag.endswith("_none"):
+                continue
+            for pin in ("oea", "oeb", "shdna", "shdnb"):
+                d = c["down"][pin]
+                if best is None or d["over_v"] > best["over_v"]:
+                    best = {"over_v": d["over_v"], "i_ma": d["i_adc_ma"], "case": tag, "pin": pin}
+        return best
+    pu_c, dr_c = ctl_worst("main"), ctl_worst("sweep_ctl_high")
+    rows["ctl_driven"] = {"typ": -pu_c["over_v"], "worst": -dr_c["over_v"], "pullup_over_v": pu_c["over_v"], "pullup_i_ma": pu_c["i_ma"],
+                          "driven_over_v": dr_c["over_v"], "driven_i_ma": dr_c["i_ma"], "driven_case": dr_c["case"],
+                          "ro_ohm": 40.0, "corner": "12 V removal, pin driven high through a 40 ohm output (assumed), " + corner_words(dr_c["case"])}
     # ---- U25 (3V3D) ramp: the non-circular checks ----------------------------------------------------------------------------
     # (1) the digitised Figure 23 itself (not the fit): 10 % to 90 % of its own final value
     pts = [(float(r["t_us"]), float(r["vout_v"])) for r in csv.DictReader((HERE / "ld39200_fig23.csv").open())]
@@ -516,19 +557,22 @@ def build() -> dict:
     out = {"source": "analysis/32_sequencing/survey.py (sim/survey_runs.json, sim/survey_anchors.json, sim/facts.json, "
                      "sim/uncovered.json, sim/startup.json)",
            "cases": len(R["cases"]), "rows": rows, "anchors": anch, "facts": keep,
-           "uncovered_worst": UN.get("worst", {}).get("none", {}), "corners": corner_table(R, INP)}
+           "uncovered_worst": UN.get("worst", {}).get("none", {}), "corners": corner_table(R, INP, F)}
     return out
 
 
-def corner_table(R, INP) -> list:
-    """Every worst-case factor and placeholder of the survey, with its range and source (the corner table of the writeup;
-    tests/test_sequencing_survey.py compares it with the factors in code)."""
+def corner_table(R, INP, F) -> list:
+    """Every worst-case factor and placeholder of the survey, with its range and source (the corner table of the writeup, and the
+    deck's 'Corners: what varies' slide, which figures.py generates from it: one table;
+    tests/test_sequencing_survey.py compares it with the factors in code). F: sim/facts.json, for the case counts."""
+    n = {k: int(F[k]["value"]) for k in ("n_power_corners", "n_cases_if0", "n_cases_iffs", "n_cases_ti", "n_cases_sup", "n_sup_ends",
+                                         "n_cases_main")}
     tc = INP["part_temps"]
     r45 = tc.get("R45", {})
     rows = [
         dict(parameter="LMR51420 soft start tSS (U17, U18, U19)", range="3.2 (fast corners) / 4.0 (typical: the table's typical, "
-             "the value Figure 9-4 p20 is drawn at) / 5.4 ms (slow corners)", source="ti-lmr51420-datasheet p5, p20",
-             used_in="buck ramps, the order of 1V0 against the rest", key="tss"),
+             "the value Figure 9-4 p20 is drawn at) / 5.4 ms (slow corners); %d power corners" % n["n_power_corners"],
+             source="ti-lmr51420-datasheet p5, p20", used_in="buck ramps, the order of 1V0 against the rest", key="tss"),
         dict(parameter="LMR51420 UVLO rising and falling", range="3.89 to 4.5 V rising, 3.35 to 3.58 V falling",
              source="ti-lmr51420-datasheet p5", used_in="start and stop of each buck on 12 V", key="uvlo"),
         dict(parameter="LD39200 VADJ", range="0.5 V +-2 %", source="st-ld39200-datasheet p6", used_in="final value and ramp of 5V, 1V8, 3V3A",
@@ -544,13 +588,24 @@ def corner_table(R, INP) -> list:
              source="the netlist's capacitors with their sheets; bounded DC-bias rule", used_in="ramps, falls, U25 current", key="capk"),
         dict(parameter="Temperature", range="25 C (typical); 0 to 70 C ambient; local typical (R45 %s C); local worst (clamped at 155 C)"
              % (r45.get("local_typ", ["", ""])[1]), source="analysis/31_power/local_temperature.csv", used_in="divider TCR", key="temp"),
-        dict(parameter="TPS3808 threshold, hysteresis, delay (U50, U51)", range="VIT +-1.5 %, VHYS 0 to 2.5 %, td 12 / 20 / 28 ms",
-             source="ti-tps3808-datasheet p6, p7", used_in="U23 and U25 enables", key="sup"),
+        dict(parameter="TPS3808 threshold, hysteresis, delay (U50, U51)", range="VIT +-1.5 %%, VHYS 0 to 2.5 %%, td 12 / 20 / 28 ms; each "
+             "end early (12 ms, lowest threshold) or late (28 ms, highest threshold and hysteresis): %d cases, %d combinations"
+             % (n["n_cases_sup"], n["n_sup_ends"]), source="ti-tps3808-datasheet p6, p7", used_in="U23 and U25 enables", key="sup"),
         dict(parameter="LD39200 enable threshold", range="0.5 to 1.2 V", source="st-ld39200-datasheet p7", used_in="U22 to U25 start",
              key="von"),
         dict(parameter="LP5907 turn-on (U20, U39)", range="80 / 150 us (the TI model's ttrn)", source="ti-lp5907-datasheet; vendor model",
              used_in="3V0 and 3V0RF ramps", key="ton"),
-        dict(parameter="U39 model", range="nosink / TI", source="ti-lp5907-3p0-pspice", used_in="3V0 at removal", key="u39"),
+        dict(parameter="U39 model", range="nosink (its output cannot sink current) / TI (the vendor's model sinks): %d cases each way"
+             % n["n_cases_ti"], source="ti-lp5907-3p0-pspice", used_in="3V0 at removal", key="u39"),
+        dict(parameter="IF drive (the IF amplifier U45's output into the converter's inputs)", range="off / the peak envelope of a "
+             "full-scale IF (%d cases off, %d at full scale)" % (n["n_cases_if0"], n["n_cases_iffs"]),
+             source="analysis 34 IF chain at full scale; powerup.py (the envelope, not the 200 kHz sine)",
+             used_in="the clamp current and the analog pins at power-up and removal", key="if"),
+        dict(parameter="ADC clamp diodes inside the LTC2292 (and the proposed BAT54C clamp)", range="weak / typical / strong diode (assumed "
+             "Is and Rs: Note 3 says 'clamped by internal diodes' and gives no current against voltage); the proposed clamp at its "
+             "datasheet's two ends; the worst of them decides", source="adi-ltc2293-2292-2291-datasheet p5 Note 3 (assumed); "
+             "nexperia-bat54-datasheet p2, p3; powerup.py A1", used_in="the size of the over-voltage and clamp current at the ADC's pins "
+             "(the sign of the over-voltage holds for all three)", key="clamp"),
         dict(parameter="TPS7A4901 soft start", range="exponential reference, tau = %.3f ms/nF x C95 (min / typ / max "
              "capacitance), fitted to Figure 20 (rms %.0f mV of 1.2 V); typical only, the sheet gives no spread"
              % (INP["tps"]["fig20"]["tau_per_nf_ms"], INP["tps"]["fig20"]["rms_v"] * 1e3),
@@ -562,15 +617,23 @@ def corner_table(R, INP) -> list:
              "(placeholder: no register default on the sheet; the row is judged high)", source="adi-adf4158-datasheet p12 "
              "(MUXOUT set by bits M4 to M1 of R0), p25 (initialization after power-up)", used_in="MUXOUT into FPGA K3 "
              "before VCCO (row i_adf_muxout)", key="muxout"),
-        dict(parameter="U25 start-up (fixed LD39200)", range="Figure 23 only (one typical curve; no spread on the sheet: placeholder)",
+        dict(parameter="U25 start-up (fixed LD39200)", range="Figure 23 only (one typical curve): start-up %.2f ms to 90 %% at every "
+             "corner, no spread published (placeholder)" % F["ld_t90_tree_ms"]["value"],
              source="st-ld39200-datasheet p13", used_in="3V3D ramp", key="ld_t90"),
-        dict(parameter="12 V rise at plug-in", range="1 ms (placeholder, not on file)", source="seqdata.TR12_MS (assumption)",
-             used_in="start of every buck", key="tr12"),
+        dict(parameter="12 V rise at plug-in and removal", range="one 12 V level, rising in 1 ms (placeholder, not on file) and removed "
+             "at once at %g ms" % F["asm_t_off_ms"]["value"], source="seqdata.TR12_MS (assumption)", used_in="start of every buck; every case (%d cases "
+             "as built)" % n["n_cases_main"], key="tr12"),
+        dict(parameter="Corner set of the cases as built", range="%d cases: %d power corners x IF off / full scale x U39 two ways, and "
+             "%d supervisor-end cases" % (n["n_cases_main"], n["n_power_corners"], n["n_cases_sup"]),
+             source="powerup.py (jobs_of, corners, sup_kw); sim/powerup.json", used_in="every verdict of the folder", key="cases"),
         dict(parameter="Adapter capacitance at a wall switch-off", range="0 (unplugged) or 1000 uF (placeholder)",
              source="seqdata.ADAPTER_C_UF (assumption)", used_in="slow 12 V fall", key="adapter"),
-        dict(parameter="Loads of each rail", range="typical currents of analysis/31_power", source="analysis/31_power/sim/currents.json",
-             used_in="ramps and falls", key="loads"),
-        dict(parameter="FPGA pin driver at removal", range="the pin's pull-up (90 to 330 uA) or a driven output", source="amd-ds181 p3 IRPU",
+        dict(parameter="Loads of each rail", range="typical currents of analysis/31_power; the FPGA's power-on currents (DS181 Table 6) in "
+             "two extra cases", source="analysis/31_power/sim/currents.json; amd-ds181-artix7-datasheet", used_in="ramps and falls",
+             key="loads"),
+        dict(parameter="FPGA pin driver at removal", range="the pin's pull-up (90 to 330 uA) or a driven output: the ADF4158, PA and "
+             "MUXOUT rows take the pin high (the worse state, a driven output); the ADC's control pins are judged pulled up to VCCO and "
+             "driven high (row i_adc_control)", source="amd-ds181 p3 IRPU",
              used_in="the level the ADF4158, LTC2292, mixer and PA pins see", key="drv"),
     ]
     return rows

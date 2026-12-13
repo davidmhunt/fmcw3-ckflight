@@ -158,13 +158,37 @@ ST = {
     "rest": MEETS,
 }
 # ana-02 audit fix: the survey's cross-rail rows (sim/survey.json), each a finding of the register
-SV = json.loads((SIM / "survey.json").read_text())["rows"]
+_SVJ = json.loads((SIM / "survey.json").read_text())
+SV, SV_CORNERS = _SVJ["rows"], _SVJ["corners"]
 T7 = SV["t7_1v8"]           # the 1V8 ramp (DS181 Table 7 reading): the headline is the worst inside the parts' ratings
 XR = {"adf": SV["d3v3d_over_3v3a_down"], "vp": SV["d3v3a_over_5v_down"], "pa": SV["d3v3d_over_5v_down"],
       "u21": SV["d10v_over_12v_down"], "body": SV.get("u21_body", {}), "mux": SV["d3v3a_over_3v3d_up"]}
 FID = {"adf": "P37", "vp": "P38", "u21": "P39", "mux": "P40", "pa": "P41"}      # docs/findings.md rows of the survey's findings
 ST.update(xrail=judge(-max(XR[k]["over_v"] for k in ("adf", "vp", "pa"))), u21rev=judge(-XR["u21"]["over_v"]),
           muxout=judge(-XR["mux"]["over_v"]))
+# One value per quantity (ana-02 audit review fix): the 1V8 ramp of record is the survey's, the worst inside the parts' ratings
+# (the local typical temperature); the 48-case set's 60.8 ms exists only on the local-worst board, above the dividers' rating, and is
+# quoted only as that labelled clause (RAMP_LW).
+RAMP_HI, RAMP_LO, RAMP_CASE = T7["worst"], T7["fast"]["worst"], T7["corner"]
+RAMP_AMB, RAMP_TYP, RAMP_LW = T7["ambient"], T7["typ"], T7["local_worst"]
+RAMP_OVER_PCT = 100.0 * (RAMP_HI / S["lim_ramp_hi_ms"] - 1.0)
+RAMP_MARGIN = S["lim_ramp_hi_ms"] - RAMP_HI
+ST["ramp"] = judge(RAMP_MARGIN)
+RAMP_LW_CLAUSE = f"{RAMP_LW:.1f} ms only on the local-worst board, where the dividers are above their rating (not judged)"
+# The bottom line's rows by root cause, counted here so the deck and the writeup's summary quote the same numbers (one source)
+BOTTOM = {"pins": "the converter's pins as built", "leftover": "what the three fixes leave at removal", "f3a": "the clock pin in steady state",
+          "criterion": "the clamp-current criterion", "ramp": "the 1V8 ramp", "r3v3d": "the 3V3D ramp", "order": "the order at removal",
+          "xrail": "the PLL and PA pins at removal", "adj": "the ADJ pins at removal", "u21rev": "U21's output above its input",
+          "u51": "U51's release", "muxout": "MUXOUT before VCCO", "notyet": "four results that wait for data", "rest": "everything else"}
+STATUS_WORD = {"Gap": "gap", "Marginal": "marginal", "Decision needed": "decision for you", "Not checked yet": "waits for data", "Meets": "meets"}
+
+
+def bottom_counts():
+    return {s: sum(ST[k] == s for k in BOTTOM) for s in (GAP, MARGINAL, DECIDE, NOTYET, MEETS)}
+
+
+def bottom_group_text(group):
+    return "; ".join(f"{BOTTOM[k]} ({STATUS_WORD[ST[k]]})" for k in BOTTOM if GROUP[k] == group)
 GROUP = {"ramp": "Ramp", "r3v3d": "Ramp", "order": "Removal", "xrail": "Removal",
          "adj": "Regulator", "u21rev": "Regulator", "u51": "Regulator", "pins": "ADC", "leftover": "ADC",
          "f3a": "ADC", "criterion": "ADC", "muxout": "Other", "notyet": "Other", "rest": "Other"}
@@ -192,12 +216,18 @@ def report_facts():
         "t90_3v3d": f"{f('t90_3v3d_none_lo_ms', 0)} to {f('t90_3v3d_none_hi_ms', 0)}",
         "gap_1v0_1v8_min": f("gap_1v0_1v8_min_none_ms"), "gap_1v8_3v3d_min": f("gap_1v8_3v3d_min_none_ms"),
         "ramp_1v0": f"{f('ramp_1v0_none_lo_ms')} to {f('ramp_1v0_none_hi_ms')}",
-        "ramp_1v8_hi": f("ramp_1v8_none_hi_ms"), "ramp_1v8_lo_bound": f("ramp_1v8_none_lo_ms"),
-        "ramp_1v8_over_pct": f("ramp_1v8_none_over_pct", 0),
-        "ramp_3v3d_lo": f("ramp_3v3d_none_lo_ms", 3), "ramp_3v3d_hi": f("ramp_3v3d_none_hi_ms", 3),
+        "ramp_1v8_hi": f"{RAMP_HI:.1f}", "ramp_1v8_lo_bound": f"{RAMP_LO:.1f}", "ramp_1v8_over_pct": f"{RAMP_OVER_PCT:.0f}",
+        "ramp_1v8_amb": f"{RAMP_AMB:.1f}", "ramp_1v8_typ": f"{RAMP_TYP:.1f}", "ramp_1v8_lw": f"{RAMP_LW:.1f}",
+        "u51_typ_mv": fs("u51_margin_typ_mv", 1), "u51_amb_mv": fs("u51_margin_ambient_mv", 1),
+        "u51_lt_mv": fs("u51_margin_local_typ_mv", 1), "u51_lw_mv": fs("u51_margin_local_worst_mv", 1),
+        "u51_iadj_mv": f("u51_iadj_shift_mv", 1), "n_never_lw": S["never_up_none"],
+        "bl_rows": len(BOTTOM), "bl_gap": bottom_counts()[GAP], "bl_marg": bottom_counts()[MARGINAL], "bl_dec": bottom_counts()[DECIDE],
+        "bl_notyet": bottom_counts()[NOTYET], "bl_meets": bottom_counts()[MEETS],
+        **{f"bl_{g.lower()}": bottom_group_text(g) for g in ("Ramp", "Removal", "Regulator", "ADC", "Other")},        "ramp_3v3d_lo": f("ramp_3v3d_none_lo_ms", 3), "ramp_3v3d_hi": f("ramp_3v3d_none_hi_ms", 3),
         "win_lo": f"{S['lim_ramp_lo_ms']:g}", "win_hi": f("lim_ramp_hi_ms", 0),
-        "t90_hand_fast": f("hand_base_u23_t90_fast_ms"), "t90_hand_typ": f("u23_t90_typ_ms"), "t90_hand_slow": f("hand_base_u23_t90_slow_ms"),
-        "tau_u23": " / ".join(f(f"hand_base_u23_tau_{c}_ms") for c in ("fast", "typ", "slow")),
+        # by hand at the rated temperature (the local typical board); the local-worst board's 11.1 / 60.3 ms are above the rating
+        "t90_hand_fast": f("u23_t90_local_typ_fast_ms"), "t90_hand_typ": f("u23_t90_typ_ms"), "t90_hand_slow": f("u23_t90_local_typ_slow_ms"),
+        "tau_u23": " / ".join(f(k) for k in ("u23_tau_local_typ_fast_ms", "hand_base_u23_tau_typ_ms", "u23_tau_local_typ_slow_ms")),
         "fig24_model": f("fig24_model_ms", 2), "fig24_figure": f("fig24_figure_ms", 2), "fig24_hand": f("fig24_hand_ms", 2),
         "fig24_rms_mv": f("fig24_rms_mv", 0), "fig23_t90": f("fig23_model_ms", 2),
         "u50_lo": f("u50_release_none_lo_ms", 0), "u50_hi": f("u50_release_none_hi_ms", 0),
@@ -255,7 +285,7 @@ def checks(F):
         ["Ramp time of 1V0 (U17)", f"{lo:g} to {hi:.0f} ms ({rt})", f"{f('ramp_1v0_none_lo_ms')} to {f('ramp_1v0_none_hi_ms')} ms",
          MEETS if S["ramp_1v0_none_ok"] else GAP, "DS181 Table 7 p.9"],
         ["Ramp time of 1V8 (U23, C97 charging through R45)", f"{lo:g} to {hi:.0f} ms ({rt})",
-         f"{f('ramp_1v8_none_lo_ms')} to {f('ramp_1v8_none_hi_ms')} ms ({f('ramp_1v8_none_over_pct', 0)} % over)", ST["ramp"], "DS181 Table 7 p.9"],
+         f"{RAMP_LO:.1f} to {RAMP_HI:.1f} ms ({RAMP_OVER_PCT:.0f} % over; {RAMP_LW_CLAUSE})", ST["ramp"], "DS181 Table 7 p.9"],
         ["Ramp time of 3V3D (U25, no bypass)", f"{lo:g} to {hi:.0f} ms ({rt})", f"{f('ramp_3v3d_none_lo_ms', 3)} to {f('ramp_3v3d_none_hi_ms', 3)} ms",
          ST["r3v3d"], "DS181 Table 7 p.9"],
         ["U51 release below the lowest final 1V8", "release level under the rail (TPS3808 maximum)",
@@ -363,7 +393,7 @@ def namespace():
     return types.SimpleNamespace(S=S, f=f, TR=TR, su=su, HERE=HERE, REPO=REPO, BUILD=BUILD, CASE_RAILS=CASE_RAILS, CASE_PINS=CASE_PINS,
                                  CASE_DOWN=CASE_DOWN, RAMP_START_FRAC=RAMP_START_FRAC, RAMP_END_FRAC=RAMP_END_FRAC, FALL_FRAC=FALL_FRAC,
                                  ZOOM_MS=ZOOM_MS, CURRENT_FLOOR_MA=CURRENT_FLOOR_MA, VARIANT_NAMES=VARIANT_NAMES,
-                                 block_diagram=_m31.block_diagram)
+                                 block_diagram=_m31.block_diagram, RAMP_1V8=(RAMP_LO, RAMP_HI))
 
 
 def deck():
@@ -434,29 +464,22 @@ def deck():
                                     f"{fa('port_none_analog_down_margin_v', 2)} V over as built, and with all three fixes still {LEFT_TYP:.2f} V over (amber): a diode drop."],
                         "sources": "analysis/32_sequencing/sim/traces.json (traces.py); the worst removal case of sim/powerup.json"})
     # ---- the corners
-    n_wall = sum(1 for t in pu["sets"]["x_wall"] if t.endswith("_none"))
-    n_sweep = sum(1 for t in pu["sets"]["sweep_bat_weak"] if t.endswith("_chosen"))
-    corner_rows = [
-        ["Buck soft start, U17 and U18 with U19", f"{f('lmr_tss_lo_ms')} or {f('lmr_tss_hi_ms')} ms each", "converter datasheet, minimum and maximum",
-         f"{S['n_power_corners']} power corners"],
-        ["Regulator corner", f"fast: input start {f('lmr_uvlo_lo_v', 2)} V, enable {f('ld_en_lo_v')} V; slow: {f('lmr_uvlo_hi_v', 2)} V, {f('ld_en_hi_v')} V; "
-                             f"LD39200 start-up {f('ld_t90_tree_ms', 2)} ms to 90 % at both (Figure 23 typical: no spread published)",
-         "regulator datasheets", "with the soft starts"],
-        ["Bypass capacitor and divider", f"C97 {f('c97_min_nF', 0)} to {f('c97_max_nF', 0)} nF; every sign of resistor, reference and ADJ current",
-         "tolerance, class, a bounded DC-bias loss", "fast with fast, slow with slow"],
-        ["IF drive", "off, or a full-scale envelope", "the IF chain at full scale", f"{S['n_cases_if0']} off, {S['n_cases_iffs']} at full scale"],
-        ["U39 output", "able to sink, or not", "the regulator's model and datasheet", f"{S['n_cases_ti']} each way"],
-        ["Supervisor ends", f"each early ({f('sup_td_lo_ms', 0)} ms, lowest threshold) or late ({f('sup_td_hi_ms', 0)} ms, highest, {f('sup_hys_max_pct')} % hysteresis)",
-         "supervisor datasheet", f"{S['n_cases_sup']} cases, {S['n_sup_ends']} combinations"],
-        ["12 V edge", f"{f('asm_v12_v', 0)} V, rises in {f('asm_tr12_ms')} ms; removed at once at {f('asm_t_off_ms', 0)} ms", "assumed: no adapter figure", "every case"],
-        ["Adapter left on the jack", f"{f('asm_adapter_uf', 0)} uF discharged by the board", "assumed", f"{n_wall} extra cases"],
-        ["Clamp diodes", "the ADC's: weak, typical, strong; the proposed clamp: its datasheet's ends", "assumed; fitted", f"{n_sweep} cases per end"],
-        ["Loads and temperature", "typical rail loads; the FPGA's power-on currents; parts at their local temperature", "power analysis; FPGA datasheet", "every case; two extra cases"]]
-    add("corners", {"layout": "table", "title": f"Corners: what varies across the {n} cases as built", "size": 12, "max_h": 5.3,
-                    "head": ["Parameter varied", "Range", "Source", "Cases"], "rows": corner_rows, "widths": [2.6, 5.6, 2.6, 1.8],
-                    "sources": "analysis/32_sequencing/powerup.py (jobs_of, corners, sup_kw); powerup_sim.py; seqdata.py; sim/powerup.json"})
-    wr = [["Longest 1V8 ramp", words(S["worst_ramp_1v8_hi_case"]), f"{f('ramp_1v8_none_hi_ms')} ms against {f('lim_ramp_hi_ms', 0)} ms"],
-          ["Shortest 1V8 ramp", words(S["worst_ramp_1v8_lo_case"]), f"{f('ramp_1v8_none_lo_ms')} ms against {S['lim_ramp_lo_ms']:g} ms"],
+    # one corner table (ana-02 audit review fix): the survey's (sim/survey.json#corners, the writeup's Survey section); this slide is
+    # generated from it, so the two cannot differ
+    def plain(s):
+        """A cell of the survey's table as a slide reads it: file paths by their names, row ids dropped (the writeup keeps both)."""
+        s = re.sub(r"(?:[\w.*-]+/)+([\w.*-]+)\.(?:py|csv|md|yaml|json|pdf)", lambda m: m.group(1).replace("_", " "), s)
+        return re.sub(r"\s*\((?:the )?rows? [a-z0-9_, ]+\)", "", s)
+    per = 6
+    pages = [SV_CORNERS[i:i + per] for i in range(0, len(SV_CORNERS), per)]
+    for k, page in enumerate(pages, 1):
+        add("corners" if k == 1 else f"corners{k}",
+            {"layout": "table", "title": f"Corners: what varies, {n} cases ({k} of {len(pages)})", "size": 12,
+             "max_h": 5.3, "head": ["Factor", "Range (typical and worst)", "Source", "Used in"], "widths": [2.6, 5.0, 2.6, 2.4],
+             "rows": [[plain(c[k]) for k in ("parameter", "range", "source", "used_in")] for c in page],
+             "sources": "analysis/32_sequencing/survey.py (corner_table, sim/survey.json#corners); the corner table of the writeup's Survey section"})
+    wr = [["Longest 1V8 ramp (inside the parts' ratings)", RAMP_CASE, f"{RAMP_HI:.1f} ms against {f('lim_ramp_hi_ms', 0)} ms"],
+          ["Shortest 1V8 ramp", SV["t7_1v8"]["fast"]["corner"], f"{RAMP_LO:.1f} ms against {S['lim_ramp_lo_ms']:g} ms"],
           ["Shortest 3V3D ramp", words(S["worst_ramp_3v3d_lo_case"]), f"{f('ramp_3v3d_none_lo_ms', 3)} ms against {S['lim_ramp_lo_ms']:g} ms"],
           ["Longest 1V0 ramp", words(S["worst_ramp_1v0_hi_case"]), f"{f('ramp_1v0_none_hi_ms')} ms"],
           ["Smallest gap, 1V0 to 1V8", words(S["worst_gap_up_case"]), f"{f('gap_1v0_1v8_min_none_ms')} ms"],
@@ -521,16 +544,17 @@ def deck():
     v2 = lambda x: f"{x:.2f} V"
     rows += [
         row("xrail", "PLL and PA pins beyond their supply",
-            f"Dependents: the PLL's five logic inputs and REFIN ({FID['adf']}), its VP below AVDD ({FID['vp']}), PA_EN above the PA supply ({FID['pa']})",
+            f"Dependents: the PLL's five logic inputs and REFIN, its VP below AVDD, PA_EN above the PA supply",
             f"{v2(XR['adf']['worst'])} over AVDD, {v2(XR['adf']['over_v'])} past its limit", "Absolute maxima of the PLL passed at every 12 V removal", "Slide @@xrail@@"),
         row("u21rev", "U21's output above its input",
-            f"Dependents: 10V holds while 12 V falls; with an assumed body diode it discharges into 12 V at up to {XR['body'].get('peak_ma', 0):.0f} mA ({FID['u21']})",
+            f"Dependents: 10V holds while 12 V falls; with an assumed body diode it discharges into 12 V at up to {XR['body'].get('peak_ma', 0):.0f} mA",
             f"{v2(XR['u21']['worst'])} OUT over IN", "An absolute maximum of U21 passed at every removal", "Slide @@u21rev@@"),
         row("muxout", "PLL MUXOUT may drive the FPGA before VCCO",
-            f"Dependent: FPGA input K3 for up to {XR['mux'].get('t_above_ms') or 0:.0f} ms at power-up, if MUXOUT starts high ({FID['mux']})",
+            f"Dependent: FPGA input K3 for up to {XR['mux'].get('t_above_ms') or 0:.0f} ms at power-up, if MUXOUT starts high",
             f"{v2(XR['mux']['worst'])} over VCCO", "Judged at the worse state; the sheet gives no power-on state", "Slide @@muxout@@")]
     rows.sort(key=lambda r: r["n"])
     cnt = {s: sum(r["change"] == s for r in rows) for s in (GAP, MARGINAL, DECIDE, NOTYET)}
+    assert all(cnt[s] == bottom_counts()[s] for s in cnt) and len(rows) == len(BOTTOM), "the summary's counts follow the bottom line"
     common = {"layout": "outline", "heads": ["#", "Root cause and what depends on it", "Key number", "Status", "Consequence"],
               "col_x": [0.3, 0.85, 6.1, 8.6, 10.5], "col_w": [0.45, 5.2, 2.4, 1.85, 2.7], "row_h": 0.8,
               "sources": "analysis/32_sequencing/sim/facts.json; docs/findings.md P3, P23 to P32, N4 to N6"}
@@ -563,7 +587,7 @@ def deck():
              "The voltage only, as now: no judgement of the current.", f"{f('lim_clamp_proposed_ma', 0)} mA until the vendor answers", "Before the order"),
         drow("ramp", f"Bypass capacitor C97 at {f('opt_c_nf', 0)} nF instead of {f('hand_base_u23_c_typ_nf', 0)} nF?",
              f"Yes: a value change, same footprint; the 1V8 ramp is {f('opt_c97_ramp_1v8_lo_ms')} to {f('opt_c97_ramp_1v8_hi_ms')} ms; the reference noise corner moves from "
-             f"{f('noise_corner_base_hz')} to {f('noise_corner_c97_hz')} Hz. No: {f('ramp_1v8_none_hi_ms')} ms against {f('lim_ramp_hi_ms', 0)} ms.", "Yes; the noise analysis checks it", "Before the order"),
+             f"{f('noise_corner_base_hz')} to {f('noise_corner_c97_hz')} Hz. No: {RAMP_HI:.1f} ms against {f('lim_ramp_hi_ms', 0)} ms.", "Yes; the noise analysis checks it", "Before the order"),
         drow("u51", "How is U51 made to release at the lowest 1V8?",
              "Raise the 1V8 set point a little: a resistor value, but 1V8 nears its maximum. A supervisor with a lower threshold: a part change. Accept and check on the first boards: bench time.",
              "Bench check; set the divider with the rail-voltage result", "Before the order"),
@@ -582,29 +606,29 @@ def deck():
     head = ["Decision", "Options, with the cost and consequence of each", "Recommendation", "Needed by", "Evidence"]
     dcom = {"layout": "table", "size": 12, "max_h": 5.3, "head": head, "widths": [2.3, 6.0, 1.9, 1.3, 1.1],
             "sources": "docs/findings.md N4 to N6, P3, P23 to P27; analysis/32_sequencing/sim/facts.json"}
-    add("decisions", dict(dcom, title="Decisions: options, cost and consequence (1 of 3)", rows=dec))
-    add("decisions2", dict(dcom, title="Decisions: options, cost and consequence (2 of 3)", rows=dec2))
-    add("decisions3", dict(dcom, title="Decisions: options, cost and consequence (3 of 4)", rows=dec3))
     body = XR["body"]
     dec4 = [
         drow("xrail", "Order the ADF4158's supplies at removal, or limit its inputs?",
              f"Series resistors on the five logic inputs and REFIN (parts, layout; they limit the clamp current but not the voltage); 3V3A from 3V3D's side of the "
-             f"tree so it falls last (a design change); ask Analog Devices what the inputs take with AVDD down; accept: {v2(XR['adf']['over_v'])} past the limit at each removal "
-             f"({FID['adf']}, {FID['vp']}, {FID['pa']}).", "Ask the vendors first; the choice is yours", "Before the layout"),
+             f"tree so it falls last (a design change); ask Analog Devices what the inputs take with AVDD down; accept: {v2(XR['adf']['over_v'])} past the limit at each removal.",
+             "Ask the vendors first; the choice is yours", "Before the layout"),
         drow("u21rev", "Protect U21 against its output above its input?",
              f"A reverse diode from OUT to IN (one part, layout; the usual remedy where a regulator's output can exceed its input); a bleed on 10V so it falls with 12 V; "
-             f"accept: {v2(XR['u21']['over_v'])} past the limit, and with a body diode up to {body.get('peak_ma', 0):.0f} mA into 12 V ({FID['u21']}).",
+             f"accept: {v2(XR['u21']['over_v'])} past the limit, and with a body diode up to {body.get('peak_ma', 0):.0f} mA into 12 V.",
              "Ask TI whether OUT may exceed IN with the input unpowered; the choice is yours", "Before the layout"),
         drow("muxout", "Settle MUXOUT's state before programming?",
              f"A bench reading of MUXOUT at power-up (no board change); a series resistor into the FPGA pin; accept: {v2(XR['mux']['over_v'])} past the FPGA's limit if it "
-             f"starts high ({FID['mux']}).", "Bench reading at bring-up", "Before the order")]
-    add("decisions4", dict(dcom, title="Decisions: options, cost and consequence (4 of 4)", rows=dec4))
+             f"starts high.", "Bench reading at bring-up", "Before the order")]
+    dec_sets = [("decisions", dec), ("decisions2", dec2), ("decisions3", dec3), ("decisions4", dec4)]
+    assert sum(len(r) for _, r in dec_sets) == len(DEC), "every decision of DEC has a row"
+    for i, (key, rws) in enumerate(dec_sets, 1):          # the titles count the slides
+        add(key, dict(dcom, title=f"Decisions: options, cost and consequence ({i} of {len(dec_sets)})", rows=rws))
 
     # ---- the item slides, in the order of the bottom line
     add("pins", item("pins", f"The ADC's pins go {fa('port_none_analog_up_margin_v', 2)} V over their limit as built", ST["pins"], R(
         f"While 3V0, the ADC's supply, is down, other rails drive its pins: the analog inputs at power-up (3V3A comes up first) and at removal; the clock, MUX and enable pins at removal (3V3D stays up).",
         "An absolute maximum of the ADC is passed at every power cycle; its internal diodes conduct a current the datasheet does not rate.",
-        f"Analog {fa('port_none_analog_up_margin_v', 2)} V over for {S['pin_ainpa_up_tover_none_us'] / 1000:.1f} ms at power-up, {fa('port_none_analog_down_margin_v', 2)} V at removal; clock {fa('port_none_clock_down_margin_v', 2)} V, enable pins {fa('port_none_control_down_margin_v', 2)} V at removal; worst of {n} cases.",
+        f"Analog {fa('port_none_analog_up_margin_v', 2)} V over for {S['pin_ainpa_up_tover_none_us'] / 1000:.1f} ms at power-up, {fa('port_none_analog_down_margin_v', 2)} V at removal; clock {fa('port_none_clock_down_margin_v', 2)} V, enable pins {fa('port_none_control_down_margin_v', 2)} V at removal pulled up (driven high through an assumed {SV['ctl_driven']['ro_ohm']:.0f} ohm output:{SV['ctl_driven']['driven_over_v']:.2f} V over, {SV['ctl_driven']['driven_i_ma']:.0f} mA); worst of {n} cases.",
         f"{PINLIM} on every pin: {PIN_TYPE} (ADC datasheet).",
         f"{fa('port_none_analog_up_margin_v', 2)} V over; the size rests on the assumed internal diodes, the sign does not.",
         f"{mref(3)}; the fixes in {mref(4)}.",
@@ -674,11 +698,12 @@ def deck():
         "criterion.png", "Clamp current of each pin group as built against the options for a criterion.",
         "adi-ltc2293-2292-2291-datasheet p.2, p.5 Note 3; amd-ds181-artix7-datasheet Table 2; docs/findings.md P24"))
     add("ramp", item("ramp", f"1V8 ramp is {100 * (T7['worst'] / S['lim_ramp_hi_ms'] - 1):.0f} % over its limit at the slow corner", ST["ramp"], R(
-        f"With C97 at {f('hand_base_u23_c_typ_nf', 0)} nF, 1V8 ramps in {f('ramp_1v8_none_lo_ms')} to {f('ramp_1v8_none_hi_ms')} ms over the corners; the FPGA allows {S['lim_ramp_lo_ms']:g} to {f('lim_ramp_hi_ms', 0)} ms.",
+        f"With C97 at {f('hand_base_u23_c_typ_nf', 0)} nF, 1V8 ramps in {RAMP_LO:.1f} to {RAMP_HI:.1f} ms over the corners inside the dividers' rating; the FPGA allows {S['lim_ramp_lo_ms']:g} to {f('lim_ramp_hi_ms', 0)} ms.",
         "VCCAUX ramping outside its window is outside the FPGA's specified power-on; 3V3D then also waits longer.",
-        f"Slowest {f('ramp_1v8_none_hi_ms')} ms ({words(S['worst_ramp_1v8_hi_case'])}); 90 % by hand at {f('hand_base_u23_t90_fast_ms')} / {f('hand_base_u23_t90_typ_ms')} / {f('hand_base_u23_t90_slow_ms')} ms.",
+        f"Slowest {RAMP_HI:.1f} ms ({RAMP_CASE}); typical {RAMP_TYP:.1f} ms, {RAMP_AMB:.1f} ms at the ambient range only;{RAMP_LW_CLAUSE}. "
+        f"By hand 90 % at {f('u23_t90_local_typ_fast_ms')} / {f('u23_t90_typ_ms')} / {f('u23_t90_local_typ_slow_ms')} ms (fast / typical / slow, rated temperature).",
         f"{S['lim_ramp_lo_ms']:g} to {f('lim_ramp_hi_ms', 0)} ms ramp, FPGA datasheet: {LIM.LIMIT_TYPE['ramp_ms']}.",
-        f"{f('margin_ramp_1v8_none_ms')} ms; the corners already hold the capacitor's tolerance and the slowest divider.",
+        f"{RAMP_MARGIN:+.1f} ms ({RAMP_OVER_PCT:.0f} % over); the corners already hold the capacitor's tolerance and the slowest divider.",
         f"{mref(1)}; {mref(5)}.",
         f"C97 at {f('opt_c_nf', 0)} nF: a value change, ramp {f('opt_c97_ramp_1v8_lo_ms')} to {f('opt_c97_ramp_1v8_hi_ms')} ms; the noise corner moves from {f('noise_corner_base_hz')} to {f('noise_corner_c97_hz')} Hz. Keep it: the ramp stays over.",
         f"C97 at {f('opt_c_nf', 0)} nF; the supply-noise analysis checks the new corner.",
@@ -746,24 +771,25 @@ def deck():
         return [name, f"{v2(r['typ'])} typical, {v2(r['worst'])} worst ({r['corner']}); {v2(r['over_v'])} past the limit, for up to "
                       f"{r.get('t_above_ms') or 0:.1f} ms at {phase}", lim(r)]
     add("xrail", {"layout": "table", "title": f"PLL and PA pins {v2(XR['adf']['over_v'])} past their limit at removal",
-                  "tag": TAG_12V, "size": 11, "max_h": 4.8, "head": ["Interface", "Result (survey, every case)", "Limit"], "widths": [3.0, 5.6, 4.0],
-                  "rows": [xrow(f"FPGA CE, DATA, LE, TXDATA, CLK and U6 into REFIN, above AVDD ({FID['adf']})", XR["adf"], "removal"),
-                           xrow(f"3V3A above VP: VP below AVDD ({FID['vp']})", XR["vp"], "removal"),
-                           xrow(f"PA_EN above the PA supply ({FID['pa']})", XR["pa"], "removal")],
+                  "tag": TAG_12V, "size": 12, "max_h": 4.8, "head": ["Interface", "Result (survey, every case)", "Limit"], "widths": [3.0, 5.6, 4.0],
+                  "rows": [xrow(f"FPGA CE, DATA, LE, TXDATA, CLK and U6 into REFIN, above AVDD", XR["adf"], "removal"),
+                           xrow("3V3A above VP: VP below AVDD", XR["vp"], "removal"),
+                           xrow("PA_EN above the PA supply", XR["pa"], "removal")],
                   "note": f"Result: {ST['xrail']}. At removal 5V and 3V3A fall before 3V3D, so the FPGA and U6 keep driving the PLL and the PA. Options: decision {D['xrail']}.",
                   "sources": "analysis/32_sequencing/survey.py, sim/survey.json (rows d3v3d_over_3v3a, d3v3a_over_5v, d3v3d_over_5v); adi-adf4158-datasheet p.7; qorvo-tqp5525-datasheet p.2"})
-    add("u21rev", {"layout": "table", "title": f"U21's output {v2(XR['u21']['worst'])} above its input at removal", "tag": TAG_12V, "size": 11,
+    add("u21rev", {"layout": "table", "title": f"U21's output {v2(XR['u21']['worst'])} above its input at removal", "tag": TAG_12V, "size": 12,
                    "max_h": 4.8, "head": ["Model", "Result", "Limit"], "widths": [3.0, 5.6, 4.0],
                    "rows": [xrow("No reverse path (the sheet draws only a pass device)", XR["u21"], "removal"),
-                            ["Body diode OUT to IN (assumed)", f"OUT over IN at most {v2(body.get('d10v_over_12v_down_max_v', 0))}; {body.get('peak_ma', 0):.0f} mA peak into 12 V "
-                             f"({body.get('corner', '')}), {body.get('charge_uc', 0):.0f} uC, over a milliampere for {body.get('t_over_1ma_ms', 0):.1f} ms", lim(XR["u21"])]],
+                            ["Body diode OUT to IN (assumed)", f"OUT over IN at most {v2(body.get('d10v_over_12v_down_max_v', 0))}; peak {body.get('peak_ma', 0):.0f} mA into 12 V "
+                             f"({body.get('corner', '')}); charge up to {body.get('charge_uc', 0):.0f} uC ({body.get('charge_corner', '')}); "
+                             f"over a milliampere for up to {body.get('t_over_1ma_ms', 0):.1f} ms ({body.get('t_over_corner', '')})", lim(XR["u21"])]],
                    "note": f"Result: {ST['u21rev']}. The sheet states no reverse current; what flows depends on a junction it does not show. Options: decision {D['u21rev']}.",
                    "sources": "analysis/32_sequencing/survey.py, sim/survey.json (rows d10v_over_12v, u21_body); ti-tps7a49-datasheet p.5, p.12; seqdata.U21_BODY"})
-    add("muxout", {"layout": "table", "title": f"MUXOUT may drive the FPGA {v2(XR['mux']['worst'])} over VCCO", "tag": TAG_12V, "size": 11,
+    add("muxout", {"layout": "table", "title": f"MUXOUT may drive the FPGA {v2(XR['mux']['worst'])} over VCCO", "tag": TAG_12V, "size": 12,
                    "max_h": 4.8, "head": ["Case", "Result", "Limit"], "widths": [3.0, 5.6, 4.0],
                    "rows": [xrow("MUXOUT high from power-on (the worse state, judged)", XR["mux"], "power-up"),
                             ["MUXOUT low or three-state", "no drive into the FPGA pin", lim(XR["mux"])]],
-                   "note": f"Result: {ST['muxout']}. 3V3A is up tens of milliseconds before VCCO; the sheet gives no register default for MUXOUT. A bench reading settles it ({FID['mux']}).",
+                   "note": f"Result: {ST['muxout']}. 3V3A is up tens of milliseconds before VCCO; the sheet gives no register default for MUXOUT. A bench reading settles it.",
                    "sources": "analysis/32_sequencing/survey.py, sim/survey.json (row d3v3a_over_3v3d); adi-adf4158-datasheet p.12, p.25; amd-ds181-artix7-datasheet p.1"})
     add("notyet", {"layout": "table", "title": "Four results wait for data", "tag": TAG_12V, "size": 12, "max_h": 4.6,
                    "head": ["Item", "What is known", "What settles it"], "widths": [3.0, 5.6, 4.0], "rows": [
@@ -803,10 +829,16 @@ def deck():
         ["U51 release at the lowest 1V8", N["u51"], "You", "Bench check on the first boards; the divider with the rail-voltage result; before the order"],
         ["ADJ clamp of the LD39200", N["adj"], "Analysis", "Ask ST; before the layout"],
         ["3V3D ramp and the removal order", f"{N['r3v3d']}, {N['order']}", "You", f"Decisions {D['r3v3d']} and {D['order']}; a scope reading at bring-up"],
+        ["PLL and PA pins at removal: order the supplies or limit the inputs", N["xrail"], "You",
+         f"Decision {D['xrail']}; ask Analog Devices and Qorvo; before the layout"],
+        ["U21's output above its input: a reverse diode or a bleed", N["u21rev"], "You", f"Decision {D['u21rev']}; ask TI; before the layout"],
+        ["MUXOUT's state before programming", N["muxout"], "Analysis", f"Decision {D['muxout']}; a scope on MUXOUT at the first power-up; before the order"],
         ["ADC output supply, USB back-power, RF enables, plug-in current", N["notyet"], "Analysis", "Ask Analog Devices; readings at bring-up; the RF question to the RF chain analysis; before the order"]]
-    add("risks", {"layout": "table", "title": "Risks and actions: open items and who owns them", "size": 12, "max_h": 5.3,
-                  "head": ["Item", "Row", "Owner", "What closes it, and when"], "widths": [4.4, 0.9, 1.3, 6.0],
-                  "fill": {2: {"you": "orange", "analysis": "neutral", "layout": "lavender"}}, "rows": [[str(c) for c in r] for r in risks],
+    half = (len(risks) + 1) // 2
+    for k, part in enumerate((risks[:half], risks[half:]), 1):          # two slides: the table is too tall for one
+        add("risks" if k == 1 else "risks2", {"layout": "table", "title": f"Risks and actions: open items and owners ({k} of 2)", "size": 12,
+                  "max_h": 5.3, "head": ["Item", "Row", "Owner", "What closes it, and when"], "widths": [4.4, 0.9, 1.3, 6.0],
+                  "fill": {2: {"you": "orange", "analysis": "neutral", "layout": "lavender"}}, "rows": [[str(c) for c in r] for r in part],
                   "sources": "docs/findings.md; analysis/32_sequencing/README.md"})
     # ---- Backup
     add("backup", {"layout": "bullet", "title": "Backup", "bullets": ["Earlier analyses and change records, the full tables, and how to reproduce the deck."]})
@@ -906,6 +938,7 @@ def survey_facts(F):
     b = r.get("u21_body", {})
     F["sv_body_v"], F["sv_body_ma"], F["sv_body_uc"] = ("%.2f" % b.get("d10v_over_12v_down_max_v", 0), "%.0f" % b.get("peak_ma", 0),
                                                         "%.0f" % b.get("charge_uc", 0))
+    F["sv_body_ma_case"], F["sv_body_uc_case"] = b.get("corner", ""), b.get("charge_corner", "")
     F["sv_v10_worst_v"] = "%.2f" % r["v10_setpoint"]["worst"]
     F["sv_t7_1v8_typ_ms"], F["sv_t7_1v8_amb_ms"] = "%.1f" % r["t7_1v8"]["typ"], "%.1f" % r["t7_1v8"]["ambient"]
     F["sv_t7_1v8_lt_ms"], F["sv_t7_1v8_lw_ms"] = "%.1f" % r["t7_1v8"]["local_typ"], "%.1f" % r["t7_1v8"]["local_worst"]

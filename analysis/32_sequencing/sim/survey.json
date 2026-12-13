@@ -96,7 +96,7 @@
   {
    "key": "tss",
    "parameter": "LMR51420 soft start tSS (U17, U18, U19)",
-   "range": "3.2 (fast corners) / 4.0 (typical: the table's typical, the value Figure 9-4 p20 is drawn at) / 5.4 ms (slow corners)",
+   "range": "3.2 (fast corners) / 4.0 (typical: the table's typical, the value Figure 9-4 p20 is drawn at) / 5.4 ms (slow corners); 8 power corners",
    "source": "ti-lmr51420-datasheet p5, p20",
    "used_in": "buck ramps, the order of 1V0 against the rest"
   },
@@ -152,7 +152,7 @@
   {
    "key": "sup",
    "parameter": "TPS3808 threshold, hysteresis, delay (U50, U51)",
-   "range": "VIT +-1.5 %, VHYS 0 to 2.5 %, td 12 / 20 / 28 ms",
+   "range": "VIT +-1.5 %, VHYS 0 to 2.5 %, td 12 / 20 / 28 ms; each end early (12 ms, lowest threshold) or late (28 ms, highest threshold and hysteresis): 16 cases, 4 combinations",
    "source": "ti-tps3808-datasheet p6, p7",
    "used_in": "U23 and U25 enables"
   },
@@ -173,9 +173,23 @@
   {
    "key": "u39",
    "parameter": "U39 model",
-   "range": "nosink / TI",
+   "range": "nosink (its output cannot sink current) / TI (the vendor's model sinks): 24 cases each way",
    "source": "ti-lp5907-3p0-pspice",
    "used_in": "3V0 at removal"
+  },
+  {
+   "key": "if",
+   "parameter": "IF drive (the IF amplifier U45's output into the converter's inputs)",
+   "range": "off / the peak envelope of a full-scale IF (32 cases off, 16 at full scale)",
+   "source": "analysis 34 IF chain at full scale; powerup.py (the envelope, not the 200 kHz sine)",
+   "used_in": "the clamp current and the analog pins at power-up and removal"
+  },
+  {
+   "key": "clamp",
+   "parameter": "ADC clamp diodes inside the LTC2292 (and the proposed BAT54C clamp)",
+   "range": "weak / typical / strong diode (assumed Is and Rs: Note 3 says 'clamped by internal diodes' and gives no current against voltage); the proposed clamp at its datasheet's two ends; the worst of them decides",
+   "source": "adi-ltc2293-2292-2291-datasheet p5 Note 3 (assumed); nexperia-bat54-datasheet p2, p3; powerup.py A1",
+   "used_in": "the size of the over-voltage and clamp current at the ADC's pins (the sign of the over-voltage holds for all three)"
   },
   {
    "key": "tssk",
@@ -201,16 +215,23 @@
   {
    "key": "ld_t90",
    "parameter": "U25 start-up (fixed LD39200)",
-   "range": "Figure 23 only (one typical curve; no spread on the sheet: placeholder)",
+   "range": "Figure 23 only (one typical curve): start-up 0.18 ms to 90 % at every corner, no spread published (placeholder)",
    "source": "st-ld39200-datasheet p13",
    "used_in": "3V3D ramp"
   },
   {
    "key": "tr12",
-   "parameter": "12 V rise at plug-in",
-   "range": "1 ms (placeholder, not on file)",
+   "parameter": "12 V rise at plug-in and removal",
+   "range": "one 12 V level, rising in 1 ms (placeholder, not on file) and removed at once at 150 ms",
    "source": "seqdata.TR12_MS (assumption)",
-   "used_in": "start of every buck"
+   "used_in": "start of every buck; every case (48 cases as built)"
+  },
+  {
+   "key": "cases",
+   "parameter": "Corner set of the cases as built",
+   "range": "48 cases: 8 power corners x IF off / full scale x U39 two ways, and 16 supervisor-end cases",
+   "source": "powerup.py (jobs_of, corners, sup_kw); sim/powerup.json",
+   "used_in": "every verdict of the folder"
   },
   {
    "key": "adapter",
@@ -222,14 +243,14 @@
   {
    "key": "loads",
    "parameter": "Loads of each rail",
-   "range": "typical currents of analysis/31_power",
-   "source": "analysis/31_power/sim/currents.json",
+   "range": "typical currents of analysis/31_power; the FPGA's power-on currents (DS181 Table 6) in two extra cases",
+   "source": "analysis/31_power/sim/currents.json; amd-ds181-artix7-datasheet",
    "used_in": "ramps and falls"
   },
   {
    "key": "drv",
    "parameter": "FPGA pin driver at removal",
-   "range": "the pin's pull-up (90 to 330 uA) or a driven output",
+   "range": "the pin's pull-up (90 to 330 uA) or a driven output: the ADF4158, PA and MUXOUT rows take the pin high (the worse state, a driven output); the ADC's control pins are judged pulled up to VCCO and driven high (row i_adc_control)",
    "source": "amd-ds181 p3 IRPU",
    "used_in": "the level the ADF4158, LTC2292, mixer and PA pins see"
   }
@@ -297,6 +318,17 @@
    "over_v": -0.4999997651308661,
    "typ": 0.0,
    "worst": 4.644808743169398
+  },
+  "ctl_driven": {
+   "corner": "12 V removal, pin driven high through a 40 ohm output (assumed), U17 slow, U18 slow, regulators slow, U39 TI model",
+   "driven_case": "u17s_u18s_ldos_if0_ti_none",
+   "driven_i_ma": 31.139295548200607,
+   "driven_over_v": 0.599751141667366,
+   "pullup_i_ma": 0.17262602341361344,
+   "pullup_over_v": 0.3105468384921551,
+   "ro_ohm": 40.0,
+   "typ": -0.3105468384921551,
+   "worst": -0.599751141667366
   },
   "d10v_over_12v": {
    "ambient": 6.57882022857666,
@@ -2208,6 +2240,7 @@
    "fast": {
     "ambient": 5.579004302779134,
     "ambient_case": "ambient_u17s_u18f_ldof_if0_ti",
+    "corner": "0 to 70 C ambient, U17 slow, U18 fast, regulators fast, U39 TI model",
     "local_typ": 5.579004544338496,
     "local_typ_case": "local_typ_u17s_u18f_ldof_if0_nosink",
     "local_worst": 5.579011690815478,
@@ -2237,6 +2270,7 @@
    "fast": {
     "ambient": 0.7989810451676448,
     "ambient_case": "ambient_u17s_u18s_ldof_if0_ti",
+    "corner": "local temperature typical, U17 slow, U18 slow, regulators fast, U39 TI model",
     "local_typ": 0.7989761687377772,
     "local_typ_case": "local_typ_u17s_u18s_ldof_if0_ti",
     "local_worst": 0.7989728426230085,
@@ -2266,6 +2300,7 @@
    "fast": {
     "ambient": 2.56004093700395,
     "ambient_case": "ambient_u17f_u18s_ldos_if0_nosink",
+    "corner": "local temperature typical, U17 fast, U18 slow, regulators slow, U39 TI model",
     "local_typ": 2.5600409370011974,
     "local_typ_case": "local_typ_u17f_u18s_ldos_if0_ti",
     "local_worst": 2.5600409369616095,
@@ -2295,6 +2330,7 @@
    "fast": {
     "ambient": 14.662188424717948,
     "ambient_case": "ambient_u17s_u18f_ldof_if0_ti",
+    "corner": "0 to 70 C ambient, U17 slow, U18 fast, regulators fast, U39 TI model",
     "local_typ": 14.750065571081374,
     "local_typ_case": "local_typ_u17s_u18f_ldof_if0_ti",
     "local_worst": 14.819000340132344,
@@ -2324,6 +2360,7 @@
    "fast": {
     "ambient": 0.4635462529300263,
     "ambient_case": "ambient_u17s_u18f_ldos_if0_nosink",
+    "corner": "0 to 70 C ambient, U17 slow, U18 fast, regulators slow",
     "local_typ": 0.4635977014451347,
     "local_typ_case": "local_typ_u17f_u18f_ldos_if0_ti",
     "local_worst": 0.4634394267126981,
@@ -2353,6 +2390,7 @@
    "fast": {
     "ambient": 0.5006454040809012,
     "ambient_case": "ambient_u17f_u18f_ldos_if0_ti",
+    "corner": "local temperature typical, U17 fast, U18 fast, regulators slow, U39 TI model",
     "local_typ": 0.5005483322825981,
     "local_typ_case": "local_typ_u17f_u18f_ldos_if0_ti",
     "local_worst": 0.500727400245531,
@@ -2382,6 +2420,7 @@
    "fast": {
     "ambient": 2.9303438642788717,
     "ambient_case": "ambient_u17s_u18f_ldof_if0_nosink",
+    "corner": "0 to 70 C ambient, U17 slow, U18 fast, regulators fast",
     "local_typ": 2.9454218209313257,
     "local_typ_case": "local_typ_u17f_u18f_ldof_if0_ti",
     "local_worst": 2.952745838726748,
@@ -2411,6 +2450,7 @@
    "fast": {
     "ambient": 0.134154469338503,
     "ambient_case": "ambient_u17s_u18f_ldof_if0_ti",
+    "corner": "0 to 70 C ambient, U17 slow, U18 fast, regulators fast, U39 TI model",
     "local_typ": 0.13489212806548634,
     "local_typ_case": "local_typ_u17s_u18s_ldof_if0_nosink",
     "local_worst": 0.1346180600272362,
@@ -2440,6 +2480,7 @@
    "fast": {
     "ambient": 2.55467670008365,
     "ambient_case": "ambient_u17f_u18f_ldos_if0_nosink",
+    "corner": "0 to 70 C ambient, U17 fast, U18 fast, regulators slow",
     "local_typ": 2.5547027720168853,
     "local_typ_case": "local_typ_u17f_u18f_ldos_if0_nosink",
     "local_worst": 2.554722373143055,
@@ -2469,6 +2510,7 @@
    "fast": {
     "ambient": 2.9103392644488624,
     "ambient_case": "ambient_u17s_u18f_ldof_if0_ti",
+    "corner": "0 to 70 C ambient, U17 slow, U18 fast, regulators fast, U39 TI model",
     "local_typ": 2.9350431230336236,
     "local_typ_case": "local_typ_u17s_u18f_ldof_if0_nosink",
     "local_worst": 2.951529857401235,
@@ -2498,6 +2540,7 @@
    "fast": {
     "ambient": 2.5570548757697864,
     "ambient_case": "ambient_u17s_u18f_ldos_if0_nosink",
+    "corner": "0 to 70 C ambient, U17 slow, U18 fast, regulators slow",
     "local_typ": 2.557091739577963,
     "local_typ_case": "local_typ_u17f_u18f_ldos_if0_nosink",
     "local_worst": 2.557116288084574,
@@ -2527,6 +2570,7 @@
    "fast": {
     "ambient": 2.478668008716258,
     "ambient_case": "ambient_u17s_u18f_ldof_if0_ti",
+    "corner": "local temperature typical, U17 slow, U18 fast, regulators fast",
     "local_typ": 2.4297686061877792,
     "local_typ_case": "local_typ_u17s_u18f_ldof_if0_nosink",
     "local_worst": 2.3988526311215486,
@@ -2561,6 +2605,7 @@
    "fast": {
     "ambient": 2.8704876196663442,
     "ambient_case": "ambient_u17f_u18f_ldof_if0_nosink",
+    "corner": "local temperature typical, U17 fast, U18 fast, regulators fast, U39 TI model",
     "local_typ": 2.8704876195634483,
     "local_typ_case": "local_typ_u17f_u18f_ldof_if0_ti",
     "local_worst": 2.8704876196535825,
@@ -2590,6 +2635,7 @@
    "fast": {
     "ambient": 11.538711217517838,
     "ambient_case": "ambient_u17s_u18f_ldof_if0_nosink",
+    "corner": "local temperature typical, U17 slow, U18 fast, regulators fast, U39 TI model",
     "local_typ": 11.332569607326489,
     "local_typ_case": "local_typ_u17s_u18f_ldof_if0_ti",
     "local_worst": 11.178705793766365,
@@ -2619,6 +2665,7 @@
    "fast": {
     "ambient": 0.14328638917577435,
     "ambient_case": "ambient_u17s_u18s_ldof_if0_nosink",
+    "corner": "0 to 70 C ambient, U17 slow, U18 slow, regulators fast",
     "local_typ": 0.14339481388966208,
     "local_typ_case": "local_typ_u17s_u18s_ldof_if0_nosink",
     "local_worst": 0.14304087248639963,
@@ -2655,6 +2702,8 @@
     "typ_typ_u21body_if0_nosink",
     "typ_wall_typ_u21body_if0_nosink"
    ],
+   "charge_case": "ambient_u17s_u18s_ldos_u21body_if0_nosink",
+   "charge_corner": "0 to 70 C ambient, U17 slow, U18 slow, regulators slow",
    "charge_uc": 69.03467051012841,
    "corner": "nominal parts, 25 C",
    "d10v_over_12v_down_max_v": 0.6327428817749023,
@@ -2662,7 +2711,9 @@
    "fall_12v_ms": 14.163108757017485,
    "peak_case": "typ_typ_u21body_if0_nosink",
    "peak_ma": 113.21622133255005,
-   "t_over_1ma_ms": 11.395617093262478
+   "t_over_1ma_ms": 11.395617093262478,
+   "t_over_case": "ambient_wall_u17s_u18s_ldos_u21body_if0_nosink",
+   "t_over_corner": "0 to 70 C ambient, U17 slow, U18 slow, regulators slow, adapter switched off at the wall"
   },
   "u25_current": {
    "ambient": 3.405157162270582,
@@ -2711,9 +2762,17 @@
    "worst_temp": "typ"
   },
   "v10_setpoint": {
-   "corner": "TPS7A4901 overall accuracy +2.5 %, R306 +1 %, R307 -1 % (steady state, not a start-up effect)",
+   "ambient": 10.70117841207884,
+   "corner": "reference +2.5 %, R306 +1 %, R307 -1 % at the local typical temperature (analysis 31), plus the ripple bound at the tune line (analysis 35); steady state, not a start-up effect",
+   "local_typ": 10.786978375123779,
+   "local_worst": 10.836742201769491,
+   "ripple_bound_v": 0.093592054689911,
+   "ripple_typ_v": 0.00042031437228076,
+   "set_local_typ_v": 10.693386320433868,
+   "set_local_worst_v": 10.74315014707958,
    "typ": 10.0725,
-   "worst": 10.50650625
+   "typ_set_v": 10.0725,
+   "worst": 10.786978375123779
   }
  },
  "source": "analysis/32_sequencing/survey.py (sim/survey_runs.json, sim/survey_anchors.json, sim/facts.json, sim/uncovered.json, sim/startup.json)",
