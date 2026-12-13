@@ -387,9 +387,12 @@ findings:
   I6: {impact: record, line: "The converter's switch resistance is on no sheet; settling uses an assumed value"}
   I7: {impact: record, line: "Mixer offset, LO self-mixing and compression are not in the headroom"}
   I8: {impact: possible, line: "The 1.1 MHz buck tone is in the output band; no filter removes it"}
-  I9: {impact: likely, line: "At 40 dB isolation the TX leakage is over full scale at the worst case"}
+  I9: {impact: likely, line: "The leakage step at each ramp start reaches +32 dBFS; about 72 dB isolation needed"}
   I10: {impact: record, line: "The maximum range is not set; 1500 m is beyond the alias limit at 1 ms"}
-  I11: {impact: record, line: "Amplifier bandwidth at 3.3 V, inductors and channel mismatch need a bench check"}
+  I11: {impact: record, line: "Amplifier bandwidth at 3.3 V, inductors and channel phase match need a bench check"}
+  I12: {impact: possible, line: "Under overdrive the ADC inputs reach 3.47 V, 0.23 V over their maximum on 3V0"}
+  I13: {impact: record, line: "OVDD of the ADC reaches 3.37 V against its 3.6 V maximum (6.5 % margin)"}
+  I14: {impact: firmware, line: "The FIR keeps 16 of 32 bits: its rounding raises the as-built floor by 4 dB"}
   P33: {impact: likely, line: "Buck tones reach the tune line; the spur is above full scale at the worst case"}
   P34: {impact: possible, line: "Ripple at the ADC and IF amplifier supplies is above the reference floor"}
   P35: {impact: record, line: "Clock sensitivity, the real PA step and the bead under current need the bench"}
@@ -407,6 +410,7 @@ findings:
   T4: {impact: record, line: "The crystal Y1 has a rating conflict; J2 and R306/R307 use JLC ratings only"}
   T5: {impact: possible, line: "The 12 V LED resistor R25 dissipates 1.9 times its rating"}
   T6: {impact: record, line: "Power in the mixer bias resistors R51 to R54 and R302 is not known"}
+  T7: {impact: possible, line: "The ADC U8 and its regulator U39 run past their rated range (154 and 164 C worst)"}
 
 impact_labels:
   likely: Board change likely

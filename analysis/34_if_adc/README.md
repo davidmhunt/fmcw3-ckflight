@@ -54,13 +54,13 @@ The survey's own models:
 
 ## Reads from other analyses
 
-- Analysis 33 (`rf_inputs.py`, the only reader): `sim/survey_cascade.json` summary keys `tx_typ_5p8_dbm` (TX typical),
+- Analysis 33 (`rf_inputs.py`, the only reader): `analysis/33_rf_chain/sim/survey_cascade.json` summary keys `tx_typ_5p8_dbm` (TX typical),
   `tx_high_max_dbm` (TX high), `tx_low_min_dbm` (TX worst over tolerance), `tx_low_local_min_dbm` (TX worst with the local
   temperature), `rx1_gain_typ_5p8_db` and `rx1_nf_fe_typ_db` (front end typical), `rx1/rx2_gain_high_max_db` (gain high),
   `rx1/rx2_gain_low_min_db` and `rx1/rx2_nf_fe_worst_db` (gain low, NF worst); `rx_path.json` `paths.rx_p2.<case>` `g_core_db`,
   `nf_core_ssb_db` (the mixer core); `overload.json` `handover` (leakage delay, beat frequencies).
 - Analysis 31: `rail_voltage.csv` (3V3A at U45, ADC 3V0 and 3V3D at U8, 3V8 at U39), `local_temperature.csv`
-  (`t_local_typ_max_c`, `t_local_max_c`; commit 171f1d6), `netlist.py`.
+  (`t_local_typ_max_c`, `t_local_max_c`; commit 171f1d6), `analysis/31_power/netlist.py`.
 - The firmware checkout `runs/fnd-01/fw` (commit cb7f097): `fir_hpf_400khz_gain16.coe`, `fir_compiler_0.xci`.
 
 ## Read by

@@ -436,7 +436,7 @@ checks:
     item: "Headroom at the converter"
     tag: "Converter headroom"
     title: "A near target overloads the converter"
-    finding: "Full scale at the antenna port is {fs_typ} dBm typical and {fs_w} dBm at the highest-gain corner; a one square metre target at {hr_range} m is {hr10_typ} dB under full scale typical and {hr10_w} dB at the worst case (over full scale). The spread is the RF chain's: {hr_inh_sh} of its {hr_spread} dB is the TX power and receive gain of the RF analysis's worst case; with the RF chain typical and this analysis's own worst the headroom is {hr_own} dB, with the RF chain's worst and the IF chain typical {hr_inh} dB."
+    finding: "Full scale at the antenna port is {fs_typ} to {fs_w} dBm; a one square metre target at {hr_range} m is {hr10_typ} dB under it typical and {hr10_w} dB at the worst case. {hr_inh_sh} of the {hr_spread} dB spread is the RF chain's: its typical with this analysis's worst gives {hr_own} dB, its worst with the IF chain typical {hr_inh} dB."
     why: "A clipped converter produces harmonics across the band and loses the target; gain spread between corners eats the headroom."
     result: {typ: hr10_typ, worst: hr10_w, worst_temp: hr10_wt}
     limit: {fact: fs_zero, type: min, unit: dB, kind: "full scale of the converter", source: "LTC2292 datasheet, page 3"}
@@ -456,8 +456,8 @@ checks:
   - id: leak
     item: "TX leakage at the converter"
     tag: "Converter headroom"
-    title: "TX leakage reaches {leak_w} dBFS; its step at each ramp start {sv_restart_dbfs} dBFS"
-    finding: "At {iso_ph} dB of TX-to-RX isolation (a placeholder) the steady leakage is {leak_typ} dBFS typical and {leak_w} dBFS at the worst case and needs {isoneed_typ} to {isoneed_w} dB of isolation for full scale. With the as-built chirp it is {leakb_typ} to {leakb_w} dBFS. The leakage restarts at every ramp (the PA is off in the gap) and the step passes the DC blocks at the full gain: {sv_restart_dbfs} dBFS at the worst case, only {sv_restart_typ} of {sv_restart_n} samples of a ramp clean even typical; the step needs {iso_step} dB, and at that isolation the firmware would still have to discard {disc_typ} to {disc_w} of {disc_n} samples ({disc_snr_w} dB of SNR at the worst)."
+    title: "TX leakage step reaches {sv_restart_dbfs} dBFS"
+    finding: "At {iso_ph} dB of isolation (a placeholder) the steady leakage is {leak_typ} to {leak_w} dBFS; it restarts each ramp (PA off in the gap) with a step at full gain: {sv_restart_dbfs} dBFS worst, {sv_restart_typ} of {sv_restart_n} samples clean typical. The step needs {iso_step} dB, and then a discard of {disc_typ} to {disc_w} samples."
     why: "Leakage is the strongest signal at the converter; it sets the headroom the targets can use."
     result: {typ: leak_typ, worst: leak_w, worst_temp: leak_wt}
     limit: {fact: fs_zero, type: max, unit: dBFS, kind: "full scale of the converter", source: "LTC2292 datasheet, page 3"}
@@ -465,7 +465,6 @@ checks:
     options:
       - {text: "At least {iso_step} dB of isolation from the antennas (the step, not the steady tone)", cost: "the antenna design carries it (the same item as the receive overload)"}
       - {text: "The firmware discards the first samples of each ramp", cost: "{disc_typ} to {disc_w} samples at that isolation; SNR and range resolution (docs/firmware-requirements.md)"}
-      - {text: "Smaller DC blocks", cost: "the step is not lower; gain lost at the lowest beats"}
     recommendation: "Set the antenna isolation with the step in view and decide the discard count; measure the leakage at bring-up."
     sources: "analysis/34_if_adc/sim/headroom.json (cases.*.leakage)"
     bottom:
@@ -478,7 +477,7 @@ checks:
     tag: "Range"
     rule: choice
     title: "Range: {rg_b5_typ} m typical, {rg_b5_wt} m worst"
-    finding: "For the required chirp ({bw_mhz} MHz in {ramp_ms} ms), antennas of {ant_gain} dBi and a {rcs} square metre target the thermal floor allows {rg_b5_typ} m typical and {rg_b5_wt} m worst with the band-limited decimator; at the required TX power the worst case is {rg_req_b5} m. The as-built decimator is cut at {rg_asb_typ} m by its band top. The spread comes from the RF analysis: with its typical figures and this analysis's own worst case the range is {rg_own} m (as built {rg_asb_own} m), with its worst case (every reflection at its worst phase, the lowest TX power) and the IF chain typical {rg_inh} m. As built at that RF worst case no range from the window's bottom ({rg_asb_bot} m) reaches the detection SNR, so the as-built worst is none; the firmware FIR's output rounding would raise the as-built floor by a further {fir_rise} dB typical."
+    finding: "For the required chirp ({bw_mhz} MHz in {ramp_ms} ms), antennas of {ant_gain} dBi and a {rcs} square metre target the thermal floor allows {rg_b5_typ} m typical and {rg_b5_wt} m worst with the band-limited decimator; at the required TX power the worst case is {rg_req_b5} m. The as-built decimator is cut at {rg_asb_typ} m by its band top. The RF chain's typical with this analysis's worst gives {rg_own} m, its worst with the IF chain typical {rg_inh} m."
     why: "The range the radar must reach is not set; the placeholder is {rg_lim} m, which at this ramp has a beat above the alias limit."
     result_text: "{rg_b5_typ} m typical, {rg_b5_w} m worst over tolerance, {rg_b5_wt} m worst with the local temperature (band-limited); as built {rg_asb_typ} / {rg_asb_w} / {rg_asb_wt} m."
     limit_text: "No range is required yet: the placeholder is {rg_lim} m (the targets); the band top allows {rg_top} m per millisecond of ramp."
