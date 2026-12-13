@@ -1,6 +1,7 @@
 """Evidence cards of analysis/32_sequencing (analysis/32_sequencing/cards.yaml): every coverage row is on a card, the cards do not
 read the old flow's build/facts.json, build/checks.csv or figures.py pictures, and the strict check passes."""
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -42,8 +43,11 @@ def test_cards_do_not_read_the_old_flow():
 
 
 def test_strict_check_passes():
-    if not (AN / "build" / "crops" / "u21.png").exists():
-        pytest.skip("build/crops/*.png missing: run analysis/32_sequencing/crops.py (needs kicad-cli)")
+    # the crops are gitignored: build them here; skip only when kicad-cli itself is absent (they cannot be drawn without it)
+    if shutil.which("kicad-cli") is None:
+        pytest.skip("kicad-cli is not installed: the KiCad crops of build/crops/ cannot be drawn")
+    c = subprocess.run([sys.executable, str(AN / "crops.py")], cwd=ROOT, capture_output=True, text=True)
+    assert c.returncode == 0, (c.stdout + c.stderr)[-3000:]
     r = subprocess.run([sys.executable, str(ROOT / "tools" / "render_cards.py"), str(CARDS), "--check", "--strict-numbers",
                         "--strict-freshness"], cwd=ROOT, capture_output=True, text=True)
     assert r.returncode == 0, (r.stdout + r.stderr)[-3000:]

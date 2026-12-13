@@ -554,7 +554,7 @@ cards:
     no_follow: "A check of the model; the decision is on the C97 card."
 
   - id: fig24_anchor_dd
-    literal: ["56.7 ms", "10 kohm", "3.3 V", "470 nF", "56 kohm", "90 %"]
+    literal: ["56.7 ms", "10 kohm", "3.3 V", "470 nF", "56 kohm", "90 %", "1 ms"]
     short: "Model against Figure 24"
     kind: deep_dive
     title: "Deep dive: the bypass-capacitor model against the LD39200 datasheet's Figure 24"
@@ -585,6 +585,13 @@ cards:
           - {x: {data: "sim/startup.json#fig24.trace_t_ms"}, y: {data: "sim/startup.json#fig24.trace_v"}, label: "model", colour: typical}
         marks:
           - {role: worst, x: {data: "sim/facts.json#fig24_hand_ms.value"}, y: {expr: "0.9*data(sim/startup.json#fig24.v_end)"}, label: "90 % by hand {x:.1f} ms", offset: [-90, -30]}
+      table:
+        headers: ["Anchor", "Time to 90 %", "Difference from the figure"]
+        rows:
+          - ["Figure 24 of the datasheet (read from the curve)", "{data: sim/facts.json#fig24_figure_ms.value:.2f} ms", "-"]
+          - ["Hand equation (tau = R1 x CBYP)", "{data: sim/facts.json#fig24_hand_ms.value:.2f} ms", "{expr: data(sim/facts.json#fig24_hand_ms.value) - data(sim/facts.json#fig24_figure_ms.value):+.2f} ms"]
+          - ["LTspice model", "{data: sim/facts.json#fig24_model_ms.value:.2f} ms", "{expr: data(sim/facts.json#fig24_model_ms.value) - data(sim/facts.json#fig24_figure_ms.value):+.2f} ms"]
+        note: "Anchor and validity range: the model reproduces the one vendor curve with a bypass capacitor. It is not validated over the corners; 12 V applied in about 1 ms, one 12 V level, typical loads and behavioural bucks bound its range."
       note: "Figure 24 reaches 90 % at {data: sim/facts.json#fig24_figure_ms.value:.1f} ms; the model at {data: sim/facts.json#fig24_model_ms.value:.1f} ms and the hand equation at {data: sim/facts.json#fig24_hand_ms.value:.1f} ms; rms difference over the curve {data: sim/facts.json#fig24_rms_mv.value:.0f} mV."
     moved: "The model reproduces the vendor curve within {expr: abs(data(sim/facts.json#fig24_model_ms.value) - data(sim/facts.json#fig24_figure_ms.value)):.2f} ms at 90 %. This is the anchor of the 1V8 ramp numbers; it is a reproduction of one curve, not a validation over the corners."
     dd_verdict: "The model is believable for the rise time as a function of R and C; the part spread (no figure on the sheet) stays an assumption."
@@ -2635,6 +2642,126 @@ cards:
     commands:
       - "./run --sim-batch python3 -u analysis/32_sequencing/port.py --jobs 3"
     no_follow: "The decision is the user's (P24, P32)."
+
+  # ============================================================================================ system pictures
+  - id: system_chain
+    literal: ["1 ms"]
+    short: "Enable chain and rail timing"
+    kind: table
+    title: "System picture: the enable chain as built, and the power-up and 12 V removal timing of every rail"
+    question: >
+      Which rail enables which, and in what order do the rails rise when 12 V is applied and fall when it is removed (slow power
+      corner, no fix applied)?
+    visual:
+      type: image
+      file: build/crops/system.png
+      note: "Drawn from the netlist export (deck_system.py, crops.py): power arrows, enable and reset arrows (U50 reset enables U23, U51 reset holds U25, U39 and U24 enable on 3V8) and the ADC pins driven from other rails."
+    model: "The tree model of the board as built (powerup.py through traces.py), run at the slow power corner, U39 as the TI model, IF off, supervisors at their typical delays, no fix; 12 V applied in about 1 ms and removed at once (assumed)."
+    inputs:
+      - {text: "Artix-7 power sequence recommendation: 1V0, then 1V8, then 3V3D", sheet: amd-ds181-artix7-datasheet, page: 8}
+    result:
+      chart:
+        type: panels
+        title: "All rails at power-up ({data: sim/traces.json#roles.rails_up}) and at removal ({data: sim/traces.json#roles.down})"
+        cols: 2
+        panels:
+          - type: xy
+            title: "Power-up: every rail, time after 12 V is applied"
+            x: {label: time, unit: ms}
+            y: {label: "rail voltage", unit: V}
+            series:
+              - {x: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.t_ms"}, y: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.v12"}, label: "12 V", colour: "#6b7280"}
+              - {x: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.t_ms"}, y: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.v3v8"}, label: "3V8", colour: "#7c3aed"}
+              - {x: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.t_ms"}, y: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.v1v0"}, label: "1V0", colour: "#c62828"}
+              - {x: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.t_ms"}, y: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.v1v8"}, label: "1V8", colour: "#1565c0"}
+              - {x: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.t_ms"}, y: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.v3v3d"}, label: "3V3D", colour: "#2e7d32"}
+              - {x: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.t_ms"}, y: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.v3v0"}, label: "3V0", colour: "#ef6c00"}
+              - {x: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.t_ms"}, y: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.v3v3a"}, label: "3V3A", colour: "#00838f"}
+          - type: xy
+            title: "12 V removal: every rail, time after removal"
+            x: {label: time, unit: ms}
+            y: {label: "rail voltage", unit: V}
+            series:
+              - {x: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.t_ms", offset: -150}, y: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.v12"}, label: "12 V", colour: "#6b7280"}
+              - {x: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.t_ms", offset: -150}, y: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.v3v8"}, label: "3V8", colour: "#7c3aed"}
+              - {x: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.t_ms", offset: -150}, y: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.v1v0"}, label: "1V0", colour: "#c62828"}
+              - {x: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.t_ms", offset: -150}, y: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.v1v8"}, label: "1V8", colour: "#1565c0"}
+              - {x: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.t_ms", offset: -150}, y: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.v3v3d"}, label: "3V3D", colour: "#2e7d32"}
+              - {x: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.t_ms", offset: -150}, y: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.v3v0"}, label: "3V0", colour: "#ef6c00"}
+              - {x: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.t_ms", offset: -150}, y: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.v3v3a"}, label: "3V3A", colour: "#00838f"}
+      note: "Power-up: 1V0 first, then 1V8 (held by U50 and its slow ramp), then 3V3D (held by U51); 3V3A rises before 3V0. Removal: 1V0 falls first and 1V8 stays up {data: sim/facts.json#off_1v8_after_1v0_none_ms.value:.1f} ms longer in the worst case. Cases: {data: sim/traces.json#roles.rails_up} (power-up), {data: sim/traces.json#roles.down} (removal)."
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/traces.py"
+      - "./run --native python3 analysis/32_sequencing/crops.py --only system"
+    no_follow: "A system picture: the rows it concerns are judged on the cards that follow."
+
+  - id: corners_worst_table
+    short: "Worst case of each result"
+    kind: table
+    title: "Corners: the worst case of each result"
+    question: "Which corner of the 48 cases gives the worst value of each result, and what is it against?"
+    visual:
+      type: table
+      data: "sim/survey_tables.json#worst"
+      columns:
+        - {key: result, label: "Result"}
+        - {key: corner, label: "Worst case (corner)"}
+        - {key: value, label: "Value", fmt: ".3g"}
+        - {key: unit, label: "Unit"}
+        - {key: against, label: "Against"}
+        - {key: board, label: "Board"}
+      note: "From sim/survey_tables.json (survey.py --tables): the worst_* cases of sim/facts.json, tags read as words by survey.corner_words. The slow corner is worst for the ramps and the removal order, the fast corner for the short ramps; the supervisor ends move only the releases."
+    model: "The worst case over the 48 as-built cases of sim/powerup.json for each result; the 1V8 ramps here are on the local-worst board (dividers above their rating), while the survey row judges the local-typical board."
+    inputs:
+      - {text: "Ramp window and VCCO - VCCAUX limit", sheet: amd-ds181-artix7-datasheet, page: 9}
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py --tables"
+    no_follow: "A reference table; each result is judged on its own card."
+
+  - id: limits_table
+    short: "Limits used"
+    kind: table
+    title: "Limits used, with source and type"
+    question: "Which limits does the analysis judge against, from which sheet and page, and of what type (absolute maximum, specification, recommendation)?"
+    visual:
+      type: table
+      data: "sim/survey_tables.json#limits"
+      columns:
+        - {key: limit, label: "Limit"}
+        - {key: value, label: "Value"}
+        - {key: unit, label: "Unit"}
+        - {key: source, label: "Source"}
+        - {key: status, label: "Status"}
+        - {key: type, label: "Type"}
+      note: "From sim/survey_tables.json (limits.table). A recommendation is not a rating; an open limit has no datasheet number."
+    model: "limits.py: every limit with the datasheet page it is read from; a limit with no number is marked open."
+    inputs:
+      - {text: "Artix-7 power-on order, ramp times and VCCO - VCCAUX", sheet: amd-ds181-artix7-datasheet, page: 9}
+      - {text: "LTC2292 absolute maximum and pin limits", sheet: adi-ltc2293-2292-2291-datasheet, page: 2}
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py --tables"
+    no_follow: "A reference table."
+
+  - id: corrections_table
+    short: "Earlier numbers that change"
+    kind: table
+    title: "Earlier power-up numbers that change on the 2-RX"
+    question: "Which statements of the single-receiver analysis are replaced by the 2-RX numbers, and what were they?"
+    visual:
+      type: table
+      data: "sim/survey_tables.json#corrections"
+      columns:
+        - {key: row, label: "Row of the change record"}
+        - {key: statement, label: "Statement (single-receiver analysis)"}
+        - {key: was, label: "Was"}
+        - {key: now, label: "Now on the 2-RX"}
+      note: "From sim/survey_tables.json (survey.py), which reads the correction note of docs/board-changes.md (2026-12-09)."
+    model: "The correction note of docs/board-changes.md, a record of the change from the 1-RX analysis to the 2-RX one."
+    inputs:
+      - {text: "LD39200 Figure 24 start-up with bypass capacitor", sheet: st-ld39200-datasheet, page: 13}
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py --tables"
+    no_follow: "A record of corrections."
 
 conclusions:
   - "Gap P3 (rail_1v8): 1V8 ramps {row: rail_1v8.typ:.1f} ms typical, {row: rail_1v8.worst:.1f} ms worst (local-typical board) against 50 ms; C97 at 100 nF gives {data: sim/facts.json#opt_c97_ramp_1v8_lo_ms.value:.1f} to {data: sim/facts.json#opt_c97_ramp_1v8_hi_ms.value:.1f} ms (local-worst board)."
