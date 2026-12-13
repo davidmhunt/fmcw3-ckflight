@@ -135,10 +135,17 @@ def test_tx_typical_on_the_table_gain_against_a_matched_db_chain():
     s21_c300 = 20 * math.log10(abs(100 / (100 + zc)))
     routes = sum(route_loss(n) for n in ("Net-(U10-RFOUT)", "Net-(U12-RF-IN)", "Net-(U12-RF-OUT)", "Net-(U14-RFIN)",
                                           "Net-(U14-RFOUT)", "Net-(U15-Pad1)"))
-    z1_through = 0.059 + 0.0274 * 8.57      # openEMS lossless through (data/coupler_sim.json) and analysis 18's line loss
+    rec = J("coupler_lines.json")["record_5p8"]
+    z1_through = rec["through_loss_lossless_db"] + 0.0274 * 8.57   # openEMS of record (35 um copper) and analysis 18's line loss
     chain = 2.0 + s21_star - 2.98 + s21_c300 + 32.0 - z1_through - routes   # VCO typ, YAT-3A+ typ, QPA9501 table typ
     got = J("survey_cascade.json")["summary"]["tx_table_gain_typ_5p8_dbm"]
-    assert got == pytest.approx(chain, abs=0.5), "the network differs from the matched chain by more than its mismatch"
+    # the mismatch the matched chain leaves out, bounded at the two PA ports: QPA9501 S22 0.368 and S11 0.276 (its S2P at
+    # 5.8 GHz) against the load it sees (Z1's openEMS return loss and the output routes', the reflections added in magnitude)
+    # and the YAT-3A+'s VSWR 1.2 (|G| 0.091) ahead of it
+    r_out = 10 ** (-27.16 / 20) + sum(10 ** (-J("survey_cascade.json")["routes_5p8"][n]["rl_db"] / 20)
+                                      for n in ("Net-(U14-RFOUT)", "Net-(U15-Pad1)"))
+    tol = 20 * math.log10(1 + 0.368 * r_out) + 20 * math.log10(1 + 0.276 * 0.091) + 0.1   # 0.1: the star and C300 ports
+    assert got == pytest.approx(chain, abs=tol), "the network differs from the matched chain by more than its mismatch"
 
 
 def test_tx_typical_short_of_the_requirement_on_the_pa_s2p():

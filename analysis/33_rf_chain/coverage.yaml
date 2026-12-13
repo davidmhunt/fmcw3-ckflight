@@ -4,9 +4,10 @@
 # S-parameter cascade, 5.4 to 6.0 GHz), bias_dc.py with bias_dc_sim.py (the bias networks in LTspice and by hand) and
 # coupler_lines.py (Z1 by a second method); their factors are the rows of data/corners.yaml. The older evaluations
 # (review.yaml) are named where their result is the row's.
-# A flagged row with no finding of the register names its survey model as `deep_dive` until stage 2 writes the deep dive
-# (runs/ana-03-audit/notes.md lists them).
-survey: normal
+# Stage 2 (2026-12-12): every flagged row names the review.yaml evaluation that goes deeper or the finding of the register
+# that names what settles it (R18 to R24 were raised by the survey). Checks are judged over REQ-01, 5.6 to 5.9 GHz
+# (sim/survey_cascade.json summary; the 5.4 to 6.0 GHz sweep is summary_info). Z1 is the openEMS run with 35 um copper.
+survey: strict
 kicad: kicad
 
 subject:
@@ -104,8 +105,8 @@ rows:
     limit: {data: "sim/survey_cascade.json#pa_compression.pa_out_typ_max_dbm", type: min, role: reference}
     unit: dBm
     digits: 1
-    deep_dive: survey_cascade.py
-    note: "the reference is the PA output at the typical TX level (highest over the band); no curve against VCC is published (P12)"
+    finding: R21
+    note: "the reference is the PA output at the typical TX level (highest over the band); no curve against VCC is published (P12, R21)"
 
   - id: pa_supply
     what: "PA supply: bead FB4, the stage feed R302, decoupling and snubber; the first-stage pin"
@@ -159,20 +160,20 @@ rows:
     finding: R17
 
   - id: coupler_z1
-    what: "Coupler Z1: coupling by the second method with the copper thickness, against the openEMS run"
+    what: "Coupler Z1: coupling of the openEMS run of record (35 um copper) against the second method (2D solve)"
     kind: part
     parts: [Z1]
     method: simulated
-    evaluation: coupler_lines.py
-    result: {typ: {data: "sim/coupler_lines.json#variants.cu35_nopour.sweep.5.80.coupling_db"},
-             worst: {data: "sim/coupler_lines.json#variants.cu35_pour.sweep.5.80.coupling_db"},
-             corner: "copper thickness and the ground pour along the whole length"}
-    limit: {data: "sim/coupler_lines.json#compare_5p8.openems_coupling_db", type: min, role: reference}
-    uncertainty: {data: "sim/coupler_lines.json#sensitivity_5p8.copper_coupling_db"}
+    evaluation: coupler
+    result: {typ: {data: "sim/coupler_lines.json#record_5p8.coupling_db"},
+             worst: {data: "data/corners.yaml#factors.z1_model.hi"},
+             corner: "the mesh spread and the pour (one-sided) on the weak side"}
+    limit: {data: "sim/coupler_lines.json#record_5p8.second_method_coupling_db", type: max, role: reference}
+    uncertainty: {data: "sim/coupler_lines.json#record_5p8.uncertainty_db.mesh"}
     unit: dB
     digits: 1
-    finding: R6
-    note: "with zero-thickness copper the second method gives 21.1 dB against openEMS 20.9 dB; 35 um copper strengthens the coupling by 2.5 dB"
+    finding: R19
+    note: "zero-thickness copper: openEMS 20.9 dB, the 2D solve 21.1 dB; 35 um: openEMS 18.1 dB, the 2D solve 18.6 dB. The run with the pour as drawn is not taken (a resonance on the coupled port; R19 names the network analyser)"
 
   - id: z1_coupled_line
     what: "Coupler output toward the PA and the LO pad: the board routes either side of Z1"
@@ -319,7 +320,7 @@ rows:
             kind: "recommended operating range"}
     unit: V
     digits: 3
-    deep_dive: bias_dc.py
+    finding: R20
 
   - id: lna_enable
     what: "LNA enable through R22, R23: the V_ENABLE pin after the drop of its input current"
@@ -334,7 +335,7 @@ rows:
             kind: "the enable high-state range"}
     unit: V
     digits: 3
-    deep_dive: bias_dc.py
+    finding: R20
 
   - id: interstage
     what: "Interstage DC blocks C46, C55 and their routes: loss of the stand-in model"
@@ -347,8 +348,8 @@ rows:
     limit: {data: "passives.json#checks.0.assumed_loss_db", type: max, role: reference}
     unit: dB
     digits: 2
-    deep_dive: passives.py
-    note: "reference: the loss the dB cascade assumes; no file for the part itself"
+    finding: R24
+    note: "reference: the loss the dB cascade assumes; no file for the part itself (R24 names the files to fetch)"
 
   - id: gain_block
     what: "Gain blocks U9, U13: the isolation the receiver needs for its margin to the TX leakage"

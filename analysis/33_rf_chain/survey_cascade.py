@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""ana-03 audit survey: the full-chain S-parameter cascade of the TX, LO, PLL and receive paths across 5.4 to 6.0 GHz.
+"""ana-03 audit survey: the full-chain S-parameter cascade of the TX, LO, PLL and receive paths (the model of record).
+
+Swept over 5.4 to 6.0 GHz (corner row freq_info_ghz); every check is judged over the requirement band REQ-01, 5.6 to 5.9
+GHz (corner row freq_ghz: `summary`), and the whole sweep is reported beside it as information (`summary_info`).
 
 The dB cascade of level_plan.py adds 50 ohm gains, so it assumes matched stages; this file solves the chain as one
 network, so every mismatch between stages is in it. Each part is a two-, three- or four-port S matrix at 50 ohm,
@@ -62,8 +65,15 @@ def K(name: str, end: str = "typ") -> float:
 
 
 def freqs() -> list[float]:
-    lo, hi = K("freq_ghz", "lo"), K("freq_ghz", "hi")
+    """The sweep: the information band (5.4 to 6.0 GHz), which holds the judged band (REQ-01, 5.6 to 5.9 GHz)."""
+    lo, hi = K("freq_info_ghz", "lo"), K("freq_info_ghz", "hi")
+    assert lo <= K("freq_ghz", "lo") and K("freq_ghz", "hi") <= hi
     return [round((lo + k * 0.05) * 1e9) for k in range(int(round((hi - lo) / 0.05)) + 1)]
+
+
+def in_band(f_ghz: float) -> bool:
+    """Inside the judged band (corner row freq_ghz)."""
+    return K("freq_ghz", "lo") - 1e-9 <= f_ghz <= K("freq_ghz", "hi") + 1e-9
 
 
 # ------------------------------------------------------------------------------------------------ vendor files
@@ -206,13 +216,15 @@ def balun(f, extra_db):
     return s
 
 
-def z1(f, model):
-    """Z1 4-port: the coupled-line model fitted to openEMS ('ems'), or with the 2D solve's change for 35 um copper ('cu35')."""
-    p = {k: CPL["fit_openems"][k] for k in ("z0e_ohm", "z0o_ohm", "ere", "ero")}
-    if model == "cu35":
-        a, b = CPL["variants"]["thin_nopour"], CPL["variants"]["cu35_nopour"]
-        for k in p:
-            p[k] = p[k] * b[k] / a[k]
+def z1(f, coupling_db):
+    """Z1 4-port: the coupled-line model fitted to the openEMS run of record (35 um copper, sim/coupler_lines.json
+    fit_record), its coupling factor scaled (Z0e Z0o held) so that the coupling at 5.8 GHz is the corner's `coupling_db`."""
+    p = {k: CPL["fit_record"][k] for k in ("z0e_ohm", "z0o_ohm", "ere", "ero")}
+    shift = coupling_db - CPL["record_5p8"]["coupling_db"]
+    if abs(shift) > 1e-9:
+        zr = math.sqrt(p["z0e_ohm"] * p["z0o_ohm"])
+        k = (p["z0e_ohm"] - p["z0o_ohm"]) / (p["z0e_ohm"] + p["z0o_ohm"]) * 10 ** (-shift / 20)
+        p["z0e_ohm"], p["z0o_ohm"] = zr * math.sqrt((1 + k) / (1 - k)), zr * math.sqrt((1 - k) / (1 + k))
     lpm = CPL["geometry"]["loss_db_per_mm"]
     ln = CPL["geometry"]["length_mm"] * 1e-3
 
@@ -370,8 +382,8 @@ def tx_case(name):
         yat_loss=K("yat_loss_db", "hi" if lo else ("lo" if hi else "typ")), yat_gamma=yat_g,
         dc_esl=K("dcblock_esl_nh", "hi" if lo else ("lo" if hi else "typ")) * 1e-9,
         pa_scale=(K("pa_gain_db", "lo" if lo else ("hi" if hi else "typ")) - K("pa_gain_db", "typ")),
-        # the corner row's coupling picks the model: the weak end (openEMS, zero-thickness copper) or the copper-corrected one
-        z1="ems" if K("z1_model", "hi" if lo else ("lo" if hi else "typ")) > 20.0 else "cu35",
+        # the corner row's coupling: the openEMS run of record, weak end (mesh and the pour) for the minima, strong for the maxima
+        z1=K("z1_model", "hi" if lo else ("lo" if hi else "typ")),
         r17_esl=K("r17_esl_nh", "hi" if (lo or hi) else "typ"),
         pat_loss=K("pat_loss_db", "hi" if lo else ("lo" if hi else "typ")), pat_gamma=pat_g,
         bal_extra=K("balun_extra_db", "hi" if lo else "typ"),
@@ -616,15 +628,24 @@ def compute() -> dict:
     sys.path.insert(0, str(HERE))
     tx = run_tx()
     rx = run_rx()
-    comp = pa_compression(tx["pa"]["out_typ_dbm"])
-    band = [k for k, f in enumerate(tx["f_ghz"]) if 5.6 - 1e-9 <= f <= 5.9 + 1e-9]
+    band = [k for k, f in enumerate(tx["f_ghz"]) if in_band(f)]
+    comp = pa_compression([tx["pa"]["out_typ_dbm"][k] for k in band])
+    summ = summarize(tx, rx, band)
+    summ_info = summarize(tx, rx, list(range(len(tx["f_ghz"]))))
+    return finish(tx, rx, comp, summ, summ_info)
+
+
+def summarize(tx, rx, idx) -> dict:
+    """The headline numbers over the sweep points `idx` (the judged band, or the whole sweep for information)."""
     i58 = tx["f_ghz"].index(5.8)
 
-    def ext(vals, fn, idx=None):
-        idx = range(len(vals)) if idx is None else idx
-        v = [vals[k] for k in idx]
+    def ext(vals, fn, sub=None):
+        v = [vals[k] for k in (idx if sub is None else sub)]
         return round(fn(v), 3)
+    band = idx
+    lv = tx["lo_vs_load"]
     summ = {
+        "f_lo_ghz": tx["f_ghz"][idx[0]], "f_hi_ghz": tx["f_ghz"][idx[-1]],
         "tx_typ_5p8_dbm": tx["typ"]["tx_dbm"][i58],
         "tx_typ_min_dbm": ext(tx["typ"]["tx_dbm"], min), "tx_typ_min_req_band_dbm": ext(tx["typ"]["tx_dbm"], min, band),
         "tx_low_min_dbm": ext(tx["low"]["tx_dbm"], min), "tx_low_local_min_dbm": ext(tx["low_local"]["tx_dbm"], min),
@@ -634,17 +655,20 @@ def compute() -> dict:
         "lo_low_min_dbm": ext(tx["low"]["lo_dbm"], min), "lo_low_local_min_dbm": ext(tx["low_local"]["lo_dbm"], min),
         "lo_high_max_dbm": ext(tx["high"]["lo_dbm"], max),
         "lo_leg50_5p8_dbm": tx["leg50"]["lo_dbm"][i58],
-        "lo_vswr2_swing_db": round(max(max(a - m, m - b) for a, b, m in zip(tx["lo_vs_load"]["vswr2_max_dbm"],
-                                   tx["lo_vs_load"]["vswr2_min_dbm"], tx["lo_vs_load"]["lo_matched_dbm"])), 3),
-        "lo_open_min_delta_db": round(min(b - m for b, m in zip(tx["lo_vs_load"]["open_min_dbm"], tx["lo_vs_load"]["lo_matched_dbm"])), 3),
-        "lo_open_max_delta_db": round(max(a - m for a, m in zip(tx["lo_vs_load"]["open_max_dbm"], tx["lo_vs_load"]["lo_matched_dbm"])), 3),
+        "lo_vswr2_swing_db": round(max(max(lv["vswr2_max_dbm"][k] - lv["lo_matched_dbm"][k],
+                                           lv["lo_matched_dbm"][k] - lv["vswr2_min_dbm"][k]) for k in idx), 3),
+        "lo_vswr2_min_dbm": ext(lv["vswr2_min_dbm"], min),
+        "lo_open_min_delta_db": round(min(lv["open_min_dbm"][k] - lv["lo_matched_dbm"][k] for k in idx), 3),
+        "lo_open_max_delta_db": round(max(lv["open_max_dbm"][k] - lv["lo_matched_dbm"][k] for k in idx), 3),
         "lo_open_min_dbm": ext(tx["lo_vs_load"]["open_min_dbm"], min),
         "pll_typ_5p8_dbm": tx["typ"]["pll_dbm"][i58], "pll_low_min_dbm": ext(tx["low"]["pll_dbm"], min),
         "pll_low_local_min_dbm": ext(tx["low_local"]["pll_dbm"], min), "pll_high_max_dbm": ext(tx["high"]["pll_dbm"], max),
         "pa_out_section_loss_5p8_db": tx["pa"]["out_section_loss_db"][i58],
         # the PA input: its output less its gain at 5.8 GHz (typical: the S2P; high: the maximum gain at the cold ambient)
         "pa_in_typ_5p8_dbm": round(tx["pa"]["out_typ_dbm"][i58] - K("pa_gain_db"), 3),
-        "pa_in_high_dbm": round(max(tx["high"]["tx_dbm"]) + tx["pa"]["out_section_loss_db"][i58]
+        "tx_high_max_dbm": ext(tx["high"]["tx_dbm"], max),
+        "pa_out_high_dbm": round(ext(tx["high"]["tx_dbm"], max) + tx["pa"]["out_section_loss_db"][i58], 3),
+        "pa_in_high_dbm": round(ext(tx["high"]["tx_dbm"], max) + tx["pa"]["out_section_loss_db"][i58]
                                 - K("pa_gain_db", "hi") - tx_temperature(K("t_amb_c", "lo"))[0], 3),
     }
     for ch in RX:
@@ -652,7 +676,7 @@ def compute() -> dict:
         summ[f"{ch}_gain_typ_5p8_db"] = o["gain_typ_db"][i58]
         summ[f"{ch}_gain_low_min_db"] = ext(o["gain_low_db"], min)
         summ[f"{ch}_gain_high_max_db"] = ext(o["gain_high_db"], max)
-        summ[f"{ch}_gain_ripple_typ_db"] = round(max(o["gain_typ_db"]) - min(o["gain_typ_db"]), 3)
+        summ[f"{ch}_gain_ripple_typ_db"] = round(ext(o["gain_typ_db"], max) - ext(o["gain_typ_db"], min), 3)
         summ[f"{ch}_rl_in_typ_min_db"] = ext(o["rl_in_typ_db"], min)
         summ[f"{ch}_rl_in_worst_db"] = ext(o["rl_in_worst_db"], min)
         summ[f"{ch}_input_loss_max_db"] = ext(o["input_loss_db"], max)
@@ -661,10 +685,14 @@ def compute() -> dict:
         # cascade leaves out (50 ohm noise figures: no part publishes noise parameters); 0.18 dB is the 18 pF block C46's
         # stand-in loss (passives.json checks dc18)
         for case, l_in, nf_l, g_l, nf_t in (("typ", o["input_loss_db"][i58], K("lna_nf_db"), K("lna_gain_db"), K("trf_nf_db")),
-                                             ("worst", max(o["input_loss_db"]), K("lna_nf_db", "hi"), K("lna_gain_db", "lo"),
+                                             ("worst", ext(o["input_loss_db"], max), K("lna_nf_db", "hi"), K("lna_gain_db", "lo"),
                                               K("trf_nf_db", "hi"))):
             f_tot = 10 ** (l_in / 10) * (10 ** (nf_l / 10) + (10 ** (nf_t / 10) - 1) / 10 ** ((g_l - 0.18) / 10))
             summ[f"{ch}_nf_fe_{case}_db"] = round(10 * math.log10(f_tot), 3)
+    return summ
+
+
+def finish(tx, rx, comp, summ, summ_info) -> dict:
     # every RF route on its own between 50 ohm ports at 5.8 GHz (its segments as above)
     f58 = 5.8e9
     routes = {}
@@ -704,8 +732,9 @@ def compute() -> dict:
         r17[end] = round(float(l.ravel()[0]), 3)
     r17["swing_db"] = round(abs(r17["hi"] - r17["lo"]), 3)
     unused = sorted(set(CORNERS) - USED)
-    return {"what": "full-chain S-parameter cascade of the 2-RX RF chain, 5.4 to 6.0 GHz (ana-03 audit survey)",
-            "models": MODELS, "factors_used": sorted(USED), "summary": summ, "tx": tx, "rx": rx,
+    return {"what": "full-chain S-parameter cascade of the 2-RX RF chain, swept 5.4 to 6.0 GHz, judged over REQ-01 "
+                    "5.6 to 5.9 GHz (summary); summary_info is the whole sweep (ana-03 audit)",
+            "models": MODELS, "factors_used": sorted(USED), "summary": summ, "summary_info": summ_info, "tx": tx, "rx": rx,
             "pa_compression": comp, "routes_5p8": routes, "star_5p8": star, "r17_lo_dbm": r17,
             "corner_rows_not_used_here": unused}
 

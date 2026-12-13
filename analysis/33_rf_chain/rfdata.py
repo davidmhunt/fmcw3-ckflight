@@ -25,7 +25,8 @@ _cache: dict = {}
 MODEL = {"tx.json": "tx.py", "overload.json": "overload.py", "rx_path.json": "rx_path.py", "splitter.json": "splitter.py",
          "coupler.json": "coupler.py", "level_plan.json": "level_plan.py", "passives.json": "passives.py", "stages.csv": "build_stages.py",
          "levels.csv": "level_plan.py", "passives.csv": "passives.py", "splitter_cases.csv": "splitter.py", "tx.csv": "tx.py",
-         "rx_path.csv": "rx_path.py", "overload.csv": "overload.py"}
+         "rx_path.csv": "rx_path.py", "overload.csv": "overload.py", "sim/survey_cascade.json": "survey_cascade.py",
+         "sim/coupler_lines.json": "coupler_lines.py", "data/coupler_sim.json": "coupler_sim.py"}
 
 
 def J(name: str):

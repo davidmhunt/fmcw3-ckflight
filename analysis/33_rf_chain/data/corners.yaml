@@ -2,18 +2,28 @@
 # factor"). Every factor the survey models vary (survey_cascade.py, bias_dc.py, coupler_lines.py) is a row here, read
 # by its id; tests/test_rf_survey.py fails when a model uses a factor that is not a row, or a row no model uses.
 # kind: factor (a varied parameter with its datasheet or board range), placeholder (an open input with the range it is
-# given), inherited (a figure taken from another analysis and the spread it brings).
+# given: placeholder, the user's to set; the deck lists them once, review.yaml inputs), inherited (a figure taken from
+# another analysis and the spread it brings).
 # typ / lo / hi are in `unit`; `worst` says which end is worst for which effect (the search is done on the effect).
 factors:
   freq_ghz:
-    what: "RF frequency of the chirp"
+    what: "RF frequency of the chirp: the band every check is judged over"
+    kind: factor
+    unit: GHz
+    typ: 5.8
+    lo: 5.6
+    hi: 5.9
+    source: "REQ-01, 5.60 to 5.90 GHz (analysis/targets/default.yaml); judged band of record (controller decision of the ana-03 audit, 2026-12-12)"
+    worst: "searched over the band for every level"
+  freq_info_ghz:
+    what: "RF frequency: the wider sweep shown beside the judged band as information"
     kind: factor
     unit: GHz
     typ: 5.8
     lo: 5.4
     hi: 6.0
-    source: "the survey band of the audit brief (5.4 to 6.0 GHz); the requirement band REQ-01 is 5.60 to 5.90 GHz (analysis/targets/default.yaml)"
-    worst: "searched over the sweep for every level"
+    source: "the survey band of the audit brief (5.4 to 6.0 GHz); information only, no check is judged on it"
+    worst: "the same search, reported in the summary_info block of sim/survey_cascade.json"
   t_amb_c:
     what: "ambient temperature"
     kind: factor
@@ -141,14 +151,14 @@ factors:
     source: "assumed for a GaAs HBT output stage; the QPA9501 sheet has no curve against VCC"
     worst: "high (more compression loss at the low supply)"
   z1_model:
-    what: "coupler Z1 coupling at 5.8 GHz: openEMS (zero-thickness copper) against the 2D solve with 35 um copper and the pour"
+    what: "coupler Z1 coupling at 5.8 GHz: the openEMS run of record (35 um copper), with its mesh spread and the pour"
     kind: factor
     unit: dB
-    typ: 18.6
-    lo: 18.6
-    hi: 20.9
-    source: "sim/coupler_lines.json: openEMS bare 20.9 dB (data/coupler_sim.json); 2D quasi-static with 35 um copper 18.6 dB, with the pour along the whole length 19.0 dB"
-    worst: "weak coupling (20.9) for the LO minimum, strong (18.6) for the LO and PLL maxima"
+    typ: 18.145
+    lo: 17.645
+    hi: 18.917
+    source: "sim/coupler_lines.json record_5p8: openEMS case cu35 18.145 dB (data/coupler_sim.json; the 2D solve gives 18.62); lo: less the 0.5 dB mesh spread (coupler.json); hi: plus the mesh spread and the 0.272 dB of the pour (2D, one-sided; the as-drawn pour run is not taken, record_5p8.pour_as_drawn_note)"
+    worst: "weak coupling (hi) for the LO minimum, strong (lo) for the LO and PLL maxima"
   r17_esl_nh:
     what: "series inductance of the isolated-port load R17 (0402)"
     kind: placeholder

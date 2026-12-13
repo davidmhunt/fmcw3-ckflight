@@ -96,6 +96,7 @@ def extract() -> dict:
     out["extent_y_mm"] = [min(p[1] for poly in polys for p in poly), max(p[1] for poly in polys for p in poly)]
     out.update(plane_and_pour(ROOT / BOARD, (cx, cy), out))
     out.update(mask_openings(tree, (cx, cy), out))
+    out.update(pour_in_window(ROOT / BOARD, (cx, cy), out))
     return out
 
 
@@ -187,6 +188,66 @@ def plane_and_pour(path: Path, c: tuple[float, float], g: dict) -> dict:
     return {"l2_covered_share_under_copper": round(float(l2[inside].mean()), 3),
             "fcu_ground_nearest_mm": round(dmin, 2), "fcu_ground_nearest_at_mm": where,
             "note": "F.Cu ground pour is not modelled: it lies at least fcu_ground_nearest_mm from the coupler copper"}
+
+
+WINDOW = (-7.0, 7.0, -1.6, 3.2)   # the openEMS domain of coupler_sim.py (x0, x1, y0, y1, local mm)
+POUR_STEP = 0.025                  # sampling step of the F.Cu ground copper in the window (mm)
+
+
+def pour_in_window(path: Path, c: tuple[float, float], g: dict) -> dict:
+    """The F.Cu GND copper and the GND vias inside the openEMS window, in the local frame, for the run with the pour
+    as drawn (coupler_sim.py case `cu35_pour`). The copper is sampled on a POUR_STEP grid (cell centres) and merged
+    into rectangles: a run along x per row, then equal runs of consecutive rows into one rectangle."""
+    import extract as ex
+    b = ex.Board(path)
+    x0, x1, y0, y1 = WINDOW
+    nx, ny = int(round((x1 - x0) / POUR_STEP)), int(round((y1 - y0) / POUR_STEP))
+    xc = x0 + POUR_STEP * (np.arange(nx) + 0.5)
+    yc = y0 + POUR_STEP * (np.arange(ny) + 0.5)
+    P = np.array([[c[0] + x, c[1] + y] for y in yc for x in xc])
+    m = ex.covered(b, "F.Cu", P).reshape(ny, nx)
+    # the model's feed lines run straight from the pads to the window edge; where the board's track turns away the
+    # pour would touch them: clear the pour within the board's own clearance of each feed line (counted)
+    pads = {p["num"]: p for p in g["pads"]}
+    w2 = 0.5 * min(v["width_mm"] for v in g["tracks_at_pads"].values()) + g["fcu_ground_nearest_mm"]
+    X, Y = np.meshgrid(xc, yc)
+    y_thru = pads["1"]["at"][1]
+    feed = ((np.abs(Y - y_thru) < w2) & ((X < pads["1"]["at"][0]) | (X > pads["2"]["at"][0])))
+    for n in ("3", "4"):
+        feed |= (np.abs(X - pads[n]["at"][0]) < w2) & (Y > pads[n]["at"][1])
+    cleared = int((m & feed).sum())
+    m &= ~feed
+    runs_by_row = []
+    for j in range(ny):
+        row, i = [], 0
+        while i < nx:
+            if m[j, i]:
+                k = i
+                while k < nx and m[j, k]:
+                    k += 1
+                row.append((i, k))
+                i = k
+            else:
+                i += 1
+        runs_by_row.append(row)
+    rects, open_ = [], {}
+    for j, row in enumerate(runs_by_row + [[]]):
+        cur = set(row)
+        for run in list(open_):
+            if run not in cur:
+                j0 = open_.pop(run)
+                rects.append([round(x0 + run[0] * POUR_STEP, 4), round(x0 + run[1] * POUR_STEP, 4),
+                              round(y0 + j0 * POUR_STEP, 4), round(y0 + j * POUR_STEP, 4)])
+        for run in row:
+            open_.setdefault(run, j)
+    vias = [{"at_mm": [round(v["at"][0] - c[0], 4), round(v["at"][1] - c[1], 4)], "drill_mm": v["drill"],
+             "size_mm": v["size"]}
+            for v in b.vias if v["net"] == "GND" and x0 < v["at"][0] - c[0] < x1 and y0 < v["at"][1] - c[1] < y1]
+    vias.sort(key=lambda v: (v["at_mm"][0], v["at_mm"][1]))
+    return {"pour_window_mm": list(WINDOW), "pour_step_mm": POUR_STEP, "pour_rects_mm": sorted(rects),
+            "pour_share_of_window": round(float(m.mean()), 3), "gnd_vias_in_window": vias,
+            "pour_cells_cleared_at_feeds": cleared,
+            "outer_copper_mm": round(float(b.cu_thickness.get("F.Cu") or 0.0), 4)}
 
 
 def main() -> int:

@@ -130,6 +130,116 @@
   "z0e_ohm": 56.8682,
   "z0o_ohm": 47.0996
  },
+ "fit_record": {
+  "band_hz": [
+   5000000000.0,
+   6500000000.0
+  ],
+  "ere": 3.2922,
+  "ero": 2.75,
+  "points": 16,
+  "rms_cost": 0.01895899810811918,
+  "sweep": {
+   "5.40": {
+    "coupling_db": 18.224,
+    "directivity_db": 4.986,
+    "isolation_db": 23.21,
+    "return_loss_db": 27.08,
+    "through_loss_db": 0.323
+   },
+   "5.45": {
+    "coupling_db": 18.233,
+    "directivity_db": 4.907,
+    "isolation_db": 23.14,
+    "return_loss_db": 27.109,
+    "through_loss_db": 0.323
+   },
+   "5.50": {
+    "coupling_db": 18.245,
+    "directivity_db": 4.826,
+    "isolation_db": 23.071,
+    "return_loss_db": 27.141,
+    "through_loss_db": 0.323
+   },
+   "5.55": {
+    "coupling_db": 18.258,
+    "directivity_db": 4.743,
+    "isolation_db": 23.001,
+    "return_loss_db": 27.175,
+    "through_loss_db": 0.323
+   },
+   "5.60": {
+    "coupling_db": 18.273,
+    "directivity_db": 4.659,
+    "isolation_db": 22.932,
+    "return_loss_db": 27.211,
+    "through_loss_db": 0.323
+   },
+   "5.65": {
+    "coupling_db": 18.29,
+    "directivity_db": 4.573,
+    "isolation_db": 22.864,
+    "return_loss_db": 27.25,
+    "through_loss_db": 0.323
+   },
+   "5.70": {
+    "coupling_db": 18.31,
+    "directivity_db": 4.486,
+    "isolation_db": 22.796,
+    "return_loss_db": 27.291,
+    "through_loss_db": 0.323
+   },
+   "5.75": {
+    "coupling_db": 18.331,
+    "directivity_db": 4.397,
+    "isolation_db": 22.728,
+    "return_loss_db": 27.335,
+    "through_loss_db": 0.323
+   },
+   "5.80": {
+    "coupling_db": 18.354,
+    "directivity_db": 4.307,
+    "isolation_db": 22.66,
+    "return_loss_db": 27.381,
+    "through_loss_db": 0.323
+   },
+   "5.85": {
+    "coupling_db": 18.379,
+    "directivity_db": 4.214,
+    "isolation_db": 22.593,
+    "return_loss_db": 27.43,
+    "through_loss_db": 0.323
+   },
+   "5.90": {
+    "coupling_db": 18.406,
+    "directivity_db": 4.12,
+    "isolation_db": 22.527,
+    "return_loss_db": 27.481,
+    "through_loss_db": 0.323
+   },
+   "5.95": {
+    "coupling_db": 18.436,
+    "directivity_db": 4.025,
+    "isolation_db": 22.46,
+    "return_loss_db": 27.535,
+    "through_loss_db": 0.323
+   },
+   "6.00": {
+    "coupling_db": 18.467,
+    "directivity_db": 3.927,
+    "isolation_db": 22.394,
+    "return_loss_db": 27.592,
+    "through_loss_db": 0.323
+   }
+  },
+  "worst_residual_db": {
+   "s21": 0.013,
+   "s31": 0.015,
+   "s41": 0.254
+  },
+  "z0e_ohm": 59.4655,
+  "z0o_ohm": 46.0778
+ },
  "geometry": {
   "copper_mm": 0.035,
   "er": 4.1,
@@ -231,6 +341,212 @@
    "isolation_db": 25.605,
    "return_loss_db": 29.96,
    "through_loss_lossless_db": 0.059
+  }
+ },
+ "openems_cu35": {
+  "5.40": {
+   "coupling_db": 18.009,
+   "directivity_db": 5.073,
+   "isolation_db": 23.081,
+   "return_loss_db": 26.874,
+   "through_loss_lossless_db": 0.109
+  },
+  "5.45": {
+   "coupling_db": 18.02,
+   "directivity_db": 4.974,
+   "isolation_db": 22.995,
+   "return_loss_db": 26.904,
+   "through_loss_lossless_db": 0.109
+  },
+  "5.50": {
+   "coupling_db": 18.032,
+   "directivity_db": 4.876,
+   "isolation_db": 22.908,
+   "return_loss_db": 26.933,
+   "through_loss_lossless_db": 0.11
+  },
+  "5.55": {
+   "coupling_db": 18.047,
+   "directivity_db": 4.776,
+   "isolation_db": 22.823,
+   "return_loss_db": 26.967,
+   "through_loss_lossless_db": 0.111
+  },
+  "5.60": {
+   "coupling_db": 18.063,
+   "directivity_db": 4.676,
+   "isolation_db": 22.739,
+   "return_loss_db": 27.001,
+   "through_loss_lossless_db": 0.111
+  },
+  "5.65": {
+   "coupling_db": 18.081,
+   "directivity_db": 4.574,
+   "isolation_db": 22.656,
+   "return_loss_db": 27.039,
+   "through_loss_lossless_db": 0.112
+  },
+  "5.70": {
+   "coupling_db": 18.1,
+   "directivity_db": 4.473,
+   "isolation_db": 22.573,
+   "return_loss_db": 27.077,
+   "through_loss_lossless_db": 0.112
+  },
+  "5.75": {
+   "coupling_db": 18.123,
+   "directivity_db": 4.369,
+   "isolation_db": 22.492,
+   "return_loss_db": 27.119,
+   "through_loss_lossless_db": 0.112
+  },
+  "5.80": {
+   "coupling_db": 18.145,
+   "directivity_db": 4.265,
+   "isolation_db": 22.411,
+   "return_loss_db": 27.161,
+   "through_loss_lossless_db": 0.113
+  },
+  "5.85": {
+   "coupling_db": 18.171,
+   "directivity_db": 4.16,
+   "isolation_db": 22.331,
+   "return_loss_db": 27.207,
+   "through_loss_lossless_db": 0.113
+  },
+  "5.90": {
+   "coupling_db": 18.197,
+   "directivity_db": 4.054,
+   "isolation_db": 22.252,
+   "return_loss_db": 27.253,
+   "through_loss_lossless_db": 0.113
+  },
+  "5.95": {
+   "coupling_db": 18.227,
+   "directivity_db": 3.947,
+   "isolation_db": 22.174,
+   "return_loss_db": 27.304,
+   "through_loss_lossless_db": 0.113
+  },
+  "6.00": {
+   "coupling_db": 18.256,
+   "directivity_db": 3.839,
+   "isolation_db": 22.096,
+   "return_loss_db": 27.354,
+   "through_loss_lossless_db": 0.113
+  }
+ },
+ "openems_cu35_pour": {
+  "5.40": {
+   "coupling_db": 21.932,
+   "directivity_db": 1.023,
+   "isolation_db": 22.955,
+   "return_loss_db": 26.31,
+   "through_loss_lossless_db": 0.043
+  },
+  "5.45": {
+   "coupling_db": 22.151,
+   "directivity_db": 0.728,
+   "isolation_db": 22.879,
+   "return_loss_db": 26.349,
+   "through_loss_lossless_db": 0.042
+  },
+  "5.50": {
+   "coupling_db": 22.37,
+   "directivity_db": 0.433,
+   "isolation_db": 22.803,
+   "return_loss_db": 26.389,
+   "through_loss_lossless_db": 0.041
+  },
+  "5.55": {
+   "coupling_db": 22.606,
+   "directivity_db": 0.122,
+   "isolation_db": 22.728,
+   "return_loss_db": 26.435,
+   "through_loss_lossless_db": 0.04
+  },
+  "5.60": {
+   "coupling_db": 22.843,
+   "directivity_db": -0.189,
+   "isolation_db": 22.654,
+   "return_loss_db": 26.48,
+   "through_loss_lossless_db": 0.04
+  },
+  "5.65": {
+   "coupling_db": 23.099,
+   "directivity_db": -0.518,
+   "isolation_db": 22.581,
+   "return_loss_db": 26.532,
+   "through_loss_lossless_db": 0.039
+  },
+  "5.70": {
+   "coupling_db": 23.355,
+   "directivity_db": -0.846,
+   "isolation_db": 22.509,
+   "return_loss_db": 26.584,
+   "through_loss_lossless_db": 0.038
+  },
+  "5.75": {
+   "coupling_db": 23.632,
+   "directivity_db": -1.195,
+   "isolation_db": 22.438,
+   "return_loss_db": 26.643,
+   "through_loss_lossless_db": 0.037
+  },
+  "5.80": {
+   "coupling_db": 23.909,
+   "directivity_db": -1.543,
+   "isolation_db": 22.367,
+   "return_loss_db": 26.701,
+   "through_loss_lossless_db": 0.036
+  },
+  "5.85": {
+   "coupling_db": 24.209,
+   "directivity_db": -1.912,
+   "isolation_db": 22.297,
+   "return_loss_db": 26.766,
+   "through_loss_lossless_db": 0.036
+  },
+  "5.90": {
+   "coupling_db": 24.51,
+   "directivity_db": -2.282,
+   "isolation_db": 22.228,
+   "return_loss_db": 26.831,
+   "through_loss_lossless_db": 0.035
+  },
+  "5.95": {
+   "coupling_db": 24.835,
+   "directivity_db": -2.675,
+   "isolation_db": 22.16,
+   "return_loss_db": 26.903,
+   "through_loss_lossless_db": 0.034
+  },
+  "6.00": {
+   "coupling_db": 25.16,
+   "directivity_db": -3.069,
+   "isolation_db": 22.092,
+   "return_loss_db": 26.975,
+   "through_loss_lossless_db": 0.033
+  }
+ },
+ "openems_record_case": "cu35",
+ "record_5p8": {
+  "copper_effect_2d_db": -2.513,
+  "copper_effect_openems_db": -2.759,
+  "coupling_band_db": [
+   18.063,
+   18.197
+  ],
+  "coupling_db": 18.145,
+  "directivity_db": 4.265,
+  "pour_as_drawn_coupling_db": 23.909,
+  "pour_as_drawn_note": "openEMS with the F.Cu pour and its GND vias as drawn in the domain: the coupled port falls steeply with frequency (a resonance; the pour pieces are cut open at the domain wall, one held by a single via) while the through and isolated ports do not move; not taken as the coupling. The 2D solve with the pour along the whole length moves the coupling by pour_coupling_db. A network analyser on Z1 settles it",
+  "second_method_coupling_db": 18.621,
+  "second_method_minus_openems_db": 0.476,
+  "through_loss_lossless_db": 0.113,
+  "uncertainty_db": {
+   "mesh": 0.5,
+   "pour_one_sided": 0.272
   }
  },
  "sensitivity_5p8": {

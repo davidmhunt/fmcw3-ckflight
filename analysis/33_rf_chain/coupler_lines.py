@@ -48,6 +48,9 @@ Z0 = 50.0
 FIT_BAND_HZ = (5.0e9, 6.5e9)
 SWEEP_HZ = [5.4e9 + k * 0.05e9 for k in range(13)]     # 5.40 to 6.00 GHz, the survey band
 ANCHOR_SINGLE_OHM = 47.14  # analysis/18_impedance/data/impedance_2rx.csv z_jlc_ohm of the 0.17 mm F.Cu microstrip rows
+RECORD = "cu35"           # the openEMS case of record (coupler_sim.py, 35 um copper; controller decision of the audit)
+POUR_CASE = "cu35_pour"   # the same with the F.Cu pour and vias as drawn (reported, not taken: see record_5p8)
+MESH_DB = 0.5             # coupler.json uncertainty.mesh_spread_coupling_db_5p8 (three mesh steps of the bare case)
 
 
 # ---------------------------------------------------------------------------------------------- 2D quasi-static solve
@@ -221,8 +224,8 @@ def _nelder_mead(fun, x0, step, iters=600):
     return pts[k], vals[k]
 
 
-def fit_openems(start: dict) -> dict:
-    d = json.loads(SIM.read_text())["cases"]["bare"]
+def fit_openems(start: dict, case: str = "bare") -> dict:
+    d = json.loads(SIM.read_text())["cases"][case]
     fs = [f for f in d["f_hz"] if FIT_BAND_HZ[0] - 1 <= f <= FIT_BAND_HZ[1] + 1]
     idx = [d["f_hz"].index(f) for f in fs]
     tgt = {k: [d["db"][k][i] for i in idx] for k in ("s11", "s21", "s31", "s41")}
@@ -252,8 +255,8 @@ def fit_openems(start: dict) -> dict:
             "band_hz": list(FIT_BAND_HZ), "points": len(fs)}
 
 
-def openems_spot(f: float) -> dict:
-    d = json.loads(SIM.read_text())["cases"]["bare"]
+def openems_spot(f: float, case: str = "bare") -> dict:
+    d = json.loads(SIM.read_text())["cases"][case]
     fh = d["f_hz"]
     g = lambda k: float(np.interp(f, fh, d["db"][k]))      # noqa: E731
     return {"coupling_db": -g("s31"), "isolation_db": -g("s41"), "directivity_db": g("s31") - g("s41"),
@@ -275,6 +278,11 @@ def compute() -> dict:
     fit = fit_openems(variants["thin_nopour"])
     fit_sweep = {f"{f / 1e9:.2f}": {k: round(v, 3) for k, v in figures(fit, f).items()} for f in SWEEP_HZ}
     ems = {f"{f / 1e9:.2f}": {k: round(v, 3) for k, v in openems_spot(f).items()} for f in SWEEP_HZ}
+    # the openEMS run of record (ana-03 audit): 35 um copper; the fit gives the cascade its 4-port with phases
+    rec = fit_openems(variants["cu35_nopour"], RECORD)
+    rec_sweep = {f"{f / 1e9:.2f}": {k: round(v, 3) for k, v in figures(rec, f).items()} for f in SWEEP_HZ}
+    ems_rec = {c: {f"{f / 1e9:.2f}": {k: round(v, 3) for k, v in openems_spot(f, c).items()} for f in SWEEP_HZ}
+               for c in (RECORD, POUR_CASE)}
     c58 = lambda v: v["sweep"]["5.80"]["coupling_db"]       # noqa: E731
     base = variants["thin_nopour"]
     sens = {
@@ -294,6 +302,28 @@ def compute() -> dict:
         "variants": variants,
         "openems_bare": ems,
         "fit_openems": {**fit, "sweep": fit_sweep},
+        "openems_record_case": RECORD,
+        "openems_cu35": ems_rec[RECORD], "openems_cu35_pour": ems_rec[POUR_CASE],
+        "fit_record": {**rec, "sweep": rec_sweep},
+        "record_5p8": {
+            "coupling_db": ems_rec[RECORD]["5.80"]["coupling_db"],
+            "coupling_band_db": [min(v["coupling_db"] for k, v in ems_rec[RECORD].items() if 5.6 <= float(k) <= 5.9),
+                                 max(v["coupling_db"] for k, v in ems_rec[RECORD].items() if 5.6 <= float(k) <= 5.9)],
+            "directivity_db": ems_rec[RECORD]["5.80"]["directivity_db"],
+            "through_loss_lossless_db": ems_rec[RECORD]["5.80"]["through_loss_lossless_db"],
+            "second_method_coupling_db": variants["cu35_nopour"]["sweep"]["5.80"]["coupling_db"],
+            "second_method_minus_openems_db": round(variants["cu35_nopour"]["sweep"]["5.80"]["coupling_db"]
+                                                    - ems_rec[RECORD]["5.80"]["coupling_db"], 3),
+            "copper_effect_openems_db": round(ems_rec[RECORD]["5.80"]["coupling_db"] - ems["5.80"]["coupling_db"], 3),
+            "copper_effect_2d_db": sens["copper_coupling_db"],
+            "pour_as_drawn_coupling_db": ems_rec[POUR_CASE]["5.80"]["coupling_db"],
+            "pour_as_drawn_note": "openEMS with the F.Cu pour and its GND vias as drawn in the domain: the coupled port falls "
+                                  "steeply with frequency (a resonance; the pour pieces are cut open at the domain wall, one "
+                                  "held by a single via) while the through and isolated ports do not move; not taken as the "
+                                  "coupling. The 2D solve with the pour along the whole length moves the coupling by "
+                                  "pour_coupling_db. A network analyser on Z1 settles it",
+            "uncertainty_db": {"mesh": MESH_DB, "pour_one_sided": sens["pour_coupling_db"]},
+        },
         "sensitivity_5p8": sens,
         "compare_5p8": {
             "openems_coupling_db": ems["5.80"]["coupling_db"],
