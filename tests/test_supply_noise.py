@@ -1042,6 +1042,7 @@ def test_review_no_fact_of_the_deck_or_report_prints_a_non_zero_number_as_zero()
     figures.R.F.clear()
     figures.R.SRC.clear()
     figures.facts()                                          # raises when a V fact loses its meaning
+    figures.deep_facts()                                     # the deep dives' facts (ana-05 audit) under the same rule
     facts = dict(figures.R.F)
     used = set(re.findall(r"\{(\w+)(?:\|\w+)?\}", (FOLDER / "review.yaml").read_text())) | set(re.findall(r"\{\{fact:(\w+)\}\}", (FOLDER / "writeup.md").read_text()))
     used &= set(facts)

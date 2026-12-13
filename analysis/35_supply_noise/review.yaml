@@ -237,7 +237,7 @@ evaluations:
       - title: "Effects: margin under the reference floor"
         figure: m_effects.png
         width: 11.5
-        bullets: ["The tune line is {margin_tune_w} dB above the floor at the worst case and {margin_tune_typ} dB typical; the PA keying tone is {margin_pa_w} dB above it; the IF amplifier supply is {margin_ifamp_w} dB above it at its all-tone worst ({ifamp_in_m_w} dB in band) and the ADC supply {margin_adc_w} dB under it (a bound with no supply rejection credited): both inside the model's uncertainty, so at the floor; and the VCO supply and the mixer pull-ups are well below it."]
+        bullets: ["This is the screen; the deep dives are the record where they cover a row. The tune line moves {tune_dev_mv} mV here (index {tune_beta}) and is {margin_tune_w} dB above the floor at the worst case and {margin_tune_typ} dB typical; the PA keying tone is {margin_pa_w} dB above it; the IF amplifier supply is {margin_ifamp_w} dB above it at its all-tone worst ({ifamp_in_m_w} dB in band) and the ADC supply {margin_adc_w} dB under it (a bound with no supply rejection credited): both inside the model's uncertainty, so at the floor; and the VCO supply and the mixer pull-ups are well below it."]
         sources: "analysis/35_supply_noise/sim/compare.json (rows)"
       - title: "Effects: every level and margin"
         table: effects.csv

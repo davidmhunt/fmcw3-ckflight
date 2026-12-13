@@ -303,7 +303,8 @@ def deep_facts():
     R.V("dd_pa_unc_typ", dd, ("pa_step", "buck_loop", 0, "ratio_db"), "{:.1f}")
     R.V("dd_pa_wloop", dd, ("pa_step", "worst_with_loop"))
     R.V("dd_pa_typloop", dd, ("pa_step", "typ_with_loop"))
-    R.D("dd_pa_ltdiff", f"{abs(R.get(dd, ('pa_step', 'ltspice_vs_model_db'))):.2f}", "|LTspice FFT - the model|, dB", dd)
+    R.D("dd_pa_ltdiff", f"{max(abs(R.get(dd, ('pa_step', 'ltspice_vs_model_db'))), 0.01):.2f}",
+        "|LTspice FFT - the model| in dB, rounded up to 0.01 (a bound: the stored difference is microdecibels)", dd)
     # IF amplifier
     R.V("dd_if_typ", dd, ("ifamp", "typ"))
     R.V("dd_if_w", dd, ("ifamp", "worst"))

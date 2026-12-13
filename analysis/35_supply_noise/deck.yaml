@@ -782,8 +782,9 @@ slides:
   tag: 'Method 3: Effects'
   figure: m_effects.png
   bullets:
-  - 'The tune line is 64 dB above the floor at the worst case and 15 dB typical; the PA keying tone is 75 dB above it; the IF amplifier supply is 6 dB above it at its all-tone worst (-3.3 dB in band) and
-    the ADC supply 1.1 dB under it (a bound with no supply rejection credited): both inside the model''s uncertainty, so at the floor; and the VCO supply and the mixer pull-ups are well below it.'
+  - 'This is the screen; the deep dives are the record where they cover a row. The tune line moves 0.29 mV here (index 0.034) and is 64 dB above the floor at the worst case and 15 dB typical; the PA keying
+    tone is 75 dB above it; the IF amplifier supply is 6 dB above it at its all-tone worst (-3.3 dB in band) and the ADC supply 1.1 dB under it (a bound with no supply rejection credited): both inside the
+    model''s uncertainty, so at the floor; and the VCO supply and the mixer pull-ups are well below it.'
   sources: analysis/35_supply_noise/sim/compare.json (rows)
   width: 11.5
 - layout: table
@@ -1096,7 +1097,7 @@ slides:
   tag: 'Method 8: PA keying'
   figure: m_loadstep.png
   bullets:
-  - 'The LTspice FFT equals the model within 0.00 dB: -54.3 dBm at 63.6 kHz worst (-62.8 dBm with U22 regulated, so dropout adds 8.5 dB), -75.1 dBm typical. Analysis 31''s buck loop dips 8.0 to 13.6 dB
+  - 'The LTspice FFT equals the model within 0.01 dB: -54.3 dBm at 63.6 kHz worst (-62.8 dBm with U22 regulated, so dropout adds 8.5 dB), -75.1 dBm typical. Analysis 31''s buck loop dips 8.0 to 13.6 dB
     more per ampere than the lag: scaled, -67.1 dBm typical and -40.7 dBm worst.'
   sources: analysis/35_supply_noise/sim/deep_dives.json (pa_step); loadstep.json
   width: 12.0
@@ -1721,7 +1722,7 @@ slides:
   rows:
   - - Finding
     - 'The firmware keys the PA with the ramp (9.09 kHz); the harmonics from the 3rd on land in the IF band: -54.3 dBm at the antenna port at 63.6 kHz worst (-62.8 dBm with U22 regulated), -75.1 dBm typical.
-      The LTspice FFT agrees within 0.00 dB.'
+      The LTspice FFT agrees within 0.01 dB.'
   - - Why it matters
     - 'A stationary line at fixed beat frequencies, zero Doppler: a false target that follows the keying. Analysis 31''s buck loop could raise it by up to 13.6 dB (-40.7 dBm), a first estimate.'
   - - Result

@@ -144,7 +144,7 @@ Every model has the same command line: `--check` (compare, write nothing), `--sh
     `./run --sim-gui ltspice analysis/35_supply_noise/sim/ifsupply_v5.asc`
   Tests: `test_step2_netlist_and_asc_describe_the_same_circuit`, `test_step2_ltspice_agrees_with_the_nodal_solution`.
 - `tune_board.py`: analysis 31's 12 V circuit in LTspice per case (the deep dive section); it runs 31's committed
-  `sim/sv_board_12v.cir` with its TDK model inlined and draws no schematic of its own: view that circuit with
+  `analysis/31_power/sim/sv_board_12v.cir` with its TDK model inlined and draws no schematic of its own: view that circuit with
   `./run --sim-gui ltspice analysis/31_power/sim/sv_board_12v.asc`.
 - `effects.py`: ripple at the VCO supply through the pushing figure and at the tune line through the tuning gain to FM sidebands and the
   leakage spur in the IF band; ADC supply, mixer pull-up rail and IF amplifier supply in dBFS through ana-04's IF gain; the clock supply
