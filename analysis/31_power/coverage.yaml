@@ -120,6 +120,7 @@ rows:
     unit: deg
     digits: 0
     finding: P18
+    deep_dive: buck_loop.py      # both models typical and worst, what moves the margin, the inductor and CFF options (sim/buck_loop.json)
 
   - id: u17_switch
     what: "U17 switch node and bootstrap (C73): the on-time against the 70 ns minimum"
@@ -172,7 +173,8 @@ rows:
     limit: {data: "sim/survey.json#rows.caps_1v0.lim", type: max, kind: "the VCCINT band left after the DC worst case"}
     unit: mV
     digits: 1
-    deep_dive: survey_circuits.py
+    finding: P18                 # the worst corner is the unstable loop of u17_loop: the step oscillates
+    deep_dive: buck_loop.py
 
   - id: rail_1v0
     what: "1V0 rail: the worst supply pin (VCCINT) against its recommended range"
@@ -202,6 +204,7 @@ rows:
     unit: deg
     digits: 0
     finding: P18
+    deep_dive: buck_loop.py
 
   - id: u18_switch
     what: "U18 switch node and bootstrap (C74): the on-time against the 70 ns minimum"
@@ -253,6 +256,7 @@ rows:
     unit: mV
     digits: 1
     finding: P10
+    deep_dive: buck_loop.py      # the dip follows the loop (u18_loop); the limit is the headroom of P10
 
   - id: rail_3v8
     what: "3V8 rail: the worst supply pin against its recommended range"
@@ -281,6 +285,7 @@ rows:
     unit: deg
     digits: 0
     finding: P18
+    deep_dive: buck_loop.py
 
   - id: u19_switch
     what: "U19 switch node and bootstrap (C75): the on-time against the 70 ns minimum"
@@ -333,6 +338,7 @@ rows:
     unit: mV
     digits: 1
     finding: P19
+    deep_dive: buck_loop.py      # the dip follows the loop (u19_loop); the limit is U22's headroom (P10)
 
   - id: rail_5v6
     what: "5V6 rail: U22's input against its operating range"
@@ -517,7 +523,7 @@ rows:
     limit: {data: "sim/survey.json#rows.u25_headroom.lim", type: min, kind: "output plus dropout"}
     unit: V
     digits: 3
-    deep_dive: survey.py
+    finding: P10                 # -7 mV with the sheet's 250 mV at every load; +158 mV on the typical curve (sim/survey.json#rows.u25_headroom.margin_curve_mv)
 
   - id: caps_3v3d
     what: "3V3D capacitors (C106 and every digital part's) with U25: phase margin of the LD39200 loop"
@@ -558,7 +564,7 @@ rows:
     limit: {data: "sim/survey.json#rows.u20_headroom.lim", type: min, kind: "output plus dropout"}
     unit: V
     digits: 3
-    deep_dive: regulators.py
+    finding: P10
 
   - id: caps_3v0
     what: "3V0 output capacitor C93 with U20: phase margin of the LP5907 loop"
@@ -598,7 +604,7 @@ rows:
     limit: {data: "sim/survey.json#rows.u39_headroom.lim", type: min, kind: "output plus dropout"}
     unit: V
     digits: 3
-    deep_dive: regulators.py
+    finding: P10
 
   - id: caps_adc_3v0
     what: "Converter 3V0 capacitors (C222, C249, C24, C27, C223, C224) with U39: phase margin of the LP5907 loop"
@@ -637,7 +643,7 @@ rows:
     limit: {data: "sim/survey.json#rows.u21_headroom.lim", type: min, kind: "output plus dropout"}
     unit: V
     digits: 3
-    deep_dive: survey.py
+    finding: P10                 # +34 mV with the sheet's 600 mV maximum dropout; +509 mV on the typical figure
 
   - id: caps_10v
     what: "10V capacitors C98 and C21 with U21: phase margin of the TPS7A4901 loop"

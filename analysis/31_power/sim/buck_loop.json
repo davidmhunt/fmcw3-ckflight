@@ -1,0 +1,523 @@
+{
+ "source": "analysis/31_power/buck_loop.py (ana-01 audit, deep dive of u17_loop, u18_loop, u19_loop)",
+ "rule_deg": 45.0,
+ "kind_range": [
+  0.2,
+  0.3,
+  0.6
+ ],
+ "iout_rated_a": 2.0,
+ "vin_max_v": 12.6,
+ "bucks": {
+  "U17": {
+   "rail": "1V0",
+   "vout_v": 1.008,
+   "cout_uf": {
+    "min": 82.4659,
+    "typ": 177.7656,
+    "max": 210.808
+   },
+   "l_eq11_uh": {
+    "0.2": 2.1076,
+    "0.3": 1.4051,
+    "0.6": 0.7025
+   },
+   "fitted": {
+    "l_uh": 33.0,
+    "cff_pf": 0.0,
+    "fc_typ_hz": 13151.8219,
+    "pm_typ_avg": 21.7219,
+    "pm_typ_ridley": 34.3984,
+    "pm_worst_avg": -7.9416,
+    "worst_corner_avg": {
+     "vin": 11.4,
+     "fsw_mhz": 0.95,
+     "l_uh": 39.6,
+     "cout": "min",
+     "ks": 1.0
+    },
+    "pm_worst_ridley": 22.0763,
+    "worst_corner_ridley": {
+     "vin": 11.4,
+     "fsw_mhz": 0.95,
+     "l_uh": 39.6,
+     "cout": "min",
+     "ks": 1.0
+    },
+    "unc_typ_deg": 12.6765,
+    "unc_worst_deg": 30.0179
+   },
+   "moves": [
+    {
+     "what": "L 2.11 uH (KIND 0.2, Equation 11)",
+     "fc_hz": 13666.5413,
+     "pm_avg": 46.6989,
+     "pm_ridley": 47.6659
+    },
+    {
+     "what": "L 1.41 uH (KIND 0.3, Equation 11)",
+     "fc_hz": 13686.7635,
+     "pm_avg": 47.6295,
+     "pm_ridley": 48.2884
+    },
+    {
+     "what": "L 0.7 uH (KIND 0.6, Equation 11)",
+     "fc_hz": 13741.0325,
+     "pm_avg": 49.2813,
+     "pm_ridley": 49.5729
+    },
+    {
+     "what": "L 26.4 uH (33 uH -20 %)",
+     "fc_hz": 13306.8516,
+     "pm_avg": 26.6744,
+     "pm_ridley": 37.0626
+    },
+    {
+     "what": "L 39.6 uH (33 uH +20 %)",
+     "fc_hz": 12979.3733,
+     "pm_avg": 16.9774,
+     "pm_ridley": 31.8383
+    },
+    {
+     "what": "COUT min (82 uF)",
+     "fc_hz": 21547.1853,
+     "pm_avg": 16.826,
+     "pm_ridley": 36.4208
+    },
+    {
+     "what": "COUT max (211 uF)",
+     "fc_hz": 11839.1063,
+     "pm_avg": 21.8737,
+     "pm_ridley": 33.3449
+    },
+    {
+     "what": "KS 0.5 (slope ramp, assumed)",
+     "fc_hz": 13458.2659,
+     "pm_avg": 29.9234,
+     "pm_ridley": 38.6825
+    },
+    {
+     "what": "KS 1 (slope ramp, assumed)",
+     "fc_hz": 12808.6386,
+     "pm_avg": 14.188,
+     "pm_ridley": 30.3491
+    }
+   ],
+   "options": {
+    "inductor": {
+     "l_uh": 2.2,
+     "cff_pf": 0.0,
+     "fc_typ_hz": 13764.4266,
+     "pm_typ_avg": 46.7413,
+     "pm_typ_ridley": 47.5998,
+     "pm_worst_avg": 42.7924,
+     "worst_corner_avg": {
+      "vin": 11.4,
+      "fsw_mhz": 0.95,
+      "l_uh": 2.64,
+      "cout": "max",
+      "ks": 1.0
+     },
+     "pm_worst_ridley": 44.4482,
+     "worst_corner_ridley": {
+      "vin": 11.4,
+      "fsw_mhz": 0.95,
+      "l_uh": 2.64,
+      "cout": "max",
+      "ks": 1.0
+     },
+     "what": "L5 2.2 uH (APS0650, Equation 11 at KIND 0.3 gives 1.41 uH)",
+     "l_eq11_uh": 1.4051
+    },
+    "cff": {
+     "l_uh": 33.0,
+     "cff_pf": 220.0,
+     "fc_typ_hz": 15847.8574,
+     "pm_typ_avg": 35.5266,
+     "pm_typ_ridley": 50.5845,
+     "pm_worst_avg": -1.3685,
+     "worst_corner_avg": {
+      "vin": 11.4,
+      "fsw_mhz": 0.95,
+      "l_uh": 39.6,
+      "cout": "min",
+      "ks": 1.0
+     },
+     "pm_worst_ridley": 31.5325,
+     "worst_corner_ridley": {
+      "vin": 11.4,
+      "fsw_mhz": 0.95,
+      "l_uh": 39.6,
+      "cout": "min",
+      "ks": 1.0
+     },
+     "what": "CFF 220 pF across R32 (33 uH kept)"
+    },
+    "both": {
+     "l_uh": 2.2,
+     "cff_pf": 150.0,
+     "fc_typ_hz": 15788.2974,
+     "pm_typ_avg": 63.728,
+     "pm_typ_ridley": 64.7595,
+     "pm_worst_avg": 58.5037,
+     "worst_corner_avg": {
+      "vin": 11.4,
+      "fsw_mhz": 0.95,
+      "l_uh": 2.64,
+      "cout": "max",
+      "ks": 1.0
+     },
+     "pm_worst_ridley": 60.3987,
+     "worst_corner_ridley": {
+      "vin": 11.4,
+      "fsw_mhz": 0.95,
+      "l_uh": 2.64,
+      "cout": "max",
+      "ks": 1.0
+     },
+     "what": "2.2 uH and CFF 150 pF"
+    }
+   }
+  },
+  "U18": {
+   "rail": "3V8",
+   "vout_v": 3.8086,
+   "cout_uf": {
+    "min": 38.4788,
+    "typ": 50.2991,
+    "max": 88.0
+   },
+   "l_eq11_uh": {
+    "0.2": 6.0394,
+    "0.3": 4.0263,
+    "0.6": 2.0131
+   },
+   "fitted": {
+    "l_uh": 33.0,
+    "cff_pf": 0.0,
+    "fc_typ_hz": 12682.3549,
+    "pm_typ_avg": 22.9092,
+    "pm_typ_ridley": 34.6762,
+    "pm_worst_avg": 1.5327,
+    "worst_corner_avg": {
+     "vin": 11.4,
+     "fsw_mhz": 0.95,
+     "l_uh": 39.6,
+     "cout": "min",
+     "ks": 1.0
+    },
+    "pm_worst_ridley": 22.463,
+    "worst_corner_ridley": {
+     "vin": 11.4,
+     "fsw_mhz": 0.95,
+     "l_uh": 39.6,
+     "cout": "max",
+     "ks": 1.0
+    },
+    "unc_typ_deg": 11.767,
+    "unc_worst_deg": 20.9303
+   },
+   "moves": [
+    {
+     "what": "L 6.04 uH (KIND 0.2, Equation 11)",
+     "fc_hz": 13074.5756,
+     "pm_avg": 43.6261,
+     "pm_ridley": 45.6325
+    },
+    {
+     "what": "L 4.03 uH (KIND 0.3, Equation 11)",
+     "fc_hz": 13106.3209,
+     "pm_avg": 45.4191,
+     "pm_ridley": 46.62
+    },
+    {
+     "what": "L 2.01 uH (KIND 0.6, Equation 11)",
+     "fc_hz": 13186.5741,
+     "pm_avg": 47.6807,
+     "pm_ridley": 47.9809
+    },
+    {
+     "what": "L 26.4 uH (33 uH -20 %)",
+     "fc_hz": 12810.4923,
+     "pm_avg": 27.7303,
+     "pm_ridley": 37.2622
+    },
+    {
+     "what": "L 39.6 uH (33 uH +20 %)",
+     "fc_hz": 12536.7552,
+     "pm_avg": 18.2696,
+     "pm_ridley": 32.1878
+    },
+    {
+     "what": "COUT min (38 uF)",
+     "fc_hz": 15032.9871,
+     "pm_avg": 22.7655,
+     "pm_ridley": 36.5721
+    },
+    {
+     "what": "COUT max (88 uF)",
+     "fc_hz": 9053.9355,
+     "pm_avg": 21.6645,
+     "pm_ridley": 30.1238
+    },
+    {
+     "what": "KS 0.5 (slope ramp, assumed)",
+     "fc_hz": 12935.917,
+     "pm_avg": 30.5968,
+     "pm_ridley": 38.5471
+    },
+    {
+     "what": "KS 1 (slope ramp, assumed)",
+     "fc_hz": 12392.2841,
+     "pm_avg": 15.8021,
+     "pm_ridley": 31.0212
+    }
+   ],
+   "options": {
+    "inductor": {
+     "l_uh": 4.7,
+     "cff_pf": 0.0,
+     "fc_typ_hz": 13163.1565,
+     "pm_typ_avg": 44.8909,
+     "pm_typ_ridley": 46.2716,
+     "pm_worst_avg": 35.5088,
+     "worst_corner_avg": {
+      "vin": 11.4,
+      "fsw_mhz": 0.95,
+      "l_uh": 5.64,
+      "cout": "max",
+      "ks": 1.0
+     },
+     "pm_worst_ridley": 37.6185,
+     "worst_corner_ridley": {
+      "vin": 11.4,
+      "fsw_mhz": 0.95,
+      "l_uh": 5.64,
+      "cout": "max",
+      "ks": 1.0
+     },
+     "what": "L6 4.7 uH (APS0650, Equation 11 at KIND 0.3 gives 4.03 uH)",
+     "l_eq11_uh": 4.0263
+    },
+    "cff": {
+     "l_uh": 33.0,
+     "cff_pf": 150.0,
+     "fc_typ_hz": 20264.7324,
+     "pm_typ_avg": 64.4972,
+     "pm_typ_ridley": 83.1071,
+     "pm_worst_avg": 35.6204,
+     "worst_corner_avg": {
+      "vin": 11.4,
+      "fsw_mhz": 0.95,
+      "l_uh": 39.6,
+      "cout": "min",
+      "ks": 1.0
+     },
+     "pm_worst_ridley": 60.0189,
+     "worst_corner_ridley": {
+      "vin": 11.4,
+      "fsw_mhz": 0.95,
+      "l_uh": 39.6,
+      "cout": "max",
+      "ks": 1.0
+     },
+     "what": "CFF 150 pF across R34 (33 uH kept)"
+    },
+    "both": {
+     "l_uh": 4.7,
+     "cff_pf": 47.0,
+     "fc_typ_hz": 13847.8728,
+     "pm_typ_avg": 64.3095,
+     "pm_typ_ridley": 65.9056,
+     "pm_worst_avg": 48.8486,
+     "worst_corner_avg": {
+      "vin": 11.4,
+      "fsw_mhz": 0.95,
+      "l_uh": 5.64,
+      "cout": "max",
+      "ks": 1.0
+     },
+     "pm_worst_ridley": 51.0752,
+     "worst_corner_ridley": {
+      "vin": 11.4,
+      "fsw_mhz": 0.95,
+      "l_uh": 5.64,
+      "cout": "max",
+      "ks": 1.0
+     },
+     "what": "4.7 uH and CFF 47 pF"
+    }
+   }
+  },
+  "U19": {
+   "rail": "5V6",
+   "vout_v": 5.6,
+   "cout_uf": {
+    "min": 17.0212,
+    "typ": 22.25,
+    "max": 55.0
+   },
+   "l_eq11_uh": {
+    "0.2": 7.0707,
+    "0.3": 4.7138,
+    "0.6": 2.3569
+   },
+   "fitted": {
+    "l_uh": 33.0,
+    "cff_pf": 0.0,
+    "fc_typ_hz": 16772.5925,
+    "pm_typ_avg": 24.9253,
+    "pm_typ_ridley": 39.7662,
+    "pm_worst_avg": -0.2095,
+    "worst_corner_avg": {
+     "vin": 11.4,
+     "fsw_mhz": 0.95,
+     "l_uh": 39.6,
+     "cout": "min",
+     "ks": 1.0
+    },
+    "pm_worst_ridley": 24.6603,
+    "worst_corner_ridley": {
+     "vin": 11.4,
+     "fsw_mhz": 0.95,
+     "l_uh": 39.6,
+     "cout": "max",
+     "ks": 1.0
+    },
+    "unc_typ_deg": 14.841,
+    "unc_worst_deg": 24.8699
+   },
+   "moves": [
+    {
+     "what": "L 7.07 uH (KIND 0.2, Equation 11)",
+     "fc_hz": 17655.4371,
+     "pm_avg": 50.6764,
+     "pm_ridley": 53.2765
+    },
+    {
+     "what": "L 4.71 uH (KIND 0.3, Equation 11)",
+     "fc_hz": 17798.9444,
+     "pm_avg": 53.3109,
+     "pm_ridley": 54.5882
+    },
+    {
+     "what": "L 2.36 uH (KIND 0.6, Equation 11)",
+     "fc_hz": 17883.3156,
+     "pm_avg": 56.048,
+     "pm_ridley": 55.9996
+    },
+    {
+     "what": "L 26.4 uH (33 uH -20 %)",
+     "fc_hz": 17066.9381,
+     "pm_avg": 31.0257,
+     "pm_ridley": 43.0171
+    },
+    {
+     "what": "L 39.6 uH (33 uH +20 %)",
+     "fc_hz": 16449.7626,
+     "pm_avg": 19.2044,
+     "pm_ridley": 36.6727
+    },
+    {
+     "what": "COUT min (17 uF)",
+     "fc_hz": 20052.1129,
+     "pm_avg": 23.4987,
+     "pm_ridley": 40.87
+    },
+    {
+     "what": "COUT max (55 uF)",
+     "fc_hz": 9524.5934,
+     "pm_avg": 23.6504,
+     "pm_ridley": 32.3958
+    },
+    {
+     "what": "KS 0.5 (slope ramp, assumed)",
+     "fc_hz": 17306.9221,
+     "pm_avg": 34.5789,
+     "pm_ridley": 44.6435
+    },
+    {
+     "what": "KS 1 (slope ramp, assumed)",
+     "fc_hz": 16187.0648,
+     "pm_avg": 16.3994,
+     "pm_ridley": 35.3707
+    }
+   ],
+   "options": {
+    "inductor": {
+     "l_uh": 4.7,
+     "cff_pf": 0.0,
+     "fc_typ_hz": 17799.1976,
+     "pm_typ_avg": 53.3262,
+     "pm_typ_ridley": 54.596,
+     "pm_worst_avg": 38.3499,
+     "worst_corner_avg": {
+      "vin": 11.4,
+      "fsw_mhz": 0.95,
+      "l_uh": 5.64,
+      "cout": "max",
+      "ks": 1.0
+     },
+     "pm_worst_ridley": 40.2478,
+     "worst_corner_ridley": {
+      "vin": 11.4,
+      "fsw_mhz": 0.95,
+      "l_uh": 5.64,
+      "cout": "max",
+      "ks": 1.0
+     },
+     "what": "L7 4.7 uH (APS0650, Equation 11 at KIND 0.3 gives 4.71 uH)",
+     "l_eq11_uh": 4.7138
+    },
+    "cff": {
+     "l_uh": 33.0,
+     "cff_pf": 100.0,
+     "fc_typ_hz": 25268.4137,
+     "pm_typ_avg": 65.3013,
+     "pm_typ_ridley": 87.7597,
+     "pm_worst_avg": 34.9766,
+     "worst_corner_avg": {
+      "vin": 11.4,
+      "fsw_mhz": 0.95,
+      "l_uh": 39.6,
+      "cout": "min",
+      "ks": 1.0
+     },
+     "pm_worst_ridley": 54.3653,
+     "worst_corner_ridley": {
+      "vin": 11.4,
+      "fsw_mhz": 0.95,
+      "l_uh": 39.6,
+      "cout": "max",
+      "ks": 1.0
+     },
+     "what": "CFF 100 pF across R36 (33 uH kept)"
+    },
+    "both": {
+     "l_uh": 4.7,
+     "cff_pf": 15.0,
+     "fc_typ_hz": 17985.2235,
+     "pm_typ_avg": 62.0459,
+     "pm_typ_ridley": 63.3861,
+     "pm_worst_avg": 43.0568,
+     "worst_corner_avg": {
+      "vin": 11.4,
+      "fsw_mhz": 0.95,
+      "l_uh": 5.64,
+      "cout": "max",
+      "ks": 1.0
+     },
+     "pm_worst_ridley": 45.1515,
+     "worst_corner_ridley": {
+      "vin": 11.4,
+      "fsw_mhz": 0.95,
+      "l_uh": 5.64,
+      "cout": "max",
+      "ks": 1.0
+     },
+     "what": "4.7 uH and CFF 15 pF"
+    }
+   }
+  }
+ }
+}
