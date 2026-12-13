@@ -261,8 +261,26 @@ Convention: [`analysis/README.md`](analysis/README.md).
   `tools/cardkit/examples/{31_power,32_sequencing,33_rf_chain}/cards.yaml`.
   `./run uv run python tools/render_cards.py tools/cardkit/examples/32_sequencing/cards.yaml --check` validates (every reference
   resolves, every coverage row is on a card, flagged rows have a deep dive or finding, sheets and findings exist) and writes
-  nothing; without `--check` it writes to `reports/cards/<NN_name>/` (gitignored; `--out DIR`, `--html`, `--pptx`, `--md`,
-  `--no-pdf` select; the PDFs need LibreOffice and pandoc).
+  nothing; without `--check` it writes to `reports/cards/<NN_name>/` (gitignored; `--out DIR`, `--html`, `--pptx`, `--md`
+  select). The specification is [`docs/cardkit.md`](docs/cardkit.md); this section is the command reference.
+  *Both PDFs are required outputs*: the report PDF (pandoc + xelatex, else lualatex, set in DejaVu Sans, which has Ω µ ± ≤ ≥ → °)
+  and the deck PDF (LibreOffice). A failed PDF build prints the error and the command exits non-zero (the other outputs are still
+  written); `--no-pdf` skips both. Natively pandoc runs in the container and writes the `.tex` and the native xelatex compiles it;
+  inside the container the image needs `texlive-xetex` (added to `docker/Dockerfile`: rebuild with `docker build -t fmcw3-tools
+  docker/`, or use `./run --native`).
+  *`--check` also finds stale data and cut-off text.* It runs `tools/freshness.py` for the analysis (an analysis without
+  `freshness.yaml` gets a warning; a changed model input or a missing record is an error), checks every stored LTspice `.raw` (and
+  the `.asc` or `.cir` shown for it) against the hash of its `.cir`, and fails a figure in the analysis's `build/` that is older than
+  the `sim/*.json` it is drawn from (the message names the rebuild command; a figure outside `build/` is only warned about; file
+  dates are unreliable after a checkout, so this is a guard, not proof). `--no-freshness` skips these (synthetic fixtures). It lays
+  the deck out once in a throw-away file: text that does not fit its box, a title that fits on no line count or a table past the
+  slide is a `layout:` error; nothing is cut off with "…" (a title uses the full card title, else the `short:` one, else shrinks or
+  wraps), and a multi-panel chart gets the full slide width with the verdict on the next slide. Chart legends sit below the axes.
+  *Circuit colours come from the data*: a name that is a refdes of the board (read from the 2-RX netlist, nothing under `kicad/` is
+  written) is a blue board part; independent sources and every other element not on the board are orange assumptions;
+  behavioural, controlled and `.model`-only elements are red model elements. The diagram note is generated from those roles
+  (`--check` fails if an independent source is not an assumption, and warns about a board part that is not on the board);
+  `assumed_pat`, `board_pat` and `model_pat` stay as overrides.
   *Numbers in text come from data, never from the author's hand.* Any text field takes `{row: id.field}`, `{data: file#key:.2f}`,
   `{fact: name}` and the expression form `{expr: row(a.worst) - row(b.limit_val):.1f}`: arithmetic (`+ - * / **`, parentheses,
   `min`, `max`, `abs`, `round`) over `row(id.field)` (typ, worst, limit_val, lo, hi, margin, margin_rel, uncertainty),
@@ -270,7 +288,9 @@ Convention: [`analysis/README.md`](analysis/README.md).
   error, as is any reference that does not resolve). `--check` also reports every number followed by a unit (V, mV, A, dB, dBm,
   ms, MHz, Ω, °C, %, µF ...) that is typed rather than produced by a template, as a *typed-number warning* (also in the audit
   JSON as `typed_number_warnings`); `--strict-numbers` makes them errors. Declare a true constant (a part value, a requirement,
-  a rail name such as "12 V") in `literal: ["470 nF", ...]` on the card or at the top of the manifest; an `inputs:` entry with a
+  a requirement) in `literal: ["470 nF", ...]` on the card or at the top of the manifest, and a rail or net designator such as
+  "12 V" in the top-level `names: [...]`; `--check` warns about a literal that equals the typical or worst value of a coverage
+  row (it should be a `{row: ...}` template), a top-level literal used on one card only (move it to the card) or on none; an `inputs:` entry with a
   `sheet:` is exempt (its figure is tied to the datasheet); commands, tool launchers, netlists and file names are not scanned.
   *Decisions and proposed changes live in the findings register.* A finding in `analysis/30_requirements/findings_register.yaml`
   may carry `decision: {question, recommendation, gate}` and `proposed_change: {area, change, effect, cost, owner, gate}` (or
@@ -308,7 +328,8 @@ Convention: [`analysis/README.md`](analysis/README.md).
   limits give one line and different limits one tick per row (rows of different units are an error); `orient: v|h`,
   `style: dumbbell`, `fmt`, `value_axis`. `xy`: `series: [{x, y, label, role, style: line|marker|both|step}]` with columns of `source:`
   (CSV or JSON) or refs, or `{points: {data: <dict>, key: "regex with groups", x: 1, group: 2}, label: "f {g}"}` for keys that carry
-  coordinates; `marks: [{role: typical|worst, x: <ref>, y: <ref>|limit, label: "{x:.2f}", offset}]`. A raw file is checked
+  coordinates; `marks: [{role: typical|worst, x: <ref>, y: <ref>|limit, label: "{x:.2f}", offset}]`. A waveform `highlight` entry takes
+  `settled: <ref list>` and `unsettled_label:` to relabel a corner whose run did not settle (so it is not shown as a step deviation). A raw file is checked
   against `build/<run>/ltspice.json` (the hash of its `.cir`; a mismatch is a validation error), and a missing raw (build/ is
   gitignored) is an error that names the card's rerun command unless `samples:`/`curves:` are given. What each chart marked is
   in the audit JSON (`cards[].chart`).

@@ -200,3 +200,12 @@ end. `tools/new_analysis.py NN name` scaffolds the folder with every section com
   importance (decisions and risks first) and end on risks and actions.
 - The user may edit the built `.pptx` by hand. Before a rebuild, copy it to `reports/temp/` and
   fold the edits into the source (plain text files and generators), so the next build keeps them.
+
+## The coming format: evidence cards
+
+Analyses will move from `review.yaml` + `writeup.md` + `deck.yaml` to one `cards.yaml` per analysis, rendered by `tools/cardkit/`
+(`tools/render_cards.py`) into an HTML audit page, a deck (+PDF), a Markdown report (+PDF) and an audit JSON. Its standard is the
+evidence card: question, diagram or table, what was run, the result with its verdict arithmetic and what would change it, with every
+number taken from data and stale or cut-off output an error in `--check`. The specification is [`cardkit.md`](cardkit.md). This
+document still governs every existing deck until its analysis is migrated; the order above (purpose, survey, decisions, evidence by
+importance) is kept by the card decks as well.

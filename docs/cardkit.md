@@ -1,0 +1,205 @@
+# Cardkit: the evidence-card report and deck
+
+`tools/cardkit/` renders one declarative manifest per analysis, `cards.yaml`, into four outputs: an HTML audit page, a PowerPoint
+deck (and its PDF), a Markdown report (and its PDF) and an audit JSON. It is the coming report format. The older flow
+(`review.yaml`, `writeup.md`, `deck.yaml`, `tools/deckkit.py`, `tools/build_report.py`) still builds the existing decks and is not
+changed by it; analyses move over one at a time (see section 9). The command reference is in `MANUAL.md` ("Evidence cards"); this
+document is the specification. The tests are `tests/test_cardkit.py`.
+
+## 1. Design goals
+
+1. **One source of truth per analysis.** An analysis authors its engineering outputs (`coverage.yaml`, `sim/*.json`, `.cir`, `.asc`,
+   `.raw`, a thin plot-only `plots.py` where a chart needs more than the built-in kinds) and **one** manifest, `cards.yaml`. No
+   second hand-written report or deck source.
+2. **Four outputs from the same manifest.**
+   - *HTML audit page* (`<name>.html`): sidebar navigation with status dots, refdes and keyword search, status and "flagged only"
+     filters, datasheet citations that open at the page (`datasheets/manifest.yaml`, `#page=N`), copy buttons on rerun commands,
+     collapsible corner tables and netlists, print CSS.
+   - *PowerPoint deck* (`<name>.pptx`, and `<name>_ppt.pdf` exported by LibreOffice) on `reports/templates/CPSL@Duke_Template.pptx`
+     through `tools/deck_template.py`: title, scope and system context, survey overview, decisions, budget tables, two slides per
+     card (what was checked; result and verdict), proposed changes, conclusions.
+   - *Markdown report* (`<name>.md`, and `<name>.pdf`): scope, decisions, proposed changes, survey table, one section per card
+     with the verdict arithmetic, budget and corner tables, datasheet references, findings and rerun commands.
+   - *Audit JSON* (`<name>.audit.json`): every covered row with values, margin, status and flags, every card, each chart's marked
+     values, the decisions and changes, the validation errors and the typed-number warnings, so an agent can audit an analysis
+     in one read.
+3. **No subsystem knowledge in the kit.** Circuits (`asc`), equations (`formula`), KiCad crops (`kicad`), pictures (`image`) and
+   tables (`table`) are visuals; charts are drawn from data. The three examples (power, sequencing, RF chain) use no custom Python.
+4. **Numbers come from data, never from the author's hand** (section 5), and **what is stale or cut off is an error**, not a quiet
+   defect in the output (sections 6 and 7).
+
+## 2. Layout
+
+| Path | Responsibility |
+|---|---|
+| `tools/render_cards.py` | The command; `tools/cardkit/cli.py` holds the flags, the PDF builds and the exit code. |
+| `tools/cardkit/schema.py` | Loads `cards.yaml` and the analysis's `coverage.yaml` (`tools/coverage.py`), resolves the templates, the datasheets and the findings register, builds the verdict arithmetic, validates, writes the audit summary. |
+| `tools/cardkit/expr.py`, `numbers.py` | The whitelisted `{expr:}` evaluator; the typed-number rule and the `literal:` warnings. |
+| `tools/cardkit/charts.py`, `ltraw.py` | Built-in charts (waveform, bars, bode, xy); the binary LTspice `.raw` reader and the hash check against the `.cir`. |
+| `tools/cardkit/visuals.py`, `board.py` | `.asc` circuit drawing with roles from the data; the refdes of the board, read headless. |
+| `tools/cardkit/checks.py` | The stale-data checks (freshness record, `.raw` against `.cir`, figure age). |
+| `tools/cardkit/render_html.py`, `render_pptx.py`, `render_md.py` | The three renderers. |
+| `tools/cardkit/examples/{31_power,32_sequencing,33_rf_chain}/cards.yaml` | Slices of three analyses; the test fixtures. |
+
+## 3. `cards.yaml`
+
+```yaml
+analysis: analysis/NN_name            # default: the folder of cards.yaml
+title: "Human-readable title"
+subtitle: "Prepared by: David Hunt"
+slice_only: false                     # false: every coverage.yaml row must be on a card
+corners_source: "sim/survey.json#corners"
+board: kicad                          # project whose refdes colour the circuits (default kicad/)
+names: ["12 V", "5 V"]                # rail / net designators written with a unit (not results)
+literal: ["24.4 dBm"]                 # constants used by several cards (part values, requirements)
+summary: "..."
+context: {in_scope, out_of_scope, conditions: [...], system_figure, system_caption}
+decisions: [P3, {findings: [P24, P32]}, P26]      # ids of findings that carry a `decision:`
+proposed_changes: [P3, P24]                       # likewise, `proposed_change:`
+short_labels: {row_id: "Short label"}
+groups: [{name, outside, rows: [...]}]            # the overview map (derived from the cards when omitted)
+cards:
+  - id: card_id
+    short: "Short label"              # the slide title falls back to it
+    kind: survey | deep_dive | table
+    title: "Full card title"
+    literal: ["10 µF"]                # constants used on this card only
+    outside: false
+    rows: [row ids]                   # survey / table
+    raised_by: [row ids]              # deep_dive
+    question: "..."
+    visual:  {type: asc | formula | kicad | image | table, ...}
+    visual2: {...}                    # second stacked visual
+    visual_note: "..."
+    model: "..."
+    inputs: [{text, sheet: manifest-id, page: 18}]
+    corners: [...]
+    corner_table: {...}
+    open_tool: "./run --sim-gui ltspice analysis/NN/sim/x.asc"
+    commands: ["./run python3 analysis/NN/survey.py"]
+    netlist: sim/x.cir                # or netlists: [...]
+    result: {figure: build/x.png | chart: {...}, table: {...}, note: "..."}
+    moved: "..."                      # deep dives: how the number moved
+    dd_verdict: "..."
+    changes: "..."
+    findings: [P18]                   # merged with the rows' findings; checked against the register
+    deep: other_card_id
+    no_follow: "why no deep dive"
+conclusions: ["... {row: tx_port_power.worst} dBm ..."]
+```
+
+Visual types: `asc` (an LTspice circuit; `y_window`, `moves`, `value_subs`, `scale`, `font`, `keep_labels`, and the optional role
+overrides of section 8), `formula` (`title`, `equations`, `notes`), `kicad` / `image` (a file, with optional `board:` / `assumed:`
+name lists for the note), `table` (`csv:` or `headers:` + `rows:`, `status_col`, `max_rows`, `note`).
+
+## 4. Templates
+
+Any text field takes:
+- `{data: sim/file.json#a.b.c:.2f}`: a JSON or YAML value (a key that contains dots, such as `1.1 MHz`, is handled).
+- `{row: row_id.field:fmt}`: `typ`, `worst`, `limit`, `limit_val`, `lo`, `hi`, `margin`, `margin_rel`, `status`, `unit`, `members`, `corner`.
+- `{fact: name}`: from `build/facts.json`.
+- `{expr: row(a.worst) - row(b.limit_val):.1f}`: arithmetic over `row()`, `data()` and `fact()` with `+ - * / **`, parentheses, `min`,
+  `max`, `abs`, `round`. Nothing else evaluates (a name, an attribute or another call is an error), and a reference that does not
+  resolve is an error.
+
+## 5. The typed-number rule and the shadow-result warnings
+
+A result such as "59.2 ms" typed into prose goes stale silently when the model is rerun. `--check` therefore reports every number
+followed by a unit (V, mV, A, dB, dBm, ms, MHz, Ω, °C, % ...) that did not come from a template, as a *typed-number warning*
+(`typed_number_warnings` in the audit JSON); `--strict-numbers` makes them errors. Exempt:
+- a string listed in `literal:` (on the card, or at the top for the whole file): a true constant, a part value or a requirement;
+- a string listed in the top-level `names:`: a rail or net designator such as "12 V", which is a label and not a result;
+- an `inputs:` entry with a `sheet:` (its figure is tied to the datasheet);
+- commands, tool launchers, netlists and file names (not scanned).
+
+A `literal:` is exempt everywhere in its scope, so it is held to account (warnings, never errors):
+- a literal that is a bare number and unit equal (after formatting) to the typical or worst value of a coverage row warns: it is
+  probably a result and should be a `{row: ...}` template (a phrase such as "3 dB hybrid" is not a bare value and does not warn);
+- a top-level literal used on one card only warns: it belongs in that card's `literal:`; one used nowhere warns: delete it.
+
+Decisions and proposed changes are not retyped. A finding of `analysis/30_requirements/findings_register.yaml` may carry
+`decision: {question, recommendation, gate}` and `proposed_change: {area, change, effect, cost, owner, gate}` (or `{see: P4}`); the
+manifest lists ids, a `{findings: [..]}` group is one row for one decision that spans findings, and the register text may use the
+templates above. The register text goes through the same number rule.
+
+## 6. Charts
+
+`result.figure: build/x.png` shows an image made elsewhere; `result.chart:` is drawn by the kit into the output `fig/` folder
+(HTML, PPTX and Markdown use it like a figure) from data, so every number on it is traceable. `type: waveform` (an LTspice `.raw` or
+stored samples), `bars` (rows against their limit, or series), `bode` (an AC `.raw` or arrays; crossover, phase and gain margin are
+computed) and `xy`; `panels:` places several side by side. The full key list is in `MANUAL.md`.
+- The legend sits *below* the axes by default, so it never covers a curve (`legend_at: inside` or a matplotlib `loc` overrides).
+- A waveform highlight can say that a corner does not settle: `settled: <ref list>` and `unsettled_label:` replace the label of a
+  step whose recorded `settled` flag is false, so an oscillating corner is never labelled as a step deviation.
+- `check:` entries fail the chart when what is plotted differs from the recorded measurement.
+
+## 7. What `--check` verifies
+
+`./run uv run python tools/render_cards.py analysis/NN/cards.yaml --check [--strict-numbers] [--no-freshness]` writes nothing and exits 1
+on any error.
+
+Linkage: every `{...}` reference resolves; every `rows:` and `raised_by:` id exists in `coverage.yaml` and no row is on two survey
+cards; with `slice_only: false` every row is on a card; every flagged row has a deep dive, a finding or `no_follow`; every `sheet:`
+and finding id exists; every `.asc`, `.cir`, CSV and image file exists; every chart builds.
+
+**Stale data** (`tools/cardkit/checks.py`; skipped by `--no-freshness`, which exists for synthetic test fixtures):
+- *Freshness record.* `tools/freshness.py` compares the sha256 of the model sources listed in the analysis's `freshness.yaml` with
+  `freshness.sha256.json`. A difference, a missing record or a missing input is an error naming the rerun command. An analysis
+  without `freshness.yaml` gets a warning (nothing ties its data to its models). Content only: file dates play no part.
+- *Stored LTspice runs.* The hash recorded for a `.raw` must be that of the committed `.cir`: a mismatch is an error, a missing
+  record a warning. A circuit shown from an `.asc`, or a `.cir` shown as a netlist, is held to the same rule when a stored run of
+  that name exists under the analysis's `build/`.
+- *Figures.* A `result.figure`, a `visual: image|kicad` file or `context.system_figure` in the analysis's gitignored `build/` is
+  fresh when the freshness check passes and the file exists, and must also be no older than the `sim/*.json` it is drawn from
+  (error naming the rebuild command). A data file counts only when its content is newer too (modified or untracked in git, or
+  committed after the figure), so a cache rewritten with the same bytes does not make every figure stale. A figure outside `build/`
+  is not dated and gets a warning. Charts drawn by the kit are redrawn from the data on every render and are not dated.
+- *Not guaranteed.* File dates change on checkout and copy, so the date test is a guard against forgetting to rebuild, not proof;
+  the freshness record covers the models' inputs, not a hand edit of a `sim/*.json`; a `.raw` or figure that was never recorded
+  is only warned about.
+
+**Cut-off text and overflow.** The deck is laid out in a throw-away file (a dry layout pass) with the estimate of
+`tools/deck_template.py`; every text that does not fit its box, every title that fits on no line count and every table that runs
+past the slide is a `layout:` error. Nothing is cut off to hide a problem: no text ends in "…". A slide title is the card's full
+title if it fits on one line, else the `short:`-based title, else it shrinks (to 20 pt), else it wraps to two lines (18 or 16 pt).
+A caption or note shows whole sentences that fit, never half a sentence; wide cells wrap. A multi-panel chart (wider than about
+1.95:1) is drawn across the whole slide with the verdict on the following slide.
+
+**Colouring.** Section 8.
+
+## 8. Circuit colouring
+
+An `asc` circuit colours each element by its role, derived from the data:
+- **Blue, board part**: the element name is a refdes of the board (read headless from the 2-RX netlist,
+  `kicad-cli sch export netlist`, else the sheet files; nothing under `kicad/` is written; `board:` in the manifest names another
+  project). A subcircuit's X prefix is ignored (`XU45B` is U45B). The `;board parts:` line of the `.asc` may add names.
+- **Orange, assumption**: independent sources (`V*`, `I*`) and any other element that is not on the board.
+- **Red, model element**: behavioural and controlled sources and `.model`-only devices (`B E G F H`, `X` not on the board,
+  `D Q M J S W T`).
+
+`assumed_pat`, `board_pat` and `model_pat` (regexes on the element name) are optional per-visual overrides, in that order of
+precedence `model_pat`, `assumed_pat`, `board_pat`. The diagram note ("Blue: board parts ... Orange: assumptions ... Red: model
+elements ...") is generated from the actual roles, in the deck, the HTML and the report. `--check` fails if an independent source
+is drawn as anything but an assumption (the note would hide it), and warns when a name the `.asc` lists as a board part is not a
+refdes of the board.
+
+## 9. Outputs and the exit code
+
+Without `--check`, output goes to `reports/cards/<NN_name>/` (gitignored; never commit it) or `--out DIR`; `--html`, `--pptx`,
+`--md` select, `--stem` names the files.
+
+- **The PDFs are required outputs.** The report PDF is built by pandoc with `xelatex` (else `lualatex` when its font loader is
+  installed; never `pdflatex`, which cannot set Ω or µ) in **DejaVu Sans / DejaVu Sans Mono**, which has Ω µ ± ≤ ≥ → ° –. There is no
+  ASCII substitution. The deck PDF is exported by LibreOffice. A failed build of either prints the tool's error and the command
+  exits non-zero (the other outputs are still written); `--no-pdf` skips both.
+- *Where the engine runs.* Native: pandoc is not installed natively, so pandoc runs in the `fmcw3-tools` container
+  (`./run --docker`) and writes the `.tex`, and the native `xelatex` compiles it (two passes). In the container: pandoc and a
+  Unicode engine must both be there; the image used to lack one (pdflatex and an unusable lualatex only), and `docker/Dockerfile`
+  now installs `texlive-xetex`; an image built before that gives an error that names the fix (rebuild the image, or `./run --native`).
+- A layout problem found while rendering (the same overflow test as `--check`) makes the exit code 1 as well.
+
+## 10. Migrating an analysis
+
+Migrate one analysis at a time, 32 first, then 31, 33, 34, 35: write `cards.yaml` for the full coverage (`slice_only: false`), re-point
+its tests, and remove its old deck sources only when the user says so. Leave the models and `coverage.yaml` as they are. The old
+standard (`docs/design-review-decks.md`) governs the existing decks until then.
