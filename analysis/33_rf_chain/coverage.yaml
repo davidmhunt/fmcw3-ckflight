@@ -1,0 +1,511 @@
+# The survey of the RF-chain analysis (tools/coverage.py; the schema is `./run --native python3 tools/coverage.py --help`).
+# Stage 1 of the analysis audit of 2026-12-12 (ana-03-audit): every part, rail and net of the tx, rx1, rx2 and mixer
+# sheets, read from the netlist, in one row or excluded. The survey models are survey_cascade.py (the full-chain
+# S-parameter cascade, 5.4 to 6.0 GHz), bias_dc.py with bias_dc_sim.py (the bias networks in LTspice and by hand) and
+# coupler_lines.py (Z1 by a second method); their factors are the rows of data/corners.yaml. The older evaluations
+# (review.yaml) are named where their result is the row's.
+# A flagged row with no finding of the register names its survey model as `deep_dive` until stage 2 writes the deep dive
+# (runs/ana-03-audit/notes.md lists them).
+survey: normal
+kicad: kicad
+
+subject:
+  title: "The RF chain of the 2-RX board: the TX, RX and mixer sheets with the RF, LO, bias and supply nets of their parts"
+  parts:
+    - {sheet: "/tx/|/rx[12]/|/mixer/"}
+  nets:
+    - {sheet: "/tx/|/rx[12]/|/mixer/"}
+    - {net: "/LO|/RF[12]|/PA_EN|/MIX_ENBL|/DET_OUT|/5V|/3V0"}
+
+excluded:
+  - parts: [{sheet: "/tx/", class: "C|R|FB", on_net: "Net-\\(U1-(CP|RSET|SW1|VP)\\)|Net-\\(C10-Pad2\\)|/3V3A|/10V|Net-\\(R[56]-Pad1\\)|Net-\\(U10-VTUNE\\)"}, U7]
+    nets: [{net: "Net-\\(U1-(CP|RSET|SW1|VP)\\)|Net-\\(C10-Pad2\\)|Net-\\(R[56]-Pad1\\)|Net-\\(U10-VTUNE\\)|unconnected-\\(U1-SW2-Pad21\\)"}]
+    reason: "the PLL loop filter, charge pump, tune-line amplifier and PLL supply belong to the phase-noise analysis (ana-06)"
+
+rows:
+  # ---------------------------------------------------------------- TX path: VCO, star, pad, PA, coupler, TX port
+  - id: vco_u10
+    what: "VCO U10: output power into the star (behavioural source behind the sheet's return loss)"
+    kind: part
+    parts: [U10]
+    method: datasheet
+    evaluation: survey_cascade.py
+    result: {typ: {value: 2.0, sheet: adi-hmc431lp4-datasheet, page: 1}, worst: {value: -1.0, sheet: adi-hmc431lp4-datasheet, page: 1},
+             corner: "the sheet's minimum"}
+    unit: dBm
+    note: "no limit of its own: the levels it sets are judged at the TX port, the LO and the PLL pin"
+
+  - id: vco_supply
+    what: "VCO supply: bead FB3 and decoupling, the VCC pin's voltage"
+    kind: interface
+    parts: [FB3, C26, C28]
+    nets: ["Net-(U10-VCC)"]
+    method: simulated
+    evaluation: bias_dc.py
+    result: {typ: {data: "sim/bias_dc.json#pins.u10_vcc.typ_v"}, worst: {data: "sim/bias_dc.json#pins.u10_vcc.worst_v"},
+             corner: "rail low, bead resistance and current at their maximum"}
+    limit: {type: band, lo: {value: 2.75, sheet: adi-hmc431lp4-datasheet, page: 2}, hi: {value: 3.25, sheet: adi-hmc431lp4-datasheet, page: 2},
+            kind: "the supply range the sheet plots"}
+    unit: V
+    digits: 3
+
+  - id: splitter_star
+    what: "Star splitter R9, R11, R12 with the resistors' inductance: the split to the TX arm"
+    kind: interface
+    parts: [R9, R11, R12]
+    nets: ["Net-(U10-RFOUT)", "Net-(R11-Pad2)"]
+    method: simulated
+    evaluation: survey_cascade.py
+    result: {typ: {data: "sim/survey_cascade.json#star_5p8.typ.s21_db"}, worst: {data: "sim/survey_cascade.json#star_5p8.hi.s21_db"},
+             corner: "the highest assumed resistor inductance"}
+    limit: {data: "sim/survey_cascade.json#star_5p8.lo.s21_db", type: min, role: reference}
+    unit: dB
+    digits: 2
+    deep_dive: splitter
+    note: "reference: the same star without inductance (the stage table's figure); the match at the VCO port falls from -49 to -12 dB"
+
+  - id: pll_input
+    what: "PLL input U1 with its DC block C11 and bypass C8: the available level at RFINA"
+    kind: interface
+    parts: [U1, C11, C8]
+    nets: ["Net-(C11-Pad1)", "Net-(U1-RFINA)", "Net-(U1-RFINB)"]
+    method: simulated
+    evaluation: survey_cascade.py
+    result: {typ: {data: "sim/survey_cascade.json#summary.pll_typ_5p8_dbm"}, worst: {data: "sim/survey_cascade.json#summary.pll_low_local_min_dbm"},
+             corner: "every part low, the local temperature, the VCO and PLL reflections at their worst phases, over the band"}
+    limit: {type: band, lo: {value: -10.0, sheet: adi-adf4158-datasheet, page: 3}, hi: {value: 0.0, sheet: adi-adf4158-datasheet, page: 3},
+            kind: "the RF input sensitivity"}
+    unit: dBm
+    digits: 1
+    finding: R10
+
+  - id: pad_tx_drive
+    what: "TX pad U12 and DC block C300 into the PA: the PA input level"
+    kind: interface
+    parts: [U12, C300]
+    nets: ["Net-(U12-RF-IN)", "Net-(U12-RF-OUT)", "Net-(U14-RFIN)"]
+    method: behavioural
+    evaluation: survey_cascade.py
+    result: {typ: {data: "sim/survey_cascade.json#summary.pa_in_typ_5p8_dbm"}, worst: {data: "sim/survey_cascade.json#summary.pa_in_high_dbm"},
+             corner: "every part high, the cold ambient, the reflections at their worst phases"}
+    limit: {value: 5.0, sheet: qorvo-qpa9501-datasheet, page: 2, type: max, kind: "absolute maximum RF input"}
+    unit: dBm
+    digits: 1
+
+  - id: pa_u14
+    what: "PA U14: its output at the typical TX level against its compression point at the lowest supply (behavioural)"
+    kind: part
+    parts: [U14]
+    method: behavioural
+    evaluation: survey_cascade.py
+    result: {typ: {data: "sim/survey_cascade.json#pa_compression.vcc_typ_knee_typ.p1db_typ_dbm"},
+             worst: {data: "sim/survey_cascade.json#pa_compression.vcc_lo_knee_hi.p1db_min_dbm"},
+             corner: "the sheet's minimum compression point at the supply dip of analysis 35 and the highest knee"}
+    limit: {data: "sim/survey_cascade.json#pa_compression.pa_out_typ_max_dbm", type: min, role: reference}
+    unit: dBm
+    digits: 1
+    deep_dive: survey_cascade.py
+    note: "the reference is the PA output at the typical TX level (highest over the band); no curve against VCC is published (P12)"
+
+  - id: pa_supply
+    what: "PA supply: bead FB4, the stage feed R302, decoupling and snubber; the first-stage pin"
+    kind: interface
+    parts: [FB4, R302, C301, C302, C303, C304, R303]
+    nets: ["Net-(U14-VCC1)", "Net-(U14-VCC2)", "Net-(C304-Pad1)"]
+    method: simulated
+    evaluation: bias_dc.py
+    result: {typ: {data: "sim/bias_dc.json#pins.u14_vcc1.typ_v"}, worst: {data: "sim/bias_dc.json#pins.u14_vcc1.worst_v"},
+             corner: "rail low, the first stage at its assumed highest current"}
+    limit: {type: band, lo: {value: 3.15, sheet: qorvo-qpa9501-datasheet, page: 2}, hi: {value: 5.5, sheet: qorvo-qpa9501-datasheet, page: 2},
+            kind: "recommended operating range"}
+    unit: V
+    digits: 2
+    note: "the first stage's share of the current is a placeholder (corners.yaml pa_i_vcc1_ma); R302 dissipates 43 mW at it"
+
+  - id: pa_pin9
+    what: "PA pin 9 (third-stage supply) with C306, C307, R305 and no DC feed"
+    kind: interface
+    parts: [C306, C307, R305]
+    nets: ["Net-(C306-Pad2)", "Net-(C307-Pad1)"]
+    method: not evaluated
+    reason: "the effect of the open pin on gain and power needs a transistor-level model Qorvo does not publish; the netlist check against both evaluation boards is evaluation tx"
+    finding: R1
+
+  - id: pa_enable
+    what: "PA enable: the FPGA pin into PA_EN with the pull-down R300 and the indicator D5, R301"
+    kind: interface
+    parts: [R300, D5, R301]
+    nets: ["/PA_EN", "Net-(D5-K)"]
+    method: simulated
+    evaluation: bias_dc.py
+    result: {typ: {data: "sim/bias_dc.json#pins.pa_en.typ_v"}, worst: {data: "sim/bias_dc.json#pins.pa_en.worst_v"},
+             corner: "the FPGA's lowest output-high level"}
+    limit: {value: 1.8, sheet: qorvo-qpa9501-datasheet, page: 2, type: min, kind: "the PA enable high-state minimum"}
+    unit: V
+    digits: 2
+
+  - id: pa_detector
+    what: "PA detector output: R304, C305, R18 and the probe pad U36 to the FPGA's XADC input"
+    kind: interface
+    parts: [R304, C305, R18, U36]
+    nets: ["Net-(U14-DET)", "/DET_OUT"]
+    method: datasheet
+    evaluation: bias_dc.py
+    result: {typ: {value: 0.68, sheet: qorvo-qpa9501-datasheet, page: 2}}
+    limit: {value: 1.0, sheet: amd-ds181-artix7-datasheet, page: 1, type: max, kind: "the XADC unipolar input range"}
+    unit: V
+    digits: 2
+    out_of_range: "the sheet gives the detector voltage at 22 dBm only; the PA runs at 23 to 30 dBm"
+    finding: R17
+
+  - id: coupler_z1
+    what: "Coupler Z1: coupling by the second method with the copper thickness, against the openEMS run"
+    kind: part
+    parts: [Z1]
+    method: simulated
+    evaluation: coupler_lines.py
+    result: {typ: {data: "sim/coupler_lines.json#variants.cu35_nopour.sweep.5.80.coupling_db"},
+             worst: {data: "sim/coupler_lines.json#variants.cu35_pour.sweep.5.80.coupling_db"},
+             corner: "copper thickness and the ground pour along the whole length"}
+    limit: {data: "sim/coupler_lines.json#compare_5p8.openems_coupling_db", type: min, role: reference}
+    uncertainty: {data: "sim/coupler_lines.json#sensitivity_5p8.copper_coupling_db"}
+    unit: dB
+    digits: 1
+    finding: R6
+    note: "with zero-thickness copper the second method gives 21.1 dB against openEMS 20.9 dB; 35 um copper strengthens the coupling by 2.5 dB"
+
+  - id: z1_coupled_line
+    what: "Coupler output toward the PA and the LO pad: the board routes either side of Z1"
+    kind: net
+    nets: ["Net-(U14-RFOUT)"]
+    method: simulated
+    evaluation: survey_cascade.py
+    result: {typ: {data: "sim/survey_cascade.json#routes_5p8.Net-(U14-RFOUT).s21_db"}}
+    unit: dB
+    digits: 3
+
+  - id: r17_isolated
+    what: "Isolated-port load R17 with its assumed inductance: the change in the LO"
+    kind: interface
+    parts: [R17]
+    nets: ["Net-(R17-Pad2)"]
+    method: simulated
+    evaluation: survey_cascade.py
+    result: {typ: {data: "sim/survey_cascade.json#r17_lo_dbm.swing_db"}}
+    unit: dB
+    digits: 2
+
+  - id: tx_port_power
+    what: "TX port U15: power into a matched load against the requirement"
+    kind: part
+    parts: [U15]
+    method: simulated
+    evaluation: survey_cascade.py
+    result: {typ: {data: "sim/survey_cascade.json#summary.tx_typ_5p8_dbm"}, worst: {data: "sim/survey_cascade.json#summary.tx_low_local_min_dbm"},
+             corner: "every part low, the local temperature, the VCO and PLL reflections at their worst phases, over the band"}
+    limit: {data: "analysis/targets/default.yaml#design.tx_power_dbm.value", type: min, kind: "the requirement REQ-04"}
+    uncertainty: {data: "data/corners.yaml#factors.pa_gain_table_db.typ"}
+    unit: dBm
+    digits: 1
+    finding: R16
+    note: "typical with the PA's vendor S2P; with the table's typical gain it is 24.4 dBm (summary.tx_table_gain_typ_5p8_dbm)"
+
+  - id: tx_harmonics
+    what: "TX output route to U15: the second harmonic ceiling with no filter"
+    kind: net
+    nets: ["Net-(U15-Pad1)"]
+    method: calculated
+    evaluation: tx
+    result: {worst: {data: "tx.json#harmonics.h2.ceiling_dbc"}, corner: "the VCO's harmonic through the PA's roll-off ceiling"}
+    limit: {data: "tx.json#inputs.harmonic_limit_dbc", type: max, kind: "the harmonic level the TX analysis judges against"}
+    unit: dBc
+    digits: 1
+    finding: R9
+
+  # ---------------------------------------------------------------- LO path
+  - id: lo_pad_tx_load
+    what: "LO pad U3 after the coupled port: the LO against the load on the TX port through the coupler's directivity"
+    kind: interface
+    parts: [U3]
+    nets: ["Net-(U3-Pad2)"]
+    method: simulated
+    evaluation: survey_cascade.py
+    result: {typ: {data: "sim/survey_cascade.json#tx.lo_vs_load.vswr2_min_dbm.8"}, worst: {data: "sim/survey_cascade.json#summary.lo_open_min_dbm"},
+             corner: "an open TX port at its worst phase, typical parts"}
+    limit: {value: -10.0, sheet: adi-adl5802-datasheet, page: 3, type: min, kind: "the LO power range"}
+    unit: dBm
+    digits: 1
+    finding: R6
+    note: "typical: an antenna of VSWR two at its worst phase; the swing is up to 2.6 dB for VSWR two and -9.1 to +7.9 dB for an open port"
+
+  - id: lo_route
+    what: "LO route from the pad to the balun with the two layer-change vias"
+    kind: interface
+    parts: [F1, F2]
+    nets: ["/LO"]
+    method: simulated
+    evaluation: survey_cascade.py
+    result: {typ: {data: "sim/survey_cascade.json#routes_5p8./LO.s21_db"}}
+    unit: dB
+    digits: 2
+
+  - id: lo_balun
+    what: "LO balun U26: the LO at the mixer"
+    kind: part
+    parts: [U26]
+    method: simulated
+    evaluation: survey_cascade.py
+    result: {typ: {data: "sim/survey_cascade.json#summary.lo_typ_5p8_dbm"}, worst: {data: "sim/survey_cascade.json#summary.lo_low_local_min_dbm"},
+             corner: "every part low, the weak openEMS coupling, the local temperature, the reflections at their worst phases"}
+    limit: {value: -10.0, sheet: adi-adl5802-datasheet, page: 3, type: min, kind: "the LO power range"}
+    unit: dBm
+    digits: 1
+    finding: R6
+
+  - id: lo_into_mixer
+    what: "LO DC blocks C109, C110 and the balanced LO routes into the mixer: the highest LO"
+    kind: interface
+    parts: [C109, C110]
+    nets: ["Net-(U26-OUTP)", "Net-(U26-OUTN)", "Net-(U29-LOIP)", "Net-(U29-LOIN)"]
+    method: simulated
+    evaluation: survey_cascade.py
+    result: {typ: {data: "sim/survey_cascade.json#summary.lo_typ_max_dbm"}, worst: {data: "sim/survey_cascade.json#summary.lo_high_max_dbm"},
+             corner: "every part high, the strong coupling, the cold ambient, the reflections at their worst phases"}
+    limit: {value: 10.0, sheet: adi-adl5802-datasheet, page: 3, type: max, kind: "the LO power range"}
+    unit: dBm
+    digits: 1
+    finding: R6
+    note: "the balanced routes are about 29 ohm a leg against their 25 ohm target (analysis 18); the cascade carries them"
+
+  # ---------------------------------------------------------------- receive chains
+  - id: rx_input
+    what: "RX inputs P1, P2 with the LNA match C48, C57: the input return loss at the connector"
+    kind: interface
+    parts: [P1, P2, C48, C57]
+    nets: ["Net-(U11-RF_IN)", "Net-(U16-RF_IN)"]
+    method: behavioural
+    evaluation: survey_cascade.py
+    result: {typ: {data: "sim/survey_cascade.json#summary.rx2_rl_in_typ_min_db"}, worst: {data: "sim/survey_cascade.json#summary.rx2_rl_in_worst_db"},
+             corner: "the LNA's poorest return loss at its worst phase, chain two, over the band"}
+    limit: {value: 10.0, sheet: skyworks-sky65404-datasheet, page: 3, type: min, role: reference}
+    unit: dB
+    digits: 1
+    runnable: false
+    finding: R14
+    note: "the LNA S2P is not on file (C48 sits inside the sheet's match); reference: the LNA's typical return loss"
+
+  - id: lna
+    what: "LNAs U11, U16: the TX leakage at the placeholder isolation against the absolute maximum input"
+    kind: part
+    parts: [U11, U16]
+    method: calculated
+    evaluation: overload
+    result: {typ: {data: "overload.json#rx.rx_p1.typ.p_ant_dbm"}, worst: {data: "overload.json#rx.rx_p1.temp_high.p_ant_dbm"},
+             corner: "the highest TX power at the cold ambient"}
+    limit: {value: 1.0, sheet: skyworks-sky65404-datasheet, page: 2, type: max, kind: "absolute maximum RF input, enabled"}
+    unit: dBm
+    digits: 1
+
+  - id: lna_supply
+    what: "LNA supplies: beads FB6, FB8, inductors L2, L4 and C49, C58; the VCC pin"
+    kind: interface
+    parts: [FB6, FB8, L2, L4, C49, C58]
+    nets: ["Net-(C49-Pad1)", "Net-(C58-Pad1)", "Net-(U11-VCC)", "Net-(U16-VCC)"]
+    method: simulated
+    evaluation: bias_dc.py
+    result: {typ: {data: "sim/bias_dc.json#pins.u11_vcc.typ_v"}, worst: {data: "sim/bias_dc.json#pins.u11_vcc.worst_v"},
+             corner: "rail low, resistances and currents at their maximum"}
+    limit: {type: band, lo: {value: 2.8, sheet: skyworks-sky65404-datasheet, page: 2}, hi: {value: 5.0, sheet: skyworks-sky65404-datasheet, page: 2},
+            kind: "recommended operating range"}
+    unit: V
+    digits: 3
+    deep_dive: bias_dc.py
+
+  - id: lna_enable
+    what: "LNA enable through R22, R23: the V_ENABLE pin after the drop of its input current"
+    kind: interface
+    parts: [R22, R23]
+    nets: ["Net-(U11-V_ENABLE)", "Net-(U16-V_ENABLE)"]
+    method: simulated
+    evaluation: bias_dc.py
+    result: {typ: {data: "sim/bias_dc.json#pins.u11_ven.typ_v"}, worst: {data: "sim/bias_dc.json#pins.u11_ven.worst_v"},
+             corner: "rail low, the enable current at its maximum"}
+    limit: {type: band, lo: {value: 2.5, sheet: skyworks-sky65404-datasheet, page: 3}, hi: {value: 3.5, sheet: skyworks-sky65404-datasheet, page: 3},
+            kind: "the enable high-state range"}
+    unit: V
+    digits: 3
+    deep_dive: bias_dc.py
+
+  - id: interstage
+    what: "Interstage DC blocks C46, C55 and their routes: loss of the stand-in model"
+    kind: interface
+    parts: [C46, C55]
+    nets: ["Net-(U11-RF_OUT)", "Net-(U16-RF_OUT)", "Net-(U9-RFIN)", "Net-(U13-RFIN)"]
+    method: simulated
+    evaluation: stage_table
+    result: {typ: {data: "passives.json#checks.0.loss_db_best"}, worst: {data: "passives.json#checks.0.loss_db"}, corner: "the stand-in at its highest inductance"}
+    limit: {data: "passives.json#checks.0.assumed_loss_db", type: max, role: reference}
+    unit: dB
+    digits: 2
+    deep_dive: passives.py
+    note: "reference: the loss the dB cascade assumes; no file for the part itself"
+
+  - id: gain_block
+    what: "Gain blocks U9, U13: the isolation the receiver needs for its margin to the TX leakage"
+    kind: part
+    parts: [U9, U13]
+    method: calculated
+    evaluation: overload
+    result: {typ: {data: "overload.json#isolation.typ.at_margin_db"}, worst: {data: "overload.json#isolation.tol_high.at_margin_db"},
+             corner: "the highest TX power and receive gain at the cold ambient"}
+    limit: {data: "data/corners.yaml#factors.tx_rx_isolation_db.typ", type: max, kind: "the placeholder isolation of the target set"}
+    unit: dB
+    digits: 0
+    finding: R4
+
+  - id: gain_block_supply
+    what: "Gain-block supplies: beads FB5, FB7, chokes L1, L3 and the cold-end capacitors; the RF output pin"
+    kind: interface
+    parts: [FB5, FB7, L1, L3, C44, C53, C179, C180, C206, C213]
+    nets: ["Net-(U9-VCC)", "Net-(U13-VCC)"]
+    method: simulated
+    evaluation: bias_dc.py
+    result: {typ: {data: "sim/bias_dc.json#pins.u9_rfout.typ_v"}, worst: {data: "sim/bias_dc.json#pins.u9_rfout.worst_v"},
+             corner: "rail low, bead and choke resistance and current at their maximum"}
+    limit: {type: band, lo: {value: 3.0, sheet: ti-trf37a73-datasheet, page: 4}, hi: {value: 3.45, sheet: ti-trf37a73-datasheet, page: 4},
+            kind: "recommended operating range"}
+    unit: V
+    digits: 3
+    finding: R13
+
+  - id: rx_output
+    what: "Gain-block outputs: DC blocks C42, C52 and the routes to the RF baluns"
+    kind: interface
+    parts: [C42, C52]
+    nets: ["Net-(U9-RFOUT)", "Net-(U13-RFOUT)", "/RF1", "/RF2"]
+    method: simulated
+    evaluation: survey_cascade.py
+    result: {typ: {data: "sim/survey_cascade.json#routes_5p8./RF1.s21_db"}}
+    unit: dB
+    digits: 2
+
+  - id: rx_gain
+    what: "RF baluns U27, U28: receive gain from the connector to the mixer pins (chain one)"
+    kind: part
+    parts: [U27, U28]
+    method: simulated
+    evaluation: survey_cascade.py
+    result: {typ: {data: "sim/survey_cascade.json#summary.rx1_gain_typ_5p8_db"}, worst: {data: "sim/survey_cascade.json#summary.rx1_gain_low_min_db"},
+             corner: "every part low, the LNA's poorest match at its worst phases, over the band"}
+    limit: {data: "overload.json#rx.rx_p1.typ.g_to_mixer_pins_db", type: min, role: reference}
+    unit: dB
+    digits: 1
+    deep_dive: receive
+    note: "reference: the dB cascade's typical front-end gain; the typical ripple over the band is about one dB"
+
+  - id: mixer_rf_in
+    what: "Mixer RF DC blocks C111 to C114 and the balanced RF routes"
+    kind: interface
+    parts: [C111, C112, C113, C114]
+    nets: ["Net-(U27-OUTP)", "Net-(U27-OUTN)", "Net-(U28-OUTP)", "Net-(U28-OUTN)", "Net-(U29-RF1+)", "Net-(U29-RF1-)",
+           "Net-(U29-RF2+)", "Net-(U29-RF2-)"]
+    method: simulated
+    evaluation: survey_cascade.py
+    result: {typ: {data: "sim/survey_cascade.json#summary.rx1_gain_typ_5p8_db"}, worst: {data: "sim/survey_cascade.json#summary.rx1_gain_leg50_5p8_db"},
+             corner: "the balun legs loaded with the S3P's own reference instead of half the mixer's input"}
+    unit: dB
+    digits: 1
+    note: "no limit: the row shows how the gain depends on the balun's reference impedance, an open question (notes)"
+
+  # ---------------------------------------------------------------- mixer
+  - id: mixer_u29
+    what: "Mixer U29: noise figure of the receive chain, both sidebands (sheet figures, VSET unknown)"
+    kind: part
+    parts: [U29]
+    method: datasheet
+    evaluation: receive
+    result: {typ: {value: 14.0, sheet: adi-adl5802-datasheet, page: 4}, worst: {value: 19.2, sheet: adi-adl5802-datasheet, page: 18},
+             corner: "the highest VSET of the plotted span"}
+    unit: dB
+    finding: R12
+    note: "the mixer's own single-sideband noise figure; the chain's figure is evaluation receive"
+
+  - id: mixer_supply
+    what: "Mixer supply: bead FB13 and the decoupling of the filtered rail; the VPOS pins"
+    kind: interface
+    parts: [FB13, C108, C115, C116, C117, C118, C119, C120, C121, C122, C123, C162]
+    nets: ["/mixer/5VF"]
+    method: simulated
+    evaluation: bias_dc.py
+    result: {typ: {data: "sim/bias_dc.json#pins.mix_5vf.typ_v"}, worst: {data: "sim/bias_dc.json#pins.mix_5vf.worst_v"},
+             corner: "rail low, bead resistance and current at their maximum"}
+    limit: {type: band, lo: {value: 4.75, sheet: adi-adl5802-datasheet, page: 3}, hi: {value: 5.25, sheet: adi-adl5802-datasheet, page: 3},
+            kind: "recommended operating range"}
+    unit: V
+    digits: 3
+    finding: P14
+
+  - id: mixer_vset
+    what: "Mixer bias pin VSET with R49 and the unfitted R50 (behavioural pin model)"
+    kind: interface
+    parts: [R49, R50]
+    nets: ["Net-(U29-VSET)"]
+    method: behavioural
+    evaluation: bias_dc.py
+    result: {typ: {data: "sim/bias_dc.json#typ.nodes.u29_vset"}, worst: {data: "sim/bias_dc.json#worst.nodes.u29_vset"},
+             corner: "rail low, current at its maximum"}
+    limit: {type: band, lo: {data: "data/corners.yaml#factors.mixer_vset_v.lo"}, hi: {data: "data/corners.yaml#factors.mixer_vset_v.hi"},
+            kind: "the span the sheet plots"}
+    unit: V
+    digits: 2
+    finding: R11
+
+  - id: if_outputs
+    what: "Mixer IF outputs into the IF chain: pull-ups R51 to R54 and the outputs' DC level"
+    kind: interface
+    parts: [R51, R52, R53, R54]
+    nets: ["/mixer/IF1+", "/mixer/IF1-", "/mixer/IF2+", "/mixer/IF2-"]
+    method: simulated
+    evaluation: bias_dc.py
+    result: {typ: {data: "sim/bias_dc.json#pins.if1p.typ_v"}, worst: {data: "sim/bias_dc.json#pins.if1p.worst_v"},
+             corner: "rail low, bead resistance and current at their maximum"}
+    limit: {type: band, lo: {value: 4.75, sheet: adi-adl5802-datasheet, page: 3}, hi: {value: 5.25, sheet: adi-adl5802-datasheet, page: 3},
+            kind: "the output DC bias range"}
+    unit: V
+    digits: 2
+    finding: R8
+
+  - id: mixer_enable
+    what: "Mixer enable from the FPGA"
+    kind: net
+    nets: ["/MIX_ENBL"]
+    method: not evaluated
+    reason: "the enable level and its timing at power-up belong to the sequencing analysis (ana-02)"
+    finding: P30
+
+  # ---------------------------------------------------------------- rails
+  - id: rail_3v0
+    what: "The low rail at the VCO, LNAs and gain blocks, against the gain blocks' minimum"
+    kind: rail
+    nets: ["/3V0"]
+    method: calculated
+    evaluation: bias_dc.py
+    result: {typ: {data: "data/corners.yaml#factors.rail_3v0_v.typ"}, worst: {data: "data/corners.yaml#factors.rail_3v0_v.lo"},
+             corner: "the local worst case of analysis 31"}
+    limit: {value: 3.0, sheet: ti-trf37a73-datasheet, page: 4, type: min, kind: "recommended minimum of the gain blocks"}
+    unit: V
+    digits: 2
+    finding: P17
+
+  - id: rail_5v
+    what: "The rail at the PA and the mixer (static), against the mixer's minimum"
+    kind: rail
+    nets: ["/5V"]
+    method: calculated
+    evaluation: bias_dc.py
+    result: {typ: {data: "data/corners.yaml#factors.rail_5v_v.typ"}, worst: {data: "data/corners.yaml#factors.rail_5v_v.lo"},
+             corner: "the local worst case of analysis 31"}
+    limit: {value: 4.75, sheet: adi-adl5802-datasheet, page: 3, type: min, kind: "recommended minimum of the mixer"}
+    unit: V
+    digits: 2
+    finding: P14

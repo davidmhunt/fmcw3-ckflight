@@ -134,6 +134,7 @@ allow:
 
 evaluations:
   - key: stage_table
+    rows: [vco_u10, pad_tx_drive, interstage, rx_output, lo_route, lo_balun, tx_port_power]
     name: "Stage table"
     about: "the level at every node of the TX, LO, PLL and receive paths, typical and at the datasheet minimum and maximum, at 25 C and over the temperature range"
     question: "What level reaches each node of the TX, LO, PLL and receive paths, typical and at the datasheet minimum and maximum, against which limit?"
@@ -172,6 +173,7 @@ evaluations:
       why: "Minimum, typical and maximum against the datasheet pages and a nodal second method; tests/test_level_plan.py works the cascade, the LO and the PLL input by hand."
 
   - key: splitter
+    rows: [splitter_star, pll_input]
     name: "Splitter"
     about: "how far the unterminated PLL arm moves the TX, LO and PLL levels"
     question: "The PLL arm of the resistive splitter ends at a pin of unknown impedance: how far can that move the TX arm and the level at the PLL input?"
@@ -219,6 +221,7 @@ evaluations:
       why: "The bound against an independent nodal solve and the closed form of an ideal star; the termination divider by hand."
 
   - key: coupler
+    rows: [coupler_z1, z1_coupled_line, r17_isolated, lo_pad_tx_load]
     name: "Coupler"
     about: "the printed coupler Z1 by a field solve: coupling, directivity, through loss"
     question: "What do the printed coupler Z1 and the route to the mixer take from the PA output to the LO, and what does Z1 cost the TX power?"
@@ -269,6 +272,7 @@ evaluations:
       why: "Power conservation, the quarter-wave law against a closed form, the ideal through loss, the line loss and the route by a second method."
 
   - key: receive
+    rows: [rx_gain, mixer_u29, mixer_vset, if_outputs, gain_block_supply, mixer_rf_in]
     name: "Receive path"
     about: "gain and noise figure to the mixer output; the mixer's bias"
     question: "What gain and noise figure does the receive path have to the mixer output, and where does the mixer sit with its outputs biased through {pullup_ohm} ohm?"
@@ -309,6 +313,7 @@ evaluations:
       why: "Both-sideband noise by a direct count, the DC point by Ohm's law, the Thevenin source by hand, the mixer bounds against the sheet's curves."
 
   - key: overload
+    rows: [lna, gain_block, rx_input, lo_into_mixer]
     name: "Overload"
     about: "TX leakage against each receive stage; the antenna ports' protection"
     question: "Which receive stage compresses first on the TX leakage, what TX-to-RX isolation keeps a 3 dB margin, and what protects the antenna ports?"
@@ -347,6 +352,7 @@ evaluations:
       why: "The typical margin and isolation by hand, the worst-case 1 dB point from the curves, the LNA rule, the ESD network, the shunt options."
 
   - key: tx
+    rows: [tx_port_power, tx_harmonics, pa_u14, pa_pin9, pa_supply, pa_detector]
     name: "TX"
     about: "power at the antenna port over temperature, harmonics, the PA's supply pins"
     question: "What power reaches the TX SMA, with its uncertainty and over temperature, against the {tx_req} dBm requirement; what harmonics leave; is the PA fed as Qorvo feeds it?"
