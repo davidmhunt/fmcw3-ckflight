@@ -149,6 +149,16 @@ def rail_metrics(t, y, vnom, t_off):
     else:
         out["mono_drop_mv"] = None
     out["overshoot_pct"] = float(100.0 * (yu.max() / vf - 1.0)) if vf > 0.05 else None
+    out["t_peak_ms"] = float(tu[int(np.argmax(yu))] * 1e3) if len(yu) else None
+    # the tail (A2 of the 2026-12-13 audit): v_final is read 1 ms before the removal; a rail still rising there has not
+    # settled and v_final is a truncated transient. The slope over the last millisecond, and the value the rail is heading to
+    # by Aitken's extrapolation over the three levels 51, 26 and 1 ms before the removal (exact for one exponential; the value
+    # at the removal when the tail is not one exponential)
+    ya, yb, yc = (float(np.interp(t_off - d, t, y)) for d in (51e-3, 26e-3, 1e-3))
+    out["slope_end_mv_per_ms"] = float((yc - float(np.interp(t_off - 2e-3, t, y))) * 1e3)
+    d1, d2 = yb - ya, yc - yb
+    r = d2 / d1 if abs(d1) > 1e-9 else 0.0
+    out["v_asymptote"] = float(yc + d2 * r / (1.0 - r)) if 0.0 < r < 1.0 else yc
     dn = t >= t_off
     td, yd = t[dn], y[dn]
     t10d = cross(td, yd, 0.1 * vf, rising=False)
@@ -171,9 +181,7 @@ def pair_metrics(t, a, b, offset, t_off):
 
 def case_metrics(w, t, t_off):
     import numpy as np
-    nom = {"12V": 12.0, "5V6": 5.6, "3V8": 3.809, "1V0": 1.008, "1V8": 1.8, "3V3D": 3.3, "3V3A": 3.3, "3V0": 3.0, "3V0RF": 3.0,
-           "5V": 5.0, "5VF": 5.0, "10V": 10.0}            # the set points (powerup_sim.NOM and startup.NOM)
-    rails = {r: rail_metrics(t, w[n], nom[r], t_off) for r, n in RAIL_NODE.items()}
+    rails = {r: rail_metrics(t, w[n], NOMINAL_SET[r], t_off) for r, n in RAIL_NODE.items()}
     w = dict(w, vcm=np.maximum(w["vcma"], w["vcmb"]))
     pairs = {k: pair_metrics(t, w[a], w[b], off, t_off) for k, (a, b, off, _) in PAIRS.items()}
     return {"rails": rails, "pairs": pairs, "v10_peak_v": float(w["v10"].max()), "v3v3d_peak_v": float(w["v3v3d"].max()),
@@ -353,22 +361,52 @@ def _cols(R, fn, pick=max, wall=None):
     return out
 
 
+FIX_WORDS = {"none": "", "chosen": "with the chosen fixes", "all": "with all three fixes"}      # as built: no words
+
+
 def corner_words(tag):
+    """The words of a case tag (survey, powerup.json and port.json tags), every token of it (2026-12-13 audit A4: the
+    corner text of each row comes from this, never typed). The words are the corner table's: "0 to 70 C" the ambient case,
+    "local typical" / "local worst" the local-temperature cases (key temp), "wall switch-off" the adapter's capacitance left
+    on 12 V at a wall switch-off (key adapter), "regulators slow / fast" the LDO flag of the power corner (key tss and capk)."""
     if not tag:
         return ""
     w = []
     if tag.startswith("typ"):
         w.append("nominal parts, 25 C")
-    for tc, words in (("ambient", "0 to 70 C ambient"), ("local_typ", "local temperature typical"),
-                      ("local_worst", "local temperature worst")):
+    for tc, words in (("ambient", "0 to 70 C"), ("local_typ", "local typical"), ("local_worst", "local worst")):
         if tag.startswith(tc):
             w.append(words)
-    for key, words in (("u17s", "U17 slow"), ("u17f", "U17 fast"), ("u18s", "U18 slow"), ("u18f", "U18 fast"),
-                       ("ldos", "regulators slow"), ("ldof", "regulators fast"), ("wall", "adapter switched off at the wall"),
-                       ("_ti", "U39 TI model")):
-        if key in tag:
+    for key, words in (("supEL_", "U50 early, U51 late"), ("supLE_", "U50 late, U51 early"), ("supE_", "both supervisors early"),
+                       ("supL_", "both supervisors late")):
+        if tag.startswith(key):
             w.append(words)
+            break
+    tokens = tag.split("_")
+    for key, words in (("u17s", "U17 slow"), ("u17f", "U17 fast"), ("u18s", "U18 slow"), ("u18f", "U18 fast"),
+                       ("ldos", "regulators slow"), ("ldof", "regulators fast"), ("wall", "wall switch-off"),
+                       ("iffs", "IF at full scale"), ("ti", "U39 TI model")):
+        if key in tokens:
+            w.append(words)
+    if len(tokens) > 4 and FIX_WORDS.get(tokens[-1]):
+        w.append(FIX_WORDS[tokens[-1]])
     return ", ".join(w)
+
+
+PHASE_WORDS = {"up": "power-up", "down": "12 V removal"}
+# the state of the driver each interface row is judged in (the worse state: see the corner table, key drv and muxout)
+PAIR_ASSUME = {"d3v3d_over_3v3a": ", the FPGA's and U6's pins high (pull-ups or driven)",
+               "d3v3a_over_3v3d": ", MUXOUT at DVDD (its state before programming is not on the sheet)",
+               "d3v3d_over_5v": ", PA_EN high"}
+SIGN_LABEL = ("tolerance", "TCR", "tolerance", "TCR", "VADJ", "IADJ")
+
+
+def sign_words(signs, top, bot):
+    """The corner of an adjustable LD39200 (startup.adj_cases signs: R1 tol, R1 TCR, R2 tol, R2 TCR, VADJ, IADJ) in words."""
+    pm = lambda x: "+" if x > 0 else "-"
+    return ("%s %s1 %% TCR %s, %s %s1 %% TCR %s, VADJ %s2 %%, IADJ %s"
+            % (top, pm(signs[0]), pm(signs[1]), bot, pm(signs[2]), pm(signs[3]), pm(signs[4]),
+               "raising" if signs[5] > 0 else "lowering"))
 
 
 def build() -> dict:
@@ -398,14 +436,17 @@ def build() -> dict:
         rail_row("final_" + k, rail, "v_final", min)
     # the FPGA rails as DS181 Table 7 reads them: 1 % to 90 % of nominal
     for rail in ("1V0", "1V8", "3V3D"):
-        rail_row("t7_" + rail.lower(), rail, "ramp_01_90_nom_ms", max)
-        rows["t7_" + rail.lower()]["fast"] = _cols(R, lambda m, r=rail: m["rails"][r]["ramp_01_90_nom_ms"], min, wall=False)
-        rows["t7_" + rail.lower()]["fast"]["corner"] = corner_words(rows["t7_" + rail.lower()]["fast"].get("worst_case"))
+        c = rail_row("t7_" + rail.lower(), rail, "ramp_01_90_nom_ms", max)
+        f = rows["t7_" + rail.lower()]["fast"] = _cols(R, lambda m, r=rail: m["rails"][r]["ramp_01_90_nom_ms"], min, wall=False)
+        f["corner"] = corner_words(f.get("worst_case"))
+        for x in (c, f):          # the local-worst board beside the row, when it is further out (above the dividers' rating)
+            if (x.get("local_worst_beyond") or 0) > 1e-3:
+                x["corner"] += " (%.1f ms on the local-worst board, above the dividers' rating)" % x["local_worst"]
     # ---- every interface: the largest difference, up and down, and the time above the offset ------------------------------------
     for pid, (a, b, off, src) in PAIRS.items():
         for ph in ("up", "down"):
             c = _cols(R, lambda m, p=pid, h=ph: m["pairs"][p][h]["max_v"], max, wall=None)
-            c["corner"] = corner_words(c.get("worst_case"))
+            c["corner"] = PHASE_WORDS[ph] + ", " + corner_words(c.get("worst_case")) + PAIR_ASSUME.get(pid, "")
             if off is not None:
                 c["over_v"] = None if c.get("worst") is None else c["worst"] - off
                 ta = _cols(R, lambda m, p=pid, h=ph: m["pairs"][p][h]["t_above_ms"], max, wall=None)
@@ -417,6 +458,8 @@ def build() -> dict:
     # ---- each rail's start-up overshoot against the headroom to the lowest absolute maximum of the parts on it -------------------
     for rail, (vmax, src) in HEADROOM.items():
         c = rows["over_" + rail.lower()]
+        if c.get("worst") is not None and c["worst"] < 0.005:     # no case overshoots: the worst case is not a corner
+            c["corner"] = "every case (the largest overshoot is %.3f %%)" % c["worst"]
         c["lim"] = 100.0 * (vmax / NOMINAL[rail] - 1.0)
         c["abs_max_v"], c["abs_src"] = vmax, src
     # ---- interfaces judged by calculation from the runs ------------------------------------------------------------------------
@@ -495,7 +538,10 @@ def build() -> dict:
     pu_c, dr_c = ctl_worst("main"), ctl_worst("sweep_ctl_high")
     rows["ctl_driven"] = {"typ": -pu_c["over_v"], "worst": -dr_c["over_v"], "pullup_over_v": pu_c["over_v"], "pullup_i_ma": pu_c["i_ma"],
                           "driven_over_v": dr_c["over_v"], "driven_i_ma": dr_c["i_ma"], "driven_case": dr_c["case"],
-                          "ro_ohm": 40.0, "corner": "12 V removal, pin driven high through a 40 ohm output (assumed), " + corner_words(dr_c["case"])}
+                          "ro_ohm": 40.0, "corner": "12 V removal, pin driven high through a 40 ohm output (assumed), " + corner_words(dr_c["case"]),
+                          # the cases of the two numbers, for their traces (powerup.json sets and pins)
+                          "worst_case": dr_c["case"], "worst_set": "sweep_ctl_high", "worst_pin": dr_c["pin"],
+                          "typ_case": pu_c["case"], "typ_set": "main", "typ_pin": pu_c["pin"]}
     # ---- U25 (3V3D) ramp: the non-circular checks ----------------------------------------------------------------------------
     # (1) the digitised Figure 23 itself (not the fit): 10 % to 90 % of its own final value
     pts = [(float(r["t_us"]), float(r["vout_v"])) for r in csv.DictReader((HERE / "ld39200_fig23.csv").open())]
@@ -517,6 +563,7 @@ def build() -> dict:
     rows["u25_current"] = dict(cu, corner=corner_words(cu.get("worst_case")) + " (its own capacitance and load)",
                                isc_a=D.LD_ISC, c_max_uf=c3["max"], i_load_a=i_load, fig23=fig23,
                                fig23_slope_v_per_ms=s23 * 1e-3, fig23_i_cmax_a=s23 * c3["max"] * 1e-6 + i_load)
+    more_rows(rows, R, F, INP)
     # ---- start-up anchors -------------------------------------------------------------------------------------------------------
     anch = {}
     if A:
@@ -526,6 +573,10 @@ def build() -> dict:
                               "model31_mono_mv": max(b["%s_tss%.1f" % (ref, t)]["mono_drop_mv"] or 0 for t in D.LMR_TSS_MS),
                               "model31_over_pct": max(b["%s_tss%.1f" % (ref, t)]["overshoot_pct"] or 0 for t in D.LMR_TSS_MS)}
                         for ref in ("U17", "U18", "U19")}
+        for ref in ("U17", "U18", "U19"):
+            t_over = max(D.LMR_TSS_MS, key=lambda t: b["%s_tss%.1f" % (ref, t)]["overshoot_pct"] or 0)
+            anch["buck"][ref]["over_corner"] = ("tSS %.1f ms, the largest overshoot of analysis 31's averaged buck over tSS %s ms"
+                                               % (t_over, ", ".join("%.1f" % t for t in D.LMR_TSS_MS)))
         for ref, rail in (("U17", "1V0"), ("U18", "3V8"), ("U19", "5V6")):
             anch["buck"][ref]["tree_ramp_ms"] = {"fast": tree[rail]["fast"]["ambient"], "slow": tree[rail]["ambient"],
                                                  "typ": tree[rail]["typ"]}
@@ -566,8 +617,349 @@ def build() -> dict:
     out = {"source": "analysis/32_sequencing/survey.py (sim/survey_runs.json, sim/survey_anchors.json, sim/facts.json, "
                      "sim/uncovered.json, sim/startup.json)",
            "cases": len(R["cases"]), "rows": rows, "anchors": anch, "facts": keep,
-           "uncovered_worst": UN.get("worst", {}).get("none", {}), "corners": corner_table(R, INP, F)}
+           "uncovered_worst": UN.get("worst", {}).get("none", {}), "corners": corner_table(R, INP, F),
+           "orders": orders(rows, R, F)}
     return out
+
+
+# ---- model constants the U51 cross-check below explains (startup.LD39ADJ): the enable switch (Ron 1 ohm) into its 1 kohm load
+# scales the reference by 1000 / 1001, and the error amplifier (gm 1000 A/V) holds ADJ low by the output current over gm
+LD39ADJ_EN_SCALE = 1000.0 / 1001.0
+LD39ADJ_GM = 1000.0
+
+
+def _scan(sets: dict, fn, pick=max, sel=lambda t: True):
+    """(value, tag) of the worst of fn over the cases of a stored set (powerup.json, port.json) that sel accepts."""
+    vals = [(fn(s), t) for t, s in sets.items() if sel(t) and fn(s) is not None]
+    return pick(vals, key=lambda x: x[0]) if vals else (None, None)
+
+
+def more_rows(rows: dict, R: dict, F: dict, INP: dict) -> None:
+    """The rows whose number is a hand calculation or a result of powerup.py / port.py, each with its case and its corner in
+    words from the data (2026-12-13 audit: A2 U51, A3 U50, A4 the corner of every row, A5 USB back-power)."""
+    TM = json.loads((SIM / "timing.json").read_text())
+    # ---- U51: the lowest final 1V8 by hand (startup.adj_corners vf_min over every sign, timing.u51_margin) is the number of
+    # record; the tree's 1V8 at the removal is still rising (U23 starts after U50's delay, tau = R45 C97 is 25 ms, the run is
+    # removed at 150 ms), so its value there is a truncated transient. Its extrapolated asymptote differs from the hand value
+    # only by the model's reference scale and loop error, worked here.
+    m51, u23 = TM["u51_margin"], INP["ldo_adj"]["U23"]
+    c51 = m51["cases"]
+    hand = c51["local_typ"]["vf_min_v"]
+    wc = rows["final_1v8"]["worst_case"]
+    t18 = R["cases"][wc]["rails"]["1V8"]
+    cc = u23["by_case"]["local_typ"]["vf_min"]
+    ref_part = cc["vref"] * (1 + cc["r1"] / cc["r2"])
+    off_ref = ref_part * (1 - LD39ADJ_EN_SCALE)
+    off_gm = R["loads_a"]["1V8"] / LD39ADJ_GM * (1 + cc["r1"] / cc["r2"])
+    rows["u51_release"] = {
+        "typ": F["v1v8_final_typ_v"]["value"], "typ_case": "nominal parts, 25 C, IADJ 0",
+        "ambient": c51["ambient"]["vf_min_v"], "local_typ": hand, "local_worst": c51["local_worst"]["vf_min_v"],
+        "worst": hand, "worst_temp": "local_typ", "lim": m51["release_max_v"],
+        "margin_mv": c51["local_typ"]["margin_mv"], "margin_no_iadj_mv": c51["local_typ"]["margin_no_iadj_mv"],
+        "corner": (sign_words(c51["local_typ"]["signs"], "R45", "R46") + ", dividers hot at the local typical temperature "
+                   "(local worst, above rating: %+.1f mV)" % c51["local_worst"]["margin_mv"]),
+        "tree": {"case": wc, "corner": corner_words(wc), "v_at_removal": t18["v_final"],
+                 "slope_end_mv_per_ms": t18["slope_end_mv_per_ms"], "v_asymptote": t18["v_asymptote"],
+                 "removal_minus_hand_mv": (t18["v_final"] - hand) * 1e3,
+                 "asymptote_minus_hand_mv": (t18["v_asymptote"] - hand) * 1e3,
+                 "model_ref_scale_mv": -off_ref * 1e3, "model_loop_mv": -off_gm * 1e3,
+                 "note": "the tree's 1V8 is still rising at the removal (truncated: not a steady state); its asymptote "
+                         "(Aitken over the last 50 ms) is the hand value less the model's reference scale (enable switch "
+                         "1 ohm into 1 kohm) and loop error (load over gm): the hand value is the number of record"}}
+    rows["final_1v8"]["truncated"] = bool(abs(t18["slope_end_mv_per_ms"]) > 0.05)
+    rows["final_1v8"]["note"] = ("at the removal, not settled (row u51_release: the hand value is the number of record; "
+                                 "rows.u51_release.tree explains the difference)")
+    # ---- U50: the lowest 1V0 is analysis 31's U17 set point at its lowest (VFB -1.5 %, R32 and R33 at their tolerance and TCR
+    # at each temperature case; sim/bucks.json), against the highest release level (timing.u50_release). The tree's U17 holds
+    # its nominal set point at every corner (less its 50 mohm source drop): the set point is varied here, not in the runs.
+    B = json.loads((ROOT / "analysis" / "31_power" / "sim" / "bucks.json").read_text())
+    b10 = B["rails"]["1V0"]["by_case"]
+    vfb = B["lmr"]["vfb"]
+    rows["u50_release"] = {
+        "typ": b10["typ"]["vout_v"], "typ_case": "nominal parts, 25 C",
+        "ambient": b10["ambient"]["vout_min_v"], "local_typ": b10["local_typ"]["vout_min_v"],
+        "local_worst": b10["local_worst"]["vout_min_v"], "worst": b10["local_typ"]["vout_min_v"], "worst_temp": "local_typ",
+        "lim": TM["u50_release"]["release_max_v"], "tree_final_v": rows["final_1v0"]["worst"],
+        "corner": ("U17's lowest set point: VFB %.3f V, R32 and R33 at tolerance and TCR, local typical temperature "
+                   "(analysis 31; local worst, above rating: %.4f V)" % (vfb["min"], b10["local_worst"]["vout_min_v"])),
+        "source": "analysis/31_power/sim/bucks.json rails.1V0.by_case vout_min_v; sim/timing.json u50_release"}
+    # ---- USB plugged with 12 V off: the most current VBUS can push through R82 into 3V3D (uncovered.hand usb)
+    rows["usb_backpower"] = {
+        "worst": F["usb_i_ma"]["value"], "vth_lo_v": F["usb_vth_lo_v"]["value"], "vth_hi_v": F["usb_vth_hi_v"]["value"],
+        "corner": "VBUS 5.25 V (USB 2.0 maximum), 12 V off and 3V3D at 0 V: all of R82's current into 3V3D (BCBUS7 has no "
+                  "clamp stated on the FT2232H sheet)", "source": "sim/facts.json usb_* (uncovered.hand usb)"}
+    # ---- the results of powerup.py (every case of 'main') and port.py (variant none), with the case of each
+    PU = json.loads((SIM / "powerup.json").read_text())["sets"]["main"]
+    for reg in ("U22", "U23", "U24"):
+        best = None
+        for ph in ("up", "down"):
+            v, tag = _scan(PU, lambda s, p=ph: s["adj"][reg][p]["min_v"], min)
+            if best is None or v < best[0]:
+                best = (v, tag, ph)
+        rows["adj_" + reg.lower()] = {"worst": best[0], "worst_case": best[1], "phase": best[2],
+                                      "corner": PHASE_WORDS[best[2]] + ", " + corner_words(best[1])}
+    v, tag = _scan(PU, lambda s: s["vcco_minus_vccaux_max_v"], max, lambda t: t.endswith("_none"))
+    rows["vcco_vccaux"] = {"worst": v, "worst_case": tag, "corner": corner_words(tag)}
+    PT = json.loads((SIM / "port.json").read_text())["sets"]["none"]
+    import port as PRT
+    main_none = PRT.main_cases({"none": PT}, "none")
+    for grp, ph in (("analog", "up"), ("clock", "down"), ("control", "down")):
+        best = None
+        for t, s_ in main_none.items():
+            for n in PRT.PIN_GROUPS[grp]:
+                if best is None or s_[ph][n]["over_v"] > best[0]:
+                    best = (s_[ph][n]["over_v"], t, n)
+        rows["port_%s_%s" % (grp, ph)] = {"worst": -best[0], "over_v": best[0], "worst_case": best[1], "pin": best[2],
+                                          "corner": "%s, %s, pin %s" % (PHASE_WORDS[ph], corner_words(best[1]), best[2].upper())}
+    # the flash: 3V3D's slowest ramp of the corner set (powerup.py, as built) plus the flash's tVSL
+    import verdicts as V
+    v, tag = _scan(PU, lambda s: V.case_row(s)["ramp_ms"]["3V3D"], max, lambda t: t.endswith("_none"))
+    rows["flash"] = {"worst": F["flash_ready_ms"]["value"], "ramp_3v3d_ms": v, "worst_case": tag,
+                     "corner": "3V3D's slowest ramp (%s) plus the flash's tVSL (20 us, p62)" % corner_words(tag)}
+
+
+# ---- the order each part asks for between its rails (2026-12-13 audit A1: the 2-RX table that replaces the 1-RX sequence.csv
+# of sequence.py, which stays in this folder only as the record of analysis/15_rx1_powerup)
+FPGA_ORDER = [  # (id, direction, earlier rail, later rail): DS181 p.8 recommends VCCINT, VCCBRAM, VCCAUX, VCCO and the reverse
+    ("on_1v0_1v8", "on", "1V0", "1V8"), ("on_1v8_3v3d", "on", "1V8", "3V3D"), ("on_1v0_3v3d", "on", "1V0", "3V3D"),
+    ("off_3v3d_1v8", "off", "3V3D", "1V8"), ("off_1v8_1v0", "off", "1V8", "1V0"), ("off_3v3d_1v0", "off", "3V3D", "1V0")]
+ENFORCED = {
+    "on_1v0_1v8": "U50 (TPS3808G09 on 1V0) holds U23's EN low through its RESET until 1V0 is up and its delay has run (design)",
+    "on_1v8_3v3d": "U23's PG and U51 (TPS3808G18 on 1V8) hold U25's EN low until 1V8 is up and U51's delay has run (design)",
+    "on_1v0_3v3d": "U50, U23 and U51 in series (design)",
+    "off_3v3d_1v8": "nothing: after 12 V is removed each rail falls with its own load and capacitance (timing)",
+    "off_1v8_1v0": "nothing (timing)", "off_3v3d_1v0": "nothing (timing)"}
+
+
+def orders(rows: dict, R: dict, F: dict) -> list:
+    """One record per ordering rule of the FPGA (DS181 p.8), the LTC2292 (p.2, inputs and OVDD against VDD) and the ADF4158
+    (p.7), with its margin over the survey cases and its verdict. FPGA rows: the later rail's 90 % time (of nominal) minus the
+    earlier's at power-up, the earlier-off rail's fall to 10 % minus the later-off rail's at removal (positive: in order).
+    The pin rules are the survey rows' own numbers (the `row` each one is judged on), so the two cannot disagree."""
+    out = []
+    for oid, d, a, b in FPGA_ORDER:
+        if d == "on":
+            fn = lambda m, a=a, b=b: (None if m["rails"][a]["t90_nom_ms"] is None or m["rails"][b]["t90_nom_ms"] is None
+                                      else m["rails"][b]["t90_nom_ms"] - m["rails"][a]["t90_nom_ms"])
+            req = "%s up before %s (90 %% of nominal)" % (a, b)
+        else:   # a should fall first, b later: b's fall to 10 % minus a's
+            fn = lambda m, a=a, b=b: (None if m["rails"][a]["fall_10_ms"] is None or m["rails"][b]["fall_10_ms"] is None
+                                      else m["rails"][b]["fall_10_ms"] - m["rails"][a]["fall_10_ms"])
+            req = "%s down before %s at 12 V removal (fall to 10 %%)" % (a, b)
+        c = _cols(R, fn, min, wall=None if d == "off" else False)
+        cs = [m for m in R["cases"].values() if not m.get("u21_body") and m["temp_case"] != "local_worst"
+              and (d == "off" or not m["wall"])]
+        vals = [fn(m) for m in cs if fn(m) is not None]
+        bad = sum(1 for x in vals if x < 0)
+        out.append({"id": oid, "direction": d, "requirement": req, "source": "amd-ds181-artix7-datasheet p.8 (a recommendation)",
+                    "enforced_by": ENFORCED[oid], "unit": "ms", "margin_worst": c["worst"], "margin_typ": c["typ"],
+                    "worst_case": c["worst_case"], "corner": corner_words(c["worst_case"]), "row": None,
+                    "n_cases": len(vals), "n_wrong": bad,
+                    "verdict": "in order in every case" if bad == 0 else "wrong order in %d of %d cases" % (bad, len(vals))})
+    pins = [  # (id, requirement, source, row of coverage.yaml, worst margin, typical margin, unit, corner)
+        ("ltc_ovdd", "LTC2292 OVDD (3V3D) at most VDD (3V0) + 0.3 V", "adi-ltc2293-2292-2291-datasheet p.2 (table at OVDD = VDD)",
+         "u8_ovdd", 0.3 - rows["d3v3d_over_3v0"]["worst"], 0.3 - rows["d3v3d_over_3v0"]["typ"], rows["d3v3d_over_3v0"]["corner"]),
+        ("ltc_analog", "LTC2292 analog inputs at most VDD + 0.3 V", "adi-ltc2293-2292-2291-datasheet p.2", "i_adc_analog",
+         rows["port_analog_up"]["worst"], None, rows["port_analog_up"]["corner"]),
+        ("ltc_clock", "LTC2292 CLK and MUX at most VDD + 0.3 V", "adi-ltc2293-2292-2291-datasheet p.2", "i_adc_clock",
+         rows["port_clock_down"]["worst"], None, rows["port_clock_down"]["corner"]),
+        ("ltc_control", "LTC2292 OE and SHDN at most VDD + 0.3 V", "adi-ltc2293-2292-2291-datasheet p.2", "i_adc_control",
+         rows["ctl_driven"]["worst"], rows["ctl_driven"]["typ"], rows["ctl_driven"]["corner"]),
+        ("adf_vp", "ADF4158 VP (5V) not below AVDD (3V3A) - 0.3 V", "adi-adf4158-datasheet p.7", "u1_vp",
+         0.3 - rows["d3v3a_over_5v"]["worst"], 0.3 - rows["d3v3a_over_5v"]["typ"], rows["d3v3a_over_5v"]["corner"]),
+        ("adf_io", "ADF4158 digital inputs at most its supply (3V3A) + 0.3 V", "adi-adf4158-datasheet p.7", "i_fpga_adf",
+         0.3 - rows["d3v3d_over_3v3a_down"]["worst"], 0.3 - rows["d3v3d_over_3v3a_down"]["typ"],
+         rows["d3v3d_over_3v3a_down"]["corner"]),
+        ("fpga_vcco_vccaux", "Artix-7 VCCO - VCCAUX at most 2.625 V", "amd-ds181-artix7-datasheet p.8 (a lifetime requirement)",
+         "u30_vcco_vccaux", 2.625 - rows["vcco_vccaux"]["worst"], None, rows["vcco_vccaux"]["corner"]),
+    ]
+    for oid, req, src, row, mw, mt, corner in pins:
+        out.append({"id": oid, "direction": "pins", "requirement": req, "source": src, "enforced_by": "see row " + row,
+                    "unit": "V", "margin_worst": mw, "margin_typ": mt, "worst_case": None, "corner": corner, "row": row,
+                    "verdict": "inside" if mw >= 0 else "over by %.2f V" % -mw})
+    return out
+
+
+# ================================================================================================== the rows' traces (A7)
+TRACES = SIM / "survey_traces.json"
+TRACE_N = 600                 # samples per window at most: the simulator's own points when fewer, else a uniform grid
+
+
+def _trace_keys() -> dict:
+    """{survey key (or key.fast): [coverage row ids]} for every row whose typical or worst is a waveform result of the survey
+    runs, of powerup.py or of port.py (sim/survey.json#rows.*)."""
+    import re
+    import yaml
+    cov = yaml.safe_load((HERE / "coverage.yaml").read_text())
+    out = {}
+    for r in cov["rows"]:
+        for col in ("typ", "worst"):
+            ref = ((r.get("result") or {}).get(col) or {}).get("data", "")
+            m = re.match(r"sim/survey\.json#rows\.([a-z0-9_]+?)(\.fast)?\.(typ|worst)$", ref)
+            if m and (m.group(1) in WAVE_KEYS or any(m.group(1).startswith(p) for p in RAIL_PREFIX) or _pair_of(m.group(1))):
+                out.setdefault(m.group(1) + (m.group(2) or ""), set()).add(r["id"])
+        # a row whose number is a fact of powerup.py or port.py names its survey row by its corner (rows.adj_u22.corner)
+        cref = (r.get("result") or {}).get("corner")
+        m = re.match(r"sim/survey\.json#rows\.([a-z0-9_]+)\.corner$", cref.get("data", "")) if isinstance(cref, dict) else None
+        if m and m.group(1) in WAVE_KEYS:
+            out.setdefault(m.group(1), set()).add(r["id"])
+    return {k: sorted(v) for k, v in out.items()}
+
+
+RAIL_PREFIX = ("t7_", "ramp_", "over_", "mono_", "fall_", "final_")
+WAVE_KEYS = {"v10_peak", "u25_current", "adj_u22", "adj_u23", "adj_u24", "vcco_vccaux", "port_analog_up", "port_clock_down",
+             "port_control_down", "ctl_driven"}
+
+
+def _pair_of(key):
+    for ph in ("_up", "_down", ""):
+        if key.endswith(ph) and key[: len(key) - len(ph)] in PAIRS:
+            return key[: len(key) - len(ph)], (ph[1:] or None)
+    return None
+
+
+def _window(t, y, lo, hi, extra=(), n=TRACE_N):
+    """The samples of a window: the simulator's own points when there are at most n, else a uniform grid of n; with the
+    instants of the measured values (crossings, peak) added, so the chart passes through each measured point."""
+    import numpy as np
+    m = (t >= lo) & (t <= hi)
+    raw = m.sum() <= n
+    g = t[m] if raw else np.linspace(lo, hi, n)
+    g = np.unique(np.concatenate([g, [x for x in extra if x is not None and lo <= x <= hi]]))
+    how = ("simulator points" if raw else "uniform grid of %d points" % n) + ", plus the instants of the measured values"
+    return g, {k: np.interp(g, t, v) for k, v in y.items()}, how
+
+
+def traces() -> int:
+    """sim/survey_traces.json: for every survey key a coverage row reads, the waveform of its worst case and of its typical
+    case, in a window around the feature judged, with the values measured on the full simulator output beside the samples
+    (and checked against the stored result). Cache hits only: a miss stops (it would launch LTspice)."""
+    import numpy as np
+    import powerup as PU
+    import simcache
+    SV = json.loads(OUT.read_text())
+    rows = SV["rows"]
+    Rr = json.loads(RUNS.read_text())
+    nl, inp, vcm_c, v = PU.build_inputs()
+    loads, ia, fit = PU.load_table(nl), PU.avdd_ma(), PU.P.fit_ld39200()
+    jobs_s = {j[0]: j for j in jobs(PU, inp)}
+    jobs_m = {(st, tag): p for st, tag, p, _ in PU.jobs_of()}
+
+    def sim_of(tag, st="main"):
+        if tag in jobs_s:
+            _, tc, p, x = jobs_s[tag]
+        else:
+            p, x = jobs_m[(st, tag)], inp
+        text, pins, _ = PU.netlist(p, loads, fit, x, ia, v, vcm_c)
+        if simcache.cached(text, ton_us=p["ton"]) is None:
+            raise SystemExit("cache miss for %s: run `./run --sim-batch python3 -u analysis/32_sequencing/survey.py --runs` "
+                             "(or powerup.py) first; this step never launches LTspice" % tag)
+        s = simcache.run(text, None, ton_us=p["ton"], timeout=p["timeout_s"])
+        low = {k.lower(): np.asarray(z, dtype=float) for k, z in s.items() if k not in ("log_warn", "meas")}
+        return np.abs(low["t"]), low, pins, p["t_off"] * 1e-3
+
+    out = {"source": "analysis/32_sequencing/survey.py --traces (the survey runs and powerup.py's, through simcache.py)",
+           "n_max": TRACE_N, "rows": {}, "traces": {}}
+    keys = _trace_keys()
+    for key, row_ids in sorted(keys.items()):
+        base, sub = (key[:-5], "fast") if key.endswith(".fast") else (key, None)
+        row = rows[base][sub] if sub else rows[base]
+        rec = {"survey_key": base, "column": (sub + "." if sub else "") + "worst", "coverage_rows": row_ids, "cases": {}}
+        for role in ("worst", "typ"):
+            tag = row.get(role + "_case") or (row.get("worst_case") if role == "worst" else None)
+            if not tag or tag.startswith("nominal"):
+                continue
+            t, low, pins, t_off = sim_of(tag, row.get(role + "_set", "main"))
+            names = {n: low["v(%s)" % n] for n in set(RAIL_NODE.values()) - {"v5f"} | {"vcma", "vcmb"} if "v(%s)" % n in low}
+            names["v5f"] = np.clip(low["v(v5v)"], 0.0, 5.0)
+            names["vcm"] = np.maximum(names["vcma"], names["vcmb"])
+            meas, nodes, (lo, hi) = _feature(base, t, names, low, pins, t_off, row, tag, Rr, role)
+            inst = [meas.get(k) for k in ("t01_ms", "t10_ms", "t90_final_ms", "t90_nom_ms", "t_peak_ms", "t_ms")]
+            tt, yy, how = _window(t, {n: (names[n] if n in names else low["v(%s)" % n]) for n in nodes}, lo, hi,
+                                  [None if x is None else x * 1e-3 for x in inst])
+            dt = np.diff(t[(t >= lo) & (t <= hi)]) * 1e6
+            rec["cases"][role] = {"case": tag, "corner": corner_words(tag), "nodes": nodes, "sampling": how,
+                                  "sim_dt_us": [float(dt.min()) if len(dt) else None, float(dt.max()) if len(dt) else None],
+                                  "window_ms": [lo * 1e3, hi * 1e3], "t_ms": (tt * 1e3).round(5).tolist(),
+                                  **{n: yy[n].round(5).tolist() for n in nodes}, "measured": meas}
+        out["traces"][key] = rec
+        for rid in row_ids:
+            out["rows"][rid] = key
+        print("%-26s %-48s %s" % (key, rec["cases"].get("worst", {}).get("case"), ", ".join(row_ids)), flush=True)
+    TRACES.write_text(json.dumps(out, separators=(",", ":"), sort_keys=True) + "\n")
+    print("wrote %s: %d keys; %s" % (TRACES.relative_to(ROOT), len(out["traces"]), simcache.summary()))
+    return 0
+
+
+def _feature(key, t, w, low, pins, t_off, row, tag, Rr, role="worst"):
+    """(measured values, nodes, window in s) of the feature a survey key judges, measured on the full simulator output with
+    the survey's own functions; the value the row stores for this case is checked against it."""
+    import numpy as np
+    pair = _pair_of(key)
+    if pair:
+        pid, ph = pair
+        a, b, off, _ = PAIRS[pid]
+        pm = pair_metrics(t, w[a], w[b], off, t_off)
+        if ph is None:
+            ph = row.get("phase", "up")
+        x = dict(pm[ph], offset_v=off, phase=ph, excess_v=None if off is None else pm[ph]["max_v"] - off)
+        if tag in Rr["cases"]:
+            assert abs(Rr["cases"][tag]["pairs"][pid][ph]["max_v"] - x["max_v"]) < 1e-9, (key, tag)
+        tm = x["t_ms"] * 1e-3
+        lo, hi = (0.0, t_off) if ph == "up" else (t_off, t[-1])
+        return x, [a, b], (max(lo, tm - 5e-3), min(hi, tm + 5e-3))
+    if key.startswith(RAIL_PREFIX) or key in ("v10_peak", "u25_current"):
+        rail = {"v10_peak": "10V", "u25_current": "3V3D"}.get(key) or {r.lower(): r for r in RAIL_NODE}[key.split("_", 1)[1]]
+        x = rail_metrics(t, w[RAIL_NODE[rail]], NOMINAL_SET[rail], t_off)
+        if tag in Rr["cases"]:
+            st = Rr["cases"][tag]["rails"][rail]
+            for k in ("t90_nom_ms", "t90_final_ms", "peak_v", "v_final", "fall_10_ms"):
+                assert st[k] == x[k] or abs(st[k] - x[k]) < 1e-9, (key, tag, k)
+        x = dict(x, rail=rail, nominal_v=NOMINAL_SET[rail])
+        n = [RAIL_NODE[rail]]
+        ms = lambda k: None if x[k] is None else x[k] * 1e-3
+        if key.startswith("t7_"):
+            lo, hi = ms("t01_ms"), ms("t90_nom_ms")
+        elif key.startswith(("ramp_", "mono_")) or key == "u25_current":
+            lo, hi = ms("t10_ms"), ms("t90_final_ms")
+        elif key.startswith("over_") or key == "v10_peak":
+            lo, hi = ms("t10_ms"), ms("t_peak_ms")
+            hi = min(t_off, hi + max(1e-3, hi - lo)) if hi is not None else None
+        elif key.startswith("fall_"):
+            lo, hi = t_off, t_off + (ms("fall_10_ms") or 0.0)
+        else:                                 # final_: the last 60 ms before the removal
+            lo, hi = t_off - 60e-3, t_off
+        if lo is None or hi is None:
+            lo, hi = 0.0, t_off
+        pad = max(0.1 * (hi - lo), 20e-6)
+        return x, n, (max(0.0, lo - pad), min(t[-1], hi + pad))
+    if key.startswith("adj_"):
+        reg = key[4:].upper()
+        node = "adj" + reg[1:]
+        y = low["v(%s)" % node]
+        k = int(np.argmin(y))
+        x = {"min_v": float(y[k]), "t_ms": float(t[k] * 1e3), "limit_v": -0.3, "excess_v": -0.3 - float(y[k])}
+        assert abs(x["min_v"] - row["worst"]) < 1e-6, (key, tag)
+        return x, [node, RAIL_NODE[{"U22": "5V", "U23": "1V8", "U24": "3V3A"}[reg]]], (max(0.0, t[k] - 3e-3), t[k] + 5e-3)
+    if key == "vcco_vccaux":
+        d = w["v3v3d"] - w["v1v8"]
+        k = int(np.argmax(d))
+        x = {"max_v": float(d[k]), "t_ms": float(t[k] * 1e3), "limit_v": 2.625, "excess_v": float(d[k]) - 2.625}
+        return x, ["v3v3d", "v1v8"], (max(0.0, t[k] - 5e-3), min(t[-1], t[k] + 5e-3))
+    if key.startswith("port_") or key == "ctl_driven":
+        pin = row["pin"] if key.startswith("port_") else row[role + "_pin"]
+        node = pins[pin]
+        d = low["v(%s)" % node] - (w["v3v0"] + 0.3)
+        m = (t < t_off) if key.endswith("_up") else (t >= t_off)       # ctl_driven: 12 V removal
+        k = int(np.nonzero(m)[0][np.argmax(d[m])])
+        x = {"pin": pin, "over_v": float(d[k]), "t_ms": float(t[k] * 1e3), "v_pin": float(low["v(%s)" % node][k]),
+             "v_vdd": float(w["v3v0"][k]), "limit": "VDD + 0.3 V"}
+        return x, [node, "v3v0"], (max(0.0, t[k] - 5e-3), min(t[-1], t[k] + 5e-3))
+    raise KeyError(key)
+
+
+NOMINAL_SET = {"12V": 12.0, "5V6": 5.6, "3V8": 3.809, "1V0": 1.008, "1V8": 1.8, "3V3D": 3.3, "3V3A": 3.3, "3V0": 3.0,
+               "3V0RF": 3.0, "5V": 5.0, "5VF": 5.0, "10V": 10.0}      # case_metrics' set points (powerup_sim.NOM, startup.NOM)
 
 
 def corner_table(R, INP, F) -> list:
@@ -655,6 +1047,8 @@ def main(argv=None) -> int:
         return runs(jobs_n)
     if "--anchors" in argv:
         return anchors()
+    if "--traces" in argv:
+        return traces()
     out = build()
     OUT.write_text(json.dumps(out, indent=1, sort_keys=True, default=float) + "\n")
     print("wrote %s: %d rows from %d cases" % (OUT.relative_to(ROOT), len(out["rows"]), out["cases"]))

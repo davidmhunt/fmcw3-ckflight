@@ -19,11 +19,18 @@ rail with its bead branches, every part with a pin on a rail and every signal ne
 selected from the netlist; unpowered parts' nets and AC-coupled RF paths are excluded with their reasons). The numbers are
 `sim/survey.json`, written by `survey.py` from the tree over 62 cases (56, and 6 with the U21 body-diode variant) (`sim/survey_runs.json`) and the anchors
 (`sim/survey_anchors.json`: analysis 31's buck and U21 models at start-up), with the committed results of the folder.
+Case sets: the survey rows are judged at the worst over typical, ambient and the local typical temperature; `powerup.py`,
+`options.py` and `port.py` (and the facts from them) take the dividers at the local-worst temperature, above their rating
+(`startup.HEADLINE_CASE`), and say so in their sources. The order table (`sim/survey.json#orders`) is the 2-RX one;
+`sequence.csv` and `fixes.csv` are the 1-RX order map, kept as the record of analysis 15 and read by no card.
 
 ```
 ./run --sim-batch python3 -u analysis/32_sequencing/survey.py --runs       the tree over the survey cases (cache hits where powerup.py ran them)
 ./run --sim-batch python3 -u analysis/32_sequencing/survey.py --anchors    the analysis 31 buck and U21 models at start-up
-./run --native python3 analysis/32_sequencing/survey.py                    the rows and the corner table -> sim/survey.json
+./run --native python3 analysis/32_sequencing/survey.py                    the rows, the corner table and the order table -> sim/survey.json
+./run --native python3 -u analysis/32_sequencing/survey.py --traces         the worst and typical trace of every row read from a waveform,
+                                                                             with its measured values -> sim/survey_traces.json
+                                                                             (cache only: a cache miss stops, it never starts LTspice)
 ./run --native python3 tools/coverage.py analysis/32_sequencing --check
 ./run --native python3 tools/coverage.py analysis/32_sequencing --show --flagged
 ```

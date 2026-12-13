@@ -380,12 +380,12 @@
   "value": 12.805010153159817
  },
  "hand_base_u22_c_fast_nf": {
-  "source": "sim/options.json hand base U22",
+  "source": "sim/options.json hand base U22 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "nF",
   "value": 71.91
  },
  "hand_base_u22_c_slow_nf": {
-  "source": "sim/options.json hand base U22",
+  "source": "sim/options.json hand base U22 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "nF",
   "value": 517.0000000000001
  },
@@ -400,12 +400,12 @@
   "value": 18000.0
  },
  "hand_base_u22_t90_fast_ms": {
-  "source": "sim/options.json hand base U22",
+  "source": "sim/options.json hand base U22 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 2.345702469185394
  },
  "hand_base_u22_t90_slow_ms": {
-  "source": "sim/options.json hand base U22",
+  "source": "sim/options.json hand base U22 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 27.70740893403059
  },
@@ -415,12 +415,12 @@
   "value": 18.58851992426442
  },
  "hand_base_u22_tau_fast_ms": {
-  "source": "sim/options.json hand base U22",
+  "source": "sim/options.json hand base U22 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 1.3243190093999997
  },
  "hand_base_u22_tau_slow_ms": {
-  "source": "sim/options.json hand base U22",
+  "source": "sim/options.json hand base U22 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 9.09317178
  },
@@ -430,12 +430,12 @@
   "value": 8.46
  },
  "hand_base_u23_c_fast_nf": {
-  "source": "sim/options.json hand base U23",
+  "source": "sim/options.json hand base U23 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "nF",
   "value": 145.25820000000002
  },
  "hand_base_u23_c_slow_nf": {
-  "source": "sim/options.json hand base U23",
+  "source": "sim/options.json hand base U23 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "nF",
   "value": 517.0000000000001
  },
@@ -449,13 +449,23 @@
   "unit": "ohm",
   "value": 49900.0
  },
+ "hand_base_u23_t90_fast_local_typ_ms": {
+  "source": "sim/options.json hand_by_case local_typ base U23 (case set local_typ: the dividers at their local typical temperature, inside their rating)",
+  "unit": "ms",
+  "value": 11.253691716263386
+ },
  "hand_base_u23_t90_fast_ms": {
-  "source": "sim/options.json hand base U23",
+  "source": "sim/options.json hand base U23 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 11.101150553013218
  },
+ "hand_base_u23_t90_slow_local_typ_ms": {
+  "source": "sim/options.json hand_by_case local_typ base U23 (case set local_typ: the dividers at their local typical temperature, inside their rating)",
+  "unit": "ms",
+  "value": 58.69855847732625
+ },
  "hand_base_u23_t90_slow_ms": {
-  "source": "sim/options.json hand base U23",
+  "source": "sim/options.json hand base U23 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 60.26971203861249
  },
@@ -465,12 +475,12 @@
   "value": 42.89742695892386
  },
  "hand_base_u23_tau_fast_ms": {
-  "source": "sim/options.json hand base U23",
+  "source": "sim/options.json hand base U23 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 7.416039306083401
  },
  "hand_base_u23_tau_slow_ms": {
-  "source": "sim/options.json hand base U23",
+  "source": "sim/options.json hand base U23 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 25.208292879000002
  },
@@ -480,12 +490,12 @@
   "value": 23.453000000000003
  },
  "hand_base_u24_c_fast_nf": {
-  "source": "sim/options.json hand base U24",
+  "source": "sim/options.json hand base U24 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "nF",
   "value": 71.91
  },
  "hand_base_u24_c_slow_nf": {
-  "source": "sim/options.json hand base U24",
+  "source": "sim/options.json hand base U24 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "nF",
   "value": 517.0000000000001
  },
@@ -500,12 +510,12 @@
   "value": 18700.0
  },
  "hand_base_u24_t90_fast_ms": {
-  "source": "sim/options.json hand base U24",
+  "source": "sim/options.json hand base U24 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 2.307861783735945
  },
  "hand_base_u24_t90_slow_ms": {
-  "source": "sim/options.json hand base U24",
+  "source": "sim/options.json hand base U24 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 25.813714892428322
  },
@@ -515,12 +525,12 @@
   "value": 18.051625738706107
  },
  "hand_base_u24_tau_fast_ms": {
-  "source": "sim/options.json hand base U24",
+  "source": "sim/options.json hand base U24 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 1.3752362936169
  },
  "hand_base_u24_tau_slow_ms": {
-  "source": "sim/options.json hand base U24",
+  "source": "sim/options.json hand base U24 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 9.450910752030003
  },
@@ -530,12 +540,12 @@
   "value": 8.789000000000001
  },
  "hand_c97_u22_c_fast_nf": {
-  "source": "sim/options.json hand c97 U22",
+  "source": "sim/options.json hand c97 U22 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "nF",
   "value": 71.91
  },
  "hand_c97_u22_c_slow_nf": {
-  "source": "sim/options.json hand c97 U22",
+  "source": "sim/options.json hand c97 U22 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "nF",
   "value": 517.0000000000001
  },
@@ -550,12 +560,12 @@
   "value": 18000.0
  },
  "hand_c97_u22_t90_fast_ms": {
-  "source": "sim/options.json hand c97 U22",
+  "source": "sim/options.json hand c97 U22 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 2.345702469185394
  },
  "hand_c97_u22_t90_slow_ms": {
-  "source": "sim/options.json hand c97 U22",
+  "source": "sim/options.json hand c97 U22 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 27.70740893403059
  },
@@ -565,12 +575,12 @@
   "value": 18.58851992426442
  },
  "hand_c97_u22_tau_fast_ms": {
-  "source": "sim/options.json hand c97 U22",
+  "source": "sim/options.json hand c97 U22 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 1.3243190093999997
  },
  "hand_c97_u22_tau_slow_ms": {
-  "source": "sim/options.json hand c97 U22",
+  "source": "sim/options.json hand c97 U22 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 9.09317178
  },
@@ -580,12 +590,12 @@
   "value": 8.46
  },
  "hand_c97_u23_c_fast_nf": {
-  "source": "sim/options.json hand c97 U23",
+  "source": "sim/options.json hand c97 U23 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "nF",
   "value": 30.906
  },
  "hand_c97_u23_c_slow_nf": {
-  "source": "sim/options.json hand c97 U23",
+  "source": "sim/options.json hand c97 U23 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "nF",
   "value": 110.0
  },
@@ -599,13 +609,23 @@
   "unit": "ohm",
   "value": 49900.0
  },
+ "hand_c97_u23_t90_fast_local_typ_ms": {
+  "source": "sim/options.json hand_by_case local_typ c97 U23 (case set local_typ: the dividers at their local typical temperature, inside their rating)",
+  "unit": "ms",
+  "value": 2.3944024928219965
+ },
  "hand_c97_u23_t90_fast_ms": {
-  "source": "sim/options.json hand c97 U23",
+  "source": "sim/options.json hand c97 U23 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 2.3619469261730246
  },
+ "hand_c97_u23_t90_slow_local_typ_ms": {
+  "source": "sim/options.json hand_by_case local_typ c97 U23 (case set local_typ: the dividers at their local typical temperature, inside their rating)",
+  "unit": "ms",
+  "value": 12.489054995175795
+ },
  "hand_c97_u23_t90_slow_ms": {
-  "source": "sim/options.json hand c97 U23",
+  "source": "sim/options.json hand c97 U23 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 12.823342986938828
  },
@@ -615,12 +635,12 @@
   "value": 9.12711211891997
  },
  "hand_c97_u23_tau_fast_ms": {
-  "source": "sim/options.json hand c97 U23",
+  "source": "sim/options.json hand c97 U23 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 1.577880703422
  },
  "hand_c97_u23_tau_slow_ms": {
-  "source": "sim/options.json hand c97 U23",
+  "source": "sim/options.json hand c97 U23 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 5.36346657
  },
@@ -630,12 +650,12 @@
   "value": 4.989999999999999
  },
  "hand_c97_u24_c_fast_nf": {
-  "source": "sim/options.json hand c97 U24",
+  "source": "sim/options.json hand c97 U24 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "nF",
   "value": 71.91
  },
  "hand_c97_u24_c_slow_nf": {
-  "source": "sim/options.json hand c97 U24",
+  "source": "sim/options.json hand c97 U24 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "nF",
   "value": 517.0000000000001
  },
@@ -650,12 +670,12 @@
   "value": 18700.0
  },
  "hand_c97_u24_t90_fast_ms": {
-  "source": "sim/options.json hand c97 U24",
+  "source": "sim/options.json hand c97 U24 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 2.307861783735945
  },
  "hand_c97_u24_t90_slow_ms": {
-  "source": "sim/options.json hand c97 U24",
+  "source": "sim/options.json hand c97 U24 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 25.813714892428322
  },
@@ -665,12 +685,12 @@
   "value": 18.051625738706107
  },
  "hand_c97_u24_tau_fast_ms": {
-  "source": "sim/options.json hand c97 U24",
+  "source": "sim/options.json hand c97 U24 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 1.3752362936169
  },
  "hand_c97_u24_tau_slow_ms": {
-  "source": "sim/options.json hand c97 U24",
+  "source": "sim/options.json hand c97 U24 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 9.450910752030003
  },
@@ -920,12 +940,12 @@
   "value": -0.3505739688873291
  },
  "margin_ramp_1v8_c97_ms": {
-  "source": "the limit minus the longest 1V8 ramp with C97 at the option value",
+  "source": "the limit minus the longest 1V8 ramp with C97 at the option value (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 37.02095193635114
  },
  "margin_ramp_1v8_none_ms": {
-  "source": "50 ms minus the longest 1V8 ramp, as built",
+  "source": "50 ms minus the longest 1V8 ramp, as built (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE); survey row rail_1v8 is judged on the local typical board)",
   "unit": "ms",
   "value": -10.77915542054481
  },
@@ -1225,12 +1245,12 @@
   "value": 4
  },
  "never_up_chosen": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "cases",
   "value": 4
  },
  "never_up_none": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "cases",
   "value": 4
  },
@@ -1245,202 +1265,202 @@
   "value": 31.894778174728525
  },
  "off_1v8_after_1v0_chosen_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 4.143420542095356
  },
  "off_1v8_after_1v0_none_ms": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 4.187168317309613
  },
  "off_3v3d_after_1v0_chosen_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 2.9738866879301895
  },
  "off_3v3d_after_1v0_none_ms": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 2.9987747625976624
  },
  "off_3v3d_after_1v8_chosen_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 0.042496445250350234
  },
  "opt_all3_ramp_1v0_hi_ms": {
-  "source": "sim/options.json all3",
+  "source": "sim/options.json all3 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 4.84402283177248
  },
  "opt_all3_ramp_1v0_lo_ms": {
-  "source": "sim/options.json all3",
+  "source": "sim/options.json all3 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 2.870487620983156
  },
  "opt_all3_ramp_1v8_hi_ms": {
-  "source": "sim/options.json all3",
+  "source": "sim/options.json all3 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 12.979049454437384
  },
  "opt_all3_ramp_1v8_lo_ms": {
-  "source": "sim/options.json all3",
+  "source": "sim/options.json all3 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 2.426662322681093
  },
  "opt_all3_ramp_3v3d_hi_ms": {
-  "source": "sim/options.json all3",
+  "source": "sim/options.json all3 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 0.1493161519763646
  },
  "opt_all3_ramp_3v3d_lo_ms": {
-  "source": "sim/options.json all3",
+  "source": "sim/options.json all3 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 0.1422836921596513
  },
  "opt_all3_t90_1v8_hi_ms": {
-  "source": "sim/options.json all3",
+  "source": "sim/options.json all3 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 38.005426321092095
  },
  "opt_base_ramp_1v0_hi_ms": {
-  "source": "sim/options.json base",
+  "source": "sim/options.json base (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 4.844022831513169
  },
  "opt_base_ramp_1v0_lo_ms": {
-  "source": "sim/options.json base",
+  "source": "sim/options.json base (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 2.8704876182609342
  },
  "opt_base_ramp_1v8_hi_ms": {
-  "source": "sim/options.json base",
+  "source": "sim/options.json base (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 60.7791545825734
  },
  "opt_base_ramp_1v8_lo_ms": {
-  "source": "sim/options.json base",
+  "source": "sim/options.json base (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 11.17870704921826
  },
  "opt_base_ramp_3v3d_hi_ms": {
-  "source": "sim/options.json base",
+  "source": "sim/options.json base (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 0.14935799213557743
  },
  "opt_base_ramp_3v3d_lo_ms": {
-  "source": "sim/options.json base",
+  "source": "sim/options.json base (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 0.14304072514521238
  },
  "opt_base_t90_1v8_hi_ms": {
-  "source": "sim/options.json base",
+  "source": "sim/options.json base (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 85.80551770442514
  },
  "opt_c96_ramp_1v0_hi_ms": {
-  "source": "sim/options.json c96",
+  "source": "sim/options.json c96 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 4.844022694219452
  },
  "opt_c96_ramp_1v0_lo_ms": {
-  "source": "sim/options.json c96",
+  "source": "sim/options.json c96 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 2.8704876565042303
  },
  "opt_c96_ramp_1v8_hi_ms": {
-  "source": "sim/options.json c96",
+  "source": "sim/options.json c96 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 60.779148907819334
  },
  "opt_c96_ramp_1v8_lo_ms": {
-  "source": "sim/options.json c96",
+  "source": "sim/options.json c96 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 11.178707100407575
  },
  "opt_c96_ramp_3v3d_hi_ms": {
-  "source": "sim/options.json c96",
+  "source": "sim/options.json c96 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 0.14935716459572745
  },
  "opt_c96_ramp_3v3d_lo_ms": {
-  "source": "sim/options.json c96",
+  "source": "sim/options.json c96 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 0.14304065337300642
  },
  "opt_c96_t90_1v8_hi_ms": {
-  "source": "sim/options.json c96",
+  "source": "sim/options.json c96 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 85.8055209877151
  },
  "opt_c97_ramp_1v0_hi_ms": {
-  "source": "sim/options.json c97",
+  "source": "sim/options.json c97 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 4.844022795650998
  },
  "opt_c97_ramp_1v0_lo_ms": {
-  "source": "sim/options.json c97",
+  "source": "sim/options.json c97 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 2.8704876183569517
  },
  "opt_c97_ramp_1v8_hi_ms": {
-  "source": "sim/options.json c97",
+  "source": "sim/options.json c97 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 12.979048063648857
  },
  "opt_c97_ramp_1v8_lo_ms": {
-  "source": "sim/options.json c97",
+  "source": "sim/options.json c97 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 2.42666213016987
  },
  "opt_c97_ramp_3v3d_hi_ms": {
-  "source": "sim/options.json c97",
+  "source": "sim/options.json c97 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 0.14931937124863026
  },
  "opt_c97_ramp_3v3d_lo_ms": {
-  "source": "sim/options.json c97",
+  "source": "sim/options.json c97 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 0.14310843416349428
  },
  "opt_c97_t90_1v8_hi_ms": {
-  "source": "sim/options.json c97",
+  "source": "sim/options.json c97 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 38.005421609357995
  },
  "opt_c99_ramp_1v0_hi_ms": {
-  "source": "sim/options.json c99",
+  "source": "sim/options.json c99 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 4.844022831833057
  },
  "opt_c99_ramp_1v0_lo_ms": {
-  "source": "sim/options.json c99",
+  "source": "sim/options.json c99 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 2.870487638345191
  },
  "opt_c99_ramp_1v8_hi_ms": {
-  "source": "sim/options.json c99",
+  "source": "sim/options.json c99 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 60.77915386881082
  },
  "opt_c99_ramp_1v8_lo_ms": {
-  "source": "sim/options.json c99",
+  "source": "sim/options.json c99 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 11.17870636761397
  },
  "opt_c99_ramp_3v3d_hi_ms": {
-  "source": "sim/options.json c99",
+  "source": "sim/options.json c99 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 0.1493597160533966
  },
  "opt_c99_ramp_3v3d_lo_ms": {
-  "source": "sim/options.json c99",
+  "source": "sim/options.json c99 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 0.14227338538805867
  },
  "opt_c99_t90_1v8_hi_ms": {
-  "source": "sim/options.json c99",
+  "source": "sim/options.json c99 (case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 85.80551720175592
  },
@@ -1450,12 +1470,12 @@
   "value": 100.0
  },
  "order_up_bad_chosen": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "cases",
   "value": 0
  },
  "order_up_bad_none": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "cases",
   "value": 0
  },
@@ -1490,662 +1510,662 @@
   "value": 0.33
  },
  "pin_ainna_down_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 5.825783855328837e-06
  },
  "pin_ainna_down_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 13.675900176167488
  },
  "pin_ainna_down_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.043361470848321926
  },
  "pin_ainna_down_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.49115160554647447
  },
  "pin_ainna_down_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 1710.6486833467216
  },
  "pin_ainna_down_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 5179.476063066512
  },
  "pin_ainna_up_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 8.351985769650128e-06
  },
  "pin_ainna_up_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 15.965966507792473
  },
  "pin_ainna_up_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.05267859871964903
  },
  "pin_ainna_up_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.5066064290469512
  },
  "pin_ainna_up_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 983.345496071751
  },
  "pin_ainna_up_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 1241.5626970905653
  },
  "pin_ainnb_down_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 5.825783855328837e-06
  },
  "pin_ainnb_down_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 13.675900176167488
  },
  "pin_ainnb_down_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.043361470848321926
  },
  "pin_ainnb_down_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.49115160554647447
  },
  "pin_ainnb_down_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 1710.6486833467216
  },
  "pin_ainnb_down_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 5179.476063066512
  },
  "pin_ainnb_up_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 8.351985769650128e-06
  },
  "pin_ainnb_up_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 15.965966507792473
  },
  "pin_ainnb_up_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.05267859871964903
  },
  "pin_ainnb_up_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.5066064290469512
  },
  "pin_ainnb_up_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 983.345496071751
  },
  "pin_ainnb_up_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 1241.5626970905653
  },
  "pin_ainpa_down_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 5.825783855328837e-06
  },
  "pin_ainpa_down_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 13.675900176167488
  },
  "pin_ainpa_down_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.043361470848321926
  },
  "pin_ainpa_down_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.49115160554647447
  },
  "pin_ainpa_down_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 1710.6486833467216
  },
  "pin_ainpa_down_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 5179.476063066512
  },
  "pin_ainpa_up_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 8.348060021035053e-06
  },
  "pin_ainpa_up_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 15.964120626449585
  },
  "pin_ainpa_up_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.052666432736441504
  },
  "pin_ainpa_up_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.5065942283719778
  },
  "pin_ainpa_up_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 983.345496071751
  },
  "pin_ainpa_up_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 1241.5626970905653
  },
  "pin_ainpb_down_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 5.825783855328837e-06
  },
  "pin_ainpb_down_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 13.675900176167488
  },
  "pin_ainpb_down_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.043361470848321926
  },
  "pin_ainpb_down_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.49115160554647447
  },
  "pin_ainpb_down_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 1710.6486833467216
  },
  "pin_ainpb_down_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 5179.476063066512
  },
  "pin_ainpb_up_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 8.348060021035053e-06
  },
  "pin_ainpb_up_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 15.964120626449585
  },
  "pin_ainpb_up_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.052666432736441504
  },
  "pin_ainpb_up_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.5065942283719778
  },
  "pin_ainpb_up_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 983.345496071751
  },
  "pin_ainpb_up_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 1241.5626970905653
  },
  "pin_clka_down_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 8.217860170134372e-06
  },
  "pin_clka_down_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 13.222352601587772
  },
  "pin_clka_down_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.052259844541549694
  },
  "pin_clka_down_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.48801150992512704
  },
  "pin_clka_down_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 1154.106180879577
  },
  "pin_clka_down_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 1644.113277420478
  },
  "pin_clka_up_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 5.629509490639755e-17
  },
  "pin_clka_up_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 7.841533533614609e-07
  },
  "pin_clka_up_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": -0.2999999594013266
  },
  "pin_clka_up_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": -0.00851707458496076
  },
  "pin_clka_up_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 0.0
  },
  "pin_clka_up_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 0.0
  },
  "pin_clkb_down_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 8.217860170134372e-06
  },
  "pin_clkb_down_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 13.222352601587772
  },
  "pin_clkb_down_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.052259844541549694
  },
  "pin_clkb_down_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.48801150992512704
  },
  "pin_clkb_down_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 1154.106180879577
  },
  "pin_clkb_down_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 1644.113277420478
  },
  "pin_clkb_up_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 5.629509490639755e-17
  },
  "pin_clkb_up_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 7.841533533614609e-07
  },
  "pin_clkb_up_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": -0.2999999594013266
  },
  "pin_clkb_up_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": -0.00851707458496076
  },
  "pin_clkb_up_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 0.0
  },
  "pin_clkb_up_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 0.0
  },
  "pin_mux_down_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 8.217799774001833e-06
  },
  "pin_mux_down_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 2.797073218971491
  },
  "pin_mux_down_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.05225966572761537
  },
  "pin_mux_down_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.39570817425847055
  },
  "pin_mux_down_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 1154.106180879577
  },
  "pin_mux_down_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 1644.113277420478
  },
  "pin_mux_up_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 5.629508844404902e-17
  },
  "pin_mux_up_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 7.841525762053436e-07
  },
  "pin_mux_up_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": -0.2999999594013266
  },
  "pin_mux_up_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": -0.00851707458496076
  },
  "pin_mux_up_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 0.0
  },
  "pin_mux_up_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 0.0
  },
  "pin_oea_down_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 9.256606765817299e-09
  },
  "pin_oea_down_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 0.17272867262363434
  },
  "pin_oea_down_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": -0.12379786670207976
  },
  "pin_oea_down_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.31056270077824594
  },
  "pin_oea_down_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 0.0
  },
  "pin_oea_down_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 6163.079667232952
  },
  "pin_oea_up_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 8.522959898601967e-10
  },
  "pin_oea_up_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 7.839185411917526e-07
  },
  "pin_oea_up_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": -0.18831162452697736
  },
  "pin_oea_up_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": -0.00852470397949201
  },
  "pin_oea_up_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 0.0
  },
  "pin_oea_up_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 0.0
  },
  "pin_oeb_down_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 9.256606765817299e-09
  },
  "pin_oeb_down_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 0.17272867262363434
  },
  "pin_oeb_down_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": -0.12379786670207976
  },
  "pin_oeb_down_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.31056270077824594
  },
  "pin_oeb_down_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 0.0
  },
  "pin_oeb_down_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 6163.079667232952
  },
  "pin_oeb_up_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 8.522959898601967e-10
  },
  "pin_oeb_up_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 7.839185411917526e-07
  },
  "pin_oeb_up_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": -0.18831162452697736
  },
  "pin_oeb_up_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": -0.00852470397949201
  },
  "pin_oeb_up_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 0.0
  },
  "pin_oeb_up_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 0.0
  },
  "pin_shdna_down_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 9.256606765817299e-09
  },
  "pin_shdna_down_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 0.17272867262363434
  },
  "pin_shdna_down_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": -0.12379786670207976
  },
  "pin_shdna_down_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.31056270077824594
  },
  "pin_shdna_down_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 0.0
  },
  "pin_shdna_down_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 6163.079667232952
  },
  "pin_shdna_up_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 8.522959898601967e-10
  },
  "pin_shdna_up_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 7.839185411917526e-07
  },
  "pin_shdna_up_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": -0.18831162452697736
  },
  "pin_shdna_up_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": -0.00852470397949201
  },
  "pin_shdna_up_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 0.0
  },
  "pin_shdna_up_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 0.0
  },
  "pin_shdnb_down_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 9.256606765817299e-09
  },
  "pin_shdnb_down_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 0.17272867262363434
  },
  "pin_shdnb_down_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": -0.12379786670207976
  },
  "pin_shdnb_down_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": 0.31056270077824594
  },
  "pin_shdnb_down_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 0.0
  },
  "pin_shdnb_down_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 6163.079667232952
  },
  "pin_shdnb_up_i_chosen_ma": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 8.522959898601967e-10
  },
  "pin_shdnb_up_i_none_ma": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "mA",
   "value": 7.839185967029039e-07
  },
  "pin_shdnb_up_over_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": -0.18831162452697736
  },
  "pin_shdnb_up_over_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases); LTC2292 VDD + 0.3 V",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); LTC2292 VDD + 0.3 V",
   "unit": "V",
   "value": -0.00852470397949201
  },
  "pin_shdnb_up_tover_chosen_us": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 0.0
  },
  "pin_shdnb_up_tover_none_us": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "us",
   "value": 0.0
  },
@@ -2995,87 +3015,87 @@
   "value": 0
  },
  "ramp_1v0_chosen_hi_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 4.844022866650744
  },
  "ramp_1v0_chosen_lo_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 2.870487618033959
  },
  "ramp_1v0_chosen_ok": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); DS181 Table 7 0.2 to 50 ms",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); DS181 Table 7 0.2 to 50 ms",
   "unit": "",
   "value": true
  },
  "ramp_1v0_none_hi_ms": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 4.844022831657561
  },
  "ramp_1v0_none_lo_ms": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 2.8704876182609342
  },
  "ramp_1v0_none_ok": {
-  "source": "sim/powerup.json main, fix none (48 cases); DS181 Table 7 0.2 to 50 ms",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); DS181 Table 7 0.2 to 50 ms",
   "unit": "",
   "value": true
  },
  "ramp_1v8_chosen_hi_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 60.77915651990456
  },
  "ramp_1v8_chosen_lo_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 11.178308196926288
  },
  "ramp_1v8_chosen_ok": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); DS181 Table 7 0.2 to 50 ms",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); DS181 Table 7 0.2 to 50 ms",
   "unit": "",
   "value": false
  },
  "ramp_1v8_chosen_over_pct": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); against 50 ms",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); against 50 ms",
   "unit": "%",
   "value": 21.55831303980913
  },
  "ramp_1v8_none_hi_ms": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 60.77915542054481
  },
  "ramp_1v8_none_lo_ms": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 11.178308272623497
  },
  "ramp_1v8_none_ok": {
-  "source": "sim/powerup.json main, fix none (48 cases); DS181 Table 7 0.2 to 50 ms",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); DS181 Table 7 0.2 to 50 ms",
   "unit": "",
   "value": false
  },
  "ramp_1v8_none_over_pct": {
-  "source": "sim/powerup.json main, fix none (48 cases); against 50 ms",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); against 50 ms",
   "unit": "%",
   "value": 21.55831084108961
  },
  "ramp_3v3d_chosen_hi_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 0.14943195250626218
  },
  "ramp_3v3d_chosen_lo_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 0.14293729702991698
  },
  "ramp_3v3d_chosen_ok": {
-  "source": "sim/powerup.json main, fix chosen (48 cases); DS181 Table 7 0.2 to 50 ms",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); DS181 Table 7 0.2 to 50 ms",
   "unit": "",
   "value": false
  },
@@ -3125,17 +3145,17 @@
   "value": 0.03
  },
  "ramp_3v3d_none_hi_ms": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 0.14935799213557743
  },
  "ramp_3v3d_none_lo_ms": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 0.14291509840402483
  },
  "ramp_3v3d_none_ok": {
-  "source": "sim/powerup.json main, fix none (48 cases); DS181 Table 7 0.2 to 50 ms",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)); DS181 Table 7 0.2 to 50 ms",
   "unit": "",
   "value": false
  },
@@ -3205,62 +3225,62 @@
   "value": 1.67
  },
  "t90_1v0_chosen_hi_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 5.286809126071432
  },
  "t90_1v0_chosen_lo_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 3.231413257876452
  },
  "t90_1v0_none_hi_ms": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 5.286809126994009
  },
  "t90_1v0_none_lo_ms": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 3.2314132390470682
  },
  "t90_1v8_chosen_hi_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 93.94330106586179
  },
  "t90_1v8_chosen_lo_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 26.212540209059302
  },
  "t90_1v8_none_hi_ms": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 93.94329629139912
  },
  "t90_1v8_none_lo_ms": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 26.212435246781656
  },
  "t90_3v3d_chosen_hi_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 128.8907783978213
  },
  "t90_3v3d_chosen_lo_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 39.01763793600066
  },
  "t90_3v3d_none_hi_ms": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 128.89070301516225
  },
  "t90_3v3d_none_lo_ms": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 39.01744539994147
  },
@@ -3330,29 +3350,34 @@
   "value": 0.29999999999993526
  },
  "u50_release_chosen_hi_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 28.02000106549777
  },
  "u50_release_chosen_lo_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 12.01961552860037
  },
+ "u50_release_max_v": {
+  "source": "ti-tps3808-datasheet p.3 (VIT 0.84 V), p.6 (+-1.5 %, VHYS 2.5 % max)",
+  "unit": "V",
+  "value": 0.8739149999999999
+ },
  "u50_release_none_hi_ms": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 28.020000969013584
  },
  "u50_release_none_lo_ms": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 12.019566512218333
  },
  "u51_iadj_shift_mv": {
-  "source": "the U51 margin with the ADJ current zero minus with it: the model's uncertainty",
+  "source": "the U51 margin with the ADJ current zero minus with it (100 nA lowering 1V8, the headline), on the local typical board: the uncertainty of the headline, which already takes the 100 nA",
   "unit": "mV",
-  "value": 4.875878700000058
+  "value": 4.894354673999901
  },
  "u51_margin_ambient_mv": {
   "source": "timing.u51_margin, with IADJ 100 nA",
@@ -3390,12 +3415,12 @@
   "value": 96.79834893048178
  },
  "u51_release_chosen_hi_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 28.019930408377583
  },
  "u51_release_chosen_lo_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 12.019598933087511
  },
@@ -3405,12 +3430,12 @@
   "value": 1.7374262499999995
  },
  "u51_release_none_hi_ms": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 28.01993040838378
  },
  "u51_release_none_lo_ms": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 12.01959893292825
  },
@@ -3465,22 +3490,22 @@
   "value": 1.8342245989304813
  },
  "vcco_minus_vccaux_max_chosen_v": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "V",
   "value": 1.6069546937942505
  },
  "vcco_minus_vccaux_max_none_v": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "V",
   "value": 1.606963872909546
  },
  "vcco_vccaux_above_chosen_ms": {
-  "source": "sim/powerup.json main, fix chosen (48 cases)",
+  "source": "sim/powerup.json main, fix chosen (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 0.0
  },
  "vcco_vccaux_above_none_ms": {
-  "source": "sim/powerup.json main, fix none (48 cases)",
+  "source": "sim/powerup.json main, fix none (48 cases; case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE))",
   "unit": "ms",
   "value": 0.0
  },

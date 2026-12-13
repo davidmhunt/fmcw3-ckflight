@@ -64,8 +64,13 @@ def variant_inputs(inp: dict, changed: tuple) -> dict:
     return d
 
 
-def hand_table(inp: dict) -> dict:
-    """Per regulator and variant: tau and t90 (ms) at fast (bound), typ, slow, by hand (startup.py equations)."""
+def hand_table(inp: dict, case: str | None = None) -> dict:
+    """Per regulator and variant: tau and t90 (ms) at fast (bound), typ, slow, by hand (startup.py equations); at the runs'
+    case set (startup.HEADLINE_CASE, local worst) or, with `case`, at another temperature case of startup.CASES."""
+    if case is not None:
+        inp = copy.deepcopy(inp)
+        for rec in inp["ldo_adj"].values():
+            rec["corners"] = copy.deepcopy(rec["by_case"][case])       # a copy: variant_inputs scales both
     out = {}
     for name, changed in VARIANTS.items():
         d = variant_inputs(inp, changed)
@@ -101,8 +106,11 @@ def run_all(jobs: int = 3) -> dict:
         return vn, tag, s
 
     done = simcache.pmap(one, J, jobs, label="options", est_s=PU.EST_CASE_S)
+    # the case set (2026-12-13 audit A6): the runs and `hand` take each divider corner at startup.HEADLINE_CASE (the local-worst
+    # board, the dividers above their rating), as powerup.py does; the survey row rail_1v8 is judged on the local typical board,
+    # so the hand values are also given per temperature case (hand_by_case) for a comparison on one board
     res = {"source": "analysis/32_sequencing/options.py", "c_option_nf": C_OPTION_F * 1e9, "variants": {k: list(x) for k, x in VARIANTS.items()},
-           "hand": hand_table(inp), "sets": {}}
+           "case_set": S.HEADLINE_CASE, "hand": hand_table(inp), "hand_by_case": {c: hand_table(inp, c) for c in S.CASES}, "sets": {}}
     for vn, tag, s in done:
         res["sets"].setdefault(vn, {})[tag] = s
     res["checks"] = checks(res)

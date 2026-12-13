@@ -197,6 +197,14 @@ def u51_margin(inp=None) -> dict:
     return out
 
 
+def u50_release() -> dict:
+    """The highest U50 (TPS3808G09) release level, VIT max x (1 + VHYS max) = 0.84 V x 1.015 x 1.025 (ti-tps3808-datasheet
+    p.3, p.6: VIT +-1.5 %, VHYS 2.5 % maximum for the fixed versions), worked as for U51 (2026-12-13 audit A3: the limit was
+    typed as 0.84 x 1.015 x 1.015)."""
+    return {"release_max_v": vit_rel(VIT50, "hi"), "vit_v": VIT50, "vit_tol": D.TPS38_VIT_TOL, "hys_max": D.TPS38_HYS[2],
+            "source": "ti-tps3808-datasheet p.3 (VIT 0.84 V), p.6 (+-1.5 %, VHYS 2.5 % max)"}
+
+
 def ramp_3v3d(inp=None, fit=None) -> dict:
     """P23: the GND-to-90 % time of 3V3D (DS181 Table 7, 0.2 ms minimum) at each rail capacitance, with and without the
     power-on currents. Figure 23 is typical (no spread on the sheet) and ISC is typical (3.5 A, no minimum)."""
@@ -334,6 +342,7 @@ def compute() -> dict:
            "vf_min": corner("vf_min", adj="vf_min", sup51="hi", td51=D.TPS38_TD_MS[2])}
     res["extremes"] = {k: sequence(c, inp, fit) for k, c in ext.items()}
     res["u51_margin"] = u51_margin(inp)
+    res["u50_release"] = u50_release()
     res["ramp_3v3d"] = ramp_3v3d(inp, fit)
     res["poweron"] = poweron(inp)
     res["wall_off"] = wall_off(inp)

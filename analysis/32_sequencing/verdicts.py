@@ -169,12 +169,19 @@ def _sets(d, name="main"):
     return d["sets"].get(name, {})
 
 
+# The case set of powerup.py, options.py and port.py (2026-12-13 audit A6): every adjustable LD39200's divider corner is taken
+# at the local-worst temperature (startup.HEADLINE_CASE), where R43 to R48 sit above their 155 C rating (clamped); the survey
+# rows (survey.py) are judged on the local typical board. Every fact from those runs says so in its source.
+CASE_SET = "case set local_worst: the dividers at the local-worst temperature, above their rating (startup.HEADLINE_CASE)"
+
+
 def facts() -> dict:
     """{key: {value, unit, source}}: the numbers the verdicts state, from the stored runs (powerup, options, port), the
     analytic engine (timing.json) and the start-up inputs. figures.py and the writeup may quote only these."""
     sim = HERE / "sim"
     pu, tm = load(), json.loads((sim / "timing.json").read_text())
     inp = json.loads((sim / "startup_inputs.json").read_text())
+    assert inp["headline_case"] in CASE_SET, inp["headline_case"]       # the label below names the runs' case set
     opt = json.loads((sim / "options.json").read_text())
     port = json.loads((sim / "port.json").read_text())
     F = {}
@@ -184,7 +191,7 @@ def facts() -> dict:
 
     for fix in ("none", "chosen"):
         w = worst_case(_sets(pu), fix)
-        src = "sim/powerup.json main, fix %s (%d cases)" % (fix, w["cases"])
+        src = "sim/powerup.json main, fix %s (%d cases; %s)" % (fix, w["cases"], CASE_SET)
         for k in RAILS:
             put("ramp_%s_%s_lo_ms" % (k.lower(), fix), w["ramp_ms"][k]["min"], "ms", src)
             put("ramp_%s_%s_hi_ms" % (k.lower(), fix), w["ramp_ms"][k]["max"], "ms", src)
@@ -250,6 +257,7 @@ def facts() -> dict:
     put("c97_min_nF", u23["cbyp"]["min_f"] * 1e9, "nF", "startup.cap_record: bounded DC-bias loss")
     m = tm["u51_margin"]
     put("u51_release_max_v", m["release_max_v"], "V", m["source"])
+    put("u50_release_max_v", tm["u50_release"]["release_max_v"], "V", tm["u50_release"]["source"])
     for c, x in m["cases"].items():
         put("u51_margin_%s_mv" % c, x["margin_mv"], "mV", "timing.u51_margin, with IADJ 100 nA")
         put("u51_margin_%s_no_iadj_mv" % c, x["margin_no_iadj_mv"], "mV", "timing.u51_margin, IADJ 0")
@@ -278,8 +286,8 @@ def facts() -> dict:
     for vn, sets in opt["sets"].items():
         wv = worst_case(sets, "none")
         for k in RAILS:
-            put("opt_%s_ramp_%s_hi_ms" % (vn, k.lower()), wv["ramp_ms"][k]["max"], "ms", "sim/options.json " + vn)
-            put("opt_%s_ramp_%s_lo_ms" % (vn, k.lower()), wv["ramp_ms"][k]["min"], "ms", "sim/options.json " + vn)
+            put("opt_%s_ramp_%s_hi_ms" % (vn, k.lower()), wv["ramp_ms"][k]["max"], "ms", "sim/options.json %s (%s)" % (vn, CASE_SET))
+            put("opt_%s_ramp_%s_lo_ms" % (vn, k.lower()), wv["ramp_ms"][k]["min"], "ms", "sim/options.json %s (%s)" % (vn, CASE_SET))
     put("port_checks_fail", sum(1 for c in port.get("checks", []) if not c["ok"]), "checks", "sim/port.json")
     put("powerup_checks_fail", sum(1 for c in pu.get("checks", []) if not c["ok"]), "checks", "sim/powerup.json")
     deck_facts(put, pu, port, opt, tm)
@@ -444,11 +452,21 @@ def deck_facts(put, pu: dict, port: dict, opt: dict, tm: dict) -> None:
         for reg in ("U22", "U23", "U24"):
             h = H[vn][reg]
             for c in ("fast", "typ", "slow"):
-                put("hand_%s_%s_t90_%s_ms" % (vn, reg.lower(), c), h["t90_ms"][c], "ms", "sim/options.json hand %s %s" % (vn, reg))
-                put("hand_%s_%s_c_%s_nf" % (vn, reg.lower(), c), h["c_nf"][c], "nF", "sim/options.json hand %s %s" % (vn, reg))
+                src = "sim/options.json hand %s %s" % (vn, reg) + ("" if c == "typ" else " (%s)" % CASE_SET)
+                put("hand_%s_%s_t90_%s_ms" % (vn, reg.lower(), c), h["t90_ms"][c], "ms", src)
+                put("hand_%s_%s_c_%s_nf" % (vn, reg.lower(), c), h["c_nf"][c], "nF", src)
             for c in ("fast", "typ", "slow"):
-                put("hand_%s_%s_tau_%s_ms" % (vn, reg.lower(), c), h["tau_ms"][c], "ms", "sim/options.json hand %s %s" % (vn, reg))
+                put("hand_%s_%s_tau_%s_ms" % (vn, reg.lower(), c), h["tau_ms"][c], "ms",
+                    "sim/options.json hand %s %s" % (vn, reg) + ("" if c == "typ" else " (%s)" % CASE_SET))
             put("hand_%s_%s_rtop_ohm" % (vn, reg.lower()), h["r_top_ohm"], "ohm", "sim/options.json hand %s %s" % (vn, reg))
+    # the same hand values of U23 on the local typical board, the case the survey row rail_1v8 is judged on (2026-12-13 audit
+    # A6: the comparison of the row with the option on one board)
+    for vn in ("base", "c97"):
+        h = opt["hand_by_case"]["local_typ"][vn]["U23"]
+        for c in ("fast", "slow"):
+            put("hand_%s_u23_t90_%s_local_typ_ms" % (vn, c), h["t90_ms"][c], "ms",
+                "sim/options.json hand_by_case local_typ %s U23 (case set local_typ: the dividers at their local typical "
+                "temperature, inside their rating)" % vn)
     import math
     for vn in ("base", "c97"):
         h = H[vn]["U23"]
@@ -459,7 +477,8 @@ def deck_facts(put, pu: dict, port: dict, opt: dict, tm: dict) -> None:
     put("c97_min_for_lo_nf", LIM.RAIL_RAMP_MS["1V8"][0] * 1e-3 / (cc["r1"] * math.log((cc["vf"] - cc["vref"]) / (cc["vf"] - 0.9 * 1.8))) * 1e9,
         "nF", "the C97 at which the 1V8 rise to 90 % takes the 0.2 ms minimum at the fast corner: 0.2 ms / (R45 ln((Vf - VADJ) / (Vf - 1.62 V)))")
     for vn in opt["sets"]:
-        put("opt_%s_t90_1v8_hi_ms" % vn, max(s["t_up90_ms"]["1V8"] for s in opt["sets"][vn].values()), "ms", "sim/options.json " + vn)
+        put("opt_%s_t90_1v8_hi_ms" % vn, max(s["t_up90_ms"]["1V8"] for s in opt["sets"][vn].values()), "ms",
+            "sim/options.json %s (%s)" % (vn, CASE_SET))
     # ---- the items of uncovered.py: by hand, and on the tree model (sim/uncovered.json)
     h = U.hand()
     put("usb_vth_lo_v", h["usb"]["vth_v"][0], "V", "uncovered.hand usb: " + h["usb"]["basis"])
@@ -521,17 +540,18 @@ def deck_facts(put, pu: dict, port: dict, opt: dict, tm: dict) -> None:
     put("n_port_sup", sum(1 for t in port["sets"]["en"] if t.startswith("sup")), "cases", "sim/port.json en, supervisor ends")
     # ---- margins, each the difference of two facts above (the sign: positive inside the limit)
     put("margin_ramp_1v8_none_ms", LIM.RAIL_RAMP_MS["1V8"][1] - max(r["ramp_ms"]["1V8"] for r in rows.values()), "ms",
-        "50 ms minus the longest 1V8 ramp, as built")
+        "50 ms minus the longest 1V8 ramp, as built (%s; survey row rail_1v8 is judged on the local typical board)" % CASE_SET)
     put("margin_ramp_1v8_c97_ms", LIM.RAIL_RAMP_MS["1V8"][1] - max(case_row(s)["ramp_ms"]["1V8"] for s in opt["sets"]["c97"].values()),
-        "ms", "the limit minus the longest 1V8 ramp with C97 at the option value")
+        "ms", "the limit minus the longest 1V8 ramp with C97 at the option value (%s)" % CASE_SET)
     put("margin_ramp_3v3d_none_ms", min(r["ramp_ms"]["3V3D"] for r in rows.values() if r["ramp_ms"]["3V3D"] is not None)
         - LIM.RAIL_RAMP_MS["3V3D"][0], "ms", "the shortest 3V3D ramp minus the 0.2 ms minimum, as built")
     put("margin_vcco_v", LIM.VCCO_MINUS_VCCAUX_V - max(s["vcco_minus_vccaux_max_v"] for s in none.values()), "V", "2.625 V minus the peak, as built")
     put("margin_adj_v", min(min(x["down"]["min_v"] for x in s["adj"].values()) for s in none.values()) - D.LD_VADJ_ABS[0], "V",
         "the lowest ADJ minus the -0.3 V absolute minimum, as built")
-    m = tm["u51_margin"]["cases"]["local_worst"]
+    m = tm["u51_margin"]["cases"]["local_typ"]       # the headline's case (the rated-temperature board; 2026-12-13 audit A2)
     put("u51_iadj_shift_mv", m["margin_no_iadj_mv"] - m["margin_mv"], "mV",
-        "the U51 margin with the ADJ current zero minus with it: the model's uncertainty")
+        "the U51 margin with the ADJ current zero minus with it (100 nA lowering 1V8, the headline), on the local typical "
+        "board: the uncertainty of the headline, which already takes the 100 nA")
 
 
 def _port_rows_const(name: str):

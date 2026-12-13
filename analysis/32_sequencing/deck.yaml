@@ -66,42 +66,42 @@ slides:
   - - /power/12V, Net-(C64-Pad1)
     - '12 V input (jack node, FB11, the bucks'' and U21''s input): its overshoot at the 1 ms plug-in edge of the tree, against the headroom to its 25 V capacitors'
     - simulated
-    - 0.13 %; 0.14 % (U17 slow, U18 fast, regulators slow, 0 to 70 C)
+    - 0.13 %; 0.14 % (0 to 70 C, U17 slow, U18 slow, regulators slow, U39 TI model)
     - at most 108.33 %
     - 108.19 % (100 %)
     - Meets
   - - /power/5V6
     - '5V6 (U19): start-up overshoot against the headroom to U22''s 7 V input'
     - simulated
-    - 0.13 %; 0.15 % (U17 slow, U18 fast, regulators slow)
+    - 0.13 %; 0.15 % (0 to 70 C, U17 slow, U18 fast, regulators slow)
     - at most 25.00 %
     - 24.85 % (99 %)
     - Meets
   - - /3V8
     - '3V8 (U18): start-up overshoot, including the step when U25 starts, against the headroom to the LP5907''s 6 V input'
     - simulated
-    - 0.31 %; 0.32 % (U17 slow, U18 fast, regulators slow)
+    - 0.31 %; 0.32 % (0 to 70 C, U17 slow, U18 fast, regulators slow)
     - at most 57.52 %
     - 57.20 % (99 %)
     - Meets
   - - /1V0
     - '1V0 (VCCINT, VCCBRAM): ramp time 1 % to 90 % of nominal against DS181 Table 7 (50 ms)'
     - behavioural
-    - 3.59 ms; 4.84 ms (U17 slow (tSS 5.4 ms))
+    - 3.59 ms; 4.84 ms (local typical, U17 slow, U18 fast, regulators fast, U39 TI model)
     - at most 50.00 ms
     - 45.16 ms (90 %)
     - Meets
   - - /1V8
     - '1V8 (VCCAUX, VCCADC): ramp time 1 % to 90 % of nominal against DS181 Table 7 (50 ms)'
     - behavioural
-    - 43.2 ms; 59.2 ms (regulators slow, local temperature typical (60.8 ms at the local worst, above the dividers' rating))
+    - 43.2 ms; 59.2 ms (local typical, U17 slow, U18 fast, regulators slow (60.8 ms on the local-worst board, above the dividers' rating))
     - at most 50.0 ms
     - -9.2 ms (-18 %)
     - Gap
   - - /3V3D, Net-(U6-VDD), Net-(U33-VPHY), Net-(U33-VPLL)
     - '3V3D (VCCO of all five banks, U8 OVDD, U33, U40, U6): fastest ramp 1 % to 90 % against DS181 Table 7 (0.2 ms minimum)'
     - behavioural
-    - 0.148 ms; 0.143 ms (U25 as Figure 23's typical curve (no spread on the sheet), least capacitance)
+    - 0.148 ms; 0.143 ms (0 to 70 C, U17 fast, U18 slow, regulators fast)
     - at least 0.200 ms
     - -0.057 ms (-28 %)
     - Gap
@@ -130,42 +130,42 @@ slides:
   - - /3V3A
     - '3V3A (U1 AVDD, U45): start-up overshoot against the headroom to the ADF4158''s 4 V'
     - simulated
-    - 0.00 %; 0.00 % (every case (none overshoots))
+    - 0.00 %; 0.00 % (every case (the largest overshoot is 0.000 %))
     - at most 21.21 %
     - 21.21 % (100 %)
     - Meets
   - - /fpga/adc/3V0
     - '3V0 of the converter (U39 to U8 VDD): start-up overshoot against the headroom to the LTC2292''s 4 V'
     - simulated
-    - 0.01 %; 0.02 % (U17 slow, U18 fast, regulators slow)
+    - 0.01 %; 0.02 % (0 to 70 C, U17 slow, U18 fast, regulators slow, U39 TI model)
     - at most 33.33 %
     - 33.31 % (100 %)
     - Meets
   - - /3V0, Net-(C49-Pad1), Net-(C58-Pad1) and 5 more
     - '3V0 of the RF parts (U20 to U10, U9, U13, U11, U16 through FB3, FB5 to FB8): start-up overshoot against the HMC431''s 3.5 V'
     - simulated
-    - 0.03 %; 0.06 % (regulators slow)
+    - 0.03 %; 0.06 % (0 to 70 C, U17 slow, U18 fast, regulators slow, U39 TI model)
     - at most 16.67 %
     - 16.61 % (100 %)
     - Meets
   - - /5V, Net-(U1-VP), Net-(U14-VCC2)
     - '5V (U22 to U1 VP through FB2, the PA through FB4): start-up overshoot against the ADF4158''s 5.8 V VP'
     - simulated
-    - 0.00 %; 0.00 % (regulators slow)
+    - 0.00 %; 0.00 % (every case (the largest overshoot is 0.000 %))
     - at most 16.00 %
     - 16.00 % (100 %)
     - Meets
   - - /mixer/5VF
     - '5VF (5V through FB13 to the mixer U29): start-up overshoot against the ADL5802''s 5.5 V (FB13 a short in the model)'
     - simulated
-    - 0.00 %; 0.00 % (regulators slow)
+    - 0.00 %; 0.00 % (every case (the largest overshoot is 0.000 %))
     - at most 10.00 %
     - 10.00 % (100 %)
     - Meets
   - - /10V
     - '10V (U21 to U7, whose output drives U10 VTUNE): start-up overshoot against the headroom to the 11 V VTUNE rating'
     - behavioural
-    - 0.000 %; 0.000 % (regulators slow)
+    - 0.000 %; 0.000 % (every case (the largest overshoot is 0.000 %))
     - at most 9.235 %
     - 9.235 % (100 %)
     - Meets
@@ -201,28 +201,28 @@ slides:
   - - C73, L5, Net-(U17-CB) and 5 more
     - 'U17 (LMR51420, 1V0) with L5, R32, R33, C73: start-up overshoot of analysis 31''s averaged model (L, C, loop) over the sheet''s soft start, against the rail''s headroom'
     - behavioural
-    - 0.34 %; 0.34 % (worst over tSS 3.2, 4.0, 5.4 ms)
+    - 0.34 %; 0.34 % (tSS 3.2 ms, the largest overshoot of analysis 31's averaged buck over tSS 3.2, 4.0, 5.4 ms)
     - at most 9.13 %
     - 8.79 % (96 %)
     - Meets
   - - C74, L6, Net-(U18-CB) and 5 more
     - 'U18 (LMR51420, 3V8) with L6, R34, R35, C74: start-up overshoot of analysis 31''s averaged model against the rail''s headroom'
     - behavioural
-    - 0.34 %; 0.34 % (worst over tSS 3.2, 4.0, 5.4 ms)
+    - 0.34 %; 0.34 % (tSS 3.2 ms, the largest overshoot of analysis 31's averaged buck over tSS 3.2, 4.0, 5.4 ms)
     - at most 57.52 %
     - 57.18 % (99 %)
     - Meets
   - - C75, L7, Net-(U19-CB) and 5 more
     - 'U19 (LMR51420, 5V6) with L7, R36, R37, C75: start-up overshoot of analysis 31''s averaged model against the rail''s headroom'
     - behavioural
-    - 0.26 %; 0.26 % (worst over tSS 3.2, 4.0, 5.4 ms)
+    - 0.26 %; 0.26 % (tSS 3.2 ms, the largest overshoot of analysis 31's averaged buck over tSS 3.2, 4.0, 5.4 ms)
     - at most 25.00 %
     - 24.74 % (99 %)
     - Meets
   - - U21
     - 'U21 (TPS7A4901): OUT above IN at 12 V removal (12 V falls in about 10 ms, 10V holds for 25 to 33 ms) against the sheet''s OUT-to-IN +0.3 V'
     - simulated
-    - 6.36 V; 6.57 V (12 V removal, regulators slow)
+    - 6.36 V; 6.57 V (12 V removal, 0 to 70 C, U17 slow, U18 fast, regulators slow, U39 TI model)
     - at most 0.30 V
     - -6.27 V (-2091 %)
     - Gap
@@ -260,44 +260,44 @@ slides:
   - - C96, Net-(U22-ADJ), R43 and 2 more
     - 'U22 (LD39200, 5V) with R43, R44, C96: ADJ below ground at 12 V removal against -0.3 V'
     - behavioural
-    - -0.64 V (12 V removal, the worst of the corner set)
+    - -0.64 V (12 V removal, both supervisors late, U17 slow, U18 slow, regulators slow, U39 TI model, with the chosen fixes)
     - at least -0.30 V
     - -0.34 V (-114 %)
     - Gap
   - - C97, Net-(U23-ADJ), Net-(U23-EN) and 4 more
     - 'U23 (LD39200, 1V8) with R45, R46, C97 and its enable from U50: ADJ below ground at 12 V removal against -0.3 V'
     - behavioural
-    - -0.57 V (12 V removal, the worst of the corner set)
+    - -0.57 V (12 V removal, both supervisors early, U17 fast, U18 fast, regulators fast, with the chosen fixes)
     - at least -0.30 V
     - -0.27 V (-90 %)
     - Gap
   - - C99, Net-(U24-ADJ), R47 and 2 more
     - 'U24 (LD39200, 3V3A) with R47, R48, C99: ADJ below ground at 12 V removal against -0.3 V'
     - behavioural
-    - -0.65 V (12 V removal, the worst of the corner set)
+    - -0.65 V (12 V removal, U50 early, U51 late, U17 slow, U18 slow, regulators slow, U39 TI model)
     - at least -0.30 V
     - -0.35 V (-117 %)
     - Gap
   - - U25
     - 'U25 (LD39200 fixed, 3V3D): the current it must give to follow Figure 23 into the board''s capacitance, against its 3.5 A current limit (if under it, Figure 23 transfers to the board)'
     - behavioural
-    - 2.91 A; 3.41 A (the steepest 3V3D slope of a run into that run's own capacitance, with the 3V3D load)
+    - 2.91 A; 3.41 A (0 to 70 C, U17 fast, U18 slow, regulators slow, U39 TI model (its own capacitance and load))
     - at most 3.50 A
     - 0.09 A (3 %)
     - Marginal
   - - Net-(U23-PG), R104, U51
     - 'U51 (TPS3808G18) holding U25''s enable (with U23''s PG and R104): the lowest final 1V8 against U51''s highest release level'
     - calculated
-    - 1.7552 V; 1.7432 V (dividers at their local temperature typical (the local worst, above their rating, gives -3.5 mV))
+    - '1.8342 V; 1.7432 V (R45 -1 % TCR -, R46 +1 % TCR +, VADJ -2 %, IADJ lowering, dividers hot at the local typical temperature (local worst, above rating: -3.5 mV))'
     - at least 1.7374 V
     - 0.0058 V (0 %)
     - Marginal
   - - U50
     - 'U50 (TPS3808G09) holding U23''s enable until 1V0 is up: 1V0''s final value against U50''s highest release level'
     - calculated
-    - 1.000 V; 1.000 V (U17 at the lowest set point of the runs)
-    - at least 0.865 V
-    - 0.135 V (16 %)
+    - '1.0080 V; 0.9777 V (U17''s lowest set point: VFB 0.591 V, R32 and R33 at tolerance and TCR, local typical temperature (analysis 31; local worst, above rating: 0.9748 V))'
+    - at least 0.8739 V
+    - 0.1038 V (12 %)
     - Meets
   widths:
   - 1.7
@@ -324,14 +324,14 @@ slides:
   - - U20, U39
     - 'U20 and U39 (LP5907, 3V0 RF and converter): VOUT above VIN at removal against VIN + 0.3 V'
     - simulated
-    - -0.00 V; -0.00 V (12 V removal, U39 both models)
+    - -0.00 V; -0.00 V (power-up, local typical, U17 fast, U18 slow, regulators slow)
     - at most 0.30 V
     - 0.30 V (100 %)
     - Meets
   - - C1, C2, C3 and 114 more
     - 'Capacitors on the rails (bulk and decoupling across every sheet): their discharge sets each rail''s fall at removal; the slowest fall to 10 % against the 12 V fall'
     - simulated
-    - 23.8 ms; 27.8 ms (U17 and U18 slow, regulators slow, largest capacitance)
+    - 23.8 ms; 27.8 ms (local typical, U17 slow, U18 slow, regulators slow, wall switch-off)
     - ''
     - ''
     - Information
@@ -345,21 +345,21 @@ slides:
   - - U30
     - 'U30 (XC7A100T): VCCO minus VCCAUX against 2.625 V (DS181 p8)'
     - simulated
-    - 1.61 V (the worst of the corner set)
+    - 1.61 V (U50 late, U51 early, U17 slow, U18 slow, regulators slow, U39 TI model)
     - at most 2.62 V
     - 1.02 V (39 %)
     - Meets
   - - U8
     - 'U8 (LTC2292): OVDD (3V3D) above VDD (3V0) at removal; its absolute maximum table is stated at OVDD = VDD'
     - simulated
-    - 1.70 V; 2.34 V (12 V removal)
+    - 1.70 V; 2.34 V (12 V removal, local typical, U17 slow, U18 fast, regulators slow, U39 TI model)
     - at most 0.30 V
     - -2.04 V (-679 %)
     - Gap
   - - U1
     - 'U1 (ADF4158): VP (5V through FB2) below AVDD (3V3A) at removal against VP to VDD -0.3 V'
     - simulated
-    - 0.64 V; 0.64 V (12 V removal, adapter switched off at the wall)
+    - 0.64 V; 0.64 V (12 V removal, nominal parts, 25 C, wall switch-off)
     - at most 0.30 V
     - -0.34 V (-114 %)
     - Gap
@@ -402,14 +402,14 @@ slides:
   - - U14
     - 'U14 (TQP5525, 5V): PA_EN from the FPGA above VCC1 at removal (5V falls before 3V3D)'
     - simulated
-    - 1.42 V; 1.42 V (12 V removal, nominal parts, adapter switched off at the wall)
+    - 1.42 V; 1.42 V (12 V removal, nominal parts, 25 C, wall switch-off, PA_EN high)
     - at most 0.00 V
     - -1.42 V
     - Gap
   - - U7
     - 'U7 (TLV172, 10V): IN+ on U1''s CP (up to VP, 5V) while 10V is still low at power-up; the current the charge pump can drive into the input diode against note 2''s 10 mA'
     - calculated
-    - 0.00 mA; 4.64 mA (5V up before 10V (fast regulators); charge pump at full current)
+    - 0.00 mA; 4.64 mA (charge pump at its largest current (25.5 / RSET), the whole of it into U7's input diode)
     - at most 10.00 mA
     - 5.36 mA (54 %)
     - Meets
@@ -417,15 +417,14 @@ slides:
     - 'U10 (HMC431, 3V0 RF): VTUNE driven by U7 from 10V: the steady 10V (set-point tolerance at the dividers'' rated temperature, plus the ripple bound at the tune line) against Vtune''s 11 V (stated to
       ground); U7 can drive no higher than its 10V supply'
     - calculated
-    - 10.07 V; 10.79 V (reference +2.5 %, R306 +1 %, R307 -1 % at the local typical temperature (analysis 31 sim/regulators.json) plus the ripple bound at the tune line (analysis 35 sim/effects.json); the
-      local-worst board, above the dividers' rating, is further up and is not judged)
+    - 10.07 V; 10.79 V (reference +2.5 %, R306 +1 %, R307 -1 % at the local typical temperature (analysis 31), plus the ripple bound at the tune line (analysis 35); steady state, not a start-up effect)
     - at most 11.00 V
     - 0.21 V (2 %)
     - Marginal
   - - U6, Y2
     - 'U6 (PL133-37, 3V3D through FB1) and Y2: CLK1 into U1 REFIN (3V3A) at removal against REFIN to VDD + 0.3 V'
     - simulated
-    - 1.06 V; 1.06 V (12 V removal, nominal parts, 25 C (the worst inside the ratings))
+    - 1.06 V; 1.06 V (12 V removal, nominal parts, 25 C, the FPGA's and U6's pins high (pull-ups or driven))
     - at most 0.30 V
     - -0.76 V (-252 %)
     - Gap
@@ -454,42 +453,42 @@ slides:
   - - Net-(U11-V_ENABLE), Net-(U16-V_ENABLE), U9 and 3 more
     - 'U9, U13 (TRF37A73) and U11, U16 (SKY65404, enable from their own VCC through R22, R23): every pin on 3V0 RF, so no level from another rail; supply peak against the TRF37A73''s 3.6 V'
     - simulated
-    - 0.03 %; 0.06 % (regulators slow)
+    - 0.03 %; 0.06 % (0 to 70 C, U17 slow, U18 fast, regulators slow, U39 TI model)
     - at most 16.67 %
     - 16.61 % (100 %)
     - Meets
   - - U32, U33
     - 'U33 (FT2232H), U32 (93LC46B), Y1: VBUS through R82 into BCBUS7 with 12 V absent (back-power not excluded by the sheet)'
     - calculated
-    - 2.33 V (USB plugged, 12 V off)
+    - '1.12 mA (VBUS 5.25 V (USB 2.0 maximum), 12 V off and 3V3D at 0 V: all of R82''s current into 3V3D (BCBUS7 has no clamp stated on the FT2232H sheet))'
     - ''
     - ''
     - Information
   - - U40
     - 'U40 (W25Q128JV, 3V3D): ready before the FPGA reads it (VCC to first command against TPOR)'
     - calculated
-    - 0.17 ms (3V3D's slowest ramp plus the flash's tVSL (20 us, p62))
+    - 0.17 ms (3V3D's slowest ramp (U17 slow, U18 fast, regulators slow) plus the flash's tVSL (20 us, p62))
     - at most 10.00 ms
     - 9.83 ms (98 %)
     - Meets
   - - /ADF_CE, /ADF_CLK, /ADF_DATA and 3 more
     - 'FPGA (3V3D) into U1 (3V3A): CE, DATA, LE, TXDATA and CLK through R130, at removal 3V3D stays above 3V3A'
     - simulated
-    - 1.06 V; 1.06 V (12 V removal with the pins high (pull-ups or driven))
+    - 1.06 V; 1.06 V (12 V removal, nominal parts, 25 C, the FPGA's and U6's pins high (pull-ups or driven))
     - at most 0.30 V
     - -0.76 V (-252 %)
     - Gap
   - - /ADF_CLK_REF, Net-(U6-CLK1)
     - U6 CLK1 through R16 into U1 REFIN (the clock is high half the time)
     - simulated
-    - 1.06 V; 1.06 V (12 V removal)
+    - 1.06 V; 1.06 V (12 V removal, nominal parts, 25 C, the FPGA's and U6's pins high (pull-ups or driven))
     - at most 0.30 V
     - -0.76 V (-252 %)
     - Gap
   - - /ADF_MUXOUT
     - U1 MUXOUT (3V3A) into FPGA bank 35 K3 while VCCO is still down at power-up
     - simulated
-    - 3.33 V; 3.51 V (MUXOUT at DVDD (its state before programming is not on the sheet), 3V3D at its latest)
+    - 3.33 V; 3.51 V (power-up, local typical, U17 fast, U18 fast, regulators fast, MUXOUT at DVDD (its state before programming is not on the sheet))
     - at most 0.55 V
     - -2.96 V (-538 %)
     - Gap
@@ -518,7 +517,7 @@ slides:
   - - Net-(R5-Pad1), Net-(R6-Pad1), Net-(U1-CP), Net-(U10-VTUNE)
     - U1 CP into U7 IN+, and U7's output network R5, R6, R7 into U10 VTUNE
     - simulated
-    - -0.00 V; 0.00 V (5V up before 10V (fast regulators))
+    - -0.00 V; 0.00 V (power-up, local typical, U17 fast, U18 fast, regulators slow)
     - ''
     - ''
     - Information
@@ -532,29 +531,28 @@ slides:
   - - /mixer/IF1+, /mixer/IF1-, /mixer/IF2+ and 5 more
     - 'Mixer IF outputs (pulled to 5VF through R51 to R54) AC-coupled through C9, C16, C37, C38 into U45''s 1 kohm inputs: the current the 5V ramp couples in'
     - calculated
-    - 0.0022 mA; 0.0137 mA (the fastest 5V ramp)
+    - 0.0022 mA; 0.0137 mA (the fastest 5V ramp (10 % to 90 % in 2.9 ms))
     - at most 40.0000 mA
     - 39.9863 mA (100 %)
     - Meets
   - - Net-(C33-Pad1), Net-(C34-Pad1), Net-(C39-Pad1) and 5 more
     - 'U45 outputs (3V3A) through R41, R42, R63, R64 and R97 to R100 into U8''s analog inputs (3V0): the worst pin over VDD + 0.3 V'
     - simulated
-    - -0.51 V (power-up, strong IF, assumed clamp diodes)
+    - -0.51 V (power-up, U17 slow, U18 slow, regulators fast, IF at full scale, U39 TI model, pin AINNA)
     - at least 0.00 V
     - -0.51 V
     - Gap
   - - /ADC_CLK, Net-(U6-CLK2), Net-(U8-MUX)
     - U6 CLK2 through R15 into U8 CLKA, CLKB and through R21 into MUX (3V3D into 3V0)
     - simulated
-    - -0.49 V (12 V removal)
+    - -0.49 V (12 V removal, U17 slow, U18 slow, regulators slow, IF at full scale, U39 TI model, pin CLKA)
     - at least 0.00 V
     - -0.49 V
     - Gap
   - - /fpga/ADC_OE1, /fpga/ADC_OE2, /fpga/ADC_SHDN1, /fpga/ADC_SHDN2
     - FPGA into U8 OEA, OEB, SHDNA, SHDNB (3V3D into 3V0)
     - simulated
-    - '-0.31 V; -0.60 V (12 V removal; typical: the pins pulled up to VCCO (before configuration, 90 to 330 uA); worst: a pin driven high through an assumed 40 ohm LVCMOS output (the U39 TI model, slow
-      regulators))'
+    - -0.31 V; -0.60 V (12 V removal, pin driven high through a 40 ohm output (assumed), U17 slow, U18 slow, regulators slow, U39 TI model)
     - at least 0.00 V
     - -0.60 V
     - Gap
@@ -583,7 +581,7 @@ slides:
   - - /DET_OUT, /PA_EN, Net-(C306-Pad2) and 2 more
     - FPGA into PA_EN (with D5, R300, R301) and U14 DET back into the FPGA through R18
     - simulated
-    - 1.42 V; 1.42 V (12 V removal with PA_EN high)
+    - 1.42 V; 1.42 V (12 V removal, nominal parts, 25 C, wall switch-off, PA_EN high)
     - at most 0.00 V
     - -1.42 V
     - Gap
@@ -597,7 +595,7 @@ slides:
   - - Net-(U33-BCBUS7), Net-(U33-DM), Net-(U33-DP)
     - 'USB connector J1: VBUS through R82, R83 into U33 BCBUS7, D+ and D- through R80, R81, the CC resistors'
     - calculated
-    - 3.57 V (5 V VBUS into R82 4.7k / R83 10k with 3V3D at 0)
+    - 3.57 V (VBUS 5.25 V (USB 2.0 maximum), 3V3D at 0)
     - at most 0.50 V
     - -3.07 V (-614 %)
     - Gap
@@ -605,14 +603,14 @@ slides:
     - 'Every other FPGA net: the converter''s data and over-range outputs (OVDD on 3V3D), the FT2232H bus, flash, SD card, header J2, JTAG (TCK, TDI, TDO, TMS to the pads JP1 to JP4), configuration pull-ups,
       LEDs and the system clock: on the board both ends are on 3V3D, except J2 and the JTAG pads JP1 to JP4, which leave it'
     - calculated
-    - 0.00 V; 0.00 V (both ends on 3V3D)
+    - '0.00 V; 0.00 V (both ends on one rail: no difference at any time)'
     - at most 0.55 V
     - 0.55 V (100 %)
     - Meets
   - - /fpga/adc/REFHA, /fpga/adc/REFHB, /fpga/adc/REFLA and 6 more
     - 'Nets of one part on its own rail: U8''s references, MODE and SENSE (3V0), U45''s feedback (3V3A), U1''s RSET and SW1 (3V3A)'
     - calculated
-    - 0.00 V; 0.00 V (both ends on one rail)
+    - '0.00 V; 0.00 V (both ends on one rail: no difference at any time)'
     - at most 0.30 V
     - 0.30 V (100 %)
     - Meets
@@ -1012,10 +1010,10 @@ slides:
   - Value
   rows:
   - - Longest 1V8 ramp (inside the parts' ratings)
-    - local temperature typical, U17 slow, U18 fast, regulators slow
+    - local typical, U17 slow, U18 fast, regulators slow (60.8 ms on the local-worst board, above the dividers' rating)
     - 59.2 ms against 50 ms
   - - Shortest 1V8 ramp
-    - local temperature typical, U17 slow, U18 fast, regulators fast, U39 TI model
+    - local typical, U17 slow, U18 fast, regulators fast, U39 TI model (11.2 ms on the local-worst board, above the dividers' rating)
     - 11.3 ms against 0.2 ms
   - - Shortest 3V3D ramp
     - U50 early, U51 late; U17 fast, U18 and U19 fast, regulators fast; IF off; U39 does not sink
@@ -1962,8 +1960,8 @@ slides:
   - - Why it matters
     - VCCAUX ramping outside its window is outside the FPGA's specified power-on; 3V3D then also waits longer.
   - - Result
-    - Slowest 59.2 ms (local temperature typical, U17 slow, U18 fast, regulators slow); typical 43.2 ms, 57.3 ms at the ambient range only;60.8 ms only on the local-worst board, where the dividers are above
-      their rating (not judged). By hand 90 % at 11.3 / 42.9 / 58.7 ms (fast / typical / slow, rated temperature).
+    - Slowest 59.2 ms (local typical, U17 slow, U18 fast, regulators slow (60.8 ms on the local-worst board, above the dividers' rating)); typical 43.2 ms, 57.3 ms at the ambient range only;60.8 ms only
+      on the local-worst board, where the dividers are above their rating (not judged). By hand 90 % at 11.3 / 42.9 / 58.7 ms (fast / typical / slow, rated temperature).
   - - Limit
     - '0.2 to 50 ms ramp, FPGA datasheet: specification (Table 7).'
   - - Margin
@@ -2123,13 +2121,13 @@ slides:
   - 4.0
   rows:
   - - FPGA CE, DATA, LE, TXDATA, CLK and U6 into REFIN, above AVDD
-    - 1.06 V typical, 1.06 V worst (nominal parts, 25 C); 0.76 V past the limit, for up to 3.7 ms at removal
+    - 1.06 V typical, 1.06 V worst (12 V removal, nominal parts, 25 C, the FPGA's and U6's pins high (pull-ups or driven)); 0.76 V past the limit, for up to 3.7 ms at removal
     - 'Table 4: digital I/O and REFIN to GND -0.3 V to VDD + 0.3 V (adi-adf4158-datasheet p.7)'
   - - '3V3A above VP: VP below AVDD'
-    - 0.64 V typical, 0.64 V worst (nominal parts, 25 C, adapter switched off at the wall); 0.34 V past the limit, for up to 3.1 ms at removal
+    - 0.64 V typical, 0.64 V worst (12 V removal, nominal parts, 25 C, wall switch-off); 0.34 V past the limit, for up to 3.1 ms at removal
     - 'Table 4: VP to VDD -0.3 V to +5.8 V (VP not below VDD - 0.3 V) (adi-adf4158-datasheet p.7)'
   - - PA_EN above the PA supply
-    - 1.42 V typical, 1.42 V worst (nominal parts, 25 C, adapter switched off at the wall); 1.42 V past the limit, for up to 101.6 ms at removal
+    - 1.42 V typical, 1.42 V worst (12 V removal, nominal parts, 25 C, wall switch-off, PA_EN high); 1.42 V past the limit, for up to 101.6 ms at removal
     - 'recommended operating: control voltage high at most VCC1 (no absolute maximum for PA_EN) (qorvo-tqp5525-datasheet p.2)'
   note: 'Result: Gap. At removal 5V and 3V3A fall before 3V3D, so the FPGA and U6 keep driving the PLL and the PA. Options: decision 11.'
   sources: analysis/32_sequencing/survey.py, sim/survey.json (rows d3v3d_over_3v3a, d3v3a_over_5v, d3v3d_over_5v); adi-adf4158-datasheet p.7; qorvo-tqp5525-datasheet p.2
@@ -2148,11 +2146,11 @@ slides:
   - 4.0
   rows:
   - - No reverse path (the sheet draws only a pass device)
-    - 6.36 V typical, 6.57 V worst (0 to 70 C ambient, U17 slow, U18 fast, regulators slow, U39 TI model); 6.27 V past the limit, for up to 65.4 ms at removal
+    - 6.36 V typical, 6.57 V worst (12 V removal, 0 to 70 C, U17 slow, U18 fast, regulators slow, U39 TI model); 6.27 V past the limit, for up to 65.4 ms at removal
     - OUT pin to IN pin -36 to +0.3 V (ti-tps7a49-datasheet p.5)
   - - Body diode OUT to IN (assumed)
-    - OUT over IN at most 0.63 V; peak 113 mA into 12 V (nominal parts, 25 C); charge up to 69 uC (0 to 70 C ambient, U17 slow, U18 slow, regulators slow); over a milliampere for up to 11.3 ms (0 to 70
-      C ambient, U17 slow, U18 slow, regulators slow, adapter switched off at the wall)
+    - OUT over IN at most 0.63 V; peak 113 mA into 12 V (nominal parts, 25 C); charge up to 69 uC (0 to 70 C, U17 slow, U18 slow, regulators slow); over a milliampere for up to 11.3 ms (0 to 70 C, U17 slow,
+      U18 slow, regulators slow, wall switch-off)
     - OUT pin to IN pin -36 to +0.3 V (ti-tps7a49-datasheet p.5)
   note: 'Result: Gap. The sheet states no reverse current; what flows depends on a junction it does not show. Options: decision 12.'
   sources: analysis/32_sequencing/survey.py, sim/survey.json (rows d10v_over_12v, u21_body); ti-tps7a49-datasheet p.5, p.12; seqdata.U21_BODY
@@ -2171,7 +2169,8 @@ slides:
   - 4.0
   rows:
   - - MUXOUT high from power-on (the worse state, judged)
-    - 3.33 V typical, 3.51 V worst (local temperature typical, U17 fast, U18 fast, regulators fast); 2.96 V past the limit, for up to 122.8 ms at power-up
+    - 3.33 V typical, 3.51 V worst (power-up, local typical, U17 fast, U18 fast, regulators fast, MUXOUT at DVDD (its state before programming is not on the sheet)); 2.96 V past the limit, for up to 122.8
+      ms at power-up
     - 'Table 1: I/O input voltage -0.4 V to VCCO + 0.55 V (amd-ds181-artix7-datasheet p.1)'
   - - MUXOUT low or three-state
     - no drive into the FPGA pin
