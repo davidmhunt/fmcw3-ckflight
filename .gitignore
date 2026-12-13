@@ -42,3 +42,5 @@ parts/cache/
 
 # Python bytecode
 __pycache__/
+# rendered cards (tools/render_cards.py): rebuilt locally, never committed
+reports/cards/

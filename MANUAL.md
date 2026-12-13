@@ -255,6 +255,29 @@ Convention: [`analysis/README.md`](analysis/README.md).
   netlist of the `.asc`, `-netlist` through spicelib), `./run python3 tools/asc_draw.py --png ASC [-o OUT]` (a matplotlib picture
   of the schematic, default `analysis/NN/build/<stem>.png`; LTspice cannot export one headless) and `--stats ASC` (symbol, wire and
   flag counts, layout problems). `tests/test_asc_draw.py`.
+- **Evidence cards (cardkit)** (`tools/render_cards.py`, `tools/cardkit/`): one declarative `cards.yaml` per analysis, beside
+  its `coverage.yaml` and sim JSON, renders an HTML audit page, a PowerPoint deck (+PDF), a Markdown report (+PDF) and an audit
+  JSON. It sits beside the older `build_report.py` flow and does not replace it yet. Examples (and the test fixtures) are in
+  `tools/cardkit/examples/{31_power,32_sequencing,33_rf_chain}/cards.yaml`.
+  `./run uv run python tools/render_cards.py tools/cardkit/examples/32_sequencing/cards.yaml --check` validates (every reference
+  resolves, every coverage row is on a card, flagged rows have a deep dive or finding, sheets and findings exist) and writes
+  nothing; without `--check` it writes to `reports/cards/<NN_name>/` (gitignored; `--out DIR`, `--html`, `--pptx`, `--md`,
+  `--no-pdf` select; the PDFs need LibreOffice and pandoc).
+  *Numbers in text come from data, never from the author's hand.* Any text field takes `{row: id.field}`, `{data: file#key:.2f}`,
+  `{fact: name}` and the expression form `{expr: row(a.worst) - row(b.limit_val):.1f}`: arithmetic (`+ - * / **`, parentheses,
+  `min`, `max`, `abs`, `round`) over `row(id.field)` (typ, worst, limit_val, lo, hi, margin, margin_rel, uncertainty),
+  `data(file#key)` and `fact(name)`, then an optional format; nothing else is evaluated (a name, attribute or other call is an
+  error, as is any reference that does not resolve). `--check` also reports every number followed by a unit (V, mV, A, dB, dBm,
+  ms, MHz, Ω, °C, %, µF ...) that is typed rather than produced by a template, as a *typed-number warning* (also in the audit
+  JSON as `typed_number_warnings`); `--strict-numbers` makes them errors. Declare a true constant (a part value, a requirement,
+  a rail name such as "12 V") in `literal: ["470 nF", ...]` on the card or at the top of the manifest; an `inputs:` entry with a
+  `sheet:` is exempt (its figure is tied to the datasheet); commands, tool launchers, netlists and file names are not scanned.
+  *Decisions and proposed changes live in the findings register.* A finding in `analysis/30_requirements/findings_register.yaml`
+  may carry `decision: {question, recommendation, gate}` and `proposed_change: {area, change, effect, cost, owner, gate}` (or
+  `{see: P4}` to point at the entry that holds the text); `docs/findings.md` does not show them. The manifest lists ids:
+  `decisions: [P3, {findings: [P24, P32]}, P26]` (a `{findings: [...]}` group is one row for one decision that spans findings) and
+  `proposed_changes: [...]` likewise; the register text may use the templates above and is resolved against the listing analysis.
+  An inline dict entry is still accepted and is subject to the typed-number rule. `tests/test_cardkit.py`.
 - **Findings register**: edit `analysis/30_requirements/findings_register.yaml`, then
   `./run uv run python analysis/30_requirements/render_findings.py` rewrites
   [`docs/findings.md`](docs/findings.md) (`--check` fails when it is stale).
