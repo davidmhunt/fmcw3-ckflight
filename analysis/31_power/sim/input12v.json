@@ -484,7 +484,7 @@
    "rail_typ_meets": false,
    "rail_typ_with_jack_uF": 12.279999999999996,
    "rail_worst_meets": false,
-   "rail_worst_with_jack_uF": 7.261379999999996,
+   "rail_worst_with_jack_uF": 7.414379999999997,
    "recommended_total_uF": 16.3
   },
   "claim_check": {
@@ -643,7 +643,7 @@
       "dist_mm": 2.5,
       "has_curve": false,
       "max": 1.265,
-      "min_shown": 0.0,
+      "min_shown": 0.15299999999999997,
       "min_upper": 0.765,
       "mpn": "CL10A105KB8NNNC",
       "nominal": 1.0,
@@ -653,13 +653,13 @@
      }
     ],
     "max_uF": 1.265,
-    "min_shown_uF": 0.0,
+    "min_shown_uF": 0.15299999999999997,
     "min_upper_uF": 0.765,
     "nominal_meets": false,
     "nominal_uF": 1.0,
     "rating_v": 50.0,
     "ratio_typ": 0.45454545454545453,
-    "ratio_worst": 0.0,
+    "ratio_worst": 0.06954545454545452,
     "recommendation_src": [
      "ti-tps7a49-datasheet",
      5,
@@ -667,7 +667,7 @@
     ],
     "recommendation_uF": 2.2,
     "ref": "U21",
-    "short_by_worst_uF": 2.2,
+    "short_by_worst_uF": 2.047,
     "typ_meets": false,
     "typ_uF": 1.0,
     "worst_meets": false,
@@ -694,7 +694,7 @@
   },
   "rail_total": {
    "max_uF": 15.104100000000004,
-   "min_shown_uF": 6.051149999999997,
+   "min_shown_uF": 6.204149999999998,
    "min_upper_uF": 6.816149999999998,
    "nominal_uF": 51.0,
    "refs": [
@@ -877,14 +877,14 @@
    "what": "a series P-channel MOSFET (reverse polarity only), gate to ground with a Zener or divider to hold Vgs inside its limit"
   },
   "series_schottky": {
-   "allowed_vf_v": 0.4841150453486236,
+   "allowed_vf_v": 0.5094778529204174,
    "dissipation_w_per_vf_v": 1.1185999999999998,
    "effect_on_headroom": "U21 headroom falls by the drop; it is the closest check to its limit",
    "hot_plug": "none (the peak is at the jack, before it)",
    "i_max_a": 1.1185999999999998,
    "over_voltage": "none",
    "reverse": "blocks a reversed adapter",
-   "sizing": "forward drop at 1.12 A and the part's hottest local temperature at most 484 mV (the whole U21 worst-case headroom with the sheet's typical dropout curve at 125 C for its load, regulators.py), so a 0.45 V part leaves 34 mV; with the sheet's maximum dropout at the rated current, a bound for a 2.4 mA load, the headroom is already 9 mV; reverse rating at least 18.9 V (1.5 x the 12.6 V input)",
+   "sizing": "forward drop at 1.12 A and the part's hottest local temperature at most 509 mV (the whole U21 worst-case headroom with the sheet's typical dropout curve at 125 C for its load, regulators.py), so a 0.45 V part leaves 59 mV; with the sheet's maximum dropout at the rated current, a bound for a 2.4 mA load, the headroom is already 34 mV; reverse rating at least 18.9 V (1.5 x the 12.6 V input)",
    "what": "a series Schottky diode in the 12 V path (reverse polarity only)"
   },
   "tvs": {
@@ -941,7 +941,7 @@
     "meets_nominal": false,
     "meets_typ": false,
     "meets_worst": false,
-    "min_uF": 0.0,
+    "min_uF": 0.15,
     "nominal_uF": 1.0,
     "rec_uF": 2.2,
     "typ_uF": 1.0
@@ -952,7 +952,7 @@
    "v": 24.0
   },
   "rail_total_uF": {
-   "min": 6.1,
+   "min": 6.2,
    "nominal": 51.0,
    "typ": 10.4
   },

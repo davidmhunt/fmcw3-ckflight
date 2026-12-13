@@ -541,7 +541,7 @@ def local_rises(nl):
     pws = TH.part_powers()
     res = {ref: dict(hot=ref in TH.PARTS, x=pos.get(ref, {}).get("x_mm"), y=pos.get(ref, {}).get("y_mm")) for ref in nl.comps}
     for name, pk, cu in (("typ", "typ", "typ"), ("worst", "max", "worst")):
-        pl = TH.Plate(geom, cu, TH.H_MAIN)
+        pl = TH.Plate(geom, cu, TH.h_case(pk))     # open-air still-air h of the case (ana-01 audit)
         p, tot = pws[pk]["p_w"], pws[pk]["total_w"]
         sol = pl.solve(p, tot, 0.0)
         memo = {}

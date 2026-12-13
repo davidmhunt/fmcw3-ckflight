@@ -38,11 +38,11 @@ slides:
   - - By method
     - simulated 7, behavioural 17, calculated 47, datasheet 1, not evaluated 5.
   - - By status
-    - Gap 26, Marginal 13, Not checked yet 5, Meets 25, Information 8.
+    - Gap 28, Marginal 13, Not checked yet 5, Meets 23, Information 8.
   - - Excluded
     - ground test points (one pin, on GND), no electrical function (3); not fitted (C32, C103, C104, R10, R69) (5); no-connect pins of U21, U22, U24, U25, U50 and U51 (one pin each) (8)
   - - Flagged
-    - 44 rows lead to a deep dive (slide 17).
+    - 46 rows lead to a deep dive (slide 17).
   size: 12.5
   val_w: 10.0
   sources: analysis/31_power/coverage.yaml; tools/coverage.py; the netlist export of kicad
@@ -126,9 +126,9 @@ slides:
   - - U17
     - 'U17 (LMR51420, 1V0): phase margin of the peak-current-mode loop with L5 33 uH and the derated output capacitance'
     - behavioural
-    - 22 deg; -38 deg (11.4 V, 0.95 MHz, 39.6 uH, least capacitance, steepest slope ramp)
+    - 22 deg; -8 deg (11.4 V, 0.95 MHz, 39.6 uH, least capacitance, steepest slope ramp)
     - at least 45 deg
-    - -83 deg (-184 %)
+    - -53 deg (-118 %)
     - Gap
   - - C73, Net-(U17-CB), Net-(U17-SW)
     - 'U17 switch node and bootstrap (C73): the on-time against the 70 ns minimum'
@@ -154,9 +154,9 @@ slides:
   - - C76, C78, C181 and 7 more
     - '1V0 output capacitors (C76, C78 and the FPGA''s): the load step plus ripple against the band left to VCCINT'
     - behavioural
-    - 33.9 mV; 2909.7 mV (least capacitance, weakest loop, half the switching ripple added)
-    - at most 7.1 mV
-    - -2902.6 mV (-40761 %)
+    - 33.9 mV; 3371.2 mV (least capacitance, weakest loop, half the switching ripple added)
+    - at most 7.3 mV
+    - -3364.0 mV (-46343 %)
     - Gap
   - - /1V0
     - '1V0 rail: the worst supply pin (VCCINT) against its recommended range'
@@ -219,8 +219,8 @@ slides:
     - '3V8 output capacitors (C77, C80, C81, C85, C87, C88, C94, C248): the load step plus ripple against the least LDO headroom on 3V8'
     - behavioural
     - 164.4 mV; 237.2 mV (least capacitance, weakest loop, half the switching ripple added)
-    - at most 64.9 mV
-    - -172.3 mV (-266 %)
+    - at most -176.3 mV
+    - -413.5 mV (-235 %)
     - Gap
   - - /3V8
     - '3V8 rail: the worst supply pin against its recommended range'
@@ -283,8 +283,8 @@ slides:
     - '5V6 output capacitors (C79, C82, C83, C84, C86): the load step plus ripple against U22''s headroom'
     - behavioural
     - 90.6 mV; 260.8 mV (least capacitance, weakest loop, half the switching ripple added)
-    - at most -143.7 mV
-    - -404.5 mV (-282 %)
+    - at most -274.0 mV
+    - -534.7 mV (-195 %)
     - Gap
   - - /power/5V6
     - '5V6 rail: U22''s input against its operating range'
@@ -316,11 +316,11 @@ slides:
   - Status
   rows:
   - - U22
-    - 'U22 (LD39200, 5V from 5V6): the lowest input against the highest output plus the dropout at its maximum load'
+    - 'U22 (LD39200, 5V from 5V6): the lowest input against the highest output plus the sheet''s fixed maximum dropout'
     - calculated
     - 5.600 V; 5.294 V (lowest 5V6, highest set point, PA at its placeholder current)
-    - at least 5.438 V
-    - -0.144 V (-3 %)
+    - at least 5.568 V
+    - -0.274 V (-5 %)
     - Gap
   - - C100
     - '5V output capacitor C100 with U22: phase margin of the LD39200 loop (ceramic, low ESR)'
@@ -344,11 +344,11 @@ slides:
     - -0.068 V (-14 %)
     - Gap
   - - U23
-    - 'U23 (LD39200, 1V8 from 3V8): input headroom at its maximum load'
+    - 'U23 (LD39200, 1V8 from 3V8): input headroom, the sheet''s fixed maximum dropout at every load'
     - calculated
     - 3.809 V; 3.609 V (lowest 3V8, highest set point)
-    - at least 1.976 V
-    - 1.633 V (83 %)
+    - at least 2.190 V
+    - 1.419 V (65 %)
     - Meets
   - - C101, C182, C185 and 5 more
     - '1V8 output capacitors (C101 and the FPGA''s) with U23: phase margin of the LD39200 loop'
@@ -394,12 +394,12 @@ slides:
     - -0.050 V (-28 %)
     - Gap
   - - U24
-    - 'U24 (LD39200, 3V3A from 3V8): input headroom at its maximum load'
+    - 'U24 (LD39200, 3V3A from 3V8): input headroom, the sheet''s fixed maximum dropout at every load'
     - calculated
     - 3.809 V; 3.609 V (lowest 3V8, highest set point)
-    - at least 3.544 V
-    - 0.065 V (2 %)
-    - Marginal
+    - at least 3.785 V
+    - -0.176 V (-5 %)
+    - Gap
   - - C2, C3, C4 and 4 more
     - '3V3A output capacitors (C102 and the PLL, amplifier and TX parts'') with U24: phase margin of the LD39200 loop'
     - behavioural
@@ -417,9 +417,9 @@ slides:
   - - /3V3A
     - '3V3A rail: the worst supply pin (ADF4158 AVDD) against its recommended range'
     - calculated
-    - 3.333 V; 3.538 V (set point at the local temperature)
+    - 3.333 V; 3.535 V (set point at the local temperature)
     - 2.700 to 3.300 V
-    - -0.238 V (-40 %)
+    - -0.235 V (-39 %)
     - Gap
   widths:
   - 1.7
@@ -444,12 +444,12 @@ slides:
   - Status
   rows:
   - - U25
-    - 'U25 (LD39200 fixed 3.3 V, 3V3D from 3V8): input headroom at its maximum load'
+    - 'U25 (LD39200 fixed 3.3 V, 3V3D from 3V8): input headroom, the sheet''s fixed maximum dropout at every load'
     - calculated
     - 3.809 V; 3.609 V (lowest 3V8, highest output)
-    - at least 3.433 V
-    - 0.176 V (5 %)
-    - Marginal
+    - at least 3.616 V
+    - -0.007 V (-0 %)
+    - Gap
   - - C18, C25, C106 and 22 more
     - '3V3D capacitors (C106 and every digital part''s) with U25: phase margin of the LD39200 loop'
     - behavioural
@@ -465,12 +465,12 @@ slides:
     - 0.099 V (4 %)
     - Marginal
   - - U20
-    - 'U20 (LP5907-3.0, 3V0 from 3V8): input headroom at its maximum load'
+    - 'U20 (LP5907-3.0, 3V0 from 3V8): input headroom, the sheet''s fixed maximum dropout at every load'
     - calculated
     - 3.809 V; 3.609 V (lowest 3V8, highest output)
-    - at least 3.260 V
-    - 0.349 V (11 %)
-    - Meets
+    - at least 3.310 V
+    - 0.299 V (9 %)
+    - Marginal
   - - C93
     - '3V0 output capacitor C93 with U20: phase margin of the LP5907 loop'
     - behavioural
@@ -508,18 +508,18 @@ slides:
   - Status
   rows:
   - - U39
-    - 'U39 (LP5907-3.0, the converter''s 3V0 from 3V8): input headroom at its maximum load'
+    - 'U39 (LP5907-3.0, the converter''s 3V0 from 3V8): input headroom, the sheet''s fixed maximum dropout at every load'
     - calculated
     - 3.809 V; 3.609 V (lowest 3V8, highest output)
-    - at least 3.155 V
-    - 0.454 V (14 %)
-    - Meets
+    - at least 3.310 V
+    - 0.299 V (9 %)
+    - Marginal
   - - C24, C27, C222 and 3 more
     - 'Converter 3V0 capacitors (C222, C249, C24, C27, C223, C224) with U39: phase margin of the LP5907 loop'
     - behavioural
-    - 77 deg; 75 deg (least capacitance)
+    - 77 deg; 70 deg (least capacitance)
     - at least 45 deg
-    - 30 deg (68 %)
+    - 25 deg (56 %)
     - Meets
   - - /fpga/adc/3V0
     - 'Converter 3V0 rail: U8''s VDD against its recommended range'
@@ -529,18 +529,18 @@ slides:
     - 0.240 V (34 %)
     - Meets
   - - U21
-    - 'U21 (TPS7A4901, 10V from 12 V): input headroom at its maximum load'
+    - 'U21 (TPS7A4901, 10V from 12 V): input headroom, the sheet''s fixed maximum dropout at every load'
     - calculated
     - 12.000 V; 11.378 V (lowest 12 V, highest set point)
-    - at least 10.778 V
-    - 0.600 V (6 %)
+    - at least 11.343 V
+    - 0.034 V (0 %)
     - Marginal
   - - C21, C98
     - '10V capacitors C98 and C21 with U21: phase margin of the TPS7A4901 loop'
     - behavioural
-    - 55 deg; 46 deg (least capacitance)
+    - 55 deg; 47 deg (least capacitance)
     - at least 45 deg
-    - 1 deg (3 %)
+    - 2 deg (3 %)
     - Marginal
   - - C309, Net-(U21-FB), R306, R307
     - 'U21 divider R306, R307 and feed-forward C309: the output step for the load step of 10V'
@@ -581,9 +581,9 @@ slides:
   - - /10V
     - '10V rail: U7''s supply against its recommended range'
     - calculated
-    - 10.07 V; 9.42 V (set point at the local temperature)
+    - 10.07 V; 9.44 V (set point at the local temperature)
     - 4.50 to 36.00 V
-    - 4.92 V (16 %)
+    - 4.94 V (16 %)
     - Meets
   - - Net-(U23-EN), Net-(U23-PG), R104, R308
     - 'Enable and power-good network of U23 and U25 (R104, R308): the supervisors'' release of 1V8 and 3V3D'
@@ -659,9 +659,9 @@ slides:
   - - U14
     - 'U14 (QPA9501 PA): junction temperature at the required 70 C ambient, still air'
     - calculated
-    - 211 C; 340 C (worst board, 10 W/m2K film coefficient)
+    - 184 C; 281 C (worst board, open still air (computed film coefficient, the worse orientation))
     - at most 170 C
-    - -170 C (-100 %)
+    - -111 C (-65 %)
     - Gap
   - - U29
     - 'U29 (ADL5802 mixer): VPOS on 5VF against its recommended range'
@@ -673,9 +673,9 @@ slides:
   - - U1
     - 'U1 (ADF4158): the worst of AVDD, DVDD, SDVDD (3V3A) and VP (5V via FB2)'
     - calculated
-    - 3.333 V; 3.538 V (U24 set point at the local temperature)
+    - 3.333 V; 3.535 V (U24 set point at the local temperature)
     - 2.700 to 3.300 V
-    - -0.238 V (-40 %)
+    - -0.235 V (-39 %)
     - Gap
   widths:
   - 1.7
@@ -716,9 +716,9 @@ slides:
   - - U7
     - 'U7 (TLV172 tune-line amplifier): V+ (10V)'
     - calculated
-    - 10.07 V; 9.42 V (U21 set point)
+    - 10.07 V; 9.44 V (U21 set point)
     - 4.50 to 36.00 V
-    - 4.92 V (16 %)
+    - 4.94 V (16 %)
     - Meets
   - - U8
     - 'U8 (LTC2292 converter): the worst of VDD (converter 3V0) and OVDD (3V3D)'
@@ -830,9 +830,9 @@ slides:
   - - U45
     - 'U45 (LT6232 IF amplifier): V+ (3V3A)'
     - calculated
-    - 3.333 V; 3.140 V (U24 set point)
+    - 3.333 V; 3.142 V (U24 set point)
     - 3.000 to 12.600 V
-    - 0.140 V (1 %)
+    - 0.142 V (1 %)
     - Marginal
   - - U50
     - 'U50 (TPS3808G09 1V0 supervisor): VDD (3V8) and SENSE (1V0)'
@@ -976,7 +976,7 @@ slides:
     - margin under 10 %
     - a model outside the deck (Sources line)
   - - U22
-    - 'U22 (LD39200, 5V from 5V6): the lowest input against the highest output plus the dropout at its maximum load'
+    - 'U22 (LD39200, 5V from 5V6): the lowest input against the highest output plus the sheet''s fixed maximum dropout'
     - margin under 10 %
     - a finding of the register (Sources line)
   - - C100
@@ -1013,7 +1013,7 @@ slides:
     - margin under 10 %
     - a finding of the register (Sources line)
   - - U24
-    - 'U24 (LD39200, 3V3A from 3V8): input headroom at its maximum load'
+    - 'U24 (LD39200, 3V3A from 3V8): input headroom, the sheet''s fixed maximum dropout at every load'
     - margin under 10 %
     - a finding of the register (Sources line)
   - - C2, C3, C4 and 4 more
@@ -1025,7 +1025,7 @@ slides:
     - margin under 10 %
     - a finding of the register (Sources line)
   - - U25
-    - 'U25 (LD39200 fixed 3.3 V, 3V3D from 3V8): input headroom at its maximum load'
+    - 'U25 (LD39200 fixed 3.3 V, 3V3D from 3V8): input headroom, the sheet''s fixed maximum dropout at every load'
     - margin under 10 %
     - a model outside the deck (Sources line)
   widths:
@@ -1053,22 +1053,22 @@ slides:
     - '3V3D rail: the worst supply pin against its recommended range'
     - margin under 10 %
     - a model outside the deck (Sources line)
+  - - U20
+    - 'U20 (LP5907-3.0, 3V0 from 3V8): input headroom, the sheet''s fixed maximum dropout at every load'
+    - margin under 10 %
+    - a model outside the deck (Sources line)
   - - /3V0
     - '3V0 rail (with the bead branches of the RF parts): the worst supply pin against its recommended range'
     - margin under 10 %
     - a finding of the register (Sources line)
-  - - U21
-    - 'U21 (TPS7A4901, 10V from 12 V): input headroom at its maximum load'
+  - - U39
+    - 'U39 (LP5907-3.0, the converter''s 3V0 from 3V8): input headroom, the sheet''s fixed maximum dropout at every load'
     - margin under 10 %
     - a model outside the deck (Sources line)
-  - - C21, C98
-    - '10V capacitors C98 and C21 with U21: phase margin of the TPS7A4901 loop'
+  - - U21
+    - 'U21 (TPS7A4901, 10V from 12 V): input headroom, the sheet''s fixed maximum dropout at every load'
     - margin under 10 %
-    - a finding of the register (Sources line)
-  - - C95, Net-(U21-NR{slash}SS)
-    - U21 noise-reduction and soft-start capacitor C95
-    - not evaluated
-    - a finding of the register (Sources line)
+    - a model outside the deck (Sources line)
   widths:
   - 1.8
   - 3.6
@@ -1086,6 +1086,14 @@ slides:
   - Why it is flagged
   - Deep dive it leads to
   rows:
+  - - C21, C98
+    - '10V capacitors C98 and C21 with U21: phase margin of the TPS7A4901 loop'
+    - margin under 10 %
+    - a finding of the register (Sources line)
+  - - C95, Net-(U21-NR{slash}SS)
+    - U21 noise-reduction and soft-start capacitor C95
+    - not evaluated
+    - a finding of the register (Sources line)
   - - Net-(U23-EN), Net-(U23-PG), R104, R308
     - 'Enable and power-good network of U23 and U25 (R104, R308): the supervisors'' release of 1V8 and 3V3D'
     - not evaluated
@@ -1100,14 +1108,6 @@ slides:
     - a finding of the register (Sources line)
   - - U30
     - 'U30 (XC7A100T): the worst supply pin (VCCAUX on 1V8) against its recommended range'
-    - margin under 10 %
-    - a finding of the register (Sources line)
-  - - U14
-    - 'U14 (QPA9501 PA): junction temperature at the required 70 C ambient, still air'
-    - margin under 10 %
-    - a finding of the register (Sources line)
-  - - U29
-    - 'U29 (ADL5802 mixer): VPOS on 5VF against its recommended range'
     - margin under 10 %
     - a finding of the register (Sources line)
   widths:
@@ -1127,6 +1127,14 @@ slides:
   - Why it is flagged
   - Deep dive it leads to
   rows:
+  - - U14
+    - 'U14 (QPA9501 PA): junction temperature at the required 70 C ambient, still air'
+    - margin under 10 %
+    - a finding of the register (Sources line)
+  - - U29
+    - 'U29 (ADL5802 mixer): VPOS on 5VF against its recommended range'
+    - margin under 10 %
+    - a finding of the register (Sources line)
   - - U1
     - 'U1 (ADF4158): the worst of AVDD, DVDD, SDVDD (3V3A) and VP (5V via FB2)'
     - margin under 10 %
@@ -1143,14 +1151,6 @@ slides:
     - 'U13 (TRF37A73 gain block, RX2): VCC (3V0 via FB7)'
     - margin under 10 %
     - a finding of the register (Sources line)
-  - - U11
-    - 'U11 (SKY65404 LNA, RX1): VCC and V_ENABLE (3V0 via FB6)'
-    - margin under 10 %
-    - a model outside the deck (Sources line)
-  - - U16
-    - 'U16 (SKY65404 LNA, RX2): VCC and V_ENABLE (3V0 via FB8)'
-    - margin under 10 %
-    - a model outside the deck (Sources line)
   widths:
   - 1.8
   - 3.6
@@ -1168,6 +1168,14 @@ slides:
   - Why it is flagged
   - Deep dive it leads to
   rows:
+  - - U11
+    - 'U11 (SKY65404 LNA, RX1): VCC and V_ENABLE (3V0 via FB6)'
+    - margin under 10 %
+    - a model outside the deck (Sources line)
+  - - U16
+    - 'U16 (SKY65404 LNA, RX2): VCC and V_ENABLE (3V0 via FB8)'
+    - margin under 10 %
+    - a model outside the deck (Sources line)
   - - U45
     - 'U45 (LT6232 IF amplifier): V+ (3V3A)'
     - margin under 10 %
@@ -1272,7 +1280,7 @@ slides:
     - datasheets, the firmware's power report
     - rail loads, 12 V current
   - - Film coefficient, copper
-    - 'h 10 W/m2K (7 to 15); typical: all ground fills, worst: layers 2 and 5 only'
+    - 'h 18 W/m2K (7 to 15); typical: all ground fills, worst: layers 2 and 5 only'
     - stated assumption
     - thermal model
   - - Worst case
@@ -1298,11 +1306,12 @@ slides:
   - - What was compared
     - 'The upstream board ran on the bench in open air. The model is run for that condition: a 25 C room, typical powers and copper, still air.'
   - - Predicted
-    - With the PA on half the time the board averages 82 C, the PA 116 C and the FPGA 88 C; with the PA on all the time 97, 166 and 104 C (limits 170 and 100 C).
+    - With the PA on half the time the board averages 69 C, the PA 103 C and the FPGA 76 C; with the PA on all the time 79, 147 and 85 C (limits 170 and 100 C).
   - - Spread
-    - At h = 7 the full-time case crosses 10 limits; at h = 15 none. A hand estimate of the film coefficient at the board's 72 C rise is about 15 W/m2K, so h = 10 is the pessimistic end.
+    - 'The film coefficient is computed for open still air at the board''s own rise (plate correlation plus radiation, the worse orientation): 13 W/m2K here. At the former fixed h = 10 the full-time case
+      crosses 1 limits, at h = 7 10.'
   - - Believable?
-    - 'Yes as a hot board that works: a PA near 116 to 166 C and an FPGA near 88 to 104 C, the board too hot to hold. Not as a validation: no temperature of that board was measured.'
+    - 'Yes as a hot board that works: a PA near 103 to 147 C and an FPGA near 76 to 85 C, the board too hot to hold. Not as a validation: no temperature of that board was measured.'
   - - What settles it
     - A thermocouple or infrared reading of the PA and FPGA on the upstream board (Risks and actions).
   sources: analysis/31_power/sim/thermal.json (anchor); the PA duty is set by the host, not in the repository
@@ -1504,7 +1513,8 @@ slides:
   - - Inputs
     - Powers from methods 1 to 3 (the PA at its 22 dBm current less the RF leaving at the SMA); board outline and copper fills read from the PCB (pcbnew, read only); theta and junction limits per part.
   - - Conditions
-    - 'Typical: all ground fills, h = 10 W/m2K. Worst: maximum powers, the L2 and L5 planes only, h = 7 to 15; ambient 70 and 85 C.'
+    - 'Open still air, h computed at the board''s rise (plate correlation plus radiation, the worse orientation): typical, all ground fills, h = 16 W/m2K; worst, maximum powers, the L2 and L5 planes only,
+      h = 18 (sensitivity 7 and 15); ambient 70 and 85 C.'
   - - Limits of the model
     - Still air, no enclosure or airflow; the plate is a circle of the board's area with each coupling taken from the centre; a junction above 175 C is beyond the model and never printed as a number; heat
       leaves only through the copper and the two faces.
@@ -1789,16 +1799,16 @@ slides:
   rows:
   - n: 1
     title: Still air at 70 C
-    why: 'Dependents: PA heat path, FPGA, regulators, converters, 61 of 85 rated parts out of range'
+    why: 'Dependents: PA heat path, FPGA, regulators, converters, 33 of 85 rated parts out of range'
     boards:
-      text: needs 22 to 53 W/m2K; FPGA 248; PA 670 (still air 10)
+      text: needs 22 to 53 W/m2K; FPGA 248; PA 670 (still air 18)
     change: Gap
     bought:
       text: Parts exceed their junction limits; a housing with airflow and a PA heat path is needed
       small: Slides 66, 67, 68
   - n: 2
     title: 12 V input has no protection
-    why: 'Dependent: too little input capacitance (7.3 against 16.3 uF)'
+    why: 'Dependent: too little input capacitance (7.4 against 16.3 uF)'
     boards:
       text: 42 V hot plug against 24 V jack
     change: Gap
@@ -1818,7 +1828,7 @@ slides:
     title: 5 V and 3.3 V analog regulators lack headroom
     why: 'Dependents: none; the output follows the input inside the loads'' range'
     boards:
-      text: U22 -274 mV, U24 -179 mV
+      text: U22 -274 mV, U24 -176 mV
     change: Gap
     bought:
       text: Out of regulation at the worst case; nothing fails
@@ -1836,7 +1846,7 @@ slides:
     title: U21 output capacitance
     why: 'Dependents: none'
     boards:
-      text: 1.46 uF against 2.2 uF minimum
+      text: 1.48 uF against 2.2 uF minimum
     change: Gap
     bought:
       text: Stability of the 10 V regulator is not guaranteed
@@ -1919,7 +1929,7 @@ slides:
     - Before the layout
     - Slide 66
   - - 2. What protects the 12 V input?
-    - 'Reverse protection (a P-channel MOSFET or Schottky: one part, 0.48 V of the 10 V regulator''s headroom for a Schottky); a TVS (one part; holds the peak at its clamp); a bulk capacitor at the jack
+    - 'Reverse protection (a P-channel MOSFET or Schottky: one part, 0.51 V of the 10 V regulator''s headroom for a Schottky); a TVS (one part; holds the peak at its clamp); a bulk capacitor at the jack
       (18 V peak with it, area). None: the 24 V jack is passed.'
     - Reverse protection, TVS and bulk capacitor
     - Before the layout
@@ -1976,15 +1986,15 @@ slides:
   tag: Requirement 5
   rows:
   - - Finding
-    - At the worst case all 13 hot parts exceed their junction limit at 70 C in still air; 11 of 13 do at the typical case.
+    - At the worst case all 13 hot parts exceed their junction limit at 70 C in still air; 3 of 13 do at the typical case.
   - - Why it matters
     - Without airflow the FPGA, regulators and converters run past their ratings at the top of the required ambient range.
   - - Result
-    - 'Cooling needed (film coefficient): regulators, converters and ADC 22 to 53 W/m2K, FPGA 248, PA 670. Still air gives 10 (7 to 15).'
+    - 'Cooling needed (film coefficient): regulators, converters and ADC 22 to 53 W/m2K, FPGA 248, PA 670. Still air gives 18 (7 to 15).'
   - - Limit
     - Junction limit of each part, 100 C (FPGA) to 170 C (PA), from its datasheet.
   - - Margin
-    - 'Short in every case. Board dissipation (12 V power less the 0.16 W of RF leaving at the SMA): 7.2 W typical, 12.6 W worst; the board alone rises 72 to 127 C.'
+    - 'Short in every case. Board dissipation (12 V power less the 0.16 W of RF leaving at the SMA): 7.2 W typical, 12.6 W worst; the board alone rises 46 to 72 C.'
   - - How obtained
     - 'Method 4: Thermal model, slide 43.'
   - - Options
@@ -2015,7 +2025,7 @@ slides:
   - - Limit
     - 170 C junction (QPA9501 datasheet, page 2), 17 C/W to the paddle.
   - - Margin
-    - Each 100 mA adds 29.4 C; the limit is reached at 69 mA with everything else unchanged.
+    - Each 100 mA adds 26.1 C; the limit is reached at 223 mA with everything else unchanged.
   - - How obtained
     - 'Method 4: Thermal model, slide 43.'
   - - Options
@@ -2032,13 +2042,13 @@ slides:
   figure: pa.png
   caption: PA junction against its supply current at the worst-case board; the model is not stated above its range.
 - layout: summary
-  title: 61 of 85 rated parts are outside their range at 70 C
+  title: 33 of 85 rated parts are outside their range at 70 C
   pills:
   - 'Result: Gap'
   tag: Requirement 5
   rows:
   - - Finding
-    - 61 of 85 rated BOM lines are outside their range at the typical local temperature and 85 at the worst case; at the ambient alone 84 are inside.
+    - 33 of 85 rated BOM lines are outside their range at the typical local temperature and 80 at the worst case; at the ambient alone 84 are inside.
   - - Why it matters
     - Capacitors, resistors and ICs held past their rating drift or age early; this follows from still air and goes with the cooling decision.
   - - Result
@@ -2046,7 +2056,7 @@ slides:
   - - Limit
     - The rated temperature range of each BOM line, with the datasheet page (the audit table).
   - - Margin
-    - Over at the worst case on every line; 24 lines are inside at the typical case.
+    - Over at the worst case on every line; 52 lines are inside at the typical case.
   - - How obtained
     - 'Method 5: Temperature audit, slide 48.'
   - - Options
@@ -2094,13 +2104,13 @@ slides:
   figure: hotplug.png
   caption: Peak voltage of a hot plug against the ratings on the 12 V input.
 - layout: summary
-  title: The 12 V rail holds 7.3 uF, 16.3 uF are asked
+  title: The 12 V rail holds 7.4 uF, 16.3 uF are asked
   pills:
   - 'Result: Gap'
   tag: Requirement 6
   rows:
   - - Finding
-    - The derated capacitance on the 12 V rail is 7.3 uF at the worst case (12.3 uF typical); the datasheets ask 16.3 uF in total.
+    - The derated capacitance on the 12 V rail is 7.4 uF at the worst case (12.3 uF typical); the datasheets ask 16.3 uF in total.
   - - Why it matters
     - Too little input capacitance risks noise and instability on the converters' supply; it is also what damps a hot plug.
   - - Result
@@ -2109,7 +2119,7 @@ slides:
   - - Limit
     - 4.7 uF or more at each LMR51420 (page 19), 2.2 uF at the TPS7A49 (page 5).
   - - Margin
-    - 9.0 uF short at the worst case; each converter has 1.21 uF against 4.7 uF.
+    - 8.9 uF short at the worst case; each converter has 1.21 uF against 4.7 uF.
   - - How obtained
     - 'Method 6: Hot plug, slide 52 (the capacitor curve).'
   - - Options
@@ -2140,7 +2150,7 @@ slides:
   - - Limit
     - Mixer 4.75 to 5.25 V; ADF4158 3.3 V maximum; FPGA 1.89 V maximum; gain blocks 3 V minimum.
   - - Margin
-    - 3.3 V analog 33 mV over typical, 238 mV at the worst case; 5 V 68 mV over, 50 mV under; 1.8 V 50 mV over; 3.0 V 60 mV under.
+    - 3.3 V analog 33 mV over typical, 235 mV at the worst case; 5 V 68 mV over, 50 mV under; 1.8 V 50 mV over; 3.0 V 60 mV under.
   - - How obtained
     - 'Method 7: Rail voltage, slide 58.'
   - - Options
@@ -2163,15 +2173,15 @@ slides:
   tag: Requirement 6
   rows:
   - - Finding
-    - U22 (5 V from the 5.6 V buck) is 274 mV short at the worst case; U24 (3.3 V analog from the 3.8 V buck) is 179 mV short, 14 mV on the datasheet's typical dropout curve.
+    - U22 (5 V from the 5.6 V buck) is 274 mV short at the worst case; U24 (3.3 V analog from the 3.8 V buck) is 176 mV short, 11 mV on the datasheet's typical dropout curve.
   - - Why it matters
     - 'Out of headroom a regulator''s output follows its input: U22 then gives 5.044 V and U24 3.359 V, above what the mixer (4.75 V minimum) and the IF amplifier (3 V) need. Nothing fails.'
   - - Result
-    - 'Typical / worst over tolerance, supply and ambient / worst with local temperature: U22 +465 mV / -112 mV / -274 mV; U24 +340 mV / -76 mV / -179 mV.'
+    - 'Typical / worst over tolerance, supply and ambient / worst with local temperature: U22 +465 mV / -112 mV / -274 mV; U24 +340 mV / -76 mV / -176 mV.'
   - - Limit
     - 'Input at least output plus dropout: 250 mV maximum at the rated current (LD39200 page 6), a bound at a lighter load.'
   - - Margin
-    - 'On the datasheet''s typical curve (85 mV) at the worst case: U22 -109 mV, U24 -14 mV.'
+    - 'On the datasheet''s typical curve (85 mV) at the worst case: U22 -109 mV, U24 -11 mV.'
   - - How obtained
     - 'Method 3: Regulators, slide 39.'
   - - Options
@@ -2219,7 +2229,7 @@ slides:
   tag: Requirement 6
   rows:
   - - Finding
-    - U21 (the 10 V regulator) keeps 1.46 uF at the worst case against the 2.2 uF minimum; typical 2.35 uF.
+    - U21 (the 10 V regulator) keeps 1.48 uF at the worst case against the 2.2 uF minimum; typical 2.35 uF.
   - - Why it matters
     - Below its minimum output capacitance the regulator's stability is not guaranteed; the 10 V rail feeds the op-amp U7.
   - - Result
@@ -2227,7 +2237,7 @@ slides:
   - - Limit
     - 2.2 to 10 uF (TPS7A49 datasheet pages 5 and 14).
   - - Margin
-    - 0.74 uF short at the worst case; only the 10 uF part has a DC-bias curve, so smaller parts count nothing in the minimum.
+    - 0.72 uF short at the worst case; only the 10 uF part has a DC-bias curve, so smaller parts count nothing in the minimum.
   - - How obtained
     - 'Method 3: Regulators, slide 39.'
   - - Options
@@ -2321,7 +2331,7 @@ slides:
   - - Limit
     - 'None: the number is missing, not outside a limit.'
   - - Margin
-    - Each 100 mA more adds 29.4 C to the PA junction.
+    - Each 100 mA more adds 26.1 C to the PA junction.
   - - How obtained
     - 'Method 1: Rail loads, slide 30.'
   - - Options
@@ -2518,7 +2528,7 @@ slides:
   - 1.1
   - 2.6
   - 1.7
-  note: A junction above 175 C is beyond the model and printed as above it; the film coefficient that meets the limit is the number to use. Still air is 10 W/m2K.
+  note: A junction above 175 C is beyond the model and printed as above it; the film coefficient that meets the limit is the number to use. Still air is 18 W/m2K.
   sources: analysis/31_power/sim/thermal.json
 - layout: table
   title: Temperature audit by class of part

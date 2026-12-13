@@ -37,12 +37,14 @@ theta_i is one of four, by what the datasheet gives:
           board's lead path are kept, the spreading is this board's. U8 (LTC2292 theta JA 20 C/W).
 
 Cases (each at ambient 70 C required, and 85 C goal; the junction limit of each part is in PARTS):
-  typ     typical powers, every GND fill weighted by its area as the plate's copper, h = 10 W/m^2 K
+  typ     typical powers, every GND fill weighted by its area as the plate's copper, h of open still air (below)
   worst   maximum powers (every consumer at its datasheet maximum, supply at its limit, the QPA9501 at its 22 dBm floor),
-          the L2 and L5 GND planes only as the plate's copper, h = 10 W/m^2 K
-  h = 7 and 15 W/m^2 K for the worst case, as the spread of the film coefficient (free convection plus radiation in still
-  air, with no enclosure and no airflow; the requirement states neither).
-The headline is the worst case at h = 10; its uncertainty is the h = 7 to 15 spread and the copper case.
+          the L2 and L5 GND planes only as the plate's copper, h of open still air (below)
+  h = 7 and 15 W/m^2 K for the worst case, kept as sensitivity runs (the former fixed h was 10).
+Film coefficient (ana-01 audit): open air, computed per case at the required ambient from the board's own rise
+(plate_physics.still_air_h: natural-convection plate correlations, horizontal and vertical, plus radiation, the worse
+orientation); about 17 W/m^2 K typical and 19 worst. An enclosure or forced air is the user's placeholder: `--set h=N`.
+The headline is the worst case at that h; its uncertainty is the orientation, the emissivity and the copper case.
 
 The cooling the requirement implies: for each part the film coefficient h at which Tj = its limit at 70 C (`h_required`,
 bisection) and the junction temperature at that cooling (its limit, `tj_at_need_c`), and the highest ambient with the
@@ -105,7 +107,27 @@ NL = B.NL
 
 T_AMB = {"required": B.T_HOT, "goal": B.T_HOT_GOAL}
 T_ROOM = 25.0                                     # C, the room of the anchor
-H_MAIN, H_SENS = PL.H_AIR, PL.H_SENS              # 10, (7, 15) W/m^2 K
+H_SENS = PL.H_SENS                                # 7, 15 W/m^2 K: the former range, kept as sensitivity runs
+H_OLD = PL.H_AIR                                  # 10 W/m^2 K: the former fixed coefficient (anchor sensitivity only)
+_H_MEMO = {}
+
+
+def h_still(total_w, ta_c):
+    """ana-01 audit: the film coefficient of record, W/m^2 K. Open air: the still-air coefficient of the board at its own
+    rise (plate_physics.still_air_h, the worse orientation). `--set h=N` replaces it (an enclosure or forced air: the
+    user's placeholder)."""
+    if PL.H_SET:
+        return PL.H_SET
+    geom = json.loads(GEOM.read_text())
+    key = (round(total_w, 6), ta_c)
+    if key not in _H_MEMO:
+        _H_MEMO[key] = PL.still_air_h(total_w, ta_c, geom["board_area_mm2"], geom["board_bbox_mm"])
+    return _H_MEMO[key]["h"]
+
+
+def h_case(pk, ta_c=None):
+    """The film coefficient of a power case ('typ' or 'max') at an ambient (default the required one)."""
+    return h_still(part_powers()[pk]["total_w"], T_AMB["required"] if ta_c is None else ta_c)
 H_JEDEC = PL.H_JEDEC                              # the sheet's still-air condition, fixed
 PA_DUTY = 1.0                                     # fraction of time /PA_EN is high in the committed cases (whole-time bound)
 ANCHOR_DUTIES = (1.0, 0.5)                        # pa_mode = 0 (PA on in the gaps) and a gap as long as the ramp
@@ -526,10 +548,19 @@ def compute(geom):
     assert not bad, bad
     pws = part_powers()
     pws["typ"]["which"], pws["max"]["which"] = "typ", "max"
+    h_typ, h_max = h_case("typ"), h_case("max")
+    H_MAIN = h_max
     out = dict(
         step="ana-01 step 4, ana-12 step 1", method=__doc__.split("Method:")[1].split("Run:")[0].strip(),
         inputs=dict(geom=str(GEOM.relative_to(ROOT)), board_area_mm2=geom["board_area_mm2"], board_bbox_mm=geom["board_bbox_mm"],
-                    h_main=H_MAIN, h_sens=list(H_SENS), h_jedec=H_JEDEC, p_rf_w=pws["max"]["p_rf_w"],
+                    h_main=round(h_max, 2), h_typ=round(h_typ, 2), h_set=PL.H_SET,
+                    h_still={k: {o: {kk: round(vv, 3) for kk, vv in v[o].items()} for o in ("horizontal", "vertical")}
+                             | {"orientation": v["orientation"]} for k, v in
+                             (("typ", PL.still_air_h(pws["typ"]["total_w"], T_AMB["required"], geom["board_area_mm2"], geom["board_bbox_mm"])),
+                              ("max", PL.still_air_h(pws["max"]["total_w"], T_AMB["required"], geom["board_area_mm2"], geom["board_bbox_mm"])))},
+                    h_how="open air: still-air plate correlation plus radiation at the board's own rise, the worse orientation, "
+                          "at the required ambient (plate_physics.still_air_h); `--set h=N` for an enclosure or forced air",
+                    h_sens=list(H_SENS), h_jedec=H_JEDEC, p_rf_w=pws["max"]["p_rf_w"],
                     rf_at_icc_dbm=pws["max"]["rf_dbm"], tx_power_min_dbm=_limits.value(B.LIM, "tx_power_min_dbm"),
                     pa_duty=PA_DUTY, ambient_c=T_AMB, room_c=T_ROOM, model_tj_max_c=MODEL_TJ_MAX_C, h_forced_max=H_FORCED_MAX,
                     k_cu=PL.K_CU, k_fr4=PL.K_FR4, via_plating_um=PL.T_PLATING * 1e6),
@@ -541,7 +572,7 @@ def compute(geom):
                         p_rf_w=round(x["p_rf_w"], 4), duty=x["duty"])
                 for k, x in pws.items()},
         cases={})
-    runs = (("typ", "typ", "typ", H_MAIN), ("worst", "max", "worst", H_MAIN),
+    runs = (("typ", "typ", "typ", h_typ), ("worst", "max", "worst", h_max),
             ("worst_h7", "max", "worst", H_SENS[0]), ("worst_h15", "max", "worst", H_SENS[1]))
     for name, pk, cu, h in runs:
         pl = plate(geom, cu, h)
@@ -564,10 +595,10 @@ def compute(geom):
     out["cooling"] = cooling(geom, pws["max"])
     out["pa_current_limit_ma"] = pa_current_limit(geom, pws["max"])
     out["anchor"] = anchor(geom)
-    cold = plate(geom, "worst", H_MAIN)
+    cold = plate(geom, "worst", h_case("max", B.T_COLD))
     sol0 = cold.solve(pws["max"]["p_w"], pws["max"]["total_w"], B.T_COLD)
     out["cold_ambient"] = {r: round(v["tj_c"], 1) for r, v in sol0.items()}
-    out["board_rise"] = {k: dict(avg_c=round(pws[pk]["total_w"] * plate(geom, cu, H_MAIN).avg, 1))
+    out["board_rise"] = {k: dict(avg_c=round(pws[pk]["total_w"] * plate(geom, cu, h_case(pk)).avg, 1), h=round(h_case(pk), 2))
                          for k, pk, cu in (("typ", "typ", "typ"), ("worst", "max", "worst"))}
     return out
 
@@ -588,12 +619,13 @@ def cooling(geom, pw, ta=None):
     independent of h, so Tj falls monotonically as h rises and the bisection is on a single crossing."""
     ta = T_AMB["required"] if ta is None else ta
     res = {}
+    H_MAIN = h_still(pw["total_w"], ta)       # still air (open air) at this power and ambient
     sol_main = tj_at_h(geom, pw, H_MAIN, ta)
     sol_hi = tj_at_h(geom, pw, H_SEARCH_MAX, ta)
     for ref, spec in PARTS.items():
         lim = spec["tj_limit"][0]
         tj_air = sol_main[ref]["tj_c"]
-        rec = dict(limit_c=lim, tj_still_air_c=round(tj_air, 1), tj_still_air_report=tj_report(tj_air),
+        rec = dict(limit_c=lim, tj_still_air_c=round(tj_air, 1), tj_still_air_report=tj_report(round(tj_air, 1)),
                    ta_max_c=round(lim - (tj_air - ta), 1), ok_still_air=tj_air <= lim)
         if tj_air <= lim:
             rec.update(h_required=None, tj_at_need_c=round(tj_air, 1), beyond_forced_air=False)
@@ -623,10 +655,12 @@ def anchor(geom):
         pw = part_powers(duty)["typ"]
         pw["which"] = "typ"
         rec = dict(board_w=round(pw["total_w"], 3), pa_w=round(pw["p_w"]["U14"], 3), by_h={})
-        for h in (H_MAIN,) + tuple(H_SENS):
+        h_room = h_still(pw["total_w"], T_ROOM)
+        rec["h_still"] = round(h_room, 2)
+        for key, h in (("still", h_room), ("7", H_SENS[0]), ("10", H_OLD), ("15", H_SENS[1])):
             pl = plate(geom, "typ", h)
             sol = pl.solve(pw["p_w"], pw["total_w"], T_ROOM)
-            rec["by_h"][f"{h:g}"] = dict(
+            rec["by_h"][key] = dict(
                 board_avg_c=round(T_ROOM + pw["total_w"] * pl.avg, 1),
                 tj_c={r: round(v["tj_c"], 1) for r, v in sol.items()},
                 over_limit=sorted(r for r, v in sol.items() if v["tj_c"] > PARTS[r]["tj_limit"][0]),
@@ -637,7 +671,7 @@ def anchor(geom):
 
 
 def pa_current_limit(geom, pw):
-    pl = plate(geom, "worst", H_MAIN)
+    pl = plate(geom, "worst", h_still(pw["total_w"], T_AMB["required"]))
     lim = PARTS["U14"]["tj_limit"][0]
 
     def tj(i_ma):
@@ -698,7 +732,7 @@ def headlines(d):
                 (f"{ref}: Tj at that cooling", c["tj_at_need_c"], "C"), (f"{ref}: highest ambient in still air", c["ta_max_c"], "C")]
     out.append(("PA supply current at its Tj limit", d["pa_current_limit_ma"].get("limit_ma"), "mA"))
     for duty, rec in d["anchor"]["duties"].items():
-        x = rec["by_h"][f"{H_MAIN:g}"]
+        x = rec["by_h"]["still"]
         out += [(f"anchor, PA on {duty} of the time: PA Tj", x["tj_c"]["U14"], "C"), (f"anchor, PA on {duty} of the time: FPGA Tj", x["tj_c"]["U30"], "C")]
     return out
 

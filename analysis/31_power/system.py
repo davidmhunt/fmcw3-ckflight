@@ -209,7 +209,8 @@ def anchor_numbers(C):
         out["duties"][d] = {h: dict(board=x["board_avg_c"], pa=x["tj_c"]["U14"], fpga=x["tj_c"]["U30"], over=x["over_limit"])
                             for h, x in by.items()}
         out["duties"][d]["w"] = v["board_w"]
-    dt = out["duties"]["1"]["10"]["board"] - room
+        out["duties"][d]["h_still_v"] = v["h_still"]
+    dt = out["duties"]["1"]["still"]["board"] - room
     # free convection 1.42 (dT / L)^0.25 on a plate L = 0.1 m, radiation 4 eps sigma T^3 at the mean of plate and room, eps 0.9
     t_mean = room + dt / 2 + 273.15
     out["h_hand"] = 1.42 * (dt / 0.1) ** 0.25 + 4 * 0.9 * 5.67e-8 * t_mean ** 3
@@ -221,7 +222,7 @@ def chart_anchor(C, path):
     an = anchor_numbers(C)
     lim = an["limits"]
     fig, ax = plt.subplots(figsize=(5.6, 4.4))
-    cases = [("0.5", "10", "PA half the time"), ("1", "10", "PA all the time"), ("1", "15", "all the time, h 15"), ("1", "7", "all the time, h 7")]
+    cases = [("0.5", "still", "PA half the time"), ("1", "still", "PA all the time"), ("1", "10", "all the time, h 10"), ("1", "7", "all the time, h 7")]
     w = 0.38
     for i, (d, h, name) in enumerate(cases):
         x = an["duties"][d][h]

@@ -32,8 +32,45 @@ import whatif  # noqa: E402  (`--set h=7`: the film coefficient of one run, ana-
 K_CU = 385.0
 K_FR4 = 0.3
 T_PLATING = 18e-6
-H_AIR = whatif.number("h", 10.0)
+H_AIR = 10.0               # the former fixed film coefficient: kept as a sensitivity point of the anchor
+H_SET = whatif.number("h", 0.0) or None     # `--set h=N`: an enclosure or forced air the user sets (placeholder)
 H_SENS = (7.0, 15.0)
+SIGMA, EPS_MASK = 5.670e-8, 0.9      # Stefan-Boltzmann; emissivity of a solder-masked board (assumed, 0.85 to 0.95)
+
+
+def still_air_h(p_w, ta_c, area_mm2, bbox_mm):
+    """ana-01 audit: the still-air film coefficient of the board in open air, W/m^2 K, at its own rise: natural convection
+    from the plate correlations (horizontal: upper face 0.54 Ra^1/4 (0.15 Ra^1/3 above 1e7), lower face 0.27 Ra^1/4, with
+    L = A / perimeter; vertical: Churchill-Chu with the long side upright, the lower h) plus linearised radiation eps sigma (Ts^2 + Ta^2)(Ts + Ta)
+    to surroundings at the ambient; air properties at the film temperature. The board is solved as one plate of area A
+    with both faces, so the rise is P / (2 h A); iterated to its fixed point. Returns both orientations and the worse
+    (lower h) as `h` (Incropera and DeWitt, Fundamentals of Heat and Mass Transfer, 9.6 and 9.4; a textbook, not a sheet)."""
+    area = area_mm2 * 1e-6
+    lx, ly = sorted(x * 1e-3 for x in bbox_mm)
+    ta = ta_c + 273.15
+    out = {}
+    for orient in ("horizontal", "vertical"):
+        dt = p_w / (10.0 * 2 * area)
+        for _ in range(200):
+            ts = ta + dt
+            tf = (ts + ta) / 2
+            k, nu, pr = 0.0263 * (tf / 300) ** 0.8, 1.6e-5 * (tf / 300) ** 1.7, 0.71
+            if orient == "horizontal":
+                lc = area / (2 * (lx + ly))
+                ra = 9.81 / tf * dt * lc ** 3 * pr / nu ** 2
+                up = (0.54 * ra ** 0.25 if ra < 1e7 else 0.15 * ra ** (1 / 3)) * k / lc
+                hc = (up + 0.27 * ra ** 0.25 * k / lc) / 2
+            else:
+                ra = 9.81 / tf * dt * ly ** 3 * pr / nu ** 2
+                hc = (0.825 + 0.387 * ra ** (1 / 6) / (1 + (0.492 / pr) ** (9 / 16)) ** (8 / 27)) ** 2 * k / ly
+            hr = EPS_MASK * SIGMA * (ts ** 2 + ta ** 2) * (ts + ta)
+            new = p_w / ((hc + hr) * 2 * area)
+            if abs(new - dt) < 1e-4:
+                break
+            dt = 0.5 * dt + 0.5 * new
+        out[orient] = dict(h=hc + hr, h_conv=hc, h_rad=hr, rise_c=dt)
+    worse = min(out, key=lambda o: out[o]["h"])
+    return dict(out, h=out[worse]["h"], orientation=worse)
 H_JEDEC = 10.0
 LOCAL_R_MM = (3, 5)    # the F.Cu fill of a pad's own net around the pad, clipped to these radii
 JEDEC_HIGHK = dict(w_mm=76.2, l_mm=114.3, plane_um=(35.0, 35.0),

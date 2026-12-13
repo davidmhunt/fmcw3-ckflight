@@ -9,8 +9,8 @@ sim/loads.json and the U21 headroom from sim/regulators.json. The checks:
   input capacitance  Per consumer of the 12 V rail (U17, U18, U19 and U21), the capacitors within LOCAL_MM of it on the board
                      (the netlist does not say which capacitor serves which converter), derated: the Samsung DC-bias curve at
                      the 12 V input (dcbias_cl21a106.csv, bucks.py), the tolerance letter, the X5R class limit and the
-                     curve's reading error (as regulators.py: a capacitor with no curve counts nothing in the minimum that can
-                     be shown). Against the LMR51420's "4.7 uF or higher" high-frequency decoupling capacitor (ti-lmr51420,
+                     curve's reading error (as regulators.py: a capacitor with no curve takes the bounded loss of bucks.keep_min,
+                     never zero). Against the LMR51420's "4.7 uF or higher" high-frequency decoupling capacitor (ti-lmr51420,
                      9.2.2.6, p19) and the TPS7A49's CIN of 2.2 uF minimum (ti-tps7a49 p5); the net total (all capacitors on
                      the rail, after the bead) is given beside it, with the 10 uF at the jack before FB11. The voltage rating
                      against the maximum input voltage and against the sheet's "twice the maximum input voltage" (p19). The
@@ -130,7 +130,7 @@ def check_expected(nl=NL):
 
 # ---------------------------------------------------------------- capacitance
 def cap_corners(ref, v_hi=VIN_MAX, v_typ=VIN_TYP, v_lo=VIN_MIN):
-    """One capacitor of the netlist, uF: nominal, typ (at the typical bias), min_shown (curve parts only, at the highest
+    """One capacitor of the netlist, uF: nominal, typ (at the typical bias), min_shown (bucks.keep_min for a part with no curve, at the highest
     input, worst tolerance and class), min_upper (a part with no curve at tolerance and class only) and max. The convention
     of regulators.out_caps."""
     c = netlist.farads(NL.comps[ref]["value"]) * 1e6
@@ -141,7 +141,8 @@ def cap_corners(ref, v_hi=VIN_MAX, v_typ=VIN_TYP, v_lo=VIN_MIN):
         return dict(ref=ref, nominal=c, typ=c * (1 + B.bias_change(v_typ)), min_shown=lo, min_upper=lo,
                     max=c * (1 + B.bias_change(v_lo) + rd) * (1 + tol) * (1 + cls), has_curve=True, tol=tol,
                     mpn=NL.comps[ref]["mpn"], bias_at_typ=B.bias_change(v_typ), bias_at_max_in=B.bias_change(v_hi))
-    return dict(ref=ref, nominal=c, typ=c, min_shown=0.0, min_upper=c * (1 - tol) * (1 - cls), max=c * (1 + tol) * (1 + cls),
+    # ana-01 audit: a part with no curve takes the bounded rule of bucks.keep_min (never zero)
+    return dict(ref=ref, nominal=c, typ=c, min_shown=c * B.keep_min(ref, v_hi) * (1 - tol) * (1 - cls), min_upper=c * (1 - tol) * (1 - cls), max=c * (1 + tol) * (1 + cls),
                 has_curve=False, tol=tol, mpn=NL.comps[ref]["mpn"], bias_at_typ=None, bias_at_max_in=None)
 
 

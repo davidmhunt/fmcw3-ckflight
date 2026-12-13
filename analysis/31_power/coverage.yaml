@@ -351,14 +351,14 @@ rows:
   # ------------------------------------------------------------------ linear regulators: the part is the headroom,
   # the output capacitors the loop, the divider the set point and the load step
   - id: u22_headroom
-    what: "U22 (LD39200, 5V from 5V6): the lowest input against the highest output plus the dropout at its maximum load"
+    what: "U22 (LD39200, 5V from 5V6): the lowest input against the highest output plus the sheet's fixed maximum dropout"
     kind: part
     parts: [U22]
     method: calculated
     evaluation: survey.py
     result: {typ: {data: "sim/survey.json#rows.u22_headroom.typ"}, worst: {data: "sim/survey.json#rows.u22_headroom.worst"},
              corner: "lowest 5V6, highest set point, PA at its placeholder current"}
-    limit: {data: "sim/survey.json#rows.u22_headroom.lim", type: min, kind: "output plus dropout (Ron at the 2 A maximum)"}
+    limit: {data: "sim/survey.json#rows.u22_headroom.lim", type: min, kind: "output plus the fixed maximum dropout (ana-12 rule)"}
     unit: V
     digits: 3
     finding: P10
@@ -403,7 +403,7 @@ rows:
     finding: P14
 
   - id: u23_headroom
-    what: "U23 (LD39200, 1V8 from 3V8): input headroom at its maximum load"
+    what: "U23 (LD39200, 1V8 from 3V8): input headroom, the sheet's fixed maximum dropout at every load"
     kind: part
     parts: [U23]
     method: calculated
@@ -455,7 +455,7 @@ rows:
     finding: P16
 
   - id: u24_headroom
-    what: "U24 (LD39200, 3V3A from 3V8): input headroom at its maximum load"
+    what: "U24 (LD39200, 3V3A from 3V8): input headroom, the sheet's fixed maximum dropout at every load"
     kind: part
     parts: [U24]
     method: calculated
@@ -507,7 +507,7 @@ rows:
     finding: P15
 
   - id: u25_headroom
-    what: "U25 (LD39200 fixed 3.3 V, 3V3D from 3V8): input headroom at its maximum load"
+    what: "U25 (LD39200 fixed 3.3 V, 3V3D from 3V8): input headroom, the sheet's fixed maximum dropout at every load"
     kind: part
     parts: [U25]
     method: calculated
@@ -548,7 +548,7 @@ rows:
     deep_dive: rail_voltage.py
 
   - id: u20_headroom
-    what: "U20 (LP5907-3.0, 3V0 from 3V8): input headroom at its maximum load"
+    what: "U20 (LP5907-3.0, 3V0 from 3V8): input headroom, the sheet's fixed maximum dropout at every load"
     kind: part
     parts: [U20]
     method: calculated
@@ -558,6 +558,7 @@ rows:
     limit: {data: "sim/survey.json#rows.u20_headroom.lim", type: min, kind: "output plus dropout"}
     unit: V
     digits: 3
+    deep_dive: regulators.py
 
   - id: caps_3v0
     what: "3V0 output capacitor C93 with U20: phase margin of the LP5907 loop"
@@ -587,7 +588,7 @@ rows:
     finding: P17
 
   - id: u39_headroom
-    what: "U39 (LP5907-3.0, the converter's 3V0 from 3V8): input headroom at its maximum load"
+    what: "U39 (LP5907-3.0, the converter's 3V0 from 3V8): input headroom, the sheet's fixed maximum dropout at every load"
     kind: part
     parts: [U39]
     method: calculated
@@ -597,6 +598,7 @@ rows:
     limit: {data: "sim/survey.json#rows.u39_headroom.lim", type: min, kind: "output plus dropout"}
     unit: V
     digits: 3
+    deep_dive: regulators.py
 
   - id: caps_adc_3v0
     what: "Converter 3V0 capacitors (C222, C249, C24, C27, C223, C224) with U39: phase margin of the LP5907 loop"
@@ -625,7 +627,7 @@ rows:
     digits: 3
 
   - id: u21_headroom
-    what: "U21 (TPS7A4901, 10V from 12 V): input headroom at its maximum load"
+    what: "U21 (TPS7A4901, 10V from 12 V): input headroom, the sheet's fixed maximum dropout at every load"
     kind: part
     parts: [U21]
     method: calculated
@@ -764,7 +766,7 @@ rows:
     method: calculated
     evaluation: thermal.py
     result: {typ: {data: "sim/survey.json#rows.tj_u14.typ"}, worst: {data: "sim/survey.json#rows.tj_u14.worst"},
-             corner: "worst board, 10 W/m2K film coefficient"}
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
     limit: {data: "sim/survey.json#rows.tj_u14.lim", type: max, kind: "maximum junction temperature"}
     unit: C
     digits: 0

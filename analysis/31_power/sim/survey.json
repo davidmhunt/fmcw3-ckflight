@@ -57,9 +57,21 @@
   },
   {
    "parameter": "LDO dropout",
-   "range": "Ron = VDROP max / IOUT max (LD39200 0.125, LP5907 1.0, TPS7A4901 4.0 ohm); typical half to two thirds",
-   "source": "st-ld39200-datasheet p6, ti-lp5907-datasheet p5, ti-tps7a49-datasheet p6",
+   "range": "the sheet's fixed maximum at every load (LD39200 250 mV, LP5907 250 mV, TPS7A4901 600 mV); typical figure for the typical case; the LD39200 curve at 125 C beside it",
+   "source": "st-ld39200-datasheet p6, ti-lp5907-datasheet p5, ti-tps7a49-datasheet p6 (regulators.py)",
    "used_in": "headroom rows"
+  },
+  {
+   "parameter": "Capacitor with no DC-bias curve",
+   "range": "loses up to twice the CL21A106 curve's loss at the same fraction of its rated voltage, at most 80 %; typical nominal",
+   "source": "assumed (bucks.keep_min = analysis/32 seqdata.CAP_BIAS_RULE); samsung-cl21a106kaynnne-sheet",
+   "used_in": "every minimum capacitance: buck loops, 12 V input, regulator stability"
+  },
+  {
+   "parameter": "Enclosure or forced air (placeholder)",
+   "range": "none set: open air (still-air h of the plate correlation and radiation); the user sets h with --set",
+   "source": "the user's housing decision (P9)",
+   "used_in": "thermal, local temperatures"
   },
   {
    "parameter": "Regulator loads",
@@ -88,121 +100,93 @@
   {
    "parameter": "Local temperature",
    "range": "typical and worst board (local_temperature.csv), dividers clamped at 155 C",
-   "source": "temperature_audit.py (unchanged)",
+   "source": "temperature_audit.py (computed still-air h)",
    "used_in": "rail voltages at the pins, on-time"
   },
   {
-   "parameter": "Film coefficient (placeholder of the thermal model)",
-   "range": "10 W/m2K (7 to 15)",
-   "source": "plate_physics.py (unchanged; see runs/ana-01-audit/notes.md for h(T))",
-   "used_in": "junction temperatures"
+   "parameter": "Film coefficient, open still air",
+   "range": "computed at the board's rise and the 70 C ambient: about 16 W/m2K typical, 18 worst (vertical, the worse orientation); 7 and 15 kept as sensitivity runs",
+   "source": "plate_physics.still_air_h (Incropera and DeWitt plate correlations plus radiation, emissivity 0.9 assumed)",
+   "used_in": "junction and local temperatures"
   }
  ],
  "headroom": {
   "U20": {
    "family": "LP5907",
    "imax": 0.2,
-   "margin_typ": 0.7267561497326205,
-   "margin_worst": 0.3490799408998835,
-   "need_typ": 3.0818,
-   "need_worst": 3.2600000000000002,
-   "old_margin_v": 0.29907994089988366,
-   "ron": [
-    1.0,
-    0.5
-   ],
+   "margin_curve": null,
+   "margin_worst": 0.29907994089988366,
+   "need_worst": 3.31,
+   "vdo_v": 0.25,
    "vin_min": 3.6090799408998837,
-   "vin_typ": 3.8085561497326204
+   "vin_typ": 3.8085561497326204,
+   "vout_max": 3.06
   },
   "U21": {
    "family": "TPS7A49",
    "imax": 0.002359,
-   "margin_typ": 1.9238170199999995,
-   "margin_worst": 0.5996790453486227,
-   "need_typ": 10.07618298,
-   "need_worst": 10.777948954651375,
-   "old_margin_v": 0.009115045348623618,
-   "ron": [
-    4.0,
-    2.22
-   ],
+   "margin_curve": 0.5094778529204174,
+   "margin_worst": 0.034477852920417384,
+   "need_worst": 11.34315014707958,
+   "vdo_v": 0.6,
    "vin_min": 11.377627999999998,
-   "vin_typ": 12.0
+   "vin_typ": 12.0,
+   "vout_max": 10.74315014707958
   },
   "U22": {
    "family": "LD39200",
    "imax": 0.95775,
-   "margin_typ": 0.5500331250000006,
-   "margin_worst": -0.1436793993484109,
-   "need_typ": 5.049966875,
-   "need_worst": 5.437642174549874,
-   "old_margin_v": -0.27396064934841124,
-   "ron": [
-    0.125,
-    0.0675
-   ],
+   "margin_curve": -0.10896064934841125,
+   "margin_worst": -0.27396064934841124,
+   "need_worst": 5.567923424549875,
+   "vdo_v": 0.25,
    "vin_min": 5.2939627752014635,
-   "vin_typ": 5.6000000000000005
+   "vin_typ": 5.6000000000000005,
+   "vout_max": 5.317923424549875
   },
   "U23": {
    "family": "LD39200",
    "imax": 0.288028,
-   "margin_typ": 1.9677822283021391,
-   "margin_worst": 1.632994900105773,
-   "need_typ": 1.8407739214304812,
-   "need_worst": 1.9760850407941106,
-   "old_margin_v": 1.4189984001057732,
-   "ron": [
-    0.125,
-    0.0675
-   ],
+   "margin_curve": 1.5839984001057732,
+   "margin_worst": 1.4189984001057732,
+   "need_worst": 2.1900815407941105,
+   "vdo_v": 0.25,
    "vin_min": 3.6090799408998837,
-   "vin_typ": 3.8085561497326204
+   "vin_typ": 3.8085561497326204,
+   "vout_max": 1.9400815407941105
   },
   "U24": {
    "family": "LD39200",
    "imax": 0.049752000000000005,
-   "margin_typ": 0.4728095563992869,
-   "margin_worst": 0.0648961900462579,
-   "need_typ": 3.3357465933333335,
-   "need_worst": 3.544183750853626,
-   "old_margin_v": -0.1788848099537419,
-   "ron": [
-    0.125,
-    0.0675
-   ],
+   "margin_curve": -0.011282287114728493,
+   "margin_worst": -0.1762822871147285,
+   "need_worst": 3.785362228014612,
+   "vdo_v": 0.25,
    "vin_min": 3.6090799408998837,
-   "vin_typ": 3.8085561497326204
+   "vin_typ": 3.8085561497326204,
+   "vout_max": 3.535362228014612
   },
   "U25": {
    "family": "LD39200",
    "imax": 0.538398,
-   "margin_typ": 0.5015394572326204,
-   "margin_worst": 0.17578019089988395,
-   "need_typ": 3.3070166925,
-   "need_worst": 3.4332997499999998,
-   "old_margin_v": -0.0069200591001159495,
-   "ron": [
-    0.125,
-    0.0675
-   ],
+   "margin_curve": 0.15807994089988403,
+   "margin_worst": -0.0069200591001159495,
+   "need_worst": 3.6159999999999997,
+   "vdo_v": 0.25,
    "vin_min": 3.6090799408998837,
-   "vin_typ": 3.8085561497326204
+   "vin_typ": 3.8085561497326204,
+   "vout_max": 3.3659999999999997
   },
   "U39": {
    "family": "LP5907",
    "imax": 0.095204,
-   "margin_typ": 0.7694541497326202,
-   "margin_worst": 0.4538759408998838,
-   "need_typ": 3.039102,
-   "need_worst": 3.155204,
-   "old_margin_v": 0.29907994089988366,
-   "ron": [
-    1.0,
-    0.5
-   ],
+   "margin_curve": null,
+   "margin_worst": 0.29907994089988366,
+   "need_worst": 3.31,
+   "vdo_v": 0.25,
    "vin_min": 3.6090799408998837,
-   "vin_typ": 3.8085561497326204
+   "vin_typ": 3.8085561497326204,
+   "vout_max": 3.06
   }
  },
  "pm_rule_deg": 45.0,
@@ -225,7 +209,7 @@
     0.0275560617447,
     0.0275655984879
    ],
-   "lim": 7.120998,
+   "lim": 7.258871,
    "lim_text": "the band left between the DC worst case and the VCCINT range",
    "ripple_pp_mv": [
     0.06949901580809999,
@@ -234,10 +218,10 @@
    ],
    "step_dev_mv": [
     33.82879638671875,
-    2909.694091796875
+    3371.191650390625
    ],
    "typ": 33.863546,
-   "worst": 2909.731762
+   "worst": 3371.229321
   },
   "caps_3v8": {
    "inductor_ripple_a": [
@@ -245,7 +229,7 @@
     0.0724445283413,
     0.072523266077
    ],
-   "lim": 64.89619,
+   "lim": -176.282287,
    "lim_text": "the least LDO headroom on 3V8",
    "ripple_pp_mv": [
     0.24437904357900003,
@@ -265,7 +249,7 @@
     0.0819494128227,
     0.0818562507629
    ],
-   "lim": -143.679399,
+   "lim": -273.960649,
    "lim_text": "U22's headroom",
    "ripple_pp_mv": [
     0.470638275146,
@@ -283,15 +267,15 @@
    "groups": {
     "/10V": {
      "lowest": "C21",
-     "rail_max_v": 10.768512954651374,
+     "rail_max_v": 10.74315014707958,
      "rated_v": 16.0,
-     "ratio": 1.4858133214288354
+     "ratio": 1.4893210818941633
     },
     "/1V0": {
      "lowest": "C181",
-     "rail_max_v": 1.042879001747655,
+     "rail_max_v": 1.0427411290378201,
      "rated_v": 10.0,
-     "ratio": 9.58884010824076
+     "ratio": 9.590107958269
     },
     "/1V8": {
      "lowest": "C182",
@@ -307,9 +291,9 @@
     },
     "/3V3A": {
      "lowest": "C99",
-     "rail_max_v": 3.5379647508536256,
+     "rail_max_v": 3.535362228014612,
      "rated_v": 10.0,
-     "ratio": 2.826483784946484
+     "ratio": 2.8285644737500624
     },
     "/3V3D": {
      "lowest": "C170",
@@ -351,8 +335,8 @@
   },
   "con1_temp": {
    "lim": 85.0,
-   "typ": 147.7,
-   "worst": 218.2
+   "typ": 120.8,
+   "worst": 161.5
   },
   "con2": {
    "lim": 24.0,
@@ -402,7 +386,7 @@
    "lo": 0.95,
    "pin": "U30 XC7A100T-1 VCCINT and VCCBRAM",
    "typ": 1.008,
-   "worst": 1.042879
+   "worst": 1.042741
   },
   "net_3v8": {
    "hi": 6.5,
@@ -428,7 +412,7 @@
    "pin": "3V3A ADF4158 AVDD, DVDD, SDVDD",
    "typ": 3.333333,
    "verdict": "above the recommended maximum",
-   "worst": 3.537965
+   "worst": 3.535362
   },
   "pin_u10": {
    "hi": 3.25,
@@ -596,7 +580,7 @@
    "pin": "3V3A LT6232 V+",
    "typ": 3.333333,
    "verdict": "inside",
-   "worst": 3.14
+   "worst": 3.142281
   },
   "pin_u50": {
    "hi": 6.5,
@@ -604,7 +588,7 @@
    "pin": "1V0 TPS3808G09 SENSE (1V0 supervisor)",
    "typ": 1.008,
    "verdict": "inside",
-   "worst": 0.974548
+   "worst": 0.974686
   },
   "pin_u51": {
    "hi": 6.5,
@@ -628,7 +612,7 @@
    "pin": "10V TLV172 V+",
    "typ": 10.0725,
    "verdict": "inside",
-   "worst": 9.416437
+   "worst": 9.438464
   },
   "pin_u8": {
    "hi": 3.6,
@@ -659,7 +643,7 @@
    "lo": 4.5,
    "pin": "U7 TLV172 V+",
    "typ": 10.0725,
-   "worst": 9.416437
+   "worst": 9.438464
   },
   "rail_12v": {
    "hi": 36.0,
@@ -673,7 +657,7 @@
    "lo": 0.95,
    "pin": "U30 XC7A100T-1 VCCINT and VCCBRAM",
    "typ": 1.008,
-   "worst": 1.042879
+   "worst": 1.042741
   },
   "rail_1v8": {
    "hi": 1.89,
@@ -694,7 +678,7 @@
    "lo": 2.7,
    "pin": "U1 ADF4158 AVDD, DVDD, SDVDD",
    "typ": 3.333333,
-   "worst": 3.537965
+   "worst": 3.535362
   },
   "rail_3v3d": {
    "hi": 3.465,
@@ -806,27 +790,27 @@
   },
   "tj_u14": {
    "lim": 170.0,
-   "typ": 210.7,
-   "worst": 339.9
+   "typ": 183.6,
+   "worst": 281.1
   },
   "tj_u30": {
    "lim": 100.0,
-   "typ": 148.8,
-   "worst": 234.2
+   "typ": 121.8,
+   "worst": 176.9
   },
   "tj_u8": {
    "lim": 125.0,
-   "typ": 146.2,
-   "worst": 210.7
+   "typ": 119.3,
+   "worst": 153.9
   },
   "u17_loop": {
-   "analytic_agreement_deg": 0.008765,
+   "analytic_agreement_deg": 0.012803,
    "fc_typ_hz": 13152.43796,
    "lim": 45.0,
    "ridley_pm_typ_deg": 34.398417,
    "typ": 21.716135,
    "unc": 12.682282,
-   "worst": -37.901493
+   "worst": -7.949993
   },
   "u17_ontime": {
    "lim": 70.0,
@@ -883,11 +867,11 @@
    "worst": 5.610999
   },
   "u20_headroom": {
-   "lim": 3.26,
-   "margin_mv": 349.079941,
-   "old_margin_mv": 299.079941,
-   "ron": 1.0,
+   "lim": 3.31,
+   "margin_curve_mv": null,
+   "margin_mv": 299.079941,
    "typ": 3.808556,
+   "vdo_v": 0.25,
    "worst": 3.60908
   },
   "u20_loop": {
@@ -955,11 +939,11 @@
    "worst": 5.796432
   },
   "u21_headroom": {
-   "lim": 10.777949,
-   "margin_mv": 599.679045,
-   "old_margin_mv": 9.115045,
-   "ron": 4.0,
+   "lim": 11.34315,
+   "margin_curve_mv": 509.477853,
+   "margin_mv": 34.477853,
    "typ": 12.0,
+   "vdo_v": 0.6,
    "worst": 11.377628
   },
   "u21_loop": {
@@ -968,12 +952,12 @@
     {
      "c": "min",
      "load": "typ",
-     "pm": 46.27542188139361
+     "pm": 46.53349262626219
     },
     {
      "c": "min",
      "load": "max",
-     "pm": 46.2768901448822
+     "pm": 46.53495494126105
     },
     {
      "c": "typ",
@@ -988,12 +972,12 @@
     {
      "c": "max",
      "load": "typ",
-     "pm": 61.58406427911156
+     "pm": 61.53812937448376
     },
     {
      "c": "max",
      "load": "max",
-     "pm": 61.58521982809066
+     "pm": 61.53928546605577
     },
     {
      "c": "nominal (the plot's basis)",
@@ -1008,7 +992,7 @@
    ],
    "lim": 45.0,
    "typ": 54.603868,
-   "worst": 46.275422
+   "worst": 46.533493
   },
   "u21_step": {
    "typ": 0.414848,
@@ -1017,11 +1001,11 @@
    "worst": 0.414848
   },
   "u22_headroom": {
-   "lim": 5.437642,
-   "margin_mv": -143.679399,
-   "old_margin_mv": -273.960649,
-   "ron": 0.125,
+   "lim": 5.567923,
+   "margin_curve_mv": -108.960649,
+   "margin_mv": -273.960649,
    "typ": 5.6,
+   "vdo_v": 0.25,
    "worst": 5.293963
   },
   "u22_loop": {
@@ -1089,25 +1073,25 @@
    "worst": 511.451721
   },
   "u23_headroom": {
-   "lim": 1.976085,
-   "margin_mv": 1632.9949,
-   "old_margin_mv": 1418.9984,
-   "ron": 0.125,
+   "lim": 2.190082,
+   "margin_curve_mv": 1583.9984,
+   "margin_mv": 1418.9984,
    "typ": 3.808556,
+   "vdo_v": 0.25,
    "worst": 3.60908
   },
   "u23_loop": {
-   "analytic_agreement_deg": 0.00569,
+   "analytic_agreement_deg": 0.003601,
    "by_case": [
     {
      "c": "min",
      "load": "typ",
-     "pm": 0.9238122574017495
+     "pm": 1.0435054646609103
     },
     {
      "c": "min",
      "load": "max",
-     "pm": 7.120608005747869
+     "pm": 4.945405318092895
     },
     {
      "c": "typ",
@@ -1151,25 +1135,25 @@
    "worst": 61.687946
   },
   "u24_headroom": {
-   "lim": 3.544184,
-   "margin_mv": 64.89619,
-   "old_margin_mv": -178.88481,
-   "ron": 0.125,
+   "lim": 3.785362,
+   "margin_curve_mv": -11.282287,
+   "margin_mv": -176.282287,
    "typ": 3.808556,
+   "vdo_v": 0.25,
    "worst": 3.60908
   },
   "u24_loop": {
-   "analytic_agreement_deg": 0.034649,
+   "analytic_agreement_deg": 0.034426,
    "by_case": [
     {
      "c": "min",
      "load": "typ",
-     "pm": 0.25777333884369114
+     "pm": 0.2678712484368475
     },
     {
      "c": "min",
      "load": "max",
-     "pm": 0.7350750817075493
+     "pm": 0.7421000980517363
     },
     {
      "c": "typ",
@@ -1184,12 +1168,12 @@
     {
      "c": "max",
      "load": "typ",
-     "pm": 0.338426639901229
+     "pm": 0.3381663707385201
     },
     {
      "c": "max",
      "load": "max",
-     "pm": 0.6757745741533654
+     "pm": 0.6755836535178616
     },
     {
      "c": "nominal (the plot's basis)",
@@ -1204,7 +1188,7 @@
    ],
    "lim": 45.0,
    "typ": 0.29392,
-   "worst": 0.257773
+   "worst": 0.267871
   },
   "u24_step": {
    "typ": 22.879601,
@@ -1213,11 +1197,11 @@
    "worst": 22.879601
   },
   "u25_headroom": {
-   "lim": 3.4333,
-   "margin_mv": 175.780191,
-   "old_margin_mv": -6.920059,
-   "ron": 0.125,
+   "lim": 3.616,
+   "margin_curve_mv": 158.079941,
+   "margin_mv": -6.920059,
    "typ": 3.808556,
+   "vdo_v": 0.25,
    "worst": 3.60908
   },
   "u25_loop": {
@@ -1226,12 +1210,12 @@
     {
      "c": "min",
      "load": "typ",
-     "pm": 4.358843702971399
+     "pm": 2.9679698093915476
     },
     {
      "c": "min",
      "load": "max",
-     "pm": 25.997214050141622
+     "pm": 16.26535045865927
     },
     {
      "c": "typ",
@@ -1285,25 +1269,25 @@
    "worst": 339.663744
   },
   "u39_headroom": {
-   "lim": 3.155204,
-   "margin_mv": 453.875941,
-   "old_margin_mv": 299.079941,
-   "ron": 1.0,
+   "lim": 3.31,
+   "margin_curve_mv": null,
+   "margin_mv": 299.079941,
    "typ": 3.808556,
+   "vdo_v": 0.25,
    "worst": 3.60908
   },
   "u39_loop": {
-   "analytic_agreement_deg": 0.001553,
+   "analytic_agreement_deg": 0.001238,
    "by_case": [
     {
      "c": "min",
      "load": "typ",
-     "pm": 75.49235395798978
+     "pm": 70.14113526714596
     },
     {
      "c": "min",
      "load": "max",
-     "pm": 75.54867224946446
+     "pm": 70.19979278094335
     },
     {
      "c": "typ",
@@ -1338,7 +1322,7 @@
    ],
    "lim": 45.0,
    "typ": 76.957922,
-   "worst": 75.492354
+   "worst": 70.141135
   },
   "u39_step": {
    "typ": 2.719641,

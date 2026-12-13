@@ -590,7 +590,7 @@ def group_thermal(C, pic, pos):
         ["Method", "Every hot part is a heat source on one copper plate of the board's area: the plate spreads each part's heat, the film coefficient sets the board's rise, and each part adds its package path."],
         ["Parts included", f"The {C.F['n_parts']} parts marked on the board: PA U14, ADC U8, FPGA U30, regulators U20 to U25 and U39, converters U17 to U19."],
         ["Inputs", f"Powers from methods 1 to 3 (the PA at its {C.PA_DBM} current less the RF leaving at the SMA); board outline and copper fills read from the PCB (pcbnew, read only); theta and junction limits per part."],
-        ["Conditions", f"Typical: all ground fills, h = {C.F['h_main']} W/m2K. Worst: maximum powers, the L2 and L5 planes only, h = {C.F['h_sens_lo']} to {C.F['h_sens_hi']}; ambient {C.F['t_hot']} and {C.F['t_hot_goal']} C."],
+        ["Conditions", f"Open still air, h computed at the board's rise (plate correlation plus radiation, the worse orientation): typical, all ground fills, h = {th['inputs']['h_typ']:.0f} W/m2K; worst, maximum powers, the L2 and L5 planes only, h = {C.F['h_main']} (sensitivity {C.F['h_sens_lo']} and {C.F['h_sens_hi']}); ambient {C.F['t_hot']} and {C.F['t_hot_goal']} C."],
         ["Limits of the model", f"Still air, no enclosure or airflow; the plate is a circle of the board's area with each coupling taken from the centre; a junction above {th['inputs']['model_tj_max_c']:.0f} C is beyond the model and never printed as a number; heat leaves only through the copper and the two faces."]],
         "m_board_hot.png", "Top view of the board: the parts of the model in red.",
         "analysis/31_power/thermal.py; sim/thermal.json, thermal_geom.json; kicad/fmcw3.kicad_pcb (read only)")]

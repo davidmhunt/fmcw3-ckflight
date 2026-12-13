@@ -177,7 +177,9 @@ def test_u17_on_time_from_the_divider_and_the_sheet(mods):
     assert row["worst"] < TON_MIN_NS < row["typ"]               # P1: under the minimum at the worst case
 
 
-def test_regulator_headroom_is_the_resistive_dropout_at_the_maximum_load(mods):
+def test_regulator_headroom_is_the_fixed_dropout_of_the_record(mods):
+    # ana-01 audit: the survey's headroom is the record's (regulators.py): the sheet's fixed maximum dropout (250 mV for the
+    # LD39200, p6) at every load, not scaled to zero with the load (the ana-12 rule); one number per regulator
     _, _, nl = mods
     regs = _j("regulators.json")["regulators"]
     rows = _j("survey.json")["rows"]
@@ -185,10 +187,11 @@ def test_regulator_headroom_is_the_resistive_dropout_at_the_maximum_load(mods):
     assert math.isclose(LD_VADJ * (1 + 18e3 / 2e3), regs["U22"]["vout_v"]["typ"], rel_tol=1e-6)
     assert nl.comps["R43"]["value"].startswith("18k") and nl.comps["R44"]["value"].startswith("2k")
     for ref in ("U22", "U23", "U24", "U25"):
-        r = regs[ref]
-        need = r["vout_v"]["max"] + r["load"]["max_a"] * LD_VDO_MAX / LD_IOUT_MAX
-        assert math.isclose(rows[f"{ref.lower()}_headroom"]["lim"], need, rel_tol=1e-6), ref
-        assert math.isclose(rows[f"{ref.lower()}_headroom"]["margin_mv"], (r["vin_v"]["min"] - need) * 1e3, abs_tol=0.01), ref
+        c = regs[ref]["headroom"]["cases"]["local_worst"]
+        assert c["vdo_v"] == LD_VDO_MAX
+        assert math.isclose(rows[f"{ref.lower()}_headroom"]["lim"], c["vout_v"] + LD_VDO_MAX, rel_tol=1e-6), ref
+        assert math.isclose(rows[f"{ref.lower()}_headroom"]["margin_mv"], c["margin_v"] * 1e3, abs_tol=0.01), ref
+        assert math.isclose(c["margin_v"], c["vin_v"] - c["vout_v"] - LD_VDO_MAX, abs_tol=1e-9), ref
     assert rows["u22_headroom"]["margin_mv"] < 0                # P10 at the worst case
 
 

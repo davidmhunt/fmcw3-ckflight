@@ -88,7 +88,7 @@ def _exists(token, folder):
     token = token.strip("\"'(),;:")
     if not token or any(c in token for c in "*<>{}$|") or "NN" in token or "..." in token:
         return True
-    if token.startswith(GENERATED):
+    if token.startswith(GENERATED) or re.match(r"analysis/[^/]+/build/", token):   # an analysis's own build output
         return True
     rel = token.rstrip("/")
     return (ROOT / rel).exists() or (folder / rel).exists()

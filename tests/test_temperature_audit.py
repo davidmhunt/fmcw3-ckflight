@@ -224,11 +224,14 @@ def test_verdicts_follow_from_the_numbers_of_the_row(rows):
     # The three LMR51420 bucks were inside in the typical case after ana-12 step 1 (145.6 C of 150 C, theta JB 23.3 C/W); with
     # the 1.1 MHz efficiency curves, the inductor's copper counted once and the FPGA core current at its junction (step 4) the
     # typical board dissipates 7.3 W, not 6.8 W, and the bucks' own loss is the graph's loss in full: 154.9 C of 150 C
+    # ana-01 audit: with the computed open-air film coefficient (about 16 W/m2K typical, 18 worst, not the fixed 10) the
+    # worst case leaves 5 lines inside (the SMA connectors and four resistors) and the typical case 52, among them the
+    # LMR51420 bucks and every LDO but U20 and U39
     rated = [r for r in rows if r["class"] != "mechanical" and r["rating_basis"] != "none"]
-    assert len(rated) == 85 and sum(r["worst_70c"] == "inside" for r in rated) == 0
-    inside_typ = {r["class"] for r in rated if r["typical_70c"] == "inside"}
-    assert inside_typ == {"resistor", "connector"} and sum(r["typical_70c"] == "inside" for r in rated) == 24
-    assert [r["line_refs"] for r in rated if r["class"] == "ic" and r["typical_70c"] == "inside"] == []
+    assert len(rated) == 85 and sum(r["worst_70c"] == "inside" for r in rated) == 5
+    assert {r["class"] for r in rated if r["worst_70c"] == "inside"} == {"resistor", "connector"}
+    assert sum(r["typical_70c"] == "inside" for r in rated) == 52
+    assert "U17;U18;U19" in [r["line_refs"] for r in rated if r["class"] == "ic" and r["typical_70c"] == "inside"]
     assert [r["mpn"] for r in rated if r["ambient_only_70c"] == "outside"] == ["ABM10-167-12.000MHZ-T3"]
 
 
@@ -282,7 +285,7 @@ def test_local_temperature_of_a_cold_part_matches_the_plate_function_of_the_ther
         pos = json.loads(mod.POS.read_text())["parts"]
         pws = th.part_powers()
         for case, pk, cu, key in (("typ", "typ", "typ", "t_plate_typ_max_c"), ("worst", "max", "worst", "t_plate_worst_max_c")):
-            pl = th.Plate(geom, cu, th.H_MAIN)
+            pl = th.Plate(geom, cu, th.h_case(pk))
             for ref in ("C1", "R25", "L5", "U45", "FB4", "Y1"):
                 x, y = pos[ref]["x_mm"], pos[ref]["y_mm"]
                 rise = pl.board_rise(pws[pk]["p_w"], pws[pk]["total_w"], x, y)

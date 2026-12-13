@@ -223,9 +223,41 @@ def cap_tol(ref):
     return CAP_TOL_LETTER[m.group(1)]
 
 
+# ana-01 audit (stage 2): a capacitor with no DC-bias curve on file is no longer left out of the minimum (it counted zero,
+# which the goal rule forbids). It takes the bounded loss analysis 32 already uses (seqdata.CAP_BIAS_RULE): at most twice
+# what the one curve on file loses at the same fraction of the rated voltage, never more than 80 %; its typical value
+# stays the nominal (no loss known). The rated voltage is the Samsung part number's code (8th character after the
+# tolerance letter: the vendor's ordering code, the same rating as each part's DigiKey page); C0G parts lose nothing.
+SAMSUNG_V_CODE = {"R": 4.0, "Q": 6.3, "P": 10.0, "O": 16.0, "A": 25.0, "L": 35.0, "B": 50.0, "C": 100.0}
+BIAS_RULE = dict(scale=2.0, cap=0.80, rated_ref_v=25.0)     # = analysis/32_sequencing/seqdata.CAP_BIAS_RULE (assumed)
+
+
+def cap_class(ref):
+    """('X5R' | 'X7R' | 'C0G', rated V) of a capacitor from its part number."""
+    mpn = NL.comps[ref]["mpn"]
+    m = re.match(r"CL\d\d([ABC])\d\d\d[KMJ]([A-Z])", mpn)
+    if m:
+        return {"A": "X5R", "B": "X7R", "C": "C0G"}[m.group(1)], SAMSUNG_V_CODE[m.group(2)]
+    if re.match(r"\d{4}CG", mpn) or re.match(r"GRM\d{3}5C", mpn):
+        return "C0G", 50.0
+    raise ValueError(f"{ref} {mpn}: class and rating not decoded")
+
+
+def keep_min(ref, volts):
+    """Fraction of nominal a capacitor keeps at a DC voltage, at the low end: the curve when it has one, else the bounded
+    rule (never zero, at most an 80 % loss); C0G keeps all of it."""
+    if NL.comps[ref]["mpn"] == BIAS_CURVE_MPN:
+        return 1 + bias_change(volts)
+    cls, vr = cap_class(ref)
+    if cls == "C0G":
+        return 1.0
+    loss = -bias_change(volts * BIAS_RULE["rated_ref_v"] / vr)
+    return 1 - min(BIAS_RULE["cap"], BIAS_RULE["scale"] * loss)
+
+
 def output_capacitance(rail, v_dc):
-    """Capacitance on the output net of a rail, uF: `min` (derated, only parts with a DC-bias curve counted, worst
-    tolerance and X5R class), `typ` (curve parts at bias, the others at nominal), `max` (nominal plus tolerance, no
+    """Capacitance on the output net of a rail, uF: `min` (every part derated: the curve, or the bounded rule of keep_min;
+    worst tolerance and X5R class), `typ` (curve parts at bias, the others at nominal), `max` (nominal plus tolerance, no
     derating) and the list of capacitors."""
     caps, cmin, ctyp, cmax = [], 0.0, 0.0, 0.0
     for ref, _ in sorted(NL.nets[OUT_NET[rail]], key=lambda x: (len(x[0]), x[0])):
@@ -236,13 +268,10 @@ def output_capacitance(rail, v_dc):
         has_curve = NL.comps[ref]["mpn"] == BIAS_CURVE_MPN
         bias = bias_change(v_dc) if has_curve else None
         caps.append(dict(ref=ref, value_uF=c, mpn=NL.comps[ref]["mpn"], tol=tol, bias_at_vout=bias,
-                         counted_in_min=has_curve))
+                         counted_in_min=True, keep_min=keep_min(ref, v_dc)))
         cmax += c * (1 + tol)
-        if has_curve:
-            ctyp += c * (1 + bias)
-            cmin += c * (1 + bias) * (1 - tol) * (1 - X5R_TCC)
-        else:
-            ctyp += c
+        cmin += c * keep_min(ref, v_dc) * (1 - tol) * (1 - X5R_TCC)
+        ctyp += c * (1 + bias) if has_curve else c
     return dict(min=cmin, typ=ctyp, max=cmax, caps=caps)
 
 
@@ -380,7 +409,7 @@ def evaluate(rail, l_nom_uh=None, variant="Y", vin=(VIN_MIN, VIN_TYP, VIN_MAX), 
 
     # --- output ripple
     c = output_capacitance(rail, vo["typ"])
-    n_curve = sum(1 for x in c["caps"] if x["counted_in_min"])
+    n_curve = sum(1 for x in c["caps"] if x["mpn"] == BIAS_CURVE_MPN)
     esr = ESR_BOUND / max(n_curve, 1)
     dv = lambda r, fs, cap: r / (8 * fs * cap * 1e-6)
     dv_c_max = dv(r_max, f["min"], c["min"]) if c["min"] > 0 else None

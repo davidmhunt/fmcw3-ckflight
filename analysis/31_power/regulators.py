@@ -31,8 +31,8 @@ for the 12 V input (REQ-06). The checks, each at typical and at the worst case:
                 resistance (a JEDEC board) on the part temperature; ana-01 step 4 replaces it with the board path.
   capacitance   the capacitors on the output net, derated: the DC-bias curve of the Samsung CL21A106KAYNNN (the only
                 curve on file, bucks.py), the tolerance letter of the part number, the X5R class limit and the curve's
-                reading error (+-2 % of nominal); a capacitor with no curve counts nothing in the minimum that can be
-                shown, and its nominal value less tolerance and class in the upper bound of that minimum. Against the
+                reading error (+-2 % of nominal); a capacitor with no curve takes the bounded loss of bucks.keep_min in the
+                minimum (ana-01 audit; never zero), and its nominal value less tolerance and class in the upper bound. Against the
                 stability range of each sheet: LP5907 0.7 to 10 uF with ESR 5 to 500 mohm (p6), TPS7A49 2.2 to 10 uF with
                 ESR under 200 mohm (p5, p14), LD39200 1 to 22 uF with the ESR window of Figure 20 (p13, read from the plot).
 
@@ -323,7 +323,7 @@ def rth(ref):
 
 # ---- capacitance ---------------------------------------------------------------------------------------------------
 def out_caps(ref, v_hi, v_typ, v_lo):
-    """The capacitors to ground on the output net, derated: min that can be shown (curve parts only), the upper bound of
+    """The capacitors to ground on the output net, derated: min that can be shown (every part: bucks.keep_min), the upper bound of
     that minimum (parts with no curve at tolerance and class only), typ and max (uF). `v_hi` is the bias for the minimum,
     `v_lo` the bias for the maximum."""
     net = REGS[ref]["out_net"]
@@ -343,7 +343,9 @@ def out_caps(ref, v_hi, v_typ, v_lo):
         cls = B.X5R_TCC
         caps.append(dict(
             ref=r, value_uF=c, mpn=NL.comps[r]["mpn"], tol=tol, has_curve=curve,
-            c_min_shown=max(0.0, c * (keep_hi - CURVE_READ_ERR) * (1 - tol) * (1 - cls)) if curve else 0.0,
+            # ana-01 audit: a part with no curve takes the bounded rule of bucks.keep_min (never zero)
+            c_min_shown=(max(0.0, c * (keep_hi - CURVE_READ_ERR) * (1 - tol) * (1 - cls)) if curve
+                         else c * B.keep_min(r, v_hi) * (1 - tol) * (1 - cls)),
             c_min_upper=(max(0.0, c * (keep_hi - CURVE_READ_ERR) * (1 - tol) * (1 - cls)) if curve
                          else c * (1 - tol) * (1 - cls)),
             c_typ=c * keep_typ,

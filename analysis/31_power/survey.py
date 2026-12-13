@@ -12,10 +12,10 @@ results of the folder, so a row's number has one source:
   the corner table               CORNERS below: every worst-case factor and placeholder of the survey, with its range and
                                  source (the corner table of the goal rule); written to sim/survey.json#corners
 
-Headroom of a linear regulator, the one number this file computes itself: the lowest input against the highest output plus
-the dropout at the regulator's maximum load, the dropout taken as a resistance Ron = VDROP(max) / IOUT(max) (the pass device
-in its resistive region; regulators.py applies the 2 A figure at every load, a bound). The step circuits of survey_ltspice.py
-model the same Ron and show the output at the lowest input.
+Headroom of a linear regulator: the record's (regulators.py), the sheet's fixed maximum dropout at every load (the ana-12
+rule: dropout is not scaled to zero at light load). Stage 1 of this audit scaled it linearly (Ron = VDROP max / IOUT max);
+that is withdrawn. The step circuits of survey_ltspice.py still model the pass device as that resistance for the shape of
+the response at the lowest input (a behavioural element, not a headroom figure).
 
 Run: ./run python3 analysis/31_power/survey.py [--check]      (writes sim/survey.json; --check compares and writes nothing)
      ./run python3 analysis/31_power/survey.py --thermal-note  the board rise with a film coefficient that depends on
@@ -68,9 +68,17 @@ def corners():
              source="assumed (survey_circuits.ASSUMED_LD); the sheet states none", used_in="LD39200 loops"),
         dict(parameter="LP5907 / TPS7A4901 phase margin at the least COUT (placeholder)", range="30 / 45 / 60 deg",
              source="assumed (survey_circuits.PM_AT_CMIN)", used_in="LP5907 and TPS7A4901 loops"),
-        dict(parameter="LDO dropout", range="Ron = VDROP max / IOUT max (LD39200 0.125, LP5907 1.0, TPS7A4901 4.0 ohm); typical "
-                                            "half to two thirds", source="st-ld39200-datasheet p6, ti-lp5907-datasheet p5, "
-                                                                         "ti-tps7a49-datasheet p6", used_in="headroom rows"),
+        dict(parameter="LDO dropout", range="the sheet's fixed maximum at every load (LD39200 250 mV, LP5907 250 mV, TPS7A4901 "
+                                            "600 mV); typical figure for the typical case; the LD39200 curve at 125 C beside it",
+             source="st-ld39200-datasheet p6, ti-lp5907-datasheet p5, ti-tps7a49-datasheet p6 (regulators.py)",
+             used_in="headroom rows"),
+        dict(parameter="Capacitor with no DC-bias curve", range="loses up to twice the CL21A106 curve's loss at the same "
+                                                                "fraction of its rated voltage, at most 80 %; typical nominal",
+             source="assumed (bucks.keep_min = analysis/32 seqdata.CAP_BIAS_RULE); samsung-cl21a106kaynnne-sheet",
+             used_in="every minimum capacitance: buck loops, 12 V input, regulator stability"),
+        dict(parameter="Enclosure or forced air (placeholder)", range="none set: open air (still-air h of the plate correlation "
+                                                                      "and radiation); the user sets h with --set",
+             source="the user's housing decision (P9)", used_in="thermal, local temperatures"),
         dict(parameter="Regulator loads", range="typical and maximum per rail (QPA9501 at its 22 dBm floor: placeholder, P12)",
              source="loads.json, regulators.json", used_in="loops, load steps, headroom"),
         dict(parameter="12 V trace inductance (placeholder)", range="0 and %.1f nH/mm of the x-distance between converters"
@@ -81,9 +89,12 @@ def corners():
         dict(parameter="Converter clock phase", range="in phase / a third of a period apart (free-running)",
              source="assumed: the three converters are not synchronised", used_in="12 V node ripple"),
         dict(parameter="Local temperature", range="typical and worst board (local_temperature.csv), dividers clamped at 155 C",
-             source="temperature_audit.py (unchanged)", used_in="rail voltages at the pins, on-time"),
-        dict(parameter="Film coefficient (placeholder of the thermal model)", range="10 W/m2K (7 to 15)",
-             source="plate_physics.py (unchanged; see runs/ana-01-audit/notes.md for h(T))", used_in="junction temperatures"),
+             source="temperature_audit.py (computed still-air h)", used_in="rail voltages at the pins, on-time"),
+        dict(parameter="Film coefficient, open still air", range="computed at the board's rise and the 70 C ambient: about 16 "
+                                                               "W/m2K typical, 18 worst (vertical, the worse orientation); 7 "
+                                                               "and 15 kept as sensitivity runs",
+             source="plate_physics.still_air_h (Incropera and DeWitt plate correlations plus radiation, emissivity 0.9 assumed)",
+             used_in="junction and local temperatures"),
     ]
 
 
@@ -108,22 +119,17 @@ def rail_rows():
 
 
 def headroom():
-    """Per LDO: lowest input, highest output, maximum load, Ron (max, typ) and the margin."""
-    import datasheet as DS  # noqa: PLC0415
+    """Per LDO, the record's headroom (regulators.py): the lowest input against the highest output plus the sheet's fixed
+    maximum dropout at the headline case (the ana-12 rule: dropout is not scaled to the load; the sheet's curve, where it
+    has one, is beside it as `margin_curve`). Stage 1 of the audit scaled the dropout linearly to zero (Ron); that is
+    withdrawn, so survey and record are one number per regulator."""
     regs = j("regulators.json")["regulators"]
-    ron = {"LD39200": (DS.LD_VDO["max"] / DS.LD_IOUT_MAX, DS.LD_VDO["typ"] / DS.LD_IOUT_MAX),
-           "LP5907": (DS.LP_VDO_MAX / DS.LP_IOUT_MAX, 0.5 * DS.LP_VDO_MAX / DS.LP_IOUT_MAX),
-           "TPS7A49": (DS.TPS_VDO["max"] / DS.TPS_IOUT_MAX, DS.TPS_VDO["typ"] / DS.TPS_IOUT_MAX)}
-    fam = {"U20": "LP5907", "U39": "LP5907", "U21": "TPS7A49"}
     out = {}
     for ref, r in regs.items():
-        f = fam.get(ref, "LD39200")
-        need_w = r["vout_v"]["max"] + r["load"]["max_a"] * ron[f][0]
-        need_t = r["vout_v"]["typ"] + r["load"]["typ_a"] * ron[f][1]
-        old = r["headroom"]["cases"][CASE]["margin_v"] if CASE in r["headroom"]["cases"] else None
-        out[ref] = dict(family=f, vin_min=r["vin_v"]["min"], vin_typ=r["vin_v"]["typ"], need_worst=need_w, need_typ=need_t,
-                        margin_worst=r["vin_v"]["min"] - need_w, margin_typ=r["vin_v"]["typ"] - need_t, ron=ron[f],
-                        imax=r["load"]["max_a"], old_margin_v=old)
+        c = r["headroom"]["cases"][CASE]
+        out[ref] = dict(family=r["family"], vin_min=c["vin_v"], vin_typ=r["vin_v"]["typ"], vout_max=c["vout_v"],
+                        vdo_v=c["vdo_v"], need_worst=c["vout_v"] + c["vdo_v"], margin_worst=c["margin_v"],
+                        margin_curve=c.get("margin_curve_v"), imax=r["load"]["max_a"])
     return out
 
 
@@ -239,7 +245,7 @@ def build():
                                                                       for c, p in zip(cases, pms)])
         h = hr[ref]
         put(low + "_headroom", typ=h["vin_typ"], worst=h["vin_min"], lim=h["need_worst"], margin_mv=h["margin_worst"] * 1e3,
-            old_margin_mv=(h["old_margin_v"] * 1e3 if h["old_margin_v"] is not None else None), ron=h["ron"][0])
+            vdo_v=h["vdo_v"], margin_curve_mv=(h["margin_curve"] * 1e3 if h["margin_curve"] is not None else None))
         st = lt["sv_ldo_%s_step" % low]["steps"]
         put(low + "_step", typ=st[0]["dv_step"] * 1e3, worst=max(s["dv_step"] for s in st) * 1e3,
             v_out_min_input=st[-1]["v_final_max_load"], v_out_typ=st[0]["v_dc_typ_load"])

@@ -11,6 +11,7 @@ tests to this file.
 import importlib
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -512,9 +513,21 @@ def test_output_capacitance_and_ripple_hand(mods, bk):
     # the 3.8 V rail loses about 37 % and the 5.6 V rail about 55 % of the 10 uF: the old "80 uF" is 50 uF
     assert 45 < bk["rails"]["3V8"]["output_ripple"]["c_typ_uF"] < 55
     assert 20 < bk["rails"]["5V6"]["output_ripple"]["c_typ_uF"] < 25
-    # 1V0: only the two 10 uF 0805 parts have a curve (1 V: about -2 %), the others are not counted in the minimum
+    # 1V0: only the two 10 uF 0805 parts have a curve (1 V: about -2 %); the others take the bounded rule (ana-01 audit):
+    # twice the curve's loss at the same fraction of their rated voltage (Samsung voltage code), at most 80 %, C0G none
     o = bk["rails"]["1V0"]["output_ripple"]
-    assert o["n_curve_caps"] == 2 and o["c_min_uF"] == pytest.approx(2 * 10 * 0.98 * 0.9 * 0.85, rel=0.03)
+    vcode = {"R": 4.0, "Q": 6.3, "P": 10.0, "O": 16.0, "A": 25.0, "L": 35.0, "B": 50.0, "C": 100.0}
+    hand = 0.0
+    for c in o["caps"]:
+        m = re.match(r"CL\d\d([ABC])\d\d\d[KMJ]([A-Z])", c["mpn"])
+        if c["mpn"] == "CL21A106KAYNNNE":
+            keep = 1 + _bias(1.0)
+        elif m is None or m.group(1) == "C":
+            keep = 1.0
+        else:
+            keep = 1 - min(0.8, -2 * _bias(1.0 * 25.0 / vcode[m.group(2)]))
+        hand += c["value_uF"] * keep * (1 - c["tol"]) * 0.85
+    assert o["n_curve_caps"] == 2 and o["c_min_uF"] == pytest.approx(hand, rel=0.03) and o["c_min_uF"] > 2 * 10 * 0.98 * 0.9 * 0.85
     nominal = 100 + 4.7 + 47 + 4.7 + 4 * 0.47 + 10 + 10
     assert o["c_max_uF"] > nominal                                  # the maximum adds the tolerances
     # the ripple is a few mV or less: under 0.1 % of the rail; the sheet's 0.5 % is an example, not a limit
@@ -903,9 +916,12 @@ def test_output_capacitance_u21_tps7a49_fails_its_minimum_hand(mods, rg):
     vmax = _adj(150e3, 20e3, DS.TPS_VFB, DS.TPS_VOUT_TOL, 100e-9, +1, dt)
     c = rg["regulators"]["U21"]["capacitance"]
     lo = 10 * (1 + _bias(vmax) - 0.02) * 0.9 * 0.85
-    assert c["c_min_shown_uF"] == pytest.approx(lo, rel=1e-9) and lo < DS.TPS_COUT_MIN
-    # even with the 100 nF 16 V part (no curve on file) taken at tolerance and class only, no bias loss
-    upper = lo + 0.1 * 0.9 * 0.85
+    assert lo < DS.TPS_COUT_MIN
+    # the 100 nF 16 V part (no curve on file) adds its bounded share (ana-01 audit): twice the curve's loss at 10.1 x 25/16 V,
+    # capped at 80 %; the upper bound takes it at tolerance and class only, no bias loss
+    assert c["c_min_shown_uF"] == pytest.approx(lo + 0.1 * (1 - min(0.8, -2 * _bias(vmax * 25 / 16))) * 0.9 * 0.85, rel=1e-6)
+    assert c["c_min_shown_uF"] < DS.TPS_COUT_MIN
+    upper = 10 * (1 + _bias(vmax) - 0.02) * 0.9 * 0.85 + 0.1 * 0.9 * 0.85
     assert c["c_min_upper_uF"] == pytest.approx(upper, rel=1e-9) and upper < DS.TPS_COUT_MIN
     assert not c["min_demonstrated"] and not c["min_possible"]
     # typical: 10 uF at 10.1 V plus 0.1 uF, close to the minimum
@@ -933,12 +949,16 @@ def test_output_capacitance_option_adds_capacitors_to_u21_hand(mods, rg):
 def test_output_capacitance_u39_has_no_curve_and_the_allowed_loss_is_stated_hand(rg):
     # 2 x 1 uF 0603 (50 V) and 4 x 100 nF 0402: no DC-bias curve on file for either, so nothing is shown; the upper
     # bound of the minimum is the nominal total at tolerance and class; the LP5907 minimum is 0.7 uF (p6)
+    # ana-01 audit: they now take the bounded rule (twice the curve's loss at the same fraction of the rating, at most 80 %):
+    # the 1 uF 50 V parts at 3.08 V x 25/50, the 100 nF 16 V parts at the 80 % cap; that shows the 0.7 uF minimum, on an
+    # assumed rule (the curve of either part settles it)
     c = rg["regulators"]["U39"]["capacitance"]
-    assert c["c_min_shown_uF"] == 0.0 and not c["min_demonstrated"] and c["min_possible"]
     upper = (2 * 1.0 + 4 * 0.1) * 0.9 * 0.85
     assert c["c_min_upper_uF"] == pytest.approx(upper, rel=1e-9)
-    assert c["uncurved_loss_allowed"] == pytest.approx(1 - DS.LP_COUT[0] / upper, rel=1e-9) and 0.55 < c["uncurved_loss_allowed"] < 0.65
-    assert "not shown" in c["verdict"]
+    assert DS.LP_COUT[0] < c["c_min_shown_uF"] < upper and c["min_demonstrated"] and c["min_possible"]
+    assert c["c_min_shown_uF"] == pytest.approx(sum(x["c_min_shown"] for x in c["caps"]), rel=1e-9)
+    assert c["uncurved_loss_allowed"] is None
+    assert "met" in c["verdict"]
     assert c["n_curve_caps"] == 0 and c["c_max_uF"] < 10
 
 
@@ -1097,10 +1117,18 @@ def test_board_average_rise_and_powers_hand(th, tj, geom, loads, rg):
     for case, key in (("typ", "typ"), ("worst", "max")):
         total = loads["budget"]["with_floor"][key]["p12_W"] - p_rf
         assert tj["powers"][key]["total_w"] == pytest.approx(total, abs=1e-3)
-        assert tj["cases"][case]["board_avg_rise_c"] == pytest.approx(total / (2 * 10.0 * area), abs=0.06)
+        h = tj["cases"][case]["h"]
+        assert tj["cases"][case]["board_avg_rise_c"] == pytest.approx(total / (2 * h * area), abs=0.06)
+    # ana-01 audit: the film coefficient of record is open still air at the board's own rise, computed (about 16 typical,
+    # 18 worst): checked against the hand formula of the anchor (1.42 (dT/L)^1/4 + 4 eps sigma T^3, L = 0.1 m) within 30 %
+    for case in ("typ", "worst"):
+        dt, h = tj["cases"][case]["board_avg_rise_c"], tj["cases"][case]["h"]
+        hand = 1.42 * (dt / 0.1) ** 0.25 + 4 * 0.9 * 5.67e-8 * (70 + dt / 2 + 273.15) ** 3
+        assert 12 < h < 25 and h == pytest.approx(hand, rel=0.3), case
     # the film coefficient scales it: h = 7 and 15
-    assert tj["cases"]["worst_h7"]["board_avg_rise_c"] == pytest.approx(tj["cases"]["worst"]["board_avg_rise_c"] * 10 / 7, abs=0.2)
-    assert tj["cases"]["worst_h15"]["board_avg_rise_c"] == pytest.approx(tj["cases"]["worst"]["board_avg_rise_c"] * 10 / 15, abs=0.2)
+    hw = tj["cases"]["worst"]["h"]
+    assert tj["cases"]["worst_h7"]["board_avg_rise_c"] == pytest.approx(tj["cases"]["worst"]["board_avg_rise_c"] * hw / 7, abs=0.2)
+    assert tj["cases"]["worst_h15"]["board_avg_rise_c"] == pytest.approx(tj["cases"]["worst"]["board_avg_rise_c"] * hw / 15, abs=0.2)
     # the listed parts do not dissipate more than the board
     for key in ("typ", "max"):
         assert 0 <= tj["powers"][key]["rest_w"] < tj["powers"][key]["total_w"]
@@ -1225,7 +1253,7 @@ def test_junction_temperature_is_the_sum_of_its_parts_and_matches_a_recomputatio
                 assert v["margin_c"] == pytest.approx(tj["parts"][ref]["tj_limit"][0] - v["tj_c"], abs=0.15)
                 # the package rise is its power times the package path of the case
                 assert v["rise_package_c"] == pytest.approx(v["p_w"] * tj["cases"][case]["packages"][ref]["total_C_W"], abs=0.1)
-    pl = th.Plate(geom, "worst", 10.0)
+    pl = th.Plate(geom, "worst", tj["cases"]["worst"]["h"])
     pw = th.part_powers()["max"]
     sol = pl.solve(pw["p_w"], pw["total_w"], 70.0)
     for ref, v in tj["cases"]["worst"]["by_ambient"]["required"].items():
@@ -1372,11 +1400,12 @@ def test_input_capacitance_derated_hand(inp):
             10.0 >= rec, c["typ_uF"] >= rec, c["min_shown_uF"] >= rec)
     u21 = cons["U21"]
     assert u21["recommendation_uF"] == DS.TPS_CIN_MIN and u21["nominal_uF"] == 1.0 and not u21["nominal_meets"]
-    assert u21["min_shown_uF"] == 0.0 and u21["min_upper_uF"] == pytest.approx(1.0 * 0.9 * 0.85)   # no curve on file for the 1 uF
+    # no curve on file for the 1 uF: the bounded rule (ana-01 audit) at 12.6 V x 25/50 reaches the 80 % cap
+    assert 0.0 < u21["min_shown_uF"] < u21["min_upper_uF"] and u21["min_upper_uF"] == pytest.approx(1.0 * 0.9 * 0.85)   # no curve on file for the 1 uF
     # the net: five 10 uF (C60 to C62, C70, C71) and C89; 51 uF nominal, all four converters recommend 3 x 4.7 + 2.2
     rt = inp["input_capacitance"]["rail_total"]
     assert rt["nominal_uF"] == pytest.approx(51.0) and rt["typ_uF"] == pytest.approx(5 * typ + 1.0)
-    assert rt["min_shown_uF"] == pytest.approx(5 * worst)
+    assert rt["min_shown_uF"] == pytest.approx(5 * worst + u21["min_shown_uF"])   # C89 (1 uF) by the bounded rule
     assert inp["input_capacitance"]["all_consumers"]["recommended_total_uF"] == pytest.approx(3 * DS.LMR_CIN_REC_UF + DS.TPS_CIN_MIN)
     assert not inp["input_capacitance"]["all_consumers"]["rail_typ_meets"]
     # the part count that reaches 4.7 uF

@@ -64,8 +64,8 @@
   },
   "tj_limit_c": 100.0,
   "tj_model_c": {
-   "max": 234.2,
-   "typ": 148.8
+   "max": 176.9,
+   "typ": 121.8
   },
   "tj_source": "sim/thermal.json, U30, required ambient, h = 10 W/m2K, clamped at the rated junction maximum",
   "typ_how": "dynamic 79 mA of the Vivado routed power report (Vccint 79, Vccbram 0) + typical-process static 284 mA at Tj 100.0 C (DS181 159 mA at 85 C, doubling every 17.9 C)",
