@@ -3,16 +3,16 @@
     ./run --native python3 analysis/34_if_adc/headroom.py [--check] [--show] [--set NAME=VALUE ...]
 
 Headroom.  A tone of antenna power P gives, at the mixer's V200 (the differential voltage into its 200 ohm reference load, adl5802 p4
-fn 4), the rms voltage sqrt(P G 200), G the gain from the antenna port to the mixer output (rx_path.csv, ana-03), and at the ADC pins
+fn 4), the rms voltage sqrt(P G 200), G the gain from the antenna port to the mixer output (ana-03 through rf_inputs.py), and at the ADC pins
 V200 g(f), g the IF gain re V200 (the analytic nodal model of if_model.py, which agrees with the LTspice run of if_chain.py).  Full scale
 of the LTC2292 at SENSE = VDD is 2 V p-p differential (adc_numbers.py), so a sine of 1 V peak at the pins is 0 dBFS and
 
     P_fs(f) = 1 / (2 * 200 * G * g(f)^2)      (watt at the antenna port)
 
 is the strongest single tone the ADC takes at beat frequency f.  Three cases (audit rules).  typical: typical gain, the typical TX;
-worst over tolerance: the highest receive gain (rx_path tol_high), the highest IF gain over every sign combination of the tolerance groups
-and both ambient ends (if_model.envelope), the highest TX power (ana-03 handover: the PA at its typical 1 dB output point, a lower
-bound on the highest power, see overload.py); worst with the local temperature: the same with the temp_high receive case and the IF gain
+worst over tolerance: the highest receive gain (rf_inputs tol_high), the highest IF gain over every sign combination of the tolerance groups
+and both ambient ends (if_model.envelope), the highest TX power (the survey cascade's high corner: the PA held at its 1 dB output
+point, rf_inputs.py); worst with the local temperature: the same with the temp_high receive case and the IF gain
 envelope with every passive of the network at its own local temperature (clamped at its rating, if_model.local_temps; U45 is the C grade,
 0 to 70 C = the ambient range, so the clamp changes nothing in the amplifier).
 
@@ -52,6 +52,7 @@ import adc_numbers as AN  # noqa: E402
 import if_model as M  # noqa: E402
 import noise as N  # noqa: E402
 import range_model as RM  # noqa: E402
+import rf_inputs as RFI  # noqa: E402
 import targets as T  # noqa: E402
 
 OUT = HERE / "sim" / "headroom.json"
@@ -70,8 +71,8 @@ def dbw(p_w):
 
 
 def rx_gain_db(case: str) -> float:
-    r = [r for r in csv.DictReader(N.RX_CSV.open()) if r["path"] == "rx_p2" and r["case"] == case][0]
-    return float(r["gain_to_mixer_output_db"])
+    """Gain from the antenna port to the mixer output of a case (rf_inputs.py: the survey cascade and the mixer core)."""
+    return float(RFI.row(case)["gain_to_mixer_output_db"])
 
 
 def pfs_dbm(f_hz, gdb_if, g_rx_db):
@@ -139,7 +140,7 @@ def derive(over: dict | None = None):
     fsl = sorted({100.0, 300.0, 1e3, 3e3, 2e4, float(grid[pk]), 1e5, 1e6, if_max, if_str})
     for case, (mc, txk, gk) in CASES.items():
         g_rx = rx_gain_db(mc)
-        tx = ho["tx_dbm"][txk]
+        tx = RFI.tx_dbm(mc)
         c = {"rx_gain_to_mixer_output_db": g_rx, "tx_dbm": tx, "gain_curve": gk}
         c["p_full_scale_dbm"] = {("%g" % f): pfs_dbm(f, at(gk, f), g_rx) for f in fsl}
         # leakage

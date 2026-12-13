@@ -37,10 +37,10 @@ inputs:
   - ../../tools/analysis_kit.py
   - ../../tools/asc_draw.py
   - ../33_rf_chain/data/fir_hpf_400khz_gain16.coe
+  - rf_inputs.py
   - ../33_rf_chain/rxdata.py
-  - ../33_rf_chain/rx_path.csv
+  - ../33_rf_chain/sim/survey_cascade.json
   - ../33_rf_chain/rx_path.json
-  - ../33_rf_chain/tx.csv
   - ../33_rf_chain/overload.json
   - ../31_power/netlist.py
   - ../31_power/rail_voltage.csv

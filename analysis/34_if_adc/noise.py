@@ -4,7 +4,8 @@
 
 Three noise sources are kept apart, all differential, one-sided densities, referred to the mixer's V200 (the voltage into its 200 ohm
 reference load, adl5802 p4 fn 4, the reference of if_chain.py):
-  mixer  the receive chain up to and including the mixer, from analysis/33_rf_chain/rx_path.csv (ana-03): V200 noise density
+  mixer  the receive chain up to and including the mixer, from ana-03 through rf_inputs.py (the survey cascade's front end and
+         rx_path.json's mixer core): V200 noise density
          sqrt(k T0 F_both G 200) with F the both-sideband noise figure and G the gain to the mixer output of the case;
   IF     the IF stage (pull-ups, input network, filter, U45, the ADC input network) from the LTspice noise run of if_chain
          (sim/if_sim.json), with the thermal noise of the mixer's own leg resistance taken out (it is in the mixer's noise figure);
@@ -46,6 +47,7 @@ import adc_numbers as AN  # noqa: E402
 import ifwhatif  # noqa: E402
 import if_chain as IC  # noqa: E402
 import if_model as M  # noqa: E402
+import rf_inputs as RFI  # noqa: E402
 import targets as T  # noqa: E402
 
 SIM = HERE / "sim"
@@ -58,7 +60,6 @@ DECIM = 20                      # fir_compiler_0.xci Decimation_Rate 20
 COE = ROOT / "analysis" / "33_rf_chain" / "data" / "fir_hpf_400khz_gain16.coe"   # identical to the firmware file at the commit below
 FW_COMMIT = "cb7f097eaf21b407d9dcd2f65e28b1143f1d12d5"                             # docs/firmware-asbuilt.md
 FW_COE_PATH = ROOT / "runs" / "fnd-01" / "fw" / "fir_hpf_400khz_gain16.coe"
-RX_CSV = ROOT / "analysis" / "33_rf_chain" / "rx_path.csv"
 RX_JSON = ROOT / "analysis" / "33_rf_chain" / "rx_path.json"
 DF = 10e3                       # the grid of the fold sums
 FULL_SCALE_W = 0.5              # V^2: a full-scale sine of 1 V peak (span 2 V p-p, adc_numbers span_vpp)
@@ -79,9 +80,10 @@ def fir_power(h: np.ndarray, f: np.ndarray, fs: float = FS_ADC) -> np.ndarray:
     return np.abs(z @ h) ** 2
 
 
-def mixer_v200(case: str, path: str = "rx_p2") -> dict:
-    rows = [r for r in csv.DictReader(RX_CSV.open()) if r["path"] == path and r["case"] == case]
-    r = rows[0]
+def mixer_v200(case: str) -> dict:
+    """The receive chain to the mixer output of a case: the survey cascade of ana-03 for the front end and rx_path.json for the
+    mixer core (rf_inputs.py names every key)."""
+    r = RFI.row(case)
     f_both, g = 10 ** (float(r["nf_both_sidebands_db"]) / 10), 10 ** (float(r["gain_to_mixer_output_db"]) / 10)
     f_one = 10 ** (float(r["nf_single_count_db"]) / 10)
     return {"case": case, "gain_db": float(r["gain_to_mixer_output_db"]), "nf_both_db": float(r["nf_both_sidebands_db"]),

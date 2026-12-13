@@ -138,8 +138,26 @@ Three worked cases (committed value, new value; the whole command prints a table
   sheets): each constant is written once with its sheet and page in `adc_numbers.py` (the ADC) and at the top of `if_model.py`
   (the others), and imported everywhere else.
 - Targets and limits: `analysis/targets/default.yaml`, `analysis/targets/limits.yaml`, read through `tools/targets.py` and `tools/limits.py`.
-- Other analyses: `analysis/33_rf_chain/rx_path.csv`, `rx_path.json` (gain and noise figure to the mixer output), `tx.csv`, `overload.json`
-  (TX power and the leakage delay, the handover of ana-03), `data/fir_hpf_400khz_gain16.coe` (the firmware's filter, identical to
+- Other analyses, RF chain (ana-03): one number per quantity across analyses, read through `rf_inputs.py` (ana-04 audit; run it
+  for the table). The model of record is 33's survey S-parameter cascade, `analysis/33_rf_chain/sim/survey_cascade.json` `summary`
+  (judged over 5.6 to 5.9 GHz); 33's older `tx.csv` / `rx_path.csv` levels are its second method and are no longer read here.
+
+  | Input of this analysis | Case | Key read |
+  |---|---|---|
+  | front-end gain, antenna port to the mixer RF pins | typical | `summary.rx1_gain_typ_5p8_db` (23.1 dB; RX2 `rx2_gain_typ_5p8_db` 22.9 dB beside it) |
+  | | high (headroom, leakage) | max of `rx1_gain_high_max_db`, `rx2_gain_high_max_db` (27.4 dB) |
+  | | low (noise, range) | min of `rx1_gain_low_min_db`, `rx2_gain_low_min_db` (17.1 dB) |
+  | front-end noise figure | typical, high | `summary.rx1_nf_fe_typ_db` (1.6 dB) |
+  | | low | max of `rx1_nf_fe_worst_db`, `rx2_nf_fe_worst_db` (2.4 dB) |
+  | mixer conversion gain and SSB noise figure | each case | `rx_path.json` `paths.rx_p2.<case>.g_core_db`, `nf_core_ssb_db` (the cascade stops at the mixer RF pins) |
+  | gain and noise figure to the mixer output | each case | computed: front end + core; F = 2 F_fe + (F_ssb - 2) / G_fe (typical 20.8 dB, 4.8 dB) |
+  | TX power at the SMA | typical | `summary.tx_typ_5p8_dbm` (23.6 dBm) |
+  | | high (both worst cases) | `summary.tx_high_max_dbm` (32.5 dBm, the PA held at its 1 dB point, 0 C) |
+  | | low, ambient / local | `summary.tx_low_min_dbm` (7.8 dBm) / `summary.tx_low_local_min_dbm` (7.0 dBm) |
+  | leakage delay and beat frequencies (geometry, not a level) | min, typ, max | `overload.json` `handover.delay_ns`, `handover.beat_hz` |
+  | Thevenin source of the mixer pins | | `rx_path.json` `handover.source.rho` |
+
+  Also from ana-03: `data/fir_hpf_400khz_gain16.coe` (the firmware's filter, identical to
   `runs/fnd-01/fw/fir_hpf_400khz_gain16.coe` at the commit `docs/firmware-asbuilt.md` names), `analysis/31_power/rail_voltage.csv`,
   `local_temperature.csv`, `analysis/31_power/sim/bucks.json` (the switching tone).
 - The firmware repo's `fir20.coe` (`runs/fnd-01/fw/fir20.coe`, read only).

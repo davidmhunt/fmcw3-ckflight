@@ -192,11 +192,13 @@ def test_local_temperature_case_differs_from_the_ambient_case(chain, nl):
     """The third case: every passive at its own local temperature, clamped at its rating, widens the gain corners (tempco over more kelvin)."""
     loc = M.local_temps(nl)
     assert loc and all(v[1] <= v[2] for v in loc.values())           # never above the rating
-    assert loc["R28"][1] == 155.0 and loc["C13"][1] == 125.0          # the 142 C parts are clamped at the 0402 resistor and C0G ratings
+    # the local temperatures of ana-01's audit (2026-12-12): R28 at 142.3 C is under the 155 C resistor rating (its own
+    # temperature), C13 at 142.8 C is clamped at the 125 C C0G rating
+    assert loc["R28"][1] == pytest.approx(142.3, abs=0.05) and loc["C13"][1] == 125.0
     for n, r in chain["probes"].items():
         assert r["wt_lo_db"] <= r["worst_lo_db"] + 1e-9 and r["wt_hi_db"] >= r["worst_hi_db"] - 1e-9, n
-    # by hand: the resistors' tempco alone over (155 - 25) K against (70 - 25) K moves the gain ratio Rf / Rin by
-    # 2 * 100 ppm * (130 - 45) K = 1.7 % at most, 0.15 dB; the other groups add to it
+    # by hand: the resistors' tempco alone over (142 - 25) K against (70 - 25) K moves the gain ratio Rf / Rin by
+    # 2 * 100 ppm * (117 - 45) K = 1.4 % at most, 0.13 dB; the other groups add to it
     extra = chain["probes"]["100 kHz"]["wt_hi_db"] - chain["probes"]["100 kHz"]["worst_hi_db"]
     assert 0.05 < extra < 0.5
 
@@ -295,15 +297,24 @@ def test_noise_json_is_current():
     assert r.returncode == 0, r.stdout + r.stderr
 
 
-def test_mixer_noise_at_v200_by_hand_and_against_ana03_open_circuit_figure(nz):
-    rows = {r["case"]: r for r in csv.DictReader((ROOT / "analysis/33_rf_chain/rx_path.csv").open()) if r["path"] == "rx_p2"}
-    rx = json.loads((ROOT / "analysis/33_rf_chain/rx_path.json").read_text())
-    rho = rx["handover"]["source"]["rho"]
-    for c, r in rows.items():
-        hand = math.sqrt(1.380649e-23 * 290 * 10 ** ((float(r["nf_both_sidebands_db"]) + float(r["gain_to_mixer_output_db"])) / 10) * 200) * 1e9
-        assert nz["mixer"][c]["v200_nv"] == pytest.approx(hand, rel=1e-6)
-        # ana-03 states the open-circuit noise behind the Thevenin source: V200 noise times rho
-        assert nz["mixer"][c]["v200_nv"] * rho == pytest.approx(float(r["v_noise_oc_nv_rthz"]), rel=2e-3)
+def test_mixer_noise_at_v200_by_hand_from_the_survey_cascade_of_record(nz):
+    # ana-04 audit: the front end is ana-03's survey cascade (the model of record), the mixer core rx_path.json's; the noise
+    # figure with both sidebands is F = 2 F_fe + (F_ssb - 2) / G_fe, written again here
+    s = json.loads((ROOT / "analysis/33_rf_chain/sim/survey_cascade.json").read_text())["summary"]
+    core = json.loads((ROOT / "analysis/33_rf_chain/rx_path.json").read_text())["paths"]["rx_p2"]
+    fe = {"typ": (s["rx1_gain_typ_5p8_db"], s["rx1_nf_fe_typ_db"]),
+          "high": (max(s["rx1_gain_high_max_db"], s["rx2_gain_high_max_db"]), s["rx1_nf_fe_typ_db"]),
+          "low": (min(s["rx1_gain_low_min_db"], s["rx2_gain_low_min_db"]), max(s["rx1_nf_fe_worst_db"], s["rx2_nf_fe_worst_db"]))}
+    side = {"typ": "typ", "tol_high": "high", "temp_high": "high", "tol_low": "low", "temp_low": "low"}
+    for c, k in side.items():
+        g_fe, nf_fe = fe[k]
+        f_both = 2 * 10 ** (nf_fe / 10) + (10 ** (core[c]["nf_core_ssb_db"] / 10) - 2) / 10 ** (g_fe / 10)
+        g = g_fe + core[c]["g_core_db"]
+        hand = math.sqrt(1.380649e-23 * 290 * f_both * 10 ** (g / 10) * 200) * 1e9
+        assert nz["mixer"][c]["v200_nv"] == pytest.approx(hand, rel=1e-6), c
+    # the typical receive gain to the mixer output and its noise figure: 20.8 dB and 4.8 dB (ana-03 audit, of record)
+    assert nz["mixer"]["typ"]["gain_db"] == pytest.approx(20.8, abs=0.05)
+    assert nz["mixer"]["typ"]["nf_both_db"] == pytest.approx(4.76, abs=0.05)
 
 
 def test_adc_noise_density_from_its_snr_by_hand(nz):
@@ -612,9 +623,11 @@ def test_headroom_json_is_current():
 
 
 def test_full_scale_power_by_hand_from_the_ltspice_peak_gain(hrd, chain):
-    # second method: the LTspice peak gain (not the analytic model's) and the rx gain from rx_path.csv, worked out in watts by hand
-    rows = list(csv.DictReader((ROOT / "analysis" / "33_rf_chain" / "rx_path.csv").open()))
-    g_rx = float([r for r in rows if r["path"] == "rx_p2" and r["case"] == "typ"][0]["gain_to_mixer_output_db"])
+    # second method: the LTspice peak gain (not the analytic model's) and the rx gain of record (ana-03 survey cascade front end
+    # plus the mixer core), worked out in watts by hand
+    s = json.loads((ROOT / "analysis/33_rf_chain/sim/survey_cascade.json").read_text())["summary"]
+    core = json.loads((ROOT / "analysis/33_rf_chain/rx_path.json").read_text())["paths"]["rx_p2"]["typ"]
+    g_rx = s["rx1_gain_typ_5p8_db"] + core["g_core_db"]
     g_if = chain["response"]["peak_db"]
     v200_rms = 1.0 / math.sqrt(2) / 10 ** (g_if / 20)             # the rms V200 that puts 1 V peak at the pins
     p_w = v200_rms ** 2 / 200 / 10 ** (g_rx / 10)

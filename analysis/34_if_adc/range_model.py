@@ -52,10 +52,10 @@ import whatif  # noqa: E402
 whatif.early(__doc__)           # --help, and the relaunch with the --set overrides (the targets are read at import)
 import ifwhatif  # noqa: E402
 import noise as N  # noqa: E402
+import rf_inputs as RFI  # noqa: E402
 import targets as T  # noqa: E402
 
 OUT = HERE / "sim" / "range.json"
-TX_CSV = ROOT / "analysis" / "33_rf_chain" / "tx.csv"
 C = T.C_M_S
 F_RF = 5.8e9                                     # band centre of 5.6 to 5.9 GHz (level_plan F_RF)
 KT0_DBM_HZ = 10 * math.log10(N.K_B * N.T0 * 1000)
@@ -92,11 +92,8 @@ def range_of_beat(f, b, t):
 
 
 def tx_dbm(case):
-    import csv
-    for r in csv.DictReader(TX_CSV.open()):
-        if r["case"] == case:
-            return float(r["sma_dbm"])
-    raise KeyError(case)
+    """TX power at the SMA of a case: the survey cascade of ana-03 (rf_inputs.py names the key)."""
+    return RFI.tx_dbm(case)
 
 
 def corner_hz(f, g_db, rel_db, side):
