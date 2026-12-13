@@ -289,10 +289,15 @@ def pa_step_dive(cx):
     cout, fsw = tab("coutp"), tab("fswp")
     ncyc = ls["inputs"]["ncyc"]
     ratio = []
-    for i, s in enumerate(pw[:2]):       # typical and worst-margin corners (analysis 31's third step is its weakest settled corner)
-        loop_mv_per_a = abs(s["dev1_mv"]) / dip_a
+    # analysis 31's row caps_5v6: its worst corner (the weakest loop margin) does not settle (finding P18), so no figure is given there;
+    # the worst is the worst SETTLED corner's dip, read from 31's data
+    r31 = J("survey.json", PW / "sim")["rows"]["caps_5v6"]
+    assert r31["worst"] is None and r31["worst_settled_mv"] > 0
+    dips_mv = (abs(pw[0]["dev1_mv"]), r31["worst_settled_mv"])
+    for i in range(2):                   # typical and the worst settled corner
+        loop_mv_per_a = dips_mv[i] / dip_a
         lag_mv_per_a = ncyc / (2 * fsw[i] * cout[i]) * 1e3
-        ratio.append(dict(case=("typical", "worst margin")[i], loop_mv_per_a=loop_mv_per_a, lag_mv_per_a=lag_mv_per_a,
+        ratio.append(dict(case=("typical", "worst settled")[i], loop_mv_per_a=loop_mv_per_a, lag_mv_per_a=lag_mv_per_a,
                           ratio_db=20 * math.log10(loop_mv_per_a / lag_mv_per_a)))
     typ, wst = model["typ"]["level_antenna_dbm"], max(model[c]["level_antenna_dbm"] for c in ("ambient", "local_worst"))
     reg = lt["worst_regulated"]["level_antenna_dbm"]
@@ -300,6 +305,7 @@ def pa_step_dive(cx):
             "worst_f_hz": model["local_worst"]["f_hz"], "ltspice": lt, "ltspice_vs_model_db": lt["worst_dropout"]["level_antenna_dbm"] - model["local_worst"]["level_antenna_dbm"],
             "worst_regulated": reg, "dropout_share_db": lt["worst_dropout"]["level_antenna_dbm"] - reg,
             "buck_loop": ratio, "typ_with_loop": typ + ratio[0]["ratio_db"], "worst_with_loop": wst + ratio[1]["ratio_db"],
+            "unsettled_corner_mv": None, "unsettled_note": "at analysis 31's worst loop corner the 5.6 V buck does not settle (limit cycle, phase margin %.1f deg, finding P18), so no figure is given there" % r31["worst_pm_deg"],
             "note": "the buck loop scaling is a first estimate: the tone scaled by the ratio of the dips per ampere (analysis 31's loop model over "
                     "this model's eight-cycle lag); the merged circuit (31's loop inside the load-step network) is not simulated"}
 

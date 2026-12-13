@@ -110,7 +110,7 @@ Two options were evaluated and not applied:
 worst case, at {{fact:dd_pa_f_w}} kHz, and {{fact:dd_pa_typ}} dBm typical. The LTspice FFT agrees with the model within
 {{fact:dd_pa_ltdiff}} dB.
 
-Analysis 31's buck loop could raise the tone by up to {{fact:dd_pa_unc}} dB. That figure is a first estimate, because
+Analysis 31's buck loop could raise the tone by up to {{fact:dd_pa_unc}} dB at its worst settled corner (at the worst loop corner the 5.6 V buck does not settle, finding P18, so no figure is given there). That figure is a first estimate, because
 the merged circuit is not simulated.
 
 The supply pins also leave their recommended ranges:
@@ -254,8 +254,8 @@ averaged model within {{fact:dd_pa_ltdiff}} dB. The worst case is {{fact:dd_pa_w
 {{fact:dd_pa_reg}} dBm with U22 regulated (dropout adds {{fact:dd_pa_drop}} dB).
 
 Analysis 31's loop model of U19 dips {{fact:dd_pa_unc_typ}} to {{fact:dd_pa_unc}} dB more per ampere than this
-analysis's eight-cycle lag. Scaled by that ratio, the tone is {{fact:dd_pa_typloop}} dBm typical and
-{{fact:dd_pa_wloop}} dBm worst. The merged circuit is not simulated, so the ratio is carried as a one-sided uncertainty.
+analysis's eight-cycle lag (the dip is the typical corner's and the worst settled corner's). Scaled by that ratio, the tone is {{fact:dd_pa_typloop}} dBm typical and
+{{fact:dd_pa_wloop}} dBm worst settled. At analysis 31's worst loop corner the 5.6 V buck does not settle (a limit cycle, finding P18), so no figure is given there; the worst is the worst settled corner. The merged circuit is not simulated, so the ratio is carried as a one-sided uncertainty.
 
 There are three options:
 

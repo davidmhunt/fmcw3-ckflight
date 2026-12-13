@@ -821,8 +821,8 @@ slides:
   tag: 'Method 3: PA keying'
   figure: m_loadstep.png
   bullets:
-  - 'The LTspice FFT equals the model within 0.01 dB: -54.3 dBm at 63.6 kHz worst (-62.8 dBm with U22 regulated, so dropout adds 8.5 dB), -75.1 dBm typical. Analysis 31''s buck loop dips 8.0 to 13.6 dB
-    more per ampere than the lag: scaled, -67.1 dBm typical and -40.7 dBm worst.'
+  - 'The LTspice FFT equals the model within 0.01 dB: -54.3 dBm at 63.6 kHz worst (-62.8 dBm with U22 regulated, so dropout adds 8.5 dB), -75.1 dBm typical. Analysis 31''s buck loop dips 8.0 to 5.3 dB more
+    per ampere than the lag: scaled, -67.1 dBm typical and -49.0 dBm worst settled. At the power analysis''s worst loop corner the 5.6 V buck does not settle (finding P18), so no figure is given there.'
   sources: analysis/35_supply_noise/sim/deep_dives.json (pa_step); loadstep.json
   width: 12.0
 - layout: steps
@@ -1822,7 +1822,8 @@ slides:
     - 'The firmware keys the PA with the ramp (9.09 kHz); the harmonics from the 3rd on land in the IF band: -54.3 dBm at the antenna port at 63.6 kHz worst (-62.8 dBm with U22 regulated), -75.1 dBm typical.
       The LTspice FFT agrees within 0.01 dB.'
   - - Why it matters
-    - 'A stationary line at fixed beat frequencies, zero Doppler: a false target that follows the keying. Analysis 31''s buck loop could raise it by up to 13.6 dB (-40.7 dBm), a first estimate.'
+    - 'A stationary line at fixed beat frequencies, zero Doppler: a false target that follows the keying. Analysis 31''s buck loop could raise it by up to 5.3 dB (-49.0 dBm) at its worst settled corner,
+      a first estimate; at its worst loop corner the 5.6 V buck does not settle, so no figure is given there.'
   - - Result
     - Typical -75.1 dBm; worst over tolerance and supply -54.3 dBm.
   - - Limit

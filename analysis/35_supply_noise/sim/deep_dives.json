@@ -111,10 +111,10 @@
     "ratio_db": 8.01654784836
    },
    {
-    "case": "worst margin",
+    "case": "worst settled",
     "lag_mv_per_a": 247.369534216,
-    "loop_mv_per_a": 1185.34383175,
-    "ratio_db": 13.6099626553
+    "loop_mv_per_a": 455.594258417,
+    "ratio_db": 5.30464061948
    }
   ],
   "dropout_share_db": 8.47867492581,
@@ -161,10 +161,12 @@
   "row": "pa_step",
   "typ": -75.116192034,
   "typ_with_loop": -67.0996441856,
+  "unsettled_corner_mv": null,
+  "unsettled_note": "at analysis 31's worst loop corner the 5.6 V buck does not settle (limit cycle, phase margin -0.2 deg, finding P18), so no figure is given there",
   "worst": -54.2732389802,
   "worst_f_hz": 63636.3636364,
   "worst_regulated": -62.7519160332,
-  "worst_with_loop": -40.6632763249
+  "worst_with_loop": -48.9685983608
  },
  "reference_floor_dbm": -129.323133624,
  "source": "analysis/35_supply_noise/deep_dives.py (ana-05 audit, stage 2)",

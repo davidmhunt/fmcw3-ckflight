@@ -315,7 +315,7 @@ rows:
     uncertainty: {data: "sim/deep_dives.json#pa_step.buck_loop.1.ratio_db"}
     finding: P35
     deep_dive: pakeying
-    note: "an averaged buck (eight cycles) and a one-picture fit of U22's output impedance; analysis 31's loop model of U19 dips more (the uncertainty, one-sided upward); the real step response is a bench item (P35)"
+    note: "an averaged buck (eight cycles) and a one-picture fit of U22's output impedance; analysis 31's loop model of U19 dips more at its worst settled corner (the uncertainty, one-sided upward; at its worst loop corner the 5.6 V buck does not settle, P18, so no figure there); the real step response is a bench item (P35)"
 
   - id: pa_rails
     what: "Supply pins at the PA keying step: U22's 5V6 input, the PA, the mixer and the PLL pump against their recommended ranges"

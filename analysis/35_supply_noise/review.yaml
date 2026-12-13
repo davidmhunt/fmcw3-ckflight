@@ -250,7 +250,7 @@ evaluations:
       - title: "PA keying: the tone and its uncertainty"
         figure: m_loadstep.png
         width: 12.0
-        bullets: ["The LTspice FFT equals the model within {dd_pa_ltdiff} dB: {dd_pa_w} dBm at {dd_pa_f_w} kHz worst ({dd_pa_reg} dBm with U22 regulated, so dropout adds {dd_pa_drop} dB), {dd_pa_typ} dBm typical. Analysis 31's buck loop dips {dd_pa_unc_typ} to {dd_pa_unc} dB more per ampere than the lag: scaled, {dd_pa_typloop} dBm typical and {dd_pa_wloop} dBm worst."]
+        bullets: ["The LTspice FFT equals the model within {dd_pa_ltdiff} dB: {dd_pa_w} dBm at {dd_pa_f_w} kHz worst ({dd_pa_reg} dBm with U22 regulated, so dropout adds {dd_pa_drop} dB), {dd_pa_typ} dBm typical. Analysis 31's buck loop dips {dd_pa_unc_typ} to {dd_pa_unc} dB more per ampere than the lag: scaled, {dd_pa_typloop} dBm typical and {dd_pa_wloop} dBm worst settled. At the power analysis's worst loop corner the 5.6 V buck does not settle (finding P18), so no figure is given there."]
         sources: "analysis/35_supply_noise/sim/deep_dives.json (pa_step); loadstep.json"
     run:
       - head: "Rerun the deep dives"
@@ -653,7 +653,7 @@ checks:
     rule: reference
     title: "PA keying: a tone {margin_pa_w} dB over the floor"
     finding: "The firmware keys the PA with the ramp ({pa_f0} kHz); the harmonics from the {ls_first_h}rd on land in the IF band: {dd_pa_w} dBm at the antenna port at {dd_pa_f_w} kHz worst ({dd_pa_reg} dBm with U22 regulated), {dd_pa_typ} dBm typical. The LTspice FFT agrees within {dd_pa_ltdiff} dB."
-    why: "A stationary line at fixed beat frequencies, zero Doppler: a false target that follows the keying. Analysis 31's buck loop could raise it by up to {dd_pa_unc} dB ({dd_pa_wloop} dBm), a first estimate."
+    why: "A stationary line at fixed beat frequencies, zero Doppler: a false target that follows the keying. Analysis 31's buck loop could raise it by up to {dd_pa_unc} dB ({dd_pa_wloop} dBm) at its worst settled corner, a first estimate; at its worst loop corner the 5.6 V buck does not settle, so no figure is given there."
     result: {typ: dd_pa_typ, worst: dd_pa_w}
     limit: {fact: floor, type: max, unit: dBm, kind: "the reference floor of the open spur criterion, not a limit", source: "the spur limit of the targets is open; floor of its own formula at the as-built ramp"}
     method: pakeying
