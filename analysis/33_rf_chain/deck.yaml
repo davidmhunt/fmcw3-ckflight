@@ -1668,9 +1668,10 @@ slides:
   sources: analysis/33_rf_chain/level_plan.json (boards.2rx tx, lo, pll, three_cases)
   note: 'The level model takes the same six cases as the TX analysis (minimum and maximum figures at 25 C, 70 C, the clamped local temperature and 0 C), and each of the five non-typical ones again with
     the splitter bound on top; the worst case is the worst row. The pads, balun, DC blocks and Z1 are 25 C figures; its TX column keeps the stage table''s 0.5 dB coupler loss. ''(linear)'': the PA is past
-    its 1 dB point and the level is overstated (TX: at least the PA''s 1 dB output power; LO: unsettled). The TX analysis of record is the next slide.'
+    its 1 dB point and the level is overstated (TX: at least the PA''s 1 dB output power; LO: unsettled). This slide and the next are the second method, the matched cascade; the network cascade of the survey
+    is the record.'
 - layout: table
-  title: TX power at the port in every case
+  title: TX power in every case, by the matched cascade
   size: 10.0
   max_h: 4.6
   table: tx_cases.csv
