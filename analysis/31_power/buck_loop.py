@@ -23,14 +23,19 @@ Validity: the averaged model's network is fitted to Figure 9-6 of the 500 kHz pa
 survey's corner table); the slope ramp is assumed. The margins are behavioural-model figures with the model-form
 uncertainty beside them; a bench load step or Bode measurement of the first board settles them.
 
-Run: ./run python3 analysis/31_power/buck_loop.py [--check | --show]
-     no flag writes sim/buck_loop.json and prints the tables; --show prints only; --check compares with the committed file.
+Run: ./run python3 analysis/31_power/buck_loop.py [--check | --show | --set NAME=VALUE ...]
+     no flag writes sim/buck_loop.json and prints the tables; --show prints only; --check compares with the committed file;
+     --set (repeatable) changes one input and prints each buck's phase margin, committed against new, writing nothing:
+       L5=4.7u, L5..L7=4.7u, L6,L7=10u   an inductor by refdes (an APS0650 value also takes that row's DCR)
+       cout.U17=150u, cout=150u          the typical derated output capacitance (min and max scaled with it)
+       ks=1.0                            the slope ramp, fixed (the survey varies the assumed KS over 0.5 to 1.0)
 """
 from __future__ import annotations
 
 import json
 import math
 import pathlib
+import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -49,19 +54,75 @@ E6 = [1.0, 1.5, 2.2, 3.3, 4.7, 6.8]
 CFF_GRID = [m * 10 ** e for e in range(-12, -8) for m in E6]        # 1 pF to 6.8 nF
 
 
+# --set overrides (what-if; never written): {"l": {ref: H}, "cout": {ref: F}, "ks": value}
+OVR: dict = {"l": {}, "cout": {}, "ks": None}
+L_OF = {b["l"]: ref for ref, b in S.BUCKS.items()}           # L5 -> U17, L6 -> U18, L7 -> U19
+
+
 def comp():
     return json.loads((HERE / "sim" / "survey_fit.json").read_text())["buck"]["comp"]
 
 
 def base_case(ref):
-    """The survey's typical case of a buck (survey_circuits.buck_board_cases): 12 V, 1.1 MHz, 33 uH, COUT typ, KS 0.75."""
+    """The survey's typical case of a buck (survey_circuits.buck_board_cases): 12 V, 1.1 MHz, 33 uH, COUT typ, KS 0.75
+    (or the --set values)."""
     typ, _, _ = S.buck_board_cases(ref, comp())
-    return dict(typ["p"])
+    p = dict(typ["p"])
+    if ref in OVR["cout"]:
+        p["cout"] = caps(ref)["typ"]
+    if OVR["ks"] is not None:
+        p["ks"] = OVR["ks"]
+    return p
+
+
+def l_fit(ref):
+    """The inductor of a buck: the board's 33 uH, or its --set value."""
+    return OVR["l"].get(ref, 33e-6)
+
+
+def ks_values():
+    return (OVR["ks"],) if OVR["ks"] is not None else S.ASSUMED_LMR["ks"]
 
 
 def caps(ref):
+    """Derated output capacitance (bucks.json); a --set value replaces the typical and scales the minimum and maximum with it."""
     o = S._load("bucks.json")["rails"][S.BUCKS[ref]["rail"]]["output_ripple"]
-    return {"min": o["c_min_uF"] * 1e-6, "typ": o["c_typ_uF"] * 1e-6, "max": o["c_max_uF"] * 1e-6}
+    c = {"min": o["c_min_uF"] * 1e-6, "typ": o["c_typ_uF"] * 1e-6, "max": o["c_max_uF"] * 1e-6}
+    if ref in OVR["cout"]:
+        k = OVR["cout"][ref] / c["typ"]
+        c = {key: v * k for key, v in c.items()}
+    return c
+
+
+def parse_sets(items):
+    """--set NAME=VALUE: `L5=4.7u` (or `L5..L7=4.7u`, `L5,L6=...`: an inductor by refdes), `cout.U17=150u` (or `cout=150u`
+    for all three: the typical derated output capacitance), `ks=1.0` (the slope ramp, fixed instead of 0.5 to 1.0)."""
+    sys.path.insert(0, str(HERE.parents[1] / "tools"))
+    import asc_draw  # noqa: PLC0415  (spice_float: 4.7u, 150u)
+    for it in items:
+        if "=" not in it:
+            raise SystemExit(f"buck_loop: --set {it!r}: NAME=VALUE")
+        name, val = it.split("=", 1)
+        v = asc_draw.spice_float(val)
+        if v is None:
+            raise SystemExit(f"buck_loop: --set {it!r}: {val!r} is not a number")
+        if name == "ks":
+            OVR["ks"] = v
+            continue
+        if name == "cout" or name.startswith("cout."):
+            refs = list(S.BUCKS) if name == "cout" else [name.split(".", 1)[1]]
+            for r in refs:
+                if r not in S.BUCKS:
+                    raise SystemExit(f"buck_loop: --set {it!r}: {r} is not one of {list(S.BUCKS)}")
+                OVR["cout"][r] = v
+            continue
+        m = re.fullmatch(r"L(\d+)\.\.L(\d+)", name)
+        names = [f"L{i}" for i in range(int(m.group(1)), int(m.group(2)) + 1)] if m else name.split(",")
+        for n in names:
+            if n not in L_OF:
+                raise SystemExit(f"buck_loop: --set {it!r}: {n} is not a buck inductor ({', '.join(L_OF)}), and the names are "
+                                 f"L5..L7, cout[.U17], ks")
+            OVR["l"][L_OF[n]] = v
 
 
 def t_cff(p, cmp, f, cff):
@@ -127,7 +188,7 @@ def grid(ref, l_nom, cmp, cff=0.0):
         for fsw in (fs["min"], fs["typ"], fs["max"]):
             for lm in (0.8, 1.0, 1.2):
                 for ck, c in cs.items():
-                    for ks in S.ASSUMED_LMR["ks"]:
+                    for ks in ks_values():
                         p = dict(p0, vin=vin, fsw=fsw, l=l_nom * lm, cout=c, ks=ks, ckey=ck)
                         _, pm = pm_avg(p, cmp, cff)
                         pr = ridley_cff(p, cmp, cff)
@@ -183,7 +244,7 @@ def build():
     for ref, b in S.BUCKS.items():
         p = base_case(ref)
         vo = p["vo"]
-        fitted = evaluate(ref, 33e-6, cmp)
+        fitted = evaluate(ref, l_fit(ref), cmp)
         fitted["unc_typ_deg"] = fitted["pm_typ_ridley"] - fitted["pm_typ_avg"]
         fitted["unc_worst_deg"] = fitted["pm_worst_ridley"] - fitted["pm_worst_avg"]
         # what moves it: one factor at a time from the typical case (averaged model; Ridley beside it)
@@ -236,10 +297,31 @@ def table(d):
     return "\n".join(lines)
 
 
+def whatif_table(old, new):
+    """The phase margin of each buck, committed against the --set run (typical and worst, both models)."""
+    lines = []
+    for ref in new["bucks"]:
+        a, b = old["bucks"][ref]["fitted"], new["bucks"][ref]["fitted"]
+        lines.append("%s %s: L %g -> %g uH; typical %.1f -> %.1f deg (averaged), %.1f -> %.1f deg (Ridley); worst %.1f -> %.1f "
+                     "(averaged), %.1f -> %.1f (Ridley); crossover %.1f -> %.1f kHz" % (
+                         ref, new["bucks"][ref]["rail"], a["l_uh"], b["l_uh"], a["pm_typ_avg"], b["pm_typ_avg"], a["pm_typ_ridley"],
+                         b["pm_typ_ridley"], a["pm_worst_avg"], b["pm_worst_avg"], a["pm_worst_ridley"], b["pm_worst_ridley"],
+                         a["fc_typ_hz"] / 1e3, b["fc_typ_hz"] / 1e3))
+    return "\n".join(lines)
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    if "--help" in argv:
+    if "--help" in argv or "-h" in argv:
         print(__doc__)
+        return 0
+    sets = [argv[i + 1] for i, a in enumerate(argv) if a == "--set" and i + 1 < len(argv)] + \
+        [a.split("=", 1)[1] for a in argv if a.startswith("--set=")]
+    if sets:
+        parse_sets(sets)
+        new = _r(build())
+        print("what if " + ", ".join(sets) + " (buck_loop.py; sim/buck_loop.json untouched)")
+        print(whatif_table(json.loads(OUT.read_text()), new))
         return 0
     d = _r(build())
     text = json.dumps(d, indent=1) + "\n"

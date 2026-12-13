@@ -1365,9 +1365,34 @@ def test_anchor_the_upstream_condition_is_the_model_run_at_room_ambient(th, tj, 
         assert all(a["duties"]["0.5"]["by_h"][h]["tj_c"][r] < a["duties"]["1"]["by_h"][h]["tj_c"][r] for r in th.PARTS)
 
 
-def test_pa_current_limit_is_linear_and_below_the_floor_hand(th, tj):
+def test_pa_current_limit_is_linear_and_below_the_floor_hand(th, tj, geom, loads, rg):
     lim = tj["pa_current_limit_ma"]
-    slope = lim["sensitivity_c_per_100ma"] / 100.0                  # C per mA
+    # the slope from the thermal resistance, worked here (ana-01 audit review: not the model's own sensitivity). One mA more
+    # PA current puts V_PA x 1 mA more into the PA (the RF out is held at its 22 dBm point), V_PA the highest output of U22;
+    # that heat sees the package path (theta JC, 17 C/W, qorvo p2, plus the 9 GND vias to L2, vias only: the pad copper
+    # lowers it by under 1 C/W, so it is bracketed) and the plate's own resistance from the PA's 4 x 4 mm body (RK4 on the
+    # fin equation, the worst copper L2 + L5, the board as a disc of its area, still air at the floor's board power, which
+    # already holds the board-average rise of that heat). The rest of the extra 12 V power (U22's drop, the 5V6 buck's
+    # loss, the inductor copper) raises the board average, 1 / (2 h A) per watt.
+    area = geom["board_area_mm2"] * 1e-6
+    bb = sorted(x * 1e-3 for x in geom["board_bbox_mm"])
+    h = min(_still_air_hand(tj["powers"]["max"]["total_w"], 70.0, area, bb, o) for o in ("horizontal", "vertical"))[0]
+    kt = 385.0 * 2 * 17.5e-6
+    r_self = _fd_plate(kt, h, math.sqrt(4e-3 * 4e-3 / math.pi), math.sqrt(area / math.pi))
+    ep = geom["parts"]["U14"]["ep"]
+    r = ep["vias"][0]["drill_mm"] / 2 * 1e-3
+    r_via = (0.0432 / 2 + 0.1107 + 0.0175 / 2) * 1e-3 / (385.0 * math.pi * (r ** 2 - (r - 18e-6) ** 2))
+    v_pa = rg["regulators"]["U22"]["vout_v"]["max"]
+    eff = loads["budget"]["with_floor"]["max"]["buck_eff"]["5V6"]
+    v56 = loads["rails"]["5V6"]["vout_v"]
+    i56 = loads["budget"]["with_floor"]["max"]["rails_mA"]["5V6"] / 1000
+    dp_board = v56 / eff + DS.IND_DCR_MAX * 2 * i56                 # W per A at the 12 V input, less the RF held constant
+    slopes = [1e-3 * (v_pa * (DS.QPA_THETA_JC + r_leads + r_self) + (dp_board - v_pa) / (2 * h * area))
+              for r_leads in (r_via / len(ep["vias"]) - 1.0, r_via / len(ep["vias"]))]            # C per mA, bracketed
+    assert slopes[0] * 0.99 <= lim["sensitivity_c_per_100ma"] / 100.0 <= slopes[1] * 1.01
+    limits = [lim["floor_ma"] - (lim["tj_at_floor_c"] - DS.QPA_TJ_MAX) / s for s in slopes]
+    assert min(limits) - 3.0 <= lim["limit_ma"] <= max(limits) + 3.0, (limits, lim)
+    slope = sum(slopes) / 2                                          # C per mA, for the curvature bound below
     # Tj rises linearly with the PA current; the current that reaches 170 C from the Tj at the 650 mA floor. The one curve is the
     # 5V6 inductor's copper, DCR x I^2 (ana-12 step 4): over the 580 mA between the floor and the limit it adds DCR d^2 =
     # 0.178 x 0.58^2 = 0.06 W to the board, 0.6 K at 10 K/W, about 2 mA of the extrapolated current

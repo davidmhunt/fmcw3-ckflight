@@ -145,12 +145,24 @@ def test_the_circuit_diagrams_name_the_refdes_each_model_part_stands_for(deck):
 
 
 def test_the_board_rise_of_the_thermal_block_diagram_by_hand():
+    """The board rise P / (2 h A) of each case, with the film coefficient of that case computed here from the physics (open
+    still air at the board's own rise: plate correlations plus radiation, the worse orientation, tests/test_power.py
+    _still_air_hand), not the worst case's h for both: the typical board dissipates less, rises less and has the lower h."""
+    sys.path.insert(0, str(ROOT / "tests"))
+    from test_power import _still_air_hand
     th = json.loads((SIM / "thermal.json").read_text())
     inp = th["inputs"]
+    area = inp["board_area_mm2"] * 1e-6
+    bb = sorted(x * 1e-3 for x in inp["board_bbox_mm"])
+    hs = {}
     for case in ("typ", "worst"):
         total = th["cases"][case]["board_total_w"]
-        rise = total / (2 * inp["h_main"] * inp["board_area_mm2"] * 1e-6)
-        assert rise == pytest.approx(th["cases"][case]["board_avg_rise_c"], abs=0.5)
+        h, rise_iter = min(_still_air_hand(total, inp["ambient_c"]["required"], area, bb, o) for o in ("horizontal", "vertical"))
+        hs[case] = h
+        rise = total / (2 * h * area)
+        assert rise == pytest.approx(rise_iter, rel=1e-3)
+        assert rise == pytest.approx(th["cases"][case]["board_avg_rise_c"], abs=0.02 * rise + 0.1), case
+    assert hs["typ"] < hs["worst"]                       # 15.9 against 17.75 W/m^2 K at 70 C
 
 
 @pytest.mark.skipif(not TEMPLATE.is_file(), reason="deck template not present")
