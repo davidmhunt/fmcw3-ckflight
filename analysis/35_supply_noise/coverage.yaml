@@ -24,7 +24,7 @@ subject:
 
 excluded:
   - parts: [{value: "DNP"}]
-    reason: "not fitted (C104 on 1V8, R10 and R69 on 3V3D): absent from the board"
+    reason: "not fitted (DNP: a capacitor on the FPGA auxiliary rail and two resistors on the digital rail): absent from the board"
 
 rows:
   # ---------------------------------------------------------------- the 12 V input
@@ -38,7 +38,7 @@ rows:
     result:
       typ: {data: "sim/survey.json#rows.jack.typ"}
       worst: {data: "sim/survey.json#rows.jack.worst"}
-      corner: "analysis 31's switching board circuit: trace inductance, the clocks a third apart"
+      corner: "the power analysis's switching board circuit: trace inductance, the clocks a third apart"
     unit: mV
     digits: 2
     note: "Information (no conducted-emission limit is set). FB11 and C64 take the 12 V node ripple down by sim/survey.json rows.jack.attenuation_db; the adapter's own ripple into the board is not evaluated (no adapter specified)"
@@ -53,7 +53,7 @@ rows:
     result:
       typ: {data: "sim/survey.json#rows.node_12v.typ"}
       worst: {data: "sim/survey.json#rows.node_12v.worst"}
-      corner: "typical: the model's three fundamentals in phase on one node; worst: analysis 31's switching circuit at U21's input pin with the board's trace inductance"
+      corner: "typical: the model's three fundamentals in phase on one node; worst: the power analysis's switching circuit at U21's input pin with the board's trace inductance"
     unit: mV
     digits: 1
     note: "Information. Two methods: the nodal model (paths.py, every capacitor of the node, current injection) and analysis 31's LTspice switching circuit of the three bucks (sv_board_12v); they agree at one node (ratio in rows.node_12v.ratio_model_to_sim_db); the trace inductance raises the ripple at U21's pin about four times (the tune row's board_sim)"
@@ -69,7 +69,7 @@ rows:
     result:
       typ: {data: "sim/survey.json#rows.buck_1v0.typ"}
       worst: {data: "sim/survey.json#rows.buck_1v0.worst"}
-      corner: "every combination of VIN, fsw, L, Vout and C, and the fold-back of the minimum on-time; analysis 31's switching circuit beside it"
+      corner: "every combination of VIN, fsw, L, Vout and C, and the fold-back of the minimum on-time; the power analysis's switching circuit beside it"
     limit: {data: "sim/survey.json#rows.buck_1v0.lim", type: max, kind: "twice the room between the highest DC level (analysis 31) and the VCCINT maximum (amd-ds181 p2)"}
     unit: mV
     digits: 2
@@ -86,7 +86,7 @@ rows:
     result:
       typ: {data: "sim/survey.json#rows.buck_3v8.typ"}
       worst: {data: "sim/survey.json#rows.buck_3v8.worst"}
-      corner: "every combination of VIN, fsw, L, Vout and C; analysis 31's switching circuit beside it"
+      corner: "every combination of VIN, fsw, L, Vout and C; the power analysis's switching circuit beside it"
     unit: mV
     digits: 2
     note: "Information: carried through each regulator's rejection to the pins (the ldo rows)"
@@ -101,7 +101,7 @@ rows:
     result:
       typ: {data: "sim/survey.json#rows.buck_5v6.typ"}
       worst: {data: "sim/survey.json#rows.buck_5v6.worst"}
-      corner: "every combination of VIN, fsw, L, Vout and C; analysis 31's switching circuit beside it"
+      corner: "every combination of VIN, fsw, L, Vout and C; the power analysis's switching circuit beside it"
     unit: mV
     digits: 2
     note: "Information"
@@ -123,7 +123,7 @@ rows:
     note: "Information: behavioural regulator (the rejection curve of the sheet, ideal output); the effect is the tune row"
 
   - id: ldo_u20
-    what: "3.0 V regulator U20 with its capacitor: ripple behind the beads to the VCO, gain blocks and LNAs"
+    what: "3V0 regulator U20 with its capacitor: ripple behind the beads to the VCO, gain blocks and LNAs"
     kind: interface
     parts: [U20, {class: "C", on_net: "/3V0"}]
     nets: ["/3V0"]
@@ -153,7 +153,7 @@ rows:
     note: "Information; the PA keying step on this rail is the pa_step row"
 
   - id: ldo_u24
-    what: "3.3 V analog regulator U24 with its capacitors and divider (3V3A)"
+    what: "Analog regulator U24 with its capacitors and divider (3V3A)"
     kind: interface
     parts: [U24, R47, {class: "C", on_net: "/3V3A"}]
     nets: ["/3V3A"]
@@ -168,7 +168,7 @@ rows:
     note: "Information: the effects are the pll_avdd and ifamp rows"
 
   - id: ldo_u25
-    what: "3.3 V digital regulator U25 with its capacitors (3V3D): the buck ripple at its output"
+    what: "Digital regulator U25 with its capacitors (3V3D): the buck ripple at its output"
     kind: interface
     parts: [U25, {class: "C", on_net: "/3V3D"}]
     nets: ["/3V3D"]
@@ -183,7 +183,7 @@ rows:
     note: "Information; the load-current noise on the same rail is the digital_3v3d row"
 
   - id: ldo_u39
-    what: "3.0 V converter regulator U39 with its capacitors and the converter's straps on that rail"
+    what: "Converter regulator U39 with its capacitors and the converter's straps on that rail"
     kind: interface
     parts: [U39, R20, R91, R93, {class: "C", on_net: "/fpga/adc/3V0"}]
     nets: ["/fpga/adc/3V0"]
@@ -192,13 +192,13 @@ rows:
     result:
       typ: {data: "sim/survey.json#rows.ldo_u39.typ"}
       worst: {data: "sim/survey.json#rows.ldo_u39.worst"}
-      corner: "worst corner of paths.py; the rejection is held 1.25 times past the graph's last point and 0 dB above (the 6.25 MHz fifth harmonic)"
+      corner: "worst corner of paths.py; the rejection is held a little past the graph's last point and taken as none above it (the fifth harmonic)"
     unit: uV
     digits: 1
     note: "Information; the effect is the adc_supply row"
 
   - id: ldo_u23
-    what: "1.8 V regulator U23 with its capacitors and divider: the FPGA's VCCAUX and VCCADC, the highest DC level plus the ripple"
+    what: "Auxiliary-rail regulator U23 with its capacitors and divider: the FPGA's VCCAUX and VCCADC, the highest DC level plus the ripple"
     kind: interface
     parts: [U23, R45, {class: "C", on_net: "/1V8"}]
     nets: ["/1V8"]
@@ -208,7 +208,7 @@ rows:
     result:
       typ: {data: "sim/survey.json#rows.ldo_u23.typ_v_total"}
       worst: {data: "sim/survey.json#rows.ldo_u23.worst_v_total"}
-      corner: "analysis 31's highest DC at the local worst temperature plus the worst ripple of paths.py (3V8 tones through U23's rejection)"
+      corner: "the power analysis's highest DC at the local worst temperature plus the worst ripple of paths.py (3V8 tones through U23's rejection)"
     limit: {data: "sim/survey.json#rows.ldo_u23.lim_hi_v", type: max, kind: "VCCAUX recommended maximum (amd-ds181 p2)"}
     unit: V
     digits: 3
@@ -225,13 +225,13 @@ rows:
     result:
       typ: {data: "sim/survey.json#rows.sup_u50.typ"}
       worst: {data: "sim/survey.json#rows.sup_u50.worst"}
-      corner: "lowest DC (analysis 31) less half the worst 1V0 ripple"
+      corner: "lowest DC (the power analysis) less half the worst 1V0 ripple"
     limit: {data: "sim/survey.json#rows.sup_u50.lim", type: min, kind: "threshold 0.84 V +1.5 % (ti-tps3808 p3, p6)"}
     unit: V
     digits: 3
 
   - id: sup_u51
-    what: "1V8 supervisor U51: the lowest sense level with the 1V8 ripple against its highest threshold"
+    what: "Supervisor U51 on the auxiliary rail: the lowest sense level with the ripple against its highest threshold"
     kind: part
     parts: [U51]
     method: calculated
@@ -239,7 +239,7 @@ rows:
     result:
       typ: {data: "sim/survey.json#rows.sup_u51.typ"}
       worst: {data: "sim/survey.json#rows.sup_u51.worst"}
-      corner: "lowest DC (analysis 31) less the worst 1V8 ripple"
+      corner: "lowest DC (the power analysis) less the worst ripple of the auxiliary rail"
     limit: {data: "sim/survey.json#rows.sup_u51.lim", type: min, kind: "threshold 1.67 V +1.5 % (ti-tps3808 p3, p6)"}
     unit: V
     digits: 3
@@ -248,7 +248,7 @@ rows:
 
   # ---------------------------------------------------------------- the transmitter
   - id: tune
-    what: "Tune-line amplifier U7 on 10V: the 12 V tones through U21 and U7's own rejection move the VCO, a spur on the TX leakage"
+    what: "Tune-line amplifier U7 on the 10 V rail: the 12 V tones through U21 and U7's own rejection move the VCO, a spur on the TX leakage"
     kind: part
     parts: [U7]
     method: calculated
@@ -367,7 +367,7 @@ rows:
     note: "the sensitivity is a placeholder (no curve on the SKY65404 sheet)"
 
   - id: mixer_pullups
-    what: "Mixer U29 on 5VF behind FB13: the rail ripple through the IF pull-ups R51 to R54 and the VSET bias (R49) into the IF chain"
+    what: "Mixer U29 on its filtered rail behind FB13: the rail ripple through the IF pull-ups R51 to R54 and the VSET bias (R49) into the IF chain"
     kind: interface
     parts: [U29, FB13, R49, R51, R52, R53, R54, {class: "C", on_net: "/mixer/5VF"}]
     nets: ["/mixer/5VF"]
@@ -376,7 +376,7 @@ rows:
     result:
       typ: {data: "sim/survey.json#rows.mixer_pullups.typ"}
       worst: {data: "sim/survey.json#rows.mixer_pullups.worst"}
-      corner: "the larger of effects.py (2 % mismatch) and LTspice (1 % resistors opposite, the VSET current at its bound), the low gains"
+      corner: "the larger of effects.py (the pull-up mismatch of the corner table) and LTspice (the resistors at opposite tolerance ends, the VSET current at its bound), the low gains"
     limit: {data: "sim/survey.json#rows.mixer_pullups.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
     unit: dBm
     digits: 1
@@ -421,7 +421,7 @@ rows:
     result:
       typ: {data: "sim/survey.json#rows.adc_supply.typ"}
       worst: {data: "sim/survey.json#rows.adc_supply.worst"}
-      corner: "the 6.25 MHz fifth harmonic at 0 dB rejection past the graph, folded to 1.25 MHz, the low gains"
+      corner: "the fifth harmonic with no rejection credited past the graph, folded into the output band, the low gains"
     limit: {data: "sim/survey.json#rows.adc_supply.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
     uncertainty: {value: 1.5, sheet: ti-lp5907-datasheet, page: 10}
     unit: dBm
@@ -437,7 +437,7 @@ rows:
     result:
       typ: {data: "sim/survey.json#rows.adc_ovdd.typ"}
       worst: {data: "sim/survey.json#rows.adc_ovdd.worst"}
-      corner: "analysis 31's highest 3V3D plus the buck ripple and the assumed load step through U25's output impedance"
+      corner: "the power analysis's highest 3V3D plus the buck ripple and the assumed load step through U25's output impedance"
     limit: {data: "sim/survey.json#rows.adc_ovdd.lim", type: max, kind: "OVDD maximum (adi-ltc2293-2292-2291 p5)"}
     unit: V
     digits: 3
@@ -471,7 +471,7 @@ rows:
     unit: uV
 
   - id: usb_phy
-    what: "FT2232H U33 PHY and PLL supplies behind FB12 and FB14, and its internal 1.8 V regulator output"
+    what: "FT2232H U33 PHY and PLL supplies behind FB12 and FB14, and its internal regulator output"
     kind: interface
     parts: [U33, FB12, FB14, {class: "C", on_net: "Net-\\(U33-VP(HY|LL)\\)|/fpga/usb/1V8"}]
     nets: ["Net-(U33-VPHY)", "Net-(U33-VPLL)", "/fpga/usb/1V8"]
