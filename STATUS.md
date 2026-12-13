@@ -1,6 +1,6 @@
 # Project status
 
-**As of 2026-12-12.** A hand-kept overview across every goal and directive: where we
+**As of 2026-12-13.** A hand-kept overview across every goal and directive: where we
 are, what is waiting on whom, and what comes next. Live directive states come from
 `friday status`; the change record is `docs/board-changes.md`; part choices and the purchase list
 are `docs/par-03-choices.md`. The plan itself (order of work, gates, scope) is `PLAN.md`. This
@@ -10,7 +10,7 @@ page links to those and does not repeat them.
 them REQ-01 to REQ-11 (band 5.60-5.90 GHz, IF band 20 kHz to 2 MHz with 3 MHz as the goal, TX power
 24.4 dBm, ambient 0 to 70 C with -40 to 85 C as the goal, 12 V +/-5 %, the board grows 10-20 mm per
 edge, 3 boards). What the board gives the user's own link budget is
-[`docs/board-parameters.md`](docs/board-parameters.md) (provisional until ana-09); the 67 findings
+[`docs/board-parameters.md`](docs/board-parameters.md) (provisional until ana-09); the 94 findings (73 open)
 are [`docs/findings.md`](docs/findings.md); the limits derived from the requirements are
 `analysis/targets/limits.yaml`.
 
@@ -32,7 +32,7 @@ decisions). The work now runs in this order (`PLAN.md`, "Order of work"):
 | 0 | Repo, tools, report pipeline | `foundation` | **done** (PR #1 merged) | 9/9 |
 | 1 | Parts, sourcing and the schematic baseline | `parts` | **running**, 20/22; par-16 and par-17 accepted 2026-12-08; par-20 and par-21 await your review | par-21 takes "already bought" from your JLC library export of 2026-12-08 |
 | 2 | RF level plan and impedance, first pass | `rf-review` | **done**, 2/2 | rf-01, rf-02 accepted; reworked by ana-03 (done) and lay-04 |
-| 3 | Requirements, then one analysis per subsystem | `analysis` | **running**, 6/13 (spec-01, ana-01, ana-10, ana-02, ana-03, ana-13 done); approved 2026-12-03, requirements set 2026-12-08 | spec-01 accepted; ana-01 (power tree) built, then corrected after the audit of 2026-12-08 by ana-12 (thermal model, corners, rail voltages at every load, loads, what-if runs, the deck with its Methods section): cooling, 12 V protection, U17, U22 and the four rails outside a load's range are yours to decide; ana-02 (power sequencing) done 2026-12-09 and audited the same day (corners searched, 48 cases, LTspice read-back, the items first left out), done; yours to decide: C97 at 100 nF (1V8 up to 60.8 ms, 22 % over 50 ms), the three ported fixes (F3a, F4e, 3V0 enables, evaluated and not applied) and what they add (P32), the 3V3D ramp (P23), the removal order (P25), a clamp-current criterion for the converter's pins (P24: the sheet's 100 mA is a latch-up test, not a rating), the U51 release margin (P26) and the ADJ pins below ground (P27) are yours; ana-03 (RF chain, 2-RX, with worst cases; `analysis/33_rf_chain`) done after five independent review rounds: the TX power has no margin at the typical case and is 9 dB short hot with a matched splitter, 16.8 dB with every extreme at once (R16), the receive overload needs at least 52 dB of TX-to-RX isolation (R4; a lower bound, the PA's saturated power is unpublished), the splitter arm into the PLL has no termination and its impedance is unpublished, so at the worst case the PLL input is 0.1 dB under its -10 dBm minimum, within the uncertainty (R5, R10), the coupler Z1 computes to 20.9 dB, not 15, so the LO is -3.9 dBm typical and up to 11.8 dB under the mixer's minimum at the worst case (R6), the mixer outputs sit at 3.45 V against the 4.75 V asked (R8), PA pin 9 has no feed (R1), and the antenna ports have no ESD part (R14); the choices are yours (deck `reports/33_rf_chain_ppt.pdf`); ana-13 (shared analysis kit: `tools/deckkit.py` builds decks from `analysis/NN/review.yaml`, `tools/analysis_kit.py`, `tools/new_analysis.py` scaffold, `build_report --deck-only/--no-pdf`) landed 2026-12-12 and ana-04 .. ana-08 are written on it; ana-04 .. ana-09 and ana-11 approved, not started |
+| 3 | Requirements, then one analysis per subsystem | `analysis` | **running**, 8/13 (spec-01, ana-01, ana-10, ana-02, ana-03, ana-13, ana-04, ana-05 done); approved 2026-12-03, requirements set 2026-12-08 | spec-01 accepted. **ana-01 to ana-05 are done and were audited on 2026-12-12/13 under the survey-first rule** (`docs/goals/analysis.md` Rules; record `docs/analysis-audit-2026-12-12.md`): each analysis now opens with a whole-board survey (`coverage.yaml`: every part, rail and net of its subject in one row with its method, worst case, limit and status) and then deep dives of the flagged rows; worst cases are searched on the effect judged, in the unit of its limit, with one corner table each. The current headlines, with finding ids (the register runs through P42, I14 and T7): **ana-01 power** (`31_power`, 89 rows, 32 Gap): in still air at 70 C 3 of 13 hot parts (U14, U20, U30) are over their junction limit at the typical case and all 13 at the worst case (P9, T1); the 12 V hot plug rings to 39.2 V at C64 against the 24 V jack, 13.6 to 47.2 V over the assumed cables, with no protection (P4, P22); the bucks' phase margin is 22 to 25 deg typical against 45 in a behavioural model, and at its worst corner the 1.0 V and 5.6 V load steps oscillate and the 3.8 V step does not settle in 1 ms (P18); the LD39200 stability is not shown (P36); U21 has 1.48 of 2.2 uF (P11); four rails sit outside a load's range (P14 to P17); U22, U24 and U25 have no headroom at the worst case (P10). **ana-02 sequencing** (`32_sequencing`, 53 rows, 18 Gap): 1V8 ramps in up to 59.2 ms against the FPGA's 50 ms, 18 % over (57.3 ms over 0 to 70 C; P3); the 3V3D ramp is 0.143 ms against 0.2 ms (P23); the FPGA rails fall in the wrong order at 12 V removal (1V8 4.2 ms after 1V0; P25); the PLL pins go 1.06 V above AVDD (P37) and the ADJ pins to -0.65 V (P27); U21's output stays 6.57 V over its input (P39); MUXOUT may drive the FPGA 3.51 V over VCCO (P40); U51's release margin is +5.8 mV at the rated temperature (P26, Marginal). **ana-03 RF chain** (`33_rf_chain`, 36 rows, 10 Gap): TX power 23.6 dBm typical (0.8 dB under the 24.4 dBm asked) and 7.0 dBm at the worst case (R16); the LO at the mixer is -3.3 dBm typical and -23.3 dBm at the worst case against its -10 dBm minimum (R6); the receiver tolerates 41 dB of TX-to-RX isolation typical and needs 52 dB at the worst case against the 40 dB placeholder (R4); the PLL arm of the splitter is unterminated and its impedance unpublished (R5, R10); the mixer outputs sit at 3.45 V against the 4.75 V asked (R8); PA pin 9 has no feed (R1); the antenna ports have no ESD part (R14). **ana-04 IF chain and ADC** (`34_if_adc`, 30 rows, 12 Gap): the decimator does not reject the folded band (-3.2 dB against 17.6 dB; the noise floor is 17.0 to 21.6 dB too high at 2.0 MSPS against the 5.0 asked); the TX leakage step at each ramp start reaches +32.0 dBFS at the 40 dB placeholder isolation and needs about 72.5 dB, or a firmware discard of the first samples (I9); U45 drives the converter's inputs to 3.47 V against 3.24 V (I12); U45, U8 and U39 run above their rated temperature (T2, T7); OVDD has 0.23 V of margin (I13); the FIR's output step is 2 LSBs (I14); the range is 940 m typical and 310 m worst for the 1 ms chirp (I10). **ana-05 supply noise** (`35_supply_noise`, 31 rows, 2 Gap): the tune-line spur is -38.0 dBm at the worst case at the 40 dB placeholder isolation (-38.7 to -28.0 dBm over the 12 V trace inductance 0.10 to 0.90 nH/mm), against a -129.3 dBm reference floor (P33); keying the PA puts a tone at -54.3 dBm in the IF band and peaks of 6.14 V on U22's input and 5.81 V on the PA supply (P35); VCCAUX sits at 1.949 V against 1.89 V (P16); the gain-block supply AM and the ADC and IF-amplifier supply ripple are at the floor within their uncertainties (P42, P34); the PLL programming caveat goes to ana-06. **ana-06, ana-07 and ana-08 are PAUSED by you (2026-12-13)** until the report format is reworked so that every evaluation can be audited (circuit diagram, what was done and why, charts, why the verdict); you are defining the format with a trial in `reports/temp/format_trial`. ana-09 and ana-11 remain awaiting your review. ana-13 (shared analysis kit: `tools/deckkit.py` builds decks from `analysis/NN/review.yaml`, `tools/analysis_kit.py`, `tools/new_analysis.py` scaffold, `build_report --deck-only/--no-pdf`) landed 2026-12-12 |
 | 4 | Layout, impedance and testability on today's boards | `layout-review` | proposed; refreshed while `analysis` runs; 2-RX only | lay-01 .. lay-03; lay-04 to come |
 | 5 | Change passes (schematic), iterative | `changes` | not planned; after ana-09; 2-RX only | — |
 | 6 | Layout once per board on the resized outline, checks, BOMs, fab packages | `build` | proposed as a holder; rewritten after the first change pass; 2-RX only | par-18, par-05, par-19 |
@@ -45,6 +45,8 @@ decisions). The work now runs in this order (`PLAN.md`, "Order of work"):
 1. **Reviews**, `friday accept <id>` each:
    - par-20: the 2-RX ADC back to the LTC2292IUP#PBF in `kicad/` (schematic changes).
    - par-21: the sourcing report by route for the 2-RX (in JLC stock, buy now, purchase list).
+   - ana-09 and ana-11 remain awaiting your review (the design review and the archive of superseded analyses).
+   - The report format for the analyses (the trial in `reports/temp/format_trial`): ana-06 to ana-08 wait for it.
 2. **Purchases** (list of 2026-12-03 in `docs/par-03-choices.md`, bottom; stock from the check of
    2026-12-03 03:32). Buy now: HMC431LP4E (JLC is the only source), and through JLC global
    sourcing the LTC2292IUP#PBF, the Johanson baluns, the ADL5802 for the 2-RX and the
@@ -52,13 +54,29 @@ decisions). The work now runs in this order (`PLAN.md`, "Order of work"):
    export of 2026-12-08, so `parts/inventory.csv` no longer waits on you.
 3. **Still yours**: the regulatory position for 5.60-5.90 GHz at 24.4 dBm, the antennas (gain,
    spacing, beamwidth), the range and the chirp (your link budget).
+4. **Decisions the analyses of 2026-12-13 leave you** (each a finding in `docs/findings.md` with its options; none
+   is applied; the full list is "Decisions open" below):
+   - The TX power requirement against what the chain gives: 23.6 dBm typical, 7.0 dBm at the worst case, against
+     24.4 dBm (R16).
+   - The buck loop fix (the sheet's inductor values or a feed-forward capacitor; P18), and a bench step or the
+     ST model for the LD39200 regulators' stability (P36).
+   - Housing and airflow (P9, T1); 12 V hot-plug protection (P4, P22).
+   - The isolation: about 72.5 dB at the ramp start, or a firmware discard of the first samples of each ramp (I9).
+   - U45's grade, rail and cooling (T2, T7); the FIR output width (I14).
+   - A filter on U7's 10 V supply, or measure first (P33); PA keying with the ramp (P35); the U23 set point
+     (P16); the gain-block supply (P42); a reverse diode on the 10 V regulator (P39); MUXOUT's power-on state (P40).
+   - Placeholders to set: the TX-to-RX isolation (40 dB), antenna gain and VSWR, the target, the chirp, the spur limit.
 
 ## What comes next
 
 1. **par-20, par-21** (awaiting your review; schematic baseline, then the stock check, routes, purchase list and
    parts reports). The schematics are frozen after that until a change pass.
-2. **ana-04** (IF chain and ADC), **ana-05** (supply noise), **ana-06** (clock and PLL), **ana-07** (FPGA I/O)
-   and **ana-08** (spurs), in that order from 2026-12-12 in the main checkout; then **ana-11** (archive the
+2. **ana-06** (clock and PLL), **ana-07** (FPGA I/O) and **ana-08** (spurs) are **paused by you (2026-12-13)**
+   until the report format is reworked so that every evaluation can be audited (circuit diagram, what was done
+   and why, charts, why the verdict); you are defining the format with a trial in `reports/temp/format_trial`.
+   ana-04 and ana-05 are done (audited 2026-12-12/13). When the format is set the three run in that order,
+   each opening with a survey, with the PLL programming caveat of ana-05 (cycle-slip reduction at a 40 MHz phase
+   detector, to be confirmed) going to ana-06; then **ana-11** (archive the
    superseded analyses), which stops for your acceptance. One analysis per subsystem, 2-RX only, at the cold and hot ends of the
    required ambient (0 and 70 C, the -40 and 85 C goal reported too), with a temperature audit of
    every fitted part in ana-01. ana-02 step 6 sizes the carried-over sequencing fixes (F3a, F4e,
@@ -121,33 +139,42 @@ Decided so far, for reference (full list: `docs/par-03-choices.md`):
 
 The review of 2026-12-03 (`reports/temp/design_plan_review_2026-12-03.md`, untracked) lists 23
 findings; spec-01 put them in `docs/findings.md` with seven more (N1-N7: 30 in all), the analyses
-have added more (59 in all, 50 open, as of 2026-12-09), and each analysis answers its own. The ones
+have added more (94 in all, 73 open, as of 2026-12-13), and each analysis answers its own. The ones
 most likely to change the board:
 
 - **PA U14 pin 9 (VCC3) has no DC feed** (checked against the 2-RX netlist; the 1-RX TX chain is
   the same); ana-03.
-- **Still air at 70 C**: the power analysis (ana-01, corrected by ana-12) finds every hot part over its junction
-  limit; it needs a film coefficient of 22 to 53 W/m^2 K (regulators, converters, ADC), 248 (FPGA) and 670 (PA), against 10 in
+- **Still air at 70 C**: the power analysis (ana-01, corrected by ana-12 and audited 2026-12-12) finds 3 of 13 hot
+  parts (U14, U20, U30) over their junction limit at the typical case and all 13 at the worst case; it needs a film coefficient of 22 to 53 W/m^2 K (regulators, converters, ADC), 248 (FPGA) and 670 (PA), against 10 in
   still air; the housing and airflow decision is yours (finding P9; the upstream board in open air is predicted to run hot, unmeasured).
 - **Rails outside a load's recommended range**: 5 V (mixer), 3V3A (ADF4158), 1V8 (the FPGA's VCCAUX) and 3V0 (the
   gain blocks), findings P14 to P17 (ana-12 step 3); read the four rails on the first board.
 - **1.0 V buck U17** runs at its minimum on-time, and the 33 uH inductors give far less ripple
-  than the regulator's recommended range; ana-01. Loop stability with the 33 uH needs a bench measurement (P18).
+  than the regulator's recommended range (62 ns worst-case on-time, 76 ns typical, against 70 ns); ana-01. Loop stability with
+  the 33 uH needs a bench measurement (P18): the model gives 22 to 25 deg typical against 45, and at its worst corner the
+  1.0 V and 5.6 V load steps oscillate and the 3.8 V step does not settle in 1 ms.
 - **Regulator start-up** is tens of ms with the LD39200 bypass capacitors, not the 0.1-0.3 ms
-  rx1-05 modelled; ana-02 redid the sequencing (done and audited 2026-12-09): 1V8 takes up to
-  60.8 ms against 50 ms (P3), the 3V3D ramp (0.143 to 0.149 ms) is under the FPGA's 0.2 ms at every
-  corner (P23), the FPGA rails fall in the wrong order at a sudden 12 V loss (P25), and on a unit
-  at the local-worst corner U51 may never release 3V3D (P26, -3.5 mV); the clamp-current criterion
-  for the ADC's pins is yours (P24). The audit also raised the ADJ pins below ground (P27), USB
-  back-power (P28), the ADC's OVDD above VDD (P29), the RF enables during configuration (P30, for
-  ana-07), the plug-in current (P31) and what the ported fixes add (P32).
+  rx1-05 modelled; ana-02 redid the sequencing (done, audited 2026-12-09 and 2026-12-12/13): 1V8 takes up to
+  59.2 ms against 50 ms, 18 % over, 57.3 ms over 0 to 70 C (P3), the 3V3D ramp (0.143 to 0.149 ms) is under the FPGA's
+  0.2 ms at every corner (P23), the FPGA rails fall in the wrong order at a sudden 12 V loss (P25), and U51's release margin
+  is +5.8 mV at the rated temperature (P26, Marginal); the clamp-current criterion for the ADC's pins is yours (P24). The
+  audit also raised the ADJ pins below ground (P27), USB back-power (P28), the ADC's OVDD above VDD (P29), the RF enables
+  during configuration (P30, for ana-07), the plug-in current (P31), what the ported fixes add (P32), the PLL pins above
+  AVDD (P37), VP below AVDD (P38), U21's output above its input (P39), MUXOUT before VCCO (P40) and PA_EN above the PA
+  supply (P41).
 - **RF track impedance**: rf-02 assumed solder mask over tracks that have mask openings; its
   0.15 mm recommendation is withdrawn; lay-04.
 - **Phase noise on the TX leakage** probably sets the receive noise floor, above thermal; ana-06.
-- **Firmware decimation filter** has no low-pass (7-10 dB of noise floor); ana-04 and the
-  firmware requirements.
-- **TX power**: the requirement is 24.4 dBm (lowered from 25 dBm by you, 2026-12-08); the typical chain gives
-  24.4 dBm, no margin, and the QPA9501 vendor file gives less (finding N7); ana-03.
+- **Firmware decimation filter** has no low-pass: the folded band raises the noise floor by 17.0 to 21.6 dB at 2.0 MSPS,
+  and the FIR keeps 16 of 32 bits (I14); ana-04 and the firmware requirements.
+- **TX leakage at the ramp start** steps the converter to +32.0 dBFS at the 40 dB placeholder isolation and needs about
+  72.5 dB or a firmware discard (I9); ana-04.
+- **Supply noise on the tune line**: the 12 V buck tones give a spur of -38.0 dBm on the TX leakage at the worst case
+  (placeholder isolation 40 dB; -38.7 to -28.0 dBm over the 12 V trace inductance), 91 dB above the reference floor (P33);
+  ana-05.
+- **TX power**: the requirement is 24.4 dBm (lowered from 25 dBm by you, 2026-12-08); the chain gives 23.6 dBm typical
+  (0.8 dB short, within the table-gain uncertainty) and 7.0 dBm at the worst case (R16, N7); the LO at the mixer is
+  -3.3 dBm typical and -23.3 dBm at the worst case against its -10 dBm minimum (R6); ana-03.
 - **12 V rail 10 uF capacitors** derate about 80 % at 12 V; every analysis uses derated values.
 - **LTC2292 stock**: DigiKey 334 on 2026-12-03, JLC 0. Buy now; the AD9238 is the fallback.
 - **Stock drift**: JLC stock moved under us twice (PAT1220, LT6232CGN). par-21 re-checks; the

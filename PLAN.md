@@ -1,6 +1,6 @@
 # fmcw3-ckflight plan
 
-**As of 2026-12-08.** The current plan of record. It replaces `docs/references/pcb-review-plan.md`
+**As of 2026-12-08** (the `analysis` rows and the findings count updated 2026-12-13). The current plan of record. It replaces `docs/references/pcb-review-plan.md`
 (the original 7-phase plan of 2026-11-18). That file stays unchanged as the historical starting
 point. This page records what the plan is now, after the decisions made since then.
 
@@ -36,7 +36,7 @@ point. This page records what the plan is now, after the decisions made since th
 
 1. **Requirements set**: `docs/requirements.md` numbers them REQ-01 to REQ-11; the board
    parameter sheet `docs/board-parameters.md` is what the board gives the user's own link budget
-   (provisional until ana-09); the findings register is `docs/findings.md` (30 findings); the
+   (provisional until ana-09); the findings register is `docs/findings.md` (94 findings, 2026-12-13); the
    derived limits are `analysis/targets/limits.yaml`. Band 5.60-5.90 GHz, IF band 20 kHz to
    2 MHz (3 MHz goal), TX power 24.4 dBm, ambient 0 to 70 C (-40 to 85 C goal), 12 V +/-5 %,
    board growth 10-20 mm per edge, 3 boards. Range, antennas and the chirp stay the user's.
@@ -90,7 +90,7 @@ was still assumed, so no analysis had a real limit to test against.
 | Repo, tools, report pipeline | `foundation` | fnd-01 .. fnd-09 | done |
 | Parts, sourcing and the schematic baseline | `parts` | par-01 .. par-17, rx1-01 .. rx1-05, then par-20, par-21 | running. par-16 and par-17 accepted 2026-12-08; par-20 (2-RX ADC back to the LTC2292) and par-21 (sourcing report and purchase list) dispatched 2026-12-08. Schematics frozen after that until a change pass. rx1-07 moved to `rx1-shelved` |
 | RF level plan and impedance, first pass | `rf-review` | rf-01, rf-02 | run 2026-12-03; reworked by ana-03 and lay-04 |
-| **Requirements, then one analysis per subsystem** | `analysis` (replaces `sim-spurs`) | spec-01, ana-01 .. ana-09 | approved 2026-12-03; spec-01 done 2026-12-08 (awaiting review); 2-RX only |
+| **Requirements, then one analysis per subsystem** | `analysis` (replaces `sim-spurs`) | spec-01, ana-01 .. ana-09 | approved 2026-12-03; spec-01 done 2026-12-08; ana-01 to ana-05 done and audited 2026-12-12/13 (survey first, then deep dives); ana-06 to ana-08 paused by the user 2026-12-13 until the report format is reworked so every evaluation can be audited; ana-09 and ana-11 awaiting the user's review; 2-RX only |
 | Layout, impedance and testability on today's board | `layout-review` | lay-01 .. lay-03, lay-04 (impedance rework), a room study for the resize | proposed; refreshed while `analysis` runs; 2-RX only |
 | Change passes (schematic), iterative | `changes` | — | planned after each design review (ana-09 is the first); 2-RX only |
 | Outline resize and layout, post-layout checks, BOM, fab package | `build` | par-18, par-05, par-19, and a 2-RX fab package to add | proposed as a holder for the directives moved out of `parts`; rewritten after the first change pass; 2-RX only |
