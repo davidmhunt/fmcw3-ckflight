@@ -427,7 +427,7 @@ NODE_ALL = dict(P.NODE, **{"5V": "v5v", "10V": "v10", "3V0RF": "v3v0r"})       #
 def case_result(tag, p, loads, fit, inp, ia, v, vcm_c, save_traces=False) -> dict:
     text, pins, bat = netlist(p, loads, fit, inp, ia, v, vcm_c)
     sim = simcache.run(text, None, ton_us=p["ton"], timeout=p["timeout_s"])
-    low = {k.lower(): np.asarray(x, dtype=float) for k, x in sim.items() if k != "log_warn"}
+    low = {k.lower(): np.asarray(x, dtype=float) for k, x in sim.items() if k not in ("log_warn", "meas")}
     t = np.abs(low["t"])
     wave = lambda name: low[name.lower()]
     names = ("v12", "v3v8", "v5v6", "v1v0", "v3v0", "v3v3a", "v1v8", "v3v3d", "pg23", "en23", "vcma", "vcmb",

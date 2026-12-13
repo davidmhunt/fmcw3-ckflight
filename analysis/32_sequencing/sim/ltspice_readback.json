@@ -51,8 +51,8 @@
   },
   "ldo_u24": {
    "asc": "ldo_u24.asc",
-   "asc_sha256": "b2c4de8f47b56bfc6aff6227f252e18838b77090e4c0ef32f4266e4daa12fdae",
-   "cir_sha256": "0950350513582f54fa032a3cdb692a45326678e548988db47643dc4c637c1ca2",
+   "asc_sha256": "17cd4ba814c414f2289a59a5dbf0e2bba76086b2cfe8f26c0ae28f62304fcf30",
+   "cir_sha256": "ea65b786197122539a52a40f2e4c81fe078661175e3438a13cc81863d942d8f4",
    "differences": [],
    "elements": 9
   },

@@ -189,7 +189,7 @@ def runs(jobs: int = 3) -> int:
         tag, p = job
         text = PU.netlist(p, loads, fit, inp, ia, v, vcm_c)[0]
         sim = simcache.run(text, None, ton_us=p["ton"], timeout=p["timeout_s"])
-        low = {k.lower(): np.asarray(x, dtype=float) for k, x in sim.items() if k != "log_warn"}
+        low = {k.lower(): np.asarray(x, dtype=float) for k, x in sim.items() if k not in ("log_warn", "meas")}
         m = metrics(np.abs(low["t"]), low["v(v3v0)"], low["v(v3v3d)"], low["v(v3v8)"], p["t_off"] * 1e-3)
         print("%-36s OVDD-VDD down %.3f V (%.2f ms > 0.5 V) | 3V0-3V8 %+.3f V" % (
             tag, m["ovdd_minus_vdd_down_max_v"], m["ovdd_above_vdd_05_down_ms"], m["v3v0_minus_v3v8_max_v"]), flush=True)

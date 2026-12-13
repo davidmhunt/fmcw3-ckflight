@@ -44,5 +44,5 @@ DadjU24 0 adj24 DADJ
 C99 out adj24 4.7e-07
 .options plotwinsize=0 gmin=1e-12 abstol=1e-10 method=gear
 .save V(out) V(adj24)
-.tran 0 84.8644m 0 20u
+.tran 0 84.5343m 0 20u
 .end

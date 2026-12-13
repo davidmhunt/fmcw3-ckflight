@@ -66,7 +66,7 @@ def main() -> int:
             p = params_of(PU, name, fix)
             text, pins, _ = PU.netlist(p, loads, fit, inp, ia, v, vcm_c)
             sim = simcache.run(text, None, ton_us=p["ton"], timeout=p["timeout_s"])
-            low = {k.lower(): np.asarray(x, dtype=float) for k, x in sim.items() if k != "log_warn"}
+            low = {k.lower(): np.asarray(x, dtype=float) for k, x in sim.items() if k not in ("log_warn", "meas")}
             t_ms = np.abs(low["t"]) * 1e3
             w = {n: low["v(%s)" % n] for n in RAILS + tuple(sorted(set(pins.values())))}
             res["cases"]["%s_%s" % (name, fix)] = {"t_off_ms": p["t_off"], **windows(t_ms, w, pins, p["t_off"])}
