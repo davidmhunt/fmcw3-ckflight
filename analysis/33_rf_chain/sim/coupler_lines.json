@@ -20,6 +20,10 @@
   "second_method_directivity_db": 3.575,
   "second_method_minus_openems_db": 0.23
  },
+ "factors_used": [
+  "z1_copper_mm",
+  "z1_mesh_db"
+ ],
  "fit_openems": {
   "band_hz": [
    5000000000.0,

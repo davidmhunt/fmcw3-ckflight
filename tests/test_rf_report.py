@@ -329,7 +329,7 @@ def _worst_case_spec():
         "split_tx_lo": J("splitter.json")["tx"]["min_db"],
         "split_tx_hi": J("splitter.json")["tx"]["max_db"],
     }
-    amb_words = "the worst over tolerance, supply, the splitter bound and the ambient"
+    amb_words = "the worst over tolerance, the splitter bound and the ambient"       # the supply is only in the PA compression row
     iso_ph = ov["inputs"]["isolation_db"]
     # the overload worst case over every case at 0 to 70 C, the splitter bound included: where the bound drives the PA past its
     # 1 dB point, the PA at its typical 1 dB output point (the highest the datasheet supports; a lower bound, stated in the writeup)

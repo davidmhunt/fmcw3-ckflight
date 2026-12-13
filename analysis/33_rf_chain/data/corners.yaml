@@ -140,7 +140,27 @@ factors:
     lo: 29.5
     hi: 33.0
     source: "qorvo-qpa9501-datasheet p2: P1dB min 29.5, typ 33 dBm at 5800 MHz, VCC 5 V (no maximum)"
-    worst: "low"
+    worst: "low for the compression check (pa_u14); the high end (33 dBm, no maximum is published) caps the PA output in the high-side corner of survey_cascade.py: the linear network would put it 5 dB past that point, so the TX and LO maxima are taken with the PA held at 33 dBm"
+  pa_gain_temp_db:
+    what: "PA U14 gain change against 25 C (the typical curve of the sheet, applied to every corner)"
+    kind: factor
+    unit: dB
+    typ: 0.0
+    lo: -2.5
+    hi: 0.846
+    curve_c: {-40: 2.2, 25: 0.0, 85: -2.5}
+    source: "txdata.py PA_GAIN_T_DB (qorvo-qpa9501-datasheet p5 Wideband Gain vs. Frequency at 5.8 GHz: 33.7 / 31.5 / 29.0 dB at -40 / 25 / 85 C, read +-0.3 dB) less its 25 C value; lo at 85 C (the local clamp), hi at 0 C (the cold ambient), -1.875 dB at 70 C; piecewise linear between the points"
+    worst: "hot for TX and LO minima, cold for the maxima"
+  vco_pout_temp_db:
+    what: "VCO U10 output power change against 25 C, taken constant over the band"
+    kind: factor
+    unit: dB
+    typ: 0.0
+    lo: -0.4
+    hi: 0.0
+    curve_c: {-40: -0.1, 25: 0.0, 85: -0.4}
+    source: "txdata.py VCO_P_T_DELTA_DB (adi-hmc431lp4-datasheet p2 Output Power vs. Tuning Voltage, read at 3 to 4 V tune, 5.7 to 5.85 GHz, +-0.3 dB); -0.3 dB at 70 C, -0.04 dB at 0 C. Taken constant over 5.6 to 5.9 GHz: the graph is read near 5.8 GHz only, not digitised against tuning voltage"
+    worst: "hot for TX, LO and PLL minima"
   pa_knee_v:
     what: "knee voltage of the behavioural PA compression scaling P1dB(V) = P1dB(5 V) + 20 log10((V - Vk) / (5 - Vk))"
     kind: placeholder
@@ -159,6 +179,24 @@ factors:
     hi: 18.917
     source: "sim/coupler_lines.json record_5p8: openEMS case cu35 18.145 dB (data/coupler_sim.json; the 2D solve gives 18.62); lo: less the 0.5 dB mesh spread (coupler.json); hi: plus the mesh spread and the 0.272 dB of the pour (2D, one-sided; the as-drawn pour run is not taken, record_5p8.pour_as_drawn_note)"
     worst: "weak coupling (hi) for the LO minimum, strong (lo) for the LO and PLL maxima"
+  z1_copper_mm:
+    what: "copper thickness of the coupler Z1 strips in the 2D cross-section solve (coupler_lines.py)"
+    kind: factor
+    unit: mm
+    typ: 0.035
+    lo: 0.0
+    hi: 0.035
+    source: "JLC06161H-3313 1 oz outer copper (35 um, the geometry of record); 0 the zero-thickness strips of the openEMS case bare"
+    worst: "35 um couples about 2.5 dB more strongly than zero thickness (coupler_lines.json sensitivity_5p8)"
+  z1_mesh_db:
+    what: "mesh spread of the openEMS coupling of Z1 at 5.8 GHz (three mesh steps)"
+    kind: factor
+    unit: dB
+    typ: 0.0
+    lo: -0.5
+    hi: 0.5
+    source: "coupler.json uncertainty.mesh_spread_coupling_db_5p8, 0.48 dB taken as 0.5 (0.18, 0.12 and 0.09 mm meshes of the case bare)"
+    worst: "the ends of z1_model (with the pour's one-sided 0.27 dB on the weak side)"
   r17_esl_nh:
     what: "series inductance of the isolated-port load R17 (0402)"
     kind: placeholder

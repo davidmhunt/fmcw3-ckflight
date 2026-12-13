@@ -34,7 +34,7 @@ rows:
     result: {typ: {value: 2.0, sheet: adi-hmc431lp4-datasheet, page: 1}, worst: {value: -1.0, sheet: adi-hmc431lp4-datasheet, page: 1},
              corner: "the sheet's minimum"}
     unit: dBm
-    note: "no limit of its own: the levels it sets are judged at the TX port, the LO and the PLL pin"
+    note: "datasheet: the row's numbers are the sheet's; the cascade takes them as its behavioural source (with the 6 dB return loss); no limit of its own: the levels it sets are judged at the TX port, the LO and the PLL pin"
 
   - id: vco_supply
     what: "VCO supply: bead FB3 and decoupling, the VCC pin's voltage"
@@ -94,19 +94,19 @@ rows:
     digits: 1
 
   - id: pa_u14
-    what: "PA U14: its output at the typical TX level against its compression point at the lowest supply (behavioural)"
+    what: "PA U14: headroom from its output at the typical TX level to its 1 dB compression point at its supply (behavioural)"
     kind: part
     parts: [U14]
     method: behavioural
     evaluation: survey_cascade.py
-    result: {typ: {data: "sim/survey_cascade.json#pa_compression.vcc_typ_knee_typ.p1db_typ_dbm"},
-             worst: {data: "sim/survey_cascade.json#pa_compression.vcc_lo_knee_hi.p1db_min_dbm"},
+    result: {typ: {data: "sim/survey_cascade.json#pa_compression.margin_typ_db"},
+             worst: {data: "sim/survey_cascade.json#pa_compression.margin_worst_db"},
              corner: "the sheet's minimum compression point at the supply dip of the supply-noise analysis and the highest knee"}
-    limit: {data: "sim/survey_cascade.json#pa_compression.pa_out_typ_max_dbm", type: min, role: reference}
-    unit: dBm
+    limit: {data: "sim/survey_cascade.json#pa_compression.headroom_reference_db", type: min, role: reference}
+    unit: dB
     digits: 1
     finding: R21
-    note: "the reference is the PA output at the typical TX level (highest over the band); no curve against VCC is published (P12, R21)"
+    note: "headroom = the 1 dB point (typical 33 dBm at 5 V; worst pa_compression.vcc_lo_knee_hi.p1db_min_dbm) less the PA output at the typical TX level (pa_compression.pa_out_typ_max_dbm, highest over the band); the reference is no headroom (no back-off criterion is set); no curve against VCC is published (P12, R21)"
 
   - id: pa_supply
     what: "PA supply: bead FB4, the stage feed R302, decoupling and snubber; the first-stage pin"
@@ -205,11 +205,11 @@ rows:
     result: {typ: {data: "sim/survey_cascade.json#summary.tx_typ_5p8_dbm"}, worst: {data: "sim/survey_cascade.json#summary.tx_low_local_min_dbm"},
              corner: "every part low, the local temperature, the VCO and PLL reflections at their worst phases, over the band"}
     limit: {data: "analysis/targets/default.yaml#design.tx_power_dbm.value", type: min, kind: "the requirement REQ-04"}
-    uncertainty: {data: "data/corners.yaml#factors.pa_gain_table_db.typ"}
+    uncertainty: {data: "sim/survey_cascade.json#tx_typ_spread.one_sided_up_db"}
     unit: dBm
     digits: 1
     finding: R16
-    note: "typical with the PA's vendor S2P; with the table's typical gain it is 24.4 dBm (summary.tx_table_gain_typ_5p8_dbm)"
+    note: "typical with the PA's vendor S2P; uncertainty: the PA's table gain against its S2P (one-sided, up; pa_gain_table_db - pa_gain_db), beside tx_typ_spread.symmetric_db over the uncertain typicals; with the table gain the typical is summary.tx_table_gain_typ_5p8_dbm"
 
   - id: tx_harmonics
     what: "TX output route to U15: the second harmonic ceiling with no filter"
@@ -237,7 +237,7 @@ rows:
     unit: dBm
     digits: 1
     finding: R6
-    note: "typical: an antenna of VSWR two at its worst phase; the swing is up to 2.6 dB for VSWR two and -9.1 to +7.9 dB for an open port"
+    note: "typical: an antenna of VSWR two at its worst phase; the swing over the judged band is summary.lo_vswr2_swing_db for VSWR two and summary.lo_open_min_delta_db to lo_open_max_delta_db for an open port (sim/survey_cascade.json)"
 
   - id: lo_route
     what: "LO route from the pad to the balun with the two layer-change vias"
@@ -271,12 +271,12 @@ rows:
     method: simulated
     evaluation: survey_cascade.py
     result: {typ: {data: "sim/survey_cascade.json#summary.lo_typ_max_dbm"}, worst: {data: "sim/survey_cascade.json#summary.lo_high_max_dbm"},
-             corner: "every part high, the strong coupling, the cold ambient, the reflections at their worst phases"}
+             corner: "every part high, the strong coupling, the cold ambient, the reflections at their worst phases, the PA held at its 1 dB point"}
     limit: {value: 10.0, sheet: adi-adl5802-datasheet, page: 3, type: max, kind: "the LO power range"}
     unit: dBm
     digits: 1
     finding: R6
-    note: "the balanced routes are about 29 ohm a leg against their 25 ohm target (analysis 18); the cascade carries them"
+    note: "the PA output is capped at its 1 dB point (corners.yaml pa_p1db_dbm, high end; summary.pa_out_cap_dbm); the linear network gives summary.lo_high_linear_max_dbm with the PA summary.pa_past_p1db_high_db past that point, unphysical; the balanced routes are about 29 ohm a leg against their 25 ohm target (analysis 18); the cascade carries them"
 
   # ---------------------------------------------------------------- receive chains
   - id: rx_input
@@ -296,16 +296,18 @@ rows:
     note: "the LNA S2P is not on file (C48 sits inside the sheet's match); reference: the LNA's typical return loss"
 
   - id: lna
-    what: "LNAs U11, U16: the TX leakage at the placeholder isolation against the absolute maximum input"
+    what: "LNAs U11, U16: the TX leakage over the isolation placeholder's range against the absolute maximum input"
     kind: part
     parts: [U11, U16]
-    method: calculated
-    evaluation: overload
-    result: {typ: {data: "overload.json#rx.rx_p1.typ.p_ant_dbm"}, worst: {data: "overload.json#rx.rx_p1.temp_high.p_ant_dbm"},
-             corner: "the highest TX power at the cold ambient"}
+    method: simulated
+    evaluation: survey_cascade.py
+    result: {typ: {data: "sim/survey_cascade.json#summary.lna_in_typ_dbm"}, worst: {data: "sim/survey_cascade.json#summary.lna_in_worst_dbm"},
+             corner: "the high corner's TX (the PA held at its 1 dB point) at the low end of the isolation placeholder"}
     limit: {value: 1.0, sheet: skyworks-sky65404-datasheet, page: 2, type: max, kind: "absolute maximum RF input, enabled"}
     unit: dBm
     digits: 1
+    finding: R4
+    note: "typical: the typical TX (highest over the band) at the typical isolation; the TX level is the network's, the isolation (corners.yaml tx_rx_isolation_db) subtracted; the isolation that keeps the LNA at its absolute maximum is summary.lna_iso_needed_db; at the typical isolation the high corner gives summary.lna_in_high_iso_typ_dbm"
 
   - id: lna_supply
     what: "LNA supplies: beads FB6, FB8, inductors L2, L4 and C49, C58; the VCC pin"
@@ -363,6 +365,7 @@ rows:
     unit: dB
     digits: 0
     finding: R4
+    note: "calculated: the matched dB model of overload.py (the gain block's input 1 dB point against the leakage through the LNA's gain); the cascade has no compression"
 
   - id: gain_block_supply
     what: "Gain-block supplies: beads FB5, FB7, chokes L1, L3 and the cold-end capacitors; the RF output pin"
@@ -412,11 +415,12 @@ rows:
            "Net-(U29-RF2+)", "Net-(U29-RF2-)"]
     method: simulated
     evaluation: survey_cascade.py
-    result: {typ: {data: "sim/survey_cascade.json#summary.rx1_gain_typ_5p8_db"}, worst: {data: "sim/survey_cascade.json#summary.rx1_gain_leg50_5p8_db"},
-             corner: "the balun legs loaded with the S3P's own reference instead of half the mixer's input"}
+    result: {typ: {data: "sim/survey_cascade.json#mixer_rf_legs_5p8.lowest.typ.gain_db"},
+             worst: {data: "sim/survey_cascade.json#mixer_rf_legs_5p8.lowest.worst.gain_db"},
+             corner: "the DC block at its higher ESL and the mixer's poor return loss at either sign, the lowest of the four legs"}
     unit: dB
-    digits: 1
-    note: "no limit: the row shows how the gain depends on the balun's reference impedance, an open question (notes)"
+    digits: 2
+    note: "each leg (route, C111 to C114, route) between the balun's 50 ohm port and its 25 ohm load at 5.8 GHz: transducer gain (mixer_rf_legs_5p8, per refdes with its return loss); no limit: the legs' loss is inside rx_gain"
 
   # ---------------------------------------------------------------- mixer
   - id: mixer_u29
@@ -429,7 +433,7 @@ rows:
              corner: "the highest VSET of the plotted span"}
     unit: dB
     finding: R12
-    note: "the mixer's own single-sideband noise figure; the chain's figure is evaluation receive"
+    note: "datasheet: the row's numbers are the sheet's own single-sideband noise figure (the cascade models only the mixer's RF and LO ports); the chain's figure is evaluation receive"
 
   - id: mixer_supply
     what: "Mixer supply: bead FB13 and the decoupling of the filtered rail; the VPOS pins"

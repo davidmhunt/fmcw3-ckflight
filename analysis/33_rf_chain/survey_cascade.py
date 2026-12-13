@@ -25,43 +25,65 @@ Parts and their models (`MODELS` below, printed into the result):
                    junction node
 
 The corners are the rows of data/corners.yaml (the one corner table); nothing here varies a factor that is not a row.
-Compression is not in a linear network: the PA's 1 dB point is judged beside it (behavioural against its supply).
+Compression is not in a linear network: the PA's 1 dB point is judged beside it (behavioural against its supply), and in
+the high-side corner the PA output is held at its 1 dB point (corner row pa_p1db_dbm, high end), so the LO and TX maxima
+are not the linear network's figures past compression (the linear ones are kept beside them).
 
-    ./run uv run python analysis/33_rf_chain/survey_cascade.py [--check]
+    ./run uv run python analysis/33_rf_chain/survey_cascade.py [--check] [--show] [--set NAME=VALUE] [--worst NAME]
 
-Writes sim/survey_cascade.json. `--check` recomputes and compares, writing nothing.
+Writes sim/survey_cascade.json. `--check` recomputes and compares, writing nothing; `--show` prints the result table
+without writing. `--set ROW=VALUE` moves the typical of a corner row for one run (`ROW.lo=` / `ROW.hi=` its ends; e.g.
+`--set pa_gain_db=32` puts the PA's S-parameter file on the table gain), written to build/whatif/ (tools/whatif.py).
+`--worst NAME` recomputes one headline worst case (a key of `worst_cases` in the result, e.g. tx_low_local_min_dbm) from
+its recorded frequency and reflection phases and prints it.
 """
 from __future__ import annotations
 
-import argparse
 import cmath
 import csv
 import itertools
 import json
 import math
+import os
 import sys
 import zipfile
 from pathlib import Path
 
-import numpy as np
-import yaml
-
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")          # thousands of tiny solves: one thread is several times faster than many
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import whatif  # noqa: E402
+
+whatif.early(__doc__, extra=(("ROW", "the typical of a row of data/corners.yaml (ROW.lo, ROW.hi its ends)"),))
+
+import numpy as np  # noqa: E402
+import yaml  # noqa: E402
+
 FILES = ROOT / "datasheets" / "files"
 IMP = ROOT / "analysis" / "18_impedance" / "data" / "impedance_2rx.csv"
-OUT = HERE / "sim" / "survey_cascade.json"
+OUT = whatif.data_dir(HERE) / "sim" / "survey_cascade.json"
 Z0 = 50.0
 C0 = 299792458.0
 NPH = 24                                   # phases searched for an unknown reflection (15 degree steps)
+NPH_LNA = 12                               # phases of the LNA's input and output reflections (30 degree steps)
+LNA_ABSMAX_DBM = 1.0                       # skyworks-sky65404-datasheet p2: absolute maximum RF input, enabled, +1 dBm
 CORNERS = yaml.safe_load((HERE / "data" / "corners.yaml").read_text())["factors"]
 USED = set()
 
 
 def K(name: str, end: str = "typ") -> float:
-    """A value of the corner table (the only source of a varied factor)."""
+    """A value of the corner table (the only source of a varied factor); `--set name=V` (typ) or `name.lo=V` moves it."""
     USED.add(name)
-    return float(CORNERS[name][end])
+    v = whatif.get(name if end == "typ" else f"{name}.{end}")
+    return float(v) if v is not None else float(CORNERS[name][end])
+
+
+def KC(name: str) -> dict:
+    """The curve of a corner row ({temperature C: value}), for the factors that vary with temperature."""
+    USED.add(name)
+    return {float(t): float(v) for t, v in CORNERS[name]["curve_c"].items()}
 
 
 def freqs() -> list[float]:
@@ -381,7 +403,9 @@ def tx_case(name):
         split_esl=K("split_esl_nh", "hi" if lo else ("lo" if hi else "typ")),
         yat_loss=K("yat_loss_db", "hi" if lo else ("lo" if hi else "typ")), yat_gamma=yat_g,
         dc_esl=K("dcblock_esl_nh", "hi" if lo else ("lo" if hi else "typ")) * 1e-9,
-        pa_scale=(K("pa_gain_db", "lo" if lo else ("hi" if hi else "typ")) - K("pa_gain_db", "typ")),
+        # the S2P scaled to the corner's gain; the row's committed typical is the S2P's own gain at 5.8 GHz, so a what-if on
+        # the typical (`--set pa_gain_db=32`) moves the typical case too
+        pa_scale=(K("pa_gain_db", "lo" if lo else ("hi" if hi else "typ")) - float(CORNERS["pa_gain_db"]["typ"])),
         # the corner row's coupling: the openEMS run of record, weak end (mesh and the pour) for the minima, strong for the maxima
         z1=K("z1_model", "hi" if lo else ("lo" if hi else "typ")),
         r17_esl=K("r17_esl_nh", "hi" if (lo or hi) else "typ"),
@@ -429,9 +453,14 @@ def evaluate_tx(S, p_vco_dbm, g_vco, g_pll, g_ant, g_leg):
 
 
 def tx_temperature(t):
-    from txdata import PA_GAIN_T_DB, VCO_P_T_DELTA_DB
+    """The PA gain change and the VCO power change at temperature t against 25 C: the curves of the corner rows
+    pa_gain_temp_db and vco_pout_temp_db (txdata.py's readings of the two sheets), piecewise linear. The VCO's power is
+    taken constant over the band (its sheet's power-against-tuning-voltage graph is read near 5.8 GHz only)."""
     from rxdata import interp
-    return interp(PA_GAIN_T_DB, t) - PA_GAIN_T_DB[25], interp(VCO_P_T_DELTA_DB, t)
+    return interp(KC("pa_gain_temp_db"), t), interp(KC("vco_pout_temp_db"), t)
+
+
+LEGS = ("25 ohm, return loss at its poor end, +", "25 ohm, return loss at its poor end, -", "50 ohm (the S3P's reference)")
 
 
 def run_tx():
@@ -440,6 +469,9 @@ def run_tx():
     keys = ("tx_dbm", "lo_dbm", "pll_dbm")
     for d in ("typ", "low", "low_local", "high"):
         out[d] = {k: [] for k in keys}
+    for d in ("low", "low_local", "high"):
+        out[d]["at"] = {k: [] for k in keys}            # where each worst value is formed: phases, mixer leg, temperature
+    out["high"].update(tx_linear_dbm=[], lo_linear_dbm=[], pa_out_linear_dbm=[])
     out["lo_vs_load"] = {k: [] for k in ("lo_matched_dbm", "vswr2_min_dbm", "vswr2_max_dbm", "open_min_dbm", "open_max_dbm",
                                          "tx_vswr2_min_dbm", "tx_vswr2_max_dbm")}
     out["leg50"] = {"lo_dbm": []}
@@ -475,27 +507,84 @@ def run_tx():
         # worst low and high: parts at their ends, temperature, and every phase of the VCO and PLL reflections
         for case, temp in (("low", t_hot), ("low_local", t_local), ("high", t_cold)):
             c = cases["high" if case == "high" else "low"]
-            dg, dp = tx_temperature(temp)
-            best = None
-            for ph_yat, ph_pat in itertools.product((0.0, 180.0), (0.0, 180.0)):
-                c2 = dict(c, yat_gamma=c["yat_gamma"] * cmath.exp(1j * math.radians(ph_yat)),
-                          pat_gamma=c["pat_gamma"] * cmath.exp(1j * math.radians(ph_pat)),
-                          pa_scale=c["pa_scale"] + dg)
-                S2 = tx_network(f, c2)
-                pv = (K("vco_pout_dbm", "lo") if case != "high" else K("vco_pout_dbm", "hi")) + dp
-                legs = (leg_gamma(K("balun_leg_ohm", "lo"), K("mixer_rl_db", "lo"), +1.0),
-                        leg_gamma(K("balun_leg_ohm", "lo"), K("mixer_rl_db", "lo"), -1.0),
-                        leg_gamma(K("balun_leg_ohm", "hi")))
-                for lg in legs:
-                    t3, l3_, p3 = evaluate_tx(S2, pv, phases(K("vco_gamma", "hi")), phases(K("pll_gamma", "hi")), z0g, lg)
-                    v = (t3.min(), l3_.min(), p3.min()) if case != "high" else (t3.max(), l3_.max(), p3.max())
-                    if best is None:
-                        best = list(v)
-                    else:
-                        best = [min(a, b) if case != "high" else max(a, b) for a, b in zip(best, v)]
-            for k, v in zip(keys, best):
-                out[case][k].append(round(float(v), 3))
+            best, lin = worst_tx_point(f, c, case, temp)
+            for k in keys:
+                out[case][k].append(round(float(best[k][0]), 3))
+                out[case]["at"][k].append(best[k][1])
+            if case == "high":
+                for k in ("tx_linear_dbm", "lo_linear_dbm", "pa_out_linear_dbm"):
+                    out["high"][k].append(round(float(lin[k]), 3))
     return out
+
+
+def tx_point_legs():
+    return (leg_gamma(K("balun_leg_ohm", "lo"), K("mixer_rl_db", "lo"), +1.0),
+            leg_gamma(K("balun_leg_ohm", "lo"), K("mixer_rl_db", "lo"), -1.0),
+            leg_gamma(K("balun_leg_ohm", "hi")))
+
+
+def worst_tx_point(f, c, case, temp):
+    """The worst TX, LO and PLL levels of a corner at one frequency over the YAT and PAT phases (0, 180 degrees), the three
+    mixer-leg loads and every phase of the VCO and PLL-pin reflections, each with where it is formed. In the high corner the
+    PA output is held at its 1 dB point (pa_p1db_dbm, high end): the TX and LO come down by the PA output's excess over it
+    (the LO is coupled from the PA output; the PLL arm is ahead of the PA and does not move)."""
+    high = case == "high"
+    dg, dp = tx_temperature(temp)
+    pv = (K("vco_pout_dbm", "hi") if high else K("vco_pout_dbm", "lo")) + dp
+    cap = K("pa_p1db_dbm", "hi")
+    gv, gp = phases(K("vco_gamma", "hi")), phases(K("pll_gamma", "hi"))
+    better = (lambda a, b: a > b) if high else (lambda a, b: a < b)
+    best, lin = {}, {"tx_linear_dbm": -1e9, "lo_linear_dbm": -1e9, "pa_out_linear_dbm": -1e9}
+    for ph_yat, ph_pat in itertools.product((0.0, 180.0), (0.0, 180.0)):
+        c2 = dict(c, yat_gamma=c["yat_gamma"] * cmath.exp(1j * math.radians(ph_yat)),
+                  pat_gamma=c["pat_gamma"] * cmath.exp(1j * math.radians(ph_pat)),
+                  pa_scale=c["pa_scale"] + dg)
+        S2 = tx_network(f, c2)
+        sec = -20 * math.log10(abs(pa_out_section(f, c2)[1, 0])) if high else 0.0
+        for li, lg in enumerate(tx_point_legs()):
+            t3, l3_, p3 = evaluate_tx(S2, pv, gv, gp, np.array([0j]), lg)
+            if high:
+                pa_out = t3 + sec
+                excess = np.maximum(pa_out - cap, 0.0)
+                lin["tx_linear_dbm"] = max(lin["tx_linear_dbm"], float(t3.max()))
+                lin["lo_linear_dbm"] = max(lin["lo_linear_dbm"], float(l3_.max()))
+                lin["pa_out_linear_dbm"] = max(lin["pa_out_linear_dbm"], float(pa_out.max()))
+                t3, l3_ = t3 - excess, l3_ - excess
+            for k, arr in (("tx_dbm", t3), ("lo_dbm", l3_), ("pll_dbm", p3)):
+                # rounded to 1e-6 dB before the search so that a plateau (the capped high corner, where the level does not
+                # depend on the phases) gives its first point whatever the floating-point order of the solve
+                ar = np.round(arr, 6)
+                idx = np.unravel_index(int(np.argmax(ar) if high else np.argmin(ar)), ar.shape)
+                v = float(ar[idx])
+                if k not in best or better(v, best[k][0]):
+                    at = {"yat_phase_deg": ph_yat, "pat_phase_deg": ph_pat, "mixer_leg": LEGS[li],
+                          "vco_gamma_phase_deg": round(360.0 * idx[0] / NPH, 1), "pll_gamma_phase_deg": round(360.0 * idx[1] / NPH, 1)}
+                    if high:
+                        at["pa_held_db"] = round(float(excess[idx]), 3)
+                    best[k] = (v, at)
+    return best, lin
+
+
+def tx_point(case, f_ghz, at):
+    """One worst case again from its record (`worst_cases`): the corner, the temperature, the YAT and PAT phases, the mixer
+    leg and the VCO and PLL-pin phases; returns the TX, LO and PLL levels there (dBm)."""
+    high = case == "high"
+    temp = {"low": K("t_amb_c", "hi"), "low_local": K("t_local_c", "hi"), "high": K("t_amb_c", "lo")}[case]
+    c = tx_case("high" if high else "low")
+    f = round(f_ghz * 1e9)
+    dg, dp = tx_temperature(temp)
+    c2 = dict(c, yat_gamma=c["yat_gamma"] * cmath.exp(1j * math.radians(at["yat_phase_deg"])),
+              pat_gamma=c["pat_gamma"] * cmath.exp(1j * math.radians(at["pat_phase_deg"])), pa_scale=c["pa_scale"] + dg)
+    pv = (K("vco_pout_dbm", "hi") if high else K("vco_pout_dbm", "lo")) + dp
+    gv = np.array([K("vco_gamma", "hi") * cmath.exp(1j * math.radians(at["vco_gamma_phase_deg"]))])
+    gp = np.array([K("pll_gamma", "hi") * cmath.exp(1j * math.radians(at["pll_gamma_phase_deg"]))])
+    t, lo, p = (float(x.ravel()[0]) for x in evaluate_tx(tx_network(f, c2), pv, gv, gp, np.array([0j]),
+                                                          tx_point_legs()[LEGS.index(at["mixer_leg"])]))
+    if high:
+        sec = -20 * math.log10(abs(pa_out_section(f, c2)[1, 0]))
+        ex = max(t + sec - K("pa_p1db_dbm", "hi"), 0.0)
+        t, lo = t - ex, lo - ex
+    return {"tx_dbm": t, "lo_dbm": lo, "pll_dbm": p}
 
 
 # ------------------------------------------------------------------------------------------------ the receive network
@@ -507,24 +596,41 @@ RX = {"rx1": dict(sma_net="Net-(U11-RF_IN)", lna_out="Net-(U11-RF_OUT)", trf_in=
                   cold=(10e-12, 100e-12, 10e-9))}
 
 
-def rx_network(f, ch, c):
+def rx_blocks(f, ch, c):
+    """The receive chain without the LNA: the route ahead of it (2-port) and everything after it to the mixer legs (3-port:
+    the LNA output, the two legs), so the LNA's reflection phases are searched without solving the rest again."""
     d = RX[ch]
-    net = Net()
+    pre = Net()
+    pre.chain("ant", route(d["sma_net"], f), "lna", "in")
+    post = Net()
+    post.chain("lna", route(d["lna_out"], f) + [dcblock(f, 18e-12, c["dc_esl"])] + route(d["trf_in"], f) +
+               [scale21(interp_s(*VENDOR["trf"], f), c["trf_delta"])], "ch.a", "mid")
+    post.add(tee(), "ch.a", "ch.b", "ch.c")
+    post.add(choke(f, cold_end(f, d["cold"])), "l1")
+    post.link("ch.c", "l1")
+    post.chain("ch.b", route(d["trf_out"], f) + [dcblock(f, 18e-12, c["dc_esl"])] + route(d["rf"], f), "bal.1", "out")
+    post.add(balun(f, c["bal_extra"]), "bal.1", "bal.2", "bal.3")
+    post.chain("bal.2", route(d["bal_n"], f) + [dcblock(f, 10e-12, c["dc_esl"])] + route(d["mix_n"], f), "mn", "mn_")
+    post.chain("bal.3", route(d["bal_p"], f) + [dcblock(f, 10e-12, c["dc_esl"])] + route(d["mix_p"], f), "mp", "mp_")
+    return pre.solve(["ant", "lna"]), post.solve(["lna", "mp", "mn"])
+
+
+def rx_network(f, ch, c, blocks=None):
+    pre, post = blocks if blocks is not None else rx_blocks(f, ch, c)
     g_in = rl_gamma(c["lna_rl"], c["ph_in"])
     g_out = rl_gamma(c["lna_rl"], c["ph_out"])
     # C48 / C57 (the 0.5 pF shunt at the LNA input) is the match of the datasheet's evaluation board, so it is inside the
     # behavioural LNA's Table 4 return loss and noise figure; adding it again would count it twice. Its real effect on the
     # match needs the SKY65404 S2P (to fetch).
-    net.chain("ant", route(d["sma_net"], f) + [amp(c["lna_gain"], g_in, g_out, c["lna_s12"])] + route(d["lna_out"], f) +
-              [dcblock(f, 18e-12, c["dc_esl"])] + route(d["trf_in"], f) +
-              [scale21(interp_s(*VENDOR["trf"], f), c["trf_delta"])], "ch.a", "mid")
-    net.add(tee(), "ch.a", "ch.b", "ch.c")
-    net.add(choke(f, cold_end(f, d["cold"])), "l1")
-    net.link("ch.c", "l1")
-    net.chain("ch.b", route(d["trf_out"], f) + [dcblock(f, 18e-12, c["dc_esl"])] + route(d["rf"], f), "bal.1", "out")
-    net.add(balun(f, c["bal_extra"]), "bal.1", "bal.2", "bal.3")
-    net.chain("bal.2", route(d["bal_n"], f) + [dcblock(f, 10e-12, c["dc_esl"])] + route(d["mix_n"], f), "mn", "mn_")
-    net.chain("bal.3", route(d["bal_p"], f) + [dcblock(f, 10e-12, c["dc_esl"])] + route(d["mix_p"], f), "mp", "mp_")
+    net = Net()
+    net.add(pre, "pre.1", "pre.2")
+    net.add(amp(c["lna_gain"], g_in, g_out, c["lna_s12"]), "lna.1", "lna.2")
+    net.add(post, "post.1", "mp_", "mn_")
+    net.link("ant", "pre.1")
+    net.link("pre.2", "lna.1")
+    net.link("lna.2", "post.1")
+    net.link("mp", "mp_")
+    net.link("mn", "mn_")
     return net.solve(["ant", "mp", "mn"])
 
 
@@ -561,7 +667,8 @@ def run_rx():
     out = {}
     for ch in RX:
         o = {"f_ghz": [], "gain_typ_db": [], "gain_low_db": [], "gain_high_db": [], "rl_in_typ_db": [], "rl_in_worst_db": [],
-             "input_loss_db": [], "gain_leg50_db": []}
+             "input_loss_db": [], "gain_leg50_db": [], "gain_low_at": []}
+        steps = [360.0 * k / NPH_LNA for k in range(NPH_LNA)]
         for f in freqs():
             o["f_ghz"].append(round(f / 1e9, 3))
             ct = rx_case("typ")
@@ -572,15 +679,57 @@ def run_rx():
             o["input_loss_db"].append(round(rx_input_loss(f, ch, ct), 3))
             for case in ("low", "high"):
                 c = rx_case(case)
+                blocks = rx_blocks(f, ch, c)
                 vals, rls = [], []
-                for pi_, po in itertools.product((0, 90, 180, 270), repeat=2):
+                for pi_, po in itertools.product(steps, repeat=2):
+                    S = rx_network(f, ch, dict(c, ph_in=pi_, ph_out=po), blocks)
                     for lohm in (K("balun_leg_ohm", "lo"), K("balun_leg_ohm", "hi")):
-                        gg, rr = rx_gain(rx_network(f, ch, dict(c, ph_in=pi_, ph_out=po)), leg_gamma(lohm))
-                        vals.append(gg); rls.append(rr)
-                o[f"gain_{case}_db"].append(round(min(vals) if case == "low" else max(vals), 3))
+                        gg, rr = rx_gain(S, leg_gamma(lohm))
+                        vals.append((gg, pi_, po, lohm)); rls.append(rr)
+                pick = min(vals) if case == "low" else max(vals)
+                o[f"gain_{case}_db"].append(round(pick[0], 3))
                 if case == "low":
                     o["rl_in_worst_db"].append(round(min(rls), 3))
+                    o["gain_low_at"].append({"lna_in_phase_deg": pick[1], "lna_out_phase_deg": pick[2], "leg_ohm": pick[3]})
         out[ch] = o
+    return out
+
+
+def rx_point(ch, f_ghz, at):
+    """The receive gain of the low corner again from its record (`worst_cases`)."""
+    c = dict(rx_case("low"), ph_in=at["lna_in_phase_deg"], ph_out=at["lna_out_phase_deg"])
+    return rx_gain(rx_network(round(f_ghz * 1e9), ch, c), leg_gamma(at["leg_ohm"]))[0]
+
+
+def mixer_rf_legs(f):
+    """The four RF legs from the balun outputs to the mixer pins (route, the DC block C111 to C114, route) each between the
+    balun's 50 ohm port and the leg load: transducer gain (power into the load over the power available from a 50 ohm
+    source) and the return loss at the balun port. Typical: the leg at 25 ohm, the DC block's typical ESL; worst: the
+    block's higher ESL and the mixer's poor return loss at either sign."""
+    legs = {"C111": ("Net-(U27-OUTN)", "Net-(U29-RF2-)"), "C112": ("Net-(U27-OUTP)", "Net-(U29-RF2+)"),
+            "C113": ("Net-(U28-OUTN)", "Net-(U29-RF1-)"), "C114": ("Net-(U28-OUTP)", "Net-(U29-RF1+)")}
+    out = {}
+    for ref, (a, b) in legs.items():
+        res = {}
+        for case, esl_end, loads in (("typ", "typ", [leg_gamma(K("balun_leg_ohm", "typ"))]),
+                                     ("worst", "hi", [leg_gamma(K("balun_leg_ohm", "lo"), K("mixer_rl_db", "lo"), s)
+                                                      for s in (+1.0, -1.0)])):
+            net = Net()
+            net.chain("p", route(a, f) + [dcblock(f, 10e-12, K("dcblock_esl_nh", esl_end) * 1e-9)] + route(b, f), "q", "leg")
+            S = net.solve(["p", "q"])
+            gs = []
+            for gl in loads:
+                s21, s11 = S[1, 0], S[0, 0]
+                den = 1 - S[1, 1] * gl
+                gin = s11 + S[0, 1] * s21 * gl / den
+                gt = abs(s21) ** 2 * (1 - abs(gl) ** 2) / abs(den) ** 2
+                gs.append((10 * math.log10(gt), -20 * math.log10(max(abs(gin), 1e-9))))
+            g = min(gs)
+            res[case] = {"gain_db": round(g[0], 3), "rl_db": round(g[1], 2)}
+        out[ref] = res
+    refs = list(legs)
+    out["lowest"] = {c: {"gain_db": min(out[r][c]["gain_db"] for r in refs), "rl_db": min(out[r][c]["rl_db"] for r in refs)}
+                     for c in ("typ", "worst")}
     return out
 
 
@@ -602,6 +751,7 @@ def pa_compression(pa_out_typ_dbm):
     res["pa_out_typ_max_dbm"] = round(out_max, 3)
     res["margin_typ_db"] = round(res["vcc_typ_knee_typ"]["p1db_typ_dbm"] - out_max, 3)
     res["margin_worst_db"] = round(worst["p1db_min_dbm"] - out_max, 3)
+    res["headroom_reference_db"] = 0.0     # the PA output at its 1 dB point: no back-off criterion is set (a reference)
     res["corner"] = "P1dB at its minimum, the supply at its 4.05 V dip, the knee at 0.6 V, the highest typical PA output over the band"
     return res
 
@@ -632,7 +782,75 @@ def compute() -> dict:
     comp = pa_compression([tx["pa"]["out_typ_dbm"][k] for k in band])
     summ = summarize(tx, rx, band)
     summ_info = summarize(tx, rx, list(range(len(tx["f_ghz"]))))
-    return finish(tx, rx, comp, summ, summ_info)
+    res = finish(tx, rx, comp, summ, summ_info)
+    res["worst_cases"] = worst_records(tx, rx, band)
+    res["tx_typ_spread"] = typical_spread()
+    res["mixer_rf_legs_5p8"] = mixer_rf_legs(5.8e9)
+    res["factors_used"] = sorted(USED)
+    res["corner_rows_not_used_here"] = sorted(set(CORNERS) - USED)
+    return res
+
+
+WORST = {   # headline worst case: (corner, quantity, extreme)
+    "tx_low_min_dbm": ("low", "tx_dbm", min), "tx_low_local_min_dbm": ("low_local", "tx_dbm", min),
+    "lo_low_min_dbm": ("low", "lo_dbm", min), "lo_low_local_min_dbm": ("low_local", "lo_dbm", min),
+    "pll_low_min_dbm": ("low", "pll_dbm", min), "pll_low_local_min_dbm": ("low_local", "pll_dbm", min),
+    "tx_high_max_dbm": ("high", "tx_dbm", max), "lo_high_max_dbm": ("high", "lo_dbm", max),
+    "pll_high_max_dbm": ("high", "pll_dbm", max),
+}
+
+
+def worst_records(tx, rx, band) -> dict:
+    """Where each headline worst case of the judged band is formed: the frequency, the temperature, the VCO power and the
+    reflection phases (VCO output, PLL pin, the YAT and PAT pads), the mixer-leg load, so that a person can recompute it
+    (`--worst NAME`)."""
+    temps = {"low": ("t_amb_c", "hi"), "low_local": ("t_local_c", "hi"), "high": ("t_amb_c", "lo")}
+    out = {}
+    for name, (case, key, fn) in WORST.items():
+        vals = [tx[case][key][k] for k in band]
+        k = band[vals.index(fn(vals))]
+        t = K(*temps[case])
+        out[name] = {"value": tx[case][key][k], "corner": case, "f_ghz": tx["f_ghz"][k], "t_c": t,
+                     "vco_dbm": round(K("vco_pout_dbm", "hi" if case == "high" else "lo") + tx_temperature(t)[1], 3),
+                     "vco_gamma": K("vco_gamma", "hi"), "pll_gamma": K("pll_gamma", "hi"), **tx[case]["at"][key][k]}
+    for ch in RX:
+        vals = [rx[ch]["gain_low_db"][k] for k in band]
+        k = band[vals.index(min(vals))]
+        out[f"{ch}_gain_low_min_db"] = {"value": rx[ch]["gain_low_db"][k], "corner": "low", "f_ghz": rx[ch]["f_ghz"][k],
+                                        "lna_gamma": round(10 ** (-K("lna_rl_db", "lo") / 20), 3), **rx[ch]["gain_low_at"][k]}
+    return out
+
+
+def typical_spread() -> dict:
+    """The symmetric uncertainty of the typical TX power at 5.8 GHz: each factor whose typical is itself uncertain (an
+    assumed ESL, a stand-in model, a pad reflection of unknown phase, the coupler's mesh spread and pour) moved alone over
+    its range with everything else typical; half the spread of each, added in quadrature. The PA's gain source (its S2P
+    against its table) is the one-sided part beside it (pa_gain_table_db - pa_gain_db)."""
+    f = 5.8e9
+    z = np.array([0j])
+    leg = leg_gamma(K("balun_leg_ohm"))
+
+    def tx_at(c):
+        return float(evaluate_tx(tx_network(f, c), K("vco_pout_dbm"), z, z, z, leg)[0].ravel()[0])
+    ct = tx_case("typ")
+    base = tx_at(ct)
+    moves = {
+        "split_esl_nh": [dict(ct, split_esl=K("split_esl_nh", e)) for e in ("lo", "hi")],
+        "dcblock_esl_nh": [dict(ct, dc_esl=K("dcblock_esl_nh", e) * 1e-9) for e in ("lo", "hi")],
+        "yat_vswr": [dict(ct, yat_gamma=-ct["yat_gamma"])],
+        "pat_vswr": [dict(ct, pat_gamma=-ct["pat_gamma"])],
+        "z1_model": [dict(ct, z1=K("z1_model", e)) for e in ("lo", "hi")],
+        "r17_esl_nh": [dict(ct, r17_esl=K("r17_esl_nh", e)) for e in ("lo", "hi")],
+    }
+    half = {}
+    for name, cs in moves.items():
+        v = [base] + [tx_at(c) for c in cs]
+        half[name] = round((max(v) - min(v)) / 2, 4)
+    rss = math.sqrt(sum(x * x for x in half.values()))
+    return {"tx_typ_5p8_dbm": round(base, 3), "half_spread_db": half, "symmetric_db": round(rss, 3),
+            "one_sided_up_db": round(K("pa_gain_table_db") - K("pa_gain_db"), 3),
+            "statement": "typical TX at 5.8 GHz: +- symmetric_db over the uncertain typicals, and up to one_sided_up_db "
+                         "higher on the PA's table gain instead of its S-parameter file"}
 
 
 def summarize(tx, rx, idx) -> dict:
@@ -666,11 +884,26 @@ def summarize(tx, rx, idx) -> dict:
         "pa_out_section_loss_5p8_db": tx["pa"]["out_section_loss_db"][i58],
         # the PA input: its output less its gain at 5.8 GHz (typical: the S2P; high: the maximum gain at the cold ambient)
         "pa_in_typ_5p8_dbm": round(tx["pa"]["out_typ_dbm"][i58] - K("pa_gain_db"), 3),
+        # the high corner: the PA output held at its 1 dB point (pa_p1db_dbm, high end); the linear network's figures beside
         "tx_high_max_dbm": ext(tx["high"]["tx_dbm"], max),
-        "pa_out_high_dbm": round(ext(tx["high"]["tx_dbm"], max) + tx["pa"]["out_section_loss_db"][i58], 3),
-        "pa_in_high_dbm": round(ext(tx["high"]["tx_dbm"], max) + tx["pa"]["out_section_loss_db"][i58]
-                                - K("pa_gain_db", "hi") - tx_temperature(K("t_amb_c", "lo"))[0], 3),
+        "pa_out_cap_dbm": K("pa_p1db_dbm", "hi"),
+        "pa_out_high_linear_dbm": ext(tx["high"]["pa_out_linear_dbm"], max),
+        "pa_out_high_dbm": round(min(ext(tx["high"]["pa_out_linear_dbm"], max), K("pa_p1db_dbm", "hi")), 3),
+        "pa_past_p1db_high_db": round(ext(tx["high"]["pa_out_linear_dbm"], max) - K("pa_p1db_dbm", "hi"), 3),
+        "tx_high_linear_max_dbm": ext(tx["high"]["tx_linear_dbm"], max),
+        "lo_high_linear_max_dbm": ext(tx["high"]["lo_linear_dbm"], max),
+        # the PA input is ahead of the compression, so it is the linear network's: its output less its gain
+        "pa_in_high_dbm": round(ext(tx["high"]["pa_out_linear_dbm"], max) - K("pa_gain_db", "hi")
+                                - tx_temperature(K("t_amb_c", "lo"))[0], 3),
     }
+    # the TX leakage at the LNA input through the antennas' isolation (a placeholder, judged over its range) against the
+    # LNA's absolute maximum: typical TX (highest over the band) at the typical isolation, the high corner's TX at the
+    # typical and at the low end of the isolation, and the isolation that keeps the LNA at its absolute maximum
+    summ["lna_in_typ_dbm"] = round(ext(tx["typ"]["tx_dbm"], max) - K("tx_rx_isolation_db"), 3)
+    summ["lna_in_high_iso_typ_dbm"] = round(summ["tx_high_max_dbm"] - K("tx_rx_isolation_db"), 3)
+    summ["lna_in_worst_dbm"] = round(summ["tx_high_max_dbm"] - K("tx_rx_isolation_db", "lo"), 3)
+    summ["lna_iso_needed_db"] = round(summ["tx_high_max_dbm"] - LNA_ABSMAX_DBM, 3)
+    summ["lna_absmax_dbm"] = LNA_ABSMAX_DBM
     for ch in RX:
         o = rx[ch]
         summ[f"{ch}_gain_typ_5p8_db"] = o["gain_typ_db"][i58]
@@ -739,23 +972,49 @@ def finish(tx, rx, comp, summ, summ_info) -> dict:
             "corner_rows_not_used_here": unused}
 
 
+def headlines(snap: dict) -> list:
+    """(label, value, unit): the summary over the judged band, the PA compression margins and the TX typical's spread."""
+    rows = [(k, v, "dBm" if k.endswith("_dbm") else ("dB" if k.endswith("_db") else "GHz"))
+            for k, v in snap["summary"].items()]
+    rows += [("pa_compression.margin_typ_db", snap["pa_compression"]["margin_typ_db"], "dB"),
+             ("pa_compression.margin_worst_db", snap["pa_compression"]["margin_worst_db"], "dB"),
+             ("tx_typ_spread.symmetric_db", snap["tx_typ_spread"]["symmetric_db"], "dB"),
+             ("tx_typ_spread.one_sided_up_db", snap["tx_typ_spread"]["one_sided_up_db"], "dB")]
+    return rows
+
+
+def check(d: dict) -> None:
+    assert set(d["factors_used"]) <= set(CORNERS), "a factor that is not a row of data/corners.yaml"
+    s = d["summary"]
+    assert s["pa_out_high_dbm"] <= s["pa_out_cap_dbm"] + 1e-9, "the high corner's PA output past its cap"
+    for name, rec in d["worst_cases"].items():
+        assert rec["value"] == s[name], name
+
+
+def reproduce(name: str) -> int:
+    """`--worst NAME`: the headline worst case again from its record in the committed (or what-if) result."""
+    d = json.loads(OUT.read_text())
+    rec = d["worst_cases"].get(name)
+    if rec is None:
+        print(f"--worst: one of {', '.join(d['worst_cases'])}", file=sys.stderr)
+        return 2
+    if name.startswith("rx"):
+        got = rx_point(name[:3], rec["f_ghz"], rec)
+    else:
+        got = tx_point(rec["corner"], rec["f_ghz"], rec)[WORST[name][1]]
+    print(json.dumps(rec, indent=1, sort_keys=True))
+    print(f"{name}: recomputed {got:.3f}, recorded {rec['value']:.3f}")
+    return 0 if abs(round(got, 3) - rec["value"]) < 2e-3 else 1
+
+
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--check", action="store_true")
+    ap = whatif.parser(__doc__, extra=(("ROW", "the typical of a row of data/corners.yaml (ROW.lo, ROW.hi its ends)"),))
+    ap.add_argument("--worst", metavar="NAME", help="recompute one headline worst case from its record and print it")
     a = ap.parse_args(argv)
-    res = compute()
-    text = json.dumps(res, indent=1, sort_keys=True) + "\n"
-    if a.check:
-        if not OUT.exists() or OUT.read_text() != text:
-            print("survey_cascade.json differs from the model", file=sys.stderr)
-            return 1
-        print("survey_cascade.json current")
-        return 0
-    OUT.write_text(text)
-    for k, v in res["summary"].items():
-        print(f"{k:34s} {v}")
-    print("pa compression margin typ/worst", res["pa_compression"]["margin_typ_db"], res["pa_compression"]["margin_worst_db"])
-    return 0
+    if a.worst:
+        return reproduce(a.worst)
+    return whatif.run(a, name="survey_cascade", here=HERE, build=compute, check=check, headlines=headlines,
+                      files=lambda d: {OUT: whatif.dumps(d)})
 
 
 if __name__ == "__main__":

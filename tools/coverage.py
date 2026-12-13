@@ -57,6 +57,8 @@ ROW_KEYS = {"id", "what", "kind", "parts", "nets", "result", "limit", "margin", 
 # the status words of tools/deckkit.py (kept equal by tests/test_coverage.py)
 MEETS, MARGINAL, GAP, NOTYET, DECIDE, INFO = "Meets", "Marginal", "Gap", "Not checked yet", "Decision needed", "Information"
 ABOVE_REF, BELOW_REF, AT_REF = "Above reference floor", "Below reference floor", "At reference floor"
+# against a minimum-type reference the wrong side is below it: the words name the side, the severity is the same
+MIN_BELOW_REF, MIN_ABOVE_REF, MIN_AT_REF = "Below reference minimum", "Above reference minimum", "At reference minimum"
 UNRESOLVED = "Unresolved"      # a number could not be read (build/facts.json not built): not a status of the deck
 
 SCHEMA = """coverage.yaml (one per analysis folder, beside review.yaml):
@@ -392,7 +394,8 @@ class Survey:
 
     def counts_status(self) -> dict:
         c = Counter(r.status for r in self.rows)
-        order = [GAP, ABOVE_REF, MARGINAL, DECIDE, NOTYET, AT_REF, BELOW_REF, MEETS, INFO, UNRESOLVED]
+        order = [GAP, ABOVE_REF, MIN_BELOW_REF, MARGINAL, DECIDE, NOTYET, AT_REF, MIN_AT_REF, BELOW_REF, MIN_ABOVE_REF, MEETS,
+                 INFO, UNRESOLVED]
         return {s: c[s] for s in order if c[s]}
 
     def excluded_items(self) -> set:
@@ -436,6 +439,17 @@ def _findings() -> set | None:
     if not p.is_file():
         return None
     return {str(f["id"]) for f in (yaml.safe_load(p.read_text()) or {}).get("findings", [])}
+
+
+def ref_status(m: float, unc: float | None, ltype: str = "max") -> str:
+    """The words of a comparison with a reference (as tools/deckkit.py ref_status): `m` the margin, negative on the wrong
+    side. A max-type reference (a floor) is wrong above it; a min-type reference is wrong below it."""
+    minimum = ltype == "min"
+    if unc is not None and abs(m) <= unc:
+        return MIN_AT_REF if minimum else AT_REF
+    if minimum:
+        return MIN_BELOW_REF if m < 0 else MIN_ABOVE_REF
+    return ABOVE_REF if m < 0 else BELOW_REF
 
 
 def _judge(m: float, tight: float, unc: float | None) -> str:
@@ -659,7 +673,7 @@ def _numbers(row: Row, res: Resolver, errors, warnings, soft, evals, findings, a
             m, tight, u = row.margin, 0.0, unc
             row.flags.append("the limit is zero: a margin in percent has no meaning (use a dB unit or a non-zero reference)")
         if lim.get("role", "limit") == "reference":
-            row.status = AT_REF if (u is not None and abs(m) <= u) else (ABOVE_REF if m < 0 else BELOW_REF)
+            row.status = ref_status(m, u, lim["type"])
         else:
             row.status = _judge(m, tight, u)
     # flags
@@ -716,6 +730,8 @@ def margin_text(row: Row) -> str:
     if row.margin is None:
         return ""
     u = row.spec.get("unit", "")
+    if is_db(u):
+        u = "dB"                # a margin between two levels in dBm (or dBc) is a ratio: dB
     nd = row.spec.get("digits")
     s = f"{fmt(row.margin, nd) if nd is not None else fmt(row.margin, sig=2)} {u}".strip()
     if row.margin_rel is not None:
@@ -765,7 +781,7 @@ def facts(adir=None, sv: Survey | None = None) -> dict:
     for m in METHODS:
         out["survey_" + m.replace(" ", "_")] = cm[m]
     cs = Counter(r.status for r in sv.rows)
-    for s in (MEETS, MARGINAL, GAP, NOTYET, DECIDE, INFO, ABOVE_REF, BELOW_REF, AT_REF):
+    for s in (MEETS, MARGINAL, GAP, NOTYET, DECIDE, INFO, ABOVE_REF, BELOW_REF, AT_REF, MIN_BELOW_REF, MIN_ABOVE_REF, MIN_AT_REF):
         out["survey_" + s.lower().replace(" ", "_").replace("-", "_")] = cs[s]
     return {k: str(v) for k, v in out.items()}
 

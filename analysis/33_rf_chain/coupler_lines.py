@@ -15,34 +15,56 @@ Two parts, numpy only:
    to the openEMS magnitudes of the `bare` case over 5.0 to 6.5 GHz (Nelder-Mead), the 4-port with phases that the
    survey's network cascade (survey_cascade.py) uses for Z1. openEMS gives only |S| of column 1; the fit restores phases.
 
-    ./run uv run python analysis/33_rf_chain/coupler_lines.py [--check]
+    ./run uv run python analysis/33_rf_chain/coupler_lines.py [--check] [--show] [--set NAME=VALUE]
 
-Writes sim/coupler_lines.json. `--check` recomputes and compares with the committed file, writing nothing.
+Writes sim/coupler_lines.json. `--check` recomputes and compares with the committed file, writing nothing; `--show`
+prints the result table without writing. `--set` moves an input for one run, written to build/whatif/ (tools/whatif.py):
+a row of data/corners.yaml (`z1_copper_mm`, `z1_mesh_db`; `ROW.lo=` / `ROW.hi=` its ends) or the cross-section's
+`gap_mm`, `w_mm`, `h_mm`, `er`. The survey cascade reads the committed file, so a what-if here reaches it only
+when this file is rewritten.
 """
 from __future__ import annotations
 
-import argparse
 import json
 import math
 import sys
 from pathlib import Path
 
-import numpy as np
-
 HERE = Path(__file__).resolve().parent
-OUT = HERE / "sim" / "coupler_lines.json"
+sys.path.insert(0, str(HERE.parent.parent / "tools"))
+import whatif  # noqa: E402
+
+whatif.early(__doc__, extra=(("ROW", "a row of data/corners.yaml (z1_copper_mm, z1_mesh_db)"),
+                             ("gap_mm, w_mm, h_mm, er", "the cross-section")))
+
+import numpy as np  # noqa: E402
+import yaml  # noqa: E402
+
+OUT = whatif.data_dir(HERE) / "sim" / "coupler_lines.json"
+CORNERS = yaml.safe_load((HERE / "data" / "corners.yaml").read_text())["factors"]
+USED = set()
+
+
+def K(name: str, end: str = "typ") -> float:
+    """A value of the corner table; `--set name=V` (typ) or `name.lo=V` moves it."""
+    USED.add(name)
+    v = whatif.get(name if end == "typ" else f"{name}.{end}")
+    return float(v) if v is not None else float(CORNERS[name][end])
+
+
 SIM = HERE / "data" / "coupler_sim.json"
 GEOM = HERE / "data" / "coupler_geometry.json"
 C0 = 299792458.0
 EPS0 = 8.8541878128e-12
 
-H_MM = 0.0994            # prepreg 3313 of JLC06161H-3313 (coupler_sim.py, analysis/18_impedance/sim_common.py)
-ER = 4.1
-W_MM = 0.17              # strip width: the through line 0.169 mm and the coupled strip 0.17 mm (data/coupler_geometry.json polys_fcu)
-GAP_MM = 0.14            # edge to edge over the coupled length (y -0.2 to -0.06)
+H_MM = whatif.number("h_mm", 0.0994)     # prepreg 3313 of JLC06161H-3313 (coupler_sim.py, analysis/18_impedance/sim_common.py)
+ER = whatif.number("er", 4.1)
+W_MM = whatif.number("w_mm", 0.17)       # strip width: the through line 0.169 mm and the coupled strip 0.17 mm (data/coupler_geometry.json polys_fcu)
+GAP_MM = whatif.number("gap_mm", 0.14)   # edge to edge over the coupled length (y -0.2 to -0.06)
 LEN_MM = 8.17            # coupled length (README, coupler_sim.py)
 POUR_MM = 0.16           # nearest F.Cu ground to the coupler copper (data/coupler_geometry.json fcu_ground_nearest_mm)
-CU_MM = 0.035            # 1 oz outer copper of JLC06161H-3313
+CU_MM = K("z1_copper_mm", "hi")          # 1 oz outer copper of JLC06161H-3313 (corner row z1_copper_mm; lo 0 the thin variants)
+CU_THIN_MM = K("z1_copper_mm", "lo")
 LOSS_DB_PER_MM = 0.0274  # coupler.json line_loss.db_per_mm (analysis 18, 0.17 mm F.Cu microstrip)
 Z0 = 50.0
 FIT_BAND_HZ = (5.0e9, 6.5e9)
@@ -50,7 +72,7 @@ SWEEP_HZ = [5.4e9 + k * 0.05e9 for k in range(13)]     # 5.40 to 6.00 GHz, the s
 ANCHOR_SINGLE_OHM = 47.14  # analysis/18_impedance/data/impedance_2rx.csv z_jlc_ohm of the 0.17 mm F.Cu microstrip rows
 RECORD = "cu35"           # the openEMS case of record (coupler_sim.py, 35 um copper; controller decision of the audit)
 POUR_CASE = "cu35_pour"   # the same with the F.Cu pour and vias as drawn (reported, not taken: see record_5p8)
-MESH_DB = 0.5             # coupler.json uncertainty.mesh_spread_coupling_db_5p8 (three mesh steps of the bare case)
+MESH_DB = K("z1_mesh_db", "hi")   # coupler.json uncertainty.mesh_spread_coupling_db_5p8 (corner row z1_mesh_db)
 
 
 # ---------------------------------------------------------------------------------------------- 2D quasi-static solve
@@ -267,13 +289,13 @@ def compute() -> dict:
     geom = json.loads(GEOM.read_text())
     assert abs(geom["fcu_ground_nearest_mm"] - POUR_MM) < 1e-9, "the pour distance of the board changed"
     variants = {}
-    for name, t, pour in (("thin_nopour", 0.0, False), ("cu35_nopour", CU_MM, False),
-                          ("thin_pour", 0.0, True), ("cu35_pour", CU_MM, True)):
+    for name, t, pour in (("thin_nopour", CU_THIN_MM, False), ("cu35_nopour", CU_MM, False),
+                          ("thin_pour", CU_THIN_MM, True), ("cu35_pour", CU_MM, True)):
         m = modes(t, pour)
         m = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in m.items()}
         spots = {f"{f / 1e9:.2f}": {k: round(v, 3) for k, v in figures(m, f).items()} for f in SWEEP_HZ}
         variants[name] = {"copper_mm": t, "pour_at_mm": POUR_MM if pour else None, **m, "sweep": spots}
-    single_ = {"thin": {k: round(v, 3) for k, v in single(0.0).items()},
+    single_ = {"thin": {k: round(v, 3) for k, v in single(CU_THIN_MM).items()},
                "cu35": {k: round(v, 3) for k, v in single(CU_MM).items()}}
     fit = fit_openems(variants["thin_nopour"])
     fit_sweep = {f"{f / 1e9:.2f}": {k: round(v, 3) for k, v in figures(fit, f).items()} for f in SWEEP_HZ}
@@ -325,6 +347,7 @@ def compute() -> dict:
             "uncertainty_db": {"mesh": MESH_DB, "pour_one_sided": sens["pour_coupling_db"]},
         },
         "sensitivity_5p8": sens,
+        "factors_used": sorted(USED),
         "compare_5p8": {
             "openems_coupling_db": ems["5.80"]["coupling_db"],
             "second_method_coupling_db": base["sweep"]["5.80"]["coupling_db"],
@@ -337,26 +360,34 @@ def compute() -> dict:
     }
 
 
+def headlines(snap: dict) -> list:
+    """(label, value, unit): the record at 5.8 GHz, the 2D solve of each variant and the openEMS fit."""
+    r = snap["record_5p8"]
+    rows = [("record_5p8.coupling_db (openEMS cu35)", r["coupling_db"], "dB"),
+            ("record_5p8.second_method_coupling_db (2D, 35 um)", r["second_method_coupling_db"], "dB"),
+            ("record_5p8.second_method_minus_openems_db", r["second_method_minus_openems_db"], "dB"),
+            ("record_5p8.directivity_db (openEMS cu35)", r["directivity_db"], "dB"),
+            ("record_5p8.uncertainty_db.mesh", r["uncertainty_db"]["mesh"], "dB"),
+            ("record_5p8.uncertainty_db.pour_one_sided", r["uncertainty_db"]["pour_one_sided"], "dB"),
+            ("anchor_single_line.model.cu35.z_ohm (analysis 18: 47.14)", snap["anchor_single_line"]["model"]["cu35"]["z_ohm"], "ohm")]
+    for k, v in snap["variants"].items():
+        rows += [(f"variants.{k}.z0e_ohm", v["z0e_ohm"], "ohm"), (f"variants.{k}.z0o_ohm", v["z0o_ohm"], "ohm"),
+                 (f"variants.{k}.coupling_db at 5.8 GHz", v["sweep"]["5.80"]["coupling_db"], "dB"),
+                 (f"variants.{k}.directivity_db at 5.8 GHz", v["sweep"]["5.80"]["directivity_db"], "dB")]
+    rows += [(f"fit_record.{x}", snap["fit_record"][x], "ohm" if x.startswith("z0") else "") for x in ("z0e_ohm", "z0o_ohm", "ere", "ero")]
+    return rows
+
+
+def check(d: dict) -> None:
+    assert set(d["factors_used"]) <= set(CORNERS), "a factor that is not a row of data/corners.yaml"
+    assert d["record_5p8"]["coupling_db"] == d["openems_cu35"]["5.80"]["coupling_db"], "the record is not the openEMS run"
+
+
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--check", action="store_true")
-    a = ap.parse_args(argv)
-    res = compute()
-    text = json.dumps(res, indent=1, sort_keys=True) + "\n"
-    if a.check:
-        old = OUT.read_text() if OUT.exists() else ""
-        if old != text:
-            print("coupler_lines.json differs from the model", file=sys.stderr)
-            return 1
-        print("coupler_lines.json current")
-        return 0
-    OUT.write_text(text)
-    c = res["compare_5p8"]
-    print(json.dumps(res["anchor_single_line"]), json.dumps(c), json.dumps(res["sensitivity_5p8"]), sep="\n")
-    for k, v in res["variants"].items():
-        print(k, {x: v[x] for x in ("z0e_ohm", "z0o_ohm", "ere", "ero")}, v["sweep"]["5.80"])
-    print("fit", {x: res["fit_openems"][x] for x in ("z0e_ohm", "z0o_ohm", "ere", "ero", "worst_residual_db")})
-    return 0
+    a = whatif.parser(__doc__, extra=(("ROW", "a row of data/corners.yaml (z1_copper_mm, z1_mesh_db)"),
+                                      ("gap_mm, w_mm, h_mm, er", "the cross-section"))).parse_args(argv)
+    return whatif.run(a, name="coupler_lines", here=HERE, build=compute, check=check, headlines=headlines,
+                      files=lambda d: {OUT: whatif.dumps(d)})
 
 
 if __name__ == "__main__":

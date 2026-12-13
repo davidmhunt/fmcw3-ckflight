@@ -65,7 +65,9 @@ decisions on slide 2 and the bottom line on slide 3 (test).
    **Not checked yet** (grey), **Decision needed** (blue), **Information** (no limit applies).
    One more pair exists for a comparison with a reference that is not a limit (a floor the user has not
    yet turned into a criterion): **Above reference floor** (orange) and **Below reference floor** (blue-grey), and a third word,
-   **At reference floor** (yellow), when the worst margin is inside the stated uncertainty of the model (the sign is not known);
+   **At reference floor** (yellow), when the worst margin is inside the stated uncertainty of the model (the sign is not known).
+   Against a minimum-type reference the wrong side is below it, so the words name that side: **Below reference minimum**
+   (orange), **Above reference minimum** (blue-grey), **At reference minimum** (yellow);
    such a check is never a Gap or a Meets, and the bottom line counts it apart. No other status words are
    used anywhere in the deck. Rows that share a root cause are one row
    with its dependents listed under it, worst first, and each row says the consequence in a few

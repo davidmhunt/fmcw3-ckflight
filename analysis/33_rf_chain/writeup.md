@@ -20,9 +20,10 @@ for the PA, the gain blocks and the baluns; Z1 from the openEMS run; every route
 the pads, the LNAs, the mixer ports and the PLL pin behavioural from their sheets), so the mismatch between stages is in it
 and the unknown reflections are searched over every phase; `bias_dc.py` with `bias_dc_sim.py`, every bias network as a DC
 operating point in LTspice and by hand; `coupler_lines.py`, Z1 by a second method (a 2D field solve of its cross-section
-and a coupled-line model). Their varied factors are the rows of the one corner table, `data/corners.yaml`. The older
-evaluations below fill the rows where their result is the row's. The headline numbers of the sections after this one are
-the analysis of record until the deep dives the survey's flags lead to reconcile them with the survey's models.
+and a coupled-line model). Their varied factors are the rows of the one corner table, `data/corners.yaml`. The survey
+cascade is the model of record for the TX power, the LO drive, the PLL input and the receive front end; the older evaluations
+below are the second method (the matched dB cascade and the single-purpose models): they keep the corner breakdowns and fill
+the rows where their result is the row's.
 
 {{table:coverage_counts.csv}}
 
@@ -40,8 +41,8 @@ This report checks the RF chain of the 2-RX board (`kicad/`) from the VCO to the
 antenna port, the LO drive at the mixer, the level at the PLL input, the receive gain and noise figure to the mixer output,
 and the margin of every receive stage to the TX leakage. Every check gives its typical value and its worst case over the
 datasheets' minimum and maximum and the ambient of {{fact:t_cold}} to {{fact:t_hot}} C, and is judged at the worst case.
-Levels are quoted no more finely than their uncertainty (the TX cascade carries +-{{fact:tx_unc}} dB of disagreement
-between its sources). The 1-RX board is shelved and is not covered. Nothing under `kicad/` was changed: a change a check
+Levels are quoted no more finely than their uncertainty (the typical TX power is uncertain by +-{{fact:tx_unc}} dB over the
+typicals that are themselves uncertain, and may be up to {{fact:tx_unc_table}} dB higher on the PA's table gain). The 1-RX board is shelved and is not covered. Nothing under `kicad/` was changed: a change a check
 wants is a row of `docs/findings.md` with its options, and the choice is yours.
 
 **The answer.** The chain works at the typical case except for TX power, which is short even there, and four of its
@@ -51,8 +52,8 @@ S-parameter file, Z1 the openEMS run with 35 um copper), judged over the require
 cascade of the stage table is its second method (the corner breakdowns below and the tests).
 
 - **TX power (R16).** {{fact:tx_typ}} dBm typical at 25 C against the {{fact:tx_req}} dBm requirement: a margin of
-  {{fact:tx_margin_typ}} dB. On the PA's table gain it would be {{fact:tx_table}} dBm: that {{fact:tx_unc_table}} dB is the
-  typical's uncertainty. With every stage at its datasheet minimum it is {{fact:tx_min25}} dBm, and hot
+  {{fact:tx_margin_typ}} dB, uncertain by +-{{fact:tx_unc}} dB. On the PA's table gain it would be {{fact:tx_table}} dBm: that
+  {{fact:tx_unc_table}} dB is the one-sided part of the typical's uncertainty. With every stage at its datasheet minimum it is {{fact:tx_min25}} dBm, and hot
   ({{fact:tx_clamp}} C local) {{fact:tx_temp_low}} dBm, {{fact:tx_margin_hot}} dB short (the matched cascade). With every
   extreme at once and every reflection at its worst phase it is {{fact:tx_worst_amb}} dBm at {{fact:t_hot}} C and
   {{fact:tx_worst}} dBm at {{fact:tx_clamp}} C local, {{fact:tx_margin_worst}} dB short. Gap.
@@ -119,8 +120,10 @@ case. Decision needed: the answer is a choice. Not checked yet: a number is miss
 **Corners.** Typical at 25 C; the datasheet minimum and maximum of each stage; the ambient {{fact:t_cold}} to {{fact:t_hot}}
 C, and each part's local temperature clamped at its rating ({{fact:tx_clamp}} C for the PA's curves); the splitter bound on
 top of each of these. Every extreme is taken at once for each check, so a worst case is a bound, not a distribution. Each
-check reports three cases: typical; the worst over tolerance, supply, the splitter bound and the ambient; and the worst with
-the local temperature on top.
+check reports three cases: typical; the worst over tolerance, the splitter bound and the ambient; and the worst with the
+local temperature on top. The supply enters the TX worst case only through the PA's compression row (its 1 dB point at the
+4.05 V dip of the supply-noise analysis, behavioural: the sheet has no curve against the supply); the levels themselves are
+the 5 V figures.
 
 ![The RF chain with its levels and the rows of the bottom line](build/rf_chain.png){width=100%}
 
@@ -129,8 +132,8 @@ the local temperature on top.
 {{table:tx_cases.csv}}
 
 The typical {{fact:tx_typ}} dBm is the network on the PA's S-parameter file; the table gain gives {{fact:tx_table}} dBm, a
-one-sided uncertainty of {{fact:tx_unc_table}} dB. The table below is the matched cascade (the second method, on the table
-gain), whose sources disagree by +-{{fact:tx_unc}} dB (its graph gives {{fact:tx_graph}} dBm). On the datasheet's typical curve the PA's gain falls from {{fact:pa_gain_graph}} dB at
+one-sided uncertainty of {{fact:tx_unc_table}} dB beside the +-{{fact:tx_unc}} dB of the uncertain typicals. The table below
+is the matched cascade (the second method, on the table gain; on the PA's graph gain it gives {{fact:tx_graph}} dBm). On the datasheet's typical curve the PA's gain falls from {{fact:pa_gain_graph}} dB at
 25 C to {{fact:pa_gain_curve_hot}} dB at {{fact:tx_clamp}} C (R16), so a hot unit is short even with typical parts; a minimum unit
 ({{fact:pa_gain_min}} dB at 25 C) falls the same way to {{fact:pa_gain_hot}} dB at {{fact:tx_clamp}} C. At the maximum corner the PA
 reaches its 1 dB point and the port sees {{fact:tx_tol_high}} dBm ({{fact:tx_max_w}} W). With the splitter bound on the

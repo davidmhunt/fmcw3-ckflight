@@ -16,8 +16,9 @@
   "rail_3v0_v",
   "rail_5v_v",
   "trf_icc_ma",
-  "tx_rx_isolation_db",
-  "vco_icc_ma"
+  "vco_icc_ma",
+  "z1_copper_mm",
+  "z1_mesh_db"
  ],
  "factors_used": [
   "ant_tx_gamma",
@@ -33,6 +34,7 @@
   "mixer_rl_db",
   "pa_gain_db",
   "pa_gain_table_db",
+  "pa_gain_temp_db",
   "pa_knee_v",
   "pa_p1db_dbm",
   "pa_vcc_v",
@@ -45,12 +47,66 @@
   "t_local_c",
   "trf_gain_delta_db",
   "trf_nf_db",
+  "tx_rx_isolation_db",
   "vco_gamma",
   "vco_pout_dbm",
+  "vco_pout_temp_db",
   "yat_loss_db",
   "yat_vswr",
   "z1_model"
  ],
+ "mixer_rf_legs_5p8": {
+  "C111": {
+   "typ": {
+    "gain_db": -0.423,
+    "rl_db": 16.61
+   },
+   "worst": {
+    "gain_db": -0.999,
+    "rl_db": 8.99
+   }
+  },
+  "C112": {
+   "typ": {
+    "gain_db": -0.389,
+    "rl_db": 18.65
+   },
+   "worst": {
+    "gain_db": -1.003,
+    "rl_db": 9.11
+   }
+  },
+  "C113": {
+   "typ": {
+    "gain_db": -0.415,
+    "rl_db": 17.55
+   },
+   "worst": {
+    "gain_db": -0.951,
+    "rl_db": 9.43
+   }
+  },
+  "C114": {
+   "typ": {
+    "gain_db": -0.404,
+    "rl_db": 18.18
+   },
+   "worst": {
+    "gain_db": -0.921,
+    "rl_db": 9.64
+   }
+  },
+  "lowest": {
+   "typ": {
+    "gain_db": -0.423,
+    "rl_db": 16.61
+   },
+   "worst": {
+    "gain_db": -1.003,
+    "rl_db": 8.99
+   }
+  }
+ },
  "models": {
   "behavioural": [
    "U10 HMC431 source (power, 6 dB return loss)",
@@ -92,6 +148,7 @@
  },
  "pa_compression": {
   "corner": "P1dB at its minimum, the supply at its 4.05 V dip, the knee at 0.6 V, the highest typical PA output over the band",
+  "headroom_reference_db": 0.0,
   "margin_typ_db": 8.598,
   "margin_worst_db": 2.985,
   "pa_out_typ_max_dbm": 24.402,
@@ -429,19 +486,19 @@
     6.0
    ],
    "gain_high_db": [
-    27.477,
-    27.489,
-    27.5,
-    27.46,
-    27.344,
-    27.313,
-    27.397,
-    27.417,
+    27.499,
+    27.508,
+    27.515,
+    27.473,
+    27.353,
+    27.319,
+    27.4,
+    27.418,
     27.414,
-    27.301,
-    27.229,
-    27.116,
-    26.984
+    27.361,
+    27.37,
+    27.325,
+    27.246
    ],
    "gain_leg50_db": [
     23.114,
@@ -458,13 +515,80 @@
     23.095,
     22.972
    ],
+   "gain_low_at": [
+    {
+     "leg_ohm": 50.0,
+     "lna_in_phase_deg": 150.0,
+     "lna_out_phase_deg": 150.0
+    },
+    {
+     "leg_ohm": 50.0,
+     "lna_in_phase_deg": 150.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 50.0,
+     "lna_in_phase_deg": 150.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 50.0,
+     "lna_in_phase_deg": 150.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 50.0,
+     "lna_in_phase_deg": 150.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 50.0,
+     "lna_in_phase_deg": 150.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 50.0,
+     "lna_in_phase_deg": 180.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 50.0,
+     "lna_in_phase_deg": 180.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 50.0,
+     "lna_in_phase_deg": 180.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 25.0,
+     "lna_in_phase_deg": 180.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 25.0,
+     "lna_in_phase_deg": 180.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 25.0,
+     "lna_in_phase_deg": 180.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 25.0,
+     "lna_in_phase_deg": 180.0,
+     "lna_out_phase_deg": 180.0
+    }
+   ],
    "gain_low_db": [
-    17.024,
-    17.061,
-    17.109,
-    17.176,
-    17.188,
-    17.277,
+    16.978,
+    17.048,
+    17.099,
+    17.168,
+    17.183,
+    17.275,
     17.364,
     17.379,
     17.407,
@@ -519,19 +643,19 @@
     15.273
    ],
    "rl_in_worst_db": [
-    3.513,
-    3.552,
-    3.594,
-    3.655,
-    3.751,
-    3.867,
-    3.933,
-    3.959,
-    4.017,
-    4.111,
-    4.19,
-    4.209,
-    4.219
+    3.275,
+    3.275,
+    3.283,
+    3.32,
+    3.394,
+    3.462,
+    3.525,
+    3.583,
+    3.644,
+    3.74,
+    3.845,
+    3.934,
+    3.97
    ]
   },
   "rx2": {
@@ -551,19 +675,19 @@
     6.0
    ],
    "gain_high_db": [
-    27.436,
-    27.44,
-    27.444,
-    27.402,
-    27.282,
-    27.247,
-    27.302,
-    27.296,
-    27.271,
-    27.134,
-    27.04,
-    26.904,
-    26.755
+    27.494,
+    27.5,
+    27.506,
+    27.465,
+    27.347,
+    27.314,
+    27.372,
+    27.367,
+    27.344,
+    27.218,
+    27.207,
+    27.141,
+    27.046
    ],
    "gain_leg50_db": [
     22.891,
@@ -580,20 +704,87 @@
     22.786,
     22.651
    ],
+   "gain_low_at": [
+    {
+     "leg_ohm": 50.0,
+     "lna_in_phase_deg": 120.0,
+     "lna_out_phase_deg": 150.0
+    },
+    {
+     "leg_ohm": 50.0,
+     "lna_in_phase_deg": 120.0,
+     "lna_out_phase_deg": 150.0
+    },
+    {
+     "leg_ohm": 50.0,
+     "lna_in_phase_deg": 120.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 50.0,
+     "lna_in_phase_deg": 120.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 50.0,
+     "lna_in_phase_deg": 120.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 50.0,
+     "lna_in_phase_deg": 120.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 50.0,
+     "lna_in_phase_deg": 120.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 50.0,
+     "lna_in_phase_deg": 120.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 50.0,
+     "lna_in_phase_deg": 120.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 50.0,
+     "lna_in_phase_deg": 120.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 25.0,
+     "lna_in_phase_deg": 120.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 25.0,
+     "lna_in_phase_deg": 120.0,
+     "lna_out_phase_deg": 180.0
+    },
+    {
+     "leg_ohm": 25.0,
+     "lna_in_phase_deg": 120.0,
+     "lna_out_phase_deg": 180.0
+    }
+   ],
    "gain_low_db": [
-    16.969,
-    16.999,
-    17.043,
-    17.108,
-    17.113,
-    17.191,
-    17.268,
-    17.273,
-    17.294,
-    17.27,
-    17.275,
+    16.854,
+    16.92,
+    16.996,
+    17.059,
+    17.063,
+    17.139,
+    17.214,
+    17.218,
+    17.236,
+    17.211,
     17.213,
-    17.138
+    17.149,
+    17.072
    ],
    "gain_typ_db": [
     23.399,
@@ -641,19 +832,19 @@
     10.888
    ],
    "rl_in_worst_db": [
-    3.644,
-    3.594,
-    3.55,
-    3.507,
-    3.487,
-    3.456,
-    3.431,
-    3.428,
-    3.457,
-    3.513,
-    3.572,
-    3.619,
-    3.671
+    3.264,
+    3.22,
+    3.19,
+    3.196,
+    3.233,
+    3.25,
+    3.269,
+    3.3,
+    3.35,
+    3.43,
+    3.505,
+    3.565,
+    3.627
    ]
   }
  },
@@ -677,7 +868,13 @@
  "summary": {
   "f_hi_ghz": 5.9,
   "f_lo_ghz": 5.6,
-  "lo_high_max_dbm": 12.134,
+  "lna_absmax_dbm": 1.0,
+  "lna_in_high_iso_typ_dbm": -7.462,
+  "lna_in_typ_dbm": -16.062,
+  "lna_in_worst_dbm": 2.538,
+  "lna_iso_needed_db": 31.538,
+  "lo_high_linear_max_dbm": 12.134,
+  "lo_high_max_dbm": 6.958,
   "lo_leg50_5p8_dbm": -2.76,
   "lo_low_local_min_dbm": -23.342,
   "lo_low_min_dbm": -22.618,
@@ -689,35 +886,39 @@
   "lo_typ_min_dbm": -3.254,
   "lo_vswr2_min_dbm": -5.528,
   "lo_vswr2_swing_db": 2.403,
-  "pa_in_high_dbm": 1.333,
+  "pa_in_high_dbm": 1.339,
   "pa_in_typ_5p8_dbm": -6.834,
-  "pa_out_high_dbm": 38.179,
+  "pa_out_cap_dbm": 33.0,
+  "pa_out_high_dbm": 33.0,
+  "pa_out_high_linear_dbm": 38.185,
   "pa_out_section_loss_5p8_db": 0.465,
+  "pa_past_p1db_high_db": 5.185,
   "pll_high_max_dbm": -1.415,
   "pll_low_local_min_dbm": -8.867,
   "pll_low_min_dbm": -8.768,
   "pll_typ_5p8_dbm": -3.277,
-  "rx1_gain_high_max_db": 27.417,
+  "rx1_gain_high_max_db": 27.418,
   "rx1_gain_leg50_5p8_db": 23.427,
-  "rx1_gain_low_min_db": 17.188,
+  "rx1_gain_low_min_db": 17.183,
   "rx1_gain_ripple_typ_db": 0.563,
   "rx1_gain_typ_5p8_db": 23.075,
   "rx1_input_loss_max_db": 0.142,
   "rx1_nf_fe_typ_db": 1.605,
   "rx1_nf_fe_worst_db": 2.392,
   "rx1_rl_in_typ_min_db": 14.904,
-  "rx1_rl_in_worst_db": 3.751,
-  "rx2_gain_high_max_db": 27.302,
+  "rx1_rl_in_worst_db": 3.394,
+  "rx2_gain_high_max_db": 27.372,
   "rx2_gain_leg50_5p8_db": 23.159,
-  "rx2_gain_low_min_db": 17.113,
+  "rx2_gain_low_min_db": 17.063,
   "rx2_gain_ripple_typ_db": 0.555,
   "rx2_gain_typ_5p8_db": 22.859,
   "rx2_input_loss_max_db": 0.145,
   "rx2_nf_fe_typ_db": 1.609,
   "rx2_nf_fe_worst_db": 2.395,
   "rx2_rl_in_typ_min_db": 10.917,
-  "rx2_rl_in_worst_db": 3.428,
-  "tx_high_max_dbm": 37.714,
+  "rx2_rl_in_worst_db": 3.233,
+  "tx_high_linear_max_dbm": 37.714,
+  "tx_high_max_dbm": 32.538,
   "tx_low_local_min_dbm": 7.034,
   "tx_low_min_dbm": 7.757,
   "tx_table_gain_typ_5p8_dbm": 24.701,
@@ -728,7 +929,13 @@
  "summary_info": {
   "f_hi_ghz": 6.0,
   "f_lo_ghz": 5.4,
-  "lo_high_max_dbm": 12.483,
+  "lna_absmax_dbm": 1.0,
+  "lna_in_high_iso_typ_dbm": -7.461,
+  "lna_in_typ_dbm": -15.2,
+  "lna_in_worst_dbm": 2.539,
+  "lna_iso_needed_db": 31.539,
+  "lo_high_linear_max_dbm": 12.483,
+  "lo_high_max_dbm": 7.051,
   "lo_leg50_5p8_dbm": -2.76,
   "lo_low_local_min_dbm": -23.342,
   "lo_low_min_dbm": -22.618,
@@ -740,35 +947,39 @@
   "lo_typ_min_dbm": -3.254,
   "lo_vswr2_min_dbm": -5.528,
   "lo_vswr2_swing_db": 2.572,
-  "pa_in_high_dbm": 1.589,
+  "pa_in_high_dbm": 1.59,
   "pa_in_typ_5p8_dbm": -6.834,
-  "pa_out_high_dbm": 38.435,
+  "pa_out_cap_dbm": 33.0,
+  "pa_out_high_dbm": 33.0,
+  "pa_out_high_linear_dbm": 38.436,
   "pa_out_section_loss_5p8_db": 0.465,
+  "pa_past_p1db_high_db": 5.436,
   "pll_high_max_dbm": -1.415,
   "pll_low_local_min_dbm": -8.871,
   "pll_low_min_dbm": -8.772,
   "pll_typ_5p8_dbm": -3.277,
-  "rx1_gain_high_max_db": 27.5,
+  "rx1_gain_high_max_db": 27.515,
   "rx1_gain_leg50_5p8_db": 23.427,
-  "rx1_gain_low_min_db": 17.024,
+  "rx1_gain_low_min_db": 16.978,
   "rx1_gain_ripple_typ_db": 0.995,
   "rx1_gain_typ_5p8_db": 23.075,
   "rx1_input_loss_max_db": 0.142,
   "rx1_nf_fe_typ_db": 1.605,
   "rx1_nf_fe_worst_db": 2.392,
   "rx1_rl_in_typ_min_db": 14.904,
-  "rx1_rl_in_worst_db": 3.513,
-  "rx2_gain_high_max_db": 27.444,
+  "rx1_rl_in_worst_db": 3.275,
+  "rx2_gain_high_max_db": 27.506,
   "rx2_gain_leg50_5p8_db": 23.159,
-  "rx2_gain_low_min_db": 16.969,
+  "rx2_gain_low_min_db": 16.854,
   "rx2_gain_ripple_typ_db": 0.98,
   "rx2_gain_typ_5p8_db": 22.859,
   "rx2_input_loss_max_db": 0.145,
   "rx2_nf_fe_typ_db": 1.609,
   "rx2_nf_fe_worst_db": 2.395,
   "rx2_rl_in_typ_min_db": 10.888,
-  "rx2_rl_in_worst_db": 3.428,
-  "tx_high_max_dbm": 37.97,
+  "rx2_rl_in_worst_db": 3.19,
+  "tx_high_linear_max_dbm": 37.97,
+  "tx_high_max_dbm": 32.539,
   "tx_low_local_min_dbm": 7.034,
   "tx_low_min_dbm": 7.757,
   "tx_table_gain_typ_5p8_dbm": 24.701,
@@ -793,7 +1004,342 @@
    6.0
   ],
   "high": {
+   "at": {
+    "lo_dbm": [
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 1.018,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 0.551,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 0.202,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 1.152,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 15.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 0.848,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 15.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 0.374,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 15.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 0.175,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 15.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 1.054,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 30.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 0.906,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 30.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 0.839,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 30.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 0.822,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 30.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 1.001,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 30.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 1.044,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 30.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     }
+    ],
+    "pll_dbm": [
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pa_held_db": 1.475,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 15.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pa_held_db": 1.48,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 30.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pa_held_db": 1.153,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 30.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pa_held_db": 0.806,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 30.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pa_held_db": 0.509,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 30.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pa_held_db": 0.052,
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 30.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pa_held_db": 0.0,
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 30.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pa_held_db": 0.0,
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 30.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pa_held_db": 0.0,
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 45.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pa_held_db": 0.0,
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 45.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pa_held_db": 0.0,
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 45.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pa_held_db": 0.0,
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 45.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pa_held_db": 0.0,
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 45.0,
+      "yat_phase_deg": 0.0
+     }
+    ],
+    "tx_dbm": [
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 1.018,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 0.551,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 0.202,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 1.152,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 15.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 0.848,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 15.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 0.374,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 15.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 0.175,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 15.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 1.054,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 30.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 0.906,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 30.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 0.839,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 30.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 0.822,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 30.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 1.001,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 30.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, +",
+      "pa_held_db": 1.044,
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 30.0,
+      "vco_gamma_phase_deg": 0.0,
+      "yat_phase_deg": 0.0
+     }
+    ]
+   },
    "lo_dbm": [
+    7.048,
+    7.051,
+    7.01,
+    7.007,
+    6.958,
+    6.924,
+    6.898,
+    6.877,
+    6.854,
+    6.797,
+    6.799,
+    6.8,
+    6.776
+   ],
+   "lo_linear_dbm": [
     12.483,
     12.294,
     12.211,
@@ -807,6 +1353,21 @@
     11.069,
     11.177,
     11.126
+   ],
+   "pa_out_linear_dbm": [
+    38.436,
+    38.246,
+    38.206,
+    38.142,
+    38.185,
+    37.877,
+    37.784,
+    37.497,
+    37.392,
+    37.365,
+    37.278,
+    37.385,
+    37.359
    ],
    "pll_dbm": [
     -1.967,
@@ -824,6 +1385,21 @@
     -2.159
    ],
    "tx_dbm": [
+    32.534,
+    32.534,
+    32.534,
+    32.535,
+    32.535,
+    32.535,
+    32.536,
+    32.536,
+    32.537,
+    32.537,
+    32.538,
+    32.538,
+    32.539
+   ],
+   "tx_linear_dbm": [
     37.97,
     37.778,
     37.736,
@@ -964,6 +1540,287 @@
    ]
   },
   "low": {
+   "at": {
+    "lo_dbm": [
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     }
+    ],
+    "pll_dbm": [
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     }
+    ],
+    "tx_dbm": [
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     }
+    ]
+   },
    "lo_dbm": [
     -19.992,
     -20.683,
@@ -1011,6 +1868,287 @@
    ]
   },
   "low_local": {
+   "at": {
+    "lo_dbm": [
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     }
+    ],
+    "pll_dbm": [
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 0.0,
+      "vco_gamma_phase_deg": 120.0,
+      "yat_phase_deg": 180.0
+     }
+    ],
+    "tx_dbm": [
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 75.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 180.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "25 ohm, return loss at its poor end, -",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     },
+     {
+      "mixer_leg": "50 ohm (the S3P's reference)",
+      "pat_phase_deg": 0.0,
+      "pll_gamma_phase_deg": 300.0,
+      "vco_gamma_phase_deg": 90.0,
+      "yat_phase_deg": 180.0
+     }
+    ]
+   },
    "lo_dbm": [
     -20.717,
     -21.408,
@@ -1138,5 +2276,168 @@
    ]
   }
  },
- "what": "full-chain S-parameter cascade of the 2-RX RF chain, swept 5.4 to 6.0 GHz, judged over REQ-01 5.6 to 5.9 GHz (summary); summary_info is the whole sweep (ana-03 audit)"
+ "tx_typ_spread": {
+  "half_spread_db": {
+   "dcblock_esl_nh": 0.0948,
+   "pat_vswr": 0.0005,
+   "r17_esl_nh": 0.0066,
+   "split_esl_nh": 0.0349,
+   "yat_vswr": 0.3349,
+   "z1_model": 0.0099
+  },
+  "one_sided_up_db": 1.06,
+  "statement": "typical TX at 5.8 GHz: +- symmetric_db over the uncertain typicals, and up to one_sided_up_db higher on the PA's table gain instead of its S-parameter file",
+  "symmetric_db": 0.35,
+  "tx_typ_5p8_dbm": 23.641
+ },
+ "what": "full-chain S-parameter cascade of the 2-RX RF chain, swept 5.4 to 6.0 GHz, judged over REQ-01 5.6 to 5.9 GHz (summary); summary_info is the whole sweep (ana-03 audit)",
+ "worst_cases": {
+  "lo_high_max_dbm": {
+   "corner": "high",
+   "f_ghz": 5.6,
+   "mixer_leg": "25 ohm, return loss at its poor end, +",
+   "pa_held_db": 0.848,
+   "pat_phase_deg": 180.0,
+   "pll_gamma": 1.0,
+   "pll_gamma_phase_deg": 15.0,
+   "t_c": 0.0,
+   "value": 6.958,
+   "vco_dbm": 1.962,
+   "vco_gamma": 0.501,
+   "vco_gamma_phase_deg": 0.0,
+   "yat_phase_deg": 0.0
+  },
+  "lo_low_local_min_dbm": {
+   "corner": "low_local",
+   "f_ghz": 5.75,
+   "mixer_leg": "25 ohm, return loss at its poor end, -",
+   "pat_phase_deg": 0.0,
+   "pll_gamma": 1.0,
+   "pll_gamma_phase_deg": 300.0,
+   "t_c": 85.0,
+   "value": -23.342,
+   "vco_dbm": -1.4,
+   "vco_gamma": 0.501,
+   "vco_gamma_phase_deg": 90.0,
+   "yat_phase_deg": 180.0
+  },
+  "lo_low_min_dbm": {
+   "corner": "low",
+   "f_ghz": 5.75,
+   "mixer_leg": "25 ohm, return loss at its poor end, -",
+   "pat_phase_deg": 0.0,
+   "pll_gamma": 1.0,
+   "pll_gamma_phase_deg": 300.0,
+   "t_c": 70.0,
+   "value": -22.618,
+   "vco_dbm": -1.3,
+   "vco_gamma": 0.501,
+   "vco_gamma_phase_deg": 90.0,
+   "yat_phase_deg": 180.0
+  },
+  "pll_high_max_dbm": {
+   "corner": "high",
+   "f_ghz": 5.6,
+   "mixer_leg": "25 ohm, return loss at its poor end, -",
+   "pa_held_db": 0.509,
+   "pat_phase_deg": 180.0,
+   "pll_gamma": 1.0,
+   "pll_gamma_phase_deg": 0.0,
+   "t_c": 0.0,
+   "value": -1.415,
+   "vco_dbm": 1.962,
+   "vco_gamma": 0.501,
+   "vco_gamma_phase_deg": 30.0,
+   "yat_phase_deg": 0.0
+  },
+  "pll_low_local_min_dbm": {
+   "corner": "low_local",
+   "f_ghz": 5.9,
+   "mixer_leg": "25 ohm, return loss at its poor end, -",
+   "pat_phase_deg": 180.0,
+   "pll_gamma": 1.0,
+   "pll_gamma_phase_deg": 0.0,
+   "t_c": 85.0,
+   "value": -8.867,
+   "vco_dbm": -1.4,
+   "vco_gamma": 0.501,
+   "vco_gamma_phase_deg": 120.0,
+   "yat_phase_deg": 180.0
+  },
+  "pll_low_min_dbm": {
+   "corner": "low",
+   "f_ghz": 5.9,
+   "mixer_leg": "25 ohm, return loss at its poor end, -",
+   "pat_phase_deg": 180.0,
+   "pll_gamma": 1.0,
+   "pll_gamma_phase_deg": 0.0,
+   "t_c": 70.0,
+   "value": -8.768,
+   "vco_dbm": -1.3,
+   "vco_gamma": 0.501,
+   "vco_gamma_phase_deg": 120.0,
+   "yat_phase_deg": 180.0
+  },
+  "rx1_gain_low_min_db": {
+   "corner": "low",
+   "f_ghz": 5.6,
+   "leg_ohm": 50.0,
+   "lna_gamma": 0.501,
+   "lna_in_phase_deg": 150.0,
+   "lna_out_phase_deg": 180.0,
+   "value": 17.183
+  },
+  "rx2_gain_low_min_db": {
+   "corner": "low",
+   "f_ghz": 5.6,
+   "leg_ohm": 50.0,
+   "lna_gamma": 0.501,
+   "lna_in_phase_deg": 120.0,
+   "lna_out_phase_deg": 180.0,
+   "value": 17.063
+  },
+  "tx_high_max_dbm": {
+   "corner": "high",
+   "f_ghz": 5.9,
+   "mixer_leg": "25 ohm, return loss at its poor end, +",
+   "pa_held_db": 0.822,
+   "pat_phase_deg": 180.0,
+   "pll_gamma": 1.0,
+   "pll_gamma_phase_deg": 30.0,
+   "t_c": 0.0,
+   "value": 32.538,
+   "vco_dbm": 1.962,
+   "vco_gamma": 0.501,
+   "vco_gamma_phase_deg": 0.0,
+   "yat_phase_deg": 0.0
+  },
+  "tx_low_local_min_dbm": {
+   "corner": "low_local",
+   "f_ghz": 5.65,
+   "mixer_leg": "25 ohm, return loss at its poor end, -",
+   "pat_phase_deg": 180.0,
+   "pll_gamma": 1.0,
+   "pll_gamma_phase_deg": 300.0,
+   "t_c": 85.0,
+   "value": 7.034,
+   "vco_dbm": -1.4,
+   "vco_gamma": 0.501,
+   "vco_gamma_phase_deg": 75.0,
+   "yat_phase_deg": 180.0
+  },
+  "tx_low_min_dbm": {
+   "corner": "low",
+   "f_ghz": 5.65,
+   "mixer_leg": "25 ohm, return loss at its poor end, -",
+   "pat_phase_deg": 180.0,
+   "pll_gamma": 1.0,
+   "pll_gamma_phase_deg": 300.0,
+   "t_c": 70.0,
+   "value": 7.757,
+   "vco_dbm": -1.3,
+   "vco_gamma": 0.501,
+   "vco_gamma_phase_deg": 75.0,
+   "yat_phase_deg": 180.0
+  }
+ }
 }

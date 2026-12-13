@@ -345,8 +345,8 @@ def diagram_tx(C):
                     f"Splitter {c['typ']['split_db']:.2f} dB, pad {c['typ']['pad_db']:g} dB, DC block {c['typ']['dcblock_db']:g} dB, Z1 through {c['typ']['coupler_db']:g} dB",
                     "Sources that disagree: PA table, graph and vendor file; coupler assumed and simulated"]),
         ("Equations", ["SMA = VCO + splitter + pad + DC block + PA gain + Z1 through", "PA past its 1 dB input point: the linear level is overstated; judged on the PA's 1 dB output power, a floor (exact level unsettled)",
-                       "Uncertainty = root sum of squares of the disagreements", "Harmonic ceiling = VCO harmonic + passives (lossless) + PA gain at the curve's end + its reading error"]),
-        ("Values used", [f"Typical {F['tx_typ']} dBm +-{F['tx_unc']} dB; requirement {F['tx_req']} dBm", f"Minimum at 25 C {F['tx_min25']} dBm; hot {F['tx_tol_low']} and {F['tx_temp_low']} dBm; with the splitter bound {F['tx_worst']} dBm",
+                       "Uncertainty of the typical (network) = half spreads over the uncertain typicals in quadrature, plus the table gain one-sided", "Harmonic ceiling = VCO harmonic + passives (lossless) + PA gain at the curve's end + its reading error"]),
+        ("Values used", [f"Typical {F['tx_typ']} dBm +-{F['tx_unc']} dB (up to {F['tx_unc_table']} dB higher on the table gain); requirement {F['tx_req']} dBm", f"Minimum at 25 C {F['tx_min25']} dBm; hot {F['tx_tol_low']} and {F['tx_temp_low']} dBm; with the splitter bound {F['tx_worst']} dBm",
                          f"Maximum {F['tx_tol_high']} dBm ({F['tx_max_w']} W) at {F['t_cold']} C; with the bound {F['tx_bound_high_lin']} dBm linear, the PA compresses first: at least {F['tx_at_pa_p1db_lo']} dBm ({F['tx_at_pa_p1db_lo']} to {F['tx_at_pa_p1db_hi']} at its 1 dB point)",
                          f"Harmonic ceiling {F['h2_dbc']} dBc (2 f0), {F['h3_dbc']} dBc (3 f0)"])])
     chart_harmonics(C)

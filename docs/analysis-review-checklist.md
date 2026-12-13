@@ -25,8 +25,8 @@ Rule: "Survey first, then deep dives" in `docs/goals/analysis.md` (audit of 2026
 - The worst case is searched on the effect judged, in the unit of its limit, not on an intermediate quantity.
 - Tests come from the physics: a headline is recomputed in the test from netlist values and datasheet constants written in the
   test, without calling the model's functions.
-- A comparison with a reference that is not a limit uses the reference words (Above, At, Below reference floor), never Gap
-  or Meets.
+- A comparison with a reference that is not a limit uses the reference words (Above, At, Below reference floor; against a
+  minimum-type reference Below, At, Above reference minimum, the wrong side first), never Gap or Meets.
 - Recompute two or three headline numbers by hand from netlist values and datasheet constants.
 - The worst corner is searched (every sign combination) or its direction is proved in a test; a
   tolerance that is defined is applied; no corner is unphysical (zero capacitance, a temperature

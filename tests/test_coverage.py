@@ -245,6 +245,31 @@ def test_a_reference_takes_the_reference_words(adir):
     assert not below.flagged and not at.flagged
 
 
+def test_a_minimum_reference_takes_the_words_of_its_wrong_side(adir):
+    # a min-type reference is on its wrong side below it: 7.0 dB worst against "at least 9.0" is under it, 7.0 against
+    # "at least 5.0" over it, and inside the uncertainty the side is not known
+    base = dict(DB, result={"worst": {"data": "sim/r.json#noise.worst"}, "corner": "hot"}, deep_dive="noise")
+    under = row(one(adir, dict(base, limit={"data": "sim/r.json#noise.floor", "type": "min", "role": "reference"})), "amp")
+    over = row(one(adir, dict(base, limit={"data": "sim/r.json#noise.typ", "type": "min", "role": "reference"},
+                              uncertainty={"data": "sim/r.json#unc.db"})), "amp")
+    at = row(one(adir, dict(base, limit={"data": "sim/r.json#noise.typ", "type": "min", "role": "reference"},
+                            uncertainty={"data": "sim/r.json#unc.big"})), "amp")
+    assert (under.status, over.status, at.status) == ("Below reference minimum", "Above reference minimum", "At reference minimum")
+    assert under.flags == ["worst case on the wrong side of the reference"] and not over.flagged
+    # the same words from deckkit's rule, for both kinds of reference and every side
+    for m, u, t in ((-2.0, None, "max"), (2.0, None, "max"), (0.3, 0.5, "max"), (-2.0, None, "min"), (2.0, 0.5, "min"),
+                    (-0.3, 0.5, "min")):
+        assert C.ref_status(m, u, t) == deckkit.ref_status(m, u, t)
+    assert deckkit.SEVERITY[deckkit.MIN_BELOW_REF] == deckkit.SEVERITY[deckkit.ABOVE_REF]
+    assert deckkit.SEVERITY[deckkit.MIN_ABOVE_REF] == deckkit.SEVERITY[deckkit.BELOW_REF]
+
+
+def test_a_margin_of_levels_in_dbm_is_printed_in_db(adir):
+    r = row(one(adir, dict(DB, unit="dBm", result={"worst": {"data": "sim/r.json#gain.lo"}, "corner": "low"},
+                           limit={"data": "sim/r.json#lim.gain_min", "type": "min", "kind": "the requirement"})), "amp")
+    assert C.margin_text(r) == "3.5 dB" and C.limit_text(r).endswith(" dBm")
+
+
 def test_a_reference_is_flagged_when_not_evaluated(adir):
     r = dict(DB, method="not evaluated", reason="no model", finding="I1",
              result={"worst": {"data": "sim/r.json#noise.worst"}, "corner": "hot"},
@@ -289,7 +314,8 @@ def test_strict_mode_requires_a_row_behind_every_evaluation(adir):
 
 
 def test_status_words_are_deckkits():
-    for name in ("MEETS", "MARGINAL", "GAP", "NOTYET", "DECIDE", "INFO", "ABOVE_REF", "BELOW_REF", "AT_REF"):
+    for name in ("MEETS", "MARGINAL", "GAP", "NOTYET", "DECIDE", "INFO", "ABOVE_REF", "BELOW_REF", "AT_REF", "MIN_BELOW_REF",
+                 "MIN_ABOVE_REF", "MIN_AT_REF"):
         assert getattr(C, name) == getattr(deckkit, name)
 
 

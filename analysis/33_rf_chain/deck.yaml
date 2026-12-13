@@ -35,9 +35,9 @@ slides:
   - - Items
     - 113 parts and 71 nets of the netlist, in 36 rows; every item is in one row or excluded.
   - - By method
-    - simulated 22, behavioural 4, calculated 5, datasheet 3, not evaluated 2.
+    - simulated 23, behavioural 4, calculated 4, datasheet 3, not evaluated 2.
   - - By status
-    - Gap 9, Above reference floor 4, Marginal 5, Not checked yet 2, At reference floor 1, Below reference floor 1, Meets 7, Information 7.
+    - Gap 10, Above reference floor 1, Below reference minimum 3, Marginal 4, Not checked yet 2, At reference floor 1, Above reference minimum 1, Meets 7, Information 7.
   - - Excluded
     - the PLL loop filter, charge pump, tune-line amplifier and PLL supply belong to the phase-noise analysis (28)
   - - Flagged
@@ -78,28 +78,28 @@ slides:
     - -6.17 dB; -6.36 dB (the highest assumed resistor inductance)
     - reference at least -6.05 dB
     - -0.31 dB
-    - Above reference floor
+    - Below reference minimum
   - - C8, C11, Net-(C11-Pad1) and 3 more
     - 'PLL input U1 with its DC block C11 and bypass C8: the available level at RFINA'
     - simulated
     - -3.3 dBm; -8.9 dBm (every part low, the local temperature, the VCO and PLL reflections at their worst phases, over the band)
     - -10.0 to 0.0 dBm
-    - 1.1 dBm
+    - 1.1 dB
     - Marginal
   - - C300, Net-(U12-RF-IN), Net-(U12-RF-OUT) and 2 more
     - 'TX pad U12 and DC block C300 into the PA: the PA input level'
     - behavioural
     - -6.8 dBm; 1.3 dBm (every part high, the cold ambient, the reflections at their worst phases)
     - at most 5.0 dBm
-    - 3.7 dBm
+    - 3.7 dB
     - Meets
   - - U14
-    - 'PA U14: its output at the typical TX level against its compression point at the lowest supply (behavioural)'
+    - 'PA U14: headroom from its output at the typical TX level to its 1 dB compression point at its supply (behavioural)'
     - behavioural
-    - 33.0 dBm; 27.4 dBm (the sheet's minimum compression point at the supply dip of the supply-noise analysis and the highest knee)
-    - reference at least 24.4 dBm
-    - 3.0 dBm
-    - Below reference floor
+    - 8.6 dB; 3.0 dB (the sheet's minimum compression point at the supply dip of the supply-noise analysis and the highest knee)
+    - reference at least 0.0 dB
+    - 3.0 dB
+    - Above reference minimum
   widths:
   - 1.7
   - 3.0
@@ -198,21 +198,21 @@ slides:
     - simulated
     - 23.6 dBm; 7.0 dBm (every part low, the local temperature, the VCO and PLL reflections at their worst phases, over the band)
     - at least 24.4 dBm
-    - -17.4 dBm
-    - Marginal
+    - -17.4 dB
+    - Gap
   - - Net-(U15-Pad1)
     - 'TX output route to U15: the second harmonic ceiling with no filter'
     - calculated
     - -42.1 dBc (the VCO's harmonic through the PA's roll-off ceiling)
     - at most -40.0 dBc
-    - 2.1 dBc
+    - 2.1 dB
     - Marginal
   - - Net-(U3-Pad2), U3
     - 'LO pad U3 after the coupled port: the LO against the load on the TX port through the coupler''s directivity'
     - simulated
     - -5.5 dBm; -11.4 dBm (an open TX port at its worst phase, typical parts)
     - at least -10.0 dBm
-    - -1.4 dBm
+    - -1.4 dB
     - Gap
   - - /LO, F1, F2
     - LO route from the pad to the balun with the two layer-change vias
@@ -226,7 +226,7 @@ slides:
     - simulated
     - -3.3 dBm; -23.3 dBm (every part low, the weak openEMS coupling, the local temperature, the reflections at their worst phases)
     - at least -10.0 dBm
-    - -13.3 dBm
+    - -13.3 dB
     - Gap
   widths:
   - 1.7
@@ -253,24 +253,24 @@ slides:
   - - C109, C110, Net-(U26-OUTN) and 3 more
     - 'LO DC blocks C109, C110 and the balanced LO routes into the mixer: the highest LO'
     - simulated
-    - -2.8 dBm; 12.1 dBm (every part high, the strong coupling, the cold ambient, the reflections at their worst phases)
+    - -2.8 dBm; 7.0 dBm (every part high, the strong coupling, the cold ambient, the reflections at their worst phases, the PA held at its 1 dB point)
     - at most 10.0 dBm
-    - -2.1 dBm
-    - Gap
+    - 3.0 dB
+    - Meets
   - - C48, C57, Net-(U11-RF_IN) and 3 more
     - 'RX antenna connectors with the LNA match C48, C57: the input return loss at the connector'
     - behavioural
-    - 10.9 dB; 3.4 dB (the LNA's poorest return loss at its worst phase, chain two, over the band)
+    - 10.9 dB; 3.2 dB (the LNA's poorest return loss at its worst phase, chain two, over the band)
     - reference at least 10.0 dB
-    - -6.6 dB
-    - Above reference floor
+    - -6.8 dB
+    - Below reference minimum
   - - U11, U16
-    - 'LNAs U11, U16: the TX leakage at the placeholder isolation against the absolute maximum input'
-    - calculated
-    - -15.6 dBm; -7.1 dBm (the highest TX power at the cold ambient)
+    - 'LNAs U11, U16: the TX leakage over the isolation placeholder''s range against the absolute maximum input'
+    - simulated
+    - -16.1 dBm; 2.5 dBm (the high corner's TX (the PA held at its 1 dB point) at the low end of the isolation placeholder)
     - at most 1.0 dBm
-    - 8.1 dBm
-    - Meets
+    - -1.5 dB
+    - Gap
   - - C49, C58, FB6 and 7 more
     - 'LNA supplies: beads FB6, FB8, inductors L2, L4 and C49, C58; the VCC pin'
     - simulated
@@ -341,11 +341,11 @@ slides:
     - 23.1 dB; 17.2 dB (every part low, the LNA's poorest match at its worst phases, over the band)
     - reference at least 22.8 dB
     - -5.6 dB
-    - Above reference floor
+    - Below reference minimum
   - - C111, C112, C113 and 9 more
     - Mixer RF DC blocks C111 to C114 and the balanced RF routes
     - simulated
-    - 23.1 dB; 23.4 dB (the balun legs loaded with the S3P's own reference instead of half the mixer's input)
+    - -0.42 dB; -1.00 dB (the DC block at its higher ESL and the mixer's poor return loss at either sign, the lowest of the four legs)
     - ''
     - ''
     - Information
@@ -461,14 +461,14 @@ slides:
     - a finding of the register (Sources line)
   - - U15
     - 'TX port U15: power into a matched load against the requirement'
-    - margin under 3 dB; uncertainty exceeds margin
+    - margin under 3 dB
     - a finding of the register (Sources line)
   widths:
   - 1.8
   - 3.6
   - 3.2
   - 4.0
-  sources: analysis/33_rf_chain/coverage.yaml; tools/coverage.py; the netlist export of kicad; R10, R1, R17, R19, R16, R9, R6, R6, R6, R14, R20, R24, R4, R13, P14, R11, R8, P30, P17, P14
+  sources: analysis/33_rf_chain/coverage.yaml; tools/coverage.py; the netlist export of kicad; R10, R1, R17, R19, R16, R9, R6, R6, R14, R4, R20, R24, R4, R13, P14, R11, R8, P30, P17, P14
   note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
 - layout: table
   title: What the survey flags (2 of 4)
@@ -492,13 +492,13 @@ slides:
     - 'LO balun U26: the LO at the mixer'
     - margin under 3 dB
     - a finding of the register (Sources line)
-  - - C109, C110, Net-(U26-OUTN) and 3 more
-    - 'LO DC blocks C109, C110 and the balanced LO routes into the mixer: the highest LO'
-    - margin under 3 dB
-    - a finding of the register (Sources line)
   - - C48, C57, Net-(U11-RF_IN) and 3 more
     - 'RX antenna connectors with the LNA match C48, C57: the input return loss at the connector'
     - no runnable model; worst case on the wrong side of the reference
+    - a finding of the register (Sources line)
+  - - U11, U16
+    - 'LNAs U11, U16: the TX leakage over the isolation placeholder''s range against the absolute maximum input'
+    - margin under 3 dB
     - a finding of the register (Sources line)
   - - C49, C58, FB6 and 7 more
     - 'LNA supplies: beads FB6, FB8, inductors L2, L4 and C49, C58; the VCC pin'
@@ -509,7 +509,7 @@ slides:
   - 3.6
   - 3.2
   - 4.0
-  sources: analysis/33_rf_chain/coverage.yaml; tools/coverage.py; the netlist export of kicad; R10, R1, R17, R19, R16, R9, R6, R6, R6, R14, R20, R24, R4, R13, P14, R11, R8, P30, P17, P14
+  sources: analysis/33_rf_chain/coverage.yaml; tools/coverage.py; the netlist export of kicad; R10, R1, R17, R19, R16, R9, R6, R6, R14, R4, R20, R24, R4, R13, P14, R11, R8, P30, P17, P14
   note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
 - layout: table
   title: What the survey flags (3 of 4)
@@ -550,7 +550,7 @@ slides:
   - 3.6
   - 3.2
   - 4.0
-  sources: analysis/33_rf_chain/coverage.yaml; tools/coverage.py; the netlist export of kicad; R10, R1, R17, R19, R16, R9, R6, R6, R6, R14, R20, R24, R4, R13, P14, R11, R8, P30, P17, P14
+  sources: analysis/33_rf_chain/coverage.yaml; tools/coverage.py; the netlist export of kicad; R10, R1, R17, R19, R16, R9, R6, R6, R14, R4, R20, R24, R4, R13, P14, R11, R8, P30, P17, P14
   note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
 - layout: table
   title: What the survey flags (4 of 4)
@@ -583,7 +583,7 @@ slides:
   - 3.6
   - 3.2
   - 4.0
-  sources: analysis/33_rf_chain/coverage.yaml; tools/coverage.py; the netlist export of kicad; R10, R1, R17, R19, R16, R9, R6, R6, R6, R14, R20, R24, R4, R13, P14, R11, R8, P30, P17, P14
+  sources: analysis/33_rf_chain/coverage.yaml; tools/coverage.py; the netlist export of kicad; R10, R1, R17, R19, R16, R9, R6, R6, R14, R4, R20, R24, R4, R13, P14, R11, R8, P30, P17, P14
   note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
 - layout: method
   title: How it was checked
@@ -1284,12 +1284,12 @@ slides:
   tag: Requirement 4
   rows:
   - - Finding
-    - The typical unit just reaches the requirement at 25 C; with every stage at its datasheet minimum it is 6.1 dB short, hot 9.0 dB, and with the splitter bound on top 17.4 dB.
+    - The typical unit is short of the requirement at 25 C (a margin of -0.8 dB); with every stage at its datasheet minimum it is 6.1 dB short, hot 9.0 dB, and with the splitter bound on top 17.4 dB.
   - - Why it matters
     - 'The radar''s range scales with TX power: a low or hot unit loses the range the requirement promised.'
   - - Result
-    - Typical 23.6 dBm (+-0.5 dB); minimum 18.3 dBm at 25 C, 16.1 at 70 C, 15.4 at 85 C local; with the splitter bound 7.8 dBm at 70 C and 7.0 dBm at 85 C local; maximum 30.2 dBm without the splitter bound,
-      at least 32.9 dBm with it (the PA at its typical 1 dB output point).
+    - Typical 23.6 dBm (+-0.35 dB, and up to 1.06 dB higher on the PA's table gain); minimum 18.3 dBm at 25 C, 16.1 at 70 C, 15.4 at 85 C local; with the splitter bound 7.8 dBm at 70 C and 7.0 dBm at 85
+      C local; maximum 30.2 dBm without the splitter bound, at least 32.9 dBm with it (the PA at its typical 1 dB output point).
   - - Limit
     - At least 24.4 dBm (the requirement; at the TX antenna port).
   - - Margin
@@ -1356,9 +1356,9 @@ slides:
   - - Limit
     - -10 to +10 dBm at the mixer's LO pins (mixer datasheet).
   - - Margin
-    - '-13.3 dB at the worst case (-23.3 dBm: minimums, splitter bound, 85 C local), -12.6 dB at 70 C; -4.1 dB with a matched splitter, 6.7 dB typical. At the maximums with the bound, 0 C, 12.1 dBm is a
-      linear figure 2.1 dB over the maximum, but the PA is 5.2 dB past its typical 1 dB point and compresses first (with the PA at its 1 dB output point the LO is 3.5 to 7.0 dBm); unsettled until the PA''s
-      saturated power or the bench gives it.'
+    - '-13.3 dB at the worst case (-23.3 dBm: minimums, splitter bound, 85 C local), -12.6 dB at 70 C; -4.1 dB with a matched splitter, 6.7 dB typical. At the maximums with the bound, 0 C, 7.0 dBm is 3.0
+      dB inside the maximum with the PA held at its 33 dBm 1 dB point (the linear network would give 12.1 dBm with the PA 5.2 dB past that point, which it cannot reach); the PA''s saturated power, unpublished,
+      could add up to the difference between the two.'
   - - How obtained
     - 'Method 3: Coupler, slide 28. Method 1: Stage table, slide 19.'
   - - Options
@@ -1385,7 +1385,7 @@ slides:
   - - Why it matters
     - 'TX power, LO drive and the PLL input all hang on the splitter: the bound decides whether the LO stays inside the mixer''s range.'
   - - Result
-    - 'TX arm -13.8 to +1.0 dB (matched -6.05); every extreme at once: LO at the mixer down to -23.3 dBm (up to 12.1 dBm, linear, but the PA compresses first), PLL input -8.9 to -1.4 dBm.'
+    - 'TX arm -13.8 to +1.0 dB (matched -6.05); every extreme at once: LO at the mixer down to -23.3 dBm (up to 7.0 dBm, with the PA held at its 1 dB point), PLL input -8.9 to -1.4 dBm.'
   - - Limit
     - Mixer LO -10 to +10 dBm; PLL input -10 to 0 dBm (their datasheets).
   - - Margin

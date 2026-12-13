@@ -397,10 +397,10 @@ checks:
     item: "TX power at the worst case"
     requirement: "tx power"
     title: "TX power {tx_typ} dBm typical, {tx_worst} dBm at the worst case"
-    finding: "The typical unit just reaches the requirement at 25 C; with every stage at its datasheet minimum it is {tx_margin_min25} dB short, hot {tx_margin_hot} dB, and with the splitter bound on top {tx_margin_worst} dB."
+    finding: "The typical unit is short of the requirement at 25 C (a margin of {tx_margin_typ} dB); with every stage at its datasheet minimum it is {tx_margin_min25} dB short, hot {tx_margin_hot} dB, and with the splitter bound on top {tx_margin_worst} dB."
     why: "The radar's range scales with TX power: a low or hot unit loses the range the requirement promised."
     result: {typ: tx_typ, worst: tx_worst_amb, worst_temp: tx_worst}
-    result_text: "Typical {tx_typ} dBm (+-{tx_unc} dB); minimum {tx_min25} dBm at 25 C, {tx_tol_low} at {t_hot} C, {tx_temp_low} at {tx_clamp} C local; with the splitter bound {tx_worst_amb} dBm at {t_hot} C and {tx_worst} dBm at {tx_clamp} C local; maximum {tx_tol_high} dBm without the splitter bound, at least {ov_tx_high} dBm with it (the PA at its typical 1 dB output point)."
+    result_text: "Typical {tx_typ} dBm (+-{tx_unc} dB, and up to {tx_unc_table} dB higher on the PA's table gain); minimum {tx_min25} dBm at 25 C, {tx_tol_low} at {t_hot} C, {tx_temp_low} at {tx_clamp} C local; with the splitter bound {tx_worst_amb} dBm at {t_hot} C and {tx_worst} dBm at {tx_clamp} C local; maximum {tx_tol_high} dBm without the splitter bound, at least {ov_tx_high} dBm with it (the PA at its typical 1 dB output point)."
     limit: {fact: tx_req, type: min, unit: dBm, kind: "the requirement", source: "at the TX antenna port"}
     margin:
       text: "{tx_margin_typ} dB typical, -{tx_margin_worst_amb} dB worst over the ambient, -{tx_margin_worst} dB with the local temperature (every extreme at once); -{tx_margin_hot} dB hot in the matched cascade; on the PA's table gain the typical would be {tx_table} dBm."

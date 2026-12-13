@@ -58,6 +58,7 @@ adcn = _load("cap_adc_numbers", ROOT / "analysis" / "11_board_1rx" / "adc_number
 dpath = _load("cap_data_path", ROOT / "analysis" / "11_board_1rx" / "data_path.py")      # rx1-02 data path
 
 C = lp.C_M_S
+SURVEY_JSON = ROOT / "analysis" / "33_rf_chain" / "sim" / "survey_cascade.json"   # the TX typical of record (ana-03 audit)
 FIR_LP_COE = HERE / "data" / "fir20.coe"      # firmware fir20.coe (low-pass), copy; see data/README.md
 FW_COMMIT = dpath.FW_COMMIT                    # cb7f097..., read-only checkout of davidmhunt/fmcw3-ckflight-fw
 HOST_COMMIT = "9cb3c7e8cc75de9ceffed1ef78a6ac3c04d1018e"   # ckflight/FMCW_RADAR_2v2, FMCW3_record.py
@@ -289,7 +290,10 @@ def analyse(ts: dict) -> dict:
     """All numbers of the brief for a target set (plain data; the figures are drawn from it)."""
     chirps = _chirp_set(ts)
     boards = {b: lp.analyse_board(b, ts) for b in ("2rx", "1rx")}
-    p_tx = boards["2rx"]["tx"]["used_dbm"]
+    # the range and e.i.r.p. arithmetic is at the requirement (REQ-04, the target set): what the requirement buys, not a unit's
+    # level; the typical of record (the survey cascade of analysis 33, ana-03 audit) is quoted beside it in the regulatory table
+    p_tx = tgt.value(ts, "tx_power_dbm")
+    p_tx_record = json.loads(SURVEY_JSON.read_text())["summary"]["tx_typ_5p8_dbm"]
     snr_det = lp.ASSUMED["snr_detect_db"][0]
     f_ref = lp.ASSUMED["f_ref_hz"][0]
     taps_hpf = lp.read_coe()
@@ -365,7 +369,7 @@ def analyse(ts: dict) -> dict:
                                                                           ESTIMATES["leak_phase_noise_dbm_hz"][0])))
     out["range_grid"] = grid
     # --- regulatory arithmetic (cited text is in docs and REGULATORY below; no verdict) ---
-    reg = {"tx_dbm": p_tx, "tx_mw": dbm_to_mw(p_tx), "target_tx_dbm": tgt.value(ts, "tx_power_dbm"),
+    reg = {"tx_dbm": p_tx_record, "tx_mw": dbm_to_mw(p_tx_record), "target_tx_dbm": tgt.value(ts, "tx_power_dbm"),
            "sweeps": {}}
     for key, c in chirps.items():
         reg["sweeps"][key] = dict(f0_hz=c["f0_hz"], f1_hz=c["f0_hz"] + c["bw_hz"], bw_hz=c["bw_hz"],
@@ -702,7 +706,8 @@ def write_outputs(d: dict, out: Path, ts: dict) -> list[Path]:
     _csv(out / "ism_band.csv", rr[0], rr[1:])
     files.append(out / "ism_band.csv")
     erow = [["quantity", "dbm", "mw", "source"],
-            ["TX power at the SMA, rf-01 typical", _r(reg["tx_dbm"], 2), _r(reg["tx_mw"], 1), "analysis/33_rf_chain level_plan"],
+            ["TX power at the SMA, typical of record at 5.8 GHz", _r(reg["tx_dbm"], 2), _r(reg["tx_mw"], 1),
+             "analysis/33_rf_chain sim/survey_cascade.json summary.tx_typ_5p8_dbm"],
             ["TX power, target set", reg["target_tx_dbm"], _r(dbm_to_mw(reg["target_tx_dbm"]), 1), "target set"]]
     for g, e in reg["eirp_dbm"].items():
         erow.append([f"e.i.r.p. at {g:g} dBi (TX power plus gain, no loss)", _r(e, 2), _r(dbm_to_mw(e), 1), "arithmetic"])

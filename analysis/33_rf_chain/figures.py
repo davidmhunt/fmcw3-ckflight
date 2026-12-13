@@ -556,7 +556,7 @@ def chart_system(marks, status, legend):
     arrow(3.15, y, 3.65, y, lvl("split_tx"), dx=0.15, dy=-0.5)     # labels under the arrows, clear of the status circles
     arrow(4.85, y, 5.6, y, lvl("dcblock_pa"), dy=-0.5)
     arrow(6.9, y, 7.8, y, lvl("pa"), dy=-0.5)
-    arrow(9.1, y, 10.8, y, f"{F['tx_typ']} +-{F['tx_unc']}; worst {F['tx_worst']}", dy=-0.5)
+    arrow(9.1, y, 10.8, y, f"{F['tx_typ']} +-{F['tx_unc']} (+{F['tx_unc_table']} table gain); worst {F['tx_worst']}", dy=-0.5)
     box("pll", 2.45, 4.25, 1.6, "PLL input", r("pll"))
     arrow(2.45, 5.52, 2.45, 4.63, f"{F['rfin_typ']} ({F['rfin_worst']} to {F['rfin_bound_high']})", dx=-1.25, dy=-0.2)
     ax.text(5.0, 4.95, "LO path, PA on", fontsize=10, weight="bold", color=NAVY)
@@ -577,7 +577,7 @@ def chart_system(marks, status, legend):
     arrow(5.4, y2, 6.0, y2)
     arrow(7.2, y2, 7.9, y2)
     arrow(9.3, y2, 10.8, y2, f"gain {F['rx_gain_typ']} dB, NF {F['rx_nf_typ']} dB", dy=-0.5)
-    arrow(6.25, 3.87, 8.3, 2.13, f"LO {F['lo_typ']} ({F['lo_worst']} to {F['lo_bound_high_cold']} linear)", dx=-0.2, dy=0.15)
+    arrow(6.25, 3.87, 8.3, 2.13, f"LO {F['lo_typ']} ({F['lo_worst']} to {F['lo_bound_high_cold']})", dx=-0.2, dy=0.15)
     for i, (n, text) in enumerate(legend):
         cx, cy = 0.15 + (i % 3) * 4.35, 0.85 - (i // 3) * 0.28
         ax.add_patch(Circle((cx + 0.1, cy), 0.1, color=STATUS_COL[status[n]]))
@@ -705,7 +705,12 @@ def survey_headlines():
     req, lo_min, rf_min = float(F["tx_req"]), float(F["lo_min"]), float(F["rfin_min"])
     put("tx_typ", s["tx_typ_5p8_dbm"], "summary.tx_typ_5p8_dbm (the PA's S-parameter file: the typical of record)", U_TX)
     put("tx_table", s["tx_table_gain_typ_5p8_dbm"], "summary.tx_table_gain_typ_5p8_dbm (the PA's table gain)", U_TX)
-    put("tx_unc_table", round(s["tx_table_gain_typ_5p8_dbm"] - s["tx_typ_5p8_dbm"], 2), "table-gain typical - typical of record", nd=2)
+    # the TX typical's uncertainty, one statement everywhere: +- the cascade's spread over the uncertain typicals (symmetric),
+    # and up to the table-gain difference higher (one-sided)
+    sp = R.J(sc)["tx_typ_spread"]
+    put("tx_unc", sp["symmetric_db"], "tx_typ_spread.symmetric_db (each uncertain typical moved over its range, half spreads in "
+        "quadrature)", nd=2)
+    put("tx_unc_table", sp["one_sided_up_db"], "tx_typ_spread.one_sided_up_db (the PA's table gain less its S-parameter file)", nd=2)
     put("tx_margin_typ", s["tx_typ_5p8_dbm"] - req, "tx_typ - tx_req", U_TX)
     put("tx_worst_amb", s["tx_low_min_dbm"], "summary.tx_low_min_dbm (every extreme, every phase, 70 C ambient)", U_TX)
     put("tx_worst", s["tx_low_local_min_dbm"], "summary.tx_low_local_min_dbm (the same at the 85 C local temperature)", U_TX)
@@ -718,16 +723,20 @@ def survey_headlines():
     put("lo_worst_amb_margin", s["lo_low_min_dbm"] - lo_min, "lo_worst_amb - lo_min", U_LO)
     put("lo_worst_margin", s["lo_low_local_min_dbm"] - lo_min, "lo_worst - lo_min", U_LO)
     put("lo_worst_verdict", verdict_words(s["lo_low_local_min_dbm"] - lo_min, U_LO), "lo_worst_margin against the LO-path uncertainty")
-    put("lo_bound_high_cold", s["lo_high_max_dbm"], "summary.lo_high_max_dbm (linear: every extreme high, 0 C, every phase)", U_LO)
-    past = s["pa_out_high_dbm"] - CORNERS["pa_p1db_dbm"]["typ"]
-    at_lo = s["lo_high_max_dbm"] - (s["pa_out_high_dbm"] - CORNERS["pa_p1db_dbm"]["lo"])
-    at_hi = s["lo_high_max_dbm"] - past
-    lin = f"{abs(s['lo_high_max_dbm'] - float(F['lo_max'])):.{decimals_for(U_LO)}f} dB over the maximum"
+    put("lo_bound_high_cold", s["lo_high_max_dbm"], "summary.lo_high_max_dbm (every extreme high, 0 C, every phase, the PA held at "
+        "its 1 dB point)", U_LO)
+    past = s["pa_past_p1db_high_db"]
+    mh = float(F["lo_max"]) - s["lo_high_max_dbm"]
+    side = f"{abs(mh):.{decimals_for(U_LO)}f} dB {'inside' if mh >= 0 else 'over'} the maximum"
     if past > 0:
-        put("lo_high_label", "linear, but the PA compresses first", "summary.pa_out_high_dbm against the PA's typical 1 dB point")
-        put("lo_high_words", f"a linear figure {lin}, but the PA is {past:.1f} dB past its typical 1 dB point and compresses first (with "
-            f"the PA at its 1 dB output point the LO is {at_lo:.1f} to {at_hi:.1f} dBm); unsettled until the PA's saturated power or the "
-            "bench gives it", "summary.lo_high_max_dbm and pa_out_high_dbm against the PA's 1 dB points (data/corners.yaml)")
+        put("lo_high_label", "with the PA held at its 1 dB point", "summary.pa_past_p1db_high_db > 0: the high corner's PA output capped")
+        put("lo_high_words", f"{side} with the PA held at its {s['pa_out_cap_dbm']:g} dBm 1 dB point (the linear network would give "
+            f"{s['lo_high_linear_max_dbm']:.1f} dBm with the PA {past:.1f} dB past that point, which it cannot reach); the PA's "
+            "saturated power, unpublished, could add up to the difference between the two",
+            "summary.lo_high_max_dbm, lo_high_linear_max_dbm, pa_out_cap_dbm, pa_past_p1db_high_db")
+    else:
+        put("lo_high_label", "with the PA linear", "summary.pa_past_p1db_high_db <= 0")
+        put("lo_high_words", side, "summary.lo_high_max_dbm against lo_max")
     put("rfin_typ", s["pll_typ_5p8_dbm"], "summary.pll_typ_5p8_dbm", U_LO)
     put("rfin_worst_amb", s["pll_low_min_dbm"], "summary.pll_low_min_dbm", U_LO)
     put("rfin_worst", s["pll_low_local_min_dbm"], "summary.pll_low_local_min_dbm", U_LO)
