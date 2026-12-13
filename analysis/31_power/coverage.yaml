@@ -114,8 +114,8 @@ rows:
     method: behavioural
     evaluation: survey_circuits.py
     result: {typ: {data: "sim/survey.json#rows.u17_loop.typ"}, worst: {data: "sim/survey.json#rows.u17_loop.worst"},
-             corner: "11.4 V, 0.95 MHz, 39.6 uH, least capacitance, steepest slope ramp"}
-    limit: {data: "sim/survey.json#pm_rule_deg", type: min, kind: "design rule (45 deg; the sheet gives none)"}
+             corner: "11.4 V, 0.95 MHz, 39.6 uH, least capacitance (assumed no-curve rule), steepest ramp"}
+    limit: {data: "sim/survey.json#pm_rule_deg", type: min, role: reference, kind: "design guidance (45 deg; the sheet gives none), not a limit"}
     uncertainty: {data: "sim/survey.json#rows.u17_loop.unc"}     # model form: Ridley's simplified model minus the averaged one
     unit: deg
     digits: 0
@@ -141,7 +141,7 @@ rows:
     kind: interface
     parts: [R32, R33]
     nets: ["Net-(U17-FB)"]
-    method: simulated
+    method: behavioural          # the switching board circuit with the behavioural LMR51420 (no vendor model)
     evaluation: survey_circuits.py
     result: {typ: {data: "sim/survey.json#rows.u17_startup.typ"}, worst: {data: "sim/survey.json#rows.u17_startup.worst"},
              corner: "clocks staggered, trace inductance"}
@@ -164,13 +164,12 @@ rows:
     digits: 2
 
   - id: caps_1v0
-    what: "1V0 output capacitors (C76, C78 and the FPGA's): the load step plus ripple against the band left to VCCINT"
+    what: "1V0 output capacitors: load step plus ripple against the band left to VCCINT; worst corner unstable (oscillates)"
     kind: part
     parts: [{class: "C", on_net: "/1V0", value: "(?!DNP$).*"}]
     method: behavioural
     evaluation: survey_circuits.py
-    result: {typ: {data: "sim/survey.json#rows.caps_1v0.typ"}, worst: {data: "sim/survey.json#rows.caps_1v0.worst"},
-             corner: "least capacitance, weakest loop, half the switching ripple added"}
+    result: {typ: {data: "sim/survey.json#rows.caps_1v0.typ"}}   # worst: sim/survey.json#rows.caps_1v0.worst_text (unstable)
     limit: {data: "sim/survey.json#rows.caps_1v0.lim", type: max, kind: "the VCCINT band left after the DC worst case"}
     unit: mV
     digits: 1
@@ -200,7 +199,7 @@ rows:
     evaluation: survey_circuits.py
     result: {typ: {data: "sim/survey.json#rows.u18_loop.typ"}, worst: {data: "sim/survey.json#rows.u18_loop.worst"},
              corner: "11.4 V, 0.95 MHz, 39.6 uH, least capacitance, steepest slope ramp"}
-    limit: {data: "sim/survey.json#pm_rule_deg", type: min, kind: "design rule (45 deg; the sheet gives none)"}
+    limit: {data: "sim/survey.json#pm_rule_deg", type: min, role: reference, kind: "design guidance (45 deg; the sheet gives none), not a limit"}
     uncertainty: {data: "sim/survey.json#rows.u18_loop.unc"}     # model form: Ridley's simplified model minus the averaged one
     unit: deg
     digits: 0
@@ -225,7 +224,7 @@ rows:
     kind: interface
     parts: [R34, R35]
     nets: ["Net-(U18-FB)"]
-    method: simulated
+    method: behavioural
     evaluation: survey_circuits.py
     result: {typ: {data: "sim/survey.json#rows.u18_startup.typ"}, worst: {data: "sim/survey.json#rows.u18_startup.worst"},
              corner: "clocks staggered, trace inductance"}
@@ -253,11 +252,11 @@ rows:
     evaluation: survey_circuits.py
     result: {typ: {data: "sim/survey.json#rows.caps_3v8.typ"}, worst: {data: "sim/survey.json#rows.caps_3v8.worst"},
              corner: "least capacitance, weakest loop, half the switching ripple added"}
-    limit: {data: "sim/survey.json#rows.caps_3v8.lim", type: max, kind: "the least headroom of the regulators on 3V8"}
     unit: mV
     digits: 1
     finding: P10
-    deep_dive: buck_loop.py      # the dip follows the loop (u18_loop); the limit is the headroom of P10
+    deep_dive: buck_loop.py      # the dip follows the loop (u18_loop)
+    note: "no limit is left to judge the dip against: the least headroom on 3V8 (U24) is already negative at the worst case (sim/survey.json#rows.caps_3v8.lim, P10); at U24's typical headroom the dip leaves sim/survey.json#rows.caps_3v8.left_at_typ_mv"
 
   - id: rail_3v8
     what: "3V8 rail: the worst supply pin against its recommended range"
@@ -281,7 +280,7 @@ rows:
     evaluation: survey_circuits.py
     result: {typ: {data: "sim/survey.json#rows.u19_loop.typ"}, worst: {data: "sim/survey.json#rows.u19_loop.worst"},
              corner: "11.4 V, 0.95 MHz, 39.6 uH, least capacitance, steepest slope ramp"}
-    limit: {data: "sim/survey.json#pm_rule_deg", type: min, kind: "design rule (45 deg; the sheet gives none)"}
+    limit: {data: "sim/survey.json#pm_rule_deg", type: min, role: reference, kind: "design guidance (45 deg; the sheet gives none), not a limit"}
     uncertainty: {data: "sim/survey.json#rows.u19_loop.unc"}     # model form: Ridley's simplified model minus the averaged one
     unit: deg
     digits: 0
@@ -306,7 +305,7 @@ rows:
     kind: interface
     parts: [R36, R37]
     nets: ["Net-(U19-FB)"]
-    method: simulated
+    method: behavioural
     evaluation: survey_circuits.py
     result: {typ: {data: "sim/survey.json#rows.u19_startup.typ"}, worst: {data: "sim/survey.json#rows.u19_startup.worst"},
              corner: "clocks staggered, trace inductance"}
@@ -336,11 +335,11 @@ rows:
     evaluation: survey_circuits.py
     result: {typ: {data: "sim/survey.json#rows.caps_5v6.typ"}, worst: {data: "sim/survey.json#rows.caps_5v6.worst"},
              corner: "least capacitance, weakest loop, half the switching ripple added"}
-    limit: {data: "sim/survey.json#rows.caps_5v6.lim", type: max, kind: "U22's headroom at its maximum load"}
     unit: mV
     digits: 1
-    finding: P19
-    deep_dive: buck_loop.py      # the dip follows the loop (u19_loop); the limit is U22's headroom (P10)
+    finding: P10
+    deep_dive: buck_loop.py      # the dip follows the loop (u19_loop); the PA's own step is P19
+    note: "no limit is left to judge the dip against: U22's headroom is already negative at the worst case (sim/survey.json#rows.caps_5v6.lim, P10); at U22's typical headroom the dip leaves sim/survey.json#rows.caps_5v6.left_at_typ_mv"
 
   - id: rail_5v6
     what: "5V6 rail: U22's input against its operating range"
@@ -372,16 +371,12 @@ rows:
     finding: P10
 
   - id: caps_5v
-    what: "5V output capacitor C100 with U22: phase margin of the LD39200 loop (ceramic, low ESR)"
+    what: "5V output capacitor C100 with U22: stability of the LD39200 loop with a ceramic (low ESR)"
     kind: part
     parts: [{class: "C", on_net: "/5V", ref: "(?!C96$).*", value: "(?!DNP$).*"}]
-    method: behavioural
+    method: not evaluated
     evaluation: survey_circuits.py
-    result: {typ: {data: "sim/survey.json#rows.u22_loop.typ"}, worst: {data: "sim/survey.json#rows.u22_loop.worst"},
-             corner: "least ESR (ceramic and plane)"}
-    limit: {data: "sim/survey.json#pm_rule_deg", type: min, kind: "design rule (45 deg)"}
-    unit: deg
-    digits: 0
+    reason: &ld39200 "not shown: the behavioural LD39200 loop fitted to Figure 20 scores ST's own stable case (10 uF ceramic, 5 mohm; p1, Figure 27) at 0.7 deg (sim/survey_fit.json ld39200.pm_check20_deg), so it cannot decide pass or fail for the board's ceramics; ST's model or an FAE answer, or a bench load step, settles it"
     finding: P36
 
   - id: u22_adj
@@ -389,12 +384,10 @@ rows:
     kind: interface
     parts: [R43, R44, C96]
     nets: ["Net-(U22-ADJ)"]
-    method: behavioural
+    method: not evaluated
     evaluation: survey_circuits.py
-    result: {typ: {data: "sim/survey.json#rows.u22_step.typ"}, worst: {data: "sim/survey.json#rows.u22_step.worst"},
-             corner: "lowest input, weakest loop"}
-    unit: mV
-    digits: 0
+    reason: &ldstep "the load step comes from the same fitted LD39200 loop that cannot decide its own sheet's stable case (P36), so its ringing is no prediction; the set point the divider makes is the rail row"
+    finding: P36
 
   - id: rail_5v
     what: "5V rail (with the bead branches it feeds): the worst supply pin against its recommended range"
@@ -423,17 +416,12 @@ rows:
     digits: 3
 
   - id: caps_1v8
-    what: "1V8 output capacitors (C101 and the FPGA's) with U23: phase margin of the LD39200 loop"
+    what: "1V8 output capacitors (C101 and the FPGA's) with U23: stability of the LD39200 loop (the capacitance is also above the 22 uF of Figure 20)"
     kind: part
     parts: [{class: "C", on_net: "/1V8", ref: "(?!C97$).*", value: "(?!DNP$).*"}]
-    method: behavioural
+    method: not evaluated
     evaluation: survey_circuits.py
-    result: {typ: {data: "sim/survey.json#rows.u23_loop.typ"}, worst: {data: "sim/survey.json#rows.u23_loop.worst"},
-             corner: "least ESR"}
-    limit: {data: "sim/survey.json#pm_rule_deg", type: min, kind: "design rule (45 deg)"}
-    unit: deg
-    digits: 0
-    out_of_range: "the output capacitance is above the 22 uF of the sheet's stability plot (Figure 20)"
+    reason: *ld39200
     finding: P36                 # ST's model, an FAE statement or a bench load step settles it
 
   - id: u23_adj
@@ -441,12 +429,10 @@ rows:
     kind: interface
     parts: [R45, R46, C97]
     nets: ["Net-(U23-ADJ)"]
-    method: behavioural
+    method: not evaluated
     evaluation: survey_circuits.py
-    result: {typ: {data: "sim/survey.json#rows.u23_step.typ"}, worst: {data: "sim/survey.json#rows.u23_step.worst"},
-             corner: "lowest input, weakest loop"}
-    unit: mV
-    digits: 0
+    reason: *ldstep
+    finding: P36
 
   - id: rail_1v8
     what: "1V8 rail: the worst supply pin (VCCAUX) against its recommended range"
@@ -476,16 +462,12 @@ rows:
     finding: P10
 
   - id: caps_3v3a
-    what: "3V3A output capacitors (C102 and the PLL, amplifier and TX parts') with U24: phase margin of the LD39200 loop"
+    what: "3V3A output capacitors (C102 and the PLL, amplifier and TX parts') with U24: stability of the LD39200 loop"
     kind: part
     parts: [{class: "C", on_net: "/3V3A", ref: "(?!C99$).*", value: "(?!DNP$).*"}]
-    method: behavioural
+    method: not evaluated
     evaluation: survey_circuits.py
-    result: {typ: {data: "sim/survey.json#rows.u24_loop.typ"}, worst: {data: "sim/survey.json#rows.u24_loop.worst"},
-             corner: "least ESR"}
-    limit: {data: "sim/survey.json#pm_rule_deg", type: min, kind: "design rule (45 deg)"}
-    unit: deg
-    digits: 0
+    reason: *ld39200
     finding: P36
 
   - id: u24_adj
@@ -493,12 +475,10 @@ rows:
     kind: interface
     parts: [R47, R48, C99]
     nets: ["Net-(U24-ADJ)"]
-    method: behavioural
+    method: not evaluated
     evaluation: survey_circuits.py
-    result: {typ: {data: "sim/survey.json#rows.u24_step.typ"}, worst: {data: "sim/survey.json#rows.u24_step.worst"},
-             corner: "lowest input, weakest loop"}
-    unit: mV
-    digits: 0
+    reason: *ldstep
+    finding: P36
 
   - id: rail_3v3a
     what: "3V3A rail: the worst supply pin (ADF4158 AVDD) against its recommended range"
@@ -528,17 +508,12 @@ rows:
     finding: P10                 # -7 mV with the sheet's 250 mV at every load; +158 mV on the typical curve (sim/survey.json#rows.u25_headroom.margin_curve_mv)
 
   - id: caps_3v3d
-    what: "3V3D capacitors (C106 and every digital part's) with U25: phase margin of the LD39200 loop"
+    what: "3V3D capacitors (C106 and every digital part's) with U25: stability of the LD39200 loop (the capacitance is also above the 22 uF of Figure 20)"
     kind: part
     parts: [{class: "C", on_net: "/3V3D", value: "(?!DNP$).*"}]
-    method: behavioural
+    method: not evaluated
     evaluation: survey_circuits.py
-    result: {typ: {data: "sim/survey.json#rows.u25_loop.typ"}, worst: {data: "sim/survey.json#rows.u25_loop.worst"},
-             corner: "least ESR"}
-    limit: {data: "sim/survey.json#pm_rule_deg", type: min, kind: "design rule (45 deg)"}
-    unit: deg
-    digits: 0
-    out_of_range: "the output capacitance is above the 22 uF of the sheet's stability plot (Figure 20)"
+    reason: *ld39200
     finding: P36
 
   - id: rail_3v3d
@@ -569,17 +544,19 @@ rows:
     finding: P10
 
   - id: caps_3v0
-    what: "3V0 output capacitor C93 with U20: phase margin of the LP5907 loop"
+    what: "3V0 output capacitor C93 with U20: derated capacitance against the LP5907 window (worse than the loop)"
     kind: part
     parts: [{class: "C", on_net: "/3V0", value: "(?!DNP$).*"}]
-    method: behavioural
-    evaluation: survey_circuits.py
-    result: {typ: {data: "sim/survey.json#rows.u20_loop.typ"}, worst: {data: "sim/survey.json#rows.u20_loop.worst"},
-             corner: "least capacitance"}
-    limit: {data: "sim/survey.json#pm_rule_deg", type: min, kind: "design rule (45 deg)"}
-    unit: deg
-    digits: 0
+    method: calculated
+    evaluation: regulators.py
+    result: {typ: {data: "sim/survey.json#rows.u20_cap.typ"}, worst: {data: "sim/survey.json#rows.u20_cap.worst"},
+             corner: "the end of the derated range nearer the window's edge (here the maximum: cold, high tolerance)"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.u20_cap.lo"}, hi: {data: "sim/survey.json#rows.u20_cap.hi"},
+            kind: "the sheet's stable output-capacitance range (ti-lp5907-datasheet p6)"}
+    unit: uF
+    digits: 2
     finding: P6
+    note: "phase margin of the behavioural loop (survey_circuits.py) sim/survey.json#rows.u20_loop.typ / .worst deg, above the 45 deg reference; it rests on an assumed margin at the sheet's least COUT"
 
   - id: rail_3v0
     what: "3V0 rail (with the bead branches of the RF parts): the worst supply pin against its recommended range"
@@ -609,17 +586,19 @@ rows:
     finding: P10
 
   - id: caps_adc_3v0
-    what: "Converter 3V0 capacitors (C222, C249, C24, C27, C223, C224) with U39: phase margin of the LP5907 loop"
+    what: "Converter 3V0 capacitors with U39: derated capacitance against the LP5907 window (worse than the loop)"
     kind: part
     parts: [{class: "C", on_net: "/fpga/adc/3V0", value: "(?!DNP$).*"}]
-    method: behavioural
-    evaluation: survey_circuits.py
-    result: {typ: {data: "sim/survey.json#rows.u39_loop.typ"}, worst: {data: "sim/survey.json#rows.u39_loop.worst"},
-             corner: "least capacitance"}
-    limit: {data: "sim/survey.json#pm_rule_deg", type: min, kind: "design rule (45 deg)"}
-    unit: deg
-    digits: 0
-    finding: P11
+    method: calculated
+    evaluation: regulators.py
+    result: {typ: {data: "sim/survey.json#rows.u39_cap.typ"}, worst: {data: "sim/survey.json#rows.u39_cap.worst"},
+             corner: "least capacitance, resting on the assumed rule for capacitors with no DC-bias curve (none of these has one)"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.u39_cap.lo"}, hi: {data: "sim/survey.json#rows.u39_cap.hi"},
+            kind: "the sheet's stable output-capacitance range (ti-lp5907-datasheet p6)"}
+    unit: uF
+    digits: 2
+    finding: P11                 # the verdict rests on the assumed no-curve rule: a DC-bias curve of the parts confirms it
+    note: "phase margin of the behavioural loop sim/survey.json#rows.u39_loop.typ / .worst deg, above the 45 deg reference"
 
   - id: rail_adc_3v0
     what: "Converter 3V0 rail: U8's VDD against its recommended range"
@@ -648,17 +627,19 @@ rows:
     finding: P10                 # +34 mV with the sheet's 600 mV maximum dropout; +509 mV on the typical figure
 
   - id: caps_10v
-    what: "10V capacitors C98 and C21 with U21: phase margin of the TPS7A4901 loop"
+    what: "10V capacitors C98, C21 with U21: derated capacitance against the TPS7A4901 window (worse than the loop)"
     kind: part
     parts: [{class: "C", on_net: "/10V", ref: "(?!C309$).*", value: "(?!DNP$).*"}]
-    method: behavioural
-    evaluation: survey_circuits.py
-    result: {typ: {data: "sim/survey.json#rows.u21_loop.typ"}, worst: {data: "sim/survey.json#rows.u21_loop.worst"},
-             corner: "least capacitance"}
-    limit: {data: "sim/survey.json#pm_rule_deg", type: min, kind: "design rule (45 deg)"}
-    unit: deg
-    digits: 0
+    method: calculated
+    evaluation: regulators.py
+    result: {typ: {data: "sim/survey.json#rows.u21_cap.typ"}, worst: {data: "sim/survey.json#rows.u21_cap.worst"},
+             corner: "least capacitance (10 V of DC bias, hot, low tolerance; the 100 nF part by the assumed no-curve rule)"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.u21_cap.lo"}, hi: {data: "sim/survey.json#rows.u21_cap.hi"},
+            kind: "the sheet's stable output-capacitance range (ti-tps7a49-datasheet p5)"}
+    unit: uF
+    digits: 2
     finding: P11
+    note: "phase margin of the behavioural loop sim/survey.json#rows.u21_loop.typ / .worst deg (an assumed 45 deg at the sheet's least COUT)"
 
   - id: u21_feedback
     what: "U21 divider R306, R307 and feed-forward C309: the output step for the load step of 10V"
@@ -778,6 +759,7 @@ rows:
     limit: {data: "sim/survey.json#rows.tj_u14.lim", type: max, kind: "maximum junction temperature"}
     unit: C
     digits: 0
+    out_of_range: "typical and worst are above the thermal model's 175 C range: the row carries the range's edge, the verdict holds and the number is no prediction; the quantity it stands behind is the cooling the PA needs, sim/survey.json#rows.tj_u14.h_required_wm2k W/m2K against the still-air sim/survey.json#rows.tj_u14.h_still_air_wm2k"
     finding: T1
     note: "its supply pins (5V via FB4) are inside their range: sim/survey.json#rows.pin_u14"
 

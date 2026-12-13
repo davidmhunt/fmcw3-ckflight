@@ -21,9 +21,9 @@
   },
   {
    "parameter": "Buck output capacitance",
-   "range": "derated sum of the net's capacitors: min (parts with a DC-bias curve only, hot, low tolerance) / typ / max",
-   "source": "bucks.json output_ripple",
-   "used_in": "buck loops and load steps (worst at the minimum)"
+   "range": "derated sum of every capacitor on the net: min (each part's DC-bias curve, or the assumed no-curve rule below for a part with none; hot, low tolerance) / typ / max",
+   "source": "bucks.json output_ripple (bucks.keep_min)",
+   "used_in": "buck loops and load steps (worst at the minimum: the U17 worst phase margin rests on the assumed rule)"
   },
   {
    "parameter": "LMR51420 slope ramp (placeholder)",
@@ -65,7 +65,7 @@
    "parameter": "Capacitor with no DC-bias curve",
    "range": "loses up to twice the CL21A106 curve's loss at the same fraction of its rated voltage, at most 80 %; typical nominal",
    "source": "assumed (bucks.keep_min = analysis/32 seqdata.CAP_BIAS_RULE); samsung-cl21a106kaynnne-sheet",
-   "used_in": "every minimum capacitance: buck loops, 12 V input, regulator stability"
+   "used_in": "every minimum capacitance: buck loops, 12 V input, regulator stability; the verdicts that rest on it: U39's minimum output capacitance (Meets only under the rule) and U17's worst phase margin"
   },
   {
    "parameter": "Enclosure or forced air (placeholder)",
@@ -78,6 +78,12 @@
    "range": "typical and maximum per rail (QPA9501 at its 22 dBm floor: placeholder, P12)",
    "source": "loads.json, regulators.json",
    "used_in": "loops, load steps, headroom"
+  },
+  {
+   "parameter": "Board dissipation (thermal worst case)",
+   "range": "7.2 W typical, 12.6 W worst: the worst stacks every maximum at once (every load at its maximum, the PA at 650 mA, the FPGA static at twice the typical process and its dynamic power four times the report, the regulators at the highest input), an envelope rather than a likely board; the step from typical: FPGA +1.55 W, regulators +1.50 W, PA +0.86 W, rest +0.80 W, bucks +0.59 W, ADC +0.13 W",
+   "source": "thermal.json powers (loads.py, vccint.py, regulators.py)",
+   "used_in": "junction and local temperatures"
   },
   {
    "parameter": "12 V trace inductance (placeholder)",
@@ -115,6 +121,7 @@
    "family": "LP5907",
    "imax": 0.2,
    "margin_curve": null,
+   "margin_typ": 0.5585561497326204,
    "margin_worst": 0.29907994089988366,
    "need_worst": 3.31,
    "vdo_v": 0.25,
@@ -126,6 +133,7 @@
    "family": "TPS7A49",
    "imax": 0.002359,
    "margin_curve": 0.5094778529204174,
+   "margin_typ": 1.5945000000000003,
    "margin_worst": 0.034477852920417384,
    "need_worst": 11.34315014707958,
    "vdo_v": 0.6,
@@ -137,6 +145,7 @@
    "family": "LD39200",
    "imax": 0.95775,
    "margin_curve": -0.10896064934841125,
+   "margin_typ": 0.4650000000000005,
    "margin_worst": -0.27396064934841124,
    "need_worst": 5.567923424549875,
    "vdo_v": 0.25,
@@ -148,6 +157,7 @@
    "family": "LD39200",
    "imax": 0.288028,
    "margin_curve": 1.5839984001057732,
+   "margin_typ": 1.839331550802139,
    "margin_worst": 1.4189984001057732,
    "need_worst": 2.1900815407941105,
    "vdo_v": 0.25,
@@ -159,6 +169,7 @@
    "family": "LD39200",
    "imax": 0.049752000000000005,
    "margin_curve": -0.011282287114728493,
+   "margin_typ": 0.34022281639928686,
    "margin_worst": -0.1762822871147285,
    "need_worst": 3.785362228014612,
    "vdo_v": 0.25,
@@ -170,6 +181,7 @@
    "family": "LD39200",
    "imax": 0.538398,
    "margin_curve": 0.15807994089988403,
+   "margin_typ": 0.37855614973262053,
    "margin_worst": -0.0069200591001159495,
    "need_worst": 3.6159999999999997,
    "vdo_v": 0.25,
@@ -181,6 +193,7 @@
    "family": "LP5907",
    "imax": 0.095204,
    "margin_curve": null,
+   "margin_typ": 0.5585561497326204,
    "margin_worst": 0.29907994089988366,
    "need_worst": 3.31,
    "vdo_v": 0.25,
@@ -221,15 +234,20 @@
     3371.191650390625
    ],
    "typ": 33.863546,
-   "worst": 3371.229321
+   "worst": null,
+   "worst_sim_mv": 3371.229321,
+   "worst_text": "unstable (oscillates)"
   },
   "caps_3v8": {
+   "head_typ_mv": 340.222816,
    "inductor_ripple_a": [
     0.0725699961185,
     0.0724445283413,
     0.072523266077
    ],
+   "left_at_typ_mv": 103.004558,
    "lim": -176.282287,
+   "lim_ref": "U24",
    "lim_text": "the least LDO headroom on 3V8",
    "ripple_pp_mv": [
     0.24437904357900003,
@@ -244,12 +262,15 @@
    "worst": 237.218259
   },
   "caps_5v6": {
+   "head_typ_mv": 465.0,
    "inductor_ripple_a": [
     0.0818966627121,
     0.0819494128227,
     0.0818562507629
    ],
+   "left_at_typ_mv": 204.21347,
    "lim": -273.960649,
+   "lim_ref": "U22",
    "lim_text": "U22's headroom",
    "ripple_pp_mv": [
     0.470638275146,
@@ -789,19 +810,134 @@
    "worst": 105.019569
   },
   "tj_u14": {
+   "h_required_wm2k": 669.5,
+   "h_still_air_wm2k": 17.75,
    "lim": 170.0,
-   "typ": 183.6,
-   "worst": 281.1
+   "model_range_c": 175.0,
+   "typ": 175.0,
+   "typ_above_range": true,
+   "worst": 175.0,
+   "worst_above_range": true
+  },
+  "tj_u17": {
+   "h_required_wm2k": 21.9,
+   "h_still_air_wm2k": 17.75,
+   "lim": 150.0,
+   "model_range_c": 175.0,
+   "typ": 121.6,
+   "typ_above_range": false,
+   "worst": 164.3,
+   "worst_above_range": false
+  },
+  "tj_u18": {
+   "h_required_wm2k": 25.4,
+   "h_still_air_wm2k": 17.75,
+   "lim": 150.0,
+   "model_range_c": 175.0,
+   "typ": 122.6,
+   "typ_above_range": false,
+   "worst": 172.5,
+   "worst_above_range": false
+  },
+  "tj_u19": {
+   "h_required_wm2k": 25.4,
+   "h_still_air_wm2k": 17.75,
+   "lim": 150.0,
+   "model_range_c": 175.0,
+   "typ": 128.0,
+   "typ_above_range": false,
+   "worst": 172.8,
+   "worst_above_range": false
+  },
+  "tj_u20": {
+   "h_required_wm2k": 46.2,
+   "h_still_air_wm2k": 17.75,
+   "lim": 125.0,
+   "model_range_c": 175.0,
+   "typ": 127.7,
+   "typ_above_range": false,
+   "worst": 173.0,
+   "worst_above_range": false
+  },
+  "tj_u21": {
+   "h_required_wm2k": 29.6,
+   "h_still_air_wm2k": 17.75,
+   "lim": 125.0,
+   "model_range_c": 175.0,
+   "typ": 118.5,
+   "typ_above_range": false,
+   "worst": 155.3,
+   "worst_above_range": false
+  },
+  "tj_u22": {
+   "h_required_wm2k": 53.0,
+   "h_still_air_wm2k": 17.75,
+   "lim": 125.0,
+   "model_range_c": 175.0,
+   "typ": 123.9,
+   "typ_above_range": false,
+   "worst": 175.0,
+   "worst_above_range": true
+  },
+  "tj_u23": {
+   "h_required_wm2k": 40.0,
+   "h_still_air_wm2k": 17.75,
+   "lim": 125.0,
+   "model_range_c": 175.0,
+   "typ": 119.6,
+   "typ_above_range": false,
+   "worst": 168.3,
+   "worst_above_range": false
+  },
+  "tj_u24": {
+   "h_required_wm2k": 27.9,
+   "h_still_air_wm2k": 17.75,
+   "lim": 125.0,
+   "model_range_c": 175.0,
+   "typ": 117.9,
+   "typ_above_range": false,
+   "worst": 152.2,
+   "worst_above_range": false
+  },
+  "tj_u25": {
+   "h_required_wm2k": 38.8,
+   "h_still_air_wm2k": 17.75,
+   "lim": 125.0,
+   "model_range_c": 175.0,
+   "typ": 118.4,
+   "typ_above_range": false,
+   "worst": 167.8,
+   "worst_above_range": false
   },
   "tj_u30": {
+   "h_required_wm2k": 248.2,
+   "h_still_air_wm2k": 17.75,
    "lim": 100.0,
+   "model_range_c": 175.0,
    "typ": 121.8,
-   "worst": 176.9
+   "typ_above_range": false,
+   "worst": 175.0,
+   "worst_above_range": true
+  },
+  "tj_u39": {
+   "h_required_wm2k": 35.8,
+   "h_still_air_wm2k": 17.75,
+   "lim": 125.0,
+   "model_range_c": 175.0,
+   "typ": 123.2,
+   "typ_above_range": false,
+   "worst": 163.6,
+   "worst_above_range": false
   },
   "tj_u8": {
+   "h_required_wm2k": 28.9,
+   "h_still_air_wm2k": 17.75,
    "lim": 125.0,
+   "model_range_c": 175.0,
    "typ": 119.3,
-   "worst": 153.9
+   "typ_above_range": false,
+   "worst": 153.9,
+   "worst_above_range": false
   },
   "u17_loop": {
    "analytic_agreement_deg": 0.012803,
@@ -865,6 +1001,15 @@
    "t90_ms": 0.905873,
    "typ": 5.610954,
    "worst": 5.610999
+  },
+  "u20_cap": {
+   "c_max": 9.680792,
+   "c_min": 5.42079,
+   "hi": 10.0,
+   "lo": 0.7,
+   "rests_on_assumed_rule": false,
+   "typ": 7.37,
+   "worst": 9.680792
   },
   "u20_headroom": {
    "lim": 3.31,
@@ -938,6 +1083,15 @@
    "v_out_typ": 2.973945,
    "worst": 5.796432
   },
+  "u21_cap": {
+   "c_max": 3.411996,
+   "c_min": 1.477498,
+   "hi": 10.0,
+   "lo": 2.2,
+   "rests_on_assumed_rule": true,
+   "typ": 2.3455,
+   "worst": 1.477498
+  },
   "u21_headroom": {
    "lim": 11.34315,
    "margin_curve_mv": 509.477853,
@@ -999,6 +1153,15 @@
    "v_out_min_input": 10.068408,
    "v_out_typ": 10.068819,
    "worst": 0.414848
+  },
+  "u22_cap": {
+   "c_max": 6.934773,
+   "c_min": 3.435024,
+   "hi": 22.0,
+   "lo": 1.0,
+   "rests_on_assumed_rule": false,
+   "typ": 4.97,
+   "worst": 3.435024
   },
   "u22_headroom": {
    "lim": 5.567923,
@@ -1072,6 +1235,15 @@
    "v_out_typ": 4.9985,
    "worst": 511.451721
   },
+  "u23_cap": {
+   "c_max": 90.815343,
+   "c_min": 16.609434,
+   "hi": 22.0,
+   "lo": 1.0,
+   "rests_on_assumed_rule": true,
+   "typ": 67.205668,
+   "worst": 90.815343
+  },
   "u23_headroom": {
    "lim": 2.190082,
    "margin_curve_mv": 1583.9984,
@@ -1134,6 +1306,15 @@
    "v_out_typ": 1.833674,
    "worst": 61.687946
   },
+  "u24_cap": {
+   "c_max": 9.830094,
+   "c_min": 4.977222,
+   "hi": 22.0,
+   "lo": 1.0,
+   "rests_on_assumed_rule": true,
+   "typ": 7.303353,
+   "worst": 4.977222
+  },
   "u24_headroom": {
    "lim": 3.785362,
    "margin_curve_mv": -11.282287,
@@ -1195,6 +1376,15 @@
    "v_out_min_input": 3.339158,
    "v_out_typ": 3.33233,
    "worst": 22.879601
+  },
+  "u25_cap": {
+   "c_max": 93.717686,
+   "c_min": 13.867274,
+   "hi": 22.0,
+   "lo": 1.0,
+   "rests_on_assumed_rule": true,
+   "typ": 69.52,
+   "worst": 93.717686
   },
   "u25_headroom": {
    "lim": 3.616,
@@ -1267,6 +1457,15 @@
    "v_out_min_input": 3.512778,
    "v_out_typ": 3.29901,
    "worst": 339.663744
+  },
+  "u39_cap": {
+   "c_max": 3.036,
+   "c_min": 1.366718,
+   "hi": 10.0,
+   "lo": 0.7,
+   "rests_on_assumed_rule": true,
+   "typ": 2.4,
+   "worst": 1.366718
   },
   "u39_headroom": {
    "lim": 3.31,

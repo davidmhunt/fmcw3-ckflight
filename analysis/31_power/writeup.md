@@ -80,12 +80,16 @@ Every flagged row has a deep dive or a finding that names what settles it. They 
   Options evaluated in the model and not applied (typical / worst, averaged model): the sheet's inductor, {{fact:opt_ind}};
   a feed-forward capacitor across the top divider resistor with 33 uH kept (the sheet names none for this part),
   {{fact:opt_cff}}; both, {{fact:opt_both}}. A bench load step or Bode measurement settles it; the choice is yours (P18).
-- **Regulator stability** (caps_5v, caps_1v8, caps_3v3a, caps_3v3d, caps_10v, u21_nr). The LD39200 loop fitted to Figure 20
-  at the assumed test condition gives {{fact:ld_pm}} deg with the board's ceramics: at the edge of ST's stable area, not
-  shown either way (P36; ST's model, an FAE statement or a bench load step settles it). The LP5907 (U20 {{fact:lp_pm_u20}},
-  U39 {{fact:lp_pm_u39}} deg) and TPS7A4901 (U21 {{fact:tps_pm_lo}} to {{fact:tps_pm_hi}} deg) margins rest on the assumed
-  45 deg at each sheet's least output capacitance: they say the board is not far from the sheets' own conditions, not that
-  the margin is known. U21 is below its minimum capacitance (P11); C95 is not evaluated (P33).
+- **Regulator stability** (caps_5v, caps_1v8, caps_3v3a, caps_3v3d, caps_10v, u21_nr). Not shown for the LD39200 (U22 to
+  U25): the sheet states it is stable with a 10 uF ceramic (p1, and Figure 27's load step with 10 uF and CBYP 470 nF), and
+  the loop fitted to Figure 20 at the assumed test condition scores that very case at {{fact:ld_check20}} deg, so the model
+  cannot decide pass or fail for the board's ceramics and its margins and load steps are no prediction; the rows are Not
+  checked yet (P36; ST's model, an FAE answer or a bench load step settles it). The LP5907 and TPS7A4901 rows judge the worse
+  of the sheet's output-capacitance window and the loop: U20's window is the worse (Marginal, {{fact:u20_cmargin}} uF under
+  the 10 uF maximum), U21 is below its minimum (Gap, P11), U39 meets only under the assumed rule for capacitors with no
+  DC-bias curve. Their loop margins (U20 {{fact:lp_pm_u20}}, U39 {{fact:lp_pm_u39}}, U21 {{fact:tps_pm_lo}} to
+  {{fact:tps_pm_hi}} deg) rest on the assumed 45 deg at each sheet's least output capacitance: they say the board is not far
+  from the sheets' own conditions, not that the margin is known. C95 is not evaluated (P33).
 - **Rail ranges** (the rail and pin rows, the headroom rows). Four rails leave a load's range (P14 to P17); the rows inside
   their band by less than 10 % (rail_1v0, rail_5v6, rail_3v3d, pin_u8, pin_u11, pin_u16, pin_u45) take their margin from
   `rail_voltage.py`, which stacks every sign combination with the local temperature; a bench reading of the rails settles
@@ -112,8 +116,9 @@ have no margin at the worst case.
   typical and {{fact:h_worst}} worst, emissivity 0.9 assumed) {{fact:n_over_worst}} of the {{fact:n_parts}} hot parts are over
   their junction limit at the worst case and {{fact:n_over_typ}} at the typical case ({{fact:over_typ_list}}). The board
   dissipates {{fact:board_w_typ}} W ({{fact:board_w_worst}} W at the worst case) and rises {{fact:rise_typ1}} C
-  ({{fact:rise_worst1}} C) as a whole. The PA reaches
-  {{fact:pa_tj_worst}} C against {{fact:pa_lim}} C. The film coefficient that meets each limit is {{fact:h_reg_lo}} to
+  ({{fact:rise_worst1}} C) as a whole. The {{fact:board_w_worst}} W stacks every maximum at once, an envelope rather than a
+  likely board: {{fact:stack_text}}. The PA is over its {{fact:pa_lim}} C limit at both cases; its junction is above the
+  model's 175 C range, so the number it stands behind is the cooling it needs. The film coefficient that meets each limit is {{fact:h_reg_lo}} to
   {{fact:h_reg_hi}} W/m^2 K for the regulators, buck converters and ADC, {{fact:h_fpga}} for the FPGA (forced air) and
   {{fact:h_pa}} for the PA (a heat sink or a conduction path); a junction above the model's range is reported as
   "above" its top (finding P9, parameter sheet row BP-28).
@@ -121,19 +126,20 @@ have no margin at the worst case.
   temperature and {{fact:worst_outside}} at the worst case; at the ambient alone {{fact:amb_inside}} of {{fact:n_rated}} are
   inside {{fact:t_cold}} to {{fact:t_hot}} C. U45 is a commercial-grade (0 to 70 C) part (findings T1 to T6).
 - **Buck converters.** U17 (1.0 V) runs at the LMR51420's minimum on-time: {{fact:ton_typ}} ns typical, {{fact:ton_worst}} ns at
-  the worst case against {{fact:ton_min}} ns, and folds back inside the input range at the worst case (P1 confirmed). The
-  33 uH inductors give {{fact:k_lo}} to {{fact:k_hi}} % ripple against the {{fact:k_rec_lo}} to {{fact:k_rec_hi}} % the datasheet asks (P2
-  confirmed); the peak current of {{fact:peak_max}} A is well inside the {{fact:isat}} A saturation current. Their loops are
-  not shown stable: a behavioural model gives {{fact:pm_typ_lo}} to {{fact:pm_typ_hi}} deg typical phase margin against the
-  usual {{fact:pm_rule}} deg, with a model-form uncertainty of {{fact:pm_unc_lo}} to {{fact:pm_unc_hi}} deg (P18; the inductor and
+  the worst case against {{fact:ton_min}} ns (a Gap at the worst case against a typical-only figure), and folds back inside
+  the input range at the worst case (P1 confirmed). The 33 uH inductors give {{fact:k_lo}} to {{fact:k_hi}} % ripple, below
+  the {{fact:k_rec_lo}} to {{fact:k_rec_hi}} % the datasheet recommends (design guidance, a reference rather than a limit:
+  what it puts at risk is the loop, P2 confirmed); the peak current of {{fact:peak_max}} A is well inside the {{fact:isat}} A
+  saturation current. Their loops are not shown stable: a behavioural model gives {{fact:pm_typ_lo}} to {{fact:pm_typ_hi}}
+  deg typical phase margin, below the usual {{fact:pm_rule}} deg reference (design guidance, not a limit), with a model-form uncertainty of {{fact:pm_unc_lo}} to {{fact:pm_unc_hi}} deg (P18; the inductor and
   feed-forward options are evaluated in "Deep dives, by cause"); a bench load step settles it.
 - **Regulators.** With the sheet's maximum dropout at every load (a bound: no sheet gives it at a lighter load) U22 is
   {{fact:u22_head}} mV short of headroom at the worst case, U24 {{fact:u24_head}} mV and U25 {{fact:u25_head}} mV (P10; on the
   typical dropout curve {{fact:u22_head_curve}}, {{fact:u24_head_curve}} and +{{fact:u25_head_curve}} mV), the divider temperature
   clamped at its rating; out of regulation U22 gives {{fact:u22_dropout}} V against the {{fact:u22_floor}} V the mixer needs and
-  U24 and U25 {{fact:u24_dropout}} V against the {{fact:u24_floor}} V the IF amplifier needs, so nothing fails. The four LD39200
-  (U22 to U25) sit at the edge of their datasheet's stable area with the board's ceramics ({{fact:ld_pm}} deg in a loop fitted
-  to Figure 20 at an assumed test condition): not shown either way (new finding P36). U21 keeps {{fact:u21_cmin}} uF against
+  U24 and U25 {{fact:u24_dropout}} V against the {{fact:u24_floor}} V the IF amplifier needs, so nothing fails. The stability
+  of the four LD39200 (U22 to U25) with the board's ceramics is not shown: the loop fitted to Figure 20 scores ST's own
+  stable 10 uF ceramic case at {{fact:ld_check20}} deg, so it cannot decide (new finding P36). U21 keeps {{fact:u21_cmin}} uF against
   its {{fact:u21_clo}} uF minimum (P11). U20's output capacitance is inside the LP5907's 10 uF maximum by
   {{fact:u20_cmargin}} uF once derated (P6 corrected). Every regulator load is inside its rating ({{fact:load_pct_max}} % at most).
 - **12 V input.** The board draws at least {{fact:i12_min}} A at {{fact:v_min}} V ({{fact:i12_typ}} A typical at 12 V) against the
@@ -154,9 +160,12 @@ model carries a 100 mA allowance of its own, finding P13). Each has its options 
 
 ## 1.1 Every check against its limit
 
-{{fact:n_checks}} checks: {{fact:n_checks_gap}} gaps, {{fact:n_checks_marginal}} marginal, {{fact:n_checks_meets}} meet their limit and
-{{fact:n_checks_info}} are information or not shown. Gap: outside the limit at the worst case. Marginal: inside 10 % of
-it. Information: no limit applies.
+{{fact:n_checks}} checks: {{fact:n_checks_gap}} gaps, {{fact:n_checks_marginal}} marginal, {{fact:n_checks_meets}} meet their limit,
+{{fact:n_checks_ref}} are compared with design guidance that is not a limit (the ripple ratio, the recommended input
+capacitance, the 45 deg phase margin: "Below reference minimum", counted apart) and {{fact:n_checks_info}} are information
+or not checked yet (the LD39200 stability: not shown). Gap: outside the limit at the worst case. Marginal: inside 10 % of
+it. Information: no limit applies. A verdict marked "rests on the assumed no-curve capacitor rule" holds only under the
+corner table's rule for a capacitor with no DC-bias curve.
 
 {{table:checks.csv}}
 
@@ -234,8 +243,9 @@ that bound (P10); on the typical dropout curve U25 keeps +{{fact:u25_head_curve}
 shown short. The capacitance is derated for DC bias, tolerance and class and compared with the stable range of each sheet.
 For the LD39200 the range is not the whole condition: its Figure 20 (p13) gives a stable area of capacitance against ESR,
 and the survey's loop fitted to that plot's lower edge, at a test condition the sheet does not state (assumed 3.3 V with
-CBYP 470 nF and 100 mA), puts the board's ceramics at its edge ({{fact:ld_pm}} deg): the check table marks their output
-capacitance Gap, not Meets (P36).
+CBYP 470 nF and 100 mA), scores the sheet's own stable case (a 10 uF ceramic, p1 and Figure 27) at {{fact:ld_check20}} deg,
+so it cannot decide pass or fail for the board's ceramics: the check table marks their output capacitance Not checked yet
+(not shown), neither Meets nor Gap (P36).
 
 {{table:regs.csv}}
 
@@ -311,7 +321,7 @@ Options for the register (each a sizing window; the part choice is yours):
 
 The five seeded findings P1, P2, P4, P6 and P9 are answered; P10 to P13 are new; P18 to P22 are what the analysis cannot show (loop stability, the PA load step, a
 buck's over-voltage on a fault, the input capacitors' RMS current, the assumed cable), each naming what settles it; T1 to T6
-come from the temperature audit. The ana-01 audit added P36 (the LD39200 at the edge of its stable area) and restated P18
+come from the temperature audit. The ana-01 audit added P36 (the LD39200's stability with ceramics, not shown: the fitted loop cannot decide) and restated P18
 (now with the model's phase margin), P9 and T1 (the still-air film coefficient), P10 (U25 added), P4, P22 and P31 (the hot
 plug of the whole network) and P21 (the capacitors' RMS current from the switching board circuit).
 The full text, evidence and options of each are in `docs/findings.md`.

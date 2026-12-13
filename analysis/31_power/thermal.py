@@ -43,7 +43,7 @@ Cases (each at ambient 70 C required, and 85 C goal; the junction limit of each 
   h = 7 and 15 W/m^2 K for the worst case, kept as sensitivity runs (the former fixed h was 10).
 Film coefficient (ana-01 audit): open air, computed per case at the required ambient from the board's own rise
 (plate_physics.still_air_h: natural-convection plate correlations, horizontal and vertical, plus radiation, the worse
-orientation); about 17 W/m^2 K typical and 19 worst. An enclosure or forced air is the user's placeholder: `--set h=N`.
+orientation); 15.9 W/m^2 K typical and 17.75 worst at 70 C (sim/thermal.json inputs.h_typ, h_main). An enclosure or forced air is the user's placeholder: `--set h=N`.
 The headline is the worst case at that h; its uncertainty is the orientation, the emissivity and the copper case.
 
 The cooling the requirement implies: for each part the film coefficient h at which Tj = its limit at 70 C (`h_required`,

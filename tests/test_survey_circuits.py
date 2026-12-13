@@ -365,3 +365,35 @@ def test_12v_node_ripple_by_charge_balance():
     sim = _j("survey_ltspice.json")["circuits"]["sv_board_12v"]["meas"]["rip_n12"]
     assert hand_mv == pytest.approx(sim[0] * 1e3, rel=0.03), (hand_mv, sim)
     assert _j("survey.json")["rows"]["ripple_12v"]["typ"] == pytest.approx(sim[0] * 1e3, abs=1e-3)
+
+
+def test_ldo_capacitor_rows_judge_the_worse_of_window_and_loop():
+    """ana-01 audit review S1, S4: an LP5907 / TPS7A4901 output-capacitor row judges the worse of the sheet's capacitance window
+    (a limit) and the loop's phase margin (against the 45 deg reference); today the window is the worse for all three, so the
+    row judges the window, and the loop must sit at or above the reference (else the row would have to change). The LD39200 rows
+    are not evaluated: the fit scores ST's own stable 10 uF / 5 mohm case under 45 deg, so it cannot decide."""
+    import yaml  # noqa: PLC0415
+    rows = {r["id"]: r for r in yaml.safe_load((HERE / "coverage.yaml").read_text())["rows"]}
+    sv = _j("survey.json")
+    for rid, ref in (("caps_3v0", "u20"), ("caps_adc_3v0", "u39"), ("caps_10v", "u21")):
+        r, cap, loop = rows[rid], sv["rows"][ref + "_cap"], sv["rows"][ref + "_loop"]
+        assert r["unit"] == "uF" and ref + "_cap" in r["result"]["worst"]["data"], rid
+        assert loop["worst"] >= sv["pm_rule_deg"] - 2.0, (rid, loop["worst"])      # the loop is not the worse (U21 46.5 deg)
+        m = min(cap["c_min"] - cap["lo"], cap["hi"] - cap["c_max"])
+        assert cap["worst"] == (cap["c_min"] if cap["c_min"] - cap["lo"] < cap["hi"] - cap["c_max"] else cap["c_max"])
+        assert m / (cap["hi"] - cap["lo"]) < 0.10, rid                              # Marginal or Gap: never better than the loop
+    assert _j("survey_fit.json")["ld39200"]["pm_check20_deg"] < sv["pm_rule_deg"]
+    for rid in ("caps_5v", "caps_1v8", "caps_3v3a", "caps_3v3d"):
+        assert rows[rid]["method"] == "not evaluated" and rows[rid]["finding"] == "P36", rid
+
+
+def test_survey_has_a_junction_row_for_every_hot_part():
+    """ana-01 audit review S4: sim/survey.json carries the junction of each of the 13 hot parts of thermal.py, clamped at the
+    model's 175 C range with the flag set, and the cooling each needs."""
+    th, sv = _j("thermal.json"), _j("survey.json")["rows"]
+    assert len(th["parts"]) == 13
+    for ref in th["parts"]:
+        r = sv["tj_" + ref.lower()]
+        t = th["cases"]["worst"]["by_ambient"]["required"][ref]["tj_c"]
+        assert r["worst"] == pytest.approx(min(t, 175.0)) and r["worst_above_range"] == (t > 175.0), ref
+        assert r["h_required_wm2k"] == th["cooling"][ref]["h_required"]

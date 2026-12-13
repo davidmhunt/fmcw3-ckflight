@@ -21,8 +21,9 @@ them.
 `coverage.yaml` (`survey: normal`; ana-01 audit) puts every item of the subject in one row: the power sheet, every supply
 rail net on every sheet with its bead-filtered branches, and every part with a pin on one of them. The subject is 225 parts
 and 53 nets; 77 rows cover 262 items, 16 are excluded with a stated reason (3 ground test points, 5 parts not fitted, 8
-no-connect pins), none is missing. By method: simulated 7, behavioural 17, calculated 47, datasheet 1, not evaluated 5. By
-status: Gap 28, Marginal 13, Meets 23, Information 8, Not checked yet 5; 46 rows are flagged.
+no-connect pins), none is missing. By method: simulated 4, behavioural 10, calculated 50, datasheet 1, not evaluated 12. By
+status: Gap 20, Below reference minimum 3 (the buck loops against the 45 deg design guidance), Marginal 14, Meets 21,
+Information 7, Not checked yet 12 (the LD39200 rows among them: not shown, see P36); 49 rows are flagged.
 `./run --native python3 tools/coverage.py analysis/31_power --show` prints the rows with their status, `--flagged` only the
 flagged ones, `--missing` the items in no row (none), `--check` exits 1 on an error. Each row's number is a key of
 `sim/survey.json`, written by `survey.py` from the LTspice results of the survey circuits and the committed results of the
@@ -42,9 +43,8 @@ range and source). The deep dive of the buck loops (`buck_loop.py`, `sim/buck_lo
 In order: the circuits `sim/sv_*` (no flag writes them, `--check` compares); `--fit` refits `sim/survey_fit.json` from the
 sheets' figures, then writes the circuits; the LTspice run (`--skip=NAME` leaves one circuit out); `collect` writes
 `sim/survey_ltspice.json`; `survey.py` writes `sim/survey.json` (no flag) or compares (`--check`); `--thermal-note` prints
-a rough board rise with a film coefficient that depends on temperature (a note, nothing written; its vertical-plate
-coefficient is the simple one, so it gives 43 C and 68 C at 70 C ambient where `sim/thermal.json` has 45.5 C and 71.7 C:
-the record is `thermal.py`'s, which takes the worse orientation by Churchill-Chu); `buck_loop.py` writes `sim/buck_loop.json`
+the board rise at 25 and 70 C ambient by `plate_physics.still_air_h`, the function `thermal.py` uses (a note, nothing
+written; at 70 C it gives `sim/thermal.json`'s 45.5 C and 71.7 C); `buck_loop.py` writes `sim/buck_loop.json`
 (typical and worst phase margin of U17 to U19 by both loop models, what moves it, the inductor and feed-forward options
 evaluated and not applied; `--show` prints only).
 
@@ -79,7 +79,7 @@ numbers are those of `sim/survey_ltspice.json` today; the loop circuits step the
 | Circuit | Plot | Expect |
 |---|---|---|
 | `sim/sv_buck_anchor_loop` (the sheet's 500 kHz design, then two Table 9-2 rows) | `-V(out)/V(fbx)`, Bode | step 1: crossover 12.0 kHz, phase margin 44.8 deg; steps 2, 3: 61.6 and 56.9 deg |
-| `sim/sv_buck_anchor_step` (Figure 9-6) | `V(out)` around t1 and t2 | 216 mV over and under for the 1 A step (sheet 236 / 226 mV, reading error 20 mV) |
+| `sim/sv_buck_anchor_step` (Figure 9-6) | `V(out)` around t1 and t2 | 216 mV over and under for the 1 A step (sheet 236 / 226 mV, reading error 20 mV); the Python integrator of the fit gives 229 mV on the same design, a 13 mV difference not explained (integration, duty and current clamps differ), both inside the reading error. KS 0.5 to 1.0 moves this step only 224 to 234 mV, so Figure 9-6 does not constrain the slope ramp |
 | `sim/sv_buck_u17_loop` (1V0, 8 corners) | `-V(out)/V(fbx)` | step 1 (typical): 13.2 kHz, 21.7 deg; step 2 (11.4 V, 0.95 MHz, 39.6 uH, least capacitance, KS 1.0): -7.9 deg |
 | `sim/sv_buck_u18_loop` (3V8) | `-V(out)/V(fbx)` | step 1: 12.7 kHz, 22.9 deg; step 2: 1.5 deg |
 | `sim/sv_buck_u19_loop` (5V6) | `-V(out)/V(fbx)` | step 1: 16.8 kHz, 24.9 deg; step 2: -0.2 deg |
@@ -88,7 +88,7 @@ numbers are those of `sim/survey_ltspice.json` today; the loop circuits step the
 | `sim/sv_buck_u19_step` | `V(out)` at the load step | typical dip 90 mV |
 | `sim/sv_board_12v` (3 steps: one node; 0.7 nH/mm trace; staggered clocks) | `V(n12)` .. `V(n21)`, `I(C60)` .. `I(C89)`, `V(o17)` .. `V(o19)` | step 1: 25 mV p-p on the node; step 2: up to 105 mV at U21's input (U19 81 mV); C62 0.36 A RMS (step 2); outputs ripple 0.07 to 0.5 mV |
 | `sim/sv_hotplug_fb11` (9 cables) | `V(con)`, `V(n12)`, `I(Lcable)` | central (1 uH, 0.1 ohm): 39.2 V at C64, 32.6 V on the rail, 47.7 A; worst (0.5 uH, 0.03 ohm): 47.2 V, 73.9 A |
-| `sim/sv_ldo_u22_loop` (5V) | `-V(out)/V(fbx)` | -4.0 deg at 88 kHz (least ESR), up to 0.8 deg at the other corners: the edge of Figure 20's stable area |
+| `sim/sv_ldo_u22_loop` (5V) | `-V(out)/V(fbx)` | -4.0 deg at 88 kHz (least ESR), up to 0.8 deg at the other corners. Not a prediction for any LD39200 row below: the same fit scores ST's own stable case (10 uF ceramic, 5 mohm) at 0.7 deg, so these margins and load steps cannot decide (P36) |
 | `sim/sv_ldo_u22_step` | `V(out)` after the load step at 300 us | 511 mV dip (4.49 V minimum) |
 | `sim/sv_ldo_u23_loop` (1V8) | `-V(out)/V(fbx)` | 0.7 to 4.9 deg; 67 to 94 uF is outside the plot's 1 to 22 uF |
 | `sim/sv_ldo_u23_step` | `V(out)` at 300 us | 62 mV |
@@ -123,8 +123,10 @@ numbers are those of `sim/survey_ltspice.json` today; the loop circuits step the
 | `34_if_adc` | `local_temperature.csv`, `sim/bucks.json` | the passives' own temperature; the 1V0 buck's fold-back frequency and switching tone in the decimator |
 | `35_supply_noise` | `local_temperature.csv` (through `bucks.part_temps`), `input12v.py` (the input-capacitance helpers `input_capacitance`, `RAIL_OF`), `bucks.py`, `rail_voltage.csv`, `sim/regulators.json`, `sim/currents.json`, `methods.py` | the noise sources, the load steps, the options |
 
-The local temperature moved with the audit (the computed still-air film coefficient, `171f1d6`): U14 183.6 C typical and
-281.1 C worst (was 210.7 and 339.9), U30 121.8 and 176.9 C (was 148.8 and 234.2). A reader of `local_temperature.csv`
+The local temperature moved with the audit (the computed still-air film coefficient, `171f1d6`); the readers clamp it.
+U30 is 121.8 C typical (was 148.8); U14 and U30 at the worst case, and U14 at the typical case, are above the thermal
+model's 175 C range, so their `local_temperature.csv` entries are inputs for the readers' clamps, not predictions: the PA's
+headline is the cooling it needs (670 W/m^2 K at 70 C against 17.75 in still air) and its 170 C limit. A reader of `local_temperature.csv`
 (32, 33, 34 and 35) is on the new values once it is rerun; `docs/analysis-audit-2026-12-12.md` lists the reruns.
 
 ## Read in this order
@@ -315,8 +317,10 @@ twice the input because the 10 uF ceramics keep 18 % of their capacitance at 12 
    22 uF with the ESR window of Figure 20 read from the plot). The capacitors with no DC-bias curve take the bounded rule of
    step 6 (they are in the minimum that can be shown, which `c_min_upper_uF` brackets from above); only U21 stays under
    its 2.2 uF minimum (1.48 uF shown, 1.54 uF at best). `options` adds 10 uF 25 V parts to the regulator that falls short
-   (U21). The survey's LD39200 rows go further than this range check: U22 to U25 meet the range and have a loop phase margin
-   of -4 to 4 deg with their ceramics (finding P36), so the range alone is not "Meets".
+   (U21). The survey's LD39200 rows go further than this range check: U22 to U25 meet the range, but the sheet's stability
+   is Figure 20 (capacitance against ESR) and the loop fitted to it scores ST's own stable 10 uF ceramic case at 0.7 deg, so
+   it cannot decide: the rows are Not checked yet, not shown (finding P36). The LP5907 and TPS7A4901 rows judge the worse of
+   this window and their loop (U20 Marginal and U39 Marginal on the window, U39 only under the assumed no-curve rule; U21 Gap).
    - `./run python3 analysis/31_power/regulators.py --check` (`--show`). Writes `sim/regulators.json`.
    - The part temperature is the ambient until `local_temperature.csv` exists, as for `bucks.py`.
 

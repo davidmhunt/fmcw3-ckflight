@@ -16,7 +16,8 @@ from matplotlib.patches import FancyBboxPatch, Rectangle  # noqa: E402
 
 NAVY, TEAL, RED, AMBER, GREEN, GREY = "#012169", "#007a87", "#c0392b", "#f9a825", "#2e7d32", "#7f8c8d"
 FS = 10.5          # chart text: as near the body size as the picture allows
-STATUS_EDGE = {"Gap": RED, "Marginal": AMBER, "Not checked yet": GREY, "Meets": GREEN}
+STATUS_EDGE = {"Gap": RED, "Marginal": AMBER, "Not checked yet": GREY, "Meets": GREEN,
+               "Below reference minimum": AMBER}    # design guidance that is not a limit (orange in the deck's chips)
 
 
 def _write(path, head, rows):
@@ -49,7 +50,7 @@ def _box(ax, x, y, w, h, lines, edge="#9aa3b2", fs=FS, bold_first=True):
 
 def _edge(nums, status):
     """Box edge colour: that of the worst status among the findings that sit on the part (none: the neutral grey-blue)."""
-    order = ["Meets", "Not checked yet", "Marginal", "Gap"]
+    order = ["Meets", "Not checked yet", "Below reference minimum", "Marginal", "Gap"]
     nums = [n for n in nums if n in status]
     if not nums:
         return "#9aa3b2"

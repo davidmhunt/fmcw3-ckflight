@@ -36,13 +36,13 @@ slides:
   - - Items
     - 225 parts and 53 nets of the netlist, in 77 rows; every item is in one row or excluded.
   - - By method
-    - simulated 7, behavioural 17, calculated 47, datasheet 1, not evaluated 5.
+    - simulated 4, behavioural 10, calculated 50, datasheet 1, not evaluated 12.
   - - By status
-    - Gap 28, Marginal 13, Not checked yet 5, Meets 23, Information 8.
+    - Gap 20, Below reference minimum 3, Marginal 14, Not checked yet 12, Meets 21, Information 7.
   - - Excluded
     - ground test points (one pin, on GND), no electrical function (3); not fitted (C32, C103, C104, R10, R69) (5); no-connect pins of U21, U22, U24, U25, U50 and U51 (one pin each) (8)
   - - Flagged
-    - 46 rows lead to a deep dive (slide 17).
+    - 49 rows lead to a deep dive (slide 17).
   size: 12.5
   val_w: 10.0
   sources: analysis/31_power/coverage.yaml; tools/coverage.py; the netlist export of kicad
@@ -126,10 +126,10 @@ slides:
   - - U17
     - 'U17 (LMR51420, 1V0): phase margin of the peak-current-mode loop with L5 33 uH and the derated output capacitance'
     - behavioural
-    - 22 deg; -8 deg (11.4 V, 0.95 MHz, 39.6 uH, least capacitance, steepest slope ramp)
-    - at least 45 deg
+    - 22 deg; -8 deg (11.4 V, 0.95 MHz, 39.6 uH, least capacitance (assumed no-curve rule), steepest ramp)
+    - reference at least 45 deg
     - -53 deg (-118 %)
-    - Gap
+    - Below reference minimum
   - - C73, Net-(U17-CB), Net-(U17-SW)
     - 'U17 switch node and bootstrap (C73): the on-time against the 70 ns minimum'
     - calculated
@@ -139,7 +139,7 @@ slides:
     - Gap
   - - Net-(U17-FB), R32, R33
     - 'U17 divider R32, R33: the start-up peak of 1V0 (soft-start, three bucks on the shared 12 V)'
-    - simulated
+    - behavioural
     - 1.018 V; 1.018 V (clocks staggered, trace inductance)
     - at most 1.050 V
     - 0.032 V (3 %)
@@ -152,11 +152,11 @@ slides:
     - 2.63 A (74 %)
     - Meets
   - - C76, C78, C181 and 7 more
-    - '1V0 output capacitors (C76, C78 and the FPGA''s): the load step plus ripple against the band left to VCCINT'
+    - '1V0 output capacitors: load step plus ripple against the band left to VCCINT; worst corner unstable (oscillates)'
     - behavioural
-    - 33.9 mV; 3371.2 mV (least capacitance, weakest loop, half the switching ripple added)
+    - 33.9 mV
     - at most 7.3 mV
-    - -3364.0 mV (-46343 %)
+    - -26.6 mV (-367 %)
     - Gap
   - - /1V0
     - '1V0 rail: the worst supply pin (VCCINT) against its recommended range'
@@ -191,9 +191,9 @@ slides:
     - 'U18 (LMR51420, 3V8): phase margin of the loop with L6 33 uH and the derated output capacitance'
     - behavioural
     - 23 deg; 2 deg (11.4 V, 0.95 MHz, 39.6 uH, least capacitance, steepest slope ramp)
-    - at least 45 deg
+    - reference at least 45 deg
     - -43 deg (-97 %)
-    - Gap
+    - Below reference minimum
   - - C74, Net-(U18-CB), Net-(U18-SW)
     - 'U18 switch node and bootstrap (C74): the on-time against the 70 ns minimum'
     - calculated
@@ -203,7 +203,7 @@ slides:
     - Meets
   - - Net-(U18-FB), R34, R35
     - 'U18 divider R34, R35: the start-up peak of 3V8'
-    - simulated
+    - behavioural
     - 3.83 V; 3.83 V (clocks staggered, trace inductance)
     - at most 6.50 V
     - 2.67 V (41 %)
@@ -219,9 +219,9 @@ slides:
     - '3V8 output capacitors (C77, C80, C81, C85, C87, C88, C94, C248): the load step plus ripple against the least LDO headroom on 3V8'
     - behavioural
     - 164.4 mV; 237.2 mV (least capacitance, weakest loop, half the switching ripple added)
-    - at most -176.3 mV
-    - -413.5 mV (-235 %)
-    - Gap
+    - ''
+    - ''
+    - Information
   - - /3V8
     - '3V8 rail: the worst supply pin against its recommended range'
     - calculated
@@ -255,9 +255,9 @@ slides:
     - 'U19 (LMR51420, 5V6): phase margin of the loop with L7 33 uH and the derated output capacitance'
     - behavioural
     - 25 deg; -0 deg (11.4 V, 0.95 MHz, 39.6 uH, least capacitance, steepest slope ramp)
-    - at least 45 deg
+    - reference at least 45 deg
     - -45 deg (-100 %)
-    - Gap
+    - Below reference minimum
   - - C75, Net-(U19-CB), Net-(U19-SW)
     - 'U19 switch node and bootstrap (C75): the on-time against the 70 ns minimum'
     - calculated
@@ -267,7 +267,7 @@ slides:
     - Meets
   - - Net-(U19-FB), R36, R37
     - 'U19 divider R36, R37: the start-up peak of 5V6'
-    - simulated
+    - behavioural
     - 5.61 V; 5.61 V (clocks staggered, trace inductance)
     - at most 6.00 V
     - 0.39 V (6 %)
@@ -283,9 +283,9 @@ slides:
     - '5V6 output capacitors (C79, C82, C83, C84, C86): the load step plus ripple against U22''s headroom'
     - behavioural
     - 90.6 mV; 260.8 mV (least capacitance, weakest loop, half the switching ripple added)
-    - at most -274.0 mV
-    - -534.7 mV (-195 %)
-    - Gap
+    - ''
+    - ''
+    - Information
   - - /power/5V6
     - '5V6 rail: U22''s input against its operating range'
     - calculated
@@ -323,19 +323,19 @@ slides:
     - -0.274 V (-5 %)
     - Gap
   - - C100
-    - '5V output capacitor C100 with U22: phase margin of the LD39200 loop (ceramic, low ESR)'
-    - behavioural
-    - -4 deg; -4 deg (least ESR (ceramic and plane))
-    - at least 45 deg
-    - -49 deg (-109 %)
-    - Gap
+    - '5V output capacitor C100 with U22: stability of the LD39200 loop with a ceramic (low ESR)'
+    - not evaluated
+    - ''
+    - ''
+    - ''
+    - Not checked yet
   - - C96, Net-(U22-ADJ), R43, R44
     - 'U22 set-point divider R43, R44 and feed-forward C96: the output step for the load step of 5V'
-    - behavioural
-    - 511 mV; 511 mV (lowest input, weakest loop)
+    - not evaluated
     - ''
     - ''
-    - Information
+    - ''
+    - Not checked yet
   - - /5V
     - '5V rail (with the bead branches it feeds): the worst supply pin against its recommended range'
     - calculated
@@ -351,12 +351,12 @@ slides:
     - 1.419 V (65 %)
     - Meets
   - - C101, C182, C185 and 5 more
-    - '1V8 output capacitors (C101 and the FPGA''s) with U23: phase margin of the LD39200 loop'
-    - behavioural
-    - 1 deg; 1 deg (least ESR)
-    - at least 45 deg
-    - -44 deg (-98 %)
-    - Gap
+    - '1V8 output capacitors (C101 and the FPGA''s) with U23: stability of the LD39200 loop (the capacitance is also above the 22 uF of Figure 20)'
+    - not evaluated
+    - ''
+    - ''
+    - ''
+    - Not checked yet
   widths:
   - 1.7
   - 3.0
@@ -381,11 +381,11 @@ slides:
   rows:
   - - C97, Net-(U23-ADJ), R45, R46
     - 'U23 set-point divider R45, R46 and feed-forward C97: the output step for the load step of 1V8'
-    - behavioural
-    - 62 mV; 62 mV (lowest input, weakest loop)
+    - not evaluated
     - ''
     - ''
-    - Information
+    - ''
+    - Not checked yet
   - - /1V8
     - '1V8 rail: the worst supply pin (VCCAUX) against its recommended range'
     - calculated
@@ -401,19 +401,19 @@ slides:
     - -0.176 V (-5 %)
     - Gap
   - - C2, C3, C4 and 4 more
-    - '3V3A output capacitors (C102 and the PLL, amplifier and TX parts'') with U24: phase margin of the LD39200 loop'
-    - behavioural
-    - 0 deg; 0 deg (least ESR)
-    - at least 45 deg
-    - -45 deg (-99 %)
-    - Gap
+    - '3V3A output capacitors (C102 and the PLL, amplifier and TX parts'') with U24: stability of the LD39200 loop'
+    - not evaluated
+    - ''
+    - ''
+    - ''
+    - Not checked yet
   - - C99, Net-(U24-ADJ), R47, R48
     - 'U24 set-point divider R47, R48 and feed-forward C99: the output step for the load step of 3V3A'
-    - behavioural
-    - 23 mV; 23 mV (lowest input, weakest loop)
+    - not evaluated
     - ''
     - ''
-    - Information
+    - ''
+    - Not checked yet
   - - /3V3A
     - '3V3A rail: the worst supply pin (ADF4158 AVDD) against its recommended range'
     - calculated
@@ -451,12 +451,12 @@ slides:
     - -0.007 V (-0 %)
     - Gap
   - - C18, C25, C106 and 22 more
-    - '3V3D capacitors (C106 and every digital part''s) with U25: phase margin of the LD39200 loop'
-    - behavioural
-    - 2 deg; 2 deg (least ESR)
-    - at least 45 deg
-    - -43 deg (-96 %)
-    - Gap
+    - '3V3D capacitors (C106 and every digital part''s) with U25: stability of the LD39200 loop (the capacitance is also above the 22 uF of Figure 20)'
+    - not evaluated
+    - ''
+    - ''
+    - ''
+    - Not checked yet
   - - /3V3D
     - '3V3D rail: the worst supply pin against its recommended range'
     - calculated
@@ -472,12 +472,12 @@ slides:
     - 0.299 V (9 %)
     - Marginal
   - - C93
-    - '3V0 output capacitor C93 with U20: phase margin of the LP5907 loop'
-    - behavioural
-    - 88 deg; 87 deg (least capacitance)
-    - at least 45 deg
-    - 42 deg (94 %)
-    - Meets
+    - '3V0 output capacitor C93 with U20: derated capacitance against the LP5907 window (worse than the loop)'
+    - calculated
+    - '7.37 uF; 9.68 uF (the end of the derated range nearer the window''s edge (here the maximum: cold, high tolerance))'
+    - 0.70 to 10.00 uF
+    - 0.32 uF (3 %)
+    - Marginal
   - - /3V0
     - '3V0 rail (with the bead branches of the RF parts): the worst supply pin against its recommended range'
     - calculated
@@ -515,12 +515,12 @@ slides:
     - 0.299 V (9 %)
     - Marginal
   - - C24, C27, C222 and 3 more
-    - 'Converter 3V0 capacitors (C222, C249, C24, C27, C223, C224) with U39: phase margin of the LP5907 loop'
-    - behavioural
-    - 77 deg; 70 deg (least capacitance)
-    - at least 45 deg
-    - 25 deg (56 %)
-    - Meets
+    - 'Converter 3V0 capacitors with U39: derated capacitance against the LP5907 window (worse than the loop)'
+    - calculated
+    - 2.40 uF; 1.37 uF (least capacitance, resting on the assumed rule for capacitors with no DC-bias curve (none of these has one))
+    - 0.70 to 10.00 uF
+    - 0.67 uF (7 %)
+    - Marginal
   - - /fpga/adc/3V0
     - 'Converter 3V0 rail: U8''s VDD against its recommended range'
     - calculated
@@ -536,12 +536,12 @@ slides:
     - 0.034 V (0 %)
     - Marginal
   - - C21, C98
-    - '10V capacitors C98 and C21 with U21: phase margin of the TPS7A4901 loop'
-    - behavioural
-    - 55 deg; 47 deg (least capacitance)
-    - at least 45 deg
-    - 2 deg (3 %)
-    - Marginal
+    - '10V capacitors C98, C21 with U21: derated capacitance against the TPS7A4901 window (worse than the loop)'
+    - calculated
+    - 2.35 uF; 1.48 uF (least capacitance (10 V of DC bias, hot, low tolerance; the 100 nF part by the assumed no-curve rule))
+    - 2.20 to 10.00 uF
+    - -0.72 uF (-9 %)
+    - Gap
   - - C309, Net-(U21-FB), R306, R307
     - 'U21 divider R306, R307 and feed-forward C309: the output step for the load step of 10V'
     - behavioural
@@ -659,9 +659,9 @@ slides:
   - - U14
     - 'U14 (QPA9501 PA): junction temperature at the required 70 C ambient, still air'
     - calculated
-    - 184 C; 281 C (worst board, open still air (computed film coefficient, the worse orientation))
+    - 175 C; 175 C (worst board, open still air (computed film coefficient, the worse orientation))
     - at most 170 C
-    - -111 C (-65 %)
+    - -5 C (-3 %)
     - Gap
   - - U29
     - 'U29 (ADL5802 mixer): VPOS on 5VF against its recommended range'
@@ -872,7 +872,7 @@ slides:
   - 1.4
   sources: analysis/31_power/coverage.yaml; tools/coverage.py; the netlist export of kicad
 - layout: table
-  title: What the survey flags (1 of 8)
+  title: What the survey flags (1 of 9)
   size: 12
   max_h: 5.3
   head:
@@ -899,7 +899,7 @@ slides:
     - a finding of the register (Sources line)
   - - U17
     - 'U17 (LMR51420, 1V0): phase margin of the peak-current-mode loop with L5 33 uH and the derated output capacitance'
-    - margin under 10 %
+    - worst case on the wrong side of the reference
     - a model outside the deck (Sources line); a finding of the register (Sources line)
   - - C73, Net-(U17-CB), Net-(U17-SW)
     - 'U17 switch node and bootstrap (C73): the on-time against the 70 ns minimum'
@@ -913,7 +913,7 @@ slides:
   sources: analysis/31_power/coverage.yaml (each row's finding or deep dive); tools/coverage.py; analysis/30_requirements/findings_register.yaml
   note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
 - layout: table
-  title: What the survey flags (2 of 8)
+  title: What the survey flags (2 of 9)
   size: 12
   max_h: 5.3
   head:
@@ -927,7 +927,7 @@ slides:
     - margin under 10 %
     - a model outside the deck (Sources line); a finding of the register (Sources line)
   - - C76, C78, C181 and 7 more
-    - '1V0 output capacitors (C76, C78 and the FPGA''s): the load step plus ripple against the band left to VCCINT'
+    - '1V0 output capacitors: load step plus ripple against the band left to VCCINT; worst corner unstable (oscillates)'
     - margin under 10 %
     - a model outside the deck (Sources line); a finding of the register (Sources line)
   - - /1V0
@@ -936,14 +936,14 @@ slides:
     - a model outside the deck (Sources line)
   - - U18
     - 'U18 (LMR51420, 3V8): phase margin of the loop with L6 33 uH and the derated output capacitance'
-    - margin under 10 %
-    - a model outside the deck (Sources line); a finding of the register (Sources line)
-  - - C77, C80, C81 and 5 more
-    - '3V8 output capacitors (C77, C80, C81, C85, C87, C88, C94, C248): the load step plus ripple against the least LDO headroom on 3V8'
-    - margin under 10 %
+    - worst case on the wrong side of the reference
     - a model outside the deck (Sources line); a finding of the register (Sources line)
   - - U19
     - 'U19 (LMR51420, 5V6): phase margin of the loop with L7 33 uH and the derated output capacitance'
+    - worst case on the wrong side of the reference
+    - a model outside the deck (Sources line); a finding of the register (Sources line)
+  - - Net-(U19-FB), R36, R37
+    - 'U19 divider R36, R37: the start-up peak of 5V6'
     - margin under 10 %
     - a model outside the deck (Sources line); a finding of the register (Sources line)
   widths:
@@ -954,7 +954,7 @@ slides:
   sources: analysis/31_power/coverage.yaml (each row's finding or deep dive); tools/coverage.py; analysis/30_requirements/findings_register.yaml
   note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
 - layout: table
-  title: What the survey flags (3 of 8)
+  title: What the survey flags (3 of 9)
   size: 12
   max_h: 5.3
   head:
@@ -963,14 +963,6 @@ slides:
   - Why it is flagged
   - Deep dive it leads to
   rows:
-  - - Net-(U19-FB), R36, R37
-    - 'U19 divider R36, R37: the start-up peak of 5V6'
-    - margin under 10 %
-    - a model outside the deck (Sources line); a finding of the register (Sources line)
-  - - C79, C82, C83 and 2 more
-    - '5V6 output capacitors (C79, C82, C83, C84, C86): the load step plus ripple against U22''s headroom'
-    - margin under 10 %
-    - a model outside the deck (Sources line); a finding of the register (Sources line)
   - - /power/5V6
     - '5V6 rail: U22''s input against its operating range'
     - margin under 10 %
@@ -980,12 +972,20 @@ slides:
     - margin under 10 %
     - a finding of the register (Sources line)
   - - C100
-    - '5V output capacitor C100 with U22: phase margin of the LD39200 loop (ceramic, low ESR)'
-    - margin under 10 %
+    - '5V output capacitor C100 with U22: stability of the LD39200 loop with a ceramic (low ESR)'
+    - not evaluated
+    - a finding of the register (Sources line)
+  - - C96, Net-(U22-ADJ), R43, R44
+    - 'U22 set-point divider R43, R44 and feed-forward C96: the output step for the load step of 5V'
+    - not evaluated
     - a finding of the register (Sources line)
   - - /5V
     - '5V rail (with the bead branches it feeds): the worst supply pin against its recommended range'
     - margin under 10 %
+    - a finding of the register (Sources line)
+  - - C101, C182, C185 and 5 more
+    - '1V8 output capacitors (C101 and the FPGA''s) with U23: stability of the LD39200 loop (the capacitance is also above the 22 uF of Figure 20)'
+    - not evaluated
     - a finding of the register (Sources line)
   widths:
   - 1.8
@@ -995,7 +995,7 @@ slides:
   sources: analysis/31_power/coverage.yaml (each row's finding or deep dive); tools/coverage.py; analysis/30_requirements/findings_register.yaml
   note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
 - layout: table
-  title: What the survey flags (4 of 8)
+  title: What the survey flags (4 of 9)
   size: 12
   max_h: 5.3
   head:
@@ -1004,9 +1004,9 @@ slides:
   - Why it is flagged
   - Deep dive it leads to
   rows:
-  - - C101, C182, C185 and 5 more
-    - '1V8 output capacitors (C101 and the FPGA''s) with U23: phase margin of the LD39200 loop'
-    - out of range; margin under 10 %
+  - - C97, Net-(U23-ADJ), R45, R46
+    - 'U23 set-point divider R45, R46 and feed-forward C97: the output step for the load step of 1V8'
+    - not evaluated
     - a finding of the register (Sources line)
   - - /1V8
     - '1V8 rail: the worst supply pin (VCCAUX) against its recommended range'
@@ -1017,15 +1017,15 @@ slides:
     - margin under 10 %
     - a finding of the register (Sources line)
   - - C2, C3, C4 and 4 more
-    - '3V3A output capacitors (C102 and the PLL, amplifier and TX parts'') with U24: phase margin of the LD39200 loop'
-    - margin under 10 %
+    - '3V3A output capacitors (C102 and the PLL, amplifier and TX parts'') with U24: stability of the LD39200 loop'
+    - not evaluated
+    - a finding of the register (Sources line)
+  - - C99, Net-(U24-ADJ), R47, R48
+    - 'U24 set-point divider R47, R48 and feed-forward C99: the output step for the load step of 3V3A'
+    - not evaluated
     - a finding of the register (Sources line)
   - - /3V3A
     - '3V3A rail: the worst supply pin (ADF4158 AVDD) against its recommended range'
-    - margin under 10 %
-    - a finding of the register (Sources line)
-  - - U25
-    - 'U25 (LD39200 fixed 3.3 V, 3V3D from 3V8): input headroom, the sheet''s fixed maximum dropout at every load'
     - margin under 10 %
     - a finding of the register (Sources line)
   widths:
@@ -1036,7 +1036,7 @@ slides:
   sources: analysis/31_power/coverage.yaml (each row's finding or deep dive); tools/coverage.py; analysis/30_requirements/findings_register.yaml
   note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
 - layout: table
-  title: What the survey flags (5 of 8)
+  title: What the survey flags (5 of 9)
   size: 12
   max_h: 5.3
   head:
@@ -1045,9 +1045,13 @@ slides:
   - Why it is flagged
   - Deep dive it leads to
   rows:
+  - - U25
+    - 'U25 (LD39200 fixed 3.3 V, 3V3D from 3V8): input headroom, the sheet''s fixed maximum dropout at every load'
+    - margin under 10 %
+    - a finding of the register (Sources line)
   - - C18, C25, C106 and 22 more
-    - '3V3D capacitors (C106 and every digital part''s) with U25: phase margin of the LD39200 loop'
-    - out of range; margin under 10 %
+    - '3V3D capacitors (C106 and every digital part''s) with U25: stability of the LD39200 loop (the capacitance is also above the 22 uF of Figure 20)'
+    - not evaluated
     - a finding of the register (Sources line)
   - - /3V3D
     - '3V3D rail: the worst supply pin against its recommended range'
@@ -1057,16 +1061,12 @@ slides:
     - 'U20 (LP5907-3.0, 3V0 from 3V8): input headroom, the sheet''s fixed maximum dropout at every load'
     - margin under 10 %
     - a finding of the register (Sources line)
+  - - C93
+    - '3V0 output capacitor C93 with U20: derated capacitance against the LP5907 window (worse than the loop)'
+    - margin under 10 %
+    - a finding of the register (Sources line)
   - - /3V0
     - '3V0 rail (with the bead branches of the RF parts): the worst supply pin against its recommended range'
-    - margin under 10 %
-    - a finding of the register (Sources line)
-  - - U39
-    - 'U39 (LP5907-3.0, the converter''s 3V0 from 3V8): input headroom, the sheet''s fixed maximum dropout at every load'
-    - margin under 10 %
-    - a finding of the register (Sources line)
-  - - U21
-    - 'U21 (TPS7A4901, 10V from 12 V): input headroom, the sheet''s fixed maximum dropout at every load'
     - margin under 10 %
     - a finding of the register (Sources line)
   widths:
@@ -1077,7 +1077,7 @@ slides:
   sources: analysis/31_power/coverage.yaml (each row's finding or deep dive); tools/coverage.py; analysis/30_requirements/findings_register.yaml
   note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
 - layout: table
-  title: What the survey flags (6 of 8)
+  title: What the survey flags (6 of 9)
   size: 12
   max_h: 5.3
   head:
@@ -1086,8 +1086,20 @@ slides:
   - Why it is flagged
   - Deep dive it leads to
   rows:
+  - - U39
+    - 'U39 (LP5907-3.0, the converter''s 3V0 from 3V8): input headroom, the sheet''s fixed maximum dropout at every load'
+    - margin under 10 %
+    - a finding of the register (Sources line)
+  - - C24, C27, C222 and 3 more
+    - 'Converter 3V0 capacitors with U39: derated capacitance against the LP5907 window (worse than the loop)'
+    - margin under 10 %
+    - a finding of the register (Sources line)
+  - - U21
+    - 'U21 (TPS7A4901, 10V from 12 V): input headroom, the sheet''s fixed maximum dropout at every load'
+    - margin under 10 %
+    - a finding of the register (Sources line)
   - - C21, C98
-    - '10V capacitors C98 and C21 with U21: phase margin of the TPS7A4901 loop'
+    - '10V capacitors C98, C21 with U21: derated capacitance against the TPS7A4901 window (worse than the loop)'
     - margin under 10 %
     - a finding of the register (Sources line)
   - - C95, Net-(U21-NR{slash}SS)
@@ -1098,6 +1110,23 @@ slides:
     - 'Enable and power-good network of U23 and U25 (R104, R308): the supervisors'' release of 1V8 and 3V3D'
     - not evaluated
     - a finding of the register (Sources line)
+  widths:
+  - 1.8
+  - 3.6
+  - 3.2
+  - 4.0
+  sources: analysis/31_power/coverage.yaml (each row's finding or deep dive); tools/coverage.py; analysis/30_requirements/findings_register.yaml
+  note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
+- layout: table
+  title: What the survey flags (7 of 9)
+  size: 12
+  max_h: 5.3
+  head:
+  - Item
+  - What it is
+  - Why it is flagged
+  - Deep dive it leads to
+  rows:
   - - L1, L2, L3 and 4 more
     - RF bias feeds L1 to L4, R22, R23 and the PA's R302 (judged in the RF chain analysis 33)
     - not evaluated
@@ -1110,26 +1139,9 @@ slides:
     - 'U30 (XC7A100T): the worst supply pin (VCCAUX on 1V8) against its recommended range'
     - margin under 10 %
     - a finding of the register (Sources line)
-  widths:
-  - 1.8
-  - 3.6
-  - 3.2
-  - 4.0
-  sources: analysis/31_power/coverage.yaml (each row's finding or deep dive); tools/coverage.py; analysis/30_requirements/findings_register.yaml
-  note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
-- layout: table
-  title: What the survey flags (7 of 8)
-  size: 12
-  max_h: 5.3
-  head:
-  - Item
-  - What it is
-  - Why it is flagged
-  - Deep dive it leads to
-  rows:
   - - U14
     - 'U14 (QPA9501 PA): junction temperature at the required 70 C ambient, still air'
-    - margin under 10 %
+    - out of range; margin under 10 %
     - a finding of the register (Sources line)
   - - U29
     - 'U29 (ADL5802 mixer): VPOS on 5VF against its recommended range'
@@ -1139,6 +1151,23 @@ slides:
     - 'U1 (ADF4158): the worst of AVDD, DVDD, SDVDD (3V3A) and VP (5V via FB2)'
     - margin under 10 %
     - a finding of the register (Sources line)
+  widths:
+  - 1.8
+  - 3.6
+  - 3.2
+  - 4.0
+  sources: analysis/31_power/coverage.yaml (each row's finding or deep dive); tools/coverage.py; analysis/30_requirements/findings_register.yaml
+  note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
+- layout: table
+  title: What the survey flags (8 of 9)
+  size: 12
+  max_h: 5.3
+  head:
+  - Item
+  - What it is
+  - Why it is flagged
+  - Deep dive it leads to
+  rows:
   - - U8
     - 'U8 (LTC2292 converter): the worst of VDD (converter 3V0) and OVDD (3V3D)'
     - margin under 10 %
@@ -1151,23 +1180,6 @@ slides:
     - 'U13 (TRF37A73 gain block, RX2): VCC (3V0 via FB7)'
     - margin under 10 %
     - a finding of the register (Sources line)
-  widths:
-  - 1.8
-  - 3.6
-  - 3.2
-  - 4.0
-  sources: analysis/31_power/coverage.yaml (each row's finding or deep dive); tools/coverage.py; analysis/30_requirements/findings_register.yaml
-  note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
-- layout: table
-  title: What the survey flags (8 of 8)
-  size: 12
-  max_h: 5.3
-  head:
-  - Item
-  - What it is
-  - Why it is flagged
-  - Deep dive it leads to
-  rows:
   - - U11
     - 'U11 (SKY65404 LNA, RX1): VCC and V_ENABLE (3V0 via FB6)'
     - margin under 10 %
@@ -1180,6 +1192,23 @@ slides:
     - 'U45 (LT6232 IF amplifier): V+ (3V3A)'
     - margin under 10 %
     - a model outside the deck (Sources line)
+  widths:
+  - 1.8
+  - 3.6
+  - 3.2
+  - 4.0
+  sources: analysis/31_power/coverage.yaml (each row's finding or deep dive); tools/coverage.py; analysis/30_requirements/findings_register.yaml
+  note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
+- layout: table
+  title: What the survey flags (9 of 9)
+  size: 12
+  max_h: 5.3
+  head:
+  - Item
+  - What it is
+  - Why it is flagged
+  - Deep dive it leads to
+  rows:
   - - J2
     - '2x8 header J2: what it may draw from 3V3D (pins 13 and 15)'
     - not evaluated
@@ -1215,27 +1244,27 @@ slides:
   - What follows
   rules:
   - - Meets
-    - inside its limit at the worst case
+    - inside a limit at the worst case (not a reference)
     - nothing
   - - Marginal
-    - inside 10 % of a limit, or a typical-only limit
+    - inside 10 % of a limit
     - watch it, check on the bench
   - - Gap
     - outside a limit at the worst case
     - a decision with options
   - - Not checked yet
-    - a number is missing
+    - a number is missing, or the model cannot decide
     - named in Risks and actions
-  - - Information
-    - no limit applies
-    - nothing
+  - - Below reference minimum
+    - under design guidance that is not a limit
+    - what it puts at risk is named
   sources: analysis/31_power/README.md; analysis/targets/limits.yaml; docs/design-review-decks.md
 - layout: figure
   title: 'System picture: the power tree and its findings'
   figure: tree.png
   bullets:
   - 'Drawn from the netlist: the 12 V jack feeds three bucks and the 10 V regulator; the 3.8 V buck feeds five regulators and the 5.6 V buck the 5 V regulator. Numbers are the rows of the bottom line (slide
-    63); currents are typical and maximum, the PA at its 22 dBm floor; the PA U14, FPGA U30 and ADC U8 are loads, hot parts of row 1.'
+    64); currents are typical and maximum, the PA at its 22 dBm floor; the PA U14, FPGA U30 and ADC U8 are loads, hot parts of row 1.'
   sources: analysis/31_power/sim/consumers.json, regulators.json, loads.json; kicad/fmcw3.kicad_sch (netlist)
 - layout: table
   title: 'Corners: what varies and its range'
@@ -1368,7 +1397,7 @@ slides:
   - 1.5
   - 2.3
   note: Every rail is inside its limit; the 5.6 V rail and the 12 V current rest on the PA floor (columns without it leave the PA out). The load against each regulator's rating and the 12 V current are
-    on slide 78.
+    on slide 79.
   sources: analysis/31_power/sim/loads.json, currents.json, consumers.json
 - layout: steps
   title: 'Rail loads: how to run it and view the results'
@@ -1421,14 +1450,14 @@ slides:
   tag: 'Method 2: Bucks'
   figure: m_ontime_corners.png
   bullets:
-  - 'Only the 1.0 V converter comes near the 70 ns minimum: below the line it folds back (item on slide 76); the 3.8 V and 5.6 V converters have on-times of 150 to 400 ns.'
+  - 'Only the 1.0 V converter comes near the 70 ns minimum: below the line it folds back (item on slide 77); the 3.8 V and 5.6 V converters have on-times of 150 to 400 ns.'
   sources: analysis/31_power/sim/bucks.json (rails, on_time)
 - layout: figure
   title: 'Bucks: peak current and output ripple'
   tag: 'Method 2: Bucks'
   figure: m_peak_output.png
   bullets:
-  - Peak current is far below saturation in normal operation; in a fault the highest current limit passes it. The ripple ratio is the item on slide 75.
+  - Peak current is far below saturation in normal operation; in a fault the highest current limit passes it. The ripple ratio is the item on slide 76.
   - Output ripple is at most 1.2 mV; the ripple that reaches the loads is the supply-noise analysis.
   sources: analysis/31_power/sim/bucks.json (peak, output_ripple)
 - layout: steps
@@ -1484,8 +1513,8 @@ slides:
   tag: 'Method 3: Regulators'
   figure: m_reg_diss.png
   bullets:
-  - Every regulator is inside its rating (80 % at most), see slide 78; the dissipation feeds the thermal model of method 4.
-  - 'Headroom is on slide 72 and the output capacitance on slide 74: not drawn again here.'
+  - Every regulator is inside its rating (80 % at most), see slide 79; the dissipation feeds the thermal model of method 4.
+  - 'Headroom is on slide 73 and the output capacitance on slide 75: not drawn again here.'
   sources: analysis/31_power/sim/regulators.json (summary, dissipation)
 - layout: steps
   title: 'Regulators: how to run it and view the results'
@@ -1549,7 +1578,7 @@ slides:
   tag: 'Method 4: Thermal model'
   figure: m_thermal_h.png
   bullets:
-  - The board's own rise falls as 1 / h; the film coefficient that meets each part's limit is the number to use (item on slide 66; the PA on slide 67).
+  - The board's own rise falls as 1 / h; the film coefficient that meets each part's limit is the number to use (item on slide 67; the PA on slide 68).
   - 'The still-air film coefficient is a stated assumption: a housing or airflow changes every result.'
   sources: analysis/31_power/sim/thermal.json (cases typ, worst; cooling)
   width: 9.6
@@ -1607,8 +1636,8 @@ slides:
   figure: m_audit.png
   width: 8.2
   bullets:
-  - Held to the ambient alone almost every line is inside; at the local temperature most are outside, which is the cooling decision (item on slide 68).
-  - 'The lines outside the goal range are individual parts: the jack, the card socket, the switches, U45 and Y1 (slide 73).'
+  - Held to the ambient alone almost every line is inside; at the local temperature most are outside, which is the cooling decision (item on slide 69).
+  - 'The lines outside the goal range are individual parts: the jack, the card socket, the switches, U45 and Y1 (slide 74).'
   sources: analysis/31_power/temperature_audit.csv
 - layout: steps
   title: 'Temperature audit: how to run it and view the results'
@@ -1672,7 +1701,7 @@ slides:
   tag: 'Method 6: Hot plug'
   figure: m_waveforms.png
   bullets:
-  - Without protection the ring passes the jack's 24 V and the capacitors' 25 V in both circuits, and the jack node reaches the converters' 38 V (item on slide 69).
+  - Without protection the ring passes the jack's 24 V and the capacitors' 25 V in both circuits, and the jack node reaches the converters' 38 V (item on slide 70).
   - 'Grey: the corners of the lead. The peaks are estimates: the capacitance above 25 V is the curve held flat.'
   sources: analysis/31_power/sim/hotplug_jack.cir, hotplug_input.cir integrated in methods.py; sim/input12v.json (limits)
 - layout: table
@@ -1755,7 +1784,7 @@ slides:
   - 1.0
   - 1.5
   - 1.2
-  note: The margin is the smaller distance to the recommended range at the worst case with local temperature; negative is outside. The item on slide 71 draws the 5 crossings.
+  note: The margin is the smaller distance to the recommended range at the worst case with local temperature; negative is outside. The item on slide 72 draws the 5 crossings.
   sources: analysis/31_power/sim/rail_voltage.json
 - layout: steps
   title: 'Rail voltage: how to run it and view the results'
@@ -1799,7 +1828,7 @@ slides:
   - 2.7
   row_h: 0.82
   sources: analysis/31_power sim results; docs/findings.md
-  title: 'Bottom line: 7 gaps, 1 marginal, 1 not known yet'
+  title: 'Bottom line: 7 gaps, 1 below reference, 1 unknown'
   rows:
   - n: 1
     title: Still air at 70 C
@@ -1809,7 +1838,7 @@ slides:
     change: Gap
     bought:
       text: PA and FPGA over their limits; a housing with airflow and a PA heat path is needed
-      small: Slides 66, 67, 68
+      small: Slides 67, 68, 69
   - n: 2
     title: 'Hot plug: the 12 V input has no protection'
     why: 'Dependent: input capacitance (7.4 against 16.3 uF asked). Rows con2_hotplug, fb11_plugin, caps_12v'
@@ -1818,25 +1847,25 @@ slides:
     change: Gap
     bought:
       text: A hot plug passes the jack and capacitor ratings; a reversed adapter destroys the converters
-      small: Slides 69, 70
+      small: Slides 70, 71
   - n: 3
-    title: 'Buck loop: phase margin under the rule'
+    title: 'Buck loop: phase margin under the 45 deg reference'
     why: 'Dependents: load steps and start-up of 1V0, 3V8, 5V6. Rows u17_loop, u18_loop, u19_loop, caps_1v0, caps_3v8, caps_5v6, u17_feedback, u19_feedback'
     boards:
       text: 22 to 25 deg typical against 45 (model)
-    change: Gap
+    change: Below reference minimum
     bought:
-      text: 'Not shown: a bench load step settles it; inductor and CFF options evaluated'
-      small: Slide 75
+      text: Ringing at a load step; a bench step settles it
+      small: Slide 76
   - n: 4
     title: 'Regulator stability: LD39200, U21'
     why: 'Dependents: 5V, 1V8, 3V3A, 3V3D, 10V. Rows caps_5v, caps_1v8, caps_3v3a, caps_3v3d, caps_10v'
     boards:
-      text: LD39200 -4 to 2 deg; U21 1.48 of 2.2 uF
+      text: U21 1.48 of 2.2 uF; LD39200 not shown
     change: Gap
     bought:
-      text: 'At the edge of ST''s stable area: not shown; U21 below its minimum'
-      small: Slide 74
+      text: U21 below its minimum; the LD39200 model cannot decide (ST's own case scores 0.7 deg)
+      small: Slide 75
   - n: 5
     title: 'Rail ranges: four rails outside a load''s range'
     why: 'Rows rail_5v, rail_1v8, rail_3v3a, rail_3v0 and the pins on them; rows within 10 %: rail_1v0, rail_5v6, rail_3v3d, pin_u8, pin_u11, pin_u16, pin_u45'
@@ -1845,7 +1874,7 @@ slides:
     change: Gap
     bought:
       text: Four loads run outside their recommended supply range
-      small: Slide 71
+      small: Slide 72
   - n: 6
     title: 'Rail ranges: regulator headroom (a bound)'
     why: 'Rows u22_headroom, u24_headroom, u25_headroom; within 10 %: U20, U39, U21. The output follows the input inside the loads'' range'
@@ -1854,7 +1883,7 @@ slides:
     change: Gap
     bought:
       text: Out of regulation at the worst case; nothing fails
-      small: Slide 72
+      small: Slide 73
 - layout: outline
   heads:
   - '#'
@@ -1886,16 +1915,16 @@ slides:
     change: Gap
     bought:
       text: These parts are outside their rating even at the ambient alone
-      small: Slide 73
+      small: Slide 74
   - n: 8
     title: 'Other: 1.0 V buck near its minimum on-time'
     why: Row u17_switch
     boards:
       text: 62 ns worst, 76 ns typical against 70 ns
-    change: Marginal
+    change: Gap
     bought:
       text: 'Switching frequency falls at high input: more ripple on the FPGA core rail'
-      small: Slide 76
+      small: Slide 77
   - n: 9
     title: 'Other: PA current; rows not evaluated'
     why: 'PA, U22, the 5.6 V buck and the 12 V current are lower bounds. Not evaluated: u21_nr, supervisors_enable, j2_header'
@@ -1904,7 +1933,7 @@ slides:
     change: Not checked yet
     bought:
       text: Several results are lower bounds until it is measured
-      small: Slide 77
+      small: Slide 78
   - n: 10
     title: Everything else checked
     why: Regulator loads, buck peak and saturation, 12 V current, bead and jack current, capacitor voltage
@@ -1913,7 +1942,7 @@ slides:
     change: Meets
     bought:
       text: No action
-      small: Slide 78
+      small: Slide 79
   start: 7
 - layout: table
   title: 'Decisions: options, cost and consequence'
@@ -1931,53 +1960,53 @@ slides:
       layout and metalwork. Lower dissipation: schematic change. Lower ambient: the requirement.'
     - Airflow and a PA heat path
     - Before the layout
-    - Slide 66
+    - Slide 67
   - - 2. What protects the 12 V input?
     - 'Reverse protection (a P-channel MOSFET or Schottky: one part, 0.51 V of the 10 V regulator''s headroom for a Schottky); a TVS (one part; holds the peak at its clamp); a bulk capacitor at the jack
       (18 V peak with it, area). None: the 24 V jack is passed.'
     - Reverse protection, TVS and bulk capacitor
     - Before the layout
-    - Slide 69
+    - Slide 70
   - - 3. Which output set points for the four rails outside a load's range?
     - Change a divider resistor on U22, U24 or U23 (a schematic change each; the 3.0 V rail is a fixed part); or read the rails on the first board and accept (bench time, parts stay outside the range for
       some units).
     - Read the rails first; change after
     - Before the order
-    - Slide 71
+    - Slide 72
   - - 4. Which inductor for L5 to L7?
     - 'The sheet''s value on the same footprint (no layout cost; typical / worst margin in the model: U17 2.2 uH 47 / 43 deg; U18 4.7 uH 45 / 36 deg; U19 4.7 uH 53 / 38 deg); a feed-forward capacitor across
       the top divider resistor with 33 uH (U17 220 pF 36 / -1 deg; U18 150 pF 64 / 36 deg; U19 100 pF 65 / 35 deg; one part each, not in the sheet); both (U17 2.2 uH with 150 pF 64 / 59 deg; U18 4.7 uH
       with 47 pF 64 / 49 deg; U19 4.7 uH with 15 pF 62 / 43 deg). Keep 33 uH: 22 to 25 deg typical in the model, the bench decides.'
     - Choose on a bench measurement
     - Bring-up
-    - Slide 75
+    - Slide 76
   - - 5. Parts rated narrower than the ambient?
     - 'U45 to the industrial grade of the same op-amp (a part number, same footprint); the crystal''s -40 to 85 C option; R25 to a larger value or a 0603 part. Keep: they run outside their rating.'
     - Change all three
     - Before the order
-    - Slide 73
+    - Slide 74
   - - '6. Regulator stability: the LD39200 outputs and U21?'
     - 'LD39200: ST''s model or an FAE answer (no cost); a bench load step; 20 to 50 mohm in series or a tantalum or polymer part per output (a schematic change); another regulator. U21: one more 10 uF 25
       V ceramic, 2.9 uF minimum, inside the maximum; two exceed it.'
     - Ask ST; bench step; add one at U21
     - Before the layout
-    - Slide 74
+    - Slide 75
   - - 7. U17 minimum on-time?
     - 'The 500 kHz variant for U17 (a part number; fold-back from 25 V); U17 from the 5.6 V rail (a schematic change, the enable pin moves, +213 mA there). Accept: ripple rises at high input.'
     - Accept; feed from 5.6 V if respun
     - Before the order
-    - Slide 76
+    - Slide 77
   - - 8. What may the header J2 draw from 3.3 V digital?
     - 'Keep the 100 mA the analysis assumes: no cost, the 3.3 V digital rail and its regulator are sized to it. Set a number: none, or a stated load that changes the regulator''s load and dissipation.'
     - Set a number
     - Before the order
-    - Slide 82
+    - Slide 83
   - - 9. How do U22 and U24 keep their input headroom?
     - 'Raise the 5.6 V buck output with its divider: one resistor, a schematic change, and U22 dissipates more. Lower the 5 V set point (decision 3). A regulator with less dropout: another part. Accept:
       the output follows the input inside the loads'' range and nothing fails, until the PA current at the required power is known.'
     - Accept for now; recompute with the PA current
     - Before the order
-    - Slide 72
+    - Slide 73
   widths:
   - 2.3
   - 5.6
@@ -2002,7 +2031,7 @@ slides:
   - - Margin
     - 'Short at the worst case for every part. Board dissipation (12 V power less the 0.16 W of RF leaving at the SMA): 7.2 W typical, 12.6 W worst; the board alone rises 45.5 to 71.7 C.'
   - - How obtained
-    - 'Method 4: Thermal model, slide 43.'
+    - 'Method 4: Thermal model, slide 44.'
   - - Options
     - Airflow over the board; a heat path from the PA and FPGA to the housing; lower dissipation (the 1.0 V buck fed from 5.6 V, a switching stage for the PA supply); a lower maximum ambient.
   - - Recommendation
@@ -2033,7 +2062,7 @@ slides:
   - - Margin
     - Each 100 mA adds 26.1 C; the limit is reached at 223 mA with everything else unchanged.
   - - How obtained
-    - 'Method 4: Thermal model, slide 43.'
+    - 'Method 4: Thermal model, slide 44.'
   - - Options
     - A copper or metal heat path under the PA to the housing; a lower PA supply voltage; accept a lower power (a finding of the RF analysis).
   - - Recommendation
@@ -2064,7 +2093,7 @@ slides:
   - - Margin
     - Over at the worst case on every line; 52 lines are inside at the typical case.
   - - How obtained
-    - 'Method 5: Temperature audit, slide 48.'
+    - 'Method 5: Temperature audit, slide 49.'
   - - Options
     - Cooling (the first item) fixes the count; the lines that fail at the ambient alone are the next item.
   - - Recommendation
@@ -2096,7 +2125,7 @@ slides:
   - - Margin
     - 15 V over the jack at the central lead (a placeholder), worst 47.2 V.
   - - How obtained
-    - Method 6, slide 52; the survey's whole-network circuit (rows con2_hotplug, fb11_plugin, caps_12v).
+    - Method 6, slide 53; the survey's whole-network circuit (rows con2_hotplug, fb11_plugin, caps_12v).
   - - Options
     - A series P-channel MOSFET or Schottky (reverse); a TVS across the jack; a fuse; a bulk electrolytic (18 V peak with it); more ceramics do not lower the peak.
   - - Recommendation
@@ -2111,9 +2140,9 @@ slides:
   figure: hotplug.png
   caption: Peak voltage of a hot plug against the ratings on the 12 V input.
 - layout: summary
-  title: The 12 V rail holds 7.4 uF, 16.3 uF are asked
+  title: The 12 V rail holds 7.4 uF, 16.3 uF are recommended
   pills:
-  - 'Result: Gap'
+  - 'Result: Below reference minimum'
   tag: Requirement 6
   rows:
   - - Finding
@@ -2128,7 +2157,7 @@ slides:
   - - Margin
     - 'Total against total: 8.9 uF short at the worst case. Per converter, its nearest capacitor alone keeps 1.21 uF against 4.7 uF.'
   - - How obtained
-    - 'Method 6: Hot plug, slide 52 (the capacitor curve).'
+    - 'Method 6: Hot plug, slide 53 (the capacitor curve).'
   - - Options
     - Four more 10 uF ceramics per converter reach 4.7 uF each; or one bulk capacitor at the jack, which the hot-plug damping needs anyway.
   - - Recommendation
@@ -2159,7 +2188,7 @@ slides:
   - - Margin
     - 3.3 V analog 33 mV over typical, 235 mV at the worst case; 5 V 68 mV over, 50 mV under; 1.8 V 50 mV over; 3.0 V 60 mV under.
   - - How obtained
-    - 'Method 7: Rail voltage, slide 58.'
+    - 'Method 7: Rail voltage, slide 59.'
   - - Options
     - 'Move the set point with a divider resistor (U22, U24, U23: each a schematic change) or accept after a bench reading of the four rails; the 3.0 V rail is a fixed-output part.'
   - - Recommendation
@@ -2191,7 +2220,7 @@ slides:
   - - Margin
     - 'On the datasheet''s typical curve (85 mV) at the worst case: U22 -109 mV, U24 -11 mV.'
   - - How obtained
-    - 'Method 3: Regulators, slide 39.'
+    - 'Method 3: Regulators, slide 40.'
   - - Options
     - Raise the 5.6 V buck output; lower the 5 V set point; accept, since the output stays inside the loads' range.
   - - Recommendation
@@ -2231,23 +2260,24 @@ slides:
   note: 'Result: Gap. The part choices are yours (decision 5). The beads and resistors whose rating or current is not known (FB4; R51 to R54 and R302) wait for data: Risks and actions.'
   sources: analysis/31_power/temperature_audit.csv; docs/findings.md T2 to T6
 - layout: summary
-  title: 'Regulator stability: LD39200 at the edge; U21 short'
+  title: 'Regulator stability: LD39200 not shown; U21 short'
   pills:
   - 'Result: Gap'
   tag: Requirement 6
   rows:
   - - Finding
-    - 'LD39200 U22 to U25 with ceramics: U22 -4, U23 1, U24 0, U25 2 deg in a loop fitted to Figure 20. U21 1.48 uF against 2.2 uF.'
+    - 'LD39200 U22 to U25 with ceramics: not shown. U21 1.48 uF against 2.2 uF.'
   - - Why it matters
     - A ringing regulator puts it on the mixer, PA, FPGA and digital rails; U21 feeds the tune op-amp U7.
   - - Result
-    - Load steps ring (U22 511, U25 340 mV). Fit at an assumed test condition. LP5907 87 deg and TPS7A4901 47 deg rest on an assumed 45 deg at the sheets' least COUT.
+    - The loop fitted to Figure 20 scores ST's own stable case (10 uF ceramic, page 1, Figure 27) at 0.7 deg, so it cannot decide. LP5907 87 deg and TPS7A4901 47 deg rest on an assumed 45 deg at the sheets'
+      least COUT.
   - - Limit
-    - 45 deg design rule; Figure 20 (LD39200 p13); 2.2 to 10 uF (TPS7A49 p5).
+    - Figure 20 (LD39200 p13); 2.2 to 10 uF (TPS7A49 p5), a sheet limit.
   - - Margin
-    - 'LD39200 -4 to 2 deg: not shown either way. U21 0.72 uF short.'
+    - 'LD39200: not checked yet. U21 0.72 uF short.'
   - - How obtained
-    - Method 3, slide 39; sim/sv_ldo_* (rows caps_5v .. caps_10v).
+    - Method 3, slide 40; sim/sv_ldo_* (rows caps_5v .. caps_10v).
   - - Options
     - 'ST''s model or FAE; bench step; 20 to 50 mohm or a polymer part per output. U21: one more 10 uF.'
   - - Recommendation
@@ -2262,9 +2292,9 @@ slides:
   figure: caps.png
   caption: Output capacitance range per regulator after DC bias and tolerance, against the datasheet range.
 - layout: summary
-  title: 'Buck loops: 22 to 25 deg phase margin, 45 asked'
+  title: 'Buck loops: 22 to 25 deg phase margin, 45 recommended'
   pills:
-  - 'Result: Gap'
+  - 'Result: Below reference minimum'
   tag: Requirement 6
   rows:
   - - Finding
@@ -2274,11 +2304,11 @@ slides:
   - - Result
     - Models disagree by 12 to 15 deg at 33 uH (the uncertainty), within 2 deg at the sheet's inductors.
   - - Limit
-    - 45 deg design rule (no sheet figure); sheet's inductor 0.7 to 7.1 uH (Equation 11).
+    - 'Reference: 45 deg design guidance, not a limit (no sheet figure); sheet''s inductor 0.7 to 7.1 uH (Equation 11).'
   - - Margin
     - 'Worst -8 to 2 deg. Moves it: the inductor, the assumed slope ramp, the output capacitance.'
   - - How obtained
-    - buck_loop.py (rows u17_loop .. caps_5v6); Method 2, slide 34.
+    - buck_loop.py (rows u17_loop .. caps_5v6); Method 2, slide 35.
   - - Options
     - 'Not applied: sheet''s inductor 45 to 53 deg typical, 36 to 43 worst; CFF with 33 uH 36 to 65 deg typical, -1 to 36 worst; both 62 to 64 deg typical, 43 to 59 worst.'
   - - Recommendation
@@ -2293,9 +2323,9 @@ slides:
   figure: ripple.png
   caption: Ripple current range per rail for the fitted inductor and three smaller values (the ripple ratio behind the loop).
 - layout: summary
-  title: The 1.0 V buck runs 9 % above its minimum on-time
+  title: 'U17 on-time: 62 ns worst, 70 ns minimum'
   pills:
-  - 'Result: Marginal'
+  - 'Result: Gap'
   tag: Requirement 6
   rows:
   - - Finding
@@ -2307,9 +2337,9 @@ slides:
   - - Limit
     - 70 ns minimum on-time (LMR51420 datasheet page 5), a typical value.
   - - Margin
-    - 9 % above at the typical case, 8 ns below at the worst case; the limit has no tolerance, so marginal, not a gap. The other two converters are well clear.
+    - '9 % above at the typical case, 8 ns below at the worst case: a Gap at the worst case (the figure is typical only, so a real part may sit either side). The other two converters are well clear.'
   - - How obtained
-    - 'Method 2: Bucks, slide 34.'
+    - 'Method 2: Bucks, slide 35.'
   - - Options
     - The 500 kHz variant for U17 only (fold-back from 25 V); U17 fed from the 5.6 V rail (adds about 213 mA there; its enable pin moves too).
   - - Recommendation
@@ -2340,7 +2370,7 @@ slides:
   - - Margin
     - Each 100 mA more adds 26.1 C to the PA junction.
   - - How obtained
-    - 'Method 1: Rail loads, slide 30.'
+    - 'Method 1: Rail loads, slide 31.'
   - - Options
     - A bench measurement of the PA current on the first board; or data from Qorvo.
   - - Recommendation

@@ -44,6 +44,21 @@ def j(name):
     return json.loads((SIM / name).read_text())
 
 
+def th_total(case):
+    return j("thermal.json")["powers"][case]["total_w"]
+
+
+def stack_split():
+    """The worst-case dissipation over the typical, per group of parts (thermal.json powers)."""
+    p = j("thermal.json")["powers"]
+    grp = [("PA", ["U14"]), ("FPGA", ["U30"]), ("regulators", ["U20", "U21", "U22", "U23", "U24", "U25", "U39"]),
+           ("bucks", ["U17", "U18", "U19"]), ("ADC", ["U8"])]
+    parts = [(w, sum(p["max"]["p_w"][r] - p["typ"]["p_w"][r] for r in refs)) for w, refs in grp]
+    parts.append(("rest", (p["max"]["total_w"] - sum(p["max"]["p_w"].values()))
+                  - (p["typ"]["total_w"] - sum(p["typ"]["p_w"].values()))))
+    return "the step from typical: " + ", ".join("%s %+.2f W" % (w, d) for w, d in sorted(parts, key=lambda x: -x[1]))
+
+
 def corners():
     """Every worst-case factor and placeholder of the survey: (parameter, range, source, used in)."""
     import survey_circuits as S  # noqa: PLC0415
@@ -54,9 +69,11 @@ def corners():
              used_in="buck loops, on-time (P1)"),
         dict(parameter="Buck inductor", range="33 uH +-20 % (26.4 to 39.6 uH)", source="coilank-aps-series-datasheet p2",
              used_in="buck loops (worst at 39.6 uH: the current loop weakest)"),
-        dict(parameter="Buck output capacitance", range="derated sum of the net's capacitors: min (parts with a DC-bias curve "
-                                                         "only, hot, low tolerance) / typ / max", source="bucks.json output_ripple",
-             used_in="buck loops and load steps (worst at the minimum)"),
+        dict(parameter="Buck output capacitance", range="derated sum of every capacitor on the net: min (each part's DC-bias "
+                                                         "curve, or the assumed no-curve rule below for a part with none; hot, "
+                                                         "low tolerance) / typ / max",
+             source="bucks.json output_ripple (bucks.keep_min)",
+             used_in="buck loops and load steps (worst at the minimum: the U17 worst phase margin rests on the assumed rule)"),
         dict(parameter="LMR51420 slope ramp (placeholder)", range="KS 0.5 / 0.75 / 1.0 of the steepest table down-slope",
              source="assumed (survey_circuits.ASSUMED_LMR); not in the sheet", used_in="buck loops (worst at 1.0)"),
         dict(parameter="LMR51420 network (fitted)", range="Ro 463 k, Rc, Cc from Figure 9-6; reading error +-20 mV, +-15 us, "
@@ -75,12 +92,19 @@ def corners():
         dict(parameter="Capacitor with no DC-bias curve", range="loses up to twice the CL21A106 curve's loss at the same "
                                                                 "fraction of its rated voltage, at most 80 %; typical nominal",
              source="assumed (bucks.keep_min = analysis/32 seqdata.CAP_BIAS_RULE); samsung-cl21a106kaynnne-sheet",
-             used_in="every minimum capacitance: buck loops, 12 V input, regulator stability"),
+             used_in="every minimum capacitance: buck loops, 12 V input, regulator stability; the verdicts that rest on it: "
+                     "U39's minimum output capacitance (Meets only under the rule) and U17's worst phase margin"),
         dict(parameter="Enclosure or forced air (placeholder)", range="none set: open air (still-air h of the plate correlation "
                                                                       "and radiation); the user sets h with --set",
              source="the user's housing decision (P9)", used_in="thermal, local temperatures"),
         dict(parameter="Regulator loads", range="typical and maximum per rail (QPA9501 at its 22 dBm floor: placeholder, P12)",
              source="loads.json, regulators.json", used_in="loops, load steps, headroom"),
+        dict(parameter="Board dissipation (thermal worst case)",
+             range="%.1f W typical, %.1f W worst: the worst stacks every maximum at once (every load at its maximum, the PA at "
+                   "650 mA, the FPGA static at twice the typical process and its dynamic power four times the report, the "
+                   "regulators at the highest input), an envelope rather than a likely board; %s"
+                   % (th_total("typ"), th_total("max"), stack_split()),
+             source="thermal.json powers (loads.py, vccint.py, regulators.py)", used_in="junction and local temperatures"),
         dict(parameter="12 V trace inductance (placeholder)", range="0 and %.1f nH/mm of the x-distance between converters"
                                                                % S.TRACE_NH_PER_MM, source="assumed; part_positions.json",
              used_in="12 V node ripple, hot plug"),
@@ -129,6 +153,7 @@ def headroom():
         c = r["headroom"]["cases"][CASE]
         out[ref] = dict(family=r["family"], vin_min=c["vin_v"], vin_typ=r["vin_v"]["typ"], vout_max=c["vout_v"],
                         vdo_v=c["vdo_v"], need_worst=c["vout_v"] + c["vdo_v"], margin_worst=c["margin_v"],
+                        margin_typ=r["headroom"]["margin_typ_v"],
                         margin_curve=c.get("margin_curve_v"), imax=r["load"]["max_a"])
     return out
 
@@ -183,6 +208,7 @@ def build():
     per_ref, per_rail = rail_rows()
     hr = headroom()
     au = audit_lines()
+    regs = j("regulators.json")["regulators"]
     bucks = j("bucks.json")["rails"]
     th = j("thermal.json")["cases"]
 
@@ -210,17 +236,26 @@ def build():
         rip = board["rip_o%s" % tag]
         dev_t = st[0]["dev1_abs_mv"] + rip[0] * 1e3 / 2
         dev_w = max(s["dev1_abs_mv"] for s in st) + max(rip) * 1e3 / 2
+        extra = {}
         if rk == "1V0":
             lim = (vo["worst"] - vo["lo"]) * 1e3 if vo["side"] == "lo" else (vo["hi"] - vo["worst"]) * 1e3
             limtxt = "the band left between the DC worst case and the VCCINT range"
-        elif rk == "3V8":
-            lim = min(h["margin_worst"] for k, h in hr.items() if k in ("U20", "U23", "U24", "U25", "U39")) * 1e3
-            limtxt = "the least LDO headroom on 3V8"
+            # the worst corner is the unstable loop of u17_loop: the step oscillates, so its amplitude is no prediction
+            unstable = loop["pm_worst_deg"] < 0
+            extra = dict(worst_sim_mv=dev_w, worst_text="unstable (oscillates)" if unstable else None)
+            if unstable:
+                dev_w = None
         else:
-            lim = hr["U22"]["margin_worst"] * 1e3
-            limtxt = "U22's headroom"
+            on = ("U20", "U23", "U24", "U25", "U39") if rk == "3V8" else ("U22",)
+            least = min(on, key=lambda k: hr[k]["margin_worst"])
+            lim = hr[least]["margin_worst"] * 1e3
+            limtxt = "the least LDO headroom on 3V8" if rk == "3V8" else "U22's headroom"
+            # the worst-case headroom is already negative (P10), so the dip has no limit left to judge: the row is
+            # Information; at the typical headroom of the same regulator the dip leaves `left_at_typ_mv`
+            typ_head = hr[least]["margin_typ"] * 1e3
+            extra = dict(lim_ref=least, head_typ_mv=typ_head, left_at_typ_mv=typ_head - dev_w)
         put("caps_" + rk.lower(), typ=dev_t, worst=dev_w, lim=lim, lim_text=limtxt, ripple_pp_mv=[x * 1e3 for x in rip],
-            step_dev_mv=[s["dev1_abs_mv"] for s in st], inductor_ripple_a=board["ripi_%s" % tag])
+            step_dev_mv=[s["dev1_abs_mv"] for s in st], inductor_ripple_a=board["ripi_%s" % tag], **extra)
         put("net_" + rk.lower(), typ=vo["typ"], worst=vo["worst"], lo=vo["lo"], hi=vo["hi"], pin=vo["ref"] + " " + vo["what"])
     # 12 V input
     hp = lt["sv_hotplug_fb11"]["meas"]
@@ -243,6 +278,15 @@ def build():
         put(low + "_loop", typ=pms[typ_i], worst=min(p for p in pms if p is not None), lim=PM_RULE_DEG,
             analytic_agreement_deg=loop["agreement_pm_deg"], by_case=[dict(c=c.get("ckey"), load=c.get("load"), pm=p)
                                                                       for c, p in zip(cases, pms)])
+        # the sheet's output-capacitance window (regulators.py, derated): the row of the output capacitors judges the worse of
+        # this window (a sheet limit) and the loop's phase margin (against the 45 deg reference); `c_worst` is the end of the
+        # derated range nearer an edge of the window
+        cap = regs[ref]["capacitance"]
+        lo_c, hi_c = cap["limit_lo_uF"], cap["limit_hi_uF"]
+        c_min, c_max = cap["c_min_shown_uF"], cap["c_max_uF"]
+        put(low + "_cap", typ=cap["c_typ_uF"], c_min=c_min, c_max=c_max, lo=lo_c, hi=hi_c,
+            worst=c_min if (c_min - lo_c) < (hi_c - c_max) else c_max,
+            rests_on_assumed_rule=bool(c_min < cap["c_min_upper_uF"] - 1e-9))   # a part with no curve lowers the minimum
         h = hr[ref]
         put(low + "_headroom", typ=h["vin_typ"], worst=h["vin_min"], lim=h["need_worst"], margin_mv=h["margin_worst"] * 1e3,
             vdo_v=h["vdo_v"], margin_curve_mv=(h["margin_curve"] * 1e3 if h["margin_curve"] is not None else None))
@@ -256,10 +300,17 @@ def build():
     for rail, r in per_rail.items():
         put("rail_" + rail.lower().replace(" ", "_"), typ=r["typ"], worst=r["worst"], lo=r["lo"], hi=r["hi"],
             pin=r["ref"] + " " + r["what"])
-    # thermal junctions at the required 70 C ambient
-    for ref in ("U30", "U14", "U8"):
-        put("tj_" + ref.lower(), typ=th["typ"]["by_ambient"]["required"][ref]["tj_c"],
-            worst=th["worst"]["by_ambient"]["required"][ref]["tj_c"], lim=j("thermal.json")["parts"][ref]["tj_limit"][0])
+    # thermal junctions at the required 70 C ambient, every hot part of thermal.py (13). A junction above the model's range
+    # (thermal.MODEL_TJ_MAX_C, 175 C) is not a prediction: the row carries the range's edge with `*_above_range` set, and the
+    # quantity it stands behind is the cooling the part needs (`h_required_wm2k`, against `h_still_air_wm2k`)
+    tjson = j("thermal.json")
+    tj_max = 175.0
+    for ref in sorted(tjson["parts"]):
+        t_typ = th["typ"]["by_ambient"]["required"][ref]["tj_c"]
+        t_w = th["worst"]["by_ambient"]["required"][ref]["tj_c"]
+        put("tj_" + ref.lower(), typ=min(t_typ, tj_max), worst=min(t_w, tj_max), typ_above_range=t_typ > tj_max,
+            worst_above_range=t_w > tj_max, lim=tjson["parts"][ref]["tj_limit"][0], model_range_c=tj_max,
+            h_required_wm2k=tjson["cooling"][ref]["h_required"], h_still_air_wm2k=tjson["inputs"]["h_main"])
     # ratings from the temperature audit
     for ref in ("R24", "R25", "R27"):
         a = au[ref]
@@ -295,38 +346,20 @@ def cap_ratings(au):
 
 
 def thermal_note():
-    """Board rise with h(T) = natural convection (horizontal plate, both faces) + radiation, iterated, beside the fixed 10."""
+    """Board rise in open still air at 25 and 70 C ambient, by the film coefficient of record (plate_physics.still_air_h,
+    the function thermal.py uses: both orientations, the worse taken), beside the former fixed h = 10. At 70 C it gives
+    thermal.json's rises (45.5 and 71.7 C); nothing is written."""
+    import plate_physics as PL  # noqa: PLC0415
     t = j("thermal.json")
-    area = t["inputs"]["board_area_mm2"] * 1e-6
-    lx, ly = [x * 1e-3 for x in t["inputs"]["board_bbox_mm"]]
-    sig, eps = 5.670e-8, 0.9
+    area_mm2, bbox = t["inputs"]["board_area_mm2"], t["inputs"]["board_bbox_mm"]
     out = {}
     for case in ("typ", "worst"):
         p = t["cases"][case]["board_total_w"]
         for amb in (25.0, 70.0):
-            ta = amb + 273.15
-            dT = p / (10.0 * 2 * area)
-            for _ in range(60):
-                ts = ta + dT
-                tf = (ts + ta) / 2
-                k, nu, pr = 0.0263 * (tf / 300) ** 0.8, 1.6e-5 * (tf / 300) ** 1.7, 0.71
-                lc = area / (2 * (lx + ly))
-                ra = 9.81 * (1 / tf) * dT * lc ** 3 / (nu * nu / pr)
-                h_top = 0.54 * ra ** 0.25 * k / lc if ra < 1e7 else 0.15 * ra ** (1 / 3) * k / lc
-                h_bot = 0.27 * ra ** 0.25 * k / lc
-                lv = ly
-                rav = 9.81 * (1 / tf) * dT * lv ** 3 / (nu * nu / pr)
-                h_vert = (0.825 + 0.387 * rav ** (1 / 6) / (1 + (0.492 / pr) ** (9 / 16)) ** (8 / 27)) ** 2 * k / lv
-                h_rad = eps * sig * (ts ** 2 + ta ** 2) * (ts + ta)
-                h_h = (h_top + h_bot) / 2 + h_rad
-                h_v = h_vert + h_rad
-                new = p / (h_h * 2 * area)
-                if abs(new - dT) < 0.01:
-                    break
-                dT = 0.5 * dT + 0.5 * new
-            dTv = p / (h_v * 2 * area)
-            out["%s_%dC" % (case, amb)] = dict(p_w=p, rise_fixed_h10_c=p / (10.0 * 2 * area), rise_horizontal_c=dT,
-                                               h_horizontal=h_h, h_radiation=h_rad, rise_vertical_c=dTv, h_vertical=h_v)
+            h = PL.still_air_h(p, amb, area_mm2, bbox)
+            out["%s_%dC" % (case, amb)] = dict(p_w=p, rise_fixed_h10_c=p / (10.0 * 2 * area_mm2 * 1e-6),
+                                               h=h["h"], rise_c=p / (h["h"] * 2 * area_mm2 * 1e-6),
+                                               h_horizontal=h["horizontal"]["h"], h_vertical=h["vertical"]["h"])
     return out
 
 
