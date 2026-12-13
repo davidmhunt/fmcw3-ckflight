@@ -89,8 +89,12 @@ Convention: [`analysis/README.md`](analysis/README.md).
 - `tools/whatif.py` is the shared `--set NAME=VALUE` of the models of `analysis/31_power`: one input changed for one run (an ambient,
   `h`, `load.REF=+20%`, a netlist value such as `L5..L7=4.7u`, a limit id or a target key), written to
   `analysis/31_power/build/whatif/` and printed beside the committed result; `--check` never writes. See that runbook's "What if".
-- `tools/where.py ANALYSIS NUMBER` (or `--slide N`, `--build`) traces a printed number or a slide to its data key, the model line that writes it and
-  its inputs; `--build` writes `build/sources.csv` (`figures.py` does it with the deck). Tested by `tests/test_where.py`.
+- `tools/where.py ANALYSIS NUMBER` (a number as printed, a unit optional: `"24.4 dBm"`; or `--slide N`, `--fact NAME`) traces a printed number, a slide
+  or a fact to its data file and key, the model and line that writes it, and the command that reruns the model with `--show`. It reads the exact
+  index `build/sources.csv` that `tools/deckkit.py` writes for the kit analyses (33, 34, 35; columns `slide,title,fact,value,file,key,model,line,inputs`)
+  and labels those hits `exact`. Only when there is none (31 and 32 write the older `number,key,stored,...` format with `--build`, which is read as
+  value-match guesses) or with `--guess` does it match values against `sim/*.json` and the CSV files of `freshness.yaml`, labelled `guess`. Tested by
+  `tests/test_where.py`.
 - `tools/analysis_index.py [--check]` writes [`analysis/INDEX.md`](analysis/INDEX.md), the list of every analysis folder (number, title,
   status current / superseded by NN / reference / fallback, directive, the question, the report file, the reading order 30 to 35),
   from `analysis/index.yaml`; edit the yaml, never the page. `tests/test_analysis_index.py` fails when a folder under `analysis/`

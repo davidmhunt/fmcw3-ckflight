@@ -47,7 +47,8 @@ Rule: "Survey first, then deep dives" in `docs/goals/analysis.md` (audit of 2026
 - Change a limit or an input and rebuild: every title, pill and sentence follows (no typed
   number or status); a stale data file stops the build.
 - One simulated circuit run in batch with the runbook's command; the GUI command is given.
-- One slide number traced to its source with `tools/where.py` or `build/sources.csv` in one step.
+- One slide number traced to its source in one step: `./run python3 tools/where.py analysis/NN_name "24.4 dBm"`
+  (or `--slide N`, `--fact NAME`); hits from the deckkit index say `exact`, value matches say `guess`.
 
 ## 3. Deck (read every slide as an audience member)
 - The order of `docs/design-review-decks.md` (methods first, named method tags).

@@ -123,3 +123,75 @@ def test_the_power_analysis_declares_its_data_and_its_check():
     for g in cfg["data"] + cfg["inputs"]:
         assert list(POWER.glob(g)), f"{g} names no file"
     assert "sim/thermal.json" in cfg["data"] and "thermal.py" in cfg["inputs"]
+
+
+# ---------------------------------------------------------------------- the exact index (deckkit's build/sources.csv)
+EXACT_HEAD = "slide,title,fact,value,file,key,model,line,inputs\n"
+EXACT_ROWS = (
+    "2,Purpose,tx_typ,24.4,range.json,cases.typical.tx_dbm,range_model.py,range_model.py:198,range.json\n"
+    "7,Again,tx_typ,24.4,range.json,cases.typical.tx_dbm,range_model.py,range_model.py:198,range.json\n"
+    "7,Again,i_typ,24.4,loads.json,budget.i_ma,,,\n"
+    "7,Again,n_taps,121,decimator.json,filters.taps,decimator.py,,decimator.json\n")
+
+
+@pytest.fixture
+def kit(tmp_path):
+    (tmp_path / "build").mkdir()
+    (tmp_path / "build" / "sources.csv").write_text(EXACT_HEAD + EXACT_ROWS)
+    (tmp_path / "deck.yaml").write_text("slides:\n- {title: Purpose}\n- {title: A}\n- {title: B}\n- {title: C}\n- {title: D}\n- {title: E}\n- {title: Again}\n")
+    return tmp_path
+
+
+def cli(adir, *args):
+    return subprocess.run([sys.executable, str(ROOT / "tools" / "where.py"), str(adir), *args], capture_output=True, text=True)
+
+
+def test_exact_index_is_read_by_number_fact_and_slide_and_labelled_exact(kit):
+    r = cli(kit, "121")
+    assert r.returncode == 0 and r.stdout.count("exact  slide") == 1 and "guess" not in r.stdout
+    assert "decimator.json : filters.taps" in r.stdout and "decimator.py --show" in r.stdout
+    r = cli(kit, "--fact", "tx_typ")
+    assert "slide 2, 7" in r.stdout and "range_model.py:198" in r.stdout and "range_model.py --show" in r.stdout
+    r = cli(kit, "--slide", "7")
+    assert "3 exact facts" in r.stdout and r.stdout.count("exact  slide") == 3
+    assert cli(kit, "--fact", "nope").returncode == 1
+
+
+def test_a_unit_ranks_the_hits_that_carry_it_first(kit):
+    hits = where.exact_find(where.exact_rows(kit), "24.4", "dBm")
+    assert [h["fact"] for h in hits] == ["tx_typ", "i_typ"] and hits[0]["unit_ok"] and not hits[1]["unit_ok"]
+    out = cli(kit, "24.4 dBm").stdout
+    assert "(unit not checked)" in out.split("fact i_typ")[1] and "(unit not checked)" not in out.split("fact i_typ")[0]
+
+
+def test_no_exact_hit_says_so_and_the_older_format_is_read_as_guesses(kit):
+    r = cli(kit, "99999.5")
+    assert r.returncode == 1 and "no stored number" in r.stdout
+    assert where.exact_rows(POWER) is None                    # 31_power writes the older format (a `number` column)
+    r = cli(POWER, "12.76")
+    assert r.returncode == 0 and r.stdout.startswith("guess")
+
+
+def test_the_model_of_a_csv_is_found_without_a_table_of_names(idx):
+    assert idx.model("local_temperature.csv") == "temperature_audit.py" and idx.model("sim/thermal.json") == "thermal.py"
+    assert "local_temperature.csv" in where.csv_files(POWER)
+
+
+IF_ADC = ROOT / "analysis" / "34_if_adc"
+
+
+@pytest.fixture(scope="module")
+def if_adc_rows():
+    if not (IF_ADC / "build" / "sources.csv").exists():
+        subprocess.run([sys.executable, str(ROOT / "tools" / "build_report.py"), str(IF_ADC), "--check"], capture_output=True, timeout=900)
+    rows = where.exact_rows(IF_ADC)
+    if not rows:
+        pytest.skip("analysis/34_if_adc has no build/sources.csv (./run tools/build_report.py analysis/34_if_adc --check)")
+    return rows
+
+
+@pytest.mark.parametrize("number,unit,fact", [("24.4", "dBm", "txr_typ"), ("-80.6", "dB", "fl_adc_w"), ("1000", "m", "rg_top")])
+def test_three_numbers_of_the_if_adc_deck_resolve_to_one_exact_hit_each(if_adc_rows, number, unit, fact):
+    hits = where.exact_find(if_adc_rows, number, unit)
+    assert [h["fact"] for h in hits] == [fact]
+    assert hits[0]["file"].endswith(".json") and hits[0]["slides"]
