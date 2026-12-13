@@ -28,6 +28,351 @@ slides:
   - - Reading order
     - How it was checked, the methods one by one, then the results and the decisions asked of you.
   sources: analysis/34_if_adc (runbook); docs/design-review-decks.md
+- layout: summary
+  title: 'Survey: what was looked at'
+  rows:
+  - - Subject
+    - The IF filter, amplifier and converter of both receive channels, with their supplies, reference, clock, control and data nets to the FPGA
+  - - Items
+    - 89 parts and 45 nets of the netlist, in 23 rows; every item is in one row or excluded.
+  - - By method
+    - simulated 7, calculated 15, datasheet 1.
+  - - By status
+    - Gap 9, Marginal 2, Decision needed 1, Meets 8, Information 3.
+  - - Excluded
+    - Nothing.
+  - - Flagged
+    - 11 rows lead to a deep dive (slide 8).
+  size: 12.5
+  val_w: 10.0
+  sources: analysis/34_if_adc/coverage.yaml; tools/coverage.py; the netlist export of kicad
+- layout: table
+  title: 'Survey: each item and its result (1 of 4)'
+  size: 12
+  max_h: 5.3
+  head:
+  - Item
+  - What it is
+  - Method
+  - Typical; worst (corner)
+  - Limit or reference
+  - Margin
+  - Status
+  rows:
+  - - /mixer/IF1+, /mixer/IF1-, /mixer/IF2+, /mixer/IF2-
+    - 'Mixer IF outputs into the network (both channels): the TX leakage step at the start of every ramp of the as-built chirp, at the placeholder isolation'
+    - simulated
+    - 16.5 dBFS; 32.0 dBFS (TX and receive gain at their highest (ana-03), the typical delay, the restart phase of the largest step; linear level at the pins)
+    - at most 0.0 dBFS
+    - -32.0 dB
+    - Gap
+  - - C13, C36, L12 and 7 more
+    - 'IF filter of both channels (series inductors L12 to L15, filter capacitors C13, C36, the zero-ohm input links): flatness over the IF band'
+    - simulated
+    - 7.9 dB; 8.4 dB (low-gain corner)
+    - at most 2.0 dB
+    - -6.4 dB
+    - Gap
+  - - C9, C16, C37, C38
+    - 'DC blocks C9, C16, C37, C38 (the high-pass): samples of a ramp free of the restart transient (over an LSB) at the as-built chirp, against every sample the host uses (the firmware discards none)'
+    - simulated
+    - 5 samples; 0 samples (worst leakage (TX and receive gain high), every delay, the placeholder isolation)
+    - at least 201 samples
+    - -201 samples (-100 %)
+    - Gap
+  - - C33, C34, C39 and 13 more
+    - 'Gain network of both channels (input and feedback resistors, feedback capacitors, zero-ohm output links): the gain and phase difference between the channels with every part inside its tolerance'
+    - simulated
+    - '2.0 deg; 6.2 deg (random draws of both channels at the top of the IF band (typ: the standard deviation; worst: the largest))'
+    - ''
+    - ''
+    - Decision needed
+  - - U45
+    - 'IF amplifier U45 (LT6232CGN): its local temperature against its commercial grade'
+    - calculated
+    - 115.6 C; 142.0 C (the local temperature of the power analysis at the typical and the worst ambient)
+    - at most 70.0 C
+    - -72.0 C (-103 %)
+    - Gap
+  - - /3V3A, C15, C32
+    - U45 supply 3V3A with its decoupling C15 (C32 not fitted)
+    - calculated
+    - 3.333 V; 3.142 V (lowest over the ambient and the local temperatures (power analysis))
+    - 3.000 to 12.600 V
+    - 0.142 V (1 %)
+    - Marginal
+  widths:
+  - 1.7
+  - 3.0
+  - 1.3
+  - 2.4
+  - 1.7
+  - 1.1
+  - 1.4
+  sources: analysis/34_if_adc/coverage.yaml; tools/coverage.py; the netlist export of kicad
+- layout: table
+  title: 'Survey: each item and its result (2 of 4)'
+  size: 12
+  max_h: 5.3
+  head:
+  - Item
+  - What it is
+  - Method
+  - Typical; worst (corner)
+  - Limit or reference
+  - Margin
+  - Status
+  rows:
+  - - /ADC_VCMA, /ADC_VCMB, C30 and 5 more
+    - 'Bias of U45''s + inputs: /ADC_VCMB (channel A) and /ADC_VCMA (channel B, the upstream cross), with their capacitors; U45''s input common mode'
+    - calculated
+    - 1.500 V; 1.475 V (VCM at its sheet minimum, less the drop of two input bias currents in its output resistance)
+    - 1.150 to 2.650 V
+    - 0.325 V (22 %)
+    - Meets
+  - - /ADC1+, /ADC1-, /ADC2+, /ADC2-
+    - 'Amplifier outputs to the converter (both channels): the common mode at the converter'
+    - simulated
+    - 1.55 V; 1.63 V (highest common mode over tolerance and supply)
+    - 1.00 to 1.90 V
+    - 0.27 V (30 %)
+    - Meets
+  - - C163, C164, C165 and 7 more
+    - 'Anti-alias and driver network at the converter pins (R97 to R100, C163 to C168): settling into the switched sampling load'
+    - simulated
+    - 0.03 LSB; 0.55 LSB (sampling capacitor reset at each track phase, switch at its highest assumed resistance (finding I6))
+    - at most 0.50 LSB
+    - -0.05 LSB (-11 %)
+    - Gap
+  - - Net-(U8-AINA+), Net-(U8-AINA-), Net-(U8-AINB+), Net-(U8-AINB-)
+    - 'Converter input pins behind the network: the pin voltage under overdrive against the absolute maximum on the rail U8 is on (from U39)'
+    - simulated
+    - 3.47 V; 3.47 V (U45 rail highest (it saturates there), VCM highest, the strong (typ) and the strongest (worst) tone of the steady leakage)
+    - at most 3.24 V
+    - -0.23 V (-7 %)
+    - Gap
+  - - U8
+    - 'Converter U8: headroom below full scale for the nearest target of the targets file'
+    - calculated
+    - 8.4 dB; -8.0 dB (highest-gain corner with the local temperature; most of the spread is inherited from ana-03)
+    - at least 0.0 dB
+    - -8.0 dB
+    - Gap
+  - - /fpga/adc/3V0, C24, C27 and 4 more
+    - Converter supply (from U39) at U8 with its decoupling
+    - calculated
+    - 3.000 V; 2.940 V (lowest over the ambient and the local temperatures (U39 at its tolerance, power analysis))
+    - 2.700 to 3.400 V
+    - 0.240 V (34 %)
+    - Meets
+  widths:
+  - 1.7
+  - 3.0
+  - 1.3
+  - 2.4
+  - 1.7
+  - 1.1
+  - 1.4
+  sources: analysis/34_if_adc/coverage.yaml; tools/coverage.py; the netlist export of kicad
+- layout: table
+  title: 'Survey: each item and its result (3 of 4)'
+  size: 12
+  max_h: 5.3
+  head:
+  - Item
+  - What it is
+  - Method
+  - Typical; worst (corner)
+  - Limit or reference
+  - Margin
+  - Status
+  rows:
+  - - U39
+    - 'Regulator U39 (LP5907): headroom of its input over its output against its dropout, at the converter''s load'
+    - calculated
+    - 0.809 V; 0.519 V (its input at its lowest, the output at its upper tolerance)
+    - at least 0.250 V
+    - 0.269 V (108 %)
+    - Meets
+  - - /3V8, C248
+    - U39 input rail with C248
+    - calculated
+    - 3.809 V; 3.609 V (lowest over the ambient and the local temperatures)
+    - 2.200 to 5.500 V
+    - 1.409 V (43 %)
+    - Meets
+  - - /3V3D, C25, C225
+    - Converter output supply OVDD with C25, C225
+    - calculated
+    - 3.300 V; 3.366 V (highest over the ambient and the local temperatures)
+    - 0.500 to 3.600 V
+    - 0.234 V (8 %)
+    - Marginal
+  - - /fpga/adc/REFHA, /fpga/adc/REFHB, /fpga/adc/REFLA and 9 more
+    - 'Converter references REFHA, REFLA, REFHB, REFLB with their capacitors (as the sheet asks): the full-scale tolerance'
+    - calculated
+    - 0.50 %; 2.89 % (the sheet's gain error with the internal reference's drift to U8's worst local temperature)
+    - ''
+    - ''
+    - Information
+  - - Net-(U8-SENSEA), Net-(U8-SENSEB), R20, R93
+    - 'SENSE straps R93, R20 (zero ohm to VDD): internal reference, the widest input range'
+    - datasheet
+    - 2.0 V p-p; 2.0 V p-p (SENSE at VDD selects the internal reference and the widest range)
+    - ''
+    - ''
+    - Information
+  - - Net-(U8-MODE), R91, R92
+    - 'MODE strap R91 / R92 from VDD: two thirds of VDD selects two''s complement with the clock duty-cycle stabiliser on'
+    - calculated
+    - 0.680 x VDD; 0.688 x VDD (1 % resistors at their ends and the MODE leakage)
+    - 0.500 to 0.833 x VDD
+    - 0.145 x VDD (44 %)
+    - Meets
+  widths:
+  - 1.7
+  - 3.0
+  - 1.3
+  - 2.4
+  - 1.7
+  - 1.1
+  - 1.4
+  sources: analysis/34_if_adc/coverage.yaml; tools/coverage.py; the netlist export of kicad
+- layout: table
+  title: 'Survey: each item and its result (4 of 4)'
+  size: 12
+  max_h: 5.3
+  head:
+  - Item
+  - What it is
+  - Method
+  - Typical; worst (corner)
+  - Limit or reference
+  - Margin
+  - Status
+  rows:
+  - - /ADC_CLK, Net-(U8-MUX), R21
+    - 'Converter clock /ADC_CLK into CLKA, CLKB and through R21 into MUX: the high level against the absolute maximum (the clock source and its jitter belong to the phase-noise analysis)'
+    - calculated
+    - 3.300 V; 3.366 V (the digital rail at its highest (U6 drives at its level through R15))
+    - at most 3.240 V
+    - -0.126 V (-4 %)
+    - Gap
+  - - /fpga/ADC_OE1, /fpga/ADC_OE2, /fpga/ADC_SHDN1, /fpga/ADC_SHDN2
+    - 'Output enables and shutdowns OE1, OE2, SHDN1, SHDN2 from the FPGA (LVCMOS33 at VCCO, the digital rail): the high level against the absolute maximum'
+    - calculated
+    - 3.300 V; 3.366 V (the digital rail at its highest)
+    - at most 3.240 V
+    - -0.126 V (-4 %)
+    - Gap
+  - - /fpga/D0, /fpga/D1, /fpga/D2 and 9 more
+    - 'Multiplexed data bus D0 to D11 into the FPGA (OVDD and VCCO on one rail): the output high against the FPGA''s input maximum (timing belongs to the FPGA analysis)'
+    - calculated
+    - '0.00 V; 0.00 V (the same rail: VOH tracks VCCO)'
+    - at most 0.55 V
+    - 0.55 V (100 %)
+    - Meets
+  - - /fpga/OFA, /fpga/OFB
+    - 'Overflow outputs OFA, OFB into the FPGA (C2, M1): the same levels; the board''s own clipping monitor, read by no firmware'
+    - calculated
+    - '0.00 V; 0.00 V (the same rail: VOH tracks VCCO)'
+    - at most 0.55 V
+    - 0.55 V (100 %)
+    - Meets
+  - - JP5, JP6, JP7 and 13 more
+    - 'Bridged solder jumpers JP5 to JP12 and their probe pads on the mixer outputs and the amplifier outputs: the pole an assumed pad capacitance adds'
+    - calculated
+    - 4437751881 Hz; 887550376 Hz (the high assumed pad capacitance on the mixer-output node)
+    - ''
+    - ''
+    - Information
+  widths:
+  - 1.7
+  - 3.0
+  - 1.3
+  - 2.4
+  - 1.7
+  - 1.1
+  - 1.4
+  sources: analysis/34_if_adc/coverage.yaml; tools/coverage.py; the netlist export of kicad
+- layout: table
+  title: What the survey flags (1 of 2)
+  size: 12
+  max_h: 5.3
+  head:
+  - Item
+  - What it is
+  - Why it is flagged
+  - Deep dive it leads to
+  rows:
+  - - /mixer/IF1+, /mixer/IF1-, /mixer/IF2+, /mixer/IF2-
+    - 'Mixer IF outputs into the network (both channels): the TX leakage step at the start of every ramp of the as-built chirp, at the placeholder isolation'
+    - margin under 3 dB
+    - a finding of the register (Sources line)
+  - - C13, C36, L12 and 7 more
+    - 'IF filter of both channels (series inductors L12 to L15, filter capacitors C13, C36, the zero-ohm input links): flatness over the IF band'
+    - margin under 3 dB
+    - 'Method 1: IF response, slide 15'
+  - - C9, C16, C37, C38
+    - 'DC blocks C9, C16, C37, C38 (the high-pass): samples of a ramp free of the restart transient (over an LSB) at the as-built chirp, against every sample the host uses (the firmware discards none)'
+    - margin under 10 %
+    - a finding of the register (Sources line)
+  - - U45
+    - 'IF amplifier U45 (LT6232CGN): its local temperature against its commercial grade'
+    - margin under 10 %
+    - a finding of the register (Sources line)
+  - - /3V3A, C15, C32
+    - U45 supply 3V3A with its decoupling C15 (C32 not fitted)
+    - margin under 10 %
+    - a finding of the register (Sources line)
+  - - C163, C164, C165 and 7 more
+    - 'Anti-alias and driver network at the converter pins (R97 to R100, C163 to C168): settling into the switched sampling load'
+    - margin under 10 %
+    - a finding of the register (Sources line)
+  widths:
+  - 1.8
+  - 3.6
+  - 3.2
+  - 4.0
+  sources: analysis/34_if_adc/coverage.yaml; tools/coverage.py; the netlist export of kicad; I9, I9, T2, I11, I6, P24, survey.py, N4, N5
+  note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
+- layout: table
+  title: What the survey flags (2 of 2)
+  size: 12
+  max_h: 5.3
+  head:
+  - Item
+  - What it is
+  - Why it is flagged
+  - Deep dive it leads to
+  rows:
+  - - Net-(U8-AINA+), Net-(U8-AINA-), Net-(U8-AINB+), Net-(U8-AINB-)
+    - 'Converter input pins behind the network: the pin voltage under overdrive against the absolute maximum on the rail U8 is on (from U39)'
+    - margin under 10 %
+    - a finding of the register (Sources line)
+  - - U8
+    - 'Converter U8: headroom below full scale for the nearest target of the targets file'
+    - margin under 3 dB
+    - 'Method 5: Headroom, slide 37'
+  - - /3V3D, C25, C225
+    - Converter output supply OVDD with C25, C225
+    - margin under 10 %
+    - a model outside the deck (Sources line)
+  - - /ADC_CLK, Net-(U8-MUX), R21
+    - 'Converter clock /ADC_CLK into CLKA, CLKB and through R21 into MUX: the high level against the absolute maximum (the clock source and its jitter belong to the phase-noise analysis)'
+    - margin under 10 %
+    - a finding of the register (Sources line)
+  - - /fpga/ADC_OE1, /fpga/ADC_OE2, /fpga/ADC_SHDN1, /fpga/ADC_SHDN2
+    - 'Output enables and shutdowns OE1, OE2, SHDN1, SHDN2 from the FPGA (LVCMOS33 at VCCO, the digital rail): the high level against the absolute maximum'
+    - margin under 10 %
+    - a finding of the register (Sources line)
+  widths:
+  - 1.8
+  - 3.6
+  - 3.2
+  - 4.0
+  sources: analysis/34_if_adc/coverage.yaml; tools/coverage.py; the netlist export of kicad; I9, I9, T2, I11, I6, P24, survey.py, N4, N5
+  note: 'Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin.'
 - layout: method
   title: How it was checked
   steps:
@@ -71,7 +416,7 @@ slides:
   figure: if_chain.png
   width: 12.6
   bullets:
-  - Drawn from the netlist's parts with the typical figures; the numbers are the rows of the bottom line (slide 40), coloured by status.
+  - Drawn from the netlist's parts with the typical figures; the numbers are the rows of the bottom line (slide 47), coloured by status.
   sources: analysis/34_if_adc/sim/if_chain.json, noise.json, headroom.json, decimator.json
 - layout: table
   title: 'Corners: what varies and the worst case'
@@ -88,7 +433,7 @@ slides:
     - part datasheets in the netlist; the corner table of the IF model
     - response, noise, headroom
   - - Mixer output
-    - gain 13 to 31 nV per root hertz at the reference; leg resistance of the mixer's datasheet
+    - gain 10 to 36 nV per root hertz at the reference; leg resistance of the mixer's datasheet
     - RF chain analysis, mixer datasheet page 10
     - response, noise, range
   - - Amplifier U45
@@ -108,7 +453,7 @@ slides:
     - firmware coefficient file; requirements
     - alias, noise, range
   - - Radar link
-    - TX power 16.1 to 24.4 dBm, antennas 18 dBi, cross-section 1 square metre, detection SNR 13 dB (placeholders of the targets)
+    - TX power 7.8 to 23.6 dBm, antennas 18 dBi, cross-section 1 square metre, detection SNR 13 dB (placeholders of the targets)
     - RF chain analysis; targets
     - range, headroom
   - - Worst case
@@ -197,7 +542,7 @@ slides:
   tag: 'Method 1: IF response'
   figure: m_gain.png
   bullets:
-  - 'Gain 15.7 dB at 100 kHz (15.3 to 16.4 over the corners), 14.0 dB at 1 MHz, 8.1 dB at 2.0 MHz: 7.6 dB down on the peak. The flatness is the item on slide 46.'
+  - 'Gain 15.7 dB at 100 kHz (15.3 to 16.4 over the corners), 14.0 dB at 1 MHz, 8.1 dB at 2.0 MHz: 7.6 dB down on the peak. The flatness is the item on slide 53.'
   sources: analysis/34_if_adc/sim/if_sim.json (corners); if_chain.json (probes)
   width: 11.5
 - layout: table
@@ -214,7 +559,7 @@ slides:
   - 1.9
   - 1.9
   sources: analysis/34_if_adc/sim/if_chain.json (probes, response)
-  note: 'Reference V200: the mixer''s voltage into a 200 ohm differential load. Corners at 15.5 kHz and 1.26 MHz; the common mode at the pins is 1.48 to 1.63 V (slide 54).'
+  note: 'Reference V200: the mixer''s voltage into a 200 ohm differential load. Corners at 15.5 kHz and 1.26 MHz; the common mode at the pins is 1.48 to 1.63 V (slide 61).'
 - layout: steps
   title: 'IF response: how to run it and view the results'
   tag: 'Method 1: IF response'
@@ -266,7 +611,7 @@ slides:
   tag: 'Method 2: Noise'
   figure: m_floors.png
   bullets:
-  - Typical -57.7 dBFS with the as-built filter against -73.2 dBFS band-limited at 5.0 MSPS; at the required rate the mixer chain is the largest source at the worst corner (-69.2 dBFS), then the IF stage
+  - Typical -57.7 dBFS with the as-built filter against -73.0 dBFS band-limited at 5.0 MSPS; at the required rate the mixer chain is the largest source at the worst corner (-68.0 dBFS), then the IF stage
     (-76.9) and the converter (-80.6).
   sources: analysis/34_if_adc/sim/noise.json (floors)
   width: 12.2
@@ -299,8 +644,8 @@ slides:
   - 1.7
   - 1.7
   sources: analysis/34_if_adc/sim/noise.json (floors, points_dbfs_per_hz)
-  note: 'Noise density at 100 kHz at the decimator output, by source, referred to the converter input; 0 dBFS is a full-scale sine. Band-limited at the required rate: -134.9 dBFS/Hz typical, -129.9 worst;
-    as built -111.3 and -108.9.'
+  note: 'Noise density at 100 kHz at the decimator output, by source, referred to the converter input; 0 dBFS is a full-scale sine. Band-limited at the required rate: -134.7 dBFS/Hz typical, -128.9 worst;
+    as built -111.3 and -108.6.'
 - layout: steps
   title: 'Noise: how to run it and view the results'
   tag: 'Method 2: Noise'
@@ -348,7 +693,7 @@ slides:
   tag: 'Method 3: Range'
   figure: m_range.png
   bullets:
-  - At the required ramp of 1 ms the band-limited decimator allows 960 m typical and 530 m worst; the as-built decimator is cut at its band top (500 m typical). The range placeholder of 1500 m needs a ramp
+  - At the required ramp of 1 ms the band-limited decimator allows 940 m typical and 310 m worst; the as-built decimator is cut at its band top (500 m typical). The range placeholder of 1500 m needs a ramp
     of at least 1.5 ms.
   sources: analysis/34_if_adc/sim/range.json (cases)
   width: 11.5
@@ -496,7 +841,7 @@ slides:
   tag: 'Method 5: Headroom'
   figure: m_headroom.png
   bullets:
-  - Full scale is reached by -32.3 dBm at the antenna port typical and -39.3 dBm at the highest gain. A one square metre target at 10 m has 8.0 dB of headroom typical and -7.6 dB worst.
+  - Full scale is reached by -32.6 dBm at the antenna port typical and -39.9 dBm at the highest gain. A one square metre target at 10 m has 8.4 dB of headroom typical and -7.9 dB worst.
   sources: analysis/34_if_adc/sim/headroom.json (cases)
   width: 11.5
 - layout: steps
@@ -545,7 +890,7 @@ slides:
   tag: 'Method 6: Options'
   figure: m_options.png
   bullets:
-  - Scaling the impedance by 0.25 is the only option that lowers the noise (1.2 dB worst at 100 kHz) without a cost at the band edge; the alias capacitors and inductors steepen the roll-off (10.6 dB against
+  - Scaling the impedance by 0.25 is the only option that lowers the noise (1.5 dB worst at 100 kHz) without a cost at the band edge; the alias capacitors and inductors steepen the roll-off (10.6 dB against
     7.9 dB) and worsen the flatness.
   sources: analysis/34_if_adc/sim/options.json (options)
   width: 12.2
@@ -611,8 +956,8 @@ slides:
       text: -3.2 dB against 17.6 dB
     change: Gap
     bought:
-      text: Noise floor 14.9 to 17.5 dB too high; rate 2.0 MSPS
-      small: Slides 43, 44, 45
+      text: Noise floor 14.2 to 17.3 dB too high; rate 2.0 MSPS
+      small: Slides 50, 51, 52
   - n: 2
     title: IF response not flat
     why: 'Dependents: none'
@@ -621,34 +966,34 @@ slides:
     change: Gap
     bought:
       text: Amplitude depends on beat frequency
-      small: Slide 46
+      small: Slide 53
   - n: 3
     title: Headroom at the converter
     why: 'Dependents: none'
     boards:
-      text: -7.6 dB at 10 m, worst
+      text: -7.9 dB at 10 m, worst
     change: Gap
     bought:
       text: Clipping on near targets at high gain
-      small: Slide 47
+      small: Slide 54
   - n: 4
     title: TX leakage fills the converter
     why: 'Dependents: none'
     boards:
-      text: 18.2 dBFS at 40 dB
+      text: 18.4 dBFS at 40 dB
     change: Gap
     bought:
       text: Needs 58 dB isolation
-      small: Slide 48
+      small: Slide 55
   - n: 5
     title: Range to set
     why: 'Dependents: none'
     boards:
-      text: 960 m typical, 530 m worst
+      text: 940 m typical, 310 m worst
     change: Decision needed
     bought:
       text: Range requirement open
-      small: Slide 49
+      small: Slide 56
 - layout: outline
   heads:
   - '#'
@@ -676,11 +1021,11 @@ slides:
     title: IF network impedance
     why: 'Dependents: none'
     boards:
-      text: 1.2 dB lower noise figure available
+      text: 1.5 dB lower noise figure available
     change: Decision needed
     bought:
       text: A schematic change for a small gain
-      small: Slide 50
+      small: Slide 57
   - n: 7
     title: Buck tone in the output band
     why: 'Dependents: none'
@@ -689,7 +1034,7 @@ slides:
     change: Not checked yet
     bought:
       text: Amplitude open
-      small: Slide 51
+      small: Slide 58
   - n: 8
     title: ADC settling
     why: 'Dependents: none'
@@ -698,16 +1043,16 @@ slides:
     change: Not checked yet
     bought:
       text: Linearity unknown
-      small: Slide 52
+      small: Slide 59
   - n: 9
     title: Receive noise figure
     why: 'Dependents: none'
     boards:
-      text: 6.8 dB, 9.5 worst
+      text: 6.8 dB, 11.2 worst
     change: Information
     bought:
       text: For information; sets the range
-      small: Slide 53
+      small: Slide 60
   - n: 10
     title: Everything else checked
     why: IF band against the Nyquist frequency, the converter's common mode
@@ -716,7 +1061,7 @@ slides:
     change: Meets
     bought:
       text: No action
-      small: Slide 54
+      small: Slide 61
   start: 6
 - layout: table
   title: 'Decisions: options, cost and consequence'
@@ -730,33 +1075,33 @@ slides:
   - Evidence
   rows:
   - - 1. Which decimator does the firmware use?
-    - 'The band-limited candidate at 5.0 MSPS: a coefficient file and the decimation ratio; the floor drops 14.9 to 17.5 dB and the rate meets the requirement. Keep the as-built filter: no cost; the floor
+    - 'The band-limited candidate at 5.0 MSPS: a coefficient file and the decimation ratio; the floor drops 14.2 to 17.3 dB and the rate meets the requirement. Keep the as-built filter: no cost; the floor
       stays high and the IF band is limited to 1.0 MHz.'
     - The candidate
     - Before the firmware freeze
-    - Slide 43
+    - Slide 50
   - - 2. How is the +-1 dB flatness met?
     - 'Equalise in firmware: firmware work; the shape is removed, the corner spread of 1.1 to 2.6 dB remains. Change the analog network: a schematic change; a steeper roll-off, not a flatter one. Relax
       the requirement: no cost; amplitude depends on beat frequency.'
     - Equalise in firmware
     - Before the firmware freeze
-    - Slide 46
+    - Slide 53
   - - 3. What nearest target range and isolation must the converter handle?
-    - 'Set the nearest range and at least 58 dB of isolation: the antenna design carries it; the converter holds its headroom. Halve the feedback resistor: a schematic change; 6.0 dB more headroom, 1.8
+    - 'Set the nearest range and at least 58 dB of isolation: the antenna design carries it; the converter holds its headroom. Halve the feedback resistor: a schematic change; 6.0 dB more headroom, 2.1
       dB worse noise figure.'
     - Set the range and the isolation
     - Before the antenna design
-    - Slide 47
+    - Slide 54
   - - 4. What range and ramp does the radar need?
     - 'Set the range: your decision; the floor and the band top give the ramp. Keep the placeholder of 1500 m: no cost; needs a ramp of 1.5 ms or more.'
     - Set the range
     - Before the chirp is fixed
-    - Slide 49
+    - Slide 56
   - - 5. Scale the IF network impedance?
-    - 'Scale by 0.25 with the capacitors: twelve parts, a schematic change; 1.2 dB lower worst noise figure, 0.8 dB less gain. Keep the network: no cost.'
+    - 'Scale by 0.25 with the capacitors: twelve parts, a schematic change; 1.5 dB lower worst noise figure, 0.8 dB less gain. Keep the network: no cost.'
     - Keep for this board
     - Next schematic revision
-    - Slide 50
+    - Slide 57
   widths:
   - 2.4
   - 5.7
@@ -773,7 +1118,7 @@ slides:
   - - Finding
     - 'The firmware''s 121-tap filter (decimate 20) has a stop-band rejection of -3.2 dB over its image bands: noise from 2.0 MHz upwards folds into the output band at full strength.'
   - - Why it matters
-    - The converter and the IF stage's noise above the output band lands in band; the floor rises by 14.9 to 17.5 dB and the host sees an alias-limited output.
+    - The converter and the IF stage's noise above the output band lands in band; the floor rises by 14.2 to 17.3 dB and the host sees an alias-limited output.
   - - Result
     - Typical -3.2 dB; worst over tolerance and supply -3.2 dB; worst with the local temperature -3.2 dB.
   - - Limit
@@ -781,10 +1126,10 @@ slides:
   - - Margin
     - -20.8 dB worst over tolerance and supply; -20.8 dB worst with the local temperature
   - - How obtained
-    - 'Method 4: Aliasing, slide 24.'
+    - 'Method 4: Aliasing, slide 31.'
   - - Options
     - A 59-tap band-limited low-pass at 5.0 MSPS (candidate file in the folder) (a firmware change to the coefficient file and the decimation ratio); The repository's fir20.coe (not usable at the required
-      rate (ripple 41 dB)); Keep the filter (no cost; the floor stays 14.9 to 17.5 dB high).
+      rate (ripple 41 dB)); Keep the filter (no cost; the floor stays 14.2 to 17.3 dB high).
   - - Recommendation
     - Replace the coefficient file with the band-limited candidate when the rate is raised to the required one.
   - - Status
@@ -813,7 +1158,7 @@ slides:
   - - Margin
     - -3.0 MSPS typical
   - - How obtained
-    - 'Method 4: Aliasing, slide 24.'
+    - 'Method 4: Aliasing, slide 31.'
   - - Options
     - Decimate by eight to 5.0 MSPS with the candidate filter (a firmware change; the host stream rises to twenty megabytes per second); Keep 2.0 MSPS (no cost; the IF band is limited to 1.0 MHz).
   - - Recommendation
@@ -825,23 +1170,23 @@ slides:
   sources: analysis/34_if_adc/sim/headroom.json (consistency); docs/firmware-asbuilt.md
   val_w: 5.6
 - layout: summary
-  title: Folded noise raises the floor by 14.9 dB or more
+  title: Folded noise raises the floor by 14.2 dB or more
   pills:
   - 'Result: Gap'
   tag: Requirement 10
   rows:
   - - Finding
-    - Against a band-limited decimator at the same rate the as-built filter's integrated floor is 17.5 dB higher typical and 14.9 dB at the worst corner.
+    - Against a band-limited decimator at the same rate the as-built filter's integrated floor is 17.3 dB higher typical and 14.2 dB at the worst corner.
   - - Why it matters
     - 'The noise floor sets the range: every decibel of excess costs range.'
   - - Result
-    - Typical 17.5 dB; worst over tolerance and supply 14.9 dB; worst with the local temperature 14.8 dB.
+    - Typical 17.3 dB; worst over tolerance and supply 14.2 dB; worst with the local temperature 14.1 dB.
   - - Limit
     - At most 0.5 dB (the allowance of added noise (the user's); limits of the targets).
   - - Margin
-    - -14.4 dB worst over tolerance and supply; -14.3 dB worst with the local temperature
+    - -13.7 dB worst over tolerance and supply; -13.6 dB worst with the local temperature
   - - How obtained
-    - 'Method 2: Noise, slide 13.'
+    - 'Method 2: Noise, slide 20.'
   - - Options
     - The band-limited candidate (see the stop-band item).
   - - Recommendation
@@ -872,7 +1217,7 @@ slides:
   - - Margin
     - -6.4 dB worst over tolerance and supply; -6.4 dB worst with the local temperature
   - - How obtained
-    - 'Method 1: IF response, slide 8.'
+    - 'Method 1: IF response, slide 15.'
   - - Options
     - Equalise in the decimator or the host (the shape is deterministic) (firmware; the corner spread of 1.1 dB at 100 kHz to 2.6 dB at the band edge stays); Change the analog network (a schematic change;
       the alias options steepen the roll-off); Relax the requirement (your decision).
@@ -894,20 +1239,20 @@ slides:
   tag: Converter headroom
   rows:
   - - Finding
-    - Full scale at the antenna port is -32.3 dBm typical and -39.3 dBm at the highest-gain corner; a one square metre target at 10 m is 8.0 dB under full scale typical and -7.6 dB at the worst case (over
+    - Full scale at the antenna port is -32.6 dBm typical and -39.9 dBm at the highest-gain corner; a one square metre target at 10 m is 8.4 dB under full scale typical and -7.9 dB at the worst case (over
       full scale).
   - - Why it matters
     - A clipped converter produces harmonics across the band and loses the target; gain spread between corners eats the headroom.
   - - Result
-    - Typical 8.0 dB; worst over tolerance and supply -7.6 dB; worst with the local temperature -7.8 dB.
+    - Typical 8.4 dB; worst over tolerance and supply -7.9 dB; worst with the local temperature -8.0 dB.
   - - Limit
     - At least 0.0 dB (full scale of the converter; LTC2292 datasheet, page 3).
   - - Margin
-    - -7.6 dB worst over tolerance and supply; -7.8 dB worst with the local temperature
+    - -7.9 dB worst over tolerance and supply; -8.0 dB worst with the local temperature
   - - How obtained
-    - 'Method 5: Headroom, slide 30.'
+    - 'Method 5: Headroom, slide 37.'
   - - Options
-    - 'Lower the IF gain (feedback resistor halved) (6.0 dB more headroom, 1.8 dB worse worst noise figure); Accept: the nearest target is further away or smaller (no cost; set the minimum range).'
+    - 'Lower the IF gain (feedback resistor halved) (6.0 dB more headroom, 2.1 dB worse worst noise figure); Accept: the nearest target is further away or smaller (no cost; set the minimum range).'
   - - Recommendation
     - Set the nearest target range; the next step is a gain choice with the noise cost above.
   - - Status
@@ -920,23 +1265,23 @@ slides:
   figure: m_headroom.png
   caption: Headroom below full scale against target range, typical and worst.
 - layout: summary
-  title: TX leakage reaches 18.2 dBFS at the placeholder
+  title: TX leakage reaches 18.4 dBFS at the placeholder
   pills:
   - 'Result: Gap'
   tag: Converter headroom
   rows:
   - - Finding
-    - At 40 dB of TX-to-RX isolation (a placeholder) the leakage is 2.4 dBFS typical and 18.2 dBFS at the worst case; full scale needs 42 to 58 dB of isolation. With the as-built chirp it is 10 to 32 dBFS.
+    - At 40 dB of TX-to-RX isolation (a placeholder) the leakage is 1.9 dBFS typical and 18.4 dBFS at the worst case; full scale needs 42 to 58 dB of isolation. With the as-built chirp it is 10 to 32 dBFS.
   - - Why it matters
     - Leakage is the strongest signal at the converter; it sets the headroom the targets can use.
   - - Result
-    - Typical 2.4 dBFS; worst over tolerance and supply 18.2 dBFS; worst with the local temperature 18.3 dBFS.
+    - Typical 1.9 dBFS; worst over tolerance and supply 18.4 dBFS; worst with the local temperature 18.5 dBFS.
   - - Limit
     - At most 0.0 dBFS (full scale of the converter; LTC2292 datasheet, page 3).
   - - Margin
-    - -18.2 dB worst over tolerance and supply; -18.3 dB worst with the local temperature
+    - -18.4 dB worst over tolerance and supply; -18.5 dB worst with the local temperature
   - - How obtained
-    - 'Method 5: Headroom, slide 30.'
+    - 'Method 5: Headroom, slide 37.'
   - - Options
     - At least 58 dB of isolation from the antennas (the antenna design carries it (the same item as the receive overload)); A high-pass in the analog path (a schematic change).
   - - Recommendation
@@ -948,24 +1293,24 @@ slides:
   sources: analysis/34_if_adc/sim/headroom.json (cases.*.leakage)
   val_w: 5.6
 - layout: summary
-  title: 'Range: 960 m typical, 530 m worst'
+  title: 'Range: 940 m typical, 310 m worst'
   pills:
   - 'Result: Decision needed'
   tag: Range
   rows:
   - - Finding
-    - For the required chirp (300 MHz in 1 ms), antennas of 18 dBi and a 1 square metre target the thermal floor allows 960 m typical and 530 m worst with the band-limited decimator; at the required TX
-      power the worst case is 810 m. The as-built decimator is cut at 500 m by its band top.
+    - For the required chirp (300 MHz in 1 ms), antennas of 18 dBi and a 1 square metre target the thermal floor allows 940 m typical and 310 m worst with the band-limited decimator; at the required TX
+      power the worst case is 740 m. The as-built decimator is cut at 500 m by its band top.
   - - Why it matters
     - The range the radar must reach is not set; the placeholder is 1500 m, which at this ramp has a beat above the alias limit.
   - - Result
-    - 960 m typical, 560 m worst over tolerance, 530 m worst with the local temperature (band-limited); as built 500 / 360 / 330 m.
+    - 940 m typical, 330 m worst over tolerance, 310 m worst with the local temperature (band-limited); as built 500 / none / none m.
   - - Limit
     - 'No range is required yet: the placeholder is 1500 m (the targets); the band top allows 1000 m per millisecond of ramp.'
   - - Margin
     - 'Not a number: the range is the user''s to set; a ramp of 1.5 ms or more would be needed for the placeholder.'
   - - How obtained
-    - 'Method 3: Range, slide 19.'
+    - 'Method 3: Range, slide 26.'
   - - Options
     - Set the range and the ramp together (your decision); A longer ramp (the beat stays within the band; the range is limited by the floor).
   - - Recommendation
@@ -980,24 +1325,24 @@ slides:
   figure: m_range.png
   caption: Range against the ramp time, typical and worst, band-limited and as built.
 - layout: summary
-  title: Lower impedance cuts noise by 1.2 dB
+  title: Lower impedance cuts noise by 1.5 dB
   pills:
   - 'Result: Decision needed'
   tag: Receive noise
   rows:
   - - Finding
-    - The input resistors of the IF amplifier set most of its noise; scaling the network to 0.25 of its impedance lowers the noise figure by 0.7 dB typical and 1.2 dB at the worst case at 100 kHz, and the
-      floor by 1.6 / 1.1 dB.
+    - The input resistors of the IF amplifier set most of its noise; scaling the network to 0.25 of its impedance lowers the noise figure by 0.7 dB typical and 1.5 dB at the worst case at 100 kHz, and the
+      floor by 1.5 / 1.0 dB.
   - - Why it matters
-    - The IF stage and converter add 2.2 dB typical to the mixer chain's 4.6 dB; this option recovers part of that.
+    - The IF stage and converter add 2.0 dB typical to the mixer chain's 4.8 dB; this option recovers part of that.
   - - Result
-    - Noise figure 6.8 dB typical, 9.5 dB worst at 100 kHz; with the option 0.7 dB and 1.2 dB lower.
+    - Noise figure 6.8 dB typical, 11.2 dB worst at 100 kHz; with the option 0.7 dB and 1.5 dB lower.
   - - Limit
     - 'No limit applies: a noise figure is not a requirement; the range depends on it.'
   - - Margin
     - Gain falls 0.8 dB; full scale at the port rises 0.8 dB; the amplifier load falls from 11000 to 2750 ohm per leg.
   - - How obtained
-    - 'Method 6: Options, slide 34.'
+    - 'Method 6: Options, slide 41.'
   - - Options
     - Scale the input and feedback resistors by 0.25 and the capacitors the other way (twelve parts changed, a schematic change); Keep the network (no cost).
   - - Recommendation
@@ -1029,7 +1374,7 @@ slides:
   - - Margin
     - 'Not a number: no limit applies yet.'
   - - How obtained
-    - 'Method 4: Aliasing, slide 24.'
+    - 'Method 4: Aliasing, slide 31.'
   - - Options
     - Measure it at bring-up (a bench reading); Move the buck frequency or filter its input (a schematic change).
   - - Recommendation
@@ -1057,7 +1402,7 @@ slides:
   - - Margin
     - 'Not a number: no limit applies yet.'
   - - How obtained
-    - 'Method 1: IF response, slide 8.'
+    - 'Method 1: IF response, slide 15.'
   - - Options
     - Ask the vendor or measure at bring-up (an email or a bench reading).
   - - Recommendation
@@ -1069,25 +1414,25 @@ slides:
   sources: analysis/34_if_adc/sim/if_chain.json (settling); adi-ltc2293-2292-2291-datasheet p4
   val_w: 5.6
 - layout: summary
-  title: IF stage and ADC add 2.2 dB of noise
+  title: IF stage and ADC add 2.0 dB of noise
   pills:
   - 'Result: Information'
   tag: Receive noise
   rows:
   - - Finding
-    - The receive noise figure at 100 kHz is 6.8 dB typical and 9.7 dB at the worst with the local temperature (mixer chain alone 4.6 typical and 6.2 dB at the same case); at the band edge it is 10.6 and
-      14.5 dB, as the analog gain has rolled off.
+    - The receive noise figure at 100 kHz is 6.8 dB typical and 11.4 dB at the worst with the local temperature (mixer chain alone 4.8 typical and 6.8 dB at the same case); at the band edge it is 10.4 and
+      16.6 dB, as the analog gain has rolled off.
   - - Why it matters
     - 'The earlier estimate of an IF stage far below the mixer''s noise and of a noise figure in the mid twenties does not hold: the mixer chain is the larger source at 100 kHz, the IF stage is the larger
       of the two added.'
   - - Result
-    - 6.8 dB typical; 9.5 dB worst over tolerance; 9.7 dB with the local temperature, all at 100 kHz (uncertainty about one decibel).
+    - 6.8 dB typical; 11.2 dB worst over tolerance; 11.4 dB with the local temperature, all at 100 kHz (uncertainty about one decibel).
   - - Limit
-    - 'No limit applies: the floor sets the range (slide 49).'
+    - 'No limit applies: the floor sets the range (slide 56).'
   - - Margin
     - 'Not a number: no noise figure requirement is set.'
   - - How obtained
-    - 'Method 2: Noise, slide 13.'
+    - 'Method 2: Noise, slide 20.'
   - - Options
     - None needed (no cost).
   - - Recommendation

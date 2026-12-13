@@ -19,7 +19,12 @@ data:
   - sim/range.json
   - sim/headroom.json
   - sim/options.json
+  - sim/large_signal.json
+  - sim/survey.json
 inputs:
+  - large_signal.py
+  - survey.py
+  - data/corners.yaml
   - adc_numbers.py
   - if_model.py
   - if_cases.py

@@ -78,9 +78,15 @@ allow:
   "reports/34_if_adc": "the name of the report file"
   "3.3 V": "the supply of the amplifier and converter, from the netlist's rail name"
   "10 kHz": "the frequency of the amplifier noise figures on its sheet"
+  "VDD + 0.3 V": "the form of the converter's input absolute maximum (its sheet, page 2)"
+  "VCCO + 0.55 V": "the form of the FPGA's input absolute maximum (DS181)"
+  "3V3A": "a rail name of the netlist"
+  "3V0": "a rail name of the netlist"
+  "ana-03": "the RF-chain directive's name"
 
 evaluations:
   - key: response
+    rows: [if_lc_filter, adc_input_cm, adc_driver_rc]
     name: "IF response"
     about: "gain, corner frequencies and common mode of the IF filter and amplifier, typical and at every tolerance corner"
     question: "What gain does the IF chain give from the mixer output to the converter pins, how far does it roll off at {ifmax} MHz, and does the converter's common mode hold?"
@@ -126,6 +132,7 @@ evaluations:
       why: "Gain and corners by hand from the circuit equations; the netlist and the schematic describe the same circuit."
 
   - key: noise
+    rows: [if_gain_net, u45_grade, adc_driver_rc]
     name: "Noise"
     about: "the IF stage and converter noise against the mixer's, the receive noise figure and the floor at the output"
     question: "How much noise do the IF amplifier and the converter add to the mixer's, and what floor does the output carry with the as-built decimator and a band-limited one?"
@@ -174,6 +181,7 @@ evaluations:
       why: "The noise sum by hand and the fold factor against a direct transform of the coefficients."
 
   - key: range
+    rows: [if_gain_net, if_lc_filter]
     name: "Range"
     about: "the range the thermal floor allows for the required chirp, with the losses named"
     question: "What range does the thermal floor allow for the required chirp, antennas and target, and what does the decimator cut?"
@@ -215,6 +223,7 @@ evaluations:
       why: "The received power and the range by a hand calculation of the radar equation."
 
   - key: alias
+    rows: [if_lc_filter, adc_driver_rc]
     name: "Aliasing"
     about: "the stop band the decimator needs, the as-built filter and the candidates, and where the buck tone lands"
     question: "What stop band must the decimator have for the alias limit, which filters meet it, and where do the converter's neighbours' tones land?"
@@ -263,6 +272,7 @@ evaluations:
       why: "The filter response against a direct transform of the coefficients; the requirement by hand."
 
   - key: headroom
+    rows: [adc_headroom, mixer_if_nets]
     name: "Headroom"
     about: "the strongest return and the TX leakage against the converter's full scale"
     question: "What power at the antenna port fills the converter, and how do the strongest return and the TX leakage compare?"
@@ -297,6 +307,7 @@ evaluations:
       why: "Full scale at the port and the return levels by hand."
 
   - key: options
+    rows: [if_lc_filter, if_gain_net]
     name: "Options"
     about: "an impedance scaling, a gain change and an analog alias filter change, evaluated and not applied"
     question: "What would scaling the IF network impedance, changing the gain or changing the analog alias filter buy and cost?"

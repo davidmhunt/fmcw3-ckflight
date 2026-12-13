@@ -57,6 +57,8 @@ block_diagram = _power_methods().block_diagram
 
 def r10(x: float) -> str:
     """A range rounded to 10 m: the model's uncertainty (losses, antenna gain and cross-section are placeholders) is larger."""
+    if x is None:                   # no range inside the window reaches the detection SNR (ana-04 audit rerun: the as-built worst case)
+        return "none"
     return f"{round(float(x), -1):.0f}"
 
 
@@ -587,6 +589,21 @@ def main():
     chart_gain(), chart_floors(), chart_range(), chart_alias(), chart_headroom(), chart_options()
     tables()
     diagrams()
+    sv = json.loads((HERE / "sim" / "survey.json").read_text())                 # the survey's own numbers (survey.py)
+    for k, (v, fmt) in {"sv_restart_typ": (sv["restart"]["usable_typ"], "%d"), "sv_restart_n": (sv["restart"]["samples_per_ramp"] - 1, "%d"),
+                        "sv_pin_od": (sv["overdrive"]["pin_max_worst_v"], "%.2f"), "sv_pin_lim": (sv["overdrive"]["absmax_worst_v"], "%.2f"),
+                        "sv_u45_t": (sv["u45_grade"]["t_local_typ_c"], "%.0f"), "sv_u45_tw": (sv["u45_grade"]["t_local_worst_c"], "%.0f"),
+                        "sv_match2": (sv["match"]["phase_2mhz_max_deg"], "%.1f"), "sv_match_bound": (sv["match"]["phase_2mhz_bound_deg"], "%.1f"),
+                        "sv_hr_inh": (sv["headlines"]["headroom_10m"]["inherited_db"], "%.1f"),
+                        "sv_hr_spread": (sv["headlines"]["headroom_10m"]["spread_db"], "%.1f"),
+                        "sv_nf_lo": (sv["noise_lo"]["nf_worst_local_db_with_lowest_gain_noise"], "%.1f")}.items():
+        F[k] = R.D(k, fmt % v, "the survey (survey.py)", "sim/survey.json")
+    ls = json.loads((HERE / "sim" / "large_signal.json").read_text())
+    F["sv_restart_dbfs"] = R.D("sv_restart_dbfs", "%+.1f" % ls["chirp"]["as_built typ"]["tol_high"]["linear_peak_dbfs"], "LTspice, large_signal.py",
+                               "sim/large_signal.json")
+    import coverage                                                     # tools/coverage.py: the survey (coverage.yaml)
+    for k, v in coverage.for_writeup(HERE, {k: str(v) for k, v in F.items()}).items():   # survey facts, build/coverage*.csv
+        F[k] = R.D(k, v, "a count of the survey (tools/coverage.py facts)", "coverage.yaml")
     R.write_sources(BUILD / "facts_sources.csv")
     (BUILD / "facts.json").write_text(json.dumps({k: str(v) for k, v in F.items()}, indent=1))
     try:

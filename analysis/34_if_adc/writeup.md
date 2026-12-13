@@ -2,6 +2,42 @@
 title: "IF chain and ADC of the FMCW3 2-RX radar board: response, noise, aliasing, headroom and range"
 ---
 
+# Survey
+
+The survey comes first (`docs/goals/analysis.md`, "Survey first, then deep dives"): every part, rail and net of the IF
+amplifier and converter sheets, with their supplies, reference, clock, control and data nets up to the FPGA pins, read from
+the netlist, in one row of `coverage.yaml`, each with its method, its typical and worst result with the corner, its limit or
+reference and its status. The subject: the mixer's IF outputs into the network, the IF filter, DC blocks and gain network of
+both channels, the amplifier U45 with its supply and bias, the anti-alias network and the converter's input pins, the
+converter U8 with its supply U39, OVDD, references, SENSE and MODE straps, the clock and its MUX link, the enables and
+shutdowns, the data bus and the overflow outputs, and the bridged jumpers with their probe pads. The clock source and its
+jitter (ana-06) and the FPGA's timing (ana-07) are outside it; the levels at the converter's pins are in.
+{{fact:survey_parts}} parts and {{fact:survey_nets}} nets are in {{fact:survey_rows}} rows; {{fact:survey_excluded}} items
+are excluded. {{fact:survey_simulated}} rows are simulated, {{fact:survey_behavioural}} behavioural,
+{{fact:survey_calculated}} calculated, {{fact:survey_datasheet}} judged from the datasheet and
+{{fact:survey_not_evaluated}} not evaluated; {{fact:survey_flagged}} rows are flagged.
+
+The survey's models: `large_signal.py`, the IF chain in LTspice with the vendor LT6232 model at large signal (a +18 and a
++32 dBFS tone with U45 at its highest rail, the converter's inputs judged against VDD + 0.3 V on the 3V0 rail U8 is on),
+at the start of every ramp of the as-built chirp (the TX leakage restarts with a step that the 15 kHz high-pass passes at
+the full passband gain: {{fact:sv_restart_dbfs}} dBFS at the worst case and the 40 dB placeholder isolation, and only
+{{fact:sv_restart_typ}} of {{fact:sv_restart_n}} samples of a ramp free of it even at the typical case), and both channels
+with every part drawn inside its tolerance (phase difference up to {{fact:sv_match2}} degrees at 2 MHz, bound
+{{fact:sv_match_bound}}); `survey.py`, the rails at each part from the power analysis, U39's dropout, the straps, the logic
+levels into and out of the converter, U45's input range and its local temperature ({{fact:sv_u45_t}} C typical,
+{{fact:sv_u45_tw}} C worst, against its 0 to 70 C grade), and the probe pads; and the evaluations below where their result is
+the row's. Their factors are the rows of the one corner table, `data/corners.yaml`. The receive and TX figures are the RF
+analysis's survey cascade of record (`rf_inputs.py`); {{fact:sv_hr_inh}} of the {{fact:sv_hr_spread}} dB headroom spread is
+inherited from it. The worst noise figure with the lowest-gain corner's own IF noise is {{fact:sv_nf_lo}} dB (stage 2).
+
+{{table:coverage_counts.csv}}
+
+{{table:coverage.csv}}
+
+## What the survey flags
+
+{{table:coverage_flags.csv}}
+
 # 1. Summary
 
 This report checks the receive path of the 2-RX board (`kicad/`) from the mixer output to the decimated samples: the IF

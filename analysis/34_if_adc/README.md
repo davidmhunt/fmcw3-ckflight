@@ -6,6 +6,55 @@ what aliases into the output band and the decimation filter the firmware needs, 
 IF stage (evaluated, not applied). It replaces the IF and ADC input models of `analysis/16_adc_2rx` and `analysis/11_board_1rx`
 (moved here); the 1-RX board is shelved and not analysed. Findings I1 and I3 of `docs/findings.md`.
 
+## What this answers
+
+Does the receive path of the 2-RX board, from the mixer outputs through the IF amplifier and the converter to the FPGA pins,
+pass the signal, keep its noise, levels and pin voltages inside their limits, typical and at the worst case, part by part?
+
+Status: survey added by the audit of 2026-12-12 (ana-04-audit, stage 1); the deep dives of the newly flagged rows are stage 2.
+Report: `reports/34_if_adc.pdf`, deck `reports/34_if_adc_ppt.pdf` (built, not committed).
+
+## Survey
+
+`coverage.yaml`: the IF amplifier and converter sheets (`/opamp_amp/`, `/fpga/adc/`) with the mixer IF outputs, the amplifier
+outputs, the VCM nets, the clock, enables, data bus and overflow nets to the FPGA, the converter's own strap and input nets and
+the rails `/3V3A`, `/3V3D`, `/3V8`: 89 parts and 45 nets in 23 rows, none excluded (the clock source is on the clock sheet,
+ana-06; the bus timing is ana-07). On 2026-12-12: simulated 7, calculated 15, datasheet 1; Gap 9, Marginal 2, Decision needed 1,
+Meets 8, Information 3; 11 flagged, each naming its finding or its stage-2 model (`runs/ana-04-audit/notes.md`, untracked).
+The survey's own models:
+
+- `large_signal.py` (LTspice, the vendor LT6232 model): overdrive at +18 and +32 dBFS, the TX-leakage restart at each ramp of
+  the as-built chirp and of the target set's ramp, the lowest-gain corner's noise, and both channels with every part drawn
+  inside its tolerance (`sim/large_signal.json`; circuits `sim/ls_overdrive`, `sim/ls_chirp`, `sim/ls_match_b` `.cir`/`.asc`).
+- `survey.py`: rails at each part, U39's dropout, straps, logic levels, U45's input range and grade, pads, and each headline's
+  spread split into the share inherited from ana-03 and this analysis's own (`sim/survey.json`).
+- `rf_inputs.py`: the RF chain's figures of record (33's survey cascade), one number per quantity.
+- `data/corners.yaml`: the one corner table, every factor, placeholder and inherited figure with its range and source.
+
+```
+./run --native python3 tools/coverage.py analysis/34_if_adc --check
+./run --native python3 tools/coverage.py analysis/34_if_adc --show --flagged
+./run --native python3 tools/coverage.py analysis/34_if_adc --missing
+```
+
+## Evaluation map
+
+| Evaluation (review.yaml) | Survey rows | Model | Writes |
+|---|---|---|---|
+| response | if_lc_filter, adc_input_cm, adc_driver_rc | `if_model.py`, `if_cases.py`, `adc_input_sim.py`, `if_chain.py` | `sim/if_sim.json`, `sim/if_chain.json` |
+| noise | if_gain_net, u45_grade, adc_driver_rc | `noise.py` | `sim/noise.json` |
+| range | if_gain_net, if_lc_filter | `range_model.py` | `sim/range.json` |
+| alias | if_lc_filter, adc_driver_rc | `decimator.py` | `sim/decimator.json` |
+| headroom | adc_headroom, mixer_if_nets | `headroom.py` | `sim/headroom.json` |
+| options | if_lc_filter, if_gain_net | `options.py` | `sim/options.json` |
+| (survey) | mixer_if_nets, if_dc_blocks, if_gain_net, adc_pins_overdrive | `large_signal.py` | `sim/large_signal.json` |
+| (survey) | the calculated rows | `survey.py` | `sim/survey.json` |
+
+## Read in this order
+
+`coverage.yaml` (the survey), `data/corners.yaml`, `rf_inputs.py`, `large_signal.py`, `survey.py`, then the table below in
+its order (`if_model.py` first).
+
 | # | Evaluation | Script | Writes |
 |---|---|---|---|
 | 1 | IF chain: netlist check, corners, LTspice AC, noise, settling, swing | `if_model.py`, `if_cases.py`, `adc_input_sim.py`, `if_chain.py` | `sim/if_chain.net`, `sim/if_chain.asc`, `sim/if_sim.json`, `sim/if_chain.json` |
@@ -88,6 +137,17 @@ In the order they run. Each runs alone and prints its table (`--show` reads the 
 9. `options.py`: the IF network impedance scaled for noise, a gain change and a steeper analog alias filter, each on the nodal model
    with its own noise solve; evaluated, nothing applied, nothing under `kicad/` changes; writes `sim/options.json`.
    `./run --native python3 analysis/34_if_adc/options.py --show`
+
+10. `large_signal.py` (survey, LTspice): `--build` natively, then `./run --sim-batch python3 -u analysis/34_if_adc/large_signal.py`
+    (80 netlists, about 9 minutes cold, cached by hash); `--check` compares the committed circuits. Read back each drawing:
+    `./run --sim-batch python3 tools/asc_draw.py --readback analysis/34_if_adc/sim/ls_chirp.asc analysis/34_if_adc/sim/ls_chirp.cir --ignore-directive '^\.options'`
+    (likewise `ls_overdrive`, `ls_match_b`). Open and plot, expect:
+    `./run --sim-gui ltspice analysis/34_if_adc/sim/ls_overdrive.asc`, plot `V(pinp)` and `V(qp)`: both flat at about 3.47 V
+    (U45 saturated at 3V3A 3.487 V) for the 30 us burst, then the recovery to within 1 LSB about 70 us after it stops;
+    `ls_chirp.asc`, plot `V(pinp)-V(pinn)`: clipped at about +-3.3 V from each ramp start (100 us ramp, 10 us gap), the steady
+    8 kHz tone itself above full scale (+25 dBFS); `ls_match_b.asc`, run `.ac`, plot `V(pinp)-V(pinn)`: about 15.5 dB at 100 kHz
+    (channel B, draw 0, within 0.2 dB of channel A).
+11. `survey.py`: the calculated rows; `./run --native python3 analysis/34_if_adc/survey.py [--check] [--show]`.
 
 Every simulated circuit has a batch command (step 3, run in the sim image) and a GUI command (`./run --sim-gui ltspice
 analysis/34_if_adc/sim/if_chain.asc`). The other cases of the batch run (the corners, the noise run, the transients) are the netlists
