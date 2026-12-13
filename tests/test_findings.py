@@ -183,6 +183,22 @@ def test_ana_03_step_2_corrects_r5_and_raises_r10():
     assert hc["linear_overstated"] and hc["status"] == "unsettled"
 
 
+def test_r5_r6_r10_r16_lead_with_the_survey_cascade_of_record():
+    """One number per quantity (ana-03 audit): each of R5, R6, R10, R16 opens with the survey cascade's figures, held to
+    sim/survey_cascade.json; the matched dB cascade's figures follow only inside one marked history clause."""
+    import json
+    s = json.loads((ROOT / "analysis/33_rf_chain/sim/survey_cascade.json").read_text())["summary"]
+    tx, lo, pll = f"{s['tx_low_local_min_dbm']:.1f} dBm", f"{s['lo_low_local_min_dbm']:.1f} dBm", f"{s['pll_low_local_min_dbm']:.1f}"
+    want = {"R5": (tx, lo, pll), "R6": (lo, f"LO is {s['lo_high_max_dbm']:.1f} dBm"), "R10": (pll,), "R16": (tx, f"{s['tx_typ_5p8_dbm']:.1f} dBm")}
+    for i, nums in want.items():
+        ev = " ".join(BY[i]["evidence"].split())
+        assert ev.startswith("Of record (the ana-03 audit"), i
+        record, _, history = ev.partition("History, the second method")
+        assert history and "Of record" not in history and "Amended by the ana-03 audit" not in ev, i
+        for n in nums:
+            assert n in record, (i, n)
+
+
 def test_tx_shortfall_agrees_with_the_model_everywhere_it_is_quoted():
     """R16, BP-01 and STATUS.md quote the worst-case TX power and shortfall of tx.json (typed text, so held to the data here)."""
     import json
