@@ -80,7 +80,8 @@ rows:                              every item of the subject lands in exactly on
     nets:  [/3V3A | SELECTOR...]   a net name, or a selector
     method: simulated | behavioural | calculated | datasheet | not evaluated
     evaluation: KEY | path.py      the review.yaml evaluation key or the model script that produced the result
-    result: {typ: REF, worst: REF, corner: "the corner of the worst case, in words"}
+    result: {typ: REF, worst: REF, corner: "the corner of the worst case, in words" | {data: "sim/x.json#key.corner"}}
+                                   (a `data:` corner is the words a model script wrote beside the number, read as text)
     limit: {REF | lo: REF, hi: REF, type: min|max|band, role: limit|reference, kind: "absolute maximum ..."}
     margin: REF                    optional: given, else computed from worst (or typ) and the limit
     uncertainty: REF               optional, in the row's unit
@@ -301,6 +302,16 @@ class Resolver:
             m = yaml.safe_load((ROOT / "datasheets" / "manifest.yaml").read_text())
             self.manifest_ids = {e["id"] for e in m.get("entries", [])}
         return self.manifest_ids
+
+    def text(self, ref, where: str) -> str:
+        """The words of a {data: file#key} reference (a row's `corner` written by its model script)."""
+        if not isinstance(ref, dict) or "data" not in ref or "#" not in str(ref["data"]):
+            raise CoverageError(f"{where}: words are a string or {{data: file#key}}, not {ref!r}")
+        rel, key = str(ref["data"]).split("#", 1)
+        v = walk(self._load(rel, where), key, f"{where} ({ref['data']})")
+        if not isinstance(v, str) or not v.strip():
+            raise CoverageError(f"{where}: {ref['data']} is {v!r}, not words")
+        return v
 
     def num(self, ref, where: str, typed_ok: bool, digits=None) -> Num:
         if not isinstance(ref, dict):
@@ -634,6 +645,8 @@ def _numbers(row: Row, res: Resolver, errors, warnings, soft, evals, findings, a
             raise CoverageError(f"{w}.result: a mapping of typ, worst, corner")
         if r.get("typ") is not None:
             row.typ = res.num(r["typ"], f"{w}.result.typ", method == "datasheet", digits)
+        if isinstance(r.get("corner"), dict):        # words from the data: every reader of the row then sees a string
+            r["corner"] = res.text(r["corner"], f"{w}.result.corner")
         if r.get("worst") is not None:
             row.worst = res.num(r["worst"], f"{w}.result.worst", method == "datasheet", digits)
             if not r.get("corner"):
