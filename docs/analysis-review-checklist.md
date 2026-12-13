@@ -5,7 +5,28 @@ replaces the separate rerun trial and deck reading of `docs/analysis-audit-2026-
 outside engineering review of the subsystem is added by the orchestrating session. A "no" is a gap
 the directive fixes before it is done.
 
+## 0. Survey (check this first)
+Rule: "Survey first, then deep dives" in `docs/goals/analysis.md` (audit of 2026-12-12).
+- `./run --native python3 tools/coverage.py analysis/NN_name --check` passes and `--missing` lists nothing: every part, rail and
+  net of the subject (selected from the netlist, never typed) is in one row or excluded with a reason. Read the selectors: is
+  the subject the whole subsystem, or only its named paths?
+- Every core circuit (each regulator and converter with its filter, each amplifier stage with its bias, each filter and
+  matching network) is `simulated`, or `behavioural` with the sheet figures it is fitted to; `datasheet` and `calculated` rows
+  are not core circuits, and `not evaluated` rows name their reason and finding.
+- Every flagged row (`--show --flagged`) leads to a deep dive (an evaluation) or a finding; no deep dive (evaluation of
+  `review.yaml`) without a survey row behind it; a seeded finding is a row to confirm, not the agenda.
+- The survey is the first section of the writeup and of the deck after the purpose, with the counts by method and status.
+
 ## 1. Engineering
+- Before the first review round, reproduce the worst case of two headlines by hand from the corner table alone.
+- One corner table holds every worst-case factor: each varied parameter, its range and source, every placeholder input with
+  its range (an open target, an assumed isolation, a figure from another analysis), and the combination that forms each worst
+  case; a test compares it with the factors in code. Each headline says how much of its spread is inherited.
+- The worst case is searched on the effect judged, in the unit of its limit, not on an intermediate quantity.
+- Tests come from the physics: a headline is recomputed in the test from netlist values and datasheet constants written in the
+  test, without calling the model's functions.
+- A comparison with a reference that is not a limit uses the reference words (Above, At, Below reference floor), never Gap
+  or Meets.
 - Recompute two or three headline numbers by hand from netlist values and datasheet constants.
 - The worst corner is searched (every sign combination) or its direction is proved in a test; a
   tolerance that is defined is applied; no corner is unphysical (zero capacitance, a temperature

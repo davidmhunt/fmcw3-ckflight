@@ -9,7 +9,9 @@ The folder holds:
 
     run.py          the driver (tools/analysis_kit.py): models in order, --from, --set, --whatif, --check, --show, --help
     review.yaml     the review data of the deck (tools/deckkit.py), every section with a comment per field
-    README.md       the runbook, from analysis/RUNBOOK_TEMPLATE.md (six sections and "What if"), NN_name filled in
+    coverage.yaml   the survey of the whole subject (tools/coverage.py), a draft until every item of the subject has a row
+    writeup.md      the report text, the survey first (its tables and counts come from tools/coverage.py)
+    README.md       the runbook, from analysis/RUNBOOK_TEMPLATE.md (the survey-first outline and "What if"), NN_name filled in
     freshness.yaml  what the data is computed from (tools/freshness.py, tools/build_report.py)
 
 and `tests/test_<name>.py` has the stubs every analysis owes: the netlist dependency (a refdes, value or net the model relies on
@@ -82,6 +84,8 @@ REVIEW = '''# The review data of the {folder} deck (tools/deckkit.py builds deck
 # Words and references to facts only. A number in prose is a {{fact}} (facts come from build/facts.json, written by this analysis's
 # facts step); a literal number is a constant under `facts:` or a phrase under `allow:` with its reason. A status is never typed:
 # it is derived from each check's result, limit and rule. Fill every section; delete the comments you have answered.
+# The Survey section of the deck (after the purpose) is built from coverage.yaml, written first: every evaluation below is a deep
+# dive of survey rows (its `rows:`) or the model that fills them.
 title: "TITLE of the analysis: what it decides"          # the title slide
 board: 2-RX                                                # the board (the 1-RX is shelved)
 kicad: kicad                                               # the project the netlist and pictures come from
@@ -123,6 +127,7 @@ anchor_sources: "the data files"   # Sources line of the anchor slide
 
 evaluations:                                               # one Methods group per model, simulation or audit ("Method N: name")
   - key: method1                                           # reference as @@m.method1@@
+    rows: [row1]                                           # the coverage.yaml rows this evaluation fills or goes deeper on (survey first)
     name: "Name"                                           # one or two words
     about: "what it computes, one line"
     question: "The question this evaluation answers."
@@ -183,6 +188,84 @@ reproduce:                                                 # the commands of the
   - {{head: "Rebuild everything", cmd: "./run --native python3 analysis/{folder}/run.py", why: "writes the data"}}
   - {{head: "Build the deck", cmd: "./run tools/build_report.py analysis/{folder}", why: "report and deck"}}
 reproduce_sources: "analysis/{folder}/README.md"   # Sources line of the How to reproduce slide
+'''
+
+COVERAGE = '''# The survey of {folder}: written FIRST, before any deep dive (docs/goals/analysis.md, "Survey first, then deep dives").
+# tools/coverage.py checks it against the netlist; `./run --native python3 tools/coverage.py --help` prints the whole schema.
+#   ./run --native python3 tools/coverage.py analysis/{folder} --missing    the items of the subject with no row yet, by sheet
+#   ./run --native python3 tools/coverage.py analysis/{folder} --check      fails on a missing, doubled or stale item
+#   ./run --native python3 tools/coverage.py analysis/{folder} --show       the table with the computed margin, status and flags
+# Numbers are references, never typed: {{fact: NAME}} (build/facts.json) or {{data: "sim/file.json#key.sub"}}; a typed number only
+# from a datasheet page ({{value: 3.6, sheet: MANIFEST_ID, page: 4}}) for a `datasheet` row's result, or for a limit or uncertainty.
+# A row is flagged (and must name a deep_dive or a finding) when its worst-case margin is under 3 dB or 10 %, it is out of range,
+# not evaluated or has no runnable model, or its uncertainty exceeds its margin.
+survey: draft                       # draft while rows are missing (no deck section); then normal, or strict (every evaluation has a row)
+kicad: kicad                        # the project whose netlist is read
+
+subject:                            # selected from the netlist, never a typed list of parts
+  title: "The SUBJECT in words, as the deck's Survey slide says it"
+  parts:
+    - {{sheet: "/SHEET/"}}              # every part of a sheet; or {{ref: "U4[0-9]"}}, {{class: "C|R"}}, {{on_net: "/3V3A"}}, {{value: ..}}
+  nets:
+    - {{net: "/RAIL|/SIGNAL.*"}}        # nets by name pattern; or {{sheet: "/SHEET/", auto: false}} for a sheet's named nets
+
+excluded:                           # items of the subject left out, each group with its reason
+  - {{parts: [{{value: "MountingHole.*"}}], reason: "mechanical, no electrical function"}}
+
+rows:                               # every item of the subject in exactly one row or one exclusion; like items grouped by a selector
+  - id: row1                        # lower case; the evaluation that answers it lists it under `rows:` in review.yaml
+    what: "What the item is, in plain words"
+    kind: part                      # part | rail | net | interface
+    parts: [U1]                     # a refdes, or a selector: [{{class: C, on_net: "/3V3A"}}] for "the decoupling of 3V3A"
+    method: simulated               # simulated | behavioural | calculated | datasheet | not evaluated (with reason and finding)
+    evaluation: method1             # the review.yaml evaluation key (or the model script) that produced the numbers
+    result:
+      typ: {{data: "sim/model.json#typ"}}
+      worst: {{data: "sim/model.json#worst"}}
+      corner: "the corner of the worst case, in words"
+    limit: {{fact: LIMIT_FACT, type: max, kind: "absolute maximum"}}   # role: reference for a floor that is not a limit
+    uncertainty: {{fact: UNC_FACT}}   # in the row's unit (optional)
+    unit: dB                        # dB units are judged on 3 dB, every other unit on 10 % of the limit
+    deep_dive: method1              # required when the row is flagged (or `finding:` with the id of docs/findings.md)
+'''
+
+WRITEUP = '''# TITLE of the {folder} analysis
+
+One or two lines: what the analysis answers for the 2-RX board. The survey comes first: the whole subject, then the deep dives the
+survey's flags lead to (docs/goals/analysis.md). Numbers are `{{{{fact:NAME}}}}` from build/facts.json; the survey's facts and tables
+are written by the facts step with `coverage.for_writeup(HERE)` (tools/coverage.py): merge its facts into build/facts.json.
+
+## Survey
+
+The subject: SUBJECT IN WORDS. {{{{fact:survey_parts}}}} parts and {{{{fact:survey_nets}}}} nets of the netlist are in
+{{{{fact:survey_rows}}}} rows; {{{{fact:survey_excluded}}}} items are excluded (below, with the reason). {{{{fact:survey_simulated}}}} rows
+are simulated, {{{{fact:survey_behavioural}}}} behavioural, {{{{fact:survey_calculated}}}} calculated, {{{{fact:survey_datasheet}}}} judged from
+the datasheet and {{{{fact:survey_not_evaluated}}}} not evaluated; {{{{fact:survey_flagged}}}} rows are flagged and lead to the deep dives
+below.
+
+{{{{table:coverage_counts.csv}}}}
+
+{{{{table:coverage_excluded.csv}}}}
+
+{{{{table:coverage.csv}}}}
+
+### What the survey flags
+
+{{{{table:coverage_flags.csv}}}}
+
+## Deep dives
+
+One subsection per evaluation of review.yaml, in deck order, each naming the survey rows it comes from: the question, the method
+(simulated, behavioural with the sheet figures it is fitted to, calculated), the corner table it uses, typical and worst against the
+limit, and how much of the spread is inherited from other analyses.
+
+## What it cannot show
+
+Each item with its finding id (docs/findings.md) and the measurement or data that settles it.
+
+## Reproducing
+
+The commands of the runbook (README.md, "Rebuild everything").
 '''
 
 TESTS = '''"""{folder}: the tests every analysis owes (stubs from tools/new_analysis.py: fill them and remove the skips).
@@ -251,6 +334,8 @@ def files(nn: str, name: str) -> dict[str, str]:
     return {
         f"analysis/{folder}/run.py": RUN_PY.format(folder=folder),
         f"analysis/{folder}/review.yaml": REVIEW.format(folder=folder),
+        f"analysis/{folder}/coverage.yaml": COVERAGE.format(folder=folder),
+        f"analysis/{folder}/writeup.md": WRITEUP.format(folder=folder),
         f"analysis/{folder}/README.md": readme,
         f"analysis/{folder}/freshness.yaml": FRESHNESS.format(folder=folder),
         f"tests/test_{name}.py": TESTS.format(folder=folder),

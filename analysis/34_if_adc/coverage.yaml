@@ -1,0 +1,77 @@
+# The survey of the IF chain and ADC analysis (tools/coverage.py; the schema is `./run --native python3 tools/coverage.py --help`).
+# WORKED EXAMPLE, INCOMPLETE (analysis audit 2026-12-12): the subject selectors and the first rows only. The ana-04-audit
+# commit finishes it: a row for every item `tools/coverage.py analysis/34_if_adc --missing` lists, a finding for each
+# not-evaluated row, `survey: normal` (or strict), and the entry of 34_if_adc removed from SURVEY_PENDING in
+# tests/test_deck_standard.py. While `survey: draft`, missing items are warnings and the deck has no Survey section.
+survey: draft
+kicad: kicad
+
+subject:
+  title: "The IF filter, amplifier and converter of both receive channels, with their supplies, reference and clock"
+  parts:
+    - {sheet: "/opamp_amp/"}                 # the IF network and the amplifier U45
+    - {sheet: "/fpga/adc/"}                  # the converter U8, its regulator U39, reference and strap parts
+  nets:
+    - {net: "/mixer/IF.*|/ADC.*|/fpga/ADC_.*"}   # mixer outputs, converter inputs, common mode, clock, enables
+    - {sheet: "/fpga/adc/", auto: false}         # the named nets of the converter sheet (3V0, references)
+    - {net: "/3V3A|/3V3D|/3V8"}                  # the supplies of U45, U8 and U39
+  # the auto-named internal nodes (Net-(..)) are judged through the rows of the parts on them
+
+excluded:
+  - parts: [{value: "SolderPad_1_Circle"}]
+    reason: "probe pads on the IF and converter nets, no electrical function"
+
+rows:
+  - id: adc_input_cm
+    what: "Converter input nets of both channels: the common mode at the converter"
+    kind: net
+    nets: [{net: "/ADC[12][+-]"}]
+    method: simulated
+    evaluation: response
+    result:
+      typ: {data: "sim/if_chain.json#common_mode.sim_pin_cm_v.vcm_typ"}
+      worst: {data: "sim/if_chain.json#common_mode.worst_hi_v"}
+      corner: "highest common mode over tolerance and supply"
+    limit: {type: band, lo: {data: "sim/if_chain.json#common_mode.limit_lo_v"}, hi: {data: "sim/if_chain.json#common_mode.limit_hi_v"},
+            kind: "recommended operating range"}
+    unit: V
+    digits: 2
+
+  - id: if_network
+    what: "IF filter and gain network of both channels (series inductors, filter and coupling capacitors, gain resistors, links): flatness over the IF band"
+    kind: part
+    parts: [{sheet: "/opamp_amp/", class: "[RLC]", on_net: "Net-\\(.*"}]
+    method: simulated
+    evaluation: response
+    result:
+      typ: {data: "sim/headroom.json#consistency.flatness.typ.spread_over_band_db"}
+      worst: {data: "sim/headroom.json#consistency.flatness.lo.spread_over_band_db"}
+      corner: "low-gain corner"
+    limit: {data: "sim/headroom.json#consistency.flatness_limit_db", type: max, kind: "the requirement"}
+    unit: dB
+    digits: 1
+    deep_dive: response
+
+  - id: adc_headroom
+    what: "Converter U8: headroom below full scale for the nearest target of the targets file"
+    kind: part
+    parts: [U8]
+    method: calculated
+    evaluation: headroom
+    result:
+      typ: {data: "sim/headroom.json#cases.typical.returns.0.headroom_db"}
+      worst: {data: "sim/headroom.json#cases.worst with the local temperature.returns.0.headroom_db"}
+      corner: "highest-gain corner with the local temperature"
+    limit: {value: 0.0, sheet: adi-ltc2292-datasheet, page: 3, type: min, kind: "full scale of the converter"}
+    unit: dB
+    digits: 1
+    deep_dive: headroom
+
+  - id: adc_clock
+    what: "Converter clock: the clock net and its series resistor"
+    kind: interface
+    nets: ["/ADC_CLK"]
+    parts: [R21]
+    method: not evaluated
+    reason: "the clock level, edge and jitter at the converter were not examined by this analysis (audit of 2026-12-12)"
+    # finding: to be raised in the findings register by the ana-04-audit commit, then named here

@@ -16,6 +16,9 @@ SECTIONS = [
     "Tests",
     "Known gaps",
 ]
+# The outline of the audit of 2026-12-12 (organization.md section (b)): required ahead of SECTIONS once the folder's
+# coverage.yaml is not a draft (a folder without one keeps the six sections above).
+SURVEY_SECTIONS = ["What this answers", "Survey", "Evaluation map", "Read in this order"]
 SIM_SUFFIXES = {".asc", ".cir", ".net"}
 FILE_EXT = r"py|sh|asc|cir|net|csv|json|yaml|yml|md|txt|kicad_sch|kicad_pcb|kicad_pro|pptx|pdf"
 # Tools a command may name instead of a repo script.
@@ -42,6 +45,28 @@ def section_problems(text):
         return [f"missing sections: {missing}"]
     order = [t for t in titles if t in SECTIONS]
     return [] if order == SECTIONS else [f"sections out of order: {order}"]
+
+
+def survey_section_problems(text):
+    """The four sections of the survey-first outline, in order, before 'Rebuild everything'."""
+    titles = [t for t, _ in split_sections(text)]
+    missing = [s for s in SURVEY_SECTIONS if s not in titles]
+    if missing:
+        return [f"missing survey-first sections: {missing}"]
+    order = [t for t in titles if t in SURVEY_SECTIONS]
+    if order != SURVEY_SECTIONS:
+        return [f"survey-first sections out of order: {order}"]
+    if "Rebuild everything" in titles and titles.index(SURVEY_SECTIONS[-1]) > titles.index("Rebuild everything"):
+        return ["the survey-first sections come before 'Rebuild everything'"]
+    return []
+
+
+def survey_ready(folder):
+    """True when the folder has a coverage.yaml that is not a draft (`survey: draft`)."""
+    p = folder / "coverage.yaml"
+    if not p.exists():
+        return False
+    return str((yaml.safe_load(p.read_text()) or {}).get("survey", "normal")) != "draft"
 
 
 def command_lines(text):
@@ -147,6 +172,8 @@ def runbook_problems(folder):
         return ["no README.md runbook (see analysis/RUNBOOK_TEMPLATE.md)"]
     text = readme.read_text()
     probs = section_problems(text)
+    if survey_ready(folder):
+        probs += survey_section_problems(text)
     probs += path_problems(text, folder)
     for cmd in command_lines(text):
         probs += command_problems(cmd, folder)
@@ -168,6 +195,19 @@ def test_analysis_folders_found():
 def test_template_has_the_sections_in_order():
     text = (ANALYSIS / "RUNBOOK_TEMPLATE.md").read_text()
     assert section_problems(text) == []
+    assert survey_section_problems(text) == []
+
+
+def test_survey_sections_are_required_only_once_the_survey_is_not_a_draft(tmp_path):
+    assert survey_section_problems(GOOD)
+    full = "\n".join(f"## {s}\n\ntext\n" for s in SURVEY_SECTIONS) + GOOD
+    assert survey_section_problems(full) == []
+    assert survey_section_problems(GOOD + "\n".join(f"## {s}\n\ntext\n" for s in SURVEY_SECTIONS))
+    assert not survey_ready(tmp_path)
+    (tmp_path / "coverage.yaml").write_text("survey: draft\n")
+    assert not survey_ready(tmp_path)
+    (tmp_path / "coverage.yaml").write_text("survey: normal\n")
+    assert survey_ready(tmp_path)
 
 
 def test_analysis_readme_points_to_template():

@@ -23,7 +23,7 @@ def made(tmp_path):
 
 def test_it_writes_the_folder_and_the_test_file(made):
     d = made / "analysis" / "97_scaffold_demo"
-    for f in ("run.py", "review.yaml", "README.md", "freshness.yaml"):
+    for f in ("run.py", "review.yaml", "README.md", "freshness.yaml", "coverage.yaml", "writeup.md"):
         assert (d / f).is_file()
     assert (made / "tests" / "test_scaffold_demo.py").is_file()
 
@@ -107,7 +107,26 @@ def test_it_refuses_bad_names(tmp_path, nn, name):
 
 def test_dry_run_writes_nothing(tmp_path):
     paths = N.scaffold("97", "scaffold_demo", tmp_path, dry_run=True)
-    assert len(paths) == 5 and not (tmp_path / "analysis").exists()
+    assert len(paths) == 7 and not (tmp_path / "analysis").exists()
+
+
+def test_the_survey_comes_first_in_the_scaffold(made):
+    """coverage.yaml (a draft, every row field of tools/coverage.py named), the writeup's first section is the Survey, and the
+    review's evaluation lists the survey rows it answers (analysis audit 2026-12-12)."""
+    import coverage
+    d = made / "analysis/97_scaffold_demo"
+    cov = yaml.safe_load((d / "coverage.yaml").read_text())
+    assert cov["survey"] == "draft" and cov["subject"]["parts"] and cov["excluded"][0]["reason"]
+    row = cov["rows"][0]
+    assert {"id", "what", "kind", "parts", "method", "evaluation", "result", "limit", "unit", "deep_dive"} <= set(row) <= coverage.ROW_KEYS
+    assert all(isinstance(s, dict) for s in cov["subject"]["parts"] + cov["subject"]["nets"])   # never a typed list
+    writeup = (d / "writeup.md").read_text()
+    titles = [t for t, _ in RB.split_sections(writeup)]
+    assert titles[0] == "Survey" and "{{table:coverage.csv}}" in writeup and "{{fact:survey_rows}}" in writeup
+    review = yaml.safe_load((d / "review.yaml").read_text())
+    assert review["evaluations"][0]["rows"] == [row["id"]]
+    readme = (d / "README.md").read_text()
+    assert RB.survey_section_problems(readme) == []
 
 
 def test_a_scaffolded_run_py_answers_help():
