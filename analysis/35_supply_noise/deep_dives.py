@@ -284,12 +284,12 @@ def pa_step_dive(cx):
     cir = (PW / "sim" / "sv_buck_u19_step.cir").read_text()
 
     def tab(name):
-        return [float(x) for x in _re.search(r"\.param %s=table\(case,1,(\S+),2,(\S+)\)" % name, cir).groups()]
+        return [float(x) for x in _re.search(r"\.param %s=table\(case,1,([^,\s]+),2,([^,\s)]+)" % name, cir).groups()]   # cases 1 and 2
     dip_a = float(_re.search(r"dip=([0-9.eE+-]+)", cir).group(1))
     cout, fsw = tab("coutp"), tab("fswp")
     ncyc = ls["inputs"]["ncyc"]
     ratio = []
-    for i, s in enumerate(pw):
+    for i, s in enumerate(pw[:2]):       # typical and worst-margin corners (analysis 31's third step is its weakest settled corner)
         loop_mv_per_a = abs(s["dev1_mv"]) / dip_a
         lag_mv_per_a = ncyc / (2 * fsw[i] * cout[i]) * 1e3
         ratio.append(dict(case=("typical", "worst margin")[i], loop_mv_per_a=loop_mv_per_a, lag_mv_per_a=lag_mv_per_a,
