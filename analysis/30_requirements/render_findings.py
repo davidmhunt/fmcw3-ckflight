@@ -21,6 +21,13 @@ REGISTER = HERE / "findings_register.yaml"
 OUT = ROOT / "docs" / "findings.md"
 FIELDS = ("id", "board", "severity", "what", "evidence", "answered_by", "options", "status")
 HEADS = ("ID", "Board", "Sev", "What", "Evidence", "Answered by", "Options", "Status")
+# Optional fields, read by tools/cardkit (decision and proposed-change tables of an analysis report); docs/findings.md does not
+# show them. Each is a mapping with exactly these keys, or `{see: <finding id>}` to point to the entry that holds the text
+# (one decision spanning several findings is written once). Their text may hold cardkit templates ({row: ..}, {expr: ..}),
+# resolved against the analysis that lists the finding.
+DECISION_KEYS = ("question", "recommendation", "gate")
+PROPOSED_CHANGE_KEYS = ("area", "change", "effect", "cost", "owner", "gate")
+OPTIONAL = {"decision": DECISION_KEYS, "proposed_change": PROPOSED_CHANGE_KEYS}
 STATUSES = ("open", "confirmed", "corrected", "closed")
 
 INTRO = """# Findings register
@@ -59,6 +66,30 @@ review can decide each change; a confirmed or corrected row still waits for that
 def load(path: Path = REGISTER) -> list[dict]:
     data = yaml.safe_load(path.read_text())
     return data["findings"]
+
+
+def optional_problems(findings: list[dict]) -> list[str]:
+    """Problems of the optional `decision` / `proposed_change` fields (empty when they are well formed)."""
+    ids = {f["id"] for f in findings}
+    bad = []
+    for f in findings:
+        extra = set(f) - set(FIELDS) - set(OPTIONAL)
+        if extra:
+            bad.append(f"{f['id']}: unknown field(s) {sorted(extra)}")
+        for name, keys in OPTIONAL.items():
+            if name not in f:
+                continue
+            v = f[name]
+            if not isinstance(v, dict):
+                bad.append(f"{f['id']}.{name}: not a mapping")
+            elif set(v) == {"see"}:
+                tgt = v["see"]
+                if tgt not in ids or tgt == f["id"] or not isinstance(next(g for g in findings if g["id"] == tgt).get(name), dict) \
+                        or "see" in next(g for g in findings if g["id"] == tgt)[name]:
+                    bad.append(f"{f['id']}.{name}: see {tgt} does not point to an entry that holds the text")
+            elif set(v) != set(keys) or not all(str(v[k]).strip() for k in keys):
+                bad.append(f"{f['id']}.{name}: keys must be exactly {list(keys)} (or only `see`), none empty")
+    return bad
 
 
 def _cell(s) -> str:

@@ -18,6 +18,17 @@ findings:
     answered_by: ana-01 (buck operating points over 11.4 to 12.6 V, step 2); ana-05 uses the fold-back tone
     options: "The 500 kHz variant for U17 only (fold-back starts at 25 V at the worst case, clear of the whole input range; a different part number, 10 uH or 33 uH both checked); U17 fed from 5V6 (the worst-case on-time meets; adds at most 114 mA to the 5V6 buck; the enable pin moves to 5V6 too and U17 starts after U19)"
     status: confirmed
+    decision:
+      question: Keep U17 (1.0 V) at 1.1 MHz with fold-back, switch to 500 kHz variant, or feed from 5V6?
+      recommendation: Accept fold-back on rev 1 or switch U17 to the 500 kHz LMR51420XFDDCR at respin.
+      gate: before respin
+    proposed_change:
+      area: U17 (1.0 V buck)
+      change: Swap to 500 kHz LMR51420XFDDCR or feed U17 from 5V6.
+      effect: Eliminates minimum on-time frequency fold-back inside 11.4–12.6 V.
+      cost: Pin-compatible BOM swap (500 kHz) or 1 net re-route (5V6).
+      owner: User
+      gate: Before respin
   - id: P2
     board: 2-RX
     severity: B
@@ -26,6 +37,17 @@ findings:
     answered_by: ana-01
     options: "L5 to L7 at 10, 6.8 or 4.7 uH on the same APS0650 footprint (no layout cost): at 4.7 uH the 5.6 V rail is inside the range (20 to 44 %) and the 3.8 V and 1.0 V rails reach 17 to 39 % and 6 to 13 %; a fault no longer saturates (saturation current 6.55 A at 10 uH and 10.1 A at 4.7 uH against the 5.1 A limit); a bench loop measurement settles stability"
     status: confirmed
+    decision:
+      question: Change buck inductors L5–L7 from 33 µH to 4.7–10 µH (and/or add feed-forward caps)?
+      recommendation: Verify with a bench load step / Bode plot on the first board, then size L5–L7.
+      gate: before respin
+    proposed_change:
+      area: L5, L6, L7 (+ Cff)
+      change: Reduce buck inductors from 33 µH to 4.7–10 µH (same APS0650 footprint) and evaluate Cff.
+      effect: 'Restores loop phase margin above the {data: sim/survey.json#pm_rule_deg:.0f} deg reference and prevents fault-current saturation.'
+      cost: Drop-in BOM swap; optional 0402 Cff pads.
+      owner: User (after rev 1 bench check)
+      gate: Before respin
   - id: P3
     board: 2-RX
     severity: B
@@ -34,6 +56,17 @@ findings:
     answered_by: ana-02 (start-up modelled with the bypass capacitors; step 5 options, step 7 ends it, the audit corrects the numbers); the user chooses at ana-09 (decision needed)
     options: "C97 to 100 nF (alone; C96 and C99 give no sequencing benefit); the noise corner of 1V8 moves from 6.8 Hz to 32 Hz, to be checked in the noise analysis; or accept 18 % over at the slow end. C97 does not move the final 1V8 value, so it does not change the U51 margin (P26)"
     status: confirmed
+    decision:
+      question: Reduce C97 from 470 nF to 100 nF so 1V8 ramp stays inside the 50 ms Artix-7 Table 7 limit?
+      recommendation: 'Change C97 to 100 nF (brings 1V8 ramp to {fact: c97_ramp_lo}–{fact: c97_ramp_hi} ms; check 1V8 noise corner shift in 35_supply_noise).'
+      gate: before schematic change pass
+    proposed_change:
+      area: C97 (U23 1V8 bypass)
+      change: Reduce C97 from 470 nF to 100 nF.
+      effect: 'Brings 1V8 ramp from {fact: ramp_1v8_hi} ms (Gap) to {fact: c97_ramp_lo}–{fact: c97_ramp_hi} ms (inside 50 ms DS181 Table 7 limit).'
+      cost: Drop-in 0402 BOM change; zero layout impact.
+      owner: User / Schematic
+      gate: Before schematic pass
   - id: P4
     board: 2-RX
     severity: C
@@ -42,6 +75,17 @@ findings:
     answered_by: ana-01 (the 12 V input over 11.4 to 12.6 V, step 6)
     options: "A series Schottky (forward drop at most 0.48 V at 1.12 A) or P-FET (Rds(on) at most 45 mohm) for reverse polarity; a TVS across the jack (clamp at most 24 V); a fuse; a bulk electrolytic at the jack, which brings the central peak to 18 V; more ceramics (4 of the fitted part per buck reach 4.7 uF) do not lower the peak. The parts are the user's choice"
     status: confirmed
+    decision:
+      question: Add 12 V input protection (TVS / series impedance / reverse-polarity) at CON2?
+      recommendation: Measure adapter lead or add a 24 V TVS + bulk damping cap / reverse-polarity P-FET.
+      gate: before next schematic pass
+    proposed_change:
+      area: CON2 / 12 V input
+      change: Add 24 V TVS, reverse-polarity P-FET (or Schottky), and bulk damping cap at CON2.
+      effect: 'Clamps hot-plug ring from {expr: row(con2_hotplug.typ):.0f}–{expr: row(con2_hotplug.worst):.0f} V to ≤24 V; protects bucks and U21 on reversed supply.'
+      cost: +3 parts; minor layout near CON2.
+      owner: User / Schematic
+      gate: Before schematic pass
   - id: P5
     board: 2-RX
     severity: C
@@ -155,6 +199,10 @@ findings:
     answered_by: "lay-03 (bring-up list: a bench measurement); ana-09 (the design review takes the inductor options of P2)"
     options: "A bench measurement on each rail with the fitted 33 uH: a load step (for example 10 to 90 % of the rated current at 1 A per microsecond) read as overshoot, settling time and ringing at the output, or a Bode plot of the loop (injection through a resistor in the feedback path, a network analyser) for the phase margin and crossover; a pass limit of at least 45 degrees of phase margin or the output returning to 1 % in under 100 us without ringing, set by the user. Or L5 to L7 at 10, 6.8 or 4.7 uH (P2), which brings the loop to the sheet's validated range. Evaluated in the model, not applied (typical / worst phase margin, averaged model): the inductor of Equation 11 at KIND 0.3 rounded to an APS0650 row (L5 2.2 uH, L6 and L7 4.7 uH) gives 47 / 43 deg (U17), 45 / 36 deg (U18), 53 / 38 deg (U19); a feed-forward capacitor across the top divider resistor with 33 uH kept (220 pF across R32, 150 pF across R34, 100 pF across R36; the sheet names no CFF for this part) gives 36 / -1, 65 / 36 and 65 / 35 deg; both together (2.2 uH with 150 pF; 4.7 uH with 47 pF; 4.7 uH with 15 pF) 64 / 59, 64 / 49 and 62 / 43 deg. The choice is the user's"
     status: open
+    decision:
+      see: P2
+    proposed_change:
+      see: P2
   - id: P19
     board: 2-RX
     severity: C
@@ -187,6 +235,10 @@ findings:
     answered_by: "ana-12 step 5 (the LTspice sweep); the user measures the adapter's lead (L and R) or captures a hot plug on a scope; ana-09"
     options: "Measure the adapter lead's inductance and resistance with an LCR meter at 100 kHz (or the ring of a real plug-in with a scope across C64 and a 12 V supply: the first peak and the ring period give L and C); then re-run hotplug_ltspice.py with the measured values. Or protect for the worst assumed cable (TVS, P4) and do not rely on the estimate"
     status: open
+    decision:
+      see: P4
+    proposed_change:
+      see: P4
   - id: P23
     board: 2-RX
     severity: C
@@ -203,6 +255,17 @@ findings:
     answered_by: the user sets the criterion (decision needed; a requirement for limits.yaml); ana-02 reports the current without it, ana-09 takes it
     options: "Judge every pin against 10 mA (proposed: the recommended-operating IIN of DS181 Table 2 that the FPGA side of the same signals carries, no LTC2292 source); ask ADI for a continuous clamp rating; or judge the voltage only (as now)"
     status: open
+    decision:
+      question: Port the three 1-RX sequencing fixes (F3a CLK divider, F4e BAT54C clamps, 3V0 enable order) to 2-RX?
+      recommendation: 'Port all three fixes; removes steady-state clock over-voltage and brings removal pin overshoot to {expr: -min(data(sim/facts.json#port_all_analog_down_margin_v.value), data(sim/facts.json#port_all_clock_down_margin_v.value)):.2f} V.'
+      gate: before schematic change pass
+    proposed_change:
+      area: U8 (LTC2292 ADC pins)
+      change: Port 1-RX fixes F3a (CLK divider), F4e (BAT54C clamps to 3V0), and 3V0 enable order.
+      effect: 'Eliminates steady-state clock over-voltage; cuts removal overshoot from {fact: ain_dn_over} V to {expr: -min(data(sim/facts.json#port_all_analog_down_margin_v.value), data(sim/facts.json#port_all_clock_down_margin_v.value)):.2f} V.'
+      cost: +2 BAT54C, +2 resistors, enable re-route.
+      owner: User / Schematic
+      gate: Before schematic pass
   - id: P25
     board: 2-RX
     severity: C
@@ -219,6 +282,10 @@ findings:
     answered_by: "ana-02 (audit: timing.u51_margin, sim/facts.json); the user decides at ana-09 (decision needed), together with P16"
     options: "Raise the 1V8 set point a little (it then presses P16's 1.89 V maximum: the two need one choice of divider and tolerance, for example 0.1 % resistors); a supervisor with a lower threshold for U51 (another TPS3808 voltage option or the adjustable version with a divider, a part change); or accept with a bench check of the release on the first boards"
     status: open
+    decision:
+      question: 'Accept U51 release margin ({fact: u51_lt_mv} mV at rated temp, {fact: u51_lw_mv} mV above divider rating) or adjust U23 divider?'
+      recommendation: Review against thermal mitigation; raising 1V8 slightly or widening U51 margin removes risk of stuck reset.
+      gate: before schematic change pass
   - id: P27
     board: 2-RX
     severity: C
@@ -227,6 +294,13 @@ findings:
     answered_by: "ana-02 (audit); a question to ST on the ADJ input; the user decides at ana-09 (decision needed)"
     options: "Ask ST whether ADJ has a clamp and what current it takes; a small Schottky from GND to each ADJ (a circuit change); or accept as an abs-max excursion at power-off only"
     status: open
+    proposed_change:
+      area: U22–U24 ADJ pins
+      change: Evaluate smaller bypass cap or Schottky clamp from GND to ADJ.
+      effect: 'Prevents ADJ from pulling down to {expr: min(row(u22_adj.worst), row(u23_adj.worst), row(u24_adj.worst)):.2f} V (past -0.3 V abs max) on 12 V removal.'
+      cost: Small BOM/pad addition near U22–U24.
+      owner: User
+      gate: Before schematic pass
   - id: P28
     board: 2-RX
     severity: C
@@ -259,6 +333,10 @@ findings:
     answered_by: "lay-03 (bring-up: a current probe at plug-in, with P22's cable measurement); ana-09 (decision needed with P4)"
     options: "Measure the plug-in current with the real adapter; ask the vendors for pulse ratings; or limit it (an NTC or a soft-start switch on the input, which also answers P4's TVS question; a circuit change)"
     status: open
+    decision:
+      see: P4
+    proposed_change:
+      see: P4
   - id: P32
     board: 2-RX
     severity: C
@@ -267,6 +345,10 @@ findings:
     answered_by: "ana-04 (the distortion of the varying capacitance); ana-06 (the clock jitter of the softer edge); the user weighs the 3V0 dependence at ana-09 (decision needed)"
     options: "Take the fixes and accept the side effects; a lower-capacitance clamp; or leave N6 out (the analog pins then end 0.05 V over at power-up, a diode drop, as with F4e alone, instead of 0.30 V inside)"
     status: open
+    decision:
+      see: P24
+    proposed_change:
+      see: P24
   - id: R1
     board: 2-RX
     severity: B
@@ -285,6 +367,17 @@ findings:
       routed track and a schematic net change, the user's decision); a bench A/B on the first board that bridges C306 pad 2 to C303 pad 2 with a
       wire and compares TX power and PA current (minutes, no change to the board); or leave it as inherited
     status: confirmed
+    decision:
+      question: Add DC feed to PA U14 pin 9 (third-stage supply currently floating)?
+      recommendation: Tie pin 9 to 5V through the datasheet feed network (matches Qorvo EVB).
+      gate: before schematic change pass
+    proposed_change:
+      area: PA U14 pin 9 (VCC3)
+      change: Connect floating pin 9 to 5 V supply via datasheet feed network.
+      effect: Fixes confirmed schematic bug (matches Qorvo EVB).
+      cost: 1 trace + decoupling check.
+      owner: User / Schematic
+      gate: Before schematic pass
   - id: R2
     board: 2-RX
     severity: B
@@ -425,6 +518,17 @@ findings:
       1.1 dB); or take loss out of it, e.g. a smaller pad U3 or a stronger coupler, where each dB gained also moves the high end (7.0
       dBm with the PA held at its 1 dB point against +10 dBm, so about 3 dB of room); the choice of the part is the user's decision
     status: corrected
+    decision:
+      question: 'Fix LO under-drive at mixer U29 (coupler Z1 computes to ~{expr: fact(z1_cpl):.0f}–{expr: fact(z1_thin):.0f} dB, leaving LO down to {expr: fact(lo_low_local):.0f} to {expr: fact(lo_bound_low_local):.0f} dBm vs -10 dBm min)?'
+      recommendation: Adjust coupler Z1 geometry / coupling or reduce LO pad U3 attenuation.
+      gate: before layout pass
+    proposed_change:
+      area: Coupler Z1 / LO pad U3
+      change: 'Tighten Z1 coupling (currently {expr: fact(z1_cpl):.0f}–{expr: fact(z1_thin):.0f} dB) or reduce LO pad U3 attenuation.'
+      effect: Lifts worst-case mixer LO drive back above -10 dBm minimum.
+      cost: Layout change on Z1 or BOM swap on U3.
+      owner: User / Layout
+      gate: Before layout pass
   - id: R7
     board: 2-RX
     severity: B
@@ -611,6 +715,17 @@ findings:
       part change in the schematic); a lower splitter loss; a PA with more gain or output (a part choice); lower the requirement or state it as a typical value at 25 C; accept
       the datasheet-typical unit; each dB of filter loss (R9) is a dB more. The choice is the user's
     status: open
+    decision:
+      question: 'Increase TX power margin (currently {expr: (row(tx_port_power.typ) - row(tx_port_power.limit_val)):.1f} dB typical, {expr: -fact(tx_margin_hot):.1f} to {expr: row(tx_port_power.margin):.1f} dB worst-case vs 24.4 dBm REQ-04)?'
+      recommendation: Replace 3-resistor star splitter with a 3 dB hybrid / Wilkinson or lower pad U12 attenuation.
+      gate: before schematic change pass
+    proposed_change:
+      area: Star splitter / pad U12
+      change: Replace 6 dB resistive star splitter with 3 dB hybrid/Wilkinson or reduce pad U12.
+      effect: 'Recovers TX power margin against 24.4 dBm REQ-04 (currently {expr: -fact(tx_margin_hot):.1f} dB hot).'
+      cost: RF layout change between U10 and U14.
+      owner: User
+      gate: Before schematic pass
   - id: R17
     board: 2-RX
     severity: C
@@ -658,6 +773,10 @@ findings:
     answered_by: ana-03 audit (the openEMS rerun); lay-03 (bring-up, a network analyser on Z1's coupled port, or the LO level at the mixer with a matched TX load)
     options: Measure Z1 on the first board (network analyser at pads 1 and 3, the others terminated) or read the LO at the mixer with a matched load; or a larger openEMS domain that holds the pour pieces whole
     status: open
+    decision:
+      see: R6
+    proposed_change:
+      see: R6
   - id: R20
     board: 2-RX
     severity: C

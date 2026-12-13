@@ -59,7 +59,7 @@ def test_all_23_review_findings_and_the_added_ones_are_rows_once():
 
 def test_every_row_is_well_formed():
     for f in F:
-        assert tuple(f) == rf.FIELDS, f["id"]
+        assert tuple(k for k in f if k in rf.FIELDS) == rf.FIELDS, f["id"]   # order of the required fields; optional ones follow
         assert all(str(f[k]).strip() for k in rf.FIELDS), f["id"]
         assert f["severity"] in ("B", "C"), f["id"]
         assert f["board"] in ("2-RX", "1-RX"), f["id"]
@@ -67,6 +67,14 @@ def test_every_row_is_well_formed():
     # the 1-RX is shelved: only I5 is a 1-RX row, and it says so
     assert [f["id"] for f in F if f["board"] == "1-RX"] == ["I5"]
     assert "shelved" in BY["I5"]["evidence"]
+
+
+def test_optional_decision_and_proposed_change_fields_are_well_formed():
+    assert rf.optional_problems(F) == []
+    assert sum("decision" in f for f in F) >= 9 and sum("proposed_change" in f for f in F) >= 9
+    # a malformed entry is reported
+    bad = [dict(F[0], decision={"question": "q"}), dict(F[1], proposed_change={"see": "ZZ"})]
+    assert len(rf.optional_problems(bad)) == 2
 
 
 def test_p8_i4_i2_are_closed_by_the_ltc2292_decision_and_nothing_else_is():
