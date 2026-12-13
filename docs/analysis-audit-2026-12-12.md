@@ -51,5 +51,42 @@ ana-06 to ana-08 are paused until this is done.
 
 ## Record of fixes
 
+**33_rf_chain.** The survey (`analysis/33_rf_chain/coverage.yaml`, `survey: strict`) covers the tx, rx1, rx2 and mixer
+sheets and their RF, LO, bias and supply nets: 113 parts and 71 nets in 36 rows, none missing, with 28 PLL-loop items left to
+ana-06. Rows by method: simulated 22, behavioural 4, calculated 5, datasheet 3, not evaluated 2. New survey models:
+- `survey_cascade.py`: the full-chain S-parameter network, now the model of record, judged over REQ-01 (5.6 to 5.9 GHz)
+  with 5.4 to 6.0 GHz shown beside it;
+- `bias_dc.py`: every bias network in LTspice, agreeing with the hand solution;
+- `coupler_lines.py`: Z1 by a second method.
+
+openEMS was rerun with 35 um copper: Z1 couples 18.1 dB, 2.8 dB stronger than the zero-thickness run (the second method gives
+18.6 dB). The run with the pour as drawn showed a resonance from pour pieces cut at the domain wall and was not taken. The
+survey flags the following; seven new findings record them (R18 to R24) and R16, R6, R5, R10 and R14 are amended:
+- the LO depends on the TX-port load, falling to -11.4 dBm with the SMA open;
+- the LNA enable pin is 0.14 V inside its minimum;
+- the PA's compression at the 4.05 V supply dip;
+- the PA detector's range;
+- the balanced legs;
+- five RF parts have no S-parameter file.
+
+`tools/coverage.py` now flags a reference row only on its wrong side.
+
+What remains for the user:
+- the five vendor files (R24);
+- the placeholders in `data/corners.yaml`;
+- how the TX requirement is met (R16), since the typical of record is now short of it;
+- the bench readings named in R18 to R22.
+
 | Analysis | What changed | Old value | New value | Cause | Commit |
 |---|---|---|---|---|---|
+| 33_rf_chain | TX power at the SMA, typical (dBm) | 24.4 | 23.6 | typical of record on the PA's S-parameter file (30.94 dB; table 32 dB, 24.7 dBm, is the one-sided uncertainty); network cascade with mismatch, Z1 with copper | d807ca5 |
+| 33_rf_chain | TX power, worst at 70 C ambient / 85 C local (dBm) | 8.3 / 7.6 | 7.8 / 7.0 | every reflection at its worst phase in the network instead of the splitter bound; band 5.6 to 5.9 GHz; resistor and DC-block inductance | d807ca5 |
+| 33_rf_chain | LO at the mixer, typical (dBm) | -3.9 | -3.3 | Z1 18.1 dB with 35 um copper (+2.8 dB), PA on its S-parameter file (-1.06 dB), balun legs, routes and mismatch | d807ca5 |
+| 33_rf_chain | LO at the mixer, worst at 70 C / 85 C (dBm) | -21.1 / -21.8 | -22.6 / -23.3 | mixer LO-port return loss at 10 dB (assumed), every phase, Z1 at its weak end | d807ca5 |
+| 33_rf_chain | LO at the mixer, high (linear, dBm) | 10.9 | 12.1 | Z1 at its strong end with copper; PA still past its 1 dB point (3.5 to 7.0 dBm at it) | d807ca5 |
+| 33_rf_chain | PLL input, typical / worst (dBm) | -4.2 / -10.1 | -3.3 / -8.9 | the TX arm's reflection returning through the star, solved in the network instead of bounded | d807ca5 |
+| 33_rf_chain | Receive gain to the mixer pins, typical / worst (dB) | 22.8 / 19.6 | 23.1 / 17.2 | LNA return loss at its bound at the worst phase against the gain block, balun, band | d807ca5 |
+| 33_rf_chain | Receive gain to the mixer output, typical (dB) | 20.5 | 20.8 | the network's front end with rx_path's mixer core | d807ca5 |
+| 33_rf_chain | Front-end noise figure, typical / worst (dB) | 1.46 | 1.6 / 2.4 | route loss ahead of the LNA (0.14 dB) and the 18 pF block's stand-in loss | d807ca5 |
+| 33_rf_chain | Noise figure to the mixer output, both sidebands, typical (dB) | 4.6 | 4.8 | the same front end through rx_path's formula | d807ca5 |
+| 33_rf_chain | Z1 coupling at 5.8 GHz (dB) | 20.9 | 18.1 | openEMS with 35 um copper (zero-thickness before); second method 18.6 | 2a959ed |
