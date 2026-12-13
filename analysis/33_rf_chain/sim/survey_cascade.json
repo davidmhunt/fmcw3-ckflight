@@ -1,0 +1,1080 @@
+{
+ "corner_rows_not_used_here": [
+  "antenna_gain_dbi",
+  "bead_dcr_ohm",
+  "choke_dcr_ohm",
+  "fb4_dcr_ohm",
+  "fpga_voh_v",
+  "lna_icc_ma",
+  "lna_ien_ma",
+  "lna_nf_db",
+  "max_range_m",
+  "mixer_icc_ma",
+  "mixer_leg_ma",
+  "mixer_rl_db",
+  "mixer_vset_v",
+  "pa_i_vcc1_ma",
+  "pa_icc_ma",
+  "rail_3v0_v",
+  "rail_5v_v",
+  "trf_icc_ma",
+  "tx_rx_isolation_db",
+  "vco_icc_ma",
+  "z1_model"
+ ],
+ "factors_used": [
+  "ant_tx_gamma",
+  "balun_extra_db",
+  "balun_leg_ohm",
+  "dcblock_esl_nh",
+  "freq_ghz",
+  "lna_gain_db",
+  "lna_rl_db",
+  "lna_s12_db",
+  "pa_gain_db",
+  "pa_gain_table_db",
+  "pa_knee_v",
+  "pa_p1db_dbm",
+  "pa_vcc_v",
+  "pat_loss_db",
+  "pat_vswr",
+  "pll_gamma",
+  "r17_esl_nh",
+  "split_esl_nh",
+  "t_amb_c",
+  "t_local_c",
+  "trf_gain_delta_db",
+  "vco_gamma",
+  "vco_pout_dbm",
+  "yat_loss_db",
+  "yat_vswr"
+ ],
+ "models": {
+  "behavioural": [
+   "U10 HMC431 source (power, 6 dB return loss)",
+   "U12 YAT-3A+ (loss, VSWR)",
+   "U3 PAT1220 (loss, VSWR)",
+   "U11, U16 SKY65404-31 (gain, return loss, isolation)",
+   "U29 ADL5802 RF and LO ports (50 ohm differential, return loss)",
+   "U1 ADF4158 RFINA (any passive load)",
+   "R9, R11, R12 and R17 with an assumed ESL",
+   "the TX-port load"
+  ],
+  "ideal": [
+   "U15, P1, P2 connector bodies",
+   "the star node"
+  ],
+  "simulated": [
+   "Z1 (coupled-line model fitted to openEMS, sim/coupler_lines.json)",
+   "every RF route as its analysis-18 segments (impedance, permittivity, loss), SMA launch pads included",
+   "vias F1, F2 (openEMS loss, coupler.json lo_path)"
+  ],
+  "to fetch (user)": [
+   "skyworks-sky65404-sparams (U11, U16)",
+   "adi-adl5802-sparams (U29 ports)",
+   "susumu PAT1220 S2P (U3)",
+   "Mini-Circuits YAT-3A+ S2P (U12, not in the manifest)",
+   "a 10 pF and an 18 pF 0402 C0G S2P (the DC blocks)"
+  ],
+  "vendor": [
+   "U14 QPA9501 (qorvo-qpa9501-sparams)",
+   "U9, U13 TRF37A73 (ti-trf37a73-sparams)",
+   "U26, U27, U28 Johanson 5400BL15B050 (johanson-5400bl15b050-sparams)"
+  ],
+  "vendor-fitted RLC (passives.py)": [
+   "C48, C57 0.5 pF (GJM1555C1HR50WB01D)",
+   "L1, L3 9.9 nH (LQW15AN9N9J80D)",
+   "C300, C11, C109 to C114 10 pF and C42, C46, C52, C55 18 pF (220 pF / 10 nF stand-in parasitics)",
+   "C44, C53, C179, C180, C206, C213 at the choke's cold end (stand-in parasitics)"
+  ]
+ },
+ "pa_compression": {
+  "corner": "P1dB at its minimum, the supply at its 4.05 V dip, the knee at 0.6 V, the highest typical PA output over the band",
+  "margin_typ_db": 7.839,
+  "margin_worst_db": 2.226,
+  "pa_out_typ_max_dbm": 25.161,
+  "vcc_lo_knee_hi": {
+   "delta_db": -2.113,
+   "knee_v": 0.6,
+   "p1db_min_dbm": 27.387,
+   "p1db_typ_dbm": 30.887,
+   "vcc_v": 4.05
+  },
+  "vcc_lo_knee_typ": {
+   "delta_db": -1.961,
+   "knee_v": 0.3,
+   "p1db_min_dbm": 27.539,
+   "p1db_typ_dbm": 31.039,
+   "vcc_v": 4.05
+  },
+  "vcc_typ_knee_hi": {
+   "delta_db": 0.0,
+   "knee_v": 0.6,
+   "p1db_min_dbm": 29.5,
+   "p1db_typ_dbm": 33.0,
+   "vcc_v": 5.0
+  },
+  "vcc_typ_knee_typ": {
+   "delta_db": 0.0,
+   "knee_v": 0.3,
+   "p1db_min_dbm": 29.5,
+   "p1db_typ_dbm": 33.0,
+   "vcc_v": 5.0
+  }
+ },
+ "r17_lo_dbm": {
+  "hi": -3.997,
+  "lo": -3.232,
+  "swing_db": 0.765
+ },
+ "routes_5p8": {
+  "/LO": {
+   "length_mm": 29.605,
+   "loss_db": 0.7677,
+   "rl_db": 32.43,
+   "s21_db": -0.7723,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 40.36
+  },
+  "/RF1": {
+   "length_mm": 7.718,
+   "loss_db": 0.2118,
+   "rl_db": 24.82,
+   "s21_db": -0.2265,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 47.14
+  },
+  "/RF2": {
+   "length_mm": 7.717,
+   "loss_db": 0.2118,
+   "rl_db": 24.82,
+   "s21_db": -0.2265,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 47.14
+  },
+  "Net-(C11-Pad1)": {
+   "length_mm": 1.886,
+   "loss_db": 0.0517,
+   "rl_db": 33.24,
+   "s21_db": -0.0538,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 47.14
+  },
+  "Net-(R11-Pad2)": {
+   "length_mm": 1.38,
+   "loss_db": 0.0379,
+   "rl_db": 35.84,
+   "s21_db": -0.0391,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 47.14
+  },
+  "Net-(R17-Pad2)": {
+   "length_mm": 0.705,
+   "loss_db": 0.0194,
+   "rl_db": 40.68,
+   "s21_db": -0.0198,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 40.36
+  },
+  "Net-(U1-RFINA)": {
+   "length_mm": 1.302,
+   "loss_db": 0.0357,
+   "rl_db": 36.33,
+   "s21_db": -0.0368,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 47.14
+  },
+  "Net-(U1-RFINB)": {
+   "length_mm": 1.531,
+   "loss_db": 0.0383,
+   "rl_db": 34.32,
+   "s21_db": -0.04,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 46.74
+  },
+  "Net-(U10-RFOUT)": {
+   "length_mm": 0.91,
+   "loss_db": 0.0249,
+   "rl_db": 39.25,
+   "s21_db": -0.0255,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 40.36
+  },
+  "Net-(U11-RF_IN)": {
+   "length_mm": 5.718,
+   "loss_db": 0.1353,
+   "rl_db": 17.16,
+   "s21_db": -0.2259,
+   "z_max_ohm": 132.87,
+   "z_min_ohm": 40.36
+  },
+  "Net-(U11-RF_OUT)": {
+   "length_mm": 1.143,
+   "loss_db": 0.0314,
+   "rl_db": 36.88,
+   "s21_db": -0.0324,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 40.36
+  },
+  "Net-(U12-RF-IN)": {
+   "length_mm": 0.914,
+   "loss_db": 0.025,
+   "rl_db": 38.16,
+   "s21_db": -0.0257,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 40.36
+  },
+  "Net-(U12-RF-OUT)": {
+   "length_mm": 0.885,
+   "loss_db": 0.0242,
+   "rl_db": 38.73,
+   "s21_db": -0.0248,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 40.36
+  },
+  "Net-(U13-RFIN)": {
+   "length_mm": 1.229,
+   "loss_db": 0.0337,
+   "rl_db": 36.56,
+   "s21_db": -0.0347,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 40.36
+  },
+  "Net-(U13-RFOUT)": {
+   "length_mm": 2.413,
+   "loss_db": 0.0661,
+   "rl_db": 30.91,
+   "s21_db": -0.0698,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 40.36
+  },
+  "Net-(U14-RFIN)": {
+   "length_mm": 1.129,
+   "loss_db": 0.031,
+   "rl_db": 37.03,
+   "s21_db": -0.0319,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 40.36
+  },
+  "Net-(U14-RFOUT)": {
+   "length_mm": 1.951,
+   "loss_db": 0.0535,
+   "rl_db": 33.27,
+   "s21_db": -0.0556,
+   "z_max_ohm": 47.27,
+   "z_min_ohm": 47.14
+  },
+  "Net-(U15-Pad1)": {
+   "length_mm": 3.056,
+   "loss_db": 0.0639,
+   "rl_db": 19.35,
+   "s21_db": -0.1165,
+   "z_max_ohm": 65.46,
+   "z_min_ohm": 47.14
+  },
+  "Net-(U16-RF_IN)": {
+   "length_mm": 5.746,
+   "loss_db": 0.1354,
+   "rl_db": 16.56,
+   "s21_db": -0.2418,
+   "z_max_ohm": 132.87,
+   "z_min_ohm": 37.77
+  },
+  "Net-(U16-RF_OUT)": {
+   "length_mm": 0.919,
+   "loss_db": 0.0252,
+   "rl_db": 38.94,
+   "s21_db": -0.0258,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 40.36
+  },
+  "Net-(U26-OUTN)": {
+   "length_mm": 1.942,
+   "loss_db": 0.0505,
+   "rl_db": 12.94,
+   "s21_db": -0.2848,
+   "z_max_ohm": 28.86,
+   "z_min_ohm": 28.83
+  },
+  "Net-(U26-OUTP)": {
+   "length_mm": 1.59,
+   "loss_db": 0.0419,
+   "rl_db": 14.5,
+   "s21_db": -0.2051,
+   "z_max_ohm": 28.86,
+   "z_min_ohm": 28.83
+  },
+  "Net-(U27-OUTN)": {
+   "length_mm": 1.483,
+   "loss_db": 0.0387,
+   "rl_db": 15.07,
+   "s21_db": -0.182,
+   "z_max_ohm": 28.86,
+   "z_min_ohm": 28.83
+  },
+  "Net-(U27-OUTP)": {
+   "length_mm": 1.818,
+   "loss_db": 0.0452,
+   "rl_db": 13.49,
+   "s21_db": -0.2513,
+   "z_max_ohm": 28.86,
+   "z_min_ohm": 28.86
+  },
+  "Net-(U28-OUTN)": {
+   "length_mm": 1.805,
+   "loss_db": 0.0478,
+   "rl_db": 14.53,
+   "s21_db": -0.2103,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 28.86
+  },
+  "Net-(U28-OUTP)": {
+   "length_mm": 1.769,
+   "loss_db": 0.0461,
+   "rl_db": 14.17,
+   "s21_db": -0.2222,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 28.86
+  },
+  "Net-(U29-LOIN)": {
+   "length_mm": 2.187,
+   "loss_db": 0.0592,
+   "rl_db": 12.02,
+   "s21_db": -0.3497,
+   "z_max_ohm": 38.49,
+   "z_min_ohm": 27.78
+  },
+  "Net-(U29-LOIP)": {
+   "length_mm": 2.144,
+   "loss_db": 0.0581,
+   "rl_db": 12.16,
+   "s21_db": -0.3396,
+   "z_max_ohm": 28.86,
+   "z_min_ohm": 28.86
+  },
+  "Net-(U29-RF1+)": {
+   "length_mm": 4.674,
+   "loss_db": 0.1265,
+   "rl_db": 7.29,
+   "s21_db": -1.0425,
+   "z_max_ohm": 28.86,
+   "z_min_ohm": 28.86
+  },
+  "Net-(U29-RF1-)": {
+   "length_mm": 4.612,
+   "loss_db": 0.1249,
+   "rl_db": 7.35,
+   "s21_db": -1.0271,
+   "z_max_ohm": 28.86,
+   "z_min_ohm": 28.86
+  },
+  "Net-(U29-RF2+)": {
+   "length_mm": 4.34,
+   "loss_db": 0.1154,
+   "rl_db": 7.8,
+   "s21_db": -0.9212,
+   "z_max_ohm": 32.06,
+   "z_min_ohm": 28.86
+  },
+  "Net-(U29-RF2-)": {
+   "length_mm": 4.619,
+   "loss_db": 0.1233,
+   "rl_db": 7.47,
+   "s21_db": -0.9983,
+   "z_max_ohm": 32.21,
+   "z_min_ohm": 28.86
+  },
+  "Net-(U3-Pad2)": {
+   "length_mm": 1.084,
+   "loss_db": 0.0298,
+   "rl_db": 37.28,
+   "s21_db": -0.0307,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 40.36
+  },
+  "Net-(U9-RFIN)": {
+   "length_mm": 1.252,
+   "loss_db": 0.0343,
+   "rl_db": 36.51,
+   "s21_db": -0.0353,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 40.36
+  },
+  "Net-(U9-RFOUT)": {
+   "length_mm": 2.498,
+   "loss_db": 0.0686,
+   "rl_db": 30.96,
+   "s21_db": -0.0722,
+   "z_max_ohm": 47.14,
+   "z_min_ohm": 40.36
+  }
+ },
+ "rx": {
+  "rx1": {
+   "f_ghz": [
+    5.4,
+    5.45,
+    5.5,
+    5.55,
+    5.6,
+    5.65,
+    5.7,
+    5.75,
+    5.8,
+    5.85,
+    5.9,
+    5.95,
+    6.0
+   ],
+   "gain_high_db": [
+    27.477,
+    27.489,
+    27.5,
+    27.46,
+    27.344,
+    27.313,
+    27.397,
+    27.417,
+    27.414,
+    27.301,
+    27.229,
+    27.116,
+    26.984
+   ],
+   "gain_leg50_db": [
+    23.114,
+    23.222,
+    23.329,
+    23.406,
+    23.386,
+    23.443,
+    23.5,
+    23.47,
+    23.427,
+    23.297,
+    23.209,
+    23.095,
+    22.972
+   ],
+   "gain_low_db": [
+    17.024,
+    17.061,
+    17.109,
+    17.176,
+    17.188,
+    17.277,
+    17.364,
+    17.379,
+    17.407,
+    17.39,
+    17.33,
+    17.267,
+    17.192
+   ],
+   "gain_typ_db": [
+    23.628,
+    23.603,
+    23.581,
+    23.515,
+    23.382,
+    23.333,
+    23.282,
+    23.183,
+    23.075,
+    22.931,
+    22.819,
+    22.729,
+    22.633
+   ],
+   "input_loss_db": [
+    0.141,
+    0.141,
+    0.141,
+    0.141,
+    0.141,
+    0.141,
+    0.141,
+    0.141,
+    0.141,
+    0.142,
+    0.142,
+    0.142,
+    0.142
+   ],
+   "rl_in_typ_db": [
+    15.01,
+    14.929,
+    14.913,
+    14.948,
+    14.959,
+    14.918,
+    14.904,
+    14.951,
+    15.057,
+    15.143,
+    15.182,
+    15.213,
+    15.273
+   ],
+   "rl_in_worst_db": [
+    3.513,
+    3.552,
+    3.594,
+    3.655,
+    3.751,
+    3.867,
+    3.933,
+    3.959,
+    4.017,
+    4.111,
+    4.19,
+    4.209,
+    4.219
+   ]
+  },
+  "rx2": {
+   "f_ghz": [
+    5.4,
+    5.45,
+    5.5,
+    5.55,
+    5.6,
+    5.65,
+    5.7,
+    5.75,
+    5.8,
+    5.85,
+    5.9,
+    5.95,
+    6.0
+   ],
+   "gain_high_db": [
+    27.436,
+    27.44,
+    27.444,
+    27.402,
+    27.282,
+    27.247,
+    27.302,
+    27.296,
+    27.271,
+    27.134,
+    27.04,
+    26.904,
+    26.755
+   ],
+   "gain_leg50_db": [
+    22.891,
+    22.999,
+    23.105,
+    23.18,
+    23.155,
+    23.205,
+    23.254,
+    23.214,
+    23.159,
+    23.016,
+    22.914,
+    22.786,
+    22.651
+   ],
+   "gain_low_db": [
+    16.969,
+    16.999,
+    17.043,
+    17.108,
+    17.113,
+    17.191,
+    17.268,
+    17.273,
+    17.294,
+    17.27,
+    17.275,
+    17.213,
+    17.138
+   ],
+   "gain_typ_db": [
+    23.399,
+    23.376,
+    23.355,
+    23.29,
+    23.159,
+    23.112,
+    23.063,
+    22.965,
+    22.859,
+    22.715,
+    22.604,
+    22.515,
+    22.419
+   ],
+   "input_loss_db": [
+    0.144,
+    0.144,
+    0.144,
+    0.144,
+    0.144,
+    0.145,
+    0.145,
+    0.145,
+    0.145,
+    0.145,
+    0.145,
+    0.145,
+    0.145
+   ],
+   "rl_in_typ_db": [
+    11.297,
+    11.196,
+    11.136,
+    11.107,
+    11.064,
+    10.992,
+    10.936,
+    10.917,
+    10.933,
+    10.94,
+    10.921,
+    10.896,
+    10.888
+   ],
+   "rl_in_worst_db": [
+    3.644,
+    3.594,
+    3.55,
+    3.507,
+    3.487,
+    3.456,
+    3.431,
+    3.428,
+    3.457,
+    3.513,
+    3.572,
+    3.619,
+    3.671
+   ]
+  }
+ },
+ "star_5p8": {
+  "hi": {
+   "esl_nh": 0.5,
+   "s11_db": -11.61,
+   "s21_db": -6.362
+  },
+  "lo": {
+   "esl_nh": 0.0,
+   "s11_db": -49.15,
+   "s21_db": -6.051
+  },
+  "typ": {
+   "esl_nh": 0.3,
+   "s11_db": -15.85,
+   "s21_db": -6.165
+  }
+ },
+ "summary": {
+  "lo_high_max_dbm": 11.689,
+  "lo_leg50_5p8_dbm": -3.26,
+  "lo_low_local_min_dbm": -23.497,
+  "lo_low_min_dbm": -22.772,
+  "lo_open_max_delta_db": 7.863,
+  "lo_open_min_dbm": -12.347,
+  "lo_open_min_delta_db": -9.129,
+  "lo_typ_5p8_dbm": -3.714,
+  "lo_typ_max_dbm": -2.002,
+  "lo_typ_min_dbm": -3.714,
+  "lo_vswr2_swing_db": 2.614,
+  "pa_in_high_dbm": 1.619,
+  "pa_in_typ_5p8_dbm": -7.047,
+  "pa_out_section_loss_5p8_db": 0.509,
+  "pll_high_max_dbm": -1.372,
+  "pll_low_local_min_dbm": -8.869,
+  "pll_low_min_dbm": -8.77,
+  "pll_typ_5p8_dbm": -3.292,
+  "rx1_gain_high_max_db": 27.5,
+  "rx1_gain_leg50_5p8_db": 23.427,
+  "rx1_gain_low_min_db": 17.024,
+  "rx1_gain_ripple_typ_db": 0.995,
+  "rx1_gain_typ_5p8_db": 23.075,
+  "rx1_input_loss_max_db": 0.142,
+  "rx1_rl_in_typ_min_db": 14.904,
+  "rx1_rl_in_worst_db": 3.513,
+  "rx2_gain_high_max_db": 27.444,
+  "rx2_gain_leg50_5p8_db": 23.159,
+  "rx2_gain_low_min_db": 16.969,
+  "rx2_gain_ripple_typ_db": 0.98,
+  "rx2_gain_typ_5p8_db": 22.859,
+  "rx2_input_loss_max_db": 0.145,
+  "rx2_rl_in_typ_min_db": 10.888,
+  "rx2_rl_in_worst_db": 3.428,
+  "tx_low_local_min_dbm": 7.003,
+  "tx_low_min_dbm": 7.727,
+  "tx_table_gain_typ_5p8_dbm": 24.444,
+  "tx_typ_5p8_dbm": 23.384,
+  "tx_typ_min_dbm": 23.324,
+  "tx_typ_min_req_band_dbm": 23.324
+ },
+ "tx": {
+  "f_ghz": [
+   5.4,
+   5.45,
+   5.5,
+   5.55,
+   5.6,
+   5.65,
+   5.7,
+   5.75,
+   5.8,
+   5.85,
+   5.9,
+   5.95,
+   6.0
+  ],
+  "high": {
+   "lo_dbm": [
+    11.689,
+    11.432,
+    11.295,
+    11.191,
+    11.167,
+    10.749,
+    10.626,
+    10.379,
+    10.244,
+    10.157,
+    10.053,
+    10.246,
+    10.226
+   ],
+   "pll_dbm": [
+    -1.886,
+    -1.749,
+    -1.593,
+    -1.484,
+    -1.372,
+    -1.479,
+    -1.533,
+    -1.661,
+    -1.782,
+    -1.922,
+    -2.103,
+    -2.144,
+    -2.207
+   ],
+   "tx_dbm": [
+    37.956,
+    37.704,
+    37.616,
+    37.503,
+    37.506,
+    37.109,
+    36.987,
+    36.736,
+    36.609,
+    36.564,
+    36.459,
+    36.655,
+    36.668
+   ]
+  },
+  "leg50": {
+   "lo_dbm": [
+    -1.928,
+    -2.326,
+    -2.615,
+    -2.837,
+    -3.015,
+    -3.22,
+    -3.237,
+    -3.282,
+    -3.26,
+    -3.158,
+    -3.018,
+    -2.796,
+    -2.758
+   ]
+  },
+  "lo_vs_load": {
+   "lo_matched_dbm": [
+    -2.002,
+    -2.479,
+    -2.83,
+    -3.114,
+    -3.339,
+    -3.592,
+    -3.644,
+    -3.713,
+    -3.714,
+    -3.613,
+    -3.489,
+    -3.266,
+    -3.218
+   ],
+   "open_max_dbm": [
+    0.312,
+    0.887,
+    1.29,
+    1.973,
+    2.142,
+    2.453,
+    2.787,
+    3.166,
+    3.546,
+    3.966,
+    4.058,
+    4.597,
+    4.603
+   ],
+   "open_min_dbm": [
+    -5.406,
+    -6.743,
+    -7.784,
+    -8.779,
+    -9.417,
+    -10.172,
+    -10.673,
+    -11.301,
+    -11.644,
+    -11.868,
+    -11.918,
+    -12.095,
+    -12.347
+   ],
+   "tx_vswr2_max_dbm": [
+    24.951,
+    24.681,
+    24.481,
+    24.376,
+    24.234,
+    24.093,
+    24.128,
+    24.138,
+    24.232,
+    24.413,
+    24.567,
+    24.807,
+    24.879
+   ],
+   "tx_vswr2_min_dbm": [
+    23.417,
+    22.844,
+    22.49,
+    22.134,
+    21.967,
+    21.74,
+    21.722,
+    21.664,
+    21.699,
+    21.868,
+    22.048,
+    22.313,
+    22.436
+   ],
+   "vswr2_max_dbm": [
+    -1.202,
+    -1.381,
+    -1.514,
+    -1.549,
+    -1.652,
+    -1.719,
+    -1.666,
+    -1.58,
+    -1.473,
+    -1.272,
+    -1.119,
+    -0.794,
+    -0.717
+   ],
+   "vswr2_min_dbm": [
+    -2.913,
+    -3.653,
+    -4.217,
+    -4.733,
+    -5.093,
+    -5.508,
+    -5.672,
+    -5.915,
+    -6.014,
+    -6.007,
+    -5.944,
+    -5.832,
+    -5.832
+   ]
+  },
+  "low": {
+   "lo_dbm": [
+    -20.538,
+    -21.153,
+    -21.648,
+    -22.058,
+    -22.401,
+    -22.661,
+    -22.739,
+    -22.772,
+    -22.738,
+    -22.58,
+    -22.381,
+    -22.138,
+    -22.069
+   ],
+   "pll_dbm": [
+    -8.434,
+    -8.429,
+    -8.431,
+    -8.439,
+    -8.461,
+    -8.523,
+    -8.56,
+    -8.627,
+    -8.672,
+    -8.729,
+    -8.769,
+    -8.77,
+    -8.76
+   ],
+   "tx_dbm": [
+    9.4,
+    8.859,
+    8.463,
+    8.129,
+    7.888,
+    7.727,
+    7.74,
+    7.779,
+    7.902,
+    8.157,
+    8.42,
+    8.714,
+    8.849
+   ]
+  },
+  "low_local": {
+   "lo_dbm": [
+    -21.262,
+    -21.878,
+    -22.372,
+    -22.782,
+    -23.125,
+    -23.385,
+    -23.463,
+    -23.497,
+    -23.464,
+    -23.306,
+    -23.108,
+    -22.865,
+    -22.796
+   ],
+   "pll_dbm": [
+    -8.535,
+    -8.53,
+    -8.532,
+    -8.539,
+    -8.562,
+    -8.623,
+    -8.661,
+    -8.728,
+    -8.772,
+    -8.829,
+    -8.868,
+    -8.869,
+    -8.859
+   ],
+   "tx_dbm": [
+    8.676,
+    8.135,
+    7.739,
+    7.405,
+    7.165,
+    7.003,
+    7.016,
+    7.054,
+    7.177,
+    7.431,
+    7.693,
+    7.988,
+    8.122
+   ]
+  },
+  "pa": {
+   "in_typ_dbm": [],
+   "out_section_loss_db": [
+    0.5,
+    0.501,
+    0.503,
+    0.504,
+    0.505,
+    0.506,
+    0.507,
+    0.508,
+    0.509,
+    0.51,
+    0.511,
+    0.512,
+    0.512
+   ],
+   "out_typ_dbm": [
+    25.161,
+    24.726,
+    24.442,
+    24.197,
+    24.042,
+    23.854,
+    23.859,
+    23.832,
+    23.893,
+    24.07,
+    24.238,
+    24.494,
+    24.595
+   ]
+  },
+  "typ": {
+   "lo_dbm": [
+    -2.002,
+    -2.479,
+    -2.83,
+    -3.114,
+    -3.339,
+    -3.592,
+    -3.644,
+    -3.713,
+    -3.714,
+    -3.613,
+    -3.489,
+    -3.266,
+    -3.218
+   ],
+   "pll_dbm": [
+    -3.148,
+    -3.105,
+    -3.074,
+    -3.05,
+    -3.049,
+    -3.118,
+    -3.157,
+    -3.232,
+    -3.292,
+    -3.367,
+    -3.437,
+    -3.441,
+    -3.442
+   ],
+   "tx_dbm": [
+    24.661,
+    24.225,
+    23.939,
+    23.694,
+    23.537,
+    23.348,
+    23.352,
+    23.324,
+    23.384,
+    23.56,
+    23.727,
+    23.982,
+    24.083
+   ]
+  }
+ },
+ "what": "full-chain S-parameter cascade of the 2-RX RF chain, 5.4 to 6.0 GHz (ana-03 audit survey)"
+}
