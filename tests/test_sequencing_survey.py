@@ -230,3 +230,176 @@ def test_one_u21_start_up_model_across_31_and_32():
     cir = (SEQ / "sim" / "tps_u21.cir").read_text().splitlines()
     assert any(ln.split()[:3] == ["C309", "out", "fb"] for ln in cir)
     assert any(ln.split()[:3] == ["R306", "out", "fb"] for ln in cir)
+
+
+# ================================================================================ the 2026-12-13 audit of the evidence cards (A1 to A7)
+def _cov_rows():
+    import yaml
+    return {r["id"]: r for r in yaml.safe_load((SEQ / "coverage.yaml").read_text())["rows"]}
+
+
+def _runs():
+    return json.loads((SEQ / "sim" / "survey_runs.json").read_text())["cases"]
+
+
+def test_a1_order_table_is_the_2rx_survey_not_the_1rx_sequence_csv():
+    """A1: the order card reads sim/survey.json#orders (the 2-RX, from the survey runs), not sequence.csv (the 1-RX order map
+    with the AD9237 and R993, kept only as the record of analysis/15). The FPGA rules are DS181 p.8's order, worked here from
+    the stored 90 % times and falls; the pin rules are the survey rows' own numbers, so their verdicts follow the rows."""
+    import yaml
+    cards = yaml.safe_load((SEQ / "cards.yaml").read_text())
+    text = (SEQ / "cards.yaml").read_text()
+    assert "sequence.csv" not in text and "fixes.csv" not in text and "sequence.py" not in text
+    card = next(c for c in cards["cards"] if c["id"] == "order_requirements")
+    assert card["visual"]["data"] == "sim/survey.json#orders"
+    fresh = yaml.safe_load((SEQ / "freshness.yaml").read_text())
+    assert "sequence.csv" not in fresh["data"] and "fixes.csv" not in fresh["data"]
+    orders = {o["id"]: o for o in SV["orders"]}
+    assert not any("AD9237" in o["requirement"] or "R993" in o["enforced_by"] for o in orders.values())
+    cases = [m for m in _runs().values() if not m.get("u21_body") and m["temp_case"] != "local_worst"]
+    up = [m["rails"]["1V8"]["t90_nom_ms"] - m["rails"]["1V0"]["t90_nom_ms"] for m in cases if not m["wall"]]
+    assert orders["on_1v0_1v8"]["margin_worst"] == pytest.approx(min(up), abs=1e-9) and min(up) > 0
+    dn = [m["rails"]["1V0"]["fall_10_ms"] - m["rails"]["1V8"]["fall_10_ms"] for m in cases]
+    assert orders["off_1v8_1v0"]["margin_worst"] == pytest.approx(min(dn), abs=1e-9)
+    assert orders["off_1v8_1v0"]["n_wrong"] == sum(1 for x in dn if x < 0)
+    for o in orders.values():                          # every rule has a margin and a verdict of the margin's sign
+        assert o["margin_worst"] is not None and o["verdict"]
+        if o["direction"] == "pins":
+            assert (o["margin_worst"] >= 0) == (o["verdict"] == "inside"), o["id"]
+            assert o["row"] in _cov_rows()
+    assert orders["ltc_ovdd"]["margin_worst"] == pytest.approx(0.3 - ROWS["d3v3d_over_3v0"]["worst"], abs=1e-12)
+    assert orders["adf_io"]["margin_worst"] == pytest.approx(0.3 - ROWS["d3v3d_over_3v3a_down"]["worst"], abs=1e-12)
+
+
+def test_a2_u51_hand_value_is_the_record_and_the_tree_is_truncated():
+    """A2: the tree's 1V8 at the removal (150 ms) is still rising (U23 starts after U50's delay; tau = R45 C97, 25 ms), so its
+    value there is a truncated transient. Its extrapolated asymptote is the hand value (VADJ (1 + R45/R46) + IADJ R45, the
+    number of record) less the model's reference scale (the enable switch, 1 ohm into 1 kohm: VREF x 1000 / 1001) and loop
+    error (the 1V8 load over gm 1000 A/V, times the divider gain), worked here."""
+    r = ROWS["u51_release"]
+    t = r["tree"]
+    assert t["case"] == ROWS["final_1v8"]["worst_case"] and t["v_at_removal"] == ROWS["final_1v8"]["worst"]
+    assert t["slope_end_mv_per_ms"] > 0.1 and ROWS["final_1v8"]["truncated"]
+    assert t["v_at_removal"] < r["lim"] < r["worst"]               # the truncated value would read as a failure; the record passes
+    dt = 117.6 - 25.0
+    r1 = 49.9e3 * 0.99 * (1 - 100e-6 * dt)
+    r2 = 18.7e3 * 1.01 * (1 + 100e-6 * dt)
+    ref = 0.5 * 0.98 * (1 + r1 / r2)
+    hand = ref - 100e-9 * r1
+    assert r["worst"] == pytest.approx(hand, abs=2e-4)
+    load = json.loads((SEQ / "sim" / "survey_runs.json").read_text())["loads_a"]["1V8"]
+    model = -(ref / 1001.0) - load / 1000.0 * (1 + r1 / r2)
+    assert t["asymptote_minus_hand_mv"] * 1e-3 == pytest.approx(model, abs=2e-4)
+    # the IADJ statement: the headline already takes 100 nA lowering 1V8; IADJ = 0 is the larger margin
+    facts = json.loads((SEQ / "sim" / "facts.json").read_text())
+    assert facts["u51_iadj_shift_mv"]["value"] == pytest.approx(r["margin_no_iadj_mv"] - r["margin_mv"], abs=1e-9)
+    assert facts["u51_iadj_shift_mv"]["value"] == pytest.approx(100e-9 * r1 * 1e3, rel=0.01)
+    text = (SEQ / "cards.yaml").read_text()
+    assert "(it is already in the headline)" not in text and "u51_margin_local_typ_no_iadj_mv" in text
+    reg = (ROOT / "analysis" / "30_requirements" / "findings_register.yaml").read_text()
+    assert "%.3f V" % t["v_at_removal"] in reg and "%.3f V" % t["v_asymptote"] in reg
+
+
+def test_a3_u50_release_level_and_lowest_1v0_by_hand():
+    """A3: U50 (TPS3808G09) releases at most at VIT x (1 + 1.5 %) x (1 + VHYS max 2.5 %) (ti-tps3808 p.3, p.6), not x 1.015
+    twice; the limit is timing.py's, not typed. The lowest 1V0 is analysis 31's U17 set point at its lowest (VFB and the
+    divider varied), not the tree's 1.000 V, where U17 sits at its nominal set point in every run."""
+    r = ROWS["u50_release"]
+    assert r["lim"] == pytest.approx(0.84 * 1.015 * 1.025, abs=1e-9)
+    row = _cov_rows()["u50_release"]
+    assert row["limit"].get("data") == "sim/survey.json#rows.u50_release.lim" and "value" not in row["limit"]
+    b = json.loads((ROOT / "analysis" / "31_power" / "sim" / "bucks.json").read_text())
+    assert r["worst"] == b["rails"]["1V0"]["by_case"]["local_typ"]["vout_min_v"]
+    vfb = b["lmr"]["vfb"]
+    assert vfb["min"] == pytest.approx(0.6 * 0.985, abs=1e-9)
+    assert r["worst"] < 1.008 * vfb["min"] / vfb["typ"] < r["tree_final_v"]       # below the VFB end alone: the divider too
+    assert r["worst"] > r["lim"]
+
+
+def test_a4_every_corner_comes_from_the_data():
+    """A4: a row's corner is the words of its worst case's tag (survey.corner_words), read from sim/survey.json; the rows
+    that keep typed words are the datasheet rows, the Figure 20 agreement, and rows with no worst."""
+    import subprocess
+    import sys
+    # survey.py's words in a fresh interpreter: other tests import other folders' limits.py and survey.py under the same names
+    def corner_words(tag):
+        return subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, %r); import survey; print(survey.corner_words(%r))"
+                               % (str(SEQ), tag)], capture_output=True, text=True, check=True).stdout.strip()
+    typed, seen = set(), {}
+    for rid, r in _cov_rows().items():
+        res = r.get("result") or {}
+        c = res.get("corner")
+        if res.get("worst") is None:
+            continue
+        if not isinstance(c, dict):
+            typed.add(rid)
+            continue
+        key = c["data"].split("#", 1)[1].rsplit(".", 1)[0]
+        node = SV
+        for k in key.split("."):
+            node = node[k] if k in node else node[k.replace("_corner", "")]
+        if isinstance(node, dict) and node.get("worst_case") and not node.get("corner", "").startswith("every case"):
+            tag = node["worst_case"]
+            if tag not in seen:
+                seen[tag] = corner_words(tag)
+            assert seen[tag] in node.get("corner", ""), rid
+    assert typed == {"u21_softstart", "u29_enbl", "i_mix_enbl"}, typed
+    assert "U18 slow" in ROWS["over_12v"]["corner"] and "U18 fast" not in ROWS["over_12v"]["corner"]
+    assert "regulators slow" in ROWS["d5v_over_10v_up"]["corner"]
+
+
+def test_a5_usb_parts_is_the_usb_back_power_current():
+    """A5: row usb_parts reads the USB back-power current (VBUS 5.25 V through R82 4.7k into 3V3D at 0 V), not an LTC2292
+    figure."""
+    row = _cov_rows()["usb_parts"]
+    assert row["result"]["worst"]["data"] == "sim/survey.json#rows.usb_backpower.worst" and row["unit"] == "mA"
+    facts = json.loads((SEQ / "sim" / "facts.json").read_text())
+    assert ROWS["usb_backpower"]["worst"] == facts["usb_i_ma"]["value"] == pytest.approx(5.25 / 4.7e3 * 1e3, rel=1e-6)
+
+
+def test_a6_case_sets_are_labelled():
+    """A6: powerup.py, options.py and port.py take the dividers at the local-worst temperature (startup.HEADLINE_CASE); the
+    survey rows are judged on the local typical board. Each run's data says so, and the hand values exist on both boards."""
+    inp = json.loads((SEQ / "sim" / "startup_inputs.json").read_text())
+    opt = json.loads((SEQ / "sim" / "options.json").read_text())
+    facts = json.loads((SEQ / "sim" / "facts.json").read_text())
+    assert opt["case_set"] == inp["headline_case"] == "local_worst"
+    for k in ("opt_c97_ramp_1v8_hi_ms", "ramp_1v8_none_hi_ms", "margin_ramp_1v8_none_ms", "hand_base_u23_t90_slow_ms"):
+        assert "local_worst" in facts[k]["source"], k
+    assert facts["hand_base_u23_t90_slow_ms"]["value"] == pytest.approx(facts["u23_t90_local_worst_slow_ms"]["value"], abs=1e-9)
+    assert facts["hand_base_u23_t90_slow_local_typ_ms"]["value"] == pytest.approx(facts["u23_t90_local_typ_slow_ms"]["value"],
+                                                                                  abs=1e-9)
+    # the C97 option by hand on the row's board, inside 50 ms, and the simulated range bounds it
+    assert facts["hand_c97_u23_t90_slow_local_typ_ms"]["value"] < facts["hand_c97_u23_t90_slow_ms"]["value"] < 50.0
+    reg = (ROOT / "analysis" / "30_requirements" / "findings_register.yaml").read_text()
+    assert "local-worst temperature" in reg.split("  - id: P4")[0].split("  - id: P3")[1]
+
+
+def test_a7_stored_traces_are_the_rows_worst_cases_and_resolve_the_feature():
+    """A7: for every survey key a row reads, the trace of its worst case (and typical), with the measured values beside the
+    samples; the samples pass through each measured point, and the 0.143 ms 3V3D ramp is sampled by the simulator's own
+    points. DS181 Table 7 reads 'from GND to 90 % of VCCAUX' (the nominal supply), as survey.py does: the card says so."""
+    import numpy as np
+    T = json.loads((SEQ / "sim" / "survey_traces.json").read_text())
+    for rid, key in T["rows"].items():
+        base, sub = (key[:-5], "fast") if key.endswith(".fast") else (key, None)
+        row = ROWS[base][sub] if sub else ROWS[base]
+        tr = T["traces"][key]["cases"]
+        assert tr["worst"]["case"] == row["worst_case"], rid
+    for key in ("t7_1v8", "t7_3v3d.fast"):
+        base, sub = (key[:-5], "fast") if key.endswith(".fast") else (key, None)
+        row = ROWS[base][sub] if sub else ROWS[base]
+        c = T["traces"][key]["cases"]["worst"]
+        m = c["measured"]
+        assert m["ramp_01_90_nom_ms"] == pytest.approx(row["worst"], abs=1e-9)
+        t, v = np.array(c["t_ms"]), np.array(c[c["nodes"][0]])
+        assert np.interp(m["t90_nom_ms"], t, v) == pytest.approx(0.9 * m["nominal_v"], abs=1e-4)
+        assert np.interp(m["t01_ms"], t, v) == pytest.approx(0.01 * m["nominal_v"], abs=5e-4)   # 0.5 mV: float32 samples
+    c = T["traces"]["t7_3v3d.fast"]["cases"]["worst"]
+    t = np.array(c["t_ms"])
+    assert c["sampling"].startswith("simulator points") and ((t >= c["measured"]["t01_ms"]) & (t <= c["measured"]["t90_nom_ms"])).sum() >= 5
+    c = T["traces"]["d3v3d_over_3v3a_down"]["cases"]["worst"]
+    d = np.array(c[c["nodes"][0]]) - np.array(c[c["nodes"][1]])
+    assert d.max() == pytest.approx(c["measured"]["max_v"], abs=1e-4) == pytest.approx(ROWS["d3v3d_over_3v3a_down"]["worst"], abs=1e-4)
+    assert c["case"] == "typ_if0_nosink"
+    assert "of its own final value" not in (SEQ / "cards.yaml").read_text()

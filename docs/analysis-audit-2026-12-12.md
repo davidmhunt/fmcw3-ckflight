@@ -133,6 +133,16 @@ hand; before, without C309, 7.36 ms; `test_one_u21_start_up_model_across_31_and_
   (an assumed body diode), beside the model of record with none;
 - the ADF4158 MUXOUT power-on state is a placeholder of the corner table (no register default on the sheet), judged high.
 
+2026-12-13, evidence-card audit of 32 (A1 to A7): the order table is now the 2-RX one from the survey runs
+(`sim/survey.json#orders`; the 1-RX `sequence.csv` and `fixes.csv` are no longer read by any card or listed as data); U51:
+the hand value 1.7432 V is the number of record, and the tree's 1.7318 V at 150 ms is a truncated transient (asymptote
+1.7411 V, 2.1 mV below hand: the model's reference scale and loop error); U50: release limit 0.8653 -> 0.8739 V
+(VIT x 1.015 x VHYS max 1.025, computed in `timing.py`), lowest 1V0 1.000 -> 0.9777 V (analysis 31's lowest U17 set point at the
+local typical temperature), margin 0.135 -> 0.104 V, still Meets; usb_parts: 2.33 V (an LTC2292 figure) -> 1.12 mA of USB
+back-power, still Information; every corner text comes from the worst case's tag; the case sets are labelled in each
+fact's source; `sim/survey_traces.json` stores the worst and typical traces of 33 waveform keys with their measured values.
+Status counts unchanged (Gap 18, Marginal 3, Meets 25, Information 5, Not checked yet 2).
+
 31 should adopt the same two start-up models (README "Reads from other analyses"). The survey flags the following; five new
 findings record them (P37 to P41) and P3 and P26 are restated with ambient, local typical and local worst side by side:
 - the ADF4158's logic inputs and REFIN 1.06 V over AVDD at removal (P37), its VP 0.64 V below AVDD with a wall-switched
