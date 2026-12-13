@@ -1,0 +1,347 @@
+"""ana-01 audit (survey, stage 1): the numbers of every row of coverage.yaml, in one file (sim/survey.json).
+
+The survey of the power analysis (the rule "Survey first, then deep dives" of docs/goals/analysis.md) judges every converter,
+regulator, inductor, bead, capacitor group, divider, enable network, protection part, connector and every rail at every load.
+Each row of coverage.yaml points at `sim/survey.json#rows.<id>.<field>`; this script fills those fields from the committed
+results of the folder, so a row's number has one source:
+
+  simulated / behavioural rows   sim/survey_ltspice.json (survey_circuits.py, survey_ltspice.py: the LTspice circuits)
+  calculated rows                sim/rail_voltage.json (the voltage at every supply pin against its recommended range),
+                                 sim/bucks.json (on-time, peak current), sim/regulators.json (input headroom),
+                                 sim/thermal.json (junction temperatures), temperature_audit.csv (ratings, dissipation)
+  the corner table               CORNERS below: every worst-case factor and placeholder of the survey, with its range and
+                                 source (the corner table of the goal rule); written to sim/survey.json#corners
+
+Headroom of a linear regulator, the one number this file computes itself: the lowest input against the highest output plus
+the dropout at the regulator's maximum load, the dropout taken as a resistance Ron = VDROP(max) / IOUT(max) (the pass device
+in its resistive region; regulators.py applies the 2 A figure at every load, a bound). The step circuits of survey_ltspice.py
+model the same Ron and show the output at the lowest input.
+
+Run: ./run python3 analysis/31_power/survey.py [--check]      (writes sim/survey.json; --check compares and writes nothing)
+     ./run python3 analysis/31_power/survey.py --thermal-note  the board rise with a film coefficient that depends on
+                                                               temperature (notes only: the thermal model is unchanged)
+"""
+from __future__ import annotations
+
+import csv
+import json
+import math
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT / "tools"))
+SIM = HERE / "sim"
+OUT = SIM / "survey.json"
+
+CASE = "local_worst"        # the headline case of rail_voltage.py and bucks.py (worst with the worst board's local temperature)
+PM_RULE_DEG = 45.0          # design rule for the phase margin of a loop (not a sheet figure)
+
+
+def j(name):
+    return json.loads((SIM / name).read_text())
+
+
+def corners():
+    """Every worst-case factor and placeholder of the survey: (parameter, range, source, used in)."""
+    import survey_circuits as S  # noqa: PLC0415
+    return [
+        dict(parameter="12 V input", range="11.4 to 12.6 V (12 V +-5 %)", source="bucks.VIN_MIN/VIN_MAX (limits.yaml)",
+             used_in="buck loops (worst at 11.4 V), on-time (12.6 V), hot plug (12.6 V)"),
+        dict(parameter="LMR51420 switching frequency", range="0.95 to 1.25 MHz", source="ti-lmr51420-datasheet p5",
+             used_in="buck loops, on-time (P1)"),
+        dict(parameter="Buck inductor", range="33 uH +-20 % (26.4 to 39.6 uH)", source="coilank-aps-series-datasheet p2",
+             used_in="buck loops (worst at 39.6 uH: the current loop weakest)"),
+        dict(parameter="Buck output capacitance", range="derated sum of the net's capacitors: min (parts with a DC-bias curve "
+                                                         "only, hot, low tolerance) / typ / max", source="bucks.json output_ripple",
+             used_in="buck loops and load steps (worst at the minimum)"),
+        dict(parameter="LMR51420 slope ramp (placeholder)", range="KS 0.5 / 0.75 / 1.0 of the steepest table down-slope",
+             source="assumed (survey_circuits.ASSUMED_LMR); not in the sheet", used_in="buck loops (worst at 1.0)"),
+        dict(parameter="LMR51420 network (fitted)", range="Ro 463 k, Rc, Cc from Figure 9-6; reading error +-20 mV, +-15 us, "
+                                                          "DC shift +-7 mV", source="ti-lmr51420-datasheet p20 (FIG96)",
+             used_in="buck loops and load steps; the same network assumed for the 1.1 MHz part"),
+        dict(parameter="Capacitor ESR (per part)", range="3 / 5 / 10 mohm, plus 0 / 2 / 5 mohm plane (placeholder)",
+             source="regulators.json mlcc_esr_ohm; plane assumed", used_in="LDO loops (LD39200 worst at the low end), buck loops"),
+        dict(parameter="LD39200 Figure 20 test condition (placeholder)", range="3.3 V with CBYP, 100 mA, A0 60 dB",
+             source="assumed (survey_circuits.ASSUMED_LD); the sheet states none", used_in="LD39200 loops"),
+        dict(parameter="LP5907 / TPS7A4901 phase margin at the least COUT (placeholder)", range="30 / 45 / 60 deg",
+             source="assumed (survey_circuits.PM_AT_CMIN)", used_in="LP5907 and TPS7A4901 loops"),
+        dict(parameter="LDO dropout", range="Ron = VDROP max / IOUT max (LD39200 0.125, LP5907 1.0, TPS7A4901 4.0 ohm); typical "
+                                            "half to two thirds", source="st-ld39200-datasheet p6, ti-lp5907-datasheet p5, "
+                                                                         "ti-tps7a49-datasheet p6", used_in="headroom rows"),
+        dict(parameter="Regulator loads", range="typical and maximum per rail (QPA9501 at its 22 dBm floor: placeholder, P12)",
+             source="loads.json, regulators.json", used_in="loops, load steps, headroom"),
+        dict(parameter="12 V trace inductance (placeholder)", range="0 and %.1f nH/mm of the x-distance between converters"
+                                                               % S.TRACE_NH_PER_MM, source="assumed; part_positions.json",
+             used_in="12 V node ripple, hot plug"),
+        dict(parameter="Adapter cable (placeholder)", range="0.5 to 2 uH, 0.03 to 0.4 ohm", source="input12v.ASSUME (P22)",
+             used_in="hot plug"),
+        dict(parameter="Converter clock phase", range="in phase / a third of a period apart (free-running)",
+             source="assumed: the three converters are not synchronised", used_in="12 V node ripple"),
+        dict(parameter="Local temperature", range="typical and worst board (local_temperature.csv), dividers clamped at 155 C",
+             source="temperature_audit.py (unchanged)", used_in="rail voltages at the pins, on-time"),
+        dict(parameter="Film coefficient (placeholder of the thermal model)", range="10 W/m2K (7 to 15)",
+             source="plate_physics.py (unchanged; see runs/ana-01-audit/notes.md for h(T))", used_in="junction temperatures"),
+    ]
+
+
+def rail_rows():
+    """{ref: worst supply-pin row} and {rail: worst row}: margin to the recommended range at the headline case, as a fraction
+    of the range's width."""
+    rv = j("rail_voltage.json")
+    per_ref, per_rail = {}, {}
+    for r in rv["rows"]:
+        c, t = r["cases"][CASE], r["cases"]["typ"]
+        lo, hi = r["rec"]["min"], r["rec"]["max"]
+        m_lo, m_hi = c["min"] - lo, hi - c["max"]
+        side = "lo" if m_lo < m_hi else "hi"
+        worst = c["min"] if side == "lo" else c["max"]
+        typ = t["min"] if side == "lo" else t["max"]
+        rec = dict(ref=r["ref"], rail=r["rail"], what=r["what"], typ=typ, worst=worst, lo=lo, hi=hi, abs_max=r["abs"]["max"],
+                   margin=min(m_lo, m_hi), margin_rel=min(m_lo, m_hi) / max(hi - lo, 1e-9), side=side, verdict=r["headline"])
+        for key, store in ((r["ref"], per_ref), (r["rail"], per_rail)):
+            if key not in store or rec["margin_rel"] < store[key]["margin_rel"]:
+                store[key] = rec
+    return per_ref, per_rail
+
+
+def headroom():
+    """Per LDO: lowest input, highest output, maximum load, Ron (max, typ) and the margin."""
+    import datasheet as DS  # noqa: PLC0415
+    regs = j("regulators.json")["regulators"]
+    ron = {"LD39200": (DS.LD_VDO["max"] / DS.LD_IOUT_MAX, DS.LD_VDO["typ"] / DS.LD_IOUT_MAX),
+           "LP5907": (DS.LP_VDO_MAX / DS.LP_IOUT_MAX, 0.5 * DS.LP_VDO_MAX / DS.LP_IOUT_MAX),
+           "TPS7A49": (DS.TPS_VDO["max"] / DS.TPS_IOUT_MAX, DS.TPS_VDO["typ"] / DS.TPS_IOUT_MAX)}
+    fam = {"U20": "LP5907", "U39": "LP5907", "U21": "TPS7A49"}
+    out = {}
+    for ref, r in regs.items():
+        f = fam.get(ref, "LD39200")
+        need_w = r["vout_v"]["max"] + r["load"]["max_a"] * ron[f][0]
+        need_t = r["vout_v"]["typ"] + r["load"]["typ_a"] * ron[f][1]
+        old = r["headroom"]["cases"][CASE]["margin_v"] if CASE in r["headroom"]["cases"] else None
+        out[ref] = dict(family=f, vin_min=r["vin_v"]["min"], vin_typ=r["vin_v"]["typ"], need_worst=need_w, need_typ=need_t,
+                        margin_worst=r["vin_v"]["min"] - need_w, margin_typ=r["vin_v"]["typ"] - need_t, ron=ron[f],
+                        imax=r["load"]["max_a"], old_margin_v=old)
+    return out
+
+
+def audit_lines():
+    rows = list(csv.DictReader((HERE / "temperature_audit.csv").open()))
+    by = {}
+    for r in rows:
+        for ref in r["line_refs"].split(";"):
+            by[ref] = r
+    return by
+
+
+def _f(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return None
+
+
+def ridley_pm(p, comp):
+    """Phase margin by Ridley's simplified peak-current-mode model (one power pole and the sampling double pole): the model
+    form beside the averaged model of survey_circuits.py. Their difference is the buck loop rows' uncertainty: with mc about
+    4 (33 uH) the simplified model's single pole flatters the margin."""
+    import cmath  # noqa: PLC0415
+    ts, d = 1 / p["fsw"], p["vo"] / p["vin"]
+    mc = 1 + p["ks"] * p["se_ref"] / ((p["vin"] - p["vo"]) / p["l"])
+    r, c = p["rload"], p["cout"]
+    wp = 1 / (c * r) + ts / (p["l"] * c) * (mc * (1 - d) - 0.5)
+    wn, q = math.pi / ts, 1 / (math.pi * (mc * (1 - d) - 0.5))
+    k = (r / comp["ri"]) / (1 + r * ts / p["l"] * (mc * (1 - d) - 0.5))
+    beta = p["rfbb"] / (p["rfbt"] + p["rfbb"])
+
+    def t(f):
+        s = 2j * math.pi * f
+        zc = 1 / (1 / comp["ro"] + 1 / (comp["rc"] + 1 / (s * comp["cc"])) + s * comp["cp"])
+        return comp["gm"] * beta * zc * k * (1 + s * c * p["esr"]) / (1 + s / wp) / (1 + s / (wn * q) + (s / wn) ** 2)
+
+    f = 10.0
+    while f < 5e6:
+        if abs(t(f)) < 1:
+            ph = math.degrees(cmath.phase(t(f)))
+            return 180 + ph if ph <= 0 else ph - 180
+        f *= 1.01
+    return None
+
+
+def build():
+    import survey_circuits as S  # noqa: PLC0415
+    lt = j("survey_ltspice.json")["circuits"]
+    rows = {}
+    per_ref, per_rail = rail_rows()
+    hr = headroom()
+    au = audit_lines()
+    bucks = j("bucks.json")["rails"]
+    th = j("thermal.json")["cases"]
+
+    def put(rid, **kw):
+        rows[rid] = {k: (round(v, 6) if isinstance(v, float) else v) for k, v in kw.items()}
+
+    # bucks: loop, on-time, start-up peak, inductor peak, output transient
+    board = lt["sv_board_12v"]["meas"]
+    for ref, b in S.BUCKS.items():
+        tag, rk, low = ref[1:], b["rail"], ref.lower()
+        loop = lt["sv_buck_%s_loop" % low]
+        rid = ridley_pm(loop["cases"][0], j("survey_fit.json")["buck"]["comp"])
+        put(low + "_loop", typ=loop["pm_typ_deg"], worst=loop["pm_worst_deg"], lim=PM_RULE_DEG,
+            fc_typ_hz=loop["steps"][0]["fc_hz"], analytic_agreement_deg=loop["agreement_pm_deg"],
+            ridley_pm_typ_deg=rid, unc=rid - loop["pm_typ_deg"])
+        bc = bucks[rk]["by_case"]
+        put(low + "_ontime", typ=bc["typ"]["t_on_typ_s"] * 1e9, worst=bc[CASE]["t_on_worst_s"] * 1e9, lim=70.0)
+        vo = per_rail[rk]
+        put(low + "_startup", typ=board["vmax_o%s" % tag][0], worst=max(board["vmax_o%s" % tag]),
+            lim=vo["hi"], t90_ms=board["t90_o%s" % tag][0] * 1e3,
+            ipk_startup_a=max(board["ipk_%s" % tag]))
+        put(b["l"].lower() + "_peak", typ=bc["typ"]["peak_typ_a"], worst=bc[CASE]["peak_max_a"], lim=3.53,
+            startup_peak_sim_a=max(board["ipk_%s" % tag]))
+        st = lt["sv_buck_%s_step" % low]["steps"]
+        rip = board["rip_o%s" % tag]
+        dev_t = st[0]["dev1_abs_mv"] + rip[0] * 1e3 / 2
+        dev_w = max(s["dev1_abs_mv"] for s in st) + max(rip) * 1e3 / 2
+        if rk == "1V0":
+            lim = (vo["worst"] - vo["lo"]) * 1e3 if vo["side"] == "lo" else (vo["hi"] - vo["worst"]) * 1e3
+            limtxt = "the band left between the DC worst case and the VCCINT range"
+        elif rk == "3V8":
+            lim = min(h["margin_worst"] for k, h in hr.items() if k in ("U20", "U23", "U24", "U25", "U39")) * 1e3
+            limtxt = "the least LDO headroom on 3V8"
+        else:
+            lim = hr["U22"]["margin_worst"] * 1e3
+            limtxt = "U22's headroom"
+        put("caps_" + rk.lower(), typ=dev_t, worst=dev_w, lim=lim, lim_text=limtxt, ripple_pp_mv=[x * 1e3 for x in rip],
+            step_dev_mv=[s["dev1_abs_mv"] for s in st], inductor_ripple_a=board["ripi_%s" % tag])
+        put("net_" + rk.lower(), typ=vo["typ"], worst=vo["worst"], lo=vo["lo"], hi=vo["hi"], pin=vo["ref"] + " " + vo["what"])
+    # 12 V input
+    hp = lt["sv_hotplug_fb11"]["meas"]
+    put("con2", typ=hp["vpk_con"][4], worst=max(hp["vpk_con"]), lim=24.0)
+    put("fb11", typ=hp["ipk"][4], worst=max(hp["ipk"]), lim=4.0)
+    put("c12", typ=max(hp["vpk_con"][4], hp["vpk_n12"][4]), worst=max(max(hp["vpk_con"]), max(hp["vpk_n12"])), lim=25.0,
+        n12_central=hp["vpk_n12"][4], n21_central=hp["vpk_n21"][4])
+    rip_nodes = {n: board["rip_%s" % n] for n in ("n12", "n17", "n18", "n19", "n21", "con")}
+    put("ripple_12v", typ=rip_nodes["n12"][0] * 1e3, worst=max(max(v) for k, v in rip_nodes.items() if k != "con") * 1e3,
+        nodes_mv={k: [x * 1e3 for x in v] for k, v in rip_nodes.items()},
+        irms_a={r: board["irms_%s" % r.lower()] for r in ("C64", "C70", "C71", "C60", "C61", "C62", "C89")})
+    put("net_jack", typ=rip_nodes["con"][0] * 1e3, worst=max(rip_nodes["con"]) * 1e3)
+    # linear regulators: loop, headroom, load step, DC at loads
+    for ref, spec in S.LDOS.items():
+        low = ref.lower()
+        loop = lt["sv_ldo_%s_loop" % low]
+        pms = [s["pm_deg"] for s in loop["steps"]]
+        cases = loop.get("cases", [])
+        typ_i = next((i for i, c in enumerate(cases) if c.get("ckey") == "typ" and c.get("load") == "typ"), 0)
+        put(low + "_loop", typ=pms[typ_i], worst=min(p for p in pms if p is not None), lim=PM_RULE_DEG,
+            analytic_agreement_deg=loop["agreement_pm_deg"], by_case=[dict(c=c.get("ckey"), load=c.get("load"), pm=p)
+                                                                      for c, p in zip(cases, pms)])
+        h = hr[ref]
+        put(low + "_headroom", typ=h["vin_typ"], worst=h["vin_min"], lim=h["need_worst"], margin_mv=h["margin_worst"] * 1e3,
+            old_margin_mv=(h["old_margin_v"] * 1e3 if h["old_margin_v"] is not None else None), ron=h["ron"][0])
+        st = lt["sv_ldo_%s_step" % low]["steps"]
+        put(low + "_step", typ=st[0]["dv_step"] * 1e3, worst=max(s["dv_step"] for s in st) * 1e3,
+            v_out_min_input=st[-1]["v_final_max_load"], v_out_typ=st[0]["v_dc_typ_load"])
+    # loads: every supply pin (rail_voltage.py), worst pin per part
+    for ref, r in per_ref.items():
+        put("pin_" + ref.lower(), typ=r["typ"], worst=r["worst"], lo=r["lo"], hi=r["hi"], pin=r["rail"] + " " + r["what"],
+            verdict=r["verdict"])
+    for rail, r in per_rail.items():
+        put("rail_" + rail.lower().replace(" ", "_"), typ=r["typ"], worst=r["worst"], lo=r["lo"], hi=r["hi"],
+            pin=r["ref"] + " " + r["what"])
+    # thermal junctions at the required 70 C ambient
+    for ref in ("U30", "U14", "U8"):
+        put("tj_" + ref.lower(), typ=th["typ"]["by_ambient"]["required"][ref]["tj_c"],
+            worst=th["worst"]["by_ambient"]["required"][ref]["tj_c"], lim=j("thermal.json")["parts"][ref]["tj_limit"][0])
+    # ratings from the temperature audit
+    for ref in ("R24", "R25", "R27"):
+        a = au[ref]
+        put("led_" + ref.lower(), typ=_f(a["p_applied_w"]), worst=_f(a["p_applied_w"]), lim=_f(a["p_rated_70c_w"]))
+    a = au["CON1"]
+    put("con1_temp", typ=_f(a["t_local_typ_max_c"]), worst=_f(a["t_local_max_c"]), lim=_f(a["rated_max_c"]))
+    a = au["FB1"]
+    put("beads_current", typ=_f(a["i_applied_a"]), worst=_f(a["i_applied_a"]), lim=_f(a["i_rated_local_worst_a"]) or _f(a["i_rated_70c_a"]))
+    # capacitor ratings against the rail's highest voltage (every group)
+    put("caps_ratings", groups=cap_ratings(au))
+    return dict(source="analysis/31_power/survey.py (ana-01 audit, survey stage 1)", case=CASE, pm_rule_deg=PM_RULE_DEG,
+                corners=corners(), headroom=hr, rows=rows)
+
+
+def cap_ratings(au):
+    """Lowest rated voltage on each rail against the rail's highest steady voltage (rail_voltage.py)."""
+    import netlist  # noqa: PLC0415
+    n = netlist.read()
+    rv = j("rail_voltage.json")
+    vmax = {}
+    for r in rv["rows"]:
+        vmax[r["rail"]] = max(vmax.get(r["rail"], 0.0), r["cases"][CASE]["max"])
+    out = {}
+    for net in ("/1V0", "/3V8", "/power/5V6", "/3V0", "/10V", "/5V", "/1V8", "/3V3A", "/3V3D", "/mixer/5VF", "/fpga/adc/3V0"):
+        caps = sorted({r for r, _ in n.nets[net] if r.startswith("C") and n.comps[r]["value"] != "DNP"})
+        rated = [(c, _f(au[c]["v_rated_v"])) for c in caps if c in au and _f(au[c]["v_rated_v"])]
+        if not rated:
+            continue
+        c, v = min(rated, key=lambda x: x[1])
+        rail = {"/power/5V6": "5V6", "/fpga/adc/3V0": "ADC 3V0", "/mixer/5VF": "5V"}.get(net, net.strip("/"))
+        out[net] = dict(lowest=c, rated_v=v, rail_max_v=vmax.get(rail), ratio=(v / vmax[rail]) if vmax.get(rail) else None)
+    return out
+
+
+def thermal_note():
+    """Board rise with h(T) = natural convection (horizontal plate, both faces) + radiation, iterated, beside the fixed 10."""
+    t = j("thermal.json")
+    area = t["inputs"]["board_area_mm2"] * 1e-6
+    lx, ly = [x * 1e-3 for x in t["inputs"]["board_bbox_mm"]]
+    sig, eps = 5.670e-8, 0.9
+    out = {}
+    for case in ("typ", "worst"):
+        p = t["cases"][case]["board_total_w"]
+        for amb in (25.0, 70.0):
+            ta = amb + 273.15
+            dT = p / (10.0 * 2 * area)
+            for _ in range(60):
+                ts = ta + dT
+                tf = (ts + ta) / 2
+                k, nu, pr = 0.0263 * (tf / 300) ** 0.8, 1.6e-5 * (tf / 300) ** 1.7, 0.71
+                lc = area / (2 * (lx + ly))
+                ra = 9.81 * (1 / tf) * dT * lc ** 3 / (nu * nu / pr)
+                h_top = 0.54 * ra ** 0.25 * k / lc if ra < 1e7 else 0.15 * ra ** (1 / 3) * k / lc
+                h_bot = 0.27 * ra ** 0.25 * k / lc
+                lv = ly
+                rav = 9.81 * (1 / tf) * dT * lv ** 3 / (nu * nu / pr)
+                h_vert = (0.825 + 0.387 * rav ** (1 / 6) / (1 + (0.492 / pr) ** (9 / 16)) ** (8 / 27)) ** 2 * k / lv
+                h_rad = eps * sig * (ts ** 2 + ta ** 2) * (ts + ta)
+                h_h = (h_top + h_bot) / 2 + h_rad
+                h_v = h_vert + h_rad
+                new = p / (h_h * 2 * area)
+                if abs(new - dT) < 0.01:
+                    break
+                dT = 0.5 * dT + 0.5 * new
+            dTv = p / (h_v * 2 * area)
+            out["%s_%dC" % (case, amb)] = dict(p_w=p, rise_fixed_h10_c=p / (10.0 * 2 * area), rise_horizontal_c=dT,
+                                               h_horizontal=h_h, h_radiation=h_rad, rise_vertical_c=dTv, h_vertical=h_v)
+    return out
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if "-h" in argv or "--help" in argv:
+        print(__doc__)
+        return 0
+    if "--thermal-note" in argv:
+        print(json.dumps(thermal_note(), indent=1))
+        return 0
+    data = build()
+    text = json.dumps(data, indent=1, sort_keys=True) + "\n"
+    if "--check" in argv:
+        same = OUT.exists() and OUT.read_text() == text
+        print("survey: check " + ("ok" if same else "differs from sim/survey.json"))
+        return 0 if same else 1
+    OUT.write_text(text)
+    print("wrote", OUT.relative_to(ROOT), "-", len(data["rows"]), "rows")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

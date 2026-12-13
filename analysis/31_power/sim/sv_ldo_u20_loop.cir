@@ -1,0 +1,26 @@
+* ana-01 audit: U20 (/3V0) loop gain, behavioural LP5907 with the board's output network: capacitance and ESR corners at typical and maximum load
+* behavioural LP5907 (survey_circuits.py docstring); loop gain T = -V(out)/V(fbx)
+* -- U20: input, pass device (transconductance, dropout resistance Ron, limit), output capacitance (the net's parts, derated, ESR), load
+V1 vin 0 {vinp}
+Bpass vin out I=max(0,min(min(gp*V(g),(V(vin)-V(out))/ron),ilim))
+Cout out 0 {coutp} Rser={esrp}
+Rload out 0 {rldp}
+Vinj fbx out 0 AC 1
+Rdt20 fbx adj 150000
+Rdb20 adj 0 100000
+* -- error amplifier (gain gma Rea, pole Rea Cea), gate pole (Rg Cg), reference
+Vref ref 0 1.2
+Bea 0 ea I=gma*(V(ref)-V(adj))
+Rea ea 0 {rea}
+Cea ea 0 {cea}
+Bg gi 0 V=V(ea)
+Rg gi g 1k
+Cg g 0 {cg}
+.step param case 1 10 1
+.param vinp=3.80856
+.param coutp=table(case,1,5.42079e-06,2,5.42079e-06,3,7.37e-06,4,7.37e-06,5,9.68079e-06,6,9.68079e-06,7,1.76002e-05,8,1.76002e-05,9,1e-05,10,1e-05)
+.param esrp=table(case,1,0.015,2,0.015,3,0.007,4,0.007,5,0.003,6,0.003,7,0.007,8,0.007,9,0.007,10,0.007)
+.param rldp=table(case,1,18.3374,2,15,3,18.3374,4,15,5,18.3374,6,15,7,18.3374,8,15,9,18.3374,10,15)
+.param gma=0.001 rea=15562.5 cea=1.02268e-17 cg=1.1245e-10 gp=1 ron=1 ilim=0.375
+.ac dec 40 10 30Meg
+.end

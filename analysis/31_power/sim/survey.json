@@ -1,0 +1,1351 @@
+{
+ "case": "local_worst",
+ "corners": [
+  {
+   "parameter": "12 V input",
+   "range": "11.4 to 12.6 V (12 V +-5 %)",
+   "source": "bucks.VIN_MIN/VIN_MAX (limits.yaml)",
+   "used_in": "buck loops (worst at 11.4 V), on-time (12.6 V), hot plug (12.6 V)"
+  },
+  {
+   "parameter": "LMR51420 switching frequency",
+   "range": "0.95 to 1.25 MHz",
+   "source": "ti-lmr51420-datasheet p5",
+   "used_in": "buck loops, on-time (P1)"
+  },
+  {
+   "parameter": "Buck inductor",
+   "range": "33 uH +-20 % (26.4 to 39.6 uH)",
+   "source": "coilank-aps-series-datasheet p2",
+   "used_in": "buck loops (worst at 39.6 uH: the current loop weakest)"
+  },
+  {
+   "parameter": "Buck output capacitance",
+   "range": "derated sum of the net's capacitors: min (parts with a DC-bias curve only, hot, low tolerance) / typ / max",
+   "source": "bucks.json output_ripple",
+   "used_in": "buck loops and load steps (worst at the minimum)"
+  },
+  {
+   "parameter": "LMR51420 slope ramp (placeholder)",
+   "range": "KS 0.5 / 0.75 / 1.0 of the steepest table down-slope",
+   "source": "assumed (survey_circuits.ASSUMED_LMR); not in the sheet",
+   "used_in": "buck loops (worst at 1.0)"
+  },
+  {
+   "parameter": "LMR51420 network (fitted)",
+   "range": "Ro 463 k, Rc, Cc from Figure 9-6; reading error +-20 mV, +-15 us, DC shift +-7 mV",
+   "source": "ti-lmr51420-datasheet p20 (FIG96)",
+   "used_in": "buck loops and load steps; the same network assumed for the 1.1 MHz part"
+  },
+  {
+   "parameter": "Capacitor ESR (per part)",
+   "range": "3 / 5 / 10 mohm, plus 0 / 2 / 5 mohm plane (placeholder)",
+   "source": "regulators.json mlcc_esr_ohm; plane assumed",
+   "used_in": "LDO loops (LD39200 worst at the low end), buck loops"
+  },
+  {
+   "parameter": "LD39200 Figure 20 test condition (placeholder)",
+   "range": "3.3 V with CBYP, 100 mA, A0 60 dB",
+   "source": "assumed (survey_circuits.ASSUMED_LD); the sheet states none",
+   "used_in": "LD39200 loops"
+  },
+  {
+   "parameter": "LP5907 / TPS7A4901 phase margin at the least COUT (placeholder)",
+   "range": "30 / 45 / 60 deg",
+   "source": "assumed (survey_circuits.PM_AT_CMIN)",
+   "used_in": "LP5907 and TPS7A4901 loops"
+  },
+  {
+   "parameter": "LDO dropout",
+   "range": "Ron = VDROP max / IOUT max (LD39200 0.125, LP5907 1.0, TPS7A4901 4.0 ohm); typical half to two thirds",
+   "source": "st-ld39200-datasheet p6, ti-lp5907-datasheet p5, ti-tps7a49-datasheet p6",
+   "used_in": "headroom rows"
+  },
+  {
+   "parameter": "Regulator loads",
+   "range": "typical and maximum per rail (QPA9501 at its 22 dBm floor: placeholder, P12)",
+   "source": "loads.json, regulators.json",
+   "used_in": "loops, load steps, headroom"
+  },
+  {
+   "parameter": "12 V trace inductance (placeholder)",
+   "range": "0 and 0.7 nH/mm of the x-distance between converters",
+   "source": "assumed; part_positions.json",
+   "used_in": "12 V node ripple, hot plug"
+  },
+  {
+   "parameter": "Adapter cable (placeholder)",
+   "range": "0.5 to 2 uH, 0.03 to 0.4 ohm",
+   "source": "input12v.ASSUME (P22)",
+   "used_in": "hot plug"
+  },
+  {
+   "parameter": "Converter clock phase",
+   "range": "in phase / a third of a period apart (free-running)",
+   "source": "assumed: the three converters are not synchronised",
+   "used_in": "12 V node ripple"
+  },
+  {
+   "parameter": "Local temperature",
+   "range": "typical and worst board (local_temperature.csv), dividers clamped at 155 C",
+   "source": "temperature_audit.py (unchanged)",
+   "used_in": "rail voltages at the pins, on-time"
+  },
+  {
+   "parameter": "Film coefficient (placeholder of the thermal model)",
+   "range": "10 W/m2K (7 to 15)",
+   "source": "plate_physics.py (unchanged; see runs/ana-01-audit/notes.md for h(T))",
+   "used_in": "junction temperatures"
+  }
+ ],
+ "headroom": {
+  "U20": {
+   "family": "LP5907",
+   "imax": 0.2,
+   "margin_typ": 0.7267561497326205,
+   "margin_worst": 0.3490799408998835,
+   "need_typ": 3.0818,
+   "need_worst": 3.2600000000000002,
+   "old_margin_v": 0.29907994089988366,
+   "ron": [
+    1.0,
+    0.5
+   ],
+   "vin_min": 3.6090799408998837,
+   "vin_typ": 3.8085561497326204
+  },
+  "U21": {
+   "family": "TPS7A49",
+   "imax": 0.002359,
+   "margin_typ": 1.9238170199999995,
+   "margin_worst": 0.5996790453486227,
+   "need_typ": 10.07618298,
+   "need_worst": 10.777948954651375,
+   "old_margin_v": 0.009115045348623618,
+   "ron": [
+    4.0,
+    2.22
+   ],
+   "vin_min": 11.377627999999998,
+   "vin_typ": 12.0
+  },
+  "U22": {
+   "family": "LD39200",
+   "imax": 0.95775,
+   "margin_typ": 0.5500331250000006,
+   "margin_worst": -0.1436793993484109,
+   "need_typ": 5.049966875,
+   "need_worst": 5.437642174549874,
+   "old_margin_v": -0.27396064934841124,
+   "ron": [
+    0.125,
+    0.0675
+   ],
+   "vin_min": 5.2939627752014635,
+   "vin_typ": 5.6000000000000005
+  },
+  "U23": {
+   "family": "LD39200",
+   "imax": 0.288028,
+   "margin_typ": 1.9677822283021391,
+   "margin_worst": 1.632994900105773,
+   "need_typ": 1.8407739214304812,
+   "need_worst": 1.9760850407941106,
+   "old_margin_v": 1.4189984001057732,
+   "ron": [
+    0.125,
+    0.0675
+   ],
+   "vin_min": 3.6090799408998837,
+   "vin_typ": 3.8085561497326204
+  },
+  "U24": {
+   "family": "LD39200",
+   "imax": 0.049752000000000005,
+   "margin_typ": 0.4728095563992869,
+   "margin_worst": 0.0648961900462579,
+   "need_typ": 3.3357465933333335,
+   "need_worst": 3.544183750853626,
+   "old_margin_v": -0.1788848099537419,
+   "ron": [
+    0.125,
+    0.0675
+   ],
+   "vin_min": 3.6090799408998837,
+   "vin_typ": 3.8085561497326204
+  },
+  "U25": {
+   "family": "LD39200",
+   "imax": 0.538398,
+   "margin_typ": 0.5015394572326204,
+   "margin_worst": 0.17578019089988395,
+   "need_typ": 3.3070166925,
+   "need_worst": 3.4332997499999998,
+   "old_margin_v": -0.0069200591001159495,
+   "ron": [
+    0.125,
+    0.0675
+   ],
+   "vin_min": 3.6090799408998837,
+   "vin_typ": 3.8085561497326204
+  },
+  "U39": {
+   "family": "LP5907",
+   "imax": 0.095204,
+   "margin_typ": 0.7694541497326202,
+   "margin_worst": 0.4538759408998838,
+   "need_typ": 3.039102,
+   "need_worst": 3.155204,
+   "old_margin_v": 0.29907994089988366,
+   "ron": [
+    1.0,
+    0.5
+   ],
+   "vin_min": 3.6090799408998837,
+   "vin_typ": 3.8085561497326204
+  }
+ },
+ "pm_rule_deg": 45.0,
+ "rows": {
+  "beads_current": {
+   "lim": 1.5,
+   "typ": 0.3,
+   "worst": 0.3
+  },
+  "c12": {
+   "lim": 25.0,
+   "n12_central": 32.633492,
+   "n21_central": 33.422729,
+   "typ": 39.225433,
+   "worst": 47.230431
+  },
+  "caps_1v0": {
+   "inductor_ripple_a": [
+    0.0275789499283,
+    0.0275560617447,
+    0.0275655984879
+   ],
+   "lim": 7.120998,
+   "lim_text": "the band left between the DC worst case and the VCCINT range",
+   "ripple_pp_mv": [
+    0.06949901580809999,
+    0.06949901580809999,
+    0.0753402709961
+   ],
+   "step_dev_mv": [
+    33.82879638671875,
+    2909.694091796875
+   ],
+   "typ": 33.863546,
+   "worst": 2909.731762
+  },
+  "caps_3v8": {
+   "inductor_ripple_a": [
+    0.0725699961185,
+    0.0724445283413,
+    0.072523266077
+   ],
+   "lim": 64.89619,
+   "lim_text": "the least LDO headroom on 3V8",
+   "ripple_pp_mv": [
+    0.24437904357900003,
+    0.23078918457,
+    0.230073928833
+   ],
+   "step_dev_mv": [
+    164.26205444335938,
+    237.0960693359375
+   ],
+   "typ": 164.384244,
+   "worst": 237.218259
+  },
+  "caps_5v6": {
+   "inductor_ripple_a": [
+    0.0818966627121,
+    0.0819494128227,
+    0.0818562507629
+   ],
+   "lim": -143.679399,
+   "lim_text": "U22's headroom",
+   "ripple_pp_mv": [
+    0.470638275146,
+    0.495910644531,
+    0.458240509033
+   ],
+   "step_dev_mv": [
+    90.40498352050781,
+    260.53857421875
+   ],
+   "typ": 90.640303,
+   "worst": 260.78653
+  },
+  "caps_ratings": {
+   "groups": {
+    "/10V": {
+     "lowest": "C21",
+     "rail_max_v": 10.768512954651374,
+     "rated_v": 16.0,
+     "ratio": 1.4858133214288354
+    },
+    "/1V0": {
+     "lowest": "C181",
+     "rail_max_v": 1.042879001747655,
+     "rated_v": 10.0,
+     "ratio": 9.58884010824076
+    },
+    "/1V8": {
+     "lowest": "C182",
+     "rail_max_v": 1.9400815407941105,
+     "rated_v": 10.0,
+     "ratio": 5.154422527986539
+    },
+    "/3V0": {
+     "lowest": "C93",
+     "rail_max_v": 3.06,
+     "rated_v": 25.0,
+     "ratio": 8.169934640522875
+    },
+    "/3V3A": {
+     "lowest": "C99",
+     "rail_max_v": 3.5379647508536256,
+     "rated_v": 10.0,
+     "ratio": 2.826483784946484
+    },
+    "/3V3D": {
+     "lowest": "C170",
+     "rail_max_v": 3.3659999999999997,
+     "rated_v": 10.0,
+     "ratio": 2.9708853238265007
+    },
+    "/3V8": {
+     "lowest": "C248",
+     "rail_max_v": 4.019253064660105,
+     "rated_v": 25.0,
+     "ratio": 6.220061189930116
+    },
+    "/5V": {
+     "lowest": "C96",
+     "rail_max_v": 5.317923424549875,
+     "rated_v": 10.0,
+     "ratio": 1.8804332446450054
+    },
+    "/fpga/adc/3V0": {
+     "lowest": "C223",
+     "rail_max_v": 3.06,
+     "rated_v": 16.0,
+     "ratio": 5.228758169934641
+    },
+    "/mixer/5VF": {
+     "lowest": "C108",
+     "rail_max_v": 5.317923424549875,
+     "rated_v": 16.0,
+     "ratio": 3.008693191432009
+    },
+    "/power/5V6": {
+     "lowest": "C79",
+     "rail_max_v": 5.923522825129518,
+     "rated_v": 25.0,
+     "ratio": 4.220461495301721
+    }
+   }
+  },
+  "con1_temp": {
+   "lim": 85.0,
+   "typ": 147.7,
+   "worst": 218.2
+  },
+  "con2": {
+   "lim": 24.0,
+   "typ": 39.225433,
+   "worst": 47.230431
+  },
+  "fb11": {
+   "lim": 4.0,
+   "typ": 47.742588,
+   "worst": 73.930229
+  },
+  "l5_peak": {
+   "lim": 3.53,
+   "startup_peak_sim_a": 0.638042,
+   "typ": 0.375724,
+   "worst": 0.903074
+  },
+  "l6_peak": {
+   "lim": 3.53,
+   "startup_peak_sim_a": 0.708924,
+   "typ": 0.519389,
+   "worst": 1.238612
+  },
+  "l7_peak": {
+   "lim": 3.53,
+   "startup_peak_sim_a": 0.90516,
+   "typ": 0.785939,
+   "worst": 1.027174
+  },
+  "led_r24": {
+   "lim": 0.0625,
+   "typ": 0.11664,
+   "worst": 0.11664
+  },
+  "led_r25": {
+   "lim": 0.0625,
+   "typ": 0.11664,
+   "worst": 0.11664
+  },
+  "led_r27": {
+   "lim": 0.0625,
+   "typ": 0.11664,
+   "worst": 0.11664
+  },
+  "net_1v0": {
+   "hi": 1.05,
+   "lo": 0.95,
+   "pin": "U30 XC7A100T-1 VCCINT and VCCBRAM",
+   "typ": 1.008,
+   "worst": 1.042879
+  },
+  "net_3v8": {
+   "hi": 6.5,
+   "lo": 1.7,
+   "pin": "U50 TPS3808G09 VDD",
+   "typ": 3.808556,
+   "worst": 3.60908
+  },
+  "net_5v6": {
+   "hi": 6.0,
+   "lo": 1.25,
+   "pin": "U22 LD39200 IN",
+   "typ": 5.6,
+   "worst": 5.923523
+  },
+  "net_jack": {
+   "typ": 0.571251,
+   "worst": 0.718117
+  },
+  "pin_u1": {
+   "hi": 3.3,
+   "lo": 2.7,
+   "pin": "3V3A ADF4158 AVDD, DVDD, SDVDD",
+   "typ": 3.333333,
+   "verdict": "above the recommended maximum",
+   "worst": 3.537965
+  },
+  "pin_u10": {
+   "hi": 3.25,
+   "lo": 2.75,
+   "pin": "3V0 HMC431LP4 VCO Vcc",
+   "typ": 3.0,
+   "verdict": "inside",
+   "worst": 3.06
+  },
+  "pin_u11": {
+   "hi": 5.0,
+   "lo": 2.8,
+   "pin": "3V0 SKY65404-31 VCC",
+   "typ": 3.0,
+   "verdict": "inside",
+   "worst": 2.94
+  },
+  "pin_u13": {
+   "hi": 3.45,
+   "lo": 3.0,
+   "pin": "3V0 TRF37A73 VCC",
+   "typ": 3.0,
+   "verdict": "below the recommended minimum",
+   "worst": 2.94
+  },
+  "pin_u14": {
+   "hi": 5.5,
+   "lo": 3.15,
+   "pin": "5V QPA9501 PA VCC1 to VCC3",
+   "typ": 5.0,
+   "verdict": "inside",
+   "worst": 5.317923
+  },
+  "pin_u16": {
+   "hi": 5.0,
+   "lo": 2.8,
+   "pin": "3V0 SKY65404-31 VCC",
+   "typ": 3.0,
+   "verdict": "inside",
+   "worst": 2.94
+  },
+  "pin_u17": {
+   "hi": 36.0,
+   "lo": 4.5,
+   "pin": "12V LMR51420 VIN",
+   "typ": 12.0,
+   "verdict": "inside",
+   "worst": 11.377628
+  },
+  "pin_u18": {
+   "hi": 36.0,
+   "lo": 4.5,
+   "pin": "12V LMR51420 VIN",
+   "typ": 12.0,
+   "verdict": "inside",
+   "worst": 11.377628
+  },
+  "pin_u19": {
+   "hi": 36.0,
+   "lo": 4.5,
+   "pin": "12V LMR51420 VIN",
+   "typ": 12.0,
+   "verdict": "inside",
+   "worst": 11.377628
+  },
+  "pin_u20": {
+   "hi": 5.5,
+   "lo": 2.2,
+   "pin": "3V8 LP5907 IN",
+   "typ": 3.808556,
+   "verdict": "inside",
+   "worst": 3.60908
+  },
+  "pin_u21": {
+   "hi": 35.0,
+   "lo": 3.0,
+   "pin": "12V TPS7A4901 IN",
+   "typ": 12.0,
+   "verdict": "inside",
+   "worst": 11.377628
+  },
+  "pin_u22": {
+   "hi": 6.0,
+   "lo": 1.25,
+   "pin": "5V6 LD39200 IN",
+   "typ": 5.6,
+   "verdict": "inside",
+   "worst": 5.923523
+  },
+  "pin_u23": {
+   "hi": 6.0,
+   "lo": 1.25,
+   "pin": "3V8 LD39200 IN",
+   "typ": 3.808556,
+   "verdict": "inside",
+   "worst": 4.019253
+  },
+  "pin_u24": {
+   "hi": 6.0,
+   "lo": 1.25,
+   "pin": "3V8 LD39200 IN",
+   "typ": 3.808556,
+   "verdict": "inside",
+   "worst": 4.019253
+  },
+  "pin_u25": {
+   "hi": 6.0,
+   "lo": 1.25,
+   "pin": "3V8 LD39200 IN (3.3 V fixed)",
+   "typ": 3.808556,
+   "verdict": "inside",
+   "worst": 4.019253
+  },
+  "pin_u29": {
+   "hi": 5.25,
+   "lo": 4.75,
+   "pin": "5V ADL5802 mixer VPOS",
+   "typ": 5.0,
+   "verdict": "above the recommended maximum; below the recommended minimum",
+   "worst": 5.317923
+  },
+  "pin_u30": {
+   "hi": 1.89,
+   "lo": 1.71,
+   "pin": "1V8 XC7A100T VCCAUX and VCCADC",
+   "typ": 1.834225,
+   "verdict": "above the recommended maximum",
+   "worst": 1.940082
+  },
+  "pin_u32": {
+   "hi": 5.5,
+   "lo": 2.5,
+   "pin": "3V3D 93LC46B VCC",
+   "typ": 3.3,
+   "verdict": "inside",
+   "worst": 3.234
+  },
+  "pin_u33": {
+   "hi": 3.6,
+   "lo": 3.0,
+   "pin": "3V3D FT2232H VREGIN",
+   "typ": 3.3,
+   "verdict": "inside",
+   "worst": 3.234
+  },
+  "pin_u39": {
+   "hi": 5.5,
+   "lo": 2.2,
+   "pin": "3V8 LP5907 IN",
+   "typ": 3.808556,
+   "verdict": "inside",
+   "worst": 3.60908
+  },
+  "pin_u40": {
+   "hi": 3.6,
+   "lo": 2.7,
+   "pin": "3V3D W25Q128JV VCC",
+   "typ": 3.3,
+   "verdict": "inside",
+   "worst": 3.366
+  },
+  "pin_u45": {
+   "hi": 12.6,
+   "lo": 3.0,
+   "pin": "3V3A LT6232 V+",
+   "typ": 3.333333,
+   "verdict": "inside",
+   "worst": 3.14
+  },
+  "pin_u50": {
+   "hi": 6.5,
+   "lo": 0.0,
+   "pin": "1V0 TPS3808G09 SENSE (1V0 supervisor)",
+   "typ": 1.008,
+   "verdict": "inside",
+   "worst": 0.974548
+  },
+  "pin_u51": {
+   "hi": 6.5,
+   "lo": 0.0,
+   "pin": "1V8 TPS3808G18 SENSE (1V8 supervisor)",
+   "typ": 1.834225,
+   "verdict": "inside",
+   "worst": 1.733877
+  },
+  "pin_u6": {
+   "hi": 3.63,
+   "lo": 2.97,
+   "pin": "3V3D PL133-37 VDD",
+   "typ": 3.3,
+   "verdict": "inside",
+   "worst": 3.234
+  },
+  "pin_u7": {
+   "hi": 36.0,
+   "lo": 4.5,
+   "pin": "10V TLV172 V+",
+   "typ": 10.0725,
+   "verdict": "inside",
+   "worst": 9.416437
+  },
+  "pin_u8": {
+   "hi": 3.6,
+   "lo": 0.5,
+   "pin": "3V3D LTC2292 OVDD",
+   "typ": 3.3,
+   "verdict": "inside",
+   "worst": 3.366
+  },
+  "pin_u9": {
+   "hi": 3.45,
+   "lo": 3.0,
+   "pin": "3V0 TRF37A73 VCC",
+   "typ": 3.0,
+   "verdict": "below the recommended minimum",
+   "worst": 2.94
+  },
+  "pin_y2": {
+   "hi": 3.465,
+   "lo": 2.66,
+   "pin": "3V3D TG2520SMN 40 MHz TCXO Vcc",
+   "typ": 3.3,
+   "verdict": "inside",
+   "worst": 3.366
+  },
+  "rail_10v": {
+   "hi": 36.0,
+   "lo": 4.5,
+   "pin": "U7 TLV172 V+",
+   "typ": 10.0725,
+   "worst": 9.416437
+  },
+  "rail_12v": {
+   "hi": 36.0,
+   "lo": 4.5,
+   "pin": "U17 LMR51420 VIN",
+   "typ": 12.0,
+   "worst": 11.377628
+  },
+  "rail_1v0": {
+   "hi": 1.05,
+   "lo": 0.95,
+   "pin": "U30 XC7A100T-1 VCCINT and VCCBRAM",
+   "typ": 1.008,
+   "worst": 1.042879
+  },
+  "rail_1v8": {
+   "hi": 1.89,
+   "lo": 1.71,
+   "pin": "U30 XC7A100T VCCAUX and VCCADC",
+   "typ": 1.834225,
+   "worst": 1.940082
+  },
+  "rail_3v0": {
+   "hi": 3.45,
+   "lo": 3.0,
+   "pin": "U9 TRF37A73 VCC",
+   "typ": 3.0,
+   "worst": 2.94
+  },
+  "rail_3v3a": {
+   "hi": 3.3,
+   "lo": 2.7,
+   "pin": "U1 ADF4158 AVDD, DVDD, SDVDD",
+   "typ": 3.333333,
+   "worst": 3.537965
+  },
+  "rail_3v3d": {
+   "hi": 3.465,
+   "lo": 1.14,
+   "pin": "U30 XC7A100T VCCO (banks 0, 14, 15, 34, 35)",
+   "typ": 3.3,
+   "worst": 3.366
+  },
+  "rail_3v8": {
+   "hi": 6.5,
+   "lo": 1.7,
+   "pin": "U50 TPS3808G09 VDD",
+   "typ": 3.808556,
+   "worst": 3.60908
+  },
+  "rail_5v": {
+   "hi": 5.25,
+   "lo": 4.75,
+   "pin": "U29 ADL5802 mixer VPOS",
+   "typ": 5.0,
+   "worst": 5.317923
+  },
+  "rail_5v6": {
+   "hi": 6.0,
+   "lo": 1.25,
+   "pin": "U22 LD39200 IN",
+   "typ": 5.6,
+   "worst": 5.923523
+  },
+  "rail_adc_3v0": {
+   "hi": 3.4,
+   "lo": 2.7,
+   "pin": "U8 LTC2292 VDD",
+   "typ": 3.0,
+   "worst": 2.94
+  },
+  "ripple_12v": {
+   "irms_a": {
+    "C60": [
+     0.107529855269,
+     0.180566130732,
+     0.168327197082
+    ],
+    "C61": [
+     0.110021366829,
+     0.248245154871,
+     0.319957200541
+    ],
+    "C62": [
+     0.112637798076,
+     0.364792079825,
+     0.235081544913
+    ],
+    "C64": [
+     0.00233957579206,
+     0.00155285220931,
+     0.00285552630203
+    ],
+    "C70": [
+     0.106113191387,
+     0.0696587202358,
+     0.118962581634
+    ],
+    "C71": [
+     0.106113191387,
+     0.0696587202358,
+     0.118962581634
+    ],
+    "C89": [
+     0.0614942016898,
+     0.270518799139,
+     0.102949216328
+    ]
+   },
+   "nodes_mv": {
+    "con": [
+     0.5712509155269999,
+     0.395774841309,
+     0.7181167602540001
+    ],
+    "n12": [
+     25.077819824200002,
+     14.29271698,
+     25.679588317900002
+    ],
+    "n17": [
+     25.3582000732,
+     22.274017334,
+     22.7718353271
+    ],
+    "n18": [
+     25.782585144,
+     44.0397262573,
+     66.6055679321
+    ],
+    "n19": [
+     26.3481140137,
+     81.4943313599,
+     38.6123657227
+    ],
+    "n21": [
+     26.2718200684,
+     105.019569397,
+     40.562629699700004
+    ]
+   },
+   "typ": 25.07782,
+   "worst": 105.019569
+  },
+  "tj_u14": {
+   "lim": 170.0,
+   "typ": 210.7,
+   "worst": 339.9
+  },
+  "tj_u30": {
+   "lim": 100.0,
+   "typ": 148.8,
+   "worst": 234.2
+  },
+  "tj_u8": {
+   "lim": 125.0,
+   "typ": 146.2,
+   "worst": 210.7
+  },
+  "u17_loop": {
+   "analytic_agreement_deg": 0.008765,
+   "fc_typ_hz": 13152.43796,
+   "lim": 45.0,
+   "ridley_pm_typ_deg": 34.398417,
+   "typ": 21.716135,
+   "unc": 12.682282,
+   "worst": -37.901493
+  },
+  "u17_ontime": {
+   "lim": 70.0,
+   "typ": 76.363636,
+   "worst": 61.89279
+  },
+  "u17_startup": {
+   "ipk_startup_a": 0.638042,
+   "lim": 1.05,
+   "t90_ms": 0.902367,
+   "typ": 1.018162,
+   "worst": 1.018169
+  },
+  "u18_loop": {
+   "analytic_agreement_deg": 0.013034,
+   "fc_typ_hz": 12682.638924,
+   "lim": 45.0,
+   "ridley_pm_typ_deg": 34.676189,
+   "typ": 22.902988,
+   "unc": 11.773201,
+   "worst": 1.51964
+  },
+  "u18_ontime": {
+   "lim": 70.0,
+   "typ": 288.526981,
+   "worst": 229.164111
+  },
+  "u18_startup": {
+   "ipk_startup_a": 0.708924,
+   "lim": 6.5,
+   "t90_ms": 0.904335,
+   "typ": 3.831505,
+   "worst": 3.831505
+  },
+  "u19_loop": {
+   "analytic_agreement_deg": 0.01887,
+   "fc_typ_hz": 16772.203949,
+   "lim": 45.0,
+   "ridley_pm_typ_deg": 39.766209,
+   "typ": 24.916245,
+   "unc": 14.849964,
+   "worst": -0.22307
+  },
+  "u19_ontime": {
+   "lim": 70.0,
+   "typ": 424.242424,
+   "worst": 336.163279
+  },
+  "u19_startup": {
+   "ipk_startup_a": 0.90516,
+   "lim": 6.0,
+   "t90_ms": 0.905873,
+   "typ": 5.610954,
+   "worst": 5.610999
+  },
+  "u20_headroom": {
+   "lim": 3.26,
+   "margin_mv": 349.079941,
+   "old_margin_mv": 299.079941,
+   "ron": 1.0,
+   "typ": 3.808556,
+   "worst": 3.60908
+  },
+  "u20_loop": {
+   "analytic_agreement_deg": 0.000811,
+   "by_case": [
+    {
+     "c": "min",
+     "load": "typ",
+     "pm": 88.48921646372013
+    },
+    {
+     "c": "min",
+     "load": "max",
+     "pm": 88.60177112194602
+    },
+    {
+     "c": "typ",
+     "load": "typ",
+     "pm": 87.58425979421057
+    },
+    {
+     "c": "typ",
+     "load": "max",
+     "pm": 87.69665088519596
+    },
+    {
+     "c": "max",
+     "load": "typ",
+     "pm": 87.44431267125758
+    },
+    {
+     "c": "max",
+     "load": "max",
+     "pm": 87.55647700460179
+    },
+    {
+     "c": "typ+behind beads",
+     "load": "typ",
+     "pm": 90.71931437473098
+    },
+    {
+     "c": "typ+behind beads",
+     "load": "max",
+     "pm": 90.83095610665286
+    },
+    {
+     "c": "nominal (the plot's basis)",
+     "load": "typ",
+     "pm": 88.9962072239715
+    },
+    {
+     "c": "nominal (the plot's basis)",
+     "load": "max",
+     "pm": 89.1082386672991
+    }
+   ],
+   "lim": 45.0,
+   "typ": 87.58426,
+   "worst": 87.444313
+  },
+  "u20_step": {
+   "typ": 5.796432,
+   "v_out_min_input": 2.968149,
+   "v_out_typ": 2.973945,
+   "worst": 5.796432
+  },
+  "u21_headroom": {
+   "lim": 10.777949,
+   "margin_mv": 599.679045,
+   "old_margin_mv": 9.115045,
+   "ron": 4.0,
+   "typ": 12.0,
+   "worst": 11.377628
+  },
+  "u21_loop": {
+   "analytic_agreement_deg": 0.002383,
+   "by_case": [
+    {
+     "c": "min",
+     "load": "typ",
+     "pm": 46.27542188139361
+    },
+    {
+     "c": "min",
+     "load": "max",
+     "pm": 46.2768901448822
+    },
+    {
+     "c": "typ",
+     "load": "typ",
+     "pm": 54.60386776110714
+    },
+    {
+     "c": "typ",
+     "load": "max",
+     "pm": 54.60513255416103
+    },
+    {
+     "c": "max",
+     "load": "typ",
+     "pm": 61.58406427911156
+    },
+    {
+     "c": "max",
+     "load": "max",
+     "pm": 61.58521982809066
+    },
+    {
+     "c": "nominal (the plot's basis)",
+     "load": "typ",
+     "pm": 80.27145019588097
+    },
+    {
+     "c": "nominal (the plot's basis)",
+     "load": "max",
+     "pm": 80.27248182069083
+    }
+   ],
+   "lim": 45.0,
+   "typ": 54.603868,
+   "worst": 46.275422
+  },
+  "u21_step": {
+   "typ": 0.414848,
+   "v_out_min_input": 10.068408,
+   "v_out_typ": 10.068819,
+   "worst": 0.414848
+  },
+  "u22_headroom": {
+   "lim": 5.437642,
+   "margin_mv": -143.679399,
+   "old_margin_mv": -273.960649,
+   "ron": 0.125,
+   "typ": 5.6,
+   "worst": 5.293963
+  },
+  "u22_loop": {
+   "analytic_agreement_deg": 0.014754,
+   "by_case": [
+    {
+     "c": "min",
+     "load": "typ",
+     "pm": -3.959450297624926
+    },
+    {
+     "c": "min",
+     "load": "max",
+     "pm": -2.6457055140353987
+    },
+    {
+     "c": "typ",
+     "load": "typ",
+     "pm": -3.7419348824458893
+    },
+    {
+     "c": "typ",
+     "load": "max",
+     "pm": -2.652722850266173
+    },
+    {
+     "c": "max",
+     "load": "typ",
+     "pm": -3.4602469906290025
+    },
+    {
+     "c": "max",
+     "load": "max",
+     "pm": -2.540201603706862
+    },
+    {
+     "c": "typ+behind beads",
+     "load": "typ",
+     "pm": 0.3072312270934958
+    },
+    {
+     "c": "typ+behind beads",
+     "load": "max",
+     "pm": 0.7807073660295032
+    },
+    {
+     "c": "nominal (the plot's basis)",
+     "load": "typ",
+     "pm": -1.9139832255954161
+    },
+    {
+     "c": "nominal (the plot's basis)",
+     "load": "max",
+     "pm": -1.1497973131051822
+    }
+   ],
+   "lim": 45.0,
+   "typ": -3.741935,
+   "worst": -3.95945
+  },
+  "u22_step": {
+   "typ": 511.451721,
+   "v_out_min_input": 4.809941,
+   "v_out_typ": 4.9985,
+   "worst": 511.451721
+  },
+  "u23_headroom": {
+   "lim": 1.976085,
+   "margin_mv": 1632.9949,
+   "old_margin_mv": 1418.9984,
+   "ron": 0.125,
+   "typ": 3.808556,
+   "worst": 3.60908
+  },
+  "u23_loop": {
+   "analytic_agreement_deg": 0.00569,
+   "by_case": [
+    {
+     "c": "min",
+     "load": "typ",
+     "pm": 0.9238122574017495
+    },
+    {
+     "c": "min",
+     "load": "max",
+     "pm": 7.120608005747869
+    },
+    {
+     "c": "typ",
+     "load": "typ",
+     "pm": 1.0290751358537022
+    },
+    {
+     "c": "typ",
+     "load": "max",
+     "pm": 2.9699582460141016
+    },
+    {
+     "c": "max",
+     "load": "typ",
+     "pm": 0.6868952166597637
+    },
+    {
+     "c": "max",
+     "load": "max",
+     "pm": 2.356756205853401
+    },
+    {
+     "c": "nominal (the plot's basis)",
+     "load": "typ",
+     "pm": 1.0350673534849761
+    },
+    {
+     "c": "nominal (the plot's basis)",
+     "load": "max",
+     "pm": 2.9605269583684617
+    }
+   ],
+   "lim": 45.0,
+   "typ": 1.029075,
+   "worst": 0.686895
+  },
+  "u23_step": {
+   "typ": 61.687946,
+   "v_out_min_input": 1.789908,
+   "v_out_typ": 1.833674,
+   "worst": 61.687946
+  },
+  "u24_headroom": {
+   "lim": 3.544184,
+   "margin_mv": 64.89619,
+   "old_margin_mv": -178.88481,
+   "ron": 0.125,
+   "typ": 3.808556,
+   "worst": 3.60908
+  },
+  "u24_loop": {
+   "analytic_agreement_deg": 0.034649,
+   "by_case": [
+    {
+     "c": "min",
+     "load": "typ",
+     "pm": 0.25777333884369114
+    },
+    {
+     "c": "min",
+     "load": "max",
+     "pm": 0.7350750817075493
+    },
+    {
+     "c": "typ",
+     "load": "typ",
+     "pm": 0.29392015510055103
+    },
+    {
+     "c": "typ",
+     "load": "max",
+     "pm": 0.6852815471899305
+    },
+    {
+     "c": "max",
+     "load": "typ",
+     "pm": 0.338426639901229
+    },
+    {
+     "c": "max",
+     "load": "max",
+     "pm": 0.6757745741533654
+    },
+    {
+     "c": "nominal (the plot's basis)",
+     "load": "typ",
+     "pm": 0.5420991699802471
+    },
+    {
+     "c": "nominal (the plot's basis)",
+     "load": "max",
+     "pm": 0.8699956300353335
+    }
+   ],
+   "lim": 45.0,
+   "typ": 0.29392,
+   "worst": 0.257773
+  },
+  "u24_step": {
+   "typ": 22.879601,
+   "v_out_min_input": 3.339158,
+   "v_out_typ": 3.33233,
+   "worst": 22.879601
+  },
+  "u25_headroom": {
+   "lim": 3.4333,
+   "margin_mv": 175.780191,
+   "old_margin_mv": -6.920059,
+   "ron": 0.125,
+   "typ": 3.808556,
+   "worst": 3.60908
+  },
+  "u25_loop": {
+   "analytic_agreement_deg": 0.002062,
+   "by_case": [
+    {
+     "c": "min",
+     "load": "typ",
+     "pm": 4.358843702971399
+    },
+    {
+     "c": "min",
+     "load": "max",
+     "pm": 25.997214050141622
+    },
+    {
+     "c": "typ",
+     "load": "typ",
+     "pm": 1.9796964484496868
+    },
+    {
+     "c": "typ",
+     "load": "max",
+     "pm": 7.96080780610248
+    },
+    {
+     "c": "max",
+     "load": "typ",
+     "pm": 1.7781982772258118
+    },
+    {
+     "c": "max",
+     "load": "max",
+     "pm": 6.933213579827822
+    },
+    {
+     "c": "typ+behind beads",
+     "load": "typ",
+     "pm": 1.9691455140270477
+    },
+    {
+     "c": "typ+behind beads",
+     "load": "max",
+     "pm": 7.533397098334035
+    },
+    {
+     "c": "nominal (the plot's basis)",
+     "load": "typ",
+     "pm": 1.9748941151715371
+    },
+    {
+     "c": "nominal (the plot's basis)",
+     "load": "max",
+     "pm": 7.827865587144174
+    }
+   ],
+   "lim": 45.0,
+   "typ": 1.979696,
+   "worst": 1.778198
+  },
+  "u25_step": {
+   "typ": 339.663744,
+   "v_out_min_input": 3.512778,
+   "v_out_typ": 3.29901,
+   "worst": 339.663744
+  },
+  "u39_headroom": {
+   "lim": 3.155204,
+   "margin_mv": 453.875941,
+   "old_margin_mv": 299.079941,
+   "ron": 1.0,
+   "typ": 3.808556,
+   "worst": 3.60908
+  },
+  "u39_loop": {
+   "analytic_agreement_deg": 0.001553,
+   "by_case": [
+    {
+     "c": "min",
+     "load": "typ",
+     "pm": 75.49235395798978
+    },
+    {
+     "c": "min",
+     "load": "max",
+     "pm": 75.54867224946446
+    },
+    {
+     "c": "typ",
+     "load": "typ",
+     "pm": 76.95792162742792
+    },
+    {
+     "c": "typ",
+     "load": "max",
+     "pm": 77.01255887922743
+    },
+    {
+     "c": "max",
+     "load": "typ",
+     "pm": 78.60985548104928
+    },
+    {
+     "c": "max",
+     "load": "max",
+     "pm": 78.66355053020592
+    },
+    {
+     "c": "nominal (the plot's basis)",
+     "load": "typ",
+     "pm": 76.95792162742792
+    },
+    {
+     "c": "nominal (the plot's basis)",
+     "load": "max",
+     "pm": 77.01255887922743
+    }
+   ],
+   "lim": 45.0,
+   "typ": 76.957922,
+   "worst": 75.492354
+  },
+  "u39_step": {
+   "typ": 2.719641,
+   "v_out_min_input": 2.984768,
+   "v_out_typ": 2.987488,
+   "worst": 2.719641
+  }
+ },
+ "source": "analysis/31_power/survey.py (ana-01 audit, survey stage 1)"
+}

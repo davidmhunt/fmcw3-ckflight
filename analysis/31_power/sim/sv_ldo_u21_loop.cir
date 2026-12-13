@@ -1,0 +1,27 @@
+* ana-01 audit: U21 (/10V) loop gain, behavioural TPS7A49 with the board's output network: capacitance and ESR corners at typical and maximum load
+* behavioural TPS7A49 (survey_circuits.py docstring); loop gain T = -V(out)/V(fbx)
+* -- U21: input, pass device (transconductance, dropout resistance Ron, limit), output capacitance (the net's parts, derated, ESR), load
+V1 vin 0 {vinp}
+Bpass vin out I=max(0,min(min(gp*V(g),(V(vin)-V(out))/ron),ilim))
+Cout out 0 {coutp} Rser={esrp}
+Rload out 0 {rldp}
+Vinj fbx out 0 AC 1
+R306 fbx adj 150000
+R307 adj 0 20000
+C309 fbx adj 1e-08
+* -- error amplifier (gain gma Rea, pole Rea Cea), gate pole (Rg Cg), reference
+Vref ref 0 1.185
+Bea 0 ea I=gma*(V(ref)-V(adj))
+Rea ea 0 {rea}
+Cea ea 0 {cea}
+Bg gi 0 V=V(ea)
+Rg gi g 1k
+Cg g 0 {cg}
+.step param case 1 8 1
+.param vinp=12
+.param coutp=table(case,1,1.45832e-06,2,1.45832e-06,3,2.3455e-06,4,2.3455e-06,5,3.4198e-06,6,3.4198e-06,7,1.01e-05,8,1.01e-05)
+.param esrp=table(case,1,0.015,2,0.015,3,0.007,4,0.007,5,0.003,6,0.003,7,0.007,8,0.007)
+.param rldp=table(case,1,6071.43,2,4269.82,3,6071.43,4,4269.82,5,6071.43,6,4269.82,7,6071.43,8,4269.82)
+.param gma=0.001 rea=3966.67 cea=4.01231e-17 cg=5.54622e-10 gp=1 ron=4 ilim=0.3
+.ac dec 40 10 30Meg
+.end
