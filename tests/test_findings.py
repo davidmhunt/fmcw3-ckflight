@@ -233,7 +233,11 @@ def test_tx_shortfall_agrees_with_the_model_everywhere_it_is_quoted():
     assert f"{s['tx_typ_5p8_dbm']:.1f} typical" in bp and f"worst case {s['tx_low_local_min_dbm']:.1f} " in bp
     assert f"({s['tx_low_min_dbm']:.1f} at the 70 C ambient)" in bp and f"{req - s['tx_low_local_min_dbm']:.1f} dB short" in bp
     assert f"{worst} worst ({amb} at 70 C)" in bp and f"{short} short" in bp
-    assert f"{short} with every extreme at once (R16)" in (ROOT / "STATUS.md").read_text()
+    # STATUS.md quotes the survey cascade of record (analysis 33), not tx.json's matched-dB second method
+    st = " ".join((ROOT / "STATUS.md").read_text().split())
+    assert (f"{s['tx_typ_5p8_dbm']:.1f} dBm typical" in st and f"{s['tx_low_local_min_dbm']:.1f} dBm at the worst case" in st
+            and f"{req - s['tx_low_local_min_dbm']:.1f} dB short (R16" in st), "STATUS.md TX power bullet disagrees with analysis 33"
+    assert f"{short} with every extreme at once" not in st
 
 
 def test_ana_02_ends_p3_confirmed_and_raises_p23_to_p25():

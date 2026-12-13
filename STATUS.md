@@ -173,8 +173,7 @@ most likely to change the board:
   (placeholder isolation 40 dB; -38.7 to -28.0 dBm over the 12 V trace inductance), 91 dB above the reference floor (P33);
   ana-05.
 - **TX power**: the requirement is 24.4 dBm (lowered from 25 dBm by you, 2026-12-08); the chain gives 23.6 dBm typical
-  (0.8 dB short, within the table-gain uncertainty) and 7.0 dBm at the worst case, 17.4 dB short (R16, N7; the older matched-dB
-  second method, kept in the register as history, gives 16.8 dB with every extreme at once (R16)); the LO at the mixer is
+  (0.8 dB short, within the table-gain uncertainty) and 7.0 dBm at the worst case, 17.4 dB short (R16, N7); the LO at the mixer is
   -3.3 dBm typical and -23.3 dBm at the worst case against its -10 dBm minimum (R6); ana-03.
 - **12 V rail 10 uF capacitors** derate about 80 % at 12 V; every analysis uses derated values.
 - **LTC2292 stock**: DigiKey 334 on 2026-12-03, JLC 0. Buy now; the AD9238 is the fallback.
