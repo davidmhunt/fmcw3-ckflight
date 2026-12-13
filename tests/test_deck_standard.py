@@ -29,7 +29,6 @@ RESULTS = "Results and decisions"
 # Decks built before the survey-first rule (the user, 2026-12-12, after the audit of analyses 31 to 35): the commit that
 # brings an analysis up to it (trailer `Directive: <id>-audit`) completes its coverage.yaml and removes its entry.
 SURVEY_PENDING: dict[str, str] = {
-    "32_sequencing": "2026-12-12: survey to be written (ana-02-audit)",
     "34_if_adc": "2026-12-12: coverage.yaml is a draft (ana-04-audit)",
     "35_supply_noise": "2026-12-12: survey to be written (ana-05-audit)",
 }

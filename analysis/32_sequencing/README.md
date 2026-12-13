@@ -5,6 +5,46 @@ ramp time of the FPGA rails against DS181, the supervisors, and what the LTC2292
 three 1-RX sequencing fixes sized for the 2-RX. Made by directive ana-02 (goal analysis). It retires `analysis/15_rx1_powerup`
 (the 1-RX record, kept as a fallback) and the power-up part of `analysis/20_adc_2rx_apply`.
 
+## What this answers
+
+Does every rail of the 2-RX board come up and go down inside the rules of the parts on it, and does every pin that joins two
+rails stay inside its receiver's limits at power-up, power-down and 12 V removal? The answer to each is a row of
+`coverage.yaml`; the deck and the writeup open with the survey, then the deep dives (start-up of each regulator, the FPGA
+rails, the converter's pins, the fixes, the bypass options).
+
+## Survey
+
+`coverage.yaml` (`survey: normal`; ana-02 audit) puts every item of the subject in one row: the power sheet, every supply
+rail with its bead branches, every part with a pin on a rail and every signal net of an integrated part (the subject is
+selected from the netlist; unpowered parts' nets and AC-coupled RF paths are excluded with their reasons). The numbers are
+`sim/survey.json`, written by `survey.py` from the tree over 56 cases (`sim/survey_runs.json`) and the anchors
+(`sim/survey_anchors.json`: analysis 31's buck and U21 models at start-up), with the committed results of the folder.
+
+```
+./run --sim-batch python3 -u analysis/32_sequencing/survey.py --runs       the tree over the survey cases (cache hits where powerup.py ran them)
+./run --sim-batch python3 -u analysis/32_sequencing/survey.py --anchors    the analysis 31 buck and U21 models at start-up
+./run --native python3 analysis/32_sequencing/survey.py                    the rows and the corner table -> sim/survey.json
+./run --native python3 tools/coverage.py analysis/32_sequencing --check
+./run --native python3 tools/coverage.py analysis/32_sequencing --show --flagged
+```
+
+## Evaluation map
+
+| Survey rows | Evaluation | Deep dive or finding |
+|---|---|---|
+| rail_* (overshoot against each rail's lowest absolute maximum), rail_1v0, rail_1v8, rail_3v3d (DS181 Table 7) | `survey.py` on the tree of `powerup.py` | P3 (1V8 ramp), P23 (3V3D ramp) |
+| u17_startup, u18_startup, u19_startup, u21_softstart | `survey.py --anchors` (31's models) | `startup.py` (U21's ramp against Figure 20) |
+| u22_adj, u23_adj, u24_adj, u30_vcco_vccaux | `powerup.py` | P27 |
+| u25_current, u51_release, u50_release | `survey.py`, `timing.py` | P23, P26 |
+| i_fpga_adf, i_adf_refin, i_adf_muxout, u1_vp, u6_clocks, u21_reverse, u14_pa_en, i_pa_en | `survey.py` | new; nearest owners P25, P30 (runs/ana-02-audit notes) |
+| i_adc_analog, i_adc_clock, i_adc_control, u8_ovdd | `port.py`, `uncovered.py` | N4, N5, N6, P29 |
+| u45_vcm, i_vcm | not evaluated | P24 |
+| usb_parts, i_usb, flash | `uncovered.py` | P28 |
+
+## Read in this order
+
+The writeup's Survey section and its flagged rows, then section 4 (the whole tree), then the deep dives (sections 3, 5 to 8).
+
 ## Rebuild everything
 
 The report and deck rebuild from the stored results in a minute and need no simulator:

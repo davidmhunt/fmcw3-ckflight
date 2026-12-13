@@ -2,6 +2,47 @@
 title: "Power sequencing of the FMCW3 2-RX radar board: start-up of every rail, power-up and 12 V removal, and the three ported fixes"
 ---
 
+# Survey
+
+The survey comes first (`docs/goals/analysis.md`, "Survey first, then deep dives"): every supply rail, every regulator with
+its enable, power-good, soft-start and divider network, every part with a pin on a rail and every signal net of those
+parts, read from the netlist, in one row of `coverage.yaml`, each with its method, its typical and worst result with the
+corner, its limit or reference and its status. {{fact:survey_parts}} parts and {{fact:survey_nets}} nets are in
+{{fact:survey_rows}} rows; {{fact:survey_excluded}} items are excluded (ground test points, parts not fitted, no-connect
+pins, the nets of unpowered parts and the AC-coupled RF paths). {{fact:survey_simulated}} rows are simulated,
+{{fact:survey_behavioural}} behavioural, {{fact:survey_calculated}} calculated, {{fact:survey_datasheet}} judged from the
+datasheet and {{fact:survey_not_evaluated}} not evaluated; {{fact:survey_flagged}} rows are flagged.
+
+The numbers come from `survey.py`: the tree model of section 4 (the whole board, three bucks, seven linear regulators, two
+supervisors, twelve rails) over {{fact:survey_cases}} cases (typical; the eight power corners at 0 to 70 C ambient, at the
+local temperature typical and at the local temperature worst, U39 as both models; the slow fall of a wall-switched
+adapter), every rail's ramp, overshoot and fall, and for every pair of rails the netlist joins by a signal net the largest
+difference at power-up and after 12 V removal against the receiver's limit. A row's worst is over the typical, ambient and
+local-typical cases; the local-worst case puts the LD39200 dividers above their 155 C rating, so a result found only there
+is shown beside the row (table below), not as its worst. The start-up of analysis 31's own buck model (L, C and the fitted
+loop) and its U21 model were run here as anchors: the bucks ramp as the tree's within 0.01 ms at every soft start and rise
+monotonically; U21's tree ramp is about 1.8 times the sheet's Figure 20 at the same 10 nF (a model gap, row u21_softstart).
+
+{{table:coverage_counts.csv}}
+
+{{table:coverage_excluded.csv}}
+
+{{table:coverage.csv}}
+
+## What the survey flags
+
+{{table:coverage_flags.csv}}
+
+## The worst case beside the local temperature
+
+{{table:survey_cols.csv}}
+
+## The corner table
+
+Every worst-case factor and every placeholder of the survey, with its range and its source.
+
+{{table:survey_corners.csv}}
+
 # 1. Summary
 
 This report checks how the rails of the 2-RX board (`kicad/`) come up and go down: the start-up time of each regulator with

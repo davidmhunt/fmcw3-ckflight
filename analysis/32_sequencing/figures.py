@@ -386,6 +386,8 @@ def deck():
         ["Evaluations", [f"{i}. {nm}: {w}." for i, (nm, w) in enumerate(MET.EVALS, 1)]],
         ["Reading order", "How it was checked, the system picture and the corners; the methods one by one; then the results and the decisions asked of you."]],
         "sources": "analysis/32_sequencing (runbook README.md); docs/design-review-decks.md"})
+    for key, s in survey_slides():      # the Survey section follows the purpose (ana-02 audit; docs/design-review-decks.md)
+        add(key, s)
     add("method", {"layout": "method", "title": "How it was checked", "steps": [
         {"head": "Read the board", "lines": ["Part values, enables and pull-ups from today's netlist", "Load of each rail from the power analysis",
                                              "Limits from the datasheets, each with its type"]},
@@ -776,11 +778,66 @@ def deck():
     return [_subst(s, table) for _, s in slides]
 
 
+def survey_slides():
+    """The Survey section (coverage.yaml) as the deckkit decks draw it: tools/deckkit.Builder.survey_section on a small stand-in
+    for the Builder, as analysis/31_power/figures.py does (this deck is written here, not from a review.yaml)."""
+    import coverage as cov  # noqa: PLC0415
+    import deckkit  # noqa: PLC0415
+
+    class Stand:
+        evals = []
+
+        def __init__(self):
+            self.adir, self.slides, self.where = HERE, [], ""
+            self.survey = cov.evaluate(HERE)
+            self.table_slides = types.MethodType(deckkit.Builder.table_slides, self)
+
+        def add(self, key, s):
+            self.slides.append((key, s))
+
+        def t(self, text, where=""):
+            return "" if text is None else str(text)
+
+        def _num_text(self, n):
+            return "" if n is None else n.text
+
+    st = Stand()
+    deckkit.Builder.survey_section(st)
+    for key, s in st.slides:
+        if key.startswith("survey_flags"):
+            s["sources"] = ("analysis/32_sequencing/coverage.yaml (each row's finding or deep dive); tools/coverage.py; "
+                            "analysis/30_requirements/findings_register.yaml")
+    return st.slides
+
+
+def survey_facts(F):
+    """The survey's counts and build/coverage*.csv for the writeup, and the corner table (build/survey_corners.csv) with each
+    flagged row's typical, worst and local-worst value side by side (build/survey_cols.csv)."""
+    import coverage as cov  # noqa: PLC0415
+    F.update(cov.for_writeup(HERE))
+    sv = J("survey.json")
+    write("survey_corners.csv", ["Factor", "Range (typical and worst)", "Source", "Used in"],
+          [[c["parameter"], c["range"], c["source"], c["used_in"]] for c in sv["corners"]])
+    F["survey_corners"] = len(sv["corners"])
+    F["survey_cases"] = sv["cases"]
+    keys = ["t7_1v8", "ramp_1v8", "t7_3v3d", "d3v3d_over_3v3a_down", "d3v3a_over_3v3d_up", "d3v3a_over_5v_down", "d10v_over_12v_down",
+            "d5v_over_10v_up", "d3v3d_over_5v_down", "d3v3d_over_3v0_down", "u25_current"]
+    fmt = lambda x: "-" if x is None else ("%.3g" % x)
+    rows = []
+    for k in keys:
+        r = sv["rows"][k]
+        rows.append([k, fmt(r.get("typ")), fmt(r.get("ambient")), fmt(r.get("local_typ")), fmt(r.get("local_worst")),
+                     fmt(r.get("worst")), r.get("corner", "")])
+    write("survey_cols.csv", ["Row", "Typical", "Worst, ambient range", "Worst, local typical", "Local worst (above rating)",
+                              "Row's worst", "Corner of the worst"], rows)
+
+
 def main():
     global C_NS
     BUILD.mkdir(exist_ok=True)
     C_NS = namespace()
     F = report_facts()
+    survey_facts(F)
     tables(F)
     CH.all_charts(C_NS)
     slides = deck()
