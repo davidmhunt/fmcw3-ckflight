@@ -97,7 +97,13 @@ cards:
     commands:
       - "./run python3 analysis/33_rf_chain/survey_cascade.py"
     result:
-      figure: "build/tx_cases.png"
+      chart:
+        type: bars
+        title: "TX port power and PA headroom: margin to the limit (dB, positive is inside)"
+        rows: [tx_port_power, pa_u14]
+        labels: ["TX port power at U15 (limit: REQ-04 minimum)", "PA U14 headroom to P1dB"]
+        normalise: margin
+        orient: h
       note: "Typical sits right on the 24.4 dBm line; cold/high-gain corners approach PA P1dB while hot/low-gain corners fall {fact: tx_margin_hot} dB short (matched cascade)."
     changes: "Replacing the resistive star splitter (6 dB loss) or reducing pad U12 recovers TX margin."
     findings: [R16, R21]
@@ -127,7 +133,13 @@ cards:
       - "./run python3 analysis/33_rf_chain/coupler_lines.py"
       - "./run python3 analysis/33_rf_chain/survey_cascade.py"
     result:
-      figure: "build/lo.png"
+      chart:
+        type: bars
+        title: "Coupler Z1 and the LO drive: margin to the limit (dB, positive is inside)"
+        rows: [coupler_z1, lo_balun, lo_pad_tx_load]
+        labels: ["Coupler Z1 coupling (vs reference)", "LO at the mixer balun (-10 to +10 dBm)", "LO at the pad U3 with a TX load"]
+        normalise: margin
+        orient: h
       note: "At {fact: z1_cpl}–{fact: z1_thin} dB coupling (weaker than {fact: z1_nominal} dB assumed), LO falls below -10 dBm at low-gain corners and open-port mismatch."
     changes: "Tightening coupler Z1 spacing or reducing pad U3 restores LO drive; VNA measurement on rev 1 verifies Z1."
     findings: [R6, R19]

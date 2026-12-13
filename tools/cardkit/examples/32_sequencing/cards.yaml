@@ -106,7 +106,13 @@ cards:
       - "./run python3 analysis/32_sequencing/survey.py"
     netlist: sim/ldo_u23.cir
     result:
-      figure: "build/ramps.png"
+      chart:
+        type: bars
+        title: "FPGA rail ramp time against the DS181 Table 7 window (margin as % of each row's limit)"
+        rows: [rail_1v0, rail_1v8, rail_3v3d]
+        labels: ["1V0 ramp (limit {row: rail_1v0.limit_val} ms max)", "1V8 ramp (limit {row: rail_1v8.limit_val} ms max)", "3V3D ramp (limit {row: rail_3v3d.limit_val} ms min)"]
+        normalise: percent
+        orient: h
       note: "1V0 meets easily ({fact: ramp_1v0} ms); 1V8 reaches {fact: ramp_1v8_hi} ms at rated temp ({fact: ramp_1v8_over_pct} % over 50 ms); 3V3D sits at {expr: fact(ramp_3v3d_lo):.2f}–{expr: fact(ramp_3v3d_hi):.2f} ms (fitted to Fig. 23, no datasheet spread)."
     changes: "Reducing C97 to 100 nF brings 1V8 inside 50 ms (see deep dive); a bench capture on rev 1 settles 3V3D's real ramp."
     findings: [P3, P23]

@@ -173,7 +173,46 @@ cards:
       - "./run python3 analysis/31_power/input12v.py && ./run python3 analysis/31_power/hotplug_circuit.py"
     netlists: [sim/hotplug_jack.cir, sim/hotplug_input.cir]
     result:
-      # chart: stage B (built-in chart type)
+      chart:
+        type: bars
+        title: "The same nine leads in three circuits: the bead's state brackets the peak"
+        categories: {cir: sim/sv_hotplug_fb11.cir, template: "{lc*1e6:.1f} µH\n{rc:.2f} Ω"}
+        category_label: "assumed adapter lead (inductance, resistance)"
+        value_axis: {label: "first peak at C64", unit: V}
+        orient: v
+        series:
+          - label: "C64 alone, bead open (jack node: the local bound)"
+            role: worst
+            kind: marker
+            marker: s
+            label_pos: left
+            values:
+              data: sim/hotplug_ltspice.json#rows
+              where: {circuit: jack}
+              field: ltspice_v
+              match:
+                l_uh: {cir: sim/sv_hotplug_fb11.cir, param: lc, scale: 1.0e+6}
+                r_ohm: {cir: sim/sv_hotplug_fb11.cir, param: rc}
+          - label: "whole input, FB11 as TDK's model (the survey's circuit of record)"
+            role: typical
+            kind: marker
+            marker: o
+            values: sim/survey_ltspice.json#circuits.sv_hotplug_fb11.meas.vpk_con
+          - label: "whole input, bead shorted (a saturated bead)"
+            role: other
+            kind: marker
+            marker: ^
+            label_pos: below
+            values:
+              data: sim/hotplug_ltspice.json#rows
+              where: {circuit: input}
+              field: ltspice_v
+              match:
+                l_uh: {cir: sim/sv_hotplug_fb11.cir, param: lc, scale: 1.0e+6}
+                r_ohm: {cir: sim/sv_hotplug_fb11.cir, param: rc}
+        limits:
+          - {row: con2_hotplug, label: "jack rating {text} {unit}"}
+          - {value: "sim/input12v.json#hot_plug.headline.bound_v", label: "lossless bound {v:.1f} V (zero lead resistance)", style: dotted, colour: reference}
       note: "Across every lead, the survey bead model sits cleanly between bead-shorted and bead-open."
     moved: >
       Central lead survey value {row: con2_hotplug.typ} V (bead model) sits inside the bracket from bead shorted to
@@ -218,7 +257,61 @@ cards:
       - "./run --sim xvfb-run -a python3 analysis/31_power/survey_ltspice.py"
     netlist: sim/sv_board_12v.cir
     result:
-      # chart: stage B (built-in chart type)
+      chart:
+        title: "Start-up peaks of the three bucks and the ripple left at the jack"
+        cols: 2
+        panels:
+          - type: waveform
+            title: "U17 1V0 output at start-up"
+            raw: build/survey_ltspice/out_sv_board_12v/sv_board_12v.raw
+            trace: V(o17)
+            colour: by_step
+            step_labels: {cir: sim/sv_board_12v.cir, template: "case {n}: trace {ktr:.1f} nH/mm, U18 clock offset {ph18*1e9:.0f} ns"}
+            x: {label: time, unit: ms, scale: 1000}
+            y: {label: "U17 output", unit: V}
+            highlight:
+              worst: {rule: max_peak, value: "sim/survey_ltspice.json#circuits.sv_board_12v.meas.vmax_o17", label: "worst start-up peak {v:.3f} V (case {step})"}
+            check: {value: "sim/survey_ltspice.json#circuits.sv_board_12v.meas.vmax_o17"}
+            limit: {row: u17_feedback, label: "limit {text} {unit}"}
+            legend: true
+          - type: waveform
+            title: "U18 3V8 output at start-up"
+            raw: build/survey_ltspice/out_sv_board_12v/sv_board_12v.raw
+            trace: V(o18)
+            colour: by_step
+            step_labels: {cir: sim/sv_board_12v.cir, template: "case {n}: trace {ktr:.1f} nH/mm, U18 clock offset {ph18*1e9:.0f} ns"}
+            x: {label: time, unit: ms, scale: 1000}
+            y: {label: "U18 output", unit: V}
+            highlight:
+              worst: {rule: max_peak, value: "sim/survey_ltspice.json#circuits.sv_board_12v.meas.vmax_o18", label: "worst start-up peak {v:.3f} V (case {step})"}
+            check: {value: "sim/survey_ltspice.json#circuits.sv_board_12v.meas.vmax_o18"}
+            limit: {row: u18_feedback, label: "limit {text} {unit}"}
+            legend: false
+          - type: waveform
+            title: "U19 5V6 output at start-up"
+            raw: build/survey_ltspice/out_sv_board_12v/sv_board_12v.raw
+            trace: V(o19)
+            colour: by_step
+            step_labels: {cir: sim/sv_board_12v.cir, template: "case {n}: trace {ktr:.1f} nH/mm, U18 clock offset {ph18*1e9:.0f} ns"}
+            x: {label: time, unit: ms, scale: 1000}
+            y: {label: "U19 output", unit: V}
+            highlight:
+              worst: {rule: max_peak, value: "sim/survey_ltspice.json#circuits.sv_board_12v.meas.vmax_o19", label: "worst start-up peak {v:.3f} V (case {step})"}
+            check: {value: "sim/survey_ltspice.json#circuits.sv_board_12v.meas.vmax_o19"}
+            limit: {row: u19_feedback, label: "limit {text} {unit}"}
+            legend: false
+          - type: waveform
+            title: "Ripple left at the jack (adapter lead), steady state"
+            raw: build/survey_ltspice/out_sv_board_12v/sv_board_12v.raw
+            trace: V(con)
+            detrend: mean
+            colour: by_step
+            step_labels: {cir: sim/sv_board_12v.cir, template: "case {n}"}
+            x: {label: "time from the start of the window", unit: µs, scale: 1000000, window: ["1.400e-3", "1.405e-3"], zero: window}
+            y: {label: "V(con) minus its mean", unit: mV, scale: 1000}
+            highlight:
+              worst: {rule: max_pp, value: "sim/survey_ltspice.json#circuits.sv_board_12v.meas.rip_con", label: "largest peak-to-peak {v:.2f} mV (case {step})"}
+            annotate: false
       note: "Top/left: start-up peaks of U17–U19. Bottom-right: steady-state ripple at CON2."
     changes: "A slower soft-start (datasheet nominal) or retuned loop lowers overshoot; scope capture on rev 1 settles it."
     findings: [P18]
@@ -257,7 +350,47 @@ cards:
       - "./run --sim xvfb-run -a python3 analysis/31_power/survey_ltspice.py"
     netlists: [sim/sv_buck_u17_loop.cir, sim/sv_buck_u17_step.cir]
     result:
-      # chart: stage B (built-in chart type)
+      chart:
+        title: "U17 (1V0) loop gain, phase margin and load step"
+        widths: [2.2, 1]
+        panels:
+          - type: bode
+            gain_title: "U17 loop gain, eight corners"
+            raw: build/survey_ltspice/out_sv_buck_u17_loop/sv_buck_u17_loop.raw
+            response: "-V(out)/V(fbx)"
+            x: {label: frequency, unit: Hz, range: [100, 1000000]}
+            y: {range: [-60, 60]}
+            phase_axis: {range: [-60, 200]}
+            highlight:
+              typical: {index: 0, label: "typical: phase margin {pm:.1f} deg at {fc:.0f} Hz, gain margin {gm:.1f} dB"}
+              worst: {from: "sim/survey_ltspice.json#circuits.sv_buck_u17_loop.steps.*.pm_deg", pick: argmin, label: "worst: phase margin {pm:.1f} deg at {fc:.0f} Hz, gain margin {gm:.1f} dB (corner {step} of 8)"}
+              others_label: "the other corners"
+            check:
+              pm_deg: "sim/survey_ltspice.json#circuits.sv_buck_u17_loop.steps.*.pm_deg"
+              fc_hz: "sim/survey_ltspice.json#circuits.sv_buck_u17_loop.steps.*.fc_hz"
+            pm_limit: {value: "sim/survey.json#pm_rule_deg", label: "{v:.0f} deg reference (guidance)", source: "sim/survey.json#pm_rule_deg"}
+          - type: waveform
+            title: "Load step, typical to maximum load"
+            raw: build/survey_ltspice/out_sv_buck_u17_step/sv_buck_u17_step.raw
+            trace: V(out)
+            use_steps: [0, 1]
+            baseline: {data: "sim/survey_ltspice.json#circuits.sv_buck_u17_step.steps.*.v_before_step"}
+            x:
+              label: "time from the load step"
+              unit: ms
+              scale: 1000
+              zero: {cir: sim/sv_buck_u17_step.cir, param: t1}
+              window:
+                - {cir: sim/sv_buck_u17_step.cir, param: t1, offset: -0.0001}
+                - {cir: sim/sv_buck_u17_step.cir, param: t2, offset: 0.0003}
+            y: {label: "1V0 output minus its value before the step", unit: mV, scale: 1000, focus: typical}
+            mark: dip
+            highlight:
+              typical: {index: 0, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u17_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "typical corner: step deviation {v:.1f} mV"}
+              worst: {index: 1, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u17_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "worst-margin corner: step deviation {v:.0f} mV"}
+            annotate: false
+            legend_at: below
+            limit: {row: caps_1v0, label: "band left {text} {unit}", scale: -1, optional: true}
       note: "Worst corner has negative phase margin and oscillates in the load-step transient."
     changes: "Bench load step or Bode plot on rev 1 replaces the behavioural model; smaller L5 + Cff restores margin."
     findings: [P18]
@@ -292,7 +425,47 @@ cards:
       - "./run --sim xvfb-run -a python3 analysis/31_power/survey_ltspice.py"
     netlists: [sim/sv_buck_u18_loop.cir, sim/sv_buck_u18_step.cir]
     result:
-      # chart: stage B (built-in chart type)
+      chart:
+        title: "U18 (3V8) loop gain, phase margin and load step"
+        widths: [2.2, 1]
+        panels:
+          - type: bode
+            gain_title: "U18 loop gain, eight corners"
+            raw: build/survey_ltspice/out_sv_buck_u18_loop/sv_buck_u18_loop.raw
+            response: "-V(out)/V(fbx)"
+            x: {label: frequency, unit: Hz, range: [100, 1000000]}
+            y: {range: [-60, 60]}
+            phase_axis: {range: [-60, 200]}
+            highlight:
+              typical: {index: 0, label: "typical: phase margin {pm:.1f} deg at {fc:.0f} Hz, gain margin {gm:.1f} dB"}
+              worst: {from: "sim/survey_ltspice.json#circuits.sv_buck_u18_loop.steps.*.pm_deg", pick: argmin, label: "worst: phase margin {pm:.1f} deg at {fc:.0f} Hz, gain margin {gm:.1f} dB (corner {step} of 8)"}
+              others_label: "the other corners"
+            check:
+              pm_deg: "sim/survey_ltspice.json#circuits.sv_buck_u18_loop.steps.*.pm_deg"
+              fc_hz: "sim/survey_ltspice.json#circuits.sv_buck_u18_loop.steps.*.fc_hz"
+            pm_limit: {value: "sim/survey.json#pm_rule_deg", label: "{v:.0f} deg reference (guidance)", source: "sim/survey.json#pm_rule_deg"}
+          - type: waveform
+            title: "Load step, typical to maximum load"
+            raw: build/survey_ltspice/out_sv_buck_u18_step/sv_buck_u18_step.raw
+            trace: V(out)
+            use_steps: [0, 1]
+            baseline: {data: "sim/survey_ltspice.json#circuits.sv_buck_u18_step.steps.*.v_before_step"}
+            x:
+              label: "time from the load step"
+              unit: ms
+              scale: 1000
+              zero: {cir: sim/sv_buck_u18_step.cir, param: t1}
+              window:
+                - {cir: sim/sv_buck_u18_step.cir, param: t1, offset: -0.0001}
+                - {cir: sim/sv_buck_u18_step.cir, param: t2, offset: 0.0003}
+            y: {label: "3V8 output minus its value before the step", unit: mV, scale: 1000, focus: typical}
+            mark: dip
+            highlight:
+              typical: {index: 0, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u18_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "typical corner: step deviation {v:.1f} mV"}
+              worst: {index: 1, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u18_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "worst-margin corner: step deviation {v:.0f} mV"}
+            annotate: false
+            legend_at: below
+            limit: {row: caps_3v8, label: "band left {text} {unit}", scale: -1, optional: true}
     changes: "Bench load step / Bode plot on rev 1; inductor and feed-forward capacitor options evaluated in deep dive."
     findings: [P18, P10]
     deep: buckloop_dd
@@ -326,7 +499,47 @@ cards:
       - "./run --sim xvfb-run -a python3 analysis/31_power/survey_ltspice.py"
     netlists: [sim/sv_buck_u19_loop.cir, sim/sv_buck_u19_step.cir]
     result:
-      # chart: stage B (built-in chart type)
+      chart:
+        title: "U19 (5V6) loop gain, phase margin and load step"
+        widths: [2.2, 1]
+        panels:
+          - type: bode
+            gain_title: "U19 loop gain, eight corners"
+            raw: build/survey_ltspice/out_sv_buck_u19_loop/sv_buck_u19_loop.raw
+            response: "-V(out)/V(fbx)"
+            x: {label: frequency, unit: Hz, range: [100, 1000000]}
+            y: {range: [-60, 60]}
+            phase_axis: {range: [-60, 200]}
+            highlight:
+              typical: {index: 0, label: "typical: phase margin {pm:.1f} deg at {fc:.0f} Hz, gain margin {gm:.1f} dB"}
+              worst: {from: "sim/survey_ltspice.json#circuits.sv_buck_u19_loop.steps.*.pm_deg", pick: argmin, label: "worst: phase margin {pm:.1f} deg at {fc:.0f} Hz, gain margin {gm:.1f} dB (corner {step} of 8)"}
+              others_label: "the other corners"
+            check:
+              pm_deg: "sim/survey_ltspice.json#circuits.sv_buck_u19_loop.steps.*.pm_deg"
+              fc_hz: "sim/survey_ltspice.json#circuits.sv_buck_u19_loop.steps.*.fc_hz"
+            pm_limit: {value: "sim/survey.json#pm_rule_deg", label: "{v:.0f} deg reference (guidance)", source: "sim/survey.json#pm_rule_deg"}
+          - type: waveform
+            title: "Load step, typical to maximum load"
+            raw: build/survey_ltspice/out_sv_buck_u19_step/sv_buck_u19_step.raw
+            trace: V(out)
+            use_steps: [0, 1]
+            baseline: {data: "sim/survey_ltspice.json#circuits.sv_buck_u19_step.steps.*.v_before_step"}
+            x:
+              label: "time from the load step"
+              unit: ms
+              scale: 1000
+              zero: {cir: sim/sv_buck_u19_step.cir, param: t1}
+              window:
+                - {cir: sim/sv_buck_u19_step.cir, param: t1, offset: -0.0001}
+                - {cir: sim/sv_buck_u19_step.cir, param: t2, offset: 0.0003}
+            y: {label: "5V6 output minus its value before the step", unit: mV, scale: 1000, focus: typical}
+            mark: dip
+            highlight:
+              typical: {index: 0, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u19_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "typical corner: step deviation {v:.1f} mV"}
+              worst: {index: 1, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u19_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "worst-margin corner: step deviation {v:.0f} mV"}
+            annotate: false
+            legend_at: below
+            limit: {row: caps_5v6, label: "band left {text} {unit}", scale: -1, optional: true}
     changes: "Bench load step / Bode plot on rev 1; inductor and feed-forward capacitor options evaluated in deep dive."
     findings: [P18, P10]
     deep: buckloop_dd
@@ -365,7 +578,81 @@ cards:
       - "./run python3 analysis/31_power/buck_loop.py --show"
       - "./run python3 analysis/31_power/buck_loop.py --set L5..L7=4.7u"
     result:
-      # chart: stage B (built-in chart type)
+      chart:
+        title: "Phase margin by model and option (dots: typical and worst case, labelled typical / worst, deg)"
+        cols: 3
+        size: [16, 4.6]
+        wspace: 0.95
+        panels:
+          - type: bars
+            style: dumbbell
+            orient: h
+            fmt: ".0f"
+            title: "U17 ({data: sim/buck_loop.json#bucks.U17.rail})"
+            value_axis: {label: "phase margin", unit: deg, range: [-20, 100]}
+            items:
+              - label: "{data: sim/buck_loop.json#bucks.U17.fitted.l_uh:.0f} µH today, averaged model"
+                typ: "sim/buck_loop.json#bucks.U17.fitted.pm_typ_avg"
+                worst: "sim/buck_loop.json#bucks.U17.fitted.pm_worst_avg"
+              - label: "{data: sim/buck_loop.json#bucks.U17.fitted.l_uh:.0f} µH today, Ridley's model"
+                typ: "sim/buck_loop.json#bucks.U17.fitted.pm_typ_ridley"
+                worst: "sim/buck_loop.json#bucks.U17.fitted.pm_worst_ridley"
+              - label: "option: {data: sim/buck_loop.json#bucks.U17.options.inductor.l_uh:.1f} µH"
+                typ: "sim/buck_loop.json#bucks.U17.options.inductor.pm_typ_avg"
+                worst: "sim/buck_loop.json#bucks.U17.options.inductor.pm_worst_avg"
+              - label: "option: CFF {data: sim/buck_loop.json#bucks.U17.options.cff.cff_pf:.0f} pF"
+                typ: "sim/buck_loop.json#bucks.U17.options.cff.pm_typ_avg"
+                worst: "sim/buck_loop.json#bucks.U17.options.cff.pm_worst_avg"
+              - label: "option: both ({data: sim/buck_loop.json#bucks.U17.options.both.l_uh:.1f} µH, {data: sim/buck_loop.json#bucks.U17.options.both.cff_pf:.0f} pF)"
+                typ: "sim/buck_loop.json#bucks.U17.options.both.pm_typ_avg"
+                worst: "sim/buck_loop.json#bucks.U17.options.both.pm_worst_avg"
+            limit: {value: "sim/buck_loop.json#rule_deg", label: "{v:.0f} deg reference", source: "sim/buck_loop.json#rule_deg"}
+          - type: bars
+            style: dumbbell
+            orient: h
+            fmt: ".0f"
+            title: "U18 ({data: sim/buck_loop.json#bucks.U18.rail})"
+            value_axis: {label: "phase margin", unit: deg, range: [-20, 100]}
+            items:
+              - label: "{data: sim/buck_loop.json#bucks.U18.fitted.l_uh:.0f} µH today, averaged model"
+                typ: "sim/buck_loop.json#bucks.U18.fitted.pm_typ_avg"
+                worst: "sim/buck_loop.json#bucks.U18.fitted.pm_worst_avg"
+              - label: "{data: sim/buck_loop.json#bucks.U18.fitted.l_uh:.0f} µH today, Ridley's model"
+                typ: "sim/buck_loop.json#bucks.U18.fitted.pm_typ_ridley"
+                worst: "sim/buck_loop.json#bucks.U18.fitted.pm_worst_ridley"
+              - label: "option: {data: sim/buck_loop.json#bucks.U18.options.inductor.l_uh:.1f} µH"
+                typ: "sim/buck_loop.json#bucks.U18.options.inductor.pm_typ_avg"
+                worst: "sim/buck_loop.json#bucks.U18.options.inductor.pm_worst_avg"
+              - label: "option: CFF {data: sim/buck_loop.json#bucks.U18.options.cff.cff_pf:.0f} pF"
+                typ: "sim/buck_loop.json#bucks.U18.options.cff.pm_typ_avg"
+                worst: "sim/buck_loop.json#bucks.U18.options.cff.pm_worst_avg"
+              - label: "option: both ({data: sim/buck_loop.json#bucks.U18.options.both.l_uh:.1f} µH, {data: sim/buck_loop.json#bucks.U18.options.both.cff_pf:.0f} pF)"
+                typ: "sim/buck_loop.json#bucks.U18.options.both.pm_typ_avg"
+                worst: "sim/buck_loop.json#bucks.U18.options.both.pm_worst_avg"
+            limit: {value: "sim/buck_loop.json#rule_deg", label: "{v:.0f} deg reference", source: "sim/buck_loop.json#rule_deg"}
+          - type: bars
+            style: dumbbell
+            orient: h
+            fmt: ".0f"
+            title: "U19 ({data: sim/buck_loop.json#bucks.U19.rail})"
+            value_axis: {label: "phase margin", unit: deg, range: [-20, 100]}
+            items:
+              - label: "{data: sim/buck_loop.json#bucks.U19.fitted.l_uh:.0f} µH today, averaged model"
+                typ: "sim/buck_loop.json#bucks.U19.fitted.pm_typ_avg"
+                worst: "sim/buck_loop.json#bucks.U19.fitted.pm_worst_avg"
+              - label: "{data: sim/buck_loop.json#bucks.U19.fitted.l_uh:.0f} µH today, Ridley's model"
+                typ: "sim/buck_loop.json#bucks.U19.fitted.pm_typ_ridley"
+                worst: "sim/buck_loop.json#bucks.U19.fitted.pm_worst_ridley"
+              - label: "option: {data: sim/buck_loop.json#bucks.U19.options.inductor.l_uh:.1f} µH"
+                typ: "sim/buck_loop.json#bucks.U19.options.inductor.pm_typ_avg"
+                worst: "sim/buck_loop.json#bucks.U19.options.inductor.pm_worst_avg"
+              - label: "option: CFF {data: sim/buck_loop.json#bucks.U19.options.cff.cff_pf:.0f} pF"
+                typ: "sim/buck_loop.json#bucks.U19.options.cff.pm_typ_avg"
+                worst: "sim/buck_loop.json#bucks.U19.options.cff.pm_worst_avg"
+              - label: "option: both ({data: sim/buck_loop.json#bucks.U19.options.both.l_uh:.1f} µH, {data: sim/buck_loop.json#bucks.U19.options.both.cff_pf:.0f} pF)"
+                typ: "sim/buck_loop.json#bucks.U19.options.both.pm_typ_avg"
+                worst: "sim/buck_loop.json#bucks.U19.options.both.pm_worst_avg"
+            limit: {value: "sim/buck_loop.json#rule_deg", label: "{v:.0f} deg reference", source: "sim/buck_loop.json#rule_deg"}
     moved: >
       U17 averaged typical {data: sim/buck_loop.json#bucks.U17.fitted.pm_typ_avg:.1f} deg vs Ridley
       {data: sim/buck_loop.json#bucks.U17.fitted.pm_typ_ridley:.1f} deg; the spread defines the model-form uncertainty.
@@ -438,7 +725,48 @@ cards:
     commands:
       - "./run python3 analysis/31_power/bucks.py --show"
     result:
-      # chart: stage B (built-in chart type)
+      chart:
+        title: "U17 on-time against the minimum, and the options"
+        widths: [2.2, 1]
+        panels:
+          - type: xy
+            title: "U17 on-time against input voltage (the grid of bucks.py)"
+            x: {label: "input voltage", unit: V}
+            y: {label: "U17 on-time", unit: ns, scale: 1000000000}
+            series:
+              - points:
+                  data: "sim/bucks.json#rails.1V0.on_time.t_on_grid_s"
+                  key: "VIN ([0-9.]+) V, fsw ([0-9.]+) MHz"
+                  x: 1
+                  group: 2
+                label: "typical output, fsw {g} MHz"
+            limit: {value: "sim/bucks.json#rails.1V0.on_time.t_on_min_s", label: "{v:.0f} ns minimum on-time", source: "sim/bucks.json#rails.1V0.on_time.t_on_min_s"}
+            marks:
+              - role: typical
+                x: "sim/bucks.json#rails.1V0.on_time.vin_foldback_v.typ"
+                y: limit
+                label: "typical fold-back at {x:.2f} V"
+                offset: [-190, 22]
+              - role: worst
+                x: "sim/bucks.json#rails.1V0.on_time.vin_foldback_worst_v"
+                y: limit
+                label: "fold-back starts at {x:.2f} V (worst)"
+                offset: [-10, -32]
+          - type: bars
+            title: "Options (evaluated, not applied)"
+            orient: v
+            fmt: ".0f"
+            value_axis: {label: "worst-case on-time", unit: ns}
+            items:
+              - label: "board today"
+                worst: {data: "sim/bucks.json#rails.1V0.on_time.t_on_worst_s", scale: 1000000000}
+              - label: "500 kHz variant"
+                role: other
+                worst: {data: "sim/bucks.json#options.1V0.variant_500khz.33 uH.on_time.t_on_worst_s", scale: 1000000000}
+              - label: "fed from 5V6"
+                role: other
+                worst: {data: "sim/bucks.json#options.1V0.fed_from_5v6.u17.33 uH.on_time.t_on_worst_s", scale: 1000000000}
+            limit: {value: "sim/bucks.json#rails.1V0.on_time.t_on_min_s", scale: 1000000000, label: "{v:.0f} ns minimum", source: "sim/bucks.json#rails.1V0.on_time.t_on_min_s"}
     moved: >
       Survey worst {row: u17_switch.worst} ns (hot board) vs ambient-only: hot-board divider TC accounts for a small drop,
       putting fold-back onset at {data: sim/bucks.json#rails.1V0.on_time.vin_foldback_worst_v:.2f} V.
@@ -474,7 +802,20 @@ cards:
     commands:
       - "./run python3 analysis/31_power/bucks.py --show"
     result:
-      # chart: stage B (built-in chart type)
+      chart:
+        type: bars
+        title: "Inductor peak current against saturation"
+        rows: [l5_peak, l6_peak, l7_peak]
+        labels: ["L5 (U17, 1V0)", "L6 (U18, 3V8)", "L7 (U19, 5V6)"]
+        value_axis: {label: "inductor peak current", unit: A}
+        orient: v
+        extra:
+          - label: "start-up peak in the switching board circuit"
+            role: other
+            kind: marker
+            marker: D
+            values: "sim/survey.json#rows.{id}.startup_peak_sim_a"
+        limit: {row: l5_peak, label: "saturation current {text} {unit}"}
     changes: "Wide margin in normal operation; fault-current saturation (>{fact: isat} A vs {fact: ilim_max} A Ilim) is tracked under P2."
     no_follow: "All three inductors meet with at least {expr: min(row(l5_peak.margin_rel), row(l6_peak.margin_rel), row(l7_peak.margin_rel)):.0f} % margin."
 
@@ -502,7 +843,19 @@ cards:
       - "./run python3 analysis/31_power/survey_circuits.py --fit"
     netlist: sim/sv_ldo_u22_loop.cir
     result:
-      # chart: stage B (built-in chart type)
+      chart:
+        type: bars
+        title: "Phase margin of the fitted LD39200 loop at ST's stability boundary"
+        categories: ["Figure 20 point 1", "Figure 20 point 2", "Figure 20 point 3", "Figure 20 point 4", "Figure 20 point 5", "ST's stable case (Figure 27)"]
+        value_axis: {label: "model phase margin", unit: deg}
+        orient: v
+        series:
+          - label: "fitted model, on the edge of the stable area / at ST's own stable case"
+            role: worst
+            kind: bar
+            fmt: ".1f"
+            values: ["sim/survey_fit.json#ld39200.pm_on_edge_deg", "sim/survey_fit.json#ld39200.pm_check20_deg"]
+        limit: {value: "sim/survey.json#pm_rule_deg", label: "{v:.0f} deg reference (guidance)", source: "sim/survey.json#pm_rule_deg"}
       note: "The fitted model scores ST's own stable case at {fact: ld_pm_lo} to {fact: ld_pm_hi} deg, so it cannot discriminate stable from unstable."
     changes: "ST vendor model, application-engineer test condition, or a bench load step on rev 1."
     findings: [P36]
