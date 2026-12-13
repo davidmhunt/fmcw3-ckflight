@@ -1,0 +1,298 @@
+{
+ "detector": {
+  "margin_22dbm_v": 0.32,
+  "src": "qorvo-qpa9501-datasheet p2 Detector Voltage (no RF 0.25 / 0.35 / 0.40 V, 0.68 V at Pout 22 dBm); amd-ds181-artix7-datasheet XADC unipolar input 0 to 1 V; datasheets/files/amd/xc7a100tftg256pkg.txt pin C7",
+  "tau_us": 6.028,
+  "v_22dbm_v": 0.68,
+  "v_no_rf_v": [
+   0.25,
+   0.35,
+   0.4
+  ],
+  "xadc_full_scale_v": 1.0
+ },
+ "factors_used": [
+  "bead_dcr_ohm",
+  "choke_dcr_ohm",
+  "fb4_dcr_ohm",
+  "fpga_voh_v",
+  "lna_icc_ma",
+  "lna_ien_ma",
+  "mixer_icc_ma",
+  "mixer_leg_ma",
+  "pa_i_vcc1_ma",
+  "pa_icc_ma",
+  "rail_3v0_v",
+  "rail_5v_v",
+  "trf_icc_ma",
+  "vco_icc_ma"
+ ],
+ "fixed": {
+  "ipaen": 0.0001,
+  "r22": 100.0,
+  "r300": 1000.0,
+  "r301": 1000.0,
+  "r302": 27.0,
+  "r49": 2000.0,
+  "r51": 49.9,
+  "rint": 100.0,
+  "rvset": 675.0,
+  "vdiodes": 1.4
+ },
+ "note": "worst: rails at their low end, bead and choke DCR at their maximum, currents at their maximum; the PA supply's 4.05 V dip at enable (analysis 35) is a transient, judged in survey_cascade.py's compression row",
+ "params": {
+  "ien": [
+   0.0023,
+   0.003
+  ],
+  "ileg": [
+   0.045,
+   0.045
+  ],
+  "ilna": [
+   0.011,
+   0.015
+  ],
+  "imix": [
+   0.22,
+   0.3
+  ],
+  "ipa1": [
+   0.02,
+   0.04
+  ],
+  "ipa23": [
+   0.5,
+   0.61
+  ],
+  "itrf": [
+   0.0526,
+   0.055600000000000004
+  ],
+  "ivco": [
+   0.027,
+   0.034
+  ],
+  "rch": [
+   0.081,
+   0.1
+  ],
+  "rfb": [
+   0.055,
+   0.09
+  ],
+  "rfb4": [
+   0.042,
+   0.05
+  ],
+  "v3": [
+   3.0,
+   2.94
+  ],
+  "v5": [
+   5.0,
+   4.7
+  ],
+  "voh": [
+   3.3,
+   2.4
+  ]
+ },
+ "pins": {
+  "if1p": {
+   "abs_max": 5.5,
+   "margin_abs_v": 2.0126,
+   "margin_low_pct": -33.25,
+   "margin_low_v": -1.5792,
+   "part": "U29 IF outputs (DC bias)",
+   "rec": [
+    4.75,
+    5.25
+   ],
+   "src": "adi-adl5802-datasheet p3 Output Interface DC Bias Voltage 4.75 to 5.25 V",
+   "typ_v": 3.48735,
+   "worst_v": 3.17084
+  },
+  "mix_5vf": {
+   "abs_max": 5.5,
+   "margin_abs_v": 0.5146,
+   "margin_low_pct": -1.71,
+   "margin_low_v": -0.0812,
+   "part": "U29 VPOS",
+   "rec": [
+    4.75,
+    5.25
+   ],
+   "src": "adi-adl5802-datasheet p3, p5",
+   "typ_v": 4.98535,
+   "worst_v": 4.66884
+  },
+  "pa_en": {
+   "abs_max": 6.0,
+   "margin_abs_v": 2.7,
+   "margin_low_pct": 33.33,
+   "margin_low_v": 0.6,
+   "part": "U14 PA_EN",
+   "rec": [
+    1.8,
+    5.0
+   ],
+   "src": "qorvo-qpa9501-datasheet p2 (high state 1.8 V to VCC1)",
+   "typ_v": 3.3,
+   "worst_v": 2.4
+  },
+  "u10_vcc": {
+   "abs_max": 3.5,
+   "margin_abs_v": 0.5015,
+   "margin_low_pct": 6.8,
+   "margin_low_v": 0.1869,
+   "part": "U10 VCC",
+   "rec": [
+    2.75,
+    3.25
+   ],
+   "src": "adi-hmc431lp4-datasheet p1 (Vcc 2.75 to 3.25 V plotted, p3 abs max 3.5 V)",
+   "typ_v": 2.99851,
+   "worst_v": 2.93694
+  },
+  "u11_vcc": {
+   "abs_max": 5.5,
+   "margin_abs_v": 2.5016,
+   "margin_low_pct": 4.89,
+   "margin_low_v": 0.1369,
+   "part": "U11 VCC",
+   "rec": [
+    2.8,
+    5.0
+   ],
+   "src": "skyworks-sky65404-datasheet p2",
+   "typ_v": 2.99838,
+   "worst_v": 2.93688
+  },
+  "u11_ven": {
+   "abs_max": 5.0,
+   "margin_abs_v": 2.2307,
+   "margin_low_pct": 5.54,
+   "margin_low_v": 0.1384,
+   "part": "U11 V_ENABLE",
+   "rec": [
+    2.5,
+    3.5
+   ],
+   "src": "skyworks-sky65404-datasheet p3 Table 3 (VENABLE_H 2.5 to 3.5 V), p2 (5.0 V)",
+   "typ_v": 2.76927,
+   "worst_v": 2.63838
+  },
+  "u14_vcc1": {
+   "abs_max": 6.0,
+   "margin_abs_v": 1.5618,
+   "margin_low_pct": 13.89,
+   "margin_low_v": 0.4375,
+   "part": "U14 VCC1",
+   "rec": [
+    3.15,
+    5.5
+   ],
+   "src": "qorvo-qpa9501-datasheet p2",
+   "typ_v": 4.43816,
+   "worst_v": 3.5875
+  },
+  "u14_vcc2": {
+   "abs_max": 6.0,
+   "margin_abs_v": 1.0218,
+   "margin_low_pct": 48.17,
+   "margin_low_v": 1.5175,
+   "part": "U14 VCC2/VCC3",
+   "rec": [
+    3.15,
+    5.5
+   ],
+   "src": "qorvo-qpa9501-datasheet p2 (3.15 to 5.5 V; device voltage 6.0 V)",
+   "typ_v": 4.97816,
+   "worst_v": 4.6675
+  },
+  "u9_rfout": {
+   "abs_max": 3.6,
+   "margin_abs_v": 0.6072,
+   "margin_low_pct": -2.35,
+   "margin_low_v": -0.0706,
+   "part": "U9 RFOUT (pin 7, through L1)",
+   "rec": [
+    3.0,
+    3.45
+   ],
+   "src": "ti-trf37a73-datasheet p4",
+   "typ_v": 2.99285,
+   "worst_v": 2.92944
+  },
+  "u9_vcc": {
+   "abs_max": 3.6,
+   "margin_abs_v": 0.6029,
+   "margin_low_pct": -2.17,
+   "margin_low_v": -0.065,
+   "part": "U9 VCC (pin 1)",
+   "rec": [
+    3.0,
+    3.45
+   ],
+   "src": "ti-trf37a73-datasheet p4",
+   "typ_v": 2.99711,
+   "worst_v": 2.935
+  }
+ },
+ "typ": {
+  "currents": {
+   "i_fb13_a": 0.22134,
+   "i_fb4_a": 0.52,
+   "i_fpga_pa_en_a": 0.004861,
+   "i_led_a": 0.001461,
+   "i_r22_a": 0.0023,
+   "i_r302_a": 0.02,
+   "i_r51_a": 0.03002,
+   "p_r302_w": 0.0108,
+   "p_r51_w": 0.04497
+  },
+  "nodes": {
+   "c49_node": 2.99927,
+   "if1p": 3.48735,
+   "mix_5vf": 4.98535,
+   "pa_en": 3.3,
+   "u10_vcc": 2.99851,
+   "u11_vcc": 2.99838,
+   "u11_ven": 2.76927,
+   "u14_vcc1": 4.43816,
+   "u14_vcc2": 4.97816,
+   "u29_vset": 2.30471,
+   "u9_rfout": 2.99285,
+   "u9_vcc": 2.99711
+  }
+ },
+ "what": "DC operating points of the RF chain's bias networks (ana-03 audit survey)",
+ "worst": {
+  "currents": {
+   "i_fb13_a": 0.301222,
+   "i_fb4_a": 0.65,
+   "i_fpga_pa_en_a": 0.003102,
+   "i_led_a": 0.000602,
+   "i_r22_a": 0.003,
+   "i_r302_a": 0.04,
+   "i_r51_a": 0.03002,
+   "p_r302_w": 0.0432,
+   "p_r51_w": 0.04497
+  },
+  "nodes": {
+   "c49_node": 2.93838,
+   "if1p": 3.17084,
+   "mix_5vf": 4.66884,
+   "pa_en": 2.4,
+   "u10_vcc": 2.93694,
+   "u11_vcc": 2.93688,
+   "u11_ven": 2.63838,
+   "u14_vcc1": 3.5875,
+   "u14_vcc2": 4.6675,
+   "u29_vset": 2.22485,
+   "u9_rfout": 2.92944,
+   "u9_vcc": 2.935
+  }
+ }
+}
