@@ -397,6 +397,11 @@ findings:
   P34: {impact: possible, line: "Ripple at the ADC and IF amplifier supplies is above the reference floor"}
   P35: {impact: record, line: "Clock sensitivity, the real PA step and the bead under current need the bench"}
   P36: {impact: possible, line: "The LD39200 regulators sit at the edge of their stable area with ceramics"}
+  P37: {impact: possible, line: "At power removal the FPGA drives the PLL's inputs 0.76 V past their maximum"}
+  P38: {impact: possible, line: "With a switched adapter the PLL's VP falls 0.34 V past its limit below AVDD"}
+  P39: {impact: possible, line: "At power removal the 10 V regulator's output stays up to 6.6 V above its input"}
+  P40: {impact: record, line: "If the PLL's MUXOUT is high before programming, it overdrives an FPGA input"}
+  P41: {impact: possible, line: "With a switched adapter the PA enable stays 1.4 V above the PA supply at removal"}
   N1: {impact: firmware, line: "The host script's chirp starts at 5.20 GHz and spans 800 MHz, outside the band"}
   N2: {impact: firmware, line: "The PLL comparison rate is 40 MHz, over the ADF4158's 32 MHz limit"}
   N3: {impact: likely, line: "The IF band and data path as built are below the new requirements"}
@@ -410,7 +415,7 @@ findings:
   T4: {impact: record, line: "The crystal Y1 has a rating conflict; J2 and R306/R307 use JLC ratings only"}
   T5: {impact: possible, line: "The 12 V LED resistor R25 dissipates 1.9 times its rating"}
   T6: {impact: record, line: "Power in the mixer bias resistors R51 to R54 and R302 is not known"}
-  T7: {impact: possible, line: "The ADC U8 and its regulator U39 run past their rated range (154 and 164 C worst)"}
+  T7: {impact: possible, line: "The ADC U8 and regulator U39 run past their rated range (154 and 164 C worst)"}
 
 impact_labels:
   likely: Board change likely
