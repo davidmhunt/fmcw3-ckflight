@@ -84,24 +84,32 @@ short_labels:
 cards:
   # ============================================================================================ order requirements
   - id: order_requirements
-    literal: ["90 %"]
+    literal: ["90 %", "10 %"]
     short: "Order requirements"
     kind: table
     title: "Power-up and power-down order the parts ask for, with the margin of each"
     question: >
       Which order do the FPGA, the LTC2292 and the ADF4158 need between their rails, what does the board's enable chain give
-      today, and by how many milliseconds (later rail 90 % time minus earlier rail 90 % time)?
+      today, and by how much (FPGA rails: later rail 90 % time minus earlier rail 90 % time, ms; pin rules: margin to the limit, V)?
     visual:
       type: table
-      csv: sequence.csv
-      columns: [id, requirement, source, class_today, margin_worst_ms, margin_typ_ms, margin_best_ms]
-      note: "From sequence.csv (sequence.py): one line per ordering rule, with the datasheet page it comes from."
-    model: "Hand timing of each rule from the soft-start and supervisor times of sequence.py; the tree model of the cards below judges the same orders."
+      data: "sim/survey.json#orders"
+      columns:
+        - {key: requirement, label: "Requirement"}
+        - {key: source, label: "Source"}
+        - {key: enforced_by, label: "What holds it today"}
+        - {key: margin_worst, label: "Worst margin", fmt: "+.2f"}
+        - {key: margin_typ, label: "Typical margin", fmt: "+.2f", default: "-"}
+        - {key: unit, label: "Unit"}
+        - {key: verdict, label: "Verdict"}
+      note: "From sim/survey.json (orders, survey.py): the FPGA rules over the survey cases, the pin rules from the survey rows they are judged on."
+    model: "The survey runs of the tree model: each FPGA rail's 90 % time (of nominal) at power-up and its fall to 10 % at 12 V removal; the LTC2292, ADF4158 and VCCO - VCCAUX rules are the numbers of their survey rows."
     inputs:
       - {text: "Artix-7 power sequence recommendation and VCCO - VCCAUX limit", sheet: amd-ds181-artix7-datasheet, page: 8}
       - {text: "LTC2292 pin voltage limit, inputs at most VDD + 0.3 V", sheet: adi-ltc2293-2292-2291-datasheet, page: 2}
+      - {text: "ADF4158 VP to VDD and digital I/O limits", sheet: adi-adf4158-datasheet, page: 7}
     commands:
-      - "./run --native python3 analysis/32_sequencing/sequence.py"
+      - "./run --native python3 analysis/32_sequencing/survey.py"
     no_follow: "A rule table: the rows it leads to are judged on the cards that follow."
 
   # ============================================================================================ rail overshoot
@@ -197,7 +205,8 @@ cards:
       y_window: [5104, 5648]
     visual_note: "U17 (1V0) enables U50; U50 holds U23's enable until 1V0 is up; C97 sits from OUT to ADJ of U23 across R45."
     model: >
-      LTspice transient of the whole tree per case. The ramp is measured on the output between 1 % and 90 % of its own final value.
+      LTspice transient of the whole tree per case. The ramp is measured on the output between 1 % and 90 % of the nominal rail
+      voltage, as DS181 Table 7 reads it (from GND to 90 % of VCCINT or VCCAUX, the supply's nominal value).
       The 1V8 start-up is the LD39200 model fitted to Figure 23 with the bypass capacitor and divider of the board, checked against
       Figure 24 (deep dives below). The slowest case is local-temperature typical (R45 at its rated temperature); the local-worst
       case, where the dividers sit above their rating, is shown beside the row, not as its worst.
@@ -906,7 +915,7 @@ cards:
               - {data: "sim/facts.json#u51_margin_local_typ_no_iadj_mv.value"}
               - {data: "sim/facts.json#u51_margin_local_worst_no_iadj_mv.value"}
       note: "The margin is {data: sim/facts.json#u51_margin_local_typ_mv.value:+.1f} mV on the local typical board, which is the row's headline, {data: sim/facts.json#u51_margin_ambient_mv.value:+.1f} mV at ambient only and {data: sim/facts.json#u51_margin_local_worst_mv.value:+.1f} mV on the local worst board. The ADJ current moves it by {data: sim/facts.json#u51_iadj_shift_mv.value:.1f} mV."
-    moved: "{expr: data(sim/facts.json#u51_margin_local_typ_mv.value) - data(sim/facts.json#u51_iadj_shift_mv.value):+.1f} mV is the lowest the local typical margin reaches if the ADJ current is as large as the 100 nA typical value (it is already in the headline); the number is Marginal because it is smaller than its own uncertainty."
+    moved: "The headline already takes the ADJ current at its 100 nA typical value, in the direction that lowers 1V8; with no ADJ current the local typical margin is {data: sim/facts.json#u51_margin_local_typ_no_iadj_mv.value:+.1f} mV, and each further 100 nA would take another {data: sim/facts.json#u51_iadj_shift_mv.value:.1f} mV, since the sheet gives no maximum. The number is Marginal because it is about as small as that uncertainty."
     dd_verdict: "On the local worst board the margin is negative ({data: sim/facts.json#u51_margin_local_worst_mv.value:+.1f} mV) and 3V3D would not come up in {data: sim/facts.json#never_up_none.value:.0f} of {data: sim/facts.json#n_cases_main.value:.0f} cases; that board condition is above the dividers' rating and is not the row's judgement. The decision is P26's."
     findings: [P26]
     no_follow: "A bring-up reading of the release, or a divider change, settles it."
@@ -2095,7 +2104,7 @@ cards:
       notes:
         - "Thevenin voltage {data: sim/facts.json#usb_vth_lo_v.value:.2f} to {data: sim/facts.json#usb_vth_hi_v.value:.2f} V, Rth {data: sim/facts.json#usb_rth_kohm.value:.2f} kohm, back-power current {data: sim/facts.json#usb_i_ma.value:.2f} mA"
     visual_note: "Top: U33 and its VBUS sense on the USB sheet. Bottom: the Thevenin equivalent used."
-    model: "Hand calculation of the divider into the pin with the sheet's limit; the OVDD item of usb_parts is carried from uncovered.py (see below)."
+    model: "Hand calculation of the divider into the pin with the sheet's limit (uncovered.py); row usb_parts records the current that reaches 3V3D."
     inputs:
       - {text: "FT2232H I/O at most VCCIO + 0.5 V, VCCIO at 0", sheet: ftdi-ft2232h-datasheet, page: 47}
     corners: [adapter]
@@ -2108,7 +2117,7 @@ cards:
         rows: [i_usb]
         labels: ["BCBUS7"]
         orient: v
-      note: "BCBUS7 is held {row: i_usb.worst:.2f} V above VCCIO, {expr: -row(i_usb.margin):.2f} V past the limit, with {data: sim/facts.json#usb_i_ma.value:.2f} mA flowing into the part ({data: sim/facts.json#usb_load_lo_ma.value:.2f} to {data: sim/facts.json#usb_load_hi_ma.value:.2f} mA of that into the board's loads). Row usb_parts is Information: its recorded result is the LTC2292 OVDD-over-VDD figure ({row: usb_parts.worst:.2f} V), which belongs to U8 and is judged on the U8 card, not USB."
+      note: "BCBUS7 is held {row: i_usb.worst:.2f} V above VCCIO, {expr: -row(i_usb.margin):.2f} V past the limit, with {data: sim/facts.json#usb_i_ma.value:.2f} mA flowing into the part ({data: sim/facts.json#usb_load_lo_ma.value:.2f} to {data: sim/facts.json#usb_load_hi_ma.value:.2f} mA of that into the board's loads). Row usb_parts is Information: {row: usb_parts.worst:.2f} mA at most reaches 3V3D through R82, and no sheet gives a limit for it."
     changes: "A series resistor or a diode in VBUS, or firmware that does not drive the pin, are the options in P28."
     findings: [P28]
     deep: usb_backpower_dd
@@ -2261,23 +2270,6 @@ cards:
     commands:
       - "./run --sim-batch python3 -u analysis/32_sequencing/port.py --jobs 3"
     no_follow: "The decision is the user's (P24, P32)."
-
-  - id: order_fixes_table
-    short: "Order fixes (U23 EN delay)"
-    kind: table
-    title: "Fixes for the power-up order of 1V8 and 3V3D, evaluated for the 2-RX"
-    question: "Which circuits were considered to make 1V8 and 3V3D start after 1V0, and what did each give?"
-    visual:
-      type: table
-      csv: fixes.csv
-      columns: [fix, for_rows, kind, what, margin_ms]
-      note: "From fixes.csv (sequence.py)."
-    model: "Hand timing of each fix from the soft-start and supervisor times, with the RC delay on U23's enable at three capacitor values."
-    inputs:
-      - {text: "LD39200 enable threshold 0.5 to 1.2 V", sheet: st-ld39200-datasheet, page: 7}
-    commands:
-      - "./run --native python3 analysis/32_sequencing/sequence.py"
-    no_follow: "The decision is the user's."
 
 conclusions:
   - "1V8 ramps in {row: rail_1v8.typ:.1f} ms typical and up to {row: rail_1v8.worst:.1f} ms worst against the 50 ms limit of DS181 Table 7; 100 nF on C97 brings it to {data: sim/facts.json#opt_c97_ramp_1v8_lo_ms.value:.1f} to {data: sim/facts.json#opt_c97_ramp_1v8_hi_ms.value:.1f} ms (P3)."
