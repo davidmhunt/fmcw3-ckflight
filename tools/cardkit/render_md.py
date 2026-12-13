@@ -4,6 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from . import schema as SC
+from . import visuals as VIS
 
 
 def _md_table(headers: list[str], rows: list[list[str]]) -> str:
@@ -136,6 +137,9 @@ def render_md(bundle: dict, out_path: Path) -> Path:
                 out += ["### 2. Budget / Summary Table", "", _md_table(v["table"]["headers"], v["table"]["rows"]), ""]
             elif v.get("png"):
                 out += ["### 2. Diagram / Circuit", "", f"![{c['short']}]({Path(v['png']).resolve()})", ""]
+            note = VIS.roles_note(c["visual"], c["visual2"])
+            if note:
+                out += [f"*{note}*", ""]
             if c["visual_note"]:
                 out += [f"*{c['visual_note']}*", ""]
 

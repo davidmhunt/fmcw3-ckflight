@@ -6,6 +6,7 @@ import html
 from pathlib import Path
 
 from . import schema as SC
+from . import visuals as VIS
 
 CSS = """
 *{box-sizing:border-box}
@@ -97,6 +98,17 @@ function copyCmd(btn){
 }
 window.addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(d=>d.open=true));
 """
+
+
+_ROLE_COL = {"Blue": "#0b3d91", "Orange": "#c05a00", "Red": "#8a1c2b"}
+
+
+def _roles_html(note: str) -> str:
+    out = []
+    for sent in [x for x in note.split(". ") if x]:
+        col = _ROLE_COL.get(sent.split(":")[0], "#333")
+        out.append(f"<span style='color:{col}'>&#9632; {_esc(sent.rstrip('.'))}</span>")
+    return "".join(out)
 
 
 def _esc(s) -> str:
@@ -211,16 +223,9 @@ def _render_card(c: dict, bundle: dict, card_of_row: dict[str, str]) -> str:
         p.append(_render_visual(c["visual"]))
         if c["visual2"]:
             p.append(f"<div style='margin-top:8px'>{_render_visual(c['visual2'])}</div>")
-        bp = list((c["visual"] or {}).get("board", [])) + list((c["visual2"] or {}).get("board", []))
-        asm = list((c["visual"] or {}).get("assumed", [])) + list((c["visual2"] or {}).get("assumed", []))
-        if bp:
-            bp_s = ", ".join(sorted(set(x[1:] if x.startswith("X") else x for x in bp)))
-            asm_s = ", ".join(sorted(set(asm))) or "none"
-            p.append(
-                f"<p class='legend'><span style='color:#0b3d91;font-weight:600'>&#9632; board parts (netlist): {_esc(bp_s)}</span>"
-                f"<span style='color:#c05a00'>&#9632; assumptions: {_esc(asm_s)}</span>"
-                "<span style='color:#8a1c2b'>&#9632; model elements</span></p>"
-            )
+        note = VIS.roles_note(c["visual"], c["visual2"])
+        if note:
+            p.append(f"<p class='legend'>{_roles_html(note)}</p>")
         if c["visual_note"]:
             p.append(f"<p class='muted'>{_esc(c['visual_note'])}</p>")
 

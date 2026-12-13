@@ -5,7 +5,9 @@ walks the text fields of a manifest (cards and the top-level summary, context, c
 changes), removes every `{...}` template, and reports each remaining number followed by a unit unless it is declared:
 
   * its exact text is listed in `literal:` (per card, or at the top of the manifest for the whole file): true constants such
-    as a part value ("470 nF"), a requirement ("24.4 dBm") or a rail name ("12 V");
+    as a part value ("470 nF") or a requirement ("24.4 dBm");
+  * it is listed in the top-level `names:` list: a rail or net designator written with a unit ("12 V" for the 12 V rail). A name
+    is a label, not a result, so it is also left out of the shadow-result warning below;
   * it is in an `inputs:` entry with a `sheet:` reference (a datasheet figure is tied to its source);
   * it is in a command, path, netlist, file or table-file field (not scanned at all).
 
@@ -114,7 +116,7 @@ def _table_texts(tbl: Any, where: str) -> Iterator[tuple[str, Any]]:
 def typed_numbers(raw: dict, extra_texts: list[tuple[str, Any, list[str]]] = ()) -> list[dict]:
     """Typed-number warnings of a manifest `raw`. `extra_texts` is [(where, text, literal)] for text held outside the
     manifest that is rendered into it (the decision and proposed-change text of the findings register)."""
-    top_lit = list(map(str, raw.get("literal") or []))
+    top_lit = list(map(str, raw.get("literal") or [])) + list(map(str, raw.get("names") or []))
     out: list[dict] = []
 
     def add(where: str, text: Any, lit: list[str]) -> None:
@@ -142,4 +144,77 @@ def typed_numbers(raw: dict, extra_texts: list[tuple[str, Any, list[str]]] = ())
             add(f"card:{c.get('id')}.{f}", v, lit)
     for where, text, lit in extra_texts:
         add(where, text, top_lit + list(lit))
+    return out
+
+
+def _top_texts(raw: dict, extra_texts) -> Iterator[tuple[str, Any]]:
+    for key in ("title", "subtitle", "summary"):
+        yield key, raw.get(key)
+    ctx = raw.get("context") or {}
+    for key in ("in_scope", "out_of_scope", "system_caption"):
+        yield f"context.{key}", ctx.get(key)
+    for i, c in enumerate(ctx.get("conditions") or []):
+        yield f"context.conditions[{i}]", c
+    for i, c in enumerate(raw.get("conclusions") or []):
+        yield f"conclusions[{i}]", c
+    for key in ("decisions", "proposed_changes"):
+        for i, d in enumerate(raw.get(key) or []):
+            if isinstance(d, dict) and not set(d) <= {"findings", "see"}:
+                for f, v in d.items():
+                    if f not in ("findings", "finding"):
+                        yield f"{key}[{i}].{f}", v
+    for where, text, _lit in extra_texts:
+        yield where, text
+
+
+def literal_warnings(raw: dict, rows: dict, extra_texts: list = (), unit_of=None) -> list[str]:
+    """Warnings about `literal:` entries that hide something.
+
+    A literal is exempt from the typed-number rule everywhere in its scope, so it must be a true constant:
+      * it is a bare number and unit (not a phrase such as "12 V jack") equal to the typical or worst value of a coverage row: a result copied by hand, which would go stale
+        when the model is rerun (it should be a `{row: ...}` template);
+      * a top-level entry used on one card only (it belongs in that card's `literal:`), or on none (unused, delete it).
+    `rows` is {id: row}; `unit_of(row)` gives a row's unit (default: the row's `unit` spec)."""
+    unit_of = unit_of or (lambda r: str(r.spec.get("unit", "")))
+    out: list[str] = []
+    lits = [(where, str(x)) for where, src in (("top-level literal", raw.get("literal") or []),) for x in src]
+    for c in raw.get("cards") or []:
+        lits += [(f"card:{c.get('id')} literal", str(x)) for x in c.get("literal") or []]
+    for where, lit in lits:
+        m = TYPED.fullmatch(lit.strip().strip("()").strip())     # only a bare number+unit can pass for a result
+        if not m:
+            continue
+        num = re.sub(r"\s", "", m.group("num")).replace(",", ".").replace("−", "-")
+        if re.search(r"[0-9][\-–—]|to", num):
+            continue
+        try:
+            val = float(num)
+        except ValueError:
+            continue
+        for rid, r in rows.items():
+            u = unit_of(r)
+            if u != m.group("unit"):
+                continue
+            for field in ("typ", "worst"):
+                n = getattr(r, field, None)
+                if n is None:
+                    continue
+                try:
+                    same = abs(float(str(n.text).replace("−", "-")) - val) < 1e-12
+                except ValueError:
+                    same = False
+                if same:
+                    out.append(f"{where} '{lit}' equals the {'typical' if field == 'typ' else 'worst'} value of coverage row "
+                               f"'{rid}': a result typed by hand goes stale; use {{row: {rid}.{field}}} (or an {{expr:}})")
+    top = [str(x) for x in raw.get("literal") or []]
+    if top:
+        top_text = [t for _w, t in _top_texts(raw, extra_texts) if isinstance(t, str)]
+        for lit in top:
+            on_cards = [c.get("id") for c in raw.get("cards") or []
+                        if any(isinstance(t, str) and lit in t for _f, t in _texts(c))]
+            at_top = any(lit in t for t in top_text)
+            if not on_cards and not at_top:
+                out.append(f"top-level literal '{lit}' is not used in any text: delete it")
+            elif len(on_cards) == 1 and not at_top:
+                out.append(f"top-level literal '{lit}' is used on one card only ('{on_cards[0]}'): move it to that card's `literal:`")
     return out

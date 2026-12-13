@@ -4,7 +4,7 @@ analysis: analysis/32_sequencing
 title: "Power sequencing (2-RX): ramps, supervisor release, and pin limits"
 subtitle: "Prepared by: David Hunt"
 slice_only: true
-literal: ["12 V", "470 nF", "100 nF", "50 ms", "0.2–50 ms", "0.2 to 50 ms", "0–70 °C", "5 %", "0.3 V"]
+literal: ["12 V", "470 nF", "100 nF", "50 ms", "0–70 °C", "5 %", "0.3 V"]
 corners_source: "sim/survey.json#corners"
 
 summary: >
@@ -81,6 +81,7 @@ cards:
 
   # 2. FPGA Rail Ramp Times (1V0, 1V8, 3V3D)
   - id: fpga_ramps
+    literal: ["0.2 to 50 ms"]
     short: "FPGA rail ramps"
     kind: survey
     title: "FPGA rail ramp times (1V0, 1V8, 3V3D) vs DS181 Table 7"

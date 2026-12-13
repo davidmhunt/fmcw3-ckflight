@@ -434,14 +434,15 @@ def _expand_ylim(ax, values: list[float], pad: float = 0.12) -> None:
         ax.set_ylim(lo - pad * span * 0.3 if lo < 0 else lo, hi + pad * span)
 
 
-def _legend(ax, handles, ncol: int = 1, where: str = "inside") -> None:
-    """Legend inside the axes (where=inside, the least-covered corner) or below them (where=below)."""
+def _legend(ax, handles, ncol: int = 1, where: str = "below") -> None:
+    """Legend below the axes (the default: it never covers data), or inside them (where=inside, the least-covered corner;
+    any matplotlib `loc` also works) when the manifest asks for it with `legend_at`."""
     if not handles:
         return
     if where == "below":
         for h in handles:
             h.set_label(_wrap(h.get_label(), 44 if ncol == 1 else 60))
-        ax.legend(handles=handles, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.2), frameon=False, ncol=ncol)
+        ax.legend(handles=handles, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.24), frameon=False, ncol=ncol)
     else:
         for h in handles:
             h.set_label(_wrap(h.get_label(), 48))
@@ -587,7 +588,17 @@ def draw_waveform(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
         if not by_step:
             ax.plot(x[::s], y[::s], color=col, lw=1.8, zorder=4)
         ax.plot([x[j]], [val], "o" if mark == "peak" else "v", color=col, ms=7, zorder=5, mec="white")
-        lab = (ctx.label(sp["label"], v=shown, peak=val, step=i + 1, x=float(x[j]), unit=unit) if sp.get("label")
+        label_t = sp.get("label")
+        marked_unsettled = False
+        if sp.get("settled") is not None and sp.get("unsettled_label"):
+            # a corner that does not settle has no step deviation: the label says so, from the run's own `settled` flag
+            flags = ctx._data(str(sp["settled"]["data"] if isinstance(sp["settled"], dict) else sp["settled"]))
+            if i >= len(flags):
+                raise ChartError(f"highlight.{role}.settled has {len(flags)} entries, step {i + 1} wanted")
+            if not flags[i]:
+                label_t = sp["unsettled_label"]
+                marked_unsettled = True
+        lab = (ctx.label(label_t, v=shown, peak=val, step=i + 1, x=float(x[j]), unit=unit) if label_t
                else f"{role}: {'peak' if mark == 'peak' else 'dip'} {shown:.4g}" + (f" {unit}" if unit else ""))
         h = _line_handle(col, lab, 1.8) if not by_step else _line_handle(col, lab, 0, marker="o", ls="")
         handles.append(h)
@@ -595,7 +606,7 @@ def draw_waveform(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
         if role == "worst" and p.get("annotate", True):
             ax.annotate(f"worst {val:.4g}" + (f" {unit}" if unit else ""), (x[j], val), xytext=(8, -16),
                         textcoords="offset points", fontsize=8.5, color=col)
-        marked[role] = dict(step=i + 1, value=shown, trace_value=val, x=float(x[j]), label=lab)
+        marked[role] = dict(step=i + 1, value=shown, trace_value=val, x=float(x[j]), label=lab, **({'settled': False} if marked_unsettled else {}))
     if p.get("check"):
         ck = p["check"]
         rec = ctx.numbers(ck["value"], "check.value")
@@ -633,7 +644,7 @@ def draw_waveform(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
     if p.get("title"):
         ax.set_title(ctx.text(p["title"]), fontsize=10)
     if p.get("legend", True):
-        _legend(ax, handles, where=p.get("legend_at", "inside"))
+        _legend(ax, handles, where=p.get("legend_at", "below"))
     meta.update(type="waveform", marked=marked, limits=[dict(value=l["value"], label=l["label"], source=l["source"]) for l in lims],
                 steps=n)
 
@@ -799,7 +810,7 @@ def draw_bode(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
     _draw_limits(a1, gm_lims)
     a1.set_title(ctx.text(p.get("gain_title", "loop gain")), fontsize=10)
     a2.set_title(ctx.text(p.get("phase_title", "phase margin = this curve at the 0 dB crossing")), fontsize=10)
-    _legend(a2, handles, where=p.get("legend_at", "lower left"))
+    _legend(a2, handles, where=p.get("legend_at", "below"))
     meta.update(type="bode", marked=marked, limits=[dict(value=l["value"], label=l["label"], source=l["source"]) for l in pm_lims + gm_lims],
                 steps=n)
 

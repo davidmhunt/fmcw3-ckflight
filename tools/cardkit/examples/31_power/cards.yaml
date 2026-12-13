@@ -4,7 +4,8 @@ analysis: analysis/31_power
 title: "Power tree: 12 V input and buck converters (evidence cards)"
 subtitle: "Prepared by: David Hunt"
 slice_only: true
-literal: ["12 V","1.0 V","3.8 V","5.6 V","5 V","24 V","25 V","12.0 V","12.6 V","5 %","11.4 to 12.6 V","11.4–12.6 V","0 to 70 °C","-40 to 85 °C","33 µH","10 µF","4.7–10 µH","1.1 MHz","1.25 MHz","500 kHz","70 ns","60 deg","1.6 ms","20%","20 %","40 %"]
+names: ["12 V","1.0 V","3.8 V","5.6 V","5 V"]     # rail designators, not results
+literal: ["12.0 V ± 5 %","24 V","12.6 V","5 %","11.4 to 12.6 V","11.4–12.6 V","0 to 70 °C","-40 to 85 °C","33 µH","4.7–10 µH","1.1 MHz","1.25 MHz","500 kHz","70 ns"]
 corners_source: "sim/survey.json#corners"
 
 summary: >
@@ -98,6 +99,7 @@ cards:
 
   # 1. Hot plug at 12 V jack
   - id: hotplug
+    literal: ["25 V", "10 µF"]
     short: "Hot plug (12 V)"
     kind: survey
     title: "Hot plug at the 12 V jack (CON2, C64, FB11 and the 12 V ceramics)"
@@ -110,7 +112,6 @@ cards:
     visual:
       type: asc
       file: sim/sv_hotplug_fb11.asc
-      assumed_pat: "(V1|Lcable|Rcable|Ltr\\d+|RinU21)"
       value_subs:
         - ["^\\{ktr\\*", "trace L (case)*", true]
         - ["^MPZ2012", "", false]
@@ -156,11 +157,9 @@ cards:
     visual:
       type: asc
       file: sim/hotplug_jack.asc
-      assumed_pat: "(V1|Lcable|Rcable)"
     visual2:
       type: asc
       file: sim/hotplug_input.asc
-      assumed_pat: "(V1|Lcable|Rcable)"
     visual_note: "Top: jack node alone (bead open). Bottom: whole 12 V input with bead shorted (saturated)."
     model: "LTspice transient of both bracket circuits over the same 9 leads + lossless energy bound (input12v.py)."
     inputs:
@@ -226,6 +225,7 @@ cards:
 
   # 2. Shared 12 V node
   - id: board12v
+    literal: ["1.6 ms"]
     short: "12 V node switching"
     kind: survey
     title: "Shared 12 V node with all three bucks switching"
@@ -237,7 +237,6 @@ cards:
       type: asc
       file: sim/sv_board_12v.asc
       y_window: [1800, 3600]
-      assumed_pat: "(V1|Lcable|Rcable|Ltr\\d+|RinU21)"
       value_subs:
         - ["^\\{ktr\\*", "trace L (case)*", true]
         - ["^MPZ2012", "", false]
@@ -387,7 +386,7 @@ cards:
             mark: dip
             highlight:
               typical: {index: 0, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u17_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "typical corner: step deviation {v:.1f} mV"}
-              worst: {index: 1, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u17_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "worst-margin corner: step deviation {v:.0f} mV"}
+              worst: {index: 1, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u17_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "worst-margin corner: step deviation {v:.0f} mV", settled: "sim/survey_ltspice.json#circuits.sv_buck_u17_step.steps.*.settled", unsettled_label: "worst-margin corner: does not settle (swing of {v:.0f} mV, not a step deviation)"}
             annotate: false
             legend_at: below
             limit: {row: caps_1v0, label: "band left {text} {unit}", scale: -1, optional: true}
@@ -462,7 +461,7 @@ cards:
             mark: dip
             highlight:
               typical: {index: 0, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u18_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "typical corner: step deviation {v:.1f} mV"}
-              worst: {index: 1, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u18_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "worst-margin corner: step deviation {v:.0f} mV"}
+              worst: {index: 1, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u18_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "worst-margin corner: step deviation {v:.0f} mV", settled: "sim/survey_ltspice.json#circuits.sv_buck_u18_step.steps.*.settled", unsettled_label: "worst-margin corner: does not settle (swing of {v:.0f} mV, not a step deviation)"}
             annotate: false
             legend_at: below
             limit: {row: caps_3v8, label: "band left {text} {unit}", scale: -1, optional: true}
@@ -536,7 +535,7 @@ cards:
             mark: dip
             highlight:
               typical: {index: 0, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u19_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "typical corner: step deviation {v:.1f} mV"}
-              worst: {index: 1, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u19_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "worst-margin corner: step deviation {v:.0f} mV"}
+              worst: {index: 1, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u19_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "worst-margin corner: step deviation {v:.0f} mV", settled: "sim/survey_ltspice.json#circuits.sv_buck_u19_step.steps.*.settled", unsettled_label: "worst-margin corner: does not settle (swing of {v:.0f} mV, not a step deviation)"}
             annotate: false
             legend_at: below
             limit: {row: caps_5v6, label: "band left {text} {unit}", scale: -1, optional: true}
@@ -546,6 +545,7 @@ cards:
 
   # 5b. Deep dive: buck loop
   - id: buckloop_dd
+    literal: ["60 deg", "20%"]
     short: "Buck loop deep dive"
     kind: deep_dive
     title: "Deep dive: buck loop phase margin & inductor / Cff options"
@@ -777,6 +777,7 @@ cards:
 
   # 7. Inductor peak current
   - id: peak
+    literal: ["20 %", "40 %"]
     short: "Inductor peak"
     kind: survey
     title: "Inductor peak current against saturation"

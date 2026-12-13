@@ -6,6 +6,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from . import render_html, render_md, render_pptx, schema as SC
@@ -13,104 +14,148 @@ from . import render_html, render_md, render_pptx, schema as SC
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
-_PDFLATEX_SUBS = [
-    ("Ω", "ohm"),
-    ("µ", "u"),
-    ("μ", "u"),
-    ("≥", ">="),
-    ("≤", "<="),
-    ("→", "->"),
-    ("←", "<-"),
-    ("±", "+/-"),
-    ("×", "x"),
-    ("°", " deg"),
-    ("·", "|"),
-    ("—", "--"),
-    ("–", "-"),
-    ("…", "..."),
-]
+PDF_FONT = "DejaVu Sans"          # has Ω µ ± ≤ ≥ → ° – and is installed natively and in the fmcw3-tools image
+PDF_MONO_FONT = "DejaVu Sans Mono"
 
 
-def _sanitize_pdflatex(text: str) -> str:
-    for a, b in _PDFLATEX_SUBS:
-        text = text.replace(a, b)
-    return text
+class PdfError(RuntimeError):
+    """The report PDF (or the deck PDF) could not be built; the message carries the tool's error output."""
 
 
-def _md_to_pdf(md_path: Path, pdf_path: Path) -> bool:
-    """Compile Markdown report to a formatted native PDF via pandoc (native or ./run --docker fallback)."""
-    md_path = md_path.resolve()
-    pdf_path = pdf_path.resolve()
-    try:
-        rel_pdf = pdf_path.relative_to(REPO_ROOT)
-    except ValueError:
-        rel_pdf = pdf_path
+def pdf_engine() -> str | None:
+    """The LaTeX engine of this machine: xelatex, else lualatex when its font loader (luaotfload) is installed. pdflatex is not
+    used: it cannot set Ω or µ. None when there is no Unicode engine."""
+    if shutil.which("xelatex"):
+        return "xelatex"
+    if shutil.which("lualatex") and shutil.which("kpsewhich"):
+        r = subprocess.run(["kpsewhich", "luaotfload-main.lua"], capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip():
+            return "lualatex"
+    return None
 
-    txt = _sanitize_pdflatex(md_path.read_text().replace(str(REPO_ROOT) + "/", ""))
-    tmp_md = md_path.with_suffix(".pandoc.md")
-    tmp_md.write_text(txt)
-    try:
+
+def _pandoc_args(md: Path, out: Path) -> list[str]:
+    return [str(md), "-o", str(out), "--toc", "--toc-depth=2", "-V", "geometry:margin=1.8cm", "-V", "fontsize=10pt",
+            "-V", "colorlinks=true", "-V", f"mainfont={PDF_FONT}", "-V", f"sansfont={PDF_FONT}", "-V", f"monofont={PDF_MONO_FONT}"]
+
+
+def _run(argv: list[str], what: str) -> subprocess.CompletedProcess:
+    r = subprocess.run(argv, cwd=REPO_ROOT, capture_output=True, text=True)
+    if r.returncode:
+        tail = (r.stderr.strip() or r.stdout.strip())[-1500:]
+        raise PdfError(f"{what} failed ({r.returncode}): {tail}")
+    return r
+
+
+def md_to_pdf(md_path: Path, pdf_path: Path) -> Path:
+    """Compile the Markdown report to a PDF with pandoc and a Unicode LaTeX engine (xelatex, else lualatex), set in DejaVu Sans
+    (Ω µ ± ≤ ≥ → ° – all print). Where the work happens:
+
+      * this machine has pandoc and an engine (native with pandoc, or the container once its image has texlive-xetex): pandoc
+        builds the PDF directly;
+      * this machine has an engine but no pandoc (a native run): pandoc runs in the fmcw3-tools container (`./run --docker`)
+        and writes the .tex, and the local engine compiles it (two passes, for the table of contents);
+      * otherwise PdfError says what is missing.
+
+    Raises PdfError with the tool's error output when the build fails."""
+    md_path, pdf_path = md_path.resolve(), pdf_path.resolve()
+    pandoc, engine = shutil.which("pandoc"), pdf_engine()
+
+    def rel(p: Path) -> Path:
         try:
-            rel_tmp = tmp_md.relative_to(REPO_ROOT)
+            return p.relative_to(REPO_ROOT)
         except ValueError:
-            rel_tmp = tmp_md
-        base_args = [
-            str(rel_tmp),
-            "-o",
-            str(rel_pdf),
-            "--toc",
-            "--toc-depth=2",
-            "-V",
-            "geometry:margin=1.8cm",
-            "-V",
-            "fontsize=10pt",
-            "-V",
-            "colorlinks=true",
-        ]
-        if shutil.which("pandoc"):
-            r = subprocess.run(["pandoc"] + base_args, cwd=REPO_ROOT, capture_output=True, text=True)
-            if r.returncode == 0:
-                return True
-            print(f"  [warn] pandoc failed: {r.stderr.strip()[:240]}", file=sys.stderr)
-            return False
+            return p
 
-        run_sh = REPO_ROOT / "run"
-        if run_sh.is_file():
-            r = subprocess.run([str(run_sh), "--docker", "pandoc"] + base_args, cwd=REPO_ROOT, capture_output=True, text=True)
-            if r.returncode == 0:
-                return True
-            print(f"  [warn] docker pandoc failed: {r.stderr.strip()[:240]}", file=sys.stderr)
+    if pandoc and not engine:
+        raise PdfError("pandoc is here but there is no Unicode LaTeX engine (xelatex, or lualatex with luaotfload), so Ω, µ and ± "
+                       "cannot be set. In the container: rebuild the image (docker/Dockerfile now installs texlive-xetex): "
+                       "`docker build -t fmcw3-tools docker/`; or run natively: `./run --native ...`")
+    if not pandoc and not (engine and (REPO_ROOT / "run").is_file()):
+        raise PdfError("neither pandoc nor a LaTeX engine is available: run through ./run")
+    tmp_md = md_path.with_suffix(".pandoc.md")
+    tmp_md.write_text(md_path.read_text().replace(str(REPO_ROOT) + "/", ""))
+    tex = md_path.with_suffix(".pandoc.tex")
+    try:
+        if pandoc:
+            _run(["pandoc", *_pandoc_args(rel(tmp_md), rel(pdf_path)), f"--pdf-engine={engine}"], "pandoc")
+        else:
+            _run([str(REPO_ROOT / "run"), "--docker", "pandoc", *_pandoc_args(rel(tmp_md), rel(tex)), "-s"], "pandoc (container)")
+            for _pass in range(2):
+                _run([engine, "-interaction=nonstopmode", "-halt-on-error", f"-output-directory={pdf_path.parent}",
+                      f"-jobname={pdf_path.stem}", str(tex)], f"{engine}")
+        if not pdf_path.is_file():
+            raise PdfError(f"no {pdf_path.name} was produced")
     finally:
         tmp_md.unlink(missing_ok=True)
-    return False
+        tex.unlink(missing_ok=True)
+        for ext in (".aux", ".log", ".out", ".toc"):
+            pdf_path.with_suffix(ext).unlink(missing_ok=True)
+    return pdf_path
+
+
+def deck_to_pdf(pptx: Path, pdf: Path) -> Path:
+    """Export the deck to PDF with LibreOffice (tools/build_report.py); raises PdfError with the reason."""
+    if str(REPO_ROOT / "tools") not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT / "tools"))
+    import build_report as BR
+
+    try:
+        BR.build_deck_pdf(pptx, pdf)
+    except SystemExit as exc:                       # build_report reports failures by exiting with a message
+        raise PdfError(str(exc.code if exc.code not in (None, 0, 1) else "LibreOffice export failed")) from exc
+    if not pdf.is_file():
+        raise PdfError(f"LibreOffice produced no {pdf.name}")
+    return pdf
+
+
+def layout_problems(bundle: dict) -> list[str]:
+    """Lay the deck out in a throw-away file and return the text that does not fit (the `--check` overflow test)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        _p, probs = render_pptx.render_pptx(bundle, Path(tmp) / "layout.pptx")
+    return probs
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Render an evidence-card analysis bundle (cards.yaml) to HTML, PPTX, MD, and audit JSON.")
+    ap = argparse.ArgumentParser(description="Render an evidence-card analysis bundle (cards.yaml) to HTML, PPTX, MD (+ PDFs), and audit JSON.")
     ap.add_argument("cards_yaml", help="Path to cards.yaml")
     ap.add_argument("--out", help="Output directory (default: reports/cards/<analysis name>/)")
     ap.add_argument("--stem", help="Output filename stem (default: <analysis_name>_cards)")
     ap.add_argument("--html", action="store_true", help="Build HTML only (or combine with --pptx / --md)")
-    ap.add_argument("--pptx", action="store_true", help="Build PPTX")
-    ap.add_argument("--md", action="store_true", help="Build Markdown report")
-    ap.add_argument("--no-pdf", action="store_true", help="Skip LibreOffice PPTX->PDF export")
+    ap.add_argument("--pptx", action="store_true", help="Build PPTX (+ its PDF)")
+    ap.add_argument("--md", action="store_true", help="Build the Markdown report (+ its PDF)")
+    ap.add_argument("--no-pdf", action="store_true", help="Skip both PDFs (the report PDF and the deck PDF); otherwise a failed PDF build exits non-zero")
     ap.add_argument("--strict-numbers", action="store_true",
                     help="Typed numbers with a unit (not from a template, not in `literal:`) are errors, not warnings")
-    ap.add_argument("--check", action="store_true", help="Validate only; exit 1 on any error, write nothing")
+    ap.add_argument("--no-freshness", action="store_true",
+                    help="Skip the stale-data checks (freshness record, .raw against .cir, figure age); for synthetic fixtures")
+    ap.add_argument("--check", action="store_true",
+                    help="Validate (incl. stale data and a dry layout of the deck for overflow); exit 1 on any error, write nothing")
     args = ap.parse_args(argv)
 
     cards_path = Path(args.cards_yaml).resolve()
     fig_dir = (Path(args.out).resolve() / "fig") if args.out else None
-    bundle = SC.load_bundle(cards_path, fig_dir=fig_dir, strict_numbers=args.strict_numbers)
+    if args.check and fig_dir is None:
+        fig_dir = Path(tempfile.mkdtemp(prefix="cardkit_check_")) / "fig"
+    bundle = SC.load_bundle(cards_path, fig_dir=fig_dir, strict_numbers=args.strict_numbers, freshness=not args.no_freshness)
     out_dir = Path(args.out).resolve() if args.out else SC.default_out_dir(Path(bundle["analysis_dir"]))
     stem = args.stem or f"{bundle['analysis_name']}_cards"
 
-    errs = bundle["validation_errors"]
+    errs = list(bundle["validation_errors"])
     warns = bundle["typed_number_warnings"]
     if warns and not args.strict_numbers:
         print(f"[cardkit] {len(warns)} typed number(s) with a unit (warning; --strict-numbers makes them errors):", file=sys.stderr)
         for w in warns:
             print(f"  - {w['where']}: '{w['text']}'", file=sys.stderr)
+    if bundle["warnings"]:
+        print(f"[cardkit] {len(bundle['warnings'])} warning(s):", file=sys.stderr)
+        for w in bundle["warnings"]:
+            print(f"  - {w}", file=sys.stderr)
+    if args.check:
+        try:
+            errs += [f"layout: {p}" for p in layout_problems(bundle)]
+        except Exception as exc:                    # a deck that cannot be laid out is itself the finding
+            errs.append(f"layout: the deck could not be laid out ({type(exc).__name__}: {exc})")
     if errs:
         print(f"[cardkit] {len(errs)} validation error(s) in {cards_path}:", file=sys.stderr)
         for e in errs:
@@ -126,6 +171,7 @@ def main(argv: list[str] | None = None) -> int:
     audit_path.write_text(json.dumps(SC.audit_summary(bundle), indent=2))
     print("wrote", audit_path)
 
+    failures: list[str] = []
     do_all = not (args.html or args.pptx or args.md)
     if do_all or args.html:
         hp = render_html.render_html(bundle, out_dir / f"{stem}.html")
@@ -135,20 +181,26 @@ def main(argv: list[str] | None = None) -> int:
         print("wrote", mp, f"({mp.stat().st_size // 1024} kB)")
         if not args.no_pdf:
             tpdf = out_dir / f"{stem}.pdf"
-            if _md_to_pdf(mp, tpdf):
+            try:
+                md_to_pdf(mp, tpdf)
                 print("wrote", tpdf, f"({tpdf.stat().st_size // 1024} kB)")
+            except PdfError as exc:
+                failures.append(f"report PDF: {exc}")
     if do_all or args.pptx:
         pp, probs = render_pptx.render_pptx(bundle, out_dir / f"{stem}.pptx")
         print("wrote", pp, f"({pp.stat().st_size // 1024} kB)")
         for pr in probs:
-            print("  layout note:", pr)
+            failures.append(f"layout: {pr}")
         if not args.no_pdf:
-            if str(REPO_ROOT / "tools") not in sys.path:
-                sys.path.insert(0, str(REPO_ROOT / "tools"))
-            import build_report as BR
-
             pdf_path = out_dir / f"{stem}_ppt.pdf"
-            BR.build_deck_pdf(pp, pdf_path)
-            print("wrote", pdf_path, f"({pdf_path.stat().st_size // 1024} kB)")
+            try:
+                deck_to_pdf(pp, pdf_path)
+                print("wrote", pdf_path, f"({pdf_path.stat().st_size // 1024} kB)")
+            except PdfError as exc:
+                failures.append(f"deck PDF: {exc}")
 
-    return 1 if errs else 0
+    if failures:
+        print(f"[cardkit] {len(failures)} problem(s) in the build:", file=sys.stderr)
+        for f in failures:
+            print(f"  - {f}", file=sys.stderr)
+    return 1 if (errs or failures) else 0

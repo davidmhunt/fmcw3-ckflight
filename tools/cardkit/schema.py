@@ -23,6 +23,7 @@ from . import expr as EX  # noqa: E402
 from . import numbers as NUM  # noqa: E402
 from . import charts as CH  # noqa: E402
 from . import visuals as VIS  # noqa: E402
+from . import board as BOARD  # noqa: E402
 
 STATUS_ORDER = [
     "Gap",
@@ -110,6 +111,11 @@ class Resolver:
         self.facts = facts
         self._cache: dict[Path, Any] = {}
         self.errors: list[str] = []
+        self.warnings: list[str] = []
+        self.board_project = "kicad"
+
+    def board_refs(self) -> frozenset[str]:
+        return BOARD.board_refdes(self.board_project)
 
     def resolve_path(self, rel: str | Path) -> Path:
         p = Path(rel)
@@ -409,7 +415,7 @@ def verdict_short(r: Any) -> str:
     is_db = u.lower().startswith("db")
     if r.method == "not evaluated":
         reason = r.spec.get("reason", "not evaluated")
-        return f"Not evaluated: {reason[:110]}" + ("…" if len(reason) > 110 else "")
+        return f"Not evaluated: {reason}"
     if not lim:
         base = f"Typical {r.typ.text} {u}".strip() if r.typ else "No numeric result"
         if r.worst:
@@ -465,10 +471,13 @@ def _resolve_visual(spec: dict | None, analysis_dir: Path, resolver: Resolver, f
             resolver.errors.append(f"card '{card_id}': .asc file not found: {spec['file']}")
             return None
         out_png = fig_dir / f"v_{card_id}{suffix}.png"
-        return VIS.draw_asc(
+        vis = VIS.draw_asc(
             asc_path,
             out_png,
-            assumed_pat=spec.get("assumed_pat", r"(?!)"),
+            assumed_pat=spec.get("assumed_pat"),
+            board_pat=spec.get("board_pat"),
+            model_pat=spec.get("model_pat"),
+            board_refs=resolver.board_refs(),
             y_window=tuple(spec["y_window"]) if spec.get("y_window") else None,
             keep_labels=spec.get("keep_labels", True),
             scale=float(spec.get("scale", 1 / 80.0)),
@@ -477,6 +486,11 @@ def _resolve_visual(spec: dict | None, analysis_dir: Path, resolver: Resolver, f
             moves=spec.get("moves", ()),
             value_subs=spec.get("value_subs"),
         )
+        vis["file"] = asc_path
+        resolver.errors += VIS.roles_problems(card_id, vis)
+        resolver.warnings += [f"card '{card_id}': {n} is drawn as a board part but is not a refdes of the board ({spec['file']})"
+                              for n in vis["board_not_on_board"]]
+        return vis
     if vtype == "formula":
         out_png = fig_dir / f"v_{card_id}{suffix}.png"
         title = resolver.expand(spec.get("title", ""), f"card:{card_id}.visual.title")
@@ -489,7 +503,8 @@ def _resolve_visual(spec: dict | None, analysis_dir: Path, resolver: Resolver, f
             resolver.errors.append(f"card '{card_id}': visual file not found: {spec['file']}")
             return None
         svg = p.read_text() if p.suffix.lower() == ".svg" else None
-        return dict(type=vtype, png=p, svg=svg, board=spec.get("board", []), assumed=spec.get("assumed", []), model=[], stepped=False)
+        return dict(type=vtype, png=p, svg=svg, board=spec.get("board", []), assumed=spec.get("assumed", []), model=[], stepped=False,
+                    file=p)
     if vtype == "table":
         tbl = load_table(spec, resolver, f"card:{card_id}.visual")
         return dict(type="table", table=tbl, png=None, svg=None, board=[], assumed=[], model=[], stepped=False)
@@ -571,8 +586,11 @@ def build_register_table(items: list, field: str, reg: dict, resolver: "Resolver
     return rows
 
 
-def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: bool = False) -> dict:
-    """Load `cards.yaml` + its analysis's `coverage.yaml` into a complete, resolved Bundle."""
+def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: bool = False, freshness: bool = True) -> dict:
+    """Load `cards.yaml` + its analysis's `coverage.yaml` into a complete, resolved Bundle.
+
+    With `freshness` (the default) the stale-data checks of `cardkit.checks` run as part of validation (a stale analysis, a
+    stored .raw that is not of its .cir, a figure older than the data); `freshness=False` skips them (`--no-freshness`)."""
     cards_yaml = Path(cards_yaml).resolve()
     raw = yaml.safe_load(cards_yaml.read_text()) or {}
     cards_dir = cards_yaml.parent
@@ -595,11 +613,12 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
     facts = json.loads(facts_path.read_text()) if facts_path.is_file() else {}
 
     resolver = Resolver(analysis_dir, cards_dir, rows, facts)
+    resolver.board_project = str(raw.get("board", "kicad"))
     corners_idx = _load_corners_index(raw, resolver)
 
     short_labels: dict[str, str] = {}
     for rid, r in rows.items():
-        short_labels[rid] = (raw.get("short_labels") or {}).get(rid, r.spec.get("what", rid)[:36])
+        short_labels[rid] = (raw.get("short_labels") or {}).get(rid, r.spec.get("what", rid))
 
     # Normalize cards
     cards: list[dict] = []
@@ -656,12 +675,14 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
 
         # Netlists (.cir files)
         netlist_text = None
+        netlist_paths: list[Path] = []
         netlist_files = c.get("netlists") or ([c["netlist"]] if c.get("netlist") else [])
         if netlist_files:
             chunks = []
             for nf in netlist_files:
                 np_ = resolver.resolve_path(nf)
                 if np_.is_file():
+                    netlist_paths.append(np_)
                     chunks.append(f"* --- {nf} ---\n" + np_.read_text())
                 else:
                     resolver.errors.append(f"{where}: netlist not found: {nf}")
@@ -724,6 +745,8 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
                 commands=cmds,
                 open_tool=open_tool,
                 netlist=netlist_text,
+                netlist_paths=netlist_paths,
+                result_chart_spec=bool(res_spec.get("chart")),
                 result_figure=res_fig,
                 result_chart=res_chart,
                 result_table=res_table,
@@ -793,11 +816,19 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
         datasheets=datasheets,
         findings_reg=findings_reg,
         resolver_errors=resolver.errors,
+        warnings=resolver.warnings,
         typed_number_warnings=NUM.typed_numbers(raw, extra_texts),
         strict_numbers=False,
     )
     bundle["strict_numbers"] = strict_numbers
+    bundle["literal_warnings"] = NUM.literal_warnings(raw, rows, extra_texts, unit_of=row_unit)
+    bundle["warnings"] = list(bundle["warnings"]) + bundle["literal_warnings"]
     bundle["validation_errors"] = validate(bundle)
+    if freshness:
+        from . import checks as CHK
+        errs, warns = CHK.freshness(bundle)
+        bundle["validation_errors"] += errs
+        bundle["warnings"] += warns
     return bundle
 
 

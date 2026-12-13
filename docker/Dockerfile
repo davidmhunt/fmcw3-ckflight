@@ -41,6 +41,12 @@ RUN mkdir -p /opt/freerouting \
  && rm /tmp/freerouting-cli.tar.gz
 ENV PATH=/opt/freerouting:$PATH
 
+# A Unicode LaTeX engine for the evidence-card report PDF (tools/render_cards.py): pdflatex cannot set Ω or µ, and the image's
+# lualatex has no font loader. Its own layer, so an existing image rebuilds only this step.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends texlive-xetex \
+ && rm -rf /var/lib/apt/lists/*
+
 # ./run starts the container with the caller's uid, which has no passwd entry.
 ENV HOME=/tmp \
     UV_CACHE_DIR=/tmp/uv-cache \

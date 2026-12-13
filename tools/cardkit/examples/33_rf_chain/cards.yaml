@@ -4,7 +4,8 @@ analysis: analysis/33_rf_chain
 title: "RF chain (2-RX): TX power, LO drive, and RX overload"
 subtitle: "Prepared by: David Hunt"
 slice_only: true
-literal: ["5.60–5.90 GHz", "5.6–5.9 GHz", "5.8 GHz", "24.4 dBm", "0–70 °C", "85 °C", "-10 dBm", "-10 to +10 dBm", "+1 dBm", "1 dB", "3 dB", "6 dB", "5 V"]
+names: ["5 V"]     # rail designator, not a result
+literal: ["5.60–5.90 GHz", "5.6–5.9 GHz", "24.4 dBm", "0–70 °C", "85 °C", "-10 dBm", "+1 dBm", "1 dB", "3 dB hybrid", "6 dB"]
 corners_source: "data/corners.yaml#factors"
 
 summary: >
@@ -47,6 +48,7 @@ groups:
 cards:
   # 1. RF Level / Link Budget Table Card (loaded directly from build/levels_deck.csv!)
   - id: rf_level_budget
+    literal: ["5.8 GHz"]
     short: "RF level budget"
     kind: table
     title: "TX, LO, and PLL level budget across corners (5.8 GHz)"
@@ -111,6 +113,7 @@ cards:
 
   # 3. Coupler Z1 & LO Drive
   - id: lo_drive
+    literal: ["-10 to +10 dBm"]
     short: "Coupler Z1 & LO"
     kind: survey
     title: "Coupler Z1 coupling and mixer U29 LO drive level"

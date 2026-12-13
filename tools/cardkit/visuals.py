@@ -11,6 +11,7 @@ import io
 import math
 import re
 import sys
+import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -95,17 +96,64 @@ def value_text(kind: str, raw: str | None, params: dict, value_subs: list | None
             star = "*" if tok.endswith("*") else ""
             tok2 = tok.rstrip("*") + unit + star
         t = t.replace(tok, tok2, 1)
-    if len(t) > 30:
-        t = t[:27] + "…"
+    if len(t) > 30:        # a long value wraps onto more lines; it is never cut off
+        t = textwrap.fill(t, 30)
     return t, stepped
 
 
-def _role_of(name: str, board: set[str], assumed_pat: str) -> str:
-    if name in board or (name[:1] == "X" and name[1:] in board):
+# Prefixes of elements that are models, not parts: behavioural and controlled sources, subcircuits and the devices that exist only
+# through a `.model` card. Independent sources (V, I) are assumptions; any other element not on the board is an assumption too.
+MODEL_PREFIXES = set("XBEGFHDQMJSWTOUYZ")
+SOURCE_PREFIXES = set("VI")
+
+
+def _role_of(name: str, board: set[str], assumed_pat: str | None = None, board_pat: str | None = None,
+             model_pat: str | None = None) -> str:
+    """Role of a drawn element: `board`, `assumed` or `model`, from the data.
+
+    Order: an override pattern (`model_pat`, `assumed_pat`, `board_pat`, in that order) wins; then a name that is a refdes of
+    the board (`board`, with the subcircuit X stripped) is a board part; independent sources V*/I* are assumed; behavioural,
+    controlled and `.model`-only elements are model elements; every other element that is not on the board is assumed."""
+    bare = name[1:] if name[:1] == "X" else name
+    for pat, role in ((model_pat, "model"), (assumed_pat, "assumed"), (board_pat, "board")):
+        if pat and re.fullmatch(pat, name):
+            return role
+    if name in board or bare in board:
         return "board"
-    if assumed_pat and re.fullmatch(assumed_pat, name):
+    first = name[:1].upper()
+    if first in SOURCE_PREFIXES:
         return "assumed"
-    return "model"
+    if first in MODEL_PREFIXES:
+        return "model"
+    return "assumed"
+
+
+def roles_note(*visuals: dict | None, max_names: int | None = None) -> str:
+    """The diagram note, generated from the roles of the drawn elements of one or two circuit visuals ('' for none).
+    With `max_names`, a longer list ends in "and N more" (never cut off silently; the full lists are in the HTML and report)."""
+    vs = [v for v in visuals if v and (v.get("type") == "asc" or v.get("board"))]
+    if not vs:
+        return ""
+
+    def names(role, strip=False):
+        out = {n for v in vs for n in v.get(role, [])}
+        ns = sorted({n[1:] if strip and n.startswith("X") else n for n in out}, key=nat_key)
+        if max_names and len(ns) > max_names:
+            return ", ".join(ns[:max_names]) + f" and {len(ns) - max_names} more"
+        return ", ".join(ns) or "none"
+    return (f"Blue: board parts {names('board', True)}. Orange: assumptions {names('assumed')}. "
+            f"Red: model elements {names('model')}.")
+
+
+def roles_problems(card_id: str, *visuals: dict | None) -> list[str]:
+    """Validation errors of the colouring: an independent source drawn as anything but an assumption."""
+    out = []
+    for v in visuals:
+        if v and v.get("type") == "asc":
+            for n in v.get("sources_not_assumed", []):
+                out.append(f"card '{card_id}': independent source {n} is drawn as a {v['roles'][n]} element, so the diagram note "
+                           "would not list it among the assumptions (check `model_pat`/`board_pat`)")
+    return out
 
 
 def _board_parts(text: str) -> set[str]:
@@ -116,7 +164,7 @@ def _board_parts(text: str) -> set[str]:
 def draw_asc(
     asc: Path,
     out_png: Path,
-    assumed_pat: str = r"(?!)",
+    assumed_pat: str | None = None,
     y_window: tuple[float, float] | None = None,
     keep_labels: bool = True,
     scale: float = 1 / 80.0,
@@ -124,8 +172,15 @@ def draw_asc(
     title: str | None = None,
     moves: list | tuple = (),
     value_subs: list | None = None,
+    board_refs=None,
+    board_pat: str | None = None,
+    model_pat: str | None = None,
 ) -> dict:
-    """Render an LTspice .asc circuit to PNG + inline SVG with 3-color board/assumed/model role coding."""
+    """Render an LTspice .asc circuit to PNG + inline SVG with 3-color board/assumed/model role coding.
+
+    Roles come from the data (see `_role_of`): `board_refs` is the set of refdes of the board; the `;board parts:` line of the
+    .asc may add names (each one not in `board_refs` is returned in `board_not_on_board`); `assumed_pat`, `board_pat` and
+    `model_pat` are optional overrides."""
     asc = Path(asc)
     text = asc.read_text()
     cir = asc.with_suffix(".cir")
@@ -133,7 +188,9 @@ def draw_asc(
     symbols = {p.stem: p.read_text() for p in asc.parent.glob("*.asy")}
     table = A.symbol_table(symbols)
     syms, wires, flags, texts = A.read_asc_geometry(text)
-    board = _board_parts(text)
+    listed = _board_parts(text)
+    refs = set(board_refs) if board_refs is not None else None
+    board = set(listed) | (refs or set())
     ytop = min([w[1] for w in wires] + [s["org"][1] for s in syms]) - 160
 
     def inwin(y):
@@ -194,13 +251,15 @@ def draw_asc(
             ax.add_patch(Circle(P(p), 5, color=WIRE_C))
 
     seen = {"board": [], "assumed": [], "model": []}
+    roles: dict[str, str] = {}
     stepped_any = False
     for s in syms:
         sym = table[s["sym"]]
         tf = lambda p: P(A._xf(s["rot"], s["org"], p))  # noqa: E731
         name = A._netlist_name(s["name"], sym.prefix)
-        role = _role_of(name, board, assumed_pat)
+        role = _role_of(name, board, assumed_pat, board_pat, model_pat)
         seen[role].append(name)
+        roles[name] = role
         col = {"board": BOARD_C, "assumed": ASSUME_C, "model": SYM_C}[role]
         for kind, c in sym.shapes:
             if kind == "LINE":
@@ -246,7 +305,7 @@ def draw_asc(
             ax.plot([x], [-y], marker="s", color="#26a269", ms=3)
             ax.text(x + 4, -y + 4, n, fontsize=font - 1.5, color="#26a269", ha="left", va="bottom")
     for x, y, t in labels:
-        ax.text(x, -fy(y), t if len(t) < 72 else t[:69] + "…", fontsize=font - 1.5, ha="left", va="top", color="#444", style="italic")
+        ax.text(x, -fy(y), textwrap.fill(t, 72), fontsize=font - 1.5, ha="left", va="top", color="#444", style="italic")
 
     ax.set_xlim(x0, x1)
     ax.set_ylim(-y1, -y0)
@@ -272,6 +331,11 @@ def draw_asc(
         assumed=sorted(set(seen["assumed"]), key=nat_key),
         model=sorted(set(seen["model"]), key=nat_key),
         stepped=stepped_any,
+        roles=roles,
+        sources_not_assumed=sorted((n for n, r in roles.items() if n[:1].upper() in SOURCE_PREFIXES and r != "assumed"), key=nat_key),
+        board_not_on_board=(sorted((n for n, r in roles.items() if r == "board" and n not in refs
+                                    and (n[1:] if n[:1] == "X" else n) not in refs), key=nat_key)
+                            if refs is not None else []),
     )
 
 

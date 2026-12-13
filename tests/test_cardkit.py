@@ -416,3 +416,354 @@ def test_31_example_charts_agree_with_the_coverage_and_the_sim_json():
     assert brd["limits"][0]["value"] == pytest.approx(rows["u17_feedback"].limit.value)
     audit = SC.audit_summary(b)
     assert [c["chart"] is not None for c in audit["cards"] if c["id"] == "peak"] == [True]
+
+
+# --- stale data (tools/cardkit/checks.py, --check, --no-freshness) -----------------------------------------------------------
+import os  # noqa: E402
+import time  # noqa: E402
+
+from cardkit import checks as CHK, render_pptx as RP, visuals as VIS  # noqa: E402
+
+
+def _analysis(tmp_path, with_record=True):
+    """A tiny analysis folder with a freshness.yaml (data sim/a.json computed from model.py)."""
+    a = tmp_path / "an"
+    (a / "sim").mkdir(parents=True)
+    (a / "build").mkdir()
+    (a / "model.py").write_text("x = 1\n")
+    (a / "sim/a.json").write_text("{}")
+    (a / "freshness.yaml").write_text("data: [sim/a.json]\ninputs: [model.py]\ncheck: python3 model.py --check\n")
+    if with_record:
+        CHK.FR.write_record(a)
+    return a
+
+
+def _bundle(a, **kw):
+    return dict(analysis_dir=str(a), cards=kw.get("cards", []), context=kw.get("context"))
+
+
+def test_freshness_without_a_record_file_is_a_warning_not_an_error(tmp_path):
+    a = tmp_path / "bare"
+    a.mkdir()
+    errs, warns = CHK.freshness(_bundle(a))
+    assert errs == [] and any("no freshness.yaml" in w for w in warns)
+
+
+def test_freshness_ok_and_stale_inputs(tmp_path):
+    a = _analysis(tmp_path)
+    assert CHK.freshness(_bundle(a)) == ([], [])
+    (a / "model.py").write_text("x = 2\n")              # the model changed, the data was not recomputed
+    errs, _ = CHK.freshness(_bundle(a))
+    assert len(errs) == 1 and errs[0].startswith("stale data:") and "model.py" in errs[0]
+    (a / "freshness.sha256.json").unlink()
+    errs, _ = CHK.freshness(_bundle(a))
+    assert len(errs) == 1 and "missing" in errs[0]
+
+
+def test_touch_with_same_bytes_is_not_stale(tmp_path):
+    a = _analysis(tmp_path)
+    os.utime(a / "model.py", (time.time() + 500, time.time() + 500))
+    assert CHK.freshness(_bundle(a))[0] == []
+
+
+def _figure_card(png, cmd="./run python3 plots.py"):
+    return dict(id="c1", commands=[cmd], result_figure=png, result_chart=None, visual=None, visual2=None, netlist_paths=[], rows=[])
+
+
+def test_figure_older_than_its_data_fails_and_names_the_rebuild_command(tmp_path):
+    a = _analysis(tmp_path)
+    png = a / "build/f.png"
+    png.write_bytes(b"x")
+    old = time.time() - 1000
+    os.utime(png, (old, old))                           # built before the data was written
+    errs, _ = CHK.freshness(_bundle(a, cards=[_figure_card(png)]))
+    assert len(errs) == 1 and "older than" in errs[0] and "sim/a.json" in errs[0] and "./run python3 plots.py" in errs[0]
+    now = time.time() + 5
+    os.utime(png, (now, now))
+    assert CHK.freshness(_bundle(a, cards=[_figure_card(png)])) == ([], [])
+
+
+def test_figure_outside_build_is_not_dated_but_warned(tmp_path):
+    a = _analysis(tmp_path)
+    png = a / "f.png"
+    png.write_bytes(b"x")
+    old = time.time() - 1000
+    os.utime(png, (old, old))
+    errs, warns = CHK.freshness(_bundle(a, cards=[_figure_card(png)]))
+    assert errs == [] and any("not checked" in w or "age is not checked" in w for w in warns)
+
+
+def test_figure_is_not_dated_when_the_analysis_is_stale_only_the_stale_error_shows(tmp_path):
+    a = _analysis(tmp_path)
+    png = a / "build/f.png"
+    png.write_bytes(b"x")
+    os.utime(png, (time.time() - 1000,) * 2)
+    (a / "model.py").write_text("x = 3\n")
+    errs, _ = CHK.freshness(_bundle(a, cards=[_figure_card(png)]))
+    assert len(errs) == 1 and errs[0].startswith("stale data:")
+
+
+def test_raw_not_of_its_cir_is_an_error_and_unrecorded_run_a_warning(tmp_path):
+    a = _analysis(tmp_path)
+    chart = dict(panels=[dict(raw=dict(file="build/r/out_c/c.raw", state="mismatch", message="c: stored .raw is not of c.cir")),
+                         dict(raw=dict(file="build/r/out_d/d.raw", state="unchecked", message="no ltspice.json"))])
+    card = dict(id="c1", commands=[], result_figure=None, result_chart=chart, visual=None, visual2=None, netlist_paths=[], rows=[])
+    errs, warns = CHK.freshness(_bundle(a, cards=[card]))
+    assert len(errs) == 1 and "not of c.cir" in errs[0] and any("not verified" in w for w in warns)
+
+
+def test_shown_asc_or_netlist_is_held_to_its_stored_run(tmp_path):
+    a = _analysis(tmp_path)
+    t = np.linspace(0, 1, 5)
+    _write_raw(a / "build/run/out_c/c.raw", ["time", "V(out)"], [{"time": t, "V(out)": t}])
+    (a / "sim/c.cir").write_text("* c\n.end\n")
+    sha = hashlib.sha256((a / "sim/c.cir").read_bytes()).hexdigest()
+    (a / "build/run/ltspice.json").write_text(json.dumps({"c": {"sha": sha}}))
+    card = dict(id="c1", commands=[], result_figure=None, result_chart=None, visual=dict(type="asc", file=a / "sim/c.asc"),
+                visual2=None, netlist_paths=[a / "sim/c.cir"], rows=[])
+    assert CHK.freshness(_bundle(a, cards=[card]))[0] == []
+    (a / "sim/c.cir").write_text("* c edited\n.end\n")
+    errs, _ = CHK.freshness(_bundle(a, cards=[card]))
+    assert len(errs) == 2 and all("hash differs" in e for e in errs)
+
+
+def test_no_freshness_flag_skips_the_checks(monkeypatch, capsys):
+    _need_build("33_rf_chain")
+    calls = []
+    monkeypatch.setattr(CHK, "freshness", lambda b: calls.append(1) or (["boom: stale"], []))
+    yml = str(ROOT / "tools/cardkit/examples/33_rf_chain/cards.yaml")
+    assert cli.main([yml, "--check", "--no-freshness"]) == 0 and calls == []
+    assert cli.main([yml, "--check"]) == 1 and calls == [1]
+    assert "boom: stale" in capsys.readouterr().err
+
+
+# --- the report PDF (xelatex), failures are not silent -----------------------------------------------------------------------
+
+def test_failed_report_pdf_exits_non_zero_with_the_error_unless_no_pdf(monkeypatch, tmp_path, capsys):
+    _need_build("33_rf_chain")
+    yml = str(ROOT / "tools/cardkit/examples/33_rf_chain/cards.yaml")
+
+    def boom(md, pdf):
+        raise cli.PdfError("pandoc failed (43): Missing character")
+    monkeypatch.setattr(cli, "md_to_pdf", boom)
+    assert cli.main([yml, "--md", "--out", str(tmp_path)]) == 1
+    err = capsys.readouterr().err
+    assert "report PDF" in err and "Missing character" in err
+    assert (tmp_path / "33_rf_chain_cards.md").is_file()                     # the other outputs are still written
+    assert cli.main([yml, "--md", "--no-pdf", "--out", str(tmp_path)]) == 0
+
+
+def test_failed_deck_pdf_exits_non_zero(monkeypatch, tmp_path, capsys):
+    _need_build("33_rf_chain")
+    yml = str(ROOT / "tools/cardkit/examples/33_rf_chain/cards.yaml")
+
+    def boom(pptx, pdf):
+        raise cli.PdfError("LibreOffice export failed (1)")
+    monkeypatch.setattr(cli, "deck_to_pdf", boom)
+    assert cli.main([yml, "--pptx", "--out", str(tmp_path)]) == 1
+    assert "deck PDF" in capsys.readouterr().err
+
+
+def test_pdf_engine_is_xelatex_with_a_unicode_font(monkeypatch, tmp_path):
+    md = tmp_path / "r.md"
+    md.write_text("# Ω µ ± ≤ ≥ → ° –\n")
+    seen = []
+
+    def fake_run(argv, cwd=None, capture_output=None, text=None):
+        seen.append(argv)
+        (tmp_path / "r.pdf").write_bytes(b"%PDF")
+        return type("R", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+    monkeypatch.setattr(cli.subprocess, "run", fake_run)
+    monkeypatch.setattr(cli.shutil, "which", lambda n: f"/usr/bin/{n}" if n in ("pandoc", "xelatex") else None)
+    cli.md_to_pdf(md, tmp_path / "r.pdf")
+    argv = seen[-1]
+    assert argv[0] == "pandoc" and "--pdf-engine=xelatex" in argv and f"mainfont={cli.PDF_FONT}" in argv
+    assert not hasattr(cli, "_PDFLATEX_SUBS")                                   # no ASCII substitution any more
+
+
+def test_pandoc_without_a_unicode_engine_is_an_error_not_a_downgrade(monkeypatch, tmp_path):
+    md = tmp_path / "r.md"
+    md.write_text("x\n")
+    monkeypatch.setattr(cli.shutil, "which", lambda n: "/usr/bin/pandoc" if n == "pandoc" else None)
+    with pytest.raises(cli.PdfError, match="Unicode LaTeX engine"):
+        cli.md_to_pdf(md, tmp_path / "r.pdf")
+
+
+def test_native_run_without_pandoc_builds_tex_in_the_container_and_compiles_locally(monkeypatch, tmp_path):
+    md = tmp_path / "r.md"
+    md.write_text("x\n")
+    seen = []
+
+    def fake_run(argv, cwd=None, capture_output=None, text=None):
+        seen.append(argv)
+        if argv[0] == "xelatex":
+            (tmp_path / "r.pdf").write_bytes(b"%PDF")
+        return type("R", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+    monkeypatch.setattr(cli.subprocess, "run", fake_run)
+    monkeypatch.setattr(cli.shutil, "which", lambda n: "/usr/bin/xelatex" if n == "xelatex" else None)
+    cli.md_to_pdf(md, tmp_path / "r.pdf")
+    assert seen[0][1:3] == ["--docker", "pandoc"] and "-s" in seen[0]
+    assert [a[0] for a in seen[1:]] == ["xelatex", "xelatex"]                   # two passes: the table of contents
+
+
+# --- cut-off text and overflow ----------------------------------------------------------------------------------------------
+TEMPLATE = ROOT / "reports" / "templates" / "CPSL@Duke_Template.pptx"
+needs_template = pytest.mark.skipif(not TEMPLATE.is_file(), reason="reports/templates/CPSL@Duke_Template.pptx is not in the clone")
+
+
+def _title_of(deck, text, subs=None, alts=()):
+    deck.title_subs, deck.title_alts = subs, alts
+    s = deck.new_slide(text)
+    deck.title_subs, deck.title_alts = None, ()
+    r = s.shapes.title.text_frame.paragraphs[0].runs[0]
+    return s.shapes.title.text_frame.text, (r.font.size.pt if r.font.size else None)
+
+
+@needs_template
+def test_title_uses_the_full_title_then_the_short_one_then_shrinks_and_never_cuts(tmp_path):
+    deck = RP.CardDeck(TEMPLATE, tmp_path)
+    full, short = "Hot plug at the 12 V jack (CON2, C64, FB11 and the 12 V ceramics)", "Hot plug (12 V)"
+    assert _title_of(deck, "Short title: result") == ("Short title: result", 28)
+    txt, pt = _title_of(deck, f"{full}: what was checked", subs=(full, short))
+    assert txt == f"{short}: what was checked" and pt == 28 and deck.problems == []
+    long_short = "A rather long short label that does not fit"
+    txt, pt = _title_of(deck, f"{long_short}: verdict, Below reference minimum / Information")
+    assert pt < 28 and "…" not in txt and txt.endswith("Information") and deck.problems == []
+    huge = "Word " * 60
+    txt, pt = _title_of(deck, huge)
+    assert "…" not in txt and any("title" in p for p in deck.problems)
+
+
+def test_fit_sentences_keeps_whole_sentences_and_never_ellipsises():
+    text = "First sentence here. Second sentence follows it. Third one is last."
+    assert RP._fit_sentences(text, 4.0, 5.0, 10) == text
+    assert RP._fit_sentences(text, 1.2, 0.5, 10) == "First sentence here."
+    assert "…" not in RP._fit_sentences(text, 1.2, 0.5, 10)
+
+
+@needs_template
+def test_text_that_does_not_fit_is_a_layout_problem(tmp_path):
+    deck = RP.CardDeck(TEMPLATE, tmp_path)
+    s = deck.new_slide("t")
+    deck.text(s, 0.4, 1.2, 2.0, 0.3, "This is a long sentence that cannot possibly fit in a tiny two inch box " * 3, 12)
+    assert deck.problems and "overflows" in deck.problems[0]
+
+
+def test_check_reports_layout_overflow_as_an_error(monkeypatch, capsys):
+    _need_build("33_rf_chain")
+    monkeypatch.setattr(cli, "layout_problems", lambda b: ["slide 7 ('x'): text overflows its box (1.20 in needed, 0.30 in box): 'abc'"])
+    assert cli.main([str(ROOT / "tools/cardkit/examples/33_rf_chain/cards.yaml"), "--check", "--no-freshness"]) == 1
+    assert "layout: slide 7" in capsys.readouterr().err
+
+
+@needs_template
+def test_the_examples_lay_out_without_overflow():
+    for name in EXAMPLES:
+        _need_build(name)
+        b = SC.load_bundle(ROOT / "tools/cardkit/examples" / name / "cards.yaml", freshness=False)
+        assert cli.layout_problems(b) == [], name
+
+
+def test_unsettled_corner_is_labelled_from_the_runs_settled_flag(cctx, tmp_path):
+    t = np.linspace(0, 1e-3, 50)
+    steps = [{"time": t, "V(out)": 1.0 - 0.03 * np.exp(-t / 1e-4)}, {"time": t, "V(out)": 1.0 - 0.8 * np.sin(t * 1e4) ** 2}]
+    _write_raw(tmp_path / "build/run/out_c/c.raw", ["time", "V(out)"], steps)
+    (tmp_path / "f.json").write_text(json.dumps({"settled": [True, False], "dev": [30.0, 800.0]}))
+    spec = dict(type="waveform", raw="build/run/out_c/c.raw", trace="V(out)", mark="dip", annotate=False,
+                highlight={"typical": {"index": 0, "label": "typical: step deviation {v:.0f} mV"},
+                           "worst": {"index": 1, "label": "worst: step deviation {v:.0f} mV", "settled": "f.json#settled",
+                                     "unsettled_label": "worst: does not settle (swing {v:.0f} mV)"}})
+    m = _build(cctx, spec, tmp_path)["marked"]
+    assert m["worst"]["label"].startswith("worst: does not settle") and m["worst"]["settled"] is False
+    assert m["typical"]["label"].startswith("typical: step deviation")
+
+
+# --- circuit roles from data ----------------------------------------------------------------------------------------------
+
+BOARD = {"R1", "C64", "U45", "L5"}
+
+
+@pytest.mark.parametrize("name,role", [
+    ("C64", "board"), ("XU45", "board"), ("V1", "assumed"), ("I2", "assumed"), ("Rload", "assumed"), ("Cout", "assumed"),
+    ("Bsw", "model"), ("Ebuf", "model"), ("Gx", "model"), ("XU99", "model"), ("Dbody", "model"), ("S12", "model"),
+])
+def test_roles_are_derived_from_the_board_and_the_element_kind(name, role):
+    assert VIS._role_of(name, BOARD) == role
+
+
+def test_role_overrides_win():
+    assert VIS._role_of("V1", BOARD, model_pat="V1") == "model"
+    assert VIS._role_of("Rload", BOARD, board_pat="Rload") == "board"
+    assert VIS._role_of("C64", BOARD, assumed_pat="C64") == "assumed"
+
+
+def test_role_note_is_generated_from_the_roles_and_never_says_none_for_an_assumed_source():
+    v = dict(type="asc", board=["C64", "XU45"], assumed=["V1", "Rload"], model=["Bsw"])
+    note = VIS.roles_note(v)
+    assert note == "Blue: board parts C64, U45. Orange: assumptions Rload, V1. Red: model elements Bsw."
+    assert "assumptions none" not in note
+    assert "assumptions none" in VIS.roles_note(dict(type="asc", board=["C1"], assumed=[], model=[]))
+    assert VIS.roles_note(dict(type="asc", board=[], assumed=["V1"] + [f"R{i}" for i in range(20)], model=[]), max_names=3).count("more") == 1
+
+
+def test_an_independent_source_drawn_as_a_model_is_a_check_error():
+    asc = ROOT / "analysis/32_sequencing/sim/ldo_u23.asc"
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        ok = VIS.draw_asc(asc, Path(d) / "a.png", board_refs=frozenset({"C97", "R45", "R46", "U23"}))
+        assert VIS.roles_problems("c", ok) == [] and "Vin" in ok["assumed"] and "Ven" in ok["assumed"]
+        bad = VIS.draw_asc(asc, Path(d) / "b.png", board_refs=frozenset({"C97", "R45", "R46", "U23"}), model_pat="V.*")
+        errs = VIS.roles_problems("c", bad)
+        assert len(errs) == 2 and "independent source" in errs[0] and "Vin" in errs[0] + errs[1]
+        # the note would otherwise read "assumptions Cout, Rload" with the sources hidden under "model elements"
+        assert "Vin" in bad["model"]
+
+
+def test_a_board_part_that_is_not_on_the_board_is_reported():
+    asc = ROOT / "analysis/32_sequencing/sim/ldo_u23.asc"
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        r = VIS.draw_asc(asc, Path(d) / "a.png", board_refs=frozenset({"R45"}))      # the .asc lists C97 R45 R46 U23 as board parts
+        assert {"C97", "R46"} <= set(r["board_not_on_board"]) and "R45" not in r["board_not_on_board"]
+
+
+def test_example_circuits_are_coloured_without_assumed_patterns():
+    for name in EXAMPLES:
+        text = (ROOT / "tools/cardkit/examples" / name / "cards.yaml").read_text()
+        assert "assumed_pat" not in text
+
+
+# --- literals that shadow results -------------------------------------------------------------------------------------------
+
+class _Num:
+    def __init__(self, text):
+        self.text = text
+
+
+class _Row:
+    def __init__(self, typ, worst, unit):
+        self.typ, self.worst, self.spec = _Num(typ), _Num(worst), {"unit": unit}
+
+
+def test_literal_equal_to_a_result_warns_but_a_phrase_or_other_unit_does_not():
+    rows = {"r1": _Row("23.6", "7.0", "dBm"), "r2": _Row("5", "4.9", "V")}
+    raw = {"literal": ["7.0 dBm", "23.60 dBm", "7.0 V", "7.0 dBm ref"],
+           "cards": [{"id": "a", "literal": ["4.9 V"], "title": "x"}]}
+    w = [x for x in NUM.literal_warnings(raw, rows) if " equals " in x]
+    assert len(w) == 3 and "worst value of coverage row 'r1'" in w[0] and "{row: r1.worst}" in w[0]
+    assert any("typical value of coverage row 'r1'" in x for x in w) and any("card:a literal '4.9 V'" in x and "'r2'" in x for x in w)
+
+
+def test_names_are_exempt_from_the_number_rule_and_the_shadow_warning():
+    raw = {"names": ["12 V"], "summary": "The 12 V rail.", "cards": []}
+    assert NUM.typed_numbers(raw) == []
+    assert NUM.literal_warnings(raw, {"r": _Row("12", "11.9", "V")}) == []
+
+
+def test_top_level_literal_used_on_one_card_or_none_warns():
+    raw = {"literal": ["470 nF", "100 nF", "1 µF"], "summary": "Uses 1 µF.",
+           "cards": [{"id": "a", "question": "Is 470 nF fine? Or 100 nF?"}, {"id": "b", "question": "And 100 nF?"}]}
+    w = NUM.literal_warnings(raw, {})
+    assert len(w) == 1 and "'470 nF'" in w[0] and "'a'" in w[0]
+    raw["literal"].append("22 nF")
+    assert any("'22 nF' is not used" in x for x in NUM.literal_warnings(raw, {}))
