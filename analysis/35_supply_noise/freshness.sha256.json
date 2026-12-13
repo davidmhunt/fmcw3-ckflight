@@ -13,7 +13,7 @@
   "analysis/31_power/sim/currents.json": "a24fc88c04e1442ff12848deee49d05f65ceb6b014b4bffcb137bd1c43fbc2d8",
   "analysis/31_power/sim/input12v.json": "43119f6d14472e33cc891aae41630caf19985d9b8c62e5531055ebd754491419",
   "analysis/31_power/sim/regulators.json": "c72f3d18aa10327e0bc6a8dae91b3fa9f4e39fa60f43ea71824f4425511cd865",
-  "analysis/31_power/sim/survey.json": "251c3e3e2dcd28cea4243fcd5252a34c471ba17b390242ffb201230574389b17",
+  "analysis/31_power/sim/survey.json": "83cf70fc95f257e119e7256834bb4729a9622c51f4f57e8a076e1e409e0eb405",
   "analysis/31_power/sim/survey_ltspice.json": "44200151a5dc54612c3b36568d1236e8da04e4dc001268476a3ba80782dbfd3a",
   "analysis/31_power/sim/sv_board_12v.cir": "c774a512dd01a452266964463b31194b95b97d72a598a0cd8ca08bbd416adfb5",
   "analysis/31_power/sim/sv_buck_u19_step.cir": "0579dd60cfba44f9ac3a6058581cd5cbb3e7e00fac02137205df86f77d63a39b",
