@@ -1,0 +1,49 @@
+* ana-04 audit: channel B AC bench, Monte Carlo draw 0
+.lib LTC2.lib
+V5F v5 0 5
+VA va 0 3.333
+VCMS vcms 0 1.5
+RVCM vcms vcm 4
+C216 vcm 0 2.2e-06
+C219 vcm 0 1e-07
+C63 vcm 0 1e-07
+C36 fp fn 2.23851e-09
+C167 pinp pinn 1.01033e-10
+VSP sp v5 AC 1.1375
+RINTP sp mp 127.5
+R51 mp v5 50.2426
+R56 mp gp 0.05
+L15 gp fp 2.15531e-06
+C38 fp cp 1.01278e-08
+R38 cp xp 995.648
+R40 xp qp 9910.62
+C40 xp qp 5.11368e-12
+XU45D vcm xp qp va 0 LT6231
+R64 qp tp 0.05
+R100 tp pinp 49.4466
+C168 pinp 0 9.77745e-11
+RADCP pinp ap 15
+CPARP ap 0 1e-12
+RSWP ap bp 10
+CSMPP bp 0 4e-12
+VSN sn v5 AC -1.1375
+RINTN sn mn 127.5
+R52 mn v5 50.0513
+R55 mn gn 0.05
+L14 gn fn 2.10525e-06
+C37 fn cn 1.00444e-08
+R31 cn xn 1009.8
+R39 xn qn 10051.1
+C39 xn qn 4.94843e-12
+XU45C vcm xn qn va 0 LT6231
+R63 qn tn 0.05
+R98 tn pinn 49.8359
+C166 pinn 0 9.68789e-11
+RADCN pinn an 15
+CPARN an 0 1e-12
+RSWN an bn 10
+CSMPN bn 0 4e-12
+.options plotwinsize=0
+.temp 25
+.ac dec 50 1k 10Meg
+.end
