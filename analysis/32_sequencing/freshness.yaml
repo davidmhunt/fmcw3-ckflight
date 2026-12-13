@@ -51,6 +51,7 @@ inputs:
   - bat54c_curves.csv
   - ld39200_fig23.csv
   - ld39200_fig24.csv
+  - tps7a49_fig20.csv
   - ../31_power/local_temperature.csv
   - ../31_power/sim/currents.json
   - ../31_power/datasheet.py

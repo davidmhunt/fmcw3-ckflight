@@ -221,7 +221,10 @@ def params(**kw) -> dict:
     soft-start capacitor min / typ / max): mixed corners set them apart. `tps` is U50, `tps2` U51 (each with its own
     threshold, hysteresis and delay); `pon` adds DS181 Table 6's power-on currents; `c_adapter_uF` hangs the adapter's bulk
     capacitance on 12 V (a slow fall at removal); `if_amp` is the peak mixer amplitude of the IF envelope."""
-    p = dict(tss17=3.2, tss18=3.2, tss19=3.2, uvr=P.UVLO_RISE[0], uvf=P.UVLO_FALL[0], tr12=D.TR12_MS, ton=80.0,
+    # the typical buck soft start is the sheet's typical tSS (ti-lmr51420 p5: 3.2 / 4.0 / 5.4 ms), the value Figure 9-4 is
+    # drawn at (ana-02 audit; it was the minimum, 3.2 ms); the power corners set their own (powerup_sim.power_cases)
+    tss_typ = D.LMR_TSS_MS[1]
+    p = dict(tss17=tss_typ, tss18=tss_typ, tss19=tss_typ, uvr=P.UVLO_RISE[0], uvf=P.UVLO_FALL[0], tr12=D.TR12_MS, ton=80.0,
              ld_t90=LD_T90_MS, von=P.EN_VIL, vpgmin=1.25, if_amp=0.0, diode="typ", ro=P.RO_U6, ipu=P.IRPU[1],
              ty2=0.0, y2_vstart=P.U6_VDD_MIN, t_off=T_OFF_MS, tstop=T_STOP_MS, maxstep_us=MAXSTEP_US, fix="none",
              bat="typ", u39="nosink", iavdd="typ", ctl="pullup", corner="typ", capk=None, adjk=None, tssk=None,
@@ -321,9 +324,10 @@ def netlist(p: dict, loads: dict, fit: dict, inp: dict, ia: dict, v: dict, vcm_c
         L += ["* the adapter's bulk capacitance (assumed, seqdata.ADAPTER_C_UF) stays on 12 V when the mains goes: a slow fall",
               "Cadapt v12 0 %gu" % p["c_adapter_uF"]]
     L += ["* 12 V direct load: R25 and D3 (the LED branch)", "Rl12 v12 0 %g" % (12.0 / loads["12V"]),
-         "* U21 (10V): TPS7A4901, IN and EN on 12 V; the output ramps with the NR/SS capacitor C95 (tSS = 1.4 ms/nF)",
-         "XU21 v12 v10 TPS7A49 PARAMS: vset=%g tss=%gm vinmin=%g vdo=%g ilim=%g" % (
-             tps["vout_typ_v"], tps["tss_s"][p["tssk"]] * 1e3, S.VIN_MIN_TPS, S.VDO_TPS[0], S.ILIM_TPS),
+         "* U21 (10V): TPS7A4901, IN and EN on 12 V; the output follows the NR/SS reference, exponential with tau in "
+         "proportion to C95 (fitted to Figure 20, p10)",
+         "XU21 v12 v10 TPS7A49 PARAMS: vset=%g tau=%gm vinmin=%g vdo=%g ilim=%g" % (
+             tps["vout_typ_v"], tps["tau_s"][p["tssk"]] * 1e3, S.VIN_MIN_TPS, S.VDO_TPS[0], S.ILIM_TPS),
          "C10v v10 0 %gu" % cap["10V"], "R10v v10 0 %g" % (tps["vout_typ_v"] / loads["10V"]),
          bk("U17", "1V0", p["tss17"]), bk("U18", "3V8", p["tss18"]), bk("U19", "5V6", p["tss19"]),
          "C1v0 v1v0 0 %gu" % cap["1V0"], "C3v8 v3v8 0 %gu" % cap["3V8"], "C5v6 v5v6 0 %gu" % cap["5V6"],
@@ -332,6 +336,11 @@ def netlist(p: dict, loads: dict, fit: dict, inp: dict, ia: dict, v: dict, vcm_c
          "* U22 (5V): LD39200 adjustable, IN and EN on 5V6 (R43 / R44 divider, C96 OUT to ADJ); FB13 feeds 5VF",
          "C5v v5v 0 %gu" % cap["5V"], "R5v v5v 0 %g" % (5.0 / loads["5V"])] + adj("U22", "v5v6", "v5v6", "v5v", "pg22") + [
          "* U20 (3V0 of the RF chain) and U39 (3V0 of the ADC): LP5907-3.0, IN and EN on 3V8"]
+    if p.get("u21_body"):
+        b = D.U21_BODY
+        L += ["* U21 reverse path (variant, seqdata.U21_BODY assumed): a body diode OUT to IN; the sheet gives only the +0.3 V "
+              "OUT-to-IN limit (p5)", "Dbody21 v10 v12 DBODY21",
+              ".model DBODY21 D(Is=%g N=%g Rs=%g Cjo=0)" % (b["Is"], b["N"], b["Rs"])]
     L += lp5907_lines("U20", "v3v0r", p["u39"]) + ["C3v0r v3v0r 0 %gu" % cap["3V0RF"], "R3v0r v3v0r 0 %g" % (3.0 / loads["3V0RF"])]
     L += lp5907_lines("U39", "v3v0", p["u39"])
     L += ["C3v0 v3v0 0 %gu" % cap["3V0"],
@@ -394,7 +403,7 @@ def netlist(p: dict, loads: dict, fit: dict, inp: dict, ia: dict, v: dict, vcm_c
             "V(v5v) V(v10) V(v3v0r) V(adj22) V(adj23) V(adj24) I(DadjU22) I(DadjU23) I(DadjU24) "
             + " ".join("V(%s)" % n for n in sorted(set(pins.values())))
             + " " + " ".join("I(D%s%s)" % (n, s) for n in pins for s in ("u", "d"))
-            + "".join(" I(Db%s)" % n for n in bat))
+            + "".join(" I(Db%s)" % n for n in bat) + (" I(Dbody21)" if p.get("u21_body") else ""))
     L += [".options plotwinsize=0 gmin=1e-12 abstol=1e-10 " + p["opts"], save,
           ".tran 0 %gm 0 %gus" % (p["tstop"], p["maxstep_us"]), ".end", ""]
     return "\n".join(L), pins, bat

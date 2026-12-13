@@ -2,22 +2,22 @@
  "circuits": {
   "board_all": {
    "asc": "port_all_case.asc",
-   "asc_sha256": "843c51379d08693f159177b564cf2f0cba5915999c5b390189c5495824146b0d",
-   "cir_sha256": "6692f141188aa1f393128d3be2dde5f66ad7fe66f866e64bbd5dc05836f8c34e",
+   "asc_sha256": "a5ab127e787b0c4fb0ecd0f5c15bf0bc198d54945804a4fbbb6f0b63b4a33822",
+   "cir_sha256": "6c8ee9a07d8189f5f3e9b3ccf123ec04dad5fce021ccc89cc38395dd74dfa422",
    "differences": [],
    "elements": 177
   },
   "board_asbuilt": {
    "asc": "powerup_asbuilt.asc",
-   "asc_sha256": "d1894d17926a090ad75b6e2062c9cdda4780e1a7c20a73f740864096393f57d2",
-   "cir_sha256": "909173bc142b9a50414fb9480984cd0ababada18696610bba9bf135e500e5900",
+   "asc_sha256": "11d838fe7171b129b478df5fac4e3cd2cf415ff011570478bddbd970b787b195",
+   "cir_sha256": "ca2618ee3af4b3d19866d7bd4f18e1cd453fe9cf4629a2abfd874fbd71d5c32e",
    "differences": [],
    "elements": 166
   },
   "board_chosen": {
    "asc": "powerup_case.asc",
-   "asc_sha256": "4c2b064fdf93360995ee0b94041245d50e8a58c2a2440ae83f0dce8b8fd39857",
-   "cir_sha256": "969d25e4bb3b763ad92fbafb168e41447a1fa6c58d861b75da8cb7a3f897345a",
+   "asc_sha256": "3527f57d4e823065b413eda870b8fa3d3b5c5b7df2127d5b6e50280a5e6aade9",
+   "cir_sha256": "4b4733b0fb28a709611f02a4a5903244e7bdc730464532f60b2817a97228ae58",
    "differences": [],
    "elements": 176
   },
@@ -58,8 +58,8 @@
   },
   "tps_u21": {
    "asc": "tps_u21.asc",
-   "asc_sha256": "dd52140c54707b9c7ddd3263b48d4739d6f9b259248c93751310831459fe639e",
-   "cir_sha256": "57f7e19234529701ee9fd9fee1e31f7c81d11a8f181149ff2964b6616b2c0d48",
+   "asc_sha256": "1e311fc125ba4ca067af226bf7c2492050f583dbea5a132d8551a3e1fe9e189b",
+   "cir_sha256": "f600807838d37f9d36190f069f92c9d3af591febc4e58bab87373ed7af569a6e",
    "differences": [],
    "elements": 4
   }

@@ -30,16 +30,72 @@ selected from the netlist; unpowered parts' nets and AC-coupled RF paths are exc
 
 ## Evaluation map
 
-| Survey rows | Evaluation | Deep dive or finding |
+One row per question the survey asks, grouped by root cause as the deck's bottom line. Results are committed files; figures
+are in `build/`; findings are rows of `docs/findings.md`; tests are in `tests/test_sequencing_survey.py` (S) and
+`tests/test_sequencing.py` (Q).
+
+| Root cause | Survey rows | Model and evaluation | Results | Deep dive or finding | Test |
+|---|---|---|---|---|---|
+| Ramp times | rail_1v0, rail_1v8, rail_3v3d, u25_current, u21_softstart, u17/u18/u19_startup | tree of `powerup.py` run by `survey.py`; `startup.py` (each regulator alone, Figures 23, 24, 20); 31's buck and U21 models (`survey.py --anchors`) | `sim/survey.json#rows.t7_*`, `#anchors`, `sim/startup.json` | P3 (1V8), P23 (3V3D); the U21 model gap closed by the Figure 20 fit | S `test_1v8_ramp_by_hand_*`, `test_3v3d_ramp_by_hand_from_figure_23`, `test_u21_tree_ramp_against_figure_20`, `test_buck_typical_soft_start_reproduces_figure_9_4` |
+| Cross-rail interfaces at removal | i_fpga_adf, i_adf_refin, u6_clocks, u1_vp, u14_pa_en, i_pa_en, u8_ovdd, the fall order | `survey.py` (every pair of rails the netlist joins, up and down); `powerup.py`, `uncovered.py` | `#rows.d3v3d_over_3v3a`, `d3v3a_over_5v`, `d3v3d_over_5v`, `d3v3d_over_3v0`; `sim/facts.json` | P37 (ADF4158 inputs, REFIN), P38 (VP below AVDD), P41 (PA_EN), P29, P25 | S `test_10v_over_12v_at_removal_by_rc_discharge` (the RC method these rows rest on) |
+| Regulator pins | u22_adj, u23_adj, u24_adj, u21_reverse, u51_release, u50_release, ldo_out_in | `powerup.py`, `timing.py`, `survey.py` (with the U21 body-diode variant) | `sim/facts.json#adj_*`, `#u51_margin_*`; `#rows.d10v_over_12v`, `#rows.u21_body` | P27, P39 (U21 OUT above IN), P26 | S `test_u51_release_margin_by_hand_*`, `test_10v_over_12v_at_removal_by_rc_discharge`; Q `test_u51_release_margin_by_hand` |
+| ADC pins | i_adc_analog, i_adc_clock, i_adc_control, u45_vcm, i_vcm | `port.py`, `port_rows.py` | `sim/port.json`, `port_rows.csv` | N4, N5, N6, P24, P32 | Q `test_stored_runs_pin_*`, `test_all_three_fixes_*` |
+| Other | i_adf_muxout, u10_vtune, usb_parts, i_usb, flash, rails' overshoot (rail_12v .. rail_10v) | `survey.py`, `uncovered.py` | `#rows.d3v3a_over_3v3d_up`, `#rows.v10_setpoint`, `#rows.over_*` | P40 (MUXOUT), P28, P31; u10_vtune deep dive in `survey.py` | S `test_overshoot_headroom_*`, `test_vbus_into_bcbus7_by_hand` |
+
+## Reads from other analyses
+
+| From | What | Used for |
 |---|---|---|
-| rail_* (overshoot against each rail's lowest absolute maximum), rail_1v0, rail_1v8, rail_3v3d (DS181 Table 7) | `survey.py` on the tree of `powerup.py` | P3 (1V8 ramp), P23 (3V3D ramp) |
-| u17_startup, u18_startup, u19_startup, u21_softstart | `survey.py --anchors` (31's models) | `startup.py` (U21's ramp against Figure 20) |
-| u22_adj, u23_adj, u24_adj, u30_vcco_vccaux | `powerup.py` | P27 |
-| u25_current, u51_release, u50_release | `survey.py`, `timing.py` | P23, P26 |
-| i_fpga_adf, i_adf_refin, i_adf_muxout, u1_vp, u6_clocks, u21_reverse, u14_pa_en, i_pa_en | `survey.py` | new; nearest owners P25, P30 (runs/ana-02-audit notes) |
-| i_adc_analog, i_adc_clock, i_adc_control, u8_ovdd | `port.py`, `uncovered.py` | N4, N5, N6, P29 |
-| u45_vcm, i_vcm | not evaluated | P24 |
-| usb_parts, i_usb, flash | `uncovered.py` | P28 |
+| analysis 31 | `analysis/31_power/netlist.py` (the export), `analysis/31_power/sim/currents.json`, `analysis/31_power/local_temperature.csv`, `analysis/31_power/dcbias_cl21a106.csv`, `analysis/31_power/datasheet.py` (constants), `analysis/31_power/sim/sv_buck_u17_step.cir` (and U18, U19), `analysis/31_power/sim/sv_ldo_u21_step.cir`, `analysis/31_power/sim/hotplug_input.cir`, `analysis/31_power/sim/hotplug_ltspice.json` | loads per rail, divider and capacitor temperatures, rail capacitance, the start-up anchors, the plug-in bound |
+| `analysis/targets/` | the 12 V range | the 12 V edge |
+
+What 31 should adopt (one start-up model per part): the buck's typical soft start at the sheet's typical 4.0 ms (Figure 9-4
+is drawn at it), and U21's reference as an exponential with tau = `startup.fit_fig20()['tau_per_nf_ms']` x C95 instead of
+equation 1's linear ramp. 32 makes both changes in its own models (`powerup.params`, `startup.TPS7A49`) and runs 31's files
+with them only as anchors.
+
+## Read by
+
+`docs/findings.md` (P3, P23 to P32, P37 to P41, N4 to N6, through `analysis/30_requirements/findings_register.yaml`;
+`tests/test_findings.py` compares the evidence with `sim/facts.json`), `analysis/INDEX.md`, and the decisions of ana-09.
+
+## What to plot and what to expect
+
+Open with `./run --sim-gui ltspice analysis/32_sequencing/sim/<name>.asc` (the board circuits need `lp5907.lib`, see
+Simulations and models). The schematics are joined by net labels (see Known gaps).
+
+| Circuit | Plot | Expect |
+|---|---|---|
+| `sim/ldo_u23.asc` | `V(out)` | 1.62 V (90 % of 1.8 V) 42.9 ms after the reference settles; 1.651 V (90 % of its final 1.834 V) at 46.4 ms |
+| `sim/ldo_u22.asc`, `sim/ldo_u24.asc` | `V(out)` | 90 % of 5 V and 3.3 V at about 18.6 and 18.1 ms (typical) |
+| `sim/tps_u21.asc` | `V(out)` | 10 % to 90 % of 10.07 V in about 7.4 ms (tau ln 9, Figure 20's fit at 10 nF) |
+| `sim/ldo_fig23.asc`, `sim/ldo_fig24.asc` | `V(out)` | Figure 23: 90 % at 0.18 ms; Figure 24: 90 % of 3.3 V at 56.7 ms |
+| `sim/powerup_asbuilt.asc` | `V(v1v0)`, `V(v1v8)`, `V(v3v3d)`, `V(v3v3a)`, `V(v10)`, `V(v12)` | 1V0, then 1V8 (about 43 ms ramp), then 3V3D after U51 (about 20 ms later); after the removal at 150 ms 1V0 falls first and 10V stays above 12V by about 6.4 V |
+| `sim/powerup_case.asc`, `sim/port_all_case.asc` | the pins of U8 against `V(v3v0)` | with the fixes the analog pins stay inside VDD + 0.3 V at power-up |
+
+## What if (three examples, rerun)
+
+Each writes only `build/whatif/<tag>/` (`--fresh` empties a stale scratch copy first); output of 2026-12-12 on the models of
+this pass (the 90 % times in ms after 12 V is applied; the analytic engine prints first, LTspice below it):
+
+```
+./run --sim-batch python3 analysis/32_sequencing/run.py --case u17s_u18s_ldos --set C97=100n --fresh
+#   90 % time, ms                           1V0      1V8     3V3D     3V3A   U23 EN   U25 EN
+#   LTspice u17s_u18s_ldos_if0_nosink_     5.29    38.01    63.08    28.28    24.99    62.89
+#   pins: worst over the LTC2292 limit +0.439 V; ADJ lowest {'U22': -0.64, 'U23': -0.12, 'U24': -0.65} V
+#   (committed slow corner: 1V8 at 85.81, 3V3D at 128.89; with C97 at 100 nF 1V8 is up 48 ms sooner and U23's ADJ
+#   stays at -0.12 V: the P3 option, and it also clears P27 for U23)
+
+./run --sim-batch python3 analysis/32_sequencing/run.py --case u17s_u18s_ldos --set adapter=1000 --fresh
+#   LTspice u17s_u18s_ldos_if0_nosink_     5.34    85.86   128.94    28.33    25.04   128.75
+#   pins: worst over the LTC2292 limit +0.432 V; ADJ lowest {'U22': -0.62, 'U23': -0.55, 'U24': -0.65} V
+#   (the adapter's 1000 uF left on 12 V: power-up unchanged; its slow fall is where P38 and P41 come from)
+
+./run --sim-batch python3 analysis/32_sequencing/run.py --case u17f_u18f_ldof --set tss17=5.4 --fresh
+#   LTspice u17f_u18f_ldof_if0_nosink_     5.23    36.14    58.09     3.81    24.93    57.91
+#   pins: worst over the LTC2292 limit +0.417 V; ADJ lowest {'U22': -0.51, 'U23': -0.56, 'U24': -0.49} V
+#   (U17 at the sheet's slowest soft start on the fast corner: 1V0 later, the order 1V0, 1V8, 3V3D kept)
+```
 
 ## Read in this order
 
@@ -255,4 +311,10 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
   the pulse ratings of CON2 and FB11 for the plug-in current (P31).
 - The LP5907 and LT6231 models are the vendor's files; their schematic symbols are drawn here as boxes.
 - LTspice has read every `.asc` back (`sim/ltspice_readback.json`, 2026-12-09); before that the agreement rested on the Python re-reader alone, and the step 7 Log note saying LTspice had read them was wrong (audit A9).
+- The `.asc` schematics are joined by net labels, not drawn wires, until the shared drawing helper being built in `tools/`
+  is ready; LTspice reads each one back as the same circuit as its `.cir` (`sim/ltspice_readback.json`).
+- The U21 start-up is fitted to Figure 20, its only start-up curve: fitted, not validated, and typical only (tau scaled with
+  C95 for the corners). The sheet states no reverse current OUT to IN: the body diode of the variant (`seqdata.U21_BODY`) is
+  assumed, so the reverse current at removal rests on it (P39).
+- The ADF4158's MUXOUT state before programming is not on its sheet: the row is judged with MUXOUT high (P40).
 - `powerup_sim.py`, `chosen_sim.py`, `sequence.py`, `bat54c.py` and `passcheck.py` are also in `analysis/15_rx1_powerup` (copied, not moved; see that README); a test fails if the copies diverge.

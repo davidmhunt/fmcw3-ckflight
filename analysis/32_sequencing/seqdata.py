@@ -91,6 +91,16 @@ LMR_VFB = reuse("LMR_VFB")
 
 # ---- TPS7A4901 ---------------------------------------------------------------------------------------------------------
 TPS_TSS_PER_NF_MS = const("TPS_TSS_PER_NF_MS", 1.4, TPS, 12, "equation 1: tSS (ms) = 1.4 x CNR/SS (nF); typical, no spread")
+# ana-02 audit: the start-up model of record is fitted to Figure 20 (an exponential reference, tau proportional to CNR/SS),
+# not equation 1's linear ramp (which ends where Figure 20 is about 99 % up): the points are tps7a49_fig20.csv, read from
+# the figure (5 ms/div, 112 px/div; VOUT 0 to its 1.2 V end), fitted by startup.fit_fig20().
+TPS_FIG20 = const("TPS_FIG20", dict(cnr_nf=10.0, vout_v=1.2, csv="tps7a49_fig20.csv"), TPS, 10,
+                  "Figure 20 capacitor-programmable soft start: CNR/SS 10 nF, VOUT 1.2 V, VIN 3 V, 100 mA, COUT 10 uF")
+TPS_REVERSE = const("TPS_REVERSE", 0.3, TPS, 5, "6.1 absolute maximum OUT pin to IN pin -36 to +0.3 V; the sheet states no "
+                    "reverse current and draws no body diode (Functional Block Diagram p12: a 'Pass Device' only)")
+U21_BODY = assume("U21_BODY", dict(Is=1e-11, N=1.0, Rs=0.3),
+                  "a reverse path OUT to IN through the pass device's body diode, as the LP5907 wrapper's DBODY: the sheet's "
+                  "+0.3 V OUT-to-IN limit implies a junction but gives no current; run as a variant beside the model with none")
 TPS_VFB = reuse("TPS_VFB")
 TPS_VIN_OP = reuse("TPS_VIN_OP")
 TPS_VDO = reuse("TPS_VDO")

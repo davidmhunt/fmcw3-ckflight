@@ -106,11 +106,11 @@ C_IF_F = 10e-9                        # C9, C16, C37, C38: the IF coupling capac
 # the end of the VIN step to its final value in 4.2 +- 0.3 ms (75 px of 35.8 px/div, +- 5 px), no overshoot, no step back.
 LMR_FIG94 = D.const("LMR_FIG94", dict(t_rise_ms=4.2, err_ms=0.3, shape="linear, monotonic, no overshoot"), D.LMR, 20,
                     "Figure 9-4 start-up by VIN: VOUT 0 to 5 V in about 4.2 ms at 2 ms/div (read +-0.3 ms)")
-# TPS7A49 Figure 20 (p10, CNR/SS = 10 nF, VOUT 1.2 V, 100 mA, 10 uF, 5 ms/div): VOUT rises exponentially; 63 % at 2.9 ms and 90 %
-# at 7.2 ms after EN (111 px/div; +- 6 px = +- 0.3 ms), so 10 % to 90 % in about 6.6 ms. Equation 1 (p12) gives tSS = 14 ms
-# for the same 10 nF: the end of the ramp (about five time constants), not its 10 to 90 % time.
-TPS_FIG20 = D.const("TPS_FIG20", dict(cnr_nf=10.0, tau_ms=2.9, t90_ms=7.2, err_ms=0.4, shape="exponential"), D.TPS, 10,
-                    "Figure 20 capacitor-programmable soft-start, CNR/SS 10 nF: 63 % at about 2.9 ms, 90 % at about 7.2 ms")
+# TPS7A49 Figure 20 (p10, CNR/SS = 10 nF, VOUT 1.2 V, 100 mA, 10 uF, 5 ms/div): VOUT rises exponentially. The points are
+# tps7a49_fig20.csv (seqdata.TPS_FIG20); startup.fit_fig20() fits tau, and the tree's U21 is that fit scaled with C95 (ana-02
+# audit). Equation 1 (p12) gives tSS = 14 ms for the same 10 nF: where the curve ends (about four time constants).
+TPS_ACC = D.const("TPS_ACC", 0.025, D.TPS, 6, "6.5 VOUT overall accuracy -2.5 to +2.5 % (VOUT(nom) + 1 V to 35 V, 1 to 150 mA)")
+TPS_FIG20_ERR_MS = 0.3                # reading error of a time on the figure (+- 7 px of 112 px per 5 ms division)
 # LD39200 Figure 22 (p13, VOUT = VREF, 1 A, 10 uF, no CBYP, 50 us/div): 90 % of 0.5 V about 36 us after EN. Not used in the tree
 # (U22 to U24 have CBYP, U25 is the fixed part of Figure 23); kept as the second figure of the reference's own ramp.
 LD_FIG22 = D.const("LD_FIG22", dict(t90_us=36.0, err_us=8.0), D.LD, 13,
@@ -200,6 +200,13 @@ def jobs(PU, inp):
                       PU.params(**cd[nm], c_adapter_uF=D.ADAPTER_C_UF, tstop=PU.T_OFF_MS + 120.0), inps[tc]))
     J.append(("typ_wall_if0_nosink", "typ", PU.params(corner="typ", c_adapter_uF=D.ADAPTER_C_UF, tstop=PU.T_OFF_MS + 120.0),
               inps["ambient"]))
+    # decision 2 of the audit fix: U21 with a reverse path OUT to IN (seqdata.U21_BODY, assumed), the typical case and the two
+    # extreme corners at 0 to 70 C, unplugged and wall-switched. Kept apart from the rows' worst (survey row u21_body).
+    for nm, kw in [("typ", dict(corner="typ"))] + [(n, cd[n]) for n in PU.TWO]:
+        tc = "typ" if nm == "typ" else "ambient"
+        J.append(("%s_%s_u21body_if0_nosink" % (tc, nm), tc, PU.params(**kw, u21_body=True), inps["ambient"]))
+        J.append(("%s_wall_%s_u21body_if0_nosink" % (tc, nm), tc,
+                  PU.params(**kw, u21_body=True, c_adapter_uF=D.ADAPTER_C_UF, tstop=PU.T_OFF_MS + 120.0), inps["ambient"]))
     return J
 
 
@@ -223,7 +230,14 @@ def runs(n_jobs: int = 3) -> int:
         w = {n: low["v(%s)" % n] for n in names}
         w["v5f"] = np.clip(w["v5v"], 0.0, 5.0)      # the model's 5VF: Bv5f = min(max(V(v5v), 0), 5), FB13 as a short (not saved)
         m = case_metrics(w, t, p["t_off"] * 1e-3)
-        m.update(temp_case=tc, corner=p["corner"], u39=p["u39"], wall=bool(p.get("c_adapter_uF")), log_warn=bool(sim["log_warn"]))
+        m.update(temp_case=tc, corner=p["corner"], u39=p["u39"], wall=bool(p.get("c_adapter_uF")), log_warn=bool(sim["log_warn"]),
+                 u21_body=bool(p.get("u21_body")))
+        if p.get("u21_body"):
+            i = low["i(dbody21)"]
+            dn = t >= p["t_off"] * 1e-3
+            q = float(np.sum(np.maximum(i[dn][1:], 0) * np.diff(t[dn])))
+            m["u21_body_i"] = {"peak_ma": float(i[dn].max() * 1e3), "t_peak_ms": float(t[dn][int(np.argmax(i[dn]))] * 1e3),
+                               "charge_uc": q * 1e6, "t_over_1ma_ms": float(np.sum(np.diff(t[dn])[i[dn][1:] > 1e-3]) * 1e3)}
         print("%-44s 1V8 ramp %6.2f ms  3V3D-3V3A down %+.3f V  3V3A-3V3D up %+.3f V  3V3A-5V %+.3f V" % (
             tag, m["rails"]["1V8"]["ramp_01_90_nom_ms"] or -1, m["pairs"]["d3v3d_over_3v3a"]["down"]["max_v"],
             m["pairs"]["d3v3a_over_3v3d"]["up"]["max_v"], max(m["pairs"]["d3v3a_over_5v"][ph]["max_v"] for ph in ("up", "down"))),
@@ -258,12 +272,13 @@ def buck_text(ref, tss):
     return text
 
 
-def u21_text(tss_s):
+def u21_text(tau_s):
+    """31's U21 with its reference ramped as the tree ramps it now: exponential with the Figure 20 tau (startup.tau_tps)."""
     text = (P31 / "sv_ldo_u21_step.cir").read_text()
     text = _set(text, ".step param case 1 2 1", ".param case=1")
-    text = _set(text, "Vref ref 0 1.185", "Vref ref 0 PWL(0 0 %g 1.185)" % tss_s)
-    text = _set(text, ".tran 0 600u 0 0.2u", ".tran 0 %g 0 5u" % (tss_s * 1.6))
-    text = _set(text, "t1=300u", "t1=%g" % (tss_s * 1.5))
+    text = _set(text, "Vref ref 0 1.185", "Bref ref 0 V=1.185*(1-exp(-time/%g))" % tau_s)
+    text = _set(text, ".tran 0 600u 0 0.2u", ".tran 0 %g 0 5u" % (tau_s * 8.0))
+    text = _set(text, "t1=300u", "t1=%g" % (tau_s * 7.0))
     return text
 
 
@@ -291,14 +306,14 @@ def anchors() -> int:
     import startup as S
     inp = S.load_inputs()
     for k in ("fast", "typ", "slow"):
-        tss = inp["tps"]["tss_s"][k]
-        sim = simcache.run(u21_text(tss), None)
+        tau = inp["tps"]["tau_s"][k]
+        sim = simcache.run(u21_text(tau), None)
         t = np.abs(np.asarray(sim["t"], dtype=float))
         v = np.asarray({kk.lower(): x for kk, x in sim.items()}["v(out)"], dtype=float)
-        out["u21"][k] = dict(ramp(t, v, tss * 1.45), tss_ms=tss * 1e3)
+        out["u21"][k] = dict(ramp(t, v, tau * 6.5), tau_ms=tau * 1e3)
         print("U21", k, out["u21"][k], flush=True)
     out["source"] = ("analysis/31_power/sim/sv_buck_u1x_step.cir and sv_ldo_u21_step.cir as committed; .step -> case 1 (typical), "
-                     "the soft start set (tss), U21's reference ramped linearly over tSS as the tree ramps it")
+                     "the soft start set (tss), U21's reference ramped exponentially with the Figure 20 tau as the tree ramps it")
     out["files_sha256"] = {f.name: __import__("hashlib").sha256(f.read_bytes()).hexdigest()
                            for f in sorted(P31.glob("sv_buck_u1?_step.cir")) + [P31 / "sv_ldo_u21_step.cir"]}
     ANCH.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
@@ -316,7 +331,7 @@ def _worst(cases, fn, pick=max):
 
 def _cols(R, fn, pick=max, wall=None):
     """typ, and the worst in each temperature case (wall: True only the slow-fall cases, False none, None both)."""
-    cs = R["cases"]
+    cs = {k: m for k, m in R["cases"].items() if not m.get("u21_body")}      # the U21 reverse-path variant: row u21_body
     sel = lambda tc: {k: m for k, m in cs.items() if m["temp_case"] == tc and (wall is None or m["wall"] == wall)}
     typ = _worst({k: m for k, m in cs.items() if m["temp_case"] == "typ" and (wall is None or m["wall"] == wall)}, fn, pick)
     out = {"typ": typ[0], "typ_case": typ[1]}
@@ -419,6 +434,25 @@ def build() -> dict:
     v10 = _cols(R, lambda m: m["v10_peak_v"], max, wall=None)
     v10["corner"] = corner_words(v10.get("worst_case"))
     rows["v10_peak"] = v10
+    # the deep dive of u10_vtune: the steady 10V at its worst set point (ti-tps7a49 p6: overall accuracy +-2.5 % of VOUT; R306,
+    # R307 +-1 %, which move VOUT by 2 % x R306 / (R306 + R307)); U7's output can come no higher than its supply, so VTUNE
+    # is bounded by the 10V maximum (the TLV172's swing from the rail, p7, only lowers it)
+    r306, r307 = 150e3, 20e3
+    vset = D.TPS_VFB * (1 + r306 / r307)
+    rows["v10_setpoint"] = {"typ": vset, "worst": vset * (1 + TPS_ACC) * (1 + 0.02 * r306 / (r306 + r307)),
+                            "corner": "TPS7A4901 overall accuracy +2.5 %, R306 +1 %, R307 -1 % (steady state, not a start-up effect)"}
+    # ---- U21 with a reverse path (seqdata.U21_BODY, assumed) beside the model with none ----------------------------------------
+    body = {k: m for k, m in R["cases"].items() if m.get("u21_body")}
+    if body:
+        pick_i = max(body.items(), key=lambda kv: kv[1]["u21_body_i"]["peak_ma"])
+        rows["u21_body"] = {
+            "cases": sorted(body), "d10v_over_12v_down_max_v": max(m["pairs"]["d10v_over_12v"]["down"]["max_v"] for m in body.values()),
+            "peak_ma": pick_i[1]["u21_body_i"]["peak_ma"], "peak_case": pick_i[0], "corner": corner_words(pick_i[0]),
+            "charge_uc": max(m["u21_body_i"]["charge_uc"] for m in body.values()),
+            "t_over_1ma_ms": max(m["u21_body_i"]["t_over_1ma_ms"] for m in body.values()),
+            "fall_10v_ms": max(m["rails"]["10V"]["fall_10_ms"] or 0 for m in body.values()),
+            "fall_12v_ms": max(m["rails"]["12V"]["fall_10_ms"] or 0 for m in body.values()),
+            "c10v_uf": INP["rails"]["10V"]["uF"]}
     # ---- U25 (3V3D) ramp: the non-circular checks ----------------------------------------------------------------------------
     # (1) the digitised Figure 23 itself (not the fit): 10 % to 90 % of its own final value
     pts = [(float(r["t_us"]), float(r["vout_v"])) for r in csv.DictReader((HERE / "ld39200_fig23.csv").open())]
@@ -455,13 +489,22 @@ def build() -> dict:
         anch["buck"]["sheet_fig94_ramp_10_90_ms"] = 0.8 * LMR_FIG94["t_rise_ms"]
         anch["buck"]["sheet_fig94_err_ms"] = 0.8 * LMR_FIG94["err_ms"]
         anch["buck"]["sheet_tss_ms"] = list(D.LMR_TSS_MS)
-        import math
+        # the anchor of the typical: the tree's typical case (tSS 4.0 ms, the value Figure 9-4 is drawn at) against the figure
+        anch["buck"]["tree_typ_minus_fig94_ms"] = {ref: anch["buck"][ref]["tree_ramp_ms"]["typ"] - anch["buck"]["sheet_fig94_ramp_10_90_ms"]
+                                                   for ref in ("U17", "U18", "U19")}
+        anch["buck"]["reproduces_fig94"] = all(abs(x) <= anch["buck"]["sheet_fig94_err_ms"]
+                                               for x in anch["buck"]["tree_typ_minus_fig94_ms"].values())
+        f20 = INP["tps"]["fig20"]
         anch["u21"] = {"model31_ramp_ms": {k: A["u21"][k]["ramp_10_90_ms"] for k in A["u21"]},
                        "tree_ramp_ms": {"typ": tree["10V"]["typ"], "slow": tree["10V"]["ambient"], "fast": tree["10V"]["fast"]["ambient"]},
-                       "sheet_fig20_ramp_10_90_ms": TPS_FIG20["tau_ms"] * math.log(9.0),
-                       "sheet_fig20_t90_ms": TPS_FIG20["t90_ms"], "sheet_eq1_tss_ms": D.TPS_TSS_PER_NF_MS * TPS_FIG20["cnr_nf"],
-                       "c95_nf": INP["tps"]["css"]["typ_f"] * 1e9}
+                       "sheet_fig20_ramp_10_90_ms": f20["ramp_fig_ms"], "sheet_fig20_t90_ms": f20["t90_fig_ms"],
+                       "sheet_fig20_err_ms": TPS_FIG20_ERR_MS, "fit_tau_ms": f20["tau_ms"], "fit_ramp_ms": f20["ramp_model_ms"],
+                       "fit_rms_v": f20["rms_v"], "sheet_eq1_tss_ms": D.TPS_TSS_PER_NF_MS * f20["cnr_nf"],
+                       "c95_nf": INP["tps"]["css"]["typ_f"] * 1e9, "tree_tau_ms": {k: x * 1e3 for k, x in INP["tps"]["tau_s"].items()}}
         anch["u21"]["tree_over_sheet"] = anch["u21"]["tree_ramp_ms"]["typ"] / anch["u21"]["sheet_fig20_ramp_10_90_ms"]
+        # the typical model against the figure, as the absolute difference of the 10 to 90 % times (two readings of +-0.3 ms)
+        anch["u21"]["tree_minus_sheet_ms"] = abs(anch["u21"]["tree_ramp_ms"]["typ"] - anch["u21"]["sheet_fig20_ramp_10_90_ms"])
+        anch["u21"]["model31_minus_sheet_ms"] = abs(anch["u21"]["model31_ramp_ms"]["typ"] - anch["u21"]["sheet_fig20_ramp_10_90_ms"])
         anch["u23_fig24"] = {k: ST.get("fig24", {}).get(k) for k in ("t90_model_ms", "t90_fig_ms", "rms_v")} if "fig24" in ST else {}
     # ---- the existing headline facts, carried with their source ------------------------------------------------------------------
     keep = {}
@@ -483,7 +526,8 @@ def corner_table(R, INP) -> list:
     tc = INP["part_temps"]
     r45 = tc.get("R45", {})
     rows = [
-        dict(parameter="LMR51420 soft start tSS (U17, U18, U19)", range="3.2 / 4.0 / 5.4 ms", source="ti-lmr51420-datasheet p5",
+        dict(parameter="LMR51420 soft start tSS (U17, U18, U19)", range="3.2 (fast corners) / 4.0 (typical: the table's typical, "
+             "the value Figure 9-4 p20 is drawn at) / 5.4 ms (slow corners)", source="ti-lmr51420-datasheet p5, p20",
              used_in="buck ramps, the order of 1V0 against the rest", key="tss"),
         dict(parameter="LMR51420 UVLO rising and falling", range="3.89 to 4.5 V rising, 3.35 to 3.58 V falling",
              source="ti-lmr51420-datasheet p5", used_in="start and stop of each buck on 12 V", key="uvlo"),
@@ -507,8 +551,17 @@ def corner_table(R, INP) -> list:
         dict(parameter="LP5907 turn-on (U20, U39)", range="80 / 150 us (the TI model's ttrn)", source="ti-lp5907-datasheet; vendor model",
              used_in="3V0 and 3V0RF ramps", key="ton"),
         dict(parameter="U39 model", range="nosink / TI", source="ti-lp5907-3p0-pspice", used_in="3V0 at removal", key="u39"),
-        dict(parameter="TPS7A4901 soft start", range="1.4 ms/nF x C95 (min / typ / max capacitance); the sheet's Figure 20 is "
-             "about half as long (anchors)", source="ti-tps7a49-datasheet p12, p10", used_in="10V ramp", key="tssk"),
+        dict(parameter="TPS7A4901 soft start", range="exponential reference, tau = %.3f ms/nF x C95 (min / typ / max "
+             "capacitance), fitted to Figure 20 (rms %.0f mV of 1.2 V); typical only, the sheet gives no spread"
+             % (INP["tps"]["fig20"]["tau_per_nf_ms"], INP["tps"]["fig20"]["rms_v"] * 1e3),
+             source="ti-tps7a49-datasheet p10 (Figure 20), p12 (equation 1 gives the end, 1.4 ms/nF)", used_in="10V ramp", key="tssk"),
+        dict(parameter="TPS7A4901 reverse path OUT to IN", range="none (the sheet draws only a 'Pass Device', p12) / a body diode "
+             "(Is 10 pA, Rs 0.3 ohm, assumed: seqdata.U21_BODY)", source="ti-tps7a49-datasheet p5 (OUT to IN +0.3 V absolute "
+             "maximum), p12", used_in="10V against 12V at removal (rows u21_reverse, u21_body)", key="u21_body"),
+        dict(parameter="ADF4158 MUXOUT at power-on (before programming)", range="low (DGND or three-state) / high (DVDD) "
+             "(placeholder: no register default on the sheet; the row is judged high)", source="adi-adf4158-datasheet p12 "
+             "(MUXOUT set by bits M4 to M1 of R0), p25 (initialization after power-up)", used_in="MUXOUT into FPGA K3 "
+             "before VCCO (row i_adf_muxout)", key="muxout"),
         dict(parameter="U25 start-up (fixed LD39200)", range="Figure 23 only (one typical curve; no spread on the sheet: placeholder)",
              source="st-ld39200-datasheet p13", used_in="3V3D ramp", key="ld_t90"),
         dict(parameter="12 V rise at plug-in", range="1 ms (placeholder, not on file)", source="seqdata.TR12_MS (assumption)",

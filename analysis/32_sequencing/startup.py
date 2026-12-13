@@ -15,7 +15,8 @@ What this file holds
                   the output step into ADJ, so the output can only rise as CBYP is charged through R1. IADJ (100 nA typical,
                   p.6) is a current into the pin; an ESD diode from GND to ADJ (assumed, as the LTC2292 clamps) stands for the
                   pin's protection when CBYP pulls ADJ below ground at turn-off (audit item 7).
-  TPS7A49         the TPS7A4901 of U21: the output follows the NR/SS reference, which C95 ramps in tSS = 1.4 ms/nF x C.
+  TPS7A49         the TPS7A4901 of U21: the output follows the NR/SS reference, which C95 ramps exponentially with tau in
+                  proportion to C (fitted to Figure 20, p10: fit_fig20; equation 1's tSS = 1.4 ms/nF x C is where it ends).
   fig24 / board   the focused check: the model against Figures 23 and 24 of the sheet, then each board regulator alone.
 
 The hand solution (written again, independently, in tests/test_sequencing.py)
@@ -249,8 +250,32 @@ def rise_90(vnom: float, vref: float, r_top: float, r_bot: float, c_byp: float, 
 
 
 def tss_tps(c_nf: float) -> float:
-    """TPS7A49 soft-start time, s: 1.4 ms per nF (equation 1)."""
+    """TPS7A49 soft-start time, s: 1.4 ms per nF (equation 1). Kept as the sheet's end of the ramp; the model ramps with
+    tau_tps (Figure 20)."""
     return TSS_PER_NF_MS * c_nf * 1e-3
+
+
+def fit_fig20() -> dict:
+    """TPS7A49 Figure 20 (p10; CNR/SS 10 nF): the points of tps7a49_fig20.csv against VOUT = Vend (1 - exp(-t / tau)), tau
+    by least squares on -ln(1 - v / Vend) between 5 % and 95 % (through the origin: no delay). Returns tau, tau per nF, the
+    figure's own 10 % and 90 % times, the model's 10 to 90 % (tau ln 9) and the rms difference over every point."""
+    fig = D.TPS_FIG20
+    pts = [(float(r["t_ms"]), float(r["vout_v"])) for r in csv.DictReader((HERE / fig["csv"]).open())]
+    vf = fig["vout_v"]
+    s = [(t, -math.log(1.0 - v / vf)) for t, v in pts if 0.05 < v / vf < 0.95]
+    tau = sum(t * t for t, _ in s) / sum(t * y for t, y in s)
+
+    def cross(f):
+        return next(t0 + (t1 - t0) * (f * vf - v0) / (v1 - v0) for (t0, v0), (t1, v1) in zip(pts, pts[1:]) if v0 < f * vf <= v1)
+    rms = math.sqrt(sum((v - vf * (1 - math.exp(-t / tau))) ** 2 for t, v in pts) / len(pts))
+    return dict(tau_ms=tau, tau_per_nf_ms=tau / fig["cnr_nf"], t10_fig_ms=cross(0.1), t90_fig_ms=cross(0.9),
+                ramp_fig_ms=cross(0.9) - cross(0.1), ramp_model_ms=tau * math.log(9.0), rms_v=rms, vend_v=vf,
+                n_points=len(pts), cnr_nf=fig["cnr_nf"])
+
+
+def tau_tps(c_nf: float) -> float:
+    """TPS7A49 reference time constant, s: Figure 20's fitted tau scaled in proportion to CNR/SS (as equation 1 scales)."""
+    return fit_fig20()["tau_per_nf_ms"] * c_nf * 1e-3
 
 
 SIGN_NAMES = ("R1 tol", "R1 TCR", "R2 tol", "R2 TCR", "VADJ", "IADJ")
@@ -312,7 +337,8 @@ def tps_record(nl) -> dict:
     cff = cap_record(nl, p["cff"], NOM["10V"] - VFB_TPS)
     vout = VFB_TPS * (1.0 + rt["ohm"] / rb["ohm"])
     tss = {"fast": tss_tps(css["min_f"] * 1e9), "typ": tss_tps(css["typ_f"] * 1e9), "slow": tss_tps(css["max_f"] * 1e9)}
-    return dict(reg=p["reg"], top=rt, bot=rb, css=css, cff=cff, vout_typ_v=vout, tss_s=tss,
+    tau = {"fast": tau_tps(css["min_f"] * 1e9), "typ": tau_tps(css["typ_f"] * 1e9), "slow": tau_tps(css["max_f"] * 1e9)}
+    return dict(reg=p["reg"], top=rt, bot=rb, css=css, cff=cff, vout_typ_v=vout, tss_s=tss, tau_s=tau, fig20=fit_fig20(),
                 tau_cff_s=rt["ohm"] * cff["typ_f"],
                 note="the sheet gives the equation (typical) and no spread of tSS; the corners are the capacitor's: bounded "
                      "minimum (tolerance, class and the bounded DC-bias loss) and physical maximum (nominal + tolerance)")
@@ -401,9 +427,9 @@ Spg2 x 0 in 0 SWV
 .model DADJ D(Is=1e-14 N=1 Rs=5 Cjo=0)
 """ % P.PG_RON
 
-TPS7A49 = """.subckt TPS7A49 in out params: vset=10.07 tss=14m vinmin=3 vdo=0.333 ilim=0.309 gm=10
+TPS7A49 = """.subckt TPS7A49 in out params: vset=10.07 tau=3.35m vinmin=3 vdo=0.333 ilim=0.309 gm=10
 Cr r 0 1u
-Bq 0 r I=limit((V(in)-vinmin)*10,0,1)*limit((1-V(r))*1000,0,1)*1u/{tss}-limit((vinmin-V(in))*10,0,1)*V(r)/1
+Bq 0 r I=limit((V(in)-vinmin)*10,0,1)*max(1-V(r),0)*1u/{tau}-limit((vinmin-V(in))*10,0,1)*V(r)/1
 Etgt tgt 0 VALUE={vset*min(V(r),1)}
 Bo in out I=limit({gm}*(V(tgt)-V(out)),0,{ilim})*limit((V(in)-vdo-V(out))/20m,0,1)
 .ends
@@ -475,15 +501,16 @@ def board_ldo_text(inp: dict, fit: dict, reg: str, corner: str) -> str:
 
 
 def tps_bench_text(inp: dict, corner: str) -> str:
-    """U21 (TPS7A4901) alone: 12 V rising in 1 ms, the output ramps with the NR/SS reference over tSS."""
+    """U21 (TPS7A4901) alone: 12 V rising in 1 ms, the output follows the NR/SS reference (exponential, tau fitted to
+    Figure 20 and scaled with C95)."""
     tp = inp["tps"]
     cout = inp["rails"]["10V"]["uF"]["typ"]
     return "\n".join(["* ana-02 step 2: TPS7A4901 alone", TPS7A49, "Vin vin 0 PWL(0 0 1m 12)",
-                      "XU21 vin out TPS7A49 PARAMS: vset=%g tss=%gm vinmin=%g vdo=%g ilim=%g" % (
-                          tp["vout_typ_v"], tp["tss_s"][corner] * 1e3, VIN_MIN_TPS, VDO_TPS[0], ILIM_TPS),
+                      "XU21 vin out TPS7A49 PARAMS: vset=%g tau=%gm vinmin=%g vdo=%g ilim=%g" % (
+                          tp["vout_typ_v"], tp["tau_s"][corner] * 1e3, VIN_MIN_TPS, VDO_TPS[0], ILIM_TPS),
                       "Cout out 0 %gu" % cout, "Rload out 0 %g" % (tp["vout_typ_v"] / 1.66e-3),
                       ".options plotwinsize=0 gmin=1e-12 abstol=1e-10 method=gear", ".save V(out)",
-                      ".tran 0 %gm 0 20u" % (tp["tss_s"][corner] * 1e3 * 1.6 + 5), ".end", ""])
+                      ".tran 0 %gm 0 20u" % (tp["tau_s"][corner] * 1e3 * 8 + 5), ".end", ""])
 
 
 def fig_rec(cb: float) -> dict:
@@ -534,7 +561,8 @@ def sim_main(jobs: int) -> int:
         t, y = np.abs(np.array(r["t"], dtype=float)), np.array(r["V(out)"], dtype=float)
         v = tp["vout_typ_v"]
         t10, t90 = P.first_cross(t, y, 0.1 * v), P.first_cross(t, y, 0.9 * v)
-        return corner, {"tss_hand_ms": tp["tss_s"][corner] * 1e3, "t10_ms": t10 * 1e3, "t90_ms": t90 * 1e3,
+        return corner, {"tss_hand_ms": tp["tss_s"][corner] * 1e3, "tau_hand_ms": tp["tau_s"][corner] * 1e3,
+                        "t10_ms": t10 * 1e3, "t90_ms": t90 * 1e3,
                         "ramp_10_90_ms": (t90 - t10) * 1e3, "v_end": float(y[-1])}
     res["tps"] = dict(simcache.pmap(one_tps, ("fast", "typ", "slow"), jobs))
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -544,7 +572,7 @@ def sim_main(jobs: int) -> int:
         res["fig23"]["t90_ms"], f["t90_ms"], f["t90_hand_ms"], f["t90_figure_ms"], f["rms_vs_figure_v"]))
     for reg, d in res["board"].items():
         print(reg, {k: (round(x["t90_ms"], 2), round(x["t90_hand_ms"], 2)) for k, x in d.items()})
-    print("U21", {k: (round(x["ramp_10_90_ms"], 2), round(0.8 * x["tss_hand_ms"], 2)) for k, x in res["tps"].items()})
+    print("U21", {k: (round(x["ramp_10_90_ms"], 2), round(math.log(9.0) * x["tau_hand_ms"], 2)) for k, x in res["tps"].items()})
     print("wrote", OUT.relative_to(ROOT) if OUT.is_relative_to(ROOT) else OUT)
     return 0
 
@@ -559,8 +587,8 @@ def print_inputs(d: dict) -> None:
         print("      slow corner signs (%s): %s, C %s, board %s" % (", ".join(SIGN_NAMES), k["slow"]["signs"],
                                                                    k["slow"]["c_end"], k["slow"]["board"]))
     t = d["tps"]
-    print("U21: Vout %.2f V, tSS typ %.1f ms (%.1f to %.1f)" % (t["vout_typ_v"], t["tss_s"]["typ"] * 1e3,
-                                                              t["tss_s"]["fast"] * 1e3, t["tss_s"]["slow"] * 1e3))
+    print("U21: Vout %.2f V, tau typ %.2f ms (%.2f to %.2f; Figure 20 fit), equation 1 tSS typ %.1f ms" % (
+        t["vout_typ_v"], t["tau_s"]["typ"] * 1e3, t["tau_s"]["fast"] * 1e3, t["tau_s"]["slow"] * 1e3, t["tss_s"]["typ"] * 1e3))
     for r, v in d["rails"].items():
         print("%-5s %9.3f / %9.3f / %9.3f uF (min / typ / max)  out of rating: %s" % (
             r, v["uF"]["min"], v["uF"]["typ"], v["uF"]["max"], " ".join(v["out_of_rating"]) or "-"))

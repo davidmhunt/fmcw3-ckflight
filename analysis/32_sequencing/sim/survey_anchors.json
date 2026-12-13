@@ -88,34 +88,34 @@
   "sv_buck_u19_step.cir": "43daeeac932e3d75c54a1e4825e65bbde048957af27c5546476dd2d236b9b1fb",
   "sv_ldo_u21_step.cir": "801bf6aab9da38faf81114931469813bca47395e9783a81dd2b68581313edeef"
  },
- "source": "analysis/31_power/sim/sv_buck_u1x_step.cir and sv_ldo_u21_step.cir as committed; .step -> case 1 (typical), the soft start set (tss), U21's reference ramped linearly over tSS as the tree ramps it",
+ "source": "analysis/31_power/sim/sv_buck_u1x_step.cir and sv_ldo_u21_step.cir as committed; .step -> case 1 (typical), the soft start set (tss), U21's reference ramped exponentially with the Figure 20 tau as the tree ramps it",
  "u21": {
   "fast": {
    "mono_drop_mv": 0.0,
    "overshoot_pct": 0.0,
-   "ramp_10_90_ms": 8.835864818642683,
-   "t10_ms": 2.0420060866634673,
-   "t90_ms": 10.877870905306152,
-   "tss_ms": 10.610932500000002,
-   "v_final": 10.016134262084961
+   "ramp_10_90_ms": 6.805574094598024,
+   "t10_ms": 0.8756668227610825,
+   "t90_ms": 7.681240917359107,
+   "tau_ms": 2.539147160719427,
+   "v_final": 10.034416198730469
   },
   "slow": {
    "mono_drop_mv": 0.0,
    "overshoot_pct": 0.0,
-   "ramp_10_90_ms": 12.53938468347631,
-   "t10_ms": 2.6367187377508645,
-   "t90_ms": 15.176103421227175,
-   "tss_ms": 15.400000000000002,
-   "v_final": 10.06015396118164
+   "ramp_10_90_ms": 9.029091419272802,
+   "t10_ms": 1.1033494444275818,
+   "t90_ms": 10.132440863700383,
+   "tau_ms": 3.685148904215457,
+   "v_final": 10.04445743560791
   },
   "typ": {
    "mono_drop_mv": 0.0,
    "overshoot_pct": 0.0,
-   "ramp_10_90_ms": 11.440926441608923,
-   "t10_ms": 2.468863123320961,
-   "t90_ms": 13.909789564929884,
-   "tss_ms": 14.0,
-   "v_final": 10.054300308227539
+   "ramp_10_90_ms": 8.367586519527391,
+   "t10_ms": 1.0399314681313436,
+   "t90_ms": 9.407517987658736,
+   "tau_ms": 3.3501353674685967,
+   "v_final": 10.042757987976074
   }
  }
 }

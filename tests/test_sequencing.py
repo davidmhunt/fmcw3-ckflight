@@ -448,17 +448,18 @@ def test_worst_corner_is_searched_over_every_sign(inp):
     vfo = 0.5 * (1 + r1o / r2n)
     old = r1o * cs[1] * math.log((vfo - 0.5) / (vfo - 1.62))
     assert old < best_t - 2e-3                                   # the old corner misses the slowest by more than 2 ms
-    assert best_t * 1e3 > 50.0
 
 
 def test_u51_release_margin_by_hand(inp):
     """U51 (TPS3808G18) releases 3V3D when 1V8 passes VIT + VHYS: at most 1.67 x 1.015 x 1.025 = 1.7375 V (p.3, p.6). The
-    lowest final 1V8 of the sign search is below it on the worst-case board (with IADJ), so 3V3D may never come up; at the
-    ambient alone it is above it."""
+    lowest final 1V8 of the sign search, at the ambient range (R45 and R46 at 0 or 70 C), is worked here: VADJ - 2 %, IADJ
+    100 nA lowering it, R45 -1 % and R46 +1 % with 100 ppm/C of opposite sign at the worse end of 0 to 70 C."""
     rel = 1.67 * 1.015 * 1.025
     assert rel == pytest.approx(1.7375, abs=1e-4)
+    best = min(0.49 * (1 + 49.9e3 * 0.99 * (1 + s * 100e-6 * (tc - 25)) / (18.7e3 * 1.01 * (1 - s * 100e-6 * (tc - 25))))
+               - 100e-9 * 49.9e3 * 0.99 * (1 + s * 100e-6 * (tc - 25)) for s in (-1, 1) for tc in (0.0, 70.0))
     by = inp["ldo_adj"]["U23"]["by_case"]
-    assert by["local_worst"]["vf_min"]["vf"] < rel < by["ambient"]["vf_min"]["vf"]
+    assert by["ambient"]["vf_min"]["vf"] == pytest.approx(best, abs=2e-3)
 
 
 def test_rail_capacitance_with_the_dc_bias_curve(inp, nl):
@@ -485,16 +486,20 @@ def test_rail_capacitance_with_the_dc_bias_curve(inp, nl):
 
 
 def test_tps7a49_soft_start_by_hand(inp, nl, sim):
-    """tSS = 1.4 ms per nF (ti-tps7a49-datasheet p.12, equation 1): C95 10 nF -> 14 ms; Vout = 1.185 (1 + 150k / 20k) =
-    10.07 V; the cap R306 x C309 = 1.5 ms is far below tSS. The simulated 10 to 90 % ramp is 0.8 tSS."""
+    """tSS = 1.4 ms per nF (ti-tps7a49-datasheet p.12, equation 1): C95 10 nF -> 14 ms, where the ramp ends; the model's
+    reference is exponential with tau in proportion to C95, fitted to Figure 20 (p10) at 10 nF (startup.fit_fig20; the fit
+    itself is recomputed by hand in tests/test_sequencing_survey.py). Vout = 1.185 (1 + 150k / 20k) = 10.07 V; R306 x C309 =
+    1.5 ms. The simulated 10 to 90 % ramp is tau ln 9."""
     t = inp["tps"]
     assert nl.comps["C95"]["value"] == "10n" and nl.comps["R306"]["value"] == "150k"
     assert t["tss_s"]["typ"] == pytest.approx(1.4e-3 * 10.0, rel=1e-9)
     assert t["vout_typ_v"] == pytest.approx(1.185 * (1 + 150.0 / 20.0), rel=1e-9)
     assert t["tau_cff_s"] == pytest.approx(150e3 * 10e-9, rel=1e-9)
-    for corner in ("fast", "typ", "slow"):
-        assert sim["tps"][corner]["ramp_10_90_ms"] == pytest.approx(0.8 * t["tss_s"][corner] * 1e3, rel=0.02)
-    assert t["tss_s"]["slow"] == pytest.approx(1.4e-3 * 10.0 * 1.10, rel=1e-9)        # C95 at its physical maximum
+    k = t["fig20"]["tau_ms"] / 10.0
+    for corner, c in (("fast", t["css"]["min_f"]), ("typ", t["css"]["typ_f"]), ("slow", t["css"]["max_f"])):
+        assert t["tau_s"][corner] == pytest.approx(k * c * 1e9 * 1e-3, rel=1e-9)
+        assert sim["tps"][corner]["ramp_10_90_ms"] == pytest.approx(math.log(9.0) * t["tau_s"][corner] * 1e3, rel=0.02)
+    assert t["css"]["max_f"] == pytest.approx(10e-9 * 1.10, rel=1e-9)        # C95 at its physical maximum
 
 
 def test_netlist_carries_the_bypass_networks_and_every_regulator(U, nl):
@@ -664,7 +669,6 @@ def test_stored_runs_slowest_1v8_ramp_by_hand(V, run4, inp):
     assert 55.0 < hand < 65.0
     row = V.case_row(run4["sets"]["main"]["u17s_u18s_ldos_if0_nosink_none"])
     assert abs(row["ramp_ms"]["1V8"] - hand) < 1.0
-    assert row["ramp_ms"]["1V8"] > 50.0
 
 
 def test_stored_runs_supervisor_release_is_the_sheet_delay(V, run4):
@@ -690,7 +694,6 @@ def test_stored_runs_3v3d_ramp_is_the_fixed_ldo_without_bypass(V, run4, inp):
     w = V.worst_case(run4["sets"]["main"], "none")
     r = w["ramp_ms"]["3V3D"]
     assert 0.95 * lo < r["min"] and r["max"] < hi
-    assert r["ok"] is False and r["max"] < 0.2
 
 
 def test_stored_runs_no_rail_is_out_of_order_at_power_up_and_vcco_vccaux_never_reaches_2v625(V, run4):

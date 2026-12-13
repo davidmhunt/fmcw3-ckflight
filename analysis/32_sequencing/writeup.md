@@ -21,7 +21,12 @@ difference at power-up and after 12 V removal against the receiver's limit. A ro
 local-typical cases; the local-worst case puts the LD39200 dividers above their 155 C rating, so a result found only there
 is shown beside the row (table below), not as its worst. The start-up of analysis 31's own buck model (L, C and the fitted
 loop) and its U21 model were run here as anchors: the bucks ramp as the tree's within 0.01 ms at every soft start and rise
-monotonically; U21's tree ramp is about 1.8 times the sheet's Figure 20 at the same 10 nF (a model gap, row u21_softstart).
+monotonically. One start-up model per part (the audit fix): the tree's typical buck takes the sheet's typical soft start,
+4.0 ms, the value Figure 9-4 is drawn at, and ramps 10 % to 90 % in {{fact:sv_buck_typ_ms}} ms against the figure's
+{{fact:sv_buck_fig_ms}} +- {{fact:sv_buck_fig_err_ms}} ms (it used the minimum, 3.2 ms, before); U21 follows an exponential
+reference fitted to Figure 20 (tau {{fact:sv_u21_tau_ms}} ms at 10 nF, {{fact:sv_u21_rms_mv}} mV rms over the figure's points;
+fitted, not validated, since the figure is the only start-up curve), {{fact:sv_u21_tree_ms}} ms against the figure's
+{{fact:sv_u21_fig_ms}} ms (equation 1's linear 14 ms gave 11.2 ms before).
 
 {{table:coverage_counts.csv}}
 
@@ -42,6 +47,32 @@ monotonically; U21's tree ramp is about 1.8 times the sheet's Figure 20 at the s
 Every worst-case factor and every placeholder of the survey, with its range and its source.
 
 {{table:survey_corners.csv}}
+
+## Deep dives, by root cause
+
+Every flagged row has a deep dive or a finding that names what settles it. Grouped by root cause, as the deck's bottom line:
+
+- Ramp times. 1V8 (P3; section 3 and 7): DS181 Table 7 read 1 % to 90 % of nominal, {{fact:sv_t7_1v8_typ_ms}} ms typical,
+  {{fact:sv_t7_1v8_amb_ms}} ms worst at 0 to 70 C and {{fact:sv_t7_1v8_lt_ms}} ms at the local typical temperature
+  ({{fact:sv_t7_1v8_lw_ms}} ms at the local worst, where the dividers are above their rating: not a headline). 3V3D (P23;
+  rows rail_3v3d, u25_current): Figure 23's typical curve, no spread on the sheet. U21's soft start (row u21_softstart): the
+  model gap is closed by the Figure 20 fit above.
+- Cross-rail interfaces at 12 V removal. The FPGA's rails fall in the wrong order (P25). 5V and 3V3A fall before 3V3D, so
+  the FPGA and U6 keep driving the ADF4158: its logic inputs and REFIN reach {{fact:sv_adf_worst_v}} V over AVDD,
+  {{fact:sv_adf_over_v}} V past VDD + 0.3 V for {{fact:sv_adf_ms}} ms (rows i_fpga_adf, i_adf_refin, u6_clocks; P37); with a
+  wall-switched adapter 3V3A stays {{fact:sv_vp_worst_v}} V above VP, {{fact:sv_vp_over_v}} V past the sheet's VP-to-VDD
+  -0.3 V (row u1_vp; P38); PA_EN stays {{fact:sv_pa_worst_v}} V above the PA's supply (rows u14_pa_en, i_pa_en; P41; the sheet
+  gives only a recommended limit). OVDD above VDD of the converter is P29.
+- Regulator pins. The ADJ pins at removal (P27). U21's output stays {{fact:sv_u21_worst_v}} V above its input
+  ({{fact:sv_u21_typ_v}} V typical) against the sheet's OUT-to-IN +0.3 V (p5); the sheet states no reverse current and draws
+  no body diode (p12), so the model of record has none; with an assumed body diode the output is held
+  {{fact:sv_body_v}} V above the input and up to {{fact:sv_body_ma}} mA ({{fact:sv_body_uc}} uC) flows back into 12 V (row
+  u21_reverse; P39, options for you, among them a reverse diode). U51's release margin (P26).
+- ADC pins. N4 to N6, P24, P32 (sections 5 and 6).
+- Other. MUXOUT into FPGA input K3 before VCCO at power-up: {{fact:sv_mux_worst_v}} V over VCCO if MUXOUT starts high; the
+  sheet gives no register default (p12, p25), so the row is judged at the worse state and a bench reading settles it (row
+  i_adf_muxout; P40). VTUNE: the steady 10V at its worst set point is {{fact:sv_v10_worst_v}} V against the HMC431's 11 V
+  (row u10_vtune, Marginal; steady state, not a start-up effect). USB back-power (P28), the plug-in current (P31), VCM (P24).
 
 # 1. Summary
 

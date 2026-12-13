@@ -25,19 +25,21 @@ subject:
     - {of_part: "U\\d+"}                     # every signal net of an integrated part: the pins that see a level
     - {sheet: "/power/"}
 
+# Every exclusion below was reviewed in the ana-02 audit fix (2026-12-12): an item is left out only when nothing happens to it
+# at power-up, power-down or 12 V removal that a limit covers. Each reason says why, per group.
 excluded:
   - parts: [P5, P7, P8]
-    reason: "ground test points (one pin, on GND), no electrical function"
+    reason: "ground test points: one pin, on GND; no level ever moves on them"
   - parts: [{value: "DNP"}]
-    reason: "not fitted (C32, C103, C104)"
+    reason: "not fitted (C32, C103, C104): absent from the board, so they hold no charge and join no rails"
   - nets: [{net: "unconnected-.*"}]
-    reason: "no-connect pins (one pin each)"
+    reason: "no-connect pins (one pin each: 102 unused FPGA pins, 16 converter data and NC pins, 13 FT2232H, the CT pins of U50 and U51 left open for the 20 ms delay that their rows use, U1 SW2, the unused PG and DNC pins of U21, U22, U24, U25): no other part is joined, so no level from another rail reaches them"
   - nets: [{net: "GND"}]
-    reason: "the ground reference of every level"
+    reason: "the ground reference of every level: every row's voltages are taken to it"
   - nets: [{net: "Net-\\((JP\\d+-[AB]|U14-RFOUT|U15-Pad1|U3-Pad2|U12-RF-IN|U12-RF-OUT|U26-OUT[NP]|U27-OUT[NP]|U28-OUT[NP])\\)"}, {net: "/RF[12]|/LO"}]
-    reason: "nets of parts with no supply (solder pads, baluns U26 to U28, the attenuator U12, coupler Z1, SMA U15): no level of their own; the IF test pads sit on nets judged in their rows"
+    reason: "nets between parts with no supply pin (solder jumpers JP5 to JP12, baluns U26 to U28, attenuator U12, coupler Z1, SMA U15) and the PA output into them: no supply drives them, so no sequencing level appears; the RF they carry once running is analysis 33's"
   - nets: [{net: "Net-\\((U1-RFIN[AB]|U9-RF(IN|OUT)|U13-RF(IN|OUT)|U11-RF_(IN|OUT)|U16-RF_(IN|OUT)|U10-RFOUT|U14-RFIN|U29-(LOI[NP]|RF[12][+-]))\\)"}]
-    reason: "RF paths AC-coupled by series capacitors (C8, C11, C42, C46, C52, C55, C300, C109 to C114) or to a part on the same rail: no DC level from another rail; the RF drive at start-up is analysis 33's"
+    reason: "RF paths AC-coupled by series capacitors (C8, C11, C42, C46, C52, C55, C300, C109 to C114) or joining two parts on the same rail: a DC level of another rail cannot pass a series capacitor, and a rail's ramp couples only R C dV/dt into the 50 ohm pin (at most 50 ohm x 100 pF x 3 V / 0.1 ms = 0.15 mV for the fastest RF rail), so no pin limit is approached at power-up or removal; the RF drive at start-up is analysis 33's"
 
 rows:
   # =================================================================================== rails: the start-up overshoot against the headroom
@@ -221,21 +223,21 @@ rows:
     limit: {value: 0.3, sheet: ti-tps7a49-datasheet, page: 5, type: max, kind: "absolute maximum (OUT pin to IN pin)"}
     unit: V
     digits: 2
-    finding: P25
-    note: "new: the tree's U21 has no body diode, so 10V is not clamped to 12 V; proposed finding (runs/ana-02-audit/notes.md); P25 (no circuit orders the removal) is the nearest owner until the register has it"
+    finding: P39
+    note: "the sheet states no reverse current and draws no body diode (p12), so the model of record has no reverse path; with an assumed body diode (seqdata.U21_BODY) OUT stays sim/survey.json#rows.u21_body.d10v_over_12v_down_max_v above IN and sim/survey.json#rows.u21_body.peak_ma mA flow into 12 V (deep dive: survey.py, the u21body cases)"
   - id: u21_softstart
-    what: "U21's soft-start network C95 (10 nF), R306, R307, C309: the tree's 10 % to 90 % ramp against the sheet's Figure 20 at the same 10 nF"
+    what: "U21's soft-start network C95 (10 nF), R306, R307, C309: the typical model's 10 % to 90 % ramp against the sheet's Figure 20 at the same 10 nF (the absolute difference)"
     kind: interface
     parts: [C95, R306, R307, C309]
     nets: ["Net-(U21-FB)", "Net-(U21-NR{slash}SS)"]
     method: behavioural
     evaluation: survey.py
-    result: {typ: {data: "sim/survey.json#anchors.u21.tree_ramp_ms.typ"}, worst: {data: "sim/survey.json#anchors.u21.tree_ramp_ms.slow"}, corner: "C95 at its physical maximum"}
-    limit: {value: 6.4, sheet: ti-tps7a49-datasheet, page: 10, type: max, role: reference, kind: "Figure 20: 10 % to 90 % at CNR/SS 10 nF (read, +-0.9 ms)"}
+    result: {typ: {data: "sim/survey.json#anchors.u21.tree_minus_sheet_ms"}, worst: {data: "sim/survey.json#anchors.u21.tree_minus_sheet_ms"}, corner: "typical only (Figure 20 is one typical curve); analysis 31's U21 with the same reference differs by sim/survey.json#anchors.u21.model31_minus_sheet_ms (its output network adds lag: for analysis 31)"}
+    limit: {value: 0.6, sheet: ti-tps7a49-datasheet, page: 10, type: max, role: reference, kind: "Figure 20 read at two times, +-0.3 ms each"}
     unit: ms
-    digits: 1
+    digits: 2
     deep_dive: startup.py
-    note: "the tree ramps U21 linearly over equation 1's 14 ms (p12); Figure 20 rises exponentially (tau about 2.9 ms); analysis 31's U21 with the same reference follows it (sim/survey_anchors.json)"
+    note: "ana-02 audit fix: the reference is now exponential with tau = Figure 20's fit scaled with C95 (startup.fit_fig20, tps7a49_fig20.csv; fitted, not validated: the figure is the only start-up curve); 10 % to 90 % sim/survey.json#anchors.u21.tree_ramp_ms (typical, slow, fast) against the figure's sim/survey.json#anchors.u21.sheet_fig20_ramp_10_90_ms; equation 1's 14 ms (p12) is where the curve ends. Before: a linear ramp over 14 ms, 11.2 ms 10 to 90 %"
   - id: u22_adj
     what: "U22 (LD39200, 5V) with R43, R44, C96: ADJ below ground at 12 V removal against -0.3 V"
     kind: interface
@@ -367,8 +369,7 @@ rows:
     limit: {value: 0.3, sheet: adi-adf4158-datasheet, page: 7, type: max, kind: "absolute maximum (VP to VDD -0.3 V)"}
     unit: V
     digits: 2
-    finding: P25
-    note: "new: proposed finding (notes); P25 nearest owner until registered"
+    finding: P38
   - id: u45_vcm
     what: "U45 (LT6232, 3V3A): its + inputs on VCMA and VCMB, driven by U8 (3V0) while 3V3A is still low at power-up"
     kind: part
@@ -393,12 +394,12 @@ rows:
     parts: [U14]
     method: simulated
     evaluation: survey.py
-    result: {typ: {data: "sim/survey.json#rows.d3v3d_over_5v.typ"}, worst: {data: "sim/survey.json#rows.d3v3d_over_5v.worst"}, corner: "12 V removal, U17 and U18 slow"}
+    result: {typ: {data: "sim/survey.json#rows.d3v3d_over_5v.typ"}, worst: {data: "sim/survey.json#rows.d3v3d_over_5v.worst"}, corner: "12 V removal, nominal parts, adapter switched off at the wall"}
     limit: {value: 0.0, sheet: qorvo-tqp5525-datasheet, page: 2, type: max, kind: "recommended operating (control high at most VCC1; no absolute maximum for PA_EN)"}
     unit: V
     digits: 2
-    finding: P30
-    note: "new at removal; P30 (the FPGA's levels on the RF enables) nearest owner until registered"
+    finding: P41
+    note: "at removal 5V falls before 3V3D; the PA's state during configuration is P30"
   - id: u7_cp
     what: "U7 (TLV172, 10V): IN+ on U1's CP (up to VP, 5V) while 10V is still low at power-up; the current the charge pump can drive into the input diode against note 2's 10 mA"
     kind: part
@@ -416,24 +417,23 @@ rows:
     parts: [U10]
     method: simulated
     evaluation: survey.py
-    result: {typ: {data: "sim/survey.json#rows.v10_peak.typ"}, worst: {data: "sim/survey.json#rows.v10_peak.worst"}, corner: "U21 at the highest set point of the runs (U7 output at its rail)"}
+    result: {typ: {data: "sim/survey.json#rows.v10_peak.typ"}, worst: {data: "sim/survey.json#rows.v10_setpoint.worst"}, corner: "steady 10V at its worst set point (TPS7A4901 +2.5 %, divider 1 %), U7's output at its supply"}
     limit: {value: 11.0, sheet: adi-hmc431lp4-datasheet, page: 3, type: max, kind: "absolute maximum (Vtune 0 to +11 V)"}
     unit: V
     digits: 2
-    finding: P33
-    note: "the margin is the 10V set point's, not a start-up effect; P33 (the tune line) nearest owner"
+    deep_dive: survey.py
+    note: "the start-up adds nothing: the 10V peak of every run is its set point (sim/survey.json#rows.v10_peak); the margin is the steady set point's, so it is the rail-voltage analysis's (analysis 31), not a sequencing result"
   - id: u6_clocks
     what: "U6 (PL133-37, 3V3D through FB1) and Y2: CLK1 into U1 REFIN (3V3A) at removal against REFIN to VDD + 0.3 V"
     kind: part
     parts: [U6, Y2]
     method: simulated
     evaluation: survey.py
-    result: {typ: {data: "sim/survey.json#rows.d3v3d_over_3v3a.typ"}, worst: {data: "sim/survey.json#rows.d3v3d_over_3v3a.worst"}, corner: "12 V removal, U18 slow"}
+    result: {typ: {data: "sim/survey.json#rows.d3v3d_over_3v3a.typ"}, worst: {data: "sim/survey.json#rows.d3v3d_over_3v3a.worst"}, corner: "12 V removal, nominal parts, 25 C (the worst inside the ratings)"}
     limit: {value: 0.3, sheet: adi-adf4158-datasheet, page: 7, type: max, kind: "absolute maximum (REFIN to GND -0.3 V to VDD + 0.3 V)"}
     unit: V
     digits: 2
-    finding: P25
-    note: "new; P25 nearest owner until registered"
+    finding: P37
   - id: rf_same_rail
     what: "U9, U13 (TRF37A73) and U11, U16 (SKY65404, enable from their own VCC through R22, R23): every pin on 3V0 RF, so no level from another rail; supply peak against the TRF37A73's 3.6 V"
     kind: interface
@@ -477,8 +477,8 @@ rows:
     limit: {value: 0.3, sheet: adi-adf4158-datasheet, page: 7, type: max, kind: "absolute maximum (digital I/O to VDD + 0.3 V)"}
     unit: V
     digits: 2
-    finding: P25
-    note: "new (the audit's item 1); at power-up 3V3D comes after 3V3A (sim/survey.json#rows.d3v3d_over_3v3a_up)"
+    finding: P37
+    note: "the audit's item 1; at power-up 3V3D comes after 3V3A (sim/survey.json#rows.d3v3d_over_3v3a_up)"
   - id: i_adf_refin
     what: "U6 CLK1 through R16 into U1 REFIN (the clock is high half the time)"
     kind: interface
@@ -489,7 +489,7 @@ rows:
     limit: {value: 0.3, sheet: adi-adf4158-datasheet, page: 7, type: max, kind: "absolute maximum (REFIN to VDD + 0.3 V)"}
     unit: V
     digits: 2
-    finding: P25
+    finding: P37
   - id: i_adf_muxout
     what: "U1 MUXOUT (3V3A) into FPGA bank 35 K3 while VCCO is still down at power-up"
     kind: interface
@@ -500,8 +500,8 @@ rows:
     limit: {value: 0.55, sheet: amd-ds181-artix7-datasheet, page: 1, type: max, kind: "absolute maximum (I/O to VCCO + 0.55 V)"}
     unit: V
     digits: 2
-    finding: P30
-    note: "new; P30 (levels before configuration) nearest owner until registered"
+    finding: P40
+    note: "judged at the worse state (corner table: muxout); the sheet gives no register default (p12, p25), so a bench reading of MUXOUT at power-up settles it"
   - id: i_cp_tune
     what: "U1 CP into U7 IN+, and U7's output network R5, R6, R7 into U10 VTUNE"
     kind: interface
@@ -572,7 +572,7 @@ rows:
     limit: {value: 0.0, sheet: qorvo-tqp5525-datasheet, page: 2, type: max, kind: "recommended operating (control high at most VCC1)"}
     unit: V
     digits: 2
-    finding: P30
+    finding: P41
     note: "DET with no RF is 0.25 to 0.38 V (p3), under the 0.55 V the FPGA pin takes with VCCO down; at power-up PA_EN is low (R300)"
   - id: i_mix_enbl
     what: "FPGA into the mixer ENBL, and U29 VSET from 5VF through R49"
