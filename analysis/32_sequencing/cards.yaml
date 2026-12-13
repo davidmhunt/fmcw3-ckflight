@@ -125,11 +125,7 @@ cards:
     visual:
       type: kicad
       file: build/crops/bucks.png
-    visual2:
-      type: asc
-      file: sim/powerup_asbuilt.asc
-      y_window: [3296, 4620]
-    visual_note: "Top: the three bucks U17 (1V0), U18 (3V8) and U19 (5V6) on the power sheet. Bottom: the 12 V source with its removal switch S12, U21, U18 (3V8) and U19 in the simulated tree."
+    visual_note: "The three bucks U17 (1V0), U18 (3V8) and U19 (5V6) on the power sheet. The simulated tree of these parts, with the 12 V source and its removal switch, is the LTspice circuit powerup_asbuilt.asc (open it with the command below)."
     model: >
       LTspice transient of the whole tree (powerup_asbuilt.cir), one run per case; the peak of each rail above its final value is
       taken per case and the worst is kept. Behavioural bucks (analysis 31 anchors) and regulators, since no vendor model exists. The
@@ -907,11 +903,8 @@ cards:
       file: build/crops/ldo_trio.png
     visual2:
       type: asc
-      file: sim/powerup_asbuilt.asc
-      y_window: [5104, 5648]
-      scale: 0.0078
-      font: 10
-    visual_note: "Top: the three regulators with their dividers and bypass capacitors on the power sheet. Bottom: the tree section with U23, R45, R46, C97 and the diode DADJ that stands for the pin's protection (assumed)."
+      file: sim/ldo_u23.asc
+    visual_note: "Top: the three regulators with their dividers and bypass capacitors on the power sheet. Bottom: the model of one of them (U23 with R45, R46, C97) and the diode DadjU23 that stands for the pin's protection (assumed); the whole tree is powerup_asbuilt.asc."
     model: >
       The tree at 12 V removal with the ADJ pin clamped by an assumed ESD diode (the sheet shows none, so the excursion without it
       is larger: deep dive). The minimum ADJ voltage is the worst over the corner set.
@@ -1486,10 +1479,7 @@ cards:
     visual:
       type: kicad
       file: build/crops/adc.png
-    visual2:
-      type: kicad
-      file: build/crops/u45.png
-    visual_note: "Top: U8 (LTC2292) and U39 (3V0) on the ADC sheet: the pins judged are the analog inputs, CLKA and CLKB, and OEA, OEB, SHDNA, SHDNB. Bottom: U45 on the opamp sheet, which drives the analog inputs through R41 and R99 from 3V3A. The simulated tree with the converter's clamp diodes is powerup_asbuilt.asc."
+    visual_note: "Top: U8 (LTC2292) and U39 (3V0) on the ADC sheet: the pins judged are the analog inputs, CLKA and CLKB, and OEA, OEB, SHDNA, SHDNB. The analog inputs are driven by U45 on the opamp sheet through R41 and R99 from 3V3A. The simulated tree with the converter's clamp diodes is powerup_asbuilt.asc."
     model: >
       The tree transient over every case, with the converter's internal clamp diodes assumed (Note 3 says the pins are clamped by
       internal diodes and gives no current against voltage), as weak, typical and strong diodes. The margin of a pin is VDD + 0.3 V
@@ -1959,11 +1949,11 @@ cards:
       or VP below VDD - 0.3 V?
     visual:
       type: kicad
-      file: build/crops/u1.png
+      file: build/crops/pll_pins.png
     visual2:
       type: kicad
-      file: build/crops/u6.png
-    visual_note: "Top: U1 (ADF4158) on the TX sheet. Bottom: U6 (PL133-37) and Y2 on the clock sheet; CLK1 goes through R16 to REFIN."
+      file: build/crops/fpga_r130.png
+    visual_note: "Top left: U1 (ADF4158) and the ferrite FB2 on the TX sheet. Top right: U6 (PL133-37) and Y2 on the clock sheet; CLK1 goes through R16 to REFIN. Bottom: R130 on the FPGA sheet, between the FPGA pin and U1 CLK (the FPGA drives it from 3V3D)."
     model: "The tree at removal over the survey cases (62), with the FPGA pins high (pull-ups or driven) and U6 running; the overshoot is the driver voltage minus AVDD, judged against AVDD + 0.3 V. Nominal parts at 25 C are the worst inside the ratings."
     inputs:
       - {text: "ADF4158 absolute maximum: digital I/O and REFIN to GND -0.3 V to VDD + 0.3 V; VP to VDD -0.3 V", sheet: adi-adf4158-datasheet, page: 7}
@@ -2166,8 +2156,8 @@ cards:
     question: "How much does the MUXOUT over-voltage depend on the temperature condition of the board, and does any condition bring it inside the limit?"
     visual:
       type: kicad
-      file: build/crops/fpga_u30.png
-    visual_note: "FPGA U30 on the FPGA sheet: bank 35 takes MUXOUT on K3."
+      file: build/crops/u1.png
+    visual_note: "U1 (ADF4158) on the TX sheet: MUXOUT goes to /ADF_MUXOUT and, on the FPGA sheet, to pin K3 of U30 (bank 35)."
     model: "The same cases, grouped by board condition: ambient range, local typical and local worst (above the dividers' rating, not judged)."
     inputs:
       - {text: "I/O to VCCO + 0.55 V", sheet: amd-ds181-artix7-datasheet, page: 1}

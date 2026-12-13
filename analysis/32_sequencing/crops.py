@@ -37,7 +37,12 @@ CROPS = {
     "bucks": (["U17", "U18", "U19"], "Power sheet: the bucks U17 (1V0), U18 (3V8), U19 (5V6)"),
     "u20": (["U20"], "Power sheet: U20 (3V0 RF)"),
     "u17_u50": (["U17", "U50"], "Power sheet: U17 (1V0) and its supervisor U50"),
+    "tx_u1_fb2": (["U1", "FB2"], "TX sheet: the ADF4158 U1 and the ferrite FB2"),
+    "clock_u6_r16": (["U6", "R16", "Y2"], "Clock sheet: U6 and Y2, with R16 into U1 REFIN"),
+    "fpga_r130": (["R130"], "FPGA sheet: R130, from the FPGA pin into U1 CLK"),
 }
+# side by side in one picture (one sheet per crop): name -> the crops it joins
+COMPOSITES = {"pll_pins": ["tx_u1_fb2", "clock_u6_r16"]}
 
 
 def main(argv=None) -> int:
@@ -64,6 +69,19 @@ def main(argv=None) -> int:
         except (KeyError, SystemExit) as exc:
             bad += 1
             print(f"{name}: FAILED {exc}")
+    from PIL import Image
+    for name, parts in COMPOSITES.items():
+        if a.only and a.only not in (name, *parts):
+            continue
+        ims = [Image.open(out / f"{x}.png").convert("RGB") for x in parts]
+        h = max(i.height for i in ims)
+        canvas = Image.new("RGB", (sum(i.width for i in ims), h), "white")
+        x = 0
+        for i in ims:
+            canvas.paste(i, (x, 0))
+            x += i.width
+        canvas.save(out / f"{name}.png")
+        print(f"{name}: {' + '.join(parts)}")
     if not a.only or a.only == "system":
         bad += system_picture(out / "system.png")
     return 1 if bad else 0
