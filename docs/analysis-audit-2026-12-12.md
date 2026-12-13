@@ -186,6 +186,30 @@ What remains for the user:
 - whether a channel phase-match requirement exists (6.2 deg largest of 30 draws at 2 MHz; bound 15.2 deg);
 - U45's grade and supply rail (T2, I12), cooling for U8 and U39 (T7), the FIR output width (I14).
 
+**35_supply_noise.** The survey (`analysis/35_supply_noise/coverage.yaml`, `survey: strict`) covers every part with a pin
+on a supply rail or a bead-filtered branch of one: 209 parts and 27 nets in 30 rows, three DNP parts excluded, none missing.
+Rows by method: simulated 4, behavioural 1, calculated 22, not evaluated 3. By status: Gap 1, Above reference floor 2,
+Marginal 2, Not checked yet 3, At reference floor 3, Below reference floor 5, Meets 2, Information 12. Eleven rows are
+flagged; each has a deep dive (stage 2, `deep_dives.py`, `tune_board.py`) with a second method, its uncertainty and options
+not applied. A rerun on the current data of 31, 33 and 34 moved no model output. The leakage level and delay are now read
+from analysis 34's corner table. What the deep dives found:
+- tune line (P33): the 12.8 dB gap between the two stage-1 figures is the 12 V trace inductance. In analysis 31's circuit
+  it resonates with the node's capacitors near the switching frequency (105 mV p-p at U21, mostly the 46.5 mV fundamental;
+  an independent nodal solve agrees within 1.4 dB). The PLL loop, rebuilt from the netlist and the firmware's charge-pump
+  code, amplifies by +4 to +7.5 dB at the tones (crossover 701 kHz, 35 deg). The worst is -45.3 dBm, 84 dB over the floor
+  (+-5.4 dB); typical -96.0. With the trace inductance moved 50 % (assumed) it is -31.8 dBm, a named case;
+- IF amplifier (P34): the datasheet curve is the record (-128.9 dBm worst, at the floor). The vendor model has no element
+  fitted to supply rejection; its 14.4 dB difference at 1.1 MHz is the uncertainty;
+- ADC supply (P34): 10.2 dB of its level rests on U39's curve held beyond its last reading;
+- gain blocks (new, P42): AM at the floor, 0.53 dB/V against the curve's 0.56;
+- PA keying (P35): the LTspice FFT equals the model; analysis 31's buck loop could add up to 13.6 dB (first estimate);
+- DC rows (P16, P26, I13): set point, ripple (25 uV) and a load-step bound (8.6 to 9 mV) split.
+
+What remains for the user:
+- the tune line: an RC on U7's 10 V pin (58 dB) or a damping capacitor at U21 (5.3 dB), or measure first;
+- the 12 V trace inductance (layout review);
+- the PA keying with the ramp, the U23 set point (P16), and the 40 dB isolation every leakage spur rests on.
+
 | Analysis | What changed | Old value | New value | Cause | Commit |
 |---|---|---|---|---|---|
 | 31_power | Buck phase margin, U17 / U18 / U19, typical (deg) | not shown (P18: "cannot be shown", no loop model) | 21.7 / 22.9 / 24.9 (Ridley's simplified model 34.4 / 34.7 / 39.8: the stated uncertainty, 12 to 15 deg); crossover 13 to 17 kHz; rule 45 | new behavioural model: averaged peak-current-mode model fitted to Figure 9-6, checked on the sheet's own designs first (44.8, 61.6, 56.9 deg); LTspice agrees to under 0.04 deg | 2332f20, 01675d4 |
@@ -287,3 +311,14 @@ What remains for the user:
 | 34_if_adc | Survey | 24 rows; 9 Gap, 2 Marginal; 11 flagged | 30 rows (6 system rows: decimator, rate, folded floor, noise figure, range, buck tone); 12 Gap, 2 Marginal, 1 Decision needed, 1 Not checked yet; 15 flagged, each naming its deep dive (4 new: restart, overdrive, thermal, levels); bottom line 12 gaps, one per Gap row | gap 2 | check fix |
 | 34_if_adc | Settling verdict | Information (the switch is assumed) | Gap: 0.55 LSB at an assumed 200 ohm against 0.5 LSB (margin rule, the survey row's verdict) | the bottom line matches the survey (gap 1) | check fix |
 | 34_if_adc | Register I3 / I7 / T2 / T7 / I9 / I10 | I3 "9.7 dB, 2.2 / 3.5 dB, option 1.2 dB"; I7 -32.3 / -39.3 dBm, offset counted; T2 "typical local 135 C"; I9 5 of 200, steady at 10 ns | I3 11.7, 2.0 / 4.9, 1.5 dB; I7 -32.6 / -40.0 dBm, the AC coupling blocks a static offset; T2 116 / 142 C board-local, junction 121 / 150; I9 4 of 200, steady at 1.0 ns, conditional on the placeholders, 0.25 dB uncertainty; I10 the range's 1 dB anchor uncertainty 18 m | gaps 6, 8 | check fix |
+| 35_supply_noise | Rerun on current 31, 33, 34 data | stage 1 values | unchanged (only corner metadata text moved in sim/survey.json) | 34's later commits change no input 35 reads | 751c8b6 |
+| 35_supply_noise | Tune-line spur, worst (dBm; over the floor) | -64.8; 64.5 dB (survey, nodal model, no trace, loop not credited) | -45.3; 84.0 dB (+-5.4); named case -31.8 at a 50 % trace change; -35.3 at 30 dB isolation | analysis 31's 12 V circuit (trace resonance, +12.8 dB over one node) in LTspice with a nodal second method; the PLL loop's peaking (+4 to +7.5 dB); harmonics counted | 751c8b6, this fix |
+| 35_supply_noise | Tune-line spur, typical (dBm) | -114.3 | -96.0 (U18 alone, the 2.2 MHz harmonic; -76.0 at the 10 ns delay) | the same | 751c8b6, this fix |
+| 35_supply_noise | Tune-line second figure (dBm) | -52.0 (105 mV p-p taken as one sine at 1.25 MHz) | -47.8 (LTspice case 2's harmonics through the worst chain) | the waveform's harmonics read by FFT | 751c8b6 |
+| 35_supply_noise | IF amplifier supply, worst / typical (dBm); uncertainty (dB) | -126.0 / -178.5 (vendor LTspice model; typical with 1 % mismatch cancelling); none | -128.9 / -155.1 (datasheet curve, the record, no cancellation credited); 14.4 | the controller's decision: the curve is the record; the vendor model has no element fitted to PSRR | 751c8b6 |
+| 35_supply_noise | ADC supply uncertainty (dB) | 1.5 (the curve reading) | 10.2 (U39 held beyond its graph against its last reading held; -138.3 dBm then) | the hold quantified | 751c8b6 |
+| 35_supply_noise | VCCAUX worst / U51 sense worst (V) | 1.940 / 1.734 | 1.949 / 1.725 | a load-step bound added (VCCAUX 288 mA through U23's output resistance, 8.6 mV) | 751c8b6 |
+| 35_supply_noise | PA keying tone, worst (dBm); uncertainty | -54.3; none | -54.3 (LTspice FFT equal); +13.6 dB one-sided (analysis 31's buck loop; -40.7 scaled) | second method and the buck loop as a scale | 751c8b6 |
+| 35_supply_noise | Gain-block AM, worst (dBm); uncertainty; register | -128.8; none; no finding | -128.8; 4.6 dB; P42 | the curve reading; new finding | this fix |
+| 35_supply_noise | Bottom line, PA row | "Gap" with a reference-floor number | PA keying tone, Above reference floor; the supply excursions their own row (Gap) | audit wording item | this fix |
+| 35_supply_noise | Register P33, P34, P35, P16, P26, I13, I8 | first-pass numbers | restated with the deep dives' record (first pass kept as a labelled clause) | stage 2 | this fix |

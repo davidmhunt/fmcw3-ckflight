@@ -393,8 +393,8 @@ findings:
   I12: {impact: possible, line: "Under overdrive the ADC inputs reach 3.47 V, 0.23 V over their maximum on 3V0"}
   I13: {impact: record, line: "OVDD of the ADC reaches 3.37 V against its 3.6 V maximum (6.5 % margin)"}
   I14: {impact: firmware, line: "The FIR keeps 16 of 32 bits: its rounding raises the as-built floor by 4 dB"}
-  P33: {impact: likely, line: "Buck tones reach the tune line; the spur is above full scale at the worst case"}
-  P34: {impact: possible, line: "Ripple at the ADC and IF amplifier supplies is above the reference floor"}
+  P33: {impact: likely, line: "Buck tones on the tune line put a spur 84 dB over the floor at the worst case"}
+  P34: {impact: possible, line: "Ripple at the ADC and IF amplifier supplies sits at the reference floor"}
   P35: {impact: record, line: "Clock sensitivity, the real PA step and the bead under current need the bench"}
   P36: {impact: possible, line: "The LD39200 regulators sit at the edge of their stable area with ceramics"}
   P37: {impact: possible, line: "At power removal the FPGA drives the PLL's inputs 0.76 V past their maximum"}
@@ -402,6 +402,7 @@ findings:
   P39: {impact: possible, line: "At power removal the 10 V regulator's output stays up to 6.6 V above its input"}
   P40: {impact: record, line: "If the PLL's MUXOUT is high before programming, it overdrives an FPGA input"}
   P41: {impact: possible, line: "With a switched adapter the PA enable stays 1.4 V above the PA supply at removal"}
+  P42: {impact: possible, line: "Ripple at the receive gain blocks puts an AM spur at the reference floor"}
   N1: {impact: firmware, line: "The host script's chirp starts at 5.20 GHz and spans 800 MHz, outside the band"}
   N2: {impact: firmware, line: "The PLL comparison rate is 40 MHz, over the ADF4158's 32 MHz limit"}
   N3: {impact: likely, line: "The IF band and data path as built are below the new requirements"}

@@ -1,7 +1,7 @@
 {
  "cases": {
   "gain_blocks": {
-   "difference_db": 0.0025797198484553974,
+   "difference_db": 0.00258,
    "f_axis_hz": [
     244.140625,
     -244.140625
@@ -10,18 +10,18 @@
    "f_hz": 1100000.0,
    "f_tone_snapped_hz": 1100097.65625,
    "kind": "am",
-   "leak_dbm": -7.462000000000003,
-   "m": 1.7135680822234954e-06,
+   "leak_dbm": -7.462,
+   "m": 1.71356808222e-06,
    "slope_hz_per_s": 8000000000000.0,
-   "spur_antenna_dbm_closed": -128.80457262974375,
-   "spur_antenna_dbm_td": -128.8019929134138,
-   "spur_dbc_closed": -121.34257262974376,
-   "spur_dbc_td": -121.3399929098953,
+   "spur_antenna_dbm_closed": -128.80457263,
+   "spur_antenna_dbm_td": -128.801992913,
+   "spur_dbc_closed": -121.34257263,
+   "spur_dbc_td": -121.33999291,
    "tau_s": 1e-09
   },
   "tune": {
-   "beta": 0.0344977039894195,
-   "difference_db": 6.406854424767516e-08,
+   "beta": 0.0344977039894,
+   "difference_db": 0.0,
    "f_axis_hz": [
     244.140625,
     -244.140625
@@ -30,17 +30,17 @@
    "f_hz": 1250000.0,
    "f_tone_snapped_hz": 1250000.0,
    "kind": "fm",
-   "leak_dbm": -7.462000000000003,
+   "leak_dbm": -7.462,
    "slope_hz_per_s": 8000000000000.0,
-   "spur_antenna_dbm_closed": -64.82123493665979,
-   "spur_antenna_dbm_td": -64.82125094607704,
-   "spur_dbc_closed": -57.35923493665979,
-   "spur_dbc_td": -57.359234872591244,
-   "tau_s": 1.0006900000000001e-08
+   "spur_antenna_dbm_closed": -64.8212349367,
+   "spur_antenna_dbm_td": -64.8212509461,
+   "spur_dbc_closed": -57.3592349367,
+   "spur_dbc_td": -57.3592348726,
+   "tau_s": 1.00069e-08
   },
   "vco": {
-   "beta": 3.8486028795610104e-07,
-   "difference_db": 0.007868981238289052,
+   "beta": 3.84860287956e-07,
+   "difference_db": 0.007869,
    "f_axis_hz": [
     244.140625,
     -244.140625
@@ -49,13 +49,13 @@
    "f_hz": 950000.0,
    "f_tone_snapped_hz": 949951.171875,
    "kind": "fm",
-   "leak_dbm": -7.462000000000003,
+   "leak_dbm": -7.462,
    "slope_hz_per_s": 8000000000000.0,
-   "spur_antenna_dbm_closed": -166.25421483505136,
-   "spur_antenna_dbm_td": -166.24634585599574,
-   "spur_dbc_closed": -158.79221483505137,
-   "spur_dbc_td": -158.78434585381308,
-   "tau_s": 1.0006900000000001e-08
+   "spur_antenna_dbm_closed": -166.254214835,
+   "spur_antenna_dbm_td": -166.246345856,
+   "spur_dbc_closed": -158.792214835,
+   "spur_dbc_td": -158.784345854,
+   "tau_s": 1.00069e-08
   }
  },
  "fs_hz": 64000000.0,

@@ -645,7 +645,9 @@ def drawing(topo, corner, title):
     """The path drawn with tools/asc_draw.py (ana-05 audit): one row for the rail with its bank and the injection, one for the regulator
     (a two-pin E source whose FREQ table is the rejection curve), then one row per bead or inductor from its source net, the bead's vendor
     network left to right (R1 with L1 across, R2 with L2, R3 with L3, R4; C1 from the port to the second node on its own segment), the
-    capacitors of the far net hanging below as ESR-ESL chains. Returns the asc_draw.Drawing; its elements come from the netlist text."""
+    capacitors of the far net hanging below as ESR-ESL chains. The rail and the regulator's output are labelled: where the output feeds
+    nothing else in the path (10V, 1V8, 3V3A, ADC3V0), an unlabelled pin would be NC_01 in LTspice's netlist (the --readback finding of
+    the ana-05 audit). Returns the asc_draw.Drawing; its elements come from the netlist text."""
     import asc_draw as AD
     text = netlist_text(topo, corner, title)
     els = AD.elements_from_netlist(text)
@@ -661,7 +663,7 @@ def drawing(topo, corner, title):
     refs = sorted({r for x in src.values() for r in str(x.get("ref", "")).split(",") if re.match(r"^[A-Z]+\d+$", r)},
                   key=lambda r: (re.match(r"[A-Z]+", r).group(0), int(re.search(r"\d+", r).group(0))))
     D = AD.Drawing(els, title="ana-05 " + title, source="2-RX schematic (kicad/fmcw3.kicad_sch through analysis/31_power/netlist.py); "
-                   + PATHS[topo["key"]]["title"], refs=refs, directives=dirs, symbols={E2_SYMBOL: E2_ASY}, labels=(rail,),
+                   + PATHS[topo["key"]]["title"], refs=refs, directives=dirs, symbols={E2_SYMBOL: E2_ASY}, labels=(rail, node_of(topo["start"])),
                    notes=["IINJ injects 1 A AC into the rail node: each tap's voltage is a transfer impedance (V per A of ripple current).",
                           "EREG is %s's supply rejection, V(out) = V(%s) x the FREQ table (dB, ideal output: the bound)." % (topo["reg"], rail),
                           "Each capacitor lump is C, its ESR and its ESL in series; beads are the vendor's network at 0 A, 25 C."])

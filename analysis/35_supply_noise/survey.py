@@ -473,6 +473,22 @@ def _parse_set(items):
     return over
 
 
+
+def stable(o, sig=12):
+    """Every float rounded to `sig` significant digits (a `*difference*` key to 6 decimals), so the committed JSON is the same bytes under the native Python and the
+    venv (numpy and BLAS versions differ in the last digits of a sum or an FFT)."""
+    if isinstance(o, dict):                 # a difference of two near-equal levels keeps only about 9 digits: 6 decimals
+        return {k: (round(float(v), 6) if "difference" in str(k) and isinstance(v, float) else stable(v, sig)) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [stable(v, sig) for v in o]
+    if isinstance(o, bool) or o is None or isinstance(o, (str, int)):
+        return o
+    try:
+        x = float(o)
+    except (TypeError, ValueError):
+        return o
+    return 0.0 if x == 0 else float(f"{x:.{sig}g}")
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true")
@@ -493,8 +509,8 @@ def main(argv=None):
                 print("  %-16s worst %.4g -> %.4g" % (k, base["rows"][k]["worst"], r["worst"]))
         return 0
     d, td = build()
-    text = json.dumps(d, indent=1, sort_keys=True) + "\n"
-    ttext = json.dumps(td, indent=1, sort_keys=True) + "\n"
+    text = json.dumps(stable(d), indent=1, sort_keys=True) + "\n"
+    ttext = json.dumps(stable(td), indent=1, sort_keys=True) + "\n"
     if a.check:
         bad = [p.name for p, t in ((OUT, text), (SIM / "fmcw_td.json", ttext)) if not p.is_file() or p.read_text() != t]
         print("stale: " + ", ".join(bad) if bad else "survey: the committed data match")

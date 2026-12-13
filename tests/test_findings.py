@@ -51,8 +51,9 @@ def test_all_23_review_findings_and_the_added_ones_are_rows_once():
     # supply's low end, the PA detector, the balanced legs, the RF parts with no S-parameter file)
     # P36 by the ana-01 audit survey (the LD39200 regulators at the edge of their stable area with ceramics)
     # P37 to P41 by the ana-02 audit survey (the ADF4158 inputs and VP at removal, U21 OUT above IN, MUXOUT before VCCO, PA_EN)
+    # P42 by the ana-05 audit survey (the receive gain blocks' supply AM)
     assert sorted(set(ids) - set(REVIEW_IDS)) == sorted(
-        [f"N{i}" for i in range(1, 8)] + [f"P{i}" for i in range(10, 42)] + [f"R{i}" for i in range(10, 25)]
+        [f"N{i}" for i in range(1, 8)] + [f"P{i}" for i in range(10, 43)] + [f"R{i}" for i in range(10, 25)]
         + [f"T{i}" for i in range(1, 8)] + [f"I{i}" for i in range(6, 15)])
 
 
@@ -129,8 +130,8 @@ def test_findings_md_is_the_rendered_register():
     assert out.is_file(), "docs/findings.md is missing: run analysis/30_requirements/render_findings.py"
     assert out.read_text() == rf.render(F), "docs/findings.md is stale: run analysis/30_requirements/render_findings.py"
     rows = [line for line in out.read_text().splitlines() if line.startswith("| ") and not line.startswith("| ID")]
-    assert len(rows) == len(F) == 93
-    assert "93 findings: 72 open, 10 confirmed, 8 corrected, 3 closed." in out.read_text()
+    assert len(rows) == len(F) == 94
+    assert "94 findings: 73 open, 10 confirmed, 8 corrected, 3 closed." in out.read_text()
 
 
 def test_ana_01_audit_p36_names_the_ld39200_rows_and_what_settles_them():
@@ -161,6 +162,20 @@ def test_ana_05_answers_p5_p19_i8_and_raises_p33_to_p35():
     # reference floor, the IF amplifier supply 4.7 dB above it
     assert "0.5 dB under" in BY["P34"]["what"] and "4.7 dB above" in BY["P34"]["what"]
     assert "lay-03" in BY["P35"]["answered_by"] and "bench" in BY["P35"]["options"].lower()
+
+
+def test_ana_05_audit_restates_p33_p34_and_raises_p42():
+    """The ana-05 audit's deep dives are the record: P33, P34 and P42 print the stored worst levels of sim/deep_dives.json, and P33
+    names the two causes the first pass left out (the 12 V trace resonance, the PLL loop's peaking)."""
+    import json
+    d = json.loads((ROOT / "analysis/35_supply_noise/sim/deep_dives.json").read_text())
+    assert f"{d['tune']['worst']:.1f} dBm" in BY["P33"]["what"] and f"{d['tune']['typ']:.1f} dBm" in BY["P33"]["what"]
+    assert "trace inductance" in BY["P33"]["what"] and "PLL loop" in BY["P33"]["what"]
+    assert f"{d['adc_supply']['worst']:.1f} dBm" in BY["P34"]["evidence"] and f"{d['ifamp']['worst']:.1f} dBm" in BY["P34"]["evidence"]
+    assert f"{-d['adc_supply']['margin_db']:.1f} dB and {-d['ifamp']['margin_db']:.1f} dB over" in BY["P34"]["what"]
+    assert BY["P42"]["status"] == "open" and f"{d['gain_blocks']['worst']:.1f} dBm" in BY["P42"]["evidence"]
+    for i in ("P16", "P26", "I13", "I8", "P35"):
+        assert "ana-05 audit" in BY[i]["evidence"], i
 
 
 def test_ana_03_step_2_corrects_r5_and_raises_r10():

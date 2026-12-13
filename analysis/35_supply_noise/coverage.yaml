@@ -41,7 +41,7 @@ rows:
       corner: "the power analysis's switching board circuit: trace inductance, the clocks a third apart"
     unit: mV
     digits: 2
-    note: "Information (no conducted-emission limit is set). FB11 and C64 take the 12 V node ripple down by sim/survey.json rows.jack.attenuation_db; the adapter's own ripple into the board is not evaluated (no adapter specified)"
+    note: "Information (no conducted-emission limit is set). FB11 and C64 take the 12 V node ripple down by sim/survey.json rows.jack.attenuation_db; the adapter's own ripple into the board is not evaluated (no adapter specified; closed by the adapter's output spectrum on a scope at bring-up)"
 
   - id: node_12v
     what: "12 V node and its capacitors: the three bucks' input current tones, the source of the tune-line spur"
@@ -207,13 +207,14 @@ rows:
     evaluation: paths
     result:
       typ: {data: "sim/survey.json#rows.ldo_u23.typ_v_total"}
-      worst: {data: "sim/survey.json#rows.ldo_u23.worst_v_total"}
-      corner: "the power analysis's highest DC at the local worst temperature plus the worst ripple of paths.py (3V8 tones through U23's rejection)"
+      worst: {data: "sim/deep_dives.json#ldo_u23.total_v"}
+      corner: "the power analysis's highest DC at the local worst temperature, the worst ripple of paths.py (3V8 tones through U23's rejection) and a load-step bound (VCCAUX's largest current step through U23's output impedance)"
     limit: {data: "sim/survey.json#rows.ldo_u23.lim_hi_v", type: max, kind: "VCCAUX recommended maximum (amd-ds181 p2)"}
     unit: V
     digits: 3
     finding: P16
-    note: "the ripple adds microvolts (rows.ldo_u23.worst, uV); the exceedance is the DC set point of analysis 31 (P16)"
+    deep_dive: dclevels
+    note: "the ripple adds microvolts and the load step millivolts (sim/deep_dives.json ldo_u23); the exceedance is the DC set point of analysis 31 (P16)"
 
   # ---------------------------------------------------------------- supervisors
   - id: sup_u50
@@ -238,32 +239,33 @@ rows:
     evaluation: survey.py
     result:
       typ: {data: "sim/survey.json#rows.sup_u51.typ"}
-      worst: {data: "sim/survey.json#rows.sup_u51.worst"}
-      corner: "lowest DC (the power analysis) less the worst ripple of the auxiliary rail"
+      worst: {data: "sim/deep_dives.json#sup_u51.total_v"}
+      corner: "lowest DC (the power analysis) less the worst ripple of the auxiliary rail and the load-step bound of the deep dive"
     limit: {data: "sim/survey.json#rows.sup_u51.lim", type: min, kind: "threshold 1.67 V +1.5 % (ti-tps3808 p3, p6)"}
     unit: V
     digits: 3
     finding: P26
-    note: "P26 (analysis 32) is the release level against the final 1V8; the ripple is microvolts"
+    deep_dive: dclevels
+    note: "P26 (analysis 32) is the release level against the final 1V8; the ripple is microvolts; the load-step term rests on VCCAUX's sheet maximum current taken as one step (an upper bound)"
 
   # ---------------------------------------------------------------- the transmitter
   - id: tune
     what: "Tune-line amplifier U7 on the 10 V rail: the 12 V tones through U21 and U7's own rejection move the VCO, a spur on the TX leakage"
     kind: part
     parts: [U7]
-    method: calculated
+    method: simulated
     evaluation: effects
     result:
-      typ: {data: "sim/survey.json#rows.tune.typ"}
-      worst: {data: "sim/survey.json#rows.tune.worst"}
-      corner: "searched on the spur: the worst tone of every case, U7's rejection low, the tuning gain high, the longest delay, the highest TX power, the typical isolation"
-    limit: {data: "sim/survey.json#rows.tune.lim", type: max, role: reference, kind: "reference floor, as-built ramp (the open spur limit's formula)"}
-    uncertainty: {data: "sim/survey.json#rows.tune.uncertainty_db"}
+      typ: {data: "sim/deep_dives.json#tune.typ"}
+      worst: {data: "sim/deep_dives.json#tune.worst"}
+      corner: "analysis 31's 12 V circuit with its trace inductance (LTspice, the nodal solve searching the clock frequency, ESR and capacitors), the three converters in phase, U21 and U7 at low rejection, Kv high, the PLL loop's peaking, the longest delay, the highest TX power, the typical isolation"
+    limit: {data: "sim/deep_dives.json#tune.lim", type: max, role: reference, kind: "reference floor, as-built ramp (the open spur limit's formula)"}
+    uncertainty: {data: "sim/deep_dives.json#tune.uncertainty_db"}
     unit: dBm
     digits: 1
     finding: P33
-    deep_dive: options
-    note: "time-domain check rows.tune.td_difference_db; with analysis 31's ripple at U21's pin (trace inductance) rows.tune.board_sim.spur_dbm; at 30 dB isolation rows.tune.worst_iso_low"
+    deep_dive: tuneline
+    note: "the deep dive is the record; the survey's screen without trace inductance (rows.tune.worst of sim/survey.json) and its peak-to-peak conversion (rows.tune.board_sim.spur_dbm) are kept beside it; named cases in sim/deep_dives.json: tune.typ_10ns, tune.worst_iso_low, tune.resonance_case"
 
   - id: vco
     what: "VCO U10 behind FB3: supply pushing (FM) and output level (AM) on the TX leakage"
@@ -279,7 +281,7 @@ rows:
     limit: {data: "sim/survey.json#rows.vco.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
     unit: dBm
     digits: 1
-    note: "AM with an assumed sensitivity: rows.vco.am_worst_dbm"
+    note: "AM rests on an assumed sensitivity (hmc431_am_db_per_v): rows.vco.am_worst_dbm"
 
   - id: pa_supply
     what: "PA U14 behind FB4 and R302 (VCC1, VCC2, VCC3): its gain against VCC modulates the TX, an AM spur on the leakage"
@@ -295,6 +297,7 @@ rows:
     limit: {data: "sim/survey.json#rows.pa_supply.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
     unit: dBm
     digits: 1
+    note: "rests on an assumed sensitivity (tqp5525_db_per_v): U14's MPN is QPA9501TR13, whose sheet has no gain-against-VCC curve, so the TQP5525's plots (the symbol's value) stand in"
 
   - id: pa_step
     what: "PA keying with the ramp: the load step on 5V6 and 5 V, its chirp-rate tone on the mixer pull-up rail in the IF band"
@@ -309,8 +312,10 @@ rows:
     limit: {data: "sim/survey.json#rows.pa_step.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
     unit: dBm
     digits: 1
+    uncertainty: {data: "sim/deep_dives.json#pa_step.buck_loop.1.ratio_db"}
     finding: P35
-    note: "an averaged buck (eight cycles) and a one-picture fit of U22's output impedance (P35: the real step response is a bench item)"
+    deep_dive: pakeying
+    note: "an averaged buck (eight cycles) and a one-picture fit of U22's output impedance; analysis 31's loop model of U19 dips more (the uncertainty, one-sided upward); the real step response is a bench item (P35)"
 
   # ---------------------------------------------------------------- the PLL
   - id: pll_avdd
@@ -318,7 +323,7 @@ rows:
     kind: part
     parts: [U1]
     method: not evaluated
-    reason: "the ADF4158 sheet gives no supply rejection; the level at the pins (sim/survey.json rows.pll_avdd) is handed to the phase-noise analysis (ana-06)"
+    reason: "the ADF4158 sheet gives no supply rejection; the level at the pins (sim/survey.json rows.pll_avdd) is handed to the phase-noise analysis (ana-06); closed by the reference spurs on a spectrum analyser with a tone injected on 3V3A at bring-up"
     finding: P35
     unit: uV
 
@@ -328,7 +333,7 @@ rows:
     parts: [FB2, {class: "C", on_net: "Net-\\(U1-VP\\)"}]
     nets: ["Net-(U1-VP)"]
     method: not evaluated
-    reason: "no charge-pump supply rejection on the ADF4158 sheet; the level (sim/survey.json rows.pll_vp) is handed to ana-06"
+    reason: "no charge-pump supply rejection on the ADF4158 sheet; the level (sim/survey.json rows.pll_vp) is handed to ana-06; closed by the spurs with a tone injected on the 5 V rail behind FB2 at bring-up"
     finding: P35
     unit: uV
 
@@ -347,8 +352,10 @@ rows:
     limit: {data: "sim/survey.json#rows.gain_blocks.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
     unit: dBm
     digits: 1
-    deep_dive: survey.py
-    note: "new in the audit; time-domain check rows.gain_blocks.td_difference_db; at 30 dB isolation rows.gain_blocks.worst_iso_low"
+    uncertainty: {data: "sim/deep_dives.json#gain_blocks.uncertainty_db"}
+    finding: P42
+    deep_dive: gainblocks
+    note: "new in the audit; rests on one curve reading of the sensitivity; time-domain check rows.gain_blocks.td_difference_db; at 30 dB isolation rows.gain_blocks.worst_iso_low"
 
   - id: lnas
     what: "LNAs U11, U16 behind FB6, FB8, L2, L4 and the enable resistors R22, R23: gain against VCC (assumed sensitivity), an AM spur"
@@ -364,7 +371,7 @@ rows:
     limit: {data: "sim/survey.json#rows.lnas.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
     unit: dBm
     digits: 1
-    note: "the sensitivity is a placeholder (no curve on the SKY65404 sheet)"
+    note: "rests on an assumed sensitivity (no curve on the SKY65404 sheet; corner table sky65404_db_per_v)"
 
   - id: mixer_pullups
     what: "Mixer U29 on its filtered rail behind FB13: the rail ripple through the IF pull-ups R51 to R54 and the VSET bias (R49) into the IF chain"
@@ -400,17 +407,19 @@ rows:
     what: "IF amplifier U45 on 3V3A: its supply rejection through the real network to the converter (LTspice, vendor model)"
     kind: part
     parts: [U45]
-    method: simulated
+    method: calculated
     evaluation: effects
     result:
-      typ: {data: "sim/survey.json#rows.ifamp.typ"}
-      worst: {data: "sim/survey.json#rows.ifamp.worst"}
-      corner: "one section's whole supply error at the pins (the two sections' rejection uncorrelated), the low gains, the folded output frequency"
-    limit: {data: "sim/survey.json#rows.ifamp.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
+      typ: {data: "sim/deep_dives.json#ifamp.typ"}
+      worst: {data: "sim/deep_dives.json#ifamp.worst"}
+      corner: "the sheet's curve less its reading error and the gain-bandwidth spread, one section's whole supply error at the pins (no cancellation credited), the low gains, the folded output frequency"
+    limit: {data: "sim/deep_dives.json#ifamp.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
+    uncertainty: {data: "sim/deep_dives.json#ifamp.uncertainty_db"}
     unit: dBm
     digits: 1
     finding: P34
-    note: "typical: the LTspice difference with 1 % resistor mismatch; the old curve model's worst is rows.ifamp.curve_model_worst"
+    deep_dive: ifsupply
+    note: "the datasheet curve is the record; the vendor LTspice model (if_supply_sim.py) is the second method, its leg above the curve by the uncertainty"
 
   - id: adc_supply
     what: "Converter U8 supply (3V0 from U39): the ripple at the converter, no rejection credited"
@@ -423,10 +432,12 @@ rows:
       worst: {data: "sim/survey.json#rows.adc_supply.worst"}
       corner: "the fifth harmonic with no rejection credited past the graph, folded into the output band, the low gains"
     limit: {data: "sim/survey.json#rows.adc_supply.lim", type: max, role: reference, kind: "reference floor, as-built ramp"}
-    uncertainty: {value: 1.5, sheet: ti-lp5907-datasheet, page: 10}
+    uncertainty: {data: "sim/deep_dives.json#adc_supply.uncertainty_db"}
     unit: dBm
     digits: 1
     finding: P34
+    deep_dive: adcsupply
+    note: "rests on psrr_hold: with U39's last reading held at the fifth harmonic the level is sim/deep_dives.json adc_supply.worst_held"
 
   - id: adc_ovdd
     what: "Converter U8 output supply OVDD on 3V3D: the highest DC level plus the ripple and the load noise against its maximum"
@@ -442,6 +453,8 @@ rows:
     unit: V
     digits: 3
     finding: I13
+    deep_dive: dclevels
+    note: "rests on the assumed 300 mA load step (fpga_iload_ma) for its step term (9 mV of the margin)"
 
   # ---------------------------------------------------------------- the digital rail, the clock, USB
   - id: digital_3v3d
@@ -457,8 +470,7 @@ rows:
       corner: "the assumed largest current step times U25's fitted high-frequency output impedance +20 %"
     unit: mV
     digits: 2
-    deep_dive: survey.py
-    note: "Information; behavioural (R_hf of the LD39200 fit, loadstep.py) times an ASSUMED current step (placeholder fpga_iload_ma); carried to the clock and USB rows"
+    note: "Information; rests on the assumed current step; behavioural (R_hf of the LD39200 fit, loadstep.py) times an ASSUMED current step (placeholder fpga_iload_ma); carried to the clock and USB rows"
 
   - id: clock
     what: "TCXO Y2 and clock buffer U6 behind FB1: the ripple at the pins"
@@ -466,7 +478,7 @@ rows:
     parts: [Y2, U6, FB1, {class: "C", on_net: "Net-\\(U6-VDD\\)"}]
     nets: ["Net-(U6-VDD)"]
     method: not evaluated
-    reason: "the TCXO's and the buffer's sensitivity to supply ripple at kHz to MHz is unpublished (only a static 0.1 ppm for 5 %); the level (sim/survey.json rows.clock, with the load step rows.clock.with_load_step_uv) is handed to ana-06"
+    reason: "the TCXO's and the buffer's sensitivity to supply ripple at kHz to MHz is unpublished (only a static 0.1 ppm for 5 %); the level (sim/survey.json rows.clock, with the load step rows.clock.with_load_step_uv) is handed to ana-06; closed by the reference phase noise with the clock rail modulated at bring-up"
     finding: P5
     unit: uV
 
@@ -483,4 +495,4 @@ rows:
       corner: "worst corner of paths.py (the beads' vendor models, the capacitors at their states)"
     unit: uV
     digits: 2
-    note: "Information (FTDI gives no ripple limit); with the assumed load step rows.usb_phy.with_load_step_uv; the internal 1.8 V regulator's own noise is not published"
+    note: "Information (FTDI gives no ripple limit); with the assumed load step rows.usb_phy.with_load_step_uv; the internal 1.8 V regulator's own noise is not published and not evaluated (closed by the USB link's error count with the board running)"

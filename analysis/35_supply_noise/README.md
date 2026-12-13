@@ -10,7 +10,8 @@ What do the bucks' and regulators' ripple and the board's load steps do at every
 does each do to the radar output (a spur at the antenna port against the reference floor), typical and at the worst case, part
 by part? Rails, supervisors and pin voltages are judged against their sheet limits.
 
-Status: survey added by the audit of 2026-12-12 (ana-05-audit, stage 1); the deep dives of the flagged rows are stage 2.
+Status: survey added by the audit of 2026-12-12 (ana-05-audit, stage 1); the deep dives of the flagged rows (stage 2, 2026-12-13)
+are the record for the tune line, the PA keying tone, the IF amplifier and ADC supplies, the gain blocks and the DC rows.
 Report: `reports/35_supply_noise.pdf`, deck `reports/35_supply_noise_ppt.pdf` (built, not committed).
 
 ## Survey
@@ -29,7 +30,24 @@ its finding or its deep dive. The survey's own models:
 - `fmcw_td.py`: an independent time-domain check of the FM and AM effect chain (behavioural: a sampled beat, a windowed FFT);
   writes `sim/fmcw_td.json` (run by `survey.py`; `fmcw_td.py --check` reruns the stored cases).
 - `data/corners.yaml`: the one corner table, every factor, placeholder and inherited figure with its range, source and the code
-  constant it must equal (`tests/test_supply_noise_survey.py` compares them).
+  constant it must equal (`tests/test_supply_noise_survey.py` and `tests/test_supply_noise_deep.py` compare them); each assumption
+  carries an `assumed:` line, and the leakage delay and isolation are read from analysis 34's table.
+
+## Deep dives
+
+Each flagged row of the survey has a deep dive (review.yaml evaluations dclevels, tuneline, pakeying, gainblocks, ifsupply,
+adcsupply), with a second method, the uncertainty and options evaluated and not applied:
+
+- `tune_board.py` (LTspice): analysis 31's 12 V switching circuit (`analysis/31_power/sim/sv_board_12v.cir`, elements unchanged)
+  run once per case, the harmonics at U21's pin by FFT; and an independent nodal solve of the same ladder (`nodal()`), the second
+  method. Writes `sim/tune_board.json` (cache `build/cache/tune_board`).
+  `./run --sim-batch python3 -u analysis/35_supply_noise/tune_board.py` (`--check` compares, `--show` prints).
+- `deep_dives.py`: the tune-line chain per harmonic through U21, U7, its gain, the PLL loop's disturbance transfer (loop filter from
+  the netlist, charge pump from the firmware's code and R1) and the range correlation, its worst searched over the clock frequency,
+  ESR, capacitance and converter phase; the PA keying tone (LTspice FFT, analysis 31's buck loop as a scale); the IF amplifier (the
+  datasheet curve the record, the vendor model the second method); the ADC supply (U39 beyond its graph); the gain blocks'
+  sensitivity on the floor; the DC rows split into DC, ripple and a load-step bound. Writes `sim/deep_dives.json`.
+  `./run --native python3 analysis/35_supply_noise/deep_dives.py`
 
 ```
 ./run --native python3 analysis/35_supply_noise/survey.py --show
@@ -45,15 +63,22 @@ its finding or its deep dive. The survey's own models:
 | paths | ldo_u20 to ldo_u25, ldo_u39, ldo_u23, usb_phy | `paths.py`, `paths_sim.py` | `sim/paths.json`, `sim/paths_sim.json` |
 | effects | tune, vco, mixer_pullups, ifamp, adc_supply | `effects.py` | `sim/effects.json` |
 | loadstep | pa_step | `loadstep.py`, `loadstep_sim.py` | `sim/loadstep.json`, `sim/loadstep_sim.json` |
-| options | tune (deep dive) | `options.py` | `sim/options.json` |
+| options | tune, clock | `options.py` | `sim/options.json` |
+| dclevels | ldo_u23, sup_u51, adc_ovdd | `deep_dives.py` | `sim/deep_dives.json` |
+| tuneline | tune, node_12v | `tune_board.py`, `deep_dives.py` | `sim/tune_board.json`, `sim/deep_dives.json` |
+| pakeying | pa_step | `deep_dives.py` | `sim/deep_dives.json` |
+| gainblocks | gain_blocks | `deep_dives.py` | `sim/deep_dives.json` |
+| ifsupply | ifamp | `deep_dives.py`, `if_supply_sim.py` | `sim/deep_dives.json`, `sim/if_supply.json` |
+| adcsupply | adc_supply | `deep_dives.py` | `sim/deep_dives.json` |
 | (survey) | jack, supervisors, gain_blocks, lnas, pa_supply, mixer_am, adc_ovdd, digital_3v3d | `survey.py` | `sim/survey.json` |
 | (survey) | ifamp, mixer_pullups (second method) | `if_supply_sim.py` | `sim/if_supply.json` |
 | (survey) | tune, vco, gain_blocks (second method) | `fmcw_td.py` | `sim/fmcw_td.json` |
 
 ## Read in this order
 
-`coverage.yaml` (the survey), `data/corners.yaml`, `survey.py`, `if_supply_sim.py`, `fmcw_td.py`, then the models of
-`run.py` in its order: `sources.py`, `paths.py`, `effects.py`, `loadstep.py`, `compare.py`, `options.py`.
+`coverage.yaml` (the survey), `data/corners.yaml`, `survey.py`, `if_supply_sim.py`, `fmcw_td.py`, `tune_board.py`,
+`deep_dives.py`, then the models of `run.py` in its order: `sources.py`, `paths.py`, `effects.py`, `loadstep.py`, `compare.py`,
+`options.py`.
 
 ## Rebuild everything
 
@@ -68,7 +93,8 @@ tie, and a tie goes to the corner earlier in the fixed order of `corner_list`), 
 (`paths.dumps`), so the venv Python (numpy 2.x) and the native Python (numpy 1.26) write byte-identical `sim/*.json` (checked
 in ana-05 step 8 fix).
 
-The first command runs the six models in order (`sources`, `paths`, `effects`, `loadstep`, `compare`, `options`; no loop) and writes
+The first command runs the six models in order (`sources`, `paths`, `effects`, `loadstep`, `compare`, `options`; no loop), then
+`survey` and `deep_dives`, and writes
 `sim/*.json` and the committed circuits. It reads the netlist of `kicad/` (through `kicad-cli`), the targets and limits, and the committed
 data of ana-01, ana-03 and ana-04. About four minutes (`paths` 45 s, `loadstep` 85 s, `options` 100 s, the rest seconds); no simulator
 is needed. The LTspice stage is separate (next section) and its results are committed. The second command builds the report and deck
@@ -117,6 +143,9 @@ Every model has the same command line: `--check` (compare, write nothing), `--sh
   - `sim/ifsupply_v5.cir`, `sim/ifsupply_v5.asc`: channel A with 1 V AC on the mixer pull-up rail.
     `./run --sim-gui ltspice analysis/35_supply_noise/sim/ifsupply_v5.asc`
   Tests: `test_step2_netlist_and_asc_describe_the_same_circuit`, `test_step2_ltspice_agrees_with_the_nodal_solution`.
+- `tune_board.py`: analysis 31's 12 V circuit in LTspice per case (the deep dive section); it runs 31's committed
+  `sim/sv_board_12v.cir` with its TDK model inlined and draws no schematic of its own: view that circuit with
+  `./run --sim-gui ltspice analysis/31_power/sim/sv_board_12v.asc`.
 - `effects.py`: ripple at the VCO supply through the pushing figure and at the tune line through the tuning gain to FM sidebands and the
   leakage spur in the IF band; ADC supply, mixer pull-up rail and IF amplifier supply in dBFS through ana-04's IF gain; the clock supply
   tones handed to ana-06. Python model, writes `sim/effects.json`. `./run --native python3 analysis/35_supply_noise/effects.py --show`
@@ -184,7 +213,8 @@ Three worked examples, with the numbers they change (committed value, new value)
 ## Outputs
 
 - `sim/` (committed): `sources.json`, `paths.json`, `paths_cases.json`, `paths_sim.json`, `effects.json`, `loadstep.json`, `loadstep_cases.json`,
-  `loadstep_sim.json`, `compare.json`, `options.json` and the circuits listed above.
+  `loadstep_sim.json`, `compare.json`, `options.json`, `survey.json`, `fmcw_td.json`, `if_supply.json`, `tune_board.json`,
+  `deep_dives.json` and the circuits listed above.
 - `build/` (generated, gitignored): figures, `facts.json`, `sources.csv`, `facts_sources.csv`, the CSV tables, the LTspice cache and the what-if folders.
 - `writeup.md`, `review.yaml`, `deck.yaml` (built from `review.yaml`), `freshness.sha256.json` (written by a whole `run.py` run), and the
   built `reports/35_supply_noise.pdf`, `.pptx` and `_ppt.pdf` (not committed).
@@ -199,9 +229,14 @@ mixer pull-up path against a direct nodal solve (step 3); the Fourier coefficien
 solver against hand formulas, the fit of U22 to its sheet and the LTspice transient against the frequency-domain solution (step 4); the
 reference floor and the sweep directions by hand, and the options not applied (step 5). `./run uv run pytest tests/test_runbooks.py -q`
 checks this runbook. `./run uv run pytest tests/test_supply_noise_survey.py -q` checks the survey: the corner table against the
-code, and each headline again by hand from netlist values and datasheet constants.
+code, and each headline again by hand from netlist values and datasheet constants. `./run uv run pytest tests/test_supply_noise_deep.py -q`
+checks the deep dives by hand: the ladder's fundamental, the nodal solve against LTspice, the loop crossover, the tune-line chain,
+the PA tone and the buck's dip, the IF curve record, the ADC hold, the gain blocks' sensitivity and the DC terms.
 
 ## Known gaps
+
+- The 12 V trace inductance is analysis 31's one assumed value (0.7 nH/mm); the tune line's headline uses it and a named case moves it
+  50 % (the resonance on a tone). The buck loop scale of the PA keying tone is a first estimate (the merged circuit is not simulated).
 
 - The pushing figure of the VCO is a typical value at 5 V of the tune line with no minimum or maximum on the sheet (the worst case
   multiplies it by an assumed factor); the dynamic supply sensitivity of the TCXO and the clock buffer is not published; the closed-loop

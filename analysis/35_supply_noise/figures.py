@@ -250,6 +250,167 @@ def facts():
     R.D("margin_pa_typ", f"{abs(float(F['pa_step_m_typ'])):.0f}", "absolute margin of the PA tone, typical", cp)
 
 
+def deep_facts():
+    """The deep dives of the survey's flagged rows (deep_dives.json, written by deep_dives.py; tune_board.json by tune_board.py)."""
+    dd, tb = "deep_dives.json", "tune_board.json"
+    # tune line
+    R.V("dd_tune_typ", dd, ("tune", "typ"))
+    R.V("dd_tune_w", dd, ("tune", "worst"))
+    R.V("dd_tune_m", dd, ("tune", "margin_db"), "{:.0f}", neg=True)
+    R.V("dd_tune_unc", dd, ("tune", "uncertainty_db"), "{:.1f}")
+    R.V("dd_tune_res", dd, ("tune", "resonance_case"))
+    R.V("dd_tune_10ns", dd, ("tune", "typ_10ns"))
+    R.V("dd_tune_iso30", dd, ("tune", "worst_iso_low"))
+    R.V("dd_tune_old_w", dd, ("tune", "earlier", "nodal_no_trace_worst"))
+    R.V("dd_tune_old_typ", dd, ("tune", "earlier", "nodal_no_trace_typ"))
+    R.V("dd_tune_pp", dd, ("tune", "earlier", "survey_pp_conversion"))
+    R.V("dd_tune_f_w", dd, ("tune", "worst_row", "f_hz"), "{:.2f}", 1e-6)
+    R.V("dd_tune_f_typ", dd, ("tune", "typ_row", "f_hz"), "{:.1f}", 1e-6)
+    R.V("dd_tune_beta_w", dd, ("tune", "worst_row", "beta"), "{:.2f}")
+    R.V("dd_tune_vin_w", dd, ("tune", "worst_row", "v_u21_in_v"), "{:.1f}", 1e3)
+    R.V("dd_tune_vt_w", dd, ("tune", "worst_row", "v_tune_v"), "{:.1f}", 1e3)
+    R.V("dd_tune_s_w", dd, ("tune", "worst_row", "loop_s_db"), "{:.1f}")
+    R.V("dd_tune_lt2", dd, ("tune", "case2_ltspice", "worst_chain", "worst", "spur_dbm"))
+    R.V("dd_tune_lt2_typ", dd, ("tune", "case2_ltspice", "typ_chain", "worst", "spur_dbm"))
+    R.V("dd_tune_res_beta", dd, ("tune", "resonance_case_row", "beta"), "{:.1f}")
+    R.V("dd_loop_fc", dd, ("tune", "loop", "fc_typ_hz"), "{:.0f}", 1e-3)
+    R.V("dd_loop_fc_hi", dd, ("tune", "loop", "fc_hi_hz"), "{:.0f}", 1e-3)
+    R.V("dd_loop_pm", dd, ("tune", "loop", "pm_typ_deg"), "{:.0f}")
+    R.V("dd_loop_pm_hi", dd, ("tune", "loop", "pm_hi_deg"), "{:.0f}")
+    R.V("dd_loop_icp", dd, ("tune", "loop", "icp_a"), "{:.2f}", 1e3)
+    R.V("dd_loop_s_typ", dd, ("tune", "loop", "s_db_at", "1.10", "typ"), "{:.1f}")
+    R.V("dd_loop_s_hi", dd, ("tune", "loop", "s_db_at", "0.95", "hi"), "{:.1f}")
+    R.V("dd_opt_rc", dd, ("tune", "options", "rc_u7", "atten_db"), "{:.0f}", neg=True)
+    R.V("dd_opt_damp", dd, ("tune", "options", "damp_12v", "change_db"), "{:.1f}", neg=True)
+    for c in ("1", "2", "3"):
+        R.V(f"tb_pp{c}", dd, ("tune", "methods_agree", c, "pp_mv"), "{:.1f}")
+        for h in range(3):
+            R.V(f"tb_h{h + 1}_{c}", dd, ("tune", "methods_agree", c, "h_mv_ltspice", h), "{:.1f}")
+            R.V(f"tb_n{h + 1}_{c}", dd, ("tune", "methods_agree", c, "h_mv_nodal", h), "{:.1f}")
+    ag = R.J(dd)["tune"]["methods_agree"]
+    R.D("tb_agree", f"{max(abs(x) for c in ag.values() for x in c['diff_db_h1_h3']):.1f}",
+        "largest |LTspice - nodal| of the first three harmonics over the three cases (dB)", dd)
+    R.D("tb_gain_db", f"{20 * np.log10(ag['2']['h_mv_ltspice'][0] / ag['1']['h_mv_ltspice'][0]):.1f}",
+        "20 log10 of case 2's fundamental at U21's pin over case 1's (one node, no trace)", dd)
+    # PA keying
+    R.V("dd_pa_typ", dd, ("pa_step", "typ"))
+    R.V("dd_pa_w", dd, ("pa_step", "worst"))
+    R.V("dd_pa_m", dd, ("pa_step", "margin_db"), "{:.0f}", neg=True)
+    R.V("dd_pa_f_w", dd, ("pa_step", "worst_f_hz"), "{:.1f}", 1e-3)
+    R.V("dd_pa_reg", dd, ("pa_step", "worst_regulated"))
+    R.V("dd_pa_drop", dd, ("pa_step", "dropout_share_db"), "{:.1f}")
+    R.V("dd_pa_unc", dd, ("pa_step", "buck_loop", 1, "ratio_db"), "{:.1f}")
+    R.V("dd_pa_unc_typ", dd, ("pa_step", "buck_loop", 0, "ratio_db"), "{:.1f}")
+    R.V("dd_pa_wloop", dd, ("pa_step", "worst_with_loop"))
+    R.V("dd_pa_typloop", dd, ("pa_step", "typ_with_loop"))
+    R.D("dd_pa_ltdiff", f"{abs(R.get(dd, ('pa_step', 'ltspice_vs_model_db'))):.2f}", "|LTspice FFT - the model|, dB", dd)
+    # IF amplifier
+    R.V("dd_if_typ", dd, ("ifamp", "typ"))
+    R.V("dd_if_w", dd, ("ifamp", "worst"))
+    R.V("dd_if_m", dd, ("ifamp", "margin_db"), "{:.1f}", neg=True)
+    R.V("dd_if_unc", dd, ("ifamp", "uncertainty_db"), "{:.1f}")
+    R.V("dd_if_lt_w", dd, ("ifamp", "ltspice_worst"))
+    R.V("dd_if_lt_typ", dd, ("ifamp", "ltspice_typ"))
+    R.V("dd_if_f_w", dd, ("ifamp", "worst_corner", "f_hz"), "{:.1f}", 1e-6)
+    R.V("dd_if_shift", dd, ("ifamp", "worst_corner", "shift_db"), "{:.1f}")
+    R.V("dd_if_diff_w", dd, ("ifamp", "diff_at_worst_tone_db"), "{:.1f}")
+    # ADC supply
+    R.V("dd_adc_typ", dd, ("adc_supply", "typ"))
+    R.V("dd_adc_w", dd, ("adc_supply", "worst"))
+    R.V("dd_adc_m", dd, ("adc_supply", "margin_db"), "{:.1f}", neg=True)
+    R.V("dd_adc_unc", dd, ("adc_supply", "uncertainty_db"), "{:.1f}")
+    R.V("dd_adc_held", dd, ("adc_supply", "worst_held"))
+    R.V("dd_adc_held_m", dd, ("adc_supply", "margin_held_db"), "{:.1f}")
+    R.V("dd_adc_f", dd, ("adc_supply", "corner", "f_hz"), "{:.2f}", 1e-6)
+    R.V("dd_adc_fout", dd, ("adc_supply", "corner", "f_out_hz"), "{:.2f}", 1e-6)
+    R.V("dd_adc_hold_f", dd, ("adc_supply", "u39_last_reading", "f_hz"), "{:.1f}", 1e-6)
+    R.V("dd_adc_hold_db", dd, ("adc_supply", "u39_last_reading", "db"), "{:.1f}")
+    # gain blocks
+    R.V("dd_gb_typ", dd, ("gain_blocks", "typ"))
+    R.V("dd_gb_w", dd, ("gain_blocks", "worst"))
+    R.V("dd_gb_m", dd, ("gain_blocks", "margin_db"), "{:.1f}", neg=True)
+    R.V("dd_gb_unc", dd, ("gain_blocks", "uncertainty_db"), "{:.1f}")
+    R.V("dd_gb_sens", dd, ("gain_blocks", "corner", "sens_db_per_v"), "{:.2f}")
+    R.V("dd_gb_sens_floor", dd, ("gain_blocks", "sensitivity_on_floor_db_per_v"), "{:.2f}")
+    R.V("dd_gb_iso30", dd, ("gain_blocks", "worst_iso_low"))
+    R.V("dd_gb_v", dd, ("gain_blocks", "corner", "v_v"), "{:.1f}", 1e6)
+    # DC rows
+    R.V("dd_u23_total", dd, ("ldo_u23", "total_v"), "{:.3f}")
+    R.V("dd_u23_dc", dd, ("ldo_u23", "dc_worst_v"), "{:.3f}")
+    R.V("dd_u23_lim", dd, ("ldo_u23", "lim_v"), "{:.2f}")
+    R.V("dd_u23_step", dd, ("ldo_u23", "step_v"), "{:.1f}", 1e3)
+    R.V("dd_u23_iaux", dd, ("ldo_u23", "i_aux_max_ma"), "{:.0f}")
+    R.D("dd_u23_over", f"{(R.get(dd, ('ldo_u23', 'total_v')) - R.get(dd, ('ldo_u23', 'lim_v'))) * 1e3:.0f}", "total minus the limit, mV", dd)
+    R.V("dd_u51_total", dd, ("sup_u51", "total_v"), "{:.3f}")
+    R.V("dd_u51_lim", dd, ("sup_u51", "lim_v"), "{:.3f}")
+    R.V("dd_u51_m", dd, ("sup_u51", "margin_v"), "{:.0f}", 1e3)
+    R.V("dd_u51_mdc", dd, ("sup_u51", "margin_dc_v"), "{:.0f}", 1e3)
+    R.V("dd_ovdd_total", dd, ("adc_ovdd", "total_v"), "{:.3f}")
+    R.V("dd_ovdd_lim", dd, ("adc_ovdd", "lim_v"), "{:.1f}")
+    R.V("dd_ovdd_m", dd, ("adc_ovdd", "margin_v"), "{:.0f}", 1e3)
+    R.V("dd_ovdd_pct", dd, ("adc_ovdd", "margin_pct"), "{:.1f}")
+    R.V("dd_ovdd_step", dd, ("adc_ovdd", "step_v"), "{:.0f}", 1e3)
+    R.V("dd_ripple_uv", dd, ("ldo_u23", "ripple_v"), "{:.0f}", 1e6)
+    R.V("dd_u23_typ", "survey.json", ("rows", "ldo_u23", "typ_v_total"), "{:.3f}")
+    R.V("dd_u51_typ", "survey.json", ("rows", "sup_u51", "typ"), "{:.3f}")
+    R.V("dd_ovdd_typ", "survey.json", ("rows", "adc_ovdd", "typ"), "{:.3f}")
+
+
+def chart_tuneline():
+    """Left: the harmonics at U21's pin, LTspice against the nodal solve, for the three cases of analysis 31's circuit. Right: the PLL
+    loop's disturbance transfer |S| at the tones (the loop amplifies tune-line ripple near its crossover)."""
+    d = R.J("deep_dives.json")["tune"]
+    ag = d["methods_agree"]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12.6, 4.6))
+    names = {"1": "one node, no trace", "2": "trace, in phase", "3": "trace, a third apart"}
+    for j, (c, col) in enumerate((("1", GREY), ("2", RED), ("3", TEAL))):
+        n = len(ag[c]["h_mv_ltspice"])
+        x = np.arange(1, n + 1) + (j - 1) * 0.22
+        a1.bar(x, ag[c]["h_mv_ltspice"], width=0.2, color=col, label=f"LTspice, {names[c]}")
+        a1.plot(x, ag[c]["h_mv_nodal"], "k_", ms=10, mew=2)
+    a1.plot([], [], "k_", ms=10, mew=2, label="nodal solve (second method)")
+    a1.set_yscale("log")
+    a1.set_xlabel("Harmonic of the 1.1 MHz switching frequency", fontsize=10)
+    a1.set_ylabel("Amplitude at U21's input (mV peak)", fontsize=10)
+    a1.set_title("12 V ripple at U21: analysis 31's circuit", fontsize=11, color=NAVY)
+    a1.legend(fontsize=8, frameon=False)
+    style(a1)
+    fs = sorted(d["loop"]["s_db_at"], key=float)
+    a2.plot([float(f) for f in fs], [d["loop"]["s_db_at"][f]["typ"] for f in fs], "o-", color=NAVY, label="Kv typical")
+    a2.plot([float(f) for f in fs], [d["loop"]["s_db_at"][f]["hi"] for f in fs], "s--", color=RED, label="Kv high")
+    a2.axhline(0, color=GREY, lw=0.8)
+    a2.set_xlabel("Tone (MHz)", fontsize=10)
+    a2.set_ylabel("Loop disturbance transfer |S| (dB)", fontsize=10)
+    a2.set_title("PLL loop at the tones: above 0 dB amplifies", fontsize=11, color=NAVY)
+    a2.legend(fontsize=9, frameon=False)
+    style(a2)
+    save(fig, "m_tuneline.png")
+
+
+def deep_tables():
+    d = R.J("deep_dives.json")
+    t = d["tune"]
+    rows = []
+    for nm, r in (("Typical", t["typ_row"]), ("Worst (analysis 31's trace)", t["worst_row"]), ("Named case: resonance on a tone", t["resonance_case_row"])):
+        rows.append([nm, f"{r['f_hz'] / 1e6:.2f}", f"{r['v_u21_in_v'] * 1e3:.1f}", f"{r['u21_gain_db']:.1f}", f"{r['u7_psrr_db']:.1f}", f"{r['loop_s_db']:+.1f}",
+                     f"{r['v_tune_v'] * 1e3:.2f}", f"{r['beta']:.3f}", f"{r['spur_dbm']:.1f}"])
+    write_csv("dd_tune.csv", ["Case", "Tone (MHz)", "At U21 (mV)", "U21 (dB)", "U7 rejection (dB)", "Loop |S| (dB)", "Tune line (mV)", "Index",
+                              "Spur (dBm)"], rows)
+    rows = [["IF amplifier U45 (datasheet curve, the record)", f"{d['ifamp']['typ']:.1f}", f"{d['ifamp']['worst']:.1f}", f"{-d['ifamp']['margin_db']:+.1f}",
+             f"{d['ifamp']['uncertainty_db']:.1f}", f"vendor model {d['ifamp']['ltspice_worst']:.1f}"],
+            ["ADC supply (U39 held 1.25 x beyond its curve)", f"{d['adc_supply']['typ']:.1f}", f"{d['adc_supply']['worst']:.1f}",
+             f"{-d['adc_supply']['margin_db']:+.1f}", f"{d['adc_supply']['uncertainty_db']:.1f}", f"last reading held {d['adc_supply']['worst_held']:.1f}"],
+            ["Gain blocks U9, U13 (AM)", f"{d['gain_blocks']['typ']:.1f}", f"{d['gain_blocks']['worst']:.1f}", f"{-d['gain_blocks']['margin_db']:+.1f}",
+             f"{d['gain_blocks']['uncertainty_db']:.1f}", f"on the floor at {d['gain_blocks']['sensitivity_on_floor_db_per_v']:.2f} dB/V"]]
+    write_csv("dd_post.csv", ["Row", "Typical (dBm)", "Worst (dBm)", "Over the floor (dB)", "Uncertainty (dB)", "Second figure (dBm)"], rows)
+    rows = []
+    for nm, k, lim in (("VCCAUX at U23 (1V8)", "ldo_u23", "at most"), ("U51 sense (1V8)", "sup_u51", "at least"), ("OVDD of U8 (3V3D)", "adc_ovdd", "at most")):
+        r = d[k]
+        dc = r.get("dc_worst_v", r.get("dc_low_v", r.get("dc_high_v")))
+        rows.append([nm, f"{dc:.3f}", f"{r['step_v'] * 1e3:.1f}", f"{r['ripple_v'] * 1e6:.0f}", f"{r['total_v']:.3f}", f"{lim} {r['lim_v']:.3f}"])
+    write_csv("dd_dc.csv", ["Pin", "DC worst (V)", "Load step (mV)", "Ripple (uV)", "Total (V)", "Limit (V)"], rows)
+
+
 # --------------------------------------------------------------------------------------------- charts
 def style(ax):
     ax.spines[["top", "right"]].set_visible(False)
@@ -543,9 +704,15 @@ def system_hook(rows: dict, status: dict) -> None:
 def main():
     BUILD.mkdir(exist_ok=True)
     facts()
+    deep_facts()
+    chart_tuneline()
+    deep_tables()
     chart_paths(), chart_sources(), chart_effects(), chart_loadstep(), chart_options()
     tables()
     diagrams()
+    import coverage                                                     # tools/coverage.py: the survey (coverage.yaml)
+    for k, v in coverage.for_writeup(HERE, {k: str(v) for k, v in F.items()}).items():   # survey facts, build/coverage*.csv
+        F[k] = R.D(k, v, "a count of the survey (tools/coverage.py facts)", "coverage.yaml")
     R.write_sources(BUILD / "facts_sources.csv")
     (BUILD / "facts.json").write_text(json.dumps({k: str(v) for k, v in F.items()}, indent=1))
     try:

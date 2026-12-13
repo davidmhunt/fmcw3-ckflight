@@ -21,7 +21,8 @@ _mod.SIM = HERE / "sim"
 _mod._cache.clear()
 _mod.MODEL.clear()
 _mod.MODEL.update({"sources.json": "sources.py", "paths.json": "paths.py", "effects.json": "effects.py", "loadstep.json": "loadstep.py",
-                   "compare.json": "compare.py", "options.json": "options.py"})
+                   "compare.json": "compare.py", "options.json": "options.py", "deep_dives.json": "deep_dives.py",
+                   "tune_board.json": "tune_board.py", "survey.json": "survey.py"})
 
 F, SRC, J, get, D, S, write_sources = _mod.F, _mod.SRC, _mod.J, _mod.get, _mod.D, _mod.S, _mod.write_sources
 

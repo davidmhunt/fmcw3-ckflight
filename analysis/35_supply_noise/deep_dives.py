@@ -391,6 +391,22 @@ def show(d):
         print(k, {kk: (round(v, 4) if isinstance(v, float) else v) for kk, v in d[k].items()})
 
 
+
+def stable(o, sig=12):
+    """Every float rounded to `sig` significant digits (a `*difference*` key to 6 decimals), so the committed JSON is the same bytes under the native Python and the
+    venv (numpy and BLAS versions differ in the last digits of a sum or an FFT)."""
+    if isinstance(o, dict):                 # a difference of two near-equal levels keeps only about 9 digits: 6 decimals
+        return {k: (round(float(v), 6) if "difference" in str(k) and isinstance(v, float) else stable(v, sig)) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [stable(v, sig) for v in o]
+    if isinstance(o, bool) or o is None or isinstance(o, (str, int)):
+        return o
+    try:
+        x = float(o)
+    except (TypeError, ValueError):
+        return o
+    return 0.0 if x == 0 else float(f"{x:.{sig}g}")
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true")
@@ -400,7 +416,7 @@ def main(argv=None):
         show(J("deep_dives.json"))
         return 0
     d = build()
-    text = json.dumps(d, indent=1, sort_keys=True, default=float) + "\n"
+    text = json.dumps(stable(d), indent=1, sort_keys=True, default=float) + "\n"
     if a.check:
         ok = OUT.is_file() and OUT.read_text() == text
         print("deep_dives: the committed data match" if ok else "stale: deep_dives.json")
