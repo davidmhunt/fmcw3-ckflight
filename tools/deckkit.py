@@ -4,9 +4,10 @@
 An analysis writes its models, its tests and `review.yaml`; it does not write slide layout. `review.yaml` holds words and
 references to facts. The builder lays out the slides in the order of docs/design-review-decks.md:
 
-    title, purpose, how it was checked, system picture, corners, anchor, Methods (a divider, then a group per evaluation),
-    Results and decisions (a divider, bottom line by root cause, decision table, item slides, the rest meets, risks and
-    actions), Backup (tables, how to reproduce)
+    title, purpose, Survey (when the folder has a coverage.yaml that is not a draft: what was looked at, the coverage
+    table, what the survey flags), how it was checked, system picture, corners, anchor, Methods (a divider, then a group
+    per evaluation), Results and decisions (a divider, bottom line by root cause, decision table, item slides, the rest
+    meets, risks and actions), Backup (tables, how to reproduce)
 
     ./run python3 tools/deckkit.py analysis/33_rf_chain             write deck.yaml and build/sources.csv
     ./run python3 tools/deckkit.py analysis/33_rf_chain --check     build in memory, print the outline, write nothing
@@ -65,13 +66,16 @@ purpose{covers,not_covered,reading_order,sources}, how{steps[{head,lines[]}],sou
 corners[{parameter,range,source,used_in}], worst_combination, anchors[{model,anchor,how_close,settles}], anchor_note,
 evaluations[{key,name,about,question,method,parts,inputs,conditions,limits,picture{file,caption,sch_crop|board},sources,
   diagram{figure,title,bullets,width,sources}, figures[{title,figure|table,bullets|note,width,widths,size,max_h,sources}],
-  run[{head,cmd,why}], test{head,cmd,why}, run_sources}],
+  run[{head,cmd,why}], test{head,cmd,why}, run_sources, rows[]}],
 checks[{id,item,requirement|tag,rule,gap_if{fact,below},root,title,finding,why,result{typ,worst,worst_temp},result_text,
   limit{fact|lo,hi,type,unit,kind,source},margin{unit,tight,uncertainty,relative,judged[],facts[],text},method,figure,caption,
   options[{text,cost}],recommendation,status_note,how_extra,sources,bottom{title,dependents,number,consequence},rest{result,limit,margin}}],
 rest{title,dependents,number,consequence,note,sources}, decisions[{id,check,question,options[{text,cost,consequence}],
   recommendation,gate}], risks[{item,check,owner,closes}], backup[{key,title,table|figure,size,widths,max_h,note,sources}],
-reproduce[{head,cmd,why}]"""
+reproduce[{head,cmd,why}]
+(the Survey section comes from coverage.yaml beside review.yaml: see tools/coverage.py SCHEMA; an evaluation's `rows`
+lists the survey rows it answers)"""
+SURVEY_PER = 6                       # rows per slide of the coverage table (seven columns at 12 pt; more is split again by the template)
 
 
 class DeckError(Exception):
@@ -173,10 +177,11 @@ def _g(x: float) -> str:
 
 # --------------------------------------------------------------------------------------------------------- the builder
 class Builder:
-    def __init__(self, review: dict, facts: Facts, adir: Path, hooks: dict | None = None, pictures: bool = False):
+    def __init__(self, review: dict, facts: Facts, adir: Path, hooks: dict | None = None, pictures: bool = False, survey=None):
         self.r = review
         self.F = facts
         self.adir = Path(adir)
+        self.survey = survey            # a tools/coverage.py Survey (not a draft), or None: no Survey section
         self.hooks = hooks or {}
         self.render_pictures = pictures
         self.slides: list[tuple[str, dict]] = []
@@ -439,6 +444,8 @@ class Builder:
             ["This review", self.t(p["covers"])], ["Not covered", self.t(p["not_covered"])], ["Evaluations", ev_lines],
             ["Reading order", self.t(p.get("reading_order", "How it was checked, the methods one by one, then the results and the decisions asked of you."))]],
             "sources": p.get("sources", "")})
+        if self.survey is not None:
+            self.survey_section()
         h = r["how"]
         self.where = "how"
         steps = [{"head": self.t(s["head"]), "lines": self.L(s["lines"])} for s in h["steps"]]
@@ -472,6 +479,76 @@ class Builder:
         extra = {"note": self.t(r["anchor_note"])} if r.get("anchor_note") else None
         self.table_slides("anchor", "Corners: the anchor each model was compared with", ["Model", "Anchor", "How close", "What settles it"], an,
                           [2.0, 4.4, 3.4, 2.8], r.get("anchor_sources", ""), extra=extra, max_h=5.0)
+
+    # ----------------------------------------------------------------------------------------------- the Survey
+    def _num_text(self, n) -> str:
+        """A number of a survey row: through the facts when it is one (so build/sources.csv lists it), else as resolved."""
+        if n is None:
+            return ""
+        return self.F.text(n.fact) if n.fact and n.fact in self.F else n.text
+
+    def survey_section(self):
+        """Survey: what was looked at (counts by method and status, what was excluded and why), the coverage table, and what
+        the survey flags with the deep dive each flagged row leads to (the survey-first rule of docs/goals/analysis.md)."""
+        import coverage as cov
+        sv = self.survey
+        self.where = "coverage.yaml"
+        if sv.errors:
+            raise DeckError("coverage.yaml: " + "; ".join(sv.errors[:4]) + (f" (and {len(sv.errors) - 4} more)" if len(sv.errors) > 4 else "")
+                            + " (tools/coverage.py --check)")
+        sub = sv.spec.get("subject") or {}
+        if not sub.get("title"):
+            raise DeckError("coverage.yaml: subject.title is missing (the words of the Survey slide)")
+        src = f"analysis/{self.adir.name}/coverage.yaml; tools/coverage.py; the netlist export of kicad"
+        parts = sum(1 for k, _ in sv.subject if k == "part")
+        nets = len(sv.subject) - parts
+        excl = "; ".join(f"{self.t(reason, 'coverage.excluded')} ({len(items)})" for reason, items in sv.excluded) or "Nothing."
+        nfl = len(sv.flagged)
+        rows = [["Subject", self.t(sub["title"], "coverage.subject.title")],
+                ["Items", f"{parts} parts and {nets} nets of the netlist, in {len(sv.rows)} rows; every item is in one row or excluded."],
+                ["By method", ", ".join(f"{k} {v}" for k, v in sv.counts_method().items()) + "."],
+                ["By status", ", ".join(f"{k} {v}" for k, v in sv.counts_status().items()) + "."],
+                ["Excluded", excl],
+                ["Flagged", (f"{nfl} {'row leads' if nfl == 1 else 'rows lead'} to a deep dive (slide @@survey_flags@@)."
+                             if nfl else "No row is flagged (slide @@survey_flags@@).")]]
+        self.add("survey", {"layout": "summary", "title": "Survey: what was looked at", "rows": rows, "size": 12.5, "val_w": 10.0,
+                            "sources": src})
+        trs = []
+        for r in sv.rows:
+            self.where = f"coverage.rows.{r.id}"
+            u = r.spec.get("unit", "")
+            res = []
+            if r.typ:
+                res.append(f"{self._num_text(r.typ)} {u}".strip())
+            if r.worst:
+                corner = (r.spec.get("result") or {}).get("corner", "")
+                res.append(f"{self._num_text(r.worst)} {u}".strip() + (f" ({self.t(corner)})" if corner else ""))
+            for n in (r.limit, r.lo, r.hi, r.uncertainty):
+                self._num_text(n)
+            trs.append([r.members_text(), self.t(r.spec.get("what", "")), r.method, "; ".join(res), cov.limit_text(r),
+                        cov.margin_text(r), r.status])
+        self.table_slides("survey_table", "Survey: each item and its result",
+                          ["Item", "What it is", "Method", "Typical; worst (corner)", "Limit or reference", "Margin", "Status"], trs,
+                          [1.7, 3.0, 1.3, 2.4, 1.7, 1.1, 1.4], src, per=SURVEY_PER, max_h=5.3)
+        fr, notes = [], []
+        for r in sv.flagged:
+            self.where = f"coverage.rows.{r.id}"
+            dd, fd = r.spec.get("deep_dive"), r.spec.get("finding")
+            lead = []
+            if dd and any(e.get("key") == dd for e in self.evals):
+                lead.append(self.method_ref(dd))
+            elif dd:
+                lead.append("a model outside the deck (Sources line)")
+                notes.append(str(dd))
+            if fd:
+                lead.append("a finding of the register (Sources line)")
+                notes.append(str(fd))
+            fr.append([r.members_text(), self.t(r.spec.get("what", "")), "; ".join(r.flags), "; ".join(lead)])
+        if not fr:
+            fr = [["None", "No row is under its threshold.", "", ""]]
+        self.table_slides("survey_flags", "What the survey flags", ["Item", "What it is", "Why it is flagged", "Deep dive it leads to"],
+                          fr, [1.8, 3.6, 3.2, 4.0], src + ("; " + ", ".join(notes) if notes else ""), per=SURVEY_PER, max_h=5.3,
+                          extra={"note": "Flagged: worst-case margin under 3 dB or 10 %, out of range, not evaluated or no runnable model, or an uncertainty larger than the margin."})
 
     # ----------------------------------------------------------------------------------------------- Methods
     def numbers(self) -> dict:
@@ -697,19 +774,38 @@ class Builder:
 SOURCES_COLS = ["slide", "title", "fact", "value", "file", "key", "model", "line", "inputs"]
 
 
-def build_deck(review: dict, facts: Facts, adir: Path, hooks: dict | None = None, pictures: bool = False):
-    """(deck dict, Builder): the deck.yaml content and the builder holding the positions and the sources."""
-    b = Builder(review, facts, adir, hooks, pictures)
+def build_deck(review: dict, facts: Facts, adir: Path, hooks: dict | None = None, pictures: bool = False, survey=None):
+    """(deck dict, Builder): the deck.yaml content and the builder holding the positions and the sources. `survey` is a
+    tools/coverage.py Survey: with it the deck carries the Survey section after the purpose."""
+    b = Builder(review, facts, adir, hooks, pictures, survey)
     slides, _ = b.build()
     deck = {"template": review.get("template", TEMPLATE), "targets": False, "standard": "design-review", "slides": slides}
     return deck, b
+
+
+def load_survey(adir: Path, facts: Facts, write: bool = False):
+    """The Survey of a folder's coverage.yaml for the deck, or None when there is none or it is a draft (`survey: draft`:
+    nothing is read, the deck is as before). With `write`, build/coverage*.csv are written for the writeup."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import coverage
+    mode = coverage.mode_of(adir)
+    if mode is None or mode == "draft":
+        return None
+    try:
+        sv = coverage.evaluate(adir, facts=dict(facts._t))
+    except coverage.CoverageError as e:
+        raise DeckError(f"coverage.yaml: {e}")
+    if write:
+        coverage.write_build(adir, sv)
+    return sv
 
 
 def write_deck(adir: Path, hooks: dict | None = None, pictures: bool = True, write: bool = True) -> tuple[dict, Builder]:
     adir = Path(adir)
     review = yaml.safe_load((adir / "review.yaml").read_text())
     facts = Facts.from_dir(adir)
-    deck, b = build_deck(review, facts, adir, hooks, pictures)
+    survey = load_survey(adir, facts, write)
+    deck, b = build_deck(review, facts, adir, hooks, pictures, survey)
     if write:
         header = "# Written by tools/deckkit.py from review.yaml; edit that file, not this one.\n"
         (adir / "deck.yaml").write_text(header + yaml.safe_dump(deck, sort_keys=False, width=200))

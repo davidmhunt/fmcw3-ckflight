@@ -26,6 +26,43 @@ METHODS_PENDING: dict[str, str] = {}
 # tags (the user, 2026-12-08) and the directive that reorders them; it removes its entry.
 ORDER_PENDING: dict[str, str] = {}
 RESULTS = "Results and decisions"
+# Decks built before the survey-first rule (the user, 2026-12-12, after the audit of analyses 31 to 35): the commit that
+# brings an analysis up to it (trailer `Directive: <id>-audit`) completes its coverage.yaml and removes its entry.
+SURVEY_PENDING: dict[str, str] = {
+    "31_power": "2026-12-12: survey to be written (ana-01-audit)",
+    "32_sequencing": "2026-12-12: survey to be written (ana-02-audit)",
+    "33_rf_chain": "2026-12-12: survey to be written (ana-03-audit)",
+    "34_if_adc": "2026-12-12: coverage.yaml is a draft (ana-04-audit)",
+    "35_supply_noise": "2026-12-12: survey to be written (ana-05-audit)",
+}
+SURVEY_FIRST = "Survey: what was looked at"
+SURVEY_TABLE = "Survey: each item and its result"
+SURVEY_FLAGS = "What the survey flags"
+
+
+def survey_problems(deck) -> list[str]:
+    """The Survey section right after the purpose: 'What was looked at', the coverage table over one or more slides, then
+    'What the survey flags', all before 'How it was checked' and the Methods (docs/design-review-decks.md)."""
+    titles = [str(x.get("title", "")) for x in deck["slides"]]
+    if len(titles) < 3 or titles[2] != SURVEY_FIRST:
+        return [f"slide 3 is {SURVEY_FIRST!r} (the survey follows the purpose), not {titles[2] if len(titles) > 2 else None!r}"]
+    i = 3
+    table = 0
+    while i < len(titles) and titles[i].startswith(SURVEY_TABLE):
+        table, i = table + 1, i + 1
+    flags = 0
+    while i < len(titles) and titles[i].startswith(SURVEY_FLAGS):
+        flags, i = flags + 1, i + 1
+    probs = []
+    if not table:
+        probs.append(f"no {SURVEY_TABLE!r} slide after {SURVEY_FIRST!r}")
+    if not flags:
+        probs.append(f"no {SURVEY_FLAGS!r} slide after the coverage table")
+    if "Methods" in titles and i > titles.index("Methods"):
+        probs.append("the survey runs into the Methods section")
+    if any(t.startswith(("Survey:", SURVEY_FLAGS)) for t in titles[i:]):
+        probs.append("a survey slide stands outside the section")
+    return probs
 
 
 def body_texts(slide):
@@ -97,6 +134,28 @@ def test_opening_slides_and_backup(path):
     assert "Backup" in titles, "a Backup divider ends the main deck"
     assert any(str(t).startswith("Risks and actions") for t in titles)
     # No slide cap for now (the user, 2026-12-08: expand as needed for depth).
+
+
+@pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
+def test_survey_section(path):
+    """An analysis deck opens its evidence with the survey of its whole subject (the user, 2026-12-12)."""
+    deck = yaml.safe_load(path.read_text())
+    if not has_methods(deck):
+        return
+    if path.parent.name in SURVEY_PENDING:
+        pytest.skip(f"survey pending: {SURVEY_PENDING[path.parent.name]}")
+    assert survey_problems(deck) == []
+
+
+def test_survey_checker_on_synthetic_decks():
+    s = lambda *t: {"slides": [{"title": x} for x in t]}      # noqa: E731
+    good = s("T", "Purpose", SURVEY_FIRST, SURVEY_TABLE + " (1 of 2)", SURVEY_TABLE + " (2 of 2)", SURVEY_FLAGS + ": x",
+             "How it was checked", "Methods", RESULTS, "Backup")
+    assert survey_problems(good) == []
+    assert survey_problems(s("T", "Purpose", "How it was checked", SURVEY_FIRST, SURVEY_TABLE, SURVEY_FLAGS, "Methods"))
+    assert survey_problems(s("T", "Purpose", SURVEY_FIRST, SURVEY_FLAGS, "Methods"))
+    assert survey_problems(s("T", "Purpose", SURVEY_FIRST, SURVEY_TABLE, "Methods"))
+    assert survey_problems(s("T", "Purpose", SURVEY_FIRST, SURVEY_TABLE, SURVEY_FLAGS, "Methods", SURVEY_TABLE))
 
 
 @pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])

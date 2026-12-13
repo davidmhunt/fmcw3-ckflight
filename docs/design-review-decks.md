@@ -16,14 +16,32 @@ deck runs in this order, and where the numbered items below say otherwise this p
 1. Title.
 2. Purpose: what the review covers and what it does not, and the evaluations performed as a
    numbered list in words (they are the Methods groups). No decisions on this slide.
-3. How it was checked, the system picture and the corners (item 4).
-4. A divider "Methods", then one group per evaluation (item 7). Every slide of a group carries
+3. **Survey** (the user, 2026-12-12, after the audit of analyses 31 to 35: "each analysis should
+   evaluate the board in its entirety first ... and then do a deep dive of specific concerns that
+   come from that"; test). Built by `tools/deckkit.py` from the folder's `coverage.yaml`
+   (`tools/coverage.py` checks it against the netlist), right after the purpose and before
+   anything else:
+   - **"Survey: what was looked at"** (one slide): the subject in words, the count of parts and nets
+     of the netlist and of rows, the rows counted by method (simulated, behavioural, calculated,
+     datasheet, not evaluated) and by status, what was excluded and why (each reason with its
+     count), and how many rows are flagged.
+   - **"Survey: each item and its result"** (as many table slides as needed, six rows each): one
+     row per item or group of like items: the refdes or nets, what it is, the method, typical and
+     worst with its corner, the limit or reference, the margin, the status.
+   - **"What the survey flags"**: each flagged row (worst-case margin under 3 dB or 10 %, out of
+     range, not evaluated or no runnable model, uncertainty larger than the margin), why, and the
+     deep dive it leads to ("Method N: name, slide K"; a finding id goes in the Sources line).
+   The deep dives are the Methods groups: each names the survey row it comes from. A draft
+   `coverage.yaml` (`survey: draft`) leaves the section out while it is being written; the decks
+   built before the rule are listed in `SURVEY_PENDING` of the test until their survey lands.
+4. How it was checked, the system picture and the corners (item 4).
+5. A divider "Methods", then one group per evaluation (item 7). Every slide of a group carries
    the tag "Method N: name", the name one or two words ("Method 3: Regulators", "Method 6: Hot
    plug"; the user, 2026-12-08), and the same name is used on the Purpose slide.
-5. A divider "Results and decisions", then the bottom line (item 3), the decision table
+6. A divider "Results and decisions", then the bottom line (item 3), the decision table
    (item 2), the item slides (item 5; "How obtained" names the method by its tag) and Risks and
    actions (item 6).
-6. Backup (item 8).
+7. Backup (item 8).
 
 A deck with no evaluation of its own (`methods: none`, the reference decks) keeps the purpose and
 decisions on slide 2 and the bottom line on slide 3 (test).
@@ -127,7 +145,9 @@ decisions on slide 2 and the bottom line on slide 3 (test).
 
 A deck is not laid out by hand (ana-13). Each analysis writes `analysis/NN_name/review.yaml`: the
 title, purpose, evaluations (Methods), system picture, corners, anchors, checks, decisions, risks and
-backup, in words and fact references (`{name}`; a number that is not a fact is refused). Its
+backup, in words and fact references (`{name}`; a number that is not a fact is refused), and
+`coverage.yaml`, the survey (`tools/coverage.py --help` gives its schema; the row text follows the
+same number rule). Its
 `figures.py` keeps only the facts, the charts and the tables. `tools/deckkit.py` lays the slides out
 in the order above, derives every status from the numbers and each check's stated rule, resolves
 slide references (`@@key@@`) and writes `deck.yaml` and `build/sources.csv`;
