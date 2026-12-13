@@ -20,10 +20,14 @@ them.
 
 `coverage.yaml` (`survey: normal`; ana-01 audit) puts every item of the subject in one row: the power sheet, every supply
 rail net on every sheet with its bead-filtered branches, and every part with a pin on one of them. The subject is 225 parts
-and 53 nets; 77 rows cover 262 items, 16 are excluded with a stated reason (3 ground test points, 5 parts not fitted, 8
-no-connect pins), none is missing. By method: simulated 4, behavioural 10, calculated 50, datasheet 1, not evaluated 12. By
-status: Gap 20, Below reference minimum 3 (the buck loops against the 45 deg design guidance), Marginal 14, Meets 21,
-Information 7, Not checked yet 12 (the LD39200 rows among them: not shown, see P36); 49 rows are flagged.
+and 53 nets; 89 rows cover 262 items, 16 are excluded with a stated reason (3 ground test points, 5 parts not fitted, 8
+no-connect pins), none is missing. By method: simulated 4, behavioural 10, calculated 62, datasheet 1, not evaluated 12. By
+status: Gap 32, Below reference minimum 3 (the buck loops against the 45 deg design guidance), Marginal 14, Meets 21,
+Information 7, Not checked yet 12 (the LD39200 rows among them: not shown, see P36); 61 rows are flagged. Each of the 13
+hot parts of `thermal.py` has a junction row (`tj_u14`, `tj_u17` .. `tj_u8`, finding P9; U14's is the PA's own row, T1):
+the other 12 name their part under `also:` (a second aspect of a part whose own row is its electrical function, not counted
+for the one-row rule). All 13 are Gap at the worst case; U20 (128 against 125 C) and U30 (122 against 100 C) are over
+their limit already at the typical case, U14 above the model's 175 C range.
 `./run --native python3 tools/coverage.py analysis/31_power --show` prints the rows with their status, `--flagged` only the
 flagged ones, `--missing` the items in no row (none), `--check` exits 1 on an error. Each row's number is a key of
 `sim/survey.json`, written by `survey.py` from the LTspice results of the survey circuits and the committed results of the

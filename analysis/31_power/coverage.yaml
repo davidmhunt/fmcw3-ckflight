@@ -763,6 +763,178 @@ rows:
     finding: T1
     note: "its supply pins (5V via FB4) are inside their range: sim/survey.json#rows.pin_u14"
 
+  # the junctions of the other 12 hot parts of thermal.py: each part's own row is its electrical function, so these rows
+  # name it under `also` (a second aspect, not counted for the one-row rule); all flagged, tied to P9
+  - id: tj_u17
+    what: "U17 (LMR51420 1V0 buck): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U17]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u17.typ"}, worst: {data: "sim/survey.json#rows.tj_u17.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u17.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u17.h_required_wm2k W/m2K"
+
+  - id: tj_u18
+    what: "U18 (LMR51420 3V8 buck): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U18]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u18.typ"}, worst: {data: "sim/survey.json#rows.tj_u18.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u18.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u18.h_required_wm2k W/m2K"
+
+  - id: tj_u19
+    what: "U19 (LMR51420 5V6 buck): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U19]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u19.typ"}, worst: {data: "sim/survey.json#rows.tj_u19.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u19.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u19.h_required_wm2k W/m2K"
+
+  - id: tj_u20
+    what: "U20 (LP5907 3V0): junction temperature at the required 70 C ambient, still air, over its limit already at the typical case"
+    kind: part
+    also: {parts: [U20]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u20.typ"}, worst: {data: "sim/survey.json#rows.tj_u20.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u20.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u20.h_required_wm2k W/m2K"
+
+  - id: tj_u21
+    what: "U21 (TPS7A4901 10V): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U21]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u21.typ"}, worst: {data: "sim/survey.json#rows.tj_u21.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u21.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u21.h_required_wm2k W/m2K"
+
+  - id: tj_u22
+    what: "U22 (LD39200 5V): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U22]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u22.typ"}, worst: {data: "sim/survey.json#rows.tj_u22.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u22.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    out_of_range: "the worst case is above the thermal model's 175 C range: the row carries the range's edge, the verdict holds and the number is no prediction; the cooling it needs is sim/survey.json#rows.tj_u22.h_required_wm2k W/m2K against the still-air sim/survey.json#rows.tj_u22.h_still_air_wm2k"
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u22.h_required_wm2k W/m2K"
+
+  - id: tj_u23
+    what: "U23 (LD39200 1V8): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U23]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u23.typ"}, worst: {data: "sim/survey.json#rows.tj_u23.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u23.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u23.h_required_wm2k W/m2K"
+
+  - id: tj_u24
+    what: "U24 (LD39200 3V3A): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U24]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u24.typ"}, worst: {data: "sim/survey.json#rows.tj_u24.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u24.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u24.h_required_wm2k W/m2K"
+
+  - id: tj_u25
+    what: "U25 (LD39200 3V3D): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U25]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u25.typ"}, worst: {data: "sim/survey.json#rows.tj_u25.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u25.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u25.h_required_wm2k W/m2K"
+
+  - id: tj_u30
+    what: "U30 (XC7A100T FPGA): junction temperature at the required 70 C ambient, still air, over its limit already at the typical case"
+    kind: part
+    also: {parts: [U30]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u30.typ"}, worst: {data: "sim/survey.json#rows.tj_u30.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u30.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    out_of_range: "the worst case is above the thermal model's 175 C range: the row carries the range's edge, the verdict holds and the number is no prediction; the cooling it needs is sim/survey.json#rows.tj_u30.h_required_wm2k W/m2K against the still-air sim/survey.json#rows.tj_u30.h_still_air_wm2k"
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u30.h_required_wm2k W/m2K"
+
+  - id: tj_u39
+    what: "U39 (LP5907 ADC 3V0): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U39]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u39.typ"}, worst: {data: "sim/survey.json#rows.tj_u39.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u39.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u39.h_required_wm2k W/m2K"
+
+  - id: tj_u8
+    what: "U8 (LTC2292 ADC): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U8]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u8.typ"}, worst: {data: "sim/survey.json#rows.tj_u8.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u8.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u8.h_required_wm2k W/m2K"
+
   - id: pin_u29
     what: "U29 (ADL5802 mixer): VPOS on 5VF against its recommended range"
     kind: part
