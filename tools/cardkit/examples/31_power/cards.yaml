@@ -1,0 +1,515 @@
+# Declarative evidence-card manifest for analysis/31_power (12 V input & buck converters slice).
+# Demonstrates: .asc 3-color circuits, formula cards, power-budget table card, deep dives, datasheet links, and verdict arithmetic.
+analysis: analysis/31_power
+title: "Power tree: 12 V input and buck converters (evidence cards)"
+subtitle: "Prepared by: David Hunt"
+slice_only: true
+literal: ["12 V","1.0 V","3.8 V","5.6 V","5 V","24 V","25 V","12.0 V","12.6 V","5 %","11.4 to 12.6 V","11.4–12.6 V","0 to 70 °C","-40 to 85 °C","33 µH","10 µF","4.7–10 µH","1.1 MHz","1.25 MHz","500 kHz","70 ns","60 deg","1.6 ms","20%","20 %","40 %"]
+corners_source: "sim/survey.json#corners"
+
+summary: >
+  Survey slice covering the 12 V input, rail power budget, and the three LMR51420 buck converters U17 (1.0 V),
+  U18 (3.8 V), and U19 (5.6 V): hot-plug ringing at the jack, shared 12 V switching node, loop stability and load
+  steps, switch on-time, and inductor peak currents, plus the LD39200 regulators outside the slice to demonstrate
+  the Not checked yet card format.
+
+context:
+  in_scope: "12 V barrel jack input (CON2, C64, FB11, 12 V ceramics) and the three LMR51420 buck converters (U17 1V0, U18 3V8, U19 5V6) on the 2-RX board."
+  out_of_scope: "Downstream linear regulators (U20–U25, U39 — except LD39200 shown outside slice for format), power-up sequencing order (analysis 32), and RF supply-noise coupling (analysis 35)."
+  conditions:
+    - "Input supply: 12.0 V ± 5 % (11.4 to 12.6 V, REQ-06)."
+    - "Ambient temperature: 0 to 70 °C required (-40 to 85 °C goal), plus local board heating from thermal model."
+    - "Adapter lead placeholder: {expr: data(sim/input12v.json#hot_plug.assumptions.l_uh.0):.1f}–{expr: data(sim/input12v.json#hot_plug.assumptions.l_uh.2):.1f} µH, {expr: data(sim/input12v.json#hot_plug.assumptions.r_ohm.0):.2f}–{expr: data(sim/input12v.json#hot_plug.assumptions.r_ohm.3):.2f} Ω (9 assumed leads)."
+  system_figure: "build/tree.png"
+  system_caption: "2-RX power tree showing 12 V input, buck converters U17–U19, and downstream LDO rails."
+
+# Decisions and proposed changes are held by the findings register (analysis/30_requirements/findings_register.yaml,
+# fields `decision` and `proposed_change`); the manifest lists finding ids, `{findings: [...]}` for one entry spanning several.
+proposed_changes: [{findings: [P4, P22, P31]}, {findings: [P2, P18]}, P1]
+decisions: [{findings: [P4, P22, P31]}, {findings: [P2, P18]}, P1]
+
+short_labels:
+  con2_hotplug: "CON2 peak voltage"
+  fb11_plugin: "FB11 plug-in current"
+  caps_12v: "12 V capacitors' peak"
+  jack_node: "Ripple at the jack"
+  u17_loop: "U17 phase margin"
+  u17_switch: "U17 on-time"
+  u17_feedback: "1V0 start-up peak"
+  l5_peak: "L5 peak current"
+  caps_1v0: "1V0 load step"
+  u18_loop: "U18 phase margin"
+  u18_switch: "U18 on-time"
+  u18_feedback: "3V8 start-up peak"
+  l6_peak: "L6 peak current"
+  caps_3v8: "3V8 load step"
+  u19_loop: "U19 phase margin"
+  u19_switch: "U19 on-time"
+  u19_feedback: "5V6 start-up peak"
+  l7_peak: "L7 peak current"
+  caps_5v6: "5V6 load step"
+  caps_5v: "C100 with U22"
+  u22_adj: "U22 divider step"
+  caps_1v8: "1V8 caps with U23"
+  u23_adj: "U23 divider step"
+  caps_3v3a: "3V3A caps with U24"
+  u24_adj: "U24 divider step"
+
+groups:
+  - name: "12 V input"
+    rows: [con2_hotplug, fb11_plugin, caps_12v, jack_node]
+  - name: "U17, 1.0 V"
+    rows: [u17_loop, caps_1v0, u17_feedback, u17_switch, l5_peak]
+  - name: "U18, 3.8 V"
+    rows: [u18_loop, caps_3v8, u18_feedback, u18_switch, l6_peak]
+  - name: "U19, 5.6 V"
+    rows: [u19_loop, caps_5v6, u19_feedback, u19_switch, l7_peak]
+  - name: "LD39200 (outside)"
+    outside: true
+    rows: [caps_5v, u22_adj, caps_1v8, u23_adj, caps_3v3a, u24_adj]
+
+cards:
+  # 0. Power budget table card (new table-card capability!)
+  - id: power_budget
+    short: "Buck power budget"
+    kind: table
+    title: "Buck converter rail current & inductor budget"
+    question: >
+      Summary of the three buck converter rails (1V0, 3V8, 5V6) from sim/loads.json and sim/bucks.json:
+      typical and worst-case DC load currents, inductor ripple at 1.1 MHz, peak currents, and copper losses.
+    visual:
+      type: table
+      title: "Buck rail loads and peak currents (1.1 MHz, 33 µH)"
+      headers: ["Rail (Ref)", "Vout (V)", "DC Typ (A)", "DC Max (A)", "Ripple p-p (A)", "Peak Worst (A)", "Cu Loss Max (W)"]
+      rows:
+        - ["1V0 (U17 / L5)", "{data: sim/loads.json#rails.1V0.vout_v:.3f}", "{data: sim/loads.json#rails.1V0.dc_typ_a:.3f}", "{data: sim/loads.json#rails.1V0.dc_max_a:.3f}", "{data: sim/loads.json#rails.1V0.ripple_pp_a.1.1 MHz:.3f}", "{data: sim/loads.json#rails.1V0.peak_max_a.1.1 MHz:.3f}", "{data: sim/loads.json#rails.1V0.copper_loss_max_w:.3f}"]
+        - ["3V8 (U18 / L6)", "{data: sim/loads.json#rails.3V8.vout_v:.3f}", "{data: sim/loads.json#rails.3V8.dc_typ_a:.3f}", "{data: sim/loads.json#rails.3V8.dc_max_a:.3f}", "{data: sim/loads.json#rails.3V8.ripple_pp_a.1.1 MHz:.3f}", "{data: sim/loads.json#rails.3V8.peak_max_a.1.1 MHz:.3f}", "{data: sim/loads.json#rails.3V8.copper_loss_max_w:.3f}"]
+        - ["5V6 (U19 / L7)", "{data: sim/loads.json#rails.5V6.vout_v:.3f}", "{data: sim/loads.json#rails.5V6.dc_typ_a:.3f}", "{data: sim/loads.json#rails.5V6.dc_max_a:.3f}", "{data: sim/loads.json#rails.5V6.ripple_pp_a.1.1 MHz:.3f}", "{data: sim/loads.json#rails.5V6.peak_max_a.1.1 MHz:.3f}", "{data: sim/loads.json#rails.5V6.copper_loss_max_w:.3f}"]
+      note: "All values read live from analysis/31_power/sim/loads.json."
+    model: "Calculated rail current rollup from KiCad netlist consumers and regulator efficiencies (loads.py)."
+    inputs:
+      - text: "Per-consumer current rollup (sim/loads.json, sim/consumers.json)."
+      - text: "LMR51420 switching frequency & limits"
+        sheet: ti-lmr51420-datasheet
+        page: 5
+    commands:
+      - "./run python3 analysis/31_power/loads.py --show"
+    no_follow: "Feeds the per-converter loop, on-time, and peak-current cards below."
+
+  # 1. Hot plug at 12 V jack
+  - id: hotplug
+    short: "Hot plug (12 V)"
+    kind: survey
+    title: "Hot plug at the 12 V jack (CON2, C64, FB11 and the 12 V ceramics)"
+    rows: [con2_hotplug, fb11_plugin, caps_12v]
+    question: >
+      Plugging a live 12 V adapter into CON2 charges ceramic capacitors through the inductance of the adapter lead.
+      Because ceramic capacitance falls steeply with DC voltage, the ring rises past twice the supply; there is no
+      TVS or bulk electrolytic on the board. This simulation checks the first peak voltage at C64/CON2 and the
+      inrush current through ferrite bead FB11.
+    visual:
+      type: asc
+      file: sim/sv_hotplug_fb11.asc
+      assumed_pat: "(V1|Lcable|Rcable|Ltr\\d+|RinU21)"
+      value_subs:
+        - ["^\\{ktr\\*", "trace L (case)*", true]
+        - ["^MPZ2012", "", false]
+    visual_note: >
+      All 12 V ceramic capacitors (C64, C65, C68, C73, C74, C76, C78, C80, C82, C84, C89) are modelled individually
+      with their DC-bias charge tables. Values marked * are stepped across 9 assumed adapter leads.
+    model: >
+      LTspice transient (sv_hotplug_fb11.cir) over 9 assumed adapter leads ({expr: data(sim/input12v.json#hot_plug.assumptions.l_uh.0):.1f}–{expr: data(sim/input12v.json#hot_plug.assumptions.l_uh.2):.1f} µH, {expr: data(sim/input12v.json#hot_plug.assumptions.r_ohm.0):.2f}–{expr: data(sim/input12v.json#hot_plug.assumptions.r_ohm.3):.2f} Ω), TDK's small-signal
+      SPICE model for FB11, and Samsung's DC-bias charge table for each 10 µF ceramic.
+    inputs:
+      - text: "DC-bias curve of 10 µF 25 V ceramics (dcbias_cl21a106.csv)"
+      - text: "CON2 barrel jack 24 V rating"
+        sheet: cui-pj-102ah-datasheet
+        page: 1
+      - text: "FB11 MPZ2012S101AT000 4 A DC rating"
+        sheet: tdk-mpz2012s101a-datasheet
+        page: 2
+    corners:
+      - "Adapter cable (placeholder)"
+      - "12 V trace inductance (placeholder)"
+    open_tool: "./run --sim-gui ltspice analysis/31_power/sim/sv_hotplug_fb11.asc"
+    commands:
+      - "./run python3 analysis/31_power/survey_circuits.py"
+      - "./run --sim xvfb-run -a python3 analysis/31_power/survey_ltspice.py"
+      - "./run python3 analysis/31_power/survey.py"
+    netlist: sim/sv_hotplug_fb11.cir
+    result:
+      figure: "build/hotplug.png"
+      note: "Typical is the central assumed lead ({expr: data(sim/input12v.json#hot_plug.assumptions.l_central_uh):.1f} µH, {expr: data(sim/input12v.json#hot_plug.assumptions.r_central_ohm):.2f} Ω); worst is the highest peak over all 9 leads."
+    changes: "Measuring the real adapter lead narrows the estimate; a 24 V TVS or bulk electrolytic at CON2 closes the gap."
+    findings: [P22, P31, P4]
+    deep: hotplug_dd
+
+  # 1b. Deep dive: hot plug brackets
+  - id: hotplug_dd
+    short: "Hot plug brackets"
+    kind: deep_dive
+    title: "Deep dive: hot plug bracketed by FB11 saturation"
+    raised_by: [con2_hotplug, fb11_plugin, caps_12v]
+    question: >
+      TDK's bead model is small-signal and does not saturate at tens of amperes. This deep dive brackets the peak
+      between an open bead (C64 alone) and a fully shorted/saturated bead, plus an energy bound independent of lead data.
+    visual:
+      type: asc
+      file: sim/hotplug_jack.asc
+      assumed_pat: "(V1|Lcable|Rcable)"
+    visual2:
+      type: asc
+      file: sim/hotplug_input.asc
+      assumed_pat: "(V1|Lcable|Rcable)"
+    visual_note: "Top: jack node alone (bead open). Bottom: whole 12 V input with bead shorted (saturated)."
+    model: "LTspice transient of both bracket circuits over the same 9 leads + lossless energy bound (input12v.py)."
+    inputs:
+      - text: "Same 9 assumed adapter leads and DC-bias curve as the survey."
+      - text: "Energy bound: lossless transfer from lead inductance to ceramic charge curve (sim/input12v.json)."
+    corners:
+      - "Adapter cable (placeholder)"
+    open_tool: "./run --sim-gui ltspice analysis/31_power/sim/hotplug_jack.asc"
+    commands:
+      - "./run python3 analysis/31_power/input12v.py && ./run python3 analysis/31_power/hotplug_circuit.py"
+    netlists: [sim/hotplug_jack.cir, sim/hotplug_input.cir]
+    result:
+      # chart: stage B (built-in chart type)
+      note: "Across every lead, the survey bead model sits cleanly between bead-shorted and bead-open."
+    moved: >
+      Central lead survey value {row: con2_hotplug.typ} V (bead model) sits inside the bracket from bead shorted to
+      bead open, with a lossless energy bound of {data: sim/input12v.json#hot_plug.headline.bound_v:.1f} V regardless of lead.
+    dd_verdict: >
+      Gap is unchanged: every bracket at the central lead exceeds CON2's 24 V rating; ~{data: sim/input12v.json#hot_plug.headline.r_for_24v_ohm:.2f} Ω
+      in series or a 24 V TVS is needed to hold 24 V.
+    changes: "Scope capture across C64 on plug-in or adding a protection part settles the verdict."
+    findings: [P22, P31, P4]
+    no_follow: "No further deep dive: only a measurement or protection part removes the remaining spread."
+
+  # 2. Shared 12 V node
+  - id: board12v
+    short: "12 V node switching"
+    kind: survey
+    title: "Shared 12 V node with all three bucks switching"
+    rows: [jack_node, u17_feedback, u18_feedback, u19_feedback]
+    question: >
+      The three LMR51420 bucks draw pulsed current from one 12 V bus and soft-start together. This circuit checks
+      switching ripple pushed back to the jack and start-up overshoot on 1V0, 3V8, and 5V6 against their loads' max ratings.
+    visual:
+      type: asc
+      file: sim/sv_board_12v.asc
+      y_window: [1800, 3600]
+      assumed_pat: "(V1|Lcable|Rcable|Ltr\\d+|RinU21)"
+      value_subs:
+        - ["^\\{ktr\\*", "trace L (case)*", true]
+        - ["^MPZ2012", "", false]
+    visual_note: "Shows the 12 V input bus and U17 (U18/U19 are drawn identically in sv_board_12v.asc)."
+    model: "Behavioural cycle-by-cycle LTspice switching transient (1.6 ms) with 70 ns blanking and fitted error amp."
+    inputs:
+      - text: "LMR51420 soft-start and Figure 9-6 load-step fit"
+        sheet: ti-lmr51420-datasheet
+        page: 20
+      - text: "Rail load limits from sim/rail_voltage.json."
+    corners:
+      - "Converter clock phase"
+      - "12 V trace inductance (placeholder)"
+      - "LMR51420 network (fitted)"
+    open_tool: "./run --sim-gui ltspice analysis/31_power/sim/sv_board_12v.asc"
+    commands:
+      - "./run --sim xvfb-run -a python3 analysis/31_power/survey_ltspice.py"
+    netlist: sim/sv_board_12v.cir
+    result:
+      # chart: stage B (built-in chart type)
+      note: "Top/left: start-up peaks of U17–U19. Bottom-right: steady-state ripple at CON2."
+    changes: "A slower soft-start (datasheet nominal) or retuned loop lowers overshoot; scope capture on rev 1 settles it."
+    findings: [P18]
+    deep: buckloop_dd
+
+  # 3. U17 loop
+  - id: loop_u17
+    short: "U17 loop (1.0 V)"
+    kind: survey
+    title: "U17 (1.0 V) loop stability and load step"
+    rows: [u17_loop, caps_1v0]
+    question: >
+      U17 uses a 33 µH inductor (far above datasheet Eq. 11). In peak-current-mode control, large inductance flattens
+      the current ramp and degrades phase margin. This checks AC loop phase margin and transient load-step dip.
+    visual:
+      type: asc
+      file: sim/sv_buck_u17_loop.asc
+      moves: [[1900, 2400, 1000, -448]]
+    visual_note: "Board parts L5, R32, R33 with lumped derated Cout; Vinj opens the loop for AC analysis."
+    model: "Averaged peak-current-mode LMR51420 model in LTspice AC + transient (agrees with Python analytic model)."
+    inputs:
+      - text: "LMR51420 Equation 11 inductor sizing"
+        sheet: ti-lmr51420-datasheet
+        page: 18
+      - text: "APS0650 inductor tolerance ±20 %"
+        sheet: coilank-aps-series-datasheet
+        page: 2
+    corners:
+      - "12 V input"
+      - "LMR51420 switching frequency"
+      - "Buck inductor"
+      - "Buck output capacitance"
+      - "LMR51420 slope ramp (placeholder)"
+    open_tool: "./run --sim-gui ltspice analysis/31_power/sim/sv_buck_u17_loop.asc"
+    commands:
+      - "./run --sim xvfb-run -a python3 analysis/31_power/survey_ltspice.py"
+    netlists: [sim/sv_buck_u17_loop.cir, sim/sv_buck_u17_step.cir]
+    result:
+      # chart: stage B (built-in chart type)
+      note: "Worst corner has negative phase margin and oscillates in the load-step transient."
+    changes: "Bench load step or Bode plot on rev 1 replaces the behavioural model; smaller L5 + Cff restores margin."
+    findings: [P18]
+    deep: buckloop_dd
+
+  # 4. U18 loop
+  - id: loop_u18
+    short: "U18 loop (3.8 V)"
+    kind: survey
+    title: "U18 (3.8 V) loop stability and load step"
+    rows: [u18_loop, caps_3v8]
+    question: >
+      Same 33 µH loop stability and load-step check on U18 (3.8 V rail feeding downstream LDOs).
+    visual:
+      type: asc
+      file: sim/sv_buck_u18_loop.asc
+      moves: [[1900, 2400, 1000, -448]]
+    visual_note: "Board parts L6, R34, R35 with lumped derated Cout."
+    model: "Averaged peak-current-mode LMR51420 model in LTspice AC + transient."
+    inputs:
+      - text: "LMR51420 Equation 11 inductor sizing"
+        sheet: ti-lmr51420-datasheet
+        page: 18
+    corners:
+      - "12 V input"
+      - "LMR51420 switching frequency"
+      - "Buck inductor"
+      - "Buck output capacitance"
+      - "LMR51420 slope ramp (placeholder)"
+    open_tool: "./run --sim-gui ltspice analysis/31_power/sim/sv_buck_u18_loop.asc"
+    commands:
+      - "./run --sim xvfb-run -a python3 analysis/31_power/survey_ltspice.py"
+    netlists: [sim/sv_buck_u18_loop.cir, sim/sv_buck_u18_step.cir]
+    result:
+      # chart: stage B (built-in chart type)
+    changes: "Bench load step / Bode plot on rev 1; inductor and feed-forward capacitor options evaluated in deep dive."
+    findings: [P18, P10]
+    deep: buckloop_dd
+
+  # 5. U19 loop
+  - id: loop_u19
+    short: "U19 loop (5.6 V)"
+    kind: survey
+    title: "U19 (5.6 V) loop stability and load step"
+    rows: [u19_loop, caps_5v6]
+    question: >
+      Same 33 µH loop stability and load-step check on U19 (5.6 V rail feeding the 5 V PA regulator U22).
+    visual:
+      type: asc
+      file: sim/sv_buck_u19_loop.asc
+      moves: [[1900, 2400, 1000, -448]]
+    visual_note: "Board parts L7, R36, R37 with lumped derated Cout."
+    model: "Averaged peak-current-mode LMR51420 model in LTspice AC + transient."
+    inputs:
+      - text: "LMR51420 Equation 11 inductor sizing"
+        sheet: ti-lmr51420-datasheet
+        page: 18
+    corners:
+      - "12 V input"
+      - "LMR51420 switching frequency"
+      - "Buck inductor"
+      - "Buck output capacitance"
+      - "LMR51420 slope ramp (placeholder)"
+    open_tool: "./run --sim-gui ltspice analysis/31_power/sim/sv_buck_u19_loop.asc"
+    commands:
+      - "./run --sim xvfb-run -a python3 analysis/31_power/survey_ltspice.py"
+    netlists: [sim/sv_buck_u19_loop.cir, sim/sv_buck_u19_step.cir]
+    result:
+      # chart: stage B (built-in chart type)
+    changes: "Bench load step / Bode plot on rev 1; inductor and feed-forward capacitor options evaluated in deep dive."
+    findings: [P18, P10]
+    deep: buckloop_dd
+
+  # 5b. Deep dive: buck loop
+  - id: buckloop_dd
+    short: "Buck loop deep dive"
+    kind: deep_dive
+    title: "Deep dive: buck loop phase margin & inductor / Cff options"
+    raised_by: [u17_loop, u18_loop, u19_loop, caps_1v0, caps_3v8, caps_5v6, u17_feedback, u19_feedback]
+    question: >
+      All three loops fall below the {data: sim/survey.json#pm_rule_deg:.0f} deg reference in the averaged model. This deep dive cross-checks against
+      Ridley's independent loop model across all 243 corners and evaluates smaller inductors and feed-forward capacitors.
+    visual:
+      type: formula
+      title: "Two independent loop models over 243 corners"
+      equations:
+        - 'averaged: $d = \dfrac{V_c/R_i - i_L - V_{out}T_s/2L}{T_s(S_e - V_{out}/2L)}$'
+        - 'Ridley: $T(s) = g_m \beta Z_c(s)\,\dfrac{K(1 + s C R_{esr})}{(1 + s/\omega_p)(1 + s/\omega_n Q + s^2/\omega_n^2)}$'
+      notes:
+        - "Grid: VIN (11.4/12/12.6 V) × fsw (0.95/1.1/1.25 MHz) × L (±20%) × Cout (min/typ/max) × slope factor (0.5/0.75/1.0)"
+        - "Options tested: Eq. 11 inductor (4.7–10 µH) and smallest E6 feed-forward capacitor reaching 60 deg typical"
+    visual_note: "Evaluated in Python (buck_loop.py); no changes applied to the board."
+    model: "Calculated across 243 corners per converter in both averaged and Ridley models."
+    inputs:
+      - text: "LMR51420 Equation 11 inductor recommendation"
+        sheet: ti-lmr51420-datasheet
+        page: 18
+      - text: "APS0650 inductor table"
+        sheet: coilank-aps-series-datasheet
+        page: 6
+    corners:
+      - "LMR51420 slope ramp (placeholder)"
+      - "Buck output capacitance"
+    commands:
+      - "./run python3 analysis/31_power/buck_loop.py --show"
+      - "./run python3 analysis/31_power/buck_loop.py --set L5..L7=4.7u"
+    result:
+      # chart: stage B (built-in chart type)
+    moved: >
+      U17 averaged typical {data: sim/buck_loop.json#bucks.U17.fitted.pm_typ_avg:.1f} deg vs Ridley
+      {data: sim/buck_loop.json#bucks.U17.fitted.pm_typ_ridley:.1f} deg; the spread defines the model-form uncertainty.
+    dd_verdict: >
+      Below reference minimum is unchanged even in Ridley's kinder model; combining the Eq. 11 inductor + Cff lifts U17
+      to {data: sim/buck_loop.json#bucks.U17.options.both.pm_typ_avg:.0f} deg typical ({data: sim/buck_loop.json#bucks.U17.options.both.pm_worst_avg:.0f} deg worst).
+    changes: "Bench load step or Bode measurement on rev 1, then select inductor & Cff."
+    findings: [P18, P2]
+    no_follow: "No further deep dive: a bench measurement settles it."
+
+  # 6. Switch on-time
+  - id: ontime
+    short: "Switch on-time"
+    kind: survey
+    title: "Switch on-time of the three bucks"
+    rows: [u17_switch, u18_switch, u19_switch]
+    question: >
+      Converting 12 V down to 1.0 V at 1.1 MHz requires a very short switch on-time. Below the controller's minimum
+      on-time (70 ns typical), the LMR51420 folds back switching frequency, raising core-rail ripple.
+    visual:
+      type: formula
+      title: "Buck switch on-time (LMR51420 Eq. 4–7, p. 13)"
+      equations:
+        - '$t_{on} = \dfrac{V_{out}}{V_{IN}\, f_{sw}} \quad \text{vs.} \quad t_{on,min} = 70\text{ ns (typ)}$'
+      notes:
+        - "Worst corner: VIN max = {data: sim/bucks.json#vin_v.max:.1f} V, fsw max = 1.25 MHz, lowest Vout over divider & local temp"
+        - "U17 Vout min = {data: sim/bucks.json#rails.1V0.vout_v.min:.4f} V; typical = {data: sim/bucks.json#rails.1V0.vout_v.typ:.3f} V"
+    visual_note: "Board parts: feedback dividers R32/R33 (U17), R34/R35 (U18), R36/R37 (U19)."
+    model: "Calculated (bucks.py) across input voltage, switching frequency, Vfb tolerance, and local thermal corners."
+    inputs:
+      - text: "LMR51420 tON_MIN = 70 ns (typical only)"
+        sheet: ti-lmr51420-datasheet
+        page: 5
+    corners:
+      - "12 V input"
+      - "LMR51420 switching frequency"
+      - "Local temperature"
+    commands:
+      - "./run python3 analysis/31_power/bucks.py --show"
+    result:
+      figure: "build/ontime.png"
+    changes: "U17 alone is affected; switch to the 500 kHz variant or feed U17 from 5V6 (see deep dive)."
+    findings: [P1]
+    deep: ontime_dd
+
+  # 6b. Deep dive: U17 on-time
+  - id: ontime_dd
+    short: "U17 on-time deep dive"
+    kind: deep_dive
+    title: "Deep dive: U17 fold-back boundary and design options"
+    raised_by: [u17_switch]
+    question: >
+      Maps where frequency fold-back begins across input voltage and frequency, separates the hot-board effect,
+      and evaluates the 500 kHz variant and 5V6-fed options.
+    visual:
+      type: formula
+      title: "Fold-back onset voltage"
+      equations:
+        - '$V_{IN,\text{foldback}} = \dfrac{V_{out}}{f_{sw} \cdot t_{on,min}}$'
+      notes:
+        - "Worst-case fold-back begins at {data: sim/bucks.json#rails.1V0.on_time.vin_foldback_worst_v:.2f} V (inside the 11.4–12.6 V range)"
+        - "Options: LMR51420XFDDCR (500 kHz) or feeding U17 from 5V6"
+    model: "Calculated over input/frequency grid and options in bucks.py."
+    inputs:
+      - text: "LMR51420XFDDCR 500 kHz variant"
+        sheet: ti-lmr51420-datasheet
+        page: 3
+    corners:
+      - "Local temperature"
+    commands:
+      - "./run python3 analysis/31_power/bucks.py --show"
+    result:
+      # chart: stage B (built-in chart type)
+    moved: >
+      Survey worst {row: u17_switch.worst} ns (hot board) vs ambient-only: hot-board divider TC accounts for a small drop,
+      putting fold-back onset at {data: sim/bucks.json#rails.1V0.on_time.vin_foldback_worst_v:.2f} V.
+    dd_verdict: "Gap is unchanged at worst case; both the 500 kHz variant and 5V6-fed options clear the limit with wide margin."
+    changes: "Accept fold-back or select one of the two options at respin."
+    findings: [P1]
+    no_follow: "No further deep dive: design decision."
+
+  # 7. Inductor peak current
+  - id: peak
+    short: "Inductor peak"
+    kind: survey
+    title: "Inductor peak current against saturation"
+    rows: [l5_peak, l6_peak, l7_peak]
+    question: >
+      Checks whether normal worst-case peak current in L5, L6, or L7 approaches the {fact: isat} A saturation rating.
+      With 33 µH, ripple is small so peak current stays close to DC load current.
+    visual:
+      type: formula
+      title: "Inductor peak current (LMR51420 Eq. 10, p. 18)"
+      equations:
+        - '$I_{pk} = I_{load} + \dfrac{\Delta I_L}{2}, \qquad \Delta I_L = \dfrac{V_{out}(V_{IN}-V_{out})}{V_{IN}\,L\,f_{sw}}$'
+      notes:
+        - "L = 33 µH ±20 %; saturation current Isat = {fact: isat} A (typical, 40 % inductance drop)"
+    model: "Calculated (bucks.py) with worst-case load and ripple, compared against switching start-up peak."
+    inputs:
+      - text: "APS0650M330A saturation current {fact: isat} A"
+        sheet: coilank-aps-series-datasheet
+        page: 6
+    corners:
+      - "Buck inductor"
+      - "Regulator loads"
+    commands:
+      - "./run python3 analysis/31_power/bucks.py --show"
+    result:
+      # chart: stage B (built-in chart type)
+    changes: "Wide margin in normal operation; fault-current saturation (>{fact: isat} A vs {fact: ilim_max} A Ilim) is tracked under P2."
+    no_follow: "All three inductors meet with at least {expr: min(row(l5_peak.margin_rel), row(l6_peak.margin_rel), row(l7_peak.margin_rel)):.0f} % margin."
+
+  # 8. LD39200 outside slice
+  - id: ld39200
+    short: "LD39200 (not checked)"
+    kind: survey
+    outside: true
+    title: "LD39200 regulators: output capacitors and load step"
+    rows: [caps_5v, u22_adj, caps_1v8, u23_adj, caps_3v3a, u24_adj]
+    question: >
+      Outside the buck slice—included to demonstrate how Not checked yet cards render. The LD39200 regulators U22–U24
+      must be stable with low-ESR ceramic output capacitors, but ST does not publish a simulation model or Figure 20 test conditions.
+    visual:
+      type: asc
+      file: sim/sv_ldo_u22_loop.asc
+    visual_note: "U22 shown; pass device and error amp are behavioural poles fitted to Figure 20."
+    model: "Behavioural LDO loop fitted to the lower stability boundary of datasheet Figure 20."
+    inputs:
+      - text: "ST LD39200 Figure 20 stability boundary"
+        sheet: st-ld39200-datasheet
+        page: 13
+    open_tool: "./run --sim-gui ltspice analysis/31_power/sim/sv_ldo_u22_loop.asc"
+    commands:
+      - "./run python3 analysis/31_power/survey_circuits.py --fit"
+    netlist: sim/sv_ldo_u22_loop.cir
+    result:
+      # chart: stage B (built-in chart type)
+      note: "The fitted model scores ST's own stable case at {fact: ld_pm_lo} to {fact: ld_pm_hi} deg, so it cannot discriminate stable from unstable."
+    changes: "ST vendor model, application-engineer test condition, or a bench load step on rev 1."
+    findings: [P36]
+    no_follow: "No deep dive: nothing further can be extracted without a vendor model or bench test."
+
+conclusions:
+  - "12 V input hot-plug rings to {row: con2_hotplug.typ} V typical ({row: con2_hotplug.worst} V worst) against CON2's 24 V rating (P4, P22, P31)."
+  - "All three 33 µH buck loops sit below the {data: sim/survey.json#pm_rule_deg:.0f} deg phase-margin reference; U17 oscillates at its worst corner (P18)."
+  - "U17 worst-case on-time ({row: u17_switch.worst} ns) drops below the 70 ns typical minimum, triggering fold-back inside the 11.4–12.6 V range (P1)."
+  - "Inductor peak currents meet saturation limits with wide margin in normal operation."
