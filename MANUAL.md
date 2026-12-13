@@ -91,6 +91,10 @@ Convention: [`analysis/README.md`](analysis/README.md).
   `analysis/31_power/build/whatif/` and printed beside the committed result; `--check` never writes. See that runbook's "What if".
 - `tools/where.py ANALYSIS NUMBER` (or `--slide N`, `--build`) traces a printed number or a slide to its data key, the model line that writes it and
   its inputs; `--build` writes `build/sources.csv` (`figures.py` does it with the deck). Tested by `tests/test_where.py`.
+- `tools/analysis_index.py [--check]` writes [`analysis/INDEX.md`](analysis/INDEX.md), the list of every analysis folder (number, title,
+  status current / superseded by NN / reference / fallback, directive, the question, the report file, the reading order 30 to 35),
+  from `analysis/index.yaml`; edit the yaml, never the page. `tests/test_analysis_index.py` fails when a folder under `analysis/`
+  has no row or the page is behind the yaml. A new analysis folder gets its row in the same change.
 - `tools/deckkit.py ANALYSIS [--check] [--no-pictures]` builds an analysis's `deck.yaml` and `build/sources.csv` from its review data
   file `ANALYSIS/review.yaml` (words and fact references: title, purpose, evaluations, system picture, corners and anchors, checks,
   decisions, risks, backup, reproduce) and the facts in `build/facts.json` and `build/facts_sources.csv`, in the order of

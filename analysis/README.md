@@ -4,6 +4,13 @@ One folder per analysis, named `NN_name` (for example `00_baseline`), holding it
 and the report built from them. `tools/build_report.py` turns a folder into `reports/NN_name.pdf`
 and `reports/NN_name.pptx`.
 
+## Which analysis is which
+
+[`INDEX.md`](INDEX.md) lists every folder here with its status (current, superseded by NN, reference or
+fallback), directive, question and report file, and the order to read the current ones (30, 31, 32, 33, 34, 35).
+It is generated from [`index.yaml`](index.yaml) by `tools/analysis_index.py`; a new folder gets its row there
+(`tests/test_analysis_index.py` fails without it).
+
 ## Folder layout
 
 ```

@@ -1,0 +1,133 @@
+# One row per folder under analysis/. tools/analysis_index.py turns this file into analysis/INDEX.md;
+# tests/test_analysis_index.py fails when a folder is missing here or INDEX.md is not what the tool gives.
+#   status:  current | superseded by NN | reference | fallback   (anything after the first word is free text)
+#   report:  the built files' stem under reports/ (gitignored; rebuilt with tools/build_report.py)
+# Reading order of the current analyses: 30 -> 31 -> 32 -> 33 -> 34 -> 35.
+reading_order: ["30_requirements", "31_power", "32_sequencing", "33_rf_chain", "34_if_adc", "35_supply_noise"]
+analyses:
+  - folder: 00_baseline
+    title: Inherited board baseline
+    status: reference
+    directive: fnd-04
+    question: How many ERC and DRC items does the inherited board carry, and which goal handles each?
+    report: reports/archive/00_baseline
+  - folder: 01_parts
+    title: First parts report
+    status: reference
+    directive: par-03
+    question: Does every BOM line have an orderable part; JLC, consign or hand-solder; what does it cost?
+    report: reports/archive/01_parts
+  - folder: 02_pa
+    title: PA replacement for the discontinued TQP5525
+    status: reference
+    directive: par-07
+    question: Which replacement for U14 meets the board's requirements, and what would each cost the board?
+    report: reports/archive/02_pa
+  - folder: 03_sourcing
+    title: Sourcing of the lines JLC could not assemble
+    status: reference
+    directive: par-09
+    question: How does each line JLC could not assemble get onto the board, JLC first, and at what cost?
+    report: reports/archive/03_sourcing
+  - folder: 11_board_1rx
+    title: 1-RX board
+    status: superseded by 34
+    directive: rx1-02
+    question: What turns the 2-RX board into the 1-RX board, and can it stream samples to the PC? (1-RX is shelved; 32 still reads its adc_input.json and route_space.csv)
+    report: reports/archive/11_board_1rx
+  - folder: 12_rail_loads
+    title: Rail loads and buck inductors
+    status: superseded by 31
+    directive: par-11
+    question: Does the buck inductor hold the real rail currents of 1V0, 3V8 and 5V6? (fallback record; 32 still reads its currents.json)
+    report: reports/archive/12_rail_loads
+  - folder: 13_parts_final
+    title: Parts decisions record
+    status: current
+    directive: par-13
+    question: What was decided for every part on both boards, with options, sourcing and follow-ups?
+    report: reports/13_parts_final
+  - folder: 14_parts_availability
+    title: Parts availability
+    status: current
+    directive: par-21
+    question: Is every fitted part in stock for the board quantity, by route, and what is the purchase list?
+    report: reports/14_parts_availability
+  - folder: 15_rx1_powerup
+    title: 1-RX power-up
+    status: superseded by 32
+    directive: rx1-05
+    question: On the 1-RX board, do the ADC pins stay inside their clamp limits through power-up, and does the FPGA come up in order? (fallback record)
+    report: reports/archive/15_rx1_powerup
+  - folder: 16_adc_2rx
+    title: AD9238 as the 2-RX ADC
+    status: superseded by 34
+    directive: par-15
+    question: Can U8 become the JLC-stocked AD9238 (power, routing, input drive)? (34 replaces its IF and ADC input models, 31 its power model; 34 still reads its adc_input.json)
+    report: reports/16_adc_2rx
+  - folder: 17_rf_chain
+    title: Leftover of the move to 33_rf_chain
+    status: superseded by 33
+    directive: ana-03
+    question: None. Untracked leftover holding only build/ and __pycache__/; delete it (directive ana-11).
+    report: ""
+  - folder: 18_impedance
+    title: RF trace impedance
+    status: current
+    directive: rf-02
+    question: What impedance do the RF segments have from the board geometry and the JLC stackups, and which stackup and widths?
+    report: reports/18_impedance
+  - folder: 19_schematic_changes
+    title: Schematic change record
+    status: current
+    directive: par-17
+    question: Which schematic changes are applied to which board, on whose decision, and what is the Update PCB list?
+    report: reports/19_schematic_changes
+  - folder: 20_adc_2rx_apply
+    title: AD9238 applied to the 2-RX (fallback)
+    status: fallback
+    directive: par-20
+    question: Thermal, supply rejection and power-up of the AD9238 and RT9013 at commit f9f6565, not the board as designed (power-up superseded by 32; 35 imports its psrr.py)
+    report: reports/archive/20_adc_2rx_apply
+  - folder: 22_runbooks
+    title: Runbook index and run results
+    status: superseded by INDEX.md
+    directive: par-19
+    question: Which analyses have a runbook and do its commands run? (lists only analyses up to 31; this index replaces the list)
+    report: reports/22_runbooks
+  - folder: 30_requirements
+    title: Requirements, limits and findings register
+    status: current
+    directive: spec-01
+    question: What must the 2-RX board do, which limits do the analyses judge against, and what does the board give the link budget?
+    report: reports/30_requirements
+  - folder: 31_power
+    title: Power tree
+    status: current
+    directive: ana-01
+    question: Do the rails, bucks, regulators, thermal model and 12 V input hold at worst case?
+    report: reports/31_power
+  - folder: 32_sequencing
+    title: Power sequencing
+    status: current
+    directive: ana-02
+    question: How do the rails come up and go down, and are the ADC pins and the FPGA order within limits?
+    report: reports/32_sequencing
+  - folder: 33_rf_chain
+    title: RF chain
+    status: current
+    directive: ana-03
+    question: What are the TX power, LO drive, receive gain, noise figure and overload margins from the VCO to the mixer output?
+    report: reports/33_rf_chain
+  - folder: 34_if_adc
+    title: IF chain and ADC
+    status: current
+    directive: ana-04
+    question: What do the IF response, noise, range, aliasing and headroom give from the mixer output to the decimated samples?
+    report: reports/34_if_adc
+  - folder: 35_supply_noise
+    title: Supply noise
+    status: current
+    directive: ana-05
+    question: What supply ripple and noise reach the VCO, ADC, mixer, IF amplifier and clock, and what does it cost in dBFS and at the antenna port?
+    report: reports/35_supply_noise
