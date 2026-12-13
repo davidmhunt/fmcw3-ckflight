@@ -153,6 +153,35 @@ def test_a_drawing_that_shorts_or_misses_a_part_raises():
         D.row("r").start("a").series("V1")       # V1 is not on node a
 
 
+def test_inline_subcircuit_is_one_directive_and_a_part_across_a_series_part():
+    """An inline .subckt block is one directive (its lines are not elements), written as one TEXT with \\n and read back as
+    one; `series(name, across=...)` draws a capacitor across a divider resistor, above it, wired to both of its nodes."""
+    net = ("* t\n.subckt REG in out fb params: g=1\nBo in out I={g}*(1-V(fb))\nRx out 0 1Meg\n.ends\n"
+           "V1 in 0 12\nXU1 in out fb REG PARAMS: g=10\nR1 out fb 150k\nC1 out fb 10n\nR2 fb 0 20k\nC2 out 0 2.2u\n"
+           ".tran 1m\n.end\n")
+    els, dirs = AD.parse_netlist(net)
+    assert set(els) == {"V1", "XU1", "R1", "C1", "R2", "C2"}
+    assert dirs[0].splitlines()[0] == ".subckt REG in out fb params: g=1" and dirs[0].endswith(".ends") and len(dirs) == 2
+    assert els["XU1"] == ("X", ("in", "out", "fb"), "REG PARAMS: g=10")
+    asy = ("SymbolType CELL\nRECTANGLE Normal 0 0 128 64\nSYMATTR Prefix X\nSYMATTR Value REG\nPIN 0 16 NONE 0\n"
+           "PINATTR PinName in\nPINATTR SpiceOrder 1\nPIN 128 16 NONE 0\nPINATTR PinName out\nPINATTR SpiceOrder 2\n"
+           "PIN 128 48 NONE 0\nPINATTR PinName fb\nPINATTR SpiceOrder 3\n")
+    elements = [dict(e, symbol="reg") if e["kind"] == "X" else e for e in AD.elements_from_netlist(net)]
+    D = AD.Drawing(elements, title="t", directives=dirs, symbols={"reg": asy})
+    D.row("r").start("in").shunt("V1").block("XU1", inp="in", out="out").shunt("C2").series("R1", across=("C1",)).shunt("R2")
+    asc = D.asc()
+    assert sum(1 for ln in asc.splitlines() if ln.startswith("TEXT") and "!.subckt REG" in ln and "\\n.ends" in ln) == 1
+    got, gdirs, info = AD.read_asc(asc, {"reg": asy})
+    assert gdirs == dirs and AD.same_circuit(els, got, dirs, gdirs) == []
+    assert AD.check_files(asc, net, {"reg": asy}) == []
+    # C1 is wired, not labelled: its two pins are on R1's two nets, and the only labels are ground and fb (two groups)
+    assert got["C1"][1] in (got["R1"][1], got["R1"][1][::-1])
+    assert {ln.split()[3] for ln in asc.splitlines() if ln.startswith("FLAG")} == {"0", "fb"}
+    with pytest.raises(ValueError):                            # a part that is not across the series part
+        D2 = AD.Drawing(elements, title="t", directives=dirs, symbols={"reg": asy})
+        D2.row("r").start("in").shunt("V1").block("XU1", inp="in", out="out").series("R1", across=("C2",))
+
+
 def test_png_picture(tmp_path, asc):
     pytest.importorskip("matplotlib")
     f = tmp_path / "x.asc"

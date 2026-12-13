@@ -26,7 +26,9 @@ One description, two files. A generator keeps writing its netlist as before and 
 What the drawing is: every row is a left-to-right signal path; `series` parts sit on it joined by real WIRE segments, `shunt`
 parts hang below it (or above with up=True) with the far pin flagged (ground symbol for 0, the net name otherwise), `block` puts
 a multi-pin part (op-amp, regulator block, E/G source) inline from its input pin to its output pin, its other pins on short
-stubs with a label, and its feedback parts above it from the input node to the output node. Net labels are placed only where
+stubs with a label, and its feedback parts above it from the input node to the output node; `series(name, across=(...))`
+draws parts between the same two nets above a series part (a capacitor across a divider resistor). An inline `.subckt` block
+is one directive (parse_netlist, read_asc), written as one TEXT with its lines joined by \\n. Net labels are placed only where
 the drawing needs them: ground, a net that appears in more than one wired group (supplies, a cross-leg part, a feedback
 return drawn elsewhere) and the nets named in `labels` (the probe points the runbook names). Values are written in
 engineering form (5.02991e-05 -> 50.2991u, all six significant digits kept, so the drawing is the same circuit). A text block
@@ -349,8 +351,28 @@ def _node_count(kind: str, toks: list) -> int:
     return 2
 
 
+def join_subckts(lines: list) -> list:
+    """Directive lines with each `.subckt` ... `.ends` block joined into one string (lines separated by newlines), the other
+    lines as they are. An inline subcircuit is one directive: its lines are not elements of the circuit."""
+    out, block = [], None
+    for d in lines:
+        if block is None and d.lower().startswith(".subckt"):
+            block = [d]
+        elif block is not None:
+            block.append(d)
+            if d.lower().startswith(".ends"):
+                out.append("\n".join(block))
+                block = None
+        else:
+            out.append(d)
+    if block is not None:
+        out.append("\n".join(block))
+    return out
+
+
 def parse_netlist(text: str):
-    """({name: (kind, nodes, value)}, [directives]) of SPICE netlist text (comments, .end and continuation lines handled)."""
+    """({name: (kind, nodes, value)}, [directives]) of SPICE netlist text (comments, .end and continuation lines handled; an
+    inline .subckt block is one directive, see join_subckts)."""
     lines = []
     for ln in text.replace("\r", "").splitlines():
         s = ln.strip()
@@ -361,7 +383,10 @@ def parse_netlist(text: str):
         else:
             lines.append(s)
     els, dirs = {}, []
-    for s in lines:
+    for s in join_subckts(lines):
+        if "\n" in s:
+            dirs.append(s)
+            continue
         if s.startswith("."):
             if s.lower() not in (".end", ".backanno"):
                 dirs.append(s)
@@ -515,7 +540,7 @@ def read_asc(text: str, symbols: dict | None = None):
         els[name] = (kind, tuple(nodes), value)
     dirs = [t[1:].strip() for _, _, t in texts if t.startswith("!")]
     dirs = [d for t in dirs for d in t.split("\\n")]
-    dirs = [d[1:].strip() if d.startswith("!") else d.strip() for d in dirs]
+    dirs = join_subckts([d[1:].strip() if d.startswith("!") else d.strip() for d in dirs])
     info = dict(symbols=len(syms), wires=len(wires), flags=len(flags), unnamed=sorted(auto.values()))
     return els, dirs, info
 
@@ -732,14 +757,47 @@ class _Row:
         self._node()
         return self
 
-    def series(self, name):
-        """A two-terminal part on the path, from the current node to its other node, with wires on both sides."""
+    def _leaves(self, p, sign):
+        """A vertical wire already leaves point p upwards (sign -1) or downwards (sign 1)."""
+        return any((w[0], w[1]) == p and w[2] == w[0] and (w[3] - w[1]) * sign > 0 or
+                   (w[2], w[3]) == p and w[2] == w[0] and (w[1] - w[3]) * sign > 0 for w in self.wires)
+
+    def _over(self, tin, tout, n_in, n_out, parts, base):
+        """Two-terminal `parts` between nets n_in and n_out drawn above the path, one level each from `base` up, joined by
+        vertical wires at x = tin[0] and x = tout[0] (the feedback of a block, the parts across a series part)."""
+        lv_prev = (tin[1], tout[1])
+        for k, f in enumerate(parts):
+            lvl = base - 16 - 96 * k
+            fe, fsym = self.d._peek(f)
+            if set(fe["nodes"][:2]) != {n_in, n_out}:
+                raise ValueError("%s is not between %s and %s" % (f, n_in, n_out))
+            self._wire((tin[0], lv_prev[0]), (tin[0], lvl))
+            self._wire((tout[0], lv_prev[1]), (tout[0], lvl))
+            w = abs(fsym.pins[1][1] - fsym.pins[0][1]) or abs(fsym.pins[1][0] - fsym.pins[0][0])
+            a = (tin[0] + (tout[0] - tin[0] - w) // 32 * 16, lvl)
+            self._wire((tin[0], lvl), a)
+            p, _ = self._two_pin(f, n_in, (1, 0), a)
+            self._wire(p, (tout[0], lvl))
+            lv_prev = (lvl, lvl)
+
+    def series(self, name, across=()):
+        """A two-terminal part on the path, from the current node to its other node, with wires on both sides. `across`:
+        two-terminal parts between the same two nets (a capacitor across a divider resistor), drawn above it, one level each."""
+        if across and self._leaves((self.x, self.y), -1):
+            self._wire((self.x, self.y), (self.x + COL // 2, self.y))     # a wire already goes up here: step aside
+            self.x += COL // 2
+            self._node()
+        tin, n_in = (self.x, self.y), self.net
         a = (self.x + LEAD, self.y)
         self._wire((self.x, self.y), a)
+        n0 = len(self.parts)
         p, net = self._two_pin(name, self.net, (1, 0), a)
         self.x = p[0] + LEAD
         self._wire(p, (self.x, self.y))
         self.net = net
+        if across:
+            top = _bbox(self.parts[n0]["sym"], self.parts[n0]["rot"], self.parts[n0]["org"])[1] - 48
+            self._over(tin, (self.x, self.y), n_in, net, across, top)
         self._node()
         return self
 
@@ -880,12 +938,14 @@ class Drawing:
         if missing:
             raise ValueError("not drawn: %s" % ", ".join(missing))
         head = self._header()
-        y = TEXT_H * (len(head) + len(self.directives)) + 96
         wires, parts, terms, nodes, texts = [], [], [], [], []
         for i, t in enumerate(head):
             texts.append((0, TEXT_H * i, ";" + t.replace("\\", "/")))
-        for j, d in enumerate(self.directives):
-            texts.append((0, TEXT_H * (len(head) + j), "!" + d))
+        k = len(head)
+        for d in self.directives:            # a multi-line directive (an inline .subckt) is one TEXT, lines joined by \n
+            texts.append((0, TEXT_H * k, "!" + d.replace("\n", "\\n")))
+            k += d.count("\n") + 1
+        y = TEXT_H * k + 96
         for r in self.rows:
             ys = [w[1] for w in r.wires] + [w[3] for w in r.wires] + [q[1] for q, _ in r.terms]
             ys += [v for p in r.parts for v in _bbox(p["sym"], p["rot"], p["org"])[1::2]]
@@ -1028,7 +1088,7 @@ def render_png(text: str, out: Path, symbols: dict | None = None, title: str | N
             ax.plot([x], [-y], marker="s", color="#26a269", ms=3)
             ax.text(x + 4, -y + 4, n, fontsize=7, color="#26a269", ha="left", va="bottom")
     for x, y, t in texts:
-        ax.text(x, -y, t[1:] if t[:1] == ";" else t, fontsize=7, ha="left", va="top",
+        ax.text(x, -y, (t[1:] if t[:1] == ";" else t).replace("\\n", "\n"), fontsize=7, ha="left", va="top",
                 color="#000000" if t[:1] == "!" else "#5e5c64", family="monospace")
     ax.set_xlim(x0, x1)
     ax.set_ylim(-y1, -y0)

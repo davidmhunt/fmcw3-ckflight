@@ -2,63 +2,63 @@
  "circuits": {
   "board_all": {
    "asc": "port_all_case.asc",
-   "asc_sha256": "005a631fb5480700f2b8744a000ec031dee41bad6bcbfc289846a1f73b709207",
+   "asc_sha256": "f796800fa6112203bb3b5de816b3409da7728d2ac3392206abe198458a7143f2",
    "cir_sha256": "ec1312e8e563b972adb1c2450d9e18f7b465ba0fc819a17b8bd7a144f2879cbc",
    "differences": [],
    "elements": 180
   },
   "board_asbuilt": {
    "asc": "powerup_asbuilt.asc",
-   "asc_sha256": "4b3d165a0556c800146e3014dd9eaad02a11e7d617821fd18e19b56f33ceb753",
+   "asc_sha256": "354bae92579cab2cb972d00c4953af65abdcc68964028f92bb3f227a2720b877",
    "cir_sha256": "cf34ddce1a7881a39c547f1995084a1a68c0184d3cc414eca579b14a3bd29b27",
    "differences": [],
    "elements": 169
   },
   "board_chosen": {
    "asc": "powerup_case.asc",
-   "asc_sha256": "ab472b6f9084ca55ccc32f424d17609f2c078c26faa8be8a0ecc6d1aef09cd18",
+   "asc_sha256": "2a96071dcec3582d9708670f057d561214f210cf03da566f92a4cfc4fa420f80",
    "cir_sha256": "5e98c4210811950de80592a4868be725d9ed637bcd57fc0ebc87210fb7024cda",
    "differences": [],
    "elements": 179
   },
   "ldo_fig23": {
    "asc": "ldo_fig23.asc",
-   "asc_sha256": "4b2aa3883c7cb2ee93857f1a837c07ebdb7dd2dfa57330713ea43c94293810ed",
+   "asc_sha256": "49bccbd6e0118c498d09300e3e1f60327d27c5728cf8a221dd1b5d23a7c3e4b7",
    "cir_sha256": "50e649c0dd46b4b5859a7e3831ff38924ab7fa23344807089d17dbc99164a196",
    "differences": [],
    "elements": 8
   },
   "ldo_fig24": {
    "asc": "ldo_fig24.asc",
-   "asc_sha256": "9e161fd10bb3710cb1e2ce717c9d93f398122132665b0e1985396fd1ae47b449",
+   "asc_sha256": "f758d4bbee438b2b63ebda614b2c97a35db58451fd06cb1f604d39ac0439b1df",
    "cir_sha256": "c18d4503cebdc5e14e01f0234cccc81032febac3b32e753ad01d134a64fb0bc3",
    "differences": [],
    "elements": 9
   },
   "ldo_u22": {
    "asc": "ldo_u22.asc",
-   "asc_sha256": "d5b30ca19e5f2e7fd37ecf7ff2a6f22c0b0c4d73814ae8c4c9acb5a937e87901",
+   "asc_sha256": "591aa0bee165df168d162d43397b5a7d1defbe62939ea76a21de98c78a37383e",
    "cir_sha256": "f6744b555924bb1b21e985be491db2f5476f61fb500fabcc6dcbe956ad03dba0",
    "differences": [],
    "elements": 9
   },
   "ldo_u23": {
    "asc": "ldo_u23.asc",
-   "asc_sha256": "767434968d04872d2ec08459d826725b8e92f8c91262d2b7af878975771df972",
+   "asc_sha256": "a8aa630884b2a0d400a7488807b51f111855a4563f8e1246a149773c0cd74e8a",
    "cir_sha256": "7ef4d146c23dc413d4d209051769600acfb15d2c28116894b0ded11a50130b8c",
    "differences": [],
    "elements": 9
   },
   "ldo_u24": {
    "asc": "ldo_u24.asc",
-   "asc_sha256": "17cd4ba814c414f2289a59a5dbf0e2bba76086b2cfe8f26c0ae28f62304fcf30",
+   "asc_sha256": "18c8d19b320b14647c9617885725baaa7359d28de715f5231d64d74355c3613a",
    "cir_sha256": "ea65b786197122539a52a40f2e4c81fe078661175e3438a13cc81863d942d8f4",
    "differences": [],
    "elements": 9
   },
   "tps_u21": {
    "asc": "tps_u21.asc",
-   "asc_sha256": "d51893bfd3f4fea90cfd81052cf2fed867507d358620979288fa622395278d31",
+   "asc_sha256": "e3081309cf9b30db52490262187de2e9b0fea29506cc2a4f48608cc2b7017a67",
    "cir_sha256": "ec1efbf8bb21e0086e9761ebe329beb2e503c65c729528f749aadb2245f5c56e",
    "differences": [],
    "elements": 7

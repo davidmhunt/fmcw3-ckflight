@@ -64,7 +64,8 @@ C309 (the feed-forward capacitor) as 31's has (`startup.tps_lines`), and the two
 ## What to plot and what to expect
 
 Open with `./run --sim-gui ltspice analysis/32_sequencing/sim/<name>.asc` (the board circuits need `lp5907.lib`, see
-Simulations and models). The schematics are joined by net labels (see Known gaps).
+Simulations and models). The schematics are drawn with wires (tools/asc_draw.py), one row per rail; a picture without
+LTspice: `./run uv run python tools/asc_draw.py --png analysis/32_sequencing/sim/<name>.asc` (writes `build/<name>.png`).
 
 | Circuit | Plot | Expect |
 |---|---|---|
@@ -233,16 +234,18 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
   variants are the same circuits with other element values, written by the same functions): `sim/powerup_asbuilt.cir` with `sim/powerup_asbuilt.asc` (the board as built, which step 4's verdicts come from),
   `sim/powerup_case.cir` with `sim/powerup_case.asc` (the board with the chosen fixes), `sim/port_all_case.cir` with `sim/port_all_case.asc` (the board with all three fixes),
   `sim/ldo_u22.cir` with `sim/ldo_u22.asc`, `sim/ldo_u23.cir` with `sim/ldo_u23.asc` and `sim/ldo_u24.cir` with `sim/ldo_u24.asc` (each adjustable regulator alone), `sim/tps_u21.cir` with `sim/tps_u21.asc` (U21 alone),
-  `sim/ldo_fig23.cir` with `sim/ldo_fig23.asc` and `sim/ldo_fig24.cir` with `sim/ldo_fig24.asc` (the datasheet's test circuits), with the symbols `sim/seq_*.asy`. The test compares each pair element by element and node by node
-  with a Python re-reader of the schematic geometry, and LTspice itself reads every `.asc` back: `circuits.py --ltspice` (sim image) has LTspice write the netlist of each schematic and compares it with the
-  `.cir` (elements, nodes, values, directives) into `sim/ltspice_readback.json`, with the sha256 of the files it read; the test fails when a file changed since. LTspice writes `X§` before a subcircuit
-  instance name, `µ` for `u`, a `;§pnba` pin comment and, for a diode symbol, `.model D D` with its `standard.dio` library: these are normalised before the comparison.
+  `sim/ldo_fig23.cir` with `sim/ldo_fig23.asc` and `sim/ldo_fig24.cir` with `sim/ldo_fig24.asc` (the datasheet's test circuits), with the symbols `sim/seq_*.asy`. The schematics are drawn with wires by the
+  shared drawer `tools/asc_draw.py`: one row per rail, the signal path left to right, each regulator, supervisor and E/S/D part a block with its `seq_*.asy` box (inputs left, outputs right), the
+  divider's bypass capacitor drawn across the top resistor, labels only for ground, supplies, long returns and the nets a directive or expression names; the 1V0 row follows the sequence U17, U50,
+  U23, U51, U25. The drawer and the test compare each pair with the shared reader (`asc_draw.read_asc` / `check_files`), and LTspice itself reads every `.asc` back: `circuits.py --ltspice` (sim image) has LTspice write the netlist of each schematic and compares it with the
+  `.cir` (`asc_draw.readback_diff`: elements, nodes, values, directives; unnamed nets by topology; LTspice's default `.model D D` and `standard.dio` ignored) into `sim/ltspice_readback.json`, with the sha256 of the files it read; the test fails when a file changed since.
   `circuits.py` writes the schematic from the netlist, and `--check` fails if a committed file differs.
 
 ```
 ./run uv run python analysis/32_sequencing/circuits.py --check
 ./run --sim-batch python3 -u analysis/32_sequencing/circuits.py --ltspice       LTspice writes each netlist -> sim/ltspice_readback.json
 ./run --sim-gui ltspice analysis/32_sequencing/sim/ldo_u23.asc
+./run uv run python tools/asc_draw.py --png analysis/32_sequencing/sim/powerup_asbuilt.asc      a picture -> build/powerup_asbuilt.png
 ```
 
   The board schematics include the TI LP5907 model as `lp5907.lib`, which is not committed: write it beside them first with
@@ -313,9 +316,6 @@ LTspice but no kicad-cli, so the native steps write `sim/netlist.json` and `sim/
   the pulse ratings of CON2 and FB11 for the plug-in current (P31).
 - The LP5907 and LT6231 models are the vendor's files; their schematic symbols are drawn here as boxes.
 - LTspice has read every `.asc` back (`sim/ltspice_readback.json`, 2026-12-09); before that the agreement rested on the Python re-reader alone, and the step 7 Log note saying LTspice had read them was wrong (audit A9).
-- The `.asc` schematics are joined by net labels, not drawn wires. The shared drawing helper exists (`tools/asc_draw.py`);
-  adopting it for this folder's `circuits.py` is pending (another directive). LTspice reads each one back as the same circuit as
-  its `.cir` (`sim/ltspice_readback.json`).
 - The U21 start-up is fitted to Figure 20, its only start-up curve: fitted, not validated, and typical only (tau scaled with
   C95 for the corners). The sheet states no reverse current OUT to IN: the body diode of the variant (`seqdata.U21_BODY`) is
   assumed, so the reverse current at removal rests on it (P39).

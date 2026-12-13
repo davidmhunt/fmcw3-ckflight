@@ -18,20 +18,24 @@ The other runs of the folder are these circuits with other element values (the f
 the same generator writes them, so the typical-corner file of each circuit stands for its family; the rest are the text the
 run writes (powerup.py `netlist`, startup.py `ldo_bench_text` and `tps_bench_text`), not a second circuit.
 
-The schematics have one symbol per element and no wires: every pin carries a net label (a FLAG), so the connections are the
-names, and the drawing groups the parts by the comment lines of the netlist (the rail or block each stands for). The
-`.subckt` models (BUCK, LD39, LD39ADJ, TPS7A49, TPS3808) sit on the sheet as SPICE directives, as the library lines. Symbols:
-the stock res, cap, ind and voltage of LTspice (pin offsets as in analysis/33_rf_chain/passives_asc.py) and, for the other
-elements, seq_*.asy files written next to the schematics (pins on the left and right edge, 32 units apart).
+The schematics are drawn with wires by the shared drawer tools/asc_draw.py (ana-02 audit review fix, 2026-12-13; before, every
+pin carried a net label): one row per rail, the signal path left to right (the source, the regulator as a block from its
+input pin to its output pin with its other pins on short labelled stubs, the rail's capacitance and load hanging below, the
+divider with its bypass capacitor drawn across the top resistor); the 1V0 row follows the sequence 1V0 -> U50 -> U23 EN ->
+1V8 -> U51 -> U25 EN -> 3V3D. Net labels only for ground, the supplies, the long returns (a net drawn in two places) and the
+nets an expression or a directive names (LTspice resolves those by name). Values in engineering form; a text block gives the
+title, the source sheet, the board parts and the directives, the `.subckt` models (BUCKD, LD39, LD39ADJ, TPS7A49, TPS3808S)
+each one multi-line directive. Symbols: LTspice's stock res, cap, ind, voltage and bv, and, for the subcircuits and the D, S
+and E elements, seq_*.asy boxes written next to the schematics (input pins on the left edge, outputs on the right, SIDES).
 
-Two readers show that each pair is one circuit. `read_asc` below recovers the netlist from the geometry the way LTspice does
-(pins and wire ends that share a point, a FLAG names the net), and the test compares that with the .cir. `--ltspice` (in the
-sim image) has LTspice itself write the netlist of every .asc (`LTspice -netlist`, through spicelib) and compares it with the
-.cir element by element, node by node and value by value; the result, with the sha256 of the files it read, is
-sim/ltspice_readback.json, which the test checks against the committed files (ana-02 audit A9: until 2026-12-09 only the
-Python re-reader had been run, whatever the step-7 note of the Log said). LTspice writes `X§` plus the schematic's instance
-name for a subcircuit, `µ` for `u` and a `;§pnba` pin comment after an X line; those are normalised before the comparison.
-Open one with `./run --sim-gui ltspice analysis/32_sequencing/sim/powerup_case.asc`.
+Two readers show that each pair is one circuit. asc_draw.read_asc recovers the netlist from the geometry the way LTspice does
+(pins and wire ends that share a point, a point on a wire, a FLAG names the net) and asc_draw.same_circuit compares it with
+the .cir (the drawer does this before it returns; the test again on the committed files). `--ltspice` (in the sim image) has
+LTspice itself write the netlist of every .asc (`LTspice -netlist`, through spicelib) and compares it with the .cir
+(asc_draw.readback_diff: element by element, node by node, value by value, unnamed nets by topology); the result, with the
+sha256 of the files it read, is sim/ltspice_readback.json, which the test checks against the committed files (ana-02 audit
+A9). Open one with `./run --sim-gui ltspice analysis/32_sequencing/sim/powerup_case.asc`; a picture with
+`./run python3 tools/asc_draw.py --png analysis/32_sequencing/sim/powerup_asbuilt.asc`.
 
     ./run python3 analysis/32_sequencing/circuits.py [--check]     write (or check) sim/*.cir, *.asc and seq_*.asy
     ./run --native python3 analysis/32_sequencing/circuits.py --lib     lp5907.lib beside the board schematics (gitignored)
@@ -39,7 +43,6 @@ Open one with `./run --sim-gui ltspice analysis/32_sequencing/sim/powerup_case.a
 """
 from __future__ import annotations
 
-import math
 import re
 import sys
 from pathlib import Path
@@ -48,8 +51,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SIM = HERE / "sim"
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(ROOT / "analysis" / "33_rf_chain"))
-import passives_asc as PA  # noqa: E402
+sys.path.insert(0, str(ROOT / "tools"))
+import asc_draw as AD  # noqa: E402
 
 CIRCUITS = {
     "board_asbuilt": dict(cir="powerup_asbuilt", fix="none", what="the 2-RX power tree as built (typical corner): step 4's verdicts"),
@@ -118,336 +121,231 @@ def cir_text(key: str) -> str:
     raise KeyError(key)
 
 
-# ---- reading a netlist ------------------------------------------------------------------------------------------------
-NODES = {"R": 2, "C": 2, "L": 2, "V": 2, "B": 2, "D": 2, "E": 4, "S": 4}
-
-
-def norm(s: str) -> str:
-    return " ".join(s.split())
-
-
-def split_cir(text: str):
-    """(groups, directives): groups = [(comment, [element])] in file order, element = (name, kind, nodes, value);
-    directives = the dot commands and each .subckt block as one string with newlines."""
-    groups, directives = [("", [])], []
-    lines = text.splitlines()
-    i = 0
-    while i < len(lines):
-        ln = lines[i].rstrip()
-        i += 1
-        if not ln.strip():
-            continue
-        if ln.startswith("*"):
-            if groups[-1][1]:
-                groups.append((ln[1:].strip(), []))
-            else:
-                groups[-1] = ((groups[-1][0] + " | " if groups[-1][0] else "") + ln[1:].strip(), [])
-            continue
-        if ln.lower().startswith(".subckt"):
-            block = [ln]
-            while True:
-                nxt = lines[i].rstrip()
-                i += 1
-                block.append(nxt)
-                if nxt.lower().startswith(".ends"):
-                    break
-            directives.append("\n".join(block))
-            continue
-        if ln.startswith("."):
-            if ln.lower() != ".end":
-                directives.append(ln)
-            continue
-        t = ln.split()
-        kind = t[0][0].upper()
-        if kind == "X":
-            if "PARAMS:" in t:
-                k = t.index("PARAMS:")
-                nodes, value = t[1:k - 1], " ".join(t[k - 1:])
-            else:
-                nodes, value = t[1:-1], t[-1]
-        elif kind in NODES:
-            n = NODES[kind]
-            nodes, value = t[1:1 + n], " ".join(t[1 + n:])
-        else:
-            raise ValueError("element kind not drawn: " + ln)
-        groups[-1][1].append((t[0], kind, tuple(nodes), norm(value)))
-    return [g for g in groups if g[1] or g[0]], directives
-
-
-def cir_elements(text: str) -> dict:
-    groups, directives = split_cir(text)
-    els = {}
-    for _, items in groups:
-        for name, kind, nodes, value in items:
-            assert name not in els, "duplicate element " + name
-            els[name] = (kind, tuple(nodes), value)
-    return els, directives
-
-
 # ---- the symbols ------------------------------------------------------------------------------------------------------
+# Every element that is not a stock R, C, L, V or B has a box symbol written beside the schematics (seq_*.asy): its input pins
+# on the left edge, its output pins on the right edge, 32 units apart, so a part sits inline on the row from its input to its
+# output (asc_draw `block`). The pin names are the .subckt's (or the vendor model's order, below); SpiceOrder is the netlist's.
 SEQ_W = 128
+SIDES = {                                   # model or kind -> (left edge, right edge), by pin name, top to bottom
+    "BUCKD": (["in"], ["out"]),
+    "BUCK": (["in"], ["out"]),
+    "LD39ADJ": (["in", "en"], ["out", "adj", "pg"]),
+    "LD39": (["in", "en"], ["out", "pg"]),
+    "TPS7A49": (["in"], ["out", "fb"]),
+    "TPS3808S": (["sense", "vdd"], ["rst"]),
+    "TPS3808": (["sense", "vdd"], ["rst"]),
+    "LP5907_3P0_TRANS": (["IN", "EN"], ["OUT", "NC", "GND"]),
+    "LT6231": (["IN+", "IN-"], ["OUT", "V+", "V-"]),
+    "D": (["A"], ["K"]),
+    "S": (["p", "cp"], ["n", "cn"]),
+    "E": (["n", "cp"], ["p", "cn"]),
+}
+# the pins of the vendor models included as files (no .subckt line in the netlist): the order of their X lines
+VENDOR_PINS = {"LP5907_3P0_TRANS": ["IN", "EN", "OUT", "NC", "GND"], "LT6231": ["IN+", "IN-", "OUT", "V+", "V-"]}
+PIN_NAMES = {"D": ["A", "K"], "S": ["p", "n", "cp", "cn"], "E": ["p", "n", "cp", "cn"]}
+DEFAULT_VALUE = {"D": "D", "S": "SW", "E": "1"}
+# LTspice adds its default diode model and library to the netlist of a schematic with a diode symbol; they define a model
+# named D only, which no diode here uses
+IGNORE_DIRECTIVES = (r"^\.model D D$", r"standard\.dio$")
 
 
-def seq_symbol(kind: str, n: int, model: str | None) -> str:
-    """Name of the custom symbol for an element: seq_B, seq_D, seq_S, seq_E, seq_X_<model>."""
-    return {"B": "seq_B", "D": "seq_D", "S": "seq_S", "E": "seq_E"}.get(kind) or "seq_X_" + model
-
-
-def seq_pins(n: int):
-    """Pin positions, in SpiceOrder: the first half on the left edge, the rest on the right edge (32 units apart)."""
-    nl = (n + 1) // 2
-    return [(0, 16 + 32 * i) for i in range(nl)] + [(SEQ_W, 16 + 32 * j) for j in range(n - nl)]
-
-
-def asy_text(kind: str, names: list, model: str | None) -> str:
-    n = len(names)
-    h = 32 * ((n + 1) // 2)
+def asy_text(prefix: str, names: list, value: str, sides) -> str:
+    """A box symbol: pins named `names` in SpiceOrder, placed on the left and right edges as `sides` gives (by name)."""
+    left, right = sides
+    h = 32 * max(len(left), len(right), 1)
     out = ["Version 4", "SymbolType CELL", "RECTANGLE Normal 0 0 %d %d" % (SEQ_W, h),
            "WINDOW 0 %d -8 Bottom 2" % (SEQ_W // 2), "WINDOW 3 %d %d Top 2" % (SEQ_W // 2, h + 8),
-           "SYMATTR Prefix " + kind, "SYMATTR Value " + (model or {"B": "V=0", "D": "D", "S": "SW", "E": "1"}[kind])]
-    for i, ((x, y), nm) in enumerate(zip(seq_pins(n), names), 1):
+           "SYMATTR Prefix " + prefix, "SYMATTR Value " + value]
+    for i, nm in enumerate(names, 1):
+        x, y = (0, 16 + 32 * left.index(nm)) if nm in left else (SEQ_W, 16 + 32 * right.index(nm))
         out += ["PIN %d %d NONE 0" % (x, y), "PINATTR PinName " + nm, "PINATTR SpiceOrder %d" % i]
     return "\n".join(out) + "\n"
 
 
-PIN_NAMES = {"B": ["p", "n"], "D": ["A", "K"], "S": ["p", "n", "cp", "cn"], "E": ["p", "n", "cp", "cn"]}
-
-
 def subckt_pins(directives: list) -> dict:
-    """model -> pin names, from the .subckt lines of a netlist."""
+    """model -> pin names, from the .subckt blocks of a netlist."""
     out = {}
     for d in directives:
         if d.lower().startswith(".subckt"):
             t = d.splitlines()[0].split()
             ports = []
             for w in t[2:]:
-                if w.lower().startswith("params"):
+                if "=" in w or w.lower().startswith("params"):
                     break
                 ports.append(w)
             out[t[1]] = ports
     return out
 
 
-def symbol_of(name: str, kind: str, nodes: tuple, value: str, models: dict):
-    """(symbol, pin names, model) of an element."""
-    if kind in PA.SYM:
-        return PA.SYM[kind][0], None, None
-    if kind == "X":
-        model = value.split()[0]
-        pins = models.get(model) or ["p%d" % (i + 1) for i in range(len(nodes))]
-        assert len(pins) == len(nodes), (name, model)
-        return "seq_X_" + model, pins, model
-    return seq_symbol(kind, len(nodes), None), PIN_NAMES[kind], None
-
-
-# ---- the schematic ----------------------------------------------------------------------------------------------------
-CELL_W, ROW_H, PER_ROW, X0, Y0 = 320, 224, 8, 64, 96
-
-
-def asc_and_symbols(text: str):
-    """(asc text, {file name: asy text}) for a netlist text."""
-    groups, directives = split_cir(text)
-    models = subckt_pins(directives)
-    out_syms, files = [], {}
-    wires, flags, texts = [], [], []
-    y = Y0
-    for comment, items in groups:
-        if comment:
-            texts.append((X0 - 32, y - 48, ";" + comment.replace("\\", "/")))
-        for k, (name, kind, nodes, value) in enumerate(items):
-            col, row = k % PER_ROW, k // PER_ROW
-            x, yy = X0 + col * CELL_W, y + row * ROW_H
-            sym, pins, model = symbol_of(name, kind, nodes, value, models)
-            if kind in PA.SYM:
-                _, a, b = PA.SYM[kind]
-                pos = [(x + a[0], yy + a[1]), (x + b[0], yy + b[1])]
-                out_syms.append((sym, (x, yy), "R0", name, value))
-            else:
-                if sym not in files:
-                    files[sym + ".asy"] = asy_text(kind, pins, model)
-                pos = [(x + px, yy + py) for px, py in seq_pins(len(nodes))]
-                # LTspice names a subcircuit instance "X" + InstName and writes X§XU23 for an InstName that already starts
-                # with X (read back from LTspice's own netlist), so the schematic carries the name without its X
-                out_syms.append((sym, (x, yy), "R0", name[1:] if kind == "X" else name, value))
-            for (px, py), net in zip(pos, nodes):
-                flags.append((px, py, net))
-        y += ROW_H * max(1, math.ceil(len(items) / PER_ROW)) + 64
-    # the directives (subcircuits, models, libraries, options, .tran) in a column to the right
-    dx = X0 + PER_ROW * CELL_W + 64
-    dy = Y0
-    for d in directives:
-        texts.append((dx, dy, "!" + d.replace("\n", "\\n")))
-        dy += 24 * (d.count("\n") + 1) + 24
-    height = max(y, dy) + 64
-    out = ["Version 4", "SHEET 1 %d %d" % (dx + 1400, height)]
-    out += ["WIRE %d %d %d %d" % w for w in wires]
-    out += ["FLAG %d %d %s" % f for f in flags]
-    for sym, org, rot, name, value in out_syms:
-        out += ["SYMBOL %s %d %d %s" % (sym, org[0], org[1], rot), "SYMATTR InstName " + name, "SYMATTR Value " + value]
-    for x, yy, t in texts:
-        out.append("TEXT %d %d Left 2 %s" % (x, yy, t))
-    return "\n".join(out) + "\n", files
-
-
-def read_asy(text: str):
-    """Pin positions in SpiceOrder from an .asy file."""
-    pos, cur = {}, None
-    for ln in text.splitlines():
-        t = ln.split()
-        if t and t[0] == "PIN":
-            cur = (int(t[1]), int(t[2]))
-        elif t and t[0] == "PINATTR" and t[1] == "SpiceOrder":
-            pos[int(t[2])] = cur
-    return [pos[i] for i in sorted(pos)]
-
-
-def read_asc(text: str, symbols: dict):
-    """The netlist elements and directives an .asc describes, from its geometry: {name: (kind, nodes, value)}, [directive].
-    Nets are the points joined by wires and shared pins; a FLAG names its net ('0' is ground). `symbols` maps a custom
-    symbol name to its .asy text."""
-    parent = {}
-
-    def find(p):
-        parent.setdefault(p, p)
-        while parent[p] != p:
-            parent[p] = parent[parent[p]]
-            p = parent[p]
-        return p
-
-    syms, cur, flags, directives = [], None, [], []
-    for line in text.splitlines():
-        t = line.split()
-        if not t:
-            continue
-        if t[0] == "WIRE":
-            parent[find((int(t[1]), int(t[2])))] = find((int(t[3]), int(t[4])))
-        elif t[0] == "FLAG":
-            flags.append(((int(t[1]), int(t[2])), t[3]))
-            find((int(t[1]), int(t[2])))
-        elif t[0] == "SYMBOL":
-            cur = {"sym": t[1], "org": (int(t[2]), int(t[3])), "rot": t[4]}
-            syms.append(cur)
-        elif t[0] == "SYMATTR" and cur is not None:
-            if t[1] == "InstName":
-                cur["name"] = t[2]
-            elif t[1] == "Value":
-                cur["value"] = " ".join(t[2:])
-        elif t[0] == "TEXT":
-            body = line.split(None, 5)
-            if len(body) > 5 and body[5].startswith("!"):
-                directives.extend(body[5][1:].split("\\n"))
-    pins = []
-    for s in syms:
-        if s["sym"] in PA.SYM_KIND:
-            kind = PA.SYM_KIND[s["sym"]]
-            _, a, b = PA.SYM[kind]
-            offs = [a, b]
+def elements_and_symbols(text: str):
+    """(element list for asc_draw.Drawing, {symbol: asy text}, directives) of a netlist text."""
+    els = AD.elements_from_netlist(text)
+    dirs = AD.parse_netlist(text)[1]
+    models = dict(VENDOR_PINS, **subckt_pins(dirs))
+    syms = {}
+    for e in els:
+        k = e["kind"]
+        if k == "X":
+            model = e["value"].split()[0]
+            names = models[model]
+            assert len(names) == len(e["nodes"]), (e["name"], model)
+            sym, prefix, value, sides = "seq_X_" + model, "X", model, SIDES[model]
+        elif k in SIDES:
+            sym, prefix, value, names, sides = "seq_" + k, k, DEFAULT_VALUE[k], PIN_NAMES[k], SIDES[k]
         else:
-            offs = read_asy(symbols[s["sym"]])
-            kind = "X" if s["sym"].startswith("seq_X_") else s["name"][0].upper()
-            if kind == "X":
-                s["name"] = "X" + s["name"]            # LTspice's netlist name of a subcircuit instance
-        pp = [(s["org"][0] + PA.ROT[s["rot"]](*o)[0], s["org"][1] + PA.ROT[s["rot"]](*o)[1]) for o in offs]
-        pins.append((s, kind, pp))
-        for p in pp:
-            find(p)
-    names = {}
-    for p, n in flags:
-        names.setdefault(find(p), set()).add(n)
-    for ns in names.values():
-        if len(ns) > 1:
-            raise ValueError("net with two names: %s" % sorted(ns))
-    els = {}
-    for s, kind, pp in pins:
-        nodes = []
-        for p in pp:
-            r = find(p)
-            if r not in names:
-                raise ValueError("%s: pin at %s has no net label" % (s["name"], p))
-            nodes.append(next(iter(names[r])))
-        els[s["name"]] = (kind, tuple(nodes), norm(s["value"]))
-    # directives: the .subckt blocks were written as one text; rejoin them as in the netlist
-    joined, block = [], None
-    for d in directives:
-        if d.lower().startswith(".subckt"):
-            block = [d]
-        elif block is not None:
-            block.append(d)
-            if d.lower().startswith(".ends"):
-                joined.append("\n".join(block))
-                block = None
-        else:
-            joined.append(d)
-    return els, joined
+            continue                                           # R, C, L, V, B: LTspice's stock symbols
+        assert sorted(sides[0] + sides[1]) == sorted(names), (sym, names)
+        e["symbol"] = sym
+        syms[sym] = asy_text(prefix, names, value, sides)
+    return els, syms, dirs
 
 
-def same_circuit(cir: str, asc: str, symbols: dict):
-    """List of differences between a netlist and the schematic read back (empty: one circuit). R, C and L have no polarity
-    here (their two nodes are compared as a pair); every other element is compared node by node."""
-    a, da = cir_elements(cir)
-    b, db = read_asc(asc, symbols)
-    bad = []
-    for n in sorted(set(a) | set(b)):
-        if n not in a or n not in b:
-            bad.append("%s only in the %s" % (n, "netlist" if n in a else "schematic"))
-            continue
-        (ka, na, va), (kb, nb, vb) = a[n], b[n]
-        if ka != kb:
-            bad.append("%s: kind %s against %s" % (n, ka, kb))
-        elif (sorted(na) if ka in "RCL" else na) != (sorted(nb) if kb in "RCL" else nb):
-            bad.append("%s: nodes %s against %s" % (n, na, nb))
-        elif va != vb:
-            bad.append("%s: value %r against %r" % (n, va, vb))
-    # the dot commands: same lines (a model written twice stays twice); order is not significant
-    if sorted(norm(d) if "\n" not in d else d for d in da) != sorted(norm(d) if "\n" not in d else d for d in db):
-        bad.append("directives differ")
-    return bad
+_VREF = re.compile(r"\bV\(([^)]+)\)", re.I)
+
+
+def named_nets(els: list, directives: list) -> set:
+    """Nets an expression or a directive names (V(v3v0) in a B source, the .save list): labelled wherever they are drawn,
+    since LTspice resolves them by name."""
+    out = set()
+    for t in [e["value"] for e in els] + [d for d in directives if "\n" not in d]:
+        for m in _VREF.finditer(t):
+            out |= {n.strip() for n in m.group(1).split(",") if n.strip()}
+    return out & {n for e in els for n in e["nodes"]}
+
+
+# ---- the drawings: one row per rail, the signal path left to right -------------------------------------------------------
+SOURCE = ("kicad/fmcw3.kicad_sch sheets /power/, /fpga/adc/, /opamp_amp/, /clock/, /fpga/ "
+          "(exported through analysis/31_power/netlist.py)")
+
+
+def _board_rows(D, has):
+    """The 2-RX power tree: the 12 V input, then one row per rail in the order they come up, the LTC2292's pins last."""
+    opt = lambda *names: [n for n in names if has(n)]  # noqa: E731
+    r = D.row("12 V: the adapter through Rs12 and the removal switch S12 (Vtoff opens it at t_off); C12 and the 12 V loads")
+    r.start("v12s").shunt("Vs").series("Rs12").block("S12", inp="p", out="n").shunt(*opt("C12", "Cadapt", "Rl12"))
+    r.start("toff").shunt("Vtoff")
+    r = D.row("10V: U21 (TPS7A4901) from 12 V; C95 sets the reference's tau; R306 / R307 divider with C309 across R306")
+    r.start("v12").block("XU21", inp="in", out="out").shunt(*opt("C10v", "R10v"))
+    if has("Dbody21"):
+        r.shunt("Dbody21", up=True)
+    r.series("R306", across=("C309",)).shunt("R307")
+    r = D.row("3V8: U18 (LMR51420) from 12 V")
+    r.start("v12").block("XU18", inp="in", out="out").shunt("C3v8", "R3v8")
+    r = D.row("5V6 and 5V: U19 (LMR51420), then U22 (LD39200, EN on 5V6) with R43 / R44 and C96 across R43")
+    r.start("v12").block("XU19", inp="in", out="out").shunt("C5v6", "R5v6")
+    r.block("XU22", inp="in", out="out").shunt("C5v", "R5v").series("R43", across=("C96",)).shunt("R44", "DadjU22")
+    r = D.row("1V0, 1V8, 3V3D in sequence: U17; U50 (1V0 good) drives U23 EN; U23 (R45 / R46, C97 across R45); U51 (1V8 good) "
+              "drives U23 PG and U25 EN; U25")
+    r.start("v12").block("XU17", inp="in", out="out").shunt("C1v0", "R1v0")
+    r.block("XU50", inp="sense", out="rst").shunt("R308", up=True)
+    r.block("XU23", inp="en", out="out").shunt("C1v8", "R1v8")
+    r.block("XU51", inp="sense", out="rst").shunt("R104", up=True)
+    r.block("XU25", inp="en", out="out").shunt("C3v3d", "R3v3d")
+    r.start("v1v8").series("R45", across=("C97",)).shunt("R46", "DadjU23")
+    if has("Ren24"):
+        r = D.row("3V3A: U24 (LD39200), EN from 3V0 through Ren24 (fix en), R47 / R48 with C99 across R47")
+        r.start("v3v0").series("Ren24").block("XU24", inp="en", out="out")
+    else:
+        r = D.row("3V3A: U24 (LD39200), IN and EN on 3V8, R47 / R48 with C99 across R47")
+        r.start("v3v8").block("XU24", inp="in", out="out")
+    r.shunt("C3v3a", "R3v3a").series("R47", across=("C99",)).shunt("R48", "DadjU24")
+    for ref, what in (("20", "3V0RF: U20 (LP5907-3.0) from 3V8"),
+                      ("39", "3V0: U39 (LP5907-3.0) from 3V8, the LTC2292's VDD (Ravdd), MODE divider R91 / R92")):
+        nosink = has("Bidl" + ref)
+        r = D.row(what + (": the TI model, its output through Bidl%s (it cannot sink), body diode Dbody%s" % (ref, ref)
+                          if nosink else ": the TI model"))
+        r.start("v3v8").block("XU" + ref, inp="IN", out="OUT")
+        loads = opt("C3v0r", "R3v0r") if ref == "20" else opt("C3v0", "Ravdd") + [("R91", "R92")]
+        if nosink:
+            r.shunt("C%si" % ref).series("Bidl" + ref)
+            loads = ["Dbody" + ref] + loads           # one shunt call per node: its items side by side
+        r.shunt(*loads)
+    r = D.row("VCMA, VCMB: the LTC2292's common-mode outputs (Bvcm, 4 ohm each) and their capacitors")
+    r.start("vcmx").shunt("Bvcm").series("Rvcma").shunt("CVa0", "CVa1", "CVa2")
+    r.start("vcmx").series("Rvcmb").shunt("CVb0", "CVb1", "CVb2")
+    r = D.row("5VF (U22's 5V through FB13) and the IF envelope's control")
+    r.start("v5f").shunt("Bv5f")
+    r.start("ctl").shunt("Bctl")
+    legs = (("A-", "Esn2", "Rsn2", "L12", "C13", "C9", "Rin2", "BenvA", "XU45A", "RfA", "CfA", "R41", "R99",
+             ("C165", "C164", "Cainna", "Dainnau", "Dainnad", "Dbpinna")),
+            ("A+", "Esp2", "Rsp2", "L13", None, "C16", "Rip2", "BenvB", "XU45B", "RfB", "CfB", "R42", "R97",
+             ("C163", "Cainpa", "Dainpau", "Dainpad", "Dbpinpa")),
+            ("B-", "Esn1", "Rsn1", "L14", "C36", "C37", "Rin1", "BenvC", "XU45C", "RfC", "CfC", "R63", "R98",
+             ("C166", "C167", "Cainnb", "Dainnbu", "Dainnbd", "Dbpinnb")),
+            ("B+", "Esp1", "Rsp1", "L15", None, "C38", "Rip1", "BenvD", "XU45D", "RfD", "CfD", "R64", "R100",
+             ("C168", "Cainpb", "Dainpbu", "Dainpbd", "Dbpinpb")))
+    for leg, e, rs, l_, cx, cc, ri, benv, u, rf, cf, r4, r9, shunts in legs:
+        r = D.row("IF %s: the mixer output (its envelope, %s) on 5VF, %s, %s, %s, U45 section %s, %s, %s to the LTC2292 pin; "
+                  "its capacitance and clamp diodes" % (leg, e, l_, cc, ri, u[-1], r4, r9))
+        r.start("v5f").block(e, inp="n", out="p").series(rs).series(l_)
+        if cx:
+            r.shunt(cx)
+        r.series(cc).series(ri).shunt(benv).block(u, inp="IN-", out="OUT", feedback=(rf, cf))
+        r.series(r4).series(r9).shunt(*opt(*shunts))
+    r = D.row("The ADC clock from 3V3D: the TCXO (Bf3d, Bosc) and U6 (Bclks, Rou), R15 to CLK%s, R21 to MUX; pin capacitance "
+              "and clamp diodes" % (", R997 to ground (fix F3a)" if has("R997") else ""))
+    r.start("f3d").shunt("Bf3d").start("osc").shunt("Bosc").start("clks").shunt("Bclks")
+    r.series("Rou").series("R15").shunt(*opt("R997", "Cclka", "Cclkb", "Dclkau", "Dclkad", "Dclkbu", "Dclkbd", "Dbclk"))
+    r.series("R21").shunt("Cmux", "Dmuxu", "Dmuxd")
+    r = D.row("The LTC2292's OEA, OEB, SHDNA, SHDNB: FPGA pins pulled up to 3V3D; pin capacitance and clamp diodes")
+    for pin in ("oea", "oeb", "shdna", "shdnb"):
+        r.start("v3v3d").series("Rpu" + pin).shunt(*opt("C" + pin, "D%su" % pin, "D%sd" % pin, "Db" + pin))
+
+
+def _ldo_rows(D, has, reg):
+    top, bot, byp = {"U22": ("R43", "R44", "C96"), "U23": ("R45", "R46", "C97"), "U24": ("R47", "R48", "C99")}[reg]
+    r = D.row("%s (LD39200) from Vin, EN stepped by Ven; divider %s / %s%s; the rail's capacitance and load" % (
+        reg, top, bot, ", %s across %s" % (byp, top) if has(byp) else ", no bypass capacitor"))
+    r.start("vin").shunt("Vin").block("X" + reg, inp="in", out="out").shunt("Cout", "Rload")
+    r.series(top, across=tuple(c for c in (byp,) if has(c))).shunt(bot, "Dadj" + reg)
+    r.start("en").shunt("Ven")
+
+
+def _tps_rows(D, has):
+    r = D.row("U21 (TPS7A4901) from Vin (12 V in 1 ms); R306 / R307 divider with C309 across R306; the 10V capacitance and load")
+    r.start("vin").shunt("Vin").block("XU21", inp="in", out="out").shunt("Cout", "Rload")
+    r.series("R306", across=("C309",)).shunt("R307")
+
+
+def drawing(key: str, cir: str) -> AD.Drawing:
+    """The asc_draw.Drawing of one circuit (the drawer checks it against the netlist before it returns the text)."""
+    els, syms, dirs = elements_and_symbols(cir)
+    has = {e["name"] for e in els}.__contains__
+    c = CIRCUITS[key]
+    notes = ["values at the typical corner; the other corners, options and fixes are the same circuit with other values"]
+    if key.startswith("board"):
+        notes.append("model parts with no refdes: C<rail> and R<rail> are each rail's capacitance (derated) and load; "
+                     "D*, C* at the LTC2292 pins are its clamp diodes and pin capacitance (MODEL_PARTS in circuits.py)")
+        src = SOURCE
+    elif key.startswith("ldo_fig"):
+        src = "st-ld39200-datasheet p.13 (Figures 23 and 24) and p.6 (the test circuit); not a board circuit"
+    else:
+        src = "kicad/fmcw3.kicad_sch sheet /power/ (exported through analysis/31_power/netlist.py)"
+    D = AD.Drawing(els, title="analysis/32_sequencing: " + c["what"], source=src, directives=dirs, notes=notes,
+                   symbols=syms, labels=named_nets(els, dirs))
+    if key.startswith("board"):
+        _board_rows(D, has)
+    elif key == "tps_u21":
+        _tps_rows(D, has)
+    else:
+        _ldo_rows(D, has, c.get("reg", "U24"))
+    return D
+
+
+def asc_and_symbols(key: str, cir: str):
+    """(asc text, {file name: asy text}) of one circuit."""
+    D = drawing(key, cir)
+    return D.asc(), D.symbol_files()
 
 
 # ---- LTspice reading the schematics back ------------------------------------------------------------------------------
 READBACK = SIM / "ltspice_readback.json"
 
 
-def ltspice_net_norm(text: str) -> str:
-    """A netlist LTspice wrote from one of the schematics, in the form the generator writes: the two header comments and
-    `.backanno` dropped, `X§<name>` -> `X<name>`, the `;§pnba` pin comment cut, `µ` -> `u`."""
-    out = []
-    for ln in text.replace("\r", "").splitlines():
-        s = ln.strip()
-        if s.lower() == ".backanno" or (s.startswith("*") and (s.startswith("* Generated by LTspice") or s.lower().endswith(".asc"))):
-            continue
-        if ";§" in ln:
-            ln = ln.split(";§", 1)[0].rstrip()
-        if ln.startswith("X§"):
-            ln = "X" + ln[2:]
-        out.append(ln.replace("µ", "u"))
-    return "\n".join(out) + "\n"
-
-
 def readback_diff(cir: str, net: str) -> list:
-    """Differences between the committed netlist and the one LTspice wrote from the schematic (empty: one circuit). R, C and L
-    are compared as an unordered pair of nodes, every other element node by node; values as text after normalising."""
-    a, da = cir_elements(cir)
-    b, db = cir_elements(ltspice_net_norm(net))
-    # for a diode symbol LTspice adds its default model and library (`.model D D`, `.lib ...standard.dio`); they define a
-    # model named D only, so they are dropped when no diode of the netlist uses a model of that name
-    if not any(k == "D" and v.split()[0] == "D" for k, _, v in b.values()):
-        db = [d for d in db if norm(d) != ".model D D" and not (d.lower().startswith(".lib ") and d.lower().endswith("standard.dio"))]
-    bad = []
-    for n in sorted(set(a) | set(b)):
-        if n not in a or n not in b:
-            bad.append("%s only in the %s" % (n, "netlist" if n in a else "LTspice netlist"))
-            continue
-        (ka, na, va), (kb, nb, vb) = a[n], b[n]
-        if ka != kb:
-            bad.append("%s: kind %s against %s" % (n, ka, kb))
-        elif (sorted(na) if ka in "RCL" else na) != (sorted(nb) if kb in "RCL" else nb):
-            bad.append("%s: nodes %s against %s" % (n, na, nb))
-        elif va != vb:
-            bad.append("%s: value %r against %r" % (n, va, vb))
-    if sorted(norm(d) if "\n" not in d else d for d in da) != sorted(norm(d) if "\n" not in d else d for d in db):
-        bad.append("directives differ")
-    return bad
+    """Differences between the committed netlist and the one LTspice wrote from the schematic (empty: one circuit):
+    asc_draw.readback_diff, with LTspice's added default diode model and library ignored (IGNORE_DIRECTIVES)."""
+    return AD.readback_diff(cir, net, IGNORE_DIRECTIVES)
 
 
 def ltspice_readback() -> int:
@@ -474,7 +372,7 @@ def ltspice_readback() -> int:
         cir = (SIM / (c["cir"] + ".cir")).read_text()
         diff = readback_diff(cir, text)
         rec[key] = {"asc": c["cir"] + ".asc", "asc_sha256": sha(SIM / (c["cir"] + ".asc")), "cir_sha256": sha(SIM / (c["cir"] + ".cir")),
-                    "elements": len(cir_elements(cir)[0]), "differences": diff}
+                    "elements": len(AD.parse_netlist(cir)[0]), "differences": diff}
         bad += bool(diff)
         print("%-15s %4d elements, %s" % (key, rec[key]["elements"], "same circuit" if not diff else "; ".join(diff[:5])), flush=True)
     READBACK.write_text(json.dumps({"source": "circuits.py --ltspice (LTspice -netlist through spicelib, in the fmcw3-sim image)",
@@ -488,7 +386,7 @@ def files_of(key: str) -> dict:
     """{file name: text} one circuit writes: <cir>.cir, <cir>.asc and the seq_*.asy it uses."""
     base = CIRCUITS[key]["cir"]
     cir = cir_text(key)
-    asc, syms = asc_and_symbols(cir)
+    asc, syms = asc_and_symbols(key, cir)
     return {base + ".cir": cir, base + ".asc": asc, **syms}
 
 
