@@ -36,12 +36,13 @@ system:
 corners:
   - {parameter: "IF network and amplifier parts", range: "resistors 1 % with their temperature coefficient, capacitors by class, inductors 10 %; every sign combination searched", source: "part datasheets in the netlist; the corner table of the IF model", used_in: "response, noise, headroom"}
   - {parameter: "Mixer output", range: "gain {mix_nv_lo} to {mix_nv_hi} nV per root hertz at the reference; leg resistance of the mixer's datasheet", source: "RF chain analysis, mixer datasheet page 10", used_in: "response, noise, range"}
-  - {parameter: "Amplifier U45", range: "datasheet noise (voltage {en_typ} nV per root hertz typical) and supply of the analog supply rail; commercial grade, so it is clamped at the ambient range; the passives take their local temperature", source: "LT6232 datasheet, page 3", used_in: "noise, options"}
+  - {parameter: "Amplifier U45", range: "datasheet noise (voltage {en_typ} nV per root hertz typical) and supply of the analog supply rail; its figures are the sheet's inside its commercial grade, so the cases with the local temperature hold them at the grade's top; its own board-local temperature is the thermal item, not a corner", source: "LT6232 datasheet, page 3", used_in: "noise, options, thermal"}
   - {parameter: "Converter U8", range: "common mode {cm_lim_lo} to {cm_lim_hi} V; its minimum signal-to-noise ratio", source: "LTC2292 datasheet, pages 3 and 4", used_in: "noise, common mode, headroom"}
   - {parameter: "Ambient", range: "{t_cold} to {t_hot} C; local temperature clamped at the part's rating", source: "requirements; power analysis", used_in: "every check"}
   - {parameter: "Decimator", range: "the as-built filter ({asb_taps} taps, decimate {asb_dec}) and candidates; output rate {fs_asb} as built, {fs_req} required", source: "firmware coefficient file; requirements", used_in: "alias, noise, range"}
-  - {parameter: "Radar link", range: "TX power {txr_w} to {txr_typ} dBm, antennas {ant_gain} dBi, cross-section {rcs} square metre, detection SNR {snr_det} dB (placeholders of the targets)", source: "RF chain analysis; targets", used_in: "range, headroom"}
-worst_combination: "every tolerance sign combination searched, the highest gain corner for headroom and the lowest for noise; reported without and with the local temperature (the passives of the network at their own local temperature, clamped at their ratings; U45 is clamped at the ambient maximum)"
+  - {parameter: "Radar link", range: "TX power {txr_w} to {txr_typ} dBm, antennas {ant_gain} dBi, cross-section {rcs} square metre, detection SNR {snr_det} dB, isolation {iso_ph} dB, nearest target {hr_range} m (placeholders of the targets: the headroom and leakage verdicts are conditional on them)", source: "RF chain analysis; targets", used_in: "range, headroom"}
+  - {parameter: "Leakage delay", range: "{leak_dly_typ} ns typical (the corner table), up to {leak_dly_w} ns; the worst is searched on the effect", source: "RF chain analysis (assumed path)", used_in: "headroom, restart"}
+worst_combination: "every tolerance sign combination searched, the highest gain corner for headroom and the lowest for noise; reported without and with the local temperature (the passives of the network at their own local temperature, clamped at their ratings; U45's figures held at its grade's top, its temperature the thermal item)"
 corners_sources: "analysis/34_if_adc/sim/if_chain.json (corner_table); analysis/targets/limits.yaml"
 
 anchors:
@@ -69,6 +70,8 @@ allow:
   "pages 3 and 4": "datasheet page numbers, cited in the Source column"
   "page 3": "datasheet page number"
   "page 10": "datasheet page number"
+  "page 2": "datasheet page number"
+  "page 4": "datasheet page number"
   "5 V buck": "the name of the buck converter U17, by its rail"
   "10 kHz, 5 V": "the test conditions of the amplifier noise figures on its sheet"
   "100 MHz": "the upper frequency of the noise and gain simulation"
@@ -82,6 +85,11 @@ allow:
   "VCCO + 0.55 V": "the form of the FPGA's input absolute maximum (DS181)"
   "3V3A": "a rail name of the netlist"
   "3V0": "a rail name of the netlist"
+  "3V3D": "a rail name of the netlist"
+  "LVCMOS33": "the I/O standard of the FPGA bank"
+  "REQ-10": "a requirement's identifier"
+  "REQ-03": "a requirement's identifier"
+  "REQ-02": "a requirement's identifier"
 
 evaluations:
   - key: response
@@ -346,6 +354,149 @@ evaluations:
       cmd: './run uv run pytest tests/test_if_adc.py -q -k "option"'
       why: "The as-built row reproduces the noise and alias results; the deltas by hand."
 
+  # ---- the deep dives of the survey's flagged rows (the audit's independent check, gap 2): each its own slides
+  - key: restart
+    rows: [mixer_if_nets, if_dc_blocks]
+    name: "Ramp-start step"
+    about: "the TX leakage step at each ramp start and the samples it spoils"
+    question: "How large is the leakage step at each ramp start at the converter, how many samples of a ramp does it spoil, and what isolation or firmware handling removes it?"
+    method: "LTspice with the vendor LT6232 model, driven by the gated beat of the as-built chirp (PA off in the gap) at each delay; the step is the gated run less a continuous one. A nodal periodic model, checked against LTspice, evaluates the options."
+    parts: "DC blocks C9, C16, C37, C38, input resistors R26, R28, R31, R38, amplifier U45 and the network to the converter U8."
+    inputs: "TX power and receive gain of the RF chain analysis, the placeholder isolation ({iso_ph} dB), the as-built ramp and filter of the firmware."
+    conditions: "Typical and the worst leakage (TX and receive gain high) at each of the three delays; the restart phase that gives the largest step."
+    limits: "A pure tone; compression ahead of the IF port is not modelled, so the levels are upper bounds."
+    picture:
+      file: m_sch_m7.png
+      sch_crop: [C9, C16, C37, C38, R26, R28, R31, R38]
+      title: "IF sheet, boxed: the DC blocks C9, C16, C37, C38 and the input resistors R26, R28, R31, R38"
+      caption: "The high-pass the step passes through."
+    sources: "analysis/34_if_adc/large_signal.py, restart_options.py; sim/large_signal.json, restart_options.json"
+    run_sources: "analysis/34_if_adc/README.md; tests/test_if_adc_survey.py"
+    figures:
+      - title: "Ramp-start step: the options against it"
+        table: restart.csv
+        widths: [4.6, 1.3, 1.6, 4.6]
+        size: 11
+        max_h: 4.4
+        note: "At {iso_ph} dB the step reaches {sv_restart_dbfs} dBFS worst ({sv_restart_typ_dbfs} typical) and {sv_restart_typ} of {sv_restart_n} samples of a ramp are clean typical; {iso_step} dB keeps it under full scale, and the firmware would still discard {disc_typ} to {disc_w} samples after its filter."
+        sources: "analysis/34_if_adc/sim/restart_options.json; large_signal.json (chirp)"
+    run:
+      - head: "Rerun the options"
+        cmd: './run --native python3 analysis/34_if_adc/restart_options.py --show'
+        why: "The nodal periodic model of the step and each option, from the LTspice levels; writes nothing with --show."
+      - head: "Rerun the LTspice runs"
+        cmd: './run --sim-batch python3 -u analysis/34_if_adc/large_signal.py'
+        why: "The overdrive, chirp and tolerance runs (cached by hash); run.py reads the cache natively."
+    test:
+      head: "Check the headline"
+      cmd: './run uv run pytest tests/test_if_adc_survey.py -q -k "restart"'
+      why: "The step by a hand model of the netlist through the gated beat, within a tenth of a decibel at each delay."
+
+  - key: overdrive
+    rows: [adc_pins_overdrive]
+    name: "Pin overdrive"
+    about: "the converter's input pins under a strong tone, against their maximum"
+    question: "Under overdrive, how high do the converter's analog inputs go, and is that inside VDD + 0.3 V of the 3V0 rail?"
+    method: "LTspice of the IF chain with the vendor LT6232 model and an assumed input clamp of the converter, driven by a tone at {od_lo} and {od_hi} dBFS at the passband peak for thirty microseconds; the pin voltage, the clamp current and the recovery to one LSB after the tone stops."
+    parts: "Amplifier U45, the series resistors R97 to R100, the capacitors C163 to C168 and the converter U8."
+    inputs: "3V3A at its highest ({od_va} V) and 3V0 at its lowest ({od_vdd} V) from the power analysis; the converter's absolute maximum from its sheet."
+    conditions: "The amplifier's rail and the common mode at their highest, the converter's supply at its lowest."
+    limits: "The clamp is assumed (a diode knee and a series resistance: the sheet gives no model); the amplifier saturates at its rail, so the pin voltage does not depend on it."
+    picture:
+      file: m_sch_m8.png
+      sch_crop: [U8, R97, R99, C163, C164, C165]
+      title: "ADC sheet, boxed: the converter U8 and the input network R97, R99, C163, C164, C165"
+      caption: "The pins the amplifier drives."
+    sources: "analysis/34_if_adc/large_signal.py; sim/large_signal.json (overdrive), survey.json (overdrive)"
+    run_sources: "analysis/34_if_adc/README.md; tests/test_if_adc_survey.py"
+    figures:
+      - title: "Pin overdrive: pin voltage and recovery"
+        table: overdrive.csv
+        widths: [2.0, 1.8, 2.6, 1.3, 1.9, 2.2]
+        size: 11
+        max_h: 2.6
+        note: "U45 saturates at its rail and the pins follow it: {od_pin} V against {od_lim} V, {od_over} V over; the clamp current at the assumed knee is {od_ma} mA, unrated on the sheet."
+        sources: "analysis/34_if_adc/sim/large_signal.json (overdrive)"
+    run:
+      - head: "View the circuit"
+        cmd: './run --sim-gui ltspice analysis/34_if_adc/sim/ls_overdrive.asc'
+        why: "The overdrive bench as a drawing (the committed circuit; its netlist is ls_overdrive.cir)."
+      - head: "Rerun the LTspice runs"
+        cmd: './run --sim-batch python3 -u analysis/34_if_adc/large_signal.py'
+        why: "Cached by hash; writes sim/large_signal.json."
+    test:
+      head: "Check the headline"
+      cmd: './run uv run pytest tests/test_if_adc_survey.py -q -k "overdrive"'
+      why: "The pin follows the 3V3A rail; the limit is 3V0 at its lowest plus the sheet's margin."
+
+  - key: thermal
+    rows: [u45_grade]
+    name: "Part temperatures"
+    about: "U45, U8 and U39 against their grades"
+    question: "How hot do the amplifier, the converter and its regulator run against the range their sheets specify?"
+    method: "The power analysis's board-local temperature of each part at the hottest ambient (typical and worst power); for U45, which the power analysis does not count as a heat source, its own dissipation times the thermal resistance of its package added as a junction estimate."
+    parts: "Amplifier U45, converter U8, regulator U39."
+    inputs: "The power analysis's local temperature table; the quiescent current and the package thermal resistance of the LT6232 sheet; the grades of the three parts."
+    conditions: "Both cases at the hottest ambient: typical power and the worst power."
+    limits: "The package figure is to the ambient on the sheet's test board, an estimate of the rise over the board-local temperature; no part figure of this analysis is evaluated above its grade."
+    picture:
+      file: m_board_m9.png
+      board: [U45, U8, U39]
+      title: "Top view of the 2-RX board, red: amplifier U45, converter U8, regulator U39"
+      caption: "The three parts and where they sit."
+    sources: "analysis/34_if_adc/survey.py; sim/survey.json (u45_grade, u8_grade, u39); analysis/31_power/local_temperature.csv"
+    run_sources: "analysis/34_if_adc/README.md; tests/test_if_adc_survey.py"
+    figures:
+      - title: "Part temperatures: against the grades"
+        table: thermal.csv
+        widths: [2.2, 1.6, 2.0, 2.0, 4.0]
+        size: 11
+        max_h: 2.6
+        note: "Board-local temperatures from the power analysis, both at the hottest ambient. U45's junction adds {u45_rise} to {u45_risew} C of its own; at the worst it reaches its {u45_tjmax} C maximum."
+        sources: "analysis/34_if_adc/sim/survey.json"
+    run:
+      - head: "Rerun the survey's calculations"
+        cmd: './run --native python3 analysis/34_if_adc/survey.py --show'
+        why: "Rails, straps, levels, grades and the junction estimate from the power analysis's tables and the sheets."
+    test:
+      head: "Check the headline"
+      cmd: './run uv run pytest tests/test_if_adc_survey.py -q -k "junction or grade"'
+      why: "The junction estimate by hand from the sheet's current and thermal resistance."
+
+  - key: levels
+    rows: [adc_clock, adc_ctrl, adc_ovdd, u45_supply]
+    name: "Pin levels"
+    about: "the converter's input levels and supplies against its sheet"
+    question: "Do the levels driven into the converter stay inside VDD + 0.3 V of its 3V0 rail, and do OVDD and U45's supply keep their margins?"
+    method: "The high level of each input is the rail of its driver (U6 through R15, the FPGA's LVCMOS33 banks: 3V3D); the limit is 3V0 at its lowest plus the sheet's margin; the rails at the part from the power analysis over the ambient and the local temperatures."
+    parts: "Converter U8 (CLKA, CLKB, MUX through R21, OE1, OE2, SHDN1, SHDN2, OVDD), amplifier U45 (3V3A)."
+    inputs: "The power analysis's rail table; the converter's and the amplifier's sheets."
+    conditions: "Steady state; each rail at its extreme over the ambient and the local temperatures."
+    limits: "Steady levels only: the power-up and removal sequences are the sequencing analysis's (the fixes were sized there)."
+    picture:
+      file: m_sch_m10.png
+      sch_crop: [U8, R21, C25, C225]
+      title: "ADC sheet, boxed: the converter U8, the MUX link R21 and the OVDD capacitors C25, C225"
+      caption: "The converter's digital inputs and output supply."
+    sources: "analysis/34_if_adc/survey.py; sim/survey.json (logic_in, rails, u45_supply)"
+    run_sources: "analysis/34_if_adc/README.md; tests/test_if_adc_survey.py"
+    figures:
+      - title: "Pin levels: inputs and supplies against their limits"
+        table: levels.csv
+        widths: [2.6, 2.6, 1.6, 1.6, 2.4, 1.4]
+        size: 11
+        max_h: 2.8
+        note: "The clock and the control inputs are {lg_m} V over the maximum at the steady worst (the same 3V3D drives them); OVDD keeps {ovdd_m} V, U45's supply {va_m} V ({va_mpct} % of its minimum)."
+        sources: "analysis/34_if_adc/sim/survey.json"
+    run:
+      - head: "Rerun the survey's calculations"
+        cmd: './run --native python3 analysis/34_if_adc/survey.py --show'
+        why: "Writes nothing with --show; the levels and the rails at each part."
+    test:
+      head: "Check the headline"
+      cmd: './run uv run pytest tests/test_if_adc_survey.py -q -k "logic or ovdd or supply"'
+      why: "The levels and margins by hand from the power analysis's rail rows and the sheets."
+
 checks:
   - id: decim
     item: "As-built decimator stop band"
@@ -371,7 +522,6 @@ checks:
 
   - id: rate
     item: "Output sample rate"
-    root: decim
     requirement: "output sample rate and host stream"
     title: "The output rate is {fs_asb} MSPS, the requirement {fs_req}"
     finding: "The firmware decimates the converter's 40 MSPS by twenty to {fs_asb} MSPS per channel; at that rate the Nyquist frequency is {nyq_asb} MHz, below the {ifmax} MHz IF band."
@@ -392,7 +542,6 @@ checks:
 
   - id: floor
     item: "Noise floor excess of the as-built filter"
-    root: decim
     requirement: "band-limited decimation filter"
     title: "Folded noise raises the floor by {excess_w} dB or more"
     finding: "Against a band-limited decimator at the same rate the as-built filter's integrated floor is {excess_typ} dB higher typical and {excess_w} dB at the worst corner."
@@ -407,7 +556,8 @@ checks:
     recommendation: "Closes with the stop-band item: rerun the floor with the candidate."
     sources: "analysis/34_if_adc/sim/noise.json (floors); decimator.json (filters)"
     bottom:
-      number: "{excess_typ} / {excess_w} dB excess"
+      title: "Folded noise above the band-limited floor"
+      number: "{excess_typ} / {excess_wt} dB excess"
       consequence: "Range cut by the same factor"
 
   - id: flat
@@ -436,10 +586,11 @@ checks:
     item: "Headroom at the converter"
     tag: "Converter headroom"
     title: "A near target overloads the converter"
-    finding: "Full scale at the antenna port is {fs_typ} to {fs_w} dBm; a one square metre target at {hr_range} m is {hr10_typ} dB under it typical and {hr10_w} dB at the worst case. {hr_inh_sh} of the {hr_spread} dB spread is the RF chain's: its typical with this analysis's worst gives {hr_own} dB, its worst with the IF chain typical {hr_inh} dB."
+    finding: "Conditional on the placeholders (one square metre at {hr_range} m): full scale at the antenna port is {fs_typ} to {fs_wt} dBm; the target is {hr10_typ} dB under it typical, {hr10_wt} dB worst. {hr_inh_sh} of the {hr_spread} dB spread is the RF chain's (its typical with this analysis's worst: {hr_own} dB). Uncertainty {fs_unc} dB (full-scale tolerance)."
     why: "A clipped converter produces harmonics across the band and loses the target; gain spread between corners eats the headroom."
     result: {typ: hr10_typ, worst: hr10_w, worst_temp: hr10_wt}
     limit: {fact: fs_zero, type: min, unit: dB, kind: "full scale of the converter", source: "LTC2292 datasheet, page 3"}
+    margin: {uncertainty: fs_unc}
     method: headroom
     figure: m_headroom.png
     caption: "Headroom below full scale against target range, typical and worst."
@@ -450,34 +601,59 @@ checks:
     sources: "analysis/34_if_adc/sim/headroom.json (cases); options.json"
     bottom:
       title: "Headroom at the converter"
-      number: "{hr10_w} dB at {hr_range} m, worst"
-      consequence: "Clipping on near targets at high gain"
+      number: "{hr10_wt} dB at {hr_range} m, worst"
+      consequence: "Clipping on near targets (placeholders)"
 
   - id: leak
-    item: "TX leakage at the converter"
+    item: "TX leakage step at the converter"
     tag: "Converter headroom"
     title: "TX leakage step reaches {sv_restart_dbfs} dBFS"
-    finding: "At {iso_ph} dB of isolation (a placeholder) the steady leakage is {leak_typ} to {leak_w} dBFS; it restarts each ramp (PA off in the gap) with a step at full gain: {sv_restart_dbfs} dBFS worst, {sv_restart_typ} of {sv_restart_n} samples clean typical. The step needs {iso_step} dB, and then a discard of {disc_typ} to {disc_w} samples."
-    why: "Leakage is the strongest signal at the converter; it sets the headroom the targets can use."
-    result: {typ: leak_typ, worst: leak_w, worst_temp: leak_wt}
+    finding: "At the placeholder isolation ({iso_ph} dB) the leakage restarts each as-built ramp with a step that passes the high-pass at full gain: {sv_restart_typ_dbfs} dBFS typical, {sv_restart_dbfs} dBFS worst; {iso_step} dB keeps it under full scale. The steady tone is smaller: {leak_typ} dBFS at the typical {leak_dly_typ} ns delay, {leak10_typ} at {leak_dly_w} ns, {leak_wt} worst (lands on {leak_dly_w} ns); {isoneed_typ} to {isoneed_wt} dB."
+    why: "The step, not the steady tone, sets the isolation."
+    result: {typ: sv_restart_typ_dbfs, worst: sv_restart_dbfs}
     limit: {fact: fs_zero, type: max, unit: dBFS, kind: "full scale of the converter", source: "LTC2292 datasheet, page 3"}
-    method: headroom
+    margin: {uncertainty: fs_unc}
+    method: restart
     options:
-      - {text: "At least {iso_step} dB of isolation from the antennas (the step, not the steady tone)", cost: "the antenna design carries it (the same item as the receive overload)"}
-      - {text: "The firmware discards the first samples of each ramp", cost: "{disc_typ} to {disc_w} samples at that isolation; SNR and range resolution (docs/firmware-requirements.md)"}
+      - {text: "At least {iso_step} dB of isolation", cost: "the antenna design"}
+      - {text: "Discard the first samples of each ramp", cost: "{disc_typ} to {disc_w} samples at that isolation"}
+      - {text: "PA on through the gap", cost: "worse: {paon_lo} to {paon_hi} dBFS at the frequency return"}
     recommendation: "Set the antenna isolation with the step in view and decide the discard count; measure the leakage at bring-up."
-    sources: "analysis/34_if_adc/sim/headroom.json (cases.*.leakage)"
+    sources: "analysis/34_if_adc/sim/large_signal.json (chirp); restart_options.json; headroom.json (cases.*.leakage); survey.json (headlines.leakage_target_set)"
     bottom:
-      title: "TX leakage fills the converter"
-      number: "{leak_w} dBFS at {iso_ph} dB"
-      consequence: "Needs {isoneed_w} dB isolation"
+      title: "TX leakage step fills the converter"
+      number: "{sv_restart_dbfs} dBFS at {iso_ph} dB (placeholder)"
+      consequence: "Needs {iso_step} dB isolation (steady tone {isoneed_wt})"
+
+  - id: restart
+    item: "Samples of a ramp spoiled by the step"
+    tag: "Converter headroom"
+    title: "Few samples of a ramp are free of the step"
+    finding: "At the placeholder isolation the restart transient is over one LSB in all but {sv_restart_typ} of the {sv_restart_n} samples of a ramp typical and in every sample at the worst case; the firmware discards none. At {iso_step} dB it would still discard {disc_typ} (typical) to {disc_w} (worst) samples after its filter; every sample is clean only at about {iso_clean} dB."
+    why: "A spoiled sample is a spur or a false target near zero range in every ramp."
+    result: {typ: sv_restart_typ, worst: sv_restart_w}
+    limit: {fact: sv_restart_n, type: min, unit: samples, kind: "every sample of the ramp is used (the firmware discards none)", source: "docs/firmware-asbuilt.md"}
+    margin: {unit: samples, tight: 20}
+    method: restart
+    figure: m_sch_m7.png
+    caption: "The DC blocks and input resistors that set the step's decay."
+    options:
+      - {text: "Discard the first samples of each ramp", cost: "{disc_typ} to {disc_w} at {iso_step} dB: SNR {disc_snr_typ} to {disc_snr_w} dB, resolution {disc_res_typ} to {disc_res_w} m against {disc_res_full} m"}
+      - {text: "DC blocks a tenth of their value", cost: "{dcb10_n} samples after the filter at the worst, {dcb10_g} dB at the lowest as-built beat; a schematic change"}
+      - {text: "Isolation alone", cost: "about {iso_clean} dB for every sample: not reachable"}
+    recommendation: "Decide the discard count together with the isolation."
+    sources: "analysis/34_if_adc/sim/survey.json (restart); restart_options.json (discard, dc_block)"
+    bottom:
+      title: "Step spoils the ramp"
+      number: "{sv_restart_typ} of {sv_restart_n} samples clean"
+      consequence: "Firmware discard with the isolation"
 
   - id: range
     item: "Range for the required chirp"
     tag: "Range"
     rule: choice
     title: "Range: {rg_b5_typ} m typical, {rg_b5_wt} m worst"
-    finding: "For the required chirp ({bw_mhz} MHz in {ramp_ms} ms), antennas of {ant_gain} dBi and a {rcs} square metre target the thermal floor allows {rg_b5_typ} m typical and {rg_b5_wt} m worst with the band-limited decimator; at the required TX power the worst case is {rg_req_b5} m. The as-built decimator is cut at {rg_asb_typ} m by its band top. The RF chain's typical with this analysis's worst gives {rg_own} m, its worst with the IF chain typical {rg_inh} m."
+    finding: "With the placeholders, for the required chirp ({bw_mhz} MHz in {ramp_ms} ms) the thermal floor allows {rg_b5_typ} m typical and {rg_b5_wt} m worst with the band-limited decimator; at the required TX power the worst case is {rg_req_b5} m. The as-built decimator is cut at {rg_asb_typ} m by its band top. This analysis's worst alone gives {rg_own} m, the RF chain's {rg_inh} m; uncertainty {rg_unc} m."
     why: "The range the radar must reach is not set; the placeholder is {rg_lim} m, which at this ramp has a beat above the alias limit."
     result_text: "{rg_b5_typ} m typical, {rg_b5_w} m worst over tolerance, {rg_b5_wt} m worst with the local temperature (band-limited); as built {rg_asb_typ} / {rg_asb_w} / {rg_asb_wt} m."
     limit_text: "No range is required yet: the placeholder is {rg_lim} m (the targets); the band top allows {rg_top} m per millisecond of ramp."
@@ -502,7 +678,7 @@ checks:
     title: "Lower impedance cuts noise by {imp_nf_w} dB"
     finding: "The input resistors of the IF amplifier set most of its noise; scaling the network to {k_imp} of its impedance lowers the noise figure by {imp_nf_typ} dB typical and {imp_nf_w} dB at the worst case at 100 kHz, and the floor by {imp_floor_typ} / {imp_floor_w} dB."
     why: "The IF stage and converter add {nfadd_typ} dB typical to the mixer chain's {nfc_typ} dB; this option recovers part of that."
-    result_text: "Noise figure {nf100_typ} dB typical, {nf100_w} dB worst at 100 kHz; with the option {imp_nf_typ} dB and {imp_nf_w} dB lower."
+    result_text: "Noise figure {nf100_typ} dB typical, {nf100_wt} dB worst at 100 kHz; with the option {imp_nf_typ} dB and {imp_nf_w} dB lower."
     limit_text: "No limit applies: a noise figure is not a requirement; the range depends on it."
     margin: {text: "Gain falls {imp_gain} dB; full scale at the port rises {imp_fs} dB; the amplifier load falls from {ob_load} to {imp_load} ohm per leg."}
     method: options
@@ -525,7 +701,7 @@ checks:
     title: "IF stage and ADC add {nfadd_typ} dB of noise"
     finding: "The receive noise figure at 100 kHz is {nf100_typ} dB typical and {nf100_wt} dB at the worst with the local temperature (mixer chain alone {nfc_typ} typical and {nfc_wt} dB at the same case); at the band edge it is {nfmax_typ} and {nfmax_wt} dB, as the analog gain has rolled off. The worst case takes the lowest-gain corner's own IF noise. With the RF analysis's typical figures and this analysis's own worst it is {nf_own} dB; with the RF worst and the IF chain typical {nf_inh} dB: the spread is mostly inherited."
     why: "The earlier estimate of an IF stage far below the mixer's noise and of a noise figure in the mid twenties does not hold: the mixer chain is the larger source at 100 kHz, the IF stage is the larger of the two added."
-    result_text: "{nf100_typ} dB typical; {nf100_w} dB worst over tolerance; {nf100_wt} dB with the local temperature, all at 100 kHz (uncertainty about one decibel)."
+    result_text: "{nf100_typ} dB typical; {nf100_wt} dB worst (with the local temperature), both at 100 kHz (uncertainty about one decibel)."
     limit_text: "No limit applies: the floor sets the range (slide @@range@@)."
     margin: {text: "Not a number: no noise figure requirement is set."}
     method: noise
@@ -535,7 +711,7 @@ checks:
     sources: "analysis/34_if_adc/sim/noise.json (nf_analog); docs/findings.md"
     bottom:
       title: "Receive noise figure"
-      number: "{nf100_typ} dB, {nf100_w} worst"
+      number: "{nf100_typ} dB, {nf100_wt} worst"
       consequence: "For information; sets the range"
 
   - id: buck
@@ -561,12 +737,12 @@ checks:
   - id: settle
     item: "ADC settling"
     tag: "Converter input"
-    rule: unpublished
-    title: "ADC settling is not known"
-    finding: "With a switch resistance of {ron_nom} ohm the residual after the gain and delay fit is {settle_keep} LSB (the sampler keeps its last value) to {settle_reset} LSB (it resets); at {ron_high} ohm it is {settle_r200} LSB, over the half-LSB line."
+    title: "Settling over half an LSB at the assumed switch"
+    finding: "With a switch resistance of {ron_nom} ohm the residual after the gain and delay fit is {settle_keep} LSB (the sampler keeps its last value) to {settle_reset} LSB (it resets); at {ron_high} ohm it is {settle_r200} LSB, over the half-LSB line. The switch resistance is on no sheet: the verdict rests on the assumption."
     why: "An unsettled sample is a gain and linearity error that shows as a spur."
-    result_text: "{settle_keep} to {settle_reset} LSB at {ron_nom} ohm; {settle_r200} LSB at {ron_high} ohm."
-    limit_text: "Half an LSB; the switch resistance and the state of its charge are in no sheet."
+    result: {typ: settle_keep, worst: settle_r200}
+    limit: {fact: settle_lim, type: max, unit: LSB, kind: "half an LSB at the sampling instant", source: "the settling criterion of the IF model (if_chain.py)"}
+    margin: {unit: LSB, tight: 0.05}
     method: response
     options:
       - {text: "Ask the vendor or measure at bring-up", cost: "an email or a bench reading"}
@@ -575,7 +751,130 @@ checks:
     bottom:
       title: "ADC settling"
       number: "{settle_r200} LSB at {ron_high} ohm"
-      consequence: "Linearity unknown"
+      consequence: "Linearity unknown (assumed switch)"
+
+  - id: overdrive
+    item: "Converter inputs under overdrive"
+    tag: "Converter input"
+    title: "Overdrive takes the inputs over their maximum"
+    finding: "Under a strong tone U45 saturates at its 3V3A rail and the pins follow it: {od_pin} V against VDD + 0.3 V on the 3V0 rail at its lowest, {od_lim} V, {od_over} V over. The clamp current at an assumed knee is {od_ma} mA, unrated on the sheet; recovery to one LSB takes {od_rec18} to {od_rec32} microseconds after the tone."
+    why: "An input above its absolute maximum is outside what the sheet promises; the step of the leakage makes overdrive routine at the placeholder isolation."
+    result: {typ: od_pin18, worst: od_pin}
+    limit: {fact: od_lim, type: max, unit: V, kind: "absolute maximum, VDD + 0.3 V at the lowest 3V0", source: "LTC2292 datasheet, page 2"}
+    margin: {unit: V, tight: 0.3}
+    method: overdrive
+    options:
+      - {text: "Supply U45 from the converter's 3V0", cost: "a schematic change; U45's common-mode range at that supply is not on its sheet"}
+      - {text: "Series resistance or a clamp at each input", cost: "a schematic change; a pole in the anti-alias network"}
+      - {text: "Accept with the isolation that keeps the pins inside full scale", cost: "the isolation of the step item"}
+    recommendation: "Your choice of rail or clamp; the isolation decision bounds how often it happens."
+    sources: "analysis/34_if_adc/sim/large_signal.json (overdrive); survey.json (overdrive)"
+    bottom:
+      title: "Converter inputs over their maximum"
+      number: "{od_pin} V against {od_lim} V"
+      consequence: "Outside the sheet under overdrive"
+
+  - id: thermal
+    item: "U45, U8 and U39 temperatures"
+    tag: "Part temperatures"
+    title: "U45 runs above its grade, U8 and U39 above theirs"
+    finding: "U45 (LT6232CGN, specified to {u45_rate} C) sits at a board-local {u45_tl} C typical and {u45_tlw} C worst, both at the hottest ambient (typical and worst power); its own dissipation, {u45_p} to {u45_pw} mW through {u45_th} C/W, puts the junction at about {u45_tj} to {u45_tjw} C against its {u45_tjmax} C maximum. U8 (I grade, {u8_rate} C) reaches {u8_tl} to {u8_tlw} C and U39 {u39_tl} to {u39_tlw} C."
+    why: "Every figure of U45 and U8 this analysis takes is the sheet's inside the grade: above it the gain-bandwidth, noise, swing and reference drift are not specified."
+    result: {typ: u45_tl, worst: u45_tlw}
+    limit: {fact: u45_rate, type: max, unit: C, kind: "the C grade's specified range", source: "LT6232 datasheet, page 3"}
+    margin: {unit: C, tight: 7}
+    method: thermal
+    options:
+      - {text: "The industrial grade of U45 (same die and footprint)", cost: "a part change; U8 and U39 stay hot"}
+      - {text: "Cooling that holds the parts inside their range", cost: "the power analysis's plate and airflow"}
+      - {text: "Accept for a lower ambient", cost: "the board's rating falls"}
+    recommendation: "Your choice of grade and cooling; the power analysis sets the plate."
+    sources: "analysis/34_if_adc/sim/survey.json (u45_grade, u8_grade, u39); analysis/31_power/local_temperature.csv"
+    bottom:
+      title: "Parts above their rated range"
+      number: "U45 {u45_tlw} C, junction {u45_tjw} C"
+      consequence: "Figures taken outside the grade"
+
+  - id: clock
+    item: "Clock high level at the converter"
+    tag: "Converter input"
+    title: "The clock high level is over VDD + 0.3 V"
+    finding: "CLKA, CLKB and MUX (through R21) are driven at 3V3D by U6 through R15: {lg_hi} V typical, {lg_hiw} V at the highest rail, against {lg_lim} V (VDD + 0.3 V on the 3V0 rail at its lowest): {lg_m} V. The divider of the 1-RX board fixes it."
+    why: "An input above its absolute maximum is outside what the sheet promises, on every clock edge."
+    result: {typ: lg_hi, worst: lg_hiw}
+    limit: {fact: lg_lim, type: max, unit: V, kind: "absolute maximum, VDD + 0.3 V at the lowest 3V0", source: "LTC2292 datasheet, page 2"}
+    margin: {unit: V, tight: 0.3}
+    method: levels
+    options:
+      - {text: "Port the clock divider of the 1-RX board", cost: "a resistor change and one new part (sized in the sequencing analysis)"}
+      - {text: "Leave it", cost: "the pins stay over their maximum"}
+    recommendation: "Your decision; the sequencing analysis sized the fix."
+    sources: "analysis/34_if_adc/sim/survey.json (logic_in); analysis/32_sequencing (port.py)"
+    bottom:
+      title: "Clock over the converter's maximum"
+      number: "{lg_hiw} V against {lg_lim} V"
+      consequence: "Fix sized on the 1-RX"
+
+  - id: ctrl
+    item: "Enable and shutdown levels at the converter"
+    tag: "Converter input"
+    title: "The enable and shutdown levels are over VDD + 0.3 V"
+    finding: "OE1, OE2, SHDN1 and SHDN2 come from the FPGA's LVCMOS33 banks on 3V3D: {lg_hi} V typical, {lg_hiw} V at the highest rail, against {lg_lim} V: {lg_m} V. The clamps of the 1-RX board fix it."
+    why: "The same exceedance as the clock, on four more inputs, and worse while 3V0 is down."
+    result: {typ: lg_hi, worst: lg_hiw}
+    limit: {fact: lg_lim, type: max, unit: V, kind: "absolute maximum, VDD + 0.3 V at the lowest 3V0", source: "LTC2292 datasheet, page 2"}
+    margin: {unit: V, tight: 0.3}
+    method: levels
+    options:
+      - {text: "Port the clamps to 3V0 of the 1-RX board", cost: "five diodes (sized in the sequencing analysis)"}
+      - {text: "Series resistance", cost: "a resistor per line"}
+      - {text: "Leave it", cost: "the pins stay over their maximum"}
+    recommendation: "Your decision; the sequencing analysis sized the fix."
+    sources: "analysis/34_if_adc/sim/survey.json (logic_in)"
+    bottom:
+      title: "Enables over the converter's maximum"
+      number: "{lg_hiw} V against {lg_lim} V"
+      consequence: "Fix sized on the 1-RX"
+
+  - id: ovdd
+    item: "Converter output supply OVDD"
+    tag: "Converter input"
+    title: "OVDD keeps less than ten percent to its maximum"
+    finding: "OVDD on 3V3D is {ovdd_typ} V typical and {ovdd_w} V at its highest against the recommended {ovdd_lim} V: {ovdd_m} V, inside the range at every corner but under the survey's ten percent."
+    why: "Thin margin on a rail that also drives the clock and the enables over their maximum."
+    result: {typ: ovdd_typ, worst: ovdd_w}
+    limit: {fact: ovdd_lim, type: max, unit: V, kind: "recommended operating range", source: "LTC2292 datasheet, page 4"}
+    margin: {unit: V, tight: 0.36}
+    method: levels
+    options:
+      - {text: "Accept", cost: "no cost: inside the range"}
+      - {text: "OVDD from a lower rail", cost: "a schematic change that the clock and enable items also want"}
+    recommendation: "Accept; read 3V3D at U8 at bring-up."
+    sources: "analysis/34_if_adc/sim/survey.json (rails.ovdd)"
+    bottom:
+      title: "OVDD margin"
+      number: "{ovdd_m} V to {ovdd_lim} V"
+      consequence: "Inside the range; thin"
+
+  - id: u45supply
+    item: "U45 supply"
+    tag: "Part temperatures"
+    title: "U45 supply under ten percent over its minimum"
+    finding: "3V3A at U45 is {va_min} V at its lowest over the ambient and the local temperatures against the recommended {va_rec} V: {va_m} V, {va_mpct} % of the minimum."
+    why: "Below it the amplifier's figures are not specified; the gain-bandwidth at this supply is not on the sheet."
+    result: {typ: va_typ, worst: va_min}
+    limit: {fact: va_rec, type: min, unit: V, kind: "recommended minimum supply", source: "LT6232 datasheet, page 3"}
+    margin: {unit: V, tight: 0.3}
+    method: levels
+    options:
+      - {text: "Accept", cost: "no cost: above the minimum"}
+      - {text: "Measure at bring-up", cost: "a bench reading at the hottest condition"}
+    recommendation: "Accept; read 3V3A at U45 at bring-up."
+    sources: "analysis/34_if_adc/sim/survey.json (u45_supply)"
+    bottom:
+      title: "U45 supply margin"
+      number: "{va_m} V over {va_rec} V"
+      consequence: "Above the minimum; thin"
 
   - id: nyq
     item: "IF band against the Nyquist frequency"
@@ -635,11 +934,20 @@ decisions:
     gate: "Before the firmware freeze"
   - id: headroom
     check: headroom
-    question: "What nearest target range and isolation must the converter handle?"
+    question: "What nearest target must the converter handle (the placeholder is a one square metre target at the nearest range)?"
     options:
-      - {text: "Set the nearest range and at least {isoneed_w} dB of isolation", cost: "the antenna design carries it", consequence: "the converter holds its headroom"}
+      - {text: "Set the nearest range and cross-section", cost: "your decision", consequence: "the headroom is judged against your target, not the placeholder"}
       - {text: "Halve the feedback resistor", cost: "a schematic change", consequence: "{g05_fs} dB more headroom, {g05_nf_w} dB worse noise figure"}
-    recommendation: "Set the range and the isolation"
+    recommendation: "Set the nearest target"
+    gate: "Before the antenna design"
+  - id: isolation
+    check: leak
+    question: "What isolation, or what firmware handling, for the step at each ramp start?"
+    options:
+      - {text: "At least {iso_step} dB of isolation (the step; the steady tone needs {isoneed_wt} dB)", cost: "the antenna design", consequence: "the step stays under full scale; {disc_typ} to {disc_w} samples still spoiled"}
+      - {text: "The firmware discards the first samples", cost: "firmware; SNR and resolution", consequence: "clean samples only with the isolation above"}
+      - {text: "DC blocks a tenth of their value", cost: "a schematic change", consequence: "{dcb10_n} samples spoiled; {dcb10_g} dB at the lowest as-built beat"}
+    recommendation: "Isolation and a discard count together"
     gate: "Before the antenna design"
   - id: range
     check: range
@@ -657,6 +965,31 @@ decisions:
       - {text: "Keep the network", cost: "no cost"}
     recommendation: "Keep for this board"
     gate: "Next schematic revision"
+  - id: overdrive
+    check: overdrive
+    question: "How are the converter's inputs kept under VDD + 0.3 V?"
+    options:
+      - {text: "U45 on the converter's 3V0", cost: "a schematic change", consequence: "the pins cannot exceed the rail; U45's range at that supply to be checked"}
+      - {text: "Series resistance or a clamp", cost: "a schematic change", consequence: "a pole in the anti-alias network"}
+      - {text: "Accept", cost: "no cost", consequence: "an unrated input current under overdrive"}
+    recommendation: "Your choice of rail or clamp"
+    gate: "Next schematic revision"
+  - id: thermal
+    check: thermal
+    question: "Which grade and cooling for U45, U8 and U39?"
+    options:
+      - {text: "Industrial U45 and cooling", cost: "a part change and the plate", consequence: "the parts inside their range"}
+      - {text: "Accept for a lower ambient", cost: "the board's rating", consequence: "no change"}
+    recommendation: "Your choice"
+    gate: "Before the parts order"
+  - id: levels
+    check: clock
+    question: "Port the clock divider and the clamps of the 1-RX board?"
+    options:
+      - {text: "Port both", cost: "a resistor change, one resistor and five diodes", consequence: "the clock and the enables inside the converter's maximum"}
+      - {text: "Leave them out", cost: "no cost", consequence: "the pins stay over their maximum"}
+    recommendation: "Your decision"
+    gate: "Next schematic revision"
 decisions_per: 5
 decisions_sources: "analysis/34_if_adc/sim/*.json; docs/findings.md"
 
@@ -666,7 +999,14 @@ risks:
   - {item: "Output sample rate", check: rate, owner: Firmware, closes: "Raise to the required rate with the new filter"}
   - {item: "IF flatness", check: flat, owner: Firmware, closes: "Equalise in firmware, state the flatness after it; before the firmware freeze"}
   - {item: "Headroom at the converter", check: headroom, owner: You, closes: "Set the nearest target range; before the antenna design"}
-  - {item: "TX leakage at the converter", check: leak, owner: Layout, closes: "Measure the leakage at bring-up and set the antenna isolation"}
+  - {item: "TX leakage step at each ramp start", check: leak, owner: You, closes: "Set the isolation with the step in view; measure the leakage at bring-up"}
+  - {item: "Samples spoiled by the step", check: restart, owner: Firmware, closes: "Decide the discard count with the isolation; before the firmware freeze"}
+  - {item: "Converter inputs under overdrive", check: overdrive, owner: You, closes: "Choose the amplifier rail or an input clamp; with the next schematic revision"}
+  - {item: "U45, U8, U39 above their rated range", check: thermal, owner: You, closes: "Choose the grade and the cooling; before the parts order"}
+  - {item: "Clock high level over the converter's maximum", check: clock, owner: You, closes: "Decide on the clock divider ported from the 1-RX; with the next schematic revision"}
+  - {item: "Enable and shutdown levels over the maximum", check: ctrl, owner: You, closes: "Decide on the clamps ported from the 1-RX; with the next schematic revision"}
+  - {item: "OVDD margin under ten percent", check: ovdd, owner: Layout, closes: "Read 3V3D at U8 at the hottest condition at bring-up"}
+  - {item: "U45 supply margin under ten percent", check: u45supply, owner: Layout, closes: "Read 3V3A at U45 at the hottest condition at bring-up"}
   - {item: "Buck tone amplitude in band", check: buck, owner: Analysis, closes: "The supply-spur analysis gives the amplitude; measure at bring-up"}
   - {item: "Converter sampling switch", check: settle, owner: Layout, closes: "Ask the vendor for the switch resistance, or measure the settling at bring-up"}
   - {item: "Range to set", check: range, owner: You, closes: "Set the range and ramp; before the chirp is fixed"}

@@ -226,6 +226,16 @@ def show(d):
     return "\n".join(L)
 
 
+def _close(a, b):
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_close(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_close(x, y) for x, y in zip(a, b))
+    if isinstance(a, float) or isinstance(b, float):
+        return isinstance(a, (int, float)) and isinstance(b, (int, float)) and math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12)
+    return a == b
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if "--show" in argv:
@@ -236,7 +246,9 @@ def main(argv=None):
         assert abs(v["ratio"] - 1) < 0.10, "restart peak %s: nodal and LTspice differ by %.1f %%" % (bk, 100 * (v["ratio"] - 1))
     text = json.dumps(d, indent=1)
     if "--check" in argv:
-        ok = OUT.exists() and OUT.read_text() == text
+        # numbers compared to a relative 1e-9, not the text: the FFTs of the periodic model differ in the last digits between
+        # numpy builds (the tools image against the host), which is not staleness
+        ok = OUT.exists() and _close(json.loads(OUT.read_text()), json.loads(text))
         print("restart_options: %s" % ("check ok" if ok else "sim/restart_options.json is stale"))
         return 0 if ok else 1
     OUT.write_text(text)

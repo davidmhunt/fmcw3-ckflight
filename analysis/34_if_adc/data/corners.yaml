@@ -352,7 +352,7 @@ factors:
 # from ana-03 and this analysis's own: sim/survey.json headlines, computed by survey.py and tested):
 headlines:
   headroom_10m: "tx_dbm hi + g_front_db hi + g_mixer_core_db hi (inherited) with the IF gain envelope hi at the local temperature (own); rcs_m2 typ, near_range_m lo, antenna_gain_dbi typ"
-  leakage_target_set: "tx_dbm hi + g_front_db hi + g_mixer_core_db hi (inherited), leak_delay_ns hi, the IF envelope hi (own); tx_rx_isolation_db typ"
+  leakage_target_set: "tx_dbm hi + g_front_db hi + g_mixer_core_db hi + leak_delay_ns (searched, lands on hi) (inherited), the IF envelope hi (own); tx_rx_isolation_db typ; the typical at leak_delay_ns typ"
   range_bandlimited: "tx_dbm lo, g_front_db lo, nf_front_db hi, g_mixer_core_db lo, nf_mixer_ssb_db hi (inherited); the IF envelope lo, the IF noise corner, adc_snr_dbc lo (own)"
   nf_100khz: "nf_front_db hi, g_front_db lo, nf_mixer_ssb_db hi, g_mixer_core_db lo (inherited); the IF noise corner and gain envelope lo, adc_snr_dbc lo (own)"
   restart_samples: "tx_dbm hi + g_front_db hi + g_mixer_core_db hi, every leak_delay_ns, tx_rx_isolation_db typ, the as-built chirp (100 us, 10 us gap, PA off in the gap), va_v typ, vdd_v typ"
@@ -363,7 +363,7 @@ headlines:
 # worst phase; the IF chain and converter typical). tests/test_if_adc_survey.py compares this table with the data.
 split:
   headroom_10m_db: {typ: 8.4, worst: -8.0, own_alone: 7.5, inherited_alone: -7.1, inherited_share: 15.5, own_share: 0.9}
-  leakage_target_set_dbfs: {typ: 1.9, worst: 18.5, own_alone: 3.0, inherited_alone: 17.4, inherited_share: 15.5, own_share: 1.1}
+  leakage_target_set_dbfs: {typ: -17.9, worst: 18.5, own_alone: -16.8, inherited_alone: 17.4, inherited_share: 35.3, own_share: 1.1, typ_delay_ns: 1.0, worst_delay_ns: 10.0, case_10ns_typ: 1.9, note: "typical at the table typical delay (1.0 ns); the 10 ns case is a named case; the worst is the search over the delays, landing on 10 ns; the inherited share is 15.5 dB of TX and receive gain and 19.8 dB of delay"}
   range_bandlimited_m: {typ: 940, worst: 310, own_alone: 890, inherited_alone: 330}
   range_as_built_m: {typ: 500, worst: none, own_alone: 500, inherited_alone: none, note: "none: no range from the window's bottom (270 m) reaches 13 dB"}
   nf_100khz_db: {typ: 6.8, worst: 11.7, own_alone: 7.2, inherited_alone: 11.0}

@@ -6,7 +6,11 @@
 # older evaluations of review.yaml where their result is the row's. Every varied factor is a row of data/corners.yaml.
 # Out of the subject by construction: the clock source (Y2, U6 PL133-37, R15 on the clock sheet; jitter: ana-06), the FPGA's
 # timing of the data bus (ana-07) and the mixer's own pull-ups and supply (analysis 33). The levels and pin limits at the
-# converter and the amplifier are in. Flagged rows name the finding that owns them; the deep dives are stage 2.
+# converter and the amplifier are in. Flagged rows name the finding that owns them and the deep dive (an evaluation of
+# review.yaml with its own slides) they lead to. The system-level rows at the end (decimator, output rate, folded floor,
+# range, noise figure, buck tone) evaluate the chain as a whole; their items are named under `also` (the converter, the
+# amplifier) and are not counted twice. The headroom and leakage verdicts rest on two placeholders of the target set (the
+# 40 dB isolation, the 10 m nearest range): conditional on them, said in each row.
 # Deck prose (what, corner) carries no number: the numbers are the rows' references (tools/deckkit.py refuses bare numbers).
 survey: strict
 kicad: kicad
@@ -30,7 +34,7 @@ excluded: []
 rows:
   # ---------------------------------------------------------------- the IF network and amplifier
   - id: mixer_if_nets
-    what: "Mixer IF outputs into the network (both channels): the TX leakage step at the start of every ramp of the as-built chirp, at the placeholder isolation"
+    what: "Mixer IF outputs into the network (both channels): the TX leakage step at the start of every ramp of the as-built chirp; conditional on the placeholder isolation"
     kind: net
     nets: [{net: "/mixer/IF[12][+-]"}]
     method: simulated
@@ -40,10 +44,12 @@ rows:
       worst: {data: "sim/large_signal.json#chirp.as_built typ.tol_high.linear_peak_dbfs"}
       corner: "TX and receive gain at their highest (RF analysis), the typical delay, the restart phase of the largest step; linear level at the pins"
     limit: {value: 0.0, sheet: adi-ltc2293-2292-2291-datasheet, page: 3, type: max, kind: "full scale of the converter"}
+    uncertainty: {data: "sim/survey.json#system.uncertainty.leakage_db"}
     unit: dBFS
     digits: 1
     finding: I9
-    note: "LTspice large-signal: the step passes the 15 kHz high-pass at the passband gain (+31.6 to +32.0 dBFS worst over the three delays, +16.5 dBFS typical); the steady tone of the old evaluation is +18.5 dBFS worst at 3 kHz. Deep dive restart_options.py (the nodal model, within 0.1 % of LTspice): 72.5 dB of isolation keeps it under full scale; the options are in I9 and docs/firmware-requirements.md"
+    deep_dive: restart
+    note: "LTspice large-signal: the step passes the 15 kHz high-pass at the passband gain (+31.3 to +32.0 dBFS worst over the three delays, +16.5 dBFS typical); the steady tone is -17.9 dBFS typical at the table's 1.0 ns delay, +1.9 dBFS at the 10 ns case and +18.5 dBFS worst (the search lands on 10 ns). Deep dive restart (restart_options.py, the nodal model within 0.1 % of LTspice): 72.5 dB of isolation keeps the step under full scale (the steady tone needs 22.1 dB typical, 58.5 dB worst); the options are in I9 and docs/firmware-requirements.md. Uncertainty: the converter's full-scale tolerance in dB (adc_reference)"
 
   - id: if_lc_filter
     what: "IF filter of both channels (series inductors L12 to L15, filter capacitors C13, C36, the zero-ohm input links): flatness over the IF band"
@@ -74,6 +80,7 @@ rows:
     unit: samples
     digits: 0
     finding: I9
+    deep_dive: restart
     note: "restart_options.py: at 72.5 dB the firmware would discard 73 (typical) to 110 (worst) of 200 samples after its FIR; DC blocks a tenth of the value cut it to 8 but cost 19.9 dB at the lowest as-built beat"
 
   - id: if_gain_net
@@ -92,7 +99,7 @@ rows:
     note: "information; decision needed: is there a channel phase-match requirement (2-RX angle of arrival)? 30 draws at 2 MHz; the tied-leg bound is 15.2 deg; gain difference at most 0.40 dB at 2 MHz; 2.5 deg at 1 MHz, 0.7 deg at 100 kHz"
 
   - id: u45_grade
-    what: "IF amplifier U45 (LT6232CGN): its local temperature against its commercial grade"
+    what: "IF amplifier U45 (LT6232CGN): its board-local temperature against its commercial grade (junction estimate {u45_tj} / {u45_tjw} C with its own dissipation)"
     kind: part
     parts: [U45]
     method: calculated
@@ -100,12 +107,13 @@ rows:
     result:
       typ: {data: "sim/survey.json#u45_grade.t_local_typ_c"}
       worst: {data: "sim/survey.json#u45_grade.t_local_worst_c"}
-      corner: "the local temperature of the power analysis at the typical and the worst ambient"
+      corner: "both at the hottest ambient ({t_hot} C): typical power (typ) and the worst power (worst) of the power analysis; board-local, U45's own dissipation not in it"
     limit: {data: "sim/survey.json#u45_grade.rated_max_c", type: max, kind: "the C grade's specified range"}
     unit: C
     digits: 1
     finding: T2
-    note: "local temperature from analysis/31_power/local_temperature.csv as committed (171f1d6; t_local_typ_max_c, t_local_max_c); T7 states U8 and U39 alike. Every U45 figure of this analysis (gain-bandwidth, noise, swing) is the sheet's at 25 C or over 0 to 70 C: the 'worst with the local temperature' case holds U45 at 70 C, so it is not an evaluation at 116 to 142 C"
+    deep_dive: thermal
+    note: "board-local temperature from analysis/31_power/local_temperature.csv as committed (171f1d6; t_local_typ_max_c, t_local_max_c, both at the 70 C ambient: typical and worst power; U45 is not a heat source there, hot = no). Junction estimate: the four amplifiers' quiescent current at 3V3A (3.15 mA typical, 4.2 mA maximum each, lt6232 p3, p4) times theta JA 135 C/W (GN16, p2): +5.7 C typical, +8.0 C worst, 121 / 150 C against TJMAX 150 C (sim/survey.json u45_grade). T7 states U8 and U39 alike. Every U45 figure of this analysis (gain-bandwidth, noise, swing) is the sheet's at 25 C or over 0 to 70 C: the 'worst with the local temperature' case holds U45 at 70 C, so it is not an evaluation at 116 to 142 C"
 
   - id: u45_loop
     what: "Inverting inputs of U45's four sections (the summing nodes of the feedback network): loop phase margin with the converter driver load (vendor LT6232 model)"
@@ -117,10 +125,10 @@ rows:
       typ: {data: "sim/loop_gain.json#corners.typ.phase_margin_deg"}
       worst: {data: "sim/loop_gain.json#worst_phase_margin_deg"}
       corner: "feedback and load capacitors high, feedback resistor low, the lowest amplifier supply, the hottest ambient"
-    limit: {data: "sim/loop_gain.json#rule_deg", type: min, kind: "design guidance (not a limit of the sheet)"}
+    limit: {data: "sim/loop_gain.json#rule_deg", type: min, role: reference, kind: "design guidance (not a limit of the sheet)"}
     unit: deg
     digits: 1
-    note: "loop broken at U45B's IN- (Middlebrook voltage injection); crossover about 49 MHz, gain margin 17.9 dB"
+    note: "loop broken at U45B's IN- by an L-C break (an inductor holds the bias, a capacitor couples the test source; the return ratio, exact at the high-impedance input); crossover about 49 MHz, gain margin 17.9 dB; the 45 deg is common design guidance, so the row is judged against a reference, not a limit"
 
   - id: u45_supply
     what: "U45 supply 3V3A with its decoupling C15 (C32 not fitted)"
@@ -133,10 +141,11 @@ rows:
       typ: {data: "sim/survey.json#rails.va.typ_v"}
       worst: {data: "sim/survey.json#rails.va.min_v"}
       corner: "lowest over the ambient and the local temperatures (power analysis)"
-    limit: {type: band, lo: {data: "sim/survey.json#rails.va.rec_min_v"}, hi: {data: "sim/survey.json#rails.va.rec_max_v"}, kind: "recommended supply"}
+    limit: {data: "sim/survey.json#rails.va.rec_min_v", type: min, kind: "recommended minimum supply (the 12.6 V maximum is far; the margin is a percentage of the 3.0 V minimum)"}
     unit: V
     digits: 3
     finding: I11
+    deep_dive: levels
 
   - id: vcm_nets
     what: "Bias of U45's + inputs: /ADC_VCMB (channel A) and /ADC_VCMA (channel B, the upstream cross), with their capacitors; U45's input common mode"
@@ -183,6 +192,7 @@ rows:
     unit: LSB
     digits: 2
     finding: I6
+    deep_dive: response
 
   - id: adc_pins_overdrive
     what: "Converter input pins behind the network: the pin voltage under overdrive against the absolute maximum on the rail U8 is on (from U39)"
@@ -198,10 +208,11 @@ rows:
     unit: V
     digits: 2
     finding: I12
+    deep_dive: overdrive
     note: "+18 and +32 dBFS tones (P24 is the logic pins' clamp current; I12 the analog inputs); the earlier check used VDD 2.7 V and 3V3A; the clamp current at the assumed 0.6 V knee is 0.18 mA"
 
   - id: adc_headroom
-    what: "Converter U8: headroom below full scale for the nearest target of the targets file"
+    what: "Converter U8: headroom below full scale for the nearest target of the targets file; conditional on the placeholders (a one square metre target at the {hr_range} m nearest range, {ant_gain} dBi antennas)"
     kind: part
     parts: [U8]
     method: calculated
@@ -211,10 +222,12 @@ rows:
       worst: {data: "sim/headroom.json#cases.worst with the local temperature.returns.0.headroom_db"}
       corner: "highest-gain corner with the local temperature; most of the spread is inherited from the RF analysis"
     limit: {value: 0.0, sheet: adi-ltc2292-datasheet, page: 3, type: min, kind: "full scale of the converter"}
+    uncertainty: {data: "sim/survey.json#system.uncertainty.headroom_db"}
     unit: dB
     digits: 1
+    finding: I9
     deep_dive: headroom
-    note: "15.5 of the 16.4 dB spread is inherited (7.5 dB with the RF chain typical and this analysis's worst, -7.1 dB with the RF worst and the IF chain typical); U8's own local temperature, 119 C typical and 154 C worst against its I grade's 85 C, is finding T7. One ambient per case (the IF envelope at the RF high-gain case's 0 C, survey.py one_temperature) moves the worst by 0.04 dB; the headline keeps the stacked case"
+    note: "15.5 of the 16.4 dB spread is inherited (7.5 dB with the RF chain typical and this analysis's worst, -7.1 dB with the RF worst and the IF chain typical); U8's own local temperature, 119 C typical and 154 C worst against its I grade's 85 C, is finding T7. One ambient per case (the IF envelope at the RF high-gain case's 0 C, survey.py one_temperature) moves the worst by 0.04 dB; the headline keeps the stacked case. Uncertainty: the converter's full-scale tolerance (2.9 % at the worst, gain error and the reference's drift to U8's local temperature) is 0.25 dB on every dBFS figure"
 
   # ---------------------------------------------------------------- supplies, reference and straps
   - id: adc_vdd
@@ -278,6 +291,7 @@ rows:
     unit: V
     digits: 3
     finding: I13
+    deep_dive: levels
     note: "flagged by the 10 % rule (0.23 V under the 3.6 V maximum); inside the recommended range at every corner"
 
   - id: adc_reference
@@ -293,7 +307,7 @@ rows:
       corner: "the sheet's gain error with the internal reference's drift to U8's worst local temperature"
     unit: "%"
     digits: 2
-    note: "information: 0.25 dB at the worst, an uncertainty of every dBFS figure (not yet in the headroom); 0.1 + 2.2 uF across, 1 uF to ground"
+    note: "information: 0.25 dB at the worst, the uncertainty of every dBFS figure (the uncertainty of the headroom and leakage rows, sim/survey.json system.uncertainty); 0.1 + 2.2 uF across, 1 uF to ground"
 
   - id: adc_sense
     what: "SENSE straps R93, R20 (zero ohm to VDD): internal reference, the widest input range"
@@ -340,6 +354,7 @@ rows:
     unit: V
     digits: 3
     finding: N4
+    deep_dive: levels
 
   - id: adc_ctrl
     what: "Output enables and shutdowns OE1, OE2, SHDN1, SHDN2 from the FPGA (LVCMOS33 at VCCO, the digital rail): the high level against the absolute maximum"
@@ -355,6 +370,7 @@ rows:
     unit: V
     digits: 3
     finding: N5
+    deep_dive: levels
 
   - id: adc_data_out
     what: "Multiplexed data bus D0 to D11 into the FPGA (OVDD and VCCO on one rail): the output high against the FPGA's input maximum (timing belongs to the FPGA analysis)"
@@ -397,3 +413,95 @@ rows:
       corner: "the high assumed pad capacitance on the mixer-output node"
     unit: Hz
     note: "information: 5 pF on 35.9 ohm, a pole at 0.9 GHz, 400 times the IF band edge"
+
+  # ---------------------------------------------------------------- system-level rows (the chain as a whole)
+  - id: sys_decimator
+    what: "The decimator in the FPGA behind U8 (the as-built FIR): stop-band rejection over its image bands against the alias requirement"
+    kind: interface
+    also: {parts: [U8]}
+    method: calculated
+    evaluation: alias
+    result:
+      typ: {data: "sim/survey.json#system.decimator.stop_rejection_db"}
+      worst: {data: "sim/survey.json#system.decimator.stop_rejection_db"}
+      corner: "the coefficients and the decimation ratio alone: one number for every case"
+    limit: {data: "sim/survey.json#system.decimator.limit_db", type: min, kind: "the requirement at the required rate, no credit for the analog roll-off"}
+    unit: dB
+    digits: 1
+    finding: I1
+    deep_dive: alias
+
+  - id: sys_rate
+    what: "Output sample rate of the decimated stream against the requirement"
+    kind: interface
+    also: {parts: [U8]}
+    method: calculated
+    evaluation: alias
+    result:
+      typ: {data: "sim/survey.json#system.rate.as_built_hz"}
+      worst: {data: "sim/survey.json#system.rate.as_built_hz"}
+      corner: "the firmware's decimation by twenty of the 40 MSPS clock"
+    limit: {data: "sim/survey.json#system.rate.required_hz", type: min, kind: "the requirement"}
+    unit: Hz
+    finding: N3
+    deep_dive: alias
+
+  - id: sys_floor
+    what: "Folded noise floor of the as-built decimator above a band-limited one at the same rate"
+    kind: interface
+    also: {parts: [U8]}
+    method: calculated
+    evaluation: noise
+    result:
+      typ: {data: "sim/survey.json#system.floor.excess_typ_db"}
+      worst: {data: "sim/survey.json#system.floor.excess_worst_db"}
+      corner: "worst with the local temperature (the mixer chain's noise is the larger there, so the excess is the smaller)"
+    limit: {data: "sim/survey.json#system.floor.allowance_db", type: max, kind: "the allowance of added noise (the user's)"}
+    unit: dB
+    digits: 1
+    finding: I1
+    deep_dive: noise
+
+  - id: sys_nf
+    what: "Receive noise figure at 100 kHz, antenna port to the decimated output (both sidebands)"
+    kind: interface
+    also: {parts: [U45]}
+    method: calculated
+    evaluation: noise
+    result:
+      typ: {data: "sim/survey.json#system.nf.typ_db"}
+      worst: {data: "sim/survey.json#system.nf.worst_db"}
+      corner: "the RF chain's worst front end and mixer, the lowest-gain IF corner's own noise, the converter's minimum SNR, the local temperature"
+    uncertainty: {data: "sim/survey.json#system.nf.uncertainty_db"}
+    unit: dB
+    digits: 1
+    finding: I3
+    deep_dive: noise
+    note: "information (no noise figure requirement); uncertainty about 1 dB (the IF stage's second method is that far under LTspice)"
+
+  - id: sys_range
+    what: "Range for the required chirp with the band-limited decimator; conditional on the placeholders (antennas, cross-section, detection SNR) and with no range requirement set"
+    kind: interface
+    also: {parts: [U45]}
+    method: calculated
+    evaluation: range
+    result:
+      typ: {data: "sim/survey.json#system.range.typ_m"}
+      worst: {data: "sim/survey.json#system.range.worst_m"}
+      corner: "the RF chain's lowest TX and worst noise figure, the IF chain's lowest-gain corner, the local temperature"
+    uncertainty: {data: "sim/survey.json#system.range.uncertainty_m"}
+    status: Decision needed
+    unit: m
+    digits: 0
+    finding: I10
+    deep_dive: range
+    note: "decision needed: the range requirement is open (placeholder 1500 m). Uncertainty: the noise figure's 1 dB, R^4: 5.9 % of the worst range"
+
+  - id: sys_buck
+    what: "Switching tone of the 5 V buck in the output band: its landing is calculated (inside the band at both rates); its amplitude at the converter is not evaluated here"
+    kind: interface
+    also: {parts: [U8]}
+    method: not evaluated
+    reason: "the amplitude at the converter is the supply-noise analysis's (analysis 35); this analysis places the tone only (sim/survey.json system.buck, decimator.json tones)"
+    finding: I8
+    deep_dive: alias

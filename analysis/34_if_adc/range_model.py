@@ -288,7 +288,9 @@ def main(argv=None):
         own = ifwhatif.TargetNames(OWN_INPUTS)
         ifwhatif.check_names(a.set, own, "range_model")
         over = {k: float(v) for k, _, v in (it.partition("=") for it in a.set) if k in OWN_INPUTS}
-        ifwhatif.compare(a.set, show(json.loads(OUT.read_text())), show(derive(over)))
+        d = derive(over)
+        ifwhatif.keep("range.json", d)
+        ifwhatif.compare(a.set, show(json.loads(OUT.read_text())), show(d))
         return 0
     d = derive()
     text = json.dumps(d, indent=1) + "\n"

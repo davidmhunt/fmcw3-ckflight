@@ -343,7 +343,9 @@ def main(argv=None):
         return 0
     if a.set:
         ifwhatif.check_names(a.set, ifwhatif.TargetNames(), "decimator")
-        ifwhatif.compare(a.set, show(json.loads(OUT.read_text())), show(rounded(derive())))
+        d = rounded(derive())
+        ifwhatif.keep("decimator.json", d)
+        ifwhatif.compare(a.set, show(json.loads(OUT.read_text())), show(d))
         return 0
     d = rounded(derive())
     text = json.dumps(d, indent=1) + "\n"

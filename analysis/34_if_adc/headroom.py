@@ -48,6 +48,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
 import whatif  # noqa: E402
 whatif.early(__doc__)           # --help, and the relaunch with the --set overrides (a part value is read at import)
+import ifwhatif  # noqa: E402
 import adc_numbers as AN  # noqa: E402
 import if_model as M  # noqa: E402
 import noise as N  # noqa: E402
@@ -269,6 +270,7 @@ def main(argv=None):
     over = parse_set(a.set)
     d = derive(over)
     if a.set:
+        ifwhatif.keep("headroom.json", d)
         old, new = show(json.loads(OUT.read_text())).splitlines(), show(d).splitlines()
         print("what if %s (committed data untouched)" % ", ".join(a.set))
         print("\n".join(new))

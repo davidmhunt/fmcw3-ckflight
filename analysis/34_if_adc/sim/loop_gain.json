@@ -43,6 +43,6 @@
   }
  },
  "worst_phase_margin_deg": 83.75808799419204,
- "ltspice_runs": 3,
- "cache_hits": 0
+ "ltspice_runs": 0,
+ "cache_hits": 3
 }

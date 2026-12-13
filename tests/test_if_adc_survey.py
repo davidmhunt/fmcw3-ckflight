@@ -390,6 +390,45 @@ def test_worst_steady_leakage_18p5_dbfs_by_hand():
     assert round(got, 1) == 18.5
 
 
+def test_typical_steady_leakage_at_the_corner_tables_delay_by_hand():
+    # the controller's record: the typical row is at the corner table's typical delay (ana-03's 1.0 ns: 0.3 kHz on the target
+    # set's slope); TX typical - the 40 dB placeholder + the receive gain typical, through the hand model's nominal gain; 0.1 dB
+    s, core = cascade()
+    t = yaml.safe_load((ROOT / "analysis/targets/default.yaml").read_text())
+    ho = json.loads((ROOT / "analysis/33_rf_chain/overload.json").read_text())["handover"]
+    corners = yaml.safe_load((A / "data" / "corners.yaml").read_text())
+    assert ho["delay_ns"]["typ"] == corners["factors"]["leak_delay_ns"]["typ"]
+    fb = ho["delay_ns"]["typ"] * 1e-9 * _target("chirp_bandwidth_hz") / _target("chirp_duration_s")
+    p = s["tx_typ_5p8_dbm"] - t["performance"]["tx_rx_isolation_db"]["value"] + s["rx1_gain_typ_5p8_db"] + core["typ"]["g_core_db"]
+    hand = dbfs(p, hand_gain(fb, hand_values()))
+    lk = J("survey.json")["headlines"]["leakage_target_set"]
+    assert lk["typ_delay_ns"] == ho["delay_ns"]["typ"]
+    assert lk["typ_dbfs"] == pytest.approx(hand, abs=0.1)
+    assert round(lk["typ_dbfs"], 1) == -17.9
+    assert lk["worst_delay_ns"] == ho["delay_ns"]["max"]
+
+
+def test_u45_junction_by_hand_from_the_sheet():
+    # four amplifiers at the sheet's supply current (3.15 mA typical p3, 4.2 mA over temperature p4) at 3V3A typical / highest,
+    # through theta JA 135 C/W (GN16, p2), on the board-local temperature of the power analysis
+    g = J("survey.json")["u45_grade"]
+    va = J("survey.json")["rails"]["va"]
+    rise_t = 4 * 3.15e-3 * va["typ_v"] * 135.0
+    rise_w = 4 * 4.2e-3 * va["max_v"] * 135.0
+    assert g["rise_typ_c"] == pytest.approx(rise_t, rel=1e-6)
+    assert g["rise_worst_c"] == pytest.approx(rise_w, rel=1e-6)
+    loc = {r["refdes"]: r for r in csv.DictReader(open(ROOT / "analysis/31_power/local_temperature.csv"))}["U45"]
+    assert g["tj_worst_c"] == pytest.approx(float(loc["t_local_max_c"]) + rise_w, abs=0.1)
+    assert g["tj_worst_c"] >= g["tj_max_c"] - 0.5     # at the sheet's TJMAX: the reason it is a finding (T2, T7)
+
+
+def test_u45_supply_margin_as_a_percentage_of_its_minimum():
+    u = J("survey.json")["u45_supply"]
+    assert u["rec_min_v"] == 3.0                         # LT6232 p3
+    assert u["margin_pct_of_min"] == pytest.approx(100 * (u["min_v"] - 3.0) / 3.0)
+    assert 0 < u["margin_pct_of_min"] < 10               # Marginal under the survey's ten percent
+
+
 def test_restart_step_by_a_first_order_high_pass():
     # a step of height A through a first-order high-pass of corner f_c at passband gain G: G A exp(-t / tau); the samples until it
     # falls below 1 LSB, N = 2 MSPS * tau * ln(G A / LSB). f_c and G from the hand model; A is the typical leakage (ana-03's

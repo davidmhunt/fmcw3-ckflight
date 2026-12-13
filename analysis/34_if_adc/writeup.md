@@ -42,45 +42,53 @@ inherited from it. The worst noise figure with the lowest-gain corner's own IF n
 
 This report checks the receive path of the 2-RX board (`kicad/`) from the mixer output to the decimated samples: the IF
 response, the noise of the IF amplifier and the converter against the mixer's, what aliases into the output band, the
-headroom at the converter, and the range the thermal floor allows for the required chirp. Every check gives its typical
-value and its worst case over tolerance, supply and the ambient of {{fact:t_cold}} to {{fact:t_hot}} C, and is judged at the
-worst case. The converter's amplifier U45 is rated to the ambient maximum, so it is clamped there; the passives of the
-network take their own local temperature, clamped at their ratings, in the gain rows of the third case. The 1-RX board is shelved and is not covered. Nothing under `kicad/` was changed: a change a
-check wants is a row of `docs/findings.md` with its options, and the choice is yours.
+headroom at the converter, the range the thermal floor allows for the required chirp, and every part, rail and pin level of
+the survey. Every check gives its typical value and its worst case over tolerance, supply and the ambient of
+{{fact:t_cold}} to {{fact:t_hot}} C, and is judged at the worst case. The passives of the network take their own local
+temperature, clamped at their ratings, in the third case. U45's figures are its sheet's inside its 0 to 70 C grade: the
+third case holds them at 70 C, and U45's own temperature, far above that, is the thermal item below, not a corner. The 1-RX
+board is shelved and is not covered. Nothing under `kicad/` was changed: a change a check wants is a row of
+`docs/findings.md` with its options, and the choice is yours.
 
-**The answer.** The analog chain does what its parts say; the as-built decimator and the output rate do not meet the
-requirements, and three quantities rest on a number only you can set.
+**The answer.** The survey's {{fact:survey_rows}} rows give {{fact:survey_gap}} Gap and {{fact:survey_marginal}} Marginal
+(the bottom line of the deck has one item per row, in the same count). The decimator, the output rate and the folded floor
+miss the requirements; the leakage step at each ramp start, the near-target headroom, the overdrive of the converter's
+inputs and the clock and enable levels exceed the converter's limits; U45, U8 and U39 run above their grades. The headroom
+and leakage verdicts are conditional on two placeholders of the target set (the {{fact:iso_ph}} dB isolation and a one
+square metre target at {{fact:hr_range}} m); the range rests on three more and on a range requirement that is not set.
 
-- **Decimator (REQ-10).** The firmware's {{fact:asb_taps}}-tap filter (decimate {{fact:asb_dec}}) rejects {{fact:asb_rej}} dB
-  over its image bands where {{fact:need_nc}} dB is needed at {{fact:fs_req}} MSPS ({{fact:need_cr_typ}} dB typical and
-  {{fact:need_cr_w}} dB worst with credit for the analog roll-off). Its integrated floor is {{fact:excess_typ}} dB (typical) to
-  {{fact:excess_w}} dB (worst) above a band-limited decimator at the same rate. A {{fact:cand_taps}}-tap low-pass gives
-  {{fact:cand_rej}} dB with {{fact:cand_ripple}} dB ripple. The firmware repository's own `fir20.coe` is not usable at the
-  required rate (passband ripple {{fact:fir20_ripple}} dB). Gap.
-- **Output rate (REQ-03).** {{fact:fs_asb}} MSPS as built, {{fact:fs_req}} required; the as-built Nyquist frequency is
-  {{fact:nyq_asb}} MHz, under the {{fact:ifmax}} MHz IF band. Gap.
-- **IF flatness (REQ-02).** The gain is {{fact:g100_typ}} dB at 100 kHz ({{fact:g100_lo}} to {{fact:g100_hi}} over the corners),
-  {{fact:gmax_typ}} dB at {{fact:ifmax}} MHz: {{fact:ro_typ}} dB down. The spread over the band is {{fact:flat_typ}} dB typical
-  and {{fact:flat_lo}} dB at the low corner ({{fact:flat_lo_wt}} dB with the local temperature) against {{fact:flat_lim}} dB peak to peak. Gap; the shape can be equalised in
-  firmware, the corner spread cannot.
-- **Headroom.** Full scale is reached by {{fact:fs_typ}} dBm at the antenna port typical and {{fact:fs_w}} dBm at the
-  highest-gain corner. A one square metre target at {{fact:hr_range}} m has {{fact:hr10_typ}} dB of headroom typical and
-  {{fact:hr10_w}} dB at the worst case ({{fact:hr10_wt}} dB with the local temperature). The TX leakage at {{fact:iso_ph}} dB of
-  isolation (a placeholder) is {{fact:leak_typ}} dBFS typical and {{fact:leak_w}} dBFS worst ({{fact:leak_wt}} dBFS with the local
-  temperature): full scale needs {{fact:isoneed_typ}} to {{fact:isoneed_w}} dB ({{fact:isoneed_wt}} dB with the local temperature).
-  Both are Gap.
-- **Noise.** The receive noise figure at 100 kHz is {{fact:nf100_typ}} dB typical, {{fact:nf100_w}} dB worst (the mixer chain
-  alone {{fact:nfc_typ}} and {{fact:nfc_w}} dB); the IF stage and converter add {{fact:nfadd_typ}} dB typical. The uncertainty
-  is about one decibel (the IF stage is that far under LTspice in the second method). The band-limited floor is
-  {{fact:fl_b5_typ}} dBFS typical and {{fact:fl_b5_wt}} dBFS worst at the required rate, integrated over the band.
-- **Range.** With the required chirp ({{fact:bw_mhz}} MHz in {{fact:ramp_ms}} ms), antennas of {{fact:ant_gain}} dBi and a
-  {{fact:rcs}} square metre target the band-limited decimator allows {{fact:rg_b5_typ}} m typical and {{fact:rg_b5_wt}} m worst;
-  the as-built decimator is cut at {{fact:rg_asb_typ}} m by its band top. The range requirement is open: the placeholder is
-  {{fact:rg_lim}} m, which at this ramp has a beat above the alias limit (it needs {{fact:ramp_min}} ms).
-- **Open.** The buck tone at {{fact:buck_lo}} to {{fact:buck_hi}} MHz is in the output band at both rates and no decimator
-  removes it; its amplitude is the supply-spur analysis's. The converter's sampling switch resistance is on no sheet: the
-  settling residual is {{fact:settle_keep}} to {{fact:settle_reset}} LSB at {{fact:ron_nom}} ohm and {{fact:settle_r200}} LSB at
-  {{fact:ron_high}} ohm.
+- **Decimator (REQ-10, I1).** The firmware's {{fact:asb_taps}}-tap filter (decimate {{fact:asb_dec}}) rejects
+  {{fact:asb_rej}} dB over its image bands where {{fact:need_nc}} dB is needed at {{fact:fs_req}} MSPS. Its integrated floor
+  is {{fact:excess_typ}} dB (typical) to {{fact:excess_wt}} dB (worst) above a band-limited decimator at the same rate. A
+  {{fact:cand_taps}}-tap low-pass gives {{fact:cand_rej}} dB with {{fact:cand_ripple}} dB ripple. Gap.
+- **Output rate (REQ-03, N3).** {{fact:fs_asb}} MSPS as built, {{fact:fs_req}} required. Gap.
+- **IF flatness (REQ-02).** The spread over the band is {{fact:flat_typ}} dB typical and {{fact:flat_lo}} dB at the low
+  corner against {{fact:flat_lim}} dB peak to peak. Gap; the shape can be equalised in firmware, the corner spread cannot.
+- **Ramp-start step (I9).** At the {{fact:iso_ph}} dB placeholder the TX leakage restarts each ramp with a step that passes
+  the high-pass at full gain: {{fact:sv_restart_typ_dbfs}} dBFS typical, {{fact:sv_restart_dbfs}} dBFS worst, and only
+  {{fact:sv_restart_typ}} of {{fact:sv_restart_n}} samples of a ramp are clean typical (none at the worst). The step needs
+  {{fact:iso_step}} dB of isolation to stay under full scale; the firmware would still discard {{fact:disc_typ}} to
+  {{fact:disc_w}} samples. The steady tone is the smaller case: {{fact:leak_typ}} dBFS at the corner table's typical delay of
+  {{fact:leak_dly_typ}} ns, {{fact:leak10_typ}} dBFS at the {{fact:leak_dly_w}} ns case and {{fact:leak_wt}} dBFS worst (the
+  search lands on {{fact:leak_dly_w}} ns), needing {{fact:isoneed_typ}} to {{fact:isoneed_wt}} dB. Two Gaps.
+- **Headroom (I9).** A one square metre target at {{fact:hr_range}} m has {{fact:hr10_typ}} dB of headroom typical and
+  {{fact:hr10_wt}} dB at the worst case ({{fact:fs_unc}} dB of uncertainty from the converter's full-scale tolerance). Gap,
+  conditional on the placeholders.
+- **Converter inputs (I12, N4, N5, I13).** Under overdrive U45 drives the analog inputs to {{fact:od_pin}} V against
+  {{fact:od_lim}} V (VDD + 0.3 V on 3V0 at its lowest). The clock and the enables, driven at 3V3D, are {{fact:lg_m}} V
+  over the same limit at the steady worst. OVDD keeps {{fact:ovdd_m}} V to its maximum (Marginal). Three Gaps and a Marginal.
+- **Temperatures (T2, T7).** U45 sits at a board-local {{fact:u45_tl}} C typical and {{fact:u45_tlw}} C worst against its
+  {{fact:u45_rate}} C grade; with its own dissipation the junction is about {{fact:u45_tj}} to {{fact:u45_tjw}} C. U8 reaches
+  {{fact:u8_tlw}} C and U39 {{fact:u39_tlw}} C at the worst. U45's supply keeps {{fact:va_m}} V over its minimum (Marginal).
+  A Gap and a Marginal.
+- **Settling (I6).** At an assumed {{fact:ron_high}} ohm sampling switch the residual is {{fact:settle_r200}} LSB against
+  {{fact:settle_lim}} LSB. Gap, resting on the assumption.
+- **Noise (I3).** The receive noise figure at 100 kHz is {{fact:nf100_typ}} dB typical and {{fact:nf100_wt}} dB worst (the
+  mixer chain alone {{fact:nfc_typ}} and {{fact:nfc_wt}} dB); about one decibel of uncertainty. Information.
+- **Range (I10).** With the placeholders the band-limited decimator allows {{fact:rg_b5_typ}} m typical and
+  {{fact:rg_b5_wt}} m worst (plus or minus {{fact:rg_unc}} m); no range requirement is set. Decision needed.
+- **Open.** The buck tone at {{fact:buck_lo}} to {{fact:buck_hi}} MHz is in the output band at both rates (I8); its amplitude
+  is the supply-spur analysis's. Not checked yet.
 
 The as-built decimator's stop-band rejection is a property of the firmware's coefficients and its decimation ratio alone, so it is the
 same in all three cases (no temperature enters it).
@@ -109,7 +117,7 @@ No anchor is a measurement of this board; the bring-up list names the readings t
 The two right-hand columns put each passive of the network at its own local temperature (the hot end clamped at the part's rated
 maximum, as the power analysis's temperature audit gives it) with its temperature coefficient on top of the tolerance; at
 100 kHz the gain spans {{fact:g100_wtlo}} to {{fact:g100_wthi}} dB against {{fact:g100_lo}} to {{fact:g100_hi}} dB at the ambient ends.
-The amplifier is the 0 to 70 C grade and is clamped at the ambient maximum. The headroom, noise and range rows of the third case use these corners as well: the highest-gain curve
+The amplifier's figures are its sheet's inside its 0 to 70 C grade (held at 70 C here; its own temperature is the thermal item). The headroom, noise and range rows of the third case use these corners as well: the highest-gain curve
 for the full-scale level and the mixer's noise at the pins, the lowest-gain curve for the ADC's noise referred to the mixer output, and the
 lowest-gain curve for the lower edge of the range window. The analytic shift of each corner against its ambient-end value is added to the
 simulated corner curves. The IF stage's own noise density is the simulated worst corner's in both worst cases (its passives' thermal noise at

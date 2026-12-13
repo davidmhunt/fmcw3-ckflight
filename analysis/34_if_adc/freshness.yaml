@@ -14,6 +14,9 @@ data:
   - sim/if_chain.json
   - sim/if_chain.net
   - sim/if_chain.asc
+  - sim/if_settle.cir
+  - sim/if_settle.asc
+  - sim/settle_sw.asy
   - sim/noise.json
   - sim/decimator.json
   - sim/range.json
@@ -28,6 +31,7 @@ inputs:
   - restart_options.py
   - large_signal.py
   - survey.py
+  - ../../tools/whatif.py
   - data/corners.yaml
   - adc_numbers.py
   - if_model.py

@@ -96,6 +96,27 @@
    "page": 3,
    "what": "LT6232C specified 0 to 70 C (if_model.LT_T_RATED)"
   },
+  "lt_is_a": {
+   "value": [
+    0.00315,
+    0.0042
+   ],
+   "sheet": "adi-lt6232-datasheet",
+   "page": 3,
+   "what": "supply current per amplifier 3.15 mA typical (25 C, p3), 4.2 mA maximum over 0 to 70 C (p4)"
+  },
+  "lt_theta_ja": {
+   "value": 135.0,
+   "sheet": "adi-lt6232-datasheet",
+   "page": 2,
+   "what": "GN16 package (16-lead narrow SSOP): theta JA 135 C/W, TJMAX 150 C"
+  },
+  "lt_tj_max_c": {
+   "value": 150.0,
+   "sheet": "adi-lt6232-datasheet",
+   "page": 2,
+   "what": "GN16 package: TJMAX 150 C (absolute maximum)"
+  },
   "lp_vout_tol": {
    "value": 0.03,
    "sheet": "ti-lp5907-datasheet",
@@ -220,7 +241,16 @@
   "t_local_typ_c": 115.6,
   "t_local_worst_c": 142.0,
   "rated_max_c": 70.0,
-  "t_ambient_max_c": 70.0
+  "t_ambient_max_c": 70.0,
+  "local_is": "board-local (analysis/31_power/local_temperature.csv, hot = no: U45's own dissipation not in it)",
+  "p_typ_w": 0.0419958,
+  "p_worst_w": 0.059387999999999996,
+  "theta_ja_c_per_w": 135.0,
+  "rise_typ_c": 5.669433,
+  "rise_worst_c": 8.01738,
+  "tj_typ_c": 121.26943299999999,
+  "tj_worst_c": 150.01738,
+  "tj_max_c": 150.0
  },
  "u8_grade": {
   "t_local_typ_c": 119.3,
@@ -238,9 +268,15 @@
   "pole_worst_hz": 887550376.1877396
  },
  "settle_limit_lsb": 0.5,
+ "u45_supply": {
+  "min_v": 3.142,
+  "rec_min_v": 3.0,
+  "margin_v": 0.1419999999999999,
+  "margin_pct_of_min": 4.73333333333333
+ },
  "restart": {
-  "samples_per_ramp": 201,
-  "usable_typ": 5,
+  "samples_per_ramp": 200,
+  "usable_typ": 4,
   "usable_worst": 0,
   "discarded_by_firmware": 0
  },
@@ -274,15 +310,25 @@
    "inherited_alone_db": -7.051032366865023
   },
   "leakage_target_set": {
-   "typ_dbfs": 1.938220393558261,
+   "typ_dbfs": -17.906737765627494,
    "worst_dbfs": 18.521367953545536,
-   "spread_db": 16.583147559987275,
-   "inherited_db": 15.489199999999997,
+   "spread_db": 36.42810571917303,
+   "inherited_db": 35.334158159185755,
    "own_db": 1.0939475599872779,
-   "inherited": "TX power and the receive gain",
+   "inherited_tx_gain_db": 15.489199999999997,
+   "inherited_delay_db": 19.844958159185758,
+   "typ_delay_ns": 1.0,
+   "worst_delay_ns": 10.0069,
+   "worst_delay_end": "max",
+   "case_10ns_typ_dbfs": 1.938220393558261,
+   "case_10ns_delay_ns": 10.0069,
+   "isolation_full_scale_typ_db": 22.093262234372506,
+   "isolation_full_scale_10ns_typ_db": 41.93822039355826,
+   "isolation_full_scale_worst_db": 58.521367953545536,
+   "inherited": "TX power, the receive gain and the leakage delay (ana-03)",
    "own": "IF gain corner at the beat",
-   "own_alone_dbfs": 3.032167953545539,
-   "inherited_alone_dbfs": 17.427420393558258
+   "own_alone_dbfs": -16.812790205640216,
+   "inherited_alone_dbfs": 17.42742039355826
   },
   "range_bandlimited": {
    "typ_m": 935.8199976074866,
@@ -367,6 +413,43 @@
   "crossover_typ_hz": 48638579.59416321,
   "gain_margin_typ_db": 17.895644247964274,
   "rule_deg": 45.0
+ },
+ "system": {
+  "decimator": {
+   "stop_rejection_db": -3.2129735,
+   "limit_db": 17.586725
+  },
+  "rate": {
+   "as_built_hz": 2000000.0,
+   "required_hz": 5000000
+  },
+  "floor": {
+   "excess_typ_db": 21.57191785909125,
+   "excess_worst_db": 16.86121821241307,
+   "allowance_db": 0.5
+  },
+  "nf": {
+   "typ_db": 6.774824381107307,
+   "worst_db": 11.725190678216158,
+   "uncertainty_db": 1.0
+  },
+  "range": {
+   "typ_m": 935.8199976074866,
+   "worst_m": 311.5823988374255,
+   "placeholder_m": 1500,
+   "uncertainty_m": 18.462417830793225,
+   "uncertainty_basis": "the noise figure's 1 dB anchor uncertainty, R^4: 10^(1/40) - 1 = 5.9 % of the worst range"
+  },
+  "buck": {
+   "fsw_min_hz": 950000.0,
+   "fsw_max_hz": 1250000.0,
+   "if_max_hz": 2000000
+  },
+  "uncertainty": {
+   "headroom_db": 0.24718475668151957,
+   "leakage_db": 0.24718475668151957,
+   "basis": "the converter's full-scale tolerance at the worst (gain error 2.5 %FS and the internal reference's drift to U8's local temperature, reference row): every level against full scale moves by it"
+  }
  },
  "match": {
   "phase_2mhz_std_deg": 1.981746491399777,

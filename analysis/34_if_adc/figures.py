@@ -187,12 +187,17 @@ def facts():
         R.V(f"hr{rr}_wt", hd, ("cases", WT, "returns", i, "headroom_db"))
     R.V("fs_wt", hd, ("cases", WT, "p_full_scale_dbm", "151953"))
     R.V("leak_wt", hd, ("cases", WT, "leakage", "target_set max", "level_dbfs"))
-    R.V("isoneed_wt", hd, ("cases", WT, "leakage", "target_set max", "isolation_for_full_scale_db"), "{:.0f}")
+    R.V("isoneed_wt", hd, ("cases", WT, "leakage", "target_set max", "isolation_for_full_scale_db"), "{:.1f}")
     R.V("hr_range", hd, ("cases", "typical", "returns", 0, "range_m"), "{:.0f}")
-    R.V("leak_typ", hd, ("cases", "typical", "leakage", "target_set max", "level_dbfs"))
+    # the leakage (the audit's independent check, gap 7): the typical row at the corner table's typical delay (1.0 ns, the
+    # "target_set typ" beat), the 10 ns case at the typical figures named apart, the worst the search over the delays
+    # (survey.py headlines.leakage_target_set names the delay it lands on)
+    R.V("leak_typ", hd, ("cases", "typical", "leakage", "target_set typ", "level_dbfs"))
+    R.V("leak10_typ", hd, ("cases", "typical", "leakage", "target_set max", "level_dbfs"))
     R.V("leak_w", hd, ("cases", W, "leakage", "target_set max", "level_dbfs"))
-    R.V("isoneed_typ", hd, ("cases", "typical", "leakage", "target_set max", "isolation_for_full_scale_db"), "{:.0f}")
-    R.V("isoneed_w", hd, ("cases", W, "leakage", "target_set max", "isolation_for_full_scale_db"), "{:.0f}")
+    R.V("isoneed_typ", hd, ("cases", "typical", "leakage", "target_set typ", "isolation_for_full_scale_db"), "{:.1f}")
+    R.V("isoneed10_typ", hd, ("cases", "typical", "leakage", "target_set max", "isolation_for_full_scale_db"), "{:.1f}")
+    R.V("isoneed_w", hd, ("cases", W, "leakage", "target_set max", "isolation_for_full_scale_db"), "{:.1f}")
     R.V("leakb_typ", hd, ("cases", "typical", "leakage", "as_built typ", "level_dbfs"), "{:.0f}")
     R.V("leakb_w", hd, ("cases", W, "leakage", "as_built max", "level_dbfs"), "{:.0f}")
     R.V("iso_ph", hd, ("inputs", "isolation_db"), "{:.0f}")
@@ -475,7 +480,7 @@ def diagrams():
         ("Calculation", ["Sum of powers at V200, one-sided; noise figure = both sidebands counted as in the RF chain analysis",
                          "Floor at the ADC output = noise through the analog gain, the ADC's flat noise, then the decimator's fold",
                          "Fold factor from the coefficient file: images of the noise over a band-limited decimator"]),
-        ("Values used", [f"Noise figure {F['nf100_typ']} dB typical, {F['nf100_w']} worst at 100 kHz; mixer chain alone {F['nfc_typ']} / {F['nfc_w']} dB",
+        ("Values used", [f"Noise figure {F['nf100_typ']} dB typical, {F['nf100_wt']} worst at 100 kHz; mixer chain alone {F['nfc_typ']} / {F['nfc_wt']} dB",
                          f"Floor {F['fl_asb_typ']} dBFS as built, {F['fl_b5_typ']} dBFS band-limited at {F['fs_req']} MSPS (typical)",
                          f"Fold factor {F['fold100']} dB at 100 kHz, {F['fold900']} dB at 900 kHz"])])
     block_diagram(BUILD / "m_calc_range.png", [
@@ -506,8 +511,8 @@ def diagrams():
                          "Return and leakage levels through the same gain, in dB below full scale",
                          "Isolation for full scale = TX power less the leakage the converter can take"]),
         ("Values used", [f"Full scale at the antenna port {F['fs_typ']} dBm typical, {F['fs_w']} dBm worst",
-                         f"Headroom at {F['hr_range']} m {F['hr10_typ']} dB typical, {F['hr10_w']} dB worst",
-                         f"Leakage {F['leak_typ']} / {F['leak_w']} dBFS; isolation for full scale {F['isoneed_typ']} / {F['isoneed_w']} dB"])])
+                         f"Headroom at {F['hr_range']} m {F['hr10_typ']} dB typical, {F['hr10_wt']} dB worst",
+                         f"Steady leakage {F['leak_typ']} dBFS typical (1 ns), {F['leak_wt']} dBFS worst (10 ns); isolation for full scale {F['isoneed_typ']} / {F['isoneed_wt']} dB"])])
     block_diagram(BUILD / "m_calc_options.png", [
         ("Inputs", ["The same nodal model with its own noise solve (pull-up, input, feedback and series resistors; amplifier voltage and current noise)",
                     f"Amplifier noise from the datasheet ({F['lt6232_sheet']}): {F['en_typ']} nV per root hertz typical"]),
@@ -580,11 +585,95 @@ def tables():
 
 
 # --------------------------------------------------------------------------------------------- the deck
-CHECK_MARKS = {"net": ["flat"], "amp": ["imp", "nf"], "adc": ["cm", "settle", "headroom", "leak"], "fir": ["decim", "rate", "floor", "buck"],
+CHECK_MARKS = {"net": ["flat", "restart"], "amp": ["imp", "nf", "thermal", "u45supply"],
+               "adc": ["cm", "settle", "headroom", "leak", "overdrive", "clock", "ctrl", "ovdd"], "fir": ["decim", "rate", "floor", "buck"],
                "out": ["range", "nyq"]}
 LEGEND = [("decim", "Decimator rejection"), ("flat", "IF flatness"), ("headroom", "Headroom at the ADC"), ("leak", "TX leakage at the ADC"),
           ("range", "Range to set"), ("imp", "IF network impedance"), ("buck", "Buck tone in band"), ("settle", "ADC settling"),
-          ("nf", "Receive noise figure (information)")]
+          ("nf", "Receive noise figure (information)"), ("restart", "Ramp-start step: samples spoiled"),
+          ("overdrive", "Converter pins under overdrive"), ("thermal", "U45, U8, U39 temperatures"), ("clock", "Clock high level"),
+          ("ctrl", "Enable and shutdown levels"), ("ovdd", "OVDD margin"), ("u45supply", "U45 supply margin"),
+          ("rate", "Output rate"), ("floor", "Folded floor")]
+
+
+def deep_dives(sv, ls):
+    """Facts and tables of the survey's deep dives (the restart step, the overdrive at the converter's pins, the temperatures
+    of U45, U8 and U39, the logic levels into U8): every number read from sim/survey.json, large_signal.json and
+    restart_options.json (the audit's independent check, gaps 1, 2, 7 and 9)."""
+    ro = json.loads((HERE / "sim" / "restart_options.json").read_text())
+    src = "sim/survey.json; sim/large_signal.json; sim/restart_options.json"
+    lk = sv["headlines"]["leakage_target_set"]
+    g, u8, u39 = sv["u45_grade"], sv["u8_grade"], sv["u39"]
+    od = ls["overdrive"]
+    li, ov = sv["logic_in"], sv["rails"]["ovdd"]
+    ncl, plc = ro["discard"]["no_clip"], ro["discard"]["placeholder"]
+    vals = {
+        "sv_restart_typ_dbfs": "%+.1f" % ls["chirp"]["as_built typ"]["typ"]["linear_peak_dbfs"],
+        "leak_dly_typ": "%.1f" % lk["typ_delay_ns"], "leak_dly_w": "%.0f" % lk["worst_delay_ns"],
+        "leak_dly_db": "%.1f" % lk["inherited_delay_db"],
+        "iso_clean": "%.0f" % ro["iso_all_clean_after_fir_db"],
+        "disc_snr_typ": "%.1f" % ncl["typ"]["cost_after_fir"]["snr_loss_db"],
+        "disc_res_typ": "%.2f" % ncl["typ"]["cost_after_fir"]["resolution_as_built_m"],
+        "disc_res_w": "%.2f" % ncl["tol_high"]["cost_after_fir"]["resolution_as_built_m"],
+        "disc_res_full": "%.2f" % ncl["typ"]["cost_after_fir"]["resolution_full_m"],
+        "disc_ph_w": "%d" % plc["tol_high"]["n_after_fir"],
+        "dcb10_n": "%d" % ro["dc_block"]["x10"]["tol_high"]["n_after_fir"],
+        "dcb10_g": "%.1f" % ro["dc_block"]["x10"]["gain_change_at_min_beat_db"],
+        "dcb10_fc": "%.0f" % (ro["dc_block"]["x10"]["low_3db_hz"] * 1e-3),
+        "paon_lo": "%+.0f" % min(v["linear_peak_dbfs"] for r in ro["pa_on"].values() for v in r.values()),
+        "paon_hi": "%+.0f" % max(v["linear_peak_dbfs"] for r in ro["pa_on"].values() for v in r.values()),
+        "od_pin": "%.2f" % sv["overdrive"]["pin_max_worst_v"], "od_lim": "%.2f" % sv["overdrive"]["absmax_worst_v"],
+        "od_over": "%.2f" % (sv["overdrive"]["pin_max_worst_v"] - sv["overdrive"]["absmax_worst_v"]),
+        "od_va": "%.3f" % ls["meta"]["va_v"]["max"],
+        "od_vdd": "%.2f" % ls["meta"]["vdd_v"]["min"],
+        "od_ma": "%.2f" % od["od_32"]["clamp_high_peak_ma"], "od_rec18": "%.0f" % od["od_18"]["recovery_to_1lsb_us"],
+        "od_rec32": "%.0f" % od["od_32"]["recovery_to_1lsb_us"],
+        "u45_tl": "%.0f" % g["t_local_typ_c"], "u45_tlw": "%.0f" % g["t_local_worst_c"], "u45_rate": "%.0f" % g["rated_max_c"],
+        "u45_p": "%.0f" % (g["p_typ_w"] * 1e3), "u45_pw": "%.0f" % (g["p_worst_w"] * 1e3), "u45_th": "%.0f" % g["theta_ja_c_per_w"],
+        "u45_rise": "%.1f" % g["rise_typ_c"], "u45_risew": "%.1f" % g["rise_worst_c"],
+        "u45_tj": "%.0f" % g["tj_typ_c"], "u45_tjw": "%.0f" % g["tj_worst_c"], "u45_tjmax": "%.0f" % g["tj_max_c"],
+        "u8_tl": "%.0f" % u8["t_local_typ_c"], "u8_tlw": "%.0f" % u8["t_local_worst_c"], "u8_rate": "%.0f" % u8["rated_max_c"],
+        "u39_tl": "%.0f" % u39["t_local_typ_c"], "u39_tlw": "%.0f" % u39["t_local_worst_c"],
+        "va_min": "%.3f" % sv["u45_supply"]["min_v"], "va_rec": "%.1f" % sv["u45_supply"]["rec_min_v"],
+        "va_m": "%.3f" % sv["u45_supply"]["margin_v"], "va_mpct": "%.1f" % sv["u45_supply"]["margin_pct_of_min"],
+        "ovdd_typ": "%.3f" % ov["typ_v"], "ovdd_w": "%.3f" % ov["max_v"], "ovdd_lim": "%.1f" % ov["rec_max_v"],
+        "ovdd_m": "%.3f" % (ov["rec_max_v"] - ov["max_v"]), "ovdd_tight": "%.2f" % (0.1 * ov["rec_max_v"]),
+        "lg_hi": "%.3f" % li["high_typ_v"], "lg_hiw": "%.3f" % li["high_worst_v"], "lg_lim": "%.3f" % li["absmax_worst_v"],
+        "lg_m": "%.3f" % li["margin_worst_v"], "va_tight": "%.1f" % (0.1 * sv["u45_supply"]["rec_min_v"]),
+        "fs_unc": "%.2f" % sv["system"]["uncertainty"]["headroom_db"], "fs_err": "%.1f" % sv["reference"]["fs_error_worst_pct"],
+        "rg_unc": "%.0f" % sv["system"]["range"]["uncertainty_m"],
+        "settle_lim": "%.1f" % sv["settle_limit_lsb"],
+        "od_lo": "%+.0f" % od["od_18"]["level_dbfs"], "od_hi": "%+.0f" % od["od_32"]["level_dbfs"],
+        "od_pin18": "%.2f" % sv["overdrive"]["pin_max_typ_v"], "sv_restart_w": "%d" % sv["restart"]["usable_worst"],
+        "va_typ": "%.3f" % sv["rails"]["va"]["typ_v"],
+    }
+    for k, v in vals.items():
+        F[k] = R.D(k, v, "the survey's deep dives (survey.py, large_signal.py, restart_options.py)", src)
+    write_csv("restart.csv", ["Option against the ramp-start step", "Typical", "Worst", "Cost"], [
+        ["Isolation for the step under full scale (dB)", "", f"{ro['iso_no_clip_db']:.1f}", "the antennas carry it"],
+        ["Isolation for every sample clean after the FIR (dB)", "", f"{ro['iso_all_clean_after_fir_db']:.0f}", "not reachable by antennas alone"],
+        [f"Discard at {ro['iso_no_clip_db']:.1f} dB (samples of {ro['samples_per_ramp']} after the FIR)", f"{ncl['typ']['n_after_fir']}",
+         f"{ncl['tol_high']['n_after_fir']}", f"SNR -{ncl['typ']['cost_after_fir']['snr_loss_db']:.1f} / -{ncl['tol_high']['cost_after_fir']['snr_loss_db']:.1f} dB; "
+         f"resolution {ncl['typ']['cost_after_fir']['resolution_as_built_m']:.2f} / {ncl['tol_high']['cost_after_fir']['resolution_as_built_m']:.2f} m"],
+        [f"Discard at the {ro['isolation_db_placeholder']:.0f} dB placeholder (after the FIR)", f"{plc['typ']['n_after_fir']}",
+         f"{plc['tol_high']['n_after_fir']}", "the pins clip: nothing usable"],
+        ["PA kept on through the gap (linear peak, dBFS)", "", f"{vals['paon_lo']} to {vals['paon_hi']}", "worse: the step moves to the return"],
+        [f"DC blocks a tenth (corner {vals['dcb10_fc']} kHz; samples after the FIR)", f"{ro['dc_block']['x10']['typ']['n_after_fir']}",
+         f"{ro['dc_block']['x10']['tol_high']['n_after_fir']}", f"{vals['dcb10_g']} dB at the lowest as-built beat; the step is not lower"]])
+    write_csv("overdrive.csv", ["Tone at the pins", "Pin maximum (V)", "Limit, 3V0 low + 0.3 V (V)", "Over (V)", "Clamp current (mA)",
+                                "Recovery to 1 LSB (us)"],
+              [[f"+{od[k]['level_dbfs']:.0f} dBFS", f"{od[k]['pin_max_v']:.2f}", vals["od_lim"],
+                f"{od[k]['pin_max_v'] - sv['overdrive']['absmax_worst_v']:.2f}", f"{od[k]['clamp_high_peak_ma']:.2f}",
+                f"{od[k]['recovery_to_1lsb_us']:.0f}"] for k in ("od_18", "od_32")])
+    write_csv("thermal.csv", ["Part", "Specified to (C)", "Board-local, typical (C)", "Board-local, worst (C)", "Junction estimate (C)"], [
+        ["U45 LT6232CGN", vals["u45_rate"], vals["u45_tl"], vals["u45_tlw"],
+         f"{vals['u45_tj']} / {vals['u45_tjw']} ({vals['u45_p']} / {vals['u45_pw']} mW x {vals['u45_th']} C/W; TJMAX {vals['u45_tjmax']})"],
+        ["U8 LTC2292IUP", vals["u8_rate"], vals["u8_tl"], vals["u8_tlw"], "in the local figure (a heat source of the power analysis)"],
+        ["U39 LP5907", "125", vals["u39_tl"], vals["u39_tlw"], "in the local figure (a heat source of the power analysis)"]])
+    write_csv("levels.csv", ["Pins of U8", "Driven from", "High, typical (V)", "High, worst (V)", "Limit (V)", "Margin (V)"], [
+        ["CLKA, CLKB, MUX", "U6 through R15 (3V3D)", vals["lg_hi"], vals["lg_hiw"], f"{vals['lg_lim']} (VDD + 0.3 V)", vals["lg_m"]],
+        ["OE1, OE2, SHDN1, SHDN2", "FPGA, LVCMOS33 (3V3D)", vals["lg_hi"], vals["lg_hiw"], f"{vals['lg_lim']} (VDD + 0.3 V)", vals["lg_m"]],
+        ["OVDD", "3V3D", vals["ovdd_typ"], vals["ovdd_w"], f"{vals['ovdd_lim']} (recommended)", vals["ovdd_m"]]])
 
 
 def system_hook(rows: dict, status: dict) -> None:
@@ -605,7 +694,7 @@ def main():
     tables()
     diagrams()
     sv = json.loads((HERE / "sim" / "survey.json").read_text())                 # the survey's own numbers (survey.py)
-    for k, (v, fmt) in {"sv_restart_typ": (sv["restart"]["usable_typ"], "%d"), "sv_restart_n": (sv["restart"]["samples_per_ramp"] - 1, "%d"),
+    for k, (v, fmt) in {"sv_restart_typ": (sv["restart"]["usable_typ"], "%d"), "sv_restart_n": (sv["restart"]["samples_per_ramp"], "%d"),
                         "sv_pin_od": (sv["overdrive"]["pin_max_worst_v"], "%.2f"), "sv_pin_lim": (sv["overdrive"]["absmax_worst_v"], "%.2f"),
                         "sv_u45_t": (sv["u45_grade"]["t_local_typ_c"], "%.0f"), "sv_u45_tw": (sv["u45_grade"]["t_local_worst_c"], "%.0f"),
                         "sv_match2": (sv["match"]["phase_2mhz_max_deg"], "%.1f"), "sv_match_bound": (sv["match"]["phase_2mhz_bound_deg"], "%.1f"),
@@ -616,6 +705,7 @@ def main():
     ls = json.loads((HERE / "sim" / "large_signal.json").read_text())
     F["sv_restart_dbfs"] = R.D("sv_restart_dbfs", "%+.1f" % ls["chirp"]["as_built typ"]["tol_high"]["linear_peak_dbfs"], "LTspice, large_signal.py",
                                "sim/large_signal.json")
+    deep_dives(sv, ls)
     import coverage                                                     # tools/coverage.py: the survey (coverage.yaml)
     for k, v in coverage.for_writeup(HERE, {k: str(v) for k, v in F.items()}).items():   # survey facts, build/coverage*.csv
         F[k] = R.D(k, v, "a count of the survey (tools/coverage.py facts)", "coverage.yaml")

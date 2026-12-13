@@ -3,10 +3,12 @@
 A model that reads the target set (analysis/targets/default.yaml) gets every target override for free: tools/targets.py applies it
 (`--set sample_rate_hz=8e6`, `--set chirp_duration_s=1e-3`, `--set antenna_gain_dbi=10`) once the model has relaunched itself through
 tools/whatif.early(). This module checks the names, prints the table of the run beside the committed table and the lines that
-change, and writes nothing.
+change, and writes nothing to the committed data: `keep` writes the what-if result to the run's scratch folder only
+(build/whatif/<tag>/sim/), where survey.py, run after the owners by run.py, reads it.
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -52,3 +54,15 @@ def compare(items, old_text, new_text):
             n += 1
             print("  was  " + x + "\n  now  " + y)
     print("%d of %d lines change" % (n, len(new)))
+
+
+def keep(name, data):
+    """Write a what-if result to the scratch folder of the run (build/whatif/<tag>/sim/NAME); never to sim/ itself."""
+    if not whatif.active():
+        return None
+    d = whatif.data_dir(HERE)
+    if d.resolve() == HERE.resolve():
+        return None
+    out = d / "sim" / name
+    out.write_text(json.dumps(data, indent=1) + "\n")
+    return out

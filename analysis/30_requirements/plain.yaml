@@ -381,11 +381,11 @@ findings:
   R24: {impact: record, line: "Five RF parts are modelled from datasheets: no S-parameter files"}
   I1: {impact: firmware, line: "The firmware filter has no low-pass, so 1 to 20 MHz folds into the output"}
   I2: {impact: closed, line: "The AD9238 firmware note probably swaps the two receive channels"}
-  I3: {impact: possible, line: "The IF amplifier and ADC add only 2.2 to 3.5 dB; filter folding is the cost"}
+  I3: {impact: possible, line: "The IF amplifier and ADC add 2.0 to 4.9 dB; filter folding is the larger cost"}
   I4: {impact: closed, line: "FPGA lines to the AD9238 control pins have no series resistor"}
   I5: {impact: record, line: "1-RX only: no series resistors on the ADC data outputs (board shelved)"}
   I6: {impact: record, line: "The converter's switch resistance is on no sheet; settling uses an assumed value"}
-  I7: {impact: record, line: "Mixer offset, LO self-mixing and compression are not in the headroom"}
+  I7: {impact: record, line: "Compression and ramp-start steps are not in the headroom; offset is AC-blocked"}
   I8: {impact: possible, line: "The 1.1 MHz buck tone is in the output band; no filter removes it"}
   I9: {impact: likely, line: "The leakage step at each ramp start reaches +32 dBFS; 72 dB isolation needed"}
   I10: {impact: record, line: "The maximum range is not set; 1500 m is beyond the alias limit at 1 ms"}
@@ -410,12 +410,12 @@ findings:
   N6: {impact: likely, line: "Carry the 3V0 enable order for the LDOs (U24, U23) to the 2-RX"}
   N7: {impact: possible, line: "TX power is 0.8 dB under the requirement typical; the worst case is short"}
   T1: {impact: possible, line: "In still air at 70 C ambient, nearly every part runs beyond its rated range"}
-  T2: {impact: likely, line: "The IF op-amp U45 is a 0 to 70 C commercial part; an industrial one exists"}
+  T2: {impact: likely, line: "IF op-amp U45 (0 to 70 C grade) sits at 116 to 142 C; an industrial part exists"}
   T3: {impact: record, line: "The PA supply bead FB4 has no temperature or current rating on file"}
   T4: {impact: record, line: "The crystal Y1 has a rating conflict; J2 and R306/R307 use JLC ratings only"}
   T5: {impact: possible, line: "The 12 V LED resistor R25 dissipates 1.9 times its rating"}
   T6: {impact: record, line: "Power in the mixer bias resistors R51 to R54 and R302 is not known"}
-  T7: {impact: possible, line: "The ADC U8 and regulator U39 run past their rated range (154 and 164 C worst)"}
+  T7: {impact: possible, line: "U8, U39, U45 run past their range (154, 164, 142 C worst; U45 junction 150 C)"}
 
 impact_labels:
   likely: Board change likely

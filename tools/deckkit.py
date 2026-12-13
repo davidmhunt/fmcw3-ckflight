@@ -665,6 +665,10 @@ class Builder:
             words[NOTYET] = "pending" if counts[AT_REF] or counts[MIN_AT_REF] else "unchecked"      # the title must stay on one line
         parts = [f"{v} {words[s]}{'s' if v != 1 and s in (GAP, DECIDE) else ''}" for s, v in counts.items() if v]
         btitle = "Bottom line: " + (", ".join(parts) if parts else "everything meets its limits")
+        if len(btitle) > 53 and counts[NOTYET]:          # the title must stay on one line: the shortest word for Not checked yet
+            words[NOTYET] = "open"
+            parts = [f"{v} {words[s]}{'s' if v != 1 and s in (GAP, DECIDE) else ''}" for s, v in counts.items() if v]
+            btitle = "Bottom line: " + ", ".join(parts)
         common = {"layout": "outline", "heads": ["#", "Root cause and what depends on it", "Key number", "Status", "Consequence"],
                   "col_x": [0.3, 0.85, 6.1, 8.6, 10.5], "col_w": [0.45, 5.2, 2.4, 1.85, 2.7], "row_h": 0.82, "sources": self.r.get("bottom_sources", "")}
         pages = [rows[i:i + BOTTOM_PER_SLIDE] for i in range(0, len(rows), BOTTOM_PER_SLIDE)]
@@ -725,7 +729,8 @@ class Builder:
         gaps = [i for i in self.rows_n if self.ev[i]["status"] in (GAP, NOTYET) and not any(k["check"] == i for k in self.r.get("risks") or [])]
         if gaps:
             raise DeckError(f"risks: every Gap or Not-checked-yet item has an action; missing: {gaps}")
-        self.table_slides("risks", "Risks and actions: open items and who owns them", ["Item", "Row", "Owner", "What closes it, and when"], rows,
+        rtitle = "Risks and actions: open items and who owns them" if len(rows) <= ROWS_PER_SLIDE else "Risks and actions: open items"
+        self.table_slides("risks", rtitle, ["Item", "Row", "Owner", "What closes it, and when"], rows,     # paged: '(1 of 2)' must fit one line
                           [4.2, 0.7, 1.3, 6.4], self.r.get("risks_sources", ""), max_h=5.2,
                           extra={"fill": {2: {"you": "orange", "analysis": "neutral", "layout": "lavender", "firmware": "neutral"}}})
 

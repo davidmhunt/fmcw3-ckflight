@@ -4,11 +4,16 @@ C164 across the pins, the LTC2292's input network with its switch closed), in LT
 
     ./run --native python3 analysis/34_if_adc/loop_gain.py --build      # build/lg_cases.json and sim/lg_loop.cir/.asc
     ./run --sim-batch python3 -u analysis/34_if_adc/loop_gain.py         # runs them, writes sim/loop_gain.json
-    ./run --native python3 analysis/34_if_adc/loop_gain.py --check       # the committed circuit matches the model
+    ./run --native python3 analysis/34_if_adc/loop_gain.py --check       # the committed circuit matches the model, and
+                                                                         # sim/loop_gain.json the cached results (when cached)
+    ./run --native python3 analysis/34_if_adc/loop_gain.py               # --build, then sim/loop_gain.json from the cache only
 
-Method: the loop is broken at U45B's inverting input, a high-impedance point (Middlebrook voltage injection): the network node
-xp reaches the amplifier input xi through LBRK (1 MH: DC closed, so the bias is the circuit's own; open above a few hertz), and
-VT drives xi through CINJ (1 F). The loop gain is L = -V(xp)/V(xi); the crossover is |L| = 1, the phase margin 180 deg + the
+Method: the loop is broken at U45B's inverting input, a high-impedance point, by an L-C break (not Middlebrook's injection,
+which keeps the loop closed and measures with a series source in it): the network node xp reaches the amplifier input xi
+through LBRK (1 MH: closed at DC, so the bias is the circuit's own; open above a few hertz), and VT drives xi through CINJ
+(1 F, a short circuit at AC). Above a few hertz the loop is open: the test voltage drives the amplifier input and the return
+is read at xp, which the open inductor leaves unloaded; that is the return ratio L = -V(xp)/V(xi), exact here because the
+amplifier input it would load is high impedance. The crossover is |L| = 1, the phase margin 180 deg + the
 phase of L there, the gain margin -|L| in dB where the phase of L reaches -180 deg. The negative leg stays closed (the two legs
 couple through C163/C164's cross capacitor). Corners: typical at 25 C; "low" (feedback capacitors, load capacitors high,
 feedback resistor low, input resistor high, 3V3A lowest, 70 C) and "high" (the opposite, 3V3A highest, 0 C). The vendor
@@ -116,10 +121,19 @@ def margins(f, L):
     return {"crossover_hz": fc, "phase_margin_deg": 180 + pc, "gain_margin_db": gm, "dc_loop_gain_db": float(mag[0])}
 
 
-def run():
+STATS = ("ltspice_runs", "cache_hits")      # bookkeeping of a run, not results: left out of the --check comparison
+
+
+def run(write=True, cases=None):
     import adc_input_sim as S
-    cases = json.loads(CASES.read_text())
+    cases = cases or json.loads(CASES.read_text())
     Rn = S.make_runner()
+    if not S.PREFIX_BAKED.exists():
+        missing = [k for k, txt in cases["jobs"].items() if not Rn.cached(txt)]
+        if missing:
+            print("loop_gain: %s not in the LTspice cache; run `./run --sim-batch python3 -u analysis/34_if_adc/loop_gain.py`"
+                  % ", ".join(missing))
+            return None if not write else 1
     res = {"source": "analysis/34_if_adc/loop_gain.py", "rule_deg": PM_RULE_DEG, "corners": {}}
     for k, txt in cases["jobs"].items():
         r = Rn.run(txt, None, timeout=900)
@@ -128,6 +142,8 @@ def run():
         res["corners"][k] = {**cases["meta"][k], **margins(f, L)}
     res["worst_phase_margin_deg"] = min(c["phase_margin_deg"] for c in res["corners"].values())
     res["ltspice_runs"], res["cache_hits"] = Rn.stats["runs"], Rn.stats["hits"]
+    if not write:
+        return res
     OUT.write_text(json.dumps(res, indent=1))
     for k, c in res["corners"].items():
         print("%-5s crossover %.3g Hz, phase margin %.1f deg, gain margin %s dB" % (k, c["crossover_hz"], c["phase_margin_deg"],
@@ -139,21 +155,41 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--show", action="store_true", help="the committed results as a table; writes nothing")
     a = ap.parse_args(argv)
-    if a.build or a.check:
-        cases, committed = build()
-        files = {"%s.%s" % (n, ext): t for n, (cir, asc) in committed.items() for ext, t in (("cir", cir), ("asc", asc))}
-        if a.check:
-            bad = [n for n, t in files.items() if not (HERE / "sim" / n).is_file() or (HERE / "sim" / n).read_text() != t]
-            print("stale: " + ", ".join(bad) if bad else "loop_gain: the committed circuit matches the model")
-            return 1 if bad else 0
-        (HERE / "build").mkdir(exist_ok=True)
-        CASES.write_text(json.dumps(cases))
-        for n, t in files.items():
-            (HERE / "sim" / n).write_text(t)
-        print("wrote build/lg_cases.json and " + ", ".join("sim/" + n for n in files))
+    if a.show:
+        for k, c in json.loads(OUT.read_text())["corners"].items():
+            print("%-5s crossover %.3g Hz, phase margin %.1f deg, gain margin %s dB" % (k, c["crossover_hz"], c["phase_margin_deg"],
+                  "%.1f" % c["gain_margin_db"] if c["gain_margin_db"] is not None else "-"))
         return 0
-    return run()
+    import adc_input_sim as S
+    if S.PREFIX_BAKED.exists() and not (a.build or a.check):
+        return run()                         # the sim image (no kicad-cli): the netlists of the last --build
+    cases, committed = build()
+    files = {"%s.%s" % (n, ext): t for n, (cir, asc) in committed.items() for ext, t in (("cir", cir), ("asc", asc))}
+    if a.check:
+        bad = [n for n, t in files.items() if not (HERE / "sim" / n).is_file() or (HERE / "sim" / n).read_text() != t]
+        if bad:
+            print("stale: " + ", ".join(bad))
+            return 1
+        res = run(write=False, cases=cases)
+        if res is None:
+            print("loop_gain: the committed circuit matches the model (sim/loop_gain.json not compared: the LTspice cache is incomplete)")
+            return 0
+        old = json.loads(OUT.read_text())
+        if {k: v for k, v in res.items() if k not in STATS} != {k: v for k, v in old.items() if k not in STATS}:
+            print("stale: sim/loop_gain.json differs from what the cached LTspice results give")
+            return 1
+        print("loop_gain: the committed circuit and sim/loop_gain.json are current")
+        return 0
+    (HERE / "build").mkdir(exist_ok=True)
+    CASES.write_text(json.dumps(cases))
+    for n, t in files.items():
+        (HERE / "sim" / n).write_text(t)
+    print("wrote build/lg_cases.json and " + ", ".join("sim/" + n for n in files))
+    if a.build:
+        return 0
+    return run()                             # natively: every case from the cache, or the sim-batch command to run
 
 
 if __name__ == "__main__":

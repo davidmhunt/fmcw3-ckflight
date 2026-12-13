@@ -1,0 +1,55 @@
+* ana-04 IF chain transient
+.lib LTC2.lib
+V5F v5 0 5
+VA va 0 3.333
+VCMS vcms 0 1.5
+RVCM vcms vcm 4
+C31 vcm 0 2.2e-06
+C30 vcm 0 1e-07
+C41 vcm 0 1e-07
+C13 fp fn 2.2e-09
+C164 pinp pinn 1e-10
+VSP sp v5 SINE(0 0.203109 1e+06)
+RINTP sp mp 127.5
+R54 mp v5 49.9
+R57 mp gp 0.05
+L13 gp fp 2.2e-06
+C16 fp cp 1e-08
+R28 cp xp 1000
+R30 xp qp 10000
+C34 xp qp 5e-12
+XU45B vcm xp qp va 0 LT6231
+R42 qp tp 0.05
+R97 tp pinp 49.9
+C163 pinp 0 1e-10
+RADCP pinp ap 15
+CPARP ap 0 1e-12
+VSN sn v5 SINE(0 -0.203109 1e+06)
+RINTN sn mn 127.5
+R53 mn v5 49.9
+R58 mn gn 0.05
+L12 gn fn 2.2e-06
+C9 fn cn 1e-08
+R26 cn xn 1000
+R29 xn qn 10000
+C33 xn qn 5e-12
+XU45A vcm xn qn va 0 LT6231
+R41 qn tn 0.05
+R99 tn pinn 49.9
+C165 pinn 0 1e-10
+RADCN pinn an 15
+CPARN an 0 1e-12
+.options plotwinsize=0
+Vtrk trk 0 PULSE(0 1 0 0.1n 0.1n 12.4n 25n)
+Vhld hld 0 PULSE(1 0 0 0.1n 0.1n 12.4n 25n)
+.model SWT SW(Ron=200 Roff=1G Vt=0.5 Vh=0)
+SSWP ap hp trk 0 SWT
+CSMPP hp 0 4e-12
+SRSTP hp 0 hld 0 SWT
+SSWN an hn trk 0 SWT
+CSMPN hn 0 4e-12
+SRSTN hn 0 hld 0 SWT
+.temp 25
+.save V(pinp) V(pinn) V(qp) V(qn) V(vcm) V(hp) V(hn)
+.tran 0 6e-06 0 0.05n
+.end

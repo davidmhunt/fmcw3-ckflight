@@ -4,7 +4,10 @@
 
 Writes build/cases.json (every netlist text, keyed ac_*, noise_*, op_*, tran_*, and the metadata the post-processing needs) and the
 committed circuit sim/if_chain.net and sim/if_chain.asc: the typical-corner AC bench of channel A, one set of elements written both
-ways (tests/test_if_adc.py reads the schematic back and compares). `--check` builds in memory and compares with what is on disk.
+ways (tests/test_if_adc.py reads the schematic back and compares), and the settling bench sim/if_settle.cir with its drawing
+sim/if_settle.asc (and the switch box settle_sw.asy beside it): the netlist of the worst settling case (tran_reset_r200, the
+sampler resetting through an assumed 200 ohm switch), the same text adc_input_sim.py simulates. `--check` builds in memory and
+compares with what is on disk.
 
 The corners are found, not assumed: if_model.envelope solves the analytic model over every sign combination of the 11 tolerance
 groups at both ends of the ambient range, and the combinations that give the lowest gain at the passband and the IF limits, and the
@@ -81,6 +84,80 @@ def tran_text(ch, vals, temp, amp_v200, f0, tstop, step, hold="keep", ron=M.RON,
     return M.netlist_text(el, [".temp %g" % temp, save, ".tran 0 %g 0 %s" % (tstop, step)], "ana-04 IF chain transient", extra=extra)
 
 
+# ---- the settling bench: the switched sampling load drawn with wires (the audit's gap 10) --------------------------------------
+SETTLE_CASE = "tran_reset_r200"
+SW_SYMBOL = "settle_sw"
+SW_ASY = """Version 4
+SymbolType CELL
+RECTANGLE Normal 0 0 128 64
+WINDOW 0 64 -8 Bottom 2
+WINDOW 3 64 72 Top 2
+SYMATTR Prefix S
+SYMATTR Value SWT
+PIN 0 16 NONE 0
+PINATTR PinName p
+PINATTR SpiceOrder 1
+PIN 128 16 NONE 0
+PINATTR PinName n
+PINATTR SpiceOrder 2
+PIN 0 48 NONE 0
+PINATTR PinName cp
+PINATTR SpiceOrder 3
+PIN 128 48 NONE 0
+PINATTR PinName cn
+PINATTR SpiceOrder 4
+"""
+
+
+def settle_asc(text, nl=None):
+    """(asc text, {file: asy text}) of the settling netlist `text`: the AC bench's rows (supplies, then each leg from the mixer's
+    Norton source to the ADC pin) with the LTC2292's switched sampling load after the pin: RADC, CPAR, the track switch SSW
+    (a box, its control on the trk clock) into CSMP and the reset switch SRST to ground (control on hld); the two clocks on the
+    supplies row."""
+    import asc_draw as AD
+    els = AD.elements_from_netlist(text)
+    _, direc = AD.parse_netlist(text)
+    direc = [d for d in direc if d.lower() != ".lib ltc2.lib"]   # LTspice adds it from the LT6231 symbol (as for if_chain.asc)
+    for e in els:
+        if e["kind"] == "X":
+            e["symbol"] = r"OpAmps\\LT6231"
+        elif e["kind"] == "S":
+            e["symbol"] = SW_SYMBOL
+    m = M.CH["a"]
+    nl = nl or M.netlist()
+    refs = M.leg_refs("a") + [m["p"]["amp"][:-1]]
+    sheets = sorted({nl.comps[r]["sheet"] for r in refs if r in nl.comps})
+    names = {e["name"] for e in els}
+    D = AD.Drawing(els, title="ana-04 IF chain settling bench, channel A, typical corner: the sampler resets through 200 ohm",
+                   source="2-RX schematic, sheets " + ", ".join(sheets), refs=refs, directives=direc,
+                   labels=M.ASC_LABELS + ("hp", "hn"), symbols={SW_SYMBOL: SW_ASY},
+                   notes=["model parts (not on the board): V5F, VA, VCMS, RVCM, VSP/VSN, RINTP/RINTN (the mixer's Norton source),",
+                          "RADC, CPAR, SSW, CSMP, SRST (the LTC2292's switched sampling load: track on trk, reset on hld; the",
+                          "switch resistance Ron of SWT is assumed, finding I6), Vtrk and Vhld (the 40 MHz clocks)",
+                          "probe: V(hp)-V(hn), the held sample, against V(pinp)-V(pinn) (README, step 3)"])
+    r = D.row("supplies and clocks: 5VF, 3V3A, the ADC's VCM output, the track and reset clocks")
+    r.start("v5").shunt("V5F")
+    r.start("va").shunt("VA")
+    r.start("vcms").shunt("VCMS").series("RVCM").shunt(*m["vcm_caps"])
+    r.start("trk").shunt("Vtrk")
+    r.start("hld").shunt("Vhld")
+    for s in "pn":
+        L, S = m[s], s.upper()
+        r = D.row("%s leg: mixer output -> %s -> %s -> %s with %s || %s -> %s -> ADC pin -> track switch -> sample capacitor, reset"
+                  % ("positive" if s == "p" else "negative", L["l"], L["cdc"], L["amp"], L["rf"], L["cf"], L["rser"]))
+        r.start("s" + s).shunt("VS" + S).series("RINT" + S).shunt(L["pull"], up=True).series(L["zin"]).series(L["l"])
+        if s == "p":
+            r.shunt(m["cdiff"])
+        r.series(L["cdc"]).series(L["rin"]).block("X" + L["amp"], inp="IN-", out="OUT", feedback=(L["rf"], L["cf"]))
+        r.series(L["zout"]).series(L["rser"])
+        r.shunt(L["cg"], m["cx"]) if s == "p" else r.shunt(L["cg"])
+        r.series("RADC" + S).shunt("CPAR" + S)
+        r.block("SSW" + S, inp="p", out="n").shunt("CSMP" + S)
+        if "SRST" + S in names:
+            r.block("SRST" + S, inp="p", out="n")
+    return D.asc(), D.symbol_files()
+
+
 def build():
     ts = T.load("default")
     nl = M.netlist()
@@ -144,6 +221,11 @@ def build():
     committed = {"if_chain.net": M.netlist_text(bench, [AC_LINE], "ana-04 IF chain AC bench, channel A, typical corner",
                                                 extra=[".options plotwinsize=0"]),
                  "if_chain.asc": M.asc_text(bench, [AC_LINE])}
+    settle = jobs[SETTLE_CASE]
+    sasc, ssym = settle_asc(settle, nl)
+    committed["if_settle.cir"] = settle
+    committed["if_settle.asc"] = sasc
+    committed.update(ssym)
     return {"meta": meta, "corners": corners, "jobs": jobs}, committed
 
 
@@ -173,8 +255,8 @@ def main(argv=None):
     OUT.write_text(json.dumps(cases))
     for n, t in committed.items():
         (HERE / "sim" / n).write_text(t)
-    print("wrote build/cases.json (%d netlists, %d AC corners), sim/if_chain.net, sim/if_chain.asc"
-          % (len(cases["jobs"]), len(cases["corners"])))
+    print("wrote build/cases.json (%d netlists, %d AC corners), sim/%s"
+          % (len(cases["jobs"]), len(cases["corners"]), ", sim/".join(committed)))
     return 0
 
 

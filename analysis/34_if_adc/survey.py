@@ -24,7 +24,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
-OUT = HERE / "sim" / "survey.json"
+import whatif  # noqa: E402
+DATA = whatif.data_dir(HERE)    # the committed folder, or a what-if's scratch copy (run.py --set ...: the owners wrote there first)
+OUT = DATA / "sim" / "survey.json"
 PW = ROOT / "analysis" / "31_power"
 
 LTC = "adi-ltc2293-2292-2291-datasheet"
@@ -41,6 +43,9 @@ SHEET = {   # value, sheet, page, what
     "lt_vcm_3v3": ((1.15, 2.65), "adi-lt6232-datasheet", 3, "input voltage range at VS = 3.3 V, 1.15 to 2.65 V (guaranteed by CMRR)"),
     "lt_ib_a": (10e-6, "adi-lt6232-datasheet", 3, "input bias current 10 uA max"),
     "lt_grade_c": ((0.0, 70.0), "adi-lt6232-datasheet", 3, "LT6232C specified 0 to 70 C (if_model.LT_T_RATED)"),
+    "lt_is_a": ((3.15e-3, 4.2e-3), "adi-lt6232-datasheet", 3, "supply current per amplifier 3.15 mA typical (25 C, p3), 4.2 mA maximum over 0 to 70 C (p4)"),
+    "lt_theta_ja": (135.0, "adi-lt6232-datasheet", 2, "GN16 package (16-lead narrow SSOP): theta JA 135 C/W, TJMAX 150 C"),
+    "lt_tj_max_c": (150.0, "adi-lt6232-datasheet", 2, "GN16 package: TJMAX 150 C (absolute maximum)"),
     "lp_vout_tol": (0.03, "ti-lp5907-datasheet", 5, "output voltage tolerance +-3 % over line, load and temperature"),
     "lp_dropout_v": (0.250, "ti-lp5907-datasheet", 5, "dropout 250 mV max at 250 mA, SOT-23"),
     "lp_iout_a": (0.250, "ti-lp5907-datasheet", 5, "maximum output current 250 mA"),
@@ -116,8 +121,20 @@ def derive():
     out["u45_cm"] = {"typ_v": vcm[1], "lo_v": cm_lo, "hi_v": cm_hi, "worst_v": cm_lo if cm_lo - lo < hi - cm_hi else cm_hi,
                      "limit_lo_v": lo, "limit_hi_v": hi}
     # ---- U45 grade against its local temperature (finding T2)
+    # the local temperatures are board-local (the plate and the neighbours' heat, analysis 31); U45 is not a heat source there
+    # (local_temperature.csv hot = no), so its junction adds its own dissipation: the four amplifiers' quiescent current at its
+    # rail (no DC load: the outputs sit at VCM into R97..R100 and the converter's inputs) times theta JA (to the ambient on the
+    # sheet's test board: an estimate of the rise over the board-local temperature, not a measured junction-to-board figure)
+    is_t, is_w = v("lt_is_a")
+    p_t, p_w = 4 * is_t * va["typ_v"], 4 * is_w * va["max_v"]
+    th = v("lt_theta_ja")
     out["u45_grade"] = {"t_local_typ_c": float(loc["U45"]["t_local_typ_max_c"]), "t_local_worst_c": float(loc["U45"]["t_local_max_c"]),
-                        "rated_max_c": v("lt_grade_c")[1], "t_ambient_max_c": 70.0}
+                        "rated_max_c": v("lt_grade_c")[1], "t_ambient_max_c": 70.0,
+                        "local_is": "board-local (analysis/31_power/local_temperature.csv, hot = no: U45's own dissipation not in it)",
+                        "p_typ_w": p_t, "p_worst_w": p_w, "theta_ja_c_per_w": th,
+                        "rise_typ_c": p_t * th, "rise_worst_c": p_w * th,
+                        "tj_typ_c": float(loc["U45"]["t_local_typ_max_c"]) + p_t * th,
+                        "tj_worst_c": float(loc["U45"]["t_local_max_c"]) + p_w * th, "tj_max_c": v("lt_tj_max_c")}
     out["u8_grade"] = {"t_local_typ_c": float(loc["U8"]["t_local_typ_max_c"]), "t_local_worst_c": float(loc["U8"]["t_local_max_c"]),
                        "rated_max_c": 85.0, "grade": "I (-40 to 85 C), LTC2292IUP"}
     # ---- probe pads and bridged jumpers: the pole an assumed pad capacitance makes with the source resistance of its node
@@ -126,8 +143,10 @@ def derive():
     out["pads"] = {"node_r_ohm": r_mix, "pad_pf": list(PAD_PF),
                    "pole_typ_hz": 1 / (2 * math.pi * r_mix * PAD_PF[0] * 1e-12), "pole_worst_hz": 1 / (2 * math.pi * r_mix * PAD_PF[1] * 1e-12)}
     out["settle_limit_lsb"] = SETTLE_LIMIT_LSB
+    out["u45_supply"] = {"min_v": va["min_v"], "rec_min_v": va["rec_min_v"], "margin_v": va["min_v"] - va["rec_min_v"],
+                         "margin_pct_of_min": 100 * (va["min_v"] - va["rec_min_v"]) / va["rec_min_v"]}
     # ---- large-signal rows (sim/large_signal.json, LTspice): the restart samples as usable samples of the ramp
-    ls = json.loads((HERE / "sim" / "large_signal.json").read_text())
+    ls = json.loads((DATA / "sim" / "large_signal.json").read_text())
     ab = ls["chirp"]["as_built typ"]
     n = ab["typ"]["samples_per_ramp"]
     out["restart"] = {"samples_per_ramp": n, "usable_typ": n - ab["typ"]["samples_restart_over_1lsb"],
@@ -136,8 +155,8 @@ def derive():
     out["overdrive"] = {"pin_max_typ_v": ls["overdrive"]["od_18"]["pin_max_v"], "pin_max_worst_v": ls["overdrive"]["od_32"]["pin_max_v"],
                         "absmax_worst_v": ls["meta"]["vdd_v"]["min"] + v("in_absmax_over_vdd")}
     # ---- the worst IF noise: the lowest-gain corner's own noise run (the audit: noise.py's worst used the highest-gain corner)
-    sim = json.loads((HERE / "sim" / "if_sim.json").read_text())
-    nz = json.loads((HERE / "sim" / "noise.json").read_text())
+    sim = json.loads((DATA / "sim" / "if_sim.json").read_text())
+    nz = json.loads((DATA / "sim" / "noise.json").read_text())
 
     def g100(c):
         cc = sim["corners"][c]
@@ -156,12 +175,21 @@ def derive():
                        "if_v200_nv_lowest_gain": v_if_lo, "nf_worst_local_db_now": wt["nf_both_db"],
                        "nf_worst_local_db_with_lowest_gain_noise": 10 * math.log10(10 ** (wt["nf_mixer_chain_both_db"] / 10) * (1 + ex))}
     # ---- each headline's spread (typical to worst with the local temperature): the share inherited from ana-03 and this analysis's own
-    hr = json.loads((HERE / "sim" / "headroom.json").read_text())
+    hr = json.loads((DATA / "sim" / "headroom.json").read_text())
     t, w = hr["cases"]["typical"], hr["cases"]["worst with the local temperature"]
     inh = (w["tx_dbm"] - t["tx_dbm"]) + (w["rx_gain_to_mixer_output_db"] - t["rx_gain_to_mixer_output_db"])
     h_t, h_w = t["returns"][0]["headroom_db"], w["returns"][0]["headroom_db"]
-    l_t, l_w = t["leakage"]["target_set max"]["level_dbfs"], w["leakage"]["target_set max"]["level_dbfs"]
-    rg = json.loads((HERE / "sim" / "range.json").read_text())
+    # the leakage: the typical row at the corner table's typical delay (data/corners.yaml leak_delay_ns typ, 1.0 ns: the
+    # "target_set typ" beat), the worst the search over the three delays at the worst case (it lands on the longest delay),
+    # and the 10 ns case at the typical figures named as a case of its own (the old "typical" headline)
+    ho = json.loads((ROOT / "analysis" / "33_rf_chain" / "overload.json").read_text())["handover"]["delay_ns"]
+    dkey = {"typ": "target_set typ", "min": "target_set min", "max": "target_set max"}
+    l_t = t["leakage"][dkey["typ"]]["level_dbfs"]
+    w_d = max(dkey, key=lambda k: w["leakage"][dkey[k]]["level_dbfs"])
+    l_w = w["leakage"][dkey[w_d]]["level_dbfs"]
+    l_10 = t["leakage"][dkey["max"]]["level_dbfs"]
+    delay_db = t["leakage"][dkey[w_d]]["if_gain_db"] - t["leakage"][dkey["typ"]]["if_gain_db"]
+    rg = json.loads((DATA / "sim" / "range.json").read_text())
     rt, rw = rg["cases"]["typical"], rg["cases"]["worst with the local temperature"]
     q = "band-limited, required rate"
     r_t, r_w = rt["decimators"][q]["ramps"]["1"]["quoted_range_m"], rw["decimators"][q]["ramps"]["1"]["quoted_range_m"]
@@ -171,8 +199,14 @@ def derive():
     out["headlines"] = {
         "headroom_10m": {"typ_db": h_t, "worst_db": h_w, "spread_db": h_t - h_w, "inherited_db": inh, "own_db": (h_t - h_w) - inh,
                          "inherited": "TX power and the receive gain to the mixer output (ana-03 survey cascade)", "own": "IF gain corner with the local temperature"},
-        "leakage_target_set": {"typ_dbfs": l_t, "worst_dbfs": l_w, "spread_db": l_w - l_t, "inherited_db": inh, "own_db": (l_w - l_t) - inh,
-                               "inherited": "TX power and the receive gain", "own": "IF gain corner at the beat"},
+        "leakage_target_set": {"typ_dbfs": l_t, "worst_dbfs": l_w, "spread_db": l_w - l_t, "inherited_db": inh + delay_db,
+                               "own_db": (l_w - l_t) - inh - delay_db, "inherited_tx_gain_db": inh, "inherited_delay_db": delay_db,
+                               "typ_delay_ns": ho["typ"], "worst_delay_ns": ho[w_d], "worst_delay_end": w_d,
+                               "case_10ns_typ_dbfs": l_10, "case_10ns_delay_ns": ho["max"],
+                               "isolation_full_scale_typ_db": t["leakage"][dkey["typ"]]["isolation_for_full_scale_db"],
+                               "isolation_full_scale_10ns_typ_db": t["leakage"][dkey["max"]]["isolation_for_full_scale_db"],
+                               "isolation_full_scale_worst_db": w["leakage"][dkey[w_d]]["isolation_for_full_scale_db"],
+                               "inherited": "TX power, the receive gain and the leakage delay (ana-03)", "own": "IF gain corner at the beat"},
         "range_bandlimited": {"typ_m": r_t, "worst_m": r_w, "spread_snr_equivalent_db": snr_eq, "inherited_db": inh_r, "own_db": snr_eq - inh_r,
                               "inherited": "TX power and the mixer-chain noise figure", "own": "IF and converter noise, the IF gain corner, and their interaction with the lower receive gain"},
         "nf_100khz": {"typ_db": nt["nf_both_db"], "worst_db": nw["nf_both_db"], "spread_db": nw["nf_both_db"] - nt["nf_both_db"],
@@ -185,7 +219,7 @@ def derive():
     # are sums in dB; the range takes range_model.py's split cases; the noise figure is Friis with the components of noise.json.
     H = out["headlines"]
     H["headroom_10m"].update(own_alone_db=h_t - H["headroom_10m"]["own_db"], inherited_alone_db=h_t - inh)
-    H["leakage_target_set"].update(own_alone_dbfs=l_t + H["leakage_target_set"]["own_db"], inherited_alone_dbfs=l_t + inh)
+    H["leakage_target_set"].update(own_alone_dbfs=l_t + H["leakage_target_set"]["own_db"], inherited_alone_dbfs=l_t + inh + delay_db)
     sp = rg["split"]
     for key, dn, ramp in (("range_bandlimited", q, "1"), ("range_as_built", "as built", "1")):
         ct, cw = rt["decimators"][dn]["ramps"][ramp], rw["decimators"][dn]["ramps"][ramp]
@@ -201,14 +235,51 @@ def derive():
                           inherited_alone_db=10 * math.log10(10 ** (mw["nf_both_db"] / 10) * (1 + ex_inh)))
     out["fir_words"] = fir_words()
     out["one_temperature"] = one_temperature(hr)
-    lg = json.loads((HERE / "sim" / "loop_gain.json").read_text())
+    lg = json.loads((DATA / "sim" / "loop_gain.json").read_text())
     out["loop_gain"] = {"phase_margin_typ_deg": lg["corners"]["typ"]["phase_margin_deg"], "phase_margin_worst_deg": lg["worst_phase_margin_deg"],
                         "crossover_typ_hz": lg["corners"]["typ"]["crossover_hz"], "gain_margin_typ_db": lg["corners"]["typ"]["gain_margin_db"],
                         "rule_deg": lg["rule_deg"]}
+    out["system"] = system_rows(nz, hr, rg, out)
     m = ls["match"]
     out["match"] ={"phase_2mhz_std_deg": m["phase_diff_deg"]["std"][2], "phase_2mhz_max_deg": m["phase_diff_deg"]["max_abs"][2],
                     "gain_2mhz_max_db": m["gain_diff_db"]["max_abs"][2], "phase_2mhz_bound_deg": m["stacked_phase_spread_deg"][2]}
     return out
+
+
+def system_rows(nz, hr, rg, sv):
+    """The system-level rows of the survey (the audit's independent check, gap 2): the decimator (REQ-10), the output rate
+    (REQ-03), the folded floor, the range, the noise figure and the buck tone, each from its evaluation's file; and the
+    uncertainties of the headroom, leakage and range rows."""
+    dc = json.loads((DATA / "sim" / "decimator.json").read_text())
+    asb = "as built (fir_hpf_400khz_gain16, 121 taps)"
+    fl = nz["floors"]
+    a_asb, a_b2 = "as-built FIR (121 taps, decimate 20)", "band-limited, as built (2 MSPS)"
+    exc = {c: fl[k][a_asb]["band_integrated_dbfs"]["total"] - fl[k][a_b2]["band_integrated_dbfs"]["total"]
+           for c, k in (("typ", "typical"), ("worst", "worst with the local temperature"))}
+    con = hr["consistency"]
+    t, w = nz["nf_analog"]["typical"]["100 kHz"], nz["nf_analog"]["worst with the local temperature"]["100 kHz"]
+    q = "band-limited, required rate"
+    rt, rw = rg["cases"]["typical"], rg["cases"]["worst with the local temperature"]
+    # uncertainties: the converter's full scale (gain error and reference drift, sv reference) moves every dBFS figure by
+    # fs_error_worst_db; the noise figure's anchor (the IF stage is about 1 dB under LTspice in the second method) moves the
+    # floor by at most 1 dB, the range by 10^(1/40) (R^4 in the radar equation)
+    u_fs = sv["reference"]["fs_error_worst_db"]
+    u_nf_db = 1.0
+    r_w = rw["decimators"][q]["ramps"]["1"]["quoted_range_m"]
+    return {
+        "decimator": {"stop_rejection_db": dc["filters"][asb]["metrics"]["stop_rejection_db"],
+                      "limit_db": dc["limits"]["alias_rejection_db"][0]},
+        "rate": {"as_built_hz": con["as_built"]["fs_hz"], "required_hz": hr["inputs"]["sample_rate_hz"]},
+        "floor": {"excess_typ_db": exc["typ"], "excess_worst_db": exc["worst"], "allowance_db": dc["allowance_db"]},
+        "nf": {"typ_db": t["nf_both_db"], "worst_db": w["nf_both_db"], "uncertainty_db": u_nf_db},
+        "range": {"typ_m": rt["decimators"][q]["ramps"]["1"]["quoted_range_m"], "worst_m": r_w,
+                  "placeholder_m": rg["limits"]["max_range_m_open"], "uncertainty_m": r_w * (10 ** (u_nf_db / 40) - 1),
+                  "uncertainty_basis": "the noise figure's 1 dB anchor uncertainty, R^4: 10^(1/40) - 1 = 5.9 % of the worst range"},
+        "buck": {"fsw_min_hz": dc["tones"]["fsw_hz"]["min"], "fsw_max_hz": dc["tones"]["fsw_hz"]["max"], "if_max_hz": hr["inputs"]["if_max_hz"]},
+        "uncertainty": {"headroom_db": u_fs, "leakage_db": u_fs,
+                        "basis": "the converter's full-scale tolerance at the worst (gain error 2.5 %FS and the internal reference's drift "
+                                 "to U8's local temperature, reference row): every level against full scale moves by it"},
+    }
 
 
 def one_temperature(hr):
@@ -259,7 +330,7 @@ def fir_words():
     rnd_in_lsb = out_lsb_codes / g_pass / math.sqrt(12)             # the output rounding, referred to the input
     # against the whole floor (mixer, IF and converter): noise.json's as-built totals over its converter share, both folded the
     # same way, so the ratio holds at every output frequency
-    nz = json.loads((HERE / "sim" / "noise.json").read_text())["floors"]
+    nz = json.loads((DATA / "sim" / "noise.json").read_text())["floors"]
     tot = {}
     for k, case in (("typ", "typical"), ("min", "worst with the local temperature")):
         b = nz[case]["as-built FIR (121 taps, decimate 20)"]["band_integrated_dbfs"]
@@ -278,6 +349,21 @@ def fir_words():
             "total_after_fir_input_lsb": {k: v["total_after_fir_input_lsb"] for k, v in tot.items()}}
 
 
+HEADLINE_KEYS = (("headroom 10 m, worst", ("headlines", "headroom_10m", "worst_db"), "dB"),
+                 ("leakage target set, typical (1 ns)", ("headlines", "leakage_target_set", "typ_dbfs"), "dBFS"),
+                 ("leakage target set, worst", ("headlines", "leakage_target_set", "worst_dbfs"), "dBFS"),
+                 ("range band-limited, worst", ("headlines", "range_bandlimited", "worst_m"), "m"),
+                 ("noise figure 100 kHz, worst", ("headlines", "nf_100khz", "worst_db"), "dB"),
+                 ("restart: clean samples typical", ("restart", "usable_typ"), "samples"),
+                 ("U45 junction, worst", ("u45_grade", "tj_worst_c"), "C"))
+
+
+def _get(d, path):
+    for k in path:
+        d = d[k]
+    return d
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true")
@@ -288,6 +374,15 @@ def main(argv=None):
         print(json.dumps({k: v for k, v in d.items() if k != "sheet"}, indent=1))
         return 0
     text = json.dumps(d, indent=1)
+    if whatif.active():
+        # a what-if of run.py: the owners wrote their results to the scratch folder; the survey is computed from them and
+        # written there, and its headlines are printed beside the committed ones
+        OUT.parent.mkdir(parents=True, exist_ok=True)
+        OUT.write_text(text)
+        old = json.loads((HERE / "sim" / "survey.json").read_text())
+        rows = [[n, "%.4g" % _get(old, k), "%.4g" % _get(d, k), u] for n, k, u in HEADLINE_KEYS]
+        whatif.print_table(["survey headline", "committed", "what if", "unit"], rows)
+        return 0
     if a.check:
         ok = OUT.is_file() and OUT.read_text() == text
         print("survey: sim/survey.json is current" if ok else "stale: sim/survey.json differs from what the inputs give now")

@@ -361,7 +361,9 @@ def main(argv=None):
         return 0
     if a.set:
         ifwhatif.check_names(a.set, ifwhatif.TargetNames(), "noise")
-        ifwhatif.compare(a.set, show(json.loads(OUT.read_text())), show(derive()))
+        d = derive()
+        ifwhatif.keep("noise.json", d)
+        ifwhatif.compare(a.set, show(json.loads(OUT.read_text())), show(d))
         return 0
     d = derive()
     text = json.dumps(d, indent=1) + "\n"

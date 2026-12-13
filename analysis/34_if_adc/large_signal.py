@@ -4,7 +4,10 @@
                                                                           circuits sim/ls_*.cir with their sim/ls_*.asc
     ./run --sim-batch python3 -u analysis/34_if_adc/large_signal.py [--jobs N] [--cold]
                                                                           LTspice (cached by hash), writes sim/large_signal.json
-    ./run --native python3 analysis/34_if_adc/large_signal.py --check     the committed circuits match the netlist now
+    ./run --native python3 analysis/34_if_adc/large_signal.py --check     the committed circuits match the netlist now, and
+                                                                          sim/large_signal.json is the cached results' (when cached)
+    ./run --native python3 analysis/34_if_adc/large_signal.py             --build, then sim/large_signal.json from the cache only
+                                                                          (the step run.py takes; a case not cached stops it)
 
 The circuit is if_model.elements (channel A; channel B for the tolerance runs) with the LTspice model of the LT6232: its
 symbol in LTspice's library (lib/sym/OpAmps/LT6232.asy) names the subcircuit LT6231 of LTC2.lib (one die, the same model), so
@@ -302,7 +305,7 @@ def post_chirp(R, J, meta, jobs):
             tg = np.asarray(g["t"], float)
             dg = _w(g, "V(pinp)") - _w(g, "V(pinn)")
             dc = np.interp(tg, np.asarray(cc["t"], float), _w(cc, "V(pinp)") - _w(cc, "V(pinn)"))
-            ts = t3 + np.arange(0, tr, 1 / FS_OUT)                       # the output samples of ramp 3
+            ts = t3 + np.arange(int(round(tr * FS_OUT))) / FS_OUT        # the output samples of ramp 3 (200 in 100 us at 2 MSPS)
             res_s = np.interp(ts, tg, dg - dc) / 1e-3                    # restart transient per volt of V200 peak
             lin_s = np.interp(ts, tg, dg) / 1e-3
             steady = np.interp(ts, tg, dc) / 1e-3
@@ -331,13 +334,29 @@ def post_chirp(R, J, meta, jobs):
     return out
 
 
-def run(jobs=3, cold=False):
+STATS = ("ltspice_runs", "cache_hits")      # bookkeeping of a run, not results: left out of the --check comparison
+
+
+def cache_only_runner(S, J):
+    """The runner when LTspice is not here (natively, from run.py): every case must be in the cache (build/cache/sim), which
+    the sim-batch run filled; a case that is not stops with the command that runs it."""
+    Rn = S.make_runner()
+    if S.PREFIX_BAKED.exists():
+        return Rn, []
+    return Rn, [k for k, txt in J.items() if not Rn.cached(txt)]
+
+
+def run(jobs=3, cold=False, write=True, cases=None):
     import adc_input_sim as S
-    cases = json.loads(CASES.read_text())
+    cases = cases or json.loads(CASES.read_text())
     J, meta = cases["jobs"], cases["meta"]
     if cold and S.CACHE.exists():
         shutil.rmtree(S.CACHE)
-    Rn = S.make_runner()
+    Rn, missing = cache_only_runner(S, J)
+    if missing:
+        print("large_signal: %d of %d cases are not in the LTspice cache (%s ...); run "
+              "`./run --sim-batch python3 -u analysis/34_if_adc/large_signal.py`" % (len(missing), len(J), missing[0]))
+        return None if not write else 1
     keys = list(J)
     Rn.run(J[keys[0]], None, timeout=900)
     outs = Rn.pmap(lambda k: Rn.run(J[k], None, timeout=1800), keys, jobs=jobs, label="large signal", est_s=20)
@@ -368,32 +387,66 @@ def run(jobs=3, cold=False):
                     "stacked_phase_spread_deg": mm["stacked_phase_spread_deg"], "stacked_gain_spread_db": mm["stacked_gain_spread_db"],
                     "bound_holds": bool(np.all(np.abs(pd).max(0) <= np.array(mm["stacked_phase_spread_deg"]) + 1e-9))}
     res["ltspice_runs"], res["cache_hits"] = Rn.stats["runs"], Rn.stats["hits"]
+    if not write:
+        return res
     OUT.write_text(json.dumps(res, indent=1))
     print("wrote sim/large_signal.json; %s" % Rn.summary())
     return 0
 
 
+def same_result(a, b):
+    return {k: v for k, v in a.items() if k not in STATS} == {k: v for k, v in b.items() if k not in STATS}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--build", action="store_true", help="native: write build/ls_cases.json and the committed circuits")
-    ap.add_argument("--check", action="store_true", help="native: the committed circuits match what the netlist gives now")
+    ap.add_argument("--check", action="store_true", help="native: the committed circuits match what the netlist gives now, and "
+                    "sim/large_signal.json is what the cached LTspice results give (when every case is cached)")
+    ap.add_argument("--show", action="store_true", help="the committed results as a table; writes nothing")
     ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--cold", action="store_true")
     a = ap.parse_args(argv)
-    if a.build or a.check:
-        cases, committed = build()
-        files = {"%s.%s" % (n, ext): txt for n, (cir, asc) in committed.items() for ext, txt in (("cir", cir), ("asc", asc))}
-        if a.check:
-            bad = [n for n, t in files.items() if not (HERE / "sim" / n).is_file() or (HERE / "sim" / n).read_text() != t]
-            print("stale: " + ", ".join(bad) if bad else "large_signal: the committed circuits match the model")
-            return 1 if bad else 0
-        (HERE / "build").mkdir(exist_ok=True)
-        CASES.write_text(json.dumps(cases))
-        for n, t in files.items():
-            (HERE / "sim" / n).write_text(t)
-        print("wrote build/ls_cases.json (%d netlists) and %s" % (len(cases["jobs"]), ", ".join("sim/" + n for n in files)))
+    if a.show:
+        d = json.loads(OUT.read_text())
+        for k, v in d["overdrive"].items():
+            print("overdrive %-6s pin max %.3f V, clamp %.2f mA, recovery %.0f us" % (k, v["pin_max_v"], v["clamp_high_peak_ma"], v["recovery_to_1lsb_us"]))
+        for k, v in d["chirp"].items():
+            for lv in ("typ", "tol_high"):
+                if lv in v:
+                    print("chirp %-15s %-8s linear peak %+.1f dBFS, %d of %d samples over 1 LSB" % (
+                        k, lv, v[lv]["linear_peak_dbfs"], v[lv]["samples_restart_over_1lsb"], v[lv]["samples_per_ramp"]))
+        m = d["match"]
+        print("match: phase difference at %s Hz max %s deg" % (m["f_hz"], ["%.1f" % x for x in m["phase_diff_deg"]["max_abs"]]))
         return 0
-    return run(a.jobs, a.cold)
+    import adc_input_sim as S
+    if S.PREFIX_BAKED.exists() and not (a.build or a.check):
+        return run(a.jobs, a.cold)           # the sim image (no kicad-cli): the netlists of the last --build, LTspice for what is new
+    cases, committed = build()
+    files = {"%s.%s" % (n, ext): txt for n, (cir, asc) in committed.items() for ext, txt in (("cir", cir), ("asc", asc))}
+    if a.check:
+        bad = [n for n, t in files.items() if not (HERE / "sim" / n).is_file() or (HERE / "sim" / n).read_text() != t]
+        if bad:
+            print("stale: " + ", ".join(bad))
+            return 1
+        res = run(write=False, cases=cases)
+        if res is None:
+            print("large_signal: the committed circuits match the model (sim/large_signal.json not compared: the LTspice cache "
+                  "is incomplete)")
+            return 0
+        if not same_result(res, json.loads(OUT.read_text())):
+            print("stale: sim/large_signal.json differs from what the cached LTspice results give")
+            return 1
+        print("large_signal: the committed circuits and sim/large_signal.json are current")
+        return 0
+    (HERE / "build").mkdir(exist_ok=True)
+    CASES.write_text(json.dumps(cases))
+    for n, t in files.items():
+        (HERE / "sim" / n).write_text(t)
+    print("wrote build/ls_cases.json (%d netlists) and %s" % (len(cases["jobs"]), ", ".join("sim/" + n for n in files)))
+    if a.build:
+        return 0
+    return run(a.jobs, a.cold)               # natively: every case from the cache, or the sim-batch command to run
 
 
 if __name__ == "__main__":

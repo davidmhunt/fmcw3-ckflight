@@ -270,6 +270,19 @@ def test_kicad_refdes_name_the_schematic_parts(nl):
     assert {"XU45A", "XU45B"} <= set(asc)
 
 
+def test_settling_bench_drawing_is_its_netlist():
+    # the switched-load settling case (tran_reset_r200) committed as a netlist and a wired drawing (the audit's gap 10); the
+    # drawing read back here is the netlist's circuit (LTspice's own readback: the README, step 3), with the switch box beside it
+    import asc_draw as AD
+    sim = AN_DIR / "sim"
+    asy = {"settle_sw": (sim / "settle_sw.asy").read_text()}
+    assert AD.check_files((sim / "if_settle.asc").read_text(), (sim / "if_settle.cir").read_text(), symbols=asy,
+                          ignore_directives=(r"^\.lib", r"^\.options")) == []
+    els = AD.element_map(AD.elements_from_netlist((sim / "if_settle.cir").read_text()))
+    assert {"SSWP", "SSWN", "SRSTP", "SRSTN", "CSMPP", "CSMPN", "Vtrk", "Vhld", "XU45A", "XU45B"} <= set(els)
+    assert "Ron=200" in (sim / "if_settle.cir").read_text()
+
+
 def test_the_committed_results_are_current():
     for script in ("if_cases.py", "if_chain.py"):
         r = subprocess.run([sys.executable, str(AN_DIR / script), "--check"], capture_output=True, text=True, cwd=ROOT)
