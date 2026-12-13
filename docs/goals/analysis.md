@@ -65,6 +65,10 @@ canonical analyses in it, `docs/findings.md` gives every finding a status, and t
 - ana-01 to ana-08 are `Accept: auto`: the independent reviewer grades each against its Acceptance,
   and the user reviews the whole at ana-09 (and spec-01 at the start). Change any of them to
   `Accept: user` before approval if a per-analysis review is wanted.
+- The user, 2026-12-12: ana-06 to ana-08 are paused while analyses 31 to 35 are brought up to the
+  survey-first rule (`docs/analysis-audit-2026-12-12.md`), and their steps are amended at the
+  user's word: each gains a first step, the survey, and its named concerns become deep dives of
+  the survey's rows.
 
 ## Rules
 - Frozen schematics: nothing under `kicad/` is changed in this goal. A change an analysis wants
