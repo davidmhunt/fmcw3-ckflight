@@ -437,6 +437,19 @@ def _connect(wires, points):
     return find
 
 
+def _netlist_name(inst: str, prefix: str) -> str:
+    """The element name LTspice writes for an instance: a subcircuit (prefix X) always gets X in front (X§U45B -> XU45B,
+    checked by --readback with LTspice 26.1.1); another prefix only when the name does not start with it."""
+    if prefix.upper() == "X" or not inst.upper().startswith(prefix.upper()):
+        return prefix + inst
+    return inst
+
+
+def _inst_name(name: str, prefix: str) -> str:
+    """The InstName to write so that LTspice's netlist names the element `name`."""
+    return name[1:] if prefix.upper() == "X" and name.upper().startswith("X") else name
+
+
 def read_asc_geometry(text: str):
     """(symbols [dict(sym, org, rot, name, value, spiceline)], wires, flags [(x, y, net)], texts [(x, y, text)])."""
     syms, wires, flags, texts, cur = [], [], [], [], None
@@ -475,9 +488,7 @@ def read_asc(text: str, symbols: dict | None = None):
         if sym is None:
             raise KeyError("symbol %s is not known: pass its .asy text in symbols=" % s["sym"])
         pins = [_xf(s["rot"], s["org"], p) for p in sym.pins]
-        name = s["name"]
-        if not name.upper().startswith(sym.prefix.upper()):
-            name = sym.prefix + name
+        name = _netlist_name(s["name"], sym.prefix)
         value = s["value"] if s["value"] is not None else sym.value
         if s["spiceline"]:
             value = (value + " " + s["spiceline"]).strip()
@@ -915,7 +926,7 @@ class Drawing:
             e, sym = p["el"], p["sym"]
             out.append("SYMBOL %s %d %d %s" % (sym.name, p["org"][0], p["org"][1], p["rot"]))
             out += list(HWINDOW.get((sym.name, p["rot"]), ()))
-            out.append("SYMATTR InstName " + e["name"])
+            out.append("SYMATTR InstName " + _inst_name(e["name"], sym.prefix))
             out.append("SYMATTR Value " + eng_value(e["value"]))
         out += ["TEXT %d %d Left 2 %s" % t for t in texts]
         text = "\n".join(out) + "\n"
@@ -999,7 +1010,7 @@ def render_png(text: str, out: Path, symbols: dict | None = None, title: str | N
                     t2 = math.degrees(math.atan2((s2[1] - cy) / (ht / 2), (s2[0] - cx) / (wd / 2)))
                     ax.add_patch(Arc((cx, cy), wd, ht, theta1=t1, theta2=t2, color="#a51d2d", lw=1.2))
         bx = _bbox(sym, s["rot"], s["org"])
-        name = s["name"] if s["name"].upper().startswith(sym.prefix.upper()) else sym.prefix + s["name"]
+        name = _netlist_name(s["name"], sym.prefix)
         val = s["value"] if s["value"] is not None else sym.value
         horiz = (bx[2] - bx[0]) > (bx[3] - bx[1])
         if horiz:

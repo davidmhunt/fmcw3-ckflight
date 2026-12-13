@@ -132,6 +132,13 @@ def test_netlist_text_and_ltspice_form_compare():
     assert els["XU1"] == ("X", ("a", "b", "c", "d", "e"), "LT6231")
 
 
+def test_subcircuit_instance_names_as_ltspice_writes_them(asc):
+    # LTspice 26.1.1 netlists an X-prefix symbol as X§<InstName> always (seen with --readback on 34's if_chain.asc)
+    assert "SYMATTR InstName U1" in asc and "SYMATTR InstName XU1" not in asc
+    assert "XU1" in AD.read_asc(asc)[0]
+    assert AD._netlist_name("U1", "X") == "XU1" and AD._netlist_name("R1", "R") == "R1" and AD._netlist_name("SP", "V") == "VSP"
+
+
 def test_a_drawing_that_shorts_or_misses_a_part_raises():
     D = AD.Drawing(ELS, title="t")
     D.row("r").start("in").shunt("V1").series("R1")
