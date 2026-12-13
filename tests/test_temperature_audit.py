@@ -220,18 +220,25 @@ def test_verdicts_follow_from_the_numbers_of_the_row(rows):
             assert (r["worst_70c"] == "inside") == (lo <= 0 and num(r["t_local_max_c"]) <= hi), r["line_refs"]
         if r["worst_70c"] == "inside":
             assert r["typical_70c"] == "inside"
-    # 85 rated lines: the worst case leaves none inside in still air, the typical case 24 (resistors and the SMA connectors).
-    # The three LMR51420 bucks were inside in the typical case after ana-12 step 1 (145.6 C of 150 C, theta JB 23.3 C/W); with
-    # the 1.1 MHz efficiency curves, the inductor's copper counted once and the FPGA core current at its junction (step 4) the
-    # typical board dissipates 7.3 W, not 6.8 W, and the bucks' own loss is the graph's loss in full: 154.9 C of 150 C
-    # ana-01 audit: with the computed open-air film coefficient (about 16 W/m2K typical, 18 worst, not the fixed 10) the
-    # worst case leaves 5 lines inside (the SMA connectors and four resistors) and the typical case 52, among them the
-    # LMR51420 bucks and every LDO but U20 and U39
+    # 85 rated lines. History of the counts: at the fixed h = 10 W/m2K the worst case left none inside and the typical case 24;
+    # with the computed open-air film coefficient (ana-01 audit, about 16 typical, 18 worst) the worst case leaves 5 and the
+    # typical case 52 inside (read from the committed table, not asserted).
+    # The counts are not pinned: they are recounted here from each row's own rated range and local temperature (a part with a
+    # junction limit also needs its hottest local temperature, which is its junction, under that limit), so the film
+    # coefficient or the powers moving changes the count and the test follows it; the row column must agree with the recount.
     rated = [r for r in rows if r["class"] != "mechanical" and r["rating_basis"] != "none"]
-    assert len(rated) == 85 and sum(r["worst_70c"] == "inside" for r in rated) == 5
-    assert {r["class"] for r in rated if r["worst_70c"] == "inside"} == {"resistor", "connector"}
-    assert sum(r["typical_70c"] == "inside" for r in rated) == 52
-    assert "U17;U18;U19" in [r["line_refs"] for r in rated if r["class"] == "ic" and r["typical_70c"] == "inside"]
+    assert len(rated) == 85                                    # the rated lines of the 2-RX BOM
+
+    def inside(r, t_col):
+        ok = num(r["rated_min_c"]) <= 0 and num(r[t_col]) <= num(r["rated_max_c"])
+        if r["tj_limit_c"]:
+            ok = ok and num(r[t_col]) <= num(r["tj_limit_c"])
+        return ok
+
+    for col, t_col in (("worst_70c", "t_local_max_c"), ("typical_70c", "t_local_typ_max_c")):
+        by_row = [r["line_refs"] for r in rated if r[col] == "inside"]
+        by_hand = [r["line_refs"] for r in rated if inside(r, t_col)]
+        assert by_row == by_hand, (col, set(by_row) ^ set(by_hand))
     assert [r["mpn"] for r in rated if r["ambient_only_70c"] == "outside"] == ["ABM10-167-12.000MHZ-T3"]
 
 

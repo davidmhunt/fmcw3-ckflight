@@ -2,7 +2,9 @@
 
 ana-01: the power tree of the 2-RX board (`kicad/`), read from today's netlist: the load on every rail, the bucks,
 regulators, thermal model, temperature audit and the 12 V input, with the report and deck (final state, step 7). Python
-models; one circuit (the 12 V hot plug) also committed as a SPICE netlist and LTspice schematic. The folder replaces `analysis/12_rail_loads` (retired: `fallback: true`, its READMEs name
+models for the tables and 24 survey circuits in LTspice (netlist and wired schematic each: the bucks' loops and load steps,
+the 12 V node, the hot plug with the whole input network, the regulators' loops and load steps); the older hot-plug circuits
+(`sim/hotplug_*.cir`, `.asc`) are kept. The folder replaces `analysis/12_rail_loads` (retired: `fallback: true`, its READMEs name
 this folder) and the power part of `analysis/16_adc_2rx` (a note in its README; its files stay because other analyses read
 them).
 
@@ -16,13 +18,16 @@ them.
 
 ## Survey
 
-`coverage.yaml` (`survey: normal`; ana-01 audit, survey stage 1) puts every item of the subject in one row: the power
-sheet, every supply rail net on every sheet with its bead-filtered branches, and every part with a pin on one of them.
+`coverage.yaml` (`survey: normal`; ana-01 audit) puts every item of the subject in one row: the power sheet, every supply
+rail net on every sheet with its bead-filtered branches, and every part with a pin on one of them. The subject is 225 parts
+and 53 nets; 77 rows cover 262 items, 16 are excluded with a stated reason (3 ground test points, 5 parts not fitted, 8
+no-connect pins), none is missing. By method: simulated 7, behavioural 17, calculated 47, datasheet 1, not evaluated 5. By
+status: Gap 28, Marginal 13, Meets 23, Information 8, Not checked yet 5; 46 rows are flagged.
 `./run --native python3 tools/coverage.py analysis/31_power --show` prints the rows with their status, `--flagged` only the
 flagged ones, `--missing` the items in no row (none), `--check` exits 1 on an error. Each row's number is a key of
 `sim/survey.json`, written by `survey.py` from the LTspice results of the survey circuits and the committed results of the
 older evaluations; `sim/survey.json#corners` is the one corner table (every factor varied and every placeholder, with its
-range and source). The survey circuits:
+range and source). The deep dive of the buck loops (`buck_loop.py`, `sim/buck_loop.json`) and the survey circuits:
 
 ```
 ./run python3 analysis/31_power/survey_circuits.py --check
@@ -31,46 +36,102 @@ range and source). The survey circuits:
 ./run python3 analysis/31_power/survey_ltspice.py collect analysis/31_power/build/survey_ltspice
 ./run python3 analysis/31_power/survey.py --check
 ./run python3 analysis/31_power/survey.py --thermal-note
+./run python3 analysis/31_power/buck_loop.py --check
 ```
 
 In order: the circuits `sim/sv_*` (no flag writes them, `--check` compares); `--fit` refits `sim/survey_fit.json` from the
 sheets' figures, then writes the circuits; the LTspice run (`--skip=NAME` leaves one circuit out); `collect` writes
 `sim/survey_ltspice.json`; `survey.py` writes `sim/survey.json` (no flag) or compares (`--check`); `--thermal-note` prints
-the board rise with a film coefficient that depends on temperature (notes only, nothing written).
-
-The LTspice run takes a few minutes (the switching board circuit most of it); its results are cached by the circuits' hash.
-Open any circuit with `./run --sim-gui ltspice analysis/31_power/sim/<name>.asc`. What to plot and what to expect (the
-numbers are `sim/survey_ltspice.json`):
-
-| Circuit | Plot | Expect |
-|---|---|---|
-| `sim/sv_buck_anchor_loop` (the sheet's 500 kHz design and two Table 9-2 rows) | `-V(out)/V(fbx)`, Bode | step 1: crossover 12 kHz, phase margin 45 deg; steps 2, 3: 62 and 57 deg |
-| `sim/sv_buck_anchor_step` (Figure 9-6) | `V(out)` around t1, t2 | about 216 mV over and under for the 1 A step (sheet 236 / 226 mV) |
-| `sim/sv_buck_u17_loop`, `_u18_`, `_u19_` (8 corners each) | `-V(out)/V(fbx)` | step 1 (typical): 22, 23, 25 deg at about 13 kHz; worst step: -38, 2, -0 deg |
-| `sim/sv_buck_u17_step`, `_u18_`, `_u19_` | `V(out)` at the load step | typical dips 34, 164, 90 mV; U17's worst corner oscillates (unstable loop) |
-| `sim/sv_board_12v` (3 steps: one node; trace; staggered clocks) | `V(n12)` .. `V(n21)`, `I(C60)` .. `I(C89)` | node ripple 25 mV p-p (step 1), up to 105 mV at U21's input (step 2); C62 0.36 A RMS |
-| `sim/sv_hotplug_fb11` (9 cables) | `V(con)`, `V(n12)`, `I(Lcable)` | central (1 uH, 0.1 ohm): 39 V at C64, 33 V on the rail, 48 A; worst 47 V, 74 A |
-| `sim/sv_ldo_u22_loop` .. `_u25_` | `-V(out)/V(fbx)` | phase margin -4, 1, 0, 2 to 4 deg (at the edge of Figure 20's stable area) |
-| `sim/sv_ldo_u20_loop`, `_u39_`, `_u21_` | `-V(out)/V(fbx)` | 87 to 88, 75, 46 to 55 deg |
-| `sim/sv_ldo_*_step` | `V(out)` at the load step | U22 511 mV, U25 340 mV (ringing), U23 62 mV, U24 23 mV, U20 6 mV, U39 3 mV |
+a rough board rise with a film coefficient that depends on temperature (a note, nothing written; its vertical-plate
+coefficient is the simple one, so it gives 43 C and 68 C at 70 C ambient where `sim/thermal.json` has 45.5 C and 71.7 C:
+the record is `thermal.py`'s, which takes the worse orientation by Churchill-Chu); `buck_loop.py` writes `sim/buck_loop.json`
+(typical and worst phase margin of U17 to U19 by both loop models, what moves it, the inductor and feed-forward options
+evaluated and not applied; `--show` prints only).
 
 ## Evaluation map
 
-| Row group of coverage.yaml | Evaluation (script) | Result file |
+One row per question the survey asks. "Results" are the committed files; figure names are in `build/` (made by
+`figures.py`, `methods.py`, `charts.py`); slide numbers are those of `deck.yaml` today; the findings are rows of
+`docs/findings.md`. The survey's own tests are `tests/test_survey_circuits.py` and `tests/test_coverage.py`.
+
+| Question | Model | Inputs | Simulation | Results | Figure | Slides | Findings | Test |
+|---|---|---|---|---|---|---|---|---|
+| How much does each rail carry, and the 12 V budget? | `consumers.py`, `currents.py`, `vccint.py`, `loads.py` | netlist, datasheet pages, Vivado report copy | none (sums) | `sim/consumers.json`, `currents.json`, `vccint.json`, `loads.json` | `tree.png`, `m_calc_loads.png` | 26, 30 to 33, 82 | P12 | `tests/test_power.py -k "hand_sum or rail_membership or pass_through"` |
+| Do the bucks hold on-time, ripple ratio and inductor peak? | `bucks.py` | divider and inductor values, DC-bias curve, `local_temperature.csv` | `sim/sv_board_12v` (start-up peaks) | `sim/bucks.json`, rows `u17_switch`, `l5_peak` .. | `m_ontime_corners.png`, `m_peak_output.png`, `ontime.png` | 34 to 38, 76, 83 | P1, P2 | `tests/test_power.py -k "p1_ or p2_ or peak_current or output_capacitance_and_ripple"`, `tests/test_survey_circuits.py -k "on_time or inductor_peak"` |
+| What phase margin do U17 to U19 have with 33 uH, typical and worst? | `buck_loop.py` (averaged peak-current-mode model fitted to Figure 9-6, and Ridley's simplified model) | netlist L and dividers, derated output capacitance (`bucks.json`), fitted network (`sim/survey_fit.json`), assumed slope ramp | `sim/sv_buck_anchor_loop`, `sv_buck_u17_loop`, `_u18_`, `_u19_`; steps `sv_buck_*_step` | `sim/survey_ltspice.json`, `sim/buck_loop.json`, `sim/survey.json` rows `u17_loop` .. `caps_5v6` | `ripple.png` | 75, 81 | P18 | `tests/test_survey_circuits.py -k "second_loop or ltspice_agrees or reproduces"` |
+| Does each linear regulator keep its headroom, with the sheet's dropout? | `regulators.py`, `survey.py` (the record's fixed maximum dropout) | divider values, buck output corners, FB11, `local_temperature.csv` | none (calculation) | `sim/regulators.json`, `sim/survey.json#headroom`, rows `u2x_headroom` | `headroom.png`, `m_reg_diss.png` | 39 to 42, 72, 84 | P6, P10, P19 | `tests/test_power.py -k headroom`, `tests/test_survey_circuits.py -k headroom` |
+| Are the regulators stable with the board's ceramics, and what do their load steps do? | behavioural LD39200, LP5907, TPS7A49 loop (`survey_circuits.py`), fitted to Figure 20 | netlist output capacitors (derated), ESR range, assumed test condition | `sim/sv_ldo_u20_loop` .. `_u39_loop`, `sv_ldo_*_step` | `sim/survey_ltspice.json`, rows `caps_5v` .. `caps_10v` | `caps.png` | 74 | P11, P36 | `tests/test_survey_circuits.py -k ltspice_agrees`, `tests/test_power.py -k output_capacitance` |
+| What ripple does the shared 12 V node carry, and the capacitors' RMS current? | `survey_circuits.py` (`sv_board_12v`), `input12v.py` (local capacitors) | netlist capacitors and positions, bucks' load currents, assumed trace inductance | `sim/sv_board_12v` (3 steps) | `sim/survey_ltspice.json`, row `ripple_12v`, `sim/input12v.json` | `icap.png`, `ripple.png` | 70 | P21 | `tests/test_survey_circuits.py -k 12v_node_ripple`, `tests/test_power.py -k buck_input_ripple` |
+| What does a hot plug do to the jack, FB11 and the rail capacitors? | `input12v.py`, `hotplug_circuit.py`, `hotplug_ltspice.py`, `survey_circuits.py` (`sv_hotplug_fb11`) | assumed cable L and R, DC-bias curve, TDK model of FB11 | `sim/sv_hotplug_fb11` (9 cables), `sim/hotplug_jack`, `hotplug_input` | `sim/survey_ltspice.json`, `sim/hotplug_ltspice.json`, `sim/input12v.json` | `hotplug.png`, `m_waveforms.png` | 52 to 57, 69 | P4, P22, P31 | `tests/test_survey_circuits.py -k hot_plug`, `tests/test_hotplug_circuit.py`, `tests/test_power.py -k "hot_plug or faults"` |
+| How hot do the parts run, in open air at 70 C? | `thermal.py`, `plate_physics.py` (film coefficient computed for open still air) | board geometry (pcbnew, read only), powers of the loop, theta values | none (plate model; second method RK4 in the test) | `sim/thermal.json`, `sim/thermal_geom.json` | `h_needed.png`, `pa.png`, `anchor.png`, `m_thermal_h.png` | 28, 43 to 47, 66, 67 | P9, T1 | `tests/test_power.py -k "thermal or plate or board_average or pa_current"` |
+| Is every BOM line inside its rated range at its local temperature? | `temperature_audit.py` | `parts/final_parts.csv`, `decisions.csv`, thermal result | none | `temperature_audit.csv`, `local_temperature.csv` | `audit_counts.png`, `m_audit.png` | 48 to 51, 68, 73, 86 | T1 to T6 | `tests/test_temperature_audit.py` |
+| What voltage does each load see, against its operating range? | `rail_voltage.py` | `bucks.json`, `regulators.json`, `currents.json`, sheet ranges | none | `sim/rail_voltage.json`, `rail_voltage.csv` | `railv.png` | 58 to 61, 71 | P14 to P17 | `tests/test_rail_voltage.py` |
+| What is in no evaluation yet? | `coverage.yaml`, `tools/coverage.py` | every part and net of the subject | none | rows `u21_nr`, `supervisors_enable`, `rf_bias_feeds`, `mixer_bias_resistors`, `j2_header` (not evaluated) | slides 4 to 16 | 3 to 25 | P13, P26, P33, T6 | `tests/test_coverage.py` |
+
+## What to plot and what to expect
+
+Open any circuit with `./run --sim-gui ltspice analysis/31_power/sim/<name>.asc` (the LTspice run takes a few minutes, the
+switching board circuit most of it; results are cached by the circuits' hash). Every loop circuit: run `.ac`, plot
+`-V(out)/V(fbx)` (the loop gain; `Vinj` breaks the loop at the top of the divider) as magnitude and phase; the margin is the
+distance of the phase from -180 deg at the 0 dB crossing. Every step circuit: run `.tran`, plot `V(out)`. The expected
+numbers are those of `sim/survey_ltspice.json` today; the loop circuits step the corner of `.step param case`.
+
+| Circuit | Plot | Expect |
 |---|---|---|
-| Buck loops (`u17_loop` ..), output capacitors, start-up | `survey_circuits.py`, `survey_ltspice.py` | `sim/survey_ltspice.json` -> `sim/survey.json` |
-| Buck on-time, inductor peak | `bucks.py` | `sim/bucks.json` |
-| 12 V hot plug, input capacitors, FB11, jack | `survey_circuits.py` (`sim/sv_hotplug_fb11`, `sim/sv_board_12v`) | `sim/survey_ltspice.json` |
-| Regulator headroom | `survey.py` (Ron dropout) from `regulators.py` | `sim/survey.json#headroom` |
-| Regulator loops and load steps | `survey_circuits.py` (`sim/sv_ldo_*`) | `sim/survey_ltspice.json` |
-| Every rail and every load's supply pin | `rail_voltage.py` | `sim/rail_voltage.json` |
-| PA junction, LED resistors, beads | `thermal.py`, `temperature_audit.py` | `sim/thermal.json`, `temperature_audit.csv` |
+| `sim/sv_buck_anchor_loop` (the sheet's 500 kHz design, then two Table 9-2 rows) | `-V(out)/V(fbx)`, Bode | step 1: crossover 12.0 kHz, phase margin 44.8 deg; steps 2, 3: 61.6 and 56.9 deg |
+| `sim/sv_buck_anchor_step` (Figure 9-6) | `V(out)` around t1 and t2 | 216 mV over and under for the 1 A step (sheet 236 / 226 mV, reading error 20 mV) |
+| `sim/sv_buck_u17_loop` (1V0, 8 corners) | `-V(out)/V(fbx)` | step 1 (typical): 13.2 kHz, 21.7 deg; step 2 (11.4 V, 0.95 MHz, 39.6 uH, least capacitance, KS 1.0): -7.9 deg |
+| `sim/sv_buck_u18_loop` (3V8) | `-V(out)/V(fbx)` | step 1: 12.7 kHz, 22.9 deg; step 2: 1.5 deg |
+| `sim/sv_buck_u19_loop` (5V6) | `-V(out)/V(fbx)` | step 1: 16.8 kHz, 24.9 deg; step 2: -0.2 deg |
+| `sim/sv_buck_u17_step` | `V(out)` at the load step (start-up first, then t1, t2) | typical dip 33.8 mV; the worst step (unstable loop) rings |
+| `sim/sv_buck_u18_step` | `V(out)` at the load step | typical dip 164 mV |
+| `sim/sv_buck_u19_step` | `V(out)` at the load step | typical dip 90 mV |
+| `sim/sv_board_12v` (3 steps: one node; 0.7 nH/mm trace; staggered clocks) | `V(n12)` .. `V(n21)`, `I(C60)` .. `I(C89)`, `V(o17)` .. `V(o19)` | step 1: 25 mV p-p on the node; step 2: up to 105 mV at U21's input (U19 81 mV); C62 0.36 A RMS (step 2); outputs ripple 0.07 to 0.5 mV |
+| `sim/sv_hotplug_fb11` (9 cables) | `V(con)`, `V(n12)`, `I(Lcable)` | central (1 uH, 0.1 ohm): 39.2 V at C64, 32.6 V on the rail, 47.7 A; worst (0.5 uH, 0.03 ohm): 47.2 V, 73.9 A |
+| `sim/sv_ldo_u22_loop` (5V) | `-V(out)/V(fbx)` | -4.0 deg at 88 kHz (least ESR), up to 0.8 deg at the other corners: the edge of Figure 20's stable area |
+| `sim/sv_ldo_u22_step` | `V(out)` after the load step at 300 us | 511 mV dip (4.49 V minimum) |
+| `sim/sv_ldo_u23_loop` (1V8) | `-V(out)/V(fbx)` | 0.7 to 4.9 deg; 67 to 94 uF is outside the plot's 1 to 22 uF |
+| `sim/sv_ldo_u23_step` | `V(out)` at 300 us | 62 mV |
+| `sim/sv_ldo_u24_loop` (3V3A) | `-V(out)/V(fbx)` | 0.3 to 0.9 deg |
+| `sim/sv_ldo_u24_step` | `V(out)` at 300 us | 23 mV |
+| `sim/sv_ldo_u25_loop` (3V3D) | `-V(out)/V(fbx)` | 1.8 to 16 deg (2 deg at the least ESR); outside the plot's capacitance range |
+| `sim/sv_ldo_u25_step` | `V(out)` at 300 us | 340 mV dip with ringing |
+| `sim/sv_ldo_u20_loop` (3V0, LP5907) | `-V(out)/V(fbx)` | 87 to 91 deg |
+| `sim/sv_ldo_u20_step` | `V(out)` at 300 us | 5.8 mV |
+| `sim/sv_ldo_u39_loop` (ADC 3V0, LP5907) | `-V(out)/V(fbx)` | 70 to 79 deg |
+| `sim/sv_ldo_u39_step` | `V(out)` at 300 us | 2.7 mV |
+| `sim/sv_ldo_u21_loop` (10V, TPS7A4901) | `-V(out)/V(fbx)` | 46.5 to 80 deg (46.5 deg at the least capacitance, an assumed 45 deg design point) |
+| `sim/sv_ldo_u21_step` | `V(out)` at 300 us | 0.4 mV |
+| `sim/hotplug_jack`, `sim/hotplug_input` (older: bead open, bead shorted) | `V(...)` of the jack, `I(Lcable)` | 12.6 to 47.7 V over the 12 cables; `hotplug_ltspice.json` |
+
+## Reads from other analyses
+
+| Reads | From | Used for |
+|---|---|---|
+| `analysis/targets/limits.yaml` (through `tools/limits.py`) | the targets of `30_requirements` (REQ-05, REQ-06) | supply range 11.4 to 12.6 V, ambient 0 to 70 C (85 C goal), `tx_power_min_dbm` |
+| `parts/final_parts.csv`, `parts/decisions.csv` | the parts phase | BOM lines and part numbers of the temperature audit |
+| `sim/fw_power_routed.rpt` | the firmware repo (copy) | FPGA dynamic power |
+| nothing from `32` to `35` | | this folder is upstream of them; the old plate model of `20_adc_2rx_apply` now lives in `plate_physics.py` |
+
+## Read by other analyses
+
+| Analysis | Reads | Used for |
+|---|---|---|
+| `30_requirements` | the findings register P and T rows; BP-27, BP-28 of `docs/board-parameters.md` (`figures.py` writes `bp27_value`, `bp28_value`) | what the power analysis cannot show; the 12 V and thermal parameters |
+| `32_sequencing` | `local_temperature.csv`, `sim/currents.json`, `sim/hotplug_ltspice.json`, `sim/hotplug_input.cir` | divider temperatures (clamped at the rated maximum) for the start-up corners; the load per rail; the cable inductances of the hot-plug case |
+| `33_rf_chain` | `rail_voltage.csv`, `temperature_audit.csv`, `local_temperature.csv`, `netlist.py`, `methods.py` (block diagram) | the supply at each RF part, the rated range of the passives, the stage temperatures |
+| `34_if_adc` | `local_temperature.csv`, `sim/bucks.json` | the passives' own temperature; the 1V0 buck's fold-back frequency and switching tone in the decimator |
+| `35_supply_noise` | `local_temperature.csv` (through `bucks.part_temps`), `input12v.py` (the input-capacitance helpers `input_capacitance`, `RAIL_OF`), `bucks.py`, `rail_voltage.csv`, `sim/regulators.json`, `sim/currents.json`, `methods.py` | the noise sources, the load steps, the options |
+
+The local temperature moved with the audit (the computed still-air film coefficient, `171f1d6`): U14 183.6 C typical and
+281.1 C worst (was 210.7 and 339.9), U30 121.8 and 176.9 C (was 148.8 and 234.2). A reader of `local_temperature.csv`
+(32, 33, 34 and 35) is on the new values once it is rerun; `docs/analysis-audit-2026-12-12.md` lists the reruns.
 
 ## Read in this order
 
-The writeup's Survey section and its flags; then `coverage.yaml` beside `sim/survey.json`; then the evaluation of a flagged
-row (the table above); then the older sections of the writeup, which stay the analysis of record until the deep dives
-reconcile them with the survey's models.
+The writeup's Survey section and its flags; then its deep dives by cause; then `coverage.yaml` beside `sim/survey.json`; then
+the evaluation of a flagged row (the evaluation map above); then the numbered sections of the writeup (1 to 12), the
+analysis of record for the older evaluations, which the survey's models and the deep dives amend where they differ.
 
 ## Rebuild everything
 
@@ -169,7 +230,7 @@ The survey circuits (ana-01 audit; section "Survey" above), each a netlist and a
 `sim/sv_B.asy` (a behavioural source) and `sim/sv_X_MPZ2012S101AT000_p.asy` (FB11, TDK's model, `.include`d from
 `datasheets/files/tdk/mpz2012s101at000_p.mod`, not copied here).
 
-Each step is a Python model. The one simulated circuit, the hot plug of the 12 V input (step 10), is also committed as a
+Each step is a Python model. The older simulated circuit, the hot plug of the 12 V input (step 10), is also committed as a
 SPICE netlist and an LTspice schematic (`sim/hotplug_jack.cir`, `.asc`, `sim/hotplug_input.cir`, `.asc`), written by
 `hotplug_circuit.py`. LTspice (Wine, in the `fmcw3-sim` image) runs the netlists over the assumed cable range
 (ana-12 step 5, `hotplug_ltspice.py`; the model is in the tools image and LTspice in the sim image, hence three commands):
@@ -230,8 +291,11 @@ twice the input because the 10 uF ceramics keep 18 % of their capacitance at 12 
    encrypted model (`cannot_show`). The options for the register (inductor value over the APS0650 rows of p6, the
    500 kHz variant for U17, U17 fed from 5V6) are each recomputed for every check, per rail, in `options` of the
    output. The only DC-bias curve on file is the Samsung CL21A106KAYNNN (10 uF 0805): `dcbias_cl21a106.csv` is its
-   plot read by `read_dcbias.py` (reads pixels of the vendor PDF; run once, the CSV is committed). Capacitors
-   with no curve are not counted in the minimum capacitance.
+   plot read by `read_dcbias.py` (reads pixels of the vendor PDF; run once, the CSV is committed). A capacitor with no
+   curve takes the bounded rule (ana-01 audit): twice the curve's loss at the same fraction of its rated voltage (the
+   Samsung voltage code of the part number), at most 80 %, C0G parts none; the 1V0 rail's minimum is then 82.5 uF of the
+   177.8 uF typical (it was 14.9 uF counting only the two parts with a curve). The rule is an assumption, replaced by each
+   part's own curve.
    - `./run python3 analysis/31_power/bucks.py --check` (`--show`). Writes `sim/bucks.json`.
    - The temperature of each part is the ambient (0 and 70 C) until `local_temperature.csv` (columns `refdes,
      t_local_min_c, t_local_max_c`, written by step 5) exists; `bucks.py` then reads it, and its output says which.
@@ -248,9 +312,11 @@ twice the input because the 10 uF ceramics keep 18 % of their capacitance at 12 
    keeps U22 marked incomplete); the dissipation `(Vin - Vout) Iout + Vin Iq` and a junction-temperature bound from
    the sheet's RthJA (step 4 replaces it with the board path); and the output capacitance derated for DC bias,
    tolerance and class against the stability range of each sheet (LP5907 0.7 to 10 uF, TPS7A49 2.2 to 10 uF, LD39200 1 to
-   22 uF with the ESR window of Figure 20 read from the plot). The capacitors with no DC-bias curve on file count nothing
-   in the minimum that can be shown; the output gives the loss they could suffer and still meet it. `options` adds
-   10 uF 25 V parts to the regulator that falls short (U21).
+   22 uF with the ESR window of Figure 20 read from the plot). The capacitors with no DC-bias curve take the bounded rule of
+   step 6 (they are in the minimum that can be shown, which `c_min_upper_uF` brackets from above); only U21 stays under
+   its 2.2 uF minimum (1.48 uF shown, 1.54 uF at best). `options` adds 10 uF 25 V parts to the regulator that falls short
+   (U21). The survey's LD39200 rows go further than this range check: U22 to U25 meet the range and have a loop phase margin
+   of -4 to 4 deg with their ceramics (finding P36), so the range alone is not "Meets".
    - `./run python3 analysis/31_power/regulators.py --check` (`--show`). Writes `sim/regulators.json`.
    - The part temperature is the ambient until `local_temperature.csv` exists, as for `bucks.py`.
 
@@ -265,10 +331,16 @@ twice the input because the 10 uF ceramics keep 18 % of their capacitance at 12 
    C/W, TPS7A49 DGN p6; psi JB is within 0.3 C/W of each) or, where no theta JB is on file, the sheet's theta JA less the
    JEDEC board's plate resistance at the JEDEC still-air condition (`corr`: U8 only). That plate resistance is taken at a
    fixed `H_JEDEC` = 10 W/m^2 K, not at the film coefficient being swept: the package term of every part is independent of
-   the cooling (ana-12 audit item 1: it was computed at the swept h, so the FPGA "could not be cooled"; its h_required is now
-   143 W/m^2 K). The PA's dissipation subtracts the RF at the level its supply current is specified for (22 dBm, qorvo p2:
-   158 mW), not the 24.4 dBm required at the SMA. Cases: typical (all GND fills, h = 10 W/m^2 K) and worst (maximum
-   powers, the L2 and L5 planes only), each at 70 C (required) and 85 C (goal), and the worst case at h = 7 and 15. Output:
+   the cooling (ana-12 audit item 1: it was computed at the swept h, so the FPGA "could not be cooled"; its h_required is
+   248 W/m^2 K, the PA's 670). The PA's dissipation subtracts the RF at the level its supply current is specified for (22
+   dBm, qorvo p2: 158 mW), not the 24.4 dBm required at the SMA. Film coefficient (ana-01 audit): computed for open still
+   air at the board's own rise (`plate_physics.still_air_h`: natural-convection plate correlations, horizontal (both faces,
+   L = A / perimeter) and vertical (Churchill-Chu, long side upright), plus radiation at emissivity 0.9, the worse
+   orientation, at the required ambient): 15.9 W/m^2 K typical and 17.75 worst (rises 45.5 and 71.7 C), where the fixed
+   h = 10 gave 72.3 and 127.2 C. `--set h=N` replaces it by an enclosure's or a fan's (a placeholder the user sets).
+   Cases: typical (all GND fills, h typical) and worst (maximum
+   powers, the L2 and L5 planes only, h worst), each at 70 C (required) and 85 C (goal), and the worst case at h = 7 and 15
+   (kept as sensitivity runs, with the former 10). Output:
    Tj and margin per part, the film coefficient `h_required` at which each part meets its limit at 70 C with the junction
    temperature at that cooling (`tj_at_need_c`), the still-air ambient `ta_max`, the PA supply current at which U14
    reaches its 170 C (`pa_current_limit_ma`) and the `anchor`. A junction above the model's range (`MODEL_TJ_MAX_C`, 175 C:
@@ -276,21 +348,23 @@ twice the input because the 10 uF ceramics keep 18 % of their capacitance at 12 
    - Anchor. The upstream board ran on the bench (the survey records the hardware history in the xdc log; it does not say
      "open air", taken here from the directive) with a PA enabled for a fraction of the time that the host sets: in
      `control.vhd` /PA_EN is high in the ramp and, in the gap, only when `pa_mode` = 0 (host packet byte 19); the sweep
-     delay is also the host's, and neither is on file. Run at a 25 C room, still air, typical powers and copper: with the
-     PA on all the time (h = 10) the board averages 97 C, the PA is at 166 C (limit 170) and the FPGA at 104 C (over the
-     industrial 100 C of the part fitted); with the PA on half the time the board averages 82 C, the PA 116 C and the FPGA
-     88 C. At h = 7 the full-time case crosses ten limits; at h = 15 nothing does. A hand estimate of the film coefficient
-     at the board's 72 K rise (free convection on a 0.1 m plate 1.42 (dT/L)^0.25 plus radiation 4 eps sigma T^3) is about
-     15 W/m^2 K, so h = 10 is the pessimistic end for a hot board. Believable as a hot board that works (a PA near 116 to
-     166 C, an FPGA near 88 to 104 C), not as a
+     delay is also the host's, and neither is on file. Run at a 25 C room, still air (computed h 13.5 W/m^2 K with the PA on
+     all the time, 12.9 half the time), typical powers and copper: with the PA on all the time the board averages 79 C, the
+     PA is at 147 C (limit 170) and the FPGA at 85 C (under the industrial 100 C of the part fitted); with the PA on half the
+     time the board averages 69 C, the PA 103 C and the FPGA 76 C. At the former fixed h = 10 the full-time case was 97 C,
+     166 C and 104 C (the FPGA over its limit), at h = 7 it crosses ten limits, at h = 15 none. A hand estimate of the film
+     coefficient at the board's 54 K rise (free convection on a 0.1 m plate 1.42 (dT/L)^0.25 plus radiation 4 eps sigma
+     T^3) is 13.8 W/m^2 K, 2 % from the computed value. Believable as a hot board that works (a PA near 103 to 147 C, an FPGA
+     near 76 to 85 C), not as a
      validation: no temperature of that board was measured, so the absolute numbers are unconfirmed; a thermocouple or
      infrared reading of the PA and FPGA on the upstream board settles it.
    - `./run --native python3 -I analysis/31_power/thermal.py --geom` reads `kicad/fmcw3.kicad_pcb` with pcbnew (read
      only) into `sim/thermal_geom.json`; `./run python3 analysis/31_power/thermal.py [--check] [--show]` writes
      `sim/thermal.json` (about 30 s).
-   - The Tj above the model's range are not predictions (radiation and convection rise with the temperature, so the real
-     board is cooler than the constant-h model); the verdict "over the limit" holds, and the h that meets the limit is the
-     useful number. A part's limit and the page of its theta are in `PARTS`; the FPGA is judged at the industrial 100 C of its MPN
+   - The Tj above the model's range are not predictions (the film coefficient is computed at the board's own rise, but the
+     parts' hot spots are not on that plate's mean); the verdict "over the limit" holds, and the h that meets the limit is the
+     useful number. At 70 C 3 of the 13 hot parts are over their limit in the typical case (U14, U20, U30; it was 11 at the
+     fixed h = 10) and all 13 in the worst case. A part's limit and the page of its theta are in `PARTS`; the FPGA is judged at the industrial 100 C of its MPN
      (the schematic value says commercial, 85 C).
 9. **Temperature audit** (`temperature_audit.py`, step 5; findings T1 to T6). One row per fitted BOM line of the 2-RX
    (`parts/final_parts.csv`, `parts/decisions.csv`, the netlist): the rated range with its datasheet id and page (the JLC
@@ -359,12 +433,14 @@ error before anything is written. Names:
 | name | changes |
 | --- | --- |
 | `ambient=85`, `ambient_cold=-10`, `ambient_goal=95` | the hot, cold and goal ambient (limit ids `ambient_hot_c`, `ambient_cold_c`, `ambient_hot_c@goal`) |
-| `h=7` | the film coefficient of the plate in W/m2K (the JEDEC condition does not move) |
+| `h=30` | the film coefficient of the plate in W/m2K, replacing the computed open still air (an enclosure or a fan: a placeholder you set; the JEDEC condition does not move) |
 | `load.U14=+20%` (or `*1.2`, `-10%`) | the typical and maximum current, and the floor, of a consumer row |
 | `L5..L7=4.7u` (or `L5,L6=...`) | a netlist value by refdes; the model takes the APS0650 row of that value (no row: it stops) |
 | any limit id or target key | `tx_power_dbm=20` and the like |
 
-`./run python3 analysis/31_power/run.py --help` lists them. Three worked examples (outputs trimmed to the rows that matter):
+`./run python3 analysis/31_power/run.py --help` lists them. Four worked examples, rerun on the committed state of the audit
+(2026-12-12; the tag in `build/whatif/` is a hash of the changes; columns are the committed value, the what-if value, the
+change; output trimmed to the rows that matter):
 
 1. Ambient 85 C, thermal only (the powers do not depend on the ambient except through the loop, so `run.py --set ambient=85`
    is the full answer; this is the quick one):
@@ -373,7 +449,18 @@ error before anything is written. Names:
    ./run python3 analysis/31_power/thermal.py --set ambient=85
    ```
 
-   16 of 88 thermal results change (the ambient-dependent rows: highest ambient in still air, margins to each junction limit).
+   > what if ambient_hot_c=85: 40 of 88 results of thermal change (committed data untouched)<br>
+   > required ambient 70 -> 85 C<br>
+   > board average rise, worst 71.7 -> 67.9 C (-3.8, -5.3 %)<br>
+   > U14: highest ambient in still air -41.1 -> -36.9 C<br>
+   > U17: Tj at the required ambient, still air 164 -> above 175 C<br>
+   > U30: film coefficient it needs 248.2 -> not reachable W/m2K<br>
+   > U30: highest ambient in still air -6.9 -> -2.9 C<br>
+   > PA supply current at its Tj limit 223 -> 177 mA (-46, -20.6 %)
+
+   The rows that change are the ambient-dependent ones: the junctions, the film coefficient each part needs and the
+   highest ambient in still air (the board rise falls 3.8 C because the film coefficient is computed at the higher ambient,
+   where radiation carries more). Nothing electrical changes, which is why `thermal.py` alone is the answer.
 
 2. The PA current up 20 % (U14, the QPA9501 floor row):
 
@@ -381,8 +468,15 @@ error before anything is written. Names:
    ./run python3 analysis/31_power/run.py --set load.U14=+20%
    ```
 
-   The loop reaches its fixed point after 3 passes. 12 V input, maximum: current at 12 V 1063.3 -> 1134.8 mA; U14
-   dissipation 3.2982 -> 3.9895 W; the thermal, audit and rail-voltage tables follow.
+   > the loop is at its fixed point after pass 3 (pass 3 changed nothing)<br>
+   > loads: 12 V input, max: current at 12 V 1063.3 -> 1134.8 mA (+6.7 %); power 12.76 -> 13.617 W<br>
+   > loads: 5V6: DC load, maximum 0.9646 -> 1.0946 A; U22: load, maximum with the PA floor 957.75 -> 1087.8 mA<br>
+   > regulators: U22: dissipation, worst 1.026 -> 1.165 W; U21: headroom, worst board 34 -> 26 mV; U24: headroom -176 -> -179 mV<br>
+   > thermal: U14: dissipation, worst 3.2982 -> 3.9895 W; board average rise, worst 71.7 -> 75.5 C; PA supply current at its Tj limit 223 -> 226 mA<br>
+   > temperature_audit: hottest local temperature, worst board 281.1 -> 313.9 C; lines outside their range, typical board 33 -> 39
+
+   The 20 % more PA current costs 0.86 W at the 12 V input and 3.8 C of board rise; U21's headroom falls to 26 mV through
+   the FB11 drop and U22 carries 130 mA more across its drop.
 
 3. L5 to L7 at 4.7 uH instead of the fitted 33 uH:
 
@@ -390,9 +484,7 @@ error before anything is written. Names:
    ./run python3 analysis/31_power/run.py --set L5..L7=4.7u
    ```
 
-   Output (quoted; columns are the committed value, the what-if value, the change):
-
-   > loop pass 3: ... changed in pass 3: nothing: fixed point<br>
+   > the loop is at its fixed point after pass 3 (pass 3 changed nothing)<br>
    > loads: peak limit, 60 % of Isat 2.118 -> 6.06 A (+186.1 %)<br>
    > loads: 1V0 inductor ripple, 1.1 MHz 0.031795 -> 0.22324 A pp (+602.1 %)<br>
    > loads: 5V6 inductor ripple, 1.1 MHz 0.10285 -> 0.72211 A pp (+602.1 %)<br>
@@ -400,10 +492,30 @@ error before anything is written. Names:
    > bucks: 5V6 ripple ratio K, max 0.063 -> 0.439 (+596.8 %)<br>
    > bucks: 5V6 K inside 0.2 to 0.6: no -> yes<br>
    > bucks: 5V6 output ripple, worst 1.22 -> 8.55 mV (+600.8 %)<br>
-   > thermal: board dissipation, worst 12.602 -> 12.125 W (-3.8 %)
+   > regulators: U21: headroom, worst board 34 -> 40 mV; U24: headroom -176 -> -175 mV<br>
+   > thermal: board dissipation, worst 12.602 -> 12.125 W (-3.8 %); board average rise, worst 71.7 -> 69.5 C
 
    The smaller inductor has 6 times the ripple and moves the 5V6 buck into the 0.2 to 0.6 ripple-ratio window the datasheet
-   asks for; less ripple loss, so the board dissipates 0.48 W less at the worst corner. Its output ripple rises to 8.55 mV.
+   asks for; less ripple loss, so the board dissipates 0.48 W less at the worst corner and its rise falls 2.2 C. The output
+   ripple rises to 8.55 mV. It does not touch the loop rows of the survey (the loop circuits are not part of this chain: run
+   `survey_circuits.py --fit` and the LTspice run after changing a buck's inductor, and `buck_loop.py` for its options).
+
+4. An enclosure or a fan: `h=30` replaces the computed open-air film coefficient (15.9 and 17.75 W/m2K) by a placeholder you
+   set:
+
+   ```
+   ./run python3 analysis/31_power/thermal.py --set h=30
+   ```
+
+   > what if h=30: 43 of 88 results of thermal change (committed data untouched)<br>
+   > board average rise, worst 71.7 -> 42.4 C (-29.3, -40.9 %)<br>
+   > U17: Tj at the required ambient 164 -> 133 C; U24: 152 -> 122 C; U22: above 175 -> 146 C; U30: above 175 -> 146 C<br>
+   > PA supply current at its Tj limit 223 -> 325 mA (+102, +45.7 %)<br>
+   > anchor, PA on 1 of the time: PA Tj 146.8 -> 116.6 C; FPGA Tj 85 -> 55.2 C
+
+   At h = 30 the worst case still has 7 of the 13 hot parts over their limits (U14 247.6 C against 170, U30 145.8 against
+   100, U20, U22, U23, U25, U39 by 7 to 21 C) and the typical case has only U30, 0.2 C over; the PA needs 670 W/m2K
+   (`h_required`), so a housing with airflow does not replace its heat path.
 
 Other commands of this step: `./run python3 tools/where.py analysis/31_power 12.76` traces a printed number to the key that
 holds it, the model line that writes it and the inputs it reads (`--slide N` does the same for a slide; `--build` writes
@@ -430,8 +542,8 @@ stamps STALE) when an input's sha256 differs from `freshness.sha256.json` (writt
 ## Outputs
 
 - `sim/` (committed): `consumers.json`, `currents.json`, `vccint.json`, `loads.json`, `bucks.json`,
-  `regulators.json`, `thermal.json`, `thermal_geom.json`, `input12v.json`, `fw_power_routed.rpt`, `sim/hotplug_jack.cir`, `sim/hotplug_jack.asc`, `sim/hotplug_input.cir`, `sim/hotplug_input.asc`, `sim/hotplug_ltspice.json`; `dcbias_cl21a106.csv` (the DC-bias curve read from the vendor plot).
-- `temperature_audit.csv`, `local_temperature.csv`, `figures.py`, `writeup.md`, `deck.yaml` (committed).
+  `regulators.json`, `thermal.json`, `thermal_geom.json`, `input12v.json`, `rail_voltage.json`, `fw_power_routed.rpt`, `sim/hotplug_jack.cir`, `sim/hotplug_jack.asc`, `sim/hotplug_input.cir`, `sim/hotplug_input.asc`, `sim/hotplug_ltspice.json`; the survey: `sim/sv_*.cir`, `.asc`, `.asy`, `survey_fit.json`, `survey_ltspice.json`, `survey.json`, `buck_loop.json`; `dcbias_cl21a106.csv` (the DC-bias curve read from the vendor plot).
+- `temperature_audit.csv`, `local_temperature.csv`, `rail_voltage.csv`, `coverage.yaml`, `figures.py`, `writeup.md`, `deck.yaml` (committed).
 - `build/` (generated): `*.png`, the tables, `facts.json`; `reports/31_power.pdf`, `.pptx`, `_ppt.pdf` (built, not committed).
 - Findings: `analysis/30_requirements/findings_register.yaml` (P1, P2, P4, P6, P9 answered; P10 to P12, T1 to T6 added by
   ana-01; P14 to P17 (rails outside a load's range) and P18 to P22 (what the analysis cannot show) added by ana-12; the
@@ -461,12 +573,24 @@ stamps STALE) when an input's sha256 differs from `freshness.sha256.json` (writt
   `test_junction_temperature_*`, `test_the_requirement_is_not_met_*`, `test_pa_current_limit_*`): the plate resistance and
   coupling against a second method (RK4 on the fin equation) written in the test, the board average rise and the part
   powers worked from datasheet figures, the via and JEDEC corrections by hand, Tj re-added from its pieces and re-solved,
-  the film coefficient that meets U22's limit solved again, the PA current limit from the linear slope.
+  the film coefficient that meets U22's limit solved again, the PA current limit from the linear slope (the slope is the
+  model's own: the one headline here not recomputed independently). The still-air film coefficient and rise of the
+  board (`test_board_average_rise_and_powers_hand`): a plate correlation set written in the test (Incropera and DeWitt
+  9.6 horizontal, 9.4 vertical, air tables interpolated, radiation at 0.9), the rise iterated from P / (2 h A); the model
+  agrees to 0.1 %.
 - The 12 V input (`test_input_*`, `test_buck_input_ripple_hand`, `test_hot_plug_*`, `test_faults_*`, `test_options_hand`): the
   derated capacitance and the rating worked in the test from the vendor-plot CSV; the ring against the closed form of the
   series RLC step, the R = 0 bound against the energy balance written in the test, and the DC-bias ring against a second
   integrator (voltage and current as states, semi-implicit Euler); the Middlebrook damper and the fault limits by hand.
 - Each script's own checks: the `--check` commands above.
+
+`./run uv run pytest tests/test_survey_circuits.py tests/test_coverage.py -q` (the survey): the committed circuits are what
+the generator writes and each schematic is its netlist; LTspice agrees with the analytic loop gain of the 11 loop
+circuits; and each headline recomputed in the test from netlist values and datasheet constants, none by calling the model's
+own function: a buck's phase margin by Ridley's modulator typed in the test (the sheet gives no loop equations; the
+error-amplifier network is the fit to Figure 9-6, the same in both), the U24 and U21 headroom from the dividers and sheet
+figures, the inductor peaks, the U17 on-time, the 12 V node ripple by charge balance (24.9 mV against LTspice's 25.1), and
+the hot-plug peaks against the lossless energy bound and a second integrator with the bead open and shorted.
 
 `./run uv run pytest tests/test_temperature_audit.py tests/test_power_report.py -q`: every fitted BOM line of the 2-RX has
 a row, a part per class hand-checked from its datasheet; the report facts and deck against the models; BP-27 and BP-28
@@ -478,7 +602,10 @@ Each is a row of `docs/findings.md` that names what settles it (ana-12 step 5): 
 bench load step or Bode measurement; on lay-03's bring-up list), P19 the load step when the PA is enabled (ana-05 simulates the
 5V6 and 5 V response), P20 a buck's output over-voltage on a fault, P21 the input capacitors' RMS current against their rating
 (a ripple-current rating of the part and a bench measurement), P22 the assumed cable of the hot-plug estimate (the LTspice sweep
-above shows the peak runs from 12.6 to 47.7 V over the assumed cables: a measurement of the real adapter lead settles it).
+above shows the peak runs from 12.6 to 47.7 V over the assumed cables: a measurement of the real adapter lead settles it),
+P31 the plug-in current through FB11 (48 A central, 74 A worst, against a 4 A DC rating with no pulse rating), P36 the
+LD39200 regulators U22 to U25 at the edge of the stable area with ceramics (ST's model or a bench load step settles it).
+P18 now has numbers (22 to 25 deg typical, -8 / 2 / -0 deg worst, by the behavioural model), still not a measurement.
 
 ## Known gaps
 
@@ -488,18 +615,23 @@ above shows the peak runs from 12.6 to 47.7 V over the assumed cables: a measure
   the 12 V range, the temperature and component tolerance is done per check in the later steps.
 - Buck checks: tON_MIN has a typical value only (70 ns, no min or max in the sheet); Isat is a typical value with no
   tolerance and no temperature curve; the inductance against current and temperature is not on file (only the -40 %
-  point at Isat); only the 10 uF 0805 capacitors have a DC-bias curve, so the capacitance minimum of the 1V0 rail
-  (about 15 uF of 180 uF fitted) is a bound; the part temperatures are the ambient until step 5; loop stability is
-  not demonstrated (no loop model for the Y variant, the XF model is encrypted).
+  point at Isat); only the 10 uF 0805 capacitors have a DC-bias curve, the others take the bounded rule (so the
+  capacitance minimum of the 1V0 rail is 82 uF of 178 uF typical, an assumption); loop stability is a behavioural model
+  (averaged peak-current-mode, its network fitted to the 500 kHz part's Figure 9-6 and assumed for the 1.1 MHz variant, the
+  slope ramp assumed; TI's model of the Y variant is encrypted), good to its two-model difference of 12 to 15 deg at the
+  typical case and 20 to 30 deg at the worst: it is not a measurement (finding P18).
 - Regulator checks: the LD39200, LP5907 and TPS7A49 sheets give a maximum dropout at one rated current only, so that figure
   is used at every load (a bound for a light load; the typical curves of the TPS7A49 and LD39200 are read from plots, about 5 mV,
   and only the 125 C point is used); the ranges `LOAD_RANGES` holds for the dropout case are the same sheet figures as the rows of `rail_voltage.py` (a test compares them; ana-12 step 6 makes them one list); the LD39200 stability area (Figure 20) is read from the plot (about
   10 % reading error) and its 22 uF right edge is the plot's edge, not a stated maximum; the TPS7A49 has no maximum
   ground current at 100 mA (the typical is used); only the 10 uF 0805 part has a DC-bias curve, so U39's 1 uF and 100 nF
-  capacitors are not counted in the capacitance that can be shown; the junction temperature is a bound from the sheet's
-  RthJA until step 4.
-- Thermal: still air with no enclosure or airflow (the requirement states neither); h = 10 W/m^2 K is the central value and
-  h = 7 to 15 the spread (the board's own rise scales as 1/h, 115 C at the worst case); the plate is a circle of the board's
+  capacitors take the bounded rule; the junction temperature is a bound from the sheet's RthJA until step 4. The LD39200
+  loop is a fit to one plot (Figure 20's lower ESR edge) with an assumed test condition (3.3 V, 470 nF CBYP, 100 mA); ST's
+  model or a bench step settles it (P36).
+- Thermal: open still air with no enclosure or airflow (the requirement states neither; the housing and airflow are the
+  user's decision, `--set h=N`); the film coefficient is computed (15.9 typical, 17.75 worst W/m^2 K at 70 C, emissivity 0.9
+  assumed, correlations good to about 10 %), h = 7 to 15 kept as sensitivity runs (the board's own rise scales as 1/h);
+  the plate is a circle of the board's
   area with every part's coupling taken from the centre (the board's real shape and the parts' off-centre positions are in
   the stated uncertainty); the heat leaves only through the copper and the two faces (no heat sink, connectors or cables);
   the QPA9501 current at the required power is the 22 dBm floor, so the PA, U22 and the 5V6 buck are lower bounds; the
@@ -507,10 +639,14 @@ above shows the peak runs from 12.6 to 47.7 V over the assumed cables: a measure
   four-layer figures (the LTC2292 and LD39200 sheets do not name the board); the vias reach L2 only (L5 and the outer
   layers are not counted in the path, so the `ep` parts are conservative).
 - 12 V input: the adapter's cable inductance and resistance are not on file (assumed ranges, stated in the output); the
-  hot-plug peak uses the small-signal DC-bias curve for the charge and holds it flat above 25 V; the bead FB11 is ignored in the
-  lumped node (the two nodes bracket it); which capacitor serves which converter is read from the board positions (8 mm), the
-  netlist does not say; only the 10 uF part has a curve, so C89 (1 uF 50 V, at U21) counts nothing in the minimum that can be shown;
-  the survivable reverse current of the ICs is in no sheet.
+  hot-plug peak uses the small-signal DC-bias curve for the charge and holds it flat above 25 V; the bead FB11 is ignored in
+  `input12v.py`'s lumped node (its two nodes bracket it) and is TDK's small-signal model, at no bias, in `sv_hotplug_fb11` (a
+  real bead saturates at the 48 A plug-in current, which lowers its impedance: that circuit is bracketed by the older bead-open
+  and bead-shorted ones); the cable's inductance and resistance and the 0.7 nH/mm trace inductance of the 12 V node are
+  placeholders (adapter lead data and the layout's trace settle them); which capacitor serves which converter is read from
+  the board positions (8 mm), the netlist does not say; C89 (1 uF 50 V, at U21) takes the bounded rule in the minimum that can
+  be shown; the capacitors' ripple-current rating is on no sheet on file (P21); the survivable reverse current of the ICs is
+  in no sheet.
 - The buck efficiency is read from graphs for 3.3 V and 5 V outputs; 3.8 V, 5.6 V and 1 V are estimates.
 - The FPGA core current rests on a Vivado report made without an activity file (confidence Low); the worst case is a
   stated bound (K_TOGGLE = 4), not a datasheet number.

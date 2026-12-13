@@ -51,6 +51,37 @@ ana-06 to ana-08 are paused until this is done.
 
 ## Record of fixes
 
+**31_power.** The survey (`analysis/31_power/coverage.yaml`, `survey: normal`) covers the power sheet, every supply rail net on
+every sheet with its bead branches, and every part with a pin on one: 225 parts and 53 nets in 77 rows, none missing (16 items
+excluded with a stated reason). Rows by method: simulated 7, behavioural 17, calculated 47, datasheet 1, not evaluated 5. By
+status: Gap 28, Marginal 13, Meets 23, Information 8, Not checked yet 5; 46 rows are flagged. New survey models (24 LTspice
+circuits, each a netlist and a wired schematic that LTspice reads back as the same circuit):
+- a behavioural buck loop (averaged peak-current-mode model fitted to the sheet's Figure 9-6, checked first on the sheet's own
+  designs; LTspice agrees with its analytic loop gain to under 0.04 deg) and its deep dive `buck_loop.py` (both loop models,
+  typical and worst, what moves the margin, the inductor and feed-forward options evaluated and not applied);
+- the linear regulators with their output networks (the LD39200 loop fitted to Figure 20, the LP5907 and TPS7A4901 loops, load
+  steps), the fixed maximum dropout of the record for headroom;
+- the whole 12 V node: the three bucks and all six input capacitors switching on one node, with trace inductance;
+- the hot plug with the whole input network (FB11 as TDK's model, nine assumed cables);
+- the still-air film coefficient computed for the board at its own rise (plate correlations plus radiation) in place of the
+  fixed 10 W/m2K, and a bounded derating rule for capacitors with no DC-bias curve.
+
+The survey flags the following; one new finding records it (P36) and P18, P9, T1, P10, P4, P22, P31 and P21 are restated with
+the audit's numbers:
+- the bucks at 33 uH: phase margin 22 to 25 deg typical against 45, and U17's on-time (P18, P1);
+- the LD39200 regulators U22 to U25 at the edge of the datasheet's stable area with ceramics, two of them outside the plot's
+  capacitance range (P36);
+- the hot plug: 39.2 V at C64 against the 24 V jack and the 25 V capacitors, 48 A through FB11 (P22, P4, P31);
+- headroom of U22, U24 and U25 (P10), and four rails outside a load's range (P14 to P17);
+- the PA and FPGA junctions over their limits in open air (T1);
+- five items not evaluated (C95, the supervisors' enable network, the RF bias feeds, the mixer bias resistors, J2).
+
+What remains for the user:
+- which buck fix, if any (the inductor or feed-forward options are evaluated, not applied), or a bench Bode or load step (P18);
+- the LD39200 model (ST's model, an FAE statement of the ceramic range, or a bench load step; P36);
+- housing and airflow: the thermal headline depends on the film coefficient (`--set h=N` runs it);
+- adapter lead and trace inductance data, which set the hot-plug peak and the 12 V node ripple (P22, P21).
+
 **33_rf_chain.** The survey (`analysis/33_rf_chain/coverage.yaml`, `survey: strict`) covers the tx, rx1, rx2 and mixer
 sheets and their RF, LO, bias and supply nets: 113 parts and 71 nets in 36 rows, none missing, with 28 PLL-loop items left to
 ana-06. Rows by method: simulated 22, behavioural 4, calculated 5, datasheet 3, not evaluated 2. New survey models:
@@ -79,6 +110,19 @@ What remains for the user:
 
 | Analysis | What changed | Old value | New value | Cause | Commit |
 |---|---|---|---|---|---|
+| 31_power | Buck phase margin, U17 / U18 / U19, typical (deg) | not shown (P18: "cannot be shown", no loop model) | 21.7 / 22.9 / 24.9 (Ridley's simplified model 34.4 / 34.7 / 39.8: the stated uncertainty, 12 to 15 deg); crossover 13 to 17 kHz; rule 45 | new behavioural model: averaged peak-current-mode model fitted to Figure 9-6, checked on the sheet's own designs first (44.8, 61.6, 56.9 deg); LTspice agrees to under 0.04 deg | 2332f20, 01675d4 |
+| 31_power | U17 worst phase margin (deg) | -38 (U18 2, U19 -0) | -7.9 (U18 1.5, U19 -0.2); Ridley 22.1 / 22.5 / 24.7 | capacitor rule: the survey counted only the two parts with a DC-bias curve (14.9 uF of 178 uF typical on 1V0); the bounded rule (twice the curve's loss at the same fraction of the rating, at most 80 %) counts all (82.5 uF) | 171f1d6 |
+| 31_power | 12 V input ripple (mV p-p) | 38 typical / 57 worst at U17's one local capacitor (U18 144 / 217, U19 134 / 207) | 25 on the node with all six capacitors and the three bucks in phase, typical capacitance; 44 to 105 with 0.7 nH/mm of trace (U19 81, U21 105); 0.6 at the jack behind FB11 | the old figure took one local capacitor per converter; the node holds every capacitor (hand charge balance 24.9); trace inductance is a placeholder that raises the far end | 2332f20, bdd61a6 |
+| 31_power | Hot-plug peak, central cable 1 uH, 0.1 ohm (V) | 42.4 at the jack with C64 alone (13 to 48 over the cables) | 39.2 at C64 and 32.6 on the rail; worst cable 47.2 V; 47.7 A / 73.9 A through FB11 (central / worst) | FB11 (TDK model) and the other input capacitors now in the circuit; verdict unchanged (24 V jack, 25 V capacitors); the plug-in current against FB11's 4 A DC rating (no pulse rating) is P31 | 2332f20, bdd61a6 |
+| 31_power | LD39200 output capacitors U22 to U25 (status; phase margin, deg) | Meets (1 to 22 uF plot, ESR conflict unresolved) | Gap: -4 / 1 / 0 / 2 to 4 against 45; U23 and U25 outside the plot's range (P36) | loop fitted to Figure 20's lower ESR edge (assumed test condition 3.3 V, 470 nF CBYP, 100 mA): the board's ceramics sit at the edge of ST's stable area; only as good as that fit | 2332f20, 4f5c6de, a2cd1b0 |
+| 31_power | U21 headroom, worst board (mV) | +9 | +34 | divider temperatures from the new local temperatures (film coefficient computed, not fixed 10); the dropout stays the sheet's fixed maximum (the survey's first Ron-scaled figures, +600 for U21, +65 for U24, +176 for U25, -144 for U22, were withdrawn) | 171f1d6 |
+| 31_power | U24 headroom, worst board (mV) | -179 | -176 (U22 -274 and U25 -7 unchanged) | same | 171f1d6 |
+| 31_power | Board average rise, typical / worst, at 70 C (C) | 72.3 / 127.2 at a fixed h = 10 W/m2K | 45.5 / 71.7 at h = 15.9 / 17.75 (hand plate correlation plus radiation agrees to 0.1 %) | film coefficient computed for open still air at the board's own rise, the worse orientation, emissivity 0.9 assumed; the 7 and 15 W/m2K runs and the old 10 kept as sensitivity | 171f1d6 |
+| 31_power | Typical board rise printed in the thermal method slide (C) | 72 (P / (2 h A) at h = 10, used for both cases) | 45 (at h typical 15.9) | `methods.py` took the worst-case film coefficient (17.75) for the typical board, which would have printed 41 C against the model's 45.5; it reads the typical coefficient | 171f1d6 |
+| 31_power | Junction temperature typical / worst at 70 C: PA U14 (C; limit 170) | 210.7 / 339.9 | 183.6 / 281.1 | the lower board rise; still over its limit | 171f1d6 |
+| 31_power | Junction temperature typical / worst at 70 C: FPGA U30 (C; limit 100) | 148.8 / 234.2 | 121.8 / 176.9 | the lower board rise; still over its limit | 171f1d6 |
+| 31_power | Hot parts over their junction limit at 70 C, typical / worst (of 13) | 11 / 13 | 3 (U14, U20, U30) / 13 | the lower board rise: the bucks and the other LDOs are inside in the typical case | 171f1d6 |
+| 31_power | PA supply current at its 170 C junction limit (mA; floor 650) | 69 | 223 | the lower board rise | 171f1d6 |
 | 33_rf_chain | TX power at the SMA, typical (dBm) | 24.4 | 23.6 | typical of record on the PA's S-parameter file (30.94 dB; table 32 dB, 24.7 dBm, is the one-sided uncertainty); network cascade with mismatch, Z1 with copper | d807ca5 |
 | 33_rf_chain | TX power, worst at 70 C ambient / 85 C local (dBm) | 8.3 / 7.6 | 7.8 / 7.0 | every reflection at its worst phase in the network instead of the splitter bound; band 5.6 to 5.9 GHz; resistor and DC-block inductance | d807ca5 |
 | 33_rf_chain | LO at the mixer, typical (dBm) | -3.9 | -3.3 | Z1 18.1 dB with 35 um copper (+2.8 dB), PA on its S-parameter file (-1.06 dB), balun legs, routes and mismatch | d807ca5 |

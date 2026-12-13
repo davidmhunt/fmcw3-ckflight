@@ -1107,6 +1107,44 @@ def test_plate_resistance_and_coupling_against_a_finite_difference_solution(th, 
     assert th.PL.plate_coupling(kt, h, r, b) == pytest.approx(full - 1.0 / (2 * h * math.pi * b * b), rel=0.02)
 
 
+AIR_TABLE = ((300.0, 0.0263, 15.89e-6, 0.707), (350.0, 0.0300, 20.92e-6, 0.700),     # T (K), k (W/m K), nu (m2/s), Pr
+             (400.0, 0.0338, 26.41e-6, 0.690), (450.0, 0.0373, 31.71e-6, 0.686))      # air at 1 atm, Incropera Table A.4
+
+
+def _air(t_k):
+    for (t0, k0, n0, p0), (t1, k1, n1, p1) in zip(AIR_TABLE, AIR_TABLE[1:]):
+        if t0 <= t_k <= t1:
+            f = (t_k - t0) / (t1 - t0)
+            return k0 + f * (k1 - k0), n0 + f * (n1 - n0), p0 + f * (p1 - p0)
+    raise ValueError(t_k)
+
+
+def _still_air_hand(p_w, ta_c, area, bbox, orientation, eps=0.9, sigma=5.670e-8):
+    """The board in open air as one plate with both faces: film coefficient (natural convection plus radiation) and the
+    rise P / (2 h A), iterated to its fixed point; returns (h, rise)."""
+    ta = ta_c + 273.15
+    dt = p_w / (10.0 * 2 * area)
+    for _ in range(500):
+        ts = ta + dt
+        tf = (ts + ta) / 2
+        k, nu, pr = _air(tf)
+        if orientation == "horizontal":
+            lc = area / (2 * (bbox[0] + bbox[1]))
+            ra = 9.81 / tf * dt * lc ** 3 / nu ** 2 * pr
+            upper = 0.54 * ra ** 0.25 if ra < 1e7 else 0.15 * ra ** (1 / 3)
+            hc = 0.5 * (upper + 0.27 * ra ** 0.25) * k / lc
+        else:
+            lc = bbox[1]
+            ra = 9.81 / tf * dt * lc ** 3 / nu ** 2 * pr
+            hc = (0.825 + 0.387 * ra ** (1 / 6) / (1 + (0.492 / pr) ** (9 / 16)) ** (8 / 27)) ** 2 * k / lc
+        hr = eps * sigma * (ts ** 2 + ta ** 2) * (ts + ta)
+        new = p_w / ((hc + hr) * 2 * area)
+        if abs(new - dt) < 1e-7:
+            break
+        dt = 0.5 * dt + 0.5 * new
+    return hc + hr, dt
+
+
 def test_board_average_rise_and_powers_hand(th, tj, geom, loads, rg):
     area = geom["board_area_mm2"] * 1e-6
     # the RF subtracted is the output level the PA's supply current is specified for (22 dBm, qorvo p2), not the 24.4 dBm
@@ -1119,12 +1157,24 @@ def test_board_average_rise_and_powers_hand(th, tj, geom, loads, rg):
         assert tj["powers"][key]["total_w"] == pytest.approx(total, abs=1e-3)
         h = tj["cases"][case]["h"]
         assert tj["cases"][case]["board_avg_rise_c"] == pytest.approx(total / (2 * h * area), abs=0.06)
-    # ana-01 audit: the film coefficient of record is open still air at the board's own rise, computed (about 16 typical,
-    # 18 worst): checked against the hand formula of the anchor (1.42 (dT/L)^1/4 + 4 eps sigma T^3, L = 0.1 m) within 30 %
-    for case in ("typ", "worst"):
-        dt, h = tj["cases"][case]["board_avg_rise_c"], tj["cases"][case]["h"]
-        hand = 1.42 * (dt / 0.1) ** 0.25 + 4 * 0.9 * 5.67e-8 * (70 + dt / 2 + 273.15) ** 3
-        assert 12 < h < 25 and h == pytest.approx(hand, rel=0.3), case
+    # ana-01 audit: the film coefficient of record is open still air at the board's own rise. Worked here by hand from the
+    # board's area and bounding box and the textbook plate correlations (Incropera and DeWitt, Table A.4 air properties
+    # interpolated, not the model's power laws; 9.6 horizontal plate, upper face 0.54 Ra^1/4 and lower face 0.27 Ra^1/4 with
+    # L = A / perimeter; 9.4 vertical plate, Churchill-Chu with the long side upright), plus radiation eps sigma (Ts^2 +
+    # Ta^2)(Ts + Ta) to the ambient, eps 0.9: the rise is P / (2 h A) at the h of that rise, iterated. The board is taken in
+    # the worse of the two orientations (the lower h). Stated uncertainty of the correlations 10 %; the two agree to 1 %.
+    bb = sorted(x * 1e-3 for x in geom["board_bbox_mm"])
+    for case, key in (("typ", "typ"), ("worst", "max")):
+        p_w = tj["powers"][key]["total_w"]
+        by_orientation = {o: _still_air_hand(p_w, 70.0, area, bb, o) for o in ("horizontal", "vertical")}
+        h_hand, rise_hand = min(by_orientation.values())            # the worse orientation: the lower h
+        h, rise = tj["cases"][case]["h"], tj["cases"][case]["board_avg_rise_c"]
+        assert h == pytest.approx(h_hand, rel=0.02), (case, by_orientation)
+        assert rise == pytest.approx(rise_hand, abs=0.02 * rise_hand + 0.1), (case, by_orientation)
+        assert rise == pytest.approx(p_w / (2 * h_hand * area), rel=0.02)
+        # the model's own two orientations each against the hand value of the same one
+        for o, (hh, _) in by_orientation.items():
+            assert tj["inputs"]["h_still"][key][o]["h"] == pytest.approx(hh, rel=0.02), (case, o)
     # the film coefficient scales it: h = 7 and 15
     hw = tj["cases"]["worst"]["h"]
     assert tj["cases"]["worst_h7"]["board_avg_rise_c"] == pytest.approx(tj["cases"]["worst"]["board_avg_rise_c"] * hw / 7, abs=0.2)
