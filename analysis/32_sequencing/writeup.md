@@ -296,8 +296,8 @@ Each is worked by hand in `uncovered.py` (checked again in `tests/test_sequencin
   - Hot leakage through the 49.9 ohm resistors gives about {{fact:bat_leak85}} mV at 85 C (2 LSB) and {{fact:bat_leak125}} mV at 125 C (Fig. 2, typical).
   - The CLK divider with the diode has an edge time constant of {{fact:bat_clk_rc}} ns against the 5 ns high time. Its jitter is for ana-06.
   - The enables from 3V0 make 3V3A, 1V8 and 3V3D depend on U39: a 3V0 fault turns off the FPGA rails. This is a consequence for you to weigh, not a benefit.
-- **Two findings from part one of the audit.** U51's release (up to 1.737 V) is above the lowest final 1V8 (1.734 V at the local-worst corner), so 3V3D may never come up on a unit at that corner (P26). The margin, -3.5 mV, is smaller than its 4.9 mV uncertainty from the
-  unpublished ADJ current, so the result is Marginal, not a Gap. The ADJ pins of U22,
+- **Two findings from part one of the audit.** U51's highest release level (1.737 V) sits 5.8 mV under the lowest final 1V8 at the local typical temperature (1.743 V), the record (P26). That margin is close to its 4.9 mV uncertainty from the
+  unpublished ADJ current, so the result is Marginal, not a Gap. Only on the local-worst board, where the dividers sit above their rated temperature, does the margin become -3.5 mV (1.734 V), and there 3V3D may never come up. The ADJ pins of U22,
   U23 and U24 go below their -0.3 V absolute minimum at removal (P27). Their numbers are in `docs/findings.md`.
 
 # 9. What this report does not cover
