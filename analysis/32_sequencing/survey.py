@@ -1041,6 +1041,53 @@ def corner_table(R, INP, F) -> list:
     return rows
 
 
+def table_data() -> dict:
+    """The tables of the cards that were slides of the old deck, as data (sim/survey_tables.json): the worst case of each
+    result (corner words from the case tags of sim/facts.json), the limits used (limits.table), and the correction note of
+    docs/board-changes.md (each earlier power-up statement, old and new)."""
+    F = json.loads((SIM / "facts.json").read_text())
+
+    def v(k):
+        return F[k]["value"]
+    pin_dn = max(-v("port_none_analog_down_margin_v"), -v("port_none_clock_down_margin_v"), -v("port_none_control_down_margin_v"))
+    wc = [
+        ("Longest 1V8 ramp", "worst_ramp_1v8_hi_case", v("ramp_1v8_none_hi_ms"), "ms", "50 ms", "local-worst board (dividers above their rating)"),
+        ("Shortest 1V8 ramp", "worst_ramp_1v8_lo_case", v("ramp_1v8_none_lo_ms"), "ms", "0.2 ms", "local-worst board (dividers above their rating)"),
+        ("Shortest 3V3D ramp", "worst_ramp_3v3d_lo_case", v("ramp_3v3d_none_lo_ms"), "ms", "0.2 ms", "as built"),
+        ("Longest 1V0 ramp", "worst_ramp_1v0_hi_case", v("ramp_1v0_none_hi_ms"), "ms", "50 ms", "as built"),
+        ("Smallest gap, 1V0 to 1V8 (90 % points)", "worst_gap_up_case", v("gap_1v0_1v8_min_none_ms"), "ms", "more than 0", "as built"),
+        ("1V8 longest up after 1V0 at removal", "worst_off_1v8_case", v("off_1v8_after_1v0_none_ms"), "ms", "0 (1V0 last)", "as built"),
+        ("Largest VCCO minus VCCAUX", "worst_vcco_case", v("vcco_minus_vccaux_max_none_v"), "V", "2.625 V", "as built"),
+        ("Analog pins over the limit, power-up", "worst_pin_up_case", -v("port_none_analog_up_margin_v"), "V", "0 V", "as built"),
+        ("Pins over the limit at removal", "worst_pin_down_case", pin_dn, "V", "0 V", "as built"),
+        ("Lowest ADJ at removal", "worst_adj_case", v("adj_u24_min_v"), "V", "-0.3 V", "as built"),
+        ("Cases where 3V3D never comes up", "worst_never_up_case", v("never_up_none"), "of %d cases" % v("n_cases_main"), "none", "as built"),
+    ]
+    worst = [dict(result=r, corner=corner_words(F[k]["value"]), value=val, unit=u, against=ag, board=b) for r, k, val, u, ag, b in wc]
+    limits = [dict(zip(("limit", "value", "unit", "source", "status", "type"), (str(x).strip() for x in r))) for r in LIM.table()]
+    text = (ROOT / "docs" / "board-changes.md").read_text()
+    note = text.split("## Correction note, 2026-12-09 (ana-02)", 1)[1].split("\n## ", 1)[0]
+    corr = []
+    for ln in note.splitlines():
+        if ln.startswith("| ") and not ln.startswith("| Row above") and not ln.startswith("|---"):
+            c = [x.strip() for x in ln.strip().strip("|").split("|")]
+            corr.append(dict(row=c[0], statement=c[1], was=c[2], now=c[3]))
+    return {"source": "survey.py table_data: sim/facts.json worst_* cases, limits.table(), docs/board-changes.md correction note",
+            "worst": worst, "limits": limits, "corrections": corr}
+
+
+def tables(check: bool = False) -> int:
+    path = SIM / "survey_tables.json"
+    text = json.dumps(table_data(), indent=1, sort_keys=True, default=float) + "\n"
+    if check:
+        ok = path.exists() and path.read_text() == text
+        print(("ok   " if ok else "FAIL ") + "survey.py --tables --check (sim/survey_tables.json)")
+        return 0 if ok else 1
+    path.write_text(text)
+    print("wrote %s" % path.relative_to(ROOT))
+    return 0
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     jobs_n = int(argv[argv.index("--jobs") + 1]) if "--jobs" in argv else 3
@@ -1048,6 +1095,8 @@ def main(argv=None) -> int:
         return runs(jobs_n)
     if "--anchors" in argv:
         return anchors()
+    if "--tables" in argv:
+        return tables("--check" in argv)
     if "--traces" in argv:
         return traces()
     out = build()

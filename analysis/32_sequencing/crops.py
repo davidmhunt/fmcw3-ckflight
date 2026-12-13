@@ -64,7 +64,23 @@ def main(argv=None) -> int:
         except (KeyError, SystemExit) as exc:
             bad += 1
             print(f"{name}: FAILED {exc}")
+    if not a.only or a.only == "system":
+        bad += system_picture(out / "system.png")
     return 1 if bad else 0
+
+
+def system_picture(path) -> int:
+    """The enable chain as built, drawn by deck_system.py from the netlist export's loads (sim/facts.json load_*_ma), without
+    the old deck's row badges: build/crops/system.png."""
+    import json
+    import types
+    sys.path.insert(0, str(HERE))
+    import deck_system
+    F = json.loads((HERE / "sim" / "facts.json").read_text())
+    C = types.SimpleNamespace(S={k: v["value"] for k, v in F.items() if k.startswith(("load_", "lim_"))})
+    deck_system.draw(C, {}, path)
+    print("system: enable chain drawn from sim/facts.json loads")
+    return 0
 
 
 if __name__ == "__main__":

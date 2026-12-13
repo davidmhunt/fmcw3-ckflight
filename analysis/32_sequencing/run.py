@@ -256,7 +256,8 @@ def check() -> int:
     seq = HERE.relative_to(ROOT)
     bad = 0
     for cmd in ([str(seq / "startup.py"), "--inputs", "--check"], [str(seq / "timing.py"), "--check"],
-                [str(seq / "verdicts.py"), "--facts", "--check"]):
+                [str(seq / "verdicts.py"), "--facts", "--check"],
+                [str(seq / "survey.py"), "--tables", "--check"]):
         r = subprocess.run([sys.executable] + cmd, cwd=ROOT, capture_output=True, text=True)
         print(("ok   " if r.returncode == 0 else "FAIL ") + " ".join(cmd) + ("" if r.returncode == 0 else "\n" + r.stdout[-1500:]))
         bad += r.returncode != 0
