@@ -34,11 +34,11 @@ slides:
   - - Subject
     - The IF filter, amplifier and converter of both receive channels, with their supplies, reference, clock, control and data nets to the FPGA
   - - Items
-    - 89 parts and 45 nets of the netlist, in 23 rows; every item is in one row or excluded.
+    - 89 parts and 49 nets of the netlist, in 24 rows; every item is in one row or excluded.
   - - By method
-    - simulated 7, calculated 15, datasheet 1.
+    - simulated 8, calculated 15, datasheet 1.
   - - By status
-    - Gap 9, Marginal 2, Meets 8, Information 4.
+    - Gap 9, Marginal 2, Meets 9, Information 4.
   - - Excluded
     - Nothing.
   - - Flagged
@@ -94,13 +94,13 @@ slides:
     - at most 70.0 C
     - -72.0 C (-103 %)
     - Gap
-  - - /3V3A, C15, C32
-    - U45 supply 3V3A with its decoupling C15 (C32 not fitted)
-    - calculated
-    - 3.333 V; 3.142 V (lowest over the ambient and the local temperatures (power analysis))
-    - 3.000 to 12.600 V
-    - 0.142 V (1 %)
-    - Marginal
+  - - Net-(U45A--), Net-(U45B--), Net-(U45C--), Net-(U45D--)
+    - 'Inverting inputs of U45''s four sections (the summing nodes of the feedback network): loop phase margin with the converter driver load (vendor LT6232 model)'
+    - simulated
+    - 85.2 deg; 83.8 deg (feedback and load capacitors high, feedback resistor low, the lowest amplifier supply, the hottest ambient)
+    - at least 45.0 deg
+    - 38.8 deg (86 %)
+    - Meets
   widths:
   - 1.7
   - 3.0
@@ -123,6 +123,13 @@ slides:
   - Margin
   - Status
   rows:
+  - - /3V3A, C15, C32
+    - U45 supply 3V3A with its decoupling C15 (C32 not fitted)
+    - calculated
+    - 3.333 V; 3.142 V (lowest over the ambient and the local temperatures (power analysis))
+    - 3.000 to 12.600 V
+    - 0.142 V (1 %)
+    - Marginal
   - - /ADC_VCMA, /ADC_VCMB, C30 and 5 more
     - 'Bias of U45''s + inputs: /ADC_VCMB (channel A) and /ADC_VCMA (channel B, the upstream cross), with their capacitors; U45''s input common mode'
     - calculated
@@ -158,13 +165,6 @@ slides:
     - at least 0.0 dB
     - -8.0 dB
     - Gap
-  - - /fpga/adc/3V0, C24, C27 and 4 more
-    - Converter supply (from U39) at U8 with its decoupling
-    - calculated
-    - 3.000 V; 2.940 V (lowest over the ambient and the local temperatures (U39 at its tolerance, power analysis))
-    - 2.700 to 3.400 V
-    - 0.240 V (34 %)
-    - Meets
   widths:
   - 1.7
   - 3.0
@@ -187,6 +187,13 @@ slides:
   - Margin
   - Status
   rows:
+  - - /fpga/adc/3V0, C24, C27 and 4 more
+    - Converter supply (from U39) at U8 with its decoupling
+    - calculated
+    - 3.000 V; 2.940 V (lowest over the ambient and the local temperatures (U39 at its tolerance, power analysis))
+    - 2.700 to 3.400 V
+    - 0.240 V (34 %)
+    - Meets
   - - U39
     - 'Regulator U39 (LP5907): headroom of its input over its output against its dropout, at the converter''s load'
     - calculated
@@ -222,13 +229,6 @@ slides:
     - ''
     - ''
     - Information
-  - - Net-(U8-MODE), R91, R92
-    - 'MODE strap R91 / R92 from VDD: two thirds of VDD selects two''s complement with the clock duty-cycle stabiliser on'
-    - calculated
-    - 0.680 x VDD; 0.688 x VDD (1 % resistors at their ends and the MODE leakage)
-    - 0.500 to 0.833 x VDD
-    - 0.145 x VDD (44 %)
-    - Meets
   widths:
   - 1.7
   - 3.0
@@ -251,6 +251,13 @@ slides:
   - Margin
   - Status
   rows:
+  - - Net-(U8-MODE), R91, R92
+    - 'MODE strap R91 / R92 from VDD: two thirds of VDD selects two''s complement with the clock duty-cycle stabiliser on'
+    - calculated
+    - 0.680 x VDD; 0.688 x VDD (1 % resistors at their ends and the MODE leakage)
+    - 0.500 to 0.833 x VDD
+    - 0.145 x VDD (44 %)
+    - Meets
   - - /ADC_CLK, Net-(U8-MUX), R21
     - 'Converter clock /ADC_CLK into CLKA, CLKB and through R21 into MUX: the high level against the absolute maximum (the clock source and its jitter belong to the phase-noise analysis)'
     - calculated
@@ -611,7 +618,7 @@ slides:
   tag: 'Method 2: Noise'
   figure: m_floors.png
   bullets:
-  - Typical -57.7 dBFS with the as-built filter against -73.0 dBFS band-limited at 5.0 MSPS; at the required rate the mixer chain is the largest source at the worst corner (-68.0 dBFS), then the IF stage
+  - Typical -53.4 dBFS with the as-built filter against -73.0 dBFS band-limited at 5.0 MSPS; at the required rate the mixer chain is the largest source at the worst corner (-68.0 dBFS), then the IF stage
     (-76.9) and the converter (-80.6).
   sources: analysis/34_if_adc/sim/noise.json (floors)
   width: 12.2
@@ -645,7 +652,7 @@ slides:
   - 1.7
   sources: analysis/34_if_adc/sim/noise.json (floors, points_dbfs_per_hz)
   note: 'Noise density at 100 kHz at the decimator output, by source, referred to the converter input; 0 dBFS is a full-scale sine. Band-limited at the required rate: -134.7 dBFS/Hz typical, -128.9 worst;
-    as built -111.3 and -108.6.'
+    as built -107.0 and -105.8.'
 - layout: steps
   title: 'Noise: how to run it and view the results'
   tag: 'Method 2: Noise'
@@ -956,7 +963,7 @@ slides:
       text: -3.2 dB against 17.6 dB
     change: Gap
     bought:
-      text: Noise floor 14.2 to 17.3 dB too high; rate 2.0 MSPS
+      text: Noise floor 17.0 to 21.6 dB too high; rate 2.0 MSPS
       small: Slides 50, 51, 52
   - n: 2
     title: IF response not flat
@@ -1075,7 +1082,7 @@ slides:
   - Evidence
   rows:
   - - 1. Which decimator does the firmware use?
-    - 'The band-limited candidate at 5.0 MSPS: a coefficient file and the decimation ratio; the floor drops 14.2 to 17.3 dB and the rate meets the requirement. Keep the as-built filter: no cost; the floor
+    - 'The band-limited candidate at 5.0 MSPS: a coefficient file and the decimation ratio; the floor drops 17.0 to 21.6 dB and the rate meets the requirement. Keep the as-built filter: no cost; the floor
       stays high and the IF band is limited to 1.0 MHz.'
     - The candidate
     - Before the firmware freeze
@@ -1118,7 +1125,7 @@ slides:
   - - Finding
     - 'The firmware''s 121-tap filter (decimate 20) has a stop-band rejection of -3.2 dB over its image bands: noise from 2.0 MHz upwards folds into the output band at full strength.'
   - - Why it matters
-    - The converter and the IF stage's noise above the output band lands in band; the floor rises by 14.2 to 17.3 dB and the host sees an alias-limited output.
+    - The converter and the IF stage's noise above the output band lands in band; the floor rises by 17.0 to 21.6 dB and the host sees an alias-limited output.
   - - Result
     - Typical -3.2 dB; worst over tolerance and supply -3.2 dB; worst with the local temperature -3.2 dB.
   - - Limit
@@ -1129,7 +1136,7 @@ slides:
     - 'Method 4: Aliasing, slide 31.'
   - - Options
     - A 59-tap band-limited low-pass at 5.0 MSPS (candidate file in the folder) (a firmware change to the coefficient file and the decimation ratio); The repository's fir20.coe (not usable at the required
-      rate (ripple 41 dB)); Keep the filter (no cost; the floor stays 14.2 to 17.3 dB high).
+      rate (ripple 41 dB)); Keep the filter (no cost; the floor stays 17.0 to 21.6 dB high).
   - - Recommendation
     - Replace the coefficient file with the band-limited candidate when the rate is raised to the required one.
   - - Status
@@ -1170,21 +1177,21 @@ slides:
   sources: analysis/34_if_adc/sim/headroom.json (consistency); docs/firmware-asbuilt.md
   val_w: 5.6
 - layout: summary
-  title: Folded noise raises the floor by 14.2 dB or more
+  title: Folded noise raises the floor by 17.0 dB or more
   pills:
   - 'Result: Gap'
   tag: Requirement 10
   rows:
   - - Finding
-    - Against a band-limited decimator at the same rate the as-built filter's integrated floor is 17.3 dB higher typical and 14.2 dB at the worst corner.
+    - Against a band-limited decimator at the same rate the as-built filter's integrated floor is 21.6 dB higher typical and 17.0 dB at the worst corner.
   - - Why it matters
     - 'The noise floor sets the range: every decibel of excess costs range.'
   - - Result
-    - Typical 17.3 dB; worst over tolerance and supply 14.2 dB; worst with the local temperature 14.1 dB.
+    - Typical 21.6 dB; worst over tolerance and supply 17.0 dB; worst with the local temperature 16.9 dB.
   - - Limit
     - At most 0.5 dB (the allowance of added noise (the user's); limits of the targets).
   - - Margin
-    - -13.7 dB worst over tolerance and supply; -13.6 dB worst with the local temperature
+    - -16.5 dB worst over tolerance and supply; -16.4 dB worst with the local temperature
   - - How obtained
     - 'Method 2: Noise, slide 20.'
   - - Options

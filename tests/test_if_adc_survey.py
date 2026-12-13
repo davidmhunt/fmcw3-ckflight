@@ -238,6 +238,23 @@ def test_survey_json_is_current():
     assert survey.main(["--check"]) == 0
 
 
+def test_loop_gain_crossover_by_hand_and_circuit_current():
+    # an integrator op-amp: |L| = GBW * beta / f; at high frequency the feedback is capacitive, beta = Cf / (Cf + C_in), so the
+    # crossover sits under the 215 MHz gain-bandwidth (LT6232 p3, typical) by the high-frequency noise gain; the margins are LTspice's
+    import loop_gain
+    assert loop_gain.main(["--check"]) == 0
+    lg = J("loop_gain.json")
+    fc = lg["corners"]["typ"]["crossover_hz"]
+    assert 215e6 / 10 < fc < 215e6                                  # noise gain between 1 and 10 at the crossover
+    sv = J("survey.json")["loop_gain"]
+    assert sv["phase_margin_worst_deg"] == lg["worst_phase_margin_deg"] and sv["phase_margin_worst_deg"] > 0
+
+
+def test_one_temperature_per_case_moves_the_headroom_little():
+    ot = J("survey.json")["one_temperature"]
+    assert abs(ot["hi_gain_change_db_at_0c"]) < 0.2                # the audit's estimate: under 0.2 dB
+
+
 def test_large_signal_circuits_are_current():
     import large_signal
     assert large_signal.main(["--check"]) == 0

@@ -18,9 +18,9 @@ Report: `reports/34_if_adc.pdf`, deck `reports/34_if_adc_ppt.pdf` (built, not co
 
 `coverage.yaml`: the IF amplifier and converter sheets (opamp_amp, adc) with the mixer IF outputs, the amplifier
 outputs, the VCM nets, the clock, enables, data bus and overflow nets to the FPGA, the converter's own strap and input nets and
-the rails `/3V3A`, `/3V3D`, `/3V8`: 89 parts and 45 nets in 23 rows, none excluded (the clock source is on the clock sheet,
-ana-06; the bus timing is ana-07). On 2026-12-12: simulated 7, calculated 15, datasheet 1; Gap 9, Marginal 2, Decision needed 1,
-Meets 8, Information 3; 11 flagged, each naming its finding or its stage-2 model (`runs/ana-04-audit/notes.md`, untracked).
+the rails `/3V3A`, `/3V3D`, `/3V8` and U45's summing nodes: 89 parts and 49 nets in 24 rows, none excluded (the clock source is
+on the clock sheet, ana-06; the bus timing is ana-07); `survey: strict`. On 2026-12-13: simulated 8, calculated 15, datasheet 1;
+Gap 9, Marginal 2, Meets 9, Information 4; 11 flagged, each naming its finding or its deep dive.
 The survey's own models:
 
 - `large_signal.py` (LTspice, the vendor LT6232 model): overdrive at +18 and +32 dBFS, the TX-leakage restart at each ramp of
@@ -167,6 +167,12 @@ In the order they run. Each runs alone and prints its table (`--show` reads the 
     8 kHz tone itself above full scale (+25 dBFS); `sim/ls_match_b.asc`, run `.ac`, plot `V(pinp)-V(pinn)`: about 15.5 dB at 100 kHz
     (channel B, draw 0, within 0.2 dB of channel A).
 11. `survey.py`: the calculated rows; `./run --native python3 analysis/34_if_adc/survey.py [--check] [--show]`.
+12. `restart_options.py` (deep dive of I9, nodal, checked against LTspice): `./run --native python3 analysis/34_if_adc/restart_options.py [--check] [--show]`.
+13. `loop_gain.py` (survey row u45_loop, LTspice, the vendor LT6232 model): `--build` natively, then
+    `./run --sim-batch python3 -u analysis/34_if_adc/loop_gain.py` (three corners, seconds); read back:
+    `./run --sim-batch python3 tools/asc_draw.py --readback analysis/34_if_adc/sim/lg_loop.asc analysis/34_if_adc/sim/lg_loop.cir`.
+    Open and plot, expect: `./run --sim-gui ltspice analysis/34_if_adc/sim/lg_loop.asc`, run `.ac`, plot `-V(xp)/V(xi)`: the loop
+    gain falls through 0 dB near 49 MHz with its phase near -95 deg there (phase margin 85 deg typical, 83.8 at the low corner).
 
 Every simulated circuit has a batch command (step 3, run in the sim image) and a GUI command (`./run --sim-gui ltspice
 analysis/34_if_adc/sim/if_chain.asc`). The other cases of the batch run (the corners, the noise run, the transients) are the netlists

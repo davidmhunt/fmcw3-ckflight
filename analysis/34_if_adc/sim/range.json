@@ -99,14 +99,14 @@
       499.65409666666665
      ],
      "nf_antenna_db": {
-      "100 kHz": 30.181311325502918,
-      "500 kHz": 15.801978425905547,
-      "1000 kHz": 14.231333782495907
+      "100 kHz": 34.46780619667595,
+      "500 kHz": 19.6692756811072,
+      "1000 kHz": 17.701725547747593
      },
      "floor_dbm_hz": {
-      "100 kHz": -143.79387586872517,
-      "500 kHz": -158.17320876832252,
-      "1000 kHz": -159.74385341173218
+      "100 kHz": -139.50738099755213,
+      "500 kHz": -154.3059115131209,
+      "1000 kHz": -156.27346164648048
      },
      "ramps": {
       "0.1": {
@@ -115,7 +115,7 @@
        "f_at_snr_range_hz": 1000000.0,
        "range_at_band_top_m": 49.965409666666666,
        "range_at_window_bottom_m": 26.731494171666668,
-       "snr_at_band_top_db": 49.54963357659775,
+       "snr_at_band_top_db": 46.079241811346066,
        "quoted_range_m": 49.965409666666666,
        "limited_by": "band top (beat above the band: aliases or is cut)"
       },
@@ -125,7 +125,7 @@
        "f_at_snr_range_hz": 1000000.0,
        "range_at_band_top_m": 99.93081933333333,
        "range_at_window_bottom_m": 53.462988343333336,
-       "snr_at_band_top_db": 40.51873370667831,
+       "snr_at_band_top_db": 37.048341941426635,
        "quoted_range_m": 99.93081933333333,
        "limited_by": "band top (beat above the band: aliases or is cut)"
       },
@@ -135,7 +135,7 @@
        "f_at_snr_range_hz": 1000000.0,
        "range_at_band_top_m": 249.82704833333332,
        "range_at_window_bottom_m": 133.65747085833334,
-       "snr_at_band_top_db": 28.58053344651719,
+       "snr_at_band_top_db": 25.110141681265507,
        "quoted_range_m": 249.82704833333332,
        "limited_by": "band top (beat above the band: aliases or is cut)"
       },
@@ -145,18 +145,18 @@
        "f_at_snr_range_hz": 1000000.0,
        "range_at_band_top_m": 499.65409666666665,
        "range_at_window_bottom_m": 267.3149417166667,
-       "snr_at_band_top_db": 19.549633576597753,
+       "snr_at_band_top_db": 16.07924181134607,
        "quoted_range_m": 499.65409666666665,
        "limited_by": "band top (beat above the band: aliases or is cut)"
       },
       "2": {
        "ramp_s": 0.002,
-       "range_snr_limited_m": 883.5674123392718,
-       "f_at_snr_range_hz": 884179.0933305651,
+       "range_snr_limited_m": 717.1714990235214,
+       "f_at_snr_range_hz": 717667.98652105,
        "range_at_band_top_m": 999.3081933333333,
        "range_at_window_bottom_m": 534.6298834333334,
-       "snr_at_band_top_db": 10.518733706678313,
-       "quoted_range_m": 883.5674123392718,
+       "snr_at_band_top_db": 7.04834194142663,
+       "quoted_range_m": 717.1714990235214,
        "limited_by": "thermal noise"
       }
      }
@@ -331,14 +331,14 @@
       499.65409666666665
      ],
      "nf_antenna_db": {
-      "100 kHz": 38.00752885035439,
-      "500 kHz": 23.38105548159275,
-      "1000 kHz": 21.678800517500495
+      "100 kHz": 41.601202129484605,
+      "500 kHz": 26.780383889743177,
+      "1000 kHz": 24.869545114675418
      },
      "floor_dbm_hz": {
-      "100 kHz": -135.9676583438737,
-      "500 kHz": -150.59413171263535,
-      "1000 kHz": -152.2963866767276
+      "100 kHz": -132.37398506474347,
+      "500 kHz": -147.1948033044849,
+      "1000 kHz": -149.10564207955267
      },
      "ramps": {
       "0.1": {
@@ -347,7 +347,7 @@
        "f_at_snr_range_hz": 1000000.0,
        "range_at_band_top_m": 49.965409666666666,
        "range_at_window_bottom_m": 26.731494171666668,
-       "snr_at_band_top_db": 26.218166841593185,
+       "snr_at_band_top_db": 23.027422244418258,
        "quoted_range_m": 49.965409666666666,
        "limited_by": "band top (beat above the band: aliases or is cut)"
       },
@@ -357,18 +357,18 @@
        "f_at_snr_range_hz": 1000000.0,
        "range_at_band_top_m": 99.93081933333333,
        "range_at_window_bottom_m": 53.462988343333336,
-       "snr_at_band_top_db": 17.187266971673747,
+       "snr_at_band_top_db": 13.996522374498824,
        "quoted_range_m": 99.93081933333333,
        "limited_by": "band top (beat above the band: aliases or is cut)"
       },
       "0.5": {
        "ramp_s": 0.0005,
-       "range_snr_limited_m": 158.70067433523874,
-       "f_at_snr_range_hz": 635242.1621036461,
+       "range_snr_limited_m": null,
+       "f_at_snr_range_hz": null,
        "range_at_band_top_m": 249.82704833333332,
        "range_at_window_bottom_m": 133.65747085833334,
-       "snr_at_band_top_db": 5.249066711512622,
-       "quoted_range_m": 158.70067433523874,
+       "snr_at_band_top_db": 2.058322114337699,
+       "quoted_range_m": null,
        "limited_by": "thermal noise"
       },
       "1": {
@@ -377,7 +377,7 @@
        "f_at_snr_range_hz": null,
        "range_at_band_top_m": 499.65409666666665,
        "range_at_window_bottom_m": 267.3149417166667,
-       "snr_at_band_top_db": -3.7818331584068154,
+       "snr_at_band_top_db": -6.972577755581739,
        "quoted_range_m": null,
        "limited_by": "thermal noise"
       },
@@ -387,7 +387,7 @@
        "f_at_snr_range_hz": null,
        "range_at_band_top_m": 999.3081933333333,
        "range_at_window_bottom_m": 534.6298834333334,
-       "snr_at_band_top_db": -12.812733028326253,
+       "snr_at_band_top_db": -16.003477625501176,
        "quoted_range_m": null,
        "limited_by": "thermal noise"
       }
@@ -563,14 +563,14 @@
       499.65409666666665
      ],
      "nf_antenna_db": {
-      "100 kHz": 38.34346078028604,
-      "500 kHz": 23.700699606676213,
-      "1000 kHz": 21.972221953295367
+      "100 kHz": 41.94053199942499,
+      "500 kHz": 27.107738247320952,
+      "1000 kHz": 25.17381025450698
      },
      "floor_dbm_hz": {
-      "100 kHz": -135.63172641394203,
-      "500 kHz": -150.27448758755187,
-      "1000 kHz": -152.00296524093272
+      "100 kHz": -132.0346551948031,
+      "500 kHz": -146.86744894690713,
+      "1000 kHz": -148.8013769397211
      },
      "ramps": {
       "0.1": {
@@ -579,28 +579,28 @@
        "f_at_snr_range_hz": 1000000.0,
        "range_at_band_top_m": 49.965409666666666,
        "range_at_window_bottom_m": 26.731494171666668,
-       "snr_at_band_top_db": 25.20174540579829,
+       "snr_at_band_top_db": 22.00015710458668,
        "quoted_range_m": 49.965409666666666,
        "limited_by": "band top (beat above the band: aliases or is cut)"
       },
       "0.2": {
        "ramp_s": 0.0002,
-       "range_snr_limited_m": 99.93081933333333,
-       "f_at_snr_range_hz": 1000000.0,
+       "range_snr_limited_m": 99.77463847788228,
+       "f_at_snr_range_hz": 998437.1102279259,
        "range_at_band_top_m": 99.93081933333333,
        "range_at_window_bottom_m": 53.462988343333336,
-       "snr_at_band_top_db": 16.170845535878854,
-       "quoted_range_m": 99.93081933333333,
-       "limited_by": "band top (beat above the band: aliases or is cut)"
+       "snr_at_band_top_db": 12.96925723466724,
+       "quoted_range_m": 99.77463847788228,
+       "limited_by": "thermal noise"
       },
       "0.5": {
        "ramp_s": 0.0005,
-       "range_snr_limited_m": 145.50517322009136,
-       "f_at_snr_range_hz": 582423.617421722,
+       "range_snr_limited_m": null,
+       "f_at_snr_range_hz": null,
        "range_at_band_top_m": 249.82704833333332,
        "range_at_window_bottom_m": 133.65747085833334,
-       "snr_at_band_top_db": 4.232645275717729,
-       "quoted_range_m": 145.50517322009136,
+       "snr_at_band_top_db": 1.0310569745061167,
+       "quoted_range_m": null,
        "limited_by": "thermal noise"
       },
       "1": {
@@ -609,7 +609,7 @@
        "f_at_snr_range_hz": null,
        "range_at_band_top_m": 499.65409666666665,
        "range_at_window_bottom_m": 267.3149417166667,
-       "snr_at_band_top_db": -4.798254594201709,
+       "snr_at_band_top_db": -7.999842895413321,
        "quoted_range_m": null,
        "limited_by": "thermal noise"
       },
@@ -619,7 +619,7 @@
        "f_at_snr_range_hz": null,
        "range_at_band_top_m": 999.3081933333333,
        "range_at_window_bottom_m": 534.6298834333334,
-       "snr_at_band_top_db": -13.829154464121148,
+       "snr_at_band_top_db": -17.030742765332757,
        "quoted_range_m": null,
        "limited_by": "thermal noise"
       }
@@ -782,8 +782,8 @@
   "tx_dbm": 24.4,
   "decimators": {
    "as built": {
-    "range_snr_limited_m": 496.38249084696827,
-    "quoted_range_m": 496.38249084696827
+    "range_snr_limited_m": 422.3905605944945,
+    "quoted_range_m": 422.3905605944945
    },
    "band-limited, required rate": {
     "range_snr_limited_m": 739.8894163357967,

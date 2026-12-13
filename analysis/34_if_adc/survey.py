@@ -200,10 +200,36 @@ def derive():
     H["nf_100khz"].update(own_alone_db=10 * math.log10(10 ** (mt["nf_both_db"] / 10) * (1 + ex_own)),
                           inherited_alone_db=10 * math.log10(10 ** (mw["nf_both_db"] / 10) * (1 + ex_inh)))
     out["fir_words"] = fir_words()
+    out["one_temperature"] = one_temperature(hr)
+    lg = json.loads((HERE / "sim" / "loop_gain.json").read_text())
+    out["loop_gain"] = {"phase_margin_typ_deg": lg["corners"]["typ"]["phase_margin_deg"], "phase_margin_worst_deg": lg["worst_phase_margin_deg"],
+                        "crossover_typ_hz": lg["corners"]["typ"]["crossover_hz"], "gain_margin_typ_db": lg["corners"]["typ"]["gain_margin_db"],
+                        "rule_deg": lg["rule_deg"]}
     m = ls["match"]
     out["match"] ={"phase_2mhz_std_deg": m["phase_diff_deg"]["std"][2], "phase_2mhz_max_deg": m["phase_diff_deg"]["max_abs"][2],
                     "gain_2mhz_max_db": m["gain_diff_db"]["max_abs"][2], "phase_2mhz_bound_deg": m["stacked_phase_spread_deg"][2]}
     return out
+
+
+def one_temperature(hr):
+    """Fix-list item 7: the worst cases take the RF chain's high gain at 0 C (ana-03) and the IF corners over 0 and 70 C together.
+    With one ambient per case the IF envelope is taken at the RF case's ambient: high gain at 0 C (headroom, leakage), low gain
+    at 70 C (noise figure, range). The change of each headline is the envelope's difference at the headline's beat (the analytic
+    model, if_model.envelope; the simulated corners move alike)."""
+    import numpy as np
+    import if_model as M
+    nl = M.netlist()
+    w = hr["cases"]["worst with the local temperature"]
+    fb = w["returns"][0]["beat_hz"]
+    f = np.array([fb, 1e5])
+    both = M.envelope(f, "a", temps=(0.0, 70.0), nl=nl)
+    cold = M.envelope(f, "a", temps=(0.0,), nl=nl)
+    hot = M.envelope(f, "a", temps=(70.0,), nl=nl)
+    d_hi = float(cold["hi_db"][0] - both["hi_db"][0])           # <= 0: less gain, more headroom
+    d_lo = float(hot["lo_db"][1] - both["lo_db"][1])             # >= 0: more gain, a lower noise figure
+    return {"beat_hz": fb, "hi_gain_change_db_at_0c": d_hi, "lo_gain_change_db_at_70c_100khz": d_lo,
+            "headroom_worst_db_one_temperature": w["returns"][0]["headroom_db"] - d_hi,
+            "note": "the headline stays the stacked (both-ambient) case; this is the change one temperature per case would make"}
 
 
 FIR_XCI = {"coef_width": 16, "coef_frac_bits": 11, "data_width": 16, "accum_width": 32, "output_width": 16,
@@ -237,7 +263,9 @@ def fir_words():
     tot = {}
     for k, case in (("typ", "typical"), ("min", "worst with the local temperature")):
         b = nz[case]["as-built FIR (121 taps, decimate 20)"]["band_integrated_dbfs"]
-        n_tot = adc_rms_lsb[k] * nb * 10 ** ((b["total"] - b["ADC"]) / 20)
+        # the floor without the rounding (noise.json's as-built total includes it since the audit's stage 2)
+        ex = 10 * math.log10(sum(10 ** (b[c] / 10) for c in ("mixer", "IF stage", "ADC")))
+        n_tot = adc_rms_lsb[k] * nb * 10 ** ((ex - b["ADC"]) / 20)
         tot[k] = {"total_after_fir_input_lsb": n_tot, "floor_rise_db": 10 * math.log10(1 + rnd_in_lsb ** 2 / n_tot ** 2)}
     return {**FIR_XCI, "taps": len(h), "sum_abs_coef": float(np.abs(h).sum()), "passband_gain": g_pass,
             "acc_max": acc_max, "acc_limit": acc_lim, "acc_headroom_db": 20 * math.log10(acc_lim / acc_max),

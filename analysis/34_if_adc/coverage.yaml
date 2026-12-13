@@ -22,6 +22,7 @@ subject:
     - {sheet: "/fpga/adc/", auto: false}         # the named nets of the converter sheet (3V0, references)
     - {net: "Net-\\(U8-(AIN[AB][+-]|MODE|SENSE[AB]|MUX)\\)"}   # the converter's own pins behind the input network and the straps
     - {net: "/3V3A|/3V3D|/3V8"}                  # the supplies of U45, U8 (OVDD) and U39
+    - {net: "Net-\\(U45[A-D]--\\)"}              # U45's summing nodes (the loop-gain row)
   # the other auto-named internal nodes (Net-(..)) are judged through the rows of the parts on them
 
 excluded: []
@@ -105,6 +106,21 @@ rows:
     digits: 1
     finding: T2
     note: "local temperature from analysis/31_power/local_temperature.csv as committed (171f1d6; t_local_typ_max_c, t_local_max_c); T7 states U8 and U39 alike. Every U45 figure of this analysis (gain-bandwidth, noise, swing) is the sheet's at 25 C or over 0 to 70 C: the 'worst with the local temperature' case holds U45 at 70 C, so it is not an evaluation at 116 to 142 C"
+
+  - id: u45_loop
+    what: "Inverting inputs of U45's four sections (the summing nodes of the feedback network): loop phase margin with the converter driver load (vendor LT6232 model)"
+    kind: net
+    nets: [{net: "Net-\\(U45[A-D]--\\)"}]
+    method: simulated
+    evaluation: loop_gain.py
+    result:
+      typ: {data: "sim/loop_gain.json#corners.typ.phase_margin_deg"}
+      worst: {data: "sim/loop_gain.json#worst_phase_margin_deg"}
+      corner: "feedback and load capacitors high, feedback resistor low, the lowest amplifier supply, the hottest ambient"
+    limit: {data: "sim/loop_gain.json#rule_deg", type: min, kind: "design guidance (not a limit of the sheet)"}
+    unit: deg
+    digits: 1
+    note: "loop broken at U45B's IN- (Middlebrook voltage injection); crossover about 49 MHz, gain margin 17.9 dB"
 
   - id: u45_supply
     what: "U45 supply 3V3A with its decoupling C15 (C32 not fitted)"
@@ -198,7 +214,7 @@ rows:
     unit: dB
     digits: 1
     deep_dive: headroom
-    note: "15.5 of the 16.4 dB spread is inherited (7.5 dB with the RF chain typical and this analysis's worst, -7.1 dB with the RF worst and the IF chain typical); U8's own local temperature, 119 C typical and 154 C worst against its I grade's 85 C, is finding T7"
+    note: "15.5 of the 16.4 dB spread is inherited (7.5 dB with the RF chain typical and this analysis's worst, -7.1 dB with the RF worst and the IF chain typical); U8's own local temperature, 119 C typical and 154 C worst against its I grade's 85 C, is finding T7. One ambient per case (the IF envelope at the RF high-gain case's 0 C, survey.py one_temperature) moves the worst by 0.04 dB; the headline keeps the stacked case"
 
   # ---------------------------------------------------------------- supplies, reference and straps
   - id: adc_vdd

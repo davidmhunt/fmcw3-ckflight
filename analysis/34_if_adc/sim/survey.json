@@ -354,6 +354,20 @@
    "min": 0.6256368111917616
   }
  },
+ "one_temperature": {
+  "beat_hz": 20013.845711889124,
+  "hi_gain_change_db_at_0c": -0.04102882797350915,
+  "lo_gain_change_db_at_70c_100khz": 0.0,
+  "headroom_worst_db_one_temperature": -7.957410934531669,
+  "note": "the headline stays the stacked (both-ambient) case; this is the change one temperature per case would make"
+ },
+ "loop_gain": {
+  "phase_margin_typ_deg": 85.16435679310041,
+  "phase_margin_worst_deg": 83.75808799419204,
+  "crossover_typ_hz": 48638579.59416321,
+  "gain_margin_typ_db": 17.895644247964274,
+  "rule_deg": 45.0
+ },
  "match": {
   "phase_2mhz_std_deg": 1.981746491399777,
   "phase_2mhz_max_deg": 6.183162072658336,

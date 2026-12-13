@@ -19,7 +19,8 @@ down about 19 dB against its own passband gain and leaves the folded noise, and 
 
 Validity: the mixer noise is taken white to 100 MHz (the sheet gives one NF figure at 5.5 GHz); the analog noise above 100 MHz is
 dropped (the IF gain there is below -20 dB); the ADC noise is white (its SNR is for a 5 MHz input at -1 dBFS and holds over the band
-as a density by assumption); the FIR's own 16 bit rounding noise is not added. Cases (audit rules): typical; worst over tolerance and
+as a density by assumption); the FIR's output rounding (the top 16 of 32 accumulator bits, a step of 32 input codes, finding I14) is added to the
+as-built floors since the ana-04 audit; the FIR's internal coefficient rounding is in the coefficients themselves. Cases (audit rules): typical; worst over tolerance and
 supply (the mixer's tol cases; the IF's worst corner is simulated at 70 C, so its tolerance and ambient cannot be split: stated); worst
 with the local temperature (the mixer's temp cases, and the gain curves of the IF network with every passive at its own local temperature,
 clamped at its rating: the analytic shift of the corner envelope against the ambient-only one added to the simulated corners; U45 is the C
@@ -175,6 +176,18 @@ def to_output(s_samp, f_grid, hp, fs_out, w, kind):
     return f_o, out, gain_o
 
 
+# fir_compiler_0.xci (cb7f097): C_ACCUM_PATH_WIDTHS 32, Output_Width 16, Coefficient_Fractional_Bits 11: the output is the
+# accumulator's top 16 bits, a step of 2^16 / 2^11 = 32 input codes (ana-04 audit, finding I14)
+FIR_OUT_STEP_CODES = 2 ** (32 - 16) / 2 ** 11
+LSB_V = 2.0 / 4096
+
+
+def fir_rounding(g_o, fs_out):
+    """The FIR output's rounding noise (white, step^2 / 12 over 0 to fs_out/2) referred to the ADC input by the filter's power
+    gain at each output frequency g_o (V^2/Hz)."""
+    return (FIR_OUT_STEP_CODES * LSB_V) ** 2 / 12 / (fs_out / 2) / np.asarray(g_o)
+
+
 def dbfs(v2):
     return 10 * np.log10(np.maximum(v2, 1e-300) / FULL_SCALE_W)
 
@@ -275,6 +288,9 @@ def derive():
                 f_o, n_eq, g_o = to_output(s, f_grid, hp, fo, w, kind)
                 res[cn] = n_eq
                 tot = n_eq if tot is None else tot + n_eq
+            if kind == "fir":                       # the as-built core's output rounding (finding I14), referred to the input
+                res["FIR rounding"] = fir_rounding(g_o, fo)
+                tot = tot + res["FIR rounding"]
             res["total"] = tot
             band = (f_o >= if_min) & (f_o <= min(w, fo / 2))
             pts = {}

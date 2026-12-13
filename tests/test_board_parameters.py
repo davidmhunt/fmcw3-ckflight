@@ -1,6 +1,7 @@
 """spec-01 step 5: the board parameter sheet (docs/board-parameters.md): every row has a value or `open`, a
 unit, a condition (temperature), a status (provisional or verified) and a verifying directive; the
 numbers it quotes from the limits and the requirements agree with them."""
+import json
 import re
 import sys
 from pathlib import Path
@@ -74,19 +75,29 @@ def test_sheet_agrees_with_the_requirements_and_limits():
     assert lm.value(lims, "tx_power_min_dbm") == tg.value(ts, "tx_power_dbm") == 24.4
     assert r["BP-03"][2] == "5.60 to 5.90"
     assert r["BP-04"][2].startswith("300 MHz; 0.4996")
-    # noise in the whole IF band, band-limited (ana-04 step 10): -111.0 dBm at NF 0 plus 6.8 dB typical = -104.2, and plus the
-    # 14.5 dB of the band top (worst with the local temperature) = -96.5 as the worst bound (noise figures of
-    # analysis/34_if_adc/sim/noise.json, nf_analog)
-    assert round(lm.value(lims, "if_band_noise_dbm_at_nf_0") + 6.8, 1) == -104.2 and r["BP-14"][2].startswith("-104.2 typical; -96.5 worst")
-    assert round(lm.value(lims, "if_band_noise_dbm_at_nf_0") + 14.5, 1) == -96.5
-    assert round(lm.value(lims, "if_band_noise_dbm_at_nf_0") + 14.2, 1) == -96.8
-    # a bin of 1 ms: kT0 + 30 dB + NF at 100 kHz (ana-04 step 10): as built 30.4, band-limited 6.8 typical; 30.5 and 9.7 worst (with the local temperature)
+    # noise in the whole IF band, band-limited (ana-04 step 10, restated by the ana-04 audit): -111.0 dBm at NF 0 plus 6.8 dB
+    # typical = -104.2, and plus the 17.4 dB of the band top (worst with the local temperature) = -93.6 as the worst bound
+    # (noise figures of analysis/34_if_adc/sim/noise.json, nf_analog, read here)
+    nz = json.loads((ROOT / "analysis/34_if_adc/sim/noise.json").read_text())
+    nf_t = nz["nf_analog"]["typical"]["100 kHz"]["nf_both_db"]
+    nf_w = nz["nf_analog"]["worst with the local temperature"]["100 kHz"]["nf_both_db"]
+    nf_wtop = nz["nf_analog"]["worst with the local temperature"]["if_max"]["nf_both_db"]
+    ibn = lm.value(lims, "if_band_noise_dbm_at_nf_0")
+    assert r["BP-14"][2].startswith("%.1f typical; %.1f worst" % (ibn + round(nf_t, 1), ibn + round(nf_wtop, 1)))
+    # a bin of 1 ms: kT0 + 30 dB + NF at 100 kHz; as built the NF is the band-limited one plus the as-built floor above it
     kt0 = lm.value(lims, "noise_density_dbm_hz")
-    assert round(kt0 + 30 + 30.4, 1) == -113.6 and round(kt0 + 30 + 6.8, 1) == -137.2 and round(kt0 + 30 + 9.7, 1) == -134.3
-    assert r["BP-15"][2].startswith("as built -113.6 typical, -113.5 worst; band-limited -137.2 typical, -134.3 worst")
-    # dynamic range = -(floor in dBFS/Hz) - 30 dB for a 1 kHz bin, and clip level - floor: -32.3 + 137.2 = 104.9
-    assert round(134.9 - 30, 1) == 104.9 and round(129.7 - 30, 1) == 99.7 and round(111.3 - 30, 1) == 81.3 and round(108.9 - 30, 1) == 78.9
-    assert round(-32.3 + 137.2, 1) == 104.9 and r["BP-25"][2].startswith("band-limited 104.9 typical, 99.7 worst; as built 81.3")
+    fl = {c: nz["floors"][c] for c in ("typical", "worst with the local temperature")}
+    asb = {c: f["as-built FIR (121 taps, decimate 20)"]["points_dbfs_per_hz"]["100 kHz"]["total"] for c, f in fl.items()}
+    blf = {c: f["band-limited, required (5 MSPS)"]["points_dbfs_per_hz"]["100 kHz"]["total"] for c, f in fl.items()}
+    nf_asb = {c: nz["nf_analog"][c]["100 kHz"]["nf_both_db"] + asb[c] - blf[c] for c in fl}
+    want = "as built %.1f typical, %.1f worst; band-limited %.1f typical, %.1f worst" % (
+        kt0 + 30 + round(nf_asb["typical"], 1), kt0 + 30 + round(nf_asb["worst with the local temperature"], 1), kt0 + 30 + round(nf_t, 1), kt0 + 30 + round(nf_w, 1))
+    assert r["BP-15"][2].startswith(want), want
+    assert r["BP-09"][2].startswith("%.1f typical; %.1f worst" % (nf_asb["typical"], nf_asb["worst with the local temperature"]))
+    # dynamic range = -(floor in dBFS/Hz) - 30 dB for a 1 kHz bin
+    want = "band-limited %.1f typical, %.1f worst; as built %.1f typical, %.1f worst" % (
+        -blf["typical"] - 30, -blf["worst with the local temperature"] - 30, -asb["typical"] - 30, -asb["worst with the local temperature"] - 30)
+    assert r["BP-25"][2].startswith(want), want
     # the longest ramp: 1048575 steps of 25 ns (PFD 40 MHz) = 26.2 ms, 52.4 ms at 20 MHz
     assert round(1048575 * 25e-9 * 1e3, 1) == 26.2 and round(1048575 * 50e-9 * 1e3, 1) == 52.4 and r["BP-05"][2] == "26.2"
     # requirements quoted on the sheet

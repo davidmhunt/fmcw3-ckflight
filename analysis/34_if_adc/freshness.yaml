@@ -22,7 +22,9 @@ data:
   - sim/large_signal.json
   - sim/survey.json
   - sim/restart_options.json
+  - sim/loop_gain.json
 inputs:
+  - loop_gain.py
   - restart_options.py
   - large_signal.py
   - survey.py

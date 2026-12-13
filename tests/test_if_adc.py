@@ -402,7 +402,9 @@ def test_the_band_limited_floor_is_the_sampled_density_and_the_as_built_is_worse
         bl = fl["band-limited, as built (2 MSPS)"]["band_integrated_dbfs"]["total"]
         assert ab > bl + 10                                    # the fold costs more than 10 dB integrated
         for dn, r in fl.items():
-            tot = 10 * math.log10(sum(10 ** (r["band_integrated_dbfs"][c] / 10) for c in ("mixer", "IF stage", "ADC")))
+            # the as-built decimator also carries the FIR's output rounding (ana-04 audit, finding I14)
+            srcs = ("mixer", "IF stage", "ADC") + (("FIR rounding",) if dn.startswith("as-built FIR") else ())
+            tot = 10 * math.log10(sum(10 ** (r["band_integrated_dbfs"][c] / 10) for c in srcs))
             assert r["band_integrated_dbfs"]["total"] == pytest.approx(tot, abs=1e-6)
     assert nz["floors"]["worst over tolerance"]["band-limited, required (5 MSPS)"]["band_integrated_dbfs"]["total"] > \
         nz["floors"]["typical"]["band-limited, required (5 MSPS)"]["band_integrated_dbfs"]["total"]
@@ -579,7 +581,10 @@ def test_as_built_excess_agrees_with_the_noise_floors(dcm):
     # noise.json (step 2) gives the as-built floor against the band-limited one at the same rate; the two methods agree to 0.3 dB
     nz = json.loads((AN_DIR / "sim" / "noise.json").read_text())
     fl = nz["floors"]["typical"]
-    a = fl["as-built FIR (121 taps, decimate 20)"]["band_integrated_dbfs"]["total"]
+    # the fold alone: decimator.py's excess is the filter's folding; noise.json's as-built total also carries the FIR's output
+    # rounding since the ana-04 audit (finding I14), so it is taken out here (the sum of the three folded sources)
+    ab = fl["as-built FIR (121 taps, decimate 20)"]["band_integrated_dbfs"]
+    a = 10 * math.log10(sum(10 ** (ab[c] / 10) for c in ("mixer", "IF stage", "ADC")))
     b = fl["band-limited, as built (2 MSPS)"]["band_integrated_dbfs"]["total"]
     got = dcm["filters"]["as built (fir_hpf_400khz_gain16, 121 taps)"]["excess_noise_db"]["typical"]["integrated_db"]
     assert got == pytest.approx(a - b, abs=0.3)

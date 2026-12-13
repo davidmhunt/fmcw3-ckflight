@@ -136,6 +136,8 @@ def floors_ant(case, ac, mixers, h, f_grid, hp, kind, fs_out, w):
     for s in comps.values():
         f_o, n_eq, _g = N.to_output(s, f_grid, hp, fs_out, w, kind)
         tot = n_eq if tot is None else tot + n_eq
+    if kind == "fir":                               # the as-built FIR's output rounding (finding I14, noise.fir_rounding)
+        tot = tot + N.fir_rounding(_g, fs_out)
     g_if = np.interp(np.log10(f_o), np.log10(gf), gcur)
     floor = tot / (m["g"] * N.R200 * g_if ** 2)
     with np.errstate(divide="ignore"):          # the band-limited decimator has no noise above its band
