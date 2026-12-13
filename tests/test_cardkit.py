@@ -310,7 +310,7 @@ def test_bode_margins_from_an_ac_raw_equal_the_analytic_values(cctx, tmp_path):
     assert m["marked"]["typical"]["gm"] is None or isinstance(m["marked"]["typical"]["gm"], float)
     assert m["limits"][0]["value"] == pytest.approx(45.0)
     with pytest.raises(CH.ChartError, match="recorded"):
-        _build(cctx, dict(spec, check={"pm_deg": "d.json#pm", "tol_deg": 0.5}), tmp_path)
+        _build(cctx, dict(spec, check={"pm_deg": "d.json#pm.0", "tol_deg": 0.5}), tmp_path)
 
 
 def test_bode_from_json_arrays(cctx, tmp_path):

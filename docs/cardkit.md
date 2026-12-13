@@ -61,7 +61,7 @@ groups: [{name, outside, rows: [...]}]            # the overview map (derived fr
 cards:
   - id: card_id
     short: "Short label"              # the slide title falls back to it
-    kind: survey | deep_dive | table
+    kind: survey | deep_dive | table   # any other value is an error; ids are unique (an id is a link); a deep_dive has `raised_by:`, not `rows:`
     title: "Full card title"
     literal: ["10 µF"]                # constants used on this card only
     outside: false
@@ -100,13 +100,16 @@ Any text field takes:
   `members`, `corner`. A `:fmt` (`.2f`) applies to the numeric fields. A row with no such number is an error, not a silent "-";
   write `{row: x.typ|n/a}` to print a default. Limits print by one rule (five significant digits, no trailing zeros: "50 ms"
   everywhere), not by the digits of the row that carries them.
-- `{fact: name:fmt|default}` from `build/facts.json`; `{data: file#path:fmt|default}` takes the same suffixes.
+- `{fact: name:fmt|default}` from `build/facts.json`; `{data: file#path:fmt|default}` takes the same suffixes. The `|default` is
+  printed when the key is missing *or* its value is null (the same for `{fact:}`, `{data:}` and `{row:}`); without one, either is an error.
+  The format `d` prints the nearest whole number (`{expr: ...:d}` evaluates in floats, so `3.6` prints `4`).
 - `{expr: row(a.worst) - row(b.limit_val):.1f}`: arithmetic over `row()`, `data()` and `fact()` with `+ - * / **`, parentheses, `min`,
-  `max`, `abs`, `round`. Nothing else evaluates (a name, an attribute or another call is an error), and a reference that does not
+  `max`, `abs`, `round` (`round(x)` or `round(x, n)` with a whole `n`; NaN and infinity are errors). Nothing else evaluates (a name, an attribute or another call is an error), and a reference that does not
   resolve is an error. Evaluation is in floats with limits: at most 400 characters and 24 levels of nesting, |exponent| <= 64, |value|
   <= 1e100; `9**9**9` is an error, not a hang.
 - A table can be built from data: `table: {data: file#path, columns: [key | {key, label, fmt, default}]}` (a list of records, or a
-  mapping whose key is the column `_key`); a missing key without `default` is an error.
+  mapping whose key is the column `_key`); a missing key without `default` is an error. A CSV table's `columns:` must all exist in the
+  file's header (a typo is an error, not a dropped column).
 
 ## 5. The typed-number rule and the shadow-result warnings
 
@@ -145,7 +148,13 @@ computed) and `xy`; `panels:` places several side by side. The full key list is 
 - The legend sits *below* the axes by default, so it never covers a curve (`legend_at: inside` or a matplotlib `loc` overrides).
 - A waveform highlight can say that a corner does not settle: `settled: <ref list>` and `unsettled_label:` replace the label of a
   step whose recorded `settled` flag is false, so an oscillating corner is never labelled as a step deviation.
-- `check:` entries fail the chart when what is plotted differs from the recorded measurement.
+- `check:` entries fail the chart when what is plotted differs from the recorded measurement (and when the recorded list and the
+  plotted steps differ in length). A waveform check compares relative to the recorded value (`tol`, default 0.005); `abs_tol:` adds an
+  absolute allowance in the unit of the data (there is no floor on the reference, so millivolt signals are held as tightly as volts).
+- Axis labels: `x.label`, `y.label` and (bode) `phase_axis.label` name the axes (the bode defaults "loop gain (dB)" and "phase margin
+  form: phase + 180 (deg)" apply only when none is given); `x.scale` also scales the x of `points:` series of an `xy` chart;
+  `legend: false` and `legend_at` apply to waveform and xy charts. A waveform `highlight` picks among `use_steps` only.
+  A `bars` chart of `rows:` without normalisation marks the `lo` and `hi` of a band limit as ticks.
 
 ## 7. What `--check` verifies
 
@@ -202,7 +211,7 @@ An `asc` circuit colours each element by its role, derived from the data:
   `kicad-cli sch export netlist`, else the sheet files; nothing under `kicad/` is written; `board:` in the manifest names another
   project). A subcircuit's X prefix is ignored (`XU45B` is U45B). The `;board parts:` line of the `.asc` may add names.
 - **Orange, assumption**: independent sources (`V*`, `I*`) and any other element that is not on the board.
-- **Red, model element**: behavioural and controlled sources and `.model`-only devices (`B E G F H`, `X` not on the board,
+- **Grey, model element**: behavioural and controlled sources and `.model`-only devices (`B E G F H`, `X` not on the board,
   `D Q M J S W T`).
 
 `assumed_pat`, `board_pat` and `model_pat` (regexes on the element name) are optional per-visual overrides, in that order of
