@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -47,6 +48,19 @@ def _run(argv: list[str], what: str) -> subprocess.CompletedProcess:
     return r
 
 
+def _repo_relative_images(text: str, md_path: Path) -> str:
+    """The report links its images relative to its own folder; the PDF build runs from the repository root, so for it the links
+    are rewritten relative to the root (or absolute when the report is outside the repository)."""
+    def fix(m: re.Match) -> str:
+        p = (md_path.parent / m.group(2)).resolve()
+        try:
+            q = p.relative_to(REPO_ROOT)
+        except ValueError:
+            q = p
+        return f"{m.group(1)}({q.as_posix()})"
+    return re.sub(r"(!\[[^\]]*\])\(((?!https?:|/)[^)\s]+)\)", fix, text).replace(str(REPO_ROOT) + "/", "")
+
+
 def md_to_pdf(md_path: Path, pdf_path: Path) -> Path:
     """Compile the Markdown report to a PDF with pandoc and a Unicode LaTeX engine (xelatex, else lualatex), set in DejaVu Sans
     (Ω µ ± ≤ ≥ → ° – all print). Where the work happens:
@@ -74,7 +88,7 @@ def md_to_pdf(md_path: Path, pdf_path: Path) -> Path:
     if not pandoc and not (engine and (REPO_ROOT / "run").is_file()):
         raise PdfError("neither pandoc nor a LaTeX engine is available: run through ./run")
     tmp_md = md_path.with_suffix(".pandoc.md")
-    tmp_md.write_text(md_path.read_text().replace(str(REPO_ROOT) + "/", ""))
+    tmp_md.write_text(_repo_relative_images(md_path.read_text(), md_path))
     tex = md_path.with_suffix(".pandoc.tex")
     try:
         if pandoc:
@@ -129,15 +143,22 @@ def main(argv: list[str] | None = None) -> int:
                     help="Typed numbers with a unit (not from a template, not in `literal:`) are errors, not warnings")
     ap.add_argument("--no-freshness", action="store_true",
                     help="Skip the stale-data checks (freshness record, .raw against .cir, figure age); for synthetic fixtures")
+    ap.add_argument("--strict-freshness", action="store_true",
+                    help="A data file a card reads that freshness.yaml does not cover is an error, not a warning")
     ap.add_argument("--check", action="store_true",
                     help="Validate (incl. stale data and a dry layout of the deck for overflow); exit 1 on any error, write nothing")
     args = ap.parse_args(argv)
 
+    if args.check:                       # --check writes nothing into the repository or --out: charts and the dry layout go to a temp dir
+        with tempfile.TemporaryDirectory(prefix="cardkit_check_") as tmp:
+            return _main_run(args, Path(tmp) / "fig")
+    return _main_run(args, (Path(args.out).resolve() / "fig") if args.out else None)
+
+
+def _main_run(args, fig_dir: Path | None) -> int:
     cards_path = Path(args.cards_yaml).resolve()
-    fig_dir = (Path(args.out).resolve() / "fig") if args.out else None
-    if args.check and fig_dir is None:
-        fig_dir = Path(tempfile.mkdtemp(prefix="cardkit_check_")) / "fig"
-    bundle = SC.load_bundle(cards_path, fig_dir=fig_dir, strict_numbers=args.strict_numbers, freshness=not args.no_freshness)
+    bundle = SC.load_bundle(cards_path, fig_dir=fig_dir, strict_numbers=args.strict_numbers, freshness=not args.no_freshness,
+                          strict_freshness=args.strict_freshness)
     out_dir = Path(args.out).resolve() if args.out else SC.default_out_dir(Path(bundle["analysis_dir"]))
     stem = args.stem or f"{bundle['analysis_name']}_cards"
 
@@ -161,9 +182,10 @@ def main(argv: list[str] | None = None) -> int:
         for e in errs:
             print(f"  - {e}", file=sys.stderr)
     else:
-        print(f"[cardkit] OK: {bundle['analysis_name']} ({len(bundle['cards'])} cards, {len(bundle['rows'])} survey rows in coverage.yaml)")
+        print(f"[cardkit] validation OK: {bundle['analysis_name']} ({len(bundle['cards'])} cards, {len(bundle['rows'])} survey rows in coverage.yaml)")
 
     if args.check:
+        print("[cardkit] check " + (f"FAILED ({len(errs)} error(s))" if errs else "passed: nothing was written"))
         return 1 if errs else 0
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -203,4 +225,5 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[cardkit] {len(failures)} problem(s) in the build:", file=sys.stderr)
         for f in failures:
             print(f"  - {f}", file=sys.stderr)
+    print("[cardkit] build " + ("FAILED" if (errs or failures) else f"complete: every requested output was written to {out_dir}"))
     return 1 if (errs or failures) else 0

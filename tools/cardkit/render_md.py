@@ -1,10 +1,16 @@
 """Structured Markdown text-report renderer for cardkit."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from . import schema as SC
 from . import visuals as VIS
+
+
+def _rel(p, out_path) -> str:
+    """An image path relative to the folder of the Markdown file, so the report can be moved or opened elsewhere."""
+    return os.path.relpath(Path(p).resolve(), Path(out_path).resolve().parent).replace(os.sep, "/")
 
 
 def _md_table(headers: list[str], rows: list[list[str]]) -> str:
@@ -69,7 +75,7 @@ def render_md(bundle: dict, out_path: Path) -> Path:
                 out.append(f"  - {cond}")
         out.append("")
         if ctx.get("system_figure"):
-            out += [f"![System context]({Path(ctx['system_figure']).resolve()})", ""]
+            out += [f"![System context]({_rel(ctx['system_figure'], out_path)})", ""]
             if ctx.get("system_caption"):
                 out += [f"*{ctx['system_caption']}*", ""]
 
@@ -111,7 +117,7 @@ def render_md(bundle: dict, out_path: Path) -> Path:
                 r.method,
                 f"{r.typ.text} {u}".strip() if r.typ else "",
                 f"{r.worst.text} {u} ({corner})".strip() if r.worst else "",
-                SC.COV.limit_text(r),
+                SC.CH.limit_text(r),
                 SC.COV.margin_text(r),
                 f"**{r.status}**",
                 cid,
@@ -136,7 +142,7 @@ def render_md(bundle: dict, out_path: Path) -> Path:
             if v["type"] == "table":
                 out += ["### 2. Budget / Summary Table", "", _md_table(v["table"]["headers"], v["table"]["rows"]), ""]
             elif v.get("png"):
-                out += ["### 2. Diagram / Circuit", "", f"![{c['short']}]({Path(v['png']).resolve()})", ""]
+                out += ["### 2. Diagram / Circuit", "", f"![{c['short']}]({_rel(v['png'], out_path)})", ""]
             note = VIS.roles_note(c["visual"], c["visual2"])
             if note:
                 out += [f"*{note}*", ""]
@@ -170,7 +176,7 @@ def render_md(bundle: dict, out_path: Path) -> Path:
         if c["result_figure"] or c["result_table"] or c["moved"]:
             out += ["### 4. Result", ""]
             if c["result_figure"]:
-                out += [f"![Result: {c['short']}]({Path(c['result_figure']).resolve()})", ""]
+                out += [f"![Result: {c['short']}]({_rel(c['result_figure'], out_path)})", ""]
             if c["result_table"]:
                 out += [_md_table(c["result_table"]["headers"], c["result_table"]["rows"]), ""]
             if c["result_note"]:

@@ -4,7 +4,7 @@ analysis: analysis/32_sequencing
 title: "Power sequencing (2-RX): ramps, supervisor release, and pin limits"
 subtitle: "Prepared by: David Hunt"
 slice_only: true
-literal: ["12 V", "470 nF", "100 nF", "50 ms", "0–70 °C", "5 %", "0.3 V"]
+literal: ["12 V", "470 nF", "100 nF", "50 ms", "0–70 °C", "5 %", "0.3 V", "-0.3 V"]
 corners_source: "sim/survey.json#corners"
 
 summary: >
@@ -93,8 +93,9 @@ cards:
     visual:
       type: asc
       file: sim/ldo_u23.asc
-    visual_note: "LTspice start-up circuit for U23 (1V8) showing C97 (470 nF) charging through R45/R46."
-    model: "Behavioural LTspice transient of the full power tree (48 cases), anchored against LD39200 Figure 23 & 24."
+    visual_note: "The diagram is the U23 (1V8) excerpt of the full power-tree netlist (sim/powerup_case.cir, 48 cases): C97 (470 nF) charging through R45/R46. The 1V0 and 3V3D ramps come from the same full-tree run, not from this excerpt."
+    model: "Behavioural LTspice transient of the full power tree (48 cases; netlist sim/powerup_case.cir, the circuit of sim/powerup_case.asc), anchored against LD39200 Figure 23 & 24."
+    corners: [tss, uvlo, vadj, iadj, rdiv, cbyp, capk, temp, sup, von]
     inputs:
       - text: "Artix-7 DS181 Table 7 ramp specification (0.2–50 ms)"
         sheet: amd-ds181-artix7-datasheet
@@ -201,7 +202,7 @@ cards:
     netlist: sim/powerup_asbuilt.cir
     result:
       figure: "build/pins.png"
-      note: "As built, analog pins exceed VDD+0.3 V by up to {fact: ain_up_over} V at power-up and {fact: ain_dn_over} V at removal; clock exceeds VDD+0.3 V even in steady state."
+      note: "As built, analog pins exceed VDD + 0.3 V by up to {fact: ain_up_over} V at power-up and {fact: ain_dn_over} V at removal; clock exceeds VDD + 0.3 V even in steady state."
     changes: "Porting the three 1-RX fixes (CLK divider F3a, BAT54C clamps F4e, 3V0 enable order) eliminates steady-state violation and drops removal peak to {expr: -min(data(sim/facts.json#port_all_analog_down_margin_v.value), data(sim/facts.json#port_all_clock_down_margin_v.value)):.2f} V (see deep dive)."
     findings: [P24, P32]
     deep: adc_fixes_dd

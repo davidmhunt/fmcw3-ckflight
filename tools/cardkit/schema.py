@@ -113,8 +113,15 @@ class Resolver:
         self.errors: list[str] = []
         self.warnings: list[str] = []
         self.board_project = "kicad"
+        self.current = ""                               # the card whose text or chart is being resolved
+        self.reads: dict[Path, dict[str, set]] = {}     # {file: {kind: {card, ...}}} of every data file read
+
+    def note_read(self, p: Path, kind: str = "data") -> None:
+        self.reads.setdefault(Path(p).resolve(), {}).setdefault(kind, set()).add(self.current or "manifest")
 
     def board_refs(self) -> frozenset[str]:
+        if getattr(self, "board_override", None) is not None:
+            return self.board_override
         return BOARD.board_refdes(self.board_project)
 
     def resolve_path(self, rel: str | Path) -> Path:
@@ -129,6 +136,8 @@ class Resolver:
 
     def load_data_file(self, rel: str) -> Any:
         p = self.resolve_path(rel)
+        if p.is_file():
+            self.note_read(p)
         if p not in self._cache:
             if not p.is_file():
                 raise FileNotFoundError(f"data file not found: {rel} (checked {self.cards_dir}, {self.analysis_dir}, {REPO_ROOT})")
@@ -161,21 +170,43 @@ class Resolver:
             rem = rest
         return obj
 
-    def lookup_row(self, expr: str) -> str:
-        """Resolve 'row_id.field' where field is typ|worst|limit|margin|margin_rel|status|unit|members|corner."""
+    _MISSING = object()
+
+    def lookup_row(self, expr: str, fmt: str | None = None, default: str | None = None) -> str:
+        """Resolve 'row_id.field' where field is typ|worst|limit|limit_val|lo|hi|margin|margin_rel|uncertainty|status|unit|members|
+        corner. `fmt` formats a numeric field (`.2f`); `default` is printed when the row has no such number (without it a
+        missing number is an error: a silent "-" in a sentence is a result that is not there)."""
         rid, field = expr.split(".", 1)
         r = self.rows[rid]
         u = str(r.spec.get("unit", ""))
-        if field == "typ":
-            return r.typ.text if r.typ else "-"
-        if field == "worst":
-            return r.worst.text if r.worst else "-"
+        num_fields = {"typ": r.typ, "worst": r.worst, "limit_val": r.limit or None, "lo": r.lo, "hi": r.hi}
+        if field in num_fields or field in ("margin", "margin_rel", "uncertainty"):
+            if field in num_fields:
+                n = num_fields[field]
+                if field == "limit_val" and n is None and r.lo is not None and r.hi is not None and fmt is None:
+                    return f"{CH.limit_num(r.lo)} to {CH.limit_num(r.hi)}"
+                val = None if n is None else n.value
+                text = None if n is None else (CH.limit_num(n) if field in ("limit_val", "lo", "hi") else n.text)
+            elif field == "margin":
+                val = r.margin
+                text = None if val is None else COV.margin_text(r)
+            elif field == "margin_rel":
+                val = r.margin_rel
+                text = None if val is None else f"{val:.0f}"
+            else:
+                val = r.uncertainty.value if r.uncertainty else None
+                text = None if val is None else r.uncertainty.text
+            if val is None:
+                if default is not None:
+                    return default
+                raise ValueError(f"row '{rid}' has no {field} (write {{row: {rid}.{field}|n/a}} to print a default)")
+            if fmt:
+                return format(float(val), fmt)
+            return text
+        if fmt:
+            raise KeyError(f"row field '{field}' is not numeric, so the format '{fmt}' does not apply")
         if field == "limit":
-            return COV.limit_text(r)
-        if field == "limit_val":
-            return r.limit.text if r.limit else (f"{r.lo.text} to {r.hi.text}" if r.lo and r.hi else "-")
-        if field == "margin":
-            return COV.margin_text(r)
+            return CH.limit_text(r)
         if field == "status":
             return r.status
         if field == "unit":
@@ -206,6 +237,7 @@ class Resolver:
             return self.row_number(arg)
         if kind == "data":
             return float(self.lookup_data(arg))
+        self.note_read(self.analysis_dir / "build" / "facts.json", "fact")
         return float(self.facts[arg])
 
     def expand(self, text: Any, where: str = "") -> str:
@@ -215,27 +247,35 @@ class Resolver:
 
         def repl(m):
             kind, body = m.group(1), m.group(2).strip()
-            fmt = None
             if kind == "expr":
                 try:
                     return EX.render(body, self.access)
                 except Exception as exc:
                     self.errors.append(f"{where}: failed to resolve {{expr:{m.group(2)}}}: {exc}")
                     return m.group(0)
-            if ":" in body and kind == "data":
-                body, fmt = body.rsplit(":", 1)
+            default = None
+            if "|" in body:
+                body, default = (x.strip() for x in body.rsplit("|", 1))
+            body, fmt = EX.split_format(body)
+            body = body.strip()
             try:
                 if kind == "data":
                     val = self.lookup_data(body)
+                    if val is None and default is not None:
+                        return default
                     if fmt:
                         return format(float(val), fmt)
                     if isinstance(val, float):
                         return fmt_num(val, 2)
                     return str(val)
                 if kind == "row":
-                    return self.lookup_row(body)
+                    return self.lookup_row(body, fmt, default)
                 if kind == "fact":
-                    return str(self.facts[body])
+                    self.note_read(self.analysis_dir / "build" / "facts.json", "fact")
+                    if body not in self.facts and default is not None:
+                        return default
+                    val = self.facts[body]
+                    return format(float(val), fmt) if fmt else str(val)
             except Exception as exc:
                 self.errors.append(f"{where}: failed to resolve {{{kind}:{m.group(2)}}}: {exc}")
                 return m.group(0)
@@ -274,6 +314,7 @@ def load_table(spec: dict, resolver: Resolver, where: str = "") -> dict:
         if not p.is_file():
             resolver.errors.append(f"{where}: table CSV not found: {spec['csv']}")
             return dict(title=title, headers=[], rows=[], status_col=status_col, note=note, source=spec["csv"])
+        resolver.note_read(p, "csv")
         with p.open(newline="") as fh:
             raw_rows = list(csv.reader(fh))
         if not raw_rows:
@@ -290,9 +331,62 @@ def load_table(spec: dict, resolver: Resolver, where: str = "") -> dict:
             body = body[: int(max_rows)]
         return dict(title=title, headers=headers, rows=body, status_col=status_col, note=note, source=spec["csv"])
 
+    if "data" in spec:
+        return _data_table(spec, resolver, title, status_col, note, where)
+
     headers = [resolver.expand(h, where) for h in spec.get("headers", [])]
     rows = [[resolver.expand(cell, where) for cell in r] for r in spec.get("rows", [])]
     return dict(title=title, headers=headers, rows=rows, status_col=status_col, note=note, source=None)
+
+
+def _row_refs(node: Any) -> list[tuple[str, str]]:
+    """[(kind, ref)] of the `data:` and `fact:` references anywhere in a coverage row's spec (the numbers a row shows)."""
+    out: list[tuple[str, str]] = []
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k in ("data", "fact") and isinstance(v, str):
+                out.append((k, v))
+            else:
+                out += _row_refs(v)
+    elif isinstance(node, list):
+        for v in node:
+            out += _row_refs(v)
+    return out
+
+
+def _data_table(spec: dict, resolver: "Resolver", title: str, status_col: Any, note: str, where: str) -> dict:
+    """A table built from JSON or YAML data: `data: file#path` names a list of records (or a mapping of records, whose key is the
+    column `_key`) and `columns:` lists the keys to show, each a key or `{key, label, fmt}` (`fmt` such as `.1f` for numbers)."""
+    src = spec["data"]
+    try:
+        obj = resolver.lookup_data(src)
+    except Exception as exc:
+        resolver.errors.append(f"{where}: table data {src}: {exc}")
+        return dict(title=title, headers=[], rows=[], status_col=status_col, note=note, source=src)
+    if isinstance(obj, dict):
+        recs = [dict(v if isinstance(v, dict) else {"value": v}, _key=k) for k, v in obj.items()]
+    elif isinstance(obj, list):
+        recs = [r if isinstance(r, dict) else {"value": r} for r in obj]
+    else:
+        resolver.errors.append(f"{where}: table data {src} is not a list or mapping of records")
+        return dict(title=title, headers=[], rows=[], status_col=status_col, note=note, source=src)
+    cols = spec.get("columns") or [k for k in (recs[0] if recs else {}) if not str(k).startswith("_")]
+    cols = [c if isinstance(c, dict) else {"key": c} for c in cols]
+    headers = [resolver.expand(c.get("label", c["key"]), where) for c in cols]
+    body = []
+    for rec in recs[: int(spec["max_rows"])] if spec.get("max_rows") else recs:
+        line = []
+        for c in cols:
+            if c["key"] not in rec and "default" not in c:
+                resolver.errors.append(f"{where}: table data {src} has no key '{c['key']}' in a record (give `default:` to allow it)")
+            v = rec.get(c["key"], c.get("default", ""))
+            if c.get("fmt") and isinstance(v, (int, float)) and not isinstance(v, bool):
+                v = format(float(v), c["fmt"])
+            elif isinstance(v, float):
+                v = fmt_num(v, 2)
+            line.append(str(v))
+        body.append(line)
+    return dict(title=title, headers=headers, rows=body, status_col=status_col, note=note, source=src)
 
 
 def row_unit(r: Any) -> str:
@@ -327,17 +421,44 @@ def _tx(r: Any, n: Any) -> str:
     return fmt_num(n.value, d + 1) if t == "0" and n.value != 0 else n.text
 
 
-def verdict(r: Any, datasheets: dict[str, dict]) -> dict:
-    """Generic verdict arithmetic derived strictly from tools/coverage.py Row."""
+def margin_unit(u: str) -> str:
+    """The unit of a difference of two values of unit `u`: dB for any level in dB (dBm, dBc, dBFS, dBV, dBi, dBm/Hz, dBc/Hz),
+    else the unit itself (a difference of two temperatures in °C stays °C)."""
+    return "dB" if COV.is_db(u) else u
+
+
+def judge_inputs(r: Any) -> tuple[str, float | None, float, float | None]:
+    """(basis, m, tight, uncertainty) exactly as tools/coverage.py hands them to `_judge` / `ref_status`: basis is `db` (margin in
+    dB, tight 3 dB), `pct` (margin as a percent of the limit, tight 10 %, uncertainty converted to percent) or `abs` (the limit is
+    zero, so no percent exists: the margin in the unit, tight 0)."""
     u = row_unit(r)
+    unc = r.uncertainty.value if r.uncertainty else None
+    if COV.is_db(u):
+        return "db", r.margin, COV.TIGHT_DB, unc
+    if r.margin_rel is not None:
+        lim = r.spec.get("limit") or {}
+        ref = (r.hi.value - r.lo.value) if lim.get("type") == "band" else abs(r.limit.value)
+        return "pct", r.margin_rel, COV.TIGHT_PCT, (100.0 * unc / ref if unc is not None and ref else None)
+    return "abs", r.margin, 0.0, unc
+
+
+def verdict(r: Any, datasheets: dict[str, dict]) -> dict:
+    """Generic verdict arithmetic derived strictly from tools/coverage.py Row. The `rule` entry of the result holds the inputs
+    of the status rule ({basis, m, tight, unc, kind}) so that a test can recompute the status with `coverage._judge`."""
+    u = row_unit(r)
+    mu = margin_unit(u)
     lim = r.spec.get("limit") or {}
     sheet_ref = row_limit_sheet(r, datasheets)
     lines: list[str] = []
 
     if r.method == "not evaluated":
         lines.append(f"Not evaluated. Reason recorded in survey: {r.spec.get('reason', 'not stated')}.")
-        lines.append("Rule: an unevaluated row is Not checked yet and is flagged.")
-        return dict(status=r.status, lines=lines, sheet=sheet_ref)
+        lines.append(f"Rule: an unevaluated row is {r.status} and is flagged.")
+        return dict(status=r.status, lines=lines, sheet=sheet_ref, rule=dict(kind="not evaluated"))
+
+    if getattr(r, "unresolved", ""):
+        lines.append(f"A number of this row could not be read ({r.unresolved}). Rule: the row is {r.status} until it can.")
+        return dict(status=r.status, lines=lines, sheet=sheet_ref, rule=dict(kind="unresolved"))
 
     typ = f"{_tx(r, r.typ)} {u}".strip() if r.typ else "-"
     if r.worst:
@@ -353,8 +474,13 @@ def verdict(r: Any, datasheets: dict[str, dict]) -> dict:
         lines.append("Model note: vendor simulation model is not runnable here (row flagged).")
 
     if not lim:
-        lines.append("Limit: none set for this item, so status is Information (no margin computed).")
-        return dict(status=r.status, lines=lines, sheet=sheet_ref)
+        if r.status == COV.DECIDE:
+            lines.append(f"Limit: none set for this item, so no margin is computed. Rule: a row without a limit is {r.status} "
+                         "only when its survey entry says so (`status: Decision needed`): a choice is open on it.")
+        else:
+            lines.append(f"Limit: none set for this item, so no margin is computed. Rule: a row without a limit is {r.status} "
+                         "(the survey entry does not mark a decision).")
+        return dict(status=r.status, lines=lines, sheet=sheet_ref, rule=dict(kind="no limit"))
 
     v = r.worst or r.typ
     which = "worst" if r.worst else "typical"
@@ -364,75 +490,105 @@ def verdict(r: Any, datasheets: dict[str, dict]) -> dict:
     meta_s = f" ({meta})" if meta else ""
 
     if lim["type"] == "band":
-        lines.append(f"Limit: {r.lo.text} to {r.hi.text} {u}{meta_s}.")
+        lines.append(f"Limit: {CH.limit_num(r.lo)} to {CH.limit_num(r.hi)} {u}{meta_s}.")
     else:
         word = "at least" if lim["type"] == "min" else "at most"
-        lines.append(f"Limit: {word} {r.limit.text} {u}{meta_s}.")
+        lines.append(f"Limit: {word} {CH.limit_num(r.limit)} {u}{meta_s}.")
 
     m = r.margin
     nd = r.spec.get("digits", 2)
-    is_db = u.lower().startswith("db")
-    tight_desc = "3 dB" if is_db else "10 %"
+    is_db = COV.is_db(u)
+    basis, jm, tight, junc = judge_inputs(r)
+    rule = dict(kind="reference" if lim.get("role") == "reference" else "limit", basis=basis, m=jm, tight=tight, unc=junc,
+                limit_type=lim["type"], status=r.status)
+
+    if m is None:
+        lines.append(f"No result to judge against the limit. Rule: status is {r.status}.")
+        rule["kind"] = "no result"
+        return dict(status=r.status, lines=lines, sheet=sheet_ref, rule=rule)
 
     if lim.get("role") == "reference":
         unc = r.uncertainty.value if r.uncertainty else None
-        unc_s = f"; stated uncertainty {fmt_num(unc, nd)} {u}" if unc is not None else ""
-        lines.append(f"Margin = {which} vs reference = {fmt_num(m, nd)} {u}{unc_s}.")
+        unc_s = f"; stated uncertainty {fmt_num(unc, nd)} {mu}" if unc is not None else ""
+        lines.append(f"Margin = {which} vs reference = {fmt_num(m, nd)} {mu}{unc_s}.")
+        side = "above" if lim["type"] == "min" else "below"
+        wrong = "below" if lim["type"] == "min" else "above"
+        at = f"within the stated uncertainty of the reference → {COV.ref_status(0.0, 1.0, lim['type'])}; " if unc is not None else ""
         lines.append(
             "Rule: a reference is design guidance, not a hard limit (never Gap or Meets); "
-            f"status names which side of the reference the worst case sits on → {r.status}."
+            f"{at}else on the {wrong} side → {COV.ref_status(-1.0, None, lim['type'])}, on the {side} side → "
+            f"{COV.ref_status(1.0, None, lim['type'])}. Here: {r.status}."
         )
-        return dict(status=r.status, lines=lines, sheet=sheet_ref)
+        return dict(status=r.status, lines=lines, sheet=sheet_ref, rule=rule)
 
     if lim["type"] == "band":
         lines.append(
-            f"Margin = nearer band edge = min({v.text} - {r.lo.text}, {r.hi.text} - {v.text}) = "
-            f"{fmt_num(m, max(nd, 2))} {u}"
-            + (f" ({fmt_num(r.margin_rel, 0)} % of band width)." if r.margin_rel is not None else ".")
+            f"Margin = nearer band edge = min({v.text} - {CH.limit_num(r.lo)}, {CH.limit_num(r.hi)} - {v.text}) = "
+            f"{fmt_num(m, max(nd, 2))} {mu}"
+            + (f" ({fmt_num(r.margin_rel, 0)} % of band width)." if r.margin_rel is not None and not is_db else ".")
         )
     elif lim["type"] == "min":
         lines.append(
-            f"Margin = {which} - limit = {v.text} - {r.limit.text} = {fmt_num(m, nd)} {u}"
+            f"Margin = {which} - limit = {v.text} - {CH.limit_num(r.limit)} = {fmt_num(m, nd)} {mu}"
             + (f" ({fmt_num(r.margin_rel, 0)} % of limit)." if not is_db and r.margin_rel is not None else ".")
         )
     else:
         lines.append(
-            f"Margin = limit - {which} = {r.limit.text} - {v.text} = {fmt_num(m, nd)} {u}"
+            f"Margin = limit - {which} = {CH.limit_num(r.limit)} - {v.text} = {fmt_num(m, nd)} {mu}"
             + (f" ({fmt_num(r.margin_rel, 0)} % of limit)." if not is_db and r.margin_rel is not None else ".")
         )
 
+    if basis == "db":
+        tight_desc, unit_desc = f"{COV.TIGHT_DB:g} dB", "the margin in dB"
+    elif basis == "pct":
+        tight_desc, unit_desc = f"{COV.TIGHT_PCT:g} %", "the margin as a percent of the limit"
+    else:
+        tight_desc, unit_desc = "", "the margin in " + (mu or "the row's unit")
     unc = r.uncertainty.value if r.uncertainty else None
-    unc_rule = "; inside stated uncertainty → Marginal" if unc is not None else ""
-    lines.append(f"Rule: < 0 is Gap, < {tight_desc} Marginal, else Meets{unc_rule} → {r.status}.")
-    return dict(status=r.status, lines=lines, sheet=sheet_ref)
+    unc_rule = ""
+    if unc is not None:
+        unc_rule = ("a margin inside the stated uncertainty (|margin| < "
+                    + (f"{fmt_num(junc, 1)} % of the limit = {fmt_num(unc, nd)} {mu}" if basis == "pct" else f"{fmt_num(unc, nd)} {mu}")
+                    + ") is Marginal; otherwise ")
+    if basis == "abs":
+        lines.append(f"Rule ({unit_desc}; the limit is zero, so no percent margin exists and there is no tight band): "
+                     f"{unc_rule}< 0 is Gap, else Meets → {r.status}.")
+    else:
+        lines.append(f"Rule ({unit_desc}): {unc_rule}< 0 is Gap, < {tight_desc} Marginal, else Meets → {r.status}.")
+    return dict(status=r.status, lines=lines, sheet=sheet_ref, rule=rule)
 
 
 def verdict_short(r: Any) -> str:
     """Compact one-line verdict string for slides."""
     u = row_unit(r)
+    mu = margin_unit(u)
     lim = r.spec.get("limit") or {}
     nd = r.spec.get("digits", 2)
-    is_db = u.lower().startswith("db")
+    is_db = COV.is_db(u)
     if r.method == "not evaluated":
         reason = r.spec.get("reason", "not evaluated")
         return f"Not evaluated: {reason}"
+    if getattr(r, "unresolved", ""):
+        return f"A number of this row could not be read ({r.status})."
     if not lim:
         base = f"Typical {r.typ.text} {u}".strip() if r.typ else "No numeric result"
         if r.worst:
             base += f", worst {r.worst.text} {u}".strip()
-        return base + "; no limit set."
+        return base + f"; no limit set ({r.status})."
     v = r.worst or r.typ
     which = "Worst" if r.worst else "Typical (worst unbounded)"
+    if r.margin is None or v is None:
+        return f"No result to judge against the limit ({r.status})."
     if lim.get("role") == "reference":
         unc = r.uncertainty.value if r.uncertainty else None
-        unc_s = f" (unc. {fmt_num(unc, nd)} {u})" if unc is not None else ""
-        return f"{which} {fmt_num(v.value, nd)} {u} vs {r.limit.text} {u} ref: {fmt_num(r.margin, nd)} {u}{unc_s}."
+        unc_s = f" (unc. {fmt_num(unc, nd)} {mu})" if unc is not None else ""
+        return f"{which} {fmt_num(v.value, nd)} {u} vs {CH.limit_num(r.limit)} {u} ref: {fmt_num(r.margin, nd)} {mu}{unc_s}."
     if lim["type"] == "band":
-        pct = f" ({fmt_num(r.margin_rel, 0)}%)" if r.margin_rel is not None else ""
-        return f"{which} {v.text} {u} in [{r.lo.text}, {r.hi.text}] {u}: margin {fmt_num(r.margin, max(nd, 2))} {u}{pct}."
+        pct = f" ({fmt_num(r.margin_rel, 0)}%)" if (r.margin_rel is not None and not is_db) else ""
+        return f"{which} {v.text} {u} in [{CH.limit_num(r.lo)}, {CH.limit_num(r.hi)}] {u}: margin {fmt_num(r.margin, max(nd, 2))} {mu}{pct}."
     word = "min" if lim["type"] == "min" else "max"
     pct = f" ({fmt_num(r.margin_rel, 0)}%)" if (not is_db and r.margin_rel is not None) else ""
-    return f"{which} {fmt_num(v.value, nd)} {u} vs {r.limit.text} {u} {word}: margin {fmt_num(r.margin, nd)} {u}{pct}."
+    return f"{which} {fmt_num(v.value, nd)} {u} vs {CH.limit_num(r.limit)} {u} {word}: margin {fmt_num(r.margin, nd)} {mu}{pct}."
 
 
 def _load_corners_index(spec: dict, resolver: Resolver) -> dict[str, str]:
@@ -450,6 +606,8 @@ def _load_corners_index(spec: dict, resolver: Resolver) -> dict[str, str]:
         for c in raw:
             if isinstance(c, dict) and "parameter" in c:
                 out[c["parameter"]] = f"{c['parameter']}: {c.get('range', '')} ({c.get('source', '')})."
+                if c.get("key"):
+                    out[str(c["key"])] = out[c["parameter"]]
     elif isinstance(raw, dict):
         for k, c in raw.items():
             if isinstance(c, dict):
@@ -586,7 +744,8 @@ def build_register_table(items: list, field: str, reg: dict, resolver: "Resolver
     return rows
 
 
-def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: bool = False, freshness: bool = True) -> dict:
+def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: bool = False, freshness: bool = True,
+                strict_freshness: bool = False, injected: dict | None = None) -> dict:
     """Load `cards.yaml` + its analysis's `coverage.yaml` into a complete, resolved Bundle.
 
     With `freshness` (the default) the stale-data checks of `cardkit.checks` run as part of validation (a stale analysis, a
@@ -604,16 +763,27 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
     fig_dir = Path(fig_dir) if fig_dir else default_out_dir(analysis_dir) / "fig"
     fig_dir.mkdir(parents=True, exist_ok=True)
 
-    sv_all = COV.evaluate(analysis_dir)
+    inj = injected or {}          # test hooks: {netlist, register, datasheets, evaluations, board_refs} replace the repository's own
+    cov_kw: dict[str, Any] = {}
+    if "netlist" in inj:
+        cov_kw["nl"] = inj["netlist"]
+    if "register" in inj:
+        cov_kw["findings"] = set(inj["register"])
+    if "datasheets" in inj:
+        cov_kw["manifest_ids"] = set(inj["datasheets"])
+    if "evaluations" in inj:
+        cov_kw["evaluations"] = inj["evaluations"]
+    sv_all = COV.evaluate(analysis_dir, **cov_kw)
     rows = {r.id: r for r in sv_all.rows}
-    datasheets = _load_datasheets()
-    findings_reg = _load_findings()
+    datasheets = inj["datasheets"] if "datasheets" in inj else _load_datasheets()
+    findings_reg = inj["register"] if "register" in inj else _load_findings()
 
     facts_path = analysis_dir / "build" / "facts.json"
     facts = json.loads(facts_path.read_text()) if facts_path.is_file() else {}
 
     resolver = Resolver(analysis_dir, cards_dir, rows, facts)
     resolver.board_project = str(raw.get("board", "kicad"))
+    resolver.board_override = frozenset(inj["board_refs"]) if "board_refs" in inj else None
     corners_idx = _load_corners_index(raw, resolver)
 
     short_labels: dict[str, str] = {}
@@ -626,6 +796,9 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
         cid = c["id"]
         kind = c.get("kind", "survey")  # survey | deep_dive | table
         where = f"card:{cid}"
+        if not str(c.get("short") or "").strip():
+            resolver.errors.append(f"card '{cid}' has no short: (the short title used on slides and in the overview when the full title does not fit)")
+        resolver.current = f"card '{cid}'"
         vis1 = _resolve_visual(c.get("visual"), analysis_dir, resolver, fig_dir, cid)
         vis2 = _resolve_visual(c.get("visual2"), analysis_dir, resolver, fig_dir, cid, suffix="_2")
 
@@ -721,6 +894,13 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
         row_verdicts = {}
         for rid in card_rows:
             if rid in rows:
+                for kind, ref in _row_refs(rows[rid].spec):
+                    if kind == "fact":
+                        resolver.note_read(analysis_dir / "build" / "facts.json", "fact")
+                    else:
+                        rp = resolver.resolve_path(ref.split("#", 1)[0])
+                        if rp.is_file():
+                            resolver.note_read(rp)
                 row_verdicts[rid] = verdict(rows[rid], datasheets)
             else:
                 resolver.errors.append(f"{where}: unknown coverage row '{rid}'")
@@ -728,7 +908,7 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
         cards.append(
             dict(
                 id=cid,
-                short=resolver.expand(c.get("short", cid), where),
+                short=resolver.expand(c.get("short") or c.get("title") or cid, where),
                 kind=kind,
                 title=resolver.expand(c.get("title", cid), where),
                 outside=bool(c.get("outside", False)),
@@ -761,6 +941,7 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
             )
         )
 
+    resolver.current = ""
     # Groups for overview map (auto-derive from cards if omitted)
     groups = raw.get("groups") or []
     if not groups:
@@ -816,11 +997,13 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
         datasheets=datasheets,
         findings_reg=findings_reg,
         resolver_errors=resolver.errors,
+        data_reads={str(p): {k: sorted(v) for k, v in kinds.items()} for p, kinds in resolver.reads.items()},
         warnings=resolver.warnings,
         typed_number_warnings=NUM.typed_numbers(raw, extra_texts),
         strict_numbers=False,
     )
     bundle["strict_numbers"] = strict_numbers
+    bundle["strict_freshness"] = strict_freshness
     bundle["literal_warnings"] = NUM.literal_warnings(raw, rows, extra_texts, unit_of=row_unit)
     bundle["warnings"] = list(bundle["warnings"]) + bundle["literal_warnings"]
     bundle["validation_errors"] = validate(bundle)
@@ -862,6 +1045,12 @@ def validate(bundle: dict) -> list[str]:
                     raised_rows.add(rid)
         if c.get("deep") and c["deep"] not in card_ids:
             errs.append(f"card '{cid}': deep link '{c['deep']}' does not match any card id")
+        if re.search(r"assumptions?\s*[:\-–—=]?\s*(are\s+)?(none|nil|n/a|no assumptions)\b", c.get("visual_note") or "", re.I):
+            vs = [v for v in (c.get("visual"), c.get("visual2")) if v and (v.get("type") == "asc" or v.get("board"))]
+            listed = sorted({n for v in vs for n in v.get("assumed", [])})
+            if listed:
+                errs.append(f"card '{cid}': visual_note says the assumptions are none, but the diagram lists assumptions "
+                            f"({', '.join(listed[:6])}{' ...' if len(listed) > 6 else ''}); the generated diagram note is the record")
         for f in c["findings"]:
             if not f["known"]:
                 errs.append(f"card '{cid}': finding '{f['id']}' not in findings_register.yaml")
@@ -914,7 +1103,7 @@ def audit_summary(bundle: dict) -> dict:
                 typ=r.typ.value if r.typ else None,
                 worst=r.worst.value if r.worst else None,
                 corner=(r.spec.get("result") or {}).get("corner", ""),
-                limit=COV.limit_text(r),
+                limit=CH.limit_text(r),
                 margin=r.margin,
                 margin_rel_pct=r.margin_rel,
                 uncertainty=r.uncertainty.value if r.uncertainty else None,

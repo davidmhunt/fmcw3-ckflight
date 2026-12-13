@@ -27,6 +27,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
+from matplotlib.transforms import Bbox  # noqa: E402
 
 from . import expr as EX  # noqa: E402
 from . import ltraw  # noqa: E402
@@ -58,6 +59,27 @@ def _style(ax) -> None:
 def _num_text(v: float, fmt: str = ".3g") -> str:
     t = format(v, fmt)
     return "0" if re.fullmatch(r"-0\.?0*", t) else t
+
+
+def limit_num(n: Any) -> str:
+    """A limit as text, one rule for every row: the value without trailing zeros ("50", "7.3", "-10"), not the digits of the row
+    that happens to carry it (which printed the same 50 ms limit as 50.00 on one row and 50.0 on the next)."""
+    if n is None:
+        return ""
+    t = f"{float(f'{float(n.value):.5g}'):g}"          # five significant digits, no trailing zeros
+    return "0" if t in ("-0", "0") else t
+
+
+def limit_text(row: Any) -> str:
+    """The limit of a coverage row as `coverage.limit_text` words it, with `limit_num` numbers."""
+    lim = row.spec.get("limit") or {}
+    if not lim:
+        return ""
+    u = row.spec.get("unit", "")
+    word = "reference " if lim.get("role") == "reference" else ""
+    if lim["type"] == "band":
+        return f"{word}{limit_num(row.lo)} to {limit_num(row.hi)} {u}".strip()
+    return f"{word}{'at least' if lim['type'] == 'min' else 'at most'} {limit_num(row.limit)} {u}".strip()
 
 
 def _wrap(s: str, n: int = 46) -> str:
@@ -133,6 +155,7 @@ class Ctx:
             if not p.is_file():
                 raise ChartError(f"data file not found: {source}")
             if p.suffix.lower() == ".csv":
+                self.res.note_read(p, "csv")
                 with p.open(newline="") as fh:
                     recs = list(csv.DictReader(fh))
                 cols: dict[str, list] = {k: [] for k in (recs[0] if recs else {})}
@@ -277,9 +300,9 @@ class Ctx:
                 kind = (r.spec.get("limit") or {}).get("kind", "limit")
                 lines = []
                 if r.limit is not None:
-                    lines.append((r.limit.value, r.limit.text, kind))
+                    lines.append((r.limit.value, limit_num(r.limit), kind))
                 elif r.lo is not None and r.hi is not None:
-                    lines += [(r.lo.value, r.lo.text, f"{kind}, low"), (r.hi.value, r.hi.text, f"{kind}, high")]
+                    lines += [(r.lo.value, limit_num(r.lo), f"{kind}, low"), (r.hi.value, limit_num(r.hi), f"{kind}, high")]
                 elif sp.get("optional"):
                     continue
                 else:
@@ -837,7 +860,7 @@ def _bars_data(ctx: Ctx, p: dict) -> dict:
             if rid not in ctx.rows:
                 raise ChartError(f"bars: unknown coverage row '{rid}'")
         rows = [ctx.rows[i] for i in ids]
-        labels = p.get("labels") or [textwrap.shorten(str(r.spec.get("what", r.id)), 34, placeholder="...") for r in rows]
+        labels = p.get("labels") or [_wrap(str(r.spec.get("what", r.id)), 34) for r in rows]
         d["cats"] = [ctx.text(x) for x in labels]
         d["status"] = [r.status for r in rows]
         d["row_ids"] = ids
@@ -846,7 +869,7 @@ def _bars_data(ctx: Ctx, p: dict) -> dict:
         for r in rows:
             cl.append(None if r.limit is None else r.limit.value)
         d["catlims"] = cl
-        d["catlim_text"] = [None if r.limit is None else r.limit.text for r in rows]
+        d["catlim_text"] = [None if r.limit is None else limit_num(r.limit) for r in rows]
         d["catlim_src"] = [ctx.limit_source(r) for r in rows]
         for role, attr in (("typical", "typ"), ("worst", "worst")):
             vals, texts = [], []
@@ -1191,6 +1214,30 @@ def draw_xy(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
 DRAW = {"waveform": draw_waveform, "bars": draw_bars, "bode": draw_bode, "xy": draw_xy}
 
 
+def _separate_legends(fig, gs, hspace: float, step: float = 0.12, limit: int = 10) -> None:
+    """Widen the gap between panel rows until no legend touches another panel (its title, ticks or labels): a legend drawn below
+    its own axes must not sit on the title of the panel underneath."""
+    if len(fig.axes) < 2:
+        return
+    for _ in range(limit):
+        fig.canvas.draw()
+        rend = fig.canvas.get_renderer()
+        clash = False
+        for ax in fig.axes:
+            lg = ax.get_legend()
+            if lg is None:
+                continue
+            e = lg.get_window_extent(rend)
+            lb = Bbox.from_extents(e.x0 - 12, e.y0 - 12, e.x1 + 12, e.y1 + 12)     # a margin of its own: touching is a clash
+            if any(o is not ax and lb.overlaps(o.get_tightbbox(rend)) for o in fig.axes):
+                clash = True
+                break
+        if not clash:
+            return
+        hspace += step
+        gs.update(hspace=hspace)
+
+
 def build_chart(spec: dict, ctx: Ctx, out_png: Path) -> dict:
     """Draw `spec` (one chart or `panels:`) to `out_png`; return what was marked (for the audit JSON and the tests)."""
     if not isinstance(spec, dict):
@@ -1210,6 +1257,7 @@ def build_chart(spec: dict, ctx: Ctx, out_png: Path) -> dict:
         m: dict = {}
         DRAW[pn["type"]](fig, gs[i // cols, i % cols], pn, ctx, m)
         metas.append(m)
+    _separate_legends(fig, gs, 0.42)
     if spec.get("panels") and spec.get("title"):
         fig.suptitle(ctx.text(spec["title"]), fontsize=10.5)
     elif spec.get("title") and not panels[0].get("title"):

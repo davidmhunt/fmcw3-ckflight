@@ -131,7 +131,7 @@ def _draw_mini_verdict_table(deck: DT.TemplateDeck, slide, x: float, y: float, w
         r = rows[rid]
         u = SC.row_unit(r)
         val = f"{r.worst.text} {u}".strip() if r.worst else (f"{r.typ.text} {u}".strip() if r.typ else "-")
-        body.append([short_labels.get(rid, rid), val, SC.COV.limit_text(r), r.status])
+        body.append([short_labels.get(rid, rid), val, SC.CH.limit_text(r), r.status])
 
     def layout(pt):
         hs = []
@@ -358,7 +358,7 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
                 if deep
                 else ("Outside core slice" if c["outside"] else "Rows: " + ", ".join(c["rows"]))
             )
-            deck.text(s, 0.4, 1.08, 8.5 if len(tag) < 90 else 10.5, 0.3 if len(tag) < 90 else 0.5, tag, 11, True, _rgb("#7a4b00") if deep else DT.T_GREY)
+            deck.text(s, 0.4, 1.08, 8.5 if len(tag) < 90 else 9.0, 0.3 if len(tag) < 90 else 0.5, tag, 11, True, _rgb("#7a4b00") if deep else DT.T_GREY)
             pics = [vis1["png"]] + ([c["visual2"]["png"]] if c["visual2"] and c["visual2"].get("png") else [])
             sizes = [Image.open(pp).size for pp in pics]
             aspect = sum(w for w, _ in sizes) / len(sizes) / max(sum(h for _, h in sizes), 1)
@@ -385,11 +385,11 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
                     got = deck.picture(s, str(pp), 0.35, y, 8.3, max_h=(avail if len(pics) == 1 else avail * (0.45 if k == 0 else 0.55)))
                     if got:
                         y += got[3] + 0.08
-                bw, bh = 4.2, 5.85
+                bw, bh = 4.2, 5.4              # the card badge owns the top right corner (y 1.04 to 1.34): the text starts below it
                 paras = [[("Question. ", True, DT.T_NAVY, 11.5), (_fit_sentences(c["question"], bw, bh / 3, 11.5, "Question. "), False, DT.T_INK, 11.5)],
                          [("What was run. ", True, DT.T_NAVY, 11.5), (_fit_sentences(c["model"], bw, bh / 4, 11.5, "What was run. "), False, DT.T_INK, 11.5)],
                          [("Diagram notes. ", True, DT.T_NAVY, 11.5), (legend, False, DT.T_INK, 11.5)]]
-                deck.text(s, 8.85, 1.1, bw, bh, paras, 11.5)
+                deck.text(s, 8.85, 1.45, bw, bh, paras, 11.5)
             deck.sources(s, c["open_tool"] or (c["commands"][-1] if c["commands"] else ""))
 
         # Slide B: Result & verdict
@@ -420,7 +420,7 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
                     y_after = _draw_mini_verdict_table(deck, s, rx, top, rw, c["rows"], rows, short_labels, max_h=bottom - top - 0.9)
                     deck.text(s, rx, y_after, rw, max(0.8, bottom - y_after),
                               [[("Leads to. ", True, DT.T_NAVY, 11), (f"Findings: {lead}.{nxt}", False, DT.T_INK, 11)]], 11)
-                    return
+                    return y_after + 0.2 + 11 * DT.T_LINE_EM / 72 * DT.text_lines(f"Leads to. Findings: {lead}.{nxt}", rw - 0.1, 11)
                 paras = []
                 if deep and c["dd_verdict"]:
                     paras.append([("Verdict. ", True, DT.T_NAVY, 11.5), (c["dd_verdict"], False, DT.T_INK, 11.5)])
@@ -440,6 +440,54 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
                     size -= 0.5
                 paras = [[(t, b, col, size) for t, b, col, _ in pp] for pp in paras]
                 deck.text(s, rx, top, rw, avail, paras, size)
+                return top + min(avail, need)
+
+            def verdict_extra(s, y0, bottom=6.9):
+                """What the verdict slide of a wide chart carries besides the verdict: the arithmetic behind each status (margin and
+                rule of coverage.yaml) on the left, the inputs, corners and commands on the right, so the slide is not nearly empty."""
+                avail = bottom - y0 - 0.1
+                if avail < 0.8:
+                    return
+                lw_, rw_ = 6.15, 5.95
+                left = [[("Why these statuses. ", True, DT.T_NAVY, 10)]]
+                for rid in c["rows"]:
+                    if rid in rows and rid in c["verdicts"]:
+                        ln = c["verdicts"][rid]["lines"]
+                        left.append([(f"{short_labels.get(rid, rid)}: ", True, DT.T_INK, 10),
+                                     (" ".join(ln[-2:] if len(ln) > 2 else ln[-1:]), False, DT.T_INK, 10)])
+                right = [[("Inputs. ", True, DT.T_NAVY, 10)]]
+                for inp in c["inputs"]:
+                    sh = inp.get("sheet")
+                    right.append([("• " + inp["text"] + (f" ({sh['id']}, p. {sh['page']})" if sh and sh.get("page") else ""), False, DT.T_INK, 10)])
+                if c["corners"]:
+                    right.append([("Corners. ", True, DT.T_NAVY, 10)])
+                    right += [[("• " + t_, False, DT.T_INK, 10)] for t_ in c["corners"]]
+                if c["commands"]:
+                    right.append([("Run. ", True, DT.T_NAVY, 10)])
+                    right += [[("• " + t_.split("  #")[0], False, DT.T_GREY, 9)] for t_ in c["commands"]]
+
+                def need(pp, w, size):
+                    return sum(DT.text_lines("".join(t for t, *_ in q), w - 0.1, size) for q in pp) * size * DT.T_LINE_EM / 72 + 0.1
+
+                def fit(pp, w, keep_head=1):
+                    """The paragraphs that fit `avail` at 10 pt, else at 9 pt (whole paragraphs; the rest is in the HTML)."""
+                    for size in (10, 9.5, 9):
+                        scaled = [[(t, b, col, min(sz, size) if sz > 9 else sz) for t, b, col, sz in q] for q in pp]
+                        if need(scaled, w, size) <= avail:
+                            return scaled, size, 0
+                    size = 9
+                    scaled = [[(t, b, col, min(sz, size) if sz > 9 else sz) for t, b, col, sz in q] for q in pp]
+                    keep = list(scaled)
+                    while len(keep) > keep_head + 1 and need(keep, w, size) > avail:
+                        keep.pop()
+                    return keep, size, len(scaled) - len(keep)
+                for pp, x_, w_ in ((left, 0.45, lw_), (right, 6.85, rw_)):
+                    if len(pp) <= 1:
+                        continue
+                    shown, size, dropped = fit(pp, w_)
+                    if dropped:
+                        shown.append([(f"(and {dropped} more in the HTML and the report)", False, DT.T_GREY, 9)])
+                    deck.text(s, x_, y0 + 0.1, w_, avail, shown, size)
 
             wide = bool(c["result_figure"]) and _is_wide(c["result_figure"])
             suffix = f"result, {word}" if word else "result"
@@ -455,7 +503,8 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
                 deck.sources(s, "rerun: " + cmd_src)
                 s = card_slide(full, short, f"verdict, {word}" if word else "verdict", "verdict")
                 _draw_card_badge(deck, s, badge_lbl, badge_col)
-                verdict_body(s, 0.45, 12.4)
+                yv = verdict_body(s, 0.45, 12.4)
+                verdict_extra(s, yv)
             elif c["result_figure"]:
                 got = deck.picture(s, str(c["result_figure"]), 0.35, 1.15, 7.7, max_h=4.2)
                 ybelow = 1.15 + (got[3] if got else 4.0) + 0.1

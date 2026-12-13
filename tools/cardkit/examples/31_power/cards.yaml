@@ -385,7 +385,7 @@ cards:
             y: {label: "1V0 output minus its value before the step", unit: mV, scale: 1000, focus: typical}
             mark: dip
             highlight:
-              typical: {index: 0, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u17_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "typical corner: step deviation {v:.1f} mV"}
+              typical: {index: 0, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u17_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "typical corner: step deviation alone {v:.1f} mV (the row adds ripple)"}
               worst: {index: 1, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u17_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "worst-margin corner: step deviation {v:.0f} mV", settled: "sim/survey_ltspice.json#circuits.sv_buck_u17_step.steps.*.settled", unsettled_label: "worst-margin corner: does not settle (swing of {v:.0f} mV, not a step deviation)"}
             annotate: false
             legend_at: below
@@ -460,7 +460,7 @@ cards:
             y: {label: "3V8 output minus its value before the step", unit: mV, scale: 1000, focus: typical}
             mark: dip
             highlight:
-              typical: {index: 0, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u18_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "typical corner: step deviation {v:.1f} mV"}
+              typical: {index: 0, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u18_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "typical corner: step deviation alone {v:.1f} mV (the row adds ripple)"}
               worst: {index: 1, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u18_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "worst-margin corner: step deviation {v:.0f} mV", settled: "sim/survey_ltspice.json#circuits.sv_buck_u18_step.steps.*.settled", unsettled_label: "worst-margin corner: does not settle (swing of {v:.0f} mV, not a step deviation)"}
             annotate: false
             legend_at: below
@@ -534,7 +534,7 @@ cards:
             y: {label: "5V6 output minus its value before the step", unit: mV, scale: 1000, focus: typical}
             mark: dip
             highlight:
-              typical: {index: 0, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u19_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "typical corner: step deviation {v:.1f} mV"}
+              typical: {index: 0, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u19_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "typical corner: step deviation alone {v:.1f} mV (the row adds ripple)"}
               worst: {index: 1, value: {data: "sim/survey_ltspice.json#circuits.sv_buck_u19_step.steps.*.dev1_abs_mv", scale: 0.001}, label: "worst-margin corner: step deviation {v:.0f} mV", settled: "sim/survey_ltspice.json#circuits.sv_buck_u19_step.steps.*.settled", unsettled_label: "worst-margin corner: does not settle (swing of {v:.0f} mV, not a step deviation)"}
             annotate: false
             legend_at: below

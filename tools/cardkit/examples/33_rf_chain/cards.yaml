@@ -4,13 +4,13 @@ analysis: analysis/33_rf_chain
 title: "RF chain (2-RX): TX power, LO drive, and RX overload"
 subtitle: "Prepared by: David Hunt"
 slice_only: true
-names: ["5 V"]     # rail designator, not a result
-literal: ["5.60–5.90 GHz", "5.6–5.9 GHz", "24.4 dBm", "0–70 °C", "85 °C", "-10 dBm", "+1 dBm", "1 dB", "3 dB hybrid", "6 dB"]
+names: ["5 V", "5V"]     # rail designator (also glued, as the register writes it), not a result
+literal: ["5.60–5.90 GHz", "5.6–5.9 GHz", "24.4 dBm", "0–70 °C", "85 °C", "-10 dBm", "+1 dBm", "3 dB hybrid", "6 dB"]
 corners_source: "data/corners.yaml#factors"
 
 summary: >
   Cross-analysis proof-of-concept slice of analysis/33_rf_chain built with zero analysis-specific Python code—reading
-  coverage.yaml, sim/survey_cascade.json, build/levels_deck.csv, and existing build figures directly. Covers the RF
+  coverage.yaml, sim/survey_cascade.json and existing build figures directly. Covers the RF
   level budget table, TX port power (REQ-04), coupler Z1 & LO drive, RX LNA overload, and the unpowered PA pin 9.
 
 context:
@@ -46,9 +46,9 @@ groups:
     rows: [lna]
 
 cards:
-  # 1. RF Level / Link Budget Table Card (loaded directly from build/levels_deck.csv!)
+  # 1. RF level budget table card (cells templated from sim/survey_cascade.json)
   - id: rf_level_budget
-    literal: ["5.8 GHz"]
+    literal: ["5.8 GHz", "70 °C", "85 °C", "0 °C", "1 dB"]
     short: "RF level budget"
     kind: table
     title: "TX, LO, and PLL level budget across corners (5.8 GHz)"
@@ -57,10 +57,14 @@ cards:
       across typical, worst-case tolerance/temperature, and unmatched-splitter bound corners.
     visual:
       type: table
-      csv: "build/levels_deck.csv"
-      status_col: "LO"
-      note: "Loaded directly from analysis/33_rf_chain/build/levels_deck.csv (status chips auto-styled)."
-    model: "Full S-parameter cascade across 5.6–5.9 GHz (survey_cascade.py) and stage table (tx.py)."
+      headers: ["Corner (swept over 5.6–5.9 GHz)", "TX at the port (dBm)", "TX margin to REQ-04 (dB)", "LO at the mixer (dBm)", "LO margin to the minimum (dB)", "PLL input (dBm)"]
+      rows:
+          - ["typical, 5.8 GHz", "{data: sim/survey_cascade.json#summary.tx_typ_5p8_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.tx_typ_5p8_dbm) - row(tx_port_power.limit_val):+.1f}", "{data: sim/survey_cascade.json#summary.lo_typ_5p8_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.lo_typ_5p8_dbm) - row(lo_balun.limit_val):+.1f}", "{data: sim/survey_cascade.json#summary.pll_typ_5p8_dbm:.1f}"]
+          - ["minimum parts, 70 °C ambient", "{data: sim/survey_cascade.json#summary.tx_low_min_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.tx_low_min_dbm) - row(tx_port_power.limit_val):+.1f}", "{data: sim/survey_cascade.json#summary.lo_low_min_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.lo_low_min_dbm) - row(lo_balun.limit_val):+.1f}", "{data: sim/survey_cascade.json#summary.pll_low_min_dbm:.1f}"]
+          - ["minimum parts, 85 °C local", "{data: sim/survey_cascade.json#summary.tx_low_local_min_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.tx_low_local_min_dbm) - row(tx_port_power.limit_val):+.1f}", "{data: sim/survey_cascade.json#summary.lo_low_local_min_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.lo_low_local_min_dbm) - row(lo_balun.limit_val):+.1f}", "{data: sim/survey_cascade.json#summary.pll_low_local_min_dbm:.1f}"]
+          - ["maximum parts, 0 °C (PA at its 1 dB point)", "{data: sim/survey_cascade.json#summary.tx_high_max_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.tx_high_max_dbm) - row(tx_port_power.limit_val):+.1f}", "{data: sim/survey_cascade.json#summary.lo_high_max_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.lo_high_max_dbm) - row(lo_balun.limit_val):+.1f}", "{data: sim/survey_cascade.json#summary.pll_high_max_dbm:.1f}"]
+          - ["maximum parts, 0 °C, linear (PA not compressed)", "{data: sim/survey_cascade.json#summary.tx_high_linear_max_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.tx_high_linear_max_dbm) - row(tx_port_power.limit_val):+.1f}", "{data: sim/survey_cascade.json#summary.lo_high_linear_max_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.lo_high_linear_max_dbm) - row(lo_balun.limit_val):+.1f}", "not given"]
+    model: "Full S-parameter cascade across 5.6–5.9 GHz (survey_cascade.py): every number is read from sim/survey_cascade.json, the record behind the verdicts and the register text; a margin is that number less the limit of the TX port power and LO balun rows."
     inputs:
       - text: "HMC431LP4 VCO output power (+2 dBm typ, -1 dBm min)"
         sheet: adi-hmc431lp4-datasheet
@@ -78,6 +82,7 @@ cards:
 
   # 2. TX Port Power & PA Headroom
   - id: tx_power
+    literal: ["1 dB"]
     short: "TX port power"
     kind: survey
     title: "TX port power at U15 against 24.4 dBm requirement (REQ-04)"
@@ -106,14 +111,14 @@ cards:
         labels: ["TX port power at U15 (limit: REQ-04 minimum)", "PA U14 headroom to P1dB"]
         normalise: margin
         orient: h
-      note: "Typical sits right on the 24.4 dBm line; cold/high-gain corners approach PA P1dB while hot/low-gain corners fall {fact: tx_margin_hot} dB short (matched cascade)."
+      note: "Typical is {row: tx_port_power.typ} dBm, {expr: row(tx_port_power.limit_val) - row(tx_port_power.typ):.1f} dB short of the {row: tx_port_power.limit_val} dBm line; with every extreme at once the port gets {row: tx_port_power.worst} dBm, {expr: -row(tx_port_power.margin):.1f} dB short (survey cascade; cold, high-gain corners put PA U14 past its compression point instead)."
     changes: "Replacing the resistive star splitter (6 dB loss) or reducing pad U12 recovers TX margin."
     findings: [R16, R21]
     no_follow: "Tracked as design decision (R16) for the schematic change pass."
 
   # 3. Coupler Z1 & LO Drive
   - id: lo_drive
-    literal: ["-10 to +10 dBm"]
+    literal: ["-10 to +10 dBm", "35 µm"]
     short: "Coupler Z1 & LO"
     kind: survey
     title: "Coupler Z1 coupling and mixer U29 LO drive level"

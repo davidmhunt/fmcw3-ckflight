@@ -142,7 +142,7 @@ def roles_note(*visuals: dict | None, max_names: int | None = None) -> str:
             return ", ".join(ns[:max_names]) + f" and {len(ns) - max_names} more"
         return ", ".join(ns) or "none"
     return (f"Blue: board parts {names('board', True)}. Orange: assumptions {names('assumed')}. "
-            f"Red: model elements {names('model')}.")
+            f"Grey: model elements {names('model')}.")
 
 
 def roles_problems(card_id: str, *visuals: dict | None) -> list[str]:

@@ -716,13 +716,13 @@ findings:
       the datasheet-typical unit; each dB of filter loss (R9) is a dB more. The choice is the user's
     status: open
     decision:
-      question: 'Increase TX power margin (currently {expr: (row(tx_port_power.typ) - row(tx_port_power.limit_val)):.1f} dB typical, {expr: -fact(tx_margin_hot):.1f} to {expr: row(tx_port_power.margin):.1f} dB worst-case vs 24.4 dBm REQ-04)?'
+      question: 'Increase TX power margin (survey cascade: {row: tx_port_power.typ} dBm typical, {expr: row(tx_port_power.limit_val) - row(tx_port_power.typ):.1f} dB short of REQ-04; {row: tx_port_power.worst} dBm at the worst case, {expr: -row(tx_port_power.margin):.1f} dB short of the {row: tx_port_power.limit_val} dBm requirement)?'
       recommendation: Replace 3-resistor star splitter with a 3 dB hybrid / Wilkinson or lower pad U12 attenuation.
       gate: before schematic change pass
     proposed_change:
       area: Star splitter / pad U12
       change: Replace 6 dB resistive star splitter with 3 dB hybrid/Wilkinson or reduce pad U12.
-      effect: 'Recovers TX power margin against 24.4 dBm REQ-04 (currently {expr: -fact(tx_margin_hot):.1f} dB hot).'
+      effect: 'Recovers TX power margin against REQ-04 ({row: tx_port_power.limit_val} dBm): typical {row: tx_port_power.typ} dBm is {expr: row(tx_port_power.limit_val) - row(tx_port_power.typ):.1f} dB short, the worst case {row: tx_port_power.worst} dBm is {expr: -row(tx_port_power.margin):.1f} dB short (survey cascade).'
       cost: RF layout change between U10 and U14.
       owner: User
       gate: Before schematic pass
