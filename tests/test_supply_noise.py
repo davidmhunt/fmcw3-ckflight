@@ -1035,6 +1035,9 @@ def test_review_no_fact_of_the_deck_or_report_prints_a_non_zero_number_as_zero()
     import re
     for p in (ROOT / "tools", FOLDER):
         sys.path.insert(0, str(p))
+    m = sys.modules.get("figures")
+    if m is not None and Path(getattr(m, "__file__", "")).resolve().parent != FOLDER.resolve():
+        del sys.modules["figures"]                           # another analysis's figures.py (build_report runs 32's in-process)
     import figures
     figures.R.F.clear()
     figures.R.SRC.clear()
