@@ -281,6 +281,25 @@ class Item:
         out = [self.line["route_label"]]
         return out
 
+    def rank(self) -> int:
+        """Importance (par-22 step 5): 0 a decision (buy now, or needs a replacement); 1 a real supply risk
+        (at risk, JLC the only source and under THIN_FACTOR x the buy quantity, not yet bought); 2 a line
+        flagged only for a missing second source (or already bought)."""
+        r = self.line
+        if r["route"] == "needs-replacement" or (self.purchase and self.purchase["buy_now"]):
+            return 0
+        if r["at_risk"] and self.purchase is not None and r["ratio"] is not None and r["ratio"] < sr.THIN_FACTOR:
+            return 1
+        return 2
+
+    def pill(self) -> str:
+        """Status vocabulary of docs/design-review-decks.md."""
+        return {0: "Decision needed", 1: "Marginal"}.get(self.rank()) or ("Meets" if self.purchase is None else "Information")
+
+    def sort_key(self, index: int) -> tuple:
+        r = self.line
+        return (self.rank(), 0 if self.purchase is None else 1, r["ratio"] if r["ratio"] is not None else 0, index)
+
     def marks(self) -> list[str]:
         out = []
         if self.purchase and self.purchase["buy_now"]:
@@ -335,8 +354,11 @@ def match(entries: list[dict], data: Data) -> tuple[list[Item], list[str], list[
             warnings.append(f"actions.yaml entry {it.e['key']!r} ({it.e['refs']}) covers no needs-replacement, "
                             f"at-risk or buy-now line in {data.routes_path.name}: drop it, or keep it for a later check")
             continue
-        it.n = len(items) + 1
         items.append(it)
+    # most important first: decisions, then real supply risks, then the lines flagged only for a second source
+    items = [it for _, it in sorted(((it.sort_key(i), it) for i, it in enumerate(items)), key=lambda p: p[0])]
+    for n, it in enumerate(items, 1):
+        it.n = n
     for it in items:   # every token must resolve
         for f in ("title", "issue", "known", "why", "ways", "closes", "decision", "followup_title", "map_note"):
             try:

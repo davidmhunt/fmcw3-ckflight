@@ -1,11 +1,21 @@
 ---
-title: "Final parts for the 2-RX and 1-RX boards: the record of every parts decision"
+title: "Changes to the existing 2-RX board: the record of every parts decision"
 ---
 
 # 1. Summary
 
+## 1.00 The changes to the existing 2-RX board
+
+The deck (`reports/13_parts_final_ppt.pdf`) is the review of these {{fact:n_changes}} changes, one slide each,
+decisions and risks first. The list is not typed: the build diffs upstream's schematic (commit 5fba6a3)
+against `kicad/` per part (`analysis/13_parts_final/net_changes.py`) and stops when a change has no decision
+or a decision has no change. Sourcing is from the stock check named below. The design changes the analyses
+find are added to this list. The 1-RX is shelved (2026-12-08); its record is in appendix A2 only.
+
+{{fact:t_changes}}
+
 **The answer.** Stock of the 2-RX, 3 boards, by route ({{fact:route_stamp}}). The 1-RX is shelved
-(the user, 2026-12-08): its items stay below as the record, marked shelved, and nothing is bought for it.
+(the user, 2026-12-08): its record is in appendix A2 only, and nothing is bought for it.
 The buy-now lines are the global-sourcing parts and the VCO; the whole purchase list is in
 `parts/out/purchase_list.csv` and report 14.
 
@@ -23,11 +33,12 @@ in section 2.
 
 {{fact:t_sourcing_decisions}}
 
-This report is the record of every parts decision on both boards: what changed, why, where the part is
+This report is the record of every parts decision on the 2-RX board (the shelved 1-RX has one appendix,
+A2): what changed, why, where the part is
 on the board and in the schematic, the options and analysis behind it, how it is bought and every
-follow-up still open. It follows the deck (`reports/13_parts_final_ppt.pdf`): the same {{fact:n_items}}
-items in the same order with the same figures, with the full reasoning where the deck abbreviates, then
-the appendices. Both are built from one register, `analysis/13_parts_final/decisions.yaml`, and from
+follow-up still open. The deck (`reports/13_parts_final_ppt.pdf`) reviews the changes in 1.00; this report
+keeps all {{fact:n_items}} items of the register in order with the full reasoning, then the
+appendices. Both are built from one register, `analysis/13_parts_final/decisions.yaml`, and from
 two records: `parts/final_parts.csv` (one row per ref group and board) and `parts/inventory.csv` (the
 parts bought ahead into the JLC parts library). `parts/final_parts.py --check` verifies them against
 both schematics, the datasheet manifest and the JLC database. Records as of {{fact:as_of}}. Nothing
@@ -40,20 +51,17 @@ every row is `decided` or `applied`. Directives not accepted yet whose content a
 {{fact:not_accepted}}. If a later directive reopens a row, it becomes
 `pending review` and the title slide of the deck must say so (the build stops until it does).
 
-The record holds {{fact:rows}} rows: {{fact:rows_2rx}} for the 2-RX (`kicad/`) and {{fact:rows_1rx}}
-for the 1-RX (`kicad-1rx/`). The 2-RX has {{fact:refs_2rx}} placed refs, {{fact:fitted_2rx}} fitted
-and {{fact:notfit_2rx}} not fitted (upstream DNP); the 1-RX has {{fact:refs_1rx}} placed refs,
-{{fact:fitted_1rx}} fitted and {{fact:notfit_1rx}} not fitted. Of the 1-RX refs not fitted,
-{{fact:rx1rx2_refs}} are receive chain 2 and its related parts.
+The 2-RX record (`kicad/`) holds {{fact:rows_2rx}} rows: {{fact:refs_2rx}} placed refs, {{fact:fitted_2rx}}
+fitted and {{fact:notfit_2rx}} not fitted (upstream DNP). The shelved 1-RX rows are in appendix A2 only.
 
 ## 1.1 The decisions
 
-Items 1 to 19 in the order of the deck outline. Boards: Both, 2-RX or 1-RX. The sections of this report
-carry the same numbers.
+Items {{fact:ids_main}} in the order of the deck outline (the 1-RX-only items are in appendix A2). Boards:
+Both or 2-RX. The sections of this report carry the same numbers.
 
 {{fact:t_outline}}
 
-## 1.2 Counts, both boards side by side
+## 1.2 Counts, the 2-RX board
 
 Routes of the record: `jlc-stock` is bought and placed by JLCPCB; `jlc-library` is bought by the user into
 the JLC parts library; `jlc-sourcing` is ordered through JLC global sourcing; `hand-solder` is bought from DigiKey and soldered by the user. Change classes: `none`
@@ -61,10 +69,10 @@ the JLC parts library; `jlc-sourcing` is ordered through JLC global sourcing; `h
 pin map), `design` (circuit, net or DNP change). Status: `applied` means nothing is left to write (a ref
 with no part to buy, or DNP as on upstream's board); `decided` is every placed part whose MPN, LCSC or
 DigiKey field is not in the schematic yet, or whose change is not made yet: it waits for par-04
-(fields), par-12 (2-RX) or rx1-03 (1-RX). No MPN of the unchanged parts is in a schematic today (a
+(fields), or par-12 (2-RX). No MPN of the unchanged parts is in a schematic today (a
 headless BOM export of `kicad/` shows none for U1, U22, U25, U33 or C28), so they count as `decided`.
 
-{{fact:t_counts}}
+{{fact:t_counts_2rx}}
 
 ## 1.3 What is bought, sourced or hand-soldered
 
@@ -86,13 +94,13 @@ all with where each closes and the decision needed. None was decided or closed b
 
 The records name no fallback for these {{fact:no_fallback_n}} lines. Anything missing goes back to the
 user; the agent did not pick one. One follow-up (in item 9, listed in appendix F) names them all, with the
-item of each (4, 9, 10, 12, 15 and 17). Under the sourcing rule of 2026-12-03 a fallback may be bought through JLC global sourcing. The 1-RX lines are shelved.
+item of each (2-RX lines only). Under the sourcing rule of 2026-12-03 a fallback may be bought through JLC global sourcing.
 
 {{fact:t_no_fallback}}
 
 # 2. The decisions, item by item
 
-Each item gives the summary and where the part is on the board (the 1-RX board too where it differs),
+Each item gives the summary and where the part is on the board on the 2-RX board,
 its schematic (or the reason there is none), the options and analysis slides of the deck, the full
 record of its rows of `parts/final_parts.csv` (original and chosen part, reason, evidence as datasheet
 manifest id and PDF page, analysis, alternatives and fallback, the directive that applies it), and its
@@ -114,9 +122,12 @@ evidence, analysis, fallback, applied by); the file is the full record.
 
 ## A2. parts/final_parts.csv, 1-RX board (`kicad-1rx/`)
 
-The same columns for the 1-RX, shelved on 2026-12-08: kept as the record.
+The same columns for the 1-RX, shelved on 2026-12-08: the one place this report keeps its record. The
+table is followed by the shelved 1-RX items, each as the 2-RX items are laid out; nothing is bought for them.
 
 {{fact:t_final_1rx}}
+
+{{fact:items_1rx_md}}
 
 ## B. The 2-RX JLC sourcing order
 

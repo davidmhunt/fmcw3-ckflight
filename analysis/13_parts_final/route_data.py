@@ -9,6 +9,7 @@ need. The 1-RX is shelved (the user, 2026-12-08) and has no route.
 from __future__ import annotations
 
 import csv
+import datetime as dt
 import os
 import sys
 from pathlib import Path
@@ -23,6 +24,14 @@ LABEL = {"jlc-stock": "JLC stock", "global-sourcing": "JLC global sourcing",
          "needs-replacement": "Needs a replacement", "digikey-direct": "DigiKey, hand-solder"}
 WORST_FIRST = ("needs-replacement", "global-sourcing", "digikey-direct", "jlc-stock")
 SHELVED_CHIP = "Not bought"       # a 1-RX-only item: nothing is bought for it now
+
+
+def _when(iso: str) -> str:
+    """'2026-12-08T20:45+00:00' -> '2026-12-08 20:45 UTC'; '2026-12-14T12:09-05:00' -> '2026-12-14 12:09 -05'."""
+    t = dt.datetime.fromisoformat(iso)
+    off = t.utcoffset()
+    zone = "UTC" if not off else f"{'+' if off >= dt.timedelta(0) else '-'}{abs(off) // dt.timedelta(hours=1):02d}"
+    return f"{t:%Y-%m-%d %H:%M} {zone}"
 
 
 def _read(path: Path) -> list[dict]:
@@ -42,6 +51,7 @@ class Routes:
                 self.by_ref[ref.strip()] = r
         self.db = self.lines[0]["jlc_db_date"] if self.lines else ""
         self.dk = sorted({r["dk_checked"] for r in self.lines if r["dk_checked"]})
+        self.boards = self.lines[0]["boards"] if self.lines else ""   # the board count the routes were made for
 
     def route_of(self, ref: str) -> str | None:
         r = self.by_ref.get(ref)
@@ -66,7 +76,8 @@ class Routes:
         return [p for p in self.purchase if p["buy_now"]]
 
     def stamp(self) -> str:
-        win = (f"{self.dk[0].replace('T', ' ')} to {self.dk[-1][11:16]} UTC" if self.dk else "none cached")
+        # each end in the zone its check recorded ('+00:00' is UTC; the 2026-12-14 checks are -05:00)
+        win = (f"{_when(self.dk[0])} to {_when(self.dk[-1])}" if self.dk else "none cached")
         return f"JLC database of {self.db}, DigiKey {win}"
 
     def short(self, refs: list[str]) -> str:

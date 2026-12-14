@@ -1,5 +1,9 @@
 # 19_schematic_changes: runbook
 
+Superseded for review (par-22, the user 2026-12-08): the review of the changes to the existing 2-RX board is deck 13
+(`reports/13_parts_final_ppt.pdf`, `analysis/13_parts_final/`), one slide per change against upstream's schematic.
+This folder stays as the history of the edits.
+
 par-17, par-20: which schematic changes are applied to the 2-RX (`kicad/`) and 1-RX (`kicad-1rx/`) boards, why, on whose
 decision, with what evidence, and what the user does in Update PCB on each board. A record, not a simulation: it
 computes no performance number.

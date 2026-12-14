@@ -58,6 +58,8 @@ def esc(s) -> str:
 
 def chip(v) -> str:
     if isinstance(v, dict):
+        if "2rx" in v:  # the report is the 2-RX record (par-22)
+            return str(v["2rx"])
         return "; ".join(f"{BOARD[k]}: {x}" for k, x in v.items())
     return str(v)
 
@@ -134,6 +136,8 @@ def matching_rows(rows: list[dict], it: dict) -> list[dict]:
 
 def full_record(rows: list[dict], it: dict) -> str:
     sel = matching_rows(rows, it)
+    if any(r["board"] == "2rx" for r in sel):  # the 2-RX record; a shelved item has only 1-RX rows
+        sel = [r for r in sel if r["board"] == "2rx"]
     if not sel:
         return "No row of `parts/final_parts.csv` names the refs of this item.\n"
     groups: dict[tuple, list[dict]] = {}
@@ -149,10 +153,8 @@ def full_record(rows: list[dict], it: dict) -> str:
 
 # ------------------------------------------------------------------------------ one item
 def board_figures(name: str, variants: dict, caption: str, pct: int = 90) -> str:
-    if name in variants:
-        v = variants[name].removesuffix(".png")
-        return (image(name, f"{caption} 2-RX board.", pct) + "\n" + image(v, f"{caption} 1-RX board.", pct))
-    return image(name, caption, pct)
+    # the report is the 2-RX record (par-22): the 1-RX variant of a figure is not drawn here
+    return image(name, f"{caption} 2-RX board." if name in variants else caption, pct)
 
 
 def route_cell(it: dict, rt: rd.Routes) -> str:
@@ -243,6 +245,11 @@ def item_md(it: dict, variants: dict, rows: list[dict], rstatus: dict | None = N
     return "\n".join(x for x in out if x)
 
 
+def shift_headings(md: str) -> str:
+    """One level deeper (an item section moved under an appendix heading)."""
+    return "\n".join("#" + ln if ln.startswith("#") else ln for ln in md.split("\n"))
+
+
 # ------------------------------------------------------------------------------ tables
 def decisions_table(items: list[dict]) -> tuple[str, int]:
     rows = []
@@ -283,6 +290,17 @@ def sourcing_table(dec: dict) -> str:
     return tb.md_table(["Date", "Decision", "What", "Why", "Fallback", "Items"], rows)
 
 
+def changes_table(dec: dict, rt: rd.Routes) -> tuple[str, int]:
+    """The changes to the existing 2-RX board, in the slide order of the deck (par-22 step 4), from `review`."""
+    import deck_gen as dg  # the same text as the slides: route line, refs, order
+    order = dec["review"]["order"]
+    rows = [[f"Change {k}", dec["review"]["changes"][c]["bottom"], dec["review"]["changes"][c]["pill"],
+             dec["review"]["changes"][c]["upstream"], dec["review"]["changes"][c]["now"],
+             dec["review"]["changes"][c]["why"], dec["review"]["changes"][c]["fallback"],
+             dg.route_line(rt, dg.refs_of(dec, c))] for k, c in enumerate(order, 1)]
+    return small(tb.md_table(["No", "Change", "Status", "Upstream", "Now", "Why", "Fallback", "Sourcing"], rows)), len(rows)
+
+
 def counts_table(rt: rd.Routes) -> str:
     c = rt.counts()
     rows = [[rd.LABEL[k], c[k]["lines"], c[k]["to_buy"], c[k]["units"], f"{c[k]['usd']:,.2f}"] for k in rd.ROUTES]
@@ -304,10 +322,15 @@ def facts_for(dec: dict, manifest: dict) -> dict:
     items = dec["items"]
     rt = rd.load()
     variants = manifest.get("variants_1rx") or {}
+    shelved = [it for it in items if it.get("shelved")]
+    ctab, nch = changes_table(dec, rt)
+    # the report is the 2-RX record: the shelved 1-RX items are laid out in appendix A2 only (par-22)
+    items = [it for it in items if not it.get("shelved")]
     dtab, nd = decisions_table(items)
     ftab, nf = followups_table(items)
-    shelved = [it for it in items if it.get("shelved")]
+    shelved_md = "\n".join(shift_headings(item_md(it, variants, rows, dec.get("review_status"), rt)) for it in shelved)
     return {
+        "t_changes": ctab, "n_changes": nch,
         "n_items": len(items), "n_decisions": nd, "n_followups": nf, "as_of": str(dec["as_of"]),
         "t_outline": tb.md_table(["No", "Decision", "Boards", "Board change", "How it is bought (record)",
                                   "Route " + rt.db, "Why"],
@@ -320,6 +343,7 @@ def facts_for(dec: dict, manifest: dict) -> dict:
         "pending_items_n": sum(it.get("status") == "pending review" for it in items),
         "not_accepted": ", ".join(f"{n} ({s})" for n, s in (dec.get("review_status") or {}).items()) or "none",
         "t_final_2rx": final_table(rows, "2rx", rt), "t_final_1rx": final_table(rows, "1rx", rt),
+        "items_1rx_md": shelved_md, "ids_main": ", ".join(str(it["id"]) for it in items),
         "t_decisions": dtab, "t_followups": ftab,
         "t_sourcing_decisions": sourcing_table(dec), "t_routes": counts_table(rt), "t_buy_now": buy_now_table(rt),
         "route_title": rt.stamp(), "route_stamp": esc(rt.stamp()),

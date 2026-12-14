@@ -11,9 +11,12 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 DECKS = sorted(p for p in (ROOT / "analysis").glob("*/deck.yaml")
                if (yaml.safe_load(p.read_text()) or {}).get("standard") == "design-review")
-ID = re.compile(r"\b(?:spec|ana|lay|par|rf|rx1|sim|fnd)-\d\d\b|\bREQ-\d\d\b|\bBP-\d\d\b"
-                r"|\b[a-z]+_[a-z]+(?:_[a-z0-9]+)+\b|\bC\d{4,}\b|\d\d:\d\d(?::\d\d)?\s*UTC|\b\w+/\w+\.(?:py|csv|md|yaml)\b"
-                r"|\b[PTN]\d{1,2}\b")   # a finding id of the register (P18): the body carries the result, not the id
+_ID = (r"\b(?:spec|ana|lay|par|rf|rx1|sim|fnd)-\d\d\b|\bREQ-\d\d\b|\bBP-\d\d\b"
+       r"|\b[a-z]+_[a-z]+(?:_[a-z0-9]+)+\b|\bC\d{4,}\b|\d\d:\d\d(?::\d\d)?\s*UTC|\b\w+/\w+\.(?:py|csv|md|yaml)\b")
+ID = re.compile(_ID + r"|\b[PTN]\d{1,2}\b")   # a finding id of the register (P18): the body carries the result, not the id
+# The parts reference decks (13, 14; `reference: true`) carry no finding ids but name parts by refdes, and the
+# board has refdes of that shape (P1, P2: the SMA connectors), so only the other identifiers are checked there.
+REFERENCE_ID = re.compile(_ID)
 DECISION_COLUMNS = ("decision", "options", "cost", "consequence", "recommendation", "needed by", "evidence")
 # Decks built before the system picture, the corners slides and the decision table (ana-12 step 8) and the
 # directive that adds theirs; it removes its entry.
@@ -157,12 +160,13 @@ def test_survey_checker_on_synthetic_decks():
 @pytest.mark.parametrize("path", DECKS, ids=[p.parent.name for p in DECKS])
 def test_main_slides_read_as_a_review(path):
     deck = yaml.safe_load(path.read_text())
+    ident = REFERENCE_ID if deck.get("reference") else ID
     for sl in main_slides(deck):
         title = str(sl.get("title", ""))
         if sl["layout"] != "outline":
             assert not title.startswith(TOPIC_TITLES), f"topic title, not a result: {title!r}"
         for t in body_texts(sl):
-            assert not ID.search(t), f"{title!r}: identifier in {t!r} (Sources line or Backup)"
+            assert not ident.search(t), f"{title!r}: identifier in {t!r} (Sources line or Backup)"
         assert float(sl.get("size", 12)) >= 12, f"{title!r}: text under 12 pt"
         rows = sl.get("rows") or []
         if sl["layout"] in ("table", "figure_table") and isinstance(rows, list):

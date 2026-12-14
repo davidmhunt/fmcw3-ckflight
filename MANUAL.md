@@ -184,14 +184,19 @@ Convention: [`analysis/README.md`](analysis/README.md).
   pages from `kicad-cli sch export pdf` rendered and searched with Ghostscript (`gs`, in both).
   What each figure shows, and the record each number is read from, is in
   `analysis/13_parts_final/figures.yaml`.
-- The slides of the final parts deck (`analysis/13_parts_final/deck.yaml`) are written by
-  `deck_gen.py`, which `figures.py` calls on every build, from `decisions.yaml`, the target set
-  (`--targets`) and the figure manifest: title, design targets in plain words, the three-page
-  outline with the follow-up table, then items 1 to 18, each with its summary and board map,
-  schematic (or the reason there is none), options and analysis slides, and one slide per open
-  follow-up. Edit `decisions.yaml` (or `figures.yaml`), never `deck.yaml`;
-  `python3 analysis/13_parts_final/deck_gen.py` rewrites it alone. `tests/test_par13_deck.py`
-  checks the structure. The template file `reports/templates/CPSL@Duke_Template.pptx` is not
+- The slides of "Changes to the existing 2-RX board" (`analysis/13_parts_final/deck.yaml`, a
+  design-review reference deck) are written by `deck_gen.py`, which `figures.py` calls on every build, from
+  `decisions.yaml` (its `review` entries), the target set (`--targets`), `parts/out/routes.csv` and the
+  net diff: purpose and decisions needed, the bottom line, one slide per change tagged "Change N"
+  (decisions and risks first, with a board image), the decisions of 2026-12-03, risks and actions, and a
+  Backup. The list of changes is the diff of upstream's schematic (commit 5fba6a3) against `kicad/`
+  made by `./run analysis/13_parts_final/net_changes.py [--check]` (it writes
+  `analysis/13_parts_final/build/net_changes.csv`); the build stops when a change has no entry under
+  `review` or an entry has no change. The report text keeps the 2-RX items of the register; the shelved
+  1-RX items are in its appendix A2 only. Edit
+  `decisions.yaml` (or `figures.yaml`), never `deck.yaml`;
+  `python3 analysis/13_parts_final/deck_gen.py` rewrites it alone. `tests/test_par13_deck.py` and
+  `tests/test_net_changes.py` check the structure. The template file `reports/templates/CPSL@Duke_Template.pptx` is not
   committed (built `.pptx` files never are): keep a copy at that path to build or check the deck.
 - The 2-RX AD9238 apply report (par-16, `analysis/20_adc_2rx_apply/`) is the fallback record since par-20: the
   board carries the LTC2292 again, the report is archived and not in `build_all.py`, and its runbook says to build
@@ -548,8 +553,11 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   shelved), written to `parts/out/routes.csv`: need (refs x `board_quantity`), spares, JLC stock
   (plus what you hold in the JLC library, `parts/inventory.csv`), DigiKey stock, lifecycle, lead
   weeks and the date of each stock figure. Rules, in order: a hand-soldered line (the SMAs) is
-  `digikey-direct`; JLC stock at or above need plus spares is `jlc-stock`; else DigiKey stock at
-  or above need plus spares is `global-sourcing` (ordered through JLC global sourcing); else
+  `digikey-direct`; JLC stock at or above need plus spares is `jlc-stock`; else the stock you saw
+  in JLC global sourcing, hand-kept in `parts/global_stock.csv` (`date,mpn,stock,where_seen,who`;
+  one row per sighting, the newest of an MPN is used, the note shows its date and who and its age
+  in days when older than the stock check; first row: U30, 59, 2026-12-08), or else DigiKey stock,
+  at or above need plus spares is `global-sourcing` (ordered through JLC global sourcing); else
   `needs-replacement`, with the candidates of `parts/watch.csv` and their stock. A line is flagged
   `at risk` whatever its route when DigiKey calls it not for new designs or obsolete, or when
   DigiKey stock is known and under twice the need. Spares are yours: `parts/spares.csv`
@@ -557,7 +565,7 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   with no row has none, and the tool never adds a default. DigiKey answers come from the cache
   under `parts/cache/digikey/`; `--live` asks DigiKey (keys in `.env`) for every line the cache has
   no answer for, and caches it (so each line carries DigiKey stock, lifecycle and lead weeks). `--check` validates
-  `parts/spares.csv` only. It also writes the purchase list `parts/out/purchase_list.csv` (per
+  `parts/spares.csv` and `parts/global_stock.csv` only. It also writes the purchase list `parts/out/purchase_list.csv` (per
   line: refs, need, spares, what you hold, quantity to buy, route and source, stock, unit and
   extended price, a `buy now` mark for global-sourcing lines and for JLC-stock lines where JLC is
   the only source and holds under 5 x need plus spares; lines already bought in full are left
@@ -573,7 +581,8 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   part numbers) and `order_summary.md` (every line with need, spares, held, stock and price, the
   lines that cannot be ordered, the lines held in full, and the check). The check fails the run
   (exit 1) when a line to buy is missing from its file, has the wrong quantity (need + spares -
-  held), lacks a part number or manufacturer, or a global-sourcing quantity exceeds DigiKey stock.
+  held), lacks a part number or manufacturer, or a global-sourcing quantity exceeds both the DigiKey
+  stock and the `parts/global_stock.csv` stock (each source alone, as the route rule).
   Before ordering: `./run parts/sourcing_routes.py --refresh --live --boards N`.
 - `./run parts/final_parts.py [--check] [--offline]`: checks the one parts record for both boards
   (`parts/final_parts.csv`, with `parts/inventory.csv`) and writes the tables for

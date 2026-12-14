@@ -198,35 +198,35 @@ def item_no(slide):
     return int(head) if head.isdigit() else None
 
 
-def test_deck_every_followup_has_an_outline_row():
-    """par-21: the deck is condensed (at most 30 slides); each follow-up keeps its row in the outline table and
-    its section in the report, not a slide of its own."""
-    data, dec = committed_deck()
-    table = [r for s in data["slides"] if s["layout"] == "outline" for r in (s.get("followups") or {}).get("rows", [])]
-    assert not [s for s in data["slides"] if s["layout"] == "followup"]
+def test_register_keeps_every_followup_with_its_decision_and_closing():
+    """par-22: the deck is the review of changes (a slide per change, risks and actions on one slide); each follow-up
+    stays in the register with its decision and where it closes, and the report prints them in full."""
+    _, dec = committed_deck()
+    ids = []
     for it in dec["items"]:
         for fu in it["followups"]:
-            assert any(r["what"] == fu["outline"] and str(r["frm"]) == str(it["id"]) for r in table), fu["id"]
-    assert len(table) == sum(len(it["followups"]) for it in dec["items"])
+            ids.append(fu["id"])
+            assert fu["outline"] and fu["decision"] and fu["closes"] and fu["closes_short"], fu["id"]
+    assert len(ids) == len(set(ids))
 
 
-def test_deck_every_item_is_in_the_deck_and_in_the_register_in_full():
-    """Each item that is not shelved has its summary slide first; the shelved ones are on one record slide. Every item
-    keeps its summary, schematic (or the reason) and sources in the register, which the report prints in full."""
+def test_deck_every_change_has_a_slide_and_every_item_stays_in_the_register_in_full():
+    """par-22: each change of the 2-RX board has one slide tagged "Change N"; the shelved items are on one backup slide
+    and have no slide of their own. Every item keeps its summary, schematic (or the reason) and sources in the
+    register, which the report prints in full. No slide cap (the user, 2026-12-08)."""
     data, dec = committed_deck()
     shelved_ids = {it["id"] for it in dec["items"] if it.get("shelved")}
     assert shelved_ids == set(dec["shelved_items"])
+    changes = [s for s in data["slides"] if str(s.get("tag", "")).startswith("Change ")]
+    assert [s["tag"] for s in changes] == [f"Change {k}" for k in range(1, len(changes) + 1)]
+    assert {s["change"] for s in changes} == set(dec["review"]["changes"])
+    shelved_slide = [s for s in data["slides"] if s["title"].startswith("The 1-RX items, shelved")]
+    assert len(shelved_slide) == 1 and {int(r[0]) for r in shelved_slide[0]["rows"]} == shelved_ids
     for it in dec["items"]:
-        mine = [s for s in data["slides"] if item_no(s) == it["id"]]
-        if it["id"] in shelved_ids:
-            assert not mine, f"item {it['id']} is shelved but has its own slide"
-        else:
-            assert len(mine) == 1 and mine[0]["layout"] in ("summary", "figure", "bullet"), it["id"]
         assert it.get("summary"), it["id"]
         if not it.get("schematic"):
             assert it.get("no_schematic"), it["id"]
         assert it.get("sources"), f"item {it['id']}: no sources"
-    assert len(data["slides"]) <= 30
 
 
 def test_committed_deck_builds_on_the_template_and_passes_the_overflow_check(tmp_path):
