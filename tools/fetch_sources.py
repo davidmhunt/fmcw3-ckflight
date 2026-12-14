@@ -21,7 +21,7 @@ relative to the repo root), sha256, licence, commit (yes|no). Reference entries 
                               and records `digikey_url` (the API's ProductUrl) for its row.
   fetch_sources.py --from-bom  add a pending `digikey: <MPN>` datasheet entry (commit: no,
                               datasheets/files/digikey/<mpn>.pdf) for every MPN in
-                              parts/out/availability.csv and parts/decisions.csv that no
+                              parts/out/availability.csv and parts/legacy/decisions.csv that no
                               datasheet entry covers; still-pending entries get the field too.
                               Edits the manifest only; a normal run then fetches.
   fetch_sources.py --check   fail on a missing file, a hash mismatch, or a reference
@@ -441,7 +441,7 @@ def add_entry(url, eid, kind, title, file, licence="vendor copyright; not redist
     return True, f"added {eid} to {manifest}: {file} sha256 {entry['sha256']}"
 
 
-BOM_FILES = ("parts/out/availability.csv", "parts/decisions.csv")
+BOM_FILES = ("parts/out/availability.csv", "parts/legacy/decisions.csv")
 
 
 def bom_parts(root=ROOT, files=BOM_FILES):

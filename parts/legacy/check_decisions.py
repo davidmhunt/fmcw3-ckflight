@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exit 0 only when every placed BOM line has a decision row (par-03).
 
-usage: parts/check_decisions.py [--bom parts/out/bom.csv] [--decisions parts/decisions.csv]
+usage: parts/legacy/check_decisions.py [--bom parts/out/bom.csv] [--decisions parts/legacy/decisions.csv]
 
 A placed line is a bom.csv line whose class is not `dnp` (not fitted). Class `nopart` (no MPN,
 not a generic passive: ICs, connectors, LEDs) is placed and needs a decision row, except the
@@ -17,7 +17,7 @@ import csv
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "parts"))
 from bom import MECHANICAL  # noqa: E402
 NOT_PLACED = {"dnp"}
@@ -53,7 +53,7 @@ def check(bom: Path, decisions: Path) -> list[str]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--bom", type=Path, default=ROOT / "parts/out/bom.csv")
-    ap.add_argument("--decisions", type=Path, default=ROOT / "parts/decisions.csv")
+    ap.add_argument("--decisions", type=Path, default=ROOT / "parts/legacy/decisions.csv")
     args = ap.parse_args()
     problems = check(args.bom, args.decisions)
     for p in problems:

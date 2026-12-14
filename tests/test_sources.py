@@ -388,7 +388,8 @@ def test_from_bom_adds_uncovered_mpns_once(tmp_path):
     (tmp_path / "parts" / "out").mkdir(parents=True)
     (tmp_path / "parts" / "out" / "availability.csv").write_text(
         "refs,MPN,dk_url\nC1;C2,CL05B104KO5NNNC,https://dk.invalid/p\nU1,ADF4158CCPZ-RL7,\nR1,,\n")
-    (tmp_path / "parts" / "decisions.csv").write_text("ref,MPN\nU9,MPZ2012S101AT000\n")
+    (tmp_path / "parts" / "legacy").mkdir(parents=True)
+    (tmp_path / "parts" / "legacy" / "decisions.csv").write_text("ref,MPN\nU9,MPZ2012S101AT000\n")
     covered = entry(id="adf", title="ADI ADF4158", file="datasheets/files/adi/adf4158.pdf",
                     sha256="0" * 64)
     pend = entry(id="tdk", title="TDK MPZ2012S101AT000 bead", access="form",

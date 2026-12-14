@@ -43,7 +43,7 @@ records:
   - parts/inventory.csv
   - docs/par-03-choices.md
   - docs/board-changes.md
-  - parts/rx1_changes.csv
+  - parts/legacy/rx1_changes.csv
   - parts/out/routes.csv
   - parts/out/purchase_list.csv
   - parts/out/availability/2026-12-08
@@ -69,7 +69,7 @@ sourcing:
     title: "2-RX ADC back to the LTC2292, the AD9238 the fallback"
     decision: "U8 is the LTC2292IUP#PBF again, bought through JLC global sourcing (DigiKey 334 at 51.64 USD on 2026-12-03). par-20 restored the adc, clock and fpga sheets to their content before par-16."
     why: "The board, layout and firmware are designed around the LTC2292; going back removes the re-layout around U8, the firmware ADC change and review findings P8 and I4."
-    fallback: "The AD9238BSTZ-65 (JLC C514277, stock 57 on 2026-12-02) with the par-16 changes: commit 4e30259, analysis/20_adc_2rx_apply, parts/adc2rx_changes.csv, docs/firmware-adc-change.md."
+    fallback: "The AD9238BSTZ-65 (JLC C514277, stock 57 on 2026-12-02) with the par-16 changes: commit 4e30259, analysis/20_adc_2rx_apply, parts/legacy/adc2rx_changes.csv, docs/firmware-adc-change.md."
     items: [13]
     sources:
       - "docs/board-changes.md (U8, U39, 2-RX back to the LTC2292)"
@@ -1127,11 +1127,11 @@ items:
       bullets:
         - "Why: the 2-RX ADC is not at JLC and arrives late December or early January. A one-receiver board built only from JLC stock can be ordered by 2026-11-27."
         - "What changes: the AD9237 ADC (item 15), receive chain 2 left off (item 16), JLC-stocked substitutes (items 10-12) and the power-up order (item 17). Everything else is the same as the 2-RX."
-        - "Record: 97 rows in parts/rx1_changes.csv. rx1-03 applies them to kicad-1rx/; rx1-04 builds the JLC order."
+        - "Record: 97 rows in parts/legacy/rx1_changes.csv. rx1-03 applies them to kicad-1rx/; rx1-04 builds the JLC order."
         - "Quantity: 3 boards. Decided 2026-11-22."
       sources:
         - "docs/goals/parts.md (amended 2026-11-22)"
-        - "parts/rx1_changes.csv"
+        - "parts/legacy/rx1_changes.csv"
     no_schematic: "A board-level decision: the schematic changes are shown in items 10 to 12 and 15 to 17, each on its own sheet."
     slides:
       - type: table
@@ -1147,7 +1147,7 @@ items:
         note: "\"Option\" rows applied only once the named rx1- choice was made; every choice is now made (items 1-17)."
         sources:
           - "parts/reports/decisions/data/11_board_1rx (change summary)"
-          - "parts/rx1_changes.csv"
+          - "parts/legacy/rx1_changes.csv"
       - type: figure
         role: analysis
         title: "1-RX board: what it gives up"
@@ -1192,7 +1192,7 @@ items:
           - "amd-ds180-7series-overview p.3"
     followups: []
     sources:
-      - "parts/rx1_changes.csv"
+      - "parts/legacy/rx1_changes.csv"
       - "parts/reports/decisions/data/11_board_1rx"
       - "docs/goals/parts.md"
 
@@ -1225,7 +1225,7 @@ items:
         - "parts/reports/decisions/data/11_board_1rx (adc_input_sim, adc_numbers)"
         - "adi-ad9237-datasheet p.8"
         - "adi-ad9237-datasheet p.18"
-        - "parts/rx1_changes.csv"
+        - "parts/legacy/rx1_changes.csv"
     schematic:
       figure: sch_U8
       sheet: kicad/adc.kicad_sch
@@ -1289,14 +1289,14 @@ items:
           - ["/ADC_VCMA leftovers (C63, C216, C219)", "C: removed with the net", "No source or load left", "rx1-vcma"]
           - ["Rail order (U24, U23 enables)", "A: from 3V0", "Item 17", "rx1-seq"]
         sources:
-          - "parts/choices.json (rx1- keys)"
-          - "parts/rx1_changes.csv"
+          - "parts/legacy/choices.json (rx1- keys)"
+          - "parts/legacy/rx1_changes.csv"
           - "parts/reports/decisions/data/11_board_1rx (choices.csv)"
     followups: []
     sources:
       - "parts/reports/decisions/data/11_board_1rx"
       - "adi-ad9237-datasheet p.8"
-      - "parts/rx1_changes.csv"
+      - "parts/legacy/rx1_changes.csv"
 
   # ------------------------------------------------------------------------------------ 16 RX2 not fitted
   - id: 16
@@ -1487,7 +1487,7 @@ items:
         issue: "1V0 (U17) and 3V8 (U18) both start from 12 V, so 1V0 before 1V8 holds only by timing: simulated -2.94 to +0.55 ms, so 1V0 is last in some corners."
         why: "AMD DS181 recommends VCCINT (1V0) before VCCAUX (1V8) and VCCO (3V3D)."
         known: "F1c: a supervisor on 1V0 holds the U23 enable low until 1V0 is above 0.9 V: guaranteed, at least +0.14 ms in every corner; one SOT-23-5 part, to be chosen; room found 7.7 mm from U23. F1b: a 4.7 uF capacitor on the U23 enable delays 1V8: +5.74 ms simulated, still timing; one part."
-        closes: "rx1-05 review; the chosen fix becomes a row in parts/rx1_changes.csv for rx1-03."
+        closes: "rx1-05 review; the chosen fix becomes a row in parts/legacy/rx1_changes.csv for rx1-03."
         decision: "F1c or F1b."
         sources:
           - "parts/reports/decisions/data/15_rx1_powerup (fixes_all.csv, order_on.csv)"
@@ -1557,7 +1557,7 @@ items:
         - "docs/references/rx1-05-revA"
         - "ti-tps3808-datasheet p.3"
         - "nexperia-bat54-datasheet p.1"
-    no_schematic: "The rows are netlist additions written by rx1-03 from parts/rx1_changes.csv; no schematic of them is drawn before then."
+    no_schematic: "The rows are netlist additions written by rx1-03 from parts/legacy/rx1_changes.csv; no schematic of them is drawn before then."
     slides:
       - type: table
         role: analysis
@@ -1574,12 +1574,12 @@ items:
           - ["D9", "BAT54C,215 C37704", "pin 1 CLK, pin 2 PDWN, pin 3 3V0"]
         note: "Placement and routing are the user's. rx1-05 reports the room on the real footprints: U50 on the bottom side 7.7 mm from U23 pin 6, U51 on the bottom side 5.5 mm from U25 pin 5; the top side has no spot with pads 1.0 mm from the board edge. At the edge as it is (pads and courtyard 0.3 mm inside) each has only a far top-side spot, the same one: U50 25.5 mm from U23 pin 6, U51 28.4 mm from U25 pin 5, so both cannot take it. With the top edge moved up 1 mm (computed, not applied) both have a near top-side spot, again the same one: U50 10.3 mm from U23 pin 6, U51 21.0 mm from U25 pin 5; the part placed second goes to a further spot."
         sources:
-          - "parts/rx1_changes.csv"
+          - "parts/legacy/rx1_changes.csv"
           - "ti-tps3808-datasheet p.4"
           - "nexperia-bat54-datasheet p.1"
     followups: []
     sources:
-      - "parts/rx1_changes.csv"
+      - "parts/legacy/rx1_changes.csv"
       - "docs/board-changes.md"
       - "ti-tps3808-datasheet p.3"
       - "nexperia-bat54-datasheet p.1"
@@ -1658,7 +1658,7 @@ net_change_decisions:
     decided: "2026-12-02 par-17 (rows par17-003 and par17-004, applied 73a534a)"
     why: "The part was the Omron B3U-1000P but sat on the Panasonic EVP-AWBA2A pattern (par-12 package scan: 0.4 mm difference in pad span); the Omron recommended layout (dk-b3u-1000p p.2) replaces it."
     fallback: "The old footprint (fits the Panasonic switch, not the Omron one)."
-    records: ["parts/par17_changes.csv", "docs/board-changes.md (SW1, SW2 footprint)"]
+    records: ["parts/legacy/par17_changes.csv", "docs/board-changes.md (SW1, SW2 footprint)"]
 
 # The deck "Changes to the existing 2-RX board" (par-22 step 4, docs/design-review-decks.md). One entry per
 # change, keyed by the item id (or the net_change_decisions id); the set of keys must equal the changes the

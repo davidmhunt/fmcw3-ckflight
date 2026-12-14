@@ -485,7 +485,7 @@ datasheet URL it returns is tried first (a `//` URL becomes `https://`), then th
 returns are used: digikey.com pages are never scraped and nothing logs in.
 - `./run tools/fetch_sources.py --from-bom` adds a pending `digikey: <MPN>` entry (kind
   `datasheet`, `commit: no`, file `datasheets/files/digikey/<mpn>.pdf`) for every MPN in
-  `parts/out/availability.csv` and `parts/decisions.csv` that no entry covers, generic passives
+  `parts/out/availability.csv` and `parts/legacy/decisions.csv` that no entry covers, generic passives
   included. Run it again and it adds nothing. Entries already pending gain the `digikey:` field.
   It only edits the manifest; a normal `./run tools/fetch_sources.py` then fetches.
 - When both the DigiKey link and the maker's URL fail, the entry is pending and its row in
@@ -518,7 +518,7 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   consign from DigiKey, hand-solder, unresolved) and a JLCPCB BOM and CPL under
   `parts/out/jlc/`. Boards default to `board_quantity` of the target set. `--offline` uses the
   caches only; `--check` exits 1 on a placed part without an MPN. Part numbers come from the
-  schematic fields only; `parts/decisions.csv` is no longer merged in (it records why).
+  schematic fields only; `parts/legacy/decisions.csv` is no longer merged in (it records why).
 - `./run parts/check_digikey.py [--boards N] [--spares N] [--limit K]`: the DigiKey lookup alone.
   Needs `DIGIKEY_CLIENT_ID` and `DIGIKEY_CLIENT_SECRET` in `.env` (never commit it).
 - `./run parts/check_jlc.py [--boards N] [--spares N] [--limit K] [--refresh | --offline]`: the
@@ -636,9 +636,9 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   - Lag: the JLC database is a daily snapshot that can lag the live site. Check every flagged JLC
     line on the JLC page before acting; pre-order status is not in the database.
   - It reads stock data only: it never logs in, quotes or orders.
-- `./run uv run python parts/check_decisions.py [--bom FILE] [--decisions FILE]`: exits 0 only
-  when every placed line of `parts/out/bom.csv` (not DNP, not a pad or via) has a row in
-  `parts/decisions.csv`; run `parts/bom.py` first.
+- `./run uv run python parts/legacy/check_decisions.py [--bom FILE] [--decisions FILE]`: exits 0 only
+  when every placed line of `parts/out/bom.csv` (not DNP, not a pad or via) has a row in the historical
+  `parts/legacy/decisions.csv`; run `parts/bom.py` first.
 
 ## 10. How work is planned and run
 

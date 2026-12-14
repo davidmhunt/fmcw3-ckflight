@@ -106,7 +106,7 @@ def old(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def rows():
-    with open(ROOT / "parts" / "par03_changes.csv", newline="") as f:
+    with open(ROOT / "parts" / "legacy" / "par03_changes.csv", newline="") as f:
         return list(csv.DictReader(f))
 
 
@@ -126,7 +126,7 @@ def replacement_ref(row):
 
 
 def par17_refs():
-    with open(ROOT / "parts" / "par17_changes.csv", newline="") as f:
+    with open(ROOT / "parts" / "legacy" / "par17_changes.csv", newline="") as f:
         return {r["refs"] for r in csv.DictReader(f)}
 
 

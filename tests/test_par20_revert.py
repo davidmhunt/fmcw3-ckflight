@@ -19,8 +19,8 @@ from test_par17_changes import export, parse_to
 
 ROOT = Path(__file__).resolve().parent.parent
 BEFORE_PAR16 = "4e30259^"
-PAR17 = ROOT / "parts" / "par17_changes.csv"
-PAR16 = ROOT / "parts" / "adc2rx_changes.csv"
+PAR17 = ROOT / "parts" / "legacy" / "par17_changes.csv"
+PAR16 = ROOT / "parts" / "legacy" / "adc2rx_changes.csv"
 
 pytestmark = pytest.mark.skipif(shutil.which("kicad-cli") is None, reason="kicad-cli not on PATH")
 

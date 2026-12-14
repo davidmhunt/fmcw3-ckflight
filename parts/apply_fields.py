@@ -2,7 +2,7 @@
 """Write MPN, Manufacturer, DigiKey PN, LCSC (and Assembly) fields into the schematic symbols (par-04).
 
 usage: parts/apply_fields.py [--project DIR ...] [--apply] [--final-parts parts/final_parts.csv]
-                             [--decisions parts/decisions.csv]
+                             [--decisions parts/legacy/decisions.csv]
 
 Default is a dry run: it prints, per project and per ref, the fields that would be added or
 changed. `--apply` writes the `.kicad_sch` files of the project, directly, and only when
@@ -41,7 +41,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FINAL_PARTS = ROOT / "parts" / "final_parts.csv"
-DECISIONS = ROOT / "parts" / "decisions.csv"
+DECISIONS = ROOT / "parts" / "legacy" / "decisions.csv"
 BOARDS = {"kicad": "2rx", "kicad-1rx": "1rx"}
 FIELD_ORDER = ["MPN", "Manufacturer", "DigiKey PN", "LCSC", "Assembly"]
 # (board, ref) -> (board whose par-04 row supplies the fields): directive step 3, 2026-11-23
