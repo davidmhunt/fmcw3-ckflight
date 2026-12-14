@@ -1,5 +1,5 @@
 # analysis: Agreed requirements and one reproducible analysis per subsystem, 2-RX board
-Status: blocked: ana-11
+Status: blocked: superseded 2026-12-14 by the reset plan (PLAN.md Steps 4-5: goals analysis-breadth and analysis-depth); the user's decision
 Base: friday/rf-review
 Land: pr
 
