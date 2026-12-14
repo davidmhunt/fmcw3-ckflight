@@ -71,7 +71,7 @@ fmcw3-ckflight/
 ├── docs/                           # Requirements, findings.md, board-changes, rubric, goals/, directives/, history/
 ├── reports/                        # Gitignored outputs: reports/cards/<domain>/, reports/parts/{decisions,availability}.*
 ├── tests/                          # Tools, parts, KiCad, architecture & doc-path tests
-└── archive/                        # Temporary porting reference (old 00–35 & 30 retired tests) — deleted at end of Step 4
+└── archive/                        # Temporary porting reference (old 00–35 & 54 retired tests) — deleted at end of Step 4
 ```
 
 ### Uniform Per-Domain Layout (`analysis/<domain>/`)
@@ -233,7 +233,7 @@ One self-contained Friday directive per domain, one mid-tier agent each. `power`
 ## 6. Locked Reset Decisions (2026-12-14)
 
 - Ten standalone semantic domains (`power`, `thermal`, `sequencing`, `rf_chain`, `if_adc`, `supply_noise`, `layout`, `clocks`, `digital_io`, `spurs`) plus `system`; no `NN_` prefixes; thermal separate from power.
-- Old tree and 30 retired/1-RX test files move to `archive/` during porting and are deleted once `brd-11` is accepted (`pre-reset-2026-12-14` tag preserved). Survey models are ported and re-checked; deep dives are new work built on the breadth models.
+- Old tree and 54 retired/1-RX/old-analysis test files move to `archive/` during porting and are deleted once `brd-11` is accepted (`pre-reset-2026-12-14` tag preserved). Survey models are ported and re-checked; deep dives are new work built on the breadth models.
 - Prototype is the rail-voltage slice in `analysis/power/` with Gate A (breadth) and Gate B (P10 headroom deep dive).
 - Power↔thermal loop is opened by evaluating FPGA static current at 100 °C rated junction with a check in `thermal/`.
 - Co-located domain tests (`analysis/<domain>/tests/`); top-level `spec/`; per-owner `analysis/_shared/handover/<owner>.yaml`.

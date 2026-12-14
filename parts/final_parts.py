@@ -12,7 +12,7 @@ and parts/inventory.csv, and checks:
   evidence       every id in a row's `evidence` ("id p.N; id2") exists in datasheets/manifest.yaml
   lcsc           every `lcsc` exists in the local JLC database (parts/cache/jlcpcb/)
   refs           every ref placed on a board (headless BOM export of its schematic, merged with
-                 parts/decisions.csv like parts/bom.py) is in exactly one row for that board, a
+                 parts/legacy/decisions.csv like parts/bom.py) is in exactly one row for that board, a
                  row names no ref the board lacks, and DNP parts sit in rows with `fitted` no
                  (and fitted parts in rows with `fitted` yes). Rows not yet `applied` are planned
                  changes (applied_by rx1-03, par-12): the board may still differ, so their

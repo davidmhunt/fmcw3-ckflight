@@ -5,7 +5,7 @@ usage: build_report.py <analysis dir> [--targets NAME] [--check] [--out DIR] [--
 
 An analysis with a `freshness.yaml` (data, inputs, check; ana-12 step 7) is built only from fresh data: an input whose sha256 differs from
 the record written with the data (or a missing record), or a failing model check, stops the build and names what to rerun; --allow-stale builds anyway with STALE on the
-title slide and the first page of the report. A deck template that is not in the clone (it is not committed) stops the build
+title slide and the first page of the report. A missing deck template stops the build
 with the path to put it at; --no-template draws the deck on the default layout instead.
 
 An analysis whose deck.yaml has `archive: true` is written to <out>/archive/ (reports/archive/).
@@ -115,7 +115,7 @@ def load_template(adir: Path) -> Path | None:
             return cand.resolve()
     raise SystemExit(
         f"error: the deck template {ref} (named by `template:` in {adir.name}/deck.yaml) is not in this clone.\n"
-        f"  It is the group's slide template, a file that is not committed (reports/templates/ is untracked). What to do:\n"
+        f"  The group's slide template is tracked at tools/templates/CPSL@Duke_Template.pptx. What to do:\n"
         f"    1. copy the template to {REPO / str(ref)} (ask the user for it; it is also listed in docs/user-fetch.md), or\n"
         f"    2. build on the plain default layout: add --no-template (the deck is then not in the group's style).")
 

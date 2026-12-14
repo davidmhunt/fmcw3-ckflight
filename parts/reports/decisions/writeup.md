@@ -14,7 +14,7 @@ find are added to this list. The 1-RX is shelved (2026-12-08); its record is in 
 
 {{fact:t_changes}}
 
-**The answer.** Stock of the 2-RX, 3 boards, by route ({{fact:route_stamp}}). The 1-RX is shelved
+**The answer.** Stock of the 2-RX, {{fact:n_boards}} boards, by route ({{fact:route_stamp}}). The 1-RX is shelved
 (the user, 2026-12-08): its record is in appendix A2 only, and nothing is bought for it.
 The buy-now lines are the global-sourcing parts and the VCO; the whole purchase list is in
 `parts/out/purchase_list.csv` and report 14.

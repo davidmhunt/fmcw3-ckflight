@@ -1,5 +1,5 @@
 # Derived limits (spec-01 step 4): every pass limit an analysis tests against, derived from the
-# requirements of analysis/targets/default.yaml (docs/requirements.md numbers them) and a few
+# requirements of spec/targets.yaml (docs/requirements.md numbers them) and a few
 # physical constants. Read it through tools/limits.py, never type a number from it into an analysis.
 #
 # status: derived  = follows from set requirements and constants (value; value_goal where the

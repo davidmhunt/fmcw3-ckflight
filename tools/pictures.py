@@ -17,7 +17,7 @@ Functions (all return a dict that says what was drawn, so a test can check it):
 Command line (through ./run; the board picture needs pcbnew, so `./run --native` or the tools image):
     ./run uv run python tools/pictures.py sch    kicad/fmcw3.kicad_sch OUT.png REF [REF ...] [--cache DIR]
     ./run --native uv run python tools/pictures.py board  kicad/fmcw3.kicad_pcb OUT.png REF [REF ...] [--cache DIR] [--zoom MM]
-    ./run uv run python tools/pictures.py circuit analysis/31_power/sim/hotplug_input.cir OUT.png [NAME=LABEL ...]
+    ./run uv run python tools/pictures.py circuit <path/to/circuit.cir> OUT.png [NAME=LABEL ...]
 """
 from __future__ import annotations
 
@@ -145,7 +145,7 @@ def board_picture(pcb, refs, out, cache_dir, title: str = "", zoom: float | None
 # ===================================================================================== circuit diagram
 def parse_circuit(path) -> dict:
     """{name: (kind, n1, n2, value)} of a SPICE netlist (`.cir`: comments and dot commands skipped) or an LTspice
-    schematic (`.asc`: read from its geometry by analysis/33_rf_chain/passives_asc.py). kind is R, L, C or V."""
+    schematic (`.asc`: read from its geometry by tools/asc_draw.py). kind is R, L, C or V."""
     path = Path(path)
     text = path.read_text()
     if path.suffix.lower() == ".asc":

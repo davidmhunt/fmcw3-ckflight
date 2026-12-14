@@ -1,9 +1,9 @@
 # Findings register data (spec-01 step 5). docs/findings.md is rendered from this file by
-# analysis/30_requirements/render_findings.py; edit this file, then render. tests/test_findings.py
+# tools/render_findings.py; edit this file, then render. tests/test_findings.py
 # checks both.
 #
 # Seeded 2026-12-08 from the design, analysis and plan review of 2026-12-03
-# (reports/temp/design_plan_review_2026-12-03.md, untracked; ids P1-P9, R1-R9, I1-I5: 23 findings),
+# (reports/archive/temp/design_plan_review_2026-12-03.md, untracked; ids P1-P9, R1-R9, I1-I5: 23 findings),
 # from the capability brief of 2026-12-08 (N1-N3, N7) and from the 1-RX power-sequencing fixes the
 # user asked to carry to the 2-RX (N4-N6).
 # status: open (the named directive answers it) or closed (a user decision, named in `answered_by`).
@@ -911,7 +911,7 @@ findings:
     board: 2-RX
     severity: B
     what: The firmware hand-off note for the AD9238 probably swaps the two receive channels
-    evidence: docs/firmware-adc-change.md follows a suggestion that swaps RX1 and RX2; the LTC2292's multiplex phase is in the MUX pin description
+    evidence: docs/history/firmware-adc-change.md follows a suggestion that swaps RX1 and RX2; the LTC2292's multiplex phase is in the MUX pin description
     answered_by: decision of 2026-12-03 (par-20), the 2-RX returns to the LTC2292 and upstream's capture, so the AD9238 hand-off note is a fallback record; ana-07 derives the LTC2292 channel order as the record for the firmware and bring-up
     options: A tone test at bring-up settles the order
     status: closed

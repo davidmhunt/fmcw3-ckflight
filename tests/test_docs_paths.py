@@ -19,8 +19,11 @@ LIVE_DOCS = [
     ROOT / "analysis" / "README.md",
     ROOT / "analysis" / "INDEX.md",
     ROOT / "parts" / "README.md",
+    ROOT / "parts" / "reports" / "decisions" / "README.md",
+    ROOT / "parts" / "reports" / "availability" / "README.md",
     ROOT / "checks" / "README.md",
     ROOT / "reports" / "README.md",
+    ROOT / "docs" / "findings.md",
     ROOT / "docs" / "cardkit.md",
     ROOT / "docs" / "design-review-decks.md",
     ROOT / "docs" / "requirements.md",
@@ -52,6 +55,10 @@ STALE_MOVED_PATHS = (
     "docs/analysis-audit-2026-12-12.md",
     "docs/analysis-review-checklist.md",
     "docs/firmware-adc-change.md",
+    "docs/agent-trial-brief.md",
+    "analysis/RUNBOOK_TEMPLATE.md",
+    "analysis/30_requirements/regulatory.md",
+    "reports/temp/",
 )
 
 OPERATIONAL_DOCS = [
@@ -62,8 +69,11 @@ OPERATIONAL_DOCS = [
     ROOT / "analysis" / "README.md",
     ROOT / "analysis" / "INDEX.md",
     ROOT / "parts" / "README.md",
+    ROOT / "parts" / "reports" / "decisions" / "README.md",
+    ROOT / "parts" / "reports" / "availability" / "README.md",
     ROOT / "reports" / "README.md",
     ROOT / "docs" / "cardkit.md",
+    ROOT / "docs" / "findings.md",
     ROOT / "docs" / "requirements.md",
 ]
 

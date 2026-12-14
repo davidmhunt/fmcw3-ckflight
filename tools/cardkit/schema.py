@@ -693,11 +693,11 @@ def _register_entry(reg: dict, fid: str, field: str, errors: list[str], where: s
     while True:
         f = reg.get(cur)
         if f is None:
-            errors.append(f"{where}: finding '{cur}' not in findings_register.yaml")
+            errors.append(f"{where}: finding '{cur}' not in spec/findings.yaml")
             return None
         ent = f.get(field)
         if not isinstance(ent, dict):
-            errors.append(f"{where}: finding '{cur}' has no `{field}` in findings_register.yaml")
+            errors.append(f"{where}: finding '{cur}' has no `{field}` in spec/findings.yaml")
             return None
         if "see" not in ent:
             return cur, ent
@@ -735,7 +735,7 @@ def build_register_table(items: list, field: str, reg: dict, resolver: "Resolver
             ids_order = [src] + [x for x in ids if x != src]
             for fid in ids:
                 if fid not in reg:
-                    resolver.errors.append(f"{w}: finding '{fid}' not in findings_register.yaml")
+                    resolver.errors.append(f"{w}: finding '{fid}' not in spec/findings.yaml")
             hit = _register_entry(reg, src, field, resolver.errors, w)
             if hit is None:
                 continue
@@ -916,7 +916,7 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
             findings_resolved.append(
                 dict(
                     id=fid,
-                    what=fobj["what"] if fobj else "(not found in findings_register.yaml)",
+                    what=fobj["what"] if fobj else "(not found in spec/findings.yaml)",
                     severity=fobj.get("severity", "") if fobj else "",
                     status=fobj.get("status", "") if fobj else "",
                     known=bool(fobj),
@@ -1097,7 +1097,7 @@ def validate(bundle: dict) -> list[str]:
                             f"({', '.join(listed[:6])}{' ...' if len(listed) > 6 else ''}); the generated diagram note is the record")
         for f in c["findings"]:
             if not f["known"]:
-                errs.append(f"card '{cid}': finding '{f['id']}' not in findings_register.yaml")
+                errs.append(f"card '{cid}': finding '{f['id']}' not in spec/findings.yaml")
         for inp in c["inputs"]:
             if inp["sheet"] and not inp["sheet"]["known"]:
                 errs.append(f"card '{cid}': datasheet '{inp['sheet']['id']}' not in datasheets/manifest.yaml")

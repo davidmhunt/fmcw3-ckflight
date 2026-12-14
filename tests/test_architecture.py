@@ -139,7 +139,7 @@ def test_rule1_tools_never_import_analysis_domains():
 # ---------------------------------------------------------------------------- Rule 7: No archive/ refs
 def test_rule7_no_archive_references_in_analysis_or_tools():
     violations: list[str] = []
-    archive_re = re.compile(r"(?:^|['\"/\s(])archive/")
+    archive_re = re.compile(r"(?:^|['\"\s(])archive/")
     for base in (ANALYSIS, TOOLS):
         for p in sorted(base.rglob("*")):
             if not p.is_file() or "__pycache__" in p.parts or "build" in p.parts:

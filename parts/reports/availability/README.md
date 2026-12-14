@@ -1,4 +1,4 @@
-# 14_parts_availability: runbook
+# parts/reports/availability: runbook
 
 par-14, reworked by par-21: for every fitted BOM line of the 2-RX board (`kicad/`), which of three routes it takes
 (JLC stock; buy now through JLC global sourcing; needs a replacement; plus the hand-soldered SMA line, DigiKey direct),

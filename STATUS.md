@@ -31,8 +31,8 @@ this order (`PLAN.md`, section 4, "Order of Work"; Steps 0-3 are interactive wit
 | # | Step | Goal / branch | State | Notes |
 |---|---|---|---|---|
 | 0 | Parts close-out and a clean base | `parts` (done, 23/23), `rf-review` (done, 2/2) | **done 2026-12-14**: par-20, par-21 and par-22 accepted 2026-12-14; `origin/friday/parts` merged into `friday/analysis`; board quantity 4; old `PLAN.md` replaced; `stash@{1}` dropped; PR #4 of `friday/analysis` merged into `falcon_development`; tag `pre-reset-2026-12-14` | par-21 takes "already bought" from your JLC library export of 2026-12-08 |
-| 1 | Repo clean-up, `analysis/` reorganised into domains | branch `reset` | **next**; branch `reset` created 2026-12-14 | Archive the old `analysis/NN_*` tree and the retired tests |
-| 2 | Prototype slice `analysis/power/` (rail voltage, P10) | branch `reset` | not started | Two gates for you: A (breadth cards), B (the P10 deep-dive card) |
+| 1 | Repo clean-up, Pillar 2 reorg, Pillar 1 polish | branch `reset` | **done 2026-12-14** | Target layout live with 11 empty domain folders, `parts/reports/{decisions,availability}/` + `parts/legacy/`, `spec/` + `analysis/_shared/`, guards & 4 cardkit fixes, Docker `xelatex` built, full pytest suite green |
+| 2 | Prototype slice `analysis/power/` (rail voltage, P10) | branch `reset` | **next** | Two gates for you: A (breadth cards), B (the P10 deep-dive card) |
 | 3 | Settle the rules and live docs; merge `reset` | `reset` into `falcon_development` | not started | |
 | 4 | **Breadth**: one analysis per domain, every part, rail, net and interface | Friday goal `analysis-breadth` | not planned yet | brd-01 .. brd-11 (ana-06 to ana-09 and ana-11 move here: clocks brd-08, digital I/O brd-09, spurs brd-10, system and design review brd-11) |
 | 5 | **Depth**: probe what breadth flagged | Friday goal `analysis-depth` | not planned yet | You select from the ranked Depth Backlog |
@@ -76,12 +76,8 @@ Other goals: `layout-review` (lay-01 .. lay-03, 0/3) is proposed and its scope i
 
 ## What comes next
 
-1. **Step 1 on branch `reset`** (`PLAN.md`, section 5): archive the old `analysis/NN_*`
-   tree and the retired tests, move the parts decks and the spec files, clear the local bulk, add the architecture and
-   doc-path guards. The 16 failing tests (11 freshness checks of analyses 31, 33, 34 and 35, which hash the target-set file
-   changed by the quantity edit, and 5 older runbook tests) are not being rerun, by your decision of 2026-12-14: those analyses
-   and tests are archived or retired in Step 1. Suite going into the PR: 1982 passed, 16 failed, 20 skipped.
-2. **Step 2**: the prototype slice `analysis/power/` with your two gates (A breadth cards, B the P10 deep-dive card),
+1. **Step 1 on branch `reset` (done 2026-12-14)**: archived old `analysis/00..35` and 54 retired/1-RX/old-analysis tests to `archive/`, moved parts decks to `parts/reports/{decisions,availability}/` (rebuilt into `reports/parts/`), tidied `parts/legacy/` and `reports/`, created `spec/` + `analysis/_shared/` + 11 empty domain folders, added architecture/git-clean/doc-path guards, applied the 4 cardkit layout fixes, and rebuilt Docker `fmcw3-tools` with `xelatex`.
+2. **Step 2 (next on `reset`)**: the prototype slice `analysis/power/` with your two gates (A breadth cards, B the P10 deep-dive card),
    then **Step 3** (settle the rules, merge `reset`).
 3. **Step 4, breadth** (Friday goal `analysis-breadth`, one analysis per domain, 2-RX only, brd-01 .. brd-11; the
    clocks, digital I/O, spurs and system/design-review scopes of ana-06 to ana-09 live in brd-08 to brd-11), then
@@ -109,7 +105,7 @@ wait with `rx1-shelved`.
 | Controlled-impedance stackup | 2-RX | After lay-04 | `layout-review` |
 | Test pads and RF taps | 2-RX | Before the layout pass | lay-03 |
 | TX harmonic filter footprint before the TX SMA | 2-RX | Add a footprint or not | ana-03, ana-08 |
-| Regulatory position: the 5.60-5.90 GHz band and 24.4 dBm extend past the 5.725-5.875 GHz allocation | 2-RX | Yours; the cited texts are `analysis/30_requirements/regulatory.md` | spec-01 |
+| Regulatory position: the 5.60-5.90 GHz band and 24.4 dBm extend past the 5.725-5.875 GHz allocation | 2-RX | Yours; the cited texts are `spec/regulatory.md` | spec-01 |
 | Antennas (gain, spacing, beamwidth), licence (GPLv3 use) | 2-RX | Yours | `PLAN.md`, open questions |
 
 Decided so far, for reference (full list: `docs/par-03-choices.md`):
@@ -141,7 +137,7 @@ Decided so far, for reference (full list: `docs/par-03-choices.md`):
 
 ## Risks and open findings
 
-The review of 2026-12-03 (`reports/temp/design_plan_review_2026-12-03.md`, untracked) lists 23
+The review of 2026-12-03 (`reports/archive/temp/design_plan_review_2026-12-03.md`, untracked) lists 23
 findings; spec-01 put them in `docs/findings.md` with seven more (N1-N7: 30 in all), the analyses
 have added more (94 in all, 73 open, as of 2026-12-13), and each analysis answers its own. The ones
 most likely to change the board:

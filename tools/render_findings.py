@@ -33,7 +33,7 @@ STATUSES = ("open", "confirmed", "corrected", "closed")
 INTRO = """# Findings register
 
 spec-01 step 5, seeded 2026-12-08 from the design, analysis and plan review of 2026-12-03
-(`reports/temp/design_plan_review_2026-12-03.md`, untracked; ids P1 to P9, R1 to R9, I1 to I5, 23
+(`reports/archive/temp/design_plan_review_2026-12-03.md`, untracked; ids P1 to P9, R1 to R9, I1 to I5, 23
 findings), from the capability brief of 2026-12-08 (N1 to N3, N7) and from the 1-RX power-sequencing
 fixes the user asked to carry to the 2-RX (N4 to N6). Each analysis of the goal `analysis` answers
 its own rows and updates their status; ana-09 settles the register for the design review. Rows

@@ -11,7 +11,7 @@ Inputs
     kicad/, kicad-1rx/     boards (board_geom.py under the KiCad Python, for pcbnew) and sheets
                            (sch_geom.py: sheet files, kicad-cli PDF export, Ghostscript)
     parts/final_parts.csv, parts/inventory.csv, the par-14 snapshot, the target set,
-    analysis/01_parts, 02_pa, 11_board_1rx, 12_rail_loads, 15_rx1_powerup build/ files
+    parts/reports/decisions/data/{01_parts,02_pa,11_board_1rx,12_rail_loads,15_rx1_powerup}/ snapshotted files
 
 Outputs in build/
     <name>.png             every figure decisions.yaml names; <name>_1rx.png where the 1-RX board or

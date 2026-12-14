@@ -1,4 +1,4 @@
-# 13_parts_final: runbook
+# parts/reports/decisions: runbook
 
 par-13: the record of every parts decision on the 2-RX board (`kicad/`; the shelved 1-RX `kicad-1rx/` is in report appendix A2 only): what changed, why,
 where the part sits on the board and in the schematic, the options and analysis behind it, how it is bought, and every
@@ -17,12 +17,11 @@ maps (`board_geom.py` under the system Python that has pcbnew), part previews an
 and `build/facts.json` (`writeup_gen.py`), then builds `reports/parts/decisions.pdf`, `.pptx` and `_ppt.pdf`
 (gitignored). A few minutes on a cold `build/geom/` cache. Nothing under `kicad/` or `kicad-1rx/` is written. Edit
 `decisions.yaml` or `figures.yaml`, never `deck.yaml`. The deck uses `tools/templates/CPSL@Duke_Template.pptx`
-(not committed; keep a copy at that path).
+(tracked in git).
 
-It reads figures and facts from the `build/` folders of other analyses (record tokens such as `{fact:ANALYSIS:KEY}`
-and `{choice:...}` in `figures.yaml`): build `analysis/01_parts`, `analysis/02_pa`, `analysis/11_board_1rx`,
-`analysis/12_rail_loads` and `analysis/15_rx1_powerup` first (their rebuild commands are in their runbooks). It
-stops on an unknown token, a missing row, or a pending-review row the title slide does not name.
+All external figures and tables are snapshotted under `parts/reports/decisions/data/` (`01_parts`, `02_pa`,
+`11_board_1rx`, `12_rail_loads`, `15_rx1_powerup`), so this deck builds standalone from a clean checkout without
+rebuilding legacy analyses. It stops on an unknown token, a missing row, or a pending-review row the title slide does not name.
 
 ## Simulations and models
 
@@ -83,8 +82,8 @@ references the item names.
 - The par-14 snapshot named in `figures.yaml` (`parts/out/availability/2026-11-25/`).
 - `parts/out/routes.csv` and `parts/out/purchase_list.csv` (stock check of 2026-12-08; `FMCW_ROUTES` and
   `FMCW_PURCHASE` name others): the route column, the answer slide and the buy-now table.
-- The `build/` files of `analysis/01_parts` (choice tables), `analysis/02_pa` (comparison), `analysis/11_board_1rx`,
-  `analysis/12_rail_loads` and `analysis/15_rx1_powerup` (facts).
+- The tracked snapshots under `parts/reports/decisions/data/` (`01_parts`, `02_pa`, `11_board_1rx`,
+  `12_rail_loads`, and `15_rx1_powerup`).
 - `kicad/` and `kicad-1rx/` boards and sheets, read headless; the target set `spec/targets.yaml`.
 - Datasheets: the manifest ids and pages named per item in `decisions.yaml` and per row in `parts/final_parts.csv`.
 
@@ -124,7 +123,6 @@ references the item names.
   of its own (marked Not checked yet).
 - R19 (item 4) is the old reference of C308. Its 2-RX row of `parts/final_parts.csv` is marked not fitted (par-21
   review), so it is not a route line; the capacitor is bought as C308 (JLC stock). The PCB keeps R19 until Update PCB.
-- The build needs the datasheet files of `datasheets/files/` (gitignored) for the S-parameter figures of
-  `analysis/02_pa`; copy them from another checkout where the worktree lacks them.
-- A clean checkout cannot build it before the analyses it reads from have been built (the order above).
+- All historical build inputs are snapshotted under `parts/reports/decisions/data/`, so a clean checkout builds
+  directly without regenerating archived analyses.
 - No circuit or model to open in a GUI.

@@ -79,7 +79,7 @@ sourcing:
     title: "U39 the LP5907-3.0 again"
     decision: "The 3.0 V LDO U39 is the LP5907MFX-3.0/NOPB (JLC C475492) again, as on upstream's board."
     why: "The RT9013-30 of par-16 was chosen because the LP5907 (250 mA) ran at about 94 % of its rating on the AD9238 supply (par-15). par-20 put back everything par-16 changed, so U39 is upstream's part again."
-    fallback: "The RT9013-30GB(Z00) (JLC C130823, 500 mA, same footprint and pinout) from par-16, with its thermal check in analysis/20_adc_2rx_apply."
+    fallback: "The RT9013-30GB(Z00) (JLC C130823, 500 mA, same footprint and pinout) from par-16, with its thermal check in archive/analysis/20_adc_2rx_apply."
     items: []
     sources:
       - "docs/board-changes.md (U39 AVDD LDO)"
@@ -1502,7 +1502,7 @@ items:
         closes: "rx1-05 review; bring-up measures it (lay-03)."
         decision: "Accept the clamp current, or choose a fix to simulate."
         sources:
-          - "parts/reports/decisions/data/15_rx1_powerup (removal.png, fixes_vin.png)"
+          - "parts/reports/decisions/data/15_rx1_powerup (removal.png)"
           - "adi-ad9237-datasheet p.7"
           - "adi-ad9237-datasheet p.10"
       - id: fu-17-clk-level
