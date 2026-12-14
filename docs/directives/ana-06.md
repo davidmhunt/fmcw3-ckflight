@@ -1,5 +1,5 @@
 # ana-06: Clock distribution and the PLL: loop, phase noise, chirp and spurs at the 20 MHz PFD
-Status: approved
+Status: blocked: superseded 2026-12-14 by the reset plan (PLAN.md Step 4, brd-08 clocks); the user's decision
 Goal: analysis
 Node: any
 Deliverable: slides
@@ -120,3 +120,10 @@ findings R2 and R3 are answered in `docs/findings.md`.
   runbook and what-if; records) so each agent stays small (the user's efficiency plan).
 - 2026-12-13: added "Carried in from earlier analyses" (the 28 PLL-loop items excluded by ana-03 and the PLL
   programming caveat of ana-05); the user approved adding the two notes. Steps, Verify and Acceptance unchanged.
+
+### 2026-12-14
+Commits:
+- (none)
+Verify: not run
+Independent review: not recorded
+Blocked: superseded 2026-12-14 by the reset plan (PLAN.md Step 4, brd-08 clocks); the user's decision
