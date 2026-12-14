@@ -609,8 +609,8 @@ def test_native_run_without_pandoc_builds_tex_in_the_container_and_compiles_loca
 
 
 # --- cut-off text and overflow ----------------------------------------------------------------------------------------------
-TEMPLATE = ROOT / "reports" / "templates" / "CPSL@Duke_Template.pptx"
-needs_template = pytest.mark.skipif(not TEMPLATE.is_file(), reason="reports/templates/CPSL@Duke_Template.pptx is not in the clone")
+TEMPLATE = ROOT / "tools" / "templates" / "CPSL@Duke_Template.pptx"
+needs_template = pytest.mark.skipif(not TEMPLATE.is_file(), reason="tools/templates/CPSL@Duke_Template.pptx is not in the clone")
 
 
 def _title_of(deck, text, subs=None, alts=()):

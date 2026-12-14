@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import build_report as br  # noqa: E402
 
 KIT = ["33_rf_chain", "34_if_adc", "35_supply_noise"]
-needs = pytest.mark.skipif(not shutil.which("soffice") or not (ROOT / "reports/templates/CPSL@Duke_Template.pptx").is_file(),
+needs = pytest.mark.skipif(not shutil.which("soffice") or not (ROOT / "tools/templates/CPSL@Duke_Template.pptx").is_file(),
                            reason="needs LibreOffice and the (untracked) deck template")
 
 

@@ -17,7 +17,7 @@ import deck_template as DT  # noqa: E402
 from . import schema as SC  # noqa: E402
 from . import visuals as VIS  # noqa: E402
 
-DEFAULT_TEMPLATE = REPO_ROOT / "reports" / "templates" / "CPSL@Duke_Template.pptx"
+DEFAULT_TEMPLATE = DT.DEFAULT_TEMPLATE
 
 
 def _repo_rel(p) -> str:

@@ -24,6 +24,7 @@ from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
 REPO = Path(__file__).resolve().parent.parent
+DEFAULT_TEMPLATE = REPO / "tools" / "templates" / "CPSL@Duke_Template.pptx"
 SLIDE_W_IN = 13.333
 SLIDE_H_IN = 7.5
 

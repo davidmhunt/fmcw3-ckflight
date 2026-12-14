@@ -1,6 +1,6 @@
 # Written by deck_gen.py (called from figures.py) from decisions.yaml, the diff of upstream's schematic against kicad/
 # and parts/out/routes.csv; edit those, not this file.
-template: reports/templates/CPSL@Duke_Template.pptx
+template: tools/templates/CPSL@Duke_Template.pptx
 standard: design-review
 reference: true
 slides:

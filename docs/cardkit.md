@@ -15,7 +15,7 @@ document is the specification. The tests are `tests/test_cardkit.py`.
    - *HTML audit page* (`<name>.html`): sidebar navigation with status dots, refdes and keyword search, status and "flagged only"
      filters, datasheet citations that open at the page (`datasheets/manifest.yaml`, `#page=N`), copy buttons on rerun commands,
      collapsible corner tables and netlists, print CSS.
-   - *PowerPoint deck* (`<name>.pptx`, and `<name>_ppt.pdf` exported by LibreOffice) on `reports/templates/CPSL@Duke_Template.pptx`
+   - *PowerPoint deck* (`<name>.pptx`, and `<name>_ppt.pdf` exported by LibreOffice) on `tools/templates/CPSL@Duke_Template.pptx`
      through `tools/deck_template.py`: title, scope and system context, survey overview, decisions, budget tables, two slides per
      card (what was checked; result and verdict), proposed changes, conclusions.
    - *Markdown report* (`<name>.md`, and `<name>.pdf`): scope, decisions, proposed changes, survey table, one section per card

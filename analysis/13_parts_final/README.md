@@ -16,7 +16,7 @@ maps (`board_geom.py` under the system Python that has pcbnew), part previews an
 `kicad-cli sch export pdf` and Ghostscript), writes the record tables (`tables.py`), `deck.yaml` (`deck_gen.py`)
 and `build/facts.json` (`writeup_gen.py`), then builds `reports/13_parts_final.pdf`, `.pptx` and `_ppt.pdf`
 (gitignored). A few minutes on a cold `build/geom/` cache. Nothing under `kicad/` or `kicad-1rx/` is written. Edit
-`decisions.yaml` or `figures.yaml`, never `deck.yaml`. The deck needs `reports/templates/CPSL@Duke_Template.pptx`
+`decisions.yaml` or `figures.yaml`, never `deck.yaml`. The deck uses `tools/templates/CPSL@Duke_Template.pptx`
 (not committed; keep a copy at that path).
 
 It reads figures and facts from the `build/` folders of other analyses (record tokens such as `{fact:ANALYSIS:KEY}`

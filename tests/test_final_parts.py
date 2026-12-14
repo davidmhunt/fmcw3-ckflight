@@ -185,7 +185,7 @@ def test_real_files_pass(tmp_path, capsys):
 
 
 ADIR = ROOT / "analysis/13_parts_final"
-TEMPLATE = ROOT / "reports/templates/CPSL@Duke_Template.pptx"
+TEMPLATE = ROOT / "tools/templates/CPSL@Duke_Template.pptx"
 
 
 def committed_deck():

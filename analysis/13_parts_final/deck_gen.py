@@ -35,7 +35,7 @@ import targets as tg  # noqa: E402
 import route_data as rd  # noqa: E402
 import net_changes as nc  # noqa: E402
 
-TEMPLATE = "reports/templates/CPSL@Duke_Template.pptx"
+TEMPLATE = "tools/templates/CPSL@Duke_Template.pptx"
 BOARD = {"2rx": "2-RX", "1rx": "1-RX"}
 ROUTE_FILL = {"JLC stock": "good", "JLC global sourcing": "orange", "Needs a replacement": "bad",
               "DigiKey, hand-solder": "lilac"}

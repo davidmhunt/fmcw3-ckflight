@@ -202,7 +202,7 @@ def test_committed_deck_yaml_is_the_generated_one():
 
 
 def test_deck_draws_on_the_template_inside_its_boxes():
-    template = ROOT / "reports/templates/CPSL@Duke_Template.pptx"
+    template = ROOT / "tools/templates/CPSL@Duke_Template.pptx"
     build = ADIR / "build"
     if not template.is_file() or not (build / "figures.json").is_file():
         pytest.skip("needs the template file and a build of figures.py")

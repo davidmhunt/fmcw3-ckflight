@@ -17,7 +17,7 @@ and one board map per follow-up (the par-13 code of `analysis/13_parts_final/fig
 nothing is written there), writes `deck.yaml` (`deck_gen.py`) and `build/facts.json` (`writeup_gen.py`), then builds
 `reports/14_parts_availability.pdf`, `.pptx` and `_ppt.pdf` (gitignored). About one minute; no simulator. It stops when
 a line that needs words (needs a replacement, at risk, or marked buy now) has no entry in `actions.yaml`. Edit
-`actions.yaml`, never `deck.yaml`. The deck needs `reports/templates/CPSL@Duke_Template.pptx` (not committed; keep a
+`actions.yaml`, never `deck.yaml`. The deck uses `tools/templates/CPSL@Duke_Template.pptx` (tracked in git;
 copy at that path). The deck follows `docs/design-review-decks.md` (`standard: design-review`, `reference: true`, no
 slide cap): title, purpose and decisions needed, the bottom line (counts per route; the buy-now purchase list), how a
 line gets its route, one slide per follow-up line tagged "Line N" (most important first: decisions, then real supply

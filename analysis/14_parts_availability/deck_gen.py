@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import avail_data as ad  # noqa: E402
 
-TEMPLATE = "reports/templates/CPSL@Duke_Template.pptx"
+TEMPLATE = "tools/templates/CPSL@Duke_Template.pptx"
 X = "×"
 FRONT = 5          # slides before the first follow-up: title, purpose, bottom line (2), how a line gets its route
 MAIN_ROWS = 12     # most rows of a table on a main slide (tests/test_deck_standard.py)

@@ -145,7 +145,7 @@ Convention: [`analysis/README.md`](analysis/README.md).
   `freshness.sha256.json` written with the data, or no record, or a failing check; file dates are not compared, so a checkout or
   `touch` is no false alarm; the shared helper is `tools/freshness.py write|check ANALYSIS`, and an analysis's full run writes the
   record) stops the build; `--allow-stale` stamps STALE on the title slide and the report, `--no-model-check` skips the check, `--no-template`
-  draws the deck on the default layout when the template (untracked, `reports/templates/`) is missing.
+  draws the deck on the default layout when the template (`tools/templates/CPSL@Duke_Template.pptx`) is missing.
 - `./run tools/build_report.py analysis/NN_name [--targets NAME] [--check]` builds three files:
   `reports/NN_name.pdf`, `reports/NN_name.pptx` and `reports/NN_name_ppt.pdf` (the slides as a
   PDF).
@@ -167,7 +167,7 @@ Convention: [`analysis/README.md`](analysis/README.md).
   `15_rx1_powerup` (ana-02, superseded by `32_sequencing`) and `12_rail_loads`.
   [`reports/README.md`](reports/README.md) lists the current reports first, then the archive.
 - `template: <path>` as a top-level key in `deck.yaml` (a pptx such as
-  `reports/templates/CPSL@Duke_Template.pptx`) draws the deck on that file's title slide and its
+  `tools/templates/CPSL@Duke_Template.pptx`) draws the deck on that file's title slide and its
   "Body slide Type 1" layout (`tools/deck_template.py`), drops the template's sample slides and the
   theme's shape shadows, and adds the layouts `outline`, `summary`, `figure`, `figure_pair`,
   `figure_bullets`, `table` (split across slides when long, cell colours by rule) and `followup`.
@@ -196,8 +196,8 @@ Convention: [`analysis/README.md`](analysis/README.md).
   1-RX items are in its appendix A2 only. Edit
   `decisions.yaml` (or `figures.yaml`), never `deck.yaml`;
   `python3 analysis/13_parts_final/deck_gen.py` rewrites it alone. `tests/test_par13_deck.py` and
-  `tests/test_net_changes.py` check the structure. The template file `reports/templates/CPSL@Duke_Template.pptx` is not
-  committed (built `.pptx` files never are): keep a copy at that path to build or check the deck.
+  `tests/test_net_changes.py` check the structure. The template file `tools/templates/CPSL@Duke_Template.pptx` is
+  tracked in git.
 - The 2-RX AD9238 apply report (par-16, `analysis/20_adc_2rx_apply/`) is the fallback record since par-20: the
   board carries the LTC2292 again, the report is archived and not in `build_all.py`, and its runbook says to build
   it from a worktree at `f9f6565`. It has a runbook,
